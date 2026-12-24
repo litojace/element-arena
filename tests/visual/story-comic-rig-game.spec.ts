@@ -1,12 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { ComicRigGame as RigGame } from "../../apps/client/src/story/comic/comic-rig-game";
 import type { PoseOrder } from "../../apps/client/src/story/comic/comic-actors";
+import type { ComicYou } from "../../apps/client/src/story/comic/comic-stage";
 import type {
   Comic,
   ComicPanel,
 } from "../../apps/client/src/story/comic/comic-types";
-import type { ComicYou } from "../../apps/client/src/story/comic/comic-stage";
-import type { Comic } from "../../apps/client/src/story/comic/comic-types";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 
 // The comic's rig game (comic-rig-game.ts) on its own, with no comic open.
@@ -18,6 +17,9 @@ const YOU: ComicYou = { champion: "halcyra", skin: null };
 
 /** What is drawn: a figure's parts lie in containers. */
 interface Drawn {
+  x: number;
+  y: number;
+  rotation: number;
   texture?: { key: string };
   list?: Drawn[];
 }
@@ -238,20 +240,6 @@ for (const { id } of COMICS)
 test("a frame stamped before the last one leaves every figure whole", async ({
   page,
 }) => {
-  /** What is drawn: a figure's parts lie in containers. */
-  interface Drawn {
-    x: number;
-    y: number;
-    rotation: number;
-    texture?: { key: string };
-    list?: Drawn[];
-  }
-  /** The live game inside the stage, which hands it to nobody. */
-  interface Live {
-    playing: { start: number };
-    game: { step(now: number, delta: number): void };
-    scene: { children: { list: Drawn[] } };
-  }
   await page.goto("/");
   const lost = await page.evaluate(
     async ({ src, you }) => {
@@ -273,7 +261,7 @@ test("a frame stamped before the last one leaves every figure whole", async ({
         { ...CHAPTER_1_OPENING, pages: [{ id: "cheer", panels: [cheer] }] },
         you,
       );
-      const { rigs } = stage as unknown as { rigs?: Live };
+      const { rigs } = stage as unknown as { rigs?: LiveGame };
       if (!rigs) throw new Error("the cheer: its cast didn't paint");
       const node = document.createElement("div");
       node.innerHTML = `<div class="sc-shot" style="position:fixed;inset:0;width:690px;height:245px"></div>`;

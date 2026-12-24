@@ -22,6 +22,18 @@ import { BELONGINGS_SET } from "./belongings";
 import { BOARD_SET } from "./board";
 import { CAMP_SET } from "./camp";
 import { CLUES_SET } from "./clues";
+import { SANDSTORM_SET } from "./sandstorm";
+import { CLIMB_SET } from "./climb";
+import { HEARTHHOLLOW_SET } from "./hearthhollow";
+import { HEARTHHOLLOW_KITCHEN_SET } from "./hearthhollow-kitchen";
+import { HEARTHHOLLOW_SKY_SET } from "./hearthhollow-sky";
+import { HEARTHHOLLOW_WOODPILE_SET } from "./hearthhollow-woodpile";
+import { HIGH_STEPS_SET } from "./high-steps";
+import { FESTIVAL_GIFTS_SET } from "./festival-gifts";
+import { KIOSK_SET } from "./festival-kiosk";
+import { FESTIVAL_THINGS_SET } from "./festival-things";
+import { PEAKS_SET } from "./peaks";
+import { SKY_TERRACE_SET } from "./sky-terrace";
 import { CANYON_SET } from "./canyon";
 import { CARD_SET } from "./card";
 import { COLUMNS_SET } from "./columns";
@@ -42,6 +54,7 @@ import { RUBBLE_SET } from "./rubble";
 import { SHUTTERS_SET } from "./shutters";
 import { SPIRE_VIEW_SET } from "./spire-view";
 import { SQUARE_SET } from "./square";
+import { STORM_TWINS_SHAPE_SET } from "./storm-twins-shape";
 import { TIDELOTL_SHAPE_SET } from "./tidelotl-shape";
 import { VALE_SET } from "./vale";
 import { WELL_SET } from "./well";
@@ -62,6 +75,7 @@ import { SHADE_SET } from "./shade";
 import { SHADE_DUSK_SET } from "./shade-dusk";
 import { SUN_ATRIUM_SET } from "./sun-atrium";
 import { WORN_GLASSES_SET } from "./worn-glasses";
+import { WISH_WALL_SET } from "./wish-wall";
 
 export const SCENERY_SETS: readonly ScenerySet[] = [
   VALE_SET,
@@ -86,6 +100,20 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   PLAZA_SET,
   DOZY_HEIGHTS_SET,
   CLUES_SET,
+  PEAKS_SET,
+  HEARTHHOLLOW_SET,
+  HEARTHHOLLOW_KITCHEN_SET,
+  HEARTHHOLLOW_WOODPILE_SET,
+  HEARTHHOLLOW_SKY_SET,
+  HIGH_STEPS_SET,
+  CLIMB_SET,
+  SANDSTORM_SET,
+  SKY_TERRACE_SET,
+  WISH_WALL_SET,
+  FESTIVAL_THINGS_SET,
+  FESTIVAL_GIFTS_SET,
+  KIOSK_SET,
+  STORM_TWINS_SHAPE_SET,
   TIDELOTL_SHAPE_SET,
   SNOOZAKU_SHAPE_SET,
   INKPURR_SHAPE_SET,

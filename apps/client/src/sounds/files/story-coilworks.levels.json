@@ -1,0 +1,110 @@
+{
+  "story-answer": {
+    "phone": -7.3,
+    "full": -10.4,
+    "recipePhone": -34.9,
+    "recipeFull": -38
+  },
+  "story-answer-far": {
+    "phone": -8.2,
+    "full": -11.2,
+    "recipePhone": -44.5,
+    "recipeFull": -47.5
+  },
+  "story-band": {
+    "phone": -18.8,
+    "full": -15,
+    "recipePhone": -37.4,
+    "recipeFull": -36.7
+  },
+  "story-buzz": {
+    "phone": -24,
+    "full": -26.2,
+    "recipePhone": -42.1,
+    "recipeFull": -43.8
+  },
+  "story-clang": {
+    "phone": -15.2,
+    "full": -16,
+    "recipePhone": -34.2,
+    "recipeFull": -37.6
+  },
+  "story-current": {
+    "phone": -21,
+    "full": -13.9,
+    "recipePhone": -46.7,
+    "recipeFull": -47.3
+  },
+  "story-fray": {
+    "phone": -23.4,
+    "full": -25.7,
+    "recipePhone": -39.4,
+    "recipeFull": -41.3
+  },
+  "story-grumble": {
+    "phone": -17.9,
+    "full": -15.6,
+    "recipePhone": -42.3,
+    "recipeFull": -25.7
+  },
+  "story-guitar": {
+    "phone": -14.1,
+    "full": -11.8,
+    "recipePhone": -38.4,
+    "recipeFull": -39.8
+  },
+  "story-lever": {
+    "phone": -16,
+    "full": -17.8,
+    "recipePhone": -39.4,
+    "recipeFull": -35.3
+  },
+  "story-power-down": {
+    "phone": -14.9,
+    "full": -17.1,
+    "recipePhone": -36.7,
+    "recipeFull": -38.6
+  },
+  "story-rain": {
+    "phone": -17.6,
+    "full": -17.4,
+    "recipePhone": -45.9,
+    "recipeFull": -47.6
+  },
+  "story-rain-ends": {
+    "phone": -16.9,
+    "full": -17.7,
+    "recipePhone": -45.7,
+    "recipeFull": -47.2
+  },
+  "story-static": {
+    "phone": -24.6,
+    "full": -27.1,
+    "recipePhone": -45.4,
+    "recipeFull": -47.6
+  },
+  "story-tail-slide": {
+    "phone": -16,
+    "full": -16.6,
+    "recipePhone": -45.3,
+    "recipeFull": -46.9
+  },
+  "story-thunder": {
+    "phone": -21.6,
+    "full": -15.9,
+    "recipePhone": -36,
+    "recipeFull": -25.1
+  },
+  "story-tram-bell": {
+    "phone": -23.6,
+    "full": -25.1,
+    "recipePhone": -38,
+    "recipeFull": -39
+  },
+  "story-two-throats": {
+    "phone": -15.5,
+    "full": -18.7,
+    "recipePhone": -26.9,
+    "recipeFull": -30
+  }
+}

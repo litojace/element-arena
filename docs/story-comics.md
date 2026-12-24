@@ -104,6 +104,11 @@ previously(CHAPTER_2_ENDING, "went-dark", {
 `then` puts up to two more lines under a "Previously" caption; any panel can
 do the same with `captionThen`.
 
+Once a chapter's Keeper is healed and its note is heard, the same picture says
+it plainly, on a page of its own: `noteBack({ tuned: 2, line: "story.ch2.noteBack" })` ("RE's
+Keeper is back in tune. Two so far. Five to go."). The number is the
+chapter's own, so its light is the one that catches.
+
 ## A new sound
 
 | What                  | Where                                                          | Index                   |
@@ -428,6 +433,17 @@ writes sheets of frames 0.2 s apart. Without `STRIP` it writes a clip with
 its sounds (not its song), for LEAD. Time is stepped a frame at a time, so a
 slow machine films what a phone shows. Look at the sheets whole, then crop
 the small marks from the clip at 3 to 4×.
+
+Two sounds are the same in every chapter and only change pitch (`NOTE_CUES`):
+`mm`, the small hidden hum, and `keeperNote`, the clean note a Keeper gives
+back. A panel's cue tunes them, and may stop them:
+
+```ts
+cues: [
+  { at: 3400, cue: "keeperNote", semitones: KEEPER_NOTES.fa },
+  { at: 600, cue: "mm", semitones: 5, cutAfter: 300 },
+];
+```
 
 Two sounds are the same in every chapter and only change pitch (`NOTE_CUES`):
 `mm`, the small hidden hum, and `keeperNote`, the clean note a Keeper gives

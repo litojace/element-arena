@@ -78,7 +78,7 @@ export const championRig =
     const rig = new Rig(scene, champion, assets);
     rig.setDepth(depth);
     let drawn = false;
-    const seen = facingsOf(order).map((f) => facingKey(champion, f));
+    const shown = facingAssets(assets, champion, new Set(facingsOf(order)));
     /** Where glasses lie on it, whichever way it looks. */
     const worn = new Map(
       facingsOf(order).map((f) => [
@@ -91,13 +91,11 @@ export const championRig =
     /** From the joint its head turns on up to its top, rig units. */
     const crown = (head.originY * head.box[3]) / ART_PER_RIG_UNIT;
     return {
-      parts: assets
-        .filter((a) => seen.some((prefix) => a.key.startsWith(prefix)))
-        .map(({ key }) => ({
-          key,
-          painted: zoom * ART_PER_RIG_UNIT,
-          setShare: (share) => pixels.setShare(key, share),
-        })),
+      parts: shown.map(({ key }) => ({
+        key,
+        painted: zoom * ART_PER_RIG_UNIT,
+        setShare: (share) => pixels.setShare(key, share),
+      })),
       get lift() {
         return rig.lift;
       },

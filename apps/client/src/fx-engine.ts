@@ -383,6 +383,18 @@ export class Fx {
     this.current = band;
   }
 
+  /**
+   * The lights lit in `draw` stand at ground y among the fighters: over who
+   * is behind that line, under who is in front of it. Lights only: lines and
+   * fills keep their layer.
+   */
+  lightsStandingAt(y: number, draw: () => void) {
+    const before = this.current;
+    this.current = { ...before, glowDepth: this.depthOf(y) };
+    draw();
+    this.current = before;
+  }
+
   private end() {
     // Births/trails follow wall time, so lifetimes must too. Phaser clamps
     // delta to 16.7 ms during warm-up/blur and replaces >200 ms stalls with
