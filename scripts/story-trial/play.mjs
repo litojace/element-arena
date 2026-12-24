@@ -55,30 +55,45 @@ const save = async () => {
   writeFileSync(STATE, JSON.stringify({ player, read: [...read] }));
 };
 note("player", { id: player.id, goesOn: !!kept });
-const browser = await chromium.launch({
-  executablePath:
-    process.env.PW_CHROMIUM ??
-    "/opt/pw-browsers/chromium-1243/chrome-linux64/chrome",
-});
-const context = await browser.newContext({
-  viewport: { width, height },
-  hasTouch: true,
-  isMobile: true,
-});
-await context.addInitScript(
-  ({ session, id, lang, GRAPHICS, read }) => {
-    if (!localStorage.getItem("ea-story-comics-read"))
-      localStorage.setItem("ea-story-comics-read", JSON.stringify(read));
-    localStorage.setItem("parena-remember", "yes");
-    if (!localStorage.getItem("parena-auth"))
-      localStorage.setItem("parena-auth", JSON.stringify(session));
-    localStorage.setItem("ea-locale", lang);
-    localStorage.setItem(`arena-tour:${id}`, "done");
-    localStorage.setItem("ea-graphics", GRAPHICS);
-    localStorage.setItem("ea-hub-scene", "lobby");
-  },
-  { ...player, lang, GRAPHICS, read: [...read] },
-);
+const executablePath =
+  process.env.PW_CHROMIUM ??
+  "/opt/pw-browsers/chromium-1243/chrome-linux64/chrome";
+const seed = { ...player, lang, GRAPHICS, read: [...read] };
+function seedStorage({ session, id, lang, GRAPHICS, read }) {
+  if (!localStorage.getItem("ea-story-comics-read"))
+    localStorage.setItem("ea-story-comics-read", JSON.stringify(read));
+  localStorage.setItem("parena-remember", "yes");
+  if (!localStorage.getItem("parena-auth"))
+    localStorage.setItem("parena-auth", JSON.stringify(session));
+  localStorage.setItem("ea-locale", lang);
+  localStorage.setItem(`arena-tour:${id}`, "done");
+  localStorage.setItem("ea-graphics", GRAPHICS);
+  localStorage.setItem("ea-hub-scene", "lobby");
+}
+/** RAW=1: for memory readings, one page for the whole run (raw-page.mjs). */
+const raw = process.env.RAW
+  ? await (
+      await import("./raw-page.mjs")
+    ).rawBrowser({
+      executablePath,
+      width,
+      height,
+      scale: 3,
+      initScript: `(${seedStorage})(${JSON.stringify(seed)})`,
+    })
+  : null;
+const browser = raw ?? (await chromium.launch({ executablePath }));
+const context = raw
+  ? { newPage: async () => raw.page }
+  : await browser.newContext({
+      viewport: { width, height },
+      hasTouch: true,
+      isMobile: true,
+    });
+if (!raw) await context.addInitScript(seedStorage, seed);
+/** Notes the memory in use, on the raw page only. */
+const memory = async (at) =>
+  raw && note("MEMORY", { where: at, ...(await raw.memory()) });
 let page;
 const faults = [];
 function watch(p) {
@@ -224,6 +239,7 @@ export {
   control,
   faults,
   look,
+  memory,
   note,
   page,
   player,

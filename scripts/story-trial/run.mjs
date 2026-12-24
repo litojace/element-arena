@@ -73,6 +73,11 @@ for (;;) {
     continue;
   }
   if (s.on === "lobby") {
+    if (!pages.has("lobby")) {
+      pages.add("lobby");
+      await wait(6000);
+      await T.memory("Lobby");
+    }
     await click("#lobby-play");
     await wait(1200);
     continue;
@@ -225,6 +230,19 @@ for (;;) {
       card: s.card,
       picture: await shot(`done-${s.chapter}`),
     });
+    if (s.on === "trail") {
+      await click("[data-wm-back]");
+      await wait(2500);
+      await T.memory(`after ${s.chapter}`);
+      if (T.UNTIL === s.chapter) {
+        await click("[data-wm-leave]");
+        await wait(6000);
+        await T.memory("back out of the story");
+        note("END", { picture: await shot("end") });
+        break;
+      }
+      continue;
+    }
     if (s.on === "world") {
       // The card says nothing more to do here: a player has to spot the next open region.
       const next = await T.page.evaluate(() => {
@@ -235,17 +253,13 @@ for (;;) {
         open[picked + 1]?.click();
         return open[picked + 1]?.dataset.wmRegion;
       });
-      if (!next || T.UNTIL === "world") {
+      if (!next) {
         note("END", { stages: p.stages.length });
         break;
       }
       await wait(800);
       continue;
     }
-    pages.add(`done-${s.chapter}`);
-    await click("[data-wm-back]");
-    await wait(1500);
-    continue;
   }
   note("unknown", { ...s, picture: await shot("unknown") });
   await wait(2000);
