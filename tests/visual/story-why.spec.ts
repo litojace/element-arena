@@ -1,12 +1,23 @@
-import { expect, test, type Page } from "@playwright/test";
+import {
+  expect,
+  test,
+  type Browser,
+  type Page,
+  type TestInfo,
+} from "@playwright/test";
 import { LOCALES, MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
-import { buildStoryState } from "../../packages/shared/src/story/progress";
+import {
+  buildStoryState,
+  type StoryState,
+} from "../../packages/shared/src/story/progress";
 import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
+import type { StoryReward } from "../../packages/shared/src/story/types";
 import { expectNoFontFallback } from "./font-fallback";
 import { settle, snap } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
 import { cardFaults, cutRoles } from "./reveal-cards";
+import { FOUR_PRIZES, standIn } from "./story-four-prizes";
 import { openStageRoom } from "./story-stage-open";
 import { openTrail, pickStop } from "./story-trail-open";
 import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
@@ -50,12 +61,13 @@ const firstLine = (page: Page) =>
       return { said: e.textContent, lines: new Set(tops).size };
     });
 
-/** Every stage says `line` (harness/story-why-lines.ts). */
-const sayWhy = (page: Page, line: string) =>
+type Lines = Readonly<Record<string, string>>;
+/** Every stage says `line`, and each key of `lines` its own (harness/story-why-lines.ts). */
+const sayWhy = (page: Page, line: string, lines: Lines = {}) =>
   page.evaluate(
-    async ([path, line]) =>
-      (await import(/* @vite-ignore */ path!)).sayWhy(line),
-    ["/story-why-lines.ts", line],
+    async ([path, line, lines]) =>
+      (await import(/* @vite-ignore */ path)).sayWhy(line, lines),
+    ["/story-why-lines.ts", line, lines] as const,
   );
 
 /** What a rated week's Reveal adds to its rule (match.brief.arcade). */
@@ -109,6 +121,134 @@ const VISITS = [
   },
   { visit: "won", stateFor: () => stateOf(() => 7) },
 ];
+
+/** Opens a stage's card on its trail, with the longest reason: all of it shows. */
+async function wholeCard(
+  browser: Browser,
+  info: TestInfo,
+  open: {
+    size: Size;
+    lang: Locale;
+    stageId: string;
+    state: StoryState;
+    name: string;
+    lines?: Lines;
+    /** What the stage's first clear gives, if not its own. */
+    firstClear?: StoryReward;
+  },
+) {
+  const { size, lang, stageId, state, name, lines, firstClear } = open;
+  const phone = size.width < 1000;
+  const page = await browser.newPage({
+    viewport: { width: size.width, height: size.height },
+    isMobile: phone,
+    hasTouch: phone,
+  });
+  await openTrail(page, lang, state, {
+    ...size,
+    ready: async () => {
+      await sayWhy(page, LONGEST[lang]!, lines);
+      if (firstClear) await standIn(page, stageId, { firstClear });
+    },
+  });
+  await pickStop(page, stageId);
+  await settle(page);
+  const card = page.locator(".wm-card");
+  await expect(card.locator(".story-why")).toHaveText(LONGEST[lang]!);
+  for (const line of Object.values(lines ?? {}))
+    await expect(card).toContainText(line);
+  await snap(page, info, name);
+  // The whole card shows, nothing of it under its buttons.
+  expect(
+    await card.evaluate((e) => e.scrollHeight - e.clientHeight),
+  ).toBeLessThanOrEqual(0);
+  await expectNoFontFallback(page, name);
+  await expectMarksWhole(page, name);
+  return page;
+}
+
+/**
+ * The longest pair of goals a stage has (chapter 3's T2), on the card of
+ * chapter 1's own free-for-all, whose rule takes two lines too: on a small
+ * phone its rewards slid under PLAY (#320, 23 Dec).
+ */
+const LONG_GOALS: Partial<Record<Locale, Lines>> = {
+  es: {
+    "story.goal.everyRound": "Gana 3 rondas con elementos distintos",
+    "story.goal.allKos": "Gana una ronda con más del 80% de vida",
+  },
+  vi: {
+    "story.goal.everyRound": "Thắng 3 hiệp, mỗi hiệp một hệ khác nhau",
+    "story.goal.allKos": "Thắng một hiệp khi còn trên 80% máu",
+  },
+};
+for (const size of SIZES)
+  for (const lang of ["es", "vi"] as const)
+    for (const { visit, stateFor } of VISITS)
+      test(`a card with the longest goals is whole, ${visit} (${lang} at ${size.name})`, async ({
+        browser,
+      }, info) => {
+        const page = await wholeCard(browser, info, {
+          size,
+          lang,
+          stageId: "c1-t2",
+          state: stateFor("c1-t2"),
+          name: `why-map-goals-${visit}-${lang}-${size.name}`,
+          lines: LONG_GOALS[lang]!,
+        });
+        await page.close();
+      });
+
+/**
+ * A first clear that gives a title and three items, as the story's last
+ * stage does: they were half under PLAY on a phone (23 Dec). All four show,
+ * in one row, each its own 44 px to tap.
+ */
+for (const size of SIZES)
+  for (const lang of ["en", "es", "vi"] as const)
+    test(`a card with four prizes is whole (${lang} at ${size.name})`, async ({
+      browser,
+    }, info) => {
+      const page = await wholeCard(browser, info, {
+        size,
+        lang,
+        stageId: "c1-t1",
+        state: stateOf(() => 0),
+        name: `why-map-prizes-${lang}-${size.name}`,
+        firstClear: FOUR_PRIZES,
+      });
+      const row = await page.locator(".wm-card .wm-prizes").evaluate((row) => {
+        const prizes = [...row.children].map((e) => e.getBoundingClientRect());
+        const start = (e: Element) => {
+          const words = document.createRange();
+          words.selectNodeContents(e);
+          return [...words.getClientRects()].map((r) => Math.round(r.left));
+        };
+        const label = row.parentElement!.firstElementChild!;
+        return {
+          // Each line of the title starts under its label.
+          starts: [
+            ...new Set([
+              ...start(label),
+              ...start(row.querySelector(".title-tag > span")!),
+            ]),
+          ].length,
+          prizes: prizes.length,
+          rows: new Set(prizes.map((p) => Math.round(p.top + p.height / 2)))
+            .size,
+          tap: Math.min(...prizes.flatMap((p) => [p.width, p.height])),
+        };
+      });
+      expect(row).toMatchObject({ prizes: 4, rows: 1, starts: 1 });
+      expect(row.tap).toBeGreaterThanOrEqual(44);
+      expect(
+        await layoutProblems(page, {
+          phone: size.width < 1000,
+          inset: size.inset,
+        }),
+      ).toEqual([]);
+      await page.close();
+    });
 
 for (const size of SIZES)
   for (const lang of ["en", "es", "vi"] as const) {
@@ -171,28 +311,13 @@ for (const size of SIZES)
         test(`${stageId}'s card says why, ${visit} (${lang} at ${size.name})`, async ({
           browser,
         }, info) => {
-          const phone = size.width < 1000;
-          const page = await browser.newPage({
-            viewport: { width: size.width, height: size.height },
-            isMobile: phone,
-            hasTouch: phone,
+          const page = await wholeCard(browser, info, {
+            size,
+            lang,
+            stageId,
+            state: stateFor(stageId),
+            name: `why-map-${visit}-${stageId}-${lang}-${size.name}`,
           });
-          await openTrail(page, lang, stateFor(stageId), {
-            ...size,
-            ready: () => sayWhy(page, LONGEST[lang]!),
-          });
-          await pickStop(page, stageId);
-          await settle(page);
-          const card = page.locator(".wm-card");
-          await expect(card.locator(".story-why")).toHaveText(LONGEST[lang]!);
-          const name = `why-map-${visit}-${stageId}-${lang}-${size.name}`;
-          await snap(page, info, name);
-          // The whole card shows, nothing of it under its buttons.
-          expect(
-            await card.evaluate((e) => e.scrollHeight - e.clientHeight),
-          ).toBeLessThanOrEqual(0);
-          await expectNoFontFallback(page, name);
-          await expectMarksWhole(page, name);
           await page.close();
         });
   }

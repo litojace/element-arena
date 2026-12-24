@@ -3787,7 +3787,7 @@ export const ARENAS: Record<ArenaId, ArenaDef> = {
   "shifting-ruins": {
     id: "shifting-ruins",
     name: "Toy Box",
-    tip: "The toy box in the middle pops up for 7 seconds, then sinks for 5. It shakes first, so cover comes and goes.",
+    tip: "The toy box in the middle pops up for 7 seconds, then sinks for 5. It shakes right before it pops back up.",
     obstacles: TOYS,
     spawns: PVP_SPAWNS,
     shifting: { rect: TOY_BOX, up: 7, down: 5, warn: 1 },

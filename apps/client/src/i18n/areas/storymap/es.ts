@@ -39,6 +39,8 @@ const lines: Lines<typeof storymap> = {
   // A comic's last page: the chapter that comes next.
   "storymap.nextChapter": "Sigue: Capítulo {n} · {title}",
   "storymap.nextChapter.soon": "Capítulo {n} · {title} · Muy pronto",
+  "storymap.nextFinale": "Sigue: el final · La octava nota",
+  "storymap.nextFinale.soon": "Final · La octava nota · Muy pronto",
   "storymap.locked.date": "Llega el {date}",
   "storymap.locked.update": "Este capítulo necesita la nueva versión",
   "storymap.offline": "No cargaron tus estrellas. Te mostramos un mapa nuevo.",
@@ -60,7 +62,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.encore.opens": "Encore con 3 estrellas",
   "storymap.encore.won": "Encore · superado",
   "storymap.encore.line":
-    "La misma fase, mucho más difícil. Sin monedas, pura gloria.",
+    "La misma etapa, mucho más difícil. Sin monedas, pura gloria.",
   "storymap.reward": "Primera vez",
   "storymap.reward.paid": "Primera vez · cobrado",
 

@@ -36,6 +36,7 @@ import { dreamRuneKey } from "./somnara-controls";
 import "./battle-music";
 import { closeOnOutsideTap } from "./dialog";
 import "./menu-shell";
+import { wireTapSound } from "./app/tap-sound";
 import { identityOf, looksOf, skinOf, syncMenuCosmetic } from "./app/identity";
 import { isFfa, isTeams, teamName, teamOf, teamTakesRound } from "./room/teams";
 import { allyToHeal, nearestEnemy, visibleEnemies } from "./battle/targeting";
@@ -723,15 +724,8 @@ document.addEventListener(
   true,
 );
 
-document.addEventListener("pointerdown", (event) => {
-  notePointerDown();
-  const button = (event.target as Element).closest("button");
-  if (button) {
-    audio.unlock();
-    // A skill, dash or jump button sounds as its cast, not as a click.
-    if (!button.closest(".touch-buttons")) audio.cue("ui");
-  }
-});
+document.addEventListener("pointerdown", () => notePointerDown());
+wireTapSound(document, audio);
 const touch: TouchControls = new TouchControls(
   $("mobile-controls"),
   () => !!scene?.canControl(),
@@ -1529,6 +1523,7 @@ const arenaSceneDeps = {
   renderScale,
   reportBattlePerf,
   reportBattleLoad,
+  toast,
 };
 export type ArenaSceneDeps = typeof arenaSceneDeps;
 bindArenaScene(arenaSceneDeps);
@@ -1626,6 +1621,7 @@ startStartupCurtain(startupStage);
  */
 const accountWiringDeps = {
   announcements,
+  audio,
   backgroundExit,
   chat,
   guide,

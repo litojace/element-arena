@@ -5,6 +5,7 @@ import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import { STORY_ESCORT_NAMES } from "../../packages/shared/src/story/names";
 import { MESSAGES } from "../../apps/client/src/i18n/all";
 import { stageWhy } from "../../apps/client/src/story/stage-why";
+import { storyWordIds } from "../helpers/story-words";
 
 const PREFIX = "story.why.";
 const stages = STORY_CHAPTERS.flatMap((c) => c.stages.map((s) => s.id));
@@ -13,7 +14,7 @@ describe("why a stage's fight happens", () => {
   it("is said for every stage, in a line of at most 80 characters", () => {
     for (const [lang, lines] of Object.entries(MESSAGES)) {
       const said = Object.entries(lines).filter(([k]) => k.startsWith(PREFIX));
-      expect(said.map(([k]) => k.slice(PREFIX.length)).sort(), lang).toEqual(
+      expect(storyWordIds(lines, PREFIX).inGame.sort(), lang).toEqual(
         [...stages].sort(),
       );
       for (const [key, line] of said)

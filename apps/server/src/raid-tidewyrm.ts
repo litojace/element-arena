@@ -818,7 +818,7 @@ export class TidewyrmArena extends RaidArena {
         const d = normalize(p.x - yank.x || 1, p.y - yank.y);
         p.x = yank.x + d.x * (RULES.radius * 2 + 6);
         p.y = yank.y + d.y * (RULES.radius * 2 + 6);
-        r.message = `${yank.name} yanks ${p.name} out of the bubble!`;
+        this.news(`${yank.name} yanks ${p.name} out of the bubble!`);
         continue;
       }
       for (const q of this.heroes()) {
@@ -958,7 +958,7 @@ export class TidewyrmArena extends RaidArena {
       ) {
         r.exposedUntil += FROST_HOLD;
         this.nextAttack = Math.max(this.nextAttack, r.exposedUntil + 1);
-        r.message = "Frozen fast! Tidelotl stays stranded a little longer.";
+        this.news("Frozen fast! Tidelotl stays stranded a little longer.");
       }
       // Pangrove's Tongue Grapple latches onto a stranded Tidewyrm: extra stagger.
       if (
@@ -975,7 +975,7 @@ export class TidewyrmArena extends RaidArena {
       ) {
         r.exposedUntil += ROOT_HOLD;
         this.nextAttack = Math.max(this.nextAttack, r.exposedUntil + 1);
-        r.message = "Rooted! Tidelotl stays stranded a little longer.";
+        this.news("Rooted! Tidelotl stays stranded a little longer.");
       }
     }
     super.damage(target, amount, owner, ability);
