@@ -41,6 +41,12 @@ const WON = buildStoryState(
   STORY_CHAPTERS,
 );
 
+/** The titles and items its four chests hold, each a button of its own. */
+const PRIZES = chapter.chests.flatMap(({ reward }) => [
+  ...(reward.titles ?? []),
+  ...(reward.items ?? []),
+]).length;
+
 const list = (page: Page) => page.locator(".wm-comics");
 /** Which of the list's edges say there is more past them. */
 const fades = (page: Page) =>
@@ -120,7 +126,7 @@ for (const size of SIZES)
             };
           }),
         );
-      expect(prizes).toHaveLength(3);
+      expect(prizes).toHaveLength(PRIZES);
       for (const { size, edge } of prizes) {
         expect(size).toBeGreaterThanOrEqual(44);
         expect(edge, "a prize's picture past its box").toBeGreaterThanOrEqual(
