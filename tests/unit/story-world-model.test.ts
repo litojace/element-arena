@@ -12,10 +12,14 @@ import {
   freshStoryState,
   nextStop,
   regionCards,
+  restingStop,
   stopId,
   trailStops,
 } from "../../apps/client/src/story/world/world-model";
 import { WORLD_REGIONS } from "../../apps/client/src/story/world/world-regions";
+import { worldMarkup } from "../../apps/client/src/story/world/world-map-view";
+import { COMICS } from "../../apps/client/src/story/comic/comics";
+import { t } from "../../apps/client/src/i18n";
 import { RAID_BOSS_ORDER } from "../../packages/shared/src/raid-roster";
 
 // The world map's state (apps/client/src/story/world/world-model.ts): a
@@ -249,5 +253,47 @@ describe("the state the server sends", () => {
         content: -1,
       }).success,
     ).toBe(false);
+  });
+});
+
+describe("a chapter with everything done", () => {
+  const progress = {
+    stages: chapter.stages.map((s) => won(s.id, 7)),
+    claims: chapter.stages.map((s) => `stage:${s.id}`),
+  };
+  const state = stateOf(progress).chapters[0];
+  const allRead = new Set(COMICS.map((c) => c.id));
+  const stops = trailStops(chapter, state, allRead);
+
+  it("rests on its last stop, not back on its first comic", () => {
+    expect(nextStop(stops)).toBeNull();
+    expect(stopId(restingStop(stops))).toBe(stopId(stops[stops.length - 1]));
+  });
+
+  it("rests on the next stop while there is one", () => {
+    const fresh = trailStops(
+      chapter,
+      stateOf(NO_STORY_PROGRESS).chapters[0],
+      NONE_READ,
+    );
+    expect(restingStop(fresh)).toBe(nextStop(fresh));
+  });
+
+  it("sends nobody after stars they already have", () => {
+    const say = (stars: number) =>
+      worldMarkup(
+        { tab: "map", region: chapter.order, place: "world", stop: null },
+        regionCards(
+          stateOf({
+            ...progress,
+            stages: chapter.stages.map((s) => won(s.id, stars)),
+          }),
+          STORY_CHAPTERS,
+        ),
+        { leave: "play", offline: false, read: allRead },
+      );
+    expect(say(7)).toContain(t("storymap.doneAll"));
+    expect(say(7)).not.toContain(t("storymap.done"));
+    expect(say(1)).toContain(t("storymap.done"));
   });
 });

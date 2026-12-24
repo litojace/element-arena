@@ -34,6 +34,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.continue": "つづける",
   "storymap.stages": "ステージ",
   "storymap.done": "章クリア！取りこぼしたスターを集めに行こ。",
+  "storymap.doneAll": "章クリア！スターもぜんぶゲット。さすが！",
   "storymap.locked.after": "第{n}章をクリアで解放",
   "storymap.locked.soon": "近日公開",
   // A comic's last page: the chapter that comes next.

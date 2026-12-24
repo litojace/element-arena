@@ -202,6 +202,18 @@ export function nextStop(stops: readonly TrailStop[]): TrailStop | null {
   return firstOf(false) ?? firstOf(true) ?? null;
 }
 
+/**
+ * Where the trail stands when nobody picked a stop: the next one, or, with
+ * every open stop done, the furthest open one. (It went back to the first
+ * comic of a chapter just finished, 24 Dec 2026.)
+ */
+export function restingStop(stops: readonly TrailStop[]): TrailStop {
+  const open = stops.filter((s) =>
+    s.kind === "comic" ? s.open : !!s.state?.open,
+  );
+  return nextStop(stops) ?? open[open.length - 1] ?? stops[0];
+}
+
 /** A stop's id: the comic's, or the stage's. */
 export const stopId = (stop: TrailStop) =>
   stop.kind === "comic" ? stop.id : stop.stage.id;
