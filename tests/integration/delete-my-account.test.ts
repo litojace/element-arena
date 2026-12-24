@@ -120,6 +120,7 @@ const OWN_ROW = [
   "auth.users.raw_user_meta_data",
   "public.arena_iap_accounts.account_token",
   "public.arena_mail_state.given",
+  "public.arena_party_wins.run_id",
   "public.arena_pet_choice.wearing",
   "public.arena_plaza_days.gift_request",
   "public.arena_plaza_treat_days.last_request",

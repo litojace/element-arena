@@ -54,6 +54,7 @@ import { markSpireSeen, spireSeenKeys } from "./spire-nudge";
 import { iconLabel } from "./menu-icons";
 import { coinChip, coins } from "./shop-ui";
 import { openMissions, type MissionsScreen } from "./screens/missions";
+import { loadPartyProgress, partyProgressOf } from "./party/party-progress";
 import {
   BOUNTY,
   MYTHIC_SHARDS,
@@ -2328,8 +2329,11 @@ export class AccountUI {
           problem: this.missionsProblem,
           loading: this.missionsLoading,
           gift: this.hooks.giftState?.() ?? null,
+          party: partyProgressOf(this.account?.id),
         }),
         openGift: () => this.hooks.openGift?.(),
+        openRaids: () =>
+          void this.showRaids(undefined, undefined, undefined, "party"),
         change: async (slot) => {
           if (this.account?.id !== accountId)
             throw new Error(t("welcome.session.missions"));
@@ -2351,6 +2355,9 @@ export class AccountUI {
       });
     }
     const screen = this.missionsScreen;
+    void loadPartyProgress(accountId, () =>
+      this.fetchCopy("/api/party-wins"),
+    ).then((loaded) => loaded && screen.isOpen && screen.refresh());
     const shown = this.economy;
     try {
       const economy = (await this.fetchCopy("/api/economy")) as Economy;
