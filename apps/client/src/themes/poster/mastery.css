@@ -1,0 +1,559 @@
+/* The player card's Mastery tab (screens/mastery/). A tier's color sits on
+   its ring, badge and progress only (--tier, from tokens.css); words are
+   cream, coins gold. */
+:root[data-ui="poster"] :is(.ms-a, .ms-b) {
+  --tier: var(--paper);
+  --stand: 128px;
+  min-width: 0;
+}
+:root[data-ui="poster"] :is(.ms-a, .ms-b, .ms-stage) :is(ul, ol) {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+:root[data-ui="poster"] :is(.ms-tile, .ms-goal, .ms-figure) {
+  appearance: none;
+  border: 0;
+  background: none;
+  color: var(--paper);
+  font: inherit;
+  cursor: pointer;
+}
+:root[data-ui="poster"] :is(.ms-tile, .ms-goal, .ms-figure):focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: -2px;
+}
+/* The fighter on its ring: two pictures in one box, room below for the
+   ring's front arc. */
+:root[data-ui="poster"] .ms-stand {
+  position: relative;
+  display: block;
+  height: var(--stand);
+  margin-bottom: calc(var(--stand) * 0.12);
+}
+:root[data-ui="poster"] .ms-stand > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+:root[data-ui="poster"] .ms-ring ellipse {
+  fill: none;
+  stroke: var(--tier);
+}
+:root[data-ui="poster"] .ms-ring-line {
+  stroke-width: 3.4;
+  opacity: 0.85;
+}
+:root[data-ui="poster"] .ms-ring-glow {
+  stroke-width: 9;
+  opacity: 0.22;
+}
+:root[data-ui="poster"] .is-new > .ms-ring .ms-ring-line {
+  stroke-dasharray: 9 8;
+  opacity: 0.4;
+}
+:root[data-ui="poster"] .ms-badge {
+  display: block;
+  width: var(--badge, 24px);
+  height: var(--badge, 24px);
+  flex: none;
+}
+:root[data-ui="poster"] .ms-pay {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  font-size: var(--fs-body);
+}
+:root[data-ui="poster"] .ms-tick {
+  color: var(--tx-ok);
+  margin-right: 3px;
+}
+
+/* ---------------------------------------------------------- the road */
+:root[data-ui="poster"] .ms-road {
+  --badge: 52px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+:root[data-ui="poster"] .ms-step {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 3px;
+  padding: 0 3px;
+  text-align: center;
+}
+/* The way from the tier before: filled in this tier's color. */
+:root[data-ui="poster"] .ms-step::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--badge) / 2 - 3px);
+  left: calc(-50% + var(--badge) / 2 + 3px);
+  right: calc(50% + var(--badge) / 2 + 3px);
+  height: 6px;
+  background: linear-gradient(var(--tier), var(--tier)) 0 0 / var(--p) 100%
+    no-repeat var(--fill-well);
+}
+:root[data-ui="poster"] .ms-step:first-child::before {
+  left: 0;
+}
+:root[data-ui="poster"] .ms-step-name {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-lead);
+  line-height: 1.3;
+  text-transform: uppercase;
+  color: var(--ui-dim);
+}
+:root[data-ui="poster"] .ms-step.is-reached .ms-step-name {
+  color: var(--tier);
+}
+:root[data-ui="poster"] .ms-step.is-next .ms-step-name {
+  color: var(--paper);
+}
+:root[data-ui="poster"] .ms-step-need {
+  font-size: var(--fs-small);
+  color: var(--ui-dim);
+}
+:root[data-ui="poster"] .ms-step .ms-pay {
+  justify-content: center;
+}
+:root[data-ui="poster"] .ms-step-title {
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: var(--paper);
+  line-height: 1.25;
+}
+:root[data-ui="poster"] .ms-record {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 5px;
+  margin: 0;
+  font-size: var(--fs-body);
+}
+:root[data-ui="poster"] .ms-record > b {
+  font-size: var(--fs-lead);
+}
+:root[data-ui="poster"] .ms-record > span:not(:last-child) {
+  margin-right: 8px;
+}
+:root[data-ui="poster"] .ms-detail-name {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-h2);
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+
+/* ================================================= A: the line-up */
+:root[data-ui="poster"] .ms-a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 20px;
+}
+:root[data-ui="poster"] .ms-tally {
+  --badge: 32px;
+  display: flex;
+  gap: 16px;
+}
+:root[data-ui="poster"] .ms-tally > li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+:root[data-ui="poster"] .ms-tally b {
+  font-size: var(--fs-h4);
+}
+:root[data-ui="poster"] .ms-tally small {
+  font-size: var(--fs-body);
+  color: var(--tier);
+}
+:root[data-ui="poster"] .ms-tally .is-none :is(b, small) {
+  color: var(--ui-dim);
+}
+:root[data-ui="poster"] .ms-goals {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+:root[data-ui="poster"] .ms-goal {
+  --stand: 84px;
+  --badge: 26px;
+  width: 100%;
+  display: grid;
+  grid-template-columns: var(--stand) minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  text-align: left;
+}
+:root[data-ui="poster"] .ms-goal-text {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+}
+:root[data-ui="poster"] .ms-goal-left {
+  font-size: var(--fs-lead);
+  line-height: 1.2;
+}
+:root[data-ui="poster"] .ms-goal-to {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+:root[data-ui="poster"] .ms-lineup {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px 4px;
+}
+:root[data-ui="poster"] .ms-tile {
+  --stand: 100px;
+  --badge: 24px;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  padding: 8px 4px;
+}
+:root[data-ui="poster"] .ms-tile > .ms-stand {
+  width: 100%;
+}
+:root[data-ui="poster"] .ms-name {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-h4);
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+:root[data-ui="poster"] .ms-count {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: var(--badge);
+  font-size: var(--fs-body);
+}
+:root[data-ui="poster"] .ms-tile > .ui-bar {
+  width: min(88%, 104px);
+  height: 5px;
+}
+:root[data-ui="poster"] .ms-wins {
+  font-size: var(--fs-small);
+  color: var(--ui-dim);
+}
+/* Chosen is cream: the tile joins the detail under it. */
+:root[data-ui="poster"] .ms-tile[aria-expanded="true"] {
+  background: var(--ink);
+  box-shadow: inset 0 3px 0 var(--paper);
+}
+:root[data-ui="poster"] .ms-detail {
+  --stand: 170px;
+  grid-column: 1 / -1;
+  margin-top: -6px;
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  background: var(--ink);
+}
+:root[data-ui="poster"] .ms-detail-main {
+  display: grid;
+  gap: 12px;
+}
+:root[data-ui="poster"] .ms-detail-head {
+  display: flex;
+  align-items: center;
+  gap: 4px 18px;
+}
+:root[data-ui="poster"] .ms-detail-head > .ui-btn {
+  margin-left: auto;
+  flex: none;
+}
+
+/* ============================================ B: the trophy shelves */
+:root[data-ui="poster"] .ms-stage {
+  --tier: var(--paper);
+  --stand: clamp(150px, 32dvh, 330px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-height: 0;
+  padding: 18px 12px;
+  overflow: hidden auto;
+  background: var(--ink);
+  text-align: center;
+}
+:root[data-ui="poster"] .ms-stage > .ms-stand {
+  width: 100%;
+  flex: none;
+}
+:root[data-ui="poster"] .ms-stage-goal {
+  --badge: 28px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-lead);
+}
+:root[data-ui="poster"] .ms-stage > .ms-road {
+  width: 100%;
+  margin: 8px 0;
+}
+:root[data-ui="poster"] .ms-stage > .ui-btn {
+  flex: none;
+  margin-top: auto;
+}
+:root[data-ui="poster"] .ms-b {
+  display: grid;
+  gap: 10px;
+}
+:root[data-ui="poster"] .ms-shelf {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: end;
+  gap: 12px;
+}
+:root[data-ui="poster"] .ms-shelf-head {
+  --badge: 48px;
+  align-self: center;
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: center;
+  align-items: center;
+  gap: 0 8px;
+  text-align: center;
+  color: var(--tier);
+}
+:root[data-ui="poster"] .ms-shelf-head > b {
+  font-size: var(--fs-h3);
+  color: var(--paper);
+}
+:root[data-ui="poster"] .ms-shelf-head > span {
+  grid-column: 1 / -1;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-lead);
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+:root[data-ui="poster"] .ms-shelf.is-waiting .ms-shelf-head {
+  align-self: start;
+  padding-top: calc(var(--badge) / 2);
+}
+:root[data-ui="poster"] .ms-shelf.is-waiting .ms-shelf-head > b {
+  grid-column: 1 / -1;
+}
+/* A board per row of fighters: a lit edge in the tier's color, a shaded
+   front that carries their numbers. */
+:root[data-ui="poster"] .ms-shelf-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--place, 96px), 1fr));
+  row-gap: 6px;
+  background:
+    linear-gradient(var(--tier), var(--tier)) 0
+      calc(100% - var(--front, 26px) + 2px) / 100% 2px no-repeat,
+    linear-gradient(var(--ink-3), var(--ink-1)) 0 100% / 100% var(--front, 26px)
+      no-repeat;
+}
+:root[data-ui="poster"] .ms-figure {
+  --stand: 96px;
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  padding: 0;
+}
+:root[data-ui="poster"] .ms-figure > .ms-stand {
+  width: 100%;
+  margin-bottom: calc(var(--stand) * 0.1);
+}
+:root[data-ui="poster"] .ms-figure > b {
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--front, 26px);
+  display: grid;
+  place-items: center;
+  font-size: var(--fs-body);
+  border-top: 2px solid var(--tier);
+  background: linear-gradient(var(--ink-3), var(--ink-1));
+}
+:root[data-ui="poster"] .ms-figure[aria-pressed="true"] > b {
+  background: var(--paper);
+  border-color: var(--paper);
+  color: var(--ink);
+}
+:root[data-ui="poster"] .ms-shelf-empty {
+  align-self: center;
+  margin: 0;
+}
+
+/* --------------------------------------------- phones, held sideways */
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .ms-a {
+    gap: 4px 10px;
+  }
+  :root[data-ui="poster"] .ms-tally {
+    --badge: 22px;
+    gap: 9px;
+  }
+  :root[data-ui="poster"] .ms-tally > li {
+    gap: 2px;
+  }
+  /* The badge's own shape says which; its name is on the road. */
+  :root[data-ui="poster"] .ms-tally small {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  :root[data-ui="poster"] .ms-goals {
+    gap: 4px;
+  }
+  :root[data-ui="poster"] .ms-goal {
+    --stand: 58px;
+    --badge: 18px;
+    gap: 6px;
+  }
+  :root[data-ui="poster"] .ms-goal-text {
+    gap: 1px;
+  }
+  :root[data-ui="poster"] .ms-goal-left {
+    font-size: var(--fs-lead);
+  }
+  :root[data-ui="poster"] .ms-lineup {
+    gap: 4px 2px;
+  }
+  :root[data-ui="poster"] .ms-tile {
+    --stand: 58px;
+    --badge: 18px;
+    gap: 1px;
+    padding: 5px 1px;
+  }
+  :root[data-ui="poster"] .ms-tile > .ms-count {
+    gap: 2px;
+    font-size: var(--fs-small);
+  }
+  :root[data-ui="poster"] .ms-tile > .ui-bar {
+    width: 80%;
+    height: 4px;
+  }
+  :root[data-ui="poster"] .ms-name {
+    font-size: var(--fs-small);
+  }
+  :root[data-ui="poster"] .ms-detail {
+    --stand: 96px;
+    margin-top: -4px;
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 6px;
+    padding: 6px 8px 8px;
+  }
+  :root[data-ui="poster"] .ms-detail-main {
+    gap: 5px;
+  }
+  :root[data-ui="poster"] .ms-detail-name {
+    font-size: var(--fs-h4);
+  }
+  :root[data-ui="poster"] .ms-detail-head {
+    gap: 2px 10px;
+  }
+  :root[data-ui="poster"] .ms-road {
+    --badge: 30px;
+  }
+  :root[data-ui="poster"] .ms-step {
+    gap: 0;
+    padding: 0 1px;
+  }
+  :root[data-ui="poster"] .ms-step::before {
+    height: 4px;
+    top: calc(var(--badge) / 2 - 2px);
+  }
+  :root[data-ui="poster"] .ms-step-name {
+    font-size: var(--fs-small);
+  }
+  :root[data-ui="poster"] .ms-pay {
+    font-size: var(--fs-small);
+    gap: 0 3px;
+  }
+  :root[data-ui="poster"] .ms-stage {
+    --stand: 84px;
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr);
+    align-content: start;
+    justify-items: start;
+    gap: 2px 6px;
+    padding: 6px;
+    text-align: left;
+  }
+  :root[data-ui="poster"] .ms-stage > .ms-stand {
+    grid-row: 1 / span 4;
+  }
+  :root[data-ui="poster"] .ms-stage > :is(.ms-road, .ui-btn) {
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+  :root[data-ui="poster"] .ms-stage .ms-step-need {
+    line-height: 1.1;
+  }
+  :root[data-ui="poster"] .ms-stage-goal {
+    --badge: 18px;
+    flex-wrap: wrap;
+    gap: 0 6px;
+    font-size: var(--fs-body);
+  }
+  :root[data-ui="poster"] .ms-stage > .ms-road {
+    margin: 2px 0 4px;
+  }
+  :root[data-ui="poster"] .ms-b {
+    gap: 6px;
+  }
+  :root[data-ui="poster"] .ms-shelf {
+    grid-template-columns: 54px minmax(0, 1fr);
+    gap: 6px;
+  }
+  :root[data-ui="poster"] .ms-shelf-head {
+    --badge: 26px;
+    gap: 0 4px;
+  }
+  :root[data-ui="poster"] .ms-shelf-head > b {
+    font-size: var(--fs-lead);
+  }
+  :root[data-ui="poster"] .ms-shelf-head > span {
+    font-size: var(--fs-small);
+  }
+  :root[data-ui="poster"] .ms-shelf-row {
+    --place: 50px;
+    --front: 20px;
+  }
+  :root[data-ui="poster"] .ms-figure {
+    --stand: 54px;
+  }
+  :root[data-ui="poster"] .ms-figure > b {
+    font-size: var(--fs-small);
+  }
+}
+/* The narrowest phones: two goals, and the road without the fighter
+   beside it (its tile is right above). */
+@media (max-width: 760px) {
+  :root[data-ui="poster"] .ms-goals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  :root[data-ui="poster"] .ms-goals > li:nth-child(3),
+  :root[data-ui="poster"] .ms-detail-who {
+    display: none;
+  }
+  :root[data-ui="poster"] .ms-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

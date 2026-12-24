@@ -18,6 +18,7 @@ import {
   checkName,
   NAME_CHANGE_DAYS,
 } from "../../../../packages/shared/src/accounts";
+import type { CharacterId } from "../../../../packages/shared/src/index";
 import { t } from "../i18n";
 import "./profile.css";
 import "./match-history.css";
@@ -284,6 +285,13 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
         .querySelector<HTMLElement>("[data-profile-main]")
         ?.scrollTo({ top: 0 });
       focusOn(`[data-ui-profile-tab="${view.tab}"]`);
+    } else if (d.masteryFighter) {
+      const id = d.masteryFighter as CharacterId;
+      view.masteryOpen = view.masteryOpen === id ? null : id;
+      render();
+      root()
+        .querySelector<HTMLElement>(".ms-detail")
+        ?.scrollIntoView({ block: "nearest", inline: "nearest" });
     } else if (d.profileAvatarStyle) {
       view.avatarStyle = d.profileAvatarStyle as ProfileView["avatarStyle"];
       render();

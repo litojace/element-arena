@@ -2427,6 +2427,7 @@ export class AccountUI {
             avatar: this.avatar,
             canUsePhoto: this.canUsePhoto(),
             look: this.raidLook,
+            looks: this.economy?.looks,
             clears: this.raidClears,
             journey: this.economy?.journey,
             canDelete: !a.isAdmin,
