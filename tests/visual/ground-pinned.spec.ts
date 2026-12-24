@@ -59,10 +59,8 @@ async function instrument(page: Page) {
   await page.route(/\/battle\/arena-scene\.ts(?:\?|$)/, async (route) => {
     const response = await route.fetch(),
       body = await response.text(),
-      // Served after Vite's transform: the colour may come as decimal.
-      marker =
-        /g\.fillStyle\((?:0x081f19|532249), 0\.45 \* shown\)\.fillEllipse\(/;
-    expect(body, "arena-scene.ts: the shadow's fill").toMatch(marker);
+      marker = "this.shadows.place(x, feetY,";
+    expect(body, "arena-scene.ts: the shadow's place").toContain(marker);
     const line = GROUND_LINE
       ? "g.lineStyle(1, 0x00ffff, 1).lineBetween(x - 70, feetY, x + 70, feetY);"
       : "";

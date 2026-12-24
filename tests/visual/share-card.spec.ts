@@ -3,6 +3,7 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { openLobby, settle, snap } from "./helpers";
+import { LOCALES } from "../../apps/client/src/i18n/all";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 
 /**
@@ -464,3 +465,77 @@ test("every card variant carries a readable code", async ({
     await context.close();
   }
 });
+
+/** The numbers under each fighter on a four-player result card stay inside
+ * the fighter's block, whole, whatever the language ("4 hiệp · 1840 sát
+ * thương · 3 KO · MVP" ran over its neighbours). */
+for (const { id: lang } of LOCALES)
+  test(`a result card's numbers fit their blocks in ${lang}`, async ({
+    browser,
+  }, info) => {
+    const context = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+    });
+    try {
+      const page = await context.newPage();
+      await page.addInitScript(
+        (lang) => localStorage.setItem("ea-locale", lang),
+        lang,
+      );
+      await openLobby(page);
+      const { lines, png } = await page.evaluate(async (root) => {
+        const result = await import(`/@fs${root}apps/client/src/share-card.ts`);
+        const players = ["voltkit", "tidefin", "cindrake", "lumoth"].map(
+          (character, i) => ({
+            id: `p${i}`,
+            name: `Player ${i}`,
+            character,
+            team: i,
+            stats: { dealt: 2840 - i * 100, kos: 12 - i },
+          }),
+        );
+        const state = {
+          mode: "ffa",
+          players,
+          scores: { p0: 4, p1: 3, p2: 2, p3: 1 },
+          teamScores: [0, 0],
+          winnerTeam: null,
+          winner: "p0",
+        };
+        const c = document.createElement("canvas");
+        const g = c.getContext("2d")!;
+        const lines: { text: string; left: number; right: number }[] = [];
+        const draw = g.fillText.bind(g);
+        g.fillText = (text: string, x: number, y: number) => {
+          if (y === 506) {
+            const half = g.measureText(text).width / 2;
+            lines.push({ text, left: x - half, right: x + half });
+          }
+          draw(text, x, y);
+        };
+        await result.drawShareCard(c, state, "p0", "https://tussletails.com");
+        return { lines, png: c.toDataURL("image/png") };
+      }, ROOT);
+      const body = Buffer.from(png.split(",")[1], "base64");
+      await info.attach(`result-ffa-${lang}`, {
+        body,
+        contentType: "image/png",
+      });
+      const dir = process.env.VISUAL_SHOTS;
+      if (dir) {
+        mkdirSync(dir, { recursive: true });
+        writeFileSync(`${dir}/result-ffa-${lang}.png`, body);
+      }
+      expect(lines).toHaveLength(4);
+      // Four blocks across the 1200 px card, 24 px apart (share-card.ts).
+      const slot = (1200 - 120) / 4;
+      for (const [i, { text, left, right }] of lines.entries()) {
+        const edge = 60 + i * slot + 4;
+        expect(text, "whole").not.toContain("…");
+        expect(left, text).toBeGreaterThanOrEqual(edge + 6);
+        expect(right, text).toBeLessThanOrEqual(edge + slot - 24 - 6);
+      }
+    } finally {
+      await context.close();
+    }
+  });

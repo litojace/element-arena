@@ -29,6 +29,8 @@ export interface ShopServer {
   /** Raid progress: earned cosmetics and boss clears. */
   raids?: { cosmetics?: string[]; bosses?: Record<string, { clears: number }> };
   loadout?: Record<string, string | null>;
+  /** The season the Journey shows, as "2026-10". */
+  season?: string;
   unlimitedCoins?: boolean;
   mythicTesting?: boolean;
   /** The player's pets (as /api/pets sends them, without coins or time). */
@@ -97,6 +99,7 @@ const shopEconomy = async () => {
   body.owned = [...new Set([...body.owned, ...s.owned])];
   Object.assign(body.looks, s.looks);
   for (const c of s.cleared) delete body.looks[c];
+  if (s.season) body.journey.season.id = s.season;
   if (s.unlimitedCoins) body.unlimitedCoins = true;
   if (s.mythicTesting) body.mythicTesting = true;
   return body;
