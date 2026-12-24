@@ -10,4 +10,5 @@ print("| Squad | Level | Side | Frames | Script > 8.3 ms | > 16.7 ms | > 33 ms |
 for lv in("low","high"):
     for q in sorted({k[1] for k in R}):
         for s in sys.argv[2:]:
+            if (lv,q,s) not in R: continue # a run of one level
             a,b=R[lv,q,s]; print(f"| {q} | {lv} | {s} | {len(a)} | {over(a,8.3)} | {over(a,16.7)} | {over(a,33)} | {over(b,100)} | {over(b,200)} |")

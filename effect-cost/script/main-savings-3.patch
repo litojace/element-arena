@@ -1,0 +1,363 @@
+diff --git a/apps/client/src/fx-engine.ts b/apps/client/src/fx-engine.ts
+index c4207138..5e1d1c5b 100644
+--- a/apps/client/src/fx-engine.ts
++++ b/apps/client/src/fx-engine.ts
+@@ -3,6 +3,7 @@ import { drawToken, type TokenShape } from "./battle/fx-tokens";
+ import { addCanvasTexture } from "./canvas-texture";
+ import { pushCamera, type PushOptions } from "./battle/camera-push";
+ import { reducedMotion } from "./reduced-motion";
++import { ScreenVeil, makeVeil } from "./screen-veil";
+ import { smoothstep } from "./animation/fade-curves";
+ import type Phaser from "phaser";
+ // Phaser constants as literals, so this module loads without Phaser (tests).
+@@ -138,17 +139,7 @@ function makeTextures(scene: Phaser.Scene) {
+   ctx.fillStyle = grad;
+   ctx.fillRect(0, 0, size, size);
+   addCanvasTexture(scene.textures, "fx-glow", canvas);
+-  // Screen vignette for ultimates: clear centre, dark edges.
+-  const v = document.createElement("canvas");
+-  v.width = v.height = 256;
+-  const vc = v.getContext("2d")!;
+-  const vg = vc.createRadialGradient(128, 128, 60, 128, 128, 182);
+-  vg.addColorStop(0, "rgba(0,0,0,0)");
+-  vg.addColorStop(0.55, "rgba(0,0,0,0.35)");
+-  vg.addColorStop(1, "rgba(0,0,0,1)");
+-  vc.fillStyle = vg;
+-  vc.fillRect(0, 0, 256, 256);
+-  addCanvasTexture(scene.textures, "fx-vignette", v);
++  makeVeil(scene);
+ }
+ 
+ /**
+@@ -264,8 +255,7 @@ export class Fx {
+   /** Radius factor the budget gave decorative glows last frame. */
+   private shrink = 1;
+   private essentialDepth = 0;
+-  private vignette?: Phaser.GameObjects.Image;
+-  private wash?: Phaser.GameObjects.Image;
++  private veil?: ScreenVeil;
+   private ult = { start: 0, until: 0, color: 0xffffff, dark: false };
+   private flashFill?: Phaser.GameObjects.Rectangle;
+   private flashing = { start: 0, until: 0, color: 0xffffff, alpha: 0 };
+@@ -471,8 +461,7 @@ export class Fx {
+       this.decalLayer,
+       this.floor,
+       this.floorSolid,
+-      ...(this.vignette ? [this.vignette] : []),
+-      ...(this.wash ? [this.wash] : []),
++      ...(this.veil ? [this.veil] : []),
+       ...(this.flashFill ? [this.flashFill] : []),
+       ...this.glows,
+       ...this.floorGlows,
+@@ -997,36 +986,9 @@ export class Fx {
+   private drawUltimate() {
+     const { start, until, color, dark } = this.ult,
+       k = (this.time - start) / Math.max(1, until - start);
+-    if (k < 0 || k >= 1) {
+-      this.vignette?.setVisible(false);
+-      this.wash?.setVisible(false);
+-      return;
+-    }
+-    const cam = this.scene.cameras.main,
+-      z = cam.zoom || 1;
+-    if (!this.vignette) {
+-      this.vignette = this.scene.add
+-        .image(0, 0, "fx-vignette")
+-        .setScrollFactor(0)
+-        .setDepth(4.9);
+-      this.wash = this.scene.add
+-        .image(0, 0, "fx-glow")
+-        .setScrollFactor(0)
+-        .setDepth(4.95)
+-        .setBlendMode(ADD);
+-    }
+-    // Rise fast, hold, ease out.
+-    const env = k < 0.12 ? k / 0.12 : k < 0.5 ? 1 : 1 - (k - 0.5) / 0.5;
+-    this.vignette
+-      .setVisible(true)
+-      .setPosition(cam.width / 2, cam.height / 2)
+-      .setScale((cam.width / z / 256) * 1.15, (cam.height / z / 256) * 1.15)
+-      .setAlpha((dark ? 0.75 : 0.5) * env);
+-    this.wash!.setVisible(!dark)
+-      .setPosition(cam.width / 2, cam.height / 2)
+-      .setScale((cam.width / z / 128) * 1.3, (cam.height / z / 128) * 1.3)
+-      .setTint(color)
+-      .setAlpha(0.22 * env * (1 - k));
++    if (k < 0 || k >= 1) return this.veil?.hide();
++    this.veil ??= new ScreenVeil(this.scene);
++    this.veil.show(k, color, dark);
+   }
+ 
+   /**
+diff --git a/apps/client/src/graphics-list/draw-commands.ts b/apps/client/src/graphics-list/draw-commands.ts
+index 4016d3a6..b8ba1c09 100644
+--- a/apps/client/src/graphics-list/draw-commands.ts
++++ b/apps/client/src/graphics-list/draw-commands.ts
+@@ -2,6 +2,7 @@ import type Phaser from "phaser";
+ import { arcSegments } from "./arc-segments";
+ import { COMMAND } from "./commands";
+ import { convexPath } from "./convex-path";
++import { keptCuts, type Cutter } from "./kept-cuts";
+ import { PathPoints, STRIDE } from "./path-points";
+ import { meshOf, writeMesh } from "./stills";
+ import {
+@@ -31,9 +32,8 @@ export function commandDrawer(lib: typeof Phaser): DrawCommands {
+   const currentMatrix = new lib.GameObjects.Components.TransformMatrix(),
+     getTint = lib.Renderer.WebGL.Utils.getTintAppendFloatAlpha,
+     // Phaser's own; its typings leave it out.
+-    earcut = (
+-      lib.Geom.Polygon as unknown as { Earcut: (flat: number[]) => number[] }
+-    ).Earcut,
++    earcut = (lib.Geom.Polygon as unknown as { Earcut: Cutter }).Earcut,
++    keptCut = keptCuts(earcut),
+     points = new PathPoints(),
+     matrixStack: number[][] = [],
+     /** The corners of a triangle's outline, back to the first. */
+@@ -68,13 +68,14 @@ export function commandDrawer(lib: typeof Phaser): DrawCommands {
+           if (begun) points.close();
+           break;
+         case COMMAND.FILL_PATH: {
+-          const matrix = shapeMatrix();
++          const matrix = shapeMatrix(),
++            plain = fillTint.TL === fillTint.TR && fillTint.TL === fillTint.BL;
+           for (let p = 0; p < points.paths; p++) {
+             const from = points.from(p),
+               length = points.length(p);
+             if (convexPath(points.xyw, from, length))
+               fillFan(pipeline, points.xyw, from, length, matrix);
+-            else fillCut(pipeline, points.xyw, from, length, matrix, earcut);
++            else fillCut(pipeline, points.xyw, from, length, matrix, plain ? keptCut : earcut);
+           }
+           break;
+         }
+diff --git a/apps/client/src/graphics-list/kept-cuts.ts b/apps/client/src/graphics-list/kept-cuts.ts
+new file mode 100644
+index 00000000..87a44a5d
+--- /dev/null
++++ b/apps/client/src/graphics-list/kept-cuts.ts
+@@ -0,0 +1,66 @@
++/** Cuts a shape (x and y of each of its points in turn) into triangles: the
++ * numbers of their corners. */
++export type Cutter = (flat: ArrayLike<number>) => ArrayLike<number>;
++
++/** How many cuts are kept for shapes of so many points: a few of each move. */
++const KEPT = 8;
++
++/** How many points a shape has before it comes back to its first. */
++function openPoints(flat: ArrayLike<number>) {
++  let n = flat.length / 2;
++  while (n > 1 && flat[n * 2 - 2] === flat[0] && flat[n * 2 - 1] === flat[1])
++    n--;
++  return n;
++}
++
++/**
++ * Whether these triangles cover the shape and nothing twice. They were cut
++ * from a shape of as many points, with all of them for corners, so their
++ * signed areas always add up to this one's too: they lie side by side for as
++ * long as they all turn the same way, and none has gone flat.
++ */
++function fits(cut: ArrayLike<number>, flat: ArrayLike<number>) {
++  let way = 0;
++  for (let i = 0; i < cut.length; i += 3) {
++    const a = cut[i] * 2,
++      b = cut[i + 1] * 2,
++      c = cut[i + 2] * 2,
++      turn =
++        (flat[b] - flat[a]) * (flat[c + 1] - flat[a + 1]) -
++        (flat[b + 1] - flat[a + 1]) * (flat[c] - flat[a]);
++    if (i === 0) way = turn;
++    if (!(turn * way > 0)) return false;
++  }
++  return true;
++}
++
++/**
++ * `earcut`, asked once for a shape that moves, turns, grows or bends a little
++ * from frame to frame: its cut is kept, and used for as long as it fits. The
++ * shape covered is the same; which corners each triangle has may not be, so
++ * it is for fills of one color.
++ */
++export function keptCuts(earcut: Cutter): Cutter {
++  /** By how many points, with and without the ones that close the shape. */
++  const kept = new Map<string, Uint16Array[]>();
++  return (flat) => {
++    const open = openPoints(flat),
++      name = `${flat.length} ${open}`;
++    let cuts = kept.get(name);
++    if (!cuts) kept.set(name, (cuts = []));
++    for (let k = 0; k < cuts.length; k++) {
++      const cut = cuts[k];
++      if (!fits(cut, flat)) continue;
++      // The last used first.
++      for (let i = k; i > 0; i--) cuts[i] = cuts[i - 1];
++      return (cuts[0] = cut);
++    }
++    const cut = earcut(flat);
++    // Fewer triangles: it left points out, which may matter to the next.
++    if (cut.length === (open - 2) * 3) {
++      cuts.unshift(Uint16Array.from(cut));
++      if (cuts.length > KEPT) cuts.pop();
++    }
++    return cut;
++  };
++}
+diff --git a/apps/client/src/graphics-list/vertices.ts b/apps/client/src/graphics-list/vertices.ts
+index 0647618c..fd30d6c4 100644
+--- a/apps/client/src/graphics-list/vertices.ts
++++ b/apps/client/src/graphics-list/vertices.ts
+@@ -1,4 +1,5 @@
+ import type Phaser from "phaser";
++import type { Cutter } from "./kept-cuts";
+ import { STRIDE } from "./path-points";
+ import { roundTable } from "./paths";
+ 
+@@ -189,13 +190,13 @@ export function fillCut(
+   from: number,
+   length: number,
+   m: Matrix,
+-  earcut: (flat: number[]) => number[],
++  cut: Cutter,
+ ) {
+   const { a, b, c, d, e, f } = m,
+     flat: number[] = [];
+   for (let n = 0, i = from; n < length; n++, i += STRIDE)
+     flat.push(xyw[i], xyw[i + 1]);
+-  const corners = earcut(flat);
++  const corners = cut(flat);
+   for (let i = 0; i < corners.length; i += 3) {
+     const p0 = corners[i] * 2,
+       p1 = corners[i + 1] * 2,
+diff --git a/apps/client/src/screen-veil.ts b/apps/client/src/screen-veil.ts
+new file mode 100644
+index 00000000..6cd70c60
+--- /dev/null
++++ b/apps/client/src/screen-veil.ts
+@@ -0,0 +1,127 @@
++import type Phaser from "phaser";
++
++/**
++ * What an ultimate lays over the whole view (`Fx.ultimate`): the view's edges
++ * dim, and a wash of the champion's colour spreads from its middle. The two
++ * are one picture, because a layer over the whole view is the dearest thing a
++ * frame paints: twice the layers, twice the time.
++ *
++ * WebGL draws a picture by adding its red, green and blue to what is there,
++ * after its alpha has darkened that. So one picture with the wash's light in
++ * its colours and the dim in its alpha does both. A canvas can't hold light
++ * without alpha: the texture is made from its pixels.
++ */
++const KEY = "fx-veil";
++/** The picture's side, and how far past the view it reaches (for a shake). */
++const SIZE = 256,
++  PAST = 1.15;
++/** The wash reaches a little further out than the picture. */
++const WASH_REACH = 1.3;
++/** How strong the dim gets, for a shadow move and for the others, and how
++ * strong the wash does. */
++const DARK = 0.75,
++  DIM = 0.5,
++  WASH = 0.22;
++
++type Stops = readonly (readonly [at: number, value: number])[];
++/** The dim by the distance from the middle, 1 at the picture's edge. */
++const DIM_STOPS: Stops = [
++  [0.47, 0],
++  [0.993, 0.35],
++  [1.422, 1],
++];
++/** The wash by the distance from the middle, 1 as far as it reaches. */
++const WASH_STOPS: Stops = [
++  [0, 1],
++  [0.18, 0.75],
++  [0.45, 0.22],
++  [1, 0],
++];
++/** Between `stops`, in a straight line; past them, the nearest. */
++function between(stops: Stops, at: number) {
++  const next = stops.findIndex(([stop]) => at <= stop);
++  if (next < 0) return stops[stops.length - 1][1];
++  if (next === 0) return stops[0][1];
++  const [a, from] = stops[next - 1],
++    [b, to] = stops[next];
++  return from + ((to - from) * (at - a)) / (b - a);
++}
++
++/** The picture's pixels: the wash in its colours, the dim in its alpha. */
++export function veilPixels() {
++  const pixels = new Uint8Array(SIZE * SIZE * 4),
++    half = SIZE / 2;
++  for (let y = 0; y < SIZE; y++)
++    for (let x = 0; x < SIZE; x++) {
++      const far = Math.hypot(x + 0.5 - half, y + 0.5 - half) / half,
++        wash = between(WASH_STOPS, (far * PAST) / WASH_REACH),
++        at = (y * SIZE + x) * 4;
++      pixels.fill(Math.round(255 * wash), at, at + 3);
++      pixels[at + 3] = Math.round(255 * between(DIM_STOPS, far));
++    }
++  return pixels;
++}
++
++/** How it is laid `k` of the way through (0 to 1): it rises fast, holds and
++ * eases out, the wash a little ahead of the dim. `dark`: without the wash. */
++export function veilAt(k: number, color: number, dark: boolean) {
++  const shown = k < 0.12 ? k / 0.12 : k < 0.5 ? 1 : 2 - 2 * k,
++    // The picture's alpha is the dim's: the wash is as much weaker as this.
++    share = dark ? 0 : (WASH / DIM) * (1 - k),
++    part = (shift: number) =>
++      Math.round(((color >> shift) & 255) * share) << shift;
++  return {
++    alpha: (dark ? DARK : DIM) * shown,
++    tint: part(16) | part(8) | part(0),
++  };
++}
++
++/** Its texture, made once a game. Without WebGL there is none, and no veil. */
++export function makeVeil({ sys, textures }: Phaser.Scene) {
++  const renderer = sys.renderer as Phaser.Renderer.WebGL.WebGLRenderer;
++  if (!renderer?.gl || textures.exists(KEY)) return;
++  const { LINEAR, CLAMP_TO_EDGE, RGBA } = renderer.gl;
++  textures.addGLTexture(
++    KEY,
++    renderer.createTexture2D(
++      0,
++      LINEAR,
++      LINEAR,
++      CLAMP_TO_EDGE,
++      CLAMP_TO_EDGE,
++      RGBA,
++      veilPixels(),
++      SIZE,
++      SIZE,
++      // Not multiplied by its alpha: it has light where it has none.
++      false,
++    ),
++  );
++}
++
++/** The veil over one scene's view, under its words and buttons. */
++export class ScreenVeil {
++  private readonly image?: Phaser.GameObjects.Image;
++  constructor(private readonly scene: Phaser.Scene) {
++    if (scene.textures.exists(KEY))
++      this.image = scene.add.image(0, 0, KEY).setScrollFactor(0).setDepth(4.9);
++  }
++  hide() {
++    this.image?.setVisible(false);
++  }
++  /** Lays it as `veilAt` says. */
++  show(k: number, color: number, dark: boolean) {
++    const { width, height, zoom } = this.scene.cameras.main,
++      { alpha, tint } = veilAt(k, color, dark),
++      scale = PAST / SIZE / (zoom || 1);
++    this.image
++      ?.setVisible(true)
++      .setPosition(width / 2, height / 2)
++      .setScale(width * scale, height * scale)
++      .setTint(tint)
++      .setAlpha(alpha);
++  }
++  destroy() {
++    this.image?.destroy();
++  }
++}

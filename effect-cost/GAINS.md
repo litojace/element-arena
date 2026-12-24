@@ -162,3 +162,161 @@ Raw: raw/ft-four.tgz.
 
 Same picture: every champion's moves at High, 35,206 concave shapes drawn, 90% of them with a kept cut; at 18.2 million
 points in their boxes the cover is the same as a fresh cut's, none different (frame-times/cover-spec.py). Time: next run.
+
+## One layer for an ultimate's dim and tint (f8e056693): the largest
+
+Every ultimate, on main too, laid two layers over the whole view for about 0.75 s. They are one now. Painted over the same
+frame both ways, no pixel moves more than 2 steps of 255 (raw/gap-096965e59.tgz, `veil-*.jsonl`; `veil.spec.ts`): a frame
+that shows it takes 19.5 -> 13.7 ms at Low and 49 -> 34.5 ms at High. A shadow move, which only dims, costs what it did.
+
+Live, six rounds, all on the clock (72 runs at Low, 54 at High). `before` main c05b28971, `third` main with every saving,
+`after` 2.0 (096965e59) with every saving, `fourth` that and nearly all the art cuts of ART-CUTS.md at Low.
+Every saving: the arc fix, Whiteout's list (2.0 only), the menu look, kept cuts, and this.
+
+1. 2.0 with the savings against main, low:
+
+```
+low  frameStepMs     mean    4.96 ms  +1.05 [+0.72, +1.38] (+21.1%)  down in 0 of 18
+low  frameStepMs     p50     4.59 ms  +0.97 [+0.66, +1.29] (+21.1%)  down in 1 of 18
+low  frameStepMs     p95     7.98 ms  +1.76 [+1.21, +2.37] (+22.1%)  down in 1 of 18
+low  frameIntervalMs mean   43.06 ms  +2.21 [-0.20, +4.69] (+5.1%)  down in 5 of 18
+low  frameIntervalMs p50    41.02 ms  +2.37 [-0.16, +5.06] (+5.8%)  down in 5 of 18
+low  frameIntervalMs p95    65.57 ms  +4.29 [+0.44, +8.62] (+6.5%)  down in 7 of 18
+low  TaskDuration     42.14 ms  +2.18 [-0.24, +4.54]  down in 5 of 18
+low  ScriptDuration    6.99 ms  +1.00 [+0.48, +1.51]  down in 5 of 18
+low  LayoutDuration    0.23 ms  +0.01 [-0.01, +0.03]  down in 8 of 18
+low  RecalcStyleDuration    3.02 ms  +0.11 [-0.13, +0.38]  down in 8 of 18
+```
+
+2. The moves alone: against main with the same savings, low:
+
+```
+low  frameStepMs     mean    4.75 ms  +1.25 [+1.10, +1.40] (+26.4%)  down in 0 of 18
+low  frameStepMs     p50     4.36 ms  +1.19 [+1.02, +1.36] (+27.4%)  down in 0 of 18
+low  frameStepMs     p95     7.67 ms  +2.07 [+1.77, +2.39] (+27.0%)  down in 0 of 18
+low  frameIntervalMs mean   40.58 ms  +4.69 [+3.33, +6.02] (+11.6%)  down in 1 of 18
+low  frameIntervalMs p50    39.07 ms  +4.32 [+2.84, +5.81] (+11.1%)  down in 3 of 18
+low  frameIntervalMs p95    60.09 ms  +9.77 [+7.49, +12.11] (+16.3%)  down in 0 of 18
+low  TaskDuration     39.71 ms  +4.60 [+3.27, +5.89]  down in 1 of 18
+low  ScriptDuration    6.56 ms  +1.42 [+1.17, +1.65]  down in 0 of 18
+low  LayoutDuration    0.22 ms  +0.02 [+0.01, +0.03]  down in 6 of 18
+low  RecalcStyleDuration    2.97 ms  +0.15 [+0.03, +0.28]  down in 6 of 18
+```
+
+What the savings gave main, low:
+
+```
+low  frameStepMs     mean    4.96 ms  -0.21 [-0.45, +0.06] (-4.2%)  down in 13 of 18
+low  frameStepMs     p50     4.59 ms  -0.23 [-0.46, +0.03] (-5.0%)  down in 12 of 18
+low  frameStepMs     p95     7.98 ms  -0.31 [-0.81, +0.25] (-3.9%)  down in 13 of 18
+low  frameIntervalMs mean   43.06 ms  -2.48 [-4.28, -0.57] (-5.8%)  down in 14 of 18
+low  frameIntervalMs p50    41.02 ms  -1.96 [-3.87, -0.02] (-4.8%)  down in 12 of 18
+low  frameIntervalMs p95    65.57 ms  -5.48 [-8.26, -2.11] (-8.4%)  down in 15 of 18
+low  TaskDuration     42.14 ms  -2.42 [-4.18, -0.64]  down in 14 of 18
+low  ScriptDuration    6.99 ms  -0.43 [-0.80, -0.04]  down in 13 of 18
+low  LayoutDuration    0.23 ms  -0.01 [-0.03, +0.01]  down in 12 of 18
+low  RecalcStyleDuration    3.02 ms  -0.05 [-0.24, +0.17]  down in 12 of 18
+```
+
+The art cuts at Low, low:
+
+```
+low  frameStepMs     mean    6.00 ms  -0.31 [-0.63, -0.01] (-5.2%)  down in 12 of 18
+low  frameStepMs     p50     5.56 ms  -0.27 [-0.55, +0.00] (-4.9%)  down in 12 of 18
+low  frameStepMs     p95     9.74 ms  -0.63 [-1.26, -0.03] (-6.5%)  down in 11 of 18
+low  frameIntervalMs mean   45.28 ms  -4.27 [-6.42, -2.32] (-9.4%)  down in 13 of 18
+low  frameIntervalMs p50    43.39 ms  -4.23 [-6.21, -2.38] (-9.7%)  down in 14 of 18
+low  frameIntervalMs p95    69.87 ms  -7.12 [-10.97, -3.52] (-10.2%)  down in 14 of 18
+low  TaskDuration     44.32 ms  -4.18 [-6.19, -2.19]  down in 13 of 18
+low  ScriptDuration    7.98 ms  -0.50 [-0.97, -0.03]  down in 12 of 18
+low  LayoutDuration    0.24 ms  -0.02 [-0.05, -0.00]  down in 12 of 18
+low  RecalcStyleDuration    3.13 ms  -0.19 [-0.42, +0.01]  down in 12 of 18
+```
+
+2.0 with the savings and the art cuts against main, low:
+
+```
+low  frameStepMs     mean    4.96 ms  +0.73 [+0.50, +0.98] (+14.8%)  down in 2 of 18
+low  frameStepMs     p50     4.59 ms  +0.69 [+0.48, +0.92] (+15.1%)  down in 1 of 18
+low  frameStepMs     p95     7.98 ms  +1.13 [+0.59, +1.69] (+14.1%)  down in 3 of 18
+low  frameIntervalMs mean   43.06 ms  -2.06 [-3.78, -0.25] (-4.8%)  down in 14 of 18
+low  frameIntervalMs p50    41.02 ms  -1.86 [-4.01, +0.31] (-4.5%)  down in 11 of 18
+low  frameIntervalMs p95    65.57 ms  -2.82 [-5.19, -0.18] (-4.3%)  down in 13 of 18
+low  TaskDuration     42.14 ms  -1.99 [-3.59, -0.27]  down in 14 of 18
+low  ScriptDuration    6.99 ms  +0.50 [+0.16, +0.84]  down in 3 of 18
+low  LayoutDuration    0.23 ms  -0.01 [-0.03, +0.00]  down in 12 of 18
+low  RecalcStyleDuration    3.02 ms  -0.08 [-0.26, +0.10]  down in 11 of 18
+```
+
+| Squad | Level | Side | Frames | Script > 8.3 ms | > 16.7 ms | > 33 ms | Between > 100 ms | > 200 ms |
+|---|---|---|---|---|---|---|---|---|
+| auralynx | low | before | 1692 |   42 ( 2.5%) |    0 ( 0.0%) |    0 ( 0.0%) |    5 ( 0.3%) |    0 ( 0.0%) |
+| auralynx | low | third | 1744 |   31 ( 1.8%) |    1 ( 0.1%) |    0 ( 0.0%) |    0 ( 0.0%) |    0 ( 0.0%) |
+| auralynx | low | after | 1598 |  158 ( 9.9%) |    0 ( 0.0%) |    0 ( 0.0%) |    1 ( 0.1%) |    0 ( 0.0%) |
+| auralynx | low | fourth | 1711 |  135 ( 7.9%) |    1 ( 0.1%) |    0 ( 0.0%) |    0 ( 0.0%) |    0 ( 0.0%) |
+| mossloth | low | before | 1917 |   67 ( 3.5%) |    1 ( 0.1%) |    1 ( 0.1%) |    2 ( 0.1%) |    0 ( 0.0%) |
+| mossloth | low | third | 2015 |   55 ( 2.7%) |    0 ( 0.0%) |    0 ( 0.0%) |    2 ( 0.1%) |    0 ( 0.0%) |
+| mossloth | low | after | 1677 |  180 (10.7%) |    0 ( 0.0%) |    0 ( 0.0%) |    0 ( 0.0%) |    0 ( 0.0%) |
+| mossloth | low | fourth | 1953 |  100 ( 5.1%) |    0 ( 0.0%) |    0 ( 0.0%) |    0 ( 0.0%) |    0 ( 0.0%) |
+| voltkit | low | before | 1529 |  102 ( 6.7%) |    0 ( 0.0%) |    0 ( 0.0%) |    1 ( 0.1%) |    0 ( 0.0%) |
+| voltkit | low | third | 1680 |  100 ( 6.0%) |    1 ( 0.1%) |    0 ( 0.0%) |    2 ( 0.1%) |    0 ( 0.0%) |
+| voltkit | low | after | 1572 |  243 (15.5%) |    7 ( 0.4%) |    0 ( 0.0%) |   12 ( 0.8%) |    0 ( 0.0%) |
+| voltkit | low | fourth | 1698 |  197 (11.6%) |    4 ( 0.2%) |    0 ( 0.0%) |    2 ( 0.1%) |    0 ( 0.0%) |
+
+1. 2.0 with the savings against main, high:
+
+```
+high frameStepMs     mean    6.39 ms  +1.05 [+0.89, +1.21] (+16.5%)  down in 0 of 18
+high frameStepMs     p50     5.94 ms  +1.02 [+0.84, +1.21] (+17.2%)  down in 0 of 18
+high frameStepMs     p95    10.09 ms  +2.03 [+1.58, +2.48] (+20.1%)  down in 0 of 18
+high frameIntervalMs mean   83.11 ms  +0.51 [-1.65, +2.47] (+0.6%)  down in 8 of 18
+high frameIntervalMs p50    77.01 ms  +2.41 [+0.46, +4.43] (+3.1%)  down in 5 of 18
+high frameIntervalMs p95   136.89 ms  +0.13 [-6.47, +6.83] (+0.1%)  down in 9 of 18
+high TaskDuration     81.00 ms  +0.46 [-1.66, +2.36]  down in 8 of 18
+high ScriptDuration    9.50 ms  +0.74 [+0.48, +0.99]  down in 1 of 18
+high LayoutDuration    0.34 ms  -0.01 [-0.02, +0.00]  down in 12 of 18
+high RecalcStyleDuration    3.28 ms  -0.06 [-0.15, +0.04]  down in 11 of 18
+```
+
+2. The moves alone: against main with the same savings, high:
+
+```
+high frameStepMs     mean    6.22 ms  +1.23 [+1.11, +1.34] (+19.7%)  down in 0 of 18
+high frameStepMs     p50     5.79 ms  +1.18 [+1.04, +1.31] (+20.3%)  down in 0 of 18
+high frameStepMs     p95     9.72 ms  +2.41 [+1.96, +2.88] (+24.7%)  down in 0 of 18
+high frameIntervalMs mean   78.35 ms  +5.28 [+4.00, +6.41] (+6.7%)  down in 1 of 18
+high frameIntervalMs p50    74.98 ms  +4.43 [+2.99, +5.79] (+5.9%)  down in 3 of 18
+high frameIntervalMs p95   121.25 ms +15.78 [+11.53, +20.11] (+13.0%)  down in 1 of 18
+high TaskDuration     76.34 ms  +5.11 [+3.84, +6.21]  down in 1 of 18
+high ScriptDuration    8.95 ms  +1.29 [+1.13, +1.45]  down in 0 of 18
+high LayoutDuration    0.33 ms  +0.00 [-0.00, +0.01]  down in 7 of 18
+high RecalcStyleDuration    3.26 ms  -0.03 [-0.10, +0.03]  down in 12 of 18
+```
+
+What the savings gave main, high:
+
+```
+high frameStepMs     mean    6.39 ms  -0.17 [-0.34, +0.00] (-2.7%)  down in 12 of 18
+high frameStepMs     p50     5.94 ms  -0.16 [-0.33, +0.02] (-2.6%)  down in 10 of 18
+high frameStepMs     p95    10.09 ms  -0.37 [-0.69, -0.06] (-3.7%)  down in 10 of 18
+high frameIntervalMs mean   83.11 ms  -4.77 [-6.23, -3.21] (-5.7%)  down in 17 of 18
+high frameIntervalMs p50    77.01 ms  -2.02 [-3.65, -0.28] (-2.6%)  down in 13 of 18
+high frameIntervalMs p95   136.89 ms -15.64 [-20.17, -11.47] (-11.4%)  down in 18 of 18
+high TaskDuration     81.00 ms  -4.65 [-6.09, -3.20]  down in 17 of 18
+high ScriptDuration    9.50 ms  -0.56 [-0.77, -0.34]  down in 15 of 18
+high LayoutDuration    0.34 ms  -0.01 [-0.03, -0.00]  down in 13 of 18
+high RecalcStyleDuration    3.28 ms  -0.02 [-0.12, +0.08]  down in 8 of 18
+```
+
+| Squad | Level | Side | Frames | Script > 8.3 ms | > 16.7 ms | > 33 ms | Between > 100 ms | > 200 ms |
+|---|---|---|---|---|---|---|---|---|
+| auralynx | high | before | 861 |  115 (13.4%) |    0 ( 0.0%) |    0 ( 0.0%) |  200 (23.2%) |    0 ( 0.0%) |
+| auralynx | high | third | 929 |  101 (10.9%) |    0 ( 0.0%) |    0 ( 0.0%) |  168 (18.1%) |    0 ( 0.0%) |
+| auralynx | high | after | 892 |  239 (26.8%) |    2 ( 0.2%) |    0 ( 0.0%) |  211 (23.7%) |    2 ( 0.2%) |
+| mossloth | high | before | 1006 |   96 ( 9.5%) |    1 ( 0.1%) |    0 ( 0.0%) |  129 (12.8%) |    0 ( 0.0%) |
+| mossloth | high | third | 1054 |  101 ( 9.6%) |    0 ( 0.0%) |    0 ( 0.0%) |   67 ( 6.4%) |    0 ( 0.0%) |
+| mossloth | high | after | 970 |  197 (20.3%) |    0 ( 0.0%) |    0 ( 0.0%) |  134 (13.8%) |    0 ( 0.0%) |
+| voltkit | high | before | 808 |  233 (28.8%) |    1 ( 0.1%) |    0 ( 0.0%) |  256 (31.7%) |    4 ( 0.5%) |
+| voltkit | high | third | 855 |  216 (25.3%) |    0 ( 0.0%) |    0 ( 0.0%) |  197 (23.0%) |    0 ( 0.0%) |
+| voltkit | high | after | 797 |  329 (41.3%) |   13 ( 1.6%) |    0 ( 0.0%) |  259 (32.5%) |    8 ( 1.0%) |
+

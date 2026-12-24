@@ -8,6 +8,7 @@ for f in glob.glob(sys.argv[1]+"/*-*-*-*.log"):
 random.seed(1)
 for level in("low","high","all"):
     P=[v for k,v in R.items() if len(v)==2 and level in(k[0],"all")]
+    if not P: continue # a run of one level
     for what in("frameStepMs","frameIntervalMs"):
         for q in("mean","p50","p95"):
             if q not in P[0]["before"][what]: continue

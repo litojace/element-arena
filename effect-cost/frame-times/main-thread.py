@@ -8,6 +8,7 @@ for f in glob.glob(sys.argv[1]+"/*-*-*-*.log"):
 a,b=sys.argv[2:4]; random.seed(1)
 for lv in("low","high"):
     P=[v for k,v in R.items() if k[0]==lv]
+    if not P: continue # a run of one level
     for k in P[0][a]:
         D=[p[b][k]-p[a][k] for p in P]; M=sorted(sum(random.choices(D,k=len(D)))/len(D) for _ in range(4000))
         print(f"{lv:4} {k:14} {sum(p[a][k] for p in P)/len(P):7.2f} ms  {sum(D)/len(D):+.2f} [{M[100]:+.2f}, {M[3900]:+.2f}]  down in {sum(d<0 for d in D)} of {len(D)}")

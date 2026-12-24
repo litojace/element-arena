@@ -1,0 +1,1228 @@
+diff --git a/apps/client/src/fx-engine.ts b/apps/client/src/fx-engine.ts
+index 5c9582e5..d5c13247 100644
+--- a/apps/client/src/fx-engine.ts
++++ b/apps/client/src/fx-engine.ts
+@@ -5,6 +5,7 @@ import { addCanvasTexture } from "./canvas-texture";
+ import { pushCamera, type PushOptions } from "./battle/camera-push";
+ import { whereSeen } from "./battle/stealth";
+ import { reducedMotion } from "./reduced-motion";
++import { ScreenVeil, makeVeil } from "./screen-veil";
+ import { smoothstep } from "./animation/fade-curves";
+ import { WORLD_ART } from "../../../packages/shared/src/world-art";
+ import type { Drawn, Follow, PartPoint } from "./fx-kits";
+@@ -142,17 +143,7 @@ function makeTextures(scene: Phaser.Scene) {
+   ctx.fillStyle = grad;
+   ctx.fillRect(0, 0, size, size);
+   addCanvasTexture(scene.textures, "fx-glow", canvas);
+-  // Screen vignette for ultimates: clear centre, dark edges.
+-  const v = document.createElement("canvas");
+-  v.width = v.height = 256;
+-  const vc = v.getContext("2d")!;
+-  const vg = vc.createRadialGradient(128, 128, 60, 128, 128, 182);
+-  vg.addColorStop(0, "rgba(0,0,0,0)");
+-  vg.addColorStop(0.55, "rgba(0,0,0,0.35)");
+-  vg.addColorStop(1, "rgba(0,0,0,1)");
+-  vc.fillStyle = vg;
+-  vc.fillRect(0, 0, 256, 256);
+-  addCanvasTexture(scene.textures, "fx-vignette", v);
++  makeVeil(scene);
+ }
+ 
+ /**
+@@ -283,8 +274,7 @@ export class Fx {
+   /** Radius factor the budget gave decorative glows last frame. */
+   private shrink = 1;
+   private essentialDepth = 0;
+-  private vignette?: Phaser.GameObjects.Image;
+-  private wash?: Phaser.GameObjects.Image;
++  private veil?: ScreenVeil;
+   private ult = { start: 0, until: 0, color: 0xffffff, dark: false };
+   private flashFill?: Phaser.GameObjects.Rectangle;
+   private flashing = { start: 0, until: 0, color: 0xffffff, alpha: 0 };
+@@ -621,8 +611,7 @@ export class Fx {
+     this.late = [];
+     for (const o of [
+       ...this.layers,
+-      ...(this.vignette ? [this.vignette] : []),
+-      ...(this.wash ? [this.wash] : []),
++      ...(this.veil ? [this.veil] : []),
+       ...(this.flashFill ? [this.flashFill] : []),
+       ...this.glows,
+       ...this.floorGlows,
+@@ -1147,36 +1136,9 @@ export class Fx {
+   private drawUltimate() {
+     const { start, until, color, dark } = this.ult,
+       k = (this.time - start) / Math.max(1, until - start);
+-    if (k < 0 || k >= 1) {
+-      this.vignette?.setVisible(false);
+-      this.wash?.setVisible(false);
+-      return;
+-    }
+-    const cam = this.scene.cameras.main,
+-      z = cam.zoom || 1;
+-    if (!this.vignette) {
+-      this.vignette = this.scene.add
+-        .image(0, 0, "fx-vignette")
+-        .setScrollFactor(0)
+-        .setDepth(4.9);
+-      this.wash = this.scene.add
+-        .image(0, 0, "fx-glow")
+-        .setScrollFactor(0)
+-        .setDepth(4.95)
+-        .setBlendMode(ADD);
+-    }
+-    // Rise fast, hold, ease out.
+-    const env = k < 0.12 ? k / 0.12 : k < 0.5 ? 1 : 1 - (k - 0.5) / 0.5;
+-    this.vignette
+-      .setVisible(true)
+-      .setPosition(cam.width / 2, cam.height / 2)
+-      .setScale((cam.width / z / 256) * 1.15, (cam.height / z / 256) * 1.15)
+-      .setAlpha((dark ? 0.75 : 0.5) * env);
+-    this.wash!.setVisible(!dark)
+-      .setPosition(cam.width / 2, cam.height / 2)
+-      .setScale((cam.width / z / 128) * 1.3, (cam.height / z / 128) * 1.3)
+-      .setTint(color)
+-      .setAlpha(0.22 * env * (1 - k));
++    if (k < 0 || k >= 1) return this.veil?.hide();
++    this.veil ??= new ScreenVeil(this.scene);
++    this.veil.show(k, color, dark);
+   }
+ 
+   /**
+diff --git a/apps/client/src/graphics-list/draw-commands.ts b/apps/client/src/graphics-list/draw-commands.ts
+index 9cca4582..769d4736 100644
+--- a/apps/client/src/graphics-list/draw-commands.ts
++++ b/apps/client/src/graphics-list/draw-commands.ts
+@@ -2,6 +2,7 @@ import type Phaser from "phaser";
+ import { arcSegments } from "./arc-segments";
+ import { COMMAND } from "./commands";
+ import { convexPath } from "./convex-path";
++import { keptCuts, type Cutter } from "./kept-cuts";
+ import { PathPoints, STRIDE } from "./path-points";
+ import { strokeRing } from "./ring";
+ import { meshOf, writeMesh } from "./stills";
+@@ -33,9 +34,8 @@ export function commandDrawer(lib: typeof Phaser): DrawCommands {
+   const currentMatrix = new lib.GameObjects.Components.TransformMatrix(),
+     getTint = lib.Renderer.WebGL.Utils.getTintAppendFloatAlpha,
+     // Phaser's own; its typings leave it out.
+-    earcut = (
+-      lib.Geom.Polygon as unknown as { Earcut: (flat: number[]) => number[] }
+-    ).Earcut,
++    earcut = (lib.Geom.Polygon as unknown as { Earcut: Cutter }).Earcut,
++    keptCut = keptCuts(earcut),
+     points = new PathPoints(),
+     matrixStack: number[][] = [],
+     /** The corners of a triangle's outline, back to the first. */
+@@ -70,13 +70,23 @@ export function commandDrawer(lib: typeof Phaser): DrawCommands {
+           if (begun) points.close();
+           break;
+         case COMMAND.FILL_PATH: {
+-          const matrix = shapeMatrix();
++          const matrix = shapeMatrix(),
++            plain = fillTint.TL === fillTint.TR && fillTint.TL === fillTint.BL;
+           for (let p = 0; p < points.paths; p++) {
+             const from = points.from(p),
+               length = points.length(p);
+             if (convexPath(points.xyw, from, length))
+               fillConvex(pipeline, points.xyw, from, length, matrix);
+-            else fillCut(pipeline, points.xyw, from, length, matrix, earcut);
++            else
++              fillCut(
++                pipeline,
++                points.xyw,
++                from,
++                length,
++                matrix,
++                // A gradient shows which corners each triangle has.
++                plain ? keptCut : earcut,
++              );
+           }
+           break;
+         }
+diff --git a/apps/client/src/graphics-list/kept-cuts.ts b/apps/client/src/graphics-list/kept-cuts.ts
+new file mode 100644
+index 00000000..87a44a5d
+--- /dev/null
++++ b/apps/client/src/graphics-list/kept-cuts.ts
+@@ -0,0 +1,66 @@
++/** Cuts a shape (x and y of each of its points in turn) into triangles: the
++ * numbers of their corners. */
++export type Cutter = (flat: ArrayLike<number>) => ArrayLike<number>;
++
++/** How many cuts are kept for shapes of so many points: a few of each move. */
++const KEPT = 8;
++
++/** How many points a shape has before it comes back to its first. */
++function openPoints(flat: ArrayLike<number>) {
++  let n = flat.length / 2;
++  while (n > 1 && flat[n * 2 - 2] === flat[0] && flat[n * 2 - 1] === flat[1])
++    n--;
++  return n;
++}
++
++/**
++ * Whether these triangles cover the shape and nothing twice. They were cut
++ * from a shape of as many points, with all of them for corners, so their
++ * signed areas always add up to this one's too: they lie side by side for as
++ * long as they all turn the same way, and none has gone flat.
++ */
++function fits(cut: ArrayLike<number>, flat: ArrayLike<number>) {
++  let way = 0;
++  for (let i = 0; i < cut.length; i += 3) {
++    const a = cut[i] * 2,
++      b = cut[i + 1] * 2,
++      c = cut[i + 2] * 2,
++      turn =
++        (flat[b] - flat[a]) * (flat[c + 1] - flat[a + 1]) -
++        (flat[b + 1] - flat[a + 1]) * (flat[c] - flat[a]);
++    if (i === 0) way = turn;
++    if (!(turn * way > 0)) return false;
++  }
++  return true;
++}
++
++/**
++ * `earcut`, asked once for a shape that moves, turns, grows or bends a little
++ * from frame to frame: its cut is kept, and used for as long as it fits. The
++ * shape covered is the same; which corners each triangle has may not be, so
++ * it is for fills of one color.
++ */
++export function keptCuts(earcut: Cutter): Cutter {
++  /** By how many points, with and without the ones that close the shape. */
++  const kept = new Map<string, Uint16Array[]>();
++  return (flat) => {
++    const open = openPoints(flat),
++      name = `${flat.length} ${open}`;
++    let cuts = kept.get(name);
++    if (!cuts) kept.set(name, (cuts = []));
++    for (let k = 0; k < cuts.length; k++) {
++      const cut = cuts[k];
++      if (!fits(cut, flat)) continue;
++      // The last used first.
++      for (let i = k; i > 0; i--) cuts[i] = cuts[i - 1];
++      return (cuts[0] = cut);
++    }
++    const cut = earcut(flat);
++    // Fewer triangles: it left points out, which may matter to the next.
++    if (cut.length === (open - 2) * 3) {
++      cuts.unshift(Uint16Array.from(cut));
++      if (cuts.length > KEPT) cuts.pop();
++    }
++    return cut;
++  };
++}
+diff --git a/apps/client/src/graphics-list/ring.ts b/apps/client/src/graphics-list/ring.ts
+index cf05a2fb..15ea11a7 100644
+--- a/apps/client/src/graphics-list/ring.ts
++++ b/apps/client/src/graphics-list/ring.ts
+@@ -1,9 +1,12 @@
+ import type Phaser from "phaser";
+ import { roundTable } from "./paths";
+-import { quad, type ShapePipeline } from "./vertices";
++import { fillBand, type ShapePipeline } from "./vertices";
+ 
+ type Matrix = Phaser.GameObjects.Components.TransformMatrix;
+ 
++/** The ring's outer corner and its inner one at each point, written over. */
++let corners = new Float64Array(4 * 101);
++
+ /**
+  * Stroke an ellipse of `points` points: a quad for each side, where a stroked
+  * path takes two, the side and the joint to the next, which lie on each other.
+@@ -17,57 +20,41 @@ export function strokeRing(
+   halfHeight: number,
+   points: number,
+   lineWidth: number,
+-  { a, b, c, d, e, f }: Matrix,
++  matrix: Matrix,
+ ) {
+-  const round = roundTable(points),
+-    tint = pipeline.strokeTint,
+-    corner = (i: number) => {
+-      const at = (i % points) * 2;
+-      return { x: halfWidth * round[at], y: halfHeight * round[at + 1] };
+-    };
+-  let here = corner(0),
+-    before = across(corner(points - 1), here);
+-  // The edge the last quad ended on: its outer corner, then its inner.
+-  let ox = 0,
+-    oy = 0,
+-    ix = 0,
+-    iy = 0;
++  const round = roundTable(points);
++  if (corners.length < (points + 1) * 4)
++    corners = new Float64Array((points + 1) * 4);
++  const last = (points - 1) * 2;
++  let hx = halfWidth * round[0],
++    hy = halfHeight * round[1],
++    // One long, square to the way into this corner, outwards.
++    dx = hx - halfWidth * round[last],
++    dy = hy - halfHeight * round[last + 1],
++    long = Math.sqrt(dx * dx + dy * dy) || 1,
++    bx = dy / long,
++    by = -dx / long;
+   for (let i = 0; i <= points; i++) {
+-    const next = corner(i + 1),
+-      after = across(here, next),
+-      mx = before.x + after.x,
+-      my = before.y + after.y,
+-      out = lineWidth / (mx * mx + my * my || 1),
+-      ox1 = x + here.x + mx * out,
+-      oy1 = y + here.y + my * out,
+-      ix1 = x + here.x - mx * out,
+-      iy1 = y + here.y - my * out;
+-    if (i)
+-      quad(
+-        pipeline,
+-        tint,
+-        ox * a + oy * c + e,
+-        ox * b + oy * d + f,
+-        ix * a + iy * c + e,
+-        ix * b + iy * d + f,
+-        ix1 * a + iy1 * c + e,
+-        ix1 * b + iy1 * d + f,
+-        ox1 * a + oy1 * c + e,
+-        ox1 * b + oy1 * d + f,
+-      );
+-    ox = ox1;
+-    oy = oy1;
+-    ix = ix1;
+-    iy = iy1;
+-    here = next;
+-    before = after;
+-  }
+-}
+-
+-/** One long, square to the way from p to q, outwards. */
+-function across(p: { x: number; y: number }, q: { x: number; y: number }) {
+-  const dx = q.x - p.x,
+-    dy = q.y - p.y,
++    const at = ((i + 1) % points) * 2,
++      nx = halfWidth * round[at],
++      ny = halfHeight * round[at + 1];
++    dx = nx - hx;
++    dy = ny - hy;
+     long = Math.sqrt(dx * dx + dy * dy) || 1;
+-  return { x: dy / long, y: -dx / long };
++    // The same, square to the way out of it.
++    const ax = dy / long,
++      ay = -dx / long,
++      mx = bx + ax,
++      my = by + ay,
++      out = lineWidth / (mx * mx + my * my || 1);
++    corners[i * 4] = x + hx + mx * out;
++    corners[i * 4 + 1] = y + hy + my * out;
++    corners[i * 4 + 2] = x + hx - mx * out;
++    corners[i * 4 + 3] = y + hy - my * out;
++    hx = nx;
++    hy = ny;
++    bx = ax;
++    by = ay;
++  }
++  fillBand(pipeline, corners, 0, points + 1, matrix, pipeline.strokeTint);
+ }
+diff --git a/apps/client/src/graphics-list/vertices.ts b/apps/client/src/graphics-list/vertices.ts
+index f2f528ee..68fc09d4 100644
+--- a/apps/client/src/graphics-list/vertices.ts
++++ b/apps/client/src/graphics-list/vertices.ts
+@@ -1,4 +1,5 @@
+ import type Phaser from "phaser";
++import type { Cutter } from "./kept-cuts";
+ import { STRIDE } from "./path-points";
+ import { roundTable } from "./paths";
+ import { roundCut } from "./round-cut";
+@@ -91,11 +92,10 @@ function screenRoom(points: number) {
+   if (onScreen.length < points * 2) onScreen = new Float64Array(points * 4);
+   return onScreen;
+ }
+-/** The convex shape round the first `n` points on the screen (round-cut.ts). */
+-function writeConvex(pipeline: ShapePipeline, n: number) {
++/** The triangles of `cut`, whose corners are points on the screen. */
++function writeCut(pipeline: ShapePipeline, cut: ArrayLike<number>) {
+   const xy = onScreen,
+-    { TL, TR, BL } = pipeline.fillTint,
+-    cut = roundCut(n);
++    { TL, TR, BL } = pipeline.fillTint;
+   for (let i = 0; i < cut.length;) {
+     // As many triangles as there is room for.
+     const unit = room(pipeline, 3),
+@@ -152,7 +152,7 @@ export function fillConvex(
+     xy[k * 2] = xyw[i] * a + xyw[i + 1] * c + e;
+     xy[k * 2 + 1] = xyw[i] * b + xyw[i + 1] * d + f;
+   }
+-  writeConvex(pipeline, n);
++  writeCut(pipeline, roundCut(n));
+ }
+ 
+ /** Fill an ellipse of `points` points. */
+@@ -175,7 +175,7 @@ export function fillEllipse(
+     xy[i] = px * a + py * c + left;
+     xy[i + 1] = px * b + py * d + top;
+   }
+-  writeConvex(pipeline, points);
++  writeCut(pipeline, roundCut(points));
+ }
+ 
+ /** How many points a path has before it comes back to its first. */
+@@ -186,34 +186,27 @@ function openLength(xyw: Float64Array, from: number, length: number) {
+   return n;
+ }
+ 
+-/** Fill any path, cut into triangles by `earcut` (Phaser's own). */
++/** A path's points in the layer's own space, x and y in turn: as `onScreen`. */
++let inLayer = new Float64Array(512);
++/** Fill any path, cut into triangles by `cut` (Phaser's earcut, or kept-cuts.ts). */
+ export function fillCut(
+   pipeline: ShapePipeline,
+   xyw: Float64Array,
+   from: number,
+   length: number,
+-  m: Matrix,
+-  earcut: (flat: number[]) => number[],
++  { a, b, c, d, e, f }: Matrix,
++  cut: Cutter,
+ ) {
+-  const { a, b, c, d, e, f } = m,
+-    flat: number[] = [];
+-  for (let n = 0, i = from; n < length; n++, i += STRIDE)
+-    flat.push(xyw[i], xyw[i + 1]);
+-  const corners = earcut(flat);
+-  for (let i = 0; i < corners.length; i += 3) {
+-    const p0 = corners[i] * 2,
+-      p1 = corners[i + 1] * 2,
+-      p2 = corners[i + 2] * 2;
+-    triangle(
+-      pipeline,
+-      flat[p0] * a + flat[p0 + 1] * c + e,
+-      flat[p0] * b + flat[p0 + 1] * d + f,
+-      flat[p1] * a + flat[p1 + 1] * c + e,
+-      flat[p1] * b + flat[p1 + 1] * d + f,
+-      flat[p2] * a + flat[p2 + 1] * c + e,
+-      flat[p2] * b + flat[p2 + 1] * d + f,
+-    );
++  const xy = screenRoom(length);
++  if (inLayer.length < length * 2) inLayer = new Float64Array(length * 4);
++  const flat = inLayer.subarray(0, length * 2);
++  for (let k = 0, i = from; k < length * 2; k += 2, i += STRIDE) {
++    const x = (flat[k] = xyw[i]),
++      y = (flat[k + 1] = xyw[i + 1]);
++    xy[k] = x * a + y * c + e;
++    xy[k + 1] = x * b + y * d + f;
+   }
++  writeCut(pipeline, cut(flat));
+ }
+ 
+ /** A triangle with its corners in the layer's own space. */
+@@ -248,94 +241,98 @@ export function fillRect(
+   { a, b, c, d, e, f }: Matrix,
+ ) {
+   const xw = x + width,
+-    yh = y + height;
+-  quad(
+-    pipeline,
+-    pipeline.fillTint,
+-    x * a + y * c + e,
+-    x * b + y * d + f,
+-    x * a + yh * c + e,
+-    x * b + yh * d + f,
+-    xw * a + yh * c + e,
+-    xw * b + yh * d + f,
+-    xw * a + y * c + e,
+-    xw * b + y * d + f,
+-  );
++    yh = y + height,
++    xy = screenRoom(QUAD / 2);
++  xy[0] = x * a + y * c + e;
++  xy[1] = x * b + y * d + f;
++  xy[2] = x * a + yh * c + e;
++  xy[3] = x * b + yh * d + f;
++  xy[4] = xw * a + y * c + e;
++  xy[5] = xw * b + y * d + f;
++  xy[6] = xw * a + yh * c + e;
++  xy[7] = xw * b + yh * d + f;
++  writeQuads(pipeline, 1, QUAD, pipeline.fillTint);
+ }
+ 
++/** The numbers in a station of a band, and in a quad of its own. */
++const STATION = 4,
++  QUAD = 8;
++
+ /** Fill a band: a quad from each of its stations to the next. */
+ export function fillBand(
+   pipeline: ShapePipeline,
+   /** x and y of a station's one edge, then of its other. */
+-  points: number[],
++  points: ArrayLike<number>,
+   from: number,
+   stations: number,
+   { a, b, c, d, e, f }: Matrix,
++  tint = pipeline.fillTint,
+ ) {
+-  let ux = 0,
+-    uy = 0,
+-    lx = 0,
+-    ly = 0;
+-  for (let n = 0, i = from; n < stations; n++, i += 4) {
+-    const ux1 = points[i] * a + points[i + 1] * c + e,
+-      uy1 = points[i] * b + points[i + 1] * d + f,
+-      lx1 = points[i + 2] * a + points[i + 3] * c + e,
+-      ly1 = points[i + 2] * b + points[i + 3] * d + f;
+-    if (n)
+-      quad(pipeline, pipeline.fillTint, ux, uy, lx, ly, lx1, ly1, ux1, uy1);
+-    ux = ux1;
+-    uy = uy1;
+-    lx = lx1;
+-    ly = ly1;
++  const xy = screenRoom(stations * 2);
++  for (let k = 0, i = from; k < stations * 4; k += 2, i += 2) {
++    const x = points[i],
++      y = points[i + 1];
++    xy[k] = x * a + y * c + e;
++    xy[k + 1] = x * b + y * d + f;
+   }
++  writeQuads(pipeline, stations - 1, STATION, tint);
+ }
+ 
+-/** A quad: top left, bottom left, bottom right, top right. */
+-export function quad(
++/**
++ * `count` quads whose corners are on the screen (screenRoom): each is top
++ * left, bottom left, then top right, bottom right, and the next one starts
++ * `step` numbers on (4: on this one's right edge). Written in one go: a call
++ * for each quad makes an object of every number handed to it.
++ */
++function writeQuads(
+   pipeline: ShapePipeline,
+-  tint: Tint,
+-  x0: number,
+-  y0: number,
+-  x1: number,
+-  y1: number,
+-  x2: number,
+-  y2: number,
+-  x3: number,
+-  y3: number,
++  count: number,
++  step: number,
++  { TL, TR, BL, BR }: Tint,
+ ) {
+-  const unit = room(pipeline, 6),
+-    f32 = pipeline.vertexViewF32,
+-    u32 = pipeline.vertexViewU32,
+-    at = pipeline.vertexCount * VERTEX;
+-  f32[at] = f32[at + 21] = x0;
+-  f32[at + 1] = f32[at + 22] = y0;
+-  f32[at + 2] = f32[at + 23] = 0;
+-  f32[at + 3] = f32[at + 24] = 0;
+-  f32[at + 4] = f32[at + 25] = unit;
+-  f32[at + 5] = f32[at + 26] = SOLID;
+-  u32[at + 6] = u32[at + 27] = tint.TL;
+-  f32[at + 7] = x1;
+-  f32[at + 8] = y1;
+-  f32[at + 9] = 0;
+-  f32[at + 10] = 1;
+-  f32[at + 11] = unit;
+-  f32[at + 12] = SOLID;
+-  u32[at + 13] = tint.BL;
+-  f32[at + 14] = f32[at + 28] = x2;
+-  f32[at + 15] = f32[at + 29] = y2;
+-  f32[at + 16] = f32[at + 30] = 1;
+-  f32[at + 17] = f32[at + 31] = 1;
+-  f32[at + 18] = f32[at + 32] = unit;
+-  f32[at + 19] = f32[at + 33] = SOLID;
+-  u32[at + 20] = u32[at + 34] = tint.BR;
+-  f32[at + 35] = x3;
+-  f32[at + 36] = y3;
+-  f32[at + 37] = 1;
+-  f32[at + 38] = 0;
+-  f32[at + 39] = unit;
+-  f32[at + 40] = SOLID;
+-  u32[at + 41] = tint.TR;
+-  written(pipeline, 6);
++  const xy = onScreen;
++  for (let n = 0; n < count;) {
++    // As many quads as there is room for.
++    const unit = room(pipeline, 6),
++      f32 = pipeline.vertexViewF32,
++      u32 = pipeline.vertexViewU32,
++      space = pipeline.vertexCapacity - pipeline.vertexCount,
++      until = Math.min(count, n + Math.floor(space / 6)),
++      vertices = (until - n) * 6;
++    let at = pipeline.vertexCount * VERTEX;
++    for (; n < until; n++, at += VERTEX * 6) {
++      const k = n * step;
++      f32[at] = f32[at + 21] = xy[k];
++      f32[at + 1] = f32[at + 22] = xy[k + 1];
++      f32[at + 2] = f32[at + 23] = 0;
++      f32[at + 3] = f32[at + 24] = 0;
++      f32[at + 4] = f32[at + 25] = unit;
++      f32[at + 5] = f32[at + 26] = SOLID;
++      u32[at + 6] = u32[at + 27] = TL;
++      f32[at + 7] = xy[k + 2];
++      f32[at + 8] = xy[k + 3];
++      f32[at + 9] = 0;
++      f32[at + 10] = 1;
++      f32[at + 11] = unit;
++      f32[at + 12] = SOLID;
++      u32[at + 13] = BL;
++      f32[at + 14] = f32[at + 28] = xy[k + 6];
++      f32[at + 15] = f32[at + 29] = xy[k + 7];
++      f32[at + 16] = f32[at + 30] = 1;
++      f32[at + 17] = f32[at + 31] = 1;
++      f32[at + 18] = f32[at + 32] = unit;
++      f32[at + 19] = f32[at + 33] = SOLID;
++      u32[at + 20] = u32[at + 34] = BR;
++      f32[at + 35] = xy[k + 4];
++      f32[at + 36] = xy[k + 5];
++      f32[at + 37] = 1;
++      f32[at + 38] = 0;
++      f32[at + 39] = unit;
++      f32[at + 40] = SOLID;
++      u32[at + 41] = TR;
++    }
++    written(pipeline, vertices);
++  }
+ }
+ 
+ /**
+@@ -352,9 +349,11 @@ export function strokePath(
+   m: Matrix,
+ ) {
+   const { a, b, c, d, e, f } = m,
+-    tint = pipeline.strokeTint,
+     joins = lineWidth > 2,
+-    last = from + (length - 1) * STRIDE;
++    last = from + (length - 1) * STRIDE,
++    // At most a segment, the joint before it and the one that closes the path.
++    xy = screenRoom(((2 * length + 1) * QUAD) / 2);
++  let n = 0;
+   // The first segment's start and the last one's end, to join at.
+   let started = false,
+     sx0 = 0,
+@@ -389,10 +388,24 @@ export function strokePath(
+       trY = (bx + bl0) * b + (by + bl1) * d + f,
+       tlX = (ax + al0) * a + (ay + al1) * c + e,
+       tlY = (ax + al0) * b + (ay + al1) * d + f;
+-    quad(pipeline, tint, tlX, tlY, blX, blY, brX, brY, trX, trY);
++    xy[n++] = tlX;
++    xy[n++] = tlY;
++    xy[n++] = blX;
++    xy[n++] = blY;
++    xy[n++] = trX;
++    xy[n++] = trY;
++    xy[n++] = brX;
++    xy[n++] = brY;
+     if (!joins) continue;
+     if (i > from && ended) {
+-      quad(pipeline, tint, tlX, tlY, blX, blY, ex0, ey0, ex1, ey1);
++      xy[n++] = tlX;
++      xy[n++] = tlY;
++      xy[n++] = blX;
++      xy[n++] = blY;
++      xy[n++] = ex1;
++      xy[n++] = ey1;
++      xy[n++] = ex0;
++      xy[n++] = ey0;
+     } else {
+       sx0 = tlX;
+       sy0 = tlY;
+@@ -401,7 +414,14 @@ export function strokePath(
+       started = true;
+     }
+     if (!open && i === last - STRIDE && started) {
+-      quad(pipeline, tint, brX, brY, trX, trY, sx0, sy0, sx1, sy1);
++      xy[n++] = brX;
++      xy[n++] = brY;
++      xy[n++] = trX;
++      xy[n++] = trY;
++      xy[n++] = sx1;
++      xy[n++] = sy1;
++      xy[n++] = sx0;
++      xy[n++] = sy0;
+     } else {
+       ex0 = brX;
+       ey0 = brY;
+@@ -410,4 +430,5 @@ export function strokePath(
+       ended = true;
+     }
+   }
++  writeQuads(pipeline, n / QUAD, QUAD, pipeline.strokeTint);
+ }
+diff --git a/apps/client/src/graphics-render.ts b/apps/client/src/graphics-render.ts
+index d7d3b71c..6b52fb62 100644
+--- a/apps/client/src/graphics-render.ts
++++ b/apps/client/src/graphics-render.ts
+@@ -29,7 +29,8 @@
+  *   (graphics-list/ring.ts);
+  * - what stands still is cut into triangles once (graphics-list/stills.ts);
+  * - fillPoints and strokePoints write their path in one go
+- *   (graphics-list/paths.ts).
++ *   (graphics-list/paths.ts);
++ * - a layer's list holds numbers only (arcCall).
+  *
+  * Everything else (commands, styles, transforms, gradients, the order of
+  * drawing) is Phaser's own code, copied from 3.90.0. `installGraphicsRenderer`
+@@ -85,6 +86,10 @@ export function renderGraphics(
+ let originals: Record<string, unknown> | undefined;
+ type PointsPath =
+   Parameters<typeof pointsPath> extends [unknown, ...infer Rest] ? Rest : never;
++type SliceArc =
++  Parameters<typeof arcCall> extends [unknown, unknown, ...infer Rest]
++    ? Rest
++    : never;
+ type Layer = Phaser.GameObjects.Graphics;
+ const listOf = (g: Layer) =>
+   (g as unknown as { commandBuffer: number[] }).commandBuffer;
+@@ -109,8 +114,44 @@ const pointsCall = (command: number) =>
+     list.push(command);
+     return this;
+   };
++/**
++ * Phaser's arc, with 1 or 0 for the way round and not true or false: a list
++ * with anything but numbers in it keeps an object for every number after,
++ * for as long as its layer lives (four times the memory, near twice the time).
++ */
++function arcCall(
++  this: Layer,
++  x: number,
++  y: number,
++  radius: number,
++  startAngle: number,
++  endAngle: number,
++  anticlockwise = false,
++  overshoot = 0,
++) {
++  listOf(this).push(
++    COMMAND.ARC,
++    x,
++    y,
++    radius,
++    startAngle,
++    endAngle,
++    anticlockwise ? 1 : 0,
++    overshoot,
++  );
++  return this;
++}
++/** Phaser's slice, whose arc is the one above. */
++function sliceCall(this: Layer, x: number, y: number, ...arc: SliceArc) {
++  listOf(this).push(COMMAND.BEGIN_PATH, COMMAND.MOVE_TO, x, y);
++  arcCall.call(this, x, y, ...arc);
++  listOf(this).push(COMMAND.CLOSE_PATH);
++  return this;
++}
+ const replacements: Record<string, unknown> = {
+   renderWebGL: renderGraphics,
++  arc: arcCall,
++  slice: sliceCall,
+   fillEllipse: ellipseCall(COMMAND.FILL_ELLIPSE),
+   strokeEllipse: ellipseCall(COMMAND.STROKE_ELLIPSE),
+   fillPoints: pointsCall(COMMAND.FILL_PATH),
+diff --git a/apps/client/src/net/snapshot-intake.ts b/apps/client/src/net/snapshot-intake.ts
+index 5d50732f..92191379 100644
+--- a/apps/client/src/net/snapshot-intake.ts
++++ b/apps/client/src/net/snapshot-intake.ts
+@@ -173,7 +173,7 @@ export function followRoomSnapshots(
+     )
+       recoverSnapshotMeta(snapshot.code, snapshot.metaRev);
+     scene()?.observeSnapshot(state, previous);
+-    pwa.sync();
++    pwa.snapshot();
+     const receivedAt = performance.now();
+     remoteFrames.add(state, receivedAt);
+     netMeter.snapshot(
+diff --git a/apps/client/src/pwa.ts b/apps/client/src/pwa.ts
+index f0e91598..e8b42fa0 100644
+--- a/apps/client/src/pwa.ts
++++ b/apps/client/src/pwa.ts
+@@ -23,6 +23,8 @@ interface InstallPrompt extends Event {
+   prompt: () => Promise<void>;
+   userChoice: Promise<{ outcome: string }>;
+ }
++/** In a match, how often to look whether a menu is open (ms). */
++const MENU_LOOK_MS = 250;
+ /** Opens "Want fullscreen?" once setupPWA has run (never in the native app). */
+ let fullscreenHelpOpener: (() => void) | undefined;
+ /**
+@@ -49,7 +51,7 @@ export function setupPWA(
+   notify: (text: string) => void,
+ ) {
+   // The iPhone app updates through the App Store: no worker, no banner.
+-  if (isNativeApp()) return { sync() {}, serverUpdating() {} };
++  if (isNativeApp()) return { sync() {}, snapshot() {}, serverUpdating() {} };
+   let install: InstallPrompt | undefined;
+   let registration: ServiceWorkerRegistration | undefined;
+   let lastCheck = 0;
+@@ -186,10 +188,12 @@ export function setupPWA(
+     }
+   });
+   let lastBeat = 0,
++    lastLook = 0,
+     lastMenuOpen = false,
+     lastPhase: string | undefined;
+   const heartbeat = () => {
+     const now = Date.now();
++    lastLook = now;
+     const open = menuOpen();
+     if (
+       lastPhase === getPhase() &&
+@@ -213,6 +217,15 @@ export function setupPWA(
+     }
+     paint();
+   };
++  /**
++   * `sync` for each snapshot of a match, 30 a second: looking for an open menu
++   * goes through the whole page, and one that opens or closes says so itself.
++   */
++  const snapshot = () => {
++    if (getPhase() === lastPhase && Date.now() - lastLook < MENU_LOOK_MS)
++      return;
++    heartbeat();
++  };
+   const apply = registerSW({
+     immediate: true,
+     onRegisteredSW(_url, current) {
+@@ -325,6 +338,7 @@ export function setupPWA(
+   onOffline(() => notify(t("misc.pwa.offline")));
+   return {
+     sync: heartbeat,
++    snapshot,
+     /**
+      * The server said a deploy is replacing it (docs/server-updates.md): the
+      * new client is probably out already, so look for it now, and the prompt
+diff --git a/apps/client/src/screen-veil.ts b/apps/client/src/screen-veil.ts
+new file mode 100644
+index 00000000..6cd70c60
+--- /dev/null
++++ b/apps/client/src/screen-veil.ts
+@@ -0,0 +1,127 @@
++import type Phaser from "phaser";
++
++/**
++ * What an ultimate lays over the whole view (`Fx.ultimate`): the view's edges
++ * dim, and a wash of the champion's colour spreads from its middle. The two
++ * are one picture, because a layer over the whole view is the dearest thing a
++ * frame paints: twice the layers, twice the time.
++ *
++ * WebGL draws a picture by adding its red, green and blue to what is there,
++ * after its alpha has darkened that. So one picture with the wash's light in
++ * its colours and the dim in its alpha does both. A canvas can't hold light
++ * without alpha: the texture is made from its pixels.
++ */
++const KEY = "fx-veil";
++/** The picture's side, and how far past the view it reaches (for a shake). */
++const SIZE = 256,
++  PAST = 1.15;
++/** The wash reaches a little further out than the picture. */
++const WASH_REACH = 1.3;
++/** How strong the dim gets, for a shadow move and for the others, and how
++ * strong the wash does. */
++const DARK = 0.75,
++  DIM = 0.5,
++  WASH = 0.22;
++
++type Stops = readonly (readonly [at: number, value: number])[];
++/** The dim by the distance from the middle, 1 at the picture's edge. */
++const DIM_STOPS: Stops = [
++  [0.47, 0],
++  [0.993, 0.35],
++  [1.422, 1],
++];
++/** The wash by the distance from the middle, 1 as far as it reaches. */
++const WASH_STOPS: Stops = [
++  [0, 1],
++  [0.18, 0.75],
++  [0.45, 0.22],
++  [1, 0],
++];
++/** Between `stops`, in a straight line; past them, the nearest. */
++function between(stops: Stops, at: number) {
++  const next = stops.findIndex(([stop]) => at <= stop);
++  if (next < 0) return stops[stops.length - 1][1];
++  if (next === 0) return stops[0][1];
++  const [a, from] = stops[next - 1],
++    [b, to] = stops[next];
++  return from + ((to - from) * (at - a)) / (b - a);
++}
++
++/** The picture's pixels: the wash in its colours, the dim in its alpha. */
++export function veilPixels() {
++  const pixels = new Uint8Array(SIZE * SIZE * 4),
++    half = SIZE / 2;
++  for (let y = 0; y < SIZE; y++)
++    for (let x = 0; x < SIZE; x++) {
++      const far = Math.hypot(x + 0.5 - half, y + 0.5 - half) / half,
++        wash = between(WASH_STOPS, (far * PAST) / WASH_REACH),
++        at = (y * SIZE + x) * 4;
++      pixels.fill(Math.round(255 * wash), at, at + 3);
++      pixels[at + 3] = Math.round(255 * between(DIM_STOPS, far));
++    }
++  return pixels;
++}
++
++/** How it is laid `k` of the way through (0 to 1): it rises fast, holds and
++ * eases out, the wash a little ahead of the dim. `dark`: without the wash. */
++export function veilAt(k: number, color: number, dark: boolean) {
++  const shown = k < 0.12 ? k / 0.12 : k < 0.5 ? 1 : 2 - 2 * k,
++    // The picture's alpha is the dim's: the wash is as much weaker as this.
++    share = dark ? 0 : (WASH / DIM) * (1 - k),
++    part = (shift: number) =>
++      Math.round(((color >> shift) & 255) * share) << shift;
++  return {
++    alpha: (dark ? DARK : DIM) * shown,
++    tint: part(16) | part(8) | part(0),
++  };
++}
++
++/** Its texture, made once a game. Without WebGL there is none, and no veil. */
++export function makeVeil({ sys, textures }: Phaser.Scene) {
++  const renderer = sys.renderer as Phaser.Renderer.WebGL.WebGLRenderer;
++  if (!renderer?.gl || textures.exists(KEY)) return;
++  const { LINEAR, CLAMP_TO_EDGE, RGBA } = renderer.gl;
++  textures.addGLTexture(
++    KEY,
++    renderer.createTexture2D(
++      0,
++      LINEAR,
++      LINEAR,
++      CLAMP_TO_EDGE,
++      CLAMP_TO_EDGE,
++      RGBA,
++      veilPixels(),
++      SIZE,
++      SIZE,
++      // Not multiplied by its alpha: it has light where it has none.
++      false,
++    ),
++  );
++}
++
++/** The veil over one scene's view, under its words and buttons. */
++export class ScreenVeil {
++  private readonly image?: Phaser.GameObjects.Image;
++  constructor(private readonly scene: Phaser.Scene) {
++    if (scene.textures.exists(KEY))
++      this.image = scene.add.image(0, 0, KEY).setScrollFactor(0).setDepth(4.9);
++  }
++  hide() {
++    this.image?.setVisible(false);
++  }
++  /** Lays it as `veilAt` says. */
++  show(k: number, color: number, dark: boolean) {
++    const { width, height, zoom } = this.scene.cameras.main,
++      { alpha, tint } = veilAt(k, color, dark),
++      scale = PAST / SIZE / (zoom || 1);
++    this.image
++      ?.setVisible(true)
++      .setPosition(width / 2, height / 2)
++      .setScale(width * scale, height * scale)
++      .setTint(tint)
++      .setAlpha(alpha);
++  }
++  destroy() {
++    this.image?.destroy();
++  }
++}
+diff --git a/apps/client/src/ultimate-fx/fighter-spots.ts b/apps/client/src/ultimate-fx/fighter-spots.ts
+index 82da9e61..603a6760 100644
+--- a/apps/client/src/ultimate-fx/fighter-spots.ts
++++ b/apps/client/src/ultimate-fx/fighter-spots.ts
+@@ -6,15 +6,18 @@ import type { Pt } from "./solids";
+ const BODY = 34;
+ 
+ /**
+- * How clear (x, y) is of every fighter (`fx.fighters()`): 0 on one, 1 from two
+- * bodies off. Snow, smoke and the like thin out by it instead of running over
+- * a face.
++ * How clear (x, y) is of every fighter: 0 on one, 1 from two bodies off. Snow,
++ * smoke and the like thin out by it instead of running over a face. Asked for
++ * every flake: list `fx.fighters()` once for all of them.
+  */
+-export function clearOfFighters(fighters: Iterable<Pt>, x: number, y: number) {
++export function clearOfFighters(fighters: readonly Pt[], x: number, y: number) {
+   let near = Infinity;
+-  for (const at of fighters)
+-    near = Math.min(near, Math.hypot(at.x - x, at.y - y));
+-  return clamp01((near - BODY) / BODY);
++  for (const at of fighters) {
++    const dx = at.x - x,
++      dy = at.y - y;
++    near = Math.min(near, dx * dx + dy * dy);
++  }
++  return clamp01((Math.sqrt(near) - BODY) / BODY);
+ }
+ 
+ /** A fighter's own size round its middle: half its width, up, and down. */
+diff --git a/apps/client/src/ultimate-fx/whiteout.ts b/apps/client/src/ultimate-fx/whiteout.ts
+index 90583192..af2a05a8 100644
+--- a/apps/client/src/ultimate-fx/whiteout.ts
++++ b/apps/client/src/ultimate-fx/whiteout.ts
+@@ -235,6 +235,7 @@ const shape = new BandShape();
+  */
+ function ribbon(
+   fx: Fx,
++  fighters: readonly Pt[],
+   z: Zone,
+   tail: Pt,
+   long: number,
+@@ -259,7 +260,7 @@ function ribbon(
+         (thick / 2) *
+         Math.sin(Math.PI * Math.min(1, 0.03 + u * 0.97)) ** 0.7 *
+         clamp01((0.95 - off) / 0.12) *
+-        (0.12 + 0.88 * clearOfFighters(fx.fighters(), x, y));
++        (0.12 + 0.88 * clearOfFighters(fighters, x, y));
+     seen = Math.max(seen, half);
+     shape.add(
+       x + Math.sin(heading) * half,
+@@ -288,6 +289,7 @@ function gusts(fx: Fx, z: Zone, since: number, tick: number, force: number) {
+   const every = tick * (fx.lavish ? 1.5 : 2),
+     crosses = tick * 3.2,
+     ribbons = fx.lavish ? 7 : 4,
++    fighters = [...fx.fighters()],
+     last = Math.floor(since / every);
+   for (let b = last; (since - b * every) / crosses < 1; b--) {
+     const k = (since - b * every) / crosses;
+@@ -299,6 +301,7 @@ function gusts(fx: Fx, z: Zone, since: number, tick: number, force: number) {
+         front = k * 2.5 - 1.1 - 0.25 * v * v + 0.26 * (hash(s + 5) - 0.5);
+       ribbon(
+         fx,
++        fighters,
+         z,
+         { x: z.x + front * z.radius - long, y: z.y + v * z.radius * SQ },
+         long,
+@@ -321,7 +324,8 @@ function driven(
+   count: number,
+ ) {
+   if (force <= 0.02) return;
+-  const g = fx.solid;
++  const g = fx.solid,
++    fighters = [...fx.fighters()];
+   for (let i = 0; i < count; i++) {
+     const v = hash(seed + i) * 1.84 - 0.92,
+       wide = Math.sqrt(1 - v * v),
+@@ -333,7 +337,7 @@ function driven(
+       shown =
+         Math.sin(k * Math.PI) ** 0.7 *
+         force *
+-        (0.2 + 0.8 * clearOfFighters(fx.fighters(), x, y));
++        (0.2 + 0.8 * clearOfFighters(fighters, x, y));
+     // A dark edge under each, or white would be lost on the snow.
+     if (i % 4) {
+       const size = 2 + 2.6 * hash(seed + i * 5.9) ** 2;
+@@ -358,7 +362,8 @@ function driven(
+ /** The bank of powder a gust pushes across, `k` 0 to 1 of the way. */
+ function powder(fx: Fx, z: Zone, k: number, strength: number) {
+   if (k <= 0 || k >= 1) return;
+-  const puffs = fx.lavish ? 7 : 4;
++  const puffs = fx.lavish ? 7 : 4,
++    fighters = [...fx.fighters()];
+   for (let i = 0; i < puffs; i++) {
+     const v = ((i + 0.5) / puffs) * 1.6 - 0.8,
+       wide = Math.sqrt(1 - v * v),
+@@ -370,10 +375,7 @@ function powder(fx: Fx, z: Zone, k: number, strength: number) {
+       y,
+       z.radius * 0.24,
+       SNOW,
+-      strength *
+-        Math.sin(k * Math.PI) *
+-        0.5 *
+-        clearOfFighters(fx.fighters(), x, y),
++      strength * Math.sin(k * Math.PI) * 0.5 * clearOfFighters(fighters, x, y),
+       0.7,
+     );
+   }
+diff --git a/tests/unit/graphics-render.test.ts b/tests/unit/graphics-render.test.ts
+index c3369038..ce5eba5e 100644
+--- a/tests/unit/graphics-render.test.ts
++++ b/tests/unit/graphics-render.test.ts
+@@ -86,6 +86,26 @@ const { ellipsePoints, MOST_SCALE } =
+   await import("../../apps/client/src/graphics-list/paths");
+ const Phaser = (await import("phaser")).default as any;
+ 
++/** Phaser's own drawing call `name`, with the ones it calls itself. */
++function phasersOwn(name: string) {
++  const source = readFileSync(
++    "node_modules/phaser/src/gameobjects/graphics/Graphics.js",
++    "utf8",
++  );
++  return new Function(
++    "Commands",
++    `return { ${[
++      ...["beginPath", "closePath", "moveTo", "lineTo"],
++      ...["fillPath", "strokePath", name],
++    ]
++      .map(
++        (n) =>
++          source.match(new RegExp(`    ${n}: function[^]*?\\n    \\}`))![0],
++      )
++      .join(",")} }`,
++  )(COMMAND);
++}
++
+ const pts = (xy: number[][]) => xy.map(([x, y]) => ({ x, y }));
+ describe("the Graphics renderer copied from Phaser", () => {
+   it("is installed only on the Phaser version it was copied from", () => {
+@@ -453,24 +473,7 @@ describe("rendering", () => {
+ 
+   it("writes the same commands as Phaser's fillPoints and strokePoints", () => {
+     installGraphicsRenderer(Phaser);
+-    const source = readFileSync(
+-        "node_modules/phaser/src/gameobjects/graphics/Graphics.js",
+-        "utf8",
+-      ),
+-      { fillPoints, strokePoints } = Phaser.GameObjects.Graphics.prototype;
+-    const theirs = (name: string) =>
+-      new Function(
+-        "Commands",
+-        `return { ${[
+-          ...["beginPath", "closePath", "moveTo", "lineTo"],
+-          ...["fillPath", "strokePath", name],
+-        ]
+-          .map(
+-            (n) =>
+-              source.match(new RegExp(`    ${n}: function[^]*?\\n    \\}`))![0],
+-          )
+-          .join(",")} }`,
+-      )(COMMAND);
++    const { fillPoints, strokePoints } = Phaser.GameObjects.Graphics.prototype;
+     const points = [
+       { x: 1, y: 2 },
+       { x: 3, y: 4 },
+@@ -481,7 +484,7 @@ describe("rendering", () => {
+       ["strokePoints", strokePoints],
+     ] as const)
+       for (const more of [[], [true], [false, true], [true, true, 2]]) {
+-        const a = { commandBuffer: [] as number[], ...theirs(name) },
++        const a = { commandBuffer: [] as number[], ...phasersOwn(name) },
+           b = { commandBuffer: [] as number[] };
+         a[name](points, ...more);
+         expect(ours.call(b, points, ...more)).toBe(b);
+@@ -489,6 +492,25 @@ describe("rendering", () => {
+       }
+   });
+ 
++  it("writes Phaser's arc and slice in numbers only", () => {
++    // One true or false in a layer's list, and every number written after it
++    // is an object of its own.
++    installGraphicsRenderer(Phaser);
++    const { arc, slice } = Phaser.GameObjects.Graphics.prototype;
++    for (const [name, ours] of [
++      ["arc", arc],
++      ["slice", slice],
++    ] as const)
++      for (const more of [[], [true], [false, 0.02], [true, 0.5]]) {
++        const a = { commandBuffer: [] as unknown[], ...phasersOwn(name) },
++          b = { commandBuffer: [] as unknown[] };
++        a[name](1, 2, 30, 0.5, 2.5, ...more);
++        expect(ours.call(b, 1, 2, 30, 0.5, 2.5, ...more)).toBe(b);
++        expect(b.commandBuffer).toEqual(a.commandBuffer.map(Number));
++        expect(b.commandBuffer.every((n) => typeof n === "number")).toBe(true);
++      }
++  });
++
+   it("fills each triangle of a row where it belongs, in its own color", () => {
+     // FILL_STYLE, two FILL_TRIANGLE, another FILL_STYLE and one more.
+     const p = draw(
+diff --git a/tests/unit/kept-cuts.test.ts b/tests/unit/kept-cuts.test.ts
+new file mode 100644
+index 00000000..feda50e3
+--- /dev/null
++++ b/tests/unit/kept-cuts.test.ts
+@@ -0,0 +1,97 @@
++import { describe, expect, it, vi } from "vitest";
++import { keptCuts } from "../../apps/client/src/graphics-list/kept-cuts";
++import { Earcut } from "./phaser-pipeline";
++
++let seed = 20261224;
++const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
++type Corners = ArrayLike<number>;
++
++/** A flame's or a leaf's kind of shape: round a middle, in and out. */
++function lobes(n: number) {
++  const reach = Array.from({ length: n }, () => 20 + random() * 60),
++    phase = random() * 6;
++  return (t: number) =>
++    reach.flatMap((r, i) => {
++      const a = (i / n) * Math.PI * 2 + t * 0.4,
++        d = r + Math.sin(t * 3 + phase + i * 2.1) * 9;
++      return [200 + t * 30 + Math.cos(a) * d, 100 + Math.sin(a) * d];
++    });
++}
++/** How many of the triangles have the point inside. */
++function covers(flat: number[], cut: Corners, x: number, y: number) {
++  let n = 0;
++  for (let i = 0; i < cut.length; i += 3) {
++    const side = [0, 1, 2].map((k) => {
++      const a = cut[i + k] * 2,
++        b = cut[i + ((k + 1) % 3)] * 2;
++      return (
++        (flat[b] - flat[a]) * (y - flat[a + 1]) -
++        (flat[b + 1] - flat[a + 1]) * (x - flat[a])
++      );
++    });
++    if (side.every((s) => s > 0) || side.every((s) => s < 0)) n++;
++  }
++  return n;
++}
++
++describe("cuts kept from frame to frame", () => {
++  it("covers a shape that moves, turns and bends as earcut does, asking it seldom", () => {
++    const earcut = vi.fn(Earcut),
++      cutOf = keptCuts(earcut);
++    let drawn = 0;
++    for (let shape = 0; shape < 25; shape++) {
++      const at = lobes(6 + Math.floor(random() * 20));
++      for (let frame = 0; frame < 60; frame++, drawn++) {
++        const flat = at(frame / 60),
++          kept = cutOf(flat),
++          own = Earcut(flat);
++        expect(kept.length).toBe(own.length);
++        for (let i = 0; i < 12; i++) {
++          const x = 100 + random() * 230,
++            y = random() * 200;
++          expect(covers(flat, kept, x, y)).toBe(covers(flat, own, x, y));
++        }
++      }
++    }
++    expect(earcut.mock.calls.length).toBeLessThan(drawn / 5);
++  });
++
++  it("cuts again once a kept cut would reach outside the shape", () => {
++    // Dented at its first corner, then at its second: no cut fits both.
++    const earcut = vi.fn(Earcut),
++      cutOf = keptCuts(earcut),
++      dented = [0, 0, 3, 7, 10, 10, 0, 10];
++    cutOf([7, 7, 10, 0, 10, 10, 0, 10]);
++    expect([...cutOf(dented)]).toEqual([...Earcut(dented)]);
++    expect(earcut).toHaveBeenCalledTimes(2);
++  });
++
++  it("knows a closed shape from an open one, and never keeps a cut that left points out", () => {
++    const earcut = vi.fn(Earcut),
++      cutOf = keptCuts(earcut),
++      open = [0, 0, 10, 0, 10, 4, 4, 4, 4, 10, 0, 10],
++      closed = [...open, 0, 0],
++      twice = [0, 0, 10, 0, 10, 0, 10, 4, 4, 4, 4, 10, 0, 10];
++    for (const [flat, asked] of [
++      [open, 1],
++      [closed, 2],
++      [twice, 3],
++      [open, 3],
++      [closed, 3],
++      [twice, 4],
++    ] as const) {
++      expect([...cutOf(flat)]).toEqual([...Earcut(flat)]);
++      expect(earcut).toHaveBeenCalledTimes(asked);
++    }
++  });
++
++  it("leaves a shape that crosses itself to earcut every time it turns over", () => {
++    const earcut = vi.fn(Earcut),
++      cutOf = keptCuts(earcut),
++      square = [0, 0, 10, 0, 10, 10, 0, 10],
++      bowtie = [0, 0, 10, 10, 10, 0, 0, 10];
++    cutOf(square);
++    expect([...cutOf(bowtie)]).toEqual([...Earcut(bowtie)]);
++    expect(earcut).toHaveBeenCalledTimes(2);
++  });
++});
