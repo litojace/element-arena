@@ -733,10 +733,31 @@ it("has the allies nudge the player in their own words when the circle lands wit
   );
 });
 
+/**
+ * Every line the room says from here on, in order. Two can come in one step
+ * (Wombolder's ram lands as the meteor is marked, 22 Dec), and then only the
+ * last is still up to read after it.
+ */
+function linesSaid(raid: { message: string }) {
+  const said: string[] = [];
+  let message = raid.message;
+  Object.defineProperty(raid, "message", {
+    configurable: true,
+    enumerable: true,
+    get: () => message,
+    set: (line: string) => {
+      message = line;
+      said.push(line);
+    },
+  });
+  return said;
+}
+
 it("drops the stage's first Shared Meteor on Terradon, with its line", async () => {
   const s = await start(TO_T8);
   const { a, allies, boss } = await keeper(s);
   const terradon = allies.find((p) => p.character === "terradon")!;
+  const said = linesSaid(a.raid);
   // Cragmuff's first chapter has no meteor: on to its second.
   // Terradon is kept standing and Cragmuff in that chapter while it waits:
   // the fight is random, and a meteor never marks a Terradon who is down
@@ -764,6 +785,7 @@ it("hears a line another replaces in the same step", () => {
 it("says each raid chapter's line on its first Shared Meteor", async () => {
   const s = await start(TO_T8);
   const { a, boss } = await keeper(s);
+  const said = linesSaid(a.raid);
   // The player stands idle here: kept at full health so the fight goes on.
   const full = CHARACTERS[me(a).character].health;
   /**
