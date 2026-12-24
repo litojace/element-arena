@@ -19,11 +19,9 @@ Làm từng bước, theo thứ tự. Có gì khác với chữ ở đây thì d
 
 Có thẻ mà không thấy giá: chụp màn hình, báo LEAD. Có thể gói chưa kịp lên App Store.
 
-**Bước 7. Lần mua thật đầu tiên.** Chọn một trong hai:
-- **Chờ người chơi đầu tiên mua.** Bạn không cần làm gì, LEAD xem log.
-- **Tự mua một lần. Lần này TRỪ TIỀN THẬT.** Dùng một tài khoản game đã lưu và chưa có gói, đừng dùng tài khoản demo. Phải nhận 6,000 coins, khung, hào quang, danh hiệu Founder, và thẻ đổi thành "Yours!".
+**Bước 7. Lần mua thật đầu tiên.** (Đã xong) Bạn mua lúc 12:52 PM PT ngày 24/12, báo mua được, log server khớp. Chưa thử thật: hoàn tiền.
 
-Bị trừ tiền mà chưa nhận gói: đừng mua lại. Báo LEAD. App giữ giao dịch và tự gửi lại ở lần đăng nhập sau.
+Nếu có người chơi báo bị trừ tiền mà chưa nhận gói: đừng mua lại. Báo LEAD. App giữ giao dịch và tự gửi lại ở lần đăng nhập sau.
 
 ## Cho LEAD
 
