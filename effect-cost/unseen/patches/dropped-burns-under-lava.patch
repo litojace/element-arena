@@ -1,0 +1,360 @@
+diff --git a/apps/client/src/ultimate-fx/burnt-path.ts b/apps/client/src/ultimate-fx/burnt-path.ts
+index 3a8aaf4c..c2bfe8e7 100644
+--- a/apps/client/src/ultimate-fx/burnt-path.ts
++++ b/apps/client/src/ultimate-fx/burnt-path.ts
+@@ -63,10 +63,16 @@ interface Burn {
+ /** A burn's torn edges, 1 wide: every layer of soot, thin at its edge so it
+  * is part of the floor and not a plate on it, then what glows. */
+ interface Tear {
++  /** How far out from its middle each of them reaches. */
++  reach: { soot: number; deep: number; gold: number };
+   soot: Pt[][];
+   deep: Pt[];
+   gold: Pt[];
+ }
++/** How far along the floor `p` is from its middle. */
++const floorFar = (x: number, y: number) => Math.hypot(x, y / SQ);
++const reachOf = (edge: Pt[]) =>
++  Math.max(...edge.map((p) => floorFar(p.x, p.y)));
+ function tornAt(seed: number, unseen: number): Tear {
+   // Every layer is torn its own way, so no two edges run side by side.
+   const torn = (share: number, layer: number, n = 11) =>
+@@ -83,12 +89,20 @@ function tornAt(seed: number, unseen: number): Tear {
+       ),
+       unseen,
+     );
+-  return {
+-    soot: Array.from({ length: SOOT }, (_, layer) =>
++  const soot = Array.from({ length: SOOT }, (_, layer) =>
+       torn(1.2 - (0.85 * layer) / (SOOT - 1), layer),
+     ),
+-    deep: torn(0.62, 9),
+-    gold: torn(0.3, 10),
++    deep = torn(0.62, 9),
++    gold = torn(0.3, 10);
++  return {
++    soot,
++    deep,
++    gold,
++    reach: {
++      soot: reachOf(soot.flat()),
++      deep: reachOf(deep),
++      gold: reachOf(gold),
++    },
+   };
+ }
+ const tears: Tear[] = [];
+@@ -124,12 +138,29 @@ function burnsOf(p: BurntSpot, r: number, seed: number): Burn[] {
+ /** The tears' edges as they are drawn, by the edges themselves. */
+ const drawn = new StillDrawings<Pt[] | Pt[][]>(3 * TEARS * SIZES.length);
+ 
+-/** One burn in the floor: soot with a torn edge, darker toward its middle. */
+-function drawBurn(fx: Fx, burn: Burn, alpha: number, hot: number) {
++/** What lies solid over the burns: a round of floor, `r` across it. */
++export interface Cover {
++  x: number;
++  y: number;
++  r: number;
++}
++
++/** One burn in the floor: soot with a torn edge, darker toward its middle.
++ * What of it lies wholly under `cover` isn't painted. */
++function drawBurn(
++  fx: Fx,
++  burn: Burn,
++  alpha: number,
++  hot: number,
++  cover?: Cover,
++) {
+   if (alpha <= 0) return;
+   const g = fx.floorSolid,
+     { x, y } = burn.at,
+-    { soot, deep, gold } = burn.tear,
++    { soot, deep, gold, reach } = burn.tear,
++    hidden = (far: number) =>
++      !!cover &&
++      floorFar(x - cover.x, y - cover.y) + far * burn.wide <= cover.r,
+     laid = (grown: number) => ({
+       wider: burn.way * burn.wide * grown,
+       higher: burn.wide * grown,
+@@ -144,25 +175,35 @@ function drawBurn(fx: Fx, burn: Burn, alpha: number, hot: number) {
+         (g, alpha) => g.fillStyle(color, alpha).fillPoints(edge, true),
+         laid(grown),
+       );
+-  drawn.put(
+-    g,
+-    soot,
+-    x,
+-    y,
+-    alpha,
+-    (g, alpha) =>
+-      soot.forEach((edge, layer) =>
+-        g.fillStyle(INK, (0.1 + 0.022 * layer) * alpha).fillPoints(edge, true),
+-      ),
+-    laid(1),
+-  );
++  if (!hidden(reach.soot))
++    drawn.put(
++      g,
++      soot,
++      x,
++      y,
++      alpha,
++      (g, alpha) =>
++        soot.forEach((edge, layer) =>
++          g
++            .fillStyle(INK, (0.1 + 0.022 * layer) * alpha)
++            .fillPoints(edge, true),
++        ),
++      laid(1),
++    );
+   if (hot <= 0) return;
+-  glow(deep, FIRE.deep, 0.85, 1);
+-  glow(gold, FIRE.gold, 0.8, hot);
++  if (!hidden(reach.deep)) glow(deep, FIRE.deep, 0.85, 1);
++  if (!hidden(reach.gold)) glow(gold, FIRE.gold, 0.8, hot);
+ }
+ 
+ /** The way it came: burns of their own sizes, each going out in its place. */
+-export function burntPath(fx: Fx, path: BurntSpot[], r: number, seed: number) {
++export function burntPath(
++  fx: Fx,
++  path: BurntSpot[],
++  r: number,
++  seed: number,
++  /** What is laid over them after this. */
++  cover?: Cover,
++) {
+   for (const p of path) {
+     const old = fx.time - p.at;
+     // Laid out once, when it is first burnt.
+@@ -173,6 +214,7 @@ export function burntPath(fx: Fx, path: BurntSpot[], r: number, seed: number) {
+         burn,
+         1 - smoothstep(burn.leaves - 700, burn.leaves, old),
+         1 - smoothstep(0, GLOWS, old),
++        cover,
+       );
+   }
+ }
+diff --git a/apps/client/src/ultimate-fx/lava-floor.ts b/apps/client/src/ultimate-fx/lava-floor.ts
+index a4dbc402..b547934d 100644
+--- a/apps/client/src/ultimate-fx/lava-floor.ts
++++ b/apps/client/src/ultimate-fx/lava-floor.ts
+@@ -55,6 +55,11 @@ interface Pool {
+ /** Points round a shore, and how much of a pool runs on under the next. */
+ const SHORE = 26,
+   UNDER = 0.94;
++/** The widest pool nothing shows through. */
++const BED = { share: 0.86, bay: 0.16 };
++/** How far out from its middle a solid lava floor hides all that is under it,
++ * a share of its radius: to the deepest bay, and to the middle of a side. */
++export const LAVA_HIDES = BED.share * (1 - BED.bay) * Math.cos(Math.PI / SHORE);
+ const ring = new BandShape();
+ function meltedFloor(
+   g: G,
+@@ -72,8 +77,7 @@ function meltedFloor(
+   const pools: Pool[] = [
+       { share: 0.98, bay: 0.05, tone: CRUST, alpha: 0.88 },
+       {
+-        share: 0.86,
+-        bay: 0.16,
++        ...BED,
+         tone: mixColour(0x7a2410, FIRE.deep, hot),
+         alpha: 1,
+       },
+diff --git a/apps/client/src/ultimate-fx/sunfire-pillar.ts b/apps/client/src/ultimate-fx/sunfire-pillar.ts
+index 69a401cd..9409c5d7 100644
+--- a/apps/client/src/ultimate-fx/sunfire-pillar.ts
++++ b/apps/client/src/ultimate-fx/sunfire-pillar.ts
+@@ -19,7 +19,7 @@ import { standHidingNoOne } from "./fighter-spots";
+ import { FIRE, flameTongue } from "./flames";
+ import { edgeLeft, floorEdge } from "./floor-edge";
+ import { burntPath, walked, type BurntSpot } from "./burnt-path";
+-import { lavaFloor } from "./lava-floor";
++import { LAVA_HIDES, lavaFloor } from "./lava-floor";
+ import { SQ, onRing } from "./solids";
+ import { drawnMemory } from "./drawn-memory";
+ 
+@@ -173,6 +173,12 @@ function landing(fx: Fx, z: Zone) {
+   });
+ }
+ 
++/** The floor its solid lava hides. */
++const underLava = ({ x, y, radius }: Zone) => ({
++  x,
++  y,
++  r: radius * LAVA_HIDES,
++});
+ /** What the floor keeps when the pillar has gone: it crusts and goes out. */
+ const pillars = drawnMemory(
+   (z: Zone) => `${z.owner}:${z.id}`,
+@@ -183,16 +189,9 @@ const pillars = drawnMemory(
+       seconds = fx.reduced ? 0.5 : CRUSTED,
+       { x, y, radius: r, id } = z;
+     shotOn(scene)(seconds * 1000, (k) => {
+-      burntPath(fx, kept.path, r, id);
+-      lavaFloor(
+-        fx,
+-        x,
+-        y,
+-        r,
+-        1 - smoothstep(0, COOLS, k * seconds),
+-        1 - smoothstep(0.6, 1, k),
+-        id,
+-      );
++      const left = 1 - smoothstep(0.6, 1, k);
++      burntPath(fx, kept.path, r, id, left === 1 ? underLava(z) : undefined);
++      lavaFloor(fx, x, y, r, 1 - smoothstep(0, COOLS, k * seconds), left, id);
+       fx.essential(() => goldRim(fx, x, y, r, edgeLeft(k * seconds)));
+     });
+   },
+@@ -226,7 +225,7 @@ function zone(g: G, z: Zone, progress: number, now: number) {
+     landing(fx, z);
+   }
+   walked(kept.path, z, fx.time);
+-  burntPath(fx, kept.path, r, z.id);
++  burntPath(fx, kept.path, r, z.id, underLava(z));
+   burning(fx, scene, z, t - waits, life - t, now);
+ }
+ /** Where the pillar stands: whoever is behind it is seen in front of it. */
+diff --git a/tests/unit/burnt-path-cover.test.ts b/tests/unit/burnt-path-cover.test.ts
+new file mode 100644
+index 00000000..a1a84f21
+--- /dev/null
++++ b/tests/unit/burnt-path-cover.test.ts
+@@ -0,0 +1,135 @@
++import { describe, expect, it } from "vitest";
++import {
++  burntPath,
++  walked,
++  type BurntSpot,
++} from "../../apps/client/src/ultimate-fx/burnt-path";
++import {
++  LAVA_HIDES,
++  lavaFloor,
++} from "../../apps/client/src/ultimate-fx/lava-floor";
++import { onRing } from "../../apps/client/src/ultimate-fx/solids";
++
++type Pt = { x: number; y: number };
++interface Shape {
++  color: number;
++  alpha: number;
++  points: Pt[];
++}
++/** A layer that keeps each shape filled on it, where it lies in the world. */
++function paper() {
++  const shapes: Shape[] = [];
++  let style = { color: 0, alpha: 1 },
++    at = { x: 0, y: 0, wider: 1, higher: 1 };
++  const kept: (typeof at)[] = [];
++  const g: any = {
++    fillStyle: (color: number, alpha = 1) => ((style = { color, alpha }), g),
++    fillPoints: (points: Pt[]) => {
++      const { x, y, wider, higher } = at;
++      shapes.push({
++        ...style,
++        points: points.map((p) => ({
++          x: x + p.x * wider,
++          y: y + p.y * higher,
++        })),
++      });
++      return g;
++    },
++    save: () => (kept.push(at), g),
++    restore: () => ((at = kept.pop()!), g),
++    translateCanvas: (x: number, y: number) => (
++      (at = { ...at, x: at.x + x * at.wider, y: at.y + y * at.higher }),
++      g
++    ),
++    scaleCanvas: (wider: number, higher: number) => (
++      (at = { ...at, wider: at.wider * wider, higher: at.higher * higher }),
++      g
++    ),
++  };
++  return { g, shapes };
++}
++const inside = ({ x, y }: Pt, points: Pt[]) =>
++  points.reduce((is, p, i) => {
++    const q = points[(i + 1) % points.length];
++    return p.y > y !== q.y > y &&
++      x < p.x + ((q.x - p.x) * (y - p.y)) / (q.y - p.y)
++      ? !is
++      : is;
++  }, false);
++
++const R = 90;
++/** A pillar that has walked `steps` steps of `step`: its burns and its lava. */
++function pillar(id: number, steps: number, step: number, solid: boolean) {
++  const burns = paper(),
++    lava = paper(),
++    path: BurntSpot[] = [],
++    fx: any = { floorSolid: burns.g, time: 5000, lavish: true };
++  let x = 0;
++  for (let i = 0; i <= steps; i++) {
++    if (i) fx.time += 60;
++    x = i * step;
++    walked(path, { id, x, y: 0, radius: R } as any, fx.time);
++  }
++  burntPath(
++    fx,
++    path,
++    R,
++    id,
++    solid ? { x, y: 0, r: R * LAVA_HIDES } : undefined,
++  );
++  // On its own paper, seen through a hair, so each pool is one whole shape.
++  lavaFloor({ ...fx, floorSolid: lava.g }, x, 0, R, 1, 1 - 1e-9, id);
++  return { burns: burns.shapes, lava: lava.shapes };
++}
++
++describe("burns under the lava a pillar stands in", () => {
++  it("lie under solid lava as far out as it is said to hide them", () => {
++    for (let seed = 0; seed < 200; seed++) {
++      const { g, shapes } = paper();
++      lavaFloor(
++        { floorSolid: g, lavish: false } as any,
++        0,
++        0,
++        R,
++        1,
++        1 - 1e-9,
++        seed,
++      );
++      const bed = shapes.filter((s) => s.alpha > 0.99),
++        seen = Array.from({ length: 180 }, (_, i) =>
++          onRing(0, 0, R * LAVA_HIDES * 0.9999, (i / 180) * Math.PI * 2),
++        ).filter((p) => !bed.some((pool) => inside(p, pool.points)));
++      expect(seen).toEqual([]);
++    }
++  });
++
++  it.each([1, 7, 23, 104])(
++    "are left out only where it hides them (%d)",
++    (id) => {
++      let left = 0;
++      for (const step of [0, 6, 14, 30]) {
++        const all = pillar(id, 14, step, false),
++          drawn = pillar(id, 14, step, true).burns.map((s) =>
++            JSON.stringify(s),
++          ),
++          bed = all.lava.filter((s) => s.alpha > 0.99),
++          out = all.burns.filter((s) => !drawn.includes(JSON.stringify(s)));
++        expect(all.burns.length - out.length).toBe(drawn.length);
++        for (const p of out.flatMap((s) => s.points))
++          expect(bed.some((pool) => inside(p, pool.points))).toBe(true);
++        left += out.length;
++      }
++      expect(left).toBeGreaterThan(0);
++    },
++  );
++
++  it("are all drawn where the lava lies elsewhere", () => {
++    const all = pillar(7, 0, 0, false).burns,
++      g = paper(),
++      fx: any = { floorSolid: g.g, time: 5000 },
++      path: BurntSpot[] = [];
++    walked(path, { id: 7, x: 0, y: 0, radius: R } as any, fx.time);
++    burntPath(fx, path, R, 7, { x: 3 * R, y: 0, r: R });
++    expect(g.shapes).toHaveLength(all.length);
++  });
++});

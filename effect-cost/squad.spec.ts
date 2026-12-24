@@ -86,7 +86,7 @@ for (const name of (process.env.ONLY ?? "voltkit,auralynx").split(","))
             const L = (this as any).__who, buf = this.commandBuffer, skip = w.__skip;
             if (!skip || !L || !buf) return f.apply(this, a);
             const out: number[] = []; let from = 0;
-            for (const [s, who, e] of L) if (e <= buf.length && (skip[0] === "#" ? who.endsWith(skip) : who.includes(skip))) { for (let i = from; i < s; i++) out.push(buf[i]); from = e; }
+            for (const [s, who, e] of L) if (e <= buf.length && skip.split("+").some((s: string) => (s[0] === "#" ? who.endsWith(s) : who.includes(s)))) { for (let i = from; i < s; i++) out.push(buf[i]); from = e; }
             for (let i = from; i < buf.length; i++) out.push(buf[i]);
             this.commandBuffer = out; f.apply(this, a); this.commandBuffer = buf; return;
           }
@@ -134,7 +134,7 @@ for (const name of (process.env.ONLY ?? "voltkit,auralynx").split(","))
       const who = () => {
         const l = new Error().stack!.split("\n").slice(3).filter((l) => l.includes("/apps/client/src/") && !/graphics-|fx-engine|fx-kits|battle-curves/.test(l)).map((l) => { const m = l.match(/([\w-]+)\.ts[^:]*:(\d+)/), f = l.trim().match(/^at (\S+)/); return { f: f && !f[1]!.startsWith("http") ? f[1]! : ".", u: m?.[1] ?? "?", l }; });
         const top = l.find((x) => /ultimate-fx|skill-fx/.test(x.l) && !/fx-bits|flames|crystal\.ts|lightning|floor-edge|solids/.test(x.l)) ?? l[1];
-        return l.length ? `${l[0]!.u}.${l[0]!.f}` + (top && top.u !== l[0]!.u ? ` < ${top.u}` : "") : "engine";
+        return l.length ? `${l[0]!.u}.${l[0]!.f}` + (top && top.u !== l[0]!.u ? ` < ${top.u}` : "") + (w.__tag ? ` ${w.__tag}` : "") : "engine";
       };
       let deep = 0;
       const wrap = (C: any, k: string, layer: (self: any, a: any[]) => any) => { const f = C[k]; C[k] = function (...a: any[]) { if (deep) return f.apply(this, a); const g = layer(this, a), at = g?.commandBuffer?.length ?? 0; deep++; try { return f.apply(this, a); } finally { deep--; if (g?.commandBuffer?.length > at) { const L = (g.__who ??= []); while (L.length && L[L.length - 1][0] >= at) L.pop(); L.push([at, who() + "#" + k, g.commandBuffer.length]); } } }; };
@@ -243,6 +243,11 @@ for (const name of (process.env.ONLY ?? "voltkit,auralynx").split(","))
         const [W, H, data] = b64.split(" "); mkdirSync(process.env.PIX, { recursive: true }); writeFileSync(`${process.env.PIX}/${name}-${f}-${W}x${H}.raw`, Buffer.from(data!, "base64"));
       }
       if (pace.length || f % EVERY === 0) Object.assign(row, await page.evaluate((n) => (window as any).__cost(n), TIME));
+      // SHOTS=folder: the sampled frame's pixels without each of SKIPS ("+" joins several).
+      if (process.env.SHOTS && f % EVERY === 0) for (const [n, skip] of (process.env.SKIPS ?? "").split(",").entries()) {
+        const [W, H, data] = (await page.evaluate((skip) => { const w = window as any, g = w.__battle, r = g.renderer, gl = r.gl; w.__skip = skip; r.preRender(); g.scene.render(r); r.postRender(); w.__skip = undefined; const W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, p = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, p); let s = ""; for (let i = 0; i < p.length; i += 32768) s += String.fromCharCode(...p.subarray(i, i + 32768)); return `${W} ${H} ${btoa(s)}`; }, skip)).split(" ");
+        mkdirSync(process.env.SHOTS, { recursive: true }); writeFileSync(`${process.env.SHOTS}/${name}-${f}-${n}-${W}x${H}.raw`, Buffer.from(data!, "base64"));
+      }
       if (process.env.CUTS && f % EVERY === 0) row.cuts = await page.evaluate((n) => (window as any).__cuts(n), TIME || 5);
       rows.push(row);
     }
