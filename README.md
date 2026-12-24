@@ -72,3 +72,6 @@ pages now: "home" on the bridge became two, "home" and "sit-still".
 Round of 24 Dec, 03:30 UTC (c4f3ef751f): pages-<language>/ hold all 69 pages in
 six languages at 667x375, English and Vietnamese at 844x390 too, in reading
 order. They replace every older page here.
+
+spanish-encore-line/: the shortened Spanish line of the Keeper's Encore on its
+trail card, 667x375 and 852x393 with the island (c4f3ef751f).
