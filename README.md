@@ -60,3 +60,11 @@ first/: every comic with its first answers. second/: ch4.bridge and ch4.nest
 with the other answers. tails-before-after-vi.webp: four of the eight pages
 whose camera and bubbles were timed again, before above, after below.
 ch4.dome will be filmed again with page 28's new line.
+
+Round of 24 Dec, 03:00 UTC (claude/story-chapter-4 at c4f3ef751): film/ holds
+the whole chapter as one film per language, chapter-4-vi.mp4 (380 s) and
+chapter-4-en.mp4 (367 s): all eleven comics in reading order with their sounds
+and first answers, 844x390 at double size, 30 fps, one gain over all.
+changed/: the pages changed since strips/, 844x390, in reading order.
+strips/ and pages-<language>/ are older than this film. The chapter has 69
+pages now: "home" on the bridge became two, "home" and "sit-still".
