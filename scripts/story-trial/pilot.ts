@@ -60,7 +60,13 @@ export function pilot(arena: Arena, orders: Orders) {
           skill:
             (story.tussle as { step: string }).step === "bonk" ? ULT_SLOT : -1,
         };
-      } else hands = brain.think(arena, me);
+      } else {
+        // As for any bot, a raid room steers it (a Keeper's story phase).
+        const steered = arena as unknown as {
+          botInput(bot: typeof me, input: Input): Input;
+        };
+        hands = steered.botInput(me, brain.think(arena, me));
+      }
       send(me, { ...blankInput(), ...hands, seq: ++seq });
       if (floor) return;
       for (const p of arena.players) {
