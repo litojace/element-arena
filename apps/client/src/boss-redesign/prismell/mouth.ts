@@ -44,7 +44,9 @@ const SPAN = [
   { from: 0, half: MOUTH.half, low: 0 },
   { from: -12.5, half: 11, low: 2.5 },
 ];
-export const mouthAt = (view: number) => onHead(view, 0, MOUTH.y(0));
+/** The middle of its lips. */
+export const mouthAt = (view: number) =>
+  onHead(view, SPAN[view].from, MOUTH.y(0) - SPAN[view].low);
 
 export const paintMouth = (
   ctx: Ctx,

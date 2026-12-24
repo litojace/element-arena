@@ -90,6 +90,8 @@ export interface InkBuild {
   eyes: Pt[][];
   gem: Pt[];
   mouth: Pt[];
+  /** From behind, where what leaves its gem and mouth comes out past it. */
+  past?: ({ gem: Pt; mouth: Pt } | undefined)[];
   joints: InkJoint[];
   /** Its body with the chapter's dark already in it: one image, not two. */
   deepened?(view: number, phase: number): string | null;

@@ -23,7 +23,7 @@ import { EXPRESSIONS, MOUTHS, paintEyes, paintMouth } from "./face";
 import { paintHead, type HeadShape } from "./head";
 import { paintHorn, type Coil, type HornShape } from "./horns";
 import { paintLeg, type LegShape } from "./legs";
-import { rearing } from "./rear";
+import { foreInFront, forelegUp, rearing } from "./rear";
 import { paintRock } from "./rock";
 import { paintBursts, paintSeam, type Burst } from "./shards";
 import { paintTuft } from "./tuft";
@@ -153,25 +153,25 @@ function paintColdSeam(ctx: Ctx, view: number, d: Measures, dim: Materials) {
   });
 }
 
-/** Seen from ahead, how much higher the tucked forelegs are held. */
-const RAISED = 20;
 /** Up on its hind legs: the forelegs tucked, the chest and its core shown. */
 function paintRearing(ctx: Ctx, view: number, d: Measures) {
   const V = VIEWS[view],
     m = d.materials,
     tilt = rearing(d.hips.BL);
   // From ahead the forelegs are in front of the chest.
-  const before = (hip: Hip) => view === 0 && hip[0] === "F";
+  const before = (hip: Hip) => foreInFront(view) && hip[0] === "F";
   const leg = (hip: Hip) => {
-    const fore = hip[0] === "F",
-      p = V.at(fore ? tilt.at(d.hips[hip]) : d.hips[hip]);
+    const {
+      hip: p,
+      turn,
+      short,
+    } = hip[0] === "F"
+      ? forelegUp(V, d.hips[hip], d.hips.BL)
+      : { hip: V.at(d.hips[hip]), turn: 0, short: 1 };
     ctx.save();
-    ctx.translate(p.x, p.y - (before(hip) ? RAISED : 0));
-    if (fore) {
-      // Reaching forward: across the screen from the side, at us from ahead.
-      ctx.rotate(-Math.sin(V.yaw) * 1.05);
-      ctx.scale(1, 0.86);
-    }
+    ctx.translate(p.x, p.y);
+    ctx.rotate(turn);
+    ctx.scale(1, short);
     paintLeg(ctx, view, isFar(d, view, hip), d.leg, m);
     ctx.restore();
     return p;
@@ -187,7 +187,7 @@ function paintRearing(ctx: Ctx, view: number, d: Measures) {
       paintLock(
         ctx,
         {
-          at: { x: p.x + side * 5, y: p.y - RAISED - 17 },
+          at: { x: p.x + side * 5, y: p.y - 17 },
           angle: Math.PI / 2 - side * 0.35,
           length: 30,
           width: 25,

@@ -89,7 +89,7 @@ describe("the twins' redesign", () => {
     }
   });
 
-  it("keeps their heads and cores where they are today", () => {
+  it("keeps their heads where they are today, their cores right below", () => {
     for (const { twin, name } of TWINS)
       for (const exposed of [false, true]) {
         const today = twinPlacements(
@@ -98,11 +98,13 @@ describe("the twins' redesign", () => {
             twin,
           ),
           now = frame({ twin, exposed });
-        for (const at of ["head", "core"] as const)
-          expect(
-            Math.hypot(now[at].x - today[at].x, now[at].y - today[at].y),
-            `${name}'s ${at}`,
-          ).toBeLessThan(1);
+        expect(
+          Math.hypot(now.head.x - today.head.x, now.head.y - today.head.y),
+          `${name}'s head`,
+        ).toBeLessThan(1);
+        // Today's is on their mouths (boss-redesign-points.test.ts).
+        expect(Math.abs(now.core.x - today.core.x)).toBeLessThan(1);
+        expect(now.core.y - today.core.y, `${name}'s core`).toBeLessThan(20);
       }
   });
 

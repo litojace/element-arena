@@ -58,8 +58,10 @@ export interface SnoozakuBuild {
   cap: SnoozakuCap[];
   /** Where the trunk grows out of the face, on the head: an attack draws one. */
   trunkAt: Pt[];
-  /** The trunk's tip and the eyes, on the head (none from behind). */
+  /** The trunk's tip and the eyes, on the head (none from behind; a redesign's tip is where its breath comes out past the head). */
   tip(view: number, trunk: SnoozakuTrunk): Pt | null;
+  /** From behind, its notes and bubbles pass behind it. */
+  breathBehind?: boolean;
   eyes: Pt[][];
   /** How far the body sinks to the floor when it falls asleep. */
   sinks: number;

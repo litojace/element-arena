@@ -22,6 +22,8 @@ export interface LumiPoints {
   /** In the boss layer's coordinates. */
   hem: { x: number; y: number };
   eyes: { x: number; y: number }[];
+  /** Where its look leaves from, if it is known (`BossAnchors.gaze`). */
+  gaze?: { x: number; y: number };
   flame: number;
   lit: number;
 }
@@ -54,12 +56,7 @@ export function drawLumiwickAttacks(
     lit(x, y, rad, c, a, floor);
   };
   const hem = p.hem;
-  const eye = p.eyes.length
-    ? {
-        x: p.eyes.reduce((s, e) => s + e.x, 0) / p.eyes.length,
-        y: p.eyes.reduce((s, e) => s + e.y, 0) / p.eyes.length,
-      }
-    : { x: hem.x, y: hem.y - 90 };
+  const eye = p.gaze ?? { x: hem.x, y: hem.y - 90 };
   // its own light: the open hem glows, and throws a warm pool on the floor
   if (p.lit > 0.05 && p.flame > 0.05) {
     glow(hem.x, hem.y + 8, (low ? 22 : 28) + r.phase * 4, WARM, 0.45 * p.lit);

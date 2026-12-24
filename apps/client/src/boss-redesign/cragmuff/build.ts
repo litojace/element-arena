@@ -1,11 +1,13 @@
 // A design's skeleton, worked out from its measures: where every piece hangs
 // in each drawn view.
 import type { CragmuffAnchor, CragmuffBuild } from "./skeleton";
-import { faceViewAt, unit, vec, VIEWS, type Vec } from "../kit/view";
+import { comesOut } from "../kit/edge";
+import { rim } from "../kit/mass";
+import { faceViewAt, unit, vec, VIEWS, type Vec, type View } from "../kit/view";
 import { eyesAt } from "./face";
 import { muzzleAt, noseAt } from "./muzzle";
 import type { Measures } from "./pieces";
-import { REAR, rearing } from "./rear";
+import { forelegUp, hoofOf, REAR, rearedView, rearing } from "./rear";
 import { temperOf } from "./temper";
 
 /** Stones stuck in the fleece while the volley winds up: a direction, a stone. */
@@ -44,6 +46,14 @@ const backOf = ({ coat: { center, size } }: Measures) =>
 
 export function buildOf(d: Measures, head: Vec, tail: Vec): CragmuffBuild {
   const { center, size } = d.coat,
+    // What hides its chest from behind: its body, then its head.
+    solid = [
+      d.coat,
+      { center: head, size: vec(d.head.x, d.head.y, d.head.z) },
+    ].map((m) => ({ at: m.center, size: m.size })),
+    shine = (V: View) => comesOut(rim(solid, V), V.at(d.core), V.index),
+    fist = (V: View, hip: "FL" | "FR") =>
+      hoofOf(forelegUp(V, d.hips[hip], d.hips.BL), d.leg.length),
     reared = rearing(d.hips.BL).at;
   // The head's height is the same in every view, so its eyes keep one line.
   const headY = VIEWS[2].at(head).y;
@@ -91,6 +101,12 @@ export function buildOf(d: Measures, head: Vec, tail: Vec): CragmuffBuild {
           y: y - (v > 2 ? d.horn.radius * 0.7 : 0),
         })),
       ),
+    ),
+    fists: VIEWS.map((V) => [fist(V, "FL"), fist(V, "FR")]),
+    shine: VIEWS.map((V, v) =>
+      v < 3
+        ? undefined
+        : { stood: shine(V), reared: shine(rearedView(V, d.hips.BL)) },
     ),
     darkens: true,
     shade: true,

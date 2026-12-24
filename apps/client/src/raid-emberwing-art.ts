@@ -264,6 +264,10 @@ export function drawEmberwing(
     noteLumiwick(g.scene, {
       hem: { x: boss.x + drawn.hem.x, y: boss.y + drawn.hem.y },
       eyes: drawn.eyes.map((e) => ({ x: boss.x + e.x, y: boss.y + e.y })),
+      gaze: drawn.gaze && {
+        x: boss.x + drawn.gaze.x,
+        y: boss.y + drawn.gaze.y,
+      },
       flame: drawn.flame,
       lit: drawn.lit,
     });

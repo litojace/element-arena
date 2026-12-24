@@ -45,6 +45,8 @@ export interface ShellPart {
 export interface PrismellBuild {
   at: PrismellAnchors[];
   headR: number;
+  /** Its head is out of sight behind the shell: an effect needn't keep clear of it. */
+  headHidden?(view: number): boolean;
   /** From a feeler's root to the middle of its bead. */
   feeler: number;
   eyes: Pt[][];

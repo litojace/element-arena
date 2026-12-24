@@ -565,7 +565,7 @@ export function twinPlacements(
     view: face.view,
     head: { x: hs.x, y: hs.y },
     // the weak point: the heart of the bell, low in it, clear of the face
-    core: local(0, 0.5 * A),
+    core: local(0, (build.core ?? 0.5) * A),
     z: hz,
   };
 }
