@@ -293,3 +293,5 @@ From the LEAD (24 Dec), after chapter 7 and chapter 5 found the trap; measured h
 The list is of e3e391934. If the branch gets another commit, make it again.
 
 **Update, later on 24 Dec:** chapter 5's tools are mended for the gap above and live in `plan/tools/` on `claude/story-chapter-5-pictures` (95552ef9d; its README says how to run them). `own-only-merge.sh` now takes extra paths to keep: give it `plan/own-files.txt`. Before the push, also run `lost-lines.py`, which lists every line only our branch has, and read what it prints.
+
+**The trail has its own list:** `plan/own-files.txt` is the comic branch's. The trail (`claude/story-trail-c6-lit`, 20ee6c7c0) comes in with `plan/own-trail-files.txt`, the paths of its seven commits: 0e2fd5bb4, 4c499365b, 30dc34aa1, 51221e49b, 8956e2472, c0cf62002, 20ee6c7c0. Mind `trail/paint/corner-steps.ts`: 51221e49b's title doesn't name chapter 6, but our Terrace imports it, and chapter 7's road uses the same file, so it goes in with us. Chapter 7's `courses.ts`, `laid-ground.ts` and `zones.ts` (in `paint/`) are its own: our `zones.ts` is the one in `paint/peaks/`.
