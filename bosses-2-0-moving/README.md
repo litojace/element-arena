@@ -11,4 +11,12 @@ in the corner (every 0.2 s walking, every 0.13 s in the attack).
 - `zoom-*.jpg`: the hardest poses, enlarged.
 
 In `cragmuff` and `tidelotl` the walk's path is scripted; in `inkpurr` the
-copies are taken away. Medium and Low were not filmed.
+copies are taken away. Medium was not filmed.
+
+- `<boss>-low.jpg`: the same runs on Low, taken at 88a1f5468.
+- `zoom-low-beside-high.jpg`: Low beside High for Inkpurr, Snoozaku and Tidelotl.
+  Two faults show on both levels: the start of Snoozaku's Trunk Slam swath is a
+  white-edged box over its back, and Tidelotl's dive is cut flat at the water.
+
+In the High and Reduce motion runs above, the first second can stand still:
+the filming script's clock jumped ahead there, not the game.
