@@ -90,10 +90,13 @@ for (const size of SIZES)
       for (let n = 1; n < reads.length; n++)
         expect(reads[n].top - reads[n - 1].bottom).toBeGreaterThanOrEqual(6);
 
-      // The four chests whole, with room under them; the page stays put.
+      // The four chests and the friends whole, with room under them; the
+      // page stays put.
       const room = await page.locator(".wm-book-page").evaluate((e) => {
         const foot = (x: Element) => x.getBoundingClientRect().bottom;
-        const rows = [...e.querySelectorAll(".wm-chests li, .wm-prize")];
+        const rows = [
+          ...e.querySelectorAll(".wm-chests li, .wm-prize, .friend-pays"),
+        ];
         return {
           rows: e.querySelectorAll(".wm-chests li").length,
           under: foot(e) - Math.max(...rows.map(foot)),

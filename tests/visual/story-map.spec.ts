@@ -1,4 +1,5 @@
 import { frameRoom } from "./frame-room";
+import { tightHearts } from "./friend-heart-room";
 import { expect, test, type Page } from "@playwright/test";
 import {
   NO_STORY_PROGRESS,
@@ -384,6 +385,7 @@ for (const lang of ["vi", "es", "zh-Hans", "ja", "ko"])
       await page.click("[data-wm-tab='notebook']");
       await settle(page);
       await snap(page, info, `story-notebook-${lang}`);
+      expect(await tightHearts(page)).toEqual([]);
       expect(await shapeProblems(page)).toEqual([]);
       expect(await layoutProblems(page, { phone: true })).toEqual([]);
       await expectMarksWhole(page, `story-notebook-${lang}`);
@@ -400,7 +402,9 @@ for (const size of SIZES)
       isMobile: size.phone,
       hasTouch: size.phone,
     });
-    for (const lang of size === SIZES[0] ? ["en", "vi", "es"] : ["en"])
+    for (const lang of size.phone && size !== SIZES[1]
+      ? ["en", "vi", "es", "zh-Hans", "ja", "ko"]
+      : ["en", "vi"])
       test(`the hearts and the next deed (${lang})`, async ({ page }, info) => {
         const errors = await start(page, size, lang, FRIENDS);
         await openMap(page);
@@ -427,6 +431,7 @@ for (const size of SIZES)
             hs.map((h) => Math.round(h.getBoundingClientRect().right)),
           );
         expect(new Set(ends).size).toBe(1);
+        expect(await tightHearts(page)).toEqual([]);
         await snap(page, info, `story-friends-${lang}-${size.name}`);
         expect(await untidyChests(page)).toEqual([]);
         const frame = page.locator(

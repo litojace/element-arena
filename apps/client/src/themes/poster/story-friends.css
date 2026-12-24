@@ -60,6 +60,12 @@
   align-items: center;
   gap: 8px;
 }
+/* A little high on the name's line: a long deed runs in under the hearts, and
+   its tallest mark ("Nốt") stays 4 px clear of them. */
+:root[data-ui="poster"] .friend-top .friend-hearts {
+  position: relative;
+  top: -2px;
+}
 :root[data-ui="poster"] .friend-next {
   color: var(--head-dim);
   font: 600 calc(11px * var(--text-scale, 1)) / 1.35 var(--font-body);
@@ -124,14 +130,12 @@
 /* A phone's Notebook: three friends whole beside the chests, two lines each
    in the longest languages. */
 @media (max-height: 420px) {
+  :root[data-ui="poster"] .wm-friends,
   :root[data-ui="poster"] .wm-friends .friend-list {
-    gap: 5px;
-  }
-  :root[data-ui="poster"] .wm-friends .friend-words {
-    gap: 0;
+    gap: 4px;
   }
   :root[data-ui="poster"] .wm-friends :is(.friend-next, .friend-pays) {
-    line-height: 1.25;
+    line-height: 1.2;
   }
 }
 
