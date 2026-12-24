@@ -1,7 +1,12 @@
+import { strapEnd, tiedRound } from "./head-stretch";
+import { capeInProfile } from "./hero-cape";
+import { epicBackCut, sewnOnEpicBack } from "./epic-coat";
 import type { CharacterId } from "@arena/shared";
+import { redesignOf } from "../champion-redesign/registry";
 import type { CreaturePart } from "../creature-design";
 import type { ModernTheme } from "./modern-fashion";
 import { clearOfHead, hatOn, type Hat, type HatOptions } from "./head-fit";
+import { turnedRound } from "./one-side";
 
 /**
  * Per-champion designs for the modern collections: inside one collection,
@@ -18,6 +23,8 @@ export interface Kit {
   C: number;
   T: number;
   B: number;
+  /** How far a robe's hem hangs below B; 0 for all that ends at the hips. */
+  hem: number;
   W: number;
   L: number;
   R: number;
@@ -34,6 +41,8 @@ export interface Kit {
   epic?: boolean;
   /** Its back piece is already tailored (`backUnder`): sew nothing else. */
   backTailored?: boolean;
+  /** The cloth its front is cut from (`torso`), which its sleeves share. */
+  cloth?: string;
 }
 
 /** Eye areas (both eyes, front; the near eye, side), measured from the art. */
@@ -58,8 +67,10 @@ function lenses(k: Kit) {
 }
 
 // ---- Shared shapes.
-export const torso = (k: Kit, color: string, extra = "") =>
-  k.garment(k.rect(k.L - 2, k.T - 2, k.R - k.L + 4, k.B - k.T + 6, 0, color, "none") + (k.epic ? tailorFront(k) : "") + extra);
+export const torso = (k: Kit, color: string, extra = "") => {
+  k.cloth ??= color;
+  return k.garment(k.rect(k.L - 2, k.T - 2, k.R - k.L + 4, k.B + k.hem - k.T + 6, 0, color, "none") + (k.epic ? tailorFront(k) : "") + extra);
+};
 
 // ---- Epic tailoring. An Epic costume reads as cut cloth rather than a flat
 // sticker: light on the shoulders, shade at the hem and the sides, seams and
@@ -74,6 +85,25 @@ export const CLOTH_DEFS =
   `<linearGradient id="epic-cloth-h" x1="0" y1="0" x2="1" y2="0">` +
   `<stop offset="0" stop-color="#000000" stop-opacity=".26"/><stop offset=".24" stop-color="#000000" stop-opacity="0"/>` +
   `<stop offset=".76" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity=".26"/></linearGradient></defs>`;
+/**
+ * How dark a back panel's edges, seams and folds are. White cloth on a
+ * redesigned champion takes a light shade: the full one read as dirt on it.
+ */
+const CLOTH_SHADE = { fill: "epic-cloth", edge: 0.25, yoke: 0.3, seam: 0.24, fold: 0.16, collar: 0.28 };
+const PALE_SHADE: typeof CLOTH_SHADE = { fill: "epic-pale", edge: 0.07, yoke: 0.2, seam: 0.16, fold: 0.1, collar: 0.1 };
+const PALE_DEFS =
+  `<defs><linearGradient id="epic-pale-v" x1="0" y1="0" x2="0" y2="1">` +
+  `<stop offset=".62" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity=".12"/></linearGradient>` +
+  `<linearGradient id="epic-pale-h" x1="0" y1="0" x2="1" y2="0">` +
+  `<stop offset="0" stop-color="#000000" stop-opacity=".09"/><stop offset=".24" stop-color="#000000" stop-opacity="0"/>` +
+  `<stop offset=".76" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity=".09"/></linearGradient></defs>`;
+/** A white or near-white cloth (its darkest channel at least this bright). */
+const PALE = 0xd4;
+const isPale = (color: string) => {
+  const hex = color.length === 4 ? color.replace(/[0-9a-f]/gi, "$&$&") : color;
+  return [1, 3, 5].every((i) => parseInt(hex.slice(i, i + 2), 16) >= PALE);
+};
+const shadeOf = (k: Kit, color: string) => (redesignOf(k.id) && isPale(color) ? PALE_SHADE : CLOTH_SHADE);
 /** Shading, seams and a stitched hem over a front or profile garment's
  * base cloth (inside its clip, under the design's own pieces). */
 export function tailorFront(k: Kit) {
@@ -93,6 +123,8 @@ export function tailorFront(k: Kit) {
     `<path d="M${k.L} ${k.B - 2.4}H${k.R}" stroke="#ffffff" stroke-opacity=".55" stroke-width=".8" stroke-dasharray="1.8 1.5"/>`
   );
 }
+/** An opacity as the drawings write it: ".25". */
+const opacity = (v: number) => String(v).replace(/^0/, "");
 /** The box of an SVG path's points. Paths here use absolute commands; H and
  * V break the x y pairing, so only the M/L/Q/C/T points are read. */
 function pathBox(d: string) {
@@ -123,19 +155,20 @@ export function tailorBack(k: Kit, svg: string) {
     c = (x0 + x1) / 2,
     w = x1 - x0,
     h = y1 - y0;
+  const shade = shadeOf(k, m[2]);
   const overlay =
-    CLOTH_DEFS +
+    (shade === PALE_SHADE ? PALE_DEFS : CLOTH_DEFS) +
     `<defs><clipPath id="${id}"><path d="${m[1]}"/></clipPath></defs><g clip-path="url(#${id})">` +
-    `<path d="${m[1]}" fill="url(#epic-cloth-v)"/><path d="${m[1]}" fill="url(#epic-cloth-h)"/>` +
+    `<path d="${m[1]}" fill="url(#${shade.fill}-v)"/><path d="${m[1]}" fill="url(#${shade.fill}-h)"/>` +
     // A yoke across the shoulders and a centre back seam below it.
-    `<path d="M${x0} ${y0 + h * 0.2}Q${c} ${y0 + h * 0.28} ${x1} ${y0 + h * 0.2}" fill="none" stroke="#000000" stroke-opacity=".3" stroke-width="1"/>` +
+    `<path d="M${x0} ${y0 + h * 0.2}Q${c} ${y0 + h * 0.28} ${x1} ${y0 + h * 0.2}" fill="none" stroke="#000000" stroke-opacity="${opacity(shade.yoke)}" stroke-width="1"/>` +
     `<path d="M${x0} ${y0 + h * 0.2 + 1.6}Q${c} ${y0 + h * 0.28 + 1.6} ${x1} ${y0 + h * 0.2 + 1.6}" fill="none" stroke="#ffffff" stroke-opacity=".4" stroke-width=".7" stroke-dasharray="1.8 1.5"/>` +
-    `<path d="M${c} ${y0 + h * 0.26}V${y1}" stroke="#000000" stroke-opacity=".24" stroke-width=".9"/>` +
+    `<path d="M${c} ${y0 + h * 0.26}V${y1}" stroke="#000000" stroke-opacity="${opacity(shade.seam)}" stroke-width=".9"/>` +
     // Fold lines falling from the yoke to the hem.
-    [-1, 1].map((s) => `<path d="M${c + s * w * 0.22} ${y0 + h * 0.34}Q${c + s * w * 0.28} ${y0 + h * 0.7} ${c + s * w * 0.3} ${y1}" fill="none" stroke="#000000" stroke-opacity=".16" stroke-width="1.6"/>`).join("") +
+    [-1, 1].map((s) => `<path d="M${c + s * w * 0.22} ${y0 + h * 0.34}Q${c + s * w * 0.28} ${y0 + h * 0.7} ${c + s * w * 0.3} ${y1}" fill="none" stroke="#000000" stroke-opacity="${opacity(shade.fold)}" stroke-width="1.6"/>`).join("") +
     // Topstitching just inside the edge.
     `<path d="${m[1]}" fill="none" stroke="#ffffff" stroke-opacity=".5" stroke-width="3" stroke-dasharray="1.8 1.5"/>` +
-    `<path d="${m[1]}" fill="none" stroke="#000000" stroke-opacity=".25" stroke-width="6.4"/></g>`;
+    `<path d="${m[1]}" fill="none" stroke="#000000" stroke-opacity="${opacity(shade.edge)}" stroke-width="6.4"/></g>`;
   const at = (m.index ?? 0) + m[0].length;
   return svg.slice(0, at) + overlay + svg.slice(at);
 }
@@ -143,13 +176,13 @@ export function tailorBack(k: Kit, svg: string) {
 const backShape = (k: Kit, color: string, extra = "", hem = 2) =>
   k.epic
       ? // Tailored: sloped shoulders, a hem that curves and a collar.
-        k.path(`M${k.C - k.W - 2} ${k.T + 5}Q${k.C - k.W + 2} ${k.T - 2} ${k.C - k.W * 0.45} ${k.T - 2}Q${k.C} ${k.T - 5} ${k.C + k.W * 0.45} ${k.T - 2}Q${k.C + k.W - 2} ${k.T - 2} ${k.C + k.W + 2} ${k.T + 5}L${k.C + k.W + 3} ${k.B + hem - 1}Q${k.C} ${k.B + hem + 4} ${k.C - k.W - 3} ${k.B + hem - 1}Z`, color) +
+        k.path(epicBackCut(k, hem), color) +
           `<path d="M${k.C - k.W * 0.5} ${k.T - 2}Q${k.C} ${k.T - 6} ${k.C + k.W * 0.5} ${k.T - 2}L${k.C + k.W * 0.42} ${k.T + 3}Q${k.C} ${k.T + 0.5} ${k.C - k.W * 0.42} ${k.T + 3}Z" fill="${color}" stroke="${k.ink}" stroke-width=".9" stroke-linejoin="round"/>` +
-          `<path d="M${k.C - k.W * 0.5} ${k.T - 2}Q${k.C} ${k.T - 6} ${k.C + k.W * 0.5} ${k.T - 2}L${k.C + k.W * 0.42} ${k.T + 3}Q${k.C} ${k.T + 0.5} ${k.C - k.W * 0.42} ${k.T + 3}Z" fill="#000000" fill-opacity=".28" stroke="none"/>` +
-          extra
+          `<path d="M${k.C - k.W * 0.5} ${k.T - 2}Q${k.C} ${k.T - 6} ${k.C + k.W * 0.5} ${k.T - 2}L${k.C + k.W * 0.42} ${k.T + 3}Q${k.C} ${k.T + 0.5} ${k.C - k.W * 0.42} ${k.T + 3}Z" fill="#000000" fill-opacity="${opacity(shadeOf(k, color).collar)}" stroke="none"/>` +
+          sewnOnEpicBack(k, hem, extra)
       : // Cut from the champion's own back pattern (fashion-fits.ts), the
         // shape its front and profile are cut from, with the same edge.
-        k.garment(k.rect(k.L - 3, k.T - 3, k.R - k.L + 6, k.B - k.T + 6 + hem, 0, color, "none") + extra);
+        k.garment(k.rect(k.L - 3, k.T - 3, k.R - k.L + 6, k.B + k.hem - k.T + 6 + hem, 0, color, "none") + extra);
 /**
  * What a champion carries on its back, from behind (the art's "wings" part,
  * measured in final units): Terradon's shell, Wombolder's boulder, Halcyra's
@@ -182,8 +215,27 @@ export const putUnder = (k: Kit, svg: string) => {
  * front is, and the back panel (vạt sau) falling past the waist behind it,
  * the twin of the front panel. */
 export const aoDaiBack = (k: Kit, silk: string, extra = "") =>
-  putUnder(k, k.path(`M${k.C - 8} ${k.B - 6}L${k.C + 8} ${k.B - 6}L${k.C + 7} ${k.B + 16}Q${k.C} ${k.B + 19} ${k.C - 7} ${k.B + 16}Z`, silk, k.ink, 0.9) +
-    k.garment(k.rect(k.L - 3, k.T - 3, k.R - k.L + 6, k.B - k.T + 8, 0, silk, "none") + extra));
+  putUnder(k, (k.hem ? "" : aoDaiPanel(k, k.C, silk)) +
+    k.garment(k.rect(k.L - 3, k.T - 3, k.R - k.L + 6, k.B + k.hem - k.T + 8, 0, silk, "none") + aoDaiSlits(k) + extra));
+/** A panel that falls past the hips of a short top, in front or behind. */
+export const aoDaiPanel = (k: Kit, c: number, silk: string) =>
+  k.path(`M${c - 8} ${k.B - 6}L${c + 8} ${k.B - 6}L${c + 7} ${k.B + 16}Q${c} ${k.B + 19} ${c - 7} ${k.B + 16}Z`, silk, k.ink, 0.9);
+/** Cut to the feet, its panels are the garment itself, open up both sides. */
+const aoDaiSlits = (k: Kit) =>
+  k.hem
+    ? (k.side ? [(k.L + k.R) / 2 - k.side * 9] : [k.L + 7, k.R - 7])
+        .map((x) => k.line(`M${x} ${k.B - 5}V${k.B + k.hem}`, k.ink, 2.6) + k.line(`M${x} ${k.B - 5}V${k.B + k.hem}`, "#f2c14e", 1.2))
+        .join("")
+    : "";
+/**
+ * An áo dài's front: a top with one long panel (vạt trước) below it on a
+ * short cut, or the whole garment to the feet. `top` is sewn on the chest,
+ * `low` on the panel.
+ */
+export function aoDaiFront(k: Kit, c: number, silk: string, top: string, low = "") {
+  if (!k.hem) k.put("body", aoDaiPanel(k, c, silk) + low, true);
+  return torso(k, silk, top + (k.hem ? aoDaiSlits(k) + low : ""));
+}
 /**
  * Where a piece carried on the back rises over a shoulder (a lantern on a
  * pole, a sword's hilt, a basket, a scroll), in front and in profile: `out`
@@ -196,24 +248,53 @@ export const aoDaiBack = (k: Kit, silk: string, extra = "") =>
 export function overShoulder(k: Pick<Kit, "id" | "side" | "back" | "C">, out: { side: number; front: number }, s: number, at: number, reach: number) {
   return clearOfHead(k, k.C + s * (k.side ? out.side : out.front), at, s, reach);
 }
-/** Where `onPole` hangs its item in this view, and on which part. */
+/**
+ * Where `onPole` hangs its item in this view, and on which part. A redesigned
+ * champion's leans out as far from behind as in front, at one height.
+ */
 export function poleSpot(k: Pick<Kit, "id" | "side" | "back" | "C" | "T">) {
-  const s = k.side ? -k.side : 1;
-  if (k.back) return { x: k.C - s * 34, y: k.T - 34, s, part: "scarf" as const };
+  const s = k.side ? -k.side : turnedRound(k) ? -1 : 1;
+  const part = k.back ? ("scarf" as const) : ("body" as const);
+  if (k.back && !turnedRound(k)) return { x: k.C - s * 34, y: k.T - 34, s, part };
   const y = k.T - 46;
   // Its middle 12 past the head: most of an item about 30 wide shows.
-  return { x: overShoulder(k, { side: 30, front: 64 }, s, y - 4, 12), y, s, part: "body" as const };
+  return { x: overShoulder(k, { side: 30, front: 64 }, s, y - 4, 12), y, s, part };
 }
+/** In profile, the middle of what is worn on the back, `out` past the body's edge. */
+export const onBackX = (k: Pick<Kit, "side" | "L" | "R">, out: number) => (k.side < 0 ? k.R + out : k.L - out);
 /**
  * Where a sword slung across the back has its hilt (Terradon, Hồn Việt):
  * over the left shoulder, clear of the shell's crystal on the right. `s` is
  * the side it rises on.
  */
 export function swordHiltSpot(k: Pick<Kit, "id" | "side" | "back" | "C" | "T">) {
-  const s = k.side ? -k.side : -1;
-  if (k.back) return { x: k.C - 20, y: k.T - 20, s };
+  const s = k.side ? -k.side : turnedRound(k) ? 1 : -1;
+  if (k.back && !turnedRound(k)) return { x: k.C - 20, y: k.T - 20, s };
   const y = k.T - 28;
   return { x: overShoulder(k, { side: 30, front: 54 }, s, y - 6, 4), y, s };
+}
+/** The lit blade of a sword slung across the back, from its tip to its guard;
+ * on a redesigned body it is a blade with an edge and an outline. */
+function slungBlade(k: Kit, x0: number, y0: number, x1: number, y1: number) {
+  if (!redesignOf(k.id)) {
+    const [from, to] = [`${x0} ${y0}`, `${x1} ${y1}`];
+    return k.lume("pulse", k.line(k.back ? `M${from}L${to}` : `M${to}L${from}`, "#cfe8ff", 2.6), 1, "#cfe8ff");
+  }
+  const len = Math.hypot(x1 - x0, y1 - y0),
+    [ux, uy] = [(x1 - x0) / len, (y1 - y0) / len];
+  // A point `along` the blade from its tip and `off` its middle.
+  const at = (along: number, off: number) => `${+(x0 + ux * along - uy * off).toFixed(2)} ${+(y0 + uy * along + ux * off).toFixed(2)}`;
+  const edge = `M${at(0, 0)}L${at(6, 2.6)}L${at(len, 2.6)}L${at(len, -2.6)}L${at(6, -2.6)}Z`;
+  return k.lume("pulse", k.path(edge, "#cfe8ff", k.ink, 1.3), 1, "#cfe8ff") + k.line(`M${at(6, 0)}L${at(len - 1, 0)}`, "#8fb4d8", 1);
+}
+/**
+ * Where Tidefin's surfboard has its middle (Stars & Stripes), and the side it
+ * leans to: the side away from the tail.
+ */
+export function surfboardSpot(k: Pick<Kit, "id" | "side" | "back" | "C" | "T">) {
+  const s = k.side ? -k.side : turnedRound(k) ? 1 : -1;
+  if (k.back && !turnedRound(k)) return { x: k.C, y: k.T + 4, s };
+  return { x: k.C + s * (k.side ? 34 : 58), y: k.T - 10, s };
 }
 /**
  * Marks a piece carried over the shoulder (`overShoulder`) for
@@ -225,8 +306,8 @@ export const slungProp = (name: string, svg: string) => `<g data-prop="${name}">
 export function onPole(k: Kit, item: (x: number, y: number) => string) {
   const { x, y, s } = poleSpot(k);
   const held = slungProp("pole", item(x, y));
-  if (k.back) k.put("scarf", k.line(`M${k.C + s * 10} ${k.B - 4}L${x} ${y + 8}`, "#7a5a3a", 2.2) + held);
-  else k.put("body", k.line(`M${k.C + s * 12} ${k.B - 6}L${x - s * 2} ${y + 9}`, "#7a5a3a", 2.2) + held, true);
+  if (k.back && !turnedRound(k)) k.put("scarf", k.line(`M${k.C + s * 10} ${k.B - 4}L${x} ${y + 8}`, "#7a5a3a", 2.2) + held);
+  else k.put(k.back ? "scarf" : "body", k.line(`M${k.C + s * 12} ${k.B - 6}L${x - s * 2} ${y + 9}`, "#7a5a3a", 2.2) + held, !k.back);
 }
 /**
  * A goggle or lens strap round the head at height y: `front` across the
@@ -234,13 +315,17 @@ export function onPole(k: Kit, item: (x: number, y: number) => string) {
  * ending at the head's edge rather than past it; across the back of the head
  * from behind, with a small buckle.
  */
-export function headStrap(k: Kit, y: number, color: string, sw: number, front: string) {
-  const d = k.back
-    ? `M${k.hx - 44} ${y + 6}Q${k.hx} ${y + 12} ${k.hx + 44} ${y + 6}`
-    : k.side
-      ? `M${k.hx + k.side * 8} ${y - 2}Q${k.hx - k.side * 14} ${y - 6} ${k.hx - k.side * 30} ${y + 8}`
-      : front;
-  return k.line(d, color, sw) + (k.back ? k.rect(k.hx - 3.5, y + 6.5, 7, 5, 1.2, "#8a8f9c", k.ink, 0.6) : "");
+export function headStrap(k: Kit, y: number, color: string, sw: number, front?: { half: number; ends: number; middle: number }) {
+  if (k.side) {
+    const start = k.hx + k.side * 8,
+      behind = strapEnd(k, y + 8, k.hx - k.side * 30);
+    return k.line(`M${start} ${y - 2}Q${(start + behind) / 2 - k.side * 3} ${y - 6} ${behind} ${y + 8}`, color, sw);
+  }
+  const { half, ends, middle } = k.back || !front ? { half: 44, ends: 6, middle: 12 } : front;
+  const buckle = k.back ? k.rect(k.hx - 3.5, y + 6.5, 7, 5, 1.2, "#8a8f9c", k.ink, 0.6) : "";
+  return tiedRound(k, y + ends, [k.hx - half, k.hx + half]).fit(
+    k.line(`M${k.hx - half} ${y + ends}Q${k.hx} ${y + middle} ${k.hx + half} ${y + ends}`, color, sw) + buckle,
+  );
 }
 /**
  * A brimmed hat, worn: its crown and brim sit on the head's own outline in
@@ -342,8 +427,8 @@ export const DESIGNS: Partial<Record<ModernTheme, Partial<Record<CharacterId, De
       const y = k.ht + 14;
       const w = k.side ? 44 : 48;
       const x = k.hx + k.side * 3;
-      k.put("flame", k.path(`M${x - w} ${y + 2}Q${x} ${y - 6} ${x + w} ${y + 2}L${x + w} ${y + 9}Q${x} ${y + 1} ${x - w} ${y + 9}Z`, white) +
-        k.lume("chase", k.line(`M${x - w + 2} ${y + 5.5}Q${x} ${y - 2.5} ${x + w - 2} ${y + 5.5}`, "#3ad86a", 1.8), 0, "#3ad86a"));
+      k.put("flame", tiedRound(k, y + 5, [x - w, x + w]).fit(k.path(`M${x - w} ${y + 2}Q${x} ${y - 6} ${x + w} ${y + 2}L${x + w} ${y + 9}Q${x} ${y + 1} ${x - w} ${y + 9}Z`, white) +
+        k.lume("chase", k.line(`M${x - w + 2} ${y + 5.5}Q${x} ${y - 2.5} ${x + w - 2} ${y + 5.5}`, "#3ad86a", 1.8), 0, "#3ad86a")));
     },
     // Swim Team: a swim cap with goggles pushed up on it, a track jacket and a towel.
     tidefin(k) {
@@ -391,11 +476,15 @@ export const DESIGNS: Partial<Record<ModernTheme, Partial<Record<CharacterId, De
       const s = k.side ? -k.side : -1;
       const bx = k.hx + s * 12,
         by = k.ht + 4;
-      k.put("flame", `<ellipse cx="${bx}" cy="${by}" rx="38" ry="15" fill="#c8323a" stroke="${k.ink}" stroke-width="1.2" transform="rotate(${s * 10} ${bx} ${by})"/>` +
+      // The brush, `lean` units out from its foot at `x`. A redesigned head is all muzzle in
+      // front: in profile it comes out behind, from under the beret.
+      const brush = (x: number, lean: number) =>
+        k.line(`M${x} ${k.ht + 30}L${x + lean} ${k.ht + 8}`, "#d9a35a", 2.4) +
+        k.lume("pulse", k.circle(x + lean, k.ht + 7, 2.6, "#ff4fd8", k.ink, 0.5), 4, "#ff4fd8");
+      k.put("flame", (k.side && redesignOf(k.id) ? brush(bx + s * 19, s * 30) : "") + `<ellipse cx="${bx}" cy="${by}" rx="38" ry="15" fill="#c8323a" stroke="${k.ink}" stroke-width="1.2" transform="rotate(${s * 10} ${bx} ${by})"/>` +
         k.line(`M${bx - 30} ${by + 6}Q${bx} ${by + 14} ${bx + 30} ${by + 6}`, "#a02028", 1.6) +
         k.circle(bx - s * 4, by - 15, 2.6, "#c8323a") +
-        (k.back ? "" : k.line(`M${k.hx - s * 46} ${k.ht + 30}L${k.hx - s * 58} ${k.ht + 8}`, "#d9a35a", 2.4) +
-          k.lume("pulse", k.circle(k.hx - s * 58, k.ht + 7, 2.6, "#ff4fd8", k.ink, 0.5), 4, "#ff4fd8")));
+        (k.back || (k.side && redesignOf(k.id)) ? "" : brush(k.hx - s * 46, -s * 12)));
     },
   },
 
@@ -468,9 +557,9 @@ export const DESIGNS: Partial<Record<ModernTheme, Partial<Record<CharacterId, De
         y = k.ht + 12;
       const w = k.side ? 42 : 48;
       const horn = (s: number) => k.path(`M${x + s * (w - 12)} ${y - 4}Q${x + s * (w + 4)} ${y - 14} ${x + s * (w + 2)} ${y - 26}Q${x + s * (w - 8)} ${y - 14} ${x + s * (w - 20)} ${y - 6}Z`, "#e8dcc4");
-      k.put("flame", (k.side ? horn(-k.side) : horn(-1) + horn(1)) +
+      k.put("flame", tiedRound(k, y + 7, [x - w, x + w]).fit((k.side ? horn(-k.side) : horn(-1) + horn(1)) +
         k.path(`M${x - w} ${y + 4}Q${x} ${y - 8} ${x + w} ${y + 4}L${x + w} ${y + 10}Q${x} ${y - 1} ${x - w} ${y + 10}Z`, stone) +
-        (k.back ? "" : k.lume("pulse", k.circle(x + k.side * 8, y - 1, 2.6, lava, k.ink, 0.6), 2, lava)));
+        (k.back ? "" : k.lume("pulse", k.circle(x + k.side * 8, y - 1, 2.6, lava, k.ink, 0.6), 2, lava))));
     },
     // Tide Guardian: a fin-crested helm, a trident emblem and a belt of wave lights.
     tidefin(k) {
@@ -504,7 +593,7 @@ export const DESIGNS: Partial<Record<ModernTheme, Partial<Record<CharacterId, De
       if (k.back) k.put("scarf", k.path(`M${k.C - k.W + 2} ${k.T}Q${k.C} ${k.T - 4} ${k.C + k.W - 2} ${k.T}L${k.C + k.W + 6} ${k.B + 8}Q${k.C} ${k.B + 14} ${k.C - k.W - 6} ${k.B + 8}Z`, "#ff8a3a") + k.lume("pulse", sunEm(k.C, k.T + 18, 6), 0, sun));
       else {
         const c = k.C + k.side * 3;
-        k.put("body", k.path(`M${k.C - k.W - 4} ${k.T + 2}L${k.C - k.W - 8} ${k.B + 8}L${k.C - k.W + 2} ${k.B}Z M${k.C + k.W + 4} ${k.T + 2}L${k.C + k.W + 8} ${k.B + 8}L${k.C + k.W - 2} ${k.B}Z`, "#ff8a3a", k.ink, 0.9), true);
+        k.put("body", k.path(capeInProfile(k) ?? `M${k.C - k.W - 4} ${k.T + 2}L${k.C - k.W - 8} ${k.B + 8}L${k.C - k.W + 2} ${k.B}Z M${k.C + k.W + 4} ${k.T + 2}L${k.C + k.W + 8} ${k.B + 8}L${k.C + k.W - 2} ${k.B}Z`, "#ff8a3a", k.ink, 0.9), true);
         k.put("body", torso(k, suit, k.line(`M${k.L} ${k.B - 9}H${k.R}`, sun, 2) + k.lume("pulse", sunEm(c, k.T + 15, 6), 0, sun)));
       }
       // A ring of light round the orange on the head, its rays running. It
@@ -608,7 +697,7 @@ export const DESIGNS: Partial<Record<ModernTheme, Partial<Record<CharacterId, De
         y = k.ht + 10;
       const shell = k.path(`M${x - 11} ${y}Q${x - 12} ${y - 14} ${x} ${y - 16}Q${x + 12} ${y - 14} ${x + 11} ${y}Z`, "#ffb3cf") +
         k.line(`M${x} ${y}V${y - 15}M${x - 5} ${y}L${x - 8} ${y - 13}M${x + 5} ${y}L${x + 8} ${y - 13}`, "#e8869f", 0.8);
-      k.put("flame", k.line(`M${x - 40} ${y + 6}Q${x} ${y - 6} ${x + 40} ${y + 6}`, "#ffd1e0", 2) + shell +
+      k.put("flame", tiedRound(k, y + 5, [x - 40, x + 40]).fit(k.line(`M${x - 40} ${y + 6}Q${x} ${y - 6} ${x + 40} ${y + 6}`, "#ffd1e0", 2)) + shell +
         k.lume("pulse", k.circle(x, y - 2, 3, pearl, "#c9b8b0", 0.5), 0, "#ffffff"));
     },
     // Sunflower Sweetheart: a sunflower clip by the orange, heart antennae and a cheer top.
@@ -633,7 +722,7 @@ export const DESIGNS: Partial<Record<ModernTheme, Partial<Record<CharacterId, De
           return `<ellipse cx="${fx + Math.cos(a) * 6}" cy="${fy + Math.sin(a) * 6}" rx="3.6" ry="1.8" fill="#ffd84a" stroke="${k.ink}" stroke-width="0.4" transform="rotate(${(a * 180) / Math.PI} ${fx + Math.cos(a) * 6} ${fy + Math.sin(a) * 6})"/>`;
         }).join("") + k.circle(fx, fy, 3.6, "#7a4a24");
       // The orange gives way to a big sunflower on the headband, its heart glowing.
-      k.put("flame", k.line(`M${x - 46} ${y + 10}Q${x} ${y - 6} ${x + 46} ${y + 10}`, "#2b2f3d", 2) +
+      k.put("flame", tiedRound(k, y + 10, [x - 46, x + 46]).fit(k.line(`M${x - 46} ${y + 10}Q${x} ${y - 6} ${x + 46} ${y + 10}`, "#2b2f3d", 2)) +
         (k.side ? ant(-k.side, 1) : ant(-1, 1) + ant(1, 2)) +
         `<g transform="translate(${x + (k.side ? k.side * 6 : 0)} ${y - 6}) scale(1.6) translate(${-(x + (k.side ? k.side * 6 : 0))} ${-(y - 6)})">${flower(x + (k.side ? k.side * 6 : 0), y - 6)}</g>` +
         k.lume("pulse", k.circle(x + (k.side ? k.side * 6 : 0), y - 6, 4, "#ffb347", "none", 0), 3, "#ffb347"));
@@ -697,10 +786,12 @@ export const DESIGNS: Partial<Record<ModernTheme, Partial<Record<CharacterId, De
       // The sword across the back: hilt over the left shoulder (clear of the
       // shell's crystal on the right), its blade lit.
       const { x: hx0, y: hy0, s } = swordHiltSpot(k);
+      // On a redesigned body it runs on down to the shoulder, or to the shell.
+      const reach = !redesignOf(k.id) ? 1 : k.side ? 2.2 : 3;
       const hilt = (x: number, y: number) => k.line(`M${x} ${y}L${x + s * 7} ${y - 12}`, "#5a3a22", 3.2) + k.line(`M${x - 5} ${y + 2}L${x + 5} ${y - 2}`, gold, 2.2);
-      if (k.back) k.put("scarf", k.lume("pulse", k.line(`M${k.C + 14} ${k.B}L${hx0} ${hy0}`, "#cfe8ff", 2.6), 1, "#cfe8ff") + slungProp("hilt", hilt(hx0, hy0)));
+      if (k.back) k.put("scarf", slungBlade(k, k.C - s * 14, k.B, hx0, hy0) + slungProp("hilt", hilt(hx0, hy0)));
       // Hilt and a hand's width of blade show past the side of the head.
-      else k.put("body", k.lume("pulse", k.line(`M${hx0} ${hy0}L${hx0 - s * 9} ${hy0 + 16}`, "#cfe8ff", 2.6), 1, "#cfe8ff") + slungProp("hilt", hilt(hx0, hy0)), true);
+      else k.put("body", slungBlade(k, hx0 - s * 9 * reach, hy0 + 16 * reach, hx0, hy0) + slungProp("hilt", hilt(hx0, hy0)), true);
       // Khăn đóng: a round wrapped turban worn on the skull (head-fit.ts
       // hatOn, so it sits on the head's own outline in every view), its
       // folds in bands round it.
@@ -715,8 +806,7 @@ export const DESIGNS: Partial<Record<ModernTheme, Partial<Record<CharacterId, De
       if (k.back) aoDaiBack(k, silk, scales(k.C, k.T + 10));
       else {
         const c = k.C + k.side * 3;
-        k.put("body", k.path(`M${c - 8} ${k.B - 6}L${c + 8} ${k.B - 6}L${c + 7} ${k.B + 16}Q${c} ${k.B + 19} ${c - 7} ${k.B + 16}Z`, silk, k.ink, 0.9), true);
-        k.put("body", torso(k, silk, k.line(`M${c + 2} ${k.T + 2}Q${c + 8} ${k.T + 5} ${c + 12} ${k.T + 11}`, gold, 0.9) + scales(c - 2, k.T + 12)) + k.rect(c - 8, k.T - 4, 16, 6, 2, silk, k.ink, 0.9));
+        k.put("body", aoDaiFront(k, c, silk, k.line(`M${c + 2} ${k.T + 2}Q${c + 8} ${k.T + 5} ${c + 12} ${k.T + 11}`, gold, 0.9) + scales(c - 2, k.T + 12)) + k.rect(c - 8, k.T - 4, 16, 6, 2, silk, k.ink, 0.9));
       }
       // Nón lá with a lotus lamp (hoa đăng) glowing on its tip.
       const w = k.side ? 40 : 48;
@@ -737,16 +827,16 @@ export const DESIGNS: Partial<Record<ModernTheme, Partial<Record<CharacterId, De
       if (k.back) aoDaiBack(k, silk, mai(k.C - 6, k.T + 12, 2.2, 0) + mai(k.C + 6, k.T + 22, 2, 1));
       else {
         const c = k.C + k.side * 3;
-        k.put("body", k.path(`M${c - 8} ${k.B - 6}L${c + 8} ${k.B - 6}L${c + 7} ${k.B + 16}Q${c} ${k.B + 19} ${c - 7} ${k.B + 16}Z`, silk, k.ink, 0.9) + mai(c, k.B + 8, 2, 3), true);
-        k.put("body", torso(k, silk, k.line(`M${c - 12} ${k.B - 4}Q${c - 2} ${k.T + 18} ${c + 10} ${k.T + 8}`, "#7a4a24", 0.9) + mai(c - 8, k.T + 16, 2.2, 0) + mai(c + 4, k.T + 11, 2, 1) + mai(c + 9, k.T + 20, 1.8, 2)) +
+        k.put("body", aoDaiFront(k, c, silk, k.line(`M${c - 12} ${k.B - 4}Q${c - 2} ${k.T + 18} ${c + 10} ${k.T + 8}`, "#7a4a24", 0.9) + mai(c - 8, k.T + 16, 2.2, 0) + mai(c + 4, k.T + 11, 2, 1) + mai(c + 9, k.T + 20, 1.8, 2), mai(c, k.hem ? k.B + 1 : k.B + 8, 2, 3)) +
           k.rect(c - 8, k.T - 4, 16, 6, 2, silk, k.ink, 0.9) + k.line(`M${c - 7} ${k.T - 2.6}H${c + 7}`, gold, 0.8));
       }
       // Khăn vấn: a wrapped band round the head, below the orange.
       const x = k.hx + k.side * 2,
         y = k.ht + 8;
       const w = k.side ? 42 : 48;
-      k.put("flame", k.path(`M${x - w} ${y + 6}Q${x} ${y - 10} ${x + w} ${y + 6}L${x + w - 2} ${y + 13}Q${x} ${y - 2} ${x - w + 2} ${y + 13}Z`, "#8a1f2c") +
-        k.line(`M${x - w + 4} ${y + 6}Q${x} ${y - 6} ${x + w - 4} ${y + 6}`, "#b8323a", 1.2) + (k.back ? "" : mai(x + (k.side ? k.side * 24 : 30), y + 4, 2.4, 4)));
+      const wound = tiedRound(k, y + 10, [x - w, x + w]).fit;
+      k.put("flame", wound(k.path(`M${x - w} ${y + 6}Q${x} ${y - 10} ${x + w} ${y + 6}L${x + w - 2} ${y + 13}Q${x} ${y - 2} ${x - w + 2} ${y + 13}Z`, "#8a1f2c") +
+        k.line(`M${x - w + 4} ${y + 6}Q${x} ${y - 6} ${x + w - 4} ${y + 6}`, "#b8323a", 1.2)) + (k.back ? "" : mai(x + (k.side ? k.side * 24 : 30), y + 4, 2.4, 4)));
     },
   },
 
@@ -825,11 +915,11 @@ export const DESIGNS: Partial<Record<ModernTheme, Partial<Record<CharacterId, De
           k.line(`M${c - 10} ${k.T}Q${c} ${k.T + 8} ${c + 10} ${k.T}`, "#5a3a22", 0.8) + k.path(`M${c - 2} ${k.T + 4}L${c + 2} ${k.T + 4}L${c} ${k.T + 10}Z`, "#f7f4ee", k.ink, 0.5)));
       }
       // The surfboard behind, its stripe lit, on the side away from the tail.
-      const s = k.side ? -k.side : -1;
+      const { x: boardX, y: boardY, s } = surfboardSpot(k);
       const board = (x: number, y: number) => `<ellipse cx="${x}" cy="${y}" rx="8" ry="30" fill="#f7f4ee" stroke="${k.ink}" stroke-width="1.1" transform="rotate(${s * 18} ${x} ${y})"/>` +
         k.lume("pulse", `<line x1="${x}" y1="${y - 26}" x2="${x}" y2="${y + 26}" stroke="${neon}" stroke-width="2.2" transform="rotate(${s * 18} ${x} ${y})"/>`, 0, neon);
-      if (k.back) k.put("scarf", board(k.C, k.T + 4));
-      else k.put("body", board(k.C + s * (k.side ? 34 : 58), k.T - 10), true);
+      if (k.back) k.put("scarf", board(boardX, boardY));
+      else k.put("body", board(boardX, boardY), true);
       // Neon shades up on the head.
       if (!k.back) {
         const y = k.ht + 8;

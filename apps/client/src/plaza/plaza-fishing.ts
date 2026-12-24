@@ -43,6 +43,8 @@ import { fishElement, fishName, fishRarity } from "./plaza-words";
 import { canvasDisplay } from "../canvas-fonts";
 import { fadeInOut } from "../animation/fade-curves";
 import { GFX } from "../hub-art/gfx";
+import { rodHand } from "./plaza-rod-hand";
+import type { PlazaView } from "./plaza-view";
 
 /** A line in the player's language (createFishing keeps its own `t`, the
  * phase's clock). */
@@ -553,15 +555,23 @@ export function createFishing(deps: FishingDeps) {
     /** Over the bodies: the rod in the angler's hands, the line, and "!" over the head. */
     drawRod(
       g: CanvasRenderingContext2D,
-      me: { x: number; y: number; z: number },
+      me: {
+        x: number;
+        y: number;
+        z: number;
+        character: string;
+        view?: PlazaView;
+      },
     ) {
       if (!active) return;
       // Held in the front paw, low at the body's side, so the rod leans out
       // over the water and clear of the face (it used to start at the chest
       // and run up across the cheek).
-      const d = B.x >= me.x ? 1 : -1,
-        hx = me.x + d * ROD.hand.x,
-        hy = me.y - ROD.hand.y - me.z;
+      const paw = (me.view ?? "down") === "down" ? rodHand(me.character) : null,
+        hand = paw ?? ROD.hand,
+        d = B.x >= me.x ? 1 : -1,
+        hx = me.x + d * hand.x,
+        hy = me.y - hand.y - me.z;
       // The rod's angle (0 = level toward the water, up is negative): held
       // out, swung back on the cast, then whipped forward; bent on a bite.
       let ang: number = ROD.rest;

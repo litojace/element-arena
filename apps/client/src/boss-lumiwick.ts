@@ -12,22 +12,23 @@
 import {
   ARM_POSE_NAMES,
   L_BOT,
-  L_TOP,
   VIEW_YAW,
-  armModel,
-  armRoot,
   armStates,
   clamp,
   ease,
-  eyeLayout,
   lerp,
-  makeView,
   smooth,
-  surf,
   yS,
   type P2,
 } from "./boss-lumiwick-shape";
+import { amid } from "./boss-anchors/boss-anchors";
 import { nextFacing } from "./boss-vector-grumble";
+import {
+  SIDES,
+  TODAY,
+  type LumiBuild,
+  type LumiStage,
+} from "./boss-redesign/lumiwick/skeleton";
 
 /** World pixels per rig unit: Lumiwick's size in battle. */
 export const LUMI_SCALE = 0.86;
@@ -46,71 +47,9 @@ export const FACING = [
 ];
 /** How much a forward tip shows as a screen rotation per view (front and back squash instead). */
 const PITCH_SCREEN = [0, 0.72, 1, 0.72, 0];
-type Side = "L" | "R";
-/** Which way an arm turns to lift, per view and side. */
-const ASIGN = VIEW_YAW.map((yaw) => {
-  const V = makeView(yaw),
-    o = { L: 1, R: 1 } as Record<Side, number>;
-  for (const side of ["L", "R"] as Side[]) {
-    const M = armModel("rest", side),
-      tip = V.P(M[M.length - 1].p),
-      s0 = V.P(M[0].p);
-    o[side] = tip.x - s0.x < 0 ? 1 : -1;
-  }
-  return o;
-});
-/** Depth of each drawn arm (along it) per view, side and pose: sets the draw order. */
-const AZ = VIEW_YAW.map((yaw) => {
-  const V = makeView(yaw),
-    o: Record<string, number> = {};
-  for (const side of ["L", "R"] as Side[]) {
-    const sh = armRoot(side);
-    for (const pose of ARM_POSE_NAMES) {
-      const M = armModel(pose, side),
-        m = M[Math.round(M.length * 0.6)].p;
-      o[side + pose] = V.P({ x: sh.x + m.x, y: sh.y + m.y, z: sh.z + m.z }).z;
-    }
-  }
-  return o;
-});
-/** Scorch marks that appear as it heats up: angle, height, drawing, size. */
-const MARKS = [
-  { ph: 2, phi: -1.25, y: 44, n: "burn_0", s: 1 },
-  { ph: 2, phi: 1.55, y: -30, n: "burn_1", s: 1 },
-  { ph: 2, phi: 2.6, y: 20, n: "burn_2", s: 1 },
-  { ph: 2, phi: -2.3, y: -22, n: "burn_0", s: 0.9 },
-  { ph: 2, phi: 0.8, y: 54, n: "burn_2", s: 0.75 },
-  { ph: 3, phi: -1.55, y: -8, n: "hole", s: 0.9 },
-  { ph: 3, phi: 2.0, y: 48, n: "hole", s: 1 },
-  { ph: 3, phi: -1.9, y: 10, n: "burn_1", s: 1.1 },
-  { ph: 3, phi: 3.0, y: -36, n: "hole", s: 0.9 },
-  { ph: 3, phi: 1.15, y: 14, n: "burn_0", s: 0.85 },
-  { ph: 3, phi: -0.4, y: 60, n: "burn_1", s: 0.8 },
-];
-const MARKP = VIEW_YAW.map((yaw) => {
-  const V = makeView(yaw);
-  return MARKS.map((m) => ({
-    ...m,
-    q: V.P(surf(m.phi, m.y, 0.4)),
-    c: Math.cos(m.phi + yaw),
-  }));
-});
-const EYEP = [0, 1, 2].map((v) => eyeLayout(v));
-const ATT = VIEW_YAW.map((yaw) => {
-  const V = makeView(yaw);
-  return {
-    shL: V.P(armRoot("L")),
-    shR: V.P(armRoot("R")),
-    crown: V.P({ x: 0, y: L_TOP - 2, z: 0 }),
-    hem: V.P({ x: 0, y: L_BOT - 2, z: 0 }),
-    // the flame heart sits on the open hem, below the face
-    heart: V.P({ x: 0, y: L_BOT - 24, z: 0 }),
-    curlTip: V.P({ x: 0, y: 30, z: 13 }),
-  };
-});
 /** Every arm drawing the atlas holds (front and back views mirror one side). */
 export const ARM_PIECES = VIEW_YAW.flatMap((_, v) =>
-  (["L", "R"] as Side[]).flatMap((side) =>
+  SIDES.flatMap((side) =>
     (v === 0 || v === 4) && side === "R"
       ? []
       : ARM_POSE_NAMES.flatMap((pose) =>
@@ -716,6 +655,8 @@ export interface LumiCue {
   deadAge: number;
   /** Seconds since a new phase began (its flare). */
   roarAge: number;
+  /** Moving extras allowed: not on Low graphics (a redesign's temper only). */
+  lavish?: boolean;
 }
 export interface LumiPose extends Keys {
   action: string;
@@ -731,6 +672,13 @@ export interface LumiPose extends Keys {
   wickRot: number;
   wickF: number;
   flick: number;
+  /** A redesign's temper: how far its new chapter shows, and whether its extras move. */
+  turned?: number;
+  stir?: boolean;
+  /** 0-1: at rest high in the air, where a redesigned one hovers lower. */
+  aloft?: number;
+  /** A redesign's gilded one wears gold of its own. */
+  gilt?: boolean;
 }
 /** Which table and time a moment of battle reads (most important first). */
 export function lumiwickAction(c: LumiCue): { id: string; t: number } {
@@ -878,13 +826,14 @@ export interface LumiFrame {
   hem: P2;
   heart: P2 & { open: number };
   eyes: P2[];
+  /** Where its look leaves from; none from behind for today's. */
+  gaze?: P2;
   flame: number;
   /** 1 lit from inside, 0 the flame out (dim or crumpled). */
   lit: number;
   view: number;
   mirror: boolean;
 }
-const HEAT_BY_PHASE = [0, 0, 0.28, 0.55];
 const WICK_BY_PHASE = [1, 1, 1.25, 1.55];
 /**
  * Where every piece goes this frame (back to front), in world pixels from
@@ -894,10 +843,11 @@ export function lumiwickPlacements(
   P: LumiPose,
   facing: number,
   dir?: P2,
+  build: LumiBuild = TODAY,
 ): LumiFrame {
   const F = FACING[((facing % 8) + 8) % 8],
     v = F.v,
-    A = ATT[v],
+    A = build.at[v],
     phase = P.phase;
   const out: Placement[] = [];
   const items: { z: number; f: () => void }[] = [];
@@ -948,162 +898,62 @@ export function lumiwickPlacements(
   };
   const res = {} as Omit<LumiFrame, "placements" | "view" | "mirror">;
   res.eyes = [];
-  // arms
-  for (const side of ["L", "R"] as Side[]) {
-    const pose = side === "L" ? P.al : P.ar,
-      sh = sq(side === "L" ? A.shL : A.shR);
-    const mirrorPiece = (v === 0 || v === 4) && side === "R";
+  const stage: LumiStage = {
+    P,
+    view: v,
+    phase,
+    live,
+    upright: m,
+    body,
+    sy,
+    hemY,
+    place,
+  };
+  for (const side of SIDES) {
     const rot =
       ((P.lift + (side === "L" ? P.liftL : P.liftR)) * 0.5 +
         (side === "L" ? P.floatL : P.floatR)) *
-      ASIGN[v][side];
-    const k = armStates(pose) > 1 ? (side === "L" ? P.flutL : P.flutR) : 0;
-    const nm = (st: number) =>
-      `arm_${v}_${mirrorPiece ? "L" : side}_${pose}_${st}`;
+      build.lifts[v][side];
     items.push({
-      z: AZ[v][side + pose],
-      f: () => {
-        if (k < 0.02)
-          place(
-            `arm${side}`,
-            nm(0),
-            m,
-            sh.x,
-            sh.y,
-            rot,
-            live,
-            mirrorPiece ? -1 : 1,
-            1,
-          );
-        else if (k > 0.98)
-          place(
-            `arm${side}`,
-            nm(1),
-            m,
-            sh.x,
-            sh.y,
-            rot,
-            live,
-            mirrorPiece ? -1 : 1,
-            1,
-          );
-        else {
-          place(
-            `arm${side}`,
-            nm(0),
-            m,
-            sh.x,
-            sh.y,
-            rot,
-            live * clamp(2 - 2 * k),
-            mirrorPiece ? -1 : 1,
-            1,
-          );
-          place(
-            `arm${side}b`,
-            nm(1),
-            m,
-            sh.x,
-            sh.y,
-            rot,
-            live * clamp(2 * k),
-            mirrorPiece ? -1 : 1,
-            1,
-          );
-        }
-      },
+      z: build.depth[v][side + (side === "L" ? P.al : P.ar)],
+      f: () =>
+        build.parts.arm(stage, side, sq(side === "L" ? A.shL : A.shR), rot),
     });
   }
-  // the wick flame under the hem, behind the hoop
+  // the wick flame at the hem, behind the hoop
   items.push({
     z: -0.5,
     f: () => {
       const hm = sq(A.hem);
       const s =
         P.fl * WICK_BY_PHASE[phase] * (1 + P.flare * 0.5) * P.flick * live;
-      if (s > 0.04) {
-        const f = P.wickF,
-          i = Math.floor(f) % 3,
-          k = f - Math.floor(f);
-        const sxw = Math.min(1.6, 0.75 + s * 0.25);
-        place(
-          "wick",
-          `wick_${i}`,
-          m,
-          hm.x,
-          hm.y,
-          P.wickRot,
-          1 - k * 0.6,
-          sxw,
-          s,
-        );
-        place(
-          "wickb",
-          `wick_${(i + 1) % 3}`,
-          m,
-          hm.x,
-          hm.y,
-          P.wickRot,
-          k,
-          sxw,
-          s,
-        );
-      }
+      build.parts.wick(stage, hm, s);
       res.hem = pt(m, hm.x, hm.y);
       res.flame = s;
     },
   });
   // the warm halo behind it
-  items.push({
-    z: -0.9,
-    f: () => {
-      const k = (1 - P.dim) * live;
-      place(
-        "halo",
-        "halo",
-        m,
-        0,
-        yS(10) * sy + hemY * (1 - sy),
-        0,
-        (0.32 + 0.1 * phase + 0.3 * P.flare + 0.2 * P.heat) * k,
-        1 + 0.05 * phase + P.flare * 0.15,
-        1 + 0.05 * phase + P.flare * 0.15,
-        true,
-      );
-    },
-  });
+  items.push({ z: -0.9, f: () => build.parts.halo(stage) });
   // the body group: paper, warmth, scorch marks, face
   items.push({
     z: 0,
     f: () => {
       if (live > 0.01) {
-        if (P.dim < 0.99) place("body", `body_${v}`, body, 0, 0, 0, live);
-        if (P.dim > 0.01) place("dim", `dim_${v}`, body, 0, 0, 0, P.dim * live);
-        const heat =
-          (HEAT_BY_PHASE[phase] + P.heat * 0.45 + P.flare * 0.25) *
-          (1 - P.dim) *
-          live;
-        place("heat", "heat", body, 0, 0, 0, heat, 1, 1, true);
-        MARKP[v].forEach((mk, i) => {
-          if (phase >= mk.ph && mk.c > 0.2)
-            place(
-              `mark${i}`,
-              mk.n,
-              body,
-              mk.q.x,
-              mk.q.y,
-              0,
-              live,
-              mk.s * Math.pow(mk.c, 0.8),
-              mk.s,
-            );
-        });
+        build.parts.paper(stage);
         if (v <= 2) {
           place("eyes", `eyes_${v}_${P.expr}`, body, 0, 0, 0, live);
           place("mouth", `mouth_${v}_${P.mouth}`, body, 0, 0, 0, live);
         }
       }
-      res.eyes = v <= 2 ? EYEP[v].map((e) => pt(body, e.x, e.y)) : [];
+      res.eyes = v <= 2 ? build.eyes[v].map((e) => pt(body, e.x, e.y)) : [];
+      const past = build.gaze?.[v];
+      // From straight behind, the flame on its crown stands in the way too:
+      // drawn before the paper there, so its tip is known by now.
+      res.gaze = past
+        ? v === 4
+          ? { ...res.crest }
+          : pt(body, past.x, past.y)
+        : amid(res.eyes);
       res.head = pt(body, 0, yS(30));
       if (P.crumple > 0.01)
         place(
@@ -1119,32 +969,12 @@ export function lumiwickPlacements(
         );
     },
   });
-  // the crown curl, lit from phase 2
+  // what stands on its crown
   items.push({
     z: v <= 2 ? 0.6 : -0.6,
     f: () => {
-      const c = sq(A.crown);
-      place("curl", `curl_${v}`, m, c.x, c.y, P.curlRot, live);
-      const ca = Math.cos(P.curlRot),
-        sa = Math.sin(P.curlRot);
-      const tx = c.x + A.curlTip.x * ca - A.curlTip.y * sa,
-        ty = c.y + A.curlTip.x * sa + A.curlTip.y * ca;
-      res.crest = pt(m, tx, ty);
-      if (phase >= 2 && live > 0.5 && P.dim < 0.5) {
-        const s = phase >= 3 ? 0.5 : 0.36;
-        place(
-          "curlFlame",
-          `flame_${Math.floor(P.wickF) % 3}`,
-          m,
-          tx,
-          ty + 4,
-          0,
-          0.95,
-          s,
-          s * P.flick,
-          true,
-        );
-      }
+      const tip = build.parts.crown(stage, sq(A.crown));
+      res.crest = pt(m, tip.x, tip.y);
     },
   });
   // the flame heart, shown when grounded
@@ -1152,22 +982,12 @@ export function lumiwickPlacements(
     z: v <= 2 ? 0.8 : -0.8,
     f: () => {
       const h = sq(A.heart);
-      if (P.heart > 0.01) {
-        const pulse = 1 + Math.sin(P.clock * 5) * 0.06;
-        place(
-          "heart",
-          "heart",
-          m,
-          h.x,
-          h.y,
-          0,
-          P.heart,
-          pulse * lerp(0.5, 0.8, P.heart),
-        );
-      }
+      build.parts.heart(stage, h);
       res.heart = { ...pt(m, h.x, h.y), open: P.heart };
     },
   });
+  if (build.parts.below)
+    items.push({ z: 0.7, f: () => build.parts.below!(stage, sq(A.hem)) });
   items.sort((a, b) => a.z - b.z);
   for (const it of items) it.f();
   // dizzy stars circle its head

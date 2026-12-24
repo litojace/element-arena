@@ -103,6 +103,6 @@ describe("the Legendary finish", () => {
       }
     }
     // Duskveil keeps its lantern's glow under whatever replaces the body.
-    expect(all(creatureLayers("duskveil", "down", "normal", { skin: "duskveil-sky-pirates", stage: 1 }).layers)).toContain('r="17"');
+    expect(all(creatureLayers("duskveil", "down", "normal", { skin: "duskveil-sky-pirates", stage: 1 }).layers)).toContain('data-light="1"');
   });
 });

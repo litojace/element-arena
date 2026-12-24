@@ -1,3 +1,4 @@
+import { storyScreensAllowed } from "../story/story-flag";
 import type { Snapshot } from "../../../../packages/shared/src/index";
 import { connected, myId, reducedMotion, state } from "../app/app-state";
 import { ArenaWait } from "../arena-wait";
@@ -238,6 +239,8 @@ function matchWarm(s: Snapshot) {
   // Then every recorded sound it plays.
   const recorded = matchRecordings(audio, s);
   if (!scene.petsReady() || !scene.effectsReady(s)) return false;
+  // Comic stickers: anyone in the match may send one (docs/story-stickers.md).
+  if (storyScreensAllowed() && !scene.stickers.warm()) return false;
   // The match's songs are decoded before it starts, so a fight never opens
   // quiet for a decode still under way (9 Dec). Only arenaLoading's cap
   // (ARENA_WAIT_MAX_MS with nothing new loaded) ends the wait; a song that

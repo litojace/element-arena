@@ -1,7 +1,18 @@
+import type { CharacterId } from "@arena/shared";
+import { redesignOf } from "../champion-redesign/registry";
+import type { Facing } from "../animation/controller";
 import type { CreaturePart } from "../creature-design";
-import { PATTERN_PARTS, patternSvg, type SkinArt } from "../skins/skin-art";
+import { REAR_ARMS_MIRRORED } from "../creature-profile";
+import {
+  PATTERN_PARTS,
+  patternSvg,
+  type PatternKind,
+  type SkinArt,
+} from "../skins/skin-art";
+import { turnOver } from "../skins/one-side";
 import { faceCut } from "./face";
 import { costumeCut } from "./costume-cut";
+import { isLinePrint, withLines } from "../skins/line-prints";
 import { crackShare, partCracks } from "../skins/goldmend-cracks";
 
 /**
@@ -22,12 +33,29 @@ export function overShape(
   const bare = shape
     .replace(/<defs\b[^>]*>[\s\S]*?<\/defs>/g, "")
     .replace(/<(clipPath|mask)\b[^>]*>[\s\S]*?<\/\1>/g, "")
-    .replace(/\sclass="[^"]*"/g, "");
+    .replace(/\sclass="[^"]*"/g, "")
+    // A lamp's light on the air is no part of the shape (redesign kit).
+    .replace(/<circle data-light="1"[^>]*>/g, "");
   return (
     `<mask id="${id}" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="-40" y="-60" width="280" height="280"><g stroke="none">${bare}</g></mask>` +
     `<g mask="url(#${id})" stroke="none" opacity="${opacity}">${svg}</g>`
   );
 }
+
+/** The parts a pattern covers. */
+const coveredParts = ({
+  parts,
+}: NonNullable<SkinArt["pattern"]>): CreaturePart[] =>
+  (parts?.includes("ears") && !parts.includes("earFar")
+    ? [...parts, "earFar" as const]
+    : parts) ?? PATTERN_PARTS;
+
+/** Patterns of a few patches, which a player can follow round the body. */
+const PATCHES: ReadonlySet<PatternKind> = new Set(["koi", "spots"]);
+/** From behind these layers are turned over whole (creature-design.ts). */
+const turnedWhole = (id: CharacterId, part: CreaturePart) =>
+  part === "tail" ||
+  (REAR_ARMS_MIRRORED.has(id) && (part === "armL" || part === "armR"));
 
 /**
  * A skin's pattern laid over the parts it covers (all the body's by
@@ -36,20 +64,19 @@ export function overShape(
  * the head (art/face.ts), its eyes, mouth and blush with a margin.
  */
 export function layPattern(
+  id: CharacterId,
   layers: Record<CreaturePart, string>,
   pattern: NonNullable<SkinArt["pattern"]>,
   look: { skin: string; stage?: number },
   prefix: string,
-  side: boolean,
+  dir: Facing,
 ) {
-  const { kind, color, color2, opacity = 0.6, parts, avoidFace } = pattern;
+  const { kind, color, color2, opacity = 0.6, avoidFace } = pattern;
   const stage = look.stage ?? 1;
-  const covered =
-    (parts?.includes("ears") && !parts.includes("earFar")
-      ? [...parts, "earFar" as const]
-      : parts) ?? PATTERN_PARTS;
+  const covered = coveredParts(pattern);
   // A Goldmend's cracks are drawn on each part, in its own units
-  // (skins/goldmend-cracks.ts); other patterns are one wallpaper for all.
+  // (skins/goldmend-cracks.ts), and so are a redesigned champion's long
+  // lines (skins/line-prints.ts); other patterns are one wallpaper for all.
   const share =
     kind === "kintsugi"
       ? crackShare(
@@ -57,15 +84,37 @@ export function layPattern(
           stage,
         )
       : null;
-  const wallpaper = share
-    ? ""
-    : patternSvg(kind, color, color2, look.skin, stage);
+  const lines = redesignOf(id) && isLinePrint(kind) ? kind : null;
+  const wallpaper =
+    share || lines
+      ? ""
+      : patternSvg(kind, color, color2, look.skin, stage, !redesignOf(id));
+  // One side of the body in every view: from behind a redesigned champion's
+  // patches change sides in the picture.
+  const turned =
+    redesignOf(id) && dir === "up" && PATCHES.has(kind)
+      ? turnOver(wallpaper)
+      : wallpaper;
   const faceMask =
     avoidFace && layers.head
-      ? faceCut(`${prefix}-m-face`, layers.eyes, side)
+      ? faceCut(
+          `${prefix}-m-face`,
+          layers.eyes,
+          dir === "left" || dir === "right",
+        )
       : "";
   for (const part of covered) {
     if (!layers[part]) continue;
+    if (lines) {
+      layers[part] = withLines(lines, layers[part], part, {
+        seed: look.skin,
+        color,
+        behind: dir === "up",
+        cut: (shape, art) =>
+          overShape(shape, `${prefix}-m-${part}`, art, opacity),
+      });
+      continue;
+    }
     const art = share
       ? partCracks(
           layers[part],
@@ -76,7 +125,9 @@ export function layPattern(
           color2 ?? color,
           stage,
         )
-      : wallpaper;
+      : turnedWhole(id, part)
+        ? wallpaper
+        : turned;
     if (!art) continue;
     // Off the face on the head; off a costume's trim and emblems when laid
     // over the costume.

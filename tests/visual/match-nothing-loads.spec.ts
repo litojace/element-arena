@@ -14,6 +14,11 @@ import {
   exposeBattleGame,
 } from "./helpers";
 import { hearSheets, sheetsAwaited, sheetsHeard } from "./sheets-heard";
+import {
+  expectStickersReady,
+  ownStickers,
+  stickerSentIn,
+} from "./sticker-in-fight";
 
 /**
  * Nothing a match needs is made or fetched once its fight has started
@@ -547,6 +552,7 @@ for (const [mode, repaired] of [
       });
       await instrument(page);
       await hearSheets(page);
+      if (mode === "duel") await ownStickers(page);
       const errors = await openHub(page);
       await openMatch(page, mode);
       // From launch to the room, every tap had its recording.
@@ -578,9 +584,13 @@ for (const [mode, repaired] of [
       await artLooksOver(page);
       await sheetsHeard(page);
       if (repaired) await repairBeforeTheFight(page, repairs);
+      // In the fight, someone sends a comic sticker and you open yours.
+      if (mode === "duel") await stickerSentIn(page, 2000);
       await fight(page, mode);
       // The round starts (its countdown, the camera).
       await page.waitForTimeout(1500);
+      if (mode === "duel")
+        await page.evaluate(() => (window as any).__whenFighting());
       const r = await madeDuring(page, mode === "spire" ? CLIMB_MS : FIGHT_MS);
       const heard = await sheetsHeard(page);
       console.log(
@@ -598,6 +608,7 @@ for (const [mode, repaired] of [
           sheets: heard,
         }),
       );
+      if (mode === "duel") await expectStickersReady(page);
       expect(heard.missing, "recordings not ready in the fight").toEqual([]);
       expect(heard.ready, "recordings the fight played").toEqual(
         expect.arrayContaining([

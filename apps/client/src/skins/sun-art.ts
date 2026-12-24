@@ -35,7 +35,7 @@ export const SUN_ART: Record<string, SkinArt> = Object.fromEntries(
       ...(id === "duskveil" || id === "pyranda" ? { heldOff: true } : {}),
       // The Lotus Sceptre's mallet becomes a gold sceptre crowned with a sun.
       ...(id === "astrabun"
-        ? { weapon: { handle: "#f2c14e", head: "#2a7a8a" } }
+        ? { weapon: { handle: "#f2c14e", head: "#2a7a8a", covered: "head" } }
         : {}),
     } satisfies SkinArt,
   ]),
