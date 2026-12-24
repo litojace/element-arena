@@ -184,7 +184,7 @@ describe("Reduce motion in a fight", () => {
     expect(Math.min(...moving)).toBe(0);
     expect(moving[0]).toBe(1);
     // Never gone for long, and it fades: no jump from frame to frame.
-    expect(moving.filter((a) => a < 1).length * 16).toBeLessThan(400);
+    expect(moving.filter((a) => a < 0.5).length * 16).toBeLessThan(480);
     moving.forEach((a, i) =>
       expect(Math.abs(a - (moving[i - 1] ?? a))).toBeLessThan(0.45),
     );

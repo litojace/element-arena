@@ -92,11 +92,11 @@ const LENGTH = 1.6;
  *  is out of sight for less than 0.4 s. */
 const SHUT = 0.46,
   OPENS = 0.7;
-/** The champion fades as the last pieces close and is back whole before the
- *  first one lifts: no ear, gill or feeler stands out beside a shut jar. */
-const FADE = 0.08;
+/** The champion fades out behind the last pieces, as the belly closes, and
+ *  comes back as they lift, before there is a gap to see through: no ear, gill
+ *  or feeler ever stands out beside a shut jar. */
 const seen = (t: number) =>
-  1 - smoothstep(SHUT - FADE, SHUT, t) + smoothstep(OPENS - FADE, OPENS, t);
+  1 - smoothstep(0.24, 0.32, t) + smoothstep(OPENS - 0.01, OPENS + 0.05, t);
 
 function pieces(g: G, s: Stage, t: number, plain: boolean) {
   const apart = easeOut(span(t, OPENS, 1.25)),
