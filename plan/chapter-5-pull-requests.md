@@ -51,22 +51,17 @@ to `art/glare-eye.ts`); `plaza.inputs.json` is a hash that painting writes.
    main.
 3. Stages and trail in one pull request.
    - The stages' files are the same on both branches.
-   - The trail: its 7 commits one by one: `6b8ab32b6 de560e984 18111443c
-e246b3917 ed83e6651 e558f35d8 6abbb5180`. By hand: `prop-paint.ts`,
+   - The trail: its 8 commits one by one: `6b8ab32b6 de560e984 18111443c
+e246b3917 ed83e6651 e558f35d8 6abbb5180 055a91439`. By hand: `prop-paint.ts`,
      `scene-specs.ts`, `trail-props.ts` (PLACE_SHAPES), `trail-scenes.ts`,
      `lands.ts`.
    - The evening: `lands.ts` `c5: { ...PROMENADE_EVENING, before:
 PROMENADE_LAND }` and `trail-turns.ts` `c5: "c5-t8"`; a `c5` row in
      `story-trail-turn.spec.ts` (PLACES).
-   - The flower boxes: chapter 4's ring test fails for chapter 5 with 8 of
-     them, 3 of those half under a small comic's ring (15 to 19 units from
-     its middle, 66 wanted). Move them in `promenade/scenes.ts`; no entry in
-     RING_KNOWN.
-   - The third far house on each side of the rainbow looks partly cut: the
-     gray band hides its middle. Fix it here (LEAD, 24 December).
-   - The lamps a touch closer to the accepted pink-warm tone, only if it
-     doesn't fight chapter 3's shared lamplight (`paint/night.ts` stays as it
-     is). Before: `trail/turn-trial/lamps-accepted-then-chapter-3-light.png`.
+   - Done in `055a91439` (LEAD, 24 December), pictures in `trail/planters/`:
+     the flower boxes out of the rings (one gone, at ch5.shade; its commit
+     message says two), no half houses by the rainbow, rosier lamp pools.
+     `paint/night.ts` is as it was; no entry in RING_KNOWN.
    - Then paint again, and send the LEAD the lamps before and after, the far
      houses, and the one-second change as a clip.
 4. The comic, once chapter 2's is on main.
