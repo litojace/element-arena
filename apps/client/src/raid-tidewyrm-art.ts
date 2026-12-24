@@ -185,7 +185,8 @@ export function drawLagoon(
   if (flooded) {
     // Water over the whole floor; islands stay dry above it.
     // A clearly visible tint: the flood piece three times over.
-    L.put("flood", FLOOD.x, FLOOD.y, { a: Math.max(0.3, rise) });
+    // The first of them was there already (tideSeeps).
+    L.put("flood", FLOOD.x, FLOOD.y);
     L.put("flood", FLOOD.x, FLOOD.y, { a: rise });
     L.put("flood", FLOOD.x, FLOOD.y, { a: 0.8 * rise });
     // Rolling swell rows across the flood (the same 180 px drift as before).
@@ -194,6 +195,10 @@ export function drawLagoon(
     for (let j = 0; j < 7 && !drawnAnew(); j++)
       L.put("swell", 60 + off - 90, 70 + j * 116 - 24, { a: 0.7 * rise });
   }
+  // Before it comes the floor is already wet, and wetter by the moment: wall to
+  // wall round the dry islands, so it is plain that all of it will hurt.
+  const seeps = tideSeeps(r.warnings, t);
+  if (seeps) L.put("flood", FLOOD.x, FLOOD.y, { a: seeps });
   const N = lagoonName;
   for (const [i, isl] of islands.entries()) {
     const { x, y } = isl;
@@ -737,6 +742,14 @@ function drawPops(g: G, mem: { pops: Pop[] }, t: number) {
 
 /** Boss skills 2.0 draws the water itself; Reduce motion keeps this one. */
 const drawnAnew = () => bossSkillsOf("tidewyrm");
+/** How wet the floor is while High Tide is on its way (0, dry, to 1). */
+function tideSeeps(warnings: readonly RaidWarning[], time: number) {
+  const w = warnings.find((w) => w.kind === "hightide");
+  if (!w) return 0;
+  const u = progressOf(w, time);
+  // Plain to see within a fifth of a second or so, then deeper to the end.
+  return Math.min(1, u / 0.12) * (0.55 + 0.45 * u);
+}
 
 /** Live attacks: waves, bubbles, the whirlpool and prisons. */
 export function drawTideAttacks(g: G, state: Snapshot, reduced: boolean) {

@@ -142,6 +142,9 @@ export function noteCloudDeckEvent(event: Event, state: Snapshot | undefined) {
   return true;
 }
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+/** How much of the hush shows (0 to 1): it fades in at once and out by the end. */
+const hushShows = (zone: { startedAt: number; until: number }, time: number) =>
+  clamp01((time - zone.startedAt) / 0.2) * clamp01((zone.until - time) / 0.2);
 const easeOut = (v: number) => 1 - Math.pow(1 - clamp01(v), 3);
 
 /** Boss skills 2.0 (boss-skills/snoozaku) draws the attacks. */
@@ -194,9 +197,11 @@ export function drawCloudDeck(
   if (r.quietZone) {
     const q = quietZoneAt(r.quietZone, state.time),
       R = r.quietZone.radius;
-    // The song's hush over the deck: one image (it replaces the old flat tint).
-    // (The storm's own shade takes its place: boss-skills/snoozaku/snore.ts.)
-    if (!anew) U.stretch("hush", 0, 0, 1600, 900);
+    // The song's hush over the deck: one image, wall to wall at every graphics
+    // level, since it is what says that the whole court hurts.
+    U.stretch("hush", 0, 0, 1600, 900, {
+      a: hushShows(r.quietZone, state.time),
+    });
     if (!low)
       U.put(`quietGlow-${R}`, q.x, q.y, { a: 0.75 + 0.2 * Math.sin(t * 3) });
     U.put(`quiet-${R}`, q.x, q.y);
