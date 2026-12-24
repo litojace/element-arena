@@ -40,5 +40,9 @@ In `landmarks-2-0.patch`, with the 2.0 bodies:
   (`skins` in `fx-bits/landmarks.ts`). Seen from behind, that paw is behind its tail, and so
   are the drops.
 
-The patch now needs claude/moves-2-0 with these follow-ups (not pushed yet at this
-commit), beside claude/champions-2-0 at 0d4bd37fa.
+## The patch, 24 Dec
+
+Take `landmarks-2-0.patch` from this commit or later. The ones before it (b43ea90eb,
+28a2581b3, 7c188e26e) lacked the first part of the new points in `fx-bits/landmarks.ts` and
+did not apply to the two branches. This one was applied with `git apply` to a clean merge
+of claude/champions-2-0 a03d94cbc and claude/moves-2-0 8b5235bc7.

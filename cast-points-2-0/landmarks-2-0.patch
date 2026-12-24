@@ -1,5 +1,5 @@
 diff --git a/apps/client/src/animation/assets.ts b/apps/client/src/animation/assets.ts
-index 1c8e32c16..5935ccc5e 100644
+index 1c8e32c169d589c6d97fc8a63841873ffb5cb474..5935ccc5ec73674706a25cc53d590cc5b8afbc84 100644
 --- a/apps/client/src/animation/assets.ts
 +++ b/apps/client/src/animation/assets.ts
 @@ -1,3 +1,4 @@
@@ -53,7 +53,7 @@ index 1c8e32c16..5935ccc5e 100644
      ),
      ...directions
 diff --git a/apps/client/src/animation/controller.ts b/apps/client/src/animation/controller.ts
-index eade5d434..edb0b742d 100644
+index eade5d434e4429de8478a8ea36d76f57813fa543..edb0b742d780e12f7c98122893f341e829b8d69a 100644
 --- a/apps/client/src/animation/controller.ts
 +++ b/apps/client/src/animation/controller.ts
 @@ -86,6 +86,8 @@ export interface AnimationPose {
@@ -67,7 +67,7 @@ index eade5d434..edb0b742d 100644
    hurtTint?: number;
 diff --git a/apps/client/src/animation/held-mallet.ts b/apps/client/src/animation/held-mallet.ts
 new file mode 100644
-index 000000000..892f089cb
+index 0000000000000000000000000000000000000000..892f089cbf295865ecb2e36925ad20f39b1fa963
 --- /dev/null
 +++ b/apps/client/src/animation/held-mallet.ts
 @@ -0,0 +1,62 @@
@@ -134,7 +134,7 @@ index 000000000..892f089cb
 +  if (image.texture.key !== key) image.setTexture(key);
 +}
 diff --git a/apps/client/src/animation/part-point.ts b/apps/client/src/animation/part-point.ts
-index 7a8def69b..bb8df3aee 100644
+index 7a8def69b2a0aaae89203353f01f0644a0b58678..bb8df3aeec997eb1e6758e56632bc59b372d3baa 100644
 --- a/apps/client/src/animation/part-point.ts
 +++ b/apps/client/src/animation/part-point.ts
 @@ -10,6 +10,22 @@ import { profileEmissionPoint } from "../creature-profile";
@@ -179,7 +179,7 @@ index 7a8def69b..bb8df3aee 100644
    if (own) return [dir === "right" ? 200 - own[0] : own[0], own[1]];
    // The body is turned round to face right or away: its left is our right.
 diff --git a/apps/client/src/animation/rig-textures.ts b/apps/client/src/animation/rig-textures.ts
-index 2789939bd..7cfb8d45f 100644
+index 2789939bd548331e8ebb7cf5394a5569966a223d..7cfb8d45f9d5b20d4e29d46c178ba2d1615e02c7 100644
 --- a/apps/client/src/animation/rig-textures.ts
 +++ b/apps/client/src/animation/rig-textures.ts
 @@ -1,5 +1,5 @@
@@ -224,7 +224,7 @@ index 2789939bd..7cfb8d45f 100644
   * Show `key` on a rig image, turning about `origin`, mirrored or not. Phaser
   * mirrors a frame across its raster's width, not across the narrower one a
 diff --git a/apps/client/src/animation/rig.ts b/apps/client/src/animation/rig.ts
-index 213201ed4..0574be285 100644
+index 213201ed4b970685038c71ac9f9d152cd2dbeca4..0574be2850dd9a0ff1928fa503fd4959e81175c2 100644
 --- a/apps/client/src/animation/rig.ts
 +++ b/apps/client/src/animation/rig.ts
 @@ -32,22 +32,21 @@ import {
@@ -344,7 +344,7 @@ index 213201ed4..0574be285 100644
    }
    /** A burst of bouncing pebbles from the top of the victory rock pile,
 diff --git a/apps/client/src/art/held-piece.ts b/apps/client/src/art/held-piece.ts
-index 6345d7b41..4e0f186af 100644
+index 6345d7b41dbf572ffba8338283f314c0864fe364..4e0f186af7b78dfc31be5d6e49f288a302737924 100644
 --- a/apps/client/src/art/held-piece.ts
 +++ b/apps/client/src/art/held-piece.ts
 @@ -6,6 +6,12 @@ const HELD = {
@@ -361,7 +361,7 @@ index 6345d7b41..4e0f186af 100644
  export function takeOffHeld<Part extends string>(
    layers: Record<Part, string>,
 diff --git a/apps/client/src/battle/arena-scene.ts b/apps/client/src/battle/arena-scene.ts
-index 62cd664ee..e0adacc8d 100644
+index 62cd664eefb37919ba1e3ef93431ed27e8b7f060..e0adacc8ddfeee99ed7d602cd28a1ce67255bfdf 100644
 --- a/apps/client/src/battle/arena-scene.ts
 +++ b/apps/client/src/battle/arena-scene.ts
 @@ -2802,6 +2802,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
@@ -373,15 +373,17 @@ index 62cd664ee..e0adacc8d 100644
            (serverPlayer.ult ?? 0) >= RULES.ultMax && serverPlayer.hp > 0,
          greet: state.phase === "countdown",
 diff --git a/apps/client/src/fx-bits/landmarks.ts b/apps/client/src/fx-bits/landmarks.ts
-index e16981be7..d570b0a16 100644
+index 3cb94696192447394dd32add53d08eb054a12c5d..d570b0a1639b73cf139206d689feff65e2e9c1fa 100644
 --- a/apps/client/src/fx-bits/landmarks.ts
 +++ b/apps/client/src/fx-bits/landmarks.ts
-@@ -21,12 +21,37 @@ type Landmark = readonly [part: Part, x: number, y: number, views?: PartViews];
+@@ -20,34 +20,71 @@ type Landmark = readonly [part: Part, x: number, y: number, views?: PartViews];
+ 
  export const LANDMARKS = {
    voltkit: {
-     tail: ["tail", 164, 92, { side: [164, 92], back: [36, 92] }],
--    pawL: ["armL", 88, 148, { side: [81, 147], back: [88, 148] }],
--    pawR: ["armR", 112, 148, { side: [81, 147], back: [112, 148] }],
+-    tail: ["tail", 169, 85, { side: [166, 101], back: [40, 114] }],
+-    pawL: ["armL", 72, 150, { side: [80, 151], back: [76, 151] }],
+-    pawR: ["armR", 128, 150, { side: [110, 151], back: [124, 151] }],
++    tail: ["tail", 164, 92, { side: [164, 92], back: [36, 92] }],
 +    pawL: [
 +      "armL",
 +      59,
@@ -397,7 +399,7 @@ index e16981be7..d570b0a16 100644
    },
    tidefin: {
 -    /** The tip of the coral blade. */
--    blade: ["armR", 162, 90, { side: [30, 112], back: [38, 90] }],
+-    blade: ["armR", 151, 93, { side: [99, 107], back: [55, 99] }],
 +    /** The tip of the coral blade; the paw, in a costume that takes it off. */
 +    blade: [
 +      "armR",
@@ -416,13 +418,20 @@ index e16981be7..d570b0a16 100644
 +      },
 +    ],
      /** The roots of the gills, and between them, where the siphon goes in. */
-     gillL: ["ears", 63, 89, { side: [122, 89], back: [63, 89] }],
-     gillR: ["ears", 137, 89, { side: [122, 89], back: [137, 89] }],
-@@ -37,7 +62,12 @@ export const LANDMARKS = {
-     fin: ["armR", 168, 124, { side: [153, 126], back: [168, 124] }],
+-    gillL: ["ears", 56, 89, { side: [115, 89], back: [64, 89] }],
+-    gillR: ["ears", 144, 89, { side: [115, 89], back: [136, 89] }],
+-    nape: ["ears", 100, 99, { side: [119, 94], back: [100, 96] }],
++    gillL: ["ears", 63, 89, { side: [122, 89], back: [63, 89] }],
++    gillR: ["ears", 137, 89, { side: [122, 89], back: [137, 89] }],
++    nape: ["ears", 100, 97, { side: [122, 97], back: [100, 97] }],
+   },
+   glacelle: {
+     /** The tip of its near fin. */
+-    fin: ["armR", 165, 124, { side: [148, 124], back: [166, 124] }],
++    fin: ["armR", 168, 124, { side: [153, 126], back: [168, 124] }],
    },
    auralynx: {
--    paw: ["armR", 112, 148, { side: [81, 147], back: [112, 148] }],
+-    paw: ["armR", 128, 148, { side: [109, 150], back: [123, 150] }],
 +    paw: [
 +      "armR",
 +      156,
@@ -432,8 +441,11 @@ index e16981be7..d570b0a16 100644
    },
    mystowl: {
      /** The jewel on its forehead, its third eye. */
-@@ -46,8 +76,15 @@ export const LANDMARKS = {
-     belly: ["body", 100, 142],
+-    jewel: ["flame", 100, 58, { side: [74, 62] }],
++    jewel: ["flame", 100, 56, { side: [78, 58] }],
+     /** The middle of its body, which hovers. */
+-    belly: ["body", 100, 138],
++    belly: ["body", 100, 142],
    },
    astrabun: {
 -    pawL: ["armL", 67, 148, { side: [76, 150], back: [72, 150] }],
@@ -450,8 +462,31 @@ index e16981be7..d570b0a16 100644
    },
    // Its snout is long: seen from the side, the mouth is at the tip of it, or
    // on the edge of its jaw for what leaves it downward.
+@@ -58,15 +95,17 @@ export const LANDMARKS = {
+   },
+   duskveil: { lantern: ["tail", 180, 118] },
+   shadopus: { siphon: ["head", 100, 112], hips: ["body", 100, 150] },
+-  coilemur: { tail: ["tail", 176, 52, { back: [33, 52] }] },
++  coilemur: { tail: ["tail", 160, 124, { side: [160, 124], back: [40, 124] }] },
+   cindrake: {
+-    crest: ["flame", 103, 43],
++    crest: ["flame", 102, 44, { side: [104, 44], back: [102, 44] }],
+     /** The flame at the tip of its tail. */
+-    tail: ["tail", 171, 109, { side: [172, 113], back: [33, 127] }],
++    tail: ["tail", 172, 127, { side: [172, 127], back: [28, 127] }],
+   },
+   /** The flame at the tip. */
+-  pyranda: { tail: ["tail", 158, 79, { side: [157, 79], back: [43, 79] }] },
+-  sunbara: { yuzu: ["flame", 101, 41, { side: [97, 41] }] },
++  pyranda: { tail: ["tail", 168, 92, { side: [168, 92], back: [32, 92] }] },
++  sunbara: {
++    yuzu: ["flame", 100, 41.5, { side: [99, 41.5], back: [100, 41.5] }],
++  },
+ } as const satisfies Partial<Record<CharacterId, Record<string, Landmark>>>;
+ type Landmarks = typeof LANDMARKS;
+ 
 diff --git a/apps/client/src/fx-engine.ts b/apps/client/src/fx-engine.ts
-index 5c9582e57..c4d7d3bcf 100644
+index 5c9582e570531cd336bf7466aa1e6e0a7f70b21c..c4d7d3bcfe03d7623f25818ff3e5f19f9f44bbf0 100644
 --- a/apps/client/src/fx-engine.ts
 +++ b/apps/client/src/fx-engine.ts
 @@ -425,11 +425,21 @@ export class Fx {
@@ -477,7 +512,7 @@ index 5c9582e57..c4d7d3bcf 100644
     * So that what an effect stands up can keep clear of them (see stand). Only
     * those this screen shows: snow parting round nobody gives away who hides.
 diff --git a/apps/client/src/fx-kits.ts b/apps/client/src/fx-kits.ts
-index 7ef7c7d60..24284e0d7 100644
+index 7ef7c7d603d6f5451544adc37790dd1f64858a9f..24284e0d76ed80765b4682defb498eb6e18f63b1 100644
 --- a/apps/client/src/fx-kits.ts
 +++ b/apps/client/src/fx-kits.ts
 @@ -76,6 +76,11 @@ export interface Follow {
@@ -493,7 +528,7 @@ index 7ef7c7d60..24284e0d7 100644
  export interface FxKit {
    projectile?: Record<string, (g: G, pr: Projectile, now: number) => void>;
 diff --git a/apps/client/src/skill-fx/astrabun/mallet-bop.ts b/apps/client/src/skill-fx/astrabun/mallet-bop.ts
-index 46ab2ce90..86fbfb4c3 100644
+index 46ab2ce90befb3dc4309f7768d01c0b87beccc7d..86fbfb4c3b13bce538eb9a9bd1b548f051d02d1a 100644
 --- a/apps/client/src/skill-fx/astrabun/mallet-bop.ts
 +++ b/apps/client/src/skill-fx/astrabun/mallet-bop.ts
 @@ -41,6 +41,7 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
@@ -505,7 +540,7 @@ index 46ab2ce90..86fbfb4c3 100644
        // Swung above its waist it is behind the rabbit: never over a face.
        aimedLayer(fx, here, to),
 diff --git a/apps/client/src/skill-fx/astrabun/mallet.ts b/apps/client/src/skill-fx/astrabun/mallet.ts
-index 2698d29f5..f4be4c520 100644
+index 2698d29f59fc19a51584e887ffdeed29cefadbb5..f4be4c520942b885747359a882902da880d5613b 100644
 --- a/apps/client/src/skill-fx/astrabun/mallet.ts
 +++ b/apps/client/src/skill-fx/astrabun/mallet.ts
 @@ -48,20 +48,24 @@ export function flourTrail(
@@ -543,7 +578,7 @@ index 2698d29f5..f4be4c520 100644
  /** The mallet, held at `hand`, its barrel round `head` and along `axis`. */
  export function mallet(
 diff --git a/apps/client/src/skill-fx/astrabun/mochi-pound.ts b/apps/client/src/skill-fx/astrabun/mochi-pound.ts
-index d8125ef1b..7ada649d4 100644
+index d8125ef1b0305f5c630f50ab60a3ec8bfd0b9287..7ada649d43c766f2ec4d04cf3a370fdc8e545a13 100644
 --- a/apps/client/src/skill-fx/astrabun/mochi-pound.ts
 +++ b/apps/client/src/skill-fx/astrabun/mochi-pound.ts
 @@ -145,6 +145,7 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
@@ -555,7 +590,7 @@ index d8125ef1b..7ada649d4 100644
        fx.stand(behind),
        grip(at, now, angle),
 diff --git a/apps/client/src/skins/modern-mex.ts b/apps/client/src/skins/modern-mex.ts
-index 2d9e69bcd..6fae81431 100644
+index 2d9e69bcde4844f961a3eb56ec516b27145a52f1..6fae81431c7693d1a7da1df58c634c53abdea434 100644
 --- a/apps/client/src/skins/modern-mex.ts
 +++ b/apps/client/src/skins/modern-mex.ts
 @@ -1178,21 +1178,19 @@ export const MEX: Record<CharacterId, Design> = {
@@ -593,7 +628,7 @@ index 2d9e69bcd..6fae81431 100644
    // Olmeca, the colossal head of the Olmec: a basalt helmet carved with
    // its bands and ear spools, a stone collar, and old jade inlay that
 diff --git a/scripts/rig-bounds/rig-bounds.inputs.json b/scripts/rig-bounds/rig-bounds.inputs.json
-index a07c116ce..ba2026334 100644
+index a07c116cea5f53abf54cf0947fb798446668e756..ba20263343931b42e1b117de0cc2d3b1696d8753 100644
 --- a/scripts/rig-bounds/rig-bounds.inputs.json
 +++ b/scripts/rig-bounds/rig-bounds.inputs.json
 @@ -2,7 +2,7 @@
@@ -606,7 +641,7 @@ index a07c116ce..ba2026334 100644
    "astrabun~astrabun-astral-court": "13d7a473a76309",
    "astrabun~astrabun-birthstone": "0cd91193848682",
 diff --git a/scripts/rig-bounds/rig-bounds.polished.inputs.json b/scripts/rig-bounds/rig-bounds.polished.inputs.json
-index d10fdd8ca..bfcb88004 100644
+index d10fdd8ca199987ae2d87355d061e3a716bc95e0..bfcb88004a35263b215f9f285de3155b36108661 100644
 --- a/scripts/rig-bounds/rig-bounds.polished.inputs.json
 +++ b/scripts/rig-bounds/rig-bounds.polished.inputs.json
 @@ -2,7 +2,7 @@
@@ -619,7 +654,7 @@ index d10fdd8ca..bfcb88004 100644
    "astrabun~astrabun-astral-court": "07d6adac07fef3",
    "astrabun~astrabun-birthstone": "05d34d0ec9a30b",
 diff --git a/tests/unit/fake-object.ts b/tests/unit/fake-object.ts
-index e58ac2120..d86e30ce3 100644
+index e58ac2120f82aba71e0d9ba7d6497e7da5ebca27..d86e30ce3d660202e87ed2e6c28b4deace2e251d 100644
 --- a/tests/unit/fake-object.ts
 +++ b/tests/unit/fake-object.ts
 @@ -14,6 +14,7 @@ export function fakeObject(own: Record<string, unknown> = {}) {
@@ -632,7 +667,7 @@ index e58ac2120..d86e30ce3 100644
      },
 diff --git a/tests/unit/held-mallet.test.ts b/tests/unit/held-mallet.test.ts
 new file mode 100644
-index 000000000..8b6eb7f4a
+index 0000000000000000000000000000000000000000..8b6eb7f4a2bf4525e63cf7be8e3cca5e3fe606b5
 --- /dev/null
 +++ b/tests/unit/held-mallet.test.ts
 @@ -0,0 +1,172 @@
@@ -809,7 +844,7 @@ index 000000000..8b6eb7f4a
 +  });
 +});
 diff --git a/tests/visual/landmarks.spec.ts b/tests/visual/landmarks.spec.ts
-index 1036a93d6..7344f2ba4 100644
+index 1036a93d6ac0df6f5cb2e5bc96d004a0af6a143e..7344f2ba4a37eba52985541e1b74732d89142197 100644
 --- a/tests/visual/landmarks.spec.ts
 +++ b/tests/visual/landmarks.spec.ts
 @@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
