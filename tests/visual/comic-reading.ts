@@ -280,10 +280,12 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
               `sound over ${fig.dataset.who}: ${words(sfx)} (${Math.round(w)}x${Math.round(h)})`,
             );
         }
-      // A soft one never drifts over a face, from where it starts to where
-      // it is gone (chapter 2's hum went up over Glacelle's, 22 Dec).
+      // A soft one is never over a face, where it stays (the finale's
+      // Japanese "ひっく" ran over Fawnfare's eye, 24 Dec) or from where it
+      // starts to where it is gone (chapter 2's hum went up over Glacelle's,
+      // 22 Dec).
       for (const sfx of panel.querySelectorAll<HTMLElement>(
-        ".sc-sound.is-drift",
+        ".sc-sound:is(.is-soft, .is-drift)",
       )) {
         const path = driftOf(sfx);
         for (const fig of panel.querySelectorAll<HTMLCanvasElement>(
@@ -296,7 +298,7 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
             Math.min(path.bottom, at.bottom) - Math.max(path.top, at.top);
           if (w > 4 && h > 4)
             out.push(
-              `sound drifts over ${fig.dataset.who}'s face: ${words(sfx)} (${Math.round(w)}x${Math.round(h)})`,
+              `sound over ${fig.dataset.who}'s face: ${words(sfx)} (${Math.round(w)}x${Math.round(h)})`,
             );
         }
       }

@@ -470,9 +470,10 @@ export const FINALE_REVEAL: Comic = {
               drift: true,
             },
             {
+              // In the dark over its ear: clear of the eyes in every language.
               text: { line: "story.finale.hic" },
-              x: 37,
-              bottom: 50,
+              x: 31,
+              bottom: 63,
               tilt: -8,
               size: "soft",
               at: 6000,
