@@ -3,18 +3,18 @@
 **1.1 (build 584) ĐANG CHỜ APPLE DUYỆT** (Waiting for Review, gửi lúc 1:25 AM PT ngày 24/12).
 
 - Bản đã gửi có đủ HAI mục: **iOS App 1.1 (584)** và **Founder Pack**. Giữ nguyên, đừng gỡ.
-- **Giữ `FOUNDER_PACK_ENABLED` = `on` suốt lúc Apple duyệt.** 1.1 được gửi trước khi bật và thử gói, nên bước 17 đến 19 đang làm bây giờ, LEAD hướng dẫn.
+- **Giữ `FOUNDER_PACK_ENABLED` = `on` suốt lúc Apple duyệt.** Gói bật từ 1:31 AM PT ngày 24/12. Bạn đã thử và báo mọi thứ chạy (khoảng 2:10 AM PT).
 - **584, không phải 583.** 584 được Xcode Cloud tự build lúc 12:00 AM PT ngày 24/12, từ `main` ở commit `cfb6c90de5811f50109f78100fb42a7cb66f878a` (suy ra từ giờ chạy, GitHub không ghi số build). So với 583 (`6d6a51f`, bản đã thử trên iPad), app chỉ khác bốn file CSS: thẻ giới thiệu tướng trước trận và dòng chữ tải trận tiếng Việt.
 - **Nếu 1.1 cần sửa lỗi:** bắt đầu từ commit `cfb6c90de`, không từ `release/ios-1.1`.
 - Đừng gắn build nào khác vào trang 1.1.
 
-Các bước trên trang App Store nằm ở `steps-7-20.md`. 1.1 đã gửi, đủ hai mục (bước 16 và 20). Còn lại: bước 17 đến 19 với LEAD.
+Các bước trên trang App Store nằm ở `steps-7-20.md`. Bước 7 đến 20 đã xong hết. Khi Apple trả lời thì làm theo `release-1.1.md`.
 
 **Không có trong 1.1:** 18 chiêu cuối mới và 72 chiêu vẽ lại, để cho 2.0.
 
 ## A. Build
 
-Bước 1 đến 6 đã xong trên iPad (với build 583). Phần iPhone làm ở bước 18, hoặc ngay nếu có máy thứ ba còn bản 1.0.
+Bước 1 đến 6 đã xong trên iPad (với build 583).
 
 1. App Store Connect → **Apps** → TussleTails → **Xcode Cloud** → **Manage Workflows** → **Default** → mục **Start Conditions** → **(+)** → **Manual Start** → **Custom Branches** → thêm `release/ios-1.1` → **Save**. (1)
 2. (Đã xong, đừng bấm lại) **Start Build** → chọn nhánh `release/ios-1.1`. (2)

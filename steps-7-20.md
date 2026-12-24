@@ -1,8 +1,10 @@
 # 1.1: bước 7 đến 20
 
-**1.1 (build 584) đã gửi, đang Waiting for Review** (1:25 AM PT ngày 24/12), đủ hai mục: iOS App 1.1 và Founder Pack. Bước 7 đến 16 và 20 đã xong.
+**1.1 (build 584) đã gửi, đang Waiting for Review** (1:25 AM PT ngày 24/12), đủ hai mục: iOS App 1.1 và Founder Pack. **Bước 7 đến 20 đã xong hết.**
 
-**Còn làm, LEAD hướng dẫn:** bước 17, 18, 19. Giữ gói BẬT suốt lúc Apple duyệt. Có gì sai thì báo LEAD trước, đừng tự gỡ bản đã gửi.
+Gói Founder bật từ 1:31 AM PT ngày 24/12, giữ BẬT đến khi Apple duyệt xong. Có gì sai thì báo LEAD trước, đừng tự gỡ bản đã gửi.
+
+**Khi Apple trả lời:** làm theo `release-1.1.md`.
 
 **Chữ đã đổi tối 23/12:** What's New (bước 9) và ghi chú Apple (bước 11). Nếu trang 1.1 đang lưu nháp chữ cũ, xóa đi rồi dán lại từ hai file mới.
 
@@ -48,7 +50,7 @@ Xem luôn bốn chỗ này, session không xem được:
 - Render → game server → **Environment**: có đủ TÊN `FOUNDER_PACK_ENABLED`, `APPLE_APP_BUNDLE_ID`, `APPLE_APP_APPLE_ID`, `APPLE_ROOT_CAS`, `SUPABASE_SERVICE_ROLE_KEY`. Đừng gửi giá trị cho ai.
 - **Small Business Program** (phí 15% thay vì 30%): đã nộp đơn chưa? Nên nộp trước khi gói bán thật.
 
-## Bật gói, thử, gửi (1.1 đã gửi trước; đang làm bước 17 đến 19 với LEAD)
+## Bật gói, thử, gửi (đã xong, đừng làm lại)
 
 **Bước 17. BẬT GÓI FOUNDER.** Chỉ làm khi bước 16 đủ hai mục, và build mới đã thử đạt trên TestFlight.
 Render → game server → **Environment** → `FOUNDER_PACK_ENABLED` = `on` → lưu → chờ deploy xong.
@@ -60,6 +62,6 @@ Render → game server → **Environment** → `FOUNDER_PACK_ENABLED` = `on` →
 4. Máy có bản **1.1**, một tài khoản khác đã lưu: bấm **Buy** (TestFlight không trừ tiền). Nhận 6,000 coins, khung, hào quang, danh hiệu Founder; thẻ đổi thành "Yours!".
 5. Nếu iPhone đang giữ bản 1.0: giờ cài 1.1 lên, thử phần iPhone.
 
-**Bước 19.** Có mục nào ở bước 18 sai, hoặc không thấy giá: KHÔNG gửi. Đặt `FOUNDER_PACK_ENABLED` = `off`, báo LEAD.
+**Bước 19.** (Trước khi gửi; giờ đã gửi thì đừng tắt gói.) Có mục nào ở bước 18 sai, hoặc không thấy giá: KHÔNG gửi. Đặt `FOUNDER_PACK_ENABLED` = `off`, báo LEAD.
 
 **Bước 20.** Đạt hết: mở lại **Draft Submissions** → **Submit for Review**. Trạng thái đổi sang **Waiting for Review**. Giữ gói BẬT suốt lúc Apple duyệt.
