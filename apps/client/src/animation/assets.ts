@@ -1,9 +1,11 @@
+import { armSeat } from "../skins/arm-seat";
 import type { CharacterId } from "@arena/shared";
 import {
   ANIMATED_CRESTS,
   BACK_PIECE_LAYER,
   creatureSvgRenderer,
   creatureParts,
+  frontPartOrder,
   proportioned,
   MOODS,
   lookFor,
@@ -14,6 +16,12 @@ import {
 import { SKIN_ART, isMythicArt } from "../skins/skin-art";
 import { profilePivot } from "../creature-profile";
 import { measuredBox, widestBox } from "./rig-bounds";
+import {
+  raisedArmsOf,
+  redesignBox,
+  redesignOf,
+  redesignPivot,
+} from "../champion-redesign/registry";
 import type { Facing } from "./controller";
 export type Part = CreaturePart;
 export const parts = creatureParts;
@@ -25,7 +33,7 @@ export const parts = creatureParts;
  * load no extra textures.
  */
 export const partsFor = (id: CharacterId): Part[] =>
-  creatureParts.filter(
+  frontPartOrder(id).filter(
     (p) =>
       (p !== "hat" || ANIMATED_CRESTS.has(id)) &&
       (p !== "backpiece" || BACK_PIECE_LAYER.has(id)),
@@ -63,6 +71,13 @@ export function moodKey(id: CharacterId, dir: Facing, mood: Mood, suffix = "") {
     ? rigKey(id, dir, "eyes", suffix)
     : `${rigKey(id, dir, "eyes")}-${mood}${suffix}`;
 }
+/** The texture of a redesigned champion's arm drawn to be raised. */
+export const raisedKey = (
+  id: CharacterId,
+  dir: Facing,
+  arm: "armL" | "armR",
+  suffix = "",
+) => `${rigKey(id, dir, arm)}-raised${suffix}`;
 /** Each part's joint in the front view (art units, before proportions). */
 const definitions: Record<Part, { pivot: number[] }> = {
   tail: { pivot: [130, 137] },
@@ -99,7 +114,9 @@ function box(
   joint: readonly number[],
 ) {
   const key = id + skinSuffix(id, look);
-  let drawn = measuredBox(key, dir, part);
+  let drawn = redesignOf(id)
+    ? redesignBox(key, dir, part)
+    : measuredBox(key, dir, part);
   if (drawn === undefined) {
     if (!unmeasured.has(key)) {
       unmeasured.add(key);
@@ -130,9 +147,10 @@ export function partLayout(
   look: SkinLook | null = null,
 ) {
   const joint =
-    dir === "down"
+    redesignPivot(id, dir, part) ??
+    (dir === "down"
       ? definitions[part].pivot
-      : (profilePivot(id, dir, part) ?? definitions[part].pivot);
+      : (profilePivot(id, dir, part) ?? definitions[part].pivot));
   const q = pivot(part, joint[0], joint[1]);
   const b = box(id, part, dir, look, q);
   return {
@@ -191,6 +209,10 @@ export const artWidths = new Map<string, number>();
  * keep the default crop's fractions and be drawn tens of units off its joint.
  */
 export const artOrigins = new Map<string, readonly [number, number]>();
+/** A piece a skin puts on a part, as creature-design.ts marks it. */
+const WORN = /class="skin-(accessory|awakening)/;
+/** The layers, by texture key, that carry a piece of the look's costume. */
+export const wornLayers = new Set<string>();
 /** The drawing behind the asset just made (for its light layers). */
 let lastSvg = "";
 function asset(
@@ -211,6 +233,7 @@ function asset(
   artOrigins.set(key, [originX, originY]);
   const svg = render(part, b.join(" "));
   lastSvg = svg;
+  if (WORN.test(svg)) wornLayers.add(key);
   return {
     key,
     url: "data:image/svg+xml;base64," + btoa(svg),
@@ -450,7 +473,73 @@ function makeRigAssets(
       .flatMap((dir) =>
         MOODS.map((mood) => asset(id, dir, "eyes", mood, look)),
       ),
+    ...raisedArmAssets(id, look, directions),
   ];
+}
+/** The texture that shows an arm raised, and how the rig places it. */
+export interface RaisedArt {
+  key: string;
+  flipX: boolean;
+  origin: readonly [number, number];
+}
+/** Each arm that can be raised, by its `raisedKey`. */
+export const raisedArt = new Map<string, RaisedArt>();
+/** In profile the arm toward the viewer: the other keeps its resting drawing. */
+const NEAR_ARM = "armR";
+/**
+ * Demo: a redesigned champion's arms as they look raised. What a
+ * skin puts on an arm goes up with it (skins/arm-seat.ts); a champion that
+ * doesn't say where keeps the resting drawing that piece was fitted to. From the front and
+ * the back the left arm is the right one mirrored, so they share a texture; in
+ * profile only the near arm is raised.
+ */
+function raisedArmAssets(
+  id: CharacterId,
+  look: SkinLook | null,
+  directions: readonly Facing[],
+): RigAsset[] {
+  const suffix = skinSuffix(id, look);
+  return directions.flatMap((dir) => {
+    const arms = raisedArmsOf(id, dir);
+    if (!arms.length) return [];
+    const render = creatureSvgRenderer(
+      id,
+      dir,
+      "normal",
+      look,
+      false,
+      "raised",
+    );
+    const lateral = dir === "left" || dir === "right";
+    const free = arms
+      .filter((arm) => !lateral || arm === NEAR_ARM)
+      .flatMap((arm) => {
+        const drawn = asset(id, dir, arm, "normal", look, render);
+        const worn = WORN.test(lastSvg);
+        return worn && !armSeat(id, dir, arm) ? [] : [{ arm, drawn, worn }];
+      });
+    // Neither carries anything of its own: one drawing serves both.
+    const shared =
+      free.some(({ arm }) => arm === "armR") && !free.some((a) => a.worn);
+    return free.flatMap(({ arm, drawn }) => {
+      const own = raisedKey(id, dir, arm, suffix);
+      if (shared && arm === "armL") {
+        const { box: b } = partLayout(id, "armR", dir, look);
+        const pivotX = drawn.x * 2 + 100;
+        raisedArt.set(own, {
+          key: raisedKey(id, dir, "armR", suffix),
+          flipX: true,
+          origin: [(pivotX - (200 - b[0] - b[2])) / b[2], drawn.originY],
+        });
+        return [];
+      }
+      const origin = [drawn.originX, drawn.originY] as const;
+      artWidths.set(own, drawn.width);
+      artOrigins.set(own, origin);
+      raisedArt.set(own, { key: own, flipX: false, origin });
+      return { ...drawn, key: own };
+    });
+  });
 }
 /** A point of the creature art (200×190 canvas) in rig pixels from its root. */
 export function rigPoint(part: Part, x: number, y: number) {

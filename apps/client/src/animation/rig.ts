@@ -33,11 +33,17 @@ import {
   type AnimationState,
   type Facing,
 } from "./controller";
-import { loadRigTextures, textureResolution } from "./rig-textures";
+import {
+  loadRigTextures,
+  showTexture,
+  textureResolution,
+} from "./rig-textures";
 import { drawnOnCanvas, RigRings } from "./rig-rings";
 import {
   moodKey,
-  parts,
+  raisedArt,
+  wornLayers,
+  raisedKey,
   partsFor,
   rigAnchorsFor,
   rigKey,
@@ -50,8 +56,32 @@ import {
   type Part,
   type RigAsset,
 } from "./assets";
-import { HOVERING, paletteFor, type SkinLook } from "../creature-design";
+import {
+  frontPartOrder,
+  HOVERING,
+  paletteFor,
+  type SkinLook,
+} from "../creature-design";
 import { rigGroundDrop } from "../ground";
+import {
+  castingHands,
+  handAt,
+  drawHandLight,
+  lightOver,
+  midpoint,
+} from "../champion-redesign/cast-light";
+import { redesignOf } from "../champion-redesign/registry";
+import { closeLids } from "./closed-lids";
+import { headBack } from "../skins/head-seat";
+import {
+  settleTail,
+  foldWings,
+  reachLimbs,
+  type RaisedArms,
+  rootCrest,
+  sewOn,
+  swingLimbs,
+} from "../champion-redesign/rig-limbs";
 import { hexToNumber, wornArt } from "../skins/skin-art";
 import { RIG_TIER } from "./rig-depth";
 import { TwinOrder } from "./twin-order";
@@ -309,6 +339,7 @@ export class FighterRig {
   /** The given layers by key, and the suffix of their look. */
   private layers = new Map<string, RigAsset>();
   private layersSuffix = "";
+  private raised: RaisedArms = { armL: false, armR: false };
   /**
    * `assets` may be a Shop skin's set (its keys end in the skin's suffix):
    * the rig then starts in it, and the battle needn't load the champion's
@@ -362,6 +393,38 @@ export class FighterRig {
     const rest = rigAnchorsFor(this.character, dir).headY;
     const point = rest + rigPoint("head", ax, ay).y - asset.y;
     return y + (point - this.restLift) * this.baseY;
+  }
+  /** Demo: give each arm of a redesigned champion the drawing for its angle. */
+  private showArms(dir: Facing, raised: RaisedArms) {
+    this.raised = raised;
+    for (const arm of ["armL", "armR"] as const) {
+      const image = this.images.get(arm)!;
+      const art = raised[arm] ? this.raisedArt(dir, arm) : undefined;
+      const key = art?.key ?? rigKey(this.character, dir, arm, this.suffix);
+      const flipX = !!art?.flipX;
+      if (image.texture.key === key && image.flipX === flipX) continue;
+      const origin = art?.origin ??
+        artOrigins.get(key) ?? [image.originX, image.originY];
+      showTexture(image, key, origin, flipX);
+    }
+  }
+  /** Which arms have a raised drawing in this view, as this look wears them. */
+  private raisedDrawn(dir: Facing): RaisedArms {
+    const has = (arm: "armL" | "armR") => {
+      const art = this.raisedArt(dir, arm);
+      return !!art && this.scene.textures.exists(art.key);
+    };
+    return { armL: has("armL"), armR: has("armR") };
+  }
+  /** Whether a layer carries a piece of a costume on a redesigned champion. */
+  private wears(dir: Facing, part: Part) {
+    return (
+      !!redesignOf(this.character) &&
+      wornLayers.has(rigKey(this.character, dir, part, this.suffix))
+    );
+  }
+  private raisedArt(dir: Facing, arm: "armL" | "armR") {
+    return raisedArt.get(raisedKey(this.character, dir, arm, this.suffix));
   }
   private layer(dir: Facing, part: Part) {
     return this.layers.get(
@@ -545,7 +608,9 @@ export class FighterRig {
     if (dir !== this.dir) {
       this.dir = dir;
       const order = (
-        dir === "down" ? parts : profilePartOrder(dir, this.character)
+        dir === "down"
+          ? frontPartOrder(this.character)
+          : profilePartOrder(dir, this.character)
       ).filter((part) => this.images.has(part));
       order.forEach((part, index) =>
         this.root.moveTo(this.images.get(part)!, index),
@@ -635,7 +700,8 @@ export class FighterRig {
     const rigidHeadwear =
       this.character === "voltkit" ||
       this.character === "tidefin" ||
-      this.character === "auralynx";
+      this.character === "auralynx" ||
+      this.wears(dir, "flame");
     const livingFlame = !reduced && this.character === "cindrake";
     flame.setScale(
       0.5 + (livingFlame ? Math.sin(now / 90) * 0.04 : 0),
@@ -1068,7 +1134,7 @@ export class FighterRig {
     // An upright prop stays upright: its arm never swings overhead.
     const prop = this.propHold();
     if (prop !== undefined && (state === "wave" || state === "victory")) {
-      const held = UPRIGHT_PROP_ARM[this.character]!;
+      const held = this.propArm!;
       const swing =
         (this.dir === "left" || this.dir === "right"
           ? held.sideSwing
@@ -1083,12 +1149,26 @@ export class FighterRig {
     // down on the belly) goes outward by as much instead (owner, 28 Nov
     // 2026: props never cut into the body). Side on, the swing is free.
     if (prop !== undefined && attack && (dir === "down" || dir === "up")) {
-      const inner = prop - UPRIGHT_PROP_ARM[this.character]!.swing;
+      const inner = prop - this.propArm!.swing;
       if (armR.rotation < inner)
         armR.rotation = Math.min(
-          prop + UPRIGHT_PROP_ARM[this.character]!.swing,
+          prop + this.propArm!.swing,
           2 * inner - armR.rotation,
         );
+    }
+    // Demo: a redesigned champion's limbs take the pose their own way.
+    const redesign = redesignOf(this.character);
+    if (redesign) {
+      swingLimbs(redesign, { armL, armR }, dir, {
+        casting: attack,
+        lean: dir === "left" ? -this.root.rotation : this.root.rotation,
+        fallen: state === "defeat" ? body.rotation : 0,
+      });
+      rootCrest(redesign, ears, 0.5);
+      foldWings(redesign, wings, 0.5);
+      const lid = moodKey(this.character, dir, "happy", this.suffix);
+      if (dir !== "up" && this.scene.textures.exists(lid))
+        closeLids(eyes, lid, 0.5);
     }
     // Side drawings are mirrored; their local limb poses must mirror too.
     // World-space lean, lunge and wind already use the aiming direction.
@@ -1128,6 +1208,14 @@ export class FighterRig {
       );
       image.rotation = old + delta * blend;
     }
+    if (redesign)
+      this.showArms(
+        dir,
+        reachLimbs(redesign, { armL, armR }, dir, this.raised, {
+          drawn: this.raisedDrawn(dir),
+          still: prop === undefined ? undefined : "armR",
+        }),
+      );
     // ---- Follow-through springs.
     if (!reduced && dt > 0) {
       if (state !== this.lastState) {
@@ -1159,6 +1247,8 @@ export class FighterRig {
         image.rotation = s.a;
       }
     } else if (reduced) this.springs.clear();
+    if (redesign) settleTail(redesign, tail, dir);
+    if (this.wears(dir, "scarf")) sewOn(scarf);
     // A shell is rigid: it follows the torso, without feather flutter or wing springs.
     if (heavy) wings.setScale(0.5, 0.5).setRotation(0);
     this.lastState = state;
@@ -1179,6 +1269,7 @@ export class FighterRig {
       .setRotation(ears.rotation)
       .setScale(ears.scaleX, ears.scaleY);
     flame.setPosition(ears.x, ears.y);
+    if (this.wears(dir, "flame")) flame.setScale(0.5);
     flame.rotation = rigidHeadwear
       ? head.rotation
       : flame.rotation + head.rotation;
@@ -1528,8 +1619,13 @@ export class FighterRig {
   }
 
   /** The arm angle that keeps an upright prop standing (UPRIGHT_PROP_ARM). */
+  private get propArm() {
+    return (
+      redesignOf(this.character)?.propArm ?? UPRIGHT_PROP_ARM[this.character]
+    );
+  }
   private propHold() {
-    const prop = UPRIGHT_PROP_ARM[this.character];
+    const prop = this.propArm;
     if (!prop) return undefined;
     return this.dir === "left" || this.dir === "right" ? prop.side : prop.front;
   }
@@ -1816,6 +1912,7 @@ export class FighterRig {
         y,
         headX: top.x,
         headY: top.y,
+        headBack: headBack(this.character),
         standing:
           this.groundPointY(y) - this.headPointAtRest(dir, y, HEAD_TOP_ART),
         sc,
@@ -1979,7 +2076,24 @@ export class FighterRig {
     const casting = attack || !!pose.charging;
     if (casting) this.castRadius = skill === 3 ? 12 : skill === 1 ? 9 : 6;
     this.castLit = approach(this.castLit, casting, dt * 1000, 80, 120);
-    if (this.castLit > 0) {
+    const redesign = redesignOf(this.character);
+    if (this.castLit > 0 && redesign) {
+      const view = dir === "right" ? "left" : dir,
+        hands = castingHands(redesign, view),
+        [x0, y0] = midpoint(
+          hands.map((hand) => {
+            const [hx, hy] = handAt(hand, this.raised);
+            return at(hand.part, dir === "right" ? 200 - hx : hx, hy);
+          }),
+        );
+      drawHandLight(
+        g,
+        under,
+        [x0, y0],
+        lightOver(hands[0], view, (x0 - x) / sc),
+        { color, radius: this.castRadius, lit: eased(this.castLit), unit: sc },
+      );
+    } else if (this.castLit > 0) {
       const lit = eased(this.castLit);
       const radius = this.castRadius;
       g.lineStyle(2, color, 0.65 * lit).strokeCircle(

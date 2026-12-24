@@ -1,6 +1,8 @@
 import type { CharacterId } from "@arena/shared";
 import { DESIGNS, backUnder, hatShape, headStrap, onPole, torso, type Design, type Kit } from "./modern-designs";
+import { redesignOf } from "../champion-redesign/registry";
 import { hatOn } from "./head-fit";
+import { tiedBand } from "./tied-band";
 
 /**
  * Neon Campus for the rest of the roster: every champion belongs to its own
@@ -9,10 +11,8 @@ import { hatOn } from "./head-fit";
  * badge, Pangrove's marching drum...).
  */
 const cx = (k: Kit) => k.C + k.side * 3;
-const band = (k: Kit, y: number, w: number, fill: string, h = 7) => {
-  const x = k.hx + k.side * 2;
-  return k.path(`M${x - w} ${y + 2}Q${x} ${y - 8} ${x + w} ${y + 2}L${x + w - 1} ${y + 2 + h}Q${x} ${y - 8 + h} ${x - w + 1} ${y + 2 + h}Z`, fill);
-};
+const band = (k: Kit, y: number, w: number, fill: string, h = 7) =>
+  tiedBand(k, k.hx + k.side * 2, y, w, fill, h);
 /** A school shirt collar with a tie or bow in the club's colour. */
 const collar = (k: Kit, c: number, tie: string, bow = false) =>
   k.path(`M${c - 10} ${k.T - 1}L${c} ${k.T + 8}L${c + 10} ${k.T - 1}Z`, "#f7f4ee", k.ink, 0.8) +
@@ -34,7 +34,7 @@ export const CAMPUS: Partial<Record<CharacterId, Design>> = {
         k.lume("pulse", k.path(`M${px - 3.4} ${k.T + 15}l1.8 -3.6h3.2l1.8 3.6q0 1 -1 1h-4.8q-1 0 -1 -1Z`, "#7dff8a", "none") + k.circle(px + 0.5, k.T + 9, 0.9, "#b6ff4f", "none", 0), 0, "#7dff8a"));
     }
     const y = k.ht + 20;
-    const strap = headStrap(k, y, "#2a2a36", 2.4, `M${k.hx - 44} ${y + 6}Q${k.hx} ${y - 6} ${k.hx + 44} ${y + 6}`);
+    const strap = headStrap(k, y, "#2a2a36", 2.4, { half: 44, ends: 6, middle: -6 });
     if (k.back) k.put("flame", strap);
     else {
       const xs = k.side ? [k.hx + k.side * 16] : [k.hx - 16, k.hx + 16];
@@ -218,8 +218,10 @@ export const CAMPUS: Partial<Record<CharacterId, Design>> = {
     const x = k.hx + k.side * 2,
       y = k.ht + 16;
     const w = k.side ? 44 : 50;
+    // How far out the weave's lines run at a share of its height: to its edge, which rounds in to the crown.
+    const weave = (u: number) => (redesignOf(k.id) ? 0.97 - (1 - Math.sqrt(1 - u)) ** 2 : 0.9);
     k.put("flame", k.path(`M${x - w} ${y + 2}Q${x - w} ${k.ht - 14} ${x} ${k.ht - 14}Q${x + w} ${k.ht - 14} ${x + w} ${y + 2}Q${x} ${y - 6} ${x - w} ${y + 2}Z`, tweed) +
-      [0.3, 0.55, 0.8].map((u) => k.line(`M${x - w * 0.9} ${y - (y - k.ht + 14) * u}Q${x} ${y - (y - k.ht + 14) * u - 6} ${x + w * 0.9} ${y - (y - k.ht + 14) * u}`, "#5a4a2c", 0.8)).join("") +
+      [0.3, 0.55, 0.8].map((u) => k.line(`M${x - w * weave(u)} ${y - (y - k.ht + 14) * u}Q${x} ${y - (y - k.ht + 14) * u - 6} ${x + w * weave(u)} ${y - (y - k.ht + 14) * u}`, "#5a4a2c", 0.8)).join("") +
       k.path(`M${x - 8} ${y - 2}Q${x} ${y + 6} ${x + 8} ${y - 2}Z`, "#6a5a3a"));
   },
   // Marching Band: a shako with a plume and a drum at the front whose rim
@@ -242,7 +244,10 @@ export const CAMPUS: Partial<Record<CharacterId, Design>> = {
     const peak = k.back
       ? ""
       : k.side
-        ? k.path(`M${x + k.side * r * 0.5} ${y + sag * 0.9}Q${x + k.side * (r + 9)} ${y + 1} ${x + k.side * (r + 10)} ${y + 5}Q${x + k.side * r * 0.8} ${y + 5.5} ${x + k.side * r * 0.3} ${y + sag + 2}Z`, "#2a2a36")
+        ? redesignOf(k.id)
+          ? // From the foot of the hat's front, over a head that falls away.
+            k.path(`M${x + k.side * r} ${y - 2.5}Q${x + k.side * (r + 9)} ${y - 1} ${x + k.side * (r + 12)} ${y + 4.5}Q${x + k.side * r * 0.75} ${y + 4.5} ${x + k.side * r * 0.1} ${y + sag}Z`, "#2a2a36")
+          : k.path(`M${x + k.side * r * 0.5} ${y + sag * 0.9}Q${x + k.side * (r + 9)} ${y + 1} ${x + k.side * (r + 10)} ${y + 5}Q${x + k.side * r * 0.8} ${y + 5.5} ${x + k.side * r * 0.3} ${y + sag + 2}Z`, "#2a2a36")
         : k.path(`M${x - r + 2} ${y + sag * 0.5}Q${x} ${y + sag + 7} ${x + r - 2} ${y + sag * 0.5}Q${x} ${y + sag + 1.5} ${x - r + 2} ${y + sag * 0.5}Z`, "#2a2a36");
     k.put("flame", hat.wrap(
       k.path(`M${x} ${hat.top + 1}C${x - 6} ${hat.top - 7} ${x - 2} ${hat.top - 17} ${x + 4} ${hat.top - 19}C${x + 2} ${hat.top - 11} ${x + 6} ${hat.top - 5} ${x} ${hat.top + 1}Z`, "#ffffff") +

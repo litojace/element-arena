@@ -1,4 +1,9 @@
-import { addDetails, inMalletFrame, type Details } from "./legend-details";
+import type { CharacterId } from "@arena/shared";
+import { redesignOf } from "../champion-redesign/registry";
+import { holdingPaw } from "./arm-seat";
+import { capeHem, capeInProfile } from "./hero-cape";
+import { addDetails, putInMalletPaw, type Details } from "./legend-details";
+import { turnedRound } from "./one-side";
 import type { Kit } from "./modern-designs";
 
 /**
@@ -23,10 +28,35 @@ type View = "front" | "side" | "back";
 const sc = (x: number, y: number, s: number, svg: string) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s}) translate(${(-x).toFixed(1)} ${(-y).toFixed(1)})">${svg}</g>`;
 const poly = (pts: number[][]) => "M" + pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L") + "Z";
 
-function held(k: Kit, draw: (x: number, y: number, f: number) => string) {
+/**
+ * How much lower a redesigned champion holds a prop in profile: Sunbara's
+ * long muzzle hangs over its paws.
+ */
+const HELD_LOWER: Partial<Record<CharacterId, number>> = { sunbara: 13 };
+/**
+ * How a redesigned champion whose arms hang holds its prop: where the prop's
+ * middle is from its paw (forward is out from the body in front, ahead in
+ * profile), and whether the arm lies over it. The prop is the arm's then, and
+ * moves with it.
+ */
+interface Grip {
+  front: readonly [forward: number, down: number];
+  side: readonly [forward: number, down: number];
+  size?: number;
+  under?: true;
+}
+function held(k: Kit, draw: (x: number, y: number, f: number) => string, grip?: Grip) {
   const at = (x: number, y: number, f: number) => sc(x, y, 1.3, draw(x, y, f));
+  const paw = grip && holdingPaw(k);
+  if (paw) {
+    const { arm, ahead, seat } = paw;
+    const [forward, down] = k.side ? grip.side : grip.front;
+    const x = seat.rest[0] + ahead * forward, y = seat.rest[1] + down;
+    k.put(arm, sc(x, y, grip.size ?? 1.3, draw(x, y, ahead)), k.back || grip.under);
+    return;
+  }
   if (k.back) k.put("scarf", at(k.C - k.W - 15, k.T + 14, -1));
-  else if (k.side) k.put("body", at(k.C + k.side * (k.W + 4), k.T + 16, k.side));
+  else if (k.side) k.put("body", at(k.C + k.side * (k.W + 4), k.T + 16 + (redesignOf(k.id) ? (HELD_LOWER[k.id] ?? 0) : 0), k.side));
   else k.put("body", at(k.C + k.W + 15, k.T + 14, 1));
 }
 function onBack(k: Kit, draw: (x: number, y: number, v: View) => string, spread = false) {
@@ -42,7 +72,8 @@ function onBack(k: Kit, draw: (x: number, y: number, v: View) => string, spread 
 }
 function slung(k: Kit, shaft: string, sw: number, head: (x: number, y: number, a: number) => string, over = false) {
   const s = k.side ? -k.side : 1;
-  const [x0, y0, x, y] = k.back ? [k.C + s * 10, k.B - 4, k.C - s * 34, k.T - 34] : [k.C + s * 12, k.B - 6, k.C + s * (k.side ? 40 : 62), k.T - 16];
+  // A redesigned champion's leans out the same from behind as from the front.
+  const [x0, y0, x, y] = k.back && redesignOf(k.id) ? [k.C - 12, k.B - 6, k.C - 62, k.T - 16] : k.back ? [k.C + s * 10, k.B - 4, k.C - s * 34, k.T - 34] : [k.C + s * 12, k.B - 6, k.C + s * (k.side ? 40 : 62), k.T - 16];
   const a = (Math.atan2(y - y0, x - x0) * 180) / Math.PI + 90;
   const svg = k.line(`M${x0} ${y0}L${x} ${y}`, k.ink, sw + 1.6) + k.line(`M${x0} ${y0}L${x} ${y}`, shaft, sw) + head(x, y, a);
   if (k.back) k.put("scarf", svg);
@@ -137,7 +168,7 @@ const HERO: Details = {
         k.path(`M${x - 6} ${y - 9}l3 1l-1 3Z M${x + 5} ${y + 9}l3 -1l-1 3Z`, "#57535c", "none", 0) +
         k.lume("pulse", k.line(`M${x - 6} ${y - 10}L${x - 1} ${y - 3}L${x + 5} ${y - 7}M${x - 1} ${y - 3}L${x + 1} ${y + 7}L${x - 4} ${y + 12}M${x + 1} ${y + 7}L${x + 6} ${y + 9}`, "#ff8a3a", 1.6), 3, "#ff8a3a") +
         k.circle(x, y - 1, 3.6, "#57535c", k.ink, 0.9) + k.circle(x - 1, y - 2, 1.2, "#8a8694", "none", 0);
-    });
+    }, { front: [9, -20], side: [4, -18] });
   },
   // Duskwatch: its cape flares into tattered night wings either side.
   duskveil(k) {
@@ -208,7 +239,8 @@ const HERO: Details = {
     const tails = (x: number, y: number, s: number) =>
       k.path(`M${x} ${y}Q${x + s * 14} ${y - 8} ${x + s * 30} ${y - 2}Q${x + s * 38} ${y + 2} ${x + s * 46} ${y - 4}L${x + s * 42} ${y + 4}Q${x + s * 32} ${y + 9} ${x + s * 24} ${y + 5}Q${x + s * 12} ${y + 2} ${x} ${y + 7}Z`, red, k.ink, 1) +
       k.path(`M${x} ${y + 5}Q${x + s * 12} ${y + 6} ${x + s * 24} ${y + 14}L${x + s * 20} ${y + 19}Q${x + s * 10} ${y + 12} ${x} ${y + 11}Z`, "#b8242c", k.ink, 0.9);
-    if (k.back) k.put("scarf", tails(k.C + 6, k.T - 2, 1));
+    const s = turnedRound(k) ? -1 : 1;
+    if (k.back) k.put("scarf", tails(k.C + s * 6, k.T - 2, s));
     else k.put("body", k.side ? tails(k.C - k.side * 4, k.T - 1, -k.side) : tails(k.C + 8, k.T - 1, 1), true);
   },
   // Solar Flare: its cape ends in tongues of fire.
@@ -220,20 +252,22 @@ const HERO: Details = {
         return k.path(`M${x - 5} ${y}Q${x - 6} ${y + h * 0.6} ${x} ${y + h}Q${x + 6} ${y + h * 0.6} ${x + 5} ${y}Z`, "#ff6a2a", k.ink, 0.8) +
           k.lume("pulse", k.path(`M${x - 2.4} ${y}Q${x - 3} ${y + h * 0.45} ${x} ${y + h * 0.75}Q${x + 3} ${y + h * 0.45} ${x + 2.4} ${y}Z`, "#ffd84a", "none", 0), 3, "#ffd84a");
       }).join("");
-    if (k.back) k.put("scarf", flames(k.C - k.W - 6, k.C + k.W + 6, k.B + 2));
+    const hem = capeHem(k);
+    if (hem) k.put("body", flames(hem.from, hem.to, hem.y), true);
+    else if (k.back) k.put("scarf", flames(k.C - k.W - 6, k.C + k.W + 6, k.B + 2));
     else k.put("body", k.side ? flames(k.C - k.side * 2 - 14, k.C - k.side * 2 + 14, k.B) : flames(k.C - k.W - 14, k.C - k.W + 6, k.B) + flames(k.C + k.W - 6, k.C + k.W + 14, k.B), true);
   },
   // Moon Blink: the mallet comes off (SkinArt.heldOff in hero-art.ts) and
   // the paw holds a moon staff drawn along the mallet's line
-  // (inMalletFrame): a silver shaft bound in blue, a crescent cradle and a
+  // (putInMalletPaw): a silver shaft bound in blue, a crescent cradle and a
   // full moon with its craters, its rim lit.
   astrabun(k) {
-    k.put("armR", inMalletFrame(k, (x) => `<g transform="rotate(6 ${x} 155)">` +
+    putInMalletPaw(k, (x) => `<g transform="rotate(6 ${x} 155)">` +
       k.rect(x - 2, 104, 4, 52, 1.6, "#c8d0e6", k.ink, 0.9) +
       k.line(`M${x - 2} 138l4 2M${x - 2} 142l4 2M${x - 2} 146l4 2`, "#3b4f9a", 1) +
       k.path(`M${x - 12} 94Q${x - 10} 108 ${x} 109Q${x + 10} 108 ${x + 12} 94Q${x + 6} 104 ${x} 104Q${x - 6} 104 ${x - 12} 94Z`, "#c8d0e6", k.ink, 0.9) +
       k.circle(x, 88, 13, "#e8ecff", k.ink, 1.2) + k.circle(x - 4.6, 84.6, 3.2, "#c8d0f0", "none", 0) + k.circle(x + 5, 92, 2.4, "#c8d0f0", "none", 0) + k.circle(x + 4, 82, 1.6, "#c8d0f0", "none", 0) +
-      k.lume("pulse", `<circle cx="${x}" cy="88" r="11.4" fill="none" stroke="#fff6c9" stroke-width="1.6"/>`, 3, "#fff6c9") + `</g>`));
+      k.lume("pulse", `<circle cx="${x}" cy="88" r="11.4" fill="none" stroke="#fff6c9" stroke-width="1.6"/>`, 3, "#fff6c9") + `</g>`);
   },
   // Bulldozer: a giant adjustable spanner slung across its back: a jaw
   // with its worm screw, a hanging hole, a ridged rubber grip and a hazard
@@ -292,7 +326,8 @@ const HERO: Details = {
       k.lume("pulse", k.line(`M${x} ${y}V${y - r + 4}M${x} ${y}L${x + r * 0.5} ${y + r * 0.2}`, "#5fe0ff", 1.8), 3, "#5fe0ff") +
       k.circle(x, y, 1.4, "#a8823a", k.ink, 0.5);
     const pendulum = (x: number, y: number) => k.line(`M${x} ${y}v8`, "#a8823a", 1.2) + k.circle(x, y + 10, 2.6, "#c8a050", k.ink, 0.6);
-    if (k.back) k.put("scarf", pendulum(k.C, k.T + 30) + clock(k.C, k.T + 14, 15));
+    if (turnedRound(k)) k.put("scarf", clock(k.C - k.W - 14, k.T + 6, 14));
+    else if (k.back) k.put("scarf", pendulum(k.C, k.T + 30) + clock(k.C, k.T + 14, 15));
     else if (k.side) k.put("body", clock(k.C - k.side * (k.W + 6), k.T + 8, 14), true);
     else k.put("body", clock(k.C + k.W + 14, k.T + 6, 14), true);
   },
@@ -334,7 +369,8 @@ const CAMPUS: Details = {
       k.path(`M${x - 8.5} ${y - 1}Q${x - 11} ${y + 4} ${x - 9} ${y + 9}`, "none", "#ffffff", 1.6) +
       k.rect(x - 5, y + 3, 9, 6, 1, "#f7f1e1", k.ink, 0.5) + k.line(`M${x - 3.4} ${y + 5}h6M${x - 3.4} ${y + 7}h4`, "#8a7a5a", 0.5) +
       k.path(`M${x - 4.2} ${y - 18}h8.4l-0.8 5.4h-6.8Z`, "#c8956a", k.ink, 0.7) + k.line(`M${x - 3} ${y - 16.4}h6`, "#9a6a40", 0.6) +
-      k.rect(x - 3.6, y - 13.4, 7.2, 2, 0.8, "#c8d8e8", k.ink, 0.5));
+      k.rect(x - 3.6, y - 13.4, 7.2, 2, 0.8, "#c8d8e8", k.ink, 0.5),
+      { front: [-11, -11], side: [11, -11], size: 1.2, under: true });
   },
   // Swim Team Star: a swim ring round its waist, banded red and white with
   // rope loops, a valve and a shine along its top.
@@ -383,7 +419,8 @@ const CAMPUS: Details = {
       k.circle(x + f * 2, y + 1, 4.2, "#2a3a5a", k.ink, 0.6) + k.circle(x + f * 2, y + 1, 2.2, "#4a6a9a", "none", 0) +
       k.path(`M${x + f * 2 - 2.6} ${y - 1.2}q1.4 -1.6 3.4 -1.4`, "none", "#ffffff", 1) +
       k.circle(x - f * 12.4, y - 5, 1.3, "#c8ccd6", k.ink, 0.5) +
-      k.lume("blink", k.rect(x + f * 6 - 3, y - 7.4, 6, 3.4, 1, "#ffffff", k.ink, 0.5), 3, "#fff6c9"));
+      k.lume("blink", k.rect(x + f * 6 - 3, y - 7.4, 6, 3.4, 1, "#ffffff", k.ink, 0.5), 3, "#fff6c9"),
+      { front: [4, -13], side: [4, -13] });
   },
   // Library Prefect: a stack of clothbound books, each with banded spines,
   // gilt titles and cream page edges, a ribbon marker hanging from the top
@@ -410,13 +447,23 @@ const CAMPUS: Details = {
       [[-6, -4], [-2, -7], [3, -6], [7, -2], [-8, 3], [4, 5], [-3, 8], [8, 6], [0, 1]].map(([dx, dy]) => k.circle(x + dx, y + 2 + dy, 0.45, "#b8501a", "none", 0)).join("") +
       k.line(`M${x - 12} ${y + 2}H${x + 12}M${x} ${y - 10}V${y + 14}M${x - 8.5} ${y - 6.5}Q${x - 3} ${y + 2} ${x - 8.5} ${y + 10.5}M${x + 8.5} ${y - 6.5}Q${x + 3} ${y + 2} ${x + 8.5} ${y + 10.5}`, "#3a1a08", 1.2) +
       k.path(`M${x - 8} ${y - 4}Q${x - 6} ${y - 8} ${x - 1} ${y - 9}`, "none", "#ffd8b0", 1.6) +
-      k.lume("pulse", k.path(k.star(x + 5, y - 3, 2.6, 5), "#fff3c4", k.ink, 0.4), 3, "#fff3c4"));
+      k.lume("pulse", k.path(k.star(x + 5, y - 3, 2.6, 5), "#fff3c4", k.ink, 0.4), 3, "#fff3c4"),
+      { front: [10, -12], side: [12, -12], under: true });
   },
   // Drama Club Lead: a velvet cape lined in stage-curtain red, tasselled.
   duskveil(k) {
+    const red = "#b8202e",
+      gold = "#ffd23f",
+      hem = capeHem(k),
+      down = capeInProfile(k);
+    if (hem && down) {
+      const fringe = [0, 1, 2, 3, 4].map((i) => `M${(hem.from + ((hem.to - hem.from) * i) / 4).toFixed(1)} ${hem.y + 5}v4`).join("");
+      k.put("body", k.path(down, red, k.ink, 1.1) + k.line(fringe, gold, 1.6), true);
+      return;
+    }
     const cape = (x0: number, x1: number) =>
-      k.path(`M${x0} ${k.T - 2}Q${(x0 + x1) / 2} ${k.T - 6} ${x1} ${k.T - 2}L${x1 + 8} ${k.B + 12}Q${(x0 + x1) / 2} ${k.B + 18} ${x0 - 8} ${k.B + 12}Z`, "#b8202e", k.ink, 1.1) +
-      [0, 1, 2, 3, 4].map((i) => k.path(`M${x0 - 6 + i * ((x1 - x0 + 12) / 4)} ${k.B + 12 + Math.sin((i / 4) * Math.PI) * 5}v4`, "none", "#ffd23f", 1.6)).join("");
+      k.path(`M${x0} ${k.T - 2}Q${(x0 + x1) / 2} ${k.T - 6} ${x1} ${k.T - 2}L${x1 + 8} ${k.B + 12}Q${(x0 + x1) / 2} ${k.B + 18} ${x0 - 8} ${k.B + 12}Z`, red, k.ink, 1.1) +
+      [0, 1, 2, 3, 4].map((i) => k.path(`M${x0 - 6 + i * ((x1 - x0 + 12) / 4)} ${k.B + 12 + Math.sin((i / 4) * Math.PI) * 5}v4`, "none", gold, 1.6)).join("");
     if (k.back) k.put("scarf", cape(k.C - k.W - 2, k.C + k.W + 2));
     else k.put("body", k.side ? cape(k.C - k.side * 4 - 12, k.C - k.side * 4 + 12) : cape(k.C - k.W - 6, k.C + k.W + 6), true);
   },
@@ -434,7 +481,8 @@ const CAMPUS: Details = {
       k.lume("pulse", k.rect(x - 4.4, y - 12, 2.6, 3, 1, "#59f0ff", "none", 0) + k.rect(x + 1.8, y - 12, 2.6, 3, 1, "#59f0ff", "none", 0) + k.path(`M${x - 2} ${y - 8}q2 1.4 4 0`, "none", "#59f0ff", 0.7), 3, "#59f0ff") +
       k.circle(x - 9.6, y - 10.5, 1.8, "#8a8f9c", k.ink, 0.5) + k.circle(x + 9.6, y - 10.5, 1.8, "#8a8f9c", k.ink, 0.5) +
       k.line(`M${x} ${y - 17}V${y - 22}`, "#4a4a56", 1) + k.lume("blink", k.circle(x, y - 23, 1.8, "#ff4f5a", k.ink, 0.5), 4, "#ff4f5a");
-    if (k.back) k.put("scarf", sc(k.C + k.W + 12, k.T + 22, 1.3, bot(k.C + k.W + 12, k.T + 22)));
+    if (holdingPaw(k)) held(k, bot, { front: [9, -8], side: [7, -8], size: 1.1 });
+    else if (k.back) k.put("scarf", sc(k.C + k.W + 12, k.T + 22, 1.3, bot(k.C + k.W + 12, k.T + 22)));
     else k.put("body", k.side ? sc(k.C + k.side * (k.W + 2), k.T + 26, 1.3, bot(k.C + k.side * (k.W + 2), k.T + 26)) : sc(k.C - k.W - 12, k.T + 22, 1.3, bot(k.C - k.W - 12, k.T + 22)));
   },
   // Bake Club Chef: a two-tier strawberry cake on a cake stand, cream
@@ -505,13 +553,13 @@ const CAMPUS: Details = {
   },
   // Stargazer: the mallet comes off (SkinArt.heldOff in campus-art.ts) and
   // the paw holds a brass telescope in its place, drawn along the mallet's
-  // own line (inMalletFrame) so it turns with the paw and points at the sky
+  // own line (putInMalletPaw) so it turns with the paw and points at the sky
   // in every view: an eyepiece at the paw, a focuser, a navy tube banded in
   // brass with a little finder scope, a dew shield and a lens that glints.
   astrabun(k) {
     const brass = "#c89048",
       navy = "#2a3a7a";
-    k.put("armR", inMalletFrame(k, (x) => `<g transform="rotate(6 ${x} 155)">` +
+    putInMalletPaw(k, (x) => `<g transform="rotate(6 ${x} 155)">` +
       k.rect(x - 2.2, 140, 4.4, 13, 1, "#3a3f4a", k.ink, 0.8) +
       k.rect(x - 4, 130, 8, 10, 1.4, brass, k.ink, 0.9) + k.line(`M${x + 4} 133h2.4v4h-2.4`, "#8a5a2a", 1) +
       k.path(`M${x - 5} 131L${x - 8} 88H${x + 8}L${x + 5} 131Z`, navy, k.ink, 1.1) +
@@ -521,7 +569,7 @@ const CAMPUS: Details = {
       k.rect(x - 9.6, 76, 19.2, 13, 2, brass, k.ink, 1) + k.line(`M${x - 9.6} 80h19.2`, "#8a5a2a", 0.8) +
       `<ellipse cx="${x}" cy="76" rx="9" ry="2.8" fill="#24305e" stroke="${k.ink}" stroke-width=".9"/>` +
       `<ellipse cx="${x - 2.4}" cy="75.6" rx="3" ry="1" fill="#9fd8ff" opacity=".8"/>` +
-      k.lume("twinkle", k.path(k.star(x + 3, 73.6, 3.2, 4, 0.3), "#ffffff", "none", 0), 3, "#bfe8ff") + `</g>`));
+      k.lume("twinkle", k.path(k.star(x + 3, 73.6, 3.2, 4, 0.3), "#ffffff", "none", 0), 3, "#bfe8ff") + `</g>`);
   },
   // Garden Club Keeper: a tin watering can, its rim and base banded and
   // riveted, a leaf label, a filler cap, an arched handle with a grip, a
@@ -558,7 +606,7 @@ const CAMPUS: Details = {
         // no further out than these.
         k.lume("twinkle", [[7, -1, 1.5], [9, 4, 1.3], [5, 7, 1.1], [9.5, -4.5, 1.2]].map(([dx, dy, r]) => k.path(`M${rose + f * dx} ${y + dy - r * 1.6}q${r} ${r * 1.4} 0 ${r * 2.4}q${-r} ${-r} 0 ${-r * 2.4}Z`, "#9fe8ff", k.ink, 0.4)).join(""), 3, "#9fe8ff")
       );
-    });
+    }, { front: [9, -6], side: [4, -6] });
   },
   // Mystery Club Sleuth: a giant magnifying glass, its brass rim bevelled
   // and screwed to a turned wooden handle with brass bands, the lens

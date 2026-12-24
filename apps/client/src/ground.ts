@@ -1,4 +1,5 @@
 import type { CharacterId } from "@arena/shared";
+import { redesignOf } from "./champion-redesign/registry";
 
 /**
  * The ground a champion stands on: ONE rule for every view (owner, 27 Nov
@@ -104,7 +105,8 @@ const WIDE: Partial<Record<CharacterId, number>> = {
 };
 
 /** Art units from the standard feet line down to this champion's ground. */
-export const groundDrop = (id: CharacterId) => DROP[id] ?? 0;
+export const groundDrop = (id: CharacterId) =>
+  redesignOf(id)?.groundDrop ?? DROP[id] ?? 0;
 /**
  * The same in rig units (a rig unit is two art units): what the rig and its
  * effects add below `WORLD_ART.fighterFeet` to reach the champion's ground,

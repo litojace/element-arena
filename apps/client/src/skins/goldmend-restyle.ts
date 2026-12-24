@@ -2,6 +2,7 @@ import {
   drawBesideMark,
   findMarks,
   markGroup,
+  restyleGroups,
   restyleMarks,
   type Marked,
 } from "../art/marks";
@@ -97,28 +98,29 @@ const gildSeams: Restyle = (layer) =>
  * Each eye-spot ringed in gold (Lumoth's wings "have eyes": a seraph's
  * wings full of eyes); at Stage III each eye lit with the element's light.
  */
-const gildSpots: Restyle = (layer, c) => {
-  const lit: string[] = [];
-  const out = restyleMarks(layer, "spot", (m) => {
-    const e = m.ellipse;
-    if (!e) return m.svg;
-    const ring = (sw: number, color: string) =>
-      `<ellipse cx="${e.cx}" cy="${e.cy}" rx="${r1(e.rx + 0.8)}" ry="${r1(e.ry + 0.8)}" fill="none" stroke="${color}" stroke-width="${sw}"/>`;
-    // Lit over the eye's own iris and pupil, which follow its outer ring.
-    if (c.stage >= 3)
-      lit.push(
-        c.k.lume(
-          "pulse",
-          `<ellipse cx="${e.cx}" cy="${r1(e.cy + 1)}" rx="${r1(e.rx * 0.62)}" ry="${r1(e.ry * 0.66)}" fill="${c.light}" stroke="${GLAZE.giltDark}" stroke-width=".8"/>` +
-            `<ellipse cx="${e.cx}" cy="${r1(e.cy + 1)}" rx="${r1(e.rx * 0.3)}" ry="${r1(e.ry * 0.32)}" fill="${c.hot}" stroke="none"/>`,
-          3,
-          c.light,
-        ),
-      );
-    return over(m, ring(3.6, INK) + ring(2.2, GLAZE.gilt), "gild-spots");
+const gildSpots: Restyle = (layer, c) =>
+  restyleGroups(layer, "spot", (group) => {
+    const lit: string[] = [];
+    const out = restyleMarks(group, "spot", (m) => {
+      const e = m.ellipse;
+      if (!e) return m.svg;
+      const ring = (sw: number, color: string) =>
+        `<ellipse cx="${e.cx}" cy="${e.cy}" rx="${r1(e.rx + 0.8)}" ry="${r1(e.ry + 0.8)}" fill="none" stroke="${color}" stroke-width="${sw}"/>`;
+      // Lit over the eye's own iris and pupil, which follow its outer ring.
+      if (c.stage >= 3)
+        lit.push(
+          c.k.lume(
+            "pulse",
+            `<ellipse cx="${e.cx}" cy="${r1(e.cy + 1)}" rx="${r1(e.rx * 0.62)}" ry="${r1(e.ry * 0.66)}" fill="${c.light}" stroke="${GLAZE.giltDark}" stroke-width=".8"/>` +
+              `<ellipse cx="${e.cx}" cy="${r1(e.cy + 1)}" rx="${r1(e.rx * 0.3)}" ry="${r1(e.ry * 0.32)}" fill="${c.hot}" stroke="none"/>`,
+            3,
+            c.light,
+          ),
+        );
+      return over(m, ring(3.6, INK) + ring(2.2, GLAZE.gilt), "gild-spots");
+    });
+    return out + tag("gild-spots", lit.join(""));
   });
-  return drawBesideMark(out, "spot", tag("gild-spots", lit.join("")));
-};
 
 /** Each leaf scale edged and ribbed in gold. */
 const gildScales: Restyle = (layer) =>
@@ -161,56 +163,65 @@ const lilyBlooms: Restyle = (layer, c) =>
  */
 const NIGHT = "#2c2457";
 const constellation: Restyle = (layer, c) => {
-  const lobes = findMarks(layer, "lobe");
-  const own = findMarks(layer, "star").map((m) => m.at ?? []);
-  const out = restyleMarks(layer, "star", (m) => {
-    const [x, y, r] = m.at ?? [];
-    return x === undefined
-      ? m.svg
-      : tag("constellation", goldStar(x, y, r * 1.7));
+  let skies = 0;
+  return restyleGroups(layer, "lobe", (wing, lobes) => {
+    const own = findMarks(wing, "star").map((m) => m.at ?? []);
+    const out = restyleMarks(wing, "star", (m) => {
+      const [x, y, r] = m.at ?? [];
+      return x === undefined
+        ? m.svg
+        : tag("constellation", goldStar(x, y, r * 1.7));
+    });
+    const added = lobes.map((lobe) => {
+      const b = boxOfShape(lobe);
+      const inside = own.filter(
+        ([x, y]) => x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1,
+      );
+      const w = b.x1 - b.x0,
+        h = b.y1 - b.y0,
+        mid = (b.x0 + b.x1) / 2;
+      // Toward the wing's outer side, where its feathers are widest.
+      const outer = mid >= 100 ? 1 : -1;
+      // A wing with a constellation of its own needs none.
+      const extra: number[][] = (
+        inside.length >= 3
+          ? []
+          : [
+              [mid + outer * w * 0.05, b.y0 + h * 0.3, 3.6],
+              [mid + outer * w * 0.18, b.y0 + h * 0.62, 3],
+            ]
+      ).filter(
+        ([x, y]) => !inside.some(([sx, sy]) => Math.hypot(sx - x, sy - y) < 9),
+      );
+      const stars = [
+        ...inside.map(([x, y, r]) => [x, y, r * 1.7]),
+        ...extra,
+      ].sort((p, q) => p[1] - q[1]);
+      if (c.stage < 3)
+        return extra.map(([x, y, r]) => goldStar(x, y, r)).join("");
+      // Stage III: the wing lined with the night sky inside a porcelain
+      // border, its stars joined.
+      const d = lobe.d ?? "";
+      const clip = `${c.id}-sky${skies++}`;
+      const sky =
+        `<clipPath id="${clip}"><path d="${d}"/></clipPath>` +
+        `<g clip-path="url(#${clip})">${path(d, NIGHT, GLAZE.white, 9)}</g>` +
+        rim(d, true);
+      const joined =
+        stars.length > 1
+          ? path(
+              `M${stars.map(([x, y]) => P(x, y)).join("L")}`,
+              "none",
+              GLAZE.gilt,
+              1.3,
+            )
+          : "";
+      return (
+        sky + joined + stars.map(([x, y, r]) => goldStar(x, y, r)).join("")
+      );
+    });
+    return out + tag("constellation", added.join(""));
   });
-  const added = lobes.map((lobe, i) => {
-    const b = boxOfShape(lobe);
-    const inside = own.filter(
-      ([x, y]) => x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1,
-    );
-    const w = b.x1 - b.x0,
-      h = b.y1 - b.y0,
-      mid = (b.x0 + b.x1) / 2;
-    // Toward the wing's outer side, where its feathers are widest.
-    const outer = mid >= 100 ? 1 : -1;
-    const extra: number[][] = [
-      [mid + outer * w * 0.05, b.y0 + h * 0.3, 3.6],
-      [mid + outer * w * 0.18, b.y0 + h * 0.62, 3],
-    ].filter(
-      ([x, y]) => !inside.some(([sx, sy]) => Math.hypot(sx - x, sy - y) < 9),
-    );
-    const stars = [
-      ...inside.map(([x, y, r]) => [x, y, r * 1.7]),
-      ...extra,
-    ].sort((p, q) => p[1] - q[1]);
-    if (c.stage < 3)
-      return extra.map(([x, y, r]) => goldStar(x, y, r)).join("");
-    // Stage III: the wing lined with the night sky inside a porcelain
-    // border, its stars joined.
-    const d = lobe.d ?? "";
-    const clip = `${c.id}-sky${i}`;
-    const sky =
-      `<clipPath id="${clip}"><path d="${d}"/></clipPath>` +
-      `<g clip-path="url(#${clip})">${path(d, NIGHT, GLAZE.white, 9)}</g>` +
-      rim(d, true);
-    const joined =
-      stars.length > 1
-        ? path(
-            `M${stars.map(([x, y]) => P(x, y)).join("L")}`,
-            "none",
-            GLAZE.gilt,
-            1.3,
-          )
-        : "";
-    return sky + joined + stars.map(([x, y, r]) => goldStar(x, y, r)).join("");
-  });
-  return drawBesideMark(out, "lobe", tag("constellation", added.join("")));
 };
 
 /** A round emblem set in the middle of the lobe (a shell, a stone). */
@@ -343,14 +354,15 @@ const gildCrest: Restyle = (layer, c) =>
 /**
  * Coilemur's ringed tail (the clinging cherub): a little gold bell hangs
  * from its tip from Stage II; at III its gold rings light, a row of little
- * halos down the tail.
+ * halos down the tail. The band is the tail's whole length, dashed, to its
+ * tip; or the rings themselves, one by one, with the tip in `at`.
  */
 const BELL = 1.3;
 const tailBell: Restyle = (layer, c) => {
   const band = findMarks(layer, "band")[0];
   const nums = band?.d?.match(/-?\d*\.?\d+/g)?.map(Number);
   if (!band || !nums || nums.length < 2) return layer;
-  const [x, y] = nums.slice(-2);
+  const [x, y] = band.at ?? nums.slice(-2);
   const lit =
     c.stage >= 3
       ? `<g class="lume" data-lume="pulse" data-i="3" data-color="${c.light}">` +
@@ -359,7 +371,7 @@ const tailBell: Restyle = (layer, c) => {
           "none",
           c.light,
           4,
-          ' stroke-dasharray="9 9" opacity=".7"',
+          `${band.at ? "" : ' stroke-dasharray="9 9"'} opacity=".7"`,
         ) +
         "</g>"
       : "";
@@ -386,13 +398,14 @@ const tailBell: Restyle = (layer, c) => {
  * Pyranda's burning tail tip as a votive candle (the shy one's brave little
  * light): from Stage II its flame stands in a gold cup, the same in every
  * view; at III the flame pulses. The candle stands out on the tail's outer
- * curl (CANDLE_OUT), clear of the cheek and the chestnut on the head.
+ * curl (CANDLE_OUT, or as far as the mark says after its size), clear of the
+ * cheek and the chestnut on the head.
  */
 const CANDLE_OUT = { x: 18, y: 20 };
 const votiveCup: Restyle = (layer, c) =>
   restyleMarks(layer, "tip", (m) => {
     // The whole flame is marked, at its centre and size (creature-design).
-    const [x, y, r] = m.at ?? [];
+    const [x, y, r, outBy = CANDLE_OUT.x, downBy = CANDLE_OUT.y] = m.at ?? [];
     if (r === undefined) return m.svg;
     const top = y + r * 0.35,
       w = r * 0.95;
@@ -415,27 +428,28 @@ const votiveCup: Restyle = (layer, c) =>
         ? `<g class="lume" data-lume="pulse" data-i="1" data-color="${c.light}">${m.svg}</g>`
         : m.svg;
     const out = x >= 100 ? 1 : -1;
-    return `<g data-gm-candle="1" transform="translate(${out * CANDLE_OUT.x} ${CANDLE_OUT.y})">${flame}${tag("votive-cup", cup)}</g>`;
+    return `<g data-gm-candle="1" transform="translate(${out * outBy} ${downBy})">${flame}${tag("votive-cup", cup)}</g>`;
   });
 
 /**
  * Auralynx's ear-tip crystals set in gold (the meditating saint; the
  * owner's pick, 14 Dec, in place of a mandorla): each crystal half as big
  * again about its foot on the ear, pale crystal in a gold edge with a
- * deeper facet, in every view; at III they glow.
+ * deeper facet, in every view; at III they glow. A crystal drawn tall already
+ * says how much bigger it may grow, after its foot in the mark.
  */
 const CRYSTAL_SET = 1.5;
 const crystalSet: Restyle = (layer, c) =>
   restyleMarks(layer, "tip", (m) => {
-    const [x, y] = m.at ?? [];
+    const [x, y, grown = CRYSTAL_SET] = m.at ?? [];
     if (y === undefined || !m.d) return m.svg;
     const about = (f: number) =>
-      `transform="translate(${r1(x)} ${r1(y)}) scale(${f}) translate(${r1(-x)} ${r1(-y)})"`;
+      `transform="translate(${r1(x)} ${r1(y)}) scale(${+f.toFixed(3)}) translate(${r1(-x)} ${r1(-y)})"`;
     const set =
-      `<g ${about(CRYSTAL_SET)}>` +
+      `<g ${about(grown)}>` +
       path(m.d, "none", INK, 2) +
       path(m.d, GLAZE.white, GLAZE.gilt, 0.8) +
-      `</g><g ${about(0.9)}>${path(m.d, c.light, "none", 0, ' opacity=".7"')}</g>`;
+      `</g><g ${about(grown * 0.6)}>${path(m.d, c.light, "none", 0, ' opacity=".7"')}</g>`;
     return tag(
       "crystal-set",
       c.stage >= 3
@@ -532,17 +546,22 @@ const lilyStems: Restyle = (layer, c) => {
 const foldedWingArms: Restyle = (layer, c) => {
   const lobes = findMarks(layer, "lobe");
   if (!lobes.length) return layer;
-  const wrap = /^<g transform="[^"]*">/.exec(layer)?.[0];
-  const art = lobes
-    .map((m) => {
-      const pts = svgPoints(m.svg);
-      const b = boxOf(pts);
-      const box: Box = { ...b, start: pts[0] };
-      return wingArm({ box, k: c.k, id: c.id, grown: c.stage >= 3 });
-    })
-    .join("");
-  const tagged = tag("folded-wing-arms", art);
-  return wrap ? `${wrap}${tagged}</g>` : tagged;
+  // Each where its wing hung, in the layer's own scale.
+  const [scale] = lobes[0].within ?? [];
+  const place = (art: string, transforms: readonly string[]) =>
+    transforms.reduceRight((a, t) => `<g transform="${t}">${a}</g>`, art);
+  const arms = lobes.map((m) => {
+    const pts = svgPoints(m.svg),
+      box: Box = { ...boxOf(pts), start: pts[0] };
+    return place(
+      wingArm({ box, k: c.k, id: c.id, grown: c.stage >= 3 }),
+      (m.within ?? []).slice(1),
+    );
+  });
+  return place(
+    tag("folded-wing-arms", arms.join("")),
+    scale === undefined ? [] : [scale],
+  );
 };
 
 export const RESTYLES: Record<RestyleKind, Restyle> = {
