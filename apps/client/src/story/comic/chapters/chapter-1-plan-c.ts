@@ -20,8 +20,10 @@ export const CHAPTER_1_PLAN_C: Comic = {
           ms: 3200,
           cues: [{ at: 200, cue: "breeze" }],
           camera: {
-            from: { x: 2, y: 0, zoom: 1.05 },
-            to: { x: -2, y: 0, zoom: 1.08 },
+            // (Down a little: sky enough for three lines clear of Pangrove's
+            // sprout, on the lowest phone.)
+            from: { x: 2, y: 2.4, zoom: 1.05 },
+            to: { x: -2, y: 3.8, zoom: 1.08 },
             ms: 3200,
           },
           props: [
@@ -55,8 +57,8 @@ export const CHAPTER_1_PLAN_C: Comic = {
             {
               who: "wombolder",
               line: "story.ch1.planC.see",
-              // (Between the two: further right its tail starts over
-              // Pangrove's sprout.)
+              // (Between the two: further right its tail starts over the
+              // sprout.)
               left: 28,
               right: 50,
               top: 2,
