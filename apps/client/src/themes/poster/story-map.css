@@ -715,9 +715,8 @@
   }
   :root[data-ui="poster"] .wm-stamp-block {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-content: start;
-    align-items: center;
+    /* The words from the top, their heading level with the other columns'. */
+    grid-template: auto 1fr / auto minmax(0, 1fr);
     gap: 2px 12px;
   }
   :root[data-ui="poster"] .wm-stamp-block .wm-stamp {
