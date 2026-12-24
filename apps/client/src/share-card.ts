@@ -266,7 +266,6 @@ export async function drawShareCard(
     g.font = `700 18px ${BODY}`;
     g.fillText(c.name.toUpperCase(), cx - 2, 476);
     g.fillStyle = POSTER.dim;
-    g.font = `500 18px ${BODY}`;
     const stats = {
       rounds: state.scores[p.id] ?? 0,
       dmg: Math.round(p.stats.dealt),
@@ -276,11 +275,9 @@ export async function drawShareCard(
       state.mode === "ffa" ? "misc.share.statsRounds" : "misc.share.stats",
       stats,
     );
-    g.fillText(
-      p.id === mvp?.id ? t("misc.share.mvp", { stats: line }) : line,
-      cx - 2,
-      506,
-    );
+    const numbers =
+      p.id === mvp?.id ? t("misc.share.mvp", { stats: line }) : line;
+    g.fillText(fitFont(g, numbers, bw - 26, 500, 18, 12), cx - 2, 506);
     g.textAlign = "left";
   }
   g.fillStyle = POSTER.ink;

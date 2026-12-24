@@ -11,7 +11,7 @@
   "speed": 270,
   "dps": 22,
   "rangeId": "long",
-  "range": "Distancia",
+  "range": "Lejos",
   "basic": {
    "name": "Dardo Chispa",
    "icon": "spark-dart",
@@ -94,7 +94,7 @@
   "speed": 250,
   "dps": 33,
   "rangeId": "close",
-  "range": "Melee",
+  "range": "Cerca",
   "basic": {
    "name": "Zarpazo Bobina",
    "icon": "coil-swipe",
@@ -133,7 +133,7 @@
   "ultimate": {
    "name": "Electroimán",
    "icon": "electromagnet",
-   "description": "Por 2 segundos, arrastra a todos los enemigos cercanos hacia ti y dales toques.",
+   "description": "Por 2 segundos, arrastra a todos los enemigos cercanos hacia ti y dales descargas.",
    "kind": "zone",
    "damage": 7,
    "cooldown": 20,
@@ -175,7 +175,7 @@
   "speed": 240,
   "dps": 28,
   "rangeId": "close",
-  "range": "Melee",
+  "range": "Cerca",
   "basic": {
    "name": "Chasquido de Brasa",
    "icon": "cinder-snap",
@@ -257,7 +257,7 @@
   "speed": 235,
   "dps": 23,
   "rangeId": "long",
-  "range": "Distancia",
+  "range": "Lejos",
   "basic": {
    "name": "Brasa Bombeada",
    "icon": "ember-lob",
@@ -334,13 +334,13 @@
   "element": "Agua",
   "elementId": "water",
   "role": "Asesino ágil",
-  "description": "Un ajolote duelista con faja de río. El luchador más rápido: pica, se escabulle, se regenera y remata.",
+  "description": "Un ajolote duelista con banda de río. El luchador más rápido: pica, se escabulle, se regenera y remata.",
   "color": "#4fd6e6",
   "health": 136,
   "speed": 285,
   "dps": 21,
   "rangeId": "long",
-  "range": "Distancia",
+  "range": "Lejos",
   "basic": {
    "name": "Aguja de Marea",
    "icon": "tide-needle",
@@ -421,7 +421,7 @@
   "speed": 255,
   "dps": 25,
   "rangeId": "long",
-  "range": "Distancia",
+  "range": "Lejos",
   "basic": {
    "name": "Esquirla de Escarcha",
    "icon": "rime-shard",
@@ -504,7 +504,7 @@
   "speed": 235,
   "dps": 35,
   "rangeId": "close",
-  "range": "Melee",
+  "range": "Cerca",
   "basic": {
    "name": "Jab Prisma",
    "icon": "prism-jab",
@@ -585,11 +585,11 @@
   "speed": 260,
   "dps": 22,
   "rangeId": "long",
-  "range": "Distancia",
+  "range": "Lejos",
   "basic": {
    "name": "Pluma de Aura",
    "icon": "aura-quill",
-   "description": "Una pluma rápida y de largo alcance: hasta 50% más de daño entre más lejos vuela.",
+   "description": "Una pluma rápida y de largo alcance: hasta 50% más de daño cuanto más lejos vuela.",
    "kind": "projectile",
    "damage": 8,
    "interval": 0.37
@@ -665,7 +665,7 @@
   "speed": 265,
   "dps": 19,
   "rangeId": "long",
-  "range": "Distancia",
+  "range": "Lejos",
   "basic": {
    "name": "Destello",
    "icon": "glint",
@@ -739,14 +739,14 @@
   "name": "Sunbara",
   "element": "Luz",
   "elementId": "light",
-  "role": "Soporte",
+  "role": "Apoyo",
   "description": "Un capibara que toma el sol con un yuzu brillante en la cabeza. Amigo de todos; cura a sus compañeros desde lejos.",
   "color": "#ffc26b",
   "health": 203,
   "speed": 240,
   "dps": 21,
   "rangeId": "long",
-  "range": "Distancia",
+  "range": "Lejos",
   "basic": {
    "name": "Semilla Solar",
    "icon": "sunseed",
@@ -826,7 +826,7 @@
   "speed": 255,
   "dps": 21,
   "rangeId": "long",
-  "range": "Distancia",
+  "range": "Lejos",
   "basic": {
    "name": "Dardo Mental",
    "icon": "mind-dart",
@@ -908,7 +908,7 @@
   "speed": 262,
   "dps": 34,
   "rangeId": "close",
-  "range": "Melee",
+  "range": "Cerca",
   "basic": {
    "name": "Mazazo",
    "icon": "mallet-bop",
@@ -989,7 +989,7 @@
   "speed": 222,
   "dps": 25,
   "rangeId": "close",
-  "range": "Melee",
+  "range": "Cerca",
   "basic": {
    "name": "Barrido Roca",
    "icon": "boulder-swipe",
@@ -1071,7 +1071,7 @@
   "speed": 232,
   "dps": 30,
   "rangeId": "close",
-  "range": "Melee",
+  "range": "Cerca",
   "basic": {
    "name": "Pompazo",
    "icon": "rump-bump",
@@ -1153,7 +1153,7 @@
   "speed": 260,
   "dps": 26,
   "rangeId": "long",
-  "range": "Distancia",
+  "range": "Lejos",
   "basic": {
    "name": "Fuego Fatuo",
    "icon": "lantern-wisp",
@@ -1234,7 +1234,7 @@
   "speed": 278,
   "dps": 36,
   "rangeId": "close",
-  "range": "Melee",
+  "range": "Cerca",
   "basic": {
    "name": "Latigazo Tentáculo",
    "icon": "tentacle-lash",
@@ -1273,7 +1273,7 @@
   "ultimate": {
    "name": "Agarre Kraken",
    "icon": "kraken-grasp",
-   "description": "Agarra al enemigo de enfrente y aviéntalo hacia donde apuntas. Más daño contra una pared; los enemigos donde cae reciben la mitad.",
+   "description": "Agarra al enemigo de enfrente y lánzalo hacia donde apuntas. Más daño contra una pared; los enemigos donde cae reciben la mitad.",
    "kind": "throw",
    "damage": 32,
    "cooldown": 20,
@@ -1315,7 +1315,7 @@
   "speed": 245,
   "dps": 33,
   "rangeId": "close",
-  "range": "Melee",
+  "range": "Cerca",
   "passive": "Placas de armadura",
   "basic": {
    "name": "Barrido de Escamas",
@@ -1397,7 +1397,7 @@
   "speed": 240,
   "dps": 30,
   "rangeId": "long",
-  "range": "Distancia",
+  "range": "Lejos",
   "passive": "Jardín de musgo",
   "basic": {
    "name": "Escupe Semillas",
@@ -1411,7 +1411,7 @@
    {
     "name": "Brote",
     "icon": "seedling",
-    "description": "Planta una semilla donde apuntas (hasta 3). El primer enemigo que la pise recibe daño y queda Enraizado, más entre más haya crecido.",
+    "description": "Planta una semilla donde apuntas (hasta 3). El primer enemigo que la pise recibe daño y queda Enraizado, más cuanto más haya crecido.",
     "kind": "seedling",
     "damage": 28,
     "cooldown": 5,

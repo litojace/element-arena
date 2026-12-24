@@ -18,7 +18,7 @@ import { span } from "./fx-timing";
  * The Goldmend Mythicals' effects (proposal, draft 4), drawn like the Void
  * Knights' (skin-fx.ts): on the rig's two Graphics layers (`g` in front,
  * `under` behind the fighter), never over the face, particles only within
- * the ambient budget (`ctx.ambient`: one or two fighters, none on Low). The
+ * the ambient budget (`ctx.ambient`: one or two fighters, only you on Low). The
  * core of every moment draws on every level, the particles only where the
  * budget allows (the skills' `fx.essential` / `fx.lavish` split, in the
  * rig's terms). One bold idea a moment (the lead's review, 12 Dec): thick,
