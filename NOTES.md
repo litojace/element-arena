@@ -185,7 +185,7 @@ Also after the approval, from claude/story-on-new-cast (f899194b6): on the grove
 
 ## The map trail: merge it with the PR
 
-The head for the PR is 540cf2b25 (e3e391934 until 24 Dec, 10 AM PT). Chapter 6's trail (`claude/story-trail-c6`, 89f6db111) is approved by the LEAD and is **not merged yet**: it goes in with the PR, after chapters 2 to 5, so chapter 3's newer trail comes in once. Take that branch's newest head then.
+The head for the PR is 46690a949 (540cf2b25 until 24 Dec, 1 PM PT). Chapter 6's trail (`claude/story-trail-c6`, 89f6db111) is approved by the LEAD and is **not merged yet**: it goes in with the PR, after chapters 2 to 5, so chapter 3's newer trail comes in once. Take that branch's newest head then.
 
 Checked on 89f6db111 in its own checkout (23 Dec): types pass; story-trail and story-map visual specs, 77 passed; story unit tests, 653 passed and 8 failed. The 8 are the known ones waiting on other chapters; the 3 story-trail-paint reds turn green with it.
 
@@ -288,9 +288,9 @@ From the LEAD (24 Dec), after chapter 7 and chapter 5 found the trap; measured h
    - `story/keeper-art/painted/lumiwick-0.webp`, `lumiwick.json`, `lumiwick.inputs.json`
 3. The other 30 files changed only inside merges are other sessions': 23 match a branch of theirs exactly, `scripts/sounds/measure-levels.spec.ts` is no longer in ours, and the six `c1-*.ts` word files hold no line that isn't on another branch. They stay as main has them.
 4. Settle the shared files by hand (the section above), then add the two "Previously" commits, the trail and the prizes.
-5. Before the push: `git diff --name-status origin/main` shows no `D`, and every `M` is on our list; run chapter 5's `silent-reverts.py` over the shared files and read each line it prints; compare our files with 540cf2b25 and explain each difference.
+5. Before the push: `git diff --name-status origin/main` shows no `D`, and every `M` is on our list; run chapter 5's `silent-reverts.py` over the shared files and read each line it prints; compare our files with 46690a949 and explain each difference.
 
-The list is of 540cf2b25. If the branch gets another commit, make it again.
+The list is of 46690a949. If the branch gets another commit, make it again.
 
 **Update, later on 24 Dec:** chapter 5's tools are mended for the gap above and live in `plan/tools/` on `claude/story-chapter-5-pictures` (95552ef9d; its README says how to run them). `own-only-merge.sh` now takes extra paths to keep: give it `plan/own-files.txt`. Before the push, also run `lost-lines.py`, which lists every line only our branch has, and read what it prints.
 
@@ -319,3 +319,9 @@ The LEAD's list from account 2's trial (`docs/story-all-trial-faults.md` on `cla
 **Not run:** the full comic specs. They run once on the PR's final head.
 
 **Approved by the LEAD (24 Dec, 9:54 AM PT):** 540cf2b25, the new ember included. The LEAD passes the calm-list patch to account 2. Don't merge main in before #1656 (chapter 1) is on it; the "Previously" page waits for chapter 5.
+
+## Two sounds off the faces (24 Dec), new head 46690a949
+
+From account 2's whole read (#320, comment 8045429845). `that-laugh`, "hah-hah-hah": x 74 to 64 and bottom 84 to 83. The 67 they proposed cleared the eyes but still grazed an arm at 667 by 1 px; 852x393, whose panel is shorter, needs 64. Measured every 50 ms of its life in six languages at 667, 844, 852 and 1440: it touches no figure or bubble (the nearest is 6 px, at 852).
+
+The same measurement over chapter 6's other sounds (English and Vietnamese) found one more: `soup-kitchen`, Puff's "pff" came up against Ladle's face on phones, so x 44 to 41, over Puff's own head; looked at in English, Vietnamese and Japanese. "fwmp" (the landing) and the grove's "pff" are clear to the eye: only their slanted boxes meet a corner. Pictures: `trial-faults/sounds-off-faces.webp`, `that-laugh-six-languages.webp`.
