@@ -48,7 +48,7 @@ const FEET = {
   /** The row behind, on the grass before the houses. */
   far: 26,
   /** The giants', on the grass behind the houses. */
-  giants: 36,
+  giants: 33,
 } as const;
 
 /** How tall one stands with their feet `bottom` up the painting: as they
@@ -103,12 +103,14 @@ const floats = (
 const KEEPERS: readonly ComicActor[] = [
   beyond("prismell", 20, 46),
   beyond("cragmuff", 33.4, 42),
-  beyond("snoozaku", 65.6, 42, { pose: "sit", facing: "left" }),
+  // (Low enough that its Zs stay under the caption on the smallest phone.)
+  beyond("snoozaku", 65.6, 39.2, { pose: "sit", facing: "left" }),
   floats("lumiwick", { x: 80.4, bottom: 67, height: 15 }, { layer: "far" }),
   // (Clear of Snoozaku's nightcap from every camera: it looked like its own.)
   floats("inkpurr", { x: 77, bottom: 63, height: 14 }),
-  // The string of lights hangs between them.
-  floats("crackle", { x: 41.4, bottom: 46, height: 13 }, { facing: "right" }),
+  // The string of lights hangs between them (Crackle's end clear of
+  // Cragmuff's nose).
+  floats("crackle", { x: 38.8, bottom: 42, height: 13 }, { facing: "right" }),
   floats("fizz", { x: 64, bottom: 46, height: 13 }, { facing: "right" }),
   // In the pond, its water in front of it (THE_POND).
   floats(
@@ -155,6 +157,7 @@ const onTheBench = (who: CharacterId, aside: number): ComicActor => ({
 const AT_THE_EDGE: readonly ComicActor[] = [
   {
     who: "you",
+    tag: true,
     pose: "sit",
     facing: "right",
     mood: "happy",
@@ -188,11 +191,14 @@ const SCENE = {
 } satisfies Partial<ComicPanel>;
 /**
  * The same by the bench: near enough that every giant is out of the picture,
- * past its top, and those up in the air with them.
+ * past its top, and those up in the air with them. You are at its edge, your
+ * name past it: no name here.
  */
 const BY_THE_BENCH = {
   ...SCENE,
-  actors: EVERYBODY.filter(({ spot }) => spot.bottom < FEET.giants),
+  actors: EVERYBODY.filter(({ spot }) => spot.bottom < FEET.giants).map(
+    (actor) => ({ ...actor, tag: false }),
+  ),
 };
 
 const eightJets: ComicPanel = {

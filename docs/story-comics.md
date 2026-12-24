@@ -309,6 +309,7 @@ fade on as the panel plays; `slipped: 0.5` has them halfway down the nose,
 A champion seen from behind shows the ends of its arms at the edges of its
 head; a pet shows none. A Keeper's guest rig that wears a pair answers
 `glassesOn()`.
+
 ## Where the cast stands
 
 Feet in one row share one line; a row behind is at least 4 % higher, and
@@ -388,6 +389,10 @@ story's own name on its last page.
   yourself.
 - **"You" with its name** stands at `bottom: 13` or higher, and needs room
   under its feet where the camera comes to rest (`story-comic-cast.test.ts`).
+- **Your own champion can be in the cast too**, and then a panel shows it
+  twice: a choice (24 Dec), in every chapter, not a fault. Where the two stand
+  side by side and nothing else says which is you, give "you" its name
+  (`tag`), as at the finale's fountain.
 
 ## Things that come and go
 
