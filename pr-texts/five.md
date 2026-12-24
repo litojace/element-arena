@@ -2,7 +2,7 @@
 
 The finishes of chapters 3 to 7, on the slot from the PR before this one. The owner approved all five on 22 Dec, picture and sound, as in [`five-finishes.mp4`](https://github.com/litojace/element-arena/tree/claude/knockout-finishes-pictures/five-moving) (passed on by the coordinating session).
 
-**Story mode stays off, so nobody can see, own or equip one yet.** Their chapters aren't written: each adds one line to its 24-star chest (the table in `docs/knockout-finishes.md`).
+**Story mode stays off, so nobody can see, own or equip one yet.** Chapters 3 to 7 aren't on main: each adds one line to its 24-star chest (the table in `docs/knockout-finishes.md`).
 
 ## What changes
 
@@ -19,7 +19,9 @@ The finishes of chapters 3 to 7, on the slot from the PR before this one. The ow
 - **Since the approval,** one small repair: a moon's shading no longer spills into its hollow, which showed as specks on dark. In a fight it looks the same (`moon-before-after.png`).
 - **Sounds:** recordings with their licenses in `sounds/CREDITS.md`.
 
-**A music fix, as its own commit:** at launch, a duel's song could push out a raid's or the Spire's song already asked for, which the loading screen would then load again. Found by a unit test, not in play. Its test fails without the fix.
+## While Apple reviews 1.1
+
+**Apps 1.0 and 1.1 (build 584) keep working:** this adds five inactive rows and changes no table, function or message; the server sends nothing it didn't send after the PR before this one, whose old-app tests cover it. Nothing here touches the Founder card, its API or purchases.
 
 ## To repaint
 
@@ -27,7 +29,7 @@ When the bosses' new look is approved, three small drawings that live in the fin
 
 ## Migration
 
-`20261222190000_five_knockout_finishes.sql` adds the five rows, inactive at price 0. A file of its own, because the first two finishes' migration will have run by then. Run twice on an empty database without harm.
+`20261224190000_five_knockout_finishes.sql` adds the five rows, inactive at price 0. A file of its own, because the first two finishes' migration will have run by then. Run twice on an empty database without harm.
 
 ## Design check
 
@@ -40,9 +42,9 @@ When the bosses' new look is approved, three small drawings that live in the fin
 
 ## Checks
 
-- On b1a21d9 (main with 1.1, 5ba73a27, merged in): unit and integration, 8,633 passed, 1 skipped; both migrations run twice, alone and with every other open branch's.
-- On e690297, the same code before the first migration's new number: 196 visual tests passed (finishes, Wardrobe, Shop previews, story, round ends, `match-nothing-loads`, `effect-budget`).
-- On 769c83f (main at 017f681): `match-nothing-loads`, `finish-sounds`, `knockout-finish`, `knockout-pause`, `round-end-camera`, the Wardrobe and every story screen: 221 passed, 1 failed: `knockout-pause` at 852x393, the test clock's flaw that #1594 mends. `effect-budget` with `knockout-finish` again: 15 passed.
+- **Unit and integration,** on main 7843e678 with the first two merged in (head 3ec3c9cd): 10,370 passed, 1 skipped.
+- **Visual, locally,** one merge earlier (head 90f53155, main 470464ea): 14 spec files, 144 passed, none failed. They cover the finishes and their sounds, `match-nothing-loads`, `effect-budget`, round ends, the Wardrobe, prize cards, the Reveal, Low graphics.
+- **On the new fight shadow (#1616):** all seven filmed again and looked at up close, full show and small version.
 
 **Lane: FULL** (a migration, the battle, shared rules, more than 25 files): merges on a green whole run with no main-red issue open. Then watch main and the migration's run.
 
