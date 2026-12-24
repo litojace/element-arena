@@ -295,6 +295,8 @@ export interface LotlCue {
   rise: number;
   /** 0–1 under the water while diving (before only its shadow shows). */
   dive?: number;
+  /** A redesign's with Reduce motion: it stays still and fades (0–1) as it dives and comes up. */
+  seen?: number;
   /** 0–1 sunk after dying. */
   deathSink: number;
   /** Seconds since a new phase began, large when long past. */
@@ -325,6 +327,8 @@ export interface LotlPose {
   exposed: number;
   stars: number;
   alpha: number;
+  /** A redesign's, going under or coming up (0–1): what is under fades with its depth. */
+  sunk?: number;
   /** Seconds, for the gills' wave and the bob. */
   clock: number;
   /** A redesign's anger: how far in its chapter's look is, and whether it stirs (0–1). */
@@ -718,6 +722,8 @@ export interface LotlPlacement {
    * water over its part (head, body or tail) turns opaque. Unset: not cut.
    */
   cut?: number;
+  /** Going under: from `cut` it fades out into the water over this far, not cut off. */
+  fade?: number;
   /** Seen through this color besides the rig's own: a far piece in shade. */
   shade?: number;
 }
@@ -760,6 +766,8 @@ const asDrawn = (m: M): M => {
 // ── the waterline ──
 /** The water's surface in the rig's frame (y, just below the origin). */
 const WATER_LINE = -7;
+/** Going under, how far down it can still be made out in the water. */
+const MURK = 44;
 /** How far below the water a gill held out over it may reach. */
 const OVER_WATER = 60;
 const RING_N = 18;
@@ -789,6 +797,8 @@ interface Section {
   bry: number;
   /** The image cut: under this the veil is opaque. */
   cut: number;
+  /** Where its near side meets the water. */
+  line: number;
 }
 /** A part's waterline; "above" the water; or, all under, the water's height at its centre. */
 type Cut = Section | "above" | number;
@@ -867,6 +877,7 @@ function section(
     brx: (x1 - x0) / 2,
     bry,
     cut: Math.max(bottom, (y0 + y1) / 2) + 0.8 * depth,
+    line: (y0 + 3 * y1) / 4,
   };
 }
 /** Is a point of the water plane inside this part (hidden in it)? */
@@ -879,8 +890,12 @@ function inside(s: Section, X: number, Z: number, k = 1) {
     w = (dx * sn + dz * c) / s.az;
   return u * u + w * w < k * k;
 }
-const cutOf = (s: Cut) =>
-  s === "above" ? undefined : typeof s === "number" ? s : s.cut;
+const cutOf = (s: Cut, sunk: number) =>
+  s === "above"
+    ? undefined
+    : typeof s === "number"
+      ? s
+      : lerp(s.cut, s.line, sunk);
 const hash = (n: number) => {
   const x = Math.sin(n * 12.9898) * 43758.5453;
   return x - Math.floor(x);
@@ -913,7 +928,8 @@ function oneBoss(
   if (F.m) root = mul(root, S(-1, 1));
   if (P.brot) root = mul(root, R(P.brot));
   const items: { z: number; f: () => void }[] = [];
-  const a0 = alpha * P.alpha;
+  const a0 = alpha * P.alpha,
+    sunk = (build.temper && P.sunk) || 0;
   const put = (
     key: string,
     piece: string,
@@ -924,6 +940,7 @@ function oneBoss(
   ) => {
     const p = place(pre + key, piece, m, a0 * seen, cut);
     if (shade !== undefined) p.shade = shade;
+    if (sunk > 0 && cut !== undefined) p.fade = MURK * sunk;
     out.push(p);
   };
   const tail = P.tail === "rest" && v >= 3 ? "restB" : P.tail;
@@ -1009,8 +1026,8 @@ function oneBoss(
       ];
     if (P.h < -60) contacts = [];
   }
-  const bodyCut = cutOf(body),
-    headCut = cutOf(head);
+  const bodyCut = cutOf(body, sunk),
+    headCut = cutOf(head, sunk);
   // A gill held out over the water shows whole until a dive takes it under.
   const overCut =
     headCut === undefined
@@ -1190,7 +1207,7 @@ function oneBoss(
       // …and it melts away as its root goes down.
       seen =
         g.over && cut !== undefined
-          ? Math.min(1, Math.max(0, (cut - m[5]) / 24))
+          ? Math.max(sunk, Math.min(1, Math.max(0, (cut - m[5]) / 24)))
           : 1;
     if (lit < 1) put(`gill${side}${i}`, piece, m, cut, seen, g.shade);
     if (lit > 0)

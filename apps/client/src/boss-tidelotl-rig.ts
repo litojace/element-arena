@@ -46,7 +46,8 @@ import {
 } from "./boss-redesign/kit/page";
 import { withCells, type Splits } from "./boss-redesign/kit/split";
 import { bossRedesignOf } from "./boss-redesign/registry";
-import { cropAt } from "./boss-redesign/tidelotl/waterline";
+import { standIn } from "./boss-redesign/stand-in/silhouette";
+import { dip, throughWater } from "./boss-redesign/tidelotl/waterline";
 
 const MAIN = "lotl-main",
   SKIN = "lotl-skin";
@@ -607,7 +608,7 @@ export function paintTidelotl(g: Phaser.GameObjects.Graphics, o: TidelotlLook) {
   };
   const seen = new Set<string>();
   let order = 0;
-  for (const p of withCells(all, sheet.splits)) {
+  for (const p of throughWater(withCells(all, sheet.splits))) {
     const found = sheet.find(p.piece);
     if (!found) continue;
     const { key, slot } = found;
@@ -636,7 +637,7 @@ export function paintTidelotl(g: Phaser.GameObjects.Graphics, o: TidelotlLook) {
           : through(tintOf(p.piece), p.shade),
       );
     if (build) {
-      cropAt(img, p.cut);
+      dip(img, p);
       continue;
     }
     // in the water: keep only what is above the depth where the water turns opaque
@@ -674,6 +675,15 @@ export function paintTidelotl(g: Phaser.GameObjects.Graphics, o: TidelotlLook) {
   const at = (p: { x: number; y: number }) => ({ x: o.x + p.x, y: o.y + p.y });
   const head = at(layout.head),
     mouth = at(layout.mouth);
+  if (build)
+    standIn(rig.root, designPage(look)!.key, {
+      boss: "tidewyrm",
+      x: o.x,
+      y: o.y,
+      core: pearl,
+      facing: Math.round(facing) % 8,
+      alpha: P.alpha,
+    });
   noteBossAnchors(scene, "tidewyrm", {
     head,
     core: pearl,
