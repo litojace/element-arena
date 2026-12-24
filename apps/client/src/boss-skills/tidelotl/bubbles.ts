@@ -35,7 +35,7 @@ function float(
   radius: number,
   alpha: number,
   seed: number,
-  under = false,
+  { under = false, depth }: { under?: boolean; depth?: number } = {},
 ) {
   const swing = stage.sway * 5 + seed;
   stage.put(
@@ -49,6 +49,7 @@ function float(
       alpha,
       clear: true,
       under,
+      depth,
     },
   );
 }
@@ -59,6 +60,11 @@ export function gatherWarning(stage: Stage, w: RaidWarning) {
     u = clamp((stage.time - start) / Math.max(0.1, w.at - start)),
     mouth = mouthOf(stage),
     ground = stage.boss.y + 1,
+    away = !!tidelotlPoints(stage.fx.scene)?.away,
+    // Over its face, or behind its head.
+    deep = { depth: away ? stage.behindBoss() : stage.beforeBoss() },
+    // They come in from the side its head leaves open, never over its eyes.
+    side = away ? -1 : 1,
     count = stage.low ? 4 : 9;
   for (let i = 0; i < count; i++) {
     const at = u * 2.4 + i / count,
@@ -71,14 +77,15 @@ export function gatherWarning(stage: Stage, w: RaidWarning) {
       "bubble",
       mouth.x + Math.cos(a + life) * far,
       ground,
-      ground - mouth.y - Math.sin(a + life) * far * 0.8,
+      ground - mouth.y - side * Math.abs(Math.sin(a + life)) * far * 0.8,
       3 + 5 * hash(s + 2) * (1 - life * 0.5),
       smooth(life / 0.2) * smooth((1 - life) / 0.15) * smooth(u / 0.1),
       s,
+      deep,
     );
   }
   const big = 5 + 14 * smooth(u);
-  float(stage, "bubble", mouth.x, ground, ground - mouth.y, big, u, w.id);
+  float(stage, "bubble", mouth.x, ground, ground - mouth.y, big, u, w.id, deep);
 }
 /** It blows: a puff of spray leaves the mouth along the aim. */
 export function drawBlow(stage: Stage, hit: Landing<{ x: number; y: number }>) {
@@ -199,7 +206,7 @@ export function drawBubbles(stage: Stage, now: readonly Thing[]) {
         (b.radius + 1) * swell,
         1,
         seed,
-        isSmall(b),
+        { under: isSmall(b) },
       );
     }
   for (const p of raid.prisons ?? []) {

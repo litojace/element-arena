@@ -1,4 +1,5 @@
 import { bossSkillsOf } from "./boss-skills/switch";
+import { FACING } from "./boss-tidelotl";
 import { paintTidelotl } from "./boss-tidelotl-rig";
 import { fxFor } from "./fx-engine";
 import { noteTidelotl } from "./tidelotl-attack-fx";
@@ -89,6 +90,8 @@ class TideMotion {
 }
 const motions = new WeakMap<G, TideMotion>();
 
+/** Of its drawn views (FACING), its side; every later one shows its back. */
+const SIDE_VIEW = 2;
 const progressOf = (w: RaidWarning, now: number) =>
   w.startedAt === undefined
     ? 1
@@ -1100,7 +1103,11 @@ export function drawTidewyrm(
       !islands.some((i) => Math.hypot(x - i.x, y - i.y) < i.radius),
   });
   if (head) {
-    noteTidelotl(g.scene, { mouth: head.mouth, head: head.head });
+    noteTidelotl(g.scene, {
+      mouth: head.mouth,
+      head: head.head,
+      away: FACING[head.facing].v > SIDE_VIEW,
+    });
     // Ascendant Tidelotl's own aura: abyssal light and rising motes.
     if (r.variant === "ascendant" && !dead)
       paintAscendantTideAura(g, boss.x, boss.y, head.top, t, r.phase, reduced);

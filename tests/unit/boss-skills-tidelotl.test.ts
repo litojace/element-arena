@@ -1,9 +1,11 @@
 import { expect, it } from "vitest";
 import {
+  gatherWarning,
   standsAt,
   swellOf,
 } from "../../apps/client/src/boss-skills/tidelotl/bubbles";
 import { drawSurfacing } from "../../apps/client/src/boss-skills/tidelotl/surface";
+import { noteTidelotl } from "../../apps/client/src/tidelotl-attack-fx";
 import { TIDEWYRM } from "../../packages/shared/src/raid";
 import { cast, pictured } from "./boss-skills-stage";
 
@@ -100,4 +102,39 @@ it("the dive's column sinks and thins on Low, and is never cut off at its height
       (seen[i - 1].alpha ?? 1) - (seen[i].alpha ?? 1),
       `frame ${i}`,
     ).toBeLessThan(0.25);
+});
+
+it("swells its bubble over its face, and behind its head when it looks away", () => {
+  const gathered = (away: boolean) => {
+    const mouth = { x: 770, y: 420 };
+    let over = 0;
+    const placed = pictured(false, { boss: "tidewyrm" }, (stage) => {
+      noteTidelotl(stage.fx.scene, { mouth, head: { x: 800, y: 400 }, away });
+      over = stage.beforeBoss();
+      gatherWarning(stage, {
+        id: 3,
+        kind: "bubbles",
+        startedAt: 9.2,
+        at: 10.1,
+      } as never);
+    });
+    expect(placed.length).toBeGreaterThan(1);
+    return {
+      depths: placed.map((p) => p.depth!),
+      highest: Math.min(...placed.map((p) => p.y)),
+      lowest: Math.max(...placed.map((p) => p.y)),
+      over,
+    };
+  };
+  const facing = gathered(false);
+  for (const depth of facing.depths)
+    expect(depth).toBeGreaterThanOrEqual(facing.over);
+  // None of them drifts up over its eyes.
+  expect(facing.highest).toBeGreaterThanOrEqual(420);
+  const away = gathered(true);
+  // Of its pictures each lies a hair over the last: still under its body.
+  for (const depth of away.depths)
+    expect(depth).toBeLessThan(away.over - 0.0009);
+  // And there they come from over its head, where they are seen.
+  expect(away.lowest).toBeLessThanOrEqual(420);
 });

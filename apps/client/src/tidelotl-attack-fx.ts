@@ -31,6 +31,8 @@ export interface LotlPoints {
   /** In the boss layer's coordinates. */
   mouth: { x: number; y: number };
   head: { x: number; y: number };
+  /** Its back is to the camera: its mouth is on the far side of its head. */
+  away: boolean;
 }
 const points = new WeakMap<Phaser.Scene, LotlPoints>();
 /** The rig's latest mouth and head (raid-tidewyrm-art.ts records them each frame). */

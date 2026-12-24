@@ -549,6 +549,8 @@ export function paintTidelotl(g: Phaser.GameObjects.Graphics, o: TidelotlLook) {
     top: { x: o.x + layout.top.x, y: o.y + layout.top.y },
     pearl,
     mouth: { x: o.x + layout.mouth.x, y: o.y + layout.mouth.y },
+    /** Which of its eight facings it is drawn in (FACING, boss-tidelotl.ts). */
+    facing: shown,
   };
 }
 
