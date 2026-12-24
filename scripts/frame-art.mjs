@@ -1,6 +1,7 @@
 import { writeFileSync } from "node:fs";
 import { frameFiles } from "./frame-files.mjs";
 import { founderCrest, founderRing } from "./founder-frame-art.mjs";
+import { braceletCrest, braceletRing } from "./party-frame-art.mjs";
 import { stonewoolCrest, stonewoolRing } from "./story-frame-art.mjs";
 // Generates apps/client/src/collection-frames.css: the Candy, Garden,
 // Festival and Winter portrait frames, drawn as SVG files in
@@ -723,6 +724,8 @@ const out = {
   founderCrest: pictures.url("founder-crest", founderCrest()),
   stonewoolRing: pictures.url("stonewool-ring", stonewoolRing()),
   stonewoolCrest: pictures.url("stonewool-crest", stonewoolCrest()),
+  bestiesRing: pictures.url("besties-ring", braceletRing()),
+  bestiesCrest: pictures.url("besties-crest", braceletCrest()),
 };
 
 const a = out;
@@ -749,7 +752,8 @@ const css = `/* Collection portrait frames (Candy, Garden, Festival, Winter, Sea
     [data-cosmetic="crown-frame"],
     [data-cosmetic="weekend-cup-frame"],
     [data-cosmetic="founder-frame"],
-    [data-cosmetic="stonewool-frame"]
+    [data-cosmetic="stonewool-frame"],
+    [data-cosmetic="besties-frame"]
   ) {
   box-shadow: none;
 }
@@ -768,7 +772,8 @@ const css = `/* Collection portrait frames (Candy, Garden, Festival, Winter, Sea
     [data-cosmetic="crown-frame"],
     [data-cosmetic="weekend-cup-frame"],
     [data-cosmetic="founder-frame"],
-    [data-cosmetic="stonewool-frame"]
+    [data-cosmetic="stonewool-frame"],
+    [data-cosmetic="besties-frame"]
   )::before {
   content: "";
   position: absolute;
@@ -792,7 +797,8 @@ const css = `/* Collection portrait frames (Candy, Garden, Festival, Winter, Sea
     [data-cosmetic="crown-frame"],
     [data-cosmetic="weekend-cup-frame"],
     [data-cosmetic="founder-frame"],
-    [data-cosmetic="stonewool-frame"]
+    [data-cosmetic="stonewool-frame"],
+    [data-cosmetic="besties-frame"]
   )::after {
   content: "";
   position: absolute;
@@ -1064,6 +1070,24 @@ const css = `/* Collection portrait frames (Candy, Garden, Festival, Winter, Sea
 }
 .raid-cosmetic-preview[data-cosmetic="stonewool-frame"] {
   --frame-glow: #ffb43aaa;
+}
+
+/* Besties (wins with a friend on 7 days, never sold; docs/party-wins.md): a
+   woven friendship bracelet with gold beads, two charms cheek to cheek on
+   top. Still, like every frame. Epic: its rarity edge is the tier's own. */
+.raid-cosmetic-preview[data-cosmetic="besties-frame"]::before {
+  background-image: ${a.bestiesRing};
+}
+.raid-cosmetic-preview[data-cosmetic="besties-frame"]::after {
+  top: -32%;
+  left: 50%;
+  width: 50%;
+  height: 43.3%;
+  transform: translateX(-50%);
+  background-image: ${a.bestiesCrest};
+}
+.raid-cosmetic-preview[data-cosmetic="besties-frame"] {
+  --frame-glow: #5eead4aa;
 }
 
 /* ---- The Look sets added on 25 Nov 2026 (docs/shop-new-items.md) ----

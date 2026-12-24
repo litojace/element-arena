@@ -210,6 +210,9 @@ export function sceneRoom(action: string, look: { entrance?: string | null; vict
 }
 /** Whether a finale is a scene of its own, without the shared sparkles. */
 export const hasOwnFinale = (id: string | undefined | null) => !!id && id in SIGNATURE_VICTORIES;
+/** How long an entrance's or a victory's drawn scene takes (s); 0 for one of particles only. */
+export const sceneSeconds = (id: string | undefined | null) =>
+  (DRAWN_ENTRANCES[id ?? ""] ?? SIGNATURE_VICTORIES[id ?? ""])?.length ?? 0;
 /** Draw an entrance's drawn part. False when it has none or has played. */
 export function drawCollectionEntrance(under: G, id: string, x: number, y: number, sc: number, t: number, front?: G, flat?: number, plain = false) {
   const drawn = DRAWN_ENTRANCES[id];
