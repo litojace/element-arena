@@ -1,6 +1,7 @@
 import { LEAST_FLAT, type AuraStage, type DrawAura } from "./aura-kit";
 import { drawAstral } from "./astral";
 import { drawCrystal } from "./crystal";
+import { drawEighthNote } from "./eighth-note";
 import { drawEmber } from "./ember";
 import { drawFirefly } from "./firefly";
 import { drawGear } from "./gear";
@@ -79,6 +80,11 @@ export const EARNED_AURAS: Record<string, DrawnAura> = {
   "spark-aura": { draw: drawSpark, card: { side: 63, up: 46, down: 30 } },
   nightmote: { draw: drawNightmote, card: { side: 68, up: 35, down: 29 } },
   "solar-aura": { draw: drawSolar, card: { side: 69, up: 48, down: 28 } },
+  // The story's finale (docs/story-rewards.md).
+  "eighth-note-aura": {
+    draw: drawEighthNote,
+    card: { side: 69, up: 50, down: 30 },
+  },
   "season-aurora-aura": {
     draw: drawSeasonAurora,
     card: { side: 63, up: 41, down: 29 },

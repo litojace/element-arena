@@ -14,6 +14,7 @@
 import type { CharacterId } from "@arena/shared";
 import type { StoryStageId } from "../../../../../packages/shared/src/story/types";
 import type { MessageKey } from "../../i18n";
+import { FINALE_OPENINGS } from "./finale-openings";
 
 export interface OpeningLine {
   who: CharacterId;
@@ -56,6 +57,7 @@ export const STAGE_OPENINGS: Readonly<
       { who: "duskveil", line: "story.ch3.opening.tussle" },
     ],
   },
+  ...FINALE_OPENINGS,
 };
 
 const SHADOPUS_TWICE: OpeningLine = {

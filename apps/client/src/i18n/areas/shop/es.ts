@@ -1115,6 +1115,9 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-sproutling-fairy": "Anillo de Hadas",
   "shop.pet.pet-sproutling-fairy.text":
     "Baila en un círculo de hojas que caen.",
+  "shop.pet.pet-sproutling-first-note": "Primera Nota",
+  "shop.pet.pet-sproutling-first-note.text":
+    "Cuernos de ramita, abrigo de hojas nuevas y una melodía pegada en la cabeza.",
   "shop.pet.pet-sproutling-firefly": "Noche de Luciérnagas",
   "shop.pet.pet-sproutling-firefly.text":
     "Brilla suavecito después del atardecer.",
@@ -1276,6 +1279,13 @@ const lines: Lines<typeof shop> = {
   "shop.reward.trails-end-entrance": "Entrada Fin del Sendero",
   "shop.reward.trails-end-entrance.text":
     "Una roca cae de golpe, se abre llena de lana esponjosa y suelta chispas de ámbar. Todas las estrellas del Valle Lanapiedra, y se nota",
+  "shop.title.eighth-note": "Octava Nota",
+  "shop.reward.eighth-note-aura": "Aura Octava Nota",
+  "shop.reward.eighth-note-aura.text":
+    "Una corona de raíz donde siete brotes cantan la escala y a la octava nota ya le salió una hoja. Termina la historia y crecerá a tu alrededor",
+  "shop.reward.octave-entrance": "Entrada Octava",
+  "shop.reward.octave-entrance.text":
+    "Ocho tocones suben como escalones, una semilla los salta nota a nota y el último echa un brote. Termina la historia y te recibirá con música",
   "shop.title.weekend-champion": "Campeón del Finde",
   "shop.title.newbie": "Novato",
   "shop.title.pupil": "Aprendiz",

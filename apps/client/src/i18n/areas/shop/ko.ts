@@ -1051,6 +1051,9 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-sproutling-lotus.text": "있지도 않은 연못 위에 떠 있어요.",
   "shop.pet.pet-sproutling-fairy": "요정의 고리",
   "shop.pet.pet-sproutling-fairy.text": "낙엽 고리 안에서 춤춰요.",
+  "shop.pet.pet-sproutling-first-note": "첫 음",
+  "shop.pet.pet-sproutling-first-note.text":
+    "나뭇가지 뿔에 새잎 코트, 머릿속엔 맴도는 멜로디 하나.",
   "shop.pet.pet-sproutling-firefly": "반딧불 밤",
   "shop.pet.pet-sproutling-firefly.text": "해가 지면 은은하게 빛나요.",
   "shop.pet.pet-sproutling-grove": "태고의 숲",
@@ -1192,6 +1195,13 @@ const lines: Lines<typeof shop> = {
   "shop.reward.trails-end-entrance": "오솔길 끝 등장",
   "shop.reward.trails-end-entrance.text":
     "바위가 쿵 떨어져 쩍 갈라지면 복슬복슬한 양털이 가득, 호박빛 불꽃이 흩어져요. 돌양털 골짜기의 별을 전부 모은 증거",
+  "shop.title.eighth-note": "여덟 번째 음",
+  "shop.reward.eighth-note-aura": "여덟 번째 음 오라",
+  "shop.reward.eighth-note-aura.text":
+    "뿌리 고리 위에서 꽃봉오리 일곱이 음계를 노래하고, 여덟 번째 음엔 잎이 돋았어요. 스토리를 끝내면 내 발밑에 자라나요",
+  "shop.reward.octave-entrance": "옥타브 등장",
+  "shop.reward.octave-entrance.text":
+    "그루터기 여덟 개가 계단처럼 솟고, 씨앗이 한 음씩 폴짝폴짝 오르다 마지막에서 싹을 틔워요. 스토리를 끝내면 음악과 함께 등장해요",
   "shop.title.weekend-champion": "주말 챔피언",
   "shop.title.newbie": "뉴비",
   "shop.title.pupil": "견습생",

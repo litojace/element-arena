@@ -1067,6 +1067,9 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-sproutling-lotus.text": "ありもしない池に浮かんでる。",
   "shop.pet.pet-sproutling-fairy": "妖精の輪",
   "shop.pet.pet-sproutling-fairy.text": "落ち葉の輪の中で踊る。",
+  "shop.pet.pet-sproutling-first-note": "はじめての音",
+  "shop.pet.pet-sproutling-first-note.text":
+    "小枝のツノに若葉のコート、頭の中ではずっと同じメロディ。",
   "shop.pet.pet-sproutling-firefly": "ホタルの夜",
   "shop.pet.pet-sproutling-firefly.text": "日が暮れるとやさしく光る。",
   "shop.pet.pet-sproutling-grove": "古の森",
@@ -1212,6 +1215,13 @@ const lines: Lines<typeof shop> = {
   "shop.reward.trails-end-entrance": "小道の果て登場",
   "shop.reward.trails-end-entrance.text":
     "岩がドスンと落ちて割れ、もふもふの羊毛が山ほど現れ、琥珀の火花が散る。ストーンウール谷のスターを全部集めた証",
+  "shop.title.eighth-note": "八つ目の音",
+  "shop.reward.eighth-note-aura": "八つ目の音オーラ",
+  "shop.reward.eighth-note-aura.text":
+    "根っこの輪で七つのつぼみが音階を歌い、八つ目の音には葉っぱがぴょこん。ストーリーをクリアすると足もとに育つよ",
+  "shop.reward.octave-entrance": "オクターブ登場",
+  "shop.reward.octave-entrance.text":
+    "八つの切り株が階段みたいにせり上がり、種が一音ずつ跳ねて、最後のひとつで芽を出す。ストーリーをクリアすると、音楽つきで登場できるよ",
   "shop.title.weekend-champion": "週末チャンピオン",
   "shop.title.newbie": "ルーキー",
   "shop.title.pupil": "見習い",

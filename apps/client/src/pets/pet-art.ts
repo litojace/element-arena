@@ -9,6 +9,7 @@
  * species and sit on its own anchors (the head's top, the neck, the back
  * or the shell).
  */
+import { leafCoat, twigFork, firstNoteBoxes } from "./first-note";
 import { outlined, PET_LINE_MAX } from "../art-outline";
 import { dark, hex, light, mix } from "./pet-colour";
 // The battle reads it from here (pet-follow.ts).
@@ -665,6 +666,7 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
       front: `<g stroke="${p.line}" stroke-width=".6">${parts.join("")}</g>`,
     };
   },
+  "twig-fork": (p, { head: h }) => ({ front: twigFork(p, h) }),
   "acorn-cap": (p, { head: h }) => ({
     front:
       `<path d="M${h.x - 15} ${h.y + 6} C ${h.x - 15} ${h.y - 8} ${h.x + 15} ${h.y - 8} ${h.x + 15} ${h.y + 6} Q ${h.x} ${h.y + 10} ${h.x - 15} ${h.y + 6} Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.6"/>` +
@@ -1127,6 +1129,7 @@ const HELMS: ReadonlySet<PetAccessory> = new Set<PetAccessory>([
   "paladin-helm",
 ]);
 const ACC_KIND: Record<PetAccessory, AccKind> = {
+  "twig-fork": "head",
   "flower-crown": "head",
   "acorn-cap": "head",
   "mushroom-cap": "head",
@@ -1635,8 +1638,8 @@ export const PARTICLE_RISE = { below: 6, above: 16, half: 7.8 } as const;
 const spotsBy = new Map<string, readonly (readonly [number, number])[]>();
 /**
  * What a skin's particles keep clear of in a view (art units): its face
- * (petFaceBox), and a Legendary's own piece standing out round it
- * (legend/index.ts legendBox).
+ * (petFaceBox), a Legendary's own piece standing out round it
+ * (legend/index.ts legendBox), and First Note's twigs and coat.
  */
 export function petKeepClear(skin: PetSkin, view: PetView) {
   const boxes: { x0: number; x1: number; y0: number; y1: number }[] = [];
@@ -1646,7 +1649,12 @@ export function petKeepClear(skin: PetSkin, view: PetView) {
   const piece =
     skin.legend &&
     legendBox(skin.legend.piece, view, SHAPES[skin.species][view].head);
-  if (piece) boxes.push({ ...piece, y0: piece.y0 + drop, y1: piece.y1 + drop });
+  const twigs =
+    skin.accessory === "twig-fork"
+      ? firstNoteBoxes(SHAPES[skin.species][view].head)
+      : [];
+  for (const box of [piece, ...twigs])
+    if (box) boxes.push({ ...box, y0: box.y0 + drop, y1: box.y1 + drop });
   return boxes;
 }
 /**
@@ -2184,7 +2192,10 @@ const ON_TOP: Partial<
     >
   >
 > = {
-  sproutling: { stars: (p, view) => ["top", leafStars(p, view)] },
+  sproutling: {
+    stars: (p, view) => ["top", leafStars(p, view)],
+    "leaf-coat": (p, view) => ["body", leafCoat(p, view)],
+  },
   shellkin: { moss: (p, view) => ["body", mossGarden(p, view)] },
   quillpup: {
     moss: (p, view) => [

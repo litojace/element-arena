@@ -27,7 +27,7 @@ import type {
 } from "./types.js";
 
 /** The story content this build carries (the newest `since` in the catalog). */
-export const STORY_CONTENT = 7;
+export const STORY_CONTENT = 8;
 /** The query parameter an app names its content version in. */
 export const STORY_CONTENT_PARAM = "content";
 

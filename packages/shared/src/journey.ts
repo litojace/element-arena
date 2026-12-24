@@ -425,7 +425,31 @@ export const STORY_ENTRANCE = rewardItem(
   "#f6eedb",
   "#ffb43a",
 );
-export const STORY_ITEMS = [STORY_FRAME, STORY_ENTRANCE];
+/** The finale's two, the story's only Mythical pieces (docs/story-rewards.md). */
+export const FINALE_AURA = rewardItem(
+  "eighth-note-aura",
+  "Eighth Note aura",
+  "aura",
+  "A wreath of root where seven buds sing up the scale, and the eighth note has sprouted a leaf. Finish the story, and it grows round you",
+  "#7fcf6a",
+  "#d9f7c4",
+);
+export const FINALE_ENTRANCE = rewardItem(
+  "octave-entrance",
+  "Octave entrance",
+  "entrance",
+  "Eight tree stumps rise like stairs, a seed hops up them note by note, and the last one sprouts. Finish the story, and it plays you in",
+  "#7fcf6a",
+  "#d9f7c4",
+);
+/** The title for finishing the story: a row of arena_titles in the aura's green. */
+export const FINALE_TITLE = "Eighth Note";
+export const STORY_ITEMS = [
+  STORY_FRAME,
+  STORY_ENTRANCE,
+  FINALE_AURA,
+  FINALE_ENTRANCE,
+];
 /** Every reward-only item: the Journey's, the collection frames, the Cup's, the Founder pack's and Story mode's. */
 export const REWARD_ITEMS: JourneyItem[] = [
   ...JOURNEY_ITEMS,

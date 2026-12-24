@@ -5,6 +5,7 @@ import {
   PET_MAX_DAYS,
   PET_PLANS,
   PET_SKINS,
+  STORY_PET_SKINS,
   PET_SKIN_PRICES,
   PET_SPECIES_IDS,
   PET_TRIAL_HOURS,
@@ -80,14 +81,15 @@ describe("pets", () => {
     await as(player);
     expect(rules).toEqual([PET_MAX_DAYS, PET_TRIAL_HOURS]);
     expect(skins).toEqual(
-      [...PET_SKINS]
+      // Story mode's looks have their row too, but aren't for sale.
+      [...PET_SKINS, ...STORY_PET_SKINS]
         .sort((a, b) => (a.id < b.id ? -1 : 1))
         .map((s) => ({
           id: s.id,
           species: s.species,
           rarity: s.rarity,
-          price: PET_SKIN_PRICES[s.rarity],
-          active: true,
+          price: STORY_PET_SKINS.includes(s) ? 0 : PET_SKIN_PRICES[s.rarity],
+          active: !STORY_PET_SKINS.includes(s),
         })),
     );
     expect(plans).toEqual(

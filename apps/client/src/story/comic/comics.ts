@@ -1,4 +1,11 @@
 /** Every story comic, by id (each chapter's data in chapters/). */
+import { FINALE_BUMP } from "./chapters/finale-bump";
+import { FINALE_EVENING } from "./chapters/finale-evening";
+import { FINALE_OPENING } from "./chapters/finale-opening";
+import { FINALE_REVEAL } from "./chapters/finale-reveal";
+import { FINALE_SEED } from "./chapters/finale-seed";
+import { FINALE_SHY } from "./chapters/finale-shy";
+import { FINALE_TUNNEL } from "./chapters/finale-tunnel";
 import type { MessageKey } from "../../i18n";
 import type { Comic } from "./comic-types";
 import { CHAPTER_1_OPENING } from "./chapters/chapter-1-opening";
@@ -207,6 +214,13 @@ export const COMICS: readonly Comic[] = [
   CHAPTER_7_RING,
   CHAPTER_7_ANSWER,
   CHAPTER_7_LAST_NOTE,
+  FINALE_BUMP,
+  FINALE_EVENING,
+  FINALE_OPENING,
+  FINALE_REVEAL,
+  FINALE_SEED,
+  FINALE_SHY,
+  FINALE_TUNNEL,
 ];
 
 export const comicById = (id: string) => COMICS.find((c) => c.id === id);

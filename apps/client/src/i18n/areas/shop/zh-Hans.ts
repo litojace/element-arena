@@ -992,6 +992,9 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-sproutling-lotus.text": "漂在一片不存在的池塘上。",
   "shop.pet.pet-sproutling-fairy": "仙女环",
   "shop.pet.pet-sproutling-fairy.text": "在落叶圈里跳舞。",
+  "shop.pet.pet-sproutling-first-note": "第一个音",
+  "shop.pet.pet-sproutling-first-note.text":
+    "小树枝做的角，新叶做的外套，脑子里还有一首停不下来的歌。",
   "shop.pet.pet-sproutling-firefly": "萤火之夜",
   "shop.pet.pet-sproutling-firefly.text": "日落后发出柔柔的光。",
   "shop.pet.pet-sproutling-grove": "远古之林",
@@ -1126,6 +1129,13 @@ const lines: Lines<typeof shop> = {
   "shop.reward.trails-end-entrance": "小径尽头登场",
   "shop.reward.trails-end-entrance.text":
     "一块巨石“咚”地落下，裂开露出一堆蓬松羊毛，溅出琥珀火花。岩绒谷的星星全拿满，一看就懂",
+  "shop.title.eighth-note": "第八个音",
+  "shop.reward.eighth-note-aura": "第八个音光环",
+  "shop.reward.eighth-note-aura.text":
+    "一圈树根，七个花苞顺着音阶往上唱，第八个音还冒出了一片叶子。通关剧情，它就在你脚边长出来",
+  "shop.reward.octave-entrance": "八度登场",
+  "shop.reward.octave-entrance.text":
+    "八个树桩像台阶一样升起，一颗种子一个音一个音往上蹦，最后一个发了芽。通关剧情，它就奏乐送你登场",
   "shop.title.weekend-champion": "周末冠军",
   "shop.title.newbie": "新手",
   "shop.title.pupil": "学徒",
