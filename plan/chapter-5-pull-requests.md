@@ -59,7 +59,7 @@ e246b3917 ed83e6651 e558f35d8 6abbb5180 055a91439`. By hand: `prop-paint.ts`,
 PROMENADE_LAND }` and `trail-turns.ts` `c5: "c5-t8"`; a `c5` row in
      `story-trail-turn.spec.ts` (PLACES).
    - Done in `055a91439` (LEAD, 24 December), pictures in `trail/planters/`:
-     the flower boxes out of the rings (one gone, at ch5.shade; its commit
+     the flower boxes out of the rings (one gone, at ch5.doorstep; its commit
      message says two), no half houses by the rainbow, rosier lamp pools.
      `paint/night.ts` is as it was; no entry in RING_KNOWN.
    - Then paint again, and send the LEAD the lamps before and after, the far
