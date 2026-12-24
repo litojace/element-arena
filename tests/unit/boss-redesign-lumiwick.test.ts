@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
+  GROUND_H,
   LUMI_SCALE,
   lumiwickPlacements,
   lumiwickPose,
@@ -17,6 +18,7 @@ import {
 import {
   CHAPTERS,
   LOWER,
+  LOWER_DOWN,
 } from "../../apps/client/src/boss-redesign/lumiwick/temper";
 
 const STILL: LumiCue = { ...AT_REST, clock: 1 };
@@ -70,7 +72,7 @@ describe("Lumiwick's redesign", () => {
             facing,
           ),
           now = frame({ flight }, facing),
-          lower = flight * LOWER * LUMI_SCALE;
+          lower = (flight ? LOWER : LOWER_DOWN) * LUMI_SCALE;
         for (const at of ["head", "hem", "heart", "crest"] as const)
           expect(
             Math.hypot(
@@ -83,6 +85,27 @@ describe("Lumiwick's redesign", () => {
           today.eyes.length,
         );
       }
+  });
+
+  // 24 Dec 2026: each hit threw it 24 px up for a moment.
+  it("flinches where it hovers when it is hit, in every chapter", () => {
+    const at = (cue: Parameters<typeof frame>[0]) => frame(cue).pose;
+    for (const phase of [1, 2, 3])
+      for (const flight of [0, 0.5, 1]) {
+        const calm = at({ phase, flight });
+        for (const hurt of [0.1, 0.4, 1]) {
+          const hit = at({ phase, flight, hurt });
+          expect(hit.h, `chapter ${phase}, hit ${hurt}`).toBeCloseTo(calm.h, 6);
+          expect(hit.aloft).toBeCloseTo(calm.aloft!, 6);
+        }
+      }
+  });
+
+  it("hovers clearly lower before it has flown up", () => {
+    const [down, up] = [0, 1].map((flight) => frame({ flight }).pose.h);
+    expect((up - down) * LUMI_SCALE).toBeGreaterThan(30);
+    // clear of the floor it lands on when the braziers bring it down
+    expect(down).toBeGreaterThan(GROUND_H + 6);
   });
 
   it("spreads its fire as it angers, never up into the hint line", () => {
