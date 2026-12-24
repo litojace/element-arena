@@ -21,7 +21,9 @@ The higher numbers are the champions that float. Picture: `behind-the-bar.webp`,
 Measured the same way, all 18 champions: nothing of the three is behind the bar any more (0%), nor
 of Hồn Việt's last lantern. Nova Vanguard (3 to 7%), Sun Dynasty and Arirang (0 to 2%) are as they were.
 
-- `before-after.mp4`, `before-after.webp`: main over the branch, in a match, Classic, High. The third
+- `before-after.mp4` (9.2 s, filmed again 24 Dec, 12:35 PM PT, d8afa030d, with Alma Mexicana's mended
+  ending): main over the branch until the last piece is gone and half a second more, then the same at
+  half speed. `before-after.webp`: one moment of it. In a match, Classic, High. The third
   winner is drawn in the lighter version, as the game does for some others in a fight.
 - `moments.webp`: 0.2, 0.43, 0.7, 1.0 and 1.7 s.
 - `low-still-dark.webp`: Low, Reduce motion, and Neon Rooftop.
