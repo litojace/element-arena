@@ -3,8 +3,8 @@ import { encodePng, type Picture } from "./png";
 
 /**
  * Which boxes cut their words' marks, from marks-cut.ts's five screenshots.
- * Judged in Node: a page refuses `img.decode()` once it holds about 256 MB
- * or 1,024 decoded pictures (Chromium 141, CI's), whoever they belong to.
+ * Judged in Node, where no browser can refuse to read them (png.ts,
+ * decodePng).
  */
 export interface MarksShots {
   /** The screen as it is. */

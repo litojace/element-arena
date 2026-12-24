@@ -16,7 +16,8 @@ const SIGNATURE = [137, 80, 78, 71, 13, 10, 26, 10];
  * checks off a main thread that is busy drawing the game, and off the
  * page's store of decoded pictures: `img.decode()` in a page is refused
  * ("EncodingError: The source image cannot be decoded") for a sound picture
- * once the page holds about 256 MB or 1,024 of them (Chromium 141, CI's).
+ * while the page is decoding about 256 MB or 1,024 of them, whoever they
+ * belong to (Chromium before version 150; CI's is 141).
  */
 export function decodePng(png: Buffer): Picture {
   if (!SIGNATURE.every((b, i) => png[i] === b)) throw new Error("not a PNG");
