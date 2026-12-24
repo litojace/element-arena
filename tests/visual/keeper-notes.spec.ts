@@ -20,9 +20,36 @@ const SIZES = [
   { width: 667, height: 375, phone: true, island: false, lang: "vi" },
   { width: 667, height: 375, phone: true, island: false, lang: "es" },
   { width: 852, height: 393, phone: true, island: true, lang: "en" },
+  // A fold and an iPad: a finger's controls, bigger than a phone's (#1659).
+  {
+    width: 841,
+    height: 701,
+    phone: false,
+    touch: true,
+    island: false,
+    lang: "vi",
+  },
+  {
+    width: 1210,
+    height: 834,
+    phone: false,
+    touch: true,
+    island: false,
+    lang: "es",
+  },
   { width: 1440, height: 900, phone: false, island: false, lang: "en" },
 ] as const;
-type Size = (typeof SIZES)[number];
+interface Size {
+  width: number;
+  height: number;
+  /** A short screen, held in two hands. */
+  phone: boolean;
+  /** Played with fingers: every phone, and a tablet. */
+  touch?: boolean;
+  island: boolean;
+  lang: Locale;
+}
+const touched = (s: Omit<Size, "lang">) => s.touch ?? s.phone;
 const label = (s: Size) =>
   `${s.width}x${s.height}${s.island ? "-island" : ""}-${s.lang}`;
 /** In front of the basin, where its Interact button is offered. */
@@ -30,14 +57,14 @@ const BY_FOUNTAIN = { x: 1350, y: 1030 };
 
 async function opened(
   browser: Browser,
-  size: Omit<Size, "lang"> & { lang: Locale },
+  size: Size,
   held: readonly KeeperNoteId[],
   { reduced = false, graphics = "high" } = {},
 ) {
   const context = await browser.newContext({
     viewport: { width: size.width, height: size.height },
-    isMobile: size.phone,
-    hasTouch: size.phone,
+    isMobile: touched(size),
+    hasTouch: touched(size),
     deviceScaleFactor: process.env.VISUAL_SHOTS ? 2 : 1,
     reducedMotion: reduced ? "reduce" : "no-preference",
   });
@@ -155,6 +182,12 @@ for (const size of SIZES)
           b.y + b.height <= row.y;
         expect(clear, `the keys, clear of ${id}`).toBe(true);
       }
+      const dash = await page.locator("#pz-dash").boundingBox();
+      if (touched(size) && dash!.y < row.y + row.height)
+        expect(
+          dash!.x - row.x - row.width,
+          "room between the keys and Dash",
+        ).toBeGreaterThanOrEqual(8);
 
       // One of yours, then a locked one: it says whose it is.
       await press(page, "mi");
@@ -208,7 +241,7 @@ for (const size of SIZES)
     }
   });
 
-for (const size of SIZES.filter((s) => s.phone))
+for (const size of SIZES.filter(touched))
   test(`the left thumb still walks beside the open keys at ${label(size)}`, async ({
     browser,
   }) => {

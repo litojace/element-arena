@@ -294,6 +294,13 @@ for (const lang of ["vi", "es"] as Locale[])
       // The Keeper's note is there too, in the card (docs/keeper-notes.md).
       const note = page.locator(".wm-card .note-chip");
       await expect(note).toContainText(DO[lang]!);
+      // It ends the title's row, not a row of its own with a hole under it.
+      const [a, b] = [
+        (await note.boundingBox())!,
+        (await prize.boundingBox())!,
+      ];
+      expect(Math.abs(a.y + a.height / 2 - b.y - b.height / 2)).toBeLessThan(2);
+      expect(a.x).toBeGreaterThanOrEqual(b.x + b.width);
       // With all it gives, PLAY is still in view on the smallest phone.
       const play = (await page
         .locator(".wm-card [data-wm-play]")

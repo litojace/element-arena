@@ -22,9 +22,9 @@
 :root[data-ui="poster"] .plaza-layer.phone .pz-notes {
   left: auto;
   bottom: var(--hud-y-b);
-  /* Jump, Dash (64px) and the gaps between and beside them. */
+  /* Jump, Dash (plaza.css) and the gaps between and beside them. */
   right: calc(
-    var(--hud-x-r) + var(--pz-jump) + 64px + 2 * var(--hud-gap) + 8px
+    var(--hud-x-r) + var(--pz-jump) + var(--pz-dash) + 2 * var(--hud-gap) + 2px
   );
   transform: none;
 }
@@ -324,21 +324,29 @@
 }
 
 /* The note a chapter's last stage gives. On its card: the mark and its name,
-   on the coins' row, before the titles and items. */
+   ending the titles' and items' row, or over it when they fill it. */
+:root[data-ui="poster"] .wm-prizes-more {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap-reverse;
+  align-items: center;
+  /* The buttons' 44 px have air of their own under the note. */
+  gap: 1px 8px;
+}
+:root[data-ui="poster"] .wm-prizes-more > .wm-prizes {
+  flex: 1 1 auto;
+}
 :root[data-ui="poster"] .note-chip {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  /* No taller than the coins beside it: PLAY stays in view on a phone. */
+  /* Low, as the coins are: PLAY stays in view on a phone. */
   height: 16px;
   color: var(--paper);
 }
 :root[data-ui="poster"] .note-chip svg {
   width: 20px;
   height: 20px;
-}
-:root[data-ui="poster"] .wm-reward > .wm-prizes {
-  order: 1;
 }
 :root[data-ui="poster"] .wm-reward.is-paid .note-chip {
   opacity: 0.55;
