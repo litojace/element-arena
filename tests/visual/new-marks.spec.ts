@@ -89,6 +89,31 @@ test("a mark goes when its item is tapped, and only then", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test("with Reduce motion a tapped mark still fades, not blinks", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 844, height: 390 });
+  await start(page, FRESH);
+  await expect(page.locator(":root")).toHaveAttribute("data-motion", "reduced");
+  await page.click(rail);
+  await settle(page);
+  const fading = page.evaluate(
+    (on) =>
+      new Promise((done) => {
+        document.addEventListener("transitionrun", (e) => {
+          const mark = (e.target as Element).closest(`${on} .item-new`);
+          if (mark && (e as TransitionEvent).propertyName === "opacity")
+            done("fades");
+        });
+        setTimeout(() => done("blinks"), 5000);
+      }),
+    tile("voltkit-midnight"),
+  );
+  await page.click(tile("voltkit-midnight"));
+  expect(await fading).toBe("fades");
+});
+
 test("a failed send brings no mark back, and goes out again", async ({
   page,
 }) => {
