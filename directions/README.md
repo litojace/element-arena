@@ -12,3 +12,14 @@ pale one (Frostbite Lake). Code: claude/legend-victories-six (sketches, not fini
 
 Chosen by the owner, 24 Dec: Sky Pirates B (the ship), Hua Yun A (the silk dragon). Kept for later: the chest, as a
 shared victory; the lantern dragon.
+
+Approved by the owner, 24 Dec ("Duyệt cả bốn"): Void Knights victory A (the greatsword) and entrance A (the gate),
+Goldmend victory A (the mended plate) and entrance B (the moon jar). Finished art: `../finished/`.
+
+- `5-hon-viet-sun-dynasty.webp`: Hồn Việt A a bamboo with silk lanterns, B the water-puppet pavilion; Sun Dynasty A
+  the winged sun, B the pyramid between two obelisks.
+- `6-nova-vanguard-arirang.webp`: Nova Vanguard A the winged crest of armour plates, B the city that lights its
+  hero's star; Arirang A five silk cords tie a maedeup knot, B the fan dance opens a peony.
+
+Sheets 5 and 6 are sketches (code: claude/legend-victories-four), High, two winners side by side, pale court (Frostbite
+Lake) and dark court (Neon Rooftop).
