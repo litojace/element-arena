@@ -12,7 +12,6 @@ import {
   PERF_MIN_SECONDS,
 } from "../battle-perf";
 import { ArenaScene, Ph, scene, setScene } from "./arena-scene";
-import { checkScaleAfterLayout } from "./scale-check";
 import {
   matchErrors,
   setFrameWork,
@@ -430,7 +429,6 @@ export function ensureBattleRenderer() {
     callbacks: {
       postBoot: (game) => {
         battleFrames = capGameFrames(game);
-        checkScaleAfterLayout(game);
         // The camera's background is the canvas's clear colour, not a
         // full-screen rectangle drawn over it (camera-clear.ts).
         kit.clearWithCameraBackdrop(
