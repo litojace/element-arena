@@ -291,3 +291,5 @@ From the LEAD (24 Dec), after chapter 7 and chapter 5 found the trap; measured h
 5. Before the push: `git diff --name-status origin/main` shows no `D`, and every `M` is on our list; run chapter 5's `silent-reverts.py` over the shared files and read each line it prints; compare our files with e3e391934 and explain each difference.
 
 The list is of e3e391934. If the branch gets another commit, make it again.
+
+**Update, later on 24 Dec:** chapter 5's tools are mended for the gap above and live in `plan/tools/` on `claude/story-chapter-5-pictures` (95552ef9d; its README says how to run them). `own-only-merge.sh` now takes extra paths to keep: give it `plan/own-files.txt`. Before the push, also run `lost-lines.py`, which lists every line only our branch has, and read what it prints.
