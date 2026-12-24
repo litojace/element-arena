@@ -15,13 +15,14 @@ import { lowGraphics } from "../../graphics-quality";
 import type { SkinLook } from "../../creature-design";
 import {
   comicZoom,
+  inOwnLook,
   poseKey,
   type PaintedPose,
   type PoseOrder,
 } from "./comic-actors";
 import { isGuest } from "./cast";
 import { holdsSomething } from "./cast/holds-something";
-import { ComicRigGame } from "./comic-rig-game";
+import { ComicRigGame, PoseUnpainted } from "./comic-rig-game";
 import type { ComicBackdrop } from "./backdrops";
 import {
   fillLayer,
@@ -59,6 +60,33 @@ export const ordersOf = (comic: Comic, you: ComicYou) =>
       })),
     ),
   );
+
+/** The page the pose `key` is first on, by its id. */
+const pageOf = (comic: Comic, you: ComicYou, key: string) =>
+  comic.pages.find(({ panels }) =>
+    panels.some(({ actors }) =>
+      actors.some((a) => {
+        const order = orderFor(a, you);
+        return poseKey(order) === key || poseKey(inOwnLook(order)) === key;
+      }),
+    ),
+  )?.id;
+
+/**
+ * The cast's stills. One pose that doesn't come out costs a comic its whole
+ * cast, so they are painted once more, and the log says which pose it was.
+ */
+function paintCast(rigs: ComicRigGame, comic: Comic, you: ComicYou) {
+  try {
+    return rigs.paintStills();
+  } catch (error) {
+    if (!(error instanceof PoseUnpainted)) throw error;
+    console.warn(
+      `comic ${comic.id}: page ${pageOf(comic, you, error.pose)} didn't paint, trying once more: ${error.message}`,
+    );
+    return rigs.paintStills();
+  }
+}
 
 /** Whether what it has takes the hands its own look holds something in. */
 const putsAway = ({ who, has }: ComicActor) =>
@@ -131,7 +159,7 @@ export class ComicStage {
     let stills = new Map<string, PaintedPose>();
     try {
       rigs = await ComicRigGame.boot(orders, comicZoom());
-      stills = rigs.paintStills();
+      stills = paintCast(rigs, comic, you);
       if (!motion) {
         rigs.destroy();
         rigs = undefined;
