@@ -59,3 +59,9 @@ PR B, branch claude/story-reward-items. Harness screenshots of the game itself.
 - `70-trail-c2-sea-1440.jpg`: the same at 1440x900.
 - `71-trail-c2-turning.mp4`: the first look after Tidelotl is won, recorded in the game at 844x390.
 - `72-trail-finale-close-3x.jpg`: the finale's painting enlarged 3x: the stair before and after (top), the Spire's rubble and the tunnel's end after (bottom).
+
+## The four star chests (branch claude/story-chests-art, before #1554 and after)
+
+- `73-chests-trail-before-after.jpg`: the chest bar on the trail, the 24-star chest picked, at the four sizes.
+- `74-chests-result-before-after.jpg`: the first chest opening on the result screen with its real prize (60 coins, the stickers), Vietnamese, at the four sizes.
+- `75-chests-ready.jpg`: a chest whose stars are in and that isn't paid yet, at the four sizes.
