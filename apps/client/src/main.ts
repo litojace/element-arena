@@ -36,6 +36,7 @@ import { dreamRuneKey } from "./somnara-controls";
 import "./battle-music";
 import { closeOnOutsideTap } from "./dialog";
 import "./menu-shell";
+import { wireTapSound } from "./app/tap-sound";
 import { identityOf, looksOf, skinOf, syncMenuCosmetic } from "./app/identity";
 import { isFfa, isTeams, teamName, teamOf, teamTakesRound } from "./room/teams";
 import { allyToHeal, nearestEnemy, visibleEnemies } from "./battle/targeting";
@@ -298,6 +299,8 @@ import {
   caster,
   castPredictor,
   chooseRite,
+  notePointerDown,
+  pressBegan,
   cooldownLeft,
   flashSkillButton,
   held,
@@ -403,7 +406,6 @@ import { accountHooks, bindAccountWiring } from "./app/account-wiring";
 import {
   PREDICTED_CAST_KINDS,
   abilityColor,
-  allAbilities,
   gliding,
   moundChurn,
   raidAttackKey,
@@ -722,14 +724,8 @@ document.addEventListener(
   true,
 );
 
-document.addEventListener("pointerdown", (event) => {
-  const button = (event.target as Element).closest("button");
-  if (button) {
-    audio.unlock();
-    // A skill, dash or jump button sounds as its cast, not as a click.
-    if (!button.closest(".touch-buttons")) audio.cue("ui");
-  }
-});
+document.addEventListener("pointerdown", () => notePointerDown());
+wireTapSound(document, audio);
 const touch: TouchControls = new TouchControls(
   $("mobile-controls"),
   () => !!scene?.canControl(),
@@ -851,7 +847,7 @@ document.addEventListener("click", (e) => {
   const card = (e.target as HTMLElement | null)?.closest?.<HTMLElement>(
     "[data-rite]",
   );
-  if (card?.dataset.rite) chooseRite(card.dataset.rite);
+  if (card?.dataset.rite) chooseRite(card.dataset.rite, pressBegan(e));
 });
 document.addEventListener(
   "keyup",
@@ -1472,7 +1468,6 @@ bindBattleRenderer(battleRendererDeps);
  */
 const arenaSceneDeps = {
   audio,
-  allAbilities,
   abilityColor,
   remoteFrames,
   timeline,
@@ -1528,6 +1523,7 @@ const arenaSceneDeps = {
   renderScale,
   reportBattlePerf,
   reportBattleLoad,
+  toast,
 };
 export type ArenaSceneDeps = typeof arenaSceneDeps;
 bindArenaScene(arenaSceneDeps);
@@ -1625,6 +1621,7 @@ startStartupCurtain(startupStage);
  */
 const accountWiringDeps = {
   announcements,
+  audio,
   backgroundExit,
   chat,
   guide,

@@ -45,10 +45,11 @@ const lines: Lines<typeof battle> = {
   "battle.picker.note": "Elige uno y la revancha empieza con él.",
 
   "battle.prism.turn": "Girar espejo",
-  "battle.prism.turn.title": "Ataca el espejo cercano para girarlo 45°",
+  "battle.prism.turn.title":
+    "Gira 45° el espejo cercano. Los ataques no lo mueven.",
   "battle.prism.away": "Apartar vista",
   "battle.prism.away.title":
-    "Mantén presionado para apuntar lejos de Prismell durante el Deslumbre",
+    "Mantén presionado para apuntar lejos de Prismell durante el Destello",
 
   "battle.twins.group": "Elige a qué gemelo apuntar",
   "battle.twins.target": "Apuntar a {name}",
@@ -61,7 +62,7 @@ const lines: Lines<typeof battle> = {
   "battle.twins.health": "Vida de {name}",
   "battle.twins.stagger": "Aturdimiento de {name}",
 
-  "battle.dream.tide": "Casilla despierta: anúnciala",
+  "battle.dream.tide": "Plataforma despierta: anúnciala",
   "battle.dream.lucid": "Pista lúcida",
   "battle.dream.revealed": "Sueño revelado",
   "battle.dream.half": "Tu mitad",
@@ -97,5 +98,6 @@ const lines: Lines<typeof battle> = {
   "battle.seconds.one": "{n} segundo",
   "battle.seconds.other": "{n} segundos",
   "battle.nameplate.you": "{name} · TÚ",
+  "battle.target": "Blanco de práctica",
 };
 export default lines;

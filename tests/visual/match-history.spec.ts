@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { openLobby, snap } from "./helpers";
 import { settled, spills } from "./ui-checks";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
+import { LOCALES, type Locale } from "../../apps/client/src/i18n/all";
 import { KAI, KAI_FRIEND, kaiHistory, myHistory } from "./history-fixture";
 
 // Match history (docs/match-history.md): the Matches tab of your player
@@ -20,7 +21,11 @@ const SIZES = [
 ];
 type Size = (typeof SIZES)[number];
 
-async function open(page: Page, size: Size) {
+async function open(page: Page, size: Size, lang: Locale = "en") {
+  await page.addInitScript(
+    (lang) => localStorage.setItem("ea-locale", lang),
+    lang,
+  );
   await page.addInitScript(
     ({ mine, kai, friend, KAI }) => {
       const w = window as any;
@@ -44,6 +49,19 @@ async function open(page: Page, size: Size) {
   const errors = await openLobby(page);
   if (size.island) await setInsets(page, ISLAND);
   return errors;
+}
+
+/** Kai's card, opened from Friends. */
+async function openFriendCard(page: Page) {
+  await page.click('.lobby-rail [data-lobby-action="friends"]');
+  const sheet = page.locator(".friends-sheet");
+  await expect(sheet).toBeVisible();
+  await sheet.locator(`[data-friend-menu="${KAI}"]`).click();
+  await sheet.locator(`[data-friend-card="${KAI}"]`).click();
+  const card = page.locator(".friend-card-panel");
+  await expect(card.locator(".mh-row").first()).toBeVisible();
+  await settled(page, ".friend-card-panel");
+  return card;
 }
 
 for (const size of SIZES)
@@ -171,17 +189,9 @@ for (const size of SIZES)
     try {
       const page = await context.newPage();
       const errors = await open(page, size);
-      await page.click('.lobby-rail [data-lobby-action="friends"]');
-      const sheet = page.locator(".friends-sheet");
-      await expect(sheet).toBeVisible();
-      await sheet.locator(`[data-friend-menu="${KAI}"]`).click();
-      await sheet.locator(`[data-friend-card="${KAI}"]`).click();
-      const card = page.locator(".friend-card-panel");
-      await expect(card).toBeVisible();
+      const card = await openFriendCard(page);
       await expect(card.locator(".pf-card-name")).toHaveText("Kai");
-      await expect(card.locator(".mh-row").first()).toBeVisible();
       await expect(card.locator(".pf-card-tags")).toContainText("Flare I");
-      await settled(page, ".friend-card-panel");
       expect(
         await layoutProblems(page, {
           inset: size.island ? ISLAND : undefined,
@@ -193,6 +203,74 @@ for (const size of SIZES)
       // Back to Friends.
       await card.locator("[data-friend-card-back]").click();
       await expect(page.locator(".friends-sheet")).toBeVisible();
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+
+// Each row's result and mode read whole ("Đồng đội · MVP" was "Đồng đội ·
+// M…" on phones), and every row's portrait stands in one column.
+for (const { id: lang } of LOCALES)
+  test(`a match row's words are whole on phones in ${lang}`, async ({
+    browser,
+  }, info) => {
+    const phones = SIZES.filter((s) => s.phone && !s.island);
+    const context = await browser.newContext({
+      viewport: phones[0],
+      isMobile: true,
+      hasTouch: true,
+    });
+    try {
+      const page = await context.newPage();
+      const errors = await open(page, phones[0], lang);
+      const card = await openFriendCard(page);
+      await expect(card.locator(".mh-result .mh-mvp").first()).toBeAttached();
+      for (const { name, width, height } of phones) {
+        await page.setViewportSize({ width, height });
+        await settled(page, ".friend-card-panel");
+        const rows = await card.locator(".mh-sum").evaluateAll((sums) =>
+          sums.map((sum) => ({
+            cut: [...sum.querySelectorAll(".mh-result > *, .mh-main > b")]
+              .filter((el) => el.scrollWidth > el.clientWidth)
+              .map((el) => el.textContent),
+            portrait: Math.round(
+              sum.querySelector(".ui-avatar")!.getBoundingClientRect().left,
+            ),
+            // The damage and KOs end before the rating they stand beside.
+            numbersOverRating: (() => {
+              const rating = sum.querySelector(".mh-delta > b");
+              if (!rating) return 0;
+              const range = document.createRange();
+              const ends = [...sum.querySelectorAll(".mh-kda > *")].map(
+                (el) => {
+                  range.selectNodeContents(el);
+                  return range.getBoundingClientRect().right;
+                },
+              );
+              return Math.max(
+                0,
+                Math.ceil(
+                  Math.max(...ends) - rating.getBoundingClientRect().left,
+                ),
+              );
+            })(),
+          })),
+        );
+        expect(
+          rows.flatMap((r) => r.cut),
+          `${lang} at ${name}`,
+        ).toEqual([]);
+        expect(
+          rows.map((r) => r.numbersOverRating),
+          `${lang} at ${name}: damage and KOs over the rating`,
+        ).toEqual(rows.map(() => 0));
+        expect(
+          new Set(rows.map((r) => r.portrait)).size,
+          `${lang} at ${name}: columns of portraits`,
+        ).toBe(1);
+        await snap(page, info, `match-row-${lang}-${name}`);
+      }
       expect(errors).toEqual([]);
     } finally {
       await context.close();

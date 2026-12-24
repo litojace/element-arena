@@ -23,7 +23,7 @@ import {
   stageSideRoom,
   stageSideZoom,
 } from "../shop-preview-layout";
-import { DRAWN_ENTRANCES } from "../skins/collection-fx";
+import { sceneRoom } from "../skins/collection-fx";
 import {
   cartArt,
   cartBill,
@@ -71,7 +71,8 @@ import {
   petsManageView,
 } from "./pets-view";
 import { createPetFidget } from "./pet-stage-motion";
-import { createPetStageRig } from "./pet-stage-rig";
+import { createPetStageRig, type StageEnv } from "./pet-stage-rig";
+import { createPetStageStill } from "./pet-stage-still";
 import { reducedMotion } from "../reduced-motion";
 import { t as tr, translated } from "../i18n";
 import { bundleName, petSkinName } from "../cosmetic-names";
@@ -410,12 +411,6 @@ export function openFittingRoom(
       if (frame.getAttribute(name) !== nextFrame.getAttribute(name))
         frame.setAttribute(name, nextFrame.getAttribute(name) ?? "");
     frame.dataset.tier = now.dataset.tier;
-    const stars = frame.querySelector(":scope > .frame-stars");
-    const nextStars = nextFrame.querySelector(":scope > .frame-stars");
-    if (!stars?.isEqualNode(nextStars)) {
-      stars?.remove();
-      if (nextStars) frame.append(nextStars.cloneNode(true));
-    }
     old.replaceWith(now.cloneNode(true));
   }
   /**
@@ -434,26 +429,26 @@ export function openFittingRoom(
     // A phone's band for Entrance and Victory (--fit-drop), as the rig reads it.
     const band = fitDrop(host);
     const action = host.dataset.previewAction ?? "idle";
-    // A drawn entrance as wide as the stage zooms the camera out (the rig's
+    // A drawn scene as wide as the stage zooms the camera out (the rig's
     // own camera: shop-preview.ts sideZoom).
-    let entrance: string | undefined;
+    let look: { entrance?: string; victory?: string };
     try {
-      entrance = JSON.parse(
+      look = JSON.parse(
         decodeURIComponent(host.dataset.previewLook ?? "%7B%7D"),
-      ).entrance;
+      );
     } catch {
-      entrance = undefined;
+      look = {};
     }
+    const scene = sceneRoom(action, look);
     const box = previewViewBox(
       action,
       Math.max(1, Math.round((SHOP_PREVIEW.width * height) / width)),
       (band * SHOP_PREVIEW.width) / width,
       stageSideZoom(
         stageSideRoom(host, host.closest(".fit-stage")),
-        action === "entrance" && entrance
-          ? (DRAWN_ENTRANCES[entrance]?.reach.w ?? 0) / 2
-          : 0,
+        scene.half,
       ),
+      scene.top,
     );
     host
       .querySelectorAll(":scope > .stage-light, .shop-preview-fallback > svg")
@@ -473,8 +468,9 @@ export function openFittingRoom(
     clearTimeout: (handle) => window.clearTimeout(handle as number),
     frame: (run) => requestAnimationFrame(() => run()),
   });
-  // ...and moves part by part, as in the Plaza (pet-stage-rig.ts).
-  const petRig = createPetStageRig({
+  // ...and moves part by part, as in the Plaza (pet-stage-rig.ts); where
+  // nothing moves, a Mythical shows its aura still (pet-stage-still.ts).
+  const petStage: StageEnv = {
     pet: () =>
       closed
         ? null
@@ -482,10 +478,13 @@ export function openFittingRoom(
             ".pet-stage-show .pet-art.is-live",
           ) ?? null),
     still: () => reducedMotion() || low,
-  });
+  };
+  const petRig = createPetStageRig(petStage);
+  const petStill = createPetStageStill(petStage);
   function afterRender() {
     fidget.sync();
     petRig.sync();
+    petStill.sync();
     markSeen();
     syncRail();
     frameStage();
@@ -1396,6 +1395,7 @@ export function openFittingRoom(
       clearInterval(clock);
       fidget.stop();
       petRig.stop();
+      petStill.stop();
       // (Its screen may be taken over by the next Shop: let go of it.)
       for (const [type, fn] of listeners)
         root().removeEventListener(type, fn as EventListener);
