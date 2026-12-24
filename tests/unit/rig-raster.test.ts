@@ -146,6 +146,20 @@ describe("a canvas-drawn stage keeps its rig parts as pixels", () => {
     expect(canvases[0].width).toBe(0);
   });
 
+  it("always has pixels to draw while the bitmap takes over (a frame drawn in that moment failed on an empty canvas: the comic's Tidefin 2.0)", async () => {
+    const { textures } = stage();
+    const t = texture(new FakeImage("head"));
+    textures.emit("addtexture", KEY, t);
+    bitmapsMade.shift()!();
+    // Every step of the promises in between, as another waiting one sees it.
+    for (let step = 0; step < 10; step++) {
+      const image = t.source[0].image as FakeCanvas | FakeBitmap;
+      expect(image instanceof FakeCanvas && image.width === 0).toBe(false);
+      await Promise.resolve();
+    }
+    expect(t.source[0].image).toBe(bitmaps[0]);
+  });
+
   it("leaves alone what is not a rig part, or is pixels already", () => {
     const { textures } = stage();
     const other = texture(new FakeImage("court"));

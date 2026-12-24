@@ -10,7 +10,7 @@ import {
   type StrikeKind,
 } from "./goldmend-look";
 import { ringSize, type RingSink } from "./ring-bake";
-import { SEAL_ACROSS, SEAL_BELOW_HEAD_TOP } from "./seal-place";
+import { sealAcross, SEAL_BELOW_HEAD_TOP } from "./seal-place";
 import type { FxContext } from "./skin-fx";
 import { span } from "./fx-timing";
 
@@ -181,7 +181,7 @@ const haloReach = (sc: number, scale = 1) =>
 export function haloCentre(ctx: FxContext, scale = 1) {
   const reach = haloReach(ctx.sc, scale);
   return {
-    x: ctx.headX - Math.cos(ctx.angle) * SEAL_ACROSS * ctx.sc,
+    x: ctx.headX - Math.cos(ctx.angle) * sealAcross(ctx) * ctx.sc,
     y: Math.min(
       ctx.headY + SEAL_BELOW_HEAD_TOP * ctx.sc,
       fxGroundY(ctx) - reach,

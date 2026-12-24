@@ -7,6 +7,8 @@ import {
   snap,
   exposeBattleGame,
 } from "./helpers";
+import { bossDrawn } from "./boss-pieces";
+import { CLASSIC } from "./cast";
 
 // Ascendant Tidelotl (the Spire's twentieth floor, Tidewyrm's id) in the
 // real raid scene: its own pair of atlases, painted once (abyssal skin with
@@ -14,8 +16,11 @@ import {
 // pearls), its aura, and its new attacks (the Breaker Wall with its calm
 // lanes, the Geyser Line). The server's own combat runs in the page
 // (boss-combat-demo.ts).
-const MAIN = "lotl-main-ascendant",
-  SKIN = "lotl-skin-ascendant";
+const PAGES = CLASSIC
+  ? ["lotl-main-ascendant", "lotl-skin-ascendant"]
+  : ["lotl-main-ascendant-a"];
+/** 2.0's pearl has a seat of its own on the head (tidelotl.spec.ts, "face"). */
+const FACE = CLASSIC ? ["eyen", "eyef", "pearl"] : ["eyes"];
 async function raid(page: Page) {
   await exposeBattleGame(page, "__battle");
   const errors = await openHub(page);
@@ -66,43 +71,40 @@ const hold = (page: Page) =>
   });
 /** The axolotl's rig this frame: facing, visible images (with transforms), atlas size. */
 const rig = (page: Page) =>
-  page.evaluate(
-    ([main, skin]) => {
-      const scenes = (window as any).__battle.scene.getScenes(true);
-      const list = scenes.flatMap((s: any) => s.children.list);
-      const root = list.find((o: any) => o.name === "vector-boss-tidewyrm");
-      const parts: Record<string, any> = {};
-      for (const o of root?.list.flatMap((c: any) => c.list ?? []) ?? [])
-        if (o.visible && o.type === "Image" && o.alpha > 0.01)
-          parts[o.name.replace("vector-part-", "")] = {
-            x: o.x,
-            y: o.y,
-            r: o.rotation,
-            sx: o.scaleX,
-            sy: o.scaleY,
-            frame: o.frame.name as string,
-            texture: o.texture.key as string,
-          };
-      const bytes = [main, skin].reduce((sum, key) => {
-        const tex = scenes
-          .map((s: any) => s.textures.get(key))
-          .find((t: any) => t && t.key === key);
-        const src = tex?.getSourceImage();
-        return sum + (src ? src.width * src.height * 4 : 0);
-      }, 0);
-      return {
-        visible: !!root?.visible,
-        facing: root?.getData("facing") as number,
-        parts,
-        textures: [
-          ...new Set(Object.values(parts).map((p: any) => p.texture)),
-        ].sort() as string[],
-        bytes,
-        raidAtlas: scenes.some((s: any) => s.textures.exists("lotl-main")),
-      };
-    },
-    [MAIN, SKIN],
-  );
+  page.evaluate((pages) => {
+    const scenes = (window as any).__battle.scene.getScenes(true);
+    const list = scenes.flatMap((s: any) => s.children.list);
+    const root = list.find((o: any) => o.name === "vector-boss-tidewyrm");
+    const parts: Record<string, any> = {};
+    for (const o of root?.list.flatMap((c: any) => c.list ?? []) ?? [])
+      if (o.visible && o.type === "Image" && o.alpha > 0.01)
+        parts[o.name.replace("vector-part-", "")] = {
+          x: o.x,
+          y: o.y,
+          r: o.rotation,
+          sx: o.scaleX,
+          sy: o.scaleY,
+          frame: o.frame.name as string,
+          texture: o.texture.key as string,
+        };
+    const bytes = pages.reduce((sum, key) => {
+      const tex = scenes
+        .map((s: any) => s.textures.get(key))
+        .find((t: any) => t && t.key === key);
+      const src = tex?.getSourceImage();
+      return sum + (src ? src.width * src.height * 4 : 0);
+    }, 0);
+    return {
+      visible: !!root?.visible,
+      facing: root?.getData("facing") as number,
+      parts,
+      textures: [
+        ...new Set(Object.values(parts).map((p: any) => p.texture)),
+      ].sort() as string[],
+      bytes,
+      raidAtlas: scenes.some((s: any) => s.textures.exists("lotl-main")),
+    };
+  }, PAGES);
 /** Turn the boss to face a raider placed at `angle` (screen radians). */
 const face = (page: Page, angle: number) =>
   page.evaluate((angle) => {
@@ -150,7 +152,7 @@ function lockedToHead(parts: Record<string, any>, label: string) {
     -o.sy * Math.sin(o.r),
     o.sy * Math.cos(o.r),
   ];
-  for (const k of ["eyen", "eyef", "mouth", "pearl", "crownF", "crownB"]) {
+  for (const k of [...FACE, "mouth", "crownF", "crownB"]) {
     const f = parts[k];
     if (!f) continue;
     const at = `${label} ${k} (${f.frame})`;
@@ -182,6 +184,7 @@ test("Ascendant Tidelotl floats in eight facings from its own atlases, crowned, 
     const page = await ctx.newPage();
     const errors = await raid(page);
     await run(page, 0.3);
+    await bossDrawn(page, "__battle", PAGES[0]);
     const seenFacings: number[] = [];
     for (let i = 0; i < 8; i++) {
       await face(page, Math.PI / 2 - (i * Math.PI) / 4);
@@ -190,15 +193,15 @@ test("Ascendant Tidelotl floats in eight facings from its own atlases, crowned, 
       seenFacings.push(r.facing);
       expect(r.visible).toBe(true);
       // Every image comes from the Ascendant atlases, never the raid's.
-      expect(r.textures.every((t) => t === MAIN || t === SKIN)).toBe(true);
+      expect(r.textures.every((t) => PAGES.includes(t))).toBe(true);
       // the crown: its near half over the head in every facing
       expect(r.parts.crownF?.frame, `facing ${i}`).toMatch(/^crownF_\d$/);
-      const frames = Object.values(r.parts).map((p: any) => p.frame);
       // from the front and the sides the face shows; from behind it doesn't
+      // (nor half from behind, in 2.0)
       expect(
-        frames.some((f) => f.startsWith("eye_")),
+        FACE.some((k) => /^eye/.test(r.parts[k]?.frame)),
         `facing ${i}`,
-      ).toBe(i !== 4);
+      ).toBe(CLASSIC ? i !== 4 : i <= 2 || i >= 6);
       lockedToHead(r.parts, `facing ${i}`);
       await closeUp(page, 3, -50);
       await snap(page, info, `asc-tide-facing-${i * 45}`);
@@ -229,6 +232,7 @@ test("Ascendant Tidelotl's aura and new attacks: the Breaker Wall's calm lanes, 
     const errors = await raid(page);
     await face(page, Math.PI / 2);
     await run(page, 0.6);
+    await bossDrawn(page, "__battle", PAGES[0]);
     // the aura: abyssal light on the water and rising motes, always on
     const glows = () =>
       page.evaluate(

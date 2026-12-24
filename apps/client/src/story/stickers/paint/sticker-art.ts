@@ -195,7 +195,7 @@ export const STICKER_ART: Record<string, StickerArt> = {
     poses: [{ champion: "glacelle", pose: "idle", at: 0.3, mood: "happy" }],
     draw(c, [moth]) {
       // Whole: her body is small under so round a head.
-      champion(c, moth, { x: 122, top: 10, w: 172 });
+      champion(c, moth, { x: 122, top: 10, w: 160 });
       marks.drop(c, 206, 50, 21, 0.25);
     },
   },
@@ -234,7 +234,7 @@ export const STICKER_ART: Record<string, StickerArt> = {
   "c3-sneaky": {
     poses: [{ champion: "shadopus", pose: "idle", at: 0.3 }],
     draw(c, [octopus]) {
-      champion(c, octopus, { x: 134, top: 20, w: 204, rot: 0.06, bust: 208 });
+      champion(c, octopus, { x: 134, top: 20, w: 204, rot: 0.06, bust: 184 });
       marks.rock(c, 128, 222, 206, 88);
     },
   },
@@ -270,14 +270,14 @@ export const STICKER_ART: Record<string, StickerArt> = {
   "c4-surprise": {
     poses: [{ champion: "mystowl", pose: "idle", at: 0.3 }],
     draw(c, [owl]) {
-      champion(c, owl, { x: 122, top: 20, w: 214, bust: 240 });
+      champion(c, owl, { x: 118, top: 20, w: 206, bust: 240 });
       marks.bang(c, 218, 160, 66, 0.18);
     },
   },
   "c4-help": {
-    poses: [{ champion: "astrabun", pose: "hurt", at: 0.12 }],
+    poses: [{ champion: "astrabun", pose: "idle", at: 0.3, mood: "hurt" }],
     draw(c, [bunny]) {
-      champion(c, bunny, { x: 134, top: 14, w: 178, bust: 240 });
+      champion(c, bunny, { x: 136, top: 14, w: 166, bust: 240 });
       marks.drop(c, 44, 92, 18, -0.3);
       marks.shakes(c, 46, 168, 40, -1);
       marks.shakes(c, 210, 168, 40, 1);

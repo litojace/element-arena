@@ -1,12 +1,9 @@
+import { putInPaw } from "./arm-seat";
 import type { CharacterId } from "@arena/shared";
+import { redesignOf } from "../champion-redesign/registry";
 import { GLAZE } from "./goldmend-look";
 import { r1 } from "./goldmend-kit";
-import {
-  CHESTNUT,
-  inMalletFrame,
-  lanternSpot,
-  poleInHand,
-} from "./legend-details";
+import { inMalletFrame, lanternSpot, poleInHand } from "./legend-details";
 import type { Kit } from "./modern-designs";
 
 /**
@@ -74,18 +71,23 @@ const waveCrozier: Held = (k, light, hot) =>
         claw(x + 10, y - 5, 4.5, 0.5),
         claw(x + 2, y - 11, 2.5, -4),
       ].join("");
+      const crook =
+        k.path(claws, GLAZE.white, k.ink, 0.8) +
+        k.line(curl, k.ink, 5.6) +
+        k.line(curl, GLAZE.white, 3.8) +
+        k.line(
+          `M${x - 2.6} ${y - 2}C${x - 2.6} ${y - 8} ${x + 5} ${y - 10} ${x + 7.4} ${y - 4}`,
+          GLAZE.gilt,
+          1.1,
+        ) +
+        lightDrop(k, x + 2.5, y - 2, 2.8, light, hot) +
+        k.circle(x - 4, y + 7, 2.3, GLAZE.gilt, k.ink, 0.7);
+      // On a redesigned body the right view is the left one turned round.
       return named(
         "wave-crozier",
-        k.path(claws, GLAZE.white, k.ink, 0.8) +
-          k.line(curl, k.ink, 5.6) +
-          k.line(curl, GLAZE.white, 3.8) +
-          k.line(
-            `M${x - 2.6} ${y - 2}C${x - 2.6} ${y - 8} ${x + 5} ${y - 10} ${x + 7.4} ${y - 4}`,
-            GLAZE.gilt,
-            1.1,
-          ) +
-          lightDrop(k, x + 2.5, y - 2, 2.8, light, hot) +
-          k.circle(x - 4, y + 7, 2.3, GLAZE.gilt, k.ink, 0.7),
+        k.side > 0 && redesignOf(k.id)
+          ? `<g transform="matrix(-1 0 0 1 ${2 * x} 0)">${crook}</g>`
+          : crook,
       );
     },
     (d) => k.line(d, k.ink, 3.8) + k.line(d, GLAZE.gilt, 2.2),
@@ -97,19 +99,16 @@ const waveCrozier: Held = (k, light, hot) =>
  * three rays of its light above. No flame: its Stage II candle has one.
  */
 const mendedHeart: Held = (k, light, hot) => {
-  if (k.back || k.side) return;
-  const { x, y } = CHESTNUT;
-  const cy = y + 2;
-  const heart = `M${x} ${cy + 9}C${x - 6} ${cy + 4} ${x - 10} ${cy} ${x - 9} ${cy - 4}C${x - 8} ${cy - 9} ${x - 2} ${cy - 9} ${x} ${cy - 5}C${x + 2} ${cy - 9} ${x + 8} ${cy - 9} ${x + 9} ${cy - 4}C${x + 10} ${cy} ${x + 6} ${cy + 4} ${x} ${cy + 9}Z`;
-  const rays = [-1, 0, 1]
-    .map(
-      (s) =>
-        `M${x + s * 6} ${cy - (s ? 9 : 6)}L${x + s * 9} ${cy - (s ? 13 : 11)}`,
-    )
-    .join("");
-  k.put(
-    "armR",
-    named(
+  putInPaw(k, (x, y) => {
+    const cy = y + 2;
+    const heart = `M${x} ${cy + 9}C${x - 6} ${cy + 4} ${x - 10} ${cy} ${x - 9} ${cy - 4}C${x - 8} ${cy - 9} ${x - 2} ${cy - 9} ${x} ${cy - 5}C${x + 2} ${cy - 9} ${x + 8} ${cy - 9} ${x + 9} ${cy - 4}C${x + 10} ${cy} ${x + 6} ${cy + 4} ${x} ${cy + 9}Z`;
+    const rays = [-1, 0, 1]
+      .map(
+        (s) =>
+          `M${x + s * 6} ${cy - (s ? 9 : 6)}L${x + s * 9} ${cy - (s ? 13 : 11)}`,
+      )
+      .join("");
+    return named(
       "mended-heart",
       k.lume("pulse", k.line(rays, light, 2.6), 3, light) +
         k.line(rays, GLAZE.gilt, 1.3) +
@@ -123,8 +122,8 @@ const mendedHeart: Held = (k, light, hot) => {
         ) +
         k.path(heart, "none", GLAZE.gilt, 1) +
         lightDrop(k, x, cy + 1.5, 3.2, light, hot),
-    ),
-  );
+    );
+  });
 };
 
 /**
@@ -213,7 +212,9 @@ const veilCenser: Held = (k, light, hot) => {
 /**
  * Astrabun's crescent scepter, held where its mallet was (inMalletFrame):
  * a porcelain staff with gold bands, a gold knop, and a porcelain crescent
- * moon cradling an orb of its psychic light, a gold star above.
+ * moon cradling an orb of its psychic light, a gold star above. Beside the
+ * wider redesigned head it is held shorter and leaning out, orb and star
+ * clear of the cheek, and in front of the chin in profile.
  */
 const crescentScepter: Held = (k, light, hot) =>
   k.put(
@@ -221,15 +222,16 @@ const crescentScepter: Held = (k, light, hot) =>
     named(
       "crescent-scepter",
       inMalletFrame(k, (x) => {
-        const hx = x + 7,
-          hy = 92;
+        const beside = redesignOf(k.id),
+          hx = x + 7,
+          hy = beside ? 104 : 92;
         // A crescent opening upward: a deep arc below, a shallow one inside it.
         const moon = `M${hx - 18} ${hy - 6}A18 18 0 0 0 ${hx + 18} ${hy - 6}A24 24 0 0 1 ${hx - 18} ${hy - 6}Z`;
         const staff = `M${x} 155L${x + 6} ${hy + 11}`;
-        return (
+        const scepter =
           k.line(staff, k.ink, 5.4) +
           k.line(staff, GLAZE.white, 3.6) +
-          [130, 114]
+          (beside ? [138, 124] : [130, 114])
             .map((y) =>
               k.line(`M${x + (155 - y) * 0.13 - 3} ${y}h6.5`, GLAZE.gilt, 2.6),
             )
@@ -254,10 +256,14 @@ const crescentScepter: Held = (k, light, hot) =>
             GLAZE.gilt,
             k.ink,
             0.6,
-          )
-        );
+          );
+        return beside
+          ? `<g transform="rotate(${k.side ? -9 : 16} ${x} 155)">${scepter}</g>`
+          : scepter;
       }),
     ),
+    // A redesigned paw closes over the staff.
+    !!redesignOf(k.id),
   );
 
 const HELD: Partial<Record<CharacterId, Held>> = {

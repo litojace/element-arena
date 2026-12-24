@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { showAskedCast } from "./cast";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -21,6 +22,7 @@ test("backdrops behind the head show at least two thirds in profile", async ({
     r.fulfill({ contentType: "text/html", body: "<body></body>" }),
   );
   await page.goto("/backdrop-page");
+  await showAskedCast(page);
   // tsx names inner functions with a helper the page lacks.
   await page.evaluate("window.__name = (f) => f");
   const found: { key: string; hidden: number }[] = await page.evaluate(

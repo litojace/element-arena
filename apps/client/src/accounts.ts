@@ -137,6 +137,7 @@ import { featureLocked } from "./feature-unlocks";
 import { curtainWaitsFor } from "./startup-curtain";
 import { preloadDens } from "./lobby-dens";
 import { warmFonts } from "./font-warm";
+import { warmFighterPictures } from "./art/fighter-pictures-warm";
 import { historyState } from "./screens/match-history-view";
 import { setStoredTitleTiers } from "../../../packages/shared/src/title-tier";
 import { setTitleColors } from "./title-colors";
@@ -849,11 +850,12 @@ export class AccountUI {
    * (the same copies: it then opens on them, and asks again behind them
    * only once they are old), and the code of the screens that load on
    * demand comes in, so preloadScreens has nothing left to do, with every
-   * den's drawing (preloadDens) and every font (warmFonts). Small JSON,
-   * code and fonts; then, without the curtain waiting for them, every
-   * picture Raids shows, downloaded and not decoded (warmRaidPictures,
-   * below). Never while a battle runs (a room rejoined at startup): it waits for the battle to end. Never
-   * fails.
+   * den's drawing (preloadDens), every font (warmFonts) and every fighter's
+   * pictures (warmFighterPictures). Small JSON, code and fonts; then,
+   * without the curtain waiting for them, every picture Raids shows,
+   * downloaded and not decoded (warmRaidPictures, below). Never while a
+   * battle runs (a room rejoined at startup): it waits for the battle to
+   * end. Never fails.
    */
   private async warmLobby(accountId: string, version: number) {
     const fresh = () =>
@@ -887,6 +889,14 @@ export class AccountUI {
       this.raidHall ?? this.loadRaids(),
       this.shopCode ?? this.loadShop(),
       this.journeyCode ?? this.loadJourney(),
+      // Every fighter in the skin it wears, for the Fighters screen and the
+      // Wardrobe (the same copy of the economy the sign-in asks for).
+      this.fetchCopy("/api/economy").then((economy) =>
+        warmFighterPictures(
+          (economy as Economy | null)?.looks ?? {},
+          () => fresh() && !document.body.classList.contains("battle-active"),
+        ),
+      ),
     ]);
     // Every picture Raids shows (downloaded, not decoded:
     // warmRaidPictures), once the player has Raids. Behind the data and

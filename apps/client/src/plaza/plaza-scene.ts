@@ -4631,6 +4631,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         id: rig.id,
         calm: reduced,
         prop: rig.prop,
+        rod: b === P && fishing.active,
       },
       b.gaitPose ?? restPose(),
     );
@@ -6966,9 +6967,8 @@ export function openPlaza(options: PlazaScreenOptions) {
         return { url: c.toDataURL(), off, painted };
       },
       /**
-       * Tests: a strip of a move's frames for any fighter, drawn `k` times
-       * the Plaza's size: `key` an emote or pair emote id, `ages` seconds
-       * into it. Null until that fighter's parts are painted (ask again).
+       * Tests: a move's frames `ages` seconds into `key` (an emote or pair), `k`
+       * times the size. Null until painted. The game plays the front only.
        */
       rigStrip(
         character: string,
@@ -6977,10 +6977,10 @@ export function openPlaza(options: PlazaScreenOptions) {
         k = 3,
         calm = false,
         skin: SkinLook | null = null,
+        view: PlazaView = "down",
       ) {
-        const rig = plazaRig(character, skin),
-          m = EMOTE_MOVES[key],
-          s = PLAZA_SPRITE_PX;
+        const [m, s] = [EMOTE_MOVES[key], PLAZA_SPRITE_PX];
+        const rig = plazaRig(character, skin, view);
         if (!rig.ready || !m) return null;
         const total = m.loop ? PLAZA.emoteSeconds : PLAZA_PAIR.playSeconds,
           cw = s * 1.3,

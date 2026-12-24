@@ -1,0 +1,145 @@
+import type { Facing } from "../animation/controller";
+import { isLateral, type Redesign } from "./registry";
+
+/** What the rig's image of an arm lets a pose change. */
+interface Limb {
+  x: number;
+  rotation: number;
+  scaleY: number;
+}
+type Arms = Record<"armL" | "armR", Limb>;
+
+/** The game's arm pose, turned into what this design's limbs do with it. */
+export function swingLimbs(
+  { limbSwing, propArm }: Redesign,
+  { armL, armR }: Arms,
+  dir: Facing,
+  {
+    casting,
+    lean,
+    fallen,
+  }: {
+    casting: boolean;
+    /** How far the whole body leans forward in profile (radians). */
+    lean: number;
+    /** How far a fainting body has tipped over (radians; 0: it stands). */
+    fallen: number;
+  },
+) {
+  if (!limbSwing) return;
+  const lateral = isLateral(dir);
+  armL.rotation = limbSwing(armL.rotation, { up: 1, casting, lateral });
+  armR.rotation = limbSwing(armR.rotation, {
+    up: lateral ? 1 : -1,
+    casting,
+    lateral,
+  });
+  if (lateral && propArm?.sideRange) {
+    // The near arm swings back with a positive turn, and the prop in front of
+    // the body comes down. A strike points it at the target and a dash keeps
+    // it off the ground, whatever the body leans; a limp arm goes down, as far
+    // again as the body tips it up.
+    if (casting) {
+      armR.rotation = -(propArm.sideStrike ?? 0) - lean;
+      return;
+    }
+    const [up, down] = propArm.sideRange;
+    const turn = fallen ? Math.abs(armR.rotation) : armR.rotation;
+    const most = turn > 0 ? down : up;
+    const level = fallen || -Math.max(0, lean);
+    armR.rotation = most * Math.tanh(turn / most) + level;
+  }
+}
+
+/** Where a raised arm begins to reach, and where it reaches fully (radians). */
+const REACH_FROM = 0.4,
+  REACH_FULL = 1.5;
+/**
+ * Where the drawing of a raised arm takes over, and where it gives way again
+ * (radians): apart, so an arm that hovers there doesn't flicker.
+ */
+export const RAISED_AT = 0.62;
+const LOWERED_AT = 0.46;
+/** Its length as it takes over: the paw is where the resting arm's was. */
+const RAISED_FROM = 0.84;
+/** Which arms show the drawing made for being raised. */
+export type RaisedArms = Record<"armL" | "armR", boolean>;
+
+/**
+ * A short arm that is raised reaches out past the big head: its shoulder
+ * slides toward the body's edge and it grows to its full length. At rest it
+ * is as it was drawn. `drawn` says which arms have a raised drawing here (a
+ * skin may leave one out), and `still` is an arm that holds something. Answers
+ * which arms are now raised.
+ */
+export function reachLimbs(
+  { armReach }: Redesign,
+  arms: Arms,
+  dir: Facing,
+  was: RaisedArms,
+  { drawn, still }: { drawn: RaisedArms; still?: "armR" },
+): RaisedArms {
+  const now: RaisedArms = { armL: false, armR: false };
+  if (!armReach) return now;
+  const lateral = isLateral(dir);
+  for (const [name, out] of [
+    ["armL", -1],
+    ["armR", 1],
+  ] as const) {
+    if (still === name) continue;
+    const limb = arms[name];
+    const turn = lateral ? Math.abs(limb.rotation) : -out * limb.rotation;
+    const k = Math.min(
+      1,
+      Math.max(0, (turn - REACH_FROM) / (REACH_FULL - REACH_FROM)),
+    );
+    const eased = k * k * (3 - 2 * k);
+    now[name] = drawn[name] && turn > (was[name] ? LOWERED_AT : RAISED_AT);
+    if (!lateral) limb.x += out * armReach.slide * eased;
+    limb.scaleY *= now[name]
+      ? RAISED_FROM + (1 - RAISED_FROM) * eased
+      : 1 + (armReach.length - 1) * eased;
+  }
+  return now;
+}
+
+/** A crest rooted behind the head stretches only while its roots stay there. */
+export function rootCrest(
+  { crestStretch }: Redesign,
+  crest: Pick<Limb, "scaleY">,
+  /** Its height at rest. */
+  still: number,
+) {
+  if (crestStretch) crest.scaleY = Math.min(still * crestStretch, crest.scaleY);
+}
+
+/** A tail swings down only as far as the floor, and up as far as its end shows. */
+export function settleTail(
+  { tailDrop, tailLift }: Redesign,
+  tail: Pick<Limb, "rotation">,
+  dir: Facing,
+) {
+  // From behind the tail lies on the other side: down is the other way.
+  const down = dir === "up" ? -1 : 1;
+  const turn = tail.rotation * down,
+    most = turn > 0 ? tailDrop : tailLift;
+  if (most) tail.rotation = most * Math.tanh(tail.rotation / most);
+}
+
+/** How far a costume's piece on the scarf layer may turn on the body (radians). */
+const SEWN_SWING = 0.07;
+/**
+ * A costume's cape, pack or collar shares the layer of the champion's own
+ * scarf, which swings freely: worn on the back, it only gives a little.
+ */
+export function sewOn(scarf: Pick<Limb, "rotation">) {
+  scarf.rotation = SEWN_SWING * Math.tanh(scarf.rotation / SEWN_SWING);
+}
+/** Wings open no wider than the design lets them (Redesign.wingSpread). */
+export function foldWings(
+  { wingSpread }: Redesign,
+  wings: { scaleX: number },
+  rest: number,
+) {
+  if (wingSpread) wings.scaleX = Math.min(wings.scaleX, rest * wingSpread);
+}

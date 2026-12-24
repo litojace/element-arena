@@ -1,0 +1,66 @@
+import { CHARACTERS, type CharacterId } from "@arena/shared";
+import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
+import { afterEach, describe, expect, it } from "vitest";
+import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
+import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
+import { creatureSvgRenderer } from "../../apps/client/src/creature-design";
+import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
+
+const IDS = Object.keys(CHARACTERS) as CharacterId[];
+afterEach(() => IDS.forEach((id) => useRedesign(id, null)));
+
+const KNIGHTS = CHAMPION_SKINS.filter((skin) => SKIN_ART[skin.id]?.mythic);
+/** A part of a champion in a skin, on its new drawing. */
+const drawn = (
+  id: CharacterId,
+  skin: string,
+  dir: "down" | "left" | "up",
+  stage: number,
+) => creatureSvgRenderer(id, dir, "normal", { skin, stage });
+
+describe("a redesigned champion as a Void Knight", () => {
+  it.each(KNIGHTS.map((s) => [s.id, s.champion] as const))(
+    "%s: its pattern stays off the light round its body",
+    (skin, id) => {
+      useRedesign(id, POLISHED[id]!);
+      for (const dir of ["down", "left", "up"] as const) {
+        const part = drawn(id, skin, dir, 1);
+        for (const name of ["tail", "flame", "body", "head", "armR"] as const)
+          for (const [mask] of part(name).matchAll(/<mask\b.*?<\/mask>/gs))
+            expect(mask, `${dir} ${name}`).not.toMatch(
+              /fill="url\(#[^"]*-(lamp|charge|sun)\)"/,
+            );
+      }
+    },
+  );
+
+  it("Halcyra's own brow gem gives way to the crown", () => {
+    useRedesign("halcyra", POLISHED.halcyra!);
+    for (const dir of ["down", "left"] as const) {
+      const gem = /<path d="M\d+ 59L/;
+      expect(creatureSvgRenderer("halcyra", dir)("flame")).toMatch(gem);
+      const crowned = drawn("halcyra", "halcyra-starfletch", dir, 1)("flame");
+      expect(crowned).not.toMatch(gem);
+      // The lens stays.
+      expect(crowned).toContain('r="17.4"');
+    }
+  });
+
+  it.each(KNIGHTS.map((s) => [s.id, s.champion] as const))(
+    "%s: no shoulder spike stands in front of its muzzle",
+    (skin, id) => {
+      useRedesign(id, POLISHED[id]!);
+      const awake = drawn(id, skin, "left", 2)("scarf");
+      const spikes = [...awake.matchAll(/class="skin-awakening">(.*?)<\/g>/gs)]
+        .flatMap(([, art]) => [...art.matchAll(/-?[\d.]+ -?[\d.]+/g)])
+        .map(([pair]) => pair.split(" ").map(Number));
+      const front = spikes.filter(([x]) => x < 80);
+      expect(front.length).toBeGreaterThan(0);
+      const top = Math.min(...front.map(([, y]) => y)),
+        band = Math.max(...spikes.map(([, y]) => y));
+      // The band is 21 or more under its own neck line; the plate rises 11 over it,
+      // and the spikes no higher.
+      expect(band - top).toBeLessThan(33);
+    },
+  );
+});

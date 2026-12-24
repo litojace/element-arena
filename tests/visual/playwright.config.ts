@@ -1,4 +1,10 @@
 import { defineConfig, devices } from "@playwright/test";
+import { VISUAL_CAST } from "./cast-guard";
+import type { RedesignCast } from "./harness/casts";
+
+// The champions a spec draws in Node, not in the page (cast.ts).
+if (VISUAL_CAST)
+  (await import("./harness/casts")).showCast(VISUAL_CAST as RedesignCast);
 
 /**
  * Visual checks: the real client in Chromium with no server (see harness/).
@@ -23,17 +29,25 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   // Each CI shard writes a blob; the visual-report job merges them into one
   // HTML report.
-  reporter: process.env.CI ? [["list"], ["blob", { outputDir: "../../blob-report" }]] : "list",
+  reporter: process.env.CI
+    ? [["list"], ["blob", { outputDir: "../../blob-report" }]]
+    : "list",
   outputDir: "../../test-results/visual",
   use: {
     baseURL: `http://localhost:${port}`,
     ...devices["Desktop Chrome"],
     viewport: { width: 1440, height: 900 },
     launchOptions: {
-      args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+      args: [
+        "--use-gl=angle",
+        "--use-angle=swiftshader",
+        "--enable-unsafe-swiftshader",
+      ],
       // PW_CHROMIUM: a Chromium already on the machine, when Playwright's own
       // download isn't installed (e.g. /opt/pw-browsers/.../chrome).
-      ...(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {}),
+      ...(process.env.PW_CHROMIUM
+        ? { executablePath: process.env.PW_CHROMIUM }
+        : {}),
     },
   },
   webServer: {

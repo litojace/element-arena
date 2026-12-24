@@ -17,6 +17,8 @@ import {
   BACK_PIECE_LAYER,
 } from "../../apps/client/src/creature-design";
 import { rosterDetail, rosterGrid } from "./roster-markup";
+import { raisedDrawingsOf } from "../../apps/client/src/champion-redesign/registry";
+import { drawClassic, drawInUse } from "./classic-cast";
 describe("cute proportions", () => {
   it("grows the face and shrinks the body while keeping the feet planted", () => {
     expect(PROPORTIONS.head.s).toBeGreaterThan(1);
@@ -38,15 +40,25 @@ describe("cute proportions", () => {
             );
       }
   });
-  it("keeps front blush on every champion except the void-faced wisp and the masked octopus", () => {
-    // Duskveil keeps its void face and Shadopus its ink mask; Terradon has a
-    // pink blush on both cheeks.
+  it("keeps front blush on every champion except the void-faced wisp", () => {
+    // Warm light on both cheeks, below Shadopus's mask too.
+    for (const id of FIGHTER_IDS) {
+      const front = creatureLayers(id, "down").layers.head;
+      const cheeks = id === "sunbara" ? /#ff8a72/g : /fill="url\(#[^)]*blush/g;
+      expect(front.match(cheeks)?.length ?? 0, id).toBe(
+        id === "duskveil" ? 0 : 2,
+      );
+    }
+  });
+  it("kept version 1's off the masked octopus as well", () => {
+    drawClassic();
     for (const id of FIGHTER_IDS) {
       const front = creatureLayers(id, "down").layers.head;
       expect(front.includes('opacity=".5" stroke="none"'), id).toBe(
         id !== "duskveil" && id !== "shadopus",
       );
     }
+    drawInUse();
   });
   it("keeps the rig attached: anchors follow the mapped pivots", () => {
     const head = proportioned("head", 100, 100)[1];
@@ -63,8 +75,12 @@ describe("cute proportions", () => {
       const assets = rigAssets(id);
       // 13 complete parts in 4 facings + 12 face expressions; no flattened
       // frames. Champions with an animated crest add a hat layer, those
-      // whose own wings aren't a back layer a back piece layer (4 more each).
-      expect(assets).toHaveLength(partsFor(id).length * 4 + 12);
+      // whose own wings aren't a back layer a back piece layer (4 more each),
+      // and arms with a raised drawing have it beside the resting one.
+      const raised = (["down", "up", "left", "right"] as const).flatMap((dir) =>
+        raisedDrawingsOf(id, dir),
+      );
+      expect(assets).toHaveLength(partsFor(id).length * 4 + 12 + raised.length);
       expect(partsFor(id).length).toBe(
         13 + +ANIMATED_CRESTS.has(id) + +BACK_PIECE_LAYER.has(id),
       );

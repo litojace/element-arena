@@ -6,13 +6,9 @@ import {
   FighterRig,
   UPRIGHT_PROP_ARM,
 } from "../../../apps/client/src/animation/rig";
-import {
-  rigAssets,
-  rigKey,
-  rigPoint,
-} from "../../../apps/client/src/animation/assets";
+import { rigAssets, rigKey } from "../../../apps/client/src/animation/assets";
+import { limbOverlaps } from "./rig-seams";
 import type { SkinLook } from "../../../apps/client/src/creature-design";
-import { profilePivot } from "../../../apps/client/src/creature-profile";
 import type { AnimationState } from "../../../apps/client/src/animation/controller";
 
 /**
@@ -194,6 +190,14 @@ export function reviewChampions(canvas = false, group?: number) {
         };
       });
     },
+    /** How much of each limb lies on the body in the pose shown now. */
+    seams() {
+      return rigs.map((r) => ({
+        id: r.id,
+        dir: (r.rig as any).dir as string,
+        limbs: limbOverlaps((r.rig as any).images, r.x, r.y),
+      }));
+    },
     coverage() {
       const rows: {
         id: string;
@@ -289,11 +293,11 @@ export function reviewChampions(canvas = false, group?: number) {
             (part === "armL" || part === "armR")
           )
             continue;
-          const joint = profilePivot(r.id, dir, part)!;
-          const point = rigPoint(part, ...joint);
-          const x = point.x * 2 + 100,
-            y = point.y * 2 + 130;
           const a = list.find((a) => a.key === rigKey(r.id, dir, part))!;
+          // The joint the rig turns this limb on: a redesigned champion has
+          // its own (champion-redesign/plush/joints.ts).
+          const x = a.x * 2 + 100,
+            y = a.y * 2 + 130;
           rows.push({
             id: r.id,
             dir,

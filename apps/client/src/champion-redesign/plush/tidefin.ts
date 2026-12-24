@@ -1,0 +1,387 @@
+import { mixHex } from "../../champion-markings";
+import { definitions, dot, group, line, mirrored, oval, path } from "../kit";
+import type { Redesign, RedesignView } from "../registry";
+import { bodyOf, furOf, headOf } from "./base";
+import { matte, metal } from "./materials";
+import { blush, lampLight, type Kit } from "./soft";
+import { jointsOf } from "./joints";
+import { ONE_HANGS } from "./limb-motion";
+import { ARM_POSES } from "./arm-poses";
+import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
+import { raisedArms } from "./raised-arm";
+
+/**
+ * Tidefin, polished: the little sea corsair. Its gills fan up like coral,
+ * and its tail fin is a wave with light coming through.
+ */
+const BLUSH = "#ff86ab";
+const SHELL = "#ffdfae";
+type Tones = ReturnType<typeof tonesOf>;
+const tonesOf = (p: Redesign["palette"]) => ({
+  p,
+  fur: furOf(p, 0.3),
+  belly: mixHex(p.light, "#ffffff", 0.35),
+  coral: p.glow,
+  coralDeep: mixHex(p.glow, "#a8265f", 0.5),
+  coralLit: mixHex(p.glow, "#ffffff", 0.6),
+});
+
+// ---------------------------------------------------------------------- Gills
+/** One long plume: a stem that droops at its tip, fringed along the top. */
+const gill = (
+  k: Kit,
+  t: Tones,
+  name: string,
+  [x, y]: readonly [number, number],
+  angle: number,
+  length: number,
+  breadth = 1,
+  /** How far it runs on past its root, hidden behind the head: a sway opens no gap. */
+  root = 0,
+) => {
+  const n = length / 46;
+  const d =
+    (root ? `M0 6L${-root} 4L${-root} -6L6 -9` : "M0 6Q-2 -5 6 -9") +
+    "Q10 -16.5 15.5 -11Q20 -18.5 25.5 -11.5Q31 -17.5 35.5 -9.5Q41 -13 43.5 -5.5Q48.6 -2 46 3.5Q43 9 36 7Q18 12 0 6Z";
+  return group(
+    k.form(
+      d,
+      k.linear(
+        name,
+        [0, 4, 46, -4],
+        [
+          [0, t.coralDeep],
+          [0.42, t.coral],
+          [1, t.coralLit],
+        ],
+      ),
+      line("M2 3Q24 1 42 3", t.coralDeep, 2.4, 0.5) +
+        line(
+          "M11 1.6Q12 -5 15.5 -8M22 1Q22.6 -5 25.5 -8.4M32 1.4Q32.6 -4 35.5 -6.4",
+          t.coralDeep,
+          1.7,
+          0.42,
+        ) +
+        line("M5 -5Q9 -12 13 -9.4M38 -8Q41 -8 41.6 -4", "#ffffff", 2, 0.7),
+      { kind: "lobe" },
+    ),
+    `translate(${x} ${y}) rotate(${angle}) scale(${n.toFixed(2)} ${(n * breadth).toFixed(2)})`,
+  );
+};
+/** The top gill stands behind the head, so a hat sits over its root. */
+const topGill = (k: Kit, t: Tones, x: number, name: string) =>
+  gill(k, t, `${name}0`, [x - 19, 69], -29, 44);
+/** The two lower gills, rooted on the cheek's edge. */
+const lowGills = (k: Kit, t: Tones, x: number, name: string) =>
+  gill(k, t, `${name}2`, [x - 9, 108.4], 24, 28) +
+  gill(k, t, `${name}1`, [x - 5, 96.2], 5, 23);
+/**
+ * All three from the front and the back: behind the head, its outline over
+ * their roots, so that nothing lies on the face.
+ */
+const allGills = (k: Kit, t: Tones, x: number, name: string) =>
+  gill(k, t, `${name}2`, [x - 4, 105], 24, 27, 1.2, 16) +
+  gill(k, t, `${name}1`, [x - 1, 89], -5, 22, 1.3, 16) +
+  topGill(k, t, x, name);
+
+// --------------------------------------------------------------- Corsair gear
+const BAND = {
+  down: "M61.4 73Q100 51 138.6 73L141.4 82.6Q100 62 58.6 82.6Z",
+  left: "M61.6 73Q97 54 135 74L138 83.6Q98 65 58.6 82Z",
+};
+/** A scallop shell, ribbed. */
+const shell = (k: Kit, t: Tones, x: number, y: number) =>
+  path(
+    `M${x - 4} ${y + 7}Q${x - 12} ${y + 1} ${x - 10} ${y - 5}Q${x - 6} ${y - 10} ${x} ${y - 10.4}Q${x + 6} ${y - 10} ${x + 10} ${y - 5}Q${x + 12} ${y + 1} ${x + 4} ${y + 7}Q${x} ${y + 9.4} ${x - 4} ${y + 7}Z`,
+    k.radial(
+      `shell${x}`,
+      [x - 2, y - 6, 16],
+      [
+        [0, "#fffaf0"],
+        [0.5, SHELL],
+        [1, "#e59a78"],
+      ],
+    ),
+    ' stroke-width="1.8"',
+  ) +
+  line(
+    `M${x} ${y + 5}V${y - 7}M${x - 2} ${y + 5}L${x - 6} ${y - 5}M${x + 2} ${y + 5}L${x + 6} ${y - 5}`,
+    "#c06a52",
+    1.4,
+    0.6,
+  );
+/**
+ * In profile the knot's tails stream back between the gills, so that no gill
+ * lies over them (owner, 22 Dec).
+ */
+const streaming = (cloth: string) =>
+  `<g data-ribbon="">${
+    path(
+      "M137 78Q145 79 152 86.5Q145.5 89 140.5 85.6Q137 83 135.6 80.4Z",
+      cloth,
+    ) +
+    path(
+      "M137 76Q145 67.6 155 69.4Q153.4 75 148 77.8Q142 80 137 79.6Z",
+      cloth,
+    ) +
+    oval(136, 78.4, 5, 4.4, cloth)
+  }</g>`;
+/** The bandana; its knot and two tails hang behind. */
+const bandana = (k: Kit, t: Tones, dir: RedesignView) => {
+  const cloth = matte(k, "cloth", [0, 62, 0, 92], t.p.accent, "#0b1130");
+  const hem = (d: string) =>
+    line(d, mixHex(t.p.accent, "#a9c4ff", 0.6), 1.5, 0.75);
+  const tails = (x: number, y: number) =>
+    path(
+      `M${x} ${y}Q${x - 14} ${y + 8} ${x - 17} ${y + 25}Q${x - 8} ${y + 24} ${x - 4} ${y + 18}Q${x + 1} ${y + 10} ${x + 2} ${y + 2}Z`,
+      cloth,
+    ) +
+    path(
+      `M${x} ${y}Q${x + 13} ${y + 6} ${x + 20} ${y + 20}Q${x + 11} ${y + 22} ${x + 5} ${y + 17}Q${x - 1} ${y + 10} ${x - 2} ${y + 2}Z`,
+      cloth,
+    ) +
+    oval(x, y, 6.4, 5.4, cloth);
+  if (dir === "left")
+    return (
+      path(BAND.left, cloth) +
+      hem("M61.6 78Q98 60.6 134.6 79.4") +
+      streaming(cloth) +
+      shell(k, t, 73, 69.4)
+    );
+  if (dir === "up")
+    return (
+      path(BAND.down, cloth) +
+      hem("M61.6 78.4Q100 57.4 138.4 78.4") +
+      tails(100, 69)
+    );
+  return (
+    path(BAND.down, cloth) +
+    hem("M61.6 78.4Q100 57.4 138.4 78.4") +
+    shell(k, t, 100, 63)
+  );
+};
+const sash = (k: Kit, t: Tones, dir: RedesignView) => {
+  const cloth = matte(k, "sash", [0, 142, 0, 168], t.p.accent, "#0b1130");
+  const belt = path(
+    dir === "left"
+      ? "M75 148Q100 158 128 147L127 156Q100 167 77 157Z"
+      : "M72 148Q100 158 128 148L127 157Q100 167 73 157Z",
+    cloth,
+  );
+  if (dir !== "down") return belt;
+  return (
+    path("M119 154Q132 158 137 170Q126 173 116 160Z", cloth) +
+    belt +
+    oval(
+      100,
+      157.4,
+      5.6,
+      5,
+      metal(k, "clasp", [95, 152, 105, 162], "#f3c15a", t.p.dark),
+      ' stroke-width="1.7"',
+    )
+  );
+};
+/** The coral fin-blade: a ribbed fin set in a shell-gold guard. */
+const blade = (k: Kit, t: Tones) => {
+  const d =
+    "M137 149Q133 124 146 104Q152 95 162 90Q163 102 160 108Q168 112 164 119Q168 126 160 130Q158 142 149 151Z";
+  return (
+    path(
+      d,
+      k.linear(
+        "blade",
+        [138, 140, 166, 104],
+        [
+          [0, t.coralLit],
+          [0.45, t.coral],
+          [1, t.coralDeep],
+        ],
+      ),
+    ) +
+    line("M142 147Q141 122 158 96", "#ffffff", 3, 0.75) +
+    line(
+      "M146 134Q154 124 160 108M147 143Q156 135 164 119M147 122Q152 112 161 103",
+      t.coralDeep,
+      2,
+      0.55,
+    ) +
+    path(
+      "M131 147Q142 153 153 149L153 156Q142 160 131 154Z",
+      metal(k, "guard", [131, 146, 153, 158], "#f3c15a", t.p.dark),
+      ' stroke-width="1.8"',
+    )
+  );
+};
+
+// ----------------------------------------------------------------- Tail, head
+/** The tail: a fleshy stem that opens into a rayed fin like a wave. */
+const tail = (k: Kit, t: Tones) => {
+  const fin =
+    "M142 158Q138 136 152 122Q162 112 170 104Q178 109 177 118Q184 120 180 132Q184 138 176 146Q166 164 142 162Z";
+  return (
+    k.form(
+      fin,
+      k.linear(
+        "fin",
+        [144, 158, 178, 100],
+        [
+          [0, t.p.mid],
+          [0.55, mixHex(t.p.mid, t.p.light, 0.55)],
+          [1, "#f2feff"],
+        ],
+      ),
+      line(
+        "M146 154Q154 128 172 104M148 157Q166 142 177 119M148 160Q168 154 180 133",
+        mixHex(t.p.mid, t.p.dark, 0.35),
+        2.4,
+        0.6,
+      ) +
+        line("M152 134Q160 120 171 108", "#ffffff", 2.4, 0.7) +
+        dot(159, 142, 2.6, 2.6, "#ffffff", 0.85) +
+        dot(166, 129, 2, 2, "#ffffff", 0.85),
+    ) +
+    k.form(
+      "M106 151Q126 156 141 145Q152 140 154 149Q154 163 136 167Q118 170 107 165Q98 158 106 151Z",
+      k.linear(
+        "stem",
+        [0, 142, 0, 170],
+        [
+          [0, t.fur.coat],
+          [0.5, t.fur.mid],
+          [1, t.fur.deep],
+        ],
+      ),
+      line("M112 154Q130 157 144 148", "#ffffff", 3, 0.6),
+    )
+  );
+};
+const smile = (t: Tones, x: number, half: number) =>
+  line(`M${x - half} 106Q${x} 115.6 ${x + half} 106`, t.p.dark, 2.3);
+const freckles = (t: Tones, x: number, out: number) =>
+  [
+    [0, 0, 2.4],
+    [6 * out, -4, 1.8],
+    [6.4 * out, 3, 1.5],
+  ]
+    .map(([dx, dy, r]) => dot(x + dx, 78 + dy + 17, r, r, t.p.light, 0.9))
+    .join("");
+const head = (k: Kit, t: Tones, dir: RedesignView) => {
+  const pale = (x: number) => dot(x, 116, 30, 13, t.belly, 0.75);
+  if (dir === "up")
+    return headOf(
+      k,
+      t.fur,
+      "front",
+      freckles(t, 122, 1) +
+        freckles(t, 78, -1) +
+        lampLight(k, "water", t.p.light, [100, 122, 34], 0.5),
+    );
+  if (dir === "left")
+    return (
+      headOf(
+        k,
+        t.fur,
+        "round",
+        pale(72) +
+          freckles(t, 113, 1) +
+          blush(k, [[99, 107]], BLUSH, [10, 6.4]),
+      ) + smile(t, 65.5, 7)
+    );
+  return (
+    headOf(
+      k,
+      t.fur,
+      "front",
+      pale(100) +
+        blush(
+          k,
+          [
+            [73, 109],
+            [127, 109],
+          ],
+          BLUSH,
+          [10, 6.4],
+        ),
+    ) + smile(t, 100, 10)
+  );
+};
+
+export const tidefinPolished: Redesign = {
+  palette: {
+    light: "#dcfbff",
+    mid: "#45cbdf",
+    dark: "#123e58",
+    glow: "#ff86b0",
+    accent: "#27386f",
+  },
+  ...ONE_HANGS,
+  garmentCut: PLUSH_CUT,
+  longCut: PLUSH_ROBE,
+  propArm: {
+    front: 0.15,
+    side: 0,
+    swing: 0.5,
+    sideRange: [0.08, 0.3],
+    sideStrike: 0.14,
+  },
+  crestStretch: 1.06,
+  // Held out in front, its tip under the chin.
+  sideBlade: { hilt: [84.5, 150.5], tip: [44, 124] },
+  // Under the low gill; in front of the chin; from behind, between the low
+  // gill and the tail's fin.
+  poleTop: { down: [174, 137], left: [45, 136], up: [20, 128] },
+  polePaw: { left: [84.5, 150.5], up: [67, 153.5] },
+  lowLid: 3,
+  pivots: jointsOf(),
+  castHand: {
+    down: { part: "armR", at: [140, 148] },
+    left: { part: "armR", at: [80, 148] },
+    up: { part: "armR", at: [60, 148] },
+  },
+  groundDrop: 5.2,
+  draw({ dir, eye, prefix, palette, replaced, arms, sleeve }) {
+    const k = definitions(prefix),
+      t = tonesOf(palette),
+      side = dir === "left",
+      back = dir === "up";
+    const held = {
+      art: blade(k, t),
+      transform: side ? "rotate(-74 82 147) translate(-61 -3)" : undefined,
+    };
+    const pair = (gills: typeof topGill) =>
+      gills(k, t, 138, "r") + mirrored(gills(k, t, 138, "l"));
+    const look = (x: number) => eye(x, "#7cf6ff", 9, 10.6);
+    return {
+      layers: {
+        ...bodyOf(k, dir, {
+          fur: t.fur,
+          belly: t.belly,
+          sleeve,
+          rest: ARM_POSES.tidefin,
+          held,
+          marks: {
+            up: [
+              [100, 126, 3],
+              [90, 134, 2.4],
+              [110, 134, 2.4],
+              [100, 141, 2.6],
+            ]
+              .map(([x, y, r]) => dot(x, y, r, r, t.p.light, 0.85))
+              .join(""),
+          },
+        }),
+        ...(arms === "raised" &&
+          raisedArms(k, dir, { fur: t.fur, pad: t.belly, sleeve })),
+        tail: group(tail(k, t), "translate(9.6 15.6) scale(.9)"),
+        scarf: sash(k, t, dir),
+        earFar: side ? topGill(k, t, 128, "n") : pair(allGills),
+        ears: side ? group(lowGills(k, t, 128, "n"), "translate(2 1)") : "",
+        head: head(k, t, dir),
+        eyes: back ? "" : side ? look(78) : look(79) + look(121),
+        flame: replaced.includes("flame") ? "" : bandana(k, t, dir),
+      },
+      defs: k.take(),
+    };
+  },
+};

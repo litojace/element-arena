@@ -218,10 +218,13 @@ function crack(
 }
 
 /** The least distance between two lines' points. */
-const apart = (a: Pt[], b: Pt[]) =>
-  Math.min(
-    ...a.flatMap(([x, y]) => b.map(([u, v]) => Math.hypot(x - u, y - v))),
-  );
+function apart(a: Pt[], b: Pt[]) {
+  let least = Infinity;
+  for (const [x, y] of a)
+    for (const [u, v] of b)
+      least = Math.min(least, (x - u) ** 2 + (y - v) ** 2);
+  return Math.sqrt(least);
+}
 /** Points along a line, every unit or so (for spacing). */
 const along = (pts: Pt[]) =>
   pts.slice(1).flatMap((p, i) => {
@@ -341,21 +344,43 @@ export interface CrackLine {
   branch: Pt[] | null;
 }
 
+/** Lines already found: every view, mood and layer of a look asks again. */
+const found = new Map<string, readonly CrackLine[]>();
 /**
- * The lines of a part's cracks, in its own units: spread round the part,
- * each a golden angle on from the last, the first of a few tries that
- * keeps CRACK_GAP from those already drawn (branches included); none
- * that does, and the crack is left out. The same `seed` draws the same
- * first cracks whatever the count.
+ * A part's crack lines (findLines), found once for the same part, shape,
+ * count, seed and gap.
  */
 export function crackLines(
   part: CreaturePart,
   shape: Oval,
   count: number,
   seed: string,
+  gap = CRACK_GAP,
+): readonly CrackLine[] {
+  const { cx, cy, rx, ry } = shape,
+    key = [part, cx, cy, rx, ry, count, seed, gap].join();
+  let lines = found.get(key);
+  if (!lines)
+    found.set(key, (lines = findLines(part, shape, count, seed, gap)));
+  return lines;
+}
+
+/**
+ * The lines of a part's cracks, in its own units: spread round the part,
+ * each a golden angle on from the last, the first of a few tries that
+ * keeps `gap` (CRACK_GAP) from those already drawn (branches included); none
+ * that does, and the crack is left out. The same `seed` draws the same
+ * first cracks whatever the count.
+ */
+function findLines(
+  part: CreaturePart,
+  shape: Oval,
+  count: number,
+  seed: string,
+  gap: number,
 ): CrackLine[] {
   const random = seeded(`${seed}:${part}`);
-  const drawn: CrackLine[] = [];
+  const drawn: { line: CrackLine; pts: Pt[]; len: number }[] = [];
   const turn = random() * Math.PI * 2;
   const side = random() < 0.5 ? -1 : 1;
   // No branch on a small part: beside its crack it reads as a second line,
@@ -381,20 +406,16 @@ export function crackLines(
         len >= MIN_LENGTH &&
         drawn.every(
           (d) =>
-            apart(pts, lines(d)) >=
-            CRACK.edge +
-              Math.max(
-                SPACING,
-                CRACK_GAP * Math.min(len, lengthOf(rounded(d.main))),
-              ),
+            apart(pts, d.pts) >=
+            CRACK.edge + Math.max(SPACING, gap * Math.min(len, d.len)),
         );
       if (clear) {
-        drawn.push(c);
+        drawn.push({ line: c, pts, len });
         break;
       }
     }
   }
-  return drawn;
+  return drawn.map(({ line }) => line);
 }
 
 /**

@@ -1,5 +1,6 @@
 import type { CharacterId } from "@arena/shared";
 import type { Facing } from "../animation/controller";
+import { redesignOf } from "../champion-redesign/registry";
 import { ELEMENT_LIGHT, GLAZE, GOLDMEND_LOOK } from "./goldmend-look";
 import { r1, stageKit } from "./goldmend-kit";
 import type { Kit } from "./modern-designs";
@@ -93,7 +94,8 @@ const boltCirclet: HeadDesign = ({ k, light, hot }) => {
 const flameFeathers: HeadDesign = ({ k, light, hot }) => {
   const top = skullTop(k);
   const [a, b] = headSpan(k, top + 4);
-  const x = layerX(k, (a + b) / 2),
+  const forward = k.side * (redesignOf(k.id)?.crestForward ?? 0);
+  const x = layerX(k, (a + b) / 2) + forward,
     y = top + 6;
   const tongues: [number, number, string][] = [
     [-0.5, 26, GLAZE.white],
@@ -580,7 +582,7 @@ const moonGlow: HeadDesign = ({ k, own, light, hot, stage }) => {
   const lit = (fill: string, opacity: number) =>
     moon
       .replace(/fill="url\(#[^"]*\)"/, `fill="${fill}" opacity="${opacity}"`)
-      .replace(/\sstroke="[^"]*"/, "");
+      .replace(/\sstroke(-width)?="[^"]*"/g, "");
   const glow =
     `<g data-gm-piece="moon-glow">` +
     // A wide stroke in the light, so the glow spreads round a thin crescent.
@@ -597,13 +599,9 @@ const moonGlow: HeadDesign = ({ k, own, light, hot, stage }) => {
     `</g>`;
   // A little smaller than its own (owner, 15 Dec: "thu nhỏ mặt trăng lại
   // chút"), the crescent and its glow together, about the crescent's middle.
-  const nums = (
-    /\sd="([^"]+)"/.exec(moon)?.[1].match(/-?\d*\.?\d+/g) ?? []
-  ).map(Number);
-  const xs = nums.filter((_, i) => i % 2 === 0),
-    ys = nums.filter((_, i) => i % 2 === 1);
-  const cx = r1((Math.min(...xs) + Math.max(...xs)) / 2),
-    cy = r1((Math.min(...ys) + Math.max(...ys)) / 2);
+  const box = boxOf(moon);
+  if (!box) return { flame: own };
+  const [cx, cy] = mid(box).map(r1);
   const smaller = `<g transform="translate(${cx} ${cy}) scale(${MOON_SCALE}) translate(${-cx} ${-cy})">${moon}${glow}</g>`;
   return { flame: own.replace(moon, smaller) };
 };

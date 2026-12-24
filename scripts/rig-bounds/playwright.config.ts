@@ -10,6 +10,7 @@ import visual from "../../tests/visual/playwright.config";
  *   npx playwright test --config scripts/rig-bounds/playwright.config.ts
  *
  * `CHAMPIONS=halcyra,voltkit` measures some (the rest are kept).
+ * `VISUAL_CAST=classic` measures version 1's champions, into files of their own.
  */
 export default defineConfig({
   ...visual,

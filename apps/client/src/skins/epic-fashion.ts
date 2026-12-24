@@ -1,9 +1,12 @@
+import { armSeat } from "./arm-seat";
 import { CARNIVAL_TEXTILES } from "./epic-materials";
 import { ABYSSAL_TEAM } from "./collection-colours";
 import type { CharacterId } from "@arena/shared";
 import type { CreaturePart } from "../creature-design";
 import type { Facing } from "../animation/controller";
-import type { Palette } from "./skin-art";
+import { HEAD, type Palette } from "./skin-art";
+import { stretchedToHead } from "./head-stretch";
+import { turnedRound } from "./one-side";
 
 export type NewEpicCollection = "abyssal-expedition" | "dream-carnival";
 // Completely new construction, independent of the Rare coat/obi patterns.
@@ -328,7 +331,14 @@ export function epicFashion(
       accent,
       3,
     );
-    collar += gauge(cx + (side ? -side * 14 : width - 5), 130, 4);
+    collar += gauge(
+      cx +
+        (side
+          ? -side * 14
+          : (width - 5) * (turnedRound({ id, back }) ? -1 : 1)),
+      130,
+      4,
+    );
     if (role === "buoy" || role === "rescue")
       collar +=
         ellipse(cx, 131, side ? 20 : 29, 9, accent) +
@@ -368,45 +378,47 @@ export function epicFashion(
             ? 42
             : 43;
   if (deep) {
+    // Round today's head, then stretched onto the head it is worn on.
+    const mid = HEAD[id][dir].cx;
     const rim = side ? 31 : rx;
     let glass: string;
     if (back) {
       glass =
-        ellipse(hx, cy, rim, 33, "#294e64") +
+        ellipse(mid, cy, rim, 33, "#294e64") +
         path(
-          `M${hx - rim + 6} ${cy - 6}Q${hx} ${cy - 23} ${hx + rim - 6} ${cy - 6}V${cy + 15}Q${hx} ${cy + 29} ${hx - rim + 6} ${cy + 15}Z`,
+          `M${mid - rim + 6} ${cy - 6}Q${mid} ${cy - 23} ${mid + rim - 6} ${cy - 6}V${cy + 15}Q${mid} ${cy + 29} ${mid - rim + 6} ${cy + 15}Z`,
           "#426d7c",
         ) +
         line(
-          `M${hx - 15} ${cy - 9}h30M${hx - 15} ${cy - 2}h30M${hx - 15} ${cy + 5}h30`,
+          `M${mid - 15} ${cy - 9}h30M${mid - 15} ${cy - 2}h30M${mid - 15} ${cy + 5}h30`,
           metal,
           2,
         ) +
-        gauge(hx, cy + 17, 5);
+        gauge(mid, cy + 17, 5);
     } else if (side) {
       glass =
         path(
-          `M${hx - side * 23} ${cy - 30}Q${hx + side * 32} ${cy - 34} ${hx + side * 35} ${cy - 4}Q${hx + side * 37} ${cy + 23} ${hx - side * 17} ${cy + 31}Q${hx - side * 35} ${cy + 15} ${hx - side * 35} ${cy - 5}Q${hx - side * 34} ${cy - 22} ${hx - side * 23} ${cy - 30}Z`,
+          `M${mid - side * 23} ${cy - 30}Q${mid + side * 32} ${cy - 34} ${mid + side * 35} ${cy - 4}Q${mid + side * 37} ${cy + 23} ${mid - side * 17} ${cy + 31}Q${mid - side * 35} ${cy + 15} ${mid - side * 35} ${cy - 5}Q${mid - side * 34} ${cy - 22} ${mid - side * 23} ${cy - 30}Z`,
           "#76dadb10",
           metal,
           2.2,
         ) +
         line(
-          `M${hx - side * 22} ${cy - 25}Q${hx - side * 31} ${cy - 10} ${hx - side * 28} ${cy + 1}`,
+          `M${mid - side * 22} ${cy - 25}Q${mid - side * 31} ${cy - 10} ${mid - side * 28} ${cy + 1}`,
           "#e0fff3",
           2,
         ) +
         path(
-          `M${hx - side * 31} ${cy + 7}l${side * 8} 4v10l${-side * 8} -4Z`,
+          `M${mid - side * 31} ${cy + 7}l${side * 8} 4v10l${-side * 8} -4Z`,
           "#294b61",
         ) +
-        gauge(hx - side * 28, cy + 14, 4);
+        gauge(mid - side * 28, cy + 14, 4);
     } else {
       glass =
-        ellipse(hx, cy, rx, 33, "#76dadb0b", metal) +
-        `<ellipse cx="${hx}" cy="${cy}" rx="${rx + 2}" ry="35" fill="none" stroke="${accent}" stroke-width="1.8" stroke-dasharray="${role === "crystal" ? "9 6" : "16 9"}"/>` +
+        ellipse(mid, cy, rx, 33, "#76dadb0b", metal) +
+        `<ellipse cx="${mid}" cy="${cy}" rx="${rx + 2}" ry="35" fill="none" stroke="${accent}" stroke-width="1.8" stroke-dasharray="${role === "crystal" ? "9 6" : "16 9"}"/>` +
         line(
-          `M${hx - rx + 9} ${cy - 13}Q${hx - rx + 10} ${cy - 25} ${hx - 14} ${cy - 26}`,
+          `M${mid - rx + 9} ${cy - 13}Q${mid - rx + 10} ${cy - 25} ${mid - 14} ${cy - 26}`,
           "#ddfff4",
           2,
         ) +
@@ -414,13 +426,13 @@ export function epicFashion(
           .map(
             (s) =>
               path(
-                `M${hx + s * (rx - 1) - 5} ${cy + 11}h10v11h-10Z`,
+                `M${mid + s * (rx - 1) - 5} ${cy + 11}h10v11h-10Z`,
                 "#294b61",
-              ) + circle(hx + s * (rx - 1), cy + 16, 2, p.glow, "none"),
+              ) + circle(mid + s * (rx - 1), cy + 16, 2, p.glow, "none"),
           )
           .join("");
     }
-    put("head", glass);
+    put("head", stretchedToHead(id, dir, glass));
     // Different instruments follow each species' head / antenna silhouette.
     let gear =
       path(
@@ -766,15 +778,17 @@ export function epicFashion(
           : side < 0
             ? [79, 109]
             : [121, 91];
-    xs.forEach((x, i) =>
+    xs.forEach((was, i) => {
+      const arm = i === 0 ? "armL" : "armR";
+      const x = armSeat(id, dir, arm)?.rest[0] ?? was;
       put(
-        i === 0 ? "armL" : "armR",
+        arm,
         path(
           `M${x - 9} 136L${x + 8} 136L${x + 10} 146L${x} 152L${x - 10} 146Z`,
           deep ? "#476c7c" : accent,
         ) + (deep ? gauge(x, 143, 3.5) : star(x, 143, 4)),
-      ),
-    );
+      );
+    });
   }
   if (id === "lumoth") {
     const xs = side ? [100 - side * 25] : [66, 134];

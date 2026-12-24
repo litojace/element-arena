@@ -21,26 +21,63 @@
  * SEQUENCE=basic,0,1,2,ult films one champion's whole kit instead: each in
  * turn, GAP seconds apart (default 1.6), the dummy not casting back, and
  * writes <champion>-casts.json, the frame of each cast event, for laying
- * sound under the clip (scripts/skill-sfx/clips.ts).
+ * sound under the clip (scripts/skill-sfx/clips.ts). It may also hold
+ * "idle" and "left", "right", "up", "down": stand still, or walk that way,
+ * until the next one.
+ *
+ * ULT_READY=1 keeps the filmed champion's ultimate ready, so its fighting face
+ * (the lowered brow) is on for the whole clip.
+ *
+ * CHAMPIONS=cindrake:goldmend films one in a skin, at its last stage. The
+ * skin is the end of its Shop id (cindrake-goldmend), not its art's name.
+ *
+ * REDESIGN=classic films version 1's champions, sketch the first 2.0 sketches,
+ * in place of the game's own (apps/client/src/champion-redesign).
  */
 import { test } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { CHAMPION_SKIN_BY_ID } from "../../packages/shared/src/shop";
 import {
   createRoom,
   openHub,
   openPlayPanel,
   pushUntilBattle,
 } from "../../tests/visual/helpers";
+import { installAnimationSteps } from "../shared/step-animations";
 
 const CHAMPIONS = (process.env.CHAMPIONS ?? "voltkit,cindrake").split(",");
+/** Each champion to film, in its skin; an unknown skin would film without one. */
+const FILMED = CHAMPIONS.map((filmed) => {
+  const [champion, skin] = filmed.split(":"),
+    name = skin ? `${champion}-${skin}` : champion;
+  if (skin && !CHAMPION_SKIN_BY_ID[name])
+    throw new Error(`CHAMPIONS=${filmed}: the Shop has no skin "${name}"`);
+  return { champion, skin, name };
+});
 const OUT = resolve(process.env.OUT ?? "ult-video");
 const GRAPHICS = process.env.GRAPHICS ?? "high";
 const REDUCED = process.env.MOTION === "reduced";
 const FPS = 30;
-/** A kit to film in turn: "basic", a skill's index (0–2) or "ult". */
+/**
+ * The walks a sequence can hold, as an input's direction. On a phone a
+ * fighter faces its nearest opponent, so the dummy keeps ahead of it.
+ */
+const WALKS: Record<string, readonly [number, number]> = {
+  idle: [0, 0],
+  left: [-1, 0],
+  right: [1, 0],
+  up: [0, -1],
+  down: [0, 1],
+};
+/** Where the filmed champion starts on the court: START=560,330. */
+const START = (process.env.START ?? "640,470").split(",").map(Number);
+/** The court to film on, by id (COURT=frostbite-lake); the game's own if unset. */
+const COURT = process.env.COURT;
+/** A kit to film in turn: "basic", a skill's index (0–2), "ult", a walk. */
 const SEQUENCE = (process.env.SEQUENCE ?? "").split(",").filter(Boolean);
+const ULT_READY = !!process.env.ULT_READY;
 const GAP = Number(process.env.GAP) || 1.6;
 const FRAMES =
   Number(process.env.FRAMES) ||
@@ -69,13 +106,14 @@ test("ultimate clips", async ({ browser }) => {
     if (m.type() === "error") console.log(`[console error] ${m.text()}`);
   });
   await page.addInitScript(
-    ([graphics, reduced]) => {
+    ([graphics, reduced, redesign]) => {
+      (window as any).__redesign = redesign;
       try {
         localStorage.setItem("ea-graphics", graphics as string);
         if (reduced) localStorage.setItem("ea-reduce-motion", "on");
       } catch {}
     },
-    [GRAPHICS, REDUCED] as const,
+    [GRAPHICS, REDUCED, process.env.REDESIGN] as const,
   );
   await page.clock.install();
   await openHub(page);
@@ -87,66 +125,83 @@ test("ultimate clips", async ({ browser }) => {
   await pushUntilBattle(page);
   mkdirSync(OUT, { recursive: true });
 
-  for (const champion of CHAMPIONS) {
+  for (const { champion, skin, name } of FILMED) {
     // The arena, driven by the frame steps below rather than a timer.
-    await page.evaluate(async (champion) => {
-      const w = window as any;
-      const m = await import("/rooms.ts");
-      const a = new m.Arena("PVP123", "duel");
-      // Carry on the event numbering (the client skips events it has passed).
-      a.serial = w.__arena?.serial ?? 0;
-      a.add("me", "Player 1", champion);
-      a.add("dummy", "Dummy", champion === "voltkit" ? "cindrake" : "voltkit");
-      a.start();
-      a.phase = "playing";
-      a.deadline = a.time + 185;
-      const [me, dummy] = a.players;
-      me.x = 640;
-      me.y = 470;
-      dummy.x = 940;
-      dummy.y = 430;
-      w.__arena = a;
-      w.__cast = { me: -2, dummy: -2 };
-      w.__casts = [];
-      w.__frame = 0;
-      w.__tick = () => {
-        for (const [p, other, key] of [
-          [me, dummy, "me"],
-          [dummy, me, "dummy"],
-        ] as const) {
-          p.hp = Math.max(p.hp, 500);
-          const cast = w.__cast[key];
-          w.__cast[key] = -2;
-          if (cast === -1) p.ult = 100;
-          a.submit(p, {
-            ...m.blankInput(),
-            seq: p.ack + 1,
-            aimX: other.x,
-            aimY: other.y,
-            basic: cast === "basic",
-            skill:
-              cast === -1 ? m.ULT_SLOT : typeof cast === "number" ? cast : -1,
-          });
-        }
-        a.tick();
-        const snap = a.snapshot();
-        for (const e of snap.events ?? [])
-          // A snapshot carries recent events again: each counts once, by id.
-          if (
-            e.owner === "me" &&
-            (e.kind === "cast" || e.kind === "beam") &&
-            !w.__casts.some((c: any) => c.id === e.id)
-          )
-            w.__casts.push({
-              id: e.id,
-              frame: w.__frame,
-              kind: e.kind,
-              abilityId: e.abilityId,
+    await page.evaluate(
+      async ([champion, start, court, ultReady, skin]) => {
+        const w = window as any;
+        const m = await import("/rooms.ts");
+        const a = new m.Arena("PVP123", "duel");
+        // Carry on the event numbering (the client skips events it has passed).
+        a.serial = w.__arena?.serial ?? 0;
+        a.add("me", "Player 1", champion);
+        a.add(
+          "dummy",
+          "Dummy",
+          champion === "voltkit" ? "cindrake" : "voltkit",
+        );
+        if (court) a.fixedCourt = court;
+        if (skin)
+          a.players[0].championLooks = {
+            [champion]: { skin: `${champion}-${skin}`, stage: 3 },
+          };
+        a.start();
+        a.phase = "playing";
+        a.deadline = a.time + 185;
+        const [me, dummy] = a.players;
+        [me.x, me.y] = start;
+        dummy.x = 940;
+        dummy.y = 430;
+        w.__arena = a;
+        w.__cast = { me: -2, dummy: -2 };
+        w.__walk = [0, 0];
+        w.__casts = [];
+        w.__frame = 0;
+        w.__tick = () => {
+          if (w.__walk.some(Boolean)) {
+            dummy.x = me.x + w.__walk[0] * 260;
+            dummy.y = me.y + w.__walk[1] * 260;
+          }
+          for (const [p, other, key] of [
+            [me, dummy, "me"],
+            [dummy, me, "dummy"],
+          ] as const) {
+            p.hp = Math.max(p.hp, 500);
+            const cast = w.__cast[key];
+            w.__cast[key] = -2;
+            if (cast === -1 || (ultReady && key === "me")) p.ult = 100;
+            a.submit(p, {
+              ...m.blankInput(),
+              seq: p.ack + 1,
+              ...(key === "me" ? { dx: w.__walk[0], dy: w.__walk[1] } : {}),
+              aimX: other.x,
+              aimY: other.y,
+              basic: cast === "basic",
+              skill:
+                cast === -1 ? m.ULT_SLOT : typeof cast === "number" ? cast : -1,
             });
-        w.__snap = m.packSnapshot(snap);
-        w.__push();
-      };
-    }, champion);
+          }
+          a.tick();
+          const snap = a.snapshot();
+          for (const e of snap.events ?? [])
+            // A snapshot carries recent events again: each counts once, by id.
+            if (
+              e.owner === "me" &&
+              (e.kind === "cast" || e.kind === "beam") &&
+              !w.__casts.some((c: any) => c.id === e.id)
+            )
+              w.__casts.push({
+                id: e.id,
+                frame: w.__frame,
+                kind: e.kind,
+                abilityId: e.abilityId,
+              });
+          w.__snap = m.packSnapshot(snap);
+          w.__push();
+        };
+      },
+      [champion, START, COURT, ULT_READY, skin] as const,
+    );
     // The new fighter's art loads (real time: not filmed).
     for (let i = 0; i < 40; i++) {
       await page.evaluate(() => (window as any).__tick());
@@ -155,28 +210,11 @@ test("ultimate clips", async ({ browser }) => {
     await page.waitForTimeout(1500);
     // From here time moves only in frame steps.
     await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
-    const dir = join(OUT, `${champion}-frames`);
+    const dir = join(OUT, `${name}-frames`);
     rmSync(dir, { recursive: true, force: true });
     mkdirSync(dir, { recursive: true });
-    await page.evaluate(() => {
-      // The page's CSS animations follow the stepped clock too.
-      const w = window as any;
-      w.__animClock = 0;
-      w.__animStart = new WeakMap();
-      w.__stepAnimations = (ms: number) => {
-        w.__animClock += ms;
-        for (const a of document.getAnimations()) {
-          if (!w.__animStart.has(a)) {
-            w.__animStart.set(
-              a,
-              w.__animClock - ms - (Number(a.currentTime) || 0),
-            );
-            a.pause();
-          }
-          a.currentTime = w.__animClock - w.__animStart.get(a);
-        }
-      };
-    });
+    // The page's CSS animations follow the stepped clock too.
+    await page.evaluate(installAnimationSteps);
     await page.evaluate(() => ((window as any).__casts = []));
     for (let f = 0; f < FRAMES; f++) {
       await page.evaluate((f) => ((window as any).__frame = f), f);
@@ -187,9 +225,14 @@ test("ultimate clips", async ({ browser }) => {
         );
         if (i >= 0) {
           const token = SEQUENCE[i];
+          await page.evaluate(
+            (walk) => ((window as any).__walk = walk),
+            WALKS[token] ?? WALKS.idle,
+          );
           const cast =
             token === "ult" ? -1 : token === "basic" ? "basic" : Number(token);
-          await page.evaluate((c) => ((window as any).__cast.me = c), cast);
+          if (!WALKS[token])
+            await page.evaluate((c) => ((window as any).__cast.me = c), cast);
         }
       } else {
         // Me at 0.3 s, the dummy's ultimate back at 2.6 s.
@@ -211,7 +254,7 @@ test("ultimate clips", async ({ browser }) => {
     }
     if (SEQUENCE.length)
       writeFileSync(
-        join(OUT, `${champion}-casts.json`),
+        join(OUT, `${name}-casts.json`),
         JSON.stringify(
           {
             fps: FPS,
@@ -222,7 +265,7 @@ test("ultimate clips", async ({ browser }) => {
           2,
         ),
       );
-    const clip = join(OUT, `${champion}.mp4`);
+    const clip = join(OUT, `${name}.mp4`);
     execFileSync(FFMPEG, [
       "-y",
       "-loglevel",
