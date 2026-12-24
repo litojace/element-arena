@@ -63,19 +63,25 @@ whatever the player wears; `story-comic-skins.spec.ts` holds every costume.
 
 ## The heads in it now
 
-Champions `0d4bd37fa`, bosses `d05bbf05e`; chapters 5 `9c852a629`, 6
+Champions `0d4bd37fa`, bosses `d05bbf05e`; chapters 5 `22d64d3eb`, 6
 `e3e391934` and 7 `0585c27b7`, final; chapters 3 `716460f80` and 4 `fa5364ed9`,
 which still move. Chapters 1 and 2 merged newer versions of main or of the story
 kit: their comic commits were taken one by one (`4bc1ec893`, `a72acc528`, the
 Vietnamese lines), not their heads. Chapter 7's head has since brought the story
-kit, main and the map's painted trails along. Two things to know for the merge:
+kit, main and the map's painted trails along.
 
-- **Words the chapters share.** Chapters 1 to 4 have newer lines than the kit,
-  main and chapters 5 to 7 (Spanish "etapa", Vietnamese "đội trưởng", and a few
-  in Chinese, Japanese and Korean). This branch keeps chapters 1 to 4's.
+## Notes for the merge
+
+- **Words the chapters share.** Chapters 1 to 4's newer lines win over the
+  kit's, main's and chapters 5 to 7's (LEAD, 24 Dec): Spanish "etapa",
+  Vietnamese "đội trưởng", and a few in Chinese, Japanese and Korean. This
+  branch has them.
 - **Chapter 4's trail is not here.** Its painters need chapter 4's newer
   scenery, so they come with its next head. Chapter 5 has no trail yet. Until
-  then `story-trail-paint.test.ts` fails for those two chapters.
+  then `story-trail-paint.test.ts` fails five times, for those two chapters.
+- **`plaza-painted.test.ts` fails** because the new champions change a drawing
+  the Plaza's pictures were painted from. It is painted again on the Plaza's own
+  branch (`claude/plaza-2-0`, account 2), not here.
 
 ## The last pages of chapters 5 to 7
 
@@ -88,18 +94,22 @@ The page check found nothing, and nothing had to move for the new bodies.
   bubble in Spanish and Japanese.
 - **Chapter 7, the-marks and sproing:** the plus and minus marks stand clear of
   every new ear.
-- **Chapter 5, gray-02, in Japanese:** the bubble's tail comes down on
-  Prismell's shell, not at its head. Left as it is.
+- **Chapter 5, gray-02, in Japanese:** the bubble's tail came down on Prismell's
+  shell. The second bubble now stays over its head in every language, on both
+  casts (in chapter 5 as `22d64d3eb`).
 
-**Three visual tests to settle before the new cast goes on.** They pass on
-today's cast and fail on the new one, on this head and on `199285082`, all in
-`tests/visual/story-comic-figures.spec.ts`. Nothing shows in the pictures; the
-limits were measured on the old bodies.
+`tests/visual/story-comic-figures.spec.ts` failed three times on the new cast.
+It passes on both casts now, its limits as they were:
 
-- "drawn from art near their size" (both phone sizes): Lumiwick's flame is drawn
-  at 0.38 of its art and its tassel at 0.4394; the limit is 0.44.
-- "Cragmuff has no glow round it": its edge takes 0.0141 of its width, the limit
-  is 0.012. It is a clean pen line, crossed at a slant by the curlier fleece.
+- **Lumiwick's flame and tassel** were drawn from too many pixels: each piece's
+  share was worked out as if it stood at the size it was painted for, but all of
+  it is placed smaller and its flame smaller still, the more so the lower it
+  burns. The share now comes from the size each piece is placed at
+  (`cast/lumiwick-look.ts`, `placedSizes`).
+- **Cragmuff's edge** was read along a row, where a clean edge that slants looks
+  wide, and the new fleece's curls slant. It is read straight across now
+  (`tests/visual/edge-width.ts`, with its test on known shapes). A glow, a second
+  outline and the raid's old soft edge still fail.
 
 ## Chapter 5: Prism Promenade
 
