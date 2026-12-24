@@ -35,7 +35,7 @@ branch is named (that branch is PR #1675).
 11. FIXED. **"Saving your stars..." for ever** when a win was saved while the
     player was away (a call as the last foe falls). Saved and paid all the same;
     the game is told again when it is back. `story-finish.ts`.
-12. FIXED on `claude/one-connect-at-sign-in`, from main: real players have it.
+12. FIXED on main (#1678): real players had it.
     **"Connection lost" for a second as the game opens**: the client connected
     twice, and Socket.IO closes a connection that asks to join again.
     `account-wiring.ts`.
@@ -61,8 +61,9 @@ Songs and comics are not given back while the game is open: +180 MB over three
 chapters here. An iPhone closes a page that takes too much; how much is too
 much was not measured.
 
-Known gap, not a fault: the packs of chapters 5, 6 and 7 are still being drawn,
-and the 24-star prize is still coins from chapter 2 on.
+Known gap, not a fault: the 24-star prize is still coins in chapters 2 to 7 (its
+knockout finish is #1667). The packs of chapters 5, 6 and 7 are in (#1669), each
+in its chapter's 6-star chest.
 
 ## Chapter 2
 
@@ -73,26 +74,32 @@ and the 24-star prize is still coins from chapter 2 on.
 2. FIXED on `claude/story-chapter-2-next`. "Side stage 2" came before "Side
    stage 1" on the trail.
 
+## Chapter 4
+
+FIXED on its own branch (890d679661): "bonk" lay on Wombolder's brow in the
+morning comic.
+
 ## Chapter 5
 
-1. Tails: the pond's bendIt, mirrors thatNight, picture notOnePhoto, doingYou
-   and pickThingsUp, gray dontLook, shade allAlone.
-2. The glasses at dusk and bedtime end in sight 34 and begin in 52.
+FIXED on `claude/story-chapter-5-comic` (28d88b6b5) and `claude/story-trail-c5`
+(055a91439): speech tails off their speakers in seven comics, the glasses that
+jumped between dusk and bedtime, and planters half over the trail.
 
 ## Chapter 6
 
-1. `chapter-6-opening.ts` lacks its second "Previously" page (Prismell), which
-   its own comment promises once chapter 5's comics are there. They are.
-2. Tail: ch6.opening, waxed-shut.
-3. Spanish: "fríos" in waxedShut; c6-t2's name "Lluvia de brasas" is not the
-   skill's.
-4. Calm list: festival-ember (10), high-steps-bubble; on Low, first-hearth's zip.
+1. LEFT. `chapter-6-opening.ts` lacks its second "Previously" page (Prismell),
+   which its own comment promises once chapter 5's comics are there. They are:
+   `previously(...)`, as chapter 7's opening does. Its three lines
+   (`story.ch6.previously`, `before.yourFace`, `before.askIt`) are written in
+   every language and unused.
+2. FIXED on `claude/story-chapter-6` (46690a949): a speech tail, the embers and
+   steps that stayed on for a calm page, two Spanish words, and "hah-hah-hah"
+   and "pff" over faces.
 
 ## Chapter 7
 
-1. Calm list: `ch7.marks`, sproing, mark-plus.
-2. Not the game's fault: `story-why.spec.ts` wants one rule line on a card, and
-   c7-t2 has two rules. FIXED here: one line for each rule; the card still fits.
+FIXED on `claude/story-chapter-7` (b2c9cbfe5) and here: the calm page's "sproing"
+(`mark-plus`), and one rule line for each rule on a card.
 
 ## The finale
 
@@ -102,12 +109,6 @@ waves" before it.)
 Before the reveal nothing gives the secret away: every locked stop's card, the
 chests, the world map, the Notebook, stage 2's results, the wardrobe and the
 sticker pack from the 5-star chest say "?" or "A secret", or nothing.
-
-## Outside the story
-
-On every signed-in start in the trial the socket dropped once ("transport
-close"), with "Connection lost. Reconnecting…", and was back in about a second.
-The trial's own sign-in server may be why. Not checked on the live game.
 
 ## Memory over three chapters, no reload
 
