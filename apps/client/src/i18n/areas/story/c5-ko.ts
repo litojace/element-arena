@@ -268,6 +268,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.night.lookedSad": "…모르겠어. 분수가 멈추니까 걔가 슬퍼 보였어.",
   "story.ch5.night.gettingWorse": "분수가 자꾸 멈춰요. 점점 심해지고 있어요.",
   "story.ch5.night.next": "6장 · 내려와요 · 곧 공개",
+  "story.encore.c5-t8": "Prismell의 공격이 55% 더 아파요.",
   "story.keeper.shining": "{title} · 빛나는 중",
   "story.line.c5Sharing": "Lumoth: 나누면 사랑이죠!",
   "story.line.c5LanesCut": "Halcyra: 빛줄기요? 잘랐어요. 인사는 됐어요.",

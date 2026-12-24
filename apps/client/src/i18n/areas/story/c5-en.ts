@@ -294,7 +294,8 @@ export const storyC5 = {
     "…I don't know. The fountain stopped, and it looked sad.",
   "story.ch5.night.gettingWorse": "It keeps stopping. It's getting worse.",
   "story.ch5.night.next": "Chapter 6 · Come Down · Coming soon",
-  // Until its page is redrawn (chapter-5-mirrors.ts).
+  // T8's card, once its Encore is open (keepers/prismell.ts, encoreDamage).
+  "story.encore.c5-t8": "Prismell hits 55% harder.",
   // Its Keeper: the boss bar in the phase, and the lines the server sends.
   "story.keeper.shining": "{title} · SHINING",
   "story.line.c5Sharing": "Lumoth: Sharing is caring!",
