@@ -7,7 +7,7 @@ import { seatedAssets } from "../../../animation/seat-cloth";
 import type { RigPixels } from "../../../animation/rig-raster";
 import { facingsOf, poseFor, type PoseOrder } from "../comic-actors";
 import { emptyHandedAssets } from "./empty-hands";
-import type { ComicRig, RigMaker } from "./guest";
+import { FIGURE_MIDDLE, tiltOf, type ComicRig, type RigMaker } from "./guest";
 
 /** Longer than sitting down takes (animation/champion-sits.ts). */
 const SEATED_MS = 1000;
@@ -86,8 +86,10 @@ export const championRig =
         if (!drawn && held === "sit")
           rig.controller.trigger("sit", now - SEATED_MS, 0);
         drawn = true;
-        rig.root.setScale(scale);
+        rig.root.setScale(order.mirrored ? -scale : scale, scale);
         rig.render(poseFor(order, held, speed, frame), x, y, now, alpha, false);
+        const tilt = tiltOf(order);
+        if (tilt) rig.turn({ x, y: y - FIGURE_MIDDLE * scale }, tilt);
       },
       underArm(image) {
         const { list } = rig.root;

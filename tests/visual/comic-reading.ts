@@ -14,6 +14,7 @@ import type { Comic } from "../../apps/client/src/story/comic/comic-types";
 import { openLobby, settle, skipTour, snap } from "./helpers";
 import { layoutProblems, setInsets, type Insets } from "./ui-measure";
 import { expectMarksWhole } from "./marks-cut";
+import { bubbleOverProblems } from "./comic-bubble-over";
 import { bubbleProblems } from "./comic-bubble-problems";
 import { feetProblems } from "./comic-feet";
 import { hiddenOnTheWay } from "./comic-on-the-way";
@@ -62,7 +63,13 @@ export async function openComic(
   {
     musicOff = false,
     before,
-  }: { musicOff?: boolean; before?: () => void } = {},
+    saved = {},
+  }: {
+    musicOff?: boolean;
+    before?: () => void;
+    /** The phone's saved settings (localStorage) as the game starts. */
+    saved?: Readonly<Record<string, string>>;
+  } = {},
 ) {
   const context = await browser.newContext({
     viewport: { width: size.width, height: size.height },
@@ -76,6 +83,10 @@ export async function openComic(
   if (musicOff)
     await page.addInitScript(() => localStorage.setItem("arena-music", "0"));
   if (before) await page.addInitScript(before);
+  await page.addInitScript((settings) => {
+    for (const [key, value] of Object.entries(settings))
+      localStorage.setItem(key, value);
+  }, saved);
   const errors = await openLobby(page);
   if (size.inset) await setInsets(page, size.inset);
   await openOver(page, comic);
@@ -355,8 +366,9 @@ export function comicProblems(page: Page, inset: Insets | undefined) {
 /**
  * Your fighter's shadow, on every shown panel where its feet are in frame:
  * there, centred under the feet (owner, 18 Dec: only the shadow under your
- * fighter, no skin ring). The feet are found in the picture's own pixels:
- * its sparks and the clear room round it reach further than the body.
+ * fighter, no skin ring), unless the panel says it has none (lying down,
+ * afloat). The feet are found in the picture's own pixels: its sparks and
+ * the clear room round it reach further than the body.
  */
 export function shadowProblems(page: Page) {
   return page.evaluate(() => {
@@ -490,6 +502,7 @@ async function restingShadows(page: Page) {
 export const pageProblems = async (page: Page, size: Size) => [
   ...(await comicProblems(page, size.inset)),
   ...(await bubbleProblems(page)),
+  ...(await bubbleOverProblems(page)),
   ...(await readingOrderProblems(page)),
   ...(await hiddenOnTheWay(page)),
   ...(await restingShadows(page)),

@@ -52,10 +52,19 @@ describe("a Keeper's story", () => {
     for (const { id: stage, damage } of harder)
       for (const { id } of LOCALES) {
         const words: Record<string, string> = MESSAGES[id];
-        expect(words[`story.encore.${stage}`], `${stage} ${id}`).toContain(
-          `${Math.round((damage - 1) * 100)}%`,
-        );
+        const line = words[`story.encore.${stage}`];
+        expect(line, `${stage} ${id}`).toBeTruthy();
+        // A line may say it in words; a number in it is the true one.
+        const [percent] = line.match(/\d+\s*%/) ?? [];
+        if (percent)
+          expect(parseInt(percent), `${stage} ${id}`).toBe(
+            Math.round((damage - 1) * 100),
+          );
       }
+    // "Nearly twice as hard", in words.
+    const snoozaku = harder.find(({ id }) => id === "c4-t8")!.damage;
+    expect(snoozaku).toBeGreaterThanOrEqual(1.8);
+    expect(snoozaku).toBeLessThan(2);
   });
 
   it("begins its phase in the raid's last chapter, with health left", () => {

@@ -2773,6 +2773,11 @@ export interface RaidState {
     partnerId?: string;
     /** Ascendant Snoozaku alone: the dream's runes fade from view at this time. */
     fadeAt?: number;
+    /**
+     * A story phase's dream (story/its-dream.ts), where a step lights once
+     * everyone has stood on it: who has, this step.
+     */
+    stood?: string[];
   };
   dreamRings?: {
     id: number;

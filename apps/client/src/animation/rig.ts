@@ -12,6 +12,7 @@ import {
 } from "../creature-profile";
 import { drawElementGlyph } from "../element-effects";
 import type Phaser from "phaser";
+import { turnAbout, type Point } from "./turn-about";
 import type { SceneLayers } from "../stage-scene/scene-canvas";
 import type { PlayedLook } from "../shop-preview-layout";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
@@ -245,6 +246,9 @@ export function addParticle<T extends { held?: boolean }>(
   list.push(p);
 }
 
+/** Where a layer drawn in world coordinates stands. */
+const WORLD: Point = { x: 0, y: 0 };
+
 /** When a fighter blinks next: every three to seven seconds. */
 const nextBlink = (now: number) => now + 3000 + Math.random() * 4000;
 /** When one just come on screen first tilts its head. */
@@ -460,6 +464,17 @@ export class FighterRig {
       over: depth + RIG_TIER.front,
     });
     this.moment.setDepth(depth);
+  }
+  /**
+   * Turn the whole fighter, just rendered, by `angle` radians about a point
+   * of the world: its body and every effect layer with it (a comic's
+   * sleeper lying down, a halo still round its head). After each render().
+   */
+  turn(pivot: Point, angle: number) {
+    turnAbout(this.root, this.root, pivot, angle);
+    for (const layer of [this.under, this.halo, this.effects])
+      turnAbout(layer, WORLD, pivot, angle);
+    this.rings?.turn(pivot, angle);
   }
   destroy() {
     this.root.destroy(true);
@@ -1176,6 +1191,15 @@ export class FighterRig {
           prop + UPRIGHT_PROP_ARM[this.character]!.swing,
           2 * inner - armR.rotation,
         );
+    }
+    if (pose.reach) armR.rotation += pose.reach;
+    if (pose.offer) {
+      armL.rotation += pose.offer;
+      // Out from its side it would leave the body: its shoulder goes in and
+      // up under the cheek with it, and stays covered.
+      const out = Math.sin(Math.min(pose.offer, Math.PI / 2));
+      armL.x += 5 * out;
+      armL.y -= 2 * out;
     }
     // Side drawings are mirrored; their local limb poses must mirror too.
     // World-space lean, lunge and wind already use the aiming direction.

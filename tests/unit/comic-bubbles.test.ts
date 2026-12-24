@@ -122,7 +122,9 @@ describe("where a bubble's words break", () => {
       "、|お日さまが",
     );
     expect(cut("何でもお見通しのわたし。", "ja")).toContain("|お見通しの");
-    expect(cut("那边就闻到麻糬香了", "zh-Hans")).toContain("麻糬");
+    expect(cut("那边就闻到麻薯香了", "zh-Hans")).toContain("麻薯");
+    expect(cut("以前切磋留下来的残影", "zh-Hans")).toContain("残影");
+    expect(cut("村里人正轮班坐在上面", "zh-Hans")).toContain("轮班");
     expect(cut("却再也听不见对方的音。", "zh-Hans")).toContain("|听不见|");
     // Another word before 不见 stays apart, and a lost child whole.
     expect(cut("现在不见咯。", "zh-Hans")).toBe("现在|不见咯。");
@@ -135,6 +137,19 @@ describe("where a bubble's words break", () => {
       "Ồn.\u00a0Sai. ",
       "Rồi",
     ]);
+  });
+
+  // Chapter 4's sheets, 24 Dec: 好吧，被 / 你抓到了, 好几天都没 / 人醒过了,
+  // Snoozaku打了 / 个哈欠, いいものをあげた / 子, まちがった / 音.
+  it("leaves no leaning word behind at a line's end", () => {
+    const cut = (text: string, locale: string) =>
+      piecesOf(text, locale).join("|");
+    expect(cut("好吧，被你抓到了。", "zh-Hans")).toContain("|被你抓");
+    expect(cut("好几天都没人醒过了。", "zh-Hans")).toContain("没人醒过了");
+    expect(cut("Snoozaku打了个哈欠。", "zh-Hans")).toContain("打了个哈欠");
+    expect(cut("往上走，得穿过天文台。", "zh-Hans")).toContain("得穿过");
+    expect(cut("Snoozakuにいいものをあげた子、", "ja")).toContain("あげた子、");
+    expect(cut("…まちがった音。", "ja")).toBe("…まちがった音。");
   });
 
   // The finale's seed, 23 Dec: 身を乗り / 出して, 听小 / 宝宝.

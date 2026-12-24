@@ -39,7 +39,11 @@ export function createStoryKeeperDemo(
   arena.raid.gilded = false;
   const w = window as any;
   const emit = () => {
-    w.__snap = packSnapshot(arena.snapshot());
+    // A dream's runes go to the Dreamer alone, beside the room's state (server.ts).
+    w.__snap = packSnapshot({
+      ...arena.snapshot(),
+      raidDream: arena.dreamFor(me.id),
+    });
     w.__push?.();
   };
   /** Run the room `seconds` on, the player kept at `at` (or where they are). */

@@ -95,7 +95,7 @@ export function trailMarkup(p: TrailParts) {
     `--trail-shown:${TRAIL_SHOWN}`,
     `--trail-land:var(--el-${p.chapter.element.toLowerCase()})`,
   ].join(";");
-  return `<div class="wm-map is-trail wt-view is-loading" data-wm-place="trail" data-trail-chapter="${p.chapter.id}" tabindex="-1" style="${style}"><div class="wt-layer wt-far" aria-hidden="true">${picture("wt-far-pic", pictures?.far)}${picture("wt-clouds", pictures?.clouds)}${picture("wt-birds", pictures?.birds)}</div><div class="wt-layer wt-world">${picture("wt-ground-pic", pictures?.ground)}${roadMarks(layout, walked)}${stops}${token}</div><i class="wt-edge is-left" aria-hidden="true"></i></div>`;
+  return `<div class="wm-map is-trail wt-view is-loading" data-wm-place="trail" data-trail-chapter="${p.chapter.id}" tabindex="-1" style="${style}"><div class="wt-layer wt-far" aria-hidden="true">${picture("wt-far-pic", pictures?.far)}${picture("wt-far-pic is-past", pictures?.far)}${picture("wt-clouds", pictures?.clouds)}${picture("wt-birds", pictures?.birds)}</div><div class="wt-layer wt-world">${picture("wt-ground-pic", pictures?.ground)}${roadMarks(layout, walked)}${stops}${token}</div><i class="wt-edge is-left" aria-hidden="true"></i></div>`;
 }
 
 /** The style a stop's button takes for its spot. */

@@ -7,17 +7,19 @@
  */
 import { castShade, type Ctx } from "../../../comic/scenery/paint/brush";
 import { GARDENS_DRAW } from "./gardens/draw";
+import { HEIGHTS_DRAW } from "./heights/draw";
+import { SHALLOWS_DRAW } from "./shallows/draw";
 import type { Burner, Stand } from "./stand";
 import { hazeAt } from "./trail-camera";
 import type { Placement } from "./trail-placement";
 import { PROP_SHAPES, type PropKind } from "./trail-props";
-import { SHALLOWS_DRAW } from "./shallows/draw";
 import { VALE_DRAW } from "./vale/draw";
 
 const DRAW: Readonly<Record<PropKind, (c: Ctx, s: Stand) => void>> = {
   ...VALE_DRAW,
   ...SHALLOWS_DRAW,
   ...GARDENS_DRAW,
+  ...HEIGHTS_DRAW,
 };
 
 const stand = (p: Placement, burner?: Burner): Stand => ({
@@ -30,9 +32,46 @@ const stand = (p: Placement, burner?: Burner): Stand => ({
   burner,
 });
 
-/** Every prop's contact shadow, east of its foot, in one soft layer. */
-export function contactShadows(c: Ctx, placements: readonly Placement[]) {
-  castShade(c, (s) => {
+/** Where it meets the ground: under its middle, or its foot off to a side. */
+export const footX = ({ kind, x, k, flip }: Placement) =>
+  x + (PROP_SHAPES[kind].footAt ?? 0) * k * (flip ? -1 : 1);
+
+/**
+ * The dark line right under each thing that stands on the ground, where no
+ * light reaches: on dark turf the soft shade alone leaves it floating.
+ */
+export function footShades(
+  c: Ctx,
+  placements: readonly Placement[],
+  cast: typeof castShade = castShade,
+) {
+  cast(c, (s) => {
+    for (const p of placements) {
+      const { flat, long, backdrop, shaded, foot = 0.86 } = PROP_SHAPES[p.kind];
+      if (flat || long || backdrop || shaded) continue;
+      const w = ((p.box.x1 - p.box.x0) / 2) * foot;
+      s.beginPath();
+      s.ellipse(
+        footX(p) + w * 0.06,
+        p.y - 2 * p.k,
+        w * 1.04,
+        Math.max(2.5, w * 0.15),
+        0,
+        0,
+        Math.PI * 2,
+      );
+      s.fill();
+    }
+  });
+}
+
+/** Every prop's contact shadow, east of its foot, in one soft layer (`cast`: the place's own shade). */
+export function contactShadows(
+  c: Ctx,
+  placements: readonly Placement[],
+  cast: typeof castShade = castShade,
+) {
+  cast(c, (s) => {
     for (const p of placements) {
       const shape = PROP_SHAPES[p.kind];
       if (shape.flat || shape.shaded) continue;
@@ -47,7 +86,7 @@ export function contactShadows(c: Ctx, placements: readonly Placement[]) {
       const depth = (shape.footDepth ?? 0) * p.k;
       s.beginPath();
       s.ellipse(
-        p.x + w * 0.3 * reach,
+        footX(p) + w * 0.3 * reach,
         p.y + 1 - depth,
         w * 0.85 * reach,
         Math.max(3, w * 0.16, depth * 1.1),

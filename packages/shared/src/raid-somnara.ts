@@ -22,6 +22,16 @@ export interface RaidDreamView {
   hidden?: number[];
   /** A Dream Tide: `runes[0]` is the one pad that stays awake (`id` is its warning). */
   tide?: boolean;
+  /**
+   * A story phase's dream (story/its-dream.ts): one more step than `runes`,
+   * no rune and on no pad. The mochi, in the court's middle.
+   */
+  mochi?: true;
+}
+/** What a dream's view shows, left to right: its runes and, for a story phase, the mochi, which is stepped last. */
+export function dreamSigns(view: RaidDreamView): (DreamRune | "mochi")[] {
+  if (!view.mochi) return view.runes;
+  return view.backwards ? ["mochi", ...view.runes] : [...view.runes, "mochi"];
 }
 export const SOMNARA = {
   health: { base: 1050, perExtraPlayer: 650, gilded: 1.12 },

@@ -21,11 +21,15 @@ import { ARENA_SET } from "./arena";
 import { BELONGINGS_SET } from "./belongings";
 import { BOARD_SET } from "./board";
 import { CAMP_SET } from "./camp";
+import { CLUES_SET } from "./clues";
 import { CANYON_SET } from "./canyon";
 import { CARD_SET } from "./card";
 import { COLUMNS_SET } from "./columns";
 import { GARDENS_SET } from "./gardens";
+import { DOZY_HEIGHTS_SET } from "./dozy-heights";
 import { HOLLOW_SET } from "./hollow";
+import { PLAZA_SET } from "./plaza";
+import { PRISMELL_SHAPE_SET } from "./prismell-shape";
 import { SNOOZAKU_SHAPE_SET } from "./snoozaku-shape";
 import { CROWD_SET } from "./crowd";
 import { DUSK_WELL_SET } from "./dusk-well";
@@ -61,9 +65,13 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   HUM_SET,
   ARENA_SET,
   SQUARE_SET,
+  PLAZA_SET,
+  DOZY_HEIGHTS_SET,
+  CLUES_SET,
   TIDELOTL_SHAPE_SET,
   SNOOZAKU_SHAPE_SET,
   INKPURR_SHAPE_SET,
+  PRISMELL_SHAPE_SET,
   ARENA_PILLAR_SET,
   BELONGINGS_SET,
   BOARD_SET,

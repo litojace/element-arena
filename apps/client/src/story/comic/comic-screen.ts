@@ -63,6 +63,7 @@ function buildLayer(comic: Comic, stage: ComicStage) {
   const layer = document.createElement("section");
   layer.className = "story-comic";
   layer.classList.toggle("is-moving", stage.moving);
+  layer.classList.toggle("has-live-cast", stage.castLive);
   layer.setAttribute("role", "dialog");
   layer.setAttribute("aria-modal", "true");
   layer.setAttribute("aria-label", t("story.comic.label"));

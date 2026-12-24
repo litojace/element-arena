@@ -307,11 +307,13 @@
   background: color-mix(in oklab, var(--el) 70%, var(--ink));
   border-top: 3px solid var(--ink);
 }
-/* Painted figures and props: centred on their x, standing on their foot. */
+/* Painted figures and props: centred on their x (a figure's
+   body, wherever it is in its picture: --across, panel-nodes.ts), standing
+   on their foot. */
 :root[data-ui="poster"] .story-comic :is(.sc-actor, .sc-prop) {
   position: absolute;
   width: auto;
-  translate: -50% 0;
+  translate: var(--across, -50%) 0;
   rotate: var(--tilt, 0deg);
   pointer-events: none;
 }
@@ -431,7 +433,7 @@
   pointer-events: none;
 }
 :root[data-ui="poster"] .story-comic .sc-caption {
-  inset: 5% 4% auto;
+  inset: 5% 4% auto var(--left, 4%);
   color: var(--ink);
   font: 400 17px / 1.35 var(--font-display);
   letter-spacing: 0.03em;
@@ -596,7 +598,8 @@
   translate: calc(var(--cam-x1) * (var(--depth) - 1)) 0;
 }
 :root[data-ui="poster"] .story-comic.is-moving .sc-panel.is-shown .sc-shot {
-  animation: sc-camera var(--cam-ms) cubic-bezier(0.3, 0, 0.3, 1) both;
+  animation: sc-camera var(--cam-ms) cubic-bezier(0.3, 0, 0.3, 1) var(--cam-at)
+    both;
 }
 /* The playing panel's moving layers are their own compositor layers, so a
    camera move re-composites pictures rather than repainting them. */
@@ -607,7 +610,8 @@
   will-change: transform, translate;
 }
 :root[data-ui="poster"] .story-comic.is-moving .sc-panel.is-shown .sc-layer {
-  animation: sc-depth var(--cam-ms) cubic-bezier(0.3, 0, 0.3, 1) both;
+  animation: sc-depth var(--cam-ms) cubic-bezier(0.3, 0, 0.3, 1) var(--cam-at)
+    both;
 }
 @keyframes sc-camera {
   from {

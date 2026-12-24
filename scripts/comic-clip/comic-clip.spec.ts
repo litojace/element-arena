@@ -10,7 +10,8 @@
  * Options: LANGS=en,vi (default en); SIZE=844x390; STRIP=1 for frames
  * 0.2 s apart on sheets instead of a clip (STRIP=0.1 for closer ones),
  * each frame cut to the comic's page; REPLY=2 picks the second answer to
- * each question, whose own page the first never shows; FFMPEG=<path>.
+ * each question (the last one, where it has fewer), whose own page the
+ * first never shows; FFMPEG=<path>.
  *
  * Time is stepped, never real: the page runs on Playwright's clock and its
  * CSS animations are moved with it, 1/30 s a frame, so a slow machine films
@@ -156,13 +157,17 @@ for (const id of COMICS)
         if (!(await page.locator(".story-comic:not(.is-closing)").count()))
           break;
         const reply = page.locator(".sc-replies:not([hidden]) .sc-reply");
+        const replies = await reply.count();
         if (
-          (await reply.count()) &&
+          replies &&
           // Hidden till the page's last bubble is up (story.css, sc-reply).
           (await reply.first().isVisible()) &&
           ++asked % REPLY_AFTER === 0
         )
-          await reply.nth(REPLY - 1).evaluate((b: HTMLElement) => b.click());
+          // Where a page has fewer answers than that, its last.
+          await reply
+            .nth(Math.min(REPLY, replies) - 1)
+            .evaluate((b: HTMLElement) => b.click());
       }
       expect(frame, `${id} never ended`).toBeLessThan(MOST_FRAMES);
       const lasted = (await page.evaluate(() => performance.now())) - from;
@@ -177,12 +182,8 @@ for (const id of COMICS)
         `${id}-${lang}-${WIDTH}x${HEIGHT}${REPLY > 1 ? `-reply${REPLY}` : ""}`,
       );
       if (STRIP) encodeStrip(frames, `${name}-strip-%02d.jpg`);
-      else {
-        const sound = await call(page, "soundtrack", from);
-        encodeClip(frames, `${name}.mp4`, sound);
-        // What plays when, to check against the frames.
-        writeFileSync(`${name}-sounds.json`, JSON.stringify(sound.heard));
-      }
+      else
+        encodeClip(frames, `${name}.mp4`, await call(page, "soundtrack", from));
       console.log(`${name}: ${(frame / FPS).toFixed(1)} s, ${shots} frames`);
       await context.close();
     });

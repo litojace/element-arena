@@ -6,6 +6,7 @@
  * speak of something nobody saw.
  */
 import { describe, expect, it } from "vitest";
+import { CHAPTER_4_MORNING } from "../../apps/client/src/story/comic/chapters/chapter-4-morning";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 import type { ComicPanel } from "../../apps/client/src/story/comic/comic-types";
 
@@ -48,7 +49,22 @@ describe("a comic in the calmer settings", () => {
       // and sleepers are there.
       "ch3.opening/gardens: gardens-boat-wake",
       "ch3.yawn/nobody-finished: gardens-yawn",
+      // Three of the five bad dreams fly off; two stay (below).
+      "ch4.morning/got-out: heights-nightmare-small",
+      "ch4.morning/got-out: heights-nightmare-small",
+      "ch4.morning/got-out: heights-nightmare-small",
     ]);
+  });
+
+  it("keeps bad dreams on the page that says they got out", () => {
+    const [page] = CHAPTER_4_MORNING.pages.filter((p) => p.id === "got-out");
+    const stay = page!.panels[0]!.props!.filter(
+      (p) =>
+        "picture" in p &&
+        p.picture === "heights-nightmare-small" &&
+        p.until === undefined,
+    );
+    expect(stay).toHaveLength(2);
   });
 
   it("on Low graphics, leaves out no figure that a line speaks of", () => {

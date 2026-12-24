@@ -7,8 +7,10 @@ import { t } from "../../../i18n";
 import { CRAGMUFF_GUEST } from "./cragmuff";
 import { DRIFTDOCK } from "./driftdock";
 import { GARDENS_PEOPLE } from "./gardens-people";
+import { HEIGHTS_RESIDENTS } from "./heights-residents";
 import type { FaceSpot, Guest } from "./guest";
 import { INKPURR_GUESTS } from "./inkpurr";
+import { SNOOZAKU_GUEST } from "./snoozaku";
 import { TIDELOTL_GUEST } from "./tidelotl";
 import { VILLAGERS } from "./villagers";
 import { finalFacing } from "../comic-timing";
@@ -21,6 +23,8 @@ export const GUESTS = {
   ...DRIFTDOCK,
   ...INKPURR_GUESTS,
   ...GARDENS_PEOPLE,
+  ...HEIGHTS_RESIDENTS,
+  ...SNOOZAKU_GUEST,
   ...VILLAGERS,
 };
 export type GuestId = keyof typeof GUESTS;

@@ -56,9 +56,11 @@ const ROOMS = [
   "c1-t8",
   "c2-t2",
   "c3-t2",
+  "c4-t4",
+  "c4-t7",
 ];
 /** Of those, a match's rooms: their briefing is the Reveal, with the stars in a row. */
-const REVEALS = ["c1-t1", "c1-t2", "c1-t5", "c2-t2", "c3-t2"];
+const REVEALS = ["c1-t1", "c1-t2", "c1-t5", "c2-t2", "c3-t2", "c4-t4"];
 
 /** On how many lines the words of `of` stand. */
 const linesOf = (of: Locator) =>

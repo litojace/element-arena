@@ -14,7 +14,7 @@ import type { ComicAudio } from "./comic-sounds";
 import type { Comic } from "./comic-types";
 
 /** Open this comic as you; rejects with story screens off. */
-export function readAsYou(
+export async function readAsYou(
   comic: Comic,
   audio?: ComicAudio,
 ): Promise<ComicResult> {

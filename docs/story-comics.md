@@ -434,6 +434,53 @@ cues: [
 A comic's recordings load when it opens, all its panels' cues name and no
 others (`comicRecordings`): nothing to list by hand.
 
+## Someone in the scenery
+
+An actor's spot is a part of the **panel**, and a panel's shape changes with
+the screen: a figure put "on the street" at 667×375 stands off it on a
+desktop. Someone who belongs to a place in the picture (asleep in a street,
+on a crate) says which layer they stand in, and their spot is then a part
+of **that layer's picture**:
+
+```ts
+{ who: "dew", pose: "wave", at: 0.3, asleep: true, tilt: -15,
+  layer: "mid", spot: { x: 35, bottom: 23.4, height: 11.5 } }
+```
+
+They keep their still, breathe slowly, and move with the layer. A painted thing that moves takes `layer` too
+(`motion: { kind: "stir", at: 2000 }`, a sheep turning in its sleep).
+
+## Lying down, upside down, dropping in
+
+`tilt` turns a figure about its own middle, in degrees clockwise: 6 leans
+asleep on its feet, 90 lies on its side, 180 hangs upside down. A skin's
+effects (a halo, sparks) turn with it (`FighterRig.turn`). Its spot is the
+turned figure's: its lowest point, and its height as it lies. Give one in
+the air or on a thing `noShadow`. A bubble points at an upside-down
+speaker's cheek, on the bubble's own side.
+
+`fall: { at, ms }` drops an actor in from over the panel, faster and
+faster, landing at `at + ms`: put the landing's sound, lettering and shake
+there. With Reduce motion it is simply there from the landing on.
+
+A camera with an `at` holds its first shot until then ("holds, then pushes
+in"). A bubble's tail aims where its speaker is **at the end**, so on a big
+push in let the bubble pop in once the camera is most of the way there.
+Rigs are drawn sharp for a zoom up to 2.
+
+## Asleep
+
+`asleep: true` closes a pet's eyes in soft curves (`cast/closed-eyes.ts`),
+in every look and view; lean it well over too (`tilt` 14 or so), or at phone
+size it only looks pleased. The `heights-bubble` picture with
+`motion: { kind: "snooze", at }` is the bubble at its nose (its neck is the
+picture's upper left), and a small "z" with a `layer` stays by its sleeper
+at every size: over one sleeper at a time.
+
+A place with a low sun says which side it is on (`sun: "left"` in its
+backdrop): the cast's shades then reach away from it, as the painted ones
+do.
+
 ## Lettered sound
 
 A panel's `sounds` are drawn in the game's lettering, loud or soft, and may

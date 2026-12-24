@@ -12,7 +12,8 @@
  * title, the Pearlwater frame (12 stars), the comic stickers (6) and the
  * knockout finish (24).
  */
-import type { StoryChapter, StoryFoe, StoryReward } from "../types.js";
+import type { StoryChapter, StoryReward } from "../types.js";
+import { inEncore } from "./in-encore.js";
 
 /** The story content that first carries chapter 2 (releases.ts). */
 const SINCE = 2;
@@ -20,13 +21,6 @@ const SINCE = 2;
 const STAGE: StoryReward = { coins: 50, xp: 100, shards: 2 };
 /** The Keeper (T8). */
 const KEEPER: StoryReward = { coins: 150, xp: 200, shards: 8 };
-
-/**
- * A stage's foes, with `health` times their own in its Encore, so a skilled
- * player wins 55-70% of it (docs/story-chapter-2.md, "Balance").
- */
-const inEncore = (health: number, foes: StoryFoe[]): StoryFoe[] =>
-  foes.map((foe) => ({ ...foe, encoreHealth: health }));
 
 export const CHAPTER_2: StoryChapter = {
   id: "c2",
