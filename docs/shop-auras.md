@@ -57,7 +57,9 @@ It is sold for real money ([founder-pack.md](founder-pack.md)), so its id
 the frame's and the title's midnight indigo and platinum (`founder-heart.ts`).
 Its arches are cut finer in the menus (every joint, a heart on every keystone);
 in a match, where an arch is under 20 pixels wide, a dark line and a pale sill
-set each opening off from the floor.
+set each opening off from the floor. Six on High take 3.03 ± 0.15 ms a frame,
+the Ember aura 3.39 ± 0.13 in the same run, and the aura it replaces took
+2.20 ± 0.15 (a cloud container, 24 Dec 2026).
 
 `auras/index.ts` lists them all (`SHOP_AURAS`, `EARNED_AURAS`, `PACK_AURAS`), and `drawCollectionAura`
 (`collection-fx.ts`) draws them wherever an aura shows: a match, the Plaza, the
