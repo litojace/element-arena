@@ -1,27 +1,27 @@
 # Bàn giao 1.1 cho owner
 
-**ĐANG BUILD. Đừng bấm Start Build nữa**, vì bấm nữa là Xcode Cloud hủy build đang chạy.
+**BUILD XONG, xanh lúc 9:39 PM PT ngày 23/12** (commit `6d6a51f`). Không cần bấm Start Build nữa.
 
-Archive chạy từ 9:33 PM PT ngày 23/12, đúng commit `6d6a51f`. Việc kế tiếp: chờ Archive xanh (bước 4).
+Việc kế tiếp: mở **TestFlight** trên iPad, chờ bản **1.1** mới hiện ra, cài đè, rồi thử theo danh sách "Thử trên TestFlight" ở dưới. Giữ một máy ở bản 1.0 (bước 5).
 
 - Commit đầy đủ: `6d6a51f8f99fee2365d488bd4e7730c7dc61d71c`
 - Số build mới: ____________ (LEAD điền)
 
 **Đừng bao giờ gắn build 578, 579, 580 hoặc 581 vào trang 1.1.**
 
-Build xong: cài từ TestFlight vào iPad, thử theo danh sách "Thử trên TestFlight" ở dưới. Các bước trên trang App Store nằm ở `steps-7-20.md`, làm sau khi thử đạt.
+Các bước trên trang App Store nằm ở `steps-7-20.md`, làm sau khi thử đạt.
 
 **Không có trong 1.1:** 18 chiêu cuối mới và 72 chiêu vẽ lại, để cho 2.0.
 
 ## A. Build
 
-Bước 1, 2 và 3 đã xong. Giờ làm bước 4 đến 6.
+Bước 1 đến 4 đã xong. Giờ làm bước 5 và 6.
 
 1. App Store Connect → **Apps** → TussleTails → **Xcode Cloud** → **Manage Workflows** → **Default** → mục **Start Conditions** → **(+)** → **Manual Start** → **Custom Branches** → thêm `release/ios-1.1` → **Save**. (1)
 2. (Đã xong, đừng bấm lại) **Start Build** → chọn nhánh `release/ios-1.1`. (2)
    - Không thấy nhánh `release/ios-1.1` để chọn: kiểm lại bước 1 đã **Save** chưa. Vẫn không có thì chạy build từ Xcode trên máy Mac (cách làm ở mục (2) cuối trang), hoặc báo LEAD. Đừng chọn nhánh khác.
 3. (Đã xong) Mở build vừa chạy, mã commit phải khớp commit mới ở đầu trang. Khác thì dừng, báo LEAD.
-4. Chờ **Archive** xanh (581 mất khoảng 3 phút, 578 mất 78 phút, nên lâu chưa chắc là kẹt). Đỏ thì mở log "Run ci_post_clone.sh script", gửi lỗi ĐẦU TIÊN cho LEAD.
+4. (Đã xong) Chờ **Archive** xanh (581 mất khoảng 3 phút, 578 mất 78 phút, nên lâu chưa chắc là kẹt). Đỏ thì mở log "Run ci_post_clone.sh script", gửi lỗi ĐẦU TIÊN cho LEAD.
 5. Tab **TestFlight**: chờ bản **1.1** xử lý xong rồi cài vào iPad. **Giữ một máy ở bản 1.0 của App Store** cho bước 18:
    - Tốt nhất là một máy thứ ba (của người nhà cũng được) còn bản 1.0. Khi đó cài 1.1 lên cả iPhone luôn.
    - Chỉ có một iPhone và một iPad: khoan cài 1.1 lên iPhone, làm phần iPhone của "Thử trước" trên iPad. Xong kiểm tra bản 1.0 ở bước 18 thì cài 1.1 lên iPhone và thử, trước khi gửi.
