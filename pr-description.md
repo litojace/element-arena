@@ -40,6 +40,7 @@ No change: story mode is off, so nothing here shows in its pictures or words.
 
 - At `8c7028ff2`, one test's fix before the head, with main `5e3ba5b07` (#1596) in: typecheck clean and all unit tests green (9,580 passed, 1 skipped).
 - At `e8bb2db21`, before that fix: all 862 integration tests, the build, and 713 visual tests (every `story-*` spec, the sit, the rigs, the costumes, still cosmetics). 698 passed; the other 15 were the Notebook's, whose test filled chapter 1 up as if it had one comic. It has the finale session's fix now (f9941c731) and all 15 pass at `0fe33f3a8`.
+- At `e363b87d3` (the head), after chapter 4's session mended the comic's painter (on a 120 Hz screen a comic could open with nobody in it; an empty cast is painted once more, and the log names the page): typecheck, the comic unit tests, and every comic, opening, end card and Encore spec, 161 passed.
 - On one worker: `effect-budget`, `match-nothing-loads`, `battle-style-budget` and `cosmetic-displays`, 20 passed.
 - The Spanish word test learns the noun "terquedad".
 - **CI has not run yet** (see below).
