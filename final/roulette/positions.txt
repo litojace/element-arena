@@ -1,0 +1,124 @@
+hub [] []
+===== r1 | host 1.0 | guest 1.1
+ready [{"ok":false,"error":"Character selection is unavailable."},{"ok":false,"error":"Character selection is unavailable."},{"ok":true},{"ok":true}]
+phase playing neon-rooftop players 4
+0 1.0 playing r1 astrabun hp 181 at 244 701 held undefined went 0 acks 0  other
+0 1.1 playing r1 glacelle hp 196 at 1408 276 held undefined went 0 acks 0  other
+5 1.0 playing r1 astrabun hp 0 at 1092 876 held down went 12 acks 34 0 down
+5 1.1 playing r1 glacelle hp 151 at 1572 637 held down went 220 acks 33 0 moved
+9 1.1 playing r1 glacelle hp 0 at 961 332 held left went 210 acks 35 0 down
+10 1.0 playing r1 astrabun hp 0 at 1092 876 held up went 0 acks 44 0 down
+10 1.1 playing r1 glacelle hp 0 at 961 332 held up went 0 acks 44 0 down
+15 1.0 playing r1 astrabun hp 0 at 1092 876 held right went 0 acks 37 0 down
+15 1.1 playing r1 glacelle hp 0 at 961 332 held right went 0 acks 36 0 down
+20 1.0 playing r1 astrabun hp 0 at 1092 876 held left went 0 acks 35 0 down
+20 1.1 playing r1 glacelle hp 0 at 961 332 held left went 0 acks 35 0 down
+25 1.0 playing r1 astrabun hp 0 at 1092 876 held right went 0 acks 34 0 down
+25 1.1 playing r1 glacelle hp 0 at 961 332 held right went 0 acks 34 0 down
+30 1.0 playing r1 astrabun hp 0 at 1092 876 held down went 0 acks 39 0 down
+30 1.1 playing r1 glacelle hp 0 at 961 332 held down went 0 acks 38 0 down
+35 1.0 playing r1 astrabun hp 0 at 1092 876 held up went 0 acks 37 0 down
+35 1.1 playing r1 glacelle hp 0 at 961 332 held up went 0 acks 35 0 down
+40 1.0 playing r1 astrabun hp 0 at 1092 876 held down went 0 acks 36 0 down
+40 1.1 playing r1 glacelle hp 0 at 961 332 held down went 0 acks 37 0 down
+SUM r1 neon-rooftop {"1.0":{"alive":0,"moved":4,"still":0,"down":40,"other":1},"1.1":{"alive":0,"moved":8,"still":0,"down":36,"other":1}} errors [[],[]]
+leave {"ok":true}
+leave {"ok":true}
+===== r2 | host 1.1 | guest 1.0
+ready [{"ok":false,"error":"Character selection is unavailable."},{"ok":false,"error":"Character selection is unavailable."},{"ok":true},{"ok":true}]
+phase playing shifting-ruins players 4
+0 1.1 playing r1 cindrake hp 199 at 1311 280 held undefined went 0 acks 0  other
+0 1.0 playing r1 glacelle hp 196 at 273 644 held undefined went 0 acks 0  other
+5 1.1 playing r1 cindrake hp 150 at 1574 741 held down went 292 acks 34  moved
+5 1.0 playing r1 glacelle hp 156 at 1202 875 held down went 4 acks 33  still
+6 1.0 playing r1 glacelle hp 146 at 1215 875 held down went 13 acks 24  still
+10 1.1 playing r1 cindrake hp 122 at 741 780 held up went 107 acks 35  moved
+10 1.0 playing r1 glacelle hp 136 at 326 657 held up went 228 acks 35  moved
+11 1.1 playing r1 cindrake hp 122 at 738 780 held up went 3 acks 37  still
+12 1.1 playing r1 cindrake hp 122 at 735 776 held up went 5 acks 36  still
+15 1.1 playing r1 cindrake hp 52 at 1575 800 held right went 236 acks 36  moved
+15 1.0 playing r1 glacelle hp 136 at 1116 32 held right went 280 acks 35  moved
+17 1.1 playing r1 cindrake hp 0 at 1574 875 held down went 0 acks 37  down
+20 1.1 playing r1 cindrake hp 0 at 1574 875 held left went 0 acks 38  down
+20 1.0 playing r1 glacelle hp 0 at 965 683 held left went 13 acks 39 0+1+2 down
+25 1.1 playing r1 cindrake hp 0 at 1574 875 held right went 0 acks 35  down
+25 1.0 playing r1 glacelle hp 0 at 965 683 held right went 0 acks 37 0+1+2 down
+30 1.1 playing r1 cindrake hp 0 at 1574 875 held down went 0 acks 35  down
+30 1.0 playing r1 glacelle hp 0 at 965 683 held down went 0 acks 36 0+1+2 down
+35 1.1 playing r1 cindrake hp 0 at 1574 875 held up went 0 acks 37  down
+35 1.0 playing r1 glacelle hp 0 at 965 683 held up went 0 acks 37 0+1+2 down
+40 1.1 playing r1 cindrake hp 0 at 1574 875 held down went 0 acks 35  down
+40 1.0 playing r1 glacelle hp 0 at 965 683 held down went 0 acks 37 0+1+2 down
+SUM r2 shifting-ruins {"1.1":{"alive":0,"moved":14,"still":2,"down":28,"other":1},"1.0":{"alive":0,"moved":17,"still":2,"down":25,"other":1}} errors [[],[]]
+leave {"ok":true}
+leave {"ok":true}
+===== r3 | host 1.0 | guest 1.1
+ready [{"ok":false,"error":"Character selection is unavailable."},{"ok":false,"error":"Character selection is unavailable."},{"ok":true},{"ok":true}]
+phase playing ember-forge players 4
+0 1.0 playing r1 mystowl hp 153 at 1348 729 held undefined went 0 acks 0  other
+0 1.1 playing r1 astrabun hp 181 at 1291 320 held undefined went 0 acks 0  other
+2 1.0 playing r1 mystowl hp 153 at 1576 735 held right went 3 acks 33  still
+3 1.0 playing r1 mystowl hp 153 at 1576 737 held right went 2 acks 34  still
+3 1.1 playing r1 astrabun hp 181 at 1574 328 held right went 6 acks 34  still
+5 1.0 playing r1 mystowl hp 153 at 1571 872 held down went 3 acks 34  still
+5 1.1 playing r1 astrabun hp 181 at 1571 842 held down went 279 acks 34  moved
+6 1.0 playing r1 mystowl hp 153 at 1568 872 held down went 3 acks 34  still
+10 1.0 playing r1 mystowl hp 141 at 706 662 held up went 219 acks 35  moved
+10 1.1 playing r1 astrabun hp 175 at 685 661 held up went 233 acks 36  moved
+15 1.0 playing r1 mystowl hp 122 at 1561 49 held right went 304 acks 34  moved
+15 1.1 playing r1 astrabun hp 140 at 1500 31 held right went 254 acks 34  moved
+20 1.0 playing r1 mystowl hp 96 at 1050 876 held left went 298 acks 38  moved
+20 1.1 playing r1 astrabun hp 122 at 1003 876 held left went 340 acks 39  moved
+24 1.1 playing r1 astrabun hp 122 at 608 314 held up went 14 acks 34  still
+25 1.0 playing r1 mystowl hp 90 at 964 26 held right went 270 acks 36  moved
+25 1.1 playing r1 astrabun hp 116 at 821 315 held right went 213 acks 36  moved
+27 1.1 playing r1 astrabun hp 110 at 1066 310 held right went 8 acks 35  still
+30 1.0 playing r1 mystowl hp 82 at 1569 853 held down went 280 acks 33  moved
+30 1.1 playing r1 astrabun hp 82 at 1013 584 held down went 3 acks 33  still
+33 1.1 playing r1 astrabun hp 82 at 534 594 held left went 3 acks 33  still
+35 1.0 playing r1 mystowl hp 39 at 673 372 held up went 298 acks 35  moved
+35 1.1 playing r1 astrabun hp 82 at 526 317 held up went 53 acks 35  moved
+36 1.1 playing r1 astrabun hp 82 at 523 315 held up went 4 acks 34  still
+40 1.0 playing r1 mystowl hp 13 at 1499 306 held down went 271 acks 35  moved
+40 1.1 playing r1 astrabun hp 12 at 1096 435 held down went 202 acks 35  moved
+42 1.1 playing r1 astrabun hp 0 at 1119 874 held down went 167 acks 34  down
+SUM r3 ember-forge {"1.0":{"alive":0,"moved":38,"still":4,"down":0,"other":3},"1.1":{"alive":0,"moved":35,"still":6,"down":1,"other":3}} errors [[],[]]
+leave {"ok":true}
+leave {"ok":true}
+===== r4 | host 1.1 | guest 1.0
+ready [{"ok":false,"error":"Character selection is unavailable."},{"ok":false,"error":"Character selection is unavailable."},{"ok":true},{"ok":true}]
+phase playing frostbite-lake players 4
+0 1.1 playing r1 glacelle hp 196 at 1351 312 held undefined went 0 acks 0  other
+0 1.0 playing r1 halcyra hp 155 at 1406 676 held undefined went 0 acks 0  other
+2 1.1 playing r1 glacelle hp 196 at 1574 318 held right went 5 acks 36  still
+2 1.0 playing r1 halcyra hp 155 at 1575 681 held right went 7 acks 36  still
+3 1.1 playing r1 glacelle hp 196 at 1574 320 held right went 2 acks 33  still
+3 1.0 playing r1 halcyra hp 155 at 1575 684 held right went 3 acks 34  still
+5 1.1 playing r1 glacelle hp 196 at 1571 871 held down went 289 acks 34  moved
+5 1.0 playing r1 halcyra hp 155 at 1571 876 held down went 4 acks 34  still
+6 1.1 playing r1 glacelle hp 196 at 1568 871 held down went 3 acks 33  still
+6 1.0 playing r1 halcyra hp 155 at 1569 876 held down went 2 acks 34  still
+10 1.1 playing r1 glacelle hp 186 at 672 614 held up went 265 acks 37  moved
+10 1.0 playing r1 halcyra hp 155 at 638 679 held up went 210 acks 36  moved
+11 1.0 playing r1 halcyra hp 141 at 629 675 held up went 10 acks 38  still
+12 1.0 playing r1 halcyra hp 141 at 625 675 held up went 4 acks 47  still
+14 1.1 playing r1 glacelle hp 0 at 1101 26 held right went 27 acks 36  down
+15 1.1 playing r1 glacelle hp 0 at 1101 26 held right went 0 acks 33  down
+15 1.0 playing r1 halcyra hp 141 at 1025 682 held right went 5 acks 33  still
+17 1.0 playing r1 halcyra hp 141 at 1022 876 held down went 5 acks 33  still
+18 1.0 playing r1 halcyra hp 141 at 1019 876 held down went 3 acks 34  still
+20 1.1 playing r1 glacelle hp 0 at 1101 26 held left went 0 acks 37  down
+20 1.0 playing r1 halcyra hp 8 at 792 876 held left went 66 acks 37  moved
+25 1.1 countdown r2 mossloth hp 175 at 1348 260 held right went 0 acks 0  other
+25 1.0 countdown r2 terradon hp 255 at 218 637 held right went 0 acks 0  other
+30 1.1 playing r2 mossloth hp 144 at 1572 873 held down went 176 acks 33  moved
+30 1.0 playing r2 terradon hp 206 at 584 874 held down went 36 acks 33  moved
+35 1.1 playing r2 mossloth hp 136 at 769 798 held up went 2 acks 35  still
+35 1.0 playing r2 terradon hp 94 at 121 603 held up went 127 acks 34 0 moved
+36 1.1 playing r2 mossloth hp 136 at 766 795 held up went 4 acks 35  still
+40 1.1 playing r2 mossloth hp 112 at 1516 872 held down went 50 acks 39  moved
+40 1.0 playing r2 terradon hp 0 at 863 400 held down went 93 acks 39 0+1+2+3 down
+41 1.1 playing r2 mossloth hp 104 at 1530 872 held down went 14 acks 34  still
+SUM r4 frostbite-lake {"1.1":{"alive":0,"moved":25,"still":6,"down":7,"other":7},"1.0":{"alive":0,"moved":24,"still":9,"down":5,"other":7}} errors [[],[]]
+leave {"ok":true}
+leave {"ok":true}
