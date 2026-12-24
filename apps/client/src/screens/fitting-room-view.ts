@@ -1040,7 +1040,17 @@ function headMarkup(view: FitView, d: FitData) {
 
 /* ------------------------------------------------------------- tiles */
 
-function shopTile(id: string, view: FitView, d: FitData) {
+/**
+ * What a Shop tile says in its corner: today's deal, or that it is new.
+ * `inNewRow`: its heading says NEW for it. On a small phone the tag there
+ * covered the fighter's ear and brow (23 Dec 2026).
+ */
+function tileCorner(id: string, d: FitData, inNewRow: boolean) {
+  if (owns(id, d)) return "";
+  if (id === d.economy!.picks.deal) return tag("−20%", "sale");
+  return isNewArrival(id) && !inNewRow ? tag(t("fighters.new"), "new") : "";
+}
+function shopTile(id: string, view: FitView, d: FitData, inNewRow = false) {
   const e = d.economy!;
   const skin = CHAMPION_SKIN_BY_ID[id];
   const item = fitItem(id);
@@ -1075,13 +1085,7 @@ function shopTile(id: string, view: FitView, d: FitData) {
     rarity: rarityOf(id),
     foot,
     footKind,
-    corner: owns(id, d)
-      ? ""
-      : id === e.picks.deal
-        ? tag("−20%", "sale")
-        : isNewArrival(id)
-          ? tag(t("fighters.new"), "new")
-          : "",
+    corner: tileCorner(id, d, inNewRow),
     pressed: view.selected === id,
     attrs: { "data-slot": item.slot },
   });
@@ -1250,7 +1254,7 @@ function todayBody(view: FitView, d: FitData) {
   const arrivals = newInShop(view, d);
   const fresh = arrivals.length
     ? `${section(t("fighters.today.new"), `<small class="ui-note">${esc(arrivalNames(arrivals))}</small>`)}${grid(
-        arrivals.map((id) => shopTile(id, view, d)).join(""),
+        arrivals.map((id) => shopTile(id, view, d, true)).join(""),
         3,
         "fit-picks fit-new",
       )}`
