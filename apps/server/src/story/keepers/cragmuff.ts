@@ -226,25 +226,38 @@ const FIRST_METEOR_ON = "terradon";
  * Cragmuff's story cues before its phase: the stage's first Shared Meteor
  * lands on Terradon (the mechanic is a story beat before it is a rule),
  * and each raid chapter's first one has its line (METEOR_LINES, in order).
+ *
+ * The first line is Terradon's own, about the meteor on it, so it waits for
+ * that meteor: one that comes while Terradon is down marks whoever the raid
+ * picks and passes without a line, and the first that does mark Terradon
+ * has it (the issue #1673, 24 Dec: Terradon, down, "said" it of a meteor on
+ * somebody else).
  */
 export function cragmuffCues(
   _playerId: string,
   allies: readonly string[],
 ): RaidStoryCues {
-  let shared = false;
+  /** A Shared Meteor has marked Terradon, and its line is said. */
+  let marked = false;
   const lined = new Set<number>();
+  /** Terradon, if it is an ally here and on its feet. */
+  const terradon = (among: readonly Fighter[]) =>
+    among.find(
+      (p) =>
+        allies.includes(p.id) && p.character === FIRST_METEOR_ON && p.hp > 0,
+    );
   return {
-    target(ctx, kind, alive) {
-      if (kind !== "share" || shared) return undefined;
-      return alive.find(
-        (p) =>
-          allies.includes(p.id) && p.character === FIRST_METEOR_ON && p.hp > 0,
-      );
+    target(_ctx, kind, alive) {
+      if (kind !== "share" || marked) return undefined;
+      return terradon(alive);
     },
-    shared(ctx) {
-      shared = true;
+    shared(ctx, w) {
       const chapter = ctx.arena.raid.phase;
-      if (lined.has(chapter)) return;
+      if (!marked) {
+        const on = terradon(ctx.arena.players);
+        if (!on || on.id !== w.targetId) return;
+        marked = true;
+      } else if (lined.has(chapter)) return;
       const line = METEOR_LINES[lined.size];
       lined.add(chapter);
       if (line) ctx.arena.raid.message = line;
