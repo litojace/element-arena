@@ -18,21 +18,19 @@ import { FRAME } from "../scenery/vale-frame";
 import { HAMMOCK_BOX, NIGHT_LIGHT } from "../scenery/shade-dusk-places";
 import { CHAPTER_5_IN_THE_DARK } from "./chapter-5-dark";
 
-/** Flash's basket, and a pair of glasses that somebody drops into it. */
+/** Flash's basket, and a pair that somebody out of the picture tosses into
+ *  it: down from over the frame, and it stays in there, behind the others. */
 const BASKET = { x: 45, bottom: 13, height: 24 } as const;
 const dropped = (
   pair: "mint" | "lilac" | "coral",
   aside: number,
-  from: { x: number; y: number },
+  from: number,
   at: number,
 ): PictureProp => ({
   picture: `worn-glasses-${pair}-front`,
-  spot: { x: BASKET.x + aside, bottom: 28, height: 6 },
-  // (Seen from the moment it is let go: never hanging over a head.)
+  spot: { x: BASKET.x + aside, bottom: 26.5, height: 6 },
   at: at - 80,
-  slide: { from, at, ms: 620, falls: true },
-  until: at + 640,
-  over: 120,
+  slide: { from: { x: from, y: -76 }, at, ms: 760, falls: true },
 });
 
 /** Nobody needs them. The sunflower has only looked one way for weeks. */
@@ -52,9 +50,9 @@ const bedtime: ComicPanel = {
     { at: 4000, cue: "creak", volume: 0.6 },
   ],
   props: [
-    dropped("coral", -3, { x: -24, y: -24 }, 380),
-    dropped("mint", 3, { x: 22, y: -24 }, 980),
-    dropped("lilac", 1, { x: 40, y: -20 }, 1580),
+    dropped("coral", -1.8, 6, 240),
+    dropped("mint", 1.8, 16, 840),
+    dropped("lilac", 0.4, 30, 1440),
     { picture: "glasses-basket", spot: BASKET },
   ],
   actors: [

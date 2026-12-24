@@ -216,12 +216,12 @@ const thePlan: ComicPanel = {
 const wallOfLight: ComicPanel = {
   backdrop: "mirror-garden-gate",
   width: 1,
-  ms: 5600,
+  ms: 6000,
   camera: {
     from: { x: -7, y: -7, zoom: 1.18 },
     to: { x: 0, y: 0, zoom: 1.02 },
-    at: 400,
-    ms: 2200,
+    at: 200,
+    ms: 1800,
   },
   actors: [
     {
@@ -235,8 +235,8 @@ const wallOfLight: ComicPanel = {
       who: "lumoth",
       pose: "idle",
       facing: "right",
-      turns: [{ at: 2900, facing: "down" }],
-      moods: [{ at: 2900, mood: "hurt" }],
+      turns: [{ at: 3300, facing: "down" }],
+      moods: [{ at: 3300, mood: "hurt" }],
       glasses: { pair: "gold" },
       spot: { x: 30, bottom: 14, height: 35 },
     },
@@ -257,7 +257,7 @@ const wallOfLight: ComicPanel = {
       left: 3,
       right: 12,
       top: 2,
-      at: 700,
+      at: 1100,
     },
     {
       who: "lumoth",
@@ -265,7 +265,7 @@ const wallOfLight: ComicPanel = {
       left: 3,
       right: 12,
       top: 16,
-      at: 2900,
+      at: 3300,
     },
   ],
 };

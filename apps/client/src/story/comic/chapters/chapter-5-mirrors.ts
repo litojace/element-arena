@@ -120,7 +120,8 @@ const beingKind: ComicPanel = {
   width: 1,
   ms: 7600,
   camera: {
-    from: { x: 14, y: -9, zoom: 1.42 },
+    // (She stays where her words point as it draws back.)
+    from: { x: 11, y: -9, zoom: 1.42 },
     to: { x: 2, y: -3, zoom: 1.08 },
     at: 600,
     ms: 6600,

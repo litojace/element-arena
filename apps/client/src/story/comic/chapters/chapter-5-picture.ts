@@ -108,8 +108,8 @@ const thatsOnce: ComicPanel = {
   width: 1,
   ms: 6800,
   camera: {
-    from: { x: 3, y: -6, zoom: 1.2 },
-    to: { x: -3, y: -1, zoom: 1.08 },
+    from: { x: 3, y: -5.5, zoom: 1.2 },
+    to: { x: -2, y: -1, zoom: 1.08 },
     at: 2600,
     ms: 1800,
   },
@@ -120,9 +120,9 @@ const thatsOnce: ComicPanel = {
       ...HALCYRA,
       facing: "right",
       has: { picture: "photo-print", x: 47, up: 8, width: 24, tilt: 7 },
-      begins: { x: -8 },
+      begins: { x: -7 },
       legs: [{ at: 3300, ms: 800, to: { x: 0 }, gait: "walk" }],
-      spot: { ...HALCYRA.spot, x: HALCYRA.spot.x + 8 },
+      spot: { ...HALCYRA.spot, x: HALCYRA.spot.x + 7 },
     },
     { ...YOU, facing: "left" },
   ],
@@ -130,7 +130,7 @@ const thatsOnce: ComicPanel = {
     {
       who: "halcyra",
       line: "story.ch5.picture.notOnePhoto",
-      left: 14,
+      left: 26,
       right: 14,
       top: 3,
       at: 700,
@@ -150,13 +150,13 @@ const thatsOnce: ComicPanel = {
 const doingYou: ComicPanel = {
   backdrop: "promenade-lances",
   width: 1,
-  ms: 4200,
+  ms: 4600,
   shake: { at: 700, strength: "light" },
   camera: {
     from: { x: -10, y: -8, zoom: 1.24 },
     to: { x: 0, y: 0, zoom: 1.02 },
-    at: 1700,
-    ms: 1700,
+    at: 1100,
+    ms: 1600,
   },
   actors: [
     { ...SUNBARA, facing: "right" },
@@ -175,7 +175,8 @@ const doingYou: ComicPanel = {
       left: 3,
       right: 42,
       top: 3,
-      at: 1900,
+      // Once the camera has come round to who speaks.
+      at: 2200,
     },
   ],
 };
@@ -221,12 +222,12 @@ const anEchoOfMe: ComicPanel = {
 const theyPickThingsUp: ComicPanel = {
   backdrop: "lancers-court",
   width: 1,
-  ms: 6400,
+  ms: 6600,
   camera: {
     from: { x: -4, y: -10.5, zoom: 1.3 },
     to: { x: 0, y: 0, zoom: 1.02 },
-    at: 1000,
-    ms: 1700,
+    at: 900,
+    ms: 1500,
   },
   actors: [
     {
@@ -260,7 +261,7 @@ const theyPickThingsUp: ComicPanel = {
       left: 3,
       right: 44,
       top: 3,
-      at: 1500,
+      at: 1700,
     },
     {
       who: "halcyra",
@@ -268,7 +269,7 @@ const theyPickThingsUp: ComicPanel = {
       left: 58,
       right: 2,
       top: 10,
-      at: 4000,
+      at: 4200,
     },
   ],
 };
