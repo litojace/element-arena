@@ -87,6 +87,20 @@ const slotOf = (cast: (typeof CASTS)[number]) =>
 const CAST_GAP = 1800;
 /** After the last cast, until its effects have played out. */
 const TAIL = 2500;
+/**
+ * Where the caster and its dummy stand, with nothing solid between them: a
+ * wall there stopped shots at once and kept Live Wire from ever holding
+ * anyone, so those moves were measured at next to nothing.
+ */
+const LANE = { caster: { x: 500, y: 400 }, dummy: { x: 750, y: 400 } };
+
+/**
+ * How far a new arena's answers to your inputs start past the last one's.
+ * One that started at none left every input unanswered: your own shots were
+ * then drawn the longest lead ahead (timeline-lead.ts), and those that landed
+ * within it were never seen in flight.
+ */
+const ANSWERS_ON = 10_000;
 
 /** Wait until the effects have run `ms` of their own time (see above). */
 async function effectWait(page: Page, ms: number) {
@@ -130,7 +144,7 @@ const overLimits = (label: string, p: Peak, limits: Partial<Peak>) =>
     );
 /**
  * The casts that drew next to nothing: the measurement missed them. The
- * lightest move (Coilemur's Live Wire) draws 171 points.
+ * lightest move (Voltkit's basic) draws 204 points.
  */
 const unseen = (peaks: Record<string, Peak>, prefix = "") =>
   CASTS.map((cast) => prefix + cast).filter(
@@ -208,81 +222,85 @@ for (const [g, group] of GROUPS.entries())
       const results: Record<string, Peak> = {};
       await page.evaluate((s) => ((window as any).__budgetSkin = s), SKIN);
       for (const champion of group) {
-        await page.evaluate(async (champion) => {
-          const w = window as any;
-          clearInterval(w.__fight);
-          const m = await import("/rooms.ts");
-          const a = new m.Arena("PVP123", "duel");
-          // Carry on the event numbering: the client skips any event whose
-          // id it has already passed, so a fresh count would hide the casts.
-          a.serial = w.__arena?.serial ?? 0;
-          a.add("me", "Player 1", champion);
-          a.add(
-            "dummy",
-            "Dummy",
-            champion === "voltkit" ? "cindrake" : "voltkit",
-          );
-          a.start();
-          a.phase = "playing";
-          a.deadline = a.time + 1e6;
-          const [me, dummy] = a.players;
-          if (w.__budgetSkin)
-            me.championLooks = {
-              [champion]: { skin: `${champion}-${w.__budgetSkin}`, stage: 3 },
-            };
-          me.x = 650;
-          me.y = 450;
-          dummy.x = 900;
-          dummy.y = 450;
-          w.__arena = a;
-          w.__seenCasts = [];
-          w.__pending = -2;
-          let tick = 0;
-          const start = w.__clock;
-          // The arena keeps effect time: a slow machine runs the ticks it
-          // missed (an interval that only fires a few times a second would
-          // stretch every cast, and a later cast would land in an earlier
-          // one's channel and be refused, so it was never measured).
-          w.__fight = setInterval(() => {
-            const before = tick,
-              due = Math.min(
-                tick + 8,
-                Math.floor((w.__clock - start) / (1000 / 30)) + 1,
-              );
-            // A cast waits for a tick: in effect time an interval may run
-            // none (the clock moves only with frames), and a cast taken then
-            // was lost.
-            while (tick < due) {
-              tick++;
-              const cast = w.__pending;
-              w.__pending = -2;
-              me.hp = Math.max(me.hp, 500);
-              dummy.hp = Math.max(dummy.hp, 500);
-              // The ultimate is the last skill slot, cast with a full meter
-              // (an "ultimate" input field would be ignored: nothing was cast).
-              if (cast === -1) me.ult = 100;
-              a.submit(me, {
-                ...m.blankInput(),
-                seq: me.ack + 1,
-                aimX: dummy.x,
-                aimY: dummy.y,
-                skill: cast >= 0 ? cast : cast === -1 ? m.ULT_SLOT : -1,
-                basic: !!w.__basic,
-              });
-              // The dummy stands still and casts nothing.
-              a.submit(dummy, { ...m.blankInput(), seq: dummy.ack + 1 });
-              const serial = a.serial;
-              a.tick();
-              for (const e of a.events)
-                if (e.id > serial && e.kind === "cast" && e.owner === me.id)
-                  w.__seenCasts.push(e.abilityId);
-            }
-            // One snapshot per tick, as production sends them (30 Hz).
-            if (tick === before) return;
-            w.__snap = m.packSnapshot(a.snapshot());
-            w.__push();
-          }, 1000 / 30);
-        }, champion);
+        const clear = await page.evaluate(
+          async ({ champion, lane, answersOn }) => {
+            const w = window as any;
+            clearInterval(w.__fight);
+            const m = await import("/rooms.ts");
+            const a = new m.Arena("PVP123", "duel");
+            // Carry on the event numbering: the client skips any event whose
+            // id it has already passed, so a fresh count would hide the casts.
+            a.serial = w.__arena?.serial ?? 0;
+            a.add("me", "Player 1", champion);
+            a.add(
+              "dummy",
+              "Dummy",
+              champion === "voltkit" ? "cindrake" : "voltkit",
+            );
+            a.start();
+            a.players[0].ack = (w.__arena?.players[0]?.ack ?? 0) + answersOn;
+            a.phase = "playing";
+            a.deadline = a.time + 1e6;
+            const [me, dummy] = a.players;
+            if (w.__budgetSkin)
+              me.championLooks = {
+                [champion]: { skin: `${champion}-${w.__budgetSkin}`, stage: 3 },
+              };
+            Object.assign(me, lane.caster);
+            Object.assign(dummy, lane.dummy);
+            w.__arena = a;
+            w.__seenCasts = [];
+            w.__pending = -2;
+            let tick = 0;
+            const start = w.__clock;
+            // The arena keeps effect time: a slow machine runs the ticks it
+            // missed (an interval that only fires a few times a second would
+            // stretch every cast, and a later cast would land in an earlier
+            // one's channel and be refused, so it was never measured).
+            w.__fight = setInterval(() => {
+              const before = tick,
+                due = Math.min(
+                  tick + 8,
+                  Math.floor((w.__clock - start) / (1000 / 30)) + 1,
+                );
+              // A cast waits for a tick: in effect time an interval may run
+              // none (the clock moves only with frames), and a cast taken then
+              // was lost.
+              while (tick < due) {
+                tick++;
+                const cast = w.__pending;
+                w.__pending = -2;
+                me.hp = Math.max(me.hp, 500);
+                dummy.hp = Math.max(dummy.hp, 500);
+                // The ultimate is the last skill slot, cast with a full meter
+                // (an "ultimate" input field would be ignored: nothing was cast).
+                if (cast === -1) me.ult = 100;
+                a.submit(me, {
+                  ...m.blankInput(),
+                  seq: me.ack + 1,
+                  aimX: dummy.x,
+                  aimY: dummy.y,
+                  skill: cast >= 0 ? cast : cast === -1 ? m.ULT_SLOT : -1,
+                  basic: !!w.__basic,
+                });
+                // The dummy stands still and casts nothing.
+                a.submit(dummy, { ...m.blankInput(), seq: dummy.ack + 1 });
+                const serial = a.serial;
+                a.tick();
+                for (const e of a.events)
+                  if (e.id > serial && e.kind === "cast" && e.owner === me.id)
+                    w.__seenCasts.push(e.abilityId);
+              }
+              // One snapshot per tick, as production sends them (30 Hz).
+              if (tick === before) return;
+              w.__snap = m.packSnapshot(a.snapshot());
+              w.__push();
+            }, 1000 / 30);
+            return a.lineClear(me, dummy);
+          },
+          { champion, lane: LANE, answersOn: ANSWERS_ON },
+        );
+        expect(clear, `${champion}: nothing solid before the dummy`).toBe(true);
         // The new fighter's art loads first (not measured), and the arena
         // runs its first ticks.
         await effectWait(page, 2500);
@@ -441,73 +459,77 @@ for (const [name, squad] of Object.entries(SQUADS))
           }
         };
       });
-      await page.evaluate(async (squad) => {
-        const w = window as any;
-        clearInterval(w.__fight);
-        const m = await import("/rooms.ts");
-        const a = new m.Arena("PVP123", "ffa");
-        a.serial = w.__arena?.serial ?? 0;
-        squad.forEach((c, i) =>
-          a.add(i ? `p${i + 1}` : "me", `Player ${i + 1}`, c),
-        );
-        a.start();
-        a.phase = "playing";
-        a.deadline = a.time + 1e6;
-        // A tight square in the middle of the court; each aims at the
-        // opposite corner, so every effect crosses the middle.
-        const spots = [
-          [650, 350],
-          [900, 350],
-          [900, 550],
-          [650, 550],
-        ];
-        a.players.forEach((p: any, i: number) => {
-          [p.x, p.y] = spots[i];
-        });
-        w.__arena = a;
-        w.__seenCasts = [];
-        w.__pending = -2;
-        let tick = 0;
-        // The arena keeps effect time, and a cast waits for a tick (see the
-        // per-champion test).
-        const start = w.__clock;
-        w.__fight = setInterval(() => {
-          const before = tick,
-            due = Math.min(
-              tick + 8,
-              Math.floor((w.__clock - start) / (1000 / 30)) + 1,
-            );
-          while (tick < due) {
-            tick++;
-            const cast = w.__pending;
-            w.__pending = -2;
-            a.players.forEach((p: any, i: number) => {
-              p.hp = Math.max(p.hp, 500);
-              // Nobody's skill may be refused by another's stun or silence:
-              // every kit's effect must be seen.
-              p.statuses = [];
-              if (cast === -1) p.ult = 100;
-              const [x, y] = spots[(i + 2) % 4];
-              a.submit(p, {
-                ...m.blankInput(),
-                seq: p.ack + 1,
-                aimX: x,
-                aimY: y,
-                skill: cast >= 0 ? cast : cast === -1 ? m.ULT_SLOT : -1,
-                basic: !!w.__basic,
+      await page.evaluate(
+        async ({ squad, answersOn }) => {
+          const w = window as any;
+          clearInterval(w.__fight);
+          const m = await import("/rooms.ts");
+          const a = new m.Arena("PVP123", "ffa");
+          a.serial = w.__arena?.serial ?? 0;
+          squad.forEach((c, i) =>
+            a.add(i ? `p${i + 1}` : "me", `Player ${i + 1}`, c),
+          );
+          a.start();
+          a.players[0].ack = (w.__arena?.players[0]?.ack ?? 0) + answersOn;
+          a.phase = "playing";
+          a.deadline = a.time + 1e6;
+          // A tight square in the middle of the court; each aims at the
+          // opposite corner, so every effect crosses the middle.
+          const spots = [
+            [650, 350],
+            [900, 350],
+            [900, 550],
+            [650, 550],
+          ];
+          a.players.forEach((p: any, i: number) => {
+            [p.x, p.y] = spots[i];
+          });
+          w.__arena = a;
+          w.__seenCasts = [];
+          w.__pending = -2;
+          let tick = 0;
+          // The arena keeps effect time, and a cast waits for a tick (see the
+          // per-champion test).
+          const start = w.__clock;
+          w.__fight = setInterval(() => {
+            const before = tick,
+              due = Math.min(
+                tick + 8,
+                Math.floor((w.__clock - start) / (1000 / 30)) + 1,
+              );
+            while (tick < due) {
+              tick++;
+              const cast = w.__pending;
+              w.__pending = -2;
+              a.players.forEach((p: any, i: number) => {
+                p.hp = Math.max(p.hp, 500);
+                // Nobody's skill may be refused by another's stun or silence:
+                // every kit's effect must be seen.
+                p.statuses = [];
+                if (cast === -1) p.ult = 100;
+                const [x, y] = spots[(i + 2) % 4];
+                a.submit(p, {
+                  ...m.blankInput(),
+                  seq: p.ack + 1,
+                  aimX: x,
+                  aimY: y,
+                  skill: cast >= 0 ? cast : cast === -1 ? m.ULT_SLOT : -1,
+                  basic: !!w.__basic,
+                });
               });
-            });
-            const serial = a.serial;
-            a.tick();
-            for (const e of a.events)
-              if (e.id > serial && e.kind === "cast")
-                w.__seenCasts.push(`${e.owner}:${e.abilityId}`);
-          }
-          if (tick === before) return;
-          w.__snap = m.packSnapshot(a.snapshot());
-          w.__push();
-        }, 1000 / 30);
-      }, squad);
+              const serial = a.serial;
+              a.tick();
+              for (const e of a.events)
+                if (e.id > serial && e.kind === "cast")
+                  w.__seenCasts.push(`${e.owner}:${e.abilityId}`);
+            }
+            if (tick === before) return;
+            w.__snap = m.packSnapshot(a.snapshot());
+            w.__push();
+          }, 1000 / 30);
+        },
+        { squad, answersOn: ANSWERS_ON },
+      );
       // The four fighters' art loads first (not measured), and the arena runs
       // its first ticks.
       await effectWait(page, 4000);
