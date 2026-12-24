@@ -8,8 +8,9 @@ import type { CharacterId } from "@arena/shared";
 import type { Mood } from "../../../creature-design";
 import {
   championFigures,
-  eyelessFigure,
+  figureWithout,
   type Figure,
+  type PartsOff,
   type Pose,
 } from "./champion-figure";
 import { HUM } from "../../fawnfare/dress";
@@ -26,8 +27,8 @@ type Ctx = CanvasRenderingContext2D;
 export interface StickerArt {
   /** The champion poses it needs, painted before it is drawn. */
   poses?: readonly Pose[];
-  /** A champion it draws its own eyes on; its picture comes after the poses. */
-  eyeless?: CharacterId;
+  /** A champion less some parts; its picture comes after the poses. */
+  partsOff?: PartsOff;
   /** Fawnfare, in this pose; its picture comes last. */
   fawn?: FawnOrder;
   draw(c: Ctx, figures: Figure[]): void;
@@ -47,7 +48,7 @@ export const STICKER_ART: Record<string, StickerArt> = {
     },
   },
   "c1-nap": {
-    eyeless: "terradon",
+    partsOff: { champion: "terradon", without: ["eyes"] },
     draw(c, [turtle]) {
       champion(c, turtle, { x: 112, top: 16, w: 284, bust: 238 }, asleep);
       marks.snore(c, 184, 82, 26);
@@ -75,7 +76,7 @@ export const STICKER_ART: Record<string, StickerArt> = {
 
   /* ---- Chapter 2: the tide ---- */
   "c2-awkward": {
-    eyeless: "tidefin",
+    partsOff: { champion: "tidefin", without: ["eyes"] },
     draw(c, [fish]) {
       champion(c, fish, { x: 128, top: 2, w: 236, bust: 236 }, awkward);
       marks.drop(c, 212, 50, 21, 0.2);
@@ -278,7 +279,7 @@ export async function drawSticker(c: Ctx, id: string) {
   const art = STICKER_ART[id];
   if (!art) throw new Error(`sticker-art: no drawing for the sticker "${id}"`);
   const figures = await championFigures(art.poses ?? []);
-  if (art.eyeless) figures.push(await eyelessFigure(art.eyeless));
+  if (art.partsOff) figures.push(await figureWithout(art.partsOff));
   if (art.fawn) figures.push(await fawnFigure(art.fawn));
   art.draw(c, figures);
 }
@@ -295,9 +296,9 @@ export function championsShown() {
     at.moods.add(mood);
     shown.set(id, at);
   };
-  for (const [sticker, { poses, eyeless }] of Object.entries(STICKER_ART)) {
+  for (const [sticker, { poses, partsOff }] of Object.entries(STICKER_ART)) {
     for (const p of poses ?? []) add(p.champion, sticker, p.mood);
-    if (eyeless) add(eyeless, sticker);
+    if (partsOff) add(partsOff.champion, sticker, partsOff.mood);
   }
   return shown;
 }
