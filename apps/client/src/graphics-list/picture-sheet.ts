@@ -38,18 +38,10 @@ interface Placed {
   y: number;
 }
 
-/** Every sheet painted since the page opened. */
-const painted = new Set<PictureSheet<string>>();
-/** Give a new battle's textures the sheets an earlier one painted: who played
- * their moves behind that one's loading screen doesn't again. */
-export function addPaintedSheets(textures: Textures) {
-  for (const sheet of painted) sheet.addTo(textures);
-}
-
 /**
  * Drawings of many small shapes that never change (a clump of a hedge), all
- * painted on one texture the first time one is asked for: behind the loading
- * screen (rehearsal/). From then on each is one flat shape with its picture
+ * painted on one texture, as its champion comes into a battle
+ * (skill-fx/champion-pictures.ts). From then on each is one flat shape with its picture
  * on it, where a still drawing (still-drawings.ts) is every triangle again, and
  * a renderer pays for each one's edges and for all that lies hidden under
  * another. For a drawing of a few large shapes a still drawing is the lighter.
@@ -84,7 +76,8 @@ export class PictureSheet<Name extends string> {
     list.push(COMMAND.STILL, still.id, x, y, wider, higher, 1, OWN_COLOURS);
   }
 
-  /** Its pictures in a game's textures: added to them the first time. */
+  /** Its pictures in a game's textures: added to them the first time. The
+   * sheet is painted once, however many games there are. */
   addTo(textures: Textures) {
     let laid = this.laid.get(textures);
     if (!laid) {
@@ -115,7 +108,6 @@ export class PictureSheet<Name extends string> {
       ctx.setTransform(d, 0, 0, d, x - left * d, y - top * d);
       picture.draw(g);
     }
-    painted.add(this);
     return { canvas, placed: placed.at };
   }
 

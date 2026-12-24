@@ -26,7 +26,7 @@ const HERE: Pt = { x: 0, y: 0 };
 type Name = "bed" | "edge" | `clump ${number}` | `flower ${number} ${number}`;
 const times = <T>(n: number, make: (i: number) => T) =>
   Array.from({ length: n }, (_, i) => make(i));
-const sheet = new PictureSheet<Name>(
+export const gardenPictures = new PictureSheet<Name>(
   "fx-garden",
   new Map<Name, Picture>([
     // All soft greens inside, and its rim lies under the area's own edge.
@@ -53,7 +53,10 @@ const sheet = new PictureSheet<Name>(
 /** The bed, `r` out from its middle. */
 export function putBed(fx: Fx, at: Pt, r: number) {
   const share = r / BED;
-  sheet.put(fx.ground, "bed", at.x, at.y, { wider: share, higher: share });
+  gardenPictures.put(fx.ground, "bed", at.x, at.y, {
+    wider: share,
+    higher: share,
+  });
 }
 
 /** Clump `n` of a hedge of clumps `size` large, and its ink edge behind it:
@@ -68,11 +71,11 @@ export function putHedge(
 ) {
   const share = size / CLUMP,
     how = { wider: wide * share, higher: high * share };
-  sheet.put(fx.stand(foot.y - 16), "edge", foot.x, foot.y, how);
-  sheet.put(fx.stand(foot.y), `clump ${n}`, foot.x, foot.y, how);
+  gardenPictures.put(fx.stand(foot.y - 16), "edge", foot.x, foot.y, how);
+  gardenPictures.put(fx.stand(foot.y), `clump ${n}`, foot.x, foot.y, how);
 }
 
 /** Flower `n`, its middle at `top`: shut (0) or open (1). */
 export function putFlower(g: G, top: Pt, n: number, open: 0 | 1) {
-  sheet.put(g, `flower ${n} ${open}`, top.x, top.y);
+  gardenPictures.put(g, `flower ${n} ${open}`, top.x, top.y);
 }

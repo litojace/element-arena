@@ -1,10 +1,7 @@
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
-import { Fx } from "../../apps/client/src/fx-engine";
+import { addPictures } from "../../apps/client/src/skill-fx/champion-pictures";
 import { commandDrawer } from "../../apps/client/src/graphics-list/draw-commands";
-import {
-  PictureSheet,
-  addPaintedSheets,
-} from "../../apps/client/src/graphics-list/picture-sheet";
+import { PictureSheet } from "../../apps/client/src/graphics-list/picture-sheet";
 import { snugOutline } from "../../apps/client/src/graphics-list/snug-outline";
 import {
   meshOf,
@@ -154,14 +151,12 @@ it("keeps the pictures apart on their sheet", () => {
   expect(low[0] - high[1]).toBeGreaterThanOrEqual(1);
 });
 
-it("is ready in the next battle, whose moves aren't rehearsed again", () => {
+it("is painted once, and has a texture of its own in every battle", () => {
   const { sheet, low } = sheetOf("next"),
     next = game();
-  addPaintedSheets(next);
-  expect(next.list.has("next"), "never asked for").toBe(false);
   sheet.put(layer(game()), "low", 0, 0);
   const painted = low.mock.calls.length;
-  addPaintedSheets(next);
+  sheet.addTo(next);
   expect(next.list.has("next")).toBe(true);
   next.addImage.mockClear();
   const g = layer(next);
@@ -173,19 +168,14 @@ it("is ready in the next battle, whose moves aren't rehearsed again", () => {
   );
 });
 
-it("comes with a new battle's own effect textures", () => {
-  const { sheet } = sheetOf("fx"),
-    next = { ...game(), exists: () => false },
-    object = (): any =>
-      new Proxy({}, { get: (_, key) => (key === "depth" ? 0 : object) });
-  sheet.put(layer(game()), "low", 0, 0);
-  new Fx({
-    add: { graphics: object, image: object },
-    textures: next,
-    events: { on() {}, off() {}, once() {} },
-    cameras: { main: { shake() {} } },
-  } as any);
-  expect(next.list.has("fx")).toBe(true);
+it("comes into a battle with its champion, before any cast", () => {
+  const textures = game();
+  addPictures(textures, ["voltkit", "pangrove"]);
+  expect(textures.addImage).not.toHaveBeenCalled();
+  addPictures(textures, ["voltkit", "mossloth"]);
+  addPictures(textures, ["mossloth"]);
+  expect([...textures.list.keys()]).toEqual(["fx-garden"]);
+  expect(textures.addImage).toHaveBeenCalledTimes(1);
 });
 
 it("draws it live where Phaser's own renderer reads the list", () => {

@@ -113,6 +113,7 @@ import {
   rehearses,
   sceneFighters,
   sceneLooks,
+  soundedChampions,
   moveColorOf,
   skillColorOf,
 } from "./scene-draw";
@@ -1212,16 +1213,24 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       total: ids.length,
     };
   }
-  /** Queue whichever of this snapshot's fighters are still missing. */
-  private requestFighters(s: Snapshot) {
-    if (this.fightersReady(s)) return;
-    // Layers rasterized ahead (fighter-prepaint.ts) are added at once.
+  /**
+   * Puts the art of this snapshot's fighters that is still missing in the
+   * loader's queue; false when there is none to load. What is painted ahead
+   * is added at once: their layers (fighter-prepaint.ts), and the pictures
+   * their moves put (skill-fx/champion-pictures.ts).
+   */
+  private queueFighters(s: Snapshot) {
     const looks = this.sceneLooks(s);
+    kit.addPictures(this.textures, soundedChampions(s));
     for (const name of looks)
       addPrepaintedLayers(this, this.fighters.assetsFor(name));
     const names = this.fighters.toRequest(looks);
-    if (!names.length) return;
     for (const name of names) this.queueLook(name);
+    return names.length > 0;
+  }
+  /** Loads whichever of this snapshot's fighters are still missing. */
+  private requestFighters(s: Snapshot) {
+    if (this.fightersReady(s) || !this.queueFighters(s)) return;
     // Files added mid-load join the running load, whoever started it (a
     // skin, boss art), and settle with its COMPLETE (listener in preload).
     if (!this.load.isLoading()) this.load.start();
@@ -1525,18 +1534,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       kit.queueBossSpellArt(this);
     }
     // Only the fighters in this room: the rest load if they ever appear.
-    // Their layers rasterized ahead (fighter-prepaint.ts) are added now;
-    // the loader skips those and loads only what's missing.
     // Each in the look it wears: a Shop skin's layers load here, behind the
     // loading screen (a rig asking for them on its first frame stalled
     // mid-battle while they rasterized, then the skin popped in), and the
     // champion's own look only for someone who shows it.
-    if (state) {
-      const looks = this.sceneLooks(state);
-      for (const name of looks)
-        addPrepaintedLayers(this, this.fighters.assetsFor(name));
-      for (const name of this.fighters.toRequest(looks)) this.queueLook(name);
-    }
+    if (state) this.queueFighters(state);
     // Every load that finishes (this one, and later ones started for a new
     // fighter, a skin or boss art) settles what was requested: art still
     // missing may be asked for again. The scene's loader drops its
