@@ -234,6 +234,16 @@ export function ribbonEdge(spine: Spine, [left, right] = [1, 1]) {
   return smooth(sides.slice(left, sides.length - right), false);
 }
 
+/** A line `width` thick at its first point that thins to nothing at its last. */
+export const taper = (points: readonly Pt[], width: number) =>
+  ribbon(
+    points.map(([x, y], i) => [
+      x,
+      y,
+      (width / 2) * (1 - i / (points.length - 1)),
+    ]),
+  );
+
 /** One place on a spine: where it is, how wide, which way it runs. */
 export interface SpinePoint {
   x: number;

@@ -19,6 +19,7 @@ import { EAR_ROOT } from "./base";
 import { metal, rounded, type Spine } from "./materials";
 import {
   ball,
+  bodyCoat,
   backTicks,
   blush,
   crownTicks,
@@ -391,7 +392,9 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
     const resting = (name: "armL" | "armR") => {
       const arm = armIn(ARM_POSES.coilemur, dir, name === "armL"),
         { x, y, angle } = wristOf(arm);
-      return restingArm(k, fur, arm, name, sleeve) + cuff(t, x, y, 7.4, angle);
+      return (
+        restingArm(k, dir, fur, arm, name, sleeve) + cuff(t, x, y, 7.4, angle)
+      );
     };
     let layers: Layers;
     if (dir === "left") {
@@ -401,7 +404,7 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
         legR: stub(k, fur, 100 + foot.out - 5, foot.half),
         body: k.form(
           figure.body.side,
-          ball(k, "body", fur, [100, 152, 36]),
+          bodyCoat(k, fur, dir),
           dot(80, 148, 16, 22, t.cream, 0.95) + underHead(k, fur.deep),
         ),
         armR: resting("armR"),
@@ -420,7 +423,7 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
         legR: stub(k, fur, 100 + foot.out, foot.half),
         body: k.form(
           figure.body.front,
-          ball(k, "body", fur, [100, 152, 38]),
+          bodyCoat(k, fur, dir),
           (back ? backTicks(fur.deep) : dot(100, 150, 21, 21, t.cream, 0.95)) +
             underHead(k, fur.deep),
         ),

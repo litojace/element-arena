@@ -12,6 +12,7 @@ const DRESSED = [
   "halcyra",
   "mystowl",
   "tidefin",
+  "wombolder",
   "sunbara",
   "shadopus",
   "astrabun",
@@ -64,6 +65,37 @@ describe("a redesigned champion in a costume", () => {
     expect(left.tx).toBeLessThan(left.hx - 20);
     const right = bladeLine({ back: false, side: 1 });
     expect([right.hx, right.tx]).toEqual([200 - left.hx, 200 - left.tx]);
+  });
+
+  it("holds the watering can under Wombolder's paw, not over it", () => {
+    useRedesign("wombolder", POLISHED.wombolder!);
+    const can = "#3fa05a";
+    for (const dir of ["down", "left"] as const) {
+      // The bare arm's outline: the longest line in its layer.
+      const [outline] = [
+        ...drawn("wombolder", dir)("armR").matchAll(/ d="([^"]+)"/g),
+      ]
+        .map(([, d]) => d)
+        .sort((a, b) => b.length - a.length);
+      const dressed = drawn("wombolder", dir, "neon-campus")("armR");
+      expect(dressed, dir).toContain(can);
+      expect(dressed.lastIndexOf(can), dir).toBeLessThan(
+        dressed.lastIndexOf(outline),
+      );
+    }
+  });
+
+  it("wears a belt under the near arm in profile, and none over a costume's", () => {
+    for (const [id, belt] of [
+      ["tidefin", "-sash)"],
+      ["wombolder", "-belt)"],
+    ] as const) {
+      useRedesign(id, POLISHED[id]!);
+      expect(drawn(id, "down")("scarf"), id).toContain(belt);
+      expect(drawn(id, "left")("scarf"), id).not.toContain(belt);
+      expect(drawn(id, "left")("body"), id).toContain(belt);
+      expect(drawn(id, "left", "wayfarer")("body"), id).not.toContain(belt);
+    }
   });
 
   it("holds a toy on a stick clear of Tidefin's gills and tail", () => {

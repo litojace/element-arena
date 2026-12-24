@@ -43,15 +43,21 @@ function points(layer: string) {
 function nearArm(id: CharacterId) {
   const layer = creatureSvgRenderer(id, "left", "normal")("armR");
   const held = /<g data-held="1">[\s\S]*?<\/g>/g;
-  const outline = points(layer.replace(held, ""));
+  // What is shaded inside an outline is clipped to it: no part of the shape.
+  const shading = /<g clip-path=[^>]*>.*?<\/g>/gs;
+  const outline = points(layer.replace(held, "").replace(shading, ""));
   const [x, y] = redesignPivot(id, "left", "armR") ?? [105, 126];
   // The body's parts are drawn at 0.86 about the feet (creature-design FRAME).
   const shoulder = [100 + (x - 100) * 0.86, 172 + (y - 172) * 0.86];
+  // The paw a cast comes from; a hand on the hip is nearer than its elbow.
+  const paw = POLISHED[id]!.castHand?.left;
   const reach = ([px, py]: readonly number[]) =>
     Math.hypot(px - shoulder[0], py - shoulder[1]);
   if (!outline.length) throw new Error(`${id}: no near arm in profile`);
   return {
-    hand: outline.reduce((far, p) => (reach(p) > reach(far) ? p : far)),
+    hand: paw
+      ? [100 + (paw.at[0] - 100) * 0.86, 172 + (paw.at[1] - 172) * 0.86]
+      : outline.reduce((far, p) => (reach(p) > reach(far) ? p : far)),
     shoulder,
     elbowX: Math.max(...outline.map(([px]) => px)),
   };

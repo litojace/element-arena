@@ -15,11 +15,12 @@ import {
 import { mosslothSleeves } from "../mossloth-dress";
 import { flower, leaf } from "../plants";
 import type { Redesign, RedesignView } from "../registry";
+import { armLight } from "./arm-rest";
 import { bodyOf, claws, furOf, glossyNose, headOf } from "./base";
 import { moss } from "./garden";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { matte, spiral } from "./materials";
-import { blush, type Kit } from "./soft";
+import { blush, bodyCoat, underHead, type Kit } from "./soft";
 import { jointsOf } from "./joints";
 import { PAWS } from "./limb-motion";
 
@@ -244,22 +245,36 @@ const ear = (t: Tones, x: number) =>
 /** Long arms that hang to the floor, on the viewer's right and in profile. */
 const ARM = {
   front:
-    "M117 121Q133 121 138 138Q143 152 141 163Q135 171 125 166Q122 152 115 141",
-  side: "M103 121Q92 121 88 135Q83 149 82 162Q88 171 99 166Q104 152 110 139Q113 124 103 121",
+    "M112 113Q132 118 138 138Q143 152 141 163Q135 171 125 166Q122.4 151 119.6 141",
+  side: "M103 121Q92 121 88 135Q83 149 82 162Q88 171 99 166Q104 152 110 139Q113 124 103 121Z",
 };
-const arm = (k: Kit, t: Tones, name: string, edge: string, strokes: string) =>
+/** From the front the arm grows out of the shoulder: no line up its inside. */
+const SHOULDER = "L121 128L110 113Z";
+const arm = (
+  k: Kit,
+  t: Tones,
+  dir: RedesignView,
+  name: string,
+  edge: string,
+  strokes: string,
+) =>
   k.form(
-    `${edge}Z`,
-    k.linear(
-      name,
-      [0, 118, 0, 170],
-      [
-        [0, t.fur.mid],
-        [0.45, t.fur.coat],
-        [1, t.fur.mid],
-      ],
-    ),
-    shag(t, strokes),
+    dir === "left"
+      ? edge
+      : `${edge}${name === "armL" ? mirroredPath(SHOULDER) : SHOULDER}`,
+    bodyCoat(k, t.fur, dir),
+    underHead(k, t.fur.deep) +
+      armLight(
+        k,
+        name,
+        t.fur,
+        [
+          [0, 128],
+          [0, 170],
+        ],
+        t.fur.mid,
+      ) +
+      shag(t, strokes),
     { outline: edge },
   );
 const HOOKS = {
@@ -312,6 +327,7 @@ export const mosslothPolished: Redesign = {
             arm(
               k,
               t,
+              dir,
               "armL",
               mirroredPath(ARM.front),
               mirroredStrokes(strokes),
@@ -320,8 +336,15 @@ export const mosslothPolished: Redesign = {
         armR:
           (side
             ? hooks(HOOKS.side) +
-              arm(k, t, "armR", ARM.side, "M97 133q-3 4-3 8M91 149q-2 4-2 7")
-            : hooks(HOOKS.front) + arm(k, t, "armR", ARM.front, strokes)) +
+              arm(
+                k,
+                t,
+                dir,
+                "armR",
+                ARM.side,
+                "M97 133q-3 4-3 8M91 149q-2 4-2 7",
+              )
+            : hooks(HOOKS.front) + arm(k, t, dir, "armR", ARM.front, strokes)) +
           (dressed?.armR ?? ""),
         wings: garden(k, t, dir, skin),
         ears: side ? ear(t, 124) : ear(t, 57) + ear(t, 143),
