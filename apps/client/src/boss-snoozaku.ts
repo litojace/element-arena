@@ -16,15 +16,23 @@
 import {
   ATT,
   BOSS_SCALE,
-  CAPP,
-  EYEP,
   FACING,
-  HEAD_Y,
   HR,
   PITCH_SCREEN,
-  TRUNK_TIP,
   paintSnoozakuPicture,
 } from "./boss-snoozaku-art";
+import {
+  moved,
+  mul,
+  scaled,
+  turned,
+  type Affine,
+} from "./boss-redesign/kit/affine";
+import {
+  TODAY,
+  type SnoozakuBuild,
+  type SnoozakuPart,
+} from "./boss-redesign/snoozaku/skeleton";
 
 export type Phase = 1 | 2 | 3;
 export const SNOOZAKU_SCALE: number = BOSS_SCALE;
@@ -32,8 +40,26 @@ export const SNOOZAKU_SCALE: number = BOSS_SCALE;
 export const SNOOZAKU_FEET = 26;
 
 export type SnoozakuExpr =
-  "idle" | "glare" | "wide" | "hurt" | "dizzy" | "closed";
-export type SnoozakuMouth = "smile" | "o" | "open" | "grit" | "flat" | "sleep";
+  | "idle"
+  | "glare"
+  | "wide"
+  | "hurt"
+  | "dizzy"
+  | "closed"
+  // a redesign's, set by its temper
+  | "annoyed"
+  | "furious";
+export type SnoozakuMouth =
+  | "smile"
+  | "o"
+  | "open"
+  | "grit"
+  | "flat"
+  | "sleep"
+  // a redesign's, set by its temper
+  | "pout"
+  | "snarl"
+  | "roar";
 export type SnoozakuTrunk = "rest" | "up" | "slam";
 
 /** What the battle tells the rig each frame (all cosmetic, from the snapshot). */
@@ -62,6 +88,8 @@ export interface SnoozakuCue {
   /** Walk cycle (radians) and ground speed (px/s). */
   stride: number;
   speed: number;
+  /** The graphics level draws extras (a redesign's; off on Low). */
+  lavish?: boolean;
 }
 
 export type Legs = { FL: number; FR: number; BL: number; BR: number };
@@ -97,6 +125,18 @@ export interface SnoozakuPose {
   dim: number;
   leg: Legs;
   lift: Legs;
+  /** A redesign's joints, set by its temper: ears back (radians), the pompom's
+   *  swing (radians) and the cap slipped down (px). */
+  ears?: number;
+  swing?: number;
+  slip?: number;
+  /** The tail, -1 to 1 from side to side. */
+  wag?: number;
+  /** How far into this chapter's temper it is (0-1), and whether its clouds spark. */
+  turned?: number;
+  stir?: boolean;
+  /** A redesign's gilded one wears gold of its own. */
+  gilt?: boolean;
 }
 
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -362,28 +402,7 @@ export function snoozakuPose(c: SnoozakuCue): SnoozakuPose {
 }
 
 // ───────────────────────── placements ─────────────────────────
-/** A 2D affine transform (canvas order: a b c d e f). */
-type M = [number, number, number, number, number, number];
-const I: M = [1, 0, 0, 1, 0, 0];
-const mul = (m: M, n: M): M => [
-  m[0] * n[0] + m[2] * n[1],
-  m[1] * n[0] + m[3] * n[1],
-  m[0] * n[2] + m[2] * n[3],
-  m[1] * n[2] + m[3] * n[3],
-  m[0] * n[4] + m[2] * n[5] + m[4],
-  m[1] * n[4] + m[3] * n[5] + m[5],
-];
-const T = (x: number, y: number): M => [1, 0, 0, 1, x, y];
-const R = (a: number): M => [
-  Math.cos(a),
-  Math.sin(a),
-  -Math.sin(a),
-  Math.cos(a),
-  0,
-  0,
-];
-const S = (x: number, y: number): M => [x, 0, 0, y, 0, 0];
-const ap = (m: M, x: number, y: number) => ({
+const ap = (m: Affine, x: number, y: number) => ({
   x: m[0] * x + m[2] * y + m[4],
   y: m[1] * x + m[3] * y + m[5],
 });
@@ -402,7 +421,7 @@ export interface Placement {
   glow?: boolean;
 }
 /** Decompose a transform into a placement (no skew in the rig's transforms). */
-function place(key: string, piece: string, m: M, alpha = 1): Placement {
+function place(key: string, piece: string, m: Affine, alpha = 1): Placement {
   const sx = Math.hypot(m[0], m[1]);
   return {
     key,
@@ -415,8 +434,6 @@ function place(key: string, piece: string, m: M, alpha = 1): Placement {
     alpha,
   };
 }
-type Pt = { x: number; y: number; z?: number };
-type Att = Record<string, { x: number; y: number; z: number }>;
 const glowAt = (
   key: string,
   piece: string,
@@ -425,7 +442,7 @@ const glowAt = (
   r: number,
   a: number,
 ): Placement => ({
-  ...place(key, piece, mul(T(x, y), S(r / 32, r / 32)), a),
+  ...place(key, piece, mul(moved(x, y), scaled(r / 32, r / 32)), a),
   glow: true,
 });
 /** Wisps per phase. */
@@ -443,36 +460,44 @@ export function snoozakuPlacements(
   phase: Phase,
   clock: number,
   reduced = false,
+  build: SnoozakuBuild = TODAY,
 ) {
   const F = FACING[((facing % 8) + 8) % 8] as { v: number; m: boolean },
     v = F.v,
-    A = ATT[v] as unknown as Att,
+    A = build.at[v],
     ps: number = PITCH_SCREEN[v];
   const t = reduced ? 0 : clock;
   const back: Placement[] = [];
   const out: Placement[] = [];
   const glows: Placement[] = [];
-  const root: M = F.m ? S(-1, 1) : I;
+  const root: Affine = scaled(F.m ? -1 : 1, 1);
   // the body: squashed from the floor, turned about its middle
   const curl = P.curl;
-  const drop = curl * 7;
+  const drop = curl * build.sinks;
   const piv = A.body;
   const ang = P.pitch * ps + P.roll;
-  let Mb = T(0, -P.bob + drop);
-  Mb = mul(Mb, mul(T(piv.x, piv.y), mul(R(ang), T(-piv.x, -piv.y))));
-  Mb = mul(Mb, S(P.sx, P.sy));
+  let Mb = moved(0, -P.bob + drop);
+  Mb = mul(
+    Mb,
+    mul(moved(piv.x, piv.y), mul(turned(ang), moved(-piv.x, -piv.y))),
+  );
+  Mb = mul(Mb, scaled(P.sx, P.sy));
   const body = mul(root, Mb);
+  /** Parts laid on what carries them. */
+  const on = (carrier: Affine, parts: SnoozakuPart[]) =>
+    parts.map((p) => place(p.key, p.piece, mul(carrier, p.m), p.alpha));
   // legs behind the body: standing, one picture; walking, one by one; asleep, tucked paws
   const still = (Object.keys(P.leg) as (keyof Legs)[]).every(
     (k) => Math.abs(P.leg[k]) < 0.02 && P.lift[k] < 0.02,
   );
+  const legsOver: Placement[] = [];
   if (curl > 0.5) {
     // paws tucked under the chin: in front of the body unless seen from behind
     const paws = place("paws", `paws_${v}`, root);
     if (v >= 3) out.push(paws);
     else out.push(place("body", `body_${v}`, body), paws);
-  } else if (still) {
-    out.push(place("legs", `legs4_${v}`, mul(body, T(0, curl * 10))));
+  } else if (still && build.standing) {
+    out.push(place("legs", build.standing(v), mul(body, moved(0, curl * 10))));
   } else {
     const order = (["FL", "FR", "BL", "BR"] as const)
       .slice()
@@ -484,23 +509,29 @@ export function snoozakuPlacements(
       const m = mul(
         root,
         mul(
-          T(hip.x, hip.y - P.lift[k] * 6),
-          mul(R(rot), S(1, 1 - 0.25 * P.lift[k])),
+          moved(hip.x, hip.y - P.lift[k] * 6),
+          mul(turned(rot), scaled(1, 1 - 0.25 * P.lift[k])),
         ),
       );
-      out.push(place("leg" + k, `leg_${v}_${far}`, m));
+      const { piece, over } = build.leg(v, k, far === 1);
+      (over ? legsOver : out).push(place("leg" + k, piece, m));
     }
   }
   if (!out.some((p) => p.key === "body"))
     out.push(place("body", `body_${v}`, body));
-  if (phase >= 2)
-    out.push(place("over", `over_${v}_${phase}`, body, 1 - P.dim * 0.7));
+  out.unshift(...on(body, build.behind(v, P, phase)));
+  out.push(...legsOver, ...on(body, build.over(v, P, phase)));
   // the star-heart on the chest, when woken
   const heartPt = ap(body, A.heart.x, A.heart.y);
   if (P.heart > 0.02 && v <= 2) {
     const k = 0.75 + 0.3 * P.heart + (reduced ? 0 : Math.sin(clock * 6) * 0.04);
     out.push(
-      place("heart", "heart", mul(T(heartPt.x, heartPt.y), S(k, k)), P.heart),
+      place(
+        "heart",
+        "heart",
+        mul(moved(heartPt.x, heartPt.y), scaled(k, k)),
+        P.heart,
+      ),
     );
   }
   if (P.heart > 0.05 && v <= 2)
@@ -515,38 +546,42 @@ export function snoozakuPlacements(
       ),
     );
   // the head group: the head's anchor rides the body, but the group is never scaled
-  const hp = ap(Mb, A.head.x, HEAD_Y);
+  const hp = ap(Mb, A.head.x, A.head.y);
   const nodScreen = P.nod * ps;
   const head = mul(
     root,
     mul(
-      T(hp.x, hp.y - P.headUp + P.nod * (1 - ps) * 10 + curl * 12),
-      R(ang * 0.6 + nodScreen),
+      moved(hp.x, hp.y - P.headUp + P.nod * (1 - ps) * 10 + curl * 12),
+      turned(ang * 0.6 + nodScreen),
     ),
   );
-  const items: Placement[] = [];
-  const capPivot = CAPP[v].pivot as Pt;
+  const { pivot: capPivot, pom: capPom, piece: capPiece, hangs } = build.cap[v];
   const capM = mul(
     head,
-    mul(T(capPivot.x, capPivot.y), mul(R(-P.cap), T(-capPivot.x, -capPivot.y))),
+    mul(
+      moved(capPivot.x, capPivot.y + (P.slip ?? 0)),
+      mul(turned(-P.cap), moved(-capPivot.x, -capPivot.y)),
+    ),
   );
-  if (v === 3) items.push(place("trunk", `trunk_${v}_${P.trunk}`, head));
-  items.push(place("head", `head_${v}`, head));
-  if (v <= 2) {
-    items.push(place("mouth", `mouth_${v}_${P.mouth}`, head));
-    items.push(place("trunk", `trunk_${v}_${P.trunk}`, head));
-    items.push(place("eyes", `eyes_${v}_${P.expr}`, head));
+  const items = on(head, build.face(v, P));
+  const cap = [place("cap", capPiece, capM)];
+  let pom = ap(capM, capPom.x, capPom.y);
+  if (hangs) {
+    const swung = mul(
+      capM,
+      mul(moved(hangs.at.x, hangs.at.y), turned(P.swing ?? 0)),
+    );
+    cap.push(place("pom", hangs.piece, swung));
+    pom = ap(swung, capPom.x - hangs.at.x, capPom.y - hangs.at.y);
   }
-  const cap = place("cap", `cap_${v}`, capM);
   if (v >= 3) {
     // from behind, the head is behind the body; the cap rides above it
     out.unshift(...items);
-    out.push(cap);
-  } else out.push(...items, cap);
+    out.push(...cap);
+  } else out.push(...items, ...cap);
   // the pompom's glow and the cap's blaze
-  const pom = ap(capM, (CAPP[v].pom as Pt).x, (CAPP[v].pom as Pt).y);
-  const on = 1 - P.dim;
-  if (P.capGlow > 0.05 && on > 0.02)
+  const awake = 1 - P.dim;
+  if (P.capGlow > 0.05 && awake > 0.02)
     glows.push(
       glowAt(
         "capglow",
@@ -556,11 +591,11 @@ export function snoozakuPlacements(
         12 +
           12 * Math.min(1.6, P.capGlow) +
           (reduced ? 0 : Math.sin(clock * 4) * 2),
-        Math.min(0.6, 0.12 + 0.28 * P.capGlow) * on,
+        Math.min(0.6, 0.12 + 0.28 * P.capGlow) * awake,
       ),
     );
   // the trunk's tip glows as an attack gathers
-  const tipV = v <= 3 ? (TRUNK_TIP[v] as Record<string, Pt>)[P.trunk] : null;
+  const tipV = build.tip(v, P.trunk);
   const tip = tipV ? ap(head, tipV.x, tipV.y) : ap(head, 0, 20);
   if (P.tipGlow > 0.05 && v <= 2)
     glows.push(
@@ -578,21 +613,45 @@ export function snoozakuPlacements(
   const hc = ap(head, 0, 0);
   for (let i = 0; i < n; i++) {
     const a = t * P.spin + (i * Math.PI * 2) / n + 0.6;
+    // A redesign's storm clouds hover at its sides instead.
+    const hover = build.temper?.hover(i, phase, P.turned ?? 1, t),
+      storm = hover?.gathered ?? 0;
     const rr = lerp(118, 82, P.hug),
-      x = Math.cos(a) * rr,
-      y = -70 - (i % 2) * 34 + Math.sin(a) * 26 + Math.sin(t * 2 + i) * 5;
-    const k = 0.75 + 0.15 * Math.sin(a) + (i % 3) * 0.06;
-    const p = place(
-      "wisp" + i,
-      `wisp_${i % 2}`,
+      round = Math.cos(a) * rr,
+      x = hover ? lerp(round, hover.x, storm) : round,
+      // A redesign's pass low in front of it, clear of its face.
+      near = build.temper ? Math.max(0, Math.sin(a)) : 0,
+      orbit =
+        near * (30 + (i % 2) * 34) -
+        70 -
+        (i % 2) * 34 +
+        Math.sin(a) * 26 +
+        Math.sin(t * 2 + i) * 5,
+      y = hover ? lerp(orbit, hover.y, storm) : orbit;
+    const k = lerp(0.75 + 0.15 * Math.sin(a), 0.95, storm) + (i % 3) * 0.06;
+    const at = mul(
+      moved(x, y),
       mul(
-        T(x, y),
-        mul(R(Math.sin(t + i) * 0.3), S(Math.cos(a) < 0 ? -k : k, k)),
+        turned(Math.sin(t + i) * 0.3 * (1 - storm)),
+        scaled(Math.cos(a) < 0 && !hover ? -k : k, k),
       ),
-      on * (0.55 + 0.35 * (1 + Math.sin(a)) * 0.5),
     );
-    if (Math.sin(a) < 0) back.push(p);
-    else out.push(p);
+    // A redesign's clear away in front while its heart is out.
+    const clear = 1 - P.heart * Math.min(1, near * 3);
+    const strong =
+      awake *
+      lerp((0.55 + 0.35 * (1 + Math.sin(a)) * 0.5) * clear, 0.95, storm);
+    const layer = Math.sin(a) < 0 || storm > 0.5 ? back : out;
+    build
+      .clouds(i, phase, P.turned ?? 1)
+      .forEach(({ piece, alpha }, n) =>
+        layer.push(
+          place(n ? `storm${i}` : `wisp${i}`, piece, at, strong * alpha),
+        ),
+      );
+    const charge = P.stir && build.temper?.charge(i, phase, t);
+    if (charge)
+      layer.push(place("charge" + i, charge.piece, at, strong * charge.alpha));
   }
   // notes from the trunk, bubbles, snores
   if (P.notes > 0.02)
@@ -603,11 +662,14 @@ export function snoozakuPlacements(
           "note" + i,
           "note",
           mul(
-            T(
+            moved(
               tip.x + Math.sin(u * 6 + i) * 10 + u * 22 * (F.m ? -1 : 1),
               tip.y - 8 - u * 60,
             ),
-            mul(R(Math.sin(u * 5) * 0.3), S(0.8 + u * 0.3, 0.8 + u * 0.3)),
+            mul(
+              turned(Math.sin(u * 5) * 0.3),
+              scaled(0.8 + u * 0.3, 0.8 + u * 0.3),
+            ),
           ),
           P.notes * Math.sin(u * Math.PI),
         ),
@@ -622,11 +684,11 @@ export function snoozakuPlacements(
           "bub" + i,
           "bubble",
           mul(
-            T(
+            moved(
               tip.x + (u * 40 + i * 6) * (F.m ? -1 : 1) * (v === 0 ? 0.3 : 1),
               tip.y - u * 42 + i * 4,
             ),
-            S(s, s),
+            scaled(s, s),
           ),
           P.bubbles * Math.sin(u * Math.PI),
         ),
@@ -641,8 +703,11 @@ export function snoozakuPlacements(
           "zz" + i,
           "zz",
           mul(
-            T(hc.x + 34 + u * 26 + Math.sin(u * 7) * 4, hc.y - HR - 6 - u * 44),
-            mul(R(-0.2), S(s, s)),
+            moved(
+              hc.x + 34 + u * 26 + Math.sin(u * 7) * 4,
+              hc.y - HR - 6 - u * 44,
+            ),
+            mul(turned(-0.2), scaled(s, s)),
           ),
           P.zz * Math.sin(u * Math.PI),
         ),
@@ -652,27 +717,33 @@ export function snoozakuPlacements(
   // stars circling a dizzy head
   if (P.stars > 0.5)
     for (let i = 0; i < 3; i++) {
-      // round the head at eye level, not over the cap
+      // round the head, not over the cap
       const a = t * 3 + (i * Math.PI * 2) / 3;
       out.push(
         place(
           "star" + i,
           "star_1",
           mul(
-            T(hc.x + Math.cos(a) * 66, hc.y - 14 + Math.sin(a) * 12),
-            mul(R(a), S(0.8, 0.8)),
+            moved(
+              hc.x + Math.cos(a) * build.dizzy.wide,
+              hc.y - build.dizzy.up + Math.sin(a) * 12,
+            ),
+            mul(turned(a), scaled(0.8, 0.8)),
           ),
         ),
       );
     }
-  const eyes =
-    v <= 2 ? (EYEP[v] as unknown as Pt[]).map((e) => ap(head, e.x, e.y)) : [];
+  const eyes = build.eyes[v].map((e) => ap(head, e.x, e.y)),
+    images = [...back, ...out];
+  if (P.gilt && build.gilded)
+    for (const p of images) p.piece = build.gilded(p.piece);
   return {
-    images: [...back, ...out],
+    images,
     glows,
     head: hc,
     eyes,
     tip,
+    trunk: ap(head, build.trunkAt[v].x, build.trunkAt[v].y),
     heart: v <= 2 ? heartPt : ap(body, A.body.x, A.body.y),
     view: v,
     mirrored: F.m,
@@ -683,7 +754,7 @@ export function snoozakuPlacements(
 let guideUrls: Record<string, string> = {};
 /** The baku's outline in the briefing picture at scale 1 (rig px around the floor point). */
 const GUIDE_BOUNDS = { x0: -120, x1: 112, y0: -262, y1: 12 };
-const GUIDE_HEART = (ATT[1] as unknown as Att).heart;
+const GUIDE_HEART = ATT[1].heart;
 /**
  * The boss as an image URL for the briefing diagrams (drawn once per look),
  * with the crop around it and where its star-heart sits. The URL is empty
