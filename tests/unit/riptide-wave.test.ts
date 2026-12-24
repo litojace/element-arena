@@ -83,4 +83,9 @@ describe("Riptide Wave", () => {
     expect(breakingWave).not.toHaveBeenCalled();
     expect(made.lines.length, "the lane's edges").toBeGreaterThan(0);
   });
+
+  it("leaves the floor dry before the second wave comes over it", () => {
+    const { speed, wave: waves } = ability;
+    expect(DEEP / speed + WET).toBeLessThan(waves!.second);
+  });
 });

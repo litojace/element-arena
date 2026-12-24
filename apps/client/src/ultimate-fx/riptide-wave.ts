@@ -25,8 +25,8 @@ const HIGH = 82;
 /** Seconds: up out of the floor, then its lip comes over. */
 const REAR = 0.2,
   OVER = 0.34;
-/** How long the floor stays wet behind it. */
-const WET = 0.95;
+/** How long the floor stays wet behind it: dry when the second wave comes. */
+export const WET = 0.65;
 /**
  * The server strikes from this far behind the front up to the front itself:
  * a surge of white water on the floor, with whoever it carries in it. The
@@ -34,7 +34,7 @@ const WET = 0.95;
  */
 const SURGE = 60;
 /** The water's own depth: the sheet starts behind it. */
-const DEEP = SURGE + 74;
+export const DEEP = SURGE + 74;
 
 const laneOf = (z: Zone) => laneAt(z.x, z.y, z.angle ?? 0, z.radius);
 
