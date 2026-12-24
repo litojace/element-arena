@@ -10,7 +10,8 @@ import { StillDrawings } from "../graphics-list/still-drawings";
 import { GARDEN } from "./garden-tones";
 import { LOW, hedge, hedgeEdge, stillHedge } from "./garden-hedge";
 import { laidOver } from "./laid-over";
-import { SQ, floorArc, floorRing, landingOf, onRing, type Pt } from "./solids";
+import { fillPetals } from "./petals";
+import { SQ, floorRing, landingOf, onRing, type Pt } from "./solids";
 
 /**
  * Mossloth · Overgrowth: "Grow a whole garden." Turf spreads from the middle
@@ -169,27 +170,29 @@ function flowerHead(
   open: number,
   alpha: number,
 ) {
-  const petals = (grow: number, color: number, dy: number) => {
-    g.fillStyle(color, alpha);
-    for (let i = 0; i < 6; i++) {
-      const a = (i * TAU) / 6 + n;
-      g.fillCircle(
-        top.x + Math.cos(a) * r * 0.62,
-        top.y + dy + Math.sin(a) * r * 0.5,
-        r * 0.46 + grow,
-      );
-    }
-  };
+  const petals = (grow: number, color: number, dy: number) =>
+    fillPetals(
+      g.fillStyle(color, alpha),
+      { x: top.x, y: top.y + dy },
+      { count: 6, turn: n, wide: r * 0.62, high: r * 0.5, r: r * 0.46 + grow },
+    );
   petals(1.8, 0x6d2436, 0.6);
   petals(0, mixColour(CORAL, 0x9c3350, 0.35), 0.8);
   petals(-0.6, CORAL, -0.7);
   if (open > 0.3) {
-    g.fillStyle(0x8a4a1c, alpha).fillEllipse(top.x, top.y, r * 0.82, r * 0.66);
+    g.fillStyle(0x8a4a1c, alpha).fillEllipse(
+      top.x,
+      top.y,
+      r * 0.82,
+      r * 0.66,
+      16,
+    );
     g.fillStyle(0xffd65a, alpha).fillEllipse(
       top.x - 0.5,
       top.y - 0.8,
       r * 0.64,
       r * 0.5,
+      16,
     );
   }
 }
@@ -250,13 +253,10 @@ function drawGarden(fx: Fx, at: Pt, r: number, s: Growth) {
     );
   else bedOfTurf(fx.ground, at, r, s.spread, alpha);
   // The hedge's shade on the floor, to the lower right.
-  floorArc(
+  floorRing(
     fx.floorSolid,
-    at.x + 5,
-    at.y + 5,
+    { x: at.x + 5, y: at.y + 5 },
     r - 4,
-    0,
-    TAU,
     14,
     INK,
     0.24 * (1 - s.hedgeDown) * clamp01((s.spread - 0.8) / 0.2),

@@ -1,5 +1,6 @@
 import { mixColour } from "../animation/colour-cycle";
 import type { G } from "../fx-kits";
+import { fillRim } from "../graphics-list/outline-rim";
 import type { Pt } from "./solids";
 
 /**
@@ -63,10 +64,10 @@ export function broadLeaf(
     up = side.y < 0,
     bright = dry(mixColour(LEAF.mid, LEAF.lit, look.light)),
     dim = dry(mixColour(LEAF.shade, LEAF.mid, look.light * 0.7));
-  g.lineStyle(3.2, LEAF.ink, alpha).strokePoints(
+  fillRim(
+    g.fillStyle(LEAF.ink, alpha),
     [...left, ...right.slice(0, -1).reverse()],
-    true,
-    true,
+    3.2,
   );
   g.fillStyle(up ? bright : dim, alpha).fillPoints([at(0, 0), ...left], true);
   g.fillStyle(up ? dim : bright, alpha).fillPoints([at(0, 0), ...right], true);
