@@ -73,6 +73,9 @@ async function start(
     async progressOf() {
       return progress;
     },
+    async claimed() {
+      return [];
+    },
     recordStage:
       record ??
       (async (receipt) => {
