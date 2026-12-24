@@ -1,12 +1,12 @@
 # 1.1: bước 7 đến 20
 
-**ĐANG CHỜ BUILD MỚI. Build 581 KHÔNG gửi cho Apple.** Tối 22/12 bạn đã quyết định 1.1 chờ thêm các hiệu ứng mới và vài bản sửa (danh sách ở đầu `handover-1.1.md`). Chưa làm bước nào dưới đây cho tới khi LEAD báo build mới. Những gì đã lưu nháp trên trang 1.1 cứ để nguyên.
+**Chưa làm bước nào ở đây cho tới khi build mới thử đạt trên iPad và LEAD nói "được".** Trong lúc đó session kiểm lại ảnh (bước 8) và chữ What's New (bước 9, 11) với bản mới. Những gì đã lưu nháp trên trang 1.1 cứ để nguyên.
 
 Làm từng bước, theo thứ tự. Mỗi bước xong rồi mới qua bước kế. Có gì khác với chữ ở đây thì dừng, chụp màn hình, báo LEAD.
 
-- Commit của build: ____________ (chờ LEAD)
+- Commit của build: `6d6a51f8f99fee2365d488bd4e7730c7dc61d71c`
 - Số build: ____________ (chờ LEAD. KHÔNG BAO GIỜ chọn 578, 579, 580 hoặc 581)
-- Zip ảnh: [tải ở đây](https://github.com/litojace/element-arena/raw/0c36c3d30d16172e0723dcc212996b6d45c6cc7a/app-store-screenshots-1.1.zip) (LEAD đã duyệt, tải lên được; đừng dùng các zip tải trước đó) Sẽ kiểm lại với build mới.
+- Zip ảnh: ____________ (đang kiểm lại với bản mới. Đừng dùng các zip tải trước đó)
 
 ## Điền trang 1.1 (chỉ lưu nháp)
 

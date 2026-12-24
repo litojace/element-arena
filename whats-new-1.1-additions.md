@@ -18,10 +18,15 @@ build, its line goes too.
 Left out on purpose, too small for a line: match history rows, Missions' top
 line, the level strip's contrast.
 
-## Dòng đề xuất, CHƯA duyệt (22 Dec, giờ PT)
+## Đề xuất cho bản cuối, CHƯA duyệt (23 Dec, giờ PT)
 
-Không nằm trong `whats-new-1.1.txt`. Chỉ thêm khi bạn duyệt và #1595 có trong build.
+Kiểm với `6d6a51f8f`. Không nằm trong `whats-new-1.1.txt`; chỉ thay khi bạn duyệt.
 
-| Dòng | Nghĩa | Cần có |
+| Dòng | Nghĩa | Vì sao |
 | --- | --- | --- |
-| New sounds all over: every champion's skills, hits, raid bosses, even a button tap. Turn it up! | Âm thanh mới khắp game: skill của mọi tướng, đòn đánh, boss raid, tới cả tiếng bấm nút. Vặn to lên! | #1595 |
+| SỬA dòng "17 of them": New entrances and victory finales: over 50 of them are now little scenes of their own. | Màn ra sân và ăn mừng mới: hơn 50 màn giờ là một cảnh nhỏ riêng. | Giờ là 51, không còn 17 (#1611, #1626, #1632) |
+| THÊM: New sounds all over: every champion's skills, hits, raid bosses, even a button tap. Turn it up! | Âm thanh mới khắp game: skill của mọi tướng, đòn đánh, boss raid, tới cả tiếng bấm nút. Vặn to lên! | #1595 |
+| THÊM: Fresh auras: 27 of them are redrawn. Yes, one is a giant doughnut. | Hào quang mới: vẽ lại 27 cái. Đúng rồi, có một cái là bánh donut khổng lồ. | 13 trong Shop (#1642), 14 phần thưởng (#1646) |
+| THÊM: Raid boss frames grow with you: every star adds something new. | Khung boss raid lớn lên cùng bạn: mỗi sao thêm một thứ mới. | #1619 |
+
+Ghi chú Apple, sửa một câu: "It also has new music in the Lobby and in matches, **new sound effects,** new entrance and victory animations, **redrawn auras and avatar frames,** clearer buttons in one raid, and a short pause after a knockout."

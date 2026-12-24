@@ -1,47 +1,29 @@
 # Bàn giao 1.1 cho owner
 
-**ĐANG CHỜ BUILD MỚI. Build 581 KHÔNG gửi cho Apple.** Tối 22/12 bạn đã quyết định 1.1 chờ thêm các hiệu ứng mới và vài bản sửa (danh sách ở dưới).
+**ĐÃ SẴN SÀNG: bấm Start Build.**
 
-**Đừng bao giờ gắn build 578, 579, 580 hoặc 581 vào trang 1.1.** Thử trên 581: bạn thấy nút Turn mirror bị lỗi, các phần còn lại bạn nói ổn.
+1. Xcode Cloud → **Start Build** → nhánh `release/ios-1.1`.
+2. Mở build vừa chạy, commit phải là **`6d6a51f`**. Khác thì dừng, báo LEAD.
+3. Gửi LEAD số build. Chỉ bấm một lần: bấm nữa là Xcode Cloud hủy build đang chạy.
 
-- Nhánh build mới: `release/ios-1.1`
-- Commit mới: ____________ (LEAD điền)
+- Commit đầy đủ: `6d6a51f8f99fee2365d488bd4e7730c7dc61d71c`
 - Số build mới: ____________ (LEAD điền)
 
-**Đang ở đâu:** chờ LEAD báo commit mới. Chưa bấm Start Build. Từ bước 7 đến 20, làm theo `steps-7-20.md`. Trang này giữ lại danh sách thử và phần giải thích.
+**Đừng bao giờ gắn build 578, 579, 580 hoặc 581 vào trang 1.1.**
 
-**Còn chờ, đủ danh sách:**
+Build xong: cài từ TestFlight vào iPad, thử theo danh sách "Thử trên TestFlight" ở dưới. Các bước trên trang App Store nằm ở `steps-7-20.md`, làm sau khi thử đạt.
 
-1. 20 màn ra sân và ăn mừng (#1611)
-2. 8 màn ra sân và ăn mừng cũ hơn trong Shop (PR riêng, vào sau #1611)
-3. Âm thanh mới cho cả game: skill, đòn đánh, boss raid, sân đấu, menu (#1595)
-4. Bản sửa nút Turn mirror của raid Prismell (#1614)
-5. 13 hào quang (aura) trong Shop
-6. Hiệu ứng theo số sao của 7 khung boss
-7. Tướng trong Lobby hiện nét hơn
-8. Bản sửa Echo ở Spire
-
-**Không có trong 1.1:** 18 chiêu cuối mới và 72 chiêu vẽ lại. Bạn đã quyết định tối 22/12 (khoảng 10:15 PM PT) để cho 2.0.
-
-**LEAD kiểm trước khi chuyển `release/ios-1.1` tới commit mới:** nhánh này lấy từ `main`, nên cái gì đang bật trên `main` ở commit đó sẽ vào 1.1.
-
-- [ ] Đủ 8 mục ở trên đã vào `main`.
-- [ ] 18 chiêu cuối mới: chưa vào `main`, hoặc đã vào nhưng đang tắt với người chơi.
-- [ ] 72 chiêu vẽ lại: chưa vào `main`, hoặc đã vào nhưng đang tắt với người chơi.
-
-Mục nào chưa đạt thì chưa chuyển nhánh. Ghi lại commit đã kiểm.
-
-Rồi mới tới build mới, và build đó phải thử đạt trên iPad. What's New đã duyệt, giữ nguyên; nếu cần sửa hay thêm dòng nào thì sẽ hỏi bạn trước. Ảnh cần xem lại với build mới: 08 (Shop) và mọi ảnh có tướng trong Lobby hoặc khung boss.
+**Không có trong 1.1:** 18 chiêu cuối mới và 72 chiêu vẽ lại, để cho 2.0.
 
 ## A. Build
 
-Bước 1 đã xong. Bước 2 đến 6 làm lại khi LEAD báo commit mới.
+Bước 1 đã xong. Giờ làm bước 2 đến 6.
 
 1. App Store Connect → **Apps** → TussleTails → **Xcode Cloud** → **Manage Workflows** → **Default** → mục **Start Conditions** → **(+)** → **Manual Start** → **Custom Branches** → thêm `release/ios-1.1` → **Save**. (1)
 2. **Start Build** → chọn nhánh `release/ios-1.1`. (2)
    - Không thấy nhánh `release/ios-1.1` để chọn: kiểm lại bước 1 đã **Save** chưa. Vẫn không có thì chạy build từ Xcode trên máy Mac (cách làm ở mục (2) cuối trang), hoặc báo LEAD. Đừng chọn nhánh khác.
 3. Mở build vừa chạy, mã commit phải khớp commit mới ở đầu trang. Khác thì dừng, báo LEAD.
-4. Chờ **Archive** xanh (build 578 mất 78 phút, nên lâu chưa chắc là kẹt). Đỏ thì mở log "Run ci_post_clone.sh script", gửi lỗi ĐẦU TIÊN cho LEAD.
+4. Chờ **Archive** xanh (581 mất khoảng 3 phút, 578 mất 78 phút, nên lâu chưa chắc là kẹt). Đỏ thì mở log "Run ci_post_clone.sh script", gửi lỗi ĐẦU TIÊN cho LEAD.
 5. Tab **TestFlight**: chờ bản **1.1** xử lý xong rồi cài vào iPad. **Giữ một máy ở bản 1.0 của App Store** cho bước 18:
    - Tốt nhất là một máy thứ ba (của người nhà cũng được) còn bản 1.0. Khi đó cài 1.1 lên cả iPhone luôn.
    - Chỉ có một iPhone và một iPad: khoan cài 1.1 lên iPhone, làm phần iPhone của "Thử trước" trên iPad. Xong kiểm tra bản 1.0 ở bước 18 thì cài 1.1 lên iPhone và thử, trước khi gửi.
@@ -56,29 +38,34 @@ Xem `steps-7-20.md`.
 
 **Thử lại build mới**
 
-iPad, sau khi cài đè. Làm từ trên xuống. Mục có dấu ⏳ là phần chưa vào `main` lúc viết (23/12, giờ PT); LEAD xóa dấu khi nó vào, hoặc xóa cả mục nếu 1.1 không có nó.
+iPad, sau khi cài đè. Làm từ trên xuống. Tên trong ngoặc là tên khi game để tiếng Việt.
 
 1. **Số build:** TestFlight ghi đúng số ở đầu trang.
 2. **Turn mirror** (raid Prismell): đứng cạnh gương, chạm một cái: gương xoay một nấc ngay lúc chạm, tướng KHÔNG ra đòn. Chạm thật nhanh 8 cái: đủ một vòng, về lại hướng cũ. Vừa giữ joystick vừa chạm: vẫn xoay. Đánh thường và dùng skill vào gương: gương KHÔNG xoay.
 3. **Look away** (cùng raid): giữ nút thì nút màu kem, tướng quay lưng lại boss; thả ra thì hết. Hai nút quanh Dash, không đè nút nào.
-4. **Lobby, tướng:** nét như con pet đứng cạnh. Xoay iPad sang chiều ngang bên kia: vẫn nét, không nháy. ⏳ (#1620)
-5. **Lobby, để yên 5 phút:** máy không nóng bất thường. Thử cả trên iPhone, vì iPhone vẽ nặng hơn trước nhiều nhất. ⏳ (#1620)
-6. **Nhạc Lobby và Plaza:** bài mới, lặp lại không bị hụt. Ra màn hình chính rồi mở lại app: nhạc phát tiếp.
-7. **Tiếng menu:** bấm nút có tiếng; kéo danh sách bắt đầu từ một nút thì KHÔNG kêu. ⏳ (#1595)
-8. **Chọn den:** Snow Cabin ghi "Lv 15"; tài khoản cấp 15 trở lên đứng vào được, không mất coins.
-9. **Khung boss** (Wardrobe): bấm xem khung của một boss: mỗi sao thêm một thứ mới; đứng một mình thì chuyển động nhẹ, trong danh sách thì đứng yên. ⏳ (#1619)
-10. **Hào quang** (Shop): xem Northern-lights, Nebula, Lantern: vòng quanh chân, thấy được giày, không che mặt. ⏳ (13 hào quang)
-11. **Màn ra sân** (Shop): xem Portal, Firecracker, Flurry, Wind-up: không bị cắt ở mép. ⏳ (#1611)
-12. **Màn ăn mừng** (Shop): xem Clock-tower, Snow-globe, Balloon, Disco: không bị cắt ở mép, kết thúc gọn. ⏳ (#1611)
-13. **2 trận Vs AI:** hai trận phát hai bài khác nhau. Lúc hạ gục: thấy sân thêm khoảng 1 giây rồi màn hình kế mới hiện ra; bấm chọn nâng cấp vẫn ăn.
-14. **Tiếng trong trận:** skill, đòn trúng, cảnh báo cạnh bẫy đều nghe rõ; sân không có tiếng nền. ⏳ (#1595)
-15. **Độ mượt:** 2 trận 2v2 nguyên trận ở đồ họa High, rồi 2 trận ở Low: không giật lúc nhiều chiêu cuối nổ cùng lúc, hình không thiếu mảng nào. ⏳ (#1617)
-16. **Raid Lumiwick:** lò than mới, thấy rõ lúc tắt và lúc cháy.
-17. **Raid Tidelotl**, chiêu High Tide: nước hiện rõ ngay từ lúc bắt đầu gây sát thương.
-18. **Chữ báo chiêu trong raid:** đọc rõ, không bị cắt (thử thêm tiếng Tây Ban Nha). Mỗi boss có tiếng cảnh báo riêng. ⏳ (phần tiếng: #1595)
-19. **Kết quả raid:** hàng sao dưới khung boss đọc đủ, không bị khung của người trên che. ⏳ (#1619)
-20. **Spire từ tầng 51** (nếu đã leo tới): bản sao Echo nhìn rõ trên nền lửa.
-21. **Missions, Friends, Wardrobe:** vài chữ và icon có màu (đồng hồ xanh dương, dấu tick xanh lá), vẫn đọc rõ.
+4. **Lobby, tướng:** nét như con pet đứng cạnh. Xoay iPad sang chiều ngang bên kia: vẫn nét, không nháy.
+5. **Lobby, màn ra sân rộng:** mặc Nova (Ra sân Nova, quà cấp 65) hoặc Skyfall (Ra sân Trời Sa), chạm vào tướng của bạn tới khi màn ra sân chạy: tướng vẫn nét và đứng yên, cảnh chạy ra tới mép màn hình, không giật. Rồi nhờ một người bạn có màn ra sân vào party đúng lúc cảnh của bạn đang chạy. Nếu giật, ghi lại đang dùng iPad nào.
+6. **Lobby, bạn bè ra vào party:** một người bạn vào rồi rời: không ai nháy, ai cũng vẫn nét.
+7. **Lobby, để yên 5 phút:** máy không nóng bất thường. Thử cả trên iPhone, vì iPhone vẽ nặng hơn trước nhiều nhất.
+8. **Nhạc Lobby và Plaza:** bài mới, lặp lại không bị hụt. Ra màn hình chính rồi mở lại app: nhạc phát tiếp.
+9. **Tiếng menu:** bấm nút có tiếng; kéo danh sách bắt đầu từ một nút thì KHÔNG kêu.
+10. **Chọn den:** Snow Cabin ghi "Lv 15"; tài khoản cấp 15 trở lên đứng vào được, không mất coins.
+11. **Khung boss** (Wardrobe): bấm các nút sao dưới khung: mỗi sao thêm một thứ mới. Đứng một mình thì chuyển động nhẹ, trong danh sách thì đứng yên.
+12. **Hào quang trong Shop** (13 cái): xem Northern-lights (Bắc Cực Quang), Nebula (Tinh Vân), Lantern (Đèn Lồng): nằm trên sàn quanh chân, thấy được giày, không che mặt. Vào trận và Plaza: to bằng trong menu.
+13. **Hào quang phần thưởng** (raid, cấp độ, mùa): lướt nhanh một lượt trong Wardrobe: mỗi cái một hình riêng, nằm trên sàn, không che mặt.
+14. **Màn ra sân** (Shop): xem Portal (Cổng Không Gian), Firecracker (Pháo Nổ), Flurry (Bão Tuyết), Wind-up (Lên Dây Cót): không bị cắt ở mép.
+15. **Màn ăn mừng** (Shop): xem Clock-tower (Tháp Đồng Hồ), Snow-globe (Quả Cầu Tuyết), Balloon (Bóng Bay), Disco: không bị cắt ở mép, kết thúc gọn.
+16. **2 trận Vs AI:** hai trận phát hai bài khác nhau. Lúc hạ gục: thấy sân thêm khoảng 1 giây rồi màn hình kế mới hiện ra; bấm chọn nâng cấp vẫn ăn.
+17. **Tiếng trong trận:** skill, đòn trúng, cảnh báo cạnh bẫy đều nghe rõ; sân không có tiếng nền.
+18. **Độ mượt:** 2 trận 2v2 nguyên trận ở đồ họa High, rồi 2 trận ở Low: không giật lúc nhiều chiêu cuối nổ cùng lúc, hình không thiếu mảng nào. Ở Low, hào quang trong Lobby vẫn hiện, chỉ đứng yên: đó là đúng.
+19. **Raid Lumiwick:** lò than mới, thấy rõ lúc tắt và lúc cháy.
+20. **Raid Tidelotl**, chiêu High Tide: nước hiện rõ ngay từ lúc bắt đầu gây sát thương.
+21. **Chữ báo chiêu trong raid:** đọc rõ, không bị cắt (thử thêm tiếng Tây Ban Nha). Mỗi boss có tiếng cảnh báo riêng.
+22. **Kết quả raid:** khung boss của từng người hiện đủ, không che tên hay khung người khác. Dưới khung KHÔNG còn hàng sao: đó là đúng.
+23. **Spire từ tầng 51** (nếu đã leo tới): bản sao Echo nhìn rõ trên nền lửa.
+24. **Missions, Friends, Wardrobe:** vài chữ và icon có màu (đồng hồ xanh dương, dấu tick xanh lá), vẫn đọc rõ.
+
+**Lỗi đã biết, để bản sau, không cần báo:** trên iPad, tiếng Việt, chữ "ĐANG CHỌN" bị mất chữ N cuối. Bản 1.0 cũng vậy.
 
 iPhone (sau khi xong kiểm tra bản 1.0 ở bước 18, hoặc ngay nếu có máy thứ ba)
 - 1 trận Vs AI và Lobby: vào bình thường, có nhạc, không báo lỗi. Ra màn hình chính rồi mở lại app: nhạc vẫn phát tiếp.
@@ -86,7 +73,7 @@ iPhone (sau khi xong kiểm tra bản 1.0 ở bước 18, hoặc ngay nếu có 
 - Raid có đồng đội, bấm Stack, Revive hoặc Bait: dấu hiệu của đồng đội nằm trên bảng tên, đọc rõ. (Cần thêm một người chơi.)
 - Match history: mỗi dòng đọc đủ chữ. Missions: dòng trên cùng không bị cắt.
 
-Build mới lấy từ main, nên làm lại cả "Thử trước" ở dưới, trừ mục bạn đã báo đạt trên 578.
+Build mới lấy từ main, nên làm lại cả "Thử trước" ở dưới, trừ mục trùng với danh sách trên.
 
 **Thử trước (bước 6)**
 
