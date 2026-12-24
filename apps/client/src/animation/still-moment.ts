@@ -84,6 +84,7 @@ export class StillMoment {
       this.drawn = true;
       follow = true;
       for (const g of layers) g.clear();
+      this.setDepth(this.depth);
       this.playing!.piece.draw(layers[0], layers[1], view);
     }
     for (const g of layers) {
@@ -99,10 +100,14 @@ export class StillMoment {
     this.setDepth(this.depth);
     return layers;
   }
-  /** Behind the fighter, just over its other ground effects, and in front. */
+  /** Behind the fighter, just over its other ground effects (or under all it
+   *  wears, for a piece that stands behind its halo), and in front. */
   setDepth(depth: number) {
     this.depth = depth;
-    this.layers?.[0].setDepth(depth + RIG_TIER.under);
+    this.layers?.[0].setDepth(
+      depth +
+        (this.playing?.piece.behindHalo ? RIG_TIER.scene : RIG_TIER.under),
+    );
     this.layers?.[1].setDepth(depth + RIG_TIER.front);
   }
   setVisible(visible: boolean) {

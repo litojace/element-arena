@@ -63,24 +63,25 @@ export interface PlazaMoment {
 export const stillPieceOver = (slot: PieceSlot, t: number) =>
   t > STILL_PIECE_S[slot];
 
+/** A still moment's layers, from the back: what stands behind the fighter's
+ *  halo, what lies behind the fighter, and what is in front of it. */
+export type MomentSide = "behindHalo" | "behind" | "front";
 /** Draws one side of a still moment at its strength now. */
 export function drawPlazaMoment(
   g: Ctx,
   to: Layer,
   { slot, pieces, at, t }: PlazaMoment,
-  side: "behind" | "front",
+  side: MomentSide,
   view: StillView,
 ) {
   g.save();
   g.globalAlpha *= stillPieceAlpha(slot, t);
   g.translate(at.x, at.y);
   g.scale(at.sc, at.sc);
-  for (const piece of pieces)
-    piece.draw(
-      side === "behind" ? to : NONE,
-      side === "front" ? to : NONE,
-      view,
-    );
+  for (const piece of pieces) {
+    const back = piece.behindHalo ? "behindHalo" : "behind";
+    piece.draw(side === back ? to : NONE, side === "front" ? to : NONE, view);
+  }
   g.restore();
 }
 /** Graphics that draw nothing: the side drawn at the other time. */

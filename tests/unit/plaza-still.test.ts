@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   cheerWearer,
   drawWornBehind,
@@ -6,6 +6,7 @@ import {
   greetWearer,
   type Wearer,
 } from "../../apps/client/src/plaza/plaza-cosmetics";
+import { PlazaHaloMask } from "../../apps/client/src/plaza/halo-mask";
 import { recorder } from "./fx-recorder";
 
 /**
@@ -96,5 +97,23 @@ describe("Plaza with Reduce motion", () => {
       );
       expect(after.strength, label).toBe(0);
     }
+  });
+
+  it("draws a Mythical's halo over its own still scene", () => {
+    /** How much is painted before the halo's far side, `ms` into a win. */
+    const beforeHalo = (ms: number) => {
+      const b = wearer({ skin: { skin: "voltkit-goldmend", stage: 3 } });
+      cheerWearer(b, 1000);
+      frame(b, 1000);
+      const r = recorder(),
+        painted: number[] = [];
+      const spy = vi
+        .spyOn(PlazaHaloMask.prototype, "drawHalo")
+        .mockImplementation(() => void painted.push(r.calls.length));
+      drawWornBehind(r.ctx, b, { now: 1000 + ms, reduced: true, full: true });
+      spy.mockRestore();
+      return painted[0];
+    };
+    expect(beforeHalo(900)).toBeGreaterThan(beforeHalo(4000) + 50);
   });
 });

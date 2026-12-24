@@ -46,6 +46,8 @@ export interface StillPiece {
   draw(under: G, front: G, view: StillView): void;
   /** How high it raises the fighter's feet, in rig units (Rockslide's pile). */
   lift: number;
+  /** It stands behind the fighter's own halo too, never over it. */
+  behindHalo?: true;
 }
 
 /** The moment held of a piece that names none (s): a burst opened but not

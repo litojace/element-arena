@@ -21,7 +21,7 @@ vi.mock("phaser", () => ({ default: {} }));
 
 /** A layer that keeps what is drawn on it, and how strong it shows. */
 function layer() {
-  const state = { drawn: [] as string[], alpha: 1, visible: true };
+  const state = { drawn: [] as string[], alpha: 1, visible: true, depth: 0 };
   const g: any = new Proxy(
     {},
     {
@@ -30,6 +30,7 @@ function layer() {
         (...a: number[]) => {
           if (name === "clear") state.drawn = [];
           else if (name === "setAlpha") state.alpha = a[0];
+          else if (name === "setDepth") state.depth = a[0];
           else if (name === "setVisible") state.visible = !!a[0];
           else if (/^(fill|stroke|line)/.test(name))
             state.drawn.push(`${name} ${JSON.stringify(a)}`);
@@ -40,6 +41,15 @@ function layer() {
   return { g, state };
 }
 
+interface Frame {
+  fx: string[];
+  piece: number;
+  y: number;
+  /** The depths of the layer behind the fighter, where its halo is, and of
+   *  the still piece's rearmost one. */
+  under: number;
+  pieceBack: number;
+}
 function fight(
   pose: Partial<AnimationPose>,
   champion: CharacterId = "voltkit",
@@ -72,7 +82,7 @@ function fight(
     /** Plays `ms`; what each frame showed: its own layers, the still
      *  piece's strength, and where the body was. */
     play(ms: number, change: Partial<AnimationPose> = {}, at = 200) {
-      const frames: { fx: string[]; piece: number; y: number }[] = [];
+      const frames: Frame[] = [];
       for (const end = now + ms; now < end; now += 16) {
         const full: AnimationPose = {
           hp: 100,
@@ -91,6 +101,8 @@ function fight(
           fx: layers.slice(0, own).flatMap((l) => l.state.drawn),
           piece: Math.max(0, ...piece.map((l) => l.state.alpha)),
           y: body.y,
+          under: layers[1].state.depth,
+          pieceBack: Math.min(...piece.map((l) => l.state.depth)),
         });
       }
       return frames;
@@ -141,6 +153,19 @@ describe("Reduce motion in a fight", () => {
       const frames = fight({ skin }).play(1000);
       expect(frames[0].fx.length, skin.skin).toBeGreaterThan(0);
       expect(frames.at(-1)!.fx, skin.skin).toEqual(frames[0].fx);
+    }
+  });
+
+  // Owner, 22 Dec: what a player owns never disappears. The still plate hid
+  // a Goldmend's halo.
+  it("keeps a Mythical's halo in front of its own still scene", () => {
+    for (const on of [{ greet: true }, { victory: true }]) {
+      const skin = { skin: "voltkit-goldmend", stage: 3 };
+      const { piece, pieceBack, under } = fight({ skin, ...on })
+        .play(800)
+        .at(-1)!;
+      expect(piece).toBe(1);
+      expect(pieceBack).toBeLessThan(under);
     }
   });
 
