@@ -277,3 +277,17 @@ From account 2's joined trial of the whole story (`docs/story-all-trial.md` on `
 - **A clean merge can leave a line twice** where a commit was cherry-picked, or delete another chapter's files: run the typecheck, read `git diff --name-status main...` for deletions, and look at docs and tests by eye.
 - **For chapter 7, after us:** its trail calls the wish wall's `chair` without the `leans` chapter 6 gave it; there it is `chair(c, DUSK, 1)`.
 - Repaint what `story-scenery.test.ts` and `story-trail-paint.test.ts` name after the merge, never before.
+
+## How the pull request is built: from final files, never by picking commits
+
+From the LEAD (24 Dec), after chapter 7 and chapter 5 found the trap; measured here on e3e391934 against main b6a42b5c9.
+
+1. Start a clean branch from main, once chapters 2 to 5 are in. **Don't pick chapter 6's commits:** 24 of its merges were settled by hand, in 103 files, and picking commits drops those lines without a conflict.
+2. Bring in the branch with chapter 5's script (`plan/own-only-merge.sh` on `claude/story-chapter-5-pictures`): it merges, then puts every path that isn't ours back as main has it. **Give it our list, `plan/own-files.txt` (322 paths), in place of the one it makes.** Its own list reads ordinary commits only (318 paths), so it would drop four files of ours that came in inside a merge, and Lumiwick would have no picture:
+   - `story/keeper-art/keeper-art-table.ts` (keep main's rows too)
+   - `story/keeper-art/painted/lumiwick-0.webp`, `lumiwick.json`, `lumiwick.inputs.json`
+3. The other 30 files changed only inside merges are other sessions': 23 match a branch of theirs exactly, `scripts/sounds/measure-levels.spec.ts` is no longer in ours, and the six `c1-*.ts` word files hold no line that isn't on another branch. They stay as main has them.
+4. Settle the shared files by hand (the section above), then add the two "Previously" commits, the trail and the prizes.
+5. Before the push: `git diff --name-status origin/main` shows no `D`, and every `M` is on our list; run chapter 5's `silent-reverts.py` over the shared files and read each line it prints; compare our files with e3e391934 and explain each difference.
+
+The list is of e3e391934. If the branch gets another commit, make it again.
