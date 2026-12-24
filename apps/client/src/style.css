@@ -13666,7 +13666,8 @@ body.battle-active:not(.battle-raid) #arena-overlay.is-reveal:not(:empty) {
 /* The cards in the middle of the screen, the foot at its bottom. */
 #arena-overlay .overlay-card.match-reveal > .panel-scroll {
   display: grid;
-  align-content: center;
+  /* safe: too much to fit is cut at the foot, never over the cards. */
+  align-content: safe center;
 }
 :root
   body.battle-active
@@ -13794,7 +13795,9 @@ body.battle-active:not(.battle-raid) #arena-overlay.is-reveal:not(:empty) {
   margin: 4px auto 0;
 }
 .match-reveal .brief-arena {
+  max-width: 640px;
   margin: 4px auto 0;
+  text-wrap: balance;
 }
 /* The foot: how far the arena has loaded, and "I'm ready". */
 #arena-overlay .match-reveal > .panel-actions {

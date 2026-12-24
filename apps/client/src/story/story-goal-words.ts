@@ -63,7 +63,16 @@ function names(
   }
 }
 
-export function goalText(goal: StarGoal, stage: GoalStage): string {
+/**
+ * A number and the word after it stay on one line ("40 s", "2 veces"): a
+ * narrow card once left a lone "s" on a row of its own.
+ */
+const holdNumbers = (line: string) => line.replace(/(\d) (?=\S)/g, "$1\u00a0");
+
+export const goalText = (goal: StarGoal, stage: GoalStage): string =>
+  holdNumbers(goalLine(goal, stage));
+
+function goalLine(goal: StarGoal, stage: GoalStage): string {
   switch (goal.kind) {
     case "clear":
       return t("story.goal.clear");
