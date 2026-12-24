@@ -39,7 +39,7 @@ export const DIRT_IN_MY_EYE: ComicPage = {
             grows: true,
           },
           changes: LEAF,
-          spot: { x: 46, bottom: HALL_ROW.far, height: 28 },
+          spot: { x: 48.5, bottom: HALL_ROW.far, height: 28 },
         },
         {
           // Awake, both eyes, standing up straight.
@@ -70,7 +70,7 @@ export const DIRT_IN_MY_EYE: ComicPage = {
           pose: "sit",
           facing: "right",
           mood: "happy",
-          spot: { x: 36, bottom: HALL_ROW.near, height: 40 },
+          spot: { x: 39, bottom: HALL_ROW.near, height: 40 },
         },
         {
           who: "fawnfare",
@@ -241,8 +241,8 @@ export const WHAT_DO_WE_CALL_IT: readonly ComicPage[] = [
             who: "you",
             pose: "sit",
             facing: "left",
-            // (Clear of the hall's light, which would hang on a face.)
-            spot: { x: 46, bottom: HALL_ROW.near, height: 40 },
+            // (Its face clear of the light that drifts in the hall.)
+            spot: { x: 48, bottom: HALL_ROW.near, height: 40 },
           },
           {
             who: "crackle",
@@ -275,16 +275,16 @@ export const WHAT_DO_WE_CALL_IT: readonly ComicPage[] = [
           {
             who: "crackle",
             line: "story.finale.itsAFawn",
-            left: 4,
-            right: 74,
+            left: 1,
+            right: 82,
             top: 8,
             at: 700,
           },
           {
             who: "fizz",
             line: "story.finale.fanFawnFawnfare",
-            left: 22,
-            right: 47,
+            left: 14,
+            right: 60,
             top: 6,
             voice: "shout",
             at: 2600,

@@ -39,6 +39,8 @@ for (const lang of ["es", "vi"] as Locale[])
     test(`the finale's openings read whole (${lang} at ${size.name})`, async ({
       browser,
     }, info) => {
+      // Every line of five stages: about 40 s here, far more on CI.
+      test.setTimeout(200_000);
       const page = await browser.newPage({
         viewport: { width: size.width, height: size.height },
         isMobile: size.phone,

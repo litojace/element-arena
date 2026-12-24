@@ -755,6 +755,10 @@
     max-width: none;
     white-space: nowrap;
   }
+  /* The Plaza's name leaves the finale's the room beside it. */
+  :root[data-ui="poster"] .wm-mark.is-start {
+    transform: translate(-73%, -50%);
+  }
 }
 /* A desktop: the same map, larger (mobile landscape is the size it is
    built for); the trail keeps to a band across the middle. */

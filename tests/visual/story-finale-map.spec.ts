@@ -109,26 +109,42 @@ for (const { id: lang } of LOCALES)
       expect(await layoutProblems(page, { phone: true }), what).toEqual([]);
     };
 
+    // It stands lowest on the map: what it has under its art is whole, above
+    // the screen's edge. Its stars, and once it is picked its name, clear of
+    // the ring round it (a shadow, 7 px wide).
+    const roomFor = (part: string) =>
+      page.locator('.wm-map [data-wm-region="8"]').evaluate((region, part) => {
+        const box = (part: string) =>
+          region.querySelector(part)!.getBoundingClientRect();
+        return {
+          above: box(part).top - box(".wm-disc").bottom,
+          below: innerHeight - box(part).bottom,
+        };
+      }, part);
+    await expect(
+      page.locator('.wm-map [data-wm-region="8"] .wm-count'),
+    ).toBeVisible();
+    expect(
+      (await roomFor(".wm-count")).below,
+      "under its stars",
+    ).toBeGreaterThanOrEqual(4);
     await page.click('[data-wm-region="8"]');
     await expect(page.locator(".wm-card .wm-kick")).toHaveText(label);
     await expect(page.locator(".wm-card .wm-card-title")).toHaveText(
       words["story.finale.title"],
     );
-    // Its stars stand lowest on the map: whole, between the ring round it
-    // (picked; a shadow, 7 px wide) and the screen's edge.
-    const room = await page
-      .locator('.wm-map [data-wm-region="8"]')
-      .evaluate((region) => {
-        const box = (part: string) =>
-          region.querySelector(part)!.getBoundingClientRect();
-        const stars = box(".wm-count");
-        return {
-          above: stars.top - box(".wm-disc").bottom,
-          below: innerHeight - stars.bottom,
-        };
-      });
-    expect(room.above, "from its ring to its stars").toBeGreaterThanOrEqual(8);
-    expect(room.below, "under its stars").toBeGreaterThanOrEqual(4);
+    const name = page.locator('.wm-map [data-wm-region="8"] .wm-name');
+    await expect(name).toHaveText(words["story.finale.title"]);
+    const room = await roomFor(".wm-name");
+    expect(room.above, "from its ring to its name").toBeGreaterThanOrEqual(7);
+    expect(room.below, "under its name").toBeGreaterThanOrEqual(4);
+    const plaza = (await page
+      .locator(".wm-map .wm-mark.is-start")
+      .boundingBox())!;
+    expect(
+      (await name.boundingBox())!.x - (plaza.x + plaza.width),
+      "from the Plaza's name to its own",
+    ).toBeGreaterThanOrEqual(4);
     await looks("region");
 
     await page.click("[data-wm-tab='notebook']");

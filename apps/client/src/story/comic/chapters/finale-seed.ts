@@ -205,8 +205,8 @@ const itIsUp = {
     {
       who: "mossloth",
       line: "story.finale.upAlready",
-      left: 40,
-      right: 30,
+      left: 38,
+      right: 35,
       top: 6,
       at: 4400,
     },

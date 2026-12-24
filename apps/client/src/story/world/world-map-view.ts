@@ -194,7 +194,7 @@ function worldMap(cards: readonly RegionCard[], view: WorldView) {
     opened > 1
       ? `<div class="wm-total"><span>${esc(t("storymap.allStars"))}</span>${count(all.stars, all.most)}</div>`
       : "";
-  return `<div class="wm-map" data-wm-place="world">${worldArt(cards)}${spireLandmark()}<span class="wm-mark" style="left:${WORLD_SPIRE.x}%;top:calc(${WORLD_SPIRE.foot}% + 14px)">${esc(t("hub.modes.spire"))}</span><span class="wm-mark" style="left:${WORLD_START[0]}%;top:${WORLD_START[1]}%">${esc(t("hub.world.plaza"))}</span>${cards.map((c) => medallion(c, c.region.order === view.region)).join("")}${total}</div>`;
+  return `<div class="wm-map" data-wm-place="world">${worldArt(cards)}${spireLandmark()}<span class="wm-mark" style="left:${WORLD_SPIRE.x}%;top:calc(${WORLD_SPIRE.foot}% + 14px)">${esc(t("hub.modes.spire"))}</span><span class="wm-mark is-start" style="left:${WORLD_START[0]}%;top:${WORLD_START[1]}%">${esc(t("hub.world.plaza"))}</span>${cards.map((c) => medallion(c, c.region.order === view.region)).join("")}${total}</div>`;
 }
 
 /** The picked region's card: its chapter, its leads, its stars, Continue. */
