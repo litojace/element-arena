@@ -1,5 +1,5 @@
 import { mixHex } from "../../champion-markings";
-import { HEAD_MARK } from "../../creature-design";
+import { HEAD_MARK } from "../../art/head-mark";
 import { definitions, dot, flat, group, line, mirrored, ribbon } from "../kit";
 import type { Redesign, RedesignView } from "../registry";
 import { bodyOf, collar, furOf, headOf, napeTicks } from "./base";

@@ -1,6 +1,6 @@
 import { mark } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
-import { HEAD_MARK } from "../../creature-design";
+import { HEAD_MARK } from "../../art/head-mark";
 import {
   alongSpine,
   bars,

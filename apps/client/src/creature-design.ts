@@ -36,6 +36,7 @@ import { wearGoldmendAngel } from "./skins/goldmend-angel";
 import { goldmendHead } from "./skins/goldmend-heads";
 import { creatureParts, frontPartOrder } from "./art/creature-part-order";
 import { UNDER } from "./skins/rare-fashion";
+import { HEAD_MARK } from "./art/head-mark";
 import { mark, markGroup } from "./art/marks";
 import { SKIN_ART, accessorySvg, type SkinArt } from "./skins/skin-art";
 import { redesignOf, type ArmPose } from "./champion-redesign/registry";
@@ -110,12 +111,6 @@ export function skinPieceLayer(
   if (own === "wings" && BACK_PIECE_LAYER.has(id)) return "backpiece";
   return own;
 }
-/**
- * Marks a piece drawn in the head's layer that is no part of the head's
- * outline (Pyranda's sweat drop): the head-outline measure leaves it out
- * (scripts/skins/head-shape-measure.ts).
- */
-export const HEAD_MARK = 'data-head-mark="1"';
 export { creatureParts, frontPartOrder };
 export const PROPORTIONS: Record<CreaturePart, typeof FACE> = {
   tail: FRAME,
