@@ -6,7 +6,7 @@ import {
 import { authorize, type AccountProvider } from "../accounts.js";
 
 /**
- * The Wardrobe's NEW marks (migration 20261224200000_wardrobe_new_marks.sql,
+ * The Wardrobe's NEW marks (migration 20261224220000_wardrobe_new_marks.sql,
  * docs/wardrobe-new-marks.md):
  *
  * - GET  /api/wardrobe/new    your items you haven't looked at yet;

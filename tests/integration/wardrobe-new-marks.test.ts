@@ -9,9 +9,9 @@ import {
   type Player,
 } from "./player-trail";
 
-// The Wardrobe's NEW marks (migration 20261224200000): which of a player's
+// The Wardrobe's NEW marks (migration 20261224220000): which of a player's
 // items they haven't looked at yet, kept with the account.
-const MIGRATION = "supabase/migrations/20261224200000_wardrobe_new_marks.sql";
+const MIGRATION = "supabase/migrations/20261224220000_wardrobe_new_marks.sql";
 let db: PGlite;
 let ana: Player;
 let ben: Player;
