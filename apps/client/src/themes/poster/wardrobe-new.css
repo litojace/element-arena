@@ -26,17 +26,45 @@
   content: none;
 }
 
-/* Where each stands: on its control's top right corner, clear of the
-   picture and the words. */
-:root[data-ui="poster"]
-  .fit-room
-  :is(.fit-slot, .fit-fighter, .pet-card, .fit-modes > button) {
+/* Where each stands: clear of the picture and the words. A slot and a pet's
+   card have a free corner. */
+:root[data-ui="poster"] .fit-room :is(.fit-slot, .fit-fighter, .pet-card) {
   position: relative;
 }
 :root[data-ui="poster"] .fit-room .way-new {
-  top: 3px;
-  right: 3px;
+  top: 5px;
+  right: 5px;
   left: auto;
+}
+/* An item's "New" sits astride its tile's top edge, above the picture: a
+   phone's tile leaves a frame 36 px either side, and "Nuevo" needs 50. */
+:root[data-ui="poster"] .fit-room .ui-tile > .item-new {
+  top: -6px;
+  right: -2px;
+}
+/* A fighter's face is round in a square button: a smaller mark, in the
+   corner its circle leaves free. */
+:root[data-ui="poster"] .fit-room .fit-fighter > .way-new {
+  top: 3px;
+  right: 0;
+  width: 10px;
+  min-width: 10px;
+  height: 10px;
+}
+:root[data-ui="poster"] .fit-room .fit-fighter > .way-new::before {
+  width: 7px;
+  height: 7px;
+}
+/* A tab's stands after its word, and keeps its room when it goes, so the
+   tabs don't move under the finger. */
+:root[data-ui="poster"] .fit-room .fit-modes > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+:root[data-ui="poster"] .fit-room .fit-modes .way-new {
+  position: static;
+  flex: none;
 }
 :root[data-ui="poster"] .fit-room .pet-card > .item-new {
   position: absolute;
@@ -44,8 +72,13 @@
   right: 6px;
   z-index: 1;
 }
+/* Over the Plaza, the Wardrobe tab's icon carries it, as on the rail. */
 :root[data-ui="poster"] .fit-room .fit-place-icon {
   position: relative;
   display: block;
   line-height: 0;
+}
+:root[data-ui="poster"] .fit-room .fit-place-icon > .way-new {
+  top: -7px;
+  right: -11px;
 }
