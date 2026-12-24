@@ -4,6 +4,7 @@ import {
   bossDirectionalFrame,
 } from "../../../apps/client/src/boss-directions";
 import { bossSkinAudit } from "../../../apps/client/src/boss-soft-mesh";
+import { queueBossPage } from "../../../apps/client/src/boss-vector-prewarm";
 import { queueBossSpellArt } from "../../../apps/client/src/boss-spell-flipbook";
 import { drawBossBattleEffects } from "../../../apps/client/src/boss-spell-art";
 import Phaser from "phaser";
@@ -50,7 +51,11 @@ export function reviewBosses(preload = true) {
     }
     preload() {
       if (preload) {
-        for (const id of RAID_BOSS_ORDER) queueBossArt(this, id);
+        for (const id of RAID_BOSS_ORDER) {
+          queueBossArt(this, id);
+          // As the raid does (main.ts): its page is there before the first frame.
+          queueBossPage(this, id);
+        }
         queueBossSpellArt(this);
       }
     }

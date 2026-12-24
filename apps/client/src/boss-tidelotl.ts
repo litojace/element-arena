@@ -751,6 +751,11 @@ const place = (
     sy = (m[0] * m[3] - m[1] * m[2]) / (sx || 1);
   return { key, piece, x: m[4], y: m[5], rot, sx, sy, alpha, cut };
 };
+/** `m` as an image of it is drawn: turned and stretched, but never slanted. */
+const asDrawn = (m: M): M => {
+  const { x, y, rot, sx, sy } = place("", "", m, 1);
+  return mul(T(x, y), mul(R(rot), S(sx, sy)));
+};
 
 // ── the waterline ──
 /** The water's surface in the rig's frame (y, just below the origin). */
@@ -1155,7 +1160,10 @@ function oneBoss(
   const HF = F,
     hv = HF.v;
   const hm = mul(root, mul(T(A.head.x, A.head.y + P.hdy), R(P.hrot)));
-  const puff = S(1 + P.puff * 0.075, 1 + P.puff * 0.03);
+  const puff = S(1 + P.puff * 0.075, 1 + P.puff * 0.03),
+    puffed = mul(hm, puff),
+    // What sits on a redesign's head goes with the head's image as drawn.
+    face = build.temper ? asDrawn(puffed) : puffed;
   const gill = (side: LotlSide, i: LotlGill) => {
     const g = build.gill(hv, side, i)!,
       piece = P.gilt ? `${g.piece}_gilt` : g.piece;
@@ -1214,21 +1222,21 @@ function oneBoss(
       backFoam(head, "h");
       for (const o of order) if (!o.front) gill(o.side, o.i);
       // Ascendant: the crown's far half under the head, its near half over it
-      if (crown) put("crownB", `crownB_${hv}`, mul(hm, puff), headCut);
+      if (crown) put("crownB", `crownB_${hv}`, puffed, headCut);
       // furious, its lit head comes up through the calm one, then stands alone
       const litUp = phase > 2 && build.temper ? came : 0;
-      if (litUp < 1) put("head", `head_${hv}`, mul(hm, puff), headCut);
+      if (litUp < 1) put("head", `head_${hv}`, puffed, headCut);
       if (litUp > 0)
         put(
           litUp < 1 ? "headLit" : "head",
           build.temper!.litHead(hv),
-          mul(hm, puff),
+          puffed,
           headCut,
           litUp,
         );
       for (const { key, piece, m } of build.face(hv, P))
-        put(key, piece, mul(hm, mul(m, puff)), headCut);
-      if (crown) put("crownF", `crownF_${hv}`, mul(hm, puff), headCut);
+        put(key, piece, mul(face, m), headCut);
+      if (crown) put("crownF", `crownF_${hv}`, puffed, headCut);
       for (const o of order) if (o.front && !o.over) gill(o.side, o.i);
       veil(head, "h");
       const at = (x: number, y: number, o: { x: number; y: number }) => {
@@ -1237,10 +1245,9 @@ function oneBoss(
       };
       at(0, 0, headPt);
       at(0, -HEAD.ry, top);
-      const pm = mul(hm, puff);
       const gem = build.pearl[hv];
-      pearl.x = pm[0] * gem.x + pm[2] * gem.y + pm[4];
-      pearl.y = pm[1] * gem.x + pm[3] * gem.y + pm[5];
+      pearl.x = face[0] * gem.x + face[2] * gem.y + face[4];
+      pearl.y = face[1] * gem.x + face[3] * gem.y + face[5];
       at(build.mouth[hv].x, build.mouth[hv].y, mouth);
       at(build.gillTip[hv].x, build.gillTip[hv].y, gillTip);
     },

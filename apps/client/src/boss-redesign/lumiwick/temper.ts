@@ -1,8 +1,8 @@
 // Lumiwick's anger, chapter by chapter: merry; then put out, its paper singed
 // at the rim and its flame wider; then burning through, a crown of fire on
 // it. Looks only: an attack's own pose takes over as it winds up.
-import type { LumiCue, LumiPose } from "../../boss-lumiwick";
-import { clamp, smooth } from "../kit/color";
+import { GROUND_H, type LumiCue, type LumiPose } from "../../boss-lumiwick";
+import { clamp, lerp, smooth } from "../kit/color";
 import { grown, roaring } from "../kit/ladder";
 import type { Riser } from "../kit/riser";
 import { giltTint } from "./gilt";
@@ -39,6 +39,8 @@ export const CALM_ALOFT = { tall: 0.44, wide: 0.92 };
  */
 const HOVER = 150;
 export const LOWER = 28;
+/** The same before it has flown up, so that it still reads as down there. */
+export const LOWER_DOWN = 18;
 /** Its resting faces in each chapter, by the calm one they replace. */
 const FACES: Record<number, Partial<Record<string, ExprName>>> = {
   2: { idle: "annoyed" },
@@ -66,20 +68,25 @@ const POSTURE: Record<
   3: { tall: 0.04, lean: 0.06, lift: 0.5, lash: 0.1, speed: 6.5 },
 };
 
-/** 0-1: how far it is at rest: no attack, no hurt, nothing just cast. */
-const resting = (c: LumiCue) =>
+/** 0-1: how far it is from any attack: none wound up, none just cast. */
+const idling = (c: LumiCue) =>
   c.stagger || c.exposed || c.dead
     ? 0
-    : (1 - smooth(0, 0.25, clamp(Math.max(c.windup, c.hurt)))) *
-      smooth(0.5, 0.9, c.castAge);
+    : (1 - smooth(0, 0.25, clamp(c.windup))) * smooth(0.5, 0.9, c.castAge);
+/** How much lower than today's it hovers at a height; nothing on the floor. */
+const lowerAt = (h: number, aloft: number) =>
+  lerp(LOWER_DOWN * clamp((h - GROUND_H) / 28), LOWER, aloft);
 
 export const TEMPER: LumiTemper = {
   gilt: giltTint,
   settle(P, c) {
     P.gilt = c.gilded;
-    const rest = resting(c);
-    P.aloft = rest * clamp((P.h - (HOVER - 30)) / 30);
-    P.h -= LOWER * P.aloft;
+    // A hit makes it flinch where it hovers: its height leaves hits alone.
+    const idle = idling(c),
+      rest = idle * (1 - smooth(0, 0.25, clamp(c.hurt))),
+      aloft = clamp((P.h - (HOVER - 30)) / 30);
+    P.aloft = idle * aloft;
+    P.h -= idle * lowerAt(P.h, aloft);
     const at = POSTURE[P.phase];
     if (!at || c.dead) return;
     P.turned = c.reduced ? 1 : smooth(0.05, 0.7, c.roarAge);
