@@ -39,6 +39,7 @@ export const storymap = {
   "storymap.continue": "Continue",
   "storymap.stages": "Stages",
   "storymap.done": "Chapter cleared. Go hunt the stars you missed.",
+  "storymap.doneAll": "Chapter cleared, every star yours. Legend behavior.",
   "storymap.locked.after": "Clear chapter {n} to open it",
   "storymap.locked.soon": "Coming soon",
   // A comic's last page: the chapter that comes next.
