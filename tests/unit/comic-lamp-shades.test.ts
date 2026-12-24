@@ -1,6 +1,7 @@
 /** A dark place's one light in a comic: where it stands, and which way shadows fall from it. */
 import { describe, expect, it } from "vitest";
 import { ROOTS_BACKDROPS } from "../../apps/client/src/story/comic/backdrops/roots";
+import { lampVars } from "../../apps/client/src/story/comic/panel-lamp";
 import {
   footAt,
   lampAt,
@@ -26,6 +27,24 @@ describe("the hall's light", () => {
     const left = 0.78 * 800 - 0.78 * 260 * 4;
     expect(east.x).toBeCloseTo(left + 0.5 * 260 * 4);
     expect(east.x).toBeLessThan(400);
+  });
+});
+
+describe("how brightly a lamp burns", () => {
+  it("is full where a panel doesn't say", () => {
+    expect(lampVars()).toMatchObject({ "--lamp-from": "1", "--lamp-to": "1" });
+  });
+  it("stays as it is unless the panel says what it comes to, and when", () => {
+    expect(lampVars({ from: 0.4 })).toMatchObject({
+      "--lamp-from": "0.4",
+      "--lamp-to": "0.4",
+    });
+    expect(lampVars({ from: 0, to: 1, at: 800, ms: 500 })).toEqual({
+      "--lamp-from": "0",
+      "--lamp-to": "1",
+      "--lamp-at": "800ms",
+      "--lamp-ms": "500ms",
+    });
   });
 });
 
