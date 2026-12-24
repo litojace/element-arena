@@ -41,5 +41,7 @@ export interface FloorFrame {
 export interface FloorDrawing {
   /** Make its art for this scene, behind the loading screen; once is enough. */
   prepare(scene: Phaser.Scene): void;
+  /** How many pieces of it are still to come: the loading screen holds for them. */
+  waitsFor(scene: Phaser.Scene): number;
   draw(frame: FloorFrame): void;
 }

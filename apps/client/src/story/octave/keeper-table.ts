@@ -4,15 +4,31 @@
  * raid's own rig), and which of its raid's moves it plays its note with.
  */
 import type Phaser from "phaser";
-import { paintCragmuff } from "../../boss-cragmuff-rig";
+import {
+  paintCragmuff,
+  prewarmAtlas as cragmuff,
+} from "../../boss-cragmuff-rig";
 import { CRAGMUFF_FEET } from "../../boss-cragmuff";
-import { paintInkpurr } from "../../boss-inkpurr-rig";
-import { paintLumiwick } from "../../boss-lumiwick-rig";
-import { paintPrismell } from "../../boss-prismell-rig";
-import { paintSnoozaku } from "../../boss-snoozaku-rig";
+import { paintInkpurr, prewarmAtlas as inkpurr } from "../../boss-inkpurr-rig";
+import { paintLumiwick, prewarmLumiwick } from "../../boss-lumiwick-rig";
+import {
+  paintPrismell,
+  prewarmAtlas as prismell,
+} from "../../boss-prismell-rig";
+import {
+  paintSnoozaku,
+  prewarmAtlas as snoozaku,
+} from "../../boss-snoozaku-rig";
 import { SNOOZAKU_FEET } from "../../boss-snoozaku";
-import { paintTidelotl } from "../../boss-tidelotl-rig";
-import { paintVectorTwin } from "../../boss-vector-twins-rig";
+import {
+  paintTidelotl,
+  prewarmAtlas as tidelotl,
+} from "../../boss-tidelotl-rig";
+import {
+  paintVectorTwin,
+  prewarmAtlas as twins,
+} from "../../boss-vector-twins-rig";
+import type { KeeperArtId } from "../keeper-art/keeper-art-table";
 
 export interface Spot {
   x: number;
@@ -30,7 +46,15 @@ export interface KeeperPose {
   castAge?: number;
   reduced: boolean;
 }
+/** What it is drawn from: its raid's own atlas. */
+export interface KeeperAtlas {
+  /** Its shipped picture (keeper-art/); none for one painted in no time. */
+  picture?: KeeperArtId;
+  /** Put it in the scene, from its picture if that is held. */
+  add(scene: Phaser.Scene): void;
+}
 interface KeeperRow {
+  atlas: KeeperAtlas;
   /** Its feet, for each body it is (the Storm Twins are two). */
   homes: readonly Spot[];
   /** The move it plays its note with (its raid's name for it). */
@@ -76,6 +100,7 @@ const cue = (pose: KeeperPose, move: string) => ({
 
 export const KEEPER_ROWS: readonly KeeperRow[] = [
   {
+    atlas: { picture: "cragmuffRaid", add: cragmuff },
     homes: [{ x: 800, y: 106 }],
     move: "share",
     tall: 190,
@@ -99,6 +124,7 @@ export const KEEPER_ROWS: readonly KeeperRow[] = [
       }),
   },
   {
+    atlas: { picture: "tidelotl", add: (scene) => tidelotl(scene, 1) },
     homes: [{ x: 1235, y: 235 }],
     move: "prison",
     tall: 175,
@@ -116,6 +142,7 @@ export const KEEPER_ROWS: readonly KeeperRow[] = [
       }),
   },
   {
+    atlas: { picture: "inkpurr", add: inkpurr },
     homes: [{ x: 1310, y: 540 }],
     move: "hands",
     tall: 175,
@@ -130,6 +157,7 @@ export const KEEPER_ROWS: readonly KeeperRow[] = [
       }),
   },
   {
+    atlas: { picture: "snoozakuRaid", add: snoozaku },
     homes: [{ x: 1170, y: 810 }],
     move: "dream-sequence",
     tall: 185,
@@ -144,6 +172,7 @@ export const KEEPER_ROWS: readonly KeeperRow[] = [
       }),
   },
   {
+    atlas: { picture: "prismellRaid", add: prismell },
     homes: [{ x: 430, y: 810 }],
     move: "light-relay",
     tall: 175,
@@ -152,6 +181,7 @@ export const KEEPER_ROWS: readonly KeeperRow[] = [
       void paintPrismell(g, { ...cue(pose, move), ...at, clock: pose.clock }),
   },
   {
+    atlas: { picture: "lumiwick", add: prewarmLumiwick },
     homes: [{ x: 290, y: 540 }],
     move: "wing-gust",
     tall: 185,
@@ -167,6 +197,7 @@ export const KEEPER_ROWS: readonly KeeperRow[] = [
       }),
   },
   {
+    atlas: { add: (scene) => twins(scene, 1) },
     // Fizz, then Crackle.
     homes: [
       { x: 405, y: 262 },

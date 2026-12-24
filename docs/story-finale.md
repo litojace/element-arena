@@ -38,10 +38,10 @@ What Chromium's own memory dump says all its processes hold grew by 74 to
 | 4   |     722.9 |           805.5 | +82.6 |          +49.5 |           +33.4 |
 
 **iPhone's WebKit was not measured.** It closes a page that takes too much
-memory, sooner than Chromium does, so there is a cheap way down: on Low
-graphics the six Keepers who stand still are drawn from pictures at half
-size (a quarter of the memory), and only the one whose note it is keeps its
-full atlas.
+memory, sooner than Chromium does, so on Low graphics each of the seven is
+held at half its size, a quarter of the memory (`half-texture.ts`): 9.5 MB
+instead of 38. They are a little softer there, as the whole of Low is, and
+stand in the same places; looked at side by side at 844×390.
 
 **Painting them** is the real cost: the first frame of each, which paints
 its atlas, took 2.2 s for all seven here and 10.2 s at 4×.
@@ -53,18 +53,29 @@ together (shadows and auras not counted).
 **What the Octave does with that.** All seven are in the room, and nothing
 is loaded in the fight:
 
-- The seven atlases are baked by a script and shipped as pictures, as the
-  dens are, with a hash test that fails when a Keeper's art has changed.
-  Tried at WebP quality 0.92: 2.6 MB for the eight files, decoded in 0.3 s
-  at 4× instead of painted in 10.2 s. Only the Octave and the finale's comic
-  would read them; the raids keep painting theirs.
+- The atlases are painted once by a script and shipped as pictures
+  (`story/keeper-art/`, every pixel kept), as the comics' Keepers are, with a
+  hash test that fails when a Keeper's art has changed. If a picture can't be
+  had, the Keeper is painted as in its raid. The Storm Twins paint in no time
+  and have none. The raids themselves still paint theirs.
+- They come in one a frame behind the loading screen, which counts them
+  (`story/octave/keepers-arrive.ts`), so the page never holds still for all
+  seven. The longest it did, 24 Dec, at 844×390 on this container with other
+  work running, one run each (Cragmuff's was in the harness's room already, so
+  both are of the other six):
+
+  | Graphics | CPU slowed | Painted at once | Now   |
+  | -------- | ---------- | --------------- | ----- |
+  | High     | 1×         | 4.5 s           | 0.4 s |
+  | High     | 4×         | 18.9 s          | 1.4 s |
+  | Low      | 1×         | 4.3 s           | 0.3 s |
+  | Low      | 4×         | 11.9 s          | 1.4 s |
+
 - The Keeper whose note it is moves. The other six stand still, dimmed, as
   one frozen copy each, and fade between the two
   (`apps/client/src/story/octave/octave-keeper.ts`).
 
-Not decided by this: whether the baked pictures look the same as the painted
-atlases when enlarged (WebP is lossy), and how a real older phone takes it
-(`?perf=1`).
+Not known: how a real older phone takes it (`?perf=1`).
 
 ## The Octave: how it plays and sounds
 
@@ -195,17 +206,3 @@ well the player plays moves a stage little: Hard foes throughout "The Hunt"
 took Easy to 33% and Normal to 57% (60 games). What makes "Shh" is Fawnfare's
 health, 80 (`packages/shared/src/story/escort.ts`): at 300 nobody lost it. The
 most it lost within one second in any of these games was 45.
-
-## Tests that fail on this branch and aren't the finale's
-
-Ten unit tests came in failing with chapter 2's merge (they fail the same at
-fd33101a4, 22 Dec): its trails and shallows need painting again once chapter
-2 is on main.
-
-- `story-trail-paint.test.ts`, "the story trails' painted pictures" (4): are
-  of the painters, layout and chapters as they are now; puts every stop of
-  every chapter in a scene of its own place; ships a far layer and a ground
-  for every chapter, and nothing else; show the stops each trail has now.
-- `story-scenery.test.ts`, "is of its painters as they are now" (6):
-  shallows, shallows-dock, shallows-dusk, shallows-evening, shallows-marsh,
-  shallows-wreck.

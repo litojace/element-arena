@@ -60,7 +60,11 @@ export { prepareSurfaceTextures, surfaceBurst } from "./court-surface-fx";
 export { fxFor } from "./fx-engine";
 export { bodiesReady, drawBody, prepareBodies } from "./story/bodies/bodies";
 export { bumpBack } from "./story/floor/bump-back";
-export { drawFloor, prepareFloor } from "./story/floor/floor-drawings";
+export {
+  drawFloor,
+  floorWaitsFor,
+  prepareFloor,
+} from "./story/floor/floor-drawings";
 export { octaveCameraKeeper, octaveSpan } from "./story/octave/octave-camera";
 export { showStoryWord } from "./story/floor/story-word";
 export { dropStoryCourt, storyCourtLoaded } from "./story/court/court-pictures";

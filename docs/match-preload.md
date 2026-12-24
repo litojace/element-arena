@@ -25,9 +25,10 @@ not hold a match for good), and for a minute at most
 | **The court and its ground**                      | one picture a frame (`court-paint/`)                     | `scene.groundReady()` (since 17 Dec)       |
 | Effect sprites, the additive blend, surface marks | `create()` (`fxFor`, `prepareSurfaceTextures`)           | the same                                   |
 | **Each pet's picture and parts**                  | `PetFollower.load`, off the frame loop                   | `matchWarm`: `scene.petsReady`             |
+| **A story floor game's own art**                  | `prepareFloor` (the Octave: a Keeper a frame)            | `matchWarm`: `scene.floorWaitsFor`         |
 | **The match's music, decoded**                    | `audio.prepare(matchMusic(state))`                       | `matchWarm`: `audio.prepared`, 4 s at most |
 
-The last two were added on 8 Dec 2026, with a third, all-fighter Skins,
+The pets and the music were added on 8 Dec 2026, with a third, all-fighter Skins,
 that left the game with Colors (owner, 16 Dec 2026):
 
 - **All-fighter Skins** (removed 17 Dec 2026; a raid clear's colours:

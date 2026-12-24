@@ -16,7 +16,6 @@ import {
   OCTAVE_NOTES,
   noteSpot,
 } from "../../../../../packages/shared/src/story/octave";
-import { prewarmBossAtlas } from "../../boss-vector-prewarm";
 import { t } from "../../i18n";
 import { ramp } from "../fawnfare/step-line";
 import type { FloorDrawing, FloorFrame } from "../floor/floor-drawing";
@@ -24,6 +23,7 @@ import { lightHall } from "./hall-light";
 import { heldNote } from "./held-note";
 import { barkAt } from "./keeper-barks";
 import type { Spot } from "./keeper-table";
+import { bringKeepers, keepersToCome } from "./keepers-arrive";
 import { NOTE_CUES } from "./note-cues";
 import { prepareNotePictures } from "./note-pictures";
 import { noteName } from "./note-words";
@@ -164,7 +164,10 @@ function stageOf({ scene, depthOf }: Pick<FloorFrame, "scene" | "depthOf">) {
 export const OCTAVE_SCREEN: FloorDrawing = {
   prepare(scene) {
     prepareNotePictures(scene);
-    for (const { keeper } of OCTAVE_NOTES) prewarmBossAtlas(scene, keeper, 1);
+    bringKeepers(scene);
   },
-  draw: (frame) => stageOf(frame).draw(frame),
+  waitsFor: keepersToCome,
+  draw(frame) {
+    if (!keepersToCome(frame.scene)) stageOf(frame).draw(frame);
+  },
 };

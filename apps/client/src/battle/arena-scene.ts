@@ -1119,6 +1119,10 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   bodiesReady(s: Snapshot) {
     return kit.bodiesReady(this, s);
   }
+  /** How much of a floor game's own art (floor-drawings.ts) is still to come. */
+  floorWaitsFor(s: Snapshot) {
+    return kit.floorWaitsFor(this, s);
+  }
   /**
    * How far this scene's load is, as text that changes whenever something
    * more is in (the loading screen's wait counts from the last change:
@@ -1136,6 +1140,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       this.floorArena,
       pets,
       this.bodiesReady(s),
+      this.floorWaitsFor(s),
     ].join(" ");
   }
   /** How many of this snapshot's fighters are ready, of how many. */

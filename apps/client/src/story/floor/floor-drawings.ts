@@ -9,5 +9,7 @@ function drawingOf(state: Snapshot): FloorDrawing | undefined {
 }
 export const prepareFloor = (scene: Phaser.Scene, state: Snapshot) =>
   drawingOf(state)?.prepare(scene);
+export const floorWaitsFor = (scene: Phaser.Scene, state: Snapshot) =>
+  drawingOf(state)?.waitsFor(scene) ?? 0;
 export const drawFloor = (frame: FloorFrame) =>
   drawingOf(frame.state)?.draw(frame);
