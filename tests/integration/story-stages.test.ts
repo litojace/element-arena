@@ -759,8 +759,15 @@ it("drops the stage's first Shared Meteor on Terradon, with its line", async () 
   const terradon = allies.find((p) => p.character === "terradon")!;
   const said = linesSaid(a.raid);
   // Cragmuff's first chapter has no meteor: on to its second.
-  boss.hp = a.raid.maxHp * 0.6;
-  until(() => a.raid.warnings.some((w) => w.kind === "share"), 90);
+  // Terradon is kept standing and Cragmuff in that chapter while it waits:
+  // the fight is random, and a meteor never marks a Terradon who is down
+  // (cragmuffCues), which failed this test once in a full run (22 Dec).
+  const full = CHARACTERS.terradon.health;
+  until(() => {
+    terradon.hp = full;
+    boss.hp = a.raid.maxHp * 0.6;
+    return a.raid.warnings.some((w) => w.kind === "share");
+  }, 90);
   const first = a.raid.warnings.find((w) => w.kind === "share")!;
   expect(first.targetId).toBe(terradon.id);
   expect(said).toContain(STORY_LINES.meteorShare);
@@ -792,6 +799,9 @@ it("says each raid chapter's line on its first Shared Meteor", async () => {
     boss.hp = a.raid.maxHp * share;
     return () => {
       me(a).hp = full;
+      // The next line is Wombolder's, and an ally who is down says nothing.
+      for (const p of a.heroes())
+        if (a.bots.has(p.id) && p.hp > 0) p.hp = CHARACTERS[p.character].health;
       boss.hp = a.raid.maxHp * share;
       return a.raid.warnings.some(
         (w) => w.kind === "share" && !known.has(w.id),
