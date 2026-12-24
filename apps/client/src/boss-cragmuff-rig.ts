@@ -24,6 +24,7 @@ import {
 import { withCells, type Splits } from "./boss-redesign/kit/split";
 import { overShade, type FloorShade } from "./boss-redesign/kit/shade";
 import { bossRedesignOf } from "./boss-redesign/registry";
+import { standIn } from "./boss-redesign/stand-in/silhouette";
 import { fxFor } from "./fx-engine";
 import { nextFacing } from "./boss-vector-grumble";
 import {
@@ -280,6 +281,15 @@ export function paintCragmuff(g: Phaser.GameObjects.Graphics, o: CragmuffLook) {
   });
   const head = at(placed.head),
     weak = { x: o.x + core.x, y: fy + core.y };
+  if (build)
+    standIn(rig.root, sheet, {
+      boss: "grumblecrag",
+      x: o.x,
+      y: o.y,
+      core: weak,
+      facing: facing,
+      shade: o.shade,
+    });
   noteBossAnchors(scene, "grumblecrag", {
     head,
     core: weak,

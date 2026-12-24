@@ -1,6 +1,7 @@
 import { bossSkillsOf } from "./boss-skills/switch";
 import { FACING } from "./boss-tidelotl";
 import { paintTidelotl } from "./boss-tidelotl-rig";
+import { bossRedesignOf } from "./boss-redesign/registry";
 import { fxFor } from "./fx-engine";
 import { noteTidelotl } from "./tidelotl-attack-fx";
 import { lowGraphics } from "./graphics-quality";
@@ -121,6 +122,25 @@ export function prewarmLagoon(scene: Phaser.Scene, state: Snapshot) {
 
 /** How long Tidelotl is seen sinking when it dives, before only its shadow shows. */
 const DIVE_SECONDS = 0.5;
+/** The dark shape and the wake that show where it swims, `shown` (0–1) of them. */
+function paintSwimming(
+  g: G,
+  { x, y }: { x: number; y: number },
+  t: number,
+  shown: number,
+  reduced: boolean,
+) {
+  g.fillStyle(DEEP, 0.45 * shown).fillEllipse(x, y, 120, 46);
+  for (let k = 0; k < 2; k++) {
+    const p = reduced ? 0.5 : (t * 1.2 + k / 2) % 1;
+    g.lineStyle(2, 0xd9f5f0, 0.4 * (1 - p) * shown).strokeEllipse(
+      x,
+      y,
+      120 + p * 70,
+      groundHeight(120 + p * 70),
+    );
+  }
+}
 /** How long an island takes to go under, or to come back up (seconds). */
 const SINK_SECONDS = 0.9;
 interface IslandMemory {
@@ -1041,23 +1061,24 @@ export function drawTidewyrm(
       );
     }
   };
-  // Diving: for a moment it is still drawn, sinking as the water closes over it.
-  const diving =
-    r.submerged && !dead && !reduced ? (t - m.divedAt) / DIVE_SECONDS : 1;
+  // Diving: for a moment it is still drawn, sinking as the water closes over
+  // it. The redesign's shape below comes in as it goes, and leaves as it comes
+  // up; with Reduce motion it fades where it is.
+  const redesigned = !!bossRedesignOf("tidewyrm"),
+    still = reduced && redesigned,
+    diving =
+      r.submerged && !dead && (!reduced || still)
+        ? (t - m.divedAt) / DIVE_SECONDS
+        : 1,
+    rise = Math.min(1, (t - m.surfacedAt) / 0.35);
   if (r.submerged && !dead && diving >= 1) {
-    // Only a dark shape and a wake show where it swims.
-    g.fillStyle(DEEP, 0.45).fillEllipse(boss.x, boss.y, 120, 46);
-    for (let k = 0; k < 2; k++) {
-      const p = reduced ? 0.5 : (t * 1.2 + k / 2) % 1;
-      g.lineStyle(2, 0xd9f5f0, 0.4 * (1 - p)).strokeEllipse(
-        boss.x,
-        boss.y,
-        120 + p * 70,
-        groundHeight(120 + p * 70),
-      );
-    }
+    paintSwimming(g, boss, t, 1, reduced);
     paintDrops();
     return cues;
+  }
+  if (redesigned && !dead) {
+    const below = r.submerged ? diving : 1 - rise;
+    if (below > 0) paintSwimming(g, boss, t, ease(below), reduced);
   }
   const stranded =
     r.exposedUntil > state.time &&
@@ -1066,7 +1087,6 @@ export function drawTidewyrm(
     );
   const stagger = r.staggerUntil > state.time;
   const hurt = Math.max(0, 1 - (t - m.hurtAt) / 0.24);
-  const rise = Math.min(1, (t - m.surfacedAt) / 0.35);
   const sink = dead ? (reduced ? 1 : Math.min(1, (t - m.deathAt) / 2.2)) : 0;
   // The attack being wound up (its warning) and the last one cast.
   const wind = r.warnings.find(
@@ -1093,8 +1113,9 @@ export function drawTidewyrm(
     stagger,
     hurt,
     dead,
-    rise,
-    dive: r.submerged ? diving : 0,
+    rise: still ? 1 : rise,
+    dive: r.submerged && !still ? diving : 0,
+    seen: still ? ease(r.submerged ? 1 - diving : rise) : undefined,
     deathSink: sink,
     roarAge: t - m.roarAt,
     look: r.variant === "ascendant" ? "ascendant" : "raid",

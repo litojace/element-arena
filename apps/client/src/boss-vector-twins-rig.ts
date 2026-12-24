@@ -23,6 +23,7 @@ import {
   type FloorShade,
 } from "./boss-redesign/kit/shade";
 import { bossRedesignOf } from "./boss-redesign/registry";
+import { standIn } from "./boss-redesign/stand-in/silhouette";
 import { through } from "./boss-redesign/kit/tint";
 import { fxFor } from "./fx-engine";
 import type { Phase } from "./boss-vector-grumble";
@@ -232,6 +233,8 @@ export function paintVectorTwin(
       : placed.placements;
   for (const p of withCells(images, sheet.splits)) {
     const piece = sheet.find(p.piece);
+    // Its picture is still to come.
+    if (build && !piece) continue;
     let img = rig.images.get(p.key);
     if (!img) {
       img = scene.add.image(0, 0, sheet.key, p.piece) as Sorted;
@@ -263,6 +266,16 @@ export function paintVectorTwin(
     rig.front.lineStyle(2.5, 0xd9ffdb, 0.85).strokeCircle(core.x, core.y, 22);
   }
   if (!build) dropOtherAtlases(scene, phase);
+  if (build)
+    standIn(rig.root, sheet.key, {
+      boss: "storm-twins",
+      x: o.x,
+      y: o.y,
+      core: core,
+      facing: turn.facing,
+      body: twin,
+      shade: o.shade,
+    });
   noteBossAnchors(
     scene,
     "storm-twins",

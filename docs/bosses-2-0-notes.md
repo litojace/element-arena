@@ -160,6 +160,15 @@ version 1's back). `useBossRedesign` changes one for a script or a test.
   them by the same switch as the raid. After changing a drawing, a pose or a
   rig, run `npx tsx scripts/boss-redesign/guides.ts` (harness up, as above)
   and commit what it writes; `tests/unit/boss-guides.test.ts` fails until then.
+- **A page's picture that is missing in a fight** (its download failed, or the
+  boss came while the fight ran) is never painted instead: that stopped the
+  game for 8 to 64 seconds. `boss-redesign/stand-in/late-page.ts` asks for it
+  five times, waiting longer each time, and meanwhile `silhouette.ts` shows the
+  boss's shadow and shape where the rig poses it; the boss fades in over them.
+  Its anchors, warnings, weak-point ring and health bar work all along. The
+  shapes are data (`painted/outline/`), traced by `guides.ts` with the
+  diagrams. A new rig calls `standIn` before `noteBossAnchors`. Tests:
+  `tests/unit/boss-late-page.test.ts`, `tests/visual/boss-late-picture.spec.ts`.
 
 ### The anger ladder
 
@@ -182,6 +191,10 @@ winds up. The roar itself has the brow and eyes of the chapter it enters
   `tests/unit/boss-redesign-faces.test.ts`).
 - The far ear, horn or gill is foreshortened, partly hidden and duller.
 - Tidelotl's freckles are few and soft; dark ones looked frightening.
+- Tidelotl dives and comes up whole: what is under the water fades out with its
+  depth, never cut off flat (`tidelotl/waterline.ts`, `goUnder` in its
+  `temper.ts`; `tests/unit/boss-redesign-dive.test.ts`). With Reduce motion it
+  stays still and fades. Version 1 dives as it did.
 - Its pearl is a true ball in every view, and only the shell under it turns
   with the brow (`tests/unit/boss-redesign-pearl.test.ts`).
 - Prismell's feelers move as a mirrored pair: swaying the same way they looked

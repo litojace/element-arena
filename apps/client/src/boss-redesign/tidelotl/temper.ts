@@ -1,7 +1,7 @@
 // Tidelotl's anger, chapter by chapter: how it holds its face and gills at
 // rest, the deeper water in its skin, and what churns up round it. Looks
 // only: an attack's own pose takes over from the moment it winds up.
-import { clamp, smooth } from "../kit/color";
+import { clamp, lerp, smooth } from "../kit/color";
 import { grown, roaring } from "../kit/ladder";
 import type { Riser } from "../kit/riser";
 import type { LotlCue, LotlPose } from "../../boss-tidelotl";
@@ -48,7 +48,31 @@ const TINTS: Record<number, [number, number, number]> = {
 export const FURY = TINTS[3];
 export const litHead = (view: number) => `lit_${view}`;
 
+/** Under the surface: its gills fold after it, and it is lost in the deep. */
+const FOLDED = 0.9,
+  DEEPER = 50;
+/** How high it lies at rest, which it falls back to as its burst up ends. */
+const AFLOAT = 20;
+/** It sinks whole and comes up whole, what is under seen less with its depth. */
+function goUnder(P: LotlPose, c: LotlCue) {
+  if (c.seen !== undefined) P.alpha *= c.seen;
+  const down = c.dead ? 0 : Math.max(c.dive ?? 0, 1 - clamp(c.rise));
+  if (down > 0) {
+    P.h -= DEEPER * down;
+    P.droop = Math.max(P.droop, FOLDED * down);
+    P.flare *= 1 - down;
+    P.alpha *= 1 - smooth(0.7, 1, down);
+  }
+  if (!c.dead && c.rise < 1) {
+    const landing = smooth(0.7, 1, c.rise);
+    P.h = lerp(P.h, AFLOAT, landing);
+    P.sx = lerp(P.sx, 1, landing);
+    P.sy = lerp(P.sy, 1, landing);
+  }
+  if (down > 0 || c.dead) P.sunk = clamp((16 - P.h) / 24);
+}
 function settle(P: LotlPose, c: LotlCue & { gilded?: boolean }) {
+  goUnder(P, c);
   P.gilt = c.gilded;
   P.turned = c.reduced ? 1 : smooth(0.05, 0.6, c.roarAge);
   P.stir = c.dead || c.reduced || !c.lavish ? 0 : 1;
