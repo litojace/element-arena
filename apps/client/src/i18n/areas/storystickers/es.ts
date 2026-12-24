@@ -28,6 +28,18 @@ const lines: Lines<typeof storystickers> = {
   "storystickers.face.c4-mochi": "Astrabun: ¿Mochi?",
   "storystickers.face.c4-surprise": "Mystowl: ¡¿Qué?!",
   "storystickers.face.c4-help": "Astrabun: Ayuda",
+  "storystickers.face.c5-shiny": "Lumoth: ¡Ay, cómo brilla!",
+  "storystickers.face.c5-not-worried": "Sunbara: Yo no me preocupo",
+  "storystickers.face.c5-iconic": "Halcyra: Icónico",
+  "storystickers.face.c5-no-photos": "Prismell: Cariño. Nada de fotos",
+  "storystickers.face.c6-hah": "Lumiwick: ¡JA!",
+  "storystickers.face.c6-sorry": "Pyranda: ¡Perdón! ¡Perdón!",
+  "storystickers.face.c6-look-good": "Cindrake: Me veo increíble, ¿no?",
+  "storystickers.face.c6-brave": "Pyranda: ¡Fui valiente!",
+  "storystickers.face.c7-go": "Voltkit: ¡Vamos, vamos, vamos!",
+  "storystickers.face.c7-stuck": "Coilemur y Voltkit: No nos despegamos",
+  "storystickers.face.c7-sigh": "Crackle: …Uf",
+  "storystickers.face.c7-sock": "Coilemur: Todo tiene un calcetín pegado",
   "storystickers.face.finale-note": "Fawnfare: ¡DO!",
   "storystickers.face.finale-hug": "Cragmuff y Fawnfare: Abrazo gigante",
   "storystickers.face.finale-hic": "Fawnfare: Hip",
@@ -44,6 +56,15 @@ const lines: Lines<typeof storystickers> = {
   "storystickers.pack.stickers-c4": "Stickers soñolientos",
   "storystickers.pack.stickers-c4.text":
     "Cuatro caras del cómic del capítulo 4, para el chat, los combates y la Plaza. Merienda incluida, siesta opcional",
+  "storystickers.pack.stickers-c5": "Stickers del Paseo Prisma",
+  "storystickers.pack.stickers-c5.text":
+    "Cuatro caras del cómic del capítulo 5, para el chat, los combates y la Plaza. Fotos no, cariño. Stickers sí",
+  "storystickers.pack.stickers-c6": "Stickers de Picos de Cera",
+  "storystickers.pack.stickers-c6.text":
+    "Cuatro caras del cómic del capítulo 6, para el chat, los combates y la Plaza. Una de ellas pide perdón. Dos veces",
+  "storystickers.pack.stickers-c7": "Stickers del Taller de Bobinas",
+  "storystickers.pack.stickers-c7.text":
+    "Cuatro caras del cómic del capítulo 7, para el chat, los combates y la Plaza. ¿Te falta un calcetín? Busca aquí primero",
   "storystickers.pack.stickers-finale": "Stickers de nota alta",
   "storystickers.pack.stickers-finale.text":
     "Cuatro caras del cómic del final, para el chat, los combates y la Plaza. Ya sabes quién. Sin spoilers",

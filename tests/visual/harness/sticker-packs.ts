@@ -15,6 +15,9 @@ const TO_COME = {
   c2: { order: 2, element: "water", stars: 6 },
   c3: { order: 3, element: "shadow", stars: 6 },
   c4: { order: 4, element: "psychic", stars: 6 },
+  c5: { order: 5, element: "light", stars: 6 },
+  c6: { order: 6, element: "fire", stars: 6 },
+  c7: { order: 7, element: "electric", stars: 6 },
   finale: { order: 8, element: "nature", stars: 5 },
 } as const;
 function chapterOf(id: string) {
