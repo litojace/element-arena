@@ -394,7 +394,7 @@ export class FighterRig {
     const point = rest + rigPoint("head", ax, ay).y - asset.y;
     return y + (point - this.restLift) * this.baseY;
   }
-  /** Demo: give each arm of a redesigned champion the drawing for its angle. */
+  /** Give each arm of a redesigned champion the drawing for its angle. */
   private showArms(dir: Facing, raised: RaisedArms) {
     this.raised = raised;
     for (const arm of ["armL", "armR"] as const) {
@@ -1156,7 +1156,7 @@ export class FighterRig {
           2 * inner - armR.rotation,
         );
     }
-    // Demo: a redesigned champion's limbs take the pose their own way.
+    // A redesigned champion's limbs take the pose their own way.
     const redesign = redesignOf(this.character);
     if (redesign) {
       swingLimbs(redesign, { armL, armR }, dir, {

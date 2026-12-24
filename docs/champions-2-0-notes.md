@@ -16,7 +16,8 @@ Where the work stands, for whoever picks it up. Rules:
 - **Next, in order:** the Abyssal helmet, then champion
   by champion, Goldmend last.
 - Code: `champion-redesign/plush/`, listed in `scripts/champion-redesign/candidates.ts`;
-  none is registered. No PR, nothing on main; `[skip ci]` on every push.
+  all 18 are in use (`champion-redesign/in-use.ts`, one line a champion). No PR, nothing on
+  main; `[skip ci]` on every push.
 - Branches: `claude/champions-2-0` (code), `claude/champions-2-0-pictures`.
 
 ## What Sunbara does that the others didn't
@@ -119,14 +120,13 @@ Level with today: one cast's own rounds differ by 2 to 34%.
   `ctx.brow` in the mood "focus"; `ctx.eye` has it already
   (`tests/unit/redesign-moods.test.ts`).
 - A hat's place follows the new skull: `head-shape.ts` (measured,
-  `measure-heads.ts --redesign`) and `headSeat` (`skins/head-seat.ts`).
+  `measure-heads.ts`) and `headSeat` (`skins/head-seat.ts`).
 - The mallet's emblem follows `propHead`.
 - Raised arms go with every skin. What a skin puts in a paw or round a wrist sits where the
   new body has them, and goes up with the arm: `Redesign.armSeat`, `skins/arm-seat.ts`
   (`putInPaw` for the thing that replaces Pyranda's chestnut).
 - Tools: `all-skins.ts` (name skins to see them large), `skin-moves.ts` (in motion),
-  `check-svg.ts` (drawings the game would not show), `REDESIGN=1` with
-  `scripts/skins/headwear-audit.ts` (scalp above a hat's brim: 111 of 2,016 views are
+  `check-svg.ts` (drawings the game would not show), `scripts/skins/headwear-audit.ts` (scalp above a hat's brim: 111 of 2,016 views are
   worse than today, most of them the Abyssal helmet).
 
 ### Where a costume's pieces go in each view
@@ -153,7 +153,7 @@ Level with today: one cast's own rounds differ by 2 to 34%.
 - **A body's own one-sided parts too.** Duskveil's hood tip, the sprouts, Glacelle's snow,
   Sunbara's leaf, Wombolder's pebble and Shadopus's knot change sides from behind (`onItsSide`,
   `champion-redesign/kit.ts`), and what a costume pins on them follows. After changing a head's
-  outline, run `npx tsx scripts/skins/measure-heads.ts --redesign`.
+  outline, run `npx tsx scripts/skins/measure-heads.ts`.
 - **White cloth has a light shade.** An Epic's back panel in white or near-white takes
   `PALE_SHADE` (`skins/modern-designs.ts`); the full shade read as dirt.
 - **What is worn stays put in motion.** A layer that carries a costume's piece (`wornLayers`,
@@ -267,7 +267,7 @@ None reads as a copy. The nearest, all from what the champion already is today:
 - A Mythic's rune print has no plate seams on a redesigned body: one line right across chest,
   arms and tail read as a cut.
 - Each design sets its own `groundDrop`, so its soles stand on the middle of its shadow
-  (`VISUAL_CAST=polished`, `tests/visual/feet-on-shadow.spec.ts` prints the offsets).
+  (`tests/visual/feet-on-shadow.spec.ts` prints the offsets).
 - Look at the moving poses (`comic-poses.ts`) before calling a drawing done: Halcyra's
   legs came off its body there, never in the three still views.
 

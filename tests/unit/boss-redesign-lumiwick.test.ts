@@ -43,9 +43,7 @@ const pieces = ({ placements }: ReturnType<typeof frame>) =>
 describe("Lumiwick's redesign", () => {
   afterEach(() => useBossRedesign("emberwing", null));
 
-  it("is off until it is chosen", () => {
-    expect(bossRedesignOf("emberwing")).toBeUndefined();
-    useBossRedesign("emberwing", LUMIWICK_A);
+  it("is what the game draws Lumiwick in", () => {
     expect(bossRedesignOf("emberwing")).toBe(LUMIWICK_A);
   });
 

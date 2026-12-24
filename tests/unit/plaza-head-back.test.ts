@@ -4,6 +4,7 @@ import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
 import { headBack } from "../../apps/client/src/skins/head-seat";
 import type { FxContext } from "../../apps/client/src/skins/skin-fx";
+import { drawClassic, drawInUse } from "./classic-cast";
 
 // What turns behind a fighter's back (a Goldmend's wheel, a Void Knight's
 // seal) stands as far behind a redesigned head in the Plaza as in a match
@@ -44,10 +45,11 @@ function plazaHeadBack(id: CharacterId) {
 }
 
 const IDS = Object.keys(POLISHED) as CharacterId[];
-afterEach(() => IDS.forEach((id) => useRedesign(id, null)));
+afterEach(drawInUse);
 
 describe("Plaza: what turns behind the back clears a redesigned head", () => {
   it.each(IDS)("stands back from %s's head as far as in a match", (id) => {
+    drawClassic([id]);
     expect(plazaHeadBack(id)).toBe(0);
     useRedesign(id, POLISHED[id]!);
     expect(plazaHeadBack(id)).toBe(headBack(id));

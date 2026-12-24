@@ -4,30 +4,10 @@ import { rigAssets, partsFor } from "../../apps/client/src/animation/assets";
 import type { AnimationPose } from "../../apps/client/src/animation/controller";
 import { creatureLayers, ANIMATED_CRESTS } from "../../apps/client/src/creature-design";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
+import { RigImage as Image } from "./rig-stage";
 
 vi.mock("phaser", () => ({ default: {} }));
 
-/** Just enough of a Phaser image for the rig to pose its parts. */
-class Image {
-  x = 0;
-  y = 0;
-  rotation = 0;
-  scaleX = 1;
-  scaleY = 1;
-  texture = { key: "" };
-  setRotation(v: number) { this.rotation = v; return this; }
-  setAngle(v: number) { return this.setRotation((v * Math.PI) / 180); }
-  setPosition(x: number, y: number) { this.x = x; this.y = y; return this; }
-  setScale(x: number, y = x) { this.scaleX = x; this.scaleY = y; return this; }
-  setTexture(key: string) { this.texture.key = key; return this; }
-  setOrigin() { return this; }
-  setDepth() { return this; }
-  setVisible() { return this; }
-  setAlpha() { return this; }
-  setTint() { return this; }
-  add() { return this; }
-  moveTo() { return this; }
-}
 
 /** Frames of the flame and hat layers, standing idle or attacking. */
 function frames(id: CharacterId, skin: string, dir = Math.PI / 2, state?: string) {
@@ -74,7 +54,9 @@ describe("headwear over an animated crest rides the head", () => {
     for (const dir of ["down", "right", "up"] as const) {
       const { layers } = creatureLayers("cindrake", dir, "normal", { skin: "cindrake-sky-pirates", stage: 1 });
       // The bandana (and its knot) on the hat layer; the redrawn flame on the crest's.
-      expect(layers.hat, dir).toContain("skin-accessory");
+      // (In profile a 2.0 champion's is on the head itself, behind its near horn.)
+      const riding = dir === "right" ? layers.hat + layers.head : layers.hat;
+      expect(riding, dir).toContain("skin-accessory");
       expect(layers.flame, dir).toContain('data-crest="1"');
       // Its hip lantern rides the torso (scarf layer), never a head layer.
       expect(layers.scarf, dir).toContain("#3a2a1c");

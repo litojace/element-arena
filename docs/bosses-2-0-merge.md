@@ -66,11 +66,10 @@ Bosses, and it merges by itself.
    any file it is painted with changed; then `scripts/boss-redesign/pictures.ts`
    and commit `painted/`.
 2. `scripts/keeper-paint` again, on the new bodies.
-3. Turn it on: register the seven designs (`boss-redesign/registry.ts`) and the
+3. The seven designs are on (`boss-redesign/in-use.ts`, 24 December). Register the
    seven skills (`boss-skills/switch.ts`) in one commit of its own, so it can be
    reverted alone. The unit tests that say nothing is registered change with it
-   (`grep -rn "toBeUndefined\|toBe(false)" tests/unit/boss-redesign*
-tests/unit/boss-skills*`).
+   (`grep -rn "toBeUndefined\|toBe(false)" tests/unit/boss-skills*`).
 4. Measure whole fights once more (`fights.ts`, on
    `claude/bosses-2-0-pictures`, `final-5/`; it needs both branches).
 5. The README's raid pictures, and the full lane: battle files change.

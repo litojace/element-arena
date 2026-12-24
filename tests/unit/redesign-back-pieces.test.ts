@@ -9,6 +9,10 @@ import {
   creatureSvgRenderer,
   frontPartOrder,
 } from "../../apps/client/src/creature-design";
+import { drawClassic } from "./classic-cast";
+
+// The game draws the 2.0 champions; these tests put them beside version 1's.
+drawClassic();
 
 const redraw = (id: CharacterId) => useRedesign(id, POLISHED[id]!);
 afterEach(() => {

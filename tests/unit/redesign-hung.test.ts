@@ -10,6 +10,10 @@ import {
   LANTERN_HALF,
   rabbitLantern,
 } from "../../apps/client/src/skins/hung-lights";
+import { drawClassic } from "./classic-cast";
+
+// The game draws the 2.0 champions; these tests put them beside version 1's.
+drawClassic();
 
 const HOLDERS: readonly CharacterId[] = ["astrabun", "duskveil"];
 afterEach(() => {

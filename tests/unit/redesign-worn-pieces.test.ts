@@ -8,6 +8,10 @@ import { haloHeight } from "../../apps/client/src/skins/halo-height";
 import { brimVeil } from "../../apps/client/src/skins/hat-veil";
 import { headSpan } from "../../apps/client/src/skins/head-fit";
 import { capeInProfile } from "../../apps/client/src/skins/hero-cape";
+import { drawClassic } from "./classic-cast";
+
+// The game draws the 2.0 champions; these tests put them beside version 1's.
+drawClassic();
 
 const worn: CharacterId[] = [];
 const redesigned = (id: CharacterId) => {

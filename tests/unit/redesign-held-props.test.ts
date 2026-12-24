@@ -7,6 +7,10 @@ import {
   type CreaturePart,
 } from "../../apps/client/src/creature-design";
 import { armSeat } from "../../apps/client/src/skins/arm-seat";
+import { drawClassic } from "./classic-cast";
+
+// The game draws the 2.0 champions; these tests put them beside version 1's.
+drawClassic();
 
 type View = "down" | "left" | "right" | "up";
 const part = (

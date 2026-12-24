@@ -3,28 +3,14 @@ import {
   useBossRedesign,
   type BossDesigns,
 } from "../../../apps/client/src/boss-redesign/registry";
-import { CRAGMUFF_A } from "../../../apps/client/src/boss-redesign/cragmuff/design-a";
-import { TIDELOTL_A } from "../../../apps/client/src/boss-redesign/tidelotl/design-a";
-import { SNOOZAKU_A } from "../../../apps/client/src/boss-redesign/snoozaku/design-a";
-import { TWINS_A } from "../../../apps/client/src/boss-redesign/twins/design-a";
-import { LUMIWICK_A } from "../../../apps/client/src/boss-redesign/lumiwick/design-a";
-import { PRISMELL_A } from "../../../apps/client/src/boss-redesign/prismell/design-a";
-import { INKPURR_A } from "../../../apps/client/src/boss-redesign/inkpurr/design-a";
+import { BOSSES_2_0 } from "../../../apps/client/src/boss-redesign/in-use";
 
 export const DESIGNS: Record<string, Partial<BossDesigns>> = {
   "": {},
-  a: {
-    grumblecrag: CRAGMUFF_A,
-    tidewyrm: TIDELOTL_A,
-    gloomshade: INKPURR_A,
-    somnara: SNOOZAKU_A,
-    prismatail: PRISMELL_A,
-    emberwing: LUMIWICK_A,
-    "storm-twins": TWINS_A,
-  },
+  a: BOSSES_2_0,
 };
 /**
- * Draw the bosses in this redesign (none: today's): from the drawings as they
+ * Draw the bosses in this redesign (none: version 1's): from the drawings as they
  * are now, or `shipped`, from the pictures last made of them.
  */
 export function showDesign(look = "", shipped = false) {

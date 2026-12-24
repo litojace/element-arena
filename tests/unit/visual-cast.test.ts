@@ -11,15 +11,15 @@ const registry = readFileSync(
 );
 
 // 23 Dec 2026: 142 visual tests had passed "on the 2.0 champions" while they
-// drew today's.
+// drew version 1's.
 describe("a visual run on another cast", () => {
-  it("throws where a page would draw today's champion", () => {
-    expect(guardedRegistry(registry, "polished")).toContain(
-      "VISUAL_CAST=polished, but this page draws today's",
+  it("throws where a page would draw the game's own champion", () => {
+    expect(guardedRegistry(registry, "classic")).toContain(
+      "VISUAL_CAST=classic, but this page draws the game's",
     );
   });
   it("says so when the registry's lookup is no longer where it hooks in", () => {
-    expect(() => guardedRegistry("export {}", "polished")).toThrow(
+    expect(() => guardedRegistry("export {}", "classic")).toThrow(
       /registry\.ts no longer has/,
     );
   });

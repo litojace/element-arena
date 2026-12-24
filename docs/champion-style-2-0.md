@@ -1,8 +1,10 @@
 # Champions 2.0: the style sheet
 
 One page every champion of version 2.0 is drawn by. It is taken from the three
-that came first (Terradon, Sunbara, Glacelle). **Status: sketches, not in the
-game.** Code: `apps/client/src/champion-redesign/`. State and plan:
+that came first (Terradon, Sunbara, Glacelle). **Status: what the game draws on the
+2.0 branch**, switched champion by champion in `champion-redesign/in-use.ts`
+(`"classic"` brings version 1's drawing back). Code:
+`apps/client/src/champion-redesign/`. State and plan:
 [champions-2-0-notes.md](champions-2-0-notes.md).
 
 ## First of all: today's champion, polished (direction A)
@@ -206,7 +208,7 @@ Every skin of all 18 is worn on the new body, so each part says where it goes:
   docs/champions-2-0-notes.md, "Goldmend on the new bodies".
 - **Bands and headcloths keep clear of the eyes**, which sit wider apart and at other
   heights than today's: measure from the head (`headSpan`), not from a width that suited
-  the old one. `VISUAL_CAST=polished` with `tests/visual/costume-fit.spec.ts` finds them.
+  the old one. `tests/visual/costume-fit.spec.ts` finds them.
 - Look at the profile first. Nearly every misfit was there: a cape or far sleeve in front
   of the chest, a hat like half a shell, a pack standing clear of the fur.
 
@@ -215,15 +217,17 @@ Every skin of all 18 is worn on the new body, so each part says where it goes:
 Three things are measured from the drawings and go stale without a word:
 
 1. The head outlines, when a head or an eye moved:
-   `npx tsx scripts/skins/measure-heads.ts --redesign`.
+   `npx tsx scripts/skins/measure-heads.ts` (`--classic` for version 1's).
 2. The crops the rig cuts the parts with, after any change (`CHAMPIONS=` for some):
-   `VISUAL_CAST=polished npx playwright test --config scripts/rig-bounds/playwright.config.ts`.
-   `tests/unit/redesign-bounds-fresh.test.ts` fails until it is done.
+   `npx playwright test --config scripts/rig-bounds/playwright.config.ts`.
+   `tests/unit/rig-bounds-fresh.test.ts` fails until it is done. Version 1's crops are
+   a file of their own (`VISUAL_CAST=classic` before the same command,
+   `tests/unit/classic-bounds-fresh.test.ts`).
 3. The strips, looked at: `motion-strips.ts`, at rest and in every move.
 
-Then the visual suite on these champions: `VISUAL_CAST=polished` before the usual command
-(`tests/visual/cast.ts`). Without it the suite draws today's champions and passes for
-nothing. A spec with a page of its own calls `showAskedCast(page)`.
+Then the visual suite, which draws them as the game does. `VISUAL_CAST=classic` before the
+usual command draws version 1's (`tests/visual/cast.ts`), for a champion brought back. A
+spec with a page of its own calls `showAskedCast(page)`.
 
 ## Never
 

@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { HEAD } from "../../apps/client/src/skins/skin-art";
-import { HEAD_SHAPE } from "../../apps/client/src/skins/head-shape";
+import { HEAD_SHAPE as CLASSIC_HEAD_SHAPE } from "../../apps/client/src/skins/head-shape";
 import {
   coneOn,
   hatOn,
@@ -12,6 +12,8 @@ import {
   type HatOptions,
 } from "../../apps/client/src/skins/head-fit";
 import { PROFILE_HEAD_WIDTH } from "../../apps/client/src/creature-profile";
+import { REDESIGN_HEAD_SHAPE } from "../../apps/client/src/champion-redesign/head-shape";
+import { drawClassic, drawInUse } from "./classic-cast";
 
 // Headwear sits on the head, not in it (owner, 4 Dec): bands and circlets
 // once looked laid across the middle of the forehead and of the back of the
@@ -21,6 +23,11 @@ import { PROFILE_HEAD_WIDTH } from "../../apps/client/src/creature-profile";
 // the art and keeps every piece off the eyes.
 
 const ids = Object.keys(CHARACTERS) as CharacterId[];
+/** Each cast, and the head outlines measured from it. */
+const TABLES = [
+  ["2.0", drawInUse, REDESIGN_HEAD_SHAPE],
+  ["version 1", () => drawClassic(), CLASSIC_HEAD_SHAPE],
+] as const;
 const VIEWS = [
   { view: "down", side: 0, back: false },
   { view: "left", side: -1, back: false },
@@ -36,7 +43,9 @@ const nums = (d: string) => (d.match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
 const drawn = (side: number, x: number) =>
   side ? 100 + (x - 100) * PROFILE_HEAD_WIDTH : x;
 
-describe("head bands wrap the head", () => {
+describe.each(TABLES)("head bands wrap the head, %s", (_, draw, HEAD_SHAPE) => {
+  beforeAll(draw);
+  afterAll(drawInUse);
   for (const id of ids) {
     if (id === "duskveil") continue; // its head is a lantern's teardrop: no band rings it
     it(`${id}: a band meets the outline on both sides and curves round the skull`, () => {
@@ -73,7 +82,9 @@ describe("head bands wrap the head", () => {
   }
 });
 
-describe("the head table", () => {
+describe.each(TABLES)("the head table, %s", (_, draw, HEAD_SHAPE) => {
+  beforeAll(draw);
+  afterAll(drawInUse);
   it("has every champion and view, with the brow below the skull's top", () => {
     for (const id of ids)
       for (const v of VIEWS) {
@@ -98,6 +109,14 @@ describe("the head table", () => {
     // Its leaf crown is part of its head's outline; its headwear sits among
     // the leaves, as a hat sits in hair, and reads worn (checked by eye).
     pangrove: { down: 12.5, left: 11.5, right: 11.5, up: 10.5 },
+    // Three 2.0 skulls rise a little higher than version 1's. Their hats sit
+    // on the measured outline (hatOn): costume-fit.spec.ts finds no scalp
+    // above a brim.
+    ...(HEAD_SHAPE === REDESIGN_HEAD_SHAPE && {
+      tidefin: { down: 6.5, left: 6.5, right: 6.5 },
+      wombolder: { down: 5.5, up: 5.5 },
+      shadopus: { left: 6.5, right: 6.5 },
+    }),
   };
   it("matches the head-top anchors designs draw from, but for the known gaps", () => {
     for (const id of ids) {
@@ -145,130 +164,138 @@ describe("Legendary head bands go through head-fit", () => {
 // head's measured outline in each view; these checks hold it to that for
 // every champion, view and kind of hat. costume-fit.spec.ts checks the
 // pictures: no scalp above any piece marked as a worn hat.
-describe("a hat is worn on the head", () => {
-  const KINDS: Record<string, HatOptions> = {
-    "a sombrero": { depth: 9, rise: 32, taper: 0.46, round: 9, brim: 27 },
-    "a fedora": { depth: 9, rise: 19, taper: 0.76, round: 6, brim: 15 },
-    "a cap": { depth: 8, rise: 21, taper: 0.82, round: 9, brim: 0 },
-    "a small hat on the crown": {
-      depth: 3.2,
-      rise: 21,
-      taper: 0.9,
-      round: 3,
-      brim: 8,
-    },
-    "a tall narrow hat": { depth: 5.5, rise: 26, taper: 1.04, round: 2 },
-  };
-  for (const id of ids) {
-    if (id === "duskveil") continue; // its hood's tip comes out through a hat: below
-    it(`${id}: the crown covers the skull and the brim stays above the brow, in every view`, () => {
-      for (const v of VIEWS)
-        for (const [kind, o] of Object.entries(KINDS)) {
+describe.each(TABLES)(
+  "a hat is worn on the head, %s",
+  (_, draw, HEAD_SHAPE) => {
+    beforeAll(draw);
+    afterAll(drawInUse);
+    const KINDS: Record<string, HatOptions> = {
+      "a sombrero": { depth: 9, rise: 32, taper: 0.46, round: 9, brim: 27 },
+      "a fedora": { depth: 9, rise: 19, taper: 0.76, round: 6, brim: 15 },
+      "a cap": { depth: 8, rise: 21, taper: 0.82, round: 9, brim: 0 },
+      "a small hat on the crown": {
+        depth: 3.2,
+        rise: 21,
+        taper: 0.9,
+        round: 3,
+        brim: 8,
+      },
+      "a tall narrow hat": { depth: 5.5, rise: 26, taper: 1.04, round: 2 },
+    };
+    for (const id of ids) {
+      if (id === "duskveil") continue; // its hood's tip comes out through a hat: below
+      it(`${id}: the crown covers the skull and the brim stays above the brow, in every view`, () => {
+        for (const v of VIEWS)
+          for (const [kind, o] of Object.entries(KINDS)) {
+            const k = { id, side: v.side, back: v.back };
+            const shape = HEAD_SHAPE[id][v.view];
+            const hat = hatOn(k, o);
+            const at = `${id} ${v.view} ${kind}`;
+            // Its opening is the head's own width where it sits: its ends on
+            // the outline, never inside the head.
+            const [a, b] = headSpan(k, hat.y);
+            expect(
+              hat.x - hat.r,
+              `${at}: left of the opening`,
+            ).toBeLessThanOrEqual(a);
+            expect(
+              hat.x + hat.r,
+              `${at}: right of the opening`,
+            ).toBeGreaterThanOrEqual(b);
+            expect(
+              hat.r * 2,
+              `${at}: no wider than the head there`,
+            ).toBeLessThan(b - a + 4);
+            // It is pulled down onto the head, not floating over it.
+            expect(hat.y, `${at}: sits on the head`).toBeGreaterThan(
+              shape.top + 2.5,
+            );
+            // The crown's top clears the skull, and every row of skull above
+            // the brim line is inside the crown: no scalp beside it.
+            expect(hat.top, `${at}: the crown's top`).toBeLessThan(
+              shape.top - 1,
+            );
+            for (let y = shape.top + 0.5; y < hat.y; y += 0.5) {
+              const [l, r] = headSpan(k, y);
+              const [cl, cr] = hat.edges(hat.y - y);
+              expect(
+                cl,
+                `${at}: scalp left of the crown at y ${y}`,
+              ).toBeLessThanOrEqual(l + 0.05);
+              expect(
+                cr,
+                `${at}: scalp right of the crown at y ${y}`,
+              ).toBeGreaterThanOrEqual(r - 0.05);
+            }
+            // The brim's lowest point stays above the eyes.
+            expect(
+              hat.y + hat.brimRy,
+              `${at}: the brim over the brow`,
+            ).toBeLessThan(shape.brow);
+            // And it is one ring round the opening, wider than the head.
+            if (o.brim)
+              expect(hat.brimR).toBeGreaterThan((b - a) / 2 + o.brim - 0.5);
+          }
+      });
+      it(`${id}: a cone hat's sides clear the skull all the way up`, () => {
+        for (const v of VIEWS) {
           const k = { id, side: v.side, back: v.back };
           const shape = HEAD_SHAPE[id][v.view];
-          const hat = hatOn(k, o);
-          const at = `${id} ${v.view} ${kind}`;
-          // Its opening is the head's own width where it sits: its ends on
-          // the outline, never inside the head.
-          const [a, b] = headSpan(k, hat.y);
-          expect(
-            hat.x - hat.r,
-            `${at}: left of the opening`,
-          ).toBeLessThanOrEqual(a);
-          expect(
-            hat.x + hat.r,
-            `${at}: right of the opening`,
-          ).toBeGreaterThanOrEqual(b);
-          expect(hat.r * 2, `${at}: no wider than the head there`).toBeLessThan(
-            b - a + 4,
-          );
-          // It is pulled down onto the head, not floating over it.
-          expect(hat.y, `${at}: sits on the head`).toBeGreaterThan(
-            shape.top + 2.5,
-          );
-          // The crown's top clears the skull, and every row of skull above
-          // the brim line is inside the crown: no scalp beside it.
-          expect(hat.top, `${at}: the crown's top`).toBeLessThan(shape.top - 1);
-          for (let y = shape.top + 0.5; y < hat.y; y += 0.5) {
+          const cone = coneOn(k, { depth: 12, lift: 6, brim: 6 });
+          expect(cone.top).toBeLessThan(shape.top - 3);
+          expect(cone.y + cone.sag).toBeLessThan(shape.brow);
+          for (let y = shape.top + 0.5; y < cone.y; y += 0.5) {
             const [l, r] = headSpan(k, y);
-            const [cl, cr] = hat.edges(hat.y - y);
+            const half = (cone.w * (y - cone.top)) / (cone.y - cone.top);
             expect(
-              cl,
-              `${at}: scalp left of the crown at y ${y}`,
-            ).toBeLessThanOrEqual(l + 0.05);
+              cone.x - half,
+              `${id} ${v.view} left at y ${y}`,
+            ).toBeLessThanOrEqual(l + 0.1);
             expect(
-              cr,
-              `${at}: scalp right of the crown at y ${y}`,
-            ).toBeGreaterThanOrEqual(r - 0.05);
+              cone.x + half,
+              `${id} ${v.view} right at y ${y}`,
+            ).toBeGreaterThanOrEqual(r - 0.1);
           }
-          // The brim's lowest point stays above the eyes.
-          expect(
-            hat.y + hat.brimRy,
-            `${at}: the brim over the brow`,
-          ).toBeLessThan(shape.brow);
-          // And it is one ring round the opening, wider than the head.
-          if (o.brim)
-            expect(hat.brimR).toBeGreaterThan((b - a) / 2 + o.brim - 0.5);
         }
-    });
-    it(`${id}: a cone hat's sides clear the skull all the way up`, () => {
+      });
+    }
+    it("duskveil: a hat threaded on its hood is as wide as the hood where it sits", () => {
       for (const v of VIEWS) {
-        const k = { id, side: v.side, back: v.back };
-        const shape = HEAD_SHAPE[id][v.view];
-        const cone = coneOn(k, { depth: 12, lift: 6, brim: 6 });
-        expect(cone.top).toBeLessThan(shape.top - 3);
-        expect(cone.y + cone.sag).toBeLessThan(shape.brow);
-        for (let y = shape.top + 0.5; y < cone.y; y += 0.5) {
-          const [l, r] = headSpan(k, y);
-          const half = (cone.w * (y - cone.top)) / (cone.y - cone.top);
-          expect(
-            cone.x - half,
-            `${id} ${v.view} left at y ${y}`,
-          ).toBeLessThanOrEqual(l + 0.1);
-          expect(
-            cone.x + half,
-            `${id} ${v.view} right at y ${y}`,
-          ).toBeGreaterThanOrEqual(r - 0.1);
-        }
+        const k = { id: "duskveil" as const, side: v.side, back: v.back };
+        const hat = hatOn(k, {
+          y: 41,
+          rise: 19,
+          taper: 0.76,
+          round: 6,
+          brim: 16,
+          through: true,
+        });
+        const [a, b] = headSpan(k, hat.y);
+        expect(hat.x - hat.r, v.view).toBeLessThanOrEqual(a);
+        expect(hat.x + hat.r, v.view).toBeGreaterThanOrEqual(b);
+        expect(hat.y + hat.brimRy, v.view).toBeLessThan(
+          HEAD_SHAPE.duskveil[v.view].brow,
+        );
       }
     });
-  }
-  it("duskveil: a hat threaded on its hood is as wide as the hood where it sits", () => {
-    for (const v of VIEWS) {
-      const k = { id: "duskveil" as const, side: v.side, back: v.back };
-      const hat = hatOn(k, {
-        y: 41,
-        rise: 19,
-        taper: 0.76,
-        round: 6,
-        brim: 16,
-        through: true,
-      });
-      const [a, b] = headSpan(k, hat.y);
-      expect(hat.x - hat.r, v.view).toBeLessThanOrEqual(a);
-      expect(hat.x + hat.r, v.view).toBeGreaterThanOrEqual(b);
-      expect(hat.y + hat.brimRy, v.view).toBeLessThan(
-        HEAD_SHAPE.duskveil[v.view].brow,
+    it("marks its pieces as a worn hat, and un-widens them in profile", () => {
+      const front = hatOn(
+        { id: "auralynx", side: 0, back: false },
+        KINDS["a fedora"],
       );
-    }
-  });
-  it("marks its pieces as a worn hat, and un-widens them in profile", () => {
-    const front = hatOn(
-      { id: "auralynx", side: 0, back: false },
-      KINDS["a fedora"],
-    );
-    const side = hatOn(
-      { id: "auralynx", side: -1, back: false },
-      KINDS["a fedora"],
-    );
-    expect(front.wrap("<path/>")).toBe('<g data-hat="worn"><path/></g>');
-    expect(side.wrap("<path/>")).toMatch(
-      /^<g data-hat="worn" transform="matrix\(0\.92593 0 0 1 7\.407 0\)">/,
-    );
-    expect(front.drape("<path/>")).toBe("<path/>");
-    expect(side.drape("<path/>")).not.toContain("data-hat");
-  });
-});
+      const side = hatOn(
+        { id: "auralynx", side: -1, back: false },
+        KINDS["a fedora"],
+      );
+      expect(front.wrap("<path/>")).toBe('<g data-hat="worn"><path/></g>');
+      expect(side.wrap("<path/>")).toMatch(
+        /^<g data-hat="worn" transform="matrix\(0\.92593 0 0 1 7\.407 0\)">/,
+      );
+      expect(front.drape("<path/>")).toBe("<path/>");
+      expect(side.drape("<path/>")).not.toContain("data-hat");
+    });
+  },
+);
 
 describe("brimmed hats go through hatOn", () => {
   // The pasted hat: a brim ellipse and a narrow crown drawn from one centre

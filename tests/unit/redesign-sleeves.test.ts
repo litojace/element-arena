@@ -10,6 +10,10 @@ import { fashionCut } from "../../apps/client/src/skins/fashion-fits";
 import { isLong } from "../../apps/client/src/skins/long-garments";
 import { outfitCloth } from "../../apps/client/src/skins/modern-fashion";
 import { sleeveOf } from "../../apps/client/src/skins/sleeves";
+import { drawClassic } from "./classic-cast";
+
+// The game draws the 2.0 champions; these tests put them beside version 1's.
+drawClassic();
 
 const worn = (
   id: "lumoth" | "voltkit" | "coilemur" | "pyranda",

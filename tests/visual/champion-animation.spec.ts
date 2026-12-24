@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { showAskedCast, VISUAL_CAST } from "./cast";
+import { CLASSIC, showAskedCast } from "./cast";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import { FIGHTER_IDS } from "../../packages/shared/src/index";
 import { REAR_ARMS_MIRRORED } from "../../apps/client/src/creature-profile";
@@ -99,11 +99,11 @@ for (const canvas of [false, true])
       expect(rest).toHaveLength(
         3 * FIGHTER_IDS.slice(group * 8, group * 8 + 8).length,
       );
-      // The game's champions are painted right on their joints. The 2.0 ones
+      // Version 1's champions are painted right on their joints. The 2.0 ones
       // hide a limb's root behind the body: the next test judges theirs.
-      const coverage = VISUAL_CAST
-        ? []
-        : await page.evaluate(() => (window as any).review.coverage());
+      const coverage = CLASSIC
+        ? await page.evaluate(() => (window as any).review.coverage())
+        : [];
       for (const joint of coverage) {
         const name = `${joint.id} ${joint.dir} ${joint.part}`;
         expect(
