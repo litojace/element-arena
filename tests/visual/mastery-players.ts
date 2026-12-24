@@ -66,6 +66,8 @@ export async function openMasteryTab(
 ) {
   await page.addInitScript((progress) => {
     (window as any).__progress = progress;
+    // Every fighter in its own look (the harness's player wears a skin).
+    (window as any).__economyPatch = { looks: {} };
   }, masteryProgress(who));
   const errors = await openLobby(page);
   if (o.island) await setInsets(page, ISLAND);

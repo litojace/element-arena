@@ -588,3 +588,75 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ============================ A-wide: A without the player card */
+:root[data-ui="poster"] .profile-panel > .ui-panel-body.pf-body.is-wide {
+  grid-template-columns: minmax(0, 1fr);
+}
+:root[data-ui="poster"] .ms-a.is-wide {
+  grid-template-columns: 230px minmax(0, 1fr);
+  align-items: start;
+  gap: 0 24px;
+}
+:root[data-ui="poster"] .ms-side {
+  position: sticky;
+  top: 0;
+  display: grid;
+  gap: 14px;
+}
+:root[data-ui="poster"] .is-wide .ms-goals {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+:root[data-ui="poster"] .is-wide .ms-goals > li:nth-child(3) {
+  display: block;
+}
+:root[data-ui="poster"] .is-wide .ms-tally {
+  justify-content: space-between;
+  gap: 0;
+}
+:root[data-ui="poster"] .is-wide .ms-tally small {
+  display: none;
+}
+:root[data-ui="poster"] .is-wide .ms-lineup {
+  grid-column: 2;
+}
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .ms-a.is-wide {
+    grid-template-columns: 158px minmax(0, 1fr);
+    gap: 0 10px;
+  }
+  :root[data-ui="poster"] .ms-side {
+    gap: 4px;
+  }
+  :root[data-ui="poster"] .is-wide .ms-goals {
+    gap: 2px;
+  }
+  :root[data-ui="poster"] .is-wide .ms-goal {
+    --stand: 52px;
+  }
+  :root[data-ui="poster"] .is-wide .ms-lineup {
+    row-gap: 0;
+  }
+  :root[data-ui="poster"] .is-wide .ms-tile {
+    --stand: 52px;
+    padding-block: 3px;
+  }
+  /* The road in one glance: what a tier pays on one line. */
+  :root[data-ui="poster"] .is-wide .ms-step .ms-pay {
+    flex-direction: row;
+    flex-wrap: nowrap;
+  }
+}
+@media (max-height: 500px) and (max-width: 760px) {
+  :root[data-ui="poster"] .ms-a.is-wide {
+    grid-template-columns: 140px minmax(0, 1fr);
+    gap: 0 6px;
+  }
+  :root[data-ui="poster"] .is-wide .ms-tally {
+    --badge: 18px;
+  }
+  :root[data-ui="poster"] .is-wide .ms-tally b {
+    font-size: var(--fs-body);
+  }
+}

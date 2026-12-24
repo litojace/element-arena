@@ -502,5 +502,5 @@ export function profileMarkup(view: ProfileView, d: ProfileData) {
   // 40% of all style recalculation in a duel (25 Nov 2026,
   // docs/network-performance.md "Style recalculation and :has()").
   const account = body.includes('class="pf-account"') ? " has-account" : "";
-  return `<section class="ui-panel profile-panel${tabRow ? " has-tabs" : ""}" role="dialog" aria-label="${t("players.card")}">${panelHead(d.name, t("players.card"), tabRow + tools)}<div class="ui-panel-body pf-body">${stage ?? playerCard(d)}<div class="pf-main${account}" data-profile-main${tabRow ? ` role="tabpanel" data-tab="${view.tab}"` : ""}>${body}</div></div></section>`;
+  return `<section class="ui-panel profile-panel${tabRow ? " has-tabs" : ""}" role="dialog" aria-label="${t("players.card")}">${panelHead(d.name, t("players.card"), tabRow + tools)}<div class="ui-panel-body pf-body${stage === "" ? " is-wide" : ""}">${stage ?? playerCard(d)}<div class="pf-main${account}" data-profile-main${tabRow ? ` role="tabpanel" data-tab="${view.tab}"` : ""}>${body}</div></div></section>`;
 }

@@ -41,7 +41,7 @@ for (const [device, all] of Object.entries({ TOUCH, DESKTOP }))
       for (const size of sizes) {
         await page.setViewportSize({ width: size.width, height: size.height });
         if (size.island) await setInsets(page, ISLAND);
-        for (const dir of ["a", "b"]) {
+        for (const dir of (process.env.DIR ?? "a,b,wide").split(",")) {
           await page.evaluate((d) => {
             history.replaceState(null, "", `?mastery=${d}`);
           }, dir);
@@ -53,7 +53,7 @@ for (const [device, all] of Object.entries({ TOUCH, DESKTOP }))
           const name = `${OUT}/${dir}-${size.name}-${who}`;
           await page.screenshot({ path: `${name}.png` });
           const pick = page.locator(
-            dir === "a"
+            dir !== "b"
               ? '.ms-tile[data-mastery-fighter="cindrake"]'
               : '.ms-figure[data-mastery-fighter="pyranda"]',
           );
