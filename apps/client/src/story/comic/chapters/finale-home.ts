@@ -216,9 +216,10 @@ export const RACE_YOU_THERE: readonly ComicPage[] = [
           {
             who: "you",
             pose: "idle",
-            facing: "right",
+            // To him: the running starts on the next page.
+            facing: "left",
             mood: "happy",
-            spot: { x: 48, bottom: 8, height: 44 },
+            spot: { x: 54, bottom: 8, height: 44 },
           },
         ],
         bubbles: [
@@ -233,8 +234,8 @@ export const RACE_YOU_THERE: readonly ComicPage[] = [
           {
             who: "wombolder",
             line: "story.finale.stillOneMatch",
-            left: 26,
-            right: 40,
+            left: 24,
+            right: 46,
             top: 10,
             at: 3300,
           },
