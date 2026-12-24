@@ -43,6 +43,13 @@ for (;;) {
     await wait(2500);
     continue;
   }
+  if (s.on === "briefing") {
+    const id = `brief-${stage}`;
+    if (!pages.has(id)) { pages.add(id); note("briefing", { stage, text: s.text, picture: await shot(id) }); }
+    await click(".rc-card.is-briefing .btn-primary, .rc-card.is-briefing .is-primary, .rc-card.is-briefing button.primary");
+    await wait(700);
+    continue;
+  }
   if (s.on === "dialog") {
     note("dialog", { id: s.id, text: s.text, picture: await shot(`dialog-${s.id}`) });
     if (!(await click("dialog[open] .ui-btn.is-primary, dialog[open] button.primary, [role=dialog] .ui-btn.is-primary, dialog[open] [data-close], [role=dialog] [data-close], dialog[open] button")))

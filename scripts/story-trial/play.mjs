@@ -78,7 +78,9 @@ const look = () =>
     if (seen(".story-opening")) return { on: "opening", text: seen(".story-opening").innerText.replace(/\s+/g, " ") };
     const sheet = seen(".story-sheet");
     if (sheet) return { on: "results", text: sheet.innerText.replace(/\s+/g, " "), saved: !!seen(".story-save.is-saved"), won: sheet.classList.contains("is-victory") };
-    const ready = seen("#instructions-ready, [data-ready], .briefing .ui-btn.is-primary, .instructions button.primary");
+    const brief = seen(".rc-card.is-briefing");
+    if (brief) return { on: "briefing", text: brief.innerText.replace(/\s+/g, " ").slice(0, 400) };
+    const ready = seen("#instructions-ready");
     const map = seen(".wm-screen");
     if (map) {
       const go = seen(".wm-card .ui-btn.is-primary");
