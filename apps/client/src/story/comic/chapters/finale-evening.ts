@@ -191,11 +191,14 @@ const SCENE = {
 } satisfies Partial<ComicPanel>;
 /**
  * The same by the bench: near enough that every giant is out of the picture,
- * past its top, and those up in the air with them.
+ * past its top, and those up in the air with them. You are at its edge, your
+ * name past it: no name here.
  */
 const BY_THE_BENCH = {
   ...SCENE,
-  actors: EVERYBODY.filter(({ spot }) => spot.bottom < FEET.giants),
+  actors: EVERYBODY.filter(({ spot }) => spot.bottom < FEET.giants).map(
+    (actor) => ({ ...actor, tag: false }),
+  ),
 };
 
 const eightJets: ComicPanel = {
