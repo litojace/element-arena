@@ -170,13 +170,11 @@
   height: 56px;
   vertical-align: middle;
 }
-/* A pack not looked at yet: the game's "new" mark, inside the corner. */
+/* A pack not looked at yet (new-marks.css): the marks' corners. */
 :root[data-ui="poster"] :is(.chat-chip.is-stickers, .chat-sticker-grid button) {
   position: relative;
 }
-:root[data-ui="poster"]
-  :is(.chat-chip.is-stickers, .chat-sticker-grid button)
-  > .lobby-badge.is-new {
+:root[data-ui="poster"] .chat-chip.is-stickers > .way-new {
   top: 2px;
   right: 2px;
   left: auto;

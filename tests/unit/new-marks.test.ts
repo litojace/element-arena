@@ -3,20 +3,27 @@ import {
   LOOKS_WAIT_MS,
   createNewItems,
   type NewItemsChange,
-} from "../../apps/client/src/wardrobe/new-items";
-import { itemPlace } from "../../apps/client/src/wardrobe/item-place";
+} from "../../apps/client/src/new-marks/new-items";
+import {
+  denItem,
+  inWardrobe,
+  itemPlace,
+  titleItem,
+} from "../../apps/client/src/new-marks/item-place";
+import { DEN_IDS } from "../../packages/shared/src/lobby-dens";
+import { STICKER_PACKS } from "../../packages/shared/src/stickers";
 import {
   itemMark,
   newFirst,
   quietMark,
-} from "../../apps/client/src/wardrobe/new-marks";
+} from "../../apps/client/src/new-marks/marks";
 import { CHAMPION_SKINS, LOOK_ITEMS } from "../../packages/shared/src/shop";
 import { RAID_REWARDS } from "../../packages/shared/src/raid";
 import { REWARD_ITEMS } from "../../packages/shared/src/journey";
 import { PET_SKIN_BY_ID } from "../../packages/shared/src/pets";
-import { wardrobeSeenSchema } from "../../packages/shared/src/wardrobe";
+import { itemsSeenSchema } from "../../packages/shared/src/new-marks";
 
-// The Wardrobe's NEW marks on the device (docs/wardrobe-new-marks.md): a
+// The NEW marks on the device (docs/new-marks.md): a
 // mark goes at the tap and never comes back wrongly, whatever the network
 // does. `server` is the account's list, shared by every device below.
 let server: Set<string>, posts: string[][], offline: boolean;
@@ -192,22 +199,38 @@ it("knows the place of every item the Wardrobe holds, and sends its id", () => {
   ].filter((i) => (i as { slot?: string }).slot !== "skin");
   const lost = [...all.map((i) => i.id), ...Object.keys(PET_SKIN_BY_ID)].filter(
     (id) =>
-      !itemPlace(id) || !wardrobeSeenSchema.safeParse({ items: [id] }).success,
+      !itemPlace(id) || !itemsSeenSchema.safeParse({ items: [id] }).success,
   );
   expect(lost).toEqual([]);
+});
+
+it("knows titles, dens and sticker packs, none of them the Wardrobe's", () => {
+  const others = [
+    [titleItem("9310b33f-bce0-45c2-b73c-d83aa0545e75"), "titles"],
+    ...DEN_IDS.map((id) => [denItem(id), "dens"]),
+    ...STICKER_PACKS.map((p) => [p.item, "stickers"]),
+  ];
+  for (const [id, picker] of others) {
+    const place = itemPlace(id)!;
+    expect(place.picker, id).toBe(picker);
+    expect(inWardrobe(place), id).toBe(false);
+    expect(itemsSeenSchema.safeParse({ items: [id] }).success, id).toBe(true);
+  }
+  expect(inWardrobe(itemPlace("galaxy-aura")!)).toBe(true);
+  expect(itemPlace("den-from-a-newer-build")).toBeUndefined();
 });
 
 it("marks the item, the way to it, and puts it first until the screen closes", () => {
   const led = new Set(["galaxy-aura"]);
   const aura = (p: ReturnType<typeof itemPlace>) =>
-    p?.tab === "wardrobe" && p.slot === "aura";
+    p?.picker === "wardrobe" && p.slot === "aura";
   const on = { fresh: led, led };
   const tapped = { fresh: new Set<string>(), led };
   expect(itemMark(on, "galaxy-aura")).toContain("item-new");
   expect(itemMark(on, "galaxy-aura")).not.toContain("is-gone");
   expect(itemMark(on, "candy-aura")).toBe("");
   expect(quietMark(on, aura)).toContain("way-new");
-  expect(quietMark(on, (p) => p.tab === "pets")).toBe("");
+  expect(quietMark(on, (p) => p.picker === "pets")).toBe("");
   // Tapped: unseen but in place, so it fades; the item stays where it was.
   expect(itemMark(tapped, "galaxy-aura")).toContain("is-gone");
   expect(quietMark(tapped, aura)).toContain("is-gone");

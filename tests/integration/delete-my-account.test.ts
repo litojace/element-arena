@@ -139,7 +139,7 @@ const NO_PLAYER = [
   "public.arena_raid_runs.id",
   "public.arena_spire_runs.id",
   "public.arena_titles.id",
-  "public.arena_wardrobe_marks.seen",
+  "public.arena_new_marks.seen",
 ];
 /** The administrators' own log: what was done to whom stays on record. */
 const ADMIN_LOG = [

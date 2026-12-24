@@ -1,8 +1,8 @@
 /**
- * The NEW marks' markup and rules (docs/wardrobe-new-marks.md): "New" on an
+ * The NEW marks' markup and rules (docs/new-marks.md): "New" on an
  * item's own tile until it is tapped, and a quiet mark on the way to it (the
  * tab, the slot, the fighter's face, the pet's card). Pure; the screens put
- * them in place and themes/poster/wardrobe-new.css draws them.
+ * them in place and themes/poster/new-marks.css draws them.
  *
  * A mark that goes stays in the markup, unseen, while the screen is open:
  * that is what lets it fade out instead of vanishing.

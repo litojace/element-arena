@@ -33,8 +33,8 @@ export interface ShopServer {
   season?: string;
   unlimitedCoins?: boolean;
   mythicTesting?: boolean;
-  /** Owned items not looked at yet (/api/wardrobe/new, docs/wardrobe-new-marks.md).
-   * window.__shop.seenFails refuses the next POST /api/wardrobe/seen. */
+  /** Owned items not looked at yet (/api/new-items, docs/new-marks.md).
+   * window.__shop.seenFails refuses the next POST /api/new-items/seen. */
   fresh?: string[];
   /** The player's pets (as /api/pets sends them, without coins or time). */
   pets?: {
@@ -134,8 +134,8 @@ window.fetch = async (input, init) => {
     return Response.json({ progress: shopRaids() });
   }
   if (path === "/api/raids") return Response.json(shopRaids());
-  if (path === "/api/wardrobe/new") return Response.json(s.fresh);
-  if (path === "/api/wardrobe/seen") {
+  if (path === "/api/new-items") return Response.json(s.fresh);
+  if (path === "/api/new-items/seen") {
     s.calls.push(["seen", body.items]);
     if (s.seenFails) { s.seenFails = false; return Response.json({ error: "Offline" }, { status: 503 }); }
     s.fresh = s.fresh.filter((id) => !body.items.includes(id));

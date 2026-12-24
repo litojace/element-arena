@@ -128,14 +128,15 @@ import {
 import { t, translated } from "../i18n";
 import { founderCard, founderRestoreRow } from "../iap/founder-card";
 import { fitPlacesMarkup } from "./fit-places";
-import type { ItemPlace } from "../wardrobe/item-place";
+import { inWardrobe, type ItemPlace } from "../new-marks/item-place";
 import {
   holdsNew,
   itemMark,
   newFirst,
   quietMark,
   type NewMarks,
-} from "../wardrobe/new-marks";
+} from "../new-marks/marks";
+import { newPastEdges } from "../new-marks/row-edges";
 
 /** A mastery tier's name (Bronze…) in the player's language. */
 const tierName = (name: string) =>
@@ -1020,7 +1021,7 @@ function headMarkup(view: FitView, d: FitData) {
       ? ""
       : `<div class="ui-seg is-display fit-modes" role="group" aria-label="${esc(t("fighters.mode.label"))}">${WARDROBE_TABS.map(
           ([id, label]) =>
-            `<button type="button" aria-pressed="${view.mode === id}" data-ui-mode="${id}">${esc(label)}${quietMark(d, (p) => p.tab === id)}</button>`,
+            `<button type="button" aria-pressed="${view.mode === id}" data-ui-mode="${id}">${esc(label)}${quietMark(d, (p) => p.picker === id)}</button>`,
         ).join("")}</div>`;
   const fresh = d.economy && d.seenDay !== d.economy.picks.day;
   const sections =
@@ -1744,7 +1745,7 @@ function wardrobeBody(view: FitView, d: FitData) {
     ([slot, label]) => {
       const id = shownIn(slot, view, d);
       const on = slot === view.slot;
-      return `<button type="button" class="fit-slot" role="tab" aria-selected="${on}" tabindex="${on ? 0 : -1}" data-fit-slot="${slot}"${slot in view.tryOn && id !== wornIn(slot, view, d) ? ' data-changed="true"' : ""}><span class="fit-slot-art">${id ? pictureOf(id, view, d, `fit-slot-${slot}`) : slot === "champion" ? originalThumbnail(view.champion) : "<i>—</i>"}</span><small>${esc(label)}</small><b class="${id ? "" : "is-none"}"${id ? ` data-rarity="${rarityOf(id, starsOf(id, d))}"` : ""}>${esc(id ? nameOf(id) : slot === "champion" ? t("fighters.wardrobe.original") : t("fighters.wardrobe.none"))}</b>${quietMark(d, (p) => p.tab === "wardrobe" && p.slot === slot)}</button>`;
+      return `<button type="button" class="fit-slot" role="tab" aria-selected="${on}" tabindex="${on ? 0 : -1}" data-fit-slot="${slot}"${slot in view.tryOn && id !== wornIn(slot, view, d) ? ' data-changed="true"' : ""}><span class="fit-slot-art">${id ? pictureOf(id, view, d, `fit-slot-${slot}`) : slot === "champion" ? originalThumbnail(view.champion) : "<i>—</i>"}</span><small>${esc(label)}</small><b class="${id ? "" : "is-none"}"${id ? ` data-rarity="${rarityOf(id, starsOf(id, d))}"` : ""}>${esc(id ? nameOf(id) : slot === "champion" ? t("fighters.wardrobe.original") : t("fighters.wardrobe.none"))}</b>${quietMark(d, (p) => p.picker === "wardrobe" && p.slot === slot)}</button>`;
     },
   ).join("")}</div>`;
   // What is new leads, in today's order; Original or None stays first.
@@ -1823,13 +1824,13 @@ function wardrobeBody(view: FitView, d: FitData) {
   // Whose new skin it is.
   const newSkin = (c: CharacterId) => {
     const theirs = (p: ItemPlace) =>
-      p.tab === "wardrobe" && p.slot === "champion" && p.champion === c;
+      p.picker === "wardrobe" && p.slot === "champion" && p.champion === c;
     const badge = quietMark(d, theirs);
     return badge
       ? { badge, say: holdsNew(d, theirs) ? t("fighters.new") : "" }
       : null;
   };
-  return `${fighterRow(view, d, t("fighters.fighter"), newSkin)}${slots}${section(heading, `<small class="ui-note">${t("fighters.wardrobe.owned", { n: items.length + (view.slot === "champion" ? 1 : 0) })}</small>`)}${grid(plain + tiles + moreTile)}${!items.length ? `<p class="ui-note fit-empty-note">${view.slot === "frame" || view.slot === "aura" ? t("fighters.wardrobe.emptyRaid") : t("fighters.wardrobe.empty")}</p>` : ""}`;
+  return `${newPastEdges(fighterRow(view, d, t("fighters.fighter"), newSkin))}${slots}${section(heading, `<small class="ui-note">${t("fighters.wardrobe.owned", { n: items.length + (view.slot === "champion" ? 1 : 0) })}</small>`)}${grid(plain + tiles + moreTile)}${!items.length ? `<p class="ui-note fit-empty-note">${view.slot === "frame" || view.slot === "aura" ? t("fighters.wardrobe.emptyRaid") : t("fighters.wardrobe.empty")}</p>` : ""}`;
 }
 
 /* -------------------------------------------------------- action bar */
@@ -2246,10 +2247,7 @@ export const fitTitle = (mode: FitMode) =>
 export function fittingRoomMarkup(view: FitView, d: FitData) {
   const p = fittingRoomParts(view, d);
   const places = view.places
-    ? fitPlacesMarkup(
-        fitPlace(view.mode),
-        quietMark(d, () => true),
-      )
+    ? fitPlacesMarkup(fitPlace(view.mode), quietMark(d, inWardrobe))
     : "";
   return `<section class="ui-panel is-split fit-room${places ? " has-places" : ""}" role="dialog" aria-label="${fitTitle(view.mode)}" data-fit-mode="${view.mode}">${places}${p.stage}<div class="ui-split-main">${p.head}${p.body}${p.foot}</div></section>`;
 }

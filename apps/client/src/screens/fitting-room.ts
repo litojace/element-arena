@@ -1,3 +1,4 @@
+import { watchRowEdges } from "../new-marks/row-edges";
 import { onHidden } from "../app/lifecycle";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import {
@@ -293,6 +294,7 @@ export function openFittingRoom(
   const compactQuery = matchMedia("(max-height: 500px)");
   /** What was new at any moment since the screen opened (NewMarks.led). */
   const led = new Set<string>();
+  const rowEdges = watchRowEdges();
   const data = (): FitData => ({
     ...withLed(hooks.data()),
     low,
@@ -507,6 +509,7 @@ export function openFittingRoom(
     fidget.sync();
     petRig.sync();
     petStill.sync();
+    rowEdges.sync(root());
     markSeen();
     syncRail();
     frameStage();
@@ -1426,6 +1429,7 @@ export function openFittingRoom(
       fidget.stop();
       petRig.stop();
       petStill.stop();
+      rowEdges.stop();
       // (Its screen may be taken over by the next Shop: let go of it.)
       for (const [type, fn] of listeners)
         root().removeEventListener(type, fn as EventListener);

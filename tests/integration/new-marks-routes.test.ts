@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { createArenaServer } from "../../apps/server/src/server";
-import { WARDROBE_SEEN_MAX } from "../../packages/shared/src/wardrobe";
+import { ITEMS_SEEN_MAX } from "../../packages/shared/src/new-marks";
 import { fakeAccounts } from "../helpers/accounts";
 
-// The Wardrobe's NEW marks over the wire (docs/wardrobe-new-marks.md): a
+// The NEW marks over the wire (docs/new-marks.md): a
 // login is needed, what the client sends is checked before the database
 // sees it, and the database's answer comes back as it is.
 let server: ReturnType<typeof createArenaServer>,
@@ -15,8 +15,8 @@ beforeEach(async () => {
   calls = [];
   accounts.provider.rpc = async (_token, name, args) => {
     calls.push([name, args]);
-    if (name === "arena_wardrobe_new") return ["galaxy-aura", "candy-frame"];
-    if (name === "arena_wardrobe_seen") return ["candy-frame"];
+    if (name === "arena_new_items") return ["galaxy-aura", "candy-frame"];
+    if (name === "arena_new_items_seen") return ["candy-frame"];
     throw new Error(`unexpected ${name}`);
   };
   server = createArenaServer({ accounts: accounts.provider, autoTick: false });
@@ -25,7 +25,7 @@ beforeEach(async () => {
   );
   const address = server.http.address();
   if (!address || typeof address === "string") throw Error("No address");
-  url = `http://127.0.0.1:${address.port}/api/wardrobe`;
+  url = `http://127.0.0.1:${address.port}/api/new-items`;
 });
 afterEach(async () => {
   await server.close();
@@ -33,7 +33,7 @@ afterEach(async () => {
 const login = (token: string | null): Record<string, string> =>
   token ? { Authorization: `Bearer ${token}` } : {};
 const list = (token: string | null) =>
-  fetch(`${url}/new`, { headers: login(token) });
+  fetch(`${url}`, { headers: login(token) });
 const seen = (token: string | null, body: unknown) =>
   fetch(`${url}/seen`, {
     method: "POST",
@@ -55,8 +55,8 @@ it("lists the new items and takes the ones looked at", async () => {
   const left = await seen(token, { items: ["galaxy-aura"] });
   expect(await left.json()).toEqual(["candy-frame"]);
   expect(calls).toEqual([
-    ["arena_wardrobe_new", {}],
-    ["arena_wardrobe_seen", { p_items: ["galaxy-aura"] }],
+    ["arena_new_items", {}],
+    ["arena_new_items_seen", { p_items: ["galaxy-aura"] }],
   ]);
 });
 
@@ -69,7 +69,7 @@ it("refuses what isn't a list of item ids before the database", async () => {
     { items: [7] },
     { items: ["Not an id!"] },
     { items: ["x".repeat(81)] },
-    { items: Array.from({ length: WARDROBE_SEEN_MAX + 1 }, (_, i) => `i${i}`) },
+    { items: Array.from({ length: ITEMS_SEEN_MAX + 1 }, (_, i) => `i${i}`) },
     { items: ["galaxy-aura"], account: "x" },
   ])
     expect((await seen(token, body)).status).toBe(400);

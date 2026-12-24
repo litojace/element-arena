@@ -63,8 +63,8 @@ import {
   newFirst,
   quietMark,
   type NewMarks,
-} from "../wardrobe/new-marks";
-import type { ItemPlace } from "../wardrobe/item-place";
+} from "../new-marks/marks";
+import type { ItemPlace } from "../new-marks/item-place";
 
 export interface PetsData extends NewMarks {
   /** The player's pets (null: not loaded, or the database has no pets yet). */
@@ -290,7 +290,7 @@ function speciesCard(
   const skin = PET_SKIN_BY_ID[petWorn(species, d)];
   // The card is the pet's own tile: "New" until it is tapped; then a quiet
   // mark while one of its skins is still new. The Shop marks neither.
-  const under = (p: ItemPlace) => p.tab === "pets" && p.species === species;
+  const under = (p: ItemPlace) => p.picker === "pets" && p.species === species;
   const mine = place === "mine";
   const isNew = mine && holdsNew(d, under);
   const petNew = !!d.fresh?.has(classicPetSkin(species));

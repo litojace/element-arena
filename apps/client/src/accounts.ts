@@ -132,7 +132,9 @@ import type { FriendsData, FriendsRoom } from "./screens/friends-view";
 import { authLine } from "./auth/auth-problem";
 import { ApiProblem, problemLine } from "./net/api-problem";
 import { askApi } from "./net/api-request";
-import type { NewItems } from "./wardrobe/new-items";
+import type { NewItems } from "./new-marks/new-items";
+import { denItem, itemPlace, titleItem } from "./new-marks/item-place";
+import { hasWayMark, showWayMark } from "./new-marks/live-marks";
 import { ServerCopies } from "./server-copies";
 import { featureLocked } from "./feature-unlocks";
 import { curtainWaitsFor } from "./startup-curtain";
@@ -279,7 +281,7 @@ type Hooks = {
   notify: (message: string, kind?: "ok" | "warn" | "error") => void;
   /** Something was bought in the Shop, the Den or the pets' plans. */
   bought?: () => void;
-  /** The Wardrobe's NEW marks (app/wardrobe-new-wiring.ts); none in tests. */
+  /** The Wardrobe's NEW marks (app/new-marks-wiring.ts); none in tests. */
   newItems?: Pick<NewItems, "ids" | "looked" | "reload">;
   /** Running announcements from the admins, fetched at sign-in (announcements.ts). */
   announce?: (list: unknown) => void;
@@ -1055,6 +1057,7 @@ export class AccountUI {
    * moves the stage.
    */
   async chooseDen(den: DenId) {
+    this.hooks.newItems?.looked([denItem(den)]);
     const account = this.account?.id;
     const ask = ++this.denAsked;
     if (this.dens && this.dens.den !== den) {
@@ -1094,6 +1097,8 @@ export class AccountUI {
     };
     const dens = denStateOf(result);
     if (this.account?.id !== account) return dens;
+    // Bought from its own tile: they have looked at it.
+    this.hooks.newItems?.looked([denItem(den)], true);
     this.dens = dens;
     this.denSaved = dens.den;
     if (this.economy && typeof result.balance === "number")
@@ -1251,10 +1256,12 @@ export class AccountUI {
     // The player card: picture, name, level and the bar to the next one. No
     // title (owner, 4 Dec): the Profile and the Plaza show it, and the name
     // has the room.
+    const marked = hasWayMark(document.getElementById("account-profile"));
     root.innerHTML = this.account
       ? `<button class="quiet coin-button" id="account-coins" aria-label="${this.economy?.unlimitedCoins ? t("welcome.nav.shopUnlimited") : this.economy ? t("welcome.nav.shopCoins", { coins: coins(this.economy.balance) }) : t("welcome.nav.shopYour")}">${coinChip(this.economy?.balance, "", this.economy?.unlimitedCoins, true)}</button><button class="quiet" id="account-profile"><span class="account-avatar" data-champion="${this.hooks.selectedCharacter?.() ?? "voltkit"}" aria-hidden="true"></span><span class="account-name">${escape(this.account.displayName)}</span>${this.economy?.journey ? `<small class="nav-level">${t("welcome.nav.level", { level: playerLevel(this.economy.journey.xp).level })}</small><span class="nav-xp" aria-hidden="true"><i style="width:${Math.round(playerLevel(this.economy.journey.xp).percent)}%"></i></span>` : ""}</button>${this.account.isAdmin ? `<button class="quiet" id="account-admin" aria-label="Admin" title="Admin">${iconLabel("admin", "Admin")}</button>` : ""}<button class="quiet" id="account-logout" aria-label="${t("welcome.nav.logout")}" title="${t("welcome.nav.logout")}">${iconLabel("leave", t("welcome.nav.logout"))}</button>`
       : `<button class="quiet" id="account-login">${iconLabel("enter", t("welcome.auth.login"))}</button><button class="secondary" id="account-signup">${iconLabel("add-friend", t("welcome.nav.signup"))}</button>`;
     this.syncAvatar();
+    this.markNewTitles(marked);
     if (this.account) {
       // A second tap on the card or the coins closes the screen it opened,
       // as the rail's icons and the den icon close theirs. The coins close
@@ -1275,6 +1282,38 @@ export class AccountUI {
       element("account-login").onclick = () => this.showAuth("login");
       element("account-signup").onclick = () => this.showAuth("signup");
     }
+  }
+  /** The player card's quiet mark: a title not looked at yet. `still`: the
+   * card had it before it was drawn again. */
+  private markNewTitles(still = false) {
+    const card = document.getElementById("account-profile");
+    const ids = [...(this.hooks.newItems?.ids() ?? [])];
+    if (card)
+      showWayMark(
+        card,
+        ids.some((id) => itemPlace(id)?.picker === "titles"),
+        still,
+      );
+  }
+  /** New titles this copy of the account was asked again for. */
+  private titlesAskedFor = new Set<string>();
+  /** The NEW titles changed: the card, and the Profile if it is open. A
+   * title this copy of the account doesn't have yet is asked for, once. */
+  refreshNewTitles() {
+    this.markNewTitles();
+    this.profileScreen?.refresh();
+    if (!this.account) return;
+    const known = new Set(this.account.ownedTitles.map((x) => titleItem(x.id)));
+    const missing = [...(this.hooks.newItems?.ids() ?? [])].filter(
+      (id) =>
+        itemPlace(id)?.picker === "titles" &&
+        !known.has(id) &&
+        !this.titlesAskedFor.has(id),
+    );
+    if (!missing.length) return;
+    for (const id of missing) this.titlesAskedFor.add(id);
+    // Offline: the title is there at the next sign-in or refresh.
+    void this.refresh().catch(() => {});
   }
   /**
    * Log out on this device (the header's button, the title screen's Switch
@@ -2231,6 +2270,7 @@ export class AccountUI {
     const title = find();
     if (!title) throw new Error(`wear title: "${name}" is not on the account`);
     await this.api("/api/account/title", { titleId: title.id });
+    this.hooks.newItems?.looked([titleItem(title.id)], true);
     await this.refresh();
   }
   /** The open Journey panel, if any (UI remodel step 4). */
@@ -2452,6 +2492,7 @@ export class AccountUI {
             clears: this.raidClears,
             journey: this.economy?.journey,
             canDelete: !a.isAdmin,
+            fresh: this.hooks.newItems?.ids(),
           };
         },
         photo: async (file) => {
@@ -2464,6 +2505,7 @@ export class AccountUI {
             throw new Error(t("welcome.session.card"));
           await this.chooseAvatar(id);
         },
+        looked: (titleId) => this.hooks.newItems?.looked([titleItem(titleId)]),
         equip: async (titleId) => {
           if (this.account?.id !== accountId)
             throw new Error(t("welcome.session.card"));

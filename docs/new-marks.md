@@ -34,8 +34,8 @@ count as a tap.
 ## Where it is kept
 
 In the database, so it follows the account to another device:
-`arena_wardrobe_marks`, one row a player
-(`supabase/migrations/20261224220000_wardrobe_new_marks.sql`), with `since`
+`arena_new_marks`, one row a player
+(`supabase/migrations/20261224220000_new_marks.sql`), with `since`
 (when their marks began) and `seen` (the items looked at after that). What a
 player owns is read from where it is already kept; nothing is copied.
 
@@ -46,22 +46,22 @@ player owns is read from where it is already kept; nothing is copied.
 - Raid rewards have no date, so the ones already earned are written down as
   seen when the marks begin.
 - An item that leaves the Wardrobe and comes back later is new again.
-- The table is closed; players reach it only through `arena_wardrobe_new()`
-  and `arena_wardrobe_seen(items)`, which act on their own row. Deleting the
+- The table is closed; players reach it only through `arena_new_items()`
+  and `arena_new_items_seen(items)`, which act on their own row. Deleting the
   account deletes the row.
 - Apps 1.0 and 1.1 never call these, and no answer they read has changed.
 
 ## The parts
 
-| Part                                             | Job                                                     |
-| ------------------------------------------------ | ------------------------------------------------------- |
-| `packages/shared/src/wardrobe.ts`                | The two answers' schemas                                |
-| `apps/server/src/wardrobe/routes.ts`             | `GET /api/wardrobe/new`, `POST /api/wardrobe/seen`      |
-| `apps/client/src/wardrobe/new-items.ts`          | The list on the device, and the looks waiting to go out |
-| `apps/client/src/wardrobe/item-place.ts`         | Which tab, slot, fighter or pet an item is under        |
-| `apps/client/src/wardrobe/new-marks.ts`          | The marks' markup, and new items first                  |
-| `apps/client/src/app/wardrobe-new-wiring.ts`     | The list's place in the app: account, Lobby, Wardrobe   |
-| `apps/client/src/themes/poster/wardrobe-new.css` | Where each mark sits, and its fade                      |
+| Part                                          | Job                                                     |
+| --------------------------------------------- | ------------------------------------------------------- |
+| `packages/shared/src/new-marks.ts`            | The two answers' schemas                                |
+| `apps/server/src/new-marks/routes.ts`         | `GET /api/new-items`, `POST /api/new-items/seen`        |
+| `apps/client/src/new-marks/new-items.ts`      | The list on the device, and the looks waiting to go out |
+| `apps/client/src/new-marks/item-place.ts`     | Which tab, slot, fighter or pet an item is under        |
+| `apps/client/src/new-marks/marks.ts`          | The marks' markup, and new items first                  |
+| `apps/client/src/app/new-marks-wiring.ts`     | The list's place in the app: account, Lobby, Wardrobe   |
+| `apps/client/src/themes/poster/new-marks.css` | Where each mark sits, and its fade                      |
 
 A tap clears the mark at once and never waits for the network. Taps go out
 together, 1.5 seconds after the first, or as the app goes to the background.
@@ -69,8 +69,8 @@ They are kept on the device until the server has them, so a failed send
 neither brings a mark back nor loses the tap: the next visit sends it again.
 
 A new kind of item needs its place in `item-place.ts` and, if it isn't in
-`arena_owned_items`, its table in `arena_wardrobe_items`.
+`arena_owned_items`, its table in `arena_new_marks_received`.
 
-Tests: `tests/integration/wardrobe-new-marks.test.ts` (database),
-`tests/integration/wardrobe-new-routes.test.ts`,
-`tests/unit/wardrobe-new-items.test.ts`, `tests/visual/wardrobe-new.spec.ts`.
+Tests: `tests/integration/new-marks.test.ts` (database),
+`tests/integration/new-marks-routes.test.ts`,
+`tests/unit/new-marks.test.ts`, `tests/visual/new-marks.spec.ts`.

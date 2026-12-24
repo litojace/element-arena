@@ -5,7 +5,7 @@ import { exposeAccount, shopServer } from "./shop-server";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 import { expectMarksWhole } from "./marks-cut";
 
-// The Wardrobe's NEW marks (docs/wardrobe-new-marks.md): an item that just
+// The Wardrobe's NEW marks (docs/new-marks.md): an item that just
 // came in says New on its tile until it is tapped, and a quiet mark leads
 // there from the Lobby. Opening the Wardrobe or scrolling clears nothing.
 

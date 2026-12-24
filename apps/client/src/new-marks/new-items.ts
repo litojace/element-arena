@@ -1,6 +1,6 @@
 /**
- * Which of your Wardrobe's items are NEW (docs/wardrobe-new-marks.md): the
- * list the server last sent, less what you have looked at since. The server
+ * Which of your things are NEW (docs/new-marks.md): the list the
+ * server last sent, less what you have looked at since. The server
  * decides what is new, so the marks follow the account to another device.
  *
  * A look counts here at once and reaches the server a moment later, several
@@ -10,19 +10,19 @@
  * on top of a newer one.
  */
 import {
-  WARDROBE_SEEN_MAX,
-  wardrobeNewSchema,
-} from "../../../../packages/shared/src/wardrobe";
+  ITEMS_SEEN_MAX,
+  newItemsSchema,
+} from "../../../../packages/shared/src/new-marks";
 
 export interface NewItemsApi {
-  /** GET /api/wardrobe/new. */
+  /** GET /api/new-items. */
   list(): Promise<unknown>;
-  /** POST /api/wardrobe/seen: answers what is still new. */
+  /** POST /api/new-items/seen: answers what is still new. */
   seen(items: string[]): Promise<unknown>;
 }
 export interface NewItemsOptions {
   api: NewItemsApi;
-  /** Can this build show the item in the Wardrobe? Others leave no mark. */
+  /** Does this build have a picker that shows the item? Others leave no mark. */
   shows(id: string): boolean;
   /** Where looks wait for the server (localStorage; null: nowhere). */
   storage: Pick<Storage, "getItem" | "setItem" | "removeItem"> | null;
@@ -49,7 +49,7 @@ export interface NewItems {
 
 /** Looks wait this long for more to go with them. */
 export const LOOKS_WAIT_MS = 1500;
-const storageKey = (account: string) => `ea-wardrobe-looked:${account}`;
+const storageKey = (account: string) => `ea-items-looked:${account}`;
 
 export function createNewItems(options: NewItemsOptions): NewItems {
   const { api, shows, storage } = options;
@@ -79,7 +79,7 @@ export function createNewItems(options: NewItemsOptions): NewItems {
       const kept: unknown = JSON.parse(
         storage?.getItem(storageKey(owner)) ?? "[]",
       );
-      return new Set(wardrobeNewSchema.parse(kept));
+      return new Set(newItemsSchema.parse(kept));
     } catch {
       // Unreadable: those marks show once more, nothing else is lost.
       return new Set<string>();
@@ -97,8 +97,8 @@ export function createNewItems(options: NewItemsOptions): NewItems {
 
   /** One request: what waits if anything does (its answer is the list too). */
   async function ask(owner: string) {
-    const sent = [...waiting].slice(0, WARDROBE_SEEN_MAX);
-    const answer = wardrobeNewSchema.parse(
+    const sent = [...waiting].slice(0, ITEMS_SEEN_MAX);
+    const answer = newItemsSchema.parse(
       await (sent.length ? api.seen(sent) : api.list()),
     );
     if (account !== owner) return;
