@@ -39,16 +39,26 @@ const SVG_ONLY = [
   "story/stickers/paint/champion-figure.ts",
 ];
 
+/** Whether `code` calls a picture's decode(), comments aside. */
+const decodesItself = (code: string) =>
+  // (Only a comment that starts its line: the "/*" in "./painted/*.webp"
+  // is none, and would hide all the code up to the next comment's end.)
+  /\.decode\(\s*\)/.test(
+    code.replace(/^[ \t]*\/\*[\s\S]*?\*\/|^[ \t]*\/\/.*$/gm, ""),
+  );
+
+it("sees a decode() after a glob, and none in a comment", () => {
+  const glob = 'import.meta.glob("./painted/*.webp");\n';
+  expect(decodesItself(`${glob}await img.decode();\n/** Note. */`)).toBe(true);
+  expect(decodesItself(`${glob}/** Not img.decode(). */\n// a.decode()`)).toBe(
+    false,
+  );
+});
+
 it("no client code calls a picture's decode() itself", () => {
   const callers = readdirSync(SRC, { recursive: true, encoding: "utf8" })
     .filter((file) => file.endsWith(".ts"))
-    .filter((file) => {
-      const code = readFileSync(join(SRC, file), "utf8").replace(
-        /\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm,
-        "",
-      );
-      return /\.decode\(\s*\)/.test(code);
-    })
+    .filter((file) => decodesItself(readFileSync(join(SRC, file), "utf8")))
     .sort();
   expect(callers).toEqual([...SVG_ONLY, "art/picture-ready.ts"].sort());
 });
