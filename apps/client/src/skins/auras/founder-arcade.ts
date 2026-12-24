@@ -42,6 +42,7 @@ const OPEN = 0.23;
 /** The middle of the front arch lies nearest the camera. */
 const bayAt = (i: number) => TAU / 4 + i * BAY;
 const BAY_LIST = Array.from({ length: BAYS }, (_, i) => bayAt(i));
+const isFront = (mid: number) => mid === bayAt(0);
 
 /** How much a wall that faces outward at `a` is in the light, 0 to 1. */
 const lightOn = (a: number) =>
@@ -113,6 +114,8 @@ function bay(g: G, s: AuraStage, mid: number, out: boolean) {
   shape(g, [at(from, WALL.spring), edge[0], over[0]], face);
   shape(g, [edge[n], at(to, WALL.spring), over[n]], face);
   strip(g, edge, over, face);
+  // Twice in a menu: a canvas leaves a hair of floor between its pieces.
+  if (fine) strip(g, edge, over, face);
   // The arch's own ring of cut stones, in platinum.
   strip(g, edge, archEdge(s, mid, r, 2.4, n), trim(mid, out));
   // A hair's width in a match: its edge, and the joints between its stones.
@@ -210,7 +213,7 @@ const halfWall = (near: boolean) =>
       for (let i = near ? 0 : 1; i <= BAYS / 2 - (near ? 0 : 1); i++)
         pearl(g, s, i * BAY + (near ? 0 : Math.PI));
     for (const mid of bays)
-      keystone(g, s, mid, near, Math.abs(mid - TAU / 4) < 0.01 ? 1.2 : 0.85);
+      keystone(g, s, mid, near, isFront(mid) ? 1.2 : 0.85);
   });
 const behind = halfWall(false),
   before = halfWall(true);
@@ -222,12 +225,13 @@ const LIGHTS = 2;
 /** How much of its light reaches an arch: gone this part of a turn away. */
 const REACH = 0.13;
 
-/** What fills an arch as its light grows: night, dusk, then lamplight. */
-const DUSK = [NIGHT, 0x6b4a7c, LAMP.deep, LAMP.base];
-function dusk(k: number) {
-  const at = Math.min(k, 0.999) * (DUSK.length - 1),
+/** What fills an arch as its light grows: night, dawn, then lamplight. Never
+ *  brown, which reads as mud. */
+const DAWN = [NIGHT, 0x6f62a8, 0xe3ab8e, LAMP.base];
+function dawn(k: number) {
+  const at = Math.min(k, 0.999) * (DAWN.length - 1),
     i = Math.floor(at);
-  return lerpColor(DUSK[i], DUSK[i + 1], at - i);
+  return lerpColor(DAWN[i], DAWN[i + 1], at - i);
 }
 /** The dark of an arch at `mid`, and the warmth in it as a light passes, `k`
  *  of its full strength. */
@@ -242,14 +246,22 @@ function niche(s: AuraStage, mid: number, k: number) {
       ...archEdge(s, mid, r, by, n),
       foot(mid + OPEN + by / r),
     ];
-  shape(g, filled(0.4), dusk(k));
+  shape(g, filled(0.4), dawn(k));
   // A heart grows in the light, and is gone with it.
   const glows = Math.min(1, Math.max(0, (k - 0.35) / 0.4));
   if (glows > 0.01) {
     const wide = Math.max(0.3, Math.abs(Math.sin(mid))),
-      at = spot(s, mid, r, 4.3);
-    heart(g, at, 4.3 * glows, lerpColor(dusk(k), LAMP.ink, glows), wide);
-    heart(g, at, 3.3 * glows, lerpColor(dusk(k), LAMP.core, glows), wide);
+      // The front arch's is smaller, clear of its large keystone.
+      [high, size] = isFront(mid) ? [3, 0.72] : [4.3, 1],
+      at = spot(s, mid, r, high);
+    heart(g, at, 4.3 * size * glows, lerpColor(dawn(k), LAMP.ink, glows), wide);
+    heart(
+      g,
+      at,
+      3.3 * size * glows,
+      lerpColor(dawn(k), LAMP.core, glows),
+      wide,
+    );
   }
 }
 
