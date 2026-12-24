@@ -70,6 +70,9 @@ const hasInk = (g: Phaser.GameObjects.Graphics) =>
 export class SceneCanvas {
   readonly layers: SceneLayers;
   private canvas?: HTMLCanvasElement;
+  /** The canvas's place on the stage: a box like the fighter's own, under
+   *  everyone's (lobby.css). */
+  private place?: HTMLElement;
   private room?: StageRoom;
 
   /** `camera`: one of its own, not the scene's. `depth`: over the fighter's
@@ -134,19 +137,33 @@ export class SceneCanvas {
   clear() {
     this.room = undefined;
     if (!this.canvas) return;
-    this.canvas.remove();
+    this.place?.remove();
+    this.place = undefined;
     this.canvas.width = this.canvas.height = 0;
     this.canvas = undefined;
   }
 
-  /** The canvas on this stage, after the fighter's and under it (lobby.css). */
-  private placed({ host, element }: FighterCanvas) {
-    if (!this.canvas) {
+  /**
+   * The canvas on this stage, beside the fighter's box, not in it: there it
+   * would lie as high as the fighter does and cover whoever stands before
+   * them in a party's row.
+   */
+  private placed({ host, held }: FighterCanvas) {
+    if (!this.canvas || !this.place) {
       this.canvas = document.createElement("canvas");
       this.canvas.className = "stage-scene";
       this.canvas.setAttribute("aria-hidden", "true");
+      this.place = document.createElement("div");
+      this.place.className = "stage-scene-place";
+      this.place.append(this.canvas);
     }
-    if (this.canvas.parentElement !== host) element.after(this.canvas);
+    const figure = host.parentElement;
+    if (figure && this.place.parentElement !== figure)
+      figure.append(this.place);
+    // The room the fighter's canvas has, as on its own box (shop-preview.ts).
+    this.canvas.style.setProperty("--pad-x", `${held.x}`);
+    this.canvas.style.setProperty("--pad-top", `${held.top}`);
+    this.canvas.style.setProperty("--pad-bottom", `${held.bottom}`);
     return this.canvas;
   }
 

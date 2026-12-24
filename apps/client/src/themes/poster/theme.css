@@ -17,6 +17,7 @@
 @import "./shop-cart.css";
 @import "./settings.css";
 @import "./missions.css";
+@import "./party-wins.css";
 @import "./sheets.css";
 @import "./progress-screens.css";
 @import "./spire.css";
@@ -68,6 +69,7 @@
 @import "./story-battle.css";
 @import "./story-opening.css";
 @import "./story-results.css";
+@import "./story-stamp.css";
 @import "./story-map.css";
 @import "./story-encore.css";
 @import "./story-stars.css";

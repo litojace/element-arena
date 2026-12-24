@@ -1,6 +1,7 @@
 import { writeFileSync } from "node:fs";
 import { frameFiles } from "./frame-files.mjs";
 import { founderCrest, founderRing } from "./founder-frame-art.mjs";
+import { braceletCrest, braceletRing } from "./party-frame-art.mjs";
 import {
   STORY_FRAMES,
   storyFrameCss,
@@ -725,6 +726,8 @@ const out = {
   cupTrophy: pictures.url("cup-trophy", cupTrophy()),
   founderRing: pictures.url("founder-ring", founderRing()),
   founderCrest: pictures.url("founder-crest", founderCrest()),
+  bestiesRing: pictures.url("besties-ring", braceletRing()),
+  bestiesCrest: pictures.url("besties-crest", braceletCrest()),
 };
 
 const a = out;
@@ -751,7 +754,8 @@ const css = `/* Collection portrait frames (Candy, Garden, Festival, Winter, Sea
     [data-cosmetic="crown-frame"],
     [data-cosmetic="weekend-cup-frame"],
     [data-cosmetic="founder-frame"],
-    ${storyFrameSelectors}
+    ${storyFrameSelectors},
+    [data-cosmetic="besties-frame"]
   ) {
   box-shadow: none;
 }
@@ -770,7 +774,8 @@ const css = `/* Collection portrait frames (Candy, Garden, Festival, Winter, Sea
     [data-cosmetic="crown-frame"],
     [data-cosmetic="weekend-cup-frame"],
     [data-cosmetic="founder-frame"],
-    ${storyFrameSelectors}
+    ${storyFrameSelectors},
+    [data-cosmetic="besties-frame"]
   )::before {
   content: "";
   position: absolute;
@@ -794,7 +799,8 @@ const css = `/* Collection portrait frames (Candy, Garden, Festival, Winter, Sea
     [data-cosmetic="crown-frame"],
     [data-cosmetic="weekend-cup-frame"],
     [data-cosmetic="founder-frame"],
-    ${storyFrameSelectors}
+    ${storyFrameSelectors},
+    [data-cosmetic="besties-frame"]
   )::after {
   content: "";
   position: absolute;
@@ -1049,6 +1055,25 @@ const css = `/* Collection portrait frames (Candy, Garden, Festival, Winter, Sea
 }
 
 ${STORY_FRAMES.map((frame) => storyFrameCss(frame, pictures)).join("\n")}
+
+/* Besties (wins with a friend on 7 days, never sold; docs/party-wins.md): a
+   woven friendship bracelet with gold beads, two charms cheek to cheek on
+   top. Still, like every frame. Epic: its rarity edge is the tier's own. */
+.raid-cosmetic-preview[data-cosmetic="besties-frame"]::before {
+  background-image: ${a.bestiesRing};
+}
+.raid-cosmetic-preview[data-cosmetic="besties-frame"]::after {
+  top: -32%;
+  left: 50%;
+  width: 50%;
+  height: 43.3%;
+  transform: translateX(-50%);
+  background-image: ${a.bestiesCrest};
+}
+.raid-cosmetic-preview[data-cosmetic="besties-frame"] {
+  --frame-glow: #5eead4aa;
+}
+
 /* ---- The Look sets added on 25 Nov 2026 (docs/shop-new-items.md) ----
    Their frames, and the small pictures of their other pieces, live here
    rather than in style.css. */

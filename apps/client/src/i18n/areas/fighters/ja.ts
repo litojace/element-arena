@@ -182,6 +182,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.item.journeyReward": "旅路の報酬",
   "fighters.item.cupReward": "週末カップの報酬 · 1位",
   "fighters.item.founderReward": "創設パック · ありがとう！",
+  "fighters.item.partyReward": "フレンドと勝った報酬",
   "fighters.item.storyReward": "ストーリーモードの報酬",
 
   "fighters.stage.label": "試着ステージ",

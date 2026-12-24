@@ -333,7 +333,8 @@
 .lobby-fighter-art > svg,
 .lobby-fighter-art > canvas,
 .lobby-member-art > svg,
-.lobby-member-art > canvas {
+.lobby-member-art > canvas,
+.stage-scene-place > canvas {
   position: absolute;
   left: -10%;
   top: -13.86%;
@@ -358,11 +359,13 @@
    are positioned with a z-index already, so nothing else about them
    changes. */
 .lobby-fighter-art,
-.lobby-member-art {
+.lobby-member-art,
+.stage-scene-place {
   contain: layout;
 }
 .lobby-fighter-art > canvas,
-.lobby-member-art > canvas {
+.lobby-member-art > canvas,
+.stage-scene-place > canvas {
   left: calc(-10% - 120% * var(--pad-x, 0) / 480 - var(--room-left, 0px));
   top: calc(-13.86% - 123.76% * var(--pad-top, 0) / 500 - var(--room-top, 0px));
   width: calc(
@@ -380,7 +383,8 @@
    exactly the box's pixels; docs/network-performance.md, section 32). */
 @supports (width: round(1.5px, 1px)) {
   .lobby-fighter-art > canvas,
-  .lobby-member-art > canvas {
+  .lobby-member-art > canvas,
+  .stage-scene-place > canvas {
     width: calc(
       round(calc(120% * (480 + 2 * var(--pad-x, 0)) / 480), 1px) +
         var(--room-left, 0px) + var(--room-right, 0px)
@@ -423,10 +427,22 @@
   opacity: 1;
   z-index: 1;
 }
-/* The scene behind the fighter's canvas, over the still art's shadow. */
-.lobby-fighter-art.is-ready > canvas.stage-scene,
-.lobby-member-art.is-ready > canvas.stage-scene {
+/* The scene's canvas (stage-scene/scene-canvas.ts) stands in a box of its
+   own, the size of the fighter's and where it is, but under every fighter in
+   the row and over the floor's shadows. */
+.stage-scene-place {
+  position: absolute;
   z-index: 0;
+  pointer-events: none;
+}
+.lobby-fighter > .stage-scene-place {
+  inset: 0;
+}
+.lobby-member > .stage-scene-place {
+  left: calc(50% - var(--seat) / 2);
+  bottom: calc(var(--floor) - var(--seat) * 0.0693);
+  width: var(--seat);
+  height: var(--seat);
 }
 /* Its own compositing layer: each frame the browser takes the canvas as it
    is, instead of repainting the Lobby around it (the glow, the podium, the
@@ -434,8 +450,34 @@
    drawing at 1 ms, and at 59 with this layer (owner, iPhone 17 Pro Max,
    17 Nov 2026; perf-hud.ts measured both). */
 .lobby-fighter-art > canvas,
-.lobby-member-art > canvas {
+.lobby-member-art > canvas,
+.stage-scene-place > canvas {
   will-change: transform;
+}
+/* An entrance or victory where nothing moves (lobby/still-stage.ts): one
+   picture behind the fighter and one before it, each in the art's own box
+   (above), unseen until it plays. Over the floor's shadow, under every name
+   and bubble. */
+.lobby-still-scene {
+  position: absolute;
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.lobby-still-scene.is-front {
+  z-index: 1;
+}
+.lobby-fighter > .lobby-still-scene {
+  left: -10%;
+  top: -13.86%;
+  width: 120%;
+  height: 123.76%;
+}
+.lobby-member > .lobby-still-scene {
+  left: calc(50% - var(--seat) * 0.6);
+  bottom: calc(var(--floor) - var(--seat) * 0.1683);
+  width: calc(var(--seat) * 1.2);
+  height: calc(var(--seat) * 1.2376);
 }
 /* Podiums: a lit disc under your fighter and under every seat, all on the
    same floor line, tinted by the fighter's element (as in the hub redesign
@@ -964,7 +1006,8 @@
 }
 /* A member reconnecting: their place is kept, drawn faded. */
 .lobby-member.is-away .lobby-member-art,
-.lobby-fighter.is-away .lobby-fighter-art {
+.lobby-fighter.is-away .lobby-fighter-art,
+.is-away > .stage-scene-place {
   opacity: 0.5;
   filter: grayscale(0.6);
 }
