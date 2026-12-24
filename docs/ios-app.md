@@ -357,7 +357,8 @@ about new builds.
 
 ## TestFlight and the App Store
 
-**Live since 21 Dec 2026:** version 1.0, built from `1957671`, at
+**Live:** version 1.1 since [LIVE DATE], built from `cfb6c90` (1.0 since 21 Dec
+2026, from `1957671`), at
 https://apps.apple.com/app/id6834571864 (`APP_STORE_URL` in
 `apps/server/src/app-store.ts`). Players on an iPhone or iPad are sent there
 by the website ([website.md](website.md), "The iPhone and iPad app") and,

@@ -1,8 +1,10 @@
 # The Founder pack
 
-A real-money supporter pack (owner, 15 Dec 2026). **It is off until the owner
-turns it on**: nothing is sold, and no player sees it, until the steps below
-are done and `FOUNDER_PACK_ENABLED=on` is set on Render.
+A real-money supporter pack (owner, 15 Dec 2026). **On sale in the
+iPhone and iPad app since version 1.1** ([LIVE DATE]): Apple approved the pack
+and the version together on 24 Dec 2026, and `FOUNDER_PACK_ENABLED` is `on` on
+Render since 1:31 AM PT that day. The website, the browser game and the
+Android app sell none.
 
 | What         | Value                                                                  |
 | ------------ | ---------------------------------------------------------------------- |
@@ -10,7 +12,7 @@ are done and `FOUNDER_PACK_ENABLED=on` is set on Render.
 | Type         | Non-consumable, once per account                                       |
 | Product id   | `com.litojace.elementarena.founder` (the same in both stores)          |
 | Contents     | 6,000 coins, the Founder frame, the Founder aura, the "Founder" title  |
-| Where to buy | The iPhone app and the Android app. The website and the PWA sell none. |
+| Where to buy | The iPhone and iPad app. The Android app, the website and the PWA: no. |
 
 The numbers and ids live in one place, `packages/shared/src/founder-pack.ts`
 (`FOUNDER_PACK`); the migration, the server and the Shop read them from
@@ -19,13 +21,7 @@ there. The frame, aura and title art belong to the Founder cosmetics design
 `founder-frame`, `founder-aura` and the title `Founder` are agreed with that
 session (15 Dec); the owner picked frame A and aura A ("Keystone") and the
 title name "Founder". Each piece in the card opens the item preview
-(`apps/client/src/iap/founder-preview.ts`): the title now, the frame and aura
-once that PR registers their art in `REWARD_ITEMS`.
-
-> **Do not turn it on until the Founder design PR merges.** The frame and
-> aura have no art until then (the card lists them with placeholder icons,
-> and their previews are off), and the title's colour is set by that PR's
-> migration. Agreed with the LEAD, 15 Dec.
+(`apps/client/src/iap/founder-preview.ts`).
 
 ## How it works
 
@@ -230,14 +226,16 @@ be made (`npx cap add android`) before any of this is used.
 | `GOOGLE_PLAY_SERVICE_ACCOUNT` | the service account's JSON key (or base64 of it) |
 | `SUPABASE_SERVICE_ROLE_KEY`   | already set                                      |
 
-Turn `FOUNDER_PACK_ENABLED` on **last**, right before 1.1 is submitted to
-Apple (step 4 of "Apple", above): after the Founder design PR has
-merged, and once a sandbox purchase has gone through end to end. Receipts are honoured while it is off (a player who
-paid always gets the pack), so it can be turned off again at any time.
+`FOUNDER_PACK_ENABLED` is the owner's to switch. Keep it on while Apple reviews
+a version, or the reviewer finds no card. Off hides the pack at once; receipts
+are still honoured (a player who paid always gets the pack).
 
-## Before turning it on
+## Checks before it went on sale
 
-Check each of these, in order, and write down who checked and when:
+A tick has a record behind it. An open box means that no session has one, not
+that the check failed: on 24 Dec 2026, about 2:10 AM PT, the owner tried 1.0
+and 1.1 with the pack on and said that everything works, without going item by
+item.
 
 - [ ] **The founder objects exist in production.** The migration was
       applied by Render's deploy itself (`preDeployCommand` in
@@ -266,12 +264,10 @@ Check each of these, in order, and write down who checked and when:
       any is missing, don't turn the pack on: the fix goes through a new
       migration in a PR, never by hand on production.
 
-- [ ] The Founder design PR (#1342) has merged: the frame and aura art,
+- [x] The Founder design PR (#1342) has merged: the frame and aura art,
       and the title's colour.
 - [ ] Every step in "What the owner must do" above is done.
 - [ ] The sandbox checklist below passes end to end.
-
-Then set `FOUNDER_PACK_ENABLED=on` on Render.
 
 ## Store text (draft, English, for the owner to approve)
 
@@ -285,14 +281,15 @@ before it is entered.
 - **Google description**: `Back TussleTails early: 6,000 coins plus the
 Founder frame, the Founder aura and the Founder title. One per account.`
 
-## Testing checklist (sandbox, before turning it on)
+## Testing checklist (sandbox)
 
 - [ ] Sandbox purchase on an iPhone build: coins +6,000, frame, aura and
       title owned, ledger `iap-founder`, the transaction finished.
 - [ ] Send the same receipt again: `duplicate: true`, nothing added.
-- [ ] Buy again with the same Apple ID while signed in to another game
+- [x] Buy again with the same Apple ID while signed in to another game
       account: no coins, a 409, the card says the pack belongs to another
-      game account, and the `arena-iap` log line has `"otherAccount":true`.
+      game account, and the `arena-iap` log line has `"otherAccount":true`
+      (the server's log, 24 Dec 2026, 1:43 AM PT).
 - [ ] **To buy the pack again in the sandbox**, a store account that
       already owns it gets the old purchase back, with no new purchase.
       Use a new sandbox tester, or clear the tester's purchase history in
@@ -317,11 +314,10 @@ Founder frame, the Founder aura and the Founder title. One per account.`
 
 ## Not checked (chưa kiểm)
 
-- The plugin `@capgo/native-purchases` 8.11.2 on a real iPhone or Android
-  device; the iOS build with it (`CapApp-SPM/Package.swift` was updated by
-  `npx cap update ios`, not built in Xcode here).
+- A real purchase (Production): only sandbox receipts have reached the server
+  so far. `APPLE_APP_APPLE_ID` is used for real ones alone; the owner
+  confirmed it on Render on 24 Dec 2026.
+- The plugin `@capgo/native-purchases` 8.11.2 on a real Android device.
 - Google's purchases.products.get / acknowledge / voidedpurchases calls
   against the real API (tested only against a stand-in).
-- Apple's real signed payloads (tested with a forged one being refused, and
-  with stand-ins for the rest).
 - Google Play's fee-tier menu names.
