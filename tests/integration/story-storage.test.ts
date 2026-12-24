@@ -11,6 +11,10 @@ import {
   type StoryStageReceipt,
   type StoryStageRecorded,
 } from "../../packages/shared/src/story/rewards";
+import {
+  chapterStamps,
+  stampRefs,
+} from "../../packages/shared/src/story/stamps";
 import { storyProgressSchema } from "../../packages/shared/src/story/progress";
 import type {
   StoryChapter,
@@ -634,6 +638,46 @@ it("shows each player only their own progress", async () => {
   expect(mine.stages.map((s) => s.id)).toEqual(["c1-t1", "c1-t2"]);
   expect((await state(bo)).stages).toHaveLength(c1.stages.length);
   expect(mine.claims.every((c) => !c.startsWith("chest:"))).toBe(true);
+});
+
+it("tells the game server a player's claims, for them and their friends only", async () => {
+  const claimed = async (viewer: string, player: string, refs: string[]) => {
+    await asServer();
+    try {
+      return await one<string[]>(
+        "select public.arena_story_claimed($1,$2,$3) as v",
+        [viewer, player, refs],
+      );
+    } finally {
+      await db.exec("reset role");
+    }
+  };
+  // Bo has the Keeper and every star; only what was asked about comes back.
+  const refs = stampRefs([c1]);
+  expect(refs).toEqual(["stage:c1-t8", "chest:c1:24"]);
+  const mine = await claimed(bo, bo, [...refs, "stage:c9-t9"]);
+  expect(chapterStamps(mine, [c1])).toEqual([{ order: 1, gold: true }]);
+  expect(await claimed(ana, ana, refs)).toEqual([]);
+
+  await expect(claimed(ana, bo, refs)).rejects.toThrow(/Only friends/);
+  await db.exec(
+    `insert into public.arena_friendships(a,b) values(least('${ana}'::uuid,'${bo}'::uuid),greatest('${ana}'::uuid,'${bo}'::uuid))`,
+  );
+  expect(await claimed(ana, bo, refs)).toEqual(mine);
+  await db.exec(
+    `update public.arena_profiles set suspended=true where id='${bo}'`,
+  );
+  await expect(claimed(ana, bo, refs)).rejects.toThrow(/Only friends/);
+  await db.exec(
+    `update public.arena_profiles set suspended=false where id='${bo}';delete from public.arena_friendships`,
+  );
+
+  // No player can call it, not even about themselves.
+  await as(bo);
+  await expect(
+    db.query("select public.arena_story_claimed($1,$1,$2)", [bo, refs]),
+  ).rejects.toThrow(/permission denied/);
+  await db.exec("reset role");
 });
 
 it("goes with the account when the player deletes it", async () => {

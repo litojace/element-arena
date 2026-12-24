@@ -77,6 +77,9 @@ const lines: Lines<typeof storymap> = {
   "storymap.book.stamp.todo": "Vence al Guardián para sellar esta página",
   "storymap.book.stamp.todoFinale":
     "Termina la historia para sellar esta página",
+  "storymap.stamp.list": "Sellos de la historia",
+  "storymap.stamp.earned": "{region}: Guardián vencido",
+  "storymap.stamp.gold": "{region}: todas las estrellas",
   "storymap.book.chests": "Cofres de estrellas",
   "storymap.book.chest": "{n} estrellas",
   "storymap.book.chest.got": "Abierto",

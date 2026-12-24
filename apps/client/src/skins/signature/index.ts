@@ -17,6 +17,7 @@ import { FIREWORKS } from "./fireworks";
 import { FLOWER_BUD } from "./flower-bud";
 import { FLOWER_SHOWER } from "./flower-shower";
 import { GIFT_BOX } from "./gift-box";
+import { HIGH_FIVE } from "./high-five";
 import { LEVEL_UP } from "./level-up";
 import { METEOR } from "./meteor";
 import { NOVA } from "./nova";
@@ -111,6 +112,7 @@ export const SIGNATURE_VICTORIES: Record<string, DrawnVictory> = {
   "disco-victory": DISCO,
   "retro-victory": LEVEL_UP,
   "winter-victory": SNOW_GLOBE,
+  "high-five-finale": HIGH_FIVE,
   "candy-victory": CAKE,
   "seaside-victory": SEA_SUNSET,
 };

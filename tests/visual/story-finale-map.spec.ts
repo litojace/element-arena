@@ -39,7 +39,7 @@ for (const { id: lang } of LOCALES)
       "???",
     );
     await expect(page.locator(".wm-stamp")).toHaveText("?");
-    await expect(page.locator(".wm-stamp")).not.toHaveClass(/is-got/);
+    await expect(page.locator(".wm-stamp")).toHaveClass(/is-empty/);
     // It has no Keeper to beat.
     await expect(page.locator(".wm-stamp + .wm-line")).toHaveText(
       MESSAGES[lang]["storymap.book.stamp.todoFinale"],
@@ -113,7 +113,7 @@ for (const { id: lang } of LOCALES)
     await expect(page.locator(".wm-book-page > .wm-card-title")).toHaveText(
       words["story.finale.title"],
     );
-    await expect(page.locator(".wm-stamp.is-got")).toHaveText(
+    await expect(page.locator(".wm-stamp.is-gold")).toHaveText(
       words["storymap.note.1"],
     );
     await expect(page.locator(".wm-comics li > span")).toHaveText(

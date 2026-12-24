@@ -47,13 +47,81 @@ interface Seen {
   invite: number;
   line?: number;
 }
+/**
+ * One going or coming back of the menu or INVITE, read from its parts'
+ * transitions the moment the layer's class changes: how long each fades,
+ * from what to what, and how solid it is held at the fade's middle. A part
+ * with no fade (it would blink) is undefined.
+ *
+ * Read from the transitions, not from the frames: on a slow renderer one
+ * frame outlasts the 0.2 s fade, and the frames show only whole and gone
+ * (main's full run 51597691644, 24 Dec: with the CPU slowed eight times
+ * the menu read 1.00 then 0.02 a frame later, its transition running all
+ * the while).
+ */
+interface Fade {
+  what: "menu" | "invite";
+  away: boolean;
+  parts: ({ ms: number; from: number; to: number; half: number } | undefined)[];
+}
 /** Tap the fighter so it plays `move`, watching the stage every frame. */
 const poke = (page: Page, move: "wave" | "victory" | "basic") =>
   page.evaluate((move) => {
     const layer = document.querySelector<HTMLElement>(".lobby-layer")!,
       shown = (el: Element, pseudo?: string) =>
         Number(getComputedStyle(el, pseudo).opacity),
-      seen: Seen[] = ((window as any).__seen = []),
+      fades: Fade[] = ((window as any).__fades = []),
+      parts: Record<Fade["what"], [Element, string?][]> = {
+        // One thing: the buttons, the slab and its cream edge.
+        menu: [
+          [layer.querySelector(".lobby-rail")!],
+          [layer, "::after"],
+          [layer.querySelector(".lobby-backdrop")!, "::after"],
+        ],
+        invite: [[layer.querySelector("#lobby-invite")!]],
+      },
+      isAway = (what: Fade["what"]) =>
+        layer.classList.contains(`is-${what}-aside`),
+      was = { menu: isAway("menu"), invite: isAway("invite") },
+      fadeOf = ([el, pseudo]: [Element, string?]) => {
+        // Reading the style starts the transition the new class asks for.
+        shown(el, pseudo);
+        const fade = el.getAnimations({ subtree: true }).find((a) => {
+          const effect = a.effect as KeyframeEffect | null;
+          return (
+            a instanceof CSSTransition &&
+            a.transitionProperty === "opacity" &&
+            effect?.target === el &&
+            (effect.pseudoElement ?? undefined) === pseudo
+          );
+        });
+        if (!fade) return undefined;
+        const effect = fade.effect as KeyframeEffect,
+          frames = effect.getKeyframes(),
+          ms = Number(effect.getTiming().duration);
+        // Held at its middle to look at, then played from its start.
+        fade.pause();
+        fade.currentTime = ms / 2;
+        const half = shown(el, pseudo);
+        fade.currentTime = 0;
+        fade.play();
+        return {
+          ms,
+          from: Number(frames[0].opacity),
+          to: Number(frames.at(-1)!.opacity),
+          half,
+        };
+      };
+    (window as any).__fadeWatch?.disconnect();
+    ((window as any).__fadeWatch = new MutationObserver(() => {
+      for (const what of ["menu", "invite"] as const) {
+        const away = isAway(what);
+        if (away === was[what]) continue;
+        was[what] = away;
+        fades.push({ what, away, parts: parts[what].map(fadeOf) });
+      }
+    })).observe(layer, { attributes: true, attributeFilter: ["class"] });
+    const seen: Seen[] = ((window as any).__seen = []),
       bubble = document.getElementById("lobby-emote-bubble")!,
       start = performance.now(),
       watch = () => {
@@ -89,12 +157,27 @@ const opacityOf = (page: Page, selector: string) =>
   );
 const menuOpacity = (page: Page) => opacityOf(page, ".lobby-rail"),
   inviteOpacity = (page: Page) => opacityOf(page, "#lobby-invite");
-/** Whole, faded away once, and whole again at the end. */
-const fadedOnce = (opacity: number[]) => {
-  expect(opacity.some((o) => o > 0.05 && o < 0.95)).toBe(true);
-  const turns = opacity.filter((o, i) => i && o > 0 !== opacity[i - 1] > 0);
-  expect(turns.length).toBeLessThanOrEqual(2);
-  expect(opacity.at(-1)).toBe(1);
+const stageFades = (page: Page): Promise<Fade[]> =>
+  page.evaluate(() => (window as any).__fades);
+/** Went once and came back once, every part of it fading as one. */
+const fadedOnce = (fades: Fade[], what: Fade["what"]) => {
+  const mine = fades.filter((fade) => fade.what === what);
+  expect(mine.map(({ away }) => away)).toEqual([true, false]);
+  for (const { away, parts } of mine) {
+    for (const part of parts) {
+      expect(
+        part,
+        `${what} ${away ? "goes" : "comes back"} with no fade`,
+      ).toBeDefined();
+      expect([part!.from, part!.to]).toEqual(away ? [1, 0] : [0, 1]);
+      // 0.2 s out, 0.3 s back (lobby-stage-aside.css): never a blink.
+      expect(part!.ms).toBeGreaterThanOrEqual(150);
+      expect(part!.half).toBeGreaterThan(0.05);
+      expect(part!.half).toBeLessThan(0.95);
+      expect(part!.ms).toBe(parts[0]!.ms);
+      expect(Math.abs(part!.half - parts[0]!.half)).toBeLessThan(0.02);
+    }
+  }
 };
 
 for (const [size, viewport] of [
@@ -109,17 +192,20 @@ for (const [size, viewport] of [
     await expect.poll(() => menuOpacity(page)).toBe(0);
     expect(await inviteOpacity(page)).toBe(0);
     await snap(page, info, `lobby-stage-aside-${size}`);
-    await page.waitForTimeout(4100);
-    const seen = await stageSeen(page);
-    // One thing: the buttons, the slab and its cream edge.
+    // Whole again at the end.
+    await expect.poll(() => menuOpacity(page), { timeout: 10_000 }).toBe(1);
+    await expect.poll(() => inviteOpacity(page), { timeout: 10_000 }).toBe(1);
+    // One thing in every frame seen: the buttons, the slab and its cream
+    // edge.
     for (const {
       menu: [rail, slab, edge],
-    } of seen) {
+    } of await stageSeen(page)) {
       expect(Math.abs(rail - slab)).toBeLessThan(0.02);
       expect(Math.abs(rail - edge)).toBeLessThan(0.02);
     }
-    fadedOnce(seen.map(({ menu: [rail] }) => rail));
-    fadedOnce(seen.map(({ invite }) => invite));
+    const fades = await stageFades(page);
+    fadedOnce(fades, "menu");
+    fadedOnce(fades, "invite");
     await page.context().close();
   });
 
@@ -229,21 +315,25 @@ test("in a party, the menu and INVITE make way for the leader's effect your tap 
   await page.context().close();
 });
 
-test("a friend's entrance as they join leaves the menu and INVITE", async ({
+test("INVITE makes way for a friend's entrance as they join, the menu stays", async ({
   browser,
-}) => {
+}, info) => {
   const page = await lobbyWearing(browser, PHONE, {});
-  await joinParty(page, ME);
-  await expect(page.locator("#lobby-slot-0 .lobby-member-art")).toHaveAttribute(
-    "data-rig-state",
-    "wave",
-    { timeout: 40_000 },
-  );
   // By their classes: INVITE itself pops in at the row's new end.
-  for (let i = 0; i < 20; i++) {
-    await expect(page.locator(".lobby-layer")).not.toHaveClass(/is-\w+-aside/);
-    await page.waitForTimeout(100);
-  }
+  const layer = page.locator(".lobby-layer");
+  await layer.evaluate((el) => {
+    const went: string[] = ((window as any).__went = []);
+    new MutationObserver(() => {
+      if (el.classList.contains("is-menu-aside")) went.push("menu");
+    }).observe(el, { attributes: true, attributeFilter: ["class"] });
+  });
+  await joinParty(page, ME);
+  await expect(layer).toHaveClass(/is-invite-aside/, { timeout: 40_000 });
+  await expect.poll(() => inviteOpacity(page)).toBe(0);
+  await snap(page, info, "lobby-stage-aside-join");
+  await expect(layer).not.toHaveClass(/is-invite-aside/, { timeout: 10_000 });
+  await expect.poll(() => inviteOpacity(page)).toBe(1);
+  expect(await page.evaluate(() => (window as any).__went)).toEqual([]);
   await page.context().close();
 });
 
@@ -306,11 +396,7 @@ const inkOver = (page: Page) =>
     };
     /** Over the stage: the fighter's canvas and its scene's (scene-canvas.ts). */
     const inkIn = (...area: [number, (y: number) => number, number, number]) =>
-      [
-        ...document.querySelectorAll<HTMLCanvasElement>(
-          "#lobby-fighter-art > canvas",
-        ),
-      ]
+      [...document.querySelectorAll<HTMLCanvasElement>("#lobby-fighter canvas")]
         .filter((canvas) => canvas.width > 0)
         .map((canvas) => inkOf(canvas, ...area))
         .reduce(

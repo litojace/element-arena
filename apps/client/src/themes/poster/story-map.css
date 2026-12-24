@@ -868,11 +868,7 @@
     font-size: calc(18px * var(--text-scale, 1));
   }
   :root[data-ui="poster"] .wm-stamp {
-    width: 96px;
-    height: 96px;
-  }
-  :root[data-ui="poster"] .wm-stamp b {
-    font-size: calc(30px * var(--text-scale, 1));
+    --stamp: 96px;
   }
 }
 

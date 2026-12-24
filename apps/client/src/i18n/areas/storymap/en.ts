@@ -85,6 +85,10 @@ export const storymap = {
   "storymap.book.stamp.todo": "Beat the Keeper to stamp this page",
   // The finale has no Keeper to beat.
   "storymap.book.stamp.todoFinale": "Finish the story to stamp this page",
+  // The stamps on a player's card (story/chapter-stamp.ts), read aloud.
+  "storymap.stamp.list": "Story stamps",
+  "storymap.stamp.earned": "{region}: Keeper beaten",
+  "storymap.stamp.gold": "{region}: every star",
   "storymap.book.chests": "Star chests",
   "storymap.book.chest": "{n} stars",
   "storymap.book.chest.got": "Opened",

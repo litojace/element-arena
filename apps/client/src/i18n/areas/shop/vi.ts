@@ -1278,6 +1278,18 @@ const lines: Lines<typeof shop> = {
   "shop.reward.octave-entrance": "Ra sân Quãng Tám",
   "shop.reward.octave-entrance.text":
     "Tám gốc cây trồi lên như bậc thang, một hạt giống nhảy lên từng nốt, và gốc cuối nảy mầm. Xong Cốt truyện là được nó dạo nhạc đón ra sân",
+  // Won with friends (docs/party-wins.md).
+  "shop.reward.besties-frame": "Khung Đôi Bạn Thân",
+  "shop.reward.besties-frame.text":
+    "Một chiếc vòng tay, hai người bạn thân. Thắng cùng bạn bè trong 7 ngày khác nhau là của bạn",
+  "shop.reward.high-five-finale": "Đập Tay Ăn Mừng",
+  "shop.reward.high-five-finale.text":
+    "Hai bàn chân bự đập nhau ngay bên cạnh bạn. Thắng cùng bạn bè trong 15 ngày khác nhau là của bạn",
+  "shop.title.better-together": "Có Nhau Mới Vui",
+  "shop.title.squad-goals": "Hội Bạn Thân",
+  "shop.title.partners-in-climb": "Cùng Nhau Leo Tháp",
+  "shop.title.dream-team": "Đội Hình Trong Mơ",
+  "shop.title.inseparable": "Như Hình Với Bóng",
   "shop.title.weekend-champion": "Vua Cuối Tuần",
   "shop.title.newbie": "Tân Binh",
   "shop.title.pupil": "Học Trò",

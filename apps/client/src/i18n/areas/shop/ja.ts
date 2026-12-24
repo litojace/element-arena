@@ -1246,6 +1246,18 @@ const lines: Lines<typeof shop> = {
   "shop.reward.octave-entrance": "オクターブ登場",
   "shop.reward.octave-entrance.text":
     "八つの切り株が階段みたいにせり上がり、種が一音ずつ跳ねて、最後のひとつで芽を出す。ストーリーをクリアすると、音楽つきで登場できるよ",
+  // Won with friends (docs/party-wins.md).
+  "shop.reward.besties-frame": "親友フレーム",
+  "shop.reward.besties-frame.text":
+    "ひとつのブレスレット、ふたりの親友。別々の7日にフレンドと勝つともらえるよ",
+  "shop.reward.high-five-finale": "ハイタッチ",
+  "shop.reward.high-five-finale.text":
+    "となりで大きな手と手がパチン。別々の15日にフレンドと勝つともらえるよ",
+  "shop.title.better-together": "いっしょが一番",
+  "shop.title.squad-goals": "最高の仲間",
+  "shop.title.partners-in-climb": "登頂パートナー",
+  "shop.title.dream-team": "ドリームチーム",
+  "shop.title.inseparable": "いつもいっしょ",
   "shop.title.weekend-champion": "週末チャンピオン",
   "shop.title.newbie": "ルーキー",
   "shop.title.pupil": "見習い",

@@ -44,8 +44,10 @@ const pagesAfter = (comic: Comic, reply?: string) => {
     .map((p) => p.id);
 };
 
-/** What one test reads at most: about a minute and a half on the cloud container. */
-const PAGES_A_TEST = 40;
+/** What one test reads at most. CI takes 4 to 6 s a page on a quick runner
+ *  (a desktop's the longest) and half again on a slow one: 40 ran out of the
+ *  test's time. */
+const PAGES_A_TEST = 20;
 const readings = (comic: Comic) =>
   answers(comic).reduce((n, reply) => n + pagesAfter(comic, reply).length, 0);
 /** A chapter's comics in order, cut into tests of about that many pages. */

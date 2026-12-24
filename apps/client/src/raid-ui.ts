@@ -35,6 +35,7 @@ import "./screens/raid-cards.css";
 import "./screens/raid-rites.css";
 import { paintRaidParty } from "./raid-party";
 import { raidContributions } from "./raid-presentation";
+import { partyWinNote } from "./party/party-win-note";
 import { paintRaidHud, raidHudView } from "./raid-hud";
 import { paintFloorHud, showsFloorHud } from "./story/floor/floor-hud";
 import { watchCallout } from "./battle/callout-cover";
@@ -313,7 +314,9 @@ export function renderRaidUI(
         : r.rewardStatus === "saved"
           ? t(`raid.result.savedStats.${r.boss}`)
           : "";
-    body = `<div class="rc-summary"><span class="rc-art" aria-hidden="true"><svg viewBox="-65 -65 130 115">${raidGuideBossFor(r.boss)}</svg></span><div class="rc-stats"><span class="rc-stat"><b class="ui-num">${time(r.elapsed)}</b><small>${escape(r.result === "victory" ? t("raid.result.clearTime") : t("raid.result.survived"))}</small></span><span class="rc-stat"><b class="ui-num">${r.revives}</b><small>${escape(t("raid.result.revives"))}</small></span><span class="rc-stat"><b class="ui-num">${r.downs}</b><small>${escape(t("raid.result.downs"))}</small></span></div></div>${raidContributions(state, me.id)}${saved ? `<p class="rc-save${r.rewardStatus === "saved" ? " is-saved" : r.rewardStatus === "unavailable" ? " is-error" : ""}" role="status">${escape(saved)}</p>` : ""}${r.result === "victory" ? "" : `<p class="rc-tip">${escape(defeatTip(state))}</p>`}${!heroes.every((p) => p.connected) ? `<p class="rc-tip">${escape(t("raid.result.disconnected"))}</p>` : ""}`;
+    // What the win paid with friends comes first: under the scoreboard it
+    // waited below a phone's fold.
+    body = `${partyWinNote(r.partyWin?.[me.id])}<div class="rc-summary"><span class="rc-art" aria-hidden="true"><svg viewBox="-65 -65 130 115">${raidGuideBossFor(r.boss)}</svg></span><div class="rc-stats"><span class="rc-stat"><b class="ui-num">${time(r.elapsed)}</b><small>${escape(r.result === "victory" ? t("raid.result.clearTime") : t("raid.result.survived"))}</small></span><span class="rc-stat"><b class="ui-num">${r.revives}</b><small>${escape(t("raid.result.revives"))}</small></span><span class="rc-stat"><b class="ui-num">${r.downs}</b><small>${escape(t("raid.result.downs"))}</small></span></div></div>${raidContributions(state, me.id)}${saved ? `<p class="rc-save${r.rewardStatus === "saved" ? " is-saved" : r.rewardStatus === "unavailable" ? " is-error" : ""}" role="status">${escape(saved)}</p>` : ""}${r.result === "victory" ? "" : `<p class="rc-tip">${escape(defeatTip(state))}</p>`}${!heroes.every((p) => p.connected) ? `<p class="rc-tip">${escape(t("raid.result.disconnected"))}</p>` : ""}`;
   }
   if (state.phase === "finished" && !spire)
     body += resultXp(

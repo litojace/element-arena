@@ -18,6 +18,7 @@ import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
 import { expectMarksWhole } from "./marks-cut";
 import { bubbleOverProblems } from "./comic-bubble-over";
 import { bubbleProblems } from "./comic-bubble-problems";
+import { bubbleProblemsAtOtherWidths } from "./comic-bubble-widths";
 import { feetProblems } from "./comic-feet";
 import { hiddenOnTheWay } from "./comic-on-the-way";
 import { readingOrderProblems } from "./comic-reading-order";
@@ -594,6 +595,12 @@ export async function checkEveryPage(
     expect.soft(await pageProblems(page, size), `${name} ${id}`).toEqual([]);
     await expectMarksWhole(page, `${name}-${id}`);
     if (info) await snap(page, info, `${name}-${id}`);
+    // (On a desktop a bubble has room to spare, and there this would take
+    // CI 2.5 to 4.5 s a page.)
+    if (size.phone)
+      expect(await bubbleProblemsAtOtherWidths(page), `${name} ${id}`).toEqual(
+        [],
+      );
     // Its cast plays live: a panel whose rigs can't start keeps its stills,
     // and only the page's console says so. (A memory and a photo are their
     // stills: comic-stage.ts, play.)

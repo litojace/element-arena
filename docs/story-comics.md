@@ -238,6 +238,12 @@ and on an island phone and a desktop (`tests/visual/story-comics-every.spec.ts`)
 words whole and inside their paper, each tail at its own speaker and across no other tail, no face
 under a bubble, a tail or a name (`tests/visual/comic-bubble-problems.ts`
 measures them from what is drawn), and the two rules above.
+On the phones every page's bubbles are placed again with the letters 2%
+narrower and 2% wider (`tests/visual/comic-bubble-widths.ts`): a line's width
+is its browser's to say, and one that rounds letters to whole pixels (CI's)
+sent a bubble's tail over Pangrove's sprout. A page that fails with "letters
+0.98 times as wide" needs its bubble's `left`, `right` or `top` moved to where
+it has room.
 A new comic needs no test of its own for that. Every kind of bubble, how it
 comes in and goes, and Reduce motion are in
 `tests/visual/story-comic-bubbles.spec.ts`.

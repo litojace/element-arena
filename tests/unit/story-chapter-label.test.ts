@@ -8,7 +8,6 @@ import {
   noteOf,
   regionName,
 } from "../../apps/client/src/story/world/region-words";
-import { stampMarkup } from "../../apps/client/src/story/world/stamp";
 import {
   chapterLabel,
   chapterName,
@@ -44,13 +43,6 @@ it("keeps the finale's name and note to itself until it is won", () => {
     regionName(1),
     noteOf(1),
   ]);
-});
-
-it("stamps the finale's DO on a colour of its own", () => {
-  const stamp = (chapter: { order: number; keeper: string | null }) =>
-    stampMarkup({ ...chapter, got: true, color: "green" });
-  expect(stamp(FINALE_CHAPTER)).toContain("wm-stamp is-got is-finale");
-  expect(stamp(STORY_CHAPTERS[0]!)).not.toContain("is-finale");
 });
 
 it.each(LOCALES)("gives the finale one name on every line ($id)", ({ id }) => {

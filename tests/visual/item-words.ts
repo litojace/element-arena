@@ -27,9 +27,24 @@ export interface ItemWords {
   text: string;
 }
 
-/** Each item's words in a language. */
+/**
+ * Each item's words in a language. The names are worded in this process
+ * (the test's, not the page's), whose language is put back to English
+ * after: the suite runs one worker, and a spec after this one that reads a
+ * line here (a quip's `text`) got it in the last language asked for while
+ * its English page said the English one (the issue #1673, 24 Dec).
+ */
 export function itemWords(lang: Locale): ItemWords[] {
   useLanguage(MESSAGES[lang]);
+  try {
+    return wordsNow();
+  } finally {
+    useLanguage(MESSAGES.en);
+  }
+}
+
+/** Each item's words in this process's language now. */
+function wordsNow(): ItemWords[] {
   return [
     ...CHAMPION_SKINS.map((s) => ({
       id: s.id,

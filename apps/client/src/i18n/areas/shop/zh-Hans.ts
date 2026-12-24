@@ -1160,6 +1160,18 @@ const lines: Lines<typeof shop> = {
   "shop.reward.octave-entrance": "八度登场",
   "shop.reward.octave-entrance.text":
     "八个树桩像台阶一样升起，一颗种子一个音一个音往上蹦，最后一个发了芽。通关剧情，它就奏乐送你登场",
+  // Won with friends (docs/party-wins.md).
+  "shop.reward.besties-frame": "死党头像框",
+  "shop.reward.besties-frame.text":
+    "一条手绳，两个死党。在 7 个不同的日子和好友获胜就归你",
+  "shop.reward.high-five-finale": "击掌庆祝",
+  "shop.reward.high-five-finale.text":
+    "两只大爪子在你身边击掌。在 15 个不同的日子和好友获胜就归你",
+  "shop.title.better-together": "有你更好玩",
+  "shop.title.squad-goals": "神仙队友",
+  "shop.title.partners-in-climb": "登塔搭档",
+  "shop.title.dream-team": "梦之队",
+  "shop.title.inseparable": "形影不离",
   "shop.title.weekend-champion": "周末冠军",
   "shop.title.newbie": "新手",
   "shop.title.pupil": "学徒",

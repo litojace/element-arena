@@ -60,7 +60,8 @@ import {
   savePracticePrefs,
 } from "../practice-panel";
 import { prismCourt } from "../prismatail-controls";
-import { showRewardReveal, takeNewRewards } from "../reward-reveal";
+import { queueRewardReveal, takeNewRewards } from "../reward-reveal";
+import { showPartyPrizes } from "../party/party-prizes";
 import { roundLabel } from "../round-label";
 import { skillName, skillTitle } from "../skill-words";
 import { showEighthButton } from "../story/floor/eighth-button";
@@ -543,7 +544,7 @@ export function renderBattle() {
           const champion = me.character;
           setTimeout(
             () =>
-              void showRewardReveal(fresh, champion, document.body, (r) =>
+              void queueRewardReveal(fresh, champion, document.body, (r) =>
                 accountsUI().wearLook(r.slot as RaidSlot, r.id),
               ),
             1800,
@@ -559,6 +560,10 @@ export function renderBattle() {
         auto: soloBriefing === state.code,
       },
     );
+    if (state.phase === "finished")
+      showPartyPrizes(state.raid.partyWin?.[myId], me.character, (r) =>
+        accountsUI().wearLook(r.slot as RaidSlot, r.id),
+      );
     // A confirmed solo start: ready on its own once the arena is in.
     if (
       soloBriefing &&
