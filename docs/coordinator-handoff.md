@@ -41,6 +41,7 @@ These are settled; don't reopen them without the owner.
   Slices A–D are merged (#689, #680, #694, #698), plus indicators (#683).
   Mode colours were skipped. Left for later: low HP in battle, the Plaza
   fish rarity palette, and result reward tiles.
+
 - **Button rule** (now in CLAUDE.md, #686): a button fits its words, and
   buttons side by side or in one panel share one size and one edge.
 - **Lobby rail** keeps G's ink slab and the gold block on the open screen.
@@ -87,14 +88,15 @@ These are settled; don't reopen them without the owner.
 
   The phone session also listed W05, I06, F04, C05, C03 and the Controls
   dialog.
+
 - **iOS touch latency (closed 4 Dec):** with #702, iOS
   `eventToHandlerP95` reads ~32 ms (was ~0.7 s), within Android's range: the
   wait was WebKit's stale stamps, not the game. Numbers in
   `docs/network-performance.md`, section 19.
 - **Open beta ended (8 Dec 2026):** the BETA mark, the Settings row, the
   website sticker and Support's "Open beta" section are gone
-  (`docs/open-beta.md`). The iPhone TestFlight beta stays until the App
-  Store listing is live.
+  (`docs/open-beta.md`). The iPhone app left TestFlight for the App Store
+  on 21 Dec 2026 (docs/website.md, "The iPhone and iPad app").
 
 ## Lessons from 28 Nov
 

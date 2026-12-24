@@ -21,10 +21,13 @@ import {
   skinSuffix,
 } from "../../apps/client/src/animation/assets";
 import {
+  DRAWN_ENTRANCES,
   drawCollectionAura,
   drawCollectionVictory,
   playCollectionEntrance,
 } from "../../apps/client/src/skins/collection-fx";
+import { SIGNATURE_ENTRANCES } from "../../apps/client/src/skins/signature";
+import { recorder } from "./fx-recorder";
 
 const ids = Object.keys(CHARACTERS) as CharacterId[];
 const DIRS = ["down", "up", "left", "right"] as const;
@@ -344,7 +347,12 @@ describe("collection pieces", () => {
         expect(playCollectionEntrance(emit, item.id, 0, 0, 1), item.id).toBe(
           true,
         );
-        expect(emitted.length).toBeGreaterThan(0);
+        // Particles, or a scene that draws itself (docs/signature-effects.md).
+        const own = recorder(),
+          scene = SIGNATURE_ENTRANCES[item.id];
+        const sheet = own.g as unknown as Parameters<typeof scene.draw>[0];
+        scene?.draw(sheet, 0, 0, 1, scene.still);
+        expect(emitted.length + own.calls.length).toBeGreaterThan(0);
       }
       if (item.slot === "victory")
         expect(
@@ -375,7 +383,7 @@ describe("raid cosmetics", () => {
   const css = readFileSync("apps/client/src/style.css", "utf8");
   const bossFrames = readFileSync("apps/client/src/boss-frames.css", "utf8");
   /** Grumblecrag's originals are drawn by the rig and main.ts directly. */
-  const special = ["mountain-aura", "mountainborn", "rockslide-flex"];
+  const special = ["mountain-aura", "rockslide-flex"];
   it("every raid reward in an appearance slot is drawn somewhere", async () => {
     const { RAID_REWARDS } = await import("../../packages/shared/src/raid");
     for (const r of RAID_REWARDS) {
@@ -388,7 +396,9 @@ describe("raid cosmetics", () => {
         expect(drawCollectionAura(g, r.id, 0, 0, 1000, false), r.id).toBe(true);
       if (r.slot === "entrance") {
         expect(playCollectionEntrance(emit, r.id, 0, 0, 1), r.id).toBe(true);
-        expect(emitted.length).toBeGreaterThan(0);
+        // Drawn whole: no shared burst on top of it.
+        expect(DRAWN_ENTRANCES[r.id], r.id).toBeTruthy();
+        expect(emitted, r.id).toEqual([]);
       }
       if (r.slot === "victory")
         expect(
@@ -407,15 +417,17 @@ describe("raid cosmetics", () => {
           ),
           r.id,
         ).toBe(true);
-      // Boss frames are drawn as their own SVG ring and ornament (picture
-      // files in src/frames/, scripts/frame-files.mjs).
+      // Boss frames draw a ring of their own SVG pictures at every star level
+      // (scripts/boss-frames/; the files: scripts/frame-files.mjs).
       if (r.slot === "frame") {
-        expect(bossFrames, r.id).toMatch(
-          new RegExp(
-            `\\[data-cosmetic="${r.id}"\\]::before \\{\\s*background-image: url\\("\\./frames/boss-${r.id}-ring\\.svg"\\)`,
-          ),
-        );
-        expect(bossFrames, r.id).toContain(`[data-cosmetic="${r.id}"]::after`);
+        for (const level of ["", 1, 2, 3, 4, 5].map((stars) =>
+          stars ? `\\[data-frame-stars="${stars}"\\]` : "",
+        ))
+          expect(bossFrames, `${r.id}${level}`).toMatch(
+            new RegExp(
+              `\\[data-cosmetic="${r.id}"\\]${level}::before \\{\\s*background-image:\\s*url\\("\\./frames/boss-${r.id}-`,
+            ),
+          );
       } else expect(css, r.id).toContain(`[data-cosmetic="${r.id}"]`);
     }
   });

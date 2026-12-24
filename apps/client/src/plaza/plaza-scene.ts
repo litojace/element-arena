@@ -11,6 +11,7 @@
  */
 import { onHidden, onWindowBlur } from "../app/lifecycle";
 import { riseThenThin } from "../animation/fade-curves";
+import { lowerPlaza } from "./auto-low";
 import { CHAT_EMOTES } from "../../../../packages/shared/src/chat";
 import type { ChatQuick } from "../../../../packages/shared/src/chat";
 import type { Reply } from "@arena/shared";
@@ -84,11 +85,7 @@ import {
   hubIconImage as ICON_IMG,
   textWithIcon,
 } from "../hub-art/icons";
-import {
-  FrameRateProbe,
-  graphicsSetting,
-  rememberAutoLow,
-} from "../graphics-quality";
+import { FrameRateProbe, graphicsSetting } from "../graphics-quality";
 import {
   ALBUM_LIMIT,
   albumImages,
@@ -6118,7 +6115,7 @@ export function openPlaza(options: PlazaScreenOptions) {
           resize();
           probe = new FrameRateProbe(0);
         } else if (verdict === "low") {
-          rememberAutoLow(`Plaza ran at ${Math.round(probe.lastFps)} fps`);
+          lowerPlaza(probe.lastFps, (m) => options.toast(m, undefined, "top"));
           probe = undefined;
           goLow();
         } else if (verdict === "ok")

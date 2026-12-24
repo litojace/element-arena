@@ -133,7 +133,8 @@ while the keys are up.
 
 `sounds/story-note-*.m4a`, C5 to C6: a struck metal bar computed by
 `scripts/sounds/make-keeper-notes.py`, so there is no one's recording in it. It
-is on the effects slider, softer the farther you stand from the fountain
+is on the effects slider, loads as the Plaza opens with story mode on
+(`prepareNotes`; a recipe plays until it is in), softer the farther you stand from the fountain
 (`FADES`, `note-sounds.ts`). The Plaza's song steps back during the whole
 show.
 

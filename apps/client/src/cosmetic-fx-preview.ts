@@ -4,13 +4,15 @@ import { RAID_COSMETICS } from "../../../packages/shared/src/raid";
 import { LOOK_ITEM_BY_ID } from "../../../packages/shared/src/shop";
 import {
   DRAWN_ENTRANCES,
-  ENTRANCE_FRAME,
   drawCollectionAura,
   drawCollectionEntrance,
   drawCollectionVictory,
   entranceReach,
   playCollectionEntrance,
+  victoryReach,
+  victoryStill,
 } from "./skins/collection-fx";
+import { AURAS, auraFrame, CARD_FLAT } from "./skins/auras";
 import { canvasGraphics } from "./skins/fx-canvas";
 import { MENU_GROUND_FLAT } from "./ground";
 import { reducedMotionQuery } from "./reduced-motion";
@@ -20,7 +22,6 @@ import {
   stepParticle,
   type FxParticle,
 } from "./skins/skin-fx";
-import { rigEntrance, rigVictory } from "./skins/rig-piece-fx";
 import { entranceLoopSeconds } from "./skins/entrance-loop";
 
 /**
@@ -139,20 +140,17 @@ function draw(live: Live, now: number, paint = true) {
     // An entrance says how much room it takes (Rainbow's arch, Skyfall's
     // column of light: entranceReach).
     const reach =
-      live.kind === "entrance" ? entranceReach(live.id) : ENTRANCE_FRAME;
-    const scale =
-      live.kind === "aura"
-        ? Math.min((w * 0.86) / 128, h / 110)
-        : live.kind === "entrance"
-          ? Math.min(w / reach.w, h / reach.h)
-          : Math.min(w / 165, h / 118);
+      live.kind === "entrance"
+        ? entranceReach(live.id)
+        : live.kind === "victory"
+          ? victoryReach(live.id)
+          : auraFrame(live.id);
+    const scale = Math.min(w / reach.w, h / reach.h);
+    // An aura that doesn't fill its box's height stays in its middle.
     const feetY =
-      h *
-      (live.kind === "aura"
-        ? 0.65
-        : live.kind === "entrance"
-          ? reach.feet
-          : 0.82);
+      live.kind === "aura" && live.id in AURAS
+        ? h / 2 + (reach.feet - 0.5) * reach.h * scale
+        : h * reach.feet;
     for (const c of [back, front])
       c.setTransform(scale, 0, 0, scale, w / 2, feetY);
     gb = canvasGraphics(back);
@@ -171,7 +169,7 @@ function draw(live: Live, now: number, paint = true) {
       still ? 0 : now,
       still,
       gf,
-      MENU_GROUND_FLAT,
+      live.id in AURAS ? CARD_FLAT : MENU_GROUND_FLAT,
       3,
     );
   } else if (live.kind === "entrance") {
@@ -180,8 +178,7 @@ function draw(live: Live, now: number, paint = true) {
     if (cycle !== live.cycle || (still && !live.particles.length)) {
       live.cycle = cycle;
       live.particles = [];
-      if (!playCollectionEntrance(emit, live.id, 0, 0, 1))
-        rigEntrance(emit, live.id, 0, 0);
+      playCollectionEntrance(emit, live.id, 0, 0, 1);
       if (still) for (let s = 0; s < 7; s++) step(live, 0.05);
     }
     const drawn = DRAWN_ENTRANCES[live.id];
@@ -196,7 +193,9 @@ function draw(live: Live, now: number, paint = true) {
       );
   } else {
     const period = 3.6;
-    const t = still ? 1 : ((now - live.start) / 1000) % period;
+    const t = still
+      ? (victoryStill(live.id) ?? 1)
+      : ((now - live.start) / 1000) % period;
     const cycle = Math.floor((now - live.start) / 1000 / period);
     const first = cycle !== live.cycle;
     if (first) {
@@ -204,22 +203,7 @@ function draw(live: Live, now: number, paint = true) {
       live.particles = [];
     }
     const chance = (rate: number, d: number) => Math.random() < rate * d;
-    if (
-      !drawCollectionVictory(
-        gf,
-        gb,
-        emit,
-        chance,
-        live.id,
-        0,
-        0,
-        1,
-        t,
-        dt,
-        first,
-      )
-    )
-      rigVictory(gb, live.id, 0, 0, 1, t);
+    drawCollectionVictory(gf, gb, emit, chance, live.id, 0, 0, 1, t, dt, first);
   }
   if (!still) step(live, dt);
   // Particles a finale emits behind the fighter stay on the back canvas.
@@ -239,6 +223,7 @@ function drawFrozen(live: Live) {
   if (!reduced.matches) {
     const end =
       (live.kind === "entrance" && DRAWN_ENTRANCES[live.id]?.still) ||
+      (live.kind === "victory" && victoryStill(live.id)) ||
       FROZEN_AT[live.kind];
     for (let t = 0; t < end - 1e-6; t += FROZEN_STEP)
       draw(live, t * 1000, false);
@@ -335,6 +320,23 @@ const onScreen = new IntersectionObserver((entries) => {
   }
 });
 
+/**
+ * How many pictures of its own a boss frame may move beside its still art
+ * (PARTS in scripts/boss-frames/css.mjs). boss-frames.css says what each one
+ * shows at each star level; one with nothing to show is not displayed.
+ */
+export const FRAME_PARTS = 4;
+function addFrameParts(el: HTMLElement) {
+  if (el.querySelector(":scope > .frame-part")) return;
+  for (let part = 1; part <= FRAME_PARTS; part++) {
+    const layer = document.createElement("i");
+    layer.className = "frame-part";
+    layer.dataset.part = String(part);
+    layer.setAttribute("aria-hidden", "true");
+    el.append(layer);
+  }
+}
+
 function attach(el: HTMLElement) {
   const id = el.dataset.cosmetic;
   if (!id || el.dataset.fxReady === id) return;
@@ -351,6 +353,7 @@ function attach(el: HTMLElement) {
       fx.setAttribute("aria-hidden", "true");
       el.append(fx);
     }
+  if (slot === "frame" && id in RAID_COSMETICS) addFrameParts(el);
   const kind: Kind | undefined =
     slot === "aura" || slot === "entrance" || slot === "victory"
       ? slot
@@ -423,7 +426,7 @@ export function watchCosmeticPreviews(root: HTMLElement = document.body) {
           // A reused thumbnail switched item: rebuild its effect.
           if (el.dataset.fxReady !== el.dataset.cosmetic) {
             el.querySelectorAll(
-              ":scope > .fx-live, :scope > .tier-fx, :scope > .tier-glow",
+              ":scope > .fx-live, :scope > .tier-fx, :scope > .tier-glow, :scope > .frame-part",
             ).forEach((n) => n.remove());
             const live = lives.get(el);
             if (live) release(live);

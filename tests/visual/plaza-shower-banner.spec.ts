@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openPlaza, snap } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
+import { pauseClock } from "./paused-clock";
 import { ISLAND, setInsets, type Insets } from "./ui-measure";
 import { CORNER_ROOM } from "../../apps/client/src/notch-insets";
 import { PLAZA_FOUNTAIN } from "../../packages/shared/src/plaza";
@@ -65,7 +66,7 @@ async function startShower(page: Page) {
   // Stop the clock at the shower's start, then step its frames by hand: no
   // time read from the page and paused a moment later, which a slow runner
   // had already passed ("Cannot fast-forward to the past" on CI).
-  await page.clock.pauseAt(DURING);
+  await pauseClock(page, new Date(DURING));
   await page.clock.runFor(400);
   await expect(page.locator("#pz-banner")).toHaveClass(/\bon\b/);
   // Its fade and lift are CSS, on the real clock.

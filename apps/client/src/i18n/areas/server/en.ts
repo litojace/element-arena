@@ -171,6 +171,7 @@ export const server = {
   "server.story.notOut": "That story stage isn't out yet.",
   "server.story.locked": "Clear the stages before this one first.",
   "server.story.update": "Update the app to play this story stage.",
+  "server.story.noEncore": "This stage has no Encore.",
   "server.story.encore": "Win all three stars first to play the Encore.",
   "server.story.again": "Play the stage again from the story.",
   "server.story.choose": "Choose a story stage, a fighter and a display name.",

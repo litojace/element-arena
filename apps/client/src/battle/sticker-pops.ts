@@ -14,6 +14,7 @@ import type Phaser from "phaser";
 import { reducedMotion } from "../app/app-state";
 import { fadeInOut } from "../animation/fade-curves";
 import { addCanvasTexture } from "../canvas-texture";
+import { stickerCanvas } from "../story/stickers/sticker-canvas";
 import {
   stickerIds,
   stickerPicture,
@@ -28,6 +29,8 @@ export const STICKER_STAYS = { in: 0.15, out: 0.35, all: 2 };
 /** Its size and its gap over the plate, on the page (px). */
 const SIZE = 44,
   GAP = 4;
+/** How fast it slides over a signal that comes up under it (ms). */
+const SLIDE_MS = 60;
 /** A texture's side: enough for a sharp 44 px on a phone's screen. */
 const TEXTURE = 128;
 
@@ -48,6 +51,9 @@ interface Pop {
   /** Null until its picture is in (someone who came back mid-fight, with no
    * loading screen to wait behind). */
   image: Phaser.GameObjects.Image | null;
+  /** How far over its place a signal there has moved it (px); null: not yet
+   * placed. */
+  lift: number | null;
   born: number;
 }
 
@@ -67,12 +73,7 @@ export class StickerPops {
     if (textures.exists(key)) return key;
     const picture = stickerPicture(id);
     if (!picture?.complete || !picture.naturalWidth) return null;
-    const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = TEXTURE;
-    const c = canvas.getContext("2d")!;
-    c.imageSmoothingQuality = "high";
-    c.drawImage(picture, 0, 0, TEXTURE, TEXTURE);
-    addCanvasTexture(textures, key, canvas);
+    addCanvasTexture(textures, key, stickerCanvas(picture, TEXTURE));
     return key;
   }
 
@@ -89,18 +90,25 @@ export class StickerPops {
   show(fighter: string, sticker: string) {
     this.drop(fighter);
     const image = this.image(sticker);
-    this.pops.set(fighter, { sticker, image, born: this.scene.time.now });
+    this.pops.set(fighter, {
+      sticker,
+      image,
+      lift: null,
+      born: this.scene.time.now,
+    });
   }
   drop(fighter: string) {
     this.pops.get(fighter)?.image?.destroy();
     this.pops.delete(fighter);
   }
 
-  /** Each frame, once the plates are placed; `perPx`: arena units a page px. */
+  /** Each frame, once the plates are placed; `perPx`: arena units a page px;
+   * `lifted`: how much of the place over a plate is taken (px). */
   step(
     plates: ReadonlyMap<string, PlateSpot>,
     toArena: ToArena,
     perPx: number,
+    lifted: (fighter: string) => number,
   ) {
     for (const [fighter, pop] of this.pops) {
       const age = (this.scene.time.now - pop.born) / 1000,
@@ -119,7 +127,17 @@ export class StickerPops {
       const grown = reducedMotion
         ? 1
         : 0.7 + 0.3 * Math.min(1, age / STICKER_STAYS.in);
-      const at = toArena(plate.x, plate.bottom - plate.h - GAP - SIZE / 2);
+      // It slides out of a signal's way, and is in its place from the start.
+      const lift = lifted(fighter),
+        slide = 1 - Math.exp(-this.scene.game.loop.delta / SLIDE_MS);
+      pop.lift =
+        pop.lift === null || reducedMotion
+          ? lift
+          : pop.lift + (lift - pop.lift) * slide;
+      const at = toArena(
+        plate.x,
+        plate.bottom - plate.h - GAP - pop.lift - SIZE / 2,
+      );
       pop.image
         .setPosition(at.x, at.y)
         .setDisplaySize(SIZE * perPx * grown, SIZE * perPx * grown)

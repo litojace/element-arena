@@ -1,27 +1,30 @@
-import {
-  expect,
-  test,
-  type Browser,
-  type Locator,
-  type Page,
-} from "@playwright/test";
-import type { Locale } from "../../apps/client/src/i18n/all";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import { buildStoryState } from "../../packages/shared/src/story/progress";
 import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
 import {
+  allowBrowse,
   createRoom,
   exposeBattleGame,
   openHub,
   openPlaza,
   openPlayModes,
   openPlayPanel,
-  pickRoomMode,
   pushUntilBattle,
   settle,
-  skipTour,
   snap,
 } from "./helpers";
+import {
+  battle,
+  listen,
+  opened,
+  overHead,
+  painted,
+  said,
+  sent,
+  type StickerScreen,
+} from "./sticker-page";
+import { expectMarksWhole } from "./marks-cut";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 
 // Story mode's comic stickers (docs/story-stickers.md): the row in a
@@ -35,80 +38,22 @@ const SIZES = [
   { width: 852, height: 393, phone: true, island: true, lang: "en" },
   { width: 1440, height: 900, phone: false, island: false, lang: "en" },
 ] as const;
-type Size = Omit<(typeof SIZES)[number], "lang"> & { lang: Locale };
-const label = (s: Size) =>
+const label = (s: StickerScreen) =>
   `${s.width}x${s.height}${s.island ? "-island" : ""}-${s.lang}`;
 const ALL = ["stickers-c1", "stickers-c2", "stickers-c3", "stickers-c4"];
 
-async function opened(browser: Browser, size: Size, owned: string[]) {
-  const context = await browser.newContext({
-    viewport: { width: size.width, height: size.height },
-    isMobile: size.phone,
-    hasTouch: size.phone,
-    deviceScaleFactor: process.env.VISUAL_SHOTS ? 2 : 1,
+/** Page px between the one sticker on show and a badge under it. */
+const gapOver = async (page: Page, badge: Locator) => {
+  const bottom = await page.evaluate(() => {
+    const scene = (window as any).__battle.scene.getScenes(true)[0],
+      view = scene.cameras.main,
+      game = document.querySelector("#game canvas")!.getBoundingClientRect();
+    const [pop] = scene.stickers.pops.values();
+    const y = pop.image.y + pop.image.displayHeight / 2 - view.worldView.y;
+    return game.top + (y / view.worldView.height) * game.height;
   });
-  const page = await context.newPage();
-  await skipTour(page);
-  await page.addInitScript(
-    ({ owned, lang }) => {
-      (window as any).__economyPatch = { owned };
-      localStorage.setItem("ea-locale", lang);
-    },
-    { owned, lang: size.lang },
-  );
-  return { context, page };
-}
-/** Every sent chat line, as the page put it on the wire. */
-const listen = (page: Page) =>
-  page.evaluate(() => {
-    const w = window as any;
-    w.__sent = [];
-    const before = w.__emit;
-    w.__emit = (ev: string, data: unknown) => {
-      if (ev === "chat-send") w.__sent.push(data);
-      before?.(ev, data);
-    };
-  });
-const sent = (page: Page) => page.evaluate(() => (window as any).__sent);
-async function battle(page: Page, size: Size) {
-  await exposeBattleGame(page, "__battle");
-  const errors = await openHub(page);
-  if (size.island) await setInsets(page, ISLAND);
-  await page.evaluate(() =>
-    (window as any).__room("pvp", { mode: "teams", phase: "playing" }),
-  );
-  await listen(page);
-  await openPlayPanel(page);
-  await pickRoomMode(page, "teams");
-  await createRoom(page);
-  await pushUntilBattle(page);
-  return errors;
-}
-const said = (page: Page, line: Record<string, unknown>) =>
-  page.evaluate(
-    (line) =>
-      (window as any).__sock.fire("chat", {
-        at: Date.now(),
-        channel: "room",
-        ...line,
-      }),
-    line,
-  );
-/** The stickers over heads in the arena, and whether all else but the floor's
- * own pictures (under -8: Cragmuff's pillars leave shadows and rubble at -9)
- * is drawn over them. */
-const overHead = (page: Page) =>
-  page.evaluate(() => {
-    const scene = (window as any).__battle.scene.getScenes(true)[0];
-    const all = scene.children.list as any[];
-    const isSticker = (o: any) => o.texture?.key.startsWith("sticker:");
-    const stickers = all.filter((o) => isSticker(o) && o.visible && o.alpha);
-    const top = Math.max(...stickers.map((o) => o.depth));
-    return {
-      shown: stickers.length,
-      under: all.every((o) => isSticker(o) || o.depth < -8 || o.depth > top),
-    };
-  });
+  return (await badge.boundingBox())!.y - bottom;
+};
 /** Keep them half a second old while a picture is taken, until __letGo(). */
 const holdStickers = (page: Page) =>
   page.evaluate(() => {
@@ -136,22 +81,6 @@ const expectTouchSized = async (grid: Locator) =>
     ),
     "menu buttons under 44 px",
   ).toEqual([]);
-/** Whether every sticker shown in `selector` has its picture. */
-const painted = (page: Page, selector: string) =>
-  expect
-    .poll(() =>
-      page
-        .locator(`${selector} img.sticker`)
-        .evaluateAll(
-          (all) =>
-            all.length > 0 &&
-            (all as HTMLImageElement[]).every(
-              (i) => i.complete && i.naturalWidth > 0,
-            ),
-        ),
-    )
-    .toBe(true);
-
 for (const size of SIZES) {
   test(`stickers in a battle at ${label(size)}`, async ({ browser }, info) => {
     const { context, page } = await opened(browser, size, ALL);
@@ -164,7 +93,7 @@ for (const size of SIZES) {
       await expect(grid.locator(".is-sticker")).toHaveCount(4);
       await expectTouchSized(grid);
       await painted(page, "#battle-chat-grid");
-      expect(await layoutProblems(page, "#battle-chat-grid")).toEqual([]);
+      expect(await layoutProblems(page, { phone: size.phone })).toEqual([]);
       await snap(page, info, `sticker-battle-menu-${label(size)}`);
       await grid.locator('[data-battle-sticker="c4-mochi"]').click();
       await expect(grid).toBeHidden();
@@ -322,7 +251,7 @@ for (const size of SIZES) {
       await settle(page);
       await expect(tray.locator("[data-sticker]")).toHaveCount(16);
       await painted(page, ".chat-stickers");
-      expect(await layoutProblems(page, ".chat-stickers")).toEqual([]);
+      expect(await layoutProblems(page, { phone: size.phone })).toEqual([]);
       await tray.locator('[data-sticker="c1-hmph"]').click();
       await painted(page, ".chat-lines");
       await snap(page, info, `sticker-tray-${label(size)}`);
@@ -362,13 +291,58 @@ for (const size of SIZES) {
 }
 
 // Every language here: the calls' widths decide how near Dash the menu ends.
+// And bigger touch screens, whose controls grow (input/control-growth.ts).
+const LOCALES_667 = ["en", "vi", "es", "zh-Hans", "ja", "ko"] as const;
 const RAID_SIZES = [
   ...SIZES.filter((s) => s.phone),
   ...(["zh-Hans", "ja", "ko"] as const).map((lang) => ({
     ...SIZES[0],
     lang,
   })),
+  { ...SIZES[2], width: 841, height: 701 },
+  { ...SIZES[2], width: 1210, height: 834 },
 ];
+/** A raid's battle against `boss`, with its quick chat open. */
+async function openRaidMenu(page: Page, boss = "grumblecrag") {
+  await page.evaluate((boss) => {
+    const w = window as any;
+    w.__room("raid", { boss });
+    w.__snap.raid.partySize = 2;
+  }, boss);
+  await allowBrowse(page);
+  await openPlayPanel(page);
+  await createRoom(page);
+  await pushUntilBattle(page);
+  await page.click("#battle-chat");
+}
+/** What the open menu lies over, or comes too near, by its classes. */
+const underMenu = (page: Page) =>
+  page.evaluate(() => {
+    const g = document
+      .getElementById("battle-chat-grid")!
+      .getBoundingClientRect();
+    return [
+      ".joystick",
+      ".raid-boss-health",
+      ".raid-boss-heading",
+      ".touch-pad button",
+    ]
+      .flatMap((s) => [...document.querySelectorAll(s)])
+      .filter((e) => {
+        const r = e.getBoundingClientRect();
+        // The skills' buttons keep 8 px more.
+        const off = e.matches(".touch-pad button") ? 8 : 0;
+        return (
+          r.width &&
+          g.left < r.right + off &&
+          r.left < g.right + off &&
+          g.top < r.bottom + off &&
+          r.top < g.bottom + off
+        );
+      })
+      .map((e) => e.className.toString());
+  });
+
 for (const size of RAID_SIZES)
   test(`stickers in a raid's quick chat at ${label(size)}`, async ({
     browser,
@@ -378,49 +352,19 @@ for (const size of RAID_SIZES)
       await exposeBattleGame(page, "__battle");
       const errors = await openHub(page);
       if (size.island) await setInsets(page, ISLAND);
-      await page.evaluate(() => {
-        const w = window as any;
-        w.__room("raid");
-        w.__snap.raid.partySize = 2;
-      });
-      await openPlayPanel(page);
-      await createRoom(page);
-      await pushUntilBattle(page);
-      await page.click("#battle-chat");
+      await openRaidMenu(page);
       const grid = page.locator("#battle-chat-grid");
       await settle(page);
       await expect(grid.locator(".is-sticker")).toHaveCount(4);
       await expect(grid.locator("[data-battle-ping]")).toHaveCount(3);
       await expectTouchSized(grid);
       await painted(page, "#battle-chat-grid");
-      expect(await layoutProblems(page, "#battle-chat-grid")).toEqual([]);
+      expect(await layoutProblems(page, { phone: size.phone })).toEqual([]);
       await snap(page, info, `sticker-raid-menu-${label(size)}`);
-      const over = await page.evaluate(() => {
-        const g = document
-          .getElementById("battle-chat-grid")!
-          .getBoundingClientRect();
-        return [
-          ".joystick",
-          ".raid-boss-health",
-          ".raid-boss-heading",
-          ".touch-pad button",
-        ]
-          .flatMap((s) => [...document.querySelectorAll(s)])
-          .filter((e) => {
-            const r = e.getBoundingClientRect();
-            // The skills' buttons keep 8 px more.
-            const off = e.matches(".touch-pad button") ? 8 : 0;
-            return (
-              r.width &&
-              g.left < r.right + off &&
-              r.left < g.right + off &&
-              g.top < r.bottom + off &&
-              r.top < g.bottom + off
-            );
-          })
-          .map((e) => e.className.toString());
-      });
-      expect(over, "what the open menu covers or crowds").toEqual([]);
+      expect(
+        await underMenu(page),
+        "what the open menu covers or crowds",
+      ).toEqual([]);
       // A teammate's, over their head: on the arena's floor, under the rest.
       await grid.locator('[data-battle-sticker="c4-mochi"]').click();
       await expect(grid).toBeHidden();
@@ -436,6 +380,43 @@ for (const size of RAID_SIZES)
         .toEqual({ shown: 1, under: true });
       await holdStickers(page);
       await snap(page, info, `sticker-raid-${label(size)}`);
+      // Their signal comes up on the same name: the sticker stands over it.
+      await page.evaluate(() => {
+        const w = window as any,
+          s = w.__snap;
+        s.raid.pings = [
+          { id: 9000, playerId: "p2", kind: "stack", until: s.time + 600 },
+        ];
+        w.__push();
+      });
+      const badge = page.locator('.raid-ping[data-raider="p2"]');
+      await expect(badge).toHaveCSS("opacity", "1");
+      await expect
+        .poll(() => gapOver(page, badge), { message: "px over the signal" })
+        .toBeGreaterThanOrEqual(0);
+      await snap(page, info, `sticker-raid-signal-${label(size)}`);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+// Inkpurr's own call ("That's the real one") is the longest of the bosses'.
+for (const lang of LOCALES_667)
+  test(`Inkpurr's longer calls stay off Dash in ${lang}`, async ({
+    browser,
+  }, info) => {
+    const size = { ...SIZES[0], lang };
+    const { context, page } = await opened(browser, size, ALL);
+    try {
+      const errors = await openHub(page);
+      await openRaidMenu(page, "gloomshade");
+      await settle(page);
+      const grid = page.locator("#battle-chat-grid");
+      await expect(grid.locator(".is-sticker")).toHaveCount(4);
+      await expectTouchSized(grid);
+      expect(await underMenu(page)).toEqual([]);
+      expect(await layoutProblems(page, { phone: size.phone })).toEqual([]);
+      await snap(page, info, `sticker-raid-inkpurr-${lang}`);
       expect(errors).toEqual([]);
     } finally {
       await context.close();
@@ -487,11 +468,52 @@ for (const size of [SIZES[1], SIZES[3], SIZES[4]])
       await expect(prize).toBeVisible();
       await settle(page);
       await painted(page, '.wm-card.is-chest [data-wm-item="stickers-c1"]');
-      expect(await layoutProblems(page, ".wm-card.is-chest")).toEqual([]);
+      expect(await layoutProblems(page, { phone: size.phone })).toEqual([]);
       await snap(page, info, `sticker-chest-${label(size)}`);
       await prize.click();
       await settle(page);
       await snap(page, info, `sticker-preview-${label(size)}`);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+
+for (const lang of ["vi", "es", "zh-Hans", "ja", "ko"] as const)
+  test(`every pack's name reads whole on a small phone in ${lang}`, async ({
+    browser,
+  }, info) => {
+    const { context, page } = await opened(browser, { ...SIZES[0], lang }, []);
+    try {
+      const errors = await openHub(page);
+      for (const item of [...ALL, "stickers-finale"]) {
+        await page.evaluate(async (item) => {
+          // @ts-expect-error served by the visual harness
+          const packs = await import("/sticker-packs.ts");
+          // (The finale's says its name only to who finished it.)
+          packs.finishFinale();
+          packs.openPack(item);
+        }, item);
+        const preview = page.locator("[data-item-preview]:last-of-type");
+        const name = preview.locator(".ip-name");
+        await settle(page);
+        await painted(page, "[data-item-preview]");
+        await expectMarksWhole(page, `${item}-${lang}`);
+        expect(await layoutProblems(page, { phone: true })).toEqual([]);
+        const fit = await name.evaluate((e) => {
+          const words = document.createRange();
+          words.selectNodeContents(e);
+          const lines = new Set(
+            Array.from(words.getClientRects(), (r) => Math.round(r.top)),
+          );
+          return { cut: e.scrollWidth - e.clientWidth, lines: lines.size };
+        });
+        expect(fit.cut, `${item}: px of its name cut`).toBeLessThanOrEqual(0);
+        expect(fit.lines, `${item}: lines of its name`).toBeLessThanOrEqual(2);
+        await snap(page, info, `sticker-pack-${item}-${lang}`);
+        await page.locator("[data-ip-close]").last().click();
+        await expect(page.locator("[data-item-preview]")).toHaveCount(0);
+      }
       expect(errors).toEqual([]);
     } finally {
       await context.close();
@@ -525,7 +547,7 @@ test("without a pack, quick chat and the wheel are as they were", async ({
         quick: "laugh",
         sticker,
       });
-    await expect(page.locator('[data-line="91"] img.sticker')).toBeVisible();
+    await expect(page.locator('[data-line="91"] .sticker')).toBeVisible();
     await expect(page.locator('[data-line="92"]')).toContainText("😂");
     expect(errors).toEqual([]);
   } finally {

@@ -3,19 +3,23 @@
  * scripts/sticker-paint from paint/, never painted in the game. A build
  * without story content (the iPhone app while story mode is off:
  * build-tools/story-cut.ts) has none, and a sticker from a newer game isn't
- * here either: both say null, and the sticker's stand-in emote shows.
+ * here either: both say null, and the sticker's stand-in emote shows. So does
+ * one this player may not see yet (secret-packs.ts), asked each time: they
+ * can finish its chapter, or another player sign in, at any moment.
  */
+import { stickerShown } from "./secret-packs";
+
 const URLS = import.meta.glob<string>("./painted/*.webp", {
   eager: true,
   query: "?url",
   import: "default",
 });
 
-/** A sticker's address, or null when this build doesn't have it. */
+/** A sticker's address, or null when there is none to show this player. */
 export const stickerUrl = (id: string): string | null =>
-  URLS[`./painted/${id}.webp`] || null;
+  (stickerShown(id) && URLS[`./painted/${id}.webp`]) || null;
 
-/** Every sticker this build has. */
+/** Every sticker this build can show this player. */
 export const stickerIds = (): string[] =>
   Object.keys(URLS)
     .map((path) => path.replace(/^\.\/painted\/|\.webp$/g, ""))
@@ -27,13 +31,13 @@ const settled = new Set<string>();
 
 /**
  * A sticker's picture, loading if it wasn't asked for before (draw it once
- * `complete`), or null when this build doesn't have it.
+ * `complete`), or null when there is none to show this player.
  */
 export function stickerPicture(id: string): HTMLImageElement | null {
-  const known = pictures.get(id);
-  if (known) return known;
   const url = stickerUrl(id);
   if (!url) return null;
+  const known = pictures.get(id);
+  if (known) return known;
   const image = new Image();
   image.decoding = "async";
   image.src = url;

@@ -30,6 +30,12 @@ export interface StickerPack {
   description: string;
   /** The Keeper's colour (its roster colour), for its reward window. */
   color: string;
+  /**
+   * It gives the story's end away (Fawnfare): only someone who finished its
+   * chapter ever sees its pictures, name or that it is there
+   * (story/stickers/secret-packs.ts). Everyone else sees the stand-ins.
+   */
+  secret?: true;
   stickers: readonly Sticker[];
 }
 
@@ -89,6 +95,21 @@ export const STICKER_PACKS: readonly StickerPack[] = [
       { id: "c4-mochi", standIn: "heart" },
       { id: "c4-surprise", standIn: "laugh" },
       { id: "c4-help", standIn: "laugh" },
+    ],
+  },
+  {
+    item: "stickers-finale",
+    chapter: "finale",
+    name: "High Note stickers",
+    description:
+      "Four faces from the finale's comic, for chat, battles and the Plaza. You know who. No spoilers",
+    color: "#7fcf6a",
+    secret: true,
+    stickers: [
+      { id: "finale-note", standIn: "clap" },
+      { id: "finale-hug", standIn: "heart" },
+      { id: "finale-hic", standIn: "laugh" },
+      { id: "finale-bump", standIn: "fire" },
     ],
   },
 ];

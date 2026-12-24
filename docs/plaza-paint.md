@@ -45,7 +45,10 @@ where it was; only the paint changed.
   under what casts it, as wide as what stands above it, as dark as a
   champion's (`PLAZA_SHADOW_ALPHA` in `ground.ts`), flat with a softened
   rim: one recipe, `GFX.shadow` (hub-art/gfx.ts), and a tree's size from
-  `GFX.treeShadow`. Everything that stands still (trees, bushes, boulders,
+  `GFX.treeShadow`. A house is square, so its shadow is too
+  (`houseShadows`): it follows the front and side walls and shows only a
+  little past them, enough to hold the pots by the door (owner, 22 Dec: the
+  ellipse stuck out past the house like a plate). Everything that stands still (trees, bushes, boulders,
   lamps, benches, the floodlights' masts, the map board, the leaderboard
   and the houses: `plaza-still-shadows.ts`) has its shadow baked into the
   ground, the same by day and by night; the scene no longer stamps one

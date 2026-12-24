@@ -20,6 +20,9 @@ export function comicLines(comic: Comic): MessageKey[] {
     ...page.panels.flatMap((panel) => [
       ...(panel.bubbles ?? []).map((b) => b.line),
       ...(panel.caption ? [panel.caption] : []),
+      ...(panel.sounds ?? []).flatMap((s) =>
+        typeof s.text === "string" ? [] : [s.text.line],
+      ),
     ]),
     ...(page.replies ?? []).map((r) => r.line),
   ]);

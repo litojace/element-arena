@@ -1,6 +1,6 @@
 /**
  * The comic's marks, drawn big enough to read at a chat bubble's size: a
- * sleeper's Zs, a sweat drop, steam, tears, dizzy stars, a
+ * sleeper's Zs, a sweat drop, steam, tears, dizzy stars, a sung note, a
  * startled bang. Marks, not words, so a sticker needs no translation.
  */
 type Ctx = CanvasRenderingContext2D;
@@ -66,6 +66,18 @@ export const drop = (c: Ctx, x: number, y: number, s: number, rot = 0) =>
     inked(c, "#7fd4ff");
     c.beginPath();
     c.arc(-s * 0.22, s * 0.35, s * 0.16, 0, Math.PI * 2);
+    c.fillStyle = "#ffffff";
+    c.fill();
+  });
+
+/** A bubble, a hiccup's: two of them, one small, rise from a full mouth. */
+export const bubble = (c: Ctx, x: number, y: number, r: number) =>
+  at(c, x, y, 0, () => {
+    c.beginPath();
+    c.arc(0, 0, r, 0, Math.PI * 2);
+    inked(c, "#bfeaff");
+    c.beginPath();
+    c.arc(-r * 0.34, -r * 0.34, r * 0.28, 0, Math.PI * 2);
     c.fillStyle = "#ffffff";
     c.fill();
   });
@@ -139,6 +151,29 @@ export const heart = (c: Ctx, x: number, y: number, s: number, rot = 0) =>
     c.bezierCurveTo(-s * 1.5, -s * 0.1, -s * 0.75, -s * 1.15, 0, -s * 0.4);
     c.bezierCurveTo(s * 0.75, -s * 1.15, s * 1.5, -s * 0.1, 0, s * 0.85);
     inked(c, "#ff6f9c");
+  });
+
+/** A quaver in a colour, its head at (x, y), `s` units tall. */
+export const note = (
+  c: Ctx,
+  x: number,
+  y: number,
+  s: number,
+  colour: string,
+  rot = 0,
+) =>
+  at(c, x, y, rot, () => {
+    c.beginPath();
+    c.ellipse(0, 0, s * 0.27, s * 0.2, -0.35, 0, Math.PI * 2);
+    c.moveTo(s * 0.17, 0);
+    c.lineTo(s * 0.17, -s * 0.86);
+    c.lineTo(s * 0.28, -s * 0.86);
+    c.quadraticCurveTo(s * 0.36, -s * 0.58, s * 0.62, -s * 0.46);
+    c.quadraticCurveTo(s * 0.62, -s * 0.24, s * 0.5, -s * 0.14);
+    c.quadraticCurveTo(s * 0.5, -s * 0.36, s * 0.27, -s * 0.44);
+    c.lineTo(s * 0.27, 0);
+    c.closePath();
+    inked(c, colour);
   });
 
 /** A pink rice cake in its leaf. */

@@ -1,3 +1,16 @@
 {
-  "inputs": "fe03b15daff17e14ddf473e70f0938341d9568d87d9295d20872707c1166a7b4"
+  "inputs": "14ef86faafcd3e08859db083350f6fda99f5c94a06064e692e265b1e54f936bc",
+  "stops": {
+    "c1": [
+      "ch1.opening",
+      "c1-t1",
+      "c1-t2",
+      "c1-t3",
+      "c1-t4",
+      "c1-s2",
+      "c1-t5",
+      "c1-t7",
+      "c1-t8"
+    ]
+  }
 }

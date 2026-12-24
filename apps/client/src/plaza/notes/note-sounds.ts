@@ -5,6 +5,7 @@
  */
 import {
   keeperNote,
+  NOTE_IDS,
   type KeeperNoteId,
 } from "../../../../../packages/shared/src/keeper-notes";
 import { smoothstep } from "../../animation/fade-curves";
@@ -12,7 +13,15 @@ import type { AudioManager } from "../../audio";
 import type { SoundCall } from "../../battle-sounds";
 import { keeperNoteRecipe } from "../../sfx-recipes";
 
-export type NotesAudio = Pick<AudioManager, "sfx" | "holdMusic">;
+export type NotesAudio = Pick<
+  AudioManager,
+  "sfx" | "holdMusic" | "prepareSounds"
+>;
+
+/** Their recordings, asked for as the Plaza opens: until one is in, its
+ * recipe plays. */
+export const prepareNotes = (audio: NotesAudio) =>
+  audio.prepareSounds(NOTE_IDS.map((id) => `story-note-${id}` as const));
 
 /** From here on (px from the fountain) a note fades, and is gone by there. */
 const FADES = { from: 400, gone: 1300 };

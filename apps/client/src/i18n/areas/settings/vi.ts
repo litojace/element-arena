@@ -20,7 +20,8 @@ const lines: Lines<typeof settings> = {
   "settings.vibration": "Rung",
   "settings.vibration.note": "Rung rung mỗi lần ra đòn trúng nè.",
   "settings.motion": "Giảm chuyển động",
-  "settings.motion.note": "Tướng, hiệu ứng và menu chill hơn hẳn.",
+  "settings.motion.note":
+    "Dịu hơn chứ không mất: hào quang, màn ra sân và hiệu ứng đứng yên, hiện rồi mờ dần.",
 
   "settings.display": "Hiển thị",
   "settings.graphics": "Đồ hoạ",
@@ -28,13 +29,17 @@ const lines: Lines<typeof settings> = {
   "settings.graphics.high": "Cao",
   "settings.graphics.low": "Thấp",
   "settings.graphics.note.high":
-    "Plaza full topping: thú nhỏ dạo chơi, đèn đêm lung linh, nét căng trên màn hình xịn.",
+    "Plaza sống động nhất: thú nhỏ dạo chơi, đèn đêm lung linh, nét căng trên màn hình xịn.",
   "settings.graphics.note.low":
-    "Plaza nhẹ tênh cho máy đời cũ: tạm vắng thú nhỏ và đèn đêm, mượt hết mức máy chạy được. Vào trận vẫn đủ mọi đòn, cảnh báo và chiêu, chỉ bớt mấy tia lấp lánh trang trí thôi.",
+    "Vẫn đủ đòn, cảnh báo, đồ bạn mặc. Bớt độ nét, tia sáng, cảnh Plaza.",
   "settings.graphics.note.auto":
-    "Mở màn ở mức Cao. Plaza tự hạ xuống Thấp nếu bị giật; trong trận chỉ bớt tia lấp lánh khi khung hình còn chậm.",
+    "Tự chọn cho bạn. Plaza xuống Thấp nếu bị giật, trận đấu tự điều chỉnh, và có hạ gì thì game sẽ báo bạn.",
   "settings.graphics.note.autoLow":
     "Tự động đã chọn {level} cho Plaza trên máy này ({why}). Trận đấu tự điều chỉnh. Chọn Cao để thử lại nha.",
+  "settings.graphics.lowered.battle":
+    "Tự động hạ đồ hoạ trận cho mượt nha. Đồ bạn mặc vẫn đủ hết.",
+  "settings.graphics.lowered.plaza":
+    "Plaza hơi chậm nên Tự động đã chuyển sang Thấp. Đổi lại trong Cài đặt nhé.",
   "settings.graphics.why.gpu": "máy đang vẽ mà không có card đồ hoạ",
   "settings.graphics.why.fps": "Plaza chỉ chạy {fps} fps",
   "settings.graphics.why.slow": "máy chạy hơi đuối",
@@ -45,9 +50,9 @@ const lines: Lines<typeof settings> = {
     "Thêm game vào Màn hình chính để chơi không vướng thanh trình duyệt.",
   "settings.fullscreen.how": "Cách làm",
   "settings.fullscreen.unavailable":
-    "Trình duyệt này hổng hỗ trợ toàn màn hình rồi.",
+    "Trình duyệt này không hỗ trợ toàn màn hình.",
   "settings.install": "Màn hình chính",
-  "settings.install.note": "Thêm game vào: mở lên y như app, full màn hình.",
+  "settings.install.note": "Thêm game vào: mở lên y như app, toàn màn hình.",
 
   "settings.language": "Ngôn ngữ",
   "settings.language.note": "Game nói tiếng của bạn luôn.",
@@ -100,7 +105,7 @@ const lines: Lines<typeof settings> = {
 
   "settings.leave.room": "Rời phòng",
   "settings.leave.raid": "Rời raid",
-  "settings.leave.raidTeam": "Đồng đội sẽ chiến tiếp không có bạn",
+  "settings.leave.raidTeam": "Đồng đội sẽ đánh tiếp mà không có bạn",
   "settings.leave.raidEnds": "Lượt này sẽ kết thúc",
   "settings.leave.match": "Rời trận",
   "settings.leave.matchCost": "Bị tính là thua",

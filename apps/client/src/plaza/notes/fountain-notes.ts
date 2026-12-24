@@ -42,7 +42,12 @@ import {
   type NotesView,
   type OpenAir,
 } from "./note-places";
-import { heardAt, playNote, type NotesAudio } from "./note-sounds";
+import {
+  heardAt,
+  playNote,
+  prepareNotes,
+  type NotesAudio,
+} from "./note-sounds";
 import { noteWonBy } from "./note-names";
 import { notesBar } from "./notes-bar";
 
@@ -53,7 +58,8 @@ export interface FountainNotesOptions {
   /** Where the keys go: the Plaza's HUD. */
   hud: Element;
   audio: NotesAudio;
-  /** Whether to ask for this player's own notes (story screens shown). */
+  /** Whether to ask for this player's own notes, and the recordings (story
+   * screens shown). */
   playable: boolean;
   me: () => At & { id: number | null };
   /** A walker here now, and their name; undefined: gone, or not here yet. */
@@ -295,7 +301,10 @@ export function createFountainNotes(o: FountainNotesOptions) {
     show = null;
   }
 
-  if (o.playable) askMine();
+  if (o.playable) {
+    askMine();
+    void prepareNotes(o.audio);
+  }
 
   return {
     spot,
