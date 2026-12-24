@@ -18,7 +18,9 @@ trap clean EXIT
 port=4191
 for tree in "$before" "$after"; do
   # The same fight on both: the after tree's own comparison test.
-  cp "$after/tests/visual/battle-performance.spec.ts" "$tree/$spec"
+  # Its one addition is after the sample: every frame's own times, for the share of slow ones.
+  sed 's/^        frameStepMs: stats(raw.step),$/        frameStepMs: stats(raw.step), steps: raw.step, gaps: raw.frames,/' "$after/tests/visual/battle-performance.spec.ts" > "$tree/$spec"
+  grep -q "steps: raw.step" "$tree/$spec" || { echo "$tree: the comparison test no longer has frameStepMs where it was" >&2; exit 1; }
   (cd "$tree"; VISUAL_PORT=$port exec setsid npx vite --config tests/visual/vite.config.ts > "$out/vite-$port.log" 2>&1) & servers+=($!)
   port=$((port + 1))
 done
