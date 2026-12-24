@@ -1,12 +1,13 @@
 /** The four-fighter fight of battle-performance.spec.ts (pvp4, PERF_GPU), stepped: each frame's JavaScript, pixels and paint time: pixels shaded by layer, and (TIME=1) real render time as is / 1 px scissor / no draws. */
 import { test } from "@playwright/test";
-import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { openMatch, step } from "./stage";
 const TIME = Number(process.env.TIME ?? 0);
 const EVERY = Number(process.env.EVERY ?? 1);
 const SQUADS: Record<string, string[]> = {
   voltkit: ["voltkit", "cindrake", "tidefin", "lumoth"],
   auralynx: ["auralynx", "mystowl", "glacelle", "tidefin"],
+  mossloth: ["mossloth", "terradon", "pangrove", "lumoth"],
 };
 const FROM = 120, TO = Number(process.env.TO ?? 480);
 for (const name of (process.env.ONLY ?? "voltkit,auralynx").split(","))
@@ -143,6 +144,27 @@ for (const name of (process.env.ONLY ?? "voltkit,auralynx").split(","))
       { const c = P.clear; P.clear = function (...a: any[]) { if (this.__who) this.__who.length = 0; return c.apply(this, a); }; }
       w.__who = true; w.__inner = !!inner;
     }, [process.cwd(), process.env.INNER ?? ""] as const);
+    // CUTS=least: every still drawing cut both ways (least-cut.ts, and Phaser's earcut), to paint one frame with each.
+    if (process.env.CUTS === "least") await page.evaluate(async (root) => {
+      const w = window as any, load = (f: string) => import(("/@fs" + root + "/apps/client/src/graphics-list/" + f) as string);
+      const { setStillCutter, cutStill, meshOf } = await load("stills.ts"), { commandDrawer } = await load("draw-commands.ts"), { leastCut } = await load("least-cut.ts");
+      const lib = (await import(("/@fs" + root + "/apps/client/src/phaser-runtime.ts") as string)).phaser(); if (!lib) throw new Error("CUTS=least: no Phaser to be found");
+      const best = commandDrawer(lib, leastCut), plain = commandDrawer(lib);
+      const pairs: any[] = []; let making = false, id = 0;
+      const draw = (c: number[], into: any, m: any, a: number) => { best(c, into, m, a); if (!making) pairs.push([c.slice(), ++id]); };
+      const put = (d: any) => setStillCutter(lib, d);
+      put(draw); making = true; id = cutStill([]).id; making = false;
+      let old = false;
+      w.__swap = (wantOld: boolean) => {
+        for (const q of pairs) {
+          const mesh = meshOf(q[1]); if (!mesh) continue;
+          if (!q[2]) { making = true; put(plain); const s = cutStill(q[0]), o = s.mesh; id = s.id; put(draw); making = false; q[2] = { least: { ...mesh }, earcut: { ...o } }; }
+          if (q[2].least.vertices !== mesh.vertices && q[2].earcut.vertices !== mesh.vertices) throw new Error("CUTS=least: another drawing's mesh");
+          Object.assign(mesh, wantOld ? q[2].earcut : q[2].least);
+        }
+        old = wantOld; return pairs.length;
+      };
+    }, process.cwd());
     await page.evaluate((s) => void ((window as any).__skips = s), (process.env.SKIPS ?? "").split(",").filter(Boolean));
     await page.evaluate(async (heroes) => {
       const w = window as any, m = await import("/rooms.ts" as string), game = w.__battle;
@@ -188,7 +210,7 @@ for (const name of (process.env.ONLY ?? "voltkit,auralynx").split(","))
       const w = window as any, g = w.__battle, r = g.renderer, gl = r.gl;
       const { roundCut } = await import(("/@fs" + root + "/apps/client/src/graphics-list/round-cut.ts") as string);
       const cuts = new Map<number, Uint16Array>(); for (let n = 3; n < 700; n++) cuts.set(n, roundCut(n).slice());
-      const use = kind === "mitre" ? (old: boolean) => void (w.__soft = old ? 2 : undefined) : (fan: boolean) => { for (const [n, c] of cuts) { const live = roundCut(n); if (!fan) live.set(c); else for (let i = 2, k = 0; i < n; i++, k += 3) { live[k] = 0; live[k + 1] = i - 1; live[k + 2] = i; } } };
+      const use = kind === "least" ? (old: boolean) => void w.__swap(old) : kind === "mitre" ? (old: boolean) => void (w.__soft = old ? 2 : undefined) : (fan: boolean) => { for (const [n, c] of cuts) { const live = roundCut(n); if (!fan) live.set(c); else for (let i = 2, k = 0; i < n; i++, k += 3) { live[k] = 0; live[k + 1] = i - 1; live[k + 2] = i; } } };
       const paint = () => { r.preRender(); g.scene.render(r); r.postRender(); };
       const W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, one = new Uint8Array(4), a = new Uint8Array(W * H * 4), b = new Uint8Array(W * H * 4);
       const shot = (p: Uint8Array) => gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, p), sync = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, one);
@@ -201,16 +223,26 @@ for (const name of (process.env.ONLY ?? "voltkit,auralynx").split(","))
       };
     }, [process.cwd(), process.env.CUTS] as const);
     const rows: any[] = [];
-    for (let f = 1; f <= TO; f++) {
+    // SLOW=3: a frame every 3 ticks, as on a machine that paints 10 a second.
+    const SLOW = Number(process.env.SLOW ?? 1);
+    // PACE=probe.json: the frames of a live run (probe.sh), each after as many ticks as it came there.
+    const pace: number[] = process.env.PACE ? JSON.parse(readFileSync(process.env.PACE, "utf8")).rows.map((r: number[]) => Math.round(r[3]! * 30)) : [];
+    const frames = pace.length ? [...new Set(pace)].filter((f) => f > 0 && f <= TO) : Array.from({ length: Math.floor(TO / SLOW) }, (_, i) => (i + 1) * SLOW);
+    let done = 0;
+    for (const f of frames) {
+      const ticks = f - done; done = f;
       await page.evaluate(() => void ((window as any).__js.length = 0));
-      await step(page);
+      if (SLOW > 1 || pace.length) {
+        for (let i = 0; i < ticks; i++) await page.evaluate(() => (window as any).__tick());
+        await page.clock.fastForward(Math.round((ticks * 1000) / 30));
+      } else await step(page);
       if (f < FROM) continue;
       const row: any = { f, js: await page.evaluate(() => (window as any).__js.reduce((s: number[], x: number[]) => [s[0]! + x[0]!, s[1]! + x[1]!], [0, 0])) };
       if (process.env.PIX && f % EVERY === 0) {
         const b64 = await page.evaluate(() => { const g = (window as any).__battle, r = g.renderer, gl = r.gl; r.preRender(); g.scene.render(r); r.postRender(); const W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, p = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, p); let s = ""; for (let i = 0; i < p.length; i += 32768) s += String.fromCharCode(...p.subarray(i, i + 32768)); return `${W} ${H} ${btoa(s)}`; });
         const [W, H, data] = b64.split(" "); mkdirSync(process.env.PIX, { recursive: true }); writeFileSync(`${process.env.PIX}/${name}-${f}-${W}x${H}.raw`, Buffer.from(data!, "base64"));
       }
-      if (f % EVERY === 0) Object.assign(row, await page.evaluate((n) => (window as any).__cost(n), TIME));
+      if (pace.length || f % EVERY === 0) Object.assign(row, await page.evaluate((n) => (window as any).__cost(n), TIME));
       if (process.env.CUTS && f % EVERY === 0) row.cuts = await page.evaluate((n) => (window as any).__cuts(n), TIME || 5);
       rows.push(row);
     }

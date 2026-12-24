@@ -1,0 +1,96 @@
+diff --git a/apps/client/src/graphics-list/draw-commands.ts b/apps/client/src/graphics-list/draw-commands.ts
+index 9cca4582..3f95c56e 100644
+--- a/apps/client/src/graphics-list/draw-commands.ts
++++ b/apps/client/src/graphics-list/draw-commands.ts
+@@ -28,14 +28,30 @@ export type DrawCommands = (
+ 
+ const PI2 = Math.PI * 2;
+ 
+-/** The loop of Phaser 3.90's GraphicsWebGLRenderer (graphics-render.ts). */
+-export function commandDrawer(lib: typeof Phaser): DrawCommands {
++/** Cuts a shape (its points' x and y in turn) into triangles' corners; it
++ * can leave one to `otherwise`. */
++export type ShapeCut = (
++  flat: number[],
++  otherwise: (flat: number[]) => number[],
++) => number[];
++
++/**
++ * The loop of Phaser 3.90's GraphicsWebGLRenderer (graphics-render.ts). Shapes
++ * that are not convex are cut by Phaser's `earcut`, or by `cutShape`.
++ */
++export function commandDrawer(
++  lib: typeof Phaser,
++  cutShape?: ShapeCut,
++): DrawCommands {
+   const currentMatrix = new lib.GameObjects.Components.TransformMatrix(),
+     getTint = lib.Renderer.WebGL.Utils.getTintAppendFloatAlpha,
+     // Phaser's own; its typings leave it out.
+     earcut = (
+       lib.Geom.Polygon as unknown as { Earcut: (flat: number[]) => number[] }
+     ).Earcut,
++    cut = cutShape
++      ? (flat: number[]) => cutShape(flat, (flat) => earcut(flat))
++      : earcut,
+     points = new PathPoints(),
+     matrixStack: number[][] = [],
+     /** The corners of a triangle's outline, back to the first. */
+@@ -76,7 +92,7 @@ export function commandDrawer(lib: typeof Phaser): DrawCommands {
+               length = points.length(p);
+             if (convexPath(points.xyw, from, length))
+               fillConvex(pipeline, points.xyw, from, length, matrix);
+-            else fillCut(pipeline, points.xyw, from, length, matrix, earcut);
++            else fillCut(pipeline, points.xyw, from, length, matrix, cut);
+           }
+           break;
+         }
+diff --git a/apps/client/src/graphics-list/vertices.ts b/apps/client/src/graphics-list/vertices.ts
+index f2f528ee..4584600e 100644
+--- a/apps/client/src/graphics-list/vertices.ts
++++ b/apps/client/src/graphics-list/vertices.ts
+@@ -186,20 +186,20 @@ function openLength(xyw: Float64Array, from: number, length: number) {
+   return n;
+ }
+ 
+-/** Fill any path, cut into triangles by `earcut` (Phaser's own). */
++/** Fill any path, cut into triangles by `cut` (Phaser's `earcut`, or least-cut.ts). */
+ export function fillCut(
+   pipeline: ShapePipeline,
+   xyw: Float64Array,
+   from: number,
+   length: number,
+   m: Matrix,
+-  earcut: (flat: number[]) => number[],
++  cut: (flat: number[]) => number[],
+ ) {
+   const { a, b, c, d, e, f } = m,
+     flat: number[] = [];
+   for (let n = 0, i = from; n < length; n++, i += STRIDE)
+     flat.push(xyw[i], xyw[i + 1]);
+-  const corners = earcut(flat);
++  const corners = cut(flat);
+   for (let i = 0; i < corners.length; i += 3) {
+     const p0 = corners[i] * 2,
+       p1 = corners[i + 1] * 2,
+diff --git a/apps/client/src/graphics-render.ts b/apps/client/src/graphics-render.ts
+index d7d3b71c..3a880cb1 100644
+--- a/apps/client/src/graphics-render.ts
++++ b/apps/client/src/graphics-render.ts
+@@ -43,6 +43,7 @@ import {
+   commandDrawer,
+   type DrawCommands,
+ } from "./graphics-list/draw-commands";
++import { leastCut } from "./graphics-list/least-cut";
+ import { ellipsePoints, pointsPath } from "./graphics-list/paths";
+ import { setStillCutter } from "./graphics-list/stills";
+ import type { ShapePipeline } from "./graphics-list/vertices";
+@@ -125,7 +126,8 @@ export function installGraphicsRenderer(lib: typeof Phaser, on = true) {
+   if (lib.VERSION !== GRAPHICS_RENDER_PHASER) return false;
+   P = lib;
+   drawCommands = commandDrawer(lib);
+-  setStillCutter(lib, on ? drawCommands : undefined);
++  // Cut once and drawn many times: worth the best cut.
++  setStillCutter(lib, on ? commandDrawer(lib, leastCut) : undefined);
+   const proto = P.GameObjects.Graphics.prototype as unknown as Record<
+     string,
+     unknown
