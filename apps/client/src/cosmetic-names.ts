@@ -13,6 +13,7 @@ import {
   botTitleLevel,
   type BotTitleLevel,
 } from "../../../packages/shared/src/bot-title";
+import { currentTitle } from "../../../packages/shared/src/title-tier";
 import { CHARACTERS, FIGHTER_IDS } from "@arena/shared";
 import {
   CHAMPION_SKIN_BY_ID,
@@ -125,6 +126,9 @@ export const seasonLook = (theme: SeasonTheme) => ({
 /** A weekly arcade's name ("Crown Chase"). */
 export const arcadeName = (id: ArcadeId) =>
   translated(`shop.arcade.${id}`, ARCADE_EVENTS[id].name);
+/** A weekly arcade event's tip: what to watch for. */
+export const arcadeTip = (id: ArcadeId) =>
+  translated(`progress.journey.arcade.${id}.tip`, ARCADE_EVENTS[id].tip);
 
 /** A set's name: "Candy set", "Sky Pirates skins". */
 export const bundleName = (b: ShopBundle) =>
@@ -167,8 +171,9 @@ export function titleName(name: string): string {
   const fighter = MASTERY.get(name);
   if (fighter)
     return t("shop.title.mastery", { fighter: CHARACTERS[fighter].name });
+  const now = currentTitle(name);
   // Raid titles live in the raid area (raid-words.ts).
-  return raidRewardName(name) ?? translated(titleKey(name), name);
+  return raidRewardName(now) ?? translated(titleKey(now), now);
 }
 
 /**

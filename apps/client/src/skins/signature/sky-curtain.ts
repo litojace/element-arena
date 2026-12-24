@@ -11,6 +11,7 @@ import {
   type Stage,
 } from "./shapes";
 import type { DrawnVictory } from "./victory";
+import { winnerShadow } from "./winner-shadow";
 
 /**
  * Sky-curtain (Borealis, Mythical): "The whole sky ripples with light behind
@@ -240,14 +241,14 @@ function mirrored(
   g.lineStyle(2.4 * s.u, RIBBON.hem, 0.7 * lit).strokePoints(hem);
 }
 
-/** Cracks across the ice, and the winner's shadow on it. */
+/** Cracks across the ice from under the winner, and their shadow over them. */
 function cracks(g: G, s: Stage, t: number, flat: number, a: number) {
   const f = flat * 0.66,
     run = easeOut(span(t, 0.1, 0.5));
   for (let i = 0; i < 6; i++) {
     const turn = ((i + 0.6 * hash(i + 40)) / 6) * TAU,
       line = Array.from({ length: 5 }, (_, j) => {
-        const r = mix(26, 122, (j / 4) * run),
+        const r = mix(16, 122, (j / 4) * run),
           bend = turn + 0.16 * (hash(i * 7 + j) - 0.5) * j;
         return s.at({
           x: Math.cos(bend) * r,
@@ -268,13 +269,7 @@ function cracks(g: G, s: Stage, t: number, flat: number, a: number) {
       side.y,
     );
   }
-  const foot = s.at({ x: 0, y: 0 });
-  g.fillStyle(0x0b2036, 0.42 * a).fillEllipse(
-    foot.x,
-    foot.y,
-    56 * s.u,
-    56 * f * s.u,
-  );
+  winnerShadow(g, s, flat, a);
 }
 
 /** The pines round the lake, the furthest first. */
