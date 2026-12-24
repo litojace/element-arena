@@ -27,3 +27,4 @@ Branch `claude/lobby-menu-steps-aside` at d82884a6a, 23 December. The real Lobby
 
 - `667-*`, `844-*`: Skyfall (wide entrance), Riptide (the menu stays, INVITE goes), Eclipse finale (wide victory); then in a party, with Reduce motion, and at Low graphics (both: nothing plays, nothing fades).
 - `852-*` (with the Dynamic Island's 59 px) and `desktop-*`: Skyfall alone and in a party.
+- `667-invite-stays_sunburst_firefall`: after the two fixes INVITE stays solid for Sunburst's rays on the floor and Firefall's feathers (0.6, 1.2 and 1.7 s after the tap).
