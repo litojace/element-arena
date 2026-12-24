@@ -161,6 +161,33 @@ async function underCard(page: Page) {
   });
 }
 
+/** How far a picked chest reaches past the ink inside its cream ring
+ *  (story-trail.css, .is-picked: 3 px of ink), in px. Read off its ink
+ *  outline, the first shape drawn, which goes round all of it. */
+function pastRing(button: Element) {
+  const INK = 3;
+  const b = button.getBoundingClientRect();
+  const from = (p: DOMPoint) =>
+    Math.hypot(p.x - (b.left + b.width / 2), p.y - (b.top + b.height / 2));
+  const reach = Array.from(
+    button.querySelectorAll<SVGPathElement>(
+      ".chest-body > g > g:first-child path",
+    ),
+  ).flatMap((shape) => {
+    const at = shape.getScreenCTM()!;
+    const pen = (parseFloat(getComputedStyle(shape).strokeWidth) / 2) * at.a;
+    const length = shape.getTotalLength();
+    return Array.from(
+      { length: 41 },
+      (_, i) =>
+        from(shape.getPointAtLength((length * i) / 40).matrixTransform(at)) +
+        pen,
+    );
+  });
+  if (!reach.length) throw new Error("no chest drawn in the button");
+  return Math.max(...reach) - (b.width / 2 + INK);
+}
+
 for (const size of SIZES)
   test.describe(`the story trail at ${size.name}`, () => {
     test.use({
@@ -424,6 +451,18 @@ for (const size of SIZES)
       );
       await settle(page);
       await snap(page, info, `story-trail-chest-${size.name}`);
+      // A picked chest stands inside its ring: no crest or foot on the cream.
+      for (const { stars } of STORY_CHAPTERS[0].chests) {
+        const chest = page.locator(`.wt-chest[data-wm-chest="${stars}"]`);
+        await chest.click();
+        await settle(page);
+        expect
+          .soft(
+            await chest.evaluate(pastRing),
+            `the ${stars}-star chest over its ring`,
+          )
+          .toBeLessThanOrEqual(0);
+      }
       // A stop picks back the stop's card.
       await page.locator('.wt-view [data-wm-stop="c1-t4"]').click();
       await expect(page.locator(".wm-card.is-chest")).toHaveCount(0);
