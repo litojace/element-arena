@@ -17,24 +17,32 @@ Joining `claude/story-chapter-5-comic` into chapters 1 to 4 (the trial's
 
 ## The rule
 
-A path that chapter 5's own commits never touched stays as main has it.
-`own-only-merge.sh` does it: it lists the paths of this session's own commits
-(439), merges without committing, and puts every other path back.
-
-    git switch -c <new branch> origin/main
-    own-only-merge.sh origin/claude/story-chapter-5-comic \
-      session_01GGURqTgAkEUUjyT3H8QsCW $(git merge-base origin/main <comic>)
+A path that chapter 5's own commits never touched stays as main has it. The
+tools and how to use them: `tools/README.md` (chapters 6 and 7 may use them
+too).
 
 Dry run on `a328fdccf`: 123 paths kept as they were, none deleted, no path
 changed that is not chapter 5's, 55 conflicts left to settle.
-The commits picked from other sessions touch only chapter 4's and the kit's
-files, which main will have, and `chapter-5-gray.ts`, which is chapter 5's.
 
-A clean merge can still take back lines inside a shared file.
-`silent-reverts.py` lists lines that go away though no commit of chapter 5's
-removed them. Dry run over the 26 shared files that merged cleanly: two.
-`raid-prismatail-art.ts` is right (that code moved to `art/glare-eye.ts`);
-`plaza.inputs.json` is a hash that painting writes again.
+**Lines written only inside a merge** (chapter 7's warning, 24 December):
+
+- 28 of chapter 5's files hold such lines. The merge keeps them; picking the
+  commits would lose them.
+- 138 more paths were changed only inside this session's merges, so the merge
+  puts them back. `lost-lines.py` finds no line of chapter 5's in them. Of all
+  the branch's lines, 12 in 5 files are neither in the dry run nor in the
+  history of chapters 1 to 4: old wordings of others' lines (the store
+  listing, `sound_cut.py`, `arena-scene.ts`, a comment in `tidelotl.ts`) and
+  chapter 3's `c3-to-translate.ts`, which its own file says goes once the
+  words have come.
+- The 7 trail commits are picked, so they were checked apart, on the trial:
+  nothing under `paint/promenade/` is lost.
+- The stages', sounds' and backdrops' branches hold nothing of chapter 5's that
+  the comic branch lacks.
+
+**Lines of main taken back inside a shared file:** two, over the 26 shared
+files that merged cleanly. `raid-prismatail-art.ts` is right (that code moved
+to `art/glare-eye.ts`); `plaza.inputs.json` is a hash that painting writes.
 
 ## Order
 
@@ -90,7 +98,8 @@ Not picked: the two 120 Hz commits. Main is merged only after #1656.
 ## Before asking for a slot
 
 1. `git diff --name-status origin/main`: no D; every M is in the own list.
-2. `silent-reverts.py` over the shared files; read each line it prints.
+2. `lost-lines.py` against `1953775d4` (or the newer head), then
+   `silent-reverts.py` over the shared files; read each line they print.
 3. The same key or line twice: typecheck, and look at the diff of `en.ts`.
 4. `story-scenery` and `story-trail-paint` tests; paint only what they name.
 5. The whole unit suite. Today's nine known red tests wait for chapters 2 to
