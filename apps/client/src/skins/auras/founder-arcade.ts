@@ -3,14 +3,12 @@ import {
   drawsTriangles,
   flatRing,
   floorShade,
-  layerAt,
   line,
   nearness,
   passing,
   shape,
   spot,
   strip,
-  swing,
   TAU,
   turnAt,
   type AuraStage,
@@ -24,8 +22,8 @@ import { still } from "./still-part";
 /**
  * Keystone arcade (Founder): a small ring of cut-stone arches stands round
  * the fighter, each held up by its keystone, the heart in the one in front.
- * Two little
- * hearts of light go round inside it, and each arch glows as one passes.
+ * Lamplight goes round inside it: arch after arch warms up, and a heart shines
+ * in it.
  */
 const BAYS = 10,
   BAY = TAU / BAYS;
@@ -79,7 +77,7 @@ function bay(g: G, s: AuraStage, mid: number, out: boolean) {
   const r = out ? WALL.out : WALL.in,
     back = out ? WALL.in : WALL.out,
     fine = !drawsTriangles(g),
-    n = fine ? 16 : 5,
+    n = fine ? 16 : 6,
     at = (a: number, h: number) => spot(s, a, r, h),
     [from, to] = [mid - BAY / 2, mid + BAY / 2],
     face = stone(mid, out);
@@ -142,7 +140,7 @@ function bay(g: G, s: AuraStage, mid: number, out: boolean) {
   }
   // The band over it, laid a little over the wall: no floor shows between.
   const band = (h: number) => line((a) => at(a, h), from, to, fine ? n : 2);
-  strip(g, band(WALL.top - 0.9), band(WALL.cap), trim(mid, out));
+  strip(g, band(WALL.top - 0.9), band(WALL.cap), fine ? trim(mid, out) : face);
 }
 
 /** An arch's keystone, wide at the top, standing out of the wall. */
@@ -160,8 +158,8 @@ function keystone(g: G, s: AuraStage, mid: number, out: boolean, k: number) {
       ].map(([x, y]) => ({ x: p.x + x * wide, y: p.y + y * k }));
   shape(g, cut(1), INDIGO.ink);
   shape(g, cut(0), trim(mid, out));
-  // Behind the fighter its heart is a speck in a match.
-  if (out || !drawsTriangles(g))
+  // A match shows the front one's heart: the others' are specks there.
+  if (k > 1 || !drawsTriangles(g))
     heart(g, { x: p.x, y: p.y - 0.6 * k }, 2.5 * k, INDIGO.base, wide / k);
 }
 
@@ -207,20 +205,16 @@ const halfWall = (near: boolean) =>
     ring(WALL.in, WALL.out, WALL.cap, PLATINUM.lit);
     if (!drawsTriangles(g))
       ring(WALL.in + 2.1, WALL.out - 2.1, WALL.cap, INDIGO.shade);
-    // The two at the sides stand in front of both halves.
-    for (let i = 0; i <= BAYS / 2; i++) {
-      const a = i * BAY + (near ? 0 : Math.PI),
-        atSide = i === 0 || i === BAYS / 2;
-      if (near || !atSide) pearl(g, s, a);
-    }
+    // Specks in a match. The two at the sides stand in front of both halves.
+    if (!drawsTriangles(g))
+      for (let i = near ? 0 : 1; i <= BAYS / 2 - (near ? 0 : 1); i++)
+        pearl(g, s, i * BAY + (near ? 0 : Math.PI));
     for (const mid of bays)
       keystone(g, s, mid, near, Math.abs(mid - TAU / 4) < 0.01 ? 1.2 : 0.85);
   });
 const behind = halfWall(false),
   before = halfWall(true);
 
-/** The middle of the wall, where the lights go. */
-const MIDDLE = 56;
 /** An arch with no light in it. */
 const NIGHT = 0x1d2359;
 /** How many go round, spread evenly. */
@@ -249,16 +243,14 @@ function niche(s: AuraStage, mid: number, k: number) {
       foot(mid + OPEN + by / r),
     ];
   shape(g, filled(0.4), dusk(k));
-  // It is brightest in its middle: a hair's width in a match.
-  if (!drawsTriangles(g) && k > 0.4)
-    shape(g, filled(-2.6), LAMP.core, 0.55 * ((k - 0.4) / 0.6));
-}
-/** A little heart of light at angle `a`. */
-function light(s: AuraStage, a: number) {
-  const p = spot(s, a, MIDDLE, 5.2 + 0.4 * swing(s, 1800)),
-    g = layerAt(s, a);
-  heart(g, p, 4.6, LAMP.ink);
-  heart(g, p, 3.5, LAMP.core);
+  // A heart grows in the light, and is gone with it.
+  const glows = Math.min(1, Math.max(0, (k - 0.35) / 0.4));
+  if (glows > 0.01) {
+    const wide = Math.max(0.3, Math.abs(Math.sin(mid))),
+      at = spot(s, mid, r, 4.3);
+    heart(g, at, 4.3 * glows, lerpColor(dusk(k), LAMP.ink, glows), wide);
+    heart(g, at, 3.3 * glows, lerpColor(dusk(k), LAMP.core, glows), wide);
+  }
 }
 
 export function drawFounderArcade(s: AuraStage) {
@@ -267,7 +259,7 @@ export function drawFounderArcade(s: AuraStage) {
     (_, i) => turnAt(s) + 2.07 + (i / LIGHTS) * TAU,
   );
   step(s.back, s);
-  // All of it shines out through the arches: the wall goes over it.
+  // The wall goes over what fills its arches.
   for (const near of [false, true]) {
     for (const mid of BAY_LIST)
       if (nearness(mid) > 0 === near)
@@ -276,7 +268,6 @@ export function drawFounderArcade(s: AuraStage) {
           mid,
           Math.max(...lights.map((a) => passing((a - mid) / TAU, REACH))),
         );
-    for (const a of lights) if (nearness(a) > 0 === near) light(s, a);
     if (near) before(s.front, s);
     else behind(s.back, s);
   }
