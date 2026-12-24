@@ -36,7 +36,11 @@ for (const { scene, until, seconds } of ROOMS)
       localStorage.setItem("ea-graphics", "high");
     });
     await instrument(page, "__floorGame");
-    const errors = await openFloorRoom(page, { lang: "en" }, { scene });
+    const errors = await openFloorRoom(
+      page,
+      { lang: "en" },
+      { scene, lastPage: scene === "tussle" },
+    );
     await onceQuiet(page);
     await countTextures(page, "__floorGame");
     const { peak, steps, made } = await page.evaluate(

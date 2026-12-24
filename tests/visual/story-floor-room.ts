@@ -12,7 +12,7 @@ import { ISLAND, setInsets } from "./ui-measure";
 
 export interface FloorRoom {
   scene: "shy" | "octave" | "tussle";
-  /** Panel 17's page made ready behind First Tussle, as its stage will. */
+  /** First Tussle's last page isn't read yet: the press will open it. */
   lastPage?: boolean;
 }
 /**
@@ -25,8 +25,12 @@ export async function openFloorRoom(
   { scene, lastPage = false }: FloorRoom,
 ) {
   await page.addInitScript(
-    (id) => localStorage.setItem("ea-locale", id),
-    size.lang,
+    ([lang, read]) => {
+      localStorage.setItem("ea-locale", lang);
+      if (!localStorage.getItem("ea-story-comics-read"))
+        localStorage.setItem("ea-story-comics-read", JSON.stringify(read));
+    },
+    [size.lang, lastPage ? [] : ["c8.bump"]] as const,
   );
   await exposeBattleGame(page, "__floorGame");
   const errors = await openHub(page);
@@ -43,21 +47,27 @@ export async function openFloorRoom(
   await createRoom(page);
   await pushUntilBattle(page);
   if (size.island) await setInsets(page, ISLAND);
-  await page.evaluate(
-    async ([scene, lastPage]) => {
-      const w = window as any;
-      const demo = await import("/story-floor-demo.ts");
-      if (lastPage) await demo.prepareLastPage("voltkit");
-      w.__floor = demo.createFloorDemo(
-        (w.__raidArena?.serial ?? 0) + 1000,
-        "voltkit",
-        false,
-        scene,
-      );
-      w.__floor.snapshot();
-    },
-    [scene, lastPage] as const,
-  );
+  await page.evaluate(async (scene) => {
+    const w = window as any;
+    const demo = await import("/story-floor-demo.ts");
+    w.__floor = demo.createFloorDemo(
+      (w.__raidArena?.serial ?? 0) + 1000,
+      "voltkit",
+      false,
+      scene,
+    );
+    w.__floor.snapshot();
+  }, scene);
+  if (lastPage)
+    await expect
+      .poll(
+        () =>
+          page.evaluate(async () =>
+            (await import("/story-floor-demo.ts" as string)).lastPageMade(),
+          ),
+        { timeout: 60_000 },
+      )
+      .toBe(true);
   return errors;
 }
 

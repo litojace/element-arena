@@ -58,11 +58,17 @@ test(`story clip: ${NAME} ${LANG}`, async ({ browser }) => {
   });
   page.on("pageerror", (e) => console.log(`[page error] ${e.message}`));
   await page.addInitScript(
-    ([graphics, lang]) => {
+    ([graphics, lang, read]) => {
       localStorage.setItem("ea-graphics", graphics);
       localStorage.setItem("ea-locale", lang);
+      // First Tussle opens its page only until it has been read.
+      localStorage.setItem("ea-story-comics-read", read);
     },
-    [process.env.GRAPHICS ?? "high", LANG] as const,
+    [
+      process.env.GRAPHICS ?? "high",
+      LANG,
+      JSON.stringify(scene.page ? [] : ["c8.bump"]),
+    ] as const,
   );
   await page.clock.install();
   await openHub(page);
@@ -79,10 +85,9 @@ test(`story clip: ${NAME} ${LANG}`, async ({ browser }) => {
   await createRoom(page);
   await pushUntilBattle(page);
   await page.evaluate(
-    async ([game, champion, page]) => {
+    async ([game, champion]) => {
       const w = window as any;
       const m = await import("/story-floor-demo.ts");
-      if (page) await m.prepareLastPage(champion);
       w.__floor = m.createFloorDemo(
         (w.__raidArena?.serial ?? 0) + 1000,
         champion,
@@ -99,8 +104,16 @@ test(`story clip: ${NAME} ${LANG}`, async ({ browser }) => {
         };
       };
     },
-    [scene.game, process.env.CHAMPION ?? scene.champion, !!scene.page] as const,
+    [scene.game, process.env.CHAMPION ?? scene.champion] as const,
   );
+  const lastPageMade = () =>
+    page.evaluate(async () =>
+      (await import("/story-floor-demo.ts" as string)).lastPageMade(),
+    );
+  for (let i = 0; scene.page && i < 600 && !(await lastPageMade()); i++) {
+    await page.clock.runFor(1000 / FPS);
+    await page.waitForTimeout(50);
+  }
   // The scene's art loads (real time: not filmed).
   for (let i = 0; i < 40; i++) await page.clock.runFor(1000 / FPS);
   await page.waitForTimeout(1500);

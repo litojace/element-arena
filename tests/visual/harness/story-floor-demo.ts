@@ -14,6 +14,7 @@ import {
   type Input,
 } from "../../../packages/shared/src/index";
 import {
+  FINALE_CHAPTER,
   FINALE_T3,
   FINALE_T4,
   FINALE_T5,
@@ -23,7 +24,6 @@ import {
   createStoryRoom,
   seatStory,
 } from "../../../apps/server/src/story/story-room";
-import { audio } from "../../../apps/client/src/battle/scene-deps";
 import type { SkinLook } from "../../../apps/client/src/creature-design";
 import { FINALE_BUMP } from "../../../apps/client/src/story/comic/chapters/finale-bump";
 import { FINALE_REVEAL } from "../../../apps/client/src/story/comic/chapters/finale-reveal";
@@ -31,7 +31,7 @@ import type { Comic } from "../../../apps/client/src/story/comic/comic-types";
 import { prepareComic } from "../../../apps/client/src/story/comic/comic-screen";
 import { savesWin } from "./story-saved";
 import { octaveDancer } from "../../helpers/octave-dancer";
-import { lastNote } from "../../../apps/client/src/story/finale/last-note";
+import { lastPage } from "../../../apps/client/src/story/finale/last-page";
 
 /** Where each Keeper of the Octave stands and when it speaks, for its spec. */
 export { barkAt } from "../../../apps/client/src/story/octave/keeper-barks";
@@ -43,9 +43,8 @@ type Hands = Partial<Input> | "dance";
 /** The finale's stages a scene is played in. */
 const STAGES = { shy: FINALE_T3, octave: FINALE_T4, tussle: FINALE_T5 };
 
-/** Panel 17's page made ready behind First Tussle, as its stage will. */
-export const prepareLastPage = (champion: CharacterId) =>
-  lastNote.preparePage(FINALE_BUMP, { champion, skin: null }, audio);
+/** Panel 17's page is ready behind First Tussle (its loading screen's work). */
+export const lastPageMade = () => lastPage.made;
 
 /** The Roots with nobody in it, in its three shots and as its light dims. */
 const HALL: Comic = {
