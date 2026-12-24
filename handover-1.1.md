@@ -9,7 +9,7 @@ Việc kế tiếp: mở **TestFlight** trên iPad, chờ bản **1.1** mới hi
 
 **Đừng bao giờ gắn build 578, 579, 580, 581 hoặc 582 vào trang 1.1.**
 
-Các bước trên trang App Store nằm ở `steps-7-20.md`. Tải ảnh (bước 7 và 8) làm được ngay; các bước còn lại làm sau khi thử đạt.
+Các bước trên trang App Store nằm ở `steps-7-20.md`. Bước 7, 8, 9, 11, 12, 13 làm được ngay (chỉ lưu nháp). Bước 10 và 14 đến 20 chờ thử đạt và LEAD nói "được".
 
 **Không có trong 1.1:** 18 chiêu cuối mới và 72 chiêu vẽ lại, để cho 2.0.
 

@@ -1,6 +1,8 @@
 # 1.1: bước 7 đến 20
 
-**Đang mở: bước 7 và 8 (ảnh).** Tải ảnh xong bấm **Save**, chưa gửi gì cả. Các bước còn lại chờ build 583 thử đạt trên iPad và LEAD nói "được".
+**Đang mở: bước 7, 8, 9, 11, 12, 13** (ảnh, chữ, chỉ lưu nháp). Bấm **Save** không gửi gì cho Apple.
+
+**Đang đóng: bước 10 và bước 14 đến 20.** Chờ build 583 thử đạt trên iPad và LEAD nói "được".
 
 **Chữ đã đổi tối 23/12:** What's New (bước 9) và ghi chú Apple (bước 11). Nếu trang 1.1 đang lưu nháp chữ cũ, xóa đi rồi dán lại từ hai file mới.
 
@@ -32,7 +34,7 @@ Làm từng bước, theo thứ tự. Mỗi bước xong rồi mới qua bước
 
 **Bước 13.** Bấm **Save** (góc trên bên phải).
 
-## Gộp 1.1 và gói Founder (chưa gửi)
+## Gộp 1.1 và gói Founder (ĐANG ĐÓNG)
 
 **Bước 14.** Trang 1.1 → **Add for Review** → **Create New Submission**.
 
@@ -46,7 +48,7 @@ Xem luôn bốn chỗ này, session không xem được:
 - Render → game server → **Environment**: có đủ TÊN `FOUNDER_PACK_ENABLED`, `APPLE_APP_BUNDLE_ID`, `APPLE_APP_APPLE_ID`, `APPLE_ROOT_CAS`, `SUPABASE_SERVICE_ROLE_KEY`. Đừng gửi giá trị cho ai.
 - **Small Business Program** (phí 15% thay vì 30%): đã nộp đơn chưa? Nên nộp trước khi gói bán thật.
 
-## Bật gói, thử, gửi (làm liền trong một buổi)
+## Bật gói, thử, gửi (ĐANG ĐÓNG; làm liền trong một buổi)
 
 **Bước 17. BẬT GÓI FOUNDER.** Chỉ làm khi bước 16 đủ hai mục, và build mới đã thử đạt trên TestFlight.
 Render → game server → **Environment** → `FOUNDER_PACK_ENABLED` = `on` → lưu → chờ deploy xong.
