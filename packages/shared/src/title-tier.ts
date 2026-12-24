@@ -8,10 +8,11 @@ import {
 import { LEVEL_MILESTONES } from "./journey.js";
 import { PLAZA_FISH_TITLE } from "./plaza.js";
 import { RAID_REWARDS, type RaidRule } from "./raid.js";
+import { RAID_BOSSES } from "./raid-roster.js";
 import { TWICE_MYTHIC_TITLE } from "./shop.js";
 import { FOUNDER_PACK } from "./founder-pack.js";
 import { SPIRE_REWARDS } from "./spire.js";
-import { C1_KEEPER_TITLE } from "./story/chapters/c1.js";
+import { KEEPER_TITLES } from "./story/keeper-titles.js";
 
 /**
  * How special a title is (owner, 27 Nov 2026: "the higher a title's rank,
@@ -214,12 +215,14 @@ export const TITLE_TIER_ROWS: readonly TitleTierRow[] = [
     goal: "Support the game with the Founder pack",
   },
   // Story mode (docs/story-rewards.md): beating a chapter's Keeper once.
-  {
-    name: C1_KEEPER_TITLE,
-    tier: "rare",
-    source: "story",
-    goal: "Beat Cragmuff, chapter 1's Keeper, in Story mode",
-  },
+  ...Object.entries(KEEPER_TITLES).map(
+    ([chapter, { title, keeper }]): TitleTierRow => ({
+      name: title,
+      tier: "rare",
+      source: "story",
+      goal: `Beat ${RAID_BOSSES[keeper].name}, chapter ${chapter.slice(1)}'s Keeper, in Story mode`,
+    }),
+  ),
   // Fighter mastery's Crystal titles (migration 20261202093000): time
   // earns them, so Epic.
   ...FIGHTER_IDS.map((id): TitleTierRow => ({
