@@ -1,6 +1,15 @@
 # To do when chapter 7 next takes main in, or for its pull request
 
 - **Build the pull request from the branch's final files, not by picking its commits.** Many lines came in only while a merge was resolved, so `git cherry-pick` of chapter 7's own commits loses them: about 170 lines of its six language files (`c7-*.ts`), the lamps and daylight in `backdrops/` (coilworks, conductor-ring, neon-roof, switchyard), and more. Take each file as it is at the last checked head, then compare the two trees. (`git blame` against main shows the lines whose commit is a merge.)
+- **Chapter 7's own list: `plan/own-files.txt`** (306 paths, all present at 39195eba6). Give it to chapter 5's `own-only-merge.sh` (on `claude/story-chapter-5-pictures`) in place of the list the script makes. It is made of three parts:
+  - `plan/whole-files.txt` (214): new files, taken whole.
+  - `plan/shared-files.txt` (73): files with lines of other chapters too. Settle each by hand on what main has by then; a fix already there is not brought again.
+  - `plan/trail-files.txt` (19): new files of chapter 7's road on the map, by the trails' session (`claude/story-trail-c7`).
+  - Easy to lose, since chapter 7's session did not write them and no other chapter brings them (24 Dec): the Twins' hold on the ribbon (`boss-anchors/twin-hold.ts`, `boss-vector-twins.ts` and its test, 87e25e527; claude/story-on-new-cast has it too), and four painters the road needs (`corner-steps`, `courses`, `laid-ground`, `zones` in `world/trail/paint/`; if chapter 6's road merges first, look there first).
+  - No file of ours exists only inside a merge commit, but many lines do.
+  - Checked: every relative import of the listed TypeScript files is on the list, on main b6a42b5c9, or on the branch of chapter 1, 2, 3, 4 or 6. Not checked: a build with only these files; that needs the earlier chapters on main.
+  - `c1-*.ts` (words), `read-comic.ts`, `comic-backdrops.ts`, `comic-screen.ts`, `audio.ts`, `gardens.inputs.json`, `docs/localization.md`, `docs/story-server.md` and a few more differ on our branch only through merges and hold no line of ours: leave them as main has them.
+  - `gardens.ts` is on the shared list, so paint its place again if its hash differs, and the trail's `inputs.json`.
 - **Prizes, once #1669 and #1670 are on main and never before** (the server refuses a prize whose row is missing), in `packages/shared/src/story/chapters/c7.ts`: the 6-star chest takes `items: [{ id: stickerPackOf("c7").item, since: SINCE }]` (import from `../../stickers.js`), the 12-star chest `STORY_FRAMES.c7.id`, the Keeper's first clear `KEEPER_TITLES.c7.title`, each as chapter 1 has it. Account 2's comments 8034548666 and 8034767924 on #320.
 - **The "One Beat is…" line of `tests/unit/i18n-server.test.ts`** has a commit of its own, 39195eba6; it applies to main without a conflict (tried 24 Dec on b6a42b5c9). The files at that commit are the same as at 0585c27b7.
 - **Joined trial of all chapters:** `docs/story-all-trial.md` on `claude/story-all-trial` lists what conflicts for chapter 7 and how it was settled.
