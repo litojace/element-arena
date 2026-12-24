@@ -13,6 +13,7 @@
  * comes in its own message (`story-result`, story-finish.ts): kept here by
  * room (noteStoryResult) until the next room's.
  */
+import { noteWon } from "./notes/prize";
 import type { Fighter, Snapshot } from "../../../../packages/shared/src/index";
 import { storyStage } from "../../../../packages/shared/src/story/catalog";
 import { storyLineKey } from "../../../../packages/shared/src/story/lines";
@@ -188,7 +189,10 @@ const chestStars = (ref: string) => Number(ref.split(":")[2]);
  */
 function payMarkup(paid: readonly StoryPayout[]) {
   const first = paid.filter((p) => p.ref.startsWith("stage:"));
-  const firstParts = first.flatMap(payParts);
+  const firstParts = [
+    ...first.flatMap(payParts),
+    ...first.map((p) => noteWon(p.ref.slice("stage:".length))),
+  ].filter(Boolean);
   const head = firstParts.length
     ? `<section class="story-pay"><h3 class="story-pay-head">${esc(t("story.result.firstClear"))}</h3><p class="story-pay-row">${firstParts.join("")}</p></section>`
     : "";

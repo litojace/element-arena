@@ -32,10 +32,11 @@ declare global {
 /**
  * Keys never painted: art that changes while you watch, or is made for one
  * moment (a score, a fish on the line, a title over a head), or comes in
- * a colour picked on the visit (the pond's koi).
+ * a colour picked on the visit (the pond's koi). Nor mist: it is light in
+ * the air, and the props' pen and shade turn it into grey smoke.
  */
 const STAYS_DRAWN =
-  /^(score|potd|title|fish|koi|gift|orb|word|icon|led-glass|led-shade)/i;
+  /^(score|potd|title|fish|koi|gift|orb|word|icon|led-glass|led-shade|fountain-mist)/i;
 
 const isSprite = (v: unknown): v is Sprite =>
   !!v &&

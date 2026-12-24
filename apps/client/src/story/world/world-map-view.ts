@@ -55,6 +55,7 @@ import {
   withEncore,
 } from "./encore";
 import { chestBarMarkup, chestCard, pickedChest } from "./chest-bar";
+import { noteChip } from "../notes/prize";
 import { noteOf, regionName } from "./region-words";
 import { rewardBits, rewardBlock } from "./reward-view";
 import { soFar, soFarChip, soFarPage } from "./so-far";
@@ -273,6 +274,7 @@ function stopCard(stop: TrailStop, element: string, chapterOrder: number) {
           t(state?.claimed ? "storymap.reward.paid" : "storymap.reward"),
           stage.firstClear,
           !!state?.claimed,
+          noteChip(stage.id),
         );
   const act = state?.open ? stageButtons(stage.id, encore) : locked;
   return `<aside class="wm-card is-stop" ${edge}>${kick}<h3 class="wm-card-title">${esc(stageLabel(stage.id, false))}<span class="wm-kind">${esc(t(`storymap.kind.${stage.kind}`))}</span></h3>${stageWhy(stage.id)}${rules}<div class="wm-goals">${goalsHeading(encore)}<ul>${goals}</ul></div>${encoreBlock(stage.id, encore)}${reward}${act}</aside>`;

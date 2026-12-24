@@ -425,6 +425,22 @@ function bell(hz: number, at: number, length: number, level: number) {
     level,
   };
 }
+/**
+ * A Keeper's note (docs/keeper-notes.md), `semitone`s above C5: a struck
+ * bar and its double octave. Its recording's stand-in
+ * (sounds/story-note-*.m4a), so held to the pitch: no bell's droop.
+ */
+export function keeperNoteRecipe(semitone: number): SfxRecipe {
+  const hz = 523.25 * 2 ** (semitone / 12);
+  const held = (k: number, length: number, level: number) => ({
+    ...bell(hz * k, 0, length, level),
+    to: hz * k,
+  });
+  return {
+    gain: fromDb(1.5),
+    layers: [held(1, 1.3, 0.24), held(4, 0.4, 0.05)],
+  };
+}
 function lowpass(from: number, to: number): Sweep {
   return { type: "lowpass", from, to: Math.max(200, to), q: 0.7 };
 }

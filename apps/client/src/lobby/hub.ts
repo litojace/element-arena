@@ -645,6 +645,7 @@ function syncPlaza(want: boolean, hub = want) {
         if (!r.ok && r.error) toast(r.error, "error");
       }),
     stickers: stickersAtHand,
+    notes: { audio, playable: storyShown() },
     myAccountId: () => accountsUI().account?.id,
     onPlayer: async (action, playerId, name, avatar) => {
       if (action === "report-photo") {

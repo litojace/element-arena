@@ -10,6 +10,11 @@ import type {
 import { GameAudio } from "../../apps/client/src/game-audio/game-audio";
 import { SoundLibrary } from "../../apps/client/src/sounds/sound-files";
 import { matchSounds } from "../../apps/client/src/battle-music";
+import { NOTE_IDS } from "../../packages/shared/src/keeper-notes";
+import {
+  playNote,
+  prepareNotes,
+} from "../../apps/client/src/plaza/notes/note-sounds";
 import {
   comicRecordings,
   panelCues,
@@ -501,6 +506,19 @@ it("loads no recorded sound at launch: a player who never opens the story pays n
     "star-fly",
     "stars-all",
   ]);
+});
+it("loads the Keepers' notes as the Plaza asks, and plays them, not their recipe", async () => {
+  allowed = true;
+  const { audio, fetched } = withSounds();
+  audio.start();
+  await flush();
+  await prepareNotes(audio);
+  expect(fetched).toHaveLength(NOTE_IDS.length);
+  const ctx = contexts[0]!,
+    oscillators = ctx.oscillators.length;
+  playNote(audio, "sol", 1);
+  expect(ctx.oscillators).toHaveLength(oscillators);
+  expect(audio.sounds.ready("story-note-sol")).toBeDefined();
 });
 it("loads a comic's own recordings before it opens, and no other", async () => {
   allowed = true;

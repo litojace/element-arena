@@ -26,10 +26,15 @@ import express from "express";
 import { createServer } from "node:http";
 import { randomBytes, randomInt, randomUUID } from "node:crypto";
 import { RoomRecords } from "./room-record.js";
+import { OwnedMemory } from "./owned-memory.js";
 import { StickerOwners } from "./sticker-owners.js";
 import { registerChatHandlers } from "./handlers/chat.js";
 import { registerPushHandlers } from "./handlers/push.js";
 import { registerPlazaHandlers } from "./handlers/plaza.js";
+import {
+  plazaNotes,
+  registerPlazaNotesHandlers,
+} from "./handlers/plaza-notes.js";
 import { registerPartyHandlers } from "./handlers/party.js";
 import { registerRaidHandlers } from "./handlers/raid.js";
 import { registerPracticeHandlers } from "./handlers/practice.js";
@@ -924,10 +929,12 @@ export function createArenaServer(
       online: onlineCount(),
       queued: quickQueue.size,
     });
-  const stickers = new StickerOwners({
-    packsOf: (id) => accounts.stickerPacks?.(id) ?? Promise.resolve([]),
-    failed: (error) => connectionLog("sticker-packs-failed", { error }),
-  });
+  const stickers = new StickerOwners(
+    new OwnedMemory({
+      ownedBy: (id) => accounts.stickerPacks?.(id) ?? Promise.resolve([]),
+      failed: (error) => connectionLog("sticker-packs-failed", { error }),
+    }),
+  );
   const chat = new ChatHub({
     // Typed lines are on unless CHAT_FREE_TEXT=off (a switch to pause them).
     freeText: () =>
@@ -1427,6 +1434,12 @@ export function createArenaServer(
     connectionLog,
   );
   installStoryRoutes(app, accounts, story);
+  const notes = plazaNotes(
+    new OwnedMemory({
+      ownedBy: (id) => story.notesOf(id),
+      failed: (error) => connectionLog("keeper-notes-failed", { error }),
+    }),
+  );
   const storyFinish = {
     story,
     tell: (accountId: string, event: string, payload?: unknown) => {
@@ -3126,6 +3139,16 @@ export function createArenaServer(
       portraitChoice,
       chat,
       accounts,
+    });
+    registerPlazaNotesHandlers(socket, {
+      allowed,
+      requirePlayer,
+      account,
+      reply,
+      fail,
+      toPlaza,
+      plaza,
+      notes,
     });
     registerSessionHandlers(socket, {
       requirePlayer,

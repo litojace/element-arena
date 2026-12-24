@@ -866,6 +866,23 @@ body.hub-plaza.plaza-shop-open #toast {
 @media (max-height: 500px) {
   body.hub-plaza.plaza-shop-open #toast {
     top: calc(var(--safe-top) + 10px);
+    bottom: auto;
+  }
+  /* The Keepers' notes played on a phone (plaza/notes/ sets the class): low,
+     the toast would cover your fighter over the keys, and on the header row
+     the Lobby / Plaza switch and Chat. It takes the event pill's row and its
+     axis (as wide as Today on the left and the clock on the right leave,
+     82px with a gap), over the time to the next Orb Shower. */
+  body.hub-plaza.plaza-notes-open #toast {
+    top: calc(var(--hub-top, 10px) + var(--hub-card-h, 42px) + 10px);
+    bottom: auto;
+    left: var(--hub-scenes-x, 50vw);
+    /* (Placed from its middle, it would wrap at half the screen.) */
+    width: max-content;
+    max-width: calc(
+      100vw - 2 *
+        (max(14px, var(--safe-left, 0px), var(--safe-right, 0px)) + 82px)
+    );
   }
 }
 /* The update ask (pwa.ts: Update now, Later) heads the row under the

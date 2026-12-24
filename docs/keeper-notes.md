@@ -1,0 +1,153 @@
+# The Keepers' notes
+
+A story prize (owner, 21 Dec 2026): each chapter gives one note of the scale
+to play at the Plaza's fountain, and the eight together wake it. It is the
+story's own idea ("The Eighth Note"), and a reason to bring friends. No coins.
+
+## The scale
+
+`KEEPER_NOTES` in `packages/shared/src/keeper-notes.ts`: DO to TI for chapters
+1 to 7, the high DO for the finale. Each wears its Keeper's element
+(`ELEMENT_TONES` in `packages/shared/src/element-tones.ts`, held to the
+`--el-*` tokens by a test), as the story's own pages do; the finale's wears
+Nature's green and names nobody, so nothing is told before the story tells it.
+SOL's (Light) is nearly cream: its shaded side deepens in its own hue
+(`shadeOf`, `plaza/notes/note-mark.ts`), or its ring is lost on the paving.
+
+A note is yours once its chapter's last stage is won. Nothing is granted or
+stored: the server reads the won stages (`notesOf`, `story/service.ts`), so
+there is no migration, and a chapter won before its note existed counts. The
+stage's card and its results show the note with the other prizes
+(`story/notes/prize.ts`).
+
+## Playing
+
+Within `NOTE_RULES.reach` of the fountain, a player with a note gets the
+Plaza's blue button, **Play notes**. It opens the keys, a harp of eight water
+glasses along the bottom ("The keys", below); 1 to 8 play them on a keyboard and
+Esc puts them away, as does walking off. A locked key says whose note it is.
+A player without a note sees no button. They still hear and see the others'.
+
+## The fountain's rules
+
+`apps/server/src/plaza-notes.ts`, one `FountainNotes` for each Plaza copy. The
+server checks that the player holds the note and stands by the fountain.
+
+| Rule                            | Value                                     |
+| ------------------------------- | ----------------------------------------- |
+| Between two of a player's notes | 0.3 s                                     |
+| At most, for one player         | 8 notes in 8 s                            |
+| A note rings on at the fountain | 20 s                                      |
+| The fountain answers            | at 3, 5 and all 8 different notes ringing |
+| After the whole scale           | it rests 18 s; notes still sound          |
+
+Few players are online at once, so nothing asks for eight people: one player
+with all eight can wake it. With two or more, the show is longer (the scale, a
+tune of the game's own, the chord), about 14 s against 5 s alone. Three or five
+notes get a short answer, so it is fun from the first chapters on.
+
+An account counts once in the crew, even if it comes back as a new walker.
+Blocked players' notes aren't heard, drawn or named to the one who blocked
+them. (Their note still counts at the fountain, which everyone shares.)
+
+## What you see
+
+A note is one drawing everywhere (the owner's pick, 22 Dec 2026): an engraver's
+eighth note, a slender leaning head enamelled in its Keeper's element, with a warm
+brown stem and flag in the Plaza's own pen. Its lines are in one place,
+`plaza/notes/note-mark.ts`: the canvas paints them (`note-glyphs.ts`), and
+`noteMarkSvg(color)` gives the same note as markup for the stage's card, its
+results and any other page. Draw it from there, never again by hand.
+
+On the Plaza each note has its name under it in the player's language (Do, Rê,
+ミ), since color alone doesn't tell everyone two notes apart.
+
+- **Sounding one:** a ring in the note's color at the player's feet, one soft
+  band with no line round it (the owner, 22 Dec 2026), and the note over their
+  head, clear of their name. The next one takes its place.
+- **Round the rim** (`note-places.ts`): eight places an equal walk apart. What
+  rings stands there in color; what is missing is the same note cut into the
+  stone, with its name, so friends see which to add. While a walker's name
+  plate lies over a name there or touches it, that name fades out and the note
+  stays (`rim-names.ts`; "Do" beside "Nova" read "DoNova").
+- **The answer** (`note-jets.ts`): water, drawn as the fountain's own streams
+  are, with the note's color as a light in it. One gravity holds for all of it:
+  a jet leaps, holds and falls back, and its drops arc down and ring the water.
+  The jets stand even steps apart across the screen (`jetPlace`), so no
+  neighbour covers a name. After the whole scale the top jet bursts, and its
+  drops land in the basin.
+- **The notes the jets carry** (`note-riders.ts`) float just over the crest,
+  always whole: each grows and fades in once its jet has lifted it clear of the
+  notes on the rim (`rimClear`), and shrinks and fades out before it would come
+  down on them.
+
+**The notes stand over all the water** (the owner, 22 Dec 2026).
+`fountain-picture.ts` holds the one order: every jet with its light, foam and
+drops, and the splash; then the notes on the rim; then the ones riding.
+
+**And over the birds that fly there.** A pigeon off the square or the flock of
+sparrows passes behind every ringing note and its name (`birds-behind.ts`): a
+bird that crosses one is drawn on a small layer, and the note is cut out of it.
+Nothing else in the Plaza's order moves. A place still empty is cut in the
+stone, so a bird passes over it. So it does over a note someone stands in front
+of. How a bird on the wing is drawn is in `plaza/plaza-birds.ts`.
+
+While notes ring the camera leans toward the fountain (`lean`), so a phone's
+buttons on the right don't cover the missing marks. While your keys are open it
+also keeps you and the names on the rim clear of them, and during an answer the
+jets clear of a phone's tabs: it looks up or down (`notesLift`) and, where that
+isn't enough (you stand behind the fountain, or the jets leap), steps back just
+as far as it takes, 0.7 of the usual zoom at most (`notesZoom`). It eases both
+ways. The time to the next Orb Shower fades out until the answer is over; a live
+shower's pill stays.
+
+After dark, ringing notes light the ground round the fountain (`light`), so
+rings, marks and jets keep their colors. Graphics Low has no light map: there
+the flat night over the Plaza lifts a little instead.
+
+Graphics Low drops the glow and the mist, and has fewer drops. With Reduce
+motion nothing leaps: each note stands over its light and fades, and the
+camera neither leans nor follows the answer.
+
+## The keys
+
+Eight tumblers on a tray of two lacquered wooden steps, low to high from the left
+(`plaza/notes/glass-harp.ts`, drawn once as markup; `notes-bar.ts` puts the keys
+over them; `themes/poster/keeper-notes.css` colors them). As in a real glass
+harp, the deeper the water the lower the note. The water is the note's own
+color, its name in ink. Struck, the glass moves and its water ripples and glows
+for as long as the note rings at the fountain. Everything is lit from above and a
+little from the left: each step has a lit front edge and shade under it, each
+glass a thick rim, a solid foot, a shaded side and its shadow on the wood. A note not won yet is a dry glass
+with a lock, its color only in the rim, its name in cream; when a friend rings
+it, the rim answers.
+
+Each key is 44 px wide to a finger and 48 tall. A finger on a key plays it, so
+it can't also start to walk. The keys leave the left thumb its corner, at least
+150 px at the bottom left past the safe area, and Dash its room on the right.
+The stick works there, and anywhere above the keys, while they are open. A
+phone's toast moves up meanwhile (`plaza-notes-open`, `plaza/plaza.css`), to
+the row of the time to the next Orb Shower: over the keys it would cover your
+fighter, on the header row the Lobby / Plaza switch. That time steps aside
+while the keys are up.
+
+## The sound
+
+`sounds/story-note-*.m4a`, C5 to C6: a struck metal bar computed by
+`scripts/sounds/make-keeper-notes.py`, so there is no one's recording in it. It
+is on the effects slider, loads as the Plaza opens with story mode on
+(`prepareNotes`; a recipe plays until it is in), softer the farther you stand from the fountain
+(`FADES`, `note-sounds.ts`). The Plaza's song steps back during the whole
+show.
+
+## Tests
+
+`tests/unit/keeper-notes.test.ts` (the scale, the rules, the score),
+`tests/unit/keeper-notes-show.test.ts` (the water, the marks' places, the
+camera),
+`tests/multiplayer/plaza-notes-network.test.ts` (who may play, over the real
+server), `tests/visual/keeper-notes.spec.ts` (the keys at each size, the show,
+the light at night, walking beside the keys, you and every mark clear of them
+from all round the fountain, what is said clear of every control),
+`tests/visual/keeper-notes-over-water.spec.ts` (no water over a note, to the
+pixel).

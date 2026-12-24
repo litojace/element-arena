@@ -226,6 +226,25 @@ const TRAIL_STATE = buildStoryState(
   STORY_CONTENT,
   STORY_CHAPTERS,
 );
+/** Every stage before the Keeper's won: theirs stands open. */
+const KEEPER_OPEN = buildStoryState(
+  {
+    stages: STORY_CHAPTERS[0]!.stages
+      .filter((s) => s.id !== "c1-t8")
+      .map((s) => ({
+        id: s.id,
+        stars: 1,
+        bestSeconds: 61,
+        clears: 1,
+        encore: false,
+      })),
+    claims: [],
+  },
+  [{ chapter: "c1", released: true }],
+  STORY_CONTENT,
+  STORY_CHAPTERS,
+);
+const DO: Partial<Record<Locale, string>> = { vi: "ĐÔ", es: "DO" };
 for (const lang of ["vi", "es"] as Locale[])
   test(`the Keeper's card shows its title whole in ${lang} at 667x375`, async ({
     browser,
@@ -243,7 +262,7 @@ for (const lang of ["vi", "es"] as Locale[])
           (window as any).__story = state;
           localStorage.setItem("ea-locale", lang);
         },
-        { state: TRAIL_STATE, lang },
+        { state: KEEPER_OPEN, lang },
       );
       const errors = await openHub(page);
       await openPlayModes(page);
@@ -272,6 +291,23 @@ for (const lang of ["vi", "es"] as Locale[])
         };
       });
       expect(fit).toEqual({ cut: false, inside: true, tall: true });
+      // The Keeper's note is there too, in the card (docs/keeper-notes.md).
+      const note = page.locator(".wm-card .note-chip");
+      await expect(note).toContainText(DO[lang]!);
+      // It ends the title's row, not a row of its own with a hole under it.
+      const [a, b] = [
+        (await note.boundingBox())!,
+        (await prize.boundingBox())!,
+      ];
+      expect(Math.abs(a.y + a.height / 2 - b.y - b.height / 2)).toBeLessThan(2);
+      expect(a.x).toBeGreaterThanOrEqual(b.x + b.width);
+      // With all it gives, PLAY is still in view on the smallest phone.
+      const play = (await page
+        .locator(".wm-card [data-wm-play]")
+        .boundingBox())!;
+      expect(play.height).toBeGreaterThanOrEqual(44);
+      expect(play.y + play.height).toBeLessThanOrEqual(375);
+      expect(await layoutProblems(page, ".wm-card")).toEqual([]);
       await expectMarksWhole(page, `story-keeper-title-${lang}`);
       await snap(page, info, `story-keeper-title-${lang}-667x375`);
       expect(errors).toEqual([]);

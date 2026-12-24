@@ -1,0 +1,27 @@
+/** Spanish: every line of en.ts, in the same order. */
+import type { Lines } from "../../define";
+import type { storynotes } from "./en";
+
+const lines: Lines<typeof storynotes> = {
+  "storynotes.button": "Tocar notas",
+  "storynotes.close": "Guardar las notas",
+  "storynotes.aria": "Las notas de los Guardianes",
+  "storynotes.locked":
+    "El {note} es de {name}. Gana la última fase de su capítulo para tomarlo prestado.",
+  "storynotes.locked.finale": "El {note} agudo espera al final de la historia.",
+  "storynotes.whole": "¡La escala entera! ¡Bravo, {names}!",
+  "storynotes.whole.solo":
+    "¡La escala entera, y tú solito! Con amigos, la fuente toca aún más rato.",
+  "storynotes.prize.card": "Su nota, {note}, para la fuente de la Plaza",
+  "storynotes.prize.won":
+    "El {note} ya es tuyo: tócalo en la fuente de la Plaza",
+  "storynotes.name.do": "DO",
+  "storynotes.name.re": "RE",
+  "storynotes.name.mi": "MI",
+  "storynotes.name.fa": "FA",
+  "storynotes.name.sol": "SOL",
+  "storynotes.name.la": "LA",
+  "storynotes.name.ti": "SI",
+  "storynotes.name.high-do": "DO",
+};
+export default lines;

@@ -1,3 +1,4 @@
+import type { NotesAudio } from "./notes/note-sounds";
 import type {
   QuickSaid,
   Sticker,
@@ -71,6 +72,9 @@ export interface PlazaScreenOptions {
   quickChat?(said: QuickSaid): void;
   /** The comic stickers for the wheel (docs/story-stickers.md). */
   stickers?(): Sticker[];
+  /** The Keepers' notes (plaza/notes/): the game's sound, and whether to
+   * ask for yours (story screens shown). */
+  notes: { audio: NotesAudio; playable: boolean };
   /** Your account, to find your own fighter for a Nearby bubble. */
   myAccountId?(): string | undefined;
   /** The server closed the Plaza (a room opened) or refused the join. */

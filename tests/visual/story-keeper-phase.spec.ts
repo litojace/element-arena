@@ -480,6 +480,10 @@ for (const lang of ["es", "vi"] as const)
         await expect(
           page.locator("#arena-overlay .story-sheet .story-save.is-saved"),
         ).toHaveCount(1);
+        // With the first clear's pay, the Keeper's note (keeper-notes.md).
+        await expect(
+          page.locator("#arena-overlay .story-pay .note-prize"),
+        ).toHaveCount(1);
         await expectMarksWhole(page, `story-keeper-saved-${lang}-${size.name}`);
         await snap(page, info, `story-keeper-saved-${lang}-${size.name}`);
         expect(errors).toEqual([]);

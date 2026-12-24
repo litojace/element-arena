@@ -15,6 +15,7 @@ import {
 import { PLAZA_EMOTES } from "../../packages/shared/src/plaza";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import { cosmeticTier } from "../../packages/shared/src/cosmetic-tier";
+import { OwnedMemory } from "../../apps/server/src/owned-memory";
 import { StickerOwners } from "../../apps/server/src/sticker-owners";
 import {
   PAINTED_DIR,
@@ -157,14 +158,16 @@ describe("the pictures", () => {
 });
 
 describe("who owns a sticker, on the server", () => {
-  function owners(packsOf: (id: string) => Promise<string[]>) {
+  function owners(ownedBy: (id: string) => Promise<string[]>) {
     let now = 0;
     const failed: string[] = [];
-    const store = new StickerOwners({
-      packsOf,
-      failed: (e) => failed.push(e),
-      now: () => now,
-    });
+    const store = new StickerOwners(
+      new OwnedMemory({
+        ownedBy,
+        failed: (e) => failed.push(e),
+        now: () => now,
+      }),
+    );
     return { store, failed, tick: (ms: number) => (now += ms) };
   }
 

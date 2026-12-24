@@ -101,7 +101,9 @@ page cost a phone seconds).
      GFX's cache (greenery from scratch, `paint/greenery.ts`, and props as
      drawn, `paint/props.ts`). It then paints the ground (`paintBg` in
      `plaza-ground-paint.ts`, with `paint/ground.ts`) with the new sprites
-     baked into it.
+     baked into it. Words, things that change while you watch and the
+     fountain's mist stay drawn (`STAYS_DRAWN`): repainted as a prop, mist
+     came out as grey smoke over the water.
   4. Saves each picture as WebP in `plaza/painted/` (named `plaza-*.webp`,
      which the service worker caches by name), with `manifest.json`: which
      picture is which sprite, by its GFX key, with its box and anchor.

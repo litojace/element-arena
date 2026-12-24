@@ -198,6 +198,11 @@ const lines: Lines<typeof server> = {
   "server.push.nothingOff": "没有需要关闭的。",
   "server.push.offFailed": "没能关闭通知，请再试一次。",
 
+  // The Keepers' notes at the Plaza's fountain.
+  "server.notes.none": "你还没有这个音符。",
+  "server.notes.away": "到喷泉旁边再奏响音符吧。",
+  "server.notes.fast": "别急，大师！先让音符响一会儿。",
+
   "server.chat.nobody": "这里没有可以聊天的人。",
   "server.chat.sticker": "你还没有这张贴纸。",
   "server.chat.mode": "请选择自由、快捷或关闭。",
