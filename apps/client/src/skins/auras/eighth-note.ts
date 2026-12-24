@@ -133,8 +133,9 @@ const roots = still((g, s) => {
 });
 
 /** The scale: where each of the seven buds stands, from the front round by
- *  the back, and the note at the end of it. None is behind the body. */
-const BUDS_AT = [1.95, 2.62, 3.2, 3.82, 5.42, 5.98, 6.52];
+ *  the back, and the note at the end of it. None is behind the body, nor
+ *  sticks out from behind a snout (shop-auras.test). */
+const BUDS_AT = [1.95, 2.62, 3.2, 3.82, 5.62, 6.1, 6.58];
 const NOTE_AT = 0.86;
 const NOTES = 8;
 /** One of them sings every `BEAT_MS`, and the whole scale rests a while. */
