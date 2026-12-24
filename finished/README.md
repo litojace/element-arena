@@ -8,3 +8,4 @@ In a real match, from claude/mythic-moments (which holds claude/ship-and-dragon)
 - `3-moon-jar.webp`: the gate and the moon jar over time on a dark court.
 - `4-all-void-knights.webp`: all 18 knights with the greatsword and with the gate.
 - `6-new-bodies.webp`: all six on the 2.0 champions (origin/claude/game-2-0 merged in locally, not pushed).
+- `before-after.mp4`: all six, main on the left and the new art on the right, 30 frames a second at real speed.
