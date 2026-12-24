@@ -1,4 +1,4 @@
-# Riptide Wave, lighter: for a yes or no, not merged
+# Riptide Wave, lighter: approved by the lead, code on claude/skills-upgrade-b `a27720086`
 
 Before is moves-2-0 `f4da058d6`, after is the three patches in `patches/` on top of it. Both filmed in the game with the same clock and dice, on Frostbite Lake.
 
@@ -15,3 +15,14 @@ Estimated paint per average frame of the move, ms (11.5 a million pixels, 39 a m
 | Low, without the shared flash (2.08) | 1.30 | 3.80 | 3.33 | 3.16 |
 
 `numbers/` has the second run of each, `tools/` what made them.
+
+## Against main's dearest move
+
+The dearest second (30 frames at 30 a second, every second one sampled), same estimate, ms a frame over the idle court (`tools/second.py`):
+
+| | High | Low | High, without the shared flash | Low, without it |
+| --- | --- | --- | --- | --- |
+| Pyranda's ultimate, main | 54.4 | 21.9 | 25.5 | 9.6 |
+| Riptide Wave, main | 33.2 | 11.9 | 7.5 | 3.0 |
+| Riptide Wave, before | 41.1 | 15.1 | 20.1 | 8.1 |
+| Riptide Wave, after | 40.0 | 14.9 | 17.3 | 7.1 |
