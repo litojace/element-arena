@@ -1,15 +1,15 @@
 # 1.1: bước 7 đến 20
 
-**1.1 (build 583) đã gửi, đang Waiting for Review** (khoảng 1:30 AM PT ngày 24/12).
+**1.1 (build 584) đã gửi, đang Waiting for Review** (1:25 AM PT ngày 24/12), đủ hai mục: iOS App 1.1 và Founder Pack. Bước 7 đến 16 và 20 đã xong.
 
-**Còn làm, LEAD hướng dẫn:** xác nhận bản đã gửi có đủ iOS 1.1 và Founder Pack (bước 16), rồi bước 17, 18, 19. Giữ gói BẬT suốt lúc Apple duyệt. Có gì sai thì báo LEAD trước, đừng tự gỡ bản đã gửi.
+**Còn làm, LEAD hướng dẫn:** bước 17, 18, 19. Giữ gói BẬT suốt lúc Apple duyệt. Có gì sai thì báo LEAD trước, đừng tự gỡ bản đã gửi.
 
 **Chữ đã đổi tối 23/12:** What's New (bước 9) và ghi chú Apple (bước 11). Nếu trang 1.1 đang lưu nháp chữ cũ, xóa đi rồi dán lại từ hai file mới.
 
 Làm từng bước, theo thứ tự. Mỗi bước xong rồi mới qua bước kế. Có gì khác với chữ ở đây thì dừng, chụp màn hình, báo LEAD.
 
-- Commit của build: `6d6a51f8f99fee2365d488bd4e7730c7dc61d71c`
-- Số build: **583**, commit phải là **`6d6a51f`**. KHÔNG BAO GIỜ chọn 578, 579, 580, 581 hoặc 582
+- Commit của build: `cfb6c90de5811f50109f78100fb42a7cb66f878a` (nhánh `main`)
+- Số build đã gửi: **584**. Đừng đổi sang build khác.
 - Zip ảnh (đã duyệt, đã kiểm đủ 20 ảnh): https://github.com/litojace/element-arena/raw/5f8b2ef8bf1494fb1970c8f1146de5c45ce80656/app-store-screenshots-1.1-build.zip
   - Tên file phải là `app-store-screenshots-1.1-build.zip`. Đừng dùng zip tải trước đó, tên không có chữ `-build`.
 
@@ -24,7 +24,7 @@ Làm từng bước, theo thứ tự. Mỗi bước xong rồi mới qua bước
 
 **Bước 9.** Ô **What's New in This Version**: xóa chữ cũ nếu có, dán nguyên file `whats-new-1.1.txt`.
 
-**Bước 10.** Mục **Build** → **(+)** → chọn đúng build **583** (commit `6d6a51f`), không chọn số nào khác → **Done** → **Save**.
+**Bước 10.** Mục **Build** → **(+)** → (đã xong, với build 584) chọn build → **Done** → **Save**.
 
 **Bước 11.** Mục **App Review Information**:
 - Bật **Sign-in required**, điền tài khoản demo (cấp 5 trở lên, đã lưu, CHƯA có gói Founder).

@@ -1,22 +1,20 @@
 # Bàn giao 1.1 cho owner
 
-**1.1 (build 583) ĐANG CHỜ APPLE DUYỆT** (Waiting for Review, bạn gửi khoảng 1:30 AM PT ngày 24/12).
+**1.1 (build 584) ĐANG CHỜ APPLE DUYỆT** (Waiting for Review, gửi lúc 1:25 AM PT ngày 24/12).
 
+- Bản đã gửi có đủ HAI mục: **iOS App 1.1 (584)** và **Founder Pack**. Giữ nguyên, đừng gỡ.
 - **Giữ `FOUNDER_PACK_ENABLED` = `on` suốt lúc Apple duyệt.** 1.1 được gửi trước khi bật và thử gói, nên bước 17 đến 19 đang làm bây giờ, LEAD hướng dẫn.
-- **Chưa xác nhận:** bản đã gửi có đủ HAI mục, iOS 1.1 và Founder Pack. Xem ở **App Review** (thanh bên trái) → **Submissions** → bấm vào bản đã gửi. Founder Pack cũng phải ghi **Waiting for Review**. Nếu ghi **Ready for Review** hoặc **Prepare for Submission** là chưa gửi: báo LEAD, đừng tự gỡ bản đã gửi.
+- **584, không phải 583.** 584 được Xcode Cloud tự build lúc 12:00 AM PT ngày 24/12, từ `main` ở commit `cfb6c90de5811f50109f78100fb42a7cb66f878a` (suy ra từ giờ chạy, GitHub không ghi số build). So với 583 (`6d6a51f`, bản đã thử trên iPad), app chỉ khác bốn file CSS: thẻ giới thiệu tướng trước trận và dòng chữ tải trận tiếng Việt.
+- **Nếu 1.1 cần sửa lỗi:** bắt đầu từ commit `cfb6c90de`, không từ `release/ios-1.1`.
+- Đừng gắn build nào khác vào trang 1.1.
 
-- Commit đầy đủ: `6d6a51f8f99fee2365d488bd4e7730c7dc61d71c`
-- Số build mới: **583**, đã xác nhận đúng commit `6d6a51f`.
-
-**Đừng bao giờ gắn build 578, 579, 580, 581 hoặc 582 vào trang 1.1.**
-
-Các bước trên trang App Store nằm ở `steps-7-20.md`. 1.1 đã gửi (bước 20). Còn lại: xác nhận đủ hai mục (bước 16), rồi bước 17 đến 19 với LEAD.
+Các bước trên trang App Store nằm ở `steps-7-20.md`. 1.1 đã gửi, đủ hai mục (bước 16 và 20). Còn lại: bước 17 đến 19 với LEAD.
 
 **Không có trong 1.1:** 18 chiêu cuối mới và 72 chiêu vẽ lại, để cho 2.0.
 
 ## A. Build
 
-Bước 1 đến 6 đã xong trên iPad. Phần iPhone làm ở bước 18, hoặc ngay nếu có máy thứ ba còn bản 1.0.
+Bước 1 đến 6 đã xong trên iPad (với build 583). Phần iPhone làm ở bước 18, hoặc ngay nếu có máy thứ ba còn bản 1.0.
 
 1. App Store Connect → **Apps** → TussleTails → **Xcode Cloud** → **Manage Workflows** → **Default** → mục **Start Conditions** → **(+)** → **Manual Start** → **Custom Branches** → thêm `release/ios-1.1` → **Save**. (1)
 2. (Đã xong, đừng bấm lại) **Start Build** → chọn nhánh `release/ios-1.1`. (2)
