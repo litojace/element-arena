@@ -292,6 +292,7 @@ for (const size of SIZES) {
 
 // Every language here: the calls' widths decide how near Dash the menu ends.
 // And bigger touch screens, whose controls grow (input/control-growth.ts).
+const LOCALES_667 = ["en", "vi", "es", "zh-Hans", "ja", "ko"] as const;
 const RAID_SIZES = [
   ...SIZES.filter((s) => s.phone),
   ...(["zh-Hans", "ja", "ko"] as const).map((lang) => ({
@@ -301,6 +302,47 @@ const RAID_SIZES = [
   { ...SIZES[2], width: 841, height: 701 },
   { ...SIZES[2], width: 1210, height: 834 },
 ];
+/** A raid's battle against `boss`, with its quick chat open. */
+async function openRaidMenu(page: Page, boss = "grumblecrag") {
+  await page.evaluate((boss) => {
+    const w = window as any;
+    w.__room("raid", { boss });
+    w.__snap.raid.partySize = 2;
+  }, boss);
+  await allowBrowse(page);
+  await openPlayPanel(page);
+  await createRoom(page);
+  await pushUntilBattle(page);
+  await page.click("#battle-chat");
+}
+/** What the open menu lies over, or comes too near, by its classes. */
+const underMenu = (page: Page) =>
+  page.evaluate(() => {
+    const g = document
+      .getElementById("battle-chat-grid")!
+      .getBoundingClientRect();
+    return [
+      ".joystick",
+      ".raid-boss-health",
+      ".raid-boss-heading",
+      ".touch-pad button",
+    ]
+      .flatMap((s) => [...document.querySelectorAll(s)])
+      .filter((e) => {
+        const r = e.getBoundingClientRect();
+        // The skills' buttons keep 8 px more.
+        const off = e.matches(".touch-pad button") ? 8 : 0;
+        return (
+          r.width &&
+          g.left < r.right + off &&
+          r.left < g.right + off &&
+          g.top < r.bottom + off &&
+          r.top < g.bottom + off
+        );
+      })
+      .map((e) => e.className.toString());
+  });
+
 for (const size of RAID_SIZES)
   test(`stickers in a raid's quick chat at ${label(size)}`, async ({
     browser,
@@ -310,16 +352,7 @@ for (const size of RAID_SIZES)
       await exposeBattleGame(page, "__battle");
       const errors = await openHub(page);
       if (size.island) await setInsets(page, ISLAND);
-      await page.evaluate(() => {
-        const w = window as any;
-        w.__room("raid");
-        w.__snap.raid.partySize = 2;
-      });
-      await allowBrowse(page);
-      await openPlayPanel(page);
-      await createRoom(page);
-      await pushUntilBattle(page);
-      await page.click("#battle-chat");
+      await openRaidMenu(page);
       const grid = page.locator("#battle-chat-grid");
       await settle(page);
       await expect(grid.locator(".is-sticker")).toHaveCount(4);
@@ -328,32 +361,10 @@ for (const size of RAID_SIZES)
       await painted(page, "#battle-chat-grid");
       expect(await layoutProblems(page, { phone: size.phone })).toEqual([]);
       await snap(page, info, `sticker-raid-menu-${label(size)}`);
-      const over = await page.evaluate(() => {
-        const g = document
-          .getElementById("battle-chat-grid")!
-          .getBoundingClientRect();
-        return [
-          ".joystick",
-          ".raid-boss-health",
-          ".raid-boss-heading",
-          ".touch-pad button",
-        ]
-          .flatMap((s) => [...document.querySelectorAll(s)])
-          .filter((e) => {
-            const r = e.getBoundingClientRect();
-            // The skills' buttons keep 8 px more.
-            const off = e.matches(".touch-pad button") ? 8 : 0;
-            return (
-              r.width &&
-              g.left < r.right + off &&
-              r.left < g.right + off &&
-              g.top < r.bottom + off &&
-              r.top < g.bottom + off
-            );
-          })
-          .map((e) => e.className.toString());
-      });
-      expect(over, "what the open menu covers or crowds").toEqual([]);
+      expect(
+        await underMenu(page),
+        "what the open menu covers or crowds",
+      ).toEqual([]);
       // A teammate's, over their head: on the arena's floor, under the rest.
       await grid.locator('[data-battle-sticker="c4-mochi"]').click();
       await expect(grid).toBeHidden();
@@ -384,6 +395,28 @@ for (const size of RAID_SIZES)
         .poll(() => gapOver(page, badge), { message: "px over the signal" })
         .toBeGreaterThanOrEqual(0);
       await snap(page, info, `sticker-raid-signal-${label(size)}`);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+// Inkpurr's own call ("That's the real one") is the longest of the bosses'.
+for (const lang of LOCALES_667)
+  test(`Inkpurr's longer calls stay off Dash in ${lang}`, async ({
+    browser,
+  }, info) => {
+    const size = { ...SIZES[0], lang };
+    const { context, page } = await opened(browser, size, ALL);
+    try {
+      const errors = await openHub(page);
+      await openRaidMenu(page, "gloomshade");
+      await settle(page);
+      const grid = page.locator("#battle-chat-grid");
+      await expect(grid.locator(".is-sticker")).toHaveCount(4);
+      await expectTouchSized(grid);
+      expect(await underMenu(page)).toEqual([]);
+      expect(await layoutProblems(page, { phone: size.phone })).toEqual([]);
+      await snap(page, info, `sticker-raid-inkpurr-${lang}`);
       expect(errors).toEqual([]);
     } finally {
       await context.close();

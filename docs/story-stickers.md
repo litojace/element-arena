@@ -85,7 +85,10 @@ never from `STICKER_PACKS` or `painted/`, and gets its case in
 - **A battle's menu** (`chat/battle-chat.ts`): the first row, in the emotes'
   place, so it keeps the three rows it has without stickers: nobody may lose
   a fight to a menu. In a raid on a phone they sit two by two beside the
-  calls, so the menu stays clear of the joystick and Dash.
+  calls, so the menu stays clear of the joystick and Dash. It ends 8 px
+  short of Dash (`--dash-reach`, touch-controls.ts) whatever its words: a
+  call too long for that takes two lines (Inkpurr's, in Vietnamese and
+  Spanish).
 - **Over a fighter's head** (`battle/sticker-pops.ts`): 44 px on the
   nameplate for 2 s, fading in and out. Drawn in the arena, on the floor
   and under all else there (fighters and their rings, danger zones, warnings
