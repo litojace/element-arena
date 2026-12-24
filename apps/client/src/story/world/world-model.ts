@@ -184,10 +184,12 @@ export function trailStops(
     ]);
 }
 
-/** Whether a comic opens its chapter: it plays before the first stage. */
-export const startsChapter = (comic: Pick<Comic, "place">) =>
-  "before" in comic.place &&
-  storyStage(comic.place.before)?.chapter.stages[0].id === comic.place.before;
+/** Whether a comic is the story's first: chapter 1's, before its first stage. */
+export const startsStory = (comic: Pick<Comic, "place">) => {
+  if (!("before" in comic.place)) return false;
+  const chapter = storyStage(comic.place.before)?.chapter;
+  return chapter?.order === 1 && chapter.stages[0].id === comic.place.before;
+};
 
 const cleared = (s: StoryStageState | undefined) =>
   !!s && starCount(s.stars) > 0;

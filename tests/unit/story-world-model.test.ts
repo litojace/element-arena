@@ -12,11 +12,13 @@ import {
   freshStoryState,
   nextStop,
   regionCards,
+  startsStory,
   stopId,
   trailStops,
   viewAfterComic,
 } from "../../apps/client/src/story/world/world-model";
 import { WORLD_REGIONS } from "../../apps/client/src/story/world/world-regions";
+import { COMICS } from "../../apps/client/src/story/comic/comics";
 import { RAID_BOSS_ORDER } from "../../packages/shared/src/raid-roster";
 
 // The world map's state (apps/client/src/story/world/world-model.ts): a
@@ -392,5 +394,15 @@ describe("the state the server sends", () => {
         content: -1,
       }).success,
     ).toBe(false);
+  });
+});
+
+// "How it all starts. Grab a snack." is said once: every later chapter's
+// opening said it too (24 Dec 2026).
+describe("the story's first comic", () => {
+  it("is chapter 1's opening, and no other", () => {
+    expect(COMICS.filter(startsStory).map((c) => c.id)).toEqual([
+      "ch1.opening",
+    ]);
   });
 });
