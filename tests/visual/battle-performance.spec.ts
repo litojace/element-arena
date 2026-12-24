@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
-import { RULES } from "../../packages/shared/src/index";
+import { CHARACTERS, RULES } from "../../packages/shared/src/index";
 import {
   RAID_BOSSES,
   type RaidBossId,
@@ -46,10 +46,15 @@ const BOSS = (process.env.PERF_RAID_BOSS ?? "emberwing") as RaidBossId;
 if (!Object.hasOwn(RAID_BOSSES, BOSS))
   throw new Error("Unknown PERF_RAID_BOSS");
 const SETTLE_MS = Number(process.env.PERF_SETTLE_SECONDS ?? 4) * 1000;
-const HEROES =
-  process.env.PERF_SQUAD === "heavy"
-    ? ["pyranda", "sunbara", "mystowl", "coilemur"]
-    : ["voltkit", "cindrake", "tidefin", "lumoth"];
+// PERF_SQUAD: "heavy", or four champions' ids (mossloth,terradon,tidefin,auralynx).
+const SQUADS: Record<string, string> = {
+  "": "voltkit,cindrake,tidefin,lumoth",
+  heavy: "pyranda,sunbara,mystowl,coilemur",
+};
+const SQUAD = process.env.PERF_SQUAD ?? "";
+const HEROES = (SQUADS[SQUAD] ?? SQUAD).split(",");
+if (HEROES.length !== 4 || HEROES.some((id) => !Object.hasOwn(CHARACTERS, id)))
+  throw new Error(`PERF_SQUAD: "${SQUAD}" is not four champions' ids`);
 const IPHONE_11 = process.env.PERF_DEVICE === "iphone11";
 // PERF_SKIN=<collection> (e.g. hon-viet): every fighter wears its skin of
 // that collection (docs/fashion-collections.md, "Legendary signature effects").
@@ -158,6 +163,7 @@ async function startFight(page: Page, scenario: Scenario) {
       heroes,
       gpu,
       skin,
+      tapeSeconds,
     }) => {
       const w = window as any;
       const m = await import("/rooms.ts");
@@ -194,7 +200,9 @@ async function startFight(page: Page, scenario: Scenario) {
         });
         if (scenario === "raid4") a.configure(1);
         a.start();
-        a.phase = "playing";
+        // The GPU comparison opens in the countdown, where a match rehearses
+        // its effects, and is let go by __startGpuFight.
+        a.phase = gpu ? "countdown" : "playing";
         a.deadline = a.time + 1e6;
         return a;
       });
@@ -266,56 +274,75 @@ async function startFight(page: Page, scenario: Scenario) {
             skipped: w.__simulation.skipped,
           };
       };
-      const step = () => {
+      /** Works out the next tick: the snapshot to send, if it has one. */
+      const nextTick = () => {
         // Restore visual randomness before delivering a snapshot: its
         // synchronous handlers emit cosmetic bursts using their own RNG.
         simulation(tickArena);
-        if (tick % Math.round(tickHz / snapshotHz)) return;
+        if (tick % Math.round(tickHz / snapshotHz)) return undefined;
         const s = a.snapshot();
         s.events = s.events.filter((e: any) => e.id > cursor);
         if (s.events.length) cursor = s.events.at(-1).id;
         const changed = tracker?.update(s.players);
-        w.__snap = tracker
+        return tracker
           ? m.packSnapshot(s, {
               compact: true,
               metaRev: tracker.rev,
               meta: changed || tick === 1 ? tracker.meta(s.players) : undefined,
             })
           : m.packSnapshot(s);
+      };
+      const send = (snap: any, tick: number) => {
+        w.__snap = snap;
         const start = performance.now();
         w.__push();
         w.__perf.push.push(performance.now() - start);
-        if (tick % 10 === 0)
-          w.__perf.bytes.push(JSON.stringify(w.__snap).length);
+        if (tick % 10 === 0) w.__perf.bytes.push(JSON.stringify(snap).length);
       };
       let from = performance.now(),
         running = !gpu,
         stepped = 0;
+      // The GPU comparison's fight, worked out before its clock starts and
+      // taken by each frame up to that frame's time, as a page takes what a
+      // server of its own has sent. Left to a timer it stood still for up to
+      // 2.5 s, because painting on the CPU keeps this page busy, and then
+      // rushed: two builds never drew the same fight
+      // (docs/network-performance.md, "A fight on tape").
+      const tape: { snap: any; simulation: any }[] = [];
       if (gpu) {
         // Load the selected squad before starting the simulation clock.
         // Slow atlas decoding must not create startup debt in the sample.
         w.__snap = m.packSnapshot(a.snapshot());
         w.__push();
         w.__startGpuFight = () => {
+          a.phase = "playing";
+          for (let i = 0; i < tapeSeconds * tickHz; i++)
+            tape.push({
+              snap: structuredClone(nextTick()),
+              simulation: w.__simulation,
+            });
           from = performance.now();
           w.__fightStarted = from;
           running = true;
         };
       }
-      w.__fight = setInterval(() => {
+      w.__deliver = () => {
         if (!running) return;
         const due = Math.floor(((performance.now() - from) * tickHz) / 1000);
-        // The GPU comparison must keep the server's wall-time progress.
-        // Retain debt and drain <=10 ticks per callback, rather than dropping
-        // startup ticks and comparing two different moments of the fight.
-        if (!gpu && due - stepped > 10) stepped = due - 10;
-        const until = gpu ? Math.min(due, stepped + 10) : due;
-        while (stepped < until) {
-          stepped++;
-          step();
+        if (gpu) {
+          for (; stepped < Math.min(due, tape.length); stepped++) {
+            w.__simulation = tape[stepped].simulation;
+            if (tape[stepped].snap) send(tape[stepped].snap, stepped + 1);
+          }
+          return;
         }
-        if (gpu) w.__simulation.debt = due - stepped;
-      }, 1000 / tickHz);
+        if (due - stepped > 10) stepped = due - 10;
+        for (; stepped < due; stepped++) {
+          const snap = nextTick();
+          if (snap) send(snap, tick);
+        }
+      };
+      w.__fight = setInterval(() => w.__deliver(), 1000 / tickHz);
       const game = w.__perfGame,
         scene = game.scene.getScene("arena");
       if (!w.__wrapped) {
@@ -363,6 +390,7 @@ async function startFight(page: Page, scenario: Scenario) {
         const step = game.loop.callback;
         let previous = 0;
         game.loop.callback = (time: number, delta: number) => {
+          if (gpu) w.__deliver();
           const start = performance.now();
           if (gpu)
             w.__gpuFrame = { drawCalls: 0, vertices: 0, textureBinds: 0 };
@@ -403,6 +431,8 @@ async function startFight(page: Page, scenario: Scenario) {
       heroes: HEROES,
       gpu: GPU,
       skin: process.env.PERF_SKIN,
+      // Past the end of the sample, however late it starts.
+      tapeSeconds: SETTLE_MS / 1000 + SECONDS + 20,
     },
   );
   if (GPU) {
@@ -427,6 +457,22 @@ async function startFight(page: Page, scenario: Scenario) {
         },
       )
       .toBe(true);
+    // What the loading screen makes (docs/match-preload.md) is made, whichever
+    // of the two builds has it: a frame's time is the fight's own.
+    await page.waitForTimeout(1500);
+    await page.waitForFunction(
+      () => {
+        const { rehearsal } = (window as any).__perfGame.scene.getScene(
+          "arena",
+        );
+        return (
+          !rehearsal ||
+          (rehearsal.frames > 0 && !rehearsal.waiting.length && !rehearsal.on)
+        );
+      },
+      undefined,
+      { timeout: 60_000 },
+    );
     await page.evaluate(() => (window as any).__startGpuFight());
   }
 }
@@ -564,6 +610,11 @@ for (const scenario of ["pvp2", "pvp4", "raid4"] as Scenario[])
                 progressDriftMs:
                   (raw.gpu.at(-1).serverTime - raw.gpu[0].serverTime) * 1000 -
                   (raw.gpu.at(-1).clockMs - raw.gpu[0].clockMs),
+                // The drift compares the sample's two ends only: a fight that
+                // stood still in between and caught up has none.
+                worstBehindMs: Math.max(
+                  ...raw.gpu.map((f: any) => f.clockMs - f.serverTime * 1000),
+                ),
                 density: stats(raw.gpu.map((f: any) => f.density)),
                 glow: stats(raw.gpu.map((f: any) => f.glow)),
                 soft: stats(raw.gpu.map((f: any) => f.soft)),
@@ -603,6 +654,10 @@ for (const scenario of ["pvp2", "pvp4", "raid4"] as Scenario[])
           Math.abs(result.gpu!.progressDriftMs),
           "sample must follow the server clock",
         ).toBeLessThan(500);
+        expect(
+          result.gpu!.worstBehindMs,
+          "every frame must draw the fight as it stands",
+        ).toBeLessThan(100);
         expect(result.gpu!.simulation.skipped).toBe(0);
       }
       // The software renderer starves timers, so the actual arrival count can be below RULES.snapshot.

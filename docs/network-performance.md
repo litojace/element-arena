@@ -2515,3 +2515,37 @@ frame time), and account 1's finding that the 2× sprites'
 `imageSmoothingQuality = "high"` draws are about 70% of Plaza script time;
 the script cost is roughly 0.2 ms a visitor unthrottled, and that is the
 first place to look to go past 50.
+
+## A fight on tape: comparing two builds' frames (24 Dec 2026)
+
+`PERF_GPU=1` of `tests/visual/battle-performance.spec.ts` plays one fight in
+real time to compare two checkouts: `PERF_QUALITY=low|high`, `PERF_SECONDS=12`,
+and `PERF_SQUAD` with four champions' ids (`mossloth,terradon,tidefin,auralynx`;
+`heavy` as before). CI doesn't set it: its profiles are unchanged.
+
+Since 24 Dec the fight is worked out before its clock starts, and each frame
+first takes the snapshots due by then, as a page takes what a server of its
+own has sent. Before, a timer in the page worked the fight out as it went.
+Painting on the CPU keeps that page busy all the time, so the timer waited:
+in 27 to 45% of the frames the fight was more than 0.2 s behind the clock, at
+worst 2.5 s, and then it rushed. Two builds froze at different moments, so
+they never drew the same fight. The check that the sample follows the
+server's clock compares only the sample's two ends, and mostly passed; a
+second one now asks it of every frame (`worstBehindMs`). The first check and
+its limit are as they were.
+
+It was found by a contradiction: main 7f3184f59 against the redrawn moves
+(c33b068ae), Auralynx, Mystowl, Glacelle and Tidefin at High. Live, 17 to 23%
+more time between frames; the same fight stepped frame by frame on both
+sides, 6% less paint. With each frame taking what is due, the live fight and
+one stepped at the live frames' own times draw the same vertices, second by
+second. The rounds of every way of playing it, the discarded ones too, are in
+`effect-cost/raw/` on the branch `claude/skills-upgrade-a-pictures`.
+
+A build can weigh less than another at 30 frames a second and more at 12:
+effects made of many short strokes and glows thin out when frames get long,
+and drawn shapes do not. So compare at the frame rate the fight really has.
+
+The match also opens in its countdown now, and waits for the effects'
+rehearsal, so that both builds start the fight as a player's phone does. The
+server's own work is left out of the frames: no player's page does it.
