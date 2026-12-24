@@ -8,9 +8,9 @@ Làm từng bước, theo thứ tự. Có gì khác với chữ ở đây thì d
 
 **Bước 1 đến 4.** (Đã xong) Giữ `FOUNDER_PACK_ENABLED` = `on`.
 
-**Bước 5.** Chờ 1.1 hiện trên App Store. Apple nói có thể mất đến 24 giờ. LEAD đang theo dõi.
+**Bước 5.** (Đã xong) 1.1 lên App Store lúc 12:15 PM PT ngày 24/12.
 
-**Bước 6. Thử bản thật** (tải từ App Store, không phải TestFlight):
+**Bước 6. Thử bản thật** (tải từ App Store, không phải TestFlight). Bạn đã thử và báo "ổn hết" (khoảng 12:45 PM PT ngày 24/12), không nói rõ từng mục. Danh sách để xem lại khi cần:
 1. Trang App Store của game ghi phiên bản **1.1**. Bấm **Update** hoặc **Open**.
 2. Vào game, đăng nhập, đánh một trận với bot.
 3. Tài khoản đã lưu, chưa có gói: Shop → Today có thẻ Founder, nút **Buy** kèm giá.
