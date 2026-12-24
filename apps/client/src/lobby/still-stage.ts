@@ -31,7 +31,7 @@ const PAINT_WAIT_MS = 8000;
 /** One piece round one fighter, unseen until it plays. */
 interface Scene {
   /** Plays it; settles when it has faded out or is taken off the stage. */
-  play(started?: (at: StagePoint) => void): Promise<void>;
+  play(started: (at: StagePoint) => void): Promise<void>;
   remove(): void;
 }
 
@@ -48,8 +48,15 @@ export interface StillStage {
    */
   play(slot: PieceSlot, started: (at: StagePoint) => void): boolean;
   /** Someone in `figure` arrives with this entrance, after whoever is before
-   *  them. */
-  arrive(figure: HTMLElement, champion: CharacterId, entrance: string): void;
+   *  them and once `settled`: the row is still making room for them.
+   *  `started`: as for `play`. */
+  arrive(
+    figure: HTMLElement,
+    champion: CharacterId,
+    entrance: string,
+    settled: Promise<unknown>,
+    started: (at: StagePoint) => void,
+  ): void;
   /** While a screen covers the stage, the next scene waits for it to go. */
   suspend(covered: boolean): void;
   destroy(): void;
@@ -122,7 +129,7 @@ function mountScene(
         sleep(PAINT_WAIT_MS),
       ]);
       if (!painted || !sides[0].isConnected) return;
-      started?.(pointOf(sides[0], champion));
+      started(pointOf(sides[0], champion));
       const { frames, duration } = stillFrames(piece.slot);
       fades = sides.map((svg) => svg.animate(frames, { duration }));
       await Promise.race([sleep(duration), removed]);
@@ -147,7 +154,7 @@ export function mountStillStage(): StillStage {
   /** Settles when the stage can be seen; settled while it can. */
   let shown = Promise.resolve(),
     uncover: (() => void) | undefined;
-  const line = (scene: Scene, started?: (at: StagePoint) => void) => {
+  const line = (scene: Scene, started: (at: StagePoint) => void) => {
     waiting++;
     last = last
       .then(() => shown)
@@ -179,11 +186,12 @@ export function mountStillStage(): StillStage {
       void line(scene, started);
       return true;
     },
-    arrive(figure, champion, id) {
+    arrive(figure, champion, id, settled, started) {
       const scene = mountScene(figure, champion, { slot: "entrance", id });
       if (!scene) return;
       arriving.add(scene);
-      void line(scene).then(() => {
+      last = last.then(() => settled).then(() => {});
+      void line(scene, started).then(() => {
         arriving.delete(scene);
         scene.remove();
       });

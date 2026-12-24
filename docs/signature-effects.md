@@ -123,8 +123,9 @@ length (`lobby/fighter-move.ts`). While the scene is seen where the left menu
 or INVITE stands, that one fades out (0.2 s) and back (0.3 s) by opacity
 only, so it still takes taps and is still read out (owner, 22 Dec;
 `lobby/stage-aside.ts`, `themes/poster/lobby-stage-aside.css`). A touch, the
-pointer or the keyboard on it brings it back at once. Only a move your own
-tap started does this, never a friend's arrival.
+pointer or the keyboard on it brings it back at once. A friend's entrance as
+they join sends off INVITE alone, which stands in the row beside them: the
+menu goes only for a move your own tap started.
 At Low and with Reduce motion the scene is its still version
 (`lobby/still-stage.ts`), and they make way all the while it shows, if the
 one moment it holds reaches them.

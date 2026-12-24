@@ -43,7 +43,8 @@ async function stillLobby(page: Page, how: "low" | "reduced") {
 const watch = (page: Page) =>
   page.evaluate(() => {
     const opacity = (e: Element) => Number(getComputedStyle(e).opacity);
-    const seen: { shown: [string, number][]; menu: number }[] = [];
+    const seen: { shown: [string, number][]; menu: number; invite: number }[] =
+      [];
     (window as any).__seen = seen;
     const look = () => {
       const scenes = Array.from(
@@ -54,12 +55,13 @@ const watch = (page: Page) =>
           .map((e): [string, number] => [e.dataset.piece!, opacity(e)])
           .filter(([, o]) => o > 0),
         menu: opacity(document.querySelector(".lobby-rail")!),
+        invite: opacity(document.querySelector("#lobby-invite")!),
       });
       requestAnimationFrame(look);
     };
     look();
   });
-type Seen = { shown: [string, number][]; menu: number }[];
+type Seen = { shown: [string, number][]; menu: number; invite: number }[];
 const seen = (page: Page): Promise<Seen> =>
   page.evaluate(() => (window as any).__seen);
 const painted = (page: Page) =>
@@ -134,7 +136,7 @@ for (const how of ["low", "reduced"] as const) {
     expect(strengths.at(-1)).toBeLessThan(0.6);
     expect(Math.min(...frames.map((f) => f.menu))).toBe(0);
     expect(frames.some((f) => f.menu > 0 && f.menu < 1)).toBe(true);
-    expect(frames.at(-1)).toEqual({ shown: [], menu: 1 });
+    expect(frames.at(-1)).toEqual({ shown: [], menu: 1, invite: 1 });
     expect(errors).toEqual([]);
   });
 
@@ -156,6 +158,12 @@ for (const how of ["low", "reduced"] as const) {
     ).toHaveCount(0, { timeout: 10_000 });
     const frames = await seen(page);
     expect(Math.max(...frames.map((f) => f.shown.length))).toBe(1);
+    // INVITE goes for the wide one alone, and the menu for neither.
+    const at = (id: string) =>
+      frames.filter((f) => f.shown.some(([was, o]) => was === id && o === 1));
+    expect(Math.max(...at(WIDE).map((f) => f.invite))).toBe(0);
+    expect(at("smoke-entrance").at(-1)!.invite).toBe(1);
+    expect(Math.min(...frames.map((f) => f.menu))).toBe(1);
     expect(errors).toEqual([]);
   });
 }

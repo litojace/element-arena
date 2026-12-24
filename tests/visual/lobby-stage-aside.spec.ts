@@ -229,21 +229,25 @@ test("in a party, the menu and INVITE make way for the leader's effect your tap 
   await page.context().close();
 });
 
-test("a friend's entrance as they join leaves the menu and INVITE", async ({
+test("INVITE makes way for a friend's entrance as they join, the menu stays", async ({
   browser,
-}) => {
+}, info) => {
   const page = await lobbyWearing(browser, PHONE, {});
-  await joinParty(page, ME);
-  await expect(page.locator("#lobby-slot-0 .lobby-member-art")).toHaveAttribute(
-    "data-rig-state",
-    "wave",
-    { timeout: 40_000 },
-  );
   // By their classes: INVITE itself pops in at the row's new end.
-  for (let i = 0; i < 20; i++) {
-    await expect(page.locator(".lobby-layer")).not.toHaveClass(/is-\w+-aside/);
-    await page.waitForTimeout(100);
-  }
+  const layer = page.locator(".lobby-layer");
+  await layer.evaluate((el) => {
+    const went: string[] = ((window as any).__went = []);
+    new MutationObserver(() => {
+      if (el.classList.contains("is-menu-aside")) went.push("menu");
+    }).observe(el, { attributes: true, attributeFilter: ["class"] });
+  });
+  await joinParty(page, ME);
+  await expect(layer).toHaveClass(/is-invite-aside/, { timeout: 40_000 });
+  await expect.poll(() => inviteOpacity(page)).toBe(0);
+  await snap(page, info, "lobby-stage-aside-join");
+  await expect(layer).not.toHaveClass(/is-invite-aside/, { timeout: 10_000 });
+  await expect.poll(() => inviteOpacity(page)).toBe(1);
+  expect(await page.evaluate(() => (window as any).__went)).toEqual([]);
   await page.context().close();
 });
 

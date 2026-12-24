@@ -7,6 +7,7 @@ import {
   victoryLift,
   victoryStill,
 } from "./collection-fx";
+import type { HeldMoment } from "./effect-spread";
 import { eased } from "../animation/presence-fade";
 import { drawAnyParticle, stepParticle, type FxParticle } from "./skin-fx";
 
@@ -42,7 +43,7 @@ export interface StillPiece {
  *  "Three beats": at 1.2 Splashdown's wave had already gone). */
 const HELD_AT: Record<PieceSlot, number> = { entrance: 0.2, victory: 0.9 };
 /** The moment of its drawing a still piece holds (s). */
-export const heldAt = (slot: PieceSlot, id: string) =>
+const heldAt = (slot: PieceSlot, id: string) =>
   (slot === "entrance" ? DRAWN_ENTRANCES[id]?.still : victoryStill(id)) ??
   HELD_AT[slot];
 /** The steps a burst is run in up to its moment. */
@@ -54,6 +55,11 @@ export const STILL_PIECE_S: Record<PieceSlot, number> = {
   victory: 3,
 };
 export const STILL_FADE_MS = { in: 350, out: 450 } as const;
+/** What a still piece shows, and for how long (effect-spread.ts, heldPast). */
+export const heldMoment = (slot: PieceSlot, id: string): HeldMoment => ({
+  at: heldAt(slot, id),
+  seconds: STILL_PIECE_S[slot],
+});
 
 /** How strong a still piece is `t` seconds after it began, 0..1. */
 export function stillPieceAlpha(slot: PieceSlot, t: number) {

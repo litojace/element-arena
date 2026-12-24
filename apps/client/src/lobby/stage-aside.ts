@@ -10,8 +10,9 @@ import {
  * What stands beside the Lobby's fighter makes way for its entrance or
  * victory (owner, 22 Dec 2026): a tap on the fighter in the middle plays
  * one, and while it is seen where the left menu or INVITE is, that one fades
- * out (themes/poster/lobby-stage-aside.css). It only fades: every button
- * stays in place, takes taps and is read out.
+ * out (themes/poster/lobby-stage-aside.css). A friend's entrance as they join
+ * does the same to INVITE alone. It only fades: every button stays in place,
+ * takes taps and is read out.
  */
 /** The fade out, in ms (lobby-stage-aside.css): done as the effect arrives. */
 const FADE_OUT = 200;
@@ -38,6 +39,9 @@ export interface StageAside {
     at: StagePoint,
     held?: HeldMoment,
   ): void;
+  /** A friend at `at` arrives with this entrance: INVITE, in the row beside
+   *  them, makes way. The menu stays: you did nothing to send it off. */
+  friendArrives(id: string, at: StagePoint, held?: HeldMoment): void;
   /** Bring everything back, and leave it for the rest of this effect. */
   back(): void;
   destroy(): void;
@@ -69,12 +73,18 @@ function mountNeighbour(
     returning: ReturnType<typeof setTimeout> | undefined;
   /** When the last effect that reaches it started (ms). */
   let started = 0;
+  /** When it goes and comes back (ms). Two friends' entrances can overlap: it
+   *  goes for the first and comes back after the last. */
+  let goes = Infinity,
+    comes = 0;
 
   const away = () => layer.classList.add(className);
   const back = () => {
     clearTimeout(leaving);
     clearTimeout(returning);
     leaving = returning = undefined;
+    goes = Infinity;
+    comes = 0;
     layer.classList.remove(className);
   };
   /** The effect has cleared it; someone still tapping keeps it away. */
@@ -104,8 +114,10 @@ function mountNeighbour(
       clearTimeout(leaving);
       clearTimeout(returning);
       started = performance.now();
-      leaving = setTimeout(away, Math.max(0, past.from * 1000 - FADE_OUT));
-      returning = setTimeout(cleared, past.to * 1000);
+      goes = Math.min(goes, started + past.from * 1000 - FADE_OUT);
+      comes = Math.max(comes, started + past.to * 1000);
+      leaving = setTimeout(away, Math.max(0, goes - started));
+      returning = setTimeout(cleared, comes - started);
     },
     back,
     destroy() {
@@ -173,12 +185,14 @@ function inviteSeat(layer: HTMLElement): Neighbour {
 
 export function mountStageAside(layer: HTMLElement): StageAside {
   let lastTap = 0;
-  const all = [leftMenu(layer), inviteSeat(layer)].map((neighbour) =>
-    mountNeighbour(layer, neighbour, () => lastTap),
-  );
+  const mount = (neighbour: Neighbour) =>
+    mountNeighbour(layer, neighbour, () => lastTap);
+  const invite = mount(inviteSeat(layer)),
+    all = [mount(leftMenu(layer)), invite];
   return {
     tapped: () => void (lastTap = performance.now()),
     makeWay: (id, at, held) => all.forEach((one) => one.makeWay(id, at, held)),
+    friendArrives: invite.makeWay,
     back: () => all.forEach((one) => one.back()),
     destroy: () => all.forEach((one) => one.destroy()),
   };
