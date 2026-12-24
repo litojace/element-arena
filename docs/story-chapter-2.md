@@ -38,6 +38,10 @@ were set. Every run is on the data-only branch claude/story-chapter-2-data.
 | S1 with Mossloth         |  40% |    54% |        92% |  89% | ×0.75               |                63% |          65% |
 | S2 orbs, waves           |  57% |    79% |       100% | 100% | ×1.4                |                62% |          72% |
 
+S1 and S2 are the ids' numbers (`c2-s1`, `c2-s2`). Players read them the
+other way round: the trail passes S2 first, so S2 is "Side stage 1" on
+screen (`chapters/c2.ts` lists it first).
+
 - **T3's third star** (each wave within 32 s) is won by 8%, 8%, 70% and
   60%: a goal for later, not for a first clear.
 - **T4's third fighter** is Pangrove: with the earlier one the stage was
