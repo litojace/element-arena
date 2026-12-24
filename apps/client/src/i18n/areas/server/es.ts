@@ -239,6 +239,7 @@ const lines: Lines<typeof server> = {
     "No se pudieron desactivar las notificaciones. Intenta de nuevo.",
 
   "server.chat.nobody": "Aquí no hay nadie con quien chatear.",
+  "server.chat.sticker": "Todavía no tienes ese sticker.",
   "server.chat.mode": "Elige libre, rápido o apagado.",
   "server.chat.gone": "Ese mensaje ya no está.",
   "server.chat.own": "Ese mensaje es tuyo.",
