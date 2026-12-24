@@ -1,0 +1,41 @@
+
+Running 5 tests using 1 worker
+
+  1) tests/visual/lumiwick.spec.ts:102:1 › Lumiwick is one atlas painted at create, drawn in eight facings 
+
+    Error: expect(received).toBeGreaterThan(expected)
+
+    Expected: > 1048576
+    Received:   0
+
+      112 |   const front = await rig(page);
+      113 |   // one atlas for every phase, inside the 8 MB budget (battle-preload checks it is painted at create)
+    > 114 |   expect(front.atlasBytes).toBeGreaterThan(1024 * 1024);
+          |                            ^
+      115 |   expect(front.atlasBytes).toBeLessThanOrEqual(8 * 1024 * 1024);
+      116 |   expect(front.visible).toBe(true);
+      117 |   expect(front.oldAtlases).toEqual([]);
+        at /tmp/claude-0/s/508260061019/scratchpad/lidwt/tests/visual/lumiwick.spec.ts:114:28
+
+
+  2) tests/visual/lumiwick.spec.ts:184:1 › each attack winds up from its warning and follows through from its cast 
+
+    Error: expect(received).toBeGreaterThan(expected)
+
+    Expected: > 2
+    Received:   0
+
+      253 |     Object.keys(s.parts).filter((k) => k.startsWith("mark")).length;
+      254 |   expect(marks(one)).toBe(0);
+    > 255 |   expect(marks(three)).toBeGreaterThan(2);
+          |                        ^
+      256 |   expect(three.parts.curlFlame).toBeTruthy();
+      257 |   expect(errors).toEqual([]);
+      258 | });
+        at /tmp/claude-0/s/508260061019/scratchpad/lidwt/tests/visual/lumiwick.spec.ts:255:24
+
+
+  2 failed
+    tests/visual/lumiwick.spec.ts:102:1 › Lumiwick is one atlas painted at create, drawn in eight facings 
+    tests/visual/lumiwick.spec.ts:184:1 › each attack winds up from its warning and follows through from its cast 
+  3 passed (6.4m)

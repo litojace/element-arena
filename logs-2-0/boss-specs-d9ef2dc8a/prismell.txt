@@ -1,0 +1,41 @@
+
+Running 3 tests using 1 worker
+
+  1) tests/visual/prismell.spec.ts:135:1 › Prismell stands in eight facings from one atlas, a few images each 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      155 |       // standing still: body, shell, heart and shield, head, face, antennae (+ a few glows)
+      156 |       expect(r.images).toBeLessThanOrEqual(20);
+    > 157 |       expect(r.frames.some((f: string) => /^shell_\d_1$/.test(f))).toBe(true);
+          |                                                                    ^
+      158 |       if (r.view <= 2) {
+      159 |         expect(r.frames.some((f: string) => f.startsWith("eyes_"))).toBe(true);
+      160 |         // the head in front of the shell
+        at /tmp/claude-0/s/508260061019/scratchpad/lidwt/tests/visual/prismell.spec.ts:157:68
+
+
+  2) tests/visual/prismell.spec.ts:185:1 › Prismell's attacks have their poses: lance, fan, glare, halo, the open heart, stagger, phase 3, defeat 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      247 |     await run(page, 1.2);
+      248 |     const halo = await pose("halo-windup", 1.2);
+    > 249 |     expect(halo.frames.some((f: string) => /^shell_\d_2$/.test(f))).toBe(true);
+          |                                                                     ^
+      250 |     await run(page, 2.2);
+      251 |     // the light relay reaches the heart: the shield is gone, the heart blazes
+      252 |     await page.evaluate(() => {
+        at /tmp/claude-0/s/508260061019/scratchpad/lidwt/tests/visual/prismell.spec.ts:249:69
+
+
+  2 failed
+    tests/visual/prismell.spec.ts:135:1 › Prismell stands in eight facings from one atlas, a few images each 
+    tests/visual/prismell.spec.ts:185:1 › Prismell's attacks have their poses: lance, fan, glare, halo, the open heart, stagger, phase 3, defeat 
+  1 passed (3.2m)

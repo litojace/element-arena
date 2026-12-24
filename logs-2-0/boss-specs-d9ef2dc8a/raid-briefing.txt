@@ -1,0 +1,60 @@
+
+Running 3 tests using 1 worker
+
+  1) tests/visual/raid-briefing.spec.ts:16:3 › raid guide keeps three steps readable and start reachable at 1440x900 
+
+    Test timeout of 180000ms exceeded.
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  locator('.rc-steps > li')
+    Expected: 3
+    Received: undefined
+
+    Call log:
+      - Expect "toHaveCount" with timeout 20000ms
+      - waiting for locator('.rc-steps > li')
+
+
+      59 |           w.__push();
+      60 |         }, boss);
+    > 61 |         await expect(page.locator(".rc-steps > li")).toHaveCount(3);
+         |                                                      ^
+      62 |         // The card as first drawn, before its pictures are painted.
+      63 |         await page
+      64 |           .locator(".rc-card.is-briefing")
+        at /tmp/claude-0/s/508260061019/scratchpad/lidwt/tests/visual/raid-briefing.spec.ts:61:54
+
+
+  2) tests/visual/raid-briefing.spec.ts:16:3 › raid guide keeps three steps readable and start reachable at 844x390 
+
+    Test timeout of 180000ms exceeded.
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  locator('.rc-steps > li')
+    Expected: 3
+    Received: undefined
+
+    Call log:
+      - Expect "toHaveCount" with timeout 20000ms
+      - waiting for locator('.rc-steps > li')
+
+
+      59 |           w.__push();
+      60 |         }, boss);
+    > 61 |         await expect(page.locator(".rc-steps > li")).toHaveCount(3);
+         |                                                      ^
+      62 |         // The card as first drawn, before its pictures are painted.
+      63 |         await page
+      64 |           .locator(".rc-card.is-briefing")
+        at /tmp/claude-0/s/508260061019/scratchpad/lidwt/tests/visual/raid-briefing.spec.ts:61:54
+
+
+tests/visual/raid-briefing.spec.ts:16:3 › raid guide keeps three steps readable and start reachable at 844x280
+[raid-briefing 844x280] court-paint: cloud-deck:raid (raid boss somnara) made no progress for 8605 ms, still waiting for arena-floor-cloud-deck, raid-world-cloud-deck; the loading screen lets go
+
+  2 failed
+    tests/visual/raid-briefing.spec.ts:16:3 › raid guide keeps three steps readable and start reachable at 1440x900 
+    tests/visual/raid-briefing.spec.ts:16:3 › raid guide keeps three steps readable and start reachable at 844x390 
+  1 passed (8.8m)

@@ -1,0 +1,18 @@
+ReferenceError: Cannot access 'RACERS' before initialization
+
+   at ../../apps/client/src/skins/racing-art.ts:19
+
+  17 | export const RACING_ART: Record<string, SkinArt> = Object.fromEntries(
+  18 |   (Object.keys(GRAND_PRIX_NAMES) as CharacterId[]).map((id) => {
+> 19 |     const r = RACERS[id];
+     |               ^
+  20 |     return [
+  21 |       `${id}-grand-prix`,
+  22 |       {
+    at map (/tmp/claude-0/s/508260061019/scratchpad/lidwt/apps/client/src/skins/racing-art.ts:19:15)
+    at /tmp/claude-0/s/508260061019/scratchpad/lidwt/apps/client/src/skins/racing-art.ts:18:52
+
+Error: No tests found.
+Make sure that arguments are regular expressions matching test files.
+You may need to escape symbols like "$" or "*" and quote the arguments.
+

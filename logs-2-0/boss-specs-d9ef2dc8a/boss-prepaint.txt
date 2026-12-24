@@ -1,0 +1,60 @@
+
+Running 2 tests using 1 worker
+
+  1) tests/visual/boss-prepaint.spec.ts:9:3 › the raid room paints tidewyrm's atlas ahead and the battle takes it 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   "tidewyrm:1",
+    +   "tidewyrm:lotl-main-a",
+      ]
+
+    Call Log:
+    - Timeout 30000ms exceeded while waiting on the predicate
+
+      63 |       return phase;
+      64 |     });
+    > 65 |     await expect
+         |     ^
+      66 |       .poll(
+      67 |         async () => {
+      68 |           await page.evaluate(() => (window as any).__push());
+        at /tmp/claude-0/s/508260061019/scratchpad/lidwt/tests/visual/boss-prepaint.spec.ts:65:5
+
+    Error Context: ../h/tr2/boss-prepaint-the-raid-roo-b8d42-ead-and-the-battle-takes-it/error-context.md
+
+
+  2) tests/visual/boss-prepaint.spec.ts:9:3 › the raid room paints emberwing's atlas ahead and the battle takes it 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   "emberwing",
+    +   "emberwing:lumiwick-atlas-a",
+      ]
+
+    Call Log:
+    - Timeout 30000ms exceeded while waiting on the predicate
+
+      63 |       return phase;
+      64 |     });
+    > 65 |     await expect
+         |     ^
+      66 |       .poll(
+      67 |         async () => {
+      68 |           await page.evaluate(() => (window as any).__push());
+        at /tmp/claude-0/s/508260061019/scratchpad/lidwt/tests/visual/boss-prepaint.spec.ts:65:5
+
+    Error Context: ../h/tr2/boss-prepaint-the-raid-roo-0436c-ead-and-the-battle-takes-it/error-context.md
+
+
+  2 failed
+    tests/visual/boss-prepaint.spec.ts:9:3 › the raid room paints tidewyrm's atlas ahead and the battle takes it 
+    tests/visual/boss-prepaint.spec.ts:9:3 › the raid room paints emberwing's atlas ahead and the battle takes it 

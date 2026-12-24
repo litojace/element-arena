@@ -1,0 +1,40 @@
+
+Running 2 tests using 1 worker
+
+  1) tests/visual/snoozaku.spec.ts:129:1 › Snoozaku stands in eight facings from one atlas, a few images each 
+
+    Error: expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 20
+    Received:    21
+
+      148 |       expect(r.visible).toBe(true);
+      149 |       // standing: legs, body, head, mouth, trunk, eyes, cap, wisps (+ glows): about 20 at most
+    > 150 |       expect(r.images).toBeLessThanOrEqual(20);
+          |                        ^
+      151 |       const face0 = r.frames.some((f: string) => f.startsWith("eyes_"));
+      152 |       expect(face0).toBe(r.view <= 2);
+      153 |       expect(r.frames.some((f: string) => f.startsWith("mouth_"))).toBe(
+        at /tmp/claude-0/s/508260061019/scratchpad/lidwt/tests/visual/snoozaku.spec.ts:150:24
+
+
+  2) tests/visual/snoozaku.spec.ts:176:1 › Snoozaku's attacks have their poses: lullaby, trunk slam, bubbles, stars, snore, dream, stagger, woken, defeat 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      236 |     await run(page, 0.45);
+      237 |     const slam = await pose("trunk-slam");
+    > 238 |     expect(slam.frames.some((f: string) => /^trunk_\d_slam$/.test(f))).toBe(
+          |                                                                        ^
+      239 |       true,
+      240 |     );
+      241 |     expect(slam.expr).toBe("wide");
+        at /tmp/claude-0/s/508260061019/scratchpad/lidwt/tests/visual/snoozaku.spec.ts:238:72
+
+
+  2 failed
+    tests/visual/snoozaku.spec.ts:129:1 › Snoozaku stands in eight facings from one atlas, a few images each 
+    tests/visual/snoozaku.spec.ts:176:1 › Snoozaku's attacks have their poses: lullaby, trunk slam, bubbles, stars, snore, dream, stagger, woken, defeat 

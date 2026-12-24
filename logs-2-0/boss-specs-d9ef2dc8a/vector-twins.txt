@@ -1,0 +1,65 @@
+
+Running 3 tests using 1 worker
+
+  1) tests/visual/vector-twins.spec.ts:120:1 › the Storm Twins are vector art from the battle's own state, each in eight facings 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   "vtwins-atlas-1",
+    +   "vtwins-atlas-a",
+      ]
+
+      132 |     requests.filter((u) => /raid-(whole|directions)-storm-twins/.test(u)),
+      133 |   ).toEqual([]);
+    > 134 |   expect(front.textures).toEqual(["vtwins-atlas-1"]);
+          |                          ^
+      135 |   for (const [i, t] of front.twins.entries()) {
+      136 |     const pre = i ? "ck" : "fz";
+      137 |     expect(t.visible).toBe(true);
+        at /tmp/claude-0/s/508260061019/scratchpad/lidwt/tests/visual/vector-twins.spec.ts:134:26
+
+
+  2) tests/visual/vector-twins.spec.ts:197:1 › exposed cores show the ring; a downed twin sinks and fades; beaten, both sink 
+
+    TypeError: Cannot read properties of undefined (reading 'frame')
+
+      214 |   expect(exposed.twins[0].ring).toBe(0);
+      215 |   expect(exposed.twins[1].ring).toBeGreaterThan(0);
+    > 216 |   expect(exposed.twins[1].parts.eyen.frame).toBe("ck_eye_front_wide");
+          |                                      ^
+      217 |
+      218 |   // Staggered: dizzy eyes and stars on both.
+      219 |   await draw(page, {
+        at /tmp/claude-0/s/508260061019/scratchpad/lidwt/tests/visual/vector-twins.spec.ts:216:38
+
+
+  3) tests/visual/vector-twins.spec.ts:268:1 › phases keep one atlas for both twins; reduced motion holds them still 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   "vtwins-atlas-1",
+    +   "vtwins-atlas-a",
+      ]
+
+      272 |   const errors = await review(page, []);
+      273 |   await draw(page, { clock: 0, angles: [Math.PI / 2, Math.PI / 2], frames: 3 });
+    > 274 |   expect((await rigs(page)).textures).toEqual(["vtwins-atlas-1"]);
+          |                                       ^
+      275 |   await draw(page, { phase: 3, clock: 1, frames: 4 });
+      276 |   const three = await rigs(page);
+      277 |   await shot(page, "phase3");
+        at /tmp/claude-0/s/508260061019/scratchpad/lidwt/tests/visual/vector-twins.spec.ts:274:39
+
+
+  3 failed
+    tests/visual/vector-twins.spec.ts:120:1 › the Storm Twins are vector art from the battle's own state, each in eight facings 
+    tests/visual/vector-twins.spec.ts:197:1 › exposed cores show the ring; a downed twin sinks and fades; beaten, both sink 
+    tests/visual/vector-twins.spec.ts:268:1 › phases keep one atlas for both twins; reduced motion holds them still 

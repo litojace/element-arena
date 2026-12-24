@@ -1,0 +1,114 @@
+
+Running 7 tests using 1 worker
+
+  1) tests/visual/tidelotl.spec.ts:140:1 › Tidelotl is drawn from the battle's own state, in eight facings, from atlases painted at load 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 1
+
+      Array [
+    -   "lotl-main",
+    -   "lotl-skin",
+    +   "lotl-main-a",
+      ]
+
+      147 |   expect(front.visible).toBe(true);
+      148 |   // the two atlases exist (painted when the battle loaded), nothing downloaded, within 8 MB
+    > 149 |   expect(front.textures.sort()).toEqual(["lotl-main", "lotl-skin"]);
+          |                                 ^
+      150 |   expect(front.bytes).toBeGreaterThan(2 * 1024 * 1024);
+      151 |   expect(front.bytes).toBeLessThanOrEqual(8 * 1024 * 1024);
+      152 |   expect(
+        at /tmp/claude-0/s/508260061019/scratchpad/lidwt/tests/visual/tidelotl.spec.ts:149:33
+
+
+  2) tests/visual/tidelotl.spec.ts:202:1 › each attack winds up its own way, the Undertow spins smoothly, and diving hides it 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "leg_0_L_F_up"
+    Received: "leg"
+
+      215 |   const tide = await rig(page);
+      216 |   expect(tide.parts.mouth.frame).toBe("mouth_0_open");
+    > 217 |   expect(tide.parts.legFL.frame).toBe("leg_0_L_F_up");
+          |                                  ^
+      218 |   expect(tide.parts.head.y).toBeLessThan(idle.parts.head.y - 10);
+      219 |   await shot(page, "hightide-windup");
+      220 |   // the Undertow: it spins, crossfading the facing it leaves into the next
+        at /tmp/claude-0/s/508260061019/scratchpad/lidwt/tests/visual/tidelotl.spec.ts:217:34
+
+
+  3) tests/visual/tidelotl.spec.ts:283:1 › stranded it lies belly-flat, dizzy, pearl open; the phase deepens its skin; defeated it sinks 
+
+    Error: expect(received).toMatch(expected)
+
+    Expected pattern: /_F_splay$/
+    Received string:  "legBehind"
+
+      297 |   expect(Object.values(flat.parts).some((p: any) => p.cropped)).toBe(false);
+      298 |   expect(ids(flat.parts, WATER_PARTS)).toEqual([]);
+    > 299 |   expect(flat.parts.legFL.frame).toMatch(/_F_splay$/);
+          |                                  ^
+      300 |   expect(flat.parts.tail.frame).toMatch(/_flop$/);
+      301 |   expect(flat.parts.eyen.frame).toMatch(/_dizzy$/);
+      302 |   expect(flat.ring).toBeGreaterThan(0);
+        at /tmp/claude-0/s/508260061019/scratchpad/lidwt/tests/visual/tidelotl.spec.ts:299:34
+
+
+  4) tests/visual/tidelotl.spec.ts:334:1 › it sits in the water: a waterline round its body, foam, ripples, a wake; Low thins it, reduced motion stills it 
+
+    Error: expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 6
+    Received:    4
+
+      391 |   expect(sw.wake).toBe(true);
+      392 |   expect(sw.trail).toBeGreaterThanOrEqual(4);
+    > 393 |   expect(sw.rings).toBeGreaterThanOrEqual(6);
+          |                    ^
+      394 |   // the trail stays where it was left: behind it (it swims to the right)
+      395 |   for (const k of ids(swim.parts, /^pf\d+$/))
+      396 |     expect(swim.parts[k].x, k).toBeLessThan(0);
+        at /tmp/claude-0/s/508260061019/scratchpad/lidwt/tests/visual/tidelotl.spec.ts:393:20
+
+
+  5) tests/visual/tidelotl.spec.ts:448:3 › face › eyes, mouth and pearl stay locked to the head in every facing and state 
+
+    Error: facing 0 bob 0 pearl (pearl_0)
+
+    expect(received).toBeCloseTo(expected, precision)
+
+    Expected: 0
+    Received: 0.033042805470420766
+
+    Expected precision:    3
+    Expected difference: < 0.0005
+    Received difference:   0.033042805470420766
+
+      482 |           if (!f) continue;
+      483 |           const at = `${label} ${prefix}${k} (${f.frame})`;
+    > 484 |           expect(f.x, at).toBeCloseTo(head.x, 3);
+          |                           ^
+      485 |           expect(f.y, at).toBeCloseTo(head.y, 3);
+      486 |           // the same matrix as the head (the front view's far eye: mirrored about the centre line)
+      487 |           const m = (o: any) => [
+        at check (/tmp/claude-0/s/508260061019/scratchpad/lidwt/tests/visual/tidelotl.spec.ts:484:27)
+        at /tmp/claude-0/s/508260061019/scratchpad/lidwt/tests/visual/tidelotl.spec.ts:531:9
+
+
+tests/visual/tidelotl.spec.ts:671:1 › the water effects are painted in the real raid scene (waves, whirlpool, flood, splash)
+tidelotl scene images per frame {"idle":79,"wave":79,"highWave":83,"undertow":79,"highTide":82}
+
+tests/visual/tidelotl.spec.ts:781:1 › bubbles are iridescent soap bubbles that pop with a splash; the prison is a painted bubble; the blow puffs out
+tidelotl bubble images per frame {"idle":79,"bubbles":79,"prison":79,"blow":84}
+
+  5 failed
+    tests/visual/tidelotl.spec.ts:140:1 › Tidelotl is drawn from the battle's own state, in eight facings, from atlases painted at load 
+    tests/visual/tidelotl.spec.ts:202:1 › each attack winds up its own way, the Undertow spins smoothly, and diving hides it 
+    tests/visual/tidelotl.spec.ts:283:1 › stranded it lies belly-flat, dizzy, pearl open; the phase deepens its skin; defeated it sinks 
+    tests/visual/tidelotl.spec.ts:334:1 › it sits in the water: a waterline round its body, foam, ripples, a wake; Low thins it, reduced motion stills it 
+    tests/visual/tidelotl.spec.ts:448:3 › face › eyes, mouth and pearl stay locked to the head in every facing and state 
+  2 passed (2.3m)

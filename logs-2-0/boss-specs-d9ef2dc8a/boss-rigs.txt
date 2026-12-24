@@ -1,0 +1,152 @@
+
+Running 8 tests using 1 worker
+
+  1) tests/visual/boss-rigs.spec.ts:97:1 › all seven bosses' rigs animate, hold a pause and keep combat snapshots immutable 
+
+    Test timeout of 90000ms exceeded.
+
+    Error: page.evaluate: Test timeout of 90000ms exceeded.
+
+      100 |   await page.setViewportSize({ width: 1600, height: 2000 });
+      101 |   const errors = await review(page);
+    > 102 |   await page.evaluate(() => (window as any).__bossReview.frame(1, 0, false));
+          |              ^
+      103 |   // no painted boss is left: nothing is drawn from a boss atlas
+      104 |   expect(
+      105 |     await page.evaluate(() =>
+        at /tmp/claude-0/s/508260061019/scratchpad/lidwt/tests/visual/boss-rigs.spec.ts:102:14
+
+
+  2) tests/visual/boss-rigs.spec.ts:258:1 › copies, submerging and fades cannot leave stale boss sprites on cleared layers 
+
+    Test timeout of 90000ms exceeded.
+
+    Error: page.evaluate: Test timeout of 90000ms exceeded.
+
+      260 | }) => {
+      261 |   const errors = await review(page);
+    > 262 |   await page.evaluate(() => {
+          |              ^
+      263 |     const r = (window as any).__bossReview;
+      264 |     const gloom = r.rows.find((o: any) => o.id === "gloomshade");
+      265 |     gloom.state.raid.decoys = [{ id: 42, x: 150, y: 0 }];
+        at /tmp/claude-0/s/508260061019/scratchpad/lidwt/tests/visual/boss-rigs.spec.ts:262:14
+
+
+  3) tests/visual/boss-rigs.spec.ts:314:3 › desktop draws Emberwing as vector art inside the actual raid scene 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   "lumiwick-atlas",
+    +   "lumiwick-atlas-a",
+      ]
+
+      371 |           ),
+      372 |       );
+    > 373 |       expect(textures).toEqual(["lumiwick-atlas"]);
+          |                        ^
+      374 |       await snap(page, info, `painted-raid-${mobile ? "iphone" : "desktop"}`);
+      375 |       // Reproduce the real server steering back toward centre while a locked
+      376 |       // Hot Gust points north. The lantern must keep showing its BACK (facing 4).
+        at /tmp/claude-0/s/508260061019/scratchpad/lidwt/tests/visual/boss-rigs.spec.ts:373:24
+
+
+  4) tests/visual/boss-rigs.spec.ts:314:3 › iPhone Home Screen draws Emberwing as vector art inside the actual raid scene 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   "lumiwick-atlas",
+    +   "lumiwick-atlas-a",
+      ]
+
+      371 |           ),
+      372 |       );
+    > 373 |       expect(textures).toEqual(["lumiwick-atlas"]);
+          |                        ^
+      374 |       await snap(page, info, `painted-raid-${mobile ? "iphone" : "desktop"}`);
+      375 |       // Reproduce the real server steering back toward centre while a locked
+      376 |       // Hot Gust points north. The lantern must keep showing its BACK (facing 4).
+        at /tmp/claude-0/s/508260061019/scratchpad/lidwt/tests/visual/boss-rigs.spec.ts:373:24
+
+
+  5) tests/visual/boss-rigs.spec.ts:452:1 › stranded Tidewyrm is one complete grounded creature in both directions 
+
+    Test timeout of 90000ms exceeded.
+
+    Error: page.evaluate: Test timeout of 90000ms exceeded.
+
+      455 |   const errors = await review(page);
+      456 |   // Floating in the water, side-on: how high its head reaches (the yardstick).
+    > 457 |   await page.evaluate(() => {
+          |              ^
+      458 |     const r = (window as any).__bossReview,
+      459 |       row = r.rows.find((o: any) => o.id === "tidewyrm"),
+      460 |       boss = row.state.players.find((p: any) => p.raidBoss);
+        at /tmp/claude-0/s/508260061019/scratchpad/lidwt/tests/visual/boss-rigs.spec.ts:457:14
+
+
+  6) tests/visual/boss-rigs.spec.ts:503:1 › confirmed casts have flipbook impacts, interrupted casts do not, and pause freezes the effect 
+
+    Test timeout of 90000ms exceeded.
+
+    Error: page.evaluate: Test timeout of 90000ms exceeded.
+
+      505 | }) => {
+      506 |   const errors = await review(page);
+    > 507 |   await page.evaluate(() => {
+          |              ^
+      508 |     const r = (window as any).__bossReview,
+      509 |       row = r.rows.find((o: any) => o.id === "gloomshade");
+      510 |     row.state.raid.warnings = [
+        at /tmp/claude-0/s/508260061019/scratchpad/lidwt/tests/visual/boss-rigs.spec.ts:507:14
+
+
+  7) tests/visual/boss-rigs.spec.ts:576:1 › all seven bosses turn to each of the four main facings, with no face from behind 
+
+    Test timeout of 90000ms exceeded.
+
+    Error: page.evaluate: Test timeout of 90000ms exceeded.
+
+      585 |   ] as const) {
+      586 |     const time = { front: 0, back: 1, left: 2, right: 3 }[view];
+    > 587 |     await page.evaluate(
+          |                ^
+      588 |       ({ angle, time }) => {
+      589 |         const r = (window as any).__bossReview;
+      590 |         for (const row of r.rows) {
+        at /tmp/claude-0/s/508260061019/scratchpad/lidwt/tests/visual/boss-rigs.spec.ts:587:16
+
+
+  8) tests/visual/boss-rigs.spec.ts:659:1 › lantern back and profile keep fluttering, then sink low facing the same way 
+
+    Test timeout of 90000ms exceeded.
+
+    Error: page.evaluate: Test timeout of 90000ms exceeded.
+
+      667 |     const clock = view === "back" ? 0 : 3;
+      668 |     const facing = { back: 4, right: 2 }[view];
+    > 669 |     await page.evaluate(
+          |                ^
+      670 |       ({ angle, clock }) => {
+      671 |         const r = (window as any).__bossReview,
+      672 |           row = r.rows.find((o: any) => o.id === "emberwing"),
+        at /tmp/claude-0/s/508260061019/scratchpad/lidwt/tests/visual/boss-rigs.spec.ts:669:16
+
+
+  8 failed
+    tests/visual/boss-rigs.spec.ts:97:1 › all seven bosses' rigs animate, hold a pause and keep combat snapshots immutable 
+    tests/visual/boss-rigs.spec.ts:258:1 › copies, submerging and fades cannot leave stale boss sprites on cleared layers 
+    tests/visual/boss-rigs.spec.ts:314:3 › desktop draws Emberwing as vector art inside the actual raid scene 
+    tests/visual/boss-rigs.spec.ts:314:3 › iPhone Home Screen draws Emberwing as vector art inside the actual raid scene 
+    tests/visual/boss-rigs.spec.ts:452:1 › stranded Tidewyrm is one complete grounded creature in both directions 
+    tests/visual/boss-rigs.spec.ts:503:1 › confirmed casts have flipbook impacts, interrupted casts do not, and pause freezes the effect 
+    tests/visual/boss-rigs.spec.ts:576:1 › all seven bosses turn to each of the four main facings, with no face from behind 
+    tests/visual/boss-rigs.spec.ts:659:1 › lantern back and profile keep fluttering, then sink low facing the same way 

@@ -1,0 +1,23 @@
+
+Running 2 tests using 1 worker
+
+  1) tests/visual/cragmuff.spec.ts:120:1 › Cragmuff stands in eight facings from one atlas, a few images each 
+
+    Error: expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 11
+    Received:    19
+
+      139 |       expect(r.visible).toBe(true);
+      140 |       // standing still: legs, fleece, horns behind, head, eyes, mouth, horns in front (+ glows)
+    > 141 |       expect(r.images).toBeLessThanOrEqual(11);
+          |                        ^
+      142 |       if (r.view <= 2)
+      143 |         expect(r.frames.some((f: string) => f.startsWith("eyes_"))).toBe(true);
+      144 |       else
+        at /tmp/claude-0/s/508260061019/scratchpad/lidwt/tests/visual/cragmuff.spec.ts:141:24
+
+
+  1 failed
+    tests/visual/cragmuff.spec.ts:120:1 › Cragmuff stands in eight facings from one atlas, a few images each 
+  1 passed (2.2m)

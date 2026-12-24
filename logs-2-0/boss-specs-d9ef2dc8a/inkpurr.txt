@@ -1,0 +1,62 @@
+
+Running 15 tests using 1 worker
+
+tests/visual/inkpurr.spec.ts:99:1 › Inkpurr's atlas is drawn when the scene is created, inside its budget
+inkpurr atlas 0.00 MB, 0 frames, built in 8206 ms
+
+  1) tests/visual/inkpurr.spec.ts:99:1 › Inkpurr's atlas is drawn when the scene is created, inside its budget 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      125 |     `inkpurr atlas ${(atlas.bytes / 1048576).toFixed(2)} MB, ${atlas.frames} frames, built in ${atlas.ms} ms`,
+      126 |   );
+    > 127 |   expect(atlas.exists).toBe(true);
+          |                        ^
+      128 |   expect(atlas.bytes).toBeLessThanOrEqual(8 * 1024 * 1024);
+      129 |   expect(atlas.frames).toBeGreaterThan(150);
+      130 |   expect(errors).toEqual([]);
+        at /tmp/claude-0/s/508260061019/scratchpad/lidwt/tests/visual/inkpurr.spec.ts:127:24
+
+
+  2) tests/visual/inkpurr.spec.ts:133:1 › Inkpurr turns through eight facings; each eye drawing is moved, never squeezed 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      178 |         (p: any) => p.texture === "inkpurr-atlas",
+      179 |       ),
+    > 180 |     ).toBe(true);
+          |       ^
+      181 |     // a dozen images or so for one body
+      182 |     expect(Object.keys(real.parts).length).toBeLessThanOrEqual(14);
+      183 |   }
+        at /tmp/claude-0/s/508260061019/scratchpad/lidwt/tests/visual/inkpurr.spec.ts:180:7
+
+
+  3) tests/visual/inkpurr.spec.ts:218:1 › its copies are drawn alike; only the real one casts a shadow in lantern light and has a flickering moon 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "arm_1_L_rest,arm_1_R_rest,body,body_1~1,ear_1_L,ear_1_R,eyes_1_idle,eyes_1_idle~1,glow_gold,moonHot,mouth_1_smirk,puddle,run_11,run_4,splash_5,tail,tail_1~1,tail_1~2"
+    Received: "arm_1_L_rest,arm_1_R_rest,body,body_1~1,ear_1_L,ear_1_R,eyes_1_idle,eyes_1_idle~1,glow_gold,moonHot,mouth_1_smirk,puddle,run_2,run_9,splash,tail,tail_1~1,tail_1~2"
+
+      249 |       .sort()
+      250 |       .join();
+    > 251 |   expect(pieces("shade-3")).toBe(pieces("shade-4"));
+          |                             ^
+      252 |   // ...and the real one adds only its drips
+      253 |   expect(
+      254 |     pieces("shade-0")
+        at /tmp/claude-0/s/508260061019/scratchpad/lidwt/tests/visual/inkpurr.spec.ts:251:29
+
+
+  3 failed
+    tests/visual/inkpurr.spec.ts:99:1 › Inkpurr's atlas is drawn when the scene is created, inside its budget 
+    tests/visual/inkpurr.spec.ts:133:1 › Inkpurr turns through eight facings; each eye drawing is moved, never squeezed 
+    tests/visual/inkpurr.spec.ts:218:1 › its copies are drawn alike; only the real one casts a shadow in lantern light and has a flickering moon 
+  12 passed (2.8m)
