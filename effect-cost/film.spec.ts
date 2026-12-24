@@ -27,10 +27,11 @@ for (const id of Object.keys(CHARACTERS) as CharacterId[]) {
     };
     mkdirSync(process.env.COST_OUT!, { recursive: true });
     for (const slot of [..."012"].map(Number).concat(ULT_SLOT, -1).map((s) => (s < 0 ? "basic" : s)) as Slot[]) {
+      if (process.env.SLOT && (slot === ULT_SLOT ? "ult" : String(slot)) !== process.env.SLOT) continue;
       const ult = slot === ULT_SLOT, dx = ult ? targetDistance(id) : moveDistance(id, slot);
       await seat(page, castSeats(id, dx), { court: "classic", at: clearLane("classic", dx) });
       await cast(page, slot);
-      for (let f = 1; f <= (ult ? 130 : 66); f++) {
+      for (let f = 1; f <= (ult ? Number(process.env.FRAMES ?? 130) : 66); f++) {
         await step(page);
         if (f % EVERY === 0) await snap(`${id}-${ult ? 'ult' : slot}-${String(f).padStart(3, '0')}`);
       }
