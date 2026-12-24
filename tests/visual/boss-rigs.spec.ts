@@ -8,6 +8,7 @@ import {
   exposeBattleGame,
 } from "./helpers";
 import { openBossReview } from "./boss-review-page";
+import { drawAttacksAnew } from "./boss-attacks";
 import { CLASSIC } from "./cast";
 
 // Every raid boss is vector art: a rig per boss (boss-vector-*-rig.ts), drawn
@@ -496,6 +497,7 @@ test("confirmed casts have flipbook impacts, interrupted casts do not, and pause
   page,
 }) => {
   const errors = await openBossReview(page);
+  await drawAttacksAnew(page, "gloomshade", false);
   await page.evaluate(() => {
     const r = (window as any).__bossReview,
       row = r.rows.find((o: any) => o.id === "gloomshade");

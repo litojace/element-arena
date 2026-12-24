@@ -7,6 +7,7 @@ import {
   createRoom,
   exposeBattleGame,
 } from "./helpers";
+import { drawAttacksAnew } from "./boss-attacks";
 
 // Ascendant Cragmuff (the Spire's tenth floor) in the real raid scene: its
 // own atlas, painted once (obsidian fleece, magma crystals, a crest of
@@ -190,6 +191,7 @@ test("Ascendant Cragmuff's aura and new attacks: Avalanche Charge, its fissure, 
   try {
     const page = await ctx.newPage();
     const errors = await raid(page);
+    await drawAttacksAnew(page, "grumblecrag", false);
     await face(page, Math.PI);
     await run(page, 0.6);
     // the aura: heat on the floor and embers rising, always on
