@@ -520,11 +520,7 @@ for (const [mode, repaired] of [
         await page.evaluate(() => (window as any).__whenFighting());
       const r = await madeDuring(page, mode === "spire" ? CLIMB_MS : FIGHT_MS);
       const heard = await sheetsHeard(page);
-      if (mode === "duel")
-        expect(
-          await page.evaluate(() => (window as any).__sticker),
-          "the sticker's picture, ready as it is shown",
-        ).toBe(256);
+      if (mode === "duel") await expectStickersReady(page);
       console.log(
         "NOTHING_LOADS",
         mode,
