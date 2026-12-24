@@ -8,7 +8,7 @@ for (const LANG of (process.env.LANGS ?? "en").split(","))
   test(`over ${LANG}`, async ({ browser }) => {
     test.setTimeout(900_000);
     const [w, h] = (process.env.SIZE ?? "667x375").split("x").map(Number);
-    const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true });
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: w! < 1000, hasTouch: w! < 1000 });
     const page = await ctx.newPage();
     await page.emulateMedia({ reducedMotion: "reduce" });
     await skipTour(page);
@@ -20,7 +20,7 @@ for (const LANG of (process.env.LANGS ?? "en").split(","))
       await comic.locator(".sc-panel.is-shown").first().waitFor({ state: "attached", timeout: 40000 });
       for (let k = 0; k < 60; k++) {
         await comic.locator(".sc-reply:visible, .sc-next:visible").first().waitFor({ timeout: 20000 });
-        await page.waitForTimeout(1300);
+        await page.waitForTimeout(+(process.env.WAIT ?? 2600));
         const name = await comic.getAttribute("data-page");
         console.log("AT", id, name); const out = [...(await bubbleOverProblems(page)), ...(await bubbleProblems(page))];
         if (process.env.SHOTS?.split(",").includes(name!)) await page.screenshot({ path: `${process.env.OUT}/${id.slice(4)}-${name}-${LANG}.png` });
