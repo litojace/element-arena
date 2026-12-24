@@ -18,6 +18,7 @@ import { GFX } from "../../hub-art/gfx";
 import { notePlace, RIM, RIM_FLOAT, type Basin } from "./note-places";
 import { carvedNote, litNote, noteShade } from "./note-glyphs";
 import { shadeOf } from "./note-mark";
+import type { RimNames } from "./rim-names";
 
 export interface NoteLook {
   low: boolean;
@@ -78,10 +79,20 @@ export interface NoteMark {
   y: number;
   alpha: number;
   size: number;
+  /** How much of that its name shows (0..1); all of it unless said. */
+  named?: number;
 }
-export function drawMark(g: G, { id, x, y, alpha, size }: NoteMark) {
-  if (alpha > 0) GFX.blit(g, litNote(id), x, y, size, false, alpha);
+/** A note's picture and its name's, as one. */
+function drawNamed(
+  g: G,
+  { note, name }: ReturnType<typeof litNote>,
+  { x, y, alpha, size, named = 1 }: Omit<NoteMark, "id">,
+) {
+  if (alpha > 0) GFX.blit(g, note, x, y, size, false, alpha);
+  if (alpha * named > 0) GFX.blit(g, name, x, y, size, false, alpha * named);
 }
+export const drawMark = (g: G, mark: NoteMark) =>
+  drawNamed(g, litNote(mark.id), mark);
 
 /** A ring on the ground, across its band: the note's own color, a little
  * lighter in the middle and soft to nothing at both edges, no line round it.
@@ -169,8 +180,8 @@ export function drawNoteOver(
 /**
  * The eight marks round the rim while any note rings: the ringing ones in
  * color, each fading over its last seconds, the missing ones as empty rings
- * so friends see which to add. `shown`: the empty rings' strength. Returns
- * the ringing ones as they were drawn.
+ * so friends see which to add. `shown`: the empty rings' strength; `names`:
+ * how plainly each name shows. Returns the ringing ones as they were drawn.
  */
 export function drawRinging(
   g: G,
@@ -179,6 +190,7 @@ export function drawRinging(
   shown: number,
   now: number,
   o: NoteLook,
+  names?: RimNames,
 ): NoteMark[] {
   if (shown <= 0) return [];
   const marks = KEEPER_NOTES.map(({ id, color }) => {
@@ -188,6 +200,8 @@ export function drawRinging(
       color,
       ...notePlace(F, id, RIM),
       on: note ? litNow(note, now) : 0,
+      size: 1,
+      named: names?.of(id),
     };
   });
   // Every light and shade first: none lies over the note beside it.
@@ -196,12 +210,15 @@ export function drawRinging(
     GFX.blit(g, noteShade(color), x, y + 9, 1, false, on);
     if (!o.low) GFX.blit(g, noteGlow(color), x, y, 0.7, false, on * 0.8);
   }
-  for (const { id, x, y, on } of marks)
-    if (on < 1) GFX.blit(g, carvedNote(id), x, y, 1, false, shown * (1 - on));
-  const lit = marks.flatMap(({ id, x, y, on }, i) => {
+  for (const mark of marks)
+    drawNamed(g, carvedNote(mark.id), {
+      ...mark,
+      alpha: shown * (1 - mark.on),
+    });
+  const lit = marks.flatMap(({ id, x, y, on, size, named }, i) => {
     const bob = o.reduced ? 0 : Math.sin(now * 2.4 + i) * RIM_FLOAT.bob;
     return on > 0
-      ? [{ id, x, y: y - RIM_FLOAT.up + bob, alpha: on, size: 1 }]
+      ? [{ id, x, y: y - RIM_FLOAT.up + bob, alpha: on, size, named }]
       : [];
   });
   for (const mark of lit) drawMark(g, mark);

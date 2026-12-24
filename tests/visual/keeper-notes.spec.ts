@@ -49,6 +49,7 @@ interface Size {
   island: boolean;
   lang: Locale;
 }
+const PHONE = { width: 667, height: 375, phone: true, island: false };
 const touched = (s: Omit<Size, "lang">) => s.touch ?? s.phone;
 const label = (s: Size) =>
   `${s.width}x${s.height}${s.island ? "-island" : ""}-${s.lang}`;
@@ -247,6 +248,16 @@ for (const size of SIZES.filter(touched))
   }) => {
     const { context, page, errors } = await opened(browser, size, NOTE_IDS);
     try {
+      // From the right, so a slow page's walk to the left stays in reach: the
+      // keys close once you leave the fountain.
+      await page.evaluate(
+        (at) => {
+          const w = window as any;
+          Object.assign(w.__plazaWorld.bodyOf("local"), at);
+          w.__plaza.place(at);
+        },
+        { ...BY_FOUNTAIN, x: BY_FOUNTAIN.x + 120 },
+      );
       await page.locator('#pz-interact[data-id="notes"]').click();
       const bar = page.locator(".pz-notes");
       await expect(bar).toBeVisible();
@@ -281,6 +292,38 @@ for (const size of SIZES.filter(touched))
     }
   });
 
+test("a name on the rim fades out beside a player's name, and its note stays", async ({
+  browser,
+}, info) => {
+  const size: Size = { ...PHONE, lang: "en" };
+  const { context, page, errors } = await opened(browser, size, ["do"]);
+  try {
+    await page.locator('#pz-interact[data-id="notes"]').click();
+    // The friend sounds the high DO, first away from its mark on the rim.
+    await friendPlays(page, ["high-do"]);
+    const named = async () => (await notes(page)).named as string[],
+      nova = (x: number, y: number) =>
+        page.evaluate(
+          (at) =>
+            Object.assign((window as any).__plazaWorld.bodyOf("friend"), at),
+          { x, y },
+        );
+    await nova(PLAZA_FOUNTAIN.x + 330, PLAZA_FOUNTAIN.y + 260);
+    await expect.poll(named).toContain("high-do");
+    // Their plate right beside its name: "DoNova".
+    const mark = notePlace(PLAZA_FOUNTAIN, "high-do", RIM);
+    await nova(mark.x + 28, mark.y + 107);
+    await expect.poll(named).not.toContain("high-do");
+    expect((await notes(page)).ringing).toContain("high-do");
+    await snap(page, info, "notes-beside-a-name-667x375-en");
+    await nova(PLAZA_FOUNTAIN.x + 330, PLAZA_FOUNTAIN.y + 260);
+    await expect.poll(named).toContain("high-do");
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
+
 /** The HUD's controls and counters under the toast, by id or class. */
 const underToast = (page: Page) =>
   page.evaluate(() => {
@@ -309,7 +352,6 @@ const underToast = (page: Page) =>
     };
   });
 
-const PHONE = { width: 667, height: 375, phone: true, island: false };
 for (const size of [
   ...LOCALES.map(({ id }) => ({ ...PHONE, lang: id })),
   { ...PHONE, width: 852, height: 393, island: true, lang: "es" as const },

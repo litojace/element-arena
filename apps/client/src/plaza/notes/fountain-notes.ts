@@ -20,6 +20,7 @@ import {
 import { t } from "../../i18n";
 import type { FlyingBird } from "../plaza-birds";
 import type { Drawable } from "../plaza-depth";
+import type { CoverRect } from "../plaza-hud-cover";
 import type { Spot } from "../plaza-scene-types";
 import { FOUNT } from "../plaza-scene-layout";
 import {
@@ -50,6 +51,7 @@ import {
 } from "./note-sounds";
 import { noteWonBy } from "./note-names";
 import { notesBar } from "./notes-bar";
+import { rimNames } from "./rim-names";
 
 type At = { x: number; y: number };
 
@@ -66,6 +68,8 @@ export interface FountainNotesOptions {
   walker: (id: number) => (At & { name: string }) | undefined;
   /** Blocked by this player: neither heard, seen nor named. */
   blocked: (id: number) => boolean;
+  /** Every walker's name plate, now. */
+  plates: () => readonly CoverRect[];
   onScreen: () => boolean;
   low: () => boolean;
   reduced: boolean;
@@ -122,6 +126,7 @@ export function createFountainNotes(o: FountainNotesOptions) {
   let keysTop: number | undefined;
   /** The empty marks' strength: they fade in and out with the first note. */
   let marks = 0;
+  const names = rimNames(FOUNT);
   /** The fountain's ringing notes in the frame being drawn, once they are:
    * those in plain sight. */
   let inSight: readonly NoteMark[] = [];
@@ -343,6 +348,8 @@ export function createFountainNotes(o: FountainNotesOptions) {
       const want = Math.min(1, Math.max(0, last - now) / LASTS.fading);
       marks +=
         Math.sign(want - marks) * Math.min(Math.abs(want - marks), dt * 2);
+      if (marks > 0) names.step(o.plates(), dt);
+      else names.rest();
       if (!show) return;
       const age = now - show.startedAt;
       while (show.played < show.score.length) {
@@ -396,6 +403,7 @@ export function createFountainNotes(o: FountainNotesOptions) {
         {
           ringing,
           marks,
+          names,
           jets: jets.map(({ note, at, height }) => ({
             note,
             age: now - at,
@@ -444,6 +452,8 @@ export function createFountainNotes(o: FountainNotesOptions) {
     state: () => ({
       mine: [...mine],
       ringing: [...ringing.keys()],
+      /** The notes whose names on the rim show whole. */
+      named: NOTE_IDS.filter((id) => names.of(id) === 1),
       show: show && { whole: show.whole, played: show.played },
       /** The notes whose water is up. */
       jets: jets.filter((j) => j.at <= clock()).map((j) => j.note),

@@ -67,7 +67,9 @@ On the Plaza each note has its name under it in the player's language (Do, Rê,
   head, clear of their name. The next one takes its place.
 - **Round the rim** (`note-places.ts`): eight places an equal walk apart. What
   rings stands there in color; what is missing is the same note cut into the
-  stone, with its name, so friends see which to add.
+  stone, with its name, so friends see which to add. While a walker's name
+  plate lies over a name there or touches it, that name fades out and the note
+  stays (`rim-names.ts`; "Do" beside "Nova" read "DoNova").
 - **The answer** (`note-jets.ts`): water, drawn as the fountain's own streams
   are, with the note's color as a light in it. One gravity holds for all of it:
   a jet leaps, holds and falls back, and its drops arc down and ring the water.

@@ -36,7 +36,9 @@ function writeName(
   paint(name, NAME.y + capital / 2, width);
 }
 
-function paintLit(g: G, id: KeeperNoteId) {
+type Paint = (g: G, id: KeeperNoteId) => void;
+
+const paintLit: Paint = (g, id) => {
   const { head, stem, shine, light } = NOTE_MARK;
   g.fillStyle = NOTE_PEN;
   g.fill(new Path2D(stem));
@@ -51,6 +53,8 @@ function paintLit(g: G, id: KeeperNoteId) {
   g.lineWidth = NOTE_MARK.shineWidth;
   g.strokeStyle = "rgba(255,255,255,.85)";
   g.stroke(new Path2D(shine));
+};
+const paintLitName: Paint = (g, id) =>
   writeName(g, id, (text, y, width) => {
     g.lineWidth = 2.6;
     g.strokeStyle = NOTE_PEN;
@@ -58,10 +62,9 @@ function paintLit(g: G, id: KeeperNoteId) {
     g.fillStyle = PAPER;
     g.fillText(text, 0, y, width);
   });
-}
 
 /** Cut into the stone: dark where the sun can't reach, its lower edge lit. */
-function paintCarved(g: G, id: KeeperNoteId) {
+const paintCarved: Paint = (g) => {
   const { head, stem } = NOTE_MARK;
   for (const [dy, paint] of [
     [1.1, "rgba(255,246,224,.8)"],
@@ -74,21 +77,29 @@ function paintCarved(g: G, id: KeeperNoteId) {
     g.fill(new Path2D(head));
     g.restore();
   }
+};
+const paintCarvedName: Paint = (g, id) =>
   writeName(g, id, (text, y, width) => {
     g.fillStyle = "rgba(255,246,224,.8)";
     g.fillText(text, 0, y + 1, width);
     g.fillStyle = NOTE_PEN;
     g.fillText(text, 0, y, width);
   });
-}
 
-const painted = (kind: string, id: KeeperNoteId, paint: typeof paintLit) =>
+const painted = (kind: string, id: KeeperNoteId, paint: Paint) =>
   GFX.memo(`note-${kind}:${id}:${noteName(id)}:${document.fonts?.status}`, () =>
     GFX.sprite(64, 74, 32, 44, (g: G) => paint(g, id)),
   );
-export const litNote = (id: KeeperNoteId) => painted("lit", id, paintLit);
-export const carvedNote = (id: KeeperNoteId) =>
-  painted("carved", id, paintCarved);
+/** A note's two pictures, laid over one another: the note and its name,
+ * which can step aside alone (rim-names.ts). */
+export const litNote = (id: KeeperNoteId) => ({
+  note: painted("lit", id, paintLit),
+  name: painted("lit-name", id, paintLitName),
+});
+export const carvedNote = (id: KeeperNoteId) => ({
+  note: painted("carved", id, paintCarved),
+  name: painted("carved-name", id, paintCarvedName),
+});
 
 /** On the stone under a ringing note: its soft shadow, straight below as the
  * Plaza's sun is, and its color shining through. */

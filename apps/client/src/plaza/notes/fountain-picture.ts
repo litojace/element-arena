@@ -20,6 +20,7 @@ import {
   type NoteMark,
   type Ringing,
 } from "./notes-art";
+import type { RimNames } from "./rim-names";
 
 /** What there is to draw now. */
 export interface FountainNow {
@@ -29,12 +30,14 @@ export interface FountainNow {
   jets: readonly Jet[];
   /** Seconds since the last chord, once the whole scale was played. */
   splash?: number;
+  /** How plainly the names on the rim show; all of them unless said. */
+  names?: RimNames;
 }
 
 export function drawFountainNotes(
   g: CanvasRenderingContext2D,
   F: Basin,
-  { ringing, marks, jets, splash }: FountainNow,
+  { ringing, marks, jets, splash, names }: FountainNow,
   now: number,
   look: NoteLook,
 ): NoteMark[] {
@@ -42,7 +45,7 @@ export function drawFountainNotes(
   drawJets(g, spouts, now, look);
   if (splash !== undefined) drawSplash(g, F, splash, look);
   return [
-    ...drawRinging(g, F, ringing, marks, now, look),
+    ...drawRinging(g, F, ringing, marks, now, look, names),
     ...drawRiders(g, F, spouts, now, look),
   ];
 }

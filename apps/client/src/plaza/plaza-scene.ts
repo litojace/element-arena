@@ -79,6 +79,7 @@ import {
   type PlazaTitleArt,
 } from "./plaza-title-art";
 import { stepTagAlpha, underCover, watchHudCovers } from "./plaza-hud-cover";
+import { layPlate, nameLine, plateBox, titleLine } from "./plaza-name-plates";
 import { createHudFade, screenBox } from "./plaza-hud-fade";
 import {
   hubIcon as I,
@@ -615,7 +616,7 @@ export function openPlaza(options: PlazaScreenOptions) {
           b.titleColor,
           photo ? 2 : PS * Z,
         ).pw,
-        y = titleCentreY(b);
+        y = titleLine(b);
       const r = [b.x - w / 2 - 2, y - 7, b.x + w / 2 + 2, y + 7];
       const free = !shown.some(
         (o) => r[0] < o[2] && o[0] < r[2] && r[1] < o[3] && o[1] < r[3],
@@ -624,9 +625,6 @@ export function openPlaza(options: PlazaScreenOptions) {
       if (free) shown.push(r);
     }
   }
-  /** Where a title's middle sits over its player (drawBody). */
-  const titleCentreY = (b: Figure) =>
-    b.y - b.z - PLAZA_SPRITE_PX * 0.92 - 6 - 16;
   /** Entrances play for who arrives while you're here, not for everyone
    *  already in the Plaza when you join (a burst for the whole crowd). */
   const enteredAt = performance.now();
@@ -2143,6 +2141,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     me: () => ({ x: P.x, y: P.y, id: meId }),
     walker: (id) => (id === meId ? P : others.get(id)),
     blocked: (id) => !!options.isBlocked?.(profiles.get(id)?.accountId ?? ""),
+    plates: () => BODIES().flatMap((b) => plateBox(b) ?? []),
     onScreen: options.onScreen,
     low: () => low,
     reduced,
@@ -4420,7 +4419,6 @@ export function openPlaza(options: PlazaScreenOptions) {
   function tagAlpha(
     g: CanvasRenderingContext2D,
     b: Figure,
-    ny: number,
     art: PlazaTitleArt | null,
     time: number,
   ) {
@@ -4428,11 +4426,10 @@ export function openPlaza(options: PlazaScreenOptions) {
       b.tagFor = b.name;
       b.tagW = g.measureText(b.name).width;
     }
-    const half =
-        Math.max(b.tagW ?? 0, art && b.titleShown !== false ? art.w : 0) / 2,
-      top = art && b.titleShown !== false ? ny - 16 - art.h / 2 : ny - 13,
+    layPlate(b, b.tagW ?? 0, b.titleShown === false ? null : art);
+    const { x0, y0, x1, y1 } = plateBox(b)!,
       covered = underCover(
-        screenBox(viewOf(), b.x - half, top, b.x + half, ny + 4),
+        screenBox(viewOf(), x0, y0, x1, y1),
         hudCovers.rects(),
       ),
       dt = b.tagAt === undefined ? 1 : time - b.tagAt;
@@ -4501,7 +4498,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     g.miterLimit = 2;
     g.strokeStyle = "rgba(11,16,32,.8)";
     g.fillStyle = b.me ? "#ffd65b" : b.bot ? "#aebbe0" : "#fff";
-    const ny = b.y - b.z - s * 0.92 - 6;
+    const ny = nameLine(b);
     g.lineJoin = "round";
     // Their title, over the name (plaza-title-art.ts): painted once, then
     // stamped. What moves in a high tier's plays for you and the nearest
@@ -4511,7 +4508,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       : null;
     // Under a piece of HUD the tag (name and title) fades out, and back in
     // once clear (plaza-hud-cover.ts); a photo shows every tag.
-    const tagA = photo ? 1 : tagAlpha(g, b, ny, art, time);
+    const tagA = photo ? 1 : tagAlpha(g, b, art, time);
     g.globalAlpha = tagA;
     if (tagA > 0) {
       g.strokeText(b.name, b.x, ny);

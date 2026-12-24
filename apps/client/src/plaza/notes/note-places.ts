@@ -116,6 +116,21 @@ export function notePlace(F: Basin, id: KeeperNoteId, out: number) {
 export const RIM = 1.13;
 /** A ringing note floats this far over its place there, and bobs (px). */
 export const RIM_FLOAT = { up: 4, bob: 1.5 };
+/** Half the widest name, and where its capitals reach (px, from the head's
+ * middle). */
+const NAME_BOX = { half: 12, top: 13, foot: 26 };
+/** Where a ringing note's name is on the rim, all through its bob. */
+export function rimNameBox(F: Basin, id: KeeperNoteId) {
+  const { x, y } = notePlace(F, id, RIM),
+    middle = y - RIM_FLOAT.up;
+  return {
+    x0: x - NAME_BOX.half,
+    x1: x + NAME_BOX.half,
+    y0: middle - RIM_FLOAT.bob + NAME_BOX.top,
+    // (Cut into the stone, it stands lower: at the note's own place.)
+    y1: y + NAME_BOX.foot,
+  };
+}
 /** The ground line of the rim's nearest notes. */
 export const rimFront = (F: Basin) =>
   Math.max(...NOTE_IDS.map((id) => notePlace(F, id, RIM).y));
