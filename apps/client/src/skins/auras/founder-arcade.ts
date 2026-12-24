@@ -21,16 +21,16 @@ import { still } from "./still-part";
 
 /**
  * Keystone arcade (Founder): a small ring of cut-stone arches stands round
- * the fighter, each held up by its keystone, the heart in the one in front.
- * Lamplight goes round inside it: arch after arch warms up, and a heart shines
- * in it.
+ * the fighter, open to the floor behind, each held up by its keystone, the
+ * heart in the one in front. Lamplight goes round it: arch after arch fills
+ * with warm light, and a heart shines in it.
  */
 const BAYS = 10,
   BAY = TAU / BAYS;
 /** The wall: how far in and out it stands, how high its arches spring and
  *  close, and its cornice. */
 const WALL = {
-  in: 53,
+  in: 54,
   out: 59.5,
   spring: 4,
   crown: 10.6,
@@ -38,7 +38,7 @@ const WALL = {
   cap: 14.4,
 };
 /** Half an opening, as an angle. */
-const OPEN = 0.23;
+const OPEN = 0.245;
 /** The middle of the front arch lies nearest the camera. */
 const bayAt = (i: number) => TAU / 4 + i * BAY;
 const BAY_LIST = Array.from({ length: BAYS }, (_, i) => bayAt(i));
@@ -108,18 +108,23 @@ function bay(g: G, s: AuraStage, mid: number, out: boolean) {
     at = (a: number, h: number) => spot(s, a, r, h),
     [from, to] = [mid - BAY / 2, mid + BAY / 2],
     face = stone(mid, out);
-  // The jambs, the arch's thickness, as much of it as is turned here.
-  if (fine)
-    for (const side of [-1, 1]) {
-      const a = mid + side * OPEN;
-      if (side * Math.cos(a) * (out ? 1 : -1) >= 0) continue;
-      strip(
-        g,
-        [at(a, 0), at(a, WALL.spring + 1)],
-        [spot(s, a, back, 0), spot(s, a, back, WALL.spring + 1)],
-        INDIGO.ink,
-      );
-    }
+  // Through the opening: how thick the wall is, on the side turned here.
+  if (fine) {
+    const [near, far] = [r, back].map((to) => {
+        const arch = archEdge(s, mid, to, 0, n);
+        return [
+          spot(s, mid - OPEN, to, 0),
+          ...arch,
+          spot(s, mid + OPEN, to, 0),
+        ];
+      }),
+      half = near.length / 2,
+      // The side whose stone faces the middle of the picture.
+      [a, b] =
+        Math.cos(mid) * (out ? 1 : -1) > 0 ? [half, 2 * half] : [0, half];
+    if (Math.abs(Math.cos(mid)) > 0.01)
+      strip(g, near.slice(a, b), far.slice(a, b), INDIGO.deep);
+  }
   // The piers, up to where the arch springs.
   for (const [a, b] of [
     [from, mid - OPEN],
@@ -208,16 +213,16 @@ const halfRing =
       to: near ? Math.PI : TAU,
       n: drawsTriangles(g) ? 10 : 40,
     });
-/** The step it all stands on, in the shade under the arches. */
+/** The step it all stands on, that you see through the arches. */
 const step = still((g, s) => {
   floorShade(s, WALL.out + 3, 0.3);
   for (const near of [false, true]) {
     const ring = halfRing(g, s, near);
-    ring(WALL.in - 3, WALL.out + 4, 0, INDIGO.ink);
-    // A match has no room for its own color.
+    ring(WALL.in - 2.4, WALL.out + 4, 0, INDIGO.ink);
+    // Pale, so the arches over it are open to the eye.
+    ring(WALL.in - 1.2, WALL.out + 2.8, 0.8, PLATINUM.shade);
     if (!drawsTriangles(g))
-      ring(WALL.in - 1.8, WALL.out + 2.8, 0.8, INDIGO.deep);
-    ring(WALL.out + 1.2, WALL.out + 2.8, 0.8, PLATINUM.base);
+      ring(WALL.out + 1.2, WALL.out + 2.8, 0.8, PLATINUM.base);
   }
 });
 /** Half of the wall, behind the fighter or in front. */
@@ -245,51 +250,40 @@ const halfWall = (near: boolean) =>
 const behind = halfWall(false),
   before = halfWall(true);
 
-/** An arch with no light in it. */
-const NIGHT = 0x1d2359;
 /** How many go round, spread evenly. */
 const LIGHTS = 2;
 /** How much of its light reaches an arch: gone this part of a turn away. */
 const REACH = 0.13;
 
-/** What fills an arch as its light grows: night, dawn, then lamplight. Never
- *  brown, which reads as mud. */
-const DAWN = [NIGHT, 0x6f62a8, 0xe3ab8e, LAMP.base];
-function dawn(k: number) {
-  const at = Math.min(k, 0.999) * (DAWN.length - 1),
-    i = Math.floor(at);
-  return lerpColor(DAWN[i], DAWN[i + 1], at - i);
-}
-/** The dark of an arch at `mid`, and the warmth in it as a light passes, `k`
- *  of its full strength. */
-function niche(s: AuraStage, mid: number, k: number) {
+/** The lamplight in the arch at `mid`, `k` of its full strength: laid over the
+ *  floor you see through it, so it only ever warms what is there. */
+function lamplight(s: AuraStage, mid: number, k: number) {
+  if (k < 0.01) return;
   const near = nearness(mid) > 0,
     g = near ? s.front : s.back,
     r = near ? WALL.out : WALL.in,
-    n = drawsTriangles(g) ? 5 : 16,
     foot = (a: number) => spot(s, a, r, -0.4),
-    filled = (by: number) => [
-      foot(mid - OPEN - by / r),
-      ...archEdge(s, mid, r, by, n),
-      foot(mid + OPEN + by / r),
-    ];
-  shape(g, filled(0.4), dawn(k));
+    // It reaches a little under the stone round it.
+    under = 0.4;
+  shape(
+    g,
+    [
+      foot(mid - OPEN - under / r),
+      ...archEdge(s, mid, r, under, drawsTriangles(g) ? 5 : 16),
+      foot(mid + OPEN + under / r),
+    ],
+    lerpColor(LAMP.deep, LAMP.base, k),
+    Math.min(1, k * 1.15),
+  );
   // A heart grows in the light, and is gone with it.
-  const glows = Math.min(1, Math.max(0, (k - 0.35) / 0.4));
-  if (glows > 0.01) {
-    const wide = Math.max(0.3, Math.abs(Math.sin(mid))),
-      // The front arch's is smaller, clear of its large keystone.
-      [high, size] = isFront(mid) ? [3, 0.72] : [4.3, 1],
-      at = spot(s, mid, r, high);
-    heart(g, at, 4.3 * size * glows, lerpColor(dawn(k), LAMP.ink, glows), wide);
-    heart(
-      g,
-      at,
-      3.3 * size * glows,
-      lerpColor(dawn(k), LAMP.core, glows),
-      wide,
-    );
-  }
+  const glows = Math.min(1, Math.max(0, (k - 0.25) / 0.4));
+  if (glows < 0.05) return;
+  const wide = Math.max(0.3, Math.abs(Math.sin(mid))),
+    // The front arch's is smaller, clear of its large keystone.
+    [high, size] = isFront(mid) ? [3, 0.72] : [4.3, 1],
+    at = spot(s, mid, r, high);
+  heart(g, at, 4.3 * size * glows, LAMP.ink, wide);
+  heart(g, at, 3.3 * size * glows, LAMP.core, wide);
 }
 
 export function drawFounderArcade(s: AuraStage) {
@@ -298,11 +292,11 @@ export function drawFounderArcade(s: AuraStage) {
     (_, i) => turnAt(s) + 2.07 + (i / LIGHTS) * TAU,
   );
   step(s.back, s);
-  // The wall goes over what fills its arches.
+  // The wall goes over the light in its arches.
   for (const near of [false, true]) {
     for (const mid of BAY_LIST)
       if (nearness(mid) > 0 === near)
-        niche(
+        lamplight(
           s,
           mid,
           Math.max(...lights.map((a) => passing((a - mid) / TAU, REACH))),

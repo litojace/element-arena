@@ -35,8 +35,8 @@ import { still } from "./still-part";
 
 /**
  * The builders' train (Founder): a toy train rides a little railway round the
- * fighter, hauling the cut stones of something still being built: the
- * keystone, with its heart, on a wagon of its own.
+ * fighter with the last pieces of something still being built: the keystone,
+ * with its heart, and one great gem.
  */
 const BLUE: Matter = {
   ink: INDIGO.ink,
@@ -97,34 +97,28 @@ const cup = (u: number, h0: number, h1: number, r0: number, r1: number) =>
   );
 
 type Part = readonly [Solid, Matter];
-const BED: Part = [box(-11, 11, 6, 4.4, 7.6), DARK];
+const BED: Part = [box(-10, 10, 6.6, 4.4, 7.4), DARK];
 const LOCO: Part[] = [
-    [box(-13, 13, 5.4, 4.4, 7.4), DARK],
-    [barrel(-3, 12, 6, 13), BLUE],
-    [barrel(11.6, 14, 6.4, 13), SILVER],
+    [box(-13, 14, 6, 4.4, 7.4), DARK],
+    [barrel(-2, 13, 6.4, 12.6), BLUE],
+    [barrel(12.4, 15, 6.9, 12.6), SILVER],
   ],
-  CHIMNEY: Part = [cup(8.6, 18, 26.5, 1.9, 3.4), SILVER],
-  CAB: Part = [box(-13, -3, 6.2, 7.4, 21), BLUE],
-  ROOF: Part = [box(-14.6, -1.4, 7.6, 21, 23.6), SILVER];
+  CHIMNEY: Part = [cup(8.4, 17.6, 23, 2.6, 4.6), SILVER],
+  CAB: Part = [box(-13, -1.6, 7, 7.4, 18), BLUE],
+  ROOF: Part = [box(-14.8, 0.2, 8.6, 18, 21), SILVER];
 /** The keystone: wide on top, as it holds an arch. */
 const KEY: Part = [
   slab(
     [
-      [-6, 7.6],
-      [6, 7.6],
-      [9.6, 25],
-      [-9.6, 25],
+      [-6.4, 7.4],
+      [6.4, 7.4],
+      [10.4, 21.4],
+      [-10.4, 21.4],
     ],
-    5,
+    6,
   ),
   SILVER,
 ];
-const BLOCKS: Part[] = [
-  [box(-10, -0.4, 5.4, 7.6, 15), SILVER],
-  [box(0.4, 10, 5.4, 7.6, 15), BLUE],
-  [box(-5, 5, 5, 15, 22), SILVER],
-];
-
 const paint = (g: G, on: Stand, parts: readonly Part[]) => {
   for (const [part, matter] of parts) solidFaces(g, on, part, matter);
 };
@@ -136,10 +130,9 @@ function wheels(g: G, on: Stand, a: number, k: number, us: readonly number[]) {
   for (const side of [-1, 1])
     for (const u of us) {
       const seen = toward(a, 0, side),
-        p = on.at([u, side * 6.4, 3.6]);
-      mark(g, p, 4.6 * k, INDIGO.ink, seen);
-      mark(g, p, 3.1 * k, PLATINUM.base, seen);
-      mark(g, p, 1.2 * k, INDIGO.shade, seen);
+        p = on.at([u, side * 6.9, 3.8]);
+      mark(g, p, 5.4 * k, INDIGO.ink, seen);
+      mark(g, p, 3.7 * k, PLATINUM.base, seen);
     }
 }
 
@@ -157,15 +150,15 @@ const engine = posed((g, s, a, k) => {
   for (const side of [-1, 1])
     mark(
       g,
-      on.at([-8, side * 6.3, 15.4]),
-      3 * k,
+      on.at([-7.4, side * 7.1, 13]),
+      4.4 * k,
       LAMP.base,
       toward(a, 0, side),
     );
-  // Its lamp, and the heart on its nose.
-  mark(g, on.at([14.6, 0, 13]), 4 * k, INDIGO.shade, toward(a, 1, 0));
-  mark(g, on.at([15, 0, 13]), 2.5 * k, LAMP.core, toward(a, 1, 0));
-  wheels(g, on, a, k, [-8.6, 0, 8.6]);
+  // The lamp on its nose.
+  mark(g, on.at([15.4, 0, 12.6]), 5.4 * k, LAMP.deep, toward(a, 1, 0));
+  mark(g, on.at([15.8, 0, 12.6]), 3.6 * k, LAMP.core, toward(a, 1, 0));
+  wheels(g, on, a, k, [-8, 8]);
 });
 /** A wagon and what it carries. */
 const wagon = (
@@ -183,54 +176,49 @@ const keystone = wagon([KEY], (on, g, a, k) => {
   for (const side of [-1, 1]) {
     const seen = Math.min(1, Math.max(0, toward(a, 0, side)) * 1.15);
     if (seen > 0.05)
-      heart(g, on.at([0, side * 5.2, 17]), 5 * k, INDIGO.base, seen);
+      heart(g, on.at([0, side * 6.2, 14.8]), 5.4 * k, INDIGO.base, seen);
   }
 });
-const stones = wagon(BLOCKS);
-/** The last one: cut gems, heaped on their wagon. */
-const GEMS: readonly (readonly [
-  u: number,
-  h: number,
-  light: number,
-  dark: number,
-])[] = [
-  [-5.6, 12, INDIGO.lit, INDIGO.base],
-  [5.6, 12, INDIGO.lit, INDIGO.base],
-  [0, 16, PLATINUM.gleam, PLATINUM.base],
-];
-const gems = wagon([[box(-10, 10, 5.4, 7.6, 10.4), SILVER]], (on, g, _a, k) => {
-  for (const grow of [1.7, 0])
-    for (const [u, h, light, dark] of GEMS) {
-      const p = on.at([u, 0, h]),
-        at = (x: number, y: number) => ({ x: p.x + x * k, y: p.y - y * k }),
-        [w, top, foot] = [5.4 + grow, 5 + grow, 6 + grow];
-      if (grow)
-        shape(
-          g,
-          [
-            at(-w, 1),
-            at(-w * 0.55, top),
-            at(w * 0.55, top),
-            at(w, 1),
-            at(0, -foot),
-          ],
-          INDIGO.ink,
-        );
-      else {
-        shape(
-          g,
-          [at(-w, 1), at(-w * 0.55, top), at(0.3, top), at(0, -foot)],
-          light,
-        );
-        shape(g, [at(0, top), at(w * 0.55, top), at(w, 1), at(0, -foot)], dark);
-      }
-    }
+/** The last one: a great cut gem, by its facets: where each corner is, and
+ *  its color. */
+const GEM = {
+  h: 14.6,
+  cut: [
+    [-9.4, 2.4],
+    [-5.4, 7.4],
+    [5.4, 7.4],
+    [9.4, 2.4],
+    [0, -8],
+  ],
+  facets: [
+    { of: [0, 1, 4], color: INDIGO.main },
+    { of: [1, 2, 4], color: PLATINUM.gleam },
+    { of: [2, 3, 4], color: INDIGO.base },
+  ],
+} as const;
+const gem = wagon([], (on, g, _a, k) => {
+  const p = on.at([0, 0, GEM.h]),
+    corners = (grow: number) =>
+      GEM.cut.map(([x, y]) => ({
+        x: p.x + x * k * grow,
+        y: p.y - y * k * grow,
+      }));
+  shape(g, corners(1.2), INDIGO.ink);
+  const at = corners(1);
+  for (const { of, color } of GEM.facets)
+    shape(
+      g,
+      of.map((i) => at[i]),
+      color,
+    );
 });
-const TRAIN = [engine, keystone, stones, gems];
+const TRAIN = [engine, keystone, gem];
 /** How large they are, before PASSER. */
-const CAR = 0.87;
+const CAR = 0.94;
 /** From one wagon's middle to the next's. */
-const APART = 0.47;
+const APART = 0.58;
+/** How near the camera a wagon is once it has come out of the arch. */
+const OUT = 0.12;
 
 const railway = still((g, s) => {
   const { r, gauge, sleepers } = RAIL,
@@ -362,7 +350,7 @@ function steam(s: AuraStage, turn: number) {
     const k = s.reduced ? (i + 0.5) / 4 : (s.t / 2400 + i / 4) % 1,
       // It stays where the chimney was when it let this one go.
       a = turn + 0.1 - k * 0.55,
-      p = spot(s, a, RAIL.r, 15 + 6 * k),
+      p = spot(s, a, RAIL.r, 16 + 6 * k),
       r = 3.6 * Math.sin(Math.PI * k ** 0.7) ** 0.8;
     if (r < 0.1) continue;
     bead(layerAt(s, a), p, r, PLATINUM.shade, { few: 8 });
@@ -385,8 +373,14 @@ export function drawFounderTrain(s: AuraStage) {
     ),
     pass = (near: boolean) => {
       for (const { draw, a } of cars)
-        if (nearness(a) > 0 === near)
-          draw(layerAt(s, a), s, spot(s, a, RAIL.r, 1.6), a, CAR * PASSER);
+        if (nearness(a) > OUT === near)
+          draw(
+            near ? s.front : s.back,
+            s,
+            spot(s, a, RAIL.r, 1.6),
+            a,
+            CAR * PASSER,
+          );
     };
   pass(false);
   // The train passes through it: what is behind it goes first.
