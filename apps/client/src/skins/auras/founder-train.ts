@@ -56,6 +56,8 @@ const DARK: Matter = {
   base: 0x2a3168,
   lit: 0x4d58a8,
 };
+/** The bed it lies on: dark, so the train stands out. */
+const BED_STONE = 0x323c86;
 /** The railway: its middle, half its gauge, its sleepers. */
 const RAIL = { r: 53, gauge: 4.4, sleepers: 22 };
 
@@ -226,14 +228,14 @@ const gems = wagon([[box(-10, 10, 5.4, 7.6, 10.4), SILVER]], (on, g, _a, k) => {
 });
 const TRAIN = [engine, keystone, stones, gems];
 /** From one wagon's middle to the next's. */
-const APART = 0.42;
+const APART = 0.47;
 
 const railway = still((g, s) => {
   const { r, gauge, sleepers } = RAIL,
     fine = !drawsTriangles(g),
     n = fine ? 72 : 24;
   flatRing(g, s, [r - 9.5, r + 9.5], 0, INDIGO.ink, { n });
-  flatRing(g, s, [r - 8.2, r + 8.2], 0.5, 0x8d97c4, { n });
+  flatRing(g, s, [r - 8.2, r + 8.2], 0.5, BED_STONE, { n });
   for (let i = 0; i < sleepers; i++) {
     const a = (i / sleepers) * TAU,
       half = 0.036,
@@ -249,7 +251,7 @@ const railway = still((g, s) => {
         at(a + half, r + 7),
         at(a - half, r + 7),
       ],
-      INDIGO.deep,
+      INDIGO.base,
     );
   }
   for (const side of [-1, 1]) {
@@ -387,7 +389,7 @@ export function drawFounderTrain(s: AuraStage) {
             s,
             spot(s, a, RAIL.r, 1.6),
             a,
-            mix(0.8, 0.84, (nearness(a) + 1) / 2) * PASSER,
+            mix(0.9, 0.89, (nearness(a) + 1) / 2) * PASSER,
           );
     };
   pass(false);
