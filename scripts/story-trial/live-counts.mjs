@@ -80,8 +80,10 @@ export function watchMade() {
 export function countLive() {
   const kinds = {};
   const makers = {};
-  window.__made = window.__made.filter((m) => m.ref.deref());
-  for (const m of window.__made) {
+  const made = window.__made;
+  // In place: the page goes on adding to this very list.
+  made.splice(0, made.length, ...made.filter((m) => m.ref.deref()));
+  for (const m of made) {
     const mb = m.size(m.ref.deref());
     const k = (kinds[m.kind] ??= { n: 0, mb: 0 });
     k.n++;

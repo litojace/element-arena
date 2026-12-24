@@ -49,6 +49,10 @@ export async function rawBrowser({
     executablePath,
     [
       "--headless=new",
+      // Without it a plain Chromium runs Google's test experiments, one of
+      // which keeps every sheet a pet was cut from (24 Dec): Chrome as it
+      // ships doesn't.
+      ...(process.env.EXPERIMENTS ? [] : ["--disable-field-trial-config"]),
       "--no-sandbox",
       "--hide-scrollbars",
       "--mute-audio",
@@ -175,9 +179,13 @@ export async function rawBrowser({
             /^(v8|blink_gc|malloc|partition_alloc|cc|gpu|web_cache|canvas|skia|discardable|webaudio)$/.test(
               key,
             ) &&
-            attrs.size
+            attrs?.size
           )
-            parts[key] = Math.round(parseInt(attrs.size.value, 16) / 1e6);
+            // (The game's page, not the empty one the browser keeps ready.)
+            parts[key] = Math.max(
+              parts[key] ?? 0,
+              Math.round(parseInt(attrs.size.value, 16) / 1e6),
+            );
     }
     return { ...mb, parts };
   }
