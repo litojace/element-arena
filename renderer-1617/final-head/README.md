@@ -17,3 +17,20 @@ In one of them a name plate is missing at 0.6 s on #1617's side. That is the rou
 letting go of the plates at about that moment, not the drawing: filmed twice more on 12
 victories, it was back in 1 and 1 on main, in 9 and 1 on #1617. From 1.0 s on it is there
 in every film.
+
+## Auras
+
+- `auras.webp`: all 28 auras a fighter can wear in a fight (sold, earned and the
+  Founder's), at 0.8 s, on High, Low and with Reduce motion, main beside #1617.
+- `auras-widest-apart.webp`: the 12 pairs that differ most, with what differs in white.
+
+| Pixels that differ                  | Median pair | Widest pair |
+| ----------------------------------- | ----------- | ----------- |
+| Reduce motion, main against #1617   | 0.00%       | 0.00%       |
+| High, main against #1617            | 1.16%       | 3.02%       |
+| High, main against main, shot twice | 1.19%       | 3.52%       |
+| Low, main against #1617             | 1.01%       | 5.21%       |
+| Low, main against main, shot twice  | 0.83%       | 5.15%       |
+
+On High and Low the auras turn, and two films of the same code catch them at slightly
+different points of the turn. With Reduce motion they stand still, and every pair matches.
