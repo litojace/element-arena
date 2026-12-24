@@ -641,8 +641,16 @@ function debrisFall(
       pal,
     );
 }
-/** Chapter 3's closing ring: amber crystal clusters standing on the ring. */
-function closingSpikes(fx: Fx, glow: Glow, radius: number, low: boolean) {
+/**
+ * Chapter 3's closing ring: amber crystal clusters standing on the ring, under
+ * the boss where they stand further up the floor than its feet.
+ */
+export function closingSpikes(
+  fx: Fx,
+  boss: Fighter,
+  radius: number,
+  low: boolean,
+) {
   const n = low ? 6 : 12;
   for (let i = 0; i < n; i++) {
     const a = (i / n) * TAU + 0.31,
@@ -650,13 +658,14 @@ function closingSpikes(fx: Fx, glow: Glow, radius: number, low: boolean) {
       y = 450 + Math.sin(a) * (radius + 8);
     if (x < 40 || x > 1560 || y < 50 || y > 880) continue;
     cragmuffFx.ring++;
+    const layer = y < boss.y + GRUMBLE_FEET ? fx.floorSolid : fx.solid;
     for (const [ox, f, lean] of [
       [-9, 0.7, -0.35],
       [0, 1, 0.05],
       [9, 0.6, 0.4],
     ] as const)
       crystal(
-        fx.solid,
+        layer,
         x + ox,
         y,
         Math.sin(lean),
@@ -740,7 +749,7 @@ export function drawGrumbleAttacks(
       else magmaSeam(fx, glow, w, u, low);
     }
   }
-  if (r.closingRadius) closingSpikes(fx, glow, r.closingRadius, low);
+  if (r.closingRadius) closingSpikes(fx, boss, r.closingRadius, low);
   // The hits, each kept for as long as its effect lasts. Their clock stops
   // while the game is paused, so a paused frame stays as it was.
   let mine = hits.get(fx);

@@ -26,7 +26,7 @@ describe("cosmetic boss clock", () => {
     expect(life.sample(state, boss, 1000.04, false).time).toBe(0);
   });
   it.each([false, true])(
-    "keeps facing its lane until its grown trunk is back (reduced: %s)",
+    "faces its lane from the wind-up until its grown trunk is back (reduced: %s)",
     (reduced) => {
       const { state, boss } = setup("somnara");
       useBossSkills("somnara", true);
@@ -49,10 +49,13 @@ describe("cosmetic boss clock", () => {
         const at = (time: number) => {
           state.time = time;
           if (time > 1) state.raid!.warnings = [];
-          boss.angle = time > 1 ? Math.PI : 0;
+          // The server steers it away as soon as the lane is marked.
+          boss.angle = Math.PI;
           return life.sample(state, boss, (clock += 1 / 30), reduced).angle;
         };
-        for (let f = 0; f <= 30; f++) at(f / 30);
+        at(0);
+        for (let f = 1; f <= 30; f++)
+          expect(Math.cos(at(f / 30)), `frame ${f}`).toBeGreaterThan(0.99);
         for (let f = 31; f <= 44; f++)
           expect(Math.cos(at(f / 30)), `frame ${f}`).toBeGreaterThan(0.99);
         for (let f = 45; f <= 56; f++) at(f / 30);

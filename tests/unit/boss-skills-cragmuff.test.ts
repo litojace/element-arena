@@ -26,11 +26,16 @@ import {
 } from "../../apps/client/src/boss-skills/cragmuff/ring";
 import type { Landing } from "../../apps/client/src/boss-skills/kit/landings";
 import { pictureOf } from "../../apps/client/src/boss-skills/kit/sheets";
-import type { Stage } from "../../apps/client/src/boss-skills/kit/stage";
+import {
+  RIG_OVER,
+  type Stage,
+} from "../../apps/client/src/boss-skills/kit/stage";
+import { CRAGMUFF_FEET } from "../../apps/client/src/boss-cragmuff";
+import { closingSpikes } from "../../apps/client/src/grumble-attack-fx";
 import { OBSTACLES } from "@arena/shared";
 import { GRUMBLECRAG } from "../../packages/shared/src/raid";
 import { WORLD_ART } from "../../packages/shared/src/world-art";
-import { cast, type Flat, pictured } from "./boss-skills-stage";
+import { cast, depthAt, type Flat, pictured } from "./boss-skills-stage";
 
 const kindsAt = (
   draw: (stage: Stage, hit: never) => void,
@@ -197,6 +202,47 @@ describe("the closing ring", () => {
         }
     },
   );
+  it("stands behind the boss wherever a root is further up than its feet", () => {
+    const body = depthAt(450) + RIG_OVER;
+    let behind = 0;
+    for (let radius = 0; radius <= 200; radius += 5)
+      for (const { y, depth } of teeth(radius, false, 10)) {
+        const above = y < 450 + CRAGMUFF_FEET;
+        expect(depth! < body, `a root at ${y}`).toBe(above);
+        if (above && y > 450) behind++;
+      }
+    // Some between its middle and its feet, where the two could be mixed up.
+    expect(behind).toBeGreaterThan(10);
+  });
+  it("keeps today's crystals under the boss the same way", () => {
+    const floor: number[] = [],
+      over: number[] = [],
+      // A crystal's outline is drawn round its foot, its lowest point.
+      layer = (feet: number[]) => {
+        const pen: object = new Proxy(
+          {},
+          {
+            get: (_, name) => (points: { y: number }[]) => {
+              if (name === "fillPoints")
+                feet.push(Math.max(...points.map((p) => p.y)));
+              return pen;
+            },
+          },
+        );
+        return pen;
+      };
+    closingSpikes(
+      { floorSolid: layer(floor), solid: layer(over) } as never,
+      { x: 800, y: 450 } as never,
+      200,
+      false,
+    );
+    expect(floor.length).toBeGreaterThan(0);
+    expect(over.length).toBeGreaterThan(0);
+    // (A leaning crystal's base dips a few px under its foot.)
+    expect(Math.max(...floor)).toBeLessThan(450 + CRAGMUFF_FEET + 4);
+    expect(Math.min(...over)).toBeGreaterThan(450 + CRAGMUFF_FEET - 26);
+  });
 });
 
 describe("its armor", () => {

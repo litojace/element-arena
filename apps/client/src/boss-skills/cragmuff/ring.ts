@@ -2,6 +2,7 @@
 // the line and pointing in at the court's middle. They rise one after the
 // other, so the ring seems to bite its way in; no tip passes the line, for
 // inside it nobody is hurt.
+import { CRAGMUFF_FEET } from "../../boss-cragmuff";
 import { hash, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 
@@ -31,6 +32,11 @@ export function drawRing(stage: Stage, radius: number) {
     stage.put(`fang-${way}`, x, y, 0, {
       scale,
       tall: SUNK + (1 - SUNK) * bite,
+      // Its body is sorted by its middle; a tooth is nearer only past its feet.
+      depth:
+        y < stage.boss.y + CRAGMUFF_FEET
+          ? Math.min(stage.fx.standDepth(y), stage.behindBoss())
+          : undefined,
     });
   }
 }
