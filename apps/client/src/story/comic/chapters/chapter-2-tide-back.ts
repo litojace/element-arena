@@ -234,14 +234,14 @@ export const TIDE_BACK: ComicPage[] = [
       {
         backdrop: "shallows-island-tide",
         width: 1,
-        ms: 7600,
+        ms: 5600,
         cues: [
           { at: 200, cue: "lap", volume: 0.8 },
           { at: 1000, cue: "wobble", volume: 0.6 },
         ],
         camera: {
           from: { x: 0, y: 0, zoom: 1.02 },
-          to: { x: 0, y: 1, zoom: 1.08 },
+          to: { x: 0, y: 1, zoom: 1.06 },
           ms: 5000,
         },
         actors: [
@@ -270,7 +270,6 @@ export const TIDE_BACK: ComicPage[] = [
             who: "glacelle",
             pose: "sit",
             facing: "left",
-            beats: [{ at: 4300, pose: "blink" }],
             spot: SIT.glacelle,
           },
           {
@@ -285,26 +284,79 @@ export const TIDE_BACK: ComicPage[] = [
           {
             who: "tidelotl",
             line: "story.ch2.tide.stillWobbling",
-            left: 3,
-            right: 42,
-            top: 5,
+            left: 38,
+            right: 30,
+            top: 4,
             at: 700,
           },
           {
             who: "tidelotl",
             line: "story.ch2.tide.sorry",
-            left: 3,
-            right: 42,
-            top: 19,
+            left: 45,
+            right: 22,
+            top: 20,
             at: 3200,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    // And one of them asks what nobody has, of a page of its own: three
+    // long bubbles in one picture hang over the wrong heads.
+    id: "what-is-it",
+    panels: [
+      {
+        backdrop: "shallows-island-tide",
+        width: 1,
+        ms: 3400,
+        cues: [{ at: 200, cue: "lap", volume: 0.8 }],
+        camera: {
+          from: { x: 0, y: 1, zoom: 1.06 },
+          to: { x: -2, y: 1, zoom: 1.08 },
+          ms: 3000,
+        },
+        actors: [
+          {
+            who: "tidelotl",
+            pose: "sit",
+            facing: "down",
+            mood: "hurt",
+            light: 0.4,
+            spot: SIT.tidelotl,
+          },
+          {
+            who: "tidefin",
+            pose: "sit",
+            facing: "right",
+            mood: "happy",
+            moods: [{ at: 1700, mood: "normal" }],
+            has: ORDER_ON_CHEST,
+            spot: SIT.tidefin,
           },
           {
             who: "glacelle",
+            pose: "sit",
+            facing: "left",
+            beats: [{ at: 300, pose: "blink" }],
+            spot: SIT.glacelle,
+          },
+          {
+            who: "you",
+            pose: "sit",
+            facing: "left",
+            tag: true,
+            spot: SIT.you,
+          },
+        ],
+        bubbles: [
+          {
+            who: "glacelle",
             line: "story.ch2.tide.whatIsIt",
-            left: 62,
-            right: 2,
-            top: 24,
-            at: 5600,
+            left: 46,
+            right: 26,
+            top: 12,
+            at: 900,
           },
         ],
       },
