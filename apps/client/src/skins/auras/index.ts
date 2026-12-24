@@ -3,6 +3,7 @@ import { drawAstral } from "./astral";
 import { drawCrystal } from "./crystal";
 import { drawEmber } from "./ember";
 import { drawFirefly } from "./firefly";
+import { drawFounder } from "./founder";
 import { drawGear } from "./gear";
 import { drawHalo } from "./halo";
 import { drawLantern } from "./lantern";
@@ -96,6 +97,10 @@ export const EARNED_AURAS: Record<string, DrawnAura> = {
     card: { side: 51, up: 38, down: 24 },
   },
 };
+/** The one that comes with the Founder pack (founder-pack.ts, shared). */
+export const PACK_AURAS: Record<string, DrawnAura> = {
+  "founder-aura": { draw: drawFounder, card: { side: 66, up: 43, down: 29 } },
+};
 /**
  * Every aura with a drawing of its own. Each carries its rarity's richness
  * itself: nothing shared goes on top.
@@ -103,6 +108,7 @@ export const EARNED_AURAS: Record<string, DrawnAura> = {
 export const AURAS: Record<string, DrawnAura> = {
   ...SHOP_AURAS,
   ...EARNED_AURAS,
+  ...PACK_AURAS,
 };
 /** Draw one of them. False if the id isn't one. */
 export function drawAura(id: string, s: AuraStage) {

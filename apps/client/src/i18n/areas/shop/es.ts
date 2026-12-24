@@ -1068,7 +1068,7 @@ const lines: Lines<typeof shop> = {
     "Índigo de medianoche y platino, una gema angular con un corazón. Ayudaste a construir este juego y se nota",
   "shop.reward.founder-aura": "Aura Fundadora",
   "shop.reward.founder-aura.text":
-    "Ocho gemas pequeñas giran a tu alrededor como una corona, gemas angulares con un corazón y brillantes de platino. Puro protagonismo por apoyarnos",
+    "Un anillo de arquitos de piedra te rodea, con un corazón en cada clave. La luz pasea por ellos y en cada arco brilla un corazón. Esto lo construimos contigo",
 
   "shop.arcade.crown-chase": "Caza de la Corona",
   "shop.arcade.meteor-mayhem": "Lluvia de Meteoros",
