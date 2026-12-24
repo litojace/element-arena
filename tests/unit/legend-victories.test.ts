@@ -64,6 +64,18 @@ describe("Legendary skins' victories", () => {
     expect(at(1.85).bounds()).toEqual(whole.bounds());
   });
 
+  it("hold Stars & Stripes still where all four stars are open", () => {
+    // Held at 0.92 s it caught the last one as a white flash.
+    const { draw, still } = LEGEND_VICTORIES["stars-stripes"];
+    const { g, reach } = outlineRecorder(FAINTEST);
+    draw(g as never, 0, 0, 1, still, WORLD_ART.groundY);
+    // The lower points of the two small ones, under everything else, reach
+    // as far on both sides (it was 73 and 66).
+    const { left, right } = reach(4, 14);
+    expect(left).toBeGreaterThan(70);
+    expect(Math.abs(left - right)).toBeLessThan(2);
+  });
+
   it("belong to every skin of their collection, and to no other", () => {
     for (const { id, collection } of CHAMPION_SKINS) {
       const own = Object.keys(LEGEND_VICTORIES).find((c) => id.endsWith(c));
