@@ -23,6 +23,12 @@ const ARCH = {
 } as const;
 const SIZE = 0.4;
 
+/** How far the rainbow reaches along the picture, either side of the hall. */
+export const underRainbow = ({ x }: Pick<Placement, "x">) => ({
+  x0: x - ARCH.outer * SIZE,
+  x1: x + ARCH.outer * SIZE,
+});
+
 export function hallRainbow(c: Ctx, hall: Placement) {
   const sheet = c.canvas.ownerDocument.createElement("canvas");
   sheet.width = FRAME.w;

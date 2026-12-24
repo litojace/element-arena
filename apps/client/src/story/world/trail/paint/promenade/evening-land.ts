@@ -30,7 +30,7 @@ import {
   lastLight,
   skyLight,
 } from "./evening";
-import { streetLamps, windowLamps } from "./evening-lamps";
+import { rosyPools, streetLamps, windowLamps } from "./evening-lamps";
 import { sunglassesBasket } from "./basket";
 import { hallRainbow } from "./hall-rainbow";
 
@@ -60,7 +60,7 @@ function atDusk(c: Ctx, w: number, paint: Painter) {
 const beyond =
   (frame: TrailFrame, setting: Setting): Painter =>
   (c, burner) => {
-    lawnAndTown(c, frame, DUSK_AIR, burner);
+    lawnAndTown(c, frame, setting, DUSK_AIR, burner);
     longWater(c, frame, setting, {
       above: DUSK_AIR,
       below: DUSK_AIR,
@@ -91,6 +91,7 @@ function ground(c: Ctx, frame: TrailFrame) {
   atDusk(c, w, beyond(frame, setting));
   if (setting.hall) hallRainbow(c, setting.hall);
   atDusk(c, w, alongTheWay(frame, setting));
+  rosyPools(c, [...streetLamps(setting), ...windowLamps(setting)]);
 }
 
 export const PROMENADE_EVENING: TrailLand = { far: duskSky, ground };

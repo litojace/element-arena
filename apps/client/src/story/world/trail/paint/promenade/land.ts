@@ -17,7 +17,7 @@ function ground(c: Ctx, frame: TrailFrame) {
   const hour = PROMENADE_HOUR;
   const setting = settingOf(frame);
   const { placements, hall, last } = setting;
-  lawnAndTown(c, frame, hour.haze);
+  lawnAndTown(c, frame, setting, hour.haze);
   // The Glare stands over the hall, and whitens what is near it.
   if (hall) blob(c, hall.x, hall.y - 120, 900, 330, PROM.white, 0.4);
   longWater(c, frame, setting, hour);

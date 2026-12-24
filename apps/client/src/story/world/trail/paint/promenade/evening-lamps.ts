@@ -4,6 +4,11 @@
  * Each is drawn shining where it stands (draw.ts, hall.ts); here is only the
  * light it throws.
  */
+import {
+  blob,
+  type Ctx,
+  type RGB,
+} from "../../../../comic/scenery/paint/brush";
 import type { Lamp } from "../../../../comic/scenery/paint/night";
 import { ATRIUM } from "../../../../comic/scenery/paint/promenade-ends";
 import { LAMP_GLOBE } from "../../../../comic/scenery/paint/promenade-props";
@@ -71,4 +76,26 @@ export function windowLamps({ placements, hall, last }: Setting): Lamp[] {
       shine: shone,
     },
   ];
+}
+
+/** The last rose of the sky in each lamp's pool: its amber (night.ts) alone
+ *  leaves the marble orange. */
+const ROSE: RGB = [255, 132, 176];
+const ROSY = { reach: 0.72, much: 0.5 } as const;
+
+export function rosyPools(c: Ctx, lamps: readonly Lamp[]) {
+  c.save();
+  c.globalCompositeOperation = "screen";
+  for (const { pool, power } of lamps)
+    if (pool)
+      blob(
+        c,
+        pool.x,
+        pool.y,
+        pool.rx * ROSY.reach,
+        pool.ry * ROSY.reach,
+        ROSE,
+        ROSY.much * power,
+      );
+  c.restore();
 }
