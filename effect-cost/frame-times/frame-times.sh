@@ -2,8 +2,8 @@
 # Frame work of four champions fighting at once, one checkout against another.
 #   frame-times.sh BEFORE_TREE AFTER_TREE OUT_DIR [RUNS] [LEVELS] [SQUADS...]
 # e.g. frame-times.sh ~/main ~/joined ./out 10 low auralynx,mystowl,glacelle,tidefin
-# THIRD=TREE: a third checkout takes its turn too, as the side "third"; pairs.sh then
-# sets any two sides against each other for the tables.
+# THIRD=TREE FOURTH=TREE: these checkouts take their turn too, as the sides "third" and
+# "fourth"; pairs.sh then sets any two sides against each other for the tables.
 # Each tree needs its own node_modules. Trees take turns, one run at a time:
 # keep the machine idle. Then: python3 frame-times.py OUT_DIR
 set -euo pipefail
@@ -16,6 +16,7 @@ export PERF_GPU=1 PERF_SECONDS=${PERF_SECONDS:-12}
 grep -q __deliver "$after/tests/visual/battle-performance.spec.ts" || { echo "$after: its battle-performance.spec.ts has no fight on tape" >&2; exit 1; }
 sides=(before after); trees=("$before" "$after")
 [ -z "${THIRD:-}" ] || { sides+=(third); trees+=("$(realpath "$THIRD")"); }
+[ -z "${FOURTH:-}" ] || { sides+=(fourth); trees+=("$(realpath "$FOURTH")"); }
 spec=tests/visual/zz-frame-times.spec.ts; servers=()
 clean() { for t in "${trees[@]}"; do rm -f "$t/$spec"; done; for p in "${servers[@]}"; do kill -- "-$p" 2>/dev/null || true; done; }
 trap clean EXIT

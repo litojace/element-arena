@@ -1,0 +1,789 @@
+diff --git a/apps/client/src/after-layout.ts b/apps/client/src/after-layout.ts
+new file mode 100644
+index 00000000..1981cc35
+--- /dev/null
++++ b/apps/client/src/after-layout.ts
+@@ -0,0 +1,35 @@
++/**
++ * Read the page's sizes when it costs nothing: just after the browser has
++ * laid the page out for a frame, before it paints it.
++ *
++ * A size read in the middle of our own work (`innerWidth`,
++ * `getBoundingClientRect`) makes the browser bring styles and layout up to
++ * date there and then, and once more for the frame when the HUD is written to
++ * after it. A ResizeObserver is called right after the browser's own layout,
++ * and newly observing something always calls it once, its size changed or not.
++ */
++let waiting: (() => void)[] = [];
++let observer: ResizeObserver | undefined;
++
++function runWaiting() {
++  observer?.disconnect();
++  const runs = waiting;
++  waiting = [];
++  for (const run of runs) run();
++}
++
++/**
++ * Run `read` once, after the browser's next layout. A page that is not drawn
++ * (a hidden tab) runs it when it is drawn again. Without a ResizeObserver it
++ * runs at once.
++ */
++export function afterLayout(read: () => void) {
++  if (typeof ResizeObserver === "undefined") {
++    read();
++    return;
++  }
++  waiting.push(read);
++  if (waiting.length > 1) return;
++  observer ??= new ResizeObserver(runWaiting);
++  observer.observe(document.documentElement);
++}
+diff --git a/apps/client/src/battle/battle-renderer.ts b/apps/client/src/battle/battle-renderer.ts
+index dabef2d7..3104dbda 100644
+--- a/apps/client/src/battle/battle-renderer.ts
++++ b/apps/client/src/battle/battle-renderer.ts
+@@ -13,6 +13,7 @@ import {
+   PERF_MIN_SECONDS,
+ } from "../battle-perf";
+ import { ArenaScene, Ph, scene, setScene } from "./arena-scene";
++import { checkScaleAfterLayout } from "./scale-check";
+ import {
+   matchErrors,
+   setFrameWork,
+@@ -430,6 +431,7 @@ export function ensureBattleRenderer() {
+     callbacks: {
+       postBoot: (game) => {
+         battleFrames = capGameFrames(game);
++        checkScaleAfterLayout(game);
+         // The camera's background is the canvas's clear colour, not a
+         // full-screen rectangle drawn over it (camera-clear.ts).
+         kit.clearWithCameraBackdrop(
+diff --git a/apps/client/src/battle/scale-check.ts b/apps/client/src/battle/scale-check.ts
+new file mode 100644
+index 00000000..3901b7cf
+--- /dev/null
++++ b/apps/client/src/battle/scale-check.ts
+@@ -0,0 +1,40 @@
++import { afterLayout } from "../after-layout";
++
++/** As often as Phaser looks by itself (its `resizeInterval`). */
++export const SCALE_CHECK_MS = 500;
++
++/** The parts of Phaser's game and its ScaleManager this needs. */
++export interface ScaledGame {
++  scale: {
++    resizeInterval: number;
++    dirty: boolean;
++    step(time: number, delta: number): void;
++  };
++  events: { once(event: "destroy", run: () => void): unknown };
++}
++
++/**
++ * Twice a second Phaser measures its canvas and what holds it, in case either
++ * moved with no event, and it did so in the middle of a frame, where a
++ * measure costs a whole layout of the page. It looks as often from here, by
++ * its own code, but after the browser's layout (after-layout.ts). A resized
++ * window is still looked at in the next frame (Phaser sets `dirty`).
++ */
++export function checkScaleAfterLayout(game: ScaledGame) {
++  const { scale } = game;
++  let gone = false;
++  scale.resizeInterval = Infinity;
++  const timer = setInterval(
++    () =>
++      afterLayout(() => {
++        if (gone) return;
++        scale.dirty = true;
++        scale.step(0, 0);
++      }),
++    SCALE_CHECK_MS,
++  );
++  game.events.once("destroy", () => {
++    gone = true;
++    clearInterval(timer);
++  });
++}
+diff --git a/apps/client/src/graphics-list/vertices.ts b/apps/client/src/graphics-list/vertices.ts
+index 4d83894c..0647618c 100644
+--- a/apps/client/src/graphics-list/vertices.ts
++++ b/apps/client/src/graphics-list/vertices.ts
+@@ -244,67 +244,75 @@ export function fillRect(
+   { a, b, c, d, e, f }: Matrix,
+ ) {
+   const xw = x + width,
+-    yh = y + height;
+-  quad(
+-    pipeline,
+-    pipeline.fillTint,
+-    x * a + y * c + e,
+-    x * b + y * d + f,
+-    x * a + yh * c + e,
+-    x * b + yh * d + f,
+-    xw * a + yh * c + e,
+-    xw * b + yh * d + f,
+-    xw * a + y * c + e,
+-    xw * b + y * d + f,
+-  );
++    yh = y + height,
++    xy = screenRoom(QUAD / 2);
++  xy[0] = x * a + y * c + e;
++  xy[1] = x * b + y * d + f;
++  xy[2] = x * a + yh * c + e;
++  xy[3] = x * b + yh * d + f;
++  xy[4] = xw * a + y * c + e;
++  xy[5] = xw * b + y * d + f;
++  xy[6] = xw * a + yh * c + e;
++  xy[7] = xw * b + yh * d + f;
++  writeQuads(pipeline, 1, pipeline.fillTint);
+ }
+ 
+-/** A quad: top left, bottom left, bottom right, top right. */
+-function quad(
++/** The numbers in a quad's corners. */
++const QUAD = 8;
++
++/**
++ * `count` quads whose corners are on the screen (screenRoom): each is top
++ * left, bottom left, then top right, bottom right. Written in one go: a call
++ * for each quad makes an object of every number handed to it.
++ */
++function writeQuads(
+   pipeline: ShapePipeline,
+-  tint: Tint,
+-  x0: number,
+-  y0: number,
+-  x1: number,
+-  y1: number,
+-  x2: number,
+-  y2: number,
+-  x3: number,
+-  y3: number,
++  count: number,
++  { TL, TR, BL, BR }: Tint,
+ ) {
+-  const unit = room(pipeline, 6),
+-    f32 = pipeline.vertexViewF32,
+-    u32 = pipeline.vertexViewU32,
+-    at = pipeline.vertexCount * VERTEX;
+-  f32[at] = f32[at + 21] = x0;
+-  f32[at + 1] = f32[at + 22] = y0;
+-  f32[at + 2] = f32[at + 23] = 0;
+-  f32[at + 3] = f32[at + 24] = 0;
+-  f32[at + 4] = f32[at + 25] = unit;
+-  f32[at + 5] = f32[at + 26] = SOLID;
+-  u32[at + 6] = u32[at + 27] = tint.TL;
+-  f32[at + 7] = x1;
+-  f32[at + 8] = y1;
+-  f32[at + 9] = 0;
+-  f32[at + 10] = 1;
+-  f32[at + 11] = unit;
+-  f32[at + 12] = SOLID;
+-  u32[at + 13] = tint.BL;
+-  f32[at + 14] = f32[at + 28] = x2;
+-  f32[at + 15] = f32[at + 29] = y2;
+-  f32[at + 16] = f32[at + 30] = 1;
+-  f32[at + 17] = f32[at + 31] = 1;
+-  f32[at + 18] = f32[at + 32] = unit;
+-  f32[at + 19] = f32[at + 33] = SOLID;
+-  u32[at + 20] = u32[at + 34] = tint.BR;
+-  f32[at + 35] = x3;
+-  f32[at + 36] = y3;
+-  f32[at + 37] = 1;
+-  f32[at + 38] = 0;
+-  f32[at + 39] = unit;
+-  f32[at + 40] = SOLID;
+-  u32[at + 41] = tint.TR;
+-  written(pipeline, 6);
++  const xy = onScreen;
++  for (let n = 0; n < count;) {
++    // As many quads as there is room for.
++    const unit = room(pipeline, 6),
++      f32 = pipeline.vertexViewF32,
++      u32 = pipeline.vertexViewU32,
++      space = pipeline.vertexCapacity - pipeline.vertexCount,
++      until = Math.min(count, n + Math.floor(space / 6)),
++      vertices = (until - n) * 6;
++    let at = pipeline.vertexCount * VERTEX;
++    for (; n < until; n++, at += VERTEX * 6) {
++      const k = n * QUAD;
++      f32[at] = f32[at + 21] = xy[k];
++      f32[at + 1] = f32[at + 22] = xy[k + 1];
++      f32[at + 2] = f32[at + 23] = 0;
++      f32[at + 3] = f32[at + 24] = 0;
++      f32[at + 4] = f32[at + 25] = unit;
++      f32[at + 5] = f32[at + 26] = SOLID;
++      u32[at + 6] = u32[at + 27] = TL;
++      f32[at + 7] = xy[k + 2];
++      f32[at + 8] = xy[k + 3];
++      f32[at + 9] = 0;
++      f32[at + 10] = 1;
++      f32[at + 11] = unit;
++      f32[at + 12] = SOLID;
++      u32[at + 13] = BL;
++      f32[at + 14] = f32[at + 28] = xy[k + 6];
++      f32[at + 15] = f32[at + 29] = xy[k + 7];
++      f32[at + 16] = f32[at + 30] = 1;
++      f32[at + 17] = f32[at + 31] = 1;
++      f32[at + 18] = f32[at + 32] = unit;
++      f32[at + 19] = f32[at + 33] = SOLID;
++      u32[at + 20] = u32[at + 34] = BR;
++      f32[at + 35] = xy[k + 4];
++      f32[at + 36] = xy[k + 5];
++      f32[at + 37] = 1;
++      f32[at + 38] = 0;
++      f32[at + 39] = unit;
++      f32[at + 40] = SOLID;
++      u32[at + 41] = TR;
++    }
++    written(pipeline, vertices);
++  }
+ }
+ 
+ /**
+@@ -321,9 +329,11 @@ export function strokePath(
+   m: Matrix,
+ ) {
+   const { a, b, c, d, e, f } = m,
+-    tint = pipeline.strokeTint,
+     joins = lineWidth > 2,
+-    last = from + (length - 1) * STRIDE;
++    last = from + (length - 1) * STRIDE,
++    // At most a segment, the joint before it and the one that closes the path.
++    xy = screenRoom(((2 * length + 1) * QUAD) / 2);
++  let n = 0;
+   // The first segment's start and the last one's end, to join at.
+   let started = false,
+     sx0 = 0,
+@@ -358,10 +368,24 @@ export function strokePath(
+       trY = (bx + bl0) * b + (by + bl1) * d + f,
+       tlX = (ax + al0) * a + (ay + al1) * c + e,
+       tlY = (ax + al0) * b + (ay + al1) * d + f;
+-    quad(pipeline, tint, tlX, tlY, blX, blY, brX, brY, trX, trY);
++    xy[n++] = tlX;
++    xy[n++] = tlY;
++    xy[n++] = blX;
++    xy[n++] = blY;
++    xy[n++] = trX;
++    xy[n++] = trY;
++    xy[n++] = brX;
++    xy[n++] = brY;
+     if (!joins) continue;
+     if (i > from && ended) {
+-      quad(pipeline, tint, tlX, tlY, blX, blY, ex0, ey0, ex1, ey1);
++      xy[n++] = tlX;
++      xy[n++] = tlY;
++      xy[n++] = blX;
++      xy[n++] = blY;
++      xy[n++] = ex1;
++      xy[n++] = ey1;
++      xy[n++] = ex0;
++      xy[n++] = ey0;
+     } else {
+       sx0 = tlX;
+       sy0 = tlY;
+@@ -370,7 +394,14 @@ export function strokePath(
+       started = true;
+     }
+     if (!open && i === last - STRIDE && started) {
+-      quad(pipeline, tint, brX, brY, trX, trY, sx0, sy0, sx1, sy1);
++      xy[n++] = brX;
++      xy[n++] = brY;
++      xy[n++] = trX;
++      xy[n++] = trY;
++      xy[n++] = sx1;
++      xy[n++] = sy1;
++      xy[n++] = sx0;
++      xy[n++] = sy0;
+     } else {
+       ex0 = brX;
+       ey0 = brY;
+@@ -379,4 +410,5 @@ export function strokePath(
+       ended = true;
+     }
+   }
++  writeQuads(pipeline, n / QUAD, pipeline.strokeTint);
+ }
+diff --git a/apps/client/src/graphics-render.ts b/apps/client/src/graphics-render.ts
+index e0d6be62..b1420970 100644
+--- a/apps/client/src/graphics-render.ts
++++ b/apps/client/src/graphics-render.ts
+@@ -28,7 +28,8 @@
+  *   is one command and no path;
+  * - what stands still is cut into triangles once (graphics-list/stills.ts);
+  * - fillPoints and strokePoints write their path in one go
+- *   (graphics-list/paths.ts).
++ *   (graphics-list/paths.ts);
++ * - a layer's list holds numbers only (arcCall).
+  *
+  * Everything else (commands, styles, transforms, gradients, the order of
+  * drawing) is Phaser's own code, copied from 3.90.0. `installGraphicsRenderer`
+@@ -84,6 +85,10 @@ export function renderGraphics(
+ let originals: Record<string, unknown> | undefined;
+ type PointsPath =
+   Parameters<typeof pointsPath> extends [unknown, ...infer Rest] ? Rest : never;
++type SliceArc =
++  Parameters<typeof arcCall> extends [unknown, unknown, ...infer Rest]
++    ? Rest
++    : never;
+ type Layer = Phaser.GameObjects.Graphics;
+ const listOf = (g: Layer) =>
+   (g as unknown as { commandBuffer: number[] }).commandBuffer;
+@@ -127,8 +132,44 @@ const pointsCall = (command: number) =>
+     list.push(command);
+     return this;
+   };
++/**
++ * Phaser's arc, with 1 or 0 for the way round and not true or false: a list
++ * with anything but numbers in it keeps an object for every number after,
++ * for as long as its layer lives (four times the memory, near twice the time).
++ */
++function arcCall(
++  this: Layer,
++  x: number,
++  y: number,
++  radius: number,
++  startAngle: number,
++  endAngle: number,
++  anticlockwise = false,
++  overshoot = 0,
++) {
++  listOf(this).push(
++    COMMAND.ARC,
++    x,
++    y,
++    radius,
++    startAngle,
++    endAngle,
++    anticlockwise ? 1 : 0,
++    overshoot,
++  );
++  return this;
++}
++/** Phaser's slice, whose arc is the one above. */
++function sliceCall(this: Layer, x: number, y: number, ...arc: SliceArc) {
++  listOf(this).push(COMMAND.BEGIN_PATH, COMMAND.MOVE_TO, x, y);
++  arcCall.call(this, x, y, ...arc);
++  listOf(this).push(COMMAND.CLOSE_PATH);
++  return this;
++}
+ const replacements: Record<string, unknown> = {
+   renderWebGL: renderGraphics,
++  arc: arcCall,
++  slice: sliceCall,
+   fillEllipse,
+   strokeEllipse,
+   fillPoints: pointsCall(COMMAND.FILL_PATH),
+diff --git a/apps/client/src/net/snapshot-intake.ts b/apps/client/src/net/snapshot-intake.ts
+index 5d50732f..92191379 100644
+--- a/apps/client/src/net/snapshot-intake.ts
++++ b/apps/client/src/net/snapshot-intake.ts
+@@ -173,7 +173,7 @@ export function followRoomSnapshots(
+     )
+       recoverSnapshotMeta(snapshot.code, snapshot.metaRev);
+     scene()?.observeSnapshot(state, previous);
+-    pwa.sync();
++    pwa.snapshot();
+     const receivedAt = performance.now();
+     remoteFrames.add(state, receivedAt);
+     netMeter.snapshot(
+diff --git a/apps/client/src/pwa.ts b/apps/client/src/pwa.ts
+index f0e91598..e8b42fa0 100644
+--- a/apps/client/src/pwa.ts
++++ b/apps/client/src/pwa.ts
+@@ -23,6 +23,8 @@ interface InstallPrompt extends Event {
+   prompt: () => Promise<void>;
+   userChoice: Promise<{ outcome: string }>;
+ }
++/** In a match, how often to look whether a menu is open (ms). */
++const MENU_LOOK_MS = 250;
+ /** Opens "Want fullscreen?" once setupPWA has run (never in the native app). */
+ let fullscreenHelpOpener: (() => void) | undefined;
+ /**
+@@ -49,7 +51,7 @@ export function setupPWA(
+   notify: (text: string) => void,
+ ) {
+   // The iPhone app updates through the App Store: no worker, no banner.
+-  if (isNativeApp()) return { sync() {}, serverUpdating() {} };
++  if (isNativeApp()) return { sync() {}, snapshot() {}, serverUpdating() {} };
+   let install: InstallPrompt | undefined;
+   let registration: ServiceWorkerRegistration | undefined;
+   let lastCheck = 0;
+@@ -186,10 +188,12 @@ export function setupPWA(
+     }
+   });
+   let lastBeat = 0,
++    lastLook = 0,
+     lastMenuOpen = false,
+     lastPhase: string | undefined;
+   const heartbeat = () => {
+     const now = Date.now();
++    lastLook = now;
+     const open = menuOpen();
+     if (
+       lastPhase === getPhase() &&
+@@ -213,6 +217,15 @@ export function setupPWA(
+     }
+     paint();
+   };
++  /**
++   * `sync` for each snapshot of a match, 30 a second: looking for an open menu
++   * goes through the whole page, and one that opens or closes says so itself.
++   */
++  const snapshot = () => {
++    if (getPhase() === lastPhase && Date.now() - lastLook < MENU_LOOK_MS)
++      return;
++    heartbeat();
++  };
+   const apply = registerSW({
+     immediate: true,
+     onRegisteredSW(_url, current) {
+@@ -325,6 +338,7 @@ export function setupPWA(
+   onOffline(() => notify(t("misc.pwa.offline")));
+   return {
+     sync: heartbeat,
++    snapshot,
+     /**
+      * The server said a deploy is replacing it (docs/server-updates.md): the
+      * new client is probably out already, so look for it now, and the prompt
+diff --git a/apps/client/src/viewport-size.ts b/apps/client/src/viewport-size.ts
+index b81fac5e..82f2c41e 100644
+--- a/apps/client/src/viewport-size.ts
++++ b/apps/client/src/viewport-size.ts
+@@ -12,20 +12,34 @@
+  * The size changes only when the window does, so it is kept: read again on
+  * a resize (the extra ones after a phone turns included,
+  * orientation-settle.ts) and at most every `MAX_AGE_MS` otherwise, in case
+- * a size settled without an event (iPhones after a rotation).
++ * a size settled without an event (iPhones after a rotation). That last read
++ * waits for the browser's own layout (after-layout.ts): one in the scene's
++ * update cost 2 to 5 ms of its frame, four times a second (24 Dec 2026).
+  */
++import { afterLayout } from "./after-layout";
++
+ export const MAX_AGE_MS = 250;
+ 
+ let width = 0,
+   height = 0,
+   readAt = -Infinity,
+-  watching = false;
++  watching = false,
++  /** A read is waiting for the browser's layout. */
++  asked = false;
+ 
+ function read(now: number) {
+   width = window.innerWidth;
+   height = window.innerHeight;
+   readAt = now;
+ }
++function readLater(now: number) {
++  if (asked) return;
++  asked = true;
++  afterLayout(() => {
++    asked = false;
++    read(now);
++  });
++}
+ function watch() {
+   if (watching) return;
+   watching = true;
+@@ -36,7 +50,9 @@ function watch() {
+ }
+ function current(now = performance.now()) {
+   watch();
+-  if (now - readAt >= MAX_AGE_MS) read(now);
++  // Not known yet, or the window said it changed: now.
++  if (readAt === -Infinity) read(now);
++  else if (now - readAt >= MAX_AGE_MS) readLater(now);
+ }
+ /** The window's inner size, read at most every `MAX_AGE_MS`. */
+ export function viewportSize(now?: number) {
+@@ -56,5 +72,5 @@ export function viewportHeight(now?: number) {
+ /** Tests: forget what was read, and which window was listened to. */
+ export function resetViewportSize() {
+   readAt = -Infinity;
+-  watching = false;
++  watching = asked = false;
+ }
+diff --git a/tests/unit/after-layout.test.ts b/tests/unit/after-layout.test.ts
+new file mode 100644
+index 00000000..e9e70f61
+--- /dev/null
++++ b/tests/unit/after-layout.test.ts
+@@ -0,0 +1,55 @@
++import { afterEach, beforeEach, expect, it, vi } from "vitest";
++import type { afterLayout as AfterLayout } from "../../apps/client/src/after-layout";
++
++/** The browser's observers, each called when a page is laid out. */
++let watching: Set<() => void>;
++const layout = () => {
++  for (const run of [...watching]) run();
++};
++let afterLayout: typeof AfterLayout;
++
++beforeEach(async () => {
++  watching = new Set();
++  vi.stubGlobal(
++    "ResizeObserver",
++    class {
++      constructor(private readonly run: () => void) {}
++      observe() {
++        watching.add(this.run);
++      }
++      disconnect() {
++        watching.delete(this.run);
++      }
++    },
++  );
++  vi.stubGlobal("document", { documentElement: {} });
++  vi.resetModules();
++  ({ afterLayout } = await import("../../apps/client/src/after-layout"));
++});
++afterEach(() => vi.unstubAllGlobals());
++
++it("runs each read once, after the next layout", () => {
++  const read = vi.fn(),
++    other = vi.fn();
++  afterLayout(read);
++  afterLayout(other);
++  expect(read).not.toHaveBeenCalled();
++  layout();
++  layout();
++  expect(read).toHaveBeenCalledTimes(1);
++  expect(other).toHaveBeenCalledTimes(1);
++});
++it("keeps a read asked for by a read for the layout after", () => {
++  const again = vi.fn();
++  afterLayout(() => afterLayout(again));
++  layout();
++  expect(again).not.toHaveBeenCalled();
++  layout();
++  expect(again).toHaveBeenCalledTimes(1);
++});
++it("runs at once where there is no ResizeObserver", () => {
++  vi.stubGlobal("ResizeObserver", undefined);
++  const read = vi.fn();
++  afterLayout(read);
++  expect(read).toHaveBeenCalledTimes(1);
++});
+diff --git a/tests/unit/graphics-render.test.ts b/tests/unit/graphics-render.test.ts
+index e1e70dc0..e58700f5 100644
+--- a/tests/unit/graphics-render.test.ts
++++ b/tests/unit/graphics-render.test.ts
+@@ -85,6 +85,26 @@ const { ellipsePoints, MOST_SCALE } =
+   await import("../../apps/client/src/graphics-list/paths");
+ const Phaser = (await import("phaser")).default as any;
+ 
++/** Phaser's own drawing call `name`, with the ones it calls itself. */
++function phasersOwn(name: string) {
++  const source = readFileSync(
++    "node_modules/phaser/src/gameobjects/graphics/Graphics.js",
++    "utf8",
++  );
++  return new Function(
++    "Commands",
++    `return { ${[
++      ...["beginPath", "closePath", "moveTo", "lineTo"],
++      ...["fillPath", "strokePath", name],
++    ]
++      .map(
++        (n) =>
++          source.match(new RegExp(`    ${n}: function[^]*?\\n    \\}`))![0],
++      )
++      .join(",")} }`,
++  )(COMMAND);
++}
++
+ const pts = (xy: number[][]) => xy.map(([x, y]) => ({ x, y }));
+ describe("the Graphics renderer copied from Phaser", () => {
+   it("is installed only on the Phaser version it was copied from", () => {
+@@ -453,24 +473,7 @@ describe("rendering", () => {
+ 
+   it("writes the same commands as Phaser's fillPoints and strokePoints", () => {
+     installGraphicsRenderer(Phaser);
+-    const source = readFileSync(
+-        "node_modules/phaser/src/gameobjects/graphics/Graphics.js",
+-        "utf8",
+-      ),
+-      { fillPoints, strokePoints } = Phaser.GameObjects.Graphics.prototype;
+-    const theirs = (name: string) =>
+-      new Function(
+-        "Commands",
+-        `return { ${[
+-          ...["beginPath", "closePath", "moveTo", "lineTo"],
+-          ...["fillPath", "strokePath", name],
+-        ]
+-          .map(
+-            (n) =>
+-              source.match(new RegExp(`    ${n}: function[^]*?\\n    \\}`))![0],
+-          )
+-          .join(",")} }`,
+-      )(COMMAND);
++    const { fillPoints, strokePoints } = Phaser.GameObjects.Graphics.prototype;
+     const points = [
+       { x: 1, y: 2 },
+       { x: 3, y: 4 },
+@@ -481,7 +484,7 @@ describe("rendering", () => {
+       ["strokePoints", strokePoints],
+     ] as const)
+       for (const more of [[], [true], [false, true], [true, true, 2]]) {
+-        const a = { commandBuffer: [] as number[], ...theirs(name) },
++        const a = { commandBuffer: [] as number[], ...phasersOwn(name) },
+           b = { commandBuffer: [] as number[] };
+         a[name](points, ...more);
+         expect(ours.call(b, points, ...more)).toBe(b);
+@@ -489,6 +492,25 @@ describe("rendering", () => {
+       }
+   });
+ 
++  it("writes Phaser's arc and slice in numbers only", () => {
++    // One true or false in a layer's list, and every number written after it
++    // is an object of its own.
++    installGraphicsRenderer(Phaser);
++    const { arc, slice } = Phaser.GameObjects.Graphics.prototype;
++    for (const [name, ours] of [
++      ["arc", arc],
++      ["slice", slice],
++    ] as const)
++      for (const more of [[], [true], [false, 0.02], [true, 0.5]]) {
++        const a = { commandBuffer: [] as unknown[], ...phasersOwn(name) },
++          b = { commandBuffer: [] as unknown[] };
++        a[name](1, 2, 30, 0.5, 2.5, ...more);
++        expect(ours.call(b, 1, 2, 30, 0.5, 2.5, ...more)).toBe(b);
++        expect(b.commandBuffer).toEqual(a.commandBuffer.map(Number));
++        expect(b.commandBuffer.every((n) => typeof n === "number")).toBe(true);
++      }
++  });
++
+   it("fills each triangle of a row where it belongs, in its own color", () => {
+     // FILL_STYLE, two FILL_TRIANGLE, another FILL_STYLE and one more.
+     const p = draw(
+diff --git a/tests/unit/scale-check.test.ts b/tests/unit/scale-check.test.ts
+new file mode 100644
+index 00000000..8d318012
+--- /dev/null
++++ b/tests/unit/scale-check.test.ts
+@@ -0,0 +1,65 @@
++import { afterEach, beforeEach, expect, it, vi } from "vitest";
++import {
++  SCALE_CHECK_MS,
++  checkScaleAfterLayout,
++} from "../../apps/client/src/battle/scale-check";
++
++let layouts: (() => void)[];
++vi.mock("../../apps/client/src/after-layout", () => ({
++  afterLayout: (run: () => void) => layouts.push(run),
++}));
++const layout = () => layouts.splice(0).forEach((run) => run());
++
++beforeEach(() => {
++  layouts = [];
++  vi.useFakeTimers();
++});
++afterEach(() => vi.useRealTimers());
++
++function fakeGame() {
++  let destroy = () => {};
++  const scale = {
++    resizeInterval: 500,
++    dirty: false,
++    measured: 0,
++    // As Phaser's own: it measures when it is dirty or its time has come.
++    since: 0,
++    step(_time: number, delta: number) {
++      scale.since += delta;
++      if (!scale.dirty && scale.since <= scale.resizeInterval) return;
++      scale.measured++;
++      scale.dirty = false;
++      scale.since = 0;
++    },
++  };
++  return {
++    scale,
++    events: { once: (_: "destroy", run: () => void) => (destroy = run) },
++    destroy: () => destroy(),
++  };
++}
++
++it("measures the canvas after a layout, never in a frame by itself", () => {
++  const game = fakeGame();
++  checkScaleAfterLayout(game);
++  for (let frame = 0; frame < 120; frame++) game.scale.step(0, 1000 / 60);
++  expect(game.scale.measured).toBe(0);
++  vi.advanceTimersByTime(SCALE_CHECK_MS);
++  expect(game.scale.measured).toBe(0);
++  layout();
++  expect(game.scale.measured).toBe(1);
++  // A resized window: Phaser marks it, and looks in the next frame.
++  game.scale.dirty = true;
++  game.scale.step(0, 16);
++  expect(game.scale.measured).toBe(2);
++});
++it("stops with its game, a check already asked for too", () => {
++  const game = fakeGame();
++  checkScaleAfterLayout(game);
++  vi.advanceTimersByTime(SCALE_CHECK_MS);
++  game.destroy();
++  layout();
++  vi.advanceTimersByTime(SCALE_CHECK_MS * 4);
++  layout();
++  expect(game.scale.measured).toBe(0);
++});
+diff --git a/tests/unit/viewport-size.test.ts b/tests/unit/viewport-size.test.ts
+index fbda1f2b..c61a2edd 100644
+--- a/tests/unit/viewport-size.test.ts
++++ b/tests/unit/viewport-size.test.ts
+@@ -7,6 +7,13 @@ import {
+   viewportSize,
+ } from "../../apps/client/src/viewport-size";
+ 
++/** What waits for the browser's next layout. */
++let layouts: (() => void)[] = [];
++vi.mock("../../apps/client/src/after-layout", () => ({
++  afterLayout: (read: () => void) => layouts.push(read),
++}));
++const layout = () => layouts.splice(0).forEach((read) => read());
++
+ /** A window whose size reads are counted (each one forces a layout). */
+ function fakeWindow(width: number, height: number) {
+   const listeners = new Map<string, (() => void)[]>();
+@@ -36,6 +43,7 @@ describe("the window's size, kept for per-frame code", () => {
+   let win: ReturnType<typeof fakeWindow>;
+   beforeEach(() => {
+     win = fakeWindow(844, 390);
++    layouts = [];
+     vi.stubGlobal("window", win);
+     resetViewportSize();
+   });
+@@ -46,6 +54,7 @@ describe("the window's size, kept for per-frame code", () => {
+       const now = 1000 + frame * (1000 / 60);
+       expect(viewportLandscape(now)).toBe(true);
+       expect(viewportHeight(now)).toBe(390);
++      layout();
+     }
+     // Width and height, at most every MAX_AGE_MS.
+     expect(win.reads).toBeLessThanOrEqual(2 * Math.ceil(1000 / MAX_AGE_MS));
+@@ -61,10 +70,20 @@ describe("the window's size, kept for per-frame code", () => {
+     expect(viewportLandscape(5002)).toBe(false);
+     expect(viewportSize(5003)).toEqual({ width: 390, height: 844 });
+   });
+-  it("catches a size that settled with no event, within MAX_AGE_MS", () => {
++  it("catches a size that settled with no event, at the first layout after MAX_AGE_MS", () => {
+     expect(viewportHeight(9000)).toBe(390);
+     win.height = 375;
+     expect(viewportHeight(9000 + MAX_AGE_MS - 1)).toBe(390);
+-    expect(viewportHeight(9000 + MAX_AGE_MS)).toBe(375);
++    layout();
++    expect(viewportHeight(9000 + MAX_AGE_MS)).toBe(390);
++    layout();
++    expect(viewportHeight(9001 + MAX_AGE_MS)).toBe(375);
++  });
++  it("makes no frame wait for a layout once it knows the size", () => {
++    viewportLandscape(1000);
++    const { reads } = win;
++    for (let now = 1000; now < 3000; now += 16) viewportLandscape(now);
++    expect(win.reads).toBe(reads);
++    expect(layouts).toHaveLength(1);
+   });
+ });
