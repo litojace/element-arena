@@ -96,3 +96,93 @@ Halcyra takes, so a few points off the real ones):
 
 Hard with x0.65 was the one to take: the longest reach
 and the frailest body, and a duel of half a minute instead of over one.
+
+## 23 December: after "Turn mirror" and the kit's new numbers
+
+Measured again once the kit's rule PRs were merged into the branch (Turn
+mirror, the Keepers' own health and Encore damage, `encoreHealth` on a foe).
+The tables above are kept for how the numbers were first found. **These are
+the ones in the code now**, but for the Keeper's Encore damage (the last section).
+
+### Why the Keeper had to change
+
+At the old health (trail x1.1, Encore x1.4) the fight had become far too
+easy: Normal 99% in 2:01, human-like 100% in 1:44, Encore human-like 98%.
+The cause is one rule. A mirror now turns only when somebody presses for it,
+so a stray hit no longer spoils the light's path, and the shield opens much
+sooner. Put back alone, the old mirror rule gave Normal 87% in 4:20 (54
+games).
+
+| Setting | Health   | Damage   | Bot        | Games | Wins | Win time |
+| ------- | -------- | -------- | ---------- | ----- | ---- | -------- |
+| Trail   | x1.7     | x1       | Normal     | 54    | 98%  | 2:55     |
+| Trail   | x2.0     | x1       | Normal     | 54    | 96%  | 3:21     |
+| Trail   | **x2.3** | **x1**   | Easy       | 108   | 98%  | 3:57     |
+| Trail   | **x2.3** | **x1**   | Normal     | 216   | 98%  | 3:48     |
+| Trail   | **x2.3** | **x1**   | Human-like | 108   | 100% | 3:09     |
+| Trail   | **x2.3** | **x1**   | Hard       | 108   | 96%  | 3:12     |
+| Trail   | x2.4     | x1       | Normal     | 54    | 96%  | 3:54     |
+| Encore  | x1.8     | x1       | Human-like | 72    | 93%  | -        |
+| Encore  | x2.2     | x1       | Human-like | 72    | 93%  | 5:31     |
+| Encore  | x1.6     | x1.3     | Human-like | 72    | 82%  | -        |
+| Encore  | x1.6     | x1.45    | Human-like | 72    | 74%  | -        |
+| Encore  | x1.6     | x1.6     | Human-like | 72    | 69%  | -        |
+| Encore  | x1.8     | x1.6     | Human-like | 72    | 63%  | -        |
+| Encore  | **x1.8** | **x1.4** | Human-like | 216   | 67%  | 4:43     |
+| Encore  | **x1.8** | **x1.4** | Hard       | 72    | 65%  | 4:39     |
+
+Health alone does not make the Encore harder, only longer, so it takes
+damage too. The hardest single hit is 45% of full health on the trail and
+64% in the Encore: still no full-health fighter down at once.
+
+### The other Encores
+
+Goal: 55 to 70% by the human-like bot. Before, on the plain Encore level (72
+games): `t1` 31%, `t2` 0%, `t3` 42%, `t4` 13%, `t5` 88%, `t6` 18%, `s2` 21%.
+Each foe now has its own Encore health. On three sets of seeds the numbers
+were not picked on (21000, 34000, 47000), 216 games a stage:
+
+| Encore  | Foes              | Wins | Each set of seeds | Win time |
+| ------- | ----------------- | ---- | ----------------- | -------- |
+| `c5-t1` | Hard, x0.67       | 67%  | 71 / 63 / 67      | 46 s     |
+| `c5-t2` | **Normal**, x1.22 | 67%  | 68 / 60 / 72      | 82 s     |
+| `c5-t3` | Hard, x0.62       | 62%  | 63 / 61 / 61      | 31 s     |
+| `c5-t4` | Hard, x0.6        | 64%  | 67 / 67 / 60      | 70 s     |
+| `c5-t5` | Hard, x1.7        | 64%  | 67 / 63 / 64      | 70 s     |
+| `c5-t6` | Hard, x0.7        | 58%  | 64 / 54 / 57      | 35 s     |
+| `c5-s2` | Hard, x0.75       | 64%  | 72 / 58 / 63      | 95 s     |
+
+`t2` (x1.15) came to 71% and `s2` (x0.8) to 53% on the same seeds first, so
+both were moved a step. Two Hard foes at once are too much for a player with
+one ally: 0% at full health and still 36% at half, so `t2` keeps Normal ones.
+
+In `s2` the tool can report a hit of over 100%: that is Wraith Hunt, which
+knocks out anyone under 20% of their health. It counts the knockout whole; a
+full-health fighter never goes down to it.
+
+The trail itself did not move (54 games a stage): Normal `t1` 70%, `t2` 33%,
+`t3` 41%, `t4` 13%, `t5` 94%, `t6` 7%, `s2` 33%; human-like 98%, 74%, 96%,
+81%, 100%, 74%, 91%.
+
+## 23 December, later: with main's 1.1 and the new "Turn mirror" (#1614)
+
+The branch took in the kit with main's 1.1 and #1614. Bots turn a mirror at
+the pace they always did, one step in 0.4 s; people's taps turn it faster.
+
+| Setting | Health   | Damage    | Bot        | Games | Wins    | Each set of seeds | Win time |
+| ------- | -------- | --------- | ---------- | ----- | ------- | ----------------- | -------- |
+| Trail   | x2.3     | x1        | Normal     | 54    | 96%     | -                 | 3:47     |
+| Trail   | x2.3     | x1        | Human-like | 54    | 98%     | -                 | 3:12     |
+| Encore  | x1.8     | x1.4      | Human-like | 216   | 75%     | 74 / 74 / 76 / 76 | 4:35     |
+| Encore  | x2.0     | x1.5      | Human-like | 108   | 61%     | 63 / 59           | 5:08     |
+| Encore  | **x1.8** | **x1.55** | Human-like | 216   | **68%** | 65 / 59 / 72 / 74 | 4:40     |
+| Encore  | **x1.8** | **x1.55** | Hard       | 54    | 54%     | -                 | 4:48     |
+
+Seeds 9000, 21000, 33000 and 45000 (the first two for 108 games, the first
+for 54). The trail stays. The Encore had come out above its 55 to 70%, so the
+Keeper hits a little harder there; more health would only have made it
+longer. Its hardest single hit is 70% of full health.
+
+The other Encores, on the same seeds as above (21000, 34000, 47000), 216
+games each, stay where they were: `t1` 67%, `t2` 67%, `t3` 62%, `t4` 64%,
+`t5` 63%, `t6` 58%, `s2` 64%.

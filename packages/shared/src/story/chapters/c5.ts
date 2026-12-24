@@ -34,7 +34,7 @@ export const CHAPTER_5: StoryChapter = {
       follows: null,
       kind: "duel",
       place: { court: "classic" },
-      foes: [{ champion: "lumoth", level: "normal" }],
+      foes: [{ champion: "lumoth", level: "normal", encoreHealth: 0.67 }],
       rounds: 2,
       goals: [
         { kind: "clear" },
@@ -53,8 +53,20 @@ export const CHAPTER_5: StoryChapter = {
       kind: "teams",
       place: { court: "tide-pools" },
       foes: [
-        { champion: "halcyra", level: "normal", echo: true },
-        { champion: "lumoth", level: "normal", echo: true },
+        {
+          champion: "halcyra",
+          level: "normal",
+          echo: true,
+          encore: "normal",
+          encoreHealth: 1.22,
+        },
+        {
+          champion: "lumoth",
+          level: "normal",
+          echo: true,
+          encore: "normal",
+          encoreHealth: 1.22,
+        },
       ],
       allies: ["sunbara"],
       rounds: 2,
@@ -76,12 +88,48 @@ export const CHAPTER_5: StoryChapter = {
       kind: "waves",
       place: { spireZone: 5 },
       foes: [
-        { champion: "lumoth", level: "normal", echo: true, wave: 0 },
-        { champion: "lumoth", level: "normal", echo: true, wave: 1 },
-        { champion: "lumoth", level: "normal", echo: true, wave: 1 },
-        { champion: "lumoth", level: "normal", echo: true, wave: 2 },
-        { champion: "lumoth", level: "normal", echo: true, wave: 2 },
-        { champion: "lumoth", level: "normal", echo: true, wave: 2 },
+        {
+          champion: "lumoth",
+          level: "normal",
+          echo: true,
+          wave: 0,
+          encoreHealth: 0.62,
+        },
+        {
+          champion: "lumoth",
+          level: "normal",
+          echo: true,
+          wave: 1,
+          encoreHealth: 0.62,
+        },
+        {
+          champion: "lumoth",
+          level: "normal",
+          echo: true,
+          wave: 1,
+          encoreHealth: 0.62,
+        },
+        {
+          champion: "lumoth",
+          level: "normal",
+          echo: true,
+          wave: 2,
+          encoreHealth: 0.62,
+        },
+        {
+          champion: "lumoth",
+          level: "normal",
+          echo: true,
+          wave: 2,
+          encoreHealth: 0.62,
+        },
+        {
+          champion: "lumoth",
+          level: "normal",
+          echo: true,
+          wave: 2,
+          encoreHealth: 0.62,
+        },
       ],
       goals: [
         { kind: "clear" },
@@ -100,9 +148,9 @@ export const CHAPTER_5: StoryChapter = {
       kind: "ffa",
       place: { court: "classic" },
       foes: [
-        { champion: "halcyra", level: "normal" },
-        { champion: "lumoth", level: "normal" },
-        { champion: "sunbara", level: "normal", echo: true },
+        { champion: "halcyra", level: "normal", encoreHealth: 0.6 },
+        { champion: "lumoth", level: "normal", encoreHealth: 0.6 },
+        { champion: "sunbara", level: "normal", echo: true, encoreHealth: 0.6 },
       ],
       rounds: 2,
       rules: [{ kind: "mutator", id: "orbs" }],
@@ -123,8 +171,14 @@ export const CHAPTER_5: StoryChapter = {
       kind: "elite",
       place: { spireZone: 5 },
       foes: [
-        { champion: "halcyra", level: "normal", echo: true, borrows: "lances" },
-        { champion: "sunbara", level: "normal", echo: true },
+        {
+          champion: "halcyra",
+          level: "normal",
+          echo: true,
+          borrows: "lances",
+          encoreHealth: 1.7,
+        },
+        { champion: "sunbara", level: "normal", echo: true, encoreHealth: 1.7 },
       ],
       allies: ["sunbara"],
       goals: [
@@ -146,7 +200,9 @@ export const CHAPTER_5: StoryChapter = {
       // The design's Hard at two thirds of its health: at full health the
       // human-like bot beat it 26% of the time, and this stage opens the
       // Keeper's (docs/balance-runs/story-c5.md).
-      foes: [{ champion: "halcyra", level: "hard", health: 0.65 }],
+      foes: [
+        { champion: "halcyra", level: "hard", health: 0.65, encoreHealth: 0.7 },
+      ],
       rounds: 2,
       goals: [
         { kind: "clear" },
@@ -183,9 +239,24 @@ export const CHAPTER_5: StoryChapter = {
       kind: "ffa",
       place: { court: "tide-pools" },
       foes: [
-        { champion: "shadopus", level: "normal", echo: true },
-        { champion: "glacelle", level: "normal", echo: true },
-        { champion: "auralynx", level: "normal", echo: true },
+        {
+          champion: "shadopus",
+          level: "normal",
+          echo: true,
+          encoreHealth: 0.75,
+        },
+        {
+          champion: "glacelle",
+          level: "normal",
+          echo: true,
+          encoreHealth: 0.75,
+        },
+        {
+          champion: "auralynx",
+          level: "normal",
+          echo: true,
+          encoreHealth: 0.75,
+        },
       ],
       rounds: 3,
       rules: [{ kind: "mutator", id: "random" }],
