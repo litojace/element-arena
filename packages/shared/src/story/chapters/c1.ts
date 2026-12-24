@@ -258,8 +258,9 @@ export const CHAPTER_1: StoryChapter = {
     // A chest every 6 of the 24 stars, so a prize is never more than about
     // two stages away (docs/story-rewards.md; LEAD's go, 21 Dec): the
     // first comes on a plain first pass, with the chapter's comic stickers
-    // (stickers.ts), the last at every star. Half the stars bring the chapter's frame, every star its entrance (journey.ts,
-    // STORY_ITEMS): prizes only Story mode gives.
+    // (stickers.ts), the last at every star. Half the stars bring the
+    // chapter's frame, every star its entrance (journey.ts, STORY_ITEMS):
+    // prizes only Story mode gives.
     {
       stars: 6,
       reward: {
