@@ -37,7 +37,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.before.yourFace":
     "あと、自分そっくりのエコーにも会った。ぱちんと消えた。たぶん、大丈夫。",
   "story.ch6.before.askIt":
-    "Prismellは言った。空の上から何でも見てる子に聞いて、と。",
+    "Prismellが、空の上から何でも見てる子に聞いて、って。",
   "story.ch6.opening.place":
     "ろうそく峰。どの家の炉も冷たい。空の上で、何かが笑っている。",
   "story.ch6.opening.oneQuestion":
