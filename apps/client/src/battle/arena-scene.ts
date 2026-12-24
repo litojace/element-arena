@@ -195,6 +195,7 @@ import { thisScreen } from "./this-screen";
 import { diamond, drawCarriedGems } from "./rush-gems";
 import { teamColor } from "./team-colors";
 import { drawTether } from "./tethers";
+import { playEarlyImpact } from "./early-impact";
 import { RaidPingBadges } from "./raid-ping-badges";
 import { CalloutBoard } from "./ult-callout-board";
 import { windupArea } from "./windup-area";
@@ -2501,14 +2502,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         drawn.struck?.steady &&
         impacts.predict(pr.id, pr.ability.id, drawn.x, drawn.y, frameNow)
       )
-        kit.playImpact(
-          this,
-          pr.ability,
-          drawn.x,
-          drawn.y,
-          tinted(drawn).color,
-          reducedMotion,
-        );
+        playEarlyImpact(this, tinted(drawn), reducedMotion);
       if (impacts.hidden(pr.id, frameNow)) continue;
       kit.drawProjectile(g, tinted(drawn), _time, reducedMotion);
     }
