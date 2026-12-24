@@ -1,8 +1,8 @@
 # 1.1: bước 7 đến 20
 
-**Build 583 đã thử đạt trên iPad (24/12). Đang mở: bước 7 đến 16.** Chưa bước nào trong số này gửi gì cho Apple. ĐỪNG bấm **Submit for Review**.
+**1.1 (build 583) đã gửi, đang Waiting for Review** (khoảng 1:30 AM PT ngày 24/12).
 
-**Đang đóng: bước 17 đến 20.** Chờ LEAD xác nhận bước 16 thấy đủ hai mục.
+**Còn làm, LEAD hướng dẫn:** xác nhận bản đã gửi có đủ iOS 1.1 và Founder Pack (bước 16), rồi bước 17, 18, 19. Giữ gói BẬT suốt lúc Apple duyệt. Có gì sai thì báo LEAD trước, đừng tự gỡ bản đã gửi.
 
 **Chữ đã đổi tối 23/12:** What's New (bước 9) và ghi chú Apple (bước 11). Nếu trang 1.1 đang lưu nháp chữ cũ, xóa đi rồi dán lại từ hai file mới.
 
@@ -48,7 +48,7 @@ Xem luôn bốn chỗ này, session không xem được:
 - Render → game server → **Environment**: có đủ TÊN `FOUNDER_PACK_ENABLED`, `APPLE_APP_BUNDLE_ID`, `APPLE_APP_APPLE_ID`, `APPLE_ROOT_CAS`, `SUPABASE_SERVICE_ROLE_KEY`. Đừng gửi giá trị cho ai.
 - **Small Business Program** (phí 15% thay vì 30%): đã nộp đơn chưa? Nên nộp trước khi gói bán thật.
 
-## Bật gói, thử, gửi (ĐANG ĐÓNG tới khi LEAD xác nhận bước 16 đủ hai mục; làm liền trong một buổi)
+## Bật gói, thử, gửi (1.1 đã gửi trước; đang làm bước 17 đến 19 với LEAD)
 
 **Bước 17. BẬT GÓI FOUNDER.** Chỉ làm khi bước 16 đủ hai mục, và build mới đã thử đạt trên TestFlight.
 Render → game server → **Environment** → `FOUNDER_PACK_ENABLED` = `on` → lưu → chờ deploy xong.

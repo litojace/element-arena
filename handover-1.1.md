@@ -1,15 +1,16 @@
 # Bàn giao 1.1 cho owner
 
-**BUILD 583 ĐÃ THỬ ĐẠT TRÊN IPAD** (24/12, giờ PT).
+**1.1 (build 583) ĐANG CHỜ APPLE DUYỆT** (Waiting for Review, bạn gửi khoảng 1:30 AM PT ngày 24/12).
 
-Việc kế tiếp: bước 7 đến 16 trong `steps-7-20.md`. ĐỪNG bấm **Submit for Review**. Vẫn giữ một máy ở bản 1.0 cho bước 18.
+- **Giữ `FOUNDER_PACK_ENABLED` = `on` suốt lúc Apple duyệt.** 1.1 được gửi trước khi bật và thử gói, nên bước 17 đến 19 đang làm bây giờ, LEAD hướng dẫn.
+- **Chưa xác nhận:** bản đã gửi có đủ HAI mục, iOS 1.1 và Founder Pack. Xem ở **App Review** (thanh bên trái) → **Submissions** → bấm vào bản đã gửi. Founder Pack cũng phải ghi **Waiting for Review**. Nếu ghi **Ready for Review** hoặc **Prepare for Submission** là chưa gửi: báo LEAD, đừng tự gỡ bản đã gửi.
 
 - Commit đầy đủ: `6d6a51f8f99fee2365d488bd4e7730c7dc61d71c`
 - Số build mới: **583**, đã xác nhận đúng commit `6d6a51f`.
 
 **Đừng bao giờ gắn build 578, 579, 580, 581 hoặc 582 vào trang 1.1.**
 
-Các bước trên trang App Store nằm ở `steps-7-20.md`. Bước 7 đến 16 đang mở. Bước 17 đến 20 chờ LEAD xác nhận bước 16 thấy đủ hai mục.
+Các bước trên trang App Store nằm ở `steps-7-20.md`. 1.1 đã gửi (bước 20). Còn lại: xác nhận đủ hai mục (bước 16), rồi bước 17 đến 19 với LEAD.
 
 **Không có trong 1.1:** 18 chiêu cuối mới và 72 chiêu vẽ lại, để cho 2.0.
 
