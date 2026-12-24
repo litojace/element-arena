@@ -9,7 +9,7 @@ import {
 import { menuIcon, type IconName as MenuIcon } from "./menu-icons";
 import { itemPicture } from "./shop-ui";
 import { fighterAvatar } from "./fighter-art";
-import { avatarImage, framePortrait } from "./portraits";
+import { avatarImage, frameItemPortrait, framePortrait } from "./portraits";
 import { titleColorOf } from "./title-colors";
 import { titleTag } from "./title-tag";
 import {
@@ -167,9 +167,9 @@ const STATE_ICON: Record<PreviewState, MenuIcon> = {
 };
 
 function artMarkup(art: PreviewArt) {
-  // A frame is shown as worn: round your fighter's portrait.
+  // A frame goes round your fighter's portrait, with the stars it has.
   if ("cosmetic" in art && slotOf(art.cosmetic) === "frame")
-    return `<span class="ip-worn-frame">${framePortrait(
+    return `<span class="ip-worn-frame">${frameItemPortrait(
       fighterAvatar(art.champion, `item-preview-${art.cosmetic}`),
       art.cosmetic,
       art.stars ?? 0,
