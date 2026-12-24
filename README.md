@@ -76,4 +76,4 @@ The Wardrobe and the Shop on an iPad, main (c2547c10d) on the left and `claude/w
 - `wardrobe-es-en.webp`: the Wardrobe in Spanish at 1133x744 (iPad mini) and in English at 1180x820.
 - `shop-vi-es.webp`: the Shop's Skins tab and its bar at 1024x768, in Vietnamese and Spanish.
 - `shop-earn-coins.webp`: the Shop's bar at 1024x768 for an item the player can't afford yet.
-- `15-wardrobe-tablet/whole-words.webp`: the Wardrobe at 1024x768 in English and Spanish, main (32a1ed28c) and the follow-up that keeps each word whole (8f92669d9).
+- `15-wardrobe-tablet/whole-words.webp`: the Wardrobe at 1024x768 in English and Spanish, main (32a1ed28c) and the follow-up that keeps each word whole (ea9943c53).
