@@ -15,6 +15,9 @@ on the floor, a beam or burst, and drifting bits. Each now gets a scene.
 3. **On the floor and behind the fighter.** What stands, stands on the feet's
    line. Only what lies on the floor may be drawn in front. The face, the
    name and the health bar stay clear, the fighter's own and everyone else's.
+   The fighter's own shadow is the court's: a scene draws none, unless it
+   lays a floor that hides it (ice, a pool, a dance floor), and then puts the
+   same one back with `winnerShadow` (`skins/signature/winner-shadow.ts`).
 4. **Three beats:** it arrives (0–0.5 s), has its best moment (0.5–1.5 s; a
    victory's by 0.9 s) and leaves with a fade. The match never waits for it.
    What is solid sinks whole into the floor (`aboveFloor`) or fades

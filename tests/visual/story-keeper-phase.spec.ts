@@ -4,6 +4,7 @@ import { storyStage } from "../../packages/shared/src/story/catalog";
 import { STORY_LINES } from "../../packages/shared/src/story/lines";
 import { payoutOf, stageRef } from "../../packages/shared/src/story/rewards";
 import {
+  allowBrowse,
   createRoom,
   exposeBattleGame,
   openHub,
@@ -50,15 +51,10 @@ async function openKeeper(
   await page.addInitScript((id) => localStorage.setItem("ea-locale", id), lang);
   await exposeBattleGame(page, "__keeperGame");
   const errors = await openHub(page);
-  await page.evaluate(() => {
-    const w = window as any;
-    w.__room("raid", { boss: "grumblecrag" });
-    // The harness starts the raid already in play, where the server
-    // refuses the Lobby fighter the client sends on entering ("browse").
-    const reply = w.__reply;
-    w.__reply = (ev: string, data: unknown) =>
-      ev === "browse" ? { ok: true } : reply(ev, data);
-  });
+  await page.evaluate(() =>
+    (window as any).__room("raid", { boss: "grumblecrag" }),
+  );
+  await allowBrowse(page);
   await openPlayPanel(page);
   await createRoom(page);
   await pushUntilBattle(page);
