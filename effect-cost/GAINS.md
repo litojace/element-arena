@@ -161,7 +161,9 @@ Raw: raw/ft-four.tgz.
 ## A concave shape keeps its cut into triangles (8b0a736a)
 
 Same picture: every champion's moves at High, 35,206 concave shapes drawn, 90% of them with a kept cut; at 18.2 million
-points in their boxes the cover is the same as a fresh cut's, none different (frame-times/cover-spec.py). Time: next run.
+points in their boxes the cover is the same as a fresh cut's, none different (frame-times/cover-spec.py).
+
+Taken back: it saves 0.04 ms a frame at Low and 0.07 at High (below), for 198 lines of code.
 
 ## One layer for an ultimate's dim and tint (f8e056693): the largest
 
@@ -335,3 +337,68 @@ compared, points that differ. Raw: raw/cover.tgz.
 
 One budget check failed in the last row: Wombolder's skill 2 "never seen". It fails the same way in one run of two on
 096965e59, without any saving: the move is short, and the slow painter samples few of its frames.
+
+## What the small savings take off the processor
+
+`saved-by.py`, profiles of 096965e59 without the savings and with them (raw/small.txz: two squads, three runs, 12 a side),
+ms a frame, with everything the functions call. A profile slows everything down a little: read the change.
+
+```
+low  cutting concave shapes (earcut, kept cuts)   own 0.095 -> 0.052   with callees 0.108 -> 0.065   (runs [0.1  0.12 0.1  0.14 0.09 0.1 ] -> [0.1  0.05 0.09 0.05 0.04 0.07])
+low  writing vertices (quads, lists)              own 0.826 -> 0.717   with callees 1.185 -> 0.999   (runs [1.38 1.38 0.91 1.2  1.05 1.19] -> [1.14 1.   1.07 0.95 0.83 1.01])
+low  Whiteout                                     own 0.001 -> 0.000   with callees 0.002 -> 0.001   (runs [0.   0.01 0.   0.   0.   0.  ] -> [0.   0.   0.01 0.   0.   0.  ])
+low  a snapshot looks for a menu                  own 0.184 -> 0.156   with callees 2.085 -> 1.889   (runs [2.53 2.4  1.52 2.41 1.85 1.8 ] -> [2.2  2.09 2.02 1.92 1.45 1.65])
+low  collector                                    own 0.119 -> 0.095   with callees 0.119 -> 0.095   (runs [0.18 0.12 0.08 0.12 0.1  0.12] -> [0.12 0.1  0.1  0.09 0.08 0.09])
+high cutting concave shapes (earcut, kept cuts)   own 0.113 -> 0.052   with callees 0.133 -> 0.065   (runs [0.11 0.15 0.13 0.12 0.13 0.15] -> [0.1  0.08 0.09 0.04 0.04 0.03])
+high writing vertices (quads, lists)              own 1.078 -> 0.976   with callees 1.501 -> 1.322   (runs [1.62 1.76 1.67 1.29 1.28 1.39] -> [1.56 1.56 1.54 1.15 0.94 1.2 ])
+high Whiteout                                     own 0.000 -> 0.002   with callees 0.001 -> 0.002   (runs [0. 0. 0. 0. 0. 0.] -> [0. 0. 0. 0. 0. 0.])
+high a snapshot looks for a menu                  own 0.303 -> 0.288   with callees 3.725 -> 3.302   (runs [3.69 4.87 4.18 3.27 2.99 3.35] -> [3.92 3.96 3.75 2.79 2.35 3.04])
+high collector                                    own 0.243 -> 0.145   with callees 0.243 -> 0.145   (runs [0.21 0.29 0.49 0.14 0.15 0.18] -> [0.15 0.18 0.19 0.11 0.11 0.12])
+```
+
+Kept: one quad writer (127539bb5), the menu look (6f7332ad3), Whiteout's list (c29e0ee36: nobody plays it in these squads).
+
+## The slow frames of the Voltkit squad
+
+Script over 16.7 ms, all rounds with the one layer: in the first 3.6 s of the sample, and after (`first-seconds.py`):
+
+```
+low  before  6 runs, first 3.6 s:   389 frames  p50  5.90  p95  9.56  over 14 ms   3  over 16.7   0
+low  before  6 runs, after 3.6 s:  1140 frames  p50  4.90  p95  8.50  over 14 ms   0  over 16.7   0
+low  third   6 runs, first 3.6 s:   408 frames  p50  5.70  p95 10.40  over 14 ms   2  over 16.7   1
+low  third   6 runs, after 3.6 s:  1272 frames  p50  4.40  p95  8.00  over 14 ms   0  over 16.7   0
+low  after   6 runs, first 3.6 s:   348 frames  p50  7.60  p95 13.10  over 14 ms  12  over 16.7   7
+low  after   6 runs, after 3.6 s:  1224 frames  p50  5.20  p95  9.10  over 14 ms   1  over 16.7   0
+high before  6 runs, first 3.6 s:   191 frames  p50  8.20  p95 11.50  over 14 ms   1  over 16.7   1
+high before  6 runs, after 3.6 s:   617 frames  p50  6.50  p95 10.92  over 14 ms   2  over 16.7   0
+high third   6 runs, first 3.6 s:   195 frames  p50  8.10  p95 11.50  over 14 ms   4  over 16.7   0
+high third   6 runs, after 3.6 s:   660 frames  p50  6.20  p95 10.21  over 14 ms   1  over 16.7   0
+high after   6 runs, first 3.6 s:   166 frames  p50 11.20  p95 17.05  over 14 ms  33  over 16.7  12
+high after   6 runs, after 3.6 s:   631 frames  p50  7.30  p95 12.10  over 14 ms   3  over 16.7   1
+```
+
+With every move rehearsed twice behind the loading screen (`after`; `third` is the same build with one): no better, dropped.
+
+```
+low  before  6 runs, first 3.6 s:   440 frames  p50  5.00  p95  8.30  over 14 ms   2  over 16.7   2
+low  before  6 runs, after 3.6 s:  1448 frames  p50  3.70  p95  6.50  over 14 ms   0  over 16.7   0
+low  third   6 runs, first 3.6 s:   411 frames  p50  6.30  p95 10.35  over 14 ms   3  over 16.7   3
+low  third   6 runs, after 3.6 s:  1458 frames  p50  4.20  p95  7.40  over 14 ms   0  over 16.7   0
+low  after   6 runs, first 3.6 s:   395 frames  p50  6.60  p95 11.00  over 14 ms   6  over 16.7   1
+low  after   6 runs, after 3.6 s:  1387 frames  p50  4.50  p95  7.90  over 14 ms   0  over 16.7   0
+high before  6 runs, first 3.6 s:   214 frames  p50  6.70  p95 11.17  over 14 ms   2  over 16.7   1
+high before  6 runs, after 3.6 s:   705 frames  p50  5.50  p95  9.28  over 14 ms   0  over 16.7   0
+high third   6 runs, first 3.6 s:   188 frames  p50  9.75  p95 14.90  over 14 ms  16  over 16.7   3
+high third   6 runs, after 3.6 s:   700 frames  p50  6.30  p95 10.71  over 14 ms   6  over 16.7   0
+high after   6 runs, first 3.6 s:   188 frames  p50  9.60  p95 15.26  over 14 ms  19  over 16.7   5
+high after   6 runs, after 3.6 s:   708 frames  p50  6.20  p95 10.40  over 14 ms   5  over 16.7   1
+```
+
+Vertices a frame in the stepped fight, by second (High): main 62, 73, 55, 64, 71, 51 thousand; 2.0 79, 126, 46, 72, 96, 51.
+In the fullest second Riptide has about 40 of the 126. The profiles (raw/hitch.txz) show no build, load or first paint.
+
+## One layer and two, on other courts
+
+Neon Rooftop and Frostbite Lake, Riptide Wave with Kraken Grasp and Sunfire Pillar with Crystal Cage at once, 48 frames each,
+High and Low: no pixel more than 2 steps of 255 apart (raw/overlap-rows.jsonl, one-layer.png). With Reduce motion neither
+is shown, before or now.
