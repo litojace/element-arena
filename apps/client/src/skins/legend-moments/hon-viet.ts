@@ -1,14 +1,14 @@
 import { collectionScene } from "./scene";
 import type { LegendMoments } from "./moment";
-import { faded, easeOutBack, lanternAt, drumSun } from "../legend-shapes";
+import { easeOutBack, drumSun } from "../legend-shapes";
 
 /**
  * Hồn Việt's landing and victory. Landing: the face of a Đông Sơn bronze
  * drum (its 14-ray sun inside rings) lights up on the ground under the feet,
- * spreads and fades, with a burst of petals. Victory: three paper lanterns
- * rise one after another behind the champion, swaying, as petals fall.
+ * spreads and fades, with a burst of petals. Victory: the pavilion of
+ * the water puppets rises out of its pond (legend-victories/
+ * water-pavilion.ts).
  */
-const WIN_MS = 1800;
 export const HON_VIET: LegendMoments = {
   land: {
     ms: 1200,

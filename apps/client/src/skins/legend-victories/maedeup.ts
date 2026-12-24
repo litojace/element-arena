@@ -19,7 +19,8 @@ import type { DrawnVictory } from "../signature/victory";
  * behind the winner, loop over and under each other and pull tight into a
  * great maedeup, the knot of a norigae, its tassels swinging.
  *
- * Seconds: the loops run by 0.75, tight at 0.85, the tassels drop by 1; it
+ * Seconds: one pair of loops after the other, all run by 0.98, tight at 1.08,
+ * the tassels down by 1.29; it
  * fades from 1.6.
  */
 const LENGTH = 2;
@@ -46,15 +47,24 @@ const loop = (far: Pt, wide: number): Pt[] => {
     return { x: ux * out - uy * across, y: uy * out + ux * across };
   });
 };
-const MID: Pt = { x: 0, y: -66 };
+const MID: Pt = { x: 0, y: -64 };
 const LOOPS: { far: Pt; wide: number; silk: Silk; at: number }[] = [
-  { far: { x: 80, y: -4 }, wide: 21, silk: BLUE, at: 0.02 },
-  { far: { x: -80, y: -4 }, wide: 21, silk: BLUE, at: 0.02 },
-  { far: { x: 55, y: 37 }, wide: 17, silk: YELLOW, at: 0.14 },
-  { far: { x: -55, y: 37 }, wide: 17, silk: YELLOW, at: 0.14 },
-  { far: { x: 56, y: -38 }, wide: 17, silk: RED, at: 0.26 },
-  { far: { x: -56, y: -38 }, wide: 17, silk: RED, at: 0.26 },
-  { far: { x: 0, y: -47 }, wide: 16, silk: GREEN, at: 0.36 },
+  { far: { x: 84, y: -4 }, wide: 17, silk: BLUE, at: 0.08 },
+  { far: { x: -84, y: -4 }, wide: 17, silk: BLUE, at: 0.08 },
+  { far: { x: 55, y: 31 }, wide: 17, silk: YELLOW, at: 0.26 },
+  { far: { x: -55, y: 31 }, wide: 17, silk: YELLOW, at: 0.26 },
+  { far: { x: 56, y: -36 }, wide: 17, silk: RED, at: 0.44 },
+  { far: { x: -56, y: -36 }, wide: 17, silk: RED, at: 0.44 },
+  { far: { x: 0, y: -46 }, wide: 16, silk: GREEN, at: 0.6 },
+];
+
+/** The tassels, where they hang off the loops: each with its length, and when
+ *  it drops. */
+const TASSELS = [
+  { x: -55, y: -24, long: 24, silk: WHITE, at: 0.88 },
+  { x: 55, y: -24, long: 24, silk: WHITE, at: 0.93 },
+  { x: -84, y: -55, long: 25, silk: BLUE, at: 0.98 },
+  { x: 84, y: -55, long: 25, silk: BLUE, at: 1.03 },
 ];
 
 /** A silk cord along `path`: ink, silk, light along its top, and its twist. */
@@ -96,19 +106,16 @@ function cord(
 function tassel(
   g: G,
   s: Stage,
-  x: number,
-  y: number,
-  i: number,
-  silk: Silk,
+  { x, y, long: full, silk, at }: (typeof TASSELS)[number],
   t: number,
 ) {
-  const k = pop(span(t, 0.72 + i * 0.06, 0.98 + i * 0.06));
+  const k = pop(span(t, at, at + 0.26));
   if (k <= 0) return;
   g = faded(g, Math.min(1, k * 2));
-  const a = 0.13 * Math.sin(t * 4.6 + i * 1.3),
+  const a = 0.13 * Math.sin(t * 4.6 + at * 21),
     p = turned(s.at({ x, y }), a, s.u),
     q = turned(p(0, 10), a * 1.7, s.u),
-    long = mix(9, 24, k);
+    long = mix(9, full, k);
   cord(g, { ...s, at: (o) => o }, [p(0, 0), p(0, 8)], 2.6, YELLOW, true);
   solidShape(
     g,
@@ -141,15 +148,15 @@ function tassel(
 }
 export const MAEDEUP: DrawnVictory = {
   length: LENGTH,
-  still: 1.3,
-  reach: { w: 196, h: 116, feet: 8 },
+  still: 1.4,
+  reach: { w: 204, h: 136, feet: 0.73 },
   draw(under, x, y, sc, t, _flat, plain = false) {
     const s = stageAt(x, y, sc),
       g = faded(under, 1 - smoothstep(1.6, LENGTH, t)),
       // Loose while it is tied, then pulled tight with a tug.
-      tight = pop(span(t, 0.68, 0.9)),
-      loose = 1.12 - 0.12 * tight,
-      sway = 1.2 * Math.sin(t * 3.4) * span(t, 0.9, 1.1);
+      tight = pop(span(t, 0.88, 1.08)),
+      loose = 1.03 - 0.03 * tight,
+      sway = 1.2 * Math.sin(t * 3.4) * span(t, 1.08, 1.25);
     contactShadow(g, s, { x: 0, y: 0, w: 60 }, 0.5 * span(t, 0.1, 0.4));
     // The ends run up off the floor to the middle.
     for (const way of [-1, 1]) {
@@ -171,10 +178,10 @@ export const MAEDEUP: DrawnVictory = {
         );
     }
     for (const { far, wide, silk, at } of LOOPS) {
-      const run = easeOut(span(t, at + 0.05, at + 0.42));
+      const run = easeOut(span(t, at, at + 0.38));
       if (run <= 0) continue;
       const line = loop(
-          { x: far.x * loose, y: Math.max(far.y * loose, -47) },
+          { x: far.x * loose, y: Math.max(far.y * loose, -46) },
           wide * loose,
         ),
         path = Array.from({ length: 25 }, (_, i) =>
@@ -185,14 +192,6 @@ export const MAEDEUP: DrawnVictory = {
         }));
       cord(g, s, path, 6.4, silk, plain);
     }
-    for (const [i, [tx, ty, silk]] of (
-      [
-        [-55, -29, YELLOW],
-        [55, -29, YELLOW],
-        [-80, -66, RED],
-        [80, -66, RED],
-      ] as const
-    ).entries())
-      tassel(g, s, tx, ty + (i < 2 ? 2 : 9), i, silk === RED ? BLUE : WHITE, t);
+    for (const hung of TASSELS) tassel(g, s, hung, t);
   },
 };

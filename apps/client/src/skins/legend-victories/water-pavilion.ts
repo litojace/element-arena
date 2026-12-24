@@ -23,7 +23,7 @@ import { drawTeu } from "./teu-puppet";
  * stay whole and the winner stands on dry floor before the water. Lotus and
  * puppet keep close enough for two winners side by side.
  *
- * Seconds: up by 0.6, lanterns lit by 0.76, the puppet out by 0.95; it fades
+ * Seconds: up by 0.5, lanterns lit by 0.75, the puppet out by 1; it fades
  * from 1.6.
  */
 const LENGTH = 2;
@@ -42,8 +42,8 @@ interface Roof {
   eaves: number;
 }
 const ROOFS: Roof[] = [
-  { top: -92, foot: -74, ridge: 42, eaves: 74 },
-  { top: -111, foot: -95, ridge: 20, eaves: 45 },
+  { top: -90, foot: -73, ridge: 34, eaves: 78 },
+  { top: -108, foot: -93, ridge: 16, eaves: 35 },
 ];
 
 /** A tiled roof with upturned corners. */
@@ -229,7 +229,7 @@ function pond(g: G, s: Stage, t: number, on: number, plain: boolean) {
 }
 /** A lotus on its leaf, at the pond's left. */
 function lotus(g: G, s: Stage, t: number) {
-  const up = pop(span(t, 0.5, 0.8));
+  const up = pop(span(t, 0.4, 0.68));
   if (up <= 0) return;
   const c = s.at({ x: -66, y: -4 });
   g.fillStyle(0x1d3a1c).fillEllipse(
@@ -268,20 +268,20 @@ function lotus(g: G, s: Stage, t: number) {
 export const WATER_PAVILION: DrawnVictory = {
   length: LENGTH,
   still: 1.2,
-  reach: { w: 172, h: 116, feet: 8 },
+  reach: { w: 188, h: 120, feet: 0.79 },
   draw(under, x, y, sc, t, _flat, plain = false) {
     const s = stageAt(x, y, sc),
       g = faded(under, 1 - smoothstep(1.6, LENGTH, t)),
       outOfWater = (level: number) => aboveFloor(g, s.at({ x: 0, y: level }).y),
       house = outOfWater(WATERLINE),
-      dy = 96 * (1 - easeOut(span(t, 0.06, 0.6))),
-      on = smoothstep(0.58, 0.76, t);
+      dy = 96 * (1 - easeOut(span(t, 0.02, 0.5))),
+      on = smoothstep(0.55, 0.75, t);
     pond(faded(g, span(t, 0, 0.14)), s, t, on, plain);
     hall(house, s, dy, on, plain);
     for (const way of [-1, 1])
       lantern(house, s, { x: way * 43, y: -71 + dy }, t, on);
     for (const r of ROOFS) roof(house, s, r, dy, plain);
     lotus(g, s, t);
-    drawTeu(outOfWater(-3), s, { x: 66, y: -3 }, t, 0.72);
+    drawTeu(outOfWater(-3), s, { x: 66, y: -3 }, t, 0.56);
   },
 };

@@ -17,8 +17,8 @@ import { faceBox, faceGuard, HEAD_RADIUS } from "./face-guard";
  * pulse chevrons or storm compass, Sunbara's rising dawn or shoulder parrot,
  * Mystowl's star chart or treasure map...), summoned by its ultimate rather
  * than worn all the time, plus idle light on the suit, a movement trail, and
- * a landing and a victory: Nova's hero landing and star fan, the pirates'
- * anchor drop and treasure chest. Epics keep the small glint every Epic has.
+ * a landing and a victory: Nova's hero landing and crest of plates, the
+ * pirates' anchor drop and airship (skins/legend-victories/). Epics keep the small glint every Epic has.
  *
  * Budget: every motif draws on the rig's two existing Graphics layers (no
  * scene objects). With `ambient` off (Low, or past the two-fighter battle

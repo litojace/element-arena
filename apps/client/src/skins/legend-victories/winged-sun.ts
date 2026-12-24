@@ -172,14 +172,14 @@ function sun(g: G, s: Stage, t: number, plain: boolean) {
 export const WINGED_SUN: DrawnVictory = {
   length: LENGTH,
   still: 1.4,
-  reach: { w: 200, h: 116, feet: 8 },
+  reach: { w: 220, h: 154, feet: 0.63 },
   draw(under, x, y, sc, t, flat = WORLD_ART.groundY, plain = false) {
     const s = stageAt(x, y, sc),
       g = faded(under, span(t, 0, 0.12) * (1 - smoothstep(1.6, LENGTH, t)));
     softPool(
       g,
       s,
-      { x: 0, y: 0, w: 150, flat },
+      { x: 0, y: 0, w: 104, flat },
       0xffc23a,
       0.4 * span(t, 0.2, 0.6),
       plain ? 4 : 8,

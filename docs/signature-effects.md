@@ -54,18 +54,20 @@ victory a `DrawnVictory`; add it to `index.ts` and every place that plays one
 ## Legendary skins' own victories
 
 A Legendary skin brings a victory of its own, which plays with the one its
-winner wears. Five are scenes by the rules above, in
+winner wears. All nine are scenes by the rules above, in
 `apps/client/src/skins/legend-victories/`: Stars & Stripes' star-shaped
 fireworks, Wa no Kokoro's willow hanabi, Alma Mexicana's papel picado, Sky
 Pirates' ship out of a bank of cloud and Hua Yun's silk dragon after its pearl
-(the owner's pick, 24 Dec 2026: "Tàu và rồng lụa"). They keep close to the
+(the owner's pick, 24 Dec 2026: "Tàu và rồng lụa"); Hồn Việt's water-puppet
+pavilion with chú Tễu and a lotus, Sun Dynasty's winged sun, Nova Vanguard's
+crest of armour plates and Arirang's maedeup knot (the same day: "Hồn Việt B,
+còn lại A"). They keep close to the
 fighter, under its name and health bar (`CEILING`), where main's drew up to two
 thirds of a frame behind the bar until 24 Dec 2026, and leave the front of the
-winner's own ring and Aura uncovered (`tests/unit/legend-victories.test.ts`). The other collections' are in
-`skins/legend-moments/`, a file a collection, with every collection's landing.
-With Reduce motion each landing and these five victories show still and fade, as
-worn pieces do, in a fight and on the Plaza (`skins/still-skin-piece.ts`); the
-other victories don't yet: theirs come with their new drawings.
+winner's own ring and Aura uncovered (`tests/unit/legend-victories.test.ts`). The landings are in
+`skins/legend-moments/`, a file a collection.
+With Reduce motion each landing and victory shows still and fades, as
+worn pieces do, in a fight and on the Plaza (`skins/still-skin-piece.ts`).
 
 ## The Mythicals' own
 

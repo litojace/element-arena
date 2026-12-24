@@ -14,9 +14,9 @@ Six collections add 108 champion skins: three Rare and three Epic for each of th
 | Stars & Stripes    | Legendary / 5,500   | An American figure per champion in full costume with glowing pieces; a Walk-of-Fame landing, a fireworks victory, a motif per champion and a star trail                                                                                                                                                  |
 | Neon Campus        | Epic / 3,500        | A school club per champion with its kit; something on it lights up, a confetti dash trail                                                                                                                                                                                                                |
 | Hero Squad         | Epic / 3,500        | An original hero per champion with its own powers on show; a glowing chest emblem, lit gear, a star dash trail                                                                                                                                                                                           |
-| Hồn Việt           | Legendary / 5,500   | A figure of Vietnamese heritage per champion in full costume with props of its story; glowing embroidery and lanterns, a drum landing, a lantern victory, a motif per champion and a petal trail                                                                                                         |
+| Hồn Việt           | Legendary / 5,500   | A figure of Vietnamese heritage per champion in full costume with props of its story; glowing embroidery and lanterns, a drum landing, a water-puppet pavilion with chú Tễu for its victory, a motif per champion and a petal trail                                                                                                         |
 | Wa no Kokoro       | Legendary / 5,500   | A figure of Japanese heritage per champion in full costume with props of its story; glowing lanterns, bells and embroidery, a lantern-ring landing, a hanabi victory, a motif per champion and a sakura trail                                                                                            |
-| Arirang            | Legendary / 5,500   | A figure of Korean heritage per champion in hanbok with props of its story; a glowing norigae, lanterns and props, a bojagi landing, a sangmo-ribbon victory, a motif per champion and a five-colour trail                                                                                               |
+| Arirang            | Legendary / 5,500   | A figure of Korean heritage per champion in hanbok with props of its story; a glowing norigae, lanterns and props, a bojagi landing, a maedeup knot for its victory, a motif per champion and a five-colour trail                                                                                               |
 | Hua Yun            | Legendary / 5,500   | A figure of Chinese heritage per champion in full costume with props of its story; a glowing Chinese knot, lanterns and props, a paper-cut landing, a silk-dragon victory, a motif per champion and a red-and-gold trail                                                                                 |
 | Alma Mexicana      | Legendary / 5,500   | A figure of Mexican heritage per champion in full costume with props of its story; glowing embroidery, papel picado and marigolds, a marigold landing, a papel-picado victory, a motif per champion and a marigold trail                                                                                 |
 | Rainy Day          | Rare / 1,500        | A raincoat per champion and its own way of keeping dry (sou'wester, bucket hat, frog hat, duck cap, an umbrella worn as a hat or resting on the shoulder, a lotus leaf, a toadstool); nothing lit, a raindrop dash trail                                                                                 |
@@ -221,7 +221,7 @@ glow (`VANGUARD_LOOK`) colours its trail, skills and signature. Crests that
 are part of the champion stay (Cindrake, Lumoth, Halcyra, Glacelle,
 Pangrove), and champions keep their own weapons. On top of its signature
 effect, each suit has its own hero landing (a column of its light behind it, a ground ring, motes of
-its motif) and victory (a fan of stars behind its head); both summon its
+its motif) and victory (armour plates lock into a crest behind it); both summon its
 motif. Epics have neither. Legendary has no Mythic Trial or Awakening.
 Migration `20261118100000_legendary_skins_and_skin_sets.sql` allows the
 rarity and moves the 18 suits to it; owners keep theirs.
@@ -311,8 +311,9 @@ pieces below). The signature effects (`epic-signature-fx.ts`, table `viet`):
 - Landing: the face of a Đông Sơn bronze drum (its 14-ray sun inside rings)
   lights up under the feet, spreads and fades, with a burst of mai and đào
   petals behind.
-- Victory: three paper lanterns rise one after another behind the champion,
-  swaying, as petals fall.
+- Victory: the pavilion of the water puppets (thủy đình) rises out of its
+  pond behind the champion, its lanterns light, a lotus opens and chú Tễu
+  pops up to wave.
 - Ultimate: the champion's own motif pops in for 1.9 s (star lanterns
   circling, Thánh Gióng's bamboo, floating lotus lamps, a Vovinam lotus
   ring, a string of Hội An lanterns, a spinning nón quai thao, the returned
@@ -423,8 +424,8 @@ gold and a tassel.
 
 Signature effects (`epic-signature-fx.ts`, table `han`, and its entry in
 `HERITAGE`): a landing on a bojagi (a patchwork wrapping cloth in the five
-colours) that unfolds under the feet; a victory of three white sangmo
-ribbons whirling up behind, with confetti in the five colours; a trail of
+colours) that unfolds under the feet; a victory of silk cords tied into a
+great maedeup knot, its tassels swinging; a trail of
 five-colour confetti; aura marks as blue, red and yellow squares; and a
 motif per champion on the ultimate (a sangmo ribbon, peonies, a float on a
 ripple, a board break, silk lanterns, an ink stroke, a stone tower,

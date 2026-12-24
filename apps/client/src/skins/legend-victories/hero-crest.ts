@@ -35,7 +35,7 @@ const BLADES: { root: [Pt, Pt]; tip: [Pt, Pt] }[] = [
       { x: 16, y: -57 },
     ],
     tip: [
-      { x: 45, y: -111 },
+      { x: 45, y: -107 },
       { x: 54, y: -97 },
     ],
   },
@@ -70,8 +70,8 @@ const BLADES: { root: [Pt, Pt]; tip: [Pt, Pt] }[] = [
     ],
   },
 ];
-/** How far out each plate starts, along its own line. */
-const FROM = 30;
+/** How far out each plate starts. */
+const FROM = 22;
 
 function blade(
   g: G,
@@ -85,13 +85,9 @@ function blade(
     k = pop(span(t, start, start + 0.26));
   if (k <= 0) return;
   const { root, tip } = BLADES[i],
-    // It slides in from outside, along its own line, and locks with a pop.
-    long = Math.hypot(tip[0].x - root[0].x, tip[0].y - root[0].y),
-    off = {
-      x: ((tip[0].x - root[0].x) / long) * FROM * (1 - k),
-      y: ((tip[0].y - root[0].y) / long) * FROM * 0.4 * (1 - k),
-    },
-    at = (p: Pt) => s.at({ x: way * (p.x + off.x), y: p.y + off.y }),
+    // It slides in from outside and locks with a pop.
+    off = FROM * (1 - k),
+    at = (p: Pt) => s.at({ x: way * (p.x + off), y: p.y }),
     on = (u: number, v: number): Pt => {
       const a = {
           x: mix(root[0].x, tip[0].x, u),
@@ -150,7 +146,7 @@ function blade(
 function core(g: G, s: Stage, t: number) {
   const k = pop(span(t, 0, 0.28));
   if (k <= 0) return;
-  const c = { x: 0, y: -92 },
+  const c = { x: 0, y: -89 },
     ring = (r: number, n: number, turn = 0, dent = 1): Pt[] =>
       Array.from({ length: n }, (_, i) => {
         const a = (i / n) * TAU - Math.PI / 2 + turn,
@@ -207,14 +203,14 @@ function chips(g: G, s: Stage, t: number) {
 export const HERO_CREST: DrawnVictory = {
   length: LENGTH,
   still: 1.2,
-  reach: { w: 190, h: 116, feet: 8 },
+  reach: { w: 220, h: 154, feet: 0.65 },
   draw(under, x, y, sc, t, flat = WORLD_ART.groundY, plain = false) {
     const s = stageAt(x, y, sc),
       g = faded(under, 1 - smoothstep(1.6, LENGTH, t));
     softPool(
       g,
       s,
-      { x: 0, y: 0, w: 130, flat },
+      { x: 0, y: 0, w: 96, flat },
       LIGHT.base,
       0.4 * smoothstep(0.65, 0.95, t),
       plain ? 4 : 8,

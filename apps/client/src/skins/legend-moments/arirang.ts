@@ -1,12 +1,12 @@
 import { collectionScene } from "./scene";
 import type { LegendMoments } from "./moment";
-import { dot, curve, easeOutBack, OBANG } from "../legend-shapes";
+import { easeOutBack, OBANG } from "../legend-shapes";
 import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
 
 /**
  * Arirang's landing and victory. Landing: a bojagi (patchwork wrapping
- * cloth) unfolds on the ground. Victory: white sangmo ribbons whirl behind,
- * with confetti in the five colours.
+ * cloth) unfolds on the ground. Victory: silk cords tie a great maedeup
+ * knot behind the champion (legend-victories/maedeup.ts).
  */
 export const ARIRANG: LegendMoments = {
   land: {
