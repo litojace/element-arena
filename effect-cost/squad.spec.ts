@@ -153,7 +153,7 @@ for (const name of (process.env.ONLY ?? "voltkit,auralynx").split(","))
         a = new m.Arena("PVP123", "ffa"); a.serial = w.__arena?.serial ?? 0;
         heroes.forEach((c, i) => a.add(i ? `p${i + 1}` : "me", `Player ${i + 1}`, c));
         a.players.forEach((p: any, i: number) => m.dressUp(p, i));
-        a.start(); a.phase = "playing"; a.deadline = a.time + 1e6;
+        a.start(); a.phase = "countdown"; a.deadline = a.time + 1e6;
       });
       a.players.forEach((p: any, i: number) => { p.x = 650 + (i % 2) * 300; p.y = 380 + Math.floor(i / 2) * 160; });
       w.__arena = a; w.__run = false; let tick = 0;
@@ -182,7 +182,7 @@ for (const name of (process.env.ONLY ?? "voltkit,auralynx").split(","))
     for (let i = 0; i < 4; i++) { await step(page, 8); await page.waitForTimeout(700); }
     await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
     await step(page, 30);
-    await page.evaluate(() => void ((window as any).__run = true));
+    await page.evaluate(() => { const w = window as any; const r = w.__battle.scene.getScene("arena").rehearsal; if (r && (r.waiting.length || r.on || !r.frames)) throw new Error("squad: the rehearsal is not over"); w.__run = true; w.__arena.phase = "playing"; });
     if (process.env.CUTS) await page.evaluate(async ([root, kind]) => {
       // Each sampled frame painted with round shapes cut as a fan, and as round-cut.ts cuts them.
       const w = window as any, g = w.__battle, r = g.renderer, gl = r.gl;
