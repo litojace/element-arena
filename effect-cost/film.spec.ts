@@ -12,6 +12,7 @@ for (const id of Object.keys(CHARACTERS) as CharacterId[]) {
     test.setTimeout(3_000_000);
     const b2 = new Proxy(browser, { get: (t: any, k) => k === "newContext" ? async (o: any) => {
       const c = await t.newContext(o);
+      await c.addInitScript((cuts) => void ((window as any).__artCuts = cuts), process.env.ART ?? "");
       await c.addInitScript(() => {
         const w = window as any;
         w.__now ??= performance.now.bind(performance);
