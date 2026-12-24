@@ -435,9 +435,9 @@ export const STORY_FRAMES = {
   c2: storyFrame(
     "pearlwater-frame",
     "Pearlwater frame",
-    "Wet reef stone, three pearls and a tea bell that bosses the tide around, from Pearlwater Shallows",
+    "A seaside tea house: striped awning, dock out front, rowboat parked on the roof (don't ask), from Pearlwater Shallows",
     "#4fd6c8",
-    "#fff6fb",
+    "#f0705c",
   ),
   c3: storyFrame(
     "inkwell-frame",
@@ -456,21 +456,21 @@ export const STORY_FRAMES = {
   c5: storyFrame(
     "promenade-frame",
     "Promenade frame",
-    "Cut glass, gold seams and a tiny rainbow with one gray band, from Prism Promenade",
+    "White marble, golden bulbs and Prismell strolling over the top, shades on, from Prism Promenade",
     "#ffe27a",
-    "#a5d8f6",
+    "#c6a5ff",
   ),
   c6: storyFrame(
     "candlewax-frame",
     "Candlewax frame",
-    "Black basalt, warm wax and one small flame that won't quit, from Candlewax Peaks",
+    "Black basalt, warm wax dripping right off the edge and one small flame that won't quit, from Candlewax Peaks",
     "#ff8a4f",
     "#ffdca6",
   ),
   c7: storyFrame(
     "coilworks-frame",
     "Coilworks frame",
-    "Copper coils on riveted steel, one half yellow, one half blue, plaited on top, from Coilworks",
+    "Tram track all the way round, a red tram on top, one blue lamp and one yellow that never agree, from Coilworks",
     "#ffd65b",
     "#5cc4ff",
   ),

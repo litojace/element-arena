@@ -53,14 +53,14 @@ database (`STORY_FRAMES` in `journey.ts`, `KEEPER_TITLES` in
 `20261222160000_story_chapter_prizes.sql`), and nothing pays them until a
 chapter's own file names them:
 
-| Chapter | Frame              | What it is                                                                    | Title             |
-| ------- | ------------------ | ----------------------------------------------------------------------------- | ----------------- |
-| 2       | Pearlwater frame   | Wet reef stone, three pearls in shells, the sea at its foot, a brass tea bell | Tidelotl's Bestie |
-| 3       | Inkwell frame      | Black lacquer and gold, a crescent tail, a copy peeking over, a lit lantern   | Inkpurr's Bestie  |
-| 4       | Dozy Heights frame | Dusk cloud, eight nightcap stars, a gilded crescent asleep on top             | Snoozaku's Bestie |
-| 5       | Promenade frame    | Cut glass with gold seams, a glass sunburst, a rainbow with one gray band     | Prismell's Bestie |
-| 6       | Candlewax frame    | Black basalt with embers in its joints, wax run down it, a leaning flame      | Lumiwick's Bestie |
-| 7       | Coilworks frame    | Copper coils on riveted steel, a yellow charge and a blue, plaited on top     | The Twins' Bestie |
+| Chapter | Frame              | What it is                                                                  | Title             |
+| ------- | ------------------ | --------------------------------------------------------------------------- | ----------------- |
+| 2       | Pearlwater frame   | The dock's tea house: striped awning, mint boards, a rowboat on the roof    | Tidelotl's Bestie |
+| 3       | Inkwell frame      | Black lacquer and gold, a crescent tail, a copy peeking over, a lit lantern | Inkpurr's Bestie  |
+| 4       | Dozy Heights frame | Dusk cloud, eight nightcap stars, a gilded crescent asleep on top           | Snoozaku's Bestie |
+| 5       | Promenade frame    | Marble edged in gold, bulbs, Prismell out for a stroll in sunglasses        | Prismell's Bestie |
+| 6       | Candlewax frame    | Black basalt split by embers, wax hanging past the rim, a leaning flame     | Lumiwick's Bestie |
+| 7       | Coilworks frame    | A loop of tram track, the red tram on it, a blue lamp and a yellow one      | The Twins' Bestie |
 
 A new chapter's frame is one file in `scripts/story-frames/` and one entry
 in its `index.mjs`, then

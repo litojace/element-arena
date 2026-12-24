@@ -1,148 +1,171 @@
 // The Coilworks frame (chapter 7, the Storm Twins': docs/story/chapter-7.md):
-// copper wire wound round riveted steel, the left half carrying Fizz's
-// yellow charge and the right half Crackle's blue, the two meeting on top in
-// a small plait.
+// a loop of track with the town's red tram riding round it, and a street
+// lamp each side, one in each twin's color. No copper coil: that is the
+// Twins' raid frame.
 import {
   INK,
   P,
   arc,
-  arcBlock,
   bandBase,
+  bandShade,
+  clipped,
   f,
   inked,
   line,
+  placed,
   pt,
   svg,
 } from "./kit.mjs";
 
-/** Steel, copper, and the two charges (yellow is storm-twins.color). */
+/** Track, tram, lamps (Fizz's yellow is storm-twins.color). */
 const C = {
-  steel: "#8e9ab0",
-  steelDeep: "#566078",
-  steelLit: "#d5ddea",
-  copper: "#d98146",
-  copperDeep: "#8a431f",
-  copperLit: "#ffc896",
-  yellow: "#ffd65b",
-  yellowLit: "#fff6cf",
+  ballast: "#7d7694",
+  sleeper: "#b87a4c",
+  sleeperDeep: "#74452a",
+  sleeperLit: "#e8b884",
+  rail: "#c6cfe2",
+  iron: "#58607a",
+  ironLit: "#9aa4bd",
+  wheel: "#3b3b52",
+  red: "#d8453d",
+  redDeep: "#8f2430",
+  cream: "#ffeecb",
+  creamLit: "#fff6dd",
+  roof: "#6f7f9d",
+  roofLit: "#b9c6de",
+  window: "#ffc75a",
+  windowLit: "#fff2b8",
+  hazard: "#ffcf4a",
+  hazardLit: "#fff3c0",
+  hazardInk: "#2b2438",
   blue: "#5cc4ff",
   blueLit: "#dff6ff",
+  yellow: "#ffd65b",
+  yellowLit: "#fff6cf",
 };
+/** The rails: their middles, and the top of the outer one, which wheels touch. */
+const RAILS = [53, 58.4];
+const RAIL_TOP = RAILS[1] + 0.75;
 
-/** A steel plate of the band with a rivet at each end. */
-function plate(a0, a1) {
-  let b = inked(arcBlock(a0 + 0.6, a1 - 0.6, 50.8, 59.2), C.steel);
-  b += line(arc(a0 + 2.4, a1 - 2.4, 57.6), C.steelLit, 1.2);
-  b += line(arc(a0 + 2.4, a1 - 2.4, 51.9), C.steelDeep, 1.2);
-  for (const a of [a0 + 4, a1 - 4]) {
-    const [x, y] = pt(54.8, a);
-    b += `<circle cx='${x}' cy='${y}' r='1.5' fill='${C.steelLit}' stroke='${INK}' stroke-width='.8'/>`;
-  }
-  return b;
-}
-
-/** A coil: turns of copper wound round the band, side by side. */
-function coil(mid, turns) {
-  const step = 3.5;
-  const from = mid - ((turns - 1) * step) / 2;
-  const turn = (i) => {
-    const a = from + i * step;
-    return `M${P(pt(49.7, a - 1.3))}L${P(pt(61.4, a + 1.3))}`;
-  };
+function sleepers() {
+  const COUNT = 24;
   let b = "";
-  for (let i = 0; i < turns; i++) b += line(turn(i), INK, 4.8);
-  for (let i = 0; i < turns; i++) {
-    const a = from + i * step;
-    b += line(turn(i), C.copperDeep, 2.9);
-    b += line(turn(i), C.copper, 2);
-    b += line(
-      `M${P(pt(56.6, a + 0.2))}L${P(pt(59.8, a + 1))}`,
-      C.copperLit,
-      1.1,
-    );
+  for (let i = 0; i < COUNT; i++) {
+    const a = (i * 360) / COUNT - 82.5;
+    const wood = `M${P(pt(50.8, a - 3.2), pt(63.4, a - 3), pt(63.4, a + 3), pt(50.8, a + 3.2))}Z`;
+    b +=
+      inked(wood, C.sleeper, 1.2) +
+      `<path d='M${P(pt(51.4, a + 0.8), pt(62.8, a + 0.8), pt(62.8, a + 2.4), pt(51.4, a + 2.6))}Z' fill='${C.sleeperDeep}' opacity='.7'/>` +
+      line(`M${P(pt(52, a - 1.8))}L${P(pt(62.2, a - 1.7))}`, C.sleeperLit, 0.8);
   }
   return b;
 }
 
-/** A charge jumping along the band between two coils. */
-function spark(a0, a1, colour, lit) {
-  const n = 4;
-  const pts = Array.from({ length: n + 1 }, (_, i) =>
-    pt(i === 0 || i === n ? 56 : i % 2 ? 60.8 : 53, a0 + ((a1 - a0) * i) / n),
+const rail = (r) =>
+  `<circle r='${r}' fill='none' stroke='${INK}' stroke-width='3'/>` +
+  `<circle r='${r}' fill='none' stroke='${C.rail}' stroke-width='1.5'/>` +
+  line(arc(180, 300, r + 0.4), "#fff", 0.8);
+
+/** A street lamp leaning out over the track; `side` -1 left, 1 right. */
+function lamp(side, colour, lit) {
+  const [x, y] = [side * 56.6, -52.4];
+  const post = `M${side * 43} -36L${side * 46.6} -53Q${side * 48.4} -63 ${side * 55.6} -60.4`;
+  const glow = `glow${side < 0 ? "Left" : "Right"}`;
+  return (
+    line(post, INK, 5) +
+    line(post, C.iron, 2.6) +
+    line(post, C.ironLit, 0.8) +
+    `<defs><radialGradient id='${glow}'><stop offset='.4' stop-color='${colour}' stop-opacity='.8'/><stop offset='1' stop-color='${colour}' stop-opacity='0'/></radialGradient></defs>` +
+    `<circle cx='${x}' cy='${y}' r='10.4' fill='url(#${glow})'/>` +
+    `<circle cx='${x}' cy='${y}' r='5.2' fill='${colour}' stroke='${INK}' stroke-width='1.4'/>` +
+    `<circle cx='${f(x - 1.4)}' cy='${f(y + 0.4)}' r='1.8' fill='${lit}'/>` +
+    inked(
+      `M${f(x - 6.2)} ${f(y - 2.4)}Q${x} ${f(y - 11.6)} ${f(x + 6.2)} ${f(y - 2.4)}Z`,
+      C.iron,
+      1.3,
+    ) +
+    line(
+      `M${f(x - 3.4)} ${f(y - 4.6)}Q${f(x - 2)} ${f(y - 6.4)} ${x} ${f(y - 6.6)}`,
+      C.ironLit,
+      0.9,
+    )
   );
-  const d = `M${P(...pts)}`;
-  return line(d, INK, 4.2) + line(d, colour, 2.4) + line(d, lit, 0.9);
+}
+
+/** The striped buffer at the foot of the loop. */
+function buffer() {
+  const box = "M-11.3 -5.9H11.3V5.9H-11.3Z";
+  return (
+    inked("M-12 -6.6H12V6.6H-12Z", C.hazard, 1.5) +
+    clipped(
+      "buffer",
+      box,
+      [-14, -6, 2, 10]
+        .map(
+          (x) =>
+            `<path d='M${x} 7L${x + 8} -7H${x + 12}L${x + 4} 7Z' fill='${C.hazardInk}'/>`,
+        )
+        .join("") + `<path d='M-12 3H12V7H-12Z' fill='#000' opacity='.25'/>`,
+    ) +
+    line("M-10 -5H10", C.hazardLit, 1)
+  );
 }
 
 export function coilworksRing() {
-  let b = bandBase(C.steelDeep);
-  for (let a = -90; a < 270; a += 30) b += plate(a, a + 30);
-  for (const s of [-1, 1]) {
-    // Angles measured from the top, down each side.
-    const at = (deg) => -90 + s * deg;
-    const [colour, lit] = s < 0 ? [C.yellow, C.yellowLit] : [C.blue, C.blueLit];
-    b += line(
-      arc(Math.min(at(6), at(172)), Math.max(at(6), at(172)), 60.6),
-      INK,
-      2.8,
-    );
-    b += line(
-      arc(Math.min(at(6), at(172)), Math.max(at(6), at(172)), 60.6),
-      colour,
-      1.3,
-    );
-    b +=
-      spark(at(58), at(82), colour, lit) + spark(at(118), at(142), colour, lit);
-    for (const [deg, turns] of [
-      [42, 6],
-      [100, 7],
-      [158, 6],
-    ])
-      b += coil(at(deg), turns);
-  }
-  return svg(b);
+  return svg(
+    lamp(-1, C.blue, C.blueLit) +
+      lamp(1, C.yellow, C.yellowLit) +
+      bandBase(C.ballast) +
+      sleepers() +
+      RAILS.map(rail).join("") +
+      bandShade(0.42) +
+      placed(0, 56, buffer()),
+  );
 }
 
-/**
- * The plait: the yellow wire over the blue, then under it, tied in copper,
- * each end flying off as a bolt.
- */
+/** A wheel `x` along the tram, standing on the outer rail. */
+function wheel(x) {
+  const r = 3;
+  const y = f(-Math.sqrt((RAIL_TOP + r) ** 2 - x ** 2));
+  return (
+    `<circle cx='${x}' cy='${y}' r='${r}' fill='${C.wheel}' stroke='${INK}' stroke-width='1.2'/>` +
+    `<circle cx='${x}' cy='${y}' r='1.1' fill='${C.rail}'/>`
+  );
+}
+
+/** The tram: its pole up to the wire, lit windows, red below, cream above. */
 export function coilworksCrest() {
-  const CROSSINGS = 2;
-  const FOOT = 13;
-  const TIE = -9;
-  const wireOf = (s) => (s < 0 ? [C.yellow, C.yellowLit] : [C.blue, C.blueLit]);
-  const draw = (d, s, ink = 8.4) => {
-    const [colour, lit] = wireOf(s);
-    return line(d, INK, ink) + line(d, colour, 5.8) + line(d, lit, 1.6);
-  };
-  /** Where strand `s` is at `t` (0 the foot, 1 the tie). */
-  const at = (t, s) => [
-    f(s * 5.6 * Math.cos(t * Math.PI * CROSSINGS)),
-    f(FOOT + (TIE - FOOT) * t),
-  ];
-  const strand = (s, from, to) =>
-    `M${P(...Array.from({ length: 9 }, (_, i) => at(from + ((to - from) * i) / 8, s)))}`;
-  // The feet, from each half of the ring.
-  // Dark behind the plait, so its gaps are clean.
-  let b = `<path d='M-8 -8H8L8.4 12H-8.4Z' fill='${INK}'/>`;
-  for (const s of [-1, 1])
-    b += draw(`M${s * 20} 18C${s * 14} 11 ${s * 10} 18 ${s * 5.6} ${FOOT}`, s);
-  // One crossing at a time: the strand in front is drawn second.
-  for (let k = 0; k < CROSSINGS; k++) {
-    const [from, to] = [k / CROSSINGS, (k + 1) / CROSSINGS];
-    const front = k % 2 ? 1 : -1;
+  const body = "M-24 -73H24V-64.2Q24 -62.2 22 -62.2H-22Q-24 -62.2 -24 -64.2Z";
+  const pole = "M4 -76L17.4 -78.4";
+  let b =
+    line(pole, INK, 3) +
+    line(pole, C.rail, 1.3) +
+    `<circle cx='17.8' cy='-78.2' r='1.3' fill='${C.yellow}' stroke='${INK}' stroke-width='.8'/>`;
+  // The frame under the floor, that carries the wheels.
+  b += inked("M-20 -64H20L18.6 -60.6H-18.6Z", C.wheel, 1.2);
+  b += [-16.4, -9.4, 9.4, 16.4].map(wheel).join("");
+  b +=
+    inked(body, C.cream, 1.5) +
+    clipped(
+      "tram",
+      body,
+      `<path d='M-24 -67.4H24V-62H-24Z' fill='${C.red}'/>` +
+        `<path d='M-24 -64.4H24V-62H-24Z' fill='${C.redDeep}'/>` +
+        `<path d='M18 -73H24V-62H18Z' fill='#3a1230' opacity='.22'/>`,
+    ) +
+    line("M-23 -67.4H23", C.creamLit, 0.9);
+  for (const x of [-20.4, -9.8, -4, 1.8, 14])
     b +=
-      draw(strand(-front, from, to), -front) +
-      draw(strand(front, from, to), front, 10);
-  }
-  for (const s of [-1, 1])
-    b += inked(
-      `M${s * 1} -11L${s * 9} -17L${s * 6.6} -20L${s * 18} -28L${s * 14} -20.4L${s * 17} -17.6L${s * 7} -9Z`,
-      wireOf(s)[0],
-      1.6,
-    );
-  b += inked("M-9.4 -12.4H9.4V-5.4H-9.4Z", C.copper, 1.6);
-  b += line("M-7 -10.6H6.6", C.copperLit, 1.3);
-  return svg(b, "-30 -30 60 52");
+      inked(`M${x} -71.8H${f(x + 4.4)}V-68H${x}Z`, C.window, 1) +
+      line(`M${f(x + 0.9)} -70.9V-69.2`, C.windowLit, 1);
+  for (const x of [-15, 7.6])
+    b +=
+      inked(`M${x} -72H${f(x + 4.6)}V-62.6H${x}Z`, C.redDeep, 1.1) +
+      `<path d='M${f(x + 0.9)} -71H${f(x + 2)}V-65.4H${f(x + 0.9)}ZM${f(x + 2.7)} -71H${f(x + 3.8)}V-65.4H${f(x + 2.7)}Z' fill='${C.window}'/>`;
+  b +=
+    inked("M-26 -72.2Q-25 -76.8 -18 -76.8H18Q25 -76.8 26 -72.2Z", C.roof, 1.5) +
+    line("M-21 -75.2H12", C.roofLit, 1.3);
+  for (const x of [-22, 22])
+    b += `<circle cx='${x}' cy='-65.2' r='1.8' fill='${C.windowLit}' stroke='${INK}' stroke-width='.9'/>`;
+  return svg(b, "-28 -80 56 30");
 }

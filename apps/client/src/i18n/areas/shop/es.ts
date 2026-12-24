@@ -1281,7 +1281,7 @@ const lines: Lines<typeof shop> = {
     "Piedras encajadas, rollos de lana y tres cristales de ámbar del Valle Lanapiedra. Solo el modo Historia lo regala",
   "shop.reward.pearlwater-frame": "Marco Aguaperla",
   "shop.reward.pearlwater-frame.text":
-    "Piedra de arrecife mojada, tres perlas y una campana del té que manda sobre la marea, de los Bajíos Aguaperla. Solo el modo Historia lo regala",
+    "Una casa de té junto al mar: toldo a rayas, muelle en la puerta y un bote aparcado en el tejado (no preguntes), de los Bajíos Aguaperla. Solo el modo Historia lo regala",
   "shop.reward.inkwell-frame": "Marco Tintero",
   "shop.reward.inkwell-frame.text":
     "Laca negra, un farolillo encendido y una cola que no es tuya, de los Jardines del Tintero. Solo el modo Historia lo regala",
@@ -1290,13 +1290,13 @@ const lines: Lines<typeof shop> = {
     "Nube de atardecer, ocho estrellas de gorro de dormir y una luna que pospuso la alarma, de las Alturas Modorras. Solo el modo Historia lo regala",
   "shop.reward.promenade-frame": "Marco Paseo Prisma",
   "shop.reward.promenade-frame.text":
-    "Cristal tallado, costuras de oro y un arcoíris mini con una banda gris, del Paseo Prisma. Solo el modo Historia lo regala",
+    "Mármol blanco, bombillas doradas y Prismell de paseo por lo alto, con gafas de sol, del Paseo Prisma. Solo el modo Historia lo regala",
   "shop.reward.candlewax-frame": "Marco Picos de Cera",
   "shop.reward.candlewax-frame.text":
-    "Basalto negro, cera tibia y una llamita que no se rinde, de los Picos de Cera. Solo el modo Historia lo regala",
+    "Basalto negro, cera tibia que gotea por fuera del borde y una llamita que no se rinde, de los Picos de Cera. Solo el modo Historia lo regala",
   "shop.reward.coilworks-frame": "Marco Taller de Bobinas",
   "shop.reward.coilworks-frame.text":
-    "Bobinas de cobre sobre acero remachado, mitad amarilla, mitad azul, trenzadas arriba, del Taller de Bobinas. Solo el modo Historia lo regala",
+    "Vías en redondo, un tranvía rojo arriba y dos farolas, azul y amarilla, que nunca se ponen de acuerdo, del Taller de Bobinas. Solo el modo Historia lo regala",
   "shop.reward.trails-end-entrance": "Entrada Fin del Sendero",
   "shop.reward.trails-end-entrance.text":
     "Una roca cae de golpe, se abre llena de lana esponjosa y suelta chispas de ámbar. Todas las estrellas del Valle Lanapiedra, y se nota",

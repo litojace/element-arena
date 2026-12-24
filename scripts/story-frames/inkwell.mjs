@@ -42,15 +42,17 @@ function tail() {
     const root = Math.max(0, 1 - t / 0.2);
     // The last fifth lifts off the ring and curls outward.
     const lift = Math.max(0, (t - 0.74) / 0.26);
-    const w =
+    const thick =
       1.6 +
       4.6 *
         Math.sin(Math.PI * Math.min(1, Math.max(t, 0.2) * 0.92 + 0.06)) ** 0.8;
+    // It ends in a soft point: a thick end reads as a cut one.
+    const w = thick * (1 - 0.8 * Math.max(0, (t - 0.84) / 0.16) ** 1.8);
     spine.push({ a, r: 56.4 - 12.5 * root ** 1.7 + 7.6 * lift ** 1.6, w });
   }
   const out = spine.map(({ a, r, w }) => pt(r + w, a));
   const inside = spine.map(({ a, r, w }) => pt(r - w, a)).reverse();
-  const tip = pt(65.4, 3.4);
+  const tip = pt(64.6, 6.9);
   const shade = spine.map(({ a, r, w }) => pt(r + w * 0.2, a));
   const band = (from, to) => {
     const s = spine.slice(from, to);
