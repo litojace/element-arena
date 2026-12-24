@@ -668,6 +668,65 @@ test("Play again asks for the same stage, after leaving its room", async ({
   await page.close();
 });
 
+// "Stars saved" says leaving is safe. Beside the goals, a chest's card pushed
+// it under the sheet's end on a small phone (24 Dec 2026): it stands under
+// the goals, in sight, and nothing on that side moves as it changes.
+for (const lang of ["en", "vi", "es", "zh-Hans", "ja", "ko"] as const)
+  test(`"stars saved" stays in sight under the goals (${lang})`, async ({
+    browser,
+  }, info) => {
+    const page = await browser.newPage({
+      viewport: { width: 667, height: 375 },
+    });
+    const errors = await openStage(page, SIZES[0]!, lang, "c1-t2", "ffa");
+    await push(page, `s.phase = "finished"; s.winner = "me";`);
+    await settle(page);
+    /** Where the left side's parts stand, and whether the line is in sight. */
+    const places = () =>
+      page.evaluate(() => {
+        const sheet = document.querySelector("#arena-overlay .story-sheet")!;
+        const box = (s: string) =>
+          sheet.querySelector(s)!.getBoundingClientRect();
+        const view = box(".panel-scroll"),
+          save = box(".story-save"),
+          goals = box(".story-goals"),
+          stars = box(".story-stars");
+        return {
+          // (To a tenth of a pixel: an edge is rounded to a 64th.)
+          tops: [stars.top, goals.top, save.top].map((n) => n.toFixed(1)),
+          middles: [stars, save].map((b) => (b.left + b.width / 2).toFixed(1)),
+          under: save.top >= goals.bottom,
+          inSight: save.bottom <= view.bottom && save.top >= view.top,
+        };
+      });
+    const saving = await places();
+    expect(saving).toMatchObject({ under: true, inSight: true });
+    await tell(page, {
+      stageId: "c1-t2",
+      encore: false,
+      status: "saved",
+      stars: 0b111,
+      seconds: 61,
+      recorded: {
+        stars: 0b111,
+        added: 0b111,
+        encore: false,
+        paid: [
+          payoutOf(stageRef("c1-t2"), FOUR_PRIZES),
+          payoutOf("chest:c1:6", { coins: 60 }),
+          payoutOf("chest:c1:12", { coins: 120 }),
+        ],
+      },
+    });
+    await expect(page.locator(".story-save.is-saved")).toHaveCount(1);
+    await settle(page);
+    await snap(page, info, `story-results-saved-line-${lang}`);
+    expect(await places()).toEqual(saving);
+    expect(await layoutProblems(page, { phone: true })).toEqual([]);
+    expect(errors).toEqual([]);
+    await page.close();
+  });
+
 // A star chest this win opened gets its own card and beat after the stars
 // (chest-reveal.ts; docs/story-rewards.md): its card fades up, the closed
 // chest fades into the open one, its prizes come in; nothing blinks, and
