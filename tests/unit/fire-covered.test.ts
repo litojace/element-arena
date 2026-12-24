@@ -10,13 +10,18 @@ import { rounded, thinned } from "../../apps/client/src/ultimate-fx/rounded";
 import { hash } from "../../apps/client/src/fx-kits";
 
 type Pt = { x: number; y: number };
-/** A layer that keeps each shape filled on it, and its colour. */
+/** A layer that keeps each shape filled on it in one tone, and its colour. */
 function paper() {
   const shapes: { color: number; points: Pt[] }[] = [];
-  let color = 0;
+  let color = 0,
+    oneTone = true;
   const g: any = {
-    fillStyle: (c: number) => ((color = c), g),
-    fillPoints: (points: Pt[]) => (shapes.push({ color, points }), g),
+    fillStyle: (c: number) => ((color = c), (oneTone = true), g),
+    fillGradientStyle: () => ((oneTone = false), g),
+    fillPoints: (points: Pt[]) => {
+      if (oneTone) shapes.push({ color, points });
+      return g;
+    },
     save: () => g,
     restore: () => g,
     translateCanvas: () => g,
@@ -132,8 +137,9 @@ describe("an outline without the points nobody misses", () => {
 });
 
 describe("the burns a pillar leaves", () => {
-  // Seven edges of soot and two that glow, for six tears of each of two sizes.
-  const all = (7 + 2) * 6 * 2;
+  // The middle of its soot and two edges that glow, for six tears of each of
+  // two sizes.
+  const all = (1 + 2) * 6 * 2;
   /** The edges drawn by a pillar that burns `spots` spots in a row. */
   function edgesOf(spots: number, id: number) {
     const { g, shapes } = paper(),

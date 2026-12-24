@@ -6,6 +6,7 @@ import { TAU, hash } from "../fx-kits";
 import { FIRE } from "./flames";
 import { rounded, thinned } from "./rounded";
 import { SQ, onRing, type Pt } from "./solids";
+import { drawSoot, sootOf, type Soot } from "./soot";
 
 /** The burns Sunfire Pillar leaves in the floor where it has stood. */
 const INK = 0x3a1408;
@@ -22,8 +23,8 @@ export interface BurntSpot {
 /** How long a burnt spot stays (ms), and how long it glows. */
 const BURNT = 2400,
   GLOWS = 900;
-/** How many thin layers a burn is laid in. */
-const SOOT = 7;
+/** How dark each of the torn layers is that a burn is made of. */
+const SOOT = Array.from({ length: 7 }, (_, layer) => 0.1 + 0.022 * layer);
 /** A spot's two burns, the great one and the one thrown off beside it: how
  * wide at least and how much more at most (1 is the pillar's radius). */
 const SIZES = [
@@ -60,10 +61,9 @@ interface Burn {
   /** How long it stays (ms). */
   leaves: number;
 }
-/** A burn's torn edges, 1 wide: every layer of soot, thin at its edge so it
- * is part of the floor and not a plate on it, then what glows. */
+/** A burn torn once, 1 wide: its soot, then the edges of what glows. */
 interface Tear {
-  soot: Pt[][];
+  soot: Soot;
   deep: Pt[];
   gold: Pt[];
 }
@@ -84,8 +84,11 @@ function tornAt(seed: number, unseen: number): Tear {
       unseen,
     );
   return {
-    soot: Array.from({ length: SOOT }, (_, layer) =>
-      torn(1.2 - (0.85 * layer) / (SOOT - 1), layer),
+    soot: sootOf(
+      SOOT.map((_, layer) =>
+        torn(1.2 - (0.85 * layer) / (SOOT.length - 1), layer),
+      ),
+      SOOT,
     ),
     deep: torn(0.62, 9),
     gold: torn(0.3, 10),
@@ -122,7 +125,7 @@ function burnsOf(p: BurntSpot, r: number, seed: number): Burn[] {
 }
 
 /** The tears' edges as they are drawn, by the edges themselves. */
-const drawn = new StillDrawings<Pt[] | Pt[][]>(3 * TEARS * SIZES.length);
+const drawn = new StillDrawings<Pt[] | Soot>(3 * TEARS * SIZES.length);
 
 /** One burn in the floor: soot with a torn edge, darker toward its middle. */
 function drawBurn(fx: Fx, burn: Burn, alpha: number, hot: number) {
@@ -150,10 +153,7 @@ function drawBurn(fx: Fx, burn: Burn, alpha: number, hot: number) {
     x,
     y,
     alpha,
-    (g, alpha) =>
-      soot.forEach((edge, layer) =>
-        g.fillStyle(INK, (0.1 + 0.022 * layer) * alpha).fillPoints(edge, true),
-      ),
+    (g, alpha) => drawSoot(g, soot, INK, alpha),
     laid(1),
   );
   if (hot <= 0) return;

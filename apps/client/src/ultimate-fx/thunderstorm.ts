@@ -16,6 +16,7 @@ import {
   type G,
 } from "../fx-kits";
 import { floorEdge } from "./floor-edge";
+import { laidOver } from "./laid-over";
 import { SQ } from "./solids";
 import {
   SOLID,
@@ -178,11 +179,13 @@ function warning(fx: Fx, z: Zone, k: number) {
   const r = z.radius,
     c = z.color;
   fx.essential(() => {
+    // Its colour over dusk, so it reads on a light court and a dark one.
+    const lit = laidOver(
+      { color: c, alpha: 0.08 + k * 0.12 },
+      { color: DUSK, alpha: 0.16 + k * 0.16 },
+    );
     fx.floorSolid
-      .fillStyle(DUSK, 0.16 + k * 0.16)
-      .fillEllipse(z.x, z.y, r * 2, r * 2 * SQ);
-    fx.floorSolid
-      .fillStyle(c, 0.08 + k * 0.12)
+      .fillStyle(lit.color, lit.alpha)
       .fillEllipse(z.x, z.y, r * 2, r * 2 * SQ);
     const line = { width: 3 + k * 1.5, color: c, ink: INK };
     floorEdge(fx, z.x, z.y, r, line, 0.7 + k * 0.3);

@@ -44,9 +44,10 @@ describe("points of the shapes drawn", () => {
   });
 
   it("counts our own ellipses and bands by their points", () => {
-    const { FILL_ELLIPSE, FILL_BAND } = COMMAND,
+    const { FILL_ELLIPSE, STROKE_ELLIPSE, FILL_BAND } = COMMAND,
       rect = [FILL_RECT, 0, 0, 4, 4];
-    expect(drawnPoints(layer(FILL_ELLIPSE, 0, 0, 9, 4, 24, ...rect))).toBe(28);
+    for (const ellipse of [FILL_ELLIPSE, STROKE_ELLIPSE])
+      expect(drawnPoints(layer(ellipse, 0, 0, 9, 4, 24, ...rect))).toBe(28);
     // Three stations of two points. Their numbers read like commands, and
     // what comes after them is found again.
     const stations = Array<number>(12).fill(FILL_PATH);
