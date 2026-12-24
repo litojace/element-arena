@@ -76,10 +76,11 @@ export async function loadTrailPictures(chapter: string): Promise<void> {
 
 /**
  * Resolves once a trail on the page can show whole: its pictures loaded,
- * then its own <img>s decoded, since those are what it draws: the browser
- * drops the copies decoded ahead when others need the room (a comic does),
- * and the road then stood on a dark screen without its land. Resolves either way, so a trail never stays hidden: a
- * picture that can't load is already named by loadTrailPictures.
+ * then its own <img>s decoded, since those are what it draws. (The browser
+ * drops the copies decoded ahead when others need the room, as a comic does,
+ * and the road then stood on a dark screen without its land.) Resolves
+ * either way, so a trail never stays hidden: a picture that can't load is
+ * already named by loadTrailPictures.
  */
 export async function trailPicturesReady(
   view: HTMLElement,
