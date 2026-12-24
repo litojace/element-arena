@@ -83,11 +83,21 @@
 :root[data-ui="poster"] .ms-step {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   align-content: start;
   gap: 3px;
   padding: 0 3px;
   text-align: center;
+}
+/* The last one's title may be wider than its column: it then lines up with
+   the road's right edge ("safe" falls back to the start side) and runs left. */
+:root[data-ui="poster"] .ms-step:last-child {
+  direction: rtl;
+  justify-items: safe center;
+}
+:root[data-ui="poster"] .ms-step:last-child > * {
+  direction: ltr;
 }
 /* The way from the tier before: filled in this tier's color. */
 :root[data-ui="poster"] .ms-step::before {

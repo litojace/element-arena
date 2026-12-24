@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { FIGHTER_IDS } from "../../packages/shared/src/index";
 import { openLobby } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
@@ -75,3 +75,20 @@ export async function openMasteryTab(
   await page.locator('[data-ui-profile-tab="mastery"]').click();
   return { errors, panel: page.locator(".profile-panel") };
 }
+
+/** What the open road covers of the row above it, or cuts of its title. */
+export const roadProblems = (panel: Locator) =>
+  panel.evaluate((p) => {
+    const box = p.querySelector(".ms-detail")!.getBoundingClientRect();
+    const title = p.querySelector(".ms-step-title")!.getBoundingClientRect();
+    const covered = [...p.querySelectorAll(".ms-tile .ui-bar")].filter((b) => {
+      const r = b.getBoundingClientRect();
+      return r.bottom > box.top && r.top < box.bottom;
+    });
+    return [
+      ...covered.map((b) => `covers ${b.closest("button")!.ariaLabel}`),
+      ...(title.right > box.right - 4
+        ? ["the title runs out of the road"]
+        : []),
+    ];
+  });

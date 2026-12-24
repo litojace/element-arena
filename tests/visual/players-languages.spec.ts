@@ -5,6 +5,7 @@ import { settled, spills } from "./ui-checks";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 import { KAI_FRIEND, myHistory } from "./history-fixture";
 import { expectMarksWhole } from "./marks-cut";
+import { roadProblems } from "./mastery-players";
 
 // The player card, Friends, Ranks and match history in every language
 // (apps/client/src/i18n/areas/players/, docs/localization.md): what
@@ -231,6 +232,7 @@ for (const lang of LANGS)
           "a mastery road",
           `players-${at}-mastery-road`,
         );
+        expect(await roadProblems(page.locator(card))).toEqual([]);
         await close(page, card);
 
         // Friends: the list, a friend's options, Requests.

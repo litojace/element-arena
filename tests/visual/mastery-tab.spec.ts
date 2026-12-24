@@ -1,6 +1,10 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { settle, snap } from "./helpers";
-import { MASTERY_PLAYERS, openMasteryTab } from "./mastery-players";
+import {
+  MASTERY_PLAYERS,
+  openMasteryTab,
+  roadProblems,
+} from "./mastery-players";
 import { expectMarksWhole } from "./marks-cut";
 import { spills } from "./ui-checks";
 import { ISLAND, layoutProblems } from "./ui-measure";
@@ -35,21 +39,6 @@ const ringsOnNames = (page: Page) =>
         : [`${name.textContent} ${(ring.bottom - capTop).toFixed(1)}px`];
     }),
   );
-
-/** What the open road covers of the row above it, or cuts of its title. */
-const roadProblems = (panel: Locator) =>
-  panel.evaluate((p) => {
-    const box = p.querySelector(".ms-detail")!.getBoundingClientRect();
-    const title = p.querySelector(".ms-step-title")!.getBoundingClientRect();
-    const covered = [...p.querySelectorAll(".ms-tile .ui-bar")].filter((b) => {
-      const r = b.getBoundingClientRect();
-      return r.bottom > box.top && r.top < box.bottom;
-    });
-    return [
-      ...covered.map((b) => `covers ${b.closest("button")!.ariaLabel}`),
-      ...(title.right > box.right ? ["the title runs out of the road"] : []),
-    ];
-  });
 
 /** How far the tapped fighter's tile and road stick out of what is seen. */
 const outOfSight = (panel: Locator) =>
