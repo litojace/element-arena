@@ -276,7 +276,7 @@ machine's software renderer (never measured on a phone), and the page's memory:
 | Boss      | Phase 1 | Phase 2 | Phase 3 | Page today | Page now |
 | --------- | ------- | ------- | ------- | ---------- | -------- |
 | Cragmuff  | −0.12   | −0.12   | −0.02   | 5.38 MB    | 5.11 MB  |
-| Tidelotl  | −0.30   | −0.33   | −0.27   | 7.38 MB    | 5.97 MB  |
+| Tidelotl  | −0.30   | −0.33   | −0.27   | 7.38 MB    | 5.99 MB  |
 | Inkpurr   | +0.06   | −0.03   | +0.05   | 5.98 MB    | 5.96 MB  |
 | Snoozaku  | −0.13   | −0.18   | −0.10   | 6.91 MB    | 4.78 MB  |
 | Prismell  | −0.33   | −0.19   | −0.15   | 5.02 MB    | 4.21 MB  |
@@ -289,6 +289,12 @@ four times slower that day (so its differences read larger too): Inkpurr +0.22,
 −0.63; the twins −0.78, −0.49 and −0.96. With four copies out, Inkpurr is +0.57
 of 10.9 ms in phase 1 and lighter than today in phase 3. The gill, leg and tail
 fixes after that race add no image.
+
+Raced on 24 December, after the fixes to Tidelotl, Lumiwick and Cragmuff
+(phases 1, 2 and 3): Tidelotl −0.45, −0.45 and −0.37 of about 4.4 ms; Lumiwick
+−0.22, −0.85 and −0.66; Cragmuff −0.08, −0.07 and +0.02. Tidelotl on the sand,
+where its larger shadow shows (`1:stranded`): +0.05, −0.04 and −0.04 of about
+3.5 ms; the same design raced against itself read between −0.03 and +0.07.
 
 **Inkpurr's extra stays (LEAD, 23 December: up to 5% is accepted).** It is not
 slow code: once warm, posing and placing him takes 0.006 ms longer than today
