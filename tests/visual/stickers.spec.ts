@@ -1,5 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
+import { CHAT_EMOTES } from "../../packages/shared/src/chat";
+import { STICKER_PACKS } from "../../packages/shared/src/stickers";
 import { buildStoryState } from "../../packages/shared/src/story/progress";
 import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
 import {
@@ -40,7 +42,15 @@ const SIZES = [
 ] as const;
 const label = (s: StickerScreen) =>
   `${s.width}x${s.height}${s.island ? "-island" : ""}-${s.lang}`;
-const ALL = ["stickers-c1", "stickers-c2", "stickers-c3", "stickers-c4"];
+/** Every pack a player can own without having finished the story, from the
+ * catalogue: a new chapter's pack is in every test here by itself. */
+const PACKS = STICKER_PACKS.filter((pack) => !pack.secret);
+const ALL = PACKS.map((pack) => pack.item);
+/** The newest one's four, first in the tray and at hand until you pick. */
+const [N1, N2, N3, N4] = PACKS.at(-1)!.stickers.map((sticker) => sticker.id);
+/** What an older game reads for a sticker. */
+const standIn = (id: string) =>
+  PACKS.flatMap((pack) => pack.stickers).find((s) => s.id === id)!.standIn;
 
 /** Page px between the one sticker on show and a badge under it. */
 const gapOver = async (page: Page, badge: Locator) => {
@@ -95,11 +105,11 @@ for (const size of SIZES) {
       await painted(page, "#battle-chat-grid");
       expect(await layoutProblems(page, { phone: size.phone })).toEqual([]);
       await snap(page, info, `sticker-battle-menu-${label(size)}`);
-      await grid.locator('[data-battle-sticker="c4-mochi"]').click();
+      await grid.locator(`[data-battle-sticker="${N2}"]`).click();
       await expect(grid).toBeHidden();
-      // An older game reads the heart; a newer one, the sticker.
+      // An older game reads the stand-in; a newer one, the sticker.
       expect(await sent(page)).toEqual([
-        { channel: "room", quick: "heart", sticker: "c4-mochi" },
+        { channel: "room", quick: standIn(N2!), sticker: N2 },
       ]);
       // A press anywhere else closes it at once, the joystick's included.
       for (const at of size.phone
@@ -230,16 +240,16 @@ for (const size of SIZES) {
         );
       }
       await snap(page, info, `sticker-plaza-wheel-${label(size)}`);
-      await page.click('#pz-wheel-stickers [data-sticker="c4-surprise"]');
+      await page.click(`#pz-wheel-stickers [data-sticker="${N3}"]`);
       expect(await sent(page)).toEqual([
-        { channel: "place", quick: "laugh", sticker: "c4-surprise" },
+        { channel: "place", quick: standIn(N3!), sticker: N3 },
       ]);
       const mine = () =>
         page.evaluate(() => {
           const { emote, sticker } = (window as any).__plaza.P;
           return [emote, sticker];
         });
-      expect(await mine()).toEqual(["😂", "c4-surprise"]);
+      expect(await mine()).toEqual([CHAT_EMOTES[standIn(N3!)], N3]);
       await page.waitForTimeout(400);
       await snap(page, info, `sticker-plaza-${label(size)}`);
 
@@ -249,7 +259,9 @@ for (const size of SIZES) {
       const tray = page.locator(".chat-stickers");
       await expect(tray).toBeVisible();
       await settle(page);
-      await expect(tray.locator("[data-sticker]")).toHaveCount(16);
+      await expect(tray.locator("[data-sticker]")).toHaveCount(
+        4 * PACKS.length,
+      );
       await painted(page, ".chat-stickers");
       expect(await layoutProblems(page, { phone: size.phone })).toEqual([]);
       await tray.locator('[data-sticker="c1-hmph"]').click();
@@ -262,18 +274,13 @@ for (const size of SIZES) {
             all.map((b) => (b as HTMLElement).dataset.sticker!),
           );
       // The newest chapter first; picking starts with the ones picked.
-      expect((await order())[0]).toBe("c4-yawn");
+      expect((await order())[0]).toBe(N1);
       expect((await order()).at(-1)).toBe("c1-dizzy");
       await tray.locator(".chat-sticker-pick").click();
       await tray.locator('[data-sticker="c1-hmph"]').click();
       await tray.locator(".chat-sticker-pick").click();
       await tray.locator(".chat-sticker-pick").click();
-      expect((await order()).slice(0, 4)).toEqual([
-        "c4-mochi",
-        "c4-surprise",
-        "c4-help",
-        "c1-hmph",
-      ]);
+      expect((await order()).slice(0, 4)).toEqual([N2, N3, N4, "c1-hmph"]);
       await expect(
         tray.locator('[aria-pressed="true"][data-sticker]'),
       ).toHaveCount(4);
@@ -282,7 +289,7 @@ for (const size of SIZES) {
         await page.evaluate(() =>
           JSON.parse(localStorage.getItem("ea-sticker-picks")!),
         ),
-      ).toEqual(["c4-mochi", "c4-surprise", "c4-help", "c1-hmph"]);
+      ).toEqual([N2, N3, N4, "c1-hmph"]);
       expect(errors).toEqual([]);
     } finally {
       await context.close();
@@ -366,7 +373,7 @@ for (const size of RAID_SIZES)
         "what the open menu covers or crowds",
       ).toEqual([]);
       // A teammate's, over their head: on the arena's floor, under the rest.
-      await grid.locator('[data-battle-sticker="c4-mochi"]').click();
+      await grid.locator(`[data-battle-sticker="${N2}"]`).click();
       await expect(grid).toBeHidden();
       await said(page, {
         id: 1,

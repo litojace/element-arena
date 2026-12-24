@@ -10,6 +10,7 @@
  * app can't give.
  */
 import { STORY_FRAMES } from "../../journey.js";
+import { stickerPackOf } from "../../stickers.js";
 import { KEEPER_TITLES } from "../keeper-titles.js";
 import type { StoryChapter, StoryReward } from "../types.js";
 
@@ -279,7 +280,13 @@ export const CHAPTER_5: StoryChapter = {
     },
   ],
   chests: [
-    { stars: 6, reward: { coins: 60 } },
+    {
+      stars: 6,
+      reward: {
+        coins: 60,
+        items: [{ id: stickerPackOf("c5").item, since: SINCE }],
+      },
+    },
     {
       stars: 12,
       reward: { coins: 100, items: [{ id: STORY_FRAMES.c5.id, since: SINCE }] },

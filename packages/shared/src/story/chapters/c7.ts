@@ -21,6 +21,7 @@
  * knockout finish (24).
  */
 import { STORY_FRAMES } from "../../journey.js";
+import { stickerPackOf } from "../../stickers.js";
 import { KEEPER_TITLES } from "../keeper-titles.js";
 import type { StoryChapter, StoryReward } from "../types.js";
 
@@ -293,7 +294,13 @@ export const CHAPTER_7: StoryChapter = {
   ],
   // A chest every 6 of the 24 stars, as every chapter's (c1.ts).
   chests: [
-    { stars: 6, reward: { coins: 60 } },
+    {
+      stars: 6,
+      reward: {
+        coins: 60,
+        items: [{ id: stickerPackOf("c7").item, since: SINCE }],
+      },
+    },
     {
       stars: 12,
       reward: { coins: 100, items: [{ id: STORY_FRAMES.c7.id, since: SINCE }] },
