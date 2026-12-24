@@ -2,6 +2,8 @@
 # Frame work of four champions fighting at once, one checkout against another.
 #   frame-times.sh BEFORE_TREE AFTER_TREE OUT_DIR [RUNS] [LEVELS] [SQUADS...]
 # e.g. frame-times.sh ~/main ~/joined ./out 10 low auralynx,mystowl,glacelle,tidefin
+# THIRD=TREE: a third checkout takes its turn too, as the side "third"; pairs.sh then
+# sets any two sides against each other for the tables.
 # Each tree needs its own node_modules. Trees take turns, one run at a time:
 # keep the machine idle. Then: python3 frame-times.py OUT_DIR
 set -euo pipefail
@@ -12,11 +14,13 @@ squads=("$@"); [ ${#squads[@]} -gt 0 ] || squads=(tidefin,glacelle,halcyra,astra
 export PW_CHROMIUM=${PW_CHROMIUM:-/opt/pw-browsers/chromium-1243/chrome-linux64/chrome}
 export PERF_GPU=1 PERF_SECONDS=${PERF_SECONDS:-12}
 grep -q __deliver "$after/tests/visual/battle-performance.spec.ts" || { echo "$after: its battle-performance.spec.ts has no fight on tape" >&2; exit 1; }
+sides=(before after); trees=("$before" "$after")
+[ -z "${THIRD:-}" ] || { sides+=(third); trees+=("$(realpath "$THIRD")"); }
 spec=tests/visual/zz-frame-times.spec.ts; servers=()
-clean() { rm -f "$before/$spec" "$after/$spec"; for p in "${servers[@]}"; do kill -- "-$p" 2>/dev/null || true; done; }
+clean() { for t in "${trees[@]}"; do rm -f "$t/$spec"; done; for p in "${servers[@]}"; do kill -- "-$p" 2>/dev/null || true; done; }
 trap clean EXIT
 port=4191
-for tree in "$before" "$after"; do
+for tree in "${trees[@]}"; do
   # The same fight on both: the after tree's own comparison test.
   # Its one addition is after the sample: every frame's own times, for the share of slow ones.
   sed 's/^        frameStepMs: stats(raw.step),$/        frameStepMs: stats(raw.step), steps: raw.step, gaps: raw.frames,/' "$after/tests/visual/battle-performance.spec.ts" > "$tree/$spec"
@@ -25,8 +29,9 @@ for tree in "$before" "$after"; do
   port=$((port + 1))
 done
 sleep 15
-for run in $(seq "$runs"); do for level in $levels; do for squad in "${squads[@]}"; do for side in $([ $((run % 2)) = 1 ] && echo before after || echo after before); do
-  tree=$before; port=4191; [ $side = before ] || { tree=$after; port=4192; }
+for run in $(seq "$runs"); do for level in $levels; do for squad in "${squads[@]}"; do for turn in "${!sides[@]}"; do
+  # Another side goes first each round.
+  at=$(( (turn + run) % ${#sides[@]} )); side=${sides[at]}; tree=${trees[at]}; port=$((4191 + at))
   code=0; (cd "$tree"; VISUAL_PORT=$port PERF_QUALITY=$level PERF_SQUAD=$squad npx playwright test --config tests/visual/playwright.config.ts $spec -g pvp4 --trace off --workers=1 --reporter=line) > "$out/$side-$level-${squad%%,*}-$run.log" 2>&1 || code=$?
   echo "$side $level $squad run $run exit $code"
 done; done; done; done
