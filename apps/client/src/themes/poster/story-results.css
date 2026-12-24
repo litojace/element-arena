@@ -266,6 +266,10 @@
     :is(.story-time, .story-note, .story-save, .story-pays) {
     margin-top: 6px;
   }
+  /* A first clear and a chest with its sticker pack, over the save line. */
+  :root[data-ui="poster"] .story-sheet .story-pay {
+    padding-block: 5px 6px;
+  }
 }
 
 /* Two columns where the sheet is wide (every phone held sideways, a

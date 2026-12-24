@@ -1,8 +1,15 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
 import type { RaidBossId } from "../../packages/shared/src/raid-roster";
-import { storyStage } from "../../packages/shared/src/story/catalog";
-import { payoutOf, stageRef } from "../../packages/shared/src/story/rewards";
+import {
+  STORY_CHAPTERS,
+  storyStage,
+} from "../../packages/shared/src/story/catalog";
+import {
+  chestRef,
+  payoutOf,
+  stageRef,
+} from "../../packages/shared/src/story/rewards";
 import type { StarGoal } from "../../packages/shared/src/story/star-goals";
 import { expectNoFontFallback } from "./font-fallback";
 import {
@@ -616,7 +623,10 @@ for (const size of SIZES)
     });
     const errors = await openStage(page, size, "vi", "c1-t2", "ffa");
     await push(page, `s.phase = "finished"; s.winner = "me";`);
-    const chest = payoutOf("chest:c1:6", { coins: 60, shards: 10 });
+    // The chapter's first chest, with what it really holds.
+    const [chapter] = STORY_CHAPTERS;
+    const [first] = chapter.chests;
+    const chest = payoutOf(chestRef(chapter.id, first.stars), first.reward);
     await tell(page, {
       stageId: "c1-t2",
       encore: false,
@@ -666,6 +676,13 @@ for (const size of SIZES)
         inset: size.island ? ISLAND : undefined,
       }),
     ).toEqual([]);
+    // All of it shows at once, the save line too: nothing left to scroll to.
+    expect(
+      await page
+        .locator("#arena-overlay .panel-scroll")
+        .evaluate((e) => e.scrollHeight - e.clientHeight),
+      "px of the sheet below its fold",
+    ).toBe(0);
     await expectNoFontFallback(page, `story chest vi ${size.name}`);
     await expectMarksWhole(page, `story chest vi ${size.name}`);
     await snap(page, info, `story-results-chest-vi-${size.name}`);
