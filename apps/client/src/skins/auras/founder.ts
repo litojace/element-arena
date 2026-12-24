@@ -286,7 +286,7 @@ function lamplight(s: AuraStage, mid: number, k: number) {
   heart(g, at, 3.3 * size * glows, LAMP.core, wide);
 }
 
-export function drawFounderArcade(s: AuraStage) {
+export function drawFounder(s: AuraStage) {
   const lights = Array.from(
     { length: LIGHTS },
     (_, i) => turnAt(s) + 2.07 + (i / LIGHTS) * TAU,
