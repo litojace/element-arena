@@ -1,0 +1,171 @@
+From d48433bac5cd4336086776dc7e1783bf215dc17a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 01:23:31 +0000
+Subject: [PATCH 1/3] The breaking wave's lip foam has its own file [skip ci]
+
+A pure move out of breaking-wave.ts: the same heads in the same order.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DkYiJpJV2Qe9HHhGZ41KVA
+---
+ apps/client/src/ultimate-fx/breaking-wave.ts | 42 ++-----------
+ apps/client/src/ultimate-fx/lip-foam.ts      | 66 ++++++++++++++++++++
+ 2 files changed, 72 insertions(+), 36 deletions(-)
+ create mode 100644 apps/client/src/ultimate-fx/lip-foam.ts
+
+diff --git a/apps/client/src/ultimate-fx/breaking-wave.ts b/apps/client/src/ultimate-fx/breaking-wave.ts
+index 7b75fa1a8..df639ffbc 100644
+--- a/apps/client/src/ultimate-fx/breaking-wave.ts
++++ b/apps/client/src/ultimate-fx/breaking-wave.ts
+@@ -4,7 +4,8 @@ import { hash, type G } from "../fx-kits";
+ import { WATER } from "../fx-bits/water";
+ import { BandShape, fillQuad } from "../graphics-list/band-shape";
+ import type { Lane } from "./lane";
+-import { LAST, POINTS, TIP, WaveSlices, type WavePose } from "./wave-slices";
++import { LipFoam } from "./lip-foam";
++import { LAST, POINTS, WaveSlices, type WavePose } from "./wave-slices";
+ 
+ /**
+  * A breaking wave for Tidefin's ultimate: a wall of water with a dark back, a
+@@ -53,7 +54,8 @@ function litOf(color: number) {
+ const LAVISH = 20,
+   PLAIN = 11;
+ /** The wave being drawn: cut and drawn before the next. */
+-const slices = new WaveSlices(LAVISH);
++const slices = new WaveSlices(LAVISH),
++  foam = new LipFoam(LAVISH);
+ 
+ /**
+  * The wall of water, its foot at `pose.front` along the lane. Whoever it
+@@ -74,6 +76,7 @@ export function breakingWave(
+     toward = lane.dy,
+     { ground } = slices;
+   slices.cut(lane, pose, n);
++  foam.cut(slices, pose, n, toward <= -0.5);
+   // From the far end to the near one.
+   for (let k = 0; k < n; k++) {
+     const i = leftward ? n - 1 - k : k,
+@@ -83,7 +86,7 @@ export function breakingWave(
+     water(g, i, pose, color, alpha, toward < -0.05);
+     if (fx.lavish) laces(g, i, pose, alpha);
+     rims(g, a, b, toward, alpha);
+-    if (toward > -0.5) lipFoam(g, i, pose, alpha);
++    foam.draw(g, i, alpha);
+   }
+   // The near end, cut across: the hollow under its lip.
+   const near = (leftward ? 0 : n) * POINTS;
+@@ -143,39 +146,6 @@ function laces(g: G, i: number, pose: WavePose, alpha: number) {
+   }
+ }
+ 
+-/** The lip's heads of foam: where along each slice they start. */
+-const HEADS = [0.15, 0.65];
+-const FOAM_SHADE = mixColour(WATER.foam, WATER.glass, 0.45);
+-/** The heads being drawn: x, y and radius of each. */
+-const heads = new Float64Array(HEADS.length * 3);
+-/** The lip breaks into foam: round heads of it, tumbling over the edge. */
+-function lipFoam(g: G, i: number, pose: WavePose, alpha: number) {
+-  const size = pose.high * (0.45 + 0.55 * pose.curl);
+-  if (size < 14) return;
+-  const { x, y } = slices,
+-    tip = i * POINTS + TIP,
+-    p = tip - 1,
+-    q = p + POINTS;
+-  HEADS.forEach((f, j) => {
+-    const k = (pose.time * 2.2 + hash(i * 5.1 + j)) % 1;
+-    heads[j * 3] = x[p] + (x[q] - x[p]) * f + (x[tip] - x[p]) * k;
+-    heads[j * 3 + 1] = y[p] + (y[q] - y[p]) * f + (y[tip] - y[p]) * k;
+-    heads[j * 3 + 2] =
+-      size * (0.095 + 0.07 * hash(i * 2.3 + j)) * (1.1 - 0.35 * k);
+-  });
+-  g.fillStyle(WATER.ink, alpha);
+-  for (let h = 0; h < heads.length; h += 3)
+-    g.fillCircle(heads[h], heads[h + 1], heads[h + 2] + 1.8);
+-  g.fillStyle(FOAM_SHADE, alpha);
+-  for (let h = 0; h < heads.length; h += 3)
+-    g.fillCircle(heads[h], heads[h + 1], heads[h + 2]);
+-  g.fillStyle(WATER.white, alpha);
+-  for (let h = 0; h < heads.length; h += 3) {
+-    const r = heads[h + 2];
+-    g.fillCircle(heads[h] - r * 0.2, heads[h + 1] - r * 0.25, r * 0.72);
+-  }
+-}
+-
+ /** Ink where it meets the air and the floor, from slice `a` to slice `b`. */
+ function rims(g: G, a: number, b: number, toward: number, alpha: number) {
+   const { x, y } = slices,
+diff --git a/apps/client/src/ultimate-fx/lip-foam.ts b/apps/client/src/ultimate-fx/lip-foam.ts
+new file mode 100644
+index 000000000..e70e730b4
+--- /dev/null
++++ b/apps/client/src/ultimate-fx/lip-foam.ts
+@@ -0,0 +1,66 @@
++import { mixColour } from "../animation/colour-cycle";
++import { hash, type G } from "../fx-kits";
++import { WATER } from "../fx-bits/water";
++import { POINTS, TIP, type WavePose, type WaveSlices } from "./wave-slices";
++
++/** Where along each slice its heads of foam start. */
++const STARTS = [0.15, 0.65];
++const SHADE = mixColour(WATER.foam, WATER.glass, 0.45);
++/** How far the ink goes round each head. */
++const INK = 1.8;
++
++/**
++ * The foam that a breaking wave's lip breaks into: round heads of it, tumbling
++ * over the edge. Keep one and cut the next wave's foam into it.
++ */
++export class LipFoam {
++  /** Of each head, slice after slice: x, y and radius. */
++  private readonly heads: Float64Array;
++  /** How much of `heads` the last wave has: none, or all its slices. */
++  private size = 0;
++  constructor(most: number) {
++    this.heads = new Float64Array(most * STARTS.length * 3);
++  }
++
++  /** The heads on the lip of a wave cut in `n`; `bare`: it has none. */
++  cut(slices: WaveSlices, pose: WavePose, n: number, bare: boolean) {
++    const size = pose.high * (0.45 + 0.55 * pose.curl),
++      { heads } = this,
++      { x, y } = slices;
++    this.size = 0;
++    if (bare || size < 14) return;
++    for (let i = 0, at = 0; i < n; i++) {
++      const tip = i * POINTS + TIP,
++        p = tip - 1,
++        q = p + POINTS;
++      STARTS.forEach((f, j) => {
++        const k = (pose.time * 2.2 + hash(i * 5.1 + j)) % 1;
++        heads[at++] = x[p] + (x[q] - x[p]) * f + (x[tip] - x[p]) * k;
++        heads[at++] = y[p] + (y[q] - y[p]) * f + (y[tip] - y[p]) * k;
++        heads[at++] =
++          size * (0.095 + 0.07 * hash(i * 2.3 + j)) * (1.1 - 0.35 * k);
++      });
++    }
++    this.size = n * STARTS.length * 3;
++  }
++
++  /** The heads of slice `i`: their ink, their shade, then their white tops. */
++  draw(g: G, i: number, alpha: number) {
++    if (!this.size) return;
++    const { heads } = this,
++      each = STARTS.length * 3,
++      from = i * each,
++      end = from + each;
++    g.fillStyle(WATER.ink, alpha);
++    for (let h = from; h < end; h += 3)
++      g.fillCircle(heads[h], heads[h + 1], heads[h + 2] + INK);
++    g.fillStyle(SHADE, alpha);
++    for (let h = from; h < end; h += 3)
++      g.fillCircle(heads[h], heads[h + 1], heads[h + 2]);
++    g.fillStyle(WATER.white, alpha);
++    for (let h = from; h < end; h += 3) {
++      const r = heads[h + 2];
++      g.fillCircle(heads[h] - r * 0.2, heads[h + 1] - r * 0.25, r * 0.72);
++    }
++  }
++}
+-- 
+2.43.0
+

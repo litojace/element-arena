@@ -1,0 +1,177 @@
+From a27720086b21db775ec69d8c538905e895c5c385 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 01:23:38 +0000
+Subject: [PATCH 3/3] Riptide Wave's wet floor is dry when the second wave
+ comes [skip ci]
+
+It dries evenly in 0.65 s, not along a curve in 0.95 s, so the sheet is one
+piece in place of three and is never painted under the second wave.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DkYiJpJV2Qe9HHhGZ41KVA
+---
+ apps/client/src/ultimate-fx/riptide-wave.ts |  6 ++--
+ apps/client/src/ultimate-fx/wet-sheet.ts    | 40 +++++++++++----------
+ tests/unit/riptide-wave.test.ts             |  5 +++
+ tests/unit/wet-sheet.test.ts                | 24 ++-----------
+ 4 files changed, 32 insertions(+), 43 deletions(-)
+
+diff --git a/apps/client/src/ultimate-fx/riptide-wave.ts b/apps/client/src/ultimate-fx/riptide-wave.ts
+index 0d75122e1..0e1c2d6d2 100644
+--- a/apps/client/src/ultimate-fx/riptide-wave.ts
++++ b/apps/client/src/ultimate-fx/riptide-wave.ts
+@@ -25,8 +25,8 @@ const HIGH = 82;
+ /** Seconds: up out of the floor, then its lip comes over. */
+ const REAR = 0.2,
+   OVER = 0.34;
+-/** How long the floor stays wet behind it. */
+-const WET = 0.95;
++/** How long the floor stays wet behind it: dry when the second wave comes. */
++export const WET = 0.65;
+ /**
+  * The server strikes from this far behind the front up to the front itself:
+  * a surge of white water on the floor, with whoever it carries in it. The
+@@ -34,7 +34,7 @@ const WET = 0.95;
+  */
+ const SURGE = 60;
+ /** The water's own depth: the sheet starts behind it. */
+-const DEEP = SURGE + 74;
++export const DEEP = SURGE + 74;
+ 
+ const laneOf = (z: Zone) => laneAt(z.x, z.y, z.angle ?? 0, z.radius);
+ 
+diff --git a/apps/client/src/ultimate-fx/wet-sheet.ts b/apps/client/src/ultimate-fx/wet-sheet.ts
+index 6d06f3264..6c2db9f1e 100644
+--- a/apps/client/src/ultimate-fx/wet-sheet.ts
++++ b/apps/client/src/ultimate-fx/wet-sheet.ts
+@@ -5,11 +5,9 @@ import { laneInView, onLane, type Lane } from "./lane";
+ 
+ /** The sheet's own strength where the water has just left it. */
+ const STRENGTH = 0.34;
+-/** Pieces it fades in: straight fades this short follow the curve closely. */
+-const PIECES = 3;
+ 
+-/** How wet floor is at `age` (0 just left, 1 dry). */
+-export const wetAt = (age: number) => Math.max(0, 1 - age) ** 1.4;
++/** How wet floor is at `age` (0 just left, 1 dry): it dries evenly. */
++export const wetAt = (age: number) => Math.max(0, 1 - age);
+ /**
+  * Half the sheet's width at `age`: it drains to the middle, and leaves islands
+  * of dry floor, as deep as `island` (0 to 1).
+@@ -18,8 +16,8 @@ export const wetHalf = (l: Lane, age: number, island: number) =>
+   l.half * (1 - 0.1 * age - 0.05 * island);
+ 
+ /**
+- * The thin sheet of water on the floor of a lane, from `from` to `to`. It is a
+- * few long pieces that fade, as wide as it is everywhere, and its ragged sides:
++ * The thin sheet of water on the floor of a lane, from `from` to `to`. It is
++ * one long piece that fades, as wide as it is everywhere, and its ragged sides:
+  * a piece right across for each step of the sides would paint its two edges
+  * and its diagonal, the lane's width each, over and over.
+  */
+@@ -31,17 +29,15 @@ export function wetSheet(
+   to: number,
+   ageAt: (along: number) => number,
+ ) {
+-  const g = fx.floorSolid;
+-  for (let i = 0; i < PIECES; i++) {
+-    const d0 = from + ((to - from) * i) / PIECES,
+-      d1 = from + ((to - from) * (i + 1)) / PIECES;
+-    if (!laneInView(fx.scene, l, d0, d1)) continue;
+-    const [far, near] = [d0, d1].map((d) => ({
+-      alpha: STRENGTH * wetAt(ageAt(d)),
+-      half: wetHalf(l, ageAt(d), 1),
+-    }));
+-    // The plain style first: Phaser's Canvas renderer knows no other.
+-    g.fillStyle(color, (far.alpha + near.alpha) / 2).fillGradientStyle(
++  if (!laneInView(fx.scene, l, from, to)) return;
++  const [far, near] = [from, to].map((d) => ({
++    alpha: STRENGTH * wetAt(ageAt(d)),
++    half: wetHalf(l, ageAt(d), 1),
++  }));
++  // The plain style first: Phaser's Canvas renderer knows no other.
++  fx.floorSolid
++    .fillStyle(color, (far.alpha + near.alpha) / 2)
++    .fillGradientStyle(
+       color,
+       color,
+       color,
+@@ -51,8 +47,14 @@ export function wetSheet(
+       near.alpha,
+       near.alpha,
+     );
+-    acrossLane(g, l, d0, d1, [-far.half, far.half], [-near.half, near.half]);
+-  }
++  acrossLane(
++    fx.floorSolid,
++    l,
++    from,
++    to,
++    [-far.half, far.half],
++    [-near.half, near.half],
++  );
+ }
+ 
+ /** The sides of one step of it, from the sheet's edge out to `half`. */
+diff --git a/tests/unit/riptide-wave.test.ts b/tests/unit/riptide-wave.test.ts
+index 994f0ce82..55aacd088 100644
+--- a/tests/unit/riptide-wave.test.ts
++++ b/tests/unit/riptide-wave.test.ts
+@@ -83,4 +83,9 @@ describe("Riptide Wave", () => {
+     expect(breakingWave).not.toHaveBeenCalled();
+     expect(made.lines.length, "the lane's edges").toBeGreaterThan(0);
+   });
++
++  it("leaves the floor dry before the second wave comes over it", () => {
++    const { speed, wave: waves } = ability;
++    expect(DEEP / speed + WET).toBeLessThan(waves!.second);
++  });
+ });
+diff --git a/tests/unit/wet-sheet.test.ts b/tests/unit/wet-sheet.test.ts
+index 8655065d9..6af2953aa 100644
+--- a/tests/unit/wet-sheet.test.ts
++++ b/tests/unit/wet-sheet.test.ts
+@@ -41,37 +41,19 @@ describe("the wet floor behind the wave", () => {
+     expect(wetAt(0)).toBe(1);
+   });
+ 
+-  it("covers the lane from end to end once, in pieces that fade into each other", () => {
++  it("covers the lane from end to end once, in one piece", () => {
+     const { g, shapes } = recorder();
+     wetSheet({ scene: {}, floorSolid: g } as any, lane, 0x123456, 0, 600, age);
++    expect(shapes, "two triangles").toHaveLength(2);
+     expect(Math.min(...shapes.flatMap((s) => s.x))).toBeCloseTo(0);
+     expect(Math.max(...shapes.flatMap((s) => s.x))).toBeCloseTo(600);
+-    // Two triangles a piece: the near end of one is as strong as the next's far end.
+-    for (let i = 2; i < shapes.length; i += 2)
+-      expect(shapes[i].alpha[0]).toBeCloseTo(shapes[i - 1].alpha[2]);
+-    // The strength is within 3 of 255 of the curve it stands for, all along:
+-    // under two of 255 in the colour seen, on the lightest floor.
+-    for (let i = 0; i < shapes.length; i += 2) {
+-      const [d0, d1] = [
+-          Math.min(...shapes[i].x),
+-          Math.max(...shapes[i + 1].x, ...shapes[i].x),
+-        ],
+-        [far, , near] = shapes[i].alpha;
+-      for (const k of [0.25, 0.5, 0.75])
+-        expect(
+-          Math.abs(
+-            far + (near - far) * k - 0.34 * wetAt(age(d0 + (d1 - d0) * k)),
+-          ),
+-        ).toBeLessThan(3 / 255);
+-    }
+   });
+ 
+   it("is as wet at each corner as the floor is there", () => {
+     const { g, corners } = drawnLayer();
+     wetSheet({ scene: {}, floorSolid: g } as any, lane, 0x123456, 0, 600, age);
+     const drawn = corners();
+-    // Three pieces of two triangles.
+-    expect(drawn).toHaveLength(18);
++    expect(drawn).toHaveLength(6);
+     for (const { x: along, alpha } of drawn)
+       expect(Math.abs(alpha - 0.34 * wetAt(age(along)))).toBeLessThan(1 / 255);
+   });
+-- 
+2.43.0
+

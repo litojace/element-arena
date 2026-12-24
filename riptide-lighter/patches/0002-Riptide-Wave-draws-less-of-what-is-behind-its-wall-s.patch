@@ -1,0 +1,321 @@
+From e2da61c267f786e6e8915a165df8a74cf061b2c9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 01:23:34 +0000
+Subject: [PATCH 2/3] Riptide Wave draws less of what is behind its wall [skip
+ ci]
+
+The foam at the wall's foot is left out where the wall or the foam on its
+lip stands before all of it, and the wall's back where it turns away from
+the camera.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DkYiJpJV2Qe9HHhGZ41KVA
+---
+ apps/client/src/ultimate-fx/breaking-wave.ts | 33 ++++++++---
+ apps/client/src/ultimate-fx/lip-foam.ts      | 12 ++++
+ apps/client/src/ultimate-fx/riptide-wave.ts  |  7 ++-
+ apps/client/src/ultimate-fx/wave-slices.ts   | 45 ++++++++++++++
+ tests/unit/breaking-wave.test.ts             | 62 ++++++++++++++++++++
+ tests/unit/riptide-wave.test.ts              |  7 ++-
+ 6 files changed, 155 insertions(+), 11 deletions(-)
+ create mode 100644 tests/unit/breaking-wave.test.ts
+
+diff --git a/apps/client/src/ultimate-fx/breaking-wave.ts b/apps/client/src/ultimate-fx/breaking-wave.ts
+index df639ffbc..7024790ce 100644
+--- a/apps/client/src/ultimate-fx/breaking-wave.ts
++++ b/apps/client/src/ultimate-fx/breaking-wave.ts
+@@ -1,11 +1,11 @@
+ import { mixColour } from "../animation/colour-cycle";
+ import type { Fx } from "../fx-engine";
+-import { hash, type G } from "../fx-kits";
++import { TAU, hash, type G } from "../fx-kits";
+ import { WATER } from "../fx-bits/water";
+ import { BandShape, fillQuad } from "../graphics-list/band-shape";
+ import type { Lane } from "./lane";
+ import { LipFoam } from "./lip-foam";
+-import { LAST, POINTS, WaveSlices, type WavePose } from "./wave-slices";
++import { CREST, LAST, POINTS, WaveSlices, type WavePose } from "./wave-slices";
+ 
+ /**
+  * A breaking wave for Tidefin's ultimate: a wall of water with a dark back, a
+@@ -83,7 +83,7 @@ export function breakingWave(
+       a = i * POINTS,
+       b = a + POINTS,
+       g = fx.stand((ground[a + LAST] + ground[b + LAST]) / 2 - pose.high);
+-    water(g, i, pose, color, alpha, toward < -0.05);
++    water(g, i, n, pose, color, alpha, toward < -0.05);
+     if (fx.lavish) laces(g, i, pose, alpha);
+     rims(g, a, b, toward, alpha);
+     foam.draw(g, i, alpha);
+@@ -94,10 +94,11 @@ export function breakingWave(
+     endCap(fx.stand(ground[near + LAST] - pose.high + 1), near, color, alpha);
+ }
+ 
+-/** The water from slice `i` to the next: under the lip first, then over it. */
++/** The water from slice `i` of `n` to the next: under the lip first, then over it. */
+ function water(
+   g: G,
+   i: number,
++  n: number,
+   pose: WavePose,
+   color: number,
+   alpha: number,
+@@ -108,9 +109,11 @@ function water(
+   for (let k = 0; k < LAST; k++) {
+     const s = backFirst ? LAST - 1 - k : k,
+       a = i * POINTS + s,
+-      b = a + POINTS,
+-      // Broad lights that slide along it, never a facet of its own.
+-      light = Math.sin(i * 0.8 + s * 0.35 + pose.time * 4 + pose.seed);
++      b = a + POINTS;
++    // The rest of it stands before its back, except at the two ends.
++    if (s < CREST && i > 0 && i < n - 1 && slices.turnedAway(i, s)) continue;
++    // Broad lights that slide along it, never a facet of its own.
++    const light = Math.sin(i * 0.8 + s * 0.35 + pose.time * 4 + pose.seed);
+     g.fillStyle(
+       lit[s * (STEPS * 2 + 1) + STEPS + Math.round(light * STEPS)],
+       alpha,
+@@ -146,6 +149,22 @@ function laces(g: G, i: number, pose: WavePose, alpha: number) {
+   }
+ }
+ 
++/** The points round an ellipse that are looked at. */
++const RIM = Array.from({ length: 8 }, (_, i) => ({
++  x: Math.cos((i * TAU) / 8),
++  y: Math.sin((i * TAU) / 8),
++}));
++/**
++ * Whether an ellipse on the floor is behind the wave drawn last: all round
++ * its rim there is the wave, or the foam on its lip.
++ */
++export const behindWave = (x: number, y: number, wide: number, high: number) =>
++  RIM.every((r) => {
++    const px = x + r.x * wide,
++      py = y + r.y * high;
++    return slices.covers(px, py) || foam.covers(px, py);
++  });
++
+ /** Ink where it meets the air and the floor, from slice `a` to slice `b`. */
+ function rims(g: G, a: number, b: number, toward: number, alpha: number) {
+   const { x, y } = slices,
+diff --git a/apps/client/src/ultimate-fx/lip-foam.ts b/apps/client/src/ultimate-fx/lip-foam.ts
+index e70e730b4..042ffa45b 100644
+--- a/apps/client/src/ultimate-fx/lip-foam.ts
++++ b/apps/client/src/ultimate-fx/lip-foam.ts
+@@ -63,4 +63,16 @@ export class LipFoam {
+       g.fillCircle(heads[h] - r * 0.2, heads[h + 1] - r * 0.25, r * 0.72);
+     }
+   }
++
++  /** Whether (`px`, `py`) is under one of them. */
++  covers(px: number, py: number) {
++    const { heads, size } = this;
++    for (let h = 0; h < size; h += 3) {
++      const dx = heads[h] - px,
++        dy = heads[h + 1] - py,
++        r = heads[h + 2];
++      if (dx * dx + dy * dy < r * r) return true;
++    }
++    return false;
++  }
+ }
+diff --git a/apps/client/src/ultimate-fx/riptide-wave.ts b/apps/client/src/ultimate-fx/riptide-wave.ts
+index 5f5ceac19..0d75122e1 100644
+--- a/apps/client/src/ultimate-fx/riptide-wave.ts
++++ b/apps/client/src/ultimate-fx/riptide-wave.ts
+@@ -5,7 +5,7 @@ import { fxFor, type Fx } from "../fx-engine";
+ import { ease, hash, lifeOf, shotOn, type FxKit, type G } from "../fx-kits";
+ import { WATER, crown } from "../fx-bits/water";
+ import { SmoothLine } from "../graphics-list/smooth-line";
+-import { breakingWave } from "./breaking-wave";
++import { behindWave, breakingWave } from "./breaking-wave";
+ import { drawnMemory } from "./drawn-memory";
+ import { foamLace, type Lace } from "./foam-lace";
+ import { fillLane, laneAt, laneInView, onLane, type Lane } from "./lane";
+@@ -275,7 +275,7 @@ function shade(fx: Fx, l: Lane, front: number, high: number) {
+   fillLane(g.fillStyle(WATER.ink, 0.16), l, near, front + high * 0.42, side);
+ }
+ 
+-/** Foam boiling at its foot, and spray torn off the lip. */
++/** Foam boiling at the foot of the wall just drawn, and spray torn off the lip. */
+ function foot(fx: Fx, l: Lane, z: Zone, front: number, high: number) {
+   const g = fx.floorSolid,
+     n = fx.lavish ? 24 : 12,
+@@ -289,7 +289,8 @@ function foot(fx: Fx, l: Lane, z: Zone, front: number, high: number) {
+         ),
+         r: (8 + 7 * hash(i * 3.3) + 2 * beat) * (24 / n) ** 0.5,
+       };
+-    });
++      // Rolling across the screen, the wall stands before most of it.
++    }).filter((p) => !behindWave(p.x, p.y + 1.5, p.r * 1.1, p.r * 0.8 + 1.5));
+   // One bank of foam: its shade first, then its white tops.
+   for (const [tone, drop, share] of [
+     [mixColour(z.color, WATER.deep, 0.45), 3, 1],
+diff --git a/apps/client/src/ultimate-fx/wave-slices.ts b/apps/client/src/ultimate-fx/wave-slices.ts
+index 6b710736d..aff4636a5 100644
+--- a/apps/client/src/ultimate-fx/wave-slices.ts
++++ b/apps/client/src/ultimate-fx/wave-slices.ts
+@@ -45,6 +45,8 @@ const CURLED: [number, number][] = [
+ /** Points in the outline, and its last: the foot of the face. */
+ export const POINTS = STANDING.length;
+ export const LAST = POINTS - 1;
++/** Its highest point, as it curls over: up to here is its back. */
++export const CREST = 4;
+ /** The points of the outline that are the lip's own edge: this and the one before. */
+ export const TIP = 7;
+ 
+@@ -58,6 +60,8 @@ export class WaveSlices {
+   readonly y: Float64Array;
+   /** The y of the floor under it. */
+   readonly ground: Float64Array;
++  /** How many slices the last wave was cut in. */
++  private count = 0;
+   constructor(most: number) {
+     const size = (most + 1) * POINTS;
+     this.x = new Float64Array(size);
+@@ -67,6 +71,7 @@ export class WaveSlices {
+ 
+   /** Cut the wave in `n`: slices 0 to `n`, from one side of the lane to the other. */
+   cut(lane: Lane, pose: WavePose, n: number) {
++    this.count = n;
+     const { x, y, ground } = this,
+       { front, high, curl, time, seed } = pose,
+       // A low swell is no deeper than it is high.
+@@ -97,4 +102,44 @@ export class WaveSlices {
+       }
+     }
+   }
++
++  /**
++   * Whether the strip from slice `i` to the next, at point `p` of the outline,
++   * turns away from the camera with both its halves (it can be bent): the
++   * rest of the wave stands before it.
++   */
++  turnedAway(i: number, p: number) {
++    const a = i * POINTS + p,
++      b = a + POINTS;
++    return this.clockwise(a, b, b + 1) && this.clockwise(a, b + 1, a + 1);
++  }
++
++  /** Whether these three points turn as a strip's back does. */
++  private clockwise(a: number, b: number, c: number) {
++    const { x, y } = this;
++    return (x[b] - x[a]) * (y[c] - y[a]) > (y[b] - y[a]) * (x[c] - x[a]);
++  }
++
++  /** Whether (`px`, `py`) on the screen is inside the wave, seen from its end. */
++  covers(px: number, py: number) {
++    for (let i = 0; i <= this.count; i++)
++      if (this.within(i, px, py)) return true;
++    return false;
++  }
++
++  /** Whether the outline of cut `i` goes round (`px`, `py`). */
++  private within(i: number, px: number, py: number) {
++    const { x, y } = this,
++      at = i * POINTS;
++    // Below both its feet there is nothing of it.
++    if (this.ground[at + LAST] < py && this.ground[at] < py) return false;
++    let inside = false;
++    for (let p = at, q = at + LAST; p < at + POINTS; q = p++)
++      if (
++        y[p] > py !== y[q] > py &&
++        px < x[p] + ((x[q] - x[p]) * (py - y[p])) / (y[q] - y[p])
++      )
++        inside = !inside;
++    return inside;
++  }
+ }
+diff --git a/tests/unit/breaking-wave.test.ts b/tests/unit/breaking-wave.test.ts
+new file mode 100644
+index 000000000..71d0853db
+--- /dev/null
++++ b/tests/unit/breaking-wave.test.ts
+@@ -0,0 +1,62 @@
++import { describe, expect, it } from "vitest";
++import {
++  behindWave,
++  breakingWave,
++} from "../../apps/client/src/ultimate-fx/breaking-wave";
++import { laneAt } from "../../apps/client/src/ultimate-fx/lane";
++import {
++  CREST,
++  WaveSlices,
++} from "../../apps/client/src/ultimate-fx/wave-slices";
++import { deep } from "./ultimate-scene";
++
++const HALF = 190,
++  SLICES = 20,
++  POSE = { front: 0, high: 82, curl: 1, time: 1, seed: 2 },
++  /** Which way it rolls, on a floor whose y grows toward the camera. */
++  RIGHT = 0,
++  NEARER = Math.PI / 2,
++  AWAY = -Math.PI / 2;
++
++describe("what of a breaking wave is out of sight", () => {
++  /** How many slices show the camera the wrong side of strip `p`. */
++  const turned = (angle: number, p: number) => {
++    const wave = new WaveSlices(SLICES);
++    wave.cut(laneAt(0, 0, angle, HALF), POSE, SLICES);
++    return Array.from({ length: SLICES }, (_, i) => i).filter((i) =>
++      wave.turnedAway(i, p),
++    ).length;
++  };
++
++  it("is its back when it rolls toward the camera, and never otherwise", () => {
++    for (let p = 0; p < CREST - 1; p++) {
++      expect(turned(NEARER, p), `strip ${p}, nearer`).toBe(SLICES);
++      expect(turned(AWAY, p), `strip ${p}, away`).toBe(0);
++      expect(turned(RIGHT, p), `strip ${p}, across`).toBe(0);
++    }
++  });
++
++  /** A tuft of foam at its foot, this far along the wall from its middle. */
++  const tuftHidden = (angle: number, along: number) => {
++    const lane = laneAt(0, 0, angle, HALF);
++    breakingWave(
++      { lavish: true, stand: () => deep() } as any,
++      lane,
++      POSE,
++      0x35bfe0,
++      1,
++    );
++    return behindWave(-10 - lane.dy * along, lane.dx * along, 10, 8);
++  };
++
++  it("is the foam at its foot when it rolls across, but at its near end", () => {
++    expect(tuftHidden(RIGHT, 0)).toBe(true);
++    expect(tuftHidden(RIGHT, -120)).toBe(true);
++    expect(tuftHidden(RIGHT, HALF), "at the near end").toBe(false);
++  });
++
++  it("is none of that foam when it rolls toward the camera", () => {
++    for (const along of [-120, 0, 120])
++      expect(tuftHidden(NEARER, along), `at ${along}`).toBe(false);
++  });
++});
+diff --git a/tests/unit/riptide-wave.test.ts b/tests/unit/riptide-wave.test.ts
+index 3b2410a0a..994f0ce82 100644
+--- a/tests/unit/riptide-wave.test.ts
++++ b/tests/unit/riptide-wave.test.ts
+@@ -3,11 +3,16 @@ import { CHARACTERS, ULT_SLOT, type Zone } from "@arena/shared";
+ import { inView } from "../../apps/client/src/battle/in-view";
+ import { breakingWave } from "../../apps/client/src/ultimate-fx/breaking-wave";
+ import { laneAt, laneInView } from "../../apps/client/src/ultimate-fx/lane";
+-import { RIPTIDE_WAVE } from "../../apps/client/src/ultimate-fx/riptide-wave";
++import {
++  DEEP,
++  RIPTIDE_WAVE,
++  WET,
++} from "../../apps/client/src/ultimate-fx/riptide-wave";
+ import { fakeScene } from "./ultimate-scene";
+ 
+ vi.mock("../../apps/client/src/ultimate-fx/breaking-wave", () => ({
+   breakingWave: vi.fn(),
++  behindWave: () => false,
+ }));
+ beforeEach(() => vi.mocked(breakingWave).mockClear());
+ 
+-- 
+2.43.0
+
