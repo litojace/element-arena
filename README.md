@@ -70,3 +70,7 @@ The gardener, Wick, the teahouse, the gate, "Exactly one shadow" and the boat we
 ## 24-where-you-are
 
 Each page changed so YOU stand where YOU stood a page earlier, or so that a bubble no longer hangs over somebody else: `<language>/<page>-<comic>-<panel>.webp` at 844x390 (twice the pixels), and `sheet-<language>.webp` with all twelve. From the game at `00bccfd93`.
+
+## 90-work
+
+What made these pictures and films, kept so another machine can carry on: the filming, joining and sweeping scripts, the three scratch specs, the seeded raid comparison, and the draft of chapter 3's pull request (`pr-chapter-3.md`). None of it belongs in the game's branch.
