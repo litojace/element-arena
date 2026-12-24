@@ -35,7 +35,7 @@ import {
   type SeasonTheme,
 } from "../../../packages/shared/src/journey";
 import { stickerPack } from "../../../packages/shared/src/stickers";
-import { packName, packText } from "./story/stickers/pack-view";
+import { packName, packText } from "./story/stickers/pack-words";
 import {
   PETS,
   PET_SKIN_BY_ID,

@@ -1,7 +1,7 @@
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { cosmeticTier } from "../../../packages/shared/src/cosmetic-tier";
 import { stickerPack } from "../../../packages/shared/src/stickers";
-import { packKind } from "./story/stickers/pack-view";
+import { packKind } from "./story/stickers/pack-words";
 import { JOURNEY_ITEM_BY_ID } from "../../../packages/shared/src/journey";
 import { RAID_COSMETICS } from "../../../packages/shared/src/raid";
 import {

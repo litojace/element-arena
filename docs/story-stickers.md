@@ -46,7 +46,7 @@ clear of its chapter, whoever sends the sticker and whoever owns the pack:
   tray, the picks or the wheel. (The five stars of the finale's first chest
   can be won before its last fight.)
 - **The pack as a prize** (the chest's card, the preview, the results) is
-  "A secret" with a question mark (`pack-view.ts`).
+  "A secret" with a question mark (`pack-words.ts`, `pack-view.ts`).
 
 `story/finished-chapters.ts` holds what the player has finished, read live.
 It is told by their story state, asked once an account at sign-in

@@ -4,7 +4,7 @@
  * Dec): whoever hasn't finished that chapter never sees it, whoever sends
  * it and whoever owns it. Where a sticker shows, its stand-in emote does
  * (sticker-pictures.ts has no picture for it); where the pack shows as a
- * prize, "A secret" does (pack-view.ts).
+ * prize, "A secret" does (pack-words.ts, pack-view.ts).
  */
 import {
   stickerById,
