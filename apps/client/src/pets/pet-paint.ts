@@ -9,7 +9,7 @@ import {
   PET_SKIN_BY_ID,
   type PetSkin,
 } from "../../../../packages/shared/src/pets";
-import { finishDrawing } from "../finish-drawing";
+import { finishDrawing } from "./finish-drawing";
 import {
   PET_VIEWS,
   petLayers,

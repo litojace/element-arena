@@ -2799,7 +2799,7 @@ keep a canvas's drawing as a note and draw it only when somebody uses the
 canvas, and the note holds what it draws from. Most of a pet's views are
 never shown, so their parts held their sheets until the page closed.
 
-`finishDrawing` (`finish-drawing.ts`) draws each part once into a canvas of
+`finishDrawing` (`pets/finish-drawing.ts`) draws each part once into a canvas of
 one pixel, which makes the browser finish it, before the sheet goes. Nothing
 is read back. Use it wherever a picture that is kept is drawn from one that
 is let go.
