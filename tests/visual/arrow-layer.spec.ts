@@ -142,13 +142,15 @@ test("Android: the fight's start paints little of the page again", async ({
 });
 
 /**
- * The most one pixel may differ (levels of 255). Drawn in other layers, the
- * arrow's glow rounds a level differently, and at 3× a dozen pixels on the
- * edges of the menu's and the chat's icons smooth up to 23 apart. Anything
- * moved by part of a pixel shows 128 or more (the score badge on a layer of
- * its own, tried first).
+ * The most one pixel may differ (levels of 255). Drawn in other layers, a few
+ * pixels on small marks' edges smooth differently: up to 23 apart where
+ * Chromium draws the page in memory (the menu's and the chat's icons at 3×),
+ * up to 34 on CI's emulated GPU (the arrows' own edges at 1×). Anything that
+ * moved shows 128 or more: the score badge on a layer of its own, tried first
+ * and off by part of a pixel, 128 in memory; the arrows put half a pixel
+ * aside, 171 at 1× and 204 at 2× on the GPU. The limit sits between.
  */
-const EDGE_SMOOTHING = 32;
+const EDGE_SMOOTHING = 64;
 
 /** Paint tasks over `ms`, in Chromium's trace. */
 async function paintsDuring(browser: Browser, page: Page, ms: number) {
@@ -271,12 +273,14 @@ for (const [name, look] of Object.entries(LOOKS))
       w.__push();
     });
     // The court moves and is not the page's, and the ping's dot changes
-    // colour by itself: hidden. One arrow of each kind stands still on whole
-    // pixels, so only its layer can change it.
+    // colour by itself, and a notice from the harness's room leaves when it
+    // likes: hidden. One arrow of each kind stands still on whole pixels, the
+    // enemy's in one colour (the game gives it its champion's a moment later),
+    // so only its layer can change it.
     await page.addStyleTag({
       content:
-        "#game,.player-nameplate,.ping-badge{visibility:hidden!important}" +
-        ".enemy-bearing{display:flex!important;transform:translate(300px,150px)!important}" +
+        "#game,.player-nameplate,.ping-badge,#toast{visibility:hidden!important}" +
+        ".enemy-bearing{--bearing-color:#fff!important;display:flex!important;transform:translate(300px,150px)!important}" +
         ".ally-bearing{transform:translate(360px,150px)!important}" +
         ".answer-bearing{transform:translate(420px,150px)!important}" +
         ":is(.enemy-bearing,.ally-bearing,.answer-bearing) span{transform:rotate(0.4rad)!important}" +
