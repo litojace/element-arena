@@ -55,7 +55,7 @@ for (const chapter of STORY_CHAPTERS)
 for (const chapter of STORY_CHAPTERS)
   for (const stage of chapter.stages) {
     if (only && !only.includes(stage.id)) continue;
-    const probe = storyRoomPlan(stage, encore, 0);
+    const probe = storyRoomPlan(stage, encore, 0, FIGHTER_IDS[0]);
     if (!storyRoomBuilt(probe)) continue;
     let wins = 0,
       winSeconds = 0,
@@ -67,9 +67,9 @@ for (const chapter of STORY_CHAPTERS)
     const stars = [0, 0, 0];
     for (let g = 0; g < games; g++) {
       const seed = base + g * 131;
-      const plan = storyRoomPlan(stage, encore, seed);
-      const arena = createStoryRoom(`story${seed}`, plan);
       const champion = FIGHTER_IDS[g % FIGHTER_IDS.length];
+      const plan = storyRoomPlan(stage, encore, seed, champion);
+      const arena = createStoryRoom(`story${seed}`, plan);
       arena.add("P", "P", champion);
       const run = seatStory(
         arena,

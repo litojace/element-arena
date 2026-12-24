@@ -725,16 +725,17 @@ export class TidewyrmArena extends RaidArena {
       )
         continue;
       // Popped by an attack.
-      if (
-        shots.some(
+      const popped =
+        shots.find(
           (pr) =>
             Math.hypot(pr.x - b.x, pr.y - b.y) <
             T.bubbles.radius + (pr.ability.radius ?? 10),
-        ) ||
-        storms.some(
+        ) ??
+        storms.find(
           (z) => Math.hypot(z.x - b.x, z.y - b.y) < z.radius + T.bubbles.radius,
-        )
-      ) {
+        );
+      if (popped) {
+        this.answered(popped.owner);
         this.event("hit", b, 0xbff6ff, 0);
         continue;
       }
