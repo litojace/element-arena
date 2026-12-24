@@ -80,21 +80,12 @@ const { COMMAND } =
   await import("../../apps/client/src/graphics-list/commands");
 const { ARC_TOLERANCE, arcSegments } =
   await import("../../apps/client/src/graphics-list/arc-segments");
-const { convexPath: convexPoints } =
-  await import("../../apps/client/src/graphics-list/convex-path");
+const { convexPoints: convexPath } = await import("./convex-points");
 const { ellipsePoints, MOST_SCALE } =
   await import("../../apps/client/src/graphics-list/paths");
 const Phaser = (await import("phaser")).default as any;
 
 const pts = (xy: number[][]) => xy.map(([x, y]) => ({ x, y }));
-/** The check on a path written as the renderer has it, after another one. */
-const convexPath = (path: { x: number; y: number }[], length: number) =>
-  convexPoints(
-    Float64Array.from([...[7, 7, 1], ...path.flatMap((p) => [p.x, p.y, 1])]),
-    3,
-    length,
-  );
-
 describe("the Graphics renderer copied from Phaser", () => {
   it("is installed only on the Phaser version it was copied from", () => {
     // Upgrading Phaser? Compare its GraphicsWebGLRenderer.js with
@@ -363,6 +354,13 @@ describe("rendering", () => {
           [0, 7, 14].flatMap((v) => [f32[i * 21 + v], f32[i * 21 + v + 1]]),
         );
       },
+      /** Each triangle's colour, at its first corner. */
+      get tints() {
+        return Array.from(
+          { length: this.vertexCount / 3 },
+          (_, i) => this.vertexViewU32[i * 21 + 6],
+        );
+      },
       /** The middle of a thin line, from its first point to its last. */
       get line() {
         const middle = (a: number[], b: number[], from: number) => [
@@ -489,6 +487,30 @@ describe("rendering", () => {
         expect(ours.call(b, points, ...more)).toBe(b);
         expect(b.commandBuffer).toEqual(a.commandBuffer);
       }
+  });
+
+  it("fills each triangle of a row where it belongs, in its own color", () => {
+    // FILL_STYLE, two FILL_TRIANGLE, another FILL_STYLE and one more.
+    const p = draw(
+      [
+        ...[7, 0xff0000, 1],
+        ...[10, 0, 0, 10, 0, 0, 10],
+        ...[10, 10, 0, 10, 10, 0, 10],
+        ...[7, 0x0000ff, 1],
+        ...[10, 1, 2, 3, 4, 5, 7],
+        // What comes after a row is still read: fillCircle.
+        ...[1, 0, 100, 100, 40, 0, Math.PI * 2, 0, 0, 8],
+      ],
+      2,
+    );
+    expect(p.tris.slice(0, 3)).toEqual([
+      [0, 0, 20, 0, 0, 20],
+      [20, 0, 20, 20, 0, 20],
+      [2, 4, 6, 8, 10, 14],
+    ]);
+    expect(p.tris).toHaveLength(3 + arcSegments(80) - 1);
+    expect(p.tints[0]).toBe(p.tints[1]);
+    expect(p.tints[2]).not.toBe(p.tints[1]);
   });
 
   it("fills an ellipse as one command, with the corners of Phaser's path", () => {

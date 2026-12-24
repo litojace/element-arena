@@ -1,3 +1,4 @@
+import { sayReady } from "./battle/say-ready";
 import { setHudHidden, setHudMarkup } from "./hud-dom";
 import { drawBossBattleEffects } from "./boss-spell-art";
 import { resultXp } from "./adventure-ui";
@@ -369,7 +370,7 @@ export function renderRaidUI(
     ?.classList.toggle("is-urgent", state.remaining <= 5);
   bindRaidRiteDetails(overlay);
   const ready = overlay.querySelector<HTMLButtonElement>("#raid-instructions");
-  if (ready) ready.onclick = () => void request("instructions-ready");
+  if (ready) ready.onclick = () => void sayReady();
   for (const b of Array.from(
     overlay.querySelectorAll<HTMLButtonElement>("[data-raid-rite]"),
   ))

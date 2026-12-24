@@ -9,7 +9,6 @@
  */
 export const welcome = {
   "welcome.cancel": "Cancel",
-  "welcome.requestFailed": "That didn't work.",
 
   // The age gate: its controls only (see above).
   "welcome.age.month": "Month",
@@ -71,10 +70,25 @@ export const welcome = {
     "That name isn't allowed. Please choose another.",
   "welcome.auth.wait": "One sec…",
   "welcome.auth.created": "Account created! You're signed in.",
+  "welcome.auth.problem.wrong":
+    "Email or password doesn't match. Check both and try again.",
+  "welcome.auth.problem.inUse":
+    "That email already has an account. Log in, or use another email.",
+  "welcome.auth.problem.weak":
+    "Easy to guess! Make your password longer, or add numbers and symbols.",
+  "welcome.auth.problem.leaked":
+    "That password was in a data leak, so it isn't safe. Pick another.",
+  "welcome.auth.problem.samePassword":
+    "That's the password you already have. Pick a new one.",
+  "welcome.auth.problem.email":
+    "That email won't work here. Check it for typos, or use another one.",
+  "welcome.auth.problem.tries":
+    "Too many tries. Take a snack break and try again in a few minutes.",
+  "welcome.auth.problem.emails":
+    "Too many emails in a row. Give it a while, then try again.",
   "welcome.auth.reset.needLink":
     "Open the password recovery link from your email first.",
   "welcome.auth.reset.done": "Password updated.",
-  "welcome.auth.failed": "Sign-in didn't work.",
   "welcome.auth.profileFailed": "Couldn't load your profile.",
 
   // The account corner.
@@ -119,12 +133,16 @@ export const welcome = {
   // Screens that could not load, or a session that changed.
   "welcome.party.unavailable": "Parties aren't available.",
   "welcome.invites.unavailable": "Invites are unavailable here.",
-  "welcome.raids.unavailable": "Raid records aren't here yet.",
-  "welcome.pets.failed": "Your pets couldn't load.",
+  "welcome.raids.unavailable":
+    "Your raid records didn't load, so bosses may look locked. Leave and come back to try again.",
   "welcome.fit.raidsFailed":
     "Your raid rewards could not load. Close and reopen to try again.",
-  "welcome.journey.unavailable": "Levels and seasons aren't here yet.",
-  "welcome.missions.unavailable": "Missions aren't here yet.",
+  "welcome.fit.shopFailed":
+    "The Shop's shutters got stuck. Tap “Try again” to give them a push.",
+  "welcome.journey.unavailable":
+    "Your levels and season got lost on the way. Tap “Try again” to call them over.",
+  "welcome.missions.unavailable":
+    "Your missions are running late. Tap “Try again” to hurry them up.",
   "welcome.accounts.unavailable": "Accounts aren't available.",
   "welcome.records.failed": "Your records couldn't load right now.",
   "welcome.ranks.failed": "Couldn't load the standings.",
