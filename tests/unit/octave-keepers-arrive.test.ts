@@ -23,7 +23,7 @@ vi.mock("../../apps/client/src/story/keeper-art/keeper-art", () => ({
 vi.mock("../../apps/client/src/graphics-quality", () => ({
   lowGraphics: () => told.low,
 }));
-vi.mock("../../apps/client/src/half-texture", () => ({
+vi.mock("../../apps/client/src/story/octave/half-texture", () => ({
   halveTexture: (_: unknown, key: string) => void told.log.push(`halve ${key}`),
 }));
 const { bringKeepers, keepersToCome } =

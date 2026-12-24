@@ -8,8 +8,11 @@ import type { Snapshot } from "../../../../../packages/shared/src/index";
 import type { CourtSpan, RaidCameraBoss } from "../../raid-camera";
 import { KEEPER_ROWS } from "./keeper-table";
 
-/** Room for a Keeper's line, half its width and its height (world px, at a phone's zoom). */
-const LINE = { half: 140, high: 45 };
+/**
+ * Room for a Keeper's line, half its width and its height: two rows are up to
+ * 39 px on screen (world px, at a phone's zoom).
+ */
+const LINE = { half: 140, high: 88 };
 
 /**
  * Where the view shows the whole court (a computer): Cragmuff's head and its

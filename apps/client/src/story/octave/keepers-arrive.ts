@@ -7,7 +7,7 @@
  */
 import type Phaser from "phaser";
 import { lowGraphics } from "../../graphics-quality";
-import { halveTexture } from "../../half-texture";
+import { halveTexture } from "./half-texture";
 import { holdKeeperArt } from "../keeper-art/keeper-art";
 import { KEEPER_ROWS, type KeeperAtlas } from "./keeper-table";
 

@@ -39,7 +39,7 @@ What Chromium's own memory dump says all its processes hold grew by 74 to
 
 **iPhone's WebKit was not measured.** It closes a page that takes too much
 memory, sooner than Chromium does, so on Low graphics each of the seven is
-held at half its size, a quarter of the memory (`half-texture.ts`): 9.5 MB
+held at half its size, a quarter of the memory (`story/octave/half-texture.ts`): 9.5 MB
 instead of 38. They are a little softer there, as the whole of Low is, and
 stand in the same places; looked at side by side at 844×390.
 
