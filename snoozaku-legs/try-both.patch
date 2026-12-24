@@ -1,0 +1,150 @@
+diff --git a/apps/client/src/boss-redesign/snoozaku/body.ts b/apps/client/src/boss-redesign/snoozaku/body.ts
+index a4aa9a243..654e86770 100644
+--- a/apps/client/src/boss-redesign/snoozaku/body.ts
++++ b/apps/client/src/boss-redesign/snoozaku/body.ts
+@@ -6,7 +6,7 @@ import { paintSolid } from "../kit/solid";
+ import { VIEWS } from "../kit/view";
+ import { BODY_FUR, HEAD_FUR, furOf } from "./coat";
+ import type { Materials } from "./palette";
+-import { BODY, CHEEKS, HEAD, HEAD_VIEWS, saddle } from "./shape";
++import { CHEEKS, HEAD, HEAD_VIEWS, TORSO, rooted, saddle } from "./shape";
+ 
+ export type Box = [number, number, number, number];
+ export const BODY_BOX: Box = [-116, -134, 116, 6];
+@@ -16,11 +16,11 @@ export function paintBody(ctx: Ctx, view: number, m: Materials) {
+   const coat = furOf(m, {
+     cream: saddle,
+     shaded: (p) =>
+-      smooth(52, 14, p.y) * 0.8 +
++      smooth(52, 14, p.y) * 0.8 * (1 - rooted(p)) +
+       smooth(20, 70, p.z) * smooth(104, 84, p.y) * 0.35,
+   });
+-  paintSolid(ctx, BODY, VIEWS[view], coat);
+-  paintFur(ctx, BODY, VIEWS[view], coat, BODY_FUR, BODY_BOX);
++  paintSolid(ctx, TORSO, VIEWS[view], coat);
++  paintFur(ctx, TORSO, VIEWS[view], coat, BODY_FUR, BODY_BOX);
+ }
+ export function paintHead(ctx: Ctx, view: number, m: Materials) {
+   const coat = furOf(m, {
+diff --git a/apps/client/src/boss-redesign/snoozaku/coat.ts b/apps/client/src/boss-redesign/snoozaku/coat.ts
+index a7b81357d..acc85dc6f 100644
+--- a/apps/client/src/boss-redesign/snoozaku/coat.ts
++++ b/apps/client/src/boss-redesign/snoozaku/coat.ts
+@@ -58,6 +58,16 @@ export const BODY_FUR: Fur = {
+   seed: 11,
+ };
+ export const LEG_FUR: Fur = { ...LONG, long: 6.5, lies: () => DOWN, seed: 12 };
++export const FEATHER: Fur = {
++  ...LONG,
++  long: 13,
++  thick: 1.05,
++  apart: 2.3,
++  lift: 0.05,
++  uneven: 0.4,
++  lies: (p) => unit(vec(0, -1, p.z < 0 ? -0.22 : 0)),
++  seed: 14,
++};
+ /** Short as velvet on the face, out from the trunk. */
+ export const HEAD_FUR: Fur = {
+   ...LONG,
+diff --git a/apps/client/src/boss-redesign/snoozaku/legs.ts b/apps/client/src/boss-redesign/snoozaku/legs.ts
+index bedc52f1d..378b3a46f 100644
+--- a/apps/client/src/boss-redesign/snoozaku/legs.ts
++++ b/apps/client/src/boss-redesign/snoozaku/legs.ts
+@@ -6,13 +6,19 @@ import { paintFur } from "../kit/fur";
+ import { paintSolid } from "../kit/solid";
+ import { VIEWS, add, vec, type Vec } from "../kit/view";
+ import type { Box } from "./body";
+-import { LEG_FUR, furOf } from "./coat";
++import { FEATHER, LEG_FUR, furOf } from "./coat";
+ import type { Materials } from "./palette";
+-import { LIMB } from "./shape";
++import { LIMB as EVEN } from "./shape";
++const SHAGGY: typeof EVEN = [
++  { at: vec(0, 6, 0), size: vec(21.5, 27, 21.5) },
++  { at: vec(0, -10, 0), size: vec(22, 25, 22) },
++  { at: vec(0, -23, 0), size: vec(23.5, 20, 23.5) },
++  { at: vec(0, -35, 2.5), size: vec(23, 12, 24) },
++];
+ 
+-export const LEG_BOX: Box = [-38, -34, 38, 60];
+-/** Where it melts into the body. */
+-export const HIP = { x: 0, y: -22, r: 19, core: 0.6 };
++export const LEG_BOX: Box = [-38, -64, 38, 60];
++/** Where it melts into the body: down to the elbow, its outline with it. */
++export const HIP = { x: 0, y: -46, r: 63, core: 0.5 };
+ /** The nails, round the front of the foot (degrees from straight ahead). */
+ const NAILS = [-51, -17, 17, 51].map((deg) => (deg * Math.PI) / 180);
+ 
+@@ -21,8 +27,13 @@ export function paintLeg(ctx: Ctx, view: number, far: boolean, m: Materials) {
+     coat = furOf(m, {
+       shaded: (p) => smooth(-24, -46, p.y) * 0.45 + (far ? 0.8 : 0.1),
+     });
++  const shaggy = (globalThis as { shaggy?: boolean }).shaggy;
++  const LIMB = shaggy ? SHAGGY : EVEN;
+   paintSolid(ctx, LIMB, V, coat);
+   paintFur(ctx, LIMB, V, coat, LEG_FUR, LEG_BOX);
++  if ((globalThis as { shaggy?: boolean }).shaggy) {
++    paintFur(ctx, LIMB, V, coat, FEATHER, [-38, -3, 38, 26]);
++  }
+   paintNails(ctx, view, vec(0, -39, 4), far, m);
+ }
+ /** The four nails round the front of a foot whose middle is at `foot`. */
+diff --git a/apps/client/src/boss-redesign/snoozaku/shape.ts b/apps/client/src/boss-redesign/snoozaku/shape.ts
+index c9413abd2..888f87ae7 100644
+--- a/apps/client/src/boss-redesign/snoozaku/shape.ts
++++ b/apps/client/src/boss-redesign/snoozaku/shape.ts
+@@ -31,12 +31,37 @@ export const HEAD: Mass[] = [
+   { at: vec(0, -13, 4), size: vec(62, 44, 52) },
+   { at: vec(0, 0, 34), size: vec(24, 23, 27) },
+ ];
+-/** A stout leg on a round foot. */
++/** The shoulders and the haunches: the body itself, down to about the elbow. */
++const ROOTS: Mass[] = [
++  ...[1, -1].map((side) => ({
++    at: vec(35 * side, 52, 38),
++    size: vec(21.5, 32, 25),
++  })),
++  ...[1, -1].map((side) => ({
++    at: vec(37 * side, 52, -60),
++    size: vec(22, 32, 25),
++  })),
++];
++/** The body as it is seen: its trunk, and the roots of its legs. */
++export const TORSO: Mass[] = [...BODY, ...ROOTS];
++/** A stout leg, an even column down out of its root, on a round foot. */
+ export const LIMB: Mass[] = [
+-  { at: vec(0, 0, 0), size: vec(24, 22, 24) },
+-  { at: vec(0, -22, 0), size: vec(20, 25, 20) },
+-  { at: vec(0, -36, 3), size: vec(22, 11, 24) },
++  { at: vec(0, 6, 0), size: vec(21.5, 27, 21.5) },
++  { at: vec(0, -9, 0), size: vec(21, 25, 21) },
++  { at: vec(0, -23, 0.5), size: vec(20.5, 21, 20.5) },
++  { at: vec(0, -35.5, 3), size: vec(22, 11.5, 23) },
+ ];
++/** How much a point of the body lies where a leg comes down out of it. */
++export const rooted = (p: Vec) =>
++  Math.max(
++    ...ROOTS.map(({ at, size }) =>
++      smooth(
++        1.25,
++        0.7,
++        Math.hypot((p.x - at.x) / size.x, (p.z - at.z) / size.z),
++      ),
++    ),
++  );
+ 
+ export const EYE = { x: 29, y: 10 };
+ export const BROW = { x: 29, y: 31 };
+diff --git a/scripts/boss-redesign/page/designs.ts b/scripts/boss-redesign/page/designs.ts
+index 6416d3d63..55bd9350c 100644
+--- a/scripts/boss-redesign/page/designs.ts
++++ b/scripts/boss-redesign/page/designs.ts
+@@ -14,6 +14,7 @@ export const DESIGNS: Record<string, Partial<BossDesigns>> = {
+  * are now, or `shipped`, from the pictures last made of them.
+  */
+ export function showDesign(look = "", shipped = false) {
++  if (look === "s") { (globalThis as { shaggy?: boolean }).shaggy = true; look = "a"; }
+   const designs = DESIGNS[look];
+   if (!designs) throw Error(`no boss redesign "${look}"`);
+   const {
