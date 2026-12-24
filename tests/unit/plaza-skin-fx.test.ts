@@ -198,7 +198,7 @@ describe("Plaza: a skin's effects, entrances and victories", () => {
     }
   });
 
-  it("nothing plays until it is due, and not at all with reduced motion", () => {
+  it("nothing plays until it is due", () => {
     const b: Wearer = {
       x: 500,
       y: 600,
@@ -211,23 +211,33 @@ describe("Plaza: a skin's effects, entrances and victories", () => {
     drawWornBehind(quiet.ctx, b, { ...opts, now: 1000 });
     drawWornFront(quiet.ctx, b, { ...opts, now: 1000 });
     expect(quiet.painted()).toBe(0);
-    const still = canvas();
-    greetWearer(b);
-    cheerWearer(b, 1000);
-    for (let i = 0; i < 10; i++) {
-      drawWornBehind(still.ctx, b, {
-        ...opts,
-        reduced: true,
-        now: 1000 + i * 50,
-      });
-      drawWornFront(still.ctx, b, {
-        ...opts,
-        reduced: true,
-        now: 1000 + i * 50,
-      });
+  });
+
+  // Owner's rules, 22 Dec: Reduce motion is calmer, not off.
+  it("with reduced motion they show still, shed nothing, then leave", () => {
+    for (const slot of ["entrance", "victory"] as const) {
+      const b: Wearer = {
+        x: 500,
+        y: 600,
+        z: 0,
+        character: "voltkit",
+        [slot]: piecesOf(slot)[0],
+      };
+      const paintedAt = (now: number) => {
+        const c = canvas();
+        drawWornBehind(c.ctx, b, { ...opts, reduced: true, now });
+        drawWornFront(c.ctx, b, { ...opts, reduced: true, now });
+        return c.painted();
+      };
+      if (slot === "entrance") greetWearer(b);
+      else cheerWearer(b, 1000);
+      let shown = 0;
+      for (let t = 1000; t < 1600; t += 50) shown += paintedAt(t);
+      expect(shown, slot).toBeGreaterThan(0);
+      expect(b.sfx!.particles, slot).toEqual([]);
+      for (let t = 1600; t < 9000; t += 50) paintedAt(t);
+      expect(paintedAt(9000), `${slot} is over`).toBe(0);
     }
-    expect(still.painted()).toBe(0);
-    expect(b.sfx!.particles).toEqual([]);
   });
 
   it("a skin for another champion shows nothing (as in a match)", () => {

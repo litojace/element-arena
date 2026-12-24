@@ -9,7 +9,7 @@ export * from "./raid-prismatail.js";
 import { SOMNARA, somnaraPattern, type DreamRune } from "./raid-somnara.js";
 export * from "./raid-somnara.js";
 import { RAID_BOSSES, type RaidBossId } from "./raid-roster.js";
-import { inMeters } from "./units.js";
+import { inMeters, meters } from "./units.js";
 import {
   ASCENDANT_CRAGMUFF_CHAPTERS,
   ASCENDANT_INKPURR_CHAPTERS,
@@ -368,7 +368,7 @@ export const RAID_ATTACKS: Record<
   },
   "scorched-earth": {
     name: "Scorched Earth",
-    tip: "Avoid growing fire patches. Grounding Lumiwick shrinks all fire; Tidefin's Undertow puts out the patches along its current.",
+    tip: "Avoid growing fire patches. Grounding Lumiwick shrinks all fire; Tidefin's River Dash puts out the patches it crosses.",
     summary: "Fire patches grow over time. Ground the boss to shrink them.",
   },
   "heat-mark": {
@@ -1369,7 +1369,7 @@ export const RAID_BOSS_CHAPTERS: Partial<
     },
     {
       name: "Blazing Sky",
-      objective: "Ground it twice to keep the heart open.",
+      objective: "Ground it three times to keep the heart open.",
       detail:
         "Team braziers stay lit for 3.5 seconds (4.5 for a pair), while solo keeps the longer timer. Dives turn and come back. Fire spreads faster. Bring Lumiwick down three times this chapter and it stays grounded and exposed for 20 seconds. Fireproof halves lighting time and reduces floor-fire damage by 50%.",
     },
@@ -1592,7 +1592,7 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "storm-twins",
     slot: "entrance",
     name: "Lightning-strike entrance",
-    description: "Arrive between twin bolts of yellow and blue light",
+    description: "Fizz and Crackle turn a skipping rope of lightning for you",
     goal: "Clear once",
     rule: { kind: "clears", n: 1, legacyPeril: 2 },
   },
@@ -1619,7 +1619,8 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "storm-twins",
     slot: "aura",
     name: "Spark aura",
-    description: "Yellow and blue sparks orbit beneath your fighter",
+    description:
+      "You stand on a puffy storm cloud, one gold bolt and one blue drifting round it",
     goal: "Clear with no downs",
     rule: { kind: "flawless", peril: 3 },
   },
@@ -1719,7 +1720,8 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "emberwing",
     slot: "aura",
     name: "Ember aura",
-    description: "Warm embers drift around a glowing ring",
+    description:
+      "Chubby candles melt into one ring of wax around you, flames swaying",
     goal: "Clear with no downs",
     rule: { kind: "flawless", peril: 3 },
   },
@@ -1729,7 +1731,7 @@ export const RAID_REWARDS: RaidReward[] = [
     slot: "victory",
     name: "Feather Fall",
     description: "Fiery feathers fan out and drift gently around you",
-    goal: "Feat: ground Lumiwick within 20 seconds of takeoff three times",
+    goal: "Feat: three times in one run, ground Lumiwick within 20 seconds of takeoff",
     rule: { kind: "feat" },
   },
   {
@@ -1794,7 +1796,7 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "prismatail",
     slot: "entrance",
     name: "Sunburst entrance",
-    description: "Arrive in a burst of golden rays",
+    description: "A prism turns a sunbeam into a rainbow at your feet",
     goal: "Clear once",
     rule: { kind: "clears", n: 1, legacyPeril: 2 },
   },
@@ -1821,7 +1823,8 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "prismatail",
     slot: "aura",
     name: "Halo aura",
-    description: "A golden halo with orbiting prism crystals",
+    description:
+      "A baby snail with a crystal shell circles you, leaving a rainbow behind",
     goal: "Clear with no downs",
     rule: { kind: "flawless", peril: 3 },
   },
@@ -1831,7 +1834,7 @@ export const RAID_REWARDS: RaidReward[] = [
     slot: "victory",
     name: "Rainbow Fan",
     description: "A fan of rainbow crystal shards blooms behind you",
-    goal: "Feat: shatter the shield within 8 seconds three times",
+    goal: "Feat: three times in one run, shatter the shield within 8 seconds of the light coming on",
     rule: { kind: "feat" },
   },
   {
@@ -1894,7 +1897,7 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "grumblecrag",
     slot: "entrance",
     name: "Mountainborn entrance",
-    description: "Arrive in a burst of pebbles each round",
+    description: "A big stone hand pops up and waves each round",
     goal: "Clear once",
     rule: { kind: "clears", n: 1, legacyPeril: 2 },
   },
@@ -1921,7 +1924,8 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "grumblecrag",
     slot: "aura",
     name: "Mountain aura",
-    description: "A golden ring beneath your fighter",
+    description:
+      "A pocket-size mountain range around you: snowy peaks, mossy hills and tiny clouds",
     goal: "Clear with no downs",
     rule: { kind: "flawless", peril: 3 },
   },
@@ -2039,7 +2043,8 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "tidewyrm",
     slot: "aura",
     name: "Tidal aura",
-    description: "A rolling ring of water beneath your fighter",
+    description:
+      "Two baby axolotls ride a ring-shaped stream that floats on bubbles",
     goal: "Clear with no downs",
     rule: { kind: "flawless", peril: 3 },
   },
@@ -2138,7 +2143,7 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "gloomshade",
     slot: "aura",
     name: "Nightmote aura",
-    description: "Fireflies of lantern light circle beneath you",
+    description: "Three ink kittens paddle around you in a moat of spilled ink",
     goal: "Clear with no downs",
     rule: { kind: "flawless", peril: 3 },
   },
@@ -2147,7 +2152,7 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "gloomshade",
     slot: "victory",
     name: "Crescent Bow",
-    description: "A crescent moon rises behind you as you take a bow",
+    description: "An inky cat rides in on a crescent moon and takes a bow",
     goal: "Feat: nobody hits a copy all run",
     rule: { kind: "feat" },
   },
@@ -2246,7 +2251,8 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "somnara",
     slot: "aura",
     name: "Lullaby aura",
-    description: "Floating musical notes circle beneath your fighter",
+    description:
+      "Your own plush star cushion, already taken by three sleeping sheep",
     goal: "Clear with no downs",
     rule: { kind: "flawless", peril: 3 },
   },
@@ -2255,7 +2261,7 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "somnara",
     slot: "victory",
     name: "Sweet Dreams",
-    description: "A little dream baku drifts through a starry cloud behind you",
+    description: "A little dream baku naps on a starry cloud behind you",
     goal: "Feat: solve a dream and finish with no wrong runes or timeouts",
     rule: { kind: "feat" },
   },
@@ -2525,7 +2531,7 @@ export function riteGrowth(rite: RaidRite): string | undefined {
     percent
       ? `${Math.round(v * 1000) / 10}%`
       : rite === "polished"
-        ? `${v}px`
+        ? meters(v)
         : String(v);
   return values.map(show).join(" → ");
 }

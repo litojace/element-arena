@@ -25,7 +25,7 @@ const lines: Lines<typeof chat> = {
   "chat.refusal.quick": "채팅이 빠른 채팅 전용으로 설정되어 있어요.",
   "chat.refusal.place": "여기서는 빠른 채팅을 쓸 수 있어요.",
   "chat.refusal.battle": "전투 중에는 빠른 채팅을 써 주세요.",
-  "chat.refusal.calls": "콜은 전투에서만 쓸 수 있어요.",
+  "chat.refusal.calls": "신호는 전투에서만 쓸 수 있어요.",
   "chat.filter.empty": "메시지를 입력해 주세요.",
   "chat.filter.links": "채팅에서는 링크를 보낼 수 없어요.",
   "chat.filter.contact": "채팅에서는 이메일 주소와 전화번호를 보낼 수 없어요.",
@@ -103,7 +103,7 @@ const lines: Lines<typeof chat> = {
 
   // System mail (mailbox-view.ts): notices and gifts from the team.
   "chat.mail.tab": "시스템",
-  "chat.mail.from": "운영팀이 보냄",
+  "chat.mail.from": "운영진이 보냄",
   "chat.mail.left.days": "{n}일 남음",
   "chat.mail.left.hours": "{n}시간 남음",
   "chat.mail.left.soon": "1시간 안에 종료",
@@ -112,7 +112,7 @@ const lines: Lines<typeof chat> = {
   "chat.mail.claimed": "받음",
   "chat.mail.expired": "만료됨",
   "chat.mail.loading": "우편함 확인 중…",
-  "chat.mail.empty": "아직 우편이 없어요. 운영팀의 공지와 선물이 여기로 와요.",
+  "chat.mail.empty": "아직 우편이 없어요. 운영진의 공지와 선물이 여기로 와요.",
   "chat.mail.failed": "우편을 불러오지 못했어요. 잠시 후 다시 해 봐요.",
   "chat.mail.claimFailed": "받지 못했어요. 다시 해 봐요.",
   "chat.mail.got.coins": "+{n} 코인",

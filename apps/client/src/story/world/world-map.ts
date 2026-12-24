@@ -38,6 +38,7 @@ import { openItemPreview, openItemPreviewNow } from "../../item-preview";
 import { t, type MessageKey } from "../../i18n";
 import { mountTrail, type TrailMount } from "./trail/trail-mount";
 import { loadTrailPictures } from "./trail/trail-pictures";
+import { mountBookList, type BookList } from "./book-list";
 
 export interface WorldMapHooks {
   /** An authorised GET on the game server (accounts.ts `api`). */
@@ -133,6 +134,7 @@ export function openWorldMap(
     stop: null,
   };
   let state: StoryState | undefined;
+  let list: BookList | undefined;
   let offline = false;
   let isOpen = true;
   let cards: RegionCard[] = [];
@@ -160,8 +162,12 @@ export function openWorldMap(
     if (!repick(markup)) {
       trail?.destroy();
       trail = undefined;
+      const place = list?.place();
+      list?.stop();
       layer.innerHTML = markup;
       mountShownTrail();
+      const page = view.book === "sofar" ? view.book : `${view.region}`;
+      list = mountBookList(layer, page, place);
     }
     (
       (key && layer.querySelector<HTMLElement>(key)) ||
@@ -246,6 +252,7 @@ export function openWorldMap(
     if (!isOpen) return;
     isOpen = false;
     trail?.destroy();
+    list?.stop();
     document.removeEventListener("keydown", onKey, true);
     if (reducedMotion()) layer.remove();
     else {

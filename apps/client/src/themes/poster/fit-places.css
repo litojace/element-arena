@@ -2,7 +2,7 @@
    over the Plaza no Lobby rail stands beside the Shop, so its Wardrobe tab
    sits down the panel's left side (owner, 17 Dec). The two are the Lobby
    rail's own buttons, one size with them (owner, 17 Dec: "Size của 2 nút
-   giống bên lobby nha cho đồng bộ"): on a phone 72 × 44 px, the icon over
+   giống bên lobby nha cho đồng bộ"): on a phone 74 × 44 px, the icon over
    its word; above a phone's height 150 × 44 px, the icon left of the word
    in Anton (themes/poster/lobby.css, screens.css "Phones"). The place you
    are in is a straight cream block across the column's whole width, ink
@@ -18,12 +18,12 @@
    screen's gutter, as if a rail of 0 px stood there (ui/components.css,
    plaza.css): the column reaches back over that gap to the gutter, and
    its grid track is the Lobby's --lobby-rail (64 px folded, 150 px; the
-   folded rail draws 8 px wider, screens.css) less the gap before the
+   folded rail draws 10 px wider, screens.css) less the gap before the
    stage. Without this the stage started 12–16 px later than in the Lobby,
    and at 1024 x 768 the Shop's PETS tab met Close and the deal's
    countdown was cut. */
 :root[data-ui="poster"] .ui-panel.is-split.fit-room.has-places {
-  --fit-places-w: 72px;
+  --fit-places-w: 74px;
   --fit-places-rail: 64px;
   --fit-places-gap: var(--sp-2);
   gap: var(--fit-places-gap);

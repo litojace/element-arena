@@ -146,9 +146,9 @@ The Abyssal Expedition Epics keep the small glint every Epic has.
 They draw on the rig's two Graphics layers, beside, behind, above the head or
 on the ground, never over the face. Sizes come from the rig's head top and
 shadow line, so they fit Shop previews and small battle fighters alike. With
-the battle's ambient budget (one or two fighters, you first; none on Low)
+the battle's ambient budget (one or two fighters, you first; only you on Low)
 they draw in full: at most 40 calls and a few particles a second. Outside
-it, and on Low, a compact version: at most 20 calls and no idle particles.
+it, a compact version: at most 20 calls and no idle particles.
 An ultimate also throws one burst of the motif's own shape with a ground
 ring. Defeated fighters draw nothing. Rares and Epics have no
 motif; Mythicals keep their own Awakening effects. `epic-signature-fx.test.ts`
@@ -982,7 +982,7 @@ drawing with only those pieces showing and a soft glow, at the part's crop.
 time (`lumeStrength`): pulses breathe, chases alternate like marquee bulbs,
 twinkles glint, blinks flash once a second per light (under the
 three-flashes-a-second line). Only fighters with the ambient budget get the
-layers (none on Low). `lume-layers.test.ts` checks the layers, their crops and
+layers (on Low, only you). `lume-layers.test.ts` checks the layers, their crops and
 the timings.
 
 ## Full-roster skin sets
