@@ -180,7 +180,7 @@ The game's own copies, `https://play.tussletails.com/support.html` and
 same; ios-app.md named those earlier. Either works; the website's are the
 public face.
 
-## 3b. Version 1.1 (texts approved 23 Dec 2026, not submitted)
+## 3b. Version 1.1 (texts approved 23 Dec 2026, submitted 24 Dec)
 
 **The owner approved both texts** on 22 Dec 2026 (PT), and on 23 Dec the
 changes for the final build: in What's New, the number of entrances and
@@ -189,9 +189,13 @@ frames); in the notes, the new sound effects, auras and avatar frames. A
 change of meaning in either text goes back to the owner first. They tell
 iPhone and iPad players what changed since 1.0's build (`1957671`).
 
-The 1.1 build is `6d6a51f` on `release/ios-1.1`: main at `c05b289` plus a fix
-to the build script. If the game's code in the build changes, check this
-section again. The rest of the version page (promotional text, description,
+**Submitted on 24 Dec 2026, 1:25 AM PT**, with the Founder Pack in the same
+submission: build 584, which is main at `cfb6c90` (worked out from the build's
+time: GitHub doesn't show build numbers). A fix for 1.1 starts from that
+commit. The texts were checked at `6d6a51f` (build 583, `release/ios-1.1`); in
+the app, 584 differs from it only in four CSS files (the match Reveal's cards
+and the Vietnamese loading line), which no line here names. If another build
+takes its place, check this section again. The rest of the version page (promotional text, description,
 keywords, URLs) stays as in section 3.
 
 ### What's New, 1.1
