@@ -139,6 +139,19 @@ describe("where a bubble's words break", () => {
     ]);
   });
 
+  // Chapter 4's sheets, 24 Dec: 好吧，被 / 你抓到了, 好几天都没 / 人醒过了,
+  // Snoozaku打了 / 个哈欠, いいものをあげた / 子, まちがった / 音.
+  it("leaves no leaning word behind at a line's end", () => {
+    const cut = (text: string, locale: string) =>
+      piecesOf(text, locale).join("|");
+    expect(cut("好吧，被你抓到了。", "zh-Hans")).toContain("|被你抓");
+    expect(cut("好几天都没人醒过了。", "zh-Hans")).toContain("没人醒过了");
+    expect(cut("Snoozaku打了个哈欠。", "zh-Hans")).toContain("打了个哈欠");
+    expect(cut("往上走，得穿过天文台。", "zh-Hans")).toContain("得穿过");
+    expect(cut("Snoozakuにいいものをあげた子、", "ja")).toContain("あげた子、");
+    expect(cut("…まちがった音。", "ja")).toBe("…まちがった音。");
+  });
+
   // The finale's seed, 23 Dec: 身を乗り / 出して, 听小 / 宝宝.
   it("never breaks inside a word of the table", () => {
     const text = {

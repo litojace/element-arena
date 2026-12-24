@@ -25,7 +25,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.opening.yawned":
     "Snoozaku가 하품했어요. 모두의 악몽을 먹고 있거든요.",
   "story.ch4.opening.tooFull":
-    "울림이 어긋난 뒤로 악몽이 너무 많아요. 너무 배불러서 못 일어나요.",
+    "울림이 어긋난\u00a0뒤로 악몽이 너무 많아요. 너무 배불러서 못 일어나요.",
   "story.ch4.opening.goUp":
     "우리 키퍼예요. 걔가 자는 동안엔 다들 자꾸 잠들어요. 가서 깨워 줘요.",
   "story.ch4.opening.lastWord": "울림이 꼭 마지막 단어가 빠진 문장처럼 들려요.",
@@ -45,7 +45,7 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.field.title": "또 까먹었어요",
   "story.ch4.field.popped":
     "펑! Zest가 이겼어요. 꿈속에서요. 저 웃는 얼굴 봐요.",
-  "story.ch4.field.counting": "삼백열두 마리, 삼백—",
+  "story.ch4.field.counting": "삼백열두\u00a0마리, 삼백—",
   "story.ch4.field.lostCount": "—어떡해, 또 어디까지 셌는지 까먹었어요.",
   "story.ch4.field.taller": "…봐요… 제가 탑보다 커요…",
   "story.ch4.field.beBig":
@@ -61,7 +61,7 @@ const lines: Lines<typeof storyC4> = {
     "—도망가요. 미안해요. 원래는 일찍 일어나는데요.",
   "story.ch4.edge.echoesToo":
     "게다가 에코들이 쫓고 있어요. 옛 대련이 남긴 복제본들이요.",
-  "story.ch4.edge.bringBack": "꿈들을 데려와 줄 수 있어요?",
+  "story.ch4.edge.bringBack": "꿈들을 데려와\u00a0줄\u00a0수\u00a0있어요?",
   "story.ch4.edge.dontLook": "아래 보지 마요. 저는 맨날 보지만요.",
   "story.ch4.edge.allFive":
     "다섯 개 다 있네요! 이건 제 꿈이에요. 제시간에 일어나는 꿈이죠.",
@@ -73,7 +73,8 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.dome.title": "경치 좋네요",
   "story.ch4.dome.nebulaSlept": "Nebula 교수는 내내 자느라 아무것도 몰라요.",
   "story.ch4.dome.niceView": "…와. 경치 좋네요.",
-  "story.ch4.dome.otherMallet": "절굿공이가 하나 더 있는데, 저기 두고 왔어요.",
+  "story.ch4.dome.otherMallet":
+    "절굿공이가 하나\u00a0더 있는데, 저기 두고 왔어요.",
   "story.ch4.dome.anyway": "아무튼요!",
   "story.ch4.dome.thatWasMe":
     "아까 그 에코, 저랑 똑같아요. 뭐든 다 봐요. 제가 봐도 얄밉네요.",
@@ -146,8 +147,8 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.evening.title": "네 가지 단서",
   "story.ch4.evening.thatNight":
     "그날 밤, 다들 들은 얘기를 모았어요. 울림은 왜 어긋난 걸까요?",
-  "story.ch4.evening.notMountain": "Cragmuff는 산 때문이 아니랬어.",
-  "story.ch4.evening.notSea": "Tidelotl은 바다 때문이 아니랬어요.",
+  "story.ch4.evening.notMountain": "Cragmuff는 산\u00a0때문이 아니랬어.",
+  "story.ch4.evening.notSea": "Tidelotl은 바다\u00a0때문이 아니랬어요.",
   "story.ch4.evening.hidesBetter":
     "Inkpurr는 그게 고양이 백 마리보다 잘 숨는댔어요.",
   "story.ch4.evening.inMyMouth":
@@ -155,13 +156,13 @@ const lines: Lines<typeof storyC4> = {
   "story.ch4.evening.notAKeeper": "그럼 키퍼들은 아니네. 뭔가 다른 거야.",
   "story.ch4.evening.gettingWorse": "울림이 계속 나빠지면요?",
   "story.ch4.evening.hearNothing":
-    "언젠가는 대련을 해도 아무것도 안 들리게 돼요.",
+    "언젠가는 대련을\u00a0해도 아무것도 안\u00a0들리게 돼요.",
   "story.ch4.evening.nothingAtAll": "…아무것도? 하나도?",
   "story.ch4.evening.weFindIt":
     "뭔가가 돌아다니면서 울림을 망치고 있어. 그러니 우리가 찾자.",
   "story.ch4.evening.weStopIt": "그리고 멈추게 해요.",
   "story.ch4.evening.outThere":
-    "노래에는 음이 있죠. 저 밖 어딘가에 틀린 게 하나 있어요.",
+    "노래에는 음이 있죠. 저 밖 어딘가에 틀린\u00a0게 하나 있어요.",
   "story.ch4.evening.theWrongNote": "…틀린 음.",
   "story.ch4.evening.youIn": "Mystowl? 같이 갈 거죠?",
   "story.ch4.evening.somebodyShould": "…갈게요. 누군가는 가야죠.",
