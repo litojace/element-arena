@@ -183,6 +183,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.item.journeyReward": "Premio de la Travesía",
   "fighters.item.cupReward": "Premio de la Copa del Finde · 1.er puesto",
   "fighters.item.founderReward": "Pack Fundador · ¡gracias!",
+  "fighters.item.partyReward": "Premio por ganar con amigos",
   "fighters.item.storyReward": "Premio del modo Historia",
 
   "fighters.stage.label": "Escenario de prueba",

@@ -25,6 +25,7 @@ import shop from "../areas/shop/es";
 import raid from "../areas/raid/es";
 import spire from "../areas/spire/es";
 import story from "../areas/story/es";
+import party from "../areas/party/es";
 import storymap from "../areas/storymap/es";
 import storystickers from "../areas/storystickers/es";
 
@@ -50,6 +51,7 @@ const lines: Messages = {
   ...raid,
   ...spire,
   ...story,
+  ...party,
   ...storymap,
   ...storystickers,
 };
