@@ -6,6 +6,7 @@
  */
 import type { CharacterId } from "@arena/shared";
 import type { Mood } from "../../../creature-design";
+import { LATER_STICKER_ART } from "./art-chapters-5-7";
 import {
   championFigures,
   figureWithout,
@@ -195,6 +196,8 @@ export const STICKER_ART: Record<string, StickerArt> = {
       marks.shakes(c, 210, 168, 40, 1);
     },
   },
+
+  ...LATER_STICKER_ART,
 
   /* ---- The finale: Fawnfare (only for who finished it: `secret`) ---- */
   "finale-note": {

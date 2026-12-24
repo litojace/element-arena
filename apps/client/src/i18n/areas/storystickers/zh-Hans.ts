@@ -27,6 +27,18 @@ const lines: Lines<typeof storystickers> = {
   "storystickers.face.c4-mochi": "Astrabun：吃麻薯吗？",
   "storystickers.face.c4-surprise": "Mystowl：什么？！",
   "storystickers.face.c4-help": "Astrabun：救命",
+  "storystickers.face.c5-shiny": "Lumoth：哇，亮闪闪！",
+  "storystickers.face.c5-not-worried": "Sunbara：一点都不担心",
+  "storystickers.face.c5-iconic": "Halcyra：经典",
+  "storystickers.face.c5-no-photos": "Prismell：亲爱的。禁止拍照",
+  "storystickers.face.c6-hah": "Lumiwick：哈！",
+  "storystickers.face.c6-sorry": "Pyranda：对不起！对不起！",
+  "storystickers.face.c6-look-good": "Cindrake：我还挺帅的，对吧？",
+  "storystickers.face.c6-brave": "Pyranda：我刚才很勇敢！",
+  "storystickers.face.c7-go": "Voltkit：快快快！",
+  "storystickers.face.c7-stuck": "Coilemur 和 Voltkit：黏住了",
+  "storystickers.face.c7-sigh": "Crackle：……唉",
+  "storystickers.face.c7-sock": "Coilemur：什么东西上都黏着袜子",
   "storystickers.face.finale-note": "Fawnfare：哆！",
   "storystickers.face.finale-hug": "Cragmuff 和 Fawnfare：抱抱",
   "storystickers.face.finale-hic": "Fawnfare：嗝",
@@ -43,6 +55,15 @@ const lines: Lines<typeof storystickers> = {
   "storystickers.pack.stickers-c4": "梦乡贴纸",
   "storystickers.pack.stickers-c4.text":
     "第 4 章漫画里的四张脸，聊天、战斗和广场都能用。附赠点心，睡不睡随你",
+  "storystickers.pack.stickers-c5": "棱镜大道贴纸",
+  "storystickers.pack.stickers-c5.text":
+    "第 5 章漫画里的四张脸，聊天、战斗和广场都能用。亲爱的，拍照不行，贴纸可以",
+  "storystickers.pack.stickers-c6": "烛蜡峰贴纸",
+  "storystickers.pack.stickers-c6.text":
+    "第 6 章漫画里的四张脸，聊天、战斗和广场都能用。其中一张在道歉，还道了两次",
+  "storystickers.pack.stickers-c7": "线圈工坊贴纸",
+  "storystickers.pack.stickers-c7.text":
+    "第 7 章漫画里的四张脸，聊天、战斗和广场都能用。袜子少了一只？先来这儿找找",
   "storystickers.pack.stickers-finale": "高音贴纸",
   "storystickers.pack.stickers-finale.text":
     "终章漫画里的四张脸，聊天、战斗和广场都能用。你懂是谁。别剧透",

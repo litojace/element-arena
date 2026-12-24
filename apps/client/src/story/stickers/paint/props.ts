@@ -1,7 +1,6 @@
 /**
- * Things the later chapters' stickers hold, wear or float in: sunglasses, a
- * camera's flash, a pond, speed lines, a ball of lightning, a sock. Inked as
- * the marks are (marks.ts).
+ * Things a sticker's figure wears, sits in or leaves behind: sunglasses, a
+ * glint, a pond, speed lines, a sock. Inked as the marks are (marks.ts).
  */
 import { at, inked, inkedLine } from "./marks";
 
@@ -61,23 +60,6 @@ export const glint = (
     inked(c, fill);
   });
 
-/** A camera's flash going off: a ragged white burst. */
-export const flash = (c: Ctx, x: number, y: number, s: number) =>
-  at(c, x, y, 0.1, () => {
-    c.beginPath();
-    for (let i = 0; i < 16; i++) {
-      const a = (i * Math.PI) / 8,
-        r = i % 2 ? s * 0.52 : i % 4 ? s * 0.84 : s;
-      c.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-    }
-    c.closePath();
-    inked(c, "#ffffff");
-    c.beginPath();
-    c.arc(0, 0, s * 0.3, 0, Math.PI * 2);
-    c.fillStyle = "#ffe98a";
-    c.fill();
-  });
-
 /** A pond's still water, `w` wide, its middle at (x, y); drawn behind. */
 export const pond = (c: Ctx, x: number, y: number, w: number) => {
   c.beginPath();
@@ -113,23 +95,6 @@ export const speed = (c: Ctx, x: number, y: number, s: number) => {
   }
   inkedLine(c, "#ffffff", s * 0.16);
 };
-
-/** A bolt of lightning round (x, y), `s` tall. */
-export const bolt = (c: Ctx, x: number, y: number, s: number, rot = 0) =>
-  at(c, x, y, rot, () => {
-    c.beginPath();
-    for (const [u, v] of [
-      [0.12, -0.5],
-      [-0.3, 0.08],
-      [-0.04, 0.08],
-      [-0.14, 0.5],
-      [0.3, -0.12],
-      [0.04, -0.12],
-    ])
-      c.lineTo(u * s, v * s);
-    c.closePath();
-    inked(c, "#ffd84a");
-  });
 
 /** A striped sock, its cuff's middle at (x, y), `s` long. */
 export const sock = (c: Ctx, x: number, y: number, s: number, rot = 0) =>
