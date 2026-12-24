@@ -336,6 +336,43 @@ A player reads only their own progress, through `arena_story_state`
 (`GET /api/story`); the tables are closed to players. Both tables cascade
 from `arena_profiles`, so deleting an account removes them.
 
+## Friendship (migration `20261222120000_story_friendship.sql`)
+
+Each champion met in the story has three hearts; its friendship level is how
+many are won, in any order (`packages/shared/src/story/friendship.ts`):
+
+| Heart  | Won by                                                                             |
+| ------ | ---------------------------------------------------------------------------------- |
+| first  | clearing the stage a chapter's `friends` row names (chapter 1's leads: the Keeper) |
+| second | clearing the other one named: a side stage that features it, else a team stage     |
+| third  | beating any Keeper **as** that champion; with it beside you isn't enough           |
+
+- **Rows, not code.** A chapter names its deeds in `friends`
+  (`{ champion, deed, stage }`). `storyCatalogProblems` refuses a deed
+  outside its chapter, named twice, on the champion's other stage or where it
+  doesn't fight, and a lead without both by the end of its chapter. A
+  champion who isn't a lead may win its second in a later chapter.
+- **No table.** Levels are worked out from the stages the server saved as
+  won, so they can't disagree with them and no client step raises one. The
+  one fact that was missing is `arena_story_stages.won_as`: the champions a
+  stage (or its Encore) was won with. Row security and account deletion are
+  that table's own.
+- **Paid once.** With each win the server sends every level reached and not
+  yet claimed (`friendPayoutsDue`), so one missed is paid at the next win;
+  `arena_story_pay_friends` claims each as `friend:<champion>:<level>` and
+  gives the third level's Void Shards to that champion, not the one played
+  (docs/story-rewards.md, "Friendship").
+- **During a deploy** the server before this one is still up on the new
+  database. It refuses a key it doesn't know, so `wonAs` is sent only to a
+  server that asks (`p_won_as`), and a receipt without `friends` pays none.
+
+Every champion is open to every account, and the Keeper can be fought as a
+champion who also stands beside you there, so no heart is out of reach.
+`GET /api/story` sends `friends`: the champions of the chapters shown, with
+their hearts as bits. The World Notebook (`story/world/friends-view.ts`)
+draws them with what wins the next one, and the results sheet
+(`story/friend-ups.ts`) those a win raised.
+
 ## What the player's game is told
 
 - Every snapshot of a story room names its stage (`story`: the stage id,

@@ -82,6 +82,18 @@ export const storymap = {
   "storymap.book.chest": "{n} stars",
   "storymap.book.chest.got": "Opened",
   "storymap.book.comics": "Comics",
+  // Friendship: the Notebook's block and the results sheet's card.
+  "storymap.friend.title": "Friendship",
+  "storymap.friend.pays": "3 hearts: Void Shards for them",
+  "storymap.friend.hearts": "{name}: {n} of 3 hearts",
+  "storymap.friend.stage": "Clear {stage}",
+  "storymap.friend.stageIn": "Clear {stage} in chapter {n}",
+  "storymap.friend.keeper": "Beat the Keeper",
+  "storymap.friend.keeperIn": "Beat the Keeper of chapter {n}",
+  "storymap.friend.as": "Beat any Keeper as {name}",
+  "storymap.friend.later": "More in a later chapter",
+  "storymap.friend.done": "Besties. It's official.",
+  "storymap.friend.up": "Friendship up",
   "storymap.book.empty":
     "Nothing here yet. Open this chapter to fill its pages.",
 

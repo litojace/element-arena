@@ -573,6 +573,13 @@
   gap: 12px;
   min-height: 0;
 }
+:root[data-ui="poster"] .wm-book-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+}
 :root[data-ui="poster"] .wm-page-block {
   display: flex;
   flex-direction: column;
@@ -589,6 +596,8 @@
 }
 :root[data-ui="poster"] .wm-stamp-block {
   align-items: flex-start;
+  /* Over the comics in one column: they scroll, the stamp stays whole. */
+  flex: none;
 }
 /* The chapter's stamp: its Keeper's note in a ring; gold once the Keeper
    is beaten (a gold state: the reward). */
@@ -617,7 +626,9 @@
   display: grid;
   gap: 6px;
   margin: 0;
-  padding: 0;
+  /* A list's height can be a part of a pixel and its scroll is whole ones:
+     the last row still comes out whole. */
+  padding: 0 0 1px;
   list-style: none;
 }
 :root[data-ui="poster"] .wm-chests li,
@@ -697,6 +708,22 @@
   :root[data-ui="poster"] .wm-chests li {
     min-height: 24px;
   }
+  /* The stamp beside its words, not over them: the comics under it get the
+     height. */
+  :root[data-ui="poster"] .wm-book-col {
+    gap: 8px;
+  }
+  :root[data-ui="poster"] .wm-stamp-block {
+    display: grid;
+    /* The words from the top, their heading level with the other columns'. */
+    grid-template: auto 1fr / auto minmax(0, 1fr);
+    gap: 2px 12px;
+  }
+  :root[data-ui="poster"] .wm-stamp-block .wm-stamp {
+    grid-area: 1 / 1 / 3 / 2;
+    width: 52px;
+    height: 52px;
+  }
 }
 /* The smallest phones (667×375): a little less air between a card's parts. */
 @media (max-height: 380px) {
@@ -747,6 +774,12 @@
   }
   :root[data-ui="poster"] .wm-note {
     font-size: calc(12px * var(--text-scale, 1));
+  }
+  :root[data-ui="poster"] .wm-spread {
+    column-gap: 48px;
+  }
+  :root[data-ui="poster"] .wm-chests .wm-count {
+    font-size: calc(15px * var(--text-scale, 1));
   }
   :root[data-ui="poster"] .wm-mark {
     font-size: calc(13px * var(--text-scale, 1));

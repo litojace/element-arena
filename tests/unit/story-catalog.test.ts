@@ -53,6 +53,8 @@ const chapterLike = (
     follows: s.follows?.replace(/^c1-/, `${id}-`) ?? null,
     since,
   })),
+  // Its leads are chapter 1's, friends already.
+  friends: [],
 });
 
 describe("the catalog", () => {
@@ -362,6 +364,7 @@ describe("the release list (04-systems.md, section 0.5)", () => {
     expect(old).toEqual({
       content: 0,
       chapters: [],
+      friends: [],
       needsUpdate: [{ order: 1 }],
       upcoming: [{ order: 2, date: "2027-01-15" }],
     });

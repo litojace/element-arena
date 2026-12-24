@@ -48,7 +48,9 @@ export const STORY_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
  * the chapter, three goals with "clear" first that its room can count
  * (goal-fit.ts), courts, champions and
  * bosses that exist, chests in rising order within the chapter's stars,
- * and versions an older app can follow (releases.ts): nothing older than
+ * friendship deeds named once each, in a stage of their own where the
+ * champion fights, with both of a lead's by the end of its chapter, and versions an older
+ * app can follow (releases.ts): nothing older than
  * what holds it, no stage opening after a newer one, the finale with its
  * chapter, chapters in rising versions.
  */
@@ -57,6 +59,7 @@ export function storyCatalogProblems(catalog: StoryCatalog): string[] {
   const chapterIds = new Set<string>();
   const stageIds = new Set<string>();
   const champions = new Set<string>(FIGHTER_IDS);
+  const deeds = new Map<string, string>();
   const id = (what: string, v: string) => {
     if (!STORY_ID.test(v) || v.length > 32)
       out.push(`${what} "${v}" is not a stable id`);
@@ -156,6 +159,27 @@ export function storyCatalogProblems(catalog: StoryCatalog): string[] {
         if (thing.since < chapter.since)
           out.push(`${c}'s chest reward ${thing.id} is older than the chapter`);
     }
+    for (const row of chapter.friends) {
+      const f = `${c}'s friendship deed ${row.deed} with ${row.champion}`;
+      const stage = chapter.stages.find((s) => s.id === row.stage);
+      if (!stage) out.push(`${f} names ${row.stage}, not one of its stages`);
+      else if (
+        ![
+          ...(stage.allies ?? []),
+          ...stage.foes.map((x) => x.champion),
+        ].includes(row.champion)
+      )
+        out.push(`${f} names ${row.stage}, where it does not fight`);
+      const deed = `${row.champion}:${row.deed}`;
+      if (deeds.has(deed)) out.push(`${f} appears twice`);
+      if (deeds.get(`${row.champion}:${row.deed === 1 ? 2 : 1}`) === row.stage)
+        out.push(`${f} names ${row.stage}, its other deed's stage`);
+      deeds.set(deed, row.stage);
+    }
+    for (const lead of chapter.leads)
+      for (const deed of [1, 2])
+        if (!deeds.has(`${lead}:${deed}`))
+          out.push(`${c}'s lead ${lead} has no friendship deed ${deed}`);
   });
   return out;
 }

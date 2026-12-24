@@ -48,8 +48,8 @@ const knownReward = (reward: StoryReward, content: number): StoryReward => ({
 });
 
 /**
- * The part of a chapter an app with `content` can draw: its stages and
- * reward items no newer than that, or undefined when the chapter itself
+ * The part of a chapter an app with `content` can draw: its stages (with
+ * their friendship rows) and reward items no newer than that, or undefined when the chapter itself
  * is newer.
  */
 export function knownChapter(
@@ -66,6 +66,9 @@ export function knownChapter(
       ...c,
       reward: knownReward(c.reward, content),
     })),
+    friends: chapter.friends.filter((f) =>
+      chapter.stages.some((s) => s.id === f.stage && s.since <= content),
+    ),
   };
 }
 

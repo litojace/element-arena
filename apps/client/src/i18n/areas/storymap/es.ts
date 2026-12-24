@@ -74,6 +74,17 @@ const lines: Lines<typeof storymap> = {
   "storymap.book.chest": "{n} estrellas",
   "storymap.book.chest.got": "Abierto",
   "storymap.book.comics": "Cómics",
+  "storymap.friend.title": "Amistad",
+  "storymap.friend.pays": "3 corazones: sus Fragmentos del Vacío",
+  "storymap.friend.hearts": "{name}: {n} de 3 corazones",
+  "storymap.friend.stage": "Supera la {stage}",
+  "storymap.friend.stageIn": "Supera la {stage} del capítulo {n}",
+  "storymap.friend.keeper": "Vence al Guardián",
+  "storymap.friend.keeperIn": "Vence al Guardián del capítulo {n}",
+  "storymap.friend.as": "Vence a un Guardián jugando como {name}",
+  "storymap.friend.later": "Continúa en otro capítulo",
+  "storymap.friend.done": "Amistad a prueba de todo.",
+  "storymap.friend.up": "Sube la amistad",
   "storymap.book.empty":
     "Nada aún. Abre este capítulo para llenar sus páginas.",
 

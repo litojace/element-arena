@@ -283,7 +283,7 @@
   :root[data-ui="poster"] .story-sheet .story-cols {
     display: grid;
     /* The note's column wraps first, the goals keep their line. */
-    grid-template-columns: minmax(0, max-content) minmax(0, 17em);
+    grid-template-columns: minmax(0, max-content) minmax(0, var(--pay-w, 17em));
     justify-content: center;
     align-items: center;
     gap: 0 28px;

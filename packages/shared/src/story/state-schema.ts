@@ -32,6 +32,15 @@ const chapterState = z.object({
 export const storyStateSchema = z.object({
   content: z.number().int().nonnegative(),
   chapters: z.array(chapterState),
+  // A server from before friendship sends none.
+  friends: z
+    .array(
+      z.object({
+        champion: z.string().max(32),
+        hearts: z.number().int().min(0).max(7),
+      }),
+    )
+    .default([]),
   needsUpdate: z.array(z.object({ order: z.number().int().positive() })),
   upcoming: z.array(
     z.object({

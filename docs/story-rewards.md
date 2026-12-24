@@ -68,6 +68,31 @@ All of it is paid once per account: the whole chapter is 1000 coins, about
 18% of a Legendary skin (5,500). Farming it means a new account each time,
 for coins that stay on that account.
 
+## Friendship: 30 Void Shards a champion
+
+A champion's third heart (docs/story-server.md, "Friendship") pays 30 Void
+Shards to that champion, once per account; the first two pay nothing by
+themselves. Over the whole story that is 18 × 30 = 540.
+
+- **What it buys.** 4% of the 750 a Mythical costs, for the champion you just
+  proved you can play: a nudge towards its Mythical, not a shortcut.
+- **What it asks.** The two stages are on the way through the story, so the
+  third heart is one Keeper win as the champion. Chapter 1's takes the Normal
+  bot 137 seconds a win, and it won 14 of 18 tries, one with each champion
+  (`npx tsx scripts/balance/story-stages.ts normal 18 c1-t8`, 22 Dec). So 18
+  hearts are about 40 minutes of won fights if every Keeper takes as long as
+  the first (the others aren't built, so not measured), on top of the story
+  itself, whose first chapter alone is an estimated 20 minutes.
+- **What the same time pays elsewhere.** A raid clear pays 6, 8 or 10 shards
+  (2 more in a party), at most 50 a day; a match against people 4 for a win
+  and 2 for a loss, at most 25 a day. So the 30 are worth three to five raid
+  clears, or a bit more than a day's cap from matches, for one win: worth the detour,
+  and it comes once.
+- **What farming could get.** Nothing: it is paid once per account, under one
+  claim, and the shards sit on that champion only. Beating chapter 1's Keeper
+  as all 18 pays nobody the story hasn't made a friend of. A full bar, or no
+  Mythical left to unlock, gives 0, as every shard source does.
+
 ## How players see the prizes
 
 - **On the trail** (`story/world/chest-bar.ts`): a bar in the sky, fixed
@@ -82,3 +107,7 @@ for coins that stay on that account.
   opened gets its own card after the stars: it fades up, the closed chest
   fades into the open one, and what it held comes in one by one. Reduce
   motion or low graphics show it open at once.
+- **In the World Notebook** (`story/world/friends-view.ts`): a chapter's
+  friends, their hearts in their element's colour, one line on what wins the
+  next, and what three hearts pay. On the result screen, the friendships the
+  win raised, with the shards when the third heart is in.

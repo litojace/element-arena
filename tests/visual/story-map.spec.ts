@@ -1,7 +1,10 @@
+import { frameRoom } from "./frame-room";
+import { tightHearts } from "./friend-heart-room";
 import { expect, test, type Page } from "@playwright/test";
 import {
   NO_STORY_PROGRESS,
   buildStoryState,
+  progressWith,
   type StoryProgress,
 } from "../../packages/shared/src/story/progress";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
@@ -65,6 +68,33 @@ const STATE = stateOf({
   claims: ["stage:c1-t1", "stage:c1-t2", "stage:c1-t3"],
 });
 
+/**
+ * Chapter 1 won once, its Keeper as Wombolder: a friendship with all three
+ * hearts (Wombolder), one with the Keeper still to beat as it (Terradon),
+ * and one that goes on in a later chapter (Pangrove).
+ */
+const FRIENDS = stateOf(
+  ["c1-s2", "c1-t4", "c1-t5", "c1-t8", "c1-t8"].reduce(
+    (p, stageId, i) =>
+      progressWith(p, {
+        stageId,
+        stars: 1,
+        champion: i === 3 ? "wombolder" : "pangrove",
+      }),
+    NO_STORY_PROGRESS,
+  ),
+);
+
+/** The Notebook's friends as they read: name, hearts won, the next deed. */
+const friendsShown = (page: Page) =>
+  page.locator(".wm-friends li").evaluateAll((rows) =>
+    rows.map((r) => ({
+      name: r.querySelector(".friend-name")!.textContent,
+      won: r.querySelectorAll(".friend-heart.is-won").length,
+      next: r.querySelector(".friend-next")!.textContent,
+    })),
+  );
+
 async function start(page: Page, size: Size, lang = "en", state = STATE) {
   await skipTour(page);
   await page.addInitScript(
@@ -100,7 +130,7 @@ function shapeProblems(page: Page) {
         out.push(`${b.className || b.dataset.wmTab}: ${r.width}×${r.height}`);
     }
     for (const e of screen.querySelectorAll<HTMLElement>(
-      ".wm-name, .wm-card-title, .wm-kick, .ui-btn span, .wm-mark",
+      ".wm-name, .wm-card-title, .wm-kick, .ui-btn span, .wm-mark, .friend-name, .friend-next, .friend-pays",
     ))
       if (e.scrollWidth > e.clientWidth + 1)
         out.push(`spills: ${e.textContent}`);
@@ -263,6 +293,11 @@ for (const size of SIZES)
       }
       await settle(page);
       await snap(page, info, `story-notebook-${size.name}`);
+      expect(await friendsShown(page)).toEqual([
+        { name: "Wombolder", won: 0, next: "Clear Side stage 1" },
+        { name: "Terradon", won: 0, next: "Clear Stage 4" },
+        { name: "Pangrove", won: 0, next: "Clear Stage 5" },
+      ]);
       expect(await untidyChests(page)).toEqual([]);
       expect(await shapeProblems(page)).toEqual([]);
       expect(
@@ -350,11 +385,68 @@ for (const lang of ["vi", "es", "zh-Hans", "ja", "ko"])
       await page.click("[data-wm-tab='notebook']");
       await settle(page);
       await snap(page, info, `story-notebook-${lang}`);
+      expect(await tightHearts(page)).toEqual([]);
       expect(await shapeProblems(page)).toEqual([]);
       expect(await layoutProblems(page, { phone: true })).toEqual([]);
       await expectMarksWhole(page, `story-notebook-${lang}`);
       expect(errors).toEqual([]);
     });
+  });
+
+// The Notebook's friendships once hearts are won: read to the foot of the
+// page, where a small phone has to scroll to.
+for (const size of SIZES)
+  test.describe(`the Notebook's friendships at ${size.name}`, () => {
+    test.use({
+      viewport: { width: size.width, height: size.height },
+      isMobile: size.phone,
+      hasTouch: size.phone,
+    });
+    for (const lang of size.phone && size !== SIZES[1]
+      ? ["en", "vi", "es", "zh-Hans", "ja", "ko"]
+      : ["en", "vi"])
+      test(`the hearts and the next deed (${lang})`, async ({ page }, info) => {
+        const errors = await start(page, size, lang, FRIENDS);
+        await openMap(page);
+        await page.click("[data-wm-tab='notebook']");
+        // A chapter finished opens the Notebook on "So far" (so-far.ts).
+        await page.click("[data-wm-region='1']");
+        await settle(page);
+        const shown = await friendsShown(page);
+        expect(shown.map((f) => [f.name, f.won])).toEqual([
+          ["Wombolder", 3],
+          ["Terradon", 2],
+          ["Pangrove", 2],
+        ]);
+        if (lang === "en")
+          expect(shown.map((f) => f.next)).toEqual([
+            "Besties. It's official.",
+            "Beat any Keeper as Terradon",
+            "More in a later chapter",
+          ]);
+        // The hearts line up at one right edge.
+        const ends = await page
+          .locator(".wm-friends .friend-hearts")
+          .evaluateAll((hs) =>
+            hs.map((h) => Math.round(h.getBoundingClientRect().right)),
+          );
+        expect(new Set(ends).size).toBe(1);
+        expect(await tightHearts(page)).toEqual([]);
+        await snap(page, info, `story-friends-${lang}-${size.name}`);
+        expect(await untidyChests(page)).toEqual([]);
+        const frame = page.locator(
+          ".wm-chests .wm-prize:has([data-frame-stars])",
+        );
+        expect(await frameRoom(frame)).toBeGreaterThanOrEqual(2);
+        await page.locator(".friend-pays").scrollIntoViewIfNeeded();
+        await snap(page, info, `story-friends-foot-${lang}-${size.name}`);
+        expect(await shapeProblems(page)).toEqual([]);
+        expect(
+          await layoutProblems(page, { inset: size.inset, phone: size.phone }),
+        ).toEqual([]);
+        await expectMarksWhole(page, `story-friends-${lang}`);
+        expect(errors).toEqual([]);
+      });
   });
 
 // The Plaza's south gate is the Trailhead while story screens are allowed:

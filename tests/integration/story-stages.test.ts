@@ -648,6 +648,10 @@ it("plays Hold the Mountain: the Keeper holds, the allies walk in, the player's 
   await expect.poll(() => s.receipts.length).toBe(1);
   // Three pillars baited (★3); nobody went down (★2).
   expect(s.receipts[0]).toMatchObject({ stageId: "c1-t8", stars: 0b111 });
+  // Played as Terradon, who also fights beside you here: all three hearts.
+  expect(s.receipts[0].friends).toContainEqual(
+    expect.objectContaining({ ref: "friend:terradon:3", shards: 30 }),
+  );
 });
 
 it("in Hold the Mountain, ends the closing ring and turns the allies to the player after a go without them", async () => {

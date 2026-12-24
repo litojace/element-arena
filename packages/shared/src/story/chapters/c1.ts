@@ -270,4 +270,14 @@ export const CHAPTER_1: StoryChapter = {
       reward: { coins: 200, items: [{ id: STORY_ENTRANCE.id, since: 1 }] },
     },
   ],
+  // The two leads' first hearts are the Keeper's stage. Terradon is in no
+  // side stage since the trim, so its second is the team fight beside it.
+  // Pangrove's second comes with the finale it helps lead.
+  friends: [
+    { champion: "wombolder", deed: 1, stage: "c1-t8" },
+    { champion: "wombolder", deed: 2, stage: "c1-s2" },
+    { champion: "terradon", deed: 1, stage: "c1-t8" },
+    { champion: "terradon", deed: 2, stage: "c1-t4" },
+    { champion: "pangrove", deed: 1, stage: "c1-t5" },
+  ],
 };

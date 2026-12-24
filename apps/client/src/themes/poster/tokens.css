@@ -25,6 +25,13 @@
   /* A story star won (story-results.css): the game's gold, the colour of
      a reward, given to stars on 20 Dec 2026, when they first had one. */
   --star: var(--gold);
+  /* A heart, as a mask (a supporter's title, a friendship's hearts), so no
+     font is asked for one. Each lobe is a half circle of radius 5.1 across
+     its 10.2-unit chord, so its top is at y = -1.1 and its outer side at
+     x = -0.1 (and 20.1): the view box starts above and beside them, or the
+     mask cuts the lobes flat (owner, 15 Dec: "bị cắt lẹm khúc trên";
+     tests/visual/title-heart.spec.ts). */
+  --heart-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-0.2 -1.2 20.4 18.4'%3E%3Cpath d='M10 17C2 11 0 7.5 0 5A5.1 5.1 0 0 1 10 3A5.1 5.1 0 0 1 20 5C20 7.5 18 11 10 17Z'/%3E%3C/svg%3E");
   /* The chrome's accent. Not the fighter's colour: see above. */
   --el: var(--paper);
   /* A masthead: ink, cream words, a cream rule under it; what sits on it

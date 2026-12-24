@@ -1,6 +1,7 @@
 /**
  * Story progress in the database (migration
- * 20261218120000_story_progress.sql), through the service role: a
+ * 20261218120000_story_progress.sql, with the champions each stage was won
+ * with since 20261222120000_story_friendship.sql), through the service role: a
  * player's progress, read to check a stage is open, and a won stage,
  * saved and paid once. Players read their own through their login
  * (arena_story_state, in service.ts), never through this.
@@ -38,7 +39,10 @@ export function supabaseStoryStore(): StoryStore | undefined {
   return {
     async progressOf(accountId) {
       return storyProgressSchema.parse(
-        await call("arena_story_progress_of", { p_player: accountId }),
+        await call("arena_story_progress_of", {
+          p_player: accountId,
+          p_won_as: true,
+        }),
       );
     },
     async recordStage(receipt) {

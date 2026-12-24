@@ -151,6 +151,8 @@ export function openWorldMap(
     const markup = worldMarkup(view, cards, {
       leave,
       offline,
+      state,
+      catalog,
       champion: hooks.champion?.(),
       read: comicsRead(),
     });

@@ -12,8 +12,10 @@ import {
   type CharacterId,
 } from "../../../../packages/shared/src/index.js";
 import { storyStage } from "../../../../packages/shared/src/story/catalog.js";
+import { friendPayoutsDue } from "../../../../packages/shared/src/story/friendship.js";
 import {
   buildStoryState,
+  progressWith,
   stageOpen,
   stageStars,
   storyProgressSchema,
@@ -143,7 +145,7 @@ export function createStoryService(
     async state(token, content) {
       if (!config.enabled) throw closed();
       const progress = storyProgressSchema.parse(
-        await provider.rpc(token, "arena_story_state", {}),
+        await provider.rpc(token, "arena_story_state", { p_won_as: true }),
       );
       return buildStoryState(progress, releases, content, catalog);
     },
@@ -173,9 +175,13 @@ export function createStoryService(
         throw new Error(
           `Story stage ${won.stageId}: not a win (stars ${won.stars}, ${won.seconds} s, ${won.champion}).`,
         );
-      await mustBeOpen(won.accountId, found, encore);
+      const progress = await mustBeOpen(won.accountId, found, encore);
       const recorded = await storage().recordStage(
-        storyStageReceipt(found.chapter, { ...won, encore }),
+        storyStageReceipt(
+          found.chapter,
+          { ...won, encore },
+          friendPayoutsDue(progressWith(progress, won), live()),
+        ),
       );
       // Which stage paid what (no account: its rows are the per-player record).
       log("arena-story-stage", {

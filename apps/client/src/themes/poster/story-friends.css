@@ -1,0 +1,159 @@
+/* Friendship with the story's champions (story/friend-hearts.ts): the World
+   Notebook's block (world/friends-view.ts) and the results sheet's card
+   (friend-ups.ts). A friend's face block and its hearts wear the champion's
+   own element colour (--friend, from --el-*), as its face does everywhere:
+   never red (leaving) or gold (to press, coins). A heart not won is dim
+   cream, as a star not won is. */
+:root[data-ui="poster"] .friend-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:root[data-ui="poster"] .friend-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+:root[data-ui="poster"] .friend-face {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  background: var(--friend);
+  border: 2px solid var(--ink);
+}
+:root[data-ui="poster"] .friend-face svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+:root[data-ui="poster"] .friend-hearts {
+  display: inline-flex;
+  flex: none;
+  gap: 3px;
+}
+:root[data-ui="poster"] .friend-heart {
+  width: 15px;
+  height: 14px;
+  background: color-mix(in srgb, var(--paper) 26%, transparent);
+  -webkit-mask: var(--heart-mark) center / contain no-repeat;
+  mask: var(--heart-mark) center / contain no-repeat;
+}
+:root[data-ui="poster"] .friend-heart.is-won {
+  background: var(--friend);
+}
+:root[data-ui="poster"] .friend-name {
+  font: 700 calc(12px * var(--text-scale, 1)) / 1.3 var(--font-body);
+}
+
+/* ── the Notebook: the hearts at one right edge, the next deed under ── */
+:root[data-ui="poster"] .friend-words {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+}
+:root[data-ui="poster"] .friend-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+/* A little high on the name's line: a long deed runs in under the hearts, and
+   its tallest mark ("Nốt") stays 4 px clear of them. */
+:root[data-ui="poster"] .friend-top .friend-hearts {
+  position: relative;
+  top: -2px;
+}
+:root[data-ui="poster"] .friend-next {
+  color: var(--head-dim);
+  font: 600 calc(11px * var(--text-scale, 1)) / 1.35 var(--font-body);
+}
+:root[data-ui="poster"] .friend-pays {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--head-dim);
+  font: 600 calc(11px * var(--text-scale, 1)) / 1.35 var(--font-body);
+}
+:root[data-ui="poster"] .friend-pays .ui-price {
+  color: var(--tx-coin);
+  font-size: calc(12px * var(--text-scale, 1));
+}
+
+/* ── the results sheet: one line a friend on the pay's card, the hearts
+   and the shards each in a column of their own ── */
+:root[data-ui="poster"] .story-sheet .is-friends .friend-list {
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  text-align: left;
+}
+:root[data-ui="poster"] .story-sheet .is-friends .friend-list li {
+  display: contents;
+}
+/* A phone held sideways: the faces and hearts side by side, so the save
+   line under them stays in view; the names are in the hearts' labels. */
+@media (max-height: 430px) {
+  :root[data-ui="poster"] .story-sheet .is-friends .friend-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 12px;
+  }
+  :root[data-ui="poster"] .story-sheet .story-pay.is-friends {
+    padding-inline: 8px;
+  }
+  /* Room for two friends beside each other (story-results.css, .story-cols). */
+  :root[data-ui="poster"] .story-sheet .story-cols.has-friends {
+    --pay-w: 20em;
+  }
+  :root[data-ui="poster"] .story-sheet .is-friends .friend-list li {
+    display: flex;
+    gap: 5px;
+  }
+  :root[data-ui="poster"] .story-sheet .is-friends .friend-face {
+    width: 26px;
+    height: 26px;
+  }
+  :root[data-ui="poster"] .story-sheet .is-friends .friend-hearts {
+    gap: 2px;
+  }
+  :root[data-ui="poster"] .story-sheet .is-friends .friend-name,
+  :root[data-ui="poster"] .story-sheet .is-friends .friend-paid:empty {
+    display: none;
+  }
+}
+
+/* A phone's Notebook: three friends whole beside the chests, two lines each
+   in the longest languages. */
+@media (max-height: 420px) {
+  :root[data-ui="poster"] .wm-friends,
+  :root[data-ui="poster"] .wm-friends .friend-list {
+    gap: 4px;
+  }
+  :root[data-ui="poster"] .wm-friends :is(.friend-next, .friend-pays) {
+    line-height: 1.2;
+  }
+}
+
+@media (min-width: 1100px) and (min-height: 640px) {
+  :root[data-ui="poster"] .wm-friends .friend-face {
+    width: 48px;
+    height: 48px;
+  }
+  :root[data-ui="poster"] .wm-friends .friend-heart {
+    width: 20px;
+    height: 18px;
+  }
+  :root[data-ui="poster"]
+    .wm-friends
+    :is(.friend-name, .friend-pays .ui-price) {
+    font-size: calc(15px * var(--text-scale, 1));
+  }
+  :root[data-ui="poster"] .wm-friends :is(.friend-next, .friend-pays) {
+    font-size: calc(14px * var(--text-scale, 1));
+  }
+}

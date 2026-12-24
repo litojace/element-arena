@@ -2,16 +2,13 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
 // The hearts at each end of a supporter's title (title-supporter.css,
-// `--heart-mark`) are whole: the owner saw both lobes cut flat on top
-// (15 Dec: "2 hình trái tim ở hai đầu title bị cắt lẹm khúc trên"), because
+// `--heart-mark` in tokens.css) are whole: the owner saw both lobes cut
+// flat on top (15 Dec: "2 hình trái tim ở hai đầu title bị cắt lẹm khúc trên"), because
 // the lobes' arcs rose above the mask's view box. The mark is drawn as the
 // CSS has it and again with room on every side, at the same scale: the
 // two must cover the same area, and the mark never touches its own edge.
 const css = readFileSync(
-  new URL(
-    "../../apps/client/src/themes/poster/title-supporter.css",
-    import.meta.url,
-  ),
+  new URL("../../apps/client/src/themes/poster/tokens.css", import.meta.url),
   "utf8",
 );
 const mark = decodeURIComponent(
