@@ -149,7 +149,8 @@ const ifAnyoneSaw: ComicPanel = {
       who: "prismell",
       line: "story.ch5.gray.everAgain",
       left: 4,
-      right: 24,
+      // Over its head, not its shell, however wide the line.
+      right: 58,
       top: 18,
       at: 3900,
     },
