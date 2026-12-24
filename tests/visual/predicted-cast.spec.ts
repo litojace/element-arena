@@ -60,6 +60,9 @@ async function practice(page: Page, character = "voltkit") {
     me.basicAt = 0;
     me.statuses = [];
     me.charge = undefined;
+    // The match's moves were rehearsed behind the loading screen
+    // (rehearsal/): only what the fight itself plays counts from here on.
+    w.__effects = [];
     w.__push();
   });
   await page.mouse.move(700, 450);
