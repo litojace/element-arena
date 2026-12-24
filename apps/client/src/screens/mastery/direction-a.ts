@@ -37,7 +37,7 @@ function tile(e: MasteryEntry, d: MasteryData) {
 }
 
 function detail(e: MasteryEntry, d: MasteryData, column: number) {
-  return `<li class="ms-detail" style="--col:${column}"><div class="ms-detail-who"${tierStyle(e.tier)}>${onRing(e, d.looks?.[e.id])}</div><div class="ms-detail-main"><div class="ms-detail-head"><b class="ms-detail-name">${esc(CHARACTERS[e.id].name)}</b>${recordMarkup(e)}${d.mine ? fighterPageButton(e.id) : ""}</div>${roadMarkup(e, d.mine)}</div></li>`;
+  return `<li class="ms-detail" style="--col:${column}"><div class="ms-detail-who"${tierStyle(e.tier)}>${onRing(e, d.looks?.[e.id])}</div><div class="ms-detail-main"><div class="ms-detail-head"><b class="ms-detail-name">${esc(CHARACTERS[e.id].name)}</b>${recordMarkup(e)}${d.pages ? fighterPageButton(e.id) : ""}</div>${roadMarkup(e, d.mine)}</div></li>`;
 }
 
 export function directionA(d: MasteryData) {

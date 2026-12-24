@@ -23,6 +23,8 @@ export interface MasteryData {
   open: CharacterId | null;
   /** Your own card (goals, what a tier pays) or somebody else's. */
   mine: boolean;
+  /** Whether a fighter's page can be opened from here. */
+  pages: boolean;
 }
 
 /** A mastery tier's name (Bronze…Crystal) in the player's language. */

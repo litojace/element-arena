@@ -50,7 +50,7 @@ const chosen = (d: MasteryData) =>
 /** The stage stands in the player card's place while this tab is open. */
 export function stageB(d: MasteryData) {
   const e = chosen(d);
-  return `<aside class="ms-stage"${tierStyle(e.tier)}>${onRing(e, d.looks?.[e.id])}<b class="ms-detail-name">${esc(CHARACTERS[e.id].name)}</b><p class="ms-stage-goal">${goalText(e)}</p>${recordMarkup(e)}${roadMarkup(e, d.mine)}${d.mine ? fighterPageButton(e.id) : ""}</aside>`;
+  return `<aside class="ms-stage"${tierStyle(e.tier)}>${onRing(e, d.looks?.[e.id])}<b class="ms-detail-name">${esc(CHARACTERS[e.id].name)}</b><p class="ms-stage-goal">${goalText(e)}</p>${recordMarkup(e)}${roadMarkup(e, d.mine)}${d.pages ? fighterPageButton(e.id) : ""}</aside>`;
 }
 
 export function directionB(d: MasteryData) {

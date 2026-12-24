@@ -3,6 +3,7 @@ import {
   denHooks,
   giftState,
   hubScene,
+  openRosterScreen,
   lobbySpire,
   plaza,
   rosterScreen,
@@ -103,6 +104,7 @@ let densShown = "";
 export function accountHooks(): ConstructorParameters<typeof AccountUI>[0] {
   return {
     selectedCharacter: () => selected,
+    fighterPage: (id) => openRosterScreen(id),
     giftState,
     openGift: () => showGift(true),
     reportPhoto: (photo, name) => reportPhoto(photo, name),

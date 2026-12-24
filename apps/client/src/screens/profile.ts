@@ -54,6 +54,8 @@ export interface ProfileHooks {
   history?(q: HistoryQuery): Promise<MatchHistory>;
   /** Play a bot of that level again (an opened bot match's button). */
   playBot?(level: "easy" | "normal" | "hard"): void;
+  /** Open a fighter's page, where there is one to open. */
+  fighterPage?(id: CharacterId): void;
   /** Whether a player's card can be opened (a friend), and opening it. */
   isFriend?(id: string): boolean;
   friendCard?(id: string, name: string): void;
@@ -93,6 +95,7 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
     history: history?.state,
     canOpen: hooks.friendCard ? hooks.isFriend : undefined,
     replay: !!hooks.playBot,
+    fighterPages: !!hooks.fighterPage,
   });
   function render() {
     if (closed) return;
@@ -292,6 +295,9 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
       root()
         .querySelector<HTMLElement>(".ms-detail")
         ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    } else if (d.masteryPage) {
+      panel.close();
+      hooks.fighterPage?.(d.masteryPage as CharacterId);
     } else if (d.profileAvatarStyle) {
       view.avatarStyle = d.profileAvatarStyle as ProfileView["avatarStyle"];
       render();

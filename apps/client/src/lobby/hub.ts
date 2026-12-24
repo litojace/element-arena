@@ -122,7 +122,11 @@ import { rankChip } from "../rank-chip";
 import { matchesFinished, myRating } from "../results/match-results";
 import { showRewardReveal } from "../reward-reveal";
 import { watchSceneSwitch } from "../scene-switch-place";
-import { openRoster, type RosterScreen } from "../screens/roster";
+import {
+  openRoster,
+  type RosterHooks,
+  type RosterScreen,
+} from "../screens/roster";
 import { loadSpireSeen, spireLobbyCard } from "../spire-nudge";
 import { startStartupCurtain } from "../startup-curtain";
 import {
@@ -1147,8 +1151,9 @@ export function syncLobby(want: boolean, park = false) {
 /** The roster (UI remodel step 3): every fighter, and a fighter's detail. */
 // Live binding: written only here (hub.ts); main.ts reads it live.
 export let rosterScreen: RosterScreen | undefined;
-export function openRosterScreen() {
-  rosterScreen = openRoster({
+/** On the list, or straight on one fighter's page. */
+export function openRosterScreen(fighter?: CharacterId) {
+  const hooks: RosterHooks = {
     data: () => {
       const bindings = controlPrefs().bindings;
       return {
@@ -1186,5 +1191,9 @@ export function openRosterScreen() {
       void lobbyPlay("practice");
     },
     onClose: () => (rosterScreen = undefined),
-  });
+  };
+  rosterScreen = openRoster(
+    hooks,
+    fighter ? { focus: fighter, mode: "detail" } : {},
+  );
 }

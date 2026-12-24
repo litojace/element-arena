@@ -105,6 +105,8 @@ export interface ProfileData {
   canOpen?: (id: string) => boolean;
   /** An opened bot match offers to play that bot again. */
   replay?: boolean;
+  /** Whether a fighter's page can be opened from here (not in the Plaza). */
+  fighterPages?: boolean;
 }
 export interface ProfileView {
   /** The title being equipped ("" for no title), while the server answers. */
@@ -440,6 +442,7 @@ const masteryData = (d: ProfileData, view: ProfileView): MasteryData => ({
   looks: d.looks,
   open: view.masteryOpen,
   mine: true,
+  pages: !!d.fighterPages,
 });
 
 function main(d: ProfileData, view: ProfileView) {
