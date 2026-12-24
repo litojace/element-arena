@@ -606,7 +606,7 @@ const CAMPUS: Details = {
         // no further out than these.
         k.lume("twinkle", [[7, -1, 1.5], [9, 4, 1.3], [5, 7, 1.1], [9.5, -4.5, 1.2]].map(([dx, dy, r]) => k.path(`M${rose + f * dx} ${y + dy - r * 1.6}q${r} ${r * 1.4} 0 ${r * 2.4}q${-r} ${-r} 0 ${-r * 2.4}Z`, "#9fe8ff", k.ink, 0.4)).join(""), 3, "#9fe8ff")
       );
-    }, { front: [9, -6], side: [4, -6] });
+    }, { front: [9, -6], side: [16, -6], under: true });
   },
   // Mystery Club Sleuth: a giant magnifying glass, its brass rim bevelled
   // and screwed to a turned wooden handle with brass bands, the lens

@@ -333,7 +333,7 @@ export const tidefinPolished: Redesign = {
   },
   crestStretch: 1.06,
   // Held out in front, its tip under the chin.
-  sideBlade: { hilt: [77.6, 147], tip: [37, 120.6] },
+  sideBlade: { hilt: [82.4, 149], tip: [40.4, 121.6] },
   // Under the low gill; in front of the chin; from behind, between the low
   // gill and the tail's fin.
   poleTop: { down: [174, 137], left: [45, 136], up: [20, 128] },

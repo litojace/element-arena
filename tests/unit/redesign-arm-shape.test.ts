@@ -50,6 +50,23 @@ describe("the shape of a resting arm", () => {
   );
 
   it.each(["tidefin", "astrabun"] as const)(
+    "%s: the arm that holds reaches forward in profile, its paw in front",
+    (id) => {
+      const pose: ArmRest = ARM_POSES[id];
+      const [x] = pose.holdSide!.spine.at(-1)!;
+      expect(x).toBeLessThan(pose.holdSide!.spine[0][0] - 20);
+      expect(foldedBack(pose.holdSide!.spine)).toBeLessThan(0.3);
+    },
+  );
+
+  it.each(poses)("%s: in front its crease thins to a point", (_, pose) => {
+    const { crease } = armShape(pose.front.spine, false);
+    // One filled shape, never strokes of two widths, that ends where it turns.
+    expect(crease.match(/M/g)).toHaveLength(1);
+    expect(crease.endsWith("Z")).toBe(true);
+  });
+
+  it.each(["tidefin", "astrabun"] as const)(
     "%s: the arm that holds is as thick as the free one",
     (id) => {
       const pose: ArmRest = ARM_POSES[id];
