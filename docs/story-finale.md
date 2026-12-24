@@ -159,6 +159,19 @@ coat on the same frame.
   darkest there, and leans away from the place's lamp. A pose whose feet
   are not under its middle says so with `shade.aside`.
 
+## A secret until the reveal
+
+Nothing on the map says what hides under the Coliseum before the player has
+met it. The reveal comic says `reveals: true` (`comic-types.ts`), and every
+stop after it on the trail then carries `toldBy`, the comic to read first
+(`world-model.ts`, `keepSecrets`), until that comic is read on this device or
+a stage past it is won. Such a stop's card has its number and "A secret", as
+the sticker pack keeps its own (`secret-packs.ts`, which waits for the end),
+and once the stop is open, the comic to read instead of Play. A new screen
+that names a stage reads `toldBy` too.
+`tests/unit/story-finale-secret.test.ts` walks every page a player can open
+before then, in six languages.
+
 ## The opening by lamplight
 
 The opening's night scenes have `light: "lanterns"` (`backdrops/vale.ts`):

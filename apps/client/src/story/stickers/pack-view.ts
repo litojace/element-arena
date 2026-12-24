@@ -6,8 +6,11 @@ import type { StickerPack } from "../../../../../packages/shared/src/stickers";
 import { packShown } from "./secret-packs";
 import { stickerMarkup } from "./sticker-view";
 
+/** The question mark a secret shows, here and on the story's map. */
+export const secretPicture = `<span class="sticker-pack is-secret" aria-hidden="true"><b>?</b></span>`;
+
 /** Its four stickers, or a question mark. */
 export const packPicture = (pack: StickerPack) =>
   packShown(pack)
     ? `<span class="sticker-pack" aria-hidden="true">${pack.stickers.map((s) => stickerMarkup(s.id)).join("")}</span>`
-    : `<span class="sticker-pack is-secret" aria-hidden="true"><b>?</b></span>`;
+    : secretPicture;

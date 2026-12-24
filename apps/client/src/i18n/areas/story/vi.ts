@@ -130,9 +130,9 @@ const lines: Lines<typeof story> = {
   "story.goal.kosWithin": "Hạ {n} đối thủ cách nhau không quá {s} giây",
   "story.goal.roundElements": "Thắng {n} hiệp, mỗi hiệp một hệ khác nhau",
   "story.goal.escortAbove.mortar": "Giữ cái cối luôn trên {pct}% máu",
-  "story.goal.escortAbove.fawnfare": "Giữ bạn ấy luôn trên {pct}% máu",
+  "story.goal.escortAbove.fawnfare": "Giữ bé luôn trên {pct}% máu",
   "story.goal.noNoteMissed": "Không trật nốt nào",
-  "story.goal.bumpBack": "Húc chào lại trong nửa giây sau cú húc của bạn ấy",
+  "story.goal.bumpBack": "Húc chào lại trong vòng nửa giây sau cú húc của bé",
   "story.goal.landsUnder": "Ăn một cú húc trong vòng {s} giây",
   "story.goal.championOf": "Thắng bằng {names}",
 };

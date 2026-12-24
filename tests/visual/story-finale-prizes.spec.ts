@@ -12,7 +12,9 @@ import { ISLAND, layoutProblems } from "./ui-measure";
  * card, above PLAY and with nothing to scroll (story-results.spec.ts holds
  * how the results show as many). Its first star chest has the stickers of
  * someone nobody has met before the end (docs/story-stickers.md): its card
- * says nothing of them until then.
+ * says nothing of them until then. Nor does the card of any stop after the
+ * reveal, until that is read (world-model.ts, TrailStop.toldBy; every word
+ * of the map: tests/unit/story-finale-secret.test.ts).
  */
 const LAST = "finale-t5";
 const FINALE = 8;
@@ -28,15 +30,16 @@ async function openFinale(
   browser: Browser,
   lang: Locale,
   size: Size,
-  left?: string,
+  left: readonly string[] = [],
+  unread: readonly string[] = [],
 ) {
   const page = await browser.newPage({
     viewport: { width: size.width, height: size.height },
     isMobile: size.phone,
     hasTouch: size.phone,
   });
-  await comicsRead(page);
-  await openTrail(page, lang, storyWonBut(left), {
+  await comicsRead(page, unread);
+  await openTrail(page, lang, storyWonBut(...left), {
     region: FINALE,
     inset: size.island ? ISLAND : undefined,
   });
@@ -53,7 +56,7 @@ for (const lang of LANGS)
     test(`the last stage's card shows its four prizes (${lang} at ${size.name})`, async ({
       browser,
     }, info) => {
-      const page = await openFinale(browser, lang, size, LAST);
+      const page = await openFinale(browser, lang, size, [LAST]);
       await pickStop(page, LAST);
       await settle(page);
       const card = await page.locator(".wm-card.is-stop").evaluate((card) => {
@@ -88,8 +91,9 @@ for (const lang of LANGS)
 
 for (const lang of ["vi", "es"] as const)
   for (const size of SIZES)
-    for (const left of [LAST, undefined]) {
-      const when = left ? "before" : "after";
+    for (const left of [[LAST], []]) {
+      const before = left.length > 0;
+      const when = before ? "before" : "after";
       test(`its first star chest ${when} the end (${lang} at ${size.name})`, async ({
         browser,
       }, info) => {
@@ -99,13 +103,39 @@ for (const lang of ["vi", "es"] as const)
         const card = page.locator(".wm-card.is-chest");
         await expect(card).toBeVisible();
         await expect(card.locator(".sticker-pack.is-secret")).toHaveCount(
-          left ? 1 : 0,
+          before ? 1 : 0,
         );
         await expect(card.locator(".sticker-pack:not(.is-secret)")).toHaveCount(
-          left ? 0 : 1,
+          before ? 0 : 1,
         );
         expect(await problems(page, size)).toEqual([]);
         await snap(page, info, `finale-chest-${when}-${lang}-${size.name}`);
         await page.close();
       });
     }
+
+for (const lang of LANGS)
+  for (const size of SIZES)
+    test(`a stage before its time is a secret (${lang} at ${size.name})`, async ({
+      browser,
+    }, info) => {
+      const left = ["finale-t2", "finale-t3", "finale-t4", LAST];
+      const page = await openFinale(browser, lang, size, left, [
+        "c8.reveal",
+        "c8.seed",
+        "c8.shy",
+        "c8.bump",
+        "c8.evening",
+      ]);
+      const card = page.locator(".wm-card.is-stop");
+      for (const stop of ["finale-t3", "c8.shy", LAST]) {
+        await pickStop(page, stop);
+        await expect(card).toHaveClass(/is-secret/);
+        await expect(card.locator(".sticker-pack.is-secret")).toBeVisible();
+        await expect(card.locator(".wm-goals, .wm-reward")).toHaveCount(0);
+      }
+      await settle(page);
+      expect(await problems(page, size)).toEqual([]);
+      await snap(page, info, `finale-secret-stage-${lang}-${size.name}`);
+      await page.close();
+    });

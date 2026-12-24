@@ -290,6 +290,7 @@ const echoesComing = (): ComicActor[] =>
 
 export const FINALE_REVEAL: Comic = {
   id: "c8.reveal",
+  reveals: true,
   place: { after: "finale-t2" },
   element: "nature",
   kicker: "story.finale.kicker",
