@@ -3,6 +3,7 @@
  * game's tokens, a champion drawn from creatureSvg at any size,
  * and Apple's canvases with their art safe areas.
  */
+import type { Format, Rect } from "../formats";
 import type { CharacterId } from "../../../packages/shared/src/index";
 import { CHARACTERS } from "../../../packages/shared/src/index";
 import {
@@ -24,14 +25,7 @@ export const mix = (a: string, pct: number, b: string) =>
   `color-mix(in srgb, ${a} ${pct}%, ${b})`;
 export const px = (v: number) => `${Math.round(v)}px`;
 
-export type Rect = { x: number; y: number; w: number; h: number };
-export type Format = {
-  name: string;
-  width: number;
-  height: number;
-  /** Apple's art safe area (Creative assets specifications, read 8 Dec 2026). */
-  safe: Rect;
-};
+export type { Format };
 export type Fig = {
   /** Centre of the feet and height, in px. */
   x: number;

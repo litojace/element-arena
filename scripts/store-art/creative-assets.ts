@@ -8,8 +8,7 @@
  *   npx tsx scripts/store-art/creative-assets.ts header     # one
  *   GUIDES=1 ...  draws Apple's art safe area over each, to check
  *
- * Sizes and art safe areas are Apple's (developer.apple.com, "Creative
- * assets specifications", read 8 Dec 2026). The PNGs are written as 8-bit
+ * Sizes and art safe areas are in formats.ts. The PNGs are written as 8-bit
  * RGB with no alpha channel, which App Store Connect requires.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -17,6 +16,7 @@ import { deflateSync } from "node:zlib";
 import { build } from "esbuild";
 import { chromium, type Browser } from "playwright";
 import { artV2, COURT, courtView, useScene } from "./key-art-v2";
+import { FORMATS, type Format } from "./formats";
 import { doc } from "./v7/kit";
 import { keyArtV7 } from "./v7/key-art";
 import { isOpenMic, openMicNight } from "./v8/index";
@@ -26,39 +26,6 @@ import { burst, champ, token, type Ctx } from "../app-store/compose";
 import { decodePng } from "../../tests/visual/png";
 
 export const OUT = "docs/store/creative-assets";
-
-type Rect = { x: number; y: number; w: number; h: number };
-export type Format = {
-  name: string;
-  width: number;
-  height: number;
-  /** Apple's art safe area for this placement, in pixels. */
-  safe: Rect;
-};
-
-export const FORMATS: Format[] = [
-  {
-    // Header and search results in one (tick "Use header asset in search
-    // results"). The safe area sits above the middle, as Apple gives it.
-    name: "universal",
-    width: 5244,
-    height: 2950,
-    safe: { x: 1921, y: 660, w: 1402, h: 962 },
-  },
-  {
-    name: "header",
-    width: 3840,
-    height: 1646,
-    safe: { x: 1097, y: 493, w: 1646, h: 661 },
-  },
-  {
-    // The largest search size Apple takes (min 1920 x 1280).
-    name: "search",
-    width: 3840,
-    height: 2560,
-    safe: { x: 836, y: 765, w: 2168, h: 1030 },
-  },
-];
 
 const INK = token("ink");
 const PAPER = token("paper");
@@ -406,10 +373,10 @@ async function main() {
   const browser = await chromium.launch({
     executablePath: process.env.PW_CHROMIUM || undefined,
   });
-  // The default is v8, the open-mic night (owner's pick, 15 Dec); ART=v7 the
-  // sticker squad, the pick before it; ART=v3,v4
-  // draws the earlier court options (v2 to v5; v3 to v5 header and search
-  // only).
+  // The default is v9, the open-mic night with the 2.0 champions; ART=v8 the
+  // same night with version 1's (the owner's pick, 15 Dec); ART=v7 the
+  // sticker squad, the pick before it; ART=v3,v4 draws the earlier court
+  // options (v2 to v5; v3 to v5 header and search only).
   const arts = v1 ? ["v1"] : (process.env.ART ?? "v9").split(",");
   for (const a of arts) {
     const v7 = a === "v7";

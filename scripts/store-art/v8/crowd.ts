@@ -137,7 +137,7 @@ export function crowd(fr: Frame, spill: string, cast: Cast) {
         arms: grips.some((g) => g.arms)
           ? Object.assign({}, ...grips.map((g) => g.arms))
           : undefined,
-        look: skin,
+        look: skin ?? undefined,
         tweak: noGroundShadow,
         whole: true,
         // The stage's spill on heads and shoulders.

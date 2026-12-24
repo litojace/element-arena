@@ -11,7 +11,7 @@ import { ARENAS, CHARACTERS } from "../../packages/shared/src/index";
 import { creatureSvg, type Mood } from "../../apps/client/src/creature-design";
 import { token } from "../app-store/tokens";
 import { posedSvg, type Pose } from "./pose";
-import type { Format } from "./creative-assets";
+import type { Format } from "./formats";
 
 /**
  * One option for the key art: the court (an ArenaId), the duel in front

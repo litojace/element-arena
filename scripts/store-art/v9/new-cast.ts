@@ -109,7 +109,7 @@ function cindrake(spot: Spot): Singer {
   const paw = pawOf(ROUND_THE_POLE, "left");
   const ball = under(lipOf("cindrake", head), -5, 3.5);
   const slope = (paw.x - ball.x) / (paw.y - ball.y);
-  const floor = 181;
+  const floor = 176;
   const foot = { x: ball.x + slope * (floor - ball.y), y: floor };
   return {
     id: "cindrake",
