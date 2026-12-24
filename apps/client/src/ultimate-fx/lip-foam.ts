@@ -63,4 +63,16 @@ export class LipFoam {
       g.fillCircle(heads[h] - r * 0.2, heads[h + 1] - r * 0.25, r * 0.72);
     }
   }
+
+  /** Whether (`px`, `py`) is under one of them. */
+  covers(px: number, py: number) {
+    const { heads, size } = this;
+    for (let h = 0; h < size; h += 3) {
+      const dx = heads[h] - px,
+        dy = heads[h + 1] - py,
+        r = heads[h + 2];
+      if (dx * dx + dy * dy < r * r) return true;
+    }
+    return false;
+  }
 }

@@ -5,7 +5,7 @@ import { fxFor, type Fx } from "../fx-engine";
 import { ease, hash, lifeOf, shotOn, type FxKit, type G } from "../fx-kits";
 import { WATER, crown } from "../fx-bits/water";
 import { SmoothLine } from "../graphics-list/smooth-line";
-import { breakingWave } from "./breaking-wave";
+import { behindWave, breakingWave } from "./breaking-wave";
 import { drawnMemory } from "./drawn-memory";
 import { foamLace, type Lace } from "./foam-lace";
 import { fillLane, laneAt, laneInView, onLane, type Lane } from "./lane";
@@ -275,7 +275,7 @@ function shade(fx: Fx, l: Lane, front: number, high: number) {
   fillLane(g.fillStyle(WATER.ink, 0.16), l, near, front + high * 0.42, side);
 }
 
-/** Foam boiling at its foot, and spray torn off the lip. */
+/** Foam boiling at the foot of the wall just drawn, and spray torn off the lip. */
 function foot(fx: Fx, l: Lane, z: Zone, front: number, high: number) {
   const g = fx.floorSolid,
     n = fx.lavish ? 24 : 12,
@@ -289,7 +289,8 @@ function foot(fx: Fx, l: Lane, z: Zone, front: number, high: number) {
         ),
         r: (8 + 7 * hash(i * 3.3) + 2 * beat) * (24 / n) ** 0.5,
       };
-    });
+      // Rolling across the screen, the wall stands before most of it.
+    }).filter((p) => !behindWave(p.x, p.y + 1.5, p.r * 1.1, p.r * 0.8 + 1.5));
   // One bank of foam: its shade first, then its white tops.
   for (const [tone, drop, share] of [
     [mixColour(z.color, WATER.deep, 0.45), 3, 1],

@@ -1,11 +1,11 @@
 import { mixColour } from "../animation/colour-cycle";
 import type { Fx } from "../fx-engine";
-import { hash, type G } from "../fx-kits";
+import { TAU, hash, type G } from "../fx-kits";
 import { WATER } from "../fx-bits/water";
 import { BandShape, fillQuad } from "../graphics-list/band-shape";
 import type { Lane } from "./lane";
 import { LipFoam } from "./lip-foam";
-import { LAST, POINTS, WaveSlices, type WavePose } from "./wave-slices";
+import { CREST, LAST, POINTS, WaveSlices, type WavePose } from "./wave-slices";
 
 /**
  * A breaking wave for Tidefin's ultimate: a wall of water with a dark back, a
@@ -83,7 +83,7 @@ export function breakingWave(
       a = i * POINTS,
       b = a + POINTS,
       g = fx.stand((ground[a + LAST] + ground[b + LAST]) / 2 - pose.high);
-    water(g, i, pose, color, alpha, toward < -0.05);
+    water(g, i, n, pose, color, alpha, toward < -0.05);
     if (fx.lavish) laces(g, i, pose, alpha);
     rims(g, a, b, toward, alpha);
     foam.draw(g, i, alpha);
@@ -94,10 +94,11 @@ export function breakingWave(
     endCap(fx.stand(ground[near + LAST] - pose.high + 1), near, color, alpha);
 }
 
-/** The water from slice `i` to the next: under the lip first, then over it. */
+/** The water from slice `i` of `n` to the next: under the lip first, then over it. */
 function water(
   g: G,
   i: number,
+  n: number,
   pose: WavePose,
   color: number,
   alpha: number,
@@ -108,9 +109,11 @@ function water(
   for (let k = 0; k < LAST; k++) {
     const s = backFirst ? LAST - 1 - k : k,
       a = i * POINTS + s,
-      b = a + POINTS,
-      // Broad lights that slide along it, never a facet of its own.
-      light = Math.sin(i * 0.8 + s * 0.35 + pose.time * 4 + pose.seed);
+      b = a + POINTS;
+    // The rest of it stands before its back, except at the two ends.
+    if (s < CREST && i > 0 && i < n - 1 && slices.turnedAway(i, s)) continue;
+    // Broad lights that slide along it, never a facet of its own.
+    const light = Math.sin(i * 0.8 + s * 0.35 + pose.time * 4 + pose.seed);
     g.fillStyle(
       lit[s * (STEPS * 2 + 1) + STEPS + Math.round(light * STEPS)],
       alpha,
@@ -145,6 +148,22 @@ function laces(g: G, i: number, pose: WavePose, alpha: number) {
     );
   }
 }
+
+/** The points round an ellipse that are looked at. */
+const RIM = Array.from({ length: 8 }, (_, i) => ({
+  x: Math.cos((i * TAU) / 8),
+  y: Math.sin((i * TAU) / 8),
+}));
+/**
+ * Whether an ellipse on the floor is behind the wave drawn last: all round
+ * its rim there is the wave, or the foam on its lip.
+ */
+export const behindWave = (x: number, y: number, wide: number, high: number) =>
+  RIM.every((r) => {
+    const px = x + r.x * wide,
+      py = y + r.y * high;
+    return slices.covers(px, py) || foam.covers(px, py);
+  });
 
 /** Ink where it meets the air and the floor, from slice `a` to slice `b`. */
 function rims(g: G, a: number, b: number, toward: number, alpha: number) {
