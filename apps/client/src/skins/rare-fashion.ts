@@ -1,6 +1,10 @@
+import { headSpan } from "./head-fit";
+import { turnedRound } from "./one-side";
 import type { CharacterId } from "@arena/shared";
 import type { CreaturePart } from "../creature-design";
 import type { Facing } from "../animation/controller";
+import { redesignOf } from "../champion-redesign/registry";
+import { haloHeight } from "./halo-height";
 import type { Palette } from "./skin-art";
 
 export type RareCollection = "wayfarer" | "moonlit-tea" | "astral-court";
@@ -61,6 +65,29 @@ export function cutBox(d: string) {
   };
 }
 
+const isBulky = (id: CharacterId) => ["terradon", "wombolder", "pangrove", "mossloth"].includes(id);
+/** How far inside a wide body's edge its furisode drapes hang from. */
+const DRAPE_IN = 14;
+/**
+ * Redesigned champions whose far furisode drape hangs behind the body in
+ * profile: their far arm shows no sleeve for it to belong to.
+ */
+const TUCKED: ReadonlySet<CharacterId> = new Set(["sunbara", "glacelle", "cindrake", "coilemur"]);
+const tuckIn = (id: CharacterId) => (redesignOf(id) && TUCKED.has(id) ? DRAPE_IN : 0);
+/** How far inside the head's edge a hairpin's blossom sits. */
+const PIN_IN = 3;
+/** How much further out and up it goes where wide-set eyes come under its strands. */
+const PIN_CLEAR: Partial<Record<CharacterId, readonly [number, number]>> = { pangrove: [9, 4] };
+/** How much closer a pack sits to it in profile: its back slopes away under the head. */
+const PACK_IN = 11;
+/** The cloth of a Rare robe and the edge of its sleeves; the field jacket has none. */
+export function rareCloth(collection: RareCollection, id: CharacterId) {
+  if (collection === "moonlit-tea") return { cloth: isBulky(id) ? "#5b7d58" : "#45528a", trim: "#f2a6bf" };
+  if (collection === "astral-court") return { cloth: "#161a36", trim: "#e6c46a" };
+  return null;
+}
+
+/** `cut` is the garment's outline; `hip`, the same ending at the hips, places what is worn at the waist. */
 export function rareFashion(
   collection: RareCollection,
   id: CharacterId,
@@ -68,11 +95,12 @@ export function rareFashion(
   p: Palette,
   head: { cx: number; top: number },
   cut: string,
+  hip = cut,
 ): RarePiece[] {
   const side = dir === "left" ? -1 : dir === "right" ? 1 : 0;
   const back = dir === "up";
   const bx = 100 + side * 7;
-  const box = cutBox(cut);
+  const box = cutBox(hip);
   // Torso extents in final coordinates.
   const L = bx + box.x0,
     R = bx + box.x1,
@@ -80,7 +108,10 @@ export function rareFashion(
     B = box.y1,
     W = (R - L) / 2,
     C = (L + R) / 2;
-  const bulky = ["terradon", "wombolder", "pangrove", "mossloth"].includes(id);
+  // How far a robe hangs below the hips.
+  const hem = cutBox(cut).y1 - B;
+  const bulky = isBulky(id);
+  const robe = rareCloth(collection, id);
   const ink = p.dark;
   const out: RarePiece[] = [];
   // From behind, shells and glider membranes (the wings part) cover the
@@ -159,8 +190,14 @@ export function rareFashion(
         );
       } else if (side) {
         // Pack on the back, bedroll on top of it; the jacket hides its front.
-        const px = C - side * (W + 6);
+        // Against a wide body's fur, its strap over the shoulder.
+        const snug = redesignOf(id)?.girth ? PACK_IN : 0;
+        const px = C - side * (W + 6 - snug);
         put("body", rect(px - 8, T - 2, 16, B - T - 6, 5, "#8a6038") + roll(px - 9, px + 9, T - 7) + rect(px - side * 2 - 3, T + 8, 6, 9, 2, "#7a5530"), true);
+        if (snug) {
+          const strap = `M${C - side * (W - 9)} ${T + 9}Q${C - side * 14} ${T - 3} ${C + side * 6} ${T + 5}Q${C + side * 15} ${T + 14} ${C + side * 13} ${T + 25}`;
+          put("body", line(strap, ink, 5.4) + line(strap, leather, 3.4) + line(strap, "#a3714a", 1));
+        }
       } else {
         put("body", roll(head.cx - 55, head.cx + 55, T - 6) + rect(L - 5, T - 4, 7, 22, 3, "#8a6038") + rect(R - 2, T - 4, 7, 22, 3, "#8a6038"), true);
       }
@@ -185,15 +222,15 @@ export function rareFashion(
       break;
     }
     case "moonlit-tea": {
-      const silk = bulky ? "#5b7d58" : "#45528a",
-        lining = "#f2a6bf",
+      const silk = robe!.cloth,
+        lining = robe!.trim,
         obi = "#e87f9f",
         cord = "#f3d27a",
         collar = "#fbf1e4";
       const obiY = T + (B - T) * 0.52;
       // Wrapped kimono: left panel over right, a white under-collar, the obi.
       torso(
-        rect(L - 2, T - 2, R - L + 4, B - T + 4, 0, silk, "none") +
+        rect(L - 2, T - 2, R - L + 4, B + hem - T + 4, 0, silk, "none") +
           (back
             ? line(`M${C} ${T}V${obiY - 5}`, "#33406e", 1)
             : side
@@ -212,8 +249,13 @@ export function rareFashion(
         path(`M${x} ${T + 6}q${s * 9} 0 ${s * 14} 4l${s * 3} 19q${s * 1} 7 ${-s * 7} 8l${-s * 8} 0q${-s * 4} 0 ${-s * 4} -5Z`, silk) +
         path(`M${x + s * 3} ${T + 27}q${s * 8} 1 ${s * 13} -1q${s * 1} 6 ${-s * 6} 8l${-s * 6} 0q${-s * 2} 0 ${-s * 1} -7Z`, lining, ink, 0.6) +
         line(`M${x + s * 6} ${T + 12}l${s * 3} 12`, "#33406e", 0.8);
-      if (side) put("body", sleeve(C + side * (W - 9), side), true);
-      else put("body", sleeve(L + 1, -1) + sleeve(R - 1, 1), true);
+      if (side) put("body", sleeve(C + side * (W - 9 - tuckIn(id)), side), true);
+      else {
+        // A wide body's arms hang further in than its garment's edge.
+        const girth = redesignOf(id)?.girth;
+        const [left, right] = girth ? [C - girth + DRAPE_IN, C + girth - DRAPE_IN] : [L + 1, R - 1];
+        put("body", sleeve(left, -1) + sleeve(right, 1), true);
+      }
       // The butterfly bow: its wings past the waist from the front, the whole
       // bow across the back, beside the back in profile.
       const bow = (x: number, y: number, k: number) =>
@@ -227,9 +269,16 @@ export function rareFashion(
       else put("body", bow(C, obiY, 1.55), true);
       // Kanzashi: a cluster of blossoms at the side of the head with dangling
       // strands of petals.
-      const ks = side ? -side : 1;
-      const kx = head.cx + ks * (side ? 18 : 30),
-        ky = Math.max(10, head.top) + (back ? 16 : 14);
+      const ks = side ? -side : turnedRound({ id, back }) ? -1 : 1;
+      const [out, up] = (redesignOf(id) && !side && PIN_CLEAR[id]) || [0, 0];
+      const ky = Math.max(10, head.top) + (back ? 16 : 14) - up;
+      let kx = head.cx + ks * (side ? 18 : 30);
+      if (redesignOf(id) && !side) {
+        // Pinned to the head, however narrow a hood is there.
+        const [left, right] = headSpan({ id, side, back }, ky);
+        kx += ks * out;
+        kx = Math.min(Math.max(kx, left + PIN_IN), right - PIN_IN);
+      }
       const blossom = (x: number, y: number, r: number, c: string) =>
         [0, 1, 2, 3, 4].map((i) => circle(x + Math.cos(i * 1.256 - 1.57) * r * 0.62, y + Math.sin(i * 1.256 - 1.57) * r * 0.62, r * 0.55, c, ink, 0.5)).join("") + circle(x, y, r * 0.3, cord, "none");
       put(
@@ -247,17 +296,17 @@ export function rareFashion(
       break;
     }
     case "astral-court": {
-      const velvet = "#161a36",
+      const velvet = robe!.cloth,
         mantle = "#2a3170",
-        gold = "#e6c46a",
+        gold = robe!.trim,
         pale = "#cfe6ff";
       // A long robe: gold-trimmed opening, star embroidery, a jewelled clasp.
       torso(
-        rect(L - 2, T - 2, R - L + 4, B - T + 4, 0, velvet, "none") +
+        rect(L - 2, T - 2, R - L + 4, B + hem - T + 4, 0, velvet, "none") +
           (back
-            ? line(`M${C - 6} ${T + 4}L${C} ${B}L${C + 6} ${T + 4}`, gold, 0.9)
-            : line(`M${C + (side * 4 || -2)} ${T}V${B}`, gold, 1.4) + (side ? "" : line(`M${C + 2} ${T}V${B}`, gold, 1.4))) +
-          line(`M${L} ${B - 2}H${R}`, gold, 1.6) +
+            ? line(`M${C - 6} ${T + 4}L${C} ${B + hem}L${C + 6} ${T + 4}`, gold, 0.9)
+            : line(`M${C + (side * 4 || -2)} ${T}V${B + hem}`, gold, 1.4) + (side ? "" : line(`M${C + 2} ${T}V${B + hem}`, gold, 1.4))) +
+          line(`M${L - hem} ${B + hem - 2}H${R + hem}`, gold, 1.6) +
           [
             [L + 6, T + 10],
             [R - 7, T + 14],
@@ -272,12 +321,12 @@ export function rareFashion(
       const mW = W + 9,
         mY = T - 3;
       // Top edge over the shoulders, then a scalloped hem back from right to left.
-      const hem = Array.from({ length: 6 }, (_, i) => {
+      const scallops = Array.from({ length: 6 }, (_, i) => {
         const x0 = C + mW - (i * mW) / 3,
           x1 = x0 - mW / 3;
         return `Q${(x0 + x1) / 2} ${mY + 19} ${x1} ${mY + 13}`;
       }).join("");
-      const mantlePath = `M${C - mW} ${mY + 13}Q${C - mW} ${mY - 1} ${C} ${mY - 2}Q${C + mW} ${mY - 1} ${C + mW} ${mY + 13}${hem}Z`;
+      const mantlePath = `M${C - mW} ${mY + 13}Q${C - mW} ${mY - 1} ${C} ${mY - 2}Q${C + mW} ${mY - 1} ${C + mW} ${mY + 13}${scallops}Z`;
       put(
         backPart,
         path(mantlePath, mantle) +
@@ -294,12 +343,14 @@ export function rareFashion(
           (back ? "" : circle(side ? C + side * 5 : C, mY + 3, 2.6, "#7fb6ff", gold, 1)),
       );
       // A circlet of stars floats over the head, tilted toward the viewer.
-      const cy = Math.max(10, head.top - 9),
+      const cy = haloHeight(id, Math.max(10, head.top - 9)),
         rx = side ? 12 : 17,
         ry = 4.5;
       put(
         "flame",
-        ellipse(head.cx, cy, rx, ry, "none", gold, 1.4) +
+        // Over a redesigned champion's pale ears in profile: a dark line under the gold.
+        (redesignOf(id) ? ellipse(head.cx, cy, rx, ry, "none", ink, 3.2) : "") +
+          ellipse(head.cx, cy, rx, ry, "none", gold, redesignOf(id) ? 1.9 : 1.4) +
           ellipse(head.cx, cy, rx, ry, "none", "#fff3c4", 0.5) +
           Array.from({ length: 5 }, (_, i) => {
             const a = Math.PI * (0.15 + (i / 4) * 0.7);

@@ -37,7 +37,7 @@ export function trailFrame(chapter: StoryChapter): TrailFrame {
   const every = {
     stages: chapter.stages.map((s) => ({ id: s.id })),
   } as unknown as StoryChapterState;
-  const ids = trailStops(chapter, every).map(stopId);
+  const ids = trailStops(chapter, every, new Set()).map(stopId);
   const layout = trailLayout(ids.length);
   return {
     chapter: chapter.id,

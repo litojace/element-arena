@@ -1,0 +1,124 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { creatureSvgRenderer } from "../../apps/client/src/creature-design";
+import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
+import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
+import { capeInProfile } from "../../apps/client/src/skins/hero-cape";
+import {
+  bladeLine,
+  inMalletFrame,
+} from "../../apps/client/src/skins/legend-details";
+
+const DRESSED = [
+  "halcyra",
+  "mystowl",
+  "tidefin",
+  "sunbara",
+  "shadopus",
+  "astrabun",
+  "pangrove",
+  "mossloth",
+  "duskveil",
+] as const;
+const drawn = (
+  id: (typeof DRESSED)[number],
+  dir: "down" | "left",
+  skin?: string,
+) =>
+  creatureSvgRenderer(
+    id,
+    dir,
+    "normal",
+    skin ? { skin: `${id}-${skin}` } : undefined,
+  );
+
+afterEach(() => {
+  for (const id of DRESSED) useRedesign(id, null);
+});
+
+describe("a redesigned champion in a costume", () => {
+  it("opens Halcyra's wings over the garment, not over its own chest", () => {
+    useRedesign("halcyra", POLISHED.halcyra!);
+    for (const dir of ["down", "left"] as const) {
+      expect(drawn("halcyra", dir)("armR"), dir).not.toContain("rotate(");
+      expect(drawn("halcyra", dir, "hon-viet")("armR"), dir).toContain(
+        "rotate(",
+      );
+    }
+  });
+
+  it("leaves Mystowl's diadem off under a cap or a pointed hat", () => {
+    useRedesign("mystowl", POLISHED.mystowl!);
+    const moon = "M85 57Q86 73";
+    expect(drawn("mystowl", "down")("flame")).toContain(moon);
+    for (const skin of ["scholar", "witchs-familiar"])
+      expect(drawn("mystowl", "down", skin)("flame"), skin).not.toContain(moon);
+  });
+
+  it("puts a skin's sword in Tidefin's paw in profile, the same both ways", () => {
+    useRedesign("tidefin", POLISHED.tidefin!);
+    // The fist in the finished picture, facing left (tidefin.ts, sideBlade).
+    const paw = [84.5, 150.5];
+    const left = bladeLine({ back: false, side: -1 });
+    expect(Math.hypot(left.hx - paw[0], left.hy - paw[1])).toBeLessThan(3);
+    // It points forward, in front of the body and below the face.
+    expect(left.tx).toBeLessThan(left.hx - 20);
+    const right = bladeLine({ back: false, side: 1 });
+    expect([right.hx, right.tx]).toEqual([200 - left.hx, 200 - left.tx]);
+  });
+
+  it("holds a toy on a stick clear of Tidefin's gills and tail", () => {
+    useRedesign("tidefin", POLISHED.tidefin!);
+    for (const dir of ["down", "up"] as const) {
+      const [x] = POLISHED.tidefin!.poleTop![dir]!;
+      const arm = creatureSvgRenderer("tidefin", dir, "normal", {
+        skin: "tidefin-wa-no-kokoro",
+      })("armR");
+      // The arm is drawn mirrored from behind: its own x is 200 - x.
+      expect(arm, dir).toMatch(
+        new RegExp(`L${dir === "up" ? 200 - x : x} \\d`),
+      );
+    }
+  });
+
+  it("sews sleeves on every arm a costume dresses, whatever its shape", () => {
+    const paths = (svg: string) => svg.match(/<path/g)?.length ?? 0;
+    for (const id of [
+      "sunbara",
+      "shadopus",
+      "pangrove",
+      "mossloth",
+      "duskveil",
+    ] as const) {
+      useRedesign(id, POLISHED[id]!);
+      for (const dir of ["down", "left"] as const)
+        expect(
+          paths(drawn(id, dir, "hon-viet")("armR")),
+          `${id} ${dir}`,
+        ).toBeGreaterThan(paths(drawn(id, dir)("armR")));
+    }
+  });
+
+  it("holds Astrabun's staff from the foot of its handle to its head", () => {
+    const upright = (x: number) => `<i x="${x}"/>`;
+    expect(inMalletFrame({ back: false, side: 0 }, upright)).toBe(upright(151));
+    useRedesign("astrabun", POLISHED.astrabun!);
+    const [x, y] = POLISHED.astrabun!.propFoot!.down;
+    expect(inMalletFrame({ back: false, side: 0 }, upright)).toContain(
+      `translate(${x} ${y})`,
+    );
+  });
+
+  it("hangs a hero's cape down the back in profile, never in front", () => {
+    const body = { id: "sunbara", C: 100, T: 124, B: 166, W: 39 } as const;
+    expect(capeInProfile({ ...body, side: -1 })).toBeNull();
+    useRedesign("sunbara", POLISHED.sunbara!);
+    expect(capeInProfile({ ...body, side: 0 })).toBeNull();
+    const xs = (side: number) =>
+      [
+        ...capeInProfile({ ...body, side })!.matchAll(/(-?[\d.]+) -?[\d.]+/g),
+      ].map((m) => Number(m[1]));
+    // Facing left the back is on the right, and the other way round.
+    expect(Math.min(...xs(-1))).toBeGreaterThan(body.C);
+    expect(Math.max(...xs(1))).toBeLessThan(body.C);
+  });
+});

@@ -3,8 +3,8 @@
 The redesign draws each raid boss again and changes nothing else. A boss's
 pose code (`boss-<name>.ts`) says which piece goes where; a redesign brings
 its own pieces and its own skeleton (where they hang), under the same names.
-It lives in `apps/client/src/boss-redesign/` and is off: nothing calls
-`useBossRedesign` in the game (`boss-redesign/registry.ts`).
+It lives in `apps/client/src/boss-redesign/`, and the game draws all seven
+(`boss-redesign/in-use.ts`).
 
 This file lists what the story chapters 5, 6 and 7 use of Prismell, Lumiwick
 and the Storm Twins, read from their branches on 22 December
@@ -135,7 +135,8 @@ changes too. When either merges, these need care:
 
 The owner chose design A for Cragmuff on 22 December, then approved Cragmuff's
 anger and Inkpurr. Those two looks are frozen: only cost fixes that don't show.
-Every design is off until `useBossRedesign` is called.
+All seven are in use (`boss-redesign/in-use.ts`, one line a boss; `"classic"` brings
+version 1's back). `useBossRedesign` changes one for a script or a test.
 
 - **One mover, two drawings.** `boss-<name>.ts` poses today's drawing and the
   new one from the same cues, so timings can't drift apart. A design brings a

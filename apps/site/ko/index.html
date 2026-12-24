@@ -13,7 +13,7 @@
     <title>TussleTails: 브라우저에서 바로 즐기는 실시간 크리처 배틀</title>
     <meta
       name="description"
-      content="친구들과 즐기는 실시간 크리처 배틀! 오리지널 크리처 18마리, 속성 9개, 1대1, 2대2, 개인전, 레이드 보스까지. 브라우저에서 무료로 플레이해요."
+      content="친구들과 즐기는 실시간 크리처 배틀! 오리지널 크리처 18마리, 속성 9개, 1대1, 2대2, 개인전, 레이드 보스까지. App Store와 브라우저에서 무료로 플레이해요."
     />
     <link rel="canonical" href="https://tussletails.com/ko/" />
     <!-- alternates:start -->
@@ -44,7 +44,7 @@
     <meta property="og:title" content="TussleTails: 실시간 크리처 배틀" />
     <meta
       property="og:description"
-      content="오리지널 크리처 18마리, 속성 9개, 실시간 1대1, 팀전, 레이드 보스까지. 브라우저에서 무료예요."
+      content="오리지널 크리처 18마리, 속성 9개, 실시간 1대1, 팀전, 레이드 보스까지. App Store와 브라우저에서 무료예요."
     />
     <meta property="og:url" content="https://tussletails.com/ko/" />
     <meta property="og:image" content="https://tussletails.com/og.jpg" />
@@ -58,7 +58,7 @@
     <meta name="twitter:title" content="TussleTails: 실시간 크리처 배틀" />
     <meta
       name="twitter:description"
-      content="오리지널 크리처 18마리, 속성 9개, 실시간 1대1, 팀전, 레이드 보스까지. 브라우저에서 무료예요."
+      content="오리지널 크리처 18마리, 속성 9개, 실시간 1대1, 팀전, 레이드 보스까지. App Store와 브라우저에서 무료예요."
     />
     <meta name="twitter:image" content="https://tussletails.com/og.jpg" />
 
@@ -89,6 +89,7 @@
     <link rel="stylesheet" href="../polish.css" />
     <link rel="stylesheet" href="../lang.css" />
     <script src="../lang.js"></script>
+    <script src="../device.js"></script>
     <script src="../site.js" defer></script>
     <script src="../backdrop.js" defer></script>
     <script src="../count-up.js" defer></script>
@@ -101,9 +102,10 @@
         "name": "TussleTails",
         "url": "https://tussletails.com/",
         "image": "https://tussletails.com/og.jpg",
-        "description": "Real-time creature battles in your browser: 18 original creatures, 9 elements, duels, team fights, free-for-alls and raid bosses.",
+        "installUrl": "https://apps.apple.com/app/id6834571864",
+        "description": "Real-time creature battles on iPhone, iPad and in your browser: 18 original creatures, 9 elements, duels, team fights, free-for-alls and raid bosses.",
         "genre": ["Action", "Fighting", "Multiplayer"],
-        "gamePlatform": ["Web browser"],
+        "gamePlatform": ["Web browser", "iOS", "iPadOS"],
         "playMode": ["MultiPlayer", "SinglePlayer"],
         "applicationCategory": "Game",
         "operatingSystem": "Any",
@@ -134,14 +136,25 @@
           <span>TussleTails</span>
         </a>
         <nav class="nav" aria-label="섹션">
-          <a href="#champions">챔피언</a>
+          <a href="#champions">캐릭터</a>
           <a href="#play">모드</a>
           <a href="#shop">상점</a>
           <a href="#mobile">모바일</a>
           <a class="nav-wide" href="/account/">계정</a>
         </nav>
-        <a class="btn btn-play btn-sm" href="https://play.tussletails.com/"
+        <!-- The bar's one gold button: the App Store on an iPhone or iPad,
+             the game itself everywhere else (device.js). -->
+        <a
+          class="btn btn-play btn-sm"
+          href="https://play.tussletails.com/"
+          data-not-ios
           >지금 플레이</a
+        >
+        <a
+          class="btn btn-play btn-sm"
+          href="https://apps.apple.com/app/id6834571864"
+          data-ios
+          >앱 받기</a
         >
       </div>
     </header>
@@ -560,23 +573,46 @@
             1대1, 2대2, 레이드, Spire에서 피하고, 대시하고, 콤보를 꽂아요.
           </p>
           <div class="cta">
-            <a class="btn btn-play" href="https://play.tussletails.com/"
+            <!-- Each device's way in first (device.js): the badge on an
+                 iPhone or iPad, Play now elsewhere with the badge beside it. -->
+            <a
+              class="btn btn-play"
+              href="https://play.tussletails.com/"
+              data-not-ios
               >지금 플레이
               <span class="arrow" aria-hidden="true">&rsaquo;</span></a
             >
+            <!-- Apple's official badge, its file unchanged, the page's only
+                 one (docs/website.md, "The iPhone and iPad app").
+                 site-i18n.ts puts in each language's own. -->
+            <a
+              class="store-badge"
+              href="https://apps.apple.com/app/id6834571864"
+              ><img
+                src="../badges/app-store-ko.svg"
+                alt="App Store에서 다운로드 하기"
+                width="130"
+                height="40"
+            /></a>
             <a
               class="btn btn-ghost"
-              href="#champions"
-              data-not-ios
-              data-not-android
-              >챔피언</a
+              href="https://play.tussletails.com/"
+              data-ios
+              >브라우저에서 플레이</a
             >
-            <!-- On an iPhone or iPad, or an Android phone (site.js), in place
-                 of Meet the champions. -->
-            <a class="btn btn-ghost" href="/iphone/" data-ios hidden>앱 받기</a>
-            <a class="btn btn-ghost" href="#android-install" data-android hidden
+            <a class="btn btn-ghost" href="#android-install" data-android
               >Android 앱</a
             >
+            <!-- On a computer with room for it (site.css): the badge's link
+                 for the phone in the reader's hand (tools/app-qr.ts). -->
+            <p class="app-qr" data-not-ios data-not-android>
+              <img
+                src="../img/app-qr.svg"
+                alt="App Store의 TussleTails로 가는 QR 코드"
+                width="41"
+                height="41"
+              /><span>iPhone이나 iPad로 스캔해 보세요</span>
+            </p>
           </div>
         </div>
         <!-- What's new, each pointing at where the page shows it (site.js
@@ -593,17 +629,17 @@
           </ul>
         </div>
         <p class="fine">
-          폰, 태블릿, 컴퓨터 브라우저에서 다운로드 없이 무료로 즐겨요. 새
-          콘텐츠가 계속 나오고, 업데이트가 몇 번이 와도 내 진행 상황은
-          그대로예요.
+          iPhone과 iPad는 App Store에서 무료, 다른 기기는 브라우저에서 무료로
+          즐겨요. 새 콘텐츠가 계속 나오고, 업데이트가 몇 번이 와도 내 진행
+          상황은 그대로예요.
         </p>
       </section>
 
       <section class="band" id="champions" aria-labelledby="champions-title">
         <div class="wrap">
           <header class="head" data-n="01">
-            <p class="eyebrow">챔피언 목록</p>
-            <h2 class="lines-cjk" id="champions-title">속성마다 챔피언 2명</h2>
+            <p class="eyebrow">캐릭터 목록</p>
+            <h2 class="lines-cjk" id="champions-title">속성마다 캐릭터 2명</h2>
             <p class="sub">
               모두 기본 공격, 스킬 3개, 궁극기에 대시와 점프까지 갖췄어요.
               로비에서 콕 찌르면 말대꾸도 해요. 하나 골라서 스킬, 능력치, 스킨을
@@ -704,7 +740,7 @@
             <!-- chips:end -->
           </div>
           <div class="select">
-            <ul class="roster" aria-label="챔피언 선택">
+            <ul class="roster" aria-label="캐릭터 선택">
               <!-- roster:start -->
               <li
                 class="mon"
@@ -1153,7 +1189,7 @@
                       type="button"
                       class="champ-step"
                       data-step="-1"
-                      aria-label="이전 챔피언"
+                      aria-label="이전 캐릭터"
                     >
                       &lsaquo;
                     </button>
@@ -1162,14 +1198,17 @@
                       type="button"
                       class="champ-step"
                       data-step="1"
-                      aria-label="다음 챔피언"
+                      aria-label="다음 캐릭터"
                     >
                       &rsaquo;
                     </button>
                   </div>
                 </div>
                 <div class="champ-info">
-                  <p class="champ-el" id="champ-el"></p>
+                  <p class="champ-tags">
+                    <span class="champ-el" id="champ-el"></span>
+                    <span class="champ-range" id="champ-range"></span>
+                  </p>
                   <h3 class="champ-name" id="champ-name"></h3>
                   <p class="champ-role" id="champ-role"></p>
                   <p class="champ-desc" id="champ-desc"></p>
@@ -1349,7 +1388,7 @@
                     ../img/modes/duels-1440.webp 1440w
                   "
                   sizes="(min-width: 1180px) 650px, (min-width: 640px) 56vw, 100vw"
-                  alt="게임 속 대나무 도장 코트의 1대1: 번개 폭풍 속에서 Halcyra가 석등 옆으로 Coilemur에게 지평선 창 빔을 쏴요"
+                  alt="게임 속 대나무 도장 아레나의 1대1: 번개 폭풍 속에서 Halcyra가 석등 옆으로 Coilemur에게 지평선 창 빔을 쏴요"
                   width="1440"
                   height="810"
                   loading="lazy"
@@ -1361,7 +1400,7 @@
                 <h3 class="lines-cjk">1대1</h3>
                 <p>
                   5판 3선승. 마지막 1분엔 링이 좁아져서 계속 도망칠 순 없어요.
-                  3연승하면 주인공 등극: 내 머리에 현상금이 걸려요.
+                  3연승하면 주인공 등극: 나에게 현상금이 걸려요.
                 </p>
               </div>
             </div>
@@ -1390,7 +1429,7 @@
                     ../img/modes/teams-1440.webp 1440w
                   "
                   sizes="(min-width: 1180px) 650px, (min-width: 640px) 56vw, 100vw"
-                  alt="게임 속 장난감 상자 코트의 2대2 매치: Voltkit과 Tidefin이 장난감 상자 주변에서 Cindrake, Glacelle과 맞붙고, 스킬이 놀이 매트 마을을 환하게 밝혀요"
+                  alt="게임 속 장난감 상자 아레나의 2대2 매치: Voltkit과 Tidefin이 장난감 상자 주변에서 Cindrake, Glacelle과 맞붙고, 스킬이 놀이 매트 마을을 환하게 밝혀요"
                   width="1440"
                   height="810"
                   loading="lazy"
@@ -1443,7 +1482,7 @@
                 <p class="count">3~4명</p>
                 <h3 class="lines-cjk">개인전</h3>
                 <p>
-                  모두가 모두와 싸우고, 마지막까지 살아남으면 라운드 승리. 운 좀
+                  나 빼고 전부 상대! 마지막까지 살아남으면 라운드 승리. 운 좀
                   믿어 볼래요? 룰렛은 라운드마다 모두에게 랜덤 캐릭터를 줘요.
                 </p>
               </div>
@@ -1503,9 +1542,10 @@
                 <p>
                   골든 아워(금·토·일, 태평양 시간 오후 6~9시)에 실제 플레이어와
                   하는 매치는 전부 주말 순위표에 들어가요. 승리 3점, 패배 1점.
-                  3판 하면 순위표에 오르고, 상위 10명은 랭크에 표시돼요. 1등은
-                  칭호 주말 챔피언과 주말 컵 프레임을 받아요: 금빛 월계수, 빨간
-                  리본, 맨 위엔 컵. 컵에서만 얻을 수 있어서 은근 레전드예요.
+                  3판 하면 순위표에 오르고, 상위 10명은 ‘랭크’ 화면에 이름이
+                  떠요. 1등은 ‘주말 챔피언’ 칭호와 주말 컵 프레임을 받아요: 금빛
+                  월계수, 빨간 리본, 맨 위엔 컵. 컵에서만 얻을 수 있어서 은근
+                  레전드예요.
                 </p>
               </div>
             </div>
@@ -1518,9 +1558,9 @@
               hidden
             >
               <p class="way-intro">
-                <span class="count">1~4명</span> 보스마다 깨야 할 공략이 1개씩
-                있어요. Cragmuff부터 시작해요. 한 번 이기면 나머지 6마리가
-                열리고, 의상, 오라, 승리 포즈를 얻을 수 있어요.
+                <span class="count">1~4명</span> 보스마다 알아내야 할 비법이
+                하나씩 있어요. Cragmuff부터 시작해요. 한 번 이기면 나머지 보스
+                6마리에게도 도전할 수 있고, 의상, 오라, 피날레를 얻을 수 있어요.
               </p>
               <div class="raid-week">
                 <div class="raid-stage">
@@ -1567,7 +1607,7 @@
                       <p class="epithet">수정 뿔 양</p>
                       <p class="blurb">
                         이끼 낀 돌 털을 두른, 투덜이 고집쟁이 산양. 돌돌 말린
-                        뿔은 빛나는 호박 수정이에요. 돌진을 기둥에 박게 해서
+                        뿔은 빛나는 호박 수정이에요. 돌진을 기둥으로 유도해서
                         비틀거리게 하고, 가슴의 수정 코어를 때려요.
                       </p>
                       <div class="beat">
@@ -1601,7 +1641,7 @@
                           ../img/raids/tidewyrm-fight-1440.webp 1440w
                         "
                         sizes="(min-width: 1200px) 720px, (min-width: 600px) 62vw, 100vw"
-                        alt="게임 속 Tidelotl 레이드: 코트 가운데 웅덩이에서 Tidelotl이 뛰어오르고, 부채꼴 물줄기가 도전자들 쪽으로 휩쓸어요"
+                        alt="게임 속 Tidelotl 레이드: 아레나 가운데 웅덩이에서 Tidelotl이 뛰어오르고, 부채꼴 물줄기가 도전자들 쪽으로 휩쓸어요"
                         width="1440"
                         height="960"
                         loading="lazy"
@@ -1651,7 +1691,7 @@
                           ../img/raids/gloomshade-fight-1440.webp 1440w
                         "
                         sizes="(min-width: 1200px) 720px, (min-width: 600px) 62vw, 100vw"
-                        alt="게임 속 Inkpurr 레이드: Inkpurr가 도전자들 위로 드리우고, 빨간 표시 타일에서 먹물 손이 솟아올라요"
+                        alt="게임 속 Inkpurr 레이드: Inkpurr가 도전자들을 내려다보고, 빨간 표시 타일에서 먹물 손이 솟아올라요"
                         width="1440"
                         height="960"
                         loading="lazy"
@@ -1666,7 +1706,7 @@
                       <h3>Inkpurr</h3>
                       <p class="epithet">소등 시간</p>
                       <p class="blurb">
-                        초승달 꼬리를 가진, 동글동글 고양이 귀 살아 있는 잉크
+                        고양이 귀에 초승달 꼬리를 단, 동글동글한 살아 있는 잉크
                         정령. 랜턴을 켜 두고, 분신 사이에서 진짜를 찾고, 저주가
                         스며들면 흩어져요.
                       </p>
@@ -1701,7 +1741,7 @@
                           ../img/raids/somnara-fight-1440.webp 1440w
                         "
                         sizes="(min-width: 1200px) 720px, (min-width: 600px) 62vw, 100vw"
-                        alt="게임 속 Snoozaku 레이드: 구름 바닥 위에서 졸린 바쿠를 둘러싼 도전자 네 명"
+                        alt="게임 속 Snoozaku 레이드: 구름 바닥 위에서 졸린 맥을 둘러싼 도전자 네 명"
                         width="1440"
                         height="960"
                         loading="lazy"
@@ -1767,9 +1807,9 @@
                       <p class="epithet">프리즘 껍데기 달팽이</p>
                       <p class="blurb">
                         빛을 무지개로 쪼개는 프리즘 수정 소용돌이 껍데기를 가진,
-                        자존심 세고 반짝이는 달팽이. 심장은 방패 너머
+                        자존심 세고 반짝이는 달팽이. 심장은 보호막 너머
                         소용돌이에서 빛나요. 햇빛을 플레이어에서 플레이어로 넘겨
-                        심장에 닿게 하고 방패를 깨요.
+                        심장에 닿게 하고 보호막을 깨요.
                       </p>
                       <div class="beat">
                         <span>공략법</span>
@@ -2571,7 +2611,7 @@
             <p class="eyebrow">나만의 스타일로</p>
             <h2 class="lines-cjk" id="shop-title">레전드처럼 등장</h2>
             <p class="sub">
-              전용 등장과 피날레가 있는 스킨, 펫 사이드킥, 그리고 내 집 같은
+              전용 등장과 피날레가 있는 스킨, 단짝 펫, 그리고 내 집 같은
               아지트까지. 피팅룸에서 먼저 뭐든 입어 봐요. 모든 아이템은 순수
               꾸미기일 뿐, 능력치는 절대 안 올라가요.
             </p>
@@ -2690,9 +2730,9 @@
                     <h3 class="lines-cjk">천둥 유약</h3>
                     <p class="spot-k">Voltkit 스킨</p>
                     <p class="spot-d">
-                      금 테를 두른 하얀 도자기, 오히려 더 예뻐짐: 자기 소품은
-                      도자기와 금으로 새로, 각성 II에 자기 몸 일부가 천사처럼,
-                      III에 금빛이 반짝
+                      금 테를 두르고 오히려 더 예뻐진 하얀 도자기: 소품까지
+                      도자기와 금으로 새로, 각성 II엔 몸 일부가 천사처럼, III엔
+                      금빛이 반짝
                     </p>
                     <p class="spot-note">
                       Voltkit의 공허의 조각 750개로 해금해요. 조각은 레이드,
@@ -2761,9 +2801,9 @@
                     <p class="spot-k">Pyranda 스킨</p>
                     <p class="spot-d">
                       오리지널 히어로 슈트와 장비, 전용 이펙트, 전용 히어로
-                      착지와 승리 연출
+                      착지와 피날레
                     </p>
-                    <p class="spot-note">전용 등장과 피날레가 함께 와요.</p>
+                    <p class="spot-note">전용 등장과 피날레도 들어 있어요.</p>
                     <a
                       class="btn btn-play spot-go"
                       href="https://play.tussletails.com/"
@@ -2827,9 +2867,9 @@
                     <p class="spot-k">Voltkit 스킨</p>
                     <p class="spot-d">
                       하늘 해적 선장 삼각모와 코트, 전용 이펙트, 닻 내리는
-                      등장과 보물 승리 연출
+                      등장과 보물 피날레
                     </p>
-                    <p class="spot-note">전용 등장과 피날레가 함께 와요.</p>
+                    <p class="spot-note">전용 등장과 피날레도 들어 있어요.</p>
                     <a
                       class="btn btn-play spot-go"
                       href="https://play.tussletails.com/"
@@ -2893,9 +2933,9 @@
                     <p class="spot-k">Sunbara 스킨</p>
                     <p class="spot-d">
                       금과 청금석으로 꾸민 사막 궁정 차림, 빛나는 디테일, 태양
-                      모자이크 등장과 날개 달린 일출 승리 연출
+                      모자이크 등장과 날개 달린 일출 피날레
                     </p>
-                    <p class="spot-note">전용 등장과 피날레가 함께 와요.</p>
+                    <p class="spot-note">전용 등장과 피날레도 들어 있어요.</p>
                     <a
                       class="btn btn-play spot-go"
                       href="https://play.tussletails.com/"
@@ -3219,10 +3259,10 @@
                     <p class="spot-k">Halcyra 스킨</p>
                     <p class="spot-d">
                       베트남 전통을 담은 의상과 이야기 소품, 빛나는 자수, 청동북
-                      등장과 등불 승리 연출
+                      등장과 등불 피날레
                     </p>
                     <p class="spot-note">
-                      사랑을 담아 만든 베트남 전통: 챔피언마다 1명씩 18명의
+                      사랑을 담아 만든 베트남 전통: 캐릭터마다 1명씩 18명의
                       인물, 저마다 자기 이야기가 있어요.
                     </p>
                     <a
@@ -3288,10 +3328,10 @@
                     <p class="spot-k">Auralynx 스킨</p>
                     <p class="spot-d">
                       이야기 속 소품을 든 일본 전통 풀코스튬 캐릭터, 빛나는
-                      등불과 자수, 등불 고리 착지와 하나비 불꽃놀이 승리 연출
+                      등불과 자수, 등불 고리 착지와 불꽃놀이 피날레
                     </p>
                     <p class="spot-note">
-                      사랑을 담아 만든 일본 전통: 챔피언마다 1명씩 18명의 인물,
+                      사랑을 담아 만든 일본 전통: 캐릭터마다 1명씩 18명의 인물,
                       저마다 자기 이야기가 있어요.
                     </p>
                     <a
@@ -3357,10 +3397,10 @@
                     <p class="spot-k">Mystowl 스킨</p>
                     <p class="spot-d">
                       이야기 속 소품을 든 한복 차림의 한국 전통 캐릭터, 빛나는
-                      노리개나 청사초롱, 보자기 착지와 상모 리본 승리 연출
+                      노리개나 청사초롱, 보자기 착지와 상모 리본 피날레
                     </p>
                     <p class="spot-note">
-                      사랑을 담아 만든 한국 전통: 챔피언마다 1명씩 18명의 인물,
+                      사랑을 담아 만든 한국 전통: 캐릭터마다 1명씩 18명의 인물,
                       저마다 자기 이야기가 있어요.
                     </p>
                     <a
@@ -3426,10 +3466,10 @@
                     <p class="spot-k">Cindrake 스킨</p>
                     <p class="spot-d">
                       이야기 속 소품을 든 중국 전통 풀코스튬 캐릭터, 빛나는 중국
-                      매듭이나 등불, 전지 공예 착지와 비단 용 승리 연출
+                      매듭이나 등불, 전지 공예 착지와 비단 용 피날레
                     </p>
                     <p class="spot-note">
-                      사랑을 담아 만든 중국 전통: 챔피언마다 1명씩 18명의 인물,
+                      사랑을 담아 만든 중국 전통: 캐릭터마다 1명씩 18명의 인물,
                       저마다 자기 이야기가 있어요.
                     </p>
                     <a
@@ -3495,10 +3535,10 @@
                     <p class="spot-k">Coilemur 스킨</p>
                     <p class="spot-d">
                       이야기 속 소품을 든 멕시코 전통 풀코스튬 캐릭터, 빛나는
-                      자수와 파펠 피카도, 금잔화 착지와 파펠 피카도 승리 연출
+                      자수와 파펠 피카도, 금잔화 착지와 파펠 피카도 피날레
                     </p>
                     <p class="spot-note">
-                      사랑을 담아 만든 멕시코 전통: 챔피언마다 1명씩 18명의
+                      사랑을 담아 만든 멕시코 전통: 캐릭터마다 1명씩 18명의
                       인물, 저마다 자기 이야기가 있어요.
                     </p>
                     <a
@@ -3623,11 +3663,10 @@
               <div class="extra-tx">
                 <h3 class="lines-cjk">늘 곁에 있는 펫</h3>
                 <p>
-                  작은 사이드킥이 전투에서도 광장에서도 내 챔피언을 졸졸
-                  따라다니고, 이모트도 같이 하고, 우리 팀이 라운드를 따면
-                  춤춰요. 3종류에 꾸밀 수 있는 외형 63가지, 종류마다 하루 무료
-                  체험도 있어요. 신화 외형은 전용 등장, 오라, 시그니처 동작이
-                  함께 와요.
+                  작은 단짝이 전투에서도 광장에서도 내 캐릭터를 졸졸 따라다니고,
+                  이모트도 같이 하고, 우리 팀이 라운드를 따면 춤춰요. 3종류에
+                  꾸밀 수 있는 외형 63가지, 종류마다 하루 무료 체험도 있어요.
+                  신화 외형은 전용 등장, 오라, 시그니처 동작까지 갖췄어요.
                 </p>
                 <p class="extra-note">
                   펫 능력은 봇, 보스, Spire 상대로 발동하고, 봇도 같은 종류의
@@ -3735,7 +3774,7 @@
                           ../img/pets/shellkin-1280.webp 1280w
                         "
                         sizes="(min-width: 1180px) 680px, (min-width: 900px) 58vw, (min-width: 760px) 54vw, 100vw"
-                        alt="상점 펫 무대 위, 태고의 리바이어선 차림의 Shellkin"
+                        alt="상점 펫 무대 위, 태고의 리바이어던 차림의 Shellkin"
                         width="1280"
                         height="853"
                         loading="lazy"
@@ -3826,7 +3865,7 @@
                 <h3 class="lines-cjk">나만의 아지트</h3>
                 <p>
                   로비에서 쉴 방을 골라요. 아지트 8곳: 무료 3곳, 레벨업하면
-                  열리는 2곳, 상점에 3곳 더. 파티는 리더의 아지트에 모여요.
+                  열리는 3곳, 상점에 2곳 더. 파티원은 파티장의 아지트에 모여요.
                 </p>
               </div>
               <div class="plaza-show den-show">
@@ -4025,7 +4064,7 @@
                       />
                     </picture>
                     <figcaption>
-                      <b>눈 덮인 오두막</b><span>상점에 있음</span>
+                      <b>눈 덮인 오두막</b><span>레벨 15에 열려요</span>
                     </figcaption>
                   </figure>
                   <figure
@@ -4262,22 +4301,26 @@
               </p>
             </header>
             <div class="cta">
-              <a class="btn btn-play" href="https://play.tussletails.com/"
+              <!-- Gold is this device's main way in, as in the hero. -->
+              <a
+                class="btn btn-play"
+                href="https://apps.apple.com/app/id6834571864"
+                data-ios
+                >앱 받기</a
+              >
+              <a
+                class="btn btn-ghost"
+                href="https://play.tussletails.com/"
+                data-ios
                 >브라우저에서 플레이</a
               >
               <a
-                class="btn btn-ghost"
-                href="/iphone/"
-                id="iphone-app"
-                data-not-android
-                >앱 받기</a
+                class="btn btn-play"
+                href="https://play.tussletails.com/"
+                data-not-ios
+                >브라우저에서 플레이</a
               >
-              <!-- On an Android phone (site.js), in place of the iPhone app. -->
-              <a
-                class="btn btn-ghost"
-                href="#android-install"
-                data-android
-                hidden
+              <a class="btn btn-ghost" href="#android-install" data-android
                 >Android에 설치</a
               >
             </div>
@@ -4346,10 +4389,9 @@
               />
             </figure>
             <ul class="stores" aria-label="앱 받기">
-              <!-- On the App Store since 21 Dec 2026. A plain link in our own
-                   card until Apple's official badge takes its place: never an
-                   Apple logo of our own (docs/website.md, "The iPhone and
-                   iPad app"). -->
+              <!-- On the App Store since 21 Dec 2026. A link in words: Apple
+                   allows one badge to a layout, and the hero has it
+                   (docs/website.md, "The iPhone and iPad app"). -->
               <li class="store has-icon">
                 <img
                   class="store-icon"
@@ -4362,10 +4404,9 @@
                 <span class="store-k">지금 출시</span
                 ><span class="store-n is-apple">iPhone</span
                 ><span class="store-d" data-i18n="block"
-                  >무료:
-                  <a href="https://apps.apple.com/app/id6834571864"
-                    >App Store에서 받기</a
-                  ></span
+                  ><a href="https://apps.apple.com/app/id6834571864"
+                    >App Store</a
+                  >에서 iPhone과 iPad용을 무료로 받아요</span
                 >
               </li>
               <!-- Android (owner, 21 Dec 2026): the game installs from Chrome
@@ -4460,6 +4501,13 @@
           © 2026 TussleTails. All creatures, art and names are original to the
           game.
         </p>
+        <!-- Apple's own wording, for the marks the site uses (docs/website.md,
+             "The iPhone and iPad app"). Legal: English in every language. -->
+        <p class="copy foot-credit">
+          Apple, the Apple logo, iPhone and iPad are trademarks of Apple Inc.,
+          registered in the U.S. and other countries. App Store is a service
+          mark of Apple Inc., registered in the U.S. and other countries.
+        </p>
       </div>
     </footer>
     <script src="../to-top.js" defer></script>
@@ -4486,23 +4534,20 @@
         "Common": "일반",
         "casting its ultimate at Stage III": "III단계에서 궁극기 시전 중",
         "playing its victory": "피날레 재생 중",
-        "Close": "닫기",
-        "Mid": "중거리",
-        "Long": "원거리",
         "Basic": "기본",
         "Skill {n}": "스킬 {n}",
         "Ultimate": "궁극기",
         "{n} damage": "피해 {n}",
         "every {n}s": "{n}초마다",
         "{n}s cooldown": "쿨타임 {n}초",
-        "Charges from the ultimate meter": "궁극기 게이지로 충전돼요",
+        "Charges from the ultimate meter": "궁극기 게이지가 차면 쓸 수 있어요",
         "{name} in {skin}, {plays}": "{skin} 차림의 {name}, {plays}",
         "in the game's fitting room": "게임 피팅룸에서",
         "{name}, the Classic look, playing its entrance and then its victory": "{name}, 클래식 룩, 등장에 이어 피날레 재생 중",
         "Classic": "클래식",
         "Health": "체력",
         "Speed": "속도",
-        "Reach": "범위",
+        "Basic DPS": "기본 DPS",
         "Passive: {text}": "패시브: {text}",
         "Ult": "궁극기",
         "Showing {shown} of {total} skins · see them all in the Shop": "스킨 {total}개 중 {shown}개 표시 · 전부 보려면 상점으로"

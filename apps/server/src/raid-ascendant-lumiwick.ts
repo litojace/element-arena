@@ -61,7 +61,7 @@ import {
   ASCENDANT_LUMIWICK as A,
   EMBERWING as E,
   RAID,
-  RAID_TRAITS,
+  raidOpeningLine,
   ascendantLumiwickPattern,
   isAscendant,
   riteValue,
@@ -1326,7 +1326,7 @@ export class AscendantLumiwickArena extends AscendantLumiwickRules(
     const boss = this.boss();
     if (boss) Object.assign(boss, { hp: r.maxHp, name: A.name });
     this.resetLumiReads();
-    r.message = `${RAID_TRAITS[r.trait].name} ${A.name} · ${RAID_TRAITS[r.trait].text}`;
+    r.message = raidOpeningLine(r.trait, A.name);
   }
 
   protected override finishMessage(won: boolean): string {

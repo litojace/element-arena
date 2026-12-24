@@ -1,5 +1,10 @@
+import { redesignOf } from "../champion-redesign/registry";
+import { haloHeight } from "./halo-height";
+import { capeInProfile } from "./hero-cape";
+import { tiedRound } from "./head-stretch";
 import type { CharacterId } from "@arena/shared";
 import { DESIGNS, backUnder, headStrap, putUnder, torso, type Design, type Kit } from "./modern-designs";
+import { tiedBand } from "./tied-band";
 
 /**
  * Hero Squad for the rest of the roster. The squad shares one language: a
@@ -33,13 +38,11 @@ function cape(k: Kit, color: string, edge?: string) {
       }).join("") : ""));
     return;
   }
-  k.put("body", k.path(`M${k.C - k.W - 4} ${k.T + 2}L${k.C - k.W - 9} ${k.B + 10}L${k.C - k.W + 2} ${k.B + 2}Z M${k.C + k.W + 4} ${k.T + 2}L${k.C + k.W + 9} ${k.B + 10}L${k.C + k.W - 2} ${k.B + 2}Z`, color, k.ink, 0.9), true);
+  k.put("body", k.path(capeInProfile(k) ?? `M${k.C - k.W - 4} ${k.T + 2}L${k.C - k.W - 9} ${k.B + 10}L${k.C - k.W + 2} ${k.B + 2}Z M${k.C + k.W + 4} ${k.T + 2}L${k.C + k.W + 9} ${k.B + 10}L${k.C + k.W - 2} ${k.B + 2}Z`, color, k.ink, 0.9), true);
 }
 /** A band across the brow, front or profile. */
-const band = (k: Kit, y: number, w: number, fill: string, h = 7) => {
-  const x = k.hx + k.side * 2;
-  return k.path(`M${x - w} ${y + 2}Q${x} ${y - 8} ${x + w} ${y + 2}L${x + w - 1} ${y + 2 + h}Q${x} ${y - 8 + h} ${x - w + 1} ${y + 2 + h}Z`, fill);
-};
+const band = (k: Kit, y: number, w: number, fill: string, h = 7) =>
+  tiedBand(k, k.hx + k.side * 2, y, w, fill, h);
 /** A crescent moon of radius r, opening to the right. */
 function crescentD(x: number, y: number, r: number) {
   const px = x + r * 0.5,
@@ -107,8 +110,8 @@ export const HERO: Partial<Record<CharacterId, Design>> = {
     cape(k, "#1b1630", teal);
     if (!k.back) {
       suit(k, "#2a2244", teal, em);
-      // The cape's lit edge, down both sides.
-      k.put("body", [0, 1, 2].map((i) => k.lume("chase", k.circle(k.C - k.W - 5 - i * 1.5, k.T + 8 + i * 7, 1, teal, "none", 0) + k.circle(k.C + k.W + 5 + i * 1.5, k.T + 8 + i * 7, 1, teal, "none", 0), i, teal)).join(""), true);
+      // The cape's lit edge, down both sides; in profile a redesigned body's falls down the back.
+      if (!capeInProfile(k)) k.put("body", [0, 1, 2].map((i) => k.lume("chase", k.circle(k.C - k.W - 5 - i * 1.5, k.T + 8 + i * 7, 1, teal, "none", 0) + k.circle(k.C + k.W + 5 + i * 1.5, k.T + 8 + i * 7, 1, teal, "none", 0), i, teal)).join(""), true);
     }
   },
   // Magnetail: a horseshoe-magnet emblem, coil stripes round the suit lit in
@@ -144,7 +147,7 @@ export const HERO: Partial<Record<CharacterId, Design>> = {
     // the brow from the front, from the lens back over the skull in
     // profile, and across the back of the head from behind.
     const y = k.ht + 14;
-    const strap = headStrap(k, y, "#5a3a22", 3, `M${k.hx - 46} ${y + 4}Q${k.hx} ${y - 8} ${k.hx + 46} ${y + 4}`);
+    const strap = headStrap(k, y, "#5a3a22", 3, { half: 46, ends: 4, middle: -8 });
     if (k.back) k.put("flame", strap);
     else {
       const xs = k.side ? [k.hx + k.side * 16] : [k.hx - 16, k.hx + 16];
@@ -187,11 +190,11 @@ export const HERO: Partial<Record<CharacterId, Design>> = {
       k.put("body", k.path(`M${k.C + s * 4} ${k.T}Q${k.C + s * 22} ${k.T + 2} ${k.C + s * 38} ${k.T + 14}L${k.C + s * 36} ${k.T + 19}Q${k.C + s * 20} ${k.T + 8} ${k.C + s * 2} ${k.T + 6}Z`, "#e8322a", k.ink, 0.8), true);
     }
     const ey = k.ht + 40;
-    if (k.back) k.put("flame", headStrap(k, ey - 14, "#2a2a36", 2, ""));
+    if (k.back) k.put("flame", headStrap(k, ey - 14, "#2a2a36", 2));
     else {
       // The lens sits over the near eye.
       const ex = k.side ? k.hx + k.side * 22 : k.hx + 22;
-      k.put("flame", (k.side ? headStrap(k, ey - 10, "#2a2a36", 2, "") : k.line(`M${k.hx - 48} ${ey - 8}Q${k.hx} ${ey - 18} ${ex} ${ey - 10}`, "#2a2a36", 2)) +
+      k.put("flame", (k.side ? headStrap(k, ey - 10, "#2a2a36", 2) : k.line(`M${tiedRound(k, ey - 8, [k.hx - 48, k.hx + 48]).at(k.hx - 48)} ${ey - 8}Q${k.hx} ${ey - 18} ${ex} ${ey - 10}`, "#2a2a36", 2)) +
         `<circle cx="${ex}" cy="${ey}" r="13" fill="#ffb3471a" stroke="#2a2a36" stroke-width="2.4"/>` +
         k.lume("pulse", k.line(`M${ex - 8} ${ey}H${ex - 3}M${ex + 3} ${ey}H${ex + 8}M${ex} ${ey - 8}V${ey - 3}M${ex} ${ey + 3}V${ey + 8}`, amber, 1.2), 1, amber));
     }
@@ -272,8 +275,9 @@ export const HERO: Partial<Record<CharacterId, Design>> = {
     const chain = k.path(`M${k.L + 4} ${k.B - 8}Q${k.L + 10} ${k.B - 2} ${k.L + 16} ${k.B - 8}`, "none", brass, 0.9) + k.circle(k.L + 4, k.B - 6, 2.4, brass, k.ink, 0.4);
     cape(k, "#5a6e3a", brass);
     if (!k.back) suit(k, "#3a5a3a", brass, clock, chain);
+    // Its teeth reach lower than a plain halo's ring.
     const x = k.hx + k.side * 2,
-      y = k.ht - 8;
+      y = haloHeight(k.id, k.ht - 8) - (redesignOf(k.id) ? 3 : 0);
     const teeth = Array.from({ length: 10 }, (_, i) => {
       const a = (i / 10) * Math.PI * 2;
       return `M${x + Math.cos(a) * 16} ${y + Math.sin(a) * 8}L${x + Math.cos(a) * 21} ${y + Math.sin(a) * 10.5}`;

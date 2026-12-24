@@ -36,9 +36,7 @@ const sizeOf = (of: ReturnType<typeof frame>) =>
 describe("Prismell's redesign", () => {
   afterEach(() => useBossRedesign("prismatail", null));
 
-  it("is off until it is chosen", () => {
-    expect(bossRedesignOf("prismatail")).toBeUndefined();
-    useBossRedesign("prismatail", PRISMELL_A);
+  it("is what the game draws Prismell in", () => {
     expect(bossRedesignOf("prismatail")).toBe(PRISMELL_A);
   });
 

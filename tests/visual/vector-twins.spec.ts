@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { showAskedCast } from "./cast";
 
 // The Storm Twins are vector art (boss-vector-twins.ts, boss-vector-twins-rig.ts),
 // like Tidewyrm (vector-tide.spec.ts): one atlas per phase holds both twins'
@@ -15,6 +16,7 @@ async function review(page: Page, requests: string[]) {
     }),
   );
   await page.goto("/boss-review-page");
+  await showAskedCast(page);
   await page.evaluate(async () => {
     const { reviewBosses } = await import("/boss-review.ts");
     const w = window as any;

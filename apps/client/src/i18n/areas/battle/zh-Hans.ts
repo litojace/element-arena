@@ -3,8 +3,8 @@ import type { Lines } from "../../define";
 import type { battle } from "./en";
 
 const lines: Lines<typeof battle> = {
-  "battle.float.gems.one": "+{n} 宝石已存入",
-  "battle.float.gems.other": "+{n} 宝石已存入",
+  "battle.float.gems.one": "存入 {n} 颗宝石",
+  "battle.float.gems.other": "存入 {n} 颗宝石",
   "battle.float.ult": "+{n}% 大招",
   "battle.float.combo": "{name}连招！",
   "battle.float.ex": "EX {name}！",
@@ -30,7 +30,7 @@ const lines: Lines<typeof battle> = {
   "battle.touch.on": "触屏操作：开",
   "battle.touch.off": "触屏操作：关",
   "battle.touch.noFullscreen":
-    "用“添加到主屏幕”就能独立窗口畅玩。这个浏览器不支持全屏。",
+    "这个浏览器不支持全屏。把游戏添加到主屏幕就能全屏玩。",
   "battle.touch.fullscreenFailed":
     "这里开不了全屏。触屏操作在浏览器里照样能用。",
   "battle.touch.ultReady": "{name} · 大招就绪",
@@ -45,11 +45,11 @@ const lines: Lines<typeof battle> = {
   "battle.picker.note": "选一个，再战马上开始。",
 
   "battle.prism.turn": "转动镜子",
-  "battle.prism.turn.title": "攻击附近的镜子，让它转 45°",
-  "battle.prism.away": "移开视线",
-  "battle.prism.away.title": "按住，在炫光期间把瞄准移开 Prismell",
+  "battle.prism.turn.title": "让附近的镜子转 45°，攻击不会转动它",
+  "battle.prism.away": "转头",
+  "battle.prism.away.title": "强光期间按住，把视线从 Prismell 身上移开",
 
-  "battle.twins.group": "选择瞄准哪个双子",
+  "battle.twins.group": "选择瞄准双子中的哪一只",
   "battle.twins.target": "瞄准 {name}",
   "battle.twins.target.title": "瞄准 {name}。再点一次改回自动瞄准。",
   "battle.twins.defeated": "已击败",
@@ -57,12 +57,12 @@ const lines: Lines<typeof battle> = {
   "battle.twins.revives": "{seconds}s 后复活",
   "battle.twins.exposed": "核心暴露",
   "battle.twins.health": "{name} 的生命",
-  "battle.twins.stagger": "{name} 的失衡",
+  "battle.twins.stagger": "{name} 的硬直",
 
   "battle.dream.tide": "清醒踏板：喊出来",
   "battle.dream.lucid": "清醒提示",
   "battle.dream.revealed": "梦境已揭晓",
-  "battle.dream.half": "你的一半",
+  "battle.dream.half": "你这一半",
   "battle.dream.yours": "你的梦境",
   "battle.dream.backwards": "从右往左读：{runes}",
   "battle.dream.backwards.title": "从右往左读",
@@ -90,10 +90,11 @@ const lines: Lines<typeof battle> = {
   "battle.rite.effect.cast": "施法更快",
   "battle.rite.effect.heal": "治疗",
   "battle.rite.effect.knockback": "击退",
-  "battle.rite.effect.combo": "连携加成",
+  "battle.rite.effect.combo": "连招加成",
   // A countdown in a sentence ("Next round in {seconds}").
   "battle.seconds.one": "{n} 秒",
   "battle.seconds.other": "{n} 秒",
   "battle.nameplate.you": "{name} · 你",
+  "battle.target": "训练靶",
 };
 export default lines;

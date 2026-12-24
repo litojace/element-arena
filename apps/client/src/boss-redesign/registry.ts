@@ -1,7 +1,8 @@
-// The one switch for the bosses' redesign. Nothing is registered, so the
-// game draws today's bosses; a boss drawn anew is put here by its id (the
-// ids are the old names: packages/shared/src/raid-roster.ts).
+// Which design each boss is drawn in: the one in-use.ts names, unless a page
+// asks for another (scripts/boss-redesign/). The ids are the old names
+// (packages/shared/src/raid-roster.ts).
 import type { CragmuffDesign } from "./cragmuff/design";
+import { bossDesignInUse } from "./in-use";
 import type { InkpurrDesign } from "./inkpurr/design";
 import type { LumiwickDesign } from "./lumiwick/design";
 import type { PrismellDesign } from "./prismell/design";
@@ -18,17 +19,19 @@ export interface BossDesigns {
   emberwing: LumiwickDesign;
   "storm-twins": TwinsDesign;
 }
-const active: Partial<BossDesigns> = {};
+const asked: { [Id in keyof BossDesigns]?: BossDesigns[Id] | null } = {};
 
-/** Draw a boss in this design from now on, or as today with null. */
+/** Draw a boss in this design from now on (null: the classic drawing). */
 export function useBossRedesign<Id extends keyof BossDesigns>(
   id: Id,
   design: BossDesigns[Id] | null,
 ) {
-  if (design) active[id] = design;
-  else delete active[id];
+  asked[id] = design as (typeof asked)[Id];
 }
-/** The design a boss is drawn in, if not today's. */
-export const bossRedesignOf = <Id extends keyof BossDesigns>(
+/** The design a boss is drawn in, if not the classic drawing. */
+export function bossRedesignOf<Id extends keyof BossDesigns>(
   id: Id,
-): BossDesigns[Id] | undefined => active[id];
+): BossDesigns[Id] | undefined {
+  const design = asked[id];
+  return design === undefined ? bossDesignInUse(id) : (design ?? undefined);
+}

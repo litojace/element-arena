@@ -28,7 +28,8 @@ wheel, the arrow keys); the token hops on to the next stop after a win.
   - All of it borrows the comic's painters and palette
     (`story/comic/scenery/paint/`, docs/story-scenery.md), so the trail looks
     like the comic's Stonewool Vale: the same light, pen and materials.
-- `trail/painted/`: the WebP pictures and `inputs.json`, their inputs' hash.
+- `trail/painted/`: the WebP pictures and `inputs.json`: their inputs'
+  hash and the stops each trail was painted for (stages and comics).
 - `trail/trail-pictures.ts`: loads and decodes them in the game.
 - `trail/trail-view.ts`, `trail-mount.ts`, `trail-pan.ts`,
   `trail-arrival.ts`: the markup, the pan, the win's animation.
@@ -80,7 +81,9 @@ npx playwright test --config scripts/trail-paint/playwright.config.ts
 ```
 
 Run it after changing a trail painter, the layout (`trail-layout.ts`), the
-scenes, a chapter's stages, or a comic painter or den brush they borrow, and
+scenes, a chapter's stages, its comics' places (`Comic.place`,
+[story-comics.md](story-comics.md)), or a comic painter or den brush they
+borrow, and
 commit `trail/painted/` in the same change:
 `tests/unit/story-trail-paint.test.ts` fails when the hash is stale.
 `TRAILS=trail-c1-ground` paints one while you work.

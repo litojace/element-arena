@@ -48,9 +48,7 @@ const pieces = ({ placements }: ReturnType<typeof frame>) =>
 describe("the twins' redesign", () => {
   afterEach(() => useBossRedesign("storm-twins", null));
 
-  it("is off until it is chosen", () => {
-    expect(bossRedesignOf("storm-twins")).toBeUndefined();
-    useBossRedesign("storm-twins", TWINS_A);
+  it("is what the game draws the twins in", () => {
     expect(bossRedesignOf("storm-twins")).toBe(TWINS_A);
   });
 
