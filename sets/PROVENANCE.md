@@ -64,3 +64,29 @@ the Plaza's camera stopped), and in 04 the three leaf counters under Moss sit a
 few pixels lower in the build. The seam test passes on both devices.
 iPhone 01 was taken with the page's Math.random seeded (12), so Lumiwick aims
 at Frost and faces the camera as in the approved picture.
+
+## Proposal for the 1.1 build: `sets/ios-1.1-build/` (waiting for approval)
+
+Taken on 24 Dec 2026 from release/ios-1.1 6d6a51f8f (game code: main
+c05b28971), with the capture scripts of claude/app-store-road ae932724c. The
+approved set and its zip above are untouched. There is no zip of this set yet.
+Before | after: `compare/ios-1.1-build/before-after.jpg`.
+
+16 pictures changed, on both devices:
+
+- 01, 02, 04, 05, 06: the softer, smaller shadow under each fighter (#1616).
+- 03: only our capture. The mouse pointer rested on a tile and lifted it
+  (`scripts/app-store/pointer.ts` moves it away).
+- 08: a sharper fighter on the stage (#1620), and no lifted tile. On the iPad
+  the game's cards are taller, so the last row's prices are out of view.
+- 09: the tick by "Out" is green (#1604), and no lifted tile.
+
+07 and 10 are byte for byte the approved files: taken again, they show the same
+game (07 differs only in passersby, pigeons and the moment caught).
+
+Fights: burst frames as in the script, `duel:6` on the iPad. To frame the raid
+like the approved pictures, the page's Math.random was seeded: 5 on the iPhone,
+12 on the iPad. iPhone 04 is the closest of six takes. No caption changed.
+
+Checked: font fallback (in every capture), the seam test on both devices, size,
+RGB, sRGB profile, and the changed parts at 3 to 4x.
