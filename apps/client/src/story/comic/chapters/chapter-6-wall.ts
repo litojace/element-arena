@@ -30,9 +30,10 @@ const CINDRAKE_ON_THE_ROCK: ComicActor = {
 const YOU_BY_THE_ROCK: ComicActor = {
   who: "you",
   pose: "idle",
-  facing: "left",
+  facing: "right",
   tag: true,
-  spot: { x: 80, bottom: 13, height: 34 },
+  // Beside Lumiwick, not under it: its bubble hung over YOU like your own.
+  spot: { x: 67.5, bottom: 13, height: 34 },
 };
 
 export const CHAPTER_6_WALL: Comic = {
@@ -77,8 +78,8 @@ export const CHAPTER_6_WALL: Comic = {
             {
               who: "lumiwick",
               line: "story.ch6.canyon.niceDodging",
-              left: 54,
-              right: 10,
+              left: 58,
+              right: 7,
               top: 1,
               at: 700,
             },

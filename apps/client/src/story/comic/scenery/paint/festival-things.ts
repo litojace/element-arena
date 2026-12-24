@@ -31,13 +31,12 @@ const POT = { w: 300, h: 214 } as const;
 // ── the ember ──
 
 const EMBER = { w: 150, h: 220 } as const;
-/** A coal still hot at its heart, the last of its flame trailing up. */
-function ember(c: Ctx) {
-  const x = 75,
-    y = 158,
-    r = 26;
-  bloom(c, x, y - 14, 72, 84, PEAKS.lava, 0.42);
-  // What burns off it goes up as it falls, thinner and redder.
+/**
+ * A coal about (x, y), still hot at its heart, and the last of its flame
+ * going up from it, thinner and redder, `tail` high.
+ */
+function coal(c: Ctx, x: number, y: number, tail: number) {
+  const r = 26;
   for (const [k, col, a] of [
     [1, PEAKS.lavaDeep, 0.75],
     [0.66, PEAKS.lava, 0.9],
@@ -47,28 +46,28 @@ function ember(c: Ctx) {
     c.moveTo(x - r * 0.9 * k, y);
     c.bezierCurveTo(
       x - r * 1.1 * k,
-      y - 60 * k,
+      y - 60 * k * tail,
       x + r * 0.5 * k,
-      y - 70 * k,
+      y - 70 * k * tail,
       x + 8,
-      y - 26 - 104 * k,
+      y - 26 - 104 * k * tail,
     );
     c.bezierCurveTo(
       x + r * 1.3 * k,
-      y - 62 * k,
+      y - 62 * k * tail,
       x + r * 1.1 * k,
-      y - 30 * k,
+      y - 30 * k * tail,
       x + r * 0.9 * k,
       y,
     );
     c.closePath();
-    const g = c.createLinearGradient(0, y, 0, y - 26 - 104 * k);
+    const g = c.createLinearGradient(0, y, 0, y - 26 - 104 * k * tail);
     g.addColorStop(0, css(col, a));
     g.addColorStop(1, css(col, 0));
     c.fillStyle = g;
     c.fill();
   }
-  // The coal: broken, its crust dark where the air has cooled it.
+  // The lump: broken, its crust dark where the air has cooled it.
   const lump: Pt[] = [
     [x - 25, y - 6],
     [x - 14, y - 23],
@@ -94,6 +93,34 @@ function ember(c: Ctx) {
   trace(c, lump);
   c.closePath();
   ink(c, 2.4, 0.8);
+}
+
+/** One in the air, on its way down: its flame trails behind it. */
+function ember(c: Ctx) {
+  const x = 75,
+    y = 158;
+  bloom(c, x, y - 14, 72, 84, PEAKS.lava, 0.42);
+  coal(c, x, y, 1);
+}
+
+const LANDED = { w: 260, h: 170 } as const;
+/** One that lies where it fell: its light on the sand, dark right under it. */
+function landedEmber(c: Ctx) {
+  const x = 130,
+    y = 112,
+    ground = y + 22;
+  bloom(c, x, ground, 122, 30, PEAKS.lava, 0.5);
+  bloom(c, x, y - 10, 66, 62, PEAKS.lava, 0.36);
+  castShade(
+    c,
+    (s) => {
+      s.beginPath();
+      s.ellipse(x + 3, ground + 1, 27, 6, 0, 0, Math.PI * 2);
+      s.fill();
+    },
+    2,
+  );
+  coal(c, x, y, 0.62);
 }
 
 // ── a lantern, lit ──
@@ -240,6 +267,7 @@ export const FESTIVAL_THINGS_SET = {
       paint: standingPot,
     },
     "festival-ember": { ...EMBER, paint: ember },
+    "festival-ember-landed": { ...LANDED, paint: landedEmber },
     "festival-lantern-lit": { ...LIT, paint: litLantern },
     "festival-string": { ...RISE, scale: DEN_SCALE, paint: rising },
     "festival-string-slack": { ...SLACK, paint: slack },

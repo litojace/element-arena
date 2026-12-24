@@ -137,8 +137,8 @@ export const CHAPTER_6_STEPS: Comic = {
             {
               who: "pyranda",
               line: "story.ch6.steps.notSmug",
-              left: 34,
-              right: 14,
+              left: 44,
+              right: 8,
               top: 1,
               at: 2300,
             },
