@@ -134,3 +134,10 @@ in `six-languages.webp`.
 
 Every page in Vietnamese at 852x393 with the Dynamic Island's inset, with main
 5e3ba5b07 merged in (`8c7028ff2`): `sheet-vi-1.webp` to `sheet-vi-7.webp`.
+
+## 32-plan-c-bubble
+
+Plan C's first page, before and after (24 Dec). On CI's browser, whose letters
+are a little narrower, the bubble's tail lay over Pangrove's sprout (first
+picture, taken on CI). The bubble now stands between the two and the camera a
+touch lower, so the sprout is whole. Same words, cast and poses.
