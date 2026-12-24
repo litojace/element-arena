@@ -275,6 +275,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.night.gettingWorse":
     "噴水が何度も止まるんだ。だんだんひどくなってる。",
   "story.ch5.night.next": "第6章 · おりておいで · 近日公開",
+  "story.encore.c5-t8": "Prismellの攻撃が55%増しで痛い。",
   "story.keeper.shining": "{title} · 輝き中",
   "story.line.c5Sharing": "Lumoth：分け合うって、いいよね！",
   "story.line.c5LanesCut": "Halcyra：光の筋？切ったよ。お礼はいらない。",

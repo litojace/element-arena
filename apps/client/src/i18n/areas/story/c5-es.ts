@@ -286,6 +286,7 @@ const lines: Lines<typeof storyC5> = {
   "story.ch5.night.gettingWorse":
     "La fuente se detiene a cada rato. Va de mal en peor.",
   "story.ch5.night.next": "Capítulo 6 · Ven, baja · Muy pronto",
+  "story.encore.c5-t8": "Prismell pega un 55% más fuerte.",
   "story.keeper.shining": "{title} · BRILLANDO",
   "story.line.c5Sharing": "Lumoth: ¡Compartir es vivir!",
   "story.line.c5LanesCut": "Halcyra: ¿Rayos? Cortados. De nada.",
