@@ -6,7 +6,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.kicker": "Capítulo 6",
   "story.ch6.title": "Ven, baja",
   "story.name.c6-t1": "Perdón, perdón",
-  "story.name.c6-t2": "Lluvia de brasas",
+  "story.name.c6-t2": "Lluvia de Brasas",
   "story.name.c6-t4": "Brasas a casa",
   "story.name.c6-t5": "El círculo del brasero",
   "story.name.c6-t7": "Picada en la escalera",
@@ -57,7 +57,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.opening.getInLine":
     "¿Quieres preguntarle algo? Haz fila. Yo traigo una lista.",
   "story.ch6.opening.waxedShut":
-    "La cera tapó el único camino. No se derrite si los fogones están fríos.",
+    "La cera tapó el único camino. No se derrite si los fogones están apagados.",
   "story.ch6.opening.fightTheSky": "Me voy a pelear con el cielo.",
   "story.ch6.opening.bravestTail":
     "Pero antes, ven a conocer a la cola más valiente del pueblo.",

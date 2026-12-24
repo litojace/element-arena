@@ -425,11 +425,11 @@ export const CHAPTER_6_OPENING: Comic = {
         {
           backdrop: "climb-shut",
           width: 1,
-          ms: 6400,
+          ms: 7000,
           camera: {
             from: { x: -7, y: -5.5, zoom: 1.18 },
             to: { x: 0, y: 0, zoom: 1.05 },
-            ms: 2600,
+            ms: 1800,
           },
           actors: [
             {
@@ -443,9 +443,9 @@ export const CHAPTER_6_OPENING: Comic = {
               pose: "idle",
               facing: "right",
               mood: "focus",
-              turns: [{ at: 4500, facing: "down" }],
-              moods: [{ at: 4600, mood: "happy" }],
-              beats: [{ at: 2300, pose: "skill1" }],
+              turns: [{ at: 5100, facing: "down" }],
+              moods: [{ at: 5200, mood: "happy" }],
+              beats: [{ at: 2900, pose: "skill1" }],
               spot: { x: 36, bottom: 13, height: 38 },
             },
             {
@@ -464,7 +464,8 @@ export const CHAPTER_6_OPENING: Comic = {
               left: 3,
               right: 68,
               top: 4,
-              at: 600,
+              // Once the camera has Ladle: before, the tail met a candle.
+              at: 1200,
             },
             {
               who: "cindrake",
@@ -472,7 +473,7 @@ export const CHAPTER_6_OPENING: Comic = {
               left: 35,
               right: 40,
               top: 3,
-              at: 2500,
+              at: 3100,
             },
             {
               who: "cindrake",
@@ -480,7 +481,7 @@ export const CHAPTER_6_OPENING: Comic = {
               left: 35,
               right: 24,
               top: 21,
-              at: 4700,
+              at: 5300,
             },
           ],
         },

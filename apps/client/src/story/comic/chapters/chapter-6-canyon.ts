@@ -5,6 +5,7 @@
  */
 import type { Comic, ComicActor, PictureProp } from "../comic-types";
 
+const EMBER = "festival-ember";
 /** An ember on its way down out of the sky, gone out where it lands. */
 const falling = (
   x: number,
@@ -12,12 +13,28 @@ const falling = (
   height: number,
   at: number,
 ): PictureProp => ({
-  picture: "festival-ember",
+  picture: EMBER,
   spot: { x, bottom, height },
   slide: { from: { x: 5, y: -70 }, at, ms: 1500 },
   at,
   until: at + 1900,
   over: 700,
+});
+/**
+ * Two that glow on in the open sand, on both pages that speak of the embers:
+ * the others are gone by the time a page is read, and with Reduce motion
+ * they never show.
+ */
+const LANDED = [
+  { x: 67, bottom: 13, height: 10 },
+  { x: 82.5, bottom: 10, height: 11 },
+] as const;
+const landing = (spot: (typeof LANDED)[number], at: number): PictureProp => ({
+  picture: "festival-ember-landed",
+  spot,
+  slide: { from: { x: 5, y: -90 }, at, ms: 1100, falls: true },
+  at,
+  over: 300,
 });
 const PYRANDA_LISTENING: ComicActor = {
   who: "pyranda",
@@ -196,6 +213,8 @@ export const CHAPTER_6_CANYON: Comic = {
             falling(80, 26, 7, 1500),
             falling(68, 22, 9, 2300),
             falling(95, 24, 8, 3000),
+            landing(LANDED[0], 300),
+            landing(LANDED[1], 1900),
           ],
           actors: [
             {
@@ -259,7 +278,14 @@ export const CHAPTER_6_CANYON: Comic = {
             to: { x: -2, y: 0, zoom: 1.08 },
             ms: 4600,
           },
-          props: [falling(78, 26, 8, 200), falling(90, 24, 8, 1600)],
+          props: [
+            falling(78, 26, 8, 200),
+            falling(90, 24, 8, 1600),
+            ...LANDED.map((spot) => ({
+              picture: "festival-ember-landed",
+              spot,
+            })),
+          ],
           actors: [
             {
               who: "pyranda",
