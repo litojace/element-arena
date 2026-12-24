@@ -193,7 +193,8 @@ function climb(g: G, s: Stage, o: Shell, t: number, plain: boolean) {
 
 export const STAR_SHELLS: DrawnVictory = {
   length: LENGTH,
-  still: 0.92,
+  // The last of the four is open, and the first still bright.
+  still: 1.06,
   reach: { w: 202, h: 124, feet: 0.78 },
   draw(under, x, y, sc, t, _flat, plain = false) {
     const s = stageAt(x, y, sc);
