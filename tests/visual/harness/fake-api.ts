@@ -408,6 +408,9 @@ window.fetch = async (input, init) => {
       __friends?: unknown;
       __raids?: unknown;
       __spire?: unknown;
+      /** Wins with friends (GET /api/party-wins); the route is missing
+       *  without it, as on a server before its migration. */
+      __party?: unknown;
       __board?: unknown;
       __friendsBoard?: unknown;
       __recent?: unknown;
@@ -435,26 +438,28 @@ window.fetch = async (input, init) => {
               ? w.__raids
               : url.pathname === "/api/spire" && w.__spire
                 ? w.__spire
-                : url.pathname === "/api/title-tiers" && w.__titleTiers
-                  ? w.__titleTiers
-                  : url.pathname === "/api/account/name" && w.__nameStatus
-                    ? w.__nameStatus
-                    : url.pathname === "/api/account" && w.__accountPatch
-                      ? {
-                          ...(API[url.pathname] as object),
-                          ...w.__accountPatch,
-                        }
-                      : url.pathname === "/api/progress" && w.__progress
-                        ? w.__progress
-                        : url.pathname === "/api/leaderboard" && w.__board
-                          ? w.__board
-                          : url.pathname === "/api/leaderboard/friends" &&
-                              w.__friendsBoard
-                            ? w.__friendsBoard
-                            : url.pathname === "/api/friends/recent" &&
-                                w.__recent
-                              ? w.__recent
-                              : API[url.pathname];
+                : url.pathname === "/api/party-wins" && w.__party
+                  ? w.__party
+                  : url.pathname === "/api/title-tiers" && w.__titleTiers
+                    ? w.__titleTiers
+                    : url.pathname === "/api/account/name" && w.__nameStatus
+                      ? w.__nameStatus
+                      : url.pathname === "/api/account" && w.__accountPatch
+                        ? {
+                            ...(API[url.pathname] as object),
+                            ...w.__accountPatch,
+                          }
+                        : url.pathname === "/api/progress" && w.__progress
+                          ? w.__progress
+                          : url.pathname === "/api/leaderboard" && w.__board
+                            ? w.__board
+                            : url.pathname === "/api/leaderboard/friends" &&
+                                w.__friendsBoard
+                              ? w.__friendsBoard
+                              : url.pathname === "/api/friends/recent" &&
+                                  w.__recent
+                                ? w.__recent
+                                : API[url.pathname];
     // window.__serverTime: the server's clock, sent as the real server does
     // (X-Server-Time); otherwise no header, so the device clock is used.
     const headers: Record<string, string> = {

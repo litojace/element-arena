@@ -15,6 +15,10 @@ import {
   type RaidReceipt,
 } from "../../../packages/shared/src/raid.js";
 import type {
+  PartyWinAward,
+  PartyWinReceipt,
+} from "../../../packages/shared/src/party-wins.js";
+import type {
   SpireFloorReceipt,
   SpireFloorResult,
   SpireMember,
@@ -128,6 +132,10 @@ export interface AccountProvider {
   recordRaid?(receipt: RaidReceipt): Promise<void>;
   /** The Spire: save one cleared floor (first-clear rewards once per player). */
   recordSpireFloor?(receipt: SpireFloorReceipt): Promise<SpireFloorResult>;
+  /** A win of a party of two or more: pays friends once a day and says why. */
+  recordPartyWin?(
+    receipt: PartyWinReceipt,
+  ): Promise<(PartyWinAward & { accountId: string })[]>;
   /** The Spire: each climber's checkpoint, highest floor and raid clears, before a climb. */
   spireStart?(accountIds: string[]): Promise<SpireMember[]>;
   /** Coins, missions and Mythic progress after a real match or raid. */
@@ -557,6 +565,22 @@ export function createAccountProvider(): AccountProvider {
         );
       const data = r.data as Partial<SpireFloorResult> | null;
       return { newClaims: data?.newClaims ?? [] };
+    },
+    async recordPartyWin(receipt) {
+      const r = await admin().rpc("arena_record_party_win", { p: receipt });
+      if (r.error)
+        throw new AccountError(
+          503,
+          "The party's win could not be stored.",
+          r.error.message,
+        );
+      return (
+        (
+          r.data as {
+            players?: (PartyWinAward & { accountId: string })[];
+          } | null
+        )?.players ?? []
+      );
     },
     async spireStart(accountIds) {
       const r = await admin().rpc("arena_spire_start", {
@@ -1435,6 +1459,13 @@ export function installAccountRoutes(
           p_slot: data.slot,
         }),
       });
+    }),
+  );
+  app.get(
+    "/api/party-wins",
+    route(false, async (_req, res, token) => {
+      res.setHeader("Cache-Control", "no-store");
+      res.json(await provider.rpc(token, "arena_party_state", {}));
     }),
   );
   app.get(
