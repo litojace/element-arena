@@ -188,6 +188,42 @@ function pastRing(button: Element) {
   return Math.max(...reach) - (b.width / 2 + INK);
 }
 
+// The page's own pictures are what the trail draws, not the copies the game
+// loads ahead (trail-pictures.ts), which the browser can drop again: shown
+// before they were decoded, the road stood 0.1 to 0.4 s without its land.
+for (const answer of ["decodes", "refuses"] as const)
+  test(`the trail waits for its own pictures, and shows once the browser ${answer} them`, async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const decode = HTMLImageElement.prototype.decode;
+      const held: PromiseWithResolvers<void>[] = [];
+      (window as any).__held = held;
+      HTMLImageElement.prototype.decode = function () {
+        if (!this.closest(".wt-view")) return decode.call(this);
+        const wait = Promise.withResolvers<void>();
+        held.push(wait);
+        return wait.promise;
+      };
+    });
+    await openTrail(page, { seen: BEFORE });
+    const trail = page.locator(".wt-view");
+    const pictures = await trail.locator(".wt-layer > img").count();
+    expect(pictures).toBeGreaterThan(0);
+    await expect
+      .poll(() => page.evaluate(() => (window as any).__held.length), {
+        message: "every picture on the page is asked for",
+      })
+      .toBe(pictures);
+    await expect(trail).toHaveClass(/is-loading/);
+    await page.evaluate((refused) => {
+      for (const wait of (window as any).__held as PromiseWithResolvers<void>[])
+        if (refused) wait.reject(new DOMException("refused", "EncodingError"));
+        else wait.resolve();
+    }, answer === "refuses");
+    await expect(trail).not.toHaveClass(/is-loading/);
+  });
+
 for (const size of SIZES)
   test.describe(`the story trail at ${size.name}`, () => {
     test.use({
