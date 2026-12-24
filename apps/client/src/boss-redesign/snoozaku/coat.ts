@@ -58,6 +58,17 @@ export const BODY_FUR: Fur = {
   seed: 11,
 };
 export const LEG_FUR: Fur = { ...LONG, long: 6.5, lies: () => DOWN, seed: 12 };
+/** The longer wool that hangs down a leg, swept back behind it. */
+export const LEG_WOOL: Fur = {
+  ...LONG,
+  long: 13,
+  thick: 1.05,
+  apart: 2.3,
+  lift: 0.05,
+  uneven: 0.4,
+  lies: (p) => unit(vec(0, -1, p.z < 0 ? -0.22 : 0)),
+  seed: 14,
+};
 /** Short as velvet on the face, out from the trunk. */
 export const HEAD_FUR: Fur = {
   ...LONG,

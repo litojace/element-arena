@@ -362,6 +362,8 @@ export interface LobbyView {
   look?: RaidLoadout;
   /** Friend requests waiting for an answer. */
   friendRequests: number;
+  /** The Wardrobe holds something not looked at yet (new-marks/new-items.ts). */
+  wardrobeNew?: boolean;
   /** Getting started, for a new player: in the Journey star's place. */
   guide?: GuideView;
   /**
@@ -1775,6 +1777,21 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
           featureLocked("missions", view.level),
       );
       missionBadge.classList.add("is-dot");
+      // The Wardrobe's quiet NEW mark (docs/new-marks.md). Once
+      // shown it stays in place, unseen, so it fades out when it goes.
+      const wardrobe = layer.querySelector<HTMLElement>(
+        '.lobby-rail [data-lobby-action="wardrobe"]',
+      )!;
+      const news = wardrobe.querySelector<HTMLElement>(".lobby-badge")!;
+      if (view.wardrobeNew) setHudHidden(news, false);
+      news.classList.add("is-new", "way-new");
+      news.classList.toggle("is-gone", !view.wardrobeNew);
+      const name = t("hub.rail.wardrobe");
+      setHudAttribute(
+        wardrobe,
+        "aria-label",
+        view.wardrobeNew ? `${name}, ${t("fighters.new")}` : name,
+      );
       aimSoon();
     },
     close(options = {}) {

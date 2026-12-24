@@ -5,8 +5,8 @@ import {
 } from "../../../../../packages/shared/src/accounts";
 import { groundHeight } from "../../../../../packages/shared/src/world-art";
 import { groundEllipse, type SkinLook } from "../../creature-design";
-import { titleName } from "../../cosmetic-names";
 import { fighterCardPicture } from "../../fighter-art";
+import { titleTag } from "../../title-tag";
 import { t, translated } from "../../i18n";
 import { bar, button, esc, price, shardPrice } from "../../ui/components";
 import { badgeImage, tierColor } from "./mastery-badge";
@@ -83,6 +83,14 @@ export function reward(tier: TierName) {
   return `<span class="ms-pay">${price(coins)}${shards ? shardPrice(shards) : ""}</span>`;
 }
 
+/** The title Crystal gives, in its own look (the fighter's color). */
+const masterTitle = (id: CharacterId) =>
+  titleTag(
+    `${CHARACTERS[id].name} Master`,
+    `#${CHARACTERS[id].color.toString(16).padStart(6, "0")}`,
+    { fit: true, still: true },
+  );
+
 /** The four tiers with how many fighters stand on each. */
 export function tallyMarkup(tally: { tier: MasteryTier; fighters: number }[]) {
   return `<ul class="ms-tally" aria-label="${t("players.mastery.tally")}">${[
@@ -109,7 +117,7 @@ export function roadMarkup(e: MasteryEntry) {
     const reached = e.counted >= tier.matches;
     const next = e.next === tier;
     const title = MASTERY_REWARDS[tier.name].title
-      ? `<small class="ms-step-title">${esc(titleName(`${CHARACTERS[e.id].name} Master`))}</small>`
+      ? `<small class="ms-step-title">${masterTitle(e.id)}</small>`
       : "";
     const state = reached
       ? t("players.mastery.reached")

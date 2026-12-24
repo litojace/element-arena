@@ -68,8 +68,11 @@ import { seasonState } from "./journey-view";
 import { rankProgress, rankText } from "./ranks-view";
 import { historyMarkup, type HistoryState } from "./match-history-view";
 import { t, translated } from "../i18n";
+import { itemMark, quietMark, type NewMarks } from "../new-marks/marks";
+import { titleItem } from "../new-marks/item-place";
 
-export interface ProfileData {
+/** `fresh` and `led`: the titles' NEW marks (docs/new-marks.md). */
+export interface ProfileData extends NewMarks {
   name: string;
   /** The equipped title's name and colour (the account's). */
   title: string | null;
@@ -367,7 +370,7 @@ function titleChips(d: ProfileData, view: ProfileView) {
     const on = id === current;
     const busy = view.equipping === id;
     const color = t ? safeColor(t.color) : "var(--ui-dim)";
-    return `<button type="button" class="pf-title-chip${on ? " is-on" : ""}" style="--title:${color}" aria-pressed="${on}" data-profile-title="${esc(id)}"${t?.description ? ` title="${esc(t.description)}"` : ""}${view.equipping !== null ? " disabled" : ""}${busy ? ' aria-busy="true"' : ""}>${t ? titleTag(t.name, t.color, { fit: true, still: true }) : `<span>${noTitle}</span>`}</button>`;
+    return `<button type="button" class="pf-title-chip${on ? " is-on" : ""}" style="--title:${color}" aria-pressed="${on}" data-profile-title="${esc(id)}"${t?.description ? ` title="${esc(t.description)}"` : ""}${view.equipping !== null ? " disabled" : ""}${busy ? ' aria-busy="true"' : ""}>${t ? titleTag(t.name, t.color, { fit: true, still: true }) : `<span>${noTitle}</span>`}${id ? itemMark(d, titleItem(id)) : ""}</button>`;
   };
   return `<div class="pf-titles" role="group" aria-labelledby="pf-titles-h">${chip(null)}${sorted.map(chip).join("")}</div>${sorted.length ? "" : `<p class="ui-note">${t("players.titles.empty")}</p>`}<p class="ui-note pf-status" role="status">${esc(view.status)}</p>`;
 }
@@ -486,6 +489,10 @@ export function profileMarkup(view: ProfileView, d: ProfileData) {
               id,
               label: t(`players.tab.${id}`),
               selected: view.tab === id,
+              mark:
+                id === "titles"
+                  ? quietMark(d, (p) => p.picker === "titles")
+                  : undefined,
             }),
           ),
           t("players.card"),
