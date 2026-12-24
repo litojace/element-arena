@@ -5,6 +5,16 @@ import {
   KEEPER_ART_IDS,
 } from "../../apps/client/src/story/keeper-art/keeper-art-table";
 
+/**
+ * How far the shipped picture may be from a painting made here, in levels of
+ * 255. The one that ships was painted by one Chromium, and each smooths a
+ * shape's edge its own way: CI's (141) paints the same drawing up to 9
+ * levels off, 38 of its 7.1 million numbers more than 4 (measured 24 Dec
+ * 2026, the same in memory and on the GPU). A drawing that changed is far
+ * off, or a little off in many places.
+ */
+const EDGE = { furthest: 16, over: 4, share: 1 / 50_000 };
+
 const SRC = fileURLToPath(new URL("../../apps/client/src/", import.meta.url));
 
 // A comic takes a Keeper's shipped picture where its raid takes the atlas it
@@ -13,7 +23,7 @@ for (const id of KEEPER_ART_IDS)
   test(`${id}'s shipped art is what its rig paints`, async ({ page }) => {
     await page.goto("/");
     const seen = await page.evaluate(
-      async ({ src, id, key, rig, paint: [name, ...of] }) => {
+      async ({ src, id, key, rig, paint: [name, ...of], over }) => {
         const load = (file: string) =>
           import(/* @vite-ignore */ `/@fs${src}${file}.ts`);
         const [art, held, painter, { recordOf }] = await Promise.all([
@@ -37,27 +47,36 @@ for (const id of KEEPER_ART_IDS)
           canvas
             .getContext("2d")!
             .getImageData(0, 0, canvas.width, canvas.height).data;
-        const most = painted.canvases.map((canvas, i) => {
+        const off = painted.canvases.map((canvas, i) => {
           const [a, b] = [pixels(canvas), pixels(shipped.canvases[i])];
-          if (a.length !== b.length) return 255;
+          if (a.length !== b.length) return { furthest: 255, share: 1 };
           // (As it is laid on a page: a faint pixel's colour, kept already
           // multiplied by its alpha, is a rough number.)
           const laid = (d: Uint8ClampedArray, p: number) =>
             p % 4 === 3 ? d[p] : (d[p] * d[p | 3]) / 255;
-          let most = 0;
-          for (let p = 0; p < a.length; p++)
-            most = Math.max(most, Math.abs(laid(a, p) - laid(b, p)));
-          return most;
+          let furthest = 0,
+            far = 0;
+          for (let p = 0; p < a.length; p++) {
+            const levels = Math.abs(laid(a, p) - laid(b, p));
+            furthest = Math.max(furthest, levels);
+            if (levels > over) far++;
+          }
+          return { furthest, share: far / a.length };
         });
         return {
-          most,
+          off,
           shipped: JSON.stringify(shipped.record),
           painted: JSON.stringify(painted.record),
         };
       },
-      { src: SRC, id, ...KEEPER_ART[id] },
+      { src: SRC, id, over: EDGE.over, ...KEEPER_ART[id] },
     );
     expect(seen.shipped).toBe(seen.painted);
-    // (Painting on a GPU isn't the same to the bit from run to run.)
-    expect(Math.max(...seen.most)).toBeLessThanOrEqual(4);
+    for (const [i, { furthest, share }] of seen.off.entries()) {
+      const which = `${id}'s picture ${i}`;
+      expect(furthest, `${which}: levels off`).toBeLessThanOrEqual(
+        EDGE.furthest,
+      );
+      expect(share, `${which}: share far off`).toBeLessThanOrEqual(EDGE.share);
+    }
   });
