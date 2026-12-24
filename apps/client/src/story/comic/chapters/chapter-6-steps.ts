@@ -116,7 +116,7 @@ export const CHAPTER_6_STEPS: Comic = {
           sounds: [
             {
               text: "hah-hah-hah",
-              x: 74,
+              x: 67,
               bottom: 84,
               tilt: 6,
               size: "soft",
