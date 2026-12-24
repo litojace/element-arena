@@ -20,22 +20,58 @@ branch is named (that branch is PR #1675).
    `raid-solo.ts`, `knockoutNote`.
 4. FIXED. **"Go hunt the stars you missed" with every star won.**
 5. FIXED. **A finished trail rested on its first comic.** `restingStop`.
-6. **The Void Shard toast covers "Stars saved"** on the results at 667x375
-   when a chest opens too, for its 4.5 s.
-7. **A comic on the way to a side stage** leaves the card on that comic while
-   the token stands on the next main stop, the side stage out of sight.
+6. FIXED. **The Void Shard toast covered "Stars saved"** on the results at
+   667x375. Good news waits until the results are left. `app/toast.ts`.
+7. FIXED on `claude/story-side-stage-view`, on chapter 1's code; into #1675
+   once #1656 is on main. **Before a side stage the view went on with the
+   token** and left the card's stop out of sight. `trail-arrival.ts`.
 8. A Keeper's briefing cuts its three how-to texts behind a fade at 667x375;
    they scroll. The raids' own design, as on main.
 9. FIXED on `claude/story-chapter-2-words`. Every chapter's first comic said
    "How it all starts", chapter 1's line.
+10. FIXED. **A Keeper's fight went on without a player who left the app**: a
+    bot played their fighter, and could win or lose the stage. It waits now, as
+    the other stages do. `server.ts`, `detach`.
+11. FIXED. **"Saving your stars..." for ever** when a win was saved while the
+    player was away (a call as the last foe falls). Saved and paid all the same;
+    the game is told again when it is back. `story-finish.ts`.
+12. FIXED on `claude/one-connect-at-sign-in`, from main: real players have it.
+    **"Connection lost" for a second as the game opens**: the client connected
+    twice, and Socket.IO closes a connection that asks to join again.
+    `account-wiring.ts`.
+
+### Closing the app in a stage
+
+`scripts/story-trial/away.mjs`, in a duel (c1-t1), waves (c1-t3) and a Keeper
+(c1-t8), with 10 and 11 mended. In each kind:
+
+| What the player does            | What happens                                  |
+| ------------------------------- | --------------------------------------------- |
+| A call: hidden 30 s, then back  | the fight waits, and goes on where it was     |
+| Away 75 s (a seat is kept 60 s) | the Lobby, "Your session expired"; play again |
+| App killed, opened at once      | the title; the stage starts afresh            |
+| App killed, opened after 76 s   | the title; the stage starts afresh            |
+| Then the stage is won           | paid once, the room gone, nothing stuck       |
+
+A fight left for longer than a minute is lost, its stars and prizes are not.
+
+### To measure on a real iPhone
+
+Songs and comics are not given back while the game is open: +180 MB over three
+chapters here. An iPhone closes a page that takes too much; how much is too
+much was not measured.
 
 Known gap, not a fault: the packs of chapters 5, 6 and 7 are still being drawn,
 and the 24-star prize is still coins from chapter 2 on.
 
 ## Chapter 2
 
-1. `shallows-stowaways`: Tidefin stands in a boxed second picture.
-2. "Side stage 2" comes before "Side stage 1" on the trail.
+1. Not a fault: `shallows-stowaways`, and `hum-cards` in the finale. A place in
+   the scenery is measured in the layer's first picture, and that one is whole
+   in both. The test asked it of every picture; mended here
+   (`story-comic.test.ts`), for chapter 7's branch to take.
+2. FIXED on `claude/story-chapter-2-next`. "Side stage 2" came before "Side
+   stage 1" on the trail.
 
 ## Chapter 5
 

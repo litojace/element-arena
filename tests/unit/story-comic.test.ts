@@ -258,15 +258,16 @@ describe("a panel playing (motion comic)", () => {
       for (const it of [...panel.actors, ...(panel.props ?? [])]) {
         if (!("layer" in it) || !it.layer) continue;
         const where = `${panel.backdrop}, ${it.layer}: ${"who" in it ? it.who : it.picture}`;
-        // (Two in a layer lie on each other, as a town that changes does, so
-        // a spot in one is the same spot in the other, unless one is
-        // placed on its own.)
+        // A spot is a place in the layer's first picture (fillLayer), which
+        // is a whole one when others lie on it: not one placed on its own,
+        // nor one in front of the figures.
         const pictures: readonly ScenePiece[] =
           BACKDROPS[panel.backdrop].layers[it.layer] ?? [];
+        const [ground] = pictures;
         expect(pictures.length, where).toBeGreaterThan(0);
         if (pictures.length > 1)
           expect(
-            pictures.filter((p) => p.anchor || p.box),
+            [ground!.anchor, ground!.box, ground!.front].filter(Boolean),
             where,
           ).toEqual([]);
         const { x, bottom, height } = it.spot;
