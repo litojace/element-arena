@@ -193,10 +193,11 @@ export function loadImage(src: string, cors = false) {
   });
 }
 
-/** The YOU tag, tucked into its block's corner under the color band. */
-export const YOU_TAG = { dx: 10, y: 208, h: 30 } as const;
-/** The line every portrait on the card stands on, whatever its size. */
-const STAND = 410;
+/** The YOU tag, tucked into its block's corner under the color band; a wide
+ * word (Japanese) is written smaller, clear of the champion's ears. */
+export const YOU_TAG = { dx: 10, y: 208, h: 30, word: 52 } as const;
+/** The champions' pictures: at most this big, all standing on one line. */
+const PORTRAIT = { size: 176, stand: 410 } as const;
 
 /** Draw the result card onto a 1200×630 canvas (the usual link-preview size). */
 export async function drawShareCard(
@@ -241,21 +242,36 @@ export async function drawShareCard(
     g.fillRect(x + 10, 202, bw - 12, 6);
     if (p.id === myId) {
       g.save();
-      g.font = `400 20px ${DISPLAY}`;
       g.letterSpacing = "2px";
-      const you = t("misc.share.you").toUpperCase();
-      const tw = g.measureText(you).width + 20;
+      const you = fitFont(
+        g,
+        t("misc.share.you").toUpperCase(),
+        YOU_TAG.word,
+        400,
+        20,
+        14,
+        DISPLAY,
+      );
+      const word = g.measureText(you);
+      const tw = word.width + 20;
+      // The word's own height in the middle, whatever its size or marks.
+      const middle =
+        YOU_TAG.y +
+        (YOU_TAG.h +
+          word.actualBoundingBoxAscent -
+          word.actualBoundingBoxDescent) /
+          2;
       g.fillStyle = POSTER.el;
       g.fillRect(x + YOU_TAG.dx, YOU_TAG.y, tw, YOU_TAG.h);
       g.fillStyle = POSTER.ink;
-      g.fillText(you, x + YOU_TAG.dx + 10, YOU_TAG.y + 23);
+      g.fillText(you, x + YOU_TAG.dx + 10, middle);
       g.restore();
     }
     if (withArt) {
       try {
         const img = await loadImage(fighterTextureData(p.character));
-        const size = Math.min(190, bw - 40);
-        g.drawImage(img, cx - 2 - size / 2, STAND - size, size, size);
+        const size = Math.min(PORTRAIT.size, bw - 40);
+        g.drawImage(img, cx - 2 - size / 2, PORTRAIT.stand - size, size, size);
       } catch {
         /* the card still works without the picture */
       }

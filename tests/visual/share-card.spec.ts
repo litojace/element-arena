@@ -346,53 +346,71 @@ test("a refused share sheet points to holding the picture", async ({
 
 /** Cards drawn straight from data: long names, long titles, a framed
  * avatar or none, and the match result card. Each one's code reads. */
-test("no champion's picture touches the YOU tag, with two, four or six on the card", async ({
-  page,
-}) => {
-  await openLobby(page);
-  const touched = await page.evaluate(async (root) => {
-    const { drawShareCard, YOU_TAG } = await import(
-      `/@fs${root}apps/client/src/share-card.ts`
+// English, and Japanese, whose word is the widest.
+for (const lang of ["en", "ja"])
+  test(`no champion's picture touches the YOU tag, whatever the match's size, in ${lang}`, async ({
+    page,
+  }) => {
+    await page.addInitScript(
+      (lang) => localStorage.setItem("ea-locale", lang),
+      lang,
     );
-    const { CHARACTERS } = await import(
-      `/@fs${root}packages/shared/src/index.ts`
-    );
-    /** The tag's corner of the first block, a little room round it included. */
-    const corner = async (character: string, count: number, art: boolean) => {
-      const players = Array.from({ length: count }, (_, i) => ({
-        id: `p${i}`,
-        name: "Ana",
-        character,
-        team: i % 2,
-        stats: { dealt: 100, kos: 1 },
-      }));
-      const c = document.createElement("canvas");
-      const state = {
-        mode: "teams",
-        players,
-        scores: {},
-        teamScores: [3, 2],
-        winnerTeam: 0,
-        winner: null,
+    await openLobby(page);
+    const touched = await page.evaluate(async (root) => {
+      const { drawShareCard, YOU_TAG } = await import(
+        `/@fs${root}apps/client/src/share-card.ts`
+      );
+      const { CHARACTERS } = await import(
+        `/@fs${root}packages/shared/src/index.ts`
+      );
+      const [left, top] = [60 + YOU_TAG.dx, YOU_TAG.y];
+      const draw = async (character: string, count: number, art: boolean) => {
+        const players = Array.from({ length: count }, (_, i) => ({
+          id: `p${i}`,
+          name: "Ana",
+          character,
+          team: i % 2,
+          stats: { dealt: 100, kos: 1 },
+        }));
+        const state = {
+          mode: "teams",
+          players,
+          scores: {},
+          teamScores: [3, 2],
+          winnerTeam: 0,
+          winner: null,
+        };
+        const c = document.createElement("canvas");
+        await drawShareCard(c, state, "p0", "https://tussletails.com", art);
+        return c.getContext("2d")!;
       };
-      await drawShareCard(c, state, "p0", "https://tussletails.com", art);
+      // How wide this language's tag is: along its top row, as far as its color goes.
+      const row = (await draw("voltkit", 4, false)).getImageData(
+        left,
+        top + 1,
+        200,
+        1,
+      ).data;
+      let width = 0;
+      while (width < 200 && row[width * 4] === row[0]) width++;
       const room = 3;
-      return c
-        .getContext("2d")!
-        .getImageData(60 + YOU_TAG.dx, YOU_TAG.y, 50 + room, YOU_TAG.h + room)
-        .data.join();
-    };
-    const out: string[] = [];
-    for (const count of [2, 4, 6])
-      for (const id of Object.keys(CHARACTERS))
-        if (
-          (await corner(id, count, true)) !== (await corner(id, count, false))
-        )
-          out.push(`${id} of ${count}`);
-    return out;
-  }, ROOT);
-  expect(touched).toEqual([]);
-});
+      const tag = (g: CanvasRenderingContext2D) =>
+        g.getImageData(left, top, width + room, YOU_TAG.h + room).data.join();
+      const out: string[] = [];
+      // A duel, a free-for-all of three, and the fullest match (MODE_SIZE).
+      for (const count of [2, 3, 4])
+        for (const id of Object.keys(CHARACTERS))
+          if (
+            tag(await draw(id, count, true)) !==
+            tag(await draw(id, count, false))
+          )
+            out.push(`${id} of ${count}`);
+      return { width, out };
+    }, ROOT);
+    expect(touched.width, "the tag was found").toBeGreaterThan(30);
+    expect(touched.width, "the tag was found").toBeLessThan(200);
+    expect(touched.out).toEqual([]);
+  });
 
 test("every card variant carries a readable code", async ({
   browser,
