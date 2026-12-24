@@ -34,7 +34,7 @@ champions' final drawings are 607a13b5d on `claude/champions-2-0`.
 | Website raids, `img/raids`                                   | 28 (7 fights)                 | The raid stage                                             | `scripts/site-clips/scenes.spec.ts`, then `make-scenes.py raids`; frames picked by eye                  | Yes              | Script ready; waits for the boss attacks    |
 | Website modes, `img/modes`                                   | 24 (4 modes)                  | Ways to play                                               | The same, `make-scenes.py`; frames picked by eye                                                        | Yes              | Script ready; waits for the new moves       |
 | Website dens, `img/dens`                                     | 40 (8 dens)                   | The Shop's Dens tab: Voltkit stands in each                | `scripts/site-clips/extras.spec.ts`, then `make-scenes.py extras`                                       | No               | All 8 made, final drawings                  |
-| README, `docs/readme`                                        | 11 (the other 4: account 2)   | README.md; three also feed the website's phone             | `scripts/readme/playwright.config.ts`, then `to-webp.py`                                                | Yes, but `ranks` | Waits for the 2.0 collecting branch         |
+| README, `docs/readme`                                        | 10 (the other 5: account 2)   | README.md; three also feed the website's phone             | `scripts/readme/playwright.config.ts`, then `to-webp.py`                                                | Yes, but `ranks` | Waits for the 2.0 collecting branch         |
 | Website phone, `img/shots`                                   | 8                             | The Mobile section                                         | `make-images.py`, from the README's pictures and Instagram's duel (`scripts/instagram/battles.spec.ts`) | Yes              | After README                                |
 | App icons (web, iPhone, Android), launch pictures            | 8 web, 15 iOS, 26 Android     | The installed game, the stores, Settings → App icon        | `scripts/generate-icons.mjs`, from the portraits                                                        | Yes              | The owner chose A; waits for the 2.0 branch |
 | Website favicons, `favicon*`, `icon-192`, `apple-touch-icon` | 4                             | The site's tab                                             | `make-images.py`, from the app icon                                                                     | Yes              | With the icons                              |
@@ -114,10 +114,10 @@ Listed only; not touched here.
 | App Store and Google Play pictures, preview video: `scripts/app-store`, `docs/store/creative-assets` (6)              | The App Store session, for 2.0. The finished screenshots are not in the repo; these are the header and search art |
 | Story comics, Keeper paintings and painted props: `src/story`, and `keeper-art/painted` (7, on `claude/story-finale`) | The story's sessions (`scripts/keeper-paint`, `scripts/story-paint`)                                              |
 
-README fights: `docs/readme/duel`, `ffa`, `raid` and `spire` (4) are taken again
-for 2.0 by account 2's ultimates session (24 December). The other 11 are ours.
-The 2v2 picture (`teams`) is one of ours. The website's phone copies `raid`, so
-it is made after theirs lands.
+README fights: `docs/readme/duel`, `teams`, `ffa`, `raid` and `spire` (5) are
+taken again for 2.0 by account 2's ultimates session (24 December). The other 10
+are ours. The website's phone copies `raid` and `teams`, so it is made after
+theirs are merged.
 
 ## Left as they are: history
 
@@ -156,7 +156,7 @@ cd125028, each against 8e0a6b32, the main this branch already has.
 | Dens (8)                                          | No: nothing is worn     | 0      | Under a minute                          |
 | Ways to play (4 modes, 24 files)                  | Yes: moves, ultimates   | All    | Not measured; not made for 2.0 yet      |
 | Raids (7 fights, 28 files)                        | Yes: moves, ultimates   | All    | Not measured; not made for 2.0 yet      |
-| README (11 of its 15) and the website's phone (8) | Yes: fights and screens | All    | Not measured; not made for 2.0 yet      |
+| README (10 of its 15) and the website's phone (8) | Yes: fights and screens | All    | Not measured; not made for 2.0 yet      |
 
 Why no loop changes:
 
