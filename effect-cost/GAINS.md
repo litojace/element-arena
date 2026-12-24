@@ -320,3 +320,18 @@ high RecalcStyleDuration    3.28 ms  -0.02 [-0.12, +0.08]  down in 8 of 18
 | voltkit | high | third | 855 |  216 (25.3%) |    0 ( 0.0%) |    0 ( 0.0%) |  197 (23.0%) |    0 ( 0.0%) |
 | voltkit | high | after | 797 |  329 (41.3%) |   13 ( 1.6%) |    0 ( 0.0%) |  259 (32.5%) |    8 ( 1.0%) |
 
+
+## Kept cuts, at every level
+
+Every champion's casts, each kept cut held against a fresh one at 576 points a shape (`cover-spec.py`): shapes drawn, points
+compared, points that differ. Raw: raw/cover.tgz.
+
+| Level | Motion | Shapes | Points | Differ |
+|---|---|---|---|---|
+| High | full | 35,206 | 18,188,352 | 0 |
+| Low | full | 44,565 | 23,054,976 | 0 |
+| Low | reduced | 46,180 | 23,935,104 | 0 |
+| High | reduced | 27,401 | 14,242,176 | 0 |
+
+One budget check failed in the last row: Wombolder's skill 2 "never seen". It fails the same way in one run of two on
+096965e59, without any saving: the move is short, and the slow painter samples few of its frames.

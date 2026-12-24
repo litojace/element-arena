@@ -1,5 +1,5 @@
-"""cover-spec.py REPO: write tests/visual/zz-cover.spec.ts there: effect-budget's own casts of every champion
-(all 18, one at a time, High), where each shape drawn with a kept cut is also cut by earcut, and the two are
+"""cover-spec.py REPO [low|medium|high] [full|reduce]: write tests/visual/zz-cover.spec.ts there: effect-budget's own casts of every champion
+(all 18, one at a time), where each shape drawn with a kept cut is also cut by earcut, and the two are
 held together at a grid of points in the shape's box: how many triangles of each lie over every point."""
 import sys
 r=sys.argv[1]; s=open(f"{r}/tests/visual/effect-budget.spec.ts").read()
@@ -58,5 +58,12 @@ s=s.replace(a,SEEN+a+'''  await page.route(/graphics-list\\/kept-cuts\\.ts/, asy
 a="      const rows = Object.entries(results)"; assert a in s
 s=s.replace(a,'''      console.log("COVER " + (await page.evaluate(() => JSON.stringify((window as any).__cuts))));
 '''+a,1)
+# the graphics level and the player's Reduce motion switch, written into the spec (its page can't read our arguments)
+level,motion=(sys.argv[2:]+["high","full"])[:2] if len(sys.argv)>3 else ((sys.argv[2:]+["high"])[0],"full")
+b='localStorage.setItem("ea-graphics", "high")'; assert b in s; s=s.replace(b,b.replace("high",level))
+b="async function instrument(page: Page) {\n"
+if motion=="reduce": s=s.replace(b,b+'  await page.emulateMedia({ reducedMotion: "reduce" });\n',1)
+b="JSON.stringify((window as any).__cuts)"; assert b in s
+s=s.replace(b,'JSON.stringify({ level: localStorage.getItem("ea-graphics"), motion: document.documentElement.dataset.motion ?? "full", ...(window as any).__cuts })')
 s=s[:s.index("/**\n * Four-player free-for-all")]
 open(f"{r}/tests/visual/zz-cover.spec.ts","w").write(s)
