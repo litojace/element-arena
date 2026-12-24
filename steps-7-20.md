@@ -1,6 +1,6 @@
 # 1.1: bước 7 đến 20
 
-**Chưa làm bước nào ở đây cho tới khi build mới thử đạt trên iPad và LEAD nói "được".** Trong lúc đó session kiểm lại ảnh (bước 8) với bản mới.
+**Đang mở: bước 7 và 8 (ảnh).** Tải ảnh xong bấm **Save**, chưa gửi gì cả. Các bước còn lại chờ build 583 thử đạt trên iPad và LEAD nói "được".
 
 **Chữ đã đổi tối 23/12:** What's New (bước 9) và ghi chú Apple (bước 11). Nếu trang 1.1 đang lưu nháp chữ cũ, xóa đi rồi dán lại từ hai file mới.
 
@@ -8,7 +8,8 @@ Làm từng bước, theo thứ tự. Mỗi bước xong rồi mới qua bước
 
 - Commit của build: `6d6a51f8f99fee2365d488bd4e7730c7dc61d71c`
 - Số build: **583**, commit phải là **`6d6a51f`**. KHÔNG BAO GIỜ chọn 578, 579, 580, 581 hoặc 582
-- Zip ảnh: ____________ (đang kiểm lại với bản mới. Đừng dùng các zip tải trước đó)
+- Zip ảnh (đã duyệt, đã kiểm đủ 20 ảnh): https://github.com/litojace/element-arena/raw/5f8b2ef8bf1494fb1970c8f1146de5c45ce80656/app-store-screenshots-1.1-build.zip
+  - Tên file phải là `app-store-screenshots-1.1-build.zip`. Đừng dùng zip tải trước đó, tên không có chữ `-build`.
 
 ## Điền trang 1.1 (chỉ lưu nháp)
 
@@ -17,6 +18,7 @@ Làm từng bước, theo thứ tự. Mỗi bước xong rồi mới qua bước
 **Bước 8.** Xóa ảnh cũ. Tải ảnh trong zip ở đầu trang lên, đúng thứ tự 01 đến 10:
 - 10 ảnh `iphone` (2622 × 1206) vào ô iPhone cỡ vừa.
 - 10 ảnh `ipad` (2752 × 2064) vào ô iPad 13 inch.
+- Bấm **Save** (góc trên bên phải).
 
 **Bước 9.** Ô **What's New in This Version**: xóa chữ cũ nếu có, dán nguyên file `whats-new-1.1.txt`.
 
