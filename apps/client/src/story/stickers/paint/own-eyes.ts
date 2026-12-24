@@ -1,6 +1,6 @@
 /**
  * The faces no fight mood has, drawn over a champion without its eyes
- * (champion-figure.ts `eyelessFigure`), in the creature's own units: its
+ * (champion-figure.ts `figureWithout`), in the creature's own units: its
  * front eyes sit at x 79 and 121, y 93 (creature-design.ts).
  */
 type Ctx = CanvasRenderingContext2D;
@@ -57,4 +57,26 @@ export function awkward(c: Ctx) {
     c.lineTo(x, 117);
   }
   c.stroke();
+}
+
+/** Wide open and crossed, at something on the end of its nose. */
+export function crossed(c: Ctx) {
+  EYE_X.forEach((x, i) => {
+    const inward = i ? -1 : 1;
+    c.beginPath();
+    c.ellipse(x, EYE_Y, 13, 14.5, 0, 0, Math.PI * 2);
+    c.fillStyle = "#ffffff";
+    c.fill();
+    c.strokeStyle = INK;
+    c.lineWidth = 3;
+    c.stroke();
+    c.beginPath();
+    c.arc(x + inward * 6, EYE_Y + 4, 5.6, 0, Math.PI * 2);
+    c.fillStyle = INK;
+    c.fill();
+    c.beginPath();
+    c.arc(x + inward * 6 + 1.6, EYE_Y + 2, 1.8, 0, Math.PI * 2);
+    c.fillStyle = "#ffffff";
+    c.fill();
+  });
 }
