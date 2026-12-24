@@ -16,7 +16,7 @@ import {
 import type { Redesign, RedesignView } from "../registry";
 import { bodyOf, furOf, headOf } from "./base";
 import { matte, metal, rounded, type Spine } from "./materials";
-import { ball, blush, lampLight, type Kit } from "./soft";
+import { ball, blush, bodyCoat, lampLight, underHead, type Kit } from "./soft";
 import { ownArms } from "./own-arms";
 import { ARM_POSES } from "./arm-poses";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
@@ -191,6 +191,14 @@ const tail = (k: Kit, t: Tones, back: boolean) => {
     )
   );
 };
+/** In profile the near arm starts under the kerchief: the neck above it, bare. */
+const neck = (k: Kit, t: Tones) =>
+  k.form(
+    "M94 108H114.6Q114.4 112 115.4 114.6L119 118V122L98 126L94 124Z",
+    bodyCoat(k, t.fur, "left"),
+    underHead(k, t.fur.deep),
+    { outline: "" },
+  );
 /** The kerchief, folded, with a brass bolt pinned on it. */
 const kerchief = (k: Kit, t: Tones, dir: RedesignView) => {
   const cloth = matte(k, "cloth", [0, 114, 0, 142], t.p.accent, t.p.dark);
@@ -331,6 +339,10 @@ export const voltkitPolished: Redesign = {
           belly: t.cream,
           sleeve,
           rest: ARM_POSES.voltkit,
+          onArm:
+            dir === "left" && !replaced.includes("scarf")
+              ? { side: neck(k, t) }
+              : {},
           marks: { up: line("M100 120V166", t.stripe, 9, 0.5) },
         }),
         ...(arms === "raised" &&

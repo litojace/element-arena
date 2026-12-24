@@ -1,4 +1,5 @@
 import { backMark } from "../back-mark";
+import { CHAMPION_OUTLINE } from "../../art-outline";
 import { mixHex } from "../../champion-markings";
 import {
   definitions,
@@ -8,6 +9,8 @@ import {
   line,
   mirrored,
   onItsSide,
+  taper,
+  type Pt,
 } from "../kit";
 import type { Redesign, RedesignContext, RedesignView } from "../registry";
 import { furOf, headOf } from "./base";
@@ -179,11 +182,19 @@ const body = (k: Kit, t: Tones, dir: RedesignView, skin: string | null) => {
 };
 const FIN =
   "M127.6 120.4Q141 106.6 156 110Q172 114 170 127Q168 134 163 135Q165 143 156 145Q153 152 143 150Q134 149.6 127 145.6";
-/** Its line thins out where the fin melts into the body: [path, width]. */
-const FIN_ROOT = [
-  ["M124.4 124Q126 122 127.6 120.4M124 143.8Q125.6 144.9 127 145.6", 1.5],
-  ["M121.4 128Q123 125.8 124.4 124M121.4 141.8Q122.8 143 124 143.8", 0.8],
-] as const;
+/** Its line thins out where the fin melts into the body. */
+const FIN_ROOT: readonly (readonly Pt[])[] = [
+  [
+    [127.6, 120.4],
+    [124.4, 124],
+    [121.4, 128],
+  ],
+  [
+    [127, 145.6],
+    [124, 143.8],
+    [121.4, 141.8],
+  ],
+];
 /** A fin on the viewer's right: warm at its edge, gone at its root. */
 const fin = (k: Kit, t: Tones, name: string) =>
   k.form(
@@ -209,7 +220,8 @@ const fin = (k: Kit, t: Tones, name: string) =>
       // Open at the root, where it grows out of the body.
       outline: FIN,
     },
-  ) + FIN_ROOT.map(([d, width]) => line(d, t.p.dark, width)).join("");
+  ) +
+  FIN_ROOT.map((end) => flat(taper(end, CHAMPION_OUTLINE), t.p.dark)).join("");
 
 export const glacellePolished: Redesign = {
   palette: {

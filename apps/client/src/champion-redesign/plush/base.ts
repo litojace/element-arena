@@ -2,7 +2,12 @@ import { mixHex } from "../../champion-markings";
 import type { Palette } from "../../creature-palette";
 import { dot, flat, group, line } from "../kit";
 import { sided } from "../limbs";
-import type { Layers, RedesignView, Sleeve } from "../registry";
+import type {
+  Layers,
+  RedesignContext,
+  RedesignView,
+  Sleeve,
+} from "../registry";
 import { armIn, restingArm, type ArmRest } from "./arm-rest";
 import { restingSleeves } from "./sleeve";
 import {
@@ -120,7 +125,7 @@ export interface BodyDesign {
   /** Held in the hand on the viewer's right; the arm reaches out for it (ArmRest.hold). */
   held?: Held;
   /** Worn on the arms, over them. */
-  onArm?: Partial<Record<"left" | "right" | "side" | "far", string>>;
+  onArm?: Partial<Record<"left" | "right" | "side", string>>;
   /** A costume's sleeves, under what is worn on the arms. */
   sleeve?: Sleeve | null;
   /** How its arms rest; left out, they lie folded on the belly. */
@@ -154,12 +159,12 @@ export function bodyOf(
   );
   const folded = (edge: string) =>
     k.form(`${edge}Z`, coat, "", { outline: edge });
-  /** Its own pose, if it has one: in profile what it holds lies in a folded arm. */
+  /** Its own pose, if it has one. */
   const pose = (name: "armL" | "armR") =>
     !(held && name === "armR")
       ? rest && armIn(rest, dir, name === "armL")
       : dir === "left"
-        ? undefined
+        ? rest?.holdSide
         : rest?.hold;
   /** One arm with its sleeve: in its own pose, or folded along `edge`. */
   const limb = (edge: string, name: "armL" | "armR") => {
@@ -187,9 +192,7 @@ export function bodyOf(
         dot(80, 149, 16, 22, belly, 0.95) + (marks.left ?? "") + shade,
       ),
       ...(rest?.far && {
-        armL:
-          restingArm(k, dir, limbs, rest.far, "armL", sleeve) +
-          (onArm.far ?? ""),
+        armL: restingArm(k, dir, limbs, rest.far, "armL", sleeve),
       }),
       armR: inHand + limb(arm.side, "armR") + (onArm.side ?? ""),
     };
@@ -207,6 +210,19 @@ export function bodyOf(
     armR: inHand + limb(arm.front, "armR") + (onArm.right ?? ""),
   };
 }
+
+/**
+ * That body with a belt on. In profile the near arm hangs over the belt, so it
+ * goes with the body there; a costume that takes the scarf off takes it too.
+ */
+export const belted = (
+  body: Layers,
+  belt: string,
+  { dir, replaced }: Pick<RedesignContext, "dir" | "replaced">,
+): Layers =>
+  dir === "left"
+    ? { ...body, body: body.body + (replaced.includes("scarf") ? "" : belt) }
+    : { ...body, scarf: belt };
 
 /** A fluffy collar in soft locks, over the neck: worn as the scarf. */
 const COLLAR = {

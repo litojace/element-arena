@@ -6,7 +6,7 @@ import { bodyOf, collar, furOf, headOf, napeTicks } from "./base";
 import { crystal, type Spine } from "./materials";
 import { blush, lampLight, type Kit } from "./soft";
 import { ARM_POSES } from "./arm-poses";
-import { armIn, wristOf, type RestingArm } from "./arm-rest";
+import { armIn, wristOf } from "./arm-rest";
 import { ownArms } from "./own-arms";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { HANGING_LOW } from "./limb-motion";
@@ -239,11 +239,8 @@ export const auralynxPolished: Redesign = {
       side = dir === "left",
       back = dir === "up";
     const look = (x: number) => eye(x, palette.glow, 9, 10.8);
-    const cuffOn = (arm: RestingArm) => {
-      const { x, y, angle } = wristOf(arm);
-      return gauntlet(t, [x, y], angle);
-    };
-    const cuff = cuffOn(armIn(ARM_POSES.auralynx, dir));
+    const wrist = wristOf(armIn(ARM_POSES.auralynx, dir));
+    const cuff = gauntlet(t, [wrist.x, wrist.y], wrist.angle);
     const build = bodyOf(k, dir, {
       fur: t.fur,
       belly: t.white,
@@ -253,7 +250,6 @@ export const auralynxPolished: Redesign = {
         left: mirrored(cuff),
         right: cuff,
         side: cuff,
-        far: cuffOn(ARM_POSES.auralynx.far!),
       },
       marks: {
         up:

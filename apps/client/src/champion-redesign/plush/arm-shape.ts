@@ -1,4 +1,5 @@
-import { alongSpine, mirroredPath, smooth, type Pt } from "../kit";
+import { CHAMPION_OUTLINE } from "../../art-outline";
+import { alongSpine, mirroredPath, smooth, taper, type Pt } from "../kit";
 import type { Spine } from "./materials";
 
 /**
@@ -13,8 +14,8 @@ export interface ArmShape {
   fill: string;
   /** Its line. */
   edge: string;
-  /** The armpit's crease, thinner stroke by stroke: [path, width]. */
-  crease: readonly (readonly [string, number])[];
+  /** The armpit's crease, filled: it thins to nothing from the line's end. */
+  crease: string;
 }
 
 /** A round end: how far past the last point, and how wide there. */
@@ -70,7 +71,7 @@ const sideAt = (y: number) => {
   return y > 154 ? 128 : x0 + ((x1 - x0) * (y - y0)) / (y1 - y0);
 };
 /** The crease runs this far in from the body's side, or up to the armpit. */
-const CREASE = { inside: 3.4, armpit: 13, runs: 5.4 };
+const CREASE = { inside: 3.4, armpit: 13, runs: 6.4 };
 
 /** An arm at the body's side, on the viewer's right. */
 function grown(spine: Spine): ArmShape {
@@ -97,25 +98,18 @@ function grown(spine: Spine): ArmShape {
   const outer = [NECK, ...upper.slice(1)];
   const line = [...outer, ...free.reverse(), foot];
   /** Back up the crease from its foot. */
-  const inward = (length: number) => {
-    const back: Pt[] = [foot];
-    let run = 0;
-    for (let i = start - 1; i >= 0 && run < length; i--) {
-      run += Math.hypot(
-        under[i][0] - under[i + 1][0],
-        under[i][1] - under[i + 1][1],
-      );
-      back.push(under[i]);
-    }
-    return smooth(back, false);
-  };
+  const inward: Pt[] = [foot];
+  for (let i = start - 1, run = 0; i >= 0 && run < CREASE.runs; i--) {
+    run += Math.hypot(
+      under[i][0] - under[i + 1][0],
+      under[i][1] - under[i + 1][1],
+    );
+    inward.push(under[i]);
+  }
   return {
     fill: `${smooth(line, false)}L112 ${root[1] + 7}L110 113Z`,
     edge: smooth(line, false),
-    crease: [
-      [inward(CREASE.runs * 0.55), 1.5],
-      [inward(CREASE.runs), 0.8],
-    ],
+    crease: inward.length > 1 ? taper(inward, CHAMPION_OUTLINE) : "",
   };
 }
 
@@ -127,7 +121,7 @@ function whole(spine: Spine): ArmShape {
     ...ending(spine, 1),
   ]);
   const d = smooth([...upper, ...lower.reverse()]);
-  return { fill: d, edge: d, crease: [] };
+  return { fill: d, edge: d, crease: "" };
 }
 
 const mirroredSpine = (spine: Spine): Spine =>
@@ -140,6 +134,6 @@ export function armShape(spine: Spine, across: boolean): ArmShape {
   return {
     fill: mirroredPath(fill),
     edge: mirroredPath(edge),
-    crease: crease.map(([d, width]) => [mirroredPath(d), width]),
+    crease: mirroredPath(crease),
   };
 }

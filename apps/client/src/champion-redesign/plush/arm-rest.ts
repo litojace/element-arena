@@ -36,6 +36,8 @@ export interface ArmRest {
   side?: RestingArm;
   /** From the front, the arm that holds something, on the viewer's right. */
   hold?: RestingArm;
+  /** The same arm in profile. */
+  holdSide?: RestingArm;
   /** The far arm in profile, where it shows past the body. */
   far?: RestingArm;
 }
@@ -150,7 +152,7 @@ export function restingArm(
         line(toes(spine, [-0.42, 0.42], [-0.6, 8]), fur.ink, 1.7, 0.55),
       { outline: edge },
     ) +
-    crease.map(([d, width]) => line(d, fur.ink, width)).join("") +
+    (crease ? flat(crease, fur.ink) : "") +
     (sleeve ? spineSleeve(k, sleeve, spine, `${name}Sleeve`, cuff) : "")
   );
 }

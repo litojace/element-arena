@@ -238,9 +238,9 @@ export const astrabunPolished: Redesign = {
     backTail: [100, 156],
   }),
   castHand: {
-    down: { part: "armR", at: [140, 148] },
+    down: { part: "armR", at: [144, 148] },
     left: { part: "armR", at: [82, 147] },
-    up: { part: "armR", at: [60, 148] },
+    up: { part: "armR", at: [56, 148] },
   },
   groundDrop: 5.1,
   draw({ dir, eye, prefix, palette, replaced, skin, arms, sleeve }) {
