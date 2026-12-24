@@ -36,7 +36,7 @@ describe.each(Object.entries(LOOKS))("Terradon with %s", (name, look) => {
   };
 
   it("breaks the floor to Aftershock's edge and not past it", () => {
-    const { graphics, widths, rings, lines } = stage(),
+    const { graphics, widths, rings, triangles } = stage(),
       a = move("aftershock"),
       zone = {
         id: 7,
@@ -52,10 +52,13 @@ describe.each(Object.entries(LOOKS))("Terradon with %s", (name, look) => {
     // Its last beat hurts as it ends: its edge (its ink, then
     // its line, each time) is as strong then as before.
     expect(rings.slice(-2)).toEqual(rings.slice(0, 2));
-    const far = lines.map(([x1, y1, x2, y2]) =>
-      Math.max(away({ x: x1, y: y1 }), away({ x: x2, y: y2 })),
-    );
-    expect(lines.length).toBeGreaterThan(60);
+    const far = triangles.flatMap(([x1, y1, x2, y2, x3, y3]) => [
+      away({ x: x1, y: y1 }),
+      away({ x: x2, y: y2 }),
+      away({ x: x3, y: y3 }),
+    ]);
+    // Two to a crack.
+    expect(triangles.length).toBeGreaterThan(400);
     // A crack's lit lip is 3 px under it, a thrown plate 14 px over it.
     expect(Math.max(...far)).toBeLessThan(a.radius + 18);
     expect(Math.max(...far)).toBeGreaterThan(a.radius * 0.95);
@@ -82,6 +85,34 @@ describe.each(Object.entries(LOOKS))("Terradon with %s", (name, look) => {
         [top, across] = sides[i + 1];
       expect([top, across]).toEqual([left, right]);
     }
+  });
+
+  it("draws a crack and its lip, and a rim and its ink, as one line each", () => {
+    const { graphics, triangles, lines, outlines } = stage(),
+      a = move("aftershock"),
+      zone = {
+        id: 10,
+        owner: "me",
+        ability: a,
+        ...AT,
+        radius: a.radius,
+        color: 0xc79a5b,
+      } as unknown as Zone;
+    // Just before the third beat: cracks alone, none of them a plain line.
+    terradonFx.aftershock.zone!(graphics(), zone, 0.499, 0);
+    const cracks = triangles.length;
+    expect(cracks).toBeGreaterThan(200);
+    expect(lines).toEqual([]);
+    // As its jolt is halfway out: a rim more for each stone side.
+    outlines.length = 0;
+    terradonFx.aftershock.zone!(graphics(), zone, 0.55, 0);
+    const sides = outlines.filter((o) => o.length === 4).length,
+      rims = (triangles.length - cracks * 2) / 2;
+    if ("reduced" in look) return expect([sides, rims]).toEqual([0, 0]);
+    expect(rims).toBeGreaterThan(20);
+    // One band of stone to each, and one of dark where it is up high enough.
+    expect(sides).toBeGreaterThanOrEqual(rims);
+    expect(sides).toBeLessThanOrEqual(rims * 2);
   });
 
   it("lights the tops of the plates it throws, but on Low", () => {

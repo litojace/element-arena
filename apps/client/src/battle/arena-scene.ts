@@ -43,6 +43,7 @@ import {
   WORLD_ART,
 } from "../../../../packages/shared/src/world-art";
 import { AllyBearings } from "../ally-bearings";
+import { fighterName } from "./fighter-name";
 import {
   ANSWER_REACH,
   AnswerBearing,
@@ -76,6 +77,7 @@ import {
   state,
   watching,
 } from "../app/app-state";
+import { BattleLoweredNotice } from "./lowered-notice";
 import type { CourtId } from "../arena-courts";
 import type { GroundTextures } from "../court-paint/ground-textures";
 import type { EffectRehearsal } from "../rehearsal/effect-rehearsal";
@@ -133,7 +135,9 @@ import { frameTime } from "../frame-time";
 import { KO_FEEL } from "../game-feel";
 import { softwareRendering } from "../gpu-check";
 import { BATTLE_GROUND_FLAT, footprintScale, groundDrop } from "../ground";
-import { MossRing, SHADOW_HALF } from "./moss-ring";
+import { BATTLE_SHADOW_FLAT, SHADOW_HALF } from "./fighter-shadow";
+import { FighterShadows } from "./fighter-shadow-layer";
+import { MossRing } from "./moss-ring";
 import { drawPassiveCount } from "./passive-marks";
 import { setHudHidden, setHudStyle, setHudText } from "../hud-dom";
 import { lowHealthNow } from "../low-health";
@@ -166,6 +170,7 @@ import {
   FEET_BELOW,
 } from "./camera-subject";
 import { knockoutPaused } from "./knockout-pause";
+import { ambientFighters, petAura } from "./own-first";
 import { RoundEndShot, punchOverShot, shotTarget } from "./round-end-shot";
 import type { PillarRig } from "../raid-grumble-pillars-rig";
 import type { LayerAt } from "../raid-layers";
@@ -190,6 +195,7 @@ import { thisScreen } from "./this-screen";
 import { diamond, drawCarriedGems } from "./rush-gems";
 import { teamColor } from "./team-colors";
 import { drawTether } from "./tethers";
+import { playEarlyImpact } from "./early-impact";
 import { RaidPingBadges } from "./raid-ping-badges";
 import { CalloutBoard } from "./ult-callout-board";
 import { windupArea } from "./windup-area";
@@ -252,6 +258,7 @@ import {
   renderScale,
   reportBattlePerf,
   reportBattleLoad,
+  toast,
 } from "./scene-deps";
 
 /*
@@ -300,6 +307,8 @@ const aimReadUntil = (a: { cast: number }, now: number) =>
   now + (SKILL_INPUT_BUFFER + a.cast + 0.15) * 1000;
 
 export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
+  /** Under the fighters' feet, below everything drawn on `graphics`. */
+  private shadows!: FighterShadows;
   graphics!: Phaser.GameObjects.Graphics;
   /** A raid boss, sorted with the fighters by where it stands. */
   bossGraphics!: Phaser.GameObjects.Graphics;
@@ -1385,6 +1394,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
    * Feed live-play frame times to the quality governor (never menus, hidden
    * tabs or rounds not being played) and apply its decoration knobs.
    */
+  private readonly lowered = new BattleLoweredNotice();
   private applyBattleQuality(now: number) {
     const live =
       state?.phase === "playing" &&
@@ -1398,8 +1408,13 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     // 17 Nov 2026); the Plaza measures itself.
     if (live) {
       netMeter.frame(performance.now());
-      battleQuality.frame(now);
-    } else battleQuality.pause();
+      const before = battleQuality.current();
+      if (battleQuality.frame(now)) this.lowered.changed(before);
+    } else {
+      battleQuality.pause();
+      if (state?.phase !== "playing" && !document.hidden)
+        this.lowered.atBreak(battleQuality.current(), toast);
+    }
     const fx = kit.fxFor(this);
     const raid = state?.raid;
     battlePerf.frame(
@@ -1636,6 +1651,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     };
     this.events.once(Ph.Scenes.Events.SHUTDOWN, clearDom);
     this.events.once(Ph.Scenes.Events.DESTROY, clearDom);
+    this.shadows = new FighterShadows(this);
     this.graphics = kit.battleCurves(this.add.graphics());
     this.bossGraphics = this.add.graphics();
     // Keys and mouse buttons are read through the player's bindings (see pressAction).
@@ -2304,6 +2320,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     this.updateBlocks(arenaClock(), state.raid?.pillars);
     const g = this.graphics;
     g.clear();
+    this.shadows.clear();
     this.bossGraphics.clear();
     kit.retainBossArt(this, state.raid?.boss);
     // In raids the boss and standing scenery sort with the raiders by where they stand.
@@ -2485,14 +2502,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         drawn.struck?.steady &&
         impacts.predict(pr.id, pr.ability.id, drawn.x, drawn.y, frameNow)
       )
-        kit.playImpact(
-          this,
-          pr.ability,
-          drawn.x,
-          drawn.y,
-          tinted(drawn).color,
-          reducedMotion,
-        );
+        playEarlyImpact(this, tinted(drawn), reducedMotion);
       if (impacts.hidden(pr.id, frameNow)) continue;
       kit.drawProjectile(g, tinted(drawn), _time, reducedMotion);
     }
@@ -2668,18 +2678,18 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           ),
         );
     }
-    // Ambient costume effects for at most two living fighters (you first).
-    // Mythical ornaments and the compact Epic signatures still animate
-    // outside this budget.
-    const ambient = new Set(
-      [...state.players]
+    // Ambient costume effects for at most two living fighters, you first and
+    // at every level (own-first.ts). Mythical ornaments and the compact Epic
+    // signatures still animate outside this budget.
+    const ambient = ambientFighters(
+      state.players
         .filter((q) => {
           const art = wornArt(q.character, q.championLooks?.[q.character]);
           return q.hp > 0 && (isMythicArt(art) || art?.signature);
         })
-        .sort((a, b) => Number(b.id === myId) - Number(a.id === myId))
-        .slice(0, battleQuality.knobs().mythicAmbient)
         .map((q) => q.id),
+      myId,
+      battleQuality.knobs().mythicAmbient,
     );
     const sampledAt = performance.now();
     // Out of play (a new round, the results), your fighter is drawn where
@@ -2858,12 +2868,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           view.fighterY *
           0.7 *
           giant;
-      g.fillStyle(0x081f19, 0.45 * shown).fillEllipse(
-        x,
-        feetY,
-        (2 * SHADOW_HALF - jump * 0.2) * wide,
-        (2 * SHADOW_HALF * BATTLE_GROUND_FLAT - jump * 0.1) * wide,
-      );
+      this.shadows.place(x, feetY, wide, jump, shown);
       // Your own fighter low on health (low-health.ts): its ring turns a
       // thick red band. The equipped aura is drawn after, over it.
       if (p.id === myId)
@@ -3035,7 +3040,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
                 battleAuraScale(view.fighterX * 0.7 * giant) * wide,
                 battleAuraScale(view.fighterY * 0.7 * giant) * wide,
               );
-          // On the shadow's plane (ground.ts): same flatness.
+          // On the shadow's plane (fighter-shadow.ts): same flatness.
           drawCollectionAura(
             g,
             p.raidLook.aura,
@@ -3044,7 +3049,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             _time,
             reducedMotion,
             rig.front,
-            BATTLE_GROUND_FLAT,
+            BATTLE_SHADOW_FLAT,
             0,
             // Extra layers on High and Medium only, as skills' (fx.lavish).
             kit.fxFor(this).lavish,
@@ -3104,6 +3109,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           reduced: reducedMotion,
           fx,
           ambient: fx.density >= 0.6,
+          aura: petAura({
+            mine: p.id === myId,
+            room: fx.density >= 0.6,
+            reduced: reducedMotion,
+          }),
           ground: g,
           flat: BATTLE_GROUND_FLAT,
           // Its wanders keep to open ground: the court's walls and pillars
@@ -3412,13 +3422,13 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           x + skid,
           feetY,
           52,
-          52 * BATTLE_GROUND_FLAT,
+          52 * BATTLE_SHADOW_FLAT,
         );
         g.fillStyle(0xd8f4ff, 0.15).fillEllipse(
           x,
           feetY,
           44,
-          44 * BATTLE_GROUND_FLAT,
+          44 * BATTLE_SHADOW_FLAT,
         );
       }
       // Static Clamp: the clips and the coil that burns down between them.
@@ -3489,7 +3499,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       updateNameplate(
         label,
         // A bounty on them (3+ wins in a row against people): its flame.
-        p.streak && p.streak >= 3 ? `${p.name} 🔥${p.streak}` : p.name,
+        p.streak && p.streak >= 3 ? `${p.name} 🔥${p.streak}` : fighterName(p),
         p.title,
         p.titleColor,
         p.id === myId,

@@ -25,7 +25,7 @@ const lines: Lines<typeof progress> = {
   "progress.missions.change": "Cambiar esta misión: {mission}",
   "progress.missions.howTo": "Cómo completarla: {mission}",
   "progress.missions.saveNote":
-    "Termina la partida o el raid para guardar tu progreso. El modo de prueba en solitario no cuenta.",
+    "Termina la partida o el raid para guardar tu progreso. La Práctica solo no cuenta.",
   "progress.missions.rowLabel": "{mission}: {n} de {target}. Cómo completarla",
   "progress.missions.progress": "Progreso: {mission}",
   "progress.missions.withOthers": "En equipo",
@@ -49,7 +49,7 @@ const lines: Lines<typeof progress> = {
   "progress.missions.changes.other":
     "{n} cambios de misión gratis al día; cambiar una misión reinicia su progreso.",
   "progress.missions.together":
-    "Una misión marcada En equipo necesita amigos: cámbiala por una que puedas hacer solito.",
+    "Una misión marcada En equipo necesita amigos: cámbiala por una que puedas hacer por tu cuenta.",
   "progress.missions.tapHint": "Toca una misión para ver cómo completarla.",
   "progress.missions.empty.title": "Aún no hay misiones",
   "progress.missions.empty.text":
@@ -81,7 +81,7 @@ const lines: Lines<typeof progress> = {
   "progress.mission.minutes-10": "Juega 10 minutos",
   "progress.mission.pvp-wins-2": "Gana 2 partidas contra jugadores",
   "progress.mission.daily-1": "Supera un raid con Voltkit o Auralynx",
-  "progress.mission.revives-3": "Ayuda a revivir a 3 aliados en raids",
+  "progress.mission.revives-3": "Ayuda a reanimar a 3 aliados en raids",
   "progress.mission.earth-water": "Gana una partida con Terradon o Tidefin",
   "progress.mission.fire-light": "Gana una partida con Cindrake o Lumoth",
   "progress.mission.electric-aura": "Gana una partida con Voltkit o Auralynx",
@@ -89,10 +89,10 @@ const lines: Lines<typeof progress> = {
   "progress.mission.hard-bot": "Vence a un bot en Difícil",
   "progress.mission.bot-wins-3": "Gana 3 partidas contra bots",
   "progress.mission.raids-2": "Supera 2 raids",
-  "progress.mission.raid-solo-1": "Supera un raid tú solito",
+  "progress.mission.raid-solo-1": "Supera un raid por tu cuenta",
   "progress.mission.ults-8": "Usa tu definitiva 8 veces",
   "progress.mission.raid-party": "Supera un raid con un amigo",
-  "progress.mission.raid-p3": "Supera 2 raids tú solito",
+  "progress.mission.raid-p3": "Supera 2 raids por tu cuenta",
   "progress.mission.raid-flawless": "Supera un raid sin que nadie caiga",
   "progress.mission.teams-unharmed": "Gana un 2v2 sin que te noqueen",
   "progress.mission.feat-1": "Completa una hazaña de jefe",
@@ -121,11 +121,11 @@ const lines: Lines<typeof progress> = {
   "progress.missionHelp.raid-clear.as":
     "Elige Raid de jefe con {champions} y derrota a un jefe. Cuentan los raids en solitario y en grupo. Las derrotas no cuentan.",
   "progress.missionHelp.revives":
-    "Juega un raid con aliados. Quédate cerca de un aliado caído para llenar su barra de reanimación. Cada reanimación completada en la que ayudaste cuenta, aunque otro aliado también ayude. Revivirte tú solo en solitario no cuenta.",
+    "Juega un raid con aliados. Quédate cerca de un aliado caído para llenar su barra de reanimación. Cada reanimación completada en la que ayudaste cuenta, aunque otro aliado también ayude. Tu autorreanimación en solitario no cuenta.",
   "progress.missionHelp.raid-peril3":
     "Elige Raid de jefe y derrota al jefe. Cuentan los raids en solitario o en grupo.",
   "progress.missionHelp.raid-flawless":
-    "Derrota a un jefe de raid sin que nadie del grupo caiga en toda la partida. Puedes hacerlo en solitario. Recibir daño está bien; que te revivan no recupera la partida perfecta.",
+    "Derrota a un jefe de raid sin que nadie del grupo caiga en toda la partida. Puedes hacerlo en solitario. Recibir daño está bien; que te reanimen no recupera la partida perfecta.",
   "progress.missionHelp.feat":
     "Gana un raid cumpliendo la hazaña especial de ese jefe. Los retos de abajo se completan en una sola partida.",
   "progress.missionHelp.hard-bot-win":
@@ -222,7 +222,7 @@ const lines: Lines<typeof progress> = {
   "progress.journey.arcade.motto.meteor-mayhem": "Ojo al cielo",
   "progress.journey.arcade.motto.ultimate-overload": "Suelta tu definitiva",
   "progress.journey.arcade.crown-chase.text":
-    "Persigue la colina que se mueve. Mantenla sin rivales 18 segundos o noquea al otro lado.",
+    "Persigue el círculo dorado que se mueve. Mantenlo sin rivales 18 segundos o noquea al otro lado.",
   "progress.journey.arcade.crown-chase.tip":
     "El círculo dorado se mueve cada 15 segundos. Llega primero y defiende tu espacio.",
   "progress.journey.arcade.meteor-mayhem.text":
@@ -232,11 +232,11 @@ const lines: Lines<typeof progress> = {
   "progress.journey.arcade.ultimate-overload.text":
     "Las definitivas cargan cuatro veces más rápido. Orbes de energía y rondas cortas mantienen la presión.",
   "progress.journey.arcade.ultimate-overload.tip":
-    "Espera definitivas de ambos lados. Guarda tu dash para los ataques grandes.",
+    "Espera Definitivas de ambos lados. Guarda tu impulso para los ataques grandes.",
   "progress.journey.arcade.move": "Haz tu jugada",
   "progress.journey.arcade.way": "Juega a tu modo",
   "progress.journey.arcade.wayText":
-    "Reta a la IA, comparte un código 1v1 privado o trae a tres amigos para un 2v2. El arcade da XP y progreso de metas semanales. Tu puntuación PvP va aparte.",
+    "Reta a la IA, comparte un código 1v1 privado o trae a tres amigos para un 2v2. El arcade da XP y progreso de metas semanales. Tus puntos PvP van aparte.",
   "progress.journey.arcade.footNote": "Suma XP y metas semanales",
   "progress.journey.arcade.duel": "1v1 privado",
   "progress.journey.arcade.teams": "2v2 privado",
@@ -257,7 +257,8 @@ const lines: Lines<typeof progress> = {
   "progress.journey.preview.howToEarn": "Cómo ganarlo",
   "progress.journey.preview.titleWhat": "Un título para lucir bajo tu nombre",
   "progress.journey.preview.titleWhere": "Dónde lucirlo",
-  "progress.journey.preview.titleWhereText": "En tu Perfil, cuando lo consigas",
+  "progress.journey.preview.titleWhereText":
+    "Tu tarjeta de jugador, cuando lo ganes",
   "progress.journey.state.wearing": "Lo llevas puesto",
   "progress.journey.state.owned": "En tu colección",
   "progress.journey.state.claimable": "Conseguido · llega pronto",
@@ -278,7 +279,7 @@ const lines: Lines<typeof progress> = {
   "progress.pets.stageLabel": "Escenario de mascota",
   "progress.pets.inSkin": "{pet} con {skin}",
   "progress.pets.state.following": "Te sigue",
-  "progress.pets.state.itsLook": "Su look",
+  "progress.pets.state.itsLook": "Su estilo",
   "progress.pets.state.owned": "Tuyo",
   "progress.pets.state.preview": "Vista previa",
   "progress.pets.awake": "Despierto · {time}",
@@ -306,7 +307,7 @@ const lines: Lines<typeof progress> = {
   "progress.pets.powerLabel": "Poder de {pet}",
   "progress.pets.wakeGroup": "Despierta su poder",
   "progress.pets.fair":
-    "Los poderes funcionan contra bots, jefes y la Torre, y los bots traen una mascota de la misma especie. Contra personas, tu mascota solo te hace compañía. Tu mascota sigue siendo tuya cuando su poder duerme; los aspectos son tuyos para siempre.",
+    "Los poderes funcionan contra bots, jefes y la Spire, y los bots traen una mascota de la misma especie. Contra personas, tu mascota solo te hace compañía. Tu mascota sigue siendo tuya cuando su poder duerme; las skins son tuyas para siempre.",
   "progress.pets.power.mend": "Sanar",
   "progress.pets.power.mend.text":
     "Cuando te golpean: 10% de probabilidad de curar 5% de tu vida.",
@@ -322,20 +323,20 @@ const lines: Lines<typeof progress> = {
     "Tus mascotas se escondieron. Toca “Reintentar” para llamarlas.",
   "progress.pets.retry": "Reintentar",
   "progress.pets.group": "Mascotas",
-  "progress.pets.skins": "Aspectos de {pet}",
+  "progress.pets.skins": "Skins de {pet}",
   "progress.pets.ownedCount": "{have}/{total} tuyos",
   "progress.pets.foot.title": "Mascotas",
   "progress.pets.foot.note": "Un compañero a tu lado en batalla.",
   "progress.pets.buy": "Comprar",
   "progress.pets.needMore": "Te faltan {n} monedas",
   "progress.pets.testing": "Prueba: las compras no gastan monedas",
-  "progress.pets.skinForGood": "Aspecto de {pet} · tuyo para siempre",
+  "progress.pets.skinForGood": "Skin de {pet} · tuya para siempre",
   "progress.pets.earnCoins": "Ganar monedas",
   "progress.pets.wakePlan":
     "Despierta a {pet} con un plan de arriba para llevarlo",
   "progress.pets.wakeFree": "Despierta a {pet} gratis arriba para llevarlo",
   "progress.pets.following": "{pet} te sigue",
-  "progress.pets.takeInto": "Lleva a {pet} a la batalla con este aspecto",
+  "progress.pets.takeInto": "Lleva a {pet} a la batalla con esta skin",
   "progress.pets.putAway": "Guardar",
   "progress.pets.takeAlong": "Llevar",
   "progress.pets.mine": "Tus mascotas",
@@ -350,6 +351,6 @@ const lines: Lines<typeof progress> = {
   "progress.pets.moreSkins": "{n} más por coleccionar",
   "progress.pets.wear": "Poner",
   "progress.pets.wearNote": "{pet} se lo pone al instante",
-  "progress.pets.dressIn": "¡Tuyo! Vístelo a {pet} en Mis mascotas",
+  "progress.pets.dressIn": "¡Tuyo! Pónselo a {pet} en Mis mascotas",
 };
 export default lines;

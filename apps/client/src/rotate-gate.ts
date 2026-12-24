@@ -1,4 +1,5 @@
 import { fullscreenLandscape } from "./orientation";
+import { wordRotateGate } from "./app/rotate-gate-words";
 
 /**
  * Landscape only on touch devices. The cover itself is pure CSS (it shows in
@@ -8,6 +9,7 @@ import { fullscreenLandscape } from "./orientation";
  * iPhone and iPad can't be rotated by a web page, so they only see the hint.
  */
 export function wireRotateGate() {
+  wordRotateGate();
   const button = document.getElementById(
     "rotate-gate-lock",
   ) as HTMLButtonElement | null;

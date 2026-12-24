@@ -26,7 +26,7 @@ function runThrough(cfg: Counter, moments = THROUGH) {
 }
 /**
  * A scene that notes how wide each ellipse is stroked, how far each arc
- * reaches, each line's ends, each filled ellipse and each filled outline. Its
+ * reaches, each line's ends, each filled ellipse, outline and triangle. Its
  * tweens run through at once, at three moments, or never where they are
  * `held`: only what a frame draws is noted, until `runHeld` runs them through.
  * `moments` picks others: [0] is what the first frame shows. With `webgl` its
@@ -46,6 +46,8 @@ export function fakeScene({
     /** Each filled circle, noted as an ellipse is. */
     circles: number[][] = [],
     outlines: { x: number; y: number }[][] = [],
+    /** Each filled triangle's corners: x and y in turn. */
+    triangles: number[][] = [],
     /** Each ellipse stroked: how wide, and how strong its line. */
     rings: { wide: number; alpha: number }[] = [],
     /** Every colour filled or stroked with, in order. */
@@ -90,6 +92,7 @@ export function fakeScene({
                     );
                   if (key === "arc") arcs.push(a[2]);
                   if (key === "lineBetween") lines.push(a);
+                  if (key === "fillTriangle") triangles.push(a);
                   return g;
                 },
       },
@@ -148,6 +151,7 @@ export function fakeScene({
       ellipses,
       circles,
       outlines,
+      triangles,
       rings,
     },
     paints,

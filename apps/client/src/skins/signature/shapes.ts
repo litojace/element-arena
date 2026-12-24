@@ -19,13 +19,29 @@ export interface Stage {
   x: number;
   floor: number;
   u: number;
+  /** The fighter's own scale, whatever size the scene is drawn at. */
+  sc: number;
   at: (p: Pt) => Pt;
 }
 export function stageAt(x: number, y: number, sc: number, size = 1): Stage {
   const floor = y + WORLD_ART.fighterFeet * sc,
     u = sc * size;
-  return { x, floor, u, at: (p) => ({ x: x + p.x * u, y: floor + p.y * u }) };
+  return {
+    x,
+    floor,
+    u,
+    sc,
+    at: (p) => ({ x: x + p.x * u, y: floor + p.y * u }),
+  };
 }
+
+/** A thing's own space: turned by `a` (clockwise), its middle at `o`. */
+export const turned =
+  (o: Pt, a: number, size = 1) =>
+  (x: number, y: number): Pt => ({
+    x: o.x + (x * Math.cos(a) - y * Math.sin(a)) * size,
+    y: o.y + (x * Math.sin(a) + y * Math.cos(a)) * size,
+  });
 
 /** A point `k` (0 to 1) of the way along the smooth line through `line`. */
 export function curveAt(line: Pt[], k: number): Pt {

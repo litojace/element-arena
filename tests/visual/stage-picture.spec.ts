@@ -31,10 +31,13 @@ test("the Lobby's still fighter is one picture in the same box", async ({
   await openLobby(page);
   const art = page.locator("#lobby-fighter-art > svg");
   // Swapped in once its picture is decoded.
-  await expect(art.locator("image")).toHaveCount(1, { timeout: 20_000 });
-  expect(
-    await art.evaluate((svg) => svg.getElementsByTagName("*").length),
-  ).toBe(1);
+  await expect(art.locator("image.stage-picture")).toHaveCount(1, {
+    timeout: 20_000,
+  });
+  // Nothing inline is left: only what it wears, a picture behind it and one
+  // in front at most (still-cosmetics.spec.ts).
+  await expect(art.locator("*:not(image)")).toHaveCount(0);
+  expect(await art.locator("image").count()).toBeLessThanOrEqual(3);
   // The box as the inline drawing had it: the stage's frame, unclipped.
   await expect(art).toHaveAttribute("viewBox", /^-20 /);
   await expect(art).toHaveAttribute("overflow", "visible");

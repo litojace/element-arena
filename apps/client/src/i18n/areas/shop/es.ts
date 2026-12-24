@@ -12,13 +12,13 @@ const lines: Lines<typeof shop> = {
   "shop.preview.kind.victory": "Final",
   "shop.preview.kind.title": "Título",
   "shop.preview.kind.item": "Objeto",
-  "shop.preview.newLook": "Un look nuevo para {champion}",
+  "shop.preview.newLook": "Un estilo nuevo para {champion}",
   "shop.preview.you": "Tú",
   "shop.preview.underName": "Así se ve bajo tu nombre",
   "shop.preview.close": "Cerrar",
   "shop.preview.compare": "Comparar original",
-  "shop.preview.showSelected": "Ver look elegido",
-  "shop.preview.original": "{name} con su look original",
+  "shop.preview.showSelected": "Ver estilo elegido",
+  "shop.preview.original": "{name} con su estilo original",
   "shop.petBadge.pet": "Mascota",
   "shop.petBadge.label": "Su mascota: {pet}",
   "shop.petBadge.labelSkin": "Su mascota: {skin}, {pet} {rarity}",
@@ -614,10 +614,10 @@ const lines: Lines<typeof shop> = {
     "Grietas de amatista brillante; pilares de cristal y sismos",
   "shop.skin.terradon-tank-mk2": "Tanque Mk II",
   "shop.skin.terradon-tank-mk2.text":
-    "Blindaje oliva, una antena radar por brote y luces naranjas",
+    "Blindaje oliva, una antena radar en lugar del brote y luces naranjas",
   "shop.skin.terradon-world-shell": "Baluarte Obsidiana",
   "shop.skin.terradon-world-shell.text":
-    "Cuernos de carnero, cristales de obsidiana por brote y caparazón con púas",
+    "Cuernos de carnero, cristales de obsidiana en lugar del brote y caparazón con púas",
   "shop.skin.duskveil-ember": "Brasa",
   "shop.skin.duskveil-ember.text": "Llama naranja, capucha carbón",
   "shop.skin.duskveil-ghost-white": "Blanco Fantasma",
@@ -689,7 +689,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.glacelle-water-lily": "Nenúfar",
   "shop.skin.glacelle-water-lily.text":
     "Rosa pétalo con flor de loto; el impulso esparce pétalos",
-  "shop.skin.glacelle-snow-globe": "Bola de Nieve",
+  "shop.skin.glacelle-snow-globe": "Esfera de Nieve",
   "shop.skin.glacelle-snow-globe.text":
     "Nieve que flota en un cuerpo de cristal; el impulso deja copos de nieve",
   "shop.skin.glacelle-deep-glow": "Brillo Abisal",
@@ -739,7 +739,7 @@ const lines: Lines<typeof shop> = {
     "Un girasol, habilidades doradas y un destello",
   "shop.skin.sunbara-solar-mech": "Mecha Solar",
   "shop.skin.sunbara-solar-mech.text":
-    "Placas canela, antena radar por yuzu y núcleo solar turquesa",
+    "Placas canela, antena radar en lugar del yuzu y núcleo solar turquesa",
   "shop.skin.sunbara-daybreak": "Templario Eclipse",
   "shop.skin.sunbara-daybreak.text":
     "Un sol negro con corona de hojas donde iba el yuzu",
@@ -749,7 +749,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.astrabun-sakura-mochi.text": "Rosa cereza y blanco",
   "shop.skin.astrabun-matcha": "Matcha",
   "shop.skin.astrabun-matcha.text": "Verde matcha y crema",
-  "shop.skin.astrabun-mochi-maker": "Mochero",
+  "shop.skin.astrabun-mochi-maker": "Maestro Mochi",
   "shop.skin.astrabun-mochi-maker.text":
     "Banda torcida para machacar mochi; el impulso lanza confeti",
   "shop.skin.astrabun-clover": "Trébol",
@@ -850,7 +850,8 @@ const lines: Lines<typeof shop> = {
     "Armadura de madera podrida, cuernos de carnero, cresta de cristal y runas menta",
 
   "shop.look.candy-aura": "Aura de Chispitas",
-  "shop.look.candy-aura.text": "Un aro de chispitas arcoíris",
+  "shop.look.candy-aura.text":
+    "Una dona rosa gigante a tus pies, cubierta de chispitas",
   "shop.look.candy-entrance": "Entrada Caja de Regalo",
   "shop.look.candy-entrance.text": "La caja se abre sola. ¿El regalo? Tú.",
   "shop.look.candy-frame": "Marco Galleta",
@@ -858,7 +859,7 @@ const lines: Lines<typeof shop> = {
   "shop.look.candy-victory": "Final Pastel",
   "shop.look.candy-victory.text": "Un pastel de confeti estalla detrás de ti",
   "shop.look.galaxy-aura": "Aura Nebulosa",
-  "shop.look.galaxy-aura.text": "Un aro de nebulosa que brilla lento",
+  "shop.look.galaxy-aura.text": "Tu propia galaxia espiral, con planeta y luna",
   "shop.look.galaxy-entrance": "Entrada Túnel Estelar",
   "shop.look.galaxy-entrance.text": "Llega por un túnel de estrellas",
   "shop.look.galaxy-frame": "Marco Anillo Planetario",
@@ -866,7 +867,8 @@ const lines: Lines<typeof shop> = {
   "shop.look.galaxy-victory": "Final Supernova",
   "shop.look.galaxy-victory.text": "Una supernova florece detrás de ti",
   "shop.look.retro-aura": "Aura Corazón Pixel",
-  "shop.look.retro-aura.text": "Un aro de corazones pixelados",
+  "shop.look.retro-aura.text":
+    "Corazones pixelados saltan a tu alrededor, uno por uno",
   "shop.look.retro-entrance": "Entrada Player One",
   "shop.look.retro-entrance.text": "Un spawn de píxeles cuadrados",
   "shop.look.retro-frame": "Marco Cartucho",
@@ -874,15 +876,16 @@ const lines: Lines<typeof shop> = {
   "shop.look.retro-victory": "Final Level Up",
   "shop.look.retro-victory.text": "LEVEL UP! en píxeles gigantes",
   "shop.look.festival-aura": "Aura de Farolillos",
-  "shop.look.festival-aura.text": "Farolillos de papel flotando",
+  "shop.look.festival-aura.text":
+    "Cuatro farolillos de seda flotan y dan luz cálida",
   "shop.look.festival-entrance": "Entrada Petardo",
-  "shop.look.festival-entrance.text": "Llega con el truene de un cohete",
+  "shop.look.festival-entrance.text": "Llega con un estallido de petardos",
   "shop.look.festival-frame": "Marco de Borlas",
   "shop.look.festival-frame.text": "Un borde de nudos y borlas",
   "shop.look.festival-victory": "Final Fuegos Artificiales",
   "shop.look.festival-victory.text": "Un gran final de fuegos artificiales",
   "shop.look.garden-aura": "Aura de Pétalos",
-  "shop.look.garden-aura.text": "Un aro de pétalos a la deriva",
+  "shop.look.garden-aura.text": "Dos ramas en flor rodean tus pies",
   "shop.look.garden-entrance": "Entrada Floración",
   "shop.look.garden-entrance.text": "Brota de una flor",
   "shop.look.garden-frame": "Marco de Enredadera",
@@ -890,16 +893,18 @@ const lines: Lines<typeof shop> = {
   "shop.look.garden-victory": "Final Lluvia de Flores",
   "shop.look.garden-victory.text": "Llueven flores a tu alrededor",
   "shop.look.winter-aura": "Aura Copo de Nieve",
-  "shop.look.winter-aura.text": "Un aro de copos de nieve",
+  "shop.look.winter-aura.text":
+    "Un cristal de hielo gigante, con copitos girando encima",
   "shop.look.winter-entrance": "Entrada Ventisca",
   "shop.look.winter-entrance.text": "Llega en una ráfaga de nieve",
   "shop.look.winter-frame": "Marco Carámbano",
   "shop.look.winter-frame.text": "Un borde de carámbanos",
-  "shop.look.winter-victory": "Final Bola de Nieve",
-  "shop.look.winter-victory.text": "Una bola de nieve se agita a tu alrededor",
+  "shop.look.winter-victory": "Final Esfera de Nieve",
+  "shop.look.winter-victory.text":
+    "Una esfera de nieve se agita a tu alrededor",
   "shop.look.seaside-aura": "Aura de Caracolas",
   "shop.look.seaside-aura.text":
-    "Caracolas y estrellas de mar giran en un aro de espuma",
+    "Una olita a tus pies, con caracolas y una estrella de mar",
   "shop.look.seaside-entrance": "Entrada Castillo de Arena",
   "shop.look.seaside-entrance.text": "Sal de un castillo de arena",
   "shop.look.seaside-frame": "Marco de Caracolas",
@@ -910,16 +915,17 @@ const lines: Lines<typeof shop> = {
     "El sol se pone sobre las olas detrás de ti",
   "shop.look.steamworks-aura": "Aura de Engranes",
   "shop.look.steamworks-aura.text":
-    "Engranes de latón giran alrededor de una carátula de reloj",
+    "Un reloj a tus pies, con engranes que ruedan por el borde",
   "shop.look.steamworks-entrance": "Entrada de Cuerda",
   "shop.look.steamworks-entrance.text": "Llega entre vapor y engranes",
   "shop.look.steamworks-frame": "Marco Engrane",
   "shop.look.steamworks-frame.text":
     "Un borde dentado de latón con llave de cuerda",
   "shop.look.steamworks-victory": "Final Torre del Reloj",
-  "shop.look.steamworks-victory.text": "Un gran reloj da las doce detrás de ti",
+  "shop.look.steamworks-victory.text": "Un gran reloj da las doce a tu lado",
   "shop.look.borealis-aura": "Aura Aurora Boreal",
-  "shop.look.borealis-aura.text": "Cortinas de luz se alzan a tu alrededor",
+  "shop.look.borealis-aura.text":
+    "Un témpano envuelto en una cortina de aurora boreal",
   "shop.look.borealis-entrance": "Entrada Cielo que Cae",
   "shop.look.borealis-entrance.text": "Cintas de luz caen del cielo",
   "shop.look.borealis-frame": "Marco Estrella Polar",
@@ -928,11 +934,10 @@ const lines: Lines<typeof shop> = {
   "shop.look.borealis-victory": "Final Telón Celeste",
   "shop.look.borealis-victory.text": "Todo el cielo ondula de luz detrás de ti",
   "shop.look.firefly-aura": "Aura de Luciérnagas",
-  "shop.look.firefly-aura.text":
-    "Luciérnagas flotan a tu alrededor parpadeando en oro",
+  "shop.look.firefly-aura.text": "Un aro de pasto con honguitos y luciérnagas",
   "shop.look.crystal-aura": "Aura de Cristal",
   "shop.look.crystal-aura.text":
-    "Cristales violetas orbitan a tu alrededor y atrapan la luz",
+    "Una corona de cristales violeta y azul hielo a tus pies",
   "shop.look.bubble-entrance": "Entrada Burbuja",
   "shop.look.bubble-entrance.text":
     "Llega flotando en una burbuja que revienta",
@@ -948,17 +953,17 @@ const lines: Lines<typeof shop> = {
   "shop.look.meteor-victory.text": "Meteoros cruzan el cielo detrás de ti",
   "shop.look.music-aura": "Aura Musical",
   "shop.look.music-aura.text":
-    "Notas musicales rebotan a tu alrededor al ritmo",
+    "Un disco gira bajo tus pies y las notas saltan al ritmo",
   "shop.look.rune-aura": "Aura de Runas",
   "shop.look.rune-aura.text":
-    "Un círculo de runas brillantes gira bajo tus pies",
+    "Losas de piedra flotantes; sus runas se encienden una a una",
   "shop.look.smoke-entrance": "Entrada Bomba de Humo",
   "shop.look.smoke-entrance.text":
     "Aparece en una nube de humo ninja y hojas que giran",
   "shop.look.rainbow-entrance": "Entrada Arcoíris",
   "shop.look.rainbow-entrance.text": "Aterriza al pie de un arcoíris",
   "shop.look.balloon-victory": "Final Globos",
-  "shop.look.balloon-victory.text": "Globos suben detrás de ti",
+  "shop.look.balloon-victory.text": "Suben globos a ambos lados",
   "shop.look.disco-victory": "Final Disco",
   "shop.look.disco-victory.text":
     "Una bola disco gira y las luces barren la pista",
@@ -975,7 +980,8 @@ const lines: Lines<typeof shop> = {
   "shop.reward.comet-arrival.text":
     "Un cometa cae y se deshace en una estela de estrellas doradas",
   "shop.reward.trailblazer-aura": "Aura Pionera",
-  "shop.reward.trailblazer-aura.text": "Chispas de brújula orbitan tus pies",
+  "shop.reward.trailblazer-aura.text":
+    "Un caminito te rodea, con huellas de patitas y banderines en una cuerda",
   "shop.reward.meteor-finale": "Final Meteoro",
   "shop.reward.meteor-finale.text":
     "Tres estrellas fugaces caen al suelo y levantan chispas",
@@ -984,7 +990,7 @@ const lines: Lines<typeof shop> = {
     "Laureles dorados alrededor de un escudo azul real",
   "shop.reward.astral-aura": "Aura Astral",
   "shop.reward.astral-aura.text":
-    "Diamantes violetas recorren dos órbitas cruzadas",
+    "Dos aros de latón se cruzan a tu alrededor, cada uno con su estrella, sobre un disco giratorio",
   "shop.reward.prism-frame": "Marco Prisma",
   "shop.reward.prism-frame.text":
     "Un aro de cristal facetado que divide la luz de estrellas en arcoíris",
@@ -993,7 +999,7 @@ const lines: Lines<typeof shop> = {
     "Una estrella se junta en un punto de luz y estalla en nova",
   "shop.reward.solar-aura": "Aura Solar",
   "shop.reward.solar-aura.text":
-    "Un aro de sol ardiente con rayos de corona que giran y llamaradas en órbita",
+    "Un gran sol dorado gira bajo tus pies y tres solecitos dan vueltas a su alrededor",
   "shop.reward.eclipse-finale": "Final Eclipse",
   "shop.reward.eclipse-finale.text":
     "Una luna oscura cruza el sol y su corona destella en anillo de diamante",
@@ -1002,12 +1008,19 @@ const lines: Lines<typeof shop> = {
     "Laureles de cristal de todos los colores alrededor de un escudo dorado",
   "shop.reward.element-master-frame": "Marco Maestro Elemental",
   "shop.reward.element-master-frame.text":
-    "Una corona prismática con las ocho gemas elementales",
+    "Una corona prismática con gemas elementales",
   "shop.reward.season-aurora-frame": "Marco Senderos Aurora",
   "shop.reward.season-frame.text":
     "Un escudo iluminado con los colores de esta temporada",
   "shop.reward.season-aurora-aura": "Aura Senderos Aurora",
-  "shop.reward.season-aura.text": "Diamantes en órbita y un halo de dos tonos",
+  "shop.reward.season-aurora-aura.text":
+    "Dos estrellitas dan vueltas en trineo por un sendero nevado entre pinos",
+  "shop.reward.season-ember-aura.text":
+    "Un dragón de feria hecho de papel baila serpenteando a tu alrededor",
+  "shop.reward.season-tide-aura.text":
+    "Pisas una vieja carta náutica mientras un barquito navega a tu alrededor",
+  "shop.reward.season-astral-aura.text":
+    "Tu propio carrusel: tres ponis suben y bajan a tu alrededor",
   "shop.reward.season-aurora-entrance": "Entrada Senderos Aurora",
   "shop.reward.season-aurora-entrance.text":
     "Unas estrellas ruedan por senderos nevados y se detienen a tus pies",
@@ -1040,16 +1053,16 @@ const lines: Lines<typeof shop> = {
     "Una rueda de la fortuna se enciende a tu lado, estrella por estrella",
   "shop.reward.void-frame": "Marco Caballero del Vacío",
   "shop.reward.void-frame.text":
-    "Acero negro, runas violeta y espadas cruzadas: consigue los dieciséis Caballeros del Vacío",
+    "Acero negro, runas violeta y espadas cruzadas: consigue todos los Caballeros del Vacío",
   "shop.reward.cyber-frame": "Marco Cyber Mecha",
   "shop.reward.cyber-frame.text":
-    "Placas de cromo, circuitos neón y aleta en V: consigue los dieciséis Cyber Mecha",
+    "Placas de cromo, circuitos neón y aleta en V: consigue todos los Cyber Mecha",
   "shop.reward.arcade-frame": "Marco Arcade",
   "shop.reward.arcade-frame.text":
     "Tubos de neón, cuadrícula synthwave y un joystick: consigue las ocho skins Arcade",
-  "shop.reward.weekend-cup-frame": "Marco de la Copa de Finde",
+  "shop.reward.weekend-cup-frame": "Marco de la Copa del Finde",
   "shop.reward.weekend-cup-frame.text":
-    "Laureles dorados, un lazo rojo y la Copa arriba: gana una Copa de Finde",
+    "Laureles dorados, un lazo rojo y la Copa arriba: gana una Copa del Finde",
   "shop.reward.founder-frame": "Marco Fundador",
   "shop.reward.founder-frame.text":
     "Índigo de medianoche y platino, una gema angular con un corazón. Ayudaste a construir este juego y se nota",
@@ -1059,7 +1072,7 @@ const lines: Lines<typeof shop> = {
 
   "shop.arcade.crown-chase": "Caza de la Corona",
   "shop.arcade.meteor-mayhem": "Lluvia de Meteoros",
-  "shop.arcade.ultimate-overload": "Definitivas a Tope",
+  "shop.arcade.ultimate-overload": "Definitivas al Máximo",
 
   "shop.pet.pet-sproutling-classic.text": "Recién salido del semillero.",
   "shop.pet.pet-quillpup-classic.text": "Mucho ladrido, poca mordida.",
@@ -1073,7 +1086,8 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-sproutling-lemon": "Limón Chispa",
   "shop.pet.pet-sproutling-lemon.text": "Soleado, ácido y con pila de sobra.",
   "shop.pet.pet-sproutling-lavender": "Lavanda Suave",
-  "shop.pet.pet-sproutling-lavender.text": "Huele tantito a campo en verano.",
+  "shop.pet.pet-sproutling-lavender.text":
+    "Huele un poquito a campo en verano.",
   "shop.pet.pet-sproutling-maple": "Arce Otoñal",
   "shop.pet.pet-sproutling-maple.text":
     "Se pone rojo cuando los días se acortan.",
@@ -1121,7 +1135,7 @@ const lines: Lines<typeof shop> = {
   "shop.pet.pet-quillpup-cocoa.text": "Oscuro, dulce y terco.",
   "shop.pet.pet-quillpup-snowball": "Bolita de Nieve",
   "shop.pet.pet-quillpup-snowball.text":
-    "Desaparece en invierno. Reaparece por botanas.",
+    "Desaparece en invierno. Reaparece por snacks.",
   "shop.pet.pet-quillpup-ash": "Ceniza",
   "shop.pet.pet-quillpup-ash.text": "Callado, gris y siempre vigilando.",
   "shop.pet.pet-quillpup-blueberry": "Mora Azul",
@@ -1129,13 +1143,13 @@ const lines: Lines<typeof shop> = {
     "Se revolcó en un huerto de moras una vez. Se quedó.",
   "shop.pet.pet-quillpup-cinnamon": "Canela",
   "shop.pet.pet-quillpup-cinnamon.text":
-    "Cálido, picosito y medio ladrón de botanas.",
+    "Cálido, picosito y medio ladrón de snacks.",
   "shop.pet.pet-quillpup-mossy": "Musguito",
   "shop.pet.pet-quillpup-mossy.text":
     "Durmió tanto en el bosque que le salió musgo.",
   "shop.pet.pet-quillpup-bandit": "Bandido del Desierto",
   "shop.pet.pet-quillpup-bandit.text":
-    "Recorre las dunas con un paliacate polvoriento.",
+    "Recorre las dunas con un pañuelo polvoriento.",
   "shop.pet.pet-quillpup-pilot": "Piloto del Cielo",
   "shop.pet.pet-quillpup-pilot.text":
     "Goggles puestos, orejas atrás, listo para despegar.",
@@ -1144,9 +1158,9 @@ const lines: Lines<typeof shop> = {
     "Juró proteger a un solo luchador. A ti.",
   "shop.pet.pet-quillpup-party": "Perrito Fiestero",
   "shop.pet.pet-quillpup-party.text":
-    "Se arregló para una fiesta a la que nadie lo invitó.",
+    "Siempre listo para la fiesta, lo inviten o no.",
   "shop.pet.pet-quillpup-dj": "DJ Púas",
-  "shop.pet.pet-quillpup-dj.text": "Suelta el beat. También suelta botanas.",
+  "shop.pet.pet-quillpup-dj.text": "Suelta el beat. También suelta snacks.",
   "shop.pet.pet-quillpup-super": "Superperrito",
   "shop.pet.pet-quillpup-super.text":
     "Capa al viento. Estrellas por todos lados.",
@@ -1226,13 +1240,13 @@ const lines: Lines<typeof shop> = {
   "shop.title.mastery": "Maestro {fighter}",
   "shop.title.tier": "Título {tier}",
   "shop.title.echo-breaker": "Rompeecos",
-  "shop.title.earthshaker-of-the-spire": "Sacudetierra de la Torre",
-  "shop.title.tidecaller-of-the-spire": "Llamamareas de la Torre",
-  "shop.title.lanternbane-of-the-spire": "Apagafaroles de la Torre",
-  "shop.title.dreambreaker-of-the-spire": "Rompesueños de la Torre",
-  "shop.title.sunbreaker-of-the-spire": "Rompesoles de la Torre",
-  "shop.title.flamebreaker-of-the-spire": "Rompellamas de la Torre",
-  "shop.title.stormbreaker-of-the-spire": "Rompetormentas de la Torre",
+  "shop.title.earthshaker-of-the-spire": "Sacudetierra de la Spire",
+  "shop.title.tidecaller-of-the-spire": "Llamamareas de la Spire",
+  "shop.title.lanternbane-of-the-spire": "Apagafaroles de la Spire",
+  "shop.title.dreambreaker-of-the-spire": "Rompesueños de la Spire",
+  "shop.title.sunbreaker-of-the-spire": "Rompesoles de la Spire",
+  "shop.title.flamebreaker-of-the-spire": "Rompellamas de la Spire",
+  "shop.title.stormbreaker-of-the-spire": "Rompetormentas de la Spire",
   "shop.title.rising-spark": "Chispa en Ascenso",
   "shop.title.arena-vanguard": "Vanguardia de la Arena",
   "shop.title.elemental-legend": "Leyenda Elemental",
@@ -1240,7 +1254,7 @@ const lines: Lines<typeof shop> = {
   "shop.title.mythic-champion": "Campeón Mítico",
   "shop.title.ascendant": "Ascendido",
   "shop.title.element-master": "Maestro Elemental",
-  "shop.title.master-angler": "Maestro Pescador",
+  "shop.title.master-angler": "As de la Pesca",
   "shop.title.first-victory": "Primera Victoria",
   "shop.title.seasoned-brawler": "Peleador Curtido",
   "shop.title.arena-legend": "Leyenda de la Arena",
@@ -1251,7 +1265,7 @@ const lines: Lines<typeof shop> = {
   "shop.title.bot-breaker": "Rompebots",
   "shop.title.sworn-rivals": "Rivales Jurados",
   "shop.title.elemental-master": "Amo Elemental",
-  "shop.title.good-sport": "Buen Deportista",
+  "shop.title.good-sport": "Juego Limpio",
   "shop.title.rival-slayer": "Vencerrivales",
   "shop.title.twice-mythic": "Doble Mítico",
   "shop.title.founder": "Miembro Fundador",
@@ -1286,7 +1300,7 @@ const lines: Lines<typeof shop> = {
     "Apoya el juego desde el principio y presúmelo para siempre.",
   "shop.founder.inside": "Qué trae",
   "shop.founder.coins": "{coins} monedas",
-  "shop.founder.titleLine": "Título «{title}»",
+  "shop.founder.titleLine": "Título “{title}”",
   "shop.founder.buy": "Comprar {price}",
   "shop.founder.restore": "Restaurar compras",
   "shop.founder.owned": "¡Es tuyo! Gracias por apoyar el juego.",

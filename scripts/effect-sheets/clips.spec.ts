@@ -1,7 +1,8 @@
 /**
  * One effect filmed frame by frame in a match (README.md, "Clips"), for
- * clip.py to join: PIECE=entrance:<id>, victory:<id>, ultimate:<champion> or
- * skill:<champion>:<basic, 0, 1 or 2>.
+ * clip.py to join: PIECE=entrance:<id>, victory:<id>, ultimate:<champion>,
+ * skill:<champion>:<basic, 0, 1 or 2>, or aura:<id> (on one who stands and
+ * one who walks).
  * Writes OUT/frames/0000.png on, OUT/round.json (its snapshots as the
  * game is sent them, for scripts/skill-sfx/play-match.spec.ts to render the
  * game's sound from) and
@@ -97,6 +98,11 @@ function seats(): Seat[] {
     return [...pair, ...MORE];
   }
   const look = { [KIND]: ID };
+  if (KIND === "aura")
+    return [
+      { id: "me", champion: CHAMPION, dx: 0, dy: 0, facing: "front", look },
+      { id: "f1", champion: CHAMPION, dx: -210, dy: 25, stroll: 0.6, look },
+    ];
   return ["0,0", ...BESIDE].map((spot, i) => {
     const [dx, dy] = spot.split(",").map(Number);
     return {
@@ -104,7 +110,7 @@ function seats(): Seat[] {
       champion: CHAMPION,
       dx,
       dy,
-      front: true,
+      facing: "front",
       look,
     };
   });
@@ -127,7 +133,8 @@ test(`clip: ${KIND} ${ID} ${MOVE ?? ""} on ${COURT}`, async ({ browser }) => {
   const snaps: unknown[] = [];
   const start = Math.round(LEAD_IN * FPS);
   for (let f = 0; f < SECONDS * FPS; f++) {
-    if (f === start)
+    // An aura is there all along: nothing starts it.
+    if (f === start && KIND !== "aura")
       await (SLOT === undefined
         ? startPhase(page, KIND === "entrance" ? "countdown" : "intermission")
         : cast(page, SLOT));
