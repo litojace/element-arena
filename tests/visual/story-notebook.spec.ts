@@ -72,7 +72,7 @@ for (const size of SIZES)
         ready: () =>
           page.evaluate(
             async ([path, total]) =>
-              (await import(/* @vite-ignore */ path)).fillComics(total),
+              (await import(/* @vite-ignore */ path)).listComics(total),
             ["/story-comics.ts", COMICS_IN_ALL] as const,
           ),
       });
@@ -140,7 +140,7 @@ for (const size of SIZES)
           below: true,
         });
       await snap(page, info, `${name}-middle`);
-      await page.locator("[data-wm-read]").nth(8).click();
+      await page.locator("[data-wm-read='more-8']").click();
       await expect(page.locator(".story-comic")).toBeVisible();
       await page.keyboard.press("Escape");
       await expect(page.locator(".story-comic")).toHaveCount(0);

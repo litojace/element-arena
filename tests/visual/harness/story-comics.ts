@@ -1,22 +1,17 @@
 /**
- * Comics this build doesn't have yet: chapter 1 filled up to `total` with
- * copies of its opening after its first stage. The lists that hold a
- * chapter's comics are tried at the longest any chapter has.
+ * A chapter's list of comics at a set length, however many chapter 1 has in
+ * this build: its opening, then copies of it after its first stage, `more-1`
+ * on. The lists that hold them are tried at the longest a chapter gets.
  */
-import { STORY_CHAPTERS } from "../../../packages/shared/src/story/catalog";
 import { COMICS } from "../../../apps/client/src/story/comic/comics";
 import type { Comic } from "../../../apps/client/src/story/comic/comic-types";
 
-const FIRST = new Set<string>(STORY_CHAPTERS[0].stages.map(({ id }) => id));
-const isFirstChapters = ({ place }: Comic) =>
-  FIRST.has("before" in place ? place.before : place.after);
-
-export function fillComics(total: number) {
+export function listComics(total: number) {
   const [opening] = COMICS;
-  for (let n = COMICS.filter(isFirstChapters).length + 1; n <= total; n++)
-    (COMICS as Comic[]).push({
-      ...opening,
-      id: `more-${n}`,
-      place: { after: "c1-t1" },
-    });
+  const copies = Array.from({ length: total - 1 }, (_, n): Comic => ({
+    ...opening,
+    id: `more-${n + 1}`,
+    place: { after: "c1-t1" },
+  }));
+  (COMICS as Comic[]).splice(0, COMICS.length, opening, ...copies);
 }
