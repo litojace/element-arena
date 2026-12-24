@@ -153,7 +153,7 @@ export interface AccountProvider {
   pushDevices?: PushStore;
   /**
    * The sticker packs a player owns, by item id (stickers.ts; migration
-   * 20261222140000; service role). Fails (throws) until the migration runs.
+   * 20261223140000; service role). Fails (throws) until the migration runs.
    */
   stickerPacks?(playerId: string): Promise<string[]>;
   /** An honor after a match (migration 20261202130000): the receiver's
