@@ -76,7 +76,7 @@ import { raidGuideBossFor } from "./raid-guide-art";
 import { spireOverlay } from "./spire-ui";
 import { drawSpireCourt } from "./spire-battle";
 import { raidBriefingGuide } from "./raid-briefing";
-import { knockoutNote, SOLO_NO_REVIVE } from "./raid-solo";
+import { foughtAlone, knockoutNote, SOLO_NO_REVIVE } from "./raid-solo";
 import {
   raidRiteChoices,
   raidRiteDetails,
@@ -897,9 +897,9 @@ export function downedCard(state: Snapshot, myId: string) {
       : t("raid.down.downed");
   const instruction = down?.self
     ? t("raid.down.auto")
-    : r.partySize > 1
-      ? t("raid.down.crawl")
-      : t("raid.down.wait");
+    : foughtAlone(state)
+      ? t("raid.down.wait")
+      : t("raid.down.crawl");
   const cause = down?.cause;
   const causeText = cause
     ? t("raid.down.hitBy", { attack: attackName(cause) })

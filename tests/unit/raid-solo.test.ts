@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { knockoutNote } from "../../apps/client/src/raid-solo";
+import { t } from "../../apps/client/src/i18n";
+import { foughtAlone, knockoutNote } from "../../apps/client/src/raid-solo";
+import { downedCard } from "../../apps/client/src/raid-ui";
 import type { Snapshot } from "../../packages/shared/src";
 import type { RaidBossId } from "../../packages/shared/src/raid";
 
@@ -42,5 +44,28 @@ describe("what a raid's briefing says of a knockout", () => {
   });
   it("speaks of the team to a team", () => {
     expect(knockoutNote(briefing("prismatail", [{}], 2)).warn).toBe(false);
+  });
+});
+
+describe("who can get you up", () => {
+  const ALLIES = [{}, {}];
+
+  it("is nobody in a solo raid or a solo Spire climb, in story or out", () => {
+    expect(foughtAlone(briefing("prismatail"))).toBe(true);
+    const spire = briefing("grumblecrag", [{ echo: true }, { echo: true }]);
+    spire.raid!.spire = {} as NonNullable<Snapshot["raid"]>["spire"];
+    expect(foughtAlone(spire)).toBe(true);
+    spire.players.push(...(ALLIES as Snapshot["players"]));
+    expect(foughtAlone(spire)).toBe(false);
+  });
+
+  it("tells a downed player to crawl to an ally only where one is there", () => {
+    const downed = (others: object[]) => {
+      const room = briefing("prismatail", others) as Snapshot;
+      room.raid!.downed = { me: { progress: 0 } };
+      return downedCard(room, "me");
+    };
+    expect(downed([])).toContain(t("raid.down.wait"));
+    expect(downed(ALLIES)).toContain(t("raid.down.crawl"));
   });
 });

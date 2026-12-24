@@ -38,7 +38,7 @@ import {
 import { coinIcon, menuIcon } from "./menu-icons";
 import { raidBriefingGuide } from "./raid-briefing";
 import { attackName, attackSummary } from "./raid-words";
-import { soloRevives } from "./raid-solo";
+import { foughtAlone, soloRevives } from "./raid-solo";
 import { LIVE_COUNTDOWN, LIVE_NUMBER, LIVE_SECONDS } from "./overlay";
 import { spireBlessingIcon } from "./spire-art";
 import { actions, button } from "./ui/components";
@@ -200,7 +200,7 @@ export function spireOverlay(state: Snapshot, me: Fighter) {
     screen: string | undefined;
   if (state.phase === "briefing" && floor?.kind === "boss") {
     // The top of the zone: the Ascendant, what is new, then ready (on a clock).
-    const solo = r.partySize === 1;
+    const solo = foughtAlone(state);
     const revive = t(
       solo
         ? soloRevives(r.boss, r.variant)
@@ -213,7 +213,7 @@ export function spireOverlay(state: Snapshot, me: Fighter) {
       floor: s.floor,
       name: escape(ascendantOf(floor)),
     });
-    body = `<div class="rc-body spire-briefing spire-boss-briefing" tabindex="0" role="region" aria-label="${t("spire.brief.bossLabel")}"><p class="spire-lead">${t("spire.brief.bossLead", { zone: escape(spireZoneName(zone)), lead: escape(spireBossLead(zone)) })}</p>${ascendantNew(floor).length ? `<span class="ui-kicker">${t("spire.brief.newAttacks")}</span>${spireFloorPlan(floor)}` : ""}<ul class="spire-rules"><li>${menuIcon("motion")}<span><b>${t("spire.brief.readsYou")}</b> ${escape(spireBossReads(zone))}</span></li><li>${menuIcon("sparkle")}<span>${t("spire.brief.blessingsFight", { blessings: `<b>${t("spire.brief.blessingsWord")}</b>` })}</span></li><li>${menuIcon("again")}<span>${revive} ${t("spire.brief.defeatEnds")}</span></li></ul><details class="rc-extra" id="raid-briefing-extra"><summary>${escape(spireGuideTitle(zone))}</summary>${raidBriefingGuide(r.boss, me.character, solo)}</details></div>`;
+    body = `<div class="rc-body spire-briefing spire-boss-briefing" tabindex="0" role="region" aria-label="${t("spire.brief.bossLabel")}"><p class="spire-lead">${t("spire.brief.bossLead", { zone: escape(spireZoneName(zone)), lead: escape(spireBossLead(zone)) })}</p>${ascendantNew(floor).length ? `<span class="ui-kicker">${t("spire.brief.newAttacks")}</span>${spireFloorPlan(floor)}` : ""}<ul class="spire-rules"><li>${menuIcon("motion")}<span><b>${t("spire.brief.readsYou")}</b> ${escape(spireBossReads(zone))}</span></li><li>${menuIcon("sparkle")}<span>${t("spire.brief.blessingsFight", { blessings: `<b>${t("spire.brief.blessingsWord")}</b>` })}</span></li><li>${menuIcon("again")}<span>${revive} ${t("spire.brief.defeatEnds")}</span></li></ul><details class="rc-extra" id="raid-briefing-extra"><summary>${escape(spireGuideTitle(zone))}</summary>${raidBriefingGuide(r.boss, me.character, r.partySize === 1)}</details></div>`;
     acts = `<p class="ui-note rc-meta">${t("spire.brief.bossMeta", { time: `<span class="spire-briefing-timer">${LIVE_SECONDS}</span>`, who: who(r.partySize) })}</p>${actions(readyButton(t("spire.brief.ready"), t("spire.brief.readyBoss", { boss: ascendantOf(floor) })))}`;
   } else if (state.phase === "briefing") {
     title = t("spire.floorTitle", {
