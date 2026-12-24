@@ -1,5 +1,5 @@
 import { smoothstep } from "../../animation/fade-curves";
-import { easeIn, easeOut, mix, span } from "../fx-timing";
+import { easeOut, mix, span } from "../fx-timing";
 import { aboveFloor, faded } from "../signature/pens";
 import {
   billow,
@@ -20,9 +20,13 @@ import type { DrawnVictory } from "../signature/victory";
  * the health bar. The paper drops open from the middle out and flutters.
  *
  * Seconds: poles up by 0.28, the paper open 0.25 to 0.75, still flying at
- * 1.5; the paper fades and the poles sink by 1.9.
+ * 1.5; the paper fades from 1.4, and poles, pots and line together, evenly,
+ * from 1.55 to 1.9.
  */
 const LENGTH = 1.9;
+/** When what stands begins to fade, all of it at one strength (LEAVES to
+ *  LENGTH): nothing hangs over the floor without its foot. */
+const LEAVES = 1.55;
 
 const WOOD = { ink: 0x3d2212, base: 0xa9683a, lit: 0xd79a62, shade: 0x7c4826 };
 const RIBBON = { base: 0xff4a94 };
@@ -56,8 +60,7 @@ const SHEETS = 7,
 const FOLDS = 5;
 
 /** How far out of the floor the poles stand. */
-const upAt = (t: number) =>
-  easeOut(span(t, 0, 0.28)) * (1 - easeIn(span(t, 1.62, LENGTH)));
+const upAt = (t: number) => easeOut(span(t, 0, 0.28));
 /** The line from pole to pole, `k` (0 to 1) along it. */
 const cordAt = (k: number, up: number): Pt => ({
   x: mix(-POLE.x, POLE.x, k),
@@ -68,7 +71,7 @@ const cordAt = (k: number, up: number): Pt => ({
 function pole(g: G, s: Stage, way: -1 | 1, up: number, plain: boolean) {
   const x = way * POLE.x,
     down = (1 - up) * DEEP,
-    // Its last stump fades as it goes under.
+    // Its first stump fades in as it comes up.
     pen =
       up < 1
         ? faded(aboveFloor(g, s.at({ x, y: 1 }).y), smoothstep(0.02, 0.2, up))
@@ -281,11 +284,13 @@ export const PAPER_FLAGS: DrawnVictory = {
   length: LENGTH,
   still: 1,
   reach: { w: 190, h: 126, feet: 0.77 },
-  draw(under, x, y, sc, t, _flat, plain = false) {
+  draw(ground, x, y, sc, t, _flat, plain = false) {
     const s = stageAt(x, y, sc),
-      up = upAt(t);
-    if (up <= 0.02) return;
-    const cord = Array.from({ length: 9 }, (_, i) => cordAt(i / 8, up)),
+      up = upAt(t),
+      left = 1 - span(t, LEAVES, LENGTH);
+    if (up <= 0.02 || left <= 0) return;
+    const under = faded(ground, left),
+      cord = Array.from({ length: 9 }, (_, i) => cordAt(i / 8, up)),
       pen = up < 1 ? aboveFloor(under, s.floor) : under,
       seen = smoothstep(0.3, 0.6, up);
     for (const [half, color] of [

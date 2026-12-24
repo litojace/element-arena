@@ -45,6 +45,25 @@ describe("Legendary skins' victories", () => {
     },
   );
 
+  it("take Alma Mexicana's poles, pots and line away together", () => {
+    // They sank until 24 Dec 2026, so the poles hung over the floor once
+    // their pots had gone under it.
+    const { draw, length } = LEGEND_VICTORIES["alma-mexicana"];
+    const at = (t: number) => {
+      const r = recorder();
+      draw(r.g as never, 0, 0, 1, t, WORLD_ART.groundY);
+      return r;
+    };
+    // The paper has gone by 1.7 s: what is left is what stands.
+    const lit = [1.7, 1.75, 1.8, 1.85].map((t) => at(t).strongest());
+    for (const [i, a] of lit.entries())
+      expect(a).toBeCloseTo((length - 1.7 - i * 0.05) / 0.35, 5);
+    const whole = at(1.7);
+    expect(whole.calls.length).toBeGreaterThan(100);
+    expect(at(1.85).calls).toEqual(whole.calls);
+    expect(at(1.85).bounds()).toEqual(whole.bounds());
+  });
+
   it("belong to every skin of their collection, and to no other", () => {
     for (const { id, collection } of CHAMPION_SKINS) {
       const own = Object.keys(LEGEND_VICTORIES).find((c) => id.endsWith(c));
