@@ -33,6 +33,11 @@ export interface ShopServer {
   season?: string;
   unlimitedCoins?: boolean;
   mythicTesting?: boolean;
+  /** Titles owned besides the harness's Cragbreaker (22222222-…1). */
+  titles?: { id: string; name: string; color: string }[];
+  /** Things not looked at yet (/api/new-items, docs/new-marks.md).
+   * window.__shop.seenFails refuses the next POST /api/new-items/seen. */
+  fresh?: string[];
   /** The player's pets (as /api/pets sends them, without coins or time). */
   pets?: {
     pets?: Record<
@@ -70,7 +75,7 @@ export async function shopServer(page: Page, o: ShopServer = {}) {
     await route.fulfill({
       response,
       body: `${await response.text()}
-window.__shop = Object.assign({ balance: 2340, owned: [], cost: 500, looks: {}, cleared: [], loadout: {}, calls: [], refuse: null, delay: false }, ${JSON.stringify(o)});
+window.__shop = Object.assign({ balance: 2340, owned: [], cost: 500, looks: {}, cleared: [], loadout: {}, titles: [], fresh: [], seenFails: false, calls: [], refuse: null, delay: false }, ${JSON.stringify(o)});
 {
   const p = window.__shop.pets ?? {};
   const none = { adopted: false, trialUsed: false, powerUntil: null };
@@ -106,7 +111,7 @@ const shopEconomy = async () => {
 };
 const shopRaids = () => {
   const s = window.__shop, r = s.raids ?? {};
-  return { v: 1, stats: {}, unlocked: [], cosmetics: r.cosmetics ?? [], earned: r.cosmetics ?? [], bosses: r.bosses ?? {}, loadout: s.loadout };
+  return { v: 1, clears: 0, totalClears: 0, highestPeril: 0, bestSeconds: null, titles: [], stats: {}, unlocked: [], cosmetics: r.cosmetics ?? [], earned: r.cosmetics ?? [], bosses: r.bosses ?? {}, loadout: s.loadout };
 };
 window.fetch = async (input, init) => {
   const s = window.__shop;
@@ -131,6 +136,18 @@ window.fetch = async (input, init) => {
     return Response.json({ progress: shopRaids() });
   }
   if (path === "/api/raids") return Response.json(shopRaids());
+  if (path === "/api/account" && s.titles.length) {
+    const account = await (await shopFetch(input, init)).json();
+    const more = s.titles.map((t) => ({ description: "", active: true, ...t }));
+    return Response.json({ ...account, ownedTitles: [...account.ownedTitles, ...more] });
+  }
+  if (path === "/api/new-items") return Response.json(s.fresh);
+  if (path === "/api/new-items/seen") {
+    s.calls.push(["seen", body.items]);
+    if (s.seenFails) { s.seenFails = false; return Response.json({ error: "Offline" }, { status: 503 }); }
+    s.fresh = s.fresh.filter((id) => !body.items.includes(id));
+    return Response.json(s.fresh);
+  }
   if (path.startsWith("/api/pets")) {
     const pets = s.pets;
     const action = path.slice("/api/pets/".length);

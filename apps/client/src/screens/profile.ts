@@ -36,6 +36,8 @@ export interface ProfileHooks {
   photo(file: File): Promise<void>;
   /** Wear a library avatar; resolves once data() shows it. */
   avatar(id: string): Promise<void>;
+  /** The player tapped this title: its NEW mark goes. */
+  looked?(titleId: string): void;
   /** Wear a title ("" for none); resolves once data() shows it. */
   equip(titleId: string): Promise<void>;
   /** Change your name; resolves with the name the server kept. */
@@ -87,8 +89,14 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
           }),
       )
     : null;
+  /** The titles new at any moment since the card opened (NewMarks.led). */
+  const led = new Set<string>();
+  const withLed = (d: ProfileData) => {
+    for (const id of d.fresh ?? []) led.add(id);
+    return { ...d, led };
+  };
   const data = () => ({
-    ...hooks.data(),
+    ...withLed(hooks.data()),
     history: history?.state,
     canOpen: hooks.friendCard ? hooks.isFriend : undefined,
     replay: !!hooks.playBot,
@@ -135,6 +143,7 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
   }
   async function equip(id: string) {
     if (view.equipping !== null) return;
+    if (id) hooks.looked?.(id);
     view.equipping = id;
     view.status = "";
     render();
