@@ -1215,7 +1215,7 @@ const lines: Lines<typeof shop> = {
   "shop.reward.stonewool-frame": "ストーンウールフレーム",
   "shop.reward.stonewool-frame.text":
     "ぴったり組んだ石、もこもこの羊毛、そして三つの琥珀の結晶。ストーンウール谷から。ストーリーモードでしかもらえない",
-  "shop.reward.pearlwater-frame": "パールウォーターフレーム",
+  "shop.reward.pearlwater-frame": "パール浅瀬フレーム",
   "shop.reward.pearlwater-frame.text":
     "海辺の茶屋。しましまの日よけ、店先は桟橋、屋根にはなぜか小舟が駐車中。パールウォーター浅瀬から。ストーリーモードでしかもらえない",
   "shop.reward.inkwell-frame": "インク壺フレーム",
