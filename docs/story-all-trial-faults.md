@@ -6,14 +6,14 @@ new player at 667x375: once in Vietnamese, once in English, and the finale
 again in Vietnamese on its wired build. Both runs reached the finale's end: 61
 stages, every comic, 92 prizes of 92 paid once, no page error. Worst first in
 each part. FIXED: on `claude/story-shared-faults` (from main) unless another
-branch is named.
+branch is named (that branch is PR #1675).
 
 ## Shared by every chapter
 
 1. FIXED. **A stage that deals you a champion kept it yours** until the game
    was opened again (after c3-t2). Fighter Roulette on main goes through the
    same lines; not tried there. `room/your-fighter.ts`.
-2. FIXED on `claude/story-next-chapter`. **Nothing led from one chapter to the
+2. FIXED, in chapter 2's branch (330b84e18). **Nothing led from one chapter to the
    next.**
 3. FIXED. **A Keeper's briefing warned "No revive solo at ★★★ · one knockout
    ends the run"** (chapters 5, 6 and 7), while the allies do get you up.
@@ -26,6 +26,8 @@ branch is named.
    the token stands on the next main stop, the side stage out of sight.
 8. A Keeper's briefing cuts its three how-to texts behind a fade at 667x375;
    they scroll. The raids' own design, as on main.
+9. FIXED on `claude/story-chapter-2-words`. Every chapter's first comic said
+   "How it all starts", chapter 1's line.
 
 Known gap, not a fault: the packs of chapters 5, 6 and 7 are still being drawn,
 and the 24-star prize is still coins from chapter 2 on.
@@ -53,11 +55,17 @@ and the 24-star prize is still coins from chapter 2 on.
 ## Chapter 7
 
 1. Calm list: `ch7.marks`, sproing, mark-plus.
+2. Not the game's fault: `story-why.spec.ts` wants one rule line on a card, and
+   c7-t2 has two rules. FIXED here: one line for each rule; the card still fits.
 
 ## The finale
 
 None left on the wired build. (Stages 4 and 5 were briefed "Beat every Echo! 0
 waves" before it.)
+
+Before the reveal nothing gives the secret away: every locked stop's card, the
+chests, the world map, the Notebook, stage 2's results, the wardrobe and the
+sticker pack from the 5-star chest say "?" or "A secret", or nothing.
 
 ## Outside the story
 
