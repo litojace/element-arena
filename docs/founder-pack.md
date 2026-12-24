@@ -237,7 +237,8 @@ are still honoured (a player who paid always gets the pack).
 A tick has a record behind it. An open box means that no session has one, not
 that the check failed: on 24 Dec 2026, about 2:10 AM PT, the owner tried 1.0
 and 1.1 with the pack on and said that everything works, without going item by
-item.
+item. They said the same of 1.1 from the App Store that day, about 12:45 PM PT,
+again without naming items.
 
 - [ ] **The founder objects exist in production.** The migration was
       applied by Render's deploy itself (`preDeployCommand` in
