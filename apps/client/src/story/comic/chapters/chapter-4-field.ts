@@ -70,7 +70,7 @@ const before = (mood: ComicActor["mood"]): ComicActor[] => [
     facing: "right",
     mood: "normal",
     layer: "mid",
-    spot: { x: 55.3, bottom: HEIGHTS_GROUND.fieldBack, height: 21 },
+    spot: { x: 54.9, bottom: HEIGHTS_GROUND.fieldBack, height: 21 },
   },
   {
     who: "astrabun",
