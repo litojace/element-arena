@@ -92,6 +92,11 @@ const LENGTH = 1.6;
  *  is out of sight for less than 0.4 s. */
 const SHUT = 0.46,
   OPENS = 0.7;
+/** The champion fades as the last pieces close and is back whole before the
+ *  first one lifts: no ear, gill or feeler stands out beside a shut jar. */
+const FADE = 0.08;
+const seen = (t: number) =>
+  1 - smoothstep(SHUT - FADE, SHUT, t) + smoothstep(OPENS - FADE, OPENS, t);
 
 function pieces(g: G, s: Stage, t: number, plain: boolean) {
   const apart = easeOut(span(t, OPENS, 1.25)),
@@ -166,6 +171,7 @@ function bands(g: G, s: Stage, a: number, tone: GoldTone) {
 export const MOON_JAR: MythicScene<GoldTone> = {
   length: LENGTH,
   still: 0.95,
+  seen,
   draw(under, front, x, y, sc, t, flat, plain, tone) {
     const s = stageAt(x, y, sc),
       glow = Math.sin(Math.PI * span(t, 0.36, 0.86)),

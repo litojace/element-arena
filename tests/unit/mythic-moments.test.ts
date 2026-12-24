@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { CEILING } from "../../apps/client/src/skins/legend-victories";
 import {
+  goldTone,
   mythicScene,
   voidTone,
 } from "../../apps/client/src/skins/mythic-moments";
+import { MOON_JAR } from "../../apps/client/src/skins/mythic-moments/moon-jar";
+import { GOLDMEND_LOOK } from "../../apps/client/src/skins/goldmend-look";
+import { NONE } from "../../apps/client/src/skins/still-piece";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import { stillSkinPiece } from "../../apps/client/src/skins/still-skin-piece";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
@@ -18,6 +22,7 @@ import { recorder } from "./fx-recorder";
 const mythicals = CHAMPION_SKINS.filter(
   (s) => s.collection === "void" || s.collection === "goldmend",
 );
+const LOOK = GOLDMEND_LOOK.voltkit!;
 const SLOTS = ["entrance", "victory"] as const;
 const FLOOR = WORLD_ART.fighterFeet;
 /** Fainter than this it is light in the air, not a shape. */
@@ -35,6 +40,24 @@ function whole(slot: (typeof SLOTS)[number], skin: string, faintest: number) {
 }
 
 describe("Mythicals' own moments", () => {
+  it("hides the champion only while the moon jar is shut", () => {
+    // Shut: every piece is in its place, none still on its way or leaving.
+    const at = (t: number) => {
+      const r = recorder();
+      MOON_JAR.draw(NONE, r.g as never, 0, 0, 1, t, 0.4, true, goldTone(LOOK));
+      const { minX, maxX, minY, maxY } = r.bounds();
+      return [minX, maxX, minY, maxY];
+    };
+    const shut = at(0.6);
+    for (let t = 0; t <= MOON_JAR.length; t += 1 / 120)
+      if (MOON_JAR.seen!(t) < 0.05)
+        at(t).forEach((edge, i) =>
+          expect(Math.abs(edge - shut[i]), `${t}`).toBeLessThan(3),
+        );
+    const seen = (t: number) => MOON_JAR.seen!(t);
+    expect([0, 0.3, 0.6, 0.71, 1].map(seen)).toEqual([1, 1, 0, 1, 1]);
+  });
+
   it("are there for all 36, moving and still", () => {
     expect(mythicals).toHaveLength(36);
     for (const { id } of mythicals)

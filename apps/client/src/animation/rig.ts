@@ -1859,6 +1859,7 @@ export class FighterRig {
         drop: this.drop,
         groundY: ground,
         noGround: pose.skinGround === false,
+        showWearer: (seen) => this.root.setAlpha(this.root.alpha * seen),
       };
       if (held) {
         this.heldFace = faceOf(fx);
