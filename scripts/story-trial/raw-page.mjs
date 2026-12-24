@@ -8,6 +8,7 @@ import { spawn } from "node:child_process";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { countLive, watchMade } from "./live-counts.mjs";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -22,11 +23,11 @@ function wire(url) {
       const [good, bad] = waiting.get(m.id);
       waiting.delete(m.id);
       m.error ? bad(new Error(m.error.message)) : good(m.result);
-    } else for (const f of heard.get(m.method) ?? []) f(m.params);
+    } else heard.get(m.method)?.(m.params);
   };
   return {
     ready: new Promise((r) => (ws.onopen = r)),
-    on: (method, f) => heard.set(method, [...(heard.get(method) ?? []), f]),
+    on: (method, f) => heard.set(method, f),
     send: (method, params = {}) =>
       new Promise((good, bad) => {
         waiting.set(++n, [good, bad]);
@@ -82,6 +83,12 @@ export async function rawBrowser({
     source: initScript,
   });
 
+  // COUNT=1: also what the page still holds (live-counts.mjs).
+  if (process.env.COUNT)
+    await tab.send("Page.addScriptToEvaluateOnNewDocument", {
+      source: `(${watchMade})()`,
+    });
+
   const page = {
     goto: (url) => tab.send("Page.navigate", { url }),
     waitForTimeout: sleep,
@@ -127,7 +134,7 @@ export async function rawBrowser({
   };
 
   /** Each process's own private memory in MB, after a low-memory signal. */
-  async function memory() {
+  async function reading() {
     await root
       .send("Memory.simulatePressureNotification", { level: "critical" })
       .catch(() => {});
@@ -173,6 +180,14 @@ export async function rawBrowser({
             parts[key] = Math.round(parseInt(attrs.size.value, 16) / 1e6);
     }
     return { ...mb, parts };
+  }
+  /** COUNT=1: also what a garbage collection gives back, and what stays. */
+  async function memory() {
+    const now = await reading();
+    if (!process.env.COUNT) return now;
+    await tab.send("HeapProfiler.collectGarbage");
+    const live = await page.evaluate(countLive);
+    return { ...now, collected: await reading(), live };
   }
   return {
     page,

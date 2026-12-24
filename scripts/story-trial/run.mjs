@@ -200,6 +200,12 @@ for (;;) {
     }
     await wait(1100);
     if ((await look()).on !== s.on) continue;
+    // EACH=1: the memory after every comic and stage, not only every chapter.
+    const did = `${done.comics.size} comics, ${done.stages.length} stages`;
+    if (process.env.EACH && !pages.has(did)) {
+      pages.add(did);
+      await T.memory(did);
+    }
     const seen = `${s.on}-${s.chapter}-${s.card?.slice(0, 60)}`;
     if (!pages.has(seen)) {
       pages.add(seen);
