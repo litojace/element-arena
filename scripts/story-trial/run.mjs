@@ -225,13 +225,22 @@ for (;;) {
       card: s.card,
       picture: await shot(`done-${s.chapter}`),
     });
-    if (
-      s.on === "world" ||
-      pages.has(`done-${s.chapter}`) ||
-      T.UNTIL === s.chapter
-    ) {
-      note("END", { stages: p.stages.length });
-      break;
+    if (s.on === "world") {
+      // The card says nothing more to do here: a player has to spot the next open region.
+      const next = await T.page.evaluate(() => {
+        const open = [
+          ...document.querySelectorAll(".wm-region:not(.is-locked)"),
+        ];
+        const picked = open.findIndex((e) => e.classList.contains("is-picked"));
+        open[picked + 1]?.click();
+        return open[picked + 1]?.dataset.wmRegion;
+      });
+      if (!next || T.UNTIL === "world") {
+        note("END", { stages: p.stages.length });
+        break;
+      }
+      await wait(800);
+      continue;
     }
     pages.add(`done-${s.chapter}`);
     await click("[data-wm-back]");

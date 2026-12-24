@@ -23,6 +23,7 @@ const {
   UNTIL = "",
   PAGE_MS = "3500",
 } = process.env;
+const OFFSET = Number(process.env.OFFSET ?? 0);
 const [width, height] = (process.env.SIZE ?? "667x375").split("x").map(Number);
 const stars = Number(process.env.STARS ?? 7);
 mkdirSync(OUT, { recursive: true });
@@ -32,7 +33,7 @@ const note = (what, more = {}) => {
   console.log(line.at, what, JSON.stringify(more).slice(0, 300));
 };
 const control = (path, body = {}) =>
-  fetch(`http://127.0.0.1:3903${path}`, {
+  fetch(`http://127.0.0.1:${3903 + OFFSET}${path}`, {
     method: "POST",
     body: JSON.stringify(body),
   }).then((r) => r.json());
@@ -118,7 +119,7 @@ async function start() {
   await page?.close();
   page = await context.newPage();
   watch(page);
-  await page.goto("http://127.0.0.1:4291/");
+  await page.goto(`http://127.0.0.1:${4291 + OFFSET}/`);
 }
 const progress = async () =>
   (await sql("select public.arena_story_progress_of($1) v", [player.id]))[0].v;

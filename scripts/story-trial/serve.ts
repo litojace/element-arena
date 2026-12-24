@@ -9,7 +9,11 @@ import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import { ANON_KEY, SERVICE_KEY, sessionOf, startSupabase } from "./supabase";
 import { pilot, type Orders } from "./pilot";
 
-const [GAME, DATA, CONTROL] = [3001, 3902, 3903];
+/** OFFSET moves every port, so a second rig can stand beside the first. */
+const OFFSET = Number(process.env.OFFSET ?? 0);
+const [GAME, DATA, CONTROL, CLIENT] = [3001, 3902, 3903, 4291].map(
+  (port) => port + OFFSET,
+) as [number, number, number, number];
 const said: string[] = [];
 const log = (line: string) => {
   said.push(line);
@@ -19,7 +23,7 @@ process.env.SUPABASE_URL = `http://127.0.0.1:${DATA}`;
 process.env.SUPABASE_ANON_KEY = ANON_KEY;
 process.env.SUPABASE_SERVICE_ROLE_KEY = SERVICE_KEY;
 process.env.STORY_ENABLED = "on";
-process.env.CLIENT_ORIGIN = "http://127.0.0.1:4291";
+process.env.CLIENT_ORIGIN = `http://127.0.0.1:${CLIENT}`;
 const db = await startSupabase(DATA, log);
 const { createArenaServer } = await import("../../apps/server/src/server");
 const server = createArenaServer({
