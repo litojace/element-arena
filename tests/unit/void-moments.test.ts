@@ -3,6 +3,10 @@ import {
   drawSkinFx,
   type FxContext,
 } from "../../apps/client/src/skins/skin-fx";
+import { MENDED_PLATE } from "../../apps/client/src/skins/mythic-moments/mended-plate";
+import { MOON_JAR } from "../../apps/client/src/skins/mythic-moments/moon-jar";
+import { VOID_GATE } from "../../apps/client/src/skins/mythic-moments/void-gate";
+import { VOID_SWORD } from "../../apps/client/src/skins/mythic-moments/void-sword";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 
@@ -73,8 +77,8 @@ it("plays every Void Knight's entrance, victory and stage III ultimate, then sto
     // The resting frame's own drawing (the stage's ambient effects).
     const idle = moment(id, 3, {});
     for (const [start, ms] of [
-      [{ greeting: true }, 1700],
-      [{ celebrating: true }, 2000],
+      [{ greeting: true }, VOID_GATE.length * 1000],
+      [{ celebrating: true }, VOID_SWORD.length * 1000],
       [{ ultimate: true }, 750],
     ] as const) {
       const calls = moment(id, 3, start);
@@ -96,8 +100,8 @@ it("plays every Goldmend's entrance, victory and stage III ultimate, then stops"
   for (const { id } of goldmends) {
     const idle = moment(id, 3, {});
     for (const [start, ms] of [
-      [{ greeting: true }, 1500],
-      [{ celebrating: true }, 2000],
+      [{ greeting: true }, MOON_JAR.length * 1000],
+      [{ celebrating: true }, MENDED_PLATE.length * 1000],
       [{ ultimate: true }, 1000],
     ] as const) {
       const calls = moment(id, 3, start);
