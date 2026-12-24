@@ -235,6 +235,7 @@ const shape = new BandShape();
  */
 function ribbon(
   fx: Fx,
+  fighters: readonly Pt[],
   z: Zone,
   tail: Pt,
   long: number,
@@ -259,7 +260,7 @@ function ribbon(
         (thick / 2) *
         Math.sin(Math.PI * Math.min(1, 0.03 + u * 0.97)) ** 0.7 *
         clamp01((0.95 - off) / 0.12) *
-        (0.12 + 0.88 * clearOfFighters(fx.fighters(), x, y));
+        (0.12 + 0.88 * clearOfFighters(fighters, x, y));
     seen = Math.max(seen, half);
     shape.add(
       x + Math.sin(heading) * half,
@@ -288,6 +289,7 @@ function gusts(fx: Fx, z: Zone, since: number, tick: number, force: number) {
   const every = tick * (fx.lavish ? 1.5 : 2),
     crosses = tick * 3.2,
     ribbons = fx.lavish ? 7 : 4,
+    fighters = [...fx.fighters()],
     last = Math.floor(since / every);
   for (let b = last; (since - b * every) / crosses < 1; b--) {
     const k = (since - b * every) / crosses;
@@ -299,6 +301,7 @@ function gusts(fx: Fx, z: Zone, since: number, tick: number, force: number) {
         front = k * 2.5 - 1.1 - 0.25 * v * v + 0.26 * (hash(s + 5) - 0.5);
       ribbon(
         fx,
+        fighters,
         z,
         { x: z.x + front * z.radius - long, y: z.y + v * z.radius * SQ },
         long,
@@ -321,7 +324,8 @@ function driven(
   count: number,
 ) {
   if (force <= 0.02) return;
-  const g = fx.solid;
+  const g = fx.solid,
+    fighters = [...fx.fighters()];
   for (let i = 0; i < count; i++) {
     const v = hash(seed + i) * 1.84 - 0.92,
       wide = Math.sqrt(1 - v * v),
@@ -333,7 +337,7 @@ function driven(
       shown =
         Math.sin(k * Math.PI) ** 0.7 *
         force *
-        (0.2 + 0.8 * clearOfFighters(fx.fighters(), x, y));
+        (0.2 + 0.8 * clearOfFighters(fighters, x, y));
     // A dark edge under each, or white would be lost on the snow.
     if (i % 4) {
       const size = 2 + 2.6 * hash(seed + i * 5.9) ** 2;
@@ -358,7 +362,8 @@ function driven(
 /** The bank of powder a gust pushes across, `k` 0 to 1 of the way. */
 function powder(fx: Fx, z: Zone, k: number, strength: number) {
   if (k <= 0 || k >= 1) return;
-  const puffs = fx.lavish ? 7 : 4;
+  const puffs = fx.lavish ? 7 : 4,
+    fighters = [...fx.fighters()];
   for (let i = 0; i < puffs; i++) {
     const v = ((i + 0.5) / puffs) * 1.6 - 0.8,
       wide = Math.sqrt(1 - v * v),
@@ -370,10 +375,7 @@ function powder(fx: Fx, z: Zone, k: number, strength: number) {
       y,
       z.radius * 0.24,
       SNOW,
-      strength *
-        Math.sin(k * Math.PI) *
-        0.5 *
-        clearOfFighters(fx.fighters(), x, y),
+      strength * Math.sin(k * Math.PI) * 0.5 * clearOfFighters(fighters, x, y),
       0.7,
     );
   }
