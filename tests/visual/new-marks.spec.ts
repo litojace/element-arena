@@ -2,10 +2,11 @@ import { expect, test, type Page } from "@playwright/test";
 import { MESSAGES } from "../../apps/client/src/i18n/all";
 import { openLobby, settle, skipTour, snap } from "./helpers";
 import { exposeAccount, shopServer } from "./shop-server";
+import { covered, mark, seen } from "./new-marks-page";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 import { expectMarksWhole } from "./marks-cut";
 
-// The Wardrobe's NEW marks (docs/new-marks.md): an item that just
+// The NEW marks (docs/new-marks.md): an item that just
 // came in says New on its tile until it is tapped, and a quiet mark leads
 // there from the Lobby. Opening the Wardrobe or scrolling clears nothing.
 
@@ -23,18 +24,6 @@ const rail = '.lobby-rail [data-lobby-action="wardrobe"]';
 const tile = (id: string) => `.fit-grid [data-ui-item="${id}"]`;
 const slot = (id: string) => `[data-fit-slot="${id}"]`;
 const tab = (id: string) => `[data-ui-mode="${id}"]`;
-/** The mark on a control: shown, not one that has faded out. */
-const mark = (page: Page, on: string) =>
-  page.locator(`${on} :is(.way-new, .item-new):not(.is-gone)`);
-const seen = (page: Page) =>
-  page.evaluate(() =>
-    (
-      window as unknown as { __shop: { calls: [string, string[]][] } }
-    ).__shop.calls
-      .filter(([kind]) => kind === "seen")
-      .flatMap(([, items]) => items)
-      .sort(),
-  );
 const start = async (page: Page, fresh: string[]) => {
   await shopServer(page, { owned: OWNED, fresh, pets: PETS });
   await skipTour(page);
@@ -160,6 +149,31 @@ test("the Shop's own New never meets this one", async ({ page }) => {
   }
 });
 
+test("a marked face past the row's end shows a mark at that end", async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 667, height: 375 });
+  await start(page, FRESH);
+  await page.click(rail);
+  const face = page.locator('[data-fit-fighter="voltkit"]');
+  const edge = (side: string) =>
+    page.locator(`.row-edge-new.is-${side}:not(.is-gone)`);
+  const scroll = (left: number) =>
+    page.locator(".fit-fighters").evaluate((r, x) => r.scrollTo(x, 0), left);
+  await expect(face).toBeInViewport();
+  await expect(edge("left")).toHaveCount(0);
+  await expect(edge("right")).toHaveCount(0);
+  await scroll(9999);
+  await expect(edge("left")).toHaveCount(1);
+  await settle(page);
+  await snap(page, info, "new-marks-row-edge-667x375");
+  // Another tap in the row draws the screen again: the sign stays.
+  await page.locator(".fit-fighter").last().click();
+  await expect(edge("left")).toHaveCount(1);
+  await scroll(0);
+  await expect(edge("left")).toHaveCount(0);
+});
+
 const SIZES = [
   { width: 667, height: 375, langs: ["en", "es", "vi"] },
   { width: 844, height: 390, langs: ["en"] },
@@ -190,7 +204,7 @@ for (const size of SIZES)
           expect(await layoutProblems(page, { inset, phone })).toEqual([]);
           await expectMarksWhole(page, `${where} at ${name}`);
           expect(await covered(page), where).toEqual([]);
-          await snap(page, info, `wardrobe-new-${where}-${name}`);
+          await snap(page, info, `new-marks-${where}-${name}`);
         };
         await expect(mark(page, rail)).toBeVisible();
         await check("lobby");
@@ -211,50 +225,3 @@ for (const size of SIZES)
       }
     });
   }
-
-/** Marks that lie over a word, a rarity, a tick or a frame's picture. */
-const covered = (page: Page) =>
-  page.evaluate(() => {
-    const boxes = (e: Element) => {
-      const range = document.createRange();
-      range.selectNodeContents(e);
-      return [...range.getClientRects()];
-    };
-    const out: string[] = [];
-    for (const m of document.querySelectorAll(
-      ".item-new:not(.is-gone), .way-new:not(.is-gone)",
-    )) {
-      const a = m.getBoundingClientRect();
-      const holder = m.closest("button")!;
-      const words = [
-        ...holder.querySelectorAll(
-          "b, small, .ui-rarity, .ui-tile-foot, .lobby-rail > button > span, .pet-card-art, .portrait-frame",
-        ),
-      ].filter((e) => !m.contains(e));
-      const texts = [...holder.childNodes].filter(
-        (n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim(),
-      );
-      const rects = [
-        ...words.flatMap((e) =>
-          e.matches(".ui-rarity, .pet-card-art, .portrait-frame")
-            ? [e.getBoundingClientRect()]
-            : boxes(e),
-        ),
-        ...texts.flatMap((n) => {
-          const r = document.createRange();
-          r.selectNode(n);
-          return [...r.getClientRects()];
-        }),
-      ];
-      for (const b of rects)
-        if (
-          a.width &&
-          Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
-          Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1
-        )
-          out.push(
-            `${m.className} over ${holder.textContent?.trim().slice(0, 40)}`,
-          );
-    }
-    return out;
-  });

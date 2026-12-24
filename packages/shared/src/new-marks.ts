@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * The Wardrobe's NEW marks as the server and the client exchange them
+ * The NEW marks as the server and the client exchange them
  * (docs/new-marks.md): lists of item ids. The database decides
  * which of a player's items are new; an id this build doesn't know is
  * allowed through (the catalogue grows after a build ships).

@@ -281,7 +281,7 @@ type Hooks = {
   notify: (message: string, kind?: "ok" | "warn" | "error") => void;
   /** Something was bought in the Shop, the Den or the pets' plans. */
   bought?: () => void;
-  /** The Wardrobe's NEW marks (app/new-marks-wiring.ts); none in tests. */
+  /** The NEW marks (app/new-marks-wiring.ts); none in tests. */
   newItems?: Pick<NewItems, "ids" | "looked" | "reload">;
   /** Running announcements from the admins, fetched at sign-in (announcements.ts). */
   announce?: (list: unknown) => void;

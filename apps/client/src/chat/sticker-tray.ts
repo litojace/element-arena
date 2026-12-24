@@ -76,6 +76,8 @@ export function stickerTray(
       const sticker = owned.find((s) => s.id === button.dataset.sticker);
       const fresh = !!sticker && isNew(sticker);
       showItemMark(button, fresh, still);
+      // Stays once set, so the sticker doesn't grow under the finger.
+      if (fresh) button.classList.add("is-marked");
       button.setAttribute(
         "aria-label",
         named(stickerName(button.dataset.sticker!), fresh),

@@ -1417,7 +1417,7 @@ export function createArenaServer(
     onPlayerChanged: playerChanged,
     log: connectionLog,
   });
-  // The Wardrobe's NEW marks (new-marks/routes.ts).
+  // The NEW marks (new-marks/routes.ts).
   installNewMarksRoutes(app, accounts);
   // Story mode (story/): off unless STORY_ENABLED=on; stage rooms save through it.
   const story = createStoryService(

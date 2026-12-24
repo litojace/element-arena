@@ -265,7 +265,7 @@ export function accountHooks(): ConstructorParameters<typeof AccountUI>[0] {
       loadMastery();
       // System mail: loaded once per signed-in account (mail-wiring.ts).
       refreshMail();
-      // The Wardrobe's NEW marks, likewise (new-marks-wiring.ts).
+      // The NEW marks, likewise (new-marks-wiring.ts).
       syncNewItems();
       // The Story chapters they finished, likewise (story-finished-wiring.ts).
       void refreshFinishedChapters();
