@@ -20,7 +20,7 @@ import {
   keepRigPartsAsPixels,
   type RigPixels,
 } from "../../animation/rig-raster";
-import { capGameFrames } from "../../frame-cap";
+import { capGameFrames, FrameCap } from "../../frame-cap";
 import {
   TRIGGER_MS,
   heldMove,
@@ -149,6 +149,8 @@ export class ComicRigGame {
   private constructor(
     private readonly Phaser: typeof PhaserLib,
     private readonly game: PhaserLib.Game,
+    /** Holds a playing panel to about 60 frames a second. */
+    private readonly cap: FrameCap,
     private readonly scene: PhaserLib.Scene,
     private readonly unique: PoseOrder[],
     /** The poses in a skin, in their champion's own look. */
@@ -185,6 +187,7 @@ export class ComicRigGame {
         game?.frame(time);
       }
     }
+    const cap = new FrameCap();
     const parking = document.createElement("div");
     parking.style.cssText =
       "position:fixed;left:-99999px;top:0;pointer-events:none";
@@ -202,7 +205,7 @@ export class ComicRigGame {
       scale: { mode: Phaser.Scale.NONE },
       fps: { target: 60, smoothStep: false },
       scene: [ComicRigs],
-      callbacks: { postBoot: (booted) => capGameFrames(booted) },
+      callbacks: { postBoot: (booted) => void capGameFrames(booted, cap) },
     });
     const parts = championParts(unique, sizes, ownLooks, OWN_LOOK_ZOOM);
     const [scene, makers, things] = await Promise.all([
@@ -217,6 +220,7 @@ export class ComicRigGame {
     game = new ComicRigGame(
       Phaser,
       phaserGame,
+      cap,
       scene,
       unique,
       ownLooks,
@@ -295,6 +299,9 @@ export class ComicRigGame {
       const { x, y, left, top } = cells[i];
       last = Math.max(last, holdStill(rigs[i], o, x + left, y + top));
     });
+    // Drawn at the poses' own time, which the cap would hold against the
+    // page's: on a fast screen it skipped the frame, and no figure showed.
+    this.cap.reset();
     game.step(last, 0);
     const out = unique.map((o, i): [string, PaintedPose] => {
       try {
@@ -355,6 +362,8 @@ export class ComicRigGame {
     game.events.once(this.Phaser.Core.Events.POST_RENDER, () => {
       if (this.playing === playing) shown();
     });
+    // (Its last frame may be a sheet's, at the poses' time.)
+    this.cap.reset();
     game.loop.wake();
   }
 

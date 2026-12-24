@@ -174,3 +174,39 @@ test("no still is caught in a head tilt", async ({ page }) => {
   });
   expect(soon).toEqual(late);
 });
+
+// The cap on a fast screen's frames (frame-cap.ts) goes by the page's clock,
+// and a sheet of stills is drawn at its poses' own time, some 5.5 s in. On a
+// 120 Hz screen the cap took a sheet for one frame too many: nothing was
+// painted, and the comic opened with nobody in it (24 Dec).
+test("a 120 Hz screen paints the cast, then plays it", async ({ page }) => {
+  await bootRigs(page, COMICS[0]);
+  const seen = await page.evaluate(() => {
+    const { rigGame } = window as unknown as { rigGame: RigGame };
+    const { game } = rigGame as unknown as {
+      game: { step(now: number, delta: number): void };
+    };
+    const refresh = 1000 / 120;
+    // The loop has drawn its frames, the page open a minute: the poses' time
+    // is long past.
+    for (let i = 0; i < 10; i++) game.step(60_000 + i * refresh, refresh);
+    const painted = rigGame.paintStills().size;
+    // On a page just opened, the poses' time is still to come.
+    const host = document.createElement("div");
+    host.style.cssText = "width:400px;height:200px";
+    document.body.append(host);
+    const { performance } = window;
+    const real = performance.now;
+    performance.now = () => 1000;
+    let shown = false;
+    try {
+      rigGame.play(host, [], 1, () => (shown = true));
+      game.step(1000 + 3 * refresh, refresh);
+    } finally {
+      performance.now = real;
+    }
+    rigGame.destroy();
+    return { painted: painted > 0, shown };
+  });
+  expect(seen).toEqual({ painted: true, shown: true });
+});
