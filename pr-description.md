@@ -51,7 +51,7 @@ No change: story mode is off, so nothing here shows in its pictures or words.
 
 ## When it merges
 
-A draft on purpose: it waits for the 1.1 build to be cut and for #1578 (stickers). Its last commit says `[skip ci]`, so that it takes no runners from the PRs ahead of it. Once #1578 is on main I take main in, repaint the stickers' pictures with this comic's kit, and start the whole run.
+Its full run is on `0f1b93868`, with the 1.1 build cut and #1578 on main. Please merge it with a merge commit, not a squash: some commits say `[skip ci]`, and chapters 2 to 4 are built on this branch.
 
 ## Lane
 
