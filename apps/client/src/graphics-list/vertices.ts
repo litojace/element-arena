@@ -1,4 +1,5 @@
 import type Phaser from "phaser";
+import type { Cutter } from "./kept-cuts";
 import { STRIDE } from "./path-points";
 import { roundTable } from "./paths";
 import { roundCut } from "./round-cut";
@@ -91,11 +92,10 @@ function screenRoom(points: number) {
   if (onScreen.length < points * 2) onScreen = new Float64Array(points * 4);
   return onScreen;
 }
-/** The convex shape round the first `n` points on the screen (round-cut.ts). */
-function writeConvex(pipeline: ShapePipeline, n: number) {
+/** The triangles of `cut`, whose corners are points on the screen. */
+function writeCut(pipeline: ShapePipeline, cut: ArrayLike<number>) {
   const xy = onScreen,
-    { TL, TR, BL } = pipeline.fillTint,
-    cut = roundCut(n);
+    { TL, TR, BL } = pipeline.fillTint;
   for (let i = 0; i < cut.length;) {
     // As many triangles as there is room for.
     const unit = room(pipeline, 3),
@@ -152,7 +152,7 @@ export function fillConvex(
     xy[k * 2] = xyw[i] * a + xyw[i + 1] * c + e;
     xy[k * 2 + 1] = xyw[i] * b + xyw[i + 1] * d + f;
   }
-  writeConvex(pipeline, n);
+  writeCut(pipeline, roundCut(n));
 }
 
 /** Fill an ellipse of `points` points. */
@@ -175,7 +175,7 @@ export function fillEllipse(
     xy[i] = px * a + py * c + left;
     xy[i + 1] = px * b + py * d + top;
   }
-  writeConvex(pipeline, points);
+  writeCut(pipeline, roundCut(points));
 }
 
 /** How many points a path has before it comes back to its first. */
@@ -186,34 +186,27 @@ function openLength(xyw: Float64Array, from: number, length: number) {
   return n;
 }
 
-/** Fill any path, cut into triangles by `earcut` (Phaser's own). */
+/** A path's points in the layer's own space, x and y in turn: as `onScreen`. */
+let inLayer = new Float64Array(512);
+/** Fill any path, cut into triangles by `cut` (Phaser's earcut, or kept-cuts.ts). */
 export function fillCut(
   pipeline: ShapePipeline,
   xyw: Float64Array,
   from: number,
   length: number,
-  m: Matrix,
-  earcut: (flat: number[]) => number[],
+  { a, b, c, d, e, f }: Matrix,
+  cut: Cutter,
 ) {
-  const { a, b, c, d, e, f } = m,
-    flat: number[] = [];
-  for (let n = 0, i = from; n < length; n++, i += STRIDE)
-    flat.push(xyw[i], xyw[i + 1]);
-  const corners = earcut(flat);
-  for (let i = 0; i < corners.length; i += 3) {
-    const p0 = corners[i] * 2,
-      p1 = corners[i + 1] * 2,
-      p2 = corners[i + 2] * 2;
-    triangle(
-      pipeline,
-      flat[p0] * a + flat[p0 + 1] * c + e,
-      flat[p0] * b + flat[p0 + 1] * d + f,
-      flat[p1] * a + flat[p1 + 1] * c + e,
-      flat[p1] * b + flat[p1 + 1] * d + f,
-      flat[p2] * a + flat[p2 + 1] * c + e,
-      flat[p2] * b + flat[p2 + 1] * d + f,
-    );
+  const xy = screenRoom(length);
+  if (inLayer.length < length * 2) inLayer = new Float64Array(length * 4);
+  const flat = inLayer.subarray(0, length * 2);
+  for (let k = 0, i = from; k < length * 2; k += 2, i += STRIDE) {
+    const x = (flat[k] = xyw[i]),
+      y = (flat[k + 1] = xyw[i + 1]);
+    xy[k] = x * a + y * c + e;
+    xy[k + 1] = x * b + y * d + f;
   }
+  writeCut(pipeline, cut(flat));
 }
 
 /** A triangle with its corners in the layer's own space. */
