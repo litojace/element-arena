@@ -154,6 +154,13 @@ version 1's back). `useBossRedesign` changes one for a script or a test.
   gill's `shade`, the `roar` mouth, `crowd` in `raid-gloomshade-art.ts`, and
   the ellipse skipped in `raid-prismatail-art.ts` when the design casts its own.
 
+- **The raid briefing's diagrams** show a redesigned boss in pictures of its
+  own (`painted/guide/`, calm and with its weak point open), drawn once by its
+  battle rig, so the briefing paints nothing. `boss-redesign/guide.ts` picks
+  them by the same switch as the raid. After changing a drawing, a pose or a
+  rig, run `npx tsx scripts/boss-redesign/guides.ts` (harness up, as above)
+  and commit what it writes; `tests/unit/boss-guides.test.ts` fails until then.
+
 ### The anger ladder
 
 Calm, annoyed, furious, one step a chapter, on the roar that was already
