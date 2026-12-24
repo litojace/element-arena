@@ -3,7 +3,14 @@
  * stills of effects at exact moments (README.md).
  */
 import type { Browser, Page } from "@playwright/test";
-import { ARENAS, ULT_SLOT, type ArenaId } from "@arena/shared";
+import {
+  ARENAS,
+  CHARACTERS,
+  ULT_SLOT,
+  type Ability,
+  type ArenaId,
+  type CharacterId,
+} from "@arena/shared";
 import {
   createRoom,
   exposeBattleGame,
@@ -37,6 +44,61 @@ export interface Seat {
   team?: 0 | 1;
   /** Walks to and fro from its spot, turning round after this many seconds. */
   stroll?: number;
+  /** It casts whenever the first does, at the first or at `aimsAt`. */
+  casts?: boolean;
+  /** The id of the fighter it aims at, in place of the first. */
+  aimsAt?: string;
+  /** The way it walks from the cast on, each from -1 to 1. */
+  walk?: [number, number];
+  /** Round upgrades it has taken (packages/shared RITES), by id. */
+  rites?: string[];
+}
+
+/** How far the target stands, by how the ultimate reaches (world units). */
+const TARGET_AT: Partial<Record<CharacterId, number>> = {
+  auralynx: 120,
+  coilemur: 180,
+  shadopus: 130,
+  pangrove: 130,
+  terradon: 170,
+};
+export const targetDistance = (id: CharacterId) => TARGET_AT[id] ?? 215;
+
+/** What the first fighter casts: a skill's slot, or its basic attack, held. */
+export type Slot = number | "basic";
+/** A champion's move by its slot. */
+export function moveOf(id: CharacterId, slot: Slot): Ability {
+  const { basic, skills } = CHARACTERS[id];
+  const move = slot === "basic" ? basic : skills[slot];
+  if (!move)
+    throw new Error(
+      `moveOf: ${id} has no move "${slot}" (basic, or 0 to ${skills.length - 1})`,
+    );
+  return move;
+}
+/** How far the target stands from a basic or skill: well inside its reach. */
+export function moveDistance(id: CharacterId, slot: Slot) {
+  const { range, radius } = moveOf(id, slot);
+  return Math.round(Math.min(215, Math.max(80, (range || radius) * 0.65)));
+}
+
+/** A move's caster and whom it is cast at. */
+export function castSeats(
+  id: CharacterId,
+  dx = targetDistance(id),
+  caster: Partial<Seat> = {},
+): Seat[] {
+  return [
+    { id: "me", champion: id, dx: 0, dy: 0, ...caster },
+    {
+      id: "Target",
+      champion: id === "voltkit" ? "cindrake" : "voltkit",
+      dx,
+      dy: 0,
+      // Sunlink heals an ally.
+      team: id === "sunbara" ? 0 : 1,
+    },
+  ];
 }
 
 /** `baseURL`: another checkout's harness (default: this one's). */
@@ -83,11 +145,23 @@ export async function openMatch(
   return page;
 }
 
-/** One frame: the arena's tick, then the game's. */
-export async function step(page: Page, frames = 1) {
+/**
+ * One frame: the arena's tick, then the game's. With `parts`, the game's
+ * time moves on in that many smaller steps, `each` called after every one:
+ * slow motion, for what is over in a frame or two.
+ */
+export async function step(
+  page: Page,
+  frames = 1,
+  parts = 1,
+  each?: (part: number) => Promise<void>,
+) {
   for (let i = 0; i < frames; i++) {
     await page.evaluate(() => (window as any).__tick());
-    await page.clock.runFor(1000 / FPS);
+    for (let part = 0; part < parts; part++) {
+      await page.clock.runFor(1000 / FPS / parts);
+      await each?.(part);
+    }
   }
 }
 
@@ -165,6 +239,7 @@ export async function seat(
         p.y = at[1] + s.dy;
         p.team = s.team ?? 0;
         if (s.look) p.raidLook = s.look;
+        if (s.rites) p.rites = s.rites;
         if (s.skin)
           p.championLooks = { [s.champion]: { skin: s.skin, stage: 3 } };
       });
@@ -179,19 +254,34 @@ export async function seat(
       };
       let strolled = 0;
       w.__tick = () => {
-        // The first fighter's ultimate, its aim held on the second: a slow
-        // cast lands where the aim is when it ends.
-        const [me, target] = a.players;
+        // The first fighter's ultimate (and any seat's that casts too), its
+        // aim held on the second: a slow cast lands where the aim is when it
+        // ends. From then on whoever walks, walks. A basic attack is held.
         if (w.__casting) {
           const slot = w.__casting.cast;
-          w.__casting = {};
-          if (slot === m.ULT_SLOT) me.ult = 100;
-          a.submit(me, {
-            ...m.blankInput(),
-            seq: me.ack + 1,
-            aimX: target.x,
-            aimY: target.y,
-            ...(slot === undefined ? {} : { skill: slot }),
+          if (slot !== "basic") w.__casting = {};
+          seats.forEach((s, i) => {
+            const p = a.players[i],
+              casts = i === 0 || s.casts,
+              aim =
+                a.players.find((q: any) => q.id === s.aimsAt) ??
+                a.players[i ? 0 : 1];
+            if (!casts && !s.walk) return;
+            if (casts && slot === m.ULT_SLOT) p.ult = 100;
+            const [dx, dy] = s.walk ?? [0, 0];
+            a.submit(p, {
+              ...m.blankInput(),
+              seq: p.ack + 1,
+              dx,
+              dy,
+              aimX: aim.x,
+              aimY: aim.y,
+              ...(!casts || slot === undefined
+                ? {}
+                : slot === "basic"
+                  ? { basic: true }
+                  : { skill: slot }),
+            });
           });
         }
         strolled++;
@@ -235,8 +325,8 @@ export const startPhase = (page: Page, phase: "countdown" | "intermission") =>
     if (phase === "intermission") a.roundWinnerTeam = 0;
   }, phase);
 
-/** The first fighter casts a skill at the second on the next frame. */
-export const cast = (page: Page, slot: number) =>
+/** The first fighter casts a move at the second on the next frame. */
+export const cast = (page: Page, slot: Slot) =>
   page.evaluate(
     (slot) => void ((window as any).__casting = { cast: slot }),
     slot,

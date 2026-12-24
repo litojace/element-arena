@@ -71,6 +71,9 @@ def make(cut):
         (blorp(980, 0.13), 0.26, 0.42),
         (bell(HIGH, 0.35), 0.03, 0.22),
         (fade(sizzle[: int(0.6 * SR)], 0.1, 0.4), 0.12, 0.5),
+        # The slabs of crust it bent up fall back and lie by 0.45 s.
+        (lowpass(cut.load(BREAKING + "bfh1_rock_falling_08.ogg"), 5000), 0.32, 1.1),
+        (lowpass(speed(cut.load(BREAKING + "bfh1_rock_falling_02.ogg"), 1.1), 4000), 0.4, 1.15),
     ))
 
     # The ground splits.

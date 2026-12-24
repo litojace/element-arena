@@ -129,4 +129,14 @@ def make(cut):
     # It rolls away.
     away = lowpass(highpass(cut.load(THUNDER, 26.5, 29.0), 180), 2400)
     sheet.once("storm-away", mix((fade(away[: int(1.3 * 44100)], 0.12, 1.0), 0, 1.0)))
+    # The lance drops its point into the floor and stands, 0.06 s on; at 0.3 s
+    # it splits down its length and the charge runs out.
+    for i, rate in enumerate((1.0, 1.1)):
+        sheet.once(f"lance-stand-{i + 1}", mix(
+            (fade(speed(spark, rate), 0, 0.05), 0, 0.16),
+            (shift(cut.load(BREAKING + "bfh1_hit_05.ogg"), 2 + i), 0.06, 0.75),
+            (fade(speed(clink, 1.7 * rate), 0, 0.12), 0.06, 0.4),
+            (speed(spark, 0.85 * rate), 0.3, 0.7),
+            (fade(speed(zaps, 1.3 * rate), 0.01, 0.12), 0.32, 0.42),
+        ))
     return sheet

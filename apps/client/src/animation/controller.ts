@@ -89,6 +89,8 @@ export interface AnimationPose {
   shell?: boolean;
   /** Underground (Tunnel): how far its mound has churned, and where it heads. */
   mound?: { churn: number; heading: number };
+  /** A move swings its mallet grown large: the one in its paw is put away. */
+  swinging?: boolean;
   /** A tint over the whole fighter (Spire Echoes), and the one it flashes when hit. */
   tint?: number;
   hurtTint?: number;

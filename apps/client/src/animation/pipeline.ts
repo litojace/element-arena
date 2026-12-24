@@ -34,6 +34,8 @@ export interface FighterVisual {
   setVisible(visible: boolean): void;
   /** Draw order (the coliseum courts sort fighters by where they stand). */
   setDepth(depth: number): void;
+  /** Where a landmark of its art is drawn now (rigs only: FighterRig). */
+  partPoint?: FighterRig["partPoint"];
   /** A layer over the fighter, cleared by render() (rigs only). */
   readonly front?: Phaser.GameObjects.Graphics;
   destroy(): void;

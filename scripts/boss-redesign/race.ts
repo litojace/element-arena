@@ -3,12 +3,14 @@
 //   npx tsx scripts/boss-redesign/race.ts <boss,boss,…> [moment,moment,…] [rounds] [look,look]
 // Looks: ",a" is today against the redesign; "a,a" should come out even.
 // A moment is written as for cost.ts: "3", "3:ascendant", "2:low".
+// CPU_SLOWDOWN=4 slows the page's processor that many times, like a weak phone's.
 import { openBlank, withPage } from "./browser";
 import { momentOf } from "./moment";
 import type { Race } from "./page/race";
 
 const [, , bosses, moments = "1,2,3", rounds = "3", looks = ",a"] =
   process.argv;
+const slowdown = Number(process.env.CPU_SLOWDOWN ?? 1);
 const middle = (values: number[]) =>
   [...values].sort((a, b) => a - b)[values.length >> 1];
 
@@ -18,6 +20,10 @@ for (const boss of bosses.split(","))
     for (let round = 0; round < Number(rounds); round++)
       await withPage({ width: 1688, height: 780 }, async (page) => {
         await openBlank(page);
+        if (slowdown > 1)
+          await (
+            await page.context().newCDPSession(page)
+          ).send("Emulation.setCPUThrottlingRate", { rate: slowdown });
         runs.push(
           await page.evaluate(
             async ({ root, boss, moment, looks }) => {

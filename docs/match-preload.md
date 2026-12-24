@@ -26,8 +26,9 @@ not hold a match for good), and for a minute at most
 | Effect sprites, the additive blend, surface marks | `create()` (`fxFor`, `prepareSurfaceTextures`)           | the same                                   |
 | **Each pet's picture and parts**                  | `PetFollower.load`, off the frame loop                   | `matchWarm`: `scene.petsReady`             |
 | **The match's music, decoded**                    | `audio.prepare(matchMusic(state))`                       | `matchWarm`: `audio.prepared`, 4 s at most |
+| **Every effect, played once**                     | `rehearsal/`, a slice a frame                            | `matchWarm`: `scene.effectsReady`          |
 
-The last two were added on 8 Dec 2026, with a third, all-fighter Skins,
+Pets and music were added on 8 Dec 2026, with a third, all-fighter Skins,
 that left the game with Colors (owner, 16 Dec 2026):
 
 - **All-fighter Skins** (removed 17 Dec 2026; a raid clear's colours:
@@ -60,6 +61,54 @@ that left the game with Colors (owner, 16 Dec 2026):
   a fight never opens quiet for a decode under way. Not waited for with
   the music off, or after a failed download or decode (that fight is
   quiet; asked for again from the hub).
+
+## Effects are rehearsed
+
+The first time an effect plays, the browser compiles its code, and what
+stands still in it is cut into triangles (`graphics-list/stills.ts`). On a
+slow phone the first cast of a move so took two to three times as long as
+the second. So every move of the match's champions is played once behind the
+loading screen, in the colours they fight in (`rehearsal/`, since 23
+Dec 2026):
+
+- `play-move.ts` plays one move through: wind-up, cast, shot, zone, breath,
+  what holds on, impact and hit, by the functions the battle draws them with,
+  in about twenty frames. A new move is played without being named here. Only
+  what `arena-scene.ts` draws by a function of its own while a move holds on
+  has a line in `HOLDS`.
+- `stand-in-scene.ts` is the scene it plays on: its own layers, clock, tweens,
+  events and camera, on no display list. Effects keep what they remember
+  under their scene, so it goes with the stand-in. An effect that asks a
+  scene for something new fails here by name: add it to the stand-in, never
+  hand it the real scene.
+- `effect-rehearsal.ts` decides who still has to play and gives each frame its
+  slice. It runs in the briefing, the countdown, between rounds (Roulette's
+  new champions) and in practice, never in a fight. Who has played needn't
+  again until the page is opened anew, at another graphics level either.
+- Pictures a move puts whole (`graphics-list/picture-sheet.ts`) are not left to
+  the rehearsal: who watches or comes back in the middle of a fight has none.
+  They are painted once a page and added to each battle's textures as their
+  champion comes into it, with its rig's art (`skill-fx/champion-pictures.ts`).
+
+It is unheard, takes no random number from the match, and a failed effect is
+logged and skipped: the match starts all the same.
+
+Measured 23 Dec in the cloud container with the CPU at a quarter: the
+loading screen of a free-for-all of four takes about 1 s longer (14.5 s
+without; twelve pairs, from 1.3 s less to 2.8 s more), 0.6 s of it the
+rehearsal's own script. A climb's thirteen take 1.1 to 1.9 s of script. In
+the fight, four champions casting all they have for ten seconds, the 95th
+percentile of a frame's script (each frame the better of two runs) goes from
+73 to 74 ms and from 59 to 54 on Low, from 81 to 72 and from 69 to 65 on
+High. Textures take the same memory; the drawings kept cut take 0.2 to
+0.9 MB more. What the fight still cuts is each cast's own (a storm's ice
+flowers, a bolt's burn, lava: their shapes come from the cast's id): 27 to
+90 ms in those ten seconds, 19 ms at most in one frame.
+
+`tests/unit/effect-rehearsal.test.ts` holds that every drawing of
+every champion is played and that nothing is left behind;
+`tests/visual/effect-rehearsal.spec.ts` the same in a real match, and that
+leaving one that still loads stops it.
 
 ## The court is painted across frames
 

@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { describe, expect, it, vi } from "vitest";
 import { commandDrawer } from "../../apps/client/src/graphics-list/draw-commands";
+import { roundCut } from "../../apps/client/src/graphics-list/round-cut";
 import {
   TransformMatrix,
   phaserLib,
@@ -84,6 +85,26 @@ const { convexPoints: convexPath } = await import("./convex-points");
 const { ellipsePoints, MOST_SCALE } =
   await import("../../apps/client/src/graphics-list/paths");
 const Phaser = (await import("phaser")).default as any;
+
+/** Phaser's own drawing call `name`, with the ones it calls itself. */
+function phasersOwn(name: string) {
+  const source = readFileSync(
+    "node_modules/phaser/src/gameobjects/graphics/Graphics.js",
+    "utf8",
+  );
+  return new Function(
+    "Commands",
+    `return { ${[
+      ...["beginPath", "closePath", "moveTo", "lineTo"],
+      ...["fillPath", "strokePath", name],
+    ]
+      .map(
+        (n) =>
+          source.match(new RegExp(`    ${n}: function[^]*?\\n    \\}`))![0],
+      )
+      .join(",")} }`,
+  )(COMMAND);
+}
 
 const pts = (xy: number[][]) => xy.map(([x, y]) => ({ x, y }));
 describe("the Graphics renderer copied from Phaser", () => {
@@ -402,7 +423,7 @@ describe("rendering", () => {
       0,
     );
 
-  it("fills a circle as a fan as large as the circle, sized to the screen", () => {
+  it("fills a circle as large as it is, in triangles sized to the screen", () => {
     // fillCircle(100, 100, 40): BEGIN_PATH, ARC, FILL_PATH.
     const circle = [1, 0, 100, 100, 40, 0, Math.PI * 2, 0, 0, 8];
     const small = draw(circle);
@@ -421,10 +442,9 @@ describe("rendering", () => {
   it("writes no triangle where a filled path comes back to its first point", () => {
     // A square, closed by a line to its first corner as fillPoints writes it.
     const square = [1, 5, 0, 0, 4, 10, 0, 4, 10, 10, 4, 0, 10, 4, 0, 0, 8];
-    expect(draw(square).tris).toEqual([
-      [0, 0, 10, 0, 10, 10],
-      [0, 0, 10, 10, 0, 10],
-    ]);
+    const { tris } = draw(square);
+    expect(tris).toHaveLength(2);
+    expect(area(tris)).toBe(100);
   });
 
   it("keeps a slice's centre and an arc's start and end exactly", () => {
@@ -453,24 +473,7 @@ describe("rendering", () => {
 
   it("writes the same commands as Phaser's fillPoints and strokePoints", () => {
     installGraphicsRenderer(Phaser);
-    const source = readFileSync(
-        "node_modules/phaser/src/gameobjects/graphics/Graphics.js",
-        "utf8",
-      ),
-      { fillPoints, strokePoints } = Phaser.GameObjects.Graphics.prototype;
-    const theirs = (name: string) =>
-      new Function(
-        "Commands",
-        `return { ${[
-          ...["beginPath", "closePath", "moveTo", "lineTo"],
-          ...["fillPath", "strokePath", name],
-        ]
-          .map(
-            (n) =>
-              source.match(new RegExp(`    ${n}: function[^]*?\\n    \\}`))![0],
-          )
-          .join(",")} }`,
-      )(COMMAND);
+    const { fillPoints, strokePoints } = Phaser.GameObjects.Graphics.prototype;
     const points = [
       { x: 1, y: 2 },
       { x: 3, y: 4 },
@@ -481,11 +484,30 @@ describe("rendering", () => {
       ["strokePoints", strokePoints],
     ] as const)
       for (const more of [[], [true], [false, true], [true, true, 2]]) {
-        const a = { commandBuffer: [] as number[], ...theirs(name) },
+        const a = { commandBuffer: [] as number[], ...phasersOwn(name) },
           b = { commandBuffer: [] as number[] };
         a[name](points, ...more);
         expect(ours.call(b, points, ...more)).toBe(b);
         expect(b.commandBuffer).toEqual(a.commandBuffer);
+      }
+  });
+
+  it("writes Phaser's arc and slice in numbers only", () => {
+    // One true or false in a layer's list, and every number written after it
+    // is an object of its own.
+    installGraphicsRenderer(Phaser);
+    const { arc, slice } = Phaser.GameObjects.Graphics.prototype;
+    for (const [name, ours] of [
+      ["arc", arc],
+      ["slice", slice],
+    ] as const)
+      for (const more of [[], [true], [false, 0.02], [true, 0.5]]) {
+        const a = { commandBuffer: [] as unknown[], ...phasersOwn(name) },
+          b = { commandBuffer: [] as unknown[] };
+        a[name](1, 2, 30, 0.5, 2.5, ...more);
+        expect(ours.call(b, 1, 2, 30, 0.5, 2.5, ...more)).toBe(b);
+        expect(b.commandBuffer).toEqual(a.commandBuffer.map(Number));
+        expect(b.commandBuffer.every((n) => typeof n === "number")).toBe(true);
       }
   });
 
@@ -535,14 +557,99 @@ describe("rendering", () => {
         y = 20 + 10 * Math.sin(a);
       return [x * 2.5 - y * 0.2 - 40, x * 0.3 + y * 2.4 + 12.5];
     };
-    const expected = [1, 2, 3, 4, 5].flatMap((i) =>
-      [0, i, i + 1].flatMap(corner),
-    );
+    const expected = Array.from(roundCut(7)).flatMap(corner);
     const f32 = (drawn.p as any).vertexViewF32,
       count = (drawn.p as any).vertexCount;
     expect(count).toBe(15);
     expected.forEach((v, i) =>
       expect(f32[Math.floor(i / 2) * 7 + (i % 2)]).toBeCloseTo(v, 3),
     );
+  });
+
+  it("strokes an ellipse as a ring that meets itself, as wide as asked", () => {
+    installGraphicsRenderer(Phaser);
+    const g = { commandBuffer: [COMMAND.LINE_STYLE, 6, 0xffffff, 1] };
+    Phaser.GameObjects.Graphics.prototype.strokeEllipse.call(
+      g,
+      10,
+      20,
+      200,
+      120,
+      24,
+    );
+    const drawn = phaserPipeline();
+    commandDrawer(phaserLib)(
+      g.commandBuffer,
+      drawn.p,
+      new TransformMatrix(1, 0, 0, 1, 0, 0),
+      1,
+    );
+    drawn.p.flush();
+    // What was flushed is kept as the buffer's bits.
+    const bits = drawn.flushed.flatMap((f) => [...f.vertices]),
+      f32 = new Float32Array(Uint32Array.from(bits).buffer);
+    // One quad a side, where a stroked path takes two.
+    expect(f32).toHaveLength(24 * 6 * 7);
+    const at = (v: number) => [f32[v * 7], f32[v * 7 + 1]],
+      side = (i: number) => {
+        const a = (i / 24) * Math.PI * 2;
+        return [10 + 100 * Math.cos(a), 20 + 60 * Math.sin(a)];
+      };
+    for (let i = 0; i < 24; i++) {
+      // Vertices 0 and 1 start a quad; 5 and 2 end it, where the next starts.
+      const [outer, inner, innerEnd, outerEnd] = [0, 1, 2, 5].map((v) =>
+          at(i * 6 + v),
+        ),
+        next = ((i + 1) % 24) * 6;
+      expect(outerEnd[0]).toBeCloseTo(at(next)[0], 3);
+      expect(outerEnd[1]).toBeCloseTo(at(next)[1], 3);
+      expect(innerEnd[0]).toBeCloseTo(at(next + 1)[0], 3);
+      expect(innerEnd[1]).toBeCloseTo(at(next + 1)[1], 3);
+      const [x0, y0] = side(i),
+        [x1, y1] = side(i + 1),
+        off = ([x, y]: number[]) =>
+          ((x1 - x0) * (y - y0) - (y1 - y0) * (x - x0)) /
+          Math.hypot(x1 - x0, y1 - y0);
+      for (const p of [outer, outerEnd]) expect(off(p)).toBeCloseTo(-3, 3);
+      for (const p of [inner, innerEnd]) expect(off(p)).toBeCloseTo(3, 3);
+    }
+  });
+
+  it("gives a small ellipse no more points than its size on this screen shows", () => {
+    installGraphicsRenderer(Phaser);
+    /** Triangles of a circle asked for with 32 points, `scale` px to a unit. */
+    const triangles = (radius: number, scale: number) => {
+      const g = { commandBuffer: [] as number[] },
+        drawn = phaserPipeline();
+      Phaser.GameObjects.Graphics.prototype.fillEllipse.call(
+        g,
+        0,
+        0,
+        radius * 2,
+        radius * 2,
+        32,
+      );
+      commandDrawer(phaserLib)(
+        g.commandBuffer,
+        drawn.p,
+        new TransformMatrix(scale, 0, 0, scale, 0, 0),
+        1,
+      );
+      drawn.p.flush();
+      return (
+        drawn.flushed.reduce((sum, f) => sum + f.vertices.length / 7, 0) / 3
+      );
+    };
+    for (const [radius, scale] of [
+      [2, 1.3],
+      [9, 1.3],
+      [9, 2.6],
+    ]) {
+      const n = triangles(radius, scale) + 2;
+      expect(n).toBe(arcSegments(radius * scale));
+      // Never a quarter of a pixel off the round it stands for.
+      expect(radius * scale * (1 - Math.cos(Math.PI / n))).toBeLessThan(0.251);
+    }
+    expect(triangles(30, 4) + 2, "never more than asked").toBe(32);
   });
 });

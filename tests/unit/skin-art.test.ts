@@ -17,6 +17,7 @@ import {
 import { PYRANDA_BASE } from "../../apps/client/src/champion-markings";
 import {
   artOrigins,
+  putAwayKey,
   rigAssets,
   skinSuffix,
 } from "../../apps/client/src/animation/assets";
@@ -307,7 +308,8 @@ describe("champion skin art", () => {
         a.x,
         a.y,
       ];
-      const own = rigAssets(s.champion);
+      const putAway = (a: { key: string }) => a.key.endsWith(putAwayKey(""));
+      const own = rigAssets(s.champion).filter((a) => !putAway(a));
       for (const stage of [1, 2, 3]) {
         // Light layers ride over their parts with the same crops (checked
         // in lume-layers.test.ts); the parts themselves must not change.
@@ -319,6 +321,13 @@ describe("champion skin art", () => {
               skinned.find((a) => a.key === l.key.replace(/~lume-.*$/, ""))!,
             ),
           );
+        // An arm without its mallet takes the arm's place while the big one
+        // swings, so it has the arm's crop. A costume that holds something
+        // else has none (held-mallet.test.ts).
+        for (const bareArm of skinned.filter(putAway))
+          expect(shape(bareArm), bareArm.key).toEqual(
+            shape(skinned.find((a) => putAwayKey(a.key) === bareArm.key)!),
+          );
         // Same pivots and placement. Each look crops a part to what it
         // draws (animation/rig-bounds.ts), so a costume's box can be wider
         // or narrower than the champion's own; the joint stays the same
@@ -327,8 +336,9 @@ describe("champion skin art", () => {
         // drawing too, where the bare one shares the right arm's.
         const drawn = (a: { key: string }) => a.key.split("~")[0];
         const bare = new Set(own.map(drawn));
-        const parts = skinned.filter((a) => bare.has(drawn(a)));
-        for (const a of skinned.filter((a) => !parts.includes(a)))
+        const worn = skinned.filter((a) => !putAway(a));
+        const parts = worn.filter((a) => bare.has(drawn(a)));
+        for (const a of worn.filter((a) => !parts.includes(a)))
           expect(drawn(a), a.key).toMatch(/-(down|up)-armL-raised$/);
         expect(parts.length, `${s.id} stage ${stage}`).toBe(own.length);
         parts.forEach((a, i) => {

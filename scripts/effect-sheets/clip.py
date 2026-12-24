@@ -2,13 +2,15 @@
 """Joins films of one effect (clips.spec.ts) into a before-and-after clip.
 
   clip.py OUT.mp4 --part "Light court,High=<old>,<new>" --part "Low=,<new>" \
-      --slow "Slow=<old>,<new>"
+      --slow "Slow=<old>,<new>@20-45"
 
 Each part plays its two films side by side at a phone's own size, with the
 game's sound of the newer one (audio.wav in its folder, from
-scripts/pvp-video/audio.spec.ts). --slow then plays a pair at a third of the
+scripts/skill-sfx/play-match.spec.ts). --slow then plays a pair at a third of the
 speed, closer and without sound (once for each time it is given); --close
-plays it closer at full speed. A part may name one film only. --insert 2.5 adds
+plays it closer at full speed. A part may name one film only: it plays as the
+newer one, alone across the whole page. "@20-45" at the end plays those frames
+alone, for one moment of a long film. --insert 2.5 adds
 that much closer a look, which follows the fighter, in each side's corner.
 """
 import argparse, json, subprocess, tempfile
@@ -17,6 +19,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 FPS = 30
 PANEL = (844, 700)  # one side, in the film's own pixels (a phone at 2x)
+GAP = 8  # between the two sides
+ALONE = (PANEL[0] * 2, PANEL[1])  # a film with nothing to stand beside
 INSERT = (660, 380)  # the closer look, in the panel's upper left
 EDGE = 3
 BAR = 56
@@ -44,16 +48,16 @@ def around(im, at, size, zoom, shift, low, over=False):
     return out if zoom == 1 else out.resize(size, Image.LANCZOS)
 
 
-def panel(film, i, zoom, shift, insert):
+def panel(film, i, zoom, shift, insert, size=PANEL):
     """Frame i of a film round its fighter, and closer in an insert above it."""
     frames = sorted((film / "frames").glob("*.png"))
     i = min(i, len(frames) - 1)
     im = Image.open(frames[i]).convert("RGB")
     at = json.loads((film / "places.json").read_text())[i]
     if not insert:
-        return around(im, at, PANEL, zoom, shift, 0.6)
+        return around(im, at, size, zoom, shift, 0.6)
     # Never under the insert, however high on the screen they stand.
-    out = around(im, at, PANEL, zoom, shift, 0.8, over=True)
+    out = around(im, at, size, zoom, shift, 0.8, over=True)
     ImageDraw.Draw(out).rectangle(
         (12 - EDGE, 12 - EDGE, 11 + INSERT[0] + EDGE, 11 + INSERT[1] + EDGE), CREAM
     )
@@ -62,20 +66,33 @@ def panel(film, i, zoom, shift, insert):
 
 
 def write(out_dir, n, films, i, title, zoom, shift, insert):
-    page = Image.new("RGB", (PANEL[0] * 2 + 8, PANEL[1] + BAR), INK)
+    page = Image.new("RGB", (PANEL[0] * 2 + GAP, PANEL[1] + BAR), INK)
     draw = ImageDraw.Draw(page)
-    for side, (film, word) in enumerate(zip(films, ("BEFORE", "AFTER"))):
-        x = side * (PANEL[0] + 8)
-        if film is None:
-            continue
-        page.paste(panel(film, i, zoom, shift, insert), (x, BAR))
-        draw.text((x + 16, 12), word, font=font(28), fill=(CREAM, GOLD)[side])
-        draw.text((x + PANEL[0] - 16, 16), title, font=font(22), fill=CREAM, anchor="ra")
+    before, after = films
+    sides = [(after, "AFTER", GOLD, GAP // 2, ALONE)]
+    if before:
+        sides = [
+            (before, "BEFORE", CREAM, 0, PANEL),
+            (after, "AFTER", GOLD, PANEL[0] + GAP, PANEL),
+        ]
+    for film, word, colour, x, size in sides:
+        page.paste(panel(film, i, zoom, shift, insert, size), (x, BAR))
+        draw.text((x + 16, 12), word, font=font(28), fill=colour)
+        draw.text((x + size[0] - 16, 16), title, font=font(22), fill=CREAM, anchor="ra")
     page.save(out_dir / f"{n:05d}.png", compress_level=1)
 
 
 def films_of(text):
-    return [Path(p) if p else None for p in text.split(",")]
+    """(before, after); a film named alone is the newer one."""
+    films = [Path(p) if p else None for p in text.split(",")]
+    return films if len(films) > 1 else [None, *films]
+
+
+def stretch(text):
+    """("<films>", first, last) of "<films>@first-last"; last None: to the end."""
+    films, _, frames = text.partition("@")
+    first, _, last = (frames or "0-").partition("-")
+    return films, int(first), int(last) if last else None
 
 
 def main():
@@ -96,22 +113,23 @@ def main():
     with tempfile.TemporaryDirectory(dir=a.out.parent) as tmp:
         tmp = Path(tmp)
         for title, films, slow, zoom in parts:
+            films, first, last = stretch(films)
             films = films_of(films)
             newest = [f for f in films if f][-1]
-            length = len(list((newest / "frames").glob("*.png")))
+            length = len(list((newest / "frames").glob("*.png"))[first:last])
             if slow == zoom == 1 and (newest / "audio.wav").exists():
-                sounds.append((newest / "audio.wav", n / FPS, length / FPS))
+                sounds.append((newest / "audio.wav", n / FPS, first / FPS, length / FPS))
             for i in range(length * slow):
-                write(tmp, n, films, i // slow, title, zoom, shift, a.insert if slow == zoom == 1 else 0)
+                write(tmp, n, films, first + i // slow, title, zoom, shift, a.insert if slow == zoom == 1 else 0)
                 n += 1
         seconds = n / FPS
         cmd = ["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", str(tmp / "%05d.png")]
-        for wav, _, _ in sounds:
+        for wav, *_ in sounds:
             cmd += ["-i", str(wav)]
         if sounds:
             lanes = "".join(
-                f"[{k + 1}:a]atrim=0:{d:.3f},afade=t=out:st={d - 0.25:.3f}:d=0.25,adelay={round(s * 1000)}:all=1[a{k}];"
-                for k, (_, s, d) in enumerate(sounds)
+                f"[{k + 1}:a]atrim={at:.3f}:{at + d:.3f},asetpts=PTS-STARTPTS,afade=t=out:st={d - 0.25:.3f}:d=0.25,adelay={round(s * 1000)}:all=1[a{k}];"
+                for k, (_, s, at, d) in enumerate(sounds)
             )
             mix = "".join(f"[a{k}]" for k in range(len(sounds)))
             lanes += f"{mix}amix=inputs={len(sounds)}:normalize=0,apad[out]"
