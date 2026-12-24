@@ -77,3 +77,7 @@ The Wardrobe and the Shop on an iPad, main (c2547c10d) on the left and `claude/w
 - `shop-vi-es.webp`: the Shop's Skins tab and its bar at 1024x768, in Vietnamese and Spanish.
 - `shop-earn-coins.webp`: the Shop's bar at 1024x768 for an item the player can't afford yet.
 - `15-wardrobe-tablet/whole-words.webp`: the Wardrobe at 1024x768 in English and Spanish, main (32a1ed28c) and the follow-up that keeps each word whole (ea9943c53).
+
+## 16 Japanese tabs
+
+`16-japanese-tabs/tabs-and-more.webp`: the Shop's tabs in Japanese and Korean and the Wardrobe's "more in the Shop" tile, main (61685a603) beside the change (2cd51e7fd), from the visual harness.
