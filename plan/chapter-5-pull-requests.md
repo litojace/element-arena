@@ -63,6 +63,15 @@ PROMENADE_LAND }` and `trail-turns.ts` `c5: "c5-t8"`; a `c5` row in
      houses, and the one-second change as a clip.
 4. The comic, once chapter 2's is on main.
 
+The prizes, in `packages/shared/src/story/chapters/c5.ts`, only once #1669
+(sticker packs) and #1670 (frames, titles) are on main: the server refuses a
+prize whose row is missing (issue #320, comments 8034548666 and 8034767924).
+
+- 6-star chest: `stickerPackOf("c5").item`, as chapter 1's.
+- 12-star chest: `STORY_FRAMES.c5.id`.
+- The Keeper's first clear: the title `KEEPER_TITLES.c5.title`.
+- Each with chapter 5's `since`, the content version it comes in (5).
+
 Not picked: the two 120 Hz commits. Main is merged only after #1656.
 
 ## Settled by hand
