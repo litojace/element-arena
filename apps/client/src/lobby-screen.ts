@@ -497,6 +497,15 @@ export function lineup(count: number): ("fighter" | "invite" | 0 | 1 | 2)[] {
   if (count === 3) return [1, "fighter", 0, "invite"];
   return [1, "fighter", 0, 2];
 }
+/** The still fighter of a seat, in its friend's skin and look. */
+const seatArt = (member: LobbyPartyMember, seat: number) =>
+  fighterStageArt(
+    member.character,
+    `lobby-seat-${seat}`,
+    member.skin ?? null,
+    member.look ?? {},
+    LOBBY_FLOOR_Y,
+  );
 /**
  * A party seat: a friend's fighter in their saved skin and look (the same
  * live rig as yours, laid over still artwork), standing on a podium on the
@@ -520,7 +529,7 @@ export function slotMarkup(member: LobbyPartyMember | undefined, seat = 0) {
     : member.kickable && member.id
       ? `<button type="button" class="lobby-member-tap" data-lobby-member="${escape(member.id)}" aria-expanded="false" aria-label="${t("hub.seat.options", { name: escape(member.name) })}"></button><span class="lobby-seat-acts">${member.away ? "" : `<button type="button" class="lobby-promote" data-lobby-promote="${escape(member.id)}" aria-label="${t("hub.seat.promote.aria", { name: escape(member.name) })}"><b aria-hidden="true">♛</b>${t("hub.seat.promote")}</button>`}<button type="button" class="lobby-kick" data-lobby-kick="${escape(member.id)}" aria-label="${t("hub.seat.kick.aria", { name: escape(member.name) })}">${t("hub.seat.kick")}</button></span>`
       : "";
-  return `<figure class="lobby-member${member.you ? " is-you" : ""}${member.away ? " is-away" : ""}" style="--element:${hex(CHARACTERS[member.character].color)}" aria-label="${label}"><div class="lobby-member-art fighter-rig-stage" data-preview-champion="${member.character}" data-preview-item="${escape(skin?.skin ?? "")}" data-preview-stage="${skin?.stage ?? 1}" data-preview-look="${lookData(member.look)}" data-preview-action="idle"><span class="lobby-seat-pet" aria-hidden="true"></span>${fighterStageArt(member.character, `lobby-seat-${seat}`, skin, member.look ?? {}, LOBBY_FLOOR_Y)}</div><span class="lobby-podium" aria-hidden="true"></span>${tap}<figcaption>${member.leader ? hostCrown({ cls: "lobby-crown" }) : ""}${member.you ? t("hub.seat.you") : escape(member.name)}${member.away ? `<small class="lobby-away">· ${t("hub.seat.reconnecting")}</small>` : ""}${readyMark(member.ready)}</figcaption></figure>`;
+  return `<figure class="lobby-member${member.you ? " is-you" : ""}${member.away ? " is-away" : ""}" style="--element:${hex(CHARACTERS[member.character].color)}" aria-label="${label}"><div class="lobby-member-art fighter-rig-stage" data-preview-champion="${member.character}" data-preview-item="${escape(skin?.skin ?? "")}" data-preview-stage="${skin?.stage ?? 1}" data-preview-look="${lookData(member.look)}" data-preview-action="idle"><span class="lobby-seat-pet" aria-hidden="true"></span>${seatArt(member, seat)}</div><span class="lobby-podium" aria-hidden="true"></span>${tap}<figcaption>${member.leader ? hostCrown({ cls: "lobby-crown" }) : ""}${member.you ? t("hub.seat.you") : escape(member.name)}${member.away ? `<small class="lobby-away">· ${t("hub.seat.reconnecting")}</small>` : ""}${readyMark(member.ready)}</figcaption></figure>`;
 }
 /** A ready check's answer beside a seat's name: ✓, ✗ or … (waiting). */
 function readyMark(ready: boolean | null | undefined) {
@@ -587,6 +596,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   };
   /** Fighter + worn skin + stage now drawn on the stage. */
   let artKey: string | undefined;
+  /** Draws the centre's still fighter, for the graphics level as it is. */
+  let drawStill: (() => void) | undefined;
   /** The rank chip as drawn (rankChipKey). */
   let rankKey = "";
   // The selected fighter moves with the same live rig as the Fighters roster
@@ -603,6 +614,9 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   /** Each seat's pet (pets/lobby-pet.ts), beside the friend there. */
   const seatPets: (LobbyPetHandle | undefined)[] = [];
   const seatKeys: (string | undefined)[] = [];
+  /** Who sits there, from what the seat was drawn for. */
+  const seatMember = (seat: number) =>
+    JSON.parse(seatKeys[seat] ?? "null") as LobbyPartyMember | null;
   layer.innerHTML = `<div class="lobby-backdrop" aria-hidden="true"><div class="den-art" id="lobby-den"></div></div>
 <nav class="lobby-rail" aria-label="${t("hub.rail.aria")}">${RAIL.map(
     ([id, label, icon]) =>
@@ -740,7 +754,12 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       if (el.hidden || (!withInvite && el.id === "lobby-invite")) continue;
       const r = el.getBoundingClientRect();
       if (r.width)
-        at.set(el, { x: r.left + r.width / 2, y: r.bottom, h: r.height });
+        // Its middle, which the glide scales about.
+        at.set(el, {
+          x: r.left + r.width / 2,
+          y: r.top + r.height / 2,
+          h: r.height,
+        });
     }
     return at;
   };
@@ -1255,9 +1274,16 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       rig?.();
       rig = undefined;
       stillWhy = "Low graphics";
+      // The stills now wear what the rigs drew (art/still-cosmetics.ts).
+      drawStill?.();
       for (const [i, seat] of seatRigs.entries()) {
         seat?.();
         seatRigs[i] = undefined;
+        const member = seatMember(i);
+        const art = $(`lobby-slot-${i}`).querySelector(
+          ".lobby-member-art > svg",
+        );
+        if (member && art) art.outerHTML = seatArt(member, i);
       }
       return;
     }
@@ -1484,13 +1510,16 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
           POSTER_FIELD[character] ?? hex(fighter.color),
         );
         // On the Lobby's floor line, where every shadow lies (ground.ts).
-        art.innerHTML = fighterStageArt(
-          character,
-          "lobby",
-          host ? skin : undefined,
-          centreLook ?? {},
-          LOBBY_FLOOR_Y,
-        );
+        drawStill = () => {
+          art.innerHTML = fighterStageArt(
+            character,
+            "lobby",
+            host ? skin : undefined,
+            centreLook ?? {},
+            LOBBY_FLOOR_Y,
+          );
+        };
+        drawStill();
         art.dataset.previewChampion = character;
         art.dataset.previewItem = skin?.skin ?? "";
         art.dataset.previewStage = String(skin?.stage ?? 1);
@@ -1518,12 +1547,19 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
           rig.prepare(neighbours);
         } else mountRig();
       }
-      // The party changed size: everyone glides to their new place.
+      // The party changed size, or the middle's aura came or went (it lifts
+      // the stage clear of the name plate: themes/poster/lobby.css): everyone
+      // glides to their new place.
       const count = 1 + Math.min(3, view.party.length);
+      const resized = count !== stageCount;
+      const row = layer.querySelector<HTMLElement>(".lobby-party")!;
+      const aura = !!centreLook?.aura;
+      const lifts = aura !== row.classList.contains("has-aura");
       const before =
-        stageCount && count !== stageCount && uiMotion() && !options.reduced
-          ? standing()
+        stageCount && (resized || lifts) && uiMotion() && !options.reduced
+          ? standing(!resized)
           : undefined;
+      row.classList.toggle("has-aura", aura);
       // Only a seat whose friend (or look) changed is drawn again.
       for (let i = 0; i < 3; i++) {
         const member = view.party[i];
@@ -1549,7 +1585,6 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       // With friends the row makes room for each pet: a little more of it
       // on the left of everyone who has one (themes/poster/lobby-pet.css).
       const pets = (pet.shown ? 1 : 0) + seatPets.filter(Boolean).length;
-      const row = layer.querySelector<HTMLElement>(".lobby-party")!;
       row.classList.toggle("has-pet", pets > 0);
       row.style.setProperty("--pets", String(pets));
       // Graphics may have changed since (Auto settling on Low elsewhere).
@@ -1568,7 +1603,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       // One line (lineup()): you alone in the middle with the invite beside
       // you; with friends, everyone the same size, the invite at the open
       // end until the party is full. Friends can also invite from Friends.
-      if (count !== stageCount) {
+      if (resized) {
         const at = places();
         const order = lineup(count);
         for (const [name, el] of Object.entries(at)) {
@@ -1578,8 +1613,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
           el.hidden = i < 0;
           el.style.order = i < 0 ? "" : String(i);
         }
-        layer.querySelector<HTMLElement>(".lobby-party")!.dataset.count =
-          String(count);
+        row.dataset.count = String(count);
         // The rail folds while friends share the stage (and
         // while your party waits in Rooms: below).
         layer.classList.toggle("is-folded", count > 1 || !!view.partyListed);
@@ -1589,8 +1623,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         stageCount = count;
         // The camera dollies with the glide, measured before it starts.
         aimCamera();
-        if (before) glide(before);
       }
+      if (before) glide(before);
       // In a party the nameplate folds away: the crown and name stand under
       // the middle fighter, as each friend's name stands under theirs.
       setInner(

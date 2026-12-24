@@ -19,13 +19,29 @@ export interface Stage {
   x: number;
   floor: number;
   u: number;
+  /** The fighter's own scale, whatever size the scene is drawn at. */
+  sc: number;
   at: (p: Pt) => Pt;
 }
 export function stageAt(x: number, y: number, sc: number, size = 1): Stage {
   const floor = y + WORLD_ART.fighterFeet * sc,
     u = sc * size;
-  return { x, floor, u, at: (p) => ({ x: x + p.x * u, y: floor + p.y * u }) };
+  return {
+    x,
+    floor,
+    u,
+    sc,
+    at: (p) => ({ x: x + p.x * u, y: floor + p.y * u }),
+  };
 }
+
+/** A thing's own space: turned by `a` (clockwise), its middle at `o`. */
+export const turned =
+  (o: Pt, a: number, size = 1) =>
+  (x: number, y: number): Pt => ({
+    x: o.x + (x * Math.cos(a) - y * Math.sin(a)) * size,
+    y: o.y + (x * Math.sin(a) + y * Math.cos(a)) * size,
+  });
 
 /** A point `k` (0 to 1) of the way along the smooth line through `line`. */
 export function curveAt(line: Pt[], k: number): Pt {
@@ -189,6 +205,20 @@ export const disc = (g: G, x: number, y: number, r: number) =>
     r * 2,
     Math.round(Math.min(30, 7 + 0.9 * Math.abs(r))),
   );
+
+/** Points along an ellipse round `c`, from angle `a0` to `a1`. */
+export const arc = (
+  c: Pt,
+  w: number,
+  h: number,
+  a0: number,
+  a1: number,
+  n = 10,
+): Pt[] =>
+  Array.from({ length: n + 1 }, (_, i) => {
+    const a = a0 + ((a1 - a0) * i) / n;
+    return { x: c.x + Math.cos(a) * w, y: c.y + Math.sin(a) * h };
+  });
 
 /** The part of a closed shape above the level line at `y` on the screen. */
 export function above(pts: Pt[], y: number): Pt[] {

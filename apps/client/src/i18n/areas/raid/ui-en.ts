@@ -43,8 +43,6 @@ export const raidUi = {
   "raid.hall.rewardTotal": "{earned}/{total} rewards",
   "raid.hall.filters": "Filter bosses",
   "raid.hall.loading": "Loading your raid records…",
-  "raid.hall.problem":
-    "{problem} Raids are still playable; saved rewards need the database update (migrations 007–009) and server storage configuration.",
   "raid.hall.login": "Log in to keep your clears and rewards.",
   "raid.hall.bosses": "Bosses",
   "raid.hall.emptyTitle": "You cleared every boss here!",
@@ -120,7 +118,7 @@ export const raidUi = {
   "raid.preview.titleWhat": "A title to wear under your name",
   "raid.preview.how": "How to earn",
   "raid.preview.where": "Where to wear it",
-  "raid.preview.whereTitle": "Your Profile, once earned",
+  "raid.preview.whereTitle": "Your player card, once earned",
   "raid.preview.whereLook": "The Wardrobe, on every fighter, once earned",
   "raid.preview.earned": "Earned",
   "raid.preview.notYet": "Not earned yet",
@@ -217,9 +215,9 @@ export const raidUi = {
   "raid.how.tidewyrm.3.cue.solo": "Stay above the rising water.",
   "raid.how.tidewyrm.3.cue.team": "No more than two raiders on one island.",
   "raid.how.tidewyrm.avoid.solo":
-    "Jump over waves. Trapped in a bubble? Keep tapping basic attack to escape.",
+    "Jump low waves. For high ones, get on an island. Trapped in a bubble? Keep tapping basic attack to escape.",
   "raid.how.tidewyrm.avoid.team":
-    "Jump over waves. Hit a trapped teammate's bubble three times to free them.",
+    "Jump low waves. For high ones, get on an island. Hit a trapped teammate's bubble three times to free them.",
   "raid.how.gloomshade.goal":
     "Keep the lanterns lit so you can find and hit the real boss.",
   "raid.how.gloomshade.1": "Light a dark lantern",
@@ -271,7 +269,7 @@ export const raidUi = {
     "Build a chain: skylight → you → mirrors → heart.",
   "raid.how.prismatail.3": "Attack when the shield opens",
   "raid.how.prismatail.3.action":
-    "Use your strongest skills as soon as HEART OPEN appears.",
+    "Use your strongest skills as soon as HEART EXPOSED appears.",
   "raid.how.prismatail.3.cue": "Reconnect the light when the shield returns.",
   "raid.how.prismatail.avoid":
     "Fan: leave the wedge matching the crest's color and dot count. Glare: hold Look away until the flash ends.",
@@ -334,7 +332,7 @@ export const raidUi = {
   "raid.art.nextPost": "NEXT POST",
   "raid.art.turnMirror": "USE TURN MIRROR",
   "raid.art.glare": "TURN AWAY FROM GLARE",
-  "raid.art.standInside": "STAND INSIDE · 1.5s",
+  "raid.art.standInside": "STAND INSIDE · {s}s",
   "raid.art.allLit": "ALL THREE LIT → GROUNDED",
   "raid.art.spread": "SPREAD BEFORE IT BURSTS",
   "raid.art.twoBars": "TWO SEPARATE HEALTH BARS",
@@ -621,7 +619,7 @@ export const raidUi = {
   "raid.buff.fireproof.unit": "brazier speed",
   "raid.buff.fireproof.trigger": "Resist fire · light braziers faster",
   "raid.buff.fireproof.second": "ground dmg",
-  "raid.buff.polished.unit": "relay range (px)",
+  "raid.buff.polished.unit": "relay range",
   "raid.buff.polished.trigger": "Carry sunlight without burning",
   "raid.buff.lucid.value": "1st",
   "raid.buff.lucid.unit": "rune revealed",

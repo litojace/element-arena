@@ -10,7 +10,6 @@ import {
   SPREAD_STEP,
   type Spread,
 } from "../../apps/client/src/skins/effect-spread";
-import { rigEntrance } from "../../apps/client/src/skins/rig-piece-fx";
 import {
   drawAnyParticle,
   stepParticle,
@@ -91,8 +90,7 @@ function play(slot: EffectSlot, id: string) {
     random = true;
     particles.push({ ...p, age: 0 });
   };
-  if (slot === "entrance" && !rigEntrance(emit, id, 0, 0, scale))
-    playCollectionEntrance(emit, id, 0, 0, scale);
+  if (slot === "entrance") playCollectionEntrance(emit, id, 0, 0, scale);
   for (let frame = 0; frame * FRAME < seconds + AFTER; frame++) {
     const t = frame * FRAME,
       r = outlineRecorder(FAINTEST),

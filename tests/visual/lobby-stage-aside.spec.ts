@@ -11,7 +11,7 @@ import { openLobby, snap } from "./helpers";
 // (lobby/speech-bubble.ts).
 const PHONE = { width: 667, height: 375 };
 const WIDE = "borealis-entrance",
-  SMALL = "retro-entrance";
+  SMALL = "smoke-entrance";
 
 async function lobbyWearing(
   browser: Browser,

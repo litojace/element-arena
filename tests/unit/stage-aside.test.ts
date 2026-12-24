@@ -5,7 +5,7 @@ import { WORLD_ART } from "../../packages/shared/src/world-art";
 import { fakeClassList } from "../helpers/class-list";
 
 const WIDE = "borealis-entrance",
-  SMALL = "retro-entrance",
+  SMALL = "smoke-entrance",
   // A 667 px phone: the menu ends at 120 px, a unit is 2 px, and INVITE's
   // word stands from 465 to 509 px, 10 px over the floor.
   AT = { x: 333, y: 237, unit: 2 },
@@ -193,7 +193,7 @@ describe("INVITE", () => {
 
   it("stays for a scene that only brushes its word", () => {
     const { play, aside } = mount();
-    play("lightning-strike");
+    play("sunburst");
     vi.advanceTimersByTime(700);
     expect(aside("invite")).toBe(false);
   });
