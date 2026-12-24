@@ -507,9 +507,12 @@ export async function checkEveryPage(
     expect(await pageProblems(page, size), `${name} ${id}`).toEqual([]);
     await expectMarksWhole(page, `${name}-${id}`);
     if (info) await snap(page, info, `${name}-${id}`);
-    expect(await bubbleProblemsAtOtherWidths(page), `${name} ${id}`).toEqual(
-      [],
-    );
+    // (On a desktop a bubble has room to spare, and there this would take
+    // CI 2.5 to 4.5 s a page.)
+    if (size.phone)
+      expect(await bubbleProblemsAtOtherWidths(page), `${name} ${id}`).toEqual(
+        [],
+      );
     // Its cast plays live: a panel whose rigs can't start keeps its stills,
     // and only the page's console says so.
     await expect(

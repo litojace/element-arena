@@ -11,7 +11,9 @@ import {
  * shape's edge its own way: CI's (141) paints the same drawing up to 9
  * levels off, 38 of its 7.1 million numbers more than 4 (measured 24 Dec
  * 2026, the same in memory and on the GPU). A drawing that changed is far
- * off, or a little off in many places.
+ * off, or a little off in many places. Tried on Cragmuff's, each fails here:
+ * a thin line drawn 0.2 px thinner (1 number in 7,000 past 4), and one stone
+ * tone 6 levels redder (1 in 600).
  */
 const EDGE = { furthest: 16, over: 4, share: 1 / 50_000 };
 
