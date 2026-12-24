@@ -66,7 +66,7 @@ export {
 } from "./ultimate-fx/mountain-wake";
 export { drawLetGo } from "./ultimate-fx/held";
 export { drawLasting } from "./skill-fx";
-export { noteFlight } from "./fx-bits/flight";
+export { noteFlight, noteUnseenFlight } from "./fx-bits/flight";
 export { holdPin } from "./skill-fx/halcyra/pinning-quill";
 export { holdSunlink } from "./ultimate-fx/sunlink";
 export { drawPreview, previewShape } from "./skill-preview";

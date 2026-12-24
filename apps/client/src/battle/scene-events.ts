@@ -48,6 +48,7 @@ import { roundOutcome } from "./round-outcome";
 import { fightMoment } from "../perf/fight-moments";
 import { kit } from "../phaser-runtime";
 import { legendCast, legendHit } from "./legend-fx";
+import { playToldLanding } from "./landings";
 import { eventMove } from "./owned-moves";
 import { pushCamera } from "./camera-push";
 import { myId, reducedMotion, state } from "../app/app-state";
@@ -324,7 +325,7 @@ export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
       impacts.confirm(event.abilityId, event.x, event.y, performance.now())
     )
   )
-    kit.playImpact(this, ability, event.x, event.y, event.color, reducedMotion);
+    playToldLanding(this, ability, event, reducedMotion);
   if (event.kind === "hit" && event.target) this.feelHit(event);
   this.surfaceEffect(event);
   if (event.kind === "hit")
