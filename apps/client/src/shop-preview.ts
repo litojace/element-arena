@@ -83,6 +83,11 @@ export interface ShopPreviewHandle {
    * px), from the last frame; undefined before the rig is drawn.
    */
   inkTop(): number | undefined;
+  /**
+   * Where the fighter's rig stands on the screen and how big one of its
+   * units is there (px), measured now; undefined before the rig is drawn.
+   */
+  stagePoint(): { x: number; y: number; unit: number } | undefined;
   /** Frame measurements for the frame-rate line (perf-hud.ts). */
   perf(): PreviewPerfStats & {
     /** Why it shows still artwork ("" while it draws). */
@@ -1180,6 +1185,20 @@ export function mountShopPreview(
           // A canvas that can't be read: the caller's fallback.
         }
         return undefined;
+      },
+      stagePoint() {
+        const canvas = game?.canvas;
+        if (!canvas || !ready || disposed) return undefined;
+        const box = canvas.getBoundingClientRect(),
+          { zoom, centerY } = camera(),
+          px = (box.width / framing.width) * zoom;
+        if (!px) return undefined;
+        // The camera looks at the framing's own centre (PreviewScene.update).
+        return {
+          x: box.left + box.width / 2,
+          y: box.top + box.height / 2 + (framing.y - centerY) * px,
+          unit: framing.scale * px,
+        };
       },
       perf() {
         measure ??= new PreviewPerf();
