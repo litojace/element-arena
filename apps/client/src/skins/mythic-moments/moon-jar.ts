@@ -19,11 +19,17 @@ import {
 } from "./porcelain";
 import type { MythicScene } from "./scene";
 
-/** The jar, tall enough for every champion, and its half width at height `v`. */
-const TALL = 102;
+/** The jar, tall enough for every champion: a round belly, a short neck and
+ *  a lip. `halfAt`: its half width at height `v`. */
+const TALL = 102,
+  BELLY = 88;
 const halfAt = (v: number) =>
-  14 + 30 * Math.sin(Math.PI * Math.min(1, 0.1 + (v / TALL) * 0.86)) ** 0.8;
-const ROWS = 5,
+  v < BELLY
+    ? 45 * Math.sqrt(1 - ((v - 44) / 49) ** 2)
+    : 19 + 4 * smoothstep(BELLY + 4, TALL, v);
+/** Heights of the breaks. */
+const LEVELS = [0, 20, 42, 65, BELLY, TALL];
+const ROWS = LEVELS.length - 1,
   COLS = 4;
 /** How much shade lies on each column: the light comes from the left. */
 const SHADE = [0, 0.15, 0.4, 0.95];
@@ -31,7 +37,7 @@ const SHADE = [0, 0.15, 0.4, 0.95];
 /** A corner of the breaks, `x` -1 to 1 round it, `y` up it. */
 const corner = (r: number, c: number): Pt => ({
   x: (c / COLS) * 2 - 1 + (c % COLS ? 0.3 * (hash(r * 9 + c) - 0.5) : 0),
-  y: (r / ROWS) * TALL + (r % ROWS ? 10 * (hash(r * 4 + c + 3) - 0.5) : 0),
+  y: LEVELS[r] + (r % ROWS && r < 4 ? 10 * (hash(r * 4 + c + 3) - 0.5) : 0),
 });
 /** A break between two corners, bent round the jar's belly. */
 const along = (a: Pt, b: Pt): Pt[] =>
@@ -116,10 +122,10 @@ function mouth(g: G, s: Stage, tone: GoldTone) {
       g
         .fillStyle(color, a)
         .fillEllipse(c.x, c.y + dy * s.u, w * s.u, h * s.u, 28);
-  oval(PORCELAIN.giltDark, 56, 13);
-  oval(PORCELAIN.gilt, 53, 10);
-  oval(PORCELAIN.ink, 45, 6.4, 0.6);
-  oval(tone.light, 34, 3.6, 1.6, 0.6);
+  oval(PORCELAIN.giltDark, 51, 12);
+  oval(PORCELAIN.gilt, 48, 9);
+  oval(PORCELAIN.ink, 40, 5.6, 0.6);
+  oval(tone.light, 30, 3.2, 1.6, 0.6);
 }
 /** Two painted bands round its shoulder. */
 function bands(g: G, s: Stage, a: number, tone: GoldTone) {
