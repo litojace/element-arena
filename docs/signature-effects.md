@@ -125,6 +125,8 @@ only, so it still takes taps and is still read out (owner, 22 Dec;
 `lobby/stage-aside.ts`, `themes/poster/lobby-stage-aside.css`). A touch, the
 pointer or the keyboard on it brings it back at once. Only a move your own
 tap started does this, never a friend's arrival.
+A brush against INVITE's word, light on the floor under it, or a touch no
+longer than the fade out is no reason to go: it would only blink.
 
 How far each scene reaches, to each side, at three heights, every tenth of a
 second, is measured from the drawings, so no frame reads the canvas or the
