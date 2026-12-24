@@ -211,12 +211,21 @@ export const storyFinale = {
     "Took you long enough. I'll wait. …I'm good at it now.",
   // The last page.
   "story.finale.itsManners": "It's manners.",
+  // The stages' names.
+  "story.name.finale-t1": "The Hunt",
+  "story.name.finale-t2": "Down",
+  "story.name.finale-t3": "Shh",
+  "story.name.finale-t4": "The Octave",
+  "story.name.finale-t5": "First Tussle",
   // Why each fight happens (story/stage-why.ts).
   "story.why.finale-t1": "You sneaked. Loudly. Seven Echoes would like a word.",
   "story.why.finale-t2": "Two very old Echoes are guarding the way down.",
   "story.why.finale-t3": "It's small and it's scared. Stand in front of it.",
   "story.why.finale-t4": "Seven notes, one gap. Show it where it goes.",
   "story.why.finale-t5": "It's new. You know what to do.",
+  // What to do there, in place of "Beat every Echo!" (stage-win.ts).
+  "story.win.finale-t4": "Play all seven notes!",
+  "story.win.finale-t5": "Say hello!",
   // The Notebook's "So far", once the finale is finished.
   "story.sofar.finale.one":
     "We hunted the wrong note. It was a baby, holding its breath.",

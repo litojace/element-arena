@@ -195,6 +195,10 @@ const CASES: [StarGoal, Partial<StoryFightFacts>, Partial<StoryFightFacts>][] =
       { escortLowest: 0.51 },
       { escortLowest: 0.5 },
     ],
+    [{ kind: "no-note-missed" }, { notesMissed: 0 }, { notesMissed: 1 }],
+    [{ kind: "bump-back", seconds: 0.5 }, { bumpBack: 0.5 }, { bumpBack: 0.6 }],
+    [{ kind: "bump-back", seconds: 0.5 }, { bumpBack: 0 }, { bumpBack: null }],
+    [{ kind: "lands-under", seconds: 45 }, { seconds: 45 }, { seconds: 46 }],
   ];
 
 describe("story star goals", () => {

@@ -212,6 +212,11 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.goodAtWaiting":
     "Cuánto tardas. Yo te espero. …Ahora se me da bien.",
   "story.finale.itsManners": "Es de buena educación.",
+  "story.name.finale-t1": "La cacería",
+  "story.name.finale-t2": "Hacia abajo",
+  "story.name.finale-t3": "Shh",
+  "story.name.finale-t4": "La octava",
+  "story.name.finale-t5": "El primer amistoso",
   "story.why.finale-t1":
     "Ibas de puntitas. Con mucho ruido. Siete Ecos quieren hablarte.",
   "story.why.finale-t2": "Dos Ecos muy antiguos cuidan el camino hacia abajo.",
@@ -219,6 +224,8 @@ const lines: Lines<typeof storyFinale> = {
     "Es chiquito y tiene miedo. Ponte delante para protegerlo.",
   "story.why.finale-t4": "Siete notas y un hueco. Muéstrale cuál es su lugar.",
   "story.why.finale-t5": "Es una cara nueva. Ya sabes qué hacer.",
+  "story.win.finale-t4": "¡Que suenen las siete notas!",
+  "story.win.finale-t5": "¡Saluda!",
   "story.sofar.finale.one":
     "Buscábamos la nota equivocada. Era un bebé que aguantaba la respiración.",
   "story.sofar.finale.two":

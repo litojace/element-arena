@@ -475,6 +475,13 @@
 :root[data-ui="poster"] .wm-line.is-dim {
   color: var(--head-dim);
 }
+/* What a stop keeps to itself: its question mark beside the word. */
+:root[data-ui="poster"] .wm-line.wm-secret {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--paper);
+}
 :root[data-ui="poster"] .wm-locked-line {
   display: flex;
   align-items: flex-start;

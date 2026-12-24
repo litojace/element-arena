@@ -1,11 +1,4 @@
 /** Every story comic, by id (each chapter's data in chapters/). */
-import { FINALE_BUMP } from "./chapters/finale-bump";
-import { FINALE_EVENING } from "./chapters/finale-evening";
-import { FINALE_OPENING } from "./chapters/finale-opening";
-import { FINALE_REVEAL } from "./chapters/finale-reveal";
-import { FINALE_SEED } from "./chapters/finale-seed";
-import { FINALE_SHY } from "./chapters/finale-shy";
-import { FINALE_TUNNEL } from "./chapters/finale-tunnel";
 import type { MessageKey } from "../../i18n";
 import type { Comic } from "./comic-types";
 import { CHAPTER_1_OPENING } from "./chapters/chapter-1-opening";
@@ -112,6 +105,13 @@ import { CHAPTER_5_POND } from "./chapters/chapter-5-pond";
 import { CHAPTER_5_ATRIUM } from "./chapters/chapter-5-atrium";
 import { CHAPTER_5_COURT } from "./chapters/chapter-5-court";
 import { CHAPTER_5_SHADE } from "./chapters/chapter-5-shade";
+import { FINALE_OPENING } from "./chapters/finale-opening";
+import { FINALE_TUNNEL } from "./chapters/finale-tunnel";
+import { FINALE_REVEAL } from "./chapters/finale-reveal";
+import { FINALE_SEED } from "./chapters/finale-seed";
+import { FINALE_SHY } from "./chapters/finale-shy";
+import { FINALE_BUMP } from "./chapters/finale-bump";
+import { FINALE_EVENING } from "./chapters/finale-evening";
 
 export const COMICS: readonly Comic[] = [
   CHAPTER_1_OPENING,
@@ -214,13 +214,13 @@ export const COMICS: readonly Comic[] = [
   CHAPTER_7_RING,
   CHAPTER_7_ANSWER,
   CHAPTER_7_LAST_NOTE,
-  FINALE_BUMP,
-  FINALE_EVENING,
   FINALE_OPENING,
+  FINALE_TUNNEL,
   FINALE_REVEAL,
   FINALE_SEED,
   FINALE_SHY,
-  FINALE_TUNNEL,
+  FINALE_BUMP,
+  FINALE_EVENING,
 ];
 
 export const comicById = (id: string) => COMICS.find((c) => c.id === id);

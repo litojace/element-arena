@@ -138,7 +138,12 @@ With Reduce motion the view cross-fades to the whole hall at 0.6 s
 `story-shot.test.ts` holds the two together. Opened out of the fight, the page
 opens on the note, not on the touch (`opensAt`): it leaves out "bonk.", which
 the fight has lettered (`ComicSound.carried`), and the note's sound, which is
-still ringing. Opened from the map it has both, in order: at the touch only
+still ringing. The page is made behind the stage's loading screen
+(`story/finale/last-page.ts`, asked by `matchWarm`) and goes with its room if
+it is never opened. Read to its end, that evening follows, and the results
+wait for both; skipped, the results come at once and the evening opens on the
+map. Like every comic it opens by itself only once: played again, the note
+goes to the results. Opened from the map it has both, in order: at the touch only
 "bonk." and its knock; 0.65 s held; then the note, DO!, the first ring and the
 coat on the same frame.
 
@@ -153,6 +158,19 @@ coat on the same frame.
 - **A thrown shadow** (`story/comic/panel-shades.ts`) starts under the feet,
   darkest there, and leans away from the place's lamp. A pose whose feet
   are not under its middle says so with `shade.aside`.
+
+## A secret until the reveal
+
+Nothing on the map says what hides under the Coliseum before the player has
+met it. The reveal comic says `reveals: true` (`comic-types.ts`), and every
+stop after it on the trail then carries `toldBy`, the comic to read first
+(`world-model.ts`, `keepSecrets`), until that comic is read on this device or
+a stage past it is won. Such a stop's card has its number and "A secret", as
+the sticker pack keeps its own (`secret-packs.ts`, which waits for the end),
+and once the stop is open, the comic to read instead of Play. A new screen
+that names a stage reads `toldBy` too.
+`tests/unit/story-finale-secret.test.ts` walks every page a player can open
+before then, in six languages.
 
 ## The opening by lamplight
 

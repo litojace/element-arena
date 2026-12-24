@@ -217,12 +217,19 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.goodAtWaiting":
     "Bạn lâu quá đó. Để mình chờ. …Giờ mình chờ giỏi rồi.",
   "story.finale.itsManners": "Phép lịch sự mà.",
+  "story.name.finale-t1": "Cuộc Săn",
+  "story.name.finale-t2": "Đi Xuống",
+  "story.name.finale-t3": "Suỵt",
+  "story.name.finale-t4": "Quãng Tám",
+  "story.name.finale-t5": "Trận Giao Lưu Đầu Tiên",
   "story.why.finale-t1":
     "Bạn đi rón rén. Mà ồn quá. Bảy Echo muốn nói chuyện với bạn.",
   "story.why.finale-t2": "Hai Echo già lắm rồi, đang canh lối đi xuống.",
   "story.why.finale-t3": "Bé nhỏ xíu, và đang sợ. Đứng ra che cho bé đi.",
   "story.why.finale-t4": "Bảy nốt, một chỗ trống. Chỉ cho bé biết chỗ của bé.",
   "story.why.finale-t5": "Bé mới tới. Bạn biết phải làm gì rồi.",
+  "story.win.finale-t4": "Ngân đủ bảy nốt!",
+  "story.win.finale-t5": "Chào bé đi!",
   "story.sofar.finale.one":
     "Tụi mình đi săn nốt sai. Hóa ra đó là một em bé đang nín thở.",
   "story.sofar.finale.two":

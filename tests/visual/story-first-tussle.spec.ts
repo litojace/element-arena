@@ -190,3 +190,85 @@ for (const reducedMotion of ["no-preference", "reduce"] as const)
       expect(errors).toEqual([]);
     });
   });
+
+/*
+ * What follows: the pages, that evening, and only then the results (finale.md,
+ * "Panel 22"). Skipped, the results come straight after; played again, the
+ * note goes to them itself.
+ */
+test.describe("after the note", () => {
+  test.use({
+    viewport: { width: 844, height: 390 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  const PHONE = { ...SIZES[0], width: 844, height: 390 } as never;
+  const comic = (page: Page) => page.locator(".story-comic");
+  const sheet = (page: Page) => page.locator(".story-sheet");
+  /** Bump back, and let the room run to its end. */
+  async function bumpBack(page: Page) {
+    await runTo(page, "bonk", 0.6);
+    await playLive(page);
+    await page.locator(".touch-buttons button.touch-ultimate").tap();
+  }
+  const finished = (page: Page) =>
+    expect
+      .poll(() =>
+        page.evaluate(() => (window as any).__floor.arena.phase as string),
+      )
+      .toBe("finished");
+  const read = (page: Page) =>
+    page.evaluate(() =>
+      JSON.parse(localStorage.getItem("ea-story-comics-read") ?? "[]"),
+    );
+
+  test("the results wait for the last page read", async ({ page }) => {
+    const errors = await openTussle(page, PHONE, true);
+    await bumpBack(page);
+    await expect(comic(page)).toHaveAttribute("data-page", "note");
+    await finished(page);
+    await page.waitForTimeout(1500);
+    await expect(sheet(page)).toHaveCount(0);
+    // To its last page, and on into the evening.
+    const steps = async (until: () => Promise<boolean>) => {
+      for (let i = 0; i < 80 && !(await until()); i++) {
+        const reply = page.locator(".sc-replies:not([hidden]) .sc-reply");
+        if (await reply.count()) await reply.first().click();
+        else await page.keyboard.press("ArrowRight");
+        await page.waitForTimeout(60);
+      }
+    };
+    const evening = () =>
+      page.locator('.story-comic[data-page="eight-jets"]').isVisible();
+    await steps(async () => (await read(page)).includes("c8.bump"));
+    await expect.poll(evening, { timeout: 60_000 }).toBe(true);
+    await expect(sheet(page)).toHaveCount(0);
+    await steps(async () => (await read(page)).includes("c8.evening"));
+    await expect(sheet(page)).toBeVisible();
+    await expect(comic(page)).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test("skipped, they come at once, and the evening waits on the map", async ({
+    page,
+  }) => {
+    const errors = await openTussle(page, PHONE, true);
+    await bumpBack(page);
+    await expect(comic(page)).toBeVisible();
+    await expect(page.locator(".touch-light")).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(comic(page)).toHaveCount(0);
+    await finished(page);
+    await expect(sheet(page)).toBeVisible();
+    expect(await read(page)).toEqual(["c8.bump"]);
+    expect(errors).toEqual([]);
+  });
+
+  test("played again, the note goes to them itself", async ({ page }) => {
+    await openTussle(page, PHONE);
+    await bumpBack(page);
+    await finished(page);
+    await expect(sheet(page)).toBeVisible();
+    await expect(comic(page)).toHaveCount(0);
+  });
+});

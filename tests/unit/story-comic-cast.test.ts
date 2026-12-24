@@ -31,13 +31,12 @@ import {
   CHAMPION_SKIN_BY_ID,
 } from "../../packages/shared/src/shop";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
-import { FINALE_COMICS } from "../helpers/finale-comics";
 import type { Guest } from "../../apps/client/src/story/comic/cast/guest";
 import { SCENERY_SETS } from "../../apps/client/src/story/comic/scenery/paint/sets";
 
 vi.mock("phaser", () => ({ default: {} }));
 
-const panels = [...COMICS, ...FINALE_COMICS].flatMap((comic) =>
+const panels = COMICS.flatMap((comic) =>
   comic.pages.flatMap((page) =>
     page.panels.map((panel, i) => ({
       at: `${comic.id}/${page.id}/${i}`,

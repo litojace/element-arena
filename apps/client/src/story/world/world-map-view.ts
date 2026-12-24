@@ -36,6 +36,7 @@ import { goalText } from "../story-goal-words";
 import { stageLabel } from "../stage-label";
 import { stageRuleLines } from "../story-rules";
 import { stageWhy } from "../stage-why";
+import { secretPicture } from "../stickers/pack-view";
 import {
   allStars,
   nextStop,
@@ -217,9 +218,14 @@ function regionCardMarkup(c: RegionCard, read: ReadonlySet<string>) {
 /* ------------------------------------------------------------ the trail */
 
 /** "Comic: Plan A": what a comic's stop is called where it stands alone. */
-const comicLabel = (id: string) => {
+const comicLabel = ({ id, toldBy }: TrailStop & { kind: "comic" }) => {
   const comic = comicById(id);
-  return `${t("storymap.comic")}${comic ? `: ${t(comic.title)}` : ""}`;
+  const title = toldBy
+    ? t("storystickers.secret")
+    : comic
+      ? t(comic.title)
+      : "";
+  return [t("storymap.comic"), title].filter(Boolean).join(": ");
 };
 
 function stopMarkup(
@@ -233,7 +239,7 @@ function stopMarkup(
   const cls = `${picked ? " is-picked" : ""}${next ? " is-next" : ""}`;
   const lock = `<span class="wm-lock">${menuIcon("lock")}</span>`;
   if (stop.kind === "comic")
-    return `<button type="button" class="wm-stop is-comic${onTheWay ? " is-way" : ""}${stop.open ? "" : " is-locked"}${cls}" data-wm-stop="${esc(stop.id)}" style="${style}" aria-pressed="${picked}" aria-label="${esc(comicLabel(stop.id))}"><span class="wm-dot">${menuIcon("book")}${stop.open ? "" : lock}</span></button>`;
+    return `<button type="button" class="wm-stop is-comic${onTheWay ? " is-way" : ""}${stop.open ? "" : " is-locked"}${cls}" data-wm-stop="${esc(stop.id)}" style="${style}" aria-pressed="${picked}" aria-label="${esc(comicLabel(stop))}"><span class="wm-dot">${menuIcon("book")}${stop.open ? "" : lock}</span></button>`;
   const open = !!stop.state?.open;
   const keeper =
     stop.stage.kind === "keeper" && "raid" in stop.stage.place
@@ -258,15 +264,39 @@ const cardKick = (chapter: StoryChapter) =>
 const cardEdge = (element: string) =>
   `style="--wm-edge:${elementToken(element)}"`;
 
+/**
+ * The card of a stop that would give a secret away (TrailStop.toldBy): its
+ * number and "A secret", as the sticker pack that keeps one (pack-view.ts).
+ * Once the stop is open, its comic is what there is to do.
+ */
+function secretCard(
+  stop: TrailStop,
+  toldBy: string,
+  kick: string,
+  edge: string,
+  locked: string,
+) {
+  const open = stop.kind === "comic" ? stop.open : !!stop.state?.open;
+  const title =
+    stop.kind === "comic"
+      ? esc(t("storymap.comic"))
+      : esc(stageLabel(stop.stage.id, false));
+  const act = open ? readButton(toldBy) : locked;
+  return `<aside class="wm-card is-stop is-secret" ${edge}>${kick}<h3 class="wm-card-title">${title}</h3><p class="wm-line wm-secret">${secretPicture}<b>${esc(t("storystickers.secret"))}</b></p>${act}</aside>`;
+}
+
+/** The gold Read of a comic that is open. */
+const readButton = (id: string) =>
+  `<div class="wm-acts is-one"><button type="button" class="ui-btn is-primary" data-wm-read="${esc(id)}"><span>${esc(t("storymap.comic.read"))}</span></button></div>`;
+
 function stopCard(stop: TrailStop, chapter: StoryChapter) {
   const kick = cardKick(chapter);
   const edge = cardEdge(chapter.element);
   const locked = `<p class="wm-locked-line">${menuIcon("lock")}<span>${esc(t("storymap.locked.stage"))}</span></p>`;
+  if (stop.toldBy) return secretCard(stop, stop.toldBy, kick, edge, locked);
   if (stop.kind === "comic") {
     const comic = comicById(stop.id);
-    const act = stop.open
-      ? `<div class="wm-acts is-one"><button type="button" class="ui-btn is-primary" data-wm-read="${esc(stop.id)}"><span>${esc(t("storymap.comic.read"))}</span></button></div>`
-      : locked;
+    const act = stop.open ? readButton(stop.id) : locked;
     return `<aside class="wm-card is-stop" ${edge}>${kick}<h3 class="wm-card-title">${esc(t("storymap.comic"))}</h3><p class="wm-line">${esc(comic ? t(comic.title) : "")}</p><p class="wm-line is-dim">${esc(t(comic && startsChapter(comic) ? "storymap.comic.line" : "storymap.comic.next"))}</p>${act}</aside>`;
   }
   const { stage, state } = stop;

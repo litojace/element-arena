@@ -42,6 +42,7 @@ import { keeperHolding, sharePipsLit } from "./story/keeper-phase";
 import { storyLine } from "./story/story-lines";
 import { closeScene } from "./story/story-shot";
 import { storyLineKey } from "../../../packages/shared/src/story/lines";
+import { lastPage } from "./story/finale/last-page";
 import { storyFloorCard } from "./story/story-floor-card";
 import { renderStoryResults } from "./story/story-results";
 import { briefingKicker } from "./story/stage-label";
@@ -203,7 +204,8 @@ export function renderRaidUI(
     }
   } else resultProgress.delete(overlay);
   // Nothing over the court in play, nor while it shows how the fight ended.
-  if (state.phase === "playing" || knockoutPaused()) {
+  // (Nor while the finale's last pages are read: its results come after.)
+  if (state.phase === "playing" || knockoutPaused() || lastPage.open) {
     setOverlayMarks(overlay, {});
     setOverlayMarkup(overlay, "");
     overlay.style.pointerEvents = "none";

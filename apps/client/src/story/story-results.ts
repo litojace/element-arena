@@ -14,6 +14,7 @@
  * room (noteStoryResult) until the next room's.
  */
 import type { Fighter, Snapshot } from "../../../../packages/shared/src/index";
+import type { RaidState } from "../../../../packages/shared/src/raid";
 import { storyStage } from "../../../../packages/shared/src/story/catalog";
 import { escortLostLine } from "../../../../packages/shared/src/story/escort";
 import { storyLineKey } from "../../../../packages/shared/src/story/lines";
@@ -22,6 +23,10 @@ import {
   type StoryResultMessage,
 } from "../../../../packages/shared/src/story/result";
 import type { StoryPayout } from "../../../../packages/shared/src/story/rewards";
+import {
+  floorGameOf,
+  type StoryStageKind,
+} from "../../../../packages/shared/src/story/types";
 import {
   ALL_STARS,
   CLEAR_STAR,
@@ -203,6 +208,17 @@ function payMarkup(paid: readonly StoryPayout[]) {
   return head || chests ? `<div class="story-pays">${head}${chests}</div>` : "";
 }
 
+/**
+ * The line a stage ends on in place of "Stage clear!": a Keeper's phase's
+ * ("Cragmuff sits down."), a floor game's ("Tussle: a draw."). Only a known
+ * story line (our own words): the title is markup.
+ */
+function ownEndLine(raid: RaidState | undefined, kind?: StoryStageKind) {
+  const said = raid?.message ?? "";
+  const ends = keeperHolding(raid) || (kind && floorGameOf(kind));
+  return ends && storyLineKey(said) ? storyLine(said) : "";
+}
+
 /** The sheet's markup (pure: the same facts give the same markup). */
 export function storyResultsMarkup(
   state: Snapshot,
@@ -214,12 +230,9 @@ export function storyResultsMarkup(
   const found = storyStage(story.stageId);
   const won = result ? result.status !== "lost" : storyWon(state, me);
   const raid = state.raid;
-  // A Keeper's phase ends on its own line ("Cragmuff sits down.");
-  // only a known story line (our own words): the title is markup.
   const heading =
-    won && raid && keeperHolding(raid) && storyLineKey(raid.message ?? "")
-      ? storyLine(raid.message ?? "")
-      : esc(t(won ? "story.result.cleared" : "story.result.lost"));
+    (won && ownEndLine(raid, found?.stage.kind)) ||
+    esc(t(won ? "story.result.cleared" : "story.result.lost"));
   const kicker = stageKicker(story.stageId, story.encore);
   const held = heldStars(won, result);
   const added = result?.recorded?.added ?? 0;

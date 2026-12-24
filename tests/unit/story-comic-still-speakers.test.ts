@@ -10,7 +10,6 @@ import type {
   ComicActor,
   ComicPanel,
 } from "../../apps/client/src/story/comic/comic-types";
-import { FINALE_COMICS } from "../helpers/finale-comics";
 
 /** A figure may finish fading in as its bubble does. */
 const FADES_WITH_IT = 300;
@@ -31,7 +30,7 @@ const spokenByNobody = (panel: ComicPanel) =>
   });
 
 describe("speakers with Reduce motion", () => {
-  it.each([...COMICS, ...FINALE_COMICS].map((c) => [c.id, c] as const))(
+  it.each(COMICS.map((c) => [c.id, c] as const))(
     "%s: whoever speaks is there",
     (_, comic) => {
       const alone = comic.pages.flatMap((page) =>

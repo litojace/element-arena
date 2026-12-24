@@ -201,12 +201,19 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.goodAtWaiting":
     "한참 걸리네요. 기다릴게요. …이젠 기다리는 거 잘해요.",
   "story.finale.itsManners": "그게 예의야.",
+  "story.name.finale-t1": "추적",
+  "story.name.finale-t2": "아래로",
+  "story.name.finale-t3": "쉿",
+  "story.name.finale-t4": "옥타브",
+  "story.name.finale-t5": "첫 대련",
   "story.why.finale-t1":
     "살금살금 갔는데 시끄러웠어요. 에코 일곱이 할 말이 있대요.",
   "story.why.finale-t2": "아주 오래된 에코 둘이 내려가는 길을 지켜요.",
   "story.why.finale-t3": "작고, 겁먹었어요. 앞에 서서 지켜 줘요.",
   "story.why.finale-t4": "음 일곱과 빈자리 하나. 어디가 제자리인지 알려 줘요.",
   "story.why.finale-t5": "새로 온 친구예요. 어떻게 하는지 알죠?",
+  "story.win.finale-t4": "일곱 음을 모두 울려요!",
+  "story.win.finale-t5": "인사해요!",
   "story.sofar.finale.one": "틀린 음을 쫓아갔더니, 숨을 참고 있는 아기였어요.",
   "story.sofar.finale.two":
     "틀린 게 아니라 새로 온 거였어요. 새로 오면 대련 한판이죠.",

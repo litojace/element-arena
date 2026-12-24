@@ -114,8 +114,13 @@ const stageAt = (place: ComicPlace, when: "before" | "after") =>
     ? "before" in place && place.before
     : "after" in place && place.after;
 
-/** A stop on a chapter's trail: its comic, or one of its stages. */
-export type TrailStop =
+/**
+ * A stop on a chapter's trail: its comic, or one of its stages. `toldBy`:
+ * the comic to read first, while what this stop is would give it away
+ * (Comic.reveals). Until then nothing about the stop is said but its place
+ * and number.
+ */
+export type TrailStop = { toldBy?: string } & (
   | {
       kind: "comic";
       id: string;
@@ -136,19 +141,21 @@ export type TrailStop =
       state: StoryStageState | undefined;
       /** Its number among its trail's stages ("Stage 3", "Side stage 1"). */
       n: number;
-    };
+    }
+);
 
 /**
  * A chapter's stops in the order they are played: each main stage, then the
  * side stages that follow it (StoryStage.follows), each stage with the
  * comics placed before and after it (Comic.place). Only the stages this
- * app was sent are listed. `read`: the comics read (comics-read.ts).
+ * app was sent are listed. `read`: the comics read (comics-read.ts). What
+ * comes after a comic that reveals a secret keeps it (TrailStop.toldBy).
  */
 export function trailStops(
   chapter: StoryChapter,
   state: StoryChapterState,
   read: ReadonlySet<string>,
-  comics: readonly Pick<Comic, "id" | "place">[] = COMICS,
+  comics: readonly Pick<Comic, "id" | "place" | "reveals">[] = COMICS,
 ): TrailStop[] {
   const sent = new Map(state.stages.map((s) => [s.id, s]));
   const known = chapter.stages.filter((s) => sent.has(s.id));
@@ -176,12 +183,35 @@ export function trailStops(
       ...placed("after", !!now?.clears),
     ];
   };
-  return known
+  const stops = known
     .filter((s) => s.trail === "main")
     .flatMap((main) => [
       ...withComics(main),
       ...known.filter((s) => s.follows === main.id).flatMap(withComics),
     ]);
+  return keepSecrets(stops, comics);
+}
+
+/**
+ * Marks the stops after a comic that `reveals` something, until this player
+ * knows it: they read it here, or won a stage past it (on another device).
+ */
+function keepSecrets(
+  stops: readonly TrailStop[],
+  comics: readonly Pick<Comic, "id" | "reveals">[],
+): TrailStop[] {
+  const telling = new Set(comics.filter((c) => c.reveals).map((c) => c.id));
+  let toldBy: string | undefined;
+  return stops.map((stop, i) => {
+    const waits = toldBy;
+    if (stop.kind === "comic" && telling.has(stop.id) && !stop.read) {
+      const wonPast = stops
+        .slice(i)
+        .some((s) => s.kind === "stage" && cleared(s.state));
+      if (!wonPast) toldBy = stop.id;
+    }
+    return waits ? { ...stop, toldBy: waits } : stop;
+  });
 }
 
 /** Whether a comic opens its chapter: it plays before the first stage. */

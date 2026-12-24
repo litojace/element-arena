@@ -14,7 +14,7 @@ import {
   chapterName,
 } from "../../apps/client/src/story/world/chapter-label";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
-import { FINALE_CHAPTER } from "../../packages/shared/src/story/drafts/finale";
+import { FINALE_CHAPTER } from "../../packages/shared/src/story/chapters/finale";
 
 afterEach(() => useLanguage(MESSAGES.en));
 

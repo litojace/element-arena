@@ -9,9 +9,15 @@ import { wornSkin } from "../../fighter-selection";
 import { storyScreensAllowed } from "../story-flag";
 import { comicClosed } from "../openings/opening-heard";
 import { comicById, COMICS } from "./comics";
-import { openComic, type ComicResult } from "./comic-screen";
+import { openComic, type ComicResult, type ComicYou } from "./comic-screen";
 import type { ComicAudio } from "./comic-sounds";
 import type { Comic } from "./comic-types";
+
+/** You in a comic: your fighter (or `champion`), in the skin you wear. */
+export const asYou = (champion = selected): ComicYou => ({
+  champion,
+  skin: wornSkin(champion) ?? null,
+});
 
 /** Open this comic as you; rejects with story screens off. */
 export async function readAsYou(
@@ -22,11 +28,7 @@ export async function readAsYou(
     return Promise.reject(
       new Error("read-comic: story screens are off in this build"),
     );
-  return openComic(
-    comic,
-    { champion: selected, skin: wornSkin(selected) ?? null },
-    audio,
-  );
+  return openComic(comic, asYou(), audio);
 }
 
 /** Open the comic `id`; rejects on an id no comic has, or with story screens off. */

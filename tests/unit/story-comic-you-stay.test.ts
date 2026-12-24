@@ -7,7 +7,6 @@
 import { describe, expect, it } from "vitest";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 import type { Comic } from "../../apps/client/src/story/comic/comic-types";
-import { FINALE_COMICS } from "../helpers/finale-comics";
 
 const HELD = ["ch4.", "c8."];
 
@@ -38,9 +37,7 @@ function goneFrom(comic: Comic) {
 
 describe("a story comic keeps you in the scene", () => {
   it("leaves you out only where it means to", () => {
-    const held = [...COMICS, ...FINALE_COMICS].filter((c) =>
-      HELD.some((h) => c.id.startsWith(h)),
-    );
+    const held = COMICS.filter((c) => HELD.some((h) => c.id.startsWith(h)));
     expect(held.length).toBeGreaterThan(0);
     // (Once each: a page may have two panels without you.)
     expect([...new Set(held.flatMap(goneFrom))].sort()).toEqual(

@@ -760,4 +760,7 @@ export interface Comic {
   kicker: MessageKey;
   title: MessageKey;
   pages: ComicPage[];
+  /** It tells a secret: what comes after it on the trail waits, unsaid,
+   *  until it is read (world/world-model.ts, TrailStop.toldBy). */
+  reveals?: true;
 }

@@ -1,21 +1,29 @@
-// What wins a Keeper's stage (apps/client/src/story/stage-win.ts): its
-// briefing's goal, where its story phase ends the fight another way.
+// What wins a stage whose room would say another goal
+// (apps/client/src/story/stage-win.ts): a Keeper's, whose story phase ends
+// the fight another way, and a floor game's with no Echo to beat.
 import { describe, expect, it } from "vitest";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
+import type { StoryStage } from "../../packages/shared/src/story/types";
 import { MESSAGES } from "../../apps/client/src/i18n/all";
 import { raidBriefingGuide } from "../../apps/client/src/raid-briefing";
 import { stageWin } from "../../apps/client/src/story/stage-win";
 import { storyWordIds } from "../helpers/story-words";
 
 const PREFIX = "story.win.";
-const keepers = STORY_CHAPTERS.flatMap((c) =>
-  c.stages.filter((s) => s.kind === "keeper").map((s) => s.id),
+/** The stages its room's own goal would send wrong, in the story's order. */
+const OTHERWISE: readonly StoryStage["kind"][] = [
+  "keeper",
+  "medley",
+  "first-tussle",
+];
+const otherwise = STORY_CHAPTERS.flatMap((c) =>
+  c.stages.filter((s) => OTHERWISE.includes(s.kind)).map((s) => s.id),
 );
 
-describe("what wins a Keeper's stage", () => {
-  it("is said for every Keeper of the catalog, in every language", () => {
+describe("what wins a stage its room's goal doesn't fit", () => {
+  it("is said for every one of the catalog, in every language", () => {
     for (const [lang, lines] of Object.entries(MESSAGES))
-      expect(storyWordIds(lines, PREFIX).inGame, lang).toEqual(keepers);
+      expect(storyWordIds(lines, PREFIX).inGame, lang).toEqual(otherwise);
   });
 
   it("takes the raid's goal's place in a story room, and there alone", () => {

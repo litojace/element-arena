@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
-import { FINALE_OPENINGS } from "../../apps/client/src/story/openings/finale-openings";
+import { STAGE_OPENINGS } from "../../apps/client/src/story/openings/openings";
 import { expectNoFontFallback } from "./font-fallback";
 import { settle, snap } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
@@ -8,11 +8,13 @@ import { openStageRoom } from "./story-stage-open";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 
 /*
- * The finale's openings (story/openings/finale-openings.ts), each line whole
- * in the longest languages: the reply to First Tussle is the game's longest,
- * and ran past its button's edge. They are said over chapter 1's first
- * stage until the finale's chapter is in the catalog.
+ * The finale's openings (story/openings/openings.ts), each line whole in
+ * the longest languages: the reply to First Tussle is the game's longest,
+ * and ran past its button's edge. All are said over one room.
  */
+const FINALE_OPENINGS = Object.entries(STAGE_OPENINGS).filter(([stage]) =>
+  stage.startsWith("finale-"),
+);
 const STAGE = "c1-t1";
 const STRIP = `/@fs${process.cwd()}/apps/client/src/story/openings/opening-strip.ts`;
 const SIZES = [
@@ -48,7 +50,7 @@ for (const lang of ["es", "vi"] as Locale[])
       });
       const errors = await openStageRoom(page, STAGE, lang);
       if (size.island) await setInsets(page, ISLAND);
-      for (const [stage, opening] of Object.entries(FINALE_OPENINGS)) {
+      for (const [stage, opening] of FINALE_OPENINGS) {
         await page.evaluate(
           async ([strip, opening]) => {
             const { sayOpening } = await import(/* @vite-ignore */ strip);

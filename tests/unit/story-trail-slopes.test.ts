@@ -27,7 +27,7 @@ import {
   trailFrame,
 } from "../../apps/client/src/story/world/trail/paint/trail-frame";
 import { roadYAt } from "../../apps/client/src/story/world/trail/trail-layout";
-import { TRAILS } from "../helpers/story-trails";
+import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import { NOTE_TONES } from "../../apps/client/src/story/octave/note-colours";
 
 const stage = { kind: "stage" } as TrailStop;
@@ -80,7 +80,7 @@ describe("the finale's paved floor", () => {
     places.forEach((place, note) => expect(noteAtPlace(place)).toBe(note));
   });
 
-  const frame = trailFrame(TRAILS.find(({ id }) => id === "finale")!);
+  const frame = trailFrame(STORY_CHAPTERS.find(({ id }) => id === "finale")!);
 
   it("is fed by runnels that never cross the road", () => {
     for (const { note, line } of RUNNELS) {

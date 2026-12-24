@@ -24,7 +24,7 @@ import {
   type StoryCourtId,
 } from "../../apps/client/src/story/court/story-courts";
 import { spireCourtLayout } from "../../packages/shared/src/spire-court";
-import { FINALE_CHAPTER } from "../../packages/shared/src/story/drafts/finale";
+import { FINALE_CHAPTER } from "../../packages/shared/src/story/chapters/finale";
 
 // The courts story stages bring of their own (story/court/): a painted
 // floor and world in place of the Spire's, over the same cover.

@@ -215,6 +215,11 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.goodAtWaiting":
     "遅いなあ。待ってるよ。…もう、待つのは得意なんだ。",
   "story.finale.itsManners": "それが礼儀だよ。",
+  "story.name.finale-t1": "追跡",
+  "story.name.finale-t2": "下へ",
+  "story.name.finale-t3": "しーっ",
+  "story.name.finale-t4": "オクターブ",
+  "story.name.finale-t5": "はじめての手合わせ",
   "story.why.finale-t1":
     "忍び足だった。でも、うるさかった。エコー七人から話があるって。",
   "story.why.finale-t2": "とても古いエコーがふたり、下への道を守っている。",
@@ -222,6 +227,8 @@ const lines: Lines<typeof storyFinale> = {
   "story.why.finale-t4":
     "七つの音と、ひとつのすき間。この子に、居場所を教えてあげよう。",
   "story.why.finale-t5": "新顔だよ。どうすればいいか、もう知ってるよね。",
+  "story.win.finale-t4": "七つの音を鳴らそう！",
+  "story.win.finale-t5": "あいさつしよう！",
   "story.sofar.finale.one":
     "まちがった音を追いかけた。正体は、息を止めている赤ちゃんだった。",
   "story.sofar.finale.two":

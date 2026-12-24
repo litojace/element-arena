@@ -12,7 +12,6 @@ import {
   createRoom,
   startPractice,
 } from "./helpers";
-import { countMade } from "./made-in-fight";
 import { hearSheets, sheetsAwaited, sheetsHeard } from "./sheets-heard";
 import {
   expectStickersReady,

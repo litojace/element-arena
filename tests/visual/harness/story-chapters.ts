@@ -5,8 +5,6 @@
  */
 import { ENGLISH, locale, useLanguage } from "../../../apps/client/src/i18n";
 import { MESSAGES } from "../../../apps/client/src/i18n/all";
-import type { Comic } from "../../../apps/client/src/story/comic/comic-types";
-import { COMICS } from "../../../apps/client/src/story/comic/comics";
 import { STORY_CHAPTERS } from "../../../packages/shared/src/story/catalog";
 import type { StoryChapter } from "../../../packages/shared/src/story/types";
 
@@ -20,7 +18,3 @@ export function addChapters(
   for (const key in words) english[key] ??= words[key];
   useLanguage({ ...MESSAGES[locale()], ...words });
 }
-
-/** Comics this build doesn't list yet, listed from then on. */
-export const addComics = (comics: Comic[]) =>
-  void (COMICS as Comic[]).push(...comics);

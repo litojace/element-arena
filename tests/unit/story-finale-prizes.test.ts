@@ -9,7 +9,7 @@ import {
   petStateOf,
 } from "../../packages/shared/src/pets";
 import { LOOK_ITEMS } from "../../packages/shared/src/shop";
-import { FINALE_T5 } from "../../packages/shared/src/story/drafts/finale";
+import { FINALE_T5 } from "../../packages/shared/src/story/chapters/finale";
 import { titleTier } from "../../packages/shared/src/title-tier";
 import { setLocale } from "../../apps/client/src/i18n";
 import { itemFacts } from "../../apps/client/src/item-preview";

@@ -1,4 +1,5 @@
 import { storyScreensAllowed } from "../story/story-flag";
+import { lastPage } from "../story/finale/last-page";
 import type { Snapshot } from "../../../../packages/shared/src/index";
 import { connected, myId, reducedMotion, state } from "../app/app-state";
 import { ArenaWait } from "../arena-wait";
@@ -238,6 +239,9 @@ function matchWarm(s: Snapshot) {
   const recorded = matchRecordings(audio, s);
   if (!scene.petsReady() || !scene.bodiesReady(s)) return false;
   if (scene.floorWaitsFor(s) > 0) return false;
+  // The page First Tussle's last press opens.
+  const you = s.players.find(({ id }) => id === myId)?.character;
+  if (!lastPage.readyFor(s, you, { audio, redraw: renderBattle })) return false;
   // Comic stickers: anyone in the match may send one (docs/story-stickers.md).
   if (storyScreensAllowed() && !scene.stickers.warm()) return false;
   // The match's songs are decoded before it starts, so a fight never opens

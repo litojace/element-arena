@@ -9,11 +9,10 @@ import { describe, expect, it } from "vitest";
 import { CHAPTER_4_MORNING } from "../../apps/client/src/story/comic/chapters/chapter-4-morning";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 import type { ComicPanel } from "../../apps/client/src/story/comic/comic-types";
-import { FINALE_COMICS } from "../helpers/finale-comics";
 
 /** What `missing` finds in each panel, as "comic/page: what". */
 const everywhere = (missing: (panel: ComicPanel) => string[]) =>
-  [...COMICS, ...FINALE_COMICS].flatMap((comic) =>
+  COMICS.flatMap((comic) =>
     comic.pages.flatMap((page) =>
       page.panels
         .flatMap(missing)

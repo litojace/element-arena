@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
-import { FINALE_COMICS } from "../helpers/finale-comics";
 import {
   cameraOf,
   easeInOut,
@@ -74,7 +73,7 @@ const speakerOff = (panel: ComicPanel, bubble: ComicBubble) => {
 /** No more than a step away, so its tail still ends by it. */
 const BESIDE = 0.6;
 
-const tails = [...COMICS, ...FINALE_COMICS].flatMap((comic) =>
+const tails = COMICS.flatMap((comic) =>
   comic.pages.flatMap((page) =>
     page.panels.flatMap((panel) =>
       (panel.bubbles ?? []).flatMap((bubble) => {

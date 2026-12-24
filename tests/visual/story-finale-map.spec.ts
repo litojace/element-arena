@@ -1,10 +1,7 @@
 import { expect, test, type Browser } from "@playwright/test";
 import { LOCALES, MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
-import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
-import { FINALE_CHAPTER } from "../../packages/shared/src/story/drafts/finale";
-import { buildStoryState } from "../../packages/shared/src/story/progress";
-import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
 import { FINALE_COMICS } from "../helpers/finale-comics";
+import { storyWonBut } from "../helpers/story-won";
 import { settle, snap } from "./helpers";
 import { openStoryMap, pickStop } from "./story-trail-open";
 import { layoutProblems } from "./ui-measure";
@@ -12,59 +9,17 @@ import { layoutProblems } from "./ui-measure";
 /*
  * The finale on the world map, on its trail and in the Notebook: it goes by
  * its name on every card, never by a number, and its comics by their own
- * titles. It stands in the catalog here until it is there itself.
+ * titles.
  */
 const LAST = "finale-t5";
-const all = [STORY_CHAPTERS[0]!, FINALE_CHAPTER];
-/** Every stage won, but for `left`. */
-function wonBut(left?: string) {
-  const won = all.flatMap((c) =>
-    c.stages.map(({ id }) => id).filter((id) => id !== left),
-  );
-  const state = buildStoryState(
-    {
-      stages: won.map((id) => ({
-        id,
-        stars: 3,
-        encore: false,
-        bestSeconds: 90,
-        clears: 1,
-      })),
-      claims: won.map((id) => `stage:${id}`),
-    },
-    all.map((c) => ({ chapter: c.id, released: true })),
-    STORY_CONTENT,
-    all,
-  );
-  // The chapters between aren't in this build, and it waits for the last.
-  return {
-    ...state,
-    chapters: state.chapters.map((c) => ({
-      ...c,
-      open: true,
-      stages: c.stages.map((s) => ({ ...s, open: true })),
-    })),
-  };
-}
 
-/** The map as the story is once the finale is in it. */
 async function openMap(browser: Browser, lang: Locale, left?: string) {
   const page = await browser.newPage({
     viewport: { width: 667, height: 375 },
     isMobile: true,
     hasTouch: true,
   });
-  const errors = await openStoryMap(page, lang, wonBut(left), {
-    ready: () =>
-      page.evaluate(
-        async ([path, chapter, comics]) => {
-          const harness = await import(/* @vite-ignore */ path);
-          harness.addChapters([chapter], {});
-          harness.addComics(comics);
-        },
-        ["/story-chapters.ts", FINALE_CHAPTER, FINALE_COMICS] as const,
-      ),
-  });
+  const errors = await openStoryMap(page, lang, storyWonBut(left));
   return { page, errors };
 }
 
