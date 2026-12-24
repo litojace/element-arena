@@ -357,15 +357,17 @@ for (const size of SIZES)
 /** The stages with a rule to say, by chapter. Chapter 1's own: story-trail.spec.ts. */
 const RULED = STORY_CHAPTERS.slice(1).map(({ id, stages }) => ({
   chapter: id,
-  ids: stages.filter((s) => stageRuleLines(s).length).map((s) => s.id),
+  ruled: stages
+    .map((s) => ({ id: s.id, lines: stageRuleLines(s).length }))
+    .filter(({ lines }) => lines),
 }));
-for (const { chapter, ids } of RULED)
+for (const { chapter, ruled } of RULED)
   for (const size of SIZES)
     for (const lang of ["en", "es", "vi"] as const)
       test(`${chapter}'s cards say their stage's rule (${lang} at ${size.name})`, async ({
         browser,
       }, info) => {
-        expect(ids.length).toBeGreaterThan(0);
+        expect(ruled.length).toBeGreaterThan(0);
         const phone = size.width < 1000;
         const page = await browser.newPage({
           viewport: { width: size.width, height: size.height },
@@ -375,18 +377,18 @@ for (const { chapter, ids } of RULED)
         await openTrail(
           page,
           lang,
-          stateOf(ids[0]!, () => 7),
+          stateOf(ruled[0]!.id, () => 7),
           {
             ...size,
-            region: chapterOf(ids[0]!).order,
+            region: chapterOf(ruled[0]!.id).order,
           },
         );
         const card = page.locator(".wm-card");
-        for (const id of ids) {
+        for (const { id, lines } of ruled) {
           await pickStop(page, id);
           // (Not its reason, nor its Encore's line, which stands in a box.)
           await expect(card.locator("> .wm-line:not(.story-why)")).toHaveCount(
-            1,
+            lines,
           );
           await settle(page);
           expect(
