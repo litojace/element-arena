@@ -1,16 +1,17 @@
 # Match reports
 
-Newest report: 2026-12-23 09:07 UTC. From the game server's log (`scripts/perf/export-perf-reports.mjs` on `main`). One row per player's device per match; times are UTC. No accounts or names are kept.
+Newest report: 2026-12-24 08:51 UTC. From the game server's log (`scripts/perf/export-perf-reports.mjs` on `main`). One row per player's device per match; times are UTC. No accounts or names are kept.
 
 ## Needs attention
 
+- **2026-12-24 08:51**, pyranda against lumoth (bot, normal) (match `bxfkov`):
+  - 2 hit(s) landed while you were drawn over 24 px away (largest 63 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
+  - Wi-Fi held the phone's inputs 146.3 times a minute (up to 4 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
 - **2026-12-23 09:07**, pyranda against voltkit (bot, normal) (match `sw31y3`):
   - 1 hit(s) landed while you were drawn over 24 px away (largest 31 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
   - Wi-Fi held the phone's inputs 25.6 times a minute (up to 4 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
-  - old build 4925826 (the newest is bc4f436): the phone still runs a cached game. Close it fully and open it again.
 - **2026-12-23 09:05**, pyranda against mystowl (bot, easy) (match `t6pq7p`):
   - Wi-Fi held the phone's inputs 20.8 times a minute (up to 2 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
-  - old build 4925826 (the newest is bc4f436): the phone still runs a cached game. Close it fully and open it again.
 - **2026-12-23 05:00**, pyranda against coilemur (bot, easy) (match `k3yccp`):
   - 2 hit(s) landed while you were drawn over 24 px away (largest 180 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
   - Wi-Fi held the phone's inputs 183.6 times a minute (up to 6 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
@@ -154,18 +155,13 @@ Newest report: 2026-12-23 09:07 UTC. From the game server's log (`scripts/perf/e
 - **2026-12-17 03:37**, shadopus against terradon, terradon, auralynx (bot, hard) (match `9p47om`):
   - 3 hit(s) landed while you were drawn over 24 px away (largest 149 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
   - Wi-Fi held the phone's inputs 320.1 times a minute (up to 1 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
-- **2026-12-17 03:36**, shadopus against terradon, terradon, auralynx (bot, hard) (match `63tmh1`):
-  - 6 hit(s) landed while you were drawn over 24 px away (largest 128 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
-  - Wi-Fi held the phone's inputs 130.6 times a minute (up to 1 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
-- **2026-12-17 03:33**, shadopus against shadopus (bot, hard) (match `posdm3`):
-  - 45.8 unexplained jumps a minute: the phone's prediction disagrees with the server for no reason. Reproduce with `npx tsx scripts/perf/correction-sim.ts 120 31 shadopus shadopus`.
-  - 7 hit(s) landed while you were drawn over 24 px away (largest 390 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
-  - Wi-Fi held the phone's inputs 133.2 times a minute (up to 2 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
 
 ## Latest matches
 
 | Time (UTC) | Match | Mode | You | Against | Ping (slowest 5%) | Lead | Late updates | Jumps | Hits off-screen | Skill confirm | FPS | Stutter | Graphics | Device | Build |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 08:51 | `bxfkov` | duel vs bot | pyranda | lumoth (bot, normal) | 81 ms 🟡 (95) | 102 ms | 0.1% | 23.3/min (max 65 px), ⚠️ 1.2 unexplained | ⚠️ 2 (max 63 px) | 106 ms | 58.8 | 0.0% | high (auto) | ios, 8 cores, 63 Hz | cfb6c90 |
+| 2026-12-24 02:11 | `7o9h2y` | duel vs bot | voltkit | lumoth (bot, easy) | 131 ms 🟡 (132) | 148 ms | 0.0% | 29.8/min (max 64 px), ⚠️ 2.3 unexplained | 0 | 165 ms | 59.5 | 0.8% | high (auto) | other, 18 cores, 32 GB, 60 Hz | 7bcf580 |
 | 2026-12-23 09:07 | `sw31y3` | duel vs bot | pyranda | voltkit (bot, normal) | 68 ms 🟢 (86) | 87 ms | 0.1% | 16.9/min (max 86 px), ⚠️ 2.3 unexplained | ⚠️ 1 (max 31 px) | 98 ms | 59.9 | 1.2% | high (auto) | android, 8 cores, 8 GB, 60 Hz | 4925826 |
 | 2026-12-23 09:05 | `t6pq7p` | duel vs bot | pyranda | mystowl (bot, easy) | 66 ms 🟢 (93) | 86 ms | 0.0% | 14.7/min (max 70 px), ⚠️ 0.9 unexplained | 0 | 96 ms | 59.5 | 3.3% | low (auto) | android, 8 cores, 8 GB, 60 Hz | 4925826 |
 | 2026-12-23 05:00 | `k3yccp` | duel vs bot | pyranda | coilemur (bot, easy) | 79 ms 🟢 (93) | 95 ms | 0.6% | 32.9/min (max 222 px), ⚠️ 2.3 unexplained | ⚠️ 2 (max 180 px) | 100 ms | 58.8 | 0.0% | high (auto) | ios, 8 cores, 63 Hz | bc4f436 |
@@ -214,13 +210,12 @@ Newest report: 2026-12-23 09:07 UTC. From the game server's log (`scripts/perf/e
 | 2026-12-17 03:41 | `m6cdgk` | teams vs bot | astrabun | terradon, terradon, auralynx (bot, hard) | 62 ms 🟢 (74) | 66 ms | 0.0% | 49.3/min (max 251 px) | ⚠️ 2 (max 225 px) | 104 ms | 58.8 | 0.0% | high (auto) | ios app, 4 cores, 59 Hz | a3e684c |
 | 2026-12-17 03:40 | `g3bzg8` | teams vs bot | astrabun | terradon, terradon, auralynx (bot, hard) | 61 ms 🟢 (66) | 73 ms | 0.0% | 37.9/min (max 235 px) | ⚠️ 5 (max 158 px) | 102 ms | 58.8 | 0.0% | high (auto) | ios app, 4 cores, 59 Hz | a3e684c |
 | 2026-12-17 03:37 | `9p47om` | teams vs bot | shadopus | terradon, terradon, auralynx (bot, hard) | 61 ms 🟢 (66) | 70 ms | 0.0% | 51.5/min (max 218 px) | ⚠️ 3 (max 149 px) | 95 ms | 58.8 | 0.0% | high (auto) | ios app, 4 cores, 59 Hz | a3e684c |
-| 2026-12-17 03:36 | `63tmh1` | teams vs bot | shadopus | terradon, terradon, auralynx (bot, hard) | 62 ms 🟢 (65) | 79 ms | 0.0% | 38.9/min (max 300 px), ⚠️ 0.8 unexplained | ⚠️ 6 (max 128 px) | 93 ms | 58.8 | 0.0% | high (auto) | ios app, 4 cores, 59 Hz | a3e684c |
-| 2026-12-17 03:33 | `posdm3` | duel vs bot | shadopus | shadopus (bot, hard) | 61 ms 🟢 (71) | 80 ms | 0.0% | 125.1/min (max 380 px), ⚠️ 45.8 unexplained | ⚠️ 7 (max 390 px) | 97 ms | 58.8 | 0.0% | high (auto) | ios app, 4 cores, 59 Hz | a3e684c |
 
 ## By day
 
 | Day (UTC) | Reports | Needs attention | Ping, median | Ping, worst 10% | Lead, median | Jumps/min, median | Skill confirm, median | FPS, median | Stutter, median | Dropped connections |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 | 2 | 1 | 81 ms | 131 ms | 102 ms | 23.3 | 106 ms | 58.8 | 0.0% | 0 |
 | 2026-12-23 | 6 | 6 | 72 ms | 79 ms | 87 ms | 14.7 | 98 ms | 58.8 | 0.0% | 0 |
 | 2026-12-22 | 16 | 16 | 89 ms | 105 ms | 116 ms | 25.8 | 133 ms | 59.9 | 1.2% | 0 |
 | 2026-12-21 | 14 | 14 | 113 ms | 186 ms | 122 ms | 28.8 | 147 ms | 59.9 | 1.4% | 1 ping timeout |
