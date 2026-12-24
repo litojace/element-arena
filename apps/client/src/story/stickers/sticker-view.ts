@@ -1,6 +1,6 @@
 /** A comic sticker as the page shows it: its picture, named for a reader. */
 import { translated } from "../../i18n";
-import { stickerPicture, stickerUrl } from "./sticker-pictures";
+import { stickerCopy, stickerUrl } from "./sticker-pictures";
 import { esc } from "../../ui/components";
 
 /** What it says ("Cragmuff: Hmph"), in the player's language. */
@@ -9,12 +9,12 @@ export const stickerName = (id: string) =>
 
 /**
  * Its picture as an element, or null when there is none to show this player
- * (show the stand-in emote). A copy of the kept picture: nothing is fetched again.
+ * (show the stand-in emote). Loaded already in a match (stickersWarm):
+ * nothing is fetched again.
  */
 export function stickerElement(id: string): HTMLImageElement | null {
-  const picture = stickerPicture(id);
-  if (!picture) return null;
-  const image = picture.cloneNode() as HTMLImageElement;
+  const image = stickerCopy(id);
+  if (!image) return null;
   image.className = "sticker";
   image.alt = stickerName(id);
   image.draggable = false;

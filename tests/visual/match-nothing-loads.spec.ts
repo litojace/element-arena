@@ -579,17 +579,13 @@ for (const [mode, repaired] of [
               quick: "wave",
               sticker: "c3-boo",
             });
-            w.__sticker = document.querySelector<HTMLImageElement>(
+            const shown = document.querySelector<HTMLImageElement>(
               ".battle-chat-feed img.sticker",
-            )?.naturalWidth;
+            );
+            w.__sticker = shown?.naturalWidth;
           }, 2000);
         });
       const r = await madeDuring(page, mode === "spire" ? CLIMB_MS : FIGHT_MS);
-      if (mode === "duel")
-        expect(
-          await page.evaluate(() => (window as any).__sticker),
-          "the sticker's picture, ready as it is shown",
-        ).toBe(256);
       const heard = await sheetsHeard(page);
       console.log(
         "NOTHING_LOADS",
@@ -606,6 +602,11 @@ for (const [mode, repaired] of [
           sheets: heard,
         }),
       );
+      if (mode === "duel")
+        expect(
+          await page.evaluate(() => (window as any).__sticker),
+          "the sticker's picture, ready as it is shown",
+        ).toBe(256);
       expect(heard.missing, "recordings not ready in the fight").toEqual([]);
       expect(heard.ready, "recordings the fight played").toEqual(
         expect.arrayContaining([
