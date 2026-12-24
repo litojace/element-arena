@@ -5,8 +5,6 @@ import {
   entranceReach,
   playCollectionEntrance,
 } from "../../apps/client/src/skins/collection-fx";
-import { SIGNATURE_ENTRANCES } from "../../apps/client/src/skins/signature";
-import { rigEntrance } from "../../apps/client/src/skins/rig-piece-fx";
 import {
   stepParticle,
   type FxParticle,
@@ -77,7 +75,7 @@ const entrances = [
 function play(id: string, until: number) {
   let ps: P[] = [];
   const emit = (p: FxParticle) => ps.push({ ...p, age: 0 });
-  if (!playCollectionEntrance(emit, id, 0, 0, 1)) rigEntrance(emit, id, 0, 0);
+  playCollectionEntrance(emit, id, 0, 0, 1);
   const started = [...ps];
   for (let t = 0; t < until - 1e-6; t += STEP) {
     for (const p of ps) stepParticle(p, STEP);
@@ -90,10 +88,9 @@ describe("entrance thumbnails", () => {
   it("cover every entrance sold or earned", () => {
     expect(entrances.length).toBeGreaterThanOrEqual(20);
     for (const id of entrances) {
-      // A signature entrance is all drawn (drawn-entrance.test.ts frames it).
-      if (id in SIGNATURE_ENTRANCES) continue;
+      // Drawn (drawn-entrance.test.ts frames it), or a burst.
       const { started } = play(id, 0);
-      expect(started.length, id).toBeGreaterThan(0);
+      expect(id in DRAWN_ENTRANCES || started.length > 0, id).toBe(true);
     }
   });
 

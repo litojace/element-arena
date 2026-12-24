@@ -245,8 +245,14 @@ visual jobs that ran to the end, 16 to 19 Dec):
 - **Not to the bit:** `welcome.spec.ts` and `skin-thumbnails.spec.ts` allow
   a level of difference. `rig-svg-size.spec.ts` already draws in memory.
   `boss-rigs.spec.ts` reads one WebGL frame twice, drawn from the same
-  textures. `catalogue-still`, `pets`, `new-collections`, `shop-spotlight`,
+  textures. `catalogue-still`, `new-collections`, `shop-spotlight`,
   `missions` and `lobby-dens` only ask that two pictures differ.
+- **One still picture, read twice, in memory:** `pets.spec.ts` ("the
+  stage's pet stands still", since 22 Dec). On CI's GPU the second read of
+  a pet painted once came back with the same pixels painted and other
+  colours, both tries the same (run 51423979019); it could not be
+  reproduced here, GPU on or off. The test now draws in memory and counts
+  the paintings too.
 
 ## A slow device
 

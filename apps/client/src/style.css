@@ -9199,8 +9199,17 @@ body.lobby-active #menu {
 /* A still drawn as one picture (art/stage-picture.ts, at Low, where no rig
    draws over it) steps aside whole if a rig comes after all (graphics
    raised during a visit): never a fighter twice. */
-.fighter-rig-stage.is-ready:not(.is-swapping) image.stage-picture {
+.fighter-rig-stage.is-ready:not(.is-swapping)
+  image:is(.stage-picture, .still-fx) {
   visibility: hidden;
+}
+/* What it wears (art/still-cosmetics.ts), painted just after the fighter:
+   it fades in when ready. */
+image.still-fx {
+  transition: opacity 0.35s ease-out;
+}
+image.still-fx:not([href]) {
+  opacity: 0;
 }
 .fighter-rig-stage.is-ready :is(.fighter-character, .fighter-scarf),
 .fighter-rig-stage.is-ready :is(.fighter-character, .fighter-scarf) * {
@@ -13657,7 +13666,8 @@ body.battle-active:not(.battle-raid) #arena-overlay.is-reveal:not(:empty) {
 /* The cards in the middle of the screen, the foot at its bottom. */
 #arena-overlay .overlay-card.match-reveal > .panel-scroll {
   display: grid;
-  align-content: center;
+  /* safe: too much to fit is cut at the foot, never over the cards. */
+  align-content: safe center;
 }
 :root
   body.battle-active
@@ -13785,7 +13795,9 @@ body.battle-active:not(.battle-raid) #arena-overlay.is-reveal:not(:empty) {
   margin: 4px auto 0;
 }
 .match-reveal .brief-arena {
+  max-width: 640px;
   margin: 4px auto 0;
+  text-wrap: balance;
 }
 /* The foot: how far the arena has loaded, and "I'm ready". */
 #arena-overlay .match-reveal > .panel-actions {

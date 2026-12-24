@@ -476,7 +476,7 @@ const LENGTH = 2.45;
 const SIZE = 0.875;
 export const SMOKE_BOMB: DrawnEntrance = {
   length: LENGTH,
-  still: 1.12,
+  still: 0.8,
   reach: { w: 190, h: 160, feet: 0.63 },
   draw(
     under,

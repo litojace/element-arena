@@ -27,6 +27,9 @@ const VIEW = {
 /** Everything over the court but the fighters' own plates (HUD=1 keeps it). */
 const HIDE_HUD = `#arena-overlay, #battle-hud, #hud, .battle-hud, .touch-pad, .touch-pad * { visibility: hidden !important; }`;
 
+/** Which way a fighter looks, seen from the camera (its angle). */
+const FACING = { front: Math.PI / 2, left: Math.PI, back: -Math.PI / 2 };
+
 export interface Seat {
   id: string;
   champion: string;
@@ -35,10 +38,12 @@ export interface Seat {
   dy: number;
   look?: Record<string, string>;
   skin?: string;
-  /** Kept facing the camera, whatever it aims at. */
-  front?: boolean;
+  /** Kept turned this way, whatever it aims at. */
+  facing?: keyof typeof FACING;
   /** Its side (default 0). */
   team?: 0 | 1;
+  /** Walks to and fro from its spot, turning round after this many seconds. */
+  stroll?: number;
   /** It casts whenever the first does, at the first or at `aimsAt`. */
   casts?: boolean;
   /** The id of the fighter it aims at, in place of the first. */
@@ -96,8 +101,13 @@ export function castSeats(
   ];
 }
 
-export async function openMatch(browser: Browser): Promise<Page> {
+/** `baseURL`: another checkout's harness (default: this one's). */
+export async function openMatch(
+  browser: Browser,
+  baseURL?: string,
+): Promise<Page> {
   const context = await browser.newContext({
+    ...(baseURL ? { baseURL } : {}),
     viewport: VIEW,
     deviceScaleFactor: 2,
     isMobile: true,
@@ -112,6 +122,16 @@ export async function openMatch(browser: Browser): Promise<Page> {
     },
     [process.env.GRAPHICS ?? "high", process.env.MOTION === "reduced"] as const,
   );
+  // Real time and what was loaded, for measuring: the page's own clock moves
+  // only in steps and knows neither.
+  await page.addInitScript(() => {
+    (window as any).__realNow = performance.now.bind(performance);
+    // A browser remembers 250 loads unless told to; the harness makes more.
+    performance.setResourceTimingBufferSize(5000);
+    (window as any).__loaded = () =>
+      real("resource").map((r: PerformanceEntry) => r.name);
+    const real = performance.getEntriesByType.bind(performance);
+  });
   await exposeBattleGame(page, "__battle");
   await page.clock.install();
   await openHub(page);
@@ -202,7 +222,7 @@ export async function seat(
     ? wanted
     : [...wanted, { ...FOE, dx: FOE_AT[0] - at[0]!, dy: FOE_AT[1] - at[1]! }];
   await page.evaluate(
-    async ({ seats, court, at }) => {
+    async ({ seats, court, at, facing, fps }) => {
       const w = window as any;
       const m = await import("/rooms.ts" as string);
       const a = new m.Arena("PVP123", "teams");
@@ -232,6 +252,7 @@ export async function seat(
         if (ev === "input") w.__sentSeq = data?.seq ?? w.__sentSeq;
         emit?.(ev, data);
       };
+      let strolled = 0;
       w.__tick = () => {
         // The first fighter's ultimate (and any seat's that casts too), its
         // aim held on the second: a slow cast lands where the aim is when it
@@ -263,10 +284,18 @@ export async function seat(
             });
           });
         }
+        strolled++;
+        seats.forEach((s, i) => {
+          if (!s.stroll) return;
+          const p = a.players[i];
+          const dx = Math.floor(strolled / (s.stroll * fps)) % 2 ? -1 : 1;
+          const aim = { aimX: p.x + dx * 200, aimY: p.y };
+          a.submit(p, { ...m.blankInput(), seq: p.ack + 1, dx, ...aim });
+        });
         for (const p of a.players) p.hp = Math.max(p.hp, 100);
         a.tick();
         seats.forEach((s, i) => {
-          if (s.front) a.players[i].angle = Math.PI / 2;
+          if (s.facing) a.players[i].angle = facing[s.facing];
         });
         const snap = a.snapshot();
         const mine = snap.players.find((p: any) => p.id === "me");
@@ -275,7 +304,7 @@ export async function seat(
         w.__push();
       };
     },
-    { seats, court, at },
+    { seats, court, at, facing: FACING, fps: FPS },
   );
   // The fighters' art loads in real time.
   for (let i = 0; i < 3; i++) {
