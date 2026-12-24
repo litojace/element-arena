@@ -50,7 +50,7 @@ const onThePier = (
 
 /** The two old Echoes: they bump foreheads, gently, and are gone. */
 const BUMP = { at: 2200, ms: 700 };
-const GOES = { at: 3500, ms: 1100, stillThere: true } as const;
+const GOES = { at: 3500, ms: 1100, inStills: true } as const;
 const oldEcho = (who: OldOne, side: 1 | -1): ComicActor => ({
   who,
   pose: "sit",

@@ -373,7 +373,7 @@ export const stillAlpha = (a: ComicActor): number =>
     {
       ...a,
       comes: a.layer ? undefined : a.comes,
-      leaves: a.layer || a.leaves?.stillThere ? undefined : a.leaves,
+      leaves: a.layer ? undefined : a.leaves,
     },
     Infinity,
   );

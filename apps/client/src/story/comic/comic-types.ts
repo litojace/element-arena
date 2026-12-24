@@ -328,14 +328,13 @@ export interface ComicActor {
    */
   turned?: number;
   /**
-   * It fades in, or away, at `at` for `ms`. A still has it if it stays, or
-   * with `stillThere`, where its going is all the panel is about.
+   * It fades in, or away, at `at` for `ms`. A still has it if it stays: the
+   * page fades out with its stills, where one who had gone would be back.
    */
   comes?: { at: number; ms: number };
   leaves?: {
     at: number;
     ms: number;
-    stillThere?: true;
     /** Of a layer: its going is the story, so it plays with Reduce motion
      *  too (PictureTiming.always). */
     always?: true;

@@ -307,7 +307,7 @@ it is drawn on top. Nobody stands inside a thing.
 | `into`               | goes down a hole: nothing of it shows under the near lip                  |
 | `looms`              | a crowd as tall as it looks to someone small, then its own size           |
 | `changes`            | into its next look (Fawnfare's coat); `has.grows` opens a leaf as it does |
-| `leaves.stillThere`  | the still keeps somebody whose going is what the panel is about           |
+| `leaves.inStills`    | its going shows on Low graphics too, where the cast are stills            |
 | `silhouette`, `haze` | only its shape, with that much night air before it                        |
 
 A backdrop's `lamp` is the one light of a dark place, drawn live over everybody

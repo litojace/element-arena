@@ -72,14 +72,12 @@ describe("a comic in the calmer settings", () => {
 
   it("on Low graphics, leaves out no figure that a line speaks of", () => {
     // A figure a line speaks of has `leaves.inStills`; one listed here is
-    // gone from its page before anyone says a word about it. (One whose going
-    // is the panel stays, and one of a layer goes by its picture's timing.)
+    // gone from its page before anyone says a word about it. (One of a layer
+    // goes by its picture's timing.)
     expect(
       everywhere(({ actors }) =>
         actors.flatMap((a) =>
-          a.leaves && !a.leaves.inStills && !a.leaves.stillThere && !a.layer
-            ? [a.who]
-            : [],
+          a.leaves && !a.leaves.inStills && !a.layer ? [a.who] : [],
         ),
       ),
     ).toEqual([
