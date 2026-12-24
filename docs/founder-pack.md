@@ -284,6 +284,13 @@ before it is entered.
 - **Google description**: `Back TussleTails early: 6,000 coins plus the
 Founder frame, the Founder aura and the Founder title. One per account.`
 
+**The first real purchase went through** on 24 Dec 2026, 12:52 PM PT, in 1.1
+from the App Store. The server's log has `arena-iap`, step `grant`,
+environment `Production`, twice: first from Apple's notification
+(`duplicate: false`, the grant), then two seconds later the app's own receipt
+(`duplicate: true`, the expected second copy, which grants nothing). So both
+ways in work with real receipts, and `APPLE_APP_APPLE_ID` is right.
+
 ## Testing checklist (sandbox)
 
 - [ ] Sandbox purchase on an iPhone build: coins +6,000, frame, aura and
@@ -317,9 +324,7 @@ Founder frame, the Founder aura and the Founder title. One per account.`
 
 ## Not checked (chưa kiểm)
 
-- A real purchase (Production): not seen by a session as of 24 Dec 2026, only
-  sandbox receipts. `APPLE_APP_APPLE_ID` is used for real ones alone; the owner
-  confirmed it on Render on 24 Dec 2026.
+- A refund of a real purchase.
 - The plugin `@capgo/native-purchases` 8.11.2 on a real Android device.
 - Google's purchases.products.get / acknowledge / voidedpurchases calls
   against the real API (tested only against a stand-in).
