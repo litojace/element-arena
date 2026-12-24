@@ -7,7 +7,7 @@ import { STAR_SHELLS } from "./star-shells";
 import { TREASURE_CHEST } from "./treasure-chest";
 import { WILLOW_RAIN } from "./willow-rain";
 
-const __DIR_B__ = true;
+import { DIR_B as __DIR_B__ } from "../zz-direction";
 /**
  * The victories Legendary collections bring with their skins, drawn as
  * scenes (docs/signature-effects.md), by collection. They play with the
