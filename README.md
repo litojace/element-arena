@@ -65,3 +65,4 @@ PR B, branch claude/story-reward-items. Harness screenshots of the game itself.
 - `73-chests-trail-before-after.jpg`: the chest bar on the trail, the 24-star chest picked, at the four sizes.
 - `74-chests-result-before-after.jpg`: the first chest opening on the result screen with its real prize (60 coins, the stickers), Vietnamese, at the four sizes.
 - `75-chests-ready.jpg`: a chest whose stars are in and that isn't paid yet, at the four sizes.
+- `76-trail-land-with-road.jpg`: a trail opening at 667x375 with the browser's picture memory filled first, as a comic does; two runs before the fix, two after.
