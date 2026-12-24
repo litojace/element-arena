@@ -169,6 +169,7 @@ apps/client/src/story/comic/scenery/painted/festival-bowl.webp
 apps/client/src/story/comic/scenery/painted/festival-chestnut-roasted.webp
 apps/client/src/story/comic/scenery/painted/festival-chestnut.webp
 apps/client/src/story/comic/scenery/painted/festival-coil.webp
+apps/client/src/story/comic/scenery/painted/festival-ember-landed.webp
 apps/client/src/story/comic/scenery/painted/festival-ember.webp
 apps/client/src/story/comic/scenery/painted/festival-gifts.inputs.json
 apps/client/src/story/comic/scenery/painted/festival-kiosk.inputs.json

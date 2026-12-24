@@ -185,7 +185,7 @@ Also after the approval, from claude/story-on-new-cast (f899194b6): on the grove
 
 ## The map trail: merge it with the PR
 
-The head for the PR is e3e391934 (6e181b69b until 23 Dec, evening). Chapter 6's trail (`claude/story-trail-c6`, 89f6db111) is approved by the LEAD and is **not merged yet**: it goes in with the PR, after chapters 2 to 5, so chapter 3's newer trail comes in once. Take that branch's newest head then.
+The head for the PR is 540cf2b25 (e3e391934 until 24 Dec, 10 AM PT). Chapter 6's trail (`claude/story-trail-c6`, 89f6db111) is approved by the LEAD and is **not merged yet**: it goes in with the PR, after chapters 2 to 5, so chapter 3's newer trail comes in once. Take that branch's newest head then.
 
 Checked on 89f6db111 in its own checkout (23 Dec): types pass; story-trail and story-map visual specs, 77 passed; story unit tests, 653 passed and 8 failed. The 8 are the known ones waiting on other chapters; the 3 story-trail-paint reds turn green with it.
 
@@ -283,15 +283,37 @@ From account 2's joined trial of the whole story (`docs/story-all-trial.md` on `
 From the LEAD (24 Dec), after chapter 7 and chapter 5 found the trap; measured here on e3e391934 against main b6a42b5c9.
 
 1. Start a clean branch from main, once chapters 2 to 5 are in. **Don't pick chapter 6's commits:** 24 of its merges were settled by hand, in 103 files, and picking commits drops those lines without a conflict.
-2. Bring in the branch with chapter 5's script (`plan/own-only-merge.sh` on `claude/story-chapter-5-pictures`): it merges, then puts every path that isn't ours back as main has it. **Give it our list, `plan/own-files.txt` (322 paths), in place of the one it makes.** Its own list reads ordinary commits only (318 paths), so it would drop four files of ours that came in inside a merge, and Lumiwick would have no picture:
+2. Bring in the branch with chapter 5's script (`plan/own-only-merge.sh` on `claude/story-chapter-5-pictures`): it merges, then puts every path that isn't ours back as main has it. **Give it our list, `plan/own-files.txt` (323 paths), in place of the one it makes.** Its own list reads ordinary commits only (318 paths), so it would drop four files of ours that came in inside a merge, and Lumiwick would have no picture:
    - `story/keeper-art/keeper-art-table.ts` (keep main's rows too)
    - `story/keeper-art/painted/lumiwick-0.webp`, `lumiwick.json`, `lumiwick.inputs.json`
 3. The other 30 files changed only inside merges are other sessions': 23 match a branch of theirs exactly, `scripts/sounds/measure-levels.spec.ts` is no longer in ours, and the six `c1-*.ts` word files hold no line that isn't on another branch. They stay as main has them.
 4. Settle the shared files by hand (the section above), then add the two "Previously" commits, the trail and the prizes.
-5. Before the push: `git diff --name-status origin/main` shows no `D`, and every `M` is on our list; run chapter 5's `silent-reverts.py` over the shared files and read each line it prints; compare our files with e3e391934 and explain each difference.
+5. Before the push: `git diff --name-status origin/main` shows no `D`, and every `M` is on our list; run chapter 5's `silent-reverts.py` over the shared files and read each line it prints; compare our files with 540cf2b25 and explain each difference.
 
-The list is of e3e391934. If the branch gets another commit, make it again.
+The list is of 540cf2b25. If the branch gets another commit, make it again.
 
 **Update, later on 24 Dec:** chapter 5's tools are mended for the gap above and live in `plan/tools/` on `claude/story-chapter-5-pictures` (95552ef9d; its README says how to run them). `own-only-merge.sh` now takes extra paths to keep: give it `plan/own-files.txt`. Before the push, also run `lost-lines.py`, which lists every line only our branch has, and read what it prints.
 
 **The trail has its own list:** `plan/own-files.txt` is the comic branch's. The trail (`claude/story-trail-c6-lit`, 20ee6c7c0) comes in with `plan/own-trail-files.txt`, the paths of its seven commits: 0e2fd5bb4, 4c499365b, 30dc34aa1, 51221e49b, 8956e2472, c0cf62002, 20ee6c7c0. Mind `trail/paint/corner-steps.ts`: 51221e49b's title doesn't name chapter 6, but our Terrace imports it, and chapter 7's road uses the same file, so it goes in with us. Chapter 7's `courses.ts`, `laid-ground.ts` and `zones.ts` (in `paint/`) are its own: our `zones.ts` is the one in `paint/peaks/`.
+
+## After the whole-story trial (24 Dec), new head 540cf2b25
+
+The LEAD's list from account 2's trial (`docs/story-all-trial-faults.md` on `claude/story-all-trial`). Pictures in `trial-faults/`: before and after, six languages at 667x375 and 852x393, the ember at 4x.
+
+| Fault | What changed |
+| --- | --- |
+| Second "Previously" page | Waits for chapter 5 on main (711c3eedc, then 2e0ef63fc; both still apply on 540cf2b25) |
+| `waxed-shut`, Ladle's tail | The bubble came while the camera still moved, its tail on a candle. The camera is there sooner (1.8 s) and Ladle speaks at 1.2 s; the rest of the page comes 0.6 s later, the page lasts 7 s |
+| Spanish | `story.name.c6-t2` is "Lluvia de Brasas", the skill's name; "apagados" for "fríos" in `waxedShut` |
+| Embers, Reduce motion | Two land and lie glowing on `ember-rain` and `two-echoes`, in every setting: `festival-ember-landed`, a new picture of the same coal on the sand |
+| `nice-dodging`, `say-that`, `past-us`, `that-laugh` | Found with the trial's newer check: a bubble hung over YOU in Korean or Japanese at 667. YOU stand further left and look at Lumiwick; Pyranda's first bubble moved |
+
+**The calm list.** `tests/unit/story-comic-calm.test.ts` is only on the trial's branch, so chapter 6's entries are in `plan/calm-list-chapter-6.patch` (made on 2271a2788), with a test that the two landed embers stay. What it lists, each looked at in normal, Reduce motion and Low:
+
+- `festival-ember`, falling: five on `ember-rain`, two on `two-echoes` (the landed ones stay), two on the wall's `say-that` and one on `first-hearth`, where no line speaks of an ember.
+- `high-steps-bubble` on `proper-tussle`: the last of the Echo Captain, gone before a word.
+- Low graphics: Zip on `first-hearth` runs across and off; no line speaks of Zip.
+
+**Checked:** the reading check on the mended pages in six languages at 667, 852 and 1440, clean; typecheck; story and comic unit tests, the same 11 reds as before, all from chapters not on the branch; rig and shadow specs of the four comics, 12 passed. In the trial's tree the comic, Spanish and scenery tests went from 9 reds to 6: those six were red without us, and the pages they name are chapter 5's and 7's.
+
+**Not run:** the full comic specs. They run once on the PR's final head.
