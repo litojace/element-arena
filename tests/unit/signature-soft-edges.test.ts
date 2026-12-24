@@ -64,7 +64,7 @@ describe("light and night in the air", () => {
     expect(Math.max(...steps)).toBeLessThan(0.05);
   });
 
-  it("the Northern Lights' ribbon rounds off where it folds", () => {
+  it("the Northern Lights' ribbon comes to a point where it folds", () => {
     const fills = fillsOf(SIGNATURE_VICTORIES["borealis-victory"]);
     // The near fold on the right, clear of the pines.
     const heights = range(60, 180, 1).map(
@@ -73,7 +73,8 @@ describe("light and night in the air", () => {
     );
     const side = heights.findLastIndex((height) => height > 0);
     expect(side).toBeGreaterThan(30);
-    // Just inside its side it has only begun to stand up.
-    expect(heights[side - 2]).toBeLessThan(Math.max(...heights) / 2);
+    // It comes to a point: it stands up over a stretch, not at its side.
+    expect(heights[side - 3]).toBeLessThan(Math.max(...heights) / 4);
+    expect(heights[side - 20]).toBeLessThan(Math.max(...heights) * 0.8);
   });
 });

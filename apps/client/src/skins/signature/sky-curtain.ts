@@ -3,6 +3,7 @@ import { mixColour } from "../../animation/colour-cycle";
 import { smoothstep } from "../../animation/fade-curves";
 import { easeOut, hash, mix, pop, span } from "../fx-timing";
 import {
+  limb,
   solidShape,
   stageAt,
   TAU,
@@ -66,13 +67,12 @@ const along = (u: number, t: number): Pt => {
         (4 * Math.sin(u * 30 - t * 7) + 2.5 * Math.sin(u * 13 + t * 2)),
   };
 };
-/** Its top rounds off where it turns back: a fold, not an upright cut. */
+/** How much of a swing's reach it takes to stand up again after a turn. */
+const FOLD = 0.42;
+/** It comes to a point where it turns back, so no side of it is upright. */
 const folded = (u: number) => {
-  const inFrom = Math.min(
-    1,
-    (1 - Math.abs(Math.cos(u * SWINGS * Math.PI))) * 5,
-  );
-  return mix(0.2, 1, Math.sqrt(1 - (1 - inFrom) ** 2));
+  const fromTurn = 1 - Math.abs(Math.cos(u * SWINGS * Math.PI));
+  return Math.sin((Math.min(1, fromTurn / FOLD) * Math.PI) / 2);
 };
 /**
  * How tall it stands there: near parts tower, a ripple runs along, and it
@@ -84,6 +84,16 @@ const tallAt = (u: number, t: number, end: number) =>
   (0.82 + 0.12 * Math.sin(u * 40 - t * 8) + 0.06 * Math.sin(u * 83 - t * 5)) *
   smoothstep(end - 0.01, end + 0.13, u);
 
+/** Its bright hem's share of its full width: finer far away, and thin to a
+ *  point at both of the ribbon's ends. */
+const hemAt = (u: number, end: number) =>
+  mix(1, 0.35, u) *
+  smoothstep(end + 0.01, end + 0.12, u) *
+  (1 - smoothstep(0.86, 1, u));
+
+/** A swing's hem goes on round the turn this far, thinning out, over the
+ *  start of the next one's, which comes in as it goes: no joint, no cut. */
+const ROUND_TURN = 0.05;
 /** One swing of it, from turn to turn: `from` its near end, `to` its far. */
 function swing(
   g: G,
@@ -100,14 +110,16 @@ function swing(
 ) {
   if (to - from < 0.01 || a <= 0) return;
   const n = Math.max(3, Math.ceil((to - from) * (plain ? 60 : 84))),
-    /** The line `h` of the way from its hem (0) to its top (1). */
-    line = (h: number) =>
+    /** The line `h` of the way from its hem (0) to its top (1), as far as
+     *  `last`. It leans less where it is low, so its ends are points. */
+    line = (h: number, last = to) =>
       Array.from({ length: n + 1 }, (_, i) => {
-        const u = mix(from, to, i / n),
-          p = along(u, t);
+        const u = mix(from, last, i / n),
+          p = along(u, t),
+          tall = tallAt(u, t, end) * h;
         return s.at({
-          x: p.x + 5 * h * Math.sin(u * 9 + t),
-          y: p.y - tallAt(u, t, end) * h - lift,
+          x: p.x + Math.min(5 * h, tall / 3) * Math.sin(u * 9 + t),
+          y: p.y - tall - lift,
         });
       }),
     hem = line(0),
@@ -145,11 +157,21 @@ function swing(
       g.fillStyle(0xe9fff6, mix(0.06, 0.3, shine) * a);
       g.fillTriangle(b.x, b.y, c.x, c.y, d.x, d.y);
     }
-  const fine = mix(1, 0.35, from),
-    // Its very tip is light alone: the hem starts where it has some height.
-    bright = hem.slice(from <= end ? Math.floor(n * 0.14) : 0);
-  g.lineStyle(4.4 * fine * s.u, RIBBON.hem, 0.9 * a).strokePoints(bright);
-  g.lineStyle(1.8 * fine * s.u, 0xfff4fa, a).strokePoints(bright);
+  const round = Math.min(1, to + ROUND_TURN),
+    hemLine = line(0, round),
+    hemmed = (w: number) =>
+      limb(
+        hemLine,
+        (k) => {
+          const u = mix(from, round, k),
+            starts = from > end ? smoothstep(from, from + ROUND_TURN, u) : 1,
+            goesOn = to < 1 ? 1 - smoothstep(to, round, u) : 1;
+          return w * s.u * hemAt(u, end) * starts * goesOn;
+        },
+        2 * n,
+      );
+  g.fillStyle(RIBBON.hem, 0.9 * a).fillPoints(hemmed(2.2), true);
+  g.fillStyle(0xfff4fa, a).fillPoints(hemmed(0.9), true);
 }
 
 /** Where its near end is by `t`: 1 is far away, 0 right over us. */
