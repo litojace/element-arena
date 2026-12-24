@@ -26,19 +26,19 @@ With it on, about 90 unit tests are red: [the list](#red-unit-tests).
 "Old" says whether the picture on the branch still shows the old bodies. The
 champions' final drawings are 607a13b5d on `claude/champions-2-0`.
 
-| Family                                                       | Files                         | Where it is used                                           | Made by                                                                                                 | Old              | State                                              |
-| ------------------------------------------------------------ | ----------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ---------------- | -------------------------------------------------- |
-| Fighter portraits, `public/assets/fighters/*/portrait.svg`   | 18, and 18 `selection.svg`    | Source of the website's creatures, the app icons and posts | `npx tsx scripts/export-fighters.ts`                                                                    | No               | Made, final drawings                               |
-| Website creatures, `apps/site/img/creatures`                 | 18                            | The champion cards and the Cup                             | `make-images.py` (copies the portraits)                                                                 | No               | Made, final drawings                               |
-| Website skins, `img/skins` and `media/skins`                 | 97 posters, 97 thumbs, 97 mp4 | The champions' stage and the Shop spotlight                | `scripts/site-clips/skins.spec.ts`, then `apps/site/tools/make-skin-clips.py`                           | No               | All 97 made, final drawings                        |
-| Website raids, `img/raids`                                   | 28 (7 fights)                 | The raid stage                                             | `scripts/site-clips/scenes.spec.ts`, then `make-scenes.py raids`; frames picked by eye                  | Yes              | Script ready; waits for the boss attacks           |
-| Website modes, `img/modes`                                   | 24 (4 modes)                  | Ways to play                                               | The same, `make-scenes.py`; frames picked by eye                                                        | Yes              | Script ready; waits for the new moves              |
-| Website dens, `img/dens`                                     | 40 (8 dens)                   | The Shop's Dens tab: Voltkit stands in each                | `scripts/site-clips/extras.spec.ts`, then `make-scenes.py extras`                                       | No               | All 8 made, final drawings                         |
-| README, `docs/readme`                                        | 15                            | README.md; three also feed the website's phone             | `scripts/readme/playwright.config.ts`, then `to-webp.py`                                                | Yes, but `ranks` | Waits for the 2.0 collecting branch                |
-| Website phone, `img/shots`                                   | 8                             | The Mobile section                                         | `make-images.py`, from the README's pictures and Instagram's duel (`scripts/instagram/battles.spec.ts`) | Yes              | After README                                       |
-| App icons (web, iPhone, Android), launch pictures            | 8 web, 15 iOS, 26 Android     | The installed game, the stores, Settings → App icon        | `scripts/generate-icons.mjs`, from the portraits                                                        | Yes              | Three proposals made; waits for the owner's choice |
-| Website favicons, `favicon*`, `icon-192`, `apple-touch-icon` | 4                             | The site's tab                                             | `make-images.py`, from the app icon                                                                     | Yes              | With the icons                                     |
-| Boss pages, `boss-redesign/painted`                          | 9                             | The game                                                   | `scripts/boss-redesign/pictures.ts`                                                                     | No               | Done by the bosses' session                        |
+| Family                                                       | Files                         | Where it is used                                           | Made by                                                                                                 | Old              | State                                       |
+| ------------------------------------------------------------ | ----------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ---------------- | ------------------------------------------- |
+| Fighter portraits, `public/assets/fighters/*/portrait.svg`   | 18, and 18 `selection.svg`    | Source of the website's creatures, the app icons and posts | `npx tsx scripts/export-fighters.ts`                                                                    | No               | Made, final drawings                        |
+| Website creatures, `apps/site/img/creatures`                 | 18                            | The champion cards and the Cup                             | `make-images.py` (copies the portraits)                                                                 | No               | Made, final drawings                        |
+| Website skins, `img/skins` and `media/skins`                 | 97 posters, 97 thumbs, 97 mp4 | The champions' stage and the Shop spotlight                | `scripts/site-clips/skins.spec.ts`, then `apps/site/tools/make-skin-clips.py`                           | No               | All 97 made, final drawings                 |
+| Website raids, `img/raids`                                   | 28 (7 fights)                 | The raid stage                                             | `scripts/site-clips/scenes.spec.ts`, then `make-scenes.py raids`; frames picked by eye                  | Yes              | Script ready; waits for the boss attacks    |
+| Website modes, `img/modes`                                   | 24 (4 modes)                  | Ways to play                                               | The same, `make-scenes.py`; frames picked by eye                                                        | Yes              | Script ready; waits for the new moves       |
+| Website dens, `img/dens`                                     | 40 (8 dens)                   | The Shop's Dens tab: Voltkit stands in each                | `scripts/site-clips/extras.spec.ts`, then `make-scenes.py extras`                                       | No               | All 8 made, final drawings                  |
+| README, `docs/readme`                                        | 15                            | README.md; three also feed the website's phone             | `scripts/readme/playwright.config.ts`, then `to-webp.py`                                                | Yes, but `ranks` | Waits for the 2.0 collecting branch         |
+| Website phone, `img/shots`                                   | 8                             | The Mobile section                                         | `make-images.py`, from the README's pictures and Instagram's duel (`scripts/instagram/battles.spec.ts`) | Yes              | After README                                |
+| App icons (web, iPhone, Android), launch pictures            | 8 web, 15 iOS, 26 Android     | The installed game, the stores, Settings → App icon        | `scripts/generate-icons.mjs`, from the portraits                                                        | Yes              | The owner chose A; waits for the 2.0 branch |
+| Website favicons, `favicon*`, `icon-192`, `apple-touch-icon` | 4                             | The site's tab                                             | `make-images.py`, from the app icon                                                                     | Yes              | With the icons                              |
+| Boss pages, `boss-redesign/painted`                          | 9                             | The game                                                   | `scripts/boss-redesign/pictures.ts`                                                                     | No               | Done by the bosses' session                 |
 
 `img/pets` shows pets alone, `img/skills` icons, `img/cup` a trophy, the
 wordmarks letters, `painted/` in the dens and the story trail scenery: no
@@ -178,7 +178,24 @@ filmed again. Raids, modes, the README and the phone are made there too.
 1. Website: creatures, skins and their clips, dens: done. Raids and modes next.
 2. The package for the 13 loading paintings, and trials by our own means.
 3. README and the website's phone, once the branch has main's screens.
-4. The app icons, as a proposal.
+4. The app icons: [icon A](#the-app-icon-a).
+
+## The app icon: A
+
+The owner chose A on 24 December: today's clash of Pyranda and Glacelle with the
+2.0 faces, light and dark. B and C are dropped. `app-icons/A.svg` on
+`claude/pictures-2-0-sheets` is the proposal; nothing is built from it yet.
+
+It goes in with the other pictures on the 2.0 collecting branch. It must not
+reach main or `release/ios-1.1` before 2.0: version 1.1 keeps today's icon.
+
+To do then:
+
+- Draw A again from the final champions (607a13b5d).
+- Move the snowflake off Glacelle's cheek: at 180 px it reads as a stain.
+- Show a little more of Pyranda's face, so the left edge doesn't cut the muzzle.
+- Make every size from `A.svg`, light and dark, and the tinted and Android ones.
+- Check at 3 to 4x that the rounded corners cut nothing, light and dark.
 
 ## The paintings' package
 
