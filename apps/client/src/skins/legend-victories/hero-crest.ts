@@ -26,59 +26,52 @@ const STEEL = { ink: 0x14203c, lit: 0xf4f9ff, base: 0xb9c9e4, shade: 0x6f86b4 };
 const LIGHT = { base: 0x35c8ff, lit: 0xd6f6ff };
 const GOLD = { ink: 0x6a3606, base: 0xffc23a, lit: 0xfff0a4, shade: 0xd98a1c };
 
-/** The right wing's plates from the core out: inner edge, and tip. */
+/** The right wing's plates from the top down, swept up into a V: where each
+ *  meets the body, and its tip. */
 const BLADES: { root: [Pt, Pt]; tip: [Pt, Pt] }[] = [
   {
     root: [
-      { x: 12, y: -96 },
-      { x: 14, y: -84 },
+      { x: 12, y: -70 },
+      { x: 16, y: -57 },
     ],
     tip: [
-      { x: 84, y: -110 },
-      { x: 72, y: -92 },
+      { x: 45, y: -111 },
+      { x: 54, y: -97 },
     ],
   },
   {
     root: [
-      { x: 15, y: -82 },
-      { x: 18, y: -70 },
+      { x: 17, y: -53 },
+      { x: 20, y: -40 },
     ],
     tip: [
-      { x: 88, y: -88 },
-      { x: 74, y: -72 },
+      { x: 71, y: -101 },
+      { x: 75, y: -84 },
     ],
   },
   {
     root: [
-      { x: 18, y: -68 },
-      { x: 20, y: -56 },
+      { x: 19, y: -36 },
+      { x: 19, y: -25 },
     ],
     tip: [
-      { x: 80, y: -66 },
-      { x: 65, y: -52 },
+      { x: 84, y: -73 },
+      { x: 82, y: -59 },
     ],
   },
   {
     root: [
-      { x: 19, y: -54 },
-      { x: 19, y: -43 },
+      { x: 17, y: -21 },
+      { x: 13, y: -13 },
     ],
     tip: [
-      { x: 66, y: -45 },
-      { x: 52, y: -34 },
-    ],
-  },
-  {
-    root: [
-      { x: 18, y: -41 },
-      { x: 15, y: -31 },
-    ],
-    tip: [
-      { x: 50, y: -27 },
-      { x: 38, y: -18 },
+      { x: 68, y: -43 },
+      { x: 64, y: -32 },
     ],
   },
 ];
+/** How far out each plate starts, along its own line. */
+const FROM = 30;
 
 function blade(
   g: G,
@@ -88,10 +81,16 @@ function blade(
   t: number,
   plain: boolean,
 ) {
-  const k = pop(span(t, 0.08 + i * 0.09, 0.36 + i * 0.09));
+  const start = 0.1 + (BLADES.length - 1 - i) * 0.09,
+    k = pop(span(t, start, start + 0.26));
   if (k <= 0) return;
   const { root, tip } = BLADES[i],
-    off = { x: (1 - k) * 34, y: (1 - k) * (i - 1) * 14 },
+    // It slides in from outside, along its own line, and locks with a pop.
+    long = Math.hypot(tip[0].x - root[0].x, tip[0].y - root[0].y),
+    off = {
+      x: ((tip[0].x - root[0].x) / long) * FROM * (1 - k),
+      y: ((tip[0].y - root[0].y) / long) * FROM * 0.4 * (1 - k),
+    },
     at = (p: Pt) => s.at({ x: way * (p.x + off.x), y: p.y + off.y }),
     on = (u: number, v: number): Pt => {
       const a = {

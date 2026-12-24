@@ -18,11 +18,11 @@ import {
 import type { DrawnVictory } from "../signature/victory";
 
 /**
- * Sun Dynasty's victory: a sun of gold rises behind the winner and opens
- * great falcon wings of inlaid gold, lapis and carnelian round them.
+ * Sun Dynasty's victory: a sun of gold rises behind the winner, the arms of
+ * two falcon wings run out of its disc, and their feathers of inlaid gold ,
  *
- * Seconds: the sun is up by 0.4, the wings open by 0.85, a gleam runs along
- * them to 1.25; it fades from 1.6.
+ * Seconds: the sun is up by 0.4, the feathers open from it outward by 0.86, a
+ * gleam runs along the wings to 1.25; it fades from 1.6.
  */
 const LENGTH = 2;
 const GOLD = { ink: 0x5e3208, base: 0xf2b632, lit: 0xffe998, shade: 0xc27a18 };
@@ -32,37 +32,38 @@ const TEAL = { base: 0x1f9c94, lit: 0x74e0cf };
 
 /** The wing's arm on the right, from the sun to its tip. */
 const ARM: Pt[] = [
-  { x: 10, y: -88 },
-  { x: 34, y: -100 },
-  { x: 60, y: -99 },
-  { x: 80, y: -84 },
+  { x: 10, y: -86 },
+  { x: 34, y: -98 },
+  { x: 62, y: -100 },
+  { x: 84, y: -92 },
 ];
 /** Its rows of feathers, the longest first: how many, how long, how wide,
  *  and the colours they take in turn. */
 const ROWS = [
-  { n: 12, long: 58, wide: 6.2, tones: [LAPIS, GOLD] },
-  { n: 11, long: 38, wide: 6, tones: [GOLD, TEAL] },
-  { n: 10, long: 22, wide: 5.6, tones: [RED, GOLD] },
+  { n: 12, long: 46, wide: 6.2, tones: [LAPIS, GOLD] },
+  { n: 11, long: 31, wide: 6, tones: [GOLD, TEAL] },
+  { n: 10, long: 18, wide: 5.6, tones: [RED, GOLD] },
 ];
 
 function wing(g: G, s: Stage, way: number, t: number, plain: boolean) {
-  const open = pop(span(t, 0.32, 0.85));
-  if (open <= 0) return;
-  const beat = 0.05 * Math.sin((t - 0.85) * 5) * span(t, 0.85, 1),
-    // Folded up beside the sun at first, it swings out and down.
-    out = (p: Pt): Pt => ({
-      x: way * mix(8, p.x, 0.25 + 0.75 * open),
-      y: mix(-88, p.y, open) + beat * p.x,
-    }),
-    arm = Array.from({ length: 13 }, (_, i) => out(curveAt(ARM, i / 12)));
+  const reach = easeOut(span(t, 0.26, 0.62));
+  if (reach <= 0) return;
+  const beat = 0.045 * Math.sin((t - 0.9) * 5) * span(t, 0.9, 1.05),
+    // The arm runs out of the disc, and the feathers fall open along it.
+    arm = Array.from({ length: 13 }, (_, i) => {
+      const p = curveAt(ARM, (reach * i) / 12);
+      return { x: way * p.x, y: p.y + beat * p.x };
+    });
   for (const row of ROWS)
     for (let i = 0; i < row.n; i++) {
       const k = (i + 0.7) / row.n,
-        root = curveAt(arm, 0.08 + 0.92 * k),
-        // Near the sun they hang straight; at the tip they reach outward.
-        a = way * mix(-0.06, 0.86, k ** 1.5) * mix(0.3, 1, open) + beat,
+        drop = pop(span(t, 0.34 + 0.3 * k, 0.56 + 0.3 * k));
+      if (drop <= 0) continue;
+      const root = curveAt(arm, 0.08 + 0.92 * k),
+        // They hang straight by the disc and turn out toward the tip.
+        a = way * mix(-0.06, 0.62, k ** 1.6) + way * 0.9 * (1 - drop) + beat,
         l =
-          row.long * mix(0.62, 1, Math.sin(Math.PI * mix(0.2, 0.86, k))) * open,
+          row.long * mix(0.66, 1, Math.sin(Math.PI * mix(0.2, 0.8, k))) * drop,
         p = turned(s.at(root), -a, s.u),
         tone = row.tones[i % row.tones.length],
         w = row.wide / 2 + 0.7;

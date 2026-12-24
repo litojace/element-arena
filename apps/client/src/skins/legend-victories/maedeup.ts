@@ -48,10 +48,10 @@ const loop = (far: Pt, wide: number): Pt[] => {
 };
 const MID: Pt = { x: 0, y: -66 };
 const LOOPS: { far: Pt; wide: number; silk: Silk; at: number }[] = [
-  { far: { x: 84, y: -4 }, wide: 21, silk: BLUE, at: 0.02 },
-  { far: { x: -84, y: -4 }, wide: 21, silk: BLUE, at: 0.02 },
-  { far: { x: 57, y: 37 }, wide: 17, silk: YELLOW, at: 0.14 },
-  { far: { x: -57, y: 37 }, wide: 17, silk: YELLOW, at: 0.14 },
+  { far: { x: 80, y: -4 }, wide: 21, silk: BLUE, at: 0.02 },
+  { far: { x: -80, y: -4 }, wide: 21, silk: BLUE, at: 0.02 },
+  { far: { x: 55, y: 37 }, wide: 17, silk: YELLOW, at: 0.14 },
+  { far: { x: -55, y: 37 }, wide: 17, silk: YELLOW, at: 0.14 },
   { far: { x: 56, y: -38 }, wide: 17, silk: RED, at: 0.26 },
   { far: { x: -56, y: -38 }, wide: 17, silk: RED, at: 0.26 },
   { far: { x: 0, y: -47 }, wide: 16, silk: GREEN, at: 0.36 },
@@ -104,10 +104,11 @@ function tassel(
 ) {
   const k = pop(span(t, 0.72 + i * 0.06, 0.98 + i * 0.06));
   if (k <= 0) return;
+  g = faded(g, Math.min(1, k * 2));
   const a = 0.13 * Math.sin(t * 4.6 + i * 1.3),
     p = turned(s.at({ x, y }), a, s.u),
     q = turned(p(0, 10), a * 1.7, s.u),
-    long = 24 * k;
+    long = mix(9, 24, k);
   cord(g, { ...s, at: (o) => o }, [p(0, 0), p(0, 8)], 2.6, YELLOW, true);
   solidShape(
     g,
@@ -170,7 +171,7 @@ export const MAEDEUP: DrawnVictory = {
         );
     }
     for (const { far, wide, silk, at } of LOOPS) {
-      const run = easeOut(span(t, at, at + 0.38));
+      const run = easeOut(span(t, at + 0.05, at + 0.42));
       if (run <= 0) continue;
       const line = loop(
           { x: far.x * loose, y: Math.max(far.y * loose, -47) },
@@ -186,10 +187,10 @@ export const MAEDEUP: DrawnVictory = {
     }
     for (const [i, [tx, ty, silk]] of (
       [
-        [-57, -29, YELLOW],
-        [57, -29, YELLOW],
-        [-84, -66, RED],
-        [84, -66, RED],
+        [-55, -29, YELLOW],
+        [55, -29, YELLOW],
+        [-80, -66, RED],
+        [80, -66, RED],
       ] as const
     ).entries())
       tassel(g, s, tx, ty + (i < 2 ? 2 : 9), i, silk === RED ? BLUE : WHITE, t);
