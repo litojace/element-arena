@@ -165,9 +165,10 @@ export const CHAPTER_2_SLIDE = chapter2("slide", { after: "c2-t3" }, [
           {
             who: "glacelle",
             line: "quips.glacelle.summerRumor",
-            left: 40,
-            right: 22,
-            top: 14,
+            // (Past its ears.)
+            left: 52,
+            right: 12,
+            top: 4,
             at: 2000,
           },
         ],
