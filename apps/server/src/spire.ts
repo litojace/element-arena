@@ -48,7 +48,7 @@ import {
   RULES,
   SPARK_TRAIL,
   blocked,
-  maxHealth,
+  fullHealthOf,
   type Ability,
   type Fighter,
   type Input,
@@ -81,6 +81,7 @@ import {
   spireCatchUpPicks,
   spireCourtCap,
   spireResumeFloor,
+  floorsRoster,
   spireRoster,
   spireScale,
   spireStartCheckpoint,
@@ -197,7 +198,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         wave: 0,
         waves: 0,
         echoesLeft: 0,
-        roster: spireRoster(this.zone),
+        roster: this.echoRoster(),
         spawns: [],
         blessings: {},
         offers: {},
@@ -235,12 +236,22 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         : spireWaves(floor, partySize);
     }
     /**
+     * Every champion whose Echo may come in this room: clients load them
+     * all behind the loading screen (scene-draw.ts, `sceneLooks`).
+     */
+    private echoRoster(): SpireState["roster"] {
+      return this.ownFloor
+        ? floorsRoster([this.ownFloor.def])
+        : spireRoster(this.zone);
+    }
+    /**
      * Play `def` as this room's one floor, at floor `floor`'s tuning (a story
      * stage's waves or elite: docs/story/04-systems.md, section 3). The climb
      * starts and ends on it, so no blessing is dealt and no checkpoint moves.
      */
     playOwnFloor(floor: number, def: SpireFloor) {
       this.ownFloor = { floor, def };
+      this.spire.state.roster = this.echoRoster();
       this.configureSpire({ startFloor: floor, ceiling: floor });
     }
     /** The zone's boss floor (or the top that is built). */
@@ -302,7 +313,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         offers: {},
         saves: [],
         climbSeconds: 0,
-        roster: spireRoster(this.zone),
+        roster: this.echoRoster(),
       });
       s.checkpoint = this.nextStart();
       this.setupFloor(s.startFloor);
@@ -426,7 +437,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
       // Everyone stands again, at full health, at the stairs.
       this.heroes().forEach((p, i) => {
         Object.assign(p, {
-          hp: maxHealth(p.character, this.mode),
+          hp: fullHealthOf(p, this.mode),
           ...spireRaiderSpawn(i),
           vx: 0,
           vy: 0,
@@ -478,6 +489,10 @@ export function SpireRules<B extends RaidClass>(Base: B) {
     protected placeAscendant(name: string) {
       const boss = this.boss();
       if (boss) boss.name = name;
+    }
+    /** A floor may hold its first wave (or captain) back; the Spire's never does. */
+    protected floorWaits() {
+      return false;
     }
     /** The first live moment of a floor: the first wave (or the captain) comes. */
     private beginFloor() {
@@ -595,6 +610,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         angle: Math.atan2(near.y - y, near.x - x),
         ...(echo.elite ? { elite: true } : {}),
       });
+      if (echo.health !== undefined) this.ownHealth(p, echo.health);
       this.bots.set(
         id,
         new BotBrain(
@@ -836,7 +852,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         this.spire.state.floor,
         Math.max(1, this.raid.partySize),
       );
-      if (source?.echo && isRaider(target))
+      if (source?.echo && (isRaider(target) || target.body))
         amount *= scale.power * (1 - blessing(this, target, "stoneskin"));
       if (target.echo && source && isRaider(source))
         amount *= scale.armour * (1 + blessing(this, source, "keen"));
@@ -861,14 +877,14 @@ export function SpireRules<B extends RaidClass>(Base: B) {
         if (leech && source.hp > 0) this.heal(source, dealt * leech);
         const harvest = blessing(this, source, "harvest");
         if (harvest && before > 0 && target.hp <= 0 && source.hp > 0)
-          this.heal(source, maxHealth(source.character, this.mode) * harvest);
+          this.heal(source, fullHealthOf(source, this.mode) * harvest);
       }
       if (isRaider(target) && target.hp > 0 && dealt > 0) {
         const guard = blessing(this, target, "bastion");
         if (
           guard &&
           !this.bastionUsed.has(target.id) &&
-          target.hp < maxHealth(target.character, this.mode) * SPIRE_BASTION_AT
+          target.hp < fullHealthOf(target, this.mode) * SPIRE_BASTION_AT
         ) {
           this.bastionUsed.add(target.id);
           this.status(target, "shield", guard, target.id);
@@ -955,7 +971,7 @@ export function SpireRules<B extends RaidClass>(Base: B) {
           this.nextFloor();
         return;
       }
-      if (!this.floorStarted) this.beginFloor();
+      if (!this.floorStarted && !this.floorWaits()) this.beginFloor();
       this.stepEchoes();
       const elite = this.boss();
       const staggered = r.staggerUntil > this.time;
@@ -1367,6 +1383,8 @@ export const SPIRE_DIVE_MIN = 160;
 export const SPIRE_DIVE_OVERSHOOT = 150;
 /** A teaching dive (the first two) is shown this much longer (s). */
 export const SPIRE_DIVE_TEACH = 0.6;
+/** A hit on the captain this soon after its dive lands answers the dive (s). */
+const SPIRE_DIVE_ANSWER = 2;
 /** The captain's dive speed down its lane (px/s, Lumiwick's own). */
 export const SPIRE_DIVE_SPEED = 2400;
 /**
@@ -1392,8 +1410,31 @@ export class SpireEmberArena extends SpireRules(
     until: number;
     hit: Set<string>;
   };
+  /** The captain's last landing, and who has hit it since. */
+  private eliteLanding?: { at: number; by: Set<string> };
   constructor(code: string) {
     super(code, "emberwing");
+  }
+  /** A hit on the captain just after it lands answers its dive, once a raider. */
+  override damage(
+    target: Fighter,
+    amount: number,
+    owner: string,
+    ability?: Ability,
+  ) {
+    const before = target.hp;
+    super.damage(target, amount, owner, ability);
+    const landing = this.eliteLanding;
+    if (
+      !landing ||
+      !target.elite ||
+      target.hp >= before ||
+      this.time > landing.at + SPIRE_DIVE_ANSWER ||
+      landing.by.has(owner)
+    )
+      return;
+    landing.by.add(owner);
+    this.answered(owner);
   }
   protected override resetAscendantReads() {
     this.resetLumiReads();
@@ -1572,6 +1613,7 @@ export class SpireEmberArena extends SpireRules(
     this.hitBy = undefined;
     if (t >= 1) {
       this.eliteDive = undefined;
+      this.eliteLanding = { at: this.time, by: new Set() };
       this.event("raid-impact", boss, 0xffa56b, undefined, boss.id);
       this.events[this.events.length - 1].raidRadius = EMBERWING.dive.width;
     }
@@ -2066,6 +2108,8 @@ export class SpireStormArena extends SpireRules(
         for (const n of [m, ...by])
           if (!n.cancelled) {
             n.cancelled = true;
+            // Beside an ally is the move's own answer; the pad is the way out alone.
+            if (by.length) this.answered(n.playerId);
             this.event("heal", at(n)!, 0x8cead0, 0, n.playerId);
           }
       } else if (!partners.length && !(pad && pad.sign !== m.sign))

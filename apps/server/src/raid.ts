@@ -38,7 +38,7 @@ import {
   RAID_RITE_PICKS,
   RAID_BOSS_RITES,
   RAID_PING_SECONDS,
-  RAID_TRAITS,
+  raidOpeningLine,
   eruptionChain,
   raidPattern,
   pacificDate,
@@ -67,6 +67,7 @@ import type {
   RaidStoryHint,
   RaidStoryPhase,
 } from "./raid-story.js";
+import { readCallout, withNews, type CalloutRow } from "./raid-news.js";
 import { inVolleyCone } from "../../../packages/shared/src/raid-volley.js";
 import {
   RAID_CLUSTER_ATTACKS,
@@ -199,6 +200,11 @@ export class RaidArena extends Arena {
   downCauses: Partial<Record<RaidAttack, number>> = {};
   /** Hits each raider took from the boss's attacks this run (a story star: story/story-run.ts). */
   attackHits: Record<string, number> = {};
+  /** Attacks each raider gave their own answer this run (a story star too). */
+  attackAnswers: Record<string, number> = {};
+  protected answered(id: string) {
+    this.attackAnswers[id] = (this.attackAnswers[id] ?? 0) + 1;
+  }
   protected pingAt = new Map<string, number>();
   /** Charges this run that hit a pillar, and ones that ran their course. */
   chargeBaits = 0;
@@ -215,6 +221,8 @@ export class RaidArena extends Arena {
   storyHint?: RaidStoryHint;
   /** The story's cues before the phase: targets and lines (raid-story.ts), or none. */
   storyCues?: RaidStoryCues;
+  /** The story line the callout row holds, and since when (raid-news.ts). */
+  private readonly callout: CalloutRow = {};
   /** Threat: recent damage each raider dealt to the boss (fades in seconds). */
   protected threat = new Map<string, number>();
   protected lastTargetId: string | undefined;
@@ -318,11 +326,13 @@ export class RaidArena extends Arena {
     r.partySize = this.partyRule?.people ?? this.players.length;
     r.day = pacificDate();
     r.seed = randomInt(1 << 30);
-    r.trait = raidTraitFor(r.boss, r.seed);
-    r.gilded = randomInt(20) === 0;
+    const rolls = this.partyRule?.rolls ?? true;
+    r.trait = rolls ? raidTraitFor(r.boss, r.seed) : undefined;
+    r.gilded = rolls && randomInt(20) === 0;
     r.maxHp = this.bossMaxHp();
     this.downCauses = {};
     this.attackHits = {};
+    this.attackAnswers = {};
     r.story = this.storyPhase ? { holding: false, tries: 0 } : undefined;
     r.rites = {};
     r.offers = {};
@@ -408,7 +418,7 @@ export class RaidArena extends Arena {
       ready: true,
     });
     this.instructionsReady = [boss.id];
-    r.message = `${r.gilded ? "Gilded " : ""}${RAID_TRAITS[r.trait].name} ${RAID_BOSSES[r.boss].name} · ${RAID_TRAITS[r.trait].text}`;
+    r.message = `${r.gilded ? "Gilded " : ""}${raidOpeningLine(r.trait, RAID_BOSSES[r.boss].name)}`;
   }
   /** The arena's features at the start of a run (Grumblecrag: four pillars). */
   protected setupArena() {
@@ -509,15 +519,33 @@ export class RaidArena extends Arena {
         : target.hp;
     // A story phase: the boss's health stops at its line, and it can't be
     // hit while it holds.
-    if (!target.raidBoss || !this.storyPhase) return chapter;
-    if (this.raid.story?.holding) return 0;
-    return Math.min(
-      chapter,
-      Math.max(0, target.hp - this.raid.maxHp * this.storyPhase.at),
-    );
+    if (!this.storyPhase) return chapter;
+    if (!target.raidBoss) return this.storyKeepsUp(target);
+    return Math.min(chapter, this.storyLimit(target, this.raid.maxHp));
   }
+  /** What a story phase lets a boss with `max` health lose before it holds. */
+  protected storyLimit(boss: Fighter, max: number) {
+    if (!this.storyPhase) return boss.hp;
+    if (this.raid.story?.holding) return 0;
+    return Math.max(0, boss.hp - max * this.storyPhase.at);
+  }
+  /** What a raider may lose: a phase keeps some of them up. */
+  private storyKeepsUp(raider: Fighter) {
+    const kept =
+      this.raid.story?.holding && this.storyPhase?.keepsUp?.includes(raider.id);
+    return kept ? Math.max(0, raider.hp - 1) : raider.hp;
+  }
+  /** Inside a reflected hit (it is not reflected again). */
+  private reflecting = false;
+  /** A raid's reflection is a hit of its own: armour, chapters and threat count. */
   override reflectDamage(source: Fighter, target: Fighter, amount: number) {
-    this.damage(source, amount * 0.3, target.id);
+    if (this.reflecting) return;
+    this.reflecting = true;
+    try {
+      this.damage(source, amount * 0.3, target.id);
+    } finally {
+      this.reflecting = false;
+    }
   }
   override status(p: Fighter, kind: StatusKind, duration: number, by?: string) {
     if (
@@ -547,7 +575,7 @@ export class RaidArena extends Arena {
       return;
     const r = this.raid;
     if (source?.raidBoss) {
-      amount *= this.bossDamage();
+      amount *= this.bossDamage() * (this.partyRule?.damage ?? 1);
     }
     if (target.raidBoss) {
       const exposed = this.bossExposed(target);
@@ -621,20 +649,28 @@ export class RaidArena extends Arena {
       }
     }
   }
+  /** Tell the raiders what one of them just did (raid-news.ts). */
+  protected news(news: string) {
+    this.raid.message = withNews(
+      this.callout,
+      this.raid.message,
+      news,
+      this.time,
+    );
+  }
   /** Astrabun's Mochi Pound, and Wombolder ramming Grumblecrag into a pillar. */
   private crackTricks(boss: Fighter, source: Fighter, ability?: Ability) {
-    const r = this.raid;
     // Only the last pound of the chain (the one that stuns) counts.
     if (ability?.id === "mochi-pound" && ability.status) {
       this.addBossStagger(boss, TRICKS.poundStagger);
-      r.message = `${source.name}'s Mochi Pound rattles Cragmuff!`;
+      this.news(`${source.name}'s Mochi Pound rattles Cragmuff!`);
     } else if (
       ability?.kind === "rush" &&
       ability.wallSlam &&
       this.slammed(source, boss, ability.knockback)
     ) {
       this.addBossStagger(boss, TRICKS.slamStagger);
-      r.message = `${source.name} rams Cragmuff into a pillar!`;
+      this.news(`${source.name} rams Cragmuff into a pillar!`);
     }
   }
   /** The engine's wall-slam check: would the knockback drive it into a wall? */
@@ -694,7 +730,7 @@ export class RaidArena extends Arena {
         Math.hypot(p.x - ally.x, p.y - ally.y) - RULES.radius * 2 - 6,
       );
     move(ally, d.x * room, d.y * room);
-    this.raid.message = `${p.name} lashes ${ally.name} to safety!`;
+    this.news(`${p.name} lashes ${ally.name} to safety!`);
   }
   override cast(p: Fighter, a: Ability, ex = false) {
     super.cast(p, a, ex);
@@ -1191,6 +1227,13 @@ export class RaidArena extends Arena {
     this.lockWarnings(boss);
     this.playEchoes();
     if (this.time >= this.nextAttack && this.canStartAttack()) this.tryAttack();
+    this.landDue(boss);
+    this.bossStep(dt, boss);
+    this.settleWarnings();
+  }
+  /** Every warning whose moment has come lands. */
+  private landDue(boss: Fighter) {
+    const r = this.raid;
     const due = r.warnings.filter((w) => w.at <= this.time);
     r.warnings = r.warnings.filter((w) => w.at > this.time);
     for (const w of due) {
@@ -1200,8 +1243,6 @@ export class RaidArena extends Arena {
       this.resolving = false;
     }
     this.currentCast = 0;
-    this.settleWarnings();
-    this.bossStep(dt, boss);
     this.settleWarnings();
   }
   /** True while a warning's landing is being resolved (follow-ups it spawns). */
@@ -1885,13 +1926,13 @@ export class RaidArena extends Arena {
             if (p.character === "auralynx" && this.has(p, "counter")) {
               // Auralynx's Facet Guard sends the stones back.
               r.stagger = Math.min(100, r.stagger + 12);
-              r.message = `${p.name}'s guard reflects the volley!`;
+              this.news(`${p.name}'s guard reflects the volley!`);
               this.event("hit", boss, 0xc9f4ff, 0, p.id);
               continue;
             }
             if (this.tunnelled(p)) {
               // Pangrove underground: the stones fly over its mound.
-              r.message = `The volley sails over ${p.name}'s burrow!`;
+              this.news(`The volley sails over ${p.name}'s burrow!`);
               this.event("hit", p, 0x7fcf6a, 0, boss.id);
               continue;
             }
@@ -1919,7 +1960,7 @@ export class RaidArena extends Arena {
               (warded ? 1 - BOSS.share.wardReduction : 1);
         for (const p of inside) this.damage(p, each, boss.id, ability);
         if (inside.length > 1)
-          r.message = `Meteor shared by ${inside.length} raiders!`;
+          this.news(`Meteor shared by ${inside.length} raiders!`);
         // Chapter 3: stack, then scatter. Eruptions chase the stack's middle.
         const target = this.heroes().find((p) => p.id === w.targetId);
         if (this.smart() && r.phase === 3 && inside.length > 1 && target) {
@@ -2052,7 +2093,7 @@ export class RaidArena extends Arena {
               // Terradon's shell stops the charge head-on.
               this.damage(p, BOSS.charge.damage / 2, boss.id);
               r.stagger = Math.min(100, r.stagger + 20);
-              r.message = `${p.name} stops the charge!`;
+              this.news(`${p.name} stops the charge!`);
               this.charging = undefined;
               break;
             }
@@ -2175,6 +2216,19 @@ export class RaidArena extends Arena {
         return w;
       },
       hit: (p, amount) => this.damage(p, amount, this.raid.bossId),
+      cast: (kind, target) => {
+        this.currentCast = ++this.castSerial;
+        this.startAttack(kind, target);
+        this.currentCast = 0;
+      },
+      land: () => {
+        const boss = this.boss();
+        if (!boss) return;
+        this.followWarnings(boss);
+        this.lockWarnings(boss);
+        this.landDue(boss);
+      },
+      clear: () => this.stopAttacks(),
       finish: (won) => this.finish(won),
     };
   }
@@ -2339,6 +2393,7 @@ export class RaidArena extends Arena {
         this.started = true;
         this.nextAttack = this.time + (this.smart() ? 1.2 : 2);
       }
+      readCallout(this.callout, this.raid.message, this.time);
       this.raid.elapsed += dt;
       this.phaseElapsed += dt;
       this.deadline = this.time + RAID.timeLimit - this.raid.elapsed;
@@ -2380,9 +2435,7 @@ export class RaidArena extends Arena {
       this.bossHealth() <= this.raid.maxHp * this.storyPhase.at + 1e-6
     ) {
       this.raid.story.holding = true;
-      this.raid.warnings = [];
-      this.clearAttacks();
-      this.echoes = [];
+      this.stopAttacks();
       this.storyPhase.begin(this.storyContext());
       return;
     }
@@ -2480,6 +2533,12 @@ export class RaidArena extends Arena {
   /** Stop any attack that is playing out (chapter changes, results). */
   protected clearAttacks() {
     this.charging = undefined;
+  }
+  /** The boss's attacks under way are gone, warnings and all. */
+  private stopAttacks() {
+    this.raid.warnings = [];
+    this.clearAttacks();
+    this.echoes = [];
   }
   override snapshot(remaining = 0) {
     return { ...super.snapshot(remaining), raid: this.raid };

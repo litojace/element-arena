@@ -68,6 +68,8 @@ import { seasonState } from "./journey-view";
 import { rankProgress, rankText } from "./ranks-view";
 import { historyMarkup, type HistoryState } from "./match-history-view";
 import { t, translated } from "../i18n";
+import { cardStamps } from "../story/chapter-stamp";
+import type { ChapterStamp } from "../../../../packages/shared/src/story/stamps";
 
 export interface ProfileData {
   name: string;
@@ -93,6 +95,8 @@ export interface ProfileData {
   progress: Progress | null;
   progressProblem?: string;
   raids: RaidProgress | null;
+  /** Story mode's chapter stamps, once read (story/load-stamps.ts). */
+  stamps?: ChapterStamp[];
   /** When you can next change your name (null until loaded, or unknown). */
   nameStatus: NameStatus | null;
   /** Players can delete their account here; administrators can't. */
@@ -325,7 +329,7 @@ function photoRow(d: ProfileData, view: ProfileView) {
   return `<div class="pf-photo">${mine ? `<span class="pf-avatar is-on pf-photo-now" aria-label="${t("players.photo.worn")}">${avatarImage(d.avatar)}</span>` : ""}<span class="pf-photo-text"><b>${t("players.photo.title")}</b><small class="ui-note">${t("players.photo.note")}</small></span>${button(mine ? t("players.photo.change") : t("players.photo.use"), { size: "s", icon: "add-friend", disabled: view.avatarBusy !== null, attrs: { "data-profile-photo": true, "aria-busy": busy ? "true" : undefined } })}<input type="file" accept="image/*" hidden data-profile-photo-input aria-label="${t("players.photo.choose")}"></div>`;
 }
 
-/** The card other players see: your avatar, title, name and tags. */
+/** The card other players see: your avatar, title, name, tags and stamps. */
 export function playerCard(d: ProfileData, label = t("players.card.yours")) {
   const level = d.journey ? playerLevel(d.journey.xp).level : null;
   const rank = rankLine(d.progress);
@@ -338,7 +342,7 @@ export function playerCard(d: ProfileData, label = t("players.card.yours")) {
     best ? tag(best.text) : "",
     honorTag(d.progress),
   ].join("");
-  return `<aside class="pf-card" style="--el:${elVar(d.fighter)}" aria-label="${esc(label)}"><span class="pf-card-art pf-card-avatar" aria-hidden="true">${identityPortrait({ avatar: d.avatar, raidLook: d.look, raidClears: d.clears })}</span><span class="pf-card-text">${d.title ? `<small class="pf-card-title">${titleTag(d.title, d.titleColor, { fit: true })}</small>` : ""}<b class="pf-card-name">${esc(d.name)}</b><span class="pf-card-tags">${tags}</span></span></aside>`;
+  return `<aside class="pf-card" style="--el:${elVar(d.fighter)}" aria-label="${esc(label)}">${cardStamps(d.stamps)}<span class="pf-card-art pf-card-avatar" aria-hidden="true">${identityPortrait({ avatar: d.avatar, raidLook: d.look, raidClears: d.clears })}</span><span class="pf-card-text">${d.title ? `<small class="pf-card-title">${titleTag(d.title, d.titleColor, { fit: true })}</small>` : ""}<b class="pf-card-name">${esc(d.name)}</b><span class="pf-card-tags">${tags}</span></span></aside>`;
 }
 
 function tiles(d: ProfileData) {

@@ -20,7 +20,7 @@ const lines: Lines<typeof skills> = {
     "전기 펑으로 주변 적을 밀치고 둔화시킨 뒤 활공해요. 공중에 뜨고 30% 빨라져요.",
   "skills.name.thunderstorm": "썬더스톰",
   "skills.text.thunderstorm":
-    "조준점에서 가장 가까운 적에게 코트 어디든 번개 네 번이 내리쳐요. 번개마다 마비시켜요.",
+    "조준점에서 가장 가까운 적에게, 아레나 어디에 있든 번개가 네 번 내리쳐요. 번개마다 마비시켜요.",
   "skills.combo.voltkit": "충전",
   "skills.combo.voltkit.text":
     "정전기 활공이 Voltkit을 충전해요. 충전 상태에서 던진 정전기 창은 마비 대신 기절시켜요.",
@@ -28,12 +28,12 @@ const lines: Lines<typeof skills> = {
   // Cindrake
   "skills.role.cindrake": "폭딜형",
   "skills.bio.cindrake":
-    "살아 있는 불꽃 볏을 단 통통한 마그마 영원이에요. 화상을 쌓고, 가까이 붙을수록 제일 아프게 때려요.",
+    "살아 있는 불꽃 볏을 단 통통한 마그마 도롱뇽이에요. 화상을 쌓고, 가까이 붙을수록 제일 아프게 때려요.",
   "skills.name.cinder-snap": "불씨 탁",
   "skills.text.cinder-snap": "앞쪽으로 짧게 불을 뿜어요.",
   "skills.name.crest-flare": "볏 불꽃",
   "skills.text.crest-flare":
-    "0.5초 동안 짧은 원뿔 모양 불길이에요. 화상을 입혀요.",
+    "0.5초 동안 짧은 원뿔 모양으로 불을 뿜어요. 화상을 입혀요.",
   "skills.name.magma-leap": "마그마 도약",
   "skills.text.magma-leap":
     "조준 방향으로 지면 공격을 넘어 뛰어올라 착지한 곳에서 폭발해요. 화상을 입혀요.",
@@ -50,7 +50,7 @@ const lines: Lines<typeof skills> = {
   // Tidefin
   "skills.role.tidefin": "민첩한 암살자",
   "skills.bio.tidefin":
-    "강물 띠를 두른 아홀로틀 결투가예요. 제일 빠른 캐릭터! 찌르고, 빠지고, 재생하고, 마무리해요.",
+    "강물 띠를 두른 우파루파 결투가예요. 제일 빠른 캐릭터! 찌르고, 빠지고, 재생하고, 마무리해요.",
   "skills.name.tide-needle": "물살 바늘",
   "skills.text.tide-needle": "빠른 물 탄이에요.",
   "skills.name.gill-siphon": "아가미 흡수",
@@ -64,7 +64,7 @@ const lines: Lines<typeof skills> = {
     "공격 한 번을 막아 주는 분신을 남기고 더 빠르게 빠져나가며 조금 회복해요.",
   "skills.name.riptide-wave": "격류 파도",
   "skills.text.riptide-wave":
-    "물의 벽 두 개가 조준 방향으로 벽을 넘어 코트를 휩쓸며 적을 실어 가요. 벽에 부딪힌 적은 기절해요.",
+    "물의 벽 두 개가 조준 방향으로 벽을 넘어 아레나를 휩쓸며 적을 실어 가요. 벽에 부딪힌 적은 기절해요.",
   "skills.combo.tidefin": "흠뻑",
   "skills.combo.tidefin.text":
     "강물 대시가 통과한 적을 흠뻑 적셔요. 격류 파도는 흠뻑 젖은 대상에게 30% 더 큰 피해를 줘요.",
@@ -92,7 +92,7 @@ const lines: Lines<typeof skills> = {
   // Lumoth
   "skills.role.lumoth": "만능형",
   "skills.bio.lumoth":
-    "반짝이는 가루를 흩뿌리는 복슬복슬 나방이에요. 어떤 거리에서도 균형 잡혀 있고, 점화로 압박을 스피드 승부로 바꿔요.",
+    "반짝이는 가루를 흩뿌리는 복슬복슬 나방이에요. 어떤 거리에서도 균형 잡혀 있고, 점화를 켜면 모든 싸움이 스피드 승부가 돼요.",
   "skills.name.glint": "반짝",
   "skills.text.glint": "빛나는 별 탄이에요.",
   "skills.name.wing-dust": "날개 가루",
@@ -133,7 +133,7 @@ const lines: Lines<typeof skills> = {
   // Terradon
   "skills.role.terradon": "방어 탱커",
   "skills.bio.terradon":
-    "땅 자체를 움직이는 졸린 바위 거북이에요. 등껍질 속에서 벽을 튕겨 다니고, 코트를 흔들고, 걸어 다니는 산으로 깨어나요.",
+    "땅 자체를 움직이는 졸린 바위 거북이에요. 등껍질 속에서 벽을 튕겨 다니고, 아레나를 흔들고, 걸어 다니는 산으로 깨어나요.",
   "skills.name.boulder-swipe": "바위 휘두르기",
   "skills.text.boulder-swipe": "앞쪽을 넓게 휘둘러요.",
   "skills.name.shell-ricochet": "등껍질 튕기기",
@@ -150,7 +150,7 @@ const lines: Lines<typeof skills> = {
     "4초 동안 산이 돼요. 40% 빨라지고, 커지고, 저지 불가! 부딪힌 적은 옆으로 내던져져요.",
   "skills.combo.terradon": "흔들림",
   "skills.combo.terradon.text":
-    "여진이 적을 흔들어요. 등껍질 튕기기는 흔들린 적에게 30% 더 세게 맞고 0.8초 기절시켜요.",
+    "여진이 적을 흔들어요. 등껍질 튕기기는 흔들린 적에게 30% 더 세게 들어가고 0.8초 기절시켜요.",
 
   // Duskveil
   "skills.role.duskveil": "트릭스터 / 지역 장악",
@@ -197,7 +197,7 @@ const lines: Lines<typeof skills> = {
   // Pyranda
   "skills.role.pyranda": "포격수",
   "skills.bio.pyranda":
-    "꼬리 끝에 불꽃이 달린 수줍은 레서판다, “불여우”예요. 뒷줄에서 불타는 밤을 던지고, 잡히면 꼬리 속으로 동그랗게 말려요.",
+    "꼬리 끝에 불꽃이 달린 수줍은 레서판다예요. 영어 별명은 ‘파이어폭스’. 뒷줄에서 불타는 밤을 던지고, 잡히면 꼬리 속으로 동그랗게 말려요.",
   "skills.name.ember-lob": "불씨 던지기",
   "skills.text.ember-lob":
     "멀리 날아가는 불씨예요. 가까이서 맞은 적은 넉백돼요.",
@@ -237,7 +237,7 @@ const lines: Lines<typeof skills> = {
     "조준한 곳에 2.6초 동안 눈보라가 몰아쳐요. 첫 돌풍은 얼리고, 나머지는 따끔해요.",
   "skills.combo.glacelle": "오싹",
   "skills.combo.glacelle.text":
-    "블랙 아이스가 적을 오싹하게 해요. 서리꽃은 오싹한 대상에게 30% 더 세게 맞고 더 오래 얼려요.",
+    "블랙 아이스가 적을 오싹하게 해요. 서리꽃은 오싹한 대상에게 30% 더 세게 들어가고 더 오래 얼려요.",
 
   // Halcyra
   "skills.role.halcyra": "저격수",
@@ -251,13 +251,13 @@ const lines: Lines<typeof skills> = {
     "무거운 깃털이 대상을 1.4초 동안 묶어요. 맞은 자리에서 멀리 못 가요.",
   "skills.name.focus-shot": "집중 사격",
   "skills.text.focus-shot":
-    "잠깐 조준한 뒤 코트를 가로지르는 즉발 광선을 쏴요. 멀수록 피해가 커요. 벽에 막혀요.",
+    "잠깐 조준한 뒤 아레나를 가로지르는 즉발 광선을 쏴요. 멀수록 피해가 커요. 벽에 막혀요.",
   "skills.name.halcyon-rewind": "물총새 되감기",
   "skills.text.halcyon-rewind":
     "2초 전에 있던 자리로 돌아가고, 그동안 잃은 체력 일부를 되찾아요.",
   "skills.name.skyline-lance": "지평선 창",
   "skills.text.skyline-lance":
-    "길게 충전한 뒤 오라의 창이 코트 전체를 꿰뚫어요. 벽과 미끼에 막혀요.",
+    "길게 충전한 뒤 오라의 창이 아레나 전체를 꿰뚫어요. 벽과 미끼에 막혀요.",
   "skills.combo.halcyra": "고정",
   "skills.combo.halcyra.text":
     "고정 깃털이 대상을 묶어 둬요. 집중 사격은 고정된 대상에게 35% 더 큰 피해를 줘요.",
@@ -297,7 +297,7 @@ const lines: Lines<typeof skills> = {
     "떡메 세 번! 1.4초 안에 다시 쓰면 다음 방아를 찧어요. 세 번째는 기절과 넉백을 줘요.",
   "skills.name.sticky-mochi": "쫀득 떡",
   "skills.text.sticky-mochi":
-    "쫀득쫀득한 떡! 처음 맞은 적은 0.9초 동안 이동기 봉인(대시도 점프도 불가)돼요.",
+    "쫀득쫀득한 떡! 처음 맞은 적은 0.9초 동안 이동기가 봉인돼요(대시도 점프도 불가).",
   "skills.name.full-moon": "보름달",
   "skills.text.full-moon":
     "높이 솟았다가 조준한 곳에 거대한 충격파와 함께 내려꽂혀요.",
@@ -349,9 +349,9 @@ const lines: Lines<typeof skills> = {
     "먹물 분사가 적을 먹물투성이로 만들어요(실명도). 먹물 일격은 먹물투성이 대상에게 40% 더 큰 피해를 줘요.",
 
   // Pangrove
-  "skills.role.pangrove": "장갑 굴착꾼",
+  "skills.role.pangrove": "갑옷 굴착꾼",
   "skills.bio.pangrove":
-    "비늘이 살아 있는 잎사귀인 천산갑이에요. 장갑판 세 장이 공격을 받아 내요. 혀로 달라붙고, 코트 아래로 땅굴을 파서 발밑에서 솟아오르고, 장갑판을 칼날로 날리고, 폭풍처럼 휘몰아쳐요.",
+    "비늘이 살아 있는 잎사귀인 천산갑이에요. 장갑판 세 장이 공격을 받아 내요. 혀로 달라붙고, 바닥 아래로 땅굴을 파서 발밑에서 솟아오르고, 장갑판을 칼날로 날리고, 폭풍처럼 휘몰아쳐요.",
   "skills.name.scale-swipe": "비늘 할퀴기",
   "skills.text.scale-swipe": "앞쪽을 잎사귀 비늘로 할퀴어요.",
   "skills.name.tongue-grapple": "혀 갈고리",
@@ -393,7 +393,7 @@ const lines: Lines<typeof skills> = {
     "해로운 상태(나무늘보 타임 안, 자리바꿈 둔화, 속박)인 적이 밟은 새싹은 피해가 40% 늘어요.",
 
   // Passives
-  "skills.passive.plates": "잎사귀 장갑",
+  "skills.passive.plates": "잎사귀 장갑판",
   "skills.passive.plates.text":
     "등에 잎사귀 장갑판 세 장이 있어요. 피해 10 이상의 공격은 한 장을 깨고, 40%만 들어와요. 2.5초 동안 피해를 안 받으면 2초마다 한 장씩 다시 자라요. 비늘 파편이 장갑판을 쓰고, 땅굴에서 올라오면 한 장이 자라요.",
   "skills.passive.moss": "이끼",
@@ -613,7 +613,7 @@ const lines: Lines<typeof skills> = {
   "skills.rite.wombolder-quick-burrow": "빠른 굴착",
   "skills.rite.wombolder-quick-burrow.text": "굴착 돌진 쿨타임 9초 → 6.5초.",
   "skills.rite.wombolder-avalanche": "눈사태",
-  "skills.rite.wombolder-avalanche.text": "산사태의 분출이 35% 넓어져요.",
+  "skills.rite.wombolder-avalanche.text": "산사태의 폭발 범위가 35% 넓어져요.",
   "skills.rite.shadopus-thick-ink": "진한 먹물",
   "skills.rite.shadopus-thick-ink.text": "먹물 분사 실명이 0.7초 대신 1.1초.",
   "skills.rite.shadopus-sharp-ink": "날카로운 먹물",
@@ -624,12 +624,12 @@ const lines: Lines<typeof skills> = {
   "skills.rite.shadopus-long-arms.text": "촉수 채찍이 20% 더 멀리 닿아요.",
   "skills.rite.shadopus-vanishing-act": "사라지기 마술",
   "skills.rite.shadopus-vanishing-act.text": "먹물 구름 쿨타임 15초 → 10초.",
-  "skills.rite.shadopus-leviathan": "리바이어선",
+  "skills.rite.shadopus-leviathan": "리바이어던",
   "skills.rite.shadopus-leviathan.text":
     "크라켄의 손아귀가 25% 더 멀리 닿아요.",
   "skills.rite.pangrove-long-tongue": "긴 혀",
   "skills.rite.pangrove-long-tongue.text": "혀 갈고리가 25% 더 멀리 닿아요.",
-  "skills.rite.pangrove-sharp-plates": "날카로운 장갑",
+  "skills.rite.pangrove-sharp-plates": "날카로운 장갑판",
   "skills.rite.pangrove-sharp-plates.text": "비늘 파편 칼날 피해 6 → 7.",
   "skills.rite.pangrove-deep-tunnel": "깊은 땅굴",
   "skills.rite.pangrove-deep-tunnel.text":
@@ -643,9 +643,9 @@ const lines: Lines<typeof skills> = {
     "잎사귀 폭풍이 칼날 3개 대신 4개를 돌려요.",
   "skills.rite.mossloth-thicket": "덤불숲",
   "skills.rite.mossloth-thicket.text": "새싹을 한 번에 3개 대신 4개까지.",
-  "skills.rite.mossloth-wide-bubble": "넓은 버블",
+  "skills.rite.mossloth-wide-bubble": "넓은 거품",
   "skills.rite.mossloth-wide-bubble.text":
-    "나무늘보 타임의 버블이 20% 넓어져요.",
+    "나무늘보 타임의 거품이 20% 넓어져요.",
   "skills.rite.mossloth-lazier": "더 느긋하게",
   "skills.rite.mossloth-lazier.text": "느긋한 자리바꿈 쿨타임 11초 → 9초.",
   "skills.rite.mossloth-hard-seed": "단단한 씨앗",

@@ -113,6 +113,8 @@
      page's content starts and ends on each side. */
   --edge-l: max(var(--gutter), env(safe-area-inset-left, 0px));
   --edge-r: max(var(--gutter), env(safe-area-inset-right, 0px));
+  /* The hero gallery's steps, from the window's right edge. */
+  --steps-r: max(12px, env(safe-area-inset-right, 0px));
   /* backdrop.css: where the glyphs' margin ends, clear of the column. */
   --drift-edge: calc(var(--gutter) - 16px);
   /* How wide the hero's words run, and where they end: the ink behind them
@@ -141,6 +143,13 @@
 }
 /* Layout rules (display: grid/flex) must never undo the hidden attribute. */
 [hidden] {
+  display: none !important;
+}
+/* Each device's own way in (device.js names it: ios, android, computer). */
+:root:not([data-device="ios"]) [data-ios],
+:root[data-device="ios"] [data-not-ios],
+:root:not([data-device="android"]) [data-android],
+:root[data-device="android"] [data-not-android] {
   display: none !important;
 }
 html {
@@ -321,7 +330,7 @@ body::before {
 .nav {
   display: flex;
 }
-.nav + .btn-play {
+.nav ~ .btn-play {
   margin-left: 10px;
 }
 /* The sections to jump to, always in reach: in the bar from 600 px (the
@@ -372,7 +381,7 @@ body::before {
   .nav a {
     padding: 0 4px;
   }
-  .nav + .btn-play {
+  .nav ~ .btn-play {
     margin-left: auto;
   }
 }
@@ -575,9 +584,73 @@ body::before {
   gap: 14px 16px;
   margin-top: 4px;
 }
-/* Neighbouring buttons share one size: the widest label's. */
+/* The hero's ways in: Play now, the App Store badge and what the device
+   adds (device.js), all --way-h tall. The gap keeps the badge's clear space,
+   a quarter of its height, past the gold button's 5 px edge. */
+.hero .cta {
+  --way-h: 52px;
+  align-items: center;
+  gap: calc(var(--way-h) / 4 + 6px);
+  margin-block: 4px;
+}
 .hero .cta .btn {
-  min-width: 10.2em;
+  min-height: var(--way-h);
+}
+/* Apple's official App Store badge, never restyled or stretched: at least
+   40 px tall, with a quarter of that kept clear on every side (Apple's
+   marketing guidelines). Sized by its height: each language's own has its
+   own width, Korean's the widest. */
+.store-badge {
+  flex: none;
+}
+.store-badge img {
+  width: auto;
+  height: var(--way-h);
+}
+/* On an iPhone or iPad the badge is the main action, so it leads. */
+:root[data-device="ios"] .hero .cta {
+  --way-h: 56px;
+}
+/* The badge's QR code, on a computer with room for it: a cream card as tall
+   as Play now over the badge. 3 px a module (tools/app-qr.ts). */
+.app-qr {
+  display: none;
+}
+@media (min-width: 1000px) and (min-height: 760px) {
+  :root[data-device="computer"] .hero .cta {
+    --qr: 123px;
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: start;
+    justify-items: start;
+    row-gap: calc(var(--qr) - 2 * var(--way-h));
+    column-gap: 28px;
+  }
+  :root[data-device="computer"] .hero .cta .btn {
+    justify-self: stretch;
+  }
+  .app-qr {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    grid-area: 1 / 2 / span 2;
+    height: var(--qr);
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .app-qr img {
+    flex: none;
+    width: var(--qr);
+    height: var(--qr);
+  }
+  .app-qr span {
+    max-width: 7.5em;
+    padding-right: 16px;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
 }
 .fine {
   grid-area: fine;
@@ -684,18 +757,45 @@ body::before {
     display: none;
   }
 }
-/* A narrow phone: the two buttons side by side, one size. */
+/* A narrow phone: Play now takes the room beside the badge, and Android's
+   button runs the full width under them. On an iPhone the badge comes first
+   and Play in your browser takes the room beside it, on two lines as the
+   badge's own words are, so the painting's fighters stay in the first
+   screen. */
 @media (max-width: 480px) {
   .hero .cta {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr) auto;
     width: 100%;
-    gap: 12px;
   }
   .hero .cta .btn {
-    min-width: 0;
     padding-inline: 10px;
     font-size: 1.15rem;
+  }
+  .hero .cta .btn-ghost[data-android] {
+    grid-column: 1 / -1;
+  }
+  :root[data-device="ios"] .hero .cta {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .hero .cta .btn-ghost[data-ios] {
+    font-size: 1rem;
+    line-height: 1.2;
+    text-align: center;
+    text-wrap: balance;
+    white-space: normal;
+  }
+}
+/* The narrowest: a smaller badge leaves Play now its room, and the bar's
+   button (Spanish "Consigue la app") its own row's: the app icon names the
+   game there. */
+@media (max-width: 359px) {
+  .brand span {
+    display: none;
+  }
+  .hero .cta,
+  :root[data-device="ios"] .hero .cta {
+    --way-h: 44px;
   }
 }
 /* Wide screens and phones held sideways: the words on the left over the
@@ -741,8 +841,17 @@ body::before {
       ),
       linear-gradient(to top, var(--ink) 0%, transparent 16%);
   }
+  /* One row, past the words' column where it must (an iPad held upright). */
+  .hero .cta {
+    flex-wrap: nowrap;
+  }
+  /* By the window's height too: on a short laptop window the wordmark and a
+     three-line title (Vietnamese) left the ways in below the first screen. */
   .hero h1 {
-    font-size: clamp(2.6rem, 6vw, 6rem);
+    font-size: clamp(2.6rem, min(6vw, 9svh), 6rem);
+  }
+  .hero-logo {
+    width: clamp(150px, 25svh, 260px);
   }
 }
 @media (min-width: 600px) and (max-height: 500px) and (orientation: landscape) {
@@ -754,9 +863,8 @@ body::before {
   :root {
     --words-w: min(58vw, 560px);
   }
-  /* What's new on one row, left of the gallery's controls. */
+  /* What's new on one row. */
   .hero > .new {
-    max-width: calc(100% - 260px);
     flex-wrap: nowrap;
   }
   .hero-in {
@@ -785,22 +893,54 @@ body::before {
   }
   .new-list a,
   .new-list span {
-    padding: 0 9px;
+    padding: 0 7px;
     font-size: 0.9rem;
   }
-  .hero .cta {
-    gap: 10px;
+  .hero .cta,
+  :root[data-device="ios"] .hero .cta {
+    --way-h: 46px;
+    flex-wrap: nowrap;
+    margin-block: 2px;
   }
   .hero .cta .btn {
-    min-width: 7.6em;
-    min-height: 46px;
     padding-inline: 1.15em;
     font-size: 1.15rem;
+  }
+}
+/* Here the strip is beside the gallery's buttons (narrower, it is above
+   them), so it ends before them: the pause and the steps are 204 px wide
+   together, and 10 px is air. A tag too long for the room takes a second
+   line in its own box, whatever the language. */
+@media (min-width: 760px) and (max-height: 500px) and (orientation: landscape) {
+  .hero > .new {
+    box-sizing: border-box;
+    max-width: calc(100% - var(--steps-r) - 214px);
+  }
+  .new-list a,
+  .new-list span {
+    line-height: 1.3;
+    text-align: center;
+    text-wrap: balance;
+    white-space: normal;
   }
 }
 @media (min-width: 600px) and (max-width: 759px) and (max-height: 500px) and (orientation: landscape) {
   .lede {
     display: none;
+  }
+}
+/* A short one (360 px tall): the words closer and the title small, so the strip stays clear
+   above the gallery's buttons. */
+@media (min-width: 600px) and (max-width: 759px) and (max-height: 370px) and (orientation: landscape) {
+  .hero {
+    row-gap: 6px;
+    padding-top: calc(var(--bar-h) + env(safe-area-inset-top, 0px) + 4px);
+  }
+  .hero-in {
+    gap: 6px;
+  }
+  .hero h1 {
+    font-size: 2rem;
   }
 }
 
@@ -898,11 +1038,8 @@ body::before {
 /* A wide window: the steps on the page's right edge, as Play now in the
    bar above them (a phone keeps them in its corner, beside What's new). */
 @media (min-width: 1000px) {
-  .hero-nav {
-    right: var(--edge-r);
-  }
-  .hero-art > .motion {
-    right: calc(var(--edge-r) + 160px);
+  :root {
+    --steps-r: var(--edge-r);
   }
 }
 @keyframes hero-drift {
@@ -925,7 +1062,7 @@ body::before {
   z-index: 3;
   /* Small, in the bottom corner beside the steps (owner's pick, demo A). */
   left: auto;
-  right: calc(max(12px, env(safe-area-inset-right, 0px)) + 160px);
+  right: calc(var(--steps-r) + 160px);
   bottom: 12px;
   box-shadow: inset 0 0 0 1px var(--line-2);
 }
@@ -933,7 +1070,7 @@ body::before {
 .hero-nav {
   position: absolute;
   z-index: 3;
-  right: max(12px, env(safe-area-inset-right, 0px));
+  right: var(--steps-r);
   bottom: 12px;
   display: flex;
   align-items: stretch;
@@ -2661,8 +2798,6 @@ a.btn-play:focus-visible::before {
 .stores {
   display: grid;
   gap: 12px;
-  /* 190 px: Korean's App Store badge, the widest, whole with its clear space
-     (.store-badge). */
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
   align-self: center;
 }
@@ -2744,22 +2879,6 @@ a.btn-play:focus-visible::before {
   width: 56px;
   height: 56px;
   box-shadow: 4px 4px 0 var(--ink-3);
-}
-/* Apple's official App Store badge, never restyled: 44 px tall (Apple's
-   least is 40) with a quarter of that, 11 px, kept clear on every side
-   (Apple's marketing guidelines). The card's padding clears the rest.
-   Korean's is the widest, 143 px: at 48 px tall it was squeezed into the
-   narrow card of a phone held sideways (844 px). */
-.store-badge {
-  grid-column: 1 / -1;
-  justify-self: start;
-  /* 11 px clear of the icon's shadow above, which falls 4 px. */
-  margin-top: 16px;
-}
-.store-badge img {
-  display: block;
-  width: auto;
-  height: 44px;
 }
 .store-d a {
   color: var(--paper);
@@ -3008,7 +3127,7 @@ a.btn-play:focus-visible::before {
   .champ-info > * {
     grid-column: 1 / -1;
   }
-  .champ-info > .champ-el {
+  .champ-info > .champ-tags {
     grid-area: 1 / 1;
     align-self: center;
   }
@@ -3243,15 +3362,38 @@ a.btn-play:focus-visible::before {
 .champ-info > * {
   justify-self: stretch;
 }
-.champ-el {
-  justify-self: start !important;
-  padding: 5px 9px 4px;
-  background: var(--el);
-  color: var(--ink);
+/* The element's tag, and beside it the range as bare words: read, not
+   pressed, and quieter than the element. */
+.champ-tags {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   font: 400 0.95rem/1 var(--display);
   letter-spacing: 0.12em;
   text-transform: uppercase;
+  white-space: nowrap;
+}
+.champ-el,
+.champ-range {
+  padding-block: 5px 4px;
+}
+.champ-el {
+  padding-inline: 9px;
+  background: var(--el);
+  color: var(--ink);
   transform: rotate(-2deg);
+}
+.champ-range {
+  color: var(--dim);
+}
+/* A small phone held sideways: Play shares this row, so the range goes
+   under the element, not into the button. */
+@media (min-width: 600px) and (max-width: 799px) and (max-height: 500px) {
+  .champ-tags {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
 }
 .champ-name {
   font-size: clamp(3rem, 8vw, 4.6rem);
@@ -3274,16 +3416,17 @@ a.btn-play:focus-visible::before {
   padding-bottom: 6px;
   border-bottom: 2px solid var(--line);
 }
+/* One grid for the three rows: the widest label ("DPS básico") sets where
+   every bar starts, the widest number where they end. */
 .stats {
   display: grid;
-  gap: 8px;
+  grid-template-columns: max-content 1fr auto;
+  align-items: center;
+  gap: 8px 12px;
   margin: 4px 0 0;
 }
 .stat {
-  display: grid;
-  grid-template-columns: 70px 1fr auto;
-  align-items: center;
-  gap: 12px;
+  display: contents;
 }
 .stat dt {
   color: var(--dim);
@@ -3293,11 +3436,9 @@ a.btn-play:focus-visible::before {
 }
 .stat dd {
   margin: 0;
-  order: 3;
   font: 700 1.02rem/1 var(--body);
   font-variant-numeric: tabular-nums;
   text-align: right;
-  min-width: 76px;
 }
 .stat .meter {
   display: block;
@@ -3367,11 +3508,25 @@ a.btn-play:focus-visible::before {
     position: relative;
     min-height: 52px;
   }
-  /* Each tab at least as wide as its key's longest word (Vietnamese
-     "Đánh thường" in a 55 px tab at 667 px); where every key fits, as in
-     most languages, the five stay equal. */
+  /* Five equal tabs. The min-content floor only steps in where a browser
+     has no container units (the keys' size on a phone, below). */
   .moves {
     grid-template-columns: repeat(5, minmax(min-content, 1fr));
+  }
+}
+/* On a phone each key is sized by the row, so the longest one word
+   ("Thường", "Básico") fits a fifth of it and the five tabs stay equal. */
+@media (max-width: 479px), (min-width: 600px) and (max-height: 500px) {
+  .moves {
+    container-type: inline-size;
+  }
+  .mv {
+    padding-inline: 2px;
+  }
+  .mv-k {
+    font-size: 1.1rem;
+    font-size: min(1.1rem, 5cqi);
+    letter-spacing: 0;
   }
 }
 /* Each move's icon, the game's own (img/skills/, gen-data.ts), in the
@@ -3447,10 +3602,13 @@ a.btn-play:focus-visible::before {
   text-transform: uppercase;
   color: var(--dim);
 }
+/* A name wider than its panel wraps (Japanese has no spaces to break at:
+   スパークダート ran past the edge at 667 px). */
 .move-name {
   margin: 0;
   font-size: 1.9rem;
   line-height: 1;
+  overflow-wrap: anywhere;
 }
 .move-desc {
   color: var(--paper);
@@ -4051,146 +4209,6 @@ button.btn-play {
 button.btn-play:disabled {
   opacity: 0.6;
   cursor: progress;
-}
-
-/* ---------- Stats page (/stats/, admins only) ---------- */
-.st-page {
-  max-width: 980px;
-}
-.stats-on {
-  display: grid;
-  gap: 18px;
-}
-.stats-range {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  max-width: 420px;
-}
-/* .btn-sm's shadow would hide the ghost outline: keep it. */
-.stats-range .btn {
-  box-shadow: inset 0 0 0 2px var(--line-2);
-}
-.stats-range .btn[aria-pressed="true"] {
-  --btn-bg: var(--brand);
-  --btn-ink: var(--ink);
-  box-shadow: inset 0 0 0 2px var(--brand);
-}
-.stats-tiles {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
-.stats-tile {
-  gap: 6px;
-  padding: 16px 16px 18px;
-}
-.stats-num {
-  font: 400 clamp(2rem, 6vw, 3rem) / 1 var(--display);
-  font-variant-numeric: tabular-nums;
-}
-@media (max-width: 520px) {
-  .stats-tiles {
-    grid-template-columns: 1fr;
-  }
-}
-.stats-chart {
-  position: relative;
-}
-.stats-chart svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-.stats-chart .grid,
-.stats-chart .base {
-  stroke: var(--line);
-  stroke-width: 1;
-}
-.stats-chart .base {
-  stroke: var(--line-2);
-}
-.stats-chart .ylab,
-.stats-chart .xlab {
-  fill: var(--dim);
-  font: 500 12px/1 var(--body);
-  font-variant-numeric: tabular-nums;
-}
-.stats-chart .ylab {
-  text-anchor: end;
-}
-.stats-chart .hit {
-  fill: transparent;
-}
-.stats-chart .fill {
-  fill: var(--brand);
-}
-.stats-chart .bar {
-  outline: none;
-}
-.stats-chart .bar.on .hit {
-  fill: rgba(255, 255, 255, 0.06);
-}
-.stats-chart .bar:focus-visible .hit {
-  stroke: var(--brand);
-  stroke-width: 2;
-}
-.stats-tip {
-  position: absolute;
-  top: -8px;
-  transform: translate(-50%, -100%);
-  padding: 8px 10px;
-  background: var(--paper);
-  color: var(--ink);
-  font: 600 0.9rem/1.2 var(--body);
-  white-space: nowrap;
-  pointer-events: none;
-}
-.stats-tip[hidden] {
-  display: none;
-}
-.stats-foot,
-.stats-note {
-  font-size: 0.92rem;
-}
-.stats-lists {
-  display: grid;
-  gap: 18px;
-}
-@media (min-width: 960px) {
-  .stats-lists {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-.stats-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-.stats-table th,
-.stats-table td {
-  padding: 10px 0;
-  border-bottom: 1px solid var(--line);
-  text-align: left;
-  font: 500 1rem/1.3 var(--body);
-}
-.stats-table thead th {
-  color: var(--dim);
-  font-size: 0.85rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-.stats-table .num {
-  width: 5.5em;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-.stats-table tbody th {
-  overflow-wrap: break-word;
-  padding-right: 12px;
-}
-.stats-empty {
-  color: var(--dim);
 }
 
 /* ---------- Back to top (to-top.js) ---------- */

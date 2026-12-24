@@ -275,14 +275,15 @@ The settings from step 2 go in App Store Connect instead of a file: the app
 `VITE_APPLE_SIGN_IN` = `on`. Without them the build stops at
 `scripts/check-native-env.mjs`, which names what is missing.
 
-Homebrew can exit with an error after installing everything (22 Dec 2026: a
-parallel download tripped over its own file, and two builds stopped there, with
-the same "Could not resolve package dependencies" after it). So the script
-downloads one file at a time, tries up to three times, and goes by whether
-Node 22 runs, not by Homebrew's exit code
-(`tests/unit/ios-ci-post-clone.test.ts`). When a build fails, read the first
-error in the "Run ci_post_clone.sh script" log: a later one is often only its
-result.
+Node comes from nodejs.org, not from Homebrew: one fixed version, checked
+against its published SHA-256, with up to three tries
+(`tests/unit/ios-ci-post-clone.test.ts`). Homebrew stopped three builds on
+22 Dec 2026: twice a parallel download tripped over its own file, then its
+Node 22 wanted a library Homebrew no longer shipped. To update Node, change the
+version and both checksums in the script together. When a build fails, read the
+first error in the "Run ci_post_clone.sh script" log: a later one ("Could not
+resolve package dependencies", "Failed to catalog app correctly") is often only
+its result.
 
 The script must stay executable in git (`git ls-files -s` shows `100755`):
 Xcode Cloud skips a script it can't run.

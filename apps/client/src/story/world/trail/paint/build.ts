@@ -9,7 +9,7 @@ import { paintPicture, webpOf } from "../../../comic/scenery/paint/build";
 import {
   DEN_SCALE,
   type ScenePicture,
-} from "../../../comic/scenery/paint/vale";
+} from "../../../comic/scenery/paint/scene-picture";
 import { SHOWN_H, trailFrame } from "./trail-frame";
 import { FAR_W, paintFar, paintGround } from "./trail-land";
 

@@ -4,7 +4,7 @@ import type { storymap } from "./en";
 
 const lines: Lines<typeof storymap> = {
   "storymap.kicker": "ストーリー",
-  "storymap.title": "八番目の音",
+  "storymap.title": "八つ目の音",
   "storymap.tab.map": "マップ",
   "storymap.tab.notebook": "手帳",
   "storymap.tabs": "マップか手帳",
@@ -36,6 +36,11 @@ const lines: Lines<typeof storymap> = {
   "storymap.done": "章クリア！取りこぼしたスターを集めに行こ。",
   "storymap.locked.after": "第{n}章をクリアで解放",
   "storymap.locked.soon": "近日公開",
+  // A comic's last page: the chapter that comes next.
+  "storymap.nextChapter": "次は 第{n}章 · {title}",
+  "storymap.nextChapter.soon": "第{n}章 · {title} · 近日公開",
+  "storymap.nextFinale": "次は 最終章 · 八つ目の音",
+  "storymap.nextFinale.soon": "最終章 · 八つ目の音 · 近日公開",
   "storymap.locked.date": "{date} 公開",
   "storymap.locked.update": "この章は新しいバージョンが必要です",
   "storymap.offline":
@@ -53,12 +58,22 @@ const lines: Lines<typeof storymap> = {
   "storymap.play": "プレイ",
   "storymap.locked.stage": "先に前のステージをクリアしてね",
   "storymap.goals": "スター3つ",
+  "storymap.encore": "アンコール",
+  "storymap.encore.play": "挑戦",
+  "storymap.encore.opens": "スター3つでアンコール解放",
+  "storymap.encore.won": "アンコール · クリア済み",
+  "storymap.encore.line":
+    "同じステージがずっと手ごわく。コインなし、名誉だけ。",
   "storymap.reward": "初回クリア",
   "storymap.reward.paid": "初回クリア · 受け取り済み",
 
+  "storymap.book.sofar": "これまでのお話",
   "storymap.book.stamp": "章のスタンプ",
   "storymap.book.stamp.got": "ゲット済み。キラキラ。",
   "storymap.book.stamp.todo": "キーパーを倒してこのページにスタンプ",
+  "storymap.stamp.list": "ストーリースタンプ",
+  "storymap.stamp.earned": "{region}：キーパー撃破",
+  "storymap.stamp.gold": "{region}：スターコンプリート",
   "storymap.book.chests": "スター宝箱",
   "storymap.book.chest": "スター{n}個",
   "storymap.book.chest.got": "開けた",
