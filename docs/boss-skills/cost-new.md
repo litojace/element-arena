@@ -24,7 +24,8 @@ weak phone.
 Cragmuff, Tidelotl, Inkpurr, Snoozaku and the Storm Twins are measured on their new bodies
 (Bosses 2.0), whose anger levels add light of their own: it is in the new
 numbers, not in today's. The clear lane and the closing ring are measured on
-today's body.
+today's body. Flame Ring, Twin Slam, Dream Tide and Nightfall were made lighter
+on 24 Dec and counted again at High and Low; their Medium column is from before.
 
 ## Memory
 
@@ -35,7 +36,7 @@ Low.
 
 | Boss        | High        | Medium      | Low         |
 | ----------- | ----------- | ----------- | ----------- |
-| Cragmuff    | 25.2 → 30.1 | 25.2 → 28.1 | 25.2 → 26.5 |
+| Cragmuff    | 27.2 → 32.3 | 27.2 → 30.0 | 27.2 → 28.4 |
 | Tidelotl    | 30.5 → 51.7 | 30.5 → 38.8 | 30.5 → 35.8 |
 | Inkpurr     | 26.5 → 32.6 | 26.5 → 30.0 | 26.5 → 28.1 |
 | Snoozaku    | 29.9 → 32.7 | 29.9 → 31.4 | 29.9 → 30.6 |
@@ -47,6 +48,9 @@ The attacks' sheets are held at their full size at High, three quarters of each
 side at Medium and half at Low (`kit/sheet-size.ts`). The water
 Tidelotl throws (its dive's column, its geysers, its surge) is held at half at
 Medium too.
+
+Cragmuff was measured again on 24 Dec, with the closing ring's teeth in; today's
+number read 2 MB higher in that run too, so compare it with its own.
 
 The Ascendants hold a little more, today as after. The heaviest is Tidelotl's:
 31.1 → 52.3 at High, 39.4 at Medium and 36.4 at Low.
@@ -104,37 +108,65 @@ Milliseconds a frame in this same fight, four raiders, today's bodies, **today �
 new** (`scripts/boss-skills/frame-time.ts`). Two runs of the same drawing differ
 by up to about 5%; what is over that is in bold.
 
-| Attack                   | High, median          | High, slowest 5%       | Medium, median        | Medium, slowest 5%     | Low, median           | Low, slowest 5%        |
-| ------------------------ | --------------------- | ---------------------- | --------------------- | ---------------------- | --------------------- | ---------------------- |
-| Ground Slam ★            | 18.7 → 19.3 (+3%)     | 24.1 → 24.5 (+2%)      | 19.0 → 18.6 (−2%)     | 25.7 → 25.1 (−2%)      | 24.4 → 24.3 (−0%)     | 30.4 → 31.7 (+4%)      |
-| Twin Slam                | 19.5 → 19.5 (+0%)     | 24.8 → 24.4 (−2%)      | 22.5 → 21.7 (−4%)     | 29.3 → 28.5 (−3%)      | 22.5 → 22.1 (−2%)     | **25.6 → 26.9 (+5%)**  |
-| Mountain Charge          | 16.5 → 16.4 (−1%)     | 21.4 → 17.7 (−17%)     | 19.0 → 18.4 (−3%)     | 26.4 → 22.3 (−16%)     | 18.4 → 18.4 (+0%)     | 21.2 → 20.9 (−1%)      |
-| Avalanche                | 15.9 → 16.3 (+2%)     | 21.4 → 17.6 (−18%)     | 20.3 → 19.2 (−5%)     | 25.3 → 21.6 (−15%)     | 21.3 → 21.2 (−0%)     | 25.2 → 22.9 (−9%)      |
-| Dive ★                   | –                     | –                      | –                     | –                      | 14.0 → 14.1 (+1%)     | 15.9 → 16.5 (+4%)      |
-| High Tide                | –                     | –                      | –                     | –                      | 26.7 → 25.8 (−3%)     | **32.9 → 34.7 (+6%)**  |
-| Tidal Wave               | –                     | –                      | –                     | –                      | 19.8 → 18.9 (−4%)     | 25.0 → 24.2 (−3%)      |
-| Undertow                 | –                     | –                      | –                     | –                      | 21.7 → 19.4 (−11%)    | 25.7 → 21.7 (−16%)     |
-| Bubble Barrage           | 19.9 → 19.9 (+0%)     | 23.5 → 24.0 (+2%)      | 24.5 → 24.7 (+1%)     | 29.3 → 28.6 (−2%)      | 19.8 → 18.8 (−5%)     | 25.0 → 24.3 (−3%)      |
-| Breaker Wall             | 22.2 → 22.7 (+2%)     | 26.5 → 26.5 (+0%)      | 25.9 → 26.2 (+1%)     | 30.8 → 31.2 (+1%)      | 20.5 → 21.1 (+3%)     | 25.0 → 24.0 (−4%)      |
-| Mirror Split ★           | –                     | –                      | –                     | –                      | 18.0 → 17.9 (−1%)     | 20.3 → 19.9 (−2%)      |
-| Grasping Hands           | 18.7 → 19.3 (+3%)     | 28.6 → 22.7 (−21%)     | 22.1 → 23.1 (+4%)     | 36.3 → 28.0 (−23%)     | 18.4 → 19.3 (+5%)     | 27.2 → 24.4 (−10%)     |
-| Nightmare Pulse          | –                     | –                      | –                     | –                      | 34.7 → 34.8 (+0%)     | **40.1 → 42.5 (+6%)**  |
-| Nightfall                | 31.0 → 32.2 (+4%)     | 35.9 → 37.7 (+5%)      | 28.9 → 30.3 (+5%)     | **36.4 → 38.4 (+6%)**  | 27.5 → 28.5 (+4%)     | **31.8 → 34.3 (+8%)**  |
-| Shade Pounce             | 32.7 → 29.2 (−11%)    | 35.1 → 31.2 (−11%)     | 38.6 → 34.5 (−11%)    | 45.3 → 40.3 (−11%)     | 31.5 → 29.8 (−5%)     | 35.2 → 35.9 (+2%)      |
-| Mirror Charge            | **15.3 → 16.1 (+5%)** | **19.1 → 23.7 (+24%)** | 18.1 → 18.6 (+3%)     | **21.4 → 24.3 (+14%)** | **15.5 → 16.6 (+7%)** | 20.9 → 20.4 (−2%)      |
-| Heat Mark                | **16.6 → 17.5 (+5%)** | **18.5 → 25.2 (+36%)** | **20.4 → 21.8 (+7%)** | **22.6 → 28.0 (+24%)** | **18.9 → 20.1 (+6%)** | **22.0 → 26.5 (+20%)** |
-| Bound Wicks, three bowls | 19.3 → 20.2 (+5%)     | **21.5 → 22.9 (+6%)**  | 18.4 → 19.2 (+4%)     | 21.0 → 21.3 (+1%)      | 18.0 → 18.6 (+3%)     | 20.2 → 20.3 (+0%)      |
+| Attack                   | High, median          | High, slowest 5%       | Medium, median         | Medium, slowest 5%    | Low, median        | Low, slowest 5%       |
+| ------------------------ | --------------------- | ---------------------- | ---------------------- | --------------------- | ------------------ | --------------------- |
+| Ground Slam ★            | 18.7 → 19.3 (+3%)     | 24.1 → 24.5 (+2%)      | 19.0 → 18.6 (−2%)      | 25.7 → 25.1 (−2%)     | 24.4 → 24.3 (−0%)  | 30.4 → 31.7 (+4%)     |
+| Twin Slam                | 19.5 → 19.5 (+0%)     | 24.8 → 24.4 (−2%)      | 22.5 → 21.7 (−4%)      | 29.3 → 28.5 (−3%)     | 22.5 → 22.1 (−2%)  | **25.6 → 26.9 (+5%)** |
+| Mountain Charge          | 16.5 → 16.4 (−1%)     | 21.4 → 17.7 (−17%)     | 19.0 → 18.4 (−3%)      | 26.4 → 22.3 (−16%)    | 18.4 → 18.4 (+0%)  | 21.2 → 20.9 (−1%)     |
+| Avalanche                | 15.9 → 16.3 (+2%)     | 21.4 → 17.6 (−18%)     | 20.3 → 19.2 (−5%)      | 25.3 → 21.6 (−15%)    | 21.3 → 21.2 (−0%)  | 25.2 → 22.9 (−9%)     |
+| Dive ★                   | –                     | –                      | –                      | –                     | 14.0 → 14.1 (+1%)  | 15.9 → 16.5 (+4%)     |
+| High Tide                | –                     | –                      | –                      | –                     | 26.7 → 25.8 (−3%)  | **32.9 → 34.7 (+6%)** |
+| Tidal Wave               | –                     | –                      | –                      | –                     | 19.8 → 18.9 (−4%)  | 25.0 → 24.2 (−3%)     |
+| Undertow                 | –                     | –                      | –                      | –                     | 21.7 → 19.4 (−11%) | 25.7 → 21.7 (−16%)    |
+| Bubble Barrage           | 19.9 → 19.9 (+0%)     | 23.5 → 24.0 (+2%)      | 24.5 → 24.7 (+1%)      | 29.3 → 28.6 (−2%)     | 19.8 → 18.8 (−5%)  | 25.0 → 24.3 (−3%)     |
+| Breaker Wall             | 22.2 → 22.7 (+2%)     | 26.5 → 26.5 (+0%)      | 25.9 → 26.2 (+1%)      | 30.8 → 31.2 (+1%)     | 20.5 → 21.1 (+3%)  | 25.0 → 24.0 (−4%)     |
+| Mirror Split ★           | –                     | –                      | –                      | –                     | 18.0 → 17.9 (−1%)  | 20.3 → 19.9 (−2%)     |
+| Grasping Hands           | 18.7 → 19.3 (+3%)     | 28.6 → 22.7 (−21%)     | 22.1 → 23.1 (+4%)      | 36.3 → 28.0 (−23%)    | 18.4 → 19.3 (+5%)  | 27.2 → 24.4 (−10%)    |
+| Nightmare Pulse          | –                     | –                      | –                      | –                     | 34.7 → 34.8 (+0%)  | **40.1 → 42.5 (+6%)** |
+| Nightfall                | 31.0 → 32.2 (+4%)     | 35.9 → 37.7 (+5%)      | 28.9 → 30.3 (+5%)      | **36.4 → 38.4 (+6%)** | 27.5 → 28.5 (+4%)  | **31.8 → 34.3 (+8%)** |
+| Shade Pounce             | 32.7 → 29.2 (−11%)    | 35.1 → 31.2 (−11%)     | 38.6 → 34.5 (−11%)     | 45.3 → 40.3 (−11%)    | 31.5 → 29.8 (−5%)  | 35.2 → 35.9 (+2%)     |
+| Mirror Charge            | 17.6 → 18.2 (+3%)     | 21.9 → 22.8 (+4%)      | 17.4 → 17.9 (+3%)      | 21.5 → 22.0 (+2%)     | 17.9 → 18.2 (+2%)  | 20.7 → 20.7 (+0%)     |
+| Heat Mark                | **17.5 → 19.0 (+9%)** | 20.2 → 21.0 (+4%)      | **17.0 → 19.4 (+14%)** | 21.9 → 22.5 (+3%)     | 16.7 → 17.5 (+5%)  | **19.2 → 20.5 (+7%)** |
+| Flame Ring ★             | 18.4 → 19.4 (+5%)     | **21.1 → 23.3 (+10%)** | –                      | –                     | 15.5 → 15.7 (+1%)  | 18.2 → 18.7 (+3%)     |
+| Closing ring             | 13.8 → 13.7 (−1%)     | 14.3 → 14.3 (+0%)      | –                      | –                     | 12.8 → 12.6 (−2%)  | 13.6 → 12.8 (−6%)     |
+| Bound Wicks, three bowls | 19.3 → 20.2 (+5%)     | **21.5 → 22.9 (+6%)**  | 18.4 → 19.2 (+4%)      | 21.0 → 21.3 (+1%)     | 18.0 → 18.6 (+3%)  | 20.2 → 20.3 (+0%)     |
 
 Ground Slam was timed three times at High: the median +3%, −2% and −7%, the
 slowest frames +2%, −2% and +4%, so no slower than today's.
 
-**Still slower than today's:** Heat Mark at every level and Mirror Charge at High
-and Medium, on the frames where they strike: melted wax and glass that today's
-drawing doesn't have. Nightfall and Nightmare Pulse at Low are over by a little.
-All four are inside the 0.15 (0.10 at Low) that needs no time to be met.
+Mirror Charge, Heat Mark, Flame Ring and the closing ring are from 23 and 24
+Dec, after they were made lighter. Heat Mark's slowest frames at High were timed
+twice on the same drawing: +21% and +4%; the table has the second.
+The rows of Twin Slam and Nightfall are from before they were made lighter.
 
-What makes a frame slow is mostly the pens: large flat rounds on top of each
-other and long wide strokes, more than glow or pictures.
+**One raider**, the four that were heaviest on the new bodies (ms a frame on
+average, today → new). "Attacks alone" is
+on today's bodies; the last column is Bosses 2.0's timing of bodies and attacks
+together (`docs/bosses-2-0-cost.md` on its branch), before → after this work
+where it was timed before:
+
+| Attack     | Level | Attacks alone, three runs | With the new bodies |
+| ---------- | ----- | ------------------------- | ------------------- |
+| Flame Ring | High  | +5.6%, +6.3%, +5.3%       | +11.6% → +4.0%      |
+| Flame Ring | Low   | −0.5%, −1.6%, −0.9%       | −3.2%               |
+| Twin Slam  | High  | +1.9%, +2.4%, +2.3%       | +7.3% → +1.3%       |
+| Twin Slam  | Low   | –                         | −4.0%               |
+| Dream Tide | High  | +8.9%, +9.7%, +8.4%       | +11.3% → +8.0%      |
+| Dream Tide | Low   | +4.3%, +5.1%, +5.9%       | +8.1% → +4.9%       |
+| Nightfall  | High  | –                         | +5.3%               |
+| Nightfall  | Low   | +5.2%, +2.4%, +4.6%       | +7.7% → +4.3%       |
+
+**Still slower than today's, and accepted** (the LEAD, 23 and 24 Dec): Heat Mark's
+median at Medium, for its melted wax, and Dream Tide at High. Nightmare Pulse at
+Low, High Tide at Low and Bound Wicks at High are over by 6% in their slowest
+frames.
+
+What makes a frame slow is mostly the pens: how much floor they paint, and how
+many pieces it is cut into. On this machine a triangle costs about 2 µs and a
+full screen of flat color about 2.8 ms. A circle's outline has a joint at every
+point, and a filled one goes through Phaser's polygon cutter, so flat shapes are
+laid as plain triangles (`kit/plain.ts`, `kit/band.ts`). A thin band over a wide
+one costs less than two side by side.
 
 Thunder Snore's dark is one still picture over the court, whose size follows its
 Quiet Zone: it counts as flat color in every chapter, however small it is there
@@ -155,7 +187,7 @@ Quiet Zone: it counts as flat color in every chapter, however small it is there
 | Avalanche (Ascendant) | 0.71 / 0.42 → 0.11 / 0.08 | 0.72 / 0.42 → 0.11 / 0.08 | 0.40 / 0.24 → 0.07 / 0.06 | 0.14 → 0.13      |
 | Avalanche, clear lane | 0.18 / 0.15 → 0.09 / 0.07 | 0.17 / 0.15 → 0.09 / 0.07 | 0.10 / 0.09 → 0.07 / 0.06 | –                |
 | Closing ring of fire  | 0.06 / 0.05 → 0.03 / 0.03 | 0.06 / 0.05 → 0.03 / 0.03 | 0.06 / 0.04 → 0.01 / 0.01 | –                |
-| Twin Slam (Ascendant) | 0.65 / 0.43 → 0.30 / 0.24 | 0.65 / 0.43 → 0.30 / 0.24 | 0.34 / 0.23 → 0.10 / 0.09 | 0.25 → 0.33      |
+| Twin Slam (Ascendant) | 0.65 / 0.43 → 0.30 / 0.24 | 0.65 / 0.43 → 0.30 / 0.24 | 0.34 / 0.23 → 0.08 / 0.07 | 0.25 → 0.30      |
 
 Today's Rock Volley peak is a single frame: a run that also took pictures
 missed it and read 0.13. Its heaviest second, the eruption's and the new
@@ -218,7 +250,7 @@ With four raiders all casting:
 | Nightmare Pulse             | 0.15 / 0.10 → 0.11 / 0.06 | 0.15 / 0.09 → 0.11 / 0.05 | 0.14 / 0.09 → 0.11 / 0.05 | 0.18 → 0.18      |
 | New chapter, with its split | 0.00 / 0.00 → 0.21 / 0.17 | 0.00 / 0.00 → 0.21 / 0.17 | 0.00 / 0.00 → 0.14 / 0.12 | 0.02 → 0.01      |
 | Beaten                      | 0.06 / 0.03 → 0.10 / 0.08 | 0.04 / 0.02 → 0.09 / 0.07 | 0.03 / 0.02 → 0.07 / 0.06 | 0.02 → 0.02      |
-| Nightfall (Ascendant)       | 0.02 / 0.02 → 0.09 / 0.08 | 0.02 / 0.02 → 0.09 / 0.08 | 0.02 / 0.02 → 0.07 / 0.06 | 1.41 → 1.12      |
+| Nightfall (Ascendant)       | 0.02 / 0.02 → 0.09 / 0.08 | 0.02 / 0.02 → 0.09 / 0.08 | 0.02 / 0.02 → 0.06 / 0.05 | 1.41 → 1.12      |
 | Shade Pounce (Ascendant)    | 0.00 / 0.00 → 0.06 / 0.04 | 0.00 / 0.00 → 0.06 / 0.04 | 0.00 / 0.00 → 0.06 / 0.03 | 0.17 → 0.20      |
 
 A new chapter opens with a Mirror Split, so it is held to the signature's
@@ -251,7 +283,7 @@ were last made lighter):
 | Nightmare              | 0.08 / 0.04 → 0.11 / 0.04 | 0.08 / 0.04 → 0.11 / 0.04 | 0.08 / 0.04 → 0.07 / 0.02 | 0.01 → 0.04      |
 | New chapter            | 0.01 / 0.01 → 0.14 / 0.08 | 0.01 / 0.01 → 0.14 / 0.08 | 0.01 / 0.01 → 0.07 / 0.04 | 0.02 → 0.01      |
 | Beaten                 | 0.08 / 0.06 → 0.07 / 0.06 | 0.07 / 0.05 → 0.06 / 0.05 | 0.06 / 0.05 → 0.05 / 0.04 | 0.02 → 0.02      |
-| Dream Tide (Ascendant) | 0.00 / 0.00 → 0.26 / 0.17 | 0.00 / 0.00 → 0.25 / 0.17 | 0.00 / 0.00 → 0.14 / 0.12 | 0.94 → 0.89      |
+| Dream Tide (Ascendant) | 0.00 / 0.00 → 0.20 / 0.13 | 0.00 / 0.00 → 0.25 / 0.17 | 0.00 / 0.00 → 0.13 / 0.11 | 0.94 → 0.89      |
 
 Thunder Snore is the signature: 0.30 at High and Medium and 0.15 at Low are its
 ceilings. Its dark is one still picture over the court (High and Medium; none at
@@ -259,11 +291,13 @@ Low). A new chapter has nothing to be compared with today. Falling Stars is at
 the 0.15 of the other attacks for the moment it lands.
 
 **Dream Tide is an exception to the 0.15 and 0.08 of an ordinary attack** (the
-LEAD, 23 Dec), held to what it measures: 0.26 at High, 0.25 at Medium and 0.14
-at Low. Its cover is its front: a picture a billow, all the way round the court,
+LEAD, 23 Dec), held to what it first measured: 0.26 at High, 0.25 at Medium and
+0.14 at Low. Without its second row of billows it is at 0.20 at High and 0.13 at
+Low. Its cover is its front: a picture a billow, all the way round the court,
 where today's has shapes that no column counted, and its flat color goes down
 (0.94 → 0.89). The condition is its time
-(`scripts/boss-skills/frame-time.ts`, today's body, ms a frame, **today → new**):
+(`scripts/boss-skills/frame-time.ts`, today's body, ms a frame, **today → new**,
+before that; one raider's time since is under "Their time"):
 
 | Dream Tide                              | On average  | Heaviest second |
 | --------------------------------------- | ----------- | --------------- |
@@ -355,7 +389,7 @@ today's own burst. Draw calls: one to two fewer a hit, two more for the relay.
 | Dive Bomb                 | 0.07 / 0.05 → 0.08 / 0.07 | 0.04 / 0.03 → 0.08 / 0.07 | 0.03 / 0.02 → 0.08 / 0.06 | 0.03 → 0.02      |
 | Ember Rain (Chapter 6)    | 0.03 / 0.02 → 0.03 / 0.02 | 0.03 / 0.02 → 0.03 / 0.02 | 0.01 / 0.01 → 0.02 / 0.02 | 0.11 → 0.11      |
 | Hot Gust                  | 0.04 / 0.02 → 0.02 / 0.02 | 0.04 / 0.02 → 0.02 / 0.02 | 0.03 / 0.02 → 0.01 / 0.01 | 0.11 → 0.23      |
-| Flame Ring ★              | 0.04 / 0.02 → 0.25 / 0.20 | 0.04 / 0.02 → 0.25 / 0.20 | 0.04 / 0.02 → 0.04 / 0.04 | 0.15 → 0.27      |
+| Flame Ring ★              | 0.04 / 0.02 → 0.21 / 0.18 | 0.04 / 0.02 → 0.25 / 0.20 | 0.04 / 0.02 → 0.03 / 0.03 | 0.15 → 0.25      |
 | Scorched Earth            | 0.01 / 0.01 → 0.03 / 0.03 | 0.01 / 0.01 → 0.03 / 0.03 | 0.01 / 0.01 → 0.03 / 0.02 | 0.02 → 0.01      |
 | Heat Mark                 | 0.08 / 0.05 → 0.12 / 0.09 | 0.06 / 0.04 → 0.12 / 0.09 | 0.05 / 0.03 → 0.07 / 0.06 | 0.18 → 0.39      |
 | Braziers (Chapter 6)      | 0.01 / 0.01 → 0.07 / 0.04 | 0.01 / 0.01 → 0.07 / 0.04 | 0.01 / 0.01 → 0.07 / 0.04 | 0.08 → 0.26      |
@@ -368,10 +402,7 @@ Flame Ring is the signature, and by far the most over today's number. Its flames
 and their light shrink as the ring spreads, or it would cover twice as much when
 wide. At Low it keeps the ring and small flames only.
 
-Its time (ms a frame, one raider, today's body, the heaviest second, **today →
-new**): 13.9 → 15.0 at High, 13.1 → 13.0 at Low. High was a fifth over today
-until 23 Dec: the bands on the floor and its embers were cut into many more
-pieces than show, on screen and off (`kit/band.ts`, `lumiwick/ring-show.ts`).
+Its time is under "Their time", above.
 
 At Low every attack is at 0.08 or under. Dive Bomb and Bound Wicks sit right at
 it (0.079 and 0.081): the one for a moment as it lands in its crown, before it
