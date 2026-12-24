@@ -38,10 +38,8 @@ describe("a comic in the calmer settings", () => {
       "ch1.goAway/alone: rubble-fall-day",
       "ch1.oneNight/slipped: rubble-fall-late",
       "ch1.oneNight/slipped: rubble-fall-late",
-      // Chapter 2's session judges these.
+      // Splashes, the ring a popped Echo leaves, a light's first flicker.
       "ch2.opening/tidefin: shallows-spray",
-      "ch2.slide/made-a-slide: shallows-wave",
-      "ch2.marsh/thanks: shallows-bubble",
       "ch2.marsh/half-right: shallows-ring",
       "ch2.idol/halt: shallows-spray",
       "ch2.ending/one-more-go: shallows-spray",
@@ -61,7 +59,8 @@ describe("a comic in the calmer settings", () => {
         actors.flatMap((a) => (a.leaves && !a.leaves.inStills ? [a.who] : [])),
       ),
     ).toEqual([
-      // Chapter 2's session judges this one.
+      // Popped before a word: "Got one Echo! …Why are there two now?", and
+      // the two are all that stand there.
       "ch2.marsh/half-right: tidefin",
       // The unlit Wick: the lit one, whose still has no `comes`, covers it.
       "ch3.wick-lit/catches: wick",
