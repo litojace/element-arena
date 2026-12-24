@@ -1,6 +1,10 @@
 import type { CharacterId } from "@arena/shared";
 import { BACK_TRAIT, DESIGNS, backUnder, hatShape, onPole, torso, type Design, type Kit } from "./modern-designs";
 import type { HatOptions } from "./head-fit";
+import { inPawOr } from "./arm-seat";
+import { asideOnBack } from "./aside-on-back";
+import { hoodWorn, parkaHood } from "./parka-hood";
+import { footballHelmet } from "./football-helmet";
 
 /**
  * Stars & Stripes for the rest of the roster: every champion is a figure of
@@ -13,6 +17,9 @@ const RED = "#c8323a",
   CREAM = "#f7f1e1",
   GOLD = "#f2c14e";
 const cx = (k: Kit) => k.C + k.side * 3;
+/** The soda fountain's shake (Lumoth), its rim's middle; not on today's back. */
+export const milkshakeSpot = (k: Kit) =>
+  inPawOr(k, [4, -8], k.back ? null : { part: "body", x: cx(k) + (k.side ? k.side * 5 : 11), y: k.T + 12 });
 /**
  * The brimmed hats of the collection, worn on the head's own outline
  * (hatOn): legend-details-stars.ts draws their bands and pins from the same.
@@ -80,11 +87,13 @@ export const STARS: Partial<Record<CharacterId, Design>> = {
     else {
       const c = cx(k);
       k.put("body", torso(k, dress, k.path(`M${c - 11} ${k.T + 4}H${c + 11}L${c + 13} ${k.B + 4}H${c - 13}Z`, "#ffffff", k.ink, 0.7) + k.path(`M${c - 9} ${k.T - 1}L${c} ${k.T + 6}L${c + 9} ${k.T - 1}Z`, "#ff6fae", k.ink, 0.6)));
+    }
+    const glass = milkshakeSpot(k);
+    if (glass) {
       // A sundae glass on its stem: a strawberry shake, whipped cream, a
       // cherry and the neon straw.
-      const mx = c + (k.side ? k.side * 5 : 11),
-        my = k.T + 12;
-      k.put("body", k.path(`M${mx - 5.4} ${my}h10.8l-2.6 9.6h-5.6Z`, "#ffb3cf", k.ink, 0.6) + k.line(`M${mx} ${my + 9.6}v2.6`, "#e8f4f6", 1.6) + `<ellipse cx="${mx}" cy="${my + 12.6}" rx="3.6" ry="1.2" fill="#e8f4f6" stroke="${k.ink}" stroke-width="0.5"/>` +
+      const { part, x: mx, y: my } = glass;
+      k.put(part, k.path(`M${mx - 5.4} ${my}h10.8l-2.6 9.6h-5.6Z`, "#ffb3cf", k.ink, 0.6) + k.line(`M${mx} ${my + 9.6}v2.6`, "#e8f4f6", 1.6) + `<ellipse cx="${mx}" cy="${my + 12.6}" rx="3.6" ry="1.2" fill="#e8f4f6" stroke="${k.ink}" stroke-width="0.5"/>` +
         k.path(`M${mx - 5.6} ${my}q0 -3.4 3 -3.4q1 -2.6 3 -2.4q2.4 -0.4 2.8 2.2q2.8 0.4 2.4 3.6Z`, "#fff6f0", k.ink, 0.6) + k.circle(mx + 1, my - 6.6, 1.8, RED, k.ink, 0.5) + k.line(`M${mx + 1.4} ${my - 8.2}q0.6 -2 2 -2.6`, "#3f8a4f", 0.7) +
         k.lume("pulse", k.line(`M${mx - 1.6} ${my - 1}l-2.6 -11`, "#59f0ff", 1.6), 0, "#59f0ff"));
     }
@@ -160,7 +169,9 @@ export const STARS: Partial<Record<CharacterId, Design>> = {
       k.put("body", torso(k, parka, aurora(k.L, k.R, k.T + 14) + k.line(`M${c} ${k.T + 2}V${k.B}`, "#1f4a70", 1)));
     }
     // The fur-trimmed hood ruff round the face.
-    if (!k.back) k.put("flame", k.path(`M${k.hx - 46} ${k.ht + 50}Q${k.hx - 52} ${k.ht + 4} ${k.hx} ${k.ht}Q${k.hx + 52} ${k.ht + 4} ${k.hx + 46} ${k.ht + 50}`, "none", "#f0ead8", 6));
+    const hood = parkaHood(k, { cloth: parka, seam: "#1f4a70", fur: "#f0ead8", tip: "#c8b89a", beads: ["#c8323a", "#59f0ff", "#ffd84a"] });
+    if (hood) k.put("flame", hood);
+    else if (!k.back) k.put("flame", hoodWorn(k, k.path(`M${k.hx - 46} ${k.ht + 50}Q${k.hx - 52} ${k.ht + 4} ${k.hx} ${k.ht}Q${k.hx + 52} ${k.ht + 4} ${k.hx + 46} ${k.ht + 50}`, "none", "#f0ead8", 6)));
   },
   // Barnstormer Pilot: a leather flying cap with goggles, a bomber jacket
   // and a long scarf whose star pin glows.
@@ -203,7 +214,7 @@ export const STARS: Partial<Record<CharacterId, Design>> = {
       // The jersey goes under the boulder, and its number is painted on it.
       const [, y0, , y1] = BACK_TRAIT.wombolder!.box;
       backUnder(k, NAVY);
-      k.put("scarf", `<text x="${k.C}" y="${(y0 + y1) / 2 + 7}" font-family="Arial Black,Arial,sans-serif" font-size="18" text-anchor="middle" fill="${CREAM}" stroke="${NAVY}" stroke-width="0.8">55</text>`);
+      k.put("scarf", `<text x="${k.C - asideOnBack(k)}" y="${(y0 + y1) / 2 + 7}" font-family="Arial Black,Arial,sans-serif" font-size="${asideOnBack(k) ? 16 : 18}" text-anchor="middle" fill="${CREAM}" stroke="${NAVY}" stroke-width="0.8">55</text>`);
     } else {
       const c = cx(k);
       k.put("body", torso(k, NAVY, k.line(`M${k.L} ${k.T + 6}H${k.R}`, CREAM, 2) +
@@ -215,7 +226,7 @@ export const STARS: Partial<Record<CharacterId, Design>> = {
       y = k.ht + 22;
     const w = k.side ? 46 : 52;
     // Worn up on the head, clear of the eyes.
-    k.put("flame", `<g transform="translate(0 -12)">` + k.path(`M${x - w} ${y + 6}Q${x - w} ${k.ht - 14} ${x} ${k.ht - 14}Q${x + w} ${k.ht - 14} ${x + w} ${y + 6}Q${x} ${y - 4} ${x - w} ${y + 6}Z`, "#c8c8d0") +
+    k.put("flame", footballHelmet(k, { shell: "#c8c8d0", stripe: RED, piping: CREAM, decal: NAVY }) ?? `<g transform="translate(0 -12)">` + k.path(`M${x - w} ${y + 6}Q${x - w} ${k.ht - 14} ${x} ${k.ht - 14}Q${x + w} ${k.ht - 14} ${x + w} ${y + 6}Q${x} ${y - 4} ${x - w} ${y + 6}Z`, "#c8c8d0") +
       k.line(`M${x} ${k.ht - 14}V${y - 2}`, RED, 4) + k.line(`M${x - 4} ${k.ht - 13}V${y - 2}M${x + 4} ${k.ht - 13}V${y - 2}`, CREAM, 1) + "</g>");
   },
   // Times Square DJ: a bomber jacket, a gold chain with a glowing star

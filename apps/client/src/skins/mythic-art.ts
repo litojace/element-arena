@@ -1,8 +1,11 @@
+import { headSeat } from "./head-seat";
 import type { CharacterId } from "@arena/shared";
 import type { Facing } from "../animation/controller";
+import { redesignOf } from "../champion-redesign/registry";
 import type { CreaturePart } from "../creature-design";
 import { profileFaceOrder } from "../creature-profile";
-import { HEAD, type Mythic, type Palette } from "./skin-art";
+import { UNDER } from "./rare-fashion";
+import { type Mythic, type Palette } from "./skin-art";
 
 /**
  * The Void Knight Mythicals: every champion in black steel with glowing runes
@@ -40,6 +43,12 @@ export interface VoidKnight {
   horns?: "demon" | "ram" | "spike";
   /** Horn roots, from the head centre and top. */
   hornAt?: [number, number];
+  /** How much higher crown and horns sit on a redesigned head: off its eyes. */
+  newLift?: number;
+  /** Its cape hangs behind its own wings, from the front and the side. */
+  newCapeUnderWings?: true;
+  /** Its horns higher still, off the eyes and the lashes. */
+  newHornLift?: number;
   /** The gorget's top edge (final art units). */
   neck?: number;
   /** The cape's hem; false for no cape. */
@@ -83,6 +92,7 @@ export const VOID_KNIGHTS: Record<Mythic, VoidKnight> = {
     champion: "lumoth",
     rune: "#ffd95a",
     hot: "#fff7cc",
+    newCapeUnderWings: true,
     crest: "blades",
     band: [17, 12],
     cape: 156,
@@ -104,6 +114,8 @@ export const VOID_KNIGHTS: Record<Mythic, VoidKnight> = {
     band: [22, 12],
     horns: "ram",
     hornAt: [34, 30],
+    newLift: 4,
+    newHornLift: 8,
     cape: false,
     extra: "shell-spikes",
   },
@@ -188,6 +200,7 @@ export const VOID_KNIGHTS: Record<Mythic, VoidKnight> = {
     band: [24, 12],
     horns: "spike",
     hornAt: [30, 18],
+    newLift: 3,
     cape: 156,
   },
   "blight-sentinel": {
@@ -198,6 +211,7 @@ export const VOID_KNIGHTS: Record<Mythic, VoidKnight> = {
     band: [22, 10],
     horns: "ram",
     hornAt: [34, 30],
+    newHornLift: 17,
     cape: 158,
   },
 };
@@ -231,6 +245,7 @@ export function awakeningSvg(
     dir,
     side: dir === "left" ? -1 : dir === "right" ? 1 : 0,
     back: dir === "up",
+    lowHead: !!redesignOf(champion),
   };
   // Head pieces go on the crest layer, unless the champion's own crest sits
   // behind its head in this view (Cindrake): then on the head itself.
@@ -242,12 +257,16 @@ export function awakeningSvg(
       : "flame";
   add(
     helm,
-    crest(v, HEAD[champion][dir]) +
-      horns(v, HEAD[champion][dir]) +
-      faceExtra(v, HEAD[champion][dir]),
+    crest(v, headSeat(champion, dir)) +
+      horns(v, headSeat(champion, dir)) +
+      faceExtra(v, headSeat(champion, dir)),
   );
   add("scarf", gorget(v));
-  if (stage >= 2) add("wings", cape(v) + shellSpikes(v));
+  if (stage >= 2) {
+    // Behind the champion's own wings but from behind.
+    const under = v.lowHead && !v.back && v.k.newCapeUnderWings ? UNDER : "";
+    add("wings", under + cape(v) + shellSpikes(v));
+  }
   // The fan is worn on the back: behind the body and head from the front and
   // the side, the nearest piece from behind, over the back, the shoulders and
   // the head (CLAUDE.md, "Layer each piece by where it really is").
@@ -261,7 +280,26 @@ type View = {
   dir: Facing;
   side: number;
   back: boolean;
+  /** A redesigned head hangs lower, its muzzle over the near shoulder. */
+  lowHead: boolean;
 };
+/** A pauldron's two spikes (root, bend, tip, width), out from its middle. */
+const PAULDRON_SPIKES = {
+  up: [
+    [[2, -2], [8, -10], [13, -17], 6],
+    [[9, 1], [15, -4], [20, -8], 5],
+  ],
+  // Out past a head that hangs low.
+  out: [
+    [[3, -3], [11, -8], [19, -10], 6],
+    [[9, 1], [16, -2], [23, -3], 5],
+  ],
+  // Swept forward under the chin.
+  forward: [
+    [[3, -1], [12, -5], [21, -5], 6],
+    [[9, 4], [16, 4], [23, 5], 5],
+  ],
+} as const;
 
 // ---------------------------------------------------------------- drawing kit
 const shape = (d: string, fill = STEEL, width = 1.5) =>
@@ -305,11 +343,12 @@ function spike(
 
 // ---------------------------------------------------------------- the helm
 /** A crest on a curved band across the head top (the champion's own piece is gone). */
+const liftOf = ({ k, lowHead }: View) => (lowHead ? (k.newLift ?? 0) : 0);
 function crest(v: View, h: { cx: number; top: number }) {
   const { k, stage, side, back } = v;
   if (k.crest === "none") return "";
   const [W, drop] = k.band ?? [24, 12];
-  const by = h.top + drop;
+  const by = h.top + drop - liftOf(v);
   const sx = side ? 0.72 : 1,
     ox = h.cx + side * 4;
   const X = (d: number) => ox + d * sx;
@@ -529,7 +568,7 @@ function horns(v: View, h: { cx: number; top: number }) {
   return [-1, 1]
     .map((s) => {
       const bx = h.cx + side * 4 + s * hx * sx,
-        by = h.top + hy;
+        by = h.top + hy - liftOf(v) - (v.lowHead ? (k.newHornLift ?? 0) : 0);
       const X = (d: number) => bx + s * d * sx;
       if (k.horns === "ram")
         // Curling back and down beside the head.
@@ -615,18 +654,25 @@ function faceExtra(v: View, h: { cx: number; top: number }) {
 /** Paired pieces narrow in profile, as the torso does. */
 const P = (v: View, d: number) => 100 + v.side * 5 + d * (v.side ? 0.72 : 1);
 
+/** How much lower it sits under a redesigned head, clear of the chin. */
+const UNDER_CHIN = 5;
 /** A plate gorget under the chin; stage II adds spiked pauldrons. */
 function gorget(v: View) {
-  const { k, stage, side, back } = v;
-  const y = k.neck ?? 124;
+  const { k, stage, side, back, lowHead } = v;
+  const y = (k.neck ?? 124) + (lowHead ? UNDER_CHIN : 0);
   let out = "";
   if (stage >= 2)
     for (const s of [-1, 1]) {
       const cx = P(v, s * 30);
       const X = (d: number) => cx + s * d * (side ? 0.72 : 1);
+      const sweep = !lowHead ? "up" : s === side ? "forward" : "out",
+        at = ([dx, dy]: readonly [number, number]): [number, number] => [
+          X(dx),
+          y + dy,
+        ];
+      for (const [root, bend, tip, width] of PAULDRON_SPIKES[sweep])
+        out += spike(at(root), at(bend), at(tip), width);
       out +=
-        spike([X(2), y - 2], [X(8), y - 10], [X(13), y - 17], 6) +
-        spike([X(9), y + 1], [X(15), y - 4], [X(20), y - 8], 5) +
         shape(
           `M${pt(X(-11), y + 1)}Q${pt(X(2), y - 11)} ${pt(X(14), y + 3)}Q${pt(X(13), y + 13)} ${pt(X(-2), y + 13)}Z`,
           PLATE,

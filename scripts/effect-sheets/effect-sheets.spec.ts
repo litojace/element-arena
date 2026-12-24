@@ -57,7 +57,7 @@ for (const slot of ["entrance", "victory"] as const) {
           champion: CHAMPION,
           dx: SPOTS[i],
           dy: 0,
-          front: true,
+          facing: "front",
           look,
           skin,
         })),

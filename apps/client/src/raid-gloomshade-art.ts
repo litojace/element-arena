@@ -950,6 +950,7 @@ export function drawGloomshade(
         (b.real ? 1 : 1 - fade),
       // a copy is drawn exactly alike, minus the idle drips
       cheap: !b.real,
+      crowd: bodies.length > 1,
       hurt: b.real ? hurt : 0,
       gilded: !!r.gilded,
       ascendant: r.variant === "ascendant",
@@ -1075,6 +1076,7 @@ interface ShadeLook {
   shadowAlpha: number;
   flicker: boolean;
   cheap?: boolean;
+  crowd?: boolean;
   alpha: number;
   hurt: number;
   gilded: boolean;

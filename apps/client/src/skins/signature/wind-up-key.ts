@@ -3,7 +3,6 @@ import { BATTLE_GROUND_FLAT } from "../../ground";
 import { easeIn, easeOut, hash, mix, span } from "../fx-timing";
 import type { DrawnEntrance } from "../raid-entrance-fx";
 import {
-  billow,
   contactShadow,
   disc,
   limb,
@@ -15,6 +14,7 @@ import {
   type Pt,
   type Stage,
 } from "./shapes";
+import { aboveFloor, faded } from "./pens";
 
 /**
  * Wind-up: a little brass machine stands behind the fighter: a big cog with
@@ -27,8 +27,8 @@ import {
  */
 const LENGTH = 2.5;
 /** Its size, and how far to the fighter's left it stands. */
-const SIZE = 0.8,
-  ASIDE = 22;
+const SIZE = 0.84,
+  ASIDE = 15;
 const CLICKS = [0.35, 0.65, 0.95];
 const BLOWS = 0.95;
 
@@ -53,7 +53,7 @@ const COPPER = {
   lit: 0xf7aa78,
   shade: 0x8b3f25,
 };
-const STEAM = { ink: 0x8d93ab, shade: 0xcfd4e4, lit: 0xffffff };
+const STEAM = { shade: 0xc3c9dd, lit: 0xffffff };
 /** A cogwheel: its middle, its size without the teeth, how many teeth. */
 interface Cog {
   x: number;
@@ -62,8 +62,10 @@ interface Cog {
   teeth: number;
 }
 /** The big one the key winds, and the small one it drives, teeth in teeth. */
-const BIG: Cog = { x: -46, y: -60, r: 50, teeth: 12 };
-const SMALL: Cog = { x: 38, y: -37, r: 26, teeth: 6 };
+const BIG: Cog = { x: -36, y: -49, r: 42, teeth: 12 };
+const SMALL: Cog = { x: -101, y: -25, r: 21, teeth: 6 };
+/** How far a tooth stands out: the two cogs' middles are r + r + this apart. */
+const TOOTH = 7;
 /** The small one's turn for the big one's: twice as far, the other way. */
 const meshed = (turn: number) => {
   const toward = Math.atan2(SMALL.y - BIG.y, SMALL.x - BIG.x),
@@ -86,15 +88,13 @@ function turnAt(t: number) {
     loose = easeIn(span(t, 1.5, 1.95));
   return (wound * Math.PI) / 3 - loose * 2.5 * Math.PI;
 }
-/** How the key lies when wound: one ring up over the shoulder, one low. */
+/** How the key lies when wound: one loop up over the shoulder, one low. */
 const REST = -0.7;
-const upAt = (t: number) => {
-  const k = span(t, 0, 0.25);
-  return (
-    (easeOut(k) + 0.07 * Math.sin(k * Math.PI * 2) * (1 - k)) *
-    (1 - easeIn(span(t, 1.98, 2.45)))
-  );
-};
+/** How far out of the floor it all stands, 0 to 1. */
+const upAt = (t: number) =>
+  easeOut(span(t, 0, 0.25)) * (1 - easeIn(span(t, 1.98, 2.45)));
+/** How far under the floor it waits. */
+const DEEP = 112;
 
 /** A ring of points round a cog's middle. */
 const ringOf = (
@@ -118,7 +118,7 @@ function wheel(
   plain: boolean,
 ) {
   const { r, teeth } = o,
-    cog = ringOf(o, at, teeth * 4, (i) => (i % 4 < 2 ? r + 9 : r), turn),
+    cog = ringOf(o, at, teeth * 4, (i) => (i % 4 < 2 ? r + TOOTH : r), turn),
     // Its thickness: the same wheel a little lower and to the right, darker.
     back = cog.map((p) => ({ x: p.x + 3.4 * s.u, y: p.y + 2.6 * s.u })),
     n = plain ? 18 : 32,
@@ -182,67 +182,98 @@ function wheel(
     }
 }
 
-/** The key's two rings: how far out their middles are, their size, the hole. */
-const RING = { out: 54, r: 21, hole: 11.5 };
+/** One loop of the key: where it starts and ends along the key, half its width. */
+const LOOP = { from: 5, to: 55, half: 22 };
+/** The hole in it, as a share of the loop, about this far out. */
+const HOLE = { share: 0.5, mid: 33 };
+/** The round hub the two loops grow from, over the key's stem. */
+const HUB = 11;
+/** Where light comes from on the screen: the upper left. */
+const LIGHT = { x: -0.6, y: -0.8 };
 
-/** The key as a toy wears it on its back: a stem and two broad rings. */
+/** The key as a toy wears it on its back: two broad loops on a round hub. */
 function key(g: G, s: Stage, at: (p: Pt) => Pt, turn: number, plain: boolean) {
   const c = Math.cos(turn),
     n = Math.sin(turn),
     // It turns a little flatter than a circle, as seen from above.
     p = (u: number, v: number) =>
       at({ x: BIG.x + u * c - v * n, y: BIG.y + (u * n + v * c) * 0.8 }),
-    m = plain ? 16 : 26,
-    round = (way: number, r: number) =>
+    m = plain ? 18 : 30,
+    // A loop, narrow at the hub and broad at its end, `share` of its size.
+    loop = (way: number, share = 1) =>
       Array.from({ length: m }, (_, i) => {
-        const a = (i / m) * TAU;
-        return p(way * RING.out + Math.cos(a) * r, Math.sin(a) * r);
+        const a = (i / m) * TAU,
+          u = mix(LOOP.from, LOOP.to, (1 - Math.cos(a)) / 2),
+          v = LOOP.half * Math.sin(a) * Math.sin(a / 2) ** 0.6;
+        return p(way * mix(HOLE.mid, u, share), v * share);
       }),
+    hub = (r: number) =>
+      Array.from({ length: m }, (_, i) =>
+        p(Math.cos((i / m) * TAU) * r, Math.sin((i / m) * TAU) * r),
+      ),
     // Its thickness shows underneath, whichever way it has turned.
     lower = (pts: Pt[]) =>
       pts.map((q) => ({ x: q.x + 2 * s.u, y: q.y + 4 * s.u })),
-    bar = [p(-40, -7), p(40, -7), p(40, 7), p(-40, 7)];
-  for (const pts of [bar, round(-1, RING.r), round(1, RING.r)])
-    solidShape(g, lower(pts), STEEL.deep, STEEL.ink, 1.8 * s.u);
-  solidShape(g, bar, STEEL.base, STEEL.ink, 1.8 * s.u);
-  for (const way of [-1, 1]) {
-    const mid = way * RING.out;
-    solidShape(g, round(way, RING.r), STEEL.base, STEEL.ink, 1.8 * s.u);
-    // Light on its upper left, shade at its lower right.
-    const arc = (r0: number, r1: number, a0: number, a1: number) => {
-      const steps = plain ? 6 : 11,
-        side = (r: number) =>
-          Array.from({ length: steps + 1 }, (_, i) => {
-            const a = mix(a0, a1, i / steps);
-            return at({
-              x: BIG.x + mid * c + Math.cos(a) * r,
-              y: BIG.y + mid * n * 0.8 + Math.sin(a) * r * 0.8,
-            });
-          });
-      return [...side(r0), ...side(r1).reverse()];
+    // The part of a loop's band that faces the light, or turns from it.
+    facing = (way: number, toLight: boolean) => {
+      const outer = loop(way, 0.92),
+        inner = loop(way, toLight ? 0.76 : 0.66),
+        mid = p(way * HOLE.mid, 0),
+        bright = outer.map(
+          (q) => (q.x - mid.x) * LIGHT.x + (q.y - mid.y) * LIGHT.y,
+        ),
+        best = bright.indexOf(
+          toLight ? Math.max(...bright) : Math.min(...bright),
+        ),
+        reach = Math.round(m * 0.2),
+        part = (ring: Pt[]) =>
+          Array.from(
+            { length: reach * 2 + 1 },
+            (_, i) => ring[(best - reach + i + m) % m],
+          );
+      return [...part(outer), ...part(inner).reverse()];
     };
-    g.fillStyle(STEEL.shade).fillPoints(arc(13.5, 19, -0.3, 2), true);
-    g.fillStyle(STEEL.lit).fillPoints(arc(16, 19, 3, 5.2), true);
-    solidShape(g, round(way, RING.hole), BRASS.shade, STEEL.ink, 1.3 * s.u);
-    if (!plain)
-      g.fillStyle(BRASS.deep).fillPoints(arc(6.5, 10.5, 3, 5.6), true);
+  for (const pts of [loop(-1), loop(1), hub(HUB)])
+    solidShape(g, lower(pts), STEEL.deep, STEEL.ink, 1.8 * s.u);
+  for (const way of [-1, 1]) {
+    solidShape(g, loop(way), STEEL.base, STEEL.ink, 1.8 * s.u);
+    g.fillStyle(STEEL.shade).fillPoints(facing(way, false), true);
+    g.fillStyle(STEEL.lit).fillPoints(facing(way, true), true);
+    solidShape(g, loop(way, HOLE.share), BRASS.deep, STEEL.ink, 1.4 * s.u);
   }
+  solidShape(g, hub(HUB), STEEL.shade, STEEL.ink, 1.8 * s.u);
+  const mid = p(0, 0);
+  g.fillStyle(STEEL.base).fillEllipse(
+    mid.x - 0.8 * s.u,
+    mid.y - 1.2 * s.u,
+    HUB * 1.5 * s.u,
+    HUB * 1.2 * s.u,
+    16,
+  );
+  if (!plain)
+    g.fillStyle(STEEL.lit).fillEllipse(
+      mid.x - 2.4 * s.u,
+      mid.y - 2.8 * s.u,
+      HUB * 0.7 * s.u,
+      HUB * 0.5 * s.u,
+      12,
+    );
 }
 
 /** The iron-shod plank the cogs turn in, over their lowest teeth. */
-function stand(g: G, s: Stage, up: number, plain: boolean) {
-  const at = (x: number, y: number) => s.at({ x, y: 7 - y * up }),
+function stand(g: G, s: Stage, plain: boolean) {
+  const at = (x: number, y: number) => s.at({ x, y: 7 - y }),
     box = (x0: number, x1: number, y0: number, y1: number) => [
       at(x0, y0),
       at(x1, y0),
       at(x1, y1),
       at(x0, y1),
     ];
-  solidShape(g, box(-86, 96, 0, 11), COPPER.base, COPPER.ink, 1.7 * s.u);
-  g.fillStyle(COPPER.lit).fillPoints(box(-86, 96, 8, 11), true);
-  g.fillStyle(COPPER.shade).fillPoints(box(-86, 96, 0, 3), true);
+  solidShape(g, box(-126, 94, 0, 11), COPPER.base, COPPER.ink, 1.7 * s.u);
+  g.fillStyle(COPPER.lit).fillPoints(box(-126, 94, 8, 11), true);
+  g.fillStyle(COPPER.shade).fillPoints(box(-126, 94, 0, 3), true);
   if (plain) return;
-  for (const x of [-79, -46, 38, 89]) {
+  for (const x of [-119, -69, -3, 40, 87]) {
     const p = at(x, 5.6);
     disc(g.fillStyle(COPPER.ink), p.x, p.y, 2 * s.u);
     disc(g.fillStyle(BRASS.lit), p.x, p.y - 0.3 * s.u, 1.1 * s.u);
@@ -250,9 +281,9 @@ function stand(g: G, s: Stage, up: number, plain: boolean) {
 }
 
 /** The pipe at the right end of the stand, its mouth outward. */
-function pipe(g: G, s: Stage, up: number, puff: number, plain: boolean) {
+function pipe(g: G, s: Stage, puff: number, plain: boolean) {
   const fat = 1 + 0.14 * puff,
-    at = (x: number, y: number) => s.at({ x, y: -y * up }),
+    at = (x: number, y: number) => s.at({ x, y: -y }),
     line = [at(83, 2), at(83, 22), at(89, 31), at(101, 32)],
     n = plain ? 8 : 14,
     end = (y: number) => 32 + y * fat;
@@ -284,44 +315,46 @@ function pipe(g: G, s: Stage, up: number, puff: number, plain: boolean) {
   );
 }
 
-/** Steam from its mouth: heads of cloud that swell as they roll up. */
+/** One head of steam: when it leaves the pipe, where to, how big it grows. */
+const PUFFS = Array.from({ length: 9 }, (_, i) => ({
+  from: BLOWS + i * 0.075,
+  lives: 0.75 + 0.35 * hash(i + 11),
+  drift: 16 + 22 * hash(i),
+  climb: 44 + 34 * hash(i + 3),
+  size: mix(9, 14, hash(i + 7)),
+}));
+
+/** Steam: round heads that swell and part as they climb, and thin to nothing. */
 function steam(g: G, s: Stage, t: number, plain: boolean) {
-  const n = plain ? 5 : 8;
-  for (const [tone, grow, lift] of [
-    [STEAM.ink, 0.09, 0],
-    [STEAM.shade, 0, 0],
-    [STEAM.lit, -0.32, 0.22],
-  ])
-    for (let i = 0; i < n; i++) {
-      const from = BLOWS + i * 0.085,
-        k = span(t, from, from + 0.75);
-      if (k <= 0 || k >= 1) continue;
-      const e = easeOut(k),
-        // They shrink away rather than turn see-through.
-        r = mix(5, 17, e) * (1 - smoothstep(0.6, 1, k));
-      if (r < 0.8) continue;
-      const c = {
-          x: 108 + 8 * e + 5 * (hash(i) - 0.5),
-          y: -32 - 62 * k ** 1.3 * (0.75 + 0.35 * hash(i + 3)),
+  const shown = plain ? PUFFS.filter((_, i) => i % 2 === 0) : PUFFS,
+    heads = shown.flatMap((o) => {
+      const k = span(t, o.from, o.from + o.lives);
+      if (k <= 0 || k >= 1) return [];
+      const e = easeOut(k);
+      return [
+        {
+          ...s.at({ x: 106 + o.drift * e, y: -32 - o.climb * k ** 1.4 }),
+          r: mix(3.5, o.size, e) * s.u,
+          a: 1 - smoothstep(0.35, 1, k),
         },
-        size = r * (1 + grow);
-      g.fillStyle(tone).fillPoints(
-        billow(size * 0.86, size * 0.8, i + 2, {
-          n: plain ? 16 : 26,
-          puffs: 4,
-          roll: k * 2,
-        }).map((p) =>
-          s.at({ x: c.x + p.x - r * lift * 0.5, y: c.y + p.y - r * lift }),
-        ),
-        true,
-      );
+      ];
+    });
+  for (const [tone, grow, rise] of [
+    [STEAM.shade, 1.12, -0.06],
+    [STEAM.lit, 0.94, 0.12],
+  ])
+    for (const h of heads) {
+      g.fillStyle(tone, h.a * 0.85);
+      disc(g, h.x - h.r * rise, h.y - h.r * rise, h.r * grow);
+      if (!plain)
+        disc(g, h.x + h.r * 0.75, h.y + h.r * (0.3 - rise), h.r * grow * 0.6);
     }
 }
 
 export const WIND_UP_KEY: DrawnEntrance = {
   length: LENGTH,
   still: 1.2,
-  reach: { w: 250, h: 142, feet: 0.57 },
+  reach: { w: 250, h: 145, feet: 0.566 },
   draw(
     under,
     x,
@@ -335,26 +368,34 @@ export const WIND_UP_KEY: DrawnEntrance = {
     if (t <= 0 || t >= LENGTH) return;
     const s = stageAt(x - ASIDE * sc, y, sc, SIZE),
       up = upAt(t),
-      there = Math.min(1, up),
       turn = REST + turnAt(t);
     if (up > 0.02) {
-      // It grows up from the floor it stands on.
-      const at = (p: Pt) => s.at({ x: p.x, y: p.y * up });
+      // It rises out of the floor whole, and sinks back into it; the last of
+      // it fades, so no lone tooth is left standing.
+      const at = (p: Pt) => s.at({ x: p.x, y: p.y + (1 - up) * DEEP }),
+        low: Stage = { ...s, at },
+        pen =
+          up < 1
+            ? faded(
+                aboveFloor(under, s.at({ x: 0, y: 8 }).y),
+                smoothstep(0.1, 0.5, up),
+              )
+            : under;
       softPool(
         under,
         s,
-        { x: 5, y: 7, w: 214, flat },
+        { x: -14, y: 7, w: 228, flat },
         BRASS.base,
-        0.5 * there,
+        0.5 * up,
         plain ? 3 : 7,
       );
-      contactShadow(under, s, { x: 5, y: 7, w: 146 }, there);
-      wheel(under, s, at, SMALL, meshed(turn), plain);
-      wheel(under, s, at, BIG, turn, plain);
-      key(under, s, at, turn, plain);
+      contactShadow(under, s, { x: -14, y: 5, w: 178 }, up);
+      wheel(pen, s, at, SMALL, meshed(turn), plain);
+      wheel(pen, s, at, BIG, turn, plain);
+      key(pen, s, at, turn, plain);
       const puff = Math.sin(Math.PI * span(t, BLOWS - 0.05, BLOWS + 0.3));
-      pipe(under, s, there, puff, plain);
-      stand(under, s, there, plain);
+      pipe(pen, low, puff, plain);
+      stand(pen, low, plain);
     }
     steam(under, s, t, plain);
   },

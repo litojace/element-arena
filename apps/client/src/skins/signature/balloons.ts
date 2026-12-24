@@ -13,6 +13,7 @@ import {
   type Pt,
   type Stage,
 } from "./shapes";
+import { faded } from "./pens";
 import type { DrawnVictory } from "./victory";
 
 /**
@@ -81,13 +82,11 @@ function placeOf(o: Balloon, t: number) {
           24 * smoothstep(0, 0.4, free)) +
       1.6 * sway * rise +
       6 * free * sway,
-    y: 4 - o.y * rise - 1.8 * bob * rise - 74 * free ** 1.25,
+    y: 4 - o.y * rise - 1.8 * bob * rise - 66 * free ** 1.25,
     lean: 0.09 * sway + o.way * 0.012 * (o.x - 14) + 0.12 * free * sway,
-    // Farther and farther up: smaller, then out of sight.
-    size:
-      mix(0.25, 1, Math.min(1, rise)) *
-      (1 - 0.45 * free) *
-      (1 - smoothstep(0.72, 1, free)),
+    // Farther and farther up: smaller, then lost in the air.
+    size: mix(0.25, 1, Math.min(1, rise)) * (1 - 0.45 * free),
+    shown: 1 - smoothstep(0.6, 0.95, free),
     free,
   };
 }
@@ -120,10 +119,11 @@ function outline(o: Balloon, plain: boolean): Pt[] {
   });
 }
 
-function balloon(g: G, s: Stage, o: Balloon, t: number, plain: boolean) {
+function balloon(on: G, s: Stage, o: Balloon, t: number, plain: boolean) {
   const p = placeOf(o, t);
-  if (p.size <= 0.05) return;
-  const r = o.r * p.size,
+  if (p.shown <= 0) return;
+  const g = faded(on, p.shown),
+    r = o.r * p.size,
     c = Math.cos(p.lean),
     n = Math.sin(p.lean),
     at = (q: Pt): Pt =>
@@ -188,10 +188,11 @@ function balloon(g: G, s: Stage, o: Balloon, t: number, plain: boolean) {
 }
 
 /** Its string: to the knot while held, trailing in a wave once loose. */
-function string(g: G, s: Stage, o: Balloon, t: number, plain: boolean) {
+function string(on: G, s: Stage, o: Balloon, t: number, plain: boolean) {
   const p = placeOf(o, t);
-  if (p.size <= 0.05) return;
-  const top = {
+  if (p.shown <= 0) return;
+  const g = faded(on, p.shown),
+    top = {
       x: p.x - Math.sin(p.lean) * o.r * p.size * 1.34,
       y: p.y + Math.cos(p.lean) * o.r * p.size * 1.34,
     },
@@ -217,12 +218,14 @@ function string(g: G, s: Stage, o: Balloon, t: number, plain: boolean) {
 }
 
 /** A bow round the strings; it comes undone as they are let go. */
-function bow(g: G, s: Stage, way: -1 | 1, t: number, plain: boolean) {
+function bow(on: G, s: Stage, way: -1 | 1, t: number, plain: boolean) {
   const k = easeOut(span(t, 0.12, 0.42)),
     drop = span(t, FREE, FREE + 0.5),
-    size = k * (1 - smoothstep(0.6, 1, drop));
-  if (size <= 0.04) return;
-  const at = (x: number, y: number) =>
+    shown = 1 - smoothstep(0.6, 1, drop);
+  if (k <= 0.04 || shown <= 0) return;
+  const g = faded(on, shown),
+    size = k,
+    at = (x: number, y: number) =>
       s.at({
         x: way * KNOT + x * size * (1 + 0.5 * drop),
         y: 0 - 13 * (1 - drop) + 13 * k * (1 - k) + (y + 7 * drop) * size,

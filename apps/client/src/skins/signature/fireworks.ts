@@ -15,6 +15,7 @@ import {
   type Pt,
   type Stage,
 } from "./shapes";
+import { aboveFloor, faded } from "./pens";
 import type { DrawnVictory } from "./victory";
 
 /**
@@ -285,6 +286,8 @@ function rocket(g: G, s: Stage, o: Shell, t: number, plain: boolean) {
   );
 }
 
+/** How far under the floor a tube waits. */
+const DEEP = 40;
 /** A paper tube on the floor, striped, a little smoke at its mouth. */
 function tube(g: G, s: Stage, x: number, t: number, plain: boolean) {
   const up = easeOut(span(t, 0, 0.14)) * (1 - smoothstep(2.62, 2.95, t));
@@ -295,10 +298,19 @@ function tube(g: G, s: Stage, x: number, t: number, plain: boolean) {
       (k, o) => k + Math.sin(Math.PI * span(t, o.lit, o.lit + 0.16)),
       0,
     ),
-    tall = (32 - 5 * kick) * up,
+    tall = 32 - 5 * kick,
+    // It rises out of the floor whole, and sinks back into it; its mouth
+    // fades as it goes under.
+    pen =
+      up < 1
+        ? faded(aboveFloor(g, s.at({ x, y: 3 }).y), smoothstep(0.2, 0.45, up))
+        : g,
     half = 8.5 + kick,
     at = (u: number, v: number) =>
-      s.at({ x: x + u * half + lean * v * tall, y: 2 - v * tall }),
+      s.at({
+        x: x + u * half + lean * v * tall,
+        y: 2 - v * tall + (1 - up) * DEEP,
+      }),
     band = (v0: number, v1: number, u0 = -1, u1 = 1) => [
       at(u0, v0),
       at(u0, v1),
@@ -306,26 +318,26 @@ function tube(g: G, s: Stage, x: number, t: number, plain: boolean) {
       at(u1, v0),
     ];
   contactShadow(g, s, { x, y: 2, w: 21 * up }, up);
-  solidShape(g, band(0, 1), PAPER.base, PAPER.ink, 1.7 * s.u);
+  solidShape(pen, band(0, 1), PAPER.base, PAPER.ink, 1.7 * s.u);
   for (const v of [0.18, 0.62]) {
-    g.fillStyle(CREAM.base).fillPoints(band(v, v + 0.2), true);
-    g.fillStyle(CREAM.shade).fillPoints(band(v, v + 0.2, 0.35, 1), true);
+    pen.fillStyle(CREAM.base).fillPoints(band(v, v + 0.2), true);
+    pen.fillStyle(CREAM.shade).fillPoints(band(v, v + 0.2, 0.35, 1), true);
   }
   for (const v of [0, 0.38, 0.82])
-    g.fillStyle(PAPER.shade).fillPoints(
-      band(v, v + (v ? 0.24 : 0.18) - (v > 0.8 ? 0.06 : 0), 0.35, 1),
-      true,
-    );
+    pen
+      .fillStyle(PAPER.shade)
+      .fillPoints(
+        band(v, v + (v ? 0.24 : 0.18) - (v > 0.8 ? 0.06 : 0), 0.35, 1),
+        true,
+      );
   if (!plain)
-    g.fillStyle(PAPER.lit, 0.8).fillPoints(band(0.05, 0.98, -0.8, -0.5), true);
+    pen
+      .fillStyle(PAPER.lit, 0.8)
+      .fillPoints(band(0.05, 0.98, -0.8, -0.5), true);
   const mouth = at(0, 1);
-  g.fillStyle(PAPER.ink).fillEllipse(
-    mouth.x,
-    mouth.y,
-    half * 2.3 * s.u,
-    6.5 * up * s.u,
-    14,
-  );
+  pen
+    .fillStyle(PAPER.ink)
+    .fillEllipse(mouth.x, mouth.y, half * 2.3 * s.u, 6.5 * s.u, 14);
   for (const [i, o] of SHELLS.entries()) {
     const k = span(t, o.lit, o.lit + 0.75);
     if (o.from !== x || k <= 0 || k >= 1) continue;

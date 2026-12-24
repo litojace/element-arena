@@ -14,6 +14,7 @@ import {
   type Pt,
   type Stage,
 } from "./shapes";
+import { faded } from "./pens";
 import type { DrawnVictory } from "./victory";
 
 /**
@@ -263,7 +264,8 @@ function ringing(g: G, s: Stage, t: number, plain: boolean) {
 
 /** Dust and rubble where it breaks through the floor. */
 function rubble(g: G, s: Stage, t: number, plain: boolean) {
-  const up = easeOut(span(t, 0, 0.2)) * (1 - smoothstep(2.7, 2.98, t));
+  const up = easeOut(span(t, 0, 0.2)),
+    stones = faded(g, 1 - smoothstep(2.7, 2.98, t));
   for (let i = 0; i < 9; i++) {
     const b = (i / 8) * Math.PI,
       r = mix(4, 7, hash(i + 2)) * up,
@@ -278,12 +280,11 @@ function rubble(g: G, s: Stage, t: number, plain: boolean) {
       at(0.9, -0.2),
       at(0.9, 0.4),
     ];
-    g.lineStyle(2.4 * s.u, STONE.ink).strokePoints(rim, true, true);
-    g.fillStyle(STONE.shade).fillPoints(rim, true);
-    g.fillStyle(STONE.lit).fillPoints(
-      [rim[1], rim[2], rim[3], at(0, -0.1)],
-      true,
-    );
+    stones.lineStyle(2.4 * s.u, STONE.ink).strokePoints(rim, true, true);
+    stones.fillStyle(STONE.shade).fillPoints(rim, true);
+    stones
+      .fillStyle(STONE.lit)
+      .fillPoints([rim[1], rim[2], rim[3], at(0, -0.1)], true);
   }
   for (const [from, to] of [
     [0.04, 0.95],
@@ -331,7 +332,11 @@ export const CLOCK_TOWER: DrawnVictory = {
       const shake = 0.9 * Math.sin(t * 58) * (1 - span(t, 0.3, 0.44)),
         at: Place = (dx, up) =>
           s.at({ x: AT + dx + shake, y: 3 - up + (1 - out) * (TALL + 8) }),
-        pen = outOf(under, s.at({ x: 0, y: 5 }).y);
+        // Its last inches fade, so no lone tip is left on the floor.
+        pen = outOf(
+          faded(under, smoothstep(0.03, 0.16, out)),
+          s.at({ x: 0, y: 5 }).y,
+        );
       body(pen, at, s, t, plain);
       belfry(pen, at, s, t, plain);
       clock(pen, at, s, t, plain);

@@ -14,6 +14,7 @@ import {
   type Pt,
   type Stage,
 } from "./shapes";
+import { aboveFloor, faded } from "./pens";
 import type { DrawnVictory } from "./victory";
 
 /**
@@ -40,6 +41,9 @@ const HOUSE = {
   window: 0xffdf7a,
 };
 const SKY = { top: 0x2f5fa8, low: 0x9ed4f5 };
+
+/** How far under the floor its foot waits. */
+const DEEP = 38;
 
 type Place = (x: number, y: number) => Pt;
 
@@ -281,12 +285,11 @@ function glassRim(g: G, s: Stage, at: Place, a: number, plain: boolean) {
 }
 
 /** The turned foot: a brass collar on a wide wooden plinth. */
-function foot(g: G, s: Stage, at: Place, k: number, plain: boolean) {
-  if (k <= 0.03) return;
+function foot(g: G, s: Stage, at: Place, plain: boolean) {
   const ring = (w: number, y: number, h: number, half: "near" | "all") =>
       Array.from({ length: 21 }, (_, i) => {
         const b = (i / 20) * Math.PI * (half === "near" ? 1 : 2);
-        return at(Math.cos(b) * w * k, y + Math.sin(b) * h * k);
+        return at(Math.cos(b) * w, y + Math.sin(b) * h);
       }),
     drum = (w0: number, y0: number, w1: number, y1: number, h: number) => [
       ...ring(w0, y0, h, "near"),
@@ -335,7 +338,9 @@ export const SNOW_GLOBE: DrawnVictory = {
         });
       },
       stand = easeOut(span(t, 0, 0.2)) * (1 - smoothstep(2.66, 2.94, t)),
-      scene = easeOut(span(t, 0.14, 0.42)) * (1 - smoothstep(2.5, 2.82, t)),
+      // The hill, firs and cottage: grown nearly whole, they come and go softly.
+      scene = mix(0.6, 1, easeOut(span(t, 0.14, 0.42))),
+      sceneShown = smoothstep(0.13, 0.34, t) * (1 - smoothstep(2.46, 2.76, t)),
       glass = smoothstep(0.12, 0.42, t) * (1 - smoothstep(2.4, 2.72, t)),
       snow = smoothstep(1.3, 2.3, t);
     softPool(
@@ -346,18 +351,32 @@ export const SNOW_GLOBE: DrawnVictory = {
       0.55 * stand,
       plain ? 3 : 6,
     );
-    contactShadow(under, s, { x: 0, y: 26, w: 118 * stand }, stand);
-    foot(under, s, at, stand, plain);
+    contactShadow(under, s, { x: 0, y: 26, w: 118 }, stand);
+    // The foot comes up out of the floor whole, and sinks back into it; its
+    // last edge fades.
+    if (stand > 0.03)
+      foot(
+        stand < 1
+          ? faded(
+              aboveFloor(under, s.at({ x: 0, y: 32 }).y),
+              smoothstep(0.1, 0.4, stand),
+            )
+          : under,
+        s,
+        (dx, dy) => at(dx, dy + (1 - stand) * DEEP),
+        plain,
+      );
     if (glass > 0) glassBack(under, at, glass, plain);
-    if (scene > 0.03) {
-      hill(under, s, at, scene, plain);
+    if (sceneShown > 0.02) {
+      const pen = faded(under, sceneShown);
+      hill(pen, s, at, scene, plain);
       for (const [fx, tall] of [
         [-50, 32],
         [-36, 45],
         [55, 25],
       ])
-        fir(under, s, at, fx, tall * scene, snow, plain);
-      cottage(under, s, at, scene, snow, t, plain);
+        fir(pen, s, at, fx, tall * scene, snow, plain);
+      cottage(pen, s, at, scene, snow, t, plain);
     }
     if (glass > 0) {
       flakes(under, s, at, t, glass, plain);

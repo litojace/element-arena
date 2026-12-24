@@ -1,3 +1,5 @@
+import { bossAnchors } from "./boss-anchors/boss-anchors";
+import { bossRedesignOf } from "./boss-redesign/registry";
 import { drawBossSkills } from "./boss-skills/draw";
 import { bossSkillsOf } from "./boss-skills/switch";
 import { drawBossSpellFlipbook } from "./boss-spell-flipbook";
@@ -148,6 +150,8 @@ export function paintBossAura(
   l: BossLifePose,
   alpha = 1,
   blue = false,
+  /** Its core faces away: the light is seen round it, from behind. */
+  behind = false,
 ) {
   if (!l.move || alpha <= 0.01) return;
   const a = l.action,
@@ -157,9 +161,10 @@ export function paintBossAura(
   const [base, hot] = colors[id],
     color = id === "storm-twins" && !blue ? 0xffce6d : base;
   space(g, (fx, glow) => {
+    const lines = behind ? fx.floor : fx.g;
     const cy = y + (id === "grumblecrag" ? 18 : 4),
       fade = alpha * (0.2 + power * 0.8);
-    glow(x, cy, 30 + power * 36, color, fade * 0.46);
+    glow(x, cy, 30 + power * 36, color, fade * 0.46, behind);
     if (charge > 0.08) {
       const radius = 24 + charge * 46;
       for (let i = 0; i < 6; i++) {
@@ -169,13 +174,13 @@ export function paintBossAura(
         const px = x + Math.cos(angle) * r,
           py = cy + Math.sin(angle) * r * 0.65;
         const pts = curve(x, cy, r, angle - 0.35, 0.35, 0.65);
-        ribbon(fx.g, pts, color, hot, 1.5 + charge, fade * (1 - k));
-        star(fx.g, px, py, 2.3 + charge * 1.5, hot, fade * (1 - k), angle);
+        ribbon(lines, pts, color, hot, 1.5 + charge, fade * (1 - k));
+        star(lines, px, py, 2.3 + charge * 1.5, hot, fade * (1 - k), angle);
       }
       if (id === "prismatail" || id === "somnara") {
         for (let j = 0; j < 2; j++)
           ribbon(
-            fx.g,
+            lines,
             curve(x, cy, 43 + j * 12, l.time * (j ? -0.6 : 0.7), TAU, 0.55),
             color,
             hot,
@@ -191,7 +196,7 @@ export function paintBossAura(
         const px = x + side * (46 + k * 35) + Math.sin(k * 7 + i) * 5,
           py = y + 40 - k * 100;
         const c = i % 3 ? color : hot;
-        fx.g
+        lines
           .lineStyle(1.6, c, (1 - k) * 0.65 * alpha)
           .lineBetween(px, py, px - side * 3, py + 7);
         glow(px, py, 5, c, (1 - k) * 0.22 * alpha);
@@ -202,7 +207,7 @@ export function paintBossAura(
         const angle = (i * TAU) / 8 + l.time * 0.25,
           r = 50 + (1 - a.enrage) * 70;
         ribbon(
-          fx.g,
+          lines,
           curve(x, cy, r, angle, 0.18, 0.7),
           color,
           hot,
@@ -605,6 +610,7 @@ export function drawBossBattleEffects(
           clock,
           lowGraphics(),
           cloudDeckNightmares(),
+          bossRedesignOf("somnara") && bossAnchors(g.scene, "somnara")?.mouth,
         ),
       );
       continue;

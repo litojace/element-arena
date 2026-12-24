@@ -12,15 +12,18 @@ import {
   type Pt,
   type Stage,
 } from "./shapes";
+import { faded } from "./pens";
 import type { DrawnVictory } from "./victory";
+import { winnerShadow } from "./winner-shadow";
 
 /**
  * Disco (Party's dear finale): a dance floor of glass tiles lights up under
- * the winner row by row, a mirror ball comes down on its chain at the left
+ * the winner row by row, a mirror ball comes down on its chain at the right
  * shoulder and turns, and four coloured spots sweep the tiles.
  *
  * Seconds: the floor out by 0.4, the ball down at 0.5, the spots cross at
- * 0.85 and go on; the ball goes up and the tiles go dark, 2.35–2.92.
+ * 0.85 and go on; from 2.3 the ball goes up, the tiles go dark row by row
+ * and the floor fades, gone by 2.92.
  */
 const LENGTH = 3;
 
@@ -29,14 +32,17 @@ const LIGHTS = [0xff4fb8, 0x35c9ff, 0xffd23f, 0x6ee06a];
 /** Tiles across and deep, and the floor's corners. */
 const COLS = 7;
 const ROWS = 4;
-const BALL = { x: -90, y: -76, r: 22 };
+const BALL = { x: 92, y: -76, r: 22 };
 /** Where its chain goes out of the light. */
 const DARK = -124;
 
-/** The dance floor seen as the court is: far edge shorter than the near. */
+/**
+ * The dance floor seen as the court is: far edge shorter than the near, the
+ * winner in its middle.
+ */
 function floorAt(u: number, v: number, flat: number): Pt {
-  const half = mix(98, 126, v);
-  return { x: (u * 2 - 1) * half, y: mix(-34, 60, v) * flat + 5 };
+  const half = mix(96, 122, v);
+  return { x: (u * 2 - 1) * half, y: mix(-47, 47, v) * flat + 3 };
 }
 /** Where a spot of light is on the floor, 0 to 1 across and deep. */
 const spotAt = (i: number, t: number) => {
@@ -47,12 +53,23 @@ const spotAt = (i: number, t: number) => {
   };
 };
 
-function danceFloor(g: G, s: Stage, t: number, flat: number, plain: boolean) {
-  const open = easeOut(span(t, 0, 0.4)),
-    shut = smoothstep(2.45, 2.94, t),
-    k = open * (1 - shut);
-  if (k <= 0.02) return;
-  // It unfolds from the middle outward, and folds back.
+/** How much of the floor shows, 0 to 1. */
+const floorShown = (t: number) =>
+  smoothstep(0, 0.18, t) * (1 - smoothstep(2.6, 2.92, t));
+
+function danceFloor(
+  canvas: G,
+  s: Stage,
+  t: number,
+  flat: number,
+  plain: boolean,
+) {
+  const shown = floorShown(t);
+  if (shown <= 0.02) return;
+  // It unfolds from the middle outward, and draws in a little as it fades.
+  const g = faded(canvas, shown),
+    k =
+      mix(0.55, 1, easeOut(span(t, 0, 0.4))) * mix(1, 0.86, span(t, 2.6, 2.92));
   const at = (u: number, v: number) =>
     s.at(floorAt(0.5 + (u - 0.5) * k, 0.45 + (v - 0.45) * k, flat));
   const edge = [
@@ -95,7 +112,9 @@ function danceFloor(g: G, s: Stage, t: number, flat: number, plain: boolean) {
           0.5 +
           0.5 *
             Math.sin(t * 3.4 - Math.hypot(c - 3, (r - 1.5) * 1.6) * 1.15 + 1.2),
-        on = 0.15 + 0.6 * wave * smoothstep(0.25, 0.6, t),
+        // At the end the lights go out from the back row to the front.
+        out = smoothstep(2.3 + r * 0.07, 2.46 + r * 0.07, t),
+        on = (0.15 + 0.6 * wave * smoothstep(0.25, 0.6, t)) * (1 - out),
         tone = LIGHTS[(c + r * 3) % 4];
       g.fillStyle(mixColour(TILE.dark, tone, on)).fillPoints(
         [at(u(0), v(0)), at(u(1), v(0)), at(u(1), v(1)), at(u(0), v(1))],
@@ -103,7 +122,10 @@ function danceFloor(g: G, s: Stage, t: number, flat: number, plain: boolean) {
       );
       if (!plain)
         // The glass catches light along its far left corner.
-        g.fillStyle(mixColour(tone, 0xffffff, 0.6), 0.25 + 0.5 * on).fillPoints(
+        g.fillStyle(
+          mixColour(tone, 0xffffff, 0.6),
+          (0.25 + 0.5 * on) * (1 - 0.7 * out),
+        ).fillPoints(
           [
             at(u(0.08), v(0.1)),
             at(u(0.62), v(0.1)),
@@ -286,6 +308,7 @@ export const DISCO: DrawnVictory = {
       plain ? 3 : 8,
     );
     danceFloor(under, s, t, flat, plain);
+    winnerShadow(under, s, flat, floorShown(t));
     if (!plain) beams(under, s, t, flat);
     mirrorBall(under, s, t, plain);
   },

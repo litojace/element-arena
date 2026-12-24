@@ -19,6 +19,7 @@ const echoOf = (f: StoryRoomFoe): SpireEcho => ({
   character: f.champion,
   role: f.role ?? "front",
   level: f.level,
+  ...(f.health !== undefined ? { health: f.health } : {}),
 });
 
 /** The Spire floor a story stage plays (its plan's room is "spire"). */

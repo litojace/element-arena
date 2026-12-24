@@ -5,7 +5,10 @@ import { conceptFor } from "./goldmend-concepts";
 import { stageKit } from "./goldmend-kit";
 import { ELEMENT_LIGHT, GOLDMEND_LOOK } from "./goldmend-look";
 import { goldmendPieces } from "./goldmend-pieces";
-import { RESTYLES } from "./goldmend-restyle";
+import { RESTYLES, type RestyleKind } from "./goldmend-restyle";
+
+/** Steps at the tail's tip: on the layer that draws the tail in this view. */
+const ON_THE_TAIL: ReadonlySet<RestyleKind> = new Set(["tail-plume", "olives"]);
 
 /**
  * A Goldmend's own angel on a drawing's layers, from Stage II
@@ -40,7 +43,10 @@ export function wearGoldmendAngel(
   const ctx = { k, stage, ...ELEMENT_LIGHT[look.element], id: `${prefix}-gr` };
   for (const [part, kinds] of Object.entries(concept.restyle))
     for (const kind of kinds ?? [])
-      if (layers[part as CreaturePart])
+      if (
+        layers[part as CreaturePart] &&
+        !(ON_THE_TAIL.has(kind) && part !== "tail" && layers.tail)
+      )
         layers[part as CreaturePart] = RESTYLES[kind](
           layers[part as CreaturePart],
           ctx,

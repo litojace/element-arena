@@ -92,10 +92,10 @@ describe("Somnara's encounter", () => {
     expect(a.walls()).toEqual([]);
     expect(a.raid.pillars).toEqual([]);
     const f = RAID.healthScale * RAID.perilHealth[a.raid.peril];
-    expect(a.raid.maxHp / f).toBeCloseTo(2050, 0);
+    expect(a.raid.maxHp / f).toBeCloseTo(1700, 0);
     // A Gilded Somnara is a little tougher.
     const gilded = setup(["voltkit", "terradon"], 1, true);
-    expect(gilded.raid.maxHp / f / SOMNARA.health.gilded).toBeCloseTo(2050, 0);
+    expect(gilded.raid.maxHp / f / SOMNARA.health.gilded).toBeCloseTo(1700, 0);
     expect(ritesFor("somnara")).toContain("lucid");
     expect(ritesFor("grumblecrag")).not.toContain("lucid");
     for (const phase of [1, 2, 3]) {
@@ -104,7 +104,7 @@ describe("Somnara's encounter", () => {
         expect(RAID_BOSS_ATTACKS.somnara).toContain(kind);
     }
   });
-  it("gives solo shorter sequences and 13 seconds; teams get 9 seconds", () => {
+  it("gives solo shorter sequences and 13 seconds; teams get 10 seconds", () => {
     for (const peril of [1, 2, 3]) {
       expect(somnaraSequenceLength(2, peril, 1, "starry-night")).toBe(
         somnaraSequenceLength(2, peril, 4, "starry-night") - 1,
@@ -122,7 +122,7 @@ describe("Somnara's encounter", () => {
           : SOMNARA.sequence.seconds,
       );
       expect(SOMNARA.sequence.soloSeconds).toBe(13);
-      expect(SOMNARA.sequence.seconds).toBe(9);
+      expect(SOMNARA.sequence.seconds).toBe(10);
       const seq = sequence(a);
       expect(seq.every((r, i) => !i || r !== seq[i - 1])).toBe(true);
     }
@@ -532,6 +532,7 @@ describe("Somnara stand-ins and a full raid", () => {
 // battle tells the rig each frame instead of drawing it.
 const somnaraLooks = vi.hoisted(() => [] as any[]);
 vi.mock("../../apps/client/src/boss-snoozaku-rig", () => ({
+  snoozakuCastsShade: () => false,
   paintSnoozaku: (_g: unknown, look: unknown) => {
     somnaraLooks.push(look);
     return false;

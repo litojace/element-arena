@@ -571,7 +571,7 @@
             />
           </p>
           <h1 class="lines-cjk" id="hero-title">
-            属性を選んで。 <br />フレンドを出し抜け。
+            属性を選んで。 <br />フレンドに差をつけよう。
           </h1>
           <p class="lede" data-i18n="block">
             キャラ<span data-count="18">18</span>体、属性<span data-count="9"
@@ -1210,7 +1210,10 @@
                   </div>
                 </div>
                 <div class="champ-info">
-                  <p class="champ-el" id="champ-el"></p>
+                  <p class="champ-tags">
+                    <span class="champ-el" id="champ-el"></span>
+                    <span class="champ-range" id="champ-range"></span>
+                  </p>
                   <h3 class="champ-name" id="champ-name"></h3>
                   <p class="champ-role" id="champ-role"></p>
                   <p class="champ-desc" id="champ-desc"></p>
@@ -1271,10 +1274,10 @@
           <header class="head" data-n="02">
             <p class="eyebrow">遊び方</p>
             <h2 class="lines-cjk" id="play-title">
-              タイマンでも、チームでも、巨大ボスにも
+              1対1も、チーム戦も、巨大ボスも
             </h2>
             <p class="sub">
-              ぜんぶ「対戦」からスタート。ソロなら、人が少ないときはAIが入ってくれるよ。パーティーに切り替えれば仲間と一緒に。
+              ぜんぶ「対戦」からスタート。ソロなら、人が少ないときはボットが入ってくれるよ。パーティーに切り替えれば仲間と一緒に。
             </p>
           </header>
           <div class="ways">
@@ -1440,7 +1443,7 @@
                 <p class="count">2 v 2</p>
                 <h3 class="lines-cjk">2v2 チーム</h3>
                 <p>
-                  相棒と息を合わせよう：属性の組み合わせごとにボーナスがあって、スキルが速くなったり回復したり。2〜3人パーティーなら空きはAIが埋めるよ。ルームでパーティーを公開すれば誰でも参加できる。
+                  相棒と息を合わせよう：属性の組み合わせごとにボーナスがあって、スキルが速くなったり回復したり。2〜3人パーティーなら空きはボットが埋めるよ。部屋一覧にパーティーを出せば誰でも参加できる。
                 </p>
               </div>
             </div>
@@ -1550,7 +1553,7 @@
             >
               <p class="way-intro">
                 <span class="count">1〜4人</span>
-                どのボスにも攻略のカギが1つある。まずはCragmuffから：1回倒せばほかの6体が解放されて、コーデやオーラ、勝利ポーズが手に入るよ。
+                どのボスにも攻略のカギが1つある。まずはCragmuffから：1回倒せばほかの6体が解放されて、コーデやオーラ、勝利演出が手に入るよ。
               </p>
               <div class="raid-week">
                 <div class="raid-stage">
@@ -1579,7 +1582,7 @@
                           ../img/raids/grumblecrag-fight-1440.webp 1440w
                         "
                         sizes="(min-width: 1200px) 720px, (min-width: 600px) 62vw, 100vw"
-                        alt="Cragmuffのレイド：赤いリングの中でCragmuffが地面を叩きつけ、挑戦者たちがかわす"
+                        alt="Cragmuffのレイド：赤いリングの中でCragmuffが地面を叩き、挑戦者たちがかわす"
                         width="1440"
                         height="960"
                         loading="lazy"
@@ -1871,7 +1874,7 @@
                           ../img/raids/storm-twins-fight-1440.webp 1440w
                         "
                         sizes="(min-width: 1200px) 720px, (min-width: 600px) 62vw, 100vw"
-                        alt="Storm Twinsのレイド：Storm Twinsが挑戦者のまわりに電場を張る"
+                        alt="Storm Twinsのレイド：Storm Twinsが挑戦者のまわりに静電フィールドを張る"
                         width="1440"
                         height="960"
                         loading="lazy"
@@ -2074,7 +2077,7 @@
                     ../img/modes/spire-1440.webp 1440w
                   "
                   sizes="(min-width: 1180px) 650px, (min-width: 640px) 56vw, 100vw"
-                  alt="Spireのフロア：2人の挑戦者がフロアのエコーに必殺技をぶつける"
+                  alt="Spireの階：2人の挑戦者がその階のエコーに必殺技をぶつける"
                   width="1440"
                   height="810"
                   loading="lazy"
@@ -2100,7 +2103,7 @@
               hidden
             >
               <p class="way-intro">
-                試合の合間はみんなプラザでまったり。走り回って、手をふって、踊って、フレンドとハイタッチ。誰かをタップすればフレンド追加やパーティーに招待もできるよ。昼と夜はあなたの時計どおり。
+                試合の合間はみんなプラザでまったり。走り回って、手をふって、踊って、フレンドとハイタッチ。誰かをタップすればフレンド追加やパーティーに招待もできるよ。昼と夜は、あなたのいる所の時刻に合わせて変わるよ。
               </p>
               <div class="plaza-show">
                 <div class="plaza-stage">
@@ -2201,7 +2204,7 @@
                           ../img/plaza/photo-1600.webp 1600w
                         "
                         sizes="(min-width: 900px) 760px, 100vw"
-                        alt="フォトスポットのチェキ：BlazeとRinとKai、アルバムに保存する準備OK"
+                        alt="フォトスポットのポラロイド：BlazeとRinとKai、アルバムに保存する準備OK"
                         width="1280"
                         height="853"
                         loading="lazy"
@@ -2804,7 +2807,7 @@
                       poster="../img/skins/voltkit-sky-pirates.webp"
                       width="720"
                       height="720"
-                      aria-label="ゲームの試着室で、勝利演出を見せる嵐の私掠船長"
+                      aria-label="ゲームの試着室で、勝利演出を見せる嵐の海賊船長"
                     >
                       <source
                         src="../media/skins/voltkit-sky-pirates.mp4"
@@ -2839,7 +2842,7 @@
                   </div>
                   <div class="spot-tx">
                     <p class="spot-r">レジェンド · 空賊</p>
-                    <h3 class="lines-cjk">嵐の私掠船長</h3>
+                    <h3 class="lines-cjk">嵐の海賊船長</h3>
                     <p class="spot-k">Voltkitのスキン</p>
                     <p class="spot-d">
                       空賊船長の三角帽とコート、専用エフェクト、錨を下ろす登場とお宝の勝利演出
@@ -3108,7 +3111,7 @@
                     loading="lazy"
                     decoding="async"
                   />
-                  <span>嵐の私掠船長</span>
+                  <span>嵐の海賊船長</span>
                 </button>
                 <button
                   type="button"
@@ -3238,7 +3241,7 @@
                       ベトナムの伝統を背負った衣装に物語の小道具、光る刺しゅう、銅鼓の登場とランタンの勝利演出
                     </p>
                     <p class="spot-note">
-                      ベトナムの伝統を愛をこめて：全キャラに1体ずつ、18体それぞれに物語があるよ。
+                      ベトナムの伝統を、愛をこめて形に。全キャラに1体ずつ、18体それぞれに物語があるよ。
                     </p>
                     <a
                       class="btn btn-play spot-go"
@@ -3305,7 +3308,7 @@
                       物語の小道具を持った和の装いフルセットの姿、光るちょうちんと刺しゅう、ちょうちんの輪の登場と花火の勝利演出
                     </p>
                     <p class="spot-note">
-                      日本の伝統を愛をこめて：全キャラに1体ずつ、18体それぞれに物語があるよ。
+                      日本の伝統を、愛をこめて形に。全キャラに1体ずつ、18体それぞれに物語があるよ。
                     </p>
                     <a
                       class="btn btn-play spot-go"
@@ -3372,7 +3375,7 @@
                       物語の小道具を持った韓服姿、光るノリゲやちょうちん、ポジャギの登場とサンモのリボンの勝利演出
                     </p>
                     <p class="spot-note">
-                      韓国の伝統を愛をこめて：全キャラに1体ずつ、18体それぞれに物語があるよ。
+                      韓国の伝統を、愛をこめて形に。全キャラに1体ずつ、18体それぞれに物語があるよ。
                     </p>
                     <a
                       class="btn btn-play spot-go"
@@ -3439,7 +3442,7 @@
                       物語の小道具を持った中華の装いフルセットの姿、光る中国結びやちょうちん、切り絵の登場と絹の龍の勝利演出
                     </p>
                     <p class="spot-note">
-                      中国の伝統を愛をこめて：全キャラに1体ずつ、18体それぞれに物語があるよ。
+                      中国の伝統を、愛をこめて形に。全キャラに1体ずつ、18体それぞれに物語があるよ。
                     </p>
                     <a
                       class="btn btn-play spot-go"
@@ -3506,7 +3509,7 @@
                       物語の小道具を持ったメキシコの装いフルセットの姿、光る刺しゅうとパペル・ピカド、マリーゴールドの登場とパペル・ピカドの勝利演出
                     </p>
                     <p class="spot-note">
-                      メキシコの伝統を愛をこめて：全キャラに1体ずつ、18体それぞれに物語があるよ。
+                      メキシコの伝統を、愛をこめて形に。全キャラに1体ずつ、18体それぞれに物語があるよ。
                     </p>
                     <a
                       class="btn btn-play spot-go"
@@ -3633,7 +3636,7 @@
                   小さな相棒が、バトルにもプラザにもついてくるよ。エモートに混ざって、自分のチームがラウンドを取ると踊りだす。3種類に着せ替え63種、どれも1日無料でお試しできる。ミシックの見た目なら専用の登場演出、オーラ、必殺ムーブつき。
                 </p>
                 <p class="extra-note">
-                  ペットの能力はAI戦、ボス、Spireで発動。AIも同じ種類のペットを連れてくるよ。対人戦ではペットはいっしょにいるだけ。
+                  ペットのパワーはボット戦、ボス、Spireで発動。ボットも同じ種類のペットを連れてくるよ。対人戦ではペットはいっしょにいるだけ。
                 </p>
               </div>
               <div class="plaza-show pet-show">
@@ -3670,7 +3673,7 @@
                     <figcaption>
                       <b>Sproutling</b
                       ><span
-                        >鼻歌で体力を回復してくれる芽の精。能力：いやし。</span
+                        >鼻歌で体力を回復してくれる芽の精。パワー：いやし。</span
                       >
                     </figcaption>
                   </figure>
@@ -3707,7 +3710,7 @@
                     <figcaption>
                       <b>Quillpup</b
                       ><span
-                        >あなたのかわりにやり返してくれるトゲトゲの子犬。能力：トゲ。</span
+                        >あなたのかわりにやり返してくれるトゲトゲの子犬。パワー：トゲ。</span
                       >
                     </figcaption>
                   </figure>
@@ -3744,7 +3747,7 @@
                     <figcaption>
                       <b>Shellkin</b
                       ><span
-                        >大きな一撃を甲羅で受け止める小さなカメ。能力：ガード。</span
+                        >大きな一撃を甲羅で受け止める小さなカメ。パワー：ガード。</span
                       >
                     </figcaption>
                   </figure>
@@ -3823,7 +3826,7 @@
               <div class="extra-tx">
                 <h3 class="lines-cjk">自分だけのアジト</h3>
                 <p>
-                  ロビーでまったりする部屋を選ぼう。アジトは8つ：無料が3つ、レベルアップで解放が2つ、ショップにさらに3つ。パーティーはリーダーのアジトに集まるよ。
+                  ロビーでまったりする部屋を選ぼう。アジトは8つ：無料が3つ、レベルアップで解放が3つ、ショップにさらに2つ。パーティーはリーダーのアジトに集まるよ。
                 </p>
               </div>
               <div class="plaza-show den-show">
@@ -4028,7 +4031,7 @@
                       />
                     </picture>
                     <figcaption>
-                      <b>雪のログハウス</b><span>ショップ</span>
+                      <b>雪のログハウス</b><span>レベル15で解放</span>
                     </figcaption>
                   </figure>
                   <figure
@@ -4475,7 +4478,7 @@
     <script src="../to-top.js" defer></script>
     <script type="application/json" id="site-lines">
       {
-        "Play motion": "動きを再生",
+        "Play motion": "動きを再開",
         "Pause motion": "動きを止める",
         "Burns": "やけど",
         "Paralyzes": "マヒ",
@@ -4496,23 +4499,20 @@
         "Common": "コモン",
         "casting its ultimate at Stage III": "ステージIIIの必殺技を放つ",
         "playing its victory": "勝利演出を見せる",
-        "Close": "閉じる",
-        "Mid": "中距離",
-        "Long": "遠距離",
         "Basic": "通常",
         "Skill {n}": "スキル{n}",
         "Ultimate": "必殺技",
         "{n} damage": "{n}ダメージ",
         "every {n}s": "{n}秒ごと",
         "{n}s cooldown": "クールダウン{n}秒",
-        "Charges from the ultimate meter": "必殺技ゲージでチャージ",
+        "Charges from the ultimate meter": "必殺技ゲージがたまると使える",
         "{name} in {skin}, {plays}": "{skin}の{name}、{plays}",
         "in the game's fitting room": "ゲームの試着室で",
         "{name}, the Classic look, playing its entrance and then its victory": "クラシックな見た目の{name}、登場演出から勝利演出まで",
         "Classic": "クラシック",
         "Health": "体力",
         "Speed": "スピード",
-        "Reach": "範囲",
+        "Basic DPS": "通常DPS",
         "Passive: {text}": "パッシブ：{text}",
         "Ult": "必殺",
         "Showing {shown} of {total} skins · see them all in the Shop": "スキン{total}個中{shown}個を表示中 · 全部はショップで見てね"

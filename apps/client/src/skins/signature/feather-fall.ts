@@ -67,7 +67,7 @@ const PLUMES: Plume[] = Array.from({ length: SIDE * 2 }, (_, i) => {
     seed = i + 1;
   return {
     way,
-    lift: mix(0.6, -0.04, k / (SIDE - 1)),
+    lift: mix(0.66, 0, k / (SIDE - 1)),
     long: [90, 102, 112, 118, 115, 104][k],
     loose: 0.95 + (SIDE - 1 - k) * 0.075 + (way > 0 ? 0.04 : 0),
     land: {
@@ -80,15 +80,58 @@ const PLUMES: Plume[] = Array.from({ length: SIDE * 2 }, (_, i) => {
 });
 const FALL = 0.95;
 
-/** Half as wide as it is `k` of the way along: a slim stem, a broad end. */
-const breadth = (k: number) =>
-  (0.2 + 0.8 * smoothstep(0.42, 0.78, k)) *
-  Math.sqrt(Math.max(0, 1 - Math.max(0, (k - 0.78) / 0.22) ** 2)) *
-  Math.min(1, 0.3 + k * 5);
+/** The bare quill at its foot, before the vane. */
+const QUILL = 0.2;
+/** Half as wide as its vane is `k` of the way along: slim, none at the quill. */
+const vane = (k: number) => Math.sin(Math.PI * span(k, QUILL, 1) ** 1.35);
+
+/** Where the vane has split, as worn feathers do: each side its own places. */
+const SPLITS = [
+  [0.42, 0.63, 0.86],
+  [0.5, 0.74],
+];
+/** How deep the edge dips at `k`: a narrow slit, its lower lip the longer. */
+const split = (side: number, k: number) =>
+  1 -
+  0.5 *
+    Math.max(
+      0,
+      ...SPLITS[side].filter((c) => k < c).map((c) => 1 - (c - k) / 0.035),
+    );
+
+/**
+ * The feather's measurements all along it, taken once: every feather has the
+ * same line, and a frame reads it at some three thousand places. Where the
+ * line is, which way is up from it, and how wide the vane is on each side.
+ */
+const STEPS = 400;
+const SHAPE = Array.from({ length: STEPS + 1 }, (_, i) => {
+  const k = i / STEPS,
+    p = curveAt(LINE, k),
+    a = curveAt(LINE, Math.max(0, k - 0.02)),
+    b = curveAt(LINE, Math.min(1, k + 0.02)),
+    l = Math.hypot(b.x - a.x, b.y - a.y);
+  return {
+    x: p.x,
+    y: p.y,
+    upX: (b.y - a.y) / l,
+    upY: (a.x - b.x) / l,
+    vane: vane(k),
+    worn: [split(0, k), split(1, k)],
+  };
+});
+
+/** Its colours from the quill's foot to the tip: ember, flame, gold. */
+const ALONG: [from: number, shade: number, lit: number][] = [
+  [0, FIRE.root, FIRE.base],
+  [0.44, 0xd4401d, 0xf97a28],
+  [0.62, 0xee6a22, FIRE.lit],
+  [0.8, FIRE.lit, 0xffc04a],
+];
 
 /**
  * One feather, its line's points put on the screen by `at`: `long` and half
- * `wide`, its stem burnt away as far as `from`.
+ * `wide`, its quill burnt away as far as `from`.
  */
 function plume(
   g: G,
@@ -99,57 +142,62 @@ function plume(
   t: number,
   plain: boolean,
 ) {
-  const n = plain ? 11 : 17,
-    cut = Array.from({ length: n + 1 }, (_, i) => {
-      const k = mix(from, 1, i / n),
-        p = curveAt(LINE, k),
-        q = curveAt(LINE, k + 0.02),
-        b = curveAt(LINE, k - 0.02),
-        l = Math.hypot(q.x - b.x, q.y - b.y) || 1,
-        // Its barbs: every other point stands out, swept to the tip.
-        barb = i % 2 && k > 0.1 && k < 0.95 ? 1.28 : 0.92;
-      return {
-        k,
-        p,
-        nx: (q.y - b.y) / l,
-        ny: -(q.x - b.x) / l,
-        w: (breadth(k) * barb * wide) / long,
-      };
-    }),
-    edge = (w: number, start = 0, end = 1) =>
-      cut
-        .filter((c) => c.k >= start && c.k <= end)
-        .map((c) =>
-          at({
-            x: (c.p.x + c.nx * c.w * w) * long,
-            y: (c.p.y + c.ny * c.w * w) * long,
-          }),
-        ),
-    strip = (up: number, down: number, start = 0, end = 1) => [
+  const n = plain ? 14 : 30,
+    /** A point `off` the quill (−1 to 1 is edge to edge), `k` along it. */
+    across = (k: number, off: number) => {
+      const p = SHAPE[Math.round(Math.min(1, k) * STEPS)],
+        // The vane starts further up once the fire has eaten its foot.
+        left = from > 0 ? smoothstep(from + 0.03, from + 0.27, k) : 1,
+        w =
+          off *
+          (0.13 + 0.87 * p.vane * left) *
+          wide *
+          (plain ? 1 : p.worn[off > 0 ? 0 : 1]);
+      return at({ x: p.x * long + p.upX * w, y: p.y * long + p.upY * w });
+    },
+    edge = (off: number, start: number, end: number) => {
+      const m = Math.max(3, Math.ceil(n * (end - start)));
+      return Array.from({ length: m + 1 }, (_, i) =>
+        across(mix(start, end, i / m), off),
+      );
+    },
+    strip = (up: number, down: number, start: number, end: number) => [
       ...edge(up, start, end),
       ...edge(down, start, end).reverse(),
     ];
-  solidShape(g, strip(1, -1), FIRE.base, INK, 1.7 * u, a);
-  if (from < 0.34)
-    g.fillStyle(FIRE.root, a).fillPoints(strip(1, -1, 0, 0.4), true);
-  // The side turned to the light, above its quill.
-  g.fillStyle(FIRE.lit, a).fillPoints(strip(0.92, 0.1, 0.3), true);
-  g.lineStyle(1.5 * u, FIRE.gold, a).strokePoints(edge(0, 0, 0.72));
-  // The eye, a small flame of its own, breathing.
+  solidShape(g, strip(1, -1, from, 1), FIRE.root, INK, 1.25 * u, a);
+  // The half above the quill catches the light, the half below is in shade.
+  ALONG.forEach(([start, shade, lit], i) => {
+    const s0 = Math.max(from, start),
+      s1 = ALONG[i + 1]?.[0] ?? 0.985;
+    if (s0 >= s1) return;
+    g.fillStyle(shade, a).fillPoints(strip(0.94, -0.94, s0, s1), true);
+    g.fillStyle(lit, a).fillPoints(strip(0.9, 0.06, s0, s1), true);
+  });
+  if (!plain) {
+    // Its barbs, swept from the quill toward the tip.
+    g.lineStyle(0.7 * u, FIRE.eye, 0.5 * a);
+    for (let k = Math.max(from, QUILL) + 0.08; k < 0.9; k += 0.055)
+      for (const off of [0.86, -0.86])
+        g.strokePoints([across(k, 0), across(k + 0.055, off)]);
+  }
+  g.lineStyle(1.4 * u, FIRE.gold, a).strokePoints(edge(0, from, 0.9));
+  // The eye near its tip, a small flame of its own, breathing.
   const glow = 0.94 + 0.06 * Math.sin(t * 6 + long),
+    m = plain ? 10 : 16,
     drop = (r: number) =>
-      Array.from({ length: plain ? 9 : 13 }, (_, i) => {
-        const b = (i / (plain ? 9 : 13)) * TAU,
-          point = 1 + 0.55 * Math.max(0, Math.cos(b)) ** 4;
+      Array.from({ length: m }, (_, i) => {
+        const b = (i / m) * TAU,
+          point = 1 + 0.9 * Math.max(0, Math.cos(b)) ** 3;
         return at({
           x: EYE_AT.x * long + Math.cos(b) * r * point * glow,
-          y: EYE_AT.y * long + Math.sin(b) * r * 0.74 - Math.cos(b) * r * 0.2,
+          y: EYE_AT.y * long + Math.sin(b) * r * 0.62 - Math.cos(b) * r * 0.32,
         });
       });
   for (const [r, tone] of [
-    [0.86, FIRE.eye],
-    [0.62, FIRE.gold],
-    [0.32, FIRE.core],
+    [0.68, FIRE.eye],
+    [0.52, FIRE.gold],
+    [0.3, FIRE.core],
   ])
     g.fillStyle(tone, a).fillPoints(drop(wide * r), true);
 }
@@ -215,7 +263,7 @@ function train(g: G, s: Stage, t: number, flat: number, plain: boolean) {
     plume(
       g,
       at,
-      { long: p.long, wide: 13 * (1 - 0.75 * burn), from: p.from },
+      { long: p.long, wide: 9.5 * (1 - 0.75 * burn), from: p.from },
       s.u,
       a,
       t,

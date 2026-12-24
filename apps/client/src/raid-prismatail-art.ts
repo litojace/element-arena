@@ -1,4 +1,4 @@
-import { paintPrismell } from "./boss-prismell-rig";
+import { paintPrismell, prismellCastsShade } from "./boss-prismell-rig";
 import { bossSkillsOf } from "./boss-skills/switch";
 import { notePrismell } from "./prismell-attack-fx";
 import { paintBossAura } from "./boss-spell-art";
@@ -10,6 +10,7 @@ import {
   PRISM_COLORS,
   type RaidWarning,
 } from "../../../packages/shared/src/raid";
+import { GLARE_LATE } from "../../../packages/shared/src/raid-prismatail";
 import { RaidBossMotion, type RaidBossCue } from "./raid-boss-motion";
 import { paintAtriumRig } from "./raid-prismatail-atrium-rig";
 import { drawAscendantPrismellWarning } from "./ascendant-prismell-art";
@@ -144,7 +145,7 @@ export function drawPrismatailWarning(
 function drawGlareEye(g: G, w: RaidWarning, progress: number, time: number) {
   const x = w.x,
     y = w.y - 250 >= 70 ? w.y - 250 : w.y + 115;
-  const late = progress > 0.66;
+  const late = progress > GLARE_LATE;
   const pulse = late ? 0.5 + 0.5 * Math.sin(time * 22) : 0;
   const W = 150,
     open = 0.3 + 0.7 * progress,
@@ -247,7 +248,8 @@ export function drawPrismatail(
       (w.startedAt ?? w.at - 1.5) <= state.time,
   );
   const cast = life.action.casts[life.action.casts.length - 1];
-  g.fillStyle(0x101a2d, 0.32).fillEllipse(boss.x, boss.y + 6, 172, 40);
+  if (!prismellCastsShade())
+    g.fillStyle(0x101a2d, 0.32).fillEllipse(boss.x, boss.y + 6, 172, 40);
   const at = paintPrismell(g, {
     x: boss.x,
     y: boss.y,

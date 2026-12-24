@@ -1,4 +1,4 @@
-import { paintCragmuff } from "./boss-cragmuff-rig";
+import { cragmuffCastsShade, paintCragmuff } from "./boss-cragmuff-rig";
 import { paintAscendantAura, paintBossAura } from "./boss-spell-art";
 import { groundHeight } from "../../../packages/shared/src/world-art";
 import { bossLife } from "./raid-boss-life";
@@ -61,8 +61,10 @@ export function drawRaidBoss(
   };
 
   // Shadow and dust stay on the floor as the torso and fists rise.
-  g.fillStyle(0x030a18, 0.35).fillEllipse(boss.x, boss.y + 51, 202, 61);
-  g.fillStyle(0x030a18, 0.25).fillEllipse(boss.x, boss.y + 51, 146, 39);
+  if (!cragmuffCastsShade()) {
+    g.fillStyle(0x030a18, 0.35).fillEllipse(boss.x, boss.y + 51, 202, 61);
+    g.fillStyle(0x030a18, 0.25).fillEllipse(boss.x, boss.y + 51, 146, 39);
+  }
   // Low-opacity floor effects never obscure the red damage boundary.
   const impact = pose.impact;
   if ((impact > 0 || pose.crash > 0) && !reduced) {
@@ -93,6 +95,8 @@ export function drawRaidBoss(
   const motion = reduced ? 0 : 1;
   const recoil = Math.sin(pose.hurt * Math.PI * 3) * pose.hurt * 6 * motion;
   const core = paintCragmuff(g, {
+    // Both ovals in one, for a design that casts its own.
+    shade: { y: 51, w: 202, h: 61, alpha: 0.33 },
     x: boss.x + recoil + Math.sin(pose.time * 17) * pose.crash * 5 * motion,
     y: boss.y,
     angle: life.angle,
@@ -126,7 +130,10 @@ export function drawRaidBoss(
   if (ascendant && core && !pose.dead)
     paintAscendantAura(g, boss.x, boss.y, core, pose.time, r.phase, reduced);
   // The cast aura every boss gathers around its core.
-  if (core && !pose.dead) paintBossAura(g, "grumblecrag", core.x, core.y, life);
+  if (core && !pose.dead) {
+    const { x, y } = core.shine ?? core;
+    paintBossAura(g, "grumblecrag", x, y, life, 1, false, !!core.shine);
+  }
   for (const f of pose.fragments) {
     const fx = f.x + f.vx * f.age,
       fy = f.y + f.vy * f.age + 160 * f.age * f.age;

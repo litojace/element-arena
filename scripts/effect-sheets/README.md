@@ -29,6 +29,29 @@ python3 scripts/effect-sheets/sheet.py /tmp/close /tmp/entrances-close.webp \
 - Options: `ONLY=<id,id>`, `COURT=<arena id>`, `GRAPHICS=low|medium|high`,
   `MOTION=reduced`, `WORKERS` (default 3).
 
+## Auras
+
+```bash
+# The auras worn in a match, in the Lobby, the Shop and the Plaza, and on a card.
+# An earned one has no place in the Shop: SHOTS=card shows its card.
+ONLY=candy-aura,rune-aura COURT=neon-rooftop OUT=/tmp/new $RUN auras.spec
+MOMENTS=0,3,6 ONLY=rune-aura OUT=/tmp/turn $RUN auras.spec # seconds; a whole turn takes 9
+SHOTS=lobby,shop,wardrobe,plaza WIDTH=667 HEIGHT=375 OUT=/tmp/menus $RUN auras.spec
+SHOTS=plaza ALONE=1 OUT=/tmp/plaza $RUN auras.spec # one aura at a time, all on CHAMPION
+# On other fighters and their skins, from the front, the side and the back.
+SHOTS=wearers WEARERS=wombolder,glacelle:<collection> OUT=/tmp/worn $RUN auras.spec
+# Three times as large, on every floor, as a silhouette, on Low and still.
+OUT=/tmp/bench $RUN aura-bench.spec
+# ms a frame that six of one add, against main served at OLD_URL.
+OLD_URL=http://localhost:4180 $RUN aura-cost.spec --workers=1
+
+python3 scripts/effect-sheets/compare.py /tmp/auras.webp \
+  --part "Before=/tmp/old" --part "After=/tmp/new" --labels /tmp/labels.json
+```
+
+`aura-cost.spec.ts` needs the machine to itself. `GRAPHICS=low` measures Low.
+What a good aura is: [docs/shop-auras.md](../../docs/shop-auras.md).
+
 ## Clips
 
 `clips.spec.ts` films one effect frame by frame, and `clip.py` puts two films
@@ -46,7 +69,8 @@ python3 scripts/effect-sheets/clip.py /tmp/flare.mp4 \
   --part "Dark court=/tmp/old,/tmp/new" --slow /tmp/old,/tmp/new
 ```
 
-`PIECE` is `entrance:<id>`, `victory:<id>` or `ultimate:<champion>`. `PRIME=<slot>`
+`PIECE` is `entrance:<id>`, `victory:<id>`, `ultimate:<champion>` or
+`aura:<id>` (one wearer stands, one walks; nine seconds are a whole turn). `PRIME=<slot>`
 casts a skill just before the ultimate (Lumoth's Kindle is 2),
 `BESIDE="300,0;-300,0"` seats others wearing the same piece, and `AT="x,y"`
 puts the first one there, a court's edge for example. `MORE='[{"id":"b",…}]'`

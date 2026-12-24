@@ -1,5 +1,6 @@
 import type Phaser from "phaser";
 import type { CharacterId } from "@arena/shared";
+import { BLADE_LENGTH, crescentBlade } from "./crescent-blade";
 import { fxGroundY, groundFlat, groundRing } from "./fx-ground";
 import {
   ELEMENT_LIGHT,
@@ -9,7 +10,7 @@ import {
   type StrikeKind,
 } from "./goldmend-look";
 import { ringSize, type RingSink } from "./ring-bake";
-import { SEAL_ACROSS, SEAL_BELOW_HEAD_TOP } from "./seal-place";
+import { sealAcross, SEAL_BELOW_HEAD_TOP } from "./seal-place";
 import type { FxContext } from "./skin-fx";
 import { span } from "./fx-timing";
 
@@ -17,7 +18,7 @@ import { span } from "./fx-timing";
  * The Goldmend Mythicals' effects (proposal, draft 4), drawn like the Void
  * Knights' (skin-fx.ts): on the rig's two Graphics layers (`g` in front,
  * `under` behind the fighter), never over the face, particles only within
- * the ambient budget (`ctx.ambient`: one or two fighters, none on Low). The
+ * the ambient budget (`ctx.ambient`: one or two fighters, only you on Low). The
  * core of every moment draws on every level, the particles only where the
  * budget allows (the skills' `fx.essential` / `fx.lavish` split, in the
  * rig's terms). One bold idea a moment (the lead's review, 12 Dec): thick,
@@ -180,7 +181,7 @@ const haloReach = (sc: number, scale = 1) =>
 export function haloCentre(ctx: FxContext, scale = 1) {
   const reach = haloReach(ctx.sc, scale);
   return {
-    x: ctx.headX - Math.cos(ctx.angle) * SEAL_ACROSS * ctx.sc,
+    x: ctx.headX - Math.cos(ctx.angle) * sealAcross(ctx) * ctx.sc,
     y: Math.min(
       ctx.headY + SEAL_BELOW_HEAD_TOP * ctx.sc,
       fxGroundY(ctx) - reach,
@@ -825,17 +826,16 @@ function ultimate(
       const sweep = ease(span(k, 0.05, 0.6));
       const a = -Math.PI / 2 + sweep * Math.PI * 2;
       const fade = 1 - span(k, 0.6, 1);
-      for (let j = 0; j < 7; j++) {
-        const aj = a - j * 0.16;
-        if (aj < -Math.PI / 2) break;
-        const p = onGround(ctx, aj, R),
-          q = onGround(ctx, aj, R * 0.7);
-        const layer = p.front ? ctx.g : ctx.under;
-        layer
-          .lineStyle((9 - j) * sc, j ? color : hot, (1 - j / 7) * fade)
-          .lineBetween(q.x, q.y, p.x, p.y);
-      }
+      // The ring first: the blade runs along it, over it.
       fadingRing(ctx, R * 2, color, 0.8 * bump(k, 0.05, 1), 4 * sc);
+      // It grows out of the point it starts from, then sweeps whole.
+      const length = Math.min(BLADE_LENGTH, sweep * Math.PI * 2);
+      for (const piece of crescentBlade(a, length, R, (angle, r) =>
+        onGround(ctx, angle, r),
+      ))
+        (piece.front ? ctx.g : ctx.under)
+          .fillStyle(piece.core ? hot : color, piece.alpha * fade)
+          .fillPoints(piece.points, true);
       const e = bump(k, 0.1, 0.9);
       if (e > 0) {
         const cy = ctx.y - 38 * sc;

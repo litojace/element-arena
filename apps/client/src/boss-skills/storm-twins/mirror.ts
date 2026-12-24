@@ -1,12 +1,11 @@
 // Mirror Charge (Ascendant): copper hoops hold each twin's charge, one for
 // each hit it still needs. A hit knocks one off; those left at the end burst
 // (overload.ts).
-import type { StormMirror } from "../../../../../packages/shared/src/raid";
 import {
   mirrorSign,
-  RAIDER_SIGN,
-  TWIN_BADGE,
-} from "../../ascendant-storm-twins-art";
+  type StormMirror,
+} from "../../../../../packages/shared/src/raid-storm-twins";
+import { RAIDER_SIGN, TWIN_BADGE } from "../../ascendant-storm-twins-art";
 import { clamp, easeOut, hash, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import type { Gone, Thing } from "../kit/vanished";

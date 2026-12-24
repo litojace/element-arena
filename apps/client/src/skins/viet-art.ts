@@ -34,7 +34,7 @@ export const VIET_ART: Record<string, SkinArt> = Object.fromEntries(
       ...(id === "duskveil" ? { heldOff: true } : {}),
       // Astrabun's mallet becomes a rabbit lantern on a bamboo rod.
       ...(id === "astrabun"
-        ? { weapon: { handle: "#3f8a4f", head: "#e8322a" } }
+        ? { weapon: { handle: "#3f8a4f", head: "#e8322a", covered: "all" } }
         : {}),
     } satisfies SkinArt,
   ]),

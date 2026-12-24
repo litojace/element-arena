@@ -12,6 +12,7 @@ import {
   type Pt,
   type Stage,
 } from "./shapes";
+import { faded } from "./pens";
 
 /**
  * Flurry: a whirl of snow stands round the fighter, wide at the top: its far
@@ -59,10 +60,17 @@ function column(g: G, s: Stage, t: number, tall: number, plain: boolean) {
         x: swayAt(1, t) + Math.cos(a) * (wideAt(1) * girth + 1),
         y: 3 - (112 + Math.sin(a) * (15 + puff)) * tall,
       });
-    });
+    }),
+    // Round underneath, as a thing that turns is.
+    under = [0.75, 0.5, 0.25].map((k) =>
+      s.at({
+        x: Math.cos(Math.PI * (1 - k)) * wideAt(0) * girth,
+        y: 3 + 7 * Math.sin(Math.PI * k),
+      }),
+    );
   solidShape(
     g,
-    [...side(-1), ...crown.slice(1, -1), ...side(1).reverse()],
+    [...side(-1), ...crown.slice(1, -1), ...side(1).reverse(), ...under],
     SNOW.shade,
     SNOW.ink,
     1.6 * s.u,
@@ -193,55 +201,68 @@ function flakes(g: G, s: Stage, t: number, plain: boolean) {
   }
 }
 
-/** The drift: a soft heap behind the fighter, a low lip over the feet. */
-function drift(g: G, s: Stage, k: number, near: boolean, plain: boolean) {
+/**
+ * The drift: snow heaped round the feet in soft lumps. `near` is its front,
+ * which lies over the feet; both share one foot on the floor, so it is one
+ * heap and not a lid on a dish.
+ */
+function drift(canvas: G, s: Stage, k: number, near: boolean, plain: boolean) {
   if (k <= 0.02) return;
-  const n = plain ? 16 : 28,
-    wide = (near ? 70 : 82) * Math.sqrt(k),
+  const n = plain ? 22 : 40,
+    // It melts flat and thin where it lies, not down to a crumb.
+    g = faded(canvas, smoothstep(0, 0.45, k)),
+    wide = 80 * mix(0.72, 1, k),
     round = (v: number) => Math.sqrt(Math.max(0, 1 - v * v)),
-    lumps = (v: number) =>
-      0.88 + 0.1 * Math.sin(v * 6 + 2) + 0.06 * Math.sin(v * 13),
-    top = (v: number) =>
-      near
-        ? 9 - 6 * k * round(v) * lumps(v)
-        : 3 - 31 * k * round(v) ** 1.5 * lumps(v),
-    // Its foot is round, as it lies on the floor.
-    low = (v: number) =>
-      (near ? 9 : 3) + (near ? 12 : 13) * Math.sqrt(k) * round(v),
+    // Rounded lumps with dips between, none like the next.
+    lumps = (v: number, often: number, from: number) =>
+      Math.abs(Math.sin(v * often + from)) ** 0.7,
+    back = (v: number) =>
+      5 - 34 * k * round(v) * (0.58 + 0.42 * lumps(v, 3.7, 0.9)),
+    brow = (v: number) =>
+      6 - 12 * k * round(v) * (0.35 + 0.65 * lumps(v, 5.3, 2.3)),
+    foot = (v: number) =>
+      6 + 13 * Math.sqrt(k) * round(v) * (0.8 + 0.2 * lumps(v, 6.1, 0.4)),
+    // Light thins out toward the right.
+    fades = (v: number) => 1 - smoothstep(-0.1, 0.6, v),
     line = (at: (v: number) => number, from = -1, to = 1) =>
       Array.from({ length: n + 1 }, (_, i) => {
         // Closer together at the ends, where it curves most.
         const v = Math.max(from, Math.min(to, -Math.cos((i / n) * Math.PI)));
         return s.at({ x: v * wide, y: at(v) });
-      });
-  solidShape(
-    g,
-    [...line(top), ...line(low).reverse()],
-    SNOW.base,
-    SNOW.ink,
-    1.6 * s.u,
-  );
-  // Light along its shoulder, shade under its right side.
+      }),
+    band = (
+      a: (v: number) => number,
+      b: (v: number) => number,
+      from = -1,
+      to = 1,
+    ) => [...line(a, from, to), ...line(b, from, to).reverse()];
+  if (!near) {
+    solidShape(g, band(back, foot), SNOW.base, SNOW.ink, 1.6 * s.u);
+    // Light along its shoulder; its right side falls into shade.
+    g.fillStyle(SNOW.lit).fillPoints(
+      band(back, (v) => back(v) + 9 * round(v) * fades(v), -0.95, 0.6),
+      true,
+    );
+    g.fillStyle(SNOW.shade).fillPoints(
+      band((v) => mix(foot(v), back(v), 0.75 * v), foot, 0, 0.98),
+      true,
+    );
+    return;
+  }
+  // The front has no outline on top, only its foot: it goes on into the back.
+  g.lineStyle(3.2 * s.u, SNOW.ink).strokePoints(line(foot), false, false);
+  g.fillStyle(SNOW.base).fillPoints(band(brow, foot), true);
   g.fillStyle(SNOW.lit).fillPoints(
-    [
-      ...line(top, -0.94, 0.5),
-      ...line(
-        (v) => mix(top(v), low(v), 0.42 * (1 - Math.max(0, v))),
-        -0.94,
-        0.5,
-      ).reverse(),
-    ],
+    band(brow, (v) => mix(brow(v), foot(v), 0.45 * fades(v)), -0.96, 0.6),
     true,
   );
   g.fillStyle(SNOW.shade).fillPoints(
-    [
-      ...line(
-        (v) => mix(low(v), top(v), 0.42 * Math.max(0, v + 0.35)),
-        -0.35,
-        1,
-      ),
-      ...line(low, -0.35, 1).reverse(),
-    ],
+    band(
+      (v) => mix(foot(v), brow(v), Math.max(0, 0.3 + 0.35 * v)),
+      foot,
+      -0.86,
+      0.98,
+    ),
     true,
   );
 }

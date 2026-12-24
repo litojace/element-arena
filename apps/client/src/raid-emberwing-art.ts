@@ -1,5 +1,5 @@
+import { lumiwickCastsShade, paintLumiwick } from "./boss-lumiwick-rig";
 import { bossSkillsOf } from "./boss-skills/switch";
-import { paintLumiwick } from "./boss-lumiwick-rig";
 import { noteLumiwick } from "./lumiwick-attack-fx";
 import { paintSkyTerrace } from "./raid-emberwing-terrace-rig";
 import { bossLife } from "./raid-boss-life";
@@ -213,12 +213,19 @@ export function drawEmberwing(
     (exposed && !r.permanentGround && t - c.groundedAt < DAZE) ||
     r.staggerUntil > state.time;
   // its shadow on the floor: smaller and fainter the higher it floats
-  g.fillStyle(0x10192a, 0.3 - c.flight * 0.08).fillEllipse(
-    boss.x,
-    boss.y + 4,
-    150 - c.flight * 30,
-    40 - c.flight * 8,
-  );
+  const shade = {
+    y: 4,
+    w: 150 - c.flight * 30,
+    h: 40 - c.flight * 8,
+    alpha: 0.3 - c.flight * 0.08,
+  };
+  if (!lumiwickCastsShade())
+    g.fillStyle(0x10192a, shade.alpha).fillEllipse(
+      boss.x,
+      boss.y + shade.y,
+      shade.w,
+      shade.h,
+    );
   // the attack being wound up (its warning) and the last one cast
   const wind = r.warnings.find(
     (w) =>
@@ -231,6 +238,7 @@ export function drawEmberwing(
   );
   const cast = life.action.casts[life.action.casts.length - 1];
   const drawn = paintLumiwick(g, {
+    shade,
     x: boss.x,
     y: boss.y,
     // it turns to where it floats, and to its attack's aim
@@ -258,6 +266,10 @@ export function drawEmberwing(
     noteLumiwick(g.scene, {
       hem: { x: boss.x + drawn.hem.x, y: boss.y + drawn.hem.y },
       eyes: drawn.eyes.map((e) => ({ x: boss.x + e.x, y: boss.y + e.y })),
+      gaze: drawn.gaze && {
+        x: boss.x + drawn.gaze.x,
+        y: boss.y + drawn.gaze.y,
+      },
       flame: drawn.flame,
       lit: drawn.lit,
     });

@@ -76,6 +76,9 @@ Recordings are CC0, as close to life as can be found, each with its page,
 author and licence in the credits. Use a cue another chapter already has
 (`VALE_CUES`: hum, sour note, breeze, snore, burst, dirt) before adding one.
 
+A comic's recordings load when it opens, all its panels' cues name and no
+others (`comicRecordings`): nothing to list by hand.
+
 ## Lettered sound
 
 A panel's `sounds` are drawn in the game's lettering, loud or soft, and may

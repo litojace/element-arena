@@ -15,12 +15,20 @@ on the floor, a beam or burst, and drifting bits. Each now gets a scene.
 3. **On the floor and behind the fighter.** What stands, stands on the feet's
    line. Only what lies on the floor may be drawn in front. The face, the
    name and the health bar stay clear, the fighter's own and everyone else's.
+   The fighter's own shadow is the court's: a scene draws none, unless it
+   lays a floor that hides it (ice, a pool, a dance floor), and then puts the
+   same one back with `winnerShadow` (`skins/signature/winner-shadow.ts`).
 4. **Three beats:** it arrives (0–0.5 s), has its best moment (0.5–1.5 s; a
    victory's by 0.9 s) and leaves with a fade. The match never waits for it.
+   What is solid sinks whole into the floor (`aboveFloor`) or fades
+   (`faded`, both in `signature/pens.ts`): it never squashes, shrinks to
+   specks, or leaves a lone sliver (`tests/unit/signature-endings.test.ts`).
 5. **Room by tier,** width × height over the floor, in world units: Rare
    140×130, Epic 240×150, Legendary 260×160, Mythical 340×190.
 6. **Low keeps the object** and drops the extras (`plain`). Reduce motion
-   shows no entrance or victory in a match, as before.
+   shows one still picture of it, the moment its `still` names, fading in and
+   out; so does Low's Wardrobe (docs/network-performance.md, section 31).
+   Nothing to add for a new piece: give it a good `still`.
 7. **An ultimate's sizes are the server's:** the floor it warns of and hits is
    drawn at the ability's or the zone's own size, in `fx.essential`, at the
    same moments as before.
@@ -47,7 +55,7 @@ victory a `DrawnVictory`; add it to `index.ts` and every place that plays one
 ## Checking one
 
 - `npx vitest run tests/unit/signature-effects.test.ts
-tests/unit/drawn-entrance.test.ts tests/unit/entrance-frame.test.ts`
+tests/unit/signature-endings.test.ts tests/unit/drawn-entrance.test.ts tests/unit/entrance-frame.test.ts`
 - Stills and clips from a real match: `scripts/effect-sheets/README.md`. Look
   at strips 0.2 s apart, on a light and a dark court, at High and Low.
 - An ultimate: `tests/visual/effect-budget.spec.ts` and
@@ -93,6 +101,21 @@ tests/unit/drawn-entrance.test.ts tests/unit/entrance-frame.test.ts`
 | Disco (`disco-victory`)                          | victory  | a dance floor lights up, a mirror ball's spots sweep it                                    |
 | Level Up (`retro-victory`)                       | victory  | in square pixels: LEVEL over a bar that fills, UP! on an arrow                             |
 | Snow-globe (`winter-victory`)                    | victory  | the winner in a snow globe, shaken twice; firs, a lit cottage                              |
+| Gift-box (`candy-entrance`)                      | entrance | a tied box loses its bow and lid; its front falls open flat                                |
+| Player One (`retro-entrance`)                    | entrance | an arcade cabinet stacks up in big pixels and takes a coin                                 |
+| Bloom (`garden-entrance`)                        | entrance | a bud taller than you peels open into a water lily                                         |
+| Sandcastle (`seaside-entrance`)                  | entrance | a bucket castle cracks and slumps; a wave takes the sand                                   |
+| Bubble (`bubble-entrance`)                       | entrance | a bubble swells from a wand, closes round you and tears                                    |
+| Smoke-bomb (`smoke-entrance`)                    | entrance | a bomb bursts; a log in a headband stands there, topples                                   |
+| Cake (`candy-victory`)                           | victory  | three tiers drop on a stand, candles light, the lid flips                                  |
+| Sunset (`seaside-victory`)                       | victory  | the sun goes down in a calm sea by a palm islet, a boat                                    |
+| Comet arrival (`comet-arrival`)                  | entrance | a rock shatters; a golden star ploughs past your feet, small stars pop up                  |
+| Sunburst (`sunburst`)                            | entrance | a sunbeam enters a glass prism and fans over the floor in five colours                     |
+| Firefall (`firefall`)                            | entrance | a lantern folded of feathers opens like a flower; they rock down and glow out              |
+| Mountainborn (`mountainborn`)                    | entrance | a stone fist punches up, opens, throws pebbles, waves and sinks                            |
+| Riptide (`riptide`)                              | entrance | you burst out of a splash that flares like a crown with beads                              |
+| Lightning-strike (`lightning-strike`)            | entrance | two thunder-jellies turn a skipping rope of lightning behind you                           |
+| Dreamdrift (`dreamdrift`)                        | entrance | a cloud in a nightcap sleeps round your feet, blows bubbles, floats off                    |
 | Radiant Flare (Lumoth)                           | ultimate | a moth-lantern hangs, draws moths and foes in, and opens its wings                         |
 | Thunderstorm (Voltkit)                           | ultimate | one real thundercloud follows its prey; each bolt burns a lightning flower into the floor  |
 | Sunfire Pillar (Cindrake)                        | ultimate | a sun on the floor lights up ray by ray; a braided column melts it, a drake winding up it  |
@@ -111,3 +134,45 @@ tests/unit/drawn-entrance.test.ts tests/unit/entrance-frame.test.ts`
 | Skyline Lance (Halcyra)                          | ultimate | a feathered lance with a crystal point is thrown, stands shivering, comes apart            |
 | Landslide (Wombolder)                            | ultimate | a wave of earth and boulders grows ahead of the charge, breaks and rolls out               |
 | Whiteout (Glacelle)                              | ultimate | gusts pile snow in drifts along the edge; the first makes ice flowers grow                 |
+
+### Basic attacks and skills
+
+A move ends whole: it sinks, breaks or fades at its own size. Nothing shrinks
+to a speck or a small copy of itself. A flame goes out through `flare()`
+(`ultimate-fx/flames.ts`), which keeps its height while it fades.
+
+| Move (champion)           | What it is                                                                                         |
+| ------------------------- | -------------------------------------------------------------------------------------------------- |
+| Spark Dart (Voltkit)      | a small cut bolt flicked off the tail, turning over; it snaps on what it meets                     |
+| Static Lance (Voltkit)    | a barbed javelin of lightning that stands in the floor and splits down its length                  |
+| Static Glide (Voltkit)    | bolts standing on end run out in a ring, arcs jumping between them, and topple                     |
+| Lightning Rod (Voltkit)   | a copper rod stands up out of a three-legged foot; a live line runs to it from Voltkit             |
+| Coil Swipe (Coilemur)     | its tail as a live copper spring that whips across the arc and snaps back                          |
+| Live Wire (Coilemur)      | a rubber cable frayed at its copper end, looped round a foe; it pulls taut and reddens, then snaps |
+| Magnet Lash (Coilemur)    | a red horseshoe magnet on a braided copper cable; it clanks on and is reeled in                    |
+| Static Clamp (Coilemur)   | two jumper clips bite a foe; the coil between them glows to its middle, then goes off and jumps    |
+| Cinder Snap (Cindrake)    | a jaw of ember teeth, coal at the root and white at the point, snaps shut on its reach             |
+| Crest Flare (Cindrake)    | its crest's fire fans out over the cone in tongues, forks and curls                                |
+| Magma Leap (Cindrake)     | fire streams off its tail; slabs bend up round a pit of lava where it lands                        |
+| Heat Cracks (Cindrake)    | the floor round it breaks into plates with fire in the gaps                                        |
+| Ember Lob (Pyranda)       | a lump of burning charcoal off her tail; it breaks into chips                                      |
+| Chestnut Mortar (Pyranda) | a spiny chestnut that cracks in two in a ring of fire                                              |
+| Hot Coals (Pyranda)       | a raked bed of coals that go grey one by one as its time runs out                                  |
+| Ember Curtain (Pyranda)   | a shop curtain on a bamboo rod, its hem on fire and eating up the cloth                            |
+| Glint (Lumoth)            | one scale off its wing, flipping green and gold                                                    |
+| Wing Dust (Lumoth)        | five small moths of powder that go up in puffs                                                     |
+| Eyespot Flash (Lumoth)    | great wings swing up and the eyes on them stare out over the floor                                 |
+| Kindle (Lumoth)           | a paper lantern folds in to its body; its wings' veins burn back as the time runs out              |
+| Sunseed (Sunbara)         | a striped seed that splits, a little sunflower between its shells                                  |
+| Yuzu Toss (Sunbara)       | the yuzu off its head bursts into wedges and juice                                                 |
+| Warm Spring (Sunbara)     | a hot bath, yuzu afloat, flat stones half under its edge; it ripples with every heal               |
+| Daybreak (Sunbara)        | the sun comes up over a horizon, its light opens in petals, then it sets                           |
+
+| Champion  | Basic                                                                | Skills                                                                                                                                                                                                            |
+| --------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Terradon  | Boulder Swipe: a boulder dragged round ploughs the floor, and breaks | Shell Ricochet: the shell scrapes one rough groove. Shell Up: thick stone scutes slam shut round it, then fly out. Aftershock: the court's own plates hop as each jolt runs through, and stay put as it walks     |
+| Wombolder | Rump Bump: a crumbling bank of earth with its turf still on          | Burrow Rush: a mole's ridge of clods along the whole charge. Bush Boomerang: a bent blade of carved wood, bands painted on its arms. Grudge Thump: two stamps, two footprints, clods hop out to the taunt's reach |
+| Duskveil  | Lantern Wisp: a drop of cold fire, curled like a comma               | Shade Crawl: a soft shadow paw slides over and holds the feet. Ghostfire: three round ghosts, each with its own cheeky face. Haunted Lantern: an iron lantern on a crook that shoots paper bats                   |
+| Shadopus  | Tentacle Lash: one arm cracks across like a whip                     | Ink Jet: a slug of ink that splats in long fingers. Ink Strike: eight arms stab at once, over a spill. Ink Cloud: one puff hides it as it goes; the billows lie under everyone's feet                             |
+| Pangrove  | Scale Swipe: three keeled plates rake three cuts                     | Tongue Grapple: a wet tongue with a sticky pad. Scale Shrapnel: its plates roll through the air, drop and wilt. Tunnel: a burrow, and turf thrown back to the burst's edge                                        |
+| Mossloth  | Seed Spit: a mossy nut plops, rolls and leaves a tuft                | Seedling: a mound, a sprout, then a snapper that shuts on the legs. Sloth Time: a bubble of clear sap, honey-slow. Lazy Swap: broad leaves shut on both, and open with the other inside                           |

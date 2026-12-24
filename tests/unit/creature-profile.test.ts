@@ -1,5 +1,5 @@
 import { svgMarkup } from "./svg-markup";
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { FIGHTER_IDS } from "@arena/shared";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import {
@@ -13,9 +13,15 @@ import {
   rigKey,
   rigAnchorsFor,
 } from "../../apps/client/src/animation/assets";
+import { CASTS, drawClassic, drawInUse } from "./classic-cast";
 
 const directions = ["left", "right"] as const;
-describe("complete articulated champion profiles", () => {
+// Version 1's own drawings, by the marks they carry; redesign-one-side.test.ts,
+// redesign-moods.test.ts and the block below hold the 2.0 ones to the same.
+beforeAll(() => drawClassic());
+afterAll(drawInUse);
+
+describe("version 1's articulated champion profiles", () => {
   it("keeps Terradon's pink cheek visible in either profile across expressions", () => {
     for (const dir of directions)
       for (const mood of ["normal", ...MOODS] as Mood[]) {
@@ -66,6 +72,45 @@ describe("complete articulated champion profiles", () => {
       );
     }
   });
+
+  it("preserves every equipped skin and Awakening stage over the new anatomy", () => {
+    for (const skin of CHAMPION_SKINS)
+      for (const dir of [...directions, "up"] as const)
+        for (const stage of [1, 2, 3]) {
+          const { layers } = creatureLayers(skin.champion, dir, "normal", {
+            skin: skin.id,
+            stage,
+          });
+          expect(layers.head).toContain("profile-head");
+          expect(layers.body).toContain("profile-body");
+          expect(svgMarkup(Object.values(layers).join(""))).not.toMatch(
+            /NaN|undefined|Infinity/,
+          );
+        }
+  });
+});
+
+describe.each(CASTS)("every champion's side and back, %s", (_, draw) => {
+  beforeAll(draw);
+  afterAll(() => drawClassic());
+  it("are drawings of their own, with one face and five moods", () => {
+    for (const id of FIGHTER_IDS) {
+      const front = creatureLayers(id, "down").layers;
+      for (const dir of [...directions, "up"] as const) {
+        const { layers } = creatureLayers(id, dir);
+        expect(layers.body, `${id} ${dir}`).not.toBe(front.body);
+        expect(layers.head, `${id} ${dir}`).not.toBe(front.head);
+        expect(svgMarkup(creatureSvg(id, dir)), `${id} ${dir}`).not.toMatch(
+          /NaN|undefined|Infinity|<image/,
+        );
+        const eyes = ["normal", ...MOODS].map(
+          (mood) => creatureLayers(id, dir, mood as Mood).layers.eyes,
+        );
+        if (dir === "up") expect(eyes.join(""), id).toBe("");
+        else expect(new Set(eyes).size, `${id} ${dir}`).toBe(5);
+      }
+    }
+  });
   it("occludes the far shoulder and far ear, while showing the near ear interior", () => {
     for (const id of FIGHTER_IDS)
       for (const dir of directions) {
@@ -100,21 +145,6 @@ describe("complete articulated champion profiles", () => {
       expect(creatureLayers("voltkit", dir).layers.flame).toContain("<path");
     }
   });
-  it("preserves every equipped skin and Awakening stage over the new anatomy", () => {
-    for (const skin of CHAMPION_SKINS)
-      for (const dir of [...directions, "up"] as const)
-        for (const stage of [1, 2, 3]) {
-          const { layers } = creatureLayers(skin.champion, dir, "normal", {
-            skin: skin.id,
-            stage,
-          });
-          expect(layers.head).toContain("profile-head");
-          expect(layers.body).toContain("profile-body");
-          expect(svgMarkup(Object.values(layers).join(""))).not.toMatch(
-            /NaN|undefined|Infinity/,
-          );
-        }
-  });
   it("places side joints symmetrically, with a real neck pivot and no whole-image textures", () => {
     for (const id of FIGHTER_IDS) {
       const a = rigAssets(id);
@@ -135,7 +165,7 @@ describe("complete articulated champion profiles", () => {
   });
 });
 
-describe("side views agree with the front", () => {
+describe("version 1's side views agree with the front", () => {
   // A piece worn on one side shows on the near side only when that is its
   // side: the left view shows the champion's left, the right view its right.
   const has = (

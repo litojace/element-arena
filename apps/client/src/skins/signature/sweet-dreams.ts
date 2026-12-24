@@ -15,6 +15,7 @@ import {
   type Pt,
   type Stage,
 } from "./shapes";
+import { faded } from "./pens";
 import type { DrawnVictory } from "./victory";
 
 /**
@@ -62,10 +63,12 @@ const FRONT: Puff[] = [
 /** In from the left, then slowly on. */
 const driftAt = (t: number) =>
   -20 * (1 - easeOut(span(t, 0, 0.6))) + 3 * Math.sin(t * 1.3) + 2.5 * t;
-/** How much of a puff there is: they gather one by one and thin the same way. */
+/** How big a puff is: they gather one by one and draw in the same way. */
 const fullAt = (t: number, seed: number) =>
   easeOut(span(t, 0.018 * seed, 0.2 + 0.03 * seed)) *
-  (1 - smoothstep(2.4 + 0.022 * seed, 2.72 + 0.022 * seed, t));
+  (1 - 0.35 * smoothstep(2.4 + 0.022 * seed, 2.72 + 0.022 * seed, t));
+/** The cloud thins into the air, once the baku has sunk into it. */
+const shownAt = (t: number) => 1 - smoothstep(2.62, 2.92, t);
 
 /** One row of the cloud as one thing: rim, body, light on top. */
 function cloud(g: G, s: Stage, row: Puff[], t: number, plain: boolean) {
@@ -100,6 +103,7 @@ function stars(g: G, s: Stage, t: number, plain: boolean) {
   for (let i = 0; i < n; i++) {
     const x = mix(-114, 46, (i + 0.5 * hash(i)) / n),
       k = fullAt(t, i % 10),
+      shown = Math.min(1, k * 1.5) * shownAt(t),
       glow = 0.8 + 0.2 * Math.sin(t * 4 + i * 2.1),
       p = s.at({ x, y: -13 - 13 * hash(i + 7) });
     cutStar(
@@ -108,7 +112,7 @@ function stars(g: G, s: Stage, t: number, plain: boolean) {
       p.y,
       mix(4, 7, hash(i + 3)) * glow * k * s.u,
       STAR,
-      k,
+      shown,
       0.2 * Math.sin(t * 2 + i),
     );
   }
@@ -398,9 +402,10 @@ export const SWEET_DREAMS: DrawnVictory = {
       0.38 * a,
       plain ? 5 : 12,
     );
-    cloud(under, s, BACK, t, plain);
+    const air = faded(under, shownAt(t));
+    cloud(air, s, BACK, t, plain);
     baku(under, s, t, plain);
-    cloud(under, s, FRONT, t, plain);
+    cloud(air, s, FRONT, t, plain);
     stars(under, s, t, plain);
   },
 };

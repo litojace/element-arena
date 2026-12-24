@@ -1,0 +1,22 @@
+/*
+ * Why a stage's fight happens (story/stage-why.ts): one line of plain words
+ * under a stage's name, on its map card and in each room's briefing. No box:
+ * it is only read. It takes two lines where a language needs them.
+ */
+:root[data-ui="poster"] .story-why {
+  margin: 0;
+  color: inherit;
+  font: 700 calc(13px * var(--text-scale, 1)) / 1.35 var(--font-body);
+  text-wrap: balance;
+}
+/* On a match's Reveal: under the cards' hard shadows, before the goal. */
+:root[data-ui="poster"] .match-reveal .story-why {
+  margin-top: 8px;
+  color: var(--paper);
+}
+@media (max-height: 420px) {
+  :root[data-ui="poster"] .wm-card .story-why {
+    font-size: calc(12px * var(--text-scale, 1));
+    line-height: 1.3;
+  }
+}

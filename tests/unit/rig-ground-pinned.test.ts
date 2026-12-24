@@ -9,6 +9,7 @@ import type { FxContext } from "../../apps/client/src/skins/skin-fx";
 import { fxGroundY } from "../../apps/client/src/skins/fx-ground";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import { rigGroundDrop } from "../../apps/client/src/ground";
+import { fakeChildren } from "./fake-children";
 
 /**
  * Everything that lies on the ground under a fighter stays on it, at its
@@ -76,6 +77,7 @@ const anything = (): any => {
     scaleY: 1,
     alpha: 1,
     texture: { key: "" },
+    frame: { source: { resolution: 1 } },
     setPosition(x: number, y: number) {
       target.x = x;
       target.y = y;
@@ -145,7 +147,7 @@ function rigFor(id: CharacterId, skin: AnimationPose["skin"]) {
     cameras: { main: { zoomX: 1, zoomY: 1 } },
     load: { isLoading: () => false, start() {} },
     add: {
-      container: anything,
+      container: () => Object.assign(anything(), fakeChildren()),
       graphics,
       image: (x: number, y: number, key: string) =>
         anything().setPosition(x, y).setTexture(key),

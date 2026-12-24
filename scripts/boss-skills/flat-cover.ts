@@ -3,44 +3,30 @@
 // pictures are counted by the effects engine; a wash over the whole court
 // costs a weak phone a layer of its own all the same.
 
-/** Phaser's own numbers (gameobjects/graphics/Commands.js) and argument counts. */
-const ARC = 0,
-  BEGIN_PATH = 1,
-  CLOSE_PATH = 2,
-  FILL_RECT = 3,
-  LINE_TO = 4,
-  MOVE_TO = 5,
-  LINE_STYLE = 6,
-  FILL_STYLE = 7,
-  FILL_PATH = 8,
-  STROKE_PATH = 9,
-  FILL_TRIANGLE = 10,
-  STROKE_TRIANGLE = 11,
-  SAVE = 14,
-  RESTORE = 15,
-  TRANSLATE = 16,
-  SCALE = 17,
-  ROTATE = 18;
+import { COMMAND } from "../../apps/client/src/graphics-list/commands";
+
+/** How many numbers follow each command in a layer's list. */
 const ARGUMENTS: Record<number, number> = {
-  [ARC]: 7,
-  [BEGIN_PATH]: 0,
-  [CLOSE_PATH]: 0,
-  [FILL_RECT]: 4,
-  [LINE_TO]: 2,
-  [MOVE_TO]: 2,
-  [LINE_STYLE]: 3,
-  [FILL_STYLE]: 2,
-  [FILL_PATH]: 0,
-  [STROKE_PATH]: 0,
-  [FILL_TRIANGLE]: 6,
-  [STROKE_TRIANGLE]: 6,
-  [SAVE]: 0,
-  [RESTORE]: 0,
-  [TRANSLATE]: 2,
-  [SCALE]: 2,
-  [ROTATE]: 1,
-  21: 8,
-  22: 6,
+  [COMMAND.ARC]: 7,
+  [COMMAND.BEGIN_PATH]: 0,
+  [COMMAND.CLOSE_PATH]: 0,
+  [COMMAND.FILL_RECT]: 4,
+  [COMMAND.LINE_TO]: 2,
+  [COMMAND.MOVE_TO]: 2,
+  [COMMAND.LINE_STYLE]: 3,
+  [COMMAND.FILL_STYLE]: 2,
+  [COMMAND.FILL_PATH]: 0,
+  [COMMAND.STROKE_PATH]: 0,
+  [COMMAND.FILL_TRIANGLE]: 6,
+  [COMMAND.STROKE_TRIANGLE]: 6,
+  [COMMAND.SAVE]: 0,
+  [COMMAND.RESTORE]: 0,
+  [COMMAND.TRANSLATE]: 2,
+  [COMMAND.SCALE]: 2,
+  [COMMAND.ROTATE]: 1,
+  [COMMAND.GRADIENT_FILL_STYLE]: 8,
+  [COMMAND.GRADIENT_LINE_STYLE]: 6,
+  [COMMAND.FILL_ELLIPSE]: 5,
 };
 /** Fainter than this, a shape is as good as not there. */
 const SEEN = 0.02;
@@ -132,35 +118,49 @@ export function flatCover(commands: readonly number[], view: View): number {
       throw new Error(`flat-cover: no such command ${what} at ${i}`);
     const a = commands.slice(i + 1, i + 1 + count);
     i += 1 + count;
-    if (what === BEGIN_PATH) path = [];
-    else if (what === MOVE_TO) path.push([at(a[0], a[1])]);
-    else if (what === LINE_TO) lineTo(at(a[0], a[1]));
-    else if (what === ARC) {
+    if (what === COMMAND.BEGIN_PATH) path = [];
+    else if (what === COMMAND.MOVE_TO) path.push([at(a[0], a[1])]);
+    else if (what === COMMAND.LINE_TO) lineTo(at(a[0], a[1]));
+    else if (what === COMMAND.ARC) {
       const [x, y, r, from, to] = a,
         n = Math.max(2, Math.ceil(Math.abs(to - from) / 0.2));
       for (let k = 0; k <= n; k++) {
         const angle = from + ((to - from) * k) / n;
         lineTo(at(x + Math.cos(angle) * r, y + Math.sin(angle) * r));
       }
-    } else if (what === CLOSE_PATH) {
+    } else if (what === COMMAND.FILL_ELLIPSE) {
+      const [x, y, halfWide, halfHigh, points] = a;
+      fills(
+        Array.from({ length: points }, (_, k) => {
+          const angle = (k / points) * Math.PI * 2;
+          return at(
+            x + Math.cos(angle) * halfWide,
+            y + Math.sin(angle) * halfHigh,
+          );
+        }),
+      );
+    } else if (what === COMMAND.CLOSE_PATH) {
       const last = path[path.length - 1];
       if (last?.length) last.push(last[0]);
-    } else if (what === FILL_PATH) path.forEach(fills);
-    else if (what === STROKE_PATH) path.forEach(strokes);
-    else if (what === FILL_RECT) {
+    } else if (what === COMMAND.FILL_PATH) path.forEach(fills);
+    else if (what === COMMAND.STROKE_PATH) path.forEach(strokes);
+    else if (what === COMMAND.FILL_RECT) {
       const [x, y, w, h] = a;
       fills([at(x, y), at(x + w, y), at(x + w, y + h), at(x, y + h)]);
-    } else if (what === FILL_TRIANGLE || what === STROKE_TRIANGLE) {
+    } else if (
+      what === COMMAND.FILL_TRIANGLE ||
+      what === COMMAND.STROKE_TRIANGLE
+    ) {
       const corners = [at(a[0], a[1]), at(a[2], a[3]), at(a[4], a[5])];
-      if (what === FILL_TRIANGLE) fills(corners);
+      if (what === COMMAND.FILL_TRIANGLE) fills(corners);
       else strokes([...corners, corners[0]]);
-    } else if (what === LINE_STYLE) [wide, , stroke] = a;
-    else if (what === FILL_STYLE) [, fill] = a;
-    else if (what === SAVE) kept.push(m);
-    else if (what === RESTORE) m = kept.pop() ?? m;
-    else if (what === TRANSLATE) m = times(m, [1, 0, 0, 1, a[0], a[1]]);
-    else if (what === SCALE) m = times(m, [a[0], 0, 0, a[1], 0, 0]);
-    else if (what === ROTATE) {
+    } else if (what === COMMAND.LINE_STYLE) [wide, , stroke] = a;
+    else if (what === COMMAND.FILL_STYLE) [, fill] = a;
+    else if (what === COMMAND.SAVE) kept.push(m);
+    else if (what === COMMAND.RESTORE) m = kept.pop() ?? m;
+    else if (what === COMMAND.TRANSLATE) m = times(m, [1, 0, 0, 1, a[0], a[1]]);
+    else if (what === COMMAND.SCALE) m = times(m, [a[0], 0, 0, a[1], 0, 0]);
+    else if (what === COMMAND.ROTATE) {
       const c = Math.cos(a[0]),
         s = Math.sin(a[0]);
       m = times(m, [c, s, -s, c, 0, 0]);

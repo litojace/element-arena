@@ -5,7 +5,9 @@
 import type { Browser, Page } from "@playwright/test";
 import {
   ARENAS,
+  CHARACTERS,
   ULT_SLOT,
+  type Ability,
   type ArenaId,
   type CharacterId,
 } from "@arena/shared";
@@ -25,6 +27,9 @@ const VIEW = {
 /** Everything over the court but the fighters' own plates (HUD=1 keeps it). */
 const HIDE_HUD = `#arena-overlay, #battle-hud, #hud, .battle-hud, .touch-pad, .touch-pad * { visibility: hidden !important; }`;
 
+/** Which way a fighter looks, seen from the camera (its angle). */
+const FACING = { front: Math.PI / 2, left: Math.PI, back: -Math.PI / 2 };
+
 export interface Seat {
   id: string;
   champion: string;
@@ -33,10 +38,12 @@ export interface Seat {
   dy: number;
   look?: Record<string, string>;
   skin?: string;
-  /** Kept facing the camera, whatever it aims at. */
-  front?: boolean;
+  /** Kept turned this way, whatever it aims at. */
+  facing?: keyof typeof FACING;
   /** Its side (default 0). */
   team?: 0 | 1;
+  /** Walks to and fro from its spot, turning round after this many seconds. */
+  stroll?: number;
   /** It casts whenever the first does, at the first or at `aimsAt`. */
   casts?: boolean;
   /** The id of the fighter it aims at, in place of the first. */
@@ -57,8 +64,26 @@ const TARGET_AT: Partial<Record<CharacterId, number>> = {
 };
 export const targetDistance = (id: CharacterId) => TARGET_AT[id] ?? 215;
 
-/** An ultimate's caster and whom it is cast at. */
-export function ultimateSeats(
+/** What the first fighter casts: a skill's slot, or its basic attack, held. */
+export type Slot = number | "basic";
+/** A champion's move by its slot. */
+export function moveOf(id: CharacterId, slot: Slot): Ability {
+  const { basic, skills } = CHARACTERS[id];
+  const move = slot === "basic" ? basic : skills[slot];
+  if (!move)
+    throw new Error(
+      `moveOf: ${id} has no move "${slot}" (basic, or 0 to ${skills.length - 1})`,
+    );
+  return move;
+}
+/** How far the target stands from a basic or skill: well inside its reach. */
+export function moveDistance(id: CharacterId, slot: Slot) {
+  const { range, radius } = moveOf(id, slot);
+  return Math.round(Math.min(215, Math.max(80, (range || radius) * 0.65)));
+}
+
+/** A move's caster and whom it is cast at. */
+export function castSeats(
   id: CharacterId,
   dx = targetDistance(id),
   caster: Partial<Seat> = {},
@@ -76,8 +101,13 @@ export function ultimateSeats(
   ];
 }
 
-export async function openMatch(browser: Browser): Promise<Page> {
+/** `baseURL`: another checkout's harness (default: this one's). */
+export async function openMatch(
+  browser: Browser,
+  baseURL?: string,
+): Promise<Page> {
   const context = await browser.newContext({
+    ...(baseURL ? { baseURL } : {}),
     viewport: VIEW,
     deviceScaleFactor: 2,
     isMobile: true,
@@ -92,6 +122,16 @@ export async function openMatch(browser: Browser): Promise<Page> {
     },
     [process.env.GRAPHICS ?? "high", process.env.MOTION === "reduced"] as const,
   );
+  // Real time and what was loaded, for measuring: the page's own clock moves
+  // only in steps and knows neither.
+  await page.addInitScript(() => {
+    (window as any).__realNow = performance.now.bind(performance);
+    // A browser remembers 250 loads unless told to; the harness makes more.
+    performance.setResourceTimingBufferSize(5000);
+    (window as any).__loaded = () =>
+      real("resource").map((r: PerformanceEntry) => r.name);
+    const real = performance.getEntriesByType.bind(performance);
+  });
   await exposeBattleGame(page, "__battle");
   await page.clock.install();
   await openHub(page);
@@ -105,11 +145,23 @@ export async function openMatch(browser: Browser): Promise<Page> {
   return page;
 }
 
-/** One frame: the arena's tick, then the game's. */
-export async function step(page: Page, frames = 1) {
+/**
+ * One frame: the arena's tick, then the game's. With `parts`, the game's
+ * time moves on in that many smaller steps, `each` called after every one:
+ * slow motion, for what is over in a frame or two.
+ */
+export async function step(
+  page: Page,
+  frames = 1,
+  parts = 1,
+  each?: (part: number) => Promise<void>,
+) {
   for (let i = 0; i < frames; i++) {
     await page.evaluate(() => (window as any).__tick());
-    await page.clock.runFor(1000 / FPS);
+    for (let part = 0; part < parts; part++) {
+      await page.clock.runFor(1000 / FPS / parts);
+      await each?.(part);
+    }
   }
 }
 
@@ -170,7 +222,7 @@ export async function seat(
     ? wanted
     : [...wanted, { ...FOE, dx: FOE_AT[0] - at[0]!, dy: FOE_AT[1] - at[1]! }];
   await page.evaluate(
-    async ({ seats, court, at }) => {
+    async ({ seats, court, at, facing, fps }) => {
       const w = window as any;
       const m = await import("/rooms.ts" as string);
       const a = new m.Arena("PVP123", "teams");
@@ -200,13 +252,14 @@ export async function seat(
         if (ev === "input") w.__sentSeq = data?.seq ?? w.__sentSeq;
         emit?.(ev, data);
       };
+      let strolled = 0;
       w.__tick = () => {
         // The first fighter's ultimate (and any seat's that casts too), its
         // aim held on the second: a slow cast lands where the aim is when it
-        // ends. From then on whoever walks, walks.
+        // ends. From then on whoever walks, walks. A basic attack is held.
         if (w.__casting) {
           const slot = w.__casting.cast;
-          w.__casting = {};
+          if (slot !== "basic") w.__casting = {};
           seats.forEach((s, i) => {
             const p = a.players[i],
               casts = i === 0 || s.casts,
@@ -223,14 +276,26 @@ export async function seat(
               dy,
               aimX: aim.x,
               aimY: aim.y,
-              ...(casts && slot !== undefined ? { skill: slot } : {}),
+              ...(!casts || slot === undefined
+                ? {}
+                : slot === "basic"
+                  ? { basic: true }
+                  : { skill: slot }),
             });
           });
         }
+        strolled++;
+        seats.forEach((s, i) => {
+          if (!s.stroll) return;
+          const p = a.players[i];
+          const dx = Math.floor(strolled / (s.stroll * fps)) % 2 ? -1 : 1;
+          const aim = { aimX: p.x + dx * 200, aimY: p.y };
+          a.submit(p, { ...m.blankInput(), seq: p.ack + 1, dx, ...aim });
+        });
         for (const p of a.players) p.hp = Math.max(p.hp, 100);
         a.tick();
         seats.forEach((s, i) => {
-          if (s.front) a.players[i].angle = Math.PI / 2;
+          if (s.facing) a.players[i].angle = facing[s.facing];
         });
         const snap = a.snapshot();
         const mine = snap.players.find((p: any) => p.id === "me");
@@ -239,7 +304,7 @@ export async function seat(
         w.__push();
       };
     },
-    { seats, court, at },
+    { seats, court, at, facing: FACING, fps: FPS },
   );
   // The fighters' art loads in real time.
   for (let i = 0; i < 3; i++) {
@@ -260,8 +325,8 @@ export const startPhase = (page: Page, phase: "countdown" | "intermission") =>
     if (phase === "intermission") a.roundWinnerTeam = 0;
   }, phase);
 
-/** The first fighter casts a skill at the second on the next frame. */
-export const cast = (page: Page, slot: number) =>
+/** The first fighter casts a move at the second on the next frame. */
+export const cast = (page: Page, slot: Slot) =>
   page.evaluate(
     (slot) => void ((window as any).__casting = { cast: slot }),
     slot,

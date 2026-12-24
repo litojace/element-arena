@@ -1,4 +1,4 @@
-import { paintVectorTwin } from "./boss-vector-twins-rig";
+import { paintVectorTwin, twinsCastShade } from "./boss-vector-twins-rig";
 import { paintBossAura } from "./boss-spell-art";
 import { bossLife } from "./raid-boss-life";
 import type Phaser from "phaser";
@@ -536,12 +536,14 @@ export function drawStormTwins(
     // Each twin draws on its own layer, sorted with the raiders by where it stands.
     const g = at ? at(`twin-${i}`, p.y + 13) : memory;
     const down = p.hp <= 0 && !dead;
-    g.fillStyle(0x0e1a30, down ? 0.14 : 0.27).fillEllipse(
-      p.x,
-      p.y + 13,
-      117,
-      30,
-    );
+    const shade = { y: 0, w: 117, h: 30, alpha: down ? 0.14 : 0.27 };
+    if (!twinsCastShade())
+      g.fillStyle(0x0e1a30, shade.alpha).fillEllipse(
+        p.x,
+        p.y + 13 + shade.y,
+        shade.w,
+        shade.h,
+      );
     // its own attack being wound up (its warning) and its last cast
     const wind = r.warnings.find(
       (w) =>
@@ -552,6 +554,7 @@ export function drawStormTwins(
     const cast = life.action.casts[life.action.casts.length - 1];
     const exposed = meta.exposedUntil > state.time;
     const twin = paintVectorTwin(g, {
+      shade,
       twin: i ? 1 : 0,
       x: p.x,
       y: p.y + 13,

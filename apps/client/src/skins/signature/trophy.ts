@@ -16,6 +16,7 @@ import {
   type Pt,
   type Stage,
 } from "./shapes";
+import { faded } from "./pens";
 import type { DrawnVictory } from "./victory";
 
 /**
@@ -300,7 +301,9 @@ export const TROPHY: DrawnVictory = {
     if (out <= 0.01) return;
     const at: Place = (dx, up) =>
         s.at({ x: AT + dx, y: 5 - up + (1 - out) * 132 }),
-      pen = outOf(under, s.at({ x: 0, y: 7 }).y);
+      // Its rim fades as it reaches the floor, so no lone sliver is left.
+      soft = faded(under, smoothstep(0.08, 0.26, out)),
+      pen = outOf(soft, s.at({ x: 0, y: 7 }).y);
     softPool(
       under,
       s,
@@ -311,8 +314,8 @@ export const TROPHY: DrawnVictory = {
     );
     contactShadow(under, s, { x: AT, y: 5, w: 68 }, Math.min(1, out * 2));
     step(pen, at, s);
-    const ring = cup(under, pen, at, s, t, plain);
-    stars(under, pen, at, s, t, smoothstep(0.12, 0.4, out), plain);
+    const ring = cup(soft, pen, at, s, t, plain);
+    stars(soft, pen, at, s, t, smoothstep(0.12, 0.4, out), plain);
     // The near lip stands in front of the stars.
     const lip = [
       ...ring(33.5, 6.4, 112, "near"),

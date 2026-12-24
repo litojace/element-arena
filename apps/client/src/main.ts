@@ -36,6 +36,7 @@ import { dreamRuneKey } from "./somnara-controls";
 import "./battle-music";
 import { closeOnOutsideTap } from "./dialog";
 import "./menu-shell";
+import { wireTapSound } from "./app/tap-sound";
 import { identityOf, looksOf, skinOf, syncMenuCosmetic } from "./app/identity";
 import { isFfa, isTeams, teamName, teamOf, teamTakesRound } from "./room/teams";
 import { allyToHeal, nearestEnemy, visibleEnemies } from "./battle/targeting";
@@ -298,6 +299,8 @@ import {
   caster,
   castPredictor,
   chooseRite,
+  notePointerDown,
+  pressBegan,
   cooldownLeft,
   flashSkillButton,
   held,
@@ -395,6 +398,7 @@ import { leaveButton } from "./settings/leave-button";
 import {
   bindChat,
   chatHooks,
+  stickersAtHand,
   chatMode,
   onChatConfig,
   onChatLine,
@@ -411,6 +415,7 @@ import { bindIdentity, identity } from "./net/identity";
 import { bindLeave, leave } from "./room/leave";
 // (Last: everything these import is loaded above, so no stylesheet moves.)
 import { bindStoryResults } from "./story/story-results";
+import { onFinishedChapters } from "./story/finished-chapters";
 import { listenStoryResults } from "./story/story-result-events";
 import { askStoryStage } from "./story/story-start";
 // On the game's old address: go to the new one, signed in (domain-move.ts).
@@ -623,6 +628,8 @@ navigator.serviceWorker?.addEventListener("message", (event) => {
 });
 const chat = mountChat(chatHooks(socket));
 chat.setMode(chatMode());
+// A finale sticker shows from the moment the finale is finished.
+onFinishedChapters(chat.redraw);
 /** The server learns the setting on every connection. */
 socket.on("connect", () => {
   const mode = chatMode();
@@ -630,7 +637,12 @@ socket.on("connect", () => {
 });
 /** Quick chat in a battle (chat/battle-chat.ts). */
 const battleChat = mountBattleChat({
-  send: (quick) => request("chat-send", { channel: "room", quick }),
+  send: (said) => request("chat-send", { channel: "room", ...said }),
+  stickers: stickersAtHand,
+  overHead: (fighter, sticker) => {
+    if (sticker) scene?.stickers.show(fighter, sticker);
+    else scene?.stickers.drop(fighter);
+  },
   ping: (kind) => void request("raid-ping", { kind }),
   pingLabel: (kind) => raidPing(kind, state?.raid?.boss ?? "grumblecrag"),
 });
@@ -721,14 +733,8 @@ document.addEventListener(
   true,
 );
 
-document.addEventListener("pointerdown", (event) => {
-  const button = (event.target as Element).closest("button");
-  if (button) {
-    audio.unlock();
-    // A skill, dash or jump button sounds as its cast, not as a click.
-    if (!button.closest(".touch-buttons")) audio.cue("ui");
-  }
-});
+document.addEventListener("pointerdown", () => notePointerDown());
+wireTapSound(document, audio);
 const touch: TouchControls = new TouchControls(
   $("mobile-controls"),
   () => !!scene?.canControl(),
@@ -850,7 +856,7 @@ document.addEventListener("click", (e) => {
   const card = (e.target as HTMLElement | null)?.closest?.<HTMLElement>(
     "[data-rite]",
   );
-  if (card?.dataset.rite) chooseRite(card.dataset.rite);
+  if (card?.dataset.rite) chooseRite(card.dataset.rite, pressBegan(e));
 });
 document.addEventListener(
   "keyup",
@@ -1526,6 +1532,7 @@ const arenaSceneDeps = {
   renderScale,
   reportBattlePerf,
   reportBattleLoad,
+  toast,
 };
 export type ArenaSceneDeps = typeof arenaSceneDeps;
 bindArenaScene(arenaSceneDeps);
@@ -1623,6 +1630,7 @@ startStartupCurtain(startupStage);
  */
 const accountWiringDeps = {
   announcements,
+  audio,
   backgroundExit,
   chat,
   guide,

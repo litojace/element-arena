@@ -1,4 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
+import { raisedDrawingsOf } from "../../apps/client/src/champion-redesign/registry";
+import type { CharacterId } from "../../packages/shared/src/index";
 import { openHub, openPlayPanel, createRoom } from "./helpers";
 
 // In the menus and in a room, the fighters' rig layers are rasterized ahead
@@ -58,11 +60,16 @@ async function prepaintModule(page: Page) {
 const base = (keys: string[], id: string) =>
   keys.filter((k) => k.startsWith(`rig-${id}-`) && !k.includes("~")).length;
 
+const FACINGS = ["down", "left", "right", "up"] as const;
+/** A fighter's own layers: 64, and a 2.0 champion's arms drawn raised. */
+const layersOf = (id: CharacterId) =>
+  64 + FACINGS.flatMap((dir) => raisedDrawingsOf(id, dir)).length;
+
 /** Push snapshots until every layer of these fighters is painted. */
 async function untilPainted(
   page: Page,
   held: () => Promise<string[]>,
-  ids: string[],
+  ids: CharacterId[],
 ) {
   await expect
     .poll(
@@ -73,7 +80,7 @@ async function untilPainted(
       },
       { timeout: 90_000, intervals: [500] },
     )
-    .toEqual(ids.map(() => 64));
+    .toEqual(ids.map(layersOf));
 }
 
 async function battle(page: Page, n: number) {
@@ -141,7 +148,7 @@ test("the room rasterizes the fighters it may see ahead; the briefing loads the 
   // is repainted.
   await backToRoom(page);
   const kept = await held();
-  expect(base(kept, "voltkit")).toBe(64);
+  expect(base(kept, "voltkit")).toBe(layersOf("voltkit"));
   expect(base(kept, "cindrake")).toBe(0);
   const second = await battle(page, 2);
   expect(theirs(second.queued)).toBe(true);

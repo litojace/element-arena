@@ -180,15 +180,17 @@ function crest(g: G, s: Stage, w: Shape, t: number, a: number, plain: boolean) {
         p = curveAt(w.back, k),
         long = mix(15, 25, hash(i + 4)) * grow,
         lean = mix(0.1, 0.8, k * k),
-        at = (dx: number, dy: number) =>
-          s.at({ x: p.x + dx - dy * lean, y: Math.min(5, p.y + dy) });
-      return [
-        at(-6.5, 0),
-        at(-4.6, long * 0.5),
-        at(-1 + Math.sin(t * 9 + i), long),
-        at(2, long * 0.55),
-        at(6.5, 0),
-      ];
+        sway = Math.sin(t * 9 + i),
+        at = (dx: number, dy: number) => ({
+          x: p.x + dx - dy * lean,
+          y: Math.min(5, p.y + dy),
+        });
+      // A finger of foam: thick at the lip, bent back, a round drop at its end.
+      return limb(
+        [at(0, -2), at(1.5, long * 0.5), at(-2.5 + sway, long * 0.95)],
+        (q) => mix(6.4, 2.2, q) + 1.5 * Math.exp(-(((q - 0.9) / 0.13) ** 2)),
+        9,
+      ).map(s.at);
     });
   for (const c of claws) solidShape(g, c, SEA.shade, SEA.ink, 1.7 * s.u, a);
   solidShape(g, band(1), SEA.shade, SEA.ink, 1.7 * s.u, a);
@@ -356,12 +358,13 @@ function wash(g: G, s: Stage, t: number, flat: number, plain: boolean) {
 
 /** What the sea leaves: Tidelotl's pearl, rolled in by the wash. */
 function pearl(g: G, s: Stage, t: number, flat: number) {
-  const here = smoothstep(1.05, 1.25, t) * (1 - smoothstep(2.65, 2.95, t));
+  const come = smoothstep(1.05, 1.25, t),
+    here = come * (1 - smoothstep(2.65, 2.95, t));
   if (here <= 0) return;
   const roll = easeOut(span(t, 1.05, 2)),
     x = mix(-18, -72, roll),
     p = s.at({ x, y: -2 }),
-    r = 7 * here * s.u;
+    r = 7 * come * s.u;
   softPool(g, s, { x: x + 1, y: 5, w: 26, flat }, SEA.ink, 0.6 * here, 5);
   g.fillStyle(0x8a5f7c, here);
   disc(g, p.x, p.y, r + 1.4 * s.u);

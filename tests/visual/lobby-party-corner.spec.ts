@@ -557,6 +557,7 @@ for (const size of [
           { id: LEAD, name: "Leader", character: "tidefin" },
           { id: ME, name: "tester", character: "voltkit" },
           OTHERS[0],
+          OTHERS[1],
         ];
         const fire = (room: unknown) =>
           page.evaluate(
@@ -596,6 +597,7 @@ for (const size of [
           info,
           `member-picking-${lang}-${size.width}x${size.height}`,
         );
+        await expectMarksWhole(page, `picking ${lang}`);
         await fire({ code: "ROOM77", mode: "ffa" });
         const play = page.locator("#lobby-play");
         await expect(play).toHaveClass(/is-rejoin/);
@@ -612,6 +614,7 @@ for (const size of [
           info,
           `member-rejoin-${lang}-${size.width}x${size.height}`,
         );
+        await expectMarksWhole(page, `rejoin ${lang}`);
         expect(errors.filter((e) => !/Room not found/.test(e))).toEqual([]);
       } finally {
         await context.close();

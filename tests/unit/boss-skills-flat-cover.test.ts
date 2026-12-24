@@ -1,5 +1,6 @@
 // The boss films' own measure of flat color (scripts/boss-skills/flat-cover.ts).
 import { describe, expect, it } from "vitest";
+import { COMMAND } from "../../apps/client/src/graphics-list/commands";
 import { flatCover } from "../../scripts/boss-skills/flat-cover";
 
 const view = { x: 100, y: 0, width: 200, height: 100 },
@@ -35,6 +36,13 @@ describe("how much of the screen flat color covers", () => {
       [150, 25],
     ].flatMap(([x, y], i) => [i ? 4 : 5, x, y]);
     expect(flatCover([...color, 1, ...outline, 2, 8], view)).toBeCloseTo(0.75);
+  });
+  it("counts the game's own filled ellipse (graphics-list/commands.ts)", () => {
+    const ellipse = [COMMAND.FILL_ELLIPSE, 200, 50, 60, 20, 64];
+    expect(flatCover([...color, ...ellipse], view)).toBeCloseTo(
+      (Math.PI * 60 * 20) / 20000,
+      2,
+    );
   });
   it("follows a layer that is moved, turned and scaled", () => {
     const turned = [14, 16, 200, 50, 18, Math.PI / 2, 17, 2, 2],

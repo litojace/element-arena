@@ -1,4 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
+import { CLASSIC } from "./cast";
 import {
   createRoom,
   openHub,
@@ -11,6 +12,13 @@ import {
   SPIRE_STAIRS,
   spireCourtLayout,
 } from "../../packages/shared/src/spire-court";
+import {
+  contrast,
+  expectEchoesRead,
+  hex,
+  readFighters,
+  readHeroAs,
+} from "./fighter-contrast";
 import { SPIRE_BUILT_TOP } from "../../packages/shared/src/spire";
 import { RAID_OVERSCROLL } from "../../apps/client/src/raid-camera";
 import { somnaraPads } from "../../packages/shared/src/raid-somnara";
@@ -915,124 +923,6 @@ for (const size of ZONE3_SIZES)
       }
     });
 
-/** Relative luminance (WCAG) of an sRGB colour, and the contrast of two. */
-const relLum = ([r, g, b]: number[]) => {
-  const f = (v: number) => {
-    const s = v / 255;
-    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-  };
-  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
-};
-const contrast = (a: number[], b: number[]) => {
-  const [hi, lo] = [relLum(a), relLum(b)].sort((x, y) => y - x);
-  return (hi + 0.05) / (lo + 0.05);
-};
-const hex = (n: number) => [n >> 16, (n >> 8) & 255, n & 255];
-
-/**
- * How the fighters stand out from the court (test-side read-back only).
- * With the scene paused, three frames: everything; the fighters hidden;
- * only the fighters over a magenta clear. The third gives each fighter's
- * exact pixels (no bias toward pixels that differ), the first two its
- * colour and the court's under it. Per fighter: the share of its pixels
- * whose luminance differs from the court's by 30 or more, and the
- * luminance contrast of its mean colour against the court's.
- */
-async function fighterContrast(page: Page) {
-  return page.evaluate(async () => {
-    const game = (window as any).__spireGame;
-    const scene = game.scene.getScene("arena");
-    const cam = scene.cameras.main;
-    const rigs = [...scene.rigs.entries()]
-      .map(([id, r]: [string, any]) => ({ id, root: r.root }))
-      .filter((r: any) => r.root?.visible);
-    const grab = () =>
-      new Promise<Uint8ClampedArray>((done) =>
-        game.renderer.snapshot((img: HTMLImageElement) => {
-          const c = document.createElement("canvas");
-          c.width = img.width;
-          c.height = img.height;
-          const ctx = c.getContext("2d")!;
-          ctx.drawImage(img, 0, 0);
-          done(ctx.getImageData(0, 0, c.width, c.height).data);
-        }),
-      );
-    const frames = (n: number) =>
-      new Promise<void>((done) => {
-        const step = () => (n-- <= 0 ? done() : requestAnimationFrame(step));
-        step();
-      });
-    scene.scene.pause();
-    await frames(3);
-    const all = await grab();
-    for (const r of rigs) r.root.setVisible(false);
-    await frames(3);
-    const bare = await grab();
-    const before = scene.children.list.map((o: any) => o.visible);
-    const roots = new Set(rigs.map((r: any) => r.root));
-    scene.children.list.forEach((o: any) => o.setVisible?.(roots.has(o)));
-    for (const r of rigs) r.root.setVisible(true);
-    const bg = cam.backgroundColor.color;
-    cam.setBackgroundColor(0xff00ff);
-    await frames(3);
-    const only = await grab();
-    cam.setBackgroundColor(bg);
-    scene.children.list.forEach((o: any, i: number) =>
-      o.setVisible?.(before[i]),
-    );
-    for (const r of rigs) r.root.setVisible(true);
-    scene.scene.resume();
-    const W = game.canvas.width,
-      H = game.canvas.height,
-      sx = W / scene.scale.width;
-    const lum = (d: Uint8ClampedArray, i: number) =>
-      0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2];
-    return rigs.map((r: any) => {
-      const b = r.root.getBounds();
-      const x0 = Math.max(
-          0,
-          Math.floor((b.x - cam.worldView.x) * cam.zoom * sx),
-        ),
-        y0 = Math.max(0, Math.floor((b.y - cam.worldView.y) * cam.zoom * sx)),
-        x1 = Math.min(
-          W,
-          Math.ceil((b.right - cam.worldView.x) * cam.zoom * sx),
-        ),
-        y1 = Math.min(
-          H,
-          Math.ceil((b.bottom - cam.worldView.y) * cam.zoom * sx),
-        );
-      let n = 0,
-        seen = 0;
-      const mf = [0, 0, 0],
-        mb = [0, 0, 0];
-      for (let y = y0; y < y1; y++)
-        for (let x = x0; x < x1; x++) {
-          const i = (y * W + x) * 4;
-          // Fighter pixel: not the magenta clear in the fighters-only frame.
-          if (
-            Math.abs(only[i] - 255) < 40 &&
-            only[i + 1] < 40 &&
-            Math.abs(only[i + 2] - 255) < 40
-          )
-            continue;
-          n++;
-          if (Math.abs(lum(all, i) - lum(bare, i)) >= 30) seen++;
-          for (let k = 0; k < 3; k++) {
-            mf[k] += all[i + k];
-            mb[k] += bare[i + k];
-          }
-        }
-      return {
-        id: r.id as string,
-        n,
-        seen: n ? seen / n : 0,
-        fighter: mf.map((v) => (n ? v / n : 0)),
-        court: mb.map((v) => (n ? v / n : 0)),
-      };
-    });
-  });
-}
 /** The court floor's mean colour where fighters walk (the middle), tinted. */
 async function floorColour(page: Page) {
   return page.evaluate(() => {
@@ -1140,20 +1030,7 @@ for (const size of [
           w.__spireStep(0);
         }, ZONE3_SPOTS);
         await page.waitForTimeout(900);
-        const fighters = await fighterContrast(page);
-        const shown = fighters.filter((f) => f.n > 60);
-        const summary = shown.map((f) => ({
-          id: f.id.slice(0, 10),
-          n: f.n,
-          seen: +f.seen.toFixed(3),
-          contrast: +contrast(f.fighter, f.court).toFixed(2),
-          fighterLum: Math.round(
-            0.3 * f.fighter[0] + 0.59 * f.fighter[1] + 0.11 * f.fighter[2],
-          ),
-          courtLum: Math.round(
-            0.3 * f.court[0] + 0.59 * f.court[1] + 0.11 * f.court[2],
-          ),
-        }));
+        const summary = await readFighters(page);
         console.log(
           JSON.stringify({
             floor,
@@ -1189,13 +1066,8 @@ for (const size of [
         // 0.70 and 0.75. Zone 3's own Shadow Echoes at these spots, with the
         // pale tint alone: 0.35–0.63, floor 25's Echo Captain Duskveil the
         // worst; with the pale wash over them (spireEchoTint): 0.74–0.99.)
-        expect(shown.length).toBeGreaterThanOrEqual(2);
-        const echoes = summary.filter((f) => f.id.startsWith("echo"));
-        expect(echoes.length).toBeGreaterThanOrEqual(1);
-        for (const f of echoes) expect(f.seen).toBeGreaterThan(0.58);
-        expect(
-          echoes.reduce((a, f) => a + f.seen, 0) / echoes.length,
-        ).toBeGreaterThan(0.6);
+        expect(summary.length).toBeGreaterThanOrEqual(2);
+        expectEchoesRead(summary);
         for (const f of summary)
           if (!f.id.startsWith("echo")) {
             expect(f.seen).toBeGreaterThan(0.65);
@@ -1613,20 +1485,7 @@ for (const size of [
           w.__spireStep(0);
         }, ZONE4_SPOTS);
         await page.waitForTimeout(900);
-        const fighters = await fighterContrast(page);
-        const shown = fighters.filter((f) => f.n > 60);
-        const summary = shown.map((f) => ({
-          id: f.id.slice(0, 10),
-          n: f.n,
-          seen: +f.seen.toFixed(3),
-          contrast: +contrast(f.fighter, f.court).toFixed(2),
-          fighterLum: Math.round(
-            0.3 * f.fighter[0] + 0.59 * f.fighter[1] + 0.11 * f.fighter[2],
-          ),
-          courtLum: Math.round(
-            0.3 * f.court[0] + 0.59 * f.court[1] + 0.11 * f.court[2],
-          ),
-        }));
+        const summary = await readFighters(page);
         console.log(
           JSON.stringify({
             floor,
@@ -1661,18 +1520,19 @@ for (const size of [
         expect(rings.enemy).toBeGreaterThan(130);
         expect(rings.hero).toBeGreaterThan(2.4);
         // Every fighter in view stands out from the court under it.
-        expect(shown.length).toBeGreaterThanOrEqual(2);
-        const echoes = summary.filter((f) => f.id.startsWith("echo"));
-        expect(echoes.length).toBeGreaterThanOrEqual(1);
-        for (const f of echoes) expect(f.seen).toBeGreaterThan(0.58);
-        expect(
-          echoes.reduce((a, f) => a + f.seen, 0) / echoes.length,
-        ).toBeGreaterThan(0.6);
+        expect(summary.length).toBeGreaterThanOrEqual(2);
+        expectEchoesRead(summary);
         // (The hero, a pale champion here, is about as light as the marble
         // on average: it reads by its outlines and its white ring, so only
-        // its share of clearly different pixels is held.)
-        for (const f of summary)
-          if (!f.id.startsWith("echo")) expect(f.seen).toBeGreaterThan(0.65);
+        // its share of clearly different pixels is held. The 2.0 Voltkit is
+        // one even gold, less cream and brown: 0.58–0.59 by lightness, where
+        // today's reads 0.77 and today's Sunbara 0.54–0.64 (zone 5's note).
+        // It reads by hue, gold on lavender: 0.96 of it by colour, today's
+        // 0.98.)
+        for (const f of summary.filter((f) => !f.id.startsWith("echo"))) {
+          expect(f.seen).toBeGreaterThan(CLASSIC ? 0.65 : 0.55);
+          expect(f.apart).toBeGreaterThan(0.9);
+        }
         await snap(
           page,
           info,
@@ -2317,20 +2177,7 @@ for (const size of [
           w.__spireStep(0);
         }, ZONE5_SPOTS);
         await page.waitForTimeout(900);
-        const fighters = await fighterContrast(page);
-        const shown = fighters.filter((f) => f.n > 60);
-        const summary = shown.map((f) => ({
-          id: f.id.slice(0, 10),
-          n: f.n,
-          seen: +f.seen.toFixed(3),
-          contrast: +contrast(f.fighter, f.court).toFixed(2),
-          fighterLum: Math.round(
-            0.3 * f.fighter[0] + 0.59 * f.fighter[1] + 0.11 * f.fighter[2],
-          ),
-          courtLum: Math.round(
-            0.3 * f.court[0] + 0.59 * f.court[1] + 0.11 * f.court[2],
-          ),
-        }));
+        const summary = await readFighters(page);
         console.log(
           JSON.stringify({
             floor,
@@ -2352,32 +2199,7 @@ for (const size of [
         // yellow one, above) as Glacelle (ice white) and Sunbara (gold).
         const pale: Record<string, number> = {};
         for (const character of ["glacelle", "sunbara"]) {
-          await page.evaluate((character) => {
-            const w = window as any;
-            const hero = w.__spireArena.heroes()[0];
-            Object.assign(hero, { character, hp: hero.maxHp ?? hero.hp });
-            w.__spireStep(0);
-          }, character);
-          // (Its rig is rebuilt for the new champion: measure once it shows.)
-          let me:
-            Awaited<ReturnType<typeof fighterContrast>>[number] | undefined;
-          for (let i = 0; i < 6 && !(me && me.n > 60); i++) {
-            await page.waitForTimeout(1000);
-            me = (await fighterContrast(page)).find((f) => f.id === "me");
-          }
-          // The median over its idle cycle: one reading ranged 0.59-0.69
-          // for Glacelle here from pose to pose, and CI's runner caught
-          // 0.593 and 0.596 (PR #237, 19 Nov) against a median near 0.66.
-          const seen = [me?.seen ?? 0];
-          for (let k = 0; k < 5; k++) {
-            await page.waitForTimeout(500);
-            seen.push(
-              (await fighterContrast(page)).find((f) => f.id === "me")?.seen ??
-                0,
-            );
-          }
-          seen.sort((a, b) => a - b);
-          pale[character] = +((seen[2] + seen[3]) / 2).toFixed(3);
+          pale[character] = await readHeroAs(page, character);
           await shot5(page, `z5-floor-${floor}-read-${character}-${size.name}`);
         }
         console.log(JSON.stringify({ floor, size: size.name, pale }));
@@ -2385,8 +2207,7 @@ for (const size of [
         // on zone 1's sandstone and 0.65–0.77 on zone 4's marble, Sunbara
         // 0.61–0.71 and 0.54–0.64. A gold champion on warm gold stone is
         // the hardest case of any zone: it reads by its outlines, shading
-        // and white ring. A champion's idle pose moves the share by up to
-        // ±0.05 from run to run, so the median of six readings counts.
+        // and white ring.
         // Held at zone 4's level.)
         // Sunbara's floor follows the pen: champions' lines went to 0.8 of
         // their weight on 6 Dec (art-outline.ts, #1005), and a gold champion
@@ -2428,13 +2249,8 @@ for (const size of [
         expect(rings.gold).toBeGreaterThan(70);
         expect(rings.goldLight).toBeGreaterThan(1.5);
         // Every fighter in view stands out from the court under it.
-        expect(shown.length).toBeGreaterThanOrEqual(2);
-        const echoes = summary.filter((f) => f.id.startsWith("echo"));
-        expect(echoes.length).toBeGreaterThanOrEqual(1);
-        for (const f of echoes) expect(f.seen).toBeGreaterThan(0.58);
-        expect(
-          echoes.reduce((a, f) => a + f.seen, 0) / echoes.length,
-        ).toBeGreaterThan(0.6);
+        expect(summary.length).toBeGreaterThanOrEqual(2);
+        expectEchoesRead(summary);
         for (const f of summary)
           if (!f.id.startsWith("echo")) expect(f.seen).toBeGreaterThan(0.65);
         await snap(
@@ -3093,20 +2909,7 @@ for (const size of [
           w.__spireStep(0);
         }, ZONE6_SPOTS);
         await page.waitForTimeout(900);
-        const fighters = await fighterContrast(page);
-        const shown = fighters.filter((f) => f.n > 60);
-        const summary = shown.map((f) => ({
-          id: f.id.slice(0, 10),
-          n: f.n,
-          seen: +f.seen.toFixed(3),
-          contrast: +contrast(f.fighter, f.court).toFixed(2),
-          fighterLum: Math.round(
-            0.3 * f.fighter[0] + 0.59 * f.fighter[1] + 0.11 * f.fighter[2],
-          ),
-          courtLum: Math.round(
-            0.3 * f.court[0] + 0.59 * f.court[1] + 0.11 * f.court[2],
-          ),
-        }));
+        const summary = await readFighters(page);
         console.log(
           JSON.stringify({
             floor,
@@ -3129,20 +2932,7 @@ for (const size of [
         // and Pyranda), and the darkest one (Duskveil) on the dusky basalt.
         const hot: Record<string, number> = {};
         for (const character of ["cindrake", "pyranda", "duskveil"]) {
-          await page.evaluate((character) => {
-            const w = window as any;
-            const hero = w.__spireArena.heroes()[0];
-            Object.assign(hero, { character, hp: hero.maxHp ?? hero.hp });
-            w.__spireStep(0);
-          }, character);
-          // (Its rig is rebuilt for the new champion: measure once it shows.)
-          let me:
-            Awaited<ReturnType<typeof fighterContrast>>[number] | undefined;
-          for (let i = 0; i < 6 && !(me && me.n > 60); i++) {
-            await page.waitForTimeout(1000);
-            me = (await fighterContrast(page)).find((f) => f.id === "me");
-          }
-          hot[character] = +(me?.seen ?? 0).toFixed(3);
+          hot[character] = await readHeroAs(page, character);
           await shot6(page, `z6-floor-${floor}-read-${character}-${size.name}`);
         }
         console.log(JSON.stringify({ floor, size: size.name, hot }));
@@ -3150,8 +2940,7 @@ for (const size of [
         // 0.55–0.65, Pyranda 0.73–0.77, Duskveil 0.59–0.67; here Cindrake
         // 0.69–0.75, Pyranda 0.56–0.67, Duskveil 0.69–0.75. Pyranda's mid
         // reds sit near the basalt's lightness: she reads by hue, her dark
-        // outlines and her white ring, as Sunbara on zone 5's gold stone.
-        // A champion's idle pose moves the share by up to ±0.05.)
+        // outlines and her white ring, as Sunbara on zone 5's gold stone.)
         expect(hot.cindrake).toBeGreaterThan(0.6);
         expect(hot.pyranda).toBeGreaterThan(0.5);
         expect(hot.duskveil).toBeGreaterThan(0.6);
@@ -3175,13 +2964,10 @@ for (const size of [
         expect(rings.pyranda).toBeGreaterThan(3);
         expect(rings.hero).toBeGreaterThan(6);
         // Every fighter in view stands out from the court under it.
-        expect(shown.length).toBeGreaterThanOrEqual(2);
-        const echoes = summary.filter((f) => f.id.startsWith("echo"));
-        expect(echoes.length).toBeGreaterThanOrEqual(1);
-        for (const f of echoes) expect(f.seen).toBeGreaterThan(0.58);
-        expect(
-          echoes.reduce((a, f) => a + f.seen, 0) / echoes.length,
-        ).toBeGreaterThan(0.6);
+        expect(summary.length).toBeGreaterThanOrEqual(2);
+        // Each Echo: 0.61 at the least with its wash gone faint (#1607), 0.69
+        // with the wash the zone was drawn for.
+        expectEchoesRead(summary, 0.65);
         for (const f of summary)
           if (!f.id.startsWith("echo")) expect(f.seen).toBeGreaterThan(0.65);
         await snap(
@@ -3790,20 +3576,7 @@ for (const size of [
           w.__spireStep(0);
         }, ZONE7_SPOTS);
         await page.waitForTimeout(900);
-        const fighters = await fighterContrast(page);
-        const shown = fighters.filter((f) => f.n > 60);
-        const summary = shown.map((f) => ({
-          id: f.id.slice(0, 10),
-          n: f.n,
-          seen: +f.seen.toFixed(3),
-          contrast: +contrast(f.fighter, f.court).toFixed(2),
-          fighterLum: Math.round(
-            0.3 * f.fighter[0] + 0.59 * f.fighter[1] + 0.11 * f.fighter[2],
-          ),
-          courtLum: Math.round(
-            0.3 * f.court[0] + 0.59 * f.court[1] + 0.11 * f.court[2],
-          ),
-        }));
+        const summary = await readFighters(page);
         const echoes = summary.filter((f) => f.id.startsWith("echo"));
         console.log(
           JSON.stringify({
@@ -3849,12 +3622,12 @@ for (const size of [
         expect(rings.field).toBeGreaterThan(4.5);
         expect(rings.hero).toBeGreaterThan(6);
         // Every fighter in view stands out from the court under it.
-        expect(shown.length).toBeGreaterThanOrEqual(2);
-        expect(echoes.length).toBeGreaterThanOrEqual(1);
-        for (const f of echoes) expect(f.seen).toBeGreaterThan(0.58);
-        expect(
-          echoes.reduce((a, f) => a + f.seen, 0) / echoes.length,
-        ).toBeGreaterThan(0.6);
+        expect(summary.length).toBeGreaterThanOrEqual(2);
+        // Each Echo: 0.66 at the least with its wash gone faint (#1607), 0.71
+        // with the wash the zone was drawn for. (The 2.0 Coilemur is caught
+        // winding up, its glow over a rounder belly: 0.65–0.66 with the
+        // wash, 0.58 with it gone faint.)
+        expectEchoesRead(summary, CLASSIC ? 0.68 : 0.62);
         for (const f of summary)
           if (!f.id.startsWith("echo")) expect(f.seen).toBeGreaterThan(0.65);
         await snap(

@@ -30,6 +30,7 @@ export { loadRigTextures } from "./animation/rig-textures";
 export {
   bossLookOf,
   prewarmBossAtlas,
+  queueBossPage,
   syncBossPrepaint,
 } from "./boss-vector-prewarm";
 export { rigArtHealth } from "./rig-health";

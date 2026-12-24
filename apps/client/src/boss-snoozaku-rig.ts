@@ -7,9 +7,20 @@
  * graphics layer, just above it, and go away with that layer.
  */
 import type Phaser from "phaser";
+import { noteBossAnchors } from "./boss-anchors/boss-anchors";
 import { isLent, noteRoot } from "./boss-lent-parts";
 import { addCanvasTexture } from "./canvas-texture";
 import { buildAtlas } from "./boss-snoozaku-art";
+import {
+  keepPage,
+  pageTexture,
+  queuePage,
+  type DesignPage,
+} from "./boss-redesign/kit/page";
+import { withCells, type Splits } from "./boss-redesign/kit/split";
+import { overShade, type FloorShade } from "./boss-redesign/kit/shade";
+import { bossRedesignOf } from "./boss-redesign/registry";
+import { fxFor } from "./fx-engine";
 import { nextFacing } from "./boss-vector-grumble";
 import {
   SNOOZAKU_FEET,
@@ -32,6 +43,8 @@ export interface SnoozakuLook extends Omit<SnoozakuCue, "stride" | "speed"> {
   /** Where it faces (screen radians). */
   angle: number;
   gilded: boolean;
+  /** Its shade on the floor, for a design that has its own. */
+  shade?: FloorShade;
 }
 
 type Frame = { w: number; h: number; q: number; ox: number; oy: number };
@@ -58,8 +71,45 @@ const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 export const prewarmAtlas = (scene: Phaser.Scene, _phase?: Phase) => {
   atlas(scene);
 };
-function atlas(scene: Phaser.Scene) {
-  if (scene.textures.exists(SNOOZAKU_ATLAS)) return SNOOZAKU_ATLAS;
+/** The design it is drawn in, if not today's (boss-redesign/). */
+const design = () => bossRedesignOf("somnara");
+/** Does its own page have the shade on the floor? */
+export const snoozakuCastsShade = () => !!design()?.build.shade;
+const designPage = (): DesignPage | undefined => {
+  const drawn = design();
+  return (
+    drawn && {
+      boss: "somnara",
+      key: `${SNOOZAKU_ATLAS}-${drawn.name}`,
+      pieces: drawn.pieces,
+      picture: drawn.picture,
+    }
+  );
+};
+/** Ask the battle's loader for its page, if it ships as a picture. */
+export const queueAtlas = (scene: Phaser.Scene) => {
+  const page = designPage();
+  if (page) queuePage(scene, page);
+};
+/** Have a redesign's page at hand in the raid room; today's paints at once. */
+export const prepaintAtlas = () => {
+  const page = designPage();
+  if (page) keepPage(page);
+};
+interface Sheet {
+  key: string;
+  find(piece: string): Frame | undefined;
+  /** Pieces in more than one cell (a redesign's page only). */
+  splits?: Splits;
+}
+const todays: Sheet = { key: SNOOZAKU_ATLAS, find: (name) => frames.get(name) };
+function atlas(scene: Phaser.Scene): Sheet {
+  const page = designPage();
+  if (page) {
+    const { frames: found, splits } = pageTexture(scene, page);
+    return { key: page.key, find: (name) => found[name], splits };
+  }
+  if (scene.textures.exists(SNOOZAKU_ATLAS)) return todays;
   const A = buildAtlas(1) as {
     pages: HTMLCanvasElement[];
     pieces: Record<string, Frame & { sx: number; sy: number }>;
@@ -71,7 +121,7 @@ function atlas(scene: Phaser.Scene) {
     texture?.add(name, 0, p.sx, p.sy, p.w, p.h);
     frames.set(name, { w: p.w, h: p.h, q: p.q, ox: p.ox, oy: p.oy });
   }
-  return SNOOZAKU_ATLAS;
+  return todays;
 }
 
 /**
@@ -95,8 +145,11 @@ export function paintSnoozaku(g: Phaser.GameObjects.Graphics, o: SnoozakuLook) {
   rig.x = o.x;
   rig.y = o.y;
   rig.clock = o.time;
-  const P = snoozakuPose({ ...o, stride: rig.stride, speed: rig.speed });
-  const placed = snoozakuPlacements(P, facing, phase, o.time, o.reduced);
+  const cue: SnoozakuCue = { ...o, stride: rig.stride, speed: rig.speed };
+  const P = snoozakuPose(cue);
+  const build = design()?.build;
+  build?.temper?.settle(P, { ...cue, lavish: fxFor(scene).lavish });
+  const placed = snoozakuPlacements(P, facing, phase, o.time, o.reduced, build);
   const sheet = atlas(scene);
   const SC = SNOOZAKU_SCALE;
   rig.frame = scene.game.loop.frame;
@@ -113,7 +166,7 @@ export function paintSnoozaku(g: Phaser.GameObjects.Graphics, o: SnoozakuLook) {
     ? lerpColor(0xffffff, 0xb4afc4, P.dim)
     : o.hurt > 0.65
       ? 0xffe5ef
-      : o.gilded
+      : o.gilded && !build?.ownGold
         ? 0xffe1ad
         : 0xffffff;
   const seen = new Set<string>();
@@ -122,16 +175,17 @@ export function paintSnoozaku(g: Phaser.GameObjects.Graphics, o: SnoozakuLook) {
     list: typeof placed.images,
     layer: Phaser.GameObjects.Container,
   ) => {
-    for (const p of list) {
-      const f = frames.get(p.piece);
+    for (const p of withCells(list, sheet.splits)) {
+      const f = sheet.find(p.piece);
       if (!f) continue;
       let img = rig.images.get(p.key);
       if (!img) {
-        img = scene.add.image(0, 0, sheet, p.piece) as Sorted;
+        img = scene.add.image(0, 0, sheet.key, p.piece) as Sorted;
         img.setName(`snoozaku-${p.key}`);
         layer.add(img);
         rig.images.set(p.key, img);
-      } else if (img.frame.name !== p.piece) img.setTexture(sheet, p.piece);
+      } else if (img.texture.key !== sheet.key || img.frame.name !== p.piece)
+        img.setTexture(sheet.key, p.piece);
       seen.add(p.key);
       img.vz = z++;
       img
@@ -144,7 +198,16 @@ export function paintSnoozaku(g: Phaser.GameObjects.Graphics, o: SnoozakuLook) {
         .setTint(p.glow ? 0xffffff : tint);
     }
   };
-  show(placed.images, rig.actor);
+  show(
+    build?.shade && o.shade
+      ? overShade(
+          placed.images,
+          { ...o.shade, y: o.shade.y - SNOOZAKU_FEET },
+          SC,
+        )
+      : placed.images,
+    rig.actor,
+  );
   show(placed.glows, rig.glows);
   for (const [key, img] of rig.images)
     if (!seen.has(key)) img.setVisible(false);
@@ -155,6 +218,7 @@ export function paintSnoozaku(g: Phaser.GameObjects.Graphics, o: SnoozakuLook) {
     x: o.x + placed.trunk.x * SC,
     y: fy + placed.trunk.y * SC,
     behind: placed.view > 2,
+    grows: build?.trunkGrows,
   });
   const heart = { x: placed.heart.x * SC, y: placed.heart.y * SC };
   // the open weak point's ring, as every boss shows it
@@ -162,11 +226,22 @@ export function paintSnoozaku(g: Phaser.GameObjects.Graphics, o: SnoozakuLook) {
     rig.front.fillStyle(0xaaffdf, 0.15).fillCircle(heart.x, heart.y, 22);
     rig.front.lineStyle(2.5, 0xd9ffdb, 0.85).strokeCircle(heart.x, heart.y, 22);
   }
+  const at = (p: { x: number; y: number }) => ({
+    x: o.x + p.x * SC,
+    y: fy + p.y * SC,
+  });
+  const head = at(placed.head),
+    weak = { x: o.x + heart.x, y: fy + heart.y };
+  noteBossAnchors(scene, "somnara", {
+    head,
+    core: weak,
+    mouth: at(placed.tip),
+    facing,
+  });
   return {
-    x: o.x + heart.x,
-    y: fy + heart.y,
-    head: { x: o.x + placed.head.x * SC, y: fy + placed.head.y * SC },
-    eyes: placed.eyes.map((e) => ({ x: o.x + e.x * SC, y: fy + e.y * SC })),
+    ...weak,
+    head,
+    eyes: placed.eyes.map(at),
   };
 }
 function lerpColor(a: number, b: number, t: number) {

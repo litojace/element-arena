@@ -45,29 +45,28 @@ export const riteText = (r: Pick<Rite, "id" | "text">) =>
 export const skillTitle = (a: Pick<Ability, "id" | "name" | "description">) =>
   t("battle.hud.skillTitle", { name: skillName(a), text: skillText(a) });
 
-let byEnglish: Map<string, string> | undefined;
+let byEnglish: Map<string, () => string> | undefined;
 /**
  * A skill's shown name from its English one, for code handed only the
  * English (touch-controls.ts, combo callouts): every fighter's abilities,
  * the touch pad's Attack, Dash and Jump and its "Skill 1" stand-ins. A
- * name it doesn't know comes back as it is. Built once, on first use.
+ * name it doesn't know comes back as it is. The list is built once, on
+ * first use; the words are read when asked for.
  */
 export function shownSkillName(english: string) {
   if (!byEnglish) {
-    byEnglish = new Map<string, string>([
-      ["Attack", t("match.keys.attack")],
-      ["Dash", t("match.keys.dash")],
-      ["Jump", t("match.keys.jump")],
-      ...[1, 2, 3, 4].map(
-        (n) =>
-          [`Skill ${n}`, t("fighters.skill.slot", { n })] as [string, string],
-      ),
+    byEnglish = new Map<string, () => string>([
+      ["Attack", () => t("match.keys.attack")],
+      ["Dash", () => t("match.keys.dash")],
+      ["Jump", () => t("match.keys.jump")],
     ]);
+    for (const n of [1, 2, 3, 4])
+      byEnglish.set(`Skill ${n}`, () => t("fighters.skill.slot", { n }));
     for (const c of Object.values(CHARACTERS))
       for (const a of [c.basic, ...c.skills])
-        byEnglish.set(a.name, skillName(a));
+        byEnglish.set(a.name, () => skillName(a));
   }
-  return byEnglish.get(english) ?? english;
+  return byEnglish.get(english)?.() ?? english;
 }
 
 /** A combo mark's shown name from the English the server sends. */
