@@ -3,7 +3,7 @@
  * 20261218120000_story_progress.sql), through the service role: a
  * player's progress, read to check a stage is open, a won stage, saved
  * and paid once, and the claims a player card's stamps are read from
- * (migration 20261222133000_story_stamps.sql). Players read their own
+ * (migration 20261223230000_story_stamps.sql). Players read their own
  * through their login (arena_story_state, in service.ts), never through
  * this.
  */

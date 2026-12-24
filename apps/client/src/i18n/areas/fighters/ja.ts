@@ -318,7 +318,8 @@ const lines: Lines<typeof fighters> = {
   "fighters.wardrobe.none": "なし",
   "fighters.wardrobe.always": "ずっとあなたのもの",
   "fighters.wardrobe.takeItOff": "外す",
-  "fighters.wardrobe.more": "ショップでもっと",
+  // Word joiners (U+2060) hold もっと together: a tile's row ended inside it.
+  "fighters.wardrobe.more": "ショップでも\u2060っ\u2060と",
   "fighters.wardrobe.noSkinsYet": "{fighter}のスキンはまだないよ",
   "fighters.wardrobe.seeNew": "新作を見る",
   "fighters.wardrobe.openShop": "ショップへ →",

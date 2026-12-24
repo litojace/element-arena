@@ -26,6 +26,7 @@ import express from "express";
 import { createServer } from "node:http";
 import { randomBytes, randomInt, randomUUID } from "node:crypto";
 import { RoomRecords } from "./room-record.js";
+import { StickerOwners } from "./sticker-owners.js";
 import { registerChatHandlers } from "./handlers/chat.js";
 import { registerPushHandlers } from "./handlers/push.js";
 import { registerPlazaHandlers } from "./handlers/plaza.js";
@@ -922,6 +923,10 @@ export function createArenaServer(
       online: onlineCount(),
       queued: quickQueue.size,
     });
+  const stickers = new StickerOwners({
+    packsOf: (id) => accounts.stickerPacks?.(id) ?? Promise.resolve([]),
+    failed: (error) => connectionLog("sticker-packs-failed", { error }),
+  });
   const chat = new ChatHub({
     // Typed lines are on unless CHAT_FREE_TEXT=off (a switch to pause them).
     freeText: () =>
@@ -3063,6 +3068,7 @@ export function createArenaServer(
       chatReports,
       chatFriends,
       chatModes,
+      stickers,
       plaza,
       friendPush,
       accounts,
