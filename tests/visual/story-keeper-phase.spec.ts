@@ -3,18 +3,15 @@ import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import { storyStage } from "../../packages/shared/src/story/catalog";
 import { STORY_LINES } from "../../packages/shared/src/story/lines";
 import { payoutOf, stageRef } from "../../packages/shared/src/story/rewards";
-import {
-  allowBrowse,
-  createRoom,
-  exposeBattleGame,
-  openHub,
-  openPlayPanel,
-  pushUntilBattle,
-  snap,
-} from "./helpers";
+import { snap } from "./helpers";
 import { expectNoFontFallback } from "./font-fallback";
 import { expectMarksWhole } from "./marks-cut";
-import { ISLAND, setInsets } from "./ui-measure";
+import {
+  KEEPER_SIZES as SIZES,
+  openKeeper,
+  reads,
+  run,
+} from "./story-keeper-page";
 
 /*
  * Chapter 1's Keeper phase, "Hold the Mountain" (story/keeper-phase.ts),
@@ -24,12 +21,6 @@ import { ISLAND, setInsets } from "./ui-measure";
  * circle (three pips lit: theirs and the boss's own), and after two goes
  * without you the green answer arrow points at it, on every screen.
  */
-const SIZES = [
-  { name: "667x375", width: 667, height: 375, phone: true },
-  { name: "844x390", width: 844, height: 390, phone: true },
-  { name: "852x393", width: 852, height: 393, phone: true, island: true },
-  { name: "desktop", width: 1440, height: 900, phone: false },
-];
 /** Where you stand, out of the circle: the court's south-east. */
 const AWAY = { x: 1250, y: 700 };
 /**
@@ -41,46 +32,6 @@ const reading = (lang: Locale) => ({
   again: MESSAGES[lang]["story.line.roomForOne"],
   againTwice: MESSAGES[lang]["story.line.comingOrWhat"],
 });
-
-/** The raid scene, then the Keeper's story room in its place. */
-async function openKeeper(
-  page: Page,
-  size: (typeof SIZES)[number],
-  lang: Locale,
-  { boss, stage } = { boss: "grumblecrag", stage: "c1-t8" },
-) {
-  await page.addInitScript((id) => localStorage.setItem("ea-locale", id), lang);
-  await exposeBattleGame(page, "__keeperGame");
-  const errors = await openHub(page);
-  await page.evaluate(
-    (boss) => (window as any).__room("raid", { boss }),
-    boss,
-  );
-  await allowBrowse(page);
-  await openPlayPanel(page);
-  await createRoom(page);
-  await pushUntilBattle(page);
-  if (size.island) await setInsets(page, ISLAND);
-  await page.evaluate(async (stage) => {
-    const w = window as any;
-    const { createStoryKeeperDemo } = await import("/story-keeper-demo.ts");
-    w.__keeper = createStoryKeeperDemo(
-      (w.__raidArena?.serial ?? 0) + 1000,
-      stage,
-    );
-    w.__keeper.snapshot();
-  }, stage);
-  return errors;
-}
-
-/** Run the room on, a few drawn frames after. */
-async function run(page: Page, seconds: number, at?: { x: number; y: number }) {
-  await page.evaluate(
-    ([seconds, at]) => (window as any).__keeper.step(seconds, at),
-    [seconds, at] as const,
-  );
-  await page.waitForTimeout(300);
-}
 
 /** Into the phase, then `goes` landings without you, the next circle up with both allies in it. */
 async function toGoes(page: Page, goes: number) {
@@ -165,51 +116,6 @@ function underHud(page: Page) {
             ),
           );
     return { bottom, plates, headUnder: head < bottom, pipsOnHud };
-  });
-}
-
-/** What the HUD and the arrow show. */
-function reads(page: Page) {
-  return page.evaluate(() => {
-    const text = (sel: string) =>
-      document.querySelector<HTMLElement>(sel)?.textContent ?? "";
-    const cue = document.querySelector<HTMLElement>('[data-hud="cue"]');
-    const mark = document.querySelector<HTMLElement>(".answer-bearing");
-    return {
-      title: text('[data-hud="title"]'),
-      cue: cue?.textContent ?? "",
-      cueCut: cue ? cue.scrollWidth > cue.clientWidth + 1 : true,
-      arrow: mark
-        ? {
-            shown: !mark.hidden,
-            opacity: Number(getComputedStyle(mark).opacity),
-            color: getComputedStyle(mark.querySelector("span")!, "::before")
-              .borderLeftColor,
-            // Which way it points, and the way from it to the circle.
-            ...(() => {
-              const arrow = mark.querySelector("span")!,
-                m = new DOMMatrix(getComputedStyle(arrow).transform),
-                r = arrow.getBoundingClientRect();
-              const w = window as any,
-                k = w.__keeper.arena,
-                circle = k.raid.warnings.find((q: any) => q.kind === "share");
-              const v =
-                  w.__keeperGame.scene.getScene("arena").cameras.main.worldView,
-                game = document.getElementById("game")!.getBoundingClientRect();
-              if (!circle) return { turned: 0, toCircle: 0 };
-              const cx = game.left + ((circle.x - v.x) / v.width) * game.width,
-                cy = game.top + ((circle.y - v.y) / v.height) * game.height;
-              return {
-                turned: Math.atan2(m.b, m.a),
-                toCircle: Math.atan2(
-                  cy - (r.top + r.height / 2),
-                  cx - (r.left + r.width / 2),
-                ),
-              };
-            })(),
-          }
-        : null,
-    };
   });
 }
 

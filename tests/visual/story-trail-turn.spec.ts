@@ -8,12 +8,16 @@ import {
 } from "../../apps/client/src/story/world/world-model";
 import { trailNow } from "../../apps/client/src/story/world/trail/trail-seen";
 import { TRAIL_TURNS } from "../../apps/client/src/story/world/trail/trail-turns";
+import { placeScenes } from "../../apps/client/src/story/world/trail/paint/trail-placement";
+import { trailFrame } from "../../apps/client/src/story/world/trail/paint/trail-frame";
+import { PAINTED_DIR } from "../../scripts/trail-paint/inputs.mjs";
 import { settle, snap } from "./helpers";
 import { ALL_READ, comicsRead } from "./story-comics-read";
 import { openTrail, pickStop } from "./story-trail-open";
 
 // Some places turn when their Keeper is won (trail-turns.ts): the sea comes
-// back over chapter 2's Flats. The first time the player comes back after that the new picture fades in over the old one, once
+// back over chapter 2's Flats, chapter 3's lanterns catch. The first time the
+// player comes back after that the new picture fades in over the old one, once
 // (trail-turning.ts). "Dark" here is before, "lit" after.
 
 const chapterOf = (id: string) => STORY_CHAPTERS.find((c) => c.id === id)!;
@@ -48,19 +52,19 @@ const progress = (chapter: string, stars: number) => {
     CATALOG,
   );
 };
-/** The place whose first look after the win is watched. */
-const TURNING = chapterOf("c2");
-const BEFORE = progress(TURNING.id, 0);
-const WON = progress(TURNING.id, 3);
+const c3 = chapterOf("c3");
+const BEFORE = progress("c3", 0);
+const WON = progress("c3", 3);
 
 /** The places that turn: what their dark is, and stops that show it. */
 const PLACES = [
   { chapter: "c2", what: "tide", stops: ["ch2.opening", "c2-t4", "c2-t8"] },
+  { chapter: "c3", what: "lanterns", stops: ["c3-t1", "c3-t4", "c3-t8"] },
 ];
 
 const seenBefore = (() => {
-  const state = BEFORE.chapters.find((c) => c.id === TURNING.id)!;
-  const stops = trailStops(TURNING, state, ALL_READ);
+  const state = BEFORE.chapters.find((c) => c.id === "c3")!;
+  const stops = trailStops(c3, state, ALL_READ);
   return trailNow(stops, nextStop(stops));
 })();
 
@@ -74,7 +78,7 @@ const grounds = (page: Page) =>
     );
 
 /** Which of the trail's two grounds were downloaded. */
-function watchGrounds(page: Page, chapter = TURNING.id) {
+function watchGrounds(page: Page, chapter = "c3") {
   const asked = new Set<string>();
   page.on("request", (r) => {
     // Not Vite's module that names the address.
@@ -89,13 +93,11 @@ function watchGrounds(page: Page, chapter = TURNING.id) {
 
 /** The trail as last seen before the win: what it plays is news. */
 async function lastSeenBeforeTheWin(page: Page) {
-  await page.addInitScript(
-    ({ key, seen }) => {
-      if (!localStorage.getItem(key))
-        localStorage.setItem(key, JSON.stringify(seen));
-    },
-    { key: `ea-story-trail-seen:${TURNING.id}`, seen: seenBefore },
-  );
+  await page.addInitScript((seen) => {
+    const key = "ea-story-trail-seen:c3";
+    if (!localStorage.getItem(key))
+      localStorage.setItem(key, JSON.stringify(seen));
+  }, seenBefore);
 }
 
 for (const { chapter, what, stops } of PLACES)
@@ -114,7 +116,7 @@ for (const { chapter, what, stops } of PLACES)
         ["dark", 0],
         ["lit", 3],
       ] as const)
-        test(`is ${look} with ${stars} stars on its Keeper`, async ({
+        test(`are ${look} with ${stars} stars on its Keeper`, async ({
           page,
         }, info) => {
           await comicsRead(page);
@@ -132,17 +134,17 @@ for (const { chapter, what, stops } of PLACES)
         });
     });
 
-test.describe("the first look after Tidelotl is won", () => {
+test.describe("the first look after Inkpurr is won", () => {
   test.use({
     viewport: { width: 667, height: 375 },
     isMobile: true,
     hasTouch: true,
   });
 
-  test("the sea fades in over the dry Flats, once", async ({ page }) => {
+  test("the lit garden fades in over the dark one, once", async ({ page }) => {
     await comicsRead(page);
     await lastSeenBeforeTheWin(page);
-    // How much of the picture from before shows, frame by frame, from the page itself.
+    // How much of the dark garden shows, frame by frame, from the page itself.
     await page.addInitScript(() => {
       const shown: number[] = ((window as any).__dark = []);
       const look = () => {
@@ -152,7 +154,7 @@ test.describe("the first look after Tidelotl is won", () => {
       };
       requestAnimationFrame(look);
     });
-    await openTrail(page, "en", WON, { region: TURNING.order, still: false });
+    await openTrail(page, "en", WON, { region: 3, still: false });
     expect(await grounds(page)).toEqual(["lit"]);
     const shown = await page.evaluate(() => (window as any).__dark as number[]);
     expect(shown[0]).toBe(1);
@@ -163,7 +165,7 @@ test.describe("the first look after Tidelotl is won", () => {
     // The next look is simply lit.
     await page.evaluate(() => ((window as any).__dark.length = 0));
     await page.reload();
-    await openTrail(page, "en", WON, { region: TURNING.order, still: false });
+    await openTrail(page, "en", WON, { region: 3, still: false });
     expect(await grounds(page)).toEqual(["lit"]);
     expect(await page.evaluate(() => (window as any).__dark.length)).toBe(0);
   });
@@ -172,8 +174,47 @@ test.describe("the first look after Tidelotl is won", () => {
     await comicsRead(page);
     await lastSeenBeforeTheWin(page);
     const asked = watchGrounds(page);
-    await openTrail(page, "en", WON, { region: TURNING.order });
+    await openTrail(page, "en", WON, { region: 3 });
     expect(await grounds(page)).toEqual(["lit"]);
     expect(asked()).toEqual(["lit"]);
   });
+});
+
+// Up on the gate the sky and the picture's own edge showed through
+// Inkpurr's ink: only an Echo is see-through (23 Dec).
+test("Inkpurr on the gate is solid in both pictures", async ({ page }) => {
+  const frame = trailFrame(c3);
+  const gate = placeScenes(frame).placements.find(
+    (p) => p.kind === "yardGate",
+  )!;
+  await page.goto("/");
+  for (const name of ["trail-c3-ground", "trail-c3-ground-before"]) {
+    const least = await page.evaluate(
+      async ({ dir, name, w, x, y, k }) => {
+        const img = new Image();
+        img.src = `/@fs${dir}${name}.webp`;
+        await img.decode();
+        const s = img.naturalWidth / w;
+        const canvas = document.createElement("canvas");
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        const c = canvas.getContext("2d")!;
+        c.drawImage(img, 0, 0);
+        // Its forehead between its ears, above its gem.
+        const wide = 28 * k,
+          [top, foot] = [y - 245 * k, y - 226 * k];
+        const px = c.getImageData(
+          (x - wide / 2) * s,
+          top * s,
+          wide * s,
+          (foot - top) * s,
+        ).data;
+        let least = 255;
+        for (let i = 3; i < px.length; i += 4) least = Math.min(least, px[i]);
+        return least;
+      },
+      { dir: PAINTED_DIR, name, w: frame.w, x: gate.x, y: gate.y, k: gate.k },
+    );
+    expect(least, name).toBeGreaterThan(250);
+  }
 });

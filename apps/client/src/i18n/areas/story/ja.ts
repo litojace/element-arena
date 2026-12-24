@@ -2,12 +2,14 @@
 import type { Lines } from "../../define";
 import c1 from "./c1-ja";
 import c2 from "./c2-ja";
+import c3 from "./c3-ja";
 import c5 from "./c5-ja";
 import type { story } from "./en";
 
 const lines: Lines<typeof story> = {
   ...c1,
   ...c2,
+  ...c3,
   ...c5,
 
   "story.comic.label": "ストーリー",
@@ -92,7 +94,7 @@ const lines: Lines<typeof story> = {
   "story.goal.feat.grumblecrag":
     "Cragmuffの突進を全部、柱に誘導する（3回以上）",
   "story.goal.feat.tidewyrm": "Tidelotlを4回座礁させる",
-  "story.goal.feat.gloomshade": "誰も分身を叩かない",
+  "story.goal.feat.gloomshade": "自分は一度も分身を叩かない",
   "story.goal.feat.somnara": "ルーンのミスも時間切れもなしで夢を解く",
   "story.goal.feat.prismatail": "8秒以内にシールドを砕くのを3回",
   "story.goal.feat.emberwing": "離陸から20秒以内にLumiwickを落とすのを3回",

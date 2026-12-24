@@ -24,12 +24,14 @@ import { CAMP_SET } from "./camp";
 import { CANYON_SET } from "./canyon";
 import { CARD_SET } from "./card";
 import { COLUMNS_SET } from "./columns";
+import { GARDENS_SET } from "./gardens";
+import { HOLLOW_SET } from "./hollow";
+import { SNOOZAKU_SHAPE_SET } from "./snoozaku-shape";
 import { CROWD_SET } from "./crowd";
 import { DUSK_WELL_SET } from "./dusk-well";
 import { GATE_SET } from "./gate";
 import { HEIGHTS_SET } from "./heights";
 import { HOLES_SET } from "./holes";
-import { HOLLOW_SET } from "./hollow";
 import { PEBBLES_SET } from "./pebbles";
 import { RUBBLE_SET } from "./rubble";
 import { SHUTTERS_SET } from "./shutters";
@@ -50,15 +52,17 @@ export const SCENERY_SETS: readonly ScenerySet[] = [
   SHALLOWS_COURT_SET,
   SHALLOWS_PRACTICE_SET,
   SHALLOWS_NIGHT_SET,
+  GARDENS_SET,
   SHALLOWS_THINGS_SET,
   COLUMNS_SET,
   CAMP_SET,
   HOLLOW_SET,
   WELL_SET,
+  HUM_SET,
   ARENA_SET,
   SQUARE_SET,
   TIDELOTL_SHAPE_SET,
-  HUM_SET,
+  SNOOZAKU_SHAPE_SET,
   INKPURR_SHAPE_SET,
   ARENA_PILLAR_SET,
   BELONGINGS_SET,

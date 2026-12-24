@@ -2700,3 +2700,22 @@ Who it helps: of the 116 match reports kept since 1 Dec, 115 ran at 55 fps or
 more, their steps on time (median `sendGapP95` 38 ms). The one slow match
 (25.6 fps) had 88 ms. Not checked: a real slow phone, and Safari, whose
 timers may wait differently.
+
+### 36. A Keeper's phase on Low: the night is one flat layer (22 Dec 2026)
+
+"Lights On", the phase that ends chapter 3's raid stage, darkens the yard,
+fills it with sixteen copies of Inkpurr and leaves one lantern burning. The
+night is one flat fill over the court. The raid has a night of its own (a
+pool of dark at each lantern that is out, and soft edges); on Low it fades
+as the flat one comes in (`raid-gloomshade-art.ts`, `own`), so only one is
+paid for.
+
+Median ms a frame at 844×390, on Low, in software WebGL (the cloud
+container; no real phone was measured):
+
+|                | The fight before it | The phase, four runs   |
+| -------------- | ------------------- | ---------------------- |
+| Before         | 24                  | 31 to 31.6             |
+| One flat layer | 26.8 and 28.5       | 28.7, 28.9, 30.1, 31.7 |
+
+About 2 ms a frame over the fight it follows, from 7, with every copy kept.

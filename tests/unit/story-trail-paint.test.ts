@@ -26,6 +26,7 @@ import {
   freshStoryState,
   trailStops,
 } from "../../apps/client/src/story/world/world-model";
+import { GARDENS_SHAPES } from "../../apps/client/src/story/world/trail/paint/gardens/shapes";
 import { SHALLOWS_SHAPES } from "../../apps/client/src/story/world/trail/paint/shallows/shapes";
 import { VALE_SHAPES } from "../../apps/client/src/story/world/trail/paint/vale/shapes";
 import { paintOrder } from "../../apps/client/src/story/world/trail/paint/prop-paint";
@@ -176,7 +177,7 @@ describe("the story trails' painted pictures", () => {
 
       it("keep each scene inside its own span, apart from its neighbours'", () => {
         for (const p of placements) {
-          const span = sceneSpan(frame, p.stop, PROP_SHAPES[p.kind].between);
+          const span = sceneSpan(frame, p.stop, p.between);
           expect(
             p.box.x0,
             `${frame.ids[p.stop]} ${p.kind}`,
@@ -269,8 +270,8 @@ describe("the story trails' painted pictures", () => {
       });
 
       // The game draws the walked line along the road's middle, over the
-      // picture: it ran across the tops of the crates on the
-      // boardwalk (23 Dec).
+      // picture: it ran across the stone cat's face and the lanterns' tops
+      // in chapter 3 (23 Dec).
       it("keep what stands before the road under the line along its middle", () => {
         const line = frame.layout.bends.flatMap((bend) =>
           Array.from({ length: 61 }, (_, i) => toUnits(pointOn(bend, i / 60))),
@@ -298,11 +299,11 @@ describe("the story trails' painted pictures", () => {
     },
   );
 
-  // The places' kinds share one table: another place's boat, named "rowboat"
-  // as the Shallows' is, took its place on chapter 2's sand (23 Dec).
+  // The places' kinds share one table: the Gardens' boat, named "rowboat" as
+  // the Shallows' is, took its place on chapter 2's sand (23 Dec).
   it("no two places name a prop the same", () => {
-    const kinds = [VALE_SHAPES, SHALLOWS_SHAPES].flatMap((shapes) =>
-      Object.keys(shapes),
+    const kinds = [VALE_SHAPES, SHALLOWS_SHAPES, GARDENS_SHAPES].flatMap(
+      (shapes) => Object.keys(shapes),
     );
     expect(kinds.filter((kind, i) => kinds.indexOf(kind) !== i)).toEqual([]);
     expect(kinds.sort()).toEqual(Object.keys(PROP_SHAPES).sort());

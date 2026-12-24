@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { CHAPTER_1_GOOD_WHILE } from "../../apps/client/src/story/comic/chapters/chapter-1-good-while";
 import { CHAPTER_1_ONE_NIGHT } from "../../apps/client/src/story/comic/chapters/chapter-1-one-night";
+import { CHAPTER_2_ENDING } from "../../apps/client/src/story/comic/chapters/chapter-2-ending";
 import type { Comic } from "../../apps/client/src/story/comic/comic-types";
 import { previously } from "../../apps/client/src/story/comic/previously";
 
@@ -47,11 +48,55 @@ describe('"Previously"', () => {
   });
 
   it("leaves nobody mid-move", () => {
-    for (const page of CHAPTER_1_GOOD_WHILE.pages)
-      for (const a of previously(CHAPTER_1_GOOD_WHILE, page.id, { caption })
-        .panels[0].actors)
-        for (const move of ["beats", "holds", "moods", "walkIn", "rise", "tag"])
-          expect(a).not.toHaveProperty(move);
+    const moves =
+      "beats holds moods walkIn rise tag begins legs turns comes leaves";
+    for (const comic of [CHAPTER_1_GOOD_WHILE, CHAPTER_2_ENDING])
+      for (const page of comic.pages)
+        for (const a of previously(comic, page.id, { caption }).panels[0]
+          .actors)
+          for (const move of moves.split(" "))
+            expect(a).not.toHaveProperty(move);
+  });
+
+  // Chapter 3 opened on Tidefin where the page began, looking away, not a
+  // few steps on and turned back to wait for you (22 Dec).
+  it("shows each where its legs took it, looking its last way", () => {
+    const [page] = CHAPTER_1_GOOD_WHILE.pages;
+    const [panel] = page.panels;
+    const spot = { x: 40, bottom: 10, height: 30 };
+    const actors = [
+      {
+        ...panel.actors[0],
+        facing: "right" as const,
+        spot,
+        legs: [{ at: 500, ms: 800, to: { x: 7 }, gait: "walk" as const }],
+        turns: [{ at: 1500, facing: "left" as const }],
+      },
+    ];
+    const comic: Comic = {
+      ...CHAPTER_1_GOOD_WHILE,
+      pages: [{ ...page, panels: [{ ...panel, actors }] }],
+    };
+    const [now] = previously(comic, page.id, { caption }).panels[0].actors;
+    expect(now.spot).toEqual({ ...spot, x: 47 });
+    expect(now.facing).toBe("left");
+  });
+
+  it("has nobody who had left, and whoever nodded off asleep", () => {
+    const [page] = CHAPTER_1_GOOD_WHILE.pages;
+    const [panel] = page.panels;
+    const [actor] = panel.actors;
+    const actors = [
+      { ...actor, leaves: { at: 500, ms: 300 } },
+      { ...actor, comes: { at: 500, ms: 300 }, asleep: { at: 900 } },
+    ];
+    const comic: Comic = {
+      ...CHAPTER_1_GOOD_WHILE,
+      pages: [{ ...page, panels: [{ ...panel, actors }] }],
+    };
+    const memory = previously(comic, page.id, { caption }).panels[0].actors;
+    expect(memory).toHaveLength(1);
+    expect(memory[0].asleep).toBe(true);
   });
 
   it("keeps what a figure is: no lantern comes back to empty hands", () => {
@@ -77,6 +122,26 @@ describe('"Previously"', () => {
     const [memory] = previously(comic, page.id, { caption }).panels[0].actors;
     expect(memory.emptyHands).toBe(true);
     expect(memory.crest).toEqual({ lean: 1 });
+  });
+
+  it("has no picture that had gone by the end", () => {
+    const [page] = CHAPTER_1_GOOD_WHILE.pages;
+    const [panel] = page.panels;
+    const spot = { x: 50, bottom: 10, height: 20 };
+    const props = [
+      { picture: "well-bucket", spot, at: 300 },
+      { picture: "well-bubble", spot, until: 900 },
+      { rock: 3, spot },
+    ];
+    const comic: Comic = {
+      ...CHAPTER_1_GOOD_WHILE,
+      pages: [{ ...page, panels: [{ ...panel, props }] }],
+    };
+    const memory = previously(comic, page.id, { caption }).panels[0];
+    expect(memory.props).toEqual([
+      { picture: "well-bucket", spot },
+      { rock: 3, spot },
+    ]);
   });
 
   it("a thing handed over in it is in the hands it ended in", () => {

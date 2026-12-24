@@ -7,6 +7,7 @@ import {
   type TestInfo,
 } from "@playwright/test";
 import { LOCALES, MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
+import { stageRuleLines } from "../../apps/client/src/story/story-rules";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import {
   buildStoryState,
@@ -46,9 +47,18 @@ const LONGEST: Partial<Record<Locale, string>> = {
   vi: "Tụi bản sao tráo mặt mọi người. Bị biến thành ai thì cũng cứ thắng đi.",
 };
 /** One stage of each kind of room: a duel, a free-for-all of four, teams under meteors, waves, an elite, the Keeper; and each later chapter's fullest card. */
-const ROOMS = ["c1-t1", "c1-t2", "c1-t5", "c1-t3", "c1-s2", "c1-t8", "c2-t2"];
+const ROOMS = [
+  "c1-t1",
+  "c1-t2",
+  "c1-t5",
+  "c1-t3",
+  "c1-s2",
+  "c1-t8",
+  "c2-t2",
+  "c3-t2",
+];
 /** Of those, a match's rooms: their briefing is the Reveal, with the stars in a row. */
-const REVEALS = ["c1-t1", "c1-t2", "c1-t5", "c2-t2"];
+const REVEALS = ["c1-t1", "c1-t2", "c1-t5", "c2-t2", "c3-t2"];
 
 /** On how many lines the words of `of` stand. */
 const linesOf = (of: Locator) =>
@@ -338,6 +348,53 @@ for (const size of SIZES)
           await page.close();
         });
   }
+
+/** The stages with a rule to say, by chapter. Chapter 1's own: story-trail.spec.ts. */
+const RULED = STORY_CHAPTERS.slice(1).map(({ id, stages }) => ({
+  chapter: id,
+  ids: stages.filter((s) => stageRuleLines(s).length).map((s) => s.id),
+}));
+for (const { chapter, ids } of RULED)
+  for (const size of SIZES)
+    for (const lang of ["en", "es", "vi"] as const)
+      test(`${chapter}'s cards say their stage's rule (${lang} at ${size.name})`, async ({
+        browser,
+      }, info) => {
+        expect(ids.length).toBeGreaterThan(0);
+        const phone = size.width < 1000;
+        const page = await browser.newPage({
+          viewport: { width: size.width, height: size.height },
+          isMobile: phone,
+          hasTouch: phone,
+        });
+        await openTrail(
+          page,
+          lang,
+          stateOf(ids[0]!, () => 7),
+          {
+            ...size,
+            region: chapterOf(ids[0]!).order,
+          },
+        );
+        const card = page.locator(".wm-card");
+        for (const id of ids) {
+          await pickStop(page, id);
+          // (Not its reason, nor its Encore's line, which stands in a box.)
+          await expect(card.locator("> .wm-line:not(.story-why)")).toHaveCount(
+            1,
+          );
+          await settle(page);
+          expect(
+            await card.evaluate((e) => e.scrollHeight - e.clientHeight),
+            `${id}: hidden under the card's foot`,
+          ).toBeLessThanOrEqual(1);
+          const name = `why-rule-${id}-${lang}-${size.name}`;
+          await expectNoFontFallback(page, name);
+          await expectMarksWhole(page, name);
+          await snap(page, info, name);
+        }
+        await page.close();
+      });
 
 for (const { id: lang } of LOCALES)
   test(`every champion's role fits a Reveal's card (${lang})`, async ({

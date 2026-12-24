@@ -116,6 +116,11 @@ export interface Guest {
    * a long shadow.
    */
   room?: Partial<Room>;
+  /**
+   * In a `light` it draws its shadow itself: it is sized and stood by its
+   * body, measured in none (comic-actors.ts inOwnLook).
+   */
+  ownShadow?: true;
   /** The painted pictures it always has with it (carried.ts). */
   pictures?: readonly string[];
   /** What it carries, and where on it (carried.ts). */

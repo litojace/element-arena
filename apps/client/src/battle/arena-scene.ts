@@ -157,7 +157,11 @@ import {
   raidThreatsNear,
   underControls,
 } from "../raid-camera";
-import { keeperHeadroom, keeperPlate } from "../story/keeper-phase";
+import {
+  keeperHeadroom,
+  keeperPlate,
+  keeperPlateBelow,
+} from "../story/keeper-phase";
 import { stageGems } from "../story/stage-gems";
 import { breakWords, plateFitsBreak, type WordsBox } from "./break-banner";
 import {
@@ -168,6 +172,7 @@ import {
 } from "./camera-subject";
 import { knockoutPaused } from "./knockout-pause";
 import { ambientFighters, petAura } from "./own-first";
+import { PLATE_UNDER, PlateSides } from "./plate-sides";
 import { RoundEndShot, punchOverShot, shotTarget } from "./round-end-shot";
 import type { PillarRig } from "../raid-grumble-pillars-rig";
 import type { LayerAt } from "../raid-layers";
@@ -1246,6 +1251,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   private raidCamera = new RaidCamera();
   private cameraSubject = new CameraSubject();
   private roundEndShot = new RoundEndShot();
+  private plateSides = new PlateSides();
   /** What the PvP camera last framed; kept as it is through a knockout's pause. */
   private playFocus: CameraFocus | undefined;
   /** The view's zoom in play, before any punch or push-in. */
@@ -1986,7 +1992,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           this.scale.height,
           raidCameraHudBottom,
           raidFollow,
-          state.phase === "playing" && raidFocus
+          (state.phase === "playing" || paused) && raidFocus
             ? {
                 x: raidFocus.x,
                 y: raidFocus.y,
@@ -2334,6 +2340,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
               at: this.layerAt,
               court: this.courtRaid,
               drawnAt: (id) => this.positions.get(id),
+              me: myId,
             }
           : undefined,
       ) ?? [];
@@ -3581,7 +3588,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       // Canvas pixels → CSS pixels for the HTML nameplates.
       const css = this.scale.zoom;
       const labelX = ((x - view.x) * view.zoomX + this.scale.width / 2) * css;
-      const labelY =
+      const overHead =
         ((y -
           jump -
           view.y -
@@ -3590,6 +3597,23 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           view.zoomY +
           this.scale.height / 2) *
         css;
+      // (A Keeper's phase may thin a plate: story/keeper-phase.ts.)
+      const plateSpot = {
+        fighter: { x, y },
+        me: p.id === myId ? undefined : this.positions.get(myId),
+        px: 1 / (view.zoomX * css),
+      };
+      const side = this.plateSides.follow(
+        p.id,
+        keeperPlateBelow(state, p.id, plateSpot),
+        feelNow,
+      );
+      const thinned = keeperPlate(state, p.id, plateSpot) * side.shown;
+      const labelY = side.below
+        ? ((y + PLATE_UNDER - view.y) * view.zoomY + this.scale.height / 2) *
+            css +
+          nameplateSize(label, p.title ?? "").h
+        : overHead;
       // Decide first whether the plate shows: a hidden plate is never
       // measured or moved. A plate not yet measured on screen (a fighter
       // off screen from the start, or joining there) measured 0, which is
@@ -3607,7 +3631,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         serverPlayer.statuses.some(
           (s) => s.kind === "stealth" && p.id !== myId,
         ) ||
-        shown <= 0;
+        shown <= 0 ||
+        thinned <= 0;
       // In a round's break a plate shows whole where it stands, clear of
       // the break's words and the score, or not at all (break-banner.ts).
       const breakSize =
@@ -3670,10 +3695,13 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       setHudStyle(
         label,
         "opacity",
-        `${
-          Number(plateOpacity(p.hp > 0, behindCallout(calloutBox(), plate))) *
-          keeperPlate(state, p.id)
-        }`,
+        String(
+          Math.round(
+            Number(plateOpacity(p.hp > 0, behindCallout(calloutBox(), plate))) *
+              thinned *
+              100,
+          ) / 100,
+        ),
       );
     }
     // The raiders' signals over the plates just placed.

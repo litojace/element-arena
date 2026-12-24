@@ -35,6 +35,11 @@ wheel, the arrow keys); the token hops on to the next stop after a win.
   Tidelotl's idol on its steps, all from the comic's Shallows painters.
   Once Tidelotl is won the tide is in over them (`high-tide.ts`: how each
   thing stands, floats or lies under in it; `risen-sea.ts`: the water).
+- `trail/paint/gardens/`: Inkwell Gardens (chapter 3), by night: painted
+  once in daylight's colours, then lit by the moon and every lantern on the
+  way (`night.ts`, as the comic does). What burns hands its lamps to the
+  `burner` it stands with (`stand.ts`); a comic house carries its own from
+  the sheet it is painted on (`gardens/lit-art.ts`).
 - `trail/paint/terrace.ts`, `scatter.ts`: the paving a Keeper's lair stands
   on, and small things about the ground, for any place.
 - `trail/painted/`: the WebP pictures and `inputs.json`: their inputs'
@@ -106,8 +111,9 @@ are decoded, fading in (never ink before the painting).
 
 ## A place that turns with its story
 
-Some places look otherwise until their story changes them: the Flats lie dry
-until Tidelotl gives the tide back (the leads, 23 Dec). It is data, not a branch for one
+Some places look otherwise until their story changes them: every lantern of
+the Gardens is out until Inkpurr is won, and the Flats lie dry until Tidelotl
+gives the tide back (the leads, 23 Dec). It is data, not a branch for one
 chapter:
 
 - `trail-turns.ts` names the stage that turns a chapter's place
@@ -121,6 +127,8 @@ chapter:
   second once the stars are in (`trail-turning.ts`). With Reduce motion they
   are simply there.
 
+In the Gardens' dark picture the moon lights the houses and the road, and
+the hedges' and the copies' eyes show; every window and lantern is out.
 In the Shallows the picture from before is the low tide. With the tide in
 every prop keeps its place: what stood on the sand wades, what lay on it is
 under, and the boats are down off the roofs

@@ -1,5 +1,6 @@
 import type { RaidAnswer } from "./raid-answers.js";
 export * from "./raid-answers.js";
+import type { StoryLantern } from "./story/lantern.js";
 import { stormTwinsPattern } from "./raid-storm-twins.js";
 export * from "./raid-storm-twins.js";
 import { emberwingPattern } from "./raid-emberwing.js";
@@ -2646,6 +2647,8 @@ export interface RaidStoryState {
   eased?: true;
   /** Chapter 2's phase, "Nobody Leaves": the sea and the king's bubble. */
   rescue?: NobodyLeavesState;
+  /** Inkpurr's phase: the one lantern (story/lantern.ts). */
+  lantern?: StoryLantern;
 }
 export interface RaidState {
   /**
@@ -2733,16 +2736,25 @@ export interface RaidState {
   /** Gloomshade: the Lantern Yard's lanterns. */
   lanterns?: { x: number; y: number; lit: boolean; hits: number }[];
   /** Gloomshade's copies (the real one is the boss entity). */
-  decoys?: { id: number; x: number; y: number }[];
+  decoys?: {
+    id: number;
+    x: number;
+    y: number;
+    /** A story phase's copy coming or going: how much of it shows (0–1). */
+    fade?: number;
+    /** It is walking into the real one's shadow. */
+    home?: true;
+  }[];
   /** Creeping Curse stacks per raider, and who is Haunted until when. */
   curses?: Record<string, { stacks: number; hauntedUntil: number }>;
-  /** Short-lived light (Voltkit's Lightning Rod; `moon`: Nightfall's pools). */
+  /** Short-lived light (Voltkit's Lightning Rod; `moon`: Nightfall's pools; `carried`: the story's lantern). */
   lights?: {
     x: number;
     y: number;
     radius: number;
     until: number;
     moon?: boolean;
+    carried?: true;
   }[];
   /** The real Gloomshade is marked for everyone until this time. */
   revealUntil?: number;

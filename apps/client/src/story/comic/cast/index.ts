@@ -6,7 +6,9 @@ import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { t } from "../../../i18n";
 import { CRAGMUFF_GUEST } from "./cragmuff";
 import { DRIFTDOCK } from "./driftdock";
+import { GARDENS_PEOPLE } from "./gardens-people";
 import type { FaceSpot, Guest } from "./guest";
+import { INKPURR_GUESTS } from "./inkpurr";
 import { TIDELOTL_GUEST } from "./tidelotl";
 import { VILLAGERS } from "./villagers";
 import { finalFacing } from "../comic-timing";
@@ -17,6 +19,8 @@ export const GUESTS = {
   ...CRAGMUFF_GUEST,
   ...TIDELOTL_GUEST,
   ...DRIFTDOCK,
+  ...INKPURR_GUESTS,
+  ...GARDENS_PEOPLE,
   ...VILLAGERS,
 };
 export type GuestId = keyof typeof GUESTS;
@@ -44,6 +48,13 @@ export function isFaceless(who: string): boolean {
   if (!isGuest(who)) return false;
   const { faceless }: Guest = GUESTS[who];
   return faceless === true;
+}
+
+/** Whether someone draws its own shadow in a light (cast/guest.ts). */
+export function hasOwnShadow(who: string): boolean {
+  if (!isGuest(who)) return false;
+  const { ownShadow }: Guest = GUESTS[who];
+  return ownShadow === true;
 }
 
 /** Where someone's face is once their panel has played, unless it is at their

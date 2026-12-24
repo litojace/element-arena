@@ -30,6 +30,8 @@ const OVERHEAD: Readonly<Record<string, { clouds?: string; birds?: string }>> =
   {
     c1: { clouds: "vale-clouds", birds: "vale-birds" },
     c2: { clouds: "shallows-clouds", birds: "vale-birds" },
+    // Night: its moonlit clouds are painted with the sky, no bird is up.
+    c3: {},
   };
 
 /**

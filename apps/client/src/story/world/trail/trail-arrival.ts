@@ -1,7 +1,7 @@
 /**
  * What changed since the player last looked at a chapter's trail, played
  * once (owner, 21 Dec): the stars just won fill in, the place turns if one
- * of them turns it (its tide comes in), the road draws itself
+ * of them turns it (its lanterns catch), the road draws itself
  * on to the newly opened stop, the champion's token hops along it and the
  * new stop pops in, the view gliding along. Everything fades and scales
  * in, nothing blinks (CLAUDE.md, "Effects fade in and out"). With Reduce

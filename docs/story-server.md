@@ -218,6 +218,10 @@ just read the comic to its end (`opening-heard.ts`). The room's clock waits
 for "ready" already, so the server has no part in it: every briefing's
 button says it through `sayReady` (`battle/say-ready.ts`).
 
+A player who walks in as the very champion they meet there also hears that
+champion's twin line (`TWIN_LINES`, the same file), after the opening or
+alone, once as well.
+
 ### Someone to keep alive
 
 `rules: [{ kind: "escort", body: "mortar" }]` on a `waves` or `elite` stage

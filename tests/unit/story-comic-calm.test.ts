@@ -44,6 +44,10 @@ describe("a comic in the calmer settings", () => {
       "ch2.idol/halt: shallows-spray",
       "ch2.ending/one-more-go: shallows-spray",
       "ch2.ending/in-the-dark: shallows-glow",
+      // Rings on the water as the boat stops; the yawn going by, whose word
+      // and sleepers are there.
+      "ch3.opening/gardens: gardens-boat-wake",
+      "ch3.yawn/nobody-finished: gardens-yawn",
     ]);
   });
 
@@ -58,6 +62,14 @@ describe("a comic in the calmer settings", () => {
       // Popped before a word: "Got one Echo! …Why are there two now?", and
       // the two are all that stand there.
       "ch2.marsh/half-right: tidefin",
+      // The unlit Wick: the lit one, whose still has no `comes`, covers it.
+      "ch3.wick-lit/catches: wick",
+      // These move until they go: your shadow back under your feet, and the
+      // copies back into Inkpurr's. Each was seen standing before that.
+      "ch3.back-on/a-little-crooked: you",
+      "ch3.shadow/one-inkpurr: inkpurrCopy",
+      "ch3.shadow/one-inkpurr: inkpurrCopy",
+      "ch3.shadow/one-inkpurr: inkpurrCopy",
     ]);
   });
 });
