@@ -3,7 +3,6 @@ import { smoothstep } from "../../animation/fade-curves";
 import { BATTLE_GROUND_FLAT } from "../../ground";
 import { easeOut, hash, mix, span } from "../fx-timing";
 import {
-  contactShadow,
   cutStar,
   disc,
   softPool,
@@ -15,6 +14,7 @@ import {
 } from "./shapes";
 import { faded } from "./pens";
 import type { DrawnVictory } from "./victory";
+import { winnerShadow } from "./winner-shadow";
 
 /**
  * Disco (Party's dear finale): a dance floor of glass tiles lights up under
@@ -308,8 +308,7 @@ export const DISCO: DrawnVictory = {
       plain ? 3 : 8,
     );
     danceFloor(under, s, t, flat, plain);
-    // The floor hides the court's shadow under the winner: this is theirs on it.
-    contactShadow(under, s, { x: 0, y: 3, w: 46 }, floorShown(t));
+    winnerShadow(under, s, flat, floorShown(t));
     if (!plain) beams(under, s, t, flat);
     mirrorBall(under, s, t, plain);
   },
