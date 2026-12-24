@@ -86,6 +86,26 @@ const { ellipsePoints, MOST_SCALE } =
   await import("../../apps/client/src/graphics-list/paths");
 const Phaser = (await import("phaser")).default as any;
 
+/** Phaser's own drawing call `name`, with the ones it calls itself. */
+function phasersOwn(name: string) {
+  const source = readFileSync(
+    "node_modules/phaser/src/gameobjects/graphics/Graphics.js",
+    "utf8",
+  );
+  return new Function(
+    "Commands",
+    `return { ${[
+      ...["beginPath", "closePath", "moveTo", "lineTo"],
+      ...["fillPath", "strokePath", name],
+    ]
+      .map(
+        (n) =>
+          source.match(new RegExp(`    ${n}: function[^]*?\\n    \\}`))![0],
+      )
+      .join(",")} }`,
+  )(COMMAND);
+}
+
 const pts = (xy: number[][]) => xy.map(([x, y]) => ({ x, y }));
 describe("the Graphics renderer copied from Phaser", () => {
   it("is installed only on the Phaser version it was copied from", () => {
@@ -453,24 +473,7 @@ describe("rendering", () => {
 
   it("writes the same commands as Phaser's fillPoints and strokePoints", () => {
     installGraphicsRenderer(Phaser);
-    const source = readFileSync(
-        "node_modules/phaser/src/gameobjects/graphics/Graphics.js",
-        "utf8",
-      ),
-      { fillPoints, strokePoints } = Phaser.GameObjects.Graphics.prototype;
-    const theirs = (name: string) =>
-      new Function(
-        "Commands",
-        `return { ${[
-          ...["beginPath", "closePath", "moveTo", "lineTo"],
-          ...["fillPath", "strokePath", name],
-        ]
-          .map(
-            (n) =>
-              source.match(new RegExp(`    ${n}: function[^]*?\\n    \\}`))![0],
-          )
-          .join(",")} }`,
-      )(COMMAND);
+    const { fillPoints, strokePoints } = Phaser.GameObjects.Graphics.prototype;
     const points = [
       { x: 1, y: 2 },
       { x: 3, y: 4 },
@@ -481,11 +484,30 @@ describe("rendering", () => {
       ["strokePoints", strokePoints],
     ] as const)
       for (const more of [[], [true], [false, true], [true, true, 2]]) {
-        const a = { commandBuffer: [] as number[], ...theirs(name) },
+        const a = { commandBuffer: [] as number[], ...phasersOwn(name) },
           b = { commandBuffer: [] as number[] };
         a[name](points, ...more);
         expect(ours.call(b, points, ...more)).toBe(b);
         expect(b.commandBuffer).toEqual(a.commandBuffer);
+      }
+  });
+
+  it("writes Phaser's arc and slice in numbers only", () => {
+    // One true or false in a layer's list, and every number written after it
+    // is an object of its own.
+    installGraphicsRenderer(Phaser);
+    const { arc, slice } = Phaser.GameObjects.Graphics.prototype;
+    for (const [name, ours] of [
+      ["arc", arc],
+      ["slice", slice],
+    ] as const)
+      for (const more of [[], [true], [false, 0.02], [true, 0.5]]) {
+        const a = { commandBuffer: [] as unknown[], ...phasersOwn(name) },
+          b = { commandBuffer: [] as unknown[] };
+        a[name](1, 2, 30, 0.5, 2.5, ...more);
+        expect(ours.call(b, 1, 2, 30, 0.5, 2.5, ...more)).toBe(b);
+        expect(b.commandBuffer).toEqual(a.commandBuffer.map(Number));
+        expect(b.commandBuffer.every((n) => typeof n === "number")).toBe(true);
       }
   });
 

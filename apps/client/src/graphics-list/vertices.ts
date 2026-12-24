@@ -248,94 +248,98 @@ export function fillRect(
   { a, b, c, d, e, f }: Matrix,
 ) {
   const xw = x + width,
-    yh = y + height;
-  quad(
-    pipeline,
-    pipeline.fillTint,
-    x * a + y * c + e,
-    x * b + y * d + f,
-    x * a + yh * c + e,
-    x * b + yh * d + f,
-    xw * a + yh * c + e,
-    xw * b + yh * d + f,
-    xw * a + y * c + e,
-    xw * b + y * d + f,
-  );
+    yh = y + height,
+    xy = screenRoom(QUAD / 2);
+  xy[0] = x * a + y * c + e;
+  xy[1] = x * b + y * d + f;
+  xy[2] = x * a + yh * c + e;
+  xy[3] = x * b + yh * d + f;
+  xy[4] = xw * a + y * c + e;
+  xy[5] = xw * b + y * d + f;
+  xy[6] = xw * a + yh * c + e;
+  xy[7] = xw * b + yh * d + f;
+  writeQuads(pipeline, 1, QUAD, pipeline.fillTint);
 }
+
+/** The numbers in a station of a band, and in a quad of its own. */
+const STATION = 4,
+  QUAD = 8;
 
 /** Fill a band: a quad from each of its stations to the next. */
 export function fillBand(
   pipeline: ShapePipeline,
   /** x and y of a station's one edge, then of its other. */
-  points: number[],
+  points: ArrayLike<number>,
   from: number,
   stations: number,
   { a, b, c, d, e, f }: Matrix,
+  tint = pipeline.fillTint,
 ) {
-  let ux = 0,
-    uy = 0,
-    lx = 0,
-    ly = 0;
-  for (let n = 0, i = from; n < stations; n++, i += 4) {
-    const ux1 = points[i] * a + points[i + 1] * c + e,
-      uy1 = points[i] * b + points[i + 1] * d + f,
-      lx1 = points[i + 2] * a + points[i + 3] * c + e,
-      ly1 = points[i + 2] * b + points[i + 3] * d + f;
-    if (n)
-      quad(pipeline, pipeline.fillTint, ux, uy, lx, ly, lx1, ly1, ux1, uy1);
-    ux = ux1;
-    uy = uy1;
-    lx = lx1;
-    ly = ly1;
+  const xy = screenRoom(stations * 2);
+  for (let k = 0, i = from; k < stations * 4; k += 2, i += 2) {
+    const x = points[i],
+      y = points[i + 1];
+    xy[k] = x * a + y * c + e;
+    xy[k + 1] = x * b + y * d + f;
   }
+  writeQuads(pipeline, stations - 1, STATION, tint);
 }
 
-/** A quad: top left, bottom left, bottom right, top right. */
-export function quad(
+/**
+ * `count` quads whose corners are on the screen (screenRoom): each is top
+ * left, bottom left, then top right, bottom right, and the next one starts
+ * `step` numbers on (4: on this one's right edge). Written in one go: a call
+ * for each quad makes an object of every number handed to it.
+ */
+function writeQuads(
   pipeline: ShapePipeline,
-  tint: Tint,
-  x0: number,
-  y0: number,
-  x1: number,
-  y1: number,
-  x2: number,
-  y2: number,
-  x3: number,
-  y3: number,
+  count: number,
+  step: number,
+  { TL, TR, BL, BR }: Tint,
 ) {
-  const unit = room(pipeline, 6),
-    f32 = pipeline.vertexViewF32,
-    u32 = pipeline.vertexViewU32,
-    at = pipeline.vertexCount * VERTEX;
-  f32[at] = f32[at + 21] = x0;
-  f32[at + 1] = f32[at + 22] = y0;
-  f32[at + 2] = f32[at + 23] = 0;
-  f32[at + 3] = f32[at + 24] = 0;
-  f32[at + 4] = f32[at + 25] = unit;
-  f32[at + 5] = f32[at + 26] = SOLID;
-  u32[at + 6] = u32[at + 27] = tint.TL;
-  f32[at + 7] = x1;
-  f32[at + 8] = y1;
-  f32[at + 9] = 0;
-  f32[at + 10] = 1;
-  f32[at + 11] = unit;
-  f32[at + 12] = SOLID;
-  u32[at + 13] = tint.BL;
-  f32[at + 14] = f32[at + 28] = x2;
-  f32[at + 15] = f32[at + 29] = y2;
-  f32[at + 16] = f32[at + 30] = 1;
-  f32[at + 17] = f32[at + 31] = 1;
-  f32[at + 18] = f32[at + 32] = unit;
-  f32[at + 19] = f32[at + 33] = SOLID;
-  u32[at + 20] = u32[at + 34] = tint.BR;
-  f32[at + 35] = x3;
-  f32[at + 36] = y3;
-  f32[at + 37] = 1;
-  f32[at + 38] = 0;
-  f32[at + 39] = unit;
-  f32[at + 40] = SOLID;
-  u32[at + 41] = tint.TR;
-  written(pipeline, 6);
+  const xy = onScreen;
+  for (let n = 0; n < count;) {
+    // As many quads as there is room for.
+    const unit = room(pipeline, 6),
+      f32 = pipeline.vertexViewF32,
+      u32 = pipeline.vertexViewU32,
+      space = pipeline.vertexCapacity - pipeline.vertexCount,
+      until = Math.min(count, n + Math.floor(space / 6)),
+      vertices = (until - n) * 6;
+    let at = pipeline.vertexCount * VERTEX;
+    for (; n < until; n++, at += VERTEX * 6) {
+      const k = n * step;
+      f32[at] = f32[at + 21] = xy[k];
+      f32[at + 1] = f32[at + 22] = xy[k + 1];
+      f32[at + 2] = f32[at + 23] = 0;
+      f32[at + 3] = f32[at + 24] = 0;
+      f32[at + 4] = f32[at + 25] = unit;
+      f32[at + 5] = f32[at + 26] = SOLID;
+      u32[at + 6] = u32[at + 27] = TL;
+      f32[at + 7] = xy[k + 2];
+      f32[at + 8] = xy[k + 3];
+      f32[at + 9] = 0;
+      f32[at + 10] = 1;
+      f32[at + 11] = unit;
+      f32[at + 12] = SOLID;
+      u32[at + 13] = BL;
+      f32[at + 14] = f32[at + 28] = xy[k + 6];
+      f32[at + 15] = f32[at + 29] = xy[k + 7];
+      f32[at + 16] = f32[at + 30] = 1;
+      f32[at + 17] = f32[at + 31] = 1;
+      f32[at + 18] = f32[at + 32] = unit;
+      f32[at + 19] = f32[at + 33] = SOLID;
+      u32[at + 20] = u32[at + 34] = BR;
+      f32[at + 35] = xy[k + 4];
+      f32[at + 36] = xy[k + 5];
+      f32[at + 37] = 1;
+      f32[at + 38] = 0;
+      f32[at + 39] = unit;
+      f32[at + 40] = SOLID;
+      u32[at + 41] = TR;
+    }
+    written(pipeline, vertices);
+  }
 }
 
 /**
@@ -352,9 +356,11 @@ export function strokePath(
   m: Matrix,
 ) {
   const { a, b, c, d, e, f } = m,
-    tint = pipeline.strokeTint,
     joins = lineWidth > 2,
-    last = from + (length - 1) * STRIDE;
+    last = from + (length - 1) * STRIDE,
+    // At most a segment, the joint before it and the one that closes the path.
+    xy = screenRoom(((2 * length + 1) * QUAD) / 2);
+  let n = 0;
   // The first segment's start and the last one's end, to join at.
   let started = false,
     sx0 = 0,
@@ -389,10 +395,24 @@ export function strokePath(
       trY = (bx + bl0) * b + (by + bl1) * d + f,
       tlX = (ax + al0) * a + (ay + al1) * c + e,
       tlY = (ax + al0) * b + (ay + al1) * d + f;
-    quad(pipeline, tint, tlX, tlY, blX, blY, brX, brY, trX, trY);
+    xy[n++] = tlX;
+    xy[n++] = tlY;
+    xy[n++] = blX;
+    xy[n++] = blY;
+    xy[n++] = trX;
+    xy[n++] = trY;
+    xy[n++] = brX;
+    xy[n++] = brY;
     if (!joins) continue;
     if (i > from && ended) {
-      quad(pipeline, tint, tlX, tlY, blX, blY, ex0, ey0, ex1, ey1);
+      xy[n++] = tlX;
+      xy[n++] = tlY;
+      xy[n++] = blX;
+      xy[n++] = blY;
+      xy[n++] = ex1;
+      xy[n++] = ey1;
+      xy[n++] = ex0;
+      xy[n++] = ey0;
     } else {
       sx0 = tlX;
       sy0 = tlY;
@@ -401,7 +421,14 @@ export function strokePath(
       started = true;
     }
     if (!open && i === last - STRIDE && started) {
-      quad(pipeline, tint, brX, brY, trX, trY, sx0, sy0, sx1, sy1);
+      xy[n++] = brX;
+      xy[n++] = brY;
+      xy[n++] = trX;
+      xy[n++] = trY;
+      xy[n++] = sx1;
+      xy[n++] = sy1;
+      xy[n++] = sx0;
+      xy[n++] = sy0;
     } else {
       ex0 = brX;
       ey0 = brY;
@@ -410,4 +437,5 @@ export function strokePath(
       ended = true;
     }
   }
+  writeQuads(pipeline, n / QUAD, QUAD, pipeline.strokeTint);
 }

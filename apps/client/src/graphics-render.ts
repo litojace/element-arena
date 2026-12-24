@@ -29,7 +29,8 @@
  *   (graphics-list/ring.ts);
  * - what stands still is cut into triangles once (graphics-list/stills.ts);
  * - fillPoints and strokePoints write their path in one go
- *   (graphics-list/paths.ts).
+ *   (graphics-list/paths.ts);
+ * - a layer's list holds numbers only (arcCall).
  *
  * Everything else (commands, styles, transforms, gradients, the order of
  * drawing) is Phaser's own code, copied from 3.90.0. `installGraphicsRenderer`
@@ -85,6 +86,10 @@ export function renderGraphics(
 let originals: Record<string, unknown> | undefined;
 type PointsPath =
   Parameters<typeof pointsPath> extends [unknown, ...infer Rest] ? Rest : never;
+type SliceArc =
+  Parameters<typeof arcCall> extends [unknown, unknown, ...infer Rest]
+    ? Rest
+    : never;
 type Layer = Phaser.GameObjects.Graphics;
 const listOf = (g: Layer) =>
   (g as unknown as { commandBuffer: number[] }).commandBuffer;
@@ -109,8 +114,44 @@ const pointsCall = (command: number) =>
     list.push(command);
     return this;
   };
+/**
+ * Phaser's arc, with 1 or 0 for the way round and not true or false: a list
+ * with anything but numbers in it keeps an object for every number after,
+ * for as long as its layer lives (four times the memory, near twice the time).
+ */
+function arcCall(
+  this: Layer,
+  x: number,
+  y: number,
+  radius: number,
+  startAngle: number,
+  endAngle: number,
+  anticlockwise = false,
+  overshoot = 0,
+) {
+  listOf(this).push(
+    COMMAND.ARC,
+    x,
+    y,
+    radius,
+    startAngle,
+    endAngle,
+    anticlockwise ? 1 : 0,
+    overshoot,
+  );
+  return this;
+}
+/** Phaser's slice, whose arc is the one above. */
+function sliceCall(this: Layer, x: number, y: number, ...arc: SliceArc) {
+  listOf(this).push(COMMAND.BEGIN_PATH, COMMAND.MOVE_TO, x, y);
+  arcCall.call(this, x, y, ...arc);
+  listOf(this).push(COMMAND.CLOSE_PATH);
+  return this;
+}
 const replacements: Record<string, unknown> = {
   renderWebGL: renderGraphics,
+  arc: arcCall,
+  slice: sliceCall,
   fillEllipse: ellipseCall(COMMAND.FILL_ELLIPSE),
   strokeEllipse: ellipseCall(COMMAND.STROKE_ELLIPSE),
   fillPoints: pointsCall(COMMAND.FILL_PATH),
