@@ -147,4 +147,5 @@
 {"run":"lumiwick:flame-ring:high:solo:skills","frames":116,"drawn":{"today":20.38,"now":22.39,"more":1.89,"second":[23.94,26.41],"slow":[28.9,31.5]},"code":{"today":3.71,"now":4.43,"more":0.69,"second":[3.89,4.93],"slow":[5,5.8]},"memory":[24.8,29.8]}
 {"note":"FINAL 4: bosses d05bbf05e + Boss skills 5d0169853 (the four lighter attacks, the newest ultimates in)"}
 {"run":"ascendant-3:nightfall:low:solo","frames":94,"drawn":{"today":16.43,"now":17.91,"more":0.64,"second":[19.12,19.42],"slow":[20.8,20.7]},"code":{"today":2.06,"now":2.21,"more":0.09,"second":[2.35,2.43],"slow":[2.9,2.9]},"memory":[25.8,27.3]}
+{"run":"asc-ink-crowd:nightfall:low:0-4","frames":120,"drawn":{"today":59.47,"now":62.42,"more":1.97,"second":[75.57,77.22],"slow":[78.8,79.9]},"code":{"today":16.73,"now":17.06,"more":0.26,"second":[26.02,26.06],"slow":[28.2,28.6]},"memory":[28,29.5]}
 {"run":"no-shade:snoozaku:whale-song:low:solo:skills","frames":163,"drawn":{"today":26.25,"now":23.44,"more":-3.42,"second":[30.08,30.42],"slow":[38.4,36.55]},"code":{"today":3.42,"now":3.63,"more":0.21,"second":[3.71,3.85],"slow":[4.75,4.9]},"memory":[30.6,39.4]}
