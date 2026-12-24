@@ -21,8 +21,6 @@ export interface MasteryData {
   looks?: Partial<Record<CharacterId, SkinLook | null>>;
   /** The fighter whose detail is open. */
   open: CharacterId | null;
-  /** Your own card (goals, what a tier pays) or somebody else's. */
-  mine: boolean;
   /** Whether a fighter's page can be opened from here. */
   pages: boolean;
 }
@@ -93,7 +91,7 @@ export function tallyMarkup(tally: { tier: MasteryTier; fighters: number }[]) {
     .reverse()
     .map(
       ({ tier, fighters }) =>
-        `<li class="${fighters ? "" : "is-none"}"${tierStyle(tier)} title="${esc(masteryName(tier.name))}">${badgeImage(tier.name, fighters > 0)}<b class="ui-num">${fighters}</b><small>${esc(masteryName(tier.name))}</small></li>`,
+        `<li class="${fighters ? "" : "is-none"}"${tierStyle(tier)} title="${esc(masteryName(tier.name))}">${badgeImage(tier.name, fighters > 0)}<b class="ui-num">${fighters}</b><span class="sr-only">${esc(masteryName(tier.name))}</span></li>`,
     )
     .join("")}</ul>`;
 }
@@ -102,7 +100,7 @@ export function tallyMarkup(tally: { tier: MasteryTier; fighters: number }[]) {
  * A fighter's road: the four tiers in order, each with the matches it
  * takes and what it pays, the line between them filled as far as you are.
  */
-export function roadMarkup(e: MasteryEntry, mine: boolean) {
+export function roadMarkup(e: MasteryEntry) {
   const steps = MASTERY_TIERS.map((tier, i) => {
     const from = i ? MASTERY_TIERS[i - 1].matches : 0;
     const filled =
@@ -116,7 +114,7 @@ export function roadMarkup(e: MasteryEntry, mine: boolean) {
     const state = reached
       ? t("players.mastery.reached")
       : matchesText(tier.matches);
-    return `<li class="ms-step${reached ? " is-reached" : next ? " is-next" : ""}" style="--tier:${tierColor(tier.name)};--p:${filled.toFixed(0)}%"><span class="ms-step-badge">${badgeImage(tier.name, reached)}</span><b class="ms-step-name">${esc(masteryName(tier.name))}</b><small class="ms-step-need">${reached ? '<span class="ms-tick" aria-hidden="true">✓</span>' : ""}${esc(state)}</small>${mine ? reward(tier.name) + title : ""}</li>`;
+    return `<li class="ms-step${reached ? " is-reached" : next ? " is-next" : ""}" style="--tier:${tierColor(tier.name)};--p:${filled.toFixed(0)}%"><span class="ms-step-badge">${badgeImage(tier.name, reached)}</span><b class="ms-step-name">${esc(masteryName(tier.name))}</b><small class="ms-step-need">${reached ? '<span class="ms-tick" aria-hidden="true">✓</span>' : ""}${esc(state)}</small>${reward(tier.name)}${title}</li>`;
   }).join("");
   return `<ol class="ms-road" aria-label="${t("players.mastery.road")}">${steps}</ol>`;
 }

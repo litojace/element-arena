@@ -34,19 +34,13 @@ const lines: Lines<typeof players> = {
   "players.records.problem": "Tus estadísticas no están disponibles",
 
   "players.mastery": "Maestría de luchadores",
-  "players.mastery.note": "Insignias por partidas jugadas",
   "players.mastery.best": "{fighter} {tier}",
   "players.mastery.tier.Bronze": "Bronce",
   "players.mastery.tier.Silver": "Plata",
   "players.mastery.tier.Gold": "Oro",
   "players.mastery.tier.Crystal": "Cristal",
-  "players.mastery.letter.Bronze": "B",
-  "players.mastery.letter.Silver": "P",
-  "players.mastery.letter.Gold": "O",
-  "players.mastery.letter.Crystal": "C",
   "players.mastery.of": "Maestría {tier}",
   "players.mastery.none": "sin maestría",
-  "players.mastery.noneRing": "Sin maestría",
   "players.mastery.label":
     "{fighter}: {mastery}, {played} jugadas, {won} ganadas",
   "players.mastery.labelNext":
@@ -70,8 +64,6 @@ const lines: Lines<typeof players> = {
   "players.mastery.top": "Al máximo",
   "players.mastery.counted": "Aquí cuentan {n}. Los bots fáciles no.",
   "players.mastery.page": "Ver luchador",
-  "players.mastery.waiting": "Te esperan",
-  "players.mastery.shelfEmpty": "Juega {n} partidas con un luchador",
 
   "players.rank.unranked": "Sin rango",
   "players.rank.placementLeft.one": "Te queda {n} partida de clasificación",

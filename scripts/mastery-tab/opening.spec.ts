@@ -7,7 +7,7 @@ import {
 /**
  * How long the Mastery tab takes to open on a 4x slower CPU: from the tap to
  * the frame after its first paint, and the script and layout inside the tap.
- * The first opening apart from the later ones (DIR=a|b, on this branch).
+ * The first opening apart from the later ones.
  */
 test("mastery tab opening time", async ({ browser }) => {
   for (const who of MASTERY_PLAYERS) {
@@ -15,9 +15,6 @@ test("mastery tab opening time", async ({ browser }) => {
       viewport: { width: 844, height: 390 },
     });
     await openMasteryTab(page, who);
-    await page.evaluate((d) => {
-      history.replaceState(null, "", `?mastery=${d}`);
-    }, process.env.DIR ?? "a");
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
     const times = await page.evaluate(async () => {

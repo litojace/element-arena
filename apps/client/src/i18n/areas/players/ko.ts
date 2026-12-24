@@ -34,19 +34,13 @@ const lines: Lines<typeof players> = {
   "players.records.problem": "기록을 불러올 수 없어요",
 
   "players.mastery": "캐릭터 숙련도",
-  "players.mastery.note": "플레이한 매치 수로 받는 배지",
   "players.mastery.best": "{tier} {fighter}",
   "players.mastery.tier.Bronze": "브론즈",
   "players.mastery.tier.Silver": "실버",
   "players.mastery.tier.Gold": "골드",
   "players.mastery.tier.Crystal": "크리스탈",
-  "players.mastery.letter.Bronze": "B",
-  "players.mastery.letter.Silver": "S",
-  "players.mastery.letter.Gold": "G",
-  "players.mastery.letter.Crystal": "C",
   "players.mastery.of": "{tier} 숙련도",
   "players.mastery.none": "숙련도 없음",
-  "players.mastery.noneRing": "숙련도 없음",
   "players.mastery.label": "{fighter}: {mastery}, {played}판, {won}승",
   "players.mastery.labelNext":
     "{fighter}: {mastery}, {played}판, {won}승, {left}판 더 하면 {next}",
@@ -69,8 +63,6 @@ const lines: Lines<typeof players> = {
   "players.mastery.top": "만렙 달성",
   "players.mastery.counted": "{n}판만 인정돼요. 쉬움 봇은 빼고요.",
   "players.mastery.page": "캐릭터 보기",
-  "players.mastery.waiting": "기다리는 중",
-  "players.mastery.shelfEmpty": "한 캐릭터로 {n}판 플레이",
 
   "players.rank.unranked": "언랭크",
   "players.rank.placementLeft.one": "배치고사 {n}판 남음",

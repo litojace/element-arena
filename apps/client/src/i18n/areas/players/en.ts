@@ -43,19 +43,13 @@ export const players = {
   "players.records.problem": "Your records aren't available",
 
   "players.mastery": "Fighter mastery",
-  "players.mastery.note": "Badges for matches played",
   "players.mastery.best": "{tier} {fighter}",
   "players.mastery.tier.Bronze": "Bronze",
   "players.mastery.tier.Silver": "Silver",
   "players.mastery.tier.Gold": "Gold",
   "players.mastery.tier.Crystal": "Crystal",
-  "players.mastery.letter.Bronze": "B",
-  "players.mastery.letter.Silver": "S",
-  "players.mastery.letter.Gold": "G",
-  "players.mastery.letter.Crystal": "C",
   "players.mastery.of": "{tier} mastery",
   "players.mastery.none": "no mastery",
-  "players.mastery.noneRing": "No mastery",
   "players.mastery.label": "{fighter}: {mastery}, {played} played, {won} won",
   "players.mastery.labelNext":
     "{fighter}: {mastery}, {played} played, {won} won, {left} more for {next}",
@@ -78,8 +72,6 @@ export const players = {
   "players.mastery.top": "Maxed out",
   "players.mastery.counted": "{n} count here. Easy bots don't.",
   "players.mastery.page": "Fighter page",
-  "players.mastery.waiting": "Waiting",
-  "players.mastery.shelfEmpty": "Play {n} matches with one fighter",
 
   "players.rank.unranked": "Unranked",
   "players.rank.placementLeft.one": "{n} placement match left",

@@ -34,19 +34,13 @@ const lines: Lines<typeof players> = {
   "players.records.problem": "戦績を読み込めなかったよ",
 
   "players.mastery": "キャラ熟練度",
-  "players.mastery.note": "試合数でもらえるバッジ",
   "players.mastery.best": "{tier}・{fighter}",
   "players.mastery.tier.Bronze": "ブロンズ",
   "players.mastery.tier.Silver": "シルバー",
   "players.mastery.tier.Gold": "ゴールド",
   "players.mastery.tier.Crystal": "クリスタル",
-  "players.mastery.letter.Bronze": "銅",
-  "players.mastery.letter.Silver": "銀",
-  "players.mastery.letter.Gold": "金",
-  "players.mastery.letter.Crystal": "晶",
   "players.mastery.of": "熟練度{tier}",
   "players.mastery.none": "熟練度なし",
-  "players.mastery.noneRing": "熟練度なし",
   "players.mastery.label": "{fighter}：{mastery}、{played}試合、{won}勝",
   "players.mastery.labelNext":
     "{fighter}：{mastery}、{played}試合、{won}勝、あと{left}試合で{next}",
@@ -69,8 +63,6 @@ const lines: Lines<typeof players> = {
   "players.mastery.top": "カンスト",
   "players.mastery.counted": "対象は{n}試合。かんたんボットは数えないよ。",
   "players.mastery.page": "キャラ詳細",
-  "players.mastery.waiting": "出番待ち",
-  "players.mastery.shelfEmpty": "同じキャラで{n}試合あそぼう",
 
   "players.rank.unranked": "ランクなし",
   "players.rank.placementLeft.one": "ランク決定戦あと{n}試合",

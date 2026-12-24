@@ -41,27 +41,18 @@ for (const [device, all] of Object.entries({ TOUCH, DESKTOP }))
       for (const size of sizes) {
         await page.setViewportSize({ width: size.width, height: size.height });
         if (size.island) await setInsets(page, ISLAND);
-        for (const dir of (process.env.DIR ?? "a,b,wide").split(",")) {
-          await page.evaluate((d) => {
-            history.replaceState(null, "", `?mastery=${d}`);
-          }, dir);
-          const tab = (id: string) =>
-            page.locator(`[data-ui-profile-tab="${id}"]`).click();
-          await tab("overview");
-          await tab("mastery");
-          await settle(page);
-          const name = `${OUT}/${dir}-${size.name}-${who}`;
-          await page.screenshot({ path: `${name}.png` });
-          const pick = page.locator(
-            dir !== "b"
-              ? '.ms-tile[data-mastery-fighter="cindrake"]'
-              : '.ms-figure[data-mastery-fighter="pyranda"]',
-          );
-          await pick.click();
-          await settle(page);
-          await page.screenshot({ path: `${name}-open.png` });
-          await pick.click();
-        }
+        const tab = (id: string) =>
+          page.locator(`[data-ui-profile-tab="${id}"]`).click();
+        await tab("overview");
+        await tab("mastery");
+        await settle(page);
+        const name = `${OUT}/${size.name}-${who}`;
+        await page.screenshot({ path: `${name}.png` });
+        const pick = page.locator('.ms-tile[data-mastery-fighter="cindrake"]');
+        await pick.click();
+        await settle(page);
+        await page.screenshot({ path: `${name}-open.png` });
+        await pick.click();
       }
       await context.close();
     });

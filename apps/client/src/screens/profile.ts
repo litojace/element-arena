@@ -20,6 +20,7 @@ import {
 } from "../../../../packages/shared/src/accounts";
 import type { CharacterId } from "../../../../packages/shared/src/index";
 import { t } from "../i18n";
+import { showRoad } from "./mastery/mastery-tab";
 import "./profile.css";
 import "./match-history.css";
 
@@ -292,9 +293,7 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
       const id = d.masteryFighter as CharacterId;
       view.masteryOpen = view.masteryOpen === id ? null : id;
       render();
-      root()
-        .querySelector<HTMLElement>(".ms-detail")
-        ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+      showRoad(root());
     } else if (d.masteryPage) {
       panel.close();
       hooks.fighterPage?.(d.masteryPage as CharacterId);

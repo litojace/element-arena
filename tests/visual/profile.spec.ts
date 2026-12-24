@@ -372,24 +372,15 @@ for (const size of SIZES)
         "Cragbreaker",
       );
       await tab("mastery");
-      await expect(panel.locator(".pf-mastery-chip")).toHaveCount(18);
-      // Every fighter's portrait is one shared picture, not inline art
-      // (fighterPortrait): the grid stays light to open and switch to.
+      await expect(panel.locator(".ms-tile")).toHaveCount(18);
+      // Every fighter is one shared picture, not inline art
+      // (fighterCardPicture): the tab stays light to open and switch to.
       await expect(
-        panel.locator(".pf-mastery-chip .ui-avatar > img"),
+        panel.locator(".ms-tile .ms-stand > svg[data-picture]"),
       ).toHaveCount(18);
-      await expect(
-        panel.locator(".pf-mastery-chip .ui-avatar > svg"),
-      ).toHaveCount(0);
-      await expect
-        .poll(() =>
-          panel
-            .locator(".pf-mastery-chip .ui-avatar > img")
-            .evaluateAll((imgs: HTMLImageElement[]) =>
-              imgs.every((i) => i.complete && i.naturalWidth > 0),
-            ),
-        )
-        .toBe(true);
+      await expect(panel.locator(".ms-stand svg[data-picture] *")).toHaveCount(
+        0,
+      );
       await tab("overview");
       await expect(panel.locator(".pf-mini")).toHaveCount(2);
       await tab("trophies");
@@ -431,14 +422,7 @@ for (const size of SIZES)
           };
         });
       const places: Record<string, unknown> = {};
-      for (const t of [
-        "overview",
-        "matches",
-        "avatar",
-        "titles",
-        "mastery",
-        "trophies",
-      ]) {
+      for (const t of ["overview", "matches", "avatar", "titles", "trophies"]) {
         await tab(t);
         places[t] = await cardPlace();
       }
@@ -450,6 +434,9 @@ for (const size of SIZES)
         ).toBeLessThanOrEqual(1);
       for (const [t, p] of Object.entries(places))
         expect(p, `the card on the ${t} tab`).toEqual(first);
+      // Mastery takes the whole panel, without the card.
+      await tab("mastery");
+      await expect(card).toHaveCount(0);
       // Every tab fits its column, nothing cut off or spilling.
       for (const t of ["overview", "matches", "titles", "mastery"]) {
         await tab(t);
@@ -498,13 +485,10 @@ for (const size of SIZES)
       // No row of Ranks / Journey / Raid rewards links: the Journey and
       // Ranked tiles and the trophies above open those already.
       await expect(panel.locator(".pf-links")).toHaveCount(0);
-      // One size each: tiles, title chips' height, mastery chips, trophies,
+      // One size each: tiles, title chips' height, mastery tiles, trophies,
       // the two summaries; the tiles share a top edge.
       await tab("mastery");
-      expect(
-        await sizes(page, ".pf-mastery-chip"),
-        "mastery chips",
-      ).toHaveLength(1);
+      expect(await sizes(page, ".ms-tile"), "mastery tiles").toHaveLength(1);
       await tab("trophies");
       expect(await sizes(page, ".pf-trophy"), "trophies").toHaveLength(1);
       await tab("titles");
@@ -522,17 +506,17 @@ for (const size of SIZES)
       expect(await sizes(page, ".pf-mini"), "summaries").toHaveLength(1);
       const tiles = await rowsEven(page, ".pf-tile");
       expect(tiles.heights).toHaveLength(1);
-      // Eighteen fighters in two even rows of nine.
+      // Eighteen fighters in three even rows of six.
       await tab("mastery");
       const rows = await page.evaluate(() => {
-        const tops = Array.from(
-          document.querySelectorAll(".pf-mastery-chip"),
-        ).map((e) => Math.round(e.getBoundingClientRect().top));
+        const tops = Array.from(document.querySelectorAll(".ms-tile")).map(
+          (e) => Math.round(e.getBoundingClientRect().top),
+        );
         return [...new Set(tops)].map(
           (t) => tops.filter((x) => x === t).length,
         );
       });
-      expect(rows).toEqual([9, 9]);
+      expect(rows).toEqual([6, 6, 6]);
       await tab("overview");
       // The card keeps its place; the column beside it scrolls to its end.
       const main = panel.locator(".pf-main");

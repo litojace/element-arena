@@ -61,7 +61,7 @@ import {
 import { mastery } from "./roster-view";
 import { masteryEntries } from "./mastery/mastery-model";
 import { masteryName, type MasteryData } from "./mastery/mastery-parts";
-import { masteryStage, masteryTab } from "./mastery/mastery-tab";
+import { masteryTab } from "./mastery/mastery-tab";
 import { serverNow } from "../server-clock";
 import { countdownText } from "../ui/countdown";
 import { seasonState } from "./journey-view";
@@ -441,7 +441,6 @@ const masteryData = (d: ProfileData, view: ProfileView): MasteryData => ({
   lobbyFighter: d.fighter,
   looks: d.looks,
   open: view.masteryOpen,
-  mine: true,
   pages: !!d.fighterPages,
 });
 
@@ -494,13 +493,13 @@ export function profileMarkup(view: ProfileView, d: ProfileData) {
         )
       : "";
   const body = main(d, view);
-  const stage =
-    view.tab === "mastery" ? masteryStage(masteryData(d, view)) : null;
+  // The Mastery tab takes the whole panel: the card is on the other tabs.
+  const wide = !!d.progress && view.tab === "mastery";
   // A class, not `.pf-main:has(> .pf-account)`: that rule (with its `> *`)
   // made Chrome re-check it on every style change anywhere in the page,
   // battles included, where the Profile screen sits closed. It cost about
   // 40% of all style recalculation in a duel (25 Nov 2026,
   // docs/network-performance.md "Style recalculation and :has()").
   const account = body.includes('class="pf-account"') ? " has-account" : "";
-  return `<section class="ui-panel profile-panel${tabRow ? " has-tabs" : ""}" role="dialog" aria-label="${t("players.card")}">${panelHead(d.name, t("players.card"), tabRow + tools)}<div class="ui-panel-body pf-body${stage === "" ? " is-wide" : ""}">${stage ?? playerCard(d)}<div class="pf-main${account}" data-profile-main${tabRow ? ` role="tabpanel" data-tab="${view.tab}"` : ""}>${body}</div></div></section>`;
+  return `<section class="ui-panel profile-panel${tabRow ? " has-tabs" : ""}" role="dialog" aria-label="${t("players.card")}">${panelHead(d.name, t("players.card"), tabRow + tools)}<div class="ui-panel-body pf-body${wide ? " is-wide" : ""}">${wide ? "" : playerCard(d)}<div class="pf-main${account}" data-profile-main${tabRow ? ` role="tabpanel" data-tab="${view.tab}"` : ""}>${body}</div></div></section>`;
 }

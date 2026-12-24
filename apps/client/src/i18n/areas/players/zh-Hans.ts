@@ -34,19 +34,13 @@ const lines: Lines<typeof players> = {
   "players.records.problem": "暂时看不到你的战绩",
 
   "players.mastery": "英雄熟练度",
-  "players.mastery.note": "按对战场数解锁徽章",
   "players.mastery.best": "{tier}·{fighter}",
   "players.mastery.tier.Bronze": "青铜",
   "players.mastery.tier.Silver": "白银",
   "players.mastery.tier.Gold": "黄金",
   "players.mastery.tier.Crystal": "水晶",
-  "players.mastery.letter.Bronze": "铜",
-  "players.mastery.letter.Silver": "银",
-  "players.mastery.letter.Gold": "金",
-  "players.mastery.letter.Crystal": "晶",
   "players.mastery.of": "{tier}熟练度",
   "players.mastery.none": "暂无熟练度",
-  "players.mastery.noneRing": "暂无熟练度",
   "players.mastery.label": "{fighter}：{mastery}，{played} 场，{won} 胜",
   "players.mastery.labelNext":
     "{fighter}：{mastery}，{played} 场，{won} 胜，再 {left} 场升到{next}",
@@ -69,8 +63,6 @@ const lines: Lines<typeof players> = {
   "players.mastery.top": "已满级",
   "players.mastery.counted": "这里算 {n} 场，简单人机不算。",
   "players.mastery.page": "英雄页面",
-  "players.mastery.waiting": "等你来玩",
-  "players.mastery.shelfEmpty": "用同一位英雄打 {n} 场",
 
   "players.rank.unranked": "未定级",
   "players.rank.placementLeft.one": "还剩 {n} 场定级赛",

@@ -34,19 +34,13 @@ const lines: Lines<typeof players> = {
   "players.records.problem": "Chưa tải được thành tích của bạn",
 
   "players.mastery": "Thông thạo tướng",
-  "players.mastery.note": "Huy hiệu theo số trận đã chơi",
   "players.mastery.best": "{fighter} {tier}",
   "players.mastery.tier.Bronze": "Đồng",
   "players.mastery.tier.Silver": "Bạc",
   "players.mastery.tier.Gold": "Vàng",
   "players.mastery.tier.Crystal": "Pha lê",
-  "players.mastery.letter.Bronze": "Đ",
-  "players.mastery.letter.Silver": "B",
-  "players.mastery.letter.Gold": "V",
-  "players.mastery.letter.Crystal": "P",
   "players.mastery.of": "Thông thạo {tier}",
   "players.mastery.none": "chưa thông thạo",
-  "players.mastery.noneRing": "Chưa thông thạo",
   "players.mastery.label":
     "{fighter}: {mastery}, chơi {played} trận, thắng {won}",
   "players.mastery.labelNext":
@@ -70,8 +64,6 @@ const lines: Lines<typeof players> = {
   "players.mastery.top": "Lên đỉnh rồi",
   "players.mastery.counted": "{n} trận được tính. Máy Dễ không tính nha.",
   "players.mastery.page": "Trang tướng",
-  "players.mastery.waiting": "Đang chờ",
-  "players.mastery.shelfEmpty": "Chơi {n} trận với một tướng",
 
   "players.rank.unranked": "Chưa xếp hạng",
   "players.rank.placementLeft.one": "Còn {n} trận định hạng",

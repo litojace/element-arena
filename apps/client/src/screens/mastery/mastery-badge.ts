@@ -1,4 +1,3 @@
-import { MASTERY_TIERS } from "../../../../../packages/shared/src/accounts";
 import type { TierName } from "./mastery-model";
 
 /**
@@ -106,4 +105,3 @@ export function badgeImage(tier: TierName, earned = true) {
 /** The token that holds a tier's color (themes/poster/tokens.css). */
 export const tierColor = (tier: TierName) =>
   `var(--mastery-${tier.toLowerCase()})`;
-export const TIER_NAMES = MASTERY_TIERS.map((t) => t.name);
