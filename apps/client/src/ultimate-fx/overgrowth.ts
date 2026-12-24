@@ -7,10 +7,10 @@ import { TAU, ease, hash, lifeOf, type G, type Shot } from "../fx-kits";
 import { BandShape } from "../graphics-list/band-shape";
 import { clamp01, pop } from "../skins/fx-timing";
 import { StillDrawings } from "../graphics-list/still-drawings";
+import { bedOfTurf } from "./garden-bed";
+import { fern, flowerHead, tuft } from "./garden-plants";
 import { GARDEN } from "./garden-tones";
 import { LOW, hedge, hedgeEdge, stillHedge } from "./garden-hedge";
-import { laidOver } from "./laid-over";
-import { fillPetals } from "./petals";
 import { SQ, floorRing, landingOf, onRing, type Pt } from "./solids";
 
 /**
@@ -23,9 +23,14 @@ import { SQ, floorRing, landingOf, onRing, type Pt } from "./solids";
  * It stands among the fighters (`fx.stand`): behind those in front of it.
  * The edge and the last second's warning are in `fx.essential`.
  */
-const { ink: INK, turf: TURF, leaf: LEAF, lit: LIT } = GARDEN;
-const SOIL = 0x2b3b22;
-const CORAL = 0xff7d68;
+const {
+  ink: INK,
+  turf: TURF,
+  leaf: LEAF,
+  lit: LIT,
+  soil: SOIL,
+  coral: CORAL,
+} = GARDEN;
 const LIME = 0xe2ffa6;
 
 /** The flowers' heads, a bed, Low's grass. */
@@ -69,38 +74,6 @@ const LUSH = planted(64, 9, 54);
 /** Low and Reduce motion: the edge and the flowers, less grass. */
 const SPARSE = planted(22, 0, 40);
 
-/** A blade of grass, a frond: broad at its foot, bent by `lean`. */
-function blade(
-  g: G,
-  at: Pt,
-  w: number,
-  h: number,
-  lean: number,
-  color: number,
-  alpha: number,
-) {
-  const { x, y } = at,
-    // Its two shoulders, the left one a little higher.
-    lx = x - w * 0.7 + lean * 0.3,
-    ly = y - h * 0.55,
-    rx = x + w * 0.7 + lean * 0.3,
-    ry = y - h * 0.5;
-  // Hundreds are drawn a frame: triangles, where a path would have to be cut.
-  g.fillStyle(color, alpha)
-    .fillTriangle(x - w, y, lx, ly, x + w, y)
-    .fillTriangle(lx, ly, rx, ry, x + w, y)
-    .fillTriangle(lx, ly, x + lean, y - h, rx, ry);
-}
-
-function tuft(g: G, at: Pt, n: number, up: number, sway: number, alpha = 1) {
-  const h = (11 + hash(n) * 7) * up,
-    tone = mixColour(TURF, LEAF, hash(n * 3));
-  blade(g, { x: at.x, y: at.y + 1 }, 6, h + 2, sway, INK, 0.45 * alpha);
-  blade(g, { x: at.x - 3, y: at.y }, 2.6, h * 0.8, sway - 5, tone, alpha);
-  blade(g, { x: at.x + 3, y: at.y }, 2.6, h * 0.75, sway + 6, tone, alpha);
-  blade(g, at, 2.6, h, sway, mixColour(tone, LIT, 0.45), alpha);
-}
-
 /** On Low a tuft is drawn once and grows by stretching: it doesn't sway. */
 function stillTuft(g: G, at: Pt, n: number, up: number, alpha = 1) {
   if (up <= 0.02) return;
@@ -113,29 +86,6 @@ function stillTuft(g: G, at: Pt, n: number, up: number, alpha = 1) {
     (g, alpha) => tuft(g, HERE, n, 1, 0, alpha),
     { higher: up },
   );
-}
-
-function fern(g: G, at: Pt, n: number, up: number, sway: number, alpha = 1) {
-  for (const [side, high] of [
-    [-1.5, 0.55],
-    [1.5, 0.55],
-    [-0.8, 0.85],
-    [0.8, 0.85],
-    [0, 1],
-  ]) {
-    const h = (30 + hash(n) * 8) * high * up,
-      lean = side * 17 * up + sway;
-    blade(g, at, 5.4, h + 2.5, lean * 1.05, INK, 0.75 * alpha);
-    blade(
-      g,
-      at,
-      3.8,
-      h,
-      lean,
-      mixColour(TURF, LIT, 0.25 + 0.2 * (side < 0 ? 1 : 0)),
-      alpha,
-    );
-  }
 }
 
 /** A coral flower on its stem, `open` 0 a bud to 1 in full bloom. */
@@ -161,42 +111,6 @@ function bloom(
     );
   else flowerHead(g, top, n, r, open, alpha);
 }
-/** The flower itself, `r` wide, its middle at `top`. */
-function flowerHead(
-  g: G,
-  top: Pt,
-  n: number,
-  r: number,
-  open: number,
-  alpha: number,
-) {
-  const petals = (grow: number, color: number, dy: number) =>
-    fillPetals(
-      g.fillStyle(color, alpha),
-      { x: top.x, y: top.y + dy },
-      { count: 6, turn: n, wide: r * 0.62, high: r * 0.5, r: r * 0.46 + grow },
-    );
-  petals(1.8, 0x6d2436, 0.6);
-  petals(0, mixColour(CORAL, 0x9c3350, 0.35), 0.8);
-  petals(-0.6, CORAL, -0.7);
-  if (open > 0.3) {
-    g.fillStyle(0x8a4a1c, alpha).fillEllipse(
-      top.x,
-      top.y,
-      r * 0.82,
-      r * 0.66,
-      16,
-    );
-    g.fillStyle(0xffd65a, alpha).fillEllipse(
-      top.x - 0.5,
-      top.y - 0.8,
-      r * 0.64,
-      r * 0.5,
-      16,
-    );
-  }
-}
-
 /** How the garden stands this moment. */
 interface Growth {
   /** How far out it has spread, 0 to 1. */
@@ -209,41 +123,6 @@ interface Growth {
   hedgeDown: number;
   now: number;
 }
-const soilRim = new BandShape();
-/** The bed: turned soil at its rim, turf in it, lighter toward the light. */
-function bedOfTurf(g: G, at: Pt, r: number, spread: number, alpha: number) {
-  const out = r * Math.min(1, spread * 1.1),
-    soil = { color: SOIL, alpha: 0.8 * alpha },
-    turf = laidOver(
-      { color: mixColour(TURF, SOIL, 0.42), alpha: 0.92 * alpha },
-      soil,
-    );
-  // The soil by itself only where it shows, and a little way in.
-  soilRim.begin();
-  for (let i = 0; i <= 64; i++) {
-    const a = (i / 64) * TAU,
-      p = onRing(at.x, at.y, out, a),
-      q = onRing(at.x, at.y, out * 0.963, a);
-    soilRim.add(p.x, p.y, q.x, q.y);
-  }
-  soilRim.fill(g.fillStyle(soil.color, soil.alpha));
-  g.fillStyle(turf.color, turf.alpha).fillEllipse(
-    at.x,
-    at.y,
-    out * 1.93,
-    out * 1.93 * SQ,
-    64,
-  );
-  for (let i = 0; i < 10; i++) {
-    const p = onRing(at.x, at.y, out * (0.2 + 0.6 * hash(i * 7)), i * 2.4),
-      w = r * (0.2 + 0.2 * hash(i + 4)) * spread;
-    g.fillStyle(
-      i % 3 ? TURF : mixColour(SOIL, TURF, 0.35),
-      0.45 * alpha,
-    ).fillEllipse(p.x, p.y, w * 2, w * 1.1, 20);
-  }
-}
-
 function drawGarden(fx: Fx, at: Pt, r: number, s: Growth) {
   const alive = 1 - s.wilt,
     alpha = 1 - smoothstep(0.55, 1, s.wilt);
