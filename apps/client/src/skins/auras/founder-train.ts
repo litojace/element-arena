@@ -227,6 +227,8 @@ const gems = wagon([[box(-10, 10, 5.4, 7.6, 10.4), SILVER]], (on, g, _a, k) => {
     }
 });
 const TRAIN = [engine, keystone, stones, gems];
+/** How large they are, before PASSER. */
+const CAR = 0.87;
 /** From one wagon's middle to the next's. */
 const APART = 0.47;
 
@@ -384,13 +386,7 @@ export function drawFounderTrain(s: AuraStage) {
     pass = (near: boolean) => {
       for (const { draw, a } of cars)
         if (nearness(a) > 0 === near)
-          draw(
-            layerAt(s, a),
-            s,
-            spot(s, a, RAIL.r, 1.6),
-            a,
-            mix(0.9, 0.89, (nearness(a) + 1) / 2) * PASSER,
-          );
+          draw(layerAt(s, a), s, spot(s, a, RAIL.r, 1.6), a, CAR * PASSER);
     };
   pass(false);
   // The train passes through it: what is behind it goes first.
