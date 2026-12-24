@@ -9,7 +9,11 @@ import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import { ANON_KEY, SERVICE_KEY, sessionOf, startSupabase } from "./supabase";
 import { pilot, type Orders } from "./pilot";
 
-const [GAME, DATA, CONTROL] = [3001, 3902, 3903];
+/** OFFSET moves every port, so a second rig can stand beside the first. */
+const OFFSET = Number(process.env.OFFSET ?? 0);
+const [GAME, DATA, CONTROL, CLIENT] = [3001, 3902, 3903, 4291].map(
+  (port) => port + OFFSET,
+) as [number, number, number, number];
 const said: string[] = [];
 const log = (line: string) => {
   said.push(line);
@@ -19,13 +23,16 @@ process.env.SUPABASE_URL = `http://127.0.0.1:${DATA}`;
 process.env.SUPABASE_ANON_KEY = ANON_KEY;
 process.env.SUPABASE_SERVICE_ROLE_KEY = SERVICE_KEY;
 process.env.STORY_ENABLED = "on";
-process.env.CLIENT_ORIGIN = "http://127.0.0.1:4291";
+process.env.CLIENT_ORIGIN = `http://127.0.0.1:${CLIENT}`;
 const db = await startSupabase(DATA, log);
 const { createArenaServer } = await import("../../apps/server/src/server");
 const server = createArenaServer({
-  story: { releases: STORY_CHAPTERS.map(({ id }) => ({ chapter: id, released: true })) },
+  story: {
+    releases: STORY_CHAPTERS.map(({ id }) => ({ chapter: id, released: true })),
+  },
   connectionLog: (event, details) => {
-    if (/story|error|fail|crash/i.test(event)) log(`${event} ${JSON.stringify(details)}`);
+    if (/story|error|fail|crash/i.test(event))
+      log(`${event} ${JSON.stringify(details)}`);
   },
 });
 server.http.listen(GAME, "127.0.0.1", () => log("up"));
@@ -51,11 +58,13 @@ createServer(async (req, res) => {
       const id = await db.signUp(body.name);
       return { id, session: sessionOf(id) };
     }
-    if (url.pathname === "/sql") return (await db.sql(body.text, body.args)).rows;
+    if (url.pathname === "/sql")
+      return (await db.sql(body.text, body.args)).rows;
     if (url.pathname === "/said") return said.splice(0);
     if (url.pathname === "/rooms")
       return [...server.rooms.values()].map((a) => ({
-        phase: a.phase, time: a.time,
+        phase: a.phase,
+        time: a.time,
         players: a.players.map((p) => [p.id, p.character, Math.round(p.hp)]),
         story: a.snapshot().story,
       }));
@@ -63,7 +72,9 @@ createServer(async (req, res) => {
   };
   try {
     const value = await answer();
-    res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(value));
+    res
+      .writeHead(200, { "content-type": "application/json" })
+      .end(JSON.stringify(value));
   } catch (error) {
     res.writeHead(500).end((error as Error).message);
   }

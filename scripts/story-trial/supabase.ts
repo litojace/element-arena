@@ -13,13 +13,17 @@ const DIR = "supabase/migrations";
 export const SERVICE_KEY = "service";
 export const ANON_KEY = "anon";
 const token = (id: string) =>
-  [{ alg: "HS256", typ: "JWT" }, { sub: id, exp: 4102444800, role: "authenticated" }]
+  [
+    { alg: "HS256", typ: "JWT" },
+    { sub: id, exp: 4102444800, role: "authenticated" },
+  ]
     .map((part) => Buffer.from(JSON.stringify(part)).toString("base64url"))
     .concat("x")
     .join(".");
 const idOf = (jwt: string): string | undefined => {
   try {
-    return JSON.parse(Buffer.from(jwt.split(".")[1]!, "base64url").toString()).sub;
+    return JSON.parse(Buffer.from(jwt.split(".")[1]!, "base64url").toString())
+      .sub;
   } catch {
     return undefined;
   }
@@ -65,7 +69,12 @@ export async function startSupabase(port: number, log: (line: string) => void) {
   const known = new Map<string, Fn[]>();
   const functions = async (name: string) => {
     if (!known.has(name)) {
-      const r = await db.query<{ names: string[] | null; types: string[]; ret: string; set: boolean }>(
+      const r = await db.query<{
+        names: string[] | null;
+        types: string[];
+        ret: string;
+        set: boolean;
+      }>(
         `select coalesce(p.proargnames[1:p.pronargs], '{}') names,
            array(select format_type(t, null) from unnest(p.proargtypes) t) types,
            format_type(p.prorettype, null) ret, p.proretset "set"
@@ -73,7 +82,10 @@ export async function startSupabase(port: number, log: (line: string) => void) {
          where n.nspname = 'public' and p.proname = $1`,
         [name],
       );
-      known.set(name, r.rows.map((x) => ({ ...x, names: x.names ?? [] })));
+      known.set(
+        name,
+        r.rows.map((x) => ({ ...x, names: x.names ?? [] })),
+      );
     }
     return known.get(name)!;
   };
@@ -81,14 +93,28 @@ export async function startSupabase(port: number, log: (line: string) => void) {
   const rpc = (name: string, args: Record<string, unknown>, jwt: string) =>
     inTurn(async () => {
       const given = Object.keys(args);
-      const fn = (await functions(name)).find((f) => given.every((a) => f.names.includes(a)));
-      if (!fn) throw Object.assign(new Error(`no function ${name}(${given})`), { code: "PGRST202" });
-      const role = jwt === SERVICE_KEY ? "service_role" : idOf(jwt) ? "authenticated" : "anon";
+      const fn = (await functions(name)).find((f) =>
+        given.every((a) => f.names.includes(a)),
+      );
+      if (!fn)
+        throw Object.assign(new Error(`no function ${name}(${given})`), {
+          code: "PGRST202",
+        });
+      const role =
+        jwt === SERVICE_KEY
+          ? "service_role"
+          : idOf(jwt)
+            ? "authenticated"
+            : "anon";
       const typed = given.map((a) => `"${a}" ${fn.types[fn.names.indexOf(a)]}`);
       const call = `public."${name}"(${given.map((a) => `"${a}" => a."${a}"`).join(", ")})`;
-      const from = given.length ? `from json_to_record($1::json) as a(${typed.join(", ")})` : "";
+      const from = given.length
+        ? `from json_to_record($1::json) as a(${typed.join(", ")})`
+        : "";
       return db.transaction(async (tx) => {
-        await tx.query("select set_config('request.jwt.claim.sub',$1,true)", [idOf(jwt) ?? ""]);
+        await tx.query("select set_config('request.jwt.claim.sub',$1,true)", [
+          idOf(jwt) ?? "",
+        ]);
         await tx.exec(`set local role ${role}`);
         const values = given.length ? [JSON.stringify(args)] : [];
         if (fn.set || fn.ret === "record") {
@@ -98,7 +124,10 @@ export async function startSupabase(port: number, log: (line: string) => void) {
           );
           return fn.set ? r.rows.map((x) => x.v) : r.rows[0]?.v;
         }
-        const r = await tx.query<{ v: unknown }>(`select ${call} v ${from}`, values);
+        const r = await tx.query<{ v: unknown }>(
+          `select ${call} v ${from}`,
+          values,
+        );
         return fn.ret === "void" ? null : r.rows[0]?.v;
       });
     });
@@ -121,7 +150,8 @@ export async function startSupabase(port: number, log: (line: string) => void) {
     const url = new URL(req.url!, "http://x");
     const jwt = (req.headers.authorization ?? "").replace("Bearer ", "");
     try {
-      if (url.pathname === "/auth/v1/user") return send(200, userOf(idOf(jwt)!));
+      if (url.pathname === "/auth/v1/user")
+        return send(200, userOf(idOf(jwt)!));
       if (url.pathname === "/auth/v1/token") {
         const { refresh_token } = await body(req);
         return send(200, sessionOf(String(refresh_token).slice(2)));
@@ -133,10 +163,18 @@ export async function startSupabase(port: number, log: (line: string) => void) {
         try {
           return send(200, await rpc(name, args, jwt));
         } catch (error) {
-          const e = error as { code?: string; message: string; detail?: string; hint?: string };
+          const e = error as {
+            code?: string;
+            message: string;
+            detail?: string;
+            hint?: string;
+          };
           log(`rpc ${name}: ${e.code ?? ""} ${e.message}`);
           return send(e.code === "PGRST202" ? 404 : 400, {
-            code: e.code ?? "XX000", message: e.message, details: e.detail ?? null, hint: e.hint ?? null,
+            code: e.code ?? "XX000",
+            message: e.message,
+            details: e.detail ?? null,
+            hint: e.hint ?? null,
           });
         }
       }
@@ -150,14 +188,16 @@ export async function startSupabase(port: number, log: (line: string) => void) {
   }).listen(port, "127.0.0.1");
 
   return {
-    sql: <T>(text: string, args: unknown[] = []) => inTurn(() => db.query<T>(text, args)),
+    sql: <T>(text: string, args: unknown[] = []) =>
+      inTurn(() => db.query<T>(text, args)),
     /** A signed-up player (the migration's trigger makes the profile). */
     async signUp(name: string) {
       const id = randomUUID();
       await inTurn(() =>
-        db.query("insert into auth.users(id, raw_user_meta_data) values($1, $2)", [
-          id, JSON.stringify({ display_name: name, username: name }),
-        ]),
+        db.query(
+          "insert into auth.users(id, raw_user_meta_data) values($1, $2)",
+          [id, JSON.stringify({ display_name: name, username: name })],
+        ),
       );
       return id;
     },
