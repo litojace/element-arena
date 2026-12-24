@@ -43,15 +43,24 @@ No change: story mode is off, so nothing here shows in its pictures or words.
 - At `e363b87d3` (the head), after chapter 4's session mended the comic's painter (on a 120 Hz screen a comic could open with nobody in it; an empty cast is painted once more, and the log names the page): typecheck, the comic unit tests, and every comic, opening, end card and Encore spec, 161 passed.
 - At `69372118c`, with main `c75d392b1` (the comic stickers, #1578) merged in and the stickers painted again on the comics' kit: typecheck, 9,660 unit and 863 integration tests, and the build pass. The visual specs this merge touches (stickers, secret packs, the Keeper, the Notebook, the map, results, trail, the comics, the marks check): 565 passed; `match-nothing-loads` and `battle-style-budget`, on one worker: 14 passed. The stickers' session looked at all 20 pictures and found them right.
 - At `0f1b93868` (the head of the full run), main `b6a42b5c9` in (#1621, #1623, #1659, #1660, #1663, #1668), no conflicts. On main `a51ab71a2`, before the tests-only #1663: typecheck, 10,709 unit and integration tests, the build and 132 story visual tests pass. After it: typecheck, and the first 47 of 73 comic, marks and Encore tests, none failing (stopped by my own time limit; CI runs them all).
+- **First full run, on `0f1b93868` (51607094504): 26 shards green, 7 red, each explained and mended** (the table is in a comment below). Five were this branch's:
+  - **1:** on CI's browser, whose letters are a little narrower, a bubble's tail lay over Pangrove's sprout. The bubble moved and the camera sits 2 to 4% lower on that page. Every page is now read again on the phones with its letters 2% narrower and wider (`comic-bubble-widths.ts`), which fails without the mend.
+  - **13:** `keeper-art.spec.ts` compared two Chromium versions' smoothing to 4 levels. It allows the few edge dots now, and still fails on a line 0.2 px thinner or a colour 6 levels off.
+  - **2, 12, 19:** the desktop reading tests ran out of time; nothing hung. They read 20 pages each instead of 40.
+  - **15, 25** were main's, mended there (#1674, #1672) and merged in.
+- **`tests/visual/durations.json`** has a time for 4,041 of 4,075 tests, from that run's logs; it had 977, so the shards were planned at 37 minutes and took 44 to 66. 41 of the times are estimates, for the re-cut reading tests.
+- **Main's Keeper mend is joined** (#1676). In `cragmuffCues` two rules hold: Terradon's line waits for the first meteor that marks Terradon (#1676), and an ally who is down says nothing (this branch). The story's server and cue tests pass on the merge (102).
+- **Local round:** all 724 story, keeper-art, share-card, Plaza controls and Lobby stage visual tests at `ef7695b73`; then, with main `c135b47b7` (#1664, #1677) in, typecheck, lint, the build and 10,730 unit and integration tests (1 skipped).
+- **At the head, `e00f3b105`,** with main `b1c43616a` (the chapter stamp, #1554) in: typecheck, lint on the story files that merge brought, the build, 10,743 unit and integration tests (1 skipped), and the stamp, map, trail and "so far" visual specs (101 passed).
+- **A name beside a caption:** measured on 76 of the 78 pages (the other two follow a second reply), in vi, es and en at 667×375 and vi at 852×393 with the Dynamic Island: none stands against one.
 - **Apps 1.0 and 1.1 (584) while Apple reviews:** no migration, no route or message changes. On the server only Cragmuff's story fight changes (which ally says its line, and the lines' words), and a story stage can't be opened while `STORY_ENABLED` is off. Read in the code; the old apps were not run against this server.
 - On one worker: `effect-budget`, `match-nothing-loads`, `battle-style-budget` and `cosmetic-displays`, 20 passed.
 - The Spanish word test learns the noun "terquedad".
-- **CI has not run yet** (see below).
 - **Not checked:** a real iPhone. The whole chapter and its Keeper's stage are played on one before the story is turned on.
 
 ## When it merges
 
-Its full run is on `0f1b93868`, with the 1.1 build cut and #1578 on main. Please merge it with a merge commit, not a squash: some commits say `[skip ci]`, and chapters 2 to 4 are built on this branch.
+Its full run is 51646523415, on `e00f3b105`. Please merge it with a merge commit, not a squash: some commits say `[skip ci]`, and chapters 2 to 4 are built on this branch.
 
 ## Lane
 
