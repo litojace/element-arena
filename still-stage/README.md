@@ -13,3 +13,6 @@ On main none of these show anything but the line.
   pieces that fill the room, held still at Low, in parties of three and four.
 - `mends/friend-joins-before-after.webp`: a friend joins in Skyfall, moving,
   667×375: main above, the branch (0a1f21958) below.
+- `mends/northern-lights-ends-4x.webp`, `mends/northern-lights-whole.webp`:
+  both ends of the lowest ribbon at 4x, still and moving, and the whole scene
+  (branch at c67746235).
