@@ -1,0 +1,74 @@
+diff --git a/tests/visual/costume-fit.spec.ts b/tests/visual/costume-fit.spec.ts
+index b683bcae..d57bc7e1 100644
+--- a/tests/visual/costume-fit.spec.ts
++++ b/tests/visual/costume-fit.spec.ts
+@@ -24,7 +24,32 @@ import {
+ //   any view (owner, 9 Dec: a sombrero sat halfway down the head in profile,
+ //   bare scalp between its narrow crown and its brim).
+ 
++/** Longest wait for one picture: they take milliseconds, on any runner. */
++const PICTURE_MS = 60_000;
++
++/** The page's own wait for a picture (`open` adds it). */
++type PictureWindow = Window & {
++  pictureReady(im: HTMLImageElement, key: string): Promise<void>;
++};
++
+ async function open(page: Page) {
++  // A decode the browser never answers fails here by name. It used to hold
++  // the test for its whole ten minutes, with no word of which picture (full
++  // run 51648778574, once).
++  await page.addInitScript((ms) => {
++    (window as unknown as PictureWindow).pictureReady = (im, key) => {
++      let timer = 0;
++      const late = new Promise<never>((_, reject) => {
++        timer = window.setTimeout(
++          () => reject(new Error(`${key}: not decoded in ${ms} ms`)),
++          ms,
++        );
++      });
++      return Promise.race([im.decode(), late]).finally(() =>
++        clearTimeout(timer),
++      );
++    };
++  }, PICTURE_MS);
+   await page.route("**/costume-fit-page", (r) =>
+     r.fulfill({ contentType: "text/html", body: "<body></body>" }),
+   );
+@@ -53,7 +78,7 @@ const edgeBatch = (page: Page, items: { key: string; url: string }[]) =>
+     for (const it of items) {
+       const im = new Image();
+       im.src = it.url;
+-      await im.decode();
++      await (window as unknown as PictureWindow).pictureReady(im, it.key);
+       const W = im.naturalWidth,
+         H = im.naturalHeight;
+       c.width = W;
+diff --git a/tests/visual/lobby-switch-smooth.spec.ts b/tests/visual/lobby-switch-smooth.spec.ts
+index 8ec24664..4054d013 100644
+--- a/tests/visual/lobby-switch-smooth.spec.ts
++++ b/tests/visual/lobby-switch-smooth.spec.ts
+@@ -165,8 +165,11 @@ function readTrace(trace: { traceEvents?: TraceEvent[] }) {
+           e.ts + (e.dur ?? 0) <= tap.ts + (tap.dur ?? 0),
+       ).length,
+   );
++  // From the first tap: what the Lobby still does before it (the renderer
++  // up, the neighbours made) is no switch.
++  const firstTap = Math.min(...taps.map((tap) => tap.ts));
+   const counts = work
+-    .filter((e) => e.name === "UpdateLayoutTree")
++    .filter((e) => e.name === "UpdateLayoutTree" && e.ts >= firstTap)
+     .map((e) => e.args?.elementCount ?? 0);
+   return {
+     taps: taps.length,
+@@ -213,6 +216,10 @@ test("switching fighters in the Lobby only shows what is made ahead", async ({
+   const errors = await openLobby(page);
+   const art = page.locator("#lobby-fighter-art");
+   await expect(art).toHaveClass(/is-ready/, { timeout: 60_000 });
++  // A rig that came late fades in over the still artwork, which then steps
++  // aside: one recalculation of about 409 elements, counted as a switch's
++  // when a slow runner's fade ended inside the trace (run 51648778574).
++  await expect(art).not.toHaveClass(/is-swapping/, { timeout: 60_000 });
+   const first = await art.getAttribute("data-preview-champion");
+   const r = await measure(browser, page);
+   console.log("LOBBY_SWITCH", JSON.stringify(r));
