@@ -199,6 +199,7 @@ const lines: Lines<typeof server> = {
   "server.push.offFailed": "没能关闭通知，请再试一次。",
 
   "server.chat.nobody": "这里没有可以聊天的人。",
+  "server.chat.sticker": "你还没有这张贴纸。",
   "server.chat.mode": "请选择自由、快捷或关闭。",
   "server.chat.gone": "这条消息已经不在了。",
   "server.chat.own": "这是你自己的消息哦。",

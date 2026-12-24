@@ -2,7 +2,7 @@ import { dismissToast } from "../app/toast";
 import { openStoryMap, storyShown } from "../story/world/story-entry";
 import type { PartyState } from "../../../../packages/shared/src/accounts";
 import { photoIdOf } from "../../../../packages/shared/src/avatars";
-import type { ChatQuick } from "../../../../packages/shared/src/chat";
+import { stickersAtHand } from "../app/chat-wiring";
 import {
   dailyGiftClaimSchema,
   type DailyGiftState,
@@ -640,10 +640,11 @@ function syncPlaza(want: boolean, hub = want) {
       : undefined,
     isBlocked: (accountId) => accountsUI().isBlocked(accountId),
     // Emotes go through chat's Nearby channel (docs/chat-plan.md).
-    quickChat: (quick: ChatQuick) =>
-      void request("chat-send", { channel: "place", quick }).then((r) => {
+    quickChat: (said) =>
+      void request("chat-send", { channel: "place", ...said }).then((r) => {
         if (!r.ok && r.error) toast(r.error, "error");
       }),
+    stickers: stickersAtHand,
     myAccountId: () => accountsUI().account?.id,
     onPlayer: async (action, playerId, name, avatar) => {
       if (action === "report-photo") {

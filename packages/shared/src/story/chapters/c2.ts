@@ -9,9 +9,9 @@
  * changes only under a new id).
  *
  * Still to come, each with the change that makes the prize: the Keeper's
- * title, the Pearlwater frame (12 stars), the comic stickers (6) and the
- * knockout finish (24).
+ * title, the Pearlwater frame (12 stars) and the knockout finish (24).
  */
+import { stickerPackOf } from "../../stickers.js";
 import type { StoryChapter, StoryFoe, StoryReward } from "../types.js";
 
 /** The story content that first carries chapter 2 (releases.ts). */
@@ -219,7 +219,14 @@ export const CHAPTER_2: StoryChapter = {
     },
   ],
   chests: [
-    { stars: 6, reward: { coins: 60 } },
+    // The chapter's comic stickers (stickers.ts), on a plain first pass.
+    {
+      stars: 6,
+      reward: {
+        coins: 60,
+        items: [{ id: stickerPackOf("c2").item, since: SINCE }],
+      },
+    },
     { stars: 12, reward: { coins: 100 } },
     { stars: 18, reward: { coins: 140, shards: 10 } },
     { stars: 24, reward: { coins: 200 } },
