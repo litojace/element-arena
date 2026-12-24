@@ -40,6 +40,8 @@ export interface Moment {
   gilded?: boolean;
   /** An attack it is halfway into winding up. */
   windUp?: RaidWarning["kind"];
+  /** Its weak point open; Tidelotl on the sand of an island. */
+  stranded?: boolean;
   /** Inkpurr's copies, out all round him. */
   copies?: number;
   /** race.ts: the redesign's pieces left out, to see what they cost. */
@@ -63,7 +65,7 @@ const halfway = (kind: RaidWarning["kind"], time: number): RaidWarning => ({
 export function dress(
   scene: Phaser.Scene,
   state: ReturnType<typeof atRest>,
-  { variant, gilded, windUp, copies, low }: Moment,
+  { variant, gilded, windUp, stranded, copies, low }: Moment,
   clock: number,
 ) {
   state.time = clock;
@@ -77,6 +79,11 @@ export function dress(
       y: Math.sin(i * 2.4) * 110,
     }));
   if (windUp) state.raid!.warnings = [halfway(windUp, clock)];
+  if (stranded) {
+    const { x, y } = state.players.find((p) => p.raidBoss)!;
+    state.raid!.exposedUntil = clock + 5;
+    state.raid!.islands = [{ x, y, radius: 220, sunk: false }];
+  }
 }
 /** Counts the calls that draw; returns how many since it was last asked. */
 function countDraws(gl: WebGLRenderingContext) {

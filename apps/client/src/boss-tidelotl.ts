@@ -1239,16 +1239,16 @@ function oneBoss(
       if (crown) put("crownF", `crownF_${hv}`, puffed, headCut);
       for (const o of order) if (o.front && !o.over) gill(o.side, o.i);
       veil(head, "h");
-      const at = (x: number, y: number, o: { x: number; y: number }) => {
-        o.x = hm[0] * x + hm[2] * y + hm[4];
-        o.y = hm[1] * x + hm[3] * y + hm[5];
-      };
+      const on = (m: M, p: { x: number; y: number }) => ({
+        x: m[0] * p.x + m[2] * p.y + m[4],
+        y: m[1] * p.x + m[3] * p.y + m[5],
+      });
+      const at = (x: number, y: number, o: { x: number; y: number }) =>
+        Object.assign(o, on(hm, { x, y }));
       at(0, 0, headPt);
       at(0, -HEAD.ry, top);
-      const gem = build.pearl[hv];
-      pearl.x = face[0] * gem.x + face[2] * gem.y + face[4];
-      pearl.y = face[1] * gem.x + face[3] * gem.y + face[5];
-      at(build.mouth[hv].x, build.mouth[hv].y, mouth);
+      Object.assign(pearl, on(face, build.pearl[hv]));
+      Object.assign(mouth, on(build.temper ? face : hm, build.mouth[hv]));
       at(build.gillTip[hv].x, build.gillTip[hv].y, gillTip);
     },
   });
