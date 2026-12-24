@@ -282,6 +282,12 @@ describe("a picture that comes, slides and goes", () => {
         },
       }),
     ).toBe(1600);
+    expect(
+      timingEnds({
+        until: 100,
+        tilts: { to: 8, about: { x: 50, y: 90 }, at: 1200, ms: 600 },
+      }),
+    ).toBe(1800);
   });
 
   it("keeps its panel playing until then", () => {
