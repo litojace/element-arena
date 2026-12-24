@@ -15,6 +15,9 @@ on the floor, a beam or burst, and drifting bits. Each now gets a scene.
 3. **On the floor and behind the fighter.** What stands, stands on the feet's
    line. Only what lies on the floor may be drawn in front. The face, the
    name and the health bar stay clear, the fighter's own and everyone else's.
+   The fighter's own shadow is the court's: a scene draws none, unless it
+   lays a floor that hides it (ice, a pool, a dance floor), and then puts the
+   same one back with `winnerShadow` (`skins/signature/winner-shadow.ts`).
 4. **Three beats:** it arrives (0–0.5 s), has its best moment (0.5–1.5 s; a
    victory's by 0.9 s) and leaves with a fade. The match never waits for it.
    What is solid sinks whole into the floor (`aboveFloor`) or fades
@@ -23,7 +26,9 @@ on the floor, a beam or burst, and drifting bits. Each now gets a scene.
 5. **Room by tier,** width × height over the floor, in world units: Rare
    140×130, Epic 240×150, Legendary 260×160, Mythical 340×190.
 6. **Low keeps the object** and drops the extras (`plain`). Reduce motion
-   shows no entrance or victory in a match, as before.
+   shows one still picture of it, the moment its `still` names, fading in and
+   out; so does Low's Wardrobe (docs/network-performance.md, section 31).
+   Nothing to add for a new piece: give it a good `still`.
 7. **An ultimate's sizes are the server's:** the floor it warns of and hits is
    drawn at the ability's or the zone's own size, in `fx.essential`, at the
    same moments as before.
@@ -95,4 +100,19 @@ tests/unit/signature-endings.test.ts tests/unit/drawn-entrance.test.ts tests/uni
 | Disco (`disco-victory`)                          | victory  | a dance floor lights up, a mirror ball's spots sweep it                                  |
 | Level Up (`retro-victory`)                       | victory  | in square pixels: LEVEL over a bar that fills, UP! on an arrow                           |
 | Snow-globe (`winter-victory`)                    | victory  | the winner in a snow globe, shaken twice; firs, a lit cottage                            |
+| Gift-box (`candy-entrance`)                      | entrance | a tied box loses its bow and lid; its front falls open flat                              |
+| Player One (`retro-entrance`)                    | entrance | an arcade cabinet stacks up in big pixels and takes a coin                               |
+| Bloom (`garden-entrance`)                        | entrance | a bud taller than you peels open into a water lily                                       |
+| Sandcastle (`seaside-entrance`)                  | entrance | a bucket castle cracks and slumps; a wave takes the sand                                 |
+| Bubble (`bubble-entrance`)                       | entrance | a bubble swells from a wand, closes round you and tears                                  |
+| Smoke-bomb (`smoke-entrance`)                    | entrance | a bomb bursts; a log in a headband stands there, topples                                 |
+| Cake (`candy-victory`)                           | victory  | three tiers drop on a stand, candles light, the lid flips                                |
+| Sunset (`seaside-victory`)                       | victory  | the sun goes down in a calm sea by a palm islet, a boat                                  |
+| Comet arrival (`comet-arrival`)                  | entrance | a rock shatters; a golden star ploughs past your feet, small stars pop up                |
+| Sunburst (`sunburst`)                            | entrance | a sunbeam enters a glass prism and fans over the floor in five colours                   |
+| Firefall (`firefall`)                            | entrance | a lantern folded of feathers opens like a flower; they rock down and glow out            |
+| Mountainborn (`mountainborn`)                    | entrance | a stone fist punches up, opens, throws pebbles, waves and sinks                          |
+| Riptide (`riptide`)                              | entrance | you burst out of a splash that flares like a crown with beads                            |
+| Lightning-strike (`lightning-strike`)            | entrance | two thunder-jellies turn a skipping rope of lightning behind you                         |
+| Dreamdrift (`dreamdrift`)                        | entrance | a cloud in a nightcap sleeps round your feet, blows bubbles, floats off                  |
 | High Five (`high-five-finale`)                   | victory  | a teal bear's paw and a coral cat's clap beside the winner, a burst and hearts over them |

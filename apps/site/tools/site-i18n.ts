@@ -19,7 +19,6 @@ import * as prettier from "prettier";
 import path from "node:path";
 import { withHeadingLines } from "./heading-lines";
 import { MESSAGES } from "../../client/src/i18n/all";
-import { RANGE_LINE, type SiteChampion } from "./champion-data";
 import { pageText, encode } from "./page-text";
 import {
   KEEP_ENGLISH,
@@ -32,19 +31,25 @@ const site = path.resolve(import.meta.dirname, "..");
 const ORIGIN = "https://tussletails.com";
 const read = (f: string) => readFileSync(path.join(site, f), "utf8");
 
+/** The game's lines that say one English line, by key, for one language. */
+type GameLines = Map<string, Map<string, string>>;
 /** The game's translations by their English line, for one language. */
-export function gameLines(lang: SiteLocale): Map<string, string> {
-  const map = new Map<string, string>();
+export function gameLines(lang: SiteLocale): GameLines {
+  const map: GameLines = new Map();
   const en = MESSAGES.en as Record<string, string>;
   const other = MESSAGES[lang] as Record<string, string>;
+  const add = (english: string, key: string) =>
+    map.set(
+      english,
+      (map.get(english) ?? new Map<string, string>()).set(key, other[key]),
+    );
   for (const [key, line] of Object.entries(en)) {
     if (line.includes("{")) continue; // lines with numbers or names in them
-    const t = other[key];
-    if (!t) continue;
-    if (!map.has(line)) map.set(line, t);
+    if (!other[key]) continue;
+    add(line, key);
     // The game's lines take curly quotes; the data may have straight ones.
     const straight = line.replace(/[“”]/g, '"').replace(/[‘’]/g, "'");
-    if (!map.has(straight)) map.set(straight, t);
+    if (straight !== line) add(straight, key);
   }
   return map;
 }
@@ -58,12 +63,28 @@ export function siteTable(lang: SiteLocale): Record<string, string> {
   }
 }
 
-/** A line in `lang`: the site's table first, then the game's own. */
+/**
+ * A line in `lang`. Champion data names the game's keys it comes from
+ * (`keys`, a prefix like "skills.role."), so the role "Support" is never the
+ * help page's "Support". Any other line: the site's table first, then the
+ * game's own. One English word the game says in two ways ("Close" shuts a
+ * window, and is a short reach) must be chosen in the table, or this throws.
+ */
 export function translator(lang: SiteLocale) {
   const table = siteTable(lang);
   const game = gameLines(lang);
-  return (line: string): string | undefined =>
-    KEEP_ENGLISH.has(line) ? line : (table[line] ?? game.get(line));
+  return (line: string, keys?: string): string | undefined => {
+    if (KEEP_ENGLISH.has(line)) return line;
+    const all = [...(game.get(line) ?? [])];
+    const own = keys ? all.filter(([key]) => key.startsWith(keys)) : [];
+    if (!own.length && table[line] !== undefined) return table[line];
+    const from = own.length ? own : all;
+    if (new Set(from.map(([, words]) => words)).size > 1)
+      throw new Error(
+        `site-i18n: the game says "${line}" in more than one way in ${lang} (${from.map(([key, words]) => `${key}: ${words}`).join(", ")}); choose one in apps/site/i18n/${lang}.json`,
+      );
+    return from[0]?.[1];
+  };
 }
 
 /** The script's own words: every T("…") in site.js. */
@@ -79,42 +100,70 @@ export function scriptLines(): string[] {
 }
 
 type Champion = Record<string, unknown>;
-/** The champion data's words: what the select screen shows. */
-const CHAMPION_TEXT = ["element", "role", "description", "passive"];
-const MOVE_TEXT = ["name", "description"];
-function championLines(cs: Champion[]): string[] {
-  const out: string[] = [];
-  for (const c of cs) {
-    for (const k of CHAMPION_TEXT)
-      if (typeof c[k] === "string") out.push(c[k] as string);
-    for (const m of [
-      c.basic,
-      ...(c.skills as Champion[]),
-      c.ultimate,
-    ] as Champion[])
-      for (const k of MOVE_TEXT)
-        if (typeof m[k] === "string") out.push(m[k] as string);
-    for (const s of c.skins as Champion[]) out.push(s.name as string);
-  }
+/** The champion data's words the select screen shows, and the game's keys
+ * each comes from (none: a line of the site's own). */
+const CHAMPION_TEXT: Record<string, string | undefined> = {
+  element: "fighters.element.",
+  range: "fighters.range.",
+  role: "skills.role.",
+  description: "skills.bio.",
+  passive: undefined,
+};
+const MOVE_TEXT: Record<string, string | undefined> = {
+  name: "skills.name.",
+  description: "skills.text.",
+};
+const SKIN_TEXT: Record<string, string | undefined> = { name: "shop.skin." };
+type Word = (line: string, keys?: string) => string;
+/** Champions with each of their words put through `word`. */
+function wordedChampions(cs: Champion[], word: Word): Champion[] {
+  const worded = (of: Champion, text: typeof CHAMPION_TEXT) => {
+    const out: Champion = { ...of };
+    for (const [k, keys] of Object.entries(text))
+      if (typeof of[k] === "string") out[k] = word(of[k], keys);
+    return out;
+  };
+  return cs.map((c) => ({
+    ...worded(c, CHAMPION_TEXT),
+    basic: worded(c.basic as Champion, MOVE_TEXT),
+    skills: (c.skills as Champion[]).map((m) => worded(m, MOVE_TEXT)),
+    ultimate: worded(c.ultimate as Champion, MOVE_TEXT),
+    skins: (c.skins as Champion[]).map((s) => worded(s, SKIN_TEXT)),
+  }));
+}
+/** The champion data's lines, each with the game's keys it comes from. */
+function championLines(): [line: string, keys?: string][] {
+  const out: [string, string?][] = [];
+  wordedChampions(champions(), (line, keys) => {
+    out.push([line, keys]);
+    return line;
+  });
   return out;
 }
 const champions = (): Champion[] => JSON.parse(read("data/champions.json"));
 
 /** Every line a language needs: the page's, the script's, the data's. */
-export function linesNeeded(): string[] {
+function needs(): [line: string, keys?: string][] {
   return [
-    ...new Set([
-      ...pageText(read("index.html")).map((p) => p.english),
-      ...scriptLines(),
-      ...championLines(champions()),
-    ]),
+    ...pageText(read("index.html")).map((p): [string] => [p.english]),
+    ...scriptLines().map((line): [string] => [line]),
+    ...championLines(),
   ];
 }
+export const linesNeeded = (): string[] => [
+  ...new Set(needs().map(([line]) => line)),
+];
 
 /** The lines no table or game line covers, for a language. */
 export function missing(lang: SiteLocale): string[] {
   const t = translator(lang);
-  return linesNeeded().filter((l) => t(l) === undefined);
+  return [
+    ...new Set(
+      needs()
+        .filter(([line, keys]) => t(line, keys) === undefined)
+        .map(([line]) => line),
+    ),
+  ];
 }
 
 /** A relative address seen from a page one folder down. */
@@ -256,31 +305,13 @@ export function translatePage(
 /** The champion data in a language. */
 export function translateData(lang: SiteLocale): string {
   const t = translator(lang);
-  const tr = (s: unknown) => {
-    if (typeof s !== "string") return s;
-    const v = t(s);
-    if (v === undefined)
-      throw new Error(`site-i18n: ${lang} has no line for the data's "${s}"`);
-    return v;
-  };
-  const cs = champions().map((c) => {
-    const out: Champion = { ...c };
-    for (const k of CHAMPION_TEXT) if (k in c) out[k] = tr(c[k]);
-    out.range =
-      MESSAGES[lang][RANGE_LINE[c.rangeId as SiteChampion["rangeId"]]];
-    const move = (m: Champion) => {
-      const o: Champion = { ...m };
-      for (const k of MOVE_TEXT) if (k in m) o[k] = tr(m[k]);
-      return o;
-    };
-    out.basic = move(c.basic as Champion);
-    out.skills = (c.skills as Champion[]).map(move);
-    out.ultimate = move(c.ultimate as Champion);
-    out.skins = (c.skins as Champion[]).map((s) => ({
-      ...s,
-      name: tr(s.name),
-    }));
-    return out;
+  const cs = wordedChampions(champions(), (line, keys) => {
+    const words = t(line, keys);
+    if (words === undefined)
+      throw new Error(
+        `site-i18n: ${lang} has no line for the data's "${line}"`,
+      );
+    return words;
   });
   return JSON.stringify(cs, null, 1) + "\n";
 }

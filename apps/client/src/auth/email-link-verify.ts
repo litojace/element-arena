@@ -6,6 +6,7 @@
 import type { AuthClient } from "@supabase/supabase-js";
 
 type Auth = InstanceType<typeof AuthClient>;
+import { authLine } from "./auth-problem";
 import { type EmailLink, linkExpired } from "./email-link";
 
 /** The part of Supabase's client this needs (a fake in tests). */
@@ -69,8 +70,8 @@ export type ResetResult = "done" | "expired" | "failed" | { message: string };
  * password on the session it gives. The token is verified on this page
  * before the first save, whatever session the device already had, so a
  * reset never changes the password of someone else signed in here. A
- * refused password (too weak, the same as before) comes back as Supabase's
- * message; the token is spent by then, and the next try sends only the
+ * refused password (too weak, the same as before) comes back as a line for
+ * the player (auth-problem.ts); the token is spent by then, and the next try sends only the
  * password. An older link (no token) brought its session in the hash,
  * which replaced any other on this device.
  */
@@ -88,6 +89,6 @@ export function passwordReset(auth: LinkAuth, link: EmailLink) {
     const { error } = await auth.updateUser({ password });
     if (!error) return "done";
     if (error.name === "AuthRetryableFetchError") return "failed";
-    return { message: error.message };
+    return { message: authLine(error, "saving a new password") };
   };
 }

@@ -46,8 +46,8 @@ const lines: Lines<typeof fighters> = {
   "fighters.mastery.progress": "Progreso de maestría",
   "fighters.mastery.foot": "Maestría · {label}",
 
-  "fighters.range.long": "Distancia",
-  "fighters.range.close": "Melee",
+  "fighters.range.long": "Lejos",
+  "fighters.range.close": "Cerca",
   "fighters.range.any": "Todos",
   "fighters.stat.health": "Vida",
   "fighters.stat.speed": "Velocidad",
@@ -147,7 +147,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.skin.kicker": "{name} · Skin",
   "fighters.skin.kind": "Skin",
   "fighters.skin.howShards":
-    "Junta {n} Fragmentos del Vacío con {name}: raids, la Torre y partidas contra jugadores",
+    "Junta {n} Fragmentos del Vacío con {name}: raids, la Spire y partidas contra jugadores",
   "fighters.skin.howShop": "En la Tienda, por {coins} monedas",
 
   "fighters.shop": "Tienda",
@@ -159,7 +159,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.section.today": "Hoy",
   "fighters.section.mythic": "Salón Mítico",
   "fighters.section.mythicShort": "Mítico",
-  "fighters.section.collections": "Packs",
+  "fighters.section.collections": "Colecciones",
   "fighters.section.pets": "Mascotas",
   "fighters.slot.champion": "Skin",
   "fighters.slot.aura": "Aura",
@@ -180,8 +180,8 @@ const lines: Lines<typeof fighters> = {
   "fighters.item.bossReward": "Premio de jefe",
   "fighters.item.bossRewardOf": "Premio de jefe · {boss}",
   "fighters.item.collectionReward": "Premio de colección · {collection}",
-  "fighters.item.journeyReward": "Premio del Viaje",
-  "fighters.item.cupReward": "Premio de la Copa de Finde · 1.er puesto",
+  "fighters.item.journeyReward": "Premio de la Travesía",
+  "fighters.item.cupReward": "Premio de la Copa del Finde · 1.er puesto",
   "fighters.item.founderReward": "Pack Fundador · ¡gracias!",
   "fighters.item.partyReward": "Premio por ganar con amigos",
   "fighters.item.storyReward": "Premio del modo Historia",
@@ -241,7 +241,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.set.skins": "{n} skins, una por luchador",
   "fighters.set.pieces": "{n} piezas para todos",
   "fighters.set.ownedOf": "{have}/{all} tuyos",
-  "fighters.set.owned": "{note} · {have} tuyos",
+  "fighters.set.owned": "{note} · tienes {have}",
   "fighters.set.complete": "Completo",
   "fighters.order": "Orden",
   "fighters.order.rarest": "Más raros",
@@ -260,7 +260,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.fighter": "Luchador",
   "fighters.noSkins.title": "Aún sin skins",
   "fighters.noSkins.text":
-    "{name} aún no tiene skins en la Tienda. Los efectos de los Packs le quedan a todos.",
+    "{name} aún no tiene skins en la Tienda. Los efectos de las Colecciones le quedan a todos.",
   "fighters.skinSets": "Sets de skins",
   "fighters.skinSets.note":
     "Todos con un mismo diseño · 20% menos en las skins que no tienes",
@@ -295,13 +295,13 @@ const lines: Lines<typeof fighters> = {
   "fighters.guide.raid": "Raid superado (según las estrellas del jefe)",
   "fighters.guide.raidValue": "{low}–{high}, +{party} en grupo",
   "fighters.guide.raidTry": "Raid perdido tras un minuto",
-  "fighters.guide.spire": "Piso nuevo de la Torre",
+  "fighters.guide.spire": "Piso nuevo de la Spire",
   "fighters.guide.spireValue": "{floor}, piso de jefe {boss}",
   "fighters.guide.pvp": "Partida contra jugadores",
   "fighters.guide.pvpValue": "{win} por victoria, {loss} por derrota",
   "fighters.guide.golden": "Hora Dorada (vie–dom, 6–9 PM PT)",
   "fighters.guide.goldenValue": "Las partidas dan {n}×",
-  "fighters.guide.bounty": "Cortar la recompensa de una racha",
+  "fighters.guide.bounty": "Cobrar la recompensa por una racha",
   "fighters.guide.bountyValue": "Hasta {n}",
   "fighters.guide.mastery": "Maestría {silver}, {gold}, {crystal}",
   "fighters.guide.todayValue":
@@ -328,7 +328,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.wardrobe.seeNew": "Ver lo nuevo",
   "fighters.wardrobe.openShop": "Abrir la Tienda →",
   "fighters.wardrobe.skins": "Skins de {fighter}",
-  "fighters.wardrobe.owned": "{n} tuyos",
+  "fighters.wardrobe.owned": "Tienes {n}",
   "fighters.wardrobe.emptyRaid":
     "Compra piezas en la Tienda o gánalas a los jefes de raid.",
   "fighters.wardrobe.empty": "Compra piezas en la Tienda para ponértelas aquí.",
@@ -433,7 +433,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.toast.equippedOn": "{name} equipado en {fighter}.",
   "fighters.toast.equippedAll": "{name} equipado para todos.",
   "fighters.toast.playing":
-    "Juegas con {name}. Los raids, la Torre y las partidas con este luchador juntan sus Fragmentos del Vacío.",
+    "Juegas con {name}. Los raids, la Spire y las partidas con este luchador juntan sus Fragmentos del Vacío.",
 
   "fighters.pet.trial":
     "{pet} está despierto un día, gratis. Te acompaña a la batalla.",
@@ -447,7 +447,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.pet.day": "1 día",
   "fighters.pet.days": "{n} días",
   "fighters.pet.note":
-    "El tiempo que queda se suma. Los poderes sirven contra bots, jefes y la Torre; contra personas tu mascota solo te hace compañía.",
+    "El tiempo que queda se suma. Los poderes sirven contra bots, jefes y la Spire; contra personas tu mascota solo te hace compañía.",
   "fighters.pet.awakeDay": "{pet}: {power} está despierto por un día.",
   "fighters.pet.awakeDays": "{pet}: {power} está despierto {n} días más.",
   "fighters.pet.takeAlong": "Llevarla ya",

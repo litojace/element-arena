@@ -24,6 +24,8 @@ export interface MissionsHooks {
   openGift?(): void;
   /** Raids with a party (the friends card's button). */
   openRaids?(): void;
+  /** Ask the server again, after it couldn't answer. */
+  retry(): void;
   onClose?(): void;
 }
 export interface MissionsScreen {
@@ -79,6 +81,7 @@ export function openMissions(hooks: MissionsHooks): MissionsScreen {
     const t = (event.target as Element).closest<HTMLButtonElement>("button");
     if (!t || !root().contains(t) || t.disabled) return;
     if (t.dataset.giftOpen !== undefined) hooks.openGift?.();
+    else if (t.dataset.missionsRetry !== undefined) hooks.retry();
     else if (t.dataset.partyPlay !== undefined) hooks.openRaids?.();
     else if (t.dataset.partyRewards !== undefined) {
       view.party = !view.party;

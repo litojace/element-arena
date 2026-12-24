@@ -1,7 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
+import type { RaidBossId } from "../../packages/shared/src/raid-roster";
 import { storyStage } from "../../packages/shared/src/story/catalog";
 import { payoutOf, stageRef } from "../../packages/shared/src/story/rewards";
+import type { StarGoal } from "../../packages/shared/src/story/star-goals";
 import { expectNoFontFallback } from "./font-fallback";
 import {
   exposeBattleGame,
@@ -11,6 +13,7 @@ import {
   snap,
 } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
+import { FOUR_PRIZES } from "./story-four-prizes";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 
 /*
@@ -132,6 +135,18 @@ const read = (page: Page) =>
       ),
       save: text(".story-save"),
       pay: text(".story-pay"),
+      // Gold each side of Play again's icon and words (its block is drawn
+      // 4 px in from the left and 8 px from the right: kit.css), in em.
+      goldRoom: (() => {
+        const words = new Range();
+        words.selectNodeContents(again);
+        const w = words.getBoundingClientRect();
+        const em = parseFloat(getComputedStyle(again).fontSize);
+        return Math.min(
+          (w.left - r(again).left - 4) / em,
+          (r(again).right - 8 - w.right) / em,
+        );
+      })(),
       sameSize:
         Math.abs(r(again).height - r(out).height) < 1 &&
         Math.abs(r(again).width - r(out).width) < 2,
@@ -224,6 +239,7 @@ for (const lang of ["es", "vi"] as const)
       expect(lg).toBeLessThan(120);
       expect(lb).toBeLessThan(140);
       expect(look.sameSize).toBe(true);
+      expect(look.goldRoom).toBeGreaterThanOrEqual(1.05);
       // The goals read on the ink sheet (WCAG AA for their size), met and
       // not; the stars won come in on their own beat, 150 ms apart.
       const board = await page.evaluate(() => {
@@ -280,6 +296,62 @@ for (const lang of ["es", "vi"] as const)
       await page.close();
     });
 
+/** The title has a line of its own, the pictures one row together under it. */
+for (const lang of ["en", "es", "vi"] as const)
+  for (const size of SIZES)
+    test(`four prizes on the results (${lang} at ${size.name})`, async ({
+      browser,
+    }, info) => {
+      const page = await browser.newPage({
+        viewport: { width: size.width, height: size.height },
+      });
+      const errors = await openStage(page, size, lang, "c1-t2", "ffa");
+      await push(page, `s.phase = "finished"; s.winner = "me";`);
+      await tell(page, {
+        stageId: "c1-t2",
+        encore: false,
+        status: "saved",
+        stars: 0b111,
+        seconds: 61,
+        recorded: {
+          stars: 0b111,
+          added: 0b111,
+          encore: false,
+          paid: [payoutOf(stageRef("c1-t2"), FOUR_PRIZES)],
+        },
+      });
+      const pay = page.locator("#arena-overlay .story-pay-row");
+      await expect(pay).toBeVisible();
+      await settle(page);
+      const at = await pay.evaluate((row) => {
+        const box = (e: Element) => e.getBoundingClientRect();
+        const pictures = [...row.querySelectorAll("[data-cosmetic]")].map(box);
+        const title = box(row.querySelector(".title-tag")!);
+        return {
+          pictures: pictures.length,
+          rows: new Set(pictures.map((p) => Math.round(p.top + p.height / 2)))
+            .size,
+          underTitle: pictures.every((p) => p.top >= title.bottom),
+          underCoins: title.top >= box(row.querySelector(".ui-price")!).bottom,
+        };
+      });
+      expect(at).toEqual({
+        pictures: 3,
+        rows: 1,
+        underTitle: true,
+        underCoins: true,
+      });
+      expect(
+        await layoutProblems(page, {
+          phone: size.phone,
+          inset: size.island ? ISLAND : undefined,
+        }),
+      ).toEqual([]);
+      await snap(page, info, `story-results-prizes-${lang}-${size.name}`);
+      expect(errors).toEqual([]);
+      await page.close();
+    });
+
 for (const lang of ["es", "vi"] as const)
   test(`a lost stage's results (${lang})`, async ({ browser }, info) => {
     const size = SIZES[0]!;
@@ -306,6 +378,94 @@ for (const lang of ["es", "vi"] as const)
     await expectMarksWhole(page, `story results lost ${lang}`);
     await snap(page, info, `story-results-lost-${lang}-${size.name}`);
     expect(errors).toEqual([]);
+    await page.close();
+  });
+
+/**
+ * The longest goals chapters 2–7 ask for (story-goal-words.ts), three at a
+ * time as a stage has them, with the longest Keeper's words.
+ */
+const LONG_GOALS: { raid: RaidBossId; goals: StarGoal[] }[] = [
+  {
+    raid: "emberwing",
+    goals: [
+      { kind: "keeper-feat" },
+      { kind: "skill-hits", skill: "third-eye-ray", most: 2, inRound: true },
+      { kind: "answer-borrowed", times: 3 },
+    ],
+  },
+  {
+    raid: "somnara",
+    goals: [
+      { kind: "keeper-feat" },
+      { kind: "bank-gems", times: 3, kept: true },
+      { kind: "kos-within", kos: 2, seconds: 5 },
+    ],
+  },
+  {
+    raid: "prismatail",
+    goals: [
+      { kind: "pillars", times: 3 },
+      { kind: "first-try" },
+      { kind: "skill-hits", skill: "chestnut-mortar", most: 1, inRound: true },
+    ],
+  },
+];
+
+for (const lang of ["es", "vi"] as const)
+  test(`the longest goals read in full on a small phone (${lang})`, async ({
+    browser,
+  }, info) => {
+    const page = await browser.newPage({
+      viewport: { width: 667, height: 375 },
+    });
+    await openStage(page, SIZES[0]!, lang, "c1-t2", "ffa");
+    await push(page, `s.phase = "finished"; s.winner = "me";`);
+    for (const [i, { raid, goals }] of LONG_GOALS.entries()) {
+      await page.evaluate(
+        async ({ goals, raid }) => {
+          // @ts-expect-error served by the harness
+          const { giveGoals } = await import("/story-goals.ts");
+          giveGoals("c1-t2", goals, raid);
+        },
+        { goals, raid },
+      );
+      // The server's word draws the sheet again; every goal met and new,
+      // so each row carries its NEW tag too, its widest.
+      await tell(page, {
+        stageId: "c1-t2",
+        encore: false,
+        status: "saved",
+        stars: 0b111,
+        seconds: 80 + i,
+        recorded: { stars: 0b111, added: 0b111, encore: false, paid: [T2_PAY] },
+      });
+      await settle(page);
+      const rows = await page.evaluate(() =>
+        Array.from(document.querySelectorAll(".story-goal-words")).map((w) => {
+          const lines = new Range();
+          lines.selectNodeContents(w);
+          const tops = new Set(
+            Array.from(lines.getClientRects()).map((r) => Math.round(r.top)),
+          );
+          const { top, bottom } = lines.getBoundingClientRect();
+          return { text: w.textContent ?? "", lines: tops.size, top, bottom };
+        }),
+      );
+      expect(rows).toHaveLength(3);
+      // Two goals of two lines each never read as one of four.
+      for (const [i, row] of rows.entries())
+        if (i) expect(row.top - rows[i - 1]!.bottom).toBeGreaterThanOrEqual(4);
+      for (const { text, lines } of rows) {
+        expect(text).not.toMatch(/story\.goal|\{/);
+        expect(lines, `${lang}: "${text}"`).toBeLessThanOrEqual(2);
+      }
+      const name = `story-results-goals-${lang}-${raid}`;
+      expect(await layoutProblems(page, { phone: true }), name).toEqual([]);
+      await expectNoFontFallback(page, name);
+      await expectMarksWhole(page, name);
+      await snap(page, info, name);
+    }
     await page.close();
   });
 

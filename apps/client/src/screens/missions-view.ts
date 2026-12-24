@@ -27,6 +27,7 @@ import { locale, t, translated } from "../i18n";
 import { menuIcon } from "../menu-icons";
 import { partyCard } from "../party/party-card";
 import { picksCountdown } from "../shop-ui";
+import { retryButton } from "../ui/retry-button";
 import {
   bar,
   emptyState,
@@ -240,6 +241,7 @@ export function missionsMarkup(view: MissionsView, d: MissionsData) {
             : t("progress.missions.guest.title"),
           d.problem ||
             t("progress.missions.guest.text", { n: DAILY_MISSION_COUNT }),
+          d.problem ? retryButton("data-missions-retry") : "",
         );
   const gift = d.gift ? giftCard(d.gift) : "";
   const party = d.party ? partyCard(d.party, view.party) : "";
