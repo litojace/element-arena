@@ -263,21 +263,25 @@ export function storyResultsMarkup(
     : "";
   const seconds = result?.seconds ?? (raid ? raid.elapsed : state.time);
   const time = `<p class="story-time">${esc(t("story.result.time", { time: clock(seconds) }))}</p>`;
-  // Whether the stars are kept: bare words, a tick or a sign before them
-  // in the state's colour (story-results.css); after a loss, a note, or
-  // what a friend said as the stage was lost.
+  // After a loss: a note, or what a friend said as the stage was lost.
   const lostTo = escortLostLine(raid?.message);
+  const note = won
+    ? ""
+    : `<p class="story-note">${esc(lostTo ? storyLine(lostTo) : t("story.result.lostNote"))}</p>`;
+  // Whether the stars are kept: bare words, a tick or a sign before them
+  // in the state's colour (story-results.css). They say when leaving is
+  // safe, so they stand under the goals: beside them, a chest's card pushed
+  // them under the sheet's end on a small phone (24 Dec 2026).
   const save = !won
-    ? `<p class="story-note">${esc(lostTo ? storyLine(lostTo) : t("story.result.lostNote"))}</p>`
+    ? ""
     : result?.status === "saved"
       ? `<p class="story-save is-saved" role="status">${esc(t("story.result.saved"))}</p>`
       : result?.status === "unavailable"
         ? `<p class="story-save is-error" role="status">${esc(t("story.result.unavailable"))}</p>`
         : `<p class="story-save" role="status">${esc(t("story.result.saving"))}</p>`;
-  const paid = result?.recorded?.paid ?? [];
-  const pay = payMarkup(paid);
+  const pay = payMarkup(result?.recorded?.paid ?? []);
   const actions = `<div class="result-actions"><button class="primary btn-primary result-again" id="story-again">${iconLabel("again", t("story.result.again"))}</button><button class="secondary btn-secondary leave-button" id="story-leave">${iconLabel("leave", t("story.result.leave"))}</button></div>`;
-  return `<div class="overlay-card action-overlay match-sheet story-sheet is-dark ${won ? "is-victory" : "is-defeat"}">${won && !still ? confettiMarkup() : ""}<span class="eyebrow">${esc(kicker)}</span><h2>${heading}</h2><div class="panel-scroll" tabindex="0" role="region" aria-label="${esc(t("story.result.stars", { n: starCount(held) }))}"><div class="story-body"><div class="story-cols${paid.some(isChest) ? " has-chest" : ""}"><div class="story-col">${stars}${goals}</div><div class="story-col">${time}${pay}${save}</div></div></div></div><div class="panel-actions">${actions}</div></div>`;
+  return `<div class="overlay-card action-overlay match-sheet story-sheet is-dark ${won ? "is-victory" : "is-defeat"}">${won && !still ? confettiMarkup() : ""}<span class="eyebrow">${esc(kicker)}</span><h2>${heading}</h2><div class="panel-scroll" tabindex="0" role="region" aria-label="${esc(t("story.result.stars", { n: starCount(held) }))}"><div class="story-body"><div class="story-cols"><div class="story-col">${stars}${goals}${save}</div><div class="story-col">${time}${pay}${note}</div></div></div></div><div class="panel-actions">${actions}</div></div>`;
 }
 
 /** What the sheet's buttons do, handed over once by main.ts. */
