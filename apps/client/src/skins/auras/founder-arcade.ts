@@ -73,6 +73,32 @@ const archEdge = (
     n,
   );
 
+/** Stone behind the pier at `a` and the wall over it, cut in level courses.
+ *  A canvas leaves a hair of floor along every edge its pieces share; these
+ *  edges lie across the wall's own, so stone shows there instead. */
+function backing(g: G, s: AuraStage, a: number, out: boolean) {
+  const r = out ? WALL.out : WALL.in,
+    pier = BAY / 2 - OPEN,
+    rise = WALL.crown - WALL.spring,
+    side = (way: number) => [
+      spot(s, a + way * pier, r, 0),
+      ...line(
+        (b) =>
+          spot(
+            s,
+            a + way * (BAY / 2 - Math.cos(b) * OPEN),
+            r,
+            WALL.spring + Math.sin(b) * rise,
+          ),
+        0,
+        Math.PI / 2,
+        8,
+      ),
+      spot(s, a + (way * BAY) / 2, r, WALL.top),
+    ];
+  strip(g, side(-1), side(1), stone(a, out));
+}
+
 /** One arch of the wall, its face at `r`; `out` when that is its outside. */
 function bay(g: G, s: AuraStage, mid: number, out: boolean) {
   const r = out ? WALL.out : WALL.in,
@@ -114,8 +140,6 @@ function bay(g: G, s: AuraStage, mid: number, out: boolean) {
   shape(g, [at(from, WALL.spring), edge[0], over[0]], face);
   shape(g, [edge[n], at(to, WALL.spring), over[n]], face);
   strip(g, edge, over, face);
-  // Twice in a menu: a canvas leaves a hair of floor between its pieces.
-  if (fine) strip(g, edge, over, face);
   // The arch's own ring of cut stones, in platinum.
   strip(g, edge, archEdge(s, mid, r, 2.4, n), trim(mid, out));
   // A hair's width in a match: its edge, and the joints between its stones.
@@ -203,6 +227,9 @@ const halfWall = (near: boolean) =>
         (a, b) => nearness(a) - nearness(b),
       ),
       ring = halfRing(g, s, near);
+    if (!drawsTriangles(g))
+      for (const mid of bays)
+        for (const way of [-1, 1]) backing(g, s, mid + (way * BAY) / 2, near);
     for (const mid of bays) bay(g, s, mid, near);
     ring(WALL.in - 1, WALL.out + 1, WALL.cap, INDIGO.ink);
     ring(WALL.in, WALL.out, WALL.cap, PLATINUM.lit);
