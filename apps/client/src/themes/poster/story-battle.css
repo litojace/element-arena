@@ -86,18 +86,3 @@
 :root[data-ui="poster"] #raid-dream-panel [data-rune="mochi"] {
   color: var(--paper);
 }
-/* The room opens on a scene ("Shh", raid-ui.ts): the bar waits, and fades in
-   once there is something to count. */
-:root[data-ui="poster"] body.battle-raid #battle #raid-hud#raid-hud {
-  transition:
-    opacity 0.45s ease,
-    visibility 0s;
-}
-:root[data-ui="poster"]
-  body.battle-raid.story-opens
-  #battle
-  #raid-hud#raid-hud {
-  visibility: hidden;
-  opacity: 0;
-  transition: none;
-}
