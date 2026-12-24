@@ -249,3 +249,30 @@ export function returnView(
   );
   return { tab: "map", region, place: open ? "trail" : "world", stop: null };
 }
+
+/**
+ * Where the map goes when comic `comicId`, read on region `region`'s trail,
+ * closes: on to the stop after it. The first reading of a chapter's last
+ * comic goes on to the next chapter: its trail when it is open, else its
+ * region on the world, which says when it opens. Read again, the last comic
+ * stays picked. Null when the comic isn't on this trail.
+ */
+export function viewAfterComic(
+  comicId: string,
+  first: boolean,
+  region: number,
+  stops: readonly TrailStop[],
+  cards: readonly RegionCard[],
+): Pick<WorldView, "region" | "place" | "stop"> | null {
+  const at = stops.findIndex((stop) => stopId(stop) === comicId);
+  if (at < 0) return null;
+  const last = at === stops.length - 1;
+  const next = cards.find((c) => c.region.order === region + 1);
+  if (first && last && next)
+    return {
+      region: next.region.order,
+      place: next.status.kind === "open" ? "trail" : "world",
+      stop: null,
+    };
+  return { region, place: "trail", stop: stopId(stops[at + 1] ?? stops[at]) };
+}

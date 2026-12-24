@@ -8,11 +8,11 @@
  * A draft until chapter 2 ships (types.ts: a row an app already draws
  * changes only under a new id).
  *
- * Still to come, each with the change that makes the prize: the Keeper's
- * title, the Pearlwater frame (12 stars), the comic stickers (6) and the
+ * Still to come, each with the change that makes the prize: the
  * knockout finish (24).
  */
 import { STORY_FRAMES } from "../../journey.js";
+import { stickerPackOf } from "../../stickers.js";
 import { KEEPER_TITLES } from "../keeper-titles.js";
 import type { StoryChapter, StoryReward } from "../types.js";
 import { inEncore } from "./in-encore.js";
@@ -220,7 +220,14 @@ export const CHAPTER_2: StoryChapter = {
     },
   ],
   chests: [
-    { stars: 6, reward: { coins: 60 } },
+    // The chapter's comic stickers (stickers.ts), on a plain first pass.
+    {
+      stars: 6,
+      reward: {
+        coins: 60,
+        items: [{ id: stickerPackOf("c2").item, since: SINCE }],
+      },
+    },
     {
       stars: 12,
       reward: { coins: 100, items: [{ id: STORY_FRAMES.c2.id, since: SINCE }] },

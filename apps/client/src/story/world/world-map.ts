@@ -27,6 +27,7 @@ import {
   returnView,
   stopId,
   trailStops,
+  viewAfterComic,
   type RegionCard,
   type WorldTab,
   type WorldView,
@@ -277,13 +278,11 @@ export function openWorldMap(
     const first = !comicsRead().has(comicId);
     await hooks.read(comicId).finally(() => (reading = false));
     markComicRead(comicId);
-    // On the trail, what comes after the comic is next to pick.
-    const stops = stopsOfPicked();
-    const at = stops.findIndex((stop) => stopId(stop) === comicId);
-    if (at >= 0 && view.tab === "map") {
-      view.place = "trail";
-      view.stop = stopId(stops[at + 1] ?? stops[at]);
-    }
+    if (view.tab === "map")
+      Object.assign(
+        view,
+        viewAfterComic(comicId, first, view.region, stopsOfPicked(), cards),
+      );
     // Read for the first time: the trail again, its token hopping on.
     if (first) {
       trail?.destroy();

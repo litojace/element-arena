@@ -14,8 +14,8 @@ import { comicsRead } from "./story-comics-read";
 const C1 = STORY_CHAPTERS[0];
 const MAIN = C1.stages.filter((s) => s.trail === "main").map((s) => s.id);
 const KEEPER = MAIN.at(-1)!;
-/** Chapter 1 with its first `n` main stages won. */
-const won = (n: number) =>
+/** Chapter 1 with its first `n` main stages won; the first `out` chapters are out. */
+const won = (n: number, out: number) =>
   buildStoryState(
     {
       stages: MAIN.slice(0, n).map((id) => ({
@@ -27,7 +27,7 @@ const won = (n: number) =>
       })),
       claims: MAIN.slice(0, n).map((id) => `stage:${id}`),
     },
-    [{ chapter: "c1", released: true }],
+    STORY_CHAPTERS.map((c, i) => ({ chapter: c.id, released: i < out })),
     STORY_CONTENT,
     STORY_CHAPTERS,
   );
@@ -36,12 +36,17 @@ const LAST = COMICS.filter(
   (c) => "after" in c.place && c.place.after === KEEPER,
 ).map((c) => c.id);
 
-async function openTrail(page: Page, stages: number, unread: string[]) {
+async function openTrail(
+  page: Page,
+  stages: number,
+  unread: string[],
+  { out = 1 } = {},
+) {
   await skipTour(page);
   await comicsRead(page, unread);
   await page.addInitScript(
     (state) => ((window as any).__story = state),
-    won(stages),
+    won(stages, out),
   );
   await openHub(page);
   await openMap(page);
@@ -49,6 +54,13 @@ async function openTrail(page: Page, stages: number, unread: string[]) {
 async function openMap(page: Page) {
   await openPlayModes(page);
   await page.locator('.play-modes [data-play="story"]').click();
+  await openChapter1(page);
+}
+/** From the world to chapter 1's trail (tapping the region already picked opens it). */
+async function openChapter1(page: Page) {
+  await page
+    .locator('[data-wm-region="1"]:not(.is-picked)')
+    .evaluateAll((e) => (e as HTMLElement[]).forEach((r) => r.click()));
   await page.click("[data-wm-trail]");
 }
 const arrived = (page: Page) =>
@@ -83,12 +95,14 @@ test("a comic opens by itself when the trail first leads to it, each in turn", a
     await expect(comic(page, id)).toHaveCount(0);
     expect(await markedRead(page)).toContain(id);
   }
-  // All read: the trail rests, nothing more opens.
-  await arrived(page);
+  // All read, and chapter 2 isn't out: the world shows it, nothing more opens.
+  await expect(page.locator('[data-wm-region="2"].is-picked')).toBeVisible();
   await page.waitForTimeout(1500);
   await expect(comic(page)).toHaveCount(0);
 
   // The marker stays, to read it again.
+  await openChapter1(page);
+  await arrived(page);
   await page.focus(`[data-wm-stop="${LAST[0]}"]`);
   await page.keyboard.press("Enter");
   await expect(page.locator(`[data-wm-read="${LAST[0]}"]`)).toBeVisible();
@@ -96,6 +110,38 @@ test("a comic opens by itself when the trail first leads to it, each in turn", a
   await snap(page, info, "story-trail-comic-read-667x375");
   await page.click(`[data-wm-read="${LAST[0]}"]`);
   await expect(comic(page, LAST[0])).toBeVisible({ timeout: 20_000 });
+});
+
+test("a chapter's last comic leads on to the next chapter's trail, the first time", async ({
+  page,
+}, info) => {
+  const last = LAST.at(-1)!;
+  const opening = COMICS.find(
+    (c) => "before" in c.place && c.place.before === "c2-t1",
+  )!.id;
+  await openTrail(page, MAIN.length, [last, opening], { out: 2 });
+  await expect(comic(page, last)).toBeVisible({ timeout: 20_000 });
+  await page.keyboard.press("Escape");
+  await expect(page.locator('.wt-view[data-trail-chapter="c2"]')).toBeVisible();
+  await arrived(page);
+  await expect(page.locator('[data-wm-stop="c2-t1"]')).toBeInViewport();
+  await snap(page, info, "story-trail-next-chapter-667x375");
+  // The usual arrival: the new chapter's first comic opens by itself.
+  await expect(comic(page, opening)).toBeVisible({ timeout: 20_000 });
+  await page.keyboard.press("Escape");
+  await expect(page.locator('[data-wm-play="c2-t1"]')).toBeVisible();
+
+  // Read again, the last comic closes on its own trail.
+  await page.click("[data-wm-back]");
+  await openChapter1(page);
+  await arrived(page);
+  await page.focus(`[data-wm-stop="${last}"]`);
+  await page.keyboard.press("Enter");
+  await page.click(`[data-wm-read="${last}"]`);
+  await expect(comic(page, last)).toBeVisible({ timeout: 20_000 });
+  await page.keyboard.press("Escape");
+  await expect(comic(page, last)).toHaveCount(0);
+  await expect(page.locator('.wt-view[data-trail-chapter="c1"]')).toBeVisible();
 });
 
 test("a stop the player picked first is not covered by the comic", async ({

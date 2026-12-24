@@ -14,6 +14,7 @@ import {
   regionCards,
   stopId,
   trailStops,
+  viewAfterComic,
 } from "../../apps/client/src/story/world/world-model";
 import { WORLD_REGIONS } from "../../apps/client/src/story/world/world-regions";
 import { RAID_BOSS_ORDER } from "../../packages/shared/src/raid-roster";
@@ -300,6 +301,72 @@ describe("the regions", () => {
     expect(
       fresh.chapters[0].stages.filter((s) => s.open).map((s) => s.id),
     ).toEqual([chapter.stages[0].id]);
+  });
+});
+
+describe("after a comic read on the trail", () => {
+  /** Chapter 1 won to its Keeper, chapter 2 out or not. */
+  const after = (comicId: string, first: boolean, nextIsOut: boolean) => {
+    const mains = chapter.stages.filter((s) => s.trail === "main");
+    const state = buildStoryState(
+      { stages: mains.map((s) => won(s.id)), claims: [] },
+      STORY_CHAPTERS.map((c, i) => ({
+        chapter: c.id,
+        released: i === 0 || nextIsOut,
+      })),
+      STORY_CONTENT,
+      STORY_CHAPTERS,
+    );
+    return viewAfterComic(
+      comicId,
+      first,
+      chapter.order,
+      stops,
+      regionCards(state, STORY_CHAPTERS),
+    );
+  };
+  const stops = trailStops(
+    chapter,
+    stateOf(NO_STORY_PROGRESS).chapters[0],
+    NONE_READ,
+  );
+  const last = stopId(stops.at(-1)!);
+
+  it("goes on to the stop after it", () => {
+    expect(after("ch1.opening", true, true)).toEqual({
+      region: 1,
+      place: "trail",
+      stop: "c1-t1",
+    });
+  });
+
+  it("goes on to the next chapter's trail after the chapter's last one", () => {
+    expect(stops.at(-1)!.kind).toBe("comic");
+    expect(after(last, true, true)).toEqual({
+      region: 2,
+      place: "trail",
+      stop: null,
+    });
+  });
+
+  it("shows the next chapter on the world while it isn't open", () => {
+    expect(after(last, true, false)).toEqual({
+      region: 2,
+      place: "world",
+      stop: null,
+    });
+  });
+
+  it("stays on the trail when the last one is read again", () => {
+    expect(after(last, false, true)).toEqual({
+      region: 1,
+      place: "trail",
+      stop: last,
+    });
+  });
+
+  it("goes nowhere for a comic that isn't on this trail", () => {
+    expect(after("ch9.nothing", true, true)).toBeNull();
   });
 });
 
