@@ -12,7 +12,11 @@ import {
 import { SNOOZAKU_A } from "../../apps/client/src/boss-redesign/snoozaku/design-a";
 import { HIP } from "../../apps/client/src/boss-redesign/snoozaku/legs";
 import {
+  BODY,
   JOINTS,
+  LIMB,
+  TORSO,
+  rooted,
   saddle,
 } from "../../apps/client/src/boss-redesign/snoozaku/shape";
 import { vec } from "../../apps/client/src/boss-redesign/kit/view";
@@ -234,16 +238,59 @@ describe("the trunk an attack draws in its place", () => {
   });
 });
 
+/** A leg's half-width at a height from its joint, 0 past its ends. */
+const legWidth = (y: number) =>
+  Math.max(
+    ...LIMB.map(
+      ({ at, size }) =>
+        size.x * Math.sqrt(Math.max(0, 1 - ((y - at.y) / size.y) ** 2)),
+    ),
+  );
+/** How high over its joint a leg starts to show, whole from there down. */
+const ELBOW = -HIP.y - HIP.r;
+
+describe("Snoozaku's legs", () => {
+  it("are even columns, never wider at the top: that showed as a ball", () => {
+    // Down to the foot, which rounds off under its nails.
+    for (let y = 30; y > -28; y -= 2)
+      expect(legWidth(y - 2), `${y - 2} below ${y}`).toBeGreaterThan(
+        legWidth(y) - 0.5,
+      );
+  });
+
+  it("have no edge of their own over the elbow, and are whole below it", () => {
+    expect(ELBOW).toBeLessThan(0);
+    // Its top corners are gone, so no line closes over the leg.
+    for (const y of [25, 40, 60])
+      expect(
+        Math.hypot(legWidth(y), y + HIP.y),
+        `its edge ${y} over the joint`,
+      ).toBeLessThan(HIP.r * HIP.core);
+  });
+
+  it("each grow from a shoulder or a haunch that reaches past the elbow", () => {
+    const roots = TORSO.slice(BODY.length);
+    for (const joint of [JOINTS.FL, JOINTS.FR, JOINTS.BL, JOINTS.BR]) {
+      expect(rooted(joint)).toBe(1);
+      const root = roots.find(
+        ({ at }) => at.x * joint.x > 0 && at.z * joint.z > 0,
+      );
+      expect(root!.at.y - root!.size.y).toBeLessThan(joint.y + ELBOW);
+    }
+  });
+});
+
 describe("Snoozaku's coat", () => {
   it("has no cream where a hind leg melts into it: it showed inside the leg", () => {
-    const { x, y, z } = JOINTS.BL;
-    for (let turn = 0; turn < 360; turn += 15)
-      for (const r of [0, HIP.r / 2, HIP.r]) {
-        const a = (turn * Math.PI) / 180,
-          at = vec(x, y - HIP.y + Math.sin(a) * r, z + Math.cos(a) * r);
-        expect(saddle(at), `${turn}° at ${r}`).toBeLessThan(0.1);
-      }
+    const { x, y, z } = JOINTS.BL,
+      gone = -HIP.y - HIP.r * HIP.core;
+    for (let up = ELBOW; up <= gone; up += 4)
+      for (const across of [-22, 0, 22])
+        expect(
+          saddle(vec(x, y + up, z + across)),
+          `${up} over the joint, ${across} across`,
+        ).toBeLessThan(0.1);
     // Its middle is still cream.
-    expect(saddle(vec(x, y - HIP.y, -22))).toBeGreaterThan(0.9);
+    expect(saddle(vec(x, y + 22, -22))).toBeGreaterThan(0.9);
   });
 });

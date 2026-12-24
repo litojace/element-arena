@@ -6,7 +6,7 @@ import { paintSolid } from "../kit/solid";
 import { VIEWS } from "../kit/view";
 import { BODY_FUR, HEAD_FUR, furOf } from "./coat";
 import type { Materials } from "./palette";
-import { BODY, CHEEKS, HEAD, HEAD_VIEWS, saddle } from "./shape";
+import { CHEEKS, HEAD, HEAD_VIEWS, TORSO, rooted, saddle } from "./shape";
 
 export type Box = [number, number, number, number];
 export const BODY_BOX: Box = [-116, -134, 116, 6];
@@ -15,12 +15,13 @@ export const HEAD_BOX: Box = [-76, -74, 76, 70];
 export function paintBody(ctx: Ctx, view: number, m: Materials) {
   const coat = furOf(m, {
     cream: saddle,
+    // The belly's shade lies between the legs, not where they grow from it.
     shaded: (p) =>
-      smooth(52, 14, p.y) * 0.8 +
+      smooth(52, 14, p.y) * 0.8 * (1 - rooted(p)) +
       smooth(20, 70, p.z) * smooth(104, 84, p.y) * 0.35,
   });
-  paintSolid(ctx, BODY, VIEWS[view], coat);
-  paintFur(ctx, BODY, VIEWS[view], coat, BODY_FUR, BODY_BOX);
+  paintSolid(ctx, TORSO, VIEWS[view], coat);
+  paintFur(ctx, TORSO, VIEWS[view], coat, BODY_FUR, BODY_BOX);
 }
 export function paintHead(ctx: Ctx, view: number, m: Materials) {
   const coat = furOf(m, {
