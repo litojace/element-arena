@@ -234,6 +234,25 @@ describe("the comics' data", () => {
   });
 });
 
+/**
+ * Why nobody can stand in this layer, if so. Its first picture is where they
+ * stand (comic-backdrops.ts, fillLayer): their box takes its shape and place.
+ * One that comes, goes or moves leaves them out, and one placed on its own
+ * leaves them beside it. The pictures after it, wherever they lie (chapter
+ * 2's boat side in front, the finale's cards), move nobody.
+ */
+function standingFault([ground]: readonly ScenePiece[]): string | undefined {
+  if (!ground) return "no picture to stand in";
+  const { picture, at, until, slide, grow, box, anchor } = ground;
+  if (at !== undefined || until !== undefined || slide || grow)
+    return `${picture} comes, goes or moves`;
+  if (box || anchor === "top" || anchor === "flock")
+    return `${picture} is placed on its own`;
+  return "front" in ground && ground.front
+    ? `${picture} is in front of them`
+    : undefined;
+}
+
 describe("a panel playing (motion comic)", () => {
   const panels = COMICS.flatMap((c) => c.pages.flatMap((p) => p.panels));
   it("whoever stands in the scenery stands in a picture it has, inside it", () => {
@@ -241,21 +260,34 @@ describe("a panel playing (motion comic)", () => {
       for (const it of [...panel.actors, ...(panel.props ?? [])]) {
         if (!("layer" in it) || !it.layer) continue;
         const where = `${panel.backdrop}, ${it.layer}: ${"who" in it ? it.who : it.picture}`;
-        // (Two in a layer lie on each other, as a town that changes does, so
-        // a spot in one is the same spot in the other, unless one is
-        // placed on its own.)
-        const pictures: readonly ScenePiece[] =
-          BACKDROPS[panel.backdrop].layers[it.layer] ?? [];
-        expect(pictures.length, where).toBeGreaterThan(0);
-        if (pictures.length > 1)
-          expect(
-            pictures.filter((p) => p.anchor || p.box),
-            where,
-          ).toEqual([]);
+        const pictures = BACKDROPS[panel.backdrop].layers[it.layer] ?? [];
+        expect(standingFault(pictures), where).toBeUndefined();
         const { x, bottom, height } = it.spot;
         expect(Math.min(x, 100 - x, bottom), where).toBeGreaterThan(0);
         expect(bottom + height, where).toBeLessThan(100);
       }
+  });
+  it("who stands in a layer stands in its first picture, whatever lies after it", () => {
+    const dock = { picture: "dock" };
+    const box = { x: 0, y: 0, w: 400, h: 160 };
+    const boat = { picture: "boat", box };
+    const side = { ...boat, front: true as const };
+    for (const layer of [
+      [dock],
+      [{ ...dock, anchor: "left" as const }],
+      [dock, { picture: "dock-lit", at: 900 }],
+      [dock, boat],
+      [dock, side],
+    ])
+      expect(standingFault(layer)).toBeUndefined();
+    expect(standingFault([])).toContain("no picture");
+    expect(standingFault([boat, dock])).toContain("on its own");
+    expect(standingFault([{ ...dock, anchor: "flock" }])).toContain("own");
+    expect(standingFault([{ ...dock, at: 900 }])).toContain("comes");
+    expect(standingFault([{ ...dock, until: 900 }, dock])).toContain("goes");
+    expect(standingFault([{ ...dock, front: true as const }])).toContain(
+      "in front",
+    );
   });
   it("a sound that stays by someone in the scenery has a picture to lie in", () => {
     for (const panel of panels)
