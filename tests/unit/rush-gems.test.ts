@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { drawRushGems } from "../../apps/client/src/battle/rush-gems";
+import {
+  drawCarriedGems,
+  drawLyingGems,
+} from "../../apps/client/src/battle/rush-gems";
 import { stageGems } from "../../apps/client/src/story/stage-gems";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 
@@ -20,21 +23,16 @@ function drawn(stageId?: string) {
       },
     },
   );
-  const state: any = {
-    gems: [{ id: 1, x: 400, y: 300 }],
-    players: [
-      { x: 100, y: 100, gems: 2 },
-      { x: 900, y: 100 },
-    ],
-    ...(stageId ? { story: { stageId, encore: false } } : {}),
-  };
-  drawRushGems(g, state, ANYONE, 0, true);
+  const look = stageGems(stageId);
+  drawLyingGems(g, [{ id: 1, x: 400, y: 300 }] as any, look, 0, true);
+  const holder: any = { id: "a", character: "voltkit", statuses: [], gems: 2 };
+  drawCarriedGems(g, ANYONE, holder, { x: 100, feetY: 100 }, look);
   return calls;
 }
 
 describe("Orb Rush's gems", () => {
   it("are the purple gems everywhere else", () => {
-    const carried = ["#b06cff", "fillPoints"];
+    const carried = ["#b06cff", "fillPoints", "strokePoints"];
     const match = drawn();
     expect(match).toEqual([
       ...["#c58cff", "fillCircle", "#b06cff", "fillPoints", "strokePoints"],

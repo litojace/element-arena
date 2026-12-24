@@ -1,7 +1,7 @@
 import type Phaser from "phaser";
 import { describe, expect, it } from "vitest";
 import type { Fighter } from "../../packages/shared/src/index";
-import { drawRushGems } from "../../apps/client/src/battle/rush-gems";
+import { drawCarriedGems } from "../../apps/client/src/battle/rush-gems";
 import {
   hiddenFrom,
   linkedPair,
@@ -11,6 +11,7 @@ import {
 const fighter = (id: string, x: number, stealth = false) =>
   ({
     id,
+    character: "voltkit",
     x,
     y: 0,
     hp: 100,
@@ -47,13 +48,14 @@ describe("a fighter in stealth on screen", () => {
         g = {
           fillStyle: () => g,
           fillPoints: (points: { x: number }[]) => (at.push(points[0].x), g),
+          lineStyle: () => g,
+          strokePoints: () => g,
         };
-      drawRushGems(
+      drawCarriedGems(
         g as unknown as Phaser.GameObjects.Graphics,
-        { gems: [], players: [{ ...p, gems: 2 }] },
         me,
-        0,
-        true,
+        { ...p, gems: 2 },
+        { x: 0, feetY: 0 },
       );
       return at.length;
     };

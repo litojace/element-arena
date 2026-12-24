@@ -157,6 +157,7 @@ import {
   underControls,
 } from "../raid-camera";
 import { keeperHeadroom, keeperPlate } from "../story/keeper-phase";
+import { stageGems } from "../story/stage-gems";
 import { breakWords, plateFitsBreak, type WordsBox } from "./break-banner";
 import {
   BODY_ABOVE,
@@ -185,7 +186,7 @@ import { stormTarget } from "../storm-twins-controls";
 import { escapeAim } from "../touch-escape-aim";
 import { drawTargetReticle, type Targetable } from "../target-lock";
 import { skillInSlot } from "./owned-moves";
-import { drawRushGems } from "./rush-gems";
+import { drawCarriedGems, drawLyingGems } from "./rush-gems";
 import { hiddenFrom, linkedPair, type Viewer } from "./stealth";
 import { teamColor } from "./team-colors";
 import { RaidPingBadges } from "./raid-ping-badges";
@@ -2544,7 +2545,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             pair[1].y + 12,
           );
       }
-    // Orb Rush: goals (in each side's colour), gems, and gems being carried.
+    // Orb Rush: goals (in each side's colour) and gems. Those a fighter
+    // carries are drawn with it, below.
     if (state.gems) {
       const goals = state.rushGoals ?? rushGoals(state.mode);
       goals.forEach((goal, side) => {
@@ -2561,7 +2563,13 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           RUSH.goalRadius,
         );
       });
-      drawRushGems(g, state, viewer, _time, reducedMotion);
+      drawLyingGems(
+        g,
+        state.gems,
+        stageGems(state.story?.stageId),
+        _time,
+        reducedMotion,
+      );
     }
     // Crown Hill: the circle to hold, with each side's progress as an arc.
     kit.drawArcade(g, state, reducedMotion);
@@ -3527,6 +3535,14 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         });
         drawMossCount(g, counter, stacks);
       }
+      if (state.gems && serverPlayer.hp > 0)
+        drawCarriedGems(
+          g,
+          viewer,
+          serverPlayer,
+          counter,
+          stageGems(state.story?.stageId),
+        );
       let label = this.labels.get(p.id);
       if (!label) {
         label = document.createElement("div");
