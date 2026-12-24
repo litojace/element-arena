@@ -35,6 +35,7 @@ import type { Shown } from "./boss-redesign/inkpurr/runs";
 import { InkTrail } from "./boss-redesign/inkpurr/trail";
 import { withCells, type Splits } from "./boss-redesign/kit/split";
 import { bossRedesignOf } from "./boss-redesign/registry";
+import { standIn } from "./boss-redesign/stand-in/silhouette";
 
 export interface InkpurrLook extends Omit<InkCue, "clock"> {
   /** The floor under the body. */
@@ -259,6 +260,14 @@ export function paintInkpurr(
   const gem = placed.gem ?? placed.past?.gem,
     mouth = placed.mouth ?? placed.past?.mouth,
     gaze = amid(placed.eyes) ?? gem;
+  if (build)
+    standIn(rig.root, sheet, {
+      boss: "gloomshade",
+      x: o.x,
+      y: o.y,
+      core: core,
+      facing: turn.facing,
+    });
   noteBossAnchors(
     scene,
     "gloomshade",

@@ -19,6 +19,7 @@ import {
 } from "./boss-redesign/kit/page";
 import { withCells, type Splits } from "./boss-redesign/kit/split";
 import { bossRedesignOf } from "./boss-redesign/registry";
+import { standIn } from "./boss-redesign/stand-in/silhouette";
 import { fxFor } from "./fx-engine";
 import {
   PRISMELL_SCALE,
@@ -200,6 +201,14 @@ export function paintPrismell(g: Phaser.GameObjects.Graphics, o: PrismellLook) {
   const head = at(placed.head),
     core = at(heart),
     shellTop = at(placed.shellTop);
+  if (build)
+    standIn(rig.root, sheet.key, {
+      boss: "prismatail",
+      x: o.x,
+      y: o.y,
+      core: core,
+      facing: facing,
+    });
   noteBossAnchors(scene, "prismatail", {
     head,
     core,

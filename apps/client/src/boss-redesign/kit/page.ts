@@ -1,11 +1,14 @@
 // A design's page of pieces in a scene: the picture it ships as, once the
 // scene's loader has it (behind the loading screen), or painted on the spot
-// when it ships none or its file didn't load.
+// when it ships none. A picture that isn't there is never painted instead
+// (seconds on the main thread): it is asked for again, and its boss's shape
+// stands in for it meanwhile (../stand-in/).
 import type Phaser from "phaser";
 import type { RaidBossId } from "../../../../../packages/shared/src/raid-roster";
 import { keepPrepainted, takePrepainted } from "../../boss-prepaint";
 import { addCanvasTexture } from "../../canvas-texture";
 import { paintAtlas, type Frame, type PieceSpec } from "./atlas";
+import { fetchLate } from "../stand-in/late-page";
 import type { Splits } from "./split";
 
 /** Where each piece lies on a page. */
@@ -47,10 +50,14 @@ export function queuePage(scene: Phaser.Scene, page: DesignPage) {
 }
 /** What is on each page's texture, once its frames are in. */
 const ready = new WeakMap<Phaser.Textures.Texture, PageMap>();
-/** The page as a texture of this scene, each piece a frame of it. */
+/** A page whose picture is still to come: no pieces yet. */
+const COMING: PageMap = { frames: {}, splits: {} };
+/** Are the page's pieces there to draw? */
+export const pageReady = (scene: Phaser.Scene, key: string) =>
+  scene.textures.exists(key) && ready.has(scene.textures.get(key));
+/** The page as a texture of this scene, each piece a frame of it; none while its picture is coming. */
 export function pageTexture(scene: Phaser.Scene, page: DesignPage): PageMap {
   const { key, pieces, picture } = page;
-  const paint = () => paintAtlas(pieces());
   if (scene.textures.exists(key)) {
     const texture = scene.textures.get(key),
       known = ready.get(texture);
@@ -58,8 +65,11 @@ export function pageTexture(scene: Phaser.Scene, page: DesignPage): PageMap {
     if (picture) return addFrames(texture, picture);
     scene.textures.remove(key);
   }
-  if (picture) console.warn(`boss page "${key}": ${picture.url} not loaded`);
-  const painted = picture ? paint() : takePrepainted(kept(page), paint);
+  if (picture) {
+    fetchLate(scene, key, picture.url);
+    return COMING;
+  }
+  const painted = takePrepainted(kept(page), () => paintAtlas(pieces()));
   // A plain image source (canvas-texture.ts): no pixel read-back.
   const texture = addCanvasTexture(scene.textures, key, painted.canvas);
   if (!texture) throw Error(`boss page "${key}": its texture was refused`);
