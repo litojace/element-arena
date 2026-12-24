@@ -4,7 +4,7 @@
  * from the game's own art (champions from creatureSvg, Poster's tokens), in
  * vectors, so it is sharp at 5K.
  *
- *   npx tsx scripts/store-art/creative-assets.ts            # v8: header and search
+ *   npx tsx scripts/store-art/creative-assets.ts            # v9: header and search
  *   npx tsx scripts/store-art/creative-assets.ts header     # one
  *   GUIDES=1 ...  draws Apple's art safe area over each, to check
  *
@@ -19,7 +19,7 @@ import { chromium, type Browser } from "playwright";
 import { artV2, COURT, courtView, useScene } from "./key-art-v2";
 import { doc } from "./v7/kit";
 import { keyArtV7 } from "./v7/key-art";
-import { isV8, keyArtV8 } from "./v8/index";
+import { isOpenMic, openMicNight } from "./v8/index";
 import type { CharacterId } from "../../packages/shared/src/index";
 import { CHARACTERS } from "../../packages/shared/src/index";
 import { burst, champ, token, type Ctx } from "../app-store/compose";
@@ -410,11 +410,11 @@ async function main() {
   // sticker squad, the pick before it; ART=v3,v4
   // draws the earlier court options (v2 to v5; v3 to v5 header and search
   // only).
-  const arts = v1 ? ["v1"] : (process.env.ART ?? "v8").split(",");
+  const arts = v1 ? ["v1"] : (process.env.ART ?? "v9").split(",");
   for (const a of arts) {
     const v7 = a === "v7";
-    const v8 = isV8(a);
-    if (!v1 && !v7 && !v8) useScene(a);
+    const openMic = isOpenMic(a);
+    if (!v1 && !v7 && !openMic) useScene(a);
     for (const f of FORMATS) {
       if (only.length && !only.includes(f.name)) continue;
       if (a !== "v1" && a !== "v2" && f.name === "universal") continue;
@@ -423,10 +423,10 @@ async function main() {
         deviceScaleFactor: 1,
       });
       const court =
-        v1 || v7 || v8 ? "" : await paintCourt(browser, 2, courtView(f));
+        v1 || v7 || openMic ? "" : await paintCourt(browser, 2, courtView(f));
       await page.setContent(
-        v8
-          ? doc(f.width, f.height, keyArtV8(f, guides))
+        openMic
+          ? doc(f.width, f.height, openMicNight(a, f, guides))
           : v7
             ? doc(f.width, f.height, keyArtV7(f, guides))
             : v1
@@ -434,11 +434,20 @@ async function main() {
               : artV2(f, court, guides),
       );
       await page.waitForLoadState("load");
-      await page.evaluate(() =>
+      const broken = await page.evaluate(() =>
         Promise.all(
-          [...document.images].map((i) => i.decode().catch(() => {})),
-        ),
+          [...document.images].map((image) =>
+            image.decode().then(
+              () => "",
+              () => image.alt || image.src.slice(0, 60),
+            ),
+          ),
+        ).then((all) => all.filter(Boolean)),
       );
+      if (broken.length)
+        throw new Error(
+          `store art ${a}, ${f.name}: pictures that don't draw: ${broken.join(", ")}`,
+        );
       const shot = await page.screenshot({ type: "png" });
       const file = `${out}/${f.name}-${f.width}x${f.height}${v1 ? "" : `-${a}`}${guides ? "-guides" : ""}.png`;
       writeFileSync(file, toRgbPng(shot));

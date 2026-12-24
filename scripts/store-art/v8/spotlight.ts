@@ -17,25 +17,9 @@ import type { Fig, Format } from "../v7/kit";
 import { token } from "../../app-store/tokens";
 import { crowd } from "./crowd";
 import { at, cutBySides, frame, pet, svgLayer, type Frame } from "./kit";
-import {
-  artPoint,
-  both,
-  inPaw,
-  noGroundShadow,
-  raised,
-  reach,
-  singing,
-  type Note,
-} from "./perform";
-import {
-  cable,
-  handMic,
-  micStand,
-  note,
-  soundWaves,
-  speaker,
-  zap,
-} from "./props";
+import { artPoint, noGroundShadow } from "./perform";
+import type { Cast } from "./cast";
+import { cable, note, soundWaves, speaker, zap } from "./props";
 import { confetti } from "./cheer";
 import {
   backdrop,
@@ -47,7 +31,12 @@ import {
   truss,
   washLight,
 } from "./scenery";
-import { boxShadow, castShadows, figureShadows, type Cast } from "./shadows";
+import {
+  boxShadow,
+  castShadows,
+  figureShadows,
+  type Cast as Shadow,
+} from "./shadows";
 
 const HERO: CharacterId = "cindrake";
 const NIGHT = mix(EL("shadow"), 22, INK);
@@ -99,7 +88,8 @@ function beam(
     <ellipse cx="${x}" cy="${y}" rx="${r * 1.1}" ry="${r * 0.22}" fill="url(#${id}-pool)"/>`;
 }
 
-export function spotlight(f: Format) {
+/** The scene for one placement, played by a cast. */
+export function spotlight(f: Format, cast: Cast) {
   const fr = frame(f);
   const { W, H, S, cx, base } = fr;
   const hero = el(HERO);
@@ -148,7 +138,7 @@ export function spotlight(f: Format) {
    * the shadow out to the other, as long as the figure times how far aside
    * the lamp is over how high it hangs; its own lamp's falls straight back.
    */
-  const casts = (x: number): Cast[] =>
+  const casts = (x: number): Shadow[] =>
     lamps
       .filter((lx) => Math.abs(x - lx) < LAMP_RANGE * S)
       .map((lx) => ({
@@ -217,19 +207,12 @@ export function spotlight(f: Format) {
       whole: true,
       shadow: false,
     };
-    parts.push(figureShadows(id, look, casts(o.x), 3), fig(id, { ...look, z }));
+    parts.push(
+      figureShadows(id, look, casts(o.x), 3, cast.soles(id)),
+      fig(id, { ...look, z }),
+    );
     return look;
   };
-  /** A singer: posed, its mouth open, with whatever it holds in its paw. */
-  const singer = (
-    id: CharacterId,
-    o: Fig,
-    sung: Note,
-    held: (svg: string) => string,
-    z: number,
-  ) =>
-    onStage(id, { ...o, tweak: both(singing(id, sung), held), edge: "rim" }, z);
-
   // The speakers, their shadows, and who sits on them: Mystowl in its
   // mortarboard has the one seat with a view; the DJ has the other. Both
   // are as deep on the stage as the singers, so they are drawn at that scale.
@@ -275,100 +258,20 @@ export function spotlight(f: Format) {
   }
   parts.push(svgLayer(fr, 4, stage.join("")));
 
-  // The three singers, both paws at work (points below are in the art's own
-  // units: the mouth is at about 100, 113). Each arm is drawn over the head,
-  // so a raised paw shows.
-  // Tidefin leans in: a microphone up beside its mouth, its other paw waving.
-  const tideMic = reach("tidefin", "armR", "down", { x: 112, y: 122 });
-  const tideWave = reach("tidefin", "armL", "down", { x: 54, y: 116 });
-  singer(
-    "tidefin",
-    {
-      ...left,
-      h: actH,
-      mood: "normal",
-      pose: {
-        armL: raised("armL", tideWave.turn),
-        armR: tideMic.turn,
-        head: 7,
-        legL: 10,
-        legR: -10,
-      },
-      rot: 6,
-      light: el("tidefin"),
-    },
-    "aah",
-    both(
-      inPaw("armL", ""),
-      inPaw("armR", handMic(tideMic.paw.x, tideMic.paw.y + 2, 104, 119, 27)),
-    ),
-    6,
-  );
-  // Voltkit throws its head back: a microphone at its mouth, a fist in the air.
-  const voltMic = reach("voltkit", "armL", "down", { x: 88, y: 122 });
-  const voltFist = reach("voltkit", "armR", "down", { x: 148, y: 108 });
-  const powerLook: Fig = {
-    ...right,
-    h: actH,
-    mood: "happy",
-    pose: { armL: voltMic.turn, armR: raised("armR", voltFist.turn), head: 9 },
-    rot: -5,
-    light: el("voltkit"),
-  };
-  singer(
-    "voltkit",
-    powerLook,
-    "belt",
-    both(
-      inPaw("armR", ""),
-      inPaw("armL", handMic(voltMic.paw.x, voltMic.paw.y + 2, 96, 120, 27)),
-    ),
-    6,
-  );
-  // Cindrake, the rock singer: the stand tipped over towards it, one paw
-  // gripping it, the other punching the air. The stand runs from the floor
-  // through that paw to just under its mouth.
-  const heroGrip = reach(HERO, "armL", "down", { x: 76, y: 146 });
-  const heroFist = reach(HERO, "armR", "down", { x: 150, y: 110 });
-  const micTip = { x: 94, y: 124 };
-  const slope = (heroGrip.paw.x - micTip.x) / (heroGrip.paw.y - micTip.y);
-  const standFoot = { x: micTip.x + slope * (178 - micTip.y), y: 178 };
-  const standLength = Math.hypot(
-    standFoot.x - micTip.x,
-    standFoot.y - micTip.y,
-  );
-  singer(
-    HERO,
-    {
-      x: cx,
-      y: base,
-      h: S * 0.97,
-      mood: "happy",
-      pose: {
-        armL: heroGrip.turn,
-        armR: raised("armR", heroFist.turn),
-        head: -9,
-      },
-      light: mix(GOLD, 50, hero),
-    },
-    "belt",
-    both(
-      inPaw("armR", ""),
-      inPaw(
-        "armL",
-        micStand(
-          standFoot.x,
-          standFoot.y,
-          standLength / 1.2,
-          (Math.atan2(micTip.x - standFoot.x, standFoot.y - micTip.y) * 180) /
-            Math.PI,
-        ),
-      ),
-    ),
-    8,
-  );
+  // The three singers, both paws at work (the cast says how).
+  const singers = cast.singers({
+    left: { ...left, h: actH, light: el("tidefin") },
+    middle: { x: cx, y: base, h: S * 0.97, light: mix(GOLD, 50, hero) },
+    right: { ...right, h: actH, light: el("voltkit") },
+  });
+  singers.forEach(({ id, fig, z }) => onStage(id, { ...fig, edge: "rim" }, z));
   // Voltkit's tail still powers the speakers; it sings through it.
-  const tail = artPoint({ ...powerLook, edge: "rim" }, 168, 92);
+  const power = singers.find(({ id }) => id === "voltkit")!;
+  const tail = artPoint(
+    { ...power.fig, edge: "rim" },
+    cast.plug.x,
+    cast.plug.y,
+  );
   const wires: string[] = [];
   if (amps)
     wires.push(
@@ -382,27 +285,17 @@ export function spotlight(f: Format) {
       ),
     );
   wires.push(
-    zap(tail.x + S * 0.04, tail.y - S * 0.13, S * 0.045, 15),
-    zap(tail.x + S * 0.14, tail.y - S * 0.02, S * 0.034, 40),
+    ...cast.zaps.map(([x, y, r, tilt]) =>
+      zap(tail.x + S * x, tail.y + S * y, S * r, tilt),
+    ),
   );
   parts.push(svgLayer(fr, 7, wires.join("")));
   // The song.
-  const notes = [
-    [-0.5, 0.92, 0.05, GOLD, -12],
-    [0.5, 0.98, 0.06, PAPER, 10],
-    [-0.36, 1.1, 0.04, PAPER, 8],
-    [0.45, 0.52, 0.04, GOLD, -8],
-    [-0.78, 1.0, 0.045, GOLD, 12],
-    [0.86, 1.06, 0.04, PAPER, -10],
-    [-0.2, 1.3, 0.035, GOLD, -6],
-    [1.1, 0.9, 0.035, GOLD, 8],
-    [-1.12, 0.84, 0.035, PAPER, -8],
-  ] as const;
   parts.push(
     svgLayer(
       fr,
       9,
-      notes
+      cast.notes
         .map(([x, up, r, c, tilt]) => {
           const p = at(fr, x, up);
           return note(p.x, p.y, S * r, c, tilt);
@@ -463,7 +356,7 @@ export function spotlight(f: Format) {
     );
   parts.push(
     svgLayer(fr, 11, footlights(W, lip, S * 0.035, S * 0.3)),
-    crowd(fr, hero),
+    crowd(fr, hero, cast),
   );
   return parts.join("");
 }

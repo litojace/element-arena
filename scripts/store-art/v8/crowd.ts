@@ -12,7 +12,8 @@ import { EL, GOLD, INK, fig, mix } from "../v7/kit";
 import type { Fig } from "../v7/kit";
 import { token } from "../../app-store/tokens";
 import { at, type Frame } from "./kit";
-import { artPoint, noGroundShadow, reach } from "./perform";
+import type { Cast } from "./cast";
+import { artPoint, noGroundShadow } from "./perform";
 import { neonSticks, type Neon } from "./props";
 
 type Row = {
@@ -38,9 +39,6 @@ const ROWS: Row[] = [
 ];
 /** A glow stick, in art units: long enough to stand up past its holder's head, over the row behind. */
 const STICK = { length: 118, thick: 7.5 };
-/** From behind, a champion's arm on our left and on our right. */
-const STICK_ARM = { left: "armL", right: "armR" } as const;
-
 type Fan = { champion: CharacterId; skin?: string; stick?: string };
 /**
  * Who is in each row, from its middle out: left, right, left, right. Fans
@@ -93,7 +91,7 @@ const CHEERS = [
 ];
 
 /** The crowd, lit from the stage ahead of it. */
-export function crowd(fr: Frame, spill: string) {
+export function crowd(fr: Frame, spill: string, cast: Cast) {
   const { S } = fr;
   const parts: string[] = [];
   const row = (fans: Fan[], r: Row, shift: number) => {
@@ -122,17 +120,10 @@ export function crowd(fr: Frame, spill: string) {
       // Every other fan holds one; one in six waves two.
       const sides =
         !fan.stick || i % 2 ? [] : i % 6 === 0 ? [near, -near] : [near];
-      const grips = sides.map((side) => {
-        const arm = side < 0 ? STICK_ARM.left : STICK_ARM.right;
-        const grip = reach(
-          fan.champion,
-          arm,
-          "up",
-          { x: 100 + side * 46, y: 108 },
-          skin,
-        );
-        return { arm, grip, side };
-      });
+      const grips = sides.map((side) => ({
+        side,
+        ...cast.stickArm(fan.champion, side, skin),
+      }));
       const look: Fig = {
         ...p,
         h,
@@ -141,8 +132,11 @@ export function crowd(fr: Frame, spill: string) {
         rot: cheer.lean,
         pose: {
           head: cheer.head,
-          ...Object.fromEntries(grips.map((g) => [g.arm, g.grip.turn])),
+          ...Object.assign({}, ...grips.map((g) => g.pose)),
         },
+        arms: grips.some((g) => g.arms)
+          ? Object.assign({}, ...grips.map((g) => g.arms))
+          : undefined,
         look: skin,
         tweak: noGroundShadow,
         whole: true,
@@ -157,7 +151,7 @@ export function crowd(fr: Frame, spill: string) {
       // The stick stands in the raised paw, behind its holder's own head
       // and in front of the row behind.
       grips.forEach((g) => {
-        const paw = artPoint(look, g.grip.paw.x, g.grip.paw.y);
+        const paw = artPoint(look, g.paw.x, g.paw.y);
         const u = h / 202;
         neon.push({
           x: paw.x,

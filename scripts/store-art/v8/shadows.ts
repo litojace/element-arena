@@ -72,7 +72,7 @@ export function boxShadow(
 
 /**
  * A champion's shadows, for a figure fig() draws with `o`: its silhouette
- * in black from its feet, which stand 5% of its height above the y fig()
+ * in black from its feet, which stand `soles` of its height above the y fig()
  * places it by (the art's box runs a little below the paws).
  */
 export function figureShadows(
@@ -80,18 +80,19 @@ export function figureShadows(
   o: Fig,
   casts: Cast[],
   z: number,
+  soles = 0.05,
 ) {
   return castShadows(
     (x, y) =>
       fig(id, {
         ...o,
         x,
-        y: y + o.h * 0.05,
+        y: y + o.h * soles,
         edge: "none",
         filter: undefined,
         z: 0,
       }),
-    { x: o.x, y: o.y - o.h * 0.05 },
+    { x: o.x, y: o.y - o.h * soles },
     o.h,
     casts,
     z,

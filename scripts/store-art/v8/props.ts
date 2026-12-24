@@ -126,7 +126,7 @@ export function neonSticks(id: string, sticks: Neon[]) {
     `<line transform="rotate(${s.tilt} ${n(s.x)} ${n(s.y)})" x1="${n(s.x)}" y1="${(s.y - from).toFixed(1)}" x2="${n(s.x)}" y2="${(s.y - s.len).toFixed(1)}" stroke-width="${width.toFixed(1)}" stroke-linecap="round" ${paint}/>`;
   const unit = sticks[0]?.thick ?? 1;
   const blur = (name: string, k: number) =>
-    `<filter id="${id}-${name}" x="-60%" y="-30%" width="220%" height="160%"><feGaussianBlur stdDeviation="${(unit * k).toFixed(1)}"/></filter>`;
+    `<filter id="${id}-${name}" x="-60%" y="-120%" width="220%" height="340%"><feGaussianBlur stdDeviation="${(unit * k).toFixed(1)}"/></filter>`;
   const glow =
     `<defs>${blur("far", 3.2)}${blur("mid", 1.4)}${blur("near", 0.5)}</defs>` +
     `<g filter="url(#${id}-far)">${sticks.map((s) => line(s, s.len * 0.16, s.thick * 7, `stroke="${s.colour}" stroke-opacity=".55"`)).join("")}</g>` +
