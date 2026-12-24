@@ -10,7 +10,6 @@ import {
   STORY_CONTENT,
   STORY_CONTENT_PARAM,
 } from "../../packages/shared/src/story/releases";
-import { COMICS } from "../../apps/client/src/story/comic/comics";
 import {
   openHub,
   openPlaza,
