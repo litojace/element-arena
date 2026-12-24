@@ -140,6 +140,20 @@ describe("Prismell's tells", () => {
     expect(open).not.toContain("heart_shut");
   });
 
+  it("keeps the ring round its shut shell off its face", () => {
+    for (const facing of [0, 1, 2, 3, 4, 5, 6, 7]) {
+      const { images, ringZ, mirrored, view } = frame({ phase: 3 }, facing);
+      const z = (key: string) => images.find((p) => p.key === key)!.z;
+      const where = `view ${view}${mirrored ? " mirrored" : ""}`;
+      expect(ringZ, where).toBeGreaterThan(z("shell"));
+      expect(ringZ, where).toBeGreaterThan(z("heart"));
+      // From the front its neck and head are nearer than the shell.
+      if (view < 3)
+        for (const key of ["neck", "head", "eyes", "mouth", "ant0", "ant1"])
+          expect(ringZ, `${key}, ${where}`).toBeLessThan(z(key));
+    }
+  });
+
   it("lays its crest down while it glares, for the rays to show", () => {
     const glaring = frame({ phase: 3, windKind: "glare", windup: 1 });
     expect(alphaOf("crest_1", glaring)).toBeLessThan(0.3);

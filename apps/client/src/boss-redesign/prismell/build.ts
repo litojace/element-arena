@@ -41,6 +41,7 @@ export const BUILD: PrismellBuild = {
   ground: (view) => `ground_${view}`,
   ownGold: true,
   heartShielded: true,
+  ringBehindHead: true,
   ownShine: true,
   headDim: (view) => `headD_${view}`,
   onShell(view, P, phase) {
