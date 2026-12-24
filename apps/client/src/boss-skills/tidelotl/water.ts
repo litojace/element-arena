@@ -5,8 +5,8 @@ import { type Stage, UNDER_PIECES } from "../kit/stage";
 import { flight, thrownRound, type Throw } from "../kit/thrown";
 import { dot, ring } from "../kit/round";
 
-const FOAM = 0xf2ffff,
-  DEEP = 0x0b4a63,
+export const FOAM = 0xf2ffff;
+const DEEP = 0x0b4a63,
   PEARL = 0xffe9f4,
   SHEEN = 0xffb3d4;
 

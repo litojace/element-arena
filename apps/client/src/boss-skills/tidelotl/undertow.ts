@@ -4,16 +4,47 @@ import type { RaidWarning } from "../../../../../packages/shared/src/raid";
 import { clamp, hash, mix, smooth, TAU } from "../kit/motion";
 import { type Stage, UNDER_PIECES } from "../kit/stage";
 import type { Gone, Thing } from "../kit/vanished";
-import { foamRing, streaks } from "./water";
+import { FOAM, foamRing, streaks } from "./water";
 
 /** How wide it is painted, and how far past the circle that hits it winds. */
 const PAINTED = 146,
   WINDS = { full: 2.45, low: 1.65 };
+/**
+ * Low's small picture lies under the boss: arms of foam wind in to it from
+ * further out, drawn as lines, which cost next to nothing.
+ */
+const ARMS = { count: 4, from: 2.4, to: 1.3, wind: 1.7, steps: 9 };
 /** How fast it turns (radians a second), the way its ridges wind in. */
 const SPIN = 3.1;
 /** Foam is seen running in from this far (px). */
 const PULLS = 330;
 
+/** Arms of foam round it, thicker as they near, that turn as it turns. */
+function foamArms(
+  stage: Stage,
+  x: number,
+  y: number,
+  radius: number,
+  strength: number,
+) {
+  const g = stage.fx.floorSolid;
+  for (let arm = 0; arm < ARMS.count; arm++) {
+    const start = (arm / ARMS.count) * TAU - stage.sway * SPIN,
+      at = (u: number) => {
+        const far = radius * mix(ARMS.from, ARMS.to, u),
+          turn = start - ARMS.wind * u;
+        return [x + Math.cos(turn) * far, y + Math.sin(turn) * far] as const;
+      };
+    for (let i = 0; i < ARMS.steps; i++) {
+      const u = i / ARMS.steps;
+      g.lineStyle(mix(2.5, 7, u), FOAM, strength * mix(0.6, 1, u))
+        .beginPath()
+        .moveTo(...at(u))
+        .lineTo(...at(u + 1 / ARMS.steps))
+        .strokePath();
+    }
+  }
+}
 /** `strength`: 0 still water, 1 the whirlpool in full. */
 function whirlpool(
   stage: Stage,
@@ -31,6 +62,7 @@ function whirlpool(
     depth: UNDER_PIECES,
     clear: true,
   });
+  if (stage.low) foamArms(stage, x, y, radius, strength);
   // What it drags in: strokes of foam that bend round it, faster as they near.
   streaks(stage, stage.low ? 7 : 17, 0.95 * strength, (i, life, round) => {
     const s = i * 7 + round * 3,
