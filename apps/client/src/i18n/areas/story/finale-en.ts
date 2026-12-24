@@ -211,6 +211,12 @@ export const storyFinale = {
     "Took you long enough. I'll wait. …I'm good at it now.",
   // The last page.
   "story.finale.itsManners": "It's manners.",
+  // The stages' names.
+  "story.name.finale-t1": "The Hunt",
+  "story.name.finale-t2": "Down",
+  "story.name.finale-t3": "Shh",
+  "story.name.finale-t4": "The Octave",
+  "story.name.finale-t5": "First Tussle",
   // Why each fight happens (story/stage-why.ts).
   "story.why.finale-t1": "You sneaked. Loudly. Seven Echoes would like a word.",
   "story.why.finale-t2": "Two very old Echoes are guarding the way down.",

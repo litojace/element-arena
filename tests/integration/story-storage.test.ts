@@ -27,7 +27,7 @@ import {
   STORY_ITEMS,
 } from "../../packages/shared/src/journey";
 import { STICKER_PACKS, stickerPack } from "../../packages/shared/src/stickers";
-import { FIRST_NOTE } from "../../packages/shared/src/pets";
+import { FIRST_NOTE, STORY_PET_SKINS } from "../../packages/shared/src/pets";
 import { titleKnown } from "../../packages/shared/src/title-tier";
 
 // Story mode's progress (migration 20261218120000_story_progress.sql): a
@@ -406,8 +406,10 @@ it("has a reward-only row for every story prize, never sold", async () => {
   expect(things.items.length).toBeGreaterThan(0);
   // The finale's rows are there before it opens: a missing one would stop
   // the last stage from paying.
+  // (A pet's look is a row of the pets' own, below.)
+  const petLooks = STORY_PET_SKINS.map((s) => s.id);
   for (const id of new Set([
-    ...things.items,
+    ...things.items.filter((id) => !petLooks.includes(id)),
     ...STORY_ITEMS.map((i) => i.id),
   ])) {
     // A sticker pack is worn in no slot; any other prize is a reward item.
@@ -426,6 +428,16 @@ it("has a reward-only row for every story prize, never sold", async () => {
     ).rows;
     expect(rows, id).toEqual([{ kind: "look", slot, active: false, price: 0 }]);
   }
+  for (const { id, species, rarity } of STORY_PET_SKINS)
+    expect(
+      (
+        await db.query(
+          "select species,rarity,active,price from public.arena_pet_skins where id=$1",
+          [id],
+        )
+      ).rows,
+      id,
+    ).toEqual([{ species, rarity, active: false, price: 0 }]);
   for (const name of new Set([...things.titles, FINALE_TITLE])) {
     expect(titleKnown(name), `${name} has no tier (title-tier.ts)`).toBe(true);
     expect(

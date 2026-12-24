@@ -201,6 +201,11 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.goodAtWaiting":
     "한참 걸리네요. 기다릴게요. …이젠 기다리는 거 잘해요.",
   "story.finale.itsManners": "그게 예의야.",
+  "story.name.finale-t1": "추적",
+  "story.name.finale-t2": "아래로",
+  "story.name.finale-t3": "쉿",
+  "story.name.finale-t4": "옥타브",
+  "story.name.finale-t5": "첫 대련",
   "story.why.finale-t1":
     "살금살금 갔는데 시끄러웠어요. 에코 일곱이 할 말이 있대요.",
   "story.why.finale-t2": "아주 오래된 에코 둘이 내려가는 길을 지켜요.",

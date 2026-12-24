@@ -27,7 +27,8 @@ describe("story room plans", () => {
   it.each(every.map((s) => [s.id, s] as const))(
     "%s has a room, with only its own rules",
     (_id, s) => {
-      for (const encore of [false, true]) {
+      // (The finale's stages are played once: they have no Encore.)
+      for (const encore of s.encore ? [false, true] : [false]) {
         // (A pick, for a foe who is the player's own champion.)
         const plan = storyRoomPlan(s, encore, 7, "voltkit");
         expect(plan.stageId).toBe(s.id);

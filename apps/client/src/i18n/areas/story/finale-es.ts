@@ -212,6 +212,11 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.goodAtWaiting":
     "Cuánto tardas. Yo te espero. …Ahora se me da bien.",
   "story.finale.itsManners": "Es de buena educación.",
+  "story.name.finale-t1": "La cacería",
+  "story.name.finale-t2": "Hacia abajo",
+  "story.name.finale-t3": "Shh",
+  "story.name.finale-t4": "La octava",
+  "story.name.finale-t5": "El primer amistoso",
   "story.why.finale-t1":
     "Ibas de puntitas. Con mucho ruido. Siete Ecos quieren hablarte.",
   "story.why.finale-t2": "Dos Ecos muy antiguos cuidan el camino hacia abajo.",

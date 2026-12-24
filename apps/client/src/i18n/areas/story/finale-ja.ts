@@ -215,6 +215,11 @@ const lines: Lines<typeof storyFinale> = {
   "story.finale.goodAtWaiting":
     "遅いなあ。待ってるよ。…もう、待つのは得意なんだ。",
   "story.finale.itsManners": "それが礼儀だよ。",
+  "story.name.finale-t1": "追跡",
+  "story.name.finale-t2": "下へ",
+  "story.name.finale-t3": "しーっ",
+  "story.name.finale-t4": "オクターブ",
+  "story.name.finale-t5": "はじめての手合わせ",
   "story.why.finale-t1":
     "忍び足だった。でも、うるさかった。エコー七人から話があるって。",
   "story.why.finale-t2": "とても古いエコーがふたり、下への道を守っている。",

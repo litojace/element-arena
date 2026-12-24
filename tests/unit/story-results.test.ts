@@ -78,6 +78,9 @@ const EVERY_GOAL: StarGoal[] = [
   { kind: "keeper-feat" },
   { kind: "first-try" },
   { kind: "escort-above", health: 0.5 },
+  { kind: "no-note-missed" },
+  { kind: "lands-under", seconds: 45 },
+  { kind: "bump-back", seconds: 0.5 },
 ] as StarGoal[];
 
 /** A stage to say a goal of: a Keeper whose captain borrows, so any goal fits. */
