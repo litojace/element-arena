@@ -11,6 +11,7 @@ import {
   isDenId,
   type DenId,
 } from "../../../../packages/shared/src/lobby-dens";
+import { pictureReady } from "../art/picture-ready";
 import { handAngles } from "./hand-angles";
 import {
   cameraTransform,
@@ -83,7 +84,7 @@ function pictureOf(url: string, whole: boolean): Promise<unknown> {
   }
   const held = picture;
   const ready = whole
-    ? held.decode()
+    ? pictureReady(held)
     : held.complete && held.naturalWidth
       ? Promise.resolve()
       : new Promise<void>((done, failed) => {

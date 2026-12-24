@@ -6,6 +6,7 @@
  * (so no ink flashes before the painting), and keeps them for the next
  * look.
  */
+import { pictureReady } from "../../../art/picture-ready";
 import { pictureUrl as comicPictureUrl } from "../../comic/scenery/pictures";
 
 const URLS = import.meta.glob<string>("./painted/*.webp", {
@@ -43,7 +44,7 @@ function decode(url: string) {
     const img = new Image();
     img.decoding = "async";
     img.src = url;
-    job = img.decode();
+    job = pictureReady(img);
     // A failed load (offline) is asked again the next time it is wanted.
     job.catch(() => decoded.delete(url));
     decoded.set(url, job);

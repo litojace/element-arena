@@ -2700,3 +2700,29 @@ Who it helps: of the 116 match reports kept since 1 Dec, 115 ran at 55 fps or
 more, their steps on time (median `sendGapP95` 38 ms). The one slow match
 (25.6 fps) had 88 ms. Not checked: a real slow phone, and Safari, whose
 timers may wait differently.
+
+## A refused decode is not a missing picture (24 Dec 2026)
+
+`img.decode()` readies a painted picture before it shows. Chromium before
+version 150 (May 2026) refuses it, with "EncodingError: The source image
+cannot be decoded", once a page is decoding more than it may hold: 128 MB on
+Android, 256 MB on a desktop with 4 GB of memory or more
+(`cc/tiles/image_decode_cache_utils.cc`; Chromium's change cb0c0d8 stopped
+it). The picture has loaded and still draws. So the client asks through
+`pictureReady` (`art/picture-ready.ts`), which fails only for a picture that
+can't be shown, and `tests/unit/picture-ready.test.ts` fails on a bare
+`decode()`.
+
+Measured in Chromium 141:
+
+- **Which pictures:** with the limit full, 200 of 200 PNGs were refused and
+  drew right all the same; 0 of 400 SVG drawings were. Files that decode only
+  SVG (pets, rigs, stage pictures) keep their own `decode()`.
+- **In play:** the Lobby and chapter 1's opening ask for 392 decodes, about
+  100 MB in all but not at once: none refused.
+- **With the limit kept full:** 320 were refused. The comic's panels lost
+  every backdrop, and the Lobby fell back to its ink den.
+
+It matters most for the story's comics, which decode all their pictures as
+they open, up to 145 MB for one still to come. Not checked: a real Android
+phone, and Safari.

@@ -12,6 +12,7 @@ import { lowGraphics } from "./graphics-quality";
 import { lastHomeFighter } from "./home-screen";
 import { wornSkin } from "./fighter-selection";
 import { stillCosmeticsReady } from "./art/still-cosmetics";
+import { pictureReady } from "./art/picture-ready";
 import { t, type MessageKey } from "./i18n";
 
 /**
@@ -99,7 +100,7 @@ const sleep = (ms: number) =>
 
 /**
  * The scene underneath is complete: fonts, the pictures it shows decoded
- * (img.decode(): no half-drawn pop-in) and the Lobby fighter's live rig
+ * (pictureReady: no half-drawn pop-in) and the Lobby fighter's live rig
  * posed (shop-preview.ts marks it .is-ready), or at Low what its still
  * wears painted (art/still-cosmetics.ts), then two frames so it is on
  * screen. All capped: missing art leaves its still fallback, as in play.
@@ -122,7 +123,7 @@ export async function sceneSettled(limit = SCENE_SETTLE_MS) {
       !!img.currentSrc &&
       img.getClientRects().length > 0,
   );
-  await until(Promise.allSettled(shown.map((img) => img.decode())));
+  await until(Promise.allSettled(shown.map(pictureReady)));
   while (performance.now() < end) {
     const rig = document.querySelector("#lobby-fighter-art");
     if (!rig || rig.classList.contains("is-ready") || lowGraphics()) break;

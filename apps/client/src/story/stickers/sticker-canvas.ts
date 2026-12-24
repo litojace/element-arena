@@ -1,3 +1,5 @@
+import { pictureReady } from "../../art/picture-ready";
+
 /** A sticker's loaded picture drawn onto a canvas of its own, `side` px wide. */
 export function stickerCanvas(
   picture: HTMLImageElement,
@@ -14,8 +16,7 @@ export function stickerCanvas(
   // Still loading (the chat drawer, before any match): drawn once it is in.
   // One that never comes leaves its name, as a picture's alt text would.
   else
-    void picture
-      .decode()
+    void pictureReady(picture)
       .then(draw)
       .catch(() => canvas.replaceWith(canvas.getAttribute("aria-label") ?? ""));
   return canvas;
