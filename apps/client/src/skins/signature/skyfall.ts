@@ -170,15 +170,20 @@ function drape(g: G, s: Stage, d: Drape, alpha: number, plain: boolean) {
 const NIGHTFALL = [
   [1, 0.93],
   [0.62, 0.93],
+  [0.55, 0.9],
   [0.48, 0.84],
-  [0.35, 0.6],
-  [0.22, 0.27],
-  [0.1, 0.06],
+  [0.42, 0.74],
+  [0.36, 0.62],
+  [0.3, 0.48],
+  [0.24, 0.34],
+  [0.18, 0.21],
+  [0.12, 0.1],
+  [0.06, 0.03],
   [0, 0],
 ] as const;
 /** On a 2D canvas, the steps from one of those to the next: each too faint a
  *  change to show as a band. */
-const NIGHT_STEPS = 6;
+const NIGHT_STEPS = 5;
 
 /** The strip of night they open on, darkest low, and its stars. */
 function night(g: G, s: Stage, d: Drape, alpha: number, plain: boolean) {

@@ -66,12 +66,21 @@ const along = (u: number, t: number): Pt => {
         (4 * Math.sin(u * 30 - t * 7) + 2.5 * Math.sin(u * 13 + t * 2)),
   };
 };
+/** Its top rounds off where it turns back: a fold, not an upright cut. */
+const folded = (u: number) => {
+  const inFrom = Math.min(
+    1,
+    (1 - Math.abs(Math.cos(u * SWINGS * Math.PI))) * 5,
+  );
+  return mix(0.2, 1, Math.sqrt(1 - (1 - inFrom) ** 2));
+};
 /**
  * How tall it stands there: near parts tower, a ripple runs along, and it
  * thins to a point at `end`, where it has unwound to.
  */
 const tallAt = (u: number, t: number, end: number) =>
   mix(66, 13, away(u)) *
+  folded(u) *
   (0.82 + 0.12 * Math.sin(u * 40 - t * 8) + 0.06 * Math.sin(u * 83 - t * 5)) *
   smoothstep(end - 0.01, end + 0.13, u);
 
