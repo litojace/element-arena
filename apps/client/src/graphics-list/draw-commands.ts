@@ -2,7 +2,6 @@ import type Phaser from "phaser";
 import { arcSegments } from "./arc-segments";
 import { COMMAND } from "./commands";
 import { convexPath } from "./convex-path";
-import { keptCuts, type Cutter } from "./kept-cuts";
 import { PathPoints, STRIDE } from "./path-points";
 import { strokeRing } from "./ring";
 import { meshOf, writeMesh } from "./stills";
@@ -34,8 +33,9 @@ export function commandDrawer(lib: typeof Phaser): DrawCommands {
   const currentMatrix = new lib.GameObjects.Components.TransformMatrix(),
     getTint = lib.Renderer.WebGL.Utils.getTintAppendFloatAlpha,
     // Phaser's own; its typings leave it out.
-    earcut = (lib.Geom.Polygon as unknown as { Earcut: Cutter }).Earcut,
-    keptCut = keptCuts(earcut),
+    earcut = (
+      lib.Geom.Polygon as unknown as { Earcut: (flat: number[]) => number[] }
+    ).Earcut,
     points = new PathPoints(),
     matrixStack: number[][] = [],
     /** The corners of a triangle's outline, back to the first. */
@@ -70,23 +70,13 @@ export function commandDrawer(lib: typeof Phaser): DrawCommands {
           if (begun) points.close();
           break;
         case COMMAND.FILL_PATH: {
-          const matrix = shapeMatrix(),
-            plain = fillTint.TL === fillTint.TR && fillTint.TL === fillTint.BL;
+          const matrix = shapeMatrix();
           for (let p = 0; p < points.paths; p++) {
             const from = points.from(p),
               length = points.length(p);
             if (convexPath(points.xyw, from, length))
               fillConvex(pipeline, points.xyw, from, length, matrix);
-            else
-              fillCut(
-                pipeline,
-                points.xyw,
-                from,
-                length,
-                matrix,
-                // A gradient shows which corners each triangle has.
-                plain ? keptCut : earcut,
-              );
+            else fillCut(pipeline, points.xyw, from, length, matrix, earcut);
           }
           break;
         }
