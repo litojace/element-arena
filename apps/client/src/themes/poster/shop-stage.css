@@ -595,13 +595,17 @@
   }
 }
 /* On the smallest, a tile's longest word fits its 109 px at 15 px, not 17,
-   and the longest word in each slot at once still fits their one row. */
+   and the longest word in each slot at once still fits their one row. The
+   longest of all are skins ("Chrysanthemum"): their slot keeps more room. */
 @media (min-height: 501px) and (max-width: 1100px) {
   :root[data-ui="poster"] .fit-room .fit-slots {
-    gap: 4px;
+    gap: 3px;
   }
   :root[data-ui="poster"] .fit-slot {
     padding-inline: 2px;
+  }
+  :root[data-ui="poster"] .fit-slot[data-fit-slot="champion"] {
+    padding-inline: 4px;
   }
   :root[data-ui="poster"] .fit-room .fit-grid .ui-tile > .ui-tile-name {
     font-size: calc(15px * var(--text-scale, 1));

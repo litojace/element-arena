@@ -194,12 +194,12 @@ for (const { id: lang } of LOCALES)
       for (const size of SIZES) {
         await page.setViewportSize(size);
         await settle(page);
+        const at = `five long names, ${size.width}x${size.height}`,
+          { rows, outside, room } = await fullestOutfit(page, words);
+        expect.soft({ rows, outside }, at).toEqual({ rows: 1, outside: [] });
         expect
-          .soft(
-            await fullestOutfit(page, words),
-            `five long names, ${size.width}x${size.height}`,
-          )
-          .toEqual({ rows: 1, outside: [] });
+          .soft(room, `${at}: the skin's name to its frame`)
+          .toBeGreaterThanOrEqual(3.9);
       }
       await page.setViewportSize(SIZES[0]);
 

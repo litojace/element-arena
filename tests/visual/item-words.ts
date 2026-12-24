@@ -283,7 +283,8 @@ export const wordProblems = (
 
 /**
  * The Wardrobe's slots holding, all at once, the item of theirs with the
- * widest word: how many rows they take, and which leave their row's box.
+ * widest word: how many rows they take, which leave their row's box, and how
+ * close the skin's name, the longest, comes to its slot's frame.
  */
 export const fullestOutfit = (page: Page, words: ItemWords[]) =>
   page.evaluate((words) => {
@@ -315,6 +316,20 @@ export const fullestOutfit = (page: Page, words: ItemWords[]) =>
         outside: slots
           .filter((_, i) => boxes[i].right > right + 1)
           .map((slot) => slot.textContent),
+        room: Math.min(
+          ...slots
+            .filter((slot) => slot.dataset.fitSlot === "champion")
+            .map((slot) => {
+              const words = document.createRange();
+              words.selectNodeContents(slot.querySelector("b")!);
+              const name = words.getBoundingClientRect(),
+                box = slot.getBoundingClientRect();
+              return (
+                Math.min(name.left - box.left, box.right - name.right) -
+                slot.clientLeft
+              );
+            }),
+        ),
       };
     slots.forEach(
       (slot, i) => (slot.querySelector("b")!.textContent = before[i]),
