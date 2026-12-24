@@ -121,8 +121,8 @@ const framingFor = (placement: PreviewPlacement): Framing =>
 /**
  * The box an element shows in (CSS px), or undefined before it has one. Its
  * laid-out size, not the one on screen: a panel still opening is scaled
- * down, and nothing tells when that ends. (A stage kept scaled up counts as
- * large as it is seen.)
+ * down, the Lobby's row making room for a friend slides its stages down from
+ * their old size, and nothing tells when that ends.
  */
 function shownBox(element: HTMLElement | undefined) {
   if (!element) return undefined;
@@ -134,7 +134,7 @@ function shownBox(element: HTMLElement | undefined) {
         : undefined,
     width = parseFloat(style?.width ?? ""),
     height = parseFloat(style?.height ?? "");
-  return width > 0 && height > 0 && seen.width < width * 1.02
+  return width > 0 && height > 0
     ? { width, height }
     : { width: seen.width, height: seen.height };
 }
@@ -287,6 +287,8 @@ export function mountShopPreview(
   let settling = false,
     refreshScale = false,
     settleFrame = 0;
+  /** Draw the same moment again now, outside the loop (set once it boots). */
+  let redraw = () => {};
   /** The loop slept until the frame now being drawn (previewFrameTime). */
   let woke = false;
   const resizeStage = () => {
@@ -316,6 +318,7 @@ export function mountShopPreview(
       sideRoom = stageSideRoom(host, host.closest(".fit-stage"));
     }
     const next = canvasFor(nextHeight);
+    let emptied = false;
     if (
       viewportHeight !== nextHeight ||
       resolution !== next.resolution ||
@@ -325,6 +328,7 @@ export function mountShopPreview(
       viewportHeight = nextHeight;
       resolution = next.resolution;
       game.scale.resize(next.width, next.height);
+      emptied = true;
       sharpen();
     }
     if (lobby) {
@@ -357,6 +361,11 @@ export function mountShopPreview(
     scene.paintFloor();
     dirty = true;
     syncLoop();
+    // A new size empties the canvas, and the page tells of one after this
+    // frame's drawing: waiting for the next frame showed no fighter at all in
+    // this one, each time a friend joined or left (23 Dec 2026). (Waking a
+    // sleeping loop draws at once: it isn't dirty any more then.)
+    if (emptied && dirty && ready && visible && !suspended) redraw();
   };
   const sizeObserver = new ResizeObserver(resizeStage);
   let selectionFrame: number | undefined;
@@ -962,6 +971,7 @@ export function mountShopPreview(
         ambient: true,
         greet: action === "entrance" && t < 3.5,
         victory: action === "victory" && t < 3.5,
+        oneFrame: paused,
       };
       const view = camera();
       this.cameras.main
@@ -1063,6 +1073,7 @@ export function mountShopPreview(
         // Measures each frame for the frame-rate line once it asks.
         postBoot: (booted) => {
           const step = booted.step.bind(booted);
+          redraw = () => step(performance.now(), 0);
           // Our drawing, timed: only the frames the cap lets through.
           booted.step = (time: number, delta: number) => {
             if (!measure) return step(time, delta);

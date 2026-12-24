@@ -645,7 +645,7 @@ const lines: Lines<typeof raidData> = {
     "Góc đồng nối bằng hồ quang vàng và xanh",
   "raid.reward.spark-aura": "Hào quang Tia Lửa",
   "raid.reward.spark-aura.description":
-    "Tia lửa vàng và xanh xoay quanh dưới chân tướng",
+    "Đứng trên đám mây giông bồng bềnh, một tia sét vàng và một tia sét xanh lượn quanh",
   "raid.reward.twin-spark": "Song Tia Lửa",
   "raid.reward.twin-spark.description":
     "Hai bé sứa sấm gặp nhau giữa cơn mưa tia lửa",
@@ -666,7 +666,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.brazier-frame": "Khung Lư Lửa",
   "raid.reward.brazier-frame.description": "Khung đồng sẫm với bốn góc rực lửa",
   "raid.reward.ember-aura": "Hào quang Than Hồng",
-  "raid.reward.ember-aura.description": "Than ấm trôi quanh một vòng phát sáng",
+  "raid.reward.ember-aura.description":
+    "Mấy cây nến mập ú chảy thành một vòng sáp quanh bạn, lửa đung đưa",
   "raid.reward.feather-fall": "Lông Vũ Rơi",
   "raid.reward.feather-fall.description":
     "Lông vũ rực lửa xòe ra rồi nhẹ nhàng trôi quanh bạn",
@@ -687,7 +688,7 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.stained-glass.description": "Khung avatar pha lê cầu vồng",
   "raid.reward.halo-aura": "Hào quang Vầng Sáng",
   "raid.reward.halo-aura.description":
-    "Vầng sáng vàng với pha lê lăng kính xoay quanh",
+    "Bé ốc sên vỏ pha lê bò quanh bạn, đi tới đâu cầu vồng tới đó",
   "raid.reward.rainbow-fan": "Quạt Cầu Vồng",
   "raid.reward.rainbow-fan.description":
     "Một chiếc quạt mảnh pha lê cầu vồng nở sau lưng bạn",
@@ -709,7 +710,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.conqueror.description":
     "Khung avatar đá chạm khắc với lõi phát sáng",
   "raid.reward.mountain-aura": "Hào quang Núi",
-  "raid.reward.mountain-aura.description": "Một vòng vàng dưới chân tướng",
+  "raid.reward.mountain-aura.description":
+    "Dãy núi bỏ túi quanh bạn: đỉnh phủ tuyết, đồi rêu xanh và mấy cụm mây tí hon",
   "raid.reward.rockslide-flex": "Khoe Cơ Lở Đá",
   "raid.reward.rockslide-flex.description":
     "Nhảy lên đống đá đang trồi và khoe cơ khi sỏi bật tung",
@@ -734,7 +736,8 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.reef": "Khung Rạn San Hô",
   "raid.reward.reef.description": "Khung avatar san hô có viên ngọc trai",
   "raid.reward.tidal-aura": "Hào quang Thủy Triều",
-  "raid.reward.tidal-aura.description": "Một vòng nước cuộn dưới chân tướng",
+  "raid.reward.tidal-aura.description":
+    "Hai bé kỳ giông axolotl lướt trên dòng suối tròn được bong bóng nâng lên",
   "raid.reward.splashdown": "Sóng Ập",
   "raid.reward.splashdown.description":
     "Con sóng dâng lên rồi vỡ tung bọt nước sau lưng bạn",
@@ -754,9 +757,9 @@ const lines: Lines<typeof raidData> = {
   "raid.reward.crescent": "Khung Trăng Khuyết",
   "raid.reward.crescent.description":
     "Khung avatar xanh đêm với vầng trăng vàng",
-  "raid.reward.nightmote": "Hào quang Đom Đóm Đêm",
+  "raid.reward.nightmote": "Hào quang Đốm Đêm",
   "raid.reward.nightmote.description":
-    "Đom đóm ánh đèn lồng bay vòng dưới chân bạn",
+    "Ba bé mèo bằng mực bơi quanh bạn trong vũng mực đổ",
   "raid.reward.crescent-bow": "Cúi Chào Trăng Khuyết",
   "raid.reward.crescent-bow.description":
     "Mèo tinh linh mực cưỡi trăng khuyết đến cúi chào",
@@ -781,7 +784,7 @@ const lines: Lines<typeof raidData> = {
     "Khung oải hương trong như kính với trăng khuyết bạc",
   "raid.reward.lullaby-aura": "Hào quang Ru Ngủ",
   "raid.reward.lullaby-aura.description":
-    "Nốt nhạc bay lượn vòng quanh dưới chân tướng",
+    "Đệm bông hình sao của riêng bạn, mà ba bé cừu đã chiếm chỗ ngủ mất rồi",
   "raid.reward.sweet-dreams": "Mơ Đẹp Nha",
   "raid.reward.sweet-dreams.description":
     "Một bé baku mộng mơ ngủ ngon trên đám mây đầy sao sau lưng bạn",

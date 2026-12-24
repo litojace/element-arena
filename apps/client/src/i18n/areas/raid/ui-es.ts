@@ -111,8 +111,7 @@ const lines: Lines<typeof raidUi> = {
   "raid.preview.how": "Cómo se gana",
   "raid.preview.where": "Dónde se lleva",
   "raid.preview.whereTitle": "Tu tarjeta de jugador, cuando lo ganes",
-  "raid.preview.whereLook":
-    "El Vestidor, en todos los luchadores, cuando lo ganes",
+  "raid.preview.whereLook": "Vestidor, en cualquier luchador, al ganarlo",
   "raid.preview.earned": "Conseguido",
   "raid.preview.notYet": "Aún no conseguido",
   "raid.reward.titleName": "Título {name}",

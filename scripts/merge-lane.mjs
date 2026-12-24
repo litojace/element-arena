@@ -60,7 +60,7 @@ export const FULL_RULES = [
     "a check every language spec runs changes",
   ],
   [
-    /^scripts\/(check-migrations|migrate-production|visual-shards|verify-pwa|full-run-due)\.mjs$/,
+    /^scripts\/((check-migrations|migrate-production|visual-shards|verify-pwa|full-run-due)\.mjs|ci-.*\.sh)$/,
     "a script CI or production runs changes",
   ],
   [

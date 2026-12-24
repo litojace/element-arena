@@ -42,14 +42,47 @@ export type StarGoal =
   | { kind: "team-ultimates-in-round" }
   /** Win without casting your ultimate. */
   | { kind: "no-ultimate" }
-  /** Be hit by the stage's hazard at most this many times. */
+  /** Be hit by the stage's hazard (a rule's meteors, the court's own ponds, burners and rails) at most this many times. */
   | { kind: "hazard-hits"; most: number }
   /** The stage's hazard hits your opponents at least this many times. */
   | { kind: "hazard-on-enemy"; times: number }
-  /** Bait the Keeper's charge into this many pillars yourself. */
+  /**
+   * Be hit by a foe's skill (an ability's id) at most this many times: in
+   * the stage, or (`inRound`) in a round you win. Each shot of a skill that
+   * throws several counts.
+   */
+  | { kind: "skill-hits"; skill: string; most: number; inRound?: true }
+  /** Orb Rush: bank this many gems yourself in one round; `kept`, with none knocked loose. */
+  | { kind: "bank-gems"; times: number; kept?: true }
+  /** Pick up this many orbs, in the stage or (`inRound`) in one round. */
+  | { kind: "orbs-taken"; times: number; inRound?: true }
+  /** Win the stage, or (`inRound`) a round, without a dash. */
+  | { kind: "no-dash"; inRound?: true }
+  /** This many foes go down within this many seconds of each other, by your side. */
+  | { kind: "kos-within"; kos: number; seconds: number }
+  /** Win rounds as fighters of this many different elements (Fighter roulette). */
+  | { kind: "round-elements"; times: number }
+  /**
+   * Do the Keeper's signature move yourself this many times, as its raid
+   * counts it for each raider: a charge baited into a pillar, a dive
+   * stranded, a lantern relit, a rune stepped, a beam relayed, a brazier
+   * lit, a polarity mark cancelled.
+   */
   | { kind: "pillars"; times: number }
   /** Never be hit by the elite's borrowed move. */
   | { kind: "dodge-borrowed" }
+  /**
+   * Give the elite's borrowed move its own answer this many times yourself:
+   * a bubble popped, a mark cancelled beside an ally, the captain hit just
+   * after its dive lands (goal-fit.ts lists the moves that have one).
+   */
+  | { kind: "answer-borrowed"; times: number }
+  /** The Keeper's own raid feat (every charge into a pillar, no copy hit, …). */
+  | { kind: "keeper-feat" }
+  /** Win the Keeper's story phase at the first go. */
+  | { kind: "first-try" }
+  /** The escort never drops to this share of its health or below (0.5: half). */
+  | { kind: "escort-above"; health: number }
   /** Win as one of these champions. */
   | { kind: "champion-of"; ids: readonly CharacterId[] };
 

@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { openLobby } from "./helpers";
+import { readFrames } from "./painted-frames";
 
 // A fighter on the Lobby's stage is never cut while it moves (owner, 5 Dec:
 // "coi chừng tướng bị lẹm chi tiết khi chuyển động"). Each rig draws on its
@@ -66,8 +67,10 @@ for (let g = 0; g < ENTRANCES.length; g += 3) {
       await expect(page.locator("#lobby-fighter-art")).toHaveClass(/is-ready/, {
         timeout: 30_000,
       });
-      // Every 60 ms in the page: the opaque pixels on each canvas's outer
-      // 2 px ring, the most seen per fighter, and the rig states seen.
+      await readFrames(page);
+      // Every 60 ms in the page, as a frame is painted: the opaque pixels on
+      // each canvas's outer 2 px ring, the most seen per fighter, and the rig
+      // states seen.
       await page.evaluate(() => {
         const w = window as any;
         w.__edges = {};
@@ -106,17 +109,12 @@ for (let g = 0; g < ENTRANCES.length; g += 3) {
             (w.__states[name] ??= []).push(art.dataset.rigState);
           }
         };
-        // Right after a frame is painted, so it is read as the player sees
-        // it: a seat may have moved since, for a friend who just joined, with
-        // its canvas following in the next frame.
-        const painted = new MessageChannel();
-        painted.port1.onmessage = () => {
+        let at = -Infinity;
+        w.__stopEdges = w.__eachFrame(() => {
+          if (performance.now() - at < 60) return;
+          at = performance.now();
           look();
-          w.__edgeTimer = setTimeout(next, 60);
-        };
-        const next = () =>
-          requestAnimationFrame(() => painted.port2.postMessage(0));
-        next();
+        });
       });
       await page.evaluate(
         ([me, group, characters, wearers]) =>
@@ -158,7 +156,7 @@ for (let g = 0; g < ENTRANCES.length; g += 3) {
         }
       const edges = await page.evaluate(() => {
         const w = window as any;
-        clearTimeout(w.__edgeTimer);
+        w.__stopEdges();
         return w.__edges as Record<string, number>;
       });
       expect(Object.keys(edges).sort()).toEqual([...wearers, "you"].sort());

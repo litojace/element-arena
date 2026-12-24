@@ -929,7 +929,7 @@ export const GLOOMSHADE = {
   revealMark: 6,
 } as const;
 /** How far lantern light reaches this run (wider on Moonlit). */
-export const lanternRadius = (trait: string) =>
+export const lanternRadius = (trait: string | undefined) =>
   trait === "moonlit" ? GLOOMSHADE.moonlitLightRadius : GLOOMSHADE.lightRadius;
 /** Grasping Hands: is the tile at (x, y) dark for this parity? */
 export function handsTileDark(x: number, y: number, parity: number) {
@@ -1619,7 +1619,8 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "storm-twins",
     slot: "aura",
     name: "Spark aura",
-    description: "Yellow and blue sparks orbit beneath your fighter",
+    description:
+      "You stand on a puffy storm cloud, one gold bolt and one blue drifting round it",
     goal: "Clear with no downs",
     rule: { kind: "flawless", peril: 3 },
   },
@@ -1719,7 +1720,8 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "emberwing",
     slot: "aura",
     name: "Ember aura",
-    description: "Warm embers drift around a glowing ring",
+    description:
+      "Chubby candles melt into one ring of wax around you, flames swaying",
     goal: "Clear with no downs",
     rule: { kind: "flawless", peril: 3 },
   },
@@ -1821,7 +1823,8 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "prismatail",
     slot: "aura",
     name: "Halo aura",
-    description: "A golden halo with orbiting prism crystals",
+    description:
+      "A baby snail with a crystal shell circles you, leaving a rainbow behind",
     goal: "Clear with no downs",
     rule: { kind: "flawless", peril: 3 },
   },
@@ -1921,7 +1924,8 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "grumblecrag",
     slot: "aura",
     name: "Mountain aura",
-    description: "A golden ring beneath your fighter",
+    description:
+      "A pocket-size mountain range around you: snowy peaks, mossy hills and tiny clouds",
     goal: "Clear with no downs",
     rule: { kind: "flawless", peril: 3 },
   },
@@ -2039,7 +2043,8 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "tidewyrm",
     slot: "aura",
     name: "Tidal aura",
-    description: "A rolling ring of water beneath your fighter",
+    description:
+      "Two baby axolotls ride a ring-shaped stream that floats on bubbles",
     goal: "Clear with no downs",
     rule: { kind: "flawless", peril: 3 },
   },
@@ -2138,7 +2143,7 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "gloomshade",
     slot: "aura",
     name: "Nightmote aura",
-    description: "Fireflies of lantern light circle beneath you",
+    description: "Three ink kittens paddle around you in a moat of spilled ink",
     goal: "Clear with no downs",
     rule: { kind: "flawless", peril: 3 },
   },
@@ -2246,7 +2251,8 @@ export const RAID_REWARDS: RaidReward[] = [
     boss: "somnara",
     slot: "aura",
     name: "Lullaby aura",
-    description: "Floating musical notes circle beneath your fighter",
+    description:
+      "Your own plush star cushion, already taken by three sleeping sheep",
     goal: "Clear with no downs",
     rule: { kind: "flawless", peril: 3 },
   },
@@ -2403,6 +2409,12 @@ export const raidTraitFor = (boss: RaidBossId, seed: number) => {
   const list = RAID_BOSS_TRAITS[boss] ?? RAID_BOSS_TRAITS.grumblecrag!;
   return list[seed % list.length];
 };
+/** What a raid's room says as its run starts: "Ancient Cragmuff · …". */
+export function raidOpeningLine(trait: RaidTrait | undefined, boss: string) {
+  if (!trait) return boss;
+  const { name, text } = RAID_TRAITS[trait];
+  return `${name} ${boss} · ${text}`;
+}
 export const RAID_RITES = {
   grounded: {
     name: "Grounded",
@@ -2614,14 +2626,31 @@ export interface RaidWave {
   gaps?: number[];
   gapWidth?: number;
 }
+/** A story Keeper stage's phase, as the room plays it. */
+export interface RaidStoryState {
+  /** The phase is on. */
+  holding: boolean;
+  /**
+   * The phase's goes so far that didn't win it (the client's cue for the
+   * answer arrow).
+   */
+  tries: number;
+  /**
+   * A phase with a count (pips, runes, seconds held): how far this go has
+   * come, and what wins it. The boss bar shows it.
+   */
+  done?: number;
+  of?: number;
+  /** It plays its easier setting: enough goes were lost. */
+  eased?: true;
+}
 export interface RaidState {
   /**
    * A story Keeper stage's phase (docs/story/04-systems.md, section 3a):
    * the boss holds (can't be hit, doesn't attack) once its health reaches
-   * the phase's line, and `tries` counts the phase's goes (the client's
-   * cue for the answer arrow). Absent in raids.
+   * the phase's line. Absent in raids.
    */
-  story?: { holding: boolean; tries: number };
+  story?: RaidStoryState;
   /** The boss entity's player id. */
   bossId: string;
   /** Which boss this raid is (Grumblecrag, …). */
@@ -2630,7 +2659,8 @@ export interface RaidState {
   variant?: RaidVariant;
   name: string;
   peril: number;
-  trait: RaidTrait;
+  /** The run's random trait; none in a story Keeper's stage. */
+  trait?: RaidTrait;
   gilded: boolean;
   phase: number;
   maxHp: number;
@@ -2843,16 +2873,27 @@ export interface RaidState {
   contributions?: Record<string, RaidContribution>;
 }
 /**
- * A raider: not the boss and not one of the Spire's Echoes (team-1
- * champions). Raids filter their heroes with it, server and client alike.
+ * A raider: not the boss, not one of the Spire's Echoes (team-1 champions)
+ * and not a body that is no champion (Fawnfare). Raids filter their heroes
+ * with it, server and client alike.
  */
-export const isRaider = (p: { raidBoss?: boolean; echo?: boolean }) =>
-  !p.raidBoss && !p.echo;
+export const isRaider = (p: {
+  raidBoss?: boolean;
+  echo?: boolean;
+  body?: string;
+}) => !p.raidBoss && !p.echo && !p.body;
+/**
+ * Someone a champion's skill can hurt but never hold, carry, swap or take: a
+ * raid boss, or a body its room moves (`Fighter.body`).
+ */
+export const isAnchored = (p: { raidBoss?: boolean; body?: string }) =>
+  !!p.raidBoss || !!p.body;
 export interface RaidReceipt {
   id: string;
   boss: RaidBossId;
   peril: number;
-  trait: RaidTrait;
+  /** Every saved run has one (a story stage saves its own way). */
+  trait?: RaidTrait;
   gilded: boolean;
   /**
    * The run's Pacific date, stored on the run. The legacy solo rewards read

@@ -7,6 +7,10 @@ import { openPlaza } from "./helpers";
  * the ring sat 6 px above the shadow and the Halo aura). Measured on the
  * canvas itself: every ellipse the frame draws, with its transform.
  */
+/** An aura with an ellipse round its very middle: the dark floor in the Candy
+ *  ring's hole (skins/auras/aura-kit.ts, holeShade), and its color. */
+const AURA = "candy-aura";
+const HOLE = "rgba(23, 19, 43, ";
 const CHAMPIONS = ["shadopus", "glacelle", "halcyra", "wombolder", "voltkit"];
 
 test("your gold ring shares the shadow's and the Aura's centre", async ({
@@ -38,11 +42,14 @@ test("your gold ring shares the shadow's and the Aura's centre", async ({
   });
   const errors = await openPlaza(page);
   for (const character of CHAMPIONS) {
-    await page.evaluate((character) => {
-      const w = window as any;
-      w.__plazaWorld.updateProfile("local", { character });
-      Object.assign(w.__plaza.P, { character, aura: "halo-aura" });
-    }, character);
+    await page.evaluate(
+      ([character, aura]) => {
+        const w = window as any;
+        w.__plazaWorld.updateProfile("local", { character });
+        Object.assign(w.__plaza.P, { character, aura });
+      },
+      [character, AURA],
+    );
     await page.waitForTimeout(500);
     const drawn = await page.evaluate(async () => {
       const w = window as any;
@@ -68,10 +75,7 @@ test("your gold ring shares the shadow's and the Aura's centre", async ({
       (e) => Math.abs(e.cx - ring!.cx) < 20 && Math.abs(e.cy - ring!.cy) < 20,
     );
     const shadow = near.find((e) => e.fill.startsWith("rgba(0, 0, 0, 0.28"));
-    // The Halo aura's rings: the widest strokes round the fighter.
-    const aura = near
-      .filter((e) => e !== ring && e !== shadow && e.rx > ring!.rx)
-      .sort((a, b) => b.rx - a.rx)[0];
+    const aura = near.find((e) => e.fill.startsWith(HOLE));
     expect(shadow, `${character}: shadow drawn`).toBeTruthy();
     expect(aura, `${character}: aura drawn`).toBeTruthy();
     for (const [what, e] of [

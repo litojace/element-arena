@@ -95,6 +95,7 @@ describe("mergeLane", () => {
     ["tests/visual/clearance.ts", "every language spec"],
     ["scripts/check-migrations.mjs", "CI or production runs"],
     ["scripts/full-run-due.mjs", "CI or production runs"],
+    ["scripts/ci-playwright-install.sh", "CI or production runs"],
     ["apps/client/src/ui/components.ts", "shared UI"],
     ["apps/client/src/style.css", "shared UI"],
     ["apps/client/src/fx-engine.ts", "battle"],
