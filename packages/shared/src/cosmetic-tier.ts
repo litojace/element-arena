@@ -3,6 +3,7 @@ import {
   CUP_FRAME,
   FOUNDER_ITEMS,
   JOURNEY_ITEM_BY_ID,
+  PARTY_ITEMS,
   STORY_ENTRANCE,
   STORY_FRAME,
   STORY_KNOCKOUTS,
@@ -99,6 +100,8 @@ export function cosmeticTier(
   if (stickerPack(id)) return "rare";
   if (id === STORY_ENTRANCE.id) return "legendary";
   if (STORY_KNOCKOUTS.some((i) => i.id === id)) return "legendary";
+  // Won with friends (journey.ts, PARTY_ITEMS).
+  if (PARTY_ITEMS.some((i) => i.id === id)) return "epic";
   // Collection frames take their set's rarity: Void Knights are Mythical.
   const setFrame = COLLECTION_FRAMES.find((f) => f.id === id);
   if (setFrame) return setFrame.collection === "void" ? "mythic" : "epic";

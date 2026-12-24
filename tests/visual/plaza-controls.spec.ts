@@ -464,6 +464,12 @@ for (const size of SIZES.filter(isTablet))
     await snap(page, info, `fishing-${size.name}-bite`);
     // Hooked: Hold, the biggest, on screen. (A slow machine's tap can land
     // after the bite's window: then the fish is gone, and that's fine.)
+    // Nobody holds here, so the fish is away in about two seconds of the
+    // game's clock, and a slow renderer has not yet drawn the Hold button
+    // or the feed's fade by then (the issue #1673, 24 Dec: an iPad on CI
+    // read the feed at 0.95, then back at 1). So the fight that is over
+    // waits to land until the test has read them.
+    await page.evaluate(() => (window as any).__plaza.holdFishLanding(true));
     await act.click({ force: true });
     const hooked = await expect
       .poll(
@@ -490,6 +496,7 @@ for (const size of SIZES.filter(isTablet))
       await expect(page.locator("#pz-feed")).toHaveCSS("opacity", "0");
       await snap(page, info, `fishing-${size.name}-hold`);
     }
+    await page.evaluate(() => (window as any).__plaza.holdFishLanding(false));
     expect(errors).toEqual([]);
     await context.close();
   });
