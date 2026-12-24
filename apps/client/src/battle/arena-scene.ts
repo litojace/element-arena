@@ -2819,6 +2819,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             ? moundChurn(p.id, Math.hypot(p.vx, p.vy), Math.atan2(p.vy, p.vx))
             : undefined,
         charging: !!serverPlayer.charge,
+        swinging: kit.fxFor(this).swinging(p.id),
         ultReady:
           (serverPlayer.ult ?? 0) >= RULES.ultMax && serverPlayer.hp > 0,
         greet: state.phase === "countdown",

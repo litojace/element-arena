@@ -76,6 +76,11 @@ export interface Follow {
   ) => Point | undefined;
   /** Which way its art faces now: a caster may turn while its move plays. */
   looks?: () => Facing | undefined;
+  /**
+   * Asked each frame a move draws its caster's mallet grown for a blow: the
+   * small one in the paw fades out meanwhile (animation/held-mallet.ts).
+   */
+  swings?: () => void;
 }
 export interface FxKit {
   projectile?: Record<string, (g: G, pr: Projectile, now: number) => void>;

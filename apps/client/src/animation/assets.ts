@@ -1,3 +1,4 @@
+import { holdsMallet, withoutHeld } from "../art/held-piece";
 import { armSeat } from "../skins/arm-seat";
 import type { CharacterId } from "@arena/shared";
 import {
@@ -61,6 +62,9 @@ export function skinSuffix(id: CharacterId, worn?: SkinLook | null) {
     (art.stageAccessories ?? []).some((s) => stage >= s.stage);
   return `~${look.skin}${staged ? `~${stage}` : ""}`;
 }
+/** The costume a texture's suffix names; none for a champion's own look. */
+export const skinOfSuffix = (suffix: string): string | undefined =>
+  suffix.split("~")[1];
 export function rigKey(id: CharacterId, dir: Facing, part: Part, suffix = "") {
   return `rig-${id}-${dir}-${part}${suffix}`;
 }
@@ -77,6 +81,8 @@ export const raisedKey = (
   arm: "armL" | "armR",
   suffix = "",
 ) => `${rigKey(id, dir, arm)}-raised${suffix}`;
+/** The texture of an arm whose mallet is put away, by the arm's own key. */
+export const putAwayKey = (key: string) => `${key}~put-away`;
 /** Each part's joint in the front view (art units, before proportions). */
 const definitions: Record<Part, { pivot: number[] }> = {
   tail: { pivot: [130, 137] },
@@ -415,6 +421,16 @@ function lumeAssets(base: RigAsset, svg: string): RigAsset[] {
     };
   });
 }
+/** An arm that holds a mallet, again without it, lights and all. */
+function putAwayAssets(base: RigAsset, svg: string): RigAsset[] {
+  if (!holdsMallet(svg)) return [];
+  const arm = withoutHeld(svg),
+    key = putAwayKey(base.key),
+    bare = { ...base, key, url: "data:image/svg+xml;base64," + btoa(arm) };
+  artWidths.set(key, base.width);
+  artOrigins.set(key, [base.originX, base.originY]);
+  return [bare, ...lumeAssets(bare, arm)];
+}
 const DIRS: Facing[] = ["up", "down", "left", "right"];
 /**
  * Each look's whole set of layers (every facing), while anything still holds
@@ -463,7 +479,7 @@ function makeRigAssets(
     ...directions.flatMap((dir) =>
       partsFor(id).flatMap((part) => {
         const a = asset(id, dir, part, "normal", look, drawings.get(dir)!);
-        return [a, ...lumeAssets(a, lastSvg)];
+        return [a, ...lumeAssets(a, lastSvg), ...putAwayAssets(a, lastSvg)];
       }),
     ),
     ...directions

@@ -415,10 +415,20 @@ export class Fx {
             : this.partPoint(id, part, ax, ay, views)) as Follow["part"],
         looks: () =>
           this.hidden.has(id) ? undefined : this.drawnAt.get(id)?.looks,
+        swings: () => void this.swungAt.set(id, this.frame),
       });
       this.follows.set(id, follow);
     }
     return follow;
+  }
+  /** The frame each fighter's mallet was last drawn swinging, by id. */
+  private swungAt = new Map<string, number>();
+  /**
+   * Whether a move swings this fighter's mallet now: this frame or, since
+   * fighters are posed before the effects draw, the one before.
+   */
+  swinging(id: string) {
+    return this.frame - (this.swungAt.get(id) ?? -Infinity) <= 1;
   }
   /**
    * So that what an effect stands up can keep clear of them (see stand). Only

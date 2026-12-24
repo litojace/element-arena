@@ -20,34 +20,71 @@ type Landmark = readonly [part: Part, x: number, y: number, views?: PartViews];
 
 export const LANDMARKS = {
   voltkit: {
-    tail: ["tail", 169, 85, { side: [166, 101], back: [40, 114] }],
-    pawL: ["armL", 72, 150, { side: [80, 151], back: [76, 151] }],
-    pawR: ["armR", 128, 150, { side: [110, 151], back: [124, 151] }],
+    tail: ["tail", 164, 92, { side: [164, 92], back: [36, 92] }],
+    pawL: [
+      "armL",
+      59,
+      152,
+      { side: [61, 148], back: [59, 152], raised: [85, 156] },
+    ],
+    pawR: [
+      "armR",
+      141,
+      152,
+      { side: [95, 149], back: [141, 152], raised: [115, 156] },
+    ],
   },
   tidefin: {
-    /** The tip of the coral blade. */
-    blade: ["armR", 151, 93, { side: [99, 107], back: [55, 99] }],
+    /** The tip of the coral blade; the paw, in a costume that takes it off. */
+    blade: [
+      "armR",
+      162,
+      90,
+      {
+        side: [30, 112],
+        back: [38, 90],
+        skins: {
+          "tidefin-stars-stripes": {
+            front: [140, 148],
+            side: [82, 148],
+            back: [60, 148],
+          },
+        },
+      },
+    ],
     /** The roots of the gills, and between them, where the siphon goes in. */
-    gillL: ["ears", 56, 89, { side: [115, 89], back: [64, 89] }],
-    gillR: ["ears", 144, 89, { side: [115, 89], back: [136, 89] }],
-    nape: ["ears", 100, 99, { side: [119, 94], back: [100, 96] }],
+    gillL: ["ears", 63, 89, { side: [122, 89], back: [63, 89] }],
+    gillR: ["ears", 137, 89, { side: [122, 89], back: [137, 89] }],
+    nape: ["ears", 100, 97, { side: [122, 97], back: [100, 97] }],
   },
   glacelle: {
     /** The tip of its near fin. */
-    fin: ["armR", 165, 124, { side: [148, 124], back: [166, 124] }],
+    fin: ["armR", 168, 124, { side: [153, 126], back: [168, 124] }],
   },
   auralynx: {
-    paw: ["armR", 128, 148, { side: [109, 150], back: [123, 150] }],
+    paw: [
+      "armR",
+      156,
+      141,
+      { side: [75, 143], back: [156, 141], raised: [115, 156] },
+    ],
   },
   mystowl: {
     /** The jewel on its forehead, its third eye. */
-    jewel: ["flame", 100, 58, { side: [74, 62] }],
+    jewel: ["flame", 100, 56, { side: [78, 58] }],
     /** The middle of its body, which hovers. */
-    belly: ["body", 100, 138],
+    belly: ["body", 100, 142],
   },
   astrabun: {
-    pawL: ["armL", 67, 148, { side: [76, 150], back: [72, 150] }],
-    pawR: ["armR", 133, 148, { side: [111, 150], back: [128, 150] }],
+    // From the side the far paw is behind the belly.
+    pawL: [
+      "armL",
+      73,
+      155,
+      { side: [100, 150], back: [128, 155], raised: [84, 154] },
+    ],
+    /** The paw round its little mallet. */
+    pawR: ["armR", 141, 150, { side: [84, 150], back: [59, 150] }],
   },
   // Its snout is long: seen from the side, the mouth is at the tip of it, or
   // on the edge of its jaw for what leaves it downward.
@@ -58,15 +95,17 @@ export const LANDMARKS = {
   },
   duskveil: { lantern: ["tail", 180, 118] },
   shadopus: { siphon: ["head", 100, 112], hips: ["body", 100, 150] },
-  coilemur: { tail: ["tail", 176, 52, { back: [33, 52] }] },
+  coilemur: { tail: ["tail", 160, 124, { side: [160, 124], back: [40, 124] }] },
   cindrake: {
-    crest: ["flame", 103, 43],
+    crest: ["flame", 102, 44, { side: [104, 44], back: [102, 44] }],
     /** The flame at the tip of its tail. */
-    tail: ["tail", 171, 109, { side: [172, 113], back: [33, 127] }],
+    tail: ["tail", 172, 127, { side: [172, 127], back: [28, 127] }],
   },
   /** The flame at the tip. */
-  pyranda: { tail: ["tail", 158, 79, { side: [157, 79], back: [43, 79] }] },
-  sunbara: { yuzu: ["flame", 101, 41, { side: [97, 41] }] },
+  pyranda: { tail: ["tail", 168, 92, { side: [168, 92], back: [32, 92] }] },
+  sunbara: {
+    yuzu: ["flame", 100, 41.5, { side: [99, 41.5], back: [100, 41.5] }],
+  },
 } as const satisfies Partial<Record<CharacterId, Record<string, Landmark>>>;
 type Landmarks = typeof LANDMARKS;
 

@@ -10,6 +10,22 @@ import { profileEmissionPoint } from "../creature-profile";
 export interface PartViews {
   side?: readonly [x: number, y: number];
   back?: readonly [x: number, y: number];
+  /** From the front, where it is on the drawing of an arm that is raised. */
+  raised?: readonly [x: number, y: number];
+  /**
+   * By costume, where it is in one that changes what is there: a piece it
+   * takes from the paw leaves the paw.
+   */
+  skins?: Readonly<Record<string, SkinPlace>>;
+}
+interface SkinPlace extends Omit<PartViews, "skins"> {
+  front: readonly [x: number, y: number];
+}
+/** How the part is drawn now: an arm in its raised drawing, in a costume. */
+export interface PartLook {
+  raised?: boolean;
+  /** The costume's id, or undefined in its own look. */
+  skin?: string;
 }
 /** Parts drawn mirrored when a fighter faces right or away. */
 const TURNS_ROUND: ReadonlySet<CreaturePart> = new Set<CreaturePart>([
@@ -30,10 +46,14 @@ export function seenPoint(
   id: CharacterId,
   dir: "down" | "up" | "left" | "right",
   part: CreaturePart,
-  [x, y]: readonly [x: number, y: number],
-  views?: PartViews,
+  front: readonly [x: number, y: number],
+  ownViews?: PartViews,
+  { raised, skin }: PartLook = {},
 ): [x: number, y: number] {
-  if (dir === "down") return [x, y];
+  const worn = skin ? ownViews?.skins?.[skin] : undefined,
+    views: PartViews | undefined = worn ?? ownViews,
+    [x, y] = worn?.front ?? front;
+  if (dir === "down") return [...((raised && views?.raised) || [x, y])];
   const own = dir === "up" ? views?.back : views?.side;
   if (own) return [dir === "right" ? 200 - own[0] : own[0], own[1]];
   // The body is turned round to face right or away: its left is our right.

@@ -14,6 +14,7 @@ export function fakeObject(own: Record<string, unknown> = {}) {
       return (...args: any[]) => {
         if (name === "setTexture") own.texture = { key: args[0] };
         if (name === "setVisible") own.visible = args[0];
+        if (name === "setAlpha") own.alpha = args[0];
         return object;
       };
     },

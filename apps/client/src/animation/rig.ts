@@ -34,22 +34,21 @@ import {
   type AnimationState,
   type Facing,
 } from "./controller";
-import {
-  loadRigTextures,
-  showTexture,
-  textureResolution,
-} from "./rig-textures";
+import { loadRigTextures, showTexture, sizeByResolution } from "./rig-textures";
+import { HeldMallet } from "./held-mallet";
 import { drawnOnCanvas, RigRings } from "./rig-rings";
 import {
   moodKey,
   raisedArt,
   wornLayers,
+  putAwayKey,
   raisedKey,
   partsFor,
   rigAnchorsFor,
   rigKey,
   rigAssets,
   rigPoint,
+  skinOfSuffix,
   skinSuffix,
   lumeLayers,
   artOrigins,
@@ -111,34 +110,6 @@ import {
 
 /** Skinned texture sets already requested, per scene (loaded on first sight). */
 const requested = new WeakMap<Phaser.Scene, Map<string, string[]>>();
-
-/**
- * A rig image is its art's size (and so is its origin), whatever its raster,
- * and takes its texture's own pivot whenever the texture changes: each look
- * crops a part to the box its drawing reaches (rig-bounds.ts), where the
- * same joint is another fraction of the texture. Keeping the default crop's
- * fractions drew Tide Admiral's bicorne 26 rig px above its head and its
- * coat as far below the body (owner's iPhone report, Shop preview).
- */
-function sizeByResolution(image: Phaser.GameObjects.Image) {
-  image.setSizeToFrame = function (frame?: Phaser.Textures.Frame | boolean) {
-    const f = (
-      frame && typeof frame === "object" ? frame : this.frame
-    ) as Phaser.Textures.Frame;
-    const r = textureResolution(f.texture.key, f.source.width);
-    f.source.resolution = r;
-    this.width = f.realWidth / r;
-    this.height = f.realHeight / r;
-    const origin = artOrigins.get(f.texture.key);
-    // After the size: the display origin is measured in it.
-    if (origin) this.setOrigin(origin[0], origin[1]);
-    return this;
-  };
-  // (Test doubles of Phaser have no frames to size.)
-  return typeof image.setFrame === "function"
-    ? image.setFrame(image.frame)
-    : image;
-}
 
 /**
  * Follow-through: these parts hang on damped springs, so they trail behind
@@ -294,6 +265,8 @@ export class FighterRig {
   private fxState: AnimationState = "idle";
   /** A twin of each part drawn in one flat colour over it (pose.wash). */
   private washes?: Map<Part, Phaser.GameObjects.Image>;
+  /** The mallet in its paw, put away while a move swings a bigger one. */
+  private mallet: HeldMallet;
   /** Light layers over glowing costume pieces, by texture key. */
   private glows?: Map<string, Phaser.GameObjects.Image>;
   /** Auralynx's ring keeps its phase when its speed or the scene clock changes. */
@@ -378,6 +351,7 @@ export class FighterRig {
       this.images.set(part, image);
       this.root.add(image);
     }
+    this.mallet = new HeldMallet(scene, this.images.get("armR")!, this.twins);
     this.blinkAt = scene.time.now + 3000 + Math.random() * 4000;
     this.tiltAt = scene.time.now + 4000 + Math.random() * 3000;
   }
@@ -404,7 +378,9 @@ export class FighterRig {
       const art = raised[arm] ? this.raisedArt(dir, arm) : undefined;
       const key = art?.key ?? rigKey(this.character, dir, arm, this.suffix);
       const flipX = !!art?.flipX;
-      if (image.texture.key === key && image.flipX === flipX) continue;
+      const shown = image.texture.key;
+      if ((shown === key || shown === putAwayKey(key)) && image.flipX === flipX)
+        continue;
       const origin = art?.origin ??
         artOrigins.get(key) ?? [image.originX, image.originY];
       showTexture(image, key, origin, flipX);
@@ -1353,6 +1329,12 @@ export class FighterRig {
     // Underground (Tunnel): only its mound of dirt shows.
     if (pose.mound)
       for (const image of this.images.values()) image.setVisible(false);
+    if (redesign && !this.raised.armR)
+      this.mallet.show(
+        rigKey(this.character, dir, "armR", this.suffix),
+        !!pose.swinging,
+        dt * 1000,
+      );
     this.syncWash(pose.wash);
     this.syncGlow(now, pose.ambient !== false, reduced);
     this.effects.clear();
@@ -1569,7 +1551,11 @@ export class FighterRig {
    */
   partPoint(part: Part, ax: number, ay: number, views?: PartViews) {
     if (!this.images.has(part) || !this.layer(this.dir, part)) return undefined;
-    const [x, y] = seenPoint(this.character, this.dir, part, [ax, ay], views);
+    const up = (part === "armL" || part === "armR") && this.raised[part],
+      [x, y] = seenPoint(this.character, this.dir, part, [ax, ay], views, {
+        raised: up,
+        skin: skinOfSuffix(this.suffix),
+      });
     return this.screenPoint(part, rigPoint(part, x, y));
   }
   /** A burst of bouncing pebbles from the top of the victory rock pile,

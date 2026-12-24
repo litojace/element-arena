@@ -48,20 +48,24 @@ export function flourTrail(
 
 /**
  * Where the rabbit holds it: between its paws, a little up its belly and
- * toward the blow. `body` stands in when it isn't drawn.
+ * toward the blow. From behind it is in the one paw that shows holding it.
+ * `body` stands in when the rabbit isn't drawn.
  */
 export function grip(at: Follow | undefined, body: Pt, way: number): Pt {
   const left = landmark(at, "astrabun", "pawL"),
-    right = landmark(at, "astrabun", "pawR"),
-    between =
-      left && right
-        ? { x: (left.x + right.x) / 2, y: (left.y + right.y) / 2 - 3 }
-        : { x: body.x, y: body.y + 9 };
-  return {
-    x: between.x + Math.cos(way) * 7,
-    y: between.y + Math.sin(way) * 4,
+    right = landmark(at, "astrabun", "pawR");
+  if (!left || !right) return toward({ x: body.x, y: body.y + 9 }, way);
+  if (at?.looks?.() === "up") return toward(right, way);
+  const between = {
+    x: (left.x + right.x) / 2,
+    y: (left.y + right.y) / 2 - 3,
   };
+  return toward(between, way);
 }
+const toward = (from: Pt, way: number): Pt => ({
+  x: from.x + Math.cos(way) * 3,
+  y: from.y + Math.sin(way) * 2,
+});
 
 /** The mallet, held at `hand`, its barrel round `head` and along `axis`. */
 export function mallet(

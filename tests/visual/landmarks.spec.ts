@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import type { CharacterId } from "@arena/shared";
 import {
   CREATURE_VIEWBOX,
-  creatureSvg,
+  creatureSvgRenderer,
   proportioned,
   type CreaturePart,
 } from "../../apps/client/src/creature-design";
@@ -10,7 +10,9 @@ import {
   seenPoint,
   type PartViews,
 } from "../../apps/client/src/animation/part-point";
+import { raisedArmsOf } from "../../apps/client/src/champion-redesign/registry";
 import { LANDMARKS } from "../../apps/client/src/fx-bits/landmarks";
+import { CLASSIC } from "./cast";
 
 /**
  * A move leaves the tail, paw or jewel its champion is drawn with: every
@@ -26,18 +28,42 @@ const NEAR = 2;
 const spots = Object.entries(LANDMARKS).flatMap(([id, rows]) =>
   Object.entries(rows as Record<string, Row>).flatMap(
     ([name, [part, x, y, views]]) =>
-      (["down", "left", "right", "up"] as const).map((dir) => {
-        const seen = seenPoint(id as CharacterId, dir, part, [x, y], views);
-        return {
-          name: `${id} ${name} ${dir}`,
-          part: creatureSvg(id as CharacterId, dir, part),
-          svg: creatureSvg(id as CharacterId, dir),
-          at: proportioned(part, ...seen),
-        };
-      }),
+      // In its own look, and in each costume that has it somewhere else.
+      [undefined, ...Object.keys(views?.skins ?? {})].flatMap((skin) =>
+        (["down", "left", "right", "up"] as const).flatMap((dir) => {
+          const who = id as CharacterId,
+            look = skin ? { skin, stage: 3 } : undefined,
+            lifts: readonly string[] = raisedArmsOf(who, dir);
+          // An arm that is drawn again to be raised is checked on both drawings.
+          return (lifts.includes(part) ? [false, true] : [false]).map(
+            (raised) => {
+              const seen = seenPoint(who, dir, part, [x, y], views, {
+                  raised,
+                  skin,
+                }),
+                draw = creatureSvgRenderer(
+                  who,
+                  dir,
+                  "normal",
+                  look,
+                  false,
+                  raised ? "raised" : "rest",
+                );
+              return {
+                name: `${skin ?? id} ${name} ${dir}${raised ? " raised" : ""}`,
+                part: draw(part),
+                // A landmark on an arm is on that arm, not on the belly behind it.
+                svg: part.startsWith("arm") ? draw(part) : draw(),
+                at: proportioned(part, ...seen),
+              };
+            },
+          );
+        }),
+      ),
   ),
 );
 
+test.skip(CLASSIC, "the points lie on 2.0's bodies");
 test("every landmark a move leaves is on its champion's drawing", async ({
   page,
 }) => {
