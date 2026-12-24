@@ -30,7 +30,7 @@ const dontLook: ComicPanel = {
   ],
   // Prismell on the left, and first to speak: the eye starts there.
   camera: {
-    from: { x: 29, y: -10, zoom: 1.6 },
+    from: { x: 23, y: -10, zoom: 1.6 },
     to: { x: 0, y: 0, zoom: 1.02 },
     at: 2500,
     ms: 2300,

@@ -255,7 +255,7 @@ const comeOn: ComicPanel = {
     at: 3300,
     ms: 2200,
   },
-  cues: [{ at: 2700, cue: "hop", volume: 0.7 }],
+  cues: [{ at: 1500, cue: "hop", volume: 0.7 }],
   actors: [
     {
       ...SUNBARA,
@@ -272,11 +272,11 @@ const comeOn: ComicPanel = {
       who: "halcyra",
       pose: "sit",
       facing: "right",
-      has: { ...CLOTH_IN_WING, until: 1500 },
-      holds: [{ at: 2700, pose: "idle" }],
+      has: { ...CLOTH_IN_WING, until: 1200 },
+      holds: [{ at: 1500, pose: "idle" }],
       begins: { x: -13, up: 11 },
       legs: [
-        { at: 2700, ms: 420, to: { x: -9, up: 0 }, leap: 5 },
+        { at: 1500, ms: 420, to: { x: -7, up: 0 }, leap: 5 },
         { at: 3500, ms: 1100, to: { x: 0 }, gait: "walk" },
       ],
       // Head down: it is sorry, and has no softer look than its own brow.
@@ -293,11 +293,11 @@ const comeOn: ComicPanel = {
     {
       who: "halcyra",
       line: "story.ch5.shade.allAlone",
-      // Over where it lands, clear of its hop from the bench.
+      // Once it is down from the bench, over where it walks to.
       left: 44,
       right: 2,
       top: 4,
-      at: 900,
+      at: 1900,
     },
   ],
 };
