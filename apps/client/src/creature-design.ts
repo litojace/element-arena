@@ -1307,7 +1307,7 @@ function dressLayers(
       arms: raised ? "raised" : "rest",
       stage,
       small,
-      prefix: `${prefix}-t${tailoredDirection(look.skin)}`,
+      outfit: `${look.skin}-t${tailoredDirection(look.skin)}`,
     });
   /** How much of a layer is what a skin holds, under a redesigned arm. */
   const inPaw: Partial<Record<CreaturePart, number>> = {};

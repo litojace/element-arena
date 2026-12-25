@@ -13,8 +13,6 @@ export type { Kit };
 export interface TailorView {
   /** Right views are the left drawing mirrored. */
   dir: RedesignView;
-  /** This is the mirrored one: lettering has to be turned back. */
-  turned: boolean;
   arms: ArmPose;
   stage: number;
   /**

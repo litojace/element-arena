@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { CharacterId } from "@arena/shared";
 import { fightAssets, rigAssets } from "../../apps/client/src/animation/assets";
 import {
@@ -11,6 +11,7 @@ import {
 } from "../../apps/client/src/skins/tailored/costumes/voltkit/lantern";
 import {
   previewTailored,
+  tailoredFor,
   type Direction,
 } from "../../apps/client/src/skins/tailored/preview";
 import "../../apps/client/src/skins/tailored";
@@ -193,5 +194,19 @@ describe("props in a fight", () => {
     expect(marksOf(fightAssets("tidefin", look), "armR")).toBeLessThan(
       marksOf(rigAssets("tidefin", look), "armR"),
     );
+  });
+});
+
+describe("a rig in a tailored costume", () => {
+  it("draws the outfit once for each view and arm pose, not again for every expression", () => {
+    const skin = "glacelle-hon-viet";
+    previewTailored(skin, "a");
+    const dress = vi.spyOn(tailoredFor(skin)!, "dress");
+    // A stage no other test here draws: the last outfit is remembered.
+    rigAssets("glacelle", { skin, stage: 3 }, ["down", "left", "right", "up"]);
+    const views = dress.mock.calls.map(([{ dir, arms }]) => `${dir}/${arms}`);
+    dress.mockRestore();
+    expect(views.length).toBeGreaterThanOrEqual(3);
+    expect(views).toHaveLength(new Set(views).size);
   });
 });
