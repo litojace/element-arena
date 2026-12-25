@@ -71,9 +71,17 @@ async function openReview(page: Page, canvas: boolean, group: number) {
     [canvas, group] as const,
   );
 }
-/** The champions who wear their weapon on their back, and with something on a shoulder. */
-const armedBack = new Set(
-  CLASSIC ? [] : FIGHTER_IDS.filter((id) => POLISHED[id]?.backWeapon),
+/**
+ * The champions with a still layer on their back (their weapon, or what a skin
+ * carries behind arms that come out from under the torso), and with something
+ * on a shoulder.
+ */
+const stillBack = new Set(
+  CLASSIC
+    ? []
+    : FIGHTER_IDS.filter(
+        (id) => POLISHED[id]?.backWeapon || POLISHED[id]?.armsUnder,
+      ),
 );
 const shouldered = new Set(
   CLASSIC ? [] : FIGHTER_IDS.filter((id) => POLISHED[id]?.shoulderPiece),
@@ -193,12 +201,12 @@ for (const canvas of [false, true])
             // Champions with an animated crest (ANIMATED_CRESTS in
             // creature-design.ts) also draw a hat layer for skin headwear,
             // those whose own wings aren't a back layer (BACK_PIECE_LAYER), or
-            // who wear their weapon there (2.0's Tidefin), a back piece layer,
-            // and 2.0's Terradon one for the stone on its shoulder.
+            // who wear their weapon or carry a skin's things there (2.0's), a
+            // back piece layer, and 2.0's Terradon one for the stone on its shoulder.
             expect(r.parts).toHaveLength(
               13 +
                 +ANIMATED_CRESTS.has(r.id) +
-                +(BACK_PIECE_LAYER.has(r.id) || armedBack.has(r.id)) +
+                +(BACK_PIECE_LAYER.has(r.id) || stillBack.has(r.id)) +
                 +shouldered.has(r.id),
             );
             moved ||=
