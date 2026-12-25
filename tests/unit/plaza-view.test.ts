@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  drawnFace,
   PLAZA_VIEW_SETTLE,
   plazaView,
   stepPlazaView,
@@ -49,6 +50,13 @@ describe("Plaza fighters' views", () => {
     expect(stepPlazaView(b, 1 / 60, true)).toBe("down");
   });
 
+  it("never mirror a back with a number on it", () => {
+    expect(drawnFace("up", 1, true)).toBe(drawnFace("up", -1, true));
+    // The art itself faces left: unmirrored.
+    expect(drawnFace("up", 1, true)).toBe(-1);
+    expect(drawnFace("left", 1, true)).toBe(1);
+    expect(drawnFace("up", 1, false)).toBe(1);
+  });
   it("both sides use the left view (the Plaza mirrors it by face)", () => {
     expect(plazaView("left")).toBe("left");
     expect(plazaView("right")).toBe("left");

@@ -1,0 +1,124 @@
+/**
+ * Where "GOAL!" stands on the screen: at the goal the ball went into, on
+ * the pitch's side of its mouth, and always whole. The Plaza draws it on
+ * the canvas and the HUD is DOM laid over that, so at the goal's own height
+ * the name card or the coins could cut it. It is held to the part of the
+ * screen free of HUD, as near the goal as that allows; with the goal off
+ * the screen, that is the edge on its side.
+ *
+ * Worked out once, when the goal is scored, from the boxes the name tags
+ * already use (plaza-hud-cover.ts), and kept in screen pixels while it
+ * shows: nothing is measured per frame, and the camera can't carry it
+ * under the HUD.
+ */
+import { COVER_MARGIN, underCover, type CoverRect } from "./plaza-hud-cover";
+import { screenBox, type PlazaView } from "./plaza-hud-fade";
+
+/** The words' size in world px, round the point they are drawn at (centred
+ *  on x, standing on y), their outline and their rise included. */
+export interface SignSize {
+  half: number;
+  up: number;
+  down: number;
+}
+/** Big words over the Plaza: their size, the ink round them, and how far
+ *  they rise while they show, in world px. */
+export const SIGN = { font: 72, ink: 7, rise: 50 } as const;
+/** You watch the match from this far outside the pitch (px): news of a goal
+ *  reaches everyone in the Plaza, and only those here see the sign. */
+export const WATCHING = 200;
+/** Its baseline's height over the goal mouth's middle, in world px. */
+const SIGN_OVER = 50;
+/** Room between the sign and the screen's edge where no HUD tells it. */
+const EDGE = 14;
+/** HUD boxes whose tops are this near the highest one's are its top row. */
+const ROW = 24;
+/** Room kept between the sign and a HUD box. */
+const GAP = COVER_MARGIN + 2;
+
+/** The words' size from the canvas's own measure, in the Plaza's display
+ *  font (canvas-fonts.ts). */
+export function signSize(
+  g: CanvasRenderingContext2D,
+  text: string,
+  display: string,
+): SignSize {
+  g.save();
+  g.font = `400 ${SIGN.font}px ${display}`;
+  g.textAlign = "center";
+  const m = g.measureText(text),
+    ink = SIGN.ink / 2;
+  g.restore();
+  return {
+    half: m.width / 2 + ink,
+    up: m.actualBoundingBoxAscent + ink + SIGN.rise,
+    down: m.actualBoundingBoxDescent + ink,
+  };
+}
+
+/** A point of the screen, in the world as the camera stands now. */
+export const underScreen = (
+  { cam, Z, NW, NH }: Omit<PlazaView, "covers">,
+  at: { x: number; y: number },
+) => ({ x: (at.x - NW / 2) / Z + cam.x, y: (at.y - NH / 2) / Z + cam.y });
+
+/** The screen the sign may use: inside the HUD's own margins (so clear of
+ *  a notch) and under its top row. */
+function room({ NW, NH, covers }: PlazaView): CoverRect {
+  const all = { x0: EDGE, y0: EDGE, x1: NW - EDGE, y1: NH - EDGE };
+  if (!covers.length) return all;
+  const top = Math.min(...covers.map((c) => c.y0)),
+    row = covers.filter((c) => c.y0 < top + ROW);
+  return {
+    x0: Math.max(all.x0, Math.min(...covers.map((c) => c.x0))),
+    x1: Math.min(all.x1, Math.max(...covers.map((c) => c.x1))),
+    y0: Math.max(all.y0, ...row.map((c) => c.y1 + GAP)),
+    y1: all.y1,
+  };
+}
+
+/**
+ * The point on the screen to draw the sign at (centred on x, standing on
+ * y, before its rise), for a goal at `mouth` in the world. `inward`: 1
+ * when the pitch lies to the right of it, -1 to the left.
+ */
+export function goalSignAt(
+  view: PlazaView,
+  mouth: { x: number; y: number },
+  inward: 1 | -1,
+  size: SignSize,
+) {
+  const x = mouth.x + inward * size.half,
+    y = mouth.y - SIGN_OVER,
+    want = screenBox(
+      view,
+      x - size.half,
+      y - size.up,
+      x + size.half,
+      y + size.down,
+    ),
+    w = want.x1 - want.x0,
+    h = want.y1 - want.y0,
+    free = room(view),
+    // As near as it comes with nothing in the way, then beside each box.
+    holdX = (v: number) => Math.max(free.x0, Math.min(free.x1 - w, v)),
+    holdY = (v: number) => Math.max(free.y0, Math.min(free.y1 - h, v)),
+    near = { x: holdX(want.x0), y: holdY(want.y0) },
+    xs = [near.x],
+    ys = [near.y];
+  for (const c of view.covers) {
+    xs.push(holdX(c.x0 - GAP - w), holdX(c.x1 + GAP));
+    ys.push(holdY(c.y0 - GAP - h), holdY(c.y1 + GAP));
+  }
+  let best = near,
+    least = Infinity;
+  for (const x0 of xs)
+    for (const y0 of ys) {
+      const far = Math.hypot(x0 - want.x0, y0 - want.y0);
+      if (far >= least) continue;
+      if (underCover({ x0, y0, x1: x0 + w, y1: y0 + h }, view.covers)) continue;
+      least = far;
+      best = { x: x0, y: y0 };
+    }
+  return { x: best.x + w / 2, y: best.y + size.up * view.Z };
+}

@@ -5,10 +5,12 @@ import type {
 import type { Socket } from "socket.io-client";
 import type { CharacterId, Reply } from "@arena/shared";
 import type { PlazaProgress } from "../../../../packages/shared/src/plaza";
+import { PLAZA_BALL_RULES } from "../../../../packages/shared/src/plaza-ball";
 import { openPlaza } from "./plaza-scene";
 import type { PlazaView } from "./plaza-view";
 import type { Flat } from "../creature-design";
 import type { toast } from "../app/toast";
+import type { WindowBox } from "./plaza-hud-cover";
 import { t } from "../i18n";
 
 /**
@@ -43,6 +45,8 @@ export interface PlazaScreenOptions {
   toast: typeof toast;
   /** Take that toast down now, if it is still the one showing. */
   dismissToast(message: string): void;
+  /** Where the toast up now stands (window px); null: none is. */
+  toastBox(): WindowBox | null;
   /** Whether the Plaza is what the player sees now: not under the
    *  Lobby–Plaza cover, not left for the Lobby (hub.ts). */
   onScreen(): boolean;
@@ -148,7 +152,8 @@ export function openPlazaScreen(options: PlazaScreenOptions): PlazaScreen {
   const join = () =>
     options.socket.emit(
       "plaza-join",
-      { character },
+      // (The ball rules this build plays by: plaza-ball.ts.)
+      { character, ball: PLAZA_BALL_RULES },
       (reply: Reply | undefined) => {
         if (!reply?.ok) {
           options.toast(reply?.error ?? t("plaza.busy"));

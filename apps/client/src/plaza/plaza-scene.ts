@@ -59,6 +59,7 @@ import {
   plazaStep,
   plazaStick,
   PLAZA_STEP_MS,
+  inPitch,
   PLAZA_GIFT,
   plazaThanksCoins,
 } from "../../../../packages/shared/src/plaza";
@@ -67,6 +68,9 @@ import { drawFountainLive } from "./plaza-fountain-water";
 import { ledGlass, ledRig, ledShade, ledWords } from "./plaza-stage-art";
 import { lilyPad, pondWater } from "./plaza-pond-art";
 import { flowerArch, signWords } from "./plaza-props-art";
+import { benchMove } from "./pitch-bench";
+import { goalMouth } from "../../../../packages/shared/src/plaza-pitch";
+import { GOAL_DEPTH, GOAL_SLICES, drawGoalSlice } from "./plaza-goal-art";
 import { floodMast, scoreboardArt } from "./plaza-pitch-art";
 import { GFX } from "../hub-art/gfx";
 import type { Sprite } from "../hub-art/gfx";
@@ -76,8 +80,20 @@ import {
   PLAZA_TITLE_LIFT,
   type PlazaTitleArt,
 } from "./plaza-title-art";
-import { stepTagAlpha, underCover, watchHudCovers } from "./plaza-hud-cover";
+import {
+  overCanvas,
+  stepTagAlpha,
+  underCover,
+  watchHudCovers,
+} from "./plaza-hud-cover";
 import { createHudFade, screenBox } from "./plaza-hud-fade";
+import {
+  SIGN,
+  WATCHING,
+  goalSignAt,
+  signSize,
+  underScreen,
+} from "./plaza-goal-sign";
 import {
   hubIcon as I,
   hubIconImage as ICON_IMG,
@@ -111,13 +127,14 @@ import {
 } from "./plaza-emote-moves";
 import { gaitPose } from "./plaza-gait";
 import { fitPlazaToScreen } from "./plaza-screen-size";
-import { shownView, stepPlazaView } from "./plaza-view";
+import { drawnFace, shownView, stepPlazaView } from "./plaza-view";
 import type { PlazaView } from "./plaza-view";
 import type { PlazaRig } from "./plaza-rig";
 import type { Drawable } from "./plaza-depth";
 import type { EmoteMove } from "./plaza-emote-moves";
 import type { PlazaConfetti, PlazaFlash, PlazaFx } from "./plaza-gifts";
 import type { Flat, SkinLook } from "../creature-design";
+import { kitLook } from "../skins/football-kit";
 import type {
   PlazaBody,
   PlazaNews,
@@ -177,7 +194,9 @@ import { mapFrac, mapPinsHtml, paintPlazaMap } from "./plaza-map";
 import { PlazaPrediction } from "./plaza-predict";
 import type { PlazaVerdict, Point } from "./plaza-predict";
 import { PlazaStepClock } from "./plaza-step-clock";
-import { BallPrediction, ServerClock, SnapTrack } from "./plaza-net";
+import { ServerClock, SnapTrack } from "./plaza-net";
+import { OrbBall } from "./orb-ball";
+import { kickButton } from "./kick-button";
 import {
   PlazaGifts,
   drawConfetti,
@@ -195,6 +214,7 @@ import {
   fishBook,
 } from "./plaza-fishing";
 import { drawGroundMarks } from "./plaza-ground-marks";
+import { SideMark } from "./plaza-side-mark";
 import {
   PLAZA_SPRITE_PX,
   PLAZA_SPRITE_TOP,
@@ -663,6 +683,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     if (!r?.snap) return;
     corrected += Math.hypot(r.x - C.x, r.y - C.y);
     predict.shift(r.x - C.x, r.y - C.y);
+    orbBall.shift(r.x - C.x, r.y - C.y);
     C.x = r.x;
     C.y = r.y;
   };
@@ -673,9 +694,6 @@ export function openPlaza(options: PlazaScreenOptions) {
     x: number;
     y: number;
     z: number;
-    tx: number | null;
-    ty: number | null;
-    tz: number;
     r: number;
     spin: number;
     lock: number;
@@ -683,26 +701,37 @@ export function openPlaza(options: PlazaScreenOptions) {
     x: (PITCH.x0 + PITCH.x1) / 2,
     y: (PITCH.y0 + PITCH.y1) / 2,
     z: 0,
-    tx: null,
-    ty: null,
-    tz: 0,
     r: 22,
     spin: 0,
     lock: 0,
   };
-  /** Smooth others and a ball you can kick at once (plaza-net.ts). */
+  /** Smooth others (plaza-net.ts). */
   const net: {
     clock: ServerClock;
     tracks: Map<number, SnapTrack>;
-    ball: BallPrediction | null;
     lag: number;
   } = {
     clock: new ServerClock(),
     tracks: new Map(),
-    ball: null,
     /** The last network lag measured (ms): a phone's usual until then. */
     lag: 150,
   };
+  /** The ball you can kick at once, in your own timeline (orb-ball.ts). */
+  /** The last goal in Orb Ball (the scene's clock, s). */
+  let goalAt = -Infinity;
+  const orbBall = new OrbBall({
+    ball,
+    body: C,
+    steps,
+    place: (id, at) => net.tracks.get(id)?.at(at),
+    shoot: (way) => {
+      const at = stamp();
+      socket.emit("plaza-kick", { dx: way.x, dy: way.y, ...at });
+      return at.s;
+    },
+  });
+  /** Your side and the goal you shoot at (plaza-side-mark.ts). */
+  const sideMark = new SideMark();
   let score = [0, 0];
   const FX: PlazaFx[] = [];
   /** The fishing line's run (rod tip to bobber), and how far east of the
@@ -1097,24 +1126,41 @@ export function openPlaza(options: PlazaScreenOptions) {
       if (b) cheerWearer(b, performance.now());
     }
     if (n.kind === "goal") {
-      FX.push({
-        text: t("plaza.fx.goal"),
-        x: ball.x,
-        y: ball.y - 50,
-        t: 0,
-        life: 1.5,
-      });
+      goalAt = T;
+      // At the goal it went into: the ball may be back on the centre spot
+      // by the time the news comes.
+      const mouth = goalMouth(n.side === 0 ? 0 : 1);
+      // Said first: the sign keeps clear of it.
+      if (n.id === meId) pzToast(t("plaza.toast.goal"));
+      else feed(n.id, t("plaza.feed.goal", { name: who }));
+      if (inPitch(P.x, P.y, WATCHING)) {
+        const text = t("plaza.fx.goal"),
+          size = signSize(ctx, text, canvasDisplay()),
+          inward = n.side === 0 ? -1 : 1,
+          view = viewOf(),
+          said = options.toastBox();
+        if (said)
+          view.covers = [
+            ...view.covers,
+            overCanvas(said, cv.getBoundingClientRect()),
+          ];
+        FX.push({
+          text,
+          ...mouth,
+          screen: goalSignAt(view, mouth, inward, size),
+          t: 0,
+          life: 1.5,
+        });
+      }
       burst(
-        ball.x,
-        ball.y,
+        mouth.x,
+        mouth.y,
         20,
         "✦",
         22,
         n.side === 0 ? "#5ab0ff" : "#ff5d6c",
         1.3,
       );
-      if (n.id === meId) pzToast(t("plaza.toast.goal"));
-      else feed(n.id, t("plaza.feed.goal", { name: who }));
     } else if (n.kind === "lap") {
       const secs = n.ms / 1000,
         best = bestLap(),
@@ -1385,6 +1431,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     jump();
     screen.focus({ preventScroll: true });
   });
+  const kickFace = kickButton(need("pz-dash"));
   onPress(need("pz-dash"), () => {
     start();
     dash();
@@ -1889,6 +1936,10 @@ export function openPlaza(options: PlazaScreenOptions) {
    * 122).
    */
   const asked = { jump: false, dash: false };
+  const forgetAsked = () => {
+    asked.jump = asked.dash = false;
+    orbBall.forget();
+  };
   function jump() {
     asked.jump = true;
   }
@@ -1898,7 +1949,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   /** Start what was asked for, at the step the frame has reached. */
   function startAsked() {
     if (asked.jump && plazaJump(C)) socket.emit("plaza-jump", stamp());
-    if (asked.dash) {
+    if (asked.dash && !orbBall.askKick()) {
       // Send the way you dash (the server's last stick can be a step old),
       // and dash the way you send: to the last decimal the server's way.
       const way = plazaDashWay(C);
@@ -3038,6 +3089,8 @@ export function openPlaza(options: PlazaScreenOptions) {
     for (const p of list) {
       // Townsfolk and pitch bots are named for their role: in your language.
       if (p.bot) p.name = folkName(p.name);
+      // A pitch bot plays in its side's football kit.
+      if (p.kit) p.skin = kitLook(p.kit);
       profiles.set(p.id, p);
       const b = others.get(p.id);
       if (b) {
@@ -3109,35 +3162,6 @@ export function openPlaza(options: PlazaScreenOptions) {
       }
     claps = s.claps;
     lapState = s.lap ?? null;
-    if (s.ball && s.ball.length >= 7) {
-      // Velocity and the post-goal wait too: run it in your timeline.
-      const [x, y, z, vx, vy, vz, lock] = s.ball as [
-        number,
-        number,
-        number,
-        number,
-        number,
-        number,
-        number,
-      ];
-      const srvBall = { x, y, z, vx, vy, vz, lock };
-      if (!net.ball) net.ball = new BallPrediction(srvBall);
-      net.ball.server(srvBall, net.lag, performance.now());
-      ball.tx = x;
-      ball.ty = y;
-      ball.tz = z;
-    } else if (s.ball) {
-      if (
-        ball.tx == null ||
-        Math.hypot(s.ball[0] - ball.x, s.ball[1] - ball.y) > 300
-      ) {
-        ball.x = s.ball[0];
-        ball.y = s.ball[1];
-      }
-      ball.tx = s.ball[0];
-      ball.ty = s.ball[1];
-      ball.tz = s.ball[2];
-    }
     const seen = new Set();
     for (const [id, x, y, z, face, flags, emoteIdx, speed] of s.walkers) {
       if (id === s.me) {
@@ -3212,6 +3236,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         others.delete(id);
         net.tracks.delete(id);
       }
+    orbBall.news(s, net.lag);
   }
   let lapState: PlazaState["lap"] | null = null,
     lapShown: { t: number; until: number } | null = null,
@@ -3563,7 +3588,6 @@ export function openPlaza(options: PlazaScreenOptions) {
    * (plaza-depth.ts): someone in its mouth stands between its far post and
    * its near one, the crossbar passing in front of or behind them.
    */
-  const GOAL_SLICES = 6;
   function goalDrawables(
     g: CanvasRenderingContext2D,
     x: number,
@@ -3571,7 +3595,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   ) {
     const y0 = PITCH.gy0,
       y1 = PITCH.gy1,
-      d = left ? -46 : 46,
+      d = left ? -GOAL_DEPTH : GOAL_DEPTH,
       hgt = PLAZA_SCALE.goal;
     return slices(
       Math.min(x, x + d),
@@ -3581,77 +3605,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       GOAL_SLICES,
       hgt,
       (ya, yb, i) => {
-        // The net's light shadow on the grass inside the goal.
-        g.fillStyle = "rgba(40,100,50,.14)";
-        g.fillRect(Math.min(x, x + d), ya, Math.abs(d), yb - ya);
-        // The mesh: strands across the back and the roof every 8 px.
-        g.strokeStyle = "rgba(255,255,255,.32)";
-        g.lineWidth = 0.8;
-        g.beginPath();
-        for (let yy = Math.ceil(ya / 8) * 8; yy < yb; yy += 8) {
-          g.moveTo(x, yy - hgt);
-          g.lineTo(x + d, yy - hgt * 0.6);
-          g.lineTo(x + d, yy);
-        }
-        for (let k = 1; k < 8; k++) {
-          const hh = (hgt * 0.6 * k) / 8;
-          g.moveTo(x + d, ya - hh);
-          g.lineTo(x + d, yb - hh);
-        }
-        for (let k = 1; k < 4; k++) {
-          const t = k / 4;
-          g.moveTo(x + d * t, ya - hgt + hgt * 0.4 * t);
-          g.lineTo(x + d * t, yb - hgt + hgt * 0.4 * t);
-        }
-        g.stroke();
-        g.strokeStyle = "rgba(255,255,255,.55)";
-        g.lineWidth = 1;
-        g.beginPath();
-        // The net's rib at this slice's far edge (and the last one's near edge).
-        for (const yy of i === GOAL_SLICES - 1 ? [ya, yb] : [ya]) {
-          g.moveTo(x, yy - hgt);
-          g.lineTo(x + d, yy - hgt * 0.6);
-          g.lineTo(x + d, yy);
-        }
-        // The net's long strands along this slice, at the back and the top.
-        for (let k = 0; k <= 4; k++) {
-          const hh = (hgt * k) / 4;
-          g.moveTo(x, ya - hh);
-          g.lineTo(x, yb - hh);
-        }
-        g.moveTo(x + d, ya - hgt * 0.6);
-        g.lineTo(x + d, yb - hgt * 0.6);
-        g.moveTo(x + d, ya);
-        g.lineTo(x + d, yb);
-        g.stroke();
-        // The posts: white, with a grey shaded side and a lit edge.
-        g.lineCap = "round";
-        for (const [w, c, dx] of [
-          [6, "#b9c2cc", 0.8],
-          [4.6, "#ffffff", 0],
-          [1.4, "#ffffff", -1.4],
-        ] as const) {
-          g.strokeStyle = c;
-          g.lineWidth = w;
-          g.beginPath();
-          if (i === 0) {
-            g.moveTo(x + dx, y0);
-            g.lineTo(x + dx, y0 - hgt);
-          }
-          if (i === GOAL_SLICES - 1) {
-            g.moveTo(x + dx, y1);
-            g.lineTo(x + dx, y1 - hgt);
-          }
-          g.stroke();
-        }
-        g.lineCap = "butt";
-        // The crossbar, in the team's colour.
-        g.strokeStyle = left ? "#5ab0ff" : "#ff5d6c";
-        g.lineWidth = 6;
-        g.beginPath();
-        g.moveTo(x, ya - hgt);
-        g.lineTo(x, yb - hgt);
-        g.stroke();
+        drawGoalSlice(g, left, i, ya, yb);
       },
       { name: left ? "goal-left" : "goal-right" },
     );
@@ -4462,9 +4416,10 @@ export function openPlaza(options: PlazaScreenOptions) {
     // near half in front (plaza-cosmetics.ts).
     const worn = { now: time * 1000, reduced, low, full: fullFx.has(b) };
     drawWornBehind(g, b, worn);
+    const face = drawnFace(b.shown, b.face, !!b.img?.look[1]?.kit);
     for (const tr of b.trail) {
       g.globalAlpha = 0.32 * (1 - tr.t / 0.3);
-      drawSprite(g, sp, tr.x, tr.y - tr.z, s, b.face, 0, 0);
+      drawSprite(g, sp, tr.x, tr.y - tr.z, s, face, 0, 0);
     }
     g.globalAlpha = 1;
     // The body itself, kept for whatever draws it again this frame (the
@@ -4479,7 +4434,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         : gait && { rig: gait.rig, pose: gait.pose },
       x: b.x + (move ? move.step * b.face : 0),
       feet: b.y - b.z - bob,
-      face: b.face,
+      face,
       rot,
       sq,
       seen: wearerSeen(b),
@@ -4514,6 +4469,8 @@ export function openPlaza(options: PlazaScreenOptions) {
     if (tagA > 0) {
       g.strokeText(b.name, b.x, ny);
       g.fillText(b.name, b.x, ny);
+      const side = b.bot ? null : b.me ? orbBall.side : orbBall.sideOf(b.id);
+      if (side !== null) sideMark.drawShirt(g, side, b.x, ny, b.tagW ?? 0);
     }
     let lift = 0;
     if (b.title && art) {
@@ -4565,6 +4522,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       sq = Math.sin(time * 18) * 0.06;
     }
     if (b.stun > 0) rot = Math.sin(time * 30) * 0.12;
+    if (b.bench) ({ rot, sq } = b.bench);
     if ((b.pairT as number) > 0 && b.pairKind !== "dance" && !b.rigged) {
       // A high five or a hug: lean in toward the other (`face`), and a
       // high five hops on the slap.
@@ -5435,7 +5393,10 @@ export function openPlaza(options: PlazaScreenOptions) {
       drawFieldLife(g, time, reduced, vx0, vy1, vx1);
     }
     // Where a click sent you, on the ground under everyone.
-    if (!photo) drawClickMark(g, time);
+    if (!photo) {
+      drawClickMark(g, time);
+      sideMark.drawArrows(g, orbBall.side, time);
+    }
     // pad glow, runway spotlight
     PADS.forEach(([x, y]) => {
       g.fillStyle = `rgba(159,208,255,${0.18 + Math.sin(time * 3 + x) * 0.1})`;
@@ -5894,21 +5855,22 @@ export function openPlaza(options: PlazaScreenOptions) {
     for (const f of FX) {
       const k = f.t / f.life;
       if (f.text) {
-        g.font = f.small
-          ? `400 24px ${canvasDisplay()}`
-          : `400 72px ${canvasDisplay()}`;
+        g.font = `400 ${f.small ? 24 : SIGN.font}px ${canvasDisplay()}`;
         g.textAlign = "center";
         g.globalAlpha = 1 - Math.max(0, k - 0.6) / 0.4;
-        g.lineWidth = f.small ? 4 : 7;
-        g.strokeStyle = "#0b1020";
+        g.lineWidth = f.small ? 4 : SIGN.ink;
         g.strokeStyle = "#0b1020";
         g.fillStyle = "#ffd65b";
-        if (f.icon)
-          textWithIcon(g, f.text, f.icon, f.x, f.y - k * 50 - 8, 24, true);
+        // One held on the screen stays there as the camera moves; a photo
+        // has a camera of its own, and shows it over the goal.
+        const at =
+            f.screen && !photo ? underScreen({ cam, Z, NW, NH }, f.screen) : f,
+          y = at.y - k * SIGN.rise;
+        if (f.icon) textWithIcon(g, f.text, f.icon, at.x, y - 8, 24, true);
         else {
           g.lineJoin = "round";
-          g.strokeText(f.text, f.x, f.y - k * 50);
-          g.fillText(f.text, f.x, f.y - k * 50);
+          g.strokeText(f.text, at.x, y);
+          g.fillText(f.text, at.x, y);
         }
         g.globalAlpha = 1;
       } else if (f.heart) {
@@ -6160,7 +6122,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     const photo = !need("pz-photo").hidden;
     if (mapOpen() && now - mapDotsAt > 250) renderMapDots();
     // (Behind the polaroid you stand: nothing asked for starts after it.)
-    if (photo) asked.jump = asked.dash = false;
+    if (photo) forgetAsked();
     if (!photo) {
       if (todHold > 0) todHold -= dt;
       else tod = realTod();
@@ -6201,6 +6163,7 @@ export function openPlaza(options: PlazaScreenOptions) {
           steps.stepped();
           // The path the server's snapshots are compared with, step by step.
           predict.record(steps.core, C.x, C.y);
+          orbBall.walked(stick);
           if (e.bounced !== undefined) ev2.bounced = e.bounced;
           if (e.landed) ev2.landed = true;
           if (e.tripped) {
@@ -6236,6 +6199,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         target = null;
         dir = { x: 0, y: 0 };
       }
+      orbBall.kick(dir);
       // While an arrival is due, nothing else goes out (inputDir sends what
       // you press, stamped for that moment).
       if (!arrive && sendInput(dir, now)) scheduleArrival();
@@ -6284,6 +6248,7 @@ export function openPlaza(options: PlazaScreenOptions) {
           C.y += c.y;
           plazaCollide(C);
           predict.shift(C.x - bx, C.y - by);
+          orbBall.shift(C.x - bx, C.y - by);
           corrected += Math.hypot(C.x - bx, C.y - by);
         }
       } else if (srv && !predict.awaitingFirst(steps.core)) {
@@ -6307,23 +6272,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       predict.record(steps.core, C.x, C.y);
       // You as drawn: stepped that far, and the part of a step to now.
       showBody();
-      // The ball you run into (plaza-net.ts) meets you as drawn, through
-      // the time the frame took: a long frame in steps of the server's
-      // length, along the way you came (unless you were put somewhere
-      // else: a correction's jump doesn't sweep the pitch).
-      if (net.ball) {
-        const n = Math.max(1, Math.ceil(moveDt / 0.05 - 1e-9)),
-          came = Math.hypot(P.x - ox, P.y - oy),
-          walked = came <= PLAZA.dashSpeed * moveDt * 1.5 + 10;
-        for (let i = 1; i <= n; i++) {
-          const k = i / n,
-            at =
-              i === n || !walked
-                ? P
-                : { ...P, x: ox + (P.x - ox) * k, y: oy + (P.y - oy) * k };
-          net.ball.step(at, moveDt / n, performance.now());
-        }
-      }
+      orbBall.frame(moveDt, steps.rest);
       P.sp = P.speed;
       P.buff = P.boost;
       if (P.dash > 0 && Math.random() < 0.8)
@@ -6337,8 +6286,13 @@ export function openPlaza(options: PlazaScreenOptions) {
       for (const b of others.values()) {
         const px = b.x,
           py = b.y;
-        const at =
-          seenT !== null && net.tracks.get(b.id)?.at(seenT - seenDelay);
+        const onPitch = orbBall.botAt(b.id),
+          bench = (b.bench = onPitch?.waits
+            ? benchMove(T, goalAt, b.id, reduced)
+            : null),
+          at = onPitch
+            ? { x: onPitch.x, y: onPitch.y, z: bench?.z ?? 0 }
+            : seenT !== null && net.tracks.get(b.id)?.at(seenT - seenDelay);
         if (at) {
           b.x = at.x;
           b.y = at.y;
@@ -6372,6 +6326,7 @@ export function openPlaza(options: PlazaScreenOptions) {
             (b.emoteT > 0 &&
               !!EMOTE_MOVES[b.emote as string] &&
               !!b.rig?.ready),
+          b.bench ? "back" : "front",
         );
         b.trail.forEach((t) => (t.t += dt));
         b.trail = b.trail.filter((t) => t.t < 0.3);
@@ -6403,25 +6358,6 @@ export function openPlaza(options: PlazaScreenOptions) {
           );
           break;
         }
-      if (net.ball) {
-        // Your kicks move it at once; the server's ball keeps it honest.
-        const ox2 = ball.x,
-          oy2 = ball.y;
-        // (Stepped with you above.)
-        const nb = net.ball.ball,
-          vis = net.ball.vis;
-        ball.x = nb.x + vis.x;
-        ball.y = nb.y + vis.y;
-        ball.z = nb.z;
-        ball.spin += Math.hypot(ball.x - ox2, ball.y - oy2) / ball.r;
-      } else if (ball.tx != null) {
-        const ox2 = ball.x,
-          oy2 = ball.y;
-        ball.x += (ball.tx - ball.x) * Math.min(1, k * 1.4);
-        ball.y += ((ball.ty as number) - ball.y) * Math.min(1, k * 1.4);
-        ball.z += (ball.tz - ball.z) * Math.min(1, k * 1.6);
-        ball.spin += Math.hypot(ball.x - ox2, ball.y - oy2) / ball.r;
-      }
       updateRun();
       updateRunway();
       updateEvent();
@@ -6464,6 +6400,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         ib.dataset.id = "";
       }
       const dcd = need("pz-dash");
+      kickFace.set(orbBall.canKick);
       dcd.classList.toggle("cd", P.dashCd > 0);
       const cd = String(
         Math.round(Math.max(0, (1 - P.dashCd / DASH_EVERY) * 100)),
@@ -6633,7 +6570,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     frozen = false;
   function freeze() {
     // Nothing asked for before the sleep starts when it ends.
-    asked.jump = asked.dash = false;
+    forgetAsked();
     frozen = true;
     layer.dataset.frozen = "true";
     cancelAnimationFrame(raf);
@@ -7129,6 +7066,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       fullFx: () => fullFx,
       orbs,
       ball,
+      orbBall,
       /** Smoothing and ball prediction state (plaza-net.ts; tests). */
       net,
       get score() {
@@ -7171,6 +7109,14 @@ export function openPlaza(options: PlazaScreenOptions) {
         visibility: document.visibilityState,
       }),
       confetti: () => FX.filter((f) => f.cf).length,
+      /** Words over the ground now ("GOAL!"), which goal's, and where on
+       * the canvas (CSS px) one held on the screen stands (tests). */
+      signs: () =>
+        FX.filter((f) => f.text).map(({ text, x, screen }) => ({
+          text,
+          x,
+          screen,
+        })),
       SPOTS,
       /** Fishing's line now: null, "cast", "wait" or "bite" (tests). */
       get fishing() {
