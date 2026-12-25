@@ -1,0 +1,186 @@
+import type { Browser, Page } from "@playwright/test";
+import {
+  createRoom,
+  exposeBattleGame,
+  openPlayPanel,
+  pushUntilBattle,
+} from "./helpers";
+
+/**
+ * A fight that goes the same way every time, on a phone's screen: seeded
+ * chance, scripted fighters who circle, attack without a pause and cast each
+ * skill in turn, and never fall. For setting two builds side by side
+ * (scripts/perf/battle-pace) and for budgets that must not depend on luck.
+ */
+export interface ReplayedFight {
+  mode: "duel" | "teams" | "ffa";
+  court: string;
+  /** Your champion first; in 2v2, yours and your partner's, then theirs. */
+  heroes: string[];
+  level: "low" | "medium" | "high";
+  /** What you wear: an aura's, a skin's and a pet skin's ids. */
+  wears?: { aura?: string; skin?: string; pet?: string };
+  /** Everybody wears it (a skin in their own champion's version). */
+  allWear?: boolean;
+  /** Nobody moves or attacks. */
+  still?: boolean;
+  /** How far apart the pairs start (330: all on screen). */
+  apart?: number;
+}
+
+/** Four of them make a 2v2 or a free-for-all, the first two a duel. */
+export const REPLAY_HEROES = {
+  duel: ["pyranda", "terradon"],
+  teams: ["pyranda", "mystowl", "astrabun", "pangrove"],
+  ffa: ["pyranda", "mystowl", "astrabun", "pangrove"],
+};
+
+/**
+ * A 6.7-inch Android phone's browser (965x434 at 2.81), its chance seeded.
+ * `perf` shows the battle's own numbers over it, and lets a test read them.
+ */
+export async function replayPage(
+  browser: Browser,
+  level: ReplayedFight["level"],
+  { perf = false } = {},
+) {
+  const context = await browser.newContext({
+    viewport: { width: 965, height: 434 },
+    deviceScaleFactor: 2.81,
+    isMobile: true,
+    hasTouch: true,
+    userAgent:
+      "Mozilla/5.0 (Linux; Android 15; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36",
+  });
+  await context.addInitScript(
+    ({ level, perf }) => {
+      const w = window as any;
+      // The real clock, for timing on a page whose clock is stopped.
+      w.__now ??= performance.now.bind(performance);
+      let s = 0x5eed;
+      Math.random = () => {
+        s = (s + 0x6d2b79f5) | 0;
+        let t = Math.imul(s ^ (s >>> 15), 1 | s);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+      w.__reseed = (n: number) => (s = n);
+      if (perf) localStorage.setItem("ea-perf", "1");
+      // Medium is only ever Auto's choice: let it have learned it.
+      if (level === "medium") {
+        w.__graphicsAuto = true;
+        localStorage.setItem("ea-battle-learned", "2");
+        localStorage.setItem("ea-battle-quality", "medium");
+        localStorage.setItem(
+          "ea-battle-ceiling",
+          JSON.stringify({ level: "medium", at: Date.now() }),
+        );
+      } else localStorage.setItem("ea-graphics", level);
+    },
+    { level, perf },
+  );
+  const page = await context.newPage();
+  page.on("pageerror", (e) => console.log("[page error] " + e.message));
+  await exposeBattleGame(page, "__battle");
+  return page;
+}
+
+/** From the Lobby into the fight; then `__tick()` plays one server tick. */
+export async function startFight(page: Page, fight: ReplayedFight) {
+  await page.evaluate(
+    (c) =>
+      (window as any).__room("pvp", {
+        mode: c.mode,
+        phase: "playing",
+        arena: c.court,
+      }),
+    fight,
+  );
+  await openPlayPanel(page);
+  await createRoom(page);
+  await pushUntilBattle(page);
+  await page.evaluate(
+    async (c) => {
+      const w = window as any,
+        m = await import("/rooms.ts" as string);
+      const a = new m.Arena("PVP123", c.mode);
+      a.serial = w.__arena?.serial ?? 0;
+      c.heroes.forEach((h: string, i: number) =>
+        a.add(i ? `p${i + 1}` : "me", `Player ${i + 1}`, h),
+      );
+      a.start();
+      a.arenaId = c.court;
+      a.phase = "playing";
+      a.deadline = a.time + 1e6;
+      w.__wear = (p: any, { aura, skin, pet }: any) => {
+        p.raidLook = aura && { aura };
+        p.championLooks = skin && {
+          [p.character]: {
+            skin: p.character + skin.slice(skin.indexOf("-")),
+            stage: 3,
+          },
+        };
+        p.pet = pet && { species: pet.split("-")[1], skin: pet, power: false };
+      };
+      a.players.forEach((p: any, i: number) => {
+        p.x = 700 + (i % 2) * c.apart;
+        p.y = 420 + Math.floor(i / 2) * 170;
+        if (c.mode === "teams") p.team = i < 2 ? 0 : 1;
+        if (!i || c.allWear) w.__wear(p, c.wears);
+      });
+      w.__arena = a;
+      let tick = 0;
+      w.__tick = () => {
+        tick++;
+        const visual = Math.random;
+        let s = 0x51a7 + tick * 7919;
+        Math.random = () =>
+          (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296;
+        a.players.forEach((p: any, i: number) => {
+          p.hp = Math.max(p.hp, 500);
+          p.ult = 100;
+          if (p.lives) p.lives = 9;
+          const n = a.players.length,
+            foe = a.players[(i + (n === 2 ? 1 : 2)) % n];
+          a.submit(p, {
+            ...m.blankInput(),
+            seq: p.ack + 1,
+            dx: c.still ? 0 : Math.cos(tick / 20 + i),
+            dy: c.still ? 0 : Math.sin(tick / 20 + i),
+            aimX: foe.x,
+            aimY: foe.y,
+            basic: !c.still,
+            skill:
+              !c.still && (tick + i * 11) % 60 === 0
+                ? ((tick / 60 + i) | 0) % 4
+                : -1,
+          });
+        });
+        a.tick();
+        Math.random = visual;
+        w.__snap = structuredClone(m.packSnapshot(a.snapshot()));
+        w.__push();
+      };
+    },
+    { ...fight, apart: fight.apart ?? 330, wears: fight.wears ?? {} },
+  );
+}
+
+/** On a page with `page.clock.install()`: plays `ticks` ticks, two frames each. */
+export async function stepFight(page: Page, ticks: number) {
+  for (let k = 0; k < ticks; k++) {
+    await page.evaluate(() => (window as any).__tick());
+    await page.clock.runFor(34);
+  }
+}
+
+/** Plays the first moments while the looks' art loads, then stops the clock. */
+export async function settleFight(page: Page) {
+  for (let i = 0; i < 4; i++) {
+    await stepFight(page, 6);
+    await page.waitForTimeout(700);
+  }
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 500);
+  // Whatever loading took, the picture's chance starts from the same place.
+  await page.evaluate(() => (window as any).__reseed(77));
+}

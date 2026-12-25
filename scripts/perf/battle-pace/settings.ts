@@ -1,0 +1,47 @@
+import { appendFileSync } from "node:fs";
+import {
+  REPLAY_HEROES,
+  type ReplayedFight,
+} from "../../../tests/visual/replayed-fight";
+
+/** What a run measures, from the environment (README.md). */
+const env = (key: string, otherwise: string) => process.env[key] ?? otherwise;
+
+export const TAG = env("TAG", "");
+export const PLAY_SECONDS = Number(env("PLAY_SECONDS", "8"));
+/** Count and paint one frame in this many. */
+export const EVERY = Number(env("EVERY", "12"));
+/** Paint each of those this many times; the best one counts. */
+export const REPS = Number(env("REPS", "3"));
+/** More skins for the worn sweep, by id. */
+export const SKINS = env("SKINS", "").split(",").filter(Boolean);
+export const SHOT = process.env.SHOT;
+
+const mode = env("MODE", "duel") as ReplayedFight["mode"],
+  worn = env("WORN", "none");
+export const LOOKS = {
+  aura: env("AURA", "borealis-aura"),
+  skin: env("SKIN", "pyranda-goldmend"),
+  pet: env("PET", "pet-quillpup-cometking"),
+};
+const wears = Object.fromEntries(
+  Object.entries(LOOKS).filter(([kind]) => worn === kind || worn === "all"),
+);
+export const FIGHT: ReplayedFight = {
+  mode,
+  court: env("COURT", "ember-forge"),
+  heroes: process.env.HEROES?.split(",") ?? REPLAY_HEROES[mode],
+  level: env("LEVEL", "low") as ReplayedFight["level"],
+  wears,
+  allWear: env("ALLWEAR", "") === "1",
+  apart: Number(env("APART", "330")),
+};
+
+/** Adds this run's numbers to PACE_OUT, one line of JSON. */
+export function record(numbers: object) {
+  const { mode, court, level } = FIGHT;
+  const line = { tag: TAG, level, mode, court, worn, ...numbers };
+  if (process.env.PACE_OUT)
+    appendFileSync(process.env.PACE_OUT, JSON.stringify(line) + "\n");
+  else console.log(JSON.stringify(line));
+}

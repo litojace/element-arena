@@ -2849,3 +2849,53 @@ which of them have this one, and what Safari does, is not known. So this
 guards against it, and is not proof that phones lost this memory.
 `tests/visual/pet-sheets-let-go.spec.ts` holds it, in a browser of its own
 with the experiments on.
+
+## The same fight on two builds (25 Dec 2026)
+
+On 24 Dec a Moto G Stylus 2025 ran three battles in Chrome on e7abe1e far
+below its pace of 21 Dec. Had something merged in between made battles
+dearer to draw? One seeded fight was replayed on both builds, 965×434 at
+2.81, on one machine without a graphics chip, so counts and ratios only
+(`scripts/perf/battle-pace`, its numbers in `runs/`). "Dressed": one
+fighter wears Borealis, Goldmend and a Comet King Quillpup. One run a case.
+
+| Low, dressed | Draws, 4925826 → e7abe1e | Triangles       | Filled, screens | Our step, ms |
+| ------------ | ------------------------ | --------------- | --------------- | ------------ |
+| Duel         | 48 → 53                  | 10,025 → 9,982  | 1.98 → 2.03     | 3.6 → 2.9    |
+| 2v2          | 85 → 90                  | 14,280 → 13,733 | 2.53 → 2.50     | 4.9 → 3.8    |
+| Free-for-all | 90 → 96                  | 13,892 → 13,462 | 2.47 → 2.54     | 4.7 → 3.5    |
+
+- **No case got dearer.** At Medium and High (duel, 2v2) draws differ by
+  about one at most, triangles fell 15–21% and filled area stayed within 3%.
+  54b059d, the build of the phone's smooth Chrome matches, counts like
+  4925826 at Low.
+- **The few draws more at Low** are your own pet's aura and skin's light,
+  which stay at Low since #1592 (four to five draws, under 0.01 screens),
+  and the shadows' one picture (#1616).
+- **Any aura or skin:** 23 auras and 28 of Pyranda's skins, standing still
+  at Low, differ by at most five draws and 0.01 screens between the builds.
+- **Round the canvas** the browser puts together fewer tiles a frame (Low
+  duel: 1.18 → 0.68 screens) and rasters less (416 → 159 tasks in 6 s).
+- **Sound** (#1595) takes no more of a core: 2.5% → 2.1% in a duel, 3.9% →
+  2.4% in 2v2 (means of two runs).
+- **A session leaves nothing behind:** Plaza, Lobby, two duels, a 2v2: the
+  old WebGL contexts are gone, a battle's textures stay at 42–46 MB.
+
+What the phone's own reports add (`arena_perf_reports`): in the slow frames
+our work was no longer than in the others, and on 21 Dec it held 83 fps at
+High where on 24 Dec it could not hold 60 at Low, which fills far fewer
+pixels. So the graphics side was slower whatever was drawn. That fits a hot
+phone or a power saver; **neither is proven**, as a report says nothing of
+either. A cool phone, off the charger, straight into a duel would tell.
+
+Not measured: a real phone's graphics chip, its browser's version, and the
+frames near hits (section 33).
+
+**`objectsP50` in a report is not a cost.** It counts the scene's whole list,
+hidden pooled pictures too, and grows from match to match: 87 to 203 over
+five matches on 21 Dec, at the same pace.
+
+**The budget:** `tests/visual/low-frame-budget.spec.ts` holds four dressed
+fighters at Low, 2v2 and free-for-all, to 110 draws and 1.95 megapixels
+filled a frame. Both builds pass it. It fails when Low draws at 1.5 pixels
+instead of 1.25 (2.4 megapixels).
