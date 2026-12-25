@@ -35,18 +35,30 @@ export function roundShadow(
   pool(g, x, foot, rx, dark);
   pool(g, x, foot, rx * 0.52, dark * 0.62);
 }
-/** A friend's (`wide` of their size, its middle `back` behind or before
- *  them): it stays on the ground, smaller and fainter as they leave it. */
-export function friendShadow(g: G, a: Actor, wide = 0.27, back = 0) {
-  const up = clamp01((-a.pose.y * a.at.size) / 100 / 70);
+/** A friend's: it stays on the ground, smaller and fainter as they leave it.
+ *  `wide` and `back` (its middle, behind them) are shares of their size;
+ *  `drop` is px below where soles end, for one who floats. */
+export function friendShadow(
+  g: G,
+  a: Actor,
+  { wide = 0.27, back = 0, drop = 0 } = {},
+) {
+  const { size, flip } = a.at;
+  const up = clamp01((-a.pose.y * size) / 100 / 70);
   const k = 1 - 0.45 * up;
-  const x =
-    a.at.x +
-    back * a.at.size +
-    (a.at.flip ? -1 : 1) * a.pose.x * (a.at.size / 100);
+  const x = a.at.x + back * size + (flip ? -1 : 1) * a.pose.x * (size / 100);
   // The art's soles end a little above its foot line: the dark sits there.
-  const soles = a.at.y - a.at.size * 0.024;
-  roundShadow(g, x, soles, a.at.size * wide * 1.2 * k, 0.72 * k);
+  const soles = a.at.y - size * 0.024 + drop;
+  roundShadow(g, x, soles, size * wide * 1.2 * k, 0.72 * k);
+}
+/** The tree's own shade on the snow, under its lowest boughs. */
+export function treeShade(g: G, x: number, y: number) {
+  g.save();
+  g.filter = "blur(16px)";
+  ellipse(g, x, y, 178, 30, "rgba(52,64,124,.5)");
+  g.filter = "blur(8px)";
+  ellipse(g, x, y + 4, 74, 13, "rgba(46,58,116,.42)");
+  g.restore();
 }
 
 const path = (g: G, points: [number, number][]) => {

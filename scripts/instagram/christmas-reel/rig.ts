@@ -101,6 +101,21 @@ async function paint(svg: string, w: number, h: number) {
   return c;
 }
 
+/** The soft pink on a front view's cheeks (creature-design.ts, `blush`). */
+const BLUSH = /<ellipse[^>]*fill="#ff8fb0" opacity="\.5"[^>]*\/>/g;
+/** A front view's head with its blush kept on the face: the game's ellipses
+ *  run a little past the cheeks, which shows at a film's size. */
+async function paintHead(svg: string, w: number, h: number) {
+  const pink = svg.match(BLUSH);
+  if (!pink) return paint(svg, w, h);
+  const c = await paint(svg.replace(BLUSH, ""), w, h);
+  const open = svg.slice(0, svg.indexOf(">") + 1);
+  const g = c.getContext("2d")!;
+  g.globalCompositeOperation = "source-atop";
+  g.drawImage(await paint(`${open}${pink.join("")}</svg>`, w, h), 0, 0);
+  return c;
+}
+
 /** Paint a champion's parts in a view; `hat` is a hat's SVG in art units. */
 export async function filmRig(
   id: CharacterId,
@@ -124,7 +139,8 @@ export async function filmRig(
         mood,
         null,
       )(part, l.box.join(" "));
-      pictures.set(mood, await paint(svg, bw, bh));
+      const brush = part === "head" && view === "down" ? paintHead : paint;
+      pictures.set(mood, await brush(svg, bw, bh));
     }
     const drawn: Drawn = {
       part,

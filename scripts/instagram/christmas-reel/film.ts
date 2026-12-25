@@ -292,14 +292,14 @@ export async function makeFilm() {
     roundShadow(c, 4, -3, 112);
     drawSnowman(c, 0, 0, snowmanAt(t));
     c.restore();
-    friendShadow(c, gl, 0.15);
+    friendShadow(c, gl, { wide: 0.15, drop: 7 });
     put(c, gl);
     friendShadow(c, py);
     put(c, py);
     const bx = ballX(t);
     roundShadow(c, bx, BALL_FOOT - 1, BALL_R * 1.2);
     snowball(c, bx, BALL_FOOT, BALL_R, (bx - BALL_FROM) / BALL_R);
-    friendShadow(c, wo, 0.35, -0.07);
+    friendShadow(c, wo, { wide: 0.35, back: -0.07 });
     put(c, wo);
 
     shape.g.globalCompositeOperation = "copy";

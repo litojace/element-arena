@@ -19,6 +19,7 @@ import {
   still,
   type G,
 } from "./kit";
+import { treeShade } from "./shadows";
 import { LIGHTS, LIT, STAR } from "./story";
 
 const X = 540;
@@ -291,16 +292,15 @@ export function makeTree() {
 }
 /** The snow banked up round the trunk, and the tree's shade on it. */
 function drift(g: G, on: number) {
-  g.save();
-  g.filter = "blur(9px)";
-  ellipse(g, X, FOOT + 2, 140, 15, "rgba(66,80,138,.4)");
-  g.restore();
+  treeShade(g, X, FOOT + 6);
   const y = FOOT + 9;
-  const f = g.createLinearGradient(0, y - 20, 0, y + 6);
-  const mix = (a: number[], b: number[]) =>
-    `rgb(${a.map((v, i) => Math.round(lerp(v, b[i], on))).join(",")})`;
-  f.addColorStop(0, mix([150, 162, 212], [247, 238, 222]));
-  f.addColorStop(1, mix([128, 138, 190], [232, 222, 214]));
+  const f = g.createLinearGradient(0, y - 20, 0, y + 9);
+  const mix = (a: number[], b: number[], alpha: number) =>
+    `rgba(${a.map((v, i) => Math.round(lerp(v, b[i], on))).join(",")},${alpha})`;
+  f.addColorStop(0, mix([150, 162, 212], [247, 238, 222], 1));
+  f.addColorStop(0.8, mix([138, 149, 200], [240, 230, 218], 1));
+  // Its foot melts into the snow it lies on.
+  f.addColorStop(1, mix([128, 138, 190], [232, 222, 214], 0));
   g.fillStyle = f;
   g.beginPath();
   g.moveTo(X - 62, y + 5);
