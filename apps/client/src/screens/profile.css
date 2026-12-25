@@ -265,33 +265,6 @@
   display: none;
 }
 
-/* Mastery: every fighter, its portrait and its badge. */
-/* Eighteen fighters: two even rows of nine at every size. */
-.pf-mastery {
-  display: grid;
-  grid-template-columns: repeat(9, minmax(0, 1fr));
-  gap: var(--sp-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.pf-mastery-chip {
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 4px;
-  padding: 8px 4px;
-  border-radius: var(--rad-md);
-  background: var(--fill-card);
-  border: 1px solid var(--ui-line);
-}
-.pf-mastery-chip.is-none > .ui-avatar {
-  opacity: 0.6;
-}
-.pf-mastery-chip .ui-ring b {
-  font-size: calc(11px * var(--text-scale, 1));
-}
-
 /* Journey and Ranked: two equal cards that open their screens. */
 .pf-minis {
   display: grid;
@@ -549,9 +522,6 @@
   .pf-tile > b {
     font-size: calc(44px * var(--text-scale, 1));
   }
-  .pf-mastery-chip {
-    padding: 12px 4px;
-  }
 }
 
 /* ------------------------------------------- phones, held sideways */
@@ -612,22 +582,6 @@
   }
   .pf-name-row > .ui-btn {
     min-width: var(--act-w);
-  }
-  .pf-mastery {
-    gap: 4px;
-  }
-  .pf-mastery-chip {
-    padding: 4px 2px;
-    gap: 2px;
-  }
-  .pf-mastery-chip > .ui-avatar {
-    --size: 28px !important;
-  }
-  .pf-mastery-chip > .ui-ring {
-    --size: 22px !important;
-  }
-  .pf-mastery-chip .ui-ring b {
-    font-size: var(--fs-micro);
   }
   .pf-mini {
     padding: 8px 10px;

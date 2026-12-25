@@ -291,6 +291,8 @@ type Hooks = {
   onToken: (token: string) => void;
   beforeSignOut: () => Promise<void>;
   selectedCharacter?: () => CharacterId;
+  /** Open a fighter's page (the Lobby's Fighters screen). */
+  fighterPage?: (id: CharacterId) => void;
   /** Report another player's own picture (asks first; main.ts). */
   reportPhoto?: (photo: string, name: string) => Promise<void>;
   /** Make a fighter your Lobby fighter. */
@@ -2489,6 +2491,7 @@ export class AccountUI {
             avatar: this.avatar,
             canUsePhoto: this.canUsePhoto(),
             look: this.raidLook,
+            looks: this.economy?.looks,
             clears: this.raidClears,
             journey: this.economy?.journey,
             canDelete: !a.isAdmin,
@@ -2582,6 +2585,8 @@ export class AccountUI {
           void this.showRaids(boss, boss ? "rewards" : undefined),
         history: (q) => this.matchHistory(q),
         playBot: this.hooks.playBot,
+        // The Fighters screen is the Lobby's: no way to it from the Plaza.
+        fighterPage: host ? undefined : this.hooks.fighterPage,
         isFriend: (id) => this.isFriend(id),
         friendCard: (id) => void this.showFriendCard(id, false),
         onClose: () => (this.profileScreen = undefined),
