@@ -538,6 +538,59 @@ it("lets a player delete their own account, confirmed, and never an administrato
   await told;
   expect((await post({ confirm: true })).status).toBe(401);
 });
+it("lets a suspended player delete their account, and do nothing else", async () => {
+  const player = accounts.add(false),
+    admin = accounts.add();
+  player.account.suspended = true;
+  admin.account.suspended = true;
+  const calls: string[] = [];
+  accounts.provider.rpc = async (_token, name) => {
+    calls.push(name);
+    return null;
+  };
+  accounts.provider.ownsPurchases = async () => true;
+  const ask = (path: string, token: string, body?: unknown) =>
+    fetch(`${url}${path}`, {
+      method: body === undefined ? "GET" : "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  // Every other request stays shut. It says why: the words apps have always
+  // shown, and a code the game reads.
+  for (const [path, body] of [
+    ["/api/account"],
+    ["/api/economy"],
+    ["/api/friends"],
+    ["/api/raids"],
+    ["/api/shop/buy", { item: "aura-ember" }],
+    ["/api/account/name", { name: "New name" }],
+    ["/api/reports", { category: "bug", message: "It froze", context: {} }],
+  ] as [string, unknown?][]) {
+    const refused = await ask(path, player.token, body);
+    expect(refused.status, path).toBe(403);
+    expect(await refused.json(), path).toEqual({
+      error: "This game account is suspended.",
+      code: "suspended",
+    });
+  }
+  expect(calls).toEqual([]);
+  // Deletion keeps its own rules: confirmed, warned about purchases, and
+  // never an administrator.
+  const del = "/api/account/delete";
+  expect((await ask(del, player.token, {})).status).toBe(400);
+  expect((await ask(del, player.token, { confirm: true })).status).toBe(409);
+  expect((await ask(del, admin.token, { confirm: true })).status).toBe(403);
+  expect((await ask(del, "stranger", { confirm: true })).status).toBe(401);
+  expect(calls).toEqual([]);
+  expect(
+    (await ask(del, player.token, { confirm: true, purchasesLost: true }))
+      .status,
+  ).toBe(200);
+  expect(calls).toEqual(["arena_delete_my_account"]);
+});
 it("blocks and unblocks through the database, and lists who you blocked", async () => {
   const player = accounts.add(false),
     other = accounts.add(false);
