@@ -19,8 +19,6 @@ const LENGTH = 2.6;
  *  so ears and face stand out in front of it. */
 const R = 56;
 const MOON = { face: 0xcf8f2e, lit: 0xe5ae4a, seas: 0xad701f };
-/** The night it brings along, behind it. */
-const NIGHT = 0x1c2750;
 const MOON_SEAMS: Pt[][] = [
   [
     { x: -0.98, y: -0.18 },
@@ -49,12 +47,12 @@ const MOON_SEAMS: Pt[][] = [
 ];
 /** Cranes: where each ends, and its size. */
 const CRANES = [
-  { x: -134, y: -76, k: 0.94 },
-  { x: -112, y: -86, k: 0.72 },
-  { x: -84, y: -68, k: 1.02 },
-  { x: 86, y: -70, k: 1.02 },
-  { x: 118, y: -86, k: 0.74 },
-  { x: 134, y: -72, k: 0.94 },
+  { x: -135, y: -56, k: 0.94 },
+  { x: -118, y: -86, k: 0.74 },
+  { x: -82, y: -72, k: 1.02 },
+  { x: 82, y: -72, k: 1.02 },
+  { x: 124, y: -63, k: 0.72 },
+  { x: 134, y: -34, k: 0.94 },
 ];
 
 function moon(
@@ -76,17 +74,8 @@ function moon(
           o.y + dy * s.u,
           2 * r * k * s.u,
           2 * r * k * s.u,
-          48,
+          plain ? 30 : 48,
         );
-  // Its bit of night, out to the sides where there is room for it.
-  for (const k of plain ? [1.4] : [1.84, 1.68, 1.52, 1.36, 1.2])
-    g.fillStyle(NIGHT, (plain ? 0.34 : 0.12) * up).fillEllipse(
-      o.x,
-      o.y,
-      2 * r * k * s.u,
-      2 * r * Math.min(1, k * 0.7) * s.u,
-      40,
-    );
   oval(1, PORCELAIN.giltDark);
   oval(0.965, PORCELAIN.gilt);
   oval(0.9, MOON.face);
@@ -141,7 +130,7 @@ export const MOON_JAR: MythicScene<GoldTone> = {
   length: LENGTH,
   still: 1.65,
   picture: 0.8,
-  reach: { w: 342, h: 144, feet: 0.665 },
+  reach: { w: 344, h: 144, feet: 0.665 },
   seen: jarSeen,
   draw(under, front, x, y, sc, t, flat, plain, tone) {
     const s = stageAt(x, y, sc);
@@ -159,8 +148,8 @@ export const MOON_JAR: MythicScene<GoldTone> = {
       plain,
     );
     for (const [i, c] of [
-      { x: 112, y: -36, w: 104, h: 48, far: 1 },
-      { x: 92, y: -20, w: 108, h: 51, far: 0.45 },
+      { x: 112, y: -36, w: 104, h: 57, far: 1 },
+      { x: 92, y: -20, w: 108, h: 56, far: 0.45 },
       { x: 58, y: -6, w: 84, h: 39, far: 0 },
     ].entries())
       for (const way of [-1, 1]) {
