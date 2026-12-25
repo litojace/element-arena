@@ -1,0 +1,77 @@
+/**
+ * What the account got from a finished fight, the same way in every mode:
+ * the rewards row, the medals, the Details' slow bars and how the saving
+ * goes.
+ */
+import type { Rating } from "../../../../../packages/shared/src/accounts";
+import type { Journey } from "../../../../../packages/shared/src/journey";
+import { xpAward } from "../../adventure-ui";
+import { t } from "../../i18n";
+import { momentsOf } from "./moments";
+import {
+  coinsProgress,
+  masteryProgress,
+  rankProgress,
+  seasonProgress,
+  xpProgress,
+  xpSources,
+  type MasteryFact,
+} from "./progress";
+import type { Moment, Progress, Status } from "./view";
+
+export interface EarnedFacts {
+  journey?: Journey;
+  /** "match:<id>" or "raid:<id>", once the fight has one. */
+  ref?: string;
+  saving?: "saving" | "saved" | "unavailable";
+  /** You played long enough to earn XP. */
+  eligible: boolean;
+  /** Coins this fight paid, once known. */
+  coins?: number;
+  rating?: Rating;
+  mastery?: MasteryFact;
+  achievements?: readonly string[];
+}
+export interface Earned {
+  rewards: Progress[];
+  moments: Moment[];
+  /** For Details: what a match moves too slowly for the front. */
+  slow: Progress[];
+  lines: string[];
+  /** While the XP isn't here. */
+  status?: Status;
+}
+
+function waiting(f: EarnedFacts): Status {
+  if (f.saving === "saved" && !f.eligible)
+    return { tone: "plain", text: t("results.pending.noXp") };
+  if (f.saving === "unavailable")
+    return { tone: "error", text: t("results.pending.unavailable") };
+  return { tone: "busy", text: t("results.pending.updating") };
+}
+
+export function earned(f: EarnedFacts): Earned {
+  const { journey } = f,
+    award = xpAward(journey, f.ref),
+    rank = f.rating ? rankProgress(f.rating) : null,
+    sources = award ? xpSources(award) : "";
+  return {
+    rewards: [
+      ...(f.coins ? [coinsProgress(f.coins)] : []),
+      ...(award ? [xpProgress(award)] : []),
+      ...(rank ? [rank] : []),
+    ],
+    moments: momentsOf({ ...f, award }),
+    slow: [
+      ...(award && journey ? [seasonProgress(journey, award)] : []),
+      ...(f.mastery && f.mastery.matches > 0
+        ? [masteryProgress(f.mastery)]
+        : []),
+    ],
+    lines: [
+      ...(sources ? [t("results.end.xpFrom", { list: sources })] : []),
+      ...(rank ? [[rank.name, rank.count, rank.note].join(" · ")] : []),
+    ],
+    status: award || !journey || !f.ref ? undefined : waiting(f),
+  };
+}

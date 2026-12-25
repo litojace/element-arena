@@ -164,5 +164,40 @@ const lines: Lines<typeof results> = {
     "Si faltas un día, tu racha sigue. Si faltas dos, empieza de nuevo.",
   "results.gift.offline":
     "No pudimos conectar con el servidor. Inténtalo otra vez.",
+
+  // The end of a match (results/end/, docs/results-2-0.md).
+  "results.end.win": "¡Victoria!",
+  "results.end.loss": "¡Buena pelea!",
+  "results.end.place.1": "¡1.er lugar!",
+  "results.end.place.2": "2.º lugar",
+  "results.end.place.3": "3.er lugar",
+  "results.end.place.4": "4.º lugar",
+  "results.end.score": "{a} – {b} contra {name}",
+  "results.end.left": "{name} salió de la partida",
+  "results.end.leftAll": "Todos los demás salieron",
+  "results.end.ffa.you.one": "Ganaste con {n} ronda",
+  "results.end.ffa.you.other": "Ganaste con {n} rondas",
+  "results.end.ffa.winner.one": "{name} ganó con {n} ronda",
+  "results.end.ffa.winner.other": "{name} ganó con {n} rondas",
+  "results.end.behind.one": "A solo {n} ronda de {name}",
+  "results.end.behind.other": "A {n} rondas de {name}",
+  "results.end.rankIn.one": "A {n} punto de {next}",
+  "results.end.rankIn.other": "A {n} puntos de {next}",
+  "results.end.achievement": "Logro",
+  "results.end.details": "Detalles",
+  "results.end.room": "A la sala",
+  "results.end.menu": "Al menú",
+  "results.end.waiting": "Esperando…",
+  "results.end.ready": "{n}/{total} listos",
+  "results.end.fromFloor": "Desde el piso {floor}",
+  "results.end.raid.cleared.solo": "Superado en {time} · {damage} de daño",
+  "results.end.raid.survived.solo": "Aguantaste {time} · {damage} de daño",
+  "results.end.raid.cleared.team":
+    "Superado en equipo en {time} · {damage} de daño",
+  "results.end.raid.survived.team":
+    "El equipo aguantó {time} · {damage} de daño",
+  "results.end.raiders.one": "Solo",
+  "results.end.raiders.other": "{n} jugadores",
+  "results.end.xpFrom": "XP: {list}",
 };
 export default lines;

@@ -1,0 +1,377 @@
+// What each kind of match hands the results screen (results/end/): who won,
+// in whose words, what it paid and which buttons it has. The screen itself:
+// tests/visual (docs/results-2-0.md).
+import { afterEach, describe, expect, it } from "vitest";
+import {
+  pvpEnd,
+  type PvpFacts,
+} from "../../apps/client/src/results/end/pvp-end";
+import { raidEnd } from "../../apps/client/src/results/end/raid-end";
+import { spireEnd } from "../../apps/client/src/results/end/spire-end";
+import { storyEnd } from "../../apps/client/src/results/end/story-end";
+import { watchEnd } from "../../apps/client/src/results/end/watch-end";
+import { goneAtTheEnd } from "../../apps/client/src/results/end/left-early";
+import { foremost } from "../../apps/client/src/results/end/status";
+import type { EndView } from "../../apps/client/src/results/end/view";
+import { setLocale } from "../../apps/client/src/i18n";
+import { LOCALES } from "../../apps/client/src/i18n/all";
+import type { Snapshot } from "../../packages/shared/src/index";
+import { payoutOf, stageRef } from "../../packages/shared/src/story/rewards";
+import { storyStage } from "../../packages/shared/src/story/catalog";
+import {
+  finishedClimb,
+  finishedMatch,
+  finishedRaid,
+  paidJourney,
+  REF,
+} from "../helpers/finished-rooms";
+
+const pvp = (state: Snapshot, more: Partial<PvpFacts> = {}) =>
+  pvpEnd({ state, myId: "me", friendIds: new Set(), gone: new Set(), ...more });
+const RATING = {
+  rating: 1126,
+  before: 1112,
+  matches: 21,
+  rank: "Flare III",
+  previousRank: "Flare III",
+  next: { name: "Flare II", at: 1140 },
+};
+const saved = (reply: object = {}) => ({
+  status: "done" as const,
+  reply: { confirmed: true, records: [], achievements: [], ...reply },
+});
+const told = (stars: number, added: number) => ({
+  stageId: "c1-t2",
+  encore: false,
+  status: "saved" as const,
+  stars,
+  seconds: 83,
+  recorded: {
+    stars,
+    added,
+    encore: false,
+    paid: [
+      payoutOf(stageRef("c1-t2"), storyStage("c1-t2")!.stage.firstClear),
+      { ...payoutOf(stageRef("c1-t2"), {}), ref: "chest:c1:6", coins: 200 },
+    ],
+  },
+});
+const inStory = (s: Snapshot): Snapshot =>
+  ({ ...s, story: { stageId: "c1-t2", encore: false } }) as Snapshot;
+
+afterEach(() => setLocale("en"));
+
+describe("a match", () => {
+  it("a duel: your side of the score, your fighter on the court", () => {
+    const won = pvp(finishedMatch("duel", [3, 1]));
+    expect(won).toMatchObject({
+      mood: "win",
+      title: "Victory!",
+      line: "3 – 1 against Kai",
+      mode: { token: "duel" },
+      cast: { kind: "side", members: [{ id: "me", mood: "win" }] },
+    });
+    expect(pvp(finishedMatch("duel", [1, 3]))).toMatchObject({
+      mood: "loss",
+      title: "Good fight!",
+      line: "1 – 3 against Kai",
+      cast: { members: [{ id: "me", mood: "loss" }] },
+    });
+  });
+  it("2v2: both of you stand there, you first, and Red is the rival", () => {
+    const v = pvp(finishedMatch("teams", [3, 2]));
+    expect(v.line).toBe("3 – 2 against Red team");
+    expect(v.cast.kind === "side" && v.cast.members.map((m) => m.id)).toEqual([
+      "me",
+      "p3",
+    ]);
+    // The other side of the table starts at its third row.
+    expect(v.details.table!.rows.map((r) => r.startsSide)).toEqual([
+      false,
+      false,
+      true,
+      false,
+    ]);
+  });
+  it("free-for-all: the title is your place, the winner comes second", () => {
+    const second = pvp(finishedMatch("ffa", [2, 3, 1, 0]));
+    expect(second).toMatchObject({
+      mood: "fine",
+      title: "2nd place",
+      line: "Kai took it with 3 rounds",
+      note: { text: "Just 1 round behind Kai" },
+    });
+    expect(
+      second.cast.kind === "podium" && second.cast.places.map((m) => m.id),
+    ).toEqual(["p2", "me", "p3", "p4"]);
+    expect(pvp(finishedMatch("ffa", [3, 2, 1, 0]))).toMatchObject({
+      mood: "win",
+      title: "1st place!",
+      line: "You took it with 3 rounds",
+      note: undefined,
+    });
+  });
+  it("Roulette and the weekly arcade say their own name", () => {
+    expect(
+      pvp(finishedMatch("ffa", [3, 2, 1, 0], { mutators: ["random"] } as never))
+        .mode.token,
+    ).toBe("roulette");
+    const arcade = pvp(
+      finishedMatch("duel", [3, 1], { arcade: { id: "crown-chase" } } as never),
+      { record: saved({ rating: RATING }) },
+    );
+    expect(arcade.rewards.map((r) => r.id)).not.toContain("rank");
+    expect(arcade.mode.place).toBe("Crown Chase");
+    expect(arcade.details.lines.join(" ")).toContain("rating stays separate");
+  });
+  it("says who left, only for those gone as it ended", () => {
+    const s = finishedMatch("duel", [3, 0]);
+    s.players[1].connected = false;
+    const gone = goneAtTheEnd(s, "ROOM:1");
+    expect(pvp(s, { gone }).line).toBe("Kai left the match");
+    // Leaving the results is not leaving the match.
+    const later = finishedMatch("duel", [3, 0]);
+    expect(goneAtTheEnd(later, "ROOM:2").size).toBe(0);
+    later.players[1].connected = false;
+    expect(goneAtTheEnd(later, "ROOM:2").size).toBe(0);
+  });
+  it("pays: coins, XP and rank in front, season and mastery in Details", () => {
+    const v = pvp(finishedMatch("duel", [3, 1]), {
+      journey: paidJourney(`match:${REF}`),
+      record: saved({
+        rating: RATING,
+        achievements: ["First blood"],
+        records: [{ id: "p2", name: "Kai", wins: 2, losses: 1 }],
+      }),
+      coins: 45,
+      masteryMatches: 5,
+    });
+    expect(v.rewards.map((r) => [r.id, r.gain])).toEqual([
+      ["coins", "+45"],
+      ["xp", "+250 XP"],
+      ["rank", "+14"],
+    ]);
+    expect(v.details.progress.map((r) => r.id)).toEqual(["season", "mastery"]);
+    // Lv 1 to 3, a mastery tier, a season tier, an achievement.
+    expect(v.moments.map((m) => m.id.split(":")[0])).toEqual([
+      "level",
+      "mastery",
+      "season",
+      "achievement",
+    ]);
+    expect(v.note?.text).toBe("Flare II in 14 points");
+    expect(v.status).toBeUndefined();
+    expect(v.details.lines).toContain("XP: Match 75 · Missions 50 · Spark 125");
+    expect(v.details.buttons.map((b) => b.id)).toEqual([
+      "add-friend-p2",
+      "share-result",
+    ]);
+  });
+  it("while it saves, says so and still has its buttons", () => {
+    const v = pvp(finishedMatch("duel", [3, 1]), {
+      journey: paidJourney("match:another"),
+      record: { status: "pending" },
+    });
+    expect(v.status?.tone).toBe("busy");
+    expect([v.main?.id, v.leave.id]).toEqual(["rematch", "return"]);
+    expect(v.ready).toBe("0/2 ready");
+  });
+  it("three losses to a bot offer practice and an easier one", () => {
+    const s = finishedMatch("duel", [1, 3], { vsBot: "hard" } as never);
+    expect(pvp(s, { botLosses: 2 }).note).toBeUndefined();
+    expect(
+      pvp(s, { botLosses: 3 }).note?.offers?.map((b) => [b.id, b.value]),
+    ).toEqual([
+      ["coach-practice", undefined],
+      ["coach-easier", "normal"],
+    ]);
+    const easy = finishedMatch("duel", [1, 3], { vsBot: "easy" } as never);
+    expect(pvp(easy, { botLosses: 3 }).note?.offers).toHaveLength(1);
+    // A bot room has nobody to wait for, and no lobby.
+    expect(pvp(s).ready).toBeUndefined();
+    expect(pvp(s).leave.label).toBe("Menu");
+  });
+  it("names the room when you are not in it", () => {
+    expect(() =>
+      pvpEnd({
+        state: finishedMatch("duel", [3, 1]),
+        myId: "stranger",
+        friendIds: new Set(),
+        gone: new Set(),
+      }),
+    ).toThrow("room ROOM");
+  });
+});
+
+describe("a boss raid", () => {
+  it("a clear: the boss, the time, the team's damage", () => {
+    const v = raidEnd({
+      state: finishedRaid(true, [4210, 3790], { rewardStatus: "saved" }),
+      myId: "me",
+    });
+    expect(v).toMatchObject({
+      mood: "win",
+      line: "Cleared together in 1:44 · 8,000 damage",
+      mode: { token: "raids", place: "2 raiders" },
+      cast: { boss: { beaten: true } },
+      status: { tone: "saved" },
+      ready: "0/2 ready",
+      note: undefined,
+    });
+    const [mine] = v.details.table!.rows;
+    expect(mine.cells[0]).toEqual({ value: 4210, best: true, share: 53 });
+  });
+  it("a loss keeps the boss standing and says what to try", () => {
+    const v = raidEnd({ state: finishedRaid(false, [900]), myId: "me" });
+    expect(v).toMatchObject({
+      mood: "loss",
+      line: "Held on for 1:44 · 900 damage",
+      mode: { place: "Solo" },
+      cast: { boss: { beaten: false } },
+      ready: undefined,
+    });
+    expect(v.note?.text.length).toBeGreaterThan(5);
+  });
+  it("nobody goes again while a teammate is away", () => {
+    const s = finishedRaid(true, [10, 10], { rewardStatus: "saved" });
+    s.players.find((p) => p.id === "p2")!.connected = false;
+    const v = raidEnd({ state: s, myId: "me" });
+    expect(v.main?.disabled).toBe(true);
+    expect(v.status?.tone).toBe("error");
+  });
+});
+
+describe("the Spire", () => {
+  const claim = (titles: string[]) => ({
+    floor: 9,
+    status: "saved",
+    claims: [{ playerId: "me", coins: 25, titles }],
+  });
+  it("held: the best floor, the coins, the tip", () => {
+    const v = spireEnd({
+      state: finishedClimb(false, 7, 6, [claim([])]),
+      myId: "me",
+    });
+    expect(v).toMatchObject({
+      mood: "loss",
+      title: "The Echoes held floor 7",
+      line: "Climb time 4:05",
+      mode: { token: "spire" },
+      cast: { boss: undefined },
+    });
+    expect(v.rewards).toMatchObject([
+      { id: "coins", gain: "+25" },
+      { id: "best", name: "6" },
+    ]);
+  });
+  it("a zone conquered: the boss, the next zone, its title's medal", () => {
+    const v = spireEnd({
+      state: finishedClimb(true, 10, 10, [claim(["Zone Breaker"])]),
+      myId: "me",
+    });
+    expect(v.title).toBe("Zone 1 conquered!");
+    expect(v.note?.text).toContain("floor 11");
+    expect(v.moments).toMatchObject([
+      { title: "Zone Breaker", note: "First clears" },
+    ]);
+  });
+});
+
+describe("a story stage", () => {
+  it("won: three goals, the new ones marked, the chest on its own", () => {
+    const v = storyEnd({
+      state: inStory(finishedMatch("duel", [2, 0])),
+      myId: "me",
+      result: told(0b011, 0b010),
+    });
+    expect(v).toMatchObject({
+      mood: "win",
+      title: "Stage cleared!",
+      line: "Time 1:23",
+      status: { tone: "saved" },
+    });
+    expect(v.story!.goals.map((g) => [g.lit, g.isNew])).toEqual([
+      [true, false],
+      [true, true],
+      [false, false],
+    ]);
+    expect(v.story!.chests.map((c) => c.stars)).toEqual([6]);
+    expect(v.rewards[0].id).toBe("coins");
+  });
+  it("lost: nothing's lost, and no saving to wait for", () => {
+    const v = storyEnd({
+      state: inStory(finishedMatch("duel", [0, 2])),
+      myId: "me",
+    });
+    expect(v).toMatchObject({ mood: "loss", status: undefined, rewards: [] });
+    expect(v.story!.goals.some((g) => g.lit)).toBe(false);
+    expect(v.main?.id).toBe("story-again");
+  });
+});
+
+describe("watching", () => {
+  it("says who won and has one way: out", () => {
+    const v = watchEnd(finishedMatch("duel", [1, 3]));
+    expect(v).toMatchObject({
+      title: "Kai wins",
+      line: "3 – 1 against Mimi",
+      leave: { id: "watch-stop" },
+    });
+    expect(v.main).toBeUndefined();
+    expect(v.cast.kind === "side" && v.cast.members.some((m) => m.you)).toBe(
+      false,
+    );
+    expect(watchEnd(finishedMatch("ffa", [1, 3, 0, 2])).cast.kind).toBe(
+      "podium",
+    );
+    expect(watchEnd(finishedRaid(false, [5, 5])).mood).toBe("loss");
+  });
+});
+
+it("tells the most pressing of two savings", () => {
+  const busy = { tone: "busy", text: "b" } as const,
+    error = { tone: "error", text: "e" } as const;
+  expect(foremost(busy, undefined, error)).toBe(error);
+  expect(foremost(undefined)).toBeUndefined();
+});
+
+/** Every word a view says. */
+const wordsOf = (v: EndView): string[] => {
+  const out: string[] = [];
+  const walk = (x: unknown) => {
+    if (typeof x === "string") out.push(x);
+    else if (Array.isArray(x)) x.forEach(walk);
+    else if (x && typeof x === "object")
+      for (const [k, y] of Object.entries(x)) if (k !== "fighter") walk(y);
+  };
+  walk(v);
+  return out;
+};
+it("every end is whole in every language: no key, no gap left in a line", async () => {
+  for (const { id } of LOCALES) {
+    await setLocale(id);
+    const views = [
+      ...(
+        [
+          [3, 1],
+          [1, 3],
+        ] as number[][]
+      ).map((n) => pvp(finishedMatch("duel", n))),
+      pvp(finishedMatch("teams", [3, 2])),
+      ...[0, 1, 2, 3].map((place) => {
+        const scores = [3, 2, 1, 0];
+        const [mine] = scores.splice(place, 1);
+        return pvp(finishedMatch("ffa", [mine, ...scores]));
+      }),
+      raidEnd({ state: finishedRaid(true, [10, 10]), myId: "me" }),
+      raidEnd({ state: finishedRaid(false, [10]), myId: "me" }),
+      spireEnd({ state: finishedClimb(false, 7, 6), myId: "me" }),
+      storyEnd({ state: inStory(finishedMatch("duel", [2, 0])), myId: "me" }),
+      watchEnd(finishedMatch("teams", [3, 2])),
+    ];
+    for (const word of views.flatMap(wordsOf))
+      expect(word, id).not.toMatch(
+        /[{}]|undefined|NaN|<|&\w+;|^[a-z]+\.[a-zA-Z.]+$/,
+      );
+  }
+});

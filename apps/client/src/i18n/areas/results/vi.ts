@@ -161,5 +161,40 @@ const lines: Lines<typeof results> = {
   "results.gift.rule":
     "Lỡ một ngày thì chuỗi vẫn giữ nha. Lỡ hai ngày là làm lại từ đầu.",
   "results.gift.offline": "Không kết nối được máy chủ. Thử lại nha.",
+
+  // The end of a match (results/end/, docs/results-2-0.md).
+  "results.end.win": "Chiến thắng!",
+  "results.end.loss": "Đánh hay lắm!",
+  "results.end.place.1": "Hạng 1!",
+  "results.end.place.2": "Hạng 2",
+  "results.end.place.3": "Hạng 3",
+  "results.end.place.4": "Hạng 4",
+  "results.end.score": "{a} – {b} trước {name}",
+  "results.end.left": "{name} đã rời trận",
+  "results.end.leftAll": "Mọi người khác đã rời trận",
+  "results.end.ffa.you.one": "Bạn thắng với {n} hiệp",
+  "results.end.ffa.you.other": "Bạn thắng với {n} hiệp",
+  "results.end.ffa.winner.one": "{name} thắng với {n} hiệp",
+  "results.end.ffa.winner.other": "{name} thắng với {n} hiệp",
+  "results.end.behind.one": "Chỉ kém {name} {n} hiệp thôi",
+  "results.end.behind.other": "Kém {name} {n} hiệp",
+  "results.end.rankIn.one": "Còn {n} điểm nữa là lên {next}",
+  "results.end.rankIn.other": "Còn {n} điểm nữa là lên {next}",
+  "results.end.achievement": "Thành tích",
+  "results.end.details": "Chi tiết",
+  "results.end.room": "Phòng chờ",
+  "results.end.menu": "Về menu",
+  "results.end.waiting": "Đang chờ…",
+  "results.end.ready": "{n}/{total} sẵn sàng",
+  "results.end.fromFloor": "Từ tầng {floor}",
+  "results.end.raid.cleared.solo": "Hạ trong {time} · {damage} sát thương",
+  "results.end.raid.survived.solo": "Trụ được {time} · {damage} sát thương",
+  "results.end.raid.cleared.team":
+    "Cả đội hạ trong {time} · {damage} sát thương",
+  "results.end.raid.survived.team":
+    "Cả đội trụ được {time} · {damage} sát thương",
+  "results.end.raiders.one": "Một mình",
+  "results.end.raiders.other": "{n} người",
+  "results.end.xpFrom": "XP: {list}",
 };
 export default lines;

@@ -1,0 +1,164 @@
+/** The end of a climb: held, cleared, a zone conquered, or the summit. */
+import type { Snapshot } from "@arena/shared";
+import {
+  SPIRE_BUILT_TOP,
+  SPIRE_FLOORS,
+  spireCatchUpPicks,
+  spireStartCheckpoint,
+} from "../../../../../packages/shared/src/spire";
+import { t } from "../../i18n";
+import {
+  ascendantOf,
+  floorName,
+  held,
+  nextClimb,
+  zoneOf,
+} from "../../spire-climb";
+import { spireFinishTip, spireZoneName } from "../../spire-words";
+import { raidCast } from "./cast";
+import { momentsOf } from "./moments";
+import { meIn, partyFoot } from "./party";
+import { coinsProgress, num } from "./progress";
+import type { EndView, Status } from "./view";
+import { clock } from "./words";
+
+export interface SpireFacts {
+  state: Snapshot;
+  myId: string;
+}
+type Climb = NonNullable<NonNullable<Snapshot["raid"]>["spire"]>;
+
+/** What happened, in the title, the line under it and what comes next. */
+function outcome(
+  s: Climb,
+  won: boolean,
+  message: string,
+): Pick<EndView, "title" | "line" | "note"> & { conquered: boolean } {
+  const top = SPIRE_FLOORS[s.best],
+    floor = SPIRE_FLOORS[s.floor],
+    climbed = `${t("spire.end.time")} ${clock(s.climbSeconds)}`,
+    tip = { text: spireFinishTip(message) };
+  // The zone's boss beaten: the zone is conquered (a climb ends there).
+  if (won && top?.kind === "boss") {
+    const next = SPIRE_FLOORS[s.best + 1];
+    return {
+      conquered: true,
+      // No next zone: the summit, and the whole Spire with it.
+      title: t(next ? "spire.end.conquered" : "spire.end.summit", {
+        zone: top.zone,
+      }),
+      line: `${t("spire.end.defeated", { boss: ascendantOf(top) })} ${t("spire.end.zoneYours", { zone: spireZoneName(zoneOf(top)) })}`,
+      note: {
+        text: !next
+          ? t("spire.end.summitText", { n: zoneOf(top).id })
+          : next.floor <= SPIRE_BUILT_TOP
+            ? t("spire.end.nextZone", { zone: next.zone, floor: next.floor })
+            : t("spire.end.moreSoon"),
+      },
+    };
+  }
+  return {
+    conquered: false,
+    title: won
+      ? t("spire.end.cleared", { floor: s.best })
+      : floor?.kind === "boss"
+        ? t("spire.end.bossHeld", { boss: ascendantOf(floor), floor: s.floor })
+        : t("spire.end.echoesHeld", { floor: s.floor }),
+    line: climbed,
+    note: tip,
+  };
+}
+
+/** How the floors of this climb are being saved. */
+function saveStatus(s: Climb): Status | undefined {
+  const n = s.saves.length;
+  if (!n) return;
+  if (s.saves.some((v) => v.status === "saving"))
+    return { tone: "busy", text: t("spire.end.saving") };
+  return s.saves.some((v) => v.status === "unavailable")
+    ? { tone: "error", text: t("spire.end.saveFailed") }
+    : {
+        tone: "saved",
+        text: t(n === 1 ? "spire.end.saved.one" : "spire.end.saved.other", {
+          n,
+        }),
+      };
+}
+
+export function spireEnd({ state, myId }: SpireFacts): EndView {
+  const raid = state.raid,
+    s = raid?.spire;
+  if (!raid || !s)
+    throw new Error(`spireEnd: room ${state.code} is not a climb`);
+  const me = meIn(state, myId, "spireEnd"),
+    won = raid.result === "victory",
+    { conquered, ...how } = outcome(s, won, raid.message),
+    claims = s.saves.flatMap((v) =>
+      (v.claims ?? []).filter((c) => c.playerId === myId),
+    ),
+    coins = claims.reduce((n, c) => n + c.coins, 0),
+    // This room climbs its zone again from its start; the account's
+    // checkpoint moves on to the next zone once this one is conquered.
+    next = nextClimb(s),
+    owed = spireCatchUpPicks(s.zone, next),
+    { foot, setup, away, size } = partyFoot(state, me, {
+      again: t("spire.end.climbAgain"),
+      waitingLabel: t("spire.end.waitingLabel"),
+      menu: t("spire.end.menu"),
+      setup: t("spire.end.setup"),
+      setupLabel: t("spire.end.setupLabel"),
+    });
+  return {
+    ...how,
+    mood: won ? "win" : "loss",
+    mode: {
+      token: "spire",
+      word: t("spire.name"),
+      place: t("spire.floorTitle", {
+        floor: s.floor,
+        name: floorName(SPIRE_FLOORS[s.floor]),
+      }),
+    },
+    cast: raidCast(state, myId),
+    moments: momentsOf({
+      titles: claims
+        .flatMap((c) => c.titles)
+        .map((name) => ({ name, note: t("spire.end.firstClears") })),
+    }),
+    rewards: [
+      ...(coins ? [coinsProgress(coins, t("spire.end.firstClears"))] : []),
+      {
+        id: "best",
+        label: t("spire.end.best"),
+        name: s.best ? String(s.best) : "—",
+      },
+    ],
+    status: away ?? saveStatus(s),
+    ...foot,
+    ready: foot.ready ?? t("results.end.fromFloor", { floor: next }),
+    details: {
+      facts: [
+        {
+          label: t("spire.end.checkpoint"),
+          value: String(conquered ? spireStartCheckpoint(s.best + 1) : next),
+        },
+        { label: t("spire.end.time"), value: clock(s.climbSeconds) },
+        { label: t("spire.end.downs"), value: num(raid.downs) },
+        { label: t("spire.end.blessings"), value: held(state, myId) },
+      ],
+      progress: [],
+      lines:
+        size === 1
+          ? [
+              t("spire.end.again", {
+                floor: next,
+                owed: owed
+                  ? t("spire.end.owed", { n: owed })
+                  : t("spire.end.noBlessings"),
+              }),
+            ]
+          : [],
+      buttons: [setup],
+    },
+  };
+}
