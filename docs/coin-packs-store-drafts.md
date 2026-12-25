@@ -11,13 +11,18 @@ decides on every line through the coordinating session. How the packs work:
    the date itself, and the yes on which an admin sends the mail. In App Store
    Connect, choose to release 2.0 by hand, so the day is ours and not the
    review's.
-2. **A short Terms page is up before any pack is sold,** and a lawyer reads it
-   first. The draft is written (section 6).
+2. **A short Terms page is up before any pack is sold.** The owner has no
+   lawyer; the second draft is written (section 6). Players press Agree once.
 3. **On the first day the packs are sold in every country the game is in,
-   except Japan, South Korea and the European Union,** until the law there is
-   checked (section 7: the list and the clicks). The game stays in those
-   countries, and its Shop simply has no Coins tab. The Founder pack keeps
-   selling as now.
+   except Japan, South Korea, the European Union, Norway, Iceland and
+   Liechtenstein,** until the law there is checked (section 7: the list and
+   the clicks). The game stays in those countries, and its Shop simply has no
+   Coins tab.
+4. **The Founder pack is off sale in the 27 countries of the European Union**
+   since 25 December 2026 (the owner, in App Store Connect: 148 of 175
+   countries or regions stay selected). It sells as before everywhere else,
+   and who bought it keeps it. The app itself stays in the EU's stores. Apple
+   gives no price there, so the game hides the Founder card by itself.
 
 ### The order this gives
 
@@ -27,7 +32,8 @@ The new prices have a start of their own: a moment the owner sets on the server
 gets dearer when 2.0 is merged or while Apple reviews it. `{DATE}` in the notice
 is the day of that moment, and it is the owner's to choose.
 
-1. The Terms page goes up, read by the lawyer and approved.
+1. The Terms page goes up, approved by the owner, and the game asks players to
+   agree to it (section 6).
 2. 2.0 is merged. The website has it, at today's prices.
 3. The countries of the five products are set (section 7). Then
    `COIN_PACKS_ENABLED` goes on, for Apple's reviewer (section 2), and the app
@@ -280,20 +286,43 @@ of app-store-listing.md grows to:
 
 ### Privacy policy (legal text, English only)
 
-Two lines name the Founder pack alone:
+Held against `apps/client/public/privacy.html` (16 December 2026) on 25 Dec.
 
-- "Only if you buy the Founder pack in the iPhone or Android app." →
-  "Only if you buy the Founder pack or coins in the iPhone or Android app."
-- "**Apple and Google**, only if you buy the Founder pack: …" →
-  "**Apple and Google**, only if you buy the Founder pack or coins: …"
+**Already said, and true:** Apple takes the payment and we never see a card or
+billing details; Apple sends us a signed record of the purchase; we keep any
+refund the store tells us of; records of purchases stay after an account is
+deleted, for refunds, accounting and tax, without the account ID.
 
-What is kept about a purchase is the same as for the Founder pack.
+**Missing or out of date with 2.0,** with the words proposed:
+
+1. Coin packs aren't named.
+   - "Only if you buy the Founder pack in the iPhone or Android app." → "Only if
+     you buy the Founder pack or coins in the iPhone app."
+   - "in-game coins and items (earned in the game, or bought with the Founder
+     pack)" → "in-game coins and items (earned in the game, or bought)"
+   - "**Apple and Google**, only if you buy the Founder pack: …" → "**Apple**,
+     only if you buy the Founder pack or coins: the App Store takes the payment
+     under its own privacy policy, and tells us when a purchase is refunded."
+2. Google as a seller comes out until the game sells there: also "Apple or
+   Google takes the payment", "Google's is a purchase token" and "cancel
+   anything with Apple or Google". (The push services keep naming Google.)
+3. What stays in a purchase record after deletion could be plainer. Under "How
+   long we keep it": "The store's own record still carries the random purchase
+   ID. Once your account is deleted, that ID leads to nobody."
+4. Agreeing to the terms (new in 2.0), under "Your account": "**Agreeing to our
+   terms**: which version you agreed to, and when."
+5. A suspended player who deletes the account (its own pull request, before
+   2.0), under "Deleting your account": "If your account was suspended, we keep
+   a one-way code made from the email address or sign-in it used, so that a new
+   account with the same sign-in stays suspended. The code doesn't show your
+   email address, and we use it only for that check, until the suspension is
+   lifted."
 
 ## 5. Support page
 
 "Can I buy coins with money?" says "Only in one way". Proposed:
 
-> Yes, in the iPhone app (and the Android app once it's out). There are five
+> Yes, in the iPhone app. There are five
 > **coin packs**, which you can buy as often as you like, and the **Founder
 > pack**, a one-time supporter pack with 6,000 coins plus the Founder frame,
 > aura and title, which nothing else gives. Prices are shown in your store's
@@ -306,7 +335,7 @@ A new question, "I bought coins and they aren't here":
 > Close the game, open it again and sign in to the account you bought them
 > with: a purchase that couldn't be delivered is sent again. Still missing?
 > Email privacy@tussletails.com with your player name and the receipt from
-> Apple or Google. Refunds go through the store you paid.
+> Apple. Refunds go through Apple.
 
 And "What happens to my coins after a refund?":
 
@@ -324,7 +353,7 @@ bought a coin pack, one more line, shown the way the Founder pack's is:
 
 > Coins you bought are deleted with your account and can't be restored or moved
 > to another one. Deleting your account doesn't refund a purchase: refunds go
-> through Apple or Google.
+> through Apple.
 
 **Not in the game yet:** it waits for the owner's yes.
 
@@ -333,8 +362,8 @@ These change with 2.0, not before: until then they would be untrue.
 ## 6. The Terms page (legal text, English only)
 
 **The draft:** [`apps/client/legal-drafts/terms.html`](../apps/client/legal-drafts/terms.html),
-in the privacy page's look. It ends with the questions for the lawyer. Text
-marked "[Open: …]" waits for the lawyer or the owner.
+in the privacy page's look (second draft, 25 Dec 2026). It ends with the open
+questions. Text marked "[Open: …]" waits for the owner. No lawyer has read it.
 
 It is not in the game's build or on the website, and nothing links to it:
 `tests/unit/legal-drafts.test.ts` checks the folders we serve, and
@@ -353,32 +382,55 @@ It is not in the game's build or on the website, and nothing links to it:
 | Bonus coins arrive with the rest, and leave with a refund   | `coin-packs.ts`; `20261226130000_coin_packs.sql`                                              |
 | A refund takes what the balance holds, never more, or later | The same migration, and `arena_iap_founder_revoke` for the Founder pack                       |
 | Chat stops, suspension, deletion                            | `arena_admin_chat_ban`, `arena_admin_set_suspended` (coins stay), `arena_admin_delete_player` |
-| A suspended player emails us to delete the account          | `authorize` in `apps/server/src/accounts.ts` refuses a suspended account every request        |
+| A suspended player can delete the account; it lifts nothing | `20261225210000_suspended_logins.sql` (the pull request for suspended players: on main first) |
+| Void Shards are never sold                                  | Section 3's table                                                                             |
 
 ### New rules, which no page of ours says today
 
-The owner and the lawyer approve these as rules, not only as words:
+The owner approves these as rules, not only as words:
 
-- By playing, a player agrees to the terms. (The game asks nobody to accept.)
+- Players press **Agree** once, new and existing ones, and again when the terms
+  change in a way that matters.
+- Under 18: play and buy only with a parent's or guardian's permission. The
+  game says it and doesn't check it.
 - An account isn't sold, traded or given away.
 - The "Playing fair" list: cheating, attacks, harassment, pretending to be
   someone else, contact details, ads and links.
 - A player's name, picture and messages stay theirs, and we may store and show
   them to run the game.
+- Copyright complaints by email: the picture goes promptly, its player is told,
+  and an account that does it again and again is closed.
+- An account we delete for breaking the rules is owed nothing, except where the
+  law says so. 30 days to appeal by email. An appeal needs the account to still
+  be there, so suspend first and delete only after the 30 days.
+- Closing the game: at least 30 days' notice, and sales stop the day it is
+  announced.
+- "As is", a limit on what we owe, 30 days of trying by email, then California
+  law and courts or small claims. No arbitration, and nothing on class actions.
+- In the app, Apple's standard license applies too and goes first.
 
 ### Left open on purpose
 
-The legal name and address; what is owed for bought coins when we delete an
-account; how long before closing the game we would say so and stop selling
-coins; governing law, disputes and limits on liability.
+- **The legal name.** Marked in the draft, filled in only at publishing. No
+  name, address or phone number of the owner goes into this repository.
+- **The most we owe a player.** Proposed: what the player paid in the 12 months
+  before, or 50 US dollars, whichever is more.
+- **30 days or more before closing.** Apple's own guide asks a developer who
+  takes an In-App Purchase off sale to announce it and stop promoting it at
+  least 31 days before, so that players can use up consumables
+  ([Set availability for In-App Purchases](https://developer.apple.com/help/app-store-connect/manage-in-app-purchases/set-availability-for-in-app-purchases/)).
+  "At least 30" is what was asked for; 31 or 60 would sit better with Apple.
+- **Copyright.** The paragraph is a fair rule. The protection of section 512 of
+  the US copyright law also needs an agent registered with the
+  [Copyright Office](https://www.copyright.gov/dmca-directory/), for a fee (6
+  dollars on its pages) and with a postal address and phone number in a public
+  directory. The owner's call; not needed for the page.
 
-Apple's own guide asks a developer who takes an In-App Purchase off sale to
-announce it and stop promoting it at least 31 days before, so that players can
-use up consumables
-([Set availability for In-App Purchases](https://developer.apple.com/help/app-store-connect/manage-in-app-purchases/set-availability-for-in-app-purchases/)):
-a floor for the notice before closing.
+Not read at the source, because neither site opens from our sessions: Apple's
+standard license (its 50 dollar limit) and section 17500.6 of California's
+Business and Professions Code (AB 2426).
 
-### To publish it, once the lawyer and the owner say yes
+### To publish it, once the owner says yes
 
 1. Fill in what is open. Take out the draft notice, the questions,
    `data-legal-draft` and the `noindex` line, and write the date.
@@ -420,15 +472,17 @@ read at the source.
   Enforcement against several large companies was reported in October 2026.
   Source: the European Commission's
   [consumer protection pages](https://commission.europa.eu/live-work-travel-eu/consumer-rights-and-complaints/enforcement-consumer-protection/coordinated-actions/social-media-online-games-and-search-engines_en).
+- **Norway, Iceland and Liechtenstein** follow much of the EU's consumer law,
+  and the Norwegian Consumer Authority co-led the principles above, so they are
+  left out with the EU (the coordinating session's check, 25 Dec 2026).
 - **China mainland** stays off, as today (app-store-listing.md, section 9).
 
-### Các nước chưa bán gói xu, và cách bỏ chọn (CHƯA THỬ)
+### Các nước chưa bán gói xu, và cách bỏ chọn
 
-Chưa ai bấm thử các bước này. Tên nút lấy từ trang hướng dẫn của Apple
-([Set availability for In-App Purchases](https://developer.apple.com/help/app-store-connect/manage-in-app-purchases/set-availability-for-in-app-purchases/),
-đọc ngày 25 Dec 2026). App Store Connect có thể ghi tên nước hơi khác.
+Tên nút dưới đây là theo màn hình bạn đã thấy ngày 25 Dec 2026, lúc tắt bán gói
+Sáng Lập ở Liên minh châu Âu. App Store Connect có thể ghi tên nước hơi khác.
 
-**Bỏ chọn 29 nước:**
+**Bỏ chọn 32 nước:**
 
 - **Châu Á (2):** Japan (Nhật Bản), South Korea (Hàn Quốc, có thể ghi là
   "Korea, Republic of").
@@ -438,29 +492,36 @@ Chưa ai bấm thử các bước này. Tên nút lấy từ trang hướng dẫ
   Lạp), Hungary, Ireland, Italy (Ý), Latvia, Lithuania (Litva), Luxembourg,
   Malta, Netherlands (Hà Lan), Poland (Ba Lan), Portugal (Bồ Đào Nha),
   Romania, Slovakia, Slovenia, Spain (Tây Ban Nha), Sweden (Thụy Điển).
+- **Ba nước theo luật gần giống châu Âu (3):** Norway (Na Uy), Iceland,
+  Liechtenstein. Nếu danh sách của Apple không có Liechtenstein thì bỏ qua.
 
-China mainland (Trung Quốc đại lục) cũng để trống: game không có ở đó.
+**Bỏ chọn thêm China mainland** (Trung Quốc đại lục): game không có ở đó.
 
-**Vẫn bán:** United Kingdom (Anh), Norway (Na Uy), Iceland và Switzerland (Thụy
-Sĩ) không thuộc Liên minh châu Âu. Luật ở đó có thể tương tự, nên đã có trong
-danh sách hỏi luật sư.
+**Vẫn bán:** United Kingdom (Anh) và Switzerland (Thụy Sĩ) không nằm trong danh
+sách trên.
+
+**Con số phải thấy ở trên cùng: 142 of 175** (175 trừ 32 trừ China mainland).
+Nếu Apple không có Liechtenstein trong danh sách thì là **143 of 175**. Số khác
+nghĩa là còn sót hoặc bỏ nhầm một nước.
 
 **Làm lần lượt cho cả 5 gói** (`com.litojace.elementarena.coins.1` đến `.5`):
 
 1. Vào App Store Connect → **Apps** → chọn TussleTails.
-2. Ở cột bên trái, bấm **In-App Purchases**.
-3. Bấm vào gói xu.
-4. Ở mục **Availability**, bấm **Set Up Availability** (nếu đã đặt trước đó thì
-   nút tên là **Edit**).
-5. Chọn tất cả các nước, rồi bỏ chọn 29 nước ở trên và China mainland.
-6. Bấm **Done**.
-7. Mở lại gói đó, xem 29 nước ấy đã được bỏ chọn chưa, rồi mới sang gói tiếp
-   theo.
+2. Ở cột bên trái, bấm **In-App Purchases**, rồi bấm vào gói xu.
+3. Ở mục **Availability**, bấm **Edit** (gói mới tạo có thể ghi là **Set Up
+   Availability**).
+4. Bỏ chọn 32 nước ở trên và China mainland.
+5. Bấm **Done**, rồi bấm **Save**. Chưa bấm Save thì chưa lưu.
+6. Xem con số ở trên cùng: 142 (hoặc 143) of 175.
 
-**Đừng đổi gì ở Founder Pack:** gói này vẫn bán như hiện nay.
+**Nếu hiện ra hộp thoại có nút "Next" thì dừng lại, bấm Cancel.** Đó là trang
+của cả ứng dụng, không phải của gói xu: đổi ở đó là gỡ game khỏi các nước ấy.
 
-Sau này muốn bán thêm ở nước nào thì vào **Edit**, chọn thêm nước đó. Apple nói
-thay đổi có hiệu lực ngay.
+**Đừng đổi gì ở Founder Pack:** gói đó đã tắt ở 27 nước châu Âu rồi (148 of
+175), các nước khác vẫn bán.
+
+Sau này muốn bán thêm ở nước nào thì vào **Edit**, chọn thêm nước đó, rồi
+**Done** và **Save**.
 
 **How it works in the game:** it knows no country. Apple gives a player no price
 for a product that isn't sold in their country, and the game hides what has no
@@ -475,6 +536,60 @@ A yes or a change to each of these:
 
 1. The day the new prices start, the notice's words, and whether the mail
    alone is enough (section 1).
-2. The products' names, the listing line, the reviewer's notes and the
+2. The Terms page, its rules and what is open in it (section 6), and the changes
+   to the privacy policy (section 4).
+3. The products' names, the listing line, the reviewer's notes and the
    privacy and support lines (sections 2 to 5).
-3. The two lines on refunds and on deleting an account (section 5).
+4. The two lines on refunds and on deleting an account (section 5).
+
+## 9. Estimate: telling bought coins from earned ones (no code yet)
+
+The question: can a refund take back only coins that were bought, never earned
+ones, with nothing new shown to the player?
+
+**Yes, and without touching the balance.** Every change of a balance is already
+written in `arena_coin_ledger`, with its reason. Checked on production on 25
+Dec 2026 (totals only): the ledger adds up to the balance for every wallet. So
+nothing needs to be marked: at the moment of a refund, the server can read the
+player's ledger from the first line and work out how much of today's balance
+was bought.
+
+**What it takes:**
+
+- One database function that reads a player's ledger in order and answers "of
+  this balance, so much was bought".
+- The two refund functions (Founder pack, coin packs) ask it, and take back at
+  most that much. What is missing is recorded and not collected, as now.
+- Tests for each order of buying, earning, spending, refunding and a refund
+  Apple reverses; a line changed in the Terms, the Support page and
+  `docs/coin-packs.md`.
+
+It is a small change: one migration, no change to the wallet, the Shop, rewards
+or the client. It would replace functions that this branch has not shipped yet,
+except the Founder pack's refund, which is live.
+
+**Which coins are spent first: earned ones (recommended).**
+
+| Example: 3,000 earned, buys 6,000, spends 4,000, earns 500, refund | Earned first | Bought first | As built now |
+| ------------------------------------------------------------------ | -----------: | -----------: | -----------: |
+| Balance before the refund                                          |        5,500 |        5,500 |        5,500 |
+| Of it, bought                                                      |        5,000 |        2,000 |            – |
+| Taken back                                                         |        5,000 |        2,000 |        5,500 |
+| Left to the player                                                 |          500 |        3,500 |            0 |
+
+With either order a refund never takes earned coins that are still there.
+Earned first also leaves little to gain from buying, spending and asking for
+the money back. Bought first is kinder and easier to misuse. Its cost: more of
+a balance counts as bought and unspent, which matters where the law looks at
+unspent paid coins (Japan's threshold, section 7).
+
+**Today's balances and Founder buyers:** nothing to convert. The Founder pack's
+6,000 coins are in the ledger under their own reason and count as bought.
+Coins an administrator adds or takes count as earned.
+
+**The risk:** low, and it sits in one place. The answer is only as good as the
+ledger, so no one may ever prune it, and the function first checks that the
+ledger adds up to the balance. If it doesn't, the refund falls back to today's
+rule and the log says so. Two refunds or a purchase at the same moment are
+already kept in line by the lock on the player's row; the wallet's row needs
+the same lock before the ledger is read.
