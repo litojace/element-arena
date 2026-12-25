@@ -40,10 +40,7 @@ export async function openKeeper(
   await page.addInitScript((id) => localStorage.setItem("ea-locale", id), lang);
   await exposeBattleGame(page, "__keeperGame");
   const errors = await openHub(page);
-  await page.evaluate(
-    (boss) => (window as any).__room("raid", { boss }),
-    boss,
-  );
+  await page.evaluate((boss) => (window as any).__room("raid", { boss }), boss);
   await allowBrowse(page);
   await openPlayPanel(page);
   await createRoom(page);

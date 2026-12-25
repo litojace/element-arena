@@ -516,8 +516,9 @@ const theNote: ComicPanel = {
     { at: 1100, cue: "keeperNote", semitones: KEEPER_NOTES.fa },
   ],
   camera: {
-    from: { x: -4, y: -15, zoom: 1.35 },
-    // (Past the balloon: the narrator's words are on the sky.)
+    // Straight in, so the note stays beside Snoozaku's cap; and past the
+    // balloon, so the narrator's words are on the sky.
+    from: { x: -16, y: -12, zoom: 1.32 },
     to: { x: -18, y: -8, zoom: 1.42 },
     at: 1100,
     ms: 3000,
@@ -599,8 +600,8 @@ const theNote: ComicPanel = {
     },
     {
       text: { line: "story.ch4.morning.note" },
-      x: 60,
-      bottom: 57,
+      x: 71,
+      bottom: 60,
       tilt: 5,
       size: "loud",
       at: 1100,

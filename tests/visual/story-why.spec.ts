@@ -6,9 +6,13 @@ import {
   type Page,
   type TestInfo,
 } from "@playwright/test";
+import { useLanguage } from "../../apps/client/src/i18n";
 import { LOCALES, MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import { stageRuleLines } from "../../apps/client/src/story/story-rules";
-import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
+import {
+  STORY_CHAPTERS,
+  storyStage,
+} from "../../packages/shared/src/story/catalog";
 import {
   buildStoryState,
   type StoryState,
@@ -357,17 +361,17 @@ for (const size of SIZES)
 /** The stages with a rule to say, by chapter. Chapter 1's own: story-trail.spec.ts. */
 const RULED = STORY_CHAPTERS.slice(1).map(({ id, stages }) => ({
   chapter: id,
-  ruled: stages
-    .map((s) => ({ id: s.id, lines: stageRuleLines(s).length }))
-    .filter(({ lines }) => lines),
+  ids: stages.filter((s) => stageRuleLines(s).length).map((s) => s.id),
 }));
-for (const { chapter, ruled } of RULED)
+for (const { chapter, ids } of RULED)
   for (const size of SIZES)
     for (const lang of ["en", "es", "vi"] as const)
       test(`${chapter}'s cards say their stage's rule (${lang} at ${size.name})`, async ({
         browser,
       }, info) => {
-        expect(ruled.length).toBeGreaterThan(0);
+        expect(ids.length).toBeGreaterThan(0);
+        // The rules' lines below are in the card's language.
+        useLanguage(MESSAGES[lang]);
         const phone = size.width < 1000;
         const page = await browser.newPage({
           viewport: { width: size.width, height: size.height },
@@ -377,18 +381,20 @@ for (const { chapter, ruled } of RULED)
         await openTrail(
           page,
           lang,
-          stateOf(ruled[0]!.id, () => 7),
+          stateOf(ids[0]!, () => 7),
           {
             ...size,
-            region: chapterOf(ruled[0]!.id).order,
+            region: chapterOf(ids[0]!).order,
           },
         );
         const card = page.locator(".wm-card");
-        for (const { id, lines } of ruled) {
+        for (const id of ids) {
           await pickStop(page, id);
-          // (Not its reason, nor its Encore's line, which stands in a box.)
-          await expect(card.locator("> .wm-line:not(.story-why)")).toHaveCount(
-            lines,
+          // Every rule, a line each: chapter 7's T2 has two. (Not its
+          // reason, nor its Encore's line, which stands in a box.)
+          const { stage } = storyStage(id)!;
+          await expect(card.locator("> .wm-line:not(.story-why)")).toHaveText(
+            stageRuleLines(stage),
           );
           await settle(page);
           expect(
