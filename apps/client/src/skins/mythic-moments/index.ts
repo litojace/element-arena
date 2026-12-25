@@ -10,7 +10,6 @@ import { MENDED_PLATE } from "./mended-plate";
 import { MOON_JAR } from "./moon-jar";
 import type { GoldTone } from "./porcelain";
 import type { MythicScene } from "./scene";
-import { sketched } from "./sketches/picked";
 import { VOID_GATE } from "./void-gate";
 import { VOID_SWORD } from "./void-sword";
 import type { VoidTone } from "./void-tone";
@@ -18,14 +17,10 @@ import type { VoidTone } from "./void-tone";
 type Slot = "entrance" | "victory";
 /** A Void Knight's scene as it arrives and as it wins. */
 export const voidScene = (slot: Slot): MythicScene<VoidTone> =>
-  slot === "entrance"
-    ? (sketched("gate") ?? VOID_GATE)
-    : (sketched("sword") ?? VOID_SWORD);
+  slot === "entrance" ? VOID_GATE : VOID_SWORD;
 /** A Goldmend's. */
 export const goldScene = (slot: Slot): MythicScene<GoldTone> =>
-  slot === "entrance"
-    ? (sketched("jar") ?? MOON_JAR)
-    : (sketched("plate") ?? MENDED_PLATE);
+  slot === "entrance" ? MOON_JAR : MENDED_PLATE;
 
 /** What a Mythical plays as it arrives and as it wins. */
 export function mythicScene(

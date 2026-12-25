@@ -11,7 +11,8 @@ import {
  * victory (owner, 22 Dec 2026): a tap on the fighter in the middle plays
  * one, and while it is seen where the left menu or INVITE is, that one fades
  * out (themes/poster/lobby-stage-aside.css). A friend's entrance as they join
- * does the same to INVITE alone. It only fades: every button stays in place,
+ * does the same to INVITE alone. The tabs over the fighter go for a scene that
+ * stands where they are (scene-framing.ts). It only fades: every button stays in place,
  * takes taps and is read out.
  */
 /** The fade out, in ms (lobby-stage-aside.css): done as the effect arrives. */
@@ -57,6 +58,9 @@ export interface StageAside {
   /** A friend at `at` arrives with this entrance: INVITE, in the row beside
    *  them, makes way. The menu stays: you did nothing to send it off. */
   friendArrives(id: string, at: StagePoint, showing?: Showing): void;
+  /** Your fighter plays a scene taller than the room under the Lobby and
+   *  Plaza tabs, for `seconds`: they make way. */
+  tabsGo(seconds: number, clock?: () => number): void;
   /** Bring everything back, and leave it for the rest of this effect. */
   back(): void;
   destroy(): void;
@@ -68,14 +72,23 @@ interface Neighbour {
   el: HTMLElement;
   /** The layer's class while it is away. */
   className: string;
-  /** Where it stands now; undefined when it isn't on the stage. */
-  beside(at: StagePoint): Beside | undefined;
   /** Whether a touch is on it, wherever it stood at the last effect. */
   touched(event: PointerEvent): boolean;
 }
 
+/** One that stands beside the fighter, for a wide scene to reach. */
+interface BesideFighter extends Neighbour {
+  /** Where it stands now; undefined when it isn't on the stage. */
+  beside(at: StagePoint): Beside | undefined;
+}
+/** When an effect is seen where something stands, seconds from its start. */
+interface Span {
+  from: number;
+  to: number;
+}
+
 /** A touch over before it could fade out: going would only be a blink. */
-const isBrief = ({ from, to }: { from: number; to: number }) =>
+const isBrief = ({ from, to }: Span) =>
   Math.round((to - from) * 1000) <= FADE_OUT;
 
 /** How long an effect that starts now still needs the place it takes for its
@@ -91,10 +104,13 @@ function placeNeeded(ms: number, clock: () => number) {
   };
 }
 
-/** One neighbour's comings and goings. */
+const wallClock = () => performance.now();
+
+/** One neighbour's comings and goings. `layer`: carries its class, and hears
+ *  the touches on it. */
 function mountNeighbour(
   layer: HTMLElement,
-  { el, className, beside, touched }: Neighbour,
+  { el, className, touched }: Neighbour,
   lastTap: () => number,
 ) {
   let leaving: ReturnType<typeof setTimeout> | undefined,
@@ -137,17 +153,10 @@ function mountNeighbour(
   addEventListener("resize", back);
 
   return {
-    makeWay(
-      id: string | null | undefined,
-      at: StagePoint,
-      { held, clock = () => performance.now() }: Showing = {},
-    ) {
+    /** It goes while something is seen where it stands. */
+    leave(past: Span, clock = wallClock) {
       // Someone going through it by keyboard keeps it.
-      if (el.querySelector(":focus-visible")) return;
-      const place = beside(at),
-        past =
-          place && (held ? heldPast(id, place, held) : spreadPast(id, place));
-      if (!past || isBrief(past)) return;
+      if (isBrief(past) || el.querySelector(":focus-visible")) return;
       clearTimeout(leaving);
       clearTimeout(returning);
       started = performance.now();
@@ -167,8 +176,30 @@ function mountNeighbour(
   };
 }
 
+/** The same for one beside the fighter: it goes when a scene reaches it. */
+function mountBeside(
+  layer: HTMLElement,
+  neighbour: BesideFighter,
+  lastTap: () => number,
+) {
+  const one = mountNeighbour(layer, neighbour, lastTap);
+  return {
+    ...one,
+    makeWay(
+      id: string | null | undefined,
+      at: StagePoint,
+      { held, clock }: Showing = {},
+    ) {
+      const place = neighbour.beside(at),
+        past =
+          place && (held ? heldPast(id, place, held) : spreadPast(id, place));
+      if (past) one.leave(past, clock);
+    },
+  };
+}
+
 /** The left menu, up to its slanted edge at the fighter's height. */
-function leftMenu(layer: HTMLElement): Neighbour {
+function leftMenu(layer: HTMLElement): BesideFighter {
   // Spans the slanted edge: its right side where the edge meets the top of
   // the screen, its left side where it meets the bottom.
   const edge = layer.querySelector<HTMLElement>(".lobby-menu-edge")!;
@@ -197,7 +228,7 @@ function leftMenu(layer: HTMLElement): Neighbour {
  * plus and its word are what a scene must not cover: a glow on the floor
  * under them, or the empty rim of its round button, is no reason to go.
  */
-function inviteSeat(layer: HTMLElement): Neighbour {
+function inviteSeat(layer: HTMLElement): BesideFighter {
   const el = layer.querySelector<HTMLElement>("#lobby-invite")!;
   return {
     el,
@@ -220,17 +251,29 @@ function inviteSeat(layer: HTMLElement): Neighbour {
   };
 }
 
-export function mountStageAside(layer: HTMLElement): StageAside {
+/** `tabs`: the switch between the Lobby and the Plaza, over the fighter. */
+export function mountStageAside(
+  layer: HTMLElement,
+  tabs?: HTMLElement | null,
+): StageAside {
   let lastTap = 0;
-  const mount = (neighbour: Neighbour) =>
-    mountNeighbour(layer, neighbour, () => lastTap);
-  const invite = mount(inviteSeat(layer)),
-    all = [mount(leftMenu(layer)), invite];
+  const tapped = () => lastTap,
+    invite = mountBeside(layer, inviteSeat(layer), tapped),
+    beside = [mountBeside(layer, leftMenu(layer), tapped), invite],
+    over =
+      tabs &&
+      mountNeighbour(
+        tabs,
+        { el: tabs, className: "is-tabs-aside", touched: () => true },
+        tapped,
+      ),
+    all = over ? [...beside, over] : beside;
   return {
     tapped: () => void (lastTap = performance.now()),
     makeWay: (id, at, showing) =>
-      all.forEach((one) => one.makeWay(id, at, showing)),
+      beside.forEach((one) => one.makeWay(id, at, showing)),
     friendArrives: invite.makeWay,
+    tabsGo: (seconds, clock) => over?.leave({ from: 0, to: seconds }, clock),
     back: () => all.forEach((one) => one.back()),
     destroy: () => all.forEach((one) => one.destroy()),
   };

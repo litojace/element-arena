@@ -1,6 +1,6 @@
 /**
  * The Mythicals' scenes the owner picks from, filmed frame by frame in a real
- * 2v2: FILMS="<name>=<skin>:<entrance|victory>:<today|a|b>;…",
+ * 2v2: FILMS="<name>=<skin>:<entrance|victory>;…",
  * each into OUT/<name>/ (frames/, places.json; clip.py's own form).
  * COURT, SECONDS, AT, HUD=1 (stage.ts).
  */
@@ -18,12 +18,9 @@ const AT = (process.env.AT ?? "470,330").split(",").map(Number);
 
 for (const film of (process.env.FILMS ?? "").split(";").filter(Boolean)) {
   const [name, what] = film.split("="),
-    [skin, slot, picked] = what.split(":");
+    [skin, slot] = what.split(":");
   test(`film ${name}`, async ({ browser }) => {
     const page = await openMatch(browser);
-    await page.evaluate((picked) => {
-      if (picked !== "today") (window as any).__mythicSketch = picked;
-    }, picked);
     await seat(
       page,
       [

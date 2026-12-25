@@ -1,5 +1,5 @@
-import { hash, lerpColor, mix } from "../../fx-timing";
-import { aboveFloor, faded } from "../../signature/pens";
+import { hash, lerpColor, mix } from "../fx-timing";
+import { aboveFloor, faded } from "../signature/pens";
 import {
   contactShadow,
   limb,
@@ -8,11 +8,11 @@ import {
   type G,
   type Pt,
   type Stage,
-} from "../../signature/shapes";
-import type { VoidTone } from "../void-tone";
+} from "../signature/shapes";
+import type { VoidTone } from "./void-tone";
 
-/** What the two directions of each Void Knight scene are built with
- *  (sketches: one of the two is finished once the owner has picked). */
+/** What the Void Knights' scenes are built of: black stone and black steel,
+ *  lit from the upper left, with runes cut in them. */
 export const STONE = {
   ink: 0x0b0a12,
   base: 0x3f3d54,
@@ -147,118 +147,6 @@ export function rune(i: number, u: number, v: number, k = 1): Uv[] {
     ],
   ];
   return shapes[i % shapes.length].map(([a, b]) => [u + a * k, v + b * k]);
-}
-
-export interface Pillar {
-  x: number;
-  /** Its foot: further back on the floor is higher up the screen. */
-  y: number;
-  h: number;
-  w: number;
-  lean?: number;
-  /** Its head is broken off, not a capital. */
-  broken?: boolean;
-}
-/** A square pillar of black stone, `up` of the way out of the floor, its
- *  runes `on` alight. */
-export function pillar(
-  under: G,
-  s: Stage,
-  p: Pillar,
-  up: number,
-  on: number,
-  tone: VoidTone,
-  plain: boolean,
-) {
-  if (up <= 0) return;
-  contactShadow(under, s, { x: p.x, y: p.y + 1, w: p.w * 1.7 }, up);
-  const g = aboveFloor(under, s.at({ x: 0, y: p.y + 2 }).y),
-    at = standing(s, { x: p.x, y: p.y + (1 - up) * (p.h + 6) }, p.lean ?? 0),
-    w = p.w / 2,
-    line = 1.6 * s.u,
-    jag = 3 + 5 * hash(p.x),
-    top: Uv[] = p.broken
-      ? [
-          [-w, p.h - jag],
-          [-w * 0.5, p.h],
-          [-w * 0.1, p.h - jag * 1.3],
-          [w * 0.35, p.h - 2],
-          [w, p.h - jag * 1.7],
-        ]
-      : [
-          [-w, p.h],
-          [w, p.h],
-        ],
-    at2 = (l: Uv[]) => placed(at, l);
-  solidShape(g, at2([[-w, 0], ...top, [w, 0]]), STONE.base, STONE.ink, line);
-  g.fillStyle(STONE.lit).fillPoints(
-    at2([
-      [-w + 0.8, 1],
-      [-w + 0.8, top[0][1] - 1],
-      [-w * 0.55, p.h - (p.broken ? 2.4 : 1)],
-      [-w * 0.55, 1],
-    ]),
-    true,
-  );
-  g.fillStyle(STONE.shade).fillPoints(
-    at2([
-      [w * 0.45, 1],
-      [w * 0.45, p.h - (p.broken ? jag : 1)],
-      [w - 0.8, top[top.length - 1][1] - 1],
-      [w - 0.8, 1],
-    ]),
-    true,
-  );
-  // Its base, and a capital where it still has one.
-  for (const [v, tall] of p.broken
-    ? [[0, 6]]
-    : [
-        [0, 6],
-        [p.h - 1, 7],
-      ]) {
-    const e = w * 1.32;
-    solidShape(
-      g,
-      at2([
-        [-e, v],
-        [-e, v + tall],
-        [e, v + tall],
-        [e, v],
-      ]),
-      STONE.base,
-      STONE.ink,
-      line,
-    );
-    g.fillStyle(STONE.lit).fillPoints(
-      at2([
-        [-e + 0.7, v + tall - 0.6],
-        [e - 0.7, v + tall - 0.6],
-        [e - 0.7, v + tall - 2.2],
-        [-e + 0.7, v + tall - 2.2],
-      ]),
-      true,
-    );
-  }
-  if (!plain)
-    for (let v = 18; v < p.h - 9; v += 17)
-      g.lineStyle(1 * s.u, STONE.ink, 0.7).strokePoints(
-        at2([
-          [-w, v],
-          [w, v - 0.6],
-        ]),
-      );
-  const n = Math.max(1, Math.floor((p.h - 16) / 17));
-  runes(
-    g,
-    s,
-    at,
-    Array.from({ length: n }, (_, i) =>
-      rune(i + Math.round(Math.abs(p.x)), 0, 14 + i * 17, 0.86),
-    ),
-    on,
-    tone,
-    0.8,
-  );
 }
 
 /** A loose block, turned by `a`: a lit top left, a shaded foot. */

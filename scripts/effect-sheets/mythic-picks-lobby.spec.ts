@@ -24,15 +24,12 @@ test.use({
 
 for (const film of (process.env.FILMS ?? "").split(";").filter(Boolean)) {
   const [name, what] = film.split("="),
-    [skin, slot, picked] = what.split(":"),
+    [skin, slot] = what.split(":"),
     champ = skin.split("-")[0];
   test(`film ${name}`, async ({ page }) => {
     await page.addInitScript(
-      ([c, picked]) => {
-        (window as any).__savedFighter = c;
-        if (picked !== "today") (window as any).__mythicSketch = picked;
-      },
-      [champ, picked],
+      (c) => ((window as any).__savedFighter = c),
+      champ,
     );
     await shopServer(page, {
       looks: { [champ]: { skin, stage: 3 } },

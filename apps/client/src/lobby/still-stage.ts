@@ -12,6 +12,13 @@ import {
   STILL_PIECE_S,
   type PieceSlot,
 } from "../skins/still-piece";
+import { ownScene } from "../skins/own-scene";
+import {
+  frameScene,
+  sizeStill,
+  WHOLE,
+  type SceneFraming,
+} from "./scene-framing";
 import type { StagePoint } from "./stage-aside";
 
 /**
@@ -28,10 +35,13 @@ export const stageIsStill = () => lowGraphics() || reducedMotion();
 /** The longest a scene still being painted holds up the ones behind it. */
 const PAINT_WAIT_MS = 8000;
 
+/** Called as a scene fades in: where it stands, and how it is shown whole. */
+type Started = (at: StagePoint, framing: SceneFraming) => void;
+
 /** One piece round one fighter, unseen until it plays. */
 interface Scene {
   /** Plays it; settles when it has faded out or is taken off the stage. */
-  play(started: (at: StagePoint) => void): Promise<void>;
+  play(started: Started): Promise<void>;
   remove(): void;
 }
 
@@ -49,18 +59,17 @@ export interface StillStage {
   ): void;
   /**
    * The dressed fighter plays its piece. False when it has none, or the
-   * stage is taken. `started`: called as it fades in, with where it stands.
+   * stage is taken.
    */
-  play(slot: PieceSlot, started: (at: StagePoint) => void): boolean;
+  play(slot: PieceSlot, started: Started): boolean;
   /** Someone in `figure` arrives in this entrance and skin, after whoever is
-   *  before them and once `settled`: the row is still making room for them.
-   *  `started`: as for `play`. */
+   *  before them and once `settled`: the row is still making room for them. */
   arrive(
     figure: HTMLElement,
     champion: CharacterId,
     wears: Omit<PlayedPiece, "slot">,
     settled: Promise<unknown>,
-    started: (at: StagePoint) => void,
+    started: Started,
   ): void;
   /** While a screen covers the stage, the next scene waits for it to go. */
   suspend(covered: boolean): void;
@@ -99,6 +108,7 @@ function mountScene(
   figure: HTMLElement,
   champion: CharacterId,
   piece: PlayedPiece,
+  yours: boolean,
 ): Scene | undefined {
   const scene = stillScene(
     piece,
@@ -134,7 +144,12 @@ function mountScene(
         sleep(PAINT_WAIT_MS),
       ]);
       if (!painted || !sides[0].isConnected) return;
-      started(pointOf(sides[0], champion));
+      for (const svg of sides) svg.style.scale = "";
+      const at = pointOf(sides[0], champion),
+        own = ownScene(piece.slot, piece.skin, piece.id),
+        framing = own ? frameScene(own, at, { yours, camera: false }) : WHOLE;
+      sizeStill(sides, at, framing);
+      started({ ...at, unit: at.unit * framing.size }, framing);
       const { frames, duration } = stillFrames(piece.slot);
       fades = sides.map((svg) => svg.animate(frames, { duration }));
       await Promise.race([sleep(duration), removed]);
@@ -159,7 +174,7 @@ export function mountStillStage(): StillStage {
   /** Settles when the stage can be seen; settled while it can. */
   let shown = Promise.resolve(),
     uncover: (() => void) | undefined;
-  const line = (scene: Scene, started: (at: StagePoint) => void) => {
+  const line = (scene: Scene, started: Started) => {
     waiting++;
     last = last
       .then(() => shown)
@@ -182,7 +197,7 @@ export function mountStillStage(): StillStage {
       if (!still) return;
       for (const slot of ["entrance", "victory"] as const) {
         const piece = { slot, id: look?.[slot], skin };
-        ready[slot] = mountScene(figure, champion, piece);
+        ready[slot] = mountScene(figure, champion, piece, true);
       }
     },
     play(slot, started) {
@@ -192,10 +207,8 @@ export function mountStillStage(): StillStage {
       return true;
     },
     arrive(figure, champion, wears, settled, started) {
-      const scene = mountScene(figure, champion, {
-        slot: "entrance",
-        ...wears,
-      });
+      const piece = { slot: "entrance", ...wears } as const,
+        scene = mountScene(figure, champion, piece, false);
       if (!scene) return;
       arriving.add(scene);
       last = last.then(() => settled).then(() => {});

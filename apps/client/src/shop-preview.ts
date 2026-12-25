@@ -68,8 +68,9 @@ export interface ShopPreviewHandle {
   ): void;
   suspend(value: boolean): void;
   replay(): void;
-  /** Plays one move now (a Lobby tap); false while the rig is not ready. */
-  play(state: AnimationState, ms: number): boolean;
+  /** Plays one move now (a Lobby tap); false while the rig is not ready.
+   *  `sceneSize`: how large a scene of its skin's own is drawn round it. */
+  play(state: AnimationState, ms: number, sceneSize?: number): boolean;
   /**
    * Make these looks' textures ahead, in quiet moments, one look at a time
    * (the Lobby's neighbours on its arrows): showing one later takes no
@@ -1203,10 +1204,11 @@ export function mountShopPreview(
         host.dataset.prepared = "0";
         if (ready && drawn) schedulePrepare();
       },
-      play(state: AnimationState, ms: number) {
+      play(state: AnimationState, ms: number, sceneSize = 1) {
         // Reduced motion: a still fighter (the clock does not run).
         if (!rig || !ready || disposed || paused) return false;
         rig.controller.reset();
+        rig.sceneSize = sceneSize;
         rig.trigger(state, clock, ms);
         dirty = true;
         syncLoop();
