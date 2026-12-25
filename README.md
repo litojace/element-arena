@@ -59,5 +59,12 @@ The owner's picks (25 Dec): Voltkit A, Tidefin B, Glacelle A.
   and a fight.
 - `round-4/`: on the Plaza, walking and in every emote.
 - `round-5/`: Tidefin's áo dài cut again to hang straight, before and after,
-  and walking in a fight. `tidefin-b-final-front-side-back.png` is the costume
-  as it ships: the hat's ribbons fly again and the lotus collar sits lower.
+  and walking in a fight.
+
+## Round 6: as they ship
+
+- `round-6/tidefin-final-front-side-back.png`: the hat's ribbons fly again, the
+  lotus collar sits lower.
+- `round-6/final-courts-every-level.png`: the three on Lantern Yard and
+  Frostbite Lake at High, Medium, Low and Reduce motion.
+- `round-6/final-lobby.png`: in the Lobby.
