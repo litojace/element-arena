@@ -5,7 +5,7 @@
  */
 import { CHARACTERS, type Fighter, type Snapshot } from "@arena/shared";
 import type Phaser from "phaser";
-import type { GemLook } from "../story/stage-gems";
+import { stageGems, type GemLook } from "../story/stage-gems";
 import { counterHeight, counterY, type CounterAt } from "./passive-marks";
 import { hiddenFrom, type Viewer } from "./stealth";
 
@@ -59,15 +59,18 @@ const GEM_LOOKS: Record<
   },
 };
 
+/** What a stage's gems are drawn with (outside the story: the purple gem). */
+const lookOf = (stageId: string | undefined) => GEM_LOOKS[stageGems(stageId)];
+
 /** The gems on the court at `time` ms, bobbing unless motion is reduced. */
 export function drawLyingGems(
   g: Pen,
   gems: NonNullable<Snapshot["gems"]>,
-  look: GemLook,
+  stageId: string | undefined,
   time: number,
   still: boolean,
 ) {
-  const { glow, lying } = GEM_LOOKS[look];
+  const { glow, lying } = lookOf(stageId);
   const bob = still ? 0 : Math.sin(time / 200) * 3;
   for (const { x, y } of gems) {
     g.fillStyle(glow, 0.22).fillCircle(x, y + bob, SIZE.glow);
@@ -85,17 +88,13 @@ export function drawCarriedGems(
   viewer: Viewer,
   p: Fighter,
   at: CounterAt,
-  look: GemLook = "gem",
+  stageId?: string,
 ) {
   if (hiddenFrom(viewer, p)) return;
   const n = Math.min(p.gems ?? 0, MOST);
   const above = counterHeight(CHARACTERS[p.character].passive);
   const y = counterY(at.feetY + above, SIZE.carried, at.echo);
+  const { carried } = lookOf(stageId);
   for (let i = 0; i < n; i++)
-    GEM_LOOKS[look].carried(
-      g,
-      at.x + (i - (n - 1) / 2) * APART,
-      y,
-      SIZE.carried,
-    );
+    carried(g, at.x + (i - (n - 1) / 2) * APART, y, SIZE.carried);
 }

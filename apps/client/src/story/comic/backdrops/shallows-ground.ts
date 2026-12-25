@@ -88,10 +88,12 @@ export const FLOOR = {
   idolTop: floor(24),
 } as const satisfies Record<string, Floor>;
 
-/** The afternoon's sun, off the frame's upper left: a post's shade falls to
- *  the right, a little toward us. */
+/** The afternoon's sun, well off the frame's upper left: wherever a post
+ *  stands, its shade falls to the right, a little toward us. (From a point in
+ *  the frame, whoever stood under it had theirs straight below their feet, as
+ *  if in the air.) */
 export const DAY_SUN: GroundLight = {
-  from: { x: 100, up: EYE_LINE },
+  from: { x: -2000, up: EYE_LINE },
   reach: 0.7,
   dark: 0.45,
 };

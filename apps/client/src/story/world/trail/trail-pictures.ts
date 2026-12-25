@@ -116,9 +116,9 @@ export async function loadTrailPictures(
 export async function trailPicturesReady(
   view: HTMLElement,
   chapter: string,
-  looks: readonly boolean[],
+  turned: boolean,
 ): Promise<void> {
-  await Promise.all(looks.map((turned) => loadTrailPictures(chapter, turned)));
+  await loadTrailPictures(chapter, turned);
   const shown = view.querySelectorAll<HTMLImageElement>(".wt-layer > img");
   await Promise.allSettled(Array.from(shown, (img) => pictureReady(img)));
 }

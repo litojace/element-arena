@@ -8,10 +8,12 @@
  * A draft until chapter 3 ships (types.ts: a row an app already draws
  * changes only under a new id).
  *
- * Still to come, each with the change that makes the prize: the Keeper's
- * title, the Inkwell frame (12 stars), the comic stickers (6) and the
- * knockout finish (24).
+ * Still to come, with the change that makes it: the knockout finish (24
+ * stars).
  */
+import { STORY_FRAMES } from "../../journey.js";
+import { stickerPackOf } from "../../stickers.js";
+import { KEEPER_TITLES } from "../keeper-titles.js";
 import type { StoryChapter, StoryReward } from "../types.js";
 
 /** The story content that first carries chapter 3 (releases.ts). */
@@ -19,7 +21,12 @@ const SINCE = 3;
 /** A trail stage's first clear (05-rewards.md). */
 const STAGE: StoryReward = { coins: 50, xp: 100, shards: 2 };
 /** The Keeper (T8). */
-const KEEPER: StoryReward = { coins: 150, xp: 200, shards: 8 };
+const KEEPER: StoryReward = {
+  coins: 150,
+  xp: 200,
+  shards: 8,
+  titles: [{ id: KEEPER_TITLES.c3.title, since: SINCE }],
+};
 
 export const CHAPTER_3: StoryChapter = {
   id: "c3",
@@ -257,8 +264,21 @@ export const CHAPTER_3: StoryChapter = {
     },
   ],
   chests: [
-    { stars: 6, reward: { coins: 60 } },
-    { stars: 12, reward: { coins: 100 } },
+    // The chapter's comic stickers (stickers.ts), on a plain first pass.
+    {
+      stars: 6,
+      reward: {
+        coins: 60,
+        items: [{ id: stickerPackOf("c3").item, since: SINCE }],
+      },
+    },
+    {
+      stars: 12,
+      reward: {
+        coins: 100,
+        items: [{ id: STORY_FRAMES.c3.id, since: SINCE }],
+      },
+    },
     { stars: 18, reward: { coins: 140, shards: 10 } },
     { stars: 24, reward: { coins: 200 } },
   ],

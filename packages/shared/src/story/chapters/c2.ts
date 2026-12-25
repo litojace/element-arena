@@ -8,10 +8,12 @@
  * A draft until chapter 2 ships (types.ts: a row an app already draws
  * changes only under a new id).
  *
- * Still to come, each with the change that makes the prize: the Keeper's
- * title, the Pearlwater frame (12 stars), the comic stickers (6) and the
- * knockout finish (24).
+ * Still to come, with the change that makes it: the knockout finish (24
+ * stars).
  */
+import { STORY_FRAMES } from "../../journey.js";
+import { stickerPackOf } from "../../stickers.js";
+import { KEEPER_TITLES } from "../keeper-titles.js";
 import type { StoryChapter, StoryReward } from "../types.js";
 import { inEncore } from "./in-encore.js";
 
@@ -20,7 +22,12 @@ const SINCE = 2;
 /** A trail stage's first clear (05-rewards.md). */
 const STAGE: StoryReward = { coins: 50, xp: 100, shards: 2 };
 /** The Keeper (T8). */
-const KEEPER: StoryReward = { coins: 150, xp: 200, shards: 8 };
+const KEEPER: StoryReward = {
+  coins: 150,
+  xp: 200,
+  shards: 8,
+  titles: [{ id: KEEPER_TITLES.c2.title, since: SINCE }],
+};
 
 export const CHAPTER_2: StoryChapter = {
   id: "c2",
@@ -164,28 +171,8 @@ export const CHAPTER_2: StoryChapter = {
       firstClear: KEEPER,
       since: SINCE,
     },
-    {
-      id: "c2-s1",
-      trail: "side",
-      follows: "c2-t4",
-      kind: "teams",
-      place: { court: "tide-pools" },
-      foes: inEncore(0.75, [
-        { champion: "terradon", level: "normal", echo: true },
-        { champion: "wombolder", level: "normal", echo: true },
-      ]),
-      allies: ["mossloth"],
-      rounds: 2,
-      goals: [
-        { kind: "clear" },
-        { kind: "ally-no-down", allies: ["mossloth"] },
-        { kind: "team-ultimates-in-round" },
-      ],
-      after: ["c2-t4"],
-      encore: "hard",
-      firstClear: STAGE,
-      since: SINCE,
-    },
+    // S2 before S1: a side stage's number on screen is its place here, and
+    // the trail passes S2 first (catalog.ts, sidesOutOfOrder).
     {
       id: "c2-s2",
       trail: "side",
@@ -211,10 +198,45 @@ export const CHAPTER_2: StoryChapter = {
       firstClear: STAGE,
       since: SINCE,
     },
+    {
+      id: "c2-s1",
+      trail: "side",
+      follows: "c2-t4",
+      kind: "teams",
+      place: { court: "tide-pools" },
+      foes: inEncore(0.75, [
+        { champion: "terradon", level: "normal", echo: true },
+        { champion: "wombolder", level: "normal", echo: true },
+      ]),
+      allies: ["mossloth"],
+      rounds: 2,
+      goals: [
+        { kind: "clear" },
+        { kind: "ally-no-down", allies: ["mossloth"] },
+        { kind: "team-ultimates-in-round" },
+      ],
+      after: ["c2-t4"],
+      encore: "hard",
+      firstClear: STAGE,
+      since: SINCE,
+    },
   ],
   chests: [
-    { stars: 6, reward: { coins: 60 } },
-    { stars: 12, reward: { coins: 100 } },
+    // The chapter's comic stickers (stickers.ts), on a plain first pass.
+    {
+      stars: 6,
+      reward: {
+        coins: 60,
+        items: [{ id: stickerPackOf("c2").item, since: SINCE }],
+      },
+    },
+    {
+      stars: 12,
+      reward: {
+        coins: 100,
+        items: [{ id: STORY_FRAMES.c2.id, since: SINCE }],
+      },
+    },
     { stars: 18, reward: { coins: 140, shards: 10 } },
     { stars: 24, reward: { coins: 200 } },
   ],

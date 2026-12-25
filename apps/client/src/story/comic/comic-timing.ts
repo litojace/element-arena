@@ -151,6 +151,23 @@ export function shadeLeft(aloft: number, alpha: number, hop = 0) {
   };
 }
 
+/** How soon the shadow in a Keeper's own drawing is gone as it leaves the
+ *  ground, ms. */
+const OFF_GROUND_MS = 130;
+
+/**
+ * How much there is at `ms` of the shadow a Keeper's own drawing has under
+ * it. One without a shadow where it ends (in the water) has it only while it
+ * still stands where it `begins`: on its way over ice and through the air it
+ * would hang there, level with its feet (Tidelotl, 25 Dec).
+ */
+export function ownShadeAt(a: ComicActor, ms: number) {
+  if (!a.noShadow) return 1;
+  const leaves = a.begins && a.legs?.[0]?.at;
+  if (leaves === undefined) return 0;
+  return Math.min(1, Math.max(0, 1 - (ms - leaves) / OFF_GROUND_MS));
+}
+
 /** Where a live actor is `ms` into its panel. */
 export interface ActorFrame {
   /** The move it plays from its pose flags now (idle, wave, victory, walk). */
@@ -162,6 +179,8 @@ export interface ActorFrame {
   dy: number;
   /** How high off the ground it is on its way, in percent of the panel. */
   aloft: number;
+  /** How much there is of its own drawing's shadow (ownShadeAt). */
+  ownShade: number;
   alpha: number;
   facing: Facing;
   /** Walking speed (rig units a second): the rig's walk cycle while > 0. */
@@ -399,6 +418,7 @@ export function actorFrame(
     dx: 0,
     dy: 0,
     aloft: a.floats ?? 0,
+    ownShade: ownShadeAt(a, still ? Infinity : ms),
     alpha: alphaAt(a, ms),
     facing: facingAt(a, ms),
     speed: 0,

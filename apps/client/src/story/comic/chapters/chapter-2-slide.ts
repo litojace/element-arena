@@ -136,7 +136,10 @@ export const CHAPTER_2_SLIDE = chapter2("slide", { after: "c2-t3" }, [
           {
             ...FLURRY,
             moods: [{ at: 650, mood: "happy" }],
-            holds: [{ at: 650, pose: "victory" }],
+            holds: [
+              { at: 650, pose: "victory" },
+              { at: 3650, pose: "idle" },
+            ],
           },
           GLACELLE,
         ],
@@ -200,10 +203,11 @@ const IN_THE_QUEUE: ComicActor[] = [
     spot: { x: 22, bottom: ROW.wreck, height: 33 },
   },
 ];
-/** In front of its slide, arms out: nobody past. */
+/** In front of its slide, on its feet: nobody past. (Its victory's end is a
+ *  dancer's pose, up in the air.) */
 const NOBODY_PAST: ComicActor = {
   who: "glacelle",
-  pose: "victory",
+  pose: "idle",
   facing: "left",
   mood: "focus",
   spot: { x: 60, bottom: ROW.wreck, height: 40 },
@@ -258,12 +262,11 @@ export const CHAPTER_2_RULES = chapter2("rules", { before: "c2-t4" }, [
             ...PUDDLE,
             holds: [
               { at: 300, pose: "wave" },
-              { at: 2300, pose: "idle" },
+              { at: 2400, pose: "idle" },
             ],
           },
           {
             ...NOBODY_PAST,
-            holds: [{ at: 2500, pose: "idle" }],
             moods: [{ at: 2500, mood: "normal" }],
             beats: [{ at: 2600, pose: "blink" }],
           },
@@ -330,7 +333,10 @@ export const CHAPTER_2_RULES = chapter2("rules", { before: "c2-t4" }, [
             who: "puddle",
             pose: "idle",
             facing: "left",
-            holds: [{ at: 2100, pose: "wave" }],
+            holds: [
+              { at: 2100, pose: "wave" },
+              { at: 4200, pose: "idle" },
+            ],
             spot: { x: 44, bottom: ROW.wreck, height: 23 },
           },
           {

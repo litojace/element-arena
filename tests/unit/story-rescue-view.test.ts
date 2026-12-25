@@ -4,6 +4,7 @@
 // lost go, your pips stand in the middle, and Tidelotl left on the sand is
 // sad, never dizzy with its weak point open.
 import { beforeEach, describe, expect, it } from "vitest";
+import { PlateSides } from "../../apps/client/src/battle/plate-sides";
 import { raidHudView, resetRaidHud } from "../../apps/client/src/raid-hud";
 import { resetHealthTrails } from "../../apps/client/src/raid-health-trail";
 import { setLocale } from "../../apps/client/src/i18n";
@@ -151,6 +152,17 @@ describe("a sealed friend's name", () => {
   it("waits while the other friend's bubble is beside it", () => {
     expect(shows(spots[1].x, spots[1].y, 2, spots[1].x - 40)).toBe(0);
     expect(shows(spots[1].x, spots[1].y, 2, spots[0].x)).toBe(1);
+  });
+
+  it("shows on screen as much as the phase asks, over the head", () => {
+    const { a, seal } = phase();
+    const drawn = () => new PlateSides().inPhase(a.snapshot(), "p1", 0, DRAWN);
+    expect(drawn()).toEqual({ below: false, shown: 1 });
+    seal(1200, 180);
+    a.time += 0.1;
+    expect(drawn().shown).toBeCloseTo(0.5, 1);
+    a.time += 0.2;
+    expect(drawn()).toEqual({ below: false, shown: 0 });
   });
 
   it("is always there for a friend who isn't sealed", () => {
