@@ -21,6 +21,17 @@ function fitNames(words: HTMLElement) {
   }
 }
 
+/** The rewards close up when one of them is wider than the room it gets. */
+function fitRewards(words: HTMLElement) {
+  const row = words.querySelector<HTMLElement>(".rx-rewards");
+  if (!row) return;
+  row.classList.remove("is-close");
+  row.classList.toggle(
+    "is-close",
+    Array.from(row.children).some((el) => el.scrollWidth > el.clientWidth),
+  );
+}
+
 /** The gold button's slant may stand this far past its box. */
 const SLANT = 2;
 /** Long words need the room: first the small buttons give up some of theirs,
@@ -57,6 +68,7 @@ export function fitWords(
       moved = now;
       write(moved);
       fitNames(words);
+      fitRewards(words);
     },
     smaller = () => {
       words.classList.add("is-tight");

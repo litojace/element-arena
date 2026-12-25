@@ -503,7 +503,18 @@
 :root[data-ui="poster"] .rx-words.is-tight .rx-goals li {
   min-height: calc(23 * var(--u));
 }
-/* Still too many: what a chest gave stands on one row with it. */
+/* Still too many: what a chest gave stands on one row with it, and a
+   reward's lines close up under a smaller medal. */
+:root[data-ui="poster"] .rx-words.is-tightest .rx-moments {
+  --medal: 32;
+}
+:root[data-ui="poster"] .rx-words.is-tightest .rx-reward small {
+  margin-top: 0;
+  line-height: 1.1;
+}
+:root[data-ui="poster"] .rx-words.is-tightest .rx-bar {
+  margin-top: calc(2 * var(--u));
+}
 :root[data-ui="poster"] .rx-words.is-tightest .rx-chest {
   display: flex;
 }
@@ -586,6 +597,9 @@
   --icon: 32;
   --word: 32;
   gap: calc(30 * var(--u));
+}
+:root[data-ui="poster"] .rx-rewards.is-close {
+  gap: calc(12 * var(--u));
 }
 :root[data-ui="poster"] .rx-moments ~ .rx-rewards {
   --icon: 26;
