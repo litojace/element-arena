@@ -89,6 +89,23 @@ describe("the star lantern's living flame", () => {
   });
 });
 
+// The scarf's layer is over the near arm in profile (creature-profile.ts):
+// ends drawn there hid the sleeve of the arm that casts.
+it("hangs Voltkit A's scarf ends behind the near arm in profile", () => {
+  previewTailored(LOOK.skin, "a");
+  const FRINGE = "#fff3dc",
+    fringed = (dir: "down" | "left", part: "body" | "scarf") =>
+      creatureSvgRenderer(
+        "voltkit",
+        dir,
+        "normal",
+        LOOK,
+      )(part, CANVAS).includes(FRINGE);
+  expect(fringed("left", "scarf")).toBe(false);
+  expect(fringed("left", "body")).toBe(true);
+  expect(fringed("down", "scarf")).toBe(true);
+});
+
 describe("props in a fight", () => {
   const marks = (svg: string) =>
     svg.match(/<(path|ellipse|circle)\b/g)?.length ?? 0;

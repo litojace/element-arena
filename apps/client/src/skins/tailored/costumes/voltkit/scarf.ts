@@ -72,6 +72,39 @@ const scarfTail = (
     )
   );
 };
+const knotAt = (dir: TailorView["dir"]) => (dir === "left" ? 85 : 83);
+/**
+ * The two ends that hang from the knot, in front and in profile. In profile
+ * they lie on the shirt, behind the near arm.
+ */
+export const scarfEnds = (k: Kit, dir: TailorView["dir"]) => {
+  const x = knotAt(dir);
+  return (
+    scarfTail(
+      k,
+      "t1",
+      `M${x - 4} 127Q${x - 7.6} 138 ${x - 9} 148.4Q${x - 4} 151 ${x + 1.6} 149.4Q${x + 3.4} 138 ${x + 3} 128Z`,
+      [
+        [x - 0.5, 127],
+        [x - 2.4, 138],
+        [x - 3.6, 149],
+      ],
+      5,
+    ) +
+    scarfTail(
+      k,
+      "t2",
+      `M${x - 1} 127Q${x + 4} 135 ${x + 5} 143.6Q${x + 10} 145 ${x + 14.4} 142.4Q${x + 12.6} 133 ${x + 7} 126Z`,
+      [
+        [x + 3, 127],
+        [x + 7.6, 135],
+        [x + 9.8, 143],
+      ],
+      4.6,
+    )
+  );
+};
+/** The fold round the neck, and its knot. */
 export const scarf = (k: Kit, dir: TailorView["dir"]) => {
   const d = dir === "left" ? FOLDED.side : FOLDED.front;
   const on = drape(
@@ -108,36 +141,10 @@ export const scarf = (k: Kit, dir: TailorView["dir"]) => {
         0.6,
       ),
   );
-  if (dir === "up")
-    return (
-      roll +
-      // The rest of it is thrown back over one shoulder.
-      ""
-    );
-  const x = dir === "left" ? 85 : 83;
+  // From behind there is no knot: it is tied in front.
+  if (dir === "up") return roll;
+  const x = knotAt(dir);
   return (
-    scarfTail(
-      k,
-      "t1",
-      `M${x - 4} 127Q${x - 7.6} 138 ${x - 9} 148.4Q${x - 4} 151 ${x + 1.6} 149.4Q${x + 3.4} 138 ${x + 3} 128Z`,
-      [
-        [x - 0.5, 127],
-        [x - 2.4, 138],
-        [x - 3.6, 149],
-      ],
-      5,
-    ) +
-    scarfTail(
-      k,
-      "t2",
-      `M${x - 1} 127Q${x + 4} 135 ${x + 5} 143.6Q${x + 10} 145 ${x + 14.4} 142.4Q${x + 12.6} 133 ${x + 7} 126Z`,
-      [
-        [x + 3, 127],
-        [x + 7.6, 135],
-        [x + 9.8, 143],
-      ],
-      4.6,
-    ) +
     roll +
     k.form(
       `M${x - 6} 124.6Q${x} 121 ${x + 6.6} 124.4Q${x + 8.6} 130 ${x + 5.4} 134Q${x} 136.4 ${x - 5} 133.8Q${x - 8} 130 ${x - 6} 124.6Z`,

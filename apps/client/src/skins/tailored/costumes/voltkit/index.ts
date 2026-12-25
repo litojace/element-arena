@@ -1,7 +1,7 @@
 import { trousers } from "./trousers";
 import { type TailoredCostume, type TailoredLayers } from "../../types";
 import { behindFlap, shirtFront, shirtBack } from "./shirt";
-import { scarf } from "./scarf";
+import { scarf, scarfEnds } from "./scarf";
 import { sleeves } from "./sleeves";
 import { mask } from "./headgear";
 import { OPEN, openPanel } from "./open-shirt";
@@ -34,10 +34,15 @@ export const VOLTKIT_A: TailoredCostume = {
       body:
         dir === "up"
           ? { over: (k) => shirtBack(k) + slung(view)(k) + rodTie(dir) }
-          : { under: slung(view), over: (k) => shirtFront(k, dir === "left") },
+          : {
+              under: slung(view),
+              over: (k) =>
+                shirtFront(k, dir === "left") +
+                (dir === "left" ? scarfEnds(k, dir) : ""),
+            },
       scarf: {
         under: () => (dir === "up" ? "" : rodTie(dir)),
-        over: (k) => scarf(k, dir),
+        over: (k) => (dir === "down" ? scarfEnds(k, dir) : "") + scarf(k, dir),
       },
       head: { over: mask(view) },
     };
