@@ -3,6 +3,7 @@
  * their own beside this one and one line here (docs/story-comics.md).
  */
 import { CHAPTER_1_CUES } from "./chapter-1";
+import { COILWORKS_CUES } from "./coilworks";
 import type { CueSpec } from "./cue";
 import { NOTE_CUES } from "./notes";
 import { SCREEN_CUES } from "./screen";
@@ -14,6 +15,7 @@ export const CUE_FILES = [
   NOTE_CUES,
   VALE_CUES,
   CHAPTER_1_CUES,
+  COILWORKS_CUES,
 ] as const;
 
 const ALL = {
@@ -21,6 +23,7 @@ const ALL = {
   ...NOTE_CUES,
   ...VALE_CUES,
   ...CHAPTER_1_CUES,
+  ...COILWORKS_CUES,
 } satisfies Record<string, CueSpec>;
 
 export type ComicCue = keyof typeof ALL;
