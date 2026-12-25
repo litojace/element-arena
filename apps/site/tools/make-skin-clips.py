@@ -38,17 +38,18 @@ FPS = 60
 # skin's effect in full (the victory's sign, the ultimate after its flash),
 # the Classic look in the ready stance its entrance ends on.
 POSTER_AT = {"victory": 1.0, "ultimate": 0.9, "entrance": 2.6}
+# Shadopus is cloaked at 1.0 s of its victory, and back in full by 1.4 s.
+CHAMPION_POSTER_AT = {("shadopus", "victory"): 1.4}
 # The strip's thumbnail is the figure standing (owner, 4 Dec: a victory's
 # poster can catch it crouched mid-move): the first action's end, where
 # every action settles back into the stance, a few frames before its last.
 THUMB_FROM_END = 6
 
 
-def standing(name: str) -> Image.Image:
-    src = FRAMES / name
-    seg = json.loads((src / "meta.json").read_text())["segments"][0]
-    at = seg["start"] + seg["length"] - THUMB_FROM_END
-    return Image.fromarray(load(src, at, SIZE).astype(np.uint8))
+def poster_frame(name: str, segment: dict) -> int:
+    action = segment["action"]
+    at = CHAMPION_POSTER_AT.get((name.split("-")[0], action), POSTER_AT[action])
+    return min(segment["length"] - 1, round(at * FPS))
 
 
 def load(src: Path, i: int, size: int) -> np.ndarray:
@@ -100,21 +101,26 @@ def make(name: str):
     encode(loop, mp4)
     img = SITE / "img/skins"
     img.mkdir(parents=True, exist_ok=True)
-    at = min(segments[0]["length"] - 1, round(POSTER_AT[segments[0]["action"]] * FPS))
-    still = Image.fromarray(np.clip(loop[at], 0, 255).astype(np.uint8))
+    still = Image.fromarray(np.clip(loop[poster_frame(name, segments[0])], 0, 255).astype(np.uint8))
     still.save(img / f"{name}.webp", "WEBP", quality=80, method=6)
-    thumb(standing(name), img / f"{name}-thumb.webp")
+    thumb(name, img / f"{name}-thumb.webp")
     kb = lambda p: p.stat().st_size // 1024
     print(f"{name}: {length} frames ({length / FPS:.2f} s), {kb(mp4)} KB")
     return mp4.stat().st_size
 
 
-def thumb(still: Image.Image, out: Path):
-    """The strip's thumbnail: the fighter itself, cut closer."""
-    m = round(SIZE * 0.17)
-    still.crop((m, round(m * 0.9), SIZE - m, SIZE - round(m * 1.1))).resize(
-        (THUMB, THUMB), Image.LANCZOS
-    ).save(out, "WEBP", quality=80, method=6)
+def thumb(name: str, out: Path):
+    """The strip's thumbnail: the fighter itself, standing, cut closer. The
+    recorder says where (scripts/site-clips/thumb-cut.ts), so the fighter is
+    one size in the strip whatever its loop's cut."""
+    src = FRAMES / name
+    meta = json.loads((src / "meta.json").read_text())
+    seg, cut = meta["segments"][0], meta["thumb"]
+    still = Image.open(src / f"{seg['start'] + seg['length'] - THUMB_FROM_END:03d}.jpg").convert("RGB")
+    x, y, side = (round(cut[k] * still.width) for k in ("x", "y", "side"))
+    still.crop((x, y, x + side, y + side)).resize((THUMB, THUMB), Image.LANCZOS).save(
+        out, "WEBP", quality=80, method=6
+    )
 
 
 def main():
@@ -123,7 +129,7 @@ def main():
         img = SITE / "img/skins"
         posters = [p for p in sorted(img.glob("*.webp")) if not p.stem.endswith("-thumb")]
         for p in posters:
-            thumb(standing(p.stem), img / f"{p.stem}-thumb.webp")
+            thumb(p.stem, img / f"{p.stem}-thumb.webp")
         print(f"{len(posters)} thumbnails at {THUMB} px")
         return
     if not FRAMES.is_dir():
