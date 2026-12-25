@@ -575,7 +575,12 @@ export const rigEmote = (
   left: number,
   calm?: boolean,
   out?: EmotePose,
-) => gestureWithOtherPaw(emotePose(move, age, left, calm, rig.prop, out), rig);
+) =>
+  gestureWithOtherPaw(
+    move,
+    emotePose(move, age, left, calm, rig.prop, out),
+    rig,
+  );
 
 /** Art units → px from the feet, unmirrored (`s` and `top` as in
  *  `drawPlazaRig`). */

@@ -64,8 +64,9 @@ function play(
       plazaArms(
         of,
         gestureWithOtherPaw(
+          EMOTE_MOVES[key],
           emotePose(EMOTE_MOVES[key], age, seconds - age, false, prop, pose),
-          { low, prop },
+          { id, low, prop },
         ),
       ),
     );
@@ -166,11 +167,49 @@ describe("a 2.0 champion's arms in a Plaza emote", () => {
       play(id, "👋", "down", low).map((f) => f.armR.rotation);
     for (const id of KEEPS_DRY) {
       const highest = -Math.min(...wave(id, UMBRELLA));
-      if (plazaProp(id, plazaDesign(id)))
-        expect(wave(id, UMBRELLA), id).toEqual(wave(id, NOTHING_UP));
       // (Duskveil's other paw is on its lantern's pole.)
-      else if (id !== "duskveil") expect(highest, id).toBeGreaterThan(0.6);
+      if (id === "duskveil" || plazaProp(id, plazaDesign(id)))
+        expect(wave(id, UMBRELLA), id).toEqual(wave(id, NOTHING_UP));
+      else expect(highest, id).toBeGreaterThan(0.6);
     }
+  });
+
+  // Raised as high as the free paw, it went behind Tidefin's lower gill and
+  // lay on its pale tail.
+  it("the other paw waves out beside the head, clear of the tail", () => {
+    const poses = (key: string, low = UMBRELLA, id: CharacterId = "tidefin") =>
+      Array.from({ length: 60 }, (_, i) =>
+        gestureWithOtherPaw(
+          EMOTE_MOVES[key],
+          emotePose(EMOTE_MOVES[key], 0.5 + i * STEP, 1),
+          { id, low },
+        ),
+      );
+    for (const key of ["👋", "❤️"])
+      for (const { armR, tail } of poses(key)) {
+        // About level, where a paw reaches furthest out.
+        expect(-armR, key).toBeGreaterThan(1.4);
+        expect(-armR, key).toBeLessThan(1.9);
+        expect(tail, key).toBeCloseTo(0.35);
+      }
+    // One paw waves: the body leans away from it, whichever it is. Moves for
+    // both paws, or toward a partner, keep their lean.
+    const leans = (key: string, low?: typeof UMBRELLA) =>
+      poses(key, low).map(({ tilt, head, body }) => [tilt, head, body]);
+    for (const key of ["👋", "GG"]) {
+      const free = leans(key, NOTHING_UP).flat();
+      for (const [i, lean] of leans(key).flat().entries())
+        expect(lean, key).toBeCloseTo(-free[i]);
+    }
+    for (const key of ["❤️", "🔥", "💃", "👏", "highfive", "hug", "dance"])
+      expect(leans(key), key).toEqual(leans(key, NOTHING_UP));
+    // A clap swings both paws down each time: the tail stays out of it.
+    for (const { tail } of poses("👏")) expect(tail).toBe(0);
+    // Duskveil's other paw is on its lantern's pole (drawn as its tail).
+    expect(poses("👋", UMBRELLA, "duskveil")).toEqual(poses("👋", NOTHING_UP));
+    // Neither needs the free paw up.
+    for (const key of ["😂", "😎"])
+      expect(poses(key), key).toEqual(poses(key, NOTHING_UP));
   });
 
   it("an umbrella swings no further than that on a walk, from every side", () => {

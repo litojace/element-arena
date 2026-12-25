@@ -17,7 +17,7 @@ import {
   swingLimbs,
   type RaisedArms,
 } from "../champion-redesign/rig-limbs";
-import type { EmotePose } from "./plaza-emote-moves";
+import type { EmoteMove, EmotePose } from "./plaza-emote-moves";
 import type { PlazaView } from "./plaza-view";
 
 export type Arm = "armL" | "armR";
@@ -221,14 +221,42 @@ function meetRestingPaw(redesign: Redesign, arm: ArmPose, up: 1 | -1) {
   arm.scaleY = 1 + (length - 1) * left;
 }
 
+/** The other paw's share of the free paw's raise: out past the cheek, below the
+ *  gills, ears and hair that a full raise ends up behind. */
+const OTHER_PAW_RAISE = 0.65;
+/** By this raise (radians) a paw is up. */
+const UP = 0.4;
+/** A tail lies on the other paw's side: it drops this far (radians) out from
+ *  behind the raised paw, and swishes this share of its own swing there. */
+const TAIL_DROP = 0.35,
+  TAIL_SWISH = 0.3;
+/** Whether the free paw stays up through a move (not so in a clap). */
+const freePawUp = ({ keys }: EmoteMove) =>
+  keys.every(({ armL = 0 }) => armL >= UP);
+/** Whether it is up alone (a wave, a fist pump): the body leans away from it. */
+const freePawAlone = (move: EmoteMove) =>
+  freePawUp(move) && move.keys.every(({ armR = 0 }) => armR > -UP);
+
 /** An emote's big gestures are the free paw's (armL, plaza-emote-moves.ts).
  *  Where that one holds something up, the other paw makes them, as in battle,
- *  unless it has a prop of its own to hold. */
+ *  unless it holds something too; the body then leans the other way. */
 export function gestureWithOtherPaw(
+  move: EmoteMove,
   pose: EmotePose,
-  { low, prop }: { low: LowArms; prop?: object },
+  { id, low, prop }: { id: CharacterId; low: LowArms; prop?: object },
 ) {
-  if (low.armL && !prop) pose.armR = -Math.max(pose.armL, -pose.armR);
+  if (!low.armL || prop || PLAZA_LIMBS[id]?.held) return pose;
+  const raise = Math.max(pose.armL, -pose.armR);
+  pose.armR = -raise;
+  if (!freePawUp(move)) return pose;
+  // (It eases in and out with the move.)
+  const up = Math.min(1, Math.max(0, pose.armL / UP)),
+    mix = (own: number, taken: number) => own + (taken - own) * up;
+  pose.armR = -mix(raise, raise * OTHER_PAW_RAISE);
+  pose.tail = mix(pose.tail, TAIL_DROP + pose.tail * TAIL_SWISH);
+  if (freePawAlone(move))
+    for (const lean of ["tilt", "head", "body"] as const)
+      pose[lean] = mix(pose[lean], -pose[lean]);
   return pose;
 }
 
