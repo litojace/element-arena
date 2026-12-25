@@ -102,6 +102,7 @@ import {
   plazaRig,
   plazaRigsRunning,
   plazaRigsWait,
+  poseOffGround,
   rigEmote,
 } from "./plaza-rig";
 import {
@@ -4435,16 +4436,34 @@ export function openPlaza(options: PlazaScreenOptions) {
     photo: boolean,
   ) {
     const s = PLAZA_SPRITE_PX;
-    // Its shadow and your ring, on the champion's ground point and
-    // footprint, where its Aura lies (plaza-ground-marks.ts).
-    drawGroundMarks(g, b, { me: !!b.me && !photo, buff: b.buff, time });
-    const sp = spriteOf(b);
-    if (!sp) return;
-    const move = rigMove(b);
+    const sp = spriteOf(b),
+      move = sp && rigMove(b);
     b.rigged = !!move;
     b.turned = !!move?.turned;
-    const { bob, rot, sq } = bodyPose(b, time);
+    const { bob, hop, rot, sq } = bodyPose(b, time),
+      shown = shownFace(b);
     b.bob = bob;
+    // A pair steps toward each other (drawn only: where they stand doesn't
+    // change), so a hug reaches and a high five meets. All that lies on or
+    // round the body goes along: its shadow, your ring, what it wears.
+    const step = move ? move.step * b.face : 0,
+      stepped = (draw: () => void) => {
+        g.save();
+        g.translate(step, 0);
+        draw();
+        g.restore();
+      };
+    // Its shadow and your ring, on the champion's ground point and
+    // footprint, where its Aura lies (plaza-ground-marks.ts).
+    stepped(() =>
+      drawGroundMarks(
+        g,
+        b,
+        { me: !!b.me && !photo, buff: b.buff, time },
+        move ? poseOffGround(move.pose, shown) : { aside: 0, hop },
+      ),
+    );
+    if (!sp) return;
     const gait = move ? null : gaitMove(b, time, rot, sq);
     b.gait = !!gait;
     // The view this frame really shows (effects follow it, not the turn).
@@ -4453,30 +4472,28 @@ export function openPlaza(options: PlazaScreenOptions) {
     // motif, a skin's own effects, entrances and victories behind, their
     // near half in front (plaza-cosmetics.ts).
     const worn = { now: time * 1000, reduced, low, full: fullFx.has(b) };
-    drawWornBehind(g, b, worn);
+    stepped(() => drawWornBehind(g, b, worn));
     for (const tr of b.trail) {
       g.globalAlpha = 0.32 * (1 - tr.t / 0.3);
       drawSprite(g, sp, tr.x, tr.y - tr.z, s, b.face, 0, 0);
     }
     g.globalAlpha = 1;
     // The body itself, kept for whatever draws it again this frame (the
-    // runway's night relight). A pair steps toward each other (drawn only:
-    // where they stand doesn't change), so a hug reaches and a high five
-    // meets.
+    // runway's night relight).
     b.look = {
       time,
       sprite: sp,
       rig: move
         ? { rig: b.rig as PlazaRig, pose: move.pose }
         : gait && { rig: gait.rig, pose: gait.pose },
-      x: b.x + (move ? move.step * b.face : 0),
+      x: b.x + step,
       feet: b.y - b.z - bob,
-      face: shownFace(b),
+      face: shown,
       rot,
       sq,
     };
     drawFigure(g, b.look);
-    drawWornFront(g, b, worn);
+    stepped(() => drawWornFront(g, b, worn));
     // Bots (the pitch bots and the townsfolk) wear a quieter, italic name
     // tag, so nobody mistakes them for players.
     g.font = b.bot
@@ -4546,11 +4563,12 @@ export function openPlaza(options: PlazaScreenOptions) {
     const walkBob = Math.abs(Math.sin(time * 12 + b.breathPh)) * 4,
       idleBob = Math.sin(time * 2.4 + b.breathPh) * 1.2;
     let bob = (idleBob + (walkBob - idleBob) * b.wWalk) * b.wGround,
+      hop = 0,
       rot = 0,
       sq = 0;
     // (A body on its rig moves its own limbs: rigMove.)
     if (b.dance > 0 && !b.rigged) {
-      bob = Math.abs(Math.sin(time * 9)) * 10;
+      bob = hop = Math.abs(Math.sin(time * 9)) * 10;
       rot = Math.sin(time * 9) * 0.14;
       sq = Math.sin(time * 18) * 0.06;
     }
@@ -4562,9 +4580,12 @@ export function openPlaza(options: PlazaScreenOptions) {
         k = Math.min(1, u / 0.25, (b.pairT as number) / 0.25);
       rot = b.face * (b.pairKind === "hug" ? 0.16 : 0.24) * k;
       if (b.pairKind === "hug") sq = -0.04 * k + Math.sin(time * 5) * 0.02;
-      else bob += Math.max(0, Math.sin(Math.min(1, u / 0.6) * Math.PI)) * 10;
+      else {
+        hop = Math.max(0, Math.sin(Math.min(1, u / 0.6) * Math.PI)) * 10;
+        bob += hop;
+      }
     }
-    return { bob, rot, sq };
+    return { bob, hop, rot, sq };
   }
   /**
    * The emote move a body plays on its rig this frame, or null to draw its

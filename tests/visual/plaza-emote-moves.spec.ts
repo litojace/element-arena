@@ -141,13 +141,8 @@ test("emotes move the fighter's limbs, and the rig at rest is the sprite", async
   expect(errors).toEqual([]);
 });
 
-test("pair emotes: the two step in and reach for each other", async ({
-  page,
-}, info) => {
-  test.setTimeout(120_000);
-  await page.setViewportSize(PHONE);
-  const errors = await openPlaza(page);
-  await ready(page);
+/** Rin, another player, a little to your right. */
+async function meetRin(page: Page) {
   await page.evaluate(() => {
     const w = window as any,
       me = w.__plazaWorld.bodyOf("local");
@@ -170,6 +165,16 @@ test("pair emotes: the two step in and reach for each other", async ({
       ),
     )
     .toBe(true);
+}
+
+test("pair emotes: the two step in and reach for each other", async ({
+  page,
+}, info) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize(PHONE);
+  const errors = await openPlaza(page);
+  await ready(page);
+  await meetRin(page);
   // Rin's parts are painted at their first emote. A pair emote lasts two
   // seconds, less than that takes on a busy machine: painted before it.
   await page.evaluate(() => {
@@ -575,7 +580,6 @@ test("a high five brings a pair as near as their drawn paws reach", async ({
           g.scale(k, k);
           const only = {
             ...rig,
-            shadow: { ...rig.shadow, rx: 0, ry: 0 },
             parts: rig.parts.filter((part: any) => part.arm === arm),
           };
           const pose = rigEmote(rig, move, move.clapAt, 2 - move.clapAt);
@@ -595,5 +599,99 @@ test("a high five brings a pair as near as their drawn paws reach", async ({
       );
     await expect.poll(apart, { timeout: 60_000 }).toBe("touching");
   }
+  expect(errors).toEqual([]);
+});
+
+test("one shadow through every emote, always under the body", async ({
+  page,
+}) => {
+  test.setTimeout(240_000);
+  await page.setViewportSize(PHONE);
+  // Every shadow the Plaza draws, where it lands (canvas px).
+  await page.addInitScript(() => {
+    const w = window as any,
+      draw = CanvasRenderingContext2D.prototype.ellipse;
+    w.__marks = [];
+    CanvasRenderingContext2D.prototype.ellipse = function (
+      ...a: Parameters<typeof draw>
+    ) {
+      const m = this.getTransform(),
+        mark = {
+          x: m.a * a[0] + m.c * a[1] + m.e,
+          y: m.b * a[0] + m.d * a[1] + m.f,
+        };
+      // (The Plaza's own is soft; a picture's was a flat dark one.)
+      if (
+        this.fillStyle instanceof CanvasGradient ||
+        /^rgba\((0, 0, 0|6, 13, 36), /.test(this.fillStyle as string)
+      )
+        w.__marks.push(mark);
+      return draw.apply(this, a);
+    };
+  });
+  const errors = await openPlaza(page);
+  await meetRin(page);
+  const play = (kind: string, pair: boolean) =>
+    page.evaluate(
+      async ([kind, pair]) => {
+        const w = window as any,
+          p = w.__plaza,
+          b = p.P,
+          rin = [...p.others.values()].find((o: any) => o.name === "Rin"),
+          frame = () => new Promise(requestAnimationFrame);
+        for (const o of pair ? [b, rin] : [b])
+          if (pair) p.startPair(o, kind);
+          else p.showEmote(o, kind);
+        await frame();
+        await frame();
+        if (!p.rigged(b)) return "not drawn yet";
+        const wrong = new Set<string>();
+        let frames = 0,
+          far = 0;
+        while (b.emoteT > 0 || b.pairT > 0) {
+          w.__marks = [];
+          await frame();
+          frames++;
+          const step = b.look.x - b.x,
+            canvas = document.querySelector<HTMLCanvasElement>("#pz-cv")!,
+            box = canvas.getBoundingClientRect(),
+            spot = p.worldClient(b.x, b.y),
+            // The camera's zoom, then the canvas's pixels.
+            zoom = p.worldClient(b.x + 1, b.y).x - spot.x,
+            px = canvas.width / box.width,
+            shadows = w.__marks
+              .map(({ x, y }: any) => [
+                (x / px + box.left - spot.x) / zoom,
+                (y / px + box.top - spot.y) / zoom,
+              ])
+              // (From where you stand to where the body is, with room.)
+              .filter(
+                ([x, y]: number[]) =>
+                  Math.abs(y) < 14 &&
+                  x > Math.min(0, step) - 14 &&
+                  x < Math.max(0, step) + 14,
+              );
+          far = Math.max(far, Math.abs(step));
+          if (shadows.length !== 1) wrong.add(`${shadows.length} shadows`);
+          else if (Math.abs(shadows[0][0] - step) > 8)
+            wrong.add("the shadow is off the body");
+        }
+        if (pair && far < 5) return "no step to the partner";
+        return frames > 3 && !wrong.size ? "one" : [...wrong].join(", ");
+      },
+      [kind, pair] as const,
+    );
+  for (const [kind, pair] of [
+    ["highfive", true],
+    ["hug", true],
+    ["dance", true],
+    ["👋", false],
+    ["🔥", false],
+    ["😂", false],
+  ] as const)
+    // (Asked again when a passer-by's shadow crossed yours.)
+    await expect
+      .poll(() => play(kind, pair), { message: kind, timeout: 60_000 })
+      .toBe("one");
   expect(errors).toEqual([]);
 });

@@ -29,7 +29,6 @@ import {
 import type { Redesign } from "../champion-redesign/registry";
 import {
   creatureSvgRenderer,
-  groundEllipse,
   type CreaturePart,
   type Mood,
   type SkinLook,
@@ -53,7 +52,11 @@ import {
   type Arm,
 } from "./plaza-arms";
 import { isHeldUp } from "../skins/free-paw";
-import { PLAZA_SPRITE_TALL } from "./plaza-cosmetics";
+import {
+  PLAZA_SPRITE_PX,
+  PLAZA_SPRITE_TALL,
+  PLAZA_SPRITE_TOP,
+} from "./plaza-cosmetics";
 import { handOver, load, spriteScale, spritesFlatOnly } from "./plaza-sprite";
 import type { PlazaView } from "./plaza-view";
 
@@ -112,8 +115,6 @@ export interface PlazaRig {
   parts: RigPart[];
   /** The eyes for each baked mood (EMOTE_MOODS), while painting. */
   eyes: Map<Mood, NonNullable<Painted>>;
-  /** The art's own ground shadow (the sprite has it). */
-  shadow: { cx: number; cy: number; rx: number; ry: number };
   /** The prop paw's range, for a champion that holds one: from the front
    *  or back (`front` ± `swing`) and side on (`side` ± `sideSwing`). */
   prop?: { front: number; swing: number; side: number; sideSwing: number };
@@ -302,7 +303,6 @@ export function plazaRig(
     ready: false,
     parts: [],
     eyes: new Map(),
-    shadow: groundEllipse(id),
     prop: plazaProp(id, redesign),
     redesign,
     raisedDrawn: { armL: false, armR: false },
@@ -618,6 +618,16 @@ export const leanAbout = ({
   ty,
 }: Pick<ReturnType<typeof rigScale>, "A" | "ty">) => ty(130) - 44 * A;
 
+/** How far `pose` holds a fighter facing `face` from its ground point
+ *  (Plaza px): its shadow goes along. */
+export function poseOffGround(pose: EmotePose, face: number) {
+  const R = 2 * rigScale(PLAZA_SPRITE_PX, PLAZA_SPRITE_TOP).A;
+  return {
+    aside: pose.x * R * (face > 0 ? -1 : 1),
+    hop: Math.max(0, -pose.y * R),
+  };
+}
+
 /**
  * Draw `rig` in `pose` with its feet at (x, feet): `s` Plaza px for the
  * art's 200-unit width, `top` the sprite frame's top above the feet in
@@ -639,12 +649,7 @@ export function drawPlazaRig(
   g.save();
   g.translate(x, feet);
   if (face > 0) g.scale(-1, 1);
-  // The art's own ground shadow stays on the ground through a hop.
-  const sh = rig.shadow;
-  g.fillStyle = "rgba(6,13,36,.25)";
-  g.beginPath();
-  g.ellipse(tx(sh.cx), ty(sh.cy), sh.rx * A, sh.ry * Ay, 0, 0, 7);
-  g.fill();
+  // (Its shadow is the Plaza's: plaza-ground-marks.ts.)
   // The whole fighter: shift, then lean about its middle, then squash about
   // the feet.
   g.translate(pose.x * R, pose.y * R);

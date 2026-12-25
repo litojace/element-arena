@@ -2,7 +2,8 @@ import { BATTLE_GROUND_FLAT, PLAZA_SHADOW_ALPHA } from "../ground";
 import { plazaGround, plazaGroundY } from "./plaza-cosmetics";
 
 /**
- * What a Plaza fighter casts on the ground: its shadow and, under your own
+ * What a Plaza fighter casts on the ground: its one shadow (its picture and
+ * its rig carry none) and, under your own
  * fighter, the gold ring that marks you (brighter, with a pulsing outer
  * ring, while a buff is on). Both lie on the champion's ground point and
  * footprint (ground.ts, `plazaGroundY`), where its Aura lies too, so the
@@ -13,7 +14,7 @@ import { plazaGround, plazaGroundY } from "./plaza-cosmetics";
 export interface GroundMarked {
   x: number;
   y: number;
-  /** Height in the air: the shadow shrinks as it rises. */
+  /** Height in the air: the shadow shrinks and lightens as it rises. */
   z: number;
   character?: string | null;
   /** The Aura worn: your rings lie outside it. */
@@ -42,18 +43,64 @@ export function onPlazaGround(b: GroundMarked, r: number) {
   };
 }
 
+/** Where a pose holds the body from its ground point (Plaza px): the shadow
+ *  goes with it. */
+export interface OffGround {
+  /** Sideways, a sway. */
+  aside: number;
+  /** Up, a hop. */
+  hop: number;
+}
+const STANDING: OffGround = { aside: 0, hop: 0 };
+/**
+ * The shadow from its middle to its edge: as dark under the soles as the two
+ * it replaces were together, the ground's own darkness round them, then soft
+ * to nothing, so it reads as the body's and not as a disc.
+ */
+const SHADE = [
+  [0, 0.46],
+  [0.35, 0.44],
+  [0.6, PLAZA_SHADOW_ALPHA],
+  [0.82, 0.1],
+  [1, 0],
+] as const;
+const shades = new WeakMap<CanvasRenderingContext2D, CanvasGradient>();
+/** SHADE over a circle of radius 1, made once for each canvas. */
+function shadeOf(g: CanvasRenderingContext2D) {
+  let shade = shades.get(g);
+  if (!shade) {
+    shade = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+    for (const [at, alpha] of SHADE)
+      shade.addColorStop(at, `rgba(0,0,0,${alpha})`);
+    shades.set(g, shade);
+  }
+  return shade;
+}
+/** The shadow at `height` above the ground: its size and strength (1: as
+ *  standing). It has shrunk all it does by 66 px. */
+export function shadowAt(height: number) {
+  const gone = Math.min(0.6, Math.max(0, height) / 110);
+  return { size: 1 - gone, strength: 1 - gone / 2 };
+}
+
 /** Draw the shadow, and your ring when `me` (not in a photo). */
 export function drawGroundMarks(
   g: CanvasRenderingContext2D,
   b: GroundMarked,
   mine: { me: boolean; buff: number; time: number },
+  body: OffGround = STANDING,
 ) {
-  const lift = 1 - Math.min(0.6, b.z / 220);
-  const shadow = onPlazaGround(b, SHADOW_R * lift);
-  g.fillStyle = `rgba(0,0,0,${PLAZA_SHADOW_ALPHA})`;
+  const { size, strength } = shadowAt(b.z + body.hop);
+  const shadow = onPlazaGround(b, SHADOW_R * size);
+  g.save();
+  g.globalAlpha *= strength;
+  g.translate(shadow.x + body.aside, shadow.y);
+  g.scale(shadow.rx, shadow.ry);
+  g.fillStyle = shadeOf(g);
   g.beginPath();
-  g.ellipse(shadow.x, shadow.y, shadow.rx, shadow.ry, 0, 0, 7);
+  g.ellipse(0, 0, 1, 1, 0, 0, 7);
   g.fill();
+  g.restore();
   if (!mine.me) return;
   // Read from the Aura each frame: they change together, in one frame.
   const room = b.aura ? AURA_RING_ROOM : 0;
