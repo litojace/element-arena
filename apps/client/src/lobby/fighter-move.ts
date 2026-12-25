@@ -24,14 +24,14 @@ export interface PlayedScene {
   id: string;
   held: HeldMoment;
 }
-/** Every scene a fighter plays in `slot`: the piece it wears, and the one its
+/** Every scene a fighter plays in `slot`: the piece it wears, or the one its
  *  skin brings of its own. */
 export function playedScenes(
   slot: PieceSlot,
   worn?: string | null,
   skin?: string | null,
 ): PlayedScene[] {
-  const own = ownScene(slot, skin),
+  const own = ownScene(slot, skin, worn),
     scenes: PlayedScene[] = [];
   if (worn) scenes.push({ id: worn, held: heldMoment(slot, worn) });
   if (own)

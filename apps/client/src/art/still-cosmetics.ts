@@ -160,7 +160,7 @@ const piecePair = (piece: PlayedPiece, { champion }: StillWearer): Pair => ({
     champion,
     piece.slot,
     piece.id ?? null,
-    stillSkinPiece(piece.slot, piece.skin) ? piece.skin : null,
+    stillSkinPiece(piece.slot, piece.skin, piece.id) ? piece.skin : null,
   ]),
   box: PIECE_BOX,
   *draw(behind, front) {

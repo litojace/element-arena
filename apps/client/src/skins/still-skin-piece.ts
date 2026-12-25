@@ -5,9 +5,8 @@ import {
   signatureFrame,
 } from "./epic-signature-fx";
 import { legendMoments } from "./legend-moments";
-import { LEGEND_VICTORIES, skinVictory } from "./legend-victories";
-import { mythicScene } from "./mythic-moments";
-import { SKIN_ART } from "./skin-art";
+import { ownScene } from "./own-scene";
+import { isMythicArt, SKIN_ART } from "./skin-art";
 import type { FxContext } from "./skin-fx";
 import {
   drawShed,
@@ -23,31 +22,26 @@ import {
 } from "./still-piece";
 
 /**
- * The landing or the victory a Legendary skin (legend-moments/) or a
- * Mythical (mythic-moments/) brings, as one still moment of its own drawing,
- * for Reduce motion. Shown beside the Entrance or Victory the fighter wears
- * (still-piece.ts), as when they move.
- *
- * Victories: the ones that are a scene (legend-victories/). The others get
- * theirs with their new drawings.
+ * What a skin brings as its fighter arrives or wins, as one still moment of
+ * its own drawing, for Reduce motion: its own scene, unless the fighter wears
+ * an Entrance or a Victory (`worn`), which is the scene then (own-scene.ts); or
+ * a Legendary's landing (legend-moments/), round its feet beside either.
  */
 export function stillSkinPiece(
   slot: PieceSlot,
   skin?: string | null,
+  worn?: string | null,
 ): StillPiece | undefined {
   if (!skin) return undefined;
-  const mythic = mythicScene(slot, SKIN_ART[skin]);
-  if (mythic)
+  const own = ownScene(slot, skin, worn);
+  if (own)
     return kept(`skin-${slot}:${skin}`, () => ({
       lift: 0,
-      behindHalo: true,
+      ...(isMythicArt(SKIN_ART[skin]) && { behindHalo: true }),
       draw: (under, front, { flat = WORLD_ART.groundY, plain = false }) =>
-        mythic.draw(under, front, mythic.still, flat, plain),
+        own.draw(under, front, own.still, flat, plain),
     }));
-  if (slot === "victory") {
-    const id = skinVictory(skin);
-    return id && kept(`skin-victory:${id}`, () => stillScene(id));
-  }
+  if (slot === "victory") return undefined;
   return legendMoments(skin) && EPIC_SIGNATURES[skin]
     ? kept(`skin-landing:${skin}`, () => stillLanding(skin))
     : undefined;
@@ -55,24 +49,17 @@ export function stillSkinPiece(
 
 /**
  * All a fighter shows as it arrives or wins, back to front: what its skin
- * brings, then the Entrance or Victory `id` it wears.
+ * brings beside the Entrance or Victory `id` it wears, then that.
  */
 export const playedPieces = (
   slot: PieceSlot,
   skin?: string | null,
   id?: string | null,
 ): StillPiece[] =>
-  [stillSkinPiece(slot, skin), id ? stillPiece(slot, id) : undefined].filter(
-    (piece) => !!piece,
-  );
-
-const stillScene = (id: keyof typeof LEGEND_VICTORIES): StillPiece => ({
-  lift: 0,
-  draw: (under, _front, { flat, plain }) => {
-    const scene = LEGEND_VICTORIES[id];
-    scene.draw(under, 0, 0, 1, scene.still, flat, plain);
-  },
-});
+  [
+    stillSkinPiece(slot, skin, id),
+    id ? stillPiece(slot, id) : undefined,
+  ].filter((piece) => !!piece);
 
 /** The motifs' clock where each is drawn whole (as in still-skin.ts). */
 const MOTIF_AT_MS = 79_800;

@@ -135,6 +135,9 @@ export interface FxContext {
   /** This frame starts the round greeting, the victory, or the knockout. */
   greeting: boolean;
   celebrating: boolean;
+  /** An Entrance or a Victory the player picked plays with this move: a scene
+   *  of the skin's own doesn't begin (own-scene.ts). */
+  sceneWorn?: boolean;
   knockedOut: boolean;
   /** An ultimate just went off. */
   ultimate: boolean;

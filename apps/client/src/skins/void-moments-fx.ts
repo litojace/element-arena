@@ -118,8 +118,8 @@ export function voidMoments(ctx: FxContext, art: SkinArt, stage: number) {
   const { rune: color, hot, crest } = tone;
   let m = VOID_MOMENTS.get(wearer);
   if (!m) VOID_MOMENTS.set(wearer, (m = {}));
-  if (ctx.greeting) m.gate = now;
-  if (ctx.celebrating) m.win = now;
+  if (ctx.greeting && !ctx.sceneWorn) m.gate = now;
+  if (ctx.celebrating && !ctx.sceneWorn) m.win = now;
   if (ctx.ultimate && stage >= 3) m.ult = now;
   const feet = groundY(ctx),
     flat = groundFlat(ctx);

@@ -271,6 +271,9 @@ export interface SkinFxState {
   /** When the victory started (ms), and whether its first frame is next. */
   cheerAt: number | null;
   cheerFirst: boolean;
+  /** Whether that victory is the one worn, not the skin's own: settled as it
+   *  starts, for one near enough to play it (own-scene.ts). */
+  cheerWorn: boolean;
   /** How much of the wearer its skin's moment lets show (showWearer). */
   seen?: number;
   /** Reduce motion: the still moment showing, and who it hangs round. */
@@ -292,6 +295,7 @@ const state = (g: Ctx, b: Wearer, now: number) => {
       greetAt: null,
       cheerAt: null,
       cheerFirst: false,
+      cheerWorn: false,
     };
   if (s.backOn !== g) {
     s.back = canvasGraphics(g) as unknown as G;
@@ -314,6 +318,7 @@ const pending = (b: Wearer) =>
     greetAt: null,
     cheerAt: null,
     cheerFirst: false,
+    cheerWorn: false,
   });
 /** Play this fighter's entrance (the Entrance slot, the skin's landing). */
 export function greetWearer(b: Wearer) {
@@ -380,6 +385,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
   if (s.cheerAt != null) {
     t = (o.now - s.cheerAt) / 1000;
     celebrating = s.cheerFirst;
+    if (celebrating) s.cheerWorn = !!b.victory && !!o.full;
     s.cheerFirst = false;
     if (t > PLAZA_VICTORY_S) s.cheerAt = null;
   }
@@ -412,6 +418,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
         defeated: false,
         greeting,
         celebrating: celebrating && !o.reduced,
+        sceneWorn: greeting ? !!b.entrance && !!o.full : s.cheerWorn,
         knockedOut: false,
         ultimate: false,
         ambient: !!o.full && !o.low,
@@ -515,7 +522,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
   // A finale is the heaviest effect: twenty dancing at once halved the
   // Plaza's frame rate (a CPU-drawn canvas, 20 Nov 2026), so only you and
   // the nearest few play it; the rest keep their skin's celebration.
-  if (s.cheerAt != null && b.victory && o.full)
+  if (s.cheerAt != null && b.victory && s.cheerWorn && o.full)
     drawCollectionVictory(
       s.front,
       s.back,
@@ -575,7 +582,8 @@ function heldMomentSide(
       wearer: moment.wearer,
     });
 }
-/** The skin's own landing or victory, under the piece worn in the slot. */
+/** The piece worn in the slot, or the skin's own scene where none shows; and
+ *  a Legendary's landing under either. */
 function momentPieces(b: Wearer, slot: PieceSlot, full: boolean) {
   const id = b[slot],
     shows = full || (slot === "entrance" && !DRAWN_ENTRANCES[id ?? ""]);

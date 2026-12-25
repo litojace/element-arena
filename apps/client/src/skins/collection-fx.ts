@@ -203,7 +203,7 @@ export const victoryLift = (id: string, t: number): number => SIGNATURE_VICTORIE
 export function sceneRoom(action: string, look: { entrance?: string | null; victory?: string | null }, skin?: string | null) {
   if (action !== "entrance" && action !== "victory") return { half: 0, top: 0 };
   const worn = action === "entrance" ? DRAWN_ENTRANCES[look.entrance ?? ""] : SIGNATURE_VICTORIES[look.victory ?? ""],
-    reaches = [worn, ownScene(action, skin)].flatMap((scene) => (scene ? [scene.reach] : []));
+    reaches = [worn, ownScene(action, skin, look[action])].flatMap((scene) => (scene ? [scene.reach] : []));
   return {
     half: Math.max(0, ...reaches.map(({ w }) => w / 2)),
     top: Math.max(0, ...reaches.map(({ h, feet }) => h * feet)),

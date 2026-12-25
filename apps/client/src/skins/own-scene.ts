@@ -9,6 +9,12 @@ import type { PieceSlot } from "./still-piece";
  * legend-victories/), as a stage that plays it has to know it: how long it
  * is and how much room it takes, like an Entrance or a Victory a fighter
  * wears. A Legendary's landing isn't one: it stays round the fighter's feet.
+ *
+ * One big scene at a time: the Entrance or Victory the player picked (`worn`)
+ * is the scene, and the skin's own stays out. Its small signs stay (its ring,
+ * runes, halo and sparks), and with nothing worn in that slot its own plays
+ * whole. Everything that draws or makes room for a scene asks here, but for
+ * the moving effects, which are told as they begin (`FxContext.sceneWorn`).
  */
 export interface OwnScene extends PlayedScene {
   /** Its name in the table of spreads (effect-spreads.ts): one for all the
@@ -19,8 +25,9 @@ export interface OwnScene extends PlayedScene {
 export function ownScene(
   slot: PieceSlot,
   skin?: string | null,
+  worn?: string | null,
 ): OwnScene | undefined {
-  if (!skin) return undefined;
+  if (!skin || worn) return undefined;
   const art = SKIN_ART[skin],
     mythic = mythicScene(slot, art);
   if (mythic)

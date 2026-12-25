@@ -518,7 +518,7 @@ export class FighterRig {
           ? look.entrance
           : undefined,
       victory: state === "victory" ? look.victory : undefined,
-      own: slot && ownScene(slot, skin),
+      own: slot && ownScene(slot, skin, look[slot]),
     };
   }
   private emit(p: Omit<Particle, "age">) {
@@ -1950,6 +1950,7 @@ export class FighterRig {
         defeated: state === "defeat",
         greeting: state === "wave" && this.fxState !== "wave",
         celebrating: state === "victory" && this.fxState !== "victory",
+        sceneWorn: !!wornIn(state, pose),
         knockedOut: state === "defeat" && this.fxState !== "defeat",
         ultimate: skill === 3 && this.lastProgress < 0.3 && progress >= 0.3,
         ambient: pose.ambient !== false,
@@ -2162,25 +2163,31 @@ const MOMENT_OF: Partial<Record<AnimationState, PieceSlot>> = {
   wave: "entrance",
   victory: "victory",
 };
+/** The Entrance or Victory the fighter wears for what it does now. */
+const wornIn = (state: AnimationState, { look }: AnimationPose) => {
+  const slot = MOMENT_OF[state];
+  return slot && look?.[slot];
+};
 /** The Entrance or Victory a fighter plays now, if it owns one. */
 function momentAsked(
   state: AnimationState,
-  { look }: AnimationPose,
+  pose: AnimationPose,
   t: number,
 ): MomentAsked | undefined {
   const slot = MOMENT_OF[state],
-    id = slot && look?.[slot];
-  if (id) return { slot, id, piece: stillPiece(slot, id), t };
+    id = wornIn(state, pose);
+  if (slot && id) return { slot, id, piece: stillPiece(slot, id), t };
 }
 /** The same for the landing or the victory a Legendary skin brings. */
 function skinMomentAsked(
   state: AnimationState,
-  { skin }: AnimationPose,
+  pose: AnimationPose,
   t: number,
 ): MomentAsked | undefined {
   const slot = MOMENT_OF[state],
-    piece = slot && stillSkinPiece(slot, skin?.skin);
-  if (piece) return { slot, id: skin!.skin, piece, t };
+    skin = pose.skin?.skin,
+    piece = slot && stillSkinPiece(slot, skin, wornIn(state, pose));
+  if (skin && piece) return { slot, id: skin, piece, t };
 }
 
 /** How strongly a light layer shines at time `t` (seconds), 0..1. */

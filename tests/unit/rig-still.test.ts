@@ -192,6 +192,24 @@ describe("Reduce motion in a fight", () => {
     expect(Math.min(...seen(true))).toBe(1);
   });
 
+  // One big scene at a time (skins/own-scene.ts).
+  it("never shuts a Goldmend in its jar over the entrance it wears", () => {
+    const seen = (reduced: boolean) =>
+      fight(
+        {
+          skin: { skin: "tidefin-goldmend", stage: 1 },
+          look: { entrance: "garden-entrance" },
+          greet: true,
+        },
+        "tidefin",
+        reduced,
+      )
+        .play(1600)
+        .map((f) => f.body);
+    for (const reduced of [false, true])
+      expect(Math.min(...seen(reduced))).toBe(1);
+  });
+
   it("rests a scan line on the chest, not across the face", () => {
     // The body pivot, at the neck, stands at y 200 (`play`), the feet below.
     const { fx, y: neck } = fight({

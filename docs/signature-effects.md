@@ -174,6 +174,16 @@ phone too slow for it, so never under a scene still being drawn.
 A brush against INVITE's word, light on the floor under it, or a touch no
 longer than the fade out is no reason to go: it would only blink.
 
+**One big scene at a time.** The Entrance or Victory a player picked is the
+scene: a skin's own stays out while one is worn in that slot, and keeps its
+small signs (its ring, runes, halo and sparks, a Legendary's landing at its
+feet). With nothing worn there, the skin's own plays whole. Each slot decides
+for itself, the same in a match, the Lobby, the Wardrobe, the Shop, on the
+Plaza and with Reduce motion (`ownScene`, `tests/unit/one-scene.test.ts`).
+Only a crowd on the Plaza differs: where a victory worn is too far off to be
+drawn, the skin's own plays. Until 25 Dec both played, and Goldmend's jar
+covered the flower it stood in.
+
 A scene a skin brings of its own (a Mythical's entrance and victory, a
 Legendary collection's victory) is treated as a worn one on every stage:
 `skins/own-scene.ts` gives its length, its still moment and its `reach`. By
