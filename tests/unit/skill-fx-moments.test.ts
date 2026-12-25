@@ -33,6 +33,40 @@ describe("Daybreak", () => {
   });
 });
 
+describe("Duskveil's cold flame", () => {
+  it.each(["lantern-wisp", "ghostfire"])(
+    "%s starts at the lantern's glass, whichever way it is aimed",
+    (id) => {
+      const lantern = { x: 60, y: -10 },
+        at = Object.assign(() => ({ x: 0, y: 0 }), { part: () => lantern }),
+        { basic, skills } = CHARACTERS.duskveil,
+        ability = [basic, ...skills].find((a) => a.id === id)!;
+      for (const way of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
+        const { scene, outlines } = fakeScene({ moments: [0] });
+        skillFxKit.cast[id](
+          scene,
+          ability,
+          0,
+          0,
+          way,
+          0x7fe0e0,
+          shotOn(scene),
+          at,
+        );
+        const along = outlines
+          .flat()
+          .map(
+            (p) =>
+              (p.x - lantern.x) * Math.cos(way) +
+              (p.y - lantern.y) * Math.sin(way),
+          );
+        // Its glass is about 6 px from its middle to its edge.
+        expect(Math.min(...along)).toBeLessThan(5);
+      }
+    },
+  );
+});
+
 describe("Static Clamp", () => {
   it("throws its clips behind fighters level with whoever wore them", () => {
     const { scene } = fakeScene(),
