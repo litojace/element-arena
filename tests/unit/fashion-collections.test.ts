@@ -5,6 +5,8 @@ import {
   FASHION_SKINS,
 } from "../../packages/shared/src/shop";
 import { epicBodyCut } from "../../apps/client/src/skins/epic-fashion";
+import { redesignOf } from "../../apps/client/src/champion-redesign/registry";
+import { neckRing } from "../../apps/client/src/skins/neck-ring";
 import { fashionCut } from "../../apps/client/src/skins/fashion-fits";
 import { fashionOutfit } from "../../apps/client/src/skins/fashion-outfits";
 import { HEAD, SKIN_ART } from "../../apps/client/src/skins/skin-art";
@@ -20,6 +22,8 @@ import { drawClassic, drawInUse } from "./classic-cast";
 
 const ids = Object.keys(CHARACTERS) as CharacterId[];
 const dirs = ["down", "left", "right", "up"] as const;
+/** A redesigned face, its mouth included, is all above this line. */
+const CHIN = 118;
 // Ignore paint, labels and coordinates in metadata: uniqueness must be in the
 // authored shapes, not merely a different skin id or palette.
 const shapes = (svg: string) =>
@@ -75,8 +79,16 @@ describe("authored fashion collections", () => {
           const { layers } = creatureLayers(id, dir, "normal", {
             skin: `${id}-${collection}`,
           });
-          // Neckwear belongs below the face, not in the last-painted scarf layer.
-          expect(layers.scarf, `${id} ${collection} ${dir}`).toBe("");
+          // Neckwear belongs below the face: the last-painted scarf layer holds
+          // none, but for a redesigned neck's collar in profile, which goes
+          // over the near arm's root and starts under the chin.
+          const at = `${id} ${collection} ${dir}`;
+          if (redesignOf(id) && (dir === "left" || dir === "right")) {
+            const collar = neckRing(id, dir);
+            expect(layers.scarf, at).toContain(collar.band);
+            for (const t of [0, 0.25, 0.5, 0.75, 1])
+              expect(collar.at(t, 0)[1], at).toBeGreaterThan(CHIN);
+          } else expect(layers.scarf, at).toBe("");
           expect(layers.body).toContain("epic-fashion");
         }
         for (const id of ["voltkit", "tidefin", "sunbara"] as const) {
