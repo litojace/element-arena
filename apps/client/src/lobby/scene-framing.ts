@@ -1,5 +1,5 @@
 import type { OwnScene } from "../skins/own-scene";
-import type { StagePoint } from "./stage-aside";
+import { leftToPlay, type StagePoint } from "./stage-aside";
 
 /** From a fighter's middle to its floor, effect units (WORLD_ART.fighterFeet). */
 const FEET = 21;
@@ -63,26 +63,40 @@ export function frameScene(
  * The camera steps back while the scene plays and comes near again as it
  * leaves: the fighter and its scene shrink as one, from the floor they stand
  * on, by `scale` alone, so the browser only resizes the finished picture.
+ * It keeps to the `clock` of the stage that plays the scene: on a phone too
+ * slow for that stage, the wall's brought it near with the gate still
+ * standing, its top off the screen.
  */
 export function stepBack(
   figure: HTMLElement,
   at: StagePoint,
   { back }: SceneFraming,
   seconds: number,
+  clock: () => number,
 ) {
   if (back >= 1) return;
   const box = figure.getBoundingClientRect(),
     far = { scale: String(back), easing: "linear" };
   figure.style.transformOrigin = `${at.x - box.left}px ${at.y + FEET * at.unit - box.top}px`;
-  figure.animate(
-    [
-      { scale: "1", offset: 0, easing: "ease-in-out" },
-      { ...far, offset: 0.16 },
-      { ...far, offset: 0.84, easing: "ease-in-out" },
-      { scale: "1", offset: 1 },
-    ],
-    { duration: seconds * 1000, id: "step-back" },
-  );
+  const ms = seconds * 1000,
+    left = leftToPlay(ms, clock),
+    camera = figure.animate(
+      [
+        { scale: "1", offset: 0, easing: "ease-in-out" },
+        { ...far, offset: 0.16 },
+        { ...far, offset: 0.84, easing: "ease-in-out" },
+        { scale: "1", offset: 1 },
+      ],
+      { duration: ms, id: "step-back" },
+    );
+  camera.pause();
+  const follow = () => {
+    const rest = left();
+    if (rest <= 0) return camera.cancel();
+    camera.currentTime = ms - rest;
+    requestAnimationFrame(follow);
+  };
+  follow();
 }
 
 /** Draws a still scene (`parts`, its pictures) at the framing's size, from the

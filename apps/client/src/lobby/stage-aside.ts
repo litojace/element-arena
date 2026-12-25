@@ -91,9 +91,9 @@ interface Span {
 const isBrief = ({ from, to }: Span) =>
   Math.round((to - from) * 1000) <= FADE_OUT;
 
-/** How long an effect that starts now still needs the place it takes for its
- *  first `ms` by its stage's `clock`. */
-function placeNeeded(ms: number, clock: () => number) {
+/** How much of its first `ms` an effect that starts now still has to play, by
+ *  its stage's `clock`. */
+export function leftToPlay(ms: number, clock: () => number) {
   const began = clock(),
     latest = performance.now() + ms * SLOWEST;
   return () => {
@@ -161,7 +161,7 @@ function mountNeighbour(
       clearTimeout(returning);
       started = performance.now();
       goes = Math.min(goes, started + past.from * 1000 - FADE_OUT);
-      needs.push(placeNeeded(past.to * 1000, clock));
+      needs.push(leftToPlay(past.to * 1000, clock));
       leaving = setTimeout(away, Math.max(0, goes - started));
       returning = setTimeout(cleared, needed());
     },

@@ -1001,7 +1001,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         for (const { id } of middleScenes(quip.move))
           stageAside.makeWay(id, at, { clock: rig.clock });
         if (own && framing) {
-          stepBack($("lobby-fighter"), at, framing, own.length);
+          stepBack($("lobby-fighter"), at, framing, own.length, rig.clock);
           if (framing.tabsGo) stageAside.tabsGo(own.length, rig.clock);
         }
       }

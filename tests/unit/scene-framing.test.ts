@@ -1,6 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { fighterMoveMs } from "../../apps/client/src/lobby/fighter-move";
-import { frameScene } from "../../apps/client/src/lobby/scene-framing";
+import {
+  frameScene,
+  stepBack,
+} from "../../apps/client/src/lobby/scene-framing";
 import { ownScene } from "../../apps/client/src/skins/own-scene";
 
 /**
@@ -75,5 +78,67 @@ describe("a skin's own scene in the Lobby", () => {
     expect(fighterMoveMs("wave", null, own)).toBeGreaterThanOrEqual(
       own.length * 1000,
     );
+  });
+});
+
+describe("the camera's step back", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  /** A scene of 2 s, on a stage whose clock the test turns. */
+  function play() {
+    let stage = 5000,
+      wall = 0,
+      frame: (() => void) | undefined;
+    const camera = { currentTime: 0, pause: vi.fn(), cancel: vi.fn() },
+      figure = {
+        style: {},
+        getBoundingClientRect: () => ({ left: 0, top: 0 }),
+        animate: () => camera,
+      } as unknown as HTMLElement;
+    vi.stubGlobal("performance", { now: () => wall });
+    vi.stubGlobal("requestAnimationFrame", (next: () => void) => {
+      frame = next;
+      return 0;
+    });
+    stepBack(
+      figure,
+      { x: 100, y: 100, unit: 2 },
+      { back: 0.85, size: 1, tabsGo: true },
+      2,
+      () => stage,
+    );
+    return {
+      camera,
+      /** One frame, `stageMs` on by the stage and `wallMs` by the wall. */
+      step(stageMs: number, wallMs = stageMs) {
+        stage += stageMs;
+        wall += wallMs;
+        const next = frame;
+        frame = undefined;
+        next?.();
+      },
+      waiting: () => frame !== undefined,
+    };
+  }
+
+  it("keeps to the stage's clock when the phone falls behind", () => {
+    const { camera, step } = play();
+    expect(camera.pause).toHaveBeenCalled();
+    step(1000, 1900);
+    expect(camera.currentTime).toBe(1000);
+    expect(camera.cancel).not.toHaveBeenCalled();
+  });
+
+  it("comes near once the scene has played, and stops", () => {
+    const { camera, step, waiting } = play();
+    step(2000);
+    expect(camera.cancel).toHaveBeenCalledOnce();
+    expect(waiting()).toBe(false);
+  });
+
+  it("never stays back on a stage that stands still", () => {
+    const { camera, step } = play();
+    step(0, 4000);
+    expect(camera.cancel).toHaveBeenCalledOnce();
   });
 });
