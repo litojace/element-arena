@@ -13,6 +13,7 @@
  * The face is one group: the head, eyes, mouth, trunk and cap move, turn
  * and bob together and are never scaled, so nothing on the face drifts.
  */
+import { showsHurt, type HurtCue } from "./boss-hurt";
 import {
   ATT,
   BOSS_SCALE,
@@ -63,7 +64,7 @@ export type SnoozakuMouth =
 export type SnoozakuTrunk = "rest" | "up" | "slam";
 
 /** What the battle tells the rig each frame (all cosmetic, from the snapshot). */
-export interface SnoozakuCue {
+export interface SnoozakuCue extends HurtCue {
   time: number;
   phase: number;
   reduced: boolean;
@@ -80,8 +81,6 @@ export interface SnoozakuCue {
   /** Woken: the star-heart on its chest is open. */
   exposed: boolean;
   stagger: boolean;
-  /** 1 just hit, fading to 0. */
-  hurt: number;
   dead: boolean;
   /** Seconds since it was beaten. */
   deadAge: number;
@@ -362,9 +361,11 @@ export function snoozakuPose(c: SnoozakuCue): SnoozakuPose {
     P.zz = 0;
     P.notes = P.bubbles = 0;
   }
-  if (c.hurt > 0.3 && !c.dead && !c.reduced) {
+  if (showsHurt(c) && !c.dead && !c.reduced) {
     P.expr = "hurt";
     P.mouth = "grit";
+  }
+  if (c.hurt > 0.3 && !c.dead && !c.reduced) {
     P.nod -= 0.1 * c.hurt;
     P.sy *= 1 - 0.05 * c.hurt;
     P.sx *= 1 + 0.04 * c.hurt;

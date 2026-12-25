@@ -256,6 +256,7 @@ export function drawEmberwing(
     takeoffAge: t - c.takeoffAt,
     stagger: dazed && !pose.dead,
     hurt: life.hurt,
+    hurtFace: life.hurtFace,
     dead: pose.dead,
     deadAge: pose.deathAge,
     roarAge: pose.transform > 0 ? (1 - pose.transform) * 1.6 : 99,

@@ -122,6 +122,7 @@ export function drawRaidBoss(
     exposed,
     dazed: r.exposedUntil > state.time && !stagger && !pose.dead,
     hurt: life.hurt,
+    hurtFace: life.hurtFace,
     dead: pose.dead,
     deathAge: pose.deathAge,
   });

@@ -1135,6 +1135,7 @@ export function drawTidewyrm(
     stranded,
     stagger,
     hurt,
+    hurtFace: life.hurtFace,
     dead,
     rise: still ? 1 : rise,
     dive: r.submerged && !still ? diving : 0,

@@ -15,6 +15,7 @@
  * facings are mirrors. The face (eyes and mouth) rides on the head as one
  * group and is never squashed: only the body and shell squash.
  */
+import { showsHurt, type HurtCue } from "./boss-hurt";
 import { nextFacing } from "./boss-vector-grumble";
 import { PRISM_COLORS } from "../../../packages/shared/src/raid-prismatail";
 import {
@@ -73,7 +74,7 @@ export type PrismellMouth =
   | "roar";
 
 /** What the battle tells the rig each frame (all cosmetic). */
-export interface PrismellCue {
+export interface PrismellCue extends HurtCue {
   clock: number;
   phase: number;
   reduced: boolean;
@@ -88,7 +89,6 @@ export interface PrismellCue {
   /** The heart opened by a light relay; staggered; hit (0-1); beaten. */
   exposed: boolean;
   stagger: boolean;
-  hurt: number;
   dead: boolean;
   deadAge: number;
   /** Creeping along (0-1). */
@@ -285,13 +285,15 @@ export function prismellPose(c: PrismellCue) {
     P.halo = 0;
     P.blink = false;
   }
-  if (c.hurt > 0.3 && !c.dead && !c.reduced) {
+  if (showsHurt(c) && !c.dead && !c.reduced) {
     P.look = "hurt";
     P.mouth = "wavy";
+    P.blink = false;
+  }
+  if (c.hurt > 0.3 && !c.dead && !c.reduced) {
     P.hx -= 5 * c.hurt;
     P.hrot += 0.1 * c.hurt;
     P.srot += Math.sin(t * 40) * 0.03 * c.hurt;
-    P.blink = false;
   }
   if (c.dead) {
     // the light goes out of its shell and it tucks itself away inside

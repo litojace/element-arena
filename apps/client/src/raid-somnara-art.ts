@@ -590,6 +590,7 @@ export function drawSomnara(
     exposed,
     stagger,
     hurt: life.hurt,
+    hurtFace: life.hurtFace,
     dead,
     deadAge: dead ? (reduced ? 9 : t - deathAt) : 0,
   });

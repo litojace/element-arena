@@ -14,6 +14,7 @@
  * Rig units: x right, y up, z towards the camera, from the floor under the
  * twin. Like the floor, depth is drawn at 0.65 (world-art.ts).
  */
+import { showsHurt, type HurtCue } from "./boss-hurt";
 import { nextFacing, turnToward, type Phase } from "./boss-vector-grumble";
 import { holdingArm } from "./boss-anchors/twin-hold";
 import type { TwinBuild, TwinStage } from "./boss-redesign/twins/skeleton";
@@ -141,7 +142,7 @@ const specFor = (i: TwinIndex) => {
 export const TWIN_FACES = [makeFace(specFor(0)), makeFace(specFor(1))] as const;
 
 // ───────────────────────── the pose ─────────────────────────
-export interface TwinCue {
+export interface TwinCue extends HurtCue {
   twin: TwinIndex;
   clock: number;
   phase: number;
@@ -156,7 +157,6 @@ export interface TwinCue {
   roarAge: number;
   exposed: boolean;
   stagger: boolean;
-  hurt: number;
   /** This twin is down, waiting to be revived (seconds since it fell). */
   down: boolean;
   downAge: number;
@@ -353,9 +353,11 @@ export function twinPose(c: TwinCue): TwinPose {
     q.droop = 0.8;
     q.stars = true;
   }
-  if ((c.hurt || 0) > 0.3 && !c.dead && !c.down && !c.reduced) {
+  if (showsHurt(c) && !c.dead && !c.down && !c.reduced) {
     q.look = "hurt";
     q.mouth = fizz ? "o" : "grit";
+  }
+  if ((c.hurt || 0) > 0.3 && !c.dead && !c.down && !c.reduced) {
     q.roll += 0.14 * c.hurt * (fizz ? 1 : -1);
     q.squash *= 1 - 0.08 * c.hurt;
   }

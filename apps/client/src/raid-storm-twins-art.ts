@@ -567,6 +567,7 @@ export function drawStormTwins(
       exposed: exposed && !down,
       stagger: r.staggerUntil > state.time && !down && !dead,
       hurt: life.hurt,
+      hurtFace: life.hurtFace,
       down,
       downAge:
         meta.fallenAt !== undefined

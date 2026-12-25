@@ -264,6 +264,7 @@ export function drawPrismatail(
     exposed,
     stagger,
     hurt: life.hurt,
+    hurtFace: life.hurtFace,
     dead: pose.dead,
     deadAge: pose.deathAge,
     walk: pose.dead || exposed || stagger ? 0 : walk,

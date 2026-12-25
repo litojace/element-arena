@@ -1,4 +1,5 @@
 import { drawnAnew } from "./boss-skills/switch";
+import type { HurtCue } from "./boss-hurt";
 import { paintInkpurr } from "./boss-inkpurr-rig";
 import {
   BEAM_SECONDS,
@@ -947,6 +948,7 @@ export function drawGloomshade(
       cheap: !b.real,
       crowd: bodies.length > 1,
       hurt: b.real ? hurt : 0,
+      hurtFace: b.real && life.hurtFace,
       gilded: !!r.gilded,
       ascendant: r.variant === "ascendant",
       stagger: b.real && stagger,
@@ -1053,7 +1055,7 @@ function nearestLight(state: Snapshot, x: number, y: number) {
   )[0];
 }
 
-interface ShadeLook {
+interface ShadeLook extends HurtCue {
   key: string;
   /** The floor under the body. */
   x: number;
@@ -1073,7 +1075,6 @@ interface ShadeLook {
   cheap?: boolean;
   crowd?: boolean;
   alpha: number;
-  hurt: number;
   gilded: boolean;
   ascendant?: boolean;
   stagger: boolean;

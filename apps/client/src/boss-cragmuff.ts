@@ -9,6 +9,7 @@
  * all four), the fleece, the horns behind, the head, the eyes, the mouth and
  * the horns in front. Phases 2–3 add one picture of cracks and crystals.
  */
+import { showsHurt, type HurtCue } from "./boss-hurt";
 import {
   BOSS_SCALE,
   FACING,
@@ -31,7 +32,7 @@ export const CRAGMUFF_FEET = 51;
 const TUCK = 8;
 
 /** What the battle tells the rig each frame (all cosmetic, from the snapshot). */
-export interface CragmuffCue {
+export interface CragmuffCue extends HurtCue {
   time: number;
   breath: number;
   phase: number;
@@ -57,7 +58,6 @@ export interface CragmuffCue {
   exposed: boolean;
   /** Sitting dazed after a pillar (the pillar's exposure window). */
   dazed: boolean;
-  hurt: number;
   dead: boolean;
   deathAge: number;
   /** Walk/gallop cycle (radians) and ground speed (px/s). */
@@ -292,10 +292,10 @@ export function cragmuffPose(c: CragmuffCue): CragmuffPose {
     P.head -= 0.22 * h;
     P.sy *= 1 - 0.08 * h;
     P.sx *= 1 + 0.06 * h;
-    if (c.hurt > 0.3) {
-      P.expr = "hurt";
-      P.mouth = "roar";
-    }
+  }
+  if (showsHurt(c) && !c.dead) {
+    P.expr = "hurt";
+    P.mouth = "roar";
   }
   // defeat: it sits down heavily, the head droops and the crystals go dark
   if (c.dead) {
