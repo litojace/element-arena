@@ -16,6 +16,8 @@ import {
   PLAZA_PITCH,
   inPitch,
   plazaBallStart,
+  plazaCollide,
+  plazaPathGap,
 } from "../../packages/shared/src/plaza";
 
 // Who plays Orb Ball (owner, 25 Dec 2026: "giảm bot xuống còn 3 đi, người
@@ -250,6 +252,34 @@ describe("a KICK on the server", () => {
     p.world.kick("ann", 1, 0);
     p.run(0.05);
     expect(speed(p)).toBe(0);
+  });
+});
+
+describe("a bot waiting beside the pitch", () => {
+  it("stands clear of the pitch, the paths and anything solid, and blocks nobody", () => {
+    for (const x of [-1, 0, 1].map(
+      (k) => PITCH_BENCH.x + k * PITCH_BENCH.gap,
+    )) {
+      const at = { x, y: PITCH_BENCH.y };
+      expect(inPitch(at.x, at.y, 20)).toBe(false);
+      expect(plazaPathGap(at.x, at.y).gap).toBeGreaterThan(20);
+      expect(plazaCollide({ ...at })).toEqual(at);
+    }
+    const p = plaza();
+    p.join("ann", CORNER.x, CORNER.y, 2);
+    p.join("bo", CORNER.x + 60, CORNER.y, 2);
+    p.run(12);
+    const waits = p.bots().find((b) => b.out)!;
+    expect(
+      Math.hypot(waits.body.x - PITCH_BENCH.x, waits.body.y - PITCH_BENCH.y),
+    ).toBeLessThan(10);
+    // Straight through where it stands: as far as on open grass.
+    p.put("ann", PITCH_BENCH.x - 100, PITCH_BENCH.y);
+    p.world.input("ann", 1, 0);
+    p.run(0.8);
+    const ann = p.world.bodyOf("ann")!;
+    expect(ann.x).toBeGreaterThan(PITCH_BENCH.x + 60);
+    expect(ann.y).toBeCloseTo(PITCH_BENCH.y, 5);
   });
 });
 

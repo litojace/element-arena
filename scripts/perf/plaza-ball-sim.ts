@@ -85,6 +85,10 @@ export interface BallOptions {
   aimOff?: number;
   /** … or off by exactly this, one way or the other (degrees). */
   aimError?: number;
+  /** Bad news: this share of the server's snapshots never comes (0 to 1),
+   * and every so many of them one is held up this long (ms). */
+  lost?: number;
+  held?: { every: number; ms: number };
   sideOff?: number;
 }
 export interface BallResult {
@@ -187,7 +191,11 @@ export function playBall(o: BallOptions): BallResult {
   let goals = 0;
   const taken: BallResult["taken"] = [];
   const up = new Link<() => void>(() => oneWay + random() * jitter),
-    down = new Link<PlazaState>(() => oneWay + random() * jitter);
+    down = new Link<PlazaState>(() => {
+      const late = o.held && ++sentDown % o.held.every === 0 ? o.held.ms : 0;
+      return oneWay + random() * jitter + late;
+    });
+  let sentDown = 0;
   let nextTick = 0,
     ticks = 0;
   const serverTo = (t: number) => {
@@ -379,6 +387,11 @@ export function playBall(o: BallOptions): BallResult {
     return { ...toward(bx - P.x, by - P.y), dash: false };
   };
 
+  let news = 0;
+  /** By count, not by chance: the same shots with it and without. */
+  const isLost = () =>
+    !!o.lost && Math.floor(++news * o.lost) > Math.floor((news - 1) * o.lost);
+
   const seen: { t: number; at: number; x: number; y: number; kick: number }[] =
       [],
     /** Each kick: when (browser ms) and the way it was aimed (rad). */
@@ -393,7 +406,7 @@ export function playBall(o: BallOptions): BallResult {
   while (!over() && t < 3_600_000) {
     t += frame;
     serverTo(t);
-    for (const s of down.take(t)) onState(s);
+    for (const s of down.take(t)) if (!isLost()) onState(s);
     const dt = (t - last) / 1000;
     last = t;
     steps.frame(t, dt);

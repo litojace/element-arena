@@ -42,19 +42,24 @@ import {
 } from "../../../../packages/shared/src/plaza-pitch";
 
 export const BALL_VIEW = {
+  /** A bot out of the game stands waiting once it is slower than this
+   * (px/s). */
+  waits: 20,
   /** News never replays more than this (ms): past it, a lost stream. */
   replay: 1000,
   /** What the news moved glides in with this time constant (s). */
   ease: 0.09,
   /** … and past this it is another place altogether: go there (px). */
   jump: 420,
-  /** Your own steps kept (ms). */
+  /** Your own steps kept (ms), and how often the older ones go. */
   keep: 1400,
+  tidy: 250,
 } as const;
 
 /** Another player's place at a moment of the server's clock. */
 export type PlaceAt = (id: number, serverMs: number) => Way | undefined;
 
+const NO_KICKS: readonly PitchKick[] = [];
 /** A shot of yours, on your step clock. */
 interface MyKick extends PitchKick {
   /** Its number among your inputs (plaza-predict.ts, `send`). */
@@ -78,6 +83,20 @@ export class PlazaBallView {
   private vis: Glide = { x: 0, y: 0 };
   private botVis = new Map<number, Glide>();
   private others: PitchPerson[] = [];
+  /** You as the match asks for you, and all of you (set by the news). */
+  private readonly mine: PitchPerson = {
+    id: 0,
+    side: null,
+    rules: 1,
+    at: (t) => this.log.at(t)!,
+    kicks: (from, to) =>
+      this.kicks.length
+        ? this.kicks.filter((k) => k.t >= from && k.t < to)
+        : NO_KICKS,
+  };
+  private everyone: PitchPerson[] = [];
+  /** When the old steps were last let go (your step clock, ms). */
+  private tidied = -Infinity;
   private me = 0;
   /** Whether news of a ball has come, and whether this server plays by
    * today's rules (an older one: the first kick, and no KICK). */
@@ -94,10 +113,11 @@ export class PlazaBallView {
   /** Your body after the step that ended at `t` (your step clock). */
   walked(t: number, body: PlazaBody, stick: Way) {
     this.log.push(t, body, stick);
-    if (!this.started) return this.log.trim(t - BALL_VIEW.keep);
-    this.runTo(t);
-    this.log.trim(t - BALL_VIEW.keep);
+    if (this.started) this.runTo(t);
+    if (Math.abs(t - this.tidied) < BALL_VIEW.tidy) return;
+    this.tidied = t;
     const old = t - BALL_VIEW.keep;
+    this.log.trim(old);
     while (this.kicks.length && this.kicks[0].took < old) this.kicks.shift();
   }
   /** Your own path was corrected by this much. */
@@ -112,16 +132,8 @@ export class PlazaBallView {
     while (t - m.t > 1e-3)
       stepPitch(m, people, Math.min(PLAZA_STEP_MS, t - m.t));
   }
-  private people(): PitchPerson[] {
-    if (!this.log.at(0)) return this.others;
-    const mine: PitchPerson = {
-      id: this.me,
-      side: this.side,
-      rules: this.modern ? 2 : 1,
-      at: (t) => this.log.at(t)!,
-      kicks: (from, to) => this.kicks.filter((k) => k.t >= from && k.t < to),
-    };
-    return [mine, ...this.others];
+  private people() {
+    return this.log.empty ? this.others : this.everyone;
   }
 
   /**
@@ -162,6 +174,10 @@ export class PlazaBallView {
         place(id, s.now + (t - from)),
       ),
     );
+    this.mine.id = this.me;
+    this.mine.side = this.side;
+    this.mine.rules = this.modern ? 2 : 1;
+    this.everyone = [this.mine, ...this.others];
     // A shot still on its way when this left the server isn't in it, though
     // its moment has passed there: it goes off as it arrives, so from here.
     // (Taken for played, it left the ball lying where you shot it from.)
@@ -225,12 +241,13 @@ export class PlazaBallView {
   }
   /** The pitch bots in your timeline, as drawn (none from an older server). */
   bots(rest = 0) {
-    return this.match.bots.map(({ id, body }) => {
+    return this.match.bots.map(({ id, body, out }) => {
       const g = this.botVis.get(id);
       return {
         id,
         x: body.x + (g?.x ?? 0) + body.vx * rest,
         y: body.y + (g?.y ?? 0) + body.vy * rest,
+        waits: out && body.speed < BALL_VIEW.waits,
       };
     });
   }
@@ -277,7 +294,7 @@ function walkingOn(
     id,
     side,
     rules,
-    kicks: () => [],
+    kicks: () => NO_KICKS,
     at(t) {
       const here = place(t) ?? { x: -1e4, y: -1e4 },
         before = place(t - step) ?? here,

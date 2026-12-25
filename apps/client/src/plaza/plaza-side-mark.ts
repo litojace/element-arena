@@ -23,51 +23,46 @@ const SCALE = 0.8,
 /** Body and sleeves, in a 20 by 18 box round its middle. */
 const SHIRT_SHAPE = "M-4 -8Q0 -5 4 -8L9 -5L10 0L6 1.5V8H-6V1.5L-10 0L-9 -5Z";
 
-const once = <K, V>(make: (key: K) => V) => {
-  const made = new Map<K, V>();
-  return (key: K) => {
-    if (!made.has(key)) made.set(key, make(key));
-    return made.get(key)!;
-  };
-};
-
-const shirtArt = once((side: PitchSide): Sprite =>
-  GFX.sprite(24, 22, 12, 11, (g: CanvasRenderingContext2D) => {
-    const shape = new Path2D(SHIRT_SHAPE);
-    g.lineJoin = "round";
-    g.lineWidth = 3.4;
-    g.strokeStyle = KIT_INK;
-    g.stroke(shape);
-    g.save();
-    g.clip(shape);
-    g.fillStyle = KIT_CLOTH[side].mid;
-    g.fillRect(-12, -11, 24, 22);
-    g.fillStyle = KIT_WHITE.mid;
-    if (side === 0) for (const x of [-4.6, -1, 2.6]) g.fillRect(x, -11, 2, 22);
-    else for (const y of [-3.6, 0.6, 4.8]) g.fillRect(-12, y, 24, 2.2);
-    g.restore();
-  }),
-);
+const shirtArt = (side: PitchSide) =>
+  GFX.memo(`side-shirt:${side}`, (): Sprite =>
+    GFX.sprite(24, 22, 12, 11, (g: CanvasRenderingContext2D) => {
+      const shape = new Path2D(SHIRT_SHAPE);
+      g.lineJoin = "round";
+      g.lineWidth = 3.4;
+      g.strokeStyle = KIT_INK;
+      g.stroke(shape);
+      g.save();
+      g.clip(shape);
+      g.fillStyle = KIT_CLOTH[side].mid;
+      g.fillRect(-12, -11, 24, 22);
+      g.fillStyle = KIT_WHITE.mid;
+      if (side === 0)
+        for (const x of [-4.6, -1, 2.6]) g.fillRect(x, -11, 2, 22);
+      else for (const y of [-3.6, 0.6, 4.8]) g.fillRect(-12, y, 24, 2.2);
+      g.restore();
+    }),
+  );
 
 /** Three arrows on the grass, pointing right from the middle. */
-const arrowsArt = once((_: "arrows"): Sprite =>
-  GFX.sprite(120, 76, 60, 38, (g: CanvasRenderingContext2D) => {
-    const arrows = new Path2D();
-    for (const x of [-46, -10, 26]) {
-      arrows.moveTo(x, -26);
-      arrows.lineTo(x + 20, 0);
-      arrows.lineTo(x, 26);
-    }
-    g.lineJoin = g.lineCap = "round";
-    // Painted on the turf: a deeper green under the chalk, no dark shadow.
-    g.lineWidth = 13;
-    g.strokeStyle = "rgba(38,92,40,.55)";
-    g.stroke(arrows);
-    g.lineWidth = 8;
-    g.strokeStyle = "#fff8e6";
-    g.stroke(arrows);
-  }),
-);
+const arrowsArt = () =>
+  GFX.memo("side-arrows", (): Sprite =>
+    GFX.sprite(120, 76, 60, 38, (g: CanvasRenderingContext2D) => {
+      const arrows = new Path2D();
+      for (const x of [-46, -10, 26]) {
+        arrows.moveTo(x, -26);
+        arrows.lineTo(x + 20, 0);
+        arrows.lineTo(x, 26);
+      }
+      g.lineJoin = g.lineCap = "round";
+      // Painted on the turf: a deeper green under the chalk, no dark shadow.
+      g.lineWidth = 13;
+      g.strokeStyle = "rgba(38,92,40,.55)";
+      g.stroke(arrows);
+      g.lineWidth = 8;
+      g.strokeStyle = "#fff8e6";
+      g.stroke(arrows);
+    }),
+  );
 
 export class SideMark {
   private side: PitchSide | null = null;
@@ -93,7 +88,7 @@ export class SideMark {
     g.globalAlpha = 0.8 * this.seen;
     g.translate(right ? P.x1 - 92 : P.x0 + 92, (P.gy0 + P.gy1) / 2);
     if (!right) g.scale(-1, 1);
-    GFX.blit(g, arrowsArt("arrows"), 0, 0);
+    GFX.blit(g, arrowsArt(), 0, 0);
     g.restore();
   }
 

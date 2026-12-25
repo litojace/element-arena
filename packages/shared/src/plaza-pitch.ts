@@ -183,8 +183,8 @@ export class WalkLog {
       s.y += dy;
     }
   }
-  clear() {
-    this.steps = [];
+  get empty() {
+    return !this.steps.length;
   }
   /** The body at `t`; past the path's ends, at them. */
   at(t: number): BallBody | undefined {
@@ -219,12 +219,12 @@ export const pitchMatch = (t: number): PitchMatch => ({
 });
 
 /** Push bodies that overlap apart, half each, then out of any wall. */
-export function separateBodies(bodies: PlazaBody[]) {
+export function separateBodies(bots: readonly { body: PlazaBody }[]) {
   const min = PLAZA.radius * 2 + 4;
-  for (let i = 0; i < bodies.length; i++)
-    for (let j = i + 1; j < bodies.length; j++) {
-      const a = bodies[i],
-        b = bodies[j];
+  for (let i = 0; i < bots.length; i++)
+    for (let j = i + 1; j < bots.length; j++) {
+      const a = bots[i].body,
+        b = bots[j].body;
       let dx = b.x - a.x,
         dy = b.y - a.y,
         d = Math.hypot(dx, dy);
@@ -438,6 +438,12 @@ function think(m: PitchMatch, bot: PitchBot, people: readonly PitchPerson[]) {
   bot.stick = toward(b, ball.x - ux * 52, ball.y - uy * 52, pace, 4);
 }
 
+/** Near enough to touch or hold the ball within a step: nobody further off
+ * need be looked at (PLAZA_DRIBBLE.hold is the furthest, 74 px, and a step's
+ * walk and roll are under 20). */
+const inReach = (ball: Way, x: number, y: number) =>
+  Math.abs(ball.x - x) < 120 && Math.abs(ball.y - y) < 120;
+
 interface Toucher {
   id: number;
   side: PitchSide | null;
@@ -465,26 +471,33 @@ export function stepPitch(
     const from = { x: bot.body.x, y: bot.body.y };
     plazaStep(bot.body, bot.stick, dt);
     bot.rest = Math.max(0, bot.rest - dt);
-    if (bot.out) continue;
+    const { x, y, z, speed, dash: dashing } = bot.body;
+    if (bot.out || !inReach(m.ball, x, y)) continue;
     touchers.push({
       id: bot.id,
       side: bot.side,
       rules: 2,
       hold: false,
       from,
-      to: { ...bot.body, stick: bot.aim },
+      to: { x, y, z, speed, dash: dashing, stick: bot.aim },
     });
   }
-  separateBodies(m.bots.map((b) => b.body));
+  separateBodies(m.bots);
   const kicks: { p: PitchPerson; k: PitchKick; body: BallBody }[] = [];
   for (const p of people) {
     const from = p.at(m.t),
       to = p.at(end);
     for (const k of p.kicks(m.t, end)) kicks.push({ p, k, body: from });
-    if (!inPitch(to.x, to.y, PITCH_NEAR)) continue;
-    touchers.push({ ...p, id: p.id, hold: p.rules >= 2, from, to });
+    if (!inPitch(to.x, to.y, PITCH_NEAR) || !inReach(m.ball, to.x, to.y))
+      continue;
+    const { id, side, rules } = p;
+    touchers.push({ id, side, rules, hold: rules >= 2, from, to });
   }
-  const goal = playBall(m, touchers, kicks, dt);
+  // Most steps nobody is near it: it only rolls.
+  const goal =
+    touchers.length || kicks.length
+      ? playBall(m, touchers, kicks, dt)
+      : plazaBallRoll(m.ball, dt);
   m.t = end;
   if (m.shy && (m.shy.left -= ms) <= 0) m.shy = null;
   if (goal === undefined) return undefined;

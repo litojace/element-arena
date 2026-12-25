@@ -66,4 +66,31 @@ describe("a shot in Orb Ball, seen over a real link", () => {
     expect(r.gapP95).toBeLessThan(20);
     expect(r.kicks).toBeGreaterThan(5);
   });
+
+  it.each([
+    ["one snapshot in ten lost", { lost: 0.1 }],
+    ["one in twenty held up 300 ms", { held: { every: 20, ms: 300 } }],
+  ])("keeps it true with %s", (_, bad) => {
+    const { name: _name, ...link } = BALL_LINKS[1],
+      shots = playBall({
+        drill: "shots",
+        client: newBallClient,
+        ...link,
+        ...bad,
+        seed: 7,
+        count: 40,
+      }),
+      play = playBall({
+        drill: "play",
+        client: newBallClient,
+        ...link,
+        ...bad,
+        seed: 7,
+        count: 60,
+      });
+    expect(shots.responseMs).toBeLessThan(34);
+    expect(shots.gapP95).toBeLessThan(BEFORE["80 ms"].gapP95 / 5);
+    expect(shots.scored).toBeGreaterThan(80);
+    expect(play.gapP95).toBeLessThan(20);
+  });
 });

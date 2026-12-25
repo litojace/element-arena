@@ -31,10 +31,21 @@ export interface OrbBallScene {
   shoot(way: Way): number;
 }
 
+/** A pitch bot as the scene draws it; `waits`: beside the pitch, watching. */
+export interface DrawnBot extends Way {
+  waits: boolean;
+}
+
+/** A press this soon after Dash became KICK (ms), as the ball rolls in
+ * behind your run, was meant for the Dash the thumb was going down on. */
+const MEANT_DASH = 150;
+
 export class OrbBall {
   private view = new PlazaBallView();
   private asked = false;
-  private bots = new Map<number, Way>();
+  private bots = new Map<number, DrawnBot>();
+  /** Since when the button is KICK (your clock, ms); null: it is Dash. */
+  private kickSince: number | null = null;
   constructor(private scene: OrbBallScene) {}
 
   /** A snapshot, `lagMs` behind your clock; the others are placed by now. */
@@ -54,12 +65,25 @@ export class OrbBall {
 
   /** The dash button is KICK now: the ball is at your feet. */
   get canKick() {
-    return this.view.canKick(this.scene.body);
+    const can = this.view.canKick(this.scene.body);
+    if (!can) this.kickSince = null;
+    else this.kickSince ??= this.scene.steps.now;
+    return can;
+  }
+  /** The ball has only just rolled in behind you as you run on: not yours. */
+  private get passing() {
+    const { body, ball, steps } = this.scene;
+    return (
+      this.kickSince !== null &&
+      steps.now - this.kickSince < MEANT_DASH &&
+      body.speed > 0 &&
+      (ball.x - body.x) * body.vx + (ball.y - body.y) * body.vy < 0
+    );
   }
   /** The dash button or key was pressed. Returns true when it is a shot,
    * taken with the stick as it is read next (`kick`). */
   askKick() {
-    return (this.asked = this.canKick);
+    return (this.asked = this.canKick && !this.passing);
   }
   /** Nothing asked for before a photo or a sleep goes off after it. */
   forget() {
@@ -88,7 +112,7 @@ export class OrbBall {
   }
   /** Where a pitch bot is drawn: in your timeline, as the ball is. Anyone
    * else (and any bot of an older server): undefined. */
-  botAt(id: number): Way | undefined {
+  botAt(id: number): DrawnBot | undefined {
     return this.bots.get(id);
   }
   /** Your side: 0 blue, attacking right, 1 red; null not playing. */

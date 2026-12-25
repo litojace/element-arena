@@ -34,12 +34,14 @@ export interface PlazaViewState {
 
 /**
  * Advance one body's heading by `dt` seconds of its velocity. `hold` keeps
- * it facing the camera (a paired emote, a dance: art made for the front).
+ * it facing the camera (a paired emote, a dance: art made for the front);
+ * standing still it turns to `settle` (someone watching a game: the game).
  */
 export function stepPlazaView(
   b: PlazaViewState,
   dt: number,
   hold = false,
+  settle: BossView = "front",
 ): PlazaView {
   b.turnT = (b.turnT ?? 0) + dt;
   const vx = b.vx ?? 0,
@@ -56,7 +58,7 @@ export function stepPlazaView(
     }
   } else {
     b.stillT = (b.stillT ?? 0) + dt;
-    if (b.stillT >= PLAZA_VIEW_SETTLE) b.heading = "front";
+    if (b.stillT >= PLAZA_VIEW_SETTLE) b.heading = settle;
   }
   return plazaView(b.heading);
 }
