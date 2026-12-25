@@ -18,6 +18,16 @@ import { mainShape } from "../../apps/client/src/skins/svg-points";
 const IDS = Object.keys(CHARACTERS) as CharacterId[];
 /** Wings and fins fold or trail back along the body: no elbow to bend. */
 const NO_ELBOW: readonly CharacterId[] = ["halcyra", "mystowl", "glacelle"];
+/** Both arms hang at rest (the owner, 25 Dec); a cast lifts them (redesign-limbs). */
+const HANG: readonly CharacterId[] = [
+  "wombolder",
+  "cindrake",
+  "coilemur",
+  "pangrove",
+  "voltkit",
+  "lumoth",
+  "auralynx",
+];
 
 afterEach(() => {
   for (const id of IDS) useRedesign(id, null);
@@ -64,7 +74,14 @@ function nearArm(id: CharacterId) {
 }
 
 describe("a redesigned champion's arm in profile", () => {
-  it.each(IDS.filter((id) => !NO_ELBOW.includes(id)))(
+  it.each(HANG)("%s: hangs, the hand under the shoulder", (id) => {
+    useRedesign(id, POLISHED[id]!);
+    const { hand, shoulder } = nearArm(id);
+    expect(Math.abs(hand[0] - shoulder[0])).toBeLessThan(10);
+    expect(hand[1]).toBeGreaterThan(shoulder[1] + 18);
+  });
+
+  it.each(IDS.filter((id) => !NO_ELBOW.includes(id) && !HANG.includes(id)))(
     "%s: the hand is in front of the elbow and the shoulder",
     (id) => {
       useRedesign(id, POLISHED[id]!);
@@ -146,18 +163,13 @@ it("Halcyra spreads its wing back in a side-on strike, like today", () => {
   );
 });
 
-describe("a paw under a low chin, a ruff or a scarf", () => {
-  it.each(["sunbara", "auralynx", "lumoth", "voltkit"] as const)(
-    "%s: is never raised out of sight in profile",
-    (id) => {
-      const swing = POLISHED[id]!.limbSwing!;
-      for (const turn of [-2, -1, 1, 2])
-        for (const casting of [true, false])
-          expect(
-            Math.abs(swing(turn, { up: 1, casting, lateral: true })),
-          ).toBeLessThan(0.45);
-    },
-  );
+it("Sunbara's paw is never raised out of sight under its chin in profile", () => {
+  const swing = POLISHED.sunbara!.limbSwing!;
+  for (const turn of [-2, -1, 1, 2])
+    for (const casting of [true, false])
+      expect(
+        Math.abs(swing(turn, { up: 1, casting, lateral: true })),
+      ).toBeLessThan(0.45);
 });
 
 describe("Tidefin's gills", () => {

@@ -16,7 +16,7 @@ import type { Redesign, RedesignView } from "../registry";
 import { bodyOf, furOf, headOf } from "./base";
 import { fire, matte, metal, rounded, type Spine } from "./materials";
 import { blush, lampLight, NECKED, shift, type Kit } from "./soft";
-import { armIn, wristOf } from "./arm-rest";
+import { armIn, wristOf, type RestingArm } from "./arm-rest";
 import { ownArms } from "./own-arms";
 import { ARM_POSES } from "./arm-poses";
 import { HANGING } from "./limb-motion";
@@ -321,10 +321,12 @@ export const cindrakePolished: Redesign = {
       back = dir === "up",
       side = dir === "left";
     /** The bracer on the wrist of an arm at rest. */
-    const worn = (left: boolean) => {
-      const { x, y, angle } = wristOf(armIn(ARM_POSES.cindrake, dir, left));
+    const worn = (arm: RestingArm) => {
+      const { x, y, angle } = wristOf(arm);
       return bracer(k, t, x, y, angle);
     };
+    const wornOn = (left: boolean) =>
+      worn(armIn(ARM_POSES.cindrake, dir, left));
     // Raised beside the head, as today's are.
     const wings = group(
       wing(k, t),
@@ -344,9 +346,10 @@ export const cindrakePolished: Redesign = {
             up: backMark("plates", plates(k, t), skin),
           },
           onArm: {
-            left: back ? "" : worn(true),
-            right: back ? "" : worn(false),
-            side: side ? worn(false) : "",
+            left: back ? "" : wornOn(true),
+            right: back ? "" : wornOn(false),
+            side: side ? wornOn(false) : "",
+            far: side ? worn(ARM_POSES.cindrake.far) : "",
           },
         }),
         ...(arms === "raised" &&

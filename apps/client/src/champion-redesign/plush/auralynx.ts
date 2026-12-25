@@ -9,7 +9,7 @@ import { ARM_POSES } from "./arm-poses";
 import { armIn, wristOf } from "./arm-rest";
 import { ownArms } from "./own-arms";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
-import { HANGING_LOW } from "./limb-motion";
+import { HANGING_UNDER } from "./limb-motion";
 import { raisedArms } from "./raised-arm";
 
 /**
@@ -229,7 +229,7 @@ export const auralynxPolished: Redesign = {
     glow: "#c9f4ff",
     accent: "#262d5c",
   },
-  ...ownArms(ARM_POSES.auralynx, HANGING_LOW, { tail: [112, 158] }),
+  ...ownArms(ARM_POSES.auralynx, HANGING_UNDER, { tail: [112, 158] }),
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   groundDrop: 5.1,

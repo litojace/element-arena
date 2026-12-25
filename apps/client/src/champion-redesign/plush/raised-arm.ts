@@ -1,4 +1,5 @@
-import { dot, group, line } from "../kit";
+import { CHAMPION_OUTLINE } from "../../art-outline";
+import { dot, flat, group, line, swelling, type Pt } from "../kit";
 import type { Layers, Redesign, RedesignView, Sleeve } from "../registry";
 import { raisedSleeve } from "./sleeve";
 import type { Fur, Kit } from "./soft";
@@ -13,6 +14,21 @@ import type { Fur, Kit } from "./soft";
  */
 const EDGE =
   "M4 -7Q10 -3 8.6 6Q7.8 12 9.4 17Q13.6 22 12.4 28Q10.6 33.4 6 31.6Q4 37 0 36.8Q-4 37 -6 31.6Q-10.6 33.4 -12.4 28Q-13.6 22 -9.4 17Q-7.8 12 -8.6 6Q-10 -3 -4 -7";
+/** In profile the shoulder is open, as at rest (arm-shape.ts, `open`). */
+const OPEN = {
+  edge: "M8.6 6Q7.8 12 9.4 17Q13.6 22 12.4 28Q10.6 33.4 6 31.6Q4 37 0 36.8Q-4 37 -6 31.6Q-10.6 33.4 -12.4 28Q-13.6 22 -9.4 17Q-7.8 12 -8.6 6",
+  swells: [1, -1].map((way) =>
+    (
+      [
+        [8.3, 8.6],
+        [8.6, 6],
+        [9, 3],
+        [8.9, 0],
+        [7.8, -2.8],
+      ] as const
+    ).map(([x, y]): Pt => [x * way, y]),
+  ),
+};
 /** Where a band goes round the wrist, from the shoulder. */
 export const RAISED_WRIST = 15.5;
 /** Three digging claws at the ends of the toes, short and round. */
@@ -45,6 +61,11 @@ interface RaisedArm {
   };
   /** How big, beside the shared build's. */
   size?: number;
+  /**
+   * Its shoulder has a line in profile too: Sunbara's and Pyranda's, whose
+   * arms the owner approved as they are.
+   */
+  lined?: boolean;
 }
 /** In profile the resting paw lies forward: the raised arm starts from there. */
 const SIDE_TURN = 38;
@@ -61,16 +82,24 @@ export function raisedArms(
     under = "",
     shoulder = { front: [116, 126], side: [105, 126] },
     size = 1,
+    lined = false,
   }: RaisedArm,
 ): Layers {
+  const isOpen = dir === "left" && !lined;
   const coat = k.linear(
     "raised",
     [0, -8, 0, 36],
-    [
-      [0, fur.mid],
-      [0.55, fur.coat],
-      [1, fur.lit],
-    ],
+    isOpen
+      ? [
+          [0.1, fur.coat, 0],
+          [0.45, fur.coat, 1],
+          [1, fur.lit, 1],
+        ]
+      : [
+          [0, fur.mid],
+          [0.55, fur.coat],
+          [1, fur.lit],
+        ],
   );
   // The palm faces the viewer from the front only.
   const palm =
@@ -85,8 +114,13 @@ export function raisedArms(
       `${EDGE}Z`,
       coat,
       palm + line("M-5 31.4V28.6M5 31.4V28.6", fur.ink, 1.7, 0.55),
-      { outline: EDGE },
+      { outline: isOpen ? OPEN.edge : EDGE },
     ) +
+    (isOpen
+      ? OPEN.swells
+          .map((run) => flat(swelling(run, CHAMPION_OUTLINE), fur.ink))
+          .join("")
+      : "") +
     (sleeve ? raisedSleeve(k, sleeve) : "") +
     worn;
   const [x, y] = shoulder.front;

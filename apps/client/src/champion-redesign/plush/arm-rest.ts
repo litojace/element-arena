@@ -9,7 +9,7 @@ import type {
   Sleeve,
   WristSeat,
 } from "../registry";
-import { armShape } from "./arm-shape";
+import { armShape, type LineStarts } from "./arm-shape";
 import type { Spine } from "./materials";
 import { spineSleeve } from "./sleeve";
 import { bodyCoat, underHead, type Fur, type Kit } from "./soft";
@@ -28,6 +28,8 @@ export interface RestingArm {
   cuff?: number;
   /** Digging claws out of its end: how long, and dark horn or pale. */
   claws?: { long: number; tone: keyof typeof CLAW_TONES };
+  /** In profile: how far along it its lines start (armShape). */
+  starts?: LineStarts;
 }
 export interface ArmRest {
   front: RestingArm;
@@ -99,6 +101,7 @@ export const armLight = (
   fur: Fur,
   [from, to]: readonly [Pt, Pt],
   paw = fur.lit,
+  full = 0.5,
 ) =>
   flat(
     "M0 0H200V200H0Z",
@@ -107,18 +110,18 @@ export const armLight = (
       [...from, ...to],
       [
         [0, fur.coat, 0],
-        [0.5, fur.coat, 1],
+        [full, fur.coat, 1],
         [1, paw, 1],
       ],
     ),
   );
 /** Where an arm's light runs: straight down, or along one that rises. */
-const lightOn = (spine: Spine): [Pt, Pt] => {
+const lightOn = (spine: Spine, opens?: number): [Pt, Pt] => {
   const [rootX, rootY, half] = spine[0],
     [tipX, tipY] = spine[spine.length - 1];
-  return tipY > rootY + half * 1.5
+  return opens !== undefined || tipY > rootY + half * 1.5
     ? [
-        [0, rootY + half],
+        [0, opens ?? rootY + half],
         [0, tipY + 4],
       ]
     : [
@@ -132,11 +135,14 @@ export function restingArm(
   k: Kit,
   dir: RedesignView,
   fur: Fur,
-  { spine, wrist, cuff = wrist, claws }: RestingArm,
+  { spine, wrist, cuff = wrist, claws, starts }: RestingArm,
   name: string,
   sleeve?: Sleeve | null,
 ) {
-  const { fill, edge, crease } = armShape(spine, dir === "left");
+  const across = dir !== "left" ? null : name === "armL" ? "behind" : "across";
+  const { fill, edge, crease, opens } = armShape(spine, across, starts);
+  // Across the body the arm has no color at its open shoulder: the body's shows.
+  const isOpen = opens !== undefined;
   return (
     (claws
       ? roundClaws(
@@ -147,9 +153,16 @@ export function restingArm(
       : "") +
     k.form(
       fill,
-      bodyCoat(k, fur, dir),
-      underHead(k, fur.deep) +
-        armLight(k, name, fur, lightOn(spine)) +
+      isOpen ? "none" : bodyCoat(k, fur, dir),
+      (isOpen ? "" : underHead(k, fur.deep)) +
+        armLight(
+          k,
+          name,
+          fur,
+          lightOn(spine, opens),
+          fur.lit,
+          isOpen ? 0.3 : 0.5,
+        ) +
         line(toes(spine, [-0.42, 0.42], [-0.6, 8]), fur.ink, 1.7, 0.55),
       { outline: edge },
     ) +

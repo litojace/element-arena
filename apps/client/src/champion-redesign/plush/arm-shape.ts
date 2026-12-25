@@ -1,21 +1,31 @@
 import { CHAMPION_OUTLINE } from "../../art-outline";
-import { alongSpine, mirroredPath, smooth, taper, type Pt } from "../kit";
+import {
+  alongSpine,
+  mirroredPath,
+  ribbon,
+  smooth,
+  swelling,
+  taper,
+  type Pt,
+} from "../kit";
 import type { Spine } from "./materials";
 
 /**
  * The outline of an arm along its spine, and how it leaves the body. An arm at
  * the body's side (from the front and from behind) grows out of the shoulder:
  * its upper line comes from under the chin, its lower one from the armpit, and
- * between the two there is no line. An arm across the body (in profile) has a
- * whole, round shoulder.
+ * between the two there is no line. An arm across the body (in profile) is open
+ * at the shoulder: two lines that start on the body, below the head.
  */
 export interface ArmShape {
   /** What is filled: closed, over the body's own line at the shoulder. */
   fill: string;
   /** Its line. */
   edge: string;
-  /** The armpit's crease, filled: it thins to nothing from the line's end. */
+  /** What the line thins to nothing in at its ends, filled. */
   crease: string;
+  /** An open shoulder: the height below which both of its lines have begun. */
+  opens?: number;
 }
 
 /** A round end: how far past the last point, and how wide there. */
@@ -113,22 +123,76 @@ function grown(spine: Spine): ArmShape {
   };
 }
 
-/** An arm across the body, its shoulder whole. */
-function whole(spine: Spine): ArmShape {
-  const [upper, lower] = edges([
-    ...[...ending(spine, 0)].reverse(),
-    ...spine,
-    ...ending(spine, 1),
-  ]);
-  const d = smooth([...upper, ...lower.reverse()]);
-  return { fill: d, edge: d, crease: "" };
+/** How far along the arm each of its lines has its full weight. */
+export type LineStarts = readonly [front: number, back: number];
+const STARTS: LineStarts = [0.36, 0.3];
+/** Steps an arm across the body is drawn in, and how long a line swells. */
+const STEPS = 24,
+  SWELLS = 9;
+/** Both edges of an arm across the body, from its shoulder to its paw. */
+const flowing = (spine: Spine) =>
+  edges([...spine, ending(spine, 1)[0]]).map((side) =>
+    alongSpine(
+      side.slice(0, spine.length).map(([x, y]) => [x, y, 0] as const),
+      STEPS + 1,
+    ).map(({ x, y }): Pt => [x, y]),
+  );
+/**
+ * One line of it from `start` on, and what it grows out of: from nothing, up
+ * toward the shoulder, in a soft swell.
+ */
+function lineFrom(side: readonly Pt[], start: number) {
+  const run = [side[start + 1], side[start]];
+  let top = start;
+  for (let long = 0; top > 0 && long < SWELLS; top--) {
+    const [x, y] = side[top];
+    long += Math.hypot(side[top - 1][0] - x, side[top - 1][1] - y);
+    run.push(side[top - 1]);
+  }
+  return {
+    whole: side.slice(top),
+    line: side.slice(start),
+    swell: swelling(run, CHAMPION_OUTLINE),
+  };
+}
+/**
+ * An arm across the body: open at the shoulder. Its color is the body's own
+ * there, and its two lines start on the body, clear of the head and of each
+ * other, each from nothing.
+ */
+function open(spine: Spine, [front, back]: LineStarts): ArmShape {
+  const [behind, before] = flowing(spine);
+  const [tipBehind, tipBefore] = edges(ending(spine, 1));
+  const rear = lineFrom(behind, Math.round(back * STEPS)),
+    fore = lineFrom(before, Math.round(front * STEPS));
+  /** Down the back, round the paw and up the front. */
+  const round = (from: readonly Pt[], to: readonly Pt[]) =>
+    smooth([...from, ...tipBehind, ...[...to, ...tipBefore].reverse()], false);
+  return {
+    // Not past its lines' starts: the body's own line is close behind it.
+    fill: `${round(rear.whole, fore.whole)}Z`,
+    edge: round(rear.line, fore.line),
+    crease: rear.swell + fore.swell,
+    opens: Math.max(rear.whole[0][1], fore.whole[0][1]),
+  };
 }
 
 const mirroredSpine = (spine: Spine): Spine =>
   spine.map(([x, y, half]) => [200 - x, y, half] as const);
-/** The shape of an arm on either side of the body, or across it. */
-export function armShape(spine: Spine, across: boolean): ArmShape {
-  if (across) return whole(spine);
+/**
+ * The shape of an arm at either side of the body, across it, or behind it (the
+ * far one in profile: the body hides its root).
+ */
+export function armShape(
+  spine: Spine,
+  across: "across" | "behind" | null,
+  starts = STARTS,
+): ArmShape {
+  if (across === "across") return open(spine, starts);
+  if (across === "behind") {
+    const d = ribbon([...spine, ...ending(spine, 1)]);
+    return { fill: d, edge: d, crease: "" };
+  }
   if (spine[0][0] >= 100) return grown(spine);
   const { fill, edge, crease } = grown(mirroredSpine(spine));
   return {

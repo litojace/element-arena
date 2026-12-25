@@ -20,7 +20,7 @@ import { ball, blush, bodyCoat, lampLight, underHead, type Kit } from "./soft";
 import { ownArms } from "./own-arms";
 import { ARM_POSES } from "./arm-poses";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
-import { HANGING_LOW } from "./limb-motion";
+import { HANGING_UNDER } from "./limb-motion";
 import { raisedArms } from "./raised-arm";
 
 /**
@@ -312,7 +312,7 @@ export const voltkitPolished: Redesign = {
     glow: "#7ff3ff",
     accent: "#27a5c9",
   },
-  ...ownArms(ARM_POSES.voltkit, HANGING_LOW, { tail: [106, 157] }),
+  ...ownArms(ARM_POSES.voltkit, HANGING_UNDER, { tail: [106, 157] }),
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   lowLid: 3,
