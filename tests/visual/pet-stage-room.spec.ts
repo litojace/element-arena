@@ -18,6 +18,8 @@ const SIZES = [
   { name: "852x393", width: 852, height: 393 },
 ] as const;
 const MYTHICALS = PET_SKINS.filter((s) => s.rarity === "mythical");
+/** A test each: all six in one ran for most of the suite's budget. */
+const SPECIES = [...new Set(MYTHICALS.map((s) => s.species))];
 /** Comet King's star falls in from the sky, past the edge (s). */
 const FALLS_IN = 0.5;
 /**
@@ -60,13 +62,20 @@ const room = (page: Page) =>
     return at.top + (top / n) * at.height - stage.top;
   }, PET_FX_FRAME.size);
 
-for (const size of SIZES)
-  test(`every Mythical arrives and says hello inside its stage at ${size.name}`, async ({
+for (const [size, species] of SIZES.flatMap((size) =>
+  SPECIES.map((species) => [size, species] as const),
+))
+  test(`each Mythical ${species} arrives and says hello inside its stage at ${size.name}`, async ({
     browser,
   }) => {
+    // About 35 s on a cloud container, most of it opening the game: twice
+    // what a slow CI runner needs.
+    test.setTimeout(180_000);
+    const skins = MYTHICALS.filter((s) => s.species === species);
     const context = await browser.newContext({
       viewport: { width: size.width, height: size.height },
-      deviceScaleFactor: 2,
+      // (Read at two pixels an art unit: a sharper screen only costs time.)
+      deviceScaleFactor: 1,
       isMobile: true,
       hasTouch: true,
     });
@@ -77,12 +86,12 @@ for (const size of SIZES)
       await openLobby(page);
       await page.click('.lobby-rail [data-lobby-action="shop"]');
       await page.click('[data-ui-section="pets"]');
+      await page.click(`[data-pet-species="${species}"]`);
       const least: Record<string, number> = {};
       const under: Record<string, number> = {};
       for (const [crest, skin] of HIGHEST_AT.flatMap((at) =>
-        MYTHICALS.map((skin) => [at, skin] as const),
+        skins.map((skin) => [at, skin] as const),
       )) {
-        await page.click(`[data-pet-species="${skin.species}"]`);
         await settle(page);
         // Its clock moves only in steps: every moment is looked at, however
         // slow this machine is.
@@ -129,8 +138,7 @@ for (const size of SIZES)
         });
         await page.clock.resume();
       }
-      console.log(size.name, least, under);
-      for (const { id } of MYTHICALS) {
+      for (const { id } of skins) {
         expect(least[id], `${id}: room over it`).toBeGreaterThanOrEqual(ROOM);
         expect(under[id], `${id}: room under its floor`).toBeGreaterThanOrEqual(
           0,
