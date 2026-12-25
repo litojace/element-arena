@@ -164,7 +164,7 @@ export const CHAPTER_3_YAWN: Comic = {
           ms: 5800,
           camera: {
             from: { x: 0, y: 1, zoom: 1.02 },
-            to: { x: 0, y: 2.5, zoom: 1.05 },
+            to: { x: 0, y: 2, zoom: 1.04 },
             ms: 3600,
           },
           props: [
