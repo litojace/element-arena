@@ -6,22 +6,25 @@ For whoever opens or reviews the PR of `claude/story-chapter-6`. Written on
 
 ## Must be green before the PR
 
-Unit and integration: 9,324 pass and these 11 fail. Run them again once the
-branch each waits for is in.
+On 5cbcbe990 (main 2a6f4bebb merged in, 25 Dec): unit 10,085 pass and 13 fail,
+integration all pass. The 11 below, and two that came with main: the last two
+rows. Run them again once the branch each waits for is in.
 
-| Test                                                                                       | What fails                                                                       | What it waits for                              |
-| ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- | ---------------------------------------------- |
-| `story-catalog`, "holds to every rule"                                                     | `c6` has order 6 as the fourth chapter, and doesn't open after the one before it | the rows of chapters 4 and 5                   |
-| `story-hum-lights`, "burn in their Keepers' elements, in the order of the story"           | the fourth light is `emberwing`, not `somnara`                                   | the rows of chapters 4 and 5                   |
-| `story-briefing-line`, "names every stage of the catalog, in every language"               | chapters 2 and 3 have no `story.name.*` here                                     | the newest chapters 2 and 3                    |
-| `story-why`, "is said for every stage, in a line of at most 80 characters"                 | chapters 2 and 3 have no `story.why.*` here                                      | the newest chapters 2 and 3                    |
-| `story-win`, "is said for every Keeper of the catalog, in every language"                  | `c2-t8`, `c3-t8`                                                                 | the newest chapters 2 and 3                    |
-| `story-comic-cast`, "has no guest that no panel draws"                                     | `tidelotl`                                                                       | chapter 2's comics                             |
-| `story-comic-cast`, "keeps each name under a fighter inside the panel, first shot to last" | `ch3.opening/gardens`                                                            | the newest chapter 3                           |
-| `story-scenery`, "shows every picture that is painted"                                     | 32 pictures of `shallows-*` and `gardens-*`; none is chapter 6's                 | the newest comics of chapters 2 and 3          |
-| `story-trail-paint`, "puts every stop of every chapter in a scene of its own place"        | stops the trail has no scene for, `ch2.opening` first                            | the trails of chapters 2, 3 and 6              |
-| `story-trail-paint`, "ships a far layer and a ground for every chapter, and nothing else"  | `trail-c2-*`, `trail-c3-*`, `trail-c6-*`                                         | the same                                       |
-| `story-trail-paint`, "are of the painters, layout and chapters as they are now"            | the fingerprint                                                                  | one repaint, when every trail is on one branch |
+| Test                                                                                          | What fails                                                                       | What it waits for                                          |
+| --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `story-catalog`, "holds to every rule"                                                        | `c6` has order 6 as the fourth chapter, and doesn't open after the one before it | the rows of chapters 4 and 5                               |
+| `story-hum-lights`, "burn in their Keepers' elements, in the order of the story"              | the fourth light is `emberwing`, not `somnara`                                   | the rows of chapters 4 and 5                               |
+| `story-briefing-line`, "names every stage of the catalog, in every language"                  | chapters 2 and 3 have no `story.name.*` here                                     | the newest chapters 2 and 3                                |
+| `story-why`, "is said for every stage, in a line of at most 80 characters"                    | chapters 2 and 3 have no `story.why.*` here                                      | the newest chapters 2 and 3                                |
+| `story-win`, "is said for every Keeper of the catalog, in every language"                     | `c2-t8`, `c3-t8`                                                                 | the newest chapters 2 and 3                                |
+| `story-comic-cast`, "has no guest that no panel draws"                                        | `tidelotl`                                                                       | chapter 2's comics                                         |
+| `story-comic-cast`, "keeps each name under a fighter inside the panel, first shot to last"    | `ch3.opening/gardens`                                                            | the newest chapter 3                                       |
+| `story-scenery`, "shows every picture that is painted"                                        | 32 pictures of `shallows-*` and `gardens-*`; none is chapter 6's                 | the newest comics of chapters 2 and 3                      |
+| `story-trail-paint`, "puts every stop of every chapter in a scene of its own place"           | stops the trail has no scene for, `ch2.opening` first                            | the trails of chapters 2, 3 and 6                          |
+| `story-trail-paint`, "ships a far layer and a ground for every chapter, and nothing else"     | `trail-c2-*`, `trail-c3-*`, `trail-c6-*`                                         | the same                                                   |
+| `story-trail-paint`, "are of the painters, layout and chapters as they are now"               | the fingerprint                                                                  | one repaint, when every trail is on one branch             |
+| `stickers`, "comes with each chapter's first star chest"                                      | `stickers-c2` first, then c3 and c6                                              | the newest chapters 2 and 3; chapter 6's own pack is #1669 |
+| `story-comic-calm`, "with Reduce motion, leaves out only pictures that are motion themselves" | three pictures of `ch3.opening`                                                  | chapter 3's entries in the list; chapter 6's are in        |
 
 The Encores were measured at `0722daefc`, before main came in. What came in
 with it (`apps/server/src`, `packages/shared/src`) touches only Prismell's
@@ -262,11 +265,11 @@ The check that a bubble names the right speaker (ff5c3757d's test) is in; no cha
 
 From the LEAD (24 Dec; #320, comments 8034548666 and 8034767924). Checked that morning: both PRs still open. **Never add a line before its PR is on main** (or merged into the branch): the server refuses a prize whose row is missing, and `stickerPackOf` throws for a chapter without a pack. In `packages/shared/src/story/chapters/c6.ts`, with `SINCE` as it stands there:
 
-| Where                 | What to add                                                    | Needs |
-| --------------------- | -------------------------------------------------------------- | ----- |
-| `KEEPER` (c6-t8)      | `titles: [{ id: KEEPER_TITLES.c6.title, since: SINCE }]`       | #1670 |
-| The chest at 6 stars  | `items: [{ id: stickerPackOf("c6").item, since: SINCE }]`      | #1669 |
-| The chest at 12 stars | `items: [{ id: STORY_FRAMES.c6.id, since: SINCE }]`            | #1670 |
+| Where                 | What to add                                               | Needs |
+| --------------------- | --------------------------------------------------------- | ----- |
+| `KEEPER` (c6-t8)      | `titles: [{ id: KEEPER_TITLES.c6.title, since: SINCE }]`  | #1670 |
+| The chest at 6 stars  | `items: [{ id: stickerPackOf("c6").item, since: SINCE }]` | #1669 |
+| The chest at 12 stars | `items: [{ id: STORY_FRAMES.c6.id, since: SINCE }]`       | #1670 |
 
 Imports: `stickerPackOf` from `../../stickers.js`, `STORY_FRAMES` from `../../journey.js`, `KEEPER_TITLES` from `../keeper-titles.js`. The chests keep their coins. Then change the comment at the top of `c6.ts` that says the prizes come later.
 
@@ -303,13 +306,13 @@ The list is of 46690a949; 81015c923 also changes docs/story-comics.md, previousl
 
 The LEAD's list from account 2's trial (`docs/story-all-trial-faults.md` on `claude/story-all-trial`). Pictures in `trial-faults/`: before and after, six languages at 667x375 and 852x393, the ember at 4x.
 
-| Fault | What changed |
-| --- | --- |
-| Second "Previously" page | Waits for chapter 5 on main (711c3eedc, then 2e0ef63fc; both still apply on 540cf2b25) |
-| `waxed-shut`, Ladle's tail | The bubble came while the camera still moved, its tail on a candle. The camera is there sooner (1.8 s) and Ladle speaks at 1.2 s; the rest of the page comes 0.6 s later, the page lasts 7 s |
-| Spanish | `story.name.c6-t2` is "Lluvia de Brasas", the skill's name; "apagados" for "fríos" in `waxedShut` |
-| Embers, Reduce motion | Two land and lie glowing on `ember-rain` and `two-echoes`, in every setting: `festival-ember-landed`, a new picture of the same coal on the sand |
-| `nice-dodging`, `say-that`, `past-us`, `that-laugh` | Found with the trial's newer check: a bubble hung over YOU in Korean or Japanese at 667. YOU stand further left and look at Lumiwick; Pyranda's first bubble moved |
+| Fault                                               | What changed                                                                                                                                                                                 |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Second "Previously" page                            | Waits for chapter 5 on main (711c3eedc, then 2e0ef63fc; both still apply on 540cf2b25)                                                                                                       |
+| `waxed-shut`, Ladle's tail                          | The bubble came while the camera still moved, its tail on a candle. The camera is there sooner (1.8 s) and Ladle speaks at 1.2 s; the rest of the page comes 0.6 s later, the page lasts 7 s |
+| Spanish                                             | `story.name.c6-t2` is "Lluvia de Brasas", the skill's name; "apagados" for "fríos" in `waxedShut`                                                                                            |
+| Embers, Reduce motion                               | Two land and lie glowing on `ember-rain` and `two-echoes`, in every setting: `festival-ember-landed`, a new picture of the same coal on the sand                                             |
+| `nice-dodging`, `say-that`, `past-us`, `that-laugh` | Found with the trial's newer check: a bubble hung over YOU in Korean or Japanese at 667. YOU stand further left and look at Lumiwick; Pyranda's first bubble moved                           |
 
 **The calm list.** `tests/unit/story-comic-calm.test.ts` is only on the trial's branch, so chapter 6's entries are in `plan/calm-list-chapter-6.patch` (made on 2271a2788), with a test that the two landed embers stay. What it lists, each looked at in normal, Reduce motion and Low:
 
@@ -328,3 +331,30 @@ The LEAD's list from account 2's trial (`docs/story-all-trial-faults.md` on `cla
 From account 2's whole read (#320, comment 8045429845). `that-laugh`, "hah-hah-hah": x 74 to 64 and bottom 84 to 83. The 67 they proposed cleared the eyes but still grazed an arm at 667 by 1 px; 852x393, whose panel is shorter, needs 64. Measured every 50 ms of its life in six languages at 667, 844, 852 and 1440: it touches no figure or bubble (the nearest is 6 px, at 852).
 
 The same measurement over chapter 6's other sounds (English and Vietnamese) found one more: `soup-kitchen`, Puff's "pff" came up against Ladle's face on phones, so x 44 to 41, over Puff's own head; looked at in English, Vietnamese and Japanese. "fwmp" (the landing) and the grove's "pff" are clear to the eye: only their slanted boxes meet a corner. Pictures: `trial-faults/sounds-off-faces.webp`, `that-laugh-six-languages.webp`.
+
+## Main merged in (25 Dec), new head 5cbcbe990
+
+Main 2a6f4bebb (chapter 1's comics, #1656) is in `claude/story-chapter-6` as a
+true merge. The branch keeps chapters 2 and 3 as it had them: taking their
+files out here would delete them again when they reach main.
+
+**The pull request's tree, rehearsed** (main 2a6f4bebb + `plan/own-files.txt`,
+in a checkout that was not pushed): nothing to settle, nothing deleted. What it
+needs from others, from its typecheck:
+
+| Needs                                                                                                  | From                                                                                                   |
+| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| cues `blip`, `cheer`, `slide`, `trickle`; `story/nobody-leaves.ts`                                     | chapter 2                                                                                              |
+| cues `copyGiggle`, `puff`, `gasp`; `cues/recipe-parts.ts`; `battle/plate-sides.ts`; `story/lantern.ts` | chapter 3                                                                                              |
+| cues `flutter`, `sizzle`                                                                               | chapter 5                                                                                              |
+| **cues `thunder`, `grumble`** (four uses in `chapter-6-promise.ts`, with Fizz and Crackle's storm)     | **chapter 7's sounds, 7741f9859: one commit that stands alone. It has to be on main before chapter 6** |
+
+`cast/inkpurr.ts` and `cast/tidelotl.ts` are off our list: they are chapters 3
+and 2's, and b118cb061 only touched their shadows. Files that name every
+chapter (`comics.ts`, `sets.ts`, the word lists, `cues/index.ts`...) also carry
+chapters 2 to 7's rows on this branch: at the turn, keep the rows main has and
+add ours only.
+
+`lost-lines.py` prints one line, chapter 3's (`story-keeper-page.ts`);
+`silent-reverts.py` prints only lines chapter 6 replaces, and
+`story.goal.feat.gloomshade`, whose newer words are chapter 3's.

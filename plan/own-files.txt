@@ -9,10 +9,7 @@ apps/client/src/i18n/areas/story/c6-en.ts
 apps/client/src/i18n/areas/story/c6-es.ts
 apps/client/src/i18n/areas/story/c6-ja.ts
 apps/client/src/i18n/areas/story/c6-ko.ts
-apps/client/src/i18n/areas/story/c6-new-en.ts
-apps/client/src/i18n/areas/story/c6-sofar.ts
 apps/client/src/i18n/areas/story/c6-vi.ts
-apps/client/src/i18n/areas/story/c6-why.ts
 apps/client/src/i18n/areas/story/c6-zh-Hans.ts
 apps/client/src/i18n/areas/story/en.ts
 apps/client/src/i18n/areas/story/es.ts
@@ -72,13 +69,11 @@ apps/client/src/story/comic/cast/cragmuff.ts
 apps/client/src/story/comic/cast/guest.ts
 apps/client/src/story/comic/cast/hearthhollow-people.ts
 apps/client/src/story/comic/cast/index.ts
-apps/client/src/story/comic/cast/inkpurr.ts
 apps/client/src/story/comic/cast/lumiwick-pose.ts
 apps/client/src/story/comic/cast/lumiwick-rig.ts
 apps/client/src/story/comic/cast/lumiwick.ts
 apps/client/src/story/comic/cast/pet-guest-rig.ts
 apps/client/src/story/comic/cast/thing-in-hand.ts
-apps/client/src/story/comic/cast/tidelotl.ts
 apps/client/src/story/comic/cast/villagers.ts
 apps/client/src/story/comic/chapters/chapter-1-acorn.ts
 apps/client/src/story/comic/chapters/chapter-1-good-while.ts
@@ -122,8 +117,6 @@ apps/client/src/story/comic/panel-nodes.ts
 apps/client/src/story/comic/previously.ts
 apps/client/src/story/comic/scenery/hum-lights.ts
 apps/client/src/story/comic/scenery/paint/broad-steps.ts
-apps/client/src/story/comic/scenery/paint/canyon-props.ts
-apps/client/src/story/comic/scenery/paint/canyon-rock.ts
 apps/client/src/story/comic/scenery/paint/canyon.ts
 apps/client/src/story/comic/scenery/paint/climb.ts
 apps/client/src/story/comic/scenery/paint/festival-gifts.ts
@@ -157,9 +150,6 @@ apps/client/src/story/comic/scenery/paint/storm-twins-shape.ts
 apps/client/src/story/comic/scenery/paint/teapot.ts
 apps/client/src/story/comic/scenery/paint/wax-relief.ts
 apps/client/src/story/comic/scenery/paint/wish-wall.ts
-apps/client/src/story/comic/scenery/painted/canyon-far.webp
-apps/client/src/story/comic/scenery/painted/canyon-mid.webp
-apps/client/src/story/comic/scenery/painted/canyon-rock.webp
 apps/client/src/story/comic/scenery/painted/canyon.inputs.json
 apps/client/src/story/comic/scenery/painted/climb-foot.webp
 apps/client/src/story/comic/scenery/painted/climb-wax-running.webp
@@ -177,7 +167,6 @@ apps/client/src/story/comic/scenery/painted/festival-kiosk.webp
 apps/client/src/story/comic/scenery/painted/festival-lantern-lit.webp
 apps/client/src/story/comic/scenery/painted/festival-lantern-old-lit.webp
 apps/client/src/story/comic/scenery/painted/festival-lantern-old-stood.webp
-apps/client/src/story/comic/scenery/painted/festival-lantern-old.webp
 apps/client/src/story/comic/scenery/painted/festival-string-slack.webp
 apps/client/src/story/comic/scenery/painted/festival-string.webp
 apps/client/src/story/comic/scenery/painted/festival-teapot.webp
@@ -255,7 +244,6 @@ apps/client/src/story/comic/scenery/painted/wish-wall-chair-right.webp
 apps/client/src/story/comic/scenery/painted/wish-wall-chair.webp
 apps/client/src/story/comic/scenery/painted/wish-wall-dawn-far.webp
 apps/client/src/story/comic/scenery/painted/wish-wall-dawn.webp
-apps/client/src/story/comic/scenery/painted/wish-wall-lantern.webp
 apps/client/src/story/comic/scenery/painted/wish-wall-night-far.webp
 apps/client/src/story/comic/scenery/painted/wish-wall-night.webp
 apps/client/src/story/comic/scenery/painted/wish-wall.inputs.json
@@ -268,7 +256,6 @@ apps/client/src/story/keepers/keeper-drawings.ts
 apps/client/src/story/keepers/keeper-view.ts
 apps/client/src/story/keepers/keeper-views.ts
 apps/client/src/story/keepers/lumiwick-brazier.ts
-apps/client/src/story/keepers/lumiwick-fire.ts
 apps/client/src/story/keepers/lumiwick-fx.ts
 apps/client/src/story/keepers/lumiwick.ts
 apps/client/src/story/world/trail/painted/inputs.json
@@ -300,6 +287,7 @@ tests/unit/shade-styles.test.ts
 tests/unit/shrunk-atlas.test.ts
 tests/unit/story-chapter-6-cast.test.ts
 tests/unit/story-chapter-6-words.test.ts
+tests/unit/story-comic-calm.test.ts
 tests/unit/story-comic-cast.test.ts
 tests/unit/story-comic-champion.test.ts
 tests/unit/story-comic-lumiwick.test.ts
@@ -310,6 +298,7 @@ tests/unit/story-hum-lights.test.ts
 tests/unit/story-lumiwick-allies.test.ts
 tests/unit/story-lumiwick-screen.test.ts
 tests/unit/story-lumiwick.test.ts
+tests/unit/story-previously.test.ts
 tests/unit/story-sounds.test.ts
 tests/visual/comic-reading.ts
 tests/visual/harness/comic-cast-shadows.ts
