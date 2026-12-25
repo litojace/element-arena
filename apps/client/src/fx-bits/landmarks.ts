@@ -133,14 +133,21 @@ export function landmark<C extends keyof Landmarks>(
 type Pawed = {
   [C in keyof Landmarks]: Landmarks[C] extends { pawL: Landmark } ? C : never;
 }[keyof Landmarks];
-/** The paw nearer to what a champion aims at. */
+/**
+ * How much further its left paw must reach for a move to leave it (court
+ * units). Up and down the court both reach as far, but for their sway: the
+ * nearer one alone would change from one frame to the next.
+ */
+const FURTHER = 12;
+/** The paw a champion aims with: its right, or its left if that is nearer. */
 export function pawToward(
   at: Follow | undefined,
   champion: Pawed,
   aim: number,
 ): Pt | undefined {
-  const reach = (p: Pt) => p.x * Math.cos(aim) + p.y * Math.sin(aim);
-  return [landmark(at, champion, "pawL"), landmark(at, champion, "pawR")]
-    .filter((p) => !!p)
-    .sort((p, q) => reach(q) - reach(p))[0];
+  const reach = (p: Pt) => p.x * Math.cos(aim) + p.y * Math.sin(aim),
+    left = landmark(at, champion, "pawL"),
+    right = landmark(at, champion, "pawR");
+  if (!left || !right) return left ?? right;
+  return reach(left) - reach(right) > FURTHER ? left : right;
 }

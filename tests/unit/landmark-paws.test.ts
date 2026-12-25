@@ -6,7 +6,8 @@ import {
 } from "../../apps/client/src/animation/part-point";
 import type { CreaturePart } from "../../apps/client/src/creature-design";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
-import { LANDMARKS } from "../../apps/client/src/fx-bits/landmarks";
+import { LANDMARKS, pawToward } from "../../apps/client/src/fx-bits/landmarks";
+import type { Follow } from "../../apps/client/src/fx-kits";
 
 type Spot = readonly [CreaturePart, number, number, PartViews?];
 /** The paws moves leave, and the champion's right one for each. */
@@ -42,5 +43,34 @@ describe("a move leaves the paw, not the place it used to be", () => {
       [farX, farY] = seenPoint("voltkit", "left", part, [x, y], views);
     expect(farX).toBeCloseTo(70.4, 0);
     expect(farY).toBeCloseTo(152, 0);
+  });
+});
+
+describe("the paw a beam leaves", () => {
+  /** Voltkit seen from the front or the back, its left paw at `left`. */
+  const paws = (left: [number, number], right: [number, number]) =>
+    ({
+      part: (part: string) => {
+        const [x, y] = part === "armL" ? left : right;
+        return { x, y };
+      },
+    }) as unknown as Follow;
+  const UP = -Math.PI / 2;
+
+  it("stays the same one while the arms sway", () => {
+    for (const sway of [-2, 0, 2])
+      expect(
+        pawToward(paws([-11, sway], [11, -sway]), "voltkit", UP)?.x,
+        `${sway}`,
+      ).toBe(11);
+  });
+  it("is the far one only when the beam goes its way", () => {
+    const at = paws([-11, 0], [11, 0]);
+    expect(pawToward(at, "voltkit", Math.PI)?.x).toBe(-11);
+    expect(pawToward(at, "voltkit", 0)?.x).toBe(11);
+  });
+  it("is the raised one side on, not the far paw a little ahead", () => {
+    const at = paws([-10, 7], [0, 7]);
+    expect(pawToward(at, "voltkit", Math.PI)?.x).toBe(0);
   });
 });
