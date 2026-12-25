@@ -25,7 +25,7 @@ Solo test has no results.
 ## Where each thing goes
 
 Every reward, note and button of the screens before. ☑: built, and seen on
-the screens of `scripts/results-2-0/ends.ts` (all 31, front and Details,
+the screens of `scripts/results-2-0/ends.ts` (all 39, front and Details,
 25 Dec 2026). T: built, and held by a unit test (`tests/unit/results-*.test.ts`)
 but on none of those screens; its slot is one
 they do show. A ticked row's rarer parts are held the same way: the last
@@ -126,7 +126,8 @@ ready).
 | ☑     | Three stars, lit one by one                                                 | over the rewards          |
 | ☑     | The three goals, met, NEW                                                   | beside the stars          |
 | ☑     | Time                                                                        | line                      |
-| ☑     | First clear: coins, shards, XP, titles, items                               | rewards                   |
+| ☑     | First clear: coins, shards, XP with your level, titles, items               | rewards                   |
+| ☑     | A level the first clear reached                                             | Details                   |
 | ☑     | A star chest opening, and what was in it                                    | a moment of its own       |
 | ☑     | Saving, saved, not saved                                                    | status                    |
 | ☑     | "Nothing's lost"                                                            | note                      |
@@ -157,6 +158,13 @@ ready).
 - The match report and what the server sends are unchanged: "the opponent
   left" is read from the first finished snapshot (a duel waits, paused,
   while somebody is away, so a match that ends with them away was given up).
+- A move that goes aside takes its shadow, aura and skin rings along
+  (`FighterRig.groundFollows`), on this stage only: the Lobby's shadow
+  stays on its line.
+- A Spire zone's ground has no inlay: the picture shows the floor's far
+  edge and would cut a channel or a trace into a stray piece
+  (`paintSpireFloor` without its `runeRing`).
+- A title is always read through `titleName`, as in the Wardrobe.
 
 ## Nothing made in view, nothing drawn unseen
 
