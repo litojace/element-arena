@@ -10,6 +10,7 @@ import {
   line,
   mirrored,
   onItsSide,
+  path,
   taper,
   type Pt,
 } from "../kit";
@@ -196,13 +197,35 @@ const FIN_ROOT: readonly (readonly Pt[])[] = [
     [121.4, 141.8],
   ],
 ];
+/** Along a fin, from its root to its warm edge. */
+const ALONG_FIN = [122, 136, 170, 118] as const;
+/**
+ * Ice under a fin's root where it leaves the body's edge (`BODY.front`), as
+ * solid as the rest of the fin: the fin melts away there, and the court would
+ * show through.
+ */
+const finRoot = (k: Kit, t: Tones, name: string) =>
+  path(
+    `${FIN}Q131.8 134 127.6 120.4Z`,
+    k.linear(
+      `${name}Root`,
+      [...ALONG_FIN],
+      [
+        [0, t.fur.coat, 0.9],
+        [0.12, t.fur.coat, 0.82],
+        [0.2, t.fur.coat, 0.6],
+        [0.24, t.fur.coat, 0],
+      ],
+    ),
+    ` stroke="none"${t.ice(0.86)}`,
+  );
 /** A fin on the viewer's right: warm at its edge, gone at its root. */
 const fin = (k: Kit, t: Tones, name: string) =>
   k.form(
     `${FIN}L119 141V128Z`,
     k.linear(
       name,
-      [122, 136, 170, 118],
+      [...ALONG_FIN],
       [
         [0, t.fur.coat, 0],
         [0.24, t.fur.coat, 0.9],
@@ -223,6 +246,9 @@ const fin = (k: Kit, t: Tones, name: string) =>
     },
   ) +
   FIN_ROOT.map((end) => flat(taper(end, CHAMPION_OUTLINE), t.p.dark)).join("");
+/** A fin whose root is at the body's edge: all but the near one in profile. */
+const edgeFin = (k: Kit, t: Tones, name: string) =>
+  finRoot(k, t, name) + fin(k, t, name);
 
 export const glacellePolished: Redesign = {
   palette: {
@@ -257,11 +283,11 @@ export const glacellePolished: Redesign = {
         tail: "",
         body: body(k, t, dir, ctx.skin),
         armL: side
-          ? group(fin(k, t, "far"), "translate(-12 -9) rotate(-12 121 134)")
-          : mirrored(fin(k, t, "finL")),
+          ? group(edgeFin(k, t, "far"), "translate(-12 -9) rotate(-12 121 134)")
+          : mirrored(edgeFin(k, t, "finL")),
         armR: side
           ? group(fin(k, t, "near"), "translate(-15 2)")
-          : fin(k, t, "finR"),
+          : edgeFin(k, t, "finR"),
         wings: inTheAir(
           flake(side ? 46 : 40, side ? 134 : 98, 7) +
             flake(163, 84, 6) +
