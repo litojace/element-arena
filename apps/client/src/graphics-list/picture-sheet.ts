@@ -8,12 +8,16 @@ import { snugOutline } from "./snug-outline";
 import { drawInPlace } from "./still-drawings";
 import { OWN_COLOURS, keepStill, ownList, type Still } from "./stills";
 
+/** What `draw` fills is taken out of what the picture has so far. */
+export type Erase = (draw: () => void) => void;
 /** One picture of a sheet. */
 export interface Picture {
   /** Draws it round (0, 0), all of it, in filled shapes. */
-  draw: (g: G) => void;
-  /** Pixels it is painted in, a world unit: `DENSITY` unless told. */
-  density?: number;
+  draw: (g: G, erase: Erase) => void;
+  /** Pixels it is painted in, a world unit: `DENSITY` unless told. "screen":
+   * as many as the battle's screen shows, for thin lines that must neither
+   * blur nor break up. */
+  density?: number | "screen";
   /** Corners of the outline it is laid as: more for a large round one. */
   sides?: number;
 }
@@ -47,8 +51,15 @@ interface Placed {
  * another. For a drawing of a few large shapes a still drawing is the lighter.
  */
 export class PictureSheet<Name extends string> {
-  private sheet?: { canvas: HTMLCanvasElement; placed: Map<Name, Placed> };
-  private readonly laid = new WeakMap<Textures, Map<Name, Still>>();
+  private sheet?: {
+    canvas: HTMLCanvasElement;
+    placed: Map<Name, Placed>;
+    screen: number;
+  };
+  private readonly laid = new WeakMap<
+    Textures,
+    { stills: Map<Name, Still>; screen: number }
+  >();
 
   /** `key`: its texture's name, its own. */
   constructor(
@@ -56,47 +67,83 @@ export class PictureSheet<Name extends string> {
     private readonly pictures: ReadonlyMap<Name, Picture>,
   ) {}
 
-  /** Put picture `name` at (x, y), `wider` and `higher` than it was drawn. */
+  /** Put picture `name` at (x, y), `wider` and `higher` than it was drawn,
+   * and tinted `color`: a picture painted white takes it whole. */
   put(
     g: G,
     name: Name,
     x: number,
     y: number,
-    { wider = 1, higher = 1 }: { wider?: number; higher?: number } = {},
+    {
+      wider = 1,
+      higher = 1,
+      color = OWN_COLOURS,
+    }: { wider?: number; higher?: number; color?: number } = {},
   ) {
     const picture = this.pictures.get(name),
       list = ownList(g);
     if (!picture)
       throw new Error(`PictureSheet ${this.key}: it has no picture "${name}"`);
     if (!list) {
-      drawInPlace(g, x, y, wider, higher, picture.draw);
+      drawInPlace(g, x, y, wider, higher, (g) =>
+        picture.draw(g, () => {
+          throw new Error(
+            `PictureSheet ${this.key}: "${name}" takes paint out, which only a canvas can: ask fits() first`,
+          );
+        }),
+      );
       return;
     }
-    const still = this.addTo(g.scene.textures).get(name)!;
-    list.push(COMMAND.STILL, still.id, x, y, wider, higher, 1, OWN_COLOURS);
+    const still = this.addTo(g.scene.textures).stills.get(name)!;
+    list.push(COMMAND.STILL, still.id, x, y, wider, higher, 1, color);
   }
 
-  /** Its pictures in a game's textures: added to them the first time. The
-   * sheet is painted once, however many games there are. */
-  addTo(textures: Textures) {
-    let laid = this.laid.get(textures);
-    if (!laid) {
-      const { canvas, placed } = (this.sheet ??= this.paint());
-      addCanvasTexture(textures, this.key, canvas);
-      const texture = textures.get(this.key).source[0].glTexture!;
-      laid = new Map(
-        [...placed].map(([name, place]) => [
-          name,
-          keepStill({ ...meshOn(canvas, place), texture }),
-        ]),
-      );
-      this.laid.set(textures, laid);
-    }
+  /** Whether this layer can show its pictures, "screen" ones as sharp as its
+   * camera is close: one closer than they were painted for would blur them. */
+  fits(g: G) {
+    if (!ownList(g)) return false;
+    const { textures, cameras } = g.scene;
+    return this.addTo(textures).screen >= cameras.main.zoom;
+  }
+
+  /** Its pictures in a game's textures: added to them the first time, and
+   * again for a screen that shows more pixels a world unit (`screen`) than
+   * they were painted for. Painted once, however many games there are. */
+  addTo(textures: Textures, screen?: number) {
+    const before = this.laid.get(textures);
+    if (before && !(this.followsScreen && (screen ?? 0) > before.screen))
+      return before;
+    const { canvas, placed, ...painted } = this.painted(screen ?? DENSITY),
+      // The ones before stay: a frame still to be drawn may hold them.
+      key = before ? `${this.key}@${painted.screen}` : this.key;
+    addCanvasTexture(textures, key, canvas);
+    const texture = textures.get(key).source[0].glTexture!,
+      laid = {
+        screen: painted.screen,
+        stills: new Map(
+          [...placed].map(([name, place]) => [
+            name,
+            keepStill({ ...meshOn(canvas, place), texture }),
+          ]),
+        ),
+      };
+    this.laid.set(textures, laid);
     return laid;
   }
 
-  private paint() {
-    const placed = this.place(),
+  /** The sheet, painted for a screen: the last one, if it was for the same. */
+  private painted(screen: number) {
+    if (!this.sheet || (this.followsScreen && this.sheet.screen !== screen))
+      this.sheet = { ...this.paint(screen), screen };
+    return this.sheet;
+  }
+
+  private get followsScreen() {
+    return [...this.pictures.values()].some((p) => p.density === "screen");
+  }
+
+  private paint(screen: number) {
+    const placed = this.place(screen),
       canvas = document.createElement("canvas"),
       ctx = canvas.getContext("2d");
     if (!ctx)
@@ -106,16 +153,27 @@ export class PictureSheet<Name extends string> {
     const g = canvasGraphics(ctx);
     for (const { picture, density: d, left, top, x, y } of placed.at.values()) {
       ctx.setTransform(d, 0, 0, d, x - left * d, y - top * d);
-      picture.draw(g);
+      picture.draw(g, (draw) => {
+        ctx.globalCompositeOperation = "destination-out";
+        draw();
+        ctx.globalCompositeOperation = "source-over";
+      });
     }
     return { canvas, placed: placed.at };
   }
 
   /** Where each goes: in rows, the highest first. */
-  private place() {
+  private place(screen: number) {
     const all = [...this.pictures].map(([name, picture]) => {
-      const { draw, density = DENSITY, sides = SIDES } = picture,
-        outline = snugOutline(draw, sides, 1 / density),
+      const { draw, sides = SIDES } = picture,
+        density =
+          picture.density === "screen" ? screen : (picture.density ?? DENSITY),
+        // Round what it takes out too, which stays clear of the next one.
+        outline = snugOutline(
+          (g) => draw(g, (erase) => erase()),
+          sides,
+          1 / density,
+        ),
         xs = outline.map((p) => p.x),
         ys = outline.map((p) => p.y),
         [left, top] = [Math.min(...xs), Math.min(...ys)];

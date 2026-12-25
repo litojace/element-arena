@@ -2,6 +2,7 @@ import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { addPictures } from "../../apps/client/src/skill-fx/champion-pictures";
 import { commandDrawer } from "../../apps/client/src/graphics-list/draw-commands";
 import { PictureSheet } from "../../apps/client/src/graphics-list/picture-sheet";
+import { stormPictures } from "../../apps/client/src/ultimate-fx/storm-pictures";
 import { snugOutline } from "../../apps/client/src/graphics-list/snug-outline";
 import {
   meshOf,
@@ -169,13 +170,75 @@ it("is painted once, and has a texture of its own in every battle", () => {
 });
 
 it("comes into a battle with its champion, before any cast", () => {
-  const textures = game();
-  addPictures(textures, ["voltkit", "pangrove"]);
+  const textures = game(),
+    phone = { width: 852, height: 393 };
+  addPictures(textures, ["voltkit", "pangrove"], phone, 2);
   expect(textures.addImage).not.toHaveBeenCalled();
-  addPictures(textures, ["voltkit", "mossloth"]);
-  addPictures(textures, ["mossloth"]);
+  addPictures(textures, ["voltkit", "mossloth"], phone, 2);
+  addPictures(textures, ["mossloth"], phone, 2);
   expect([...textures.list.keys()]).toEqual(["fx-garden"]);
   expect(textures.addImage).toHaveBeenCalledTimes(1);
+});
+
+it("is painted for the screen on its side, however the phone is held", () => {
+  const sharpness = (width: number, height: number, scale: number) => {
+    const textures = game(),
+      g = layer(textures);
+    addPictures(textures, ["glacelle"], { width, height }, scale);
+    return (zoom: number) => {
+      g.scene.cameras = { main: { zoom } };
+      return stormPictures.fits(g);
+    };
+  };
+  // Its own camera at an ultimate's push: 852 / 1600 x 1.2 x 1.08 x 2.
+  for (const fits of [sharpness(852, 393, 2), sharpness(393, 852, 2)])
+    expect([fits(1.38), fits(1.6)]).toEqual([true, false]);
+  expect(sharpness(852, 393, 1.25)(1.38), "Low is not as sharp").toBe(false);
+});
+
+it("follows the screen's pixels where a picture asks to", () => {
+  const draw = box(-10, -4, 20, 8),
+    sheet = new PictureSheet(
+      "screen",
+      new Map([["it", { draw, density: "screen" }]]),
+    ),
+    pixels = (textures: any) => {
+      const g = layer(textures);
+      sheet.put(g, "it", 0, 0);
+      const { corners } = drawn(g.commandBuffer),
+        us = corners.map((c) => c.u),
+        xs = corners.map((c) => c.x),
+        across = (of: number[]) => Math.max(...of) - Math.min(...of);
+      return (
+        (across(us) * textures.get("screen").source[0].glTexture.of.width) /
+        across(xs)
+      );
+    },
+    [phone, large] = [game(), game()];
+  sheet.addTo(phone, 1.5);
+  expect(pixels(phone)).toBeCloseTo(1.5, 3);
+  sheet.addTo(large, 2.75);
+  expect(pixels(large)).toBeCloseTo(2.75, 3);
+  const at = (textures: any, zoom: number) => {
+    const g = layer(textures);
+    g.scene.cameras = { main: { zoom } };
+    return sheet.fits(g);
+  };
+  expect([at(phone, 1.5), at(phone, 1.6), at(large, 2.7)]).toEqual([
+    true,
+    false,
+    true,
+  ]);
+  const times = draw.mock.calls.length;
+  sheet.addTo(phone, 1);
+  expect(phone.list.size, "never again for a smaller one").toBe(1);
+  sheet.addTo(phone, 2.75);
+  expect(at(phone, 2.7), "added again, sharper").toBe(true);
+  expect([...phone.list.keys()]).toEqual(["screen", "screen@2.75"]);
+  sheet.addTo(game(), 2.75);
+  expect(draw, "painted again for the same screen").toHaveBeenCalledTimes(
+    times,
+  );
 });
 
 it("draws it live where Phaser's own renderer reads the list", () => {
@@ -184,10 +247,24 @@ it("draws it live where Phaser's own renderer reads the list", () => {
   g.fillStyle = () => g;
   g.fillPoints = () => g;
   sheet.put(g, "low", 7, 8, { wider: 2 });
-  expect(low.mock.calls).toEqual([[g]]);
+  expect(low.mock.calls).toEqual([[g, expect.any(Function)]]);
   expect(g.translateCanvas).toHaveBeenCalledWith(7, 8);
   expect(g.scaleCanvas).toHaveBeenCalledWith(2, 1);
   expect(g.commandBuffer).toEqual([]);
+});
+
+it("says so where a picture that takes paint out can't be painted", () => {
+  const sheet = new PictureSheet(
+      "holes",
+      new Map([
+        ["hole", { draw: (g: any, erase) => erase(() => box(0, 0, 4, 4)(g)) }],
+      ]),
+    ),
+    g = layer(game(), false);
+  expect(sheet.fits(g)).toBe(false);
+  expect(() => sheet.put(g, "hole", 0, 0)).toThrow(
+    'PictureSheet holes: "hole" takes paint out, which only a canvas can: ask fits() first',
+  );
 });
 
 it("says which picture it hasn't got", () => {

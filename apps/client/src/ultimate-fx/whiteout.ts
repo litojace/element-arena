@@ -11,6 +11,15 @@ import { hold, type Moment } from "./held";
 import { keepFew } from "./keep-few";
 import { laidOver } from "./laid-over";
 import { SQ, floorRing, landingOf, leaf, onRing, type Pt } from "./solids";
+import {
+  DRIFT_SIZES,
+  FLOWERS,
+  driftStretch,
+  putDrift,
+  putFlower,
+  stormPictures,
+  type FlowerPlace,
+} from "./storm-pictures";
 import { DEEP, SHADE, SNOW, WHITE, drift, iceFlower } from "./storm-shapes";
 
 /**
@@ -29,7 +38,7 @@ import { DEEP, SHADE, SNOW, WHITE, drift, iceFlower } from "./storm-shapes";
 /** Seconds it takes to melt. */
 const MELTS = 0.8;
 
-/** Its drifts and flowers once they are up: two storms of them. */
+/** Its drifts and flowers where they are no pictures: two storms of them. */
 const stills = new StillDrawings<string>(100);
 const HERE: Pt = { x: 0, y: 0 };
 
@@ -38,22 +47,29 @@ interface Grown {
   share: number;
   alpha: number;
 }
+/** One of them: its drawing, and its picture (storm-pictures.ts). */
+interface Standing {
+  name: string;
+  draw: (g: G, foot: Pt, share: number, alpha: number) => void;
+  put: (g: G, foot: Pt, share: number) => void;
+}
 /**
- * A drift or a flower as big as it has grown. Once it stands as it will, it is
- * still from then on; on Low it always is, and stretched as it grows.
+ * A drift or a flower as big as it has grown. Once it stands as it will it is
+ * a picture. One that grows is drawn anew, but on Low stretched; one that
+ * fades is drawn, since a picture would not fade shape by shape as it does.
  */
-function standingStill(
+function standAt(
   fx: Fx,
-  name: string,
+  { name, draw, put }: Standing,
   foot: Pt,
   { share, alpha }: Grown,
   wider: number,
-  draw: (g: G, foot: Pt, share: number, alpha: number) => void,
 ) {
   const g = fx.stand(foot.y);
   if (share <= 0.02 || alpha <= 0) return;
   if (fx.lavish && (share !== 1 || alpha !== 1))
     return draw(g, foot, share, alpha);
+  if (alpha === 1 && stormPictures.fits(g)) return put(g, foot, share);
   stills.put(
     g,
     name,
@@ -352,49 +368,43 @@ function standing(fx: Fx, z: Zone, storm: Storm) {
 
 /** What stands there, the furthest first. */
 function layOut({ id, radius: r, color }: Zone, lavish: boolean): Thing[] {
-  const count = lavish ? 26 : 19,
-    // As round as each level's sharpness shows.
-    steps = lavish ? 12 : 8,
+  const rich = lavish ? "lush" : "sparse",
+    drifts = DRIFT_SIZES[rich],
     flowers = lavish ? 11 : 7,
     things: Thing[] = [];
-  for (let i = 0; i < count; i++) {
-    const a = ((i + 0.3 * hash(id + i)) / count) * TAU,
-      lee = 0.5 + 0.5 * Math.cos(a),
-      w = ((r * TAU) / 26) * (1.05 + 0.5 * hash(i * 7 + id)),
-      h = 8 + 15 * lee + 5 * hash(i * 5),
-      name = `drift ${w} ${h} ${steps}`;
+  drifts.forEach(({ w, h, steps }, i) => {
+    const a = ((i + 0.3 * hash(id + i)) / drifts.length) * TAU,
+      wide = w * driftStretch(r),
+      thing: Standing = {
+        name: `drift ${wide} ${h} ${steps}`,
+        draw: (g, foot, share, alpha) =>
+          drift(g, foot, wide, h * share, alpha, steps),
+        put: (g, foot, share) => putDrift(g, foot, rich, i, r, share),
+      };
     things.push({
       off: onRing(0, 0, r * (0.93 + 0.04 * hash(i * 3)), a),
       draw: (fx, foot, { piled, left }) =>
-        standingStill(
-          fx,
-          name,
-          foot,
-          { share: piled * left, alpha: left },
-          1,
-          (g, foot, share, alpha) => drift(g, foot, w, h * share, alpha, steps),
-        ),
+        standAt(fx, thing, foot, { share: piled * left, alpha: left }, 1),
     });
-  }
+  });
   const flower = (
     off: Pt,
-    size: number,
-    seed: number,
+    place: FlowerPlace,
+    /** Each storm begins with another of them. */
+    n: number,
     grown: (storm: Storm) => number,
   ) => {
-    const name = `flower ${size} ${seed} ${color}`;
+    const { size, seed } = FLOWERS[place][n],
+      thing: Standing = {
+        name: `flower ${size} ${seed} ${color}`,
+        draw: (g, foot, share) => iceFlower(g, foot, size * share, seed, color),
+        put: (g, foot, share) => putFlower(g, foot, place, n, share, color),
+      };
     things.push({
       off,
       draw: (fx, foot, storm) => {
         const share = grown(storm) * storm.left;
-        standingStill(
-          fx,
-          name,
-          foot,
-          { share, alpha: 1 },
-          share,
-          (g, foot, share) => iceFlower(g, foot, size * share, seed, color),
-        );
+        standAt(fx, thing, foot, { share, alpha: 1 }, share);
       },
     });
   };
@@ -402,18 +412,19 @@ function layOut({ id, radius: r, color }: Zone, lavish: boolean): Thing[] {
     const a = ((i + 0.5) / flowers) * TAU + hash(id + i * 9) * 0.3,
       off = onRing(0, 0, r * 0.955, a);
     off.y += 3;
-    flower(off, 34 + 13 * hash(id + i * 4), i + id, ({ frozen }) =>
+    flower(off, "edge", (i + id) % FLOWERS.edge.length, ({ frozen }) =>
       pop(clamp01(frozen * 1.6 - (0.6 * i) / flowers)),
     );
   }
   // Round the feet of whoever it was aimed at: low, and never over them.
-  for (let i = 0; i < 6; i++)
+  FLOWERS.middle.forEach((_, i, { length }) =>
     flower(
-      onRing(0, 18, 39, (i / 6) * TAU + 0.3),
-      15 + 6 * hash(i + id),
-      i * 3 + id,
+      onRing(0, 18, 39, (i / length) * TAU + 0.3),
+      "middle",
+      (i + id) % length,
       ({ frozen }) => pop(frozen),
-    );
+    ),
+  );
   return things.sort((p, q) => p.off.y - q.off.y);
 }
 
