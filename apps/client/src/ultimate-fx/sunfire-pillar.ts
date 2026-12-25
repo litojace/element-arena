@@ -37,10 +37,14 @@ const GOLD = 0xffc65a,
   INK = 0x3a1408,
   LAVA = 0xff6a1c;
 const RAYS = 12;
-/** The pillar's half width, and how far behind the middle it stands, as
- * shares of the radius: whoever it burns is seen in front of it. */
+/**
+ * The pillar's half width, and how far in front of the middle its foot is
+ * drawn, as shares of the radius: its base is round, so the tongues round it
+ * lie about the very middle of the lava.
+ */
 const WIDE = 0.42,
-  BACK = 0.34;
+  FOOT = 0.1;
+const footOf = (z: Zone) => z.y + z.radius * FOOT;
 /**
  * The drake's climb after it lands, and the pillar's going (seconds): it
  * stands until its last burn, 0.27 s before it is over.
@@ -231,7 +235,7 @@ function zone(g: G, z: Zone, progress: number, now: number) {
 }
 /** Where the pillar stands: whoever is behind it is seen in front of it. */
 const standsAt = (fx: Fx, z: Zone, top: number, half: number) => {
-  const foot = z.y - z.radius * BACK;
+  const foot = footOf(z);
   return standHidingNoOne(fx.fighters(), foot, {
     left: z.x - half,
     right: z.x + half,
@@ -242,7 +246,7 @@ const standsAt = (fx: Fx, z: Zone, top: number, half: number) => {
 /** Sunlight narrows onto the carved sun before the fire comes down it. */
 function sunbeam(fx: Fx, scene: Phaser.Scene, z: Zone, k: number) {
   const top = viewTop(scene, z.y),
-    foot = z.y - z.radius * BACK,
+    foot = footOf(z),
     g = fx.stand(standsAt(fx, z, top, z.radius * 1.1));
   for (const [share, a] of [
     [1, 0.16],
@@ -274,7 +278,7 @@ function burning(
   const r = z.radius,
     time = fx.reduced ? 0 : now,
     top = viewTop(scene, z.y),
-    foot = z.y - r * BACK,
+    foot = footOf(z),
     grown = ease(Math.min(1, t / 0.16)),
     // It is drawn back up into the sky, from the foot.
     go = smoothstep(0, 1, 1 - left / LEAVE),
