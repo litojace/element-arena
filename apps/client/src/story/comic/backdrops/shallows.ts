@@ -240,7 +240,6 @@ export const SHALLOWS_BACKDROPS = {
     },
     ground: "painted",
     floor: FLOOR.road,
-    darkSky: true,
     shadows: DUSK_SUN,
     groundEnds: ENDS.wall,
   },
@@ -292,7 +291,6 @@ export const SHALLOWS_BACKDROPS = {
     },
     ground: "painted",
     floor: FLOOR.island,
-    darkSky: true,
     shadows: COURT_SUN,
     groundEnds: ENDS.island,
   },
@@ -332,7 +330,6 @@ export const SHALLOWS_BACKDROPS = {
     ground: "painted",
     floor: FLOOR.dock,
     light: "late",
-    darkSky: true,
     groundEnds: ENDS.dock,
   },
   "shallows-idol-steps": {

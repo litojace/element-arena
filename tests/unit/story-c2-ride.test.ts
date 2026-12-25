@@ -5,7 +5,10 @@ import {
   arrivesAt,
   wayAt,
 } from "../../apps/client/src/story/comic/comic-timing";
-import type { ComicPanel } from "../../apps/client/src/story/comic/comic-types";
+import type {
+  ComicPanel,
+  PictureProp,
+} from "../../apps/client/src/story/comic/comic-types";
 
 /**
  * The top edge of each slide's ice, from its crest down: how far across its
@@ -75,7 +78,7 @@ describe("chapter 2's rides down the ice", () => {
       const rider = panel.actors.find((a) => a.who === who)!;
       const edge = edgeOf(panel, picture);
       const { grow } = panel.props!.find(
-        (p) => "picture" in p && p.picture === picture,
+        (p): p is PictureProp => "picture" in p && p.picture === picture,
       )!;
       const whole = grow ? grow.at + grow.ms : -1;
       let seen = 0;
