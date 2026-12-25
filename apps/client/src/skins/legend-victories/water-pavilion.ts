@@ -46,7 +46,7 @@ interface Roof {
 }
 const ROOFS: Roof[] = [
   { top: -90, foot: -73, ridge: 34, eaves: 72 },
-  { top: -108, foot: -93, ridge: 16, eaves: 35 },
+  { top: -108, foot: -93, ridge: 13, eaves: 31 },
 ];
 
 /** A tiled roof with upturned corners. */
