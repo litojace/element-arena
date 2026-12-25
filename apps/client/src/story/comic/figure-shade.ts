@@ -10,6 +10,7 @@
  * Up on a thing (a bench, a step) there is only the contact, hardly nearer
  * than the feet's line, so nothing hangs over the thing's front edge. It is
  * as wide as the body near the ground, or as that thing's top if narrower.
+ * Where that top is as deep as a floor (`onDeep`) it is as round as there.
  *
  * Both are gradients on one element (story.css `.sc-shade`), so moving or
  * fading it moves and fades them, and no frame costs more than that.

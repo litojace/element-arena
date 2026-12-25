@@ -413,7 +413,8 @@ the place's own painted shadows do. You say three things:
   ground, so set the figure on the thing's top, not in front of it, and give
   `onWide` where that top ends under the body (a post, a wave's crest), and
   `onDeep` where it is as deep as a floor (a crate's lid, grass far off):
-  a bench's narrow strip is hidden behind a round body.
+  a bench's narrow strip is hidden behind a round body. That shadow comes
+  nearer to us, so stand the figure back from the thing's front edge.
 
 The widths are read from the painted figure: a new skin or a new body needs
 nothing here.
