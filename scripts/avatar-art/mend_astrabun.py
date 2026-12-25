@@ -3,7 +3,7 @@ painting's own light on it."""
 import numpy as np
 
 from brush import blur, lay, lighten
-from mend import SCALE, curve, enlarged, mended, rgb, ribbon, shape, toned
+from mend import SCALE, curve, enlarged, mended, places, rgb, ribbon, shape, toned
 
 
 def soft(painting: np.ndarray, other) -> np.ndarray:
@@ -29,3 +29,16 @@ def anime(painting: np.ndarray, other) -> np.ndarray:
     edge = np.maximum(ribbon(outer, (0.8, 2.3, 2.4, 2.3, 0.8), 0.3), ribbon(inner, (0.8, 2.2, 2.2, 2.2, 0.8), 0.3))
     new = lay(new, rgb(44, 14, 72), edge)
     return mended(painting, new, np.maximum(moon, edge))
+
+
+def gloss(painting: np.ndarray, other) -> np.ndarray:
+    big = enlarged(painting)
+    outer = curve([(143, 78.6), (134.5, 80.4), (127, 87), (124.2, 96.5), (126.4, 106), (133.4, 112.8), (143, 115), (151, 112.8), (157, 108)])
+    inner = curve([(157, 108), (148, 106.6), (141, 101), (137.4, 93), (138.2, 85.5), (143, 78.6)])
+    moon = shape(outer, inner)
+    x, y = places()
+    gold = toned(x + (y - 96) * 0.25, [(124, (255, 240, 164)), (131, (255, 222, 112)), (138, (246, 186, 66)), (150, (232, 158, 48))])
+    gold = lay(gold, rgb(255, 250, 220), ribbon(outer[8:-20] + (3.4, 0.6), (0.2, 1.8, 2.2, 0.2), 0.6) * 0.8)
+    new = lay(big, gold, moon)
+    edge = np.maximum(ribbon(outer, (0.8, 1.9, 2.0, 1.9, 0.8), 0.3), ribbon(inner, (0.8, 1.8, 1.8, 1.8, 0.8), 0.3))
+    return mended(painting, lay(new, rgb(62, 28, 74), edge), np.maximum(moon, edge))

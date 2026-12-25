@@ -2,7 +2,7 @@
 import numpy as np
 
 from brush import blur, lay, lighten
-from mend import SCALE, curve, enlarged, mended, places, ramp, rgb, ribbon, toned
+from mend import SCALE, curve, enlarged, mended, places, ramp, rgb, ribbon, shape, toned
 
 
 def ring(at, rx: float, ry: float, lean: float) -> np.ndarray:
@@ -51,3 +51,11 @@ def anime(painting: np.ndarray, other) -> np.ndarray:
     tail = curve([(147, 153), (154, 160), (156, 169), (152, 177)])
     new, where = monocle(enlarged(painting), (122, 126), 34, 32.5, 0, tail, wide=4.4, ink=rgb(18, 12, 52), line=1.7, sharp=6)
     return mended(painting, new, where)
+
+
+def gloss(painting: np.ndarray, other) -> np.ndarray:
+    """The eyeglass is there already, in pale blue: its rim turns gold. The beak stays in front of it."""
+    tail = curve([(200, 157), (208, 161), (211.4, 170), (206.6, 181)])
+    new, where = monocle(enlarged(painting), (171.6, 143), 33.4, 33, 0, tail, wide=6, ink=rgb(98, 50, 34), line=0.5, sharp=3)
+    beak = shape([(118, 150), (134, 154.4), (147.2, 158), (146.4, 166), (140, 196), (118, 196)], soft=0.3)
+    return mended(painting, new, where * (1 - beak))

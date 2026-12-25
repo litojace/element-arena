@@ -75,3 +75,12 @@ def anime(painting: np.ndarray, other) -> np.ndarray:
     new = bolt(new, (69.5, 230.5), 13, -8, ink=ink, line=1.7, stops=[(-0.5, (255, 244, 140)), (0, (255, 220, 56)), (0.5, (250, 176, 30))])
     creases = ribbon(wrap - (0.8, 0.2), (3, 4.6, 5), 0.3)
     return mended(painting, new, np.maximum.reduce([under, cloth, point, edges, creases]))
+
+
+def gloss(painting: np.ndarray, other) -> np.ndarray:
+    """The bolt is there already: its cyan turns gold, its light kept."""
+    big = enlarged(painting)
+    inside = shape([(107.4, 200), (118.4, 199.6), (115.2, 208), (124.6, 207.8), (118.4, 215.6), (128.6, 218.8), (101.6, 232.8), (108.4, 218.4), (99.6, 217.6)], soft=0.4)
+    cyan = ramp(np.maximum(big[..., 1], big[..., 2]) - big[..., 0], -0.04, 0.06) * ramp(big.max(2), 0.28, 0.45) * inside
+    gold = toned(big[..., 0] + big[..., 1] * 0.4, [(0.1, (236, 150, 30)), (0.45, (250, 186, 48)), (0.8, (255, 216, 84)), (1.2, (255, 246, 184))])
+    return mended(painting, lay(big, gold, cyan), inside)

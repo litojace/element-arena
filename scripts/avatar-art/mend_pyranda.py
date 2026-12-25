@@ -5,7 +5,7 @@ import cv2
 import numpy as np
 
 from brush import blur, grid, lay, lighten
-from mend import BIG, SCALE, curve, enlarged, fur, mended, places, ramp, ribbon, shape, toned
+from mend import BIG, SCALE, curve, enlarged, fur, mended, places, ramp, rgb, ribbon, shape, toned
 
 
 def flame(source: np.ndarray, outline: np.ndarray, base, to, size: float, turn: float, fade: float):
@@ -157,3 +157,19 @@ def anime(painting: np.ndarray, other) -> np.ndarray:
 
     where = np.maximum.reduce([body, ribbon(fold, (4, 4, 4, 1)), ribbon(np.vstack([top[:-1], front]), (3.4, 3.4)), pale, there]).clip(0, 1)
     return mended(painting, new, where)
+
+
+def gloss(painting: np.ndarray, other) -> np.ndarray:
+    """The studded collar goes, and a thin strap runs where it lay."""
+    big = enlarged(painting)
+    x, y = places()
+    ink = rgb(66, 22, 14)
+    collar = shape(curve([(24, 203), (36, 187.5), (48, 175.5), (57, 169.6)]), curve([(57, 169.6), (66, 173.6), (76, 178)]), curve([(66, 178.4), (54, 184), (45, 195), (36.5, 217)]), soft=0.7)
+    fur_color = toned((x - 24) * 0.5 + (y - 168), [(4, (112, 36, 24)), (14, (164, 50, 32)), (26, (188, 62, 38)), (48, (168, 52, 34))])
+    new = lay(big, fur_color, collar)
+    line = curve([(31, 221), (38, 205), (48, 190), (59, 180), (72, 175)])
+    strap = ribbon(line, (6.4, 6, 5.2), 0.3)
+    new = lay(new, ink, ribbon(line, (9.6, 9, 7.8), 0.3))
+    new = lay(new, toned(x, [(28, (134, 84, 48)), (48, (150, 96, 56)), (64, (98, 56, 36))]), strap)
+    new = lay(new, rgb(196, 140, 86), ribbon(line - (1.5, 1.1), (1.3, 1.1, 0.3), 0.4) * 0.8)
+    return mended(painting, new, np.maximum(collar, ribbon(line, (9.6, 9, 7.8), 0.3) * shape([(20, 230), (20, 160), (57, 166), (76, 177), (72, 186), (40, 230)], soft=0.4)))

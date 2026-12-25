@@ -85,7 +85,8 @@ and 44 px on a desktop):
 the table above was too kind. In the first two sets (001 to 052) 22 avatars of
 11 characters contradict their body, the eight of the table's second row among
 them (`avatars/contradict-2-0.png` on the sheets branch); the LEAD decides which
-are mended. The third set was not looked at again.
+are mended. In the third set
+(53 to 77) five more do: 53, 55, 62, 64 and 66; the seven bosses fit theirs.
 
 | Avatars            | They show                                            | 2.0 has                                              |
 | ------------------ | ---------------------------------------------------- | ---------------------------------------------------- |
@@ -100,6 +101,20 @@ are mended. The third set was not looked at again.
 | 15, 41 (Wombolder) | A green gem, a gray strap, a shoulder plate          | A stone with a leaf, no strap or plate               |
 | 19, 45 (Cragmuff)  | Gray stone wool                                      | Cream wool and a white forelock                      |
 | 6, 32 (Mystowl)    | A dark spiky crest, a dark beak and back of the head | Pale pink feathers, a cyan beak and crescent         |
+| 62 (Pyranda)       | A studded collar                                     | A thin plain strap                                   |
+| 66 (Astrabun)      | A dark crescent with a gold middle                   | A gold one                                           |
+| 64 (Halcyra)       | A pale blue monocle                                  | A gold one                                           |
+| 55 (Tidefin)       | A gem on the headband                                | A shell                                              |
+| 53 (Voltkit)       | A cyan bolt                                          | A gold one                                           |
+
+**Mended in place, waiting for the LEAD's yes:** `scripts/avatar-art/mends.py`
+paints only the part that contradicts, at four times the size, over the
+library's painting; the rest keeps its pixels. `mend.py` holds the shared
+brushes, and each character has its own `mend_<id>.py`. Done: the twelve small
+ones of the first two sets, the five of the third, and one trial each of 5, 9,
+15 and 19. None is in the library yet (sheets: `avatars/mends/` on the sheets
+branch). Mend from the paintings before any mend (as of eb50c623), never from a
+mended one. Mystowl 6, 32 and 58 stay as they are.
 
 **Decided by the LEAD earlier that day:** the 62 stay. The nine with one part changed
 stay for 2.0 too, on the list to be painted later with the loading scenes. Six

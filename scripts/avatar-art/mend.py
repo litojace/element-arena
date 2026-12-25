@@ -89,6 +89,20 @@ def without(picture: np.ndarray, spot: np.ndarray, reach: int = 4) -> np.ndarray
     return lay(picture, enlarged(ground / 255), blur(spot, 0.5 * SCALE))
 
 
+def ground(picture: np.ndarray, seen: np.ndarray, spread: float) -> np.ndarray:
+    """The soft backdrop alone: what is seen of it, spread behind what covers it."""
+
+    def spread_by(far: float) -> tuple[np.ndarray, np.ndarray]:
+        weight = blur(seen, far * SCALE)
+        light = np.stack([blur(picture[..., c] * seen, far * SCALE) for c in range(3)], 2)
+        return light / np.maximum(weight, 1e-4)[..., None], weight
+
+    # Where little of it is seen nearby, the wider view decides.
+    near, sure = spread_by(spread)
+    wide, _ = spread_by(spread * 4)
+    return lay(wide, near, ramp(sure, 0.04, 0.3))
+
+
 def enlarged(painting: np.ndarray) -> np.ndarray:
     return cv2.resize(painting.astype(np.float32), BIG, interpolation=cv2.INTER_CUBIC).clip(0, 1)
 

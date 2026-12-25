@@ -64,3 +64,11 @@ def anime(painting: np.ndarray, other) -> np.ndarray:
         stops=PEACH, rib=(198, 104, 72), ink=(10, 14, 32), line=2.6, shade=0.5,
     )
     return mended(painting, new, np.maximum(area, blur(np.roll(area, (2 * SCALE, SCALE), (0, 1)), 1.6 * SCALE)))
+
+
+def gloss(painting: np.ndarray, other) -> np.ndarray:
+    new, area = shell(
+        enlarged(painting), (89.5, 102), [(74.5, 84), (78, 75.5), (87.5, 70), (97.5, 70.5), (104.5, 77)], (80, 96), (99, 94),
+        stops=PEACH, rib=(204, 112, 78), ink=(16, 18, 44), line=2.0, shade=0.6,
+    )
+    return mended(painting, new, np.maximum(area, blur(np.roll(area, (2 * SCALE, SCALE), (0, 1)), 1.6 * SCALE)))

@@ -16,25 +16,38 @@ import numpy as np
 from PIL import Image
 
 import mend_astrabun
+import mend_coilemur
+import mend_cragmuff
 import mend_duskveil
 import mend_halcyra
+import mend_lumoth
 import mend_pyranda
 import mend_tidefin
 import mend_voltkit
+import mend_wombolder
 
 MENDS = {
     1: mend_voltkit.soft,
+    15: mend_wombolder.soft,
+    19: mend_cragmuff.soft,
     27: mend_voltkit.anime,
     3: mend_tidefin.soft,
     29: mend_tidefin.anime,
+    5: mend_lumoth.soft,
     8: mend_duskveil.soft,
     34: mend_duskveil.anime,
+    9: mend_coilemur.soft,
     10: mend_pyranda.soft,
     36: mend_pyranda.anime,
     12: mend_halcyra.soft,
     38: mend_halcyra.anime,
     14: mend_astrabun.soft,
     40: mend_astrabun.anime,
+    53: mend_voltkit.gloss,
+    55: mend_tidefin.gloss,
+    62: mend_pyranda.gloss,
+    64: mend_halcyra.gloss,
+    66: mend_astrabun.gloss,
 }
 
 
