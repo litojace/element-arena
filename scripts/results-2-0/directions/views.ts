@@ -142,7 +142,7 @@ export const VIEWS: View[] = [
       { champion: "cindrake", name: "Kai", mood: "fine", place: 2 },
       { champion: "auralynx", name: "Mina", mood: "loss", place: 4 },
     ],
-    rewards: [coins(14), xp],
+    rewards: [xp],
     next: "Just 1 round behind Kai",
     main: { label: "Rematch", icon: "again", note: "0/4 ready" },
     leave: "Lobby",
