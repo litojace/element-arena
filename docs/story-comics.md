@@ -305,6 +305,12 @@ same for a champion whose own look holds something, which would lie over it.
   backdrop one. A figure that is up on something says so (`on: "the step"`).
   `tests/visual/comic-feet.ts` checks every page at rest; look at walks
   yourself.
+- **Nobody hangs in the air** (owner, 25 Dec: a turtle's wave was one endless
+  hop). A villager's held `wave` or `victory` hops once and then goes on
+  with its feet on the floor (`cast/pet-stance.ts`), a turtle's hop low and
+  heavy. End it with a hold back to `idle`, a whole round on (0.7 s a wave,
+  3 s a dance), or its arms drop at once.
+  `tests/visual/story-comic-feet-down.spec.ts` plays every page past its end.
 - **"You" with its name** stands at `bottom: 13` or higher, and needs room
   under its feet where the camera comes to rest (`story-comic-cast.test.ts`).
 

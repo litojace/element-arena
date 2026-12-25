@@ -41,19 +41,29 @@ const LOOKING_EAST: ComicActor[] = [
 const lookingEast = (now: Partial<ComicActor>): ComicActor[] =>
   LOOKING_EAST.map((a) => (a.who === "tidefin" ? { ...a, ...now } : a));
 
+/** The bell! One hop, a wave or two, and down again. */
+const TEA = {
+  pose: "idle",
+  facing: "right",
+  holds: [
+    { at: 600, pose: "wave" },
+    { at: 2000, pose: "idle" },
+  ],
+} satisfies Partial<ComicActor>;
+
 /** On the boardwalk at tea time, looking out at the tide (14). */
 const EVERYBODY: ComicActor[] = [
   { who: "coral", pose: "idle", facing: "down", x: 76, height: 19 },
   { who: "snowball", pose: "idle", facing: "left", x: 84.5, height: 14 },
   { who: "bosun", pose: "idle", facing: "left", x: 92, height: 17 },
-  { who: "puddle", pose: "victory", facing: "right", x: 17, height: 16 },
-  { who: "flurry", pose: "victory", facing: "right", x: 25, height: 18 },
+  { ...TEA, who: "puddle", x: 17, height: 16 },
+  { ...TEA, who: "flurry", x: 25, height: 18 },
   { who: "glacelle", pose: "idle", facing: "right", x: 34, height: 29 },
   { who: "you", pose: "idle", facing: "right", x: 44, height: 27, tag: true },
   { who: "tidelotl", pose: "idle", facing: "down", x: 54.5, height: 27 },
   { who: "tidefin", pose: "idle", facing: "left", x: 65, height: 29 },
 ].map(({ x, height, ...who }) => ({
-  ...(who as Pick<ComicActor, "who" | "pose" | "facing" | "tag">),
+  ...(who as Pick<ComicActor, "who" | "pose" | "facing" | "tag" | "holds">),
   mood: "happy",
   spot: { x, bottom: ROW.dock, height },
 }));

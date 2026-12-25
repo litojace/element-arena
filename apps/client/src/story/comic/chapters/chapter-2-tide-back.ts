@@ -3,7 +3,7 @@
  * tide out, nobody leaving, and one more go (chapter-2-ending.ts).
  */
 import { fartherBack, ROW } from "../backdrops/shallows-ground";
-import type { ComicPage } from "../comic-types";
+import type { ComicActor, ComicPage } from "../comic-types";
 import { ORDER_ON_CHEST } from "./chapter-2";
 import { rideDown, type RidePoint } from "./chapter-2-ride";
 import { fallingSplash } from "./chapter-2-splash";
@@ -17,6 +17,12 @@ const SIT = {
   glacelle: { x: 65, bottom: ROW.island, height: 34 },
   you: { x: 77, bottom: ROW.island, height: 30 },
 } as const;
+
+/** Its two friends as it splashes in (13): one hop, a wave, and down again. */
+const HOORAY: ComicActor["holds"] = [
+  { at: 2600, pose: "wave" },
+  { at: 4000, pose: "idle" },
+];
 
 /** Where Tidelotl ends its ride (13), and the ridge of the small slide on the
  *  way there, from the crest on. On its belly it lies lower than it stands. */
@@ -464,30 +470,33 @@ export const TIDE_BACK: ComicPage[] = [
         actors: [
           {
             who: "puddle",
-            pose: "victory",
+            pose: "idle",
             facing: "right",
-            spot: { x: 23.5, bottom: ROW.island, height: 17 },
+            holds: HOORAY,
+            // (Clear of the tuft at the island's end.)
+            spot: { x: 27.3, bottom: ROW.island, height: 17 },
           },
           {
             who: "flurry",
-            pose: "victory",
+            pose: "idle",
             facing: "right",
+            holds: HOORAY,
             mood: "happy",
-            spot: { x: 30.3, bottom: ROW.island, height: 19 },
+            spot: { x: 33.9, bottom: ROW.island, height: 19 },
           },
           {
             who: "tidefin",
             pose: "sit",
             facing: "right",
             mood: "happy",
-            spot: { x: 41, bottom: ROW.island, height: 31 },
+            spot: { x: 41.9, bottom: ROW.island, height: 31 },
           },
           {
             who: "you",
             pose: "sit",
             facing: "right",
             tag: true,
-            spot: { x: 51, bottom: ROW.island, height: 28 },
+            spot: { x: 51.6, bottom: ROW.island, height: 28 },
           },
           {
             who: "glacelle",

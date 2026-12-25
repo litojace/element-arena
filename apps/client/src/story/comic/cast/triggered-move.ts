@@ -11,11 +11,13 @@ export class TriggeredMove {
     this.start = now;
     this.ms = Math.max(1, ms);
   }
-  /** The move at `now` and how far through it (0–1); the held one after. */
+  /** The move at `now`, how far through it (0–1) and for how many seconds;
+   *  the held one after. */
   at(now: number, held: AnimationState) {
-    const k = (now - this.start) / this.ms;
-    if (this.move && k < 1) return { move: this.move, k: Math.max(0, k) };
+    const past = Math.max(0, now - this.start);
+    if (this.move && past < this.ms)
+      return { move: this.move, k: past / this.ms, seconds: past / 1000 };
     this.move = undefined;
-    return { move: held, k: 0 };
+    return { move: held, k: 0, seconds: 0 };
   }
 }
