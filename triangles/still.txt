@@ -1,0 +1,107 @@
+mossloth 8819
+  radiant-flare   avg  1376 still   13 (1%) most held at once 30 tri = 2 KB; frames holding 26/60, there 30 of 2961
+  seed-spit       avg   879 still    0 (0%) most held at once 0 tri = 0 KB; frames holding 0/60, there 0 of 0
+  leaf-storm      avg   665 still   30 (4%) most held at once 224 tri = 18 KB; frames holding 8/60, there 224 of 1251
+  overgrowth      avg   501 still  219 (44%) most held at once 1150 tri = 94 KB; frames holding 15/60, there 876 of 1645
+  sloth-time      avg   545 still  404 (74%) most held at once 807 tri = 66 KB; frames holding 31/60, there 782 of 1055
+  moves+all still, avg 785 peak frame 13931
+voltkit 10073
+  sunfire-pillar  avg   925 still  408 (44%) most held at once 1888 tri = 155 KB; frames holding 20/60, there 1223 of 2746
+  radiant-flare   avg  1376 still   13 (1%) most held at once 30 tri = 2 KB; frames holding 26/60, there 30 of 2961
+  riptide-wave    avg  1041 still    8 (1%) most held at once 80 tri = 7 KB; frames holding 10/60, there 48 of 1958
+  thunderstorm    avg   648 still  132 (20%) most held at once 588 tri = 48 KB; frames holding 17/60, there 465 of 1843
+  splat           avg   602 still    0 (0%) most held at once 0 tri = 0 KB; frames holding 0/60, there 0 of 0
+  cinder-snap     avg   641 still    0 (0%) most held at once 0 tri = 0 KB; frames holding 0/60, there 0 of 0
+  moves+all still, avg 797 peak frame 14655
+
+mossloth: 60 frames, 8819 a frame, unread slices 0; still 785
+   avg   still  share  of it already kept   longest s
+  1616      0     0%       0   0.0  OTHER strokeGroundRing@skins/fx-ground.ts < FighterRig.drawUltReady@animation/rig.ts
+  1376     13     1%       0   2.6  MOVE ultimate-fx/radiant-flare.ts
+   879      0     0%       0   0.0  MOVE skill-fx/mossloth/seed-spit.ts
+   665     30     4%       0   1.6  MOVE ultimate-fx/leaf-storm.ts
+   545    404    74%       0   3.4  MOVE skill-fx/mossloth/sloth-time.ts
+   508      0     0%       0   0.0  MOVE skill-fx/lumoth/kindle.ts
+   501    219    44%     153   2.8  MOVE ultimate-fx/overgrowth.ts
+   407      0     0%       0   0.0  MOVE skill-fx/terradon/boulder-swipe.ts
+   294     34    12%       0   1.8  OTHER ArenaScene.update@battle/arena-scene.ts < game.step@frame-cap.ts
+   288      0     0%       0   0.0  MOVE skill-fx/lumoth/wing-dust.ts
+   222      0     0%       0   0.0  MOVE skill-fx/lumoth/glint.ts
+   185      6     3%       0   1.4  MOVE ultimate-fx/mountain-wake.ts
+   176     79    45%       0   1.2  OTHER drawArenaLive@battle/scene-draw.ts < ArenaScene.update@battle/arena-scene.ts
+   160      0     0%       0   0.0  MOVE skill-fx/pangrove/scale-swipe.ts
+   114      0     0%       0   0.0  MOVE skill-fx/terradon/shell-up.ts
+   100      0     0%       0   0.0  MOVE skill-fx/pangrove/scale-shrapnel.ts
+    89      0     0%       0   0.0  OTHER drawComboMark@battle/scene-draw.ts < ArenaScene.update@battle/arena-scene.ts
+    79      0     0%       0   0.0  MOVE skill-fx/terradon/aftershock.ts
+    75      0     0%       0   0.0  MOVE skill-fx/lumoth/eyespot-flash.ts
+    75      0     0%       0   0.0  engine:drawParticles < end
+    74      0     0%       0   0.0  OTHER sparkle@skins/skin-fx.ts < drawAnyParticle@skins/skin-fx.ts
+    53      0     0%       0   0.0  MOVE skill-fx/pangrove/tunnel.ts
+    47      0     0%       0   0.0  MOVE skill-fx/chips-hit.ts
+    43      0     0%       0   0.0  OTHER tuft@battle/moss-ring.ts < MossRing.draw@battle/moss-ring.ts
+    35      0     0%       0   0.0  MOVE skill-fx/mossloth/seedling.ts
+    31      0     0%       0   0.0  MOVE skill-fx/mossloth/sheds.ts
+still parts, by line:
+     168 band@skill-fx/mossloth/sloth-time.ts:25 < rim < bubble [(326, 267)]
+      96 leaf@ultimate-fx/solids.ts:94 < lying < clock [(18, 12)]
+      53 bubble@skill-fx/mossloth/sloth-time.ts:108 < warps < Module.drawZone [(328, 164)]
+      51 stillTuft@ultimate-fx/overgrowth.ts:45 < drawGarden < garden [(0, 0)]
+      44 putHedge@ultimate-fx/garden-pictures.ts:41 < drawGarden < garden [(0, 0)]
+      44 putHedge@ultimate-fx/garden-pictures.ts:42 < drawGarden < garden [(0, 0)]
+      41 floorRing@ultimate-fx/solids.ts:53 < edge <  [(452, 371)]
+      26 bubble@skill-fx/mossloth/sloth-time.ts:98 < warps < Module.drawZone [(330, 271)]
+      23 floorRing@ultimate-fx/solids.ts:53 < drawGarden < garden [(452, 371)]
+      23 shine@skill-fx/mossloth/sloth-time.ts:114 < bubble < warps [(19, 8)]
+      15 floorEdge@ultimate-fx/floor-edge.ts:6 <  <  [(600, 492)]
+      15 floorEdge@ultimate-fx/floor-edge.ts:7 <  <  [(600, 492)]
+      12 lying@skill-fx/mossloth/sloth-time.ts:56 < clock < bubble [(14, 6)]
+      12 rim@skill-fx/mossloth/sloth-time.ts:36 < bubble < warps [(76, 104)]
+      10 @ultimate-fx/radiant-flare.ts:201 < lure < Module.drawZone [(375, 308)]
+       9 stillTuft@ultimate-fx/overgrowth.ts:45 < drawGarden <  [(0, 0)]
+
+voltkit: 60 frames, 10073 a frame, unread slices 0; still 797
+   avg   still  share  of it already kept   longest s
+  1616      0     0%       0   0.0  OTHER strokeGroundRing@skins/fx-ground.ts < FighterRig.drawUltReady@animation/rig.ts
+  1376     13     1%       0   2.6  MOVE ultimate-fx/radiant-flare.ts
+  1041      8     1%       0   2.0  MOVE ultimate-fx/riptide-wave.ts
+   925    408    44%     391   2.2  MOVE ultimate-fx/sunfire-pillar.ts
+   648    132    20%     132   1.4  MOVE ultimate-fx/thunderstorm.ts
+   641      0     0%       0   0.0  MOVE skill-fx/cindrake/cinder-snap.ts
+   602      0     0%       0   0.0  MOVE skill-fx/tidefin/splat.ts
+   508      0     0%       0   0.0  MOVE skill-fx/lumoth/kindle.ts
+   272      0     0%       0   0.0  MOVE skill-fx/tidefin/tide-needle.ts
+   268      2     1%       0   2.6  MOVE skill-fx/voltkit/rod-line.ts
+   266     34    13%       0   1.8  OTHER ArenaScene.update@battle/arena-scene.ts < game.step@frame-cap.ts
+   245      0     0%       0   0.0  MOVE skill-fx/lumoth/wing-dust.ts
+   192      0     0%       0   0.0  engine:drawParticles < end
+   176     79    45%       0   1.2  OTHER drawArenaLive@battle/scene-draw.ts < ArenaScene.update@battle/arena-scene.ts
+   161      0     0%       0   0.0  MOVE skill-fx/lumoth/glint.ts
+   153      0     0%       0   0.0  MOVE skill-fx/voltkit/spark-dart.ts
+   128     17    13%       0   1.2  MOVE skill-fx/index.ts
+   123      0     0%       0   0.0  MOVE ultimate-fx/held.ts
+   108    104    96%       0   3.4  MOVE skill-fx/voltkit/lightning-rod.ts
+    93      0     0%       0   0.0  MOVE skill-fx/cindrake/magma-leap.ts
+    77      0     0%       0   0.0  MOVE skill-fx/lumoth/eyespot-flash.ts
+    70      0     0%       0   0.0  OTHER sparkle@skins/skin-fx.ts < drawAnyParticle@skins/skin-fx.ts
+    60      0     0%       0   0.0  OTHER drawAnyParticle@skins/skin-fx.ts < FighterRig.drawEffects@animation/rig.ts
+    53      0     0%       0   0.0  MOVE skill-fx/voltkit/static-glide.ts
+    48      0     0%       0   0.0  MOVE skill-fx/tidefin/river-dash.ts
+    41      0     0%       0   0.0  MOVE skill-fx/voltkit/static-lance.ts
+still parts, by line:
+     301 drawBurn@ultimate-fx/burnt-path.ts:91 < burntPath < zone [(0, 0)]
+     132 putBurn@ultimate-fx/thunderstorm.ts:152 < stroke < lightningFlower [(0, 0)]
+      90 drawBurn@ultimate-fx/burnt-path.ts:91 < burntPath <  [(0, 0)]
+      16 chinaRing@skill-fx/voltkit/rod.ts:43 < drawRod < zone [(17, 9)]
+      16 footShade@ultimate-fx/solids.ts:49 < drawRod < zone [(32, 14)]
+      14 chinaRing@skill-fx/voltkit/rod.ts:44 < drawRod < zone [(14, 6)]
+      12 chinaRing@skill-fx/voltkit/rod.ts:45 < drawRod < zone [(11, 4)]
+      11 puddle@skill-fx/tidefin/tide-double.ts:84 < drawDouble < draw [(56, 22)]
+      10 @ultimate-fx/radiant-flare.ts:201 < lure < Module.drawZone [(375, 308)]
+       9 @skill-fx/voltkit/rod.ts:39 < legs < drawRod [(4, 4)]
+       9 legs@skill-fx/voltkit/rod.ts:35 < drawRod < zone [(7, 7)]
+       8 floorEdge@ultimate-fx/floor-edge.ts:6 < goldRim <  [(180, 148)]
+       8 floorEdge@ultimate-fx/floor-edge.ts:7 < goldRim <  [(180, 148)]
+       7 foamLace@ultimate-fx/foam-lace.ts:32 < wake < zone [(77, 93)]
+       5 ball@skill-fx/voltkit/rod.ts:48 < drawRod < zone [(15, 15)]
+       4 ball@skill-fx/voltkit/rod.ts:57 < drawRod < zone [(12, 12)]
