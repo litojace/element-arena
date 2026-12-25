@@ -238,12 +238,6 @@ export interface ComicActor {
   /** Dropping in from over the panel, faster and faster, landing at `at + ms`. */
   fall?: { at: number; ms: number };
   /**
-   * Dashing off, `to` percent of the panel to the side, faster and faster,
-   * faded out by the end. Its still, and Reduce motion, keep it: its words
-   * are still on the page, pointing at it.
-   */
-  dashOff?: { at: number; ms: number; to: number };
-  /**
    * A lamp behind it, `lamp` percent across the panel: the figure throws its
    * own shape along the ground, away from it (cast-shadow.ts). Only for one
    * that stays where it stands.

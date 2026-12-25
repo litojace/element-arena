@@ -1,3 +1,4 @@
+import { storyScreensAllowed } from "../story/story-flag";
 import type { Snapshot } from "../../../../packages/shared/src/index";
 import { connected, myId, reducedMotion, state } from "../app/app-state";
 import { ArenaWait } from "../arena-wait";
@@ -18,6 +19,8 @@ import {
   setMatchErrors,
   setRaidCameraHudBottom,
 } from "./battle-state";
+import { soundedChampions } from "./scene-draw";
+import { matchRecordings } from "./match-recordings";
 import { fitDesktopBattleHud } from "../desktop-battle-layout";
 import { capGameFrames, type FrameCap, screenHz } from "../frame-cap";
 import { softwareRendering } from "../gpu-check";
@@ -201,7 +204,14 @@ export function arenaLoading(s: Snapshot) {
     ? gameInstance
       ? "engine"
       : "kit"
-    : `${scene.loadMark(s)} ${audio.prepared(matchMusic(s))} ${audio.idle} ${audio.soundsPrepared(matchSounds(s))}`;
+    : [
+        scene.loadMark(s),
+        audio.prepared(matchMusic(s)),
+        audio.idle,
+        audio.soundsPrepared(matchSounds(s)),
+        audio.bossPrepared(s.raid?.boss),
+        audio.skillsPrepared(soundedChampions(s)),
+      ].join(" ");
   const loading = arenaWait.holds(performance.now(), mark);
   if (loading) watchArenaLoad();
   return loading;
@@ -224,16 +234,17 @@ function matchWarm(s: Snapshot) {
   // (Asked again each time is one request: a load on its way is shared,
   // and one that failed counts as prepared until the next room.)
   if (!tuned) audio.prepare(music);
-  const sounds = matchSounds(s);
-  const heard = audio.soundsPrepared(sounds);
-  if (!heard) void audio.prepareSounds(sounds);
+  // Then every recorded sound it plays.
+  const recorded = matchRecordings(audio, s);
   if (!scene.petsReady()) return false;
+  // Comic stickers: anyone in the match may send one (docs/story-stickers.md).
+  if (storyScreensAllowed() && !scene.stickers.warm()) return false;
   // The match's songs are decoded before it starts, so a fight never opens
   // quiet for a decode still under way (9 Dec). Only arenaLoading's cap
   // (ARENA_WAIT_MAX_MS with nothing new loaded) ends the wait; a song that
   // failed to load counts as ready (that fight is quiet, as on a browser
   // that can't decode AAC).
-  return tuned && heard;
+  return tuned && recorded;
 }
 let arenaLoadWatch = 0;
 /**

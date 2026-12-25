@@ -473,7 +473,10 @@ test("Low graphics: a still fighter, no live rig, and Hold to compare still work
   page,
 }, info) => {
   await page.addInitScript(() => localStorage.setItem("ea-graphics", "low"));
-  await shopServer(page);
+  await shopServer(page, {
+    owned: ["borealis-entrance", "meteor-victory"],
+    loadout: { entrance: "borealis-entrance", victory: "meteor-victory" },
+  });
   const errors = await openLobby(page);
   await page.click('.lobby-rail [data-lobby-action="shop"]');
   const stage = page.locator(".fit-stage .shop-live-stage");
@@ -486,7 +489,19 @@ test("Low graphics: a still fighter, no live rig, and Hold to compare still work
   await expect(stage.locator("canvas")).toHaveCount(0);
   // Low graphics draws the same stage light (gradients, no blur).
   await expect(stage.locator(":scope > .stage-light")).toBeVisible();
-  await expect(page.locator("[data-fit-play]")).toHaveCount(0);
+  // Its Entrance and Victory still have their buttons, and show as a picture.
+  // (Off, only what the fighter wears is painted round it.)
+  const painted = stage.locator(
+    ".shop-preview-fallback:not([hidden]) image.still-fx[href]",
+  );
+  const worn = await painted.count();
+  for (const piece of ["entrance", "victory"]) {
+    await page.click(`[data-fit-play="${piece}"]`);
+    await expect(stage).toHaveAttribute("data-preview-action", piece);
+    await expect.poll(() => painted.count()).toBeGreaterThan(worn);
+  }
+  await page.click('[data-fit-play="victory"]');
+  await expect(stage).toHaveAttribute("data-preview-action", "idle");
   const compare = page.locator("[data-preview-compare]");
   const shown = stage.locator(".shop-preview-fallback").first();
   const original = stage.locator(".fit-original");
@@ -1150,8 +1165,8 @@ test("the Wardrobe's Equip is gold", async ({ page }) => {
   );
 });
 
-// A frame shows whole on the stage: its ring, the ornament on top and a
-// boss frame's stars (owner, 3 Dec 2026: the Polar-Star Frame's star was
+// A frame shows whole on the stage: its ring and the ornament on top
+// (owner, 3 Dec 2026: the Polar-Star Frame's star was
 // cut off at its top, the host clipping what reached above the portrait).
 for (const size of [
   { name: "667x375", width: 667, height: 375, phone: true },
@@ -1217,9 +1232,6 @@ for (const size of [
               bottom: b.y + top + height,
             };
           };
-          const stars = frame
-            .querySelector(".frame-stars")
-            ?.getBoundingClientRect();
           return {
             host: {
               x: host.x,
@@ -1229,14 +1241,6 @@ for (const size of [
             },
             ring: pseudo("::before"),
             ornament: pseudo("::after"),
-            stars: stars
-              ? {
-                  x: stars.x,
-                  y: stars.y,
-                  right: stars.right,
-                  bottom: stars.bottom,
-                }
-              : null,
             width: b.width,
           };
         });
@@ -1244,7 +1248,6 @@ for (const size of [
         for (const [name, r] of [
           ["ring", parts.ring],
           ["ornament", parts.ornament],
-          ["stars", parts.stars],
         ] as const) {
           if (!r) continue;
           expect(r.y, `${id} ${name} top`).toBeGreaterThanOrEqual(

@@ -5819,7 +5819,7 @@ body.lobby-active::before {
 /* Post-raid scoreboard: one card per raider, you first and lit gold, each
    column's leader in gold, damage with its share of the team's total. */
 /* You: a warm card with a gold edge, like a "this is you" row. */
-/* Room for boss-frame rings (inset -20%) and their star row below. */
+/* Room for boss-frame rings (inset -20%). */
 .raid-score-avatar,
 .raid-score-avatar > svg {
   display: block;
@@ -6955,6 +6955,13 @@ dialog :is(.help-layout) {
   height: 100% !important;
   object-fit: fill;
   visibility: hidden;
+}
+@supports (width: round(1.5px, 1px)) {
+  /* Whole pixels, as the Lobby's (lobby.css). */
+  .shop-live-stage canvas {
+    width: round(100%, 1px) !important;
+    height: round(100%, 1px) !important;
+  }
 }
 .shop-live-stage.is-ready canvas {
   visibility: visible;
@@ -9192,8 +9199,17 @@ body.lobby-active #menu {
 /* A still drawn as one picture (art/stage-picture.ts, at Low, where no rig
    draws over it) steps aside whole if a rig comes after all (graphics
    raised during a visit): never a fighter twice. */
-.fighter-rig-stage.is-ready:not(.is-swapping) image.stage-picture {
+.fighter-rig-stage.is-ready:not(.is-swapping)
+  image:is(.stage-picture, .still-fx) {
   visibility: hidden;
+}
+/* What it wears (art/still-cosmetics.ts), painted just after the fighter:
+   it fades in when ready. */
+image.still-fx {
+  transition: opacity 0.35s ease-out;
+}
+image.still-fx:not([href]) {
+  opacity: 0;
 }
 .fighter-rig-stage.is-ready :is(.fighter-character, .fighter-scarf),
 .fighter-rig-stage.is-ready :is(.fighter-character, .fighter-scarf) * {
@@ -13674,9 +13690,10 @@ body.battle-active:not(.battle-raid) #arena-overlay.is-reveal:not(:empty) {
   font: 800 calc(38px * var(--text-scale, 1)) / 1 var(--font-display);
   text-transform: uppercase;
 }
+/* The cards are one height on one line, whoever's name takes two lines. */
 .match-reveal .briefing-versus {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: center;
   gap: clamp(10px, 3cqw, 34px);
   margin: 2px 0 8px;
@@ -13688,6 +13705,7 @@ body.battle-active:not(.battle-raid) #arena-overlay.is-reveal:not(:empty) {
 }
 .match-reveal .vs-mark {
   flex: none;
+  align-self: center;
   font: 800 calc(var(--rv-vs) * var(--text-scale, 1)) / 1 var(--font-display);
   color: #f7d780;
   letter-spacing: 0.02em;
@@ -13701,12 +13719,13 @@ body.battle-active:not(.battle-raid) #arena-overlay.is-reveal:not(:empty) {
   width: var(--rv-w);
   text-align: center;
 }
-.rv-card.me {
-  border-color: #f7d780;
-}
+/* The face fills its card, however tall its row. */
 .rv-face {
   display: grid;
+  align-content: start;
   justify-items: center;
+  box-sizing: border-box;
+  height: 100%;
   padding: 10px 10px 0;
 }
 .rv-art {
@@ -13782,6 +13801,10 @@ body.battle-active:not(.battle-raid) #arena-overlay.is-reveal:not(:empty) {
   max-width: 640px;
   margin: 4px auto 0;
   text-wrap: balance;
+}
+/* The room screen's margins (screens/room.css) leave it at the left. */
+.match-reveal .teamup-note {
+  justify-self: center;
 }
 /* The foot: how far the arena has loaded, and "I'm ready". */
 #arena-overlay .match-reveal > .panel-actions {
@@ -13927,15 +13950,21 @@ body.battle-active:not(.battle-raid) #arena-overlay.is-reveal:not(:empty) {
     display: none;
   }
 }
-/* Narrow: four cards and the VS still fit in one row. */
+/* Narrow: four cards and the VS still fit in one row, wide enough for every
+   element and role whole down to 640 px. */
 @container (max-width: 700px) {
   #arena-overlay .overlay-card.match-reveal {
-    --rv-w: 116px;
+    --rv-w: 132px;
     --rv-art: 70px;
     --rv-gap: 6px;
     --rv-name: 16px;
     padding-left: max(12px, var(--safe-left, 0px));
     padding-right: max(12px, var(--safe-right, 0px));
+  }
+}
+@container (max-width: 639px) {
+  #arena-overlay .overlay-card.match-reveal {
+    --rv-w: 116px;
   }
 }
 @container (max-width: 560px) {
@@ -13966,9 +13995,6 @@ body.battle-active:not(.battle-raid) #arena-overlay.is-reveal:not(:empty) {
   backface-visibility: hidden;
   animation: vs-back-out 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   animation-delay: var(--flip-delay, 0ms);
-}
-.rv-card.me .vs-back {
-  border-color: #f7d780;
 }
 .vs-back .vs-q {
   font: 800 calc(var(--rv-art, 90px) * 0.6) / 1 var(--font-display);

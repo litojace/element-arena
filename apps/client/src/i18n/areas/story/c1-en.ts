@@ -43,7 +43,7 @@ export const storyC1 = {
   "story.ch1.planA.theHum":
     "That's the Hum, the song under everything. The whole world keeps time to it.",
   "story.ch1.planA.ourNote":
-    "Seven lands, seven notes. Ours is the first one: DO.",
+    "Seven lands, seven notes, seven Keepers. Ours is the first note: DO.",
   "story.ch1.planA.itNaps": "Yep, that's the rock from before. It naps a lot.",
   "story.ch1.planA.theKeeper":
     "Cragmuff is DO's Keeper. One headbutt a morning tunes the mountain and wakes us.",
@@ -61,7 +61,7 @@ export const storyC1 = {
   "story.ch1.shh.softly":
     "Softly, please. I'm the mayor. Loud noises bring the rocks down.",
   "story.ch1.shh.underground":
-    "Then Plan\u00a0A goes underground. I dig, you follow, and no ultimates.",
+    "Then Plan\u00a0A goes underground. I dig, you follow, and no ultimates. Too loud.",
   "story.ch1.shh.isThatMe": "…Wait, is that me? I look great.",
   "story.ch1.shh.anEcho":
     "Oh, that's an Echo. A big tussle leaves one behind, like a shout in a canyon.",
@@ -69,10 +69,6 @@ export const storyC1 = {
     "It's only a copy. Looks like me, fights like me, isn't me.",
   "story.ch1.shh.gotLoose":
     "The Hum's off, so they got loose. Win one tussle and they settle down.",
-
-  // Why stage 2's fight happens, on its card: for who skips the comics.
-  "story.why.c1-t2":
-    "Echoes are purple copies of us. Quiet, or the roof falls!",
 
   // After stage 2.
   "story.ch1.planB.title": "Plan B",
@@ -229,7 +225,6 @@ export const storyC1 = {
   "story.ch1.oneNight.downAgain":
     "That night, Acorn hummed down the well again.",
   "story.ch1.oneNight.hummedBack": "This time, it hummed back.",
-  "story.ch1.oneNight.next": "Chapter 2 · Tide's Out · Coming soon",
   "story.ch1.goodbye.notOnlyOurs":
     "Rocks fall here, and there's sea in our well. So it isn't only our note.",
   "story.ch1.goodbye.staying":
@@ -261,6 +256,8 @@ export const storyC1 = {
     "No ultimates here. Shh, don't wake the mountain.",
   // Why each fight happens, on its card and in its briefing (stage-why.ts).
   "story.why.c1-t1": "Wombolder is saying hi. This is how it says hi.",
+  "story.why.c1-t2":
+    "Echoes are purple copies of us. Quiet, or the roof falls!",
   "story.why.c1-t3":
     "Clear the Echoes out of Pangrove's twelve holes, then climb over.",
   "story.why.c1-t4": "Show Coach Cocoa you can fight beside a friend.",

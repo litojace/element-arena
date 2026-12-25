@@ -227,6 +227,19 @@
 :root[data-ui="poster"] .story-comic .sc-timed.is-falling {
   --slide-ease: cubic-bezier(0.55, 0, 0.95, 0.55);
 }
+/* What falls past the ground is gone into its dust (`lands`). */
+:root[data-ui="poster"] .story-comic .sc-lands {
+  --into-dust: linear-gradient(
+    to top,
+    transparent var(--ground),
+    #000 calc(var(--ground) + 4%)
+  );
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  -webkit-mask-image: var(--into-dust);
+  mask-image: var(--into-dust);
+}
 :root[data-ui="poster"] .story-comic .sc-timed.is-growing {
   transform-origin: var(--grow-about);
   --does-grow: sc-grow-in var(--grow-ms) cubic-bezier(0.25, 0.6, 0.35, 1)

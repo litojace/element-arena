@@ -48,7 +48,8 @@ export const storymap = {
   "storymap.nextFinale.soon": "Finale · The Eighth Note · Coming soon",
   "storymap.locked.date": "Out {date}",
   "storymap.locked.update": "This chapter needs the new version",
-  "storymap.offline": "Couldn't load your stars. Showing a fresh map.",
+  "storymap.offline":
+    "Couldn't load your stars. Here's the map without them for now.",
 
   // A chapter's trail: its comic and its stages, in order.
   "storymap.comic": "Comic",
@@ -79,6 +80,10 @@ export const storymap = {
   "storymap.book.stamp": "Chapter stamp",
   "storymap.book.stamp.got": "Yours. Shiny.",
   "storymap.book.stamp.todo": "Beat the Keeper to stamp this page",
+  // The stamps on a player's card (story/chapter-stamp.ts), read aloud.
+  "storymap.stamp.list": "Story stamps",
+  "storymap.stamp.earned": "{region}: Keeper beaten",
+  "storymap.stamp.gold": "{region}: every star",
   "storymap.book.chests": "Star chests",
   "storymap.book.chest": "{n} stars",
   "storymap.book.chest.got": "Opened",

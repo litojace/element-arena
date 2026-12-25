@@ -238,6 +238,12 @@ and on an island phone and a desktop (`tests/visual/story-comics-every.spec.ts`)
 words whole and inside their paper, each tail at its own speaker and across no other tail, no face
 under a bubble, a tail or a name (`tests/visual/comic-bubble-problems.ts`
 measures them from what is drawn), and the two rules above.
+On the phones every page's bubbles are placed again with the letters 2%
+narrower and 2% wider (`tests/visual/comic-bubble-widths.ts`): a line's width
+is its browser's to say, and one that rounds letters to whole pixels (CI's)
+sent a bubble's tail over Pangrove's sprout. A page that fails with "letters
+0.98 times as wide" needs its bubble's `left`, `right` or `top` moved to where
+it has room.
 A new comic needs no test of its own for that. Every kind of bubble, how it
 comes in and goes, and Reduce motion are in
 `tests/visual/story-comic-bubbles.spec.ts`.
@@ -308,7 +314,8 @@ among the panel's actors.
   times (`wobble`, `shiver`, `bob`, `swing`, `hop`; `tip` leans it over to its
   `tilt`); `words` letters a line on it in the player's language, never in the
   picture. `at` and `until` say when it comes and goes, `slide` brings it in
-  from the side (faster and faster with `falls`), and an actor named `aboard`
+  from the side, faster and faster with `falls`, and into the ground's dust
+  with `lands` (a fall that then goes never stops in the air). An actor named `aboard`
   rides it with the same easing (the boat). A sound `ofMotion` is dropped with
   Reduce motion, whose panel stands still.
 - **`puffs`**: a puff of steam or dust that swells, drifts and fades.
@@ -543,6 +550,33 @@ a chapter gets them for free:
 `prepareComic` can do all of this before the comic is asked for.
 
 A real phone and Safari have not been measured.
+
+## What stays in memory
+
+Measured on 23 Dec 2026 in Chromium at 844 × 390 and 3×: the page's own
+private memory after a low-memory signal, with 50 of the 53 comics of
+chapters 1 to 4 read to their ends.
+
+| Lobby  | read once | read twice |
+| ------ | --------- | ---------- |
+| 307 MB | 427 MB    | 445 MB     |
+
+- **Don't measure it with Playwright alone.** It turns on the browser's
+  network recorder, which keeps a copy of every file the page loads: the
+  same readings then came to 317, 496 and 534 MB, and memory seemed to climb
+  with every reading. Drive Chromium over its own debugging port, without
+  `Network.enable`, and read `private_footprint_bytes` from a memory dump.
+- **About 27 MB is villagers.** They are pets, and the pet painter
+  (`parting` in `pets/pet-paint.ts`) keeps every pet it has painted until the
+  page closes. It grows with new villagers, not with readings.
+- **About 18 MB is the pictures' files,** as downloaded.
+- **No closed comic was found kept:** after 48 readings of chapter 1 one
+  Phaser game was left, and each picture was held once.
+
+LEAD left this as it is (23 Dec): the owner's phone, tried before story mode
+is turned on, decides whether it matters. If it does, start with the
+villagers: when a comic closes, let go of the pets it painted, except those
+the Lobby or the Plaza shows. A real phone and Safari have not been measured.
 
 ## Rules the owner set for every comic
 

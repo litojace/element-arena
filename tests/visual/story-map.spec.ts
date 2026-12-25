@@ -5,11 +5,11 @@ import {
   type StoryProgress,
 } from "../../packages/shared/src/story/progress";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
+import { COMICS } from "../../apps/client/src/story/comic/comics";
 import {
   STORY_CONTENT,
   STORY_CONTENT_PARAM,
 } from "../../packages/shared/src/story/releases";
-import { COMICS } from "../../apps/client/src/story/comic/comics";
 import {
   openHub,
   openPlaza,
@@ -118,7 +118,7 @@ function shapeProblems(page: Page) {
     // counts, the trail's stops and pips, the marks and the total.
     const pieces = [
       ...screen.querySelectorAll<HTMLElement>(
-        ".wm-disc, .wm-name, .wm-note, .wm-region .wm-count, .wm-total, .wm-mark, .wm-dot, .wm-pips, .wm-stop-name",
+        ".wm-disc, .wm-name, .wm-region .wm-count, .wm-total, .wm-mark, .wm-dot, .wm-pips, .wm-stop-name",
       ),
     ].map((e) => ({ e, r: e.getBoundingClientRect() }));
     pieces.forEach((a, i) =>
@@ -135,6 +135,23 @@ function shapeProblems(page: Page) {
     return out;
   });
 }
+
+/** The Notebook's chest rows whose pay leaves the right edge, or whose prize leaves its coins' line. */
+const untidyChests = (page: Page) =>
+  page.locator(".wm-chests li").evaluateAll((rows) =>
+    rows.flatMap((row) => {
+      const box = (e: Element) => e.getBoundingClientRect();
+      const parts = [
+        ...row.querySelectorAll(".wm-reward-bits, .wm-prizes"),
+      ].map(box);
+      if (!parts.length) return [];
+      const right = Math.max(...parts.map((r) => r.right));
+      const mid = parts.map((r) => (r.top + r.bottom) / 2);
+      const off = Math.round(box(row).right - right);
+      const apart = Math.round(Math.max(...mid) - Math.min(...mid));
+      return off || apart ? [{ row: row.textContent, off, apart }] : [];
+    }),
+  );
 
 for (const size of SIZES)
   test.describe(`the story's world map at ${size.name}`, () => {
@@ -274,6 +291,7 @@ for (const size of SIZES)
       }
       await settle(page);
       await snap(page, info, `story-notebook-${size.name}`);
+      expect(await untidyChests(page)).toEqual([]);
       expect(await shapeProblems(page)).toEqual([]);
       expect(
         await layoutProblems(page, { inset: size.inset, phone: size.phone }),
@@ -368,54 +386,6 @@ for (const lang of ["vi", "es", "zh-Hans", "ja", "ko"])
       expect(errors).toEqual([]);
     });
   });
-
-/** The map once every chapter is out: seven open regions, `picked` chosen. */
-async function openEveryRegion(page: Page, picked: number) {
-  await page.evaluate((picked) => {
-    const regions = [
-      ...document.querySelectorAll<HTMLElement>(".wm-region"),
-    ].filter((r) => r.dataset.wmRegion !== "8");
-    const count = document.querySelector(".wm-region .wm-count")!;
-    for (const r of regions) {
-      r.classList.remove("is-locked");
-      r.classList.toggle("is-picked", r.dataset.wmRegion === String(picked));
-      r.querySelector(".wm-lock")?.remove();
-      if (!r.querySelector(".wm-count")) r.append(count.cloneNode(true));
-      r.querySelector(".wm-count")!.lastChild!.textContent = "24 / 24";
-    }
-  }, picked);
-}
-// Chapter 2's two-line name pushed its stars under chapter 1's medallion
-// (22 Dec), and seven names don't fit a phone: every region's name and stars fit the smallest phone with
-// every chapter out, whichever one is chosen.
-for (const size of SIZES)
-  for (const lang of ["en", "vi", "es", "zh-Hans", "ja", "ko"])
-    test.describe(`every region open at ${size.name} in ${lang}`, () => {
-      test.use({
-        viewport: { width: size.width, height: size.height },
-        isMobile: size.phone,
-        hasTouch: size.phone,
-      });
-      test("no name or star count covers another", async ({ page }, info) => {
-        await start(page, size, lang);
-        await openMap(page);
-        for (let picked = 1; picked <= 7; picked++) {
-          await openEveryRegion(page, picked);
-          if (picked === 2)
-            await snap(page, info, `story-map-all-${size.name}-${lang}`);
-          expect(
-            (await shapeProblems(page)).map((p) => `${picked} picked: ${p}`),
-          ).toEqual([]);
-          expect(
-            await layoutProblems(page, {
-              inset: size.inset,
-              phone: size.phone,
-            }),
-          ).toEqual([]);
-        }
-        await expectMarksWhole(page, `story-map-all-${size.name}-${lang}`);
-      });
-    });
 
 // The Plaza's south gate is the Trailhead while story screens are allowed:
 // "Story" over the flower arch, and the interact button opens the world

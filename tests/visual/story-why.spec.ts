@@ -5,18 +5,19 @@ import {
   type Page,
   type TestInfo,
 } from "@playwright/test";
-import type { MessageKey } from "../../apps/client/src/i18n";
 import { LOCALES, MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
-import { CHARACTERS } from "../../packages/shared/src/characters";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import {
   buildStoryState,
   type StoryState,
 } from "../../packages/shared/src/story/progress";
 import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
+import type { StoryReward } from "../../packages/shared/src/story/types";
 import { expectNoFontFallback } from "./font-fallback";
 import { settle, snap } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
+import { cardFaults, cutRoles } from "./reveal-cards";
+import { FOUR_PRIZES, standIn } from "./story-four-prizes";
 import { openStageRoom } from "./story-stage-open";
 import { openTrail, pickStop } from "./story-trail-open";
 import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
@@ -95,33 +96,6 @@ const revealCut = (page: Page) =>
       );
   });
 
-/**
- * What is uneven or cut in a Reveal's row of cards: all one height on one
- * line, each filled by its face, every role whole.
- */
-const cardFaults = (page: Page) =>
-  page.evaluate(() => {
-    const cards = [...document.querySelectorAll<HTMLElement>(".rv-card")];
-    const box = (e: Element) => e.getBoundingClientRect();
-    const first = box(cards[0]!);
-    return cards.flatMap((card) => {
-      const at = box(card);
-      const role = card.querySelector<HTMLElement>(".rv-role")!;
-      const who = card.querySelector(".rv-player")!.textContent;
-      const out: string[] = [];
-      if (
-        Math.abs(at.top - first.top) > 0.5 ||
-        Math.abs(at.bottom - first.bottom) > 0.5
-      )
-        out.push(`${who}'s card stands ${at.top} to ${at.bottom}`);
-      if (at.bottom - box(card.querySelector(".rv-face")!).bottom > 0.5)
-        out.push(`${who}'s face ends above its card's foot`);
-      if (role.scrollHeight > role.clientHeight + 1)
-        out.push(`role cut: ${role.textContent}`);
-      return out;
-    });
-  });
-
 const CHAPTER = STORY_CHAPTERS[0]!;
 const stateOf = (stars: (id: string) => number) => {
   const played = CHAPTER.stages.filter(({ id }) => stars(id));
@@ -161,9 +135,11 @@ async function wholeCard(
     state: StoryState;
     name: string;
     lines?: Lines;
+    /** What the stage's first clear gives, if not its own. */
+    firstClear?: StoryReward;
   },
 ) {
-  const { size, lang, stageId, state, name, lines } = open;
+  const { size, lang, stageId, state, name, lines, firstClear } = open;
   const phone = size.width < 1000;
   const page = await browser.newPage({
     viewport: { width: size.width, height: size.height },
@@ -172,7 +148,10 @@ async function wholeCard(
   });
   await openTrail(page, lang, state, {
     ...size,
-    ready: () => sayWhy(page, LONGEST[lang]!, lines),
+    ready: async () => {
+      await sayWhy(page, LONGEST[lang]!, lines);
+      if (firstClear) await standIn(page, stageId, { firstClear });
+    },
   });
   await pickStop(page, stageId);
   await settle(page);
@@ -221,6 +200,57 @@ for (const size of SIZES)
         });
         await page.close();
       });
+
+/**
+ * A first clear that gives a title and three items, as the story's last
+ * stage does: they were half under PLAY on a phone (23 Dec). All four show,
+ * in one row, each its own 44 px to tap.
+ */
+for (const size of SIZES)
+  for (const lang of ["en", "es", "vi"] as const)
+    test(`a card with four prizes is whole (${lang} at ${size.name})`, async ({
+      browser,
+    }, info) => {
+      const page = await wholeCard(browser, info, {
+        size,
+        lang,
+        stageId: "c1-t1",
+        state: stateOf(() => 0),
+        name: `why-map-prizes-${lang}-${size.name}`,
+        firstClear: FOUR_PRIZES,
+      });
+      const row = await page.locator(".wm-card .wm-prizes").evaluate((row) => {
+        const prizes = [...row.children].map((e) => e.getBoundingClientRect());
+        const start = (e: Element) => {
+          const words = document.createRange();
+          words.selectNodeContents(e);
+          return [...words.getClientRects()].map((r) => Math.round(r.left));
+        };
+        const label = row.parentElement!.firstElementChild!;
+        return {
+          // Each line of the title starts under its label.
+          starts: [
+            ...new Set([
+              ...start(label),
+              ...start(row.querySelector(".title-tag > span")!),
+            ]),
+          ].length,
+          prizes: prizes.length,
+          rows: new Set(prizes.map((p) => Math.round(p.top + p.height / 2)))
+            .size,
+          tap: Math.min(...prizes.flatMap((p) => [p.width, p.height])),
+        };
+      });
+      expect(row).toMatchObject({ prizes: 4, rows: 1, starts: 1 });
+      expect(row.tap).toBeGreaterThanOrEqual(44);
+      expect(
+        await layoutProblems(page, {
+          phone: size.width < 1000,
+          inset: size.inset,
+        }),
+      ).toEqual([]);
+      await page.close();
+    });
 
 for (const size of SIZES)
   for (const lang of ["en", "es", "vi"] as const) {
@@ -308,19 +338,7 @@ for (const { id: lang } of LOCALES)
       timeout: 20_000,
     });
     await settle(page);
-    const roles = Object.values(CHARACTERS).map(
-      ({ id, element }) =>
-        `${MESSAGES[lang][`fighters.element.${element.toLowerCase()}` as MessageKey]} · ${MESSAGES[lang][`skills.role.${id}` as MessageKey]}`,
-    );
-    expect(roles.join()).not.toContain("undefined");
-    const cut = await page.evaluate((roles) => {
-      const role = document.querySelector<HTMLElement>(".rv-role")!;
-      return roles.filter((words) => {
-        role.textContent = words;
-        return role.scrollHeight > role.clientHeight + 1;
-      });
-    }, roles);
-    expect(cut).toEqual([]);
+    expect(await cutRoles(page, lang)).toEqual([]);
     await page.close();
   });
 

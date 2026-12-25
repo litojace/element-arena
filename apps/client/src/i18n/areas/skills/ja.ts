@@ -90,7 +90,7 @@ const lines: Lines<typeof skills> = {
   // Lumoth
   "skills.role.lumoth": "オールラウンダー",
   "skills.bio.lumoth":
-    "光る粉をまく、もふもふの蛾。どの距離でもバランスよし。着火で押し合いをスピード勝負に変える。",
+    "光る粉をまく、もふもふの蛾。どの距離でもバランスよし。着火すれば、どんな戦いもスピード勝負に。",
   "skills.name.glint": "きらめき",
   "skills.text.glint": "光る星の弾。",
   "skills.name.wing-dust": "羽の鱗粉",
@@ -159,14 +159,14 @@ const lines: Lines<typeof skills> = {
   "skills.text.shade-crawl":
     "影が最初に届いた敵をしばる。ダメージと短い拘束（移動もダッシュもできない）。",
   "skills.name.ghostfire": "鬼火",
-  "skills.text.ghostfire": "3つの鬼火が相手を焼いて照らし出す（照らし）。",
+  "skills.text.ghostfire": "3つの鬼火が相手を焼いて照らし出す（照らされ中）。",
   "skills.name.haunted-lantern": "呪いのランタン",
   "skills.text.haunted-lantern":
     "狙った場所にランタンを吊るす。4秒間、光の中で一番近い敵を撃つ。",
   "skills.name.wraith-hunt": "亡霊狩り",
   "skills.text.wraith-hunt":
     "亡霊が3秒間、壁を抜けて一番近い敵を追う。体力20%未満の敵はノックアウト。",
-  "skills.combo.duskveil": "照らし",
+  "skills.combo.duskveil": "照らされ中",
   "skills.combo.duskveil.text":
     "鬼火で敵を照らす。這う影は照らされた相手に25%多くダメージを与え、0.9秒拘束する。",
 
@@ -215,7 +215,7 @@ const lines: Lines<typeof skills> = {
     "あつあつ炭火で敵がこんがり。焼き栗砲はこんがりした相手に30%多くダメージ。",
 
   // Glacelle
-  "skills.role.glacelle": "氷のコントローラー",
+  "skills.role.glacelle": "氷の足止め役",
   "skills.bio.glacelle":
     "氷の棚からやってきた、ふわふわ浮かぶクリオネ。スローにしてからカチコチに凍らせる。本物の凍結を使える唯一のキャラ。",
   "skills.name.rime-shard": "霜のかけら",
@@ -384,7 +384,7 @@ const lines: Lines<typeof skills> = {
     "狙った場所に2.5秒間ワイルドな庭。上の敵をスローにし、最後まで残った相手を拘束する。自分の芽ばえが花開く。",
   "skills.combo.mossloth": "時止め",
   "skills.combo.mossloth.text":
-    "悪い状態（ナマケタイムの中、スワップでスロー、拘束）の敵が踏んだ芽ばえは、ダメージ40%アップ。",
+    "状態異常（ナマケタイムの中、スワップでスロー、拘束）の敵が踏んだ芽ばえは、ダメージ40%アップ。",
 
   // Passives
   "skills.passive.plates": "葉っぱのよろい",
@@ -423,7 +423,7 @@ const lines: Lines<typeof skills> = {
     "日輪の火柱がすぐ噴き上がり、25%広がる。",
   "skills.rite.cindrake-burning-cracks": "燃えるひび",
   "skills.rite.cindrake-burning-cracks.text": "ヒートクラックで敵を燃やす。",
-  "skills.rite.tidefin-deep-siphon": "ディープ吸い",
+  "skills.rite.tidefin-deep-siphon": "たっぷりエラ吸い",
   "skills.rite.tidefin-deep-siphon.text": "エラ吸いが2.1秒→3秒続く。",
   "skills.rite.tidefin-long-dash": "ロングダッシュ",
   "skills.rite.tidefin-long-dash.text": "リバーダッシュが25%遠くまで進む。",
@@ -459,7 +459,7 @@ const lines: Lines<typeof skills> = {
   "skills.rite.lumoth-wide-wings.text": "目玉フラッシュが20%遠くまで届く。",
   "skills.rite.lumoth-long-kindle": "ロング着火",
   "skills.rite.lumoth-long-kindle.text": "着火が5秒→6.5秒続く。",
-  "skills.rite.lumoth-bright-glint": "ブライトきらめき",
+  "skills.rite.lumoth-bright-glint": "まぶしいきらめき",
   "skills.rite.lumoth-bright-glint.text": "きらめきのダメージ 6 → 7。",
   "skills.rite.lumoth-quick-flare": "クイックフレア",
   "skills.rite.lumoth-quick-flare.text":
@@ -468,7 +468,7 @@ const lines: Lines<typeof skills> = {
   "skills.rite.lumoth-dazzle.text": "目玉フラッシュのスタンが0.5秒→0.9秒。",
   "skills.rite.mystowl-far-sight": "千里眼",
   "skills.rite.mystowl-far-sight.text": "第三の目ビームが20%遠くまで届く。",
-  "skills.rite.mystowl-deep-hush": "ディープシーッ",
+  "skills.rite.mystowl-deep-hush": "もっとシーッ",
   "skills.rite.mystowl-deep-hush.text": "シーッの範囲が20%広がる。",
   "skills.rite.mystowl-long-cloak": "ロングマント",
   "skills.rite.mystowl-long-cloak.text": "翼のマントが3秒→4秒続く。",
@@ -477,7 +477,7 @@ const lines: Lines<typeof skills> = {
   "skills.rite.mystowl-mind-lock": "マインドロック",
   "skills.rite.mystowl-mind-lock.text":
     "第三の目ビームがスローの代わりに0.5秒スタン。",
-  "skills.rite.mystowl-deep-maze": "ディープ迷宮",
+  "skills.rite.mystowl-deep-maze": "深い迷宮",
   "skills.rite.mystowl-deep-maze.text": "心の迷宮が35%広がる。",
   "skills.rite.terradon-long-roll": "ロングロール",
   "skills.rite.terradon-long-roll.text": "甲羅リバウンドが15m→19m転がる。",
@@ -497,7 +497,7 @@ const lines: Lines<typeof skills> = {
   "skills.rite.duskveil-five-flames.text": "鬼火が3つ→5つに。",
   "skills.rite.duskveil-long-watch": "夜通し見張り",
   "skills.rite.duskveil-long-watch.text": "呪いのランタンが4秒→5.5秒続く。",
-  "skills.rite.duskveil-bright-wisp": "ブライト灯",
+  "skills.rite.duskveil-bright-wisp": "明るい灯",
   "skills.rite.duskveil-bright-wisp.text": "ランタンの灯のダメージ 9 → 11。",
   "skills.rite.duskveil-bright-lantern": "ブライトランタン",
   "skills.rite.duskveil-bright-lantern.text":
@@ -545,7 +545,7 @@ const lines: Lines<typeof skills> = {
   "skills.rite.glacelle-permafrost": "永久凍土",
   "skills.rite.glacelle-permafrost.text":
     "ホワイトアウトが3.6秒続き、15%広がる。",
-  "skills.rite.halcyra-heavy-quill": "ヘビー羽根",
+  "skills.rite.halcyra-heavy-quill": "重い羽根",
   "skills.rite.halcyra-heavy-quill.text":
     "縫い止めの羽根が1.4秒→2.2秒つなぎとめる。",
   "skills.rite.halcyra-steady-aim": "ブレない狙い",
@@ -556,7 +556,7 @@ const lines: Lines<typeof skills> = {
     "カワセミ巻き戻しのクールダウン 17秒 → 12秒。",
   "skills.rite.halcyra-keen-quill": "するどい羽根",
   "skills.rite.halcyra-keen-quill.text": "オーラの羽根のダメージ 8 → 9。",
-  "skills.rite.halcyra-rapid-focus": "ラピッド集中",
+  "skills.rite.halcyra-rapid-focus": "すばやい集中",
   "skills.rite.halcyra-rapid-focus.text":
     "集中ショットのクールダウン 12秒 → 8秒。",
   "skills.rite.halcyra-stunning-lance": "スタンランス",
@@ -591,7 +591,7 @@ const lines: Lines<typeof skills> = {
   "skills.rite.wombolder-long-burrow.text": "穴掘りラッシュが20%遠くまで進む。",
   "skills.rite.wombolder-heavy-boomerang": "ヘビーブーメラン",
   "skills.rite.wombolder-heavy-boomerang.text":
-    "しげみブーメランの1往路ごとのダメージ 11 → 14。",
+    "しげみブーメランの行き・帰りそれぞれのダメージ 11 → 14。",
   "skills.rite.wombolder-long-grudge": "根に持つ",
   "skills.rite.wombolder-long-grudge.text": "恨みのドスンの挑発が1.1秒→1.6秒。",
   "skills.rite.wombolder-big-bump": "ビッグおしり",
@@ -603,9 +603,9 @@ const lines: Lines<typeof skills> = {
   "skills.rite.wombolder-avalanche.text": "地すべりの噴き上がりが35%広がる。",
   "skills.rite.shadopus-thick-ink": "こってり墨",
   "skills.rite.shadopus-thick-ink.text": "墨ジェットの暗闇が0.7秒→1.1秒。",
-  "skills.rite.shadopus-sharp-ink": "シャープ墨",
+  "skills.rite.shadopus-sharp-ink": "するどい墨",
   "skills.rite.shadopus-sharp-ink.text": "インクストライクのダメージ 24 → 28。",
-  "skills.rite.shadopus-deep-ink": "ディープ墨",
+  "skills.rite.shadopus-deep-ink": "濃い墨",
   "skills.rite.shadopus-deep-ink.text": "墨けむりの透明化が2.5秒→3.5秒。",
   "skills.rite.shadopus-long-arms": "ロングアーム",
   "skills.rite.shadopus-long-arms.text": "触手ムチが20%遠くまで届く。",

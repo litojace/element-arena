@@ -13,6 +13,8 @@ import {
 import { drawElementGlyph } from "../element-effects";
 import type Phaser from "phaser";
 import { turnAbout, type Point } from "./turn-about";
+import type { SceneLayers } from "../stage-scene/scene-canvas";
+import type { PlayedLook } from "../shop-preview-layout";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { expressionFor, squashFor } from "./expression";
 import {
@@ -65,7 +67,12 @@ import {
   type FxShape,
 } from "../skins/skin-fx";
 import { approach, eased } from "./presence-fade";
+import { StillMoment, type MomentAsked } from "./still-moment";
+import { stillPiece } from "../skins/still-piece";
+import { restOffFace, runUp, stillHold } from "../skins/still-skin";
+import { faceOf, type Box } from "../skins/face-guard";
 import { strokeGroundRing } from "../skins/fx-ground";
+import { pileHeight } from "../skins/signature/rockslide";
 import { riseThenThin } from "./fade-curves";
 import {
   drawCollectionEntrance,
@@ -170,8 +177,6 @@ export function lowestBob(
     at = now / bobPace(character);
   return (at + ((((lowest - at) % turn) + turn) % turn)) * bobPace(character);
 }
-/** Rockslide Flex victory: how high the rock pile lifts the fighter (rig units). */
-const ROCK_PILE = 24;
 /**
  * Near-paw props that stand upright from the paw, above the shoulder:
  * Astrabun's mallet (and each skin's re-forged mallet or wand). The prop is
@@ -222,11 +227,9 @@ interface Particle {
 
 /**
  * Add a particle to a rig's list; when it is full, the oldest one that
- * isn't part of an entrance's burst (`held`) makes room. An entrance is
- * fitted to the whole rig (ENTRANCE_BUDGET), so until 4 Dec 2026 the next
- * spark or puff a skin gave off dropped its first particles: Skyfall's
- * column of light went 0.1 s in, leaving its ribbons over a short column
- * that looked cut off (owner, 4 Dec). While only a burst's particles are
+ * isn't part of an entrance's burst (`held`) makes room. An entrance's
+ * burst may fill the whole rig, so until 4 Dec 2026 the next spark or puff
+ * a skin gave off dropped its first particles (owner, 4 Dec). While only a burst's particles are
  * left, a new one waits for room instead.
  */
 export function addParticle<T extends { held?: boolean }>(
@@ -268,16 +271,17 @@ export class FighterRig {
   /** Spring state (angle, angular velocity) per follow-through part. */
   private springs = new Map<Part, { a: number; v: number }>();
   private particles: Particle[] = [];
+  /** AnimationPose.noSparks, of the pose it draws. */
+  private noSparks = false;
   private lastX = NaN;
   private lastY = NaN;
   private velocityX = 0;
   private velocityY = 0;
   private lastState: AnimationState = "idle";
-  private entrance = false;
   /** Rockslide Flex: pile height this frame (rig units) and the last time seen. */
   private pile = 0;
   private pileT = 0;
-  /** Drawn under the fighter (the victory rock pile). */
+  /** Drawn under the fighter. */
   private under: Phaser.GameObjects.Graphics;
   /**
    * A Mythical's ring pictures and the layers over them, on a stage (drawn
@@ -320,6 +324,19 @@ export class FighterRig {
   /** The cast glyph's and the ultimate-ready ring's presence (0..1): they
    *  ease in and out rather than popping (presence-fade.ts). */
   private castLit = 0;
+  /** Reduce motion: the Entrance or Victory, still, fading in and out. */
+  private moment: StillMoment;
+  /** Reduce motion this frame: nothing new is shed... */
+  private still = false;
+  /** ...but by a skin, while its own effects run up to the moment held. */
+  private runningUp = false;
+  private shedding = false;
+  /** What the skin shed, held still, by look and facing (heldSparks). */
+  private held = new Map<string, Particle[]>();
+  /** Which of them it holds now. */
+  private holding = "";
+  /** Its face at the moment held, which they keep off (restOffFace). */
+  private heldFace?: Box;
   private castRadius = 6;
   private ultLit = 0;
   /** Height/width of the ground plane skin rings lie on. The fitting room's
@@ -332,6 +349,12 @@ export class FighterRig {
    * where the court has room.
    */
   fadeBounds?: { x0: number; y0: number; x1: number; y1: number };
+  /**
+   * Where the entrance or victory it wears is drawn, on a stage that plays it
+   * on a canvas of its own (scene-canvas.ts), and that canvas's edges, for
+   * the entrance's burst (`held`). Unset elsewhere: the rig's own layers.
+   */
+  worn?: SceneLayers & { bounds: NonNullable<FighterRig["fadeBounds"]> };
   /** Rig units from the feet line down to this champion's ground (ground.ts):
    * where its shadow and aura lie, so its floor effects (skin rings, the
    * ultimate-ready ring, entrance and victory floors) lie there too. */
@@ -365,6 +388,7 @@ export class FighterRig {
     this.under = battleCurves(scene.add.graphics());
     this.halo = battleCurves(scene.add.graphics());
     if (drawnOnCanvas(scene)) this.rings = new RigRings(scene);
+    this.moment = new StillMoment(scene);
     this.setDepth(2);
     for (const part of partsFor(character)) {
       const asset = this.layer("down", part)!;
@@ -413,6 +437,7 @@ export class FighterRig {
     this.under.setVisible(visible);
     this.halo.setVisible(visible);
     this.rings?.setVisible(visible);
+    this.moment.setVisible(visible);
   }
   /**
    * The layer drawn over the fighter (world coordinates), cleared at the
@@ -437,6 +462,7 @@ export class FighterRig {
       halo: depth + RIG_TIER.halo,
       over: depth + RIG_TIER.front,
     });
+    this.moment.setDepth(depth);
   }
   /**
    * Turn the whole fighter, just rendered, by `angle` radians about a point
@@ -455,6 +481,7 @@ export class FighterRig {
     this.under.destroy();
     this.halo.destroy();
     this.rings?.destroy();
+    this.moment.destroy();
   }
   /** Kick every spring (a landing thump, a hit). */
   private kick(amount: number) {
@@ -473,8 +500,25 @@ export class FighterRig {
     this.fxState = "idle";
     this.lastState = "idle";
     this.particles = [];
+    this.moment.clear();
+  }
+  /**
+   * Of what it wears, what plays now: an entrance until the last of its
+   * burst is gone, a victory while it is held (scene-canvas.ts).
+   */
+  playing(look: PlayedLook): PlayedLook {
+    const { state } = this.controller;
+    return {
+      entrance:
+        state === "wave" || this.particles.some((p) => p.held)
+          ? look.entrance
+          : undefined,
+      victory: state === "victory" ? look.victory : undefined,
+    };
   }
   private emit(p: Omit<Particle, "age">) {
+    if (this.noSparks) return;
+    if (this.still && !this.shedding) return;
     addParticle(this.particles, { ...p, age: 0 }, MAX_PARTICLES);
   }
   /** Spawn on average `rate` particles a second. */
@@ -555,6 +599,7 @@ export class FighterRig {
         image.rotation - (part === "body" ? 0 : this.carriedRotation),
       );
     this.wear(pose.skin);
+    this.noSparks = !!pose.noSparks;
     const dt = this.lastRender
       ? Math.min(0.05, Math.max(0, now - this.lastRender) / 1000)
       : 0;
@@ -1087,21 +1132,24 @@ export class FighterRig {
     for (const [kind, count] of accents) this.moveAccent(kind, count, x, y);
     // Rockslide Flex (a Victory reward): a pile of rocks rises under the
     // fighter, who stands on top flexing while pebbles bounce away.
+    this.still = reduced;
+    const asked = reduced ? momentAsked(state, pose, t) : undefined;
+    this.moment.step(asked, dt, !!pose.oneFrame);
     const flexing =
-      state === "victory" &&
-      !reduced &&
-      pose.look?.victory === "rockslide-flex";
+      state === "victory" && pose.look?.victory === "rockslide-flex";
     const lastPileT = this.pileT;
     this.pileT = flexing ? t : 0;
     this.pile = 0;
     if (flexing) {
-      const rise = Math.min(1, t / 0.35);
-      const sink = t > 2.6 ? Math.max(0, 1 - (t - 2.6) / 0.4) : 1;
-      this.pile = ROCK_PILE * (1 - (1 - rise) ** 3) * sink;
+      // Still, the pile stands at its scene's own moment, and the fighter
+      // comes up onto it as it fades in.
+      this.pile = reduced
+        ? stillPiece("victory", "rockslide-flex").lift * this.moment.lit
+        : pileHeight(t);
       offsetX = 0;
       offsetY -= this.pile;
-      if (t > 0.4 && t < 2.6) {
-        const pump = Math.sin((t - 0.4) * 7);
+      if (reduced ? this.pile > 0 : t > 0.4 && t < 2.6) {
+        const pump = reduced ? 0 : Math.sin((t - 0.4) * 7);
         armL.rotation = 2.45 + pump * 0.18;
         // An upright prop is pumped beside the head instead (UPRIGHT_PROP_ARM).
         const held = this.propHold();
@@ -1225,13 +1273,6 @@ export class FighterRig {
     } else if (reduced) this.springs.clear();
     // A shell is rigid: it follows the torso, without feather flutter or wing springs.
     if (heavy) wings.setScale(0.5, 0.5).setRotation(0);
-    // Mountainborn entrance: a burst of pebbles as the round's greeting starts.
-    if (
-      state === "wave" &&
-      this.lastState !== "wave" &&
-      pose.look?.entrance === "mountainborn"
-    )
-      this.entrance = true;
     this.lastState = state;
     // Keep independently animated facial parts attached to the head, including recoil/fainting.
     eyes.rotation = head.rotation;
@@ -1267,9 +1308,10 @@ export class FighterRig {
       .setRotation(head.rotation)
       .setScale(0.5);
     if (reduced) {
-      // Poses only: no bobbing, lunging or squashing.
+      // Poses only: no bobbing, lunging or squashing. A pile it stands on
+      // still holds it up.
       offsetX = 0;
-      offsetY = 0;
+      offsetY = -this.pile;
       sx = 1;
       sy = 1;
     }
@@ -1342,11 +1384,17 @@ export class FighterRig {
     this.effects.clear();
     this.under.clear();
     this.halo.clear();
+    this.worn?.behind.clear();
+    this.worn?.front.clear();
     this.rings?.begin();
     if (pose.mound) this.drawMound(pose.mound, x, y, alpha, reduced);
-    if (this.pile > 0) this.drawPile(x, ground);
     if (reduced) {
-      this.particles.length = 0;
+      this.castLit = 0;
+      this.holdEffects(pose, state, x, y, ground, dir);
+      this.moment.show(x, ground - FEET * this.baseX, this.baseX, !!asked, {
+        flat: this.groundFlat,
+        plain: pose.plain,
+      });
       // The ultimate being ready is a signal in play: it shows with less
       // motion too, as a still ring.
       this.drawUltReady(pose, state, x, ground, now, dt, true);
@@ -1368,6 +1416,65 @@ export class FighterRig {
       dir,
     );
     this.lastProgress = progress;
+  }
+
+  /**
+   * Reduce motion: the skin's own effects at one moment of theirs, moving
+   * only as the body does. Nothing orbits, pulses or flies.
+   */
+  private holdEffects(
+    pose: AnimationPose,
+    state: AnimationState,
+    x: number,
+    y: number,
+    ground: number,
+    dir: Facing,
+  ) {
+    // A stage's Ultimate button (the menus' one frame): the skin's own
+    // strike, held. A fight's ultimates have their still art of their own.
+    const ultimate = !!pose.oneFrame && state === "skill3";
+    const hold = stillHold(pose.skin?.skin, ultimate);
+    const draw = (now: number, dt: number) =>
+      this.drawEffects(
+        pose,
+        state === "defeat" ? "defeat" : "idle",
+        x,
+        y,
+        ground,
+        now,
+        dt,
+        0,
+        hold.casts(now, dt) ? 0.3 : 0,
+        ultimate ? 3 : -1,
+        false,
+        false,
+        dir,
+        true,
+      );
+    const key = `${this.suffix}:${pose.skin?.stage ?? 1}:${dir}:${ultimate}`;
+    let sparks = this.held.get(key);
+    // What it sheds is run this once until some is in the air; an ultimate
+    // goes off again each time, since standing makes its effects forget it.
+    if (!sparks || (ultimate && key !== this.holding)) {
+      this.particles = [];
+      this.runningUp = true;
+      runUp(draw, hold.at);
+      this.runningUp = false;
+      sparks ??= restOffFace(this.particles, this.heldFace).map((p) => ({
+        ...p,
+        x: p.x - x,
+        y: p.y - y,
+      }));
+      this.held.set(key, sparks);
+      this.effects.clear();
+      this.under.clear();
+      this.halo.clear();
+      this.rings?.begin();
+    }
+    this.particles = sparks.map((p) => ({ ...p, x: p.x + x, y: p.y + y }));
+    this.holding = key;
+    draw(hold.at, 0);
+    this.particles = [];
   }
 
   /**
@@ -1412,7 +1519,7 @@ export class FighterRig {
    * Light on glowing costume pieces: each light layer of a part (see
    * `lumeLayers`) rides just above it with additive blending, its strength
    * following the way it glows. Only fighters with the ambient budget get
-   * them (none on Low): the costume's texture already shows the lit colours,
+   * them (on Low, only you): the costume's texture already shows the lit colours,
    * so without them the pieces simply hold still. Blinks stay at one flash a
    * second per light, far under the three-flashes-a-second safety line.
    */
@@ -1538,58 +1645,6 @@ export class FighterRig {
       1.5,
     );
   }
-  /** The Rockslide Flex pile: chunky stones stacked on the ground at
-   * `ground`, under the fighter's feet. */
-  private drawPile(x: number, ground: number) {
-    const g = this.under,
-      sc = this.baseX,
-      base = ground,
-      h = this.pile * sc,
-      w = 30 * sc;
-    const stones: [number, number, number, number, number][] = [
-      // x offset, y (0 = ground, 1 = top), width, height, colour
-      [-0.62, 0.12, 0.62, 0.42, 0x6f6152],
-      [0.6, 0.1, 0.6, 0.4, 0x7c6d5d],
-      [-0.05, 0.05, 0.8, 0.5, 0x8a7a68],
-      [-0.32, 0.55, 0.58, 0.42, 0x9b8a75],
-      [0.34, 0.6, 0.55, 0.4, 0x8a7a68],
-      [0.0, 0.92, 0.66, 0.34, 0xa99782],
-    ];
-    g.fillStyle(0x000000, 0.25).fillEllipse(x, base + 2 * sc, w * 2.3, 9 * sc);
-    for (const [ox, oy, sw, sh, color] of stones) {
-      const cx = x + ox * w,
-        cy = base - oy * h,
-        rw = sw * w,
-        rh = Math.max(2, sh * h);
-      g.fillStyle(color, 1).fillRoundedRect(
-        cx - rw / 2,
-        cy - rh / 2,
-        rw,
-        rh,
-        Math.min(rw, rh) * 0.35,
-      );
-      g.lineStyle(1.5 * sc, 0x3d342b, 0.9).strokeRoundedRect(
-        cx - rw / 2,
-        cy - rh / 2,
-        rw,
-        rh,
-        Math.min(rw, rh) * 0.35,
-      );
-      g.fillStyle(0xffffff, 0.12).fillRect(
-        cx - rw * 0.3,
-        cy - rh * 0.4,
-        rw * 0.35,
-        Math.max(1, rh * 0.15),
-      );
-    }
-    // A thin amber glint.
-    g.lineStyle(1.4 * sc, 0xffc46b, 0.8).lineBetween(
-      x - 6 * sc,
-      base - h * 0.55,
-      x + 2 * sc,
-      base - h * 0.35,
-    );
-  }
 
   /** The arm angle that keeps an upright prop standing (UPRIGHT_PROP_ARM). */
   private propHold() {
@@ -1711,6 +1766,7 @@ export class FighterRig {
     attack: boolean,
     moving: boolean,
     dir: Facing,
+    held = false,
   ) {
     let g = this.effects,
       under = this.under;
@@ -1751,23 +1807,6 @@ export class FighterRig {
     // left from behind (the rear tail is mirrored).
     const tailX = (ax: number) =>
       dir === "right" || dir === "up" ? 200 - ax : ax;
-    if (this.entrance) {
-      this.entrance = false;
-      for (let i = 0; i < 22; i++) {
-        const a = -Math.PI * (0.1 + Math.random() * 0.8);
-        const speed = 90 + Math.random() * 150;
-        this.emit({
-          x: x + (Math.random() - 0.5) * 30 * sc,
-          y: ground,
-          vx: Math.cos(a) * speed,
-          vy: Math.sin(a) * speed - 60,
-          life: 0.8 + Math.random() * 0.4,
-          size: (2.5 + Math.random() * 2.5) * sc,
-          color: [0x8a7a68, 0xa99782, 0x6f6152, 0xffc46b][i % 4],
-          shape: "pebble",
-        });
-      }
-    }
     // ---- Signature particles.
     if (this.character === "voltkit" && this.chance(moving ? 6 : 2.5, dt)) {
       const tip = at("tail", tailX(168), 84);
@@ -1911,6 +1950,7 @@ export class FighterRig {
         knockedOut: state === "defeat" && this.fxState !== "defeat",
         ultimate: skill === 3 && this.lastProgress < 0.3 && progress >= 0.3,
         ambient: pose.ambient !== false,
+        held,
         mount,
         facing: dir,
         flat: this.groundFlat,
@@ -1918,13 +1958,16 @@ export class FighterRig {
         groundY: ground,
         noGround: pose.skinGround === false,
       };
+      if (held) this.heldFace = faceOf(fx);
       // A stage places a Mythical's still rings as pictures (rig-rings.ts).
       fx.rings = this.rings?.sink(
         fx,
         Math.max(this.scene.cameras.main.zoomX, this.scene.cameras.main.zoomY),
         now,
       );
+      this.shedding = this.runningUp;
       drawSkinFx(fx, art, stage);
+      this.shedding = false;
       // The rest of the frame draws over any ring picture it placed
       // (rig-rings.ts): on the layers the effects ended on.
       g = fx.g;
@@ -1933,6 +1976,8 @@ export class FighterRig {
     // ---- Shop collection pieces: entrance burst and victory finale.
     // Their floors (bursts, Rainbow's clouds) stand on the champion's ground.
     const floor = ground - FEET * sc;
+    // On layers of their own where the stage has some (scene-canvas.ts).
+    const { behind = under, front = g } = this.worn ?? {};
     if (
       state === "wave" &&
       this.fxState !== "wave" &&
@@ -1945,27 +1990,25 @@ export class FighterRig {
         x,
         floor,
         sc,
-        // The rig bursts Mountainborn's pebbles itself; add only its flourish.
-        pose.look.entrance === "mountainborn",
       );
     // An entrance that draws as well (Rainbow's arch), behind the fighter;
     // what lies on the ground's near half (a season's ring) in front of it.
     if (state === "wave" && pose.look?.entrance && !pose.noEffects)
       drawCollectionEntrance(
-        under,
+        behind,
         pose.look.entrance,
         x,
         floor,
         sc,
         t,
-        g,
+        front,
         this.groundFlat,
         pose.plain,
       );
     if (state === "victory" && pose.look?.victory && !pose.noEffects)
       drawCollectionVictory(
-        g,
-        under,
+        front,
+        behind,
         (p) => this.emit(p),
         (rate, d) => this.chance(rate, d),
         pose.look.victory,
@@ -1982,8 +2025,10 @@ export class FighterRig {
     // ---- Update and draw particles.
     for (const p of this.particles) stepParticle(p, dt);
     this.particles = this.particles.filter((p) => p.age < p.life);
-    const bounds = this.fadeBounds;
     for (const p of this.particles) {
+      // An entrance's burst is part of its scene, with the scene's room.
+      const worn = p.held ? this.worn : undefined,
+        bounds = worn?.bounds ?? this.fadeBounds;
       let fade = 1 - p.age / p.life;
       if (bounds) {
         // Room for the particle itself (grown, and its halo), then 28 units
@@ -2016,7 +2061,12 @@ export class FighterRig {
         fade *= Math.max(0, Math.min(1, room / 28));
         if (fade <= 0) continue;
       }
-      drawAnyParticle(p.behind ? under : g, p, fade, pose.softPuffs);
+      drawAnyParticle(
+        p.behind ? (worn?.behind ?? under) : (worn?.front ?? g),
+        p,
+        fade,
+        pose.softPuffs,
+      );
     }
     // ---- Duskveil's wisps orbit; dizzy stars circle a fainted head.
     if (this.character === "duskveil" && state !== "defeat")
@@ -2047,7 +2097,8 @@ export class FighterRig {
           .fillTriangle(sx, sy - s * 0.4, sx, sy + s * 0.4, sx + s * 1.2, sy);
       }
     }
-    this.drawUltReady(pose, state, x, ground, now, dt, false);
+    // (Reduce motion draws its own still ring: render.)
+    if (!this.still) this.drawUltReady(pose, state, x, ground, now, dt, false);
     // ---- Cast glyph: the element sigil where the move leaves. It eases in
     // over about 80 ms and out over 120 ms (keeping its size as it goes).
     const casting = attack || !!pose.charging;
@@ -2091,6 +2142,18 @@ export class FighterRig {
           y - Math.sin(pose.angle) * (i * 14 + 16),
         );
   }
+}
+
+/** The Entrance or Victory a fighter plays now, if it owns one. */
+function momentAsked(
+  state: AnimationState,
+  { look }: AnimationPose,
+  t: number,
+): MomentAsked | undefined {
+  if (state === "wave" && look?.entrance)
+    return { slot: "entrance", id: look.entrance, t };
+  if (state === "victory" && look?.victory)
+    return { slot: "victory", id: look.victory, t };
 }
 
 /** How strongly a light layer shines at time `t` (seconds), 0..1. */

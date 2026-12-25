@@ -6,6 +6,7 @@
 import type { Page } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
 import {
+  allowBrowse,
   createRoom,
   exposeBattleGame,
   openHub,
@@ -39,15 +40,11 @@ export async function openKeeper(
   await page.addInitScript((id) => localStorage.setItem("ea-locale", id), lang);
   await exposeBattleGame(page, "__keeperGame");
   const errors = await openHub(page);
-  await page.evaluate((boss) => {
-    const w = window as any;
-    w.__room("raid", { boss });
-    // The harness starts the raid already in play, where the server
-    // refuses the Lobby fighter the client sends on entering ("browse").
-    const reply = w.__reply;
-    w.__reply = (ev: string, data: unknown) =>
-      ev === "browse" ? { ok: true } : reply(ev, data);
-  }, boss);
+  await page.evaluate(
+    (boss) => (window as any).__room("raid", { boss }),
+    boss,
+  );
+  await allowBrowse(page);
   await openPlayPanel(page);
   await createRoom(page);
   await pushUntilBattle(page);

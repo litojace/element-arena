@@ -85,7 +85,7 @@ export const CHAPTER_1_COACH: Comic = {
           props: [
             {
               picture: "camp-whistle",
-              spot: { x: 30, bottom: 18.8, height: 9.0 },
+              spot: { x: 34, bottom: 18.8, height: 9.0 },
               front: true,
             },
           ],
@@ -96,14 +96,14 @@ export const CHAPTER_1_COACH: Comic = {
               facing: "right",
               mood: "happy",
               beats: [{ at: 700, pose: "basic" }],
-              spot: { x: 29, bottom: 15, height: 27 },
+              spot: { x: 33, bottom: 15, height: 27 },
             },
             {
               who: "you",
               pose: "idle",
               tag: true,
               facing: "right",
-              spot: { x: 13, bottom: 15, height: 33 },
+              spot: { x: 12, bottom: 15, height: 33 },
             },
             {
               who: "pyranda",
@@ -115,7 +115,7 @@ export const CHAPTER_1_COACH: Comic = {
                 { at: 3300, pose: "basic" },
                 { at: 4500, pose: "blink" },
               ],
-              spot: { x: 51, bottom: 21, height: 28 },
+              spot: { x: 54, bottom: 21, height: 28 },
             },
             {
               who: "halcyra",
@@ -131,16 +131,16 @@ export const CHAPTER_1_COACH: Comic = {
             {
               who: "cocoa",
               line: "story.ch1.coach.spire",
-              left: 3,
-              right: 47,
+              left: 14,
+              right: 42,
               top: 5,
               at: 400,
             },
             {
               who: "cocoa",
               line: "story.ch1.coach.stillGoing",
-              left: 8,
-              right: 50,
+              left: 16,
+              right: 42,
               top: 25,
               at: 2800,
             },

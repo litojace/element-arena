@@ -113,6 +113,7 @@ export const story = {
   "story.goal.hazardHits.other": "Get hit by the hazard {n} times at most",
   "story.goal.hazardNone": "Never get hit by the hazard",
   "story.goal.hazardOnEnemy": "Hit foes with the hazard ×{n}",
+  "story.goal.dodgeBorrowed": "Never get hit by the captain's borrowed move",
   "story.goal.pillars.grumblecrag": "Bait the charge into {n} pillars",
   "story.goal.pillars.tidewyrm": "Strand Tidelotl on an island ×{n}",
   "story.goal.pillars.gloomshade": "Relight lanterns yourself ×{n}",
@@ -151,6 +152,5 @@ export const story = {
   "story.goal.roundElements": "Win rounds as {n} different elements",
   "story.goal.escortAbove.mortar": "Keep the mortar above {pct}% health",
   "story.goal.escortAbove.fawnfare": "Keep it above {pct}% health",
-  "story.goal.dodgeBorrowed": "Never get hit by the elite's borrowed move",
   "story.goal.championOf": "Win as {names}",
 };

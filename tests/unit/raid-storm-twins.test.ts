@@ -570,8 +570,8 @@ it("renders all Storm Twins cosmetic effects", () => {
   drawCollectionAura(g, "spark-aura", 0, 0, 1800, false);
   expect(JSON.stringify(commands)).not.toBe(before);
   expect(playCollectionEntrance(emit, "lightning-strike", 0, 0, 1)).toBe(true);
-  expect(emit).toHaveBeenCalledTimes(13);
-  // And it draws over the greeting (two bolts strike, then the thunder-jellies bob on their ribbon: raid-entrance-fx.ts).
+  expect(emit).not.toHaveBeenCalled();
+  // It is all drawn, over the greeting (signature/thunder-rope.ts).
   expect(drawCollectionEntrance(g, "lightning-strike", 0, 0, 1, 0.6)).toBe(
     true,
   );

@@ -26,8 +26,8 @@ import {
 import { layersOf } from "./comic-backdrops";
 import { castShadow } from "./cast-shadow";
 import type { PaintedPose } from "./comic-actors";
-import { layOver, washOf } from "./figure-wash";
 import { shadeStyle, standOf } from "./figure-shade";
+import { layOver, washOf } from "./figure-wash";
 import { blink, leaveAt } from "./panel-blink";
 import {
   el,
@@ -84,7 +84,6 @@ function shadows(
     );
     shade.dataset.who = a.who;
     if (a.blinkOff) leaveAt(shade, a.blinkOff.at);
-    if (a.dashOff) leaveAt(shade, a.dashOff.at);
     if (stand.up) shade.dataset.on = a.on;
     if (stand.onWide) shade.dataset.onWide = String(stand.onWide);
     // (On a thing that bobs, it bobs too.)
@@ -117,7 +116,6 @@ function actor(a: ComicActor, index: number, cast: PanelCast) {
     figure.dataset.pose = a.pose;
     if (a.noShadow) figure.dataset.noShadow = String(a.noShadow);
     if (a.on) figure.dataset.on = a.on;
-    if (a.afloat) setAfloat(figure, a.spot);
     if (a.blinkOff) leaveAt(figure, a.blinkOff.at);
     figure.style.opacity = String(alphaAt(a, Infinity));
     if (a.leaves?.inStills)
