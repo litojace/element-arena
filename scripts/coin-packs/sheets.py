@@ -17,9 +17,11 @@ SHEETS = {
         [(f"tab-{l}-{s}", f"{name}, {says}", 0.75) for s, says in PHONES] for l, name in LANGS]),
     "coins-tab-desktop": ("The Coins tab on a desktop, 1440x900", [
         [(f"tab-{l}-1440x900", name, 0.5) for l, name in LANGS[i:i + 2]] for i in (0, 2)]),
-    "coins-tab-ways": ("Ways to the packs, Vietnamese", [
+    "coins-tab-ways": ("Ways to the packs", [
         [("item-vi-844x390", "844x390: too few coins for a skin, Buy coins", 1), ("item-coins-vi-844x390", "The tab it opens; Back returns to the skin", 1)],
-        [("today-vi-667x375", "667x375: Today, the Founder pack alone", 1), ("guest-vi-667x375", "667x375: a guest saves the account first", 1)]]),
+        [("today-vi-667x375", "667x375: Today, no room for the coin tab's word", 1), ("today-en-667x375", "667x375: Today in English, the word fits", 1)]]),
+    "coins-tab-guest": ("A guest saves the account first, 667x375", [
+        [(f"guest-{l}-667x375", f"{name}: the tab, with its way out", 1), (f"save-{l}-667x375", "The card it opens; closed, back to the tab", 1)] for l, name in (("vi", "Vietnamese"), ("es", "Spanish"))]),
     "coins-tab-zoom": ("Each tile at 4x, 667x375", [
         [(f"zoom-{i}", "", 1) for i in range(5)], [("zoom-tabs", "The tabs", 1)]]),
 }

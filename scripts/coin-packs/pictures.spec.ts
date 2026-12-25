@@ -36,6 +36,10 @@ async function openShop(browser: Browser, o: Look) {
     o.lang ?? "en",
   );
   await sellCoins(page, o.sale);
+  if (o.sale?.guest)
+    await page.addInitScript(() => {
+      (window as any).__accountPatch = { guest: true };
+    });
   await founderServer(page);
   await shopServer(page, { balance: o.balance ?? 2340 });
   await openLobby(page);
@@ -56,20 +60,25 @@ for (const lang of ["en", "vi", "es", "ja"])
   for (const size of SIZES)
     test(`${lang} ${size[0]}`, async ({ browser }) => {
       const s = await openShop(browser, { size, lang });
-      if (lang === "vi" && size[0] === 667) {
+      if (size[0] === 667) {
         await settle(s.page);
-        await s.shot("today-vi-667x375");
+        await s.shot(`today-${lang}-667x375`);
       }
       await s.coins();
       await s.shot(`tab-${lang}-${size[0]}x${size[1]}`);
       await s.done();
     });
-test("guest", async ({ browser }) => {
-  const s = await openShop(browser, { lang: "vi", sale: { guest: true } });
-  await s.coins();
-  await s.shot("guest-vi-667x375");
-  await s.done();
-});
+for (const lang of ["vi", "es"])
+  test(`guest ${lang}`, async ({ browser }) => {
+    const s = await openShop(browser, { lang, sale: { guest: true } });
+    await s.coins();
+    await s.shot(`guest-${lang}-667x375`);
+    await s.page.click("[data-save-account]");
+    await expect(s.page.locator("[data-profile-save] input")).toBeFocused();
+    await settle(s.page);
+    await s.shot(`save-${lang}-667x375`);
+    await s.done();
+  });
 test("from an item", async ({ browser }) => {
   const s = await openShop(browser, {
     lang: "vi",
