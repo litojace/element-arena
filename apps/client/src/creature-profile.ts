@@ -69,6 +69,9 @@ export function profileFaceOrder(
   // Small round ears on the side of the head: the near one shows over it.
   if ((id === "pangrove" || id === "mossloth") && dir !== "up")
     return ["earFar", "head", "ears", "eyes", "flame"];
+  // Over a hat, where one of them comes out of it (skins/ear-and-hat.ts).
+  if (dir !== "up" && redesignOf(id)?.earsBehind)
+    return ["earFar", "head", "eyes", "flame", "ears"];
   return dir !== "up" && id === "voltkit"
     ? ["earFar", "head", "ears", "eyes", "flame"]
     : ["earFar", "ears", "head", "eyes", "flame"];

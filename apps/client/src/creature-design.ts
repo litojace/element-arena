@@ -1,6 +1,7 @@
 import { underEarLayer } from "./skins/band-round-ear";
 import { onRaisedArm } from "./skins/arm-seat";
 import { onRaisedShoulder } from "./skins/shoulder-seat";
+import { nearEarInFront } from "./skins/ear-and-hat";
 import { sleeveOf } from "./skins/sleeves";
 import { underMantle } from "./skins/under-mantle";
 import { headSeat } from "./skins/head-seat";
@@ -1242,6 +1243,7 @@ export function creatureLayers(
     crowned: !!art?.mythic,
     arms,
     sleeve: sleeveOf(id, art, p),
+    nearEarInFront: nearEarInFront(id, art),
   });
   for (const part of creatureParts)
     if (layers[part])
@@ -1318,11 +1320,19 @@ function dressLayers(
   const inPaw: Partial<Record<CreaturePart, number>> = {};
   const arm = layers.armR;
   let holding = false;
+  const earOut = !!layers.ears && !!redesignOf(id)?.earsBehind;
   for (const a of extras)
     for (const [own, svg] of accessorySvg(a, id, dir, p, look.skin)) {
       // Headwear rides the head, not an animated crest; a back piece never
       // spins with a ring (skinPieceLayer).
-      const part = underEarLayer(id, dir, a, skinPieceLayer(id, own, svg), svg);
+      const part = underEarLayer(
+        id,
+        dir,
+        a,
+        skinPieceLayer(id, own, svg),
+        svg,
+        earOut,
+      );
       // A piece marked UNDER (a pack, hanging sleeves) goes behind the part.
       const under = svg.startsWith(UNDER);
       const piece = under ? svg.slice(UNDER.length) : svg;

@@ -68,6 +68,8 @@ export interface RedesignContext {
   replaced: readonly CreaturePart[];
   /** A skin's crown sits where the champion's own brow gem does. */
   crowned: boolean;
+  /** In profile the near ear is drawn over the hat too (skins/ear-and-hat.ts). */
+  nearEarInFront: boolean;
   /** False only in a right view, which shows the champion's right side. */
   leftNear: boolean;
   arms: ArmPose;
@@ -190,6 +192,8 @@ export interface Redesign {
   propFoot?: Record<RedesignView, readonly [number, number]>;
   /** Its arms come out from under its torso: from behind only, or in front too. */
   armsUnder?: true | "behind";
+  /** Both its ears stand behind the head: side on, the near one may cross a hat. */
+  earsBehind?: true;
   /** Its arms are fins: wide fans no sleeve goes on, over a mantle's hem. */
   finArms?: true;
   /**
