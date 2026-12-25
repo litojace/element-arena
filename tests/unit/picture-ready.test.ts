@@ -28,6 +28,7 @@ describe("pictureReady", () => {
  */
 const SRC = "apps/client/src";
 const SVG_ONLY = [
+  "animation/part-sheet.ts",
   "animation/rig-raster.ts",
   "art/stage-picture.ts",
   "fighter-art.ts",
