@@ -2,6 +2,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { readFile, readdir } from "node:fs/promises";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { CHAMPION_SKINS, LOOK_ITEMS } from "../../packages/shared/src/shop";
+import { SHOP_PRICES_1X } from "../../packages/shared/src/shop-prices";
 
 /**
  * The Mythic Trial (win 30 matches or raids with a champion) opens that
@@ -47,7 +48,9 @@ it("sells every Mythical Look piece on its own, at its own price", async () => {
     await db.query("select public.arena_buy_item($1)", [item.id]);
     const after = await economy();
     expect(after.owned, item.id).toContain(item.id);
-    expect(before - after.balance, item.id).toBe(item.price);
+    expect(before - after.balance, item.id).toBe(
+      SHOP_PRICES_1X.look[item.slot][item.tier],
+    );
   }
 });
 

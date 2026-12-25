@@ -294,6 +294,8 @@ const lines: Lines<typeof server> = {
     "500명을 차단했어요. 먼저 누군가의 차단을 풀어 주세요.",
   "server.db.owned": "이미 가지고 있어요",
   "server.db.notForSale": "그 아이템은 팔지 않아요",
+  "server.db.priceChanged":
+    "가격이 바뀌었어요. 사기 전에 한 번 더 확인해 주세요.",
   "server.db.skinNotForSale": "그 스킨은 팔지 않아요",
   "server.db.skinOther": "그 스킨은 다른 캐릭터용이에요",
   "server.db.skinNotOwned": "그 스킨이 없어요",

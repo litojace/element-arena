@@ -1,7 +1,7 @@
 import { PGlite } from "@electric-sql/pglite";
 import { readFile, readdir } from "node:fs/promises";
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { SHOP_BUNDLES, shopPrice } from "../../packages/shared/src/shop";
+import { SHOP_BUNDLES } from "../../packages/shared/src/shop";
 
 /**
  * Colors are no longer sold (owner, 16 Dec 2026; migration
@@ -78,13 +78,13 @@ it("keeps the nine Colors rows but sells none of them, alone or in a set", async
   ).rejects.toThrow("not for sale");
 });
 
-it("charges for a set what the app shows, and gives no Colors with it", async () => {
+it("charges for a set what a 1.x app shows, and gives no Colors with it", async () => {
   await db.query("select public.arena_buy_item('candy-aura')");
   const before = await economy();
   await db.query("select public.arena_buy_item('candy-set')");
   const after = await economy();
-  // Entrance 1,000 + frame 800 + victory 1,800, at 80%.
-  expect(shopPrice("candy-set", ["candy-aura"], null)).toBe(2880);
+  // The 1.x list, which this call charges: entrance 1,000 + frame 800 +
+  // victory 1,800, at 80%.
   expect(before.balance - after.balance).toBe(2880);
   expect(after.owned).not.toContain("candy-colours");
 });

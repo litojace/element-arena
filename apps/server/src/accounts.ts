@@ -31,6 +31,7 @@ import {
 import {
   DAILY_MISSION_COUNT,
   LOOK_ITEM_BY_ID,
+  shopBuySchema,
   type ActivityReceipt,
 } from "../../../packages/shared/src/shop.js";
 import { JOURNEY_ITEM_BY_ID } from "../../../packages/shared/src/journey.js";
@@ -1332,19 +1333,17 @@ export function installAccountRoutes(
   app.post(
     "/api/shop/buy",
     route(false, async (req, res, token, account) => {
-      const data = z
-        .object({
-          item: z
-            .string()
-            .min(1)
-            .max(64)
-            .regex(/^[a-z0-9-]+$/),
-        })
-        .strict()
-        .parse(req.body);
-      const economy = await provider.rpc(token, "arena_buy_item", {
-        p_item: data.item,
-      });
+      const { item, price } = shopBuySchema.parse(req.body);
+      // Two price lists (docs/coin-packs.md): an app that sends no price is a
+      // 1.x one and pays the list it shows; any other names the price it
+      // showed, and the database refuses one that isn't the price now.
+      const economy =
+        price === undefined
+          ? await provider.rpc(token, "arena_buy_item", { p_item: item })
+          : await provider.rpc(token, "arena_buy_item_at", {
+              p_item: item,
+              p_price: price,
+            });
       onPlayerChanged(account.id);
       res.json({ ok: true, economy });
     }),

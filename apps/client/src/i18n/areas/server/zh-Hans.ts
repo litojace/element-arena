@@ -271,6 +271,7 @@ const lines: Lines<typeof server> = {
   "server.db.blockMany": "你已经屏蔽了 500 名玩家，请先解除屏蔽一些。",
   "server.db.owned": "你已经拥有这个了",
   "server.db.notForSale": "这件物品不出售",
+  "server.db.priceChanged": "价格刚刚变了，再看一眼再买吧。",
   "server.db.skinNotForSale": "这款皮肤不出售",
   "server.db.skinOther": "这款皮肤属于别的英雄",
   "server.db.skinNotOwned": "你还没有这款皮肤",

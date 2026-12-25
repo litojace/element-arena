@@ -285,6 +285,7 @@ const lines: Lines<typeof server> = {
   "server.db.blockMany": "Bạn đã chặn 500 người rồi. Bỏ chặn bớt trước nha.",
   "server.db.owned": "Bạn có món này rồi",
   "server.db.notForSale": "Món đó không bán",
+  "server.db.priceChanged": "Giá vừa đổi rồi. Xem lại trước khi mua nha.",
   "server.db.skinNotForSale": "Skin đó không bán",
   "server.db.skinOther": "Skin đó của tướng khác",
   "server.db.skinNotOwned": "Bạn chưa có skin đó",

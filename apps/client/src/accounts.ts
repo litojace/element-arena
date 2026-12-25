@@ -61,6 +61,7 @@ import {
   MYTHIC_SHARDS,
   bountyFor,
   type Economy,
+  type ShopBuy,
 } from "../../../packages/shared/src/shop";
 import type { DailyGiftState } from "../../../packages/shared/src/daily-gifts";
 import { noteSeenRewards } from "./reward-reveal";
@@ -2116,14 +2117,20 @@ export class AccountUI {
         if (action === "rent" || action === "skin") this.hooks.bought?.();
         changed();
       },
-      buy: async (item: string) => {
+      buy: async (item: string, price: number) => {
         same();
         // A load still on its way is older than this answer: drop it.
         this.fitRequest++;
-        // The server sets the price and checks the balance: its answer counts.
-        const result = (await this.api("/api/shop/buy", { item })) as {
-          economy: Economy;
-        };
+        // The server checks the price shown and the balance: its answer
+        // counts. Refused, what the Shop shows may be old (today's deal
+        // ended, a piece bought on another device): load it again.
+        const order: ShopBuy = { item, price };
+        const result = (await this.api("/api/shop/buy", order).catch(
+          (error: unknown) => {
+            void this.loadFittingRoom();
+            throw error;
+          },
+        )) as { economy: Economy };
         same();
         this.economy = result.economy;
         this.hooks.bought?.();

@@ -314,6 +314,8 @@ const lines: Lines<typeof server> = {
     "Ya bloqueaste a 500 jugadores. Desbloquea a alguien primero.",
   "server.db.owned": "Ya tienes esto",
   "server.db.notForSale": "Ese objeto no está a la venta",
+  "server.db.priceChanged":
+    "Ese precio ha cambiado. Échale otro vistazo antes de comprar.",
   "server.db.skinNotForSale": "Esa skin no está a la venta",
   "server.db.skinOther": "Esa skin es de otro luchador",
   "server.db.skinNotOwned": "No tienes esa skin",

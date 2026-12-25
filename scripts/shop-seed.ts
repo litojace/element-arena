@@ -3,6 +3,8 @@
  * packages/shared/src/shop.ts, for pasting into a migration. Print them with
  *   node --experimental-strip-types scripts/print-shop-seed.ts
  * tests/unit/shop-catalog.test.ts checks the migration still matches.
+ * The price column is the 1.x list: the database works out the 2.0 price
+ * from it (arena_new_price), so a new item needs nothing more.
  */
 import {
   CHAMPION_SKINS,
@@ -12,17 +14,18 @@ import {
   SKIN_BUNDLES,
   skinPrice,
 } from "../packages/shared/src/shop.ts";
+import { SHOP_PRICES_1X } from "../packages/shared/src/shop-prices.ts";
 
 const q = (s: string | null | undefined) =>
   s == null ? "null" : `'${s.replace(/'/g, "''")}'`;
 const items = [
   ...CHAMPION_SKINS.map(
     (s) =>
-      `  (${q(s.id)}, 'champion', ${q(s.champion)}, null, ${q(s.name)}, ${q(s.rarity)}, ${q(s.collection)}, ${skinPrice(s)}, null)`,
+      `  (${q(s.id)}, 'champion', ${q(s.champion)}, null, ${q(s.name)}, ${q(s.rarity)}, ${q(s.collection)}, ${skinPrice(s, SHOP_PRICES_1X)}, null)`,
   ),
   ...LOOK_ITEMS.map(
     (i) =>
-      `  (${q(i.id)}, 'look', null, ${q(i.slot)}, ${q(i.name)}, ${q(i.rarity)}, ${q(i.collection)}, ${i.price}, null)`,
+      `  (${q(i.id)}, 'look', null, ${q(i.slot)}, ${q(i.name)}, ${q(i.rarity)}, ${q(i.collection)}, ${SHOP_PRICES_1X.look[i.slot][i.tier]}, null)`,
   ),
   ...[...SHOP_BUNDLES, ...SKIN_BUNDLES].map(
     (b) =>

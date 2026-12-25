@@ -4,8 +4,13 @@
  * from these lists by scripts/shop-seed.mjs and is what actually sells,
  * pays and checks; a unit test keeps the two identical.
  */
+import { z } from "zod";
 import type { CharacterId } from "./index.js";
-import type { RaidSlot } from "./raid.js";
+import {
+  SHOP_PRICES,
+  type LookSlot,
+  type ShopPriceList,
+} from "./shop-prices.js";
 
 export type Rarity = "common" | "rare" | "epic" | "legendary" | "mythical";
 export const RARITY_NAMES: Record<Rarity, string> = {
@@ -14,15 +19,6 @@ export const RARITY_NAMES: Record<Rarity, string> = {
   epic: "Epic",
   legendary: "Legendary",
   mythical: "Mythical",
-};
-/** Champion skin prices by rarity. */
-export const SKIN_PRICES: Record<Rarity, number> = {
-  common: 500,
-  rare: 1500,
-  epic: 3500,
-  /** Above Epic: full original costumes with their own entrance and victory. */
-  legendary: 5500,
-  mythical: 8000,
 };
 /** Mythicals: the old trial's wins with the champion (older apps still
  * read them; migration 20261202090000 turned them into Void Shards). */
@@ -1861,11 +1857,13 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
 /** All-fighter collection pieces for the five appearance slots. */
 export interface LookItem {
   id: string;
-  slot: RaidSlot;
+  slot: LookSlot;
   name: string;
   rarity: Rarity;
   collection: Collection;
   description: string;
+  /** Standard, premium or showcase: its price in its slot's row. */
+  tier: 0 | 1 | 2;
   price: number;
 }
 /**
@@ -1873,11 +1871,11 @@ export interface LookItem {
  * longer sold (owner, 16 Dec 2026): a champion skin already changes the
  * colours. Migration 20261217120000 takes them off sale and out of the sets.
  */
-const LOOK_SLOTS: [RaidSlot, string, Rarity, number][] = [
-  ["aura", "aura", "rare", 900],
-  ["entrance", "entrance", "rare", 1000],
-  ["frame", "frame", "rare", 800],
-  ["victory", "victory", "epic", 1800],
+const LOOK_SLOTS: [LookSlot, Rarity][] = [
+  ["aura", "rare"],
+  ["entrance", "rare"],
+  ["frame", "rare"],
+  ["victory", "epic"],
 ];
 const LOOK_SETS: [Collection, [string, string][]][] = [
   [
@@ -1973,9 +1971,10 @@ const LOOK_SETS: [Collection, [string, string][]][] = [
 ];
 /**
  * Collection tiers (migration 031): Candy, Garden, Retro and Seaside are the
- * standard sets; Winter, Festival and Steamworks are premium (Epic pieces,
- * about 1.6× the price); Galaxy and Borealis are the showcase sets (Mythical
- * pieces, 2.5×). Pricier, rarer pieces get grander effects.
+ * standard sets; Winter, Festival and Steamworks are premium (Epic pieces);
+ * Galaxy and Borealis are the showcase sets (Mythical pieces). A piece's
+ * price is its slot's and tier's in shop-prices.ts. Pricier, rarer pieces
+ * get grander effects.
  */
 export const COLLECTION_TIER: Record<Collection, 0 | 1 | 2> = {
   "nova-vanguard": 1,
@@ -2013,7 +2012,6 @@ export const COLLECTION_TIER: Record<Collection, 0 | 1 | 2> = {
   // Each single has its own tier (LOOK_SINGLES); this one is never read.
   singles: 0,
 };
-const TIER_PRICE = [1, 1.6, 2.5] as const;
 const lookRarity = (base: Rarity, tier: 0 | 1 | 2): Rarity =>
   tier === 0 ? base : tier === 1 ? "epic" : "mythical";
 /**
@@ -2025,7 +2023,7 @@ const lookRarity = (base: Rarity, tier: 0 | 1 | 2): Rarity =>
  */
 const LOOK_SINGLES: [
   id: string,
-  slot: RaidSlot,
+  slot: LookSlot,
   tier: 0 | 1 | 2,
   name: string,
   description: string,
@@ -2131,16 +2129,17 @@ const LOOK_SINGLES: [
 ];
 const LOOK_SET_ITEMS: LookItem[] = LOOK_SETS.flatMap(([collection, items]) =>
   items.map(([name, description], i) => {
-    const [slot, slug, rarity, price] = LOOK_SLOTS[i];
+    const [slot, rarity] = LOOK_SLOTS[i];
     const tier = COLLECTION_TIER[collection] ?? 0;
     return {
-      id: `${collection}-${slug}`,
+      id: `${collection}-${slot}`,
       slot,
       name,
       rarity: lookRarity(rarity, tier),
       collection,
       description,
-      price: Math.round((price * TIER_PRICE[tier]) / 10) * 10,
+      tier,
+      price: SHOP_PRICES.look[slot][tier],
     };
   }),
 );
@@ -2148,7 +2147,7 @@ const LOOK_SET_ITEMS: LookItem[] = LOOK_SETS.flatMap(([collection, items]) =>
 export const LOOK_ITEMS: LookItem[] = [
   ...LOOK_SET_ITEMS,
   ...LOOK_SINGLES.map(([id, slot, tier, name, description]): LookItem => {
-    const [, , rarity, price] = LOOK_SLOTS.find(([s]) => s === slot)!;
+    const [, rarity] = LOOK_SLOTS.find(([s]) => s === slot)!;
     return {
       id,
       slot,
@@ -2156,7 +2155,8 @@ export const LOOK_ITEMS: LookItem[] = [
       rarity: lookRarity(rarity, tier),
       collection: "singles",
       description,
-      price: Math.round((price * TIER_PRICE[tier]) / 10) * 10,
+      tier,
+      price: SHOP_PRICES.look[slot][tier],
     };
   }),
 ];
@@ -2223,7 +2223,8 @@ export const BUNDLE_BY_ID = Object.fromEntries(
 export const isSkinBundle = (id: string) =>
   SKIN_BUNDLES.some((b) => b.id === id);
 
-export const skinPrice = (s: ChampionSkin) => SKIN_PRICES[s.rarity];
+export const skinPrice = (s: ChampionSkin, list: ShopPriceList = SHOP_PRICES) =>
+  list.skin[s.rarity];
 export const CHAMPION_SKIN_BY_ID = Object.fromEntries(
   CHAMPION_SKINS.map((s) => [s.id, s]),
 ) as Record<string, ChampionSkin>;
@@ -2611,7 +2612,7 @@ export const itemListPrice = (id: string) =>
     : (LOOK_ITEM_BY_ID[id]?.price ?? 0);
 
 /**
- * What an item costs this player (mirrors arena_item_price in migration 010):
+ * What an item costs this player (mirrors the database's arena_list_price):
  * null once owned; a set costs 80% of the pieces not yet owned; today's deal
  * is 20% off. Prices round to the nearest 10.
  */
@@ -2637,6 +2638,24 @@ export function shopPrice(
   if (base === undefined) return null;
   return id === deal ? round10(base * (1 - COINS.pickDiscount)) : base;
 }
+
+/** POST /api/shop/buy: what to buy, and the price the player was shown. */
+export const shopBuySchema = z
+  .object({
+    item: z
+      .string()
+      .min(1)
+      .max(64)
+      .regex(/^[a-z0-9-]+$/),
+    /**
+     * In the item's own currency (coins; Void Shards for a Mythical). The
+     * database refuses the purchase when it isn't the price now. Apps 1.x
+     * don't send it: they show, and pay, the 1.x list.
+     */
+    price: z.number().int().nonnegative().max(10_000_000).optional(),
+  })
+  .strict();
+export type ShopBuy = z.infer<typeof shopBuySchema>;
 
 /** A Mythical's Awakening stage from its progress. */
 export function awakeningStage(wins: number, peril3: boolean) {

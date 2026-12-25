@@ -317,6 +317,8 @@ export const server = {
   "server.db.blockMany": "You've blocked 500 players. Unblock someone first.",
   "server.db.owned": "You already own this",
   "server.db.notForSale": "That item is not for sale",
+  "server.db.priceChanged":
+    "That price has changed. Have another look before you buy.",
   "server.db.skinNotForSale": "That skin is not for sale",
   "server.db.skinOther": "That skin is for another champion",
   "server.db.skinNotOwned": "You do not own that skin",

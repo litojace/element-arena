@@ -303,6 +303,7 @@ const lines: Lines<typeof server> = {
     "500人ブロック済みだよ。先に誰かのブロックを解除してね。",
   "server.db.owned": "もう持ってるよ",
   "server.db.notForSale": "そのアイテムは売ってないよ",
+  "server.db.priceChanged": "値段が変わったよ。買う前にもう一度見てね。",
   "server.db.skinNotForSale": "そのスキンは売ってないよ",
   "server.db.skinOther": "そのスキンは別のキャラ用だよ",
   "server.db.skinNotOwned": "そのスキンは持ってないよ",

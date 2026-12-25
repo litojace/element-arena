@@ -24,12 +24,12 @@ const economy = (extra: Partial<Economy> = {}): Economy => ({
 describe("shop prices (mirrors arena_item_price)", () => {
   it("charges full price, takes 20% off today's deal, and nothing once owned", () => {
     expect(shopPrice("voltkit-midnight", [], null)).toBe(500);
-    expect(shopPrice("voltkit-snowcap", [], "voltkit-snowcap")).toBe(1200);
+    expect(shopPrice("voltkit-snowcap", [], "voltkit-snowcap")).toBe(1360);
     expect(shopPrice("voltkit-midnight", ["voltkit-midnight"], null)).toBeNull();
     expect(shopPrice("nope", [], null)).toBeNull();
   });
-  it("prices a set at 80% of the pieces you don't own (as colors-off-sale.test.ts charges)", () => {
-    expect(shopPrice("candy-set", ["candy-aura"], null)).toBe(2880);
+  it("prices a set at 80% of the pieces you don't own (as shop-price-lists.test.ts charges)", () => {
+    expect(shopPrice("candy-set", ["candy-aura"], null)).toBe(3360);
     const all = SHOP_BUNDLES.find((b) => b.id === "candy-set")!.items;
     expect(shopPrice("candy-set", all, null)).toBeNull();
   });

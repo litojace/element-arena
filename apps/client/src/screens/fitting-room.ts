@@ -173,7 +173,9 @@ if (typeof document !== "undefined") onHidden(() => drop(unpark()));
 export interface FittingRoomHooks {
   /** The player's current state (economy, raid progress, equipped looks). */
   data(): Omit<FitData, "low" | "seenDay">;
-  buy(id: string): Promise<void>;
+  /** Buy at the price the player was shown (coins; a Mythical's shards):
+   * the server refuses when it isn't the price now. */
+  buy(id: string, price: number): Promise<void>;
   equipSkin(
     champion: CharacterId,
     skin: string | null,
@@ -737,7 +739,7 @@ export function openFittingRoom(
     box?.addEventListener("change", () => (wear = box.checked));
     if (!(await answer) || closed) return;
     await work(button, async () => {
-      await hooks.buy(id);
+      await hooks.buy(id, p.pays);
       const name = set
         ? bundleName(set)
         : (item?.name ?? tr("fighters.toast.it"));
@@ -817,7 +819,6 @@ export function openFittingRoom(
     let wear = !!box?.checked;
     box?.addEventListener("change", () => (wear = box.checked));
     if (!(await answer) || closed) return;
-    const ids = bill.lines.map((l) => l.id);
     await work(button, async () => {
       const bought: string[] = [];
       const list = (names: string[]) =>
@@ -827,12 +828,13 @@ export function openFittingRoom(
               last: names[names.length - 1],
             })
           : names[0];
-      for (const id of ids) {
+      // Each at the price on the bill the player confirmed.
+      for (const { id, price: shown } of bill.lines) {
         // Yours meanwhile (another device): nothing to pay.
         const e = data().economy;
         if (e && !purchase(id, e)) continue;
         try {
-          await hooks.buy(id);
+          await hooks.buy(id, shown);
           bought.push(name(id));
         } catch (error) {
           const why =

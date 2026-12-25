@@ -113,7 +113,7 @@ window.fetch = async (input, init) => {
   const path = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url, location.href).pathname;
   const body = init?.body ? JSON.parse(init.body) : undefined;
   if (path === "/api/shop/buy") {
-    s.calls.push(["buy", body.item]);
+    s.calls.push(["buy", body.item, body.price]);
     if (s.refuse) { const error = s.refuse; s.refuse = null; return Response.json({ error }, { status: 400 }); }
     s.owned.push(body.item);
     if (!s.unlimitedCoins) s.balance -= s.cost;

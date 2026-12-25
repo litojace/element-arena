@@ -538,6 +538,7 @@ export function purchase(id: string, e: Economy) {
   if (skin?.rarity === "mythical")
     return {
       price: 0,
+      pays: MYTHIC_SHARDS.need,
       was: undefined,
       balance: e.balance,
       after: e.balance,
@@ -555,6 +556,8 @@ export function purchase(id: string, e: Economy) {
   const unlimited = !!e.unlimitedCoins;
   return {
     price: cost,
+    /** What the purchase names as the price shown: coins, or the shards. */
+    pays: cost,
     /** The price before today's or the set's discount. */
     was: full > cost ? full : undefined,
     balance: e.balance,
