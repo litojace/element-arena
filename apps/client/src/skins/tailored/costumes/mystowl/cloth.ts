@@ -19,3 +19,5 @@ export const YEM = fabric("silk", "#e2332f", {
   }),
   GREEN = fabric("silk", "#2fa85c", { light: "#a4efb0", deep: "#125436" }),
   SKIRT = fabric("silk", "#2c2834", { light: "#746c8c", deep: "#110e18" });
+/** How far down the head shades gown and sleeves: short, to keep the open neck bright. */
+export const SHADE = [110, 126] as const;

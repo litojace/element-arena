@@ -6,11 +6,12 @@ import {
   type Pt,
 } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
+import { bodice } from "../../bodice";
 import { drape, type Drape } from "../../drape";
 import { clothFill, type Fabric } from "../../fabric";
 import { fading, fold, headShade, seam } from "../../folds";
 import type { Kit } from "../../types";
-import { BROWN, LEMON, LOTUS, SKIRT, YEM } from "./cloth";
+import { BROWN, INK, LEMON, LOTUS, SHADE, SKIRT, YEM } from "./cloth";
 
 /**
  * The buttoned five-panel gown (áo năm thân) of a Quan Họ singer. Its front
@@ -115,24 +116,34 @@ export const ROUND: Record<"front" | "side", Drape> = {
   ]),
 };
 
+const foldsOf = (k: Kit, name: string, { folds }: Panel, cloth: Fabric) =>
+  folds
+    .map(([points, width, depth], i) =>
+      fold(k, `${name}${i}`, points, width, cloth, { depth }),
+    )
+    .join("");
+/** The gown whole, from in front or behind: one cloth with its sleeves. */
+const whole = (k: Kit, sewnOn: string) =>
+  bodice(
+    k,
+    FRONT.shape,
+    clothFill(k, "gown", BROWN, span(72, 128)),
+    foldsOf(k, "gown", FRONT, BROWN),
+    { fabric: BROWN, ink: INK, sewnOn, shade: SHADE },
+  );
+/** One of its two panels in profile, `outline` where its edge is seen. */
 const panel = (
   k: Kit,
   name: string,
-  { shape, folds }: Panel,
-  cloth: Fabric,
+  cut: Panel,
   [left, right]: readonly [number, number],
   worn: string,
-  /** The rest of its outline, where one edge runs on under another piece. */
-  outline = shape,
+  outline: string,
 ) =>
   k.form(
-    shape,
-    clothFill(k, name, cloth, span(left, right)),
-    folds
-      .map(([points, width, depth], i) =>
-        fold(k, `${name}${i}`, points, width, cloth, { depth }),
-      )
-      .join("") + worn,
+    cut.shape,
+    clothFill(k, name, BROWN, span(left, right)),
+    foldsOf(k, name, cut, BROWN) + worn + headShade(k, BROWN, SHADE),
     { outline },
   );
 /** The edge of each gown below the slit, the inner ones past the outer. */
@@ -205,21 +216,21 @@ const skirt = (k: Kit, side: boolean) =>
     "",
   );
 
+/** The edge of one inner gown at the neck, `by` further back than the first. */
+const collarInProfile = ({ base, deep }: Fabric, by: number) => {
+  const d = `M${93 + by} 104Q${91 + by} 121 ${74 + by} ${131 + by}`;
+  return line(d, deep, 4.6) + line(d, base, 3.4);
+};
 const front = (k: Kit) => {
   const on = ROUND.front;
   return (
     skirt(k, false) +
-    panel(
+    whole(
       k,
-      "gown",
-      FRONT,
-      BROWN,
-      [72, 128],
       layered("M72.4 142Q71.4 154 70.6 172M127.6 142Q128.6 154 129.4 172") +
         layered(smooth([[66, 165], ...on.along(165.6), [134, 165]], false)) +
-        fading(k, "far", on.down(0.99, 110, 168), 12, BROWN.deep, 0.55, true) +
+        fading(k, "far", on.down(0.99, 138, 168), 12, BROWN.deep, 0.55, true) +
         openNeck(k) +
-        headShade(k, BROWN, [110, 126]) +
         buttons([
           [107.6, 127.6],
           [94.6, 134],
@@ -237,11 +248,9 @@ const profile = (k: Kit) => {
       k,
       "back",
       behind,
-      BROWN,
       [98, 134],
       layered("M102 146Q104 157 105.4 172") +
-        layered(smooth(on.along(165.6, 0.1, 1), false)) +
-        headShade(k, BROWN, [110, 126]),
+        layered(smooth(on.along(165.6, 0.1, 1), false)),
       behind.shape
         .replace("M100 106L98 128L102 146", "M102 146")
         .replace(/Z$/, ""),
@@ -250,7 +259,6 @@ const profile = (k: Kit) => {
       k,
       "front",
       ahead,
-      BROWN,
       [72, 112],
       layered("M102 146Q99.6 156 96.6 172") +
         layered(smooth(on.along(165.6, -1, 0), false)) +
@@ -259,18 +267,9 @@ const profile = (k: Kit) => {
           "M90 104Q82 111 78 121L76 128Q84 128 90 120L96 104Z",
           clothFill(k, "yem", YEM, [78, 112, 94, 122]),
         ) +
-        [
-          [LOTUS, 0],
-          [LEMON, 3.2],
-        ]
-          .map(([cloth, by]) => {
-            const { base, deep } = cloth as Fabric,
-              d = `M${93 + +by} 104Q${91 + +by} 121 ${74 + +by} ${131 + +by}`;
-            return line(d, deep, 4.6) + line(d, base, 3.4);
-          })
-          .join("") +
-        line("M99.4 104Q97 124 76 137.6", BROWN.deep, 2) +
-        headShade(k, BROWN, [110, 126]),
+        collarInProfile(LOTUS, 0) +
+        collarInProfile(LEMON, 3.2) +
+        line("M99.4 104Q97 124 76 137.6", BROWN.deep, 2),
       ahead.shape.replace(/L108 128L106 106Z$/, ""),
     )
   );
@@ -287,17 +286,12 @@ const back = (k: Kit) => {
   return (
     skirt(k, false) +
     napeCollar(k) +
-    panel(
+    whole(
       k,
-      "gown",
-      FRONT,
-      BROWN,
-      [72, 128],
       layered("M72.4 142Q71.4 154 70.6 172M127.6 142Q128.6 154 129.4 172") +
         layered(smooth([[66, 165], ...on.along(165.6), [134, 165]], false)) +
         // Its two back panels are joined down the middle.
-        seam(on.down(0, 112, 164), BROWN, 1.3) +
-        headShade(k, BROWN, [110, 126]),
+        seam(on.down(0, 112, 164), BROWN, 1.3),
     )
   );
 };
