@@ -1,5 +1,5 @@
 import type { CharacterId } from "@arena/shared";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
@@ -10,6 +10,9 @@ import {
 import { profilePartOrder } from "../../apps/client/src/creature-profile";
 import type { Facing } from "../../apps/client/src/animation/controller";
 import { drawClassic } from "./classic-cast";
+import { fakeRig } from "./fake-rig";
+
+vi.mock("phaser", () => ({ default: {} }));
 
 /** Whose two ears stand on top of the head, behind it. */
 const EARED = [
@@ -111,5 +114,28 @@ describe("the near ear and a hat", () => {
     );
     expect(head).toContain("skin-modern-racing");
     expect(hat + flame).not.toContain("skin-modern-racing");
+  });
+
+  // It leant back off the head as it cheered, and the skull's line showed
+  // twice at its root.
+  it("holds an ear that comes out of a hat at its root", () => {
+    const swing = (skin?: string) => {
+      useRedesign("astrabun", POLISHED.astrabun!);
+      const look = skin ? { skin } : undefined,
+        { part, frame, start } = fakeRig("astrabun", look),
+        pose = { angle: Math.PI, ...(look && { skin: look }) };
+      let most = 0;
+      frame(50_000, pose);
+      start("victory", 50_016);
+      for (let now = 50_016; now < 53_000; now += 16) {
+        frame(now, pose);
+        const own = part(/-ears/).rotation - part(/-head/).rotation;
+        most = Math.max(most, Math.abs(own));
+      }
+      return most;
+    };
+    expect(swing("astrabun-sky-pirates")).toBeLessThanOrEqual(0.04);
+    // A bare head's go on as they did.
+    expect(swing()).toBeGreaterThan(0.1);
   });
 });

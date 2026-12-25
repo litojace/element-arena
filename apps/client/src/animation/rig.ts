@@ -57,6 +57,7 @@ import {
   raisedArt,
   wornLayers,
   holdsUp,
+  earsOverHat,
   putAwayKey,
   raisedKey,
   partsFor,
@@ -97,6 +98,7 @@ import { headBack } from "../skins/head-seat";
 import {
   settleTail,
   foldWings,
+  holdInHat,
   keepLow,
   lieOnShoulder,
   meetRestingPaw,
@@ -1410,6 +1412,8 @@ export class FighterRig {
       Math.sin(head.rotation) * rigAnchors.eyesLift,
       head.y - Math.cos(head.rotation) * rigAnchors.eyesLift,
     );
+    if (earsOverHat.has(rigKey(this.character, dir, "ears", this.suffix)))
+      holdInHat(ears);
     ears.rotation += head.rotation;
     ears.setPosition(
       Math.sin(head.rotation) * rigAnchors.earsLift,
