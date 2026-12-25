@@ -833,9 +833,11 @@ it("says each raid chapter's line on its first Shared Meteor", async () => {
   const s = await start(TO_T8);
   const { a, allies, boss } = await keeper(s);
   const said = linesSaid(a.raid);
-  // The first line is Terradon's, of a meteor on Terradon: kept up for it.
-  const terradon = allies.find((p) => p.character === "terradon")!;
-  const up = () => (terradon.hp = CHARACTERS.terradon.health);
+  // Each line is an ally's own, and one who is down says nothing: Terradon's,
+  // of a meteor on Terradon, then Wombolder's. Both are kept up for them.
+  const up = () => {
+    for (const p of allies) p.hp = CHARACTERS[p.character].health;
+  };
   // Cragmuff's first chapter has no meteor: its first is chapter 2's.
   until(newMeteor(a, 0.6, up).came, 90);
   expect(a.raid.phase).toBe(2);
@@ -849,7 +851,7 @@ it("says each raid chapter's line on its first Shared Meteor", async () => {
   // (HOLD_THE_MOUNTAIN.at) before the chapter's first meteor, and the
   // phase's line is up instead (main's verify, 21 Dec): here, at once. The
   // hold keeps it in the chapter.
-  const wait = newMeteor(a, 0.3);
+  const wait = newMeteor(a, 0.3, up);
   boss.hp = a.raid.maxHp * HOLD_THE_MOUNTAIN.at;
   until(wait.came, 90);
   expect(a.raid.phase).toBe(3);
