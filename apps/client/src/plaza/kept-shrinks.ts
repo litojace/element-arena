@@ -134,7 +134,11 @@ export function drawFromKept(
   kept: KeptShrinks,
   isStill: (source: CanvasImageSource) => source is StillPicture,
 ) {
-  const draw = g.drawImage.bind(g) as (...a: unknown[]) => void;
+  // (Looked up at each draw, not held: a test that counts or records the
+  // canvas's draws replaces it on the prototype later.)
+  const native = Object.getPrototypeOf(g) as CanvasRenderingContext2D,
+    draw = (...a: unknown[]) =>
+      void (native.drawImage as (...a: unknown[]) => void).apply(g, a);
   g.drawImage = (source: CanvasImageSource, ...at: number[]) => {
     // (A part of a picture, eight numbers, is drawn as asked.)
     if (at.length > 4 || g.imageSmoothingQuality !== "high" || !isStill(source))

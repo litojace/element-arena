@@ -11,8 +11,12 @@ import { isStillPicture } from "./still-pictures";
 export function keepPictures(ctx: CanvasRenderingContext2D) {
   const ground = new StillGround(),
     shrinks = new KeptShrinks();
-  if (blendsLikeChromium(navigator.userAgent))
-    drawFromKept(ctx, shrinks, isStillPicture);
+  /** Have a canvas draw from the same kept pictures. */
+  const drawnBy = (g: CanvasRenderingContext2D) => {
+    if (blendsLikeChromium(navigator.userAgent))
+      drawFromKept(g, shrinks, isStillPicture);
+  };
+  drawnBy(ctx);
   /** Let it all go (up to 24 MB and a screen's worth); it is made again. */
   const release = () => {
     ground.release();
@@ -23,6 +27,7 @@ export function keepPictures(ctx: CanvasRenderingContext2D) {
   const stopHidden = onHidden(release);
   return {
     ground,
+    drawnBy,
     release,
     /** The Plaza closes for good. */
     stop() {

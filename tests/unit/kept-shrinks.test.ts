@@ -71,14 +71,39 @@ describe("the Plaza's kept shrunk pictures", () => {
     expect(first[0]!.width).toBe(0);
   });
 
-  it("draws anything that may change, or is part of a picture, as asked", () => {
-    const drawn: unknown[][] = [];
-    const g = {
+  /** A canvas at 0.4, its drawImage on the prototype, as the browser's is. */
+  const canvas = () => {
+    const drawn: unknown[][] = [],
+      native = {
+        drawImage(this: { imageSmoothingQuality: string }, ...a: unknown[]) {
+          drawn.push([this.imageSmoothingQuality, ...a]);
+        },
+      };
+    const g = Object.assign(Object.create(native) as typeof native, {
       imageSmoothingQuality: "high",
       getTransform: () => ({ a: 0.4, b: 0, c: 0, d: 0.4 }),
-      drawImage: (...a: unknown[]) =>
-        void drawn.push([g.imageSmoothingQuality, ...a]),
-    };
+    });
+    return { g, native, drawn };
+  };
+
+  it("shows its draws to whoever watches the canvas's own drawImage", () => {
+    // (The runway's night relight test saw none, and read it as unlit.)
+    const { g, native } = canvas();
+    drawFromKept(
+      g as unknown as CanvasRenderingContext2D,
+      new KeptShrinks(),
+      (s): s is StillPicture => s === tree,
+    );
+    const tree = picture(300),
+      watch = vi.fn();
+    native.drawImage = watch;
+    (g.drawImage as (...a: unknown[]) => void)(tree, 1, 2, 300, 300);
+    (g.drawImage as (...a: unknown[]) => void)(picture(300), 1, 2, 300, 300);
+    expect(watch).toHaveBeenCalledTimes(2);
+  });
+
+  it("draws anything that may change, or is part of a picture, as asked", () => {
+    const { g, drawn } = canvas();
     const [tree, screen] = [picture(300), picture(300)];
     drawFromKept(
       g as unknown as CanvasRenderingContext2D,
