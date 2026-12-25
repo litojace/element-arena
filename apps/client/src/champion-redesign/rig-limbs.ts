@@ -189,6 +189,21 @@ export function strikeOutOf(
   arm.y += down * eased;
 }
 
+/**
+ * What lies on the near shoulder (Redesign.shoulderPiece) goes where the
+ * shoulder goes and gives a little as the arm turns, never swinging with it.
+ */
+export function lieOnShoulder(
+  { shoulderPiece }: Redesign,
+  piece: { x: number; y: number; rotation: number } | undefined,
+  arm: { x: number; y: number; rotation: number },
+) {
+  if (!shoulderPiece || !piece) return;
+  piece.x = arm.x;
+  piece.y = arm.y;
+  piece.rotation = arm.rotation * shoulderPiece.share;
+}
+
 /** A crest rooted behind the head stretches only while its roots stay there. */
 export function rootCrest(
   { crestStretch }: Redesign,

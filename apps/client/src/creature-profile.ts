@@ -116,6 +116,7 @@ export function profilePartOrder(
       "body",
       ...(id === "mystowl" ? (["wings"] as CreaturePart[]) : []),
       "armR",
+      "shoulder",
       ...face,
       "hat",
       "scarf",
@@ -371,6 +372,7 @@ export function creatureProfile(
     body: `${e(100, 121, 20, 17)}${e(back ? 100 : 102, back ? 139 : 141, back ? 29 : 27, back ? 29 : 27)}${back ? "" : e(94, 144, 16, 20, pearl)}${shine(back ? 81 : 88, 127, 14)}`,
     armL: arm(back ? 72 : 85, 124, 9, back ? 72 : 76),
     armR: arm(back ? 128 : 111),
+    shoulder: "",
     head: back
       ? `${e(100, 88, 39, 33, face)}${shine(76, 71, 22)}`
       : `${e(94, 88, 34, 33, face)}${shine(76, 69, 20)}${cheek(92)}${grin()}`,

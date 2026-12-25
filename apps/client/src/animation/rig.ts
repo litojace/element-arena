@@ -98,6 +98,7 @@ import {
   settleTail,
   foldWings,
   keepLow,
+  lieOnShoulder,
   meetRestingPaw,
   reachLimbs,
   strikeOutOf,
@@ -1363,6 +1364,7 @@ export class FighterRig {
         ] as const)
           if (this.raised[name])
             this.met.set(name, meetRestingPaw(redesign, arm, out, 0.5));
+      lieOnShoulder(redesign, this.images.get("shoulder"), armR);
     }
     // ---- Follow-through springs.
     // What a story comic bends (its springs carry it there and settle).

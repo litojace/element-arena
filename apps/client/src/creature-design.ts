@@ -43,6 +43,7 @@ import { SKIN_ART, accessorySvg, type SkinArt } from "./skins/skin-art";
 import { redesignOf, type ArmPose } from "./champion-redesign/registry";
 import { layRedesign } from "./champion-redesign/draw";
 import { liftOverClothes } from "./champion-redesign/over-clothes";
+import { underWhatIsHeld } from "./champion-redesign/shoulder-piece";
 import { usedDefs } from "./champion-redesign/used-defs";
 /**
  * Original TussleTails creatures, authored as separately animated layers for the
@@ -57,6 +58,11 @@ export type CreaturePart =
   | "body"
   | "armL"
   | "armR"
+  /**
+   * What lies on a champion's near shoulder in profile, over the arm: it goes
+   * only part of the way as the arm is raised (Redesign.shoulderPiece).
+   */
+  | "shoulder"
   | "head"
   | "earFar"
   | "ears"
@@ -575,6 +581,7 @@ export function creatureLayers(
     body: `${e(100, 138, 30, 28)}${e(100, 143, 18, 19, pearl)}${highlight(80, 124, 18)}`,
     armL: hand(67),
     armR: hand(133),
+    shoulder: "",
     head: `${e(100, 88, 40, 33, face)}${highlight(72, 70, 26)}${mouth}`,
     earFar: "",
     ears: "",
@@ -1312,6 +1319,8 @@ function dressLayers(
   ];
   /** How much of a layer is what a skin holds, under a redesigned arm. */
   const inPaw: Partial<Record<CreaturePart, number>> = {};
+  const arm = layers.armR;
+  let holding = false;
   for (const a of extras)
     for (const [own, svg] of accessorySvg(a, id, dir, p, look.skin)) {
       // Headwear rides the head, not an animated crest; a back piece never
@@ -1320,6 +1329,7 @@ function dressLayers(
       // A piece marked UNDER (a pack, hanging sleeves) goes behind the part.
       const under = svg.startsWith(UNDER);
       const piece = under ? svg.slice(UNDER.length) : svg;
+      if (part === "armR" && !under) holding = true;
       const g = `<g class="skin-accessory skin-${a}">${raised ? (onRaisedShoulder(id, dir, part, piece) ?? onRaisedArm(id, dir, part, piece)) : piece}</g>`;
       if (!under || raised) layers[part] += g;
       else {
@@ -1334,6 +1344,7 @@ function dressLayers(
         inPaw[part] = held + g.length;
       }
     }
+  if (holding) underWhatIsHeld(id, dir, layers, arm, raised);
   if (art.mythic)
     for (const [own, svg] of awakeningSvg(art.mythic, stage, id, dir, p)) {
       const part = skinPieceLayer(id, own, own === "flame" ? "" : svg);

@@ -38,8 +38,9 @@ export const parts = creatureParts;
  * The parts a champion's rig draws: the hat layer only exists for the
  * champions whose crest animates on its own (ANIMATED_CRESTS), the back
  * piece layer only for those whose own wings aren't a back layer
- * (BACK_PIECE_LAYER) or who wear a weapon there (Redesign.backWeapon), so the rest
- * load no extra textures.
+ * (BACK_PIECE_LAYER) or who wear a weapon there (Redesign.backWeapon), and the
+ * shoulder's for those with something on it (Redesign.shoulderPiece), so the
+ * rest load no extra textures.
  */
 export const partsFor = (id: CharacterId): Part[] =>
   frontPartOrder(id).filter(
@@ -47,7 +48,8 @@ export const partsFor = (id: CharacterId): Part[] =>
       (p !== "hat" || ANIMATED_CRESTS.has(id)) &&
       (p !== "backpiece" ||
         BACK_PIECE_LAYER.has(id) ||
-        !!redesignOf(id)?.backWeapon),
+        !!redesignOf(id)?.backWeapon) &&
+      (p !== "shoulder" || !!redesignOf(id)?.shoulderPiece),
   );
 export interface RigAsset {
   key: string;
@@ -106,6 +108,8 @@ const definitions: Record<Part, { pivot: number[] }> = {
   body: { pivot: [100, 130] },
   armL: { pivot: [65, 122] },
   armR: { pivot: [135, 122] },
+  // What lies on the near shoulder in profile: that arm's joint there.
+  shoulder: { pivot: [100, 124] },
   head: { pivot: [100, 100] },
   earFar: { pivot: [100, 65] },
   ears: { pivot: [100, 65] },

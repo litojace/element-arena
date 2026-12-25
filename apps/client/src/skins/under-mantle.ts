@@ -27,11 +27,11 @@ export function underMantle(
   const box = cutBox(fashionCut(id, dir, "astral-court")),
     { path } = mantleShape(box, dir),
     clip = `${prefix}-under-mantle`;
+  // The piece on its shoulder lies over the mantle, whole.
+  const { pieces } = apartFromClothes(layers.shoulder);
+  if (pieces) layers.shoulder = pieces;
   for (const part of ["armL", "armR"] as const)
-    if (layers[part]) {
-      // Its own stone lies on the shoulder: over the mantle, whole.
-      const { rest, pieces } = apartFromClothes(layers[part]);
+    if (layers[part])
       layers[part] =
-        `<clipPath id="${clip}-${part}"><path clip-rule="evenodd" d="M-100 -100H300V300H-100Z${path}"/></clipPath><g clip-path="url(#${clip}-${part})">${rest}</g>${pieces}`;
-    }
+        `<clipPath id="${clip}-${part}"><path clip-rule="evenodd" d="M-100 -100H300V300H-100Z${path}"/></clipPath><g clip-path="url(#${clip}-${part})">${layers[part]}</g>`;
 }

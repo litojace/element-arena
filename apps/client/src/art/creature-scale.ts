@@ -19,6 +19,7 @@ export const PROPORTIONS: Record<CreaturePart, typeof FACE> = {
   body: FRAME,
   armL: FRAME,
   armR: FRAME,
+  shoulder: FRAME,
   head: FACE,
   earFar: FACE,
   ears: FACE,

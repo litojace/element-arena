@@ -13,6 +13,7 @@ export const creatureParts: CreaturePart[] = [
   "body",
   "armL",
   "armR",
+  "shoulder",
   // Drawn behind the head in front too: ears that tuck behind it (Pyranda).
   "earFar",
   "head",

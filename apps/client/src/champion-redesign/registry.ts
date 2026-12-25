@@ -192,6 +192,11 @@ export interface Redesign {
   armsUnder?: true | "behind";
   /** Its arms are fins: wide fans no sleeve goes on, over a mantle's hem. */
   finArms?: true;
+  /**
+   * Something lies on its near shoulder in profile, on a layer of its own over
+   * the arm (`shoulder`): how much of the arm's turn it takes.
+   */
+  shoulderPiece?: { share: number };
   /** A weapon on its back, which its paw takes for a strike. */
   backWeapon?: BackWeapon;
   /**
@@ -294,6 +299,8 @@ const OTHER_ARM: Partial<Record<CreaturePart, CreaturePart>> = {
   armL: "armR",
   armR: "armL",
 };
+/** In profile the arm toward the viewer, which a shoulder piece lies on. */
+const NEAR_ARM = "armR";
 /**
  * A redesigned champion's own joint for a part, if it moved. Arms that change
  * sides from behind (REAR_ARMS_MIRRORED) take the other shoulder there.
@@ -307,7 +314,7 @@ export function redesignPivot(
     dir === "up" && REAR_ARMS_MIRRORED.has(id) ? OTHER_ARM[part] : undefined;
   const joint =
     redesignOf(id)?.pivots?.[dir === "right" ? "left" : dir]?.[
-      shoulder ?? part
+      shoulder ?? (part === "shoulder" ? NEAR_ARM : part)
     ];
   if (!joint) return undefined;
   return dir === "right" ? [200 - joint[0], joint[1]] : [...joint];
