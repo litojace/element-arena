@@ -93,6 +93,14 @@ it shuts at about 0.4 s and breaks at 0.92. Its champion fades out as the belly
 closes and is back as it breaks (`seen`, told to the fight and the Plaza by
 `FxContext.showWearer`), so no ear or gill stands out beside a shut jar.
 
+**In the Shop and the Wardrobe** a phone's stage is about 200 px wide. A scene
+wider than it (a Legendary's too) plays on the whole panel: the stage grows
+over the list in 0.2 s and goes back as the scene ends, or at once on a tap or
+Escape (`screens/wide-stage.ts`), so the fighter keeps at least four fifths of
+its size. With Reduce motion the wide stage fades in. A new scene needs
+nothing for it: its `reach` says how wide it is
+(`tests/visual/wide-stage.spec.ts`).
+
 **Taller than the name.** The gate, the sword, the jar's moon and the plate stand past the
 height a scene may have (`CEILING`), so their wearer's own name and bar fade
 while they do (`plate`, told to the fight by `FxContext.showPlate`), and come
