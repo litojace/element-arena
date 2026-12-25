@@ -11,6 +11,7 @@ LEAD's word comes once chapter 2 is on main (24 Dec). LEAD prefers one merge, af
    Look at the title on the Keeper's results and the frame on the chest's card, in the six languages.
 4. Run `npx playwright test --config scripts/trail-paint/playwright.config.ts` once after both changes to `c3.ts` and commit `painted/inputs.json`: the chapter file is one of the trail's inputs, so its fingerprint changes even when no picture does.
 5. The finale's check that a lettered sound never covers a face or an ear, over chapter 3's comics.
+   And chapter 2's `story-comic-feet-down.spec.ts` (58e1acac0: a villager's held wave or victory hops once, then stands). Look at ch3.wick-lit "catches" again, where Glim hung in the air at the page's end, and at every page with a wave or a victory: gardener, opening, row (two), workshop. The film the owner has still shows the old Glim: film that page again.
 6. The performance specs, alone, on one worker.
 7. No migration of its own: the stickers' rows are on main, the frame's and title's come with #1670.
 8. `node scripts/merge-lane.mjs`, the blanks in `pr-chapter-3.md`, the last commit without `[skip ci]`, a note on #320.
