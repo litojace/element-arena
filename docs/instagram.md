@@ -194,7 +194,7 @@ target), no flash cuts. Look at the Reel at full speed before sending it.
 **Reel 29, Goldmend** (Mon 28 Dec 5:40 PM PT, approved 21 Dec): `REEL=goldmend`
 (make-reel.py) over `REEL_SKINS=pyranda-goldmend:pyranda,glacelle-goldmend:glacelle,halcyra-goldmend:halcyra`
 (skins.spec.ts) and `MUSIC_SECONDS=38` (music.spec.ts, as long as the Reel or
-ffmpeg's `-shortest` cuts it): each play held its full recorded length, 35 s.
+ffmpeg's `-shortest` cuts it): each play held its full recorded length. Refilmed 25 Dec on the skins' new Lobby scenes (owner: "Duyệt Reel Goldmend, nhưng mà hành động ultimate ko có gì đặc biệt nên thôi đừng cho vào reel làm gì"): no Ultimate, so 24.5 s, and the cover is Emberkiln's Victory at its fullest (`cover` in the preset). The game fits a scene to the stage's width, so it is recorded on the whole stage (`REEL_CLIP=0,0,2000,2500` for skins.spec.ts), and make-reel keeps the whole width for the idle, Entrance and Victory (`WIDE`). Its music is the approved file's own track, taken from the first 29-goldmend-reel.mp4 into `instagram-clips/music.wav`.
 
 **Music takes turns** (owner, 22 Dec, of the second PvP song: "nhạc pvp này
 m có thể lấy làm nhạc nền cho reel luân phiên luôn nha"). A new Reel carries

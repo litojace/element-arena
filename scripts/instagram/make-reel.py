@@ -75,8 +75,11 @@ REELS = {
             ("idle", None, 0.8, 1.8),
             ("entrance", "Entrance", 0.0, 3.0),
             ("victory", "Victory", 0.0, 3.0),
-            ("ultimate", "Ultimate", 0.0, 3.6),
         ],
+        # No Ultimate (owner, 25 Dec: "hành động ultimate ko có gì đặc biệt
+        # nên thôi đừng cho vào reel"): the cover is a scene at its fullest,
+        # (skin, play, seconds from that play's press).
+        "cover": ("pyranda-goldmend", "victory", 1.6),
         "end": 3.5,
     },
 }
@@ -96,6 +99,25 @@ CUTS = [
 CROP = (0, 280, 1200, 1480)
 CLIP_W = 912  # the stage inside its white clipping, on the Reel
 CLIP_TOP = 640
+# Recorded on the whole 2000 x 2500 stage (REEL_CLIP=0,0,2000,2500), so a
+# skin's Lobby scenes (a moon jar, a mended plate) fit whole: the idle,
+# Entrance and Victory keep the whole scene; the Ultimate keeps the close
+# square above, moved by where the old 1200 x 1500 box sat in the stage.
+FULL_W, OLD_AT = 2000, (400, 200)
+WIDE = (0, 70, 2000, 2070)
+WIDE_PLAYS = {"idle", "entrance", "victory"}
+
+
+def crop_of(img, play=None, box=CROP):
+    """The box of a frame to keep, for both recording sizes."""
+    if img.width != FULL_W:
+        return box
+    if play in WIDE_PLAYS:
+        return WIDE
+    dx, dy = OLD_AT
+    return (box[0] + dx, box[1] + dy, box[2] + dx, box[3] + dy)
+
+
 END_SECONDS = REEL.get("end", 2.5)
 CUTS = REEL.get("cuts", CUTS)
 
@@ -217,6 +239,16 @@ def card(skin) -> Image.Image:
     return img
 
 
+def cover_pick():
+    """The (skin, play, seconds) the cover is taken from, if the Reel names
+    one; REEL_COVER=skin:play:seconds tries another."""
+    env = os.environ.get("REEL_COVER")
+    if env:
+        skin, play, at = env.split(":")
+        return (skin, play, float(at))
+    return REEL.get("cover")
+
+
 def frames_of(skin_id: str):
     """[(label, play, frame path)] for one skin's cut, 30 a second."""
     rec = CLIPS / skin_id
@@ -245,7 +277,8 @@ def peak(skin_id: str) -> Path:
         p = rec / f"{i:03d}.jpg"
         if not p.exists():
             break
-        stat = ImageStat.Stat(Image.open(p).convert("HSV").crop((300, 500, 900, 1300)))
+        im = Image.open(p)
+        stat = ImageStat.Stat(im.convert("HSV").crop(crop_of(im, box=(300, 500, 900, 1300))))
         s = stat.mean[1] * stat.mean[2]  # saturated and bright: the effect
         if s > score:
             best, score = p, s
@@ -289,13 +322,21 @@ def main():
         skin_id, colour = skin[0], skin[3]
         # The still for post 8: a square round the fighter at its peak.
         top = peak(skin_id)
-        Image.open(top).crop((100, 400, 1100, 1400)).resize((720, 720), Image.LANCZOS).save(
+        im = Image.open(top)
+        im.crop(crop_of(im, box=(100, 400, 1100, 1400))).resize((720, 720), Image.LANCZOS).save(
             CLIPS / skin_id / "still.jpg", quality=92
         )
         base = card(skin)
+        want = cover_pick()
+        want_path = None
+        if want and want[0] == skin_id:
+            meta = json.loads((CLIPS / skin_id / "marks.json").read_text())
+            at = dict(meta["marks"])[want[1]] / 1000 + want[2]
+            want_path = CLIPS / skin_id / f"{round(at * meta['fps']):03d}.jpg"
         for label, play, path in frames_of(skin_id):
             frame = base.copy()
-            clip = Image.open(path).convert("RGB").crop(CROP).resize((CLIP_W, CLIP_W), Image.LANCZOS)
+            im = Image.open(path).convert("RGB")
+            clip = im.crop(crop_of(im, play)).resize((CLIP_W, CLIP_W), Image.LANCZOS)
             frame.paste(clip, (side, CLIP_TOP))
             if label:
                 ult = play == "ultimate"
@@ -305,7 +346,7 @@ def main():
                     shadow=((10, 8), HOT if ult else (0, 0, 0, 90)),
                 )
             frame.save(work / f"{n:04d}.jpg", quality=93)
-            if path == top and cover is None:
+            if path == (want_path or top) and cover is None:
                 cover = frame
             n += 1
     end = end_card()
