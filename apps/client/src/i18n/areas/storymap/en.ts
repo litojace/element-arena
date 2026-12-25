@@ -39,6 +39,7 @@ export const storymap = {
   "storymap.continue": "Continue",
   "storymap.stages": "Stages",
   "storymap.done": "Chapter cleared. Go hunt the stars you missed.",
+  "storymap.doneAll": "Chapter cleared, every star yours. Legend behavior.",
   "storymap.locked.after": "Clear chapter {n} to open it",
   "storymap.locked.soon": "Coming soon",
   // A comic's last page: the chapter that comes next.
@@ -80,6 +81,10 @@ export const storymap = {
   "storymap.book.stamp": "Chapter stamp",
   "storymap.book.stamp.got": "Yours. Shiny.",
   "storymap.book.stamp.todo": "Beat the Keeper to stamp this page",
+  // The stamps on a player's card (story/chapter-stamp.ts), read aloud.
+  "storymap.stamp.list": "Story stamps",
+  "storymap.stamp.earned": "{region}: Keeper beaten",
+  "storymap.stamp.gold": "{region}: every star",
   "storymap.book.chests": "Star chests",
   "storymap.book.chest": "{n} stars",
   "storymap.book.chest.got": "Opened",

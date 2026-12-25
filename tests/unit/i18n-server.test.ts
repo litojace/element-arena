@@ -142,6 +142,7 @@ const NOT_FOR_PLAYERS: readonly (string | RegExp)[] = [
   "unknown",
   "Apple's answer had no player id.",
   "Raids never enter the PvP match ledger.",
+  "The party's win could not be stored.",
   "Progress took too long",
   // A story stage's room passing a result that isn't a win (story/service.ts),
   // or a room the server can't build (story/story-room.ts, arcade.ts): the

@@ -12,13 +12,20 @@ import { buttonIcon, iconLabel, menuIcon } from "./menu-icons";
 import { fighterStageArt, wornSkin } from "./fighter-selection";
 import { LOBBY_FLOOR_Y } from "./ground";
 import { lowGraphics } from "./graphics-quality";
-import { reducedMotion } from "./reduced-motion";
+import { reducedMotion, reducedMotionQuery } from "./reduced-motion";
 import { wakeGlint, watchGlint } from "./glint";
 import type { PreparedLook, ShopPreviewHandle } from "./shop-preview";
 import { rosterStep } from "./lobby-selection";
 import { setHudAttribute, setHudHidden, setHudText } from "./hud-dom";
-import { bubbleMarkup } from "./lobby/bubble-phrases";
-import { QUIP_MOVE_MS, pickQuip } from "./lobby-quips";
+import { landing } from "./animation/move-rise";
+import {
+  fighterMoveMs,
+  playedEffect,
+  playedScenes,
+  playedSlot,
+} from "./lobby/fighter-move";
+import { mountSpeechBubble } from "./lobby/speech-bubble";
+import { pickQuip, type QuipMove } from "./lobby-quips";
 import { elementIcon } from "./element-icons";
 import {
   GOLDEN_HOUR,
@@ -42,6 +49,9 @@ import { t } from "./i18n";
 import { elementName } from "./ui/components";
 import { aimDen, denCamera, placeGusts, showDen, stirDen } from "./lobby-dens";
 import { fadeInByFrames } from "./lobby/frame-fade";
+import { mountStageAside } from "./lobby/stage-aside";
+import { mountStillStage, stageIsStill } from "./lobby/still-stage";
+import { STILL_PIECE_S } from "./skins/still-piece";
 import {
   lobbyPetSkin,
   mountLobbyPet,
@@ -619,6 +629,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     ([id, label, icon]) =>
       `<button type="button" data-lobby-action="${id}" title="${label}" aria-label="${label}"><i class="lobby-rail-icon">${menuIcon(icon)}<i class="lobby-badge" data-badge-for="${id}" hidden></i></i><span>${label}</span></button>`,
   ).join("")}</nav>
+<i class="lobby-menu-edge" aria-hidden="true"></i>
 <section class="lobby-stage" aria-label="${t("hub.stage.aria")}">
   <div class="lobby-party-bar" id="lobby-party-bar" hidden><button type="button" class="lobby-party-chip" id="lobby-party-chip" aria-expanded="false">${buttonIcon("friends")}<span class="lobby-party-faces" id="lobby-party-chip-faces"></span><span class="lobby-party-chip-count" id="lobby-party-chip-count"></span></button><button type="button" class="lobby-party-open" data-lobby-action="party" aria-label="${t("hub.party.bar.aria")}"><span class="lobby-party-faces" id="lobby-party-faces"></span><span id="lobby-party-size"></span><span class="lobby-party-count" id="lobby-party-count" aria-hidden="true"></span><span class="lobby-party-more" aria-hidden="true">▾</span></button><button type="button" data-lobby-action="leave-party" aria-label="${t("hub.party.leave")}" title="${t("hub.party.leave")}">${iconLabel("leave", t("hub.party.leave"))}</button></div>
   <div class="lobby-party">
@@ -706,7 +717,6 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   };
   showGolden();
   const goldenTimer = setInterval(showGolden, 15_000);
-  let bubbleTimer: ReturnType<typeof setTimeout> | undefined;
   let armTimer: ReturnType<typeof setTimeout> | undefined;
   /** Put away a seat's Kick. */
   const disarm = () => {
@@ -848,15 +858,21 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       party: partySpan(denBox),
     });
   };
+  /** Settles when everyone stands still again after the last glide. */
+  let gliding: Promise<unknown> = Promise.resolve();
   /** Glide everyone from where they stood; a newcomer pops in. */
   const glide = (
     before: Map<HTMLElement, { x: number; y: number; h: number }>,
   ) => {
     const after = standing(true);
+    const moves: Animation[] = [];
+    const move = (el: HTMLElement, ...how: Parameters<Element["animate"]>) =>
+      moves.push(el.animate(...how));
     for (const [el, now] of after) {
       const was = before.get(el);
       if (!was) {
-        el.animate(
+        move(
+          el,
           [
             { opacity: 0, transform: "translateY(8%) scale(0.7)" },
             { opacity: 1, transform: "none" },
@@ -875,7 +891,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         k = now.h ? was.h / now.h : 1;
       if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(k - 1) < 0.01)
         continue;
-      el.animate(
+      move(
+        el,
         [
           { transform: `translate(${dx}px, ${dy}px) scale(${k})` },
           { transform: "none" },
@@ -883,106 +900,84 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         { duration: DUR.glide + 40, easing: EASE_OUT },
       );
     }
+    gliding = Promise.allSettled(moves.map((one) => one.finished));
   };
-  /** The bubble over your fighter: a line it says. */
-  const say = (text: string, ms: number) => {
-    const bubble = $<HTMLOutputElement>("lobby-emote-bubble");
-    bubble.innerHTML = bubbleMarkup(text);
-    bubble.classList.add("is-line");
-    bubble.hidden = false;
-    // Measured at its full size: a pop still playing scales it down.
-    bubble.classList.remove("is-popping");
-    const spot = linePlace(bubble);
-    bubble.style.top = `${spot.top}px`;
-    bubble.style.left = `${spot.left}px`;
-    bubble.style.setProperty("--tail", `${spot.tail}px`);
-    void bubble.offsetWidth;
-    bubble.classList.add("is-popping");
-    clearTimeout(bubbleTimer);
-    bubbleTimer = setTimeout(() => (bubble.hidden = true), ms);
-  };
-  /**
-   * Where a line's bubble goes (px from the figure's top): its tail just
-   * above the fighter's head, which starts anywhere from the top of its
-   * box (tall ears, flames) to a third of the way down (a round body). The
-   * live rig says where its drawn pixels start; the still artwork (Low
-   * graphics) puts the bubble over the whole box. Never above the top bar,
-   * never out of the stage (its tail then still points at the head).
-   * Returns px from the figure's top left.
-   */
-  const linePlace = (bubble: HTMLElement) => {
-    const figure = $("lobby-fighter").getBoundingClientRect();
-    const row = layer.querySelector(".lobby-party")!.getBoundingClientRect();
-    const tail = 8;
-    const head = rig?.inkTop() ?? figure.top;
-    // Its exact width, not offsetWidth's whole pixels, and the left edge it
-    // gets from the rounded `left` below: a bubble a fraction of a pixel
-    // into the column of a top-bar box goes under that box, as it shows
-    // (#584: 0.2 px over the profile's edge, it sat 2 px under it, not 6).
-    const { width } = bubble.getBoundingClientRect(),
-      height = bubble.offsetHeight;
-    const middle = figure.left + figure.width / 2;
-    const centre =
-      figure.left +
-      Math.round(
-        Math.min(
-          Math.max(middle, row.left + width / 2 + 4),
-          row.right - width / 2 - 4,
-        ) - figure.left,
-      );
-    const left = centre - width / 2;
-    let limit =
-      (parseFloat(
-        getComputedStyle(document.documentElement).getPropertyValue(
-          "--safe-top",
-        ),
-      ) || 0) + 6;
-    for (const e of Array.from(
-      document.querySelectorAll(
-        // The party bar sits under the stage (themes/poster/lobby-party-bar.css).
-        ".hub-scenes, #account-profile, #account-coins, #home-settings",
-      ),
-    )) {
-      const r = e.getBoundingClientRect();
-      if (r.width && r.left < left + width && r.right > left)
-        limit = Math.max(limit, r.bottom + 6);
-    }
-    return {
-      top: Math.round(Math.max(limit, head - tail - height) - figure.top),
-      left: Math.round(centre - figure.left),
-      // Within the bubble's straight edge (its corners are 14 px round).
-      tail: Math.round(
-        Math.min(Math.max(middle - centre, 20 - width / 2), width / 2 - 20),
-      ),
-    };
-  };
+  const speech = mountSpeechBubble(layer, () => rig?.inkTop());
   /** The champion on the stage now. */
   let champion: CharacterId | undefined;
+  /** What it wears: your look, or your leader's while they stand there. */
+  let centreWears: RaidLoadout | undefined;
+  let centreSkin: string | undefined;
+  const stageAside = mountStageAside(layer);
+  const stillStage = mountStillStage();
+  /** The middle fighter's still scenes, for its look and the settings now. */
+  const dressStill = () => {
+    if (champion)
+      stillStage.dress($("lobby-fighter"), champion, centreWears, centreSkin);
+  };
+  reducedMotionQuery.addEventListener("change", dressStill);
   let lastQuip: string | undefined;
   /** Recent taps on the fighter: four within three seconds is a poke. */
   let taps: number[] = [];
   /** When the move a tap started ends; a tap before then only talks. */
   let movingUntil = 0;
   let hopTimer: ReturnType<typeof setTimeout> | undefined;
+  /** What the middle fighter plays as it makes this move. */
+  const middleScenes = (move: QuipMove) => {
+    const slot = playedSlot(move);
+    return slot
+      ? playedScenes(slot, playedEffect(move, centreWears), centreSkin)
+      : [];
+  };
+  /** A tapped fighter's entrance or victory where nothing moves: its still
+   *  version. False when this move brings none. */
+  const showStill = (move: QuipMove, now: number) => {
+    const slot = playedSlot(move);
+    if (!slot || !stageIsStill()) return false;
+    const plays = stillStage.play(slot, (at) => {
+      for (const { id, held } of middleScenes(move))
+        stageAside.makeWay(id, at, { held });
+    });
+    if (plays) movingUntil = now + STILL_PIECE_S[slot] * 1000;
+    return plays;
+  };
   /** A tap on your fighter: it moves and says something. */
   const poke = () => {
     if (!champion) return;
+    stageAside.tapped();
     const now = performance.now();
     taps = [...taps.filter((t) => now - t < 3000), now];
     const quip = pickQuip(champion, lastQuip, taps.length >= 4);
     lastQuip = quip.text;
-    say(
-      quip.text,
-      Math.min(4200, Math.max(2600, 1600 + quip.text.length * 50)),
-    );
-    if (now < movingUntil || options.reduced) return;
-    const ms = QUIP_MOVE_MS[quip.move];
-    movingUntil = now + ms;
+    const say = () =>
+      speech.say(
+        quip.text,
+        Math.min(4200, Math.max(2600, 1600 + quip.text.length * 50)),
+      );
+    if (now < movingUntil) return say();
+    const still = showStill(quip.move, now);
+    if (options.reduced || reducedMotion()) return say();
+    const effect = playedEffect(quip.move, centreWears),
+      ms = fighterMoveMs(quip.move, effect);
+    if (!still) movingUntil = now + ms;
     // Its pet joins in: a hop, a cheer once you keep poking.
     pet.play(taps.length >= 4 ? "cheer" : "hop");
     // The live rig plays the move; the still artwork (Low graphics, or
     // before the rig is ready) hops.
-    if (rig?.play(quip.move, ms)) return;
+    if (rig?.play(quip.move, ms)) {
+      const at = rig.stagePoint(),
+        down = landing(quip.move, champion, centreWears?.victory, ms / 1000);
+      speech.leap({
+        lands: down.at * 1000,
+        ends: ms,
+        rise: down.rise * (at?.unit ?? 0),
+      });
+      if (at)
+        for (const { id } of middleScenes(quip.move))
+          stageAside.makeWay(id, at, { clock: rig.clock });
+      return say();
+    }
+    say();
     const art = $("lobby-fighter-art");
     art.classList.remove("is-hopping");
     void art.offsetWidth;
@@ -1126,12 +1121,15 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         `.ui-panel:not([data-ui-leaving], #${DEN_PICKER})`,
       ),
     );
+    // A screen over or beside the stage: the menu and INVITE are back for it.
+    if (covered || layer.classList.contains("has-panel")) stageAside.back();
     // A screen opened while the corner was still coming in (a tap on
     // the rail right after a match) hides them: their entrance ends there,
     // so it doesn't play out when the screen closes.
     if (cardsColumn.hasAttribute("data-ui-covered"))
       layer.classList.remove("lobby-arriving");
     rig?.suspend(covered);
+    stillStage.suspend(covered);
     pet.suspend(covered);
     for (const seatPet of seatPets) seatPet?.suspend(covered);
     for (const seat of seatRigs) seat?.suspend(covered);
@@ -1158,21 +1156,51 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       });
   };
   /**
-   * A friend's entrance as they arrive: their rig plays the greeting
-   * ("wave"), which bursts their equipped entrance and their skin's
-   * flourish (animation/rig.ts), once. Their rig loads after the seat is
-   * drawn, so this waits for it (up to 20 s: a slow phone loads three
-   * friends at once). Low graphics
-   * (still artwork, no rig) and Reduce motion (a still rig) skip it, as
-   * they keep every other Lobby effect still.
+   * A friend's entrance as they arrive, once the row has made room: their rig
+   * plays the greeting ("wave"), which bursts their equipped entrance and
+   * their skin's flourish (animation/rig.ts), once. Their rig loads after the
+   * seat is drawn, so this waits for it (up to 20 s: a slow phone loads three
+   * friends at once). Low graphics (still artwork, no rig) and Reduce motion
+   * (a still rig) show the still version of both (lobby/still-stage.ts).
+   * INVITE makes way for either.
    */
   const greetTimers = new Set<ReturnType<typeof setTimeout>>();
-  const greetArrival = (handle: () => ShopPreviewHandle | undefined) => {
-    const started = performance.now();
+  const greetArrival = (
+    m: LobbyPartyMember,
+    seat: number,
+    inMiddle: boolean,
+  ) => {
+    const entrance = m.look?.entrance,
+      scenes = playedScenes("entrance", entrance, m.skin?.skin);
+    if (stageIsStill()) {
+      stillStage.arrive(
+        inMiddle ? $("lobby-fighter") : $(`lobby-slot-${seat}`),
+        m.character,
+        { id: entrance, skin: m.skin?.skin },
+        gliding,
+        (at) => {
+          for (const { id, held } of scenes)
+            stageAside.friendArrives(id, at, { held });
+        },
+      );
+      return;
+    }
+    const key = JSON.stringify(m),
+      started = performance.now();
     const attempt = () => {
       if (closed || lowGraphics() || options.reduced || reducedMotion()) return;
-      const live = handle();
-      if (live?.play("wave", ARRIVAL_GREET_MS)) return;
+      const live = inMiddle
+        ? rig
+        : seatKeys[seat] === key
+          ? seatRigs[seat]
+          : undefined;
+      if (live?.play("wave", ARRIVAL_GREET_MS)) {
+        const at = live.stagePoint();
+        if (at)
+          for (const { id } of scenes)
+            stageAside.friendArrives(id, at, { clock: live.clock });
+        return;
+      }
       if (performance.now() - started > 20_000) return;
       const timer = setTimeout(() => {
         greetTimers.delete(timer);
@@ -1180,7 +1208,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       }, 150);
       greetTimers.add(timer);
     };
-    attempt();
+    void gliding.then(attempt);
   };
   /**
    * Your fighter appears once, already moving: while the live rig is on its
@@ -1319,6 +1347,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
    */
   const syncGraphics = () => {
     if (closed) return;
+    dressStill();
     if (lowGraphics()) {
       rig?.();
       rig = undefined;
@@ -1479,6 +1508,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       const character = host?.character ?? view.character;
       const skin = host ? (host.skin ?? null) : wornSkin(view.character);
       const centreLook = host ? host.look : view.look;
+      centreWears = centreLook;
+      centreSkin = skin?.skin;
       const look = lookData(centreLook);
       const key = `${host ? `host:${host.name}` : "me"}|${character}|${skin?.skin ?? ""}|${skin?.stage ?? 1}|${look}`;
       // Only your own fighter steps through the roster from here. The
@@ -1637,17 +1668,6 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       row.style.setProperty("--pets", String(pets));
       // Graphics may have changed since (Auto settling on Low elsewhere).
       syncGraphics();
-      // Who just joined greets with their entrance: a friend in a seat, or
-      // the leader in the middle when you join their party.
-      for (const m of arrivals([host, ...view.party.slice(0, 3)])) {
-        if (m === host) greetArrival(() => rig);
-        else {
-          const seat = view.party.indexOf(m);
-          greetArrival(() =>
-            seatKeys[seat] === JSON.stringify(m) ? seatRigs[seat] : undefined,
-          );
-        }
-      }
       // One line (lineup()): you alone in the middle with the invite beside
       // you; with friends, everyone the same size, the invite at the open
       // end until the party is full. Friends can also invite from Friends.
@@ -1673,6 +1693,10 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         aimCamera();
       }
       if (before) glide(before);
+      // Who just joined greets with their entrance: a friend in a seat, or
+      // the leader in the middle when you join their party.
+      for (const m of arrivals([host, ...view.party.slice(0, 3)]))
+        greetArrival(m, view.party.indexOf(m), m === host);
       // In a party the nameplate folds away: the crown and name stand under
       // the middle fighter, as each friend's name stands under theirs.
       setInner(
@@ -1802,8 +1826,11 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       pet.destroy();
       for (const seatPet of seatPets.splice(0)) seatPet?.destroy();
       for (const seat of seatRigs.splice(0)) seat?.();
-      clearTimeout(bubbleTimer);
+      speech.destroy();
       clearTimeout(hopTimer);
+      stageAside.destroy();
+      stillStage.destroy();
+      reducedMotionQuery.removeEventListener("change", dressStill);
       clearTimeout(armTimer);
       coverWatch.disconnect();
       watchStar?.disconnect();

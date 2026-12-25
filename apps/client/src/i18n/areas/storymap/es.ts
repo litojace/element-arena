@@ -34,6 +34,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.continue": "Seguir",
   "storymap.stages": "Etapas",
   "storymap.done": "Capítulo superado. Ve por las estrellas que te faltan.",
+  "storymap.doneAll": "Capítulo superado y con todas las estrellas. Qué nivel.",
   "storymap.locked.after": "Supera el capítulo {n} para abrirlo",
   "storymap.locked.soon": "Muy pronto",
   // A comic's last page: the chapter that comes next.
@@ -72,6 +73,9 @@ const lines: Lines<typeof storymap> = {
   "storymap.book.stamp": "Sello del capítulo",
   "storymap.book.stamp.got": "Tuyo. Brillante.",
   "storymap.book.stamp.todo": "Vence al Guardián para sellar esta página",
+  "storymap.stamp.list": "Sellos de la historia",
+  "storymap.stamp.earned": "{region}: Guardián vencido",
+  "storymap.stamp.gold": "{region}: todas las estrellas",
   "storymap.book.chests": "Cofres de estrellas",
   "storymap.book.chest": "{n} estrellas",
   "storymap.book.chest.got": "Abierto",

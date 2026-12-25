@@ -28,7 +28,6 @@ import {
   RULES,
   RUSH,
   rushGoals,
-  shiftingUp,
   SKILL_INPUT_BUFFER,
   skillReady,
   type Snapshot,
@@ -144,7 +143,12 @@ import { PerfOverlay } from "../perf-overlay";
 import type { PetFollower } from "../pets/pet-follow";
 import { kit, whenPhaser } from "../phaser-runtime";
 import { legendCast } from "./legend-fx";
-import { updateNameplate, updateNameplateHealth } from "../player-nameplate";
+import { StickerPops } from "./sticker-pops";
+import {
+  PLATE_OVER_FIGHTER,
+  updateNameplate,
+  updateNameplateHealth,
+} from "../player-nameplate";
 import { PresenceFades } from "../animation/presence-fade";
 import { newestStep } from "../predict-fighter";
 import { prismatailAim } from "../prismatail-controls";
@@ -200,6 +204,7 @@ import { windupArea } from "./windup-area";
 import { type UltimateFeel, ultimateZoomAt } from "../ultimate-moment";
 import { viewportHeight, viewportLandscape } from "../viewport-size";
 import type Phaser from "phaser";
+import * as blocks from "./court-blocks";
 import * as events from "./scene-events";
 import {
   audio,
@@ -529,37 +534,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     }[kind];
     return placed.has(court);
   }
-  /** A court's blocks as pictures to paint (once per court and layout). */
-  private blockJobs(court: CourtId, layout: CourtLayout): PaintJob[] {
-    const layoutKey = kit.courtLayoutKey(court, layout);
-    return kit.courtBlocks(layout).map(({ o, shifting }, index) => ({
-      kind: "block",
-      court,
-      layoutKey,
-      index,
-      foot: o,
-      shifting,
-      bake: floorBake(),
-    }));
+  private blockJobs(court: CourtId, layout: CourtLayout) {
+    return blocks.blockJobs(court, layout);
   }
-  /** Place a court's blocks, painted across frames (once per court and layout). */
   private ensureBlocks(id: CourtId, layout: CourtLayout) {
-    const name = kit.courtLayoutKey(id, layout);
-    if (this.courtBlocks.has(name)) return this.courtBlocks.get(name)!;
-    const made = kit.courtBlocks(layout).map(({ o, shifting }, i) => {
-      const frame = kit.courtBlockFrame(o),
-        key = `court-block-${name}-${i}`;
-      const img = this.add
-        .image(frame.x, frame.y, key)
-        .setOrigin(0)
-        .setScale(1 / (this.floorScale.get(key) ?? 1))
-        // Sorts by its front edge, in the same band as the fighters (see fighterDepth).
-        .setDepth(fighterDepth(o.y + o.h))
-        .setVisible(false);
-      return { img, o, shifting };
-    });
-    this.courtBlocks.set(name, made);
-    return made;
+    return blocks.ensureBlocks.call(this, id, layout);
   }
   /** Duels play on the painted courts; raids keep their own floors. */
   /**
@@ -763,72 +742,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     // HUD's place follows in the same step (hud-layout.ts).
     setCourtLayout(standsOn, desktopFill(standsOn));
   }
-  /**
-   * Blocks on show each frame: the Shifting Ruins block only while it's up,
-   * Grumblecrag's pillars crumbling and rising, and the cover effects sort
-   * behind (see Fx.at).
-   */
   private updateBlocks(t: number, pillars?: readonly { broken: boolean }[]) {
-    const spire = this.spireView;
-    if (spire && this.spireRig) {
-      const s = state?.raid?.spire;
-      const cleared = !!s && s.clearedAt !== undefined && s.kind !== "boss";
-      this.spireRig.update(
-        this.time.now,
-        cleared,
-        reducedMotion,
-        battleQuality.current() === "low",
-        kit.fxFor(this),
-      );
-      // While the stairs are open, the next floor is painted (never mid-fight).
-      const after =
-        s && s.clearedAt !== undefined
-          ? kit.nextSpireCourtView(spire)
-          : undefined;
-      // (Only a floor this party may climb to.)
-      const next =
-        after && after.floor <= (s?.ceiling ?? 0) ? after : undefined;
-      const ahead = next ? `${next.floor}` : "";
-      if (next && ahead !== this.spirePrepared) {
-        this.spirePrepared = ahead;
-        this.spireRig.prepare(next);
-        if (next.kind === "boss") {
-          const job = this.floorJob(kit.spireSummitFloorId(next.zone));
-          if (job) this.ground?.ask(job);
-        }
-      }
-      if (spire.kind !== "boss") {
-        kit.fxFor(this).setOccluders(this.spireRig.fronts, fighterDepth);
-        return;
-      }
-    }
-    if (this.courtRaid && this.pillarRig) {
-      const fronts = this.pillarRig.update(
-        this.time.now,
-        pillars ?? [],
-        reducedMotion,
-        battleQuality.current() === "low",
-      );
-      kit.fxFor(this).setOccluders(fronts, fighterDepth);
-      return;
-    }
-    const list = this.activeBlocks && this.courtBlocks.get(this.activeBlocks);
-    // Effects pass behind the blocks on show (see Fx.at); none off the courts.
-    kit
-      .fxFor(this)
-      .setOccluders(
-        list
-          ? list.filter(({ img }) => img.visible).map(({ o }) => o.y + o.h)
-          : [],
-        fighterDepth,
-      );
-    if (!list) return;
-    for (const { img, shifting } of list) {
-      if (shifting) img.setVisible(shiftingUp(layoutOf(state ?? {}), t));
-      // The stone fills its footprint, so whatever stands behind it is clear
-      // of the picture: blocks stay solid.
-      img.setAlpha(1);
-    }
+    return blocks.updateBlocks.call(this, t, pillars);
   }
   /** Knockout moment: camera push-in multiplier and its end time. */
   koZoom = 1;
@@ -1277,6 +1192,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   /** Where each fighter's nameplate was drawn last frame (the arrow keeps
    * off the followed fighter's). */
   private plates = new Map<string, PlateBox>();
+  /** Comic stickers over the fighters' heads. */
+  readonly stickers = new StickerPops(this);
   hydrateNextSnapshot() {
     this.needsHydration = true;
   }
@@ -1582,6 +1499,11 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     this.enemyBearingArrow = this.enemyBearing.querySelector("span")!;
     this.enemyBearingName = this.enemyBearing.querySelector("strong")!;
     $("game").parentElement!.append(this.enemyBearing);
+    // On Android every arrow in it is a layer of its own (match-badge.css).
+    $("game").parentElement!.classList.toggle(
+      "arrow-layers",
+      deviceKind().os === "android",
+    );
     this.cameras.main.setBackgroundColor("#142746");
     // Effect sprites are painted now, not when they first appear mid-fight
     // (the first hit, the first skill, the first pillar to crumble).
@@ -3589,8 +3511,10 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         ((y -
           jump -
           view.y -
-          // Leave room below the health row for the status markers.
-          (fighterPack(p.character)?.kind === "layered" ? 68 : 90) * giant) *
+          (fighterPack(p.character)?.kind === "layered"
+            ? PLATE_OVER_FIGHTER.layered
+            : PLATE_OVER_FIGHTER.drawn) *
+            giant) *
           view.zoomY +
           this.scale.height / 2) *
         css;
@@ -3718,6 +3642,17 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     );
     for (const [id, label] of this.labels)
       label.classList.toggle("has-ping", this.pingBadges.isAbove(id));
+    const css = this.scale.zoom;
+    this.stickers.step(
+      this.plates,
+      (px, py) => ({
+        x: (px / css - this.scale.width / 2) / view.zoomX + view.x,
+        y: (py / css - this.scale.height / 2) / view.zoomY + view.y,
+      }),
+      1 / (css * view.zoomX),
+      // Over a signal on the same name, as a chat bubble is.
+      (id) => this.pingBadges.roomOver(id),
+    );
     if (touch.enabled) return;
     g.lineStyle(1, 0xffffff, 0.6).strokeCircle(aim.x, aim.y, 10);
     g.lineBetween(aim.x - 15, aim.y, aim.x - 6, aim.y);

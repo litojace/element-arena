@@ -3,7 +3,8 @@
  * once (owner, 21 Dec): the stars just won fill in, the place turns if one
  * of them turns it (its lanterns catch), the road draws itself
  * on to the newly opened stop, the champion's token hops along it and the
- * new stop pops in, the view gliding along. Everything fades and scales
+ * new stop pops in, the view gliding along, then on to the stop whose card
+ * is shown if the token went elsewhere. Everything fades and scales
  * in, nothing blinks (CLAUDE.md, "Effects fade in and out"). With Reduce
  * motion the trail simply shows as it is (trail-mount.ts never calls this).
  *
@@ -23,6 +24,8 @@ export interface ArrivalScene {
   news: TrailNews;
   /** Where the token goes (its stop's index), -1 if nowhere. */
   tokenTo: number;
+  /** The stop whose card is shown now (its index), -1 if none. */
+  picked: () => number;
   pan: TrailPan;
   /** The trail's measured height in pixels. */
   height: () => number;
@@ -219,4 +222,9 @@ export async function playArrival(s: ArrivalScene) {
     );
     await centreOn(s, s.tokenTo, 420);
   }
+  // The card may show another stop than the token's: a side stage's, which
+  // the token passes by. The view ends where the card is.
+  const at = t && s.tokenTo >= 0 && !forward ? s.tokenTo : last;
+  const shown = s.picked();
+  if (shown >= 0 && shown !== at) await centreOn(s, shown, 620);
 }

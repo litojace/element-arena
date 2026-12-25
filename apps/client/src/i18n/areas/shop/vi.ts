@@ -1237,13 +1237,49 @@ const lines: Lines<typeof shop> = {
   "shop.title.rival-slayer": "Hạ Gục Kình Địch",
   "shop.title.twice-mythic": "Song Thần Thoại",
   "shop.title.founder": "Thành Viên Sáng Lập",
-  "shop.title.cragmuff-s-bestie": "Bạn Thân Của Cragmuff",
+  "shop.title.cragmuff-s-bestie": "Bestie Của Cragmuff",
+  "shop.title.tidelotl-s-bestie": "Bestie Của Tidelotl",
+  "shop.title.inkpurr-s-bestie": "Bestie Của Inkpurr",
+  "shop.title.snoozaku-s-bestie": "Bestie Của Snoozaku",
+  "shop.title.prismell-s-bestie": "Bestie Của Prismell",
+  "shop.title.lumiwick-s-bestie": "Bestie Của Lumiwick",
+  "shop.title.the-twins-bestie": "Bestie Của Cặp Song Sinh",
   "shop.reward.stonewool-frame": "Khung Len Đá",
   "shop.reward.stonewool-frame.text":
     "Đá ghép khít, cuộn len xù và ba viên hổ phách từ Thung Lũng Len Đá. Chỉ Cốt truyện mới tặng thôi nha",
+  "shop.reward.pearlwater-frame": "Khung Ngọc Trai",
+  "shop.reward.pearlwater-frame.text":
+    "Quán trà ven biển: mái hiên kẻ sọc, bến gỗ trước cửa, thuyền đậu hẳn trên nóc (đừng hỏi), từ Đầm Ngọc Trai. Chỉ Cốt truyện mới tặng thôi nha",
+  "shop.reward.inkwell-frame": "Khung Nghiên Mực",
+  "shop.reward.inkwell-frame.text":
+    "Sơn mài đen, một chiếc đèn lồng sáng và cái đuôi không phải của bạn, từ Vườn Nghiên Mực. Chỉ Cốt truyện mới tặng thôi nha",
+  "shop.reward.dozy-heights-frame": "Khung Lim Dim",
+  "shop.reward.dozy-heights-frame.text":
+    "Mây chiều tà, tám ngôi sao mũ ngủ và ông trăng vừa bấm báo lại, từ Đỉnh Lim Dim. Chỉ Cốt truyện mới tặng thôi nha",
+  "shop.reward.promenade-frame": "Khung Đại Lộ",
+  "shop.reward.promenade-frame.text":
+    "Cẩm thạch trắng, bóng đèn vàng và Prismell đeo kính râm dạo chơi trên đỉnh, từ Đại Lộ Lăng Kính. Chỉ Cốt truyện mới tặng thôi nha",
+  "shop.reward.candlewax-frame": "Khung Sáp Nến",
+  "shop.reward.candlewax-frame.text":
+    "Đá bazan đen, sáp ấm nhỏ tràn cả ra ngoài viền và một ngọn lửa nhỏ lì lợm không chịu tắt, từ Núi Sáp Nến. Chỉ Cốt truyện mới tặng thôi nha",
+  "shop.reward.coilworks-frame": "Khung Cuộn Dây",
+  "shop.reward.coilworks-frame.text":
+    "Đường ray chạy trọn một vòng, xe điện đỏ trên đỉnh, đèn xanh đèn vàng chẳng bao giờ chịu nhau, từ Xưởng Cuộn Dây. Chỉ Cốt truyện mới tặng thôi nha",
   "shop.reward.trails-end-entrance": "Ra sân Cuối Đường Mòn",
   "shop.reward.trails-end-entrance.text":
     "Một tảng đá rơi bịch xuống, nứt ra đầy len xù và tung tóe tia hổ phách. Đủ mọi sao ở Thung Lũng Len Đá, nhìn là biết",
+  // Won with friends (docs/party-wins.md).
+  "shop.reward.besties-frame": "Khung Đôi Bạn Thân",
+  "shop.reward.besties-frame.text":
+    "Một chiếc vòng tay, hai người bạn thân. Thắng cùng bạn bè trong 7 ngày khác nhau là của bạn",
+  "shop.reward.high-five-finale": "Đập Tay Ăn Mừng",
+  "shop.reward.high-five-finale.text":
+    "Hai bàn chân bự đập nhau ngay bên cạnh bạn. Thắng cùng bạn bè trong 15 ngày khác nhau là của bạn",
+  "shop.title.better-together": "Có Nhau Mới Vui",
+  "shop.title.squad-goals": "Hội Bạn Thân",
+  "shop.title.partners-in-climb": "Cùng Nhau Leo Tháp",
+  "shop.title.dream-team": "Đội Hình Trong Mơ",
+  "shop.title.inseparable": "Như Hình Với Bóng",
   "shop.title.weekend-champion": "Vua Cuối Tuần",
   "shop.title.newbie": "Tân Binh",
   "shop.title.pupil": "Học Trò",

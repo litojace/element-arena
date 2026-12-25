@@ -12,10 +12,13 @@
  * Encores' health is tuned the same way: a skilled player's hands win 56 to
  * 70% of each. The tables are in docs/story-chapter-4.md.
  *
- * A draft until chapter 4 ships (types.ts says what may change after). Its
- * items (the Bestie title, the stickers, the frame) join its rows once they
- * are in the game: a row never names a reward an app can't give.
+ * A draft until chapter 4 ships (types.ts says what may change after). The
+ * 24-star chest's own prize joins its row once it is in the game: a row
+ * never names a reward an app can't give.
  */
+import { STORY_FRAMES } from "../../journey.js";
+import { stickerPackOf } from "../../stickers.js";
+import { KEEPER_TITLES } from "../keeper-titles.js";
 import type { StoryChapter, StoryReward } from "../types.js";
 import { inEncore } from "./in-encore.js";
 
@@ -24,7 +27,12 @@ const SINCE = 4;
 /** A trail stage's first clear (05-rewards.md). */
 const STAGE: StoryReward = { coins: 50, xp: 100, shards: 2 };
 /** The Keeper (T8). */
-const KEEPER: StoryReward = { coins: 150, xp: 200, shards: 8 };
+const KEEPER: StoryReward = {
+  coins: 150,
+  xp: 200,
+  shards: 8,
+  titles: [{ id: KEEPER_TITLES.c4.title, since: SINCE }],
+};
 
 export const CHAPTER_4: StoryChapter = {
   id: "c4",
@@ -215,8 +223,20 @@ export const CHAPTER_4: StoryChapter = {
   ],
   // A chest every 6 of the 24 stars, as every chapter's (c1.ts).
   chests: [
-    { stars: 6, reward: { coins: 60 } },
-    { stars: 12, reward: { coins: 100 } },
+    {
+      stars: 6,
+      reward: {
+        coins: 60,
+        items: [{ id: stickerPackOf("c4").item, since: SINCE }],
+      },
+    },
+    {
+      stars: 12,
+      reward: {
+        coins: 100,
+        items: [{ id: STORY_FRAMES.c4.id, since: SINCE }],
+      },
+    },
     { stars: 18, reward: { coins: 140, shards: 10 } },
     { stars: 24, reward: { coins: 200 } },
   ],

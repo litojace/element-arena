@@ -34,6 +34,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.continue": "つづける",
   "storymap.stages": "ステージ",
   "storymap.done": "章クリア！取りこぼしたスターを集めに行こ。",
+  "storymap.doneAll": "章クリア！スターもぜんぶゲット。さすが！",
   "storymap.locked.after": "第{n}章をクリアで解放",
   "storymap.locked.soon": "近日公開",
   // A comic's last page: the chapter that comes next.
@@ -72,6 +73,9 @@ const lines: Lines<typeof storymap> = {
   "storymap.book.stamp": "章のスタンプ",
   "storymap.book.stamp.got": "ゲット済み。キラキラ。",
   "storymap.book.stamp.todo": "キーパーを倒してこのページにスタンプ",
+  "storymap.stamp.list": "ストーリースタンプ",
+  "storymap.stamp.earned": "{region}：キーパー撃破",
+  "storymap.stamp.gold": "{region}：スターコンプリート",
   "storymap.book.chests": "スター宝箱",
   "storymap.book.chest": "スター{n}個",
   "storymap.book.chest.got": "開けた",

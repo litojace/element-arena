@@ -3,6 +3,7 @@ import type { Locale } from "../../apps/client/src/i18n/all";
 import { SOMNARA } from "../../packages/shared/src/raid";
 import { ITS_DREAM } from "../../packages/shared/src/story/its-dream";
 import {
+  allowBrowse,
   createRoom,
   exposeBattleGame,
   openHub,
@@ -41,14 +42,10 @@ async function openDream(
   await page.addInitScript((id) => localStorage.setItem("ea-locale", id), lang);
   await exposeBattleGame(page, "__keeperGame");
   const errors = await openHub(page);
-  await page.evaluate(() => {
-    const w = window as any;
-    w.__room("raid", { boss: "somnara" });
-    // The harness starts the raid already in play (story-keeper-phase.spec.ts).
-    const reply = w.__reply;
-    w.__reply = (ev: string, data: unknown) =>
-      ev === "browse" ? { ok: true } : reply(ev, data);
-  });
+  await page.evaluate(() =>
+    (window as any).__room("raid", { boss: "somnara" }),
+  );
+  await allowBrowse(page);
   await openPlayPanel(page);
   await createRoom(page);
   await pushUntilBattle(page);

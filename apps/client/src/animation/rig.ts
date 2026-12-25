@@ -56,6 +56,7 @@ import {
 } from "./assets";
 import { HOVERING, paletteFor, type SkinLook } from "../creature-design";
 import { rigGroundDrop } from "../ground";
+import { ownScene } from "../skins/own-scene";
 import { hexToNumber, wornArt } from "../skins/skin-art";
 import { RIG_TIER } from "./rig-depth";
 import { TwinOrder } from "./twin-order";
@@ -68,7 +69,12 @@ import {
 } from "../skins/skin-fx";
 import { approach, eased } from "./presence-fade";
 import { StillMoment, type MomentAsked } from "./still-moment";
-import { stillPiece } from "../skins/still-piece";
+import {
+  stillPiece,
+  type PieceSlot,
+  type StillWearer,
+} from "../skins/still-piece";
+import { stillSkinPiece } from "../skins/still-skin-piece";
 import { restOffFace, runUp, stillHold } from "../skins/still-skin";
 import { faceOf, type Box } from "../skins/face-guard";
 import { strokeGroundRing } from "../skins/fx-ground";
@@ -327,6 +333,8 @@ export class FighterRig {
   private castLit = 0;
   /** Reduce motion: the Entrance or Victory, still, fading in and out. */
   private moment: StillMoment;
+  /** The victory its skin brings, still, apart from the one it wears. */
+  private skinMoment: StillMoment;
   /** Reduce motion this frame: nothing new is shed... */
   private still = false;
   /** ...but by a skin, while its own effects run up to the moment held. */
@@ -338,6 +346,8 @@ export class FighterRig {
   private holding = "";
   /** Its face at the moment held, which they keep off (restOffFace). */
   private heldFace?: Box;
+  /** Where its head is as it holds still, for a piece round it. */
+  private heldWearer?: StillWearer;
   private castRadius = 6;
   private ultLit = 0;
   /** Height/width of the ground plane skin rings lie on. The fitting room's
@@ -351,7 +361,8 @@ export class FighterRig {
    */
   fadeBounds?: { x0: number; y0: number; x1: number; y1: number };
   /**
-   * Where the entrance or victory it wears is drawn, on a stage that plays it
+   * Where the entrance or victory it wears, and the one its skin brings
+   * (skins/own-scene.ts), are drawn, on a stage that plays it
    * on a canvas of its own (scene-canvas.ts), and that canvas's edges, for
    * the entrance's burst (`held`). Unset elsewhere: the rig's own layers.
    */
@@ -390,6 +401,7 @@ export class FighterRig {
     this.halo = battleCurves(scene.add.graphics());
     if (drawnOnCanvas(scene)) this.rings = new RigRings(scene);
     this.moment = new StillMoment(scene);
+    this.skinMoment = new StillMoment(scene);
     this.setDepth(2);
     for (const part of partsFor(character)) {
       const asset = this.layer("down", part)!;
@@ -439,6 +451,7 @@ export class FighterRig {
     this.halo.setVisible(visible);
     this.rings?.setVisible(visible);
     this.moment.setVisible(visible);
+    this.skinMoment.setVisible(visible);
   }
   /**
    * The layer drawn over the fighter (world coordinates), cleared at the
@@ -464,6 +477,7 @@ export class FighterRig {
       over: depth + RIG_TIER.front,
     });
     this.moment.setDepth(depth);
+    this.skinMoment.setDepth(depth);
   }
   /**
    * Turn the whole fighter, just rendered, by `angle` radians about a point
@@ -483,6 +497,7 @@ export class FighterRig {
     this.halo.destroy();
     this.rings?.destroy();
     this.moment.destroy();
+    this.skinMoment.destroy();
   }
   /** Kick every spring (a landing thump, a hit). */
   private kick(amount: number) {
@@ -502,19 +517,23 @@ export class FighterRig {
     this.lastState = "idle";
     this.particles = [];
     this.moment.clear();
+    this.skinMoment.clear();
   }
   /**
    * Of what it wears, what plays now: an entrance until the last of its
-   * burst is gone, a victory while it is held (scene-canvas.ts).
+   * burst is gone, a victory while it is held; and the scene of its skin's
+   * own that goes with the move (scene-canvas.ts).
    */
-  playing(look: PlayedLook): PlayedLook {
-    const { state } = this.controller;
+  playing(look: PlayedLook, skin?: string): PlayedLook {
+    const { state } = this.controller,
+      slot = MOMENT_OF[state];
     return {
       entrance:
         state === "wave" || this.particles.some((p) => p.held)
           ? look.entrance
           : undefined,
       victory: state === "victory" ? look.victory : undefined,
+      own: slot && ownScene(slot, skin),
     };
   }
   private emit(p: Omit<Particle, "age">) {
@@ -1136,6 +1155,8 @@ export class FighterRig {
     this.still = reduced;
     const asked = reduced ? momentAsked(state, pose, t) : undefined;
     this.moment.step(asked, dt, !!pose.oneFrame);
+    const askedSkin = reduced ? skinMomentAsked(state, pose, t) : undefined;
+    this.skinMoment.step(askedSkin, dt, !!pose.oneFrame);
     const flexing =
       state === "victory" && pose.look?.victory === "rockslide-flex";
     const lastPileT = this.pileT;
@@ -1392,10 +1413,14 @@ export class FighterRig {
     if (reduced) {
       this.castLit = 0;
       this.holdEffects(pose, state, x, y, ground, dir);
-      this.moment.show(x, ground - FEET * this.baseX, this.baseX, !!asked, {
-        flat: this.groundFlat,
-        plain: pose.plain,
-      });
+      const floor = ground - FEET * this.baseX,
+        view = {
+          flat: this.groundFlat,
+          plain: pose.plain,
+          wearer: this.heldWearer,
+        };
+      this.skinMoment.show(x, floor, this.baseX, !!askedSkin, view);
+      this.moment.show(x, floor, this.baseX, !!asked, view);
       // The ultimate being ready is a signal in play: it shows with less
       // motion too, as a still ring.
       this.drawUltReady(pose, state, x, ground, now, dt, true);
@@ -1927,6 +1952,7 @@ export class FighterRig {
     if (art && !pose.noEffects) {
       const top = at("head", 100, HEAD_TOP_ART);
       const fx: FxContext = {
+        wearer: this,
         g,
         under,
         halo: this.halo,
@@ -1951,6 +1977,7 @@ export class FighterRig {
         knockedOut: state === "defeat" && this.fxState !== "defeat",
         ultimate: skill === 3 && this.lastProgress < 0.3 && progress >= 0.3,
         ambient: pose.ambient !== false,
+        plain: pose.plain,
         held,
         mount,
         facing: dir,
@@ -1958,8 +1985,17 @@ export class FighterRig {
         drop: this.drop,
         groundY: ground,
         noGround: pose.skinGround === false,
+        scene: this.worn,
+        showWearer: (seen) => this.root.setAlpha(this.root.alpha * seen),
       };
-      if (held) this.heldFace = faceOf(fx);
+      if (held) {
+        this.heldFace = faceOf(fx);
+        this.heldWearer = {
+          standing: fx.standing! / sc,
+          headX: (top.x - x) / sc,
+          angle: pose.angle,
+        };
+      }
       // A stage places a Mythical's still rings as pictures (rig-rings.ts).
       fx.rings = this.rings?.sink(
         fx,
@@ -2145,16 +2181,30 @@ export class FighterRig {
   }
 }
 
+/** Which piece goes with which move. */
+const MOMENT_OF: Partial<Record<AnimationState, PieceSlot>> = {
+  wave: "entrance",
+  victory: "victory",
+};
 /** The Entrance or Victory a fighter plays now, if it owns one. */
 function momentAsked(
   state: AnimationState,
   { look }: AnimationPose,
   t: number,
 ): MomentAsked | undefined {
-  if (state === "wave" && look?.entrance)
-    return { slot: "entrance", id: look.entrance, t };
-  if (state === "victory" && look?.victory)
-    return { slot: "victory", id: look.victory, t };
+  const slot = MOMENT_OF[state],
+    id = slot && look?.[slot];
+  if (id) return { slot, id, piece: stillPiece(slot, id), t };
+}
+/** The same for the landing or the victory a Legendary skin brings. */
+function skinMomentAsked(
+  state: AnimationState,
+  { skin }: AnimationPose,
+  t: number,
+): MomentAsked | undefined {
+  const slot = MOMENT_OF[state],
+    piece = slot && stillSkinPiece(slot, skin?.skin);
+  if (piece) return { slot, id: skin!.skin, piece, t };
 }
 
 /** How strongly a light layer shines at time `t` (seconds), 0..1. */

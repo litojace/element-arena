@@ -1120,12 +1120,48 @@ const lines: Lines<typeof shop> = {
   "shop.title.twice-mythic": "双重神话",
   "shop.title.founder": "创始元老",
   "shop.title.cragmuff-s-bestie": "Cragmuff 的死党",
+  "shop.title.tidelotl-s-bestie": "Tidelotl 的死党",
+  "shop.title.inkpurr-s-bestie": "Inkpurr 的死党",
+  "shop.title.snoozaku-s-bestie": "Snoozaku 的死党",
+  "shop.title.prismell-s-bestie": "Prismell 的死党",
+  "shop.title.lumiwick-s-bestie": "Lumiwick 的死党",
+  "shop.title.the-twins-bestie": "双子的死党",
   "shop.reward.stonewool-frame": "岩绒头像框",
   "shop.reward.stonewool-frame.text":
     "严丝合缝的石块、蓬松的羊毛卷和三颗琥珀晶石，来自岩绒谷。只有剧情模式才送",
+  "shop.reward.pearlwater-frame": "珍珠浅滩头像框",
+  "shop.reward.pearlwater-frame.text":
+    "海边小茶馆：条纹雨棚、门前木码头，小船停在屋顶上（别问），来自珍珠浅滩。只有剧情模式才送",
+  "shop.reward.inkwell-frame": "墨池头像框",
+  "shop.reward.inkwell-frame.text":
+    "黑漆、一盏亮着的灯笼，和一条不属于你的尾巴，来自墨池花园。只有剧情模式才送",
+  "shop.reward.dozy-heights-frame": "瞌睡高地头像框",
+  "shop.reward.dozy-heights-frame.text":
+    "黄昏的云、八颗睡帽星星，和一弯按了贪睡键的月亮，来自瞌睡高地。只有剧情模式才送",
+  "shop.reward.promenade-frame": "棱镜大道头像框",
+  "shop.reward.promenade-frame.text":
+    "白色大理石、金色灯泡，还有戴着墨镜在顶上散步的 Prismell，来自棱镜大道。只有剧情模式才送",
+  "shop.reward.candlewax-frame": "烛蜡头像框",
+  "shop.reward.candlewax-frame.text":
+    "黑色玄武岩、滴到框外的温热蜡油，和一朵死活不肯灭的小火苗，来自烛蜡峰。只有剧情模式才送",
+  "shop.reward.coilworks-frame": "线圈头像框",
+  "shop.reward.coilworks-frame.text":
+    "铁轨绕满一圈，红色电车停在顶上，一盏蓝灯一盏黄灯，永远谈不拢，来自线圈工坊。只有剧情模式才送",
   "shop.reward.trails-end-entrance": "小径尽头登场",
   "shop.reward.trails-end-entrance.text":
     "一块巨石“咚”地落下，裂开露出一堆蓬松羊毛，溅出琥珀火花。岩绒谷的星星全拿满，一看就懂",
+  // Won with friends (docs/party-wins.md).
+  "shop.reward.besties-frame": "死党头像框",
+  "shop.reward.besties-frame.text":
+    "一条手绳，两个死党。在 7 个不同的日子和好友获胜就归你",
+  "shop.reward.high-five-finale": "击掌庆祝",
+  "shop.reward.high-five-finale.text":
+    "两只大爪子在你身边击掌。在 15 个不同的日子和好友获胜就归你",
+  "shop.title.better-together": "有你更好玩",
+  "shop.title.squad-goals": "神仙队友",
+  "shop.title.partners-in-climb": "登塔搭档",
+  "shop.title.dream-team": "梦之队",
+  "shop.title.inseparable": "形影不离",
   "shop.title.weekend-champion": "周末冠军",
   "shop.title.newbie": "新手",
   "shop.title.pupil": "学徒",

@@ -7,6 +7,7 @@ import {
   victoryLift,
   victoryStill,
 } from "./collection-fx";
+import type { HeldMoment } from "./effect-spread";
 import { eased } from "../animation/presence-fade";
 import { drawAnyParticle, stepParticle, type FxParticle } from "./skin-fx";
 
@@ -26,6 +27,16 @@ export interface StillView {
   flat?: number;
   /** Low graphics: the object itself, without its extras. */
   plain?: boolean;
+  /** Who wears it, for a piece that hangs round its head (a Nova's motif). */
+  wearer?: StillWearer;
+}
+/** A fighter in rig units from the piece's origin, its feet line. */
+export interface StillWearer {
+  /** Its ground to its head top, standing. */
+  standing: number;
+  headX: number;
+  /** The way it faces. */
+  angle: number;
 }
 export interface StillPiece {
   /**
@@ -35,12 +46,18 @@ export interface StillPiece {
   draw(under: G, front: G, view: StillView): void;
   /** How high it raises the fighter's feet, in rig units (Rockslide's pile). */
   lift: number;
+  /** It stands behind the fighter's own halo too, never over it. */
+  behindHalo?: true;
 }
 
 /** The moment held of a piece that names none (s): a burst opened but not
  *  yet thinned; a finale at its best, by 0.9 s (docs/signature-effects.md,
  *  "Three beats": at 1.2 Splashdown's wave had already gone). */
 const HELD_AT: Record<PieceSlot, number> = { entrance: 0.2, victory: 0.9 };
+/** The moment of its drawing a still piece holds (s). */
+const heldAt = (slot: PieceSlot, id: string) =>
+  (slot === "entrance" ? DRAWN_ENTRANCES[id]?.still : victoryStill(id)) ??
+  HELD_AT[slot];
 /** The steps a burst is run in up to its moment. */
 const STEP_S = 0.05;
 
@@ -50,6 +67,11 @@ export const STILL_PIECE_S: Record<PieceSlot, number> = {
   victory: 3,
 };
 export const STILL_FADE_MS = { in: 350, out: 450 } as const;
+/** What a still piece shows, and for how long (effect-spread.ts, heldPast). */
+export const heldMoment = (slot: PieceSlot, id: string): HeldMoment => ({
+  at: heldAt(slot, id),
+  seconds: STILL_PIECE_S[slot],
+});
 
 /** How strong a still piece is `t` seconds after it began, 0..1. */
 export function stillPieceAlpha(slot: PieceSlot, t: number) {
@@ -62,29 +84,30 @@ export function stillPieceAlpha(slot: PieceSlot, t: number) {
 }
 
 /** Graphics that draw nothing: the steps before the moment held. */
-const NONE = new Proxy({}, { get: () => () => NONE }) as unknown as G;
+export const NONE = new Proxy({}, { get: () => () => NONE }) as unknown as G;
 
 const pieces = new Map<string, StillPiece>();
 
 /** The still version of a piece; the same one each time it is asked for. */
-export function stillPiece(slot: PieceSlot, id: string): StillPiece {
-  const key = `${slot}:${id}`;
+export const stillPiece = (slot: PieceSlot, id: string): StillPiece =>
+  kept(`${slot}:${id}`, () =>
+    slot === "entrance" ? stillEntrance(id) : stillVictory(id),
+  );
+/** The piece made for `key`, made once. */
+export function kept(key: string, make: () => StillPiece) {
   let piece = pieces.get(key);
-  if (!piece) {
-    piece = slot === "entrance" ? stillEntrance(id) : stillVictory(id);
-    pieces.set(key, piece);
-  }
+  if (!piece) pieces.set(key, (piece = make()));
   return piece;
 }
 
-type Shed = (FxParticle & { age: number })[];
-function drawShed(shed: Shed, under: G, front: G) {
+export type Shed = (FxParticle & { age: number })[];
+export function drawShed(shed: Shed, under: G, front: G) {
   for (const p of shed)
     if (p.age < p.life)
       drawAnyParticle(p.behind ? under : front, p, 1 - p.age / p.life);
 }
 /** Runs what `emitAt` sheds up to `end`, in steps. */
-function shedUntil(
+export function shedUntil(
   end: number,
   emitAt: (t: number, emit: (p: FxParticle) => void) => void,
 ): Shed {
@@ -97,7 +120,7 @@ function shedUntil(
 }
 
 function stillEntrance(id: string): StillPiece {
-  const at = DRAWN_ENTRANCES[id]?.still ?? HELD_AT.entrance;
+  const at = heldAt("entrance", id);
   const shed = shedUntil(at, (t, emit) => {
     if (t === 0) playCollectionEntrance(emit, id, 0, 0, 1);
   });
@@ -111,7 +134,7 @@ function stillEntrance(id: string): StillPiece {
 }
 
 function stillVictory(id: string): StillPiece {
-  const at = victoryStill(id) ?? HELD_AT.victory;
+  const at = heldAt("victory", id);
   const play = (
     under: G,
     front: G,

@@ -90,7 +90,8 @@
 /* One-line lines under a name in the Lobby, the room and the queue, Archivo
    at a line of 1.2: what the leader is doing in PLAY's place ("ĐANG CHỌN
    CHẾ ĐỘ" lost the acute of Ế at 10 px), a row's note, a seat's fighter,
-   the combo, a listed room's mode and state, a new room's kind. */
+   the combo, a listed room's mode and state, a new room's kind, and the
+   battle's loading line ("đấu trường" lost the top of ấ at 1440). */
 :root[data-ui="poster"]:lang(vi)
   :is(
     .lobby-play-status > small,
@@ -98,6 +99,7 @@
     .pr-seat-fighter,
     .pr-combo-text,
     .rooms-line,
+    .rv-load > span,
     .play-start .mode-card b,
     .play-start .mode-card small
   ) {
@@ -225,4 +227,13 @@
 :root[data-ui="poster"]:lang(vi)
   :is(.gift-modal .ui-title, .journey-foot-text .ui-h, .pp-title b) {
   margin-bottom: 0.15em;
+}
+/* A raid's and a climb's results on a win: room for the marks over the
+   title's capitals (ĐÃ HẠ INKPURR!), which rose into the tag above it. */
+:root[data-ui="poster"]:lang(vi)
+  #arena-overlay#arena-overlay.is-sheet
+  .is-victory
+  .rc-head
+  .ui-title {
+  margin-top: 7px;
 }

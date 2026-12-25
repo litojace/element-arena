@@ -34,6 +34,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.continue": "继续",
   "storymap.stages": "关卡",
   "storymap.done": "本章通关啦。去把漏掉的星星捡回来吧。",
+  "storymap.doneAll": "本章通关，星星全拿下。太强啦！",
   "storymap.locked.after": "通关第{n}章后开放",
   "storymap.locked.soon": "敬请期待",
   // A comic's last page: the chapter that comes next.
@@ -70,6 +71,9 @@ const lines: Lines<typeof storymap> = {
   "storymap.book.stamp": "章节印章",
   "storymap.book.stamp.got": "到手啦，闪闪的。",
   "storymap.book.stamp.todo": "打败守音兽，给这页盖章",
+  "storymap.stamp.list": "剧情印章",
+  "storymap.stamp.earned": "{region}：已打败守音兽",
+  "storymap.stamp.gold": "{region}：集齐所有星星",
   "storymap.book.chests": "星星宝箱",
   "storymap.book.chest": "{n} 颗星",
   "storymap.book.chest.got": "已打开",

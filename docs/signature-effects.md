@@ -51,6 +51,43 @@ Shared pieces are tools, never the finished look. A new entrance is a
 victory a `DrawnVictory`; add it to `index.ts` and every place that plays one
 (a match, the Lobby, the Wardrobe, the Shop, the Plaza) has it.
 
+## Legendary skins' own victories
+
+A Legendary skin brings a victory of its own, which plays with the one its
+winner wears. Five are scenes by the rules above, in
+`apps/client/src/skins/legend-victories/`: Stars & Stripes' star-shaped
+fireworks, Wa no Kokoro's willow hanabi, Alma Mexicana's papel picado, Sky
+Pirates' ship out of a bank of cloud and Hua Yun's silk dragon after its pearl
+(the owner's pick, 24 Dec 2026: "Tàu và rồng lụa"). They keep close to the
+fighter, under its name and health bar (`CEILING`), where main's drew up to two
+thirds of a frame behind the bar until 24 Dec 2026, and leave the front of the
+winner's own ring and Aura uncovered (`tests/unit/legend-victories.test.ts`). The other collections' are in
+`skins/legend-moments/`, a file a collection, with every collection's landing.
+With Reduce motion each landing and these five victories show still and fade, as
+worn pieces do, in a fight and on the Plaza (`skins/still-skin-piece.ts`); the
+other victories don't yet: theirs come with their new drawings.
+
+## The Mythicals' own
+
+Each Mythical arrives and wins its own way, at every stage, in its champion's
+colours (`skins/mythic-moments/`; the owner's pick, 24 Dec 2026: "Duyệt cả
+bốn"):
+
+| Set         | Entrance                                                                                | Victory                                                                 |
+| ----------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Void Knight | a gate of black stone rises behind the knight, its runes light and the void turns in it | a greatsword drops out of a rift beside the knight and splits a slab    |
+| Goldmend    | the pieces of a moon jar close round the champion, gold mends them, and it breaks open  | the pieces of a great plate fly in behind the halo, and gold mends them |
+
+The sword's guard has a shape for each knight's crest. The jar is the one
+scene drawn over its own fighter: closed for about 0.4 s, inside the
+fighter's own ring. Its champion fades out as the belly closes and is back as
+it breaks (`seen`, told to the fight and the Plaza by `FxContext.showWearer`),
+so no ear or gill stands out beside a shut jar. A scene is a `MythicScene` (`scene.ts`): `length`,
+`still`, `draw` with its colours; `mythicScene(slot, art)` gives a
+skin's. `tests/unit/mythic-moments.test.ts` holds them under the name and the
+health bar, off the front of the winner's own ring, and still with Reduce
+motion.
+
 ## Checking one
 
 - `npx vitest run tests/unit/signature-effects.test.ts
@@ -62,56 +99,109 @@ tests/unit/signature-endings.test.ts tests/unit/drawn-entrance.test.ts tests/uni
 
 ## Done
 
-| Piece                                            | Kind     | What it is                                                                    |
-| ------------------------------------------------ | -------- | ----------------------------------------------------------------------------- |
-| Star-tunnel (`galaxy-entrance`)                  | entrance | a far star opens into a tunnel down to a gold gate behind you                 |
-| Tidal Voyage finale (`season-tide-victory`)      | victory  | a whale of stars leaps out of a pool, over you, and back in                   |
-| Skyfall (`borealis-entrance`)                    | entrance | two drapes of northern light drop and swing open on the pole star             |
-| Nova (`nova-entrance`)                           | entrance | gold threads draw to a bead, which opens into an eight-bladed star            |
-| Supernova (`galaxy-victory`)                     | victory  | a red star shrinks, then blooms into a lopsided nebula                        |
-| Meteor victory (`meteor-victory`)                | victory  | above the clouds, a meteor falls past the winner's shoulder                   |
-| Sky-curtain (`borealis-victory`)                 | victory  | a frozen lake with pines, a winding ribbon of light mirrored in it            |
-| Tidal Voyage (`season-tide-entrance`)            | entrance | a swell lifts a folded paper boat; stars splash down and float                |
-| Ember Festival (`season-ember-entrance`)         | entrance | a bonfire in a ring of stones, fed by falling stars                           |
-| Portal (`portal-entrance`)                       | entrance | an upright door of light screws open beside you                               |
-| Firecracker (`festival-entrance`)                | entrance | red cracker strings on bamboo poles pop from the bottom up                    |
-| Flurry (`winter-entrance`)                       | entrance | a whirl of snow spins down into a drift round your feet                       |
-| Wind-up (`steamworks-entrance`)                  | entrance | a toy key winds two brass cogs, click by click, till steam blows              |
-| Aurora Trails (`season-aurora-entrance`)         | entrance | two snowy peaks; stars roll down their zigzag trails                          |
-| Astral Carnival (`season-astral-entrance`)       | entrance | a popcorn cart pops stars over into a striped tub                             |
-| Trail's End (`trails-end-entrance`)              | entrance | a mossy boulder lands, cracks and opens round a heap of wool                  |
-| Aurora Trails finale (`season-aurora-victory`)   | victory  | falling stars draw a fox; its tail is the northern light                      |
-| Ember Festival finale (`season-ember-victory`)   | victory  | a firebird rises behind you out of a nest of coals                            |
-| Astral Carnival finale (`season-astral-victory`) | victory  | falling stars light a Ferris wheel's cabins, then its lamps                   |
-| Meteor finale (`meteor-finale`)                  | victory  | three stars hit the floor; sparks bend up out of each crater                  |
-| Eclipse finale (`eclipse-finale`)                | victory  | the moon crosses a sun; corona, diamond, crescents on the floor               |
-| Rainbow Fan (`rainbow-fan`)                      | victory  | seven cut crystals click open out of a broken stone foot                      |
-| Sweet Dreams (`sweet-dreams`)                    | victory  | a baku asleep on a cloud of stars, a bubble on its trunk                      |
-| Rockslide Flex (`rockslide-flex`)                | victory  | slabs shove up under and round the winner, amber in the cracks                |
-| Twin Spark (`twin-spark`)                        | victory  | two thunder-jellies bump heads, spark, and bounce apart, dizzy                |
-| Feather Fall (`feather-fall`)                    | victory  | a low train of burning feathers snaps out, falls, and burns away              |
-| Splashdown (`splashdown`)                        | victory  | a breaker rears at the left, folds over, crashes, leaves a pearl              |
-| Crescent Bow (`crescent-bow`)                    | victory  | a cradle moon rises from ink, Inkpurr and lanterns on it, and bows            |
-| Fireworks (`festival-victory`)                   | victory  | two rockets climb out of paper tubes: a red peony, a gold willow              |
-| Flower-shower (`garden-victory`)                 | victory  | whole blossoms twirl down, heap at the feet, blow away                        |
-| Clock-tower (`steamworks-victory`)               | victory  | a brick clock tower grinds up; at twelve its bell rings thrice                |
-| Trophy (`trophy-victory`)                        | victory  | a gold cup with silk ribbons rises and brims with stars                       |
-| Balloon (`balloon-victory`)                      | victory  | two bunches of balloons bob up, are let go and get small                      |
-| Disco (`disco-victory`)                          | victory  | a dance floor lights up, a mirror ball's spots sweep it                       |
-| Level Up (`retro-victory`)                       | victory  | in square pixels: LEVEL over a bar that fills, UP! on an arrow                |
-| Snow-globe (`winter-victory`)                    | victory  | the winner in a snow globe, shaken twice; firs, a lit cottage                 |
-| Gift-box (`candy-entrance`)                      | entrance | a tied box loses its bow and lid; its front falls open flat                   |
-| Player One (`retro-entrance`)                    | entrance | an arcade cabinet stacks up in big pixels and takes a coin                    |
-| Bloom (`garden-entrance`)                        | entrance | a bud taller than you peels open into a water lily                            |
-| Sandcastle (`seaside-entrance`)                  | entrance | a bucket castle cracks and slumps; a wave takes the sand                      |
-| Bubble (`bubble-entrance`)                       | entrance | a bubble swells from a wand, closes round you and tears                       |
-| Smoke-bomb (`smoke-entrance`)                    | entrance | a bomb bursts; a log in a headband stands there, topples                      |
-| Cake (`candy-victory`)                           | victory  | three tiers drop on a stand, candles light, the lid flips                     |
-| Sunset (`seaside-victory`)                       | victory  | the sun goes down in a calm sea by a palm islet, a boat                       |
-| Comet arrival (`comet-arrival`)                  | entrance | a rock shatters; a golden star ploughs past your feet, small stars pop up     |
-| Sunburst (`sunburst`)                            | entrance | a sunbeam enters a glass prism and fans over the floor in five colours        |
-| Firefall (`firefall`)                            | entrance | a lantern folded of feathers opens like a flower; they rock down and glow out |
-| Mountainborn (`mountainborn`)                    | entrance | a stone fist punches up, opens, throws pebbles, waves and sinks               |
-| Riptide (`riptide`)                              | entrance | you burst out of a splash that flares like a crown with beads                 |
-| Lightning-strike (`lightning-strike`)            | entrance | two thunder-jellies turn a skipping rope of lightning behind you              |
-| Dreamdrift (`dreamdrift`)                        | entrance | a cloud in a nightcap sleeps round your feet, blows bubbles, floats off       |
+| Piece                                            | Kind     | What it is                                                                               |
+| ------------------------------------------------ | -------- | ---------------------------------------------------------------------------------------- |
+| Star-tunnel (`galaxy-entrance`)                  | entrance | a far star opens into a tunnel down to a gold gate behind you                            |
+| Tidal Voyage finale (`season-tide-victory`)      | victory  | a whale of stars leaps out of a pool, over you, and back in                              |
+| Skyfall (`borealis-entrance`)                    | entrance | two drapes of northern light drop and swing open on the pole star                        |
+| Nova (`nova-entrance`)                           | entrance | threads fill a bead by your head; it slips behind and bursts, a star                     |
+| Supernova (`galaxy-victory`)                     | victory  | a red star shrinks, then blooms into a lopsided nebula                                   |
+| Meteor victory (`meteor-victory`)                | victory  | above the clouds, a meteor falls past the winner's shoulder                              |
+| Sky-curtain (`borealis-victory`)                 | victory  | a frozen lake with pines, a winding ribbon of light mirrored in it                       |
+| Tidal Voyage (`season-tide-entrance`)            | entrance | a swell lifts a folded paper boat; stars splash down and float                           |
+| Ember Festival (`season-ember-entrance`)         | entrance | a bonfire in a ring of stones, fed by falling stars                                      |
+| Portal (`portal-entrance`)                       | entrance | an upright door of light screws open beside you                                          |
+| Firecracker (`festival-entrance`)                | entrance | red cracker strings on bamboo poles pop from the bottom up                               |
+| Flurry (`winter-entrance`)                       | entrance | a whirl of snow spins down into a drift round your feet                                  |
+| Wind-up (`steamworks-entrance`)                  | entrance | a toy key winds two brass cogs, click by click, till steam blows                         |
+| Aurora Trails (`season-aurora-entrance`)         | entrance | two snowy peaks; stars roll down their zigzag trails                                     |
+| Astral Carnival (`season-astral-entrance`)       | entrance | a popcorn cart pops stars over into a striped tub                                        |
+| Trail's End (`trails-end-entrance`)              | entrance | a mossy boulder lands, cracks and opens round a heap of wool                             |
+| Aurora Trails finale (`season-aurora-victory`)   | victory  | falling stars draw a fox; its tail is the northern light                                 |
+| Ember Festival finale (`season-ember-victory`)   | victory  | a firebird rises behind you out of a nest of coals                                       |
+| Astral Carnival finale (`season-astral-victory`) | victory  | falling stars light a Ferris wheel's cabins, then its lamps                              |
+| Meteor finale (`meteor-finale`)                  | victory  | three stars hit the floor; sparks bend up out of each crater                             |
+| Eclipse finale (`eclipse-finale`)                | victory  | the moon crosses a sun; corona, diamond, crescents on the floor                          |
+| Rainbow Fan (`rainbow-fan`)                      | victory  | seven cut crystals click open out of a broken stone foot                                 |
+| Sweet Dreams (`sweet-dreams`)                    | victory  | a baku asleep on a cloud of stars, a bubble on its trunk                                 |
+| Rockslide Flex (`rockslide-flex`)                | victory  | slabs shove up under and round the winner, amber in the cracks                           |
+| Twin Spark (`twin-spark`)                        | victory  | two thunder-jellies bump heads, spark, and bounce apart, dizzy                           |
+| Feather Fall (`feather-fall`)                    | victory  | a low train of burning feathers snaps out, falls, and burns away                         |
+| Splashdown (`splashdown`)                        | victory  | a breaker rears at the left, folds over, crashes, leaves a pearl                         |
+| Crescent Bow (`crescent-bow`)                    | victory  | a cradle moon rises from ink, Inkpurr and lanterns on it, and bows                       |
+| Fireworks (`festival-victory`)                   | victory  | two rockets climb out of paper tubes: a red peony, a gold willow                         |
+| Flower-shower (`garden-victory`)                 | victory  | whole blossoms twirl down, heap at the feet, blow away                                   |
+| Clock-tower (`steamworks-victory`)               | victory  | a brick clock tower grinds up; at twelve its bell rings thrice                           |
+| Trophy (`trophy-victory`)                        | victory  | a gold cup with silk ribbons rises and brims with stars                                  |
+| Balloon (`balloon-victory`)                      | victory  | two bunches of balloons bob up, are let go and get small                                 |
+| Disco (`disco-victory`)                          | victory  | a dance floor lights up, a mirror ball's spots sweep it                                  |
+| Level Up (`retro-victory`)                       | victory  | in square pixels: LEVEL over a bar that fills, UP! on an arrow                           |
+| Snow-globe (`winter-victory`)                    | victory  | the winner in a snow globe, shaken twice; firs, a lit cottage                            |
+| Gift-box (`candy-entrance`)                      | entrance | a tied box loses its bow and lid; its front falls open flat                              |
+| Player One (`retro-entrance`)                    | entrance | an arcade cabinet stacks up in big pixels and takes a coin                               |
+| Bloom (`garden-entrance`)                        | entrance | a bud taller than you peels open into a water lily                                       |
+| Sandcastle (`seaside-entrance`)                  | entrance | a bucket castle cracks and slumps; a wave takes the sand                                 |
+| Bubble (`bubble-entrance`)                       | entrance | a bubble swells from a wand, closes round you and tears                                  |
+| Smoke-bomb (`smoke-entrance`)                    | entrance | a bomb bursts; a log in a headband stands there, topples                                 |
+| Cake (`candy-victory`)                           | victory  | three tiers drop on a stand, candles light, the lid flips                                |
+| Sunset (`seaside-victory`)                       | victory  | the sun goes down in a calm sea by a palm islet, a boat                                  |
+| Comet arrival (`comet-arrival`)                  | entrance | a rock shatters; a golden star ploughs past your feet, small stars pop up                |
+| Sunburst (`sunburst`)                            | entrance | a sunbeam enters a glass prism and fans over the floor in five colours                   |
+| Firefall (`firefall`)                            | entrance | a lantern folded of feathers opens like a flower; they rock down and glow out            |
+| Mountainborn (`mountainborn`)                    | entrance | a stone fist punches up, opens, throws pebbles, waves and sinks                          |
+| Riptide (`riptide`)                              | entrance | you burst out of a splash that flares like a crown with beads                            |
+| Lightning-strike (`lightning-strike`)            | entrance | two thunder-jellies turn a skipping rope of lightning behind you                         |
+| Dreamdrift (`dreamdrift`)                        | entrance | a cloud in a nightcap sleeps round your feet, blows bubbles, floats off                  |
+| High Five (`high-five-finale`)                   | victory  | a teal bear's paw and a coral cat's clap beside the winner, a burst and hearts over them |
+
+## In the Lobby: what stands beside the fighter makes way
+
+A tap on the fighter in the middle can play its entrance or victory at full
+length (`lobby/fighter-move.ts`). While the scene is seen where the left menu
+or INVITE stands, that one fades out (0.2 s) and back (0.3 s) by opacity
+only, so it still takes taps and is still read out (owner, 22 Dec;
+`lobby/stage-aside.ts`, `themes/poster/lobby-stage-aside.css`). A touch, the
+pointer or the keyboard on it brings it back at once. A friend's entrance as
+they join sends off INVITE alone, which stands in the row beside them: the
+menu goes only for a move your own tap started.
+At Low and with Reduce motion the scene is its still version
+(`lobby/still-stage.ts`), and they make way all the while it shows, if the
+one moment it holds reaches them.
+They come back by the stage's own clock, which runs behind the wall's on a
+phone too slow for it, so never under a scene still being drawn.
+A brush against INVITE's word, light on the floor under it, or a touch no
+longer than the fade out is no reason to go: it would only blink.
+
+A scene a skin brings of its own (a Mythical's entrance and victory, a
+Legendary collection's victory) is treated as a worn one on every stage:
+`skins/own-scene.ts` gives its length, its still moment and its `reach`. By
+those it plays on the Lobby's scene canvas, zooms the Shop's and the
+Wardrobe's stage out, and is in the table below. A new one gets all three by
+being listed in `LEGEND_VICTORIES` or `mythicScene`
+(`tests/unit/own-scene.test.ts`, `tests/visual/lobby-own-scenes.spec.ts`).
+Until 25 Dec they were drawn on the fighter's canvas, which cut the sky ship
+and the silk dragon at both sides.
+The Lobby (yours, and a friend's as they join), the Shop and the Wardrobe are
+the stages that play them. The roster and the pick room only idle, the
+results have no stage of their own, and the Plaza draws them straight into
+its world, which has no edge to cut them.
+
+An effect that plays over many frames remembers its start by
+`wearerKey(ctx)` (`skins/fx-wearer.ts`), never by the layer it draws on: a
+Mythical's ring pictures move a stage's frame on to other layers.
+
+How far each scene reaches, to each side, at three heights, every tenth of a
+second, is measured from the drawings, so no frame reads the canvas or the
+layout. After drawing or redrawing an entrance or victory:
+
+```bash
+npx tsx scripts/effect-spread/write.ts && npx prettier --write apps/client/src/skins/effect-spreads.ts
+```
+
+`tests/unit/effect-spread.test.ts` fails while the table is behind, and
+`STAGE_ASIDE_ALL=1` with `tests/visual/lobby-stage-aside.spec.ts` plays every
+one against the real menu and INVITE.
+
+The fighter's line waits until its jump has landed
+(`animation/move-rise.ts` works it out from the champion's own move), so it
+never hangs over the face.
