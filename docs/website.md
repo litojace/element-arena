@@ -246,7 +246,9 @@ The roster is a fighting game's select screen, in the page (it was a
 `<dialog>` over it until 18 Dec). The cards pick; the panel shows the
 champion picked: the champion's colour with halftone and its name huge and
 outlined behind a framed stage (the loop of the look on show, its name in a
-tag across the frame's corner, the pause switch), the skin strip (Classic,
+tag across the frame's corner, always on one line and, on a small frame,
+with the rarity as the colour of its edge instead of a word; the pause
+switch), the skin strip (Classic,
 then the featured skins, rarest first), previous / count / next under it;
 the details in an ink column (element tag, name, role, stats as slanted
 bars, the Basic / 1 / 2 / 3 / Ult tabs, Play). The first champion is on

@@ -2593,7 +2593,9 @@ a.btn-play:focus-visible::before {
     211px 233px;
   opacity: 0.5;
 }
-/* The frame's corner marks: a poster's registration ticks. */
+/* The frame's corner marks: a poster's registration ticks. A stage with a
+   tag in its top left corner has none there (--tick-top: 0px): the tag hid
+   all but its end, which stuck out under the words. */
 .stage::after {
   content: "";
   position: absolute;
@@ -2601,8 +2603,10 @@ a.btn-play:focus-visible::before {
   z-index: 3;
   pointer-events: none;
   background:
-    linear-gradient(var(--r, var(--el)), var(--r, var(--el))) 0 0 / 22px 3px,
-    linear-gradient(var(--r, var(--el)), var(--r, var(--el))) 0 0 / 3px 22px,
+    linear-gradient(var(--r, var(--el)), var(--r, var(--el))) 0 0 /
+      var(--tick-top, 22px) 3px,
+    linear-gradient(var(--r, var(--el)), var(--r, var(--el))) 0 0 / 3px
+      var(--tick-top, 22px),
     linear-gradient(var(--r, var(--el)), var(--r, var(--el))) 100% 100% / 22px
       3px,
     linear-gradient(var(--r, var(--el)), var(--r, var(--el))) 100% 100% / 3px
@@ -3203,13 +3207,17 @@ a.btn-play:focus-visible::before {
   border: 4px solid var(--ink);
   box-shadow: 10px 10px 0 var(--ink);
   view-transition-name: champ-art;
+  container: champ-frame / inline-size;
 }
 .champ-frame .stage {
+  --tick-top: 0px;
   background: var(--ink);
 }
 /* The look on show, a tag across the frame's top-left corner (over the
-   stage's sky, clear of the fighter). */
+   stage's sky, clear of the fighter). Its rarity wears the rarity's colour,
+   as its thumbnail does; the Classic look's is cream. */
 .champ-look {
+  --r: var(--paper);
   position: absolute;
   left: 0;
   top: 0;
@@ -3226,6 +3234,31 @@ a.btn-play:focus-visible::before {
   margin-right: 6px;
   font-weight: 400;
   color: var(--r);
+}
+/* A small frame (a phone held sideways, a 320 px one): the picture is only
+   about 190 px wide, so nothing stands on it but one line of name and the
+   pause switch in the very corner. The rarity is the colour on the name's
+   edge, as under its thumbnail; its word stays for screen readers. */
+@container champ-frame (max-width: 300px) {
+  .champ-look {
+    max-width: 100%;
+    border-left: 5px solid var(--r);
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+  .champ-look b {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .champ-frame .motion {
+    left: 0;
+    bottom: 0;
+    box-shadow: 3px 0 0 var(--r, var(--el));
+  }
 }
 /* Previous, the skin count, next: a row under the strip. */
 .champ-nav {
@@ -3295,10 +3328,12 @@ a.btn-play:focus-visible::before {
     transform 0.15s var(--ease-out),
     box-shadow 0.15s var(--ease-out);
 }
-.skin.r-legendary {
+.skin.r-legendary,
+.r-legendary > .champ-look {
   --r: var(--r-legendary);
 }
-.skin.r-mythical {
+.skin.r-mythical,
+.r-mythical > .champ-look {
   --r: var(--r-mythic);
 }
 .skin img {
