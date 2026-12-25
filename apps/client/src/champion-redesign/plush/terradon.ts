@@ -290,10 +290,12 @@ export const terradonPolished: Redesign = {
           rest: ARM_POSES.terradon,
           marks: { down: plastron(100), left: plastron(80) },
           onArm: {
-            left: back ? "" : pauldron(k, t, 75, 126, "stoneL"),
-            right: back ? "" : pauldron(k, t, 125, 126, "stoneR"),
-            side: pauldron(k, t, 103, 125, "stone"),
+            side: pauldron(k, t, 104.6, 125, "stone"),
           },
+          onShoulders: back
+            ? ""
+            : pauldron(k, t, 73.6, 123, "stoneL") +
+              pauldron(k, t, 126.4, 123, "stoneR"),
         }),
         ...(arms === "raised" &&
           raisedArms(k, dir, {
@@ -301,7 +303,7 @@ export const terradonPolished: Redesign = {
             pad: t.belly,
             sleeve,
             under: roundClaws(RAISED_NAILS, t.fur, "horn"),
-            worn: back ? "" : pauldron(k, t, 0, 0, "stone"),
+            worn: side ? pauldron(k, t, 0, 0, "stone") : "",
           })),
         tail: back
           ? ""

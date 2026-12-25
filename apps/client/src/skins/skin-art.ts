@@ -26,10 +26,19 @@ import { vanguardOutfit } from "./vanguard-equipment";
 import { FASHION_ART } from "./fashion-art";
 import { fashionOutfit, type FashionAccessory } from "./fashion-outfits";
 import type { FashionCollection } from "../../../../packages/shared/src/shop";
-import type { CharacterId } from "@arena/shared";
+import { CHARACTERS, type CharacterId } from "@arena/shared";
 import type { CreaturePart } from "../creature-design";
 import type { Facing } from "../animation/controller";
 import { mechaSvg, type MechaPiece } from "./mecha-art";
+import {
+  gearMark,
+  glowMark,
+  lightMark,
+  petalMark,
+  runeMark,
+  snowMark,
+  starMark,
+} from "./pattern-marks";
 
 /**
  * How each Shop skin looks. Skins re-draw the champion's own art with a new
@@ -188,6 +197,10 @@ export interface SkinArt {
    * art), so the skin's own design hands it something else in its place.
    */
   heldOff?: boolean;
+  /** The same for a redesigned champion, where it does otherwise. */
+  heldOffRedesigned?: boolean;
+  /** What it has there instead is on a pole (poleInHand), its head up. */
+  onPole?: boolean;
   /**
    * Draws a see-through champion solid. Glacelle's sea-angel body is a little
    * translucent by design: on its own pale colours that reads as ice, but
@@ -2360,13 +2373,11 @@ export function patternSvg(
   color2 = color,
   seed: string = kind,
   stage = 1,
-  /** Plate seams across the body under the runes: today's drawings. */
-  seams = true,
+  /** Plating's lights in the wallpaper too: version 1's drawings. */
+  classic = true,
 ) {
   const r = seeded(seed);
   const out: string[] = [];
-  const star = (x: number, y: number, s: number, c = color) =>
-    `<path d="M${n(x)} ${n(y - s)}Q${n(x + s * 0.2)} ${n(y - s * 0.2)} ${n(x + s)} ${n(y)}Q${n(x + s * 0.2)} ${n(y + s * 0.2)} ${n(x)} ${n(y + s)}Q${n(x - s * 0.2)} ${n(y + s * 0.2)} ${n(x - s)} ${n(y)}Q${n(x - s * 0.2)} ${n(y - s * 0.2)} ${n(x)} ${n(y - s)}Z" fill="${c}"/>`;
   switch (kind) {
     case "spots":
       for (let i = 0; i < 26; i++)
@@ -2403,7 +2414,9 @@ export function patternSvg(
       break;
     case "stars":
       for (let i = 0; i < 34; i++)
-        out.push(star(10 + r() * 180, -10 + r() * 195, 1 + r() * 2.6));
+        out.push(
+          starMark(10 + r() * 180, -10 + r() * 195, 1 + r() * 2.6, color),
+        );
       break;
     case "panels": {
       const fills = [
@@ -2476,13 +2489,7 @@ export function patternSvg(
         const x = 25 + r() * 150,
           y = 10 + r() * 170,
           s = 5 + r() * 6;
-        const teeth = Array.from({ length: 8 }, (_, k) => {
-          const a = (k / 8) * Math.PI * 2;
-          return `M${n(x + Math.cos(a) * s)} ${n(y + Math.sin(a) * s)}L${n(x + Math.cos(a) * (s + 3))} ${n(y + Math.sin(a) * (s + 3))}`;
-        }).join("");
-        out.push(
-          `<circle cx="${n(x)}" cy="${n(y)}" r="${n(s)}" stroke="${color}" stroke-width="2" fill="none"/><circle cx="${n(x)}" cy="${n(y)}" r="${n(s * 0.35)}" fill="${color}"/><path d="${teeth}" stroke="${color}" stroke-width="2.6"/>`,
-        );
+        out.push(gearMark(x, y, s, color));
       }
       for (let i = 0; i < 14; i++)
         out.push(
@@ -2494,9 +2501,7 @@ export function patternSvg(
         const x = r() * 200,
           y = -10 + r() * 200,
           s = 1 + r() * 1.8;
-        out.push(
-          `<circle cx="${n(x)}" cy="${n(y)}" r="${n(s * 2.4)}" fill="${color}" opacity=".25"/><circle cx="${n(x)}" cy="${n(y)}" r="${n(s)}" fill="${color}"/>`,
-        );
+        out.push(glowMark(x, y, s, color));
       }
       break;
     case "petals":
@@ -2504,9 +2509,7 @@ export function patternSvg(
         const x = 15 + r() * 170,
           y = -5 + r() * 190,
           a = Math.round(r() * 360);
-        out.push(
-          `<path d="M${n(x)} ${n(y)}q4 -5 8 0q-4 5 -8 0z" fill="${color}" transform="rotate(${a} ${n(x + 4)} ${n(y)})"/>`,
-        );
+        out.push(petalMark(x, y, a, color));
       }
       break;
     case "snow":
@@ -2514,9 +2517,7 @@ export function patternSvg(
         const x = r() * 200,
           y = -10 + r() * 200,
           s = 1.6 + r() * 2;
-        out.push(
-          `<path d="M${n(x - s)} ${n(y)}H${n(x + s)}M${n(x)} ${n(y - s)}V${n(y + s)}M${n(x - s * 0.7)} ${n(y - s * 0.7)}L${n(x + s * 0.7)} ${n(y + s * 0.7)}M${n(x + s * 0.7)} ${n(y - s * 0.7)}L${n(x - s * 0.7)} ${n(y + s * 0.7)}" stroke="${color}" stroke-width=".9"/>`,
-        );
+        out.push(snowMark(x, y, s, color));
       }
       break;
     case "plating":
@@ -2535,21 +2536,15 @@ export function patternSvg(
           );
         }
       }
-      for (let i = 0; i < 12; i++) {
+      for (let i = 0; classic && i < 12; i++) {
         const x = 10 + r() * 180,
           y = -4 + r() * 186;
-        out.push(
-          r() < 0.5
-            ? `<rect x="${n(x)}" y="${n(y)}" width="7" height="2" rx="1" fill="${color}"/>`
-            : `<circle cx="${n(x)}" cy="${n(y)}" r="1.6" fill="${color}"/>`,
-        );
+        out.push(lightMark(x, y, r() < 0.5, color));
       }
       break;
     case "runes":
-      // Glowing runes etched into black steel: a stave with angled branches,
-      // over faint plate seams. On a redesigned body, whose parts are not
-      // plates, one wallpaper line across them all reads as a cut.
-      for (let y = 8; seams && y < 200; y += 26)
+      // Glowing runes etched into black steel, over faint plate seams.
+      for (let y = 8; y < 200; y += 26)
         out.push(
           `<path d="M0 ${y}Q100 ${y + 8} 200 ${y}" stroke="#000000" stroke-width="1.4" opacity=".35" fill="none"/>`,
         );
@@ -2558,16 +2553,7 @@ export function patternSvg(
           y = -6 + r() * 190,
           h = 7 + r() * 5,
           s = r() < 0.5 ? -1 : 1;
-        const branches = [
-          `M${n(x)} ${n(y - h * 0.5)}l${n(s * 4)} ${n(h * 0.3)}`,
-          `M${n(x)} ${n(y)}l${n(-s * 4)} ${n(-h * 0.35)}`,
-          `M${n(x)} ${n(y + h * 0.1)}l${n(s * 4)} ${n(h * 0.35)}`,
-        ]
-          .filter(() => r() < 0.7)
-          .join("");
-        out.push(
-          `<path d="M${n(x)} ${n(y - h * 0.5)}V${n(y + h * 0.5)}${branches}" stroke="${color}" stroke-width="1.7" stroke-linecap="round" fill="none"/>`,
-        );
+        out.push(runeMark(x, y, h, s, () => r() < 0.7, color));
       }
       break;
     case "kintsugi":
@@ -3040,7 +3026,9 @@ function newAccessorySvg(
         );
       const lens = (x: number) =>
         `<ellipse cx="${x}" cy="${y}" rx="11" ry="8"/>`;
-      const holes = side ? lens(near + side * 8) : lens(cx - apart) + lens(cx + apart);
+      const holes = side
+        ? lens(near + side * 8)
+        : lens(cx - apart) + lens(cx + apart);
       const shape = side
         ? `M${near - side * 10} ${y - 4}Q${near + side * 8} ${y - 18} ${near + side * 26} ${y - 8}Q${near + side * 28} ${y + 8} ${near + side * 10} ${y + 12}Q${near - side * 4} ${y + 10} ${near - side * 10} ${y - 4}Z`
         : `M${cx} ${y - 6}Q${cx - 18} ${y - 18} ${cx - 38} ${y - 10}Q${cx - 44} ${y + 8} ${cx - 22} ${y + 13}Q${cx - 8} ${y + 12} ${cx} ${y + 4}Q${cx + 8} ${y + 12} ${cx + 22} ${y + 13}Q${cx + 44} ${y + 8} ${cx + 38} ${y - 10}Q${cx + 18} ${y - 18} ${cx} ${y - 6}Z`;
@@ -3103,6 +3091,11 @@ export function wornArt(
     ? SKIN_ART[look.skin]
     : undefined;
 }
+/** What a champion's moves are drawn in: its skin's skill colour, or its own. */
+export const moveColor = (
+  champion: CharacterId,
+  look?: { skin: string } | null,
+) => wornArt(champion, look)?.skill ?? CHARACTERS[champion].color;
 /** The skill colour a fighter's skin gives its moves (Epic and up), if any. */
 export function fighterSkillColor(p: {
   character: string;

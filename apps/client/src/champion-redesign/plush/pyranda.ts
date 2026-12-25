@@ -1,3 +1,4 @@
+import { CHAMPION_OUTLINE } from "../../art-outline";
 import { markGroup } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
 import { HEAD_MARK } from "../../art/head-mark";
@@ -13,6 +14,7 @@ import {
   path,
   ribbon,
   ribbonEdge,
+  swelling,
 } from "../kit";
 import { sided } from "../limbs";
 import { ember } from "../pyranda";
@@ -20,6 +22,7 @@ import type { Layers, Redesign, RedesignContext } from "../registry";
 import {
   ball,
   backTicks,
+  bodyCoat,
   blush,
   crownTicks,
   lampLight,
@@ -27,6 +30,7 @@ import {
   sheen,
   shift,
   stub,
+  torsoOver,
   underHead,
   TODAY_FIGURE,
   type Figure,
@@ -36,7 +40,7 @@ import {
 import { EAR_ROOT } from "./base";
 import { jointsOf } from "./joints";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
-import { PAWS } from "./limb-motion";
+import { LOW_PAWS } from "./limb-motion";
 import { IN_PAWS, raisedArms } from "./raised-arm";
 import { restingSleeves } from "./sleeve";
 
@@ -319,6 +323,81 @@ const chestnut = (t: Tones, x: number, y: number) =>
   ) +
   line(`M${x - 4.6} ${y - 2}q1 -2.6 3 -3.6`, "#ffffff", 1.7, 0.7);
 
+/**
+ * Its arms round the chestnut. The shoulder has the body's own coat and no
+ * line across it, and the arm darkens down to its dark socks.
+ */
+const HUG = {
+  front: {
+    fill: "M112.4 113.4Q132 117 135 138Q134 150 120 153.5Q108 155 106 148.5Q105 142 113 140.5Q117 139 116 132L112 124Z",
+    edge: "M112.4 113.4Q132 117 135 138Q134 150 120 153.5Q108 155 106 148.5Q105 142 113 140.5Q117 139 116 132",
+    ends: [
+      [
+        [116.4, 134],
+        [116, 132],
+        [115.4, 129.4],
+        [114.4, 127],
+        [113, 125],
+      ],
+    ],
+    shoulder: [110, 114],
+  },
+  side: {
+    fill: "M104 118Q98 121 94 129Q89 137 80 141Q73 145 77 151Q82 156 93 152Q106 147 110 135Q111.6 126 110 118Z",
+    edge: "M94 129Q89 137 80 141Q73 145 77 151Q82 156 93 152Q106 147 110 135",
+    ends: [
+      [
+        [93, 130.8],
+        [94, 129],
+        [95.4, 126.2],
+        [97.2, 123.4],
+        [99.4, 121],
+      ],
+      [
+        [109.4, 136.6],
+        [110, 135],
+        [110.6, 131.8],
+        [110.7, 128.4],
+        [110.2, 125],
+      ],
+    ],
+    shoulder: [106, 114],
+  },
+} as const;
+/** How far from its shoulder an arm is all sock, and where that begins. */
+const DARKENS = { from: 0.54, by: 33 };
+const hugging = (
+  k: Kit,
+  { fur, sock }: Tones,
+  view: keyof typeof HUG,
+  out = 1,
+) => {
+  const { fill, edge, ends, shoulder } = HUG[view],
+    on = sided(out);
+  return (
+    k.form(
+      on(fill),
+      bodyCoat(k, fur, view === "side" ? "left" : "down"),
+      underHead(k, fur.deep) +
+        flat(
+          "M0 0H200V200H0Z",
+          k.radial(
+            `hug${view}${out}`,
+            [100 + (shoulder[0] - 100) * out, shoulder[1], DARKENS.by],
+            [
+              [DARKENS.from, sock.coat, 0],
+              [1, sock.coat, 1],
+            ],
+          ),
+        ),
+      { outline: on(edge) },
+    ) +
+    ends
+      .map((end) => flat(on(swelling(end, CHAMPION_OUTLINE)), fur.ink))
+      .join("")
+  );
+};
+
 /** The one in its paws: a skin that hands it something else takes it off. */
 const inPaws = (t: Tones, x: number, y: number) =>
   `<g data-held="1">${chestnut(t, x, y)}</g>`;
@@ -331,9 +410,10 @@ const pyrandaIn = (b: Build): Redesign => ({
     glow: "#ffd257",
     accent: "#fff8ec",
   },
-  ...PAWS,
+  ...LOW_PAWS,
   raisedArms: ["down", "left", "up"],
   garmentCut: PLUSH_CUT,
+  armsUnder: "behind",
   longCut: PLUSH_ROBE,
   armSeat: IN_PAWS,
   pivots: jointsOf({ tail: [106, 158], side: { tail: [112, 158] } }),
@@ -345,41 +425,25 @@ const pyrandaIn = (b: Build): Redesign => ({
     const { fur, sock } = t;
     const { eye: e, figure } = b;
     const { foot } = figure;
-    const limb = (name: string, edge: string) =>
-      k.form(
-        `${edge}Z`,
-        k.linear(
-          name,
-          [0, 118, 0, 158],
-          [
-            [0, sock.mid],
-            [0.5, sock.coat],
-            [1, sock.mid],
-          ],
-        ),
-        "",
-        { outline: edge },
-      );
     const look = (x: number) => lowered(eye(x, "#ffb84d", e.w, e.h), e.dy);
-    const sleeves: Layers = ctx.sleeve
-      ? restingSleeves(k, dir, ctx.sleeve)
-      : {};
+    /** Its arms, in the sleeves of what it wears. */
+    const inSleeves = (arms: Pick<Layers, "armL" | "armR">) =>
+      ctx.sleeve ? restingSleeves(k, dir, ctx.sleeve, arms) : arms;
     let layers: Layers;
     if (dir === "left") {
       layers = {
         tail: brush(k, t, b.tail.side, false),
         legL: stub(k, sock, 100 - foot.out + 5, foot.half),
         legR: stub(k, sock, 100 + foot.out - 5, foot.half),
-        body:
-          k.form(
-            figure.body.side,
-            ball(k, "body", fur, [100, 152, 36]),
-            dot(80, 149, 16, 22, t.belly, 0.95) + underHead(k, fur.deep),
-          ) + (b.strap ? strap(t, "M80 124Q102 136 128 143") : ""),
+        body: k.form(
+          figure.body.side,
+          bodyCoat(k, fur, dir),
+          dot(80, 149, 16, 22, t.belly, 0.95) +
+            underHead(k, fur.deep) +
+            (b.strap ? strap(t, "M76 122Q102 136 130 144") : ""),
+        ),
         armR:
-          inPaws(t, 74, 141) +
-          limb("arm", figure.arm.side) +
-          (sleeves.armR ?? ""),
+          inPaws(t, 74, 141) + inSleeves({ armR: hugging(k, t, "side") }).armR,
         earFar:
           ear(k, t, b, shift(b.ear.far)) + ear(k, t, b, shift(b.ear.near)),
         // Its left temple, so only its left side shows it (owner, 8 Dec).
@@ -388,36 +452,35 @@ const pyrandaIn = (b: Build): Redesign => ({
       };
     } else {
       const back = dir === "up";
-      const paw = (out: number) => {
-        const at = sided(out);
-        return (
-          limb(`arm${out}`, at(figure.arm.front)) +
-          ((out < 0 ? sleeves.armL : sleeves.armR) ?? "")
-        );
-      };
       layers = {
         tail: brush(k, t, b.tail.front, back),
         legL: stub(k, sock, 100 - foot.out, foot.half),
         legR: stub(k, sock, 100 + foot.out, foot.half),
-        body:
-          k.form(
-            figure.body.front,
-            ball(k, "body", fur, [100, 152, 38]),
-            (back
-              ? lampLight(k, "warmth", LAMP, [152, 150, 44], 0.6) +
+        body: back
+          ? torsoOver(
+              k,
+              dir,
+              fur,
+              figure.body,
+              lampLight(k, "warmth", LAMP, [152, 150, 44], 0.6) +
                 (b.strap
                   ? strap(t, "M136 118Q106 140 62 148") +
                     chestnut(t, 116, 137) +
                     chestnut(t, 92, 146)
-                  : backTicks(fur.deep))
-              : dot(100, 151, 22, 21, t.belly, 0.95)) + underHead(k, fur.deep),
-          ) +
-          (back
-            ? ""
-            : (b.strap ? strap(t, "M76 124Q98 137 128 144") : "") +
-              inPaws(t, 100, 148)),
-        armL: paw(-1),
-        armR: paw(1),
+                  : backTicks(fur.deep)) +
+                underHead(k, fur.deep),
+            )
+          : k.form(
+              figure.body.front,
+              bodyCoat(k, fur, dir),
+              dot(100, 151, 22, 21, t.belly, 0.95) +
+                underHead(k, fur.deep) +
+                (b.strap ? strap(t, "M90 112Q98 133 130 146") : ""),
+            ) + inPaws(t, 100, 148),
+        ...inSleeves({
+          armL: hugging(k, t, "front", -1),
+          armR: hugging(k, t, "front", 1),
+        }),
         earFar: ear(k, t, b, sided(-1), back) + ear(k, t, b, sided(1), back),
         head: back
           ? headBack(k, t, b)
@@ -428,7 +491,13 @@ const pyrandaIn = (b: Build): Redesign => ({
     if (ctx.arms === "raised")
       Object.assign(
         layers,
-        raisedArms(k, dir, { fur: sock, pad: t.belly, sleeve: ctx.sleeve }),
+        raisedArms(k, dir, {
+          fur: sock,
+          root: fur.coat,
+          pad: t.belly,
+          sleeve: ctx.sleeve,
+          shoulder: { front: [116, 126], side: [105, 126] },
+        }),
       );
     return { layers, defs: k.take() };
   },

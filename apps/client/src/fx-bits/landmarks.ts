@@ -1,5 +1,15 @@
 import type { CharacterId } from "@arena/shared";
 import type { PartViews } from "../animation/part-point";
+import {
+  BACK_WEAPON_LAYER,
+  type BackWeapon,
+  type WeaponLine,
+} from "../champion-redesign/back-weapon";
+import { unframed } from "../champion-redesign/frame";
+import { TIDEFIN_WEAPON } from "../champion-redesign/plush/back-weapons";
+import { SKIN_ART } from "../skins/skin-art";
+import { ARM_POSES } from "../champion-redesign/plush/arm-poses";
+import { pawSpots } from "../champion-redesign/plush/arm-rest";
 import type { Follow } from "../fx-kits";
 import type { Pt } from "../ultimate-fx/lightning";
 
@@ -14,44 +24,47 @@ import type { Pt } from "../ultimate-fx/lightning";
  * The numbers are the art's own units, before its proportions: a place read
  * off a finished picture first has `proportioned` undone.
  * tests/visual/landmarks.spec.ts holds every one to its champion's drawing.
+ * Paws are read off the arms as they are drawn (arm-poses.ts), so a new pose
+ * takes its moves along.
  */
 type Part = Parameters<NonNullable<Follow["part"]>>[0];
 type Landmark = readonly [part: Part, x: number, y: number, views?: PartViews];
 
+/** The end of a weapon worn on the back, as its costumes have it. */
+function weaponTip(id: CharacterId, { worn, pole }: BackWeapon) {
+  const at = (lines: BackWeapon["worn"], end: keyof WeaponLine) => ({
+    front: unframed(lines.down[end]),
+    side: unframed(lines.left[end]),
+    back: unframed(lines.up[end]),
+  });
+  const { front, ...views } = at(worn, "tip");
+  const poles = Object.keys(SKIN_ART).filter(
+    (skin) => skin.startsWith(`${id}-`) && SKIN_ART[skin].onPole,
+  );
+  const skins = Object.fromEntries(
+    poles.map((skin) => [skin, at(pole, "tip")] as const),
+  );
+  return [BACK_WEAPON_LAYER, ...front, { ...views, skins }] as const;
+}
+
+const PAWS = {
+  voltkit: pawSpots(ARM_POSES.voltkit),
+  auralynx: pawSpots(ARM_POSES.auralynx),
+  astrabun: pawSpots(ARM_POSES.astrabun),
+};
+
 export const LANDMARKS = {
   voltkit: {
     tail: ["tail", 164, 92, { side: [164, 92], back: [36, 92] }],
-    pawL: [
-      "armL",
-      59,
-      152,
-      { side: [61, 148], back: [59, 152], raised: [85, 156] },
-    ],
-    pawR: [
-      "armR",
-      141,
-      152,
-      { side: [95, 149], back: [141, 152], raised: [115, 156] },
-    ],
+    pawL: PAWS.voltkit.left,
+    pawR: PAWS.voltkit.right,
   },
   tidefin: {
-    /** The tip of the coral blade; the paw, in a costume that takes it off. */
-    blade: [
-      "armR",
-      162,
-      90,
-      {
-        side: [30, 112],
-        back: [38, 90],
-        skins: {
-          "tidefin-stars-stripes": {
-            front: [140, 148],
-            side: [82, 148],
-            back: [60, 148],
-          },
-        },
-      },
-    ],
+    /**
+     * The far end of the blade in its paw (the rig answers for one worn on the
+     * back as if it were drawn), or of the pole a costume has there.
+     */
+    blade: weaponTip("tidefin", TIDEFIN_WEAPON),
     /** The roots of the gills, and between them, where the siphon goes in. */
     gillL: ["ears", 63, 89, { side: [122, 89], back: [63, 89] }],
     gillR: ["ears", 137, 89, { side: [122, 89], back: [137, 89] }],
@@ -62,12 +75,7 @@ export const LANDMARKS = {
     fin: ["armR", 168, 124, { side: [153, 126], back: [168, 124] }],
   },
   auralynx: {
-    paw: [
-      "armR",
-      156,
-      141,
-      { side: [75, 143], back: [156, 141], raised: [115, 156] },
-    ],
+    paw: PAWS.auralynx.right,
   },
   mystowl: {
     /** The jewel on its forehead, its third eye. */
@@ -76,15 +84,10 @@ export const LANDMARKS = {
     belly: ["body", 100, 142],
   },
   astrabun: {
-    // From the side the far paw is behind the belly.
-    pawL: [
-      "armL",
-      73,
-      155,
-      { side: [100, 150], back: [128, 155], raised: [84, 154] },
-    ],
+    // From the side the far paw is behind the belly, and not drawn.
+    pawL: PAWS.astrabun.left,
     /** The paw round its little mallet. */
-    pawR: ["armR", 141, 150, { side: [84, 150], back: [59, 150] }],
+    pawR: PAWS.astrabun.right,
   },
   // Its snout is long: seen from the side, the mouth is at the tip of it, or
   // on the edge of its jaw for what leaves it downward.
@@ -123,14 +126,21 @@ export function landmark<C extends keyof Landmarks>(
 type Pawed = {
   [C in keyof Landmarks]: Landmarks[C] extends { pawL: Landmark } ? C : never;
 }[keyof Landmarks];
-/** The paw nearer to what a champion aims at. */
+/**
+ * How much further its left paw must reach for a move to leave it (court
+ * units). Up and down the court both reach as far, but for their sway: the
+ * nearer one alone would change from one frame to the next.
+ */
+const FURTHER = 12;
+/** The paw a champion aims with: its right, or its left if that is nearer. */
 export function pawToward(
   at: Follow | undefined,
   champion: Pawed,
   aim: number,
 ): Pt | undefined {
-  const reach = (p: Pt) => p.x * Math.cos(aim) + p.y * Math.sin(aim);
-  return [landmark(at, champion, "pawL"), landmark(at, champion, "pawR")]
-    .filter((p) => !!p)
-    .sort((p, q) => reach(q) - reach(p))[0];
+  const reach = (p: Pt) => p.x * Math.cos(aim) + p.y * Math.sin(aim),
+    left = landmark(at, champion, "pawL"),
+    right = landmark(at, champion, "pawR");
+  if (!left || !right) return left ?? right;
+  return reach(left) - reach(right) > FURTHER ? left : right;
 }

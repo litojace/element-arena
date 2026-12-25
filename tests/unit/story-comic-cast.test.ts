@@ -237,8 +237,9 @@ describe("a champion with nothing in its hands", () => {
       expect(empty[i].key).not.toBe(a.key);
       return drawing(empty[i].url) === drawing(a.url) ? [] : [i];
     });
+    // (From the right it is the left's mirrored: mirrored-art.test.ts.)
     expect(changed.map((i) => own[i].key).sort()).toEqual(
-      ["down", "left", "right", "up"].map((d) => `rig-duskveil-${d}-tail`),
+      ["down", "left", "up"].map((d) => `rig-duskveil-${d}-tail`),
     );
     for (const i of changed) {
       const svg = drawing(empty[i].url).split("</defs>").pop()!;
@@ -272,7 +273,8 @@ describe("a champion with nothing in its hands", () => {
                   ? 1
                   : () => it,
       });
-      if (key) drawn.set(it, key);
+      // The body's parts, not the light at its hand.
+      if (key.startsWith("rig-")) drawn.set(it, key);
       return it;
     };
     const scene: any = {

@@ -37,7 +37,19 @@ import {
   type AnimationState,
   type Facing,
 } from "./controller";
+import { CastLightImages } from "./cast-light-images";
+import { mirroredArt } from "./mirrored-art";
 import { loadRigTextures, showTexture, sizeByResolution } from "./rig-textures";
+import {
+  BACK_WEAPON_LAYER,
+  type BackWeapon,
+} from "../champion-redesign/back-weapon";
+import {
+  DrawnWeapon,
+  moveUnder,
+  pointedFrom,
+  weaponInImage,
+} from "./drawn-weapon";
 import { HeldMallet } from "./held-mallet";
 import { drawnOnCanvas, RigRings } from "./rig-rings";
 import {
@@ -67,25 +79,32 @@ import {
 } from "../creature-design";
 import { rigGroundDrop } from "../ground";
 import {
+  castingHand,
   castingHands,
   handAt,
-  drawHandLight,
+  handLights,
   lightOver,
   midpoint,
 } from "../champion-redesign/cast-light";
-import { redesignOf } from "../champion-redesign/registry";
+import {
+  isLateral,
+  redesignOf,
+  type Redesign,
+} from "../champion-redesign/registry";
 import { closeLids } from "./closed-lids";
 import { headBack } from "../skins/head-seat";
 import {
   settleTail,
   foldWings,
+  meetRestingPaw,
   reachLimbs,
+  strikeOutOf,
   type RaisedArms,
   rootCrest,
   sewOn,
   swingLimbs,
 } from "../champion-redesign/rig-limbs";
-import { hexToNumber, wornArt } from "../skins/skin-art";
+import { hexToNumber, moveColor, wornArt } from "../skins/skin-art";
 import { RIG_TIER } from "./rig-depth";
 import { TwinOrder } from "./twin-order";
 import {
@@ -265,6 +284,8 @@ export class FighterRig {
   private dir: Facing = "down";
   private previousRotations = new Map<Part, number>();
   private carriedRotation = 0;
+  /** How far a raised arm is turned to start from its resting paw. */
+  private met = new Map<Part, number>();
   private lastRender = 0;
   private blinkAt = 0;
   private blinkUntil = 0;
@@ -317,6 +338,8 @@ export class FighterRig {
   private fxState: AnimationState = "idle";
   /** A twin of each part drawn in one flat colour over it (pose.wash). */
   private washes?: Map<Part, Phaser.GameObjects.Image>;
+  /** The weapon on its back, which its paw takes for a strike. */
+  private weapon = new DrawnWeapon();
   /** The mallet in its paw, put away while a move swings a bigger one. */
   private mallet: HeldMallet;
   /** Light layers over glowing costume pieces, by texture key. */
@@ -340,6 +363,8 @@ export class FighterRig {
   /** Its face at the moment held, which they keep off (restOffFace). */
   private heldFace?: Box;
   private castRadius = 6;
+  /** The soft light at a redesigned champion's hand as it casts. */
+  private castLight?: CastLightImages;
   private ultLit = 0;
   /** Height/width of the ground plane skin rings lie on. The fitting room's
    * floor is flatter than the arena's, so its preview sets its own. */
@@ -389,6 +414,11 @@ export class FighterRig {
     this.twins = new TwinOrder(this.root);
     this.effects = battleCurves(scene.add.graphics());
     this.under = battleCurves(scene.add.graphics());
+    if (redesignOf(character))
+      this.castLight = new CastLightImages(
+        scene,
+        this.skillColor(skinOfSuffix(this.suffix)),
+      );
     this.halo = battleCurves(scene.add.graphics());
     if (drawnOnCanvas(scene)) this.rings = new RigRings(scene);
     this.moment = new StillMoment(scene);
@@ -457,8 +487,34 @@ export class FighterRig {
     return raisedArt.get(raisedKey(this.character, dir, arm, this.suffix));
   }
   private layer(dir: Facing, part: Part) {
-    return this.layers.get(
-      rigKey(this.character, dir, part, this.layersSuffix),
+    const key = rigKey(this.character, dir, part, this.layersSuffix);
+    return this.layers.get(key) ?? mirroredArt.get(key);
+  }
+  /** Show a part as this look draws it in a view, or as that view borrows it. */
+  private show(image: Phaser.GameObjects.Image, dir: Facing, part: Part) {
+    const own = rigKey(this.character, dir, part, this.suffix);
+    const lent = this.scene.textures.exists(own)
+      ? undefined
+      : mirroredArt.get(own);
+    // The worn texture's own pivot: a costume's crop can be wider.
+    const { originX, originY } = lent ?? image,
+      origin = lent ? undefined : artOrigins.get(own);
+    showTexture(image, lent?.key ?? own, origin ?? [originX, originY], !!lent);
+  }
+  /** The color of its moves: its element's, or a costume's own. */
+  private skillColor(skin: string | undefined) {
+    return moveColor(this.character, skin ? { skin } : undefined);
+  }
+  /** Its parts from back to front; a weapon in the paw lies under that arm. */
+  private stack(dir: Facing) {
+    const order = (
+      dir === "down"
+        ? frontPartOrder(this.character)
+        : profilePartOrder(dir, this.character)
+    ).filter((part) => this.images.has(part));
+    if (this.weapon.inPaw) moveUnder(order, BACK_WEAPON_LAYER, "armR");
+    order.forEach((part, index) =>
+      this.root.moveTo(this.images.get(part)!, index),
     );
   }
   trigger(
@@ -473,6 +529,7 @@ export class FighterRig {
     this.root.setVisible(visible);
     this.effects.setVisible(visible);
     this.under.setVisible(visible);
+    this.castLight?.setVisible(visible);
     this.halo.setVisible(visible);
     this.rings?.setVisible(visible);
     this.moment.setVisible(visible);
@@ -492,6 +549,7 @@ export class FighterRig {
   /** Sort the fighter (with its effects and ground layer) among other objects. */
   setDepth(depth: number) {
     this.under.setDepth(depth + RIG_TIER.under);
+    this.castLight?.setDepth(depth);
     this.root.setDepth(depth);
     this.halo.setDepth(depth + RIG_TIER.halo);
     this.effects.setDepth(depth + RIG_TIER.front);
@@ -506,6 +564,7 @@ export class FighterRig {
     this.root.destroy(true);
     this.effects.destroy();
     this.under.destroy();
+    this.castLight?.destroy();
     this.halo.destroy();
     this.rings?.destroy();
     this.moment.destroy();
@@ -599,8 +658,8 @@ export class FighterRig {
       return;
     }
     this.suffix = suffix;
-    for (const [part, image] of this.images)
-      image.setTexture(rigKey(this.character, this.dir, part, suffix));
+    this.castLight?.prepare(this.skillColor(skinOfSuffix(this.suffix)));
+    for (const [part, image] of this.images) this.show(image, this.dir, part);
   }
   /**
    * Pose and draw the fighter standing at (x, y), its feet line's origin.
@@ -623,7 +682,9 @@ export class FighterRig {
     for (const [part, image] of this.images)
       this.previousRotations.set(
         part,
-        image.rotation - (part === "body" ? 0 : this.carriedRotation),
+        image.rotation -
+          (part === "body" ? 0 : this.carriedRotation) -
+          (this.met.get(part) ?? 0),
       );
     this.wear(pose.skin);
     this.noSparks = !!pose.noSparks;
@@ -663,20 +724,11 @@ export class FighterRig {
     const dir = facing(pose.angle);
     if (dir !== this.dir) {
       this.dir = dir;
-      const order = (
-        dir === "down"
-          ? frontPartOrder(this.character)
-          : profilePartOrder(dir, this.character)
-      ).filter((part) => this.images.has(part));
-      order.forEach((part, index) =>
-        this.root.moveTo(this.images.get(part)!, index),
-      );
+      this.stack(dir);
       for (const [part, image] of this.images) {
         const asset = this.layer(dir, part)!;
-        const key = rigKey(this.character, dir, part, this.suffix);
-        // The worn texture's own pivot: a costume's crop can be wider.
-        const [ox, oy] = artOrigins.get(key) ?? [asset.originX, asset.originY];
-        image.setTexture(key).setOrigin(ox, oy).setPosition(asset.x, asset.y);
+        this.show(image, dir, part);
+        image.setPosition(asset.x, asset.y);
       }
     }
     const rigAnchors = rigAnchorsFor(this.character, dir);
@@ -928,7 +980,9 @@ export class FighterRig {
         scarf.rotation = punch * 0.3;
         if (skill === 0) {
           armR.rotation = -punch * 2;
-          armR.x += punch * 4;
+          // A redesigned one's arm reaches by itself (reachLimbs): with its
+          // shoulder moved too, it came off the body.
+          if (!redesignOf(this.character)) armR.x += punch * 4;
         }
         if (skill === 1) legR.rotation = punch * 0.9;
         if (skill === 3) {
@@ -936,11 +990,15 @@ export class FighterRig {
           armR.rotation = -armL.rotation;
         }
       } else if (this.character === "auralynx") {
+        // Side on, a redesigned champion's near arm reaches by itself
+        // (strikeOutOf): moving its shoulder too would take it off the body,
+        // and paws brought together would pull it back from the target.
+        const reaches = !!redesignOf(this.character) && isLateral(dir);
         if (state === "basic") {
           legR.rotation = punch * 0.8;
-          armR.x += punch * 5;
+          if (!reaches) armR.x += punch * 5;
         }
-        if (skill === 0 || skill === 3) {
+        if ((skill === 0 || skill === 3) && !reaches) {
           armL.x += 5;
           armR.x -= 5;
         }
@@ -1226,6 +1284,7 @@ export class FighterRig {
     if (redesign) {
       swingLimbs(redesign, { armL, armR }, dir, {
         casting: attack,
+        acting: state === "wave" || state === "victory",
         lean: dir === "left" ? -this.root.rotation : this.root.rotation,
         fallen: state === "defeat" ? body.rotation : 0,
       });
@@ -1273,7 +1332,8 @@ export class FighterRig {
       );
       image.rotation = old + delta * blend;
     }
-    if (redesign)
+    if (redesign) {
+      strikeOutOf(redesign, armR, dir);
       this.showArms(
         dir,
         reachLimbs(redesign, { armL, armR }, dir, this.raised, {
@@ -1281,6 +1341,15 @@ export class FighterRig {
           still: prop === undefined ? undefined : "armR",
         }),
       );
+      this.met.clear();
+      if (dir === "down")
+        for (const [name, arm, out] of [
+          ["armL", armL, -1],
+          ["armR", armR, 1],
+        ] as const)
+          if (this.raised[name])
+            this.met.set(name, meetRestingPaw(redesign, arm, out, 0.5));
+    }
     // ---- Follow-through springs.
     // What a story comic bends (its springs carry it there and settle).
     if (pose.crest) flame.rotation += pose.crest;
@@ -1407,6 +1476,8 @@ export class FighterRig {
       }
     }
     this.carriedRotation = dir === "down" ? 0 : body.rotation;
+    if (redesign?.backWeapon)
+      this.carryWeapon(redesign, redesign.backWeapon, attack, dt * 1000);
     // A champion's own move never flattens the face: the squash or stretch
     // is the body's, and the head with all it carries keeps its size and
     // shape, riding on top (owner, 28 Nov 2026).
@@ -1435,6 +1506,7 @@ export class FighterRig {
     this.syncGlow(now, pose.ambient !== false, reduced);
     this.effects.clear();
     this.under.clear();
+    this.castLight?.clear();
     this.halo.clear();
     this.worn?.behind.clear();
     this.worn?.front.clear();
@@ -1520,6 +1592,7 @@ export class FighterRig {
       this.held.set(key, sparks);
       this.effects.clear();
       this.under.clear();
+      this.castLight?.clear();
       this.halo.clear();
       this.rings?.begin();
     }
@@ -1623,15 +1696,25 @@ export class FighterRig {
   }
   /** A point in rig pixels on a part, where that part is posed now. */
   private screenPoint(part: Part, p: { x: number; y: number }) {
+    const { x, y } = this.inRig(part, p);
+    return {
+      x: this.root.x + x * this.root.scaleX,
+      y: this.root.y + y * this.root.scaleY,
+    };
+  }
+  /** The same in the rig's own space. */
+  private inRig(part: Part, p: { x: number; y: number }) {
     const asset = this.layer(this.dir, part)!;
-    const image = this.images.get(part)!;
+    const drawn = this.images.get(part)!;
+    const image =
+      part === BACK_WEAPON_LAYER ? this.weapon.poseOf(drawn) : drawn;
     const dx = ((p.x - asset.x) * image.scaleX) / 0.5,
       dy = ((p.y - asset.y) * image.scaleY) / 0.5;
     const cos = Math.cos(image.rotation),
       sin = Math.sin(image.rotation);
     return {
-      x: this.root.x + (image.x + dx * cos - dy * sin) * this.root.scaleX,
-      y: this.root.y + (image.y + dx * sin + dy * cos) * this.root.scaleY,
+      x: image.x + dx * cos - dy * sin,
+      y: image.y + dx * sin + dy * cos,
     };
   }
   /** A landmark of the front art (200×190 canvas), as it faces and stands now. */
@@ -1701,9 +1784,7 @@ export class FighterRig {
       under = this.under,
       sc = this.baseX,
       lit = eased(this.ultLit),
-      color =
-        wornArt(this.character, pose.skin)?.skill ??
-        CHARACTERS[this.character].color;
+      color = this.skillColor(pose.skin?.skin);
     const pulse = reduced ? 0.3 : (now / 900) % 1,
       wide = (44 + pulse * 26) * sc,
       rim = 44 * sc;
@@ -1731,11 +1812,40 @@ export class FighterRig {
     );
   }
 
+  /** The weapon on its back, or in the paw that strikes with it. */
+  private carryWeapon(
+    design: Redesign,
+    own: BackWeapon,
+    drawn: boolean,
+    dtMs: number,
+  ) {
+    const image = this.images.get(BACK_WEAPON_LAYER)!,
+      arm = this.images.get("armR")!,
+      dir = this.dir;
+    const weapon = weaponInImage(
+      this.character,
+      dir,
+      this.layer(dir, BACK_WEAPON_LAYER)!,
+      skinOfSuffix(this.suffix),
+    )!;
+    const hand = castingHand(design, dir === "right" ? "left" : dir);
+    const [hx, hy] = handAt(hand, this.raised);
+    const paw = this.inRig(
+      "armR",
+      rigPoint("armR", dir === "right" ? 200 - hx : hx, hy),
+    );
+    const angle = pointedFrom(own, dir, arm, paw);
+    const wasInPaw = this.weapon.inPaw;
+    this.weapon.carry(image, weapon, { ...paw, angle }, drawn, dtMs);
+    if (this.weapon.inPaw !== wasInPaw) this.stack(dir);
+  }
+
   /** The arm angle that keeps an upright prop standing (UPRIGHT_PROP_ARM). */
   private get propArm() {
-    return (
-      redesignOf(this.character)?.propArm ?? UPRIGHT_PROP_ARM[this.character]
-    );
+    const design = redesignOf(this.character);
+    // One that wears its weapon on its back has both paws free.
+    if (design?.backWeapon) return undefined;
+    return design?.propArm ?? UPRIGHT_PROP_ARM[this.character];
   }
   private propHold() {
     const prop = this.propArm;
@@ -1816,7 +1926,7 @@ export class FighterRig {
     const art = wornArt(this.character, pose.skin);
     const stage = pose.skin?.stage ?? 1;
     // Epic and Mythical skins recolour the cast glyph, rings and sparks.
-    const color = art?.skill ?? CHARACTERS[this.character].color;
+    const color = this.skillColor(pose.skin?.skin);
     const glow = art
       ? hexToNumber(paletteFor(this.character, pose.skin).glow)
       : undefined;
@@ -2147,12 +2257,15 @@ export class FighterRig {
             return at(hand.part, dir === "right" ? 200 - hx : hx, hy);
           }),
         );
-      drawHandLight(
-        g,
-        under,
-        [x0, y0],
-        lightOver(hands[0], view, (x0 - x) / sc),
-        { color, radius: this.castRadius, lit: eased(this.castLit), unit: sc },
+      this.castLight?.place(
+        x0,
+        y0,
+        color,
+        handLights(lightOver(hands[0], view, (x0 - x) / sc), {
+          radius: this.castRadius,
+          lit: eased(this.castLit),
+          unit: sc,
+        }),
       );
     } else if (this.castLit > 0) {
       const lit = eased(this.castLit);

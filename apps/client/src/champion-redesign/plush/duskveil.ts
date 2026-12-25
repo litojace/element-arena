@@ -293,19 +293,18 @@ export const duskveilPolished: Redesign = {
       t = tonesOf(palette),
       side = dir === "left",
       back = dir === "up";
-    const dressed = ctx.sleeve && duskveilSleeves(k, dir, ctx.sleeve);
+    const arms = {
+      armL: side ? "" : sleeve(k, t, "sleeveL", sided(-1), 60),
+      armR: side
+        ? sleeve(k, t, "sleeveN", nearSleeve, 82, nearShoulder(119))
+        : sleeve(k, t, "sleeveR", sided(1), 140),
+    };
     return {
       layers: {
         legL: "",
         legR: "",
         body: robe(k, t, dir),
-        armL: side
-          ? ""
-          : sleeve(k, t, "sleeveL", sided(-1), 60) + (dressed?.armL ?? ""),
-        armR:
-          (side
-            ? sleeve(k, t, "sleeveN", nearSleeve, 82, nearShoulder(119))
-            : sleeve(k, t, "sleeveR", sided(1), 140)) + (dressed?.armR ?? ""),
+        ...(ctx.sleeve ? duskveilSleeves(k, dir, ctx.sleeve, arms) : arms),
         scarf: mantle(k, t, dir),
         tail: crook(
           k,

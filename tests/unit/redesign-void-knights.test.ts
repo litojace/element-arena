@@ -51,16 +51,21 @@ describe("a redesigned champion as a Void Knight", () => {
     (skin, id) => {
       useRedesign(id, POLISHED[id]!);
       const awake = drawn(id, skin, "left", 2)("scarf");
-      const spikes = [...awake.matchAll(/class="skin-awakening">(.*?)<\/g>/gs)]
-        .flatMap(([, art]) => [...art.matchAll(/-?[\d.]+ -?[\d.]+/g)])
-        .map(([pair]) => pair.split(" ").map(Number));
-      const front = spikes.filter(([x]) => x < 80);
+      // The pauldrons, without the collar between them.
+      const pads = [
+        ...awake.matchAll(/class="skin-awakening">(?!<g)(.*?)<\/g>/gs),
+      ]
+        .map(([, art]) => art)
+        .join("");
+      const front = [...pads.matchAll(/-?[\d.]+ -?[\d.]+/g)]
+        .map(([pair]) => pair.split(" ").map(Number))
+        .filter(([x]) => x < 80);
       expect(front.length).toBeGreaterThan(0);
       const top = Math.min(...front.map(([, y]) => y)),
-        band = Math.max(...spikes.map(([, y]) => y));
-      // The band is 21 or more under its own neck line; the plate rises 11 over it,
-      // and the spikes no higher.
-      expect(band - top).toBeLessThan(33);
+        jewel = Number(/<circle cx="[^"]*" cy="([^"]*)" r="2"/.exec(pads)?.[1]);
+      // The jewel is 5 under the neck line; the plate rises 11 over that, and
+      // the spikes no higher.
+      expect(jewel - top).toBeLessThan(17);
     },
   );
 });
