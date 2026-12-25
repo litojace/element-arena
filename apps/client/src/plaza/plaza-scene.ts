@@ -118,6 +118,7 @@ import type { Drawable } from "./plaza-depth";
 import type { EmoteMove } from "./plaza-emote-moves";
 import type { PlazaConfetti, PlazaFlash, PlazaFx } from "./plaza-gifts";
 import type { Flat, SkinLook } from "../creature-design";
+import { kitLook } from "../skins/football-kit";
 import type {
   PlazaBody,
   PlazaNews,
@@ -3031,6 +3032,8 @@ export function openPlaza(options: PlazaScreenOptions) {
     for (const p of list) {
       // Townsfolk and pitch bots are named for their role: in your language.
       if (p.bot) p.name = folkName(p.name);
+      // A pitch bot plays in its side's football kit.
+      if (p.kit) p.skin = kitLook(p.kit);
       profiles.set(p.id, p);
       const b = others.get(p.id);
       if (b) {
