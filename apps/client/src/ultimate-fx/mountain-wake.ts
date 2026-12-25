@@ -314,11 +314,12 @@ export function mountainRises(
   at?: Follow,
 ) {
   const fx = fxFor(scene),
-    { x, y } = at?.() ?? { x: x0, y: y0 };
+    { x, y } = at?.() ?? { x: x0, y: y0 },
+    floor = y + FEET;
   fx.ultimate(color, 900);
   fx.shake(360, 0.01);
-  rocks(fx, x, y, 22, [90, 320], [240, 560], { size: [3, 6.5] });
-  dust(fx, x, y, 14, [120, 300], { size: [13, 23] });
+  rocks(fx, x, floor, 22, [90, 320], [240, 560], { size: [3, 6.5] });
+  dust(fx, x, floor, 14, [120, 300], { size: [13, 23] });
   // The floor broken open where the slabs came out of it.
   shot(fx.reduced ? 500 : 1500, (k) => {
     const open = ease(clamp01(k / 0.1)),
@@ -330,7 +331,7 @@ export function mountainRises(
       fx.ground.fillStyle(color, 0.9 * alpha).fillPoints(
         RIFT.map(([a, d]) => ({
           x: x + Math.cos(a) * d * size * open,
-          y: y + FEET + Math.sin(a) * d * size * open * 0.55,
+          y: floor + Math.sin(a) * d * size * open * 0.55,
         })),
         true,
       );
