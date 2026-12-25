@@ -464,12 +464,16 @@ shows the rating it computes, and you can choose a higher one there.
 
 Apple moved regulatory declarations to this page on 16 Nov 2026.
 
-- **EU Digital Services Act: "This is not a trader account."** The
-  owner's choice (8 Dec), made when the game sold nothing. A trader shows
-  an address, phone and email on the EU store. **OWNER:** revisit before
-  the Founder Pack goes on sale (section 9): selling an In-App Purchase
-  may make the account a trader under the DSA. This is a legal call, not
-  checked here.
+- **EU Digital Services Act (trader status):** being verified by Apple, see
+  App Store Connect (Business) for today's state. The owner's first answer
+  (8 Dec), made when the game sold nothing, was "This is not a trader
+  account." A trader shows an address, phone and email on the EU store, and
+  selling an In-App Purchase may make the account a trader under the DSA.
+  On 25 Dec 2026 (PT) the owner took the Founder Pack off sale in the 27
+  EU countries; the pack's Availability reads "148 of 175 countries or
+  regions selected". The app itself stays in the EU stores. Which
+  status is right is a legal call, not checked here. **OWNER:** settle it
+  before anything is sold in the EU again.
 - **China mainland** (ICP, game licence, AI-generated content, Security
   Assessment): not needed, because China mainland is left out of
   availability (section 9). Games there need a Chinese game licence.
@@ -605,7 +609,8 @@ the Advertising Identifier (IDFA)?" **No.**
   coins, the Founder frame, the Founder aura and the "Founder" title
   (`packages/shared/src/founder-pack.ts`). Sold in the app
   (Lobby › Shop › Today; the website sells none), with Restore purchases on the same card; guests
-  must save their account first. Coins and Void Shards are otherwise
+  must save their account first. Not sold in the 27 EU countries since
+  25 Dec 2026 (section 4b). Coins and Void Shards are otherwise
   earned in the game, and nothing else is sold.
 - **On sale with 1.1**: the server switch `FOUNDER_PACK_ENABLED` is on in
   production since 24 Dec 2026, 1:31 AM PT.
@@ -633,5 +638,5 @@ token first (ios-app.md, "Account deletion and Apple"), as Apple asks
 - [ ] Category, copyright, content rights, age rating, Made for Kids: No.
 - [ ] App Privacy answered as in section 5, Purchase History included (the privacy policy names pictures and phone model since 8 Dec).
 - [ ] App Review contact, demo account and notes (**OWNER** for contact and account).
-- [ ] Price Free, every territory but China mainland; the Founder Pack In-App Purchase added to this version, `FOUNDER_PACK_ENABLED` on; App Compliance: trader status revisited (section 4b).
+- [ ] Price Free, every territory but China mainland; the Founder Pack In-App Purchase added to this version, `FOUNDER_PACK_ENABLED` on; App Compliance: the trader status as Apple shows it, and nothing sold in the 27 EU countries until it is settled (section 4b): a new In-App Purchase leaves them out too.
 - [ ] Game server awake; then Add for Review and Submit.
