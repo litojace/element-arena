@@ -110,10 +110,13 @@ export class KeptShrinks {
     return this.pixels < MOST_PIXELS;
   }
   private drop(picture: StillPicture) {
-    for (const c of this.made.get(picture)?.at.values() ?? []) {
+    const at = this.made.get(picture)?.at;
+    for (const c of at?.values() ?? []) {
       this.pixels -= c.width * c.height;
       c.width = c.height = 0;
     }
+    // (Emptied too: `at` may be about to add another scale of this picture.)
+    at?.clear();
     this.made.delete(picture);
   }
   release() {
