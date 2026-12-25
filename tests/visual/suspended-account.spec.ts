@@ -43,8 +43,8 @@ test("a suspended player reads why they can't play, and can delete the account",
   const form = panel(page).locator("[data-profile-delete-form]");
   const input = form.locator("input");
   await expect(input).toBeFocused();
-  // Said before it is typed away: a new account doesn't lift it.
-  await expect(panel(page)).toContainText(m["front.suspended.stays"]);
+  // The same words as on the player card.
+  await expect(panel(page)).toContainText(m["players.delete.account"]);
   await snap(page, info, "suspended-delete-1440x900");
   await input.fill("delet");
   await page.keyboard.press("Enter");

@@ -33,8 +33,6 @@ const lines: Lines<typeof front> = {
   "front.suspended.title": "이 계정은 정지됐어요",
   "front.suspended.text":
     "이 계정으로는 플레이할 수 없어요. 계정과 그 안의 모든 것을 삭제할 수는 있어요.",
-  "front.suspended.stays":
-    "삭제해도 정지는 풀리지 않아요. 같은 이메일이나 Apple 로그인으로 만든 새 계정도 처음부터 정지 상태예요.",
   "front.unavailable": "지금은 로그인할 수 없어요. 잠시 후 다시 시도해 주세요.",
   "front.invite":
     "{room} 방에 초대받았어요. 로그인하거나 계정을 만들면 들어갈 수 있어요.",

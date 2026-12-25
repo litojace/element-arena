@@ -8,6 +8,10 @@
 .gate-suspended h2 {
   margin: 0;
 }
+:root[data-ui="poster"] .gate-suspended > p {
+  line-height: 1.4;
+  text-wrap: balance;
+}
 .gate-suspended .pf-delete-form {
   text-align: start;
 }

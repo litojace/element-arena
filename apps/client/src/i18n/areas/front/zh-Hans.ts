@@ -32,8 +32,6 @@ const lines: Lines<typeof front> = {
   "front.suspended.title": "这个账号已被停用",
   "front.suspended.text":
     "你不能用它玩游戏，但仍可以注销它，里面的一切也会一并删除。",
-  "front.suspended.stays":
-    "注销并不会解除停用：用同一邮箱或 Apple 登录注册的新账号，一开始也会是停用状态。",
   "front.unavailable": "暂时无法登录，请稍后再试。",
   "front.invite": "你被邀请进入房间 {room}。登录或注册账号就能加入。",
   "front.lead": "十八位元素英雄。一座热闹的广场。你的下一个对手已经在这儿了。",

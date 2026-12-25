@@ -11,13 +11,11 @@ import {
 
 /*
  * The welcome screen's panel for a suspended account: it can't play, and it
- * can still be deleted (the server lets that one request through). The
- * suspension stays with the login (migration 20261225210000), which the form
- * says before anything is typed.
+ * can still be deleted (the server lets that one request through).
  */
 
 export interface SuspendedGateHooks {
-  /** A guest pass has no login for the suspension to stay with. */
+  /** Signed in with a guest pass: the form says what that deletes. */
   guest: boolean;
   /**
    * Delete the account for good; resolves once it's gone (signed out).
@@ -38,10 +36,7 @@ export function showSuspendedGate(
     `<p>${esc(t("front.suspended.text"))}</p><div class="gate-actions"><button type="button" class="auth-submit" data-suspended-other>${iconLabel("enter", t("front.otherAccount"))}</button>${button(t("players.delete"), { icon: "trash", kind: "danger", attrs: { "data-suspended-delete": true } })}</div>`;
   const asking = () =>
     `${deleteAccountForm({
-      what: [
-        t(hooks.guest ? "players.delete.guest" : "players.delete.account"),
-        ...(hooks.guest ? [] : [t("front.suspended.stays")]),
-      ].join(" "),
+      what: t(hooks.guest ? "players.delete.guest" : "players.delete.account"),
       purchases: view.purchases,
       open: true,
       busy: view.busy,

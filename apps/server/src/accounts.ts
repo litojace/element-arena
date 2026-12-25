@@ -1181,7 +1181,7 @@ export function installAccountRoutes(
   // games drop the player once their login no longer checks out. A kept
   // Sign in with Apple token is revoked first (Apple's TN3194); if that
   // fails the account is deleted anyway, as Apple asks. A suspended player
-  // may do it too; their login stays suspended (migration 20261225210000).
+  // may do it too, by the same steps.
   app.post(
     "/api/account/delete",
     route(

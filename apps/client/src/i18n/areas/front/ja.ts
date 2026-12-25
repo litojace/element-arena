@@ -34,8 +34,6 @@ const lines: Lines<typeof front> = {
   "front.suspended.title": "このアカウントは停止中です",
   "front.suspended.text":
     "このアカウントではプレイできません。アカウントと中のデータをすべて削除することはできます。",
-  "front.suspended.stays":
-    "削除しても停止は解除されません。同じメールアドレスやAppleでのログインで作った新しいアカウントも、最初から停止中になります。",
   "front.unavailable": "今はログインできません。しばらくしてからまた試してね。",
   "front.invite":
     "部屋{room}に招待されたよ。ログインかアカウント作成で参加しよう。",
