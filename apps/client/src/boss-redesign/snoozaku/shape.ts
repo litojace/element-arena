@@ -31,12 +31,36 @@ export const HEAD: Mass[] = [
   { at: vec(0, -13, 4), size: vec(62, 44, 52) },
   { at: vec(0, 0, 34), size: vec(24, 23, 27) },
 ];
-/** A stout leg on a round foot. */
+/** The shoulders and the haunches: part of the body, down to the elbow. */
+const ROOTS: Mass[] = [1, -1].flatMap((side) => [
+  { at: vec(35 * side, 52, 38), size: vec(21.5, 32, 25) },
+  { at: vec(36 * side, 56, -60), size: vec(22, 29, 25) },
+]);
+/** The body as it is seen: its barrel, and the roots its legs grow out of. */
+export const TORSO: Mass[] = [...BODY, ...ROOTS];
+/** How far a point of the body is over a leg's root: 0 beside it, 1 on it. */
+export const rooted = (p: Vec) =>
+  Math.max(
+    ...ROOTS.map(({ at, size }) =>
+      smooth(
+        1.25,
+        0.7,
+        Math.hypot((p.x - at.x) / size.x, (p.z - at.z) / size.z),
+      ),
+    ),
+  );
+/**
+ * A stout leg, one column from inside its root down to a round foot, a little
+ * wider there. It is nowhere wider at its top: that would show as a ball.
+ */
 export const LIMB: Mass[] = [
-  { at: vec(0, 0, 0), size: vec(24, 22, 24) },
-  { at: vec(0, -22, 0), size: vec(20, 25, 20) },
-  { at: vec(0, -36, 3), size: vec(22, 11, 24) },
+  { at: vec(0, 20, 0), size: vec(22, 42, 22) },
+  { at: vec(0, -10, 0), size: vec(22, 25, 22) },
+  { at: vec(0, -23, 0), size: vec(23.5, 20, 23.5) },
+  { at: vec(0, -35, 2.5), size: vec(23, 12, 24) },
 ];
+/** A far leg, without the top its body always covers. */
+export const FAR_LIMB: Mass[] = LIMB.slice(1);
 
 export const EYE = { x: 29, y: 10 };
 export const BROW = { x: 29, y: 31 };
@@ -51,7 +75,7 @@ export const MOUTH = {
   half: 25,
   y: (u: number) => -28 + 8 * u * u,
 };
-/** Where a hind leg melts into its haunch, seen from its side. */
+/** Where a hind leg grows from its haunch, seen from its side: round above, straight down below. */
 const HAUNCH = { y: JOINTS.BL.y + 16, z: JOINTS.BL.z, r: 28 };
 /**
  * The cream saddle round its middle, its edges soft and a little ragged. It
@@ -59,7 +83,7 @@ const HAUNCH = { y: JOINTS.BL.y + 16, z: JOINTS.BL.z, r: 28 };
  */
 export const saddle = (p: Vec) => {
   const lean = p.z + (p.y - 60) * 0.12,
-    haunch = Math.hypot(p.y - HAUNCH.y, p.z - HAUNCH.z);
+    haunch = Math.hypot(Math.max(0, p.y - HAUNCH.y), p.z - HAUNCH.z);
   return (
     smooth(9, 1, lean) *
     smooth(-58, -50, lean) *

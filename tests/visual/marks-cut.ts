@@ -20,7 +20,8 @@ import { STRIP_HEIGHT, marksClip } from "./marks-clip";
  * the 7 px strip (STRIP_HEIGHT) above a box that shows once lifted and goes once its
  * words clear is what the cut took, unless it is on the edge of ink that
  * was there all along (a neighbour's letter, drawn a pixel aside). A box
- * behind something solid is not judged: its words don't show. Five
+ * behind something solid, or scrolled out of its list, is not judged: its
+ * words don't show. Five
  * screenshots a screen, however many boxes (CI's renderer is slow), each
  * clipped to the one rectangle round every strip and the pixels judged
  * next to it (`marksClip`): the rest of the screen is never looked at, so
@@ -78,6 +79,19 @@ export async function marksCut(
         );
       });
     };
+    // Scrolled out of its list: the box's top edge, where a cut mark would
+    // show, is past the list's, so the pixels there are whatever lies
+    // outside it. Tiles under the Wardrobe's fold sat over the Plaza's grass,
+    // and a butterfly flying by read as cut ink (#1690, 24 Dec).
+    const scrolledAway = (box: HTMLElement) => {
+      const { top } = box.getBoundingClientRect();
+      for (let a = box.parentElement; a; a = a.parentElement) {
+        if (!/auto|scroll/.test(getComputedStyle(a).overflowY)) continue;
+        const list = a.getBoundingClientRect();
+        if (top <= list.top || top >= list.bottom) return true;
+      }
+      return false;
+    };
     for (let t = walker.nextNode(); t; t = walker.nextNode()) {
       if (!MARKED.test(t.textContent ?? "")) continue;
       const el = t.parentElement;
@@ -122,7 +136,7 @@ export async function marksCut(
       const r = b.getBoundingClientRect();
       const x = Math.max(0, Math.round(r.left));
       const w = Math.min(innerWidth, Math.round(r.right)) - x;
-      if (w < 1 || covered(b, strip)) continue;
+      if (w < 1 || covered(b, strip) || scrolledAway(b)) continue;
       b.dataset.marksBox = "";
       out.push({
         x,

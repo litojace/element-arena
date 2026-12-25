@@ -72,7 +72,7 @@ A hangout for up to 50 players: bounce pads, a ball pitch, a dash track, a photo
 <td valign="top">
 <img src="docs/readme/shop.webp" alt="The Shop's Skins tab: Pyranda in the Legendary Cinder Medic skin on a lit stage; in the grid beside it two Mythical skins, Emberkiln (new) and Ashen Warlord, at 750 Void Shards each, then Legendary skins at 5,500 coins each, and a Buy button.">
 <br><b>Shop and Wardrobe</b><br>
-Hundreds of skins in five rarities, all for coins you earn by playing. Try anything on for free; Mythicals unlock with Void Shards. Finish the look with an aura (one is a giant donut you stand in), an entrance and a victory scene: it all stays on, even at Low graphics. What you own waits in the Wardrobe, right under the Shop.
+Hundreds of skins in five rarities, all for coins you earn by playing. Try anything on for free; Mythicals unlock with Void Shards. Finish the look with an aura (one is a giant donut you stand in), an entrance and a victory scene: it all stays on, even at Low graphics. What you own waits in the Wardrobe, right under the Shop, with NEW on everything you haven't tapped yet.
 </td>
 </tr>
 <tr>

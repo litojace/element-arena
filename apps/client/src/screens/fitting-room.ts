@@ -1,3 +1,4 @@
+import { watchRowEdges } from "../new-marks/row-edges";
 import { onHidden } from "../app/lifecycle";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import {
@@ -37,6 +38,7 @@ import {
   fitView,
   fittingRoomMarkup,
   ownedFor,
+  owns,
   pendingChanges,
   purchase,
   shardsGuide,
@@ -57,6 +59,7 @@ import {
   PET_POWERS,
   PET_SKIN_BY_ID,
   PET_SPECIES_IDS,
+  classicPetSkin,
   isPetSpecies,
   type PetPlanId,
   type PetSpecies,
@@ -69,6 +72,7 @@ import {
   petSkinOf,
   petSpeciesOf,
   petsManageView,
+  ownsPetSkin,
 } from "./pets-view";
 import { createPetFidget } from "./pet-stage-motion";
 import { createPetStageRig, type StageEnv } from "./pet-stage-rig";
@@ -171,6 +175,9 @@ if (typeof document !== "undefined") onHidden(() => drop(unpark()));
 export interface FittingRoomHooks {
   /** The player's current state (economy, raid progress, equipped looks). */
   data(): Omit<FitData, "low" | "seenDay">;
+  /** The player looked at these (tapped, or put on): their NEW marks go.
+   * `sure`: theirs, even if not known to be new yet (just bought). */
+  looked?(ids: string[], sure?: boolean): void;
   buy(id: string): Promise<void>;
   equipSkin(
     champion: CharacterId,
@@ -285,12 +292,29 @@ export function openFittingRoom(
   // A phone held sideways gets the one-fighter Mythic Hall; turning a
   // tablet or resizing a window across the line redraws it.
   const compactQuery = matchMedia("(max-height: 500px)");
+  /** What was new at any moment since the screen opened (NewMarks.led). */
+  const led = new Set<string>();
+  const rowEdges = watchRowEdges();
   const data = (): FitData => ({
-    ...hooks.data(),
+    ...withLed(hooks.data()),
     low,
     seenDay: seen,
     compact: compactQuery.matches,
   });
+  function withLed(d: ReturnType<FittingRoomHooks["data"]>) {
+    for (const id of d.fresh ?? []) led.add(id);
+    return { ...d, led };
+  }
+  /** The player tapped this item to look at it: its NEW mark goes, if it is
+   * theirs (a tap on something in the Shop they don't own is no such look). */
+  const looked = (id: string) => {
+    const d = data();
+    const species = PET_SKIN_BY_ID[id]?.species;
+    const theirs = species
+      ? !!d.pets?.pets[species]?.adopted && ownsPetSkin(id, d)
+      : owns(id, d);
+    if (theirs) hooks.looked?.([id]);
+  };
   const onCompact = () => render();
   // The Founder pack's card redraws as its purchase moves on; its state is
   // asked for again each time the Shop opens, and its price while it is
@@ -485,6 +509,7 @@ export function openFittingRoom(
     fidget.sync();
     petRig.sync();
     petStill.sync();
+    rowEdges.sync(root());
     markSeen();
     syncRail();
     frameStage();
@@ -658,6 +683,7 @@ export function openFittingRoom(
     if (!slot) return;
     setSlot(slot);
     tryOn(focus.item);
+    looked(focus.item);
   };
 
   /* -------------------------------------------------------- spending */
@@ -903,6 +929,7 @@ export function openFittingRoom(
       await hooks.equipLook(item.slot as RaidSlot, id);
       delete view.tryOn[item.slot];
     }
+    hooks.looked?.([id], true);
   };
   /** The Wardrobe's Equip: save every pending change, one call each. */
   const save = async () => {
@@ -912,6 +939,7 @@ export function openFittingRoom(
       if (c.slot === "champion")
         await hooks.equipSkin(view.champion, c.to, c.to ? c.stage : undefined);
       else await hooks.equipLook(c.slot, c.to);
+      if (c.to) hooks.looked?.([c.to], true);
       delete view.tryOn[c.slot];
       if (c.slot === "champion") view.stage = undefined;
       saved++;
@@ -932,9 +960,11 @@ export function openFittingRoom(
     if (d.petSpecies && isPetSpecies(d.petSpecies)) {
       view.petSpecies = d.petSpecies;
       view.petSkin = undefined;
+      looked(classicPetSkin(d.petSpecies));
     } else if (d.petSkin && PET_SKIN_BY_ID[d.petSkin]) {
       view.petSkin = d.petSkin;
       view.petSpecies = PET_SKIN_BY_ID[d.petSkin].species;
+      looked(d.petSkin);
     } else if (d.petTry && isPetSpecies(d.petTry)) {
       const species = d.petTry;
       void work(t, async () => {
@@ -952,6 +982,7 @@ export function openFittingRoom(
       const skin = PET_SKIN_BY_ID[d.petWear];
       void work(t, async () => {
         await hooks.pets("choose", { species: skin.species, skin: skin.id });
+        hooks.looked?.([skin.id, classicPetSkin(skin.species)], true);
         return petFollowsLine(skin);
       });
       return true;
@@ -1132,6 +1163,7 @@ export function openFittingRoom(
     else if (d.fitBuyAll !== undefined) return void buyAll(t);
     else if (d.uiItem) {
       tryOn(d.uiItem);
+      looked(d.uiItem);
       if (view.action !== "idle") preview?.replay();
     } else if (d.fitFighter) {
       // A fighter picked in a fighter row is the one you chose (view.fighter);
@@ -1150,6 +1182,7 @@ export function openFittingRoom(
       if (skin) {
         view.petSpecies = skin.species;
         view.petSkin = skin.id;
+        looked(skin.id);
       } else if (isPetSpecies(d.fitPets)) {
         view.petSpecies = d.fitPets;
         view.petSkin = undefined;
@@ -1396,6 +1429,7 @@ export function openFittingRoom(
       fidget.stop();
       petRig.stop();
       petStill.stop();
+      rowEdges.stop();
       // (Its screen may be taken over by the next Shop: let go of it.)
       for (const [type, fn] of listeners)
         root().removeEventListener(type, fn as EventListener);
