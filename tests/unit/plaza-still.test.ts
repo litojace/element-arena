@@ -54,6 +54,17 @@ describe("Plaza with Reduce motion", () => {
     }
   });
 
+  // Shed by luck, it was sometimes empty (rig-still.test.ts).
+  it("holds a Stage I knight's smoke however the dice fall", () => {
+    const dice = vi.spyOn(Math, "random").mockReturnValue(0.999);
+    const b = wearer({
+      skin: { skin: "voltkit-stormcrown", stage: 1 },
+      face: 1,
+    });
+    expect(frame(b, 1000).calls.length).toBeGreaterThan(0);
+    dice.mockRestore();
+  });
+
   it.each(["entrance", "victory"] as const)(
     "an %s fades in, holds and fades out",
     (slot) => {

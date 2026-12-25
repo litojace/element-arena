@@ -54,7 +54,7 @@ import { BATTLE_GROUND_FLAT, footprintScale, groundDrop } from "../ground";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { CREATURE_VIEWBOX, type CreaturePart } from "../creature-design";
 import { plazaFxAngle, type PlazaView } from "./plaza-view";
-import { STILL_AT_MS } from "../skins/still-skin";
+import { STILL_AT_MS, type Chance } from "../skins/still-skin";
 import { type PieceSlot, type StillWearer } from "../skins/still-piece";
 import { playedPieces } from "../skins/still-skin-piece";
 import {
@@ -375,7 +375,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
     if (s.particles.length < PLAZA_SKIN_FX_CAP)
       s.particles.push({ ...p, age: 0 });
   };
-  const chance = (rate: number, d: number) => Math.random() < rate * d;
+  const luck = (rate: number, d: number) => Math.random() < rate * d;
   const moving = (b.sp ?? 0) > 10;
   const greeting = s.greet && !o.reduced;
   if (s.greet && o.reduced) s.greetAt = o.now;
@@ -396,6 +396,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
     now: number,
     dt: number,
     emit: (p: FxParticle) => void,
+    chance: Chance,
     layers: Pick<FxContext, "g" | "under" | "halo" | "haloBehind" | "rings">,
   ) =>
     drawSkinFx(
@@ -450,8 +451,8 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
           angle,
           facing: b.shown ?? b.view ?? "down",
         }),
-        (now, dt, emit) =>
-          drawSkin(art, now, dt, emit, { g: NONE, under: NONE }),
+        (now, dt, emit, chance) =>
+          drawSkin(art, now, dt, emit, chance, { g: NONE, under: NONE }),
       );
     }
     drawSkin(
@@ -459,6 +460,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
       o.reduced ? STILL_AT_MS : o.now,
       o.reduced ? 0 : dt,
       o.reduced ? () => {} : emit,
+      luck,
       {
         g: s.front,
         under: s.back,
@@ -527,7 +529,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
       s.front,
       s.back,
       emit,
-      chance,
+      luck,
       b.victory,
       x,
       floor,

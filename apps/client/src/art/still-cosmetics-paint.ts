@@ -7,7 +7,12 @@ import { MENU_GROUND_FLAT, menuFootprintScale } from "../ground";
 import { drawCollectionAura } from "../skins/collection-fx";
 import { canvasGraphics } from "../skins/fx-canvas";
 import { wornArt } from "../skins/skin-art";
-import { restOffFace, runUp, stillHold } from "../skins/still-skin";
+import {
+  restOffFace,
+  runUp,
+  stillHold,
+  type Chance,
+} from "../skins/still-skin";
 import { faceOf } from "../skins/face-guard";
 import {
   drawAnyParticle,
@@ -130,11 +135,15 @@ function paintSkin(
   const hold = stillHold(skin?.skin, ultimate);
   const particles: (FxParticle & { age: number })[] = [];
   const layers = [switched(under), switched(g)] as const;
-  const frame = (now: number, dt: number): FxContext => ({
+  const frame = (
+    now: number,
+    dt: number,
+    chance: Chance = () => false,
+  ): FxContext => ({
     under: layers[0].g,
     g: layers[1].g,
     emit: (p) => particles.push({ ...p, age: 0 }),
-    chance: (rate, d) => Math.random() < rate * d,
+    chance,
     ...RIG_ART,
     headX: RIG_ART.x,
     headY: HEAD_TOP_ART,
@@ -160,8 +169,8 @@ function paintSkin(
     groundY,
   });
   const stage = skin?.stage ?? 1;
-  runUp((now, dt) => {
-    drawSkinFx(frame(now, dt), art, stage);
+  runUp((now, dt, chance) => {
+    drawSkinFx(frame(now, dt, chance), art, stage);
     for (const p of particles) stepParticle(p, dt);
   }, hold.at);
   for (const layer of layers) layer.turnOn();
