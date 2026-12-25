@@ -82,7 +82,7 @@ for (const graphics of ["high", "low"])
     await context.close();
   });
 
-test("the kept ground follows the screen's size, and goes with a hidden page", async ({
+test("the kept ground follows the screen's size and Auto's level, and goes with a hidden page", async ({
   browser,
 }) => {
   const context = await browser.newContext({
@@ -91,6 +91,7 @@ test("the kept ground follows the screen's size, and goes with a hidden page", a
     hasTouch: true,
   });
   const page = await context.newPage();
+  await page.addInitScript(() => ((window as any).__graphicsAuto = true));
   await countDraws(page);
   await openPlaza(page);
   await page.evaluate(() => (window as any).__plazaPosition(1350, 1100));
@@ -136,6 +137,30 @@ test("the kept ground follows the screen's size, and goes with a hidden page", a
     return w.__asked.ground as number;
   });
   expect(again).toBeGreaterThan(0);
+  await rested();
+  expect(Math.min(...(await corners()))).toBeGreaterThan(30);
+  // Auto finds the device slow: a softer canvas, then Low, while you stand.
+  const wide = () =>
+    page.evaluate(
+      () => (document.getElementById("pz-cv") as HTMLCanvasElement).width,
+    );
+  const sharp = await wide();
+  await page.evaluate(async () => {
+    const served = performance
+      .getEntriesByType("resource")
+      .map((e) => e.name)
+      .find((name) => name.includes("/graphics-quality.ts"))!;
+    const { FrameRateProbe } = await import(served);
+    FrameRateProbe.prototype.frame = function () {
+      this.lastFps = 20;
+      return "low";
+    };
+  });
+  await expect(page.locator(".plaza-layer")).toHaveAttribute(
+    "data-graphics",
+    "low",
+  );
+  expect(await wide()).toBeLessThan(sharp);
   await rested();
   expect(Math.min(...(await corners()))).toBeGreaterThan(30);
   await context.close();
