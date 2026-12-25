@@ -47,3 +47,16 @@ The Shop closed, and open at 667x375 (panel 74% of the screen) and 832x384 (76%)
 Opening it over the Plaza at 667x375, High, CPU slowed 4x, 30 times each, turns taken (quartile / median / quartile), ms from the tap until the panel rests:
 1x      whole 486 / 508 / 533   under 482 / 504 / 523   (the panel's own asking: 5 ms in all)
 2.8125x whole 485 / 560 / 697   under 503 / 552 / 644   (5 ms in all)
+
+Again with #1740 merged in, 832x384, day:
+high Shop closed whole: GPU a frame 401.1 (443 402 385 387 390) | page's drawing 3.208 (3.47 3.45 3.38 2.89 2.85) ms
+high Shop closed under: GPU a frame 392.5 (385 403 372 417 386) | page's drawing 3.254 (3.54 3.38 3.38 3.28 2.69) ms
+high Shop open whole: GPU a frame 425.4 (401 431 426 434 436) | page's drawing 3.107 (2.49 3.28 3.01 3.14 3.61) ms
+high Shop open under: GPU a frame 292.5 (299 269 297 302 295) | page's drawing 4.208 (4.63 3.68 3.98 4.25 4.49) ms
+low Shop closed whole: GPU a frame 184.5 (208 170 176 186 182) | page's drawing 1.726 (2.01 1.52 1.57 1.80 1.73) ms
+low Shop closed under: GPU a frame 196.6 (209 208 185 193 187) | page's drawing 1.929 (2.04 2.22 1.80 1.90 1.69) ms
+low Shop open whole: GPU a frame 187.4 (181 183 175 207 191) | page's drawing 1.745 (1.73 1.91 1.65 1.65 1.78) ms
+low Shop open under: GPU a frame 119.4 (117 118 119 118 125) | page's drawing 2.039 (2.02 2.19 1.69 2.08 2.22) ms
+Low closed once more, 14 turns each, since the five above differed:
+low Shop closed whole: GPU a frame 165.3 (168 166 169 173 166 166 165 163 171 168 162 156 166 157) | page's drawing 1.376 ms
+low Shop closed under: GPU a frame 165.6 (166 165 164 166 171 164 157 166 171 180 162 168 160 158) | page's drawing 1.410 ms
