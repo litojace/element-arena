@@ -10,3 +10,4 @@ letter-widths-before-after: Spanish, 667x375; left before, right now: the road, 
 evening-whole-faces: the evening's first page where the pan rests, vi and es at
 667x375 and 852x393, en at 1440x900, and the page after it (vi 667x375); left the
 trial at 9ea104dfd6, right claude/story-finale-evening. As Voltkit.
+evening-left-edge: the same rest after Mystowl and Coilemur changed places.
