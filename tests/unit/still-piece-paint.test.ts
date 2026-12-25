@@ -35,8 +35,8 @@ it("lays what the fighter stands on as much lower as it is high", () => {
   expect(originOf("rockslide-flex")).toEqual([x, y + lift * 2]);
 });
 
-it("shows what a Legendary skin brings, alone or under the worn piece", () => {
-  const strokes = (piece: Omit<PlayedPiece, "slot">) => {
+it("shows a Legendary skin's victory where none is worn, its landing under either", () => {
+  const strokes = (piece: PlayedPiece) => {
     let drawn = 0;
     const canvas = () =>
       new Proxy({} as Record<string, unknown>, {
@@ -49,16 +49,16 @@ it("shows what a Legendary skin brings, alone or under the worn piece", () => {
               },
         set: (own, name: string, value) => ((own[name] = value), true),
       }) as unknown as CanvasRenderingContext2D;
-    paintStillPiece(
-      canvas(),
-      canvas(),
-      { slot: "victory", ...piece },
-      "voltkit",
-    );
+    paintStillPiece(canvas(), canvas(), piece, "voltkit");
     return drawn;
   };
   const skin = "voltkit-stars-stripes",
-    id = "trophy-victory";
-  expect(strokes({ skin })).toBeGreaterThan(20);
-  expect(strokes({ skin, id })).toBe(strokes({ skin }) + strokes({ id }));
+    win = { slot: "victory", id: "trophy-victory" } as const,
+    land = { slot: "entrance", id: "garden-entrance" } as const;
+  // One big scene at a time (skins/own-scene.ts).
+  expect(strokes({ slot: "victory", skin })).toBeGreaterThan(20);
+  expect(strokes({ ...win, skin })).toBe(strokes(win));
+  const landing = strokes({ slot: "entrance", skin });
+  expect(landing).toBeGreaterThan(0);
+  expect(strokes({ ...land, skin })).toBe(landing + strokes(land));
 });

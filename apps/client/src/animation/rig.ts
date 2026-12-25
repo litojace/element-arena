@@ -74,7 +74,12 @@ import {
   type StillWearer,
 } from "../skins/still-piece";
 import { stillSkinPiece } from "../skins/still-skin-piece";
-import { restOffFace, runUp, stillHold } from "../skins/still-skin";
+import {
+  restOffFace,
+  runUp,
+  stillHold,
+  type Chance,
+} from "../skins/still-skin";
 import { faceOf, type Box } from "../skins/face-guard";
 import { strokeGroundRing } from "../skins/fx-ground";
 import { pileHeight } from "../skins/signature/rockslide";
@@ -333,8 +338,9 @@ export class FighterRig {
   private skinMoment: StillMoment;
   /** Reduce motion this frame: nothing new is shed... */
   private still = false;
-  /** ...but by a skin, while its own effects run up to the moment held. */
-  private runningUp = false;
+  /** ...but by a skin, while its own effects run up to the moment held: by
+   *  this chance, which has no luck in it (runUp). */
+  private runningUp?: Chance;
   private shedding = false;
   /** What the skin shed, held still, by look and facing (heldSparks). */
   private held = new Map<string, Particle[]>();
@@ -518,7 +524,7 @@ export class FighterRig {
           ? look.entrance
           : undefined,
       victory: state === "victory" ? look.victory : undefined,
-      own: slot && ownScene(slot, skin),
+      own: slot && ownScene(slot, skin, look[slot]),
     };
   }
   private emit(p: Omit<Particle, "age">) {
@@ -528,7 +534,7 @@ export class FighterRig {
   }
   /** Spawn on average `rate` particles a second. */
   private chance(rate: number, dt: number) {
-    return Math.random() < rate * dt;
+    return this.runningUp?.(rate, dt) ?? Math.random() < rate * dt;
   }
   /** How far down it sits now: sinking, seated, or getting up again. */
   private seatDepth(sits: boolean, t: number, now: number, reduced: boolean) {
@@ -1459,9 +1465,11 @@ export class FighterRig {
     // goes off again each time, since standing makes its effects forget it.
     if (!sparks || (ultimate && key !== this.holding)) {
       this.particles = [];
-      this.runningUp = true;
-      runUp(draw, hold.at);
-      this.runningUp = false;
+      runUp((now, dt, chance) => {
+        this.runningUp = chance;
+        draw(now, dt);
+      }, hold.at);
+      this.runningUp = undefined;
       sparks ??= restOffFace(this.particles, this.heldFace).map((p) => ({
         ...p,
         x: p.x - x,
@@ -1950,6 +1958,7 @@ export class FighterRig {
         defeated: state === "defeat",
         greeting: state === "wave" && this.fxState !== "wave",
         celebrating: state === "victory" && this.fxState !== "victory",
+        sceneOut: wornIn(state, pose) ? "worn" : undefined,
         knockedOut: state === "defeat" && this.fxState !== "defeat",
         ultimate: skill === 3 && this.lastProgress < 0.3 && progress >= 0.3,
         ambient: pose.ambient !== false,
@@ -1978,7 +1987,7 @@ export class FighterRig {
         Math.max(this.scene.cameras.main.zoomX, this.scene.cameras.main.zoomY),
         now,
       );
-      this.shedding = this.runningUp;
+      this.shedding = !!this.runningUp;
       drawSkinFx(fx, art, stage);
       this.shedding = false;
       // The rest of the frame draws over any ring picture it placed
@@ -2162,25 +2171,31 @@ const MOMENT_OF: Partial<Record<AnimationState, PieceSlot>> = {
   wave: "entrance",
   victory: "victory",
 };
+/** The Entrance or Victory the fighter wears for what it does now. */
+const wornIn = (state: AnimationState, { look }: AnimationPose) => {
+  const slot = MOMENT_OF[state];
+  return slot && look?.[slot];
+};
 /** The Entrance or Victory a fighter plays now, if it owns one. */
 function momentAsked(
   state: AnimationState,
-  { look }: AnimationPose,
+  pose: AnimationPose,
   t: number,
 ): MomentAsked | undefined {
   const slot = MOMENT_OF[state],
-    id = slot && look?.[slot];
-  if (id) return { slot, id, piece: stillPiece(slot, id), t };
+    id = wornIn(state, pose);
+  if (slot && id) return { slot, id, piece: stillPiece(slot, id), t };
 }
 /** The same for the landing or the victory a Legendary skin brings. */
 function skinMomentAsked(
   state: AnimationState,
-  { skin }: AnimationPose,
+  pose: AnimationPose,
   t: number,
 ): MomentAsked | undefined {
   const slot = MOMENT_OF[state],
-    piece = slot && stillSkinPiece(slot, skin?.skin);
-  if (piece) return { slot, id: skin!.skin, piece, t };
+    skin = pose.skin?.skin,
+    piece = slot && stillSkinPiece(slot, skin, wornIn(state, pose));
+  if (skin && piece) return { slot, id: skin, piece, t };
 }
 
 /** How strongly a light layer shines at time `t` (seconds), 0..1. */

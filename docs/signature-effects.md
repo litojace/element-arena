@@ -53,8 +53,8 @@ victory a `DrawnVictory`; add it to `index.ts` and every place that plays one
 
 ## Legendary skins' own victories
 
-A Legendary skin brings a victory of its own, which plays with the one its
-winner wears. All nine are scenes by the rules above, in
+A Legendary skin brings a victory of its own, which plays where its winner
+wears none ("One big scene at a time", below). All nine are scenes by the rules above, in
 `apps/client/src/skins/legend-victories/`: Stars & Stripes' star-shaped
 fireworks, Wa no Kokoro's willow hanabi, Alma Mexicana's papel picado, Sky
 Pirates' ship out of a bank of cloud and Hua Yun's silk dragon after its pearl
@@ -173,6 +173,29 @@ They come back by the stage's own clock, which runs behind the wall's on a
 phone too slow for it, so never under a scene still being drawn.
 A brush against INVITE's word, light on the floor under it, or a touch no
 longer than the fade out is no reason to go: it would only blink.
+
+**One big scene at a time.** The Entrance or Victory a player picked is the
+scene: a skin's own stays out while one is worn in that slot, and keeps its
+small signs (its ring, runes, halo and sparks, a Legendary's landing at its
+feet). With nothing worn there, the skin's own plays whole. Each slot decides
+for itself, the same in a match, the Lobby, the Wardrobe, the Shop, on the
+Plaza and with Reduce motion (`ownScene`, `tests/unit/one-scene.test.ts`).
+Until 25 Dec both played, and Goldmend's jar covered the flower it stood in
+(owner, 25 Dec 2026: "Chỉ chạy màn đang đeo").
+
+**In the Plaza's crowd neither plays.** A scene there plays for you and the five
+nearest to you, picked or a skin's own alike: twenty at once took three to seven
+times as long to draw as twenty standing (25 Dec 2026, a canvas without a GPU).
+The rest keep their small signs, a Legendary's landing and a burst in the
+skin's own shape. Who is near is settled as the scene starts and holds until it
+is over, so none appears, goes or thins out because somebody walked past
+(`settleNear` in `plaza/plaza-cosmetics.ts`, `tests/unit/plaza-crowd.test.ts`).
+
+The Wardrobe says which one plays (`screens/own-scene-slot.ts`): with a skin
+that brings its own, the "none" choice of that slot is that scene, named
+(`fighters.scene.*`, six languages) and pictured (`art/scene-picture.ts`), and
+plays on the stage when picked; a piece picked instead says whose place it
+takes. A new scene needs its name there.
 
 A scene a skin brings of its own (a Mythical's entrance and victory, a
 Legendary collection's victory) is treated as a worn one on every stage:

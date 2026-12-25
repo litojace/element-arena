@@ -114,3 +114,55 @@ test("a stop the player picked first is not covered by the comic", async ({
   await page.click("[data-wm-go]");
   await expect(comic(page, LAST[0])).toBeVisible({ timeout: 20_000 });
 });
+
+/** Side stages with a comic of their own before them, and the main stage they follow. */
+const SIDE = C1.stages.flatMap((stage) => {
+  const told = COMICS.find(
+    (c) => "before" in c.place && c.place.before === stage.id,
+  );
+  return stage.trail === "side" && stage.follows && told
+    ? [{ stage: stage.id, follows: stage.follows, told: told.id }]
+    : [];
+});
+
+// The token hops past a side stage to the next main one, and the view went
+// with it: the card spoke of a stop out of sight (24 Dec 2026).
+test("the view ends on the side stage its card shows, not with the token", async ({
+  page,
+}, info) => {
+  const { stage, follows, told } = SIDE[0]!;
+  const before = COMICS.filter(
+    (c) => "after" in c.place && c.place.after === follows,
+  ).map((c) => c.id);
+  await openTrail(page, MAIN.indexOf(follows) + 1, [...before, told]);
+  /** The card's stop is `id`, and it stands in the open part of the view. */
+  const shows = async (id: string) => {
+    await arrived(page);
+    await expect(page.locator(".wt-view .wm-stop.is-picked")).toHaveAttribute(
+      "data-wm-stop",
+      id,
+    );
+    await settle(page);
+    const at = await page.evaluate((id) => {
+      const box = (q: string) =>
+        document.querySelector(q)!.getBoundingClientRect();
+      const stop = box(`.wt-view [data-wm-stop="${id}"]`);
+      return { left: stop.left, right: stop.right, card: box(".wm-card").left };
+    }, id);
+    expect(at.left, `${id} cut on the left`).toBeGreaterThanOrEqual(0);
+    expect(at.right, `${id} under the card`).toBeLessThanOrEqual(at.card);
+    await snap(page, info, `story-trail-side-${id}-667x375`);
+  };
+  for (const id of before) {
+    await expect(comic(page, id)).toBeVisible({ timeout: 20_000 });
+    await page.keyboard.press("Escape");
+    await expect(comic(page, id)).toHaveCount(0);
+  }
+  await shows(told);
+  // The comic on the way read too: on to the side stage itself.
+  await page.click(`[data-wm-read="${told}"]`);
+  await expect(comic(page, told)).toBeVisible({ timeout: 20_000 });
+  await page.keyboard.press("Escape");
+  await expect(comic(page, told)).toHaveCount(0);
+  await shows(stage);
+});

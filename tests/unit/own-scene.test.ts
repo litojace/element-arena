@@ -6,7 +6,6 @@ import {
 } from "../../apps/client/src/shop-preview-layout";
 import { sceneRoom } from "../../apps/client/src/skins/collection-fx";
 import { ownScene } from "../../apps/client/src/skins/own-scene";
-import { SIGNATURE_VICTORIES } from "../../apps/client/src/skins/signature/index";
 import { MENU_GROUND_FLAT } from "../../apps/client/src/ground";
 import { ownScenes } from "../../scripts/effect-spread/measure";
 import { recorder } from "./fx-recorder";
@@ -67,18 +66,12 @@ describe("a skin's own scene", () => {
     expect(height + pad.bottom - (y + maxY * scale)).toBeGreaterThanOrEqual(4);
   });
 
-  it("makes room on the Shop's and the Wardrobe's stage beside what is worn", () => {
+  it("makes room on the Shop's and the Wardrobe's stage", () => {
     const skin = "voltkit-sky-pirates",
-      { w, h, feet } = ownScene("victory", skin)!.reach,
-      worn = "retro-victory",
-      { reach } = SIGNATURE_VICTORIES[worn];
+      { w, h, feet } = ownScene("victory", skin)!.reach;
     expect(sceneRoom("victory", {}, skin)).toEqual({
       half: w / 2,
       top: h * feet,
-    });
-    expect(sceneRoom("victory", { victory: worn }, skin)).toEqual({
-      half: Math.max(w, reach.w) / 2,
-      top: Math.max(h * feet, reach.h * reach.feet),
     });
     // Only while it plays, and only from the skin that brings it.
     expect(sceneRoom("idle", {}, skin)).toEqual({ half: 0, top: 0 });
@@ -86,12 +79,7 @@ describe("a skin's own scene", () => {
     expect(sceneRoom("victory", {}, "voltkit-nobody").half).toBe(0);
   });
 
-  it("is one of the scenes the Lobby makes way for, with the one it wears", () => {
-    expect(
-      playedScenes("victory", "retro-victory", "voltkit-sky-pirates").map(
-        ({ id }) => id,
-      ),
-    ).toEqual(["retro-victory", "sky-pirates-own-victory"]);
+  it("is a scene the Lobby makes way for", () => {
     expect(playedScenes("entrance", null, "voltkit-stormcrown")).toEqual([
       {
         id: "void-own-entrance",

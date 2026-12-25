@@ -330,6 +330,25 @@ const lines: Lines<typeof fighters> = {
     "ショップで買うか、レイドボスから手に入れてね。",
   "fighters.wardrobe.empty": "ショップで買うとここで着られるよ。",
 
+  // What a skin brings of its own (screens/own-scene-slot.ts).
+  "fighters.wardrobe.own": "スキンに付属",
+  "fighters.wardrobe.own.note":
+    "スキン付属の演出。ほかを選ぶとそっちが出るよ。",
+  "fighters.wardrobe.own.instead": "スキン付属の「{own}」の代わりに出るよ。",
+  "fighters.scene.void-own-entrance": "虚無の門から登場",
+  "fighters.scene.void-own-victory": "大剣のフィナーレ",
+  "fighters.scene.goldmend-own-entrance": "満月壺で登場",
+  "fighters.scene.goldmend-own-victory": "金継ぎ皿のフィナーレ",
+  "fighters.scene.stars-stripes-own-victory": "星の花火フィナーレ",
+  "fighters.scene.wa-no-kokoro-own-victory": "しだれ花火のフィナーレ",
+  "fighters.scene.alma-mexicana-own-victory": "パペルピカドのフィナーレ",
+  "fighters.scene.sky-pirates-own-victory": "空飛ぶ船のフィナーレ",
+  "fighters.scene.hua-yun-own-victory": "絹の龍のフィナーレ",
+  "fighters.scene.hon-viet-own-victory": "水上人形劇のフィナーレ",
+  "fighters.scene.sun-dynasty-own-victory": "翼ある太陽のフィナーレ",
+  "fighters.scene.nova-vanguard-own-victory": "ヒーロー紋章のフィナーレ",
+  "fighters.scene.arirang-own-victory": "絹の飾り結びフィナーレ",
+
   "fighters.cart.aria.one": "カート：{n}個、{coins}コイン",
   "fighters.cart.aria.other": "カート：{n}個、{coins}コイン",
   "fighters.cart.title": "カート",

@@ -1,6 +1,6 @@
 import { CHAMPION_SKIN_BY_ID } from "../../../../packages/shared/src/shop";
 import { discHits, type Box } from "./face-guard";
-import type { FxParticle } from "./skin-fx";
+import type { FxContext, FxParticle } from "./skin-fx";
 
 /**
  * A skin's own effects held at one moment (Reduce motion everywhere, and
@@ -52,14 +52,33 @@ export function stillHold(skin?: string | null, ultimate = false): StillHold {
   };
 }
 
-/** Runs `frame` through the steps before the moment held (`at`): emit there,
- *  draw nothing, and move what was emitted on by `dt` seconds. */
+/** Whether something shed at `rate` a second is shed in this `dt`. */
+export type Chance = FxContext["chance"];
+/**
+ * A chance with no luck in it: `rate` a second come at an even beat. A still
+ * is held for a whole fight, and by luck it could hold nothing: about one
+ * Stage I knight's in 1,000 had no smoke.
+ */
+function evenChance(): Chance {
+  const due = new Map<number, number>();
+  return (rate, dt) => {
+    const now = (due.get(rate) ?? 0.5) + rate * dt,
+      sheds = now >= 1;
+    due.set(rate, sheds ? now % 1 : now);
+    return sheds;
+  };
+}
+
+/** Runs `frame` through the steps before the moment held (`at`): emit there
+ *  by the `chance` given, draw nothing, and move what was emitted on by `dt`
+ *  seconds. */
 export function runUp(
-  frame: (now: number, dt: number) => void,
+  frame: (now: number, dt: number, chance: Chance) => void,
   at = STILL_AT_MS,
 ) {
+  const chance = evenChance();
   for (let left = Math.round(RUN_UP_S / STEP_S); left > 0; left--)
-    frame(at - left * STEP_S * 1000, STEP_S);
+    frame(at - left * STEP_S * 1000, STEP_S, chance);
 }
 
 /**
