@@ -250,10 +250,11 @@ about 850 KB on 22 Dec 2026, and more with each chapter. They are known by
 where they live (`src/story/`, `src/sounds/**/story-*`,
 `src/i18n/areas/story*/`, and the lines a story room sends,
 `packages/shared/src/story/lines/c<n>.ts`), so a new chapter needs no change; story content
-kept anywhere else would ship. About 35 KB of its code stays (results, stars,
-Keepers), along with its styles, because the game's own files import it. No
-screen reaches it. The reviewer's notes say so
-([app-store-listing.md](app-store-listing.md), section 3b).
+kept anywhere else would ship. About 66 KB of its code stays (results, stars,
+Keepers, chapter 1's comic; 25 Dec 2026), along with its styles and its
+rewards' names, short descriptions and artwork, because the game's own files
+import them. No screen reaches it. The reviewer's notes say so
+([app-store-listing.md](app-store-listing.md), sections 3b and 3c).
 
 Turning `STORY_MODE_ON` on puts everything back in the next build. The website
 and the Android app are built with the content, as before.

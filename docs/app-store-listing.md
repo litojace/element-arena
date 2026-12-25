@@ -325,6 +325,36 @@ Left out on purpose: story mode (off), what only Android gets (#1621), the
 Founder Pack's thank-you (#1687, mended on the server for 1.1 too), and small
 marks in the Shop (#1661, #1668).
 
+### Notes for the reviewer, 1.2
+
+Draft: the owner hasn't approved it. Paste above the notes in section 6,
+which still hold (the Founder Pack is described there).
+
+```notes
+What changed in version 1.2: small rewards for winning with a friend, a Lobby menu that makes room when a fighter's entrance or victory animation plays, still pictures of those animations at the Low graphics setting and with Reduce motion, Plaza controls sized for each iPad, and bug fixes. Accounts, chat, moderation and the in-app purchase work as in version 1.1, and the app collects the same types of data.
+
+To see the rewards for winning with a friend: log in with the demo account, then in the Lobby tap Missions. The first raid or Spire floor won with someone on your friends list pays 60 in-game coins, once a day. Earning it takes two saved accounts that are friends. Raids and the Spire can still be played alone.
+
+The app also contains unfinished code for a future story mode, with the names, short descriptions and artwork of a few rewards planned for it. The mode's painted scenes, recorded sounds and dialogue are not in the app. The mode is switched off in this version: players cannot open it or earn its rewards, and turning it on would take a new version of the app.
+```
+
+How the story mode paragraph was checked, on `main` at `73bd433`: the web
+part of the app was built as Xcode Cloud builds it (`vite build --mode ios`)
+and its files read.
+
+- **Left out** by `build-tools/story-cut.ts`: every story picture, recorded
+  sound and line of dialogue; none is in the build.
+- **Still in:** about 66 KB of the mode's code, of 11.8 MB of scripts (35 KB
+  on 22 Dec; chapter 1's comic came since), its styles, and the names, short
+  descriptions and artwork of its rewards (the Stonewool frame, the Trail's
+  End entrance, a title, the sticker packs). So 1.1's "a small amount of
+  unfinished code" no longer says enough.
+- **Closed:** every way in asks `STORY_MODE_ON`, which is fixed when the app
+  is built. A reward's name shows only to a player who owns it, and only
+  story stages give them.
+
+Check it again against the build that goes out, with `STORY_MODE_ON` off.
+
 ## 4. Age rating
 
 Apple's questionnaire (the version with 4+, 9+, 13+, 16+ and 18+), answered
