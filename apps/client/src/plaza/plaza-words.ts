@@ -62,7 +62,6 @@ export const FOLK_KEYS: Readonly<Record<string, string>> = {
   Striker: "striker",
   Winger: "winger",
   Captain: "captain",
-  Playmaker: "playmaker",
 };
 export const folkName = (name: string) =>
   Object.hasOwn(FOLK_KEYS, name)

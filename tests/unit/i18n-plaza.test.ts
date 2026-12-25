@@ -85,7 +85,7 @@ describe("plaza lines follow the shared data", () => {
   it("names every townsperson and pitch bot by the server's English", () => {
     const names = new Set([
       ...TOWNSFOLK.map((f) => f.name),
-      ...PITCH_BOTS.map(([name]) => name),
+      ...PITCH_BOTS.map(({ name }) => name),
     ]);
     expect([...names].sort()).toEqual(Object.keys(FOLK_KEYS).sort());
     for (const name of names)

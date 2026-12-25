@@ -7,13 +7,13 @@
 /** What a townsperson does all day (the prototype's NPC brains). */
 export type FolkAi = "wander" | "runway" | "track" | "dance" | "cafe" | "photo";
 
-/** The pitch bots, blue side then red, named as the townsfolk are: a role,
- * not "Blue Bot" or "Red Bot" ("Red Bot scored a goal" read as a test). */
+/** The pitch bots, named as the townsfolk are: a role, not "Blue Bot" ("Red
+ * Bot scored a goal" read as a test). The first always wears blue and the
+ * second red; the third joins the side that is short of one. */
 export const PITCH_BOTS = [
-  ["Striker", "voltkit"],
-  ["Winger", "tidefin"],
-  ["Captain", "cindrake"],
-  ["Playmaker", "duskveil"],
+  { name: "Striker", character: "voltkit", number: 9, side: 0 },
+  { name: "Captain", character: "cindrake", number: 4, side: 1 },
+  { name: "Winger", character: "tidefin", number: 7, side: 1 },
 ] as const;
 
 /**
@@ -98,11 +98,17 @@ export const TOWNSFOLK: readonly {
     pace: 0.52,
   },
 ];
-/** How each of them looks: the townsfolk, then the pitch bots. */
+/** How each of them looks: the townsfolk, then the pitch bots in the kits
+ *  they start in. */
 export const PLAZA_CAST_LOOKS: readonly {
   character: string;
   skin: { skin: string; stage: number } | null;
+  kit?: { side: 0 | 1; number: number };
 }[] = [
   ...TOWNSFOLK.map(({ character, skin }) => ({ character, skin })),
-  ...PITCH_BOTS.map(([, character]) => ({ character, skin: null })),
+  ...PITCH_BOTS.map(({ character, side, number }) => ({
+    character,
+    skin: null,
+    kit: { side, number },
+  })),
 ];
