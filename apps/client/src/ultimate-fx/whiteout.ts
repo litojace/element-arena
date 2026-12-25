@@ -7,6 +7,7 @@ import { BandShape } from "../graphics-list/band-shape";
 import { clamp01, pop } from "../skins/fx-timing";
 import { StillDrawings } from "../graphics-list/still-drawings";
 import { clearOfFighters } from "./fighter-spots";
+import { warnedAt } from "./floor-edge";
 import { hold, type Moment } from "./held";
 import { keepFew } from "./keep-few";
 import { laidOver } from "./laid-over";
@@ -328,7 +329,7 @@ export function whiteoutWindup(
 ) {
   const fx = fxFor(g.scene),
     at = landingOf(a, x, y, angle, aimX, aimY),
-    begun = Math.min(1, k * 8);
+    begun = warnedAt(k);
   edge(fx, at, a.radius, color, begun);
   driven(fx, at, a.radius, 5, fx.reduced ? 0 : now, 0.7 * k, 12);
   // Glacelle breathes the cold in: flakes drawn to her from all round.

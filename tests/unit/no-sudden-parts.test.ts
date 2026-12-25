@@ -25,7 +25,7 @@ describe("ultimates' small parts", () => {
       windup(graphics(), ultimate(id), 400, 300, 0, 500, 300, 0x9966ff, k, 0);
       return Math.max(...strengths);
     };
-    expect(strongest(0.03)).toBeLessThan(0.5);
+    expect(strongest(0.03)).toBeLessThan(0.75);
     // And it is all there early on: the player must read it.
     expect(strongest(0.2)).toBeGreaterThan(0.9);
   });

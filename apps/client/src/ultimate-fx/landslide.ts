@@ -328,10 +328,10 @@ export function landslideRuns(
     back = { angle: angle + Math.PI, spread: 0.9 };
   fx.ultimate(color, 800);
   fx.shake(240, 0.006);
-  // From all across its start: from one point their shades would lie on one
-  // another, a black spot.
+  // Side by side: from one point their shades would lie on one another, a
+  // black spot.
   for (const o of [-24, -8, 8, 24])
-    rocks(fx, x - sin * o, y + FEET + cos * o * SQ, 3, [100, 280], [160, 420], {
+    rocks(fx, x + o, y + FEET, 3, [100, 280], [160, 420], {
       ...back,
       size: [2.5, 6],
     });

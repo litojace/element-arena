@@ -5,6 +5,7 @@ import { fxFor, type Fx } from "../fx-engine";
 import { TAU, ease, skyOver, type G } from "../fx-kits";
 import { clamp01 } from "../skins/fx-timing";
 import { standHidingNoOne } from "./fighter-spots";
+import { warnedAt } from "./floor-edge";
 import { hold, type Moment } from "./held";
 import {
   SQ,
@@ -398,7 +399,7 @@ export function mazeWindup(
 ) {
   const fx = fxFor(g.scene),
     { x: tx, y: ty } = landingOf(a, x, y, angle, aimX, aimY);
-  plan(fx, tx, ty, a.radius, color, 0.25 * k, Math.min(1, k * 8));
+  plan(fx, tx, ty, a.radius, color, 0.25 * k, warnedAt(k));
   greatEye(fx, tx, eyeAt(g, ty), color, 0.04, 0, smoothstep(0, 0.7, k));
 }
 

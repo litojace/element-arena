@@ -21,7 +21,7 @@ import {
   type Pt,
 } from "./crystal";
 import { drawnMemory } from "./drawn-memory";
-import { floorEdge } from "./floor-edge";
+import { floorEdge, warnedAt } from "./floor-edge";
 import { StillDrawings } from "../graphics-list/still-drawings";
 import { SQ, footShade, onRing } from "./solids";
 
@@ -143,7 +143,7 @@ function windup(
 ) {
   const fx = fxFor(g.scene),
     z = { x, y, color },
-    begun = Math.min(1, k * 8);
+    begun = warnedAt(k);
   ringEdge(fx, z, a.radius, 0.07 + 0.1 * k, (0.5 + 0.5 * k) * begun);
   crackRound(fx, x, y, a.radius, color, ease(k), begun);
   // Buds push up through the crack behind the light.

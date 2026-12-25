@@ -29,3 +29,9 @@ export function floorEdge(
 
 /** How much of an edge is left `t` seconds after its area stopped hitting. */
 export const edgeLeft = (t: number) => 1 - smoothstep(0, GOES, t);
+
+/**
+ * How strongly a warning shows `k` (0 to 1) of the way through its cast: there
+ * and read from the first frame, since players act on it, but not whole in one.
+ */
+export const warnedAt = (k: number) => Math.min(1, 0.55 + k * 3.6);

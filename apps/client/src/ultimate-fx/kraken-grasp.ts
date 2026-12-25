@@ -14,7 +14,7 @@ import {
 import { fillQuad } from "../graphics-list/band-shape";
 import { clamp01 } from "../skins/fx-timing";
 import { drawnMemory } from "./drawn-memory";
-import { floorEdge } from "./floor-edge";
+import { floorEdge, warnedAt } from "./floor-edge";
 import { inkPool, inkSpan, type InkSpill } from "./ink-pool";
 import { ARM, krakenArm, type ArmPose } from "./kraken-arm";
 import { SQ } from "./solids";
@@ -178,7 +178,7 @@ function windup(
 ) {
   const fx = fxFor(g.scene),
     time = fx.reduced ? 0 : now,
-    begun = Math.min(1, k * 8);
+    begun = warnedAt(k);
   const shown = (0.55 + 0.45 * k) * begun;
   reachEdge(fx, a, x, y, angle, color, 0.2 + 0.2 * k, shown);
   const ink = spillOf(a, x, y, angle, ease(k));
