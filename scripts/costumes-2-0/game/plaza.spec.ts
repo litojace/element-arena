@@ -10,25 +10,26 @@ import { ask, VERSIONS } from "./versions";
 
 const OUT = resolve(process.env.OUT ?? "costumes-2-0");
 mkdirSync(OUT, { recursive: true });
-/** An open stretch of the square, and how far apart they stand on it. You
- * stand right of them, out of the picture (world px). */
-const AT = { x: 1340, y: 1330 };
-const APART = 85;
-const YOU = { x: AT.x + 2 * APART, y: AT.y - 25 };
+/** An open lawn, and how far apart they stand on it. You stand above them, out
+ * of the picture (world px). */
+const AT = { x: 1545, y: 1600 };
+const APART = 75;
+const YOU = { x: AT.x, y: AT.y - 100 };
 /** Each walk's step every 40 ms (world px), and the view it is seen from (side
  * on, `face` says which way: 1 right, -1 left). */
 const WALKS = {
   right: { step: [6, 0], view: "left", face: 1 },
   left: { step: [-6, 0], view: "left", face: -1 },
-  back: { step: [0, -6], view: "up", face: 0 },
+  back: { step: [0, -3], view: "up", face: 0 },
 } as const;
 /** How far they walk before they start again from where they stood. */
-const FAR = 150;
+const FAR = 60;
 
 for (const version of VERSIONS)
   test(`plaza ${version}`, async ({ browser }) => {
     const context = await browser.newContext({
-      viewport: { width: 844, height: 390 },
+      // Taller than a phone: room for them below you.
+      viewport: { width: 844, height: 620 },
       deviceScaleFactor: 2,
     });
     const page = await context.newPage();
@@ -39,7 +40,7 @@ for (const version of VERSIONS)
     const shot = (name: string) =>
       page.screenshot({
         path: join(OUT, `plaza-${version}-${name}.png`),
-        clip: { x: 10, y: 90, width: 380, height: 210 },
+        clip: { x: 225, y: 325, width: 390, height: 225 },
       });
     await shot("standing");
     for (const [way, { step, view, face }] of Object.entries(WALKS)) {
