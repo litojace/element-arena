@@ -396,7 +396,9 @@ export function playBall(o: BallOptions): BallResult {
       [],
     /** Each kick: when (browser ms) and the way it was aimed (rad). */
     aimed: { at: number; to: number }[] = [];
+  /** The waits from a touch to the ball moving: their sum (ms), how many. */
   let response = 0,
+    touches = 0,
     waiting: { t: number; x: number; y: number } | null = null,
     near = false;
   let t = 0,
@@ -472,6 +474,7 @@ export function playBall(o: BallOptions): BallResult {
     near = touching;
     if (waiting && Math.hypot(b.x - waiting.x, b.y - waiting.y) > 2) {
       response += t - waiting.t;
+      touches++;
       waiting = null;
       const counts = o.drill === "shots" || !ballClient.kick || shot;
       if (counts && t - kickedAt > 1000 && t > waitTo) {
@@ -556,7 +559,7 @@ export function playBall(o: BallOptions): BallResult {
     kicks,
     goals,
     scored: one((100 * goals) / Math.max(1, kicks)),
-    responseMs: one(response / Math.max(1, kicks)),
+    responseMs: one(response / Math.max(1, touches)),
     gapMean: one(mean(gaps)),
     gapP95: one(gaps[Math.floor(gaps.length * 0.95)] ?? 0),
     gapMax: one(gaps.at(-1) ?? 0),
