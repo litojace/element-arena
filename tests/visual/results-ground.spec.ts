@@ -26,7 +26,7 @@ const PODIUMS = FIGHTER_IDS.map((_, i) =>
 );
 
 /** A free-for-all's end with these four, first to fourth, on a stage. */
-async function podium(page: Page, champions: readonly string[]) {
+async function podium(page: Page, champions: readonly string[], aura = AURA) {
   await page.evaluate(
     async ({ root, champions, aura }) => {
       const w = window as any;
@@ -73,7 +73,7 @@ async function podium(page: Page, champions: readonly string[]) {
         into,
       );
     },
-    { root: ROOT, champions, aura: AURA },
+    { root: ROOT, champions, aura },
   );
   await expect(
     page.locator("#ground-test :is(.is-ready, .rx-actor.is-still)"),
@@ -138,11 +138,10 @@ for (const viewport of SIZES)
         for (const g of seen) {
           const where = `${g.champion}, place ${g.place}`;
           if (g.face) {
-            const middle = (g.face.top + g.face.bottom) / 2;
-            if (Math.abs(g.line - middle) > 1)
-              problems.push(`${where}: shadow off the middle of its step`);
-            if (g.deep > g.face.bottom - g.face.top)
-              problems.push(`${where}: shadow deeper than its step's top`);
+            if (g.line - g.deep / 2 < g.face.top)
+              problems.push(`${where}: shadow past the back of its step`);
+            if (g.line + g.deep / 2 > g.face.bottom)
+              problems.push(`${where}: shadow over the lip of its step`);
           }
           if (AURA) continue;
           const canvas = `#ground-test .rx-actor[data-place="${g.place}"] canvas`;
@@ -180,6 +179,38 @@ for (const viewport of SIZES)
       await context.close();
     }
   });
+
+test("every aura lies on its step, its shadow too", async ({ page }) => {
+  test.setTimeout(900_000);
+  await page.setViewportSize(SIZES[0]);
+  await skipTour(page);
+  await openHub(page);
+  const auras = await page.evaluate(async (root) => {
+    const { AURAS } = await import(
+      `/@fs${root}/apps/client/src/skins/auras/index.ts`
+    );
+    return Object.keys(AURAS);
+  }, ROOT);
+  expect(auras.length).toBeGreaterThan(20);
+  const problems: string[] = [];
+  for (const aura of auras) {
+    // The three widest bodies wear the largest auras (ground.ts WIDE).
+    await podium(page, ["wombolder", "pangrove", "mossloth", "voltkit"], aura);
+    for (const g of await grounds(page)) {
+      if (!g.face) continue;
+      const where = `${aura}, ${g.champion}, place ${g.place}`,
+        canvas = `#ground-test .rx-actor[data-place="${g.place}"] canvas`,
+        low = await feetOffset(page, canvas, g.line, g.unit, g, where, {
+          below: 50,
+          shadows: true,
+        }),
+        over = g.line + low * g.unit - g.face.bottom;
+      if (over > 0.5)
+        problems.push(`${where}: ${over.toFixed(1)} px over the lip`);
+    }
+  }
+  expect(problems).toEqual([]);
+});
 
 test("on Low a still stands where its shadow lies, and sinks when beaten", async ({
   page,

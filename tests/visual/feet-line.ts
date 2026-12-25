@@ -17,8 +17,8 @@ const alone = (
   body * { visibility: hidden !important; animation: none !important; }
   ${canvas} { visibility: visible !important; }`;
 
-/** The rig's lowest row in the picture, or -1. */
-function lowestRow(shot: Buffer) {
+/** The rig's lowest row in the picture, or -1; `shadows`: its own count. */
+function lowestRow(shot: Buffer, shadows: boolean) {
   const { width, height, data: d } = decodePng(shot);
   for (let row = height - 1; row >= 0; row--) {
     let n = 0;
@@ -32,7 +32,7 @@ function lowestRow(shot: Buffer) {
       // (the Shop's canvas draws one: dark blue at .4, which leaves the
       // key's green at about nothing and its red and blue high).
       const shade = d[i + 1] < 14 && d[i] > 140 && d[i + 2] > 150;
-      if (diff > 60 && !shade) n++;
+      if (diff > 60 && (shadows || !shade)) n++;
     }
     if (n >= 4) return row;
   }
@@ -48,6 +48,7 @@ export async function feetOffset(
   unit: number,
   box: { x: number; w: number },
   dump: string,
+  { below = 20, shadows = false } = {},
 ) {
   // From 40 units above the line to 20 below: the feet, not the head.
   const top = Math.round(line - 40 * unit);
@@ -57,7 +58,7 @@ export async function feetOffset(
     x,
     y: top,
     width: Math.min(vw, Math.round(box.x + box.w)) - x,
-    height: Math.round(60 * unit),
+    height: Math.round((40 + below) * unit),
   };
   const tag = await page.addStyleTag({ content: alone(canvas) });
   const shot = await page.screenshot({
@@ -70,7 +71,7 @@ export async function feetOffset(
     const { writeFileSync } = await import("node:fs");
     writeFileSync(`${process.env.FEET_DUMP}/${dump}.png`, shot);
   }
-  const row = lowestRow(shot);
+  const row = lowestRow(shot, shadows);
   expect.soft(row, `${dump}: the rig is drawn`).toBeGreaterThan(0);
   return (top + row + 0.5 - line) / unit;
 }

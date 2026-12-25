@@ -203,7 +203,10 @@
   --step-1: 94;
   --step-2: 70;
   --step-3: 54;
-  --top: 34;
+  --top: 38;
+  /* How far back from its lip they stand: an aura that is a thing (a
+     doughnut) reaches farther to the front than behind. */
+  --stand: calc(var(--top) * 0.58);
 }
 :root[data-ui="poster"] .rx-podium:empty {
   display: none;
@@ -302,18 +305,18 @@
   text-shadow: var(--bare-word-edge);
   white-space: nowrap;
 }
-/* On its step, in the middle of its top. */
+/* On its step. */
 :root[data-ui="poster"] .rx-actor[data-place="1"] {
   --at: 37.5%;
-  --lift: calc((var(--step-1) + var(--top) / 2) * var(--u));
+  --lift: calc((var(--step-1) + var(--stand)) * var(--u));
 }
 :root[data-ui="poster"] .rx-actor[data-place="2"] {
   --at: 12.5%;
-  --lift: calc((var(--step-2) + var(--top) / 2) * var(--u));
+  --lift: calc((var(--step-2) + var(--stand)) * var(--u));
 }
 :root[data-ui="poster"] .rx-actor[data-place="3"] {
   --at: 62.5%;
-  --lift: calc((var(--step-3) + var(--top) / 2) * var(--u));
+  --lift: calc((var(--step-3) + var(--stand)) * var(--u));
 }
 :root[data-ui="poster"] .rx-actor[data-place="4"] {
   --at: 87.5%;
