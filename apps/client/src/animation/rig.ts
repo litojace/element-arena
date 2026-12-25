@@ -2288,10 +2288,12 @@ export class FighterRig {
         pose.softPuffs,
       );
     }
-    // ---- Duskveil's wisps orbit; dizzy stars circle a fainted head.
+    // ---- Duskveil's wisps orbit, and fade with its body, being part of it;
+    // dizzy stars circle a fainted head.
     if (this.character === "duskveil" && state !== "defeat") {
       // A beaten head hangs: they circle under its chin, off its mouth.
-      const low = state === "beaten" ? BEATEN_WISP_DROP * ease(t, 0, 0.5) : 0;
+      const low = state === "beaten" ? BEATEN_WISP_DROP * ease(t, 0, 0.5) : 0,
+        strength = this.root.alpha;
       for (let i = 0; i < 2; i++) {
         const a = now / 700 + i * Math.PI;
         const wx = x + Math.cos(a) * 30 * sc,
@@ -2300,9 +2302,11 @@ export class FighterRig {
         const near = Math.sin(a),
           layer = near > 0 ? g : under,
           d = 1 + 0.18 * near;
-        layer.fillStyle(glow ?? 0x7dffe1, 0.18).fillCircle(wx, wy, 5 * sc * d);
         layer
-          .fillStyle(glow ?? 0x7dffe1, 0.85 * (0.8 + 0.2 * near))
+          .fillStyle(glow ?? 0x7dffe1, 0.18 * strength)
+          .fillCircle(wx, wy, 5 * sc * d);
+        layer
+          .fillStyle(glow ?? 0x7dffe1, 0.85 * (0.8 + 0.2 * near) * strength)
           .fillCircle(wx, wy, 1.8 * sc * d);
       }
     }
