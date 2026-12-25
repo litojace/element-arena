@@ -189,7 +189,9 @@ opens, the others' one panel at a time while it is read, in slices of about
 panels take under 100 ms in the cloud container. One the quick search finds
 no good way for is searched wider and takes a few hundred (22 Dec; 95 slices
 in 100 stayed under 12 ms with its processor slowed to a quarter). Not
-measured on a real phone.
+measured on a real phone. `story-comic-bubbles.spec.ts` holds the work in
+calls of the bubbles' functions a panel, which no slow CI runner changes
+(`tests/visual/function-calls.ts`).
 
 **How much one panel holds** (667×375, Spanish and Vietnamese, measured
 22 Dec with one to seven bubbles of 40, 60 and 80 characters):
