@@ -484,8 +484,8 @@ export const CHAPTER_7_ANSWER: Comic = {
           ms: 5200,
           cues: [{ at: 600, cue: "band" }],
           camera: {
-            from: { x: -4, y: 5, zoom: 1.24 },
-            to: { x: 0, y: 0, zoom: 1.02 },
+            from: { x: -4, y: 7, zoom: 1.24 },
+            to: { x: 0, y: 6, zoom: 1.12 },
             ms: 4000,
           },
           actors: [...overTheTown("happy")],

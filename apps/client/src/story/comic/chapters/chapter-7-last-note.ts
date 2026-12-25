@@ -4,7 +4,7 @@
  */
 import { nextChapterPage } from "../comic-caption";
 import type { Comic, ComicActor } from "../comic-types";
-import { HUM_BEFORE_THE_ANSWER } from "../cues/notes";
+import { HUM_IN_THE_DARK } from "../cues/notes";
 import { noteBack } from "../hum-so-far";
 import { previously } from "../previously";
 import { CHAPTER_6_LANDING } from "./chapter-6-landing";
@@ -296,9 +296,9 @@ export const CHAPTER_7_LAST_NOTE: Comic = {
               at: 2800,
               cue: "mm",
               cutAfter: 250,
-              volume: HUM_BEFORE_THE_ANSWER,
+              volume: HUM_IN_THE_DARK,
             },
-            { at: 4200, cue: "mm", volume: HUM_BEFORE_THE_ANSWER },
+            { at: 4200, cue: "mm", volume: HUM_IN_THE_DARK },
             { at: 5400, cue: "answer" },
           ],
           actors: [],
