@@ -426,3 +426,19 @@ With four raiders all casting:
 | Attack       | High: today → new | Low: today → new |
 | ------------ | ----------------- | ---------------- |
 | Flame Ring ★ | 0.89 → 1.05       | 0.68 → 0.72      |
+
+## First to try on a real phone
+
+Frame times above come from the cloud machine; none of this has run on a real
+phone. Try these first, on a mid-range phone for High and a weak one for Low
+(`?perf=1` shows the frame rate), ms a frame over the whole attack:
+
+| Boss               | Attack          | Level | Version 1 | New  | Why                               |
+| ------------------ | --------------- | ----- | --------- | ---- | --------------------------------- |
+| Snoozaku           | Thunder Snore   | High  | 17.7      | 19.3 | 9% over, accepted with its clouds |
+| Lumiwick           | Heat Mark       | High  | 14.2      | 15.6 | 10% over, the largest share       |
+| Lumiwick           | Flame Ring      | High  | 14.7      | 15.9 | heaviest second 17.2 → 19.8       |
+| Storm Twins        | Thunderclap     | High  | 17.4      | 18.7 | 1.3 ms over                       |
+| Tidelotl           | High Tide       | Low   | 18.2      | 17.9 | the heaviest second on Low        |
+| Snoozaku           | Nightmare Pulse | Low   | 11.1      | 11.3 | on the earlier list               |
+| Ascendant Lumiwick | Bound Wicks     | High  | 15.9      | 16.1 | on the earlier list               |
