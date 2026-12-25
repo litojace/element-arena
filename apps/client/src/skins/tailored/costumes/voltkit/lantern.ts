@@ -1,6 +1,7 @@
 import { proportioned } from "../../../../art/creature-scale";
 import { line, smooth, type Pt } from "../../../../champion-redesign/kit";
 import type { RaisedArms } from "../../../../champion-redesign/rig-limbs";
+import { slungProp } from "../../../modern-designs";
 import { ribbonBow, RIBBON_RED } from "../../props/ong-dia-mask";
 import {
   bambooRod,
@@ -63,7 +64,7 @@ export const slung =
     const { lantern, foot } = POLE[dir];
     return (
       bambooRod(foot, [lantern.x, lantern.y], 3.6) +
-      starLantern(k, "star", { ...lantern, small })
+      slungProp("star-lantern", starLantern(k, "star", { ...lantern, small }))
     );
   };
 /** The ribbon that ties the rod on: under the scarf's roll, over all else. */
