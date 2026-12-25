@@ -60,6 +60,15 @@ export interface KeeperPoses {
 }
 export type KeeperWithFigure = keyof KeeperPoses;
 
+/** A Keeper in one pose. `facing`: 0 towards us, then eighths of a turn. */
+export type KeeperOrder = {
+  [K in KeeperWithFigure]: {
+    id: K;
+    pose: Partial<KeeperPoses[K]>;
+    facing: number;
+  };
+}[KeeperWithFigure];
+
 interface KeeperRig<P> {
   place(pose: Partial<P>, facing: number): PlacedPiece[];
   pieces(): PieceSpec[];
@@ -240,12 +249,8 @@ const KEEPERS: { [K in KeeperWithFigure]: KeeperRig<KeeperPoses[K]> } = {
 const NOT_THE_KEEPER = /shadow|puddle|melt|ripple|wake|foam|wisp|caustic/i;
 
 /** The Keeper's own pieces, where the fight puts them in this pose. */
-export const keeperPieces = <K extends KeeperWithFigure>(
-  keeper: K,
-  pose: Partial<KeeperPoses[K]>,
-  facing: number,
-) =>
-  (KEEPERS[keeper] as KeeperRig<KeeperPoses[K]>)
+export const keeperPieces = ({ id, pose, facing }: KeeperOrder) =>
+  (KEEPERS[id] as KeeperRig<object>)
     .place(pose, facing)
     .filter(({ piece }) => !NOT_THE_KEEPER.test(piece));
 
@@ -266,15 +271,12 @@ function atlasOf(keeper: KeeperWithFigure) {
 
 /**
  * Draw a Keeper on `ctx` with its floor point at (x, y), `scale` canvas
- * pixels a rig unit. `facing`: 0 towards us, then eighths of a turn. It is
- * one picture: with `ctx` at half strength, no piece shows through another.
- * `without` names pieces to leave out.
+ * pixels a rig unit. It is one picture: with `ctx` at half strength, no piece
+ * shows through another. `without` names pieces to leave out.
  */
-export function drawKeeper<K extends KeeperWithFigure>(
+export function drawKeeper(
   ctx: CanvasRenderingContext2D,
-  keeper: K,
-  pose: Partial<KeeperPoses[K]>,
-  facing: number,
+  order: KeeperOrder,
   {
     x,
     y,
@@ -285,12 +287,12 @@ export function drawKeeper<K extends KeeperWithFigure>(
   const figure = document.createElement("canvas");
   figure.width = ctx.canvas.width;
   figure.height = ctx.canvas.height;
-  const c = canvas2d(figure, `keeper-figure: ${keeper}`);
+  const c = canvas2d(figure, `keeper-figure: ${order.id}`);
   c.setTransform(ctx.getTransform());
-  const pieces = keeperPieces(keeper, pose, facing).filter(
+  const pieces = keeperPieces(order).filter(
     ({ piece }) => !without?.test(piece),
   );
-  drawPieces(c, atlasOf(keeper), pieces, { x, y, scale });
+  drawPieces(c, atlasOf(order.id), pieces, { x, y, scale });
   ctx.save();
   ctx.resetTransform();
   ctx.drawImage(figure, 0, 0);

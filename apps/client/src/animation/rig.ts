@@ -227,6 +227,12 @@ export const UPRIGHT_PROP_ARM: Partial<
   // edge-on and the arm swings freely.
   tidefin: { front: 0.6, side: 0, swing: 1, sideSwing: 2.6 },
 };
+/** The range of the paw that holds a prop, here and on the Plaza. None for a
+ *  design that wears its weapon on its back: both its paws are free. */
+export function propArmOf(id: CharacterId, design?: Redesign) {
+  if (design?.backWeapon) return undefined;
+  return design?.propArm ?? UPRIGHT_PROP_ARM[id];
+}
 const MAX_PARTICLES = 48;
 
 type ParticleShape = FxShape;
@@ -1842,10 +1848,7 @@ export class FighterRig {
 
   /** The arm angle that keeps an upright prop standing (UPRIGHT_PROP_ARM). */
   private get propArm() {
-    const design = redesignOf(this.character);
-    // One that wears its weapon on its back has both paws free.
-    if (design?.backWeapon) return undefined;
-    return design?.propArm ?? UPRIGHT_PROP_ARM[this.character];
+    return propArmOf(this.character, redesignOf(this.character));
   }
   private propHold() {
     const prop = this.propArm;
