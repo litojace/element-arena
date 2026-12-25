@@ -135,7 +135,7 @@ function actions() {
   // Restore Purchases is for a pack bought but not here; once it is yours,
   // "Yours!" says it all (one button fewer).
   const restore = owned ? "" : restoreButton();
-  return `<div class="founder-actions">${why}${restore}${buy}</div>`;
+  return `${why}<div class="founder-actions">${restore}${buy}</div>`;
 }
 
 export function founderCard(champion: CharacterId) {
