@@ -1206,9 +1206,33 @@ const lines: Lines<typeof shop> = {
   "shop.title.twice-mythic": "ダブルミシック",
   "shop.title.founder": "創設メンバー",
   "shop.title.cragmuff-s-bestie": "Cragmuffの大親友",
+  "shop.title.tidelotl-s-bestie": "Tidelotlの大親友",
+  "shop.title.inkpurr-s-bestie": "Inkpurrの大親友",
+  "shop.title.snoozaku-s-bestie": "Snoozakuの大親友",
+  "shop.title.prismell-s-bestie": "Prismellの大親友",
+  "shop.title.lumiwick-s-bestie": "Lumiwickの大親友",
+  "shop.title.the-twins-bestie": "双子の大親友",
   "shop.reward.stonewool-frame": "ストーンウールフレーム",
   "shop.reward.stonewool-frame.text":
     "ぴったり組んだ石、もこもこの羊毛、そして三つの琥珀の結晶。ストーンウール谷から。ストーリーモードでしかもらえない",
+  "shop.reward.pearlwater-frame": "パール浅瀬フレーム",
+  "shop.reward.pearlwater-frame.text":
+    "海辺の茶屋。しましまの日よけ、店先は桟橋、屋根にはなぜか小舟が駐車中。パールウォーター浅瀬から。ストーリーモードでしかもらえない",
+  "shop.reward.inkwell-frame": "インク壺フレーム",
+  "shop.reward.inkwell-frame.text":
+    "黒い漆、灯った提灯ひとつ、そしてあなたのじゃないしっぽ。インク壺ガーデンから。ストーリーモードでしかもらえない",
+  "shop.reward.dozy-heights-frame": "うとうとフレーム",
+  "shop.reward.dozy-heights-frame.text":
+    "夕暮れの雲、ナイトキャップの星が八つ、二度寝中のお月さま。うとうと高原から。ストーリーモードでしかもらえない",
+  "shop.reward.promenade-frame": "プリズム通りフレーム",
+  "shop.reward.promenade-frame.text":
+    "白い大理石に金色の電球、てっぺんをサングラスでお散歩中のPrismell。プリズム通りから。ストーリーモードでしかもらえない",
+  "shop.reward.candlewax-frame": "ろうそくフレーム",
+  "shop.reward.candlewax-frame.text":
+    "黒い玄武岩、ふちからたれるあったかいろう、絶対に消えない小さな炎。ろうそく峰から。ストーリーモードでしかもらえない",
+  "shop.reward.coilworks-frame": "コイルフレーム",
+  "shop.reward.coilworks-frame.text":
+    "ぐるっと一周の線路、てっぺんに赤い路面電車、絶対に意見が合わない青と黄色の街灯。コイル工房から。ストーリーモードでしかもらえない",
   "shop.reward.trails-end-entrance": "小道の果て登場",
   "shop.reward.trails-end-entrance.text":
     "岩がドスンと落ちて割れ、もふもふの羊毛が山ほど現れ、琥珀の火花が散る。ストーンウール谷のスターを全部集めた証",
