@@ -365,3 +365,8 @@ typecheck and build pass. The five pages of the calm list were looked at on Low
 graphics and with Reduce motion (`calm/`): the two landed embers are there on
 both canyon pages, and nothing a line speaks of is missing.
 `claude/story-ch6-previously` is merged up: 51a9c2e5d.
+
+The Keeper, map, results, why-you-fight, so-far, encore, lights-on and
+place-to-land specs on the same head: 444 pass, 0 fail. The LEAD agrees
+(25 Dec): chapter 7's sounds go in as their own pull request before chapter 6;
+the LEAD says when they are on main.
