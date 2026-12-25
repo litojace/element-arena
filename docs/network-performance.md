@@ -2892,6 +2892,10 @@ frame at Low, 601 → 420 in a crowd at High; the main thread about a third
 less in both. A picture that may be painted again is never kept
 (`still-pictures.ts`). Chromium only: another engine blends its own way.
 
+When the room is full of pictures in use, the rest draw themselves as before, so
+a crowd too big for it never makes one twice. All of it goes when the page is
+hidden or you leave the Plaza (`plaza/kept-pictures.ts`).
+
 `tests/visual/plaza-kept-pictures.spec.ts` counts both and compares the pixels.
 
 **Tried, and no gain:** the fountain's glints as one path instead of one

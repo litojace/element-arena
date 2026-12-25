@@ -20,8 +20,10 @@ export type StillPicture = HTMLCanvasElement | ImageBitmap;
 
 /** Halvings are told apart in steps this fine: a level or two of colour. */
 const STEP = 1 / 16;
-/** The most pixels kept (4 bytes each); the longest unused go first. */
+/** The most pixels kept (4 bytes each). */
 const MOST_PIXELS = 6_000_000;
+/** Unused this long (ms), a picture may go to make room for another. */
+const UNUSED = 2000;
 
 /** From this scale up, a picture is drawn from itself alone. */
 const WHOLE_SCALE = Math.SQRT1_2;
@@ -64,38 +66,51 @@ function shrunk(picture: StillPicture, halvings: number): StillPicture {
   return share ? between(from, share) : from;
 }
 
+/** What was made of one picture, by how far down its halvings. */
+interface Made {
+  at: Map<number, HTMLCanvasElement>;
+  /** When it was last drawn (performance.now). */
+  used: number;
+}
+
 export class KeptShrinks {
-  /** What was made of each picture, by how far down its halvings. */
-  private made = new Map<StillPicture, Map<number, HTMLCanvasElement>>();
+  /** The longest unused first. */
+  private made = new Map<StillPicture, Made>();
   private pixels = 0;
 
-  /** The picture to draw, bilinearly, for `picture` at this scale. */
-  at(picture: StillPicture, scale: number): StillPicture {
+  /**
+   * The picture to draw, bilinearly, for `picture` at this scale; none when
+   * the room is full of pictures in use. (Letting one of those go would have
+   * a crowd too big for the room make every picture again in every frame.)
+   */
+  at(picture: StillPicture, scale: number): StillPicture | undefined {
     const halvings = halvingsAt(scale);
     if (!halvings) return picture;
-    const mine = this.made.get(picture) ?? new Map();
-    // Last used, last to go.
+    const now = performance.now(),
+      mine = this.made.get(picture) ?? { at: new Map(), used: now };
+    let kept = mine.at.get(halvings);
+    if (!kept) {
+      if (!this.hasRoom(now)) return undefined;
+      kept = shrunk(picture, halvings) as HTMLCanvasElement;
+      mine.at.set(halvings, kept);
+      this.pixels += kept.width * kept.height;
+    }
+    mine.used = now;
     this.made.delete(picture);
     this.made.set(picture, mine);
-    let kept = mine.get(halvings);
-    if (!kept) {
-      kept = shrunk(picture, halvings) as HTMLCanvasElement;
-      mine.set(halvings, kept);
-      this.pixels += kept.width * kept.height;
-      this.makeRoom(picture);
-    }
     return kept;
   }
 
-  /** Let the longest unused go, never the one being drawn. */
-  private makeRoom(drawing: StillPicture) {
-    for (const [picture] of this.made) {
-      if (this.pixels <= MOST_PIXELS || picture === drawing) return;
+  /** Whether one more may be made, once those long unused have gone. */
+  private hasRoom(now: number) {
+    for (const [picture, { used }] of this.made) {
+      if (this.pixels < MOST_PIXELS || now - used < UNUSED) break;
       this.drop(picture);
     }
+    return this.pixels < MOST_PIXELS;
   }
   private drop(picture: StillPicture) {
-    for (const c of this.made.get(picture)?.values() ?? []) {
+    for (const c of this.made.get(picture)?.at.values() ?? []) {
       this.pixels -= c.width * c.height;
       c.width = c.height = 0;
     }
@@ -131,8 +146,10 @@ export function drawFromKept(
         (Math.hypot(m.c, m.d) * h) / source.height,
       );
     if (!(scale > 0) || scale >= WHOLE_SCALE) return draw(source, ...at);
+    const smaller = kept.at(source, scale);
+    if (!smaller) return draw(source, ...at);
     g.imageSmoothingQuality = "low";
-    draw(kept.at(source, scale), x, y, w, h);
+    draw(smaller, x, y, w, h);
     g.imageSmoothingQuality = "high";
   };
 }

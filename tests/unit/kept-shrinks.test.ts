@@ -51,21 +51,24 @@ describe("the Plaza's kept shrunk pictures", () => {
     expect(kept.at(tree, 0.3)).not.toBe(first);
   });
 
-  it("lets the longest unused go when they fill their room", () => {
+  it("never makes a picture in use again, even in a crowd too big to keep", () => {
+    const now = vi.spyOn(performance, "now").mockReturnValue(0);
     const kept = new KeptShrinks(),
       crowd = Array.from({ length: 40 }, () => picture(500));
-    const first = kept.at(crowd[0], 0.4);
-    // The first is drawn all along; the others come and go.
-    for (const p of crowd) {
-      kept.at(p, 0.4);
-      kept.at(crowd[0], 0.4);
+    const frame = () => crowd.map((p) => kept.at(p, 0.4));
+    const first = frame(),
+      canvases = made.length;
+    // (Each 250,000 pixels: 24 fill the room, the rest draw themselves.)
+    expect(first.filter(Boolean)).toHaveLength(24);
+    for (let i = 1; i <= 600; i++) {
+      now.mockReturnValue(i * 16);
+      expect(frame()).toEqual(first);
     }
-    expect(kept.at(crowd[0], 0.4)).toBe(first);
-    const pixels = made.reduce((sum, c) => sum + c.width * c.height, 0);
-    // (The halves each was blended from are let go with the frame.)
-    const halves = crowd.length * 250 * 250;
-    expect(pixels - halves).toBeLessThanOrEqual(6_000_000);
-    expect(first.width).toBe(500);
+    expect(made).toHaveLength(canvases);
+    // They leave: who comes next has their room.
+    now.mockReturnValue(60_000);
+    expect(kept.at(picture(500), 0.4)).toBeDefined();
+    expect(first[0]!.width).toBe(0);
   });
 
   it("draws anything that may change, or is part of a picture, as asked", () => {

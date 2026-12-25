@@ -82,6 +82,65 @@ for (const graphics of ["high", "low"])
     await context.close();
   });
 
+test("the kept ground follows the screen's size, and goes with a hidden page", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 844, height: 390 },
+    deviceScaleFactor: 2,
+    hasTouch: true,
+  });
+  const page = await context.newPage();
+  await countDraws(page);
+  await openPlaza(page);
+  await page.evaluate(() => (window as any).__plazaPosition(1350, 1100));
+  const rested = () =>
+    expect
+      .poll(async () => (await askedOver(page, 5)).ground, { timeout: 60_000 })
+      .toBe(0);
+  /** The screen's darkest and clearest corner: ground reaches all four. */
+  const corners = () =>
+    page.evaluate(() => {
+      const cv = document.getElementById("pz-cv") as HTMLCanvasElement,
+        g = cv.getContext("2d")!;
+      return [
+        [2, 2],
+        [cv.width - 3, 2],
+        [2, cv.height - 3],
+        [cv.width - 3, cv.height - 3],
+      ].map(([x, y]) => {
+        const [r, gr, b, a] = g.getImageData(x, y, 1, 1).data;
+        return a === 255 ? r + gr + b : 0;
+      });
+    });
+  await rested();
+  await page.setViewportSize({ width: 932, height: 430 });
+  await rested();
+  expect(Math.min(...(await corners()))).toBeGreaterThan(30);
+  // Hidden: what was kept is let go, then made again for whoever is back.
+  const again = await page.evaluate(async () => {
+    const w = window as any,
+      say = (hidden: boolean) => {
+        Object.defineProperty(document, "hidden", {
+          configurable: true,
+          get: () => hidden,
+        });
+        document.dispatchEvent(new Event("visibilitychange"));
+      };
+    say(true);
+    say(false);
+    w.__asked = { ground: 0, shrunk: 0 };
+    const from = w.__plaza.health().frames.drawn[0];
+    while (w.__plaza.health().frames.drawn[0] < from + 3)
+      await new Promise((r) => requestAnimationFrame(r));
+    return w.__asked.ground as number;
+  });
+  expect(again).toBeGreaterThan(0);
+  await rested();
+  expect(Math.min(...(await corners()))).toBeGreaterThan(30);
+  await context.close();
+});
+
 test("the kept pictures look as the browser's own", async ({ page }) => {
   await openPlaza(page);
   const seen = await page.evaluate(
