@@ -67,12 +67,12 @@ export const CHAMPION_REELS: Record<string, Reel> = {
     bar: 32,
     moves: [
       {
-        film: "terradon-ricochet",
-        beats: 10,
-        line: "Meet Terradon. Slow? Ha.",
+        film: "terradon-mountain",
+        beats: 9,
+        line: "Meet Terradon. Do not wake.",
       },
+      { film: "terradon-ricochet", beats: 8, line: "Slow? Ha." },
       { film: "terradon-nap", beats: 10, line: "Nap time. Don't poke." },
-      { film: "terradon-mountain", beats: 13, line: "You woke the mountain." },
     ],
   }),
   "6-sunbara": championReel({
@@ -81,12 +81,12 @@ export const CHAMPION_REELS: Record<string, Reel> = {
     bar: 72,
     moves: [
       {
-        film: "sunbara-daybreak",
+        film: "sunbara-spring",
         beats: 10,
         line: "Every team needs a capybara.",
       },
-      { film: "sunbara-spring", beats: 12, line: "Bestie hurt? Hot spring." },
-      { film: "sunbara-sunlink", beats: 12, line: "Plugged into the sun." },
+      { film: "sunbara-daybreak", beats: 7, line: "Rise and shine." },
+      { film: "sunbara-sunlink", beats: 11, line: "Plugged into the sun." },
     ],
   }),
 };

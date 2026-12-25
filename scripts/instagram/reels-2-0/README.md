@@ -99,3 +99,12 @@ ffmpeg -ss 1.2667 -i reels-2-0/raw/raid-cover.mp4 -i reels-2-0/words/2-raid-boss
 One champion each, three moves (`champion-scenes.ts`), the camera still over
 the spot so that no effect is cut at the frame's edge. Each move is cast on
 cue; `blow` is when its best moment shows, two beats after the cut.
+
+The champion stands above its foes in the picture, so it looks at us: from
+below, a Reel about it would show only its back. `cast.ts` keeps the fight it
+comes off best in (`hero`), since nobody wants to play the one who stands there
+being hit. The pinned takes also keep everybody whole at the picture's sides
+and out from under the words.
+
+The strongest move opens the Reel. A move with little after it gets fewer
+beats (`champion-reels.ts`) rather than a tail of small shots.

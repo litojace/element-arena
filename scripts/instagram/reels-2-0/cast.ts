@@ -15,6 +15,9 @@ import { calm } from "./turns";
 
 /** What a point of damage a second adds: some fight, but not a pile-up. */
 const FIGHT = 0.3;
+/** The same in a Reel about one champion, for each point the others take more
+ * than it does: it is there to win. */
+const WINS = 4;
 /**
  * Score lost for a whole shot with one fighter out of good sight, for one with
  * two lost to the eye, when the scene's own hit misses its time, and for each
@@ -24,20 +27,29 @@ const COSTS = { unseen: 500, lost: 600, missed: 10_000, jerky: 10_000 };
 
 type Take = { seed: number; score: number; damage: number } & Pick<
   ReturnType<typeof play>,
-  "unseen" | "lands" | "lost"
+  "hurt" | "unseen" | "lands" | "lost"
 > & { /** Fighters that do not turn calmly (turns.ts). */ jerky: number };
 
 function take(name: string, seed: number): Take {
-  const { damage, unseen, lands, lost, turns } = play(name, seed);
+  const { damage, hurt, unseen, lands, lost, turns } = play(name, seed);
   const jerky = [...turns.values()].filter((t) => !calm(t)).length;
-  const { seconds, lands: own } = SCENES[name];
+  const { seconds, lands: own, hero } = SCENES[name];
   const score =
-    (FIGHT * damage) / seconds -
+    (hero ? WINS * (damage - 2 * hurt) : FIGHT * damage) / seconds -
     COSTS.unseen * unseen -
     COSTS.lost * lost -
     COSTS.jerky * jerky -
     (own && lands === null ? COSTS.missed : 0);
-  return { seed, jerky, score: Math.round(score), damage, unseen, lands, lost };
+  return {
+    seed,
+    jerky,
+    score: Math.round(score),
+    damage,
+    hurt,
+    unseen,
+    lands,
+    lost,
+  };
 }
 
 const seeds = Number(process.argv[2]) || 60;

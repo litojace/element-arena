@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FPS } from "../../scripts/instagram/reels-2-0/plan";
+import { CHAMPION_SCENES } from "../../scripts/instagram/reels-2-0/champion-scenes";
 import { WARM_UP } from "../../scripts/instagram/reels-2-0/scene";
 import { REELS } from "../../scripts/instagram/reels-2-0/reels";
 import { SCENES } from "../../scripts/instagram/reels-2-0/scenes";
@@ -59,5 +60,15 @@ describe("the 2.0 Reels' fights", () => {
   it("are played long enough before their film for the client to show them", () => {
     for (const [name, { warm }] of Object.entries(SCENES))
       expect(warm, name).toBeGreaterThanOrEqual(WARM_UP);
+  });
+
+  it("show a champion's face: it stands above its foes, who are below", () => {
+    for (const [name, { battle }] of Object.entries(CHAMPION_SCENES)) {
+      const [[, own], ...others] = battle.starts!;
+      others.forEach(([, y], i) => {
+        if (battle.sides![i + 1] !== battle.sides![0])
+          expect(y, name).toBeGreaterThan(own);
+      });
+    }
   });
 });

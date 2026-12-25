@@ -30,6 +30,8 @@ export type Scene = {
   charges?: true;
   /** The fighters only use their basic attack: the boss's own art leads. */
   basicsOnly?: true;
+  /** The scene is about the one who leads it: it should come off well. */
+  hero?: true;
   /** A fighter's hit the shot is about, and when it must land (s). */
   lands?: { ability: string; from: number; to: number };
   /** When its big moment is in the picture (s): a Reel puts it on a beat. */

@@ -59,7 +59,9 @@ const inOneSpot = (now: Spot[]) =>
   );
 
 export type Play = {
+  /** Dealt by everybody; `hurt` is what the one who leads the scene took. */
   damage: number;
+  hurt: number;
   /** Fighters out of good sight, on average. */
   unseen: number;
   /** Seconds in that the scene's own hit lands; null: not in its time. */
@@ -121,6 +123,7 @@ export function play(name: string, seed: number): Play {
     where: Spot[][] = [],
     struck = new Map<string, number>();
   let damage = 0,
+    hurt = 0,
     lost = 0,
     lands: number | null = null;
   for (let f = -scene.warm; f < frames; f++) {
@@ -144,6 +147,7 @@ export function play(name: string, seed: number): Play {
     const white = [...struck.values()].filter((at) => f - at < LOST.white);
     if (white.length > 1 || inOneSpot(now)) lost++;
     for (const d of hits.values()) damage += d;
+    hurt += hits.get("me") ?? 0;
     const s = f / FPS,
       own = scene.lands;
     const landed = arena.events.some(
@@ -158,6 +162,7 @@ export function play(name: string, seed: number): Play {
     .reduce((a, b) => a + b, 0);
   return {
     damage: Math.round(damage),
+    hurt: Math.round(hurt),
     unseen: +(out / frames).toFixed(2),
     lands,
     lost: +(lost / frames).toFixed(2),
