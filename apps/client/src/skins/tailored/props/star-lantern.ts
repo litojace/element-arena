@@ -118,8 +118,11 @@ function boldLantern(k: Kit, name: string, { r, facing }: Lantern) {
     line(strands, RED, 4) +
     hoop(BAMBOO_DARK, 7.4) +
     hoop(GOLD, 4) +
-    path(star(r * 0.96, r * 0.5), RED, ' stroke-width="2.4"') +
-    lit(flat(star(r * 0.56, r * 0.32), "#ffe27a"), "#ffd36a") +
+    lit(
+      path(star(r * 0.96, r * 0.5), RED, ' stroke-width="2.4"') +
+        flat(star(r * 0.56, r * 0.32), "#ffe27a"),
+      "#ffd36a",
+    ) +
     dot(0, 0, r * 0.17 * facing, r * 0.2, "#ffffff")
   );
 }
@@ -168,20 +171,21 @@ function wholeLantern(k: Kit, name: string, { r, facing }: Lantern) {
     fringe(r * 1.01, facing) +
     `<ellipse rx="${+(r * facing).toFixed(1)}" ry="${r}" fill="none" stroke="${BAMBOO_DARK}" stroke-width="3.6"/>` +
     `<ellipse rx="${+(r * facing).toFixed(1)}" ry="${r}" fill="none" stroke="${BAMBOO}" stroke-width="1.7"/>` +
-    k.form(outline, RED, facets + `<g>${flat(outline, glow)}</g>`) +
+    // The whole star shines, so its halo falls past its points.
     lit(
-      flat(
-        `M${TIPS.map((i) => at(waist(i))).join("L")}Z`,
-        k.radial(
-          `${name}heart`,
-          [0, 1, r * 0.46],
-          [
-            [0, "#ffffff"],
-            [0.4, "#fff0a0"],
-            [1, "#ffc233"],
-          ],
+      k.form(outline, RED, facets + `<g>${flat(outline, glow)}</g>`) +
+        flat(
+          `M${TIPS.map((i) => at(waist(i))).join("L")}Z`,
+          k.radial(
+            `${name}heart`,
+            [0, 1, r * 0.46],
+            [
+              [0, "#ffffff"],
+              [0.4, "#fff0a0"],
+              [1, "#ffc233"],
+            ],
+          ),
         ),
-      ),
       "#ffd36a",
     ) +
     line(sticks, BAMBOO_DARK, 1.9, 0.55) +

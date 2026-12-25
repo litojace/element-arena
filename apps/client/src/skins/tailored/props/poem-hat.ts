@@ -9,13 +9,14 @@ import {
 import type { RedesignView } from "../../../champion-redesign/registry";
 import { drape, sewn, type Drape } from "../drape";
 import { fading } from "../folds";
+import { lit } from "../glow";
 import { lotusThread } from "./lotus";
 import type { Kit } from "../types";
 
 /**
  * Huế's poem hat (nón bài thơ): sixteen split-bamboo hoops under two layers of
  * ironed palm leaf, with a verse and Trường Tiền bridge cut from paper between
- * them, which show when the light comes through; a silk strap under the chin.
+ * them, which glow when the light comes through; a silk strap under the chin.
  * Drawn on the head, in the head's art units: the cone covers the skull down
  * to the brow and its rim reaches past the cheeks.
  */
@@ -129,7 +130,7 @@ export function poemHat(k: Kit, dir: RedesignView, { tip, rim }: HatFit) {
       ),
       line(ribs, LEAF[2], 1, 0.5) +
         line(hoops, LEAF[3], 1, 0.34) +
-        art +
+        lit(art, "#ffe9b0") +
         fading(k, "glow", on.along(y - 3), -20, "#ffffff", 0.3, true) +
         // The rim: a stouter hoop, laced on with clear thread.
         line(on.level(y - 0.4), LEAF[3], 5.6, 0.75) +

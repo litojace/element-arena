@@ -6,6 +6,7 @@ import {
   type Pt,
 } from "../../../champion-redesign/kit";
 import { metal, spiral } from "../../../champion-redesign/plush/materials";
+import { lit } from "../glow";
 import type { Kit } from "../types";
 
 /**
@@ -42,7 +43,10 @@ const bell = (k: Kit, name: string, x: number, y: number, long: number) =>
     metal(k, name, [x - 3, y + long, x + 3, y + long + 5], SILVER, SILVER_DARK),
     ' stroke-width="1.3"',
   );
-/** The lock: a cloud-shaped plate with two engraved spirals, hung on the ring. */
+/**
+ * The lock: a cloud-shaped plate with two engraved spirals, hung on the ring;
+ * the red stone that keeps the soul breathes.
+ */
 export const soulLock = (k: Kit, [x, y]: Pt, size = 1) =>
   `<g transform="translate(${x} ${y}) scale(${size})">${
     line("M-7 -9L-6 -3M7 -9L6 -3", SILVER_DARK, 2.4) +
@@ -61,7 +65,7 @@ export const soulLock = (k: Kit, [x, y]: Pt, size = 1) =>
       1.1,
       0.95,
     ) +
-    dot(0, 0.4, 1.7, 1.7, "#e8322a") +
+    lit(dot(0, 0.4, 1.7, 1.7, "#e8322a"), "#ff8a70") +
     dot(-0.4, -0.1, 0.6, 0.6, "#ffd0c4") +
     line("M-9 -3.4Q-6 -5.4 -3 -4", SHINE, 1.2, 0.95)
   }</g>`;
@@ -77,6 +81,9 @@ export const coin = ([x, y]: Pt, r = 2.6) =>
     SHINE,
     r * 0.3,
   );
+/** A row of coins that catch the light in turn. */
+export const coinRow = (points: readonly Pt[], r: number) =>
+  points.map((at, i) => lit(coin(at, r), SHINE, "twinkle", i)).join("");
 /** A wool pompom, shaded, with a few loose ends. */
 export const pompom = (
   k: Kit,

@@ -9,6 +9,7 @@ import {
 import { clothFill } from "../../fabric";
 import { drape, sewn, type Drape } from "../../drape";
 import { fading, fold, headShade, hem, seam, stitches } from "../../folds";
+import { lit } from "../../glow";
 import { type Kit } from "../../types";
 import { BLUE, GOLD, LINING, GOLD_LIT, GOLD_DEEP } from "./cloth";
 
@@ -59,16 +60,20 @@ const pocket = (on: Drape, u0: number, u1: number, y: number) => {
     line(on.level(y - 0.9, u0, u1), GOLD, 1.5)
   );
 };
-/** A band of gold stars and dots, woven round the hem. */
+/** A band of gold stars and dots, woven round the hem; the stars twinkle. */
 const starBand = (on: Drape, y: number, from = -0.86, to = 0.86, count = 9) =>
   Array.from({ length: count }, (_, i) => {
     const spot = on.spot(from + ((to - from) * i) / (count - 1), y);
     return sewn(
       i % 2
         ? dot(0, 0, 0.9, 0.9, GOLD)
-        : flat(
-            "M0 -2.5L.7 -.8L2.4 -.7L1.1 .4L1.5 2.1L0 1.2L-1.5 2.1L-1.1 .4L-2.4 -.7L-.7 -.8Z",
-            GOLD,
+        : lit(
+            flat(
+              "M0 -2.5L.7 -.8L2.4 -.7L1.1 .4L1.5 2.1L0 1.2L-1.5 2.1L-1.1 .4L-2.4 -.7L-.7 -.8Z",
+              GOLD,
+            ),
+            GOLD_LIT,
+            "twinkle",
           ),
       spot,
     );

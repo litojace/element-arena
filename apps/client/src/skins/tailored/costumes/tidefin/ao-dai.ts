@@ -10,6 +10,7 @@ import { TODAY_FIGURE } from "../../../../champion-redesign/plush/soft";
 import { drape, sewn, type Drape } from "../../drape";
 import { clothFill, fabric, type Fabric } from "../../fabric";
 import { fading, fold, headShade, hem, seam } from "../../folds";
+import { lit } from "../../glow";
 import { lotusThread } from "../../props/lotus";
 import type { Kit, Piece, TailorView } from "../../types";
 
@@ -556,12 +557,14 @@ export const FLOWING: DressCut = {
 };
 
 // -------------------------------------------------------------- Embroidery
-/** Rows of fish scales in gold thread, climbing from the foot and thinning out. */
+/**
+ * Rows of fish scales in gold thread, climbing from the foot and thinning out.
+ * In the light they catch it row after row, as a ripple runs up a river.
+ */
 export const scales = (
   { on, reach: [from, to] }: PanelCut,
   foot: number,
-  rows = 5,
-  wide = 7.4,
+  { rows = 5, wide = 7.4, shaded = false } = {},
 ) =>
   Array.from({ length: rows }, (_, row) => {
     const v = foot - row * 3.9;
@@ -589,9 +592,10 @@ export const scales = (
       );
     }).join("");
     const strength = +(1 - row * 0.17).toFixed(2);
+    const thread = line(arcs, row % 2 ? GOLD : GOLD_LIT, 1.2, strength);
     return (
       line(arcs, GOLD_DEEP, 2.2, +(strength * 0.4).toFixed(2)) +
-      line(arcs, row % 2 ? GOLD : GOLD_LIT, 1.2, strength)
+      (shaded ? thread : lit(thread, GOLD_LIT, "chase", row))
     );
   }).join("");
 /** Small pearl buttons down the seam that closes the dress. */
@@ -687,7 +691,7 @@ export const dress =
           back,
           BLUE,
           [98, 120, 136, 146],
-          scales(back, 166, rows) +
+          scales(back, 166, { rows }) +
             (worn?.(k, "side", back.on, 1) ?? "") +
             fading(
               k,
@@ -710,7 +714,7 @@ export const dress =
           front,
           BLUE,
           [70, 122, 108, 140],
-          scales(front, 166, rows) +
+          scales(front, 166, { rows }) +
             (worn?.(k, "side", front.on, 0) ?? "") +
             headShade(k, BLUE),
           front.shape
@@ -729,7 +733,7 @@ export const dress =
         cloth,
         BLUE,
         [72, 120, 128, 146],
-        scales(cloth, 166.6, rows) +
+        scales(cloth, 166.6, { rows }) +
           (worn?.(k, back ? "back" : "front", cloth.on, 0) ?? "") +
           fading(
             k,
@@ -764,7 +768,8 @@ export const panelBehind =
       cut,
       FAR,
       [64, 150, 134, 166],
-      scales(cut, 163.4, 4) + flat(cut.shape, BLUE.deep, 0.2),
+      scales(cut, 163.4, { rows: 4, shaded: true }) +
+        flat(cut.shape, BLUE.deep, 0.2),
     );
 /**
  * What the slits and the fitted waist leave of the body, on the body's own

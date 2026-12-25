@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, it } from "vitest";
 import type { CharacterId } from "@arena/shared";
 import { fightAssets, rigAssets } from "../../apps/client/src/animation/assets";
-import { creatureSvgRenderer } from "../../apps/client/src/creature-design";
+import {
+  creatureParts,
+  creatureSvgRenderer,
+} from "../../apps/client/src/creature-design";
 import {
   heldCandle,
   slungCandle,
@@ -104,6 +107,45 @@ it("hangs Voltkit A's scarf ends behind the near arm in profile", () => {
   expect(fringed("left", "scarf")).toBe(false);
   expect(fringed("left", "body")).toBe(true);
   expect(fringed("down", "scarf")).toBe(true);
+});
+
+describe("the costumes' lights", () => {
+  const costumes = (["voltkit", "tidefin", "glacelle"] as const).flatMap((id) =>
+    (["a", "b"] as const).flatMap((direction) =>
+      ([false, true] as const).map((small) => ({ id, direction, small })),
+    ),
+  );
+  it.each(costumes)(
+    "$id $direction keeps a light that breathes and one that glints (in a fight: $small), and never blinks",
+    ({ id, direction, small }) => {
+      const look = { skin: `${id}-hon-viet`, stage: 1 };
+      previewTailored(look.skin, direction);
+      for (const dir of ["down", "left"] as const) {
+        const draw = creatureSvgRenderer(
+          id,
+          dir,
+          "normal",
+          look,
+          false,
+          "rest",
+          small,
+        );
+        const kinds = new Set(
+          creatureParts.flatMap((part) =>
+            [...draw(part, CANVAS).matchAll(/data-lume="(\w+)"/g)].map(
+              ([, kind]) => kind,
+            ),
+          ),
+        );
+        expect(kinds, `${id} ${dir}`).toContain("pulse");
+        expect(
+          kinds.has("twinkle") || kinds.has("chase"),
+          `${id} ${dir} glints`,
+        ).toBe(true);
+        expect(kinds, `${id} ${dir}`).not.toContain("blink");
+      }
+    },
+  );
 });
 
 describe("props in a fight", () => {

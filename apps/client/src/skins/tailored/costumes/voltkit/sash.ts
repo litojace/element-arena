@@ -2,8 +2,9 @@ import { line, type Pt } from "../../../../champion-redesign/kit";
 import { clothFill } from "../../fabric";
 import { drape } from "../../drape";
 import { fold } from "../../folds";
+import { lit } from "../../glow";
 import { type Kit, type TailorView } from "../../types";
-import { GOLD, SASH } from "./cloth";
+import { GOLD, GOLD_LIT, SASH } from "./cloth";
 
 /** A silk sash wound twice round the belly, knotted, its ends flying. */
 export const sash = (k: Kit, dir: TailorView["dir"]) => {
@@ -23,8 +24,9 @@ export const sash = (k: Kit, dir: TailorView["dir"]) => {
   );
   if (dir === "up") return band;
   const x = side ? 84 : 100;
+  /** One end; its gold fringe twinkles. */
   const end = (name: string, d: string, crease: readonly Pt[], tip: string) =>
-    line(tip, GOLD, 1.7) +
+    lit(line(tip, GOLD, 1.7), GOLD_LIT, "twinkle") +
     k.form(
       d,
       clothFill(k, name, SASH, [x - 8, 154, x + 10, 160]),

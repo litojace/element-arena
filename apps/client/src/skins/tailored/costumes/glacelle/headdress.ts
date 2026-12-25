@@ -2,7 +2,7 @@ import { line, smooth, type Pt } from "../../../../champion-redesign/kit";
 import { drape } from "../../drape";
 import { clothFill } from "../../fabric";
 import { fading, fold } from "../../folds";
-import { coin, pompom, SILVER, SILVER_DARK } from "../../props/silver";
+import { coinRow, pompom, SILVER, SILVER_DARK } from "../../props/silver";
 import type { Kit, Piece, TailoredLayers, TailorView } from "../../types";
 import { HEMP, STITCH, stitchedBand } from "./hemp";
 
@@ -16,7 +16,10 @@ const RED = ["#ff9a80", "#e8322a", "#8d1620"] as const,
   GREEN = ["#a4e0a0", "#3fa04f", "#1b5a34"] as const;
 /** A row of coins hung from the lower edge of a band. */
 const coins = (points: readonly Pt[], r: number) =>
-  points.map(([x, y]) => coin([x, y + r + 0.6], r)).join("");
+  coinRow(
+    points.map(([x, y]): Pt => [x, y + r + 0.6]),
+    r,
+  );
 const edgesOf = (side: boolean) => (side ? [60, 136] : [61, 139]);
 
 /** One turn of the strip: laid from its lower end on one side up across the brow. */
@@ -247,7 +250,7 @@ const stiffCap = (dir: TailorView["dir"]) => (k: Kit) => {
           true,
         ),
     ) +
-    beads.map(([x, y]) => coin([x, y], 2.5)).join("") +
+    coinRow(beads, 2.5) +
     coins(
       on.along(78, side ? -0.8 : -0.72, side ? 0.5 : 0.72, side ? 6 : 7),
       2.5,
