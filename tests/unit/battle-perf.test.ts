@@ -6,6 +6,7 @@ import {
   deviceModel,
   perfMode,
 } from "../../apps/client/src/battle-perf";
+import { shownObjects } from "../../apps/client/src/battle/shown-objects";
 import { battlePerfSchema } from "../../packages/shared/src/connection";
 
 function feed(
@@ -155,7 +156,7 @@ describe("the report's detail", () => {
         glow: heavy ? 1.2 : 0.1,
         soft: heavy ? 0.5 : 0.05,
         particles: heavy ? 300 : 20,
-        objects: heavy ? 400 : 150,
+        shown: heavy ? 400 : 150,
         phase: i < 500 ? 1 : 2,
         attacks: heavy ? "nightfall,pounce" : "",
       });
@@ -165,7 +166,8 @@ describe("the report's detail", () => {
     expect(d.glowSlow).toBe(1.2);
     expect(d.particlesP50).toBe(20);
     expect(d.particlesSlow).toBe(300);
-    expect(d.objectsSlow).toBe(400);
+    expect(d.shownP50).toBe(150);
+    expect(d.shownSlow).toBe(400);
     expect(d.attacksSlow).toEqual(
       expect.arrayContaining(["nightfall", "pounce"]),
     );
@@ -208,7 +210,7 @@ describe("the report's detail", () => {
         glow: 0.3,
         soft: 0.1,
         particles: 40,
-        objects: 180,
+        shown: 180,
         phase: 1 + (i > 600 ? 1 : 0),
         attacks: "nightfall",
       });
@@ -226,6 +228,24 @@ describe("the report's detail", () => {
     };
     const parsed = battlePerfSchema.safeParse(report);
     expect(parsed.error?.issues ?? []).toEqual([]);
+    // Apps 1.0 and 1.1 send the whole list's length instead.
+    const { shownP50, shownSlow, ...older } = report;
+    expect([shownP50, shownSlow]).toEqual([180, 180]);
+    expect(
+      battlePerfSchema.safeParse({
+        ...older,
+        objectsP50: 375,
+        objectsSlow: 398,
+      }).success,
+    ).toBe(true);
+  });
+
+  it("counts only the objects that show, however many wait hidden", () => {
+    const camera = {} as Phaser.Cameras.Scene2D.Camera;
+    const object = (shows: boolean) => ({ willRender: () => shows });
+    const showing = [object(true), object(true), object(true)];
+    const pool = Array.from({ length: 200 }, () => object(false));
+    expect(shownObjects([...showing, ...pool], camera)).toBe(3);
   });
 });
 

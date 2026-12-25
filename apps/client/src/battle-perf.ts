@@ -66,8 +66,8 @@ export interface FrameSample {
   glow?: number;
   soft?: number;
   particles?: number;
-  /** Objects on the battle scene's display list. */
-  objects?: number;
+  /** Objects of the battle scene that show (battle/shown-objects.ts). */
+  shown?: number;
   /** The raid boss's phase (1, 2, ...); none outside raids. */
   phase?: number;
   /** The boss attacks being warned of, as one key ("nightfall,pounce"). */
@@ -94,7 +94,7 @@ export interface PerfDetail {
   sliceJank: number[];
   /**
    * The scene at the median frame and over the slowest 5% of frames:
-   * glow and soft cover (screens), particles, display-list objects.
+   * glow and soft cover (screens), particles, objects that show.
    */
   glowP50?: number;
   glowSlow?: number;
@@ -102,8 +102,8 @@ export interface PerfDetail {
   softSlow?: number;
   particlesP50?: number;
   particlesSlow?: number;
-  objectsP50?: number;
-  objectsSlow?: number;
+  shownP50?: number;
+  shownSlow?: number;
   /** Per raid boss phase: seconds, frames per second, stutter share. */
   phases?: { phase: number; seconds: number; fps: number; jank: number }[];
   /** The boss attacks most often warned of in the slowest 5% of frames. */
@@ -276,7 +276,7 @@ export class BattlePerfMeter {
     );
     if (slowWork !== undefined) out.workSlow = round(slowWork);
     const scene = (
-      key: "glow" | "soft" | "particles" | "objects",
+      key: "glow" | "soft" | "particles" | "shown",
       digits: number,
     ) => {
       const all = samples.flatMap((s) =>
@@ -297,15 +297,15 @@ export class BattlePerfMeter {
     const glow = scene("glow", 2),
       soft = scene("soft", 2),
       particles = scene("particles", 0),
-      objects = scene("objects", 0);
+      shown = scene("shown", 0);
     if (glow.p50 !== undefined) out.glowP50 = glow.p50;
     if (glow.slow !== undefined) out.glowSlow = glow.slow;
     if (soft.p50 !== undefined) out.softP50 = soft.p50;
     if (soft.slow !== undefined) out.softSlow = soft.slow;
     if (particles.p50 !== undefined) out.particlesP50 = particles.p50;
     if (particles.slow !== undefined) out.particlesSlow = particles.slow;
-    if (objects.p50 !== undefined) out.objectsP50 = objects.p50;
-    if (objects.slow !== undefined) out.objectsSlow = objects.slow;
+    if (shown.p50 !== undefined) out.shownP50 = shown.p50;
+    if (shown.slow !== undefined) out.shownSlow = shown.slow;
     // Raid boss phases.
     const byPhase = new Map<number, number[]>();
     samples.forEach((s, i) => {

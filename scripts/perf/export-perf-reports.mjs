@@ -121,6 +121,8 @@ export const KEEP = {
     "softSlow",
     "particlesP50",
     "particlesSlow",
+    "shownP50",
+    "shownSlow",
     "objectsP50",
     "objectsSlow",
     "phases",

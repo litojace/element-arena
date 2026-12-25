@@ -489,9 +489,10 @@ what was on screen. Each report now also carries:
   rendering, in ms). Long frames with short work mean the graphics chip or
   heat set the pace; long work means our code.
 - `glowP50`/`glowSlow`, `softP50`/`softSlow`, `particlesP50`/`particlesSlow`
-  and `objectsP50`/`objectsSlow`: the effects engine's cover and particles
-  and the scene's display-list size at the median frame and over the
-  slowest 5% of frames.
+  and `shownP50`/`shownSlow`: the effects engine's cover and particles and
+  the scene's objects that show, at the median frame and over the slowest 5%
+  of frames. Apps 1.0 and 1.1 and older pages send `objectsP50`/`objectsSlow`
+  instead: the whole list, hidden pictures too, so not a cost (last section).
 - In raids, `phases` (seconds, frame rate and stutter per boss phase) and
   `attacksSlow`, the boss attacks most often being warned of in the slowest
   frames.
@@ -2884,16 +2885,29 @@ fighter wears Borealis, Goldmend and a Comet King Quillpup. One run a case.
 What the phone's own reports add (`arena_perf_reports`): in the slow frames
 our work was no longer than in the others, and on 21 Dec it held 83 fps at
 High where on 24 Dec it could not hold 60 at Low, which fills far fewer
-pixels. So the graphics side was slower whatever was drawn. That fits a hot
-phone or a power saver; **neither is proven**, as a report says nothing of
-either. A cool phone, off the charger, straight into a duel would tell.
+pixels. So the graphics side was slower whatever was drawn. The phone was
+already hot from the Plaza when these three began, which fits. That heat is
+the whole of it is **not proven**: a match on the phone when cool would tell.
+
+What it looked like in the rows, all on Auto: 58.8 fps in the first 15 s
+(duel, Low), about 54 once Auto had climbed to Medium; 53 → 48 in the next
+duel, which ended at Low; 51 → 41 within a minute in a 2v2 at Low, and flat
+from there. The second duel's `start` says Low too, but it repeats the first
+one's (a rematch keeps the scene, #1584): Auto had just climbed, and the 2v2
+after it began at a Low it had `measured`. So Auto most likely stepped down
+during that duel, and the pace did not come back.
+
+Compare Chrome with Chrome and the app with the app: every match on this
+class of phone from 21 Dec, 3:30 AM PT, to 23 Dec was in the Android app, the ones
+before and after in Chrome.
 
 Not measured: a real phone's graphics chip, its browser's version, and the
 frames near hits (section 33).
 
 **`objectsP50` in a report is not a cost.** It counts the scene's whole list,
 hidden pooled pictures too, and grows from match to match: 87 to 203 over
-five matches on 21 Dec, at the same pace.
+five matches on 21 Dec, at the same pace. Newer builds send `shownP50`, only
+what shows (`battle/shown-objects.ts`).
 
 **The budget:** `tests/visual/low-frame-budget.spec.ts` holds four dressed
 fighters at Low, 2v2 and free-for-all, to 110 draws and 1.95 megapixels
