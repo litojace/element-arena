@@ -247,7 +247,9 @@ function furrow(
   alpha: number,
   settled: number,
 ) {
-  if (long < 8 || alpha <= 0.01) return;
+  // It comes in as it grows, not whole under a foot.
+  alpha *= smoothstep(12, 48, long);
+  if (alpha <= 0.01) return;
   const cos = Math.cos(angle),
     sin = Math.sin(angle),
     step = 18,
@@ -326,10 +328,13 @@ export function landslideRuns(
     back = { angle: angle + Math.PI, spread: 0.9 };
   fx.ultimate(color, 800);
   fx.shake(240, 0.006);
-  rocks(fx, x, y + FEET, 12, [100, 280], [160, 420], {
-    ...back,
-    size: [2.5, 6],
-  });
+  // From all across its start: from one point their shades would lie on one
+  // another, a black spot.
+  for (const o of [-24, -8, 8, 24])
+    rocks(fx, x - sin * o, y + FEET + cos * o * SQ, 3, [100, 280], [160, 420], {
+      ...back,
+      size: [2.5, 6],
+    });
   dust(fx, x, y + FEET, 5, [90, 230], { ...back, size: [11, 19] });
   let brokeAt: number | undefined;
   shot(lasts * 1000, (k) => {

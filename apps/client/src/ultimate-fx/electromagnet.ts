@@ -317,6 +317,8 @@ function drawBits(
   sunk: number,
   m: Moment<Zone>,
 ) {
+  // Those already on their way as it begins come up out of nothing too.
+  const begun = Math.min(1, m.age / 0.08);
   for (const b of bitsOf(z, fx.lavish ? 6 : 3)) {
     const k = (m.age - b.lands) / FLIGHT + 1,
       home = spot(at, sunk, b.u, b.off);
@@ -353,13 +355,13 @@ function drawBits(
       },
       p = { x: ground.x, y: ground.y + (home.y - at.y) * leap };
     fx.floorSolid
-      .fillStyle(INK, 0.28 * Math.min(1, k * 6))
+      .fillStyle(INK, 0.28 * Math.min(begun, k * 6))
       .fillEllipse(ground.x + 2, ground.y + 5, b.size * 2.4, b.size * 1.1);
     scrap(
       leap > 0 ? g : fx.floorSolid,
       p,
       b.kind,
-      b.size * Math.min(1, k * 6),
+      b.size * Math.min(begun, k * 6),
       b.turn + k * 7,
     );
   }

@@ -327,8 +327,9 @@ export function whiteoutWindup(
   now: number,
 ) {
   const fx = fxFor(g.scene),
-    at = landingOf(a, x, y, angle, aimX, aimY);
-  edge(fx, at, a.radius, color, 1);
+    at = landingOf(a, x, y, angle, aimX, aimY),
+    begun = Math.min(1, k * 8);
+  edge(fx, at, a.radius, color, begun);
   driven(fx, at, a.radius, 5, fx.reduced ? 0 : now, 0.7 * k, 12);
   // Glacelle breathes the cold in: flakes drawn to her from all round.
   if (fx.reduced) return;
@@ -336,11 +337,13 @@ export function whiteoutWindup(
     const in_ = (k * 1.6 + hash(i)) % 1,
       a0 = i * 2.4 + in_ * 1.6,
       d = 58 * (1 - in_) + 12,
-      p = { x: x + Math.cos(a0) * d, y: y - 20 + Math.sin(a0) * d * SQ };
+      p = { x: x + Math.cos(a0) * d, y: y - 20 + Math.sin(a0) * d * SQ },
+      // Clearer as it nears, and gone as it is breathed in.
+      shown = begun * in_ * Math.min(1, (1 - in_) * 6);
     fx.solid
-      .fillStyle(DEEP, 0.4 * in_)
+      .fillStyle(DEEP, 0.4 * shown)
       .fillCircle(p.x, p.y, 3.6)
-      .fillStyle(WHITE, in_)
+      .fillStyle(WHITE, shown)
       .fillCircle(p.x, p.y, 2.6);
   }
 }

@@ -101,8 +101,10 @@ function crackRound(
     show = Math.ceil(n * Math.min(1, k));
   for (const way of [1, -1]) {
     const pts = Array.from({ length: show + 1 }, (_, i) => {
-      const a = BACK + way * (i / n) * Math.PI;
-      return onRing(x, y, r * (0.985 - 0.045 * hash(i * 1.7 + way)), a);
+      const a = BACK + way * (i / n) * Math.PI,
+        // Its two halves begin in one place and meet in one.
+        jag = hash(i * 1.7 + (i % n ? way : 0));
+      return onRing(x, y, r * (0.985 - 0.045 * jag), a);
     });
     if (pts.length < 2) continue;
     fx.floorSolid.lineStyle(9, INK, 0.75 * alpha).strokePoints(pts, false);
@@ -140,9 +142,10 @@ function windup(
   k: number,
 ) {
   const fx = fxFor(g.scene),
-    z = { x, y, color };
-  ringEdge(fx, z, a.radius, 0.07 + 0.1 * k, 0.5 + 0.5 * k);
-  crackRound(fx, x, y, a.radius, color, ease(k), 1);
+    z = { x, y, color },
+    begun = Math.min(1, k * 8);
+  ringEdge(fx, z, a.radius, 0.07 + 0.1 * k, (0.5 + 0.5 * k) * begun);
+  crackRound(fx, x, y, a.radius, color, ease(k), begun);
   // Buds push up through the crack behind the light.
   for (const p of RING) {
     const up = smoothstep(p.way * 0.6, p.way * 0.6 + 0.4, k) * 0.2;
@@ -154,7 +157,14 @@ function windup(
 
 /** One cluster with its shade on the floor. */
 function grow(fx: Fx, s: Standing, alpha: number) {
-  footShade(fx, s.x + 3, s.y + 2, s.wide * 3.4, alpha);
+  // No shade before there is something to cast it.
+  footShade(
+    fx,
+    s.x + 3,
+    s.y + 2,
+    s.wide * 3.4,
+    alpha * Math.min(1, s.high / 10),
+  );
   const g = fx.stand(s.y);
   if (!fx.lavish) return stretched(g, s, alpha);
   cluster(g, s, s, s.wide, s.high, s.lean, alpha);

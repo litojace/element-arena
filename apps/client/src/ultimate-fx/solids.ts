@@ -164,6 +164,31 @@ export function floorArc(
   );
 }
 
+/**
+ * A broad see-through band on the floor from one angle to the other, whole: a
+ * line that wide shows a seam at each of its bends.
+ */
+export function floorBand(
+  g: G,
+  at: Pt,
+  r: number,
+  [a0, a1]: readonly [number, number],
+  width: number,
+  color: number,
+  alpha: number,
+) {
+  if (alpha <= 0 || a1 - a0 < 0.01) return;
+  const n = Math.max(2, Math.ceil(((a1 - a0) * r) / 16)),
+    side = (d: number) =>
+      Array.from({ length: n + 1 }, (_, i) =>
+        onRing(at.x, at.y, d, a0 + ((a1 - a0) * i) / n),
+      );
+  g.fillStyle(color, alpha).fillPoints(
+    [...side(r + width / 2), ...side(r - width / 2).reverse()],
+    true,
+  );
+}
+
 /** Where a leap or a throw comes down: toward the aim, up to its range. */
 export const landingOf = (
   a: Ability,

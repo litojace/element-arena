@@ -9,6 +9,7 @@ import { hold, type Moment } from "./held";
 import {
   SQ,
   floorArc,
+  floorBand,
   floorRing,
   landingOf,
   leaf,
@@ -106,14 +107,15 @@ function plan(
   r: number,
   color: number,
   k: number,
+  shown = 1,
 ) {
   fx.floorSolid
-    .fillStyle(color, 0.1 + 0.14 * k)
+    .fillStyle(color, (0.1 + 0.14 * k) * shown)
     .fillEllipse(x, y, r * 2, r * 2 * SQ);
-  grooves(fx, x, y, r, color, k, 1);
+  grooves(fx, x, y, r, color, k, shown);
   // The edge of what it hits, whole from the first moment.
-  floorRing(fx.floorSolid, { x, y }, r - THICK / 2, THICK, INK, 0.7);
-  floorRing(fx.floorSolid, { x, y }, r, 3, color, 0.95);
+  floorRing(fx.floorSolid, { x, y }, r - THICK / 2, THICK, INK, 0.7 * shown);
+  floorRing(fx.floorSolid, { x, y }, r, 3, color, 0.95 * shown);
 }
 /** The grooves of the inner walls, cut as far as `k` (0 to 1) says. */
 function grooves(
@@ -140,6 +142,8 @@ function grooves(
       const p = onRing(x, y, r * ring.inner, a),
         far = ring.inner + (ring.r - ring.inner) * Math.min(1, k * 1.6),
         q = onRing(x, y, r * far - THICK, a);
+      // It only ever grows outward.
+      if (r * far - THICK <= r * ring.inner) continue;
       fx.floorSolid
         .lineStyle(THICK, deep, 0.75 * alpha)
         .lineBetween(p.x, p.y, q.x, q.y);
@@ -276,13 +280,11 @@ function maze(
     pieces.push(...ringPieces(ring, x, y, r, ring.way * turn, step, high));
     // The shade along its foot, to the lower right.
     for (const [a0, a1] of stretches(ring))
-      floorArc(
+      floorBand(
         fx.floorSolid,
-        x + 3,
-        y + 3,
+        { x: x + 3, y: y + 3 },
         r * ring.r - THICK / 2,
-        a0 + ring.way * turn,
-        a1 + ring.way * turn,
+        [a0 + ring.way * turn, a1 + ring.way * turn],
         THICK + 7,
         INK,
         0.3 * (1 - down) * Math.min(1, age / 0.07),
@@ -396,7 +398,7 @@ export function mazeWindup(
 ) {
   const fx = fxFor(g.scene),
     { x: tx, y: ty } = landingOf(a, x, y, angle, aimX, aimY);
-  plan(fx, tx, ty, a.radius, color, 0.25 * k);
+  plan(fx, tx, ty, a.radius, color, 0.25 * k, Math.min(1, k * 8));
   greatEye(fx, tx, eyeAt(g, ty), color, 0.04, 0, smoothstep(0, 0.7, k));
 }
 

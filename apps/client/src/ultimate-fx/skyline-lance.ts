@@ -57,7 +57,7 @@ interface Pose {
   /** Its width against its plain one. */
   size: number;
   alpha: number;
-  /** 0 to 1: put together from the tail forward. */
+  /** 0 to 1: put together from the hand out. */
   made: number;
   /** 0 to 1: its feathers let go. */
   loose: number;
@@ -76,20 +76,22 @@ function lance(g: G, p: Pose, color: number) {
     }),
     // Which side across is turned to the light.
     lit = n.x + n.y < 0 ? 1 : -1,
-    from = LONG - (LONG - POINT) * clamp01(p.made / 0.45),
+    // Out of the hand both ways: to the feathers first, then to the point.
+    tail = AHEAD + (LONG - AHEAD) * clamp01(p.made / 0.2),
+    from = AHEAD - (AHEAD - POINT) * clamp01(p.made / 0.45),
     fade = p.alpha * (1 - p.loose);
   // The shaft, from its tail to the collar.
   if (fade > 0) {
     // Its ink goes round its two ends as well.
     const bar = (o0: number, o1: number, c: number, inset: number) =>
-      LONG - from > inset * 2 &&
+      tail - from > inset * 2 &&
       g
         .fillStyle(c, fade)
         .fillPoints([
           at(from + inset, o0),
           at(from + inset, o1),
-          at(LONG - inset, o1),
-          at(LONG - inset, o0),
+          at(tail - inset, o1),
+          at(tail - inset, o0),
         ]);
     bar(-4.6, 4.6, INK, 0);
     bar(-3, 3, color, 1.6);
