@@ -2,6 +2,7 @@ import type Phaser from "phaser";
 import type { Ability, Zone } from "@arena/shared";
 import { BandShape } from "../graphics-list/band-shape";
 import { SmoothLine } from "../graphics-list/smooth-line";
+import { smoothstep } from "../animation/fade-curves";
 import { fxFor, type Fx } from "../fx-engine";
 import {
   TAU,
@@ -172,7 +173,7 @@ function lantern(
   for (const side of [-1, 1]) {
     const curl = [0, 0.35, 0.7, 1].map((k) => ({
       x: x + side * (3 + 17 * k) * size,
-      y: y - h - (6 + 17 * Math.sin(k * 2.2)) * size,
+      y: y - h - (1 + 23 * Math.sin(k * 2.2)) * size,
     }));
     g.lineStyle(3.6 * size, INK, alpha).strokePoints(curl);
     g.lineStyle(1.5 * size, GOLD, alpha).strokePoints(curl);
@@ -239,6 +240,8 @@ function lantern(
   }
 }
 
+/** How lit the floor it will pull from is, fully wound up. */
+const WOUND = 0.18;
 /** Charging: where it will hang, and all the floor it will pull from. */
 function windup(
   g: G,
@@ -257,7 +260,7 @@ function windup(
     look = wingLook(color);
   fx.glow(x, y - 30, 20 + k * 26, SUN, 0.3 + k * 0.4);
   fx.floorSolid
-    .fillStyle(color, 0.08 + k * 0.1)
+    .fillStyle(color, 0.08 + k * (WOUND - 0.08))
     .fillEllipse(spot.x, spot.y, a.radius * 2, a.radius * 2 * SQ);
   pullEdge(fx, spot.x, spot.y, a.radius, color, now / 1400, 0.4 + 0.5 * k);
   // The lantern gathers over it, its wings still shut.
@@ -318,53 +321,99 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
  */
 const burstOf = (z: Zone) =>
   ((z.ability.explosion ?? 160) * z.radius) / z.ability.radius;
-/** How wide each hanging flare will burst: the burst's event says no size. */
-const hanging = new WeakMap<
-  Phaser.Scene,
-  { x: number; y: number; burst: number }[]
->();
+/** A flare hanging in the air, as it was last drawn. */
+interface Hung {
+  id: number;
+  x: number;
+  y: number;
+  /** The floor it pulls from, and the floor it will burst over. */
+  radius: number;
+  burst: number;
+  color: number;
+  /** 0 to 1 of its time, and the clock it moves by (ms). */
+  k: number;
+  tick: number;
+  /** When it was first seen here (the engine's time, ms). */
+  since: number;
+}
+/** What hangs in each scene: a burst's event says neither its size nor what
+ * hung there. */
+const hanging = new WeakMap<Phaser.Scene, Hung[]>();
 /** The zone's place is rounded on its way here, and the event's apart. */
 const SAME_SPOT = 6;
-function noteBurst(scene: Phaser.Scene, z: Zone, burst: number) {
-  const others = (hanging.get(scene) ?? []).filter(
-    (f) => Math.hypot(f.x - z.x, f.y - z.y) > SAME_SPOT,
-  );
-  hanging.set(scene, [...others, { x: z.x, y: z.y, burst }].slice(-8));
+const hungAt = (scene: Phaser.Scene, x: number, y: number) =>
+  hanging.get(scene)?.find((f) => Math.hypot(f.x - x, f.y - y) <= SAME_SPOT);
+/** The flare of this zone as it hangs now, kept for its burst. */
+function hang(scene: Phaser.Scene, z: Zone, k: number, now: number): Hung {
+  const fx = fxFor(scene),
+    before = hungAt(scene, z.x, z.y),
+    hung = {
+      id: z.id,
+      x: z.x,
+      y: z.y,
+      radius: z.radius,
+      burst: burstOf(z),
+      color: z.color,
+      k,
+      tick: fx.reduced ? 0 : now,
+      since: before?.id === z.id ? before.since : fx.time,
+    },
+    others = (hanging.get(scene) ?? []).filter((f) => f !== before);
+  hanging.set(scene, [...others, hung].slice(-8));
+  return hung;
 }
-const burstAt = (scene: Phaser.Scene, a: Ability, x: number, y: number) =>
-  hanging.get(scene)?.find((f) => Math.hypot(f.x - x, f.y - y) <= SAME_SPOT)
-    ?.burst ??
-  a.explosion ??
-  160;
 
 /** The lure: the lantern hangs, fills with light and opens its wings. */
 function lure(g: G, z: Zone, progress: number, now: number) {
   const fx = fxFor(g.scene),
-    k = lifeOf(z, progress),
-    burst = burstOf(z),
-    look = wingLook(z.color),
-    tick = fx.reduced ? 0 : now;
-  noteBurst(g.scene, z, burst);
+    hung = hang(g.scene, z, lifeOf(z, progress), now),
+    seen = (fx.time - hung.since) / 1000,
+    come = fx.reduced ? 1 : smoothstep(-0.02, COMES, seen);
+  // Where it will burst is told at once; where it pulls from never goes.
+  lureFloor(fx, hung, come, smoothstep(-0.05, TOLD, seen), 1);
+  hungLantern(fx, hung, come, 1);
+}
+/** Seconds: what the wind-up didn't show comes with a fade, and all of it
+ * goes with one as the wings of the burst open. */
+const COMES = 0.2,
+  TOLD = 0.1,
+  GOES = 0.16;
+
+/**
+ * The floor it pulls from (its edge `pulls` strong, 0 to 1) and the floor it
+ * will hit (`told`), with the light that curls in over them (`shown`).
+ */
+function lureFloor(
+  fx: Fx,
+  hung: Hung,
+  shown: number,
+  told: number,
+  pulls: number,
+) {
+  const { x, y, burst, radius, color, k, tick } = hung;
   fx.essential(() => {
+    // What the wind-up lit makes way for the light.
     fx.floorSolid
-      .fillStyle(GOLD, 0.1 + k * 0.16)
-      .fillEllipse(z.x, z.y, burst * 2, burst * 2 * SQ);
-    pullEdge(fx, z.x, z.y, z.radius, z.color, tick / 1400, 0.85);
+      .fillStyle(color, WOUND * (1 - shown) * pulls)
+      .fillEllipse(x, y, radius * 2, radius * 2 * SQ)
+      .fillStyle(GOLD, (0.1 + k * 0.16) * told)
+      .fillEllipse(x, y, burst * 2, burst * 2 * SQ);
+    pullEdge(fx, x, y, radius, color, tick / 1400, 0.85 * pulls);
     floorEdge(
       fx,
-      z.x,
-      z.y,
+      x,
+      y,
       burst,
       { width: 3 + k * 2.5, color: GOLD, ink: INK },
-      0.65 + k * 0.35,
+      (0.65 + k * 0.35) * told,
     );
     // Wing-scales closing on the burst's edge: they touch it as it goes.
     for (let i = 0; i < 12; i++) {
       const a = (i * TAU) / 12,
         d = burst * (1.24 - k * 0.22),
         p = (da: number, dd: number) => ({
-          x: z.x + Math.cos(a + da) * (d + dd),
-          y: z.y + Math.sin(a + da) * (d + dd) * SQ,
+          x: x + Math.cos(a + da) * (d + dd),
+          y: y + Math.sin(a + da) * (d + dd) * SQ,
         }),
         scale = [
           p(0, -12),
@@ -375,45 +424,64 @@ function lure(g: G, z: Zone, progress: number, now: number) {
           p(-0.04, 5),
           p(-0.034, -3),
         ];
-      line.through(scale).fill(fx.floorSolid.fillStyle(INK, 0.7), 3.4, true);
-      fx.floorSolid.fillStyle(SUN, 0.6 + k * 0.4).fillPoints(scale, true);
+      line
+        .through(scale)
+        .fill(fx.floorSolid.fillStyle(INK, 0.7 * told), 3.4, true);
+      fx.floorSolid
+        .fillStyle(SUN, (0.6 + k * 0.4) * told)
+        .fillPoints(scale, true);
     }
   });
-  lightBands(fx, z.x, z.y, z.radius, z.color, tick / 900, 0.6 + 0.4 * k);
-  // Its light on the floor, and falling from it.
-  fx.glow(z.x, z.y, burst * 0.55, GOLD, 0.16 + k * 0.2, true);
-  const sway = Math.sin(tick / 420) * 3,
-    y = hangAt(g.scene, z.y) + Math.sin(tick / 300) * 3,
-    size = 0.8 + 0.3 * k + 0.04 * k * Math.sin(tick / 90),
-    flap = 0.5 + 0.4 * k + 0.09 * Math.sin(tick / 150);
+  lightBands(fx, x, y, radius, color, tick / 900, (0.6 + 0.4 * k) * shown);
+  // Its light on the floor.
+  fx.glow(x, y, burst * 0.55, GOLD, (0.16 + k * 0.2) * shown, true);
+}
+
+/**
+ * The lantern over it, its light falling and the moths that fly to it:
+ * `come` 0 to 1 since the wind-up, `stays` 1 to 0 as the burst opens it.
+ */
+function hungLantern(fx: Fx, hung: Hung, come: number, stays: number) {
+  const { x, y: floor, id, burst, radius, k, tick } = hung,
+    look = wingLook(hung.color),
+    sway = Math.sin(tick / 420) * 3,
+    y = hangAt(fx.scene, floor) + Math.sin(tick / 300) * 3,
+    // It swells as its light gets out.
+    size =
+      (0.8 + 0.3 * k + 0.04 * k * Math.sin(tick / 90)) *
+      (1 + 0.35 * (1 - stays)),
+    // From as far as the wind-up had them open.
+    flap = 0.26 + (0.24 + 0.4 * k + 0.09 * Math.sin(tick / 150)) * come;
   // The cone of its light, round where it meets the floor.
   const cone = Array.from({ length: 13 }, (_, i) => {
     const a = (i / 12) * Math.PI;
     return {
-      x: z.x + Math.cos(a) * burst * 0.36,
-      y: z.y + Math.sin(a) * burst * 0.36 * SQ,
+      x: x + Math.cos(a) * burst * 0.36,
+      y: floor + Math.sin(a) * burst * 0.36 * SQ,
     };
   });
   fx.floor
-    .fillStyle(SUN, 0.06 + k * 0.05)
-    .fillPoints([{ x: z.x + sway, y }, ...cone], true);
+    .fillStyle(SUN, (0.06 + k * 0.05) * come * stays)
+    .fillPoints([{ x: x + sway, y }, ...cone], true);
   const moths = fx.lavish ? 7 : 3;
   for (let i = 0; i < moths; i++) {
-    const t = (((tick / 1500 + hash(i * 3 + z.id)) % 1) + 1) % 1,
-      a = hash(i * 7 + z.id) * TAU + t * 1.9,
-      d = z.radius * 0.95 * (1 - t);
+    const t = (((tick / 1500 + hash(i * 3 + id)) % 1) + 1) % 1,
+      a = hash(i * 7 + id) * TAU + t * 1.9,
+      d = radius * 0.95 * (1 - t);
     smallMoth(
       fx,
-      z.x + Math.cos(a) * d,
-      z.y + Math.sin(a) * d * SQ,
-      18 + (z.y - y - 24) * t * t,
+      x + Math.cos(a) * d,
+      floor + Math.sin(a) * d * SQ,
+      18 + (floor - y - 24) * t * t,
       Math.sin(tick / 55 + i * 2),
       look,
-      Math.min(1, t * 6, (1 - t) * 6),
+      Math.min(1, t * 6, (1 - t) * 6) * come * stays,
     );
   }
-  fx.essential(() => fx.glow(z.x + sway, y, 46 + k * 30, GOLD, 0.35 + k * 0.3));
-  lantern(fx, z.x + sway, y, size, flap, k, look, 1);
+  fx.essential(() =>
+    fx.glow(x + sway, y, 46 + k * 30, GOLD, (0.35 + k * 0.3) * come * stays),
+  );
+  lantern(fx, x + sway, y, size, flap, 0.1 + (k - 0.1) * come, look, stays);
 }
 
 /** The burst: wings of light open over the floor it hits, to its edge. */
@@ -426,7 +494,8 @@ function burstOpen(
   shot: Shot,
 ) {
   const fx = fxFor(scene),
-    r = burstAt(scene, a, x, y),
+    hung = hungAt(scene, x, y),
+    r = hung?.burst ?? a.explosion ?? 160,
     look = wingLook(color),
     top = hangAt(scene, y);
   fx.burst({
@@ -443,7 +512,13 @@ function burstOpen(
     drag: 1.6,
   });
   fx.shake(200, 0.005);
-  shot(fx.reduced ? 260 : 620, (k) => {
+  const lasts = fx.reduced ? 260 : 620;
+  shot(lasts, (k) => {
+    const stays = 1 - smoothstep(0, GOES, (k * lasts) / 1000);
+    if (hung && stays > 0) {
+      lureFloor(fx, hung, stays, stays, stays);
+      hungLantern(fx, hung, 1, stays);
+    }
     const out = ease(Math.min(1, k * 4.5)),
       gone = Math.min(1, (1 - k) * 2.2);
     fx.glow(x, y - 30, 56, WHITE, 0.6 * Math.max(0, 1 - k / 0.16));
@@ -469,9 +544,10 @@ function burstOpen(
         x: px + Math.cos(spin + q) * s,
         y: py + Math.sin(spin + q) * s * 0.7,
       }));
-      fx.solid.lineStyle(2.6, INK, gone).strokePoints(scrap, true);
+      const torn = gone * (1 - 0.8 * stays);
+      fx.solid.lineStyle(2.6, INK, torn).strokePoints(scrap, true);
       fx.solid
-        .fillStyle(i % 2 ? PAPER.mid : PAPER.lit, gone)
+        .fillStyle(i % 2 ? PAPER.mid : PAPER.lit, torn)
         .fillPoints(scrap, true);
     }
   });
