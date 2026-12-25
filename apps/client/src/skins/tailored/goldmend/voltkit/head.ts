@@ -88,7 +88,8 @@ const embroidered = (k: Kit, stage: number) =>
     ? cloud("translate(100 100) scale(1.5)")
     : (stage === 2
         ? ""
-        : [0, 45, 90, 135, 180, 225, 270, 315]
+        : // Over the clouds only: under them is the collar.
+          [-90, -45, 0, 45, 90]
             .map((a, i) =>
               goldBolt(
                 k,

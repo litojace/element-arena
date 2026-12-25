@@ -10,12 +10,18 @@ import { pleatedRobe, silkPanel } from "../../vestment/robe";
 import { stone } from "../../vestment/stone";
 import { cloud, IVORY, STORM_SILK, WARE } from "./ware";
 
+/** The cloud on its panel, clear of the mantle, which hangs lower each stage. */
+const CREST = [
+  "translate(0 4.5) scale(.78)",
+  "translate(0 8) scale(.6)",
+  "translate(0 8) scale(.56)",
+];
 /** Its pleated robe, a panel of storm silk down it. */
 export const robe =
-  ({ dir }: TailorView) =>
+  ({ dir, stage }: TailorView) =>
   (k: Kit) =>
     pleatedRobe(k, dir, IVORY, WARE.glaze) +
-    silkPanel(k, dir, STORM_SILK, cloud("", "#d9f6ff"));
+    silkPanel(k, dir, STORM_SILK, cloud(CREST[stage - 1]!, "#d9f6ff"));
 
 /** The collar, its stone on the chest. */
 export const collar =
