@@ -94,7 +94,8 @@ if (SHOTS.includes("wearers"))
       test(`${id} on ${wearer}`, async ({ browser }) => {
         const [champion, skin] = wearer.split(":");
         const page = await openMatch(browser);
-        const ways = ["front", "left", "back"] as const;
+        // The first fighter turns to its own aim: only from the side is that right.
+        const ways = ["left", "front", "back"] as const;
         await seat(
           page,
           ways.map((facing, i) => ({

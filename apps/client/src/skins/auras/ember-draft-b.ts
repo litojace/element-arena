@@ -35,7 +35,7 @@ const BRICK = {
     plain: 0xcf7550,
   },
   IRON = { ink: 0x1b1822, shade: 0x35313f, base: 0x57525f, lit: 0x9a94a2 },
-  COAL = { bed: 0xffb52e, hot: 0xffdc6a, dark: 0x3b2226, lit: 0xff9226 },
+  COAL = { bed: 0xffb52e, hot: 0xffdc6a, dark: 0x4a2a2a, lit: 0xff9226 },
   STICK = { ink: 0x4a2a14, base: 0xb5793f },
   MALLOW = { ink: 0x7a4a2c, base: 0xfff6e6, toast: 0xe9ab62, shade: 0xe8cfb4 },
   CORN = {
@@ -49,10 +49,14 @@ const BRICK = {
 const deg = (d: number) => (d / 180) * Math.PI;
 /** The wall's outer and inner face, how high it stands, and the coals'. */
 const OUT = 60,
-  IN = 43,
+  IN = 40,
   HIGH = 9,
-  BED = 9;
+  BED = 11;
 const hash = (n: number) => Math.abs(Math.sin(n * 91.7 + 3.1) * 4711.3) % 1;
+
+/** How high the coals are heaped, `r` out. */
+const TOP = 51,
+  heap = (r: number) => HIGH + (BED + 1 - HIGH) * (1 - Math.abs(r - TOP) / 10);
 
 const shades = still((g, s) => {
   const ring = (r: number) =>
@@ -149,17 +153,18 @@ function wall(g: G, s: AuraStage, half: (typeof HALVES)[number]) {
         strip(g, at(h1), at(h1 - 0.9), lerpColor(paint, 0xffd9ae, 0.45));
     }
   // The bed of coals, then the lumps on it.
-  if (!few) band([OUT - 1.8, BED], [IN + 1.8, BED], COAL.dark);
-  band([OUT - 3, BED + 0.6], [IN + 3, BED + 0.6], COAL.bed);
-  const M = few ? 11 : 34;
+  // Heaped: it rises from both hoops to its middle.
+  band([OUT - 0.5, HIGH - 0.5], [TOP, BED + 1], 0xffa22a);
+  band([TOP, BED + 1], [IN + 0.5, HIGH - 0.5], COAL.bed);
+  const M = few ? 13 : 52;
   const lumps = Array.from({ length: M }, (_, i) => ({
     a: half.from + ((i + 0.2 + 0.6 * hash(i + 7)) / M) * Math.PI * 1.03,
-    r: IN + 4.6 + (i % 3) * 3.5 + hash(i + 31) * 1.2,
-    size: (few ? 3 : 2.5) + 1.2 * hash(i + 12),
+    r: IN + 4 + ((i * 2) % 3) * 5.4 + hash(i + 31) * 1.4,
+    size: (few ? 3.2 : 3) + 1.3 * hash(i + 12),
     i,
   })).sort((p, q) => nearness(p.a) * p.r - nearness(q.a) * q.r);
   for (const { a, r, size, i } of lumps) {
-    const p = spot(s, a, r, BED + (i % 3 === 1 ? 2.6 : 1.4)),
+    const p = spot(s, a, r, heap(r) + 0.4),
       n = few ? 5 : 6,
       rock = (k: number, dy: number, color: number) =>
         shape(
@@ -176,23 +181,23 @@ function wall(g: G, s: AuraStage, half: (typeof HALVES)[number]) {
         );
     // Hot underneath, ash gray on top.
     if (!few) rock(1.2, 0.7, COAL.lit);
-    rock(0.94, -0.1, COAL.dark);
+    rock(few ? 0.94 : 0.8, -0.1, COAL.dark);
     if (!few) rock(0.5, -0.6, i % 2 ? 0x7c4a40 : 0x5d3a3c);
   }
   // Iron bars across it.
   const BARS = few ? 3 : 7;
   for (let i = 0; i < BARS; i++) {
     const a = half.from + ((i + 0.5) / BARS) * Math.PI * 1.02,
-      p = spot(s, a, OUT - 1.4, HIGH + 1.4),
-      q = spot(s, a, IN + 2.4, HIGH + 1.4);
+      p = spot(s, a, OUT - 1.4, HIGH + 4),
+      q = spot(s, a, IN + 2.4, HIGH + 4);
     bar(g, p, q, [1.25, 1.25], IRON.ink);
     if (!few) bar(g, p, q, [0.55, 0.55], IRON.base);
   }
   // The two iron hoops it is bound with.
   for (const r of half.near ? [IN, OUT] : [OUT, IN]) {
-    const wide = 1.9,
+    const wide = 1.3,
       [r0, r1] = r === OUT ? [OUT - wide, OUT + 0.6] : [IN - 0.6, IN + wide];
-    strip(g, arc(r1, HIGH, 1.1), arc(r0, HIGH, -1.1), IRON.ink);
+    strip(g, arc(r1, HIGH, 0.8), arc(r0, HIGH, -0.5), IRON.ink);
     band([r1, HIGH + 0.2], [r0, HIGH + 0.2], IRON.base);
     if (!few || r === OUT)
       band(
@@ -366,14 +371,37 @@ export function drawEmberDraftB(s: AuraStage) {
     const g = nearness(a) > 0 ? s.front : s.back,
       ring = (r: number) =>
         line(
-          (b) => spot(s, b, r, BED + 1.6),
+          (b) => spot(s, b, r, heap(r) + 0.6),
           a - Math.PI / CELLS,
           a + Math.PI / CELLS,
           1,
         );
-    strip(g, ring(OUT - 3.4), ring(IN + 3.4), COAL.hot, 0.5 * k);
+    strip(g, ring(OUT - 1.5), ring(TOP), COAL.hot, 0.6 * k);
+    strip(g, ring(TOP), ring(IN + 1.5), COAL.hot, 0.6 * k);
   }
   SKEWERS.forEach((one, i) => skewer(s, one, i));
+  // Small flames lick up between the coals, never tall in front.
+  for (const [i, d] of [208, 242, 300, 334, 8, 58, 90, 122, 172].entries()) {
+    const a = deg(d),
+      g = nearness(a) > 0 ? s.front : s.back,
+      p = spot(s, a, 51.5, BED),
+      tall = (nearness(a) > 0 ? 5 : 8) * (1 + 0.16 * swing(s, 900, i * 0.37)),
+      lean = 1.2 * swing(s, 1500, i * 0.23),
+      lick = (k: number, color: number) =>
+        shape(
+          g,
+          [
+            { x: p.x - 2.6 * k, y: p.y },
+            { x: p.x - 2 * k, y: p.y - tall * 0.4 * k },
+            { x: p.x + lean, y: p.y - tall * k },
+            { x: p.x + 2 * k, y: p.y - tall * 0.4 * k },
+            { x: p.x + 2.6 * k, y: p.y },
+          ],
+          color,
+        );
+    lick(1.25, 0xd9781c);
+    lick(0.8, 0xffe07a);
+  }
   if (!s.lavish) return;
   for (const [i, d] of [205, 268, 335, 20, 160].entries()) {
     // A spark rises from the coals, and is gone.

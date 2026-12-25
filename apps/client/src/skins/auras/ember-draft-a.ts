@@ -32,11 +32,12 @@ const PAPER = {
     base: 0xff7d22,
     lit: 0xffb13d,
     top: 0xffd873,
-    deep: 0xd95f14,
+    deep: 0xc94c12,
+    scale: 0xff9a30,
   },
   CREST = { ink: 0x0f4a4d, shade: 0x1c8f8a, base: 0x3fd0b4 },
   CREAM = { shade: 0xf0b765, base: 0xffe9b8, lit: 0xfffbe9 },
-  LIGHT = 0xffe48a;
+  LIGHT = 0xffef9e;
 
 const deg = (d: number) => (d / 180) * Math.PI;
 /** Its body, from its neck back round the fighter to its tail's end under its
@@ -188,7 +189,7 @@ function body(g: G, s: AuraStage, { from, to }: (typeof RUNS)[number]) {
           skin(s, foldAt(i) + (on + (on > 0.2 ? by : 0)) * w, side * (1 + by)),
         );
     if (!few) shape(g, scale(0.16), PAPER.deep);
-    shape(g, scale(0), i % 2 ? PAPER.lit : PAPER.top);
+    shape(g, scale(0), i % 2 ? PAPER.scale : PAPER.lit);
   }
 }
 
@@ -359,7 +360,7 @@ function lightInside(s: AuraStage) {
       [skin(s, foldAt(i), -0.72), skin(s, foldAt(i + 1), -0.72)],
       [skin(s, foldAt(i), 0.72), skin(s, foldAt(i + 1), 0.72)],
       LIGHT,
-      0.72 * k * (i % 2 ? 1 : 0.72),
+      0.86 * k * (i % 2 ? 1 : 0.8),
     );
   }
 }
@@ -368,8 +369,16 @@ export function drawEmberDraftA(s: AuraStage) {
   shades(s.back, s);
   if (s.lavish)
     for (const half of [0, 0.5]) {
-      const p = spot(s, NECK + turnAt(s) + half * TAU, R);
-      glow(s.back, p, 17, 0xffa733, 0.6, s.flat);
+      const at = NECK + turnAt(s) + half * TAU,
+        p = spot(s, at, R);
+      glow(
+        s.back,
+        p,
+        mix(23, 15, Math.abs(Math.cos(at))),
+        0xffa733,
+        0.7,
+        s.flat,
+      );
     }
   far(s.back, s);
   near(s.front, s);
