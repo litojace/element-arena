@@ -8,12 +8,13 @@
 export type FolkAi = "wander" | "runway" | "track" | "dance" | "cafe" | "photo";
 
 /** The pitch bots, named as the townsfolk are: a role, not "Blue Bot" ("Red
- * Bot scored a goal" read as a test). The first always wears blue and the
- * second red; the third joins the side that is short of one. */
+ * Bot scored a goal" read as a test). Two a side for good, blue (0) and red
+ * (1), one of them in goal with a 1 on their back. */
 export const PITCH_BOTS = [
-  { name: "Striker", character: "voltkit", number: 9, side: 0 },
-  { name: "Captain", character: "cindrake", number: 4, side: 1 },
-  { name: "Winger", character: "tidefin", number: 7, side: 1 },
+  { name: "Striker", character: "voltkit", number: 9, side: 0, keeper: false },
+  { name: "Captain", character: "cindrake", number: 1, side: 0, keeper: true },
+  { name: "Winger", character: "tidefin", number: 7, side: 1, keeper: false },
+  { name: "Goalie", character: "duskveil", number: 1, side: 1, keeper: true },
 ] as const;
 
 /**
@@ -98,8 +99,8 @@ export const TOWNSFOLK: readonly {
     pace: 0.52,
   },
 ];
-/** How each of them looks: the townsfolk, then the pitch bots in the kits
- *  they start in. */
+/** How each of them looks: the townsfolk, then the pitch bots in their
+ *  kits. */
 export const PLAZA_CAST_LOOKS: readonly {
   character: string;
   skin: { skin: string; stage: number } | null;

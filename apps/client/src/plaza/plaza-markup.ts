@@ -37,6 +37,7 @@ export const PLAZA_HTML = `<div class="pz" id="pz">
     <button type="button" class="pz-round" id="pz-map-btn" aria-label="${t("plaza.map.buttonAria")}">${I("map")}<small>${t("plaza.map.button")}</small></button>
     <aside class="pz-quests" id="pz-quests"></aside>
     <div class="pz-feed" id="pz-feed" aria-live="polite"></div>
+    <div class="sr-only" id="pz-aloud" aria-live="polite"></div>
     <div class="pz-runcard glass" id="pz-runcard" hidden></div>
     <div class="pz-joy" id="pz-joy"><div class="ring" id="pz-ring"><div class="knob" id="pz-knob"></div></div></div>
     <div class="pz-left">
