@@ -170,7 +170,7 @@ export const MENDED_PLATE: MythicScene<GoldTone> = {
       { x: 0, y: 0, w: 140, flat },
       tone.light,
       0.35 * glow * a,
-      plain ? 4 : 8,
+      plain ? 2 : 8,
     );
     contactShadow(under, s, { x: 0, y: 0, w: 46 }, span(t, 0.35, 0.55) * a);
     for (const row of ROWS) {

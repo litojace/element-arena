@@ -1,7 +1,7 @@
 import { smoothstep } from "../../animation/fade-curves";
 import { easeOut, hash, mix, span } from "../fx-timing";
 import { faded } from "../signature/pens";
-import { stageAt, type G, type Pt, type Stage } from "../signature/shapes";
+import { stageAt, TAU, type G, type Pt, type Stage } from "../signature/shapes";
 import { cloud } from "./cloud-bank";
 import { crane } from "./crane";
 import { closing, jarSeen, OPENS, jarPieces } from "./jar";
@@ -24,8 +24,15 @@ const HALO = [
   { k: 1.27, a: 0.2 },
   { k: 1.17, a: 0.34 },
 ];
-/** Low's one ring of light. */
-const PLAIN_HALO = [{ k: 1.2, a: 0.36 }];
+/** Low's one ring of light round the moon (radius 1), and nothing behind it:
+ *  out along its far edge and back along its near one. */
+const PLAIN_HALO = [1.2, 0.97].flatMap((k, i) => {
+  const edge = Array.from({ length: 29 }, (_, j) => {
+    const a = (j / 28) * TAU;
+    return { x: Math.cos(a) * k, y: Math.sin(a) * k };
+  });
+  return i ? edge.reverse() : edge;
+});
 const MOON = { face: 0xcf8f2e, lit: 0xe5ae4a, seas: 0xad701f };
 const MOON_SEAMS: Pt[][] = [
   [
@@ -97,7 +104,12 @@ function moon(
           2 * r * k * s.u,
           plain ? 30 : 48,
         );
-  for (const { k, a } of plain ? PLAIN_HALO : HALO) oval(k, tone.light, a * up);
+  if (plain)
+    g.fillStyle(tone.light, 0.36 * up).fillPoints(
+      PLAIN_HALO.map((p) => s.at({ x: c.x + p.x * r, y: c.y + p.y * r })),
+      true,
+    );
+  else for (const { k, a } of HALO) oval(k, tone.light, a * up);
   oval(1, PORCELAIN.giltDark);
   if (!plain) oval(0.965, PORCELAIN.gilt);
   oval(0.9, MOON.face);

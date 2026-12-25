@@ -1,4 +1,4 @@
-import { easeOut, hash, mix, span } from "../fx-timing";
+import { easeOut, hash, lerpColor, mix, span } from "../fx-timing";
 import { TAU, type G, type Pt, type Stage } from "../signature/shapes";
 
 /** Goldmend's stuff: glazed porcelain, and the gold that mends it. */
@@ -62,9 +62,15 @@ export function drawShard(
   const on = pts.map((p) => s.at(p));
   if (line > 0)
     g.lineStyle(line * 2 * s.u, PORCELAIN.ink).strokePoints(on, true, true);
+  // Low paints it once, in the colour the two layers make.
+  if (plain) {
+    g.fillStyle(
+      lerpColor(PORCELAIN.white, PORCELAIN.shade, Math.min(1, dark)),
+    ).fillPoints(on, true);
+    return;
+  }
   g.fillStyle(PORCELAIN.white).fillPoints(on, true);
   if (dark > 0) g.fillStyle(PORCELAIN.shade, dark).fillPoints(on, true);
-  if (plain) return;
   // The glaze catches the light along its upper left.
   const m = middle(on);
   g.lineStyle(1.2 * s.u, 0xffffff, 0.9).strokePoints(
