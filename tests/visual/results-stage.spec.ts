@@ -65,3 +65,34 @@ test("without a scene of your own, everyone is there from the start", async ({
   await expect(scene(page)).not.toHaveClass(/is-solo/);
   expect(Math.min(...(await others(page)))).toBe(1);
 });
+
+// What a player owns never disappears (CLAUDE.md, "Cosmetics show at every
+// graphics level"): stills stand there on Low and with Reduce motion. Their
+// scene was cut at the edges of its box, and the aura of a winner stepping
+// back in line never came: it was painted only for a still on the page.
+for (const level of ["low", "calm"] as const)
+  test(`a still winner keeps its whole scene, then its aura (${level})`, async ({
+    page,
+  }) => {
+    if (level === "calm") await page.emulateMedia({ reducedMotion: "reduce" });
+    else
+      await page.addInitScript(() =>
+        localStorage.setItem("ea-graphics", "low"),
+      );
+    const you = page.locator(".rx-actor.is-you, .rx-actor.is-soloist"),
+      cosmetics = () =>
+        you
+          .locator("image.still-fx")
+          .evaluateAll((all) => all.map((el) => el.hasAttribute("href")));
+    await playOut(page, end("raid-four"), OWNER);
+    await expect(scene(page)).toHaveClass(/is-solo/);
+    // The scene's pictures beside its aura's, once the boss has fallen.
+    const AURA = 2;
+    await expect
+      .poll(async () => (await cosmetics()).length)
+      .toBeGreaterThan(AURA);
+    await expect(you.locator("svg")).toHaveCSS("overflow", "visible");
+    expect(await cosmetics()).not.toContain(false);
+    await expect(scene(page)).not.toHaveClass(/is-solo/, { timeout: 20_000 });
+    expect(await cosmetics()).toEqual(Array(AURA).fill(true));
+  });

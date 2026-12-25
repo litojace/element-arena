@@ -172,6 +172,10 @@
   /* The Lobby bobs a still up and down, off the ground it stands on here. */
   animation: none;
 }
+/* A still's victory scene reaches past its fighter's box. */
+:root[data-ui="poster"] .rx-actor.is-still svg {
+  overflow: visible;
+}
 /* A still can't sink into its beaten pose (animation/beaten-move.ts): it is
    drawn that much lower instead, on the same feet. */
 :root[data-ui="poster"]

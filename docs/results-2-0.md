@@ -167,3 +167,8 @@ at (about 2 ms), and a story prize's thumbnail, a file the app already keeps.
 Once the ground has faded in over the court, the fight under it rests: its
 loop sleeps until another round, a rematch or the way out
 (`restUnderResults`, battle-renderer.ts). `tests/visual/results-opens.spec.ts`.
+
+On Low and with Reduce motion each fighter is a still (`stage/actor.ts`):
+its victory scene whole, past its own box, then its aura in the row. All its
+stills are painted while the match loads: a picture is painted only for a
+still on the page, so one kept aside had no aura.
