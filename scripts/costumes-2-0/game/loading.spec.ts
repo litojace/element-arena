@@ -7,7 +7,8 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { test, type Page } from "@playwright/test";
 import { withFight } from "../../champion-redesign/court/arena-page";
-import { tailoredLooks, COSTUMED, type Version } from "../looks";
+import { COSTUMED, COSTUMES } from "../champions";
+import { looksOf, type Version } from "../looks";
 import { ask, cropsOf, VERSIONS } from "./versions";
 
 const OUT = resolve(process.env.OUT ?? "costumes-2-0");
@@ -19,7 +20,7 @@ const SLOWED = [1, 4];
  * the last outfit), as six different costumes would load.
  */
 const SIX = [1, 3].flatMap((stage) =>
-  tailoredLooks([stage]).map(({ id, look }) => ({ id, look })),
+  looksOf(COSTUMES, [stage]).map(({ id, look }) => ({ id, look })),
 );
 
 /** One texture's way to the screen: its SVG sized, decoded, painted (ms). */

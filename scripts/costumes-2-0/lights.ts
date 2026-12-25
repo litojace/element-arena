@@ -10,7 +10,7 @@ import {
   skinMoments,
   VERSIONS,
 } from "../champion-redesign/skin-film";
-import { COSTUMED } from "./looks";
+import { COSTUMED } from "./champions";
 
 const [, , out] = process.argv;
 const AT = [1.3, 1.6, 1.95, 2.6];

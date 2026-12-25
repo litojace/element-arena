@@ -17,7 +17,7 @@ import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
 import { creatureSvgRenderer } from "../../apps/client/src/creature-design";
 import "../../apps/client/src/skins/tailored";
 import { withPage } from "../champion-redesign/browser";
-import { COSTUMED } from "./looks";
+import { COSTUMED } from "./champions";
 
 const DIRS: Facing[] = ["down", "left", "right", "up"];
 const BOX = "-20 -40 240 250";

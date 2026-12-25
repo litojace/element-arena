@@ -4,7 +4,7 @@ import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { test } from "@playwright/test";
 import { ENDS, PHONE, playOut, settled, SIZE } from "../../results-2-0/ends";
-import { COSTUMED } from "../looks";
+import { COSTUMED } from "../champions";
 
 const OUT = resolve(process.env.OUT ?? "costumes-2-0");
 mkdirSync(OUT, { recursive: true });

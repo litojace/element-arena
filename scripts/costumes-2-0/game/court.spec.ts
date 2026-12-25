@@ -6,7 +6,7 @@ import { test } from "@playwright/test";
 import { withFight } from "../../champion-redesign/court/arena-page";
 import type { Fight } from "../../champion-redesign/court/fights";
 import { frameCost } from "../../champion-redesign/court/frame-cost";
-import { COSTUMED } from "../looks";
+import { COSTUMED } from "../champions";
 import { ask, cropsOf, VERSIONS } from "./versions";
 
 const OUT = resolve(process.env.OUT ?? "costumes-2-0");

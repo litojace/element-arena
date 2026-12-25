@@ -10,7 +10,7 @@ import {
   skipTour,
 } from "../../../tests/visual/helpers";
 import { shopServer } from "../../../tests/visual/shop-server";
-import { COSTUMED } from "../looks";
+import { COSTUMED } from "../champions";
 
 const OUT = resolve(process.env.OUT ?? "costumes-2-0");
 mkdirSync(OUT, { recursive: true });

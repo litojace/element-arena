@@ -15,6 +15,8 @@ const takenOff = new Set<string>();
 export function offerTailored(skin: string, costume: TailoredCostume) {
   known.set(skin, costume);
 }
+/** Every skin with a tailored costume. */
+export const tailoredSkins = () => [...known.keys()];
 /** For a review: draws a skin as it was before, or as the game does again. */
 export function previewUntailored(skin: string, untailored: boolean) {
   if (!known.has(skin))

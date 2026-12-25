@@ -10,12 +10,15 @@ import "../../apps/client/src/skins/tailored";
 import {
   previewUntailored,
   tailoredFor,
+  tailoredSkins,
 } from "../../apps/client/src/skins/tailored/preview";
 import { drawClassic, drawInUse } from "./classic-cast";
 
 // The game wears the tailored costumes (skins/tailored/), whole in every view,
 // stage and arm pose; a review can ask for the drawing from before.
-const TRIAL = ["voltkit", "tidefin", "glacelle"] as const;
+const TAILORED = tailoredSkins().map(
+  (skin) => skin.slice(0, skin.indexOf("-")) as CharacterId,
+);
 const VIEWS = ["down", "left", "right", "up"] as const;
 const skinOf = (id: CharacterId) => `${id}-hon-viet`;
 const drawn = (id: CharacterId, dir: (typeof VIEWS)[number], stage = 1) =>
@@ -24,23 +27,23 @@ const drawn = (id: CharacterId, dir: (typeof VIEWS)[number], stage = 1) =>
     stage,
   });
 
-afterEach(() => TRIAL.forEach((id) => previewUntailored(skinOf(id), false)));
+afterEach(() => TAILORED.forEach((id) => previewUntailored(skinOf(id), false)));
 
 describe("tailored costumes behind their preview switch", () => {
   it("are what the game wears", () => {
-    for (const id of TRIAL)
+    for (const id of TAILORED)
       expect(drawn(id, "down")).toContain("skin-tailored");
   });
   it("leaves a champion in version 1's body the drawing from before", () => {
-    drawClassic(TRIAL);
-    for (const id of TRIAL) {
+    drawClassic(TAILORED);
+    for (const id of TAILORED) {
       expect(tailoredFor(skinOf(id))).toBeUndefined();
       expect(drawn(id, "down")).not.toContain("skin-tailored");
     }
     drawInUse();
   });
   it("draws the skin as it was once the preview is over", () => {
-    for (const id of TRIAL) {
+    for (const id of TAILORED) {
       const before = canonicalIds(drawn(id, "down"));
       previewUntailored(skinOf(id), true);
       expect(canonicalIds(drawn(id, "down"))).not.toBe(before);
@@ -58,7 +61,7 @@ describe("tailored costumes behind their preview switch", () => {
       /voltkit-nothing has no tailored costume/,
     );
   });
-  it.each(TRIAL)("draws %s's whole", (id) => {
+  it.each(TAILORED)("draws %s's whole", (id) => {
     for (const dir of VIEWS)
       for (const stage of [1, 2, 3])
         for (const arms of ["rest", "raised"] as const) {

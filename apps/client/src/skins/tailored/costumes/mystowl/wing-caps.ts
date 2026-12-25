@@ -1,5 +1,6 @@
 import { group, line, mirrored } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
+import { onTheWing } from "../../../carry-strap";
 import { clothFill } from "../../fabric";
 import { fold } from "../../folds";
 import type { Kit } from "../../types";
@@ -55,8 +56,8 @@ const cap = (k: Kit, name: string, { shape, hem }: Cap) =>
 /** As the owl parts its wings behind over a costume (partedBack). */
 const PARTED = "translate(36 0) scale(.8 1) rotate(-5 118 116)";
 export const wingCaps = (dir: RedesignView) => (k: Kit) => {
-  if (dir === "left") return cap(k, "cap", FOLDED);
+  if (dir === "left") return onTheWing(cap(k, "cap", FOLDED));
   const one = (name: string) =>
     dir === "up" ? group(cap(k, name, CLOSED), PARTED) : cap(k, name, OPEN);
-  return one("capR") + mirrored(one("capL"));
+  return onTheWing(one("capR") + mirrored(one("capL")));
 };

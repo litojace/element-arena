@@ -4,7 +4,7 @@ import { join, resolve } from "node:path";
 import { test } from "@playwright/test";
 import { openLobby, settle, skipTour } from "../../../tests/visual/helpers";
 import { shopServer } from "../../../tests/visual/shop-server";
-import { COSTUMED } from "../looks";
+import { COSTUMED } from "../champions";
 import { ask, cropsOf, VERSIONS } from "./versions";
 
 const OUT = resolve(process.env.OUT ?? "costumes-2-0");

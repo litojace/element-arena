@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { PLAZA, PLAZA_EMOTES } from "../../../packages/shared/src/plaza";
 import { openPlaza } from "../../../tests/visual/helpers";
-import { COSTUMED } from "../looks";
+import { COSTUMED } from "../champions";
 import { ask, VERSIONS } from "./versions";
 
 const OUT = resolve(process.env.OUT ?? "costumes-2-0");
