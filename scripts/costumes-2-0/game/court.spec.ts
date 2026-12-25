@@ -14,6 +14,8 @@ mkdirSync(OUT, { recursive: true });
 const FPS = 30;
 /** Each view's picture, well inside its second (VIEWS, arena-page.ts). */
 const SHOTS = { front: 24, side: 54, back: 84 };
+/** The player's own fighter keeps its aim; the three turn, to the right of it. */
+const STANDING: Fight["cast"] = ["voltkit", ...TRIAL];
 const worn = (cast: Fight["cast"]) => ({
   name: "hon-viet",
   ids: cast.map((id) => `${id}-hon-viet`),
@@ -28,8 +30,8 @@ for (const court of ["frostbite-lake", "lantern-yard"])
           {
             mode: "ffa",
             court,
-            cast: TRIAL,
-            skins: worn(TRIAL),
+            cast: STANDING,
+            skins: worn(STANDING),
             standing: { x: 700, y: 640 },
           },
           "polished",
