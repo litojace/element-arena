@@ -10,12 +10,8 @@ const OUT = resolve(process.env.OUT ?? "costumes-2-0");
 mkdirSync(OUT, { recursive: true });
 
 /** Run on the harness's snapshot `s`: the player fights as this champion. */
-const dressed = (id: string) =>
-  `const me = s.players.find((p) => p.id === "me");
-  Object.assign(me, {
-    character: "${id}",
-    championLooks: { "${id}": { skin: "${id}-hon-viet", stage: 3 } },
-  });`;
+const playedAs = (id: string) =>
+  `s.players.find((p) => p.id === "me").character = "${id}";`;
 
 for (const id of COSTUMED)
   for (const name of ["duel-win", "duel-loss"])
@@ -28,7 +24,11 @@ for (const id of COSTUMED)
       });
       const page = await context.newPage(),
         end = ENDS.find((e) => e.name === name)!;
-      const errors = await playOut(page, { ...end, seats: dressed(id) }, PHONE);
+      const errors = await playOut(
+        page,
+        { ...end, seats: playedAs(id) },
+        { ...PHONE, skins: { [id]: { skin: `${id}-hon-viet`, stage: 3 } } },
+      );
       if (errors.length) console.log(`[page error] ${errors.join(" | ")}`);
       await settled(page);
       await page.screenshot({ path: join(OUT, `results-${id}-${name}.png`) });
