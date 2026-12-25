@@ -160,7 +160,10 @@
   top: calc(var(--ground) * 100%);
   width: calc(var(--shade-wide) * 100%);
   height: calc(var(--shade-deep) * 100%);
-  transform: translate(-50%, -50%);
+  transform: translate(
+    calc(-50% + var(--aside, 0) / var(--shade-wide) * 100%),
+    -50%
+  );
   border-radius: 50%;
   background: rgba(8, 6, 12, 0.42);
 }

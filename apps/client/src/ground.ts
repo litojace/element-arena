@@ -101,6 +101,8 @@ export const lobbyGround = (id: CharacterId) => {
     deep: wide * MENU_GROUND_FLAT,
   };
 };
+/** Rig units (two art units each) as a share of that box. */
+export const boxShare = (rigUnits: number) => (2 * rigUnits) / 202;
 /** Wider bodies: half the width of what touches the ground (art units). */
 const WIDE: Partial<Record<CharacterId, number>> = {
   wombolder: 38,

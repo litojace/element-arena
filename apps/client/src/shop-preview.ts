@@ -23,6 +23,7 @@ import {
   MENU_GROUND_FLAT,
   LOBBY_FLOOR_Y,
   STAGE_FLOOR_Y,
+  boxShare,
   menuFootprint,
   menuFootprintScale,
 } from "./ground";
@@ -222,6 +223,13 @@ export function mountShopPreview(
   let held: AnimationState | undefined;
   const startHeld = () => {
     if (held) rig?.trigger(held, clock, Infinity);
+  };
+  /** The champion on show, in the move it holds. */
+  const newRig = (on: Phaser.Scene) => {
+    const made = new FighterRig(on, champion, layers);
+    made.groundFollows = ending;
+    if (held) made.trigger(held, clock, Infinity);
+    return made;
   };
   let original = false;
   let revision = 0;
@@ -474,8 +482,7 @@ export function mountShopPreview(
     dirty = true;
     if (rig && scene) {
       rig.destroy();
-      rig = new FighterRig(scene, champion, layers);
-      startHeld();
+      rig = newRig(scene);
     }
     syncLoop();
   };
@@ -824,8 +831,7 @@ export function mountShopPreview(
         rig = undefined;
         this.trimCache();
         this.paintFloor();
-        rig = new FighterRig(this, champion, layers);
-        startHeld();
+        rig = newRig(this);
         ready = true;
         dirty = true;
         sharpen();
@@ -933,6 +939,15 @@ export function mountShopPreview(
     }
     endWornScene() {
       this.wornScene?.clear();
+    }
+    /** A move aside takes its aura along, and its shadow, which the results'
+     *  stage draws: --aside, in shares of the fighter's box. */
+    carryGround({ aside }: FighterRig) {
+      this.aura.setX(aside * framing.scale);
+      this.auraFront.setX(aside * framing.scale);
+      const share = boxShare(aside).toFixed(3);
+      if (panel.style.getPropertyValue("--aside") !== share)
+        panel.style.setProperty("--aside", share);
     }
     paintFloor() {
       this.floor.clear();
@@ -1051,6 +1066,7 @@ export function mountShopPreview(
       rig.worn = this.wornLayers();
       rig.root.setScale(framing.scale);
       rig.render(pose, x, y, clock, 1, paused && motion.matches, ground.y);
+      if (ending) this.carryGround(rig);
       this.showWornScene();
       if (!drawn) {
         drawn = true;

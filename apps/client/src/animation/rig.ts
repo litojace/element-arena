@@ -170,6 +170,8 @@ const CREST_ROOT: Partial<Record<CharacterId, number>> = {
 const HEAD_TOP_ART = 55;
 /** How high a floating champion (HOVERING) hovers, rig units, at rest. */
 const HOVER_LIFT = 6;
+/** How much lower Duskveil's wisps circle while it is beaten, rig units. */
+const BEATEN_WISP_DROP = 9;
 /** When a held move is back on the ground (AnimationPose.landed), seconds. */
 const TOUCHDOWN = [1.9, 2.4] as const;
 /** How much higher Auralynx floats as it meditates, idle, rig units. */
@@ -333,6 +335,14 @@ export class FighterRig {
   /** How far off the ground its move has it this frame, rig units, a
    *  floating champion's steady hover left out. */
   lift = 0;
+  /** How far aside its move has it this frame, rig units. */
+  aside = 0;
+  /**
+   * On the results' stage a move that goes aside takes the ground under it
+   * along: here the skin's effects, floor rings among them, and the caller's
+   * shadow and aura (by `aside`). Elsewhere they stay where it stands.
+   */
+  groundFollows = false;
   private lastProgress = 0;
   /** The champion's own move last frame, and how far into it (seconds). */
   private moveState: AnimationState = "idle";
@@ -1458,6 +1468,7 @@ export class FighterRig {
       sy = 1;
     }
     this.lift = Math.max(0, -offsetY - this.restLift);
+    this.aside = offsetX;
     // ---- Root: squash/stretch about the feet, and the pose offsets.
     const scaleX = this.baseX * sx,
       scaleY = this.baseY * sy;
@@ -2095,7 +2106,7 @@ export class FighterRig {
         halo: this.halo,
         emit: (p) => this.emit(p),
         chance: (rate, d) => this.chance(rate, d),
-        x,
+        x: this.groundFollows ? x + this.aside * sc : x,
         y,
         headX: top.x,
         headY: top.y,
@@ -2235,11 +2246,13 @@ export class FighterRig {
       );
     }
     // ---- Duskveil's wisps orbit; dizzy stars circle a fainted head.
-    if (this.character === "duskveil" && state !== "defeat")
+    if (this.character === "duskveil" && state !== "defeat") {
+      // A beaten head hangs: they circle under its chin, off its mouth.
+      const low = state === "beaten" ? BEATEN_WISP_DROP * ease(t, 0, 0.5) : 0;
       for (let i = 0; i < 2; i++) {
         const a = now / 700 + i * Math.PI;
         const wx = x + Math.cos(a) * 30 * sc,
-          wy = y - 12 * sc + Math.sin(a) * 10 * sc;
+          wy = y - (12 - low) * sc + Math.sin(a) * 10 * sc;
         // The near half of the circle passes in front, the far half behind.
         const near = Math.sin(a),
           layer = near > 0 ? g : under,
@@ -2249,6 +2262,7 @@ export class FighterRig {
           .fillStyle(glow ?? 0x7dffe1, 0.85 * (0.8 + 0.2 * near))
           .fillCircle(wx, wy, 1.8 * sc * d);
       }
+    }
     if (state === "defeat") {
       const top = at("head", 100, 46);
       for (let i = 0; i < 3; i++) {
