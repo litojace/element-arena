@@ -5,6 +5,7 @@ import {
   openPlayPanel,
   pushUntilBattle,
 } from "./helpers";
+import { pauseClock } from "./paused-clock";
 
 /**
  * A fight that goes the same way every time, on a phone's screen: seeded
@@ -186,22 +187,23 @@ export async function stepFight(page: Page, ticks: number) {
   }
 }
 
-/** Plays the first moments while the looks' art loads, then stops the clock. */
+/**
+ * Stops the clock, then plays the first moments while the looks' art loads.
+ * In that order: a step on a clock still running beside real time overlaps the
+ * clock's own, and with slow frames (CI's headless shell) that set the time
+ * back by seconds, 16 s once, with the game's next frame left booked ahead.
+ */
 export async function settleFight(page: Page) {
+  await pauseClock(page);
+  const drawn = () =>
+    page.evaluate(() => (window as any).__battle.loop.frame as number);
+  const before = await drawn();
   for (let i = 0; i < 4; i++) {
     await stepFight(page, 6);
     await page.waitForTimeout(700);
   }
-  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 500);
-  // Stopping it can put the page's time back by as much, and the game draws
-  // nothing until time has passed where it was.
-  await page.clock.runFor(600);
-  const drawn = () =>
-    page.evaluate(() => (window as any).__battle.loop.frame as number);
-  const before = await drawn();
-  await page.clock.runFor(100);
   if ((await drawn()) === before)
-    throw new Error("settleFight: the fight stands still once the clock stops");
+    throw new Error("settleFight: the game draws nothing on the paused clock");
   // Whatever loading took, the picture's chance starts from the same place.
   await page.evaluate(() => (window as any).__reseed(77));
 }
