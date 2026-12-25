@@ -55,18 +55,6 @@ describe("a redesigned champion in a costume", () => {
       expect(drawn("mystowl", "down", skin)("flame"), skin).not.toContain(moon);
   });
 
-  it("puts a skin's sword in Tidefin's paw in profile, the same both ways", () => {
-    useRedesign("tidefin", POLISHED.tidefin!);
-    // The fist in the finished picture, facing left (tidefin.ts, sideBlade).
-    const paw = [84.5, 150.5];
-    const left = bladeLine({ back: false, side: -1 });
-    expect(Math.hypot(left.hx - paw[0], left.hy - paw[1])).toBeLessThan(3);
-    // It points forward, in front of the body and below the face.
-    expect(left.tx).toBeLessThan(left.hx - 20);
-    const right = bladeLine({ back: false, side: 1 });
-    expect([right.hx, right.tx]).toEqual([200 - left.hx, 200 - left.tx]);
-  });
-
   it("holds the watering can under Wombolder's paw, not over it", () => {
     useRedesign("wombolder", POLISHED.wombolder!);
     const can = "#3fa05a";
@@ -88,8 +76,8 @@ describe("a redesigned champion in a costume", () => {
 
   it("wears a belt under the arm that hangs over it, and none over a costume's", () => {
     for (const [id, belt, front] of [
-      ["tidefin", "-sash)", "scarf"],
       // Both arms hang over it from the front too.
+      ["tidefin", "-sash)", "body"],
       ["wombolder", "-belt)", "body"],
     ] as const) {
       useRedesign(id, POLISHED[id]!);
@@ -98,20 +86,6 @@ describe("a redesigned champion in a costume", () => {
       expect(drawn(id, "left")("scarf"), id).not.toContain(belt);
       expect(drawn(id, "left")("body"), id).toContain(belt);
       expect(drawn(id, "left", "wayfarer")("body"), id).not.toContain(belt);
-    }
-  });
-
-  it("holds a toy on a stick clear of Tidefin's gills and tail", () => {
-    useRedesign("tidefin", POLISHED.tidefin!);
-    for (const dir of ["down", "up"] as const) {
-      const [x] = POLISHED.tidefin!.poleTop![dir]!;
-      const arm = creatureSvgRenderer("tidefin", dir, "normal", {
-        skin: "tidefin-wa-no-kokoro",
-      })("armR");
-      // The arm is drawn mirrored from behind: its own x is 200 - x.
-      expect(arm, dir).toMatch(
-        new RegExp(`L${dir === "up" ? 200 - x : x} \\d`),
-      );
     }
   });
 

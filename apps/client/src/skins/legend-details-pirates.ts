@@ -2196,11 +2196,10 @@ const ownCutlass = DETAILS.tidefin;
 DETAILS.tidefin = (k) => {
   ownCutlass?.(k);
   if (bladeUnseen(k)) return;
-  const { P, len, butt, under } = swordInHand(k),
+  const { P, len, butt, put } = swordInHand(k),
     end = butt(-7);
   const curve = 6 * (k.side < 0 ? -1 : 1);
-  k.put(
-    "armR",
+  put(
     k.path(
       `M${P(end, -2.2)}L${P(5, -2.2)}L${P(5, 2.2)}L${P(end, 2.2)}Z`,
       "#24345e",
@@ -2250,7 +2249,6 @@ DETAILS.tidefin = (k) => {
         6,
         "#ffffff",
       ),
-    under,
   );
 };
 const ownBomb = DETAILS.pyranda;

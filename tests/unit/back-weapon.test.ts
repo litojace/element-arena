@@ -1,0 +1,143 @@
+import type { CharacterId } from "@arena/shared";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  laidAlong,
+  wornWeapon,
+} from "../../apps/client/src/champion-redesign/back-weapon";
+import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
+import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
+import {
+  creatureSvgRenderer,
+  type CreaturePart,
+} from "../../apps/client/src/creature-design";
+import { lotusSpot } from "../../apps/client/src/skins/legend-details";
+import { drawClassic } from "./classic-cast";
+import { fakeRig } from "./fake-rig";
+
+vi.mock("phaser", () => ({ default: {} }));
+// These tests draw the 2.0 Tidefin beside version 1's.
+drawClassic();
+
+const VIEWS = ["down", "left", "right", "up"] as const;
+const ARMS = ["armL", "armR"] as const;
+const drawn = (
+  dir: (typeof VIEWS)[number],
+  skin?: string,
+  id: CharacterId = "tidefin",
+) => {
+  const part = creatureSvgRenderer(
+    id,
+    dir,
+    "normal",
+    skin ? { skin: `${id}-${skin}` } : null,
+  );
+  return (name: CreaturePart) => part(name);
+};
+beforeEach(() => useRedesign("tidefin", POLISHED.tidefin!));
+afterEach(() => useRedesign("tidefin", null));
+
+describe("Tidefin's weapon on its back", () => {
+  it("is its fin-blade in every view, and its arms hold nothing", () => {
+    for (const dir of VIEWS) {
+      const part = drawn(dir);
+      expect(part("backpiece"), dir).toContain('data-held="1"');
+      for (const arm of ARMS)
+        expect(part(arm), `${dir} ${arm}`).not.toContain("data-held");
+    }
+  });
+
+  /** What only the drawing of a costume's own weapon has in it. */
+  const RE_FORGED = [
+    ["nova-vanguard", "#7fe9ff", "the Riptide blade"],
+    ["sky-pirates", "#dfe6ee", "the cutlass"],
+    ["hua-yun", "#2a6ad0", "the dragon-boat paddle's eye"],
+    ["wa-no-kokoro", "#ff5a4a", "the pinwheel"],
+  ] as const;
+  it.each(RE_FORGED)(
+    "is a costume's own in its place: %s (%s)",
+    (skin, own) => {
+      for (const dir of VIEWS) {
+        const part = drawn(dir, skin);
+        expect(part("backpiece"), dir).toContain(own);
+        expect(part("backpiece"), dir).not.toContain('data-held="1"');
+        for (const arm of ARMS)
+          expect(part(arm), `${dir} ${arm}`).not.toContain(own);
+      }
+    },
+  );
+
+  it("lies the same way round facing left and right", () => {
+    for (const on of ["worn", "pole"] as const) {
+      const left = wornWeapon("tidefin", "left", on)!,
+        right = wornWeapon("tidefin", "right", on)!;
+      expect(right.grip).toEqual([200 - left.grip[0], left.grip[1]]);
+      expect(right.tip).toEqual([200 - left.tip[0], left.tip[1]]);
+    }
+  });
+
+  it("shows its hilt on one side and its tip on the other from the front", () => {
+    const { grip, tip } = wornWeapon("tidefin", "down")!;
+    expect(grip[0]).toBeGreaterThan(135);
+    expect(tip[0]).toBeLessThan(65);
+  });
+
+  it("carries the lotus lamp at its hilt in every view", () => {
+    for (const [back, side] of [
+      [false, 0],
+      [false, -1],
+      [false, 1],
+      [true, 0],
+    ] as const)
+      expect(lotusSpot({ back, side }).part).toBe("backpiece");
+  });
+
+  it("is laid from its grip to its tip", () => {
+    const [, x, y, turn, size] = laidAlong(
+      "",
+      { grip: [10, 10], tip: [10, 0] },
+      { grip: [50, 60], tip: [70, 60] },
+    )
+      .match(
+        /translate\(([\d.]+) ([\d.]+)\) rotate\(([\d.-]+)\) scale\(([\d.]+)\)/,
+      )!
+      .map(Number);
+    expect([x, y, turn, size]).toEqual([50, 60, 90, 2]);
+  });
+});
+
+describe("a strike with it", () => {
+  /** The blade's picture and the arm's, through one blow and after it. */
+  const blow = (angle: number) => {
+    const { part, frame, start } = fakeRig("tidefin");
+    const blade = part(/-backpiece$/);
+    const at = (now: number) => {
+      frame(now, { angle });
+      return { x: blade.x as number, y: blade.y as number };
+    };
+    let now = 50_000;
+    for (; now < 50_400; now += 16) at(now);
+    const rest = at(now);
+    start("basic", now);
+    let furthest = 0;
+    for (const end = now + 250; now < end; now += 16) {
+      const { x, y } = at(now);
+      furthest = Math.max(furthest, Math.hypot(x - rest.x, y - rest.y));
+    }
+    for (const end = now + 1500; now < end; now += 16) at(now);
+    const after = at(now);
+    return {
+      furthest,
+      back: Math.hypot(after.x - rest.x, after.y - rest.y),
+    };
+  };
+  it.each([
+    ["front", Math.PI / 2],
+    ["left", Math.PI],
+    ["right", 0],
+    ["back", -Math.PI / 2],
+  ])("seen from the %s: the paw takes it, then it is back", (_, angle) => {
+    const { furthest, back } = blow(angle);
+    expect(furthest).toBeGreaterThan(8);
+    expect(back).toBeLessThan(2);
+  });
+});

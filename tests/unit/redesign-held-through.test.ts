@@ -41,8 +41,6 @@ const pawAt = (arm: string) => arm.search(/fill="url\(#[^"]*-new-/);
 /** What only the held thing's drawing has in it, by champion and skin. */
 const HELD = [
   ["voltkit", "hua-yun", "#c8a05a", "the firecrackers' stick"],
-  ["tidefin", "nova-vanguard", "#7fe9ff", "the Riptide blade"],
-  ["tidefin", "sky-pirates", "#dfe6ee", "the cutlass"],
   ["lumoth", "sky-pirates", "#7a5a3a", "the lantern's pole"],
   ["lumoth", "sky-pirates", "#5a3a1a", "the moth on the lantern"],
   ["lumoth", "neon-campus", "#8ab4d8", "the camera"],

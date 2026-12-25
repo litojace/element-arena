@@ -1,5 +1,13 @@
 import type { CharacterId } from "@arena/shared";
 import type { PartViews } from "../animation/part-point";
+import {
+  BACK_WEAPON_LAYER,
+  unframed,
+  type BackWeapon,
+  type WeaponLine,
+} from "../champion-redesign/back-weapon";
+import { TIDEFIN_WEAPON } from "../champion-redesign/plush/back-weapons";
+import { SKIN_ART } from "../skins/skin-art";
 import { ARM_POSES } from "../champion-redesign/plush/arm-poses";
 import { pawSpots } from "../champion-redesign/plush/arm-rest";
 import type { Follow } from "../fx-kits";
@@ -22,6 +30,29 @@ import type { Pt } from "../ultimate-fx/lightning";
 type Part = Parameters<NonNullable<Follow["part"]>>[0];
 type Landmark = readonly [part: Part, x: number, y: number, views?: PartViews];
 
+/** The end of a weapon worn on the back, as its costumes have it. */
+function weaponTip(
+  id: CharacterId,
+  { worn, pole }: BackWeapon,
+  /** The costumes with nothing there. */
+  none: readonly string[],
+) {
+  const at = (lines: BackWeapon["worn"], end: keyof WeaponLine) => ({
+    front: unframed(lines.down[end]),
+    side: unframed(lines.left[end]),
+    back: unframed(lines.up[end]),
+  });
+  const { front, ...views } = at(worn, "tip");
+  const poles = Object.keys(SKIN_ART).filter(
+    (skin) => skin.startsWith(`${id}-`) && SKIN_ART[skin].onPole,
+  );
+  const skins = Object.fromEntries([
+    ...poles.map((skin) => [skin, at(pole, "tip")] as const),
+    ...none.map((skin) => [skin, at(worn, "grip")] as const),
+  ]);
+  return [BACK_WEAPON_LAYER, ...front, { ...views, skins }] as const;
+}
+
 const PAWS = {
   voltkit: pawSpots(ARM_POSES.voltkit),
   auralynx: pawSpots(ARM_POSES.auralynx),
@@ -35,23 +66,12 @@ export const LANDMARKS = {
     pawR: PAWS.voltkit.right,
   },
   tidefin: {
-    /** The tip of the coral blade; the paw, in a costume that takes it off. */
-    blade: [
-      "armR",
-      162,
-      90,
-      {
-        side: [30, 112],
-        back: [38, 90],
-        skins: {
-          "tidefin-stars-stripes": {
-            front: [140, 148],
-            side: [82, 148],
-            back: [60, 148],
-          },
-        },
-      },
-    ],
+    /**
+     * The far end of the blade in its paw (the rig answers for one worn on the
+     * back as if it were drawn), or of the pole a costume has there; the paw,
+     * in a costume that takes it off.
+     */
+    blade: weaponTip("tidefin", TIDEFIN_WEAPON, ["tidefin-stars-stripes"]),
     /** The roots of the gills, and between them, where the siphon goes in. */
     gillL: ["ears", 63, 89, { side: [122, 89], back: [63, 89] }],
     gillR: ["ears", 137, 89, { side: [122, 89], back: [137, 89] }],

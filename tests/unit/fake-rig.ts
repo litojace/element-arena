@@ -75,7 +75,12 @@ export function fakeRig(id: CharacterId) {
       },
     },
   };
-  const rig = new FighterRig(scene as any, id, rigAssets(id));
+  const rig = new FighterRig(
+    scene as any,
+    id,
+    // Made anew: a test changes how a champion is drawn between two rigs.
+    rigAssets(id, null, ["up", "down", "left", "right"]),
+  );
   return {
     rig,
     /** The depth its body is drawn at: effects under it are behind it. */

@@ -18,7 +18,10 @@ import {
 } from "../../apps/client/src/creature-design";
 import { rosterDetail, rosterGrid } from "./roster-markup";
 import { holdsMallet } from "../../apps/client/src/art/held-piece";
-import { raisedDrawingsOf } from "../../apps/client/src/champion-redesign/registry";
+import {
+  raisedDrawingsOf,
+  redesignOf,
+} from "../../apps/client/src/champion-redesign/registry";
 import { drawClassic, drawInUse } from "./classic-cast";
 describe("cute proportions", () => {
   it("grows the face and shrinks the body while keeping the feet planted", () => {
@@ -91,7 +94,9 @@ describe("cute proportions", () => {
         partsFor(id).length * 4 + 12 + raised.length + mallets.length,
       );
       expect(partsFor(id).length).toBe(
-        13 + +ANIMATED_CRESTS.has(id) + +BACK_PIECE_LAYER.has(id),
+        13 +
+          +ANIMATED_CRESTS.has(id) +
+          +(BACK_PIECE_LAYER.has(id) || !!redesignOf(id)?.backWeapon),
       );
       for (const a of assets) {
         expect(a.width, a.key).toBeGreaterThan(0);

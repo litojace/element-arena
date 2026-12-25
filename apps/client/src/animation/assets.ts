@@ -19,6 +19,7 @@ import { profilePivot } from "../creature-profile";
 import { measuredBox, widestBox } from "./rig-bounds";
 import {
   raisedArmsOf,
+  redesignOf,
   sketchBox,
   redesignPivot,
 } from "../champion-redesign/registry";
@@ -29,14 +30,16 @@ export const parts = creatureParts;
  * The parts a champion's rig draws: the hat layer only exists for the
  * champions whose crest animates on its own (ANIMATED_CRESTS), the back
  * piece layer only for those whose own wings aren't a back layer
- * (BACK_PIECE_LAYER), so the rest
+ * (BACK_PIECE_LAYER) or who wear a weapon there (Redesign.backWeapon), so the rest
  * load no extra textures.
  */
 export const partsFor = (id: CharacterId): Part[] =>
   frontPartOrder(id).filter(
     (p) =>
       (p !== "hat" || ANIMATED_CRESTS.has(id)) &&
-      (p !== "backpiece" || BACK_PIECE_LAYER.has(id)),
+      (p !== "backpiece" ||
+        BACK_PIECE_LAYER.has(id) ||
+        !!redesignOf(id)?.backWeapon),
   );
 export interface RigAsset {
   key: string;

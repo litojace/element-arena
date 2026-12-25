@@ -1,14 +1,16 @@
 import { mixHex } from "../../champion-markings";
 import { definitions, dot, group, line, mirrored, oval, path } from "../kit";
 import type { Redesign, RedesignView } from "../registry";
+import { laidAlong, unframed } from "../back-weapon";
+import { TIDEFIN_WEAPON } from "./back-weapons";
 import { belted, bodyOf, furOf, headOf } from "./base";
 import { matte, metal } from "./materials";
 import { blush, lampLight, type Kit } from "./soft";
-import { jointsOf } from "./joints";
-import { ONE_HANGS } from "./limb-motion";
+import { HANGING } from "./limb-motion";
 import { ARM_POSES } from "./arm-poses";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
-import { wristsOf } from "./arm-rest";
+import { castHandsWithWeapon } from "./arm-rest";
+import { ownArms } from "./own-arms";
 import { raisedArms } from "./raised-arm";
 
 /**
@@ -314,6 +316,17 @@ const head = (k: Kit, t: Tones, dir: RedesignView) => {
   );
 };
 
+/** The blade as it is drawn: from the middle of its grip to its tip. */
+const BLADE = { grip: [142, 165], tip: [162, 90] } as const;
+/** The blade on the back, in the body's own units. */
+const wornBlade = (k: Kit, t: Tones, dir: RedesignView) => {
+  const { grip, tip } = TIDEFIN_WEAPON.worn[dir];
+  return laidAlong(`<g data-held="1">${blade(k, t)}</g>`, BLADE, {
+    grip: unframed(grip),
+    tip: unframed(tip),
+  });
+};
+
 export const tidefinPolished: Redesign = {
   palette: {
     light: "#dcfbff",
@@ -322,43 +335,19 @@ export const tidefinPolished: Redesign = {
     glow: "#ff86b0",
     accent: "#27386f",
   },
-  ...ONE_HANGS,
+  ...ownArms(ARM_POSES.tidefin, HANGING),
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
-  propArm: {
-    front: 0.15,
-    side: 0,
-    swing: 0.5,
-    sideRange: [0.08, 0.3],
-    sideStrike: 0.14,
-  },
+  backWeapon: TIDEFIN_WEAPON,
+  castHand: castHandsWithWeapon(ARM_POSES.tidefin),
   crestStretch: 1.06,
-  // Held out in front, its tip under the chin.
-  sideBlade: { hilt: [82.4, 149], tip: [40.4, 121.6] },
-  // Under the low gill; in front of the chin; from behind, between the low
-  // gill and the tail's fin.
-  poleTop: { down: [174, 137], left: [45, 136], up: [20, 128] },
-  polePaw: { left: [84.5, 150.5], up: [67, 153.5] },
-  wrists: wristsOf(ARM_POSES.tidefin),
   lowLid: 3,
-  pivots: jointsOf(),
-  castHand: {
-    down: { part: "armR", at: [144, 148] },
-    left: { part: "armR", at: [80, 148] },
-    up: { part: "armR", at: [56, 148] },
-  },
   groundDrop: 5.2,
   draw({ dir, eye, prefix, palette, replaced, arms, sleeve }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
       back = dir === "up";
-    const held = {
-      art: blade(k, t),
-      transform: side
-        ? "translate(-8 -4) rotate(-74 82 147) translate(-61 -3)"
-        : "translate(20 10.4) scale(.86)",
-    };
     const pair = (gills: typeof topGill) =>
       gills(k, t, 138, "r") + mirrored(gills(k, t, 138, "l"));
     const look = (x: number) => eye(x, "#7cf6ff", 9, 10.6);
@@ -370,7 +359,6 @@ export const tidefinPolished: Redesign = {
             belly: t.belly,
             sleeve,
             rest: ARM_POSES.tidefin,
-            held,
             marks: {
               up: [
                 [100, 126, 3],
@@ -383,10 +371,11 @@ export const tidefinPolished: Redesign = {
             },
           }),
           sash(k, t, dir),
-          { dir, replaced },
+          { dir, replaced, armsHang: true },
         ),
         ...(arms === "raised" &&
           raisedArms(k, dir, { fur: t.fur, pad: t.belly, sleeve })),
+        backpiece: wornBlade(k, t, dir),
         tail: group(tail(k, t), "translate(9.6 15.6) scale(.9)"),
         earFar: side ? topGill(k, t, 128, "n") : pair(allGills),
         ears: side ? group(lowGills(k, t, 128, "n"), "translate(2 1)") : "",

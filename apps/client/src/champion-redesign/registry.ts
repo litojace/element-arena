@@ -1,3 +1,4 @@
+import type { BackWeapon } from "./back-weapon";
 import type { CharacterId } from "@arena/shared";
 import type { Facing } from "../animation/controller";
 import type { CreaturePart, Mood } from "../creature-design";
@@ -186,15 +187,8 @@ export interface Redesign {
   propHead?: Record<RedesignView, readonly [number, number]>;
   /** The other end of it: the foot of its handle. */
   propFoot?: Record<RedesignView, readonly [number, number]>;
-  /** The blade in its near paw in profile, facing left: a skin's own replaces it. */
-  sideBlade?: {
-    hilt: readonly [number, number];
-    tip: readonly [number, number];
-  };
-  /** Where the top of what it holds on a stick shows clear of its own parts. */
-  poleTop?: Partial<Record<RedesignView, readonly [number, number]>>;
-  /** The paw that stick is held in, where it is not today's. */
-  polePaw?: Partial<Record<RedesignView, readonly [number, number]>>;
+  /** A weapon on its back, which its paw takes for a strike. */
+  backWeapon?: BackWeapon;
   /**
    * Where the skins' cuffs or small held things go, in the finished picture's
    * units: the right arm's, which the left one mirrors.

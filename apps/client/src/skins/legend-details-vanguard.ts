@@ -1355,11 +1355,10 @@ const ownRiptide = DETAILS.tidefin;
 DETAILS.tidefin = (k) => {
   ownRiptide?.(k);
   if (bladeUnseen(k)) return;
-  const { P, len, butt, under } = swordInHand(k),
+  const { P, len, butt, put } = swordInHand(k),
     end = butt(-6);
   const L = VANGUARD_LOOK.tidefin;
-  k.put(
-    "armR",
+  put(
     k.path(
       `M${P(end, -2.4)}L${P(6, -2.4)}L${P(6, 2.4)}L${P(end, 2.4)}Z`,
       "#2a3a5a",
@@ -1396,7 +1395,6 @@ DETAILS.tidefin = (k) => {
         "none",
         0,
       ),
-    under,
   );
 };
 const ownMedic = DETAILS.pyranda;

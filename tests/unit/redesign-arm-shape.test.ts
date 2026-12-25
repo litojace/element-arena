@@ -58,7 +58,7 @@ describe("the shape of a resting arm", () => {
     (_, pose) => expect(foldedBack(pose.side!.spine)).toBeLessThan(0.3),
   );
 
-  it.each(["tidefin", "astrabun"] as const)(
+  it.each(["astrabun"] as const)(
     "%s: the arm that holds reaches forward in profile, its paw in front",
     (id) => {
       const pose: ArmRest = ARM_POSES[id];
@@ -75,7 +75,7 @@ describe("the shape of a resting arm", () => {
     expect(crease.endsWith("Z")).toBe(true);
   });
 
-  it.each(["tidefin", "astrabun"] as const)(
+  it.each(["astrabun"] as const)(
     "%s: the arm that holds is as thick as the free one",
     (id) => {
       const pose: ArmRest = ARM_POSES[id];

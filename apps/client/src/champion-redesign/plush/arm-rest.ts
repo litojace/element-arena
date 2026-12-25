@@ -312,3 +312,17 @@ export function castHandsOf(rest: ArmRest): Record<RedesignView, CastHand> {
     up: hand(rest.front),
   };
 }
+/**
+ * The same for one that strikes with a weapon: only the paw that holds it is
+ * lit, on the viewer's left from behind (creature-profile, REAR_ARMS_MIRRORED).
+ */
+export function castHandsWithWeapon(
+  rest: ArmRest,
+): Record<RedesignView, CastHand> {
+  const { down, left, up } = castHandsOf(rest);
+  return {
+    down: { ...down, both: undefined },
+    left,
+    up: { ...up, at: [200 - up.at[0], up.at[1]] },
+  };
+}

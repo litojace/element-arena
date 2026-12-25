@@ -197,6 +197,8 @@ export interface SkinArt {
    * art), so the skin's own design hands it something else in its place.
    */
   heldOff?: boolean;
+  /** What it has there instead is on a pole (poleInHand), its head up. */
+  onPole?: boolean;
   /**
    * Draws a see-through champion solid. Glacelle's sea-angel body is a little
    * translucent by design: on its own pale colours that reads as ice, but
@@ -3022,7 +3024,9 @@ function newAccessorySvg(
         );
       const lens = (x: number) =>
         `<ellipse cx="${x}" cy="${y}" rx="11" ry="8"/>`;
-      const holes = side ? lens(near + side * 8) : lens(cx - apart) + lens(cx + apart);
+      const holes = side
+        ? lens(near + side * 8)
+        : lens(cx - apart) + lens(cx + apart);
       const shape = side
         ? `M${near - side * 10} ${y - 4}Q${near + side * 8} ${y - 18} ${near + side * 26} ${y - 8}Q${near + side * 28} ${y + 8} ${near + side * 10} ${y + 12}Q${near - side * 4} ${y + 10} ${near - side * 10} ${y - 4}Z`
         : `M${cx} ${y - 6}Q${cx - 18} ${y - 18} ${cx - 38} ${y - 10}Q${cx - 44} ${y + 8} ${cx - 22} ${y + 13}Q${cx - 8} ${y + 12} ${cx} ${y + 4}Q${cx + 8} ${y + 12} ${cx + 22} ${y + 13}Q${cx + 44} ${y + 8} ${cx + 38} ${y - 10}Q${cx + 18} ${y - 18} ${cx} ${y - 6}Z`;

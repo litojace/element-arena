@@ -27,6 +27,8 @@ const HANG: readonly CharacterId[] = [
   "voltkit",
   "lumoth",
   "auralynx",
+  // Its blade is on its back (back-weapon.test.ts).
+  "tidefin",
 ];
 
 afterEach(() => {
@@ -108,10 +110,7 @@ describe("a redesigned champion's arm in profile", () => {
     return arms.armR.rotation;
   };
   const TURNS = [-2, -0.7, 0, 0.7, 2];
-  const PROPS = [
-    ["astrabun", astrabunPolished],
-    ["tidefin", tidefinPolished],
-  ] as const;
+  const PROPS = [["astrabun", astrabunPolished]] as const;
 
   it.each(PROPS)(
     "%s: strikes with the prop raised, however far it leans",

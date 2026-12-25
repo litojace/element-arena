@@ -35,6 +35,16 @@ import {
   type Facing,
 } from "./controller";
 import { loadRigTextures, showTexture, sizeByResolution } from "./rig-textures";
+import {
+  BACK_WEAPON_LAYER,
+  type BackWeapon,
+} from "../champion-redesign/back-weapon";
+import {
+  DrawnWeapon,
+  moveUnder,
+  pointedFrom,
+  weaponInImage,
+} from "./drawn-weapon";
 import { HeldMallet } from "./held-mallet";
 import { drawnOnCanvas, RigRings } from "./rig-rings";
 import {
@@ -64,13 +74,18 @@ import {
 } from "../creature-design";
 import { rigGroundDrop } from "../ground";
 import {
+  castingHand,
   castingHands,
   handAt,
   drawHandLight,
   lightOver,
   midpoint,
 } from "../champion-redesign/cast-light";
-import { isLateral, redesignOf } from "../champion-redesign/registry";
+import {
+  isLateral,
+  redesignOf,
+  type Redesign,
+} from "../champion-redesign/registry";
 import { closeLids } from "./closed-lids";
 import { headBack } from "../skins/head-seat";
 import {
@@ -266,6 +281,8 @@ export class FighterRig {
   private fxState: AnimationState = "idle";
   /** A twin of each part drawn in one flat colour over it (pose.wash). */
   private washes?: Map<Part, Phaser.GameObjects.Image>;
+  /** The weapon on its back, which its paw takes for a strike. */
+  private weapon = new DrawnWeapon();
   /** The mallet in its paw, put away while a move swings a bigger one. */
   private mallet: HeldMallet;
   /** Light layers over glowing costume pieces, by texture key. */
@@ -408,6 +425,18 @@ export class FighterRig {
   private layer(dir: Facing, part: Part) {
     return this.layers.get(
       rigKey(this.character, dir, part, this.layersSuffix),
+    );
+  }
+  /** Its parts from back to front; a weapon in the paw lies under that arm. */
+  private stack(dir: Facing) {
+    const order = (
+      dir === "down"
+        ? frontPartOrder(this.character)
+        : profilePartOrder(dir, this.character)
+    ).filter((part) => this.images.has(part));
+    if (this.weapon.inPaw) moveUnder(order, BACK_WEAPON_LAYER, "armR");
+    order.forEach((part, index) =>
+      this.root.moveTo(this.images.get(part)!, index),
     );
   }
   trigger(
@@ -586,14 +615,7 @@ export class FighterRig {
     const dir = facing(pose.angle);
     if (dir !== this.dir) {
       this.dir = dir;
-      const order = (
-        dir === "down"
-          ? frontPartOrder(this.character)
-          : profilePartOrder(dir, this.character)
-      ).filter((part) => this.images.has(part));
-      order.forEach((part, index) =>
-        this.root.moveTo(this.images.get(part)!, index),
-      );
+      this.stack(dir);
       for (const [part, image] of this.images) {
         const asset = this.layer(dir, part)!;
         const key = rigKey(this.character, dir, part, this.suffix);
@@ -1319,6 +1341,8 @@ export class FighterRig {
       }
     }
     this.carriedRotation = dir === "down" ? 0 : body.rotation;
+    if (redesign?.backWeapon)
+      this.carryWeapon(redesign, redesign.backWeapon, attack, dt * 1000);
     // A champion's own move never flattens the face: the squash or stretch
     // is the body's, and the head with all it carries keeps its size and
     // shape, riding on top (owner, 28 Nov 2026).
@@ -1535,15 +1559,25 @@ export class FighterRig {
   }
   /** A point in rig pixels on a part, where that part is posed now. */
   private screenPoint(part: Part, p: { x: number; y: number }) {
+    const { x, y } = this.inRig(part, p);
+    return {
+      x: this.root.x + x * this.root.scaleX,
+      y: this.root.y + y * this.root.scaleY,
+    };
+  }
+  /** The same in the rig's own space. */
+  private inRig(part: Part, p: { x: number; y: number }) {
     const asset = this.layer(this.dir, part)!;
-    const image = this.images.get(part)!;
+    const drawn = this.images.get(part)!;
+    const image =
+      part === BACK_WEAPON_LAYER ? this.weapon.poseOf(drawn) : drawn;
     const dx = ((p.x - asset.x) * image.scaleX) / 0.5,
       dy = ((p.y - asset.y) * image.scaleY) / 0.5;
     const cos = Math.cos(image.rotation),
       sin = Math.sin(image.rotation);
     return {
-      x: this.root.x + (image.x + dx * cos - dy * sin) * this.root.scaleX,
-      y: this.root.y + (image.y + dx * sin + dy * cos) * this.root.scaleY,
+      x: image.x + dx * cos - dy * sin,
+      y: image.y + dx * sin + dy * cos,
     };
   }
   /** A landmark of the front art (200×190 canvas), as it faces and stands now. */
@@ -1643,11 +1677,40 @@ export class FighterRig {
     );
   }
 
+  /** The weapon on its back, or in the paw that strikes with it. */
+  private carryWeapon(
+    design: Redesign,
+    own: BackWeapon,
+    drawn: boolean,
+    dtMs: number,
+  ) {
+    const image = this.images.get(BACK_WEAPON_LAYER)!,
+      arm = this.images.get("armR")!,
+      dir = this.dir;
+    const weapon = weaponInImage(
+      this.character,
+      dir,
+      this.layer(dir, BACK_WEAPON_LAYER)!,
+      skinOfSuffix(this.suffix),
+    )!;
+    const hand = castingHand(design, dir === "right" ? "left" : dir);
+    const [hx, hy] = handAt(hand, this.raised);
+    const paw = this.inRig(
+      "armR",
+      rigPoint("armR", dir === "right" ? 200 - hx : hx, hy),
+    );
+    const angle = pointedFrom(own, dir, arm, paw);
+    const wasInPaw = this.weapon.inPaw;
+    this.weapon.carry(image, weapon, { ...paw, angle }, drawn, dtMs);
+    if (this.weapon.inPaw !== wasInPaw) this.stack(dir);
+  }
+
   /** The arm angle that keeps an upright prop standing (UPRIGHT_PROP_ARM). */
   private get propArm() {
-    return (
-      redesignOf(this.character)?.propArm ?? UPRIGHT_PROP_ARM[this.character]
-    );
+    const design = redesignOf(this.character);
+    // One that wears its weapon on its back has both paws free.
+    if (design?.backWeapon) return undefined;
+    return design?.propArm ?? UPRIGHT_PROP_ARM[this.character];
   }
   private propHold() {
     const prop = this.propArm;
