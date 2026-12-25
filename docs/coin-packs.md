@@ -127,9 +127,8 @@ apart from everything bought with coins. `coin-tab.ts`, styled in
 `themes/poster/coin-tab.css`:
 
 - Five tiles in one row, all in sight at once on every phone: the picture, the
-  whole number of coins, a small line that says how much of it is bonus
-  ("incl. 500 bonus", never "+500", which read as more on top; owner, 25 Dec),
-  and one gold button with **the store's
+  base in gold, the bonus on top of it as a green chip ("+500", no words;
+  owner, 25 Dec 2026), and one gold button with **the store's
   own price**, written as the store writes it. No price in the client, no
   "best value", no crossed-out price, no countdown.
 - There is no fighter to dress there, so the panel takes the stage's column

@@ -158,15 +158,7 @@ picture, so they hold whichever art is picked.
    [Environment Variables](https://render.com/docs/configure-environment-variables),
    read through a search: a button may be named a little differently.)
 
-7. The Founder Pack gives 6,767 coins from 2.0. Change its description, and
-   send the change with 2.0, not before:
-   `6,767 coins, a Founder frame, aura and title` (44 of 45 characters). Its
-   price, name and product ID stay. Its review screenshot is taken again from
-   the new card.
-
-Google Play comes later: the Android app sells nothing yet. The Founder Pack's
-text there: `Back TussleTails early: 6,767 coins plus the Founder frame, the
-Founder aura and the Founder title. One per account.`
+Google Play comes later: the Android app sells nothing yet.
 
 ## 3. App Store listing
 
@@ -190,12 +182,12 @@ Replaces the "In-app purchase" paragraph in section 6:
 
 ```notes
 In-app purchases:
-1. Founder Pack (Non-Consumable, com.litojace.elementarena.founder), once per account. It now gives 6,767 coins (6,000 in version 1.1); its price, frame, aura and title are unchanged.
+1. Founder Pack (Non-Consumable, com.litojace.elementarena.founder), once per account, unchanged since version 1.1.
 2. Five coin packs (Consumable, com.litojace.elementarena.coins.1 to .5): 1,100, 2,900, 6,000, 12,500 and 36,000 in-game coins. They can be bought more than once.
 
 To find them: log in with the demo account, then in the Lobby tap Shop, then the last tab, Coins (until it is opened, on a small phone in some languages the tab shows only its coin icon). When an item costs more coins than the player has, a "Buy coins" button leads to the same place.
 
-- The exact number of coins is shown before the purchase, the bonus included. The bonus is a permanent part of the pack, not a limited offer. Nothing is random.
+- Each tile shows a base amount and, from the second pack on, a bonus on top ("5,500" and "+500"); the product's name is their sum (6,000 Coins), and that sum is what arrives. The bonus is a permanent part of the pack, not a limited offer. Nothing is random.
 - In the sandbox an account is credited for up to 10 packs a day.
 - Coins buy skins and other looks, pets and Lobby dens. They never expire and can't be traded, sent to another player or cashed out.
 - A pet can help in fights against bots and bosses, never against people.
@@ -243,7 +235,7 @@ What is kept about a purchase is the same as for the Founder pack.
 
 > Yes, in the iPhone app (and the Android app once it's out). There are five
 > **coin packs**, which you can buy as often as you like, and the **Founder
-> pack**, a one-time supporter pack with 6,767 coins plus the Founder frame,
+> pack**, a one-time supporter pack with 6,000 coins plus the Founder frame,
 > aura and title, which nothing else gives. Prices are shown in your store's
 > currency. You can also earn coins by playing, and against other players
 > nothing you can buy gives an edge. The website and the browser game sell

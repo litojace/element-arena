@@ -1323,7 +1323,7 @@ const lines: Lines<typeof shop> = {
   "shop.coins.tab": "Nạp xu",
   "shop.coins.what":
     "Dùng xu để mua skin, hiệu ứng và thú cưng. Chơi game cũng kiếm được xu.",
-  "shop.coins.bonus": "Gồm {coins} xu tặng",
+  "shop.coins.sum": "{base} xu, tặng thêm {bonus} xu, tổng cộng {total} xu",
   "shop.coins.back": "Quay lại",
   "shop.coins.get": "Mua xu",
   "shop.coins.landed": "{coins} xu vừa về ví. Ting ting!",

@@ -350,7 +350,7 @@ for (const [lang, size] of RUNS)
       await expect(cards).toHaveCount(4);
       await expect(pack.locator(".reveal-card.is-flipped")).toHaveCount(4);
       await expect(cards.nth(0)).toHaveAttribute("data-slot", "coins");
-      await expect(cards.nth(0).locator(".reveal-name")).toContainText("6,767");
+      await expect(cards.nth(0).locator(".reveal-name")).toContainText("6,000");
       for (const [i, slot] of ["frame", "aura", "title"].entries())
         await expect(cards.nth(i + 1)).toHaveAttribute("data-slot", slot);
       // The stagger has played (the last card waits 0.45 s, then 0.7 s).

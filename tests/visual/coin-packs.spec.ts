@@ -152,14 +152,19 @@ for (const lang of ["en", "es", "vi", "zh-Hans", "ja", "ko"] as Locale[])
         const tile = page.locator(`[data-coin-pack="${pack.productId}"]`);
         await expect(tile).toBeInViewport({ ratio: 1 });
         await expect(tile.locator(".coin-pack-amount")).toHaveText(
-          pack.coins.toLocaleString("en-US"),
+          pack.base.toLocaleString("en-US"),
         );
         const bonus = tile.locator(".coin-pack-bonus");
         if (pack.bonus)
-          await expect(bonus).toContainText(pack.bonus.toLocaleString("en-US"));
-        else await expect(bonus).toHaveText("");
-        // Inside the total, never "+": it read as more on top (owner, 25 Dec).
-        await expect(bonus).not.toContainText("+");
+          await expect(bonus).toHaveText(
+            `+${pack.bonus.toLocaleString("en-US")}`,
+          );
+        else await expect(bonus).toHaveCount(0);
+        // Heard on the button: what arrives, the two together.
+        await expect(buy(page, n)).toHaveAttribute(
+          "aria-label",
+          new RegExp(pack.coins.toLocaleString("en-US")),
+        );
         await expect(buy(page, n)).toHaveText(US_PRICES[n]);
       }
       expect(

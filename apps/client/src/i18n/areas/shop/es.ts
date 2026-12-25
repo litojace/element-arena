@@ -1360,7 +1360,7 @@ const lines: Lines<typeof shop> = {
   "shop.coins.tab": "Monedas",
   "shop.coins.what":
     "Con monedas compras skins, efectos y mascotas. Todo eso también se consigue jugando.",
-  "shop.coins.bonus": "Incluye {coins} extra",
+  "shop.coins.sum": "{base} monedas más {bonus} de regalo, {total} en total",
   "shop.coins.back": "Volver",
   "shop.coins.get": "Comprar monedas",
   "shop.coins.landed": "¡Acaban de llegar {coins} monedas! ¡Clin, clin!",

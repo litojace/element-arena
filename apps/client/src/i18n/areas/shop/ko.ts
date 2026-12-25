@@ -1273,7 +1273,7 @@ const lines: Lines<typeof shop> = {
   "shop.coins.tab": "코인",
   "shop.coins.what":
     "코인으로 스킨, 효과, 펫을 살 수 있어요. 플레이해서 모은 코인으로도 모두 살 수 있어요.",
-  "shop.coins.bonus": "보너스 {coins} 포함",
+  "shop.coins.sum": "{base}코인에 보너스 {bonus}코인, 모두 {total}코인",
   "shop.coins.back": "뒤로",
   "shop.coins.get": "코인 구매",
   "shop.coins.landed": "코인 {coins}개가 도착했어요. 짤랑!",
