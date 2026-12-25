@@ -378,3 +378,21 @@ the LEAD says when they are on main.
 2.5 s. `story-comic-feet-down.spec.ts` (58e1acac0, comes with chapter 2) was
 red on that page before and passes on all of chapter 6. The branch
 `claude/story-ch6-previously` is merged up: a16faeb0a.
+
+## The caption kit (25 Dec), new head 1d7024413
+
+`claude/story-caption-kit` (dfaac6bf4, #1720, with main ab0a0ba66) is merged in.
+No page of chapter 6 had to move. The kit's one caption rule takes the place of
+the list of dark places, our "dusk" included. Pictures: `captions/`.
+
+- `story-captions.spec.ts`: chapter 6 passes, six languages at three sizes.
+  Twelve reds are chapter 3's old `ch3.opening` on this branch (the moon in the
+  caption's band, on both phones); its own branch mends it.
+- Chapter 6's comics and briefings: 141 pass. Bubbles, figures, results: pass.
+- Unit: 10,387 pass, 17 fail: the 13 above and four that came with main.
+  `story-map-return`, c6, three times: chapter 6 opens after c5, which isn't in
+  the catalog here. `story-trail-paint`, "show the stops each trail has now":
+  the trails of chapters 2, 3 and 6.
+- `claude/story-ch6-previously` is merged up: 2712db499. Run the caption spec
+  on it once chapter 5 is in.
+- #1670 (frames, Keeper titles) is on main; #1669 (stickers) is not yet.
