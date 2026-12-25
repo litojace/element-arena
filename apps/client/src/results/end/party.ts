@@ -39,7 +39,7 @@ export function partyFoot(s: Snapshot, me: Fighter, words: PartyWords) {
     },
     leave: {
       id: "raid-exit",
-      icon: "home",
+      icon: "leave",
       label: t("results.end.menu"),
       aria: words.menu,
     },

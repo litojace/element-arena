@@ -1,7 +1,6 @@
 import { sayReady } from "./battle/say-ready";
 import { setHudHidden, setHudMarkup } from "./hud-dom";
 import { drawBossBattleEffects } from "./boss-spell-art";
-import { resultXp } from "./adventure-ui";
 import type { Journey } from "../../../packages/shared/src/journey";
 import {
   drawConductorRing,
@@ -33,13 +32,11 @@ import { fillReadyButton, readyButton, type ArenaLoad } from "./briefing-ready";
 import "./screens/raid-cards.css";
 import "./screens/raid-rites.css";
 import { paintRaidParty } from "./raid-party";
-import { raidContributions } from "./raid-presentation";
 import { paintRaidHud, raidHudView } from "./raid-hud";
 import { watchCallout } from "./battle/callout-cover";
-import { keeperHolding, sharePipsLit } from "./story/keeper-phase";
-import { storyLine } from "./story/story-lines";
-import { storyLineKey } from "../../../packages/shared/src/story/lines";
+import { sharePipsLit } from "./story/keeper-phase";
 import { storyFloorCard } from "./story/story-floor-card";
+import { renderRaidEnd } from "./battle/raid-match-end";
 import { renderStoryResults } from "./story/story-results";
 import { briefingKicker } from "./story/stage-label";
 import { stageWhy } from "./story/stage-why";
@@ -67,8 +64,6 @@ import {
   traitName,
   traitText,
 } from "./raid-words";
-import { raidGuideBossFor } from "./raid-guide-art";
-import { defeatTip } from "./raid-defeat-tip";
 import { spireOverlay } from "./spire-ui";
 import { drawSpireCourt } from "./spire-battle";
 import { raidBriefingGuide } from "./raid-briefing";
@@ -111,10 +106,6 @@ const escape = (s: string) =>
         c
       ]!,
   );
-const time = (s: number) =>
-  `${Math.floor(s / 60)}:${Math.floor(s % 60)
-    .toString()
-    .padStart(2, "0")}`;
 export { portraitAvatar } from "./portraits";
 /** The result whose saved progress was already fetched, per overlay. */
 const resultProgress = new WeakMap<HTMLElement, string>();
@@ -201,6 +192,8 @@ export function renderRaidUI(
   // A story Keeper's own results (story/story-results.ts).
   if (state.phase === "finished" && state.story)
     return renderStoryResults(overlay, state, me);
+  if (state.phase === "finished")
+    return renderRaidEnd(overlay, state, me.id, journey);
   overlay.style.pointerEvents = "auto";
   let title = "",
     body = "",
@@ -244,66 +237,7 @@ export function renderRaidUI(
   } else if (state.phase === "paused") {
     title = t("raid.paused.title");
     body = `<p>${escape(t("raid.paused.text"))}</p>`;
-  } else if (state.phase === "finished") {
-    // A story Keeper's phase ends on its own line ("Cragmuff sits down."),
-    // not on a raid's "defeated" (story/keeper-phase.ts).
-    title =
-      r.result === "victory"
-        ? // Only a known story line (our own words): the title is markup.
-          keeperHolding(r) && storyLineKey(r.message ?? "")
-          ? storyLine(r.message)
-          : t("raid.result.won", { boss: raidBossTitle(r) })
-        : t(`raid.result.lost.${r.boss}`);
-    const heroes = state.players.filter((p) => isRaider(p) && !p.out);
-    const readyCount = heroes.filter((p) => p.ready).length;
-    const retryWait = me.ready || !heroes.every((p) => p.connected);
-    actions = `<p class="ui-note rc-meta">${escape(heroes.length === 1 ? t("raid.result.soloAgain") : t("raid.result.teamAgain", { n: readyCount, all: heroes.length }))}</p>${uiActions(
-      uiButton(t("raid.result.exit"), {
-        kind: "danger",
-        icon: "home",
-        attrs: { id: "raid-exit" },
-      }),
-      uiButton(t("raid.result.change"), {
-        icon: "swap",
-        attrs: {
-          id: "raid-lobby",
-          "aria-label": t("raid.result.changeLabel"),
-          title: t("raid.result.changeLabel"),
-        },
-      }),
-      uiButton(me.ready ? t("raid.result.waiting") : t("raid.result.again"), {
-        kind: "primary",
-        icon: me.ready ? undefined : "again",
-        disabled: retryWait,
-        attrs: {
-          id: "raid-retry",
-          "aria-label": me.ready
-            ? t("raid.result.waitingLabel")
-            : t("raid.result.again"),
-        },
-      }),
-    )}`;
-    // Saved state and the retry count share one bar under the scoreboard;
-    // the next milestone lives in the Raid Hub (the reward reveal still runs).
-    const saved =
-      r.result === "victory"
-        ? r.rewardStatus === "saved"
-          ? t("raid.result.saved")
-          : r.rewardStatus === "unavailable"
-            ? t("raid.result.unsaved")
-            : t("raid.result.saving")
-        : r.rewardStatus === "saved"
-          ? t(`raid.result.savedStats.${r.boss}`)
-          : "";
-    body = `<div class="rc-summary"><span class="rc-art" aria-hidden="true"><svg viewBox="-65 -65 130 115">${raidGuideBossFor(r.boss)}</svg></span><div class="rc-stats"><span class="rc-stat"><b class="ui-num">${time(r.elapsed)}</b><small>${escape(r.result === "victory" ? t("raid.result.clearTime") : t("raid.result.survived"))}</small></span><span class="rc-stat"><b class="ui-num">${r.revives}</b><small>${escape(t("raid.result.revives"))}</small></span><span class="rc-stat"><b class="ui-num">${r.downs}</b><small>${escape(t("raid.result.downs"))}</small></span></div></div>${raidContributions(state, me.id)}${saved ? `<p class="rc-save${r.rewardStatus === "saved" ? " is-saved" : r.rewardStatus === "unavailable" ? " is-error" : ""}" role="status">${escape(saved)}</p>` : ""}${r.result === "victory" ? "" : `<p class="rc-tip">${escape(defeatTip(state))}</p>`}${!heroes.every((p) => p.connected) ? `<p class="rc-tip">${escape(t("raid.result.disconnected"))}</p>` : ""}`;
   }
-  if (state.phase === "finished" && !spire)
-    body += resultXp(
-      journey,
-      r.resultId ? `raid:${r.resultId}` : undefined,
-      state.activityStatus,
-      state.activityEligible?.includes(me.id) ?? true,
-    );
   const previousCard = overlay.querySelector<HTMLElement>(
     ".raid-overlay, .rc-card, .rites-screen",
   );
@@ -321,10 +255,9 @@ export function renderRaidUI(
       : 0;
   const active = document.activeElement;
   const focusId = active && previousCard?.contains(active) ? active.id : "";
-  // The briefing and the results use the hub's shared panel, tags and
-  // buttons (UI remodel step 5); the rites, countdown and pause keep the
-  // match's own card.
-  const shared = state.phase === "briefing" || state.phase === "finished";
+  // The briefing uses the hub's shared panel, tags and buttons (UI remodel
+  // step 5); the rites, countdown and pause keep the match's own card.
+  const shared = state.phase === "briefing";
   // The rites take the whole screen, as the countdown does
   // (screens/raid-rites.css); so do the Spire's blessings (spire-ui.ts).
   const rites =
@@ -338,21 +271,16 @@ export function renderRaidUI(
     // The countdown (3, 2, 1) is the PvP one, raids and the Spire alike:
     // the whole screen, one big number, no card (style.css, .is-countdown).
     "is-countdown": state.phase === "countdown",
-    // The briefing ("I'm ready") and the results take the whole screen in
-    // the PvP Reveal's style, raids and the Spire alike (match-sheet.css):
-    // every mode opens and ends the same way (owner, 22 Nov 2026).
+    // The briefing ("I'm ready") takes the whole screen in the PvP Reveal's
+    // style, raids and the Spire alike (match-sheet.css).
     "is-sheet": shared,
-    // A clear: the results wait for the boss's collapse (style.css). The
-    // mark stays while the results show, so the wait never starts again
-    // when the reward status updates.
-    "raid-victory-reveal": r.result === "victory" && state.phase === "finished",
   });
   const replaced = setOverlayMarkup(
     overlay,
     rites
       ? (spire?.screen ?? ritesScreen(state, me, kicker))
       : shared
-        ? `<div class="ui rc-card ${state.phase === "finished" ? `is-results ${r.result === "victory" ? "is-victory" : "is-defeat"}` : `is-briefing${state.story ? " is-story" : ""}`}" role="dialog" aria-label="${escape(title)}"><header class="rc-head"><span class="ui-kicker">${escape(kicker)}</span><h2 class="ui-title">${title}</h2></header>${state.phase === "finished" ? `<div class="rc-body panel-scroll" tabindex="0" role="region" aria-label="${escape(t("raid.result.details"))}">${body}</div>` : body}<footer class="rc-foot">${actions}</footer></div>`
+        ? `<div class="ui rc-card is-briefing${state.story ? " is-story" : ""}" role="dialog" aria-label="${escape(title)}"><header class="rc-head"><span class="ui-kicker">${escape(kicker)}</span><h2 class="ui-title">${title}</h2></header>${body}<footer class="rc-foot">${actions}</footer></div>`
         : `<div class="overlay-card raid-overlay${state.phase === "intermission" ? " raid-draft action-overlay" : state.phase === "countdown" ? " countdown-card" : ""}"><span class="eyebrow">${escape(kicker)}</span><h2>${title}</h2>${actions ? `<div class="panel-scroll" tabindex="0" role="region" aria-label="${escape(t("raid.result.details"))}">${body}</div><div class="panel-actions">${actions}</div>` : body}</div>`,
     undefined,
     // Picking a rite redraws the same panel: it doesn't pop in again.
@@ -407,10 +335,6 @@ export function renderRaidUI(
     overlay.querySelectorAll<HTMLButtonElement>("[data-raid-rite]"),
   ))
     b.onclick = () => void request("rite", { id: b.dataset.raidRite });
-  const retry = overlay.querySelector<HTMLButtonElement>("#raid-retry");
-  if (retry) retry.onclick = () => void request("rematch");
-  const lobby = overlay.querySelector<HTMLButtonElement>("#raid-lobby");
-  if (lobby) lobby.onclick = () => void request("lobby");
 }
 /**
  * Watching a raid: the boss's bar and cue, and every raider's health in the

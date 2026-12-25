@@ -1,0 +1,761 @@
+/* The results (results/screen/): the court you fought on, whoever stands on
+   it, and the words beside them. One set of slots for every kind of match.
+   Sizes go by --u, one CSS px on a phone and more on a larger screen, so the
+   picture keeps its shape. */
+:root[data-ui="poster"] .rx {
+  --words: calc(352 * var(--u));
+  --edge: calc(10 * var(--u));
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: var(--paper);
+  background: var(--ink);
+  font-family: var(--font-body);
+}
+:root[data-ui="poster"] :is(.rx, .rx-stage) {
+  --u: clamp(1px, min(100vw / 852, 100vh / 393), 2.2px);
+}
+
+/* ---- The stage: made while the match loads, unseen until its end. */
+:root[data-ui="poster"] .rx-stage {
+  --words: calc(352 * var(--u));
+  --edge: calc(10 * var(--u));
+  /* Where the feet stand, from the bottom. */
+  --floor: 10%;
+  position: absolute;
+  inset: 0;
+}
+:root[data-ui="poster"] .rx-stage.is-waiting {
+  position: fixed;
+  z-index: -1;
+  opacity: 0;
+  pointer-events: none;
+}
+:root[data-ui="poster"] .rx-stage.is-asleep {
+  visibility: hidden;
+}
+:root[data-ui="poster"] .rx-ground {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* The light says how it went: a warm sun on a win, dusk on a loss. */
+:root[data-ui="poster"] .rx-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    46% 80% at 28% 52%,
+    rgba(255, 226, 150, 0.34),
+    rgba(255, 200, 110, 0.04)
+  );
+  pointer-events: none;
+}
+:root[data-ui="poster"] .rx.is-loss .rx-stage::after {
+  background: radial-gradient(
+    46% 80% at 28% 62%,
+    rgba(44, 38, 84, 0.3),
+    rgba(20, 18, 48, 0.66)
+  );
+}
+/* The words' side is in shade, so they need no box. */
+:root[data-ui="poster"] .rx-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    90deg,
+    transparent calc(100% - var(--words) - var(--safe-right) - 120 * var(--u)),
+    rgba(13, 13, 15, 0.86)
+      calc(100% - var(--words) - var(--safe-right) + 6 * var(--u)),
+    rgba(13, 13, 15, 0.94)
+  );
+}
+/* All that is drawn stays left of the words. */
+:root[data-ui="poster"] .rx-scene {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  left: var(--edge);
+  right: calc(
+    var(--words) + max(var(--safe-right), var(--edge)) + 14 * var(--u)
+  );
+}
+/* Several stand clear of the phone's island; one scene may reach under it. */
+:root[data-ui="poster"] .rx-scene:not([data-count="1"]) {
+  left: max(var(--safe-left), var(--edge));
+}
+
+/* ---- Whoever stands there, side by side on one line. */
+:root[data-ui="poster"] .rx-actor {
+  --size: calc(128 * var(--u));
+  position: absolute;
+  margin: 0;
+  width: var(--size);
+  height: var(--size);
+  left: calc((var(--i) + 0.5) / var(--n) * 100% - var(--size) / 2);
+  /* The feet stand 88% down the figure's box. */
+  bottom: calc(var(--floor) + var(--lift, 0px) - var(--size) * 0.12);
+  /* A scene wider than the room is drawn smaller, from the feet. */
+  transform: scale(var(--fit, 1));
+  transform-origin: 50% 88%;
+  transition: transform 0.5s ease-in-out;
+}
+:root[data-ui="poster"] .rx-actor[hidden] {
+  display: none;
+}
+:root[data-ui="poster"] [data-count="1"] > .rx-actor {
+  --size: calc(262 * var(--u));
+}
+:root[data-ui="poster"] [data-count="1"].has-boss > .rx-actor {
+  --size: calc(150 * var(--u));
+}
+:root[data-ui="poster"] [data-count="2"]:not(.has-boss) > .rx-actor {
+  --size: calc(200 * var(--u));
+}
+:root[data-ui="poster"] [data-count="1"]:not(.has-boss) {
+  --floor: 14%;
+}
+/* Where it stands: one soft shadow, the same light as the court's. */
+:root[data-ui="poster"] .rx-actor::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 88%;
+  width: 46%;
+  height: 9%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: rgba(8, 6, 12, 0.42);
+}
+:root[data-ui="poster"] .rx-actor > .lobby-fighter-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* Your mark where others stand with you: under your feet, clear of all. */
+:root[data-ui="poster"] .rx-actor figcaption {
+  display: none;
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+  font: 400 calc(14 * var(--u)) / 1.3 var(--font-display);
+  text-transform: uppercase;
+  color: var(--paper);
+  text-shadow: var(--bare-word-edge);
+}
+:root[data-ui="poster"] .rx-actor.is-you:not([data-place]) figcaption {
+  display: block;
+}
+
+/* ---- Free-for-all: a podium on the court, the fourth beside it. */
+:root[data-ui="poster"] .rx-podium:empty {
+  display: none;
+}
+:root[data-ui="poster"] .rx-podium {
+  position: absolute;
+  left: 0;
+  right: 25%;
+  bottom: 9%;
+  display: flex;
+  align-items: flex-end;
+}
+:root[data-ui="poster"] .rx-podium::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -3%;
+  right: -3%;
+  bottom: calc(-10 * var(--u));
+  height: calc(24 * var(--u));
+  border-radius: 50%;
+  background: rgba(8, 6, 12, 0.5);
+  filter: blur(4px);
+}
+:root[data-ui="poster"] .rx-step {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: calc(var(--h) * var(--u));
+  display: grid;
+  place-items: center;
+  color: #2c2721;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.16),
+      transparent 12% 88%,
+      rgba(0, 0, 0, 0.2)
+    ),
+    linear-gradient(#a99d89, #6f6557);
+  box-shadow: inset 0 calc(-4 * var(--u)) 0 rgba(30, 24, 18, 0.5);
+}
+:root[data-ui="poster"] .rx-step::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: calc(18 * var(--u));
+  background: linear-gradient(#bdb29f, #d8cdb9);
+  border-bottom: 2px solid #efe5d2;
+}
+:root[data-ui="poster"] .rx-step.is-1 {
+  --h: 102;
+  z-index: 1;
+}
+:root[data-ui="poster"] .rx-step.is-2 {
+  --h: 78;
+}
+:root[data-ui="poster"] .rx-step.is-3 {
+  --h: 60;
+}
+:root[data-ui="poster"] .rx-step.is-you {
+  background: var(--paper);
+}
+:root[data-ui="poster"] .rx-step i {
+  margin-bottom: calc(14 * var(--u));
+  font: 400 calc(28 * var(--u)) / 1 var(--font-display);
+}
+:root[data-ui="poster"] .rx-step small {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  bottom: calc(6 * var(--u));
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: calc(12 * var(--u));
+  font-weight: 800;
+}
+:root[data-ui="poster"] .rx-step:not(.is-you) small {
+  color: var(--paper);
+  text-shadow: var(--bare-word-edge);
+}
+:root[data-ui="poster"] .rx-beside {
+  position: absolute;
+  left: calc(100% + 100% / 6);
+  bottom: calc(-24 * var(--u));
+  transform: translateX(-50%);
+  font-size: calc(12 * var(--u));
+  font-weight: 700;
+  text-shadow: var(--bare-word-edge);
+  white-space: nowrap;
+}
+/* On its step: the step's height and half its top. */
+:root[data-ui="poster"] .rx-actor[data-place="1"] {
+  --at: 37.5%;
+  --lift: calc(110 * var(--u));
+}
+:root[data-ui="poster"] .rx-actor[data-place="2"] {
+  --at: 12.5%;
+  --lift: calc(86 * var(--u));
+}
+:root[data-ui="poster"] .rx-actor[data-place="3"] {
+  --at: 62.5%;
+  --lift: calc(68 * var(--u));
+}
+:root[data-ui="poster"] .rx-actor[data-place="4"] {
+  --at: 87.5%;
+  --fit: 0.89;
+}
+:root[data-ui="poster"] .rx-actor[data-place] {
+  left: calc(var(--at) - var(--size) / 2);
+}
+
+/* ---- A raid: the boss behind its team. */
+:root[data-ui="poster"] :is(.rx-boss, .rx-boss-shade) {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+:root[data-ui="poster"] .rx-boss {
+  bottom: calc(var(--floor) + 78 * var(--u));
+  /* Cragmuff beaten is 185 px tall; the others by the same scale. */
+  width: calc(var(--wide, 0) * 0.384 * var(--u));
+  max-width: 100%;
+}
+:root[data-ui="poster"] .rx-boss[hidden] {
+  display: none;
+}
+:root[data-ui="poster"] .rx-boss-shade {
+  width: 68%;
+  height: calc(35 * var(--u));
+  bottom: calc(var(--floor) + 66 * var(--u));
+  border-radius: 50%;
+  background: rgba(8, 6, 12, 0.4);
+  filter: blur(3px);
+}
+
+/* ---- The words. */
+:root[data-ui="poster"] .rx-body {
+  position: absolute;
+  z-index: 2;
+  top: calc(max(var(--safe-top), 0px) + 22 * var(--u));
+  bottom: calc(max(var(--safe-bottom), 4px) + 6 * var(--u));
+  right: max(var(--safe-right), var(--edge));
+  width: var(--words);
+  display: flex;
+  flex-direction: column;
+}
+:root[data-ui="poster"] .rx-words {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+:root[data-ui="poster"] .rx-body :is(p, h2, ul) {
+  margin: 0;
+  padding: 0;
+}
+:root[data-ui="poster"] .rx-body ul {
+  list-style: none;
+}
+:root[data-ui="poster"] .rx-mode {
+  font-size: calc(13 * var(--u));
+  font-weight: 700;
+  color: var(--paper);
+  text-shadow: var(--bare-word-edge);
+}
+:root[data-ui="poster"] .rx-mode b {
+  font-weight: 800;
+  margin-right: 6px;
+}
+:root[data-ui="poster"] .rx .rx-head h2 {
+  font: 400 calc(64 * var(--u)) / 1.12 var(--font-display);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--paper);
+  text-shadow: 0 3px 0 rgba(8, 6, 12, 0.55);
+  white-space: nowrap;
+}
+/* Vietnamese capitals carry two marks: clear of the line above. */
+:root[data-ui="poster"]:lang(vi) .rx .rx-head h2 {
+  padding-top: 0.2em;
+}
+:root[data-ui="poster"] :is(.rx-line, .rx-status, .rx-note > p) {
+  font-size: calc(14 * var(--u));
+  font-weight: 600;
+  color: var(--paper);
+  text-shadow: var(--bare-word-edge);
+}
+:root[data-ui="poster"] .rx-head .rx-line {
+  font-size: calc(15 * var(--u));
+}
+:root[data-ui="poster"] .rx-paid .rx-status {
+  font-size: calc(13 * var(--u));
+}
+:root[data-ui="poster"] .rx-status.is-saved {
+  color: var(--tx-ok);
+}
+:root[data-ui="poster"] .rx-status.is-error {
+  color: var(--tx-hot);
+}
+:root[data-ui="poster"] .rx-note p {
+  font-weight: 700;
+}
+:root[data-ui="poster"] .rx-offers {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+/* What the match paid takes the room it has, evenly. */
+:root[data-ui="poster"] .rx-paid {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+}
+
+/* ---- The big moments. */
+:root[data-ui="poster"] .rx-moments {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(12 * var(--u));
+}
+:root[data-ui="poster"] .rx-moments li {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: calc(52 * var(--u)) minmax(0, 1fr);
+  column-gap: calc(9 * var(--u));
+  align-items: center;
+  text-shadow: var(--bare-word-edge);
+}
+:root[data-ui="poster"] .rx-moments[data-count="1"] {
+  grid-template-columns: 1fr;
+}
+:root[data-ui="poster"] .rx-medal {
+  grid-row: 1 / 3;
+  width: calc(52 * var(--u));
+}
+:root[data-ui="poster"] .rx-medal text {
+  text-shadow: none;
+  font: 400 22px/1 var(--font-display);
+  fill: #15120f;
+}
+:root[data-ui="poster"] .rx-moments b {
+  align-self: end;
+  font: 400 calc(24 * var(--u)) / 1.15 var(--font-display);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+:root[data-ui="poster"] .rx-moments small {
+  align-self: start;
+  font-size: calc(12 * var(--u));
+  font-weight: 600;
+}
+
+/* ---- The rewards. */
+:root[data-ui="poster"] .rx-rewards {
+  --icon: 26;
+  --word: 25;
+  display: flex;
+  align-items: flex-start;
+  gap: calc(22 * var(--u));
+}
+/* The fewer they are, the larger. */
+:root[data-ui="poster"] .rx-rewards[data-count="1"] {
+  --icon: 42;
+  --word: 42;
+}
+:root[data-ui="poster"] .rx-rewards[data-count="2"] {
+  --icon: 32;
+  --word: 32;
+  gap: calc(30 * var(--u));
+}
+:root[data-ui="poster"] .rx-moments ~ .rx-rewards {
+  --icon: 26;
+  --word: 25;
+}
+:root[data-ui="poster"] .rx-reward {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: calc(7 * var(--u));
+  text-shadow: var(--bare-word-edge);
+}
+:root[data-ui="poster"] .rx-icon {
+  display: grid;
+  place-items: center;
+  filter: var(--bare-icon-edge);
+}
+:root[data-ui="poster"] .rx-icon svg {
+  width: calc(var(--icon, 22) * var(--u));
+  height: calc(var(--icon, 22) * var(--u));
+  color: inherit;
+}
+:root[data-ui="poster"] .rx-reward b {
+  font: 400 calc(var(--word) * var(--u)) / 1.1 var(--font-display);
+  white-space: nowrap;
+}
+:root[data-ui="poster"] .rx-reward small {
+  grid-column: 1 / -1;
+  margin-top: calc(3 * var(--u));
+  text-wrap: balance;
+  font-size: calc(12 * var(--u));
+  font-weight: 600;
+}
+:root[data-ui="poster"] .rx-bar {
+  grid-column: 1 / -1;
+  position: relative;
+  height: calc(5 * var(--u));
+  margin-top: calc(4 * var(--u));
+  background: rgba(8, 6, 12, 0.62);
+}
+:root[data-ui="poster"] .rx-bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--to) * 100%);
+  background: currentColor;
+}
+/* What you had before the match, quieter than what it added. */
+:root[data-ui="poster"] .rx-bar:not(.is-down) i::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(min(var(--from), var(--to)) / max(var(--to), 0.001) * 100%);
+  background: rgba(8, 6, 12, 0.42);
+}
+:root[data-ui="poster"] .rx-reward :is(b, .rx-icon, .rx-bar) {
+  color: var(--own, var(--paper));
+}
+:root[data-ui="poster"] .is-coins {
+  --own: var(--tx-coin);
+}
+:root[data-ui="poster"] :is(.is-xp, .is-season) {
+  --own: var(--tx-time);
+}
+/* Up is green, down is only said: the rank's own color is its name's. */
+:root[data-ui="poster"] .rx-reward.is-rank :is(b, .rx-icon, .rx-bar) {
+  color: var(--tx-ok);
+}
+:root[data-ui="poster"] .rx-reward.is-rank.is-down :is(b, .rx-icon, .rx-bar) {
+  color: var(--paper);
+}
+:root[data-ui="poster"] .is-best {
+  --own: var(--mode-spire);
+}
+
+/* ---- The way on: there at once, never moving. */
+:root[data-ui="poster"] .rx-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--u));
+}
+:root[data-ui="poster"] .rx-foot .ui-btn {
+  flex: none;
+  height: calc(46 * var(--u));
+  min-height: calc(46 * var(--u));
+}
+/* (results-screen.ts, fitFoot.) */
+:root[data-ui="poster"] .rx-foot.is-tight > .ui-btn svg {
+  display: none;
+}
+:root[data-ui="poster"] .rx-foot.is-tight > .ui-btn {
+  padding-inline: calc(11 * var(--u));
+}
+:root[data-ui="poster"] .rx-foot .rx-more {
+  background: var(--ink-3);
+  color: var(--paper);
+}
+:root[data-ui="poster"] .rx-go {
+  flex: none;
+  position: relative;
+  margin-left: auto;
+}
+:root[data-ui="poster"] .rx-go .ui-btn {
+  height: calc(54 * var(--u));
+  font-size: calc(19 * var(--u));
+}
+:root[data-ui="poster"] .rx-go small {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  margin-bottom: calc(5 * var(--u));
+  text-align: center;
+  font-size: calc(12 * var(--u));
+  font-weight: 600;
+  text-shadow: var(--bare-word-edge);
+}
+
+/* ---- Details: today's Poster panel, its dots too, over the words. */
+:root[data-ui="poster"] .rx .rx-sheet {
+  position: absolute;
+  z-index: 3;
+  inset: 0 0 0 auto;
+  width: calc(var(--words) + var(--safe-right) + 26 * var(--u));
+  height: auto;
+  max-height: none;
+  display: flex;
+  flex-direction: column;
+  color: var(--paper);
+  transform: none;
+  animation: none;
+}
+:root[data-ui="poster"] .rx .rx-sheet .ui-panel-head {
+  flex: none;
+  padding-right: max(var(--safe-right), var(--edge));
+}
+:root[data-ui="poster"] .rx-sheet-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  /* The panel's own cue says there is more (sheet-scroll.ts). */
+  scrollbar-width: none;
+  display: flex;
+  flex-direction: column;
+  gap: calc(6 * var(--u));
+  padding: calc(8 * var(--u)) max(var(--safe-right), var(--edge))
+    calc(8 * var(--u)) calc(16 * var(--u));
+  font-size: calc(13 * var(--u));
+}
+:root[data-ui="poster"] .rx-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+:root[data-ui="poster"] .rx-table :is(th, td) {
+  padding: calc(5 * var(--u)) calc(4 * var(--u));
+  text-align: right;
+}
+:root[data-ui="poster"] .rx-table thead th {
+  font-size: calc(11 * var(--u));
+  font-weight: 700;
+  color: var(--paper);
+}
+:root[data-ui="poster"] .rx-table tbody tr {
+  border-top: 1px solid rgba(244, 234, 213, 0.16);
+}
+:root[data-ui="poster"] .rx-table tbody tr.is-side {
+  border-top: 2px solid rgba(244, 234, 213, 0.5);
+}
+:root[data-ui="poster"] .rx-table tbody th {
+  text-align: left;
+  font-size: calc(14 * var(--u));
+}
+:root[data-ui="poster"] .rx-table th small {
+  display: block;
+  font-size: calc(11 * var(--u));
+  font-weight: 700;
+  color: var(--paper);
+}
+:root[data-ui="poster"] .rx-table th i {
+  font-size: calc(11 * var(--u));
+  font-style: normal;
+  color: var(--paper);
+}
+:root[data-ui="poster"] .rx-table td {
+  font: 400 calc(18 * var(--u)) / 1.1 var(--font-display);
+}
+:root[data-ui="poster"] .rx-table td small {
+  margin-left: 4px;
+  font: 600 calc(11 * var(--u)) / 1 var(--font-body);
+}
+:root[data-ui="poster"] .rx-small {
+  font-size: calc(11 * var(--u));
+}
+:root[data-ui="poster"] .rx-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(6 * var(--u)) calc(20 * var(--u));
+  margin: 0;
+}
+:root[data-ui="poster"] .rx-facts dt {
+  font-size: calc(11 * var(--u));
+  font-weight: 700;
+}
+:root[data-ui="poster"] .rx-facts dd {
+  margin: 0;
+  font: 400 calc(18 * var(--u)) / 1.1 var(--font-display);
+}
+:root[data-ui="poster"] .rx-slows {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(16 * var(--u));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:root[data-ui="poster"] .rx-slow {
+  display: grid;
+  grid-template-columns: calc(24 * var(--u)) auto 1fr;
+  column-gap: calc(7 * var(--u));
+  align-items: center;
+  align-content: start;
+}
+:root[data-ui="poster"] .rx-slow .rx-icon {
+  grid-row: 1 / 3;
+}
+:root[data-ui="poster"] .rx-slow :is(b, .rx-icon, .rx-bar) {
+  color: var(--own, var(--paper));
+}
+:root[data-ui="poster"] .rx-slow small {
+  grid-column: 2 / -1;
+  font-size: calc(11 * var(--u));
+  font-weight: 700;
+}
+:root[data-ui="poster"] .rx-slow > :is(b, i) {
+  font: 400 calc(17 * var(--u)) / 1.1 var(--font-display);
+}
+:root[data-ui="poster"] .rx-slow > i {
+  text-align: right;
+}
+:root[data-ui="poster"] .rx-slow .rx-bar {
+  background: rgba(244, 234, 213, 0.16);
+}
+:root[data-ui="poster"] .rx-sheet p {
+  margin: 0;
+}
+:root[data-ui="poster"] .rx-slow p {
+  grid-column: 1 / -1;
+  margin-top: calc(4 * var(--u));
+  font-size: calc(11 * var(--u));
+}
+:root[data-ui="poster"] .rx-lines p + p {
+  margin-top: calc(4 * var(--u));
+}
+:root[data-ui="poster"] .rx-sheet-foot {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(100 * var(--u)), 1fr));
+  gap: calc(8 * var(--u));
+  padding: calc(6 * var(--u)) max(var(--safe-right), var(--edge))
+    calc(max(var(--safe-bottom), 4px) + 6 * var(--u)) calc(16 * var(--u));
+}
+:root[data-ui="poster"] .rx-sheet-foot .ui-btn {
+  min-height: max(44px, calc(42 * var(--u)));
+}
+
+@media (max-width: 700px) {
+  :root[data-ui="poster"] :is(.rx, .rx-stage) {
+    --words: 326px;
+  }
+  :root[data-ui="poster"] .rx-actor {
+    --size: 118px;
+  }
+}
+
+/* ---- The show: the title lands, the medals and rewards come in, the bars
+   run. Never the buttons. A tap (is-shown) ends it; what was there before
+   something else came in (is-seen) stays as it is. */
+@keyframes rx-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes rx-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+@keyframes rx-run {
+  from {
+    width: calc(var(--from) * 100%);
+  }
+}
+:root[data-ui="poster"]:not([data-motion="reduced"])
+  .rx:not(.is-shown)
+  .rx-head {
+  animation: rx-in 0.32s var(--wait) ease-out backwards;
+}
+:root[data-ui="poster"]:not([data-motion="reduced"])
+  .rx:not(.is-shown)
+  :is(.rx-moments, .rx-rewards)
+  > li:not(.is-seen) {
+  animation: rx-pop 0.36s calc(var(--wait) + 0.25s) ease-out backwards;
+}
+:root[data-ui="poster"]:not([data-motion="reduced"])
+  .rx:not(.is-shown)
+  :is(.rx-moments, .rx-rewards)
+  > li:nth-child(2):not(.is-seen) {
+  animation-delay: calc(var(--wait) + 0.37s);
+}
+:root[data-ui="poster"]:not([data-motion="reduced"])
+  .rx:not(.is-shown)
+  :is(.rx-moments, .rx-rewards)
+  > li:nth-child(n + 3):not(.is-seen) {
+  animation-delay: calc(var(--wait) + 0.49s);
+}
+:root[data-ui="poster"]:not([data-motion="reduced"])
+  .rx:not(.is-shown)
+  .rx-rewards
+  > li:not(.is-seen)
+  .rx-bar
+  i {
+  animation: rx-run 0.7s calc(var(--wait) + 0.6s) ease-out backwards;
+}

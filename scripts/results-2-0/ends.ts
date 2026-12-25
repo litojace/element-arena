@@ -298,6 +298,8 @@ export const SIZE = { width: 852, height: 393 };
 export interface Look {
   inset: Insets;
   lang: "en" | "vi" | "es";
+  /** The victory scene you own (skins/signature.ts), played on a win. */
+  victory?: string;
 }
 /** An iPhone with the Dynamic Island, SIZE wide. */
 export const PHONE: Look = { inset: ISLAND, lang: "en" };
@@ -306,17 +308,27 @@ export const SMALL = { width: 667, height: 375 };
 export const NO_INSET: Insets = { left: 0, right: 0, bottom: 0, top: 0 };
 
 /** The account before the match, and what it holds once saved. */
-async function account(page: Page, end: End) {
+async function account(page: Page, end: End, victory?: string) {
   const pay = end.pay ?? { xpBefore: 5200, coins: 0 };
   const ref = `${end.room.kind === "raid" ? "raid" : "match"}:${REF}`;
   await page.addInitScript(
-    ({ journey, pay, rating, guest }) => {
+    ({ journey, pay, rating, guest, victory }) => {
       const w = window as any;
       if (guest) w.__accountPatch = { guest };
       w.__economyPatch = {
         journey: { ...journey, xp: pay.xpBefore, recent: [] },
         balance: 1200,
       };
+      if (victory)
+        w.__raids = {
+          loadout: { victory },
+          bosses: {},
+          clears: 0,
+          highestPeril: 0,
+          bestSeconds: null,
+          titles: [],
+          cosmetics: [victory],
+        };
       w.__after = { journey, balance: 1200 + pay.coins };
       w.__progress = {
         matches: 32,
@@ -336,6 +348,7 @@ async function account(page: Page, end: End) {
       pay,
       rating: end.rating,
       guest: end.guest ?? false,
+      victory,
     },
   );
 }
@@ -343,7 +356,7 @@ async function account(page: Page, end: End) {
 /** Opens the client and plays `end` out, up to its results on the screen. */
 export async function playOut(page: Page, end: End, look: Look = PHONE) {
   await skipTour(page);
-  await account(page, end);
+  await account(page, end, look.victory);
   await page.addInitScript(
     (lang) => localStorage.setItem("ea-locale", lang),
     look.lang,
@@ -369,9 +382,25 @@ export async function playOut(page: Page, end: End, look: Look = PHONE) {
   if (room.kind === "keeper") await holdKeeper(page, room.stage);
   await setInsets(page, look.inset);
   await answerReports(page, end);
+  await countIn(page);
   await finish(page, end);
   await saved(page, end);
   return errors;
+}
+
+/** A round's countdown, as in a real match: the results' stage is made then. */
+async function countIn(page: Page) {
+  const push = (phase: string) =>
+    page.evaluate((phase) => {
+      const w = window as any;
+      w.__snap.phase = phase;
+      w.__push();
+    }, phase);
+  await push("countdown");
+  await page
+    .locator(".rx-stage.is-asleep")
+    .waitFor({ state: "attached", timeout: 30_000 });
+  await push("playing");
 }
 
 /** Watches the room instead of joining it, as watch-room.spec.ts does. */
@@ -511,12 +540,12 @@ async function saved(page: Page, end: End) {
 }
 
 /** Every animation at its end, and no toast over the picture. */
-export async function settled(page: Page) {
-  await page.waitForTimeout(3200);
+export async function settled(page: Page, after = 3200) {
+  await page.waitForTimeout(after);
   await page.evaluate(() => {
     for (const a of document.getAnimations())
       if (a.effect?.getTiming().iterations !== Infinity) a.finish();
     document.getElementById("toast")?.classList.remove("show");
   });
-  await page.waitForTimeout(500);
+  if (after >= 500) await page.waitForTimeout(500);
 }

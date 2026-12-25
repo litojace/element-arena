@@ -16,6 +16,7 @@ import type Phaser from "phaser";
 import type { SceneLayers } from "../stage-scene/scene-canvas";
 import type { PlayedLook } from "../shop-preview-layout";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
+import { beatenMove } from "./beaten-move";
 import { expressionFor, squashFor } from "./expression";
 import {
   ENTRANCES,
@@ -1000,7 +1001,9 @@ export class FighterRig {
         ? ENTRANCES[this.character]
         : state === "victory" && pose.look?.victory !== "rockslide-flex"
           ? VICTORIES[this.character]
-          : undefined;
+          : state === "beaten"
+            ? beatenMove
+            : undefined;
     const accents: [MoveAccent, number][] = [];
     if (ownMove) {
       const at = reduced ? SETTLED : t;

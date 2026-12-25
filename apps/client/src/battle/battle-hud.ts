@@ -566,8 +566,6 @@ export function renderBattle() {
       measuredRaidHud = raidHud;
       battleHudSize.observe(raidHud);
     }
-    const exit = document.getElementById("raid-exit");
-    if (exit) exit.onclick = () => void leave();
     return;
   }
   // Watching a raid: the boss's bar and the raiders' health, as they see

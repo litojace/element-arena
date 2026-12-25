@@ -1,0 +1,59 @@
+/**
+ * Keeps the one results stage of the battle under way: made while a match
+ * loads, brought up to date between rounds and floors, shown at the end and
+ * gone when the battle is left. The stage itself comes with the battle kit.
+ */
+import type { Snapshot } from "@arena/shared";
+import { identityOf, skinOf } from "../../app/identity";
+import { myId, onStateChange } from "../../app/app-state";
+import { kit, phaser } from "../../phaser-runtime";
+import { viewportSize } from "../../viewport-size";
+import type { Cast } from "../end/view";
+import type { ResultsStage } from "../stage/stage";
+import { stagePlan, type Dress } from "./stage-plan";
+
+let stage: ResultsStage | undefined;
+let asked = "";
+
+const dress: Dress = (p) => ({
+  skin: skinOf(p, p.character),
+  look: identityOf(p).raidLook ?? {},
+});
+/** Asks for the stage `s` may end on; a match on the same one keeps it. */
+export function prepareStage(s: Snapshot, you: string) {
+  if (!phaser() || s.practice) return;
+  const plan = stagePlan(s, you, dress),
+    key = JSON.stringify([plan, viewportSize()]);
+  if (stage && key === asked) return;
+  asked = key;
+  stage ??= new kit.ResultsStage();
+  stage.prepare(plan, s);
+}
+/** It is made (or there is nothing to make): the fight may start. */
+export const stageReady = () => stage?.ready() ?? true;
+export const stageMark = () => stage?.mark() ?? "";
+
+export function showStage(
+  s: Snapshot,
+  you: string,
+  cast: Cast,
+  into: Element,
+  after?: number,
+) {
+  // Late to the match, or its people changed: made now, as fast as it goes.
+  prepareStage(s, you);
+  stage?.show(cast, into, after);
+}
+
+onStateChange((s) => {
+  if (!s) {
+    stage?.dispose();
+    stage = undefined;
+    asked = "";
+    return;
+  }
+  // Another match is on: off the overlay before that is written again.
+  if (s.phase !== "finished") stage?.hide();
+  // Between rounds: Roulette's new fighters, and whoever joined mid-match.
+  if (myId && s.phase === "countdown") prepareStage(s, myId);
+});

@@ -1,20 +1,17 @@
 /**
  * The Spire's battle overlay cards (raid-ui.ts shows them for a climb): the
  * briefing before the first floor, the blessing cards between floors (the
- * raid rite flow and its "rite" message), the countdown, and the results.
+ * raid rite flow and its "rite" message), and the countdown.
  */
 import { CHARACTERS, type Fighter, type Snapshot } from "@arena/shared";
 import { readyButton } from "./briefing-ready";
 import { isRaider } from "../../../packages/shared/src/raid";
 import {
   SPIRE_FLOORS,
-  spireCatchUpPicks,
   spireEliteFloor,
-  spireStartCheckpoint,
   spireZoneStart,
   type SpireBlessingId,
   type SpireFloor,
-  SPIRE_BUILT_TOP,
 } from "../../../packages/shared/src/spire";
 import { t } from "./i18n";
 import { ascendantOf, floorName, held, nextClimb, zoneOf } from "./spire-climb";
@@ -25,20 +22,19 @@ import {
   spireBossLead,
   spireBossReads,
   spireEliteName,
-  spireFinishTip,
   spireGuideTitle,
   spireMechanicBorrowed,
   spireMechanicHint,
   spireRoleName,
   spireZoneName,
 } from "./spire-words";
-import { coinIcon, menuIcon } from "./menu-icons";
+import { menuIcon } from "./menu-icons";
 import { raidBriefingGuide } from "./raid-briefing";
 import { attackName, attackSummary } from "./raid-words";
 import { soloRevives } from "./raid-solo";
 import { LIVE_COUNTDOWN, LIVE_NUMBER, LIVE_SECONDS } from "./overlay";
 import { spireBlessingIcon } from "./spire-art";
-import { actions, button } from "./ui/components";
+import { actions } from "./ui/components";
 import "./spire-battle.css";
 
 const escape = (s: string) =>
@@ -49,10 +45,6 @@ const escape = (s: string) =>
         c
       ]!,
   );
-const clock = (s: number) =>
-  `${Math.floor(s / 60)}:${Math.floor(s % 60)
-    .toString()
-    .padStart(2, "0")}`;
 
 /** Who is climbing: "Solo" or "3 climbers". */
 const who = (size: number) =>
@@ -264,82 +256,6 @@ export function spireOverlay(state: Snapshot, me: Fighter) {
   } else if (state.phase === "paused") {
     title = t("spire.paused.title");
     body = `<p>${t("spire.paused.text")}</p>`;
-  } else if (state.phase === "finished") {
-    const won = r.result === "victory";
-    const top = SPIRE_FLOORS[s.best];
-    // The zone's boss beaten: the zone is conquered (a climb ends there).
-    const conquered = won && top?.kind === "boss";
-    const nextZone = conquered ? SPIRE_FLOORS[s.best + 1] : undefined;
-    // The last zone's boss: the summit, and the whole Spire with it.
-    const summit = conquered && !nextZone;
-    title = summit
-      ? t("spire.end.summit", { zone: top.zone })
-      : conquered
-        ? t("spire.end.conquered", { zone: top.zone })
-        : won
-          ? t("spire.end.cleared", { floor: s.best })
-          : floor?.kind === "boss"
-            ? t("spire.end.bossHeld", {
-                boss: escape(ascendantOf(floor)),
-                floor: s.floor,
-              })
-            : t("spire.end.echoesHeld", { floor: s.floor });
-    const mine = s.saves.flatMap((v) =>
-      (v.claims ?? []).filter((c) => c.playerId === me.id),
-    );
-    const coins = mine.reduce((n, c) => n + c.coins, 0);
-    const titles = mine.flatMap((c) => c.titles);
-    const saving = s.saves.some((v) => v.status === "saving");
-    const failed = s.saves.some((v) => v.status === "unavailable");
-    const saved = !s.saves.length
-      ? ""
-      : saving
-        ? t("spire.end.saving")
-        : failed
-          ? t("spire.end.saveFailed")
-          : t(
-              s.saves.length === 1
-                ? "spire.end.saved.one"
-                : "spire.end.saved.other",
-              { n: s.saves.length },
-            );
-    const rewards =
-      coins || titles.length
-        ? `<div class="spire-rewards" role="status"><span class="ui-kicker">${t("spire.end.firstClears")}</span>${coins ? `<span class="ui-price">${coinIcon()}<span>${coins}<span class="sr-only"> ${t("spire.coins")}</span></span></span>` : ""}${titles.map((t) => `<span class="ui-tag">${menuIcon("leaderboard")}${escape(t)}</span>`).join("")}</div>`
-        : "";
-    // This room climbs its zone again from its start; the account's
-    // checkpoint moves on to the next zone once this one is conquered.
-    // (Past the elite, the checkpoint stays there until the zone falls.)
-    const next = nextClimb(s);
-    const checkpoint = conquered ? spireStartCheckpoint(s.best + 1) : next;
-    const owed = spireCatchUpPicks(s.zone, next);
-    const banner = conquered
-      ? `<p class="spire-conquered" role="status">${menuIcon("leaderboard")}<span><b>${t("spire.end.defeated", { boss: escape(ascendantOf(top)) })}</b> ${t("spire.end.zoneYours", { zone: escape(spireZoneName(zoneOf(top))) })} ${nextZone ? (nextZone.floor <= SPIRE_BUILT_TOP ? t("spire.end.nextZone", { zone: nextZone.zone, floor: nextZone.floor }) : t("spire.end.moreSoon")) : t("spire.end.summitText", { n: zoneOf(top).id })}</span></p>`
-      : "";
-    body = `${banner}<div class="rc-summary spire-summary"><div class="rc-stats"><span class="rc-stat"><b class="ui-num">${s.best || "—"}</b><small>${t("spire.end.best")}</small></span><span class="rc-stat"><b class="ui-num">${checkpoint}</b><small>${t("spire.end.checkpoint")}</small></span><span class="rc-stat"><b class="ui-num">${clock(s.climbSeconds)}</b><small>${t("spire.end.time")}</small></span><span class="rc-stat"><b class="ui-num">${r.downs}</b><small>${t("spire.end.downs")}</small></span></div></div>${rewards}<p class="spire-held"><span class="ui-kicker">${t("spire.end.blessings")}</span>${escape(held(state, me.id))}</p>${saved ? `<p class="rc-save${!saving && !failed ? " is-saved" : failed ? " is-error" : ""}" role="status">${saved}</p>` : ""}${conquered ? "" : `<p class="rc-tip">${escape(spireFinishTip(r.message))}</p>`}`;
-    const readyCount = heroes.filter((p) => p.ready).length;
-    const retryWait = me.ready || !heroes.every((p) => p.connected);
-    const again = t("spire.end.climbAgain");
-    acts = `<p class="ui-note rc-meta">${heroes.length === 1 ? t("spire.end.again", { floor: next, owed: owed ? t("spire.end.owed", { n: owed }) : t("spire.end.noBlessings") }) : t("spire.end.ready", { ready: readyCount, total: heroes.length })}</p>${actions(
-      button(t("spire.end.menu"), {
-        kind: "danger",
-        icon: "home",
-        attrs: { id: "raid-exit" },
-      }),
-      button(t("spire.end.setup"), {
-        icon: "swap",
-        attrs: { id: "raid-lobby", "aria-label": t("spire.end.setupLabel") },
-      }),
-      button(me.ready ? t("spire.end.waiting") : again, {
-        kind: "primary",
-        icon: me.ready ? undefined : "again",
-        disabled: retryWait,
-        attrs: {
-          id: "raid-retry",
-          "aria-label": me.ready ? t("spire.end.waitingLabel") : again,
-        },
-      }),
-    )}`;
   }
   return {
     title,

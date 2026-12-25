@@ -71,6 +71,12 @@ export interface ShopPreviewHandle {
   /** Plays one move now (a Lobby tap); false while the rig is not ready. */
   play(state: AnimationState, ms: number): boolean;
   /**
+   * Holds one move from now on (a match's end: "victory" or "beaten"), from
+   * the moment the rig is ready; undefined lets go. With Reduce motion it is
+   * the move's settled pose, as one still frame.
+   */
+  hold(state: AnimationState | undefined): void;
+  /**
    * Make these looks' textures ahead, in quiet moments, one look at a time
    * (the Lobby's neighbours on its arrows): showing one later takes no
    * building, and the last frame stays up until it is posed. Replaces the
@@ -199,6 +205,11 @@ export function mountShopPreview(
   let cycle = 0;
   /** The rig and cycle the ultimate preview last cast in. */
   let ultimateCast: { rig?: FighterRig; cycle: number } = { cycle: -1 };
+  /** The move it holds (`hold`), started again on each new rig. */
+  let held: AnimationState | undefined;
+  const startHeld = () => {
+    if (held) rig?.trigger(held, clock, Infinity);
+  };
   let original = false;
   let revision = 0;
   let rig: FighterRig | undefined;
@@ -448,6 +459,7 @@ export function mountShopPreview(
     if (rig && scene) {
       rig.destroy();
       rig = new FighterRig(scene, champion, layers);
+      startHeld();
     }
     syncLoop();
   };
@@ -797,6 +809,7 @@ export function mountShopPreview(
         this.trimCache();
         this.paintFloor();
         rig = new FighterRig(this, champion, layers);
+        startHeld();
         ready = true;
         dirty = true;
         sharpen();
@@ -941,6 +954,7 @@ export function mountShopPreview(
       const nextCycle = action === "idle" ? 0 : Math.floor(clock / 4400);
       if (nextCycle !== cycle) {
         rig.controller.reset();
+        startHeld();
         cycle = nextCycle;
       }
       const t = (clock % 4400) / 1000;
@@ -1185,6 +1199,13 @@ export function mountShopPreview(
         dirty = true;
         syncLoop();
         return true;
+      },
+      hold(state: AnimationState | undefined) {
+        held = state;
+        rig?.controller.reset();
+        startHeld();
+        dirty = true;
+        syncLoop();
       },
     },
   );

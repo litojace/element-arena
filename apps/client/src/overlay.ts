@@ -63,6 +63,7 @@ export const OVERLAY_MARKS = [
   "is-countdown",
   "is-break",
   "is-sheet",
+  "is-results",
   "is-rites",
   "is-practice-loading",
   "raid-victory-reveal",
@@ -101,7 +102,7 @@ export function setOverlayMarks(
  * (and a raid's or the Spire's briefing), the rites, the break between
  * rounds and the Reveal. One at a time.
  */
-const WHOLE_SCREEN = ["sheet", "rites", "break", "reveal"] as const;
+const WHOLE_SCREEN = ["sheet", "results", "rites", "break", "reveal"] as const;
 let shownOverlay = "";
 /**
  * Which one is up, on body as data-battle-overlay="sheet" (and so on), so

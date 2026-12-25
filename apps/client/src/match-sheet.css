@@ -18,7 +18,8 @@
    backdrop blur: older phones pay for it per pixel (CLAUDE.md).
    ========================================================================== */
 
-body.battle-active #arena-overlay#arena-overlay.is-sheet:not(:empty) {
+body.battle-active
+  #arena-overlay#arena-overlay:is(.is-sheet, .is-results):not(:empty) {
   position: fixed;
   inset: 0;
   z-index: 80;
@@ -119,7 +120,10 @@ body.touch-mode.chat-corner
    rule on body; the ids twice keep these rules as strong as the :has()
    ones they replace (ahead of ui/aero.css's hover border, 2 ids). */
 :root
-  body.battle-active[data-battle-overlay="sheet"]
+  body.battle-active:is(
+    [data-battle-overlay="sheet"],
+    [data-battle-overlay="results"]
+  )
   :is(#chat-button#chat-button, #battle-chat#battle-chat) {
   border-color: transparent;
   background: transparent;
@@ -132,7 +136,10 @@ body.touch-mode.chat-corner
     border-color 0.15s ease;
 }
 :root
-  body.battle-active[data-battle-overlay="sheet"]
+  body.battle-active:is(
+    [data-battle-overlay="sheet"],
+    [data-battle-overlay="results"]
+  )
   :is(#chat-button#chat-button, #battle-chat#battle-chat):is(
     :hover,
     :focus-visible,
@@ -144,7 +151,10 @@ body.touch-mode.chat-corner
 /* With no disc round it, the unread count sits on the icon's own top
    right corner (the 22 px icon is centred in the button), as in a room. */
 :root
-  body.battle-active[data-battle-overlay="sheet"]
+  body.battle-active:is(
+    [data-battle-overlay="sheet"],
+    [data-battle-overlay="results"]
+  )
   #chat-button#chat-button
   .chat-unread {
   top: calc(50% - 19px);
@@ -158,6 +168,7 @@ body.touch-mode.chat-corner
    z-index, so they are kept under the buttons too). */
 body.battle-active:is(
     [data-battle-overlay="sheet"],
+    [data-battle-overlay="results"],
     [data-battle-overlay="rites"]
   )
   :is(

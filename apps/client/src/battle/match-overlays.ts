@@ -7,36 +7,18 @@ import {
   TEAMUP,
 } from "../../../../packages/shared/src/index";
 import { storyStage } from "../../../../packages/shared/src/story/catalog";
-import {
-  friendIds,
-  masteryCounts,
-  myId,
-  reducedMotion,
-  state,
-  watching,
-} from "../app/app-state";
-import {
-  type BotLevelId,
-  easierBot,
-  LOSS_STREAK_HINT,
-  recordBotOutcome,
-} from "../bot-ladder";
+import { myId, state, watching } from "../app/app-state";
 import { arcadeName, arcadeTip } from "../cosmetic-names";
 import { arenaName, arenaTip } from "../court-names";
 import {
   backdropReady,
   fighterArt,
-  fighterPortrait,
   scopeIds,
   svgBackdrop,
 } from "../fighter-art";
-import { masteryMatches } from "../fighter-selection";
-import { lowGraphics } from "../graphics-quality";
 import { setHudHidden } from "../hud-dom";
 import { t } from "../i18n";
-import { AI_LEVELS, type LobbyMode } from "../lobby-screen";
-import { recapMarkup, recordsMarkup, standingsMarkup } from "../match-recap";
-import { iconLabel, menuIcon } from "../menu-icons";
+import { menuIcon } from "../menu-icons";
 import { fullscreenLandscape } from "../orientation";
 import {
   fillLiveCountdown,
@@ -46,15 +28,8 @@ import {
   setOverlayMarks,
   setOverlayMarkup,
 } from "../overlay";
-import {
-  confettiMarkup,
-  fighterHop,
-  rewardsMarkup,
-  syncRewardMotion,
-} from "../result-rewards";
-import { shareResult } from "../share-card";
 import { fighterRole } from "../skill-words";
-import { avatar, elementName } from "../ui/components";
+import { elementName } from "../ui/components";
 import { renderStoryResults } from "../story/story-results";
 import { stageRuleLines } from "../story/story-rules";
 import { briefingKicker } from "../story/stage-label";
@@ -63,16 +38,16 @@ import { stageWhy } from "../story/stage-why";
 import { fighterName } from "./fighter-name";
 import { arenaLoading, arenaProgress } from "./battle-renderer";
 import { knockoutPaused } from "./knockout-pause";
+import { bindMatchEnd, renderMatchEnd } from "./match-end";
 import { fillLoadBar, loadBarMarkup } from "./load-bar";
 import { sayReady } from "./say-ready";
-import { resultSerial } from "./battle-state";
 import type { BattleHudDeps as Deps } from "../main";
 
 /*
  * The match's overlays (docs/code-health-plan.md, step C5): what covers the
  * arena between and around the fight, drawn from each snapshot. The Reveal
  * and briefing, the countdown, the break between rounds, the pause, the
- * results sheet, and solo test mode's cover while the arena loads. Moved
+ * results (match-end.ts), and solo test mode's cover while the arena loads. Moved
  * out of renderBattle (battle-hud.ts) as it was, as its last statements, so
  * renderBattle calls it last. What it uses of main.ts comes through
  * battle-hud's binding (bindBattleHud hands it on to bindMatchOverlays),
@@ -88,14 +63,9 @@ let $!: Deps["$"],
   touch!: Deps["touch"],
   revealArtWaiting!: Deps["revealArtWaiting"],
   teamOf!: Deps["teamOf"],
-  teamName!: Deps["teamName"],
   teamTakesRound!: Deps["teamTakesRound"],
   isTeams!: Deps["isTeams"],
   isFfa!: Deps["isFfa"],
-  guide!: Deps["guide"],
-  matchRecords!: Deps["matchRecords"],
-  toast!: Deps["toast"],
-  request!: Deps["request"],
   riteMarkup!: Deps["riteMarkup"],
   briefKeys!: Deps["briefKeys"],
   vsReveal!: Deps["vsReveal"],
@@ -105,31 +75,19 @@ let $!: Deps["$"],
   renderWatchOverlay!: Deps["renderWatchOverlay"],
   teamUpNote!: Deps["teamUpNote"],
   partyRulesNote!: Deps["partyRulesNote"],
-  giftNote!: Deps["giftNote"],
-  lobbyPlay!: Deps["lobbyPlay"],
-  leave!: Deps["leave"],
-  renderPvpSpectator!: Deps["renderPvpSpectator"],
-  revealWon!: Deps["revealWon"],
-  matchCoins!: Deps["matchCoins"],
-  chaseMatchXp!: Deps["chaseMatchXp"],
-  showFighterPicker!: Deps["showFighterPicker"],
-  accountsUI!: Deps["accountsUI"];
+  renderPvpSpectator!: Deps["renderPvpSpectator"];
 export function bindMatchOverlays(deps: Deps, redraw: () => void) {
   renderBattle = redraw;
+  bindMatchEnd(deps);
   ({
     $,
     escape,
     touch,
     revealArtWaiting,
     teamOf,
-    teamName,
     teamTakesRound,
     isTeams,
     isFfa,
-    guide,
-    matchRecords,
-    toast,
-    request,
     riteMarkup,
     briefKeys,
     vsReveal,
@@ -139,15 +97,7 @@ export function bindMatchOverlays(deps: Deps, redraw: () => void) {
     renderWatchOverlay,
     teamUpNote,
     partyRulesNote,
-    giftNote,
-    lobbyPlay,
-    leave,
     renderPvpSpectator,
-    revealWon,
-    matchCoins,
-    chaseMatchXp,
-    showFighterPicker,
-    accountsUI,
   } = deps);
 }
 
@@ -182,6 +132,7 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
     !!state.practice &&
     state.phase === "playing" &&
     arenaLoading(state);
+  const finished = player && state.phase === "finished" && !state.practice;
   // Every mark at once (overlay.ts): what a raid left on the overlay goes.
   setOverlayMarks(overlay, {
     "is-reveal": player && state.phase === "briefing" && !state.practice,
@@ -190,7 +141,9 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
     // as the Reveal and the countdown do (match-sheet.css): the match opens
     // and ends in the same style (owner, 22 Nov 2026).
     "is-break": player && state.phase === "intermission" && !state.practice,
-    "is-sheet": player && state.phase === "finished" && !state.practice,
+    // (A story stage's and a watcher's still are the sheet they were.)
+    "is-sheet": finished && !!state.story,
+    "is-results": finished && !state.story,
     "is-practice-loading": practiceLoading,
   });
   if (!myId && watching) {
@@ -215,6 +168,9 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
     // A story stage's own results (story/story-results.ts).
     setHudHidden($("spectate"), true);
     renderStoryResults(overlay, state, me);
+  } else if (state.phase === "finished") {
+    setHudHidden($("spectate"), true);
+    renderMatchEnd(overlay, state, me);
   } else {
     setHudHidden($("spectate"), true);
     overlay.style.pointerEvents = "auto";
@@ -224,8 +180,6 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
       // A kicker only where it says something (the mode, the round): the
       // game's own name over the countdown said nothing (owner, 20 Dec 2026).
       eyebrow = "",
-      // A result's confetti: first in the card, outside what scrolls.
-      flourish = "",
       reveal = false;
     if (state.phase === "briefing") {
       // The Reveal (docs/hidden-picks.md, "The Reveal"): the picks were
@@ -403,145 +357,11 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
         : t("match.paused.opponent");
       details = t("match.paused.grace", { seconds: LIVE_SECONDS });
     }
-    if (state.phase === "finished") {
-      const won = isTeams()
-        ? state.winnerTeam === teamOf(me)
-        : state.winner === myId;
-      heading = won
-        ? isFfa()
-          ? t("match.result.ffaWin")
-          : t("match.result.win")
-        : isFfa() && state.winner
-          ? t("match.result.ffaLoss", {
-              name: escape(
-                state.players.find((p) => p.id === state!.winner)?.name ??
-                  t("match.result.aRival"),
-              ),
-            })
-          : t("match.result.loss");
-      // Scoreline: your side on the left, always.
-      // No motion on Low graphics or with reduced motion: the end state.
-      const still = reducedMotion || lowGraphics();
-      const score = (left: string, a: number, b: number, right: string) =>
-        `<div class="result-score"><span class="rw-side">${fighterHop(avatar(fighterPortrait(me.character), { element: CHARACTERS[me.character].element }), won, still)}<span>${left}</span></span><b>${a}</b><i>–</i><b>${b}</b><span>${right}</span></div>`;
-      const rival = state.players.find((p) => p.id !== myId);
-      details = isFfa()
-        ? standingsMarkup(state, myId)
-        : isTeams()
-          ? score(
-              teamName(teamOf(me)),
-              state.teamScores?.[teamOf(me)] ?? 0,
-              state.teamScores?.[1 - teamOf(me)] ?? 0,
-              teamName(1 - teamOf(me)),
-            )
-          : score(
-              t("hub.seat.you"),
-              state.scores[me.id] ?? 0,
-              rival ? (state.scores[rival.id] ?? 0) : 0,
-              escape(rival?.name ?? t("match.result.opponent")),
-            );
-      const record =
-        state.matchId && !state.arcade
-          ? matchRecords.get(state.matchId)
-          : undefined;
-      const saved = record?.status === "done" ? record.reply : undefined;
-      // What the match gave you, before its numbers (result-rewards.ts):
-      // the rank shows there, so the records line below leaves it out.
-      const rated = saved?.rating?.before !== undefined;
-      // One opponent you could add: the button sits beside Rematch.
-      const stranger =
-        !isTeams() && !isFfa() && saved?.records.length === 1
-          ? saved.records.find((r) => !friendIds.has(r.id))
-          : undefined;
-      // Over the sheet's head, outside the part that scrolls.
-      flourish = won && !still ? confettiMarkup() : "";
-      details =
-        details +
-        rewardsMarkup({
-          won,
-          still,
-          journey: accountsUI().economy?.journey,
-          ref: state.matchId ? `match:${state.matchId}` : undefined,
-          status: state.activityStatus,
-          eligible: state.activityEligible?.includes(myId) ?? true,
-          rating: rated ? saved!.rating : undefined,
-          // Once your records have this match (the count includes it).
-          mastery:
-            saved?.confirmed && masteryCounts === state.matchId
-              ? {
-                  fighter: CHARACTERS[me.character].name,
-                  matches: masteryMatches(me.character),
-                  // Easy bots don't count for mastery (MASTERY_RULE).
-                  counted: state.vsBot !== "easy",
-                }
-              : undefined,
-          coins: matchCoins(),
-          gift: giftNote(),
-        }) +
-        recapMarkup(state, myId) +
-        recordsMarkup(record, friendIds, {
-          rating: !rated,
-          addFriend: !stranger,
-        });
-      chaseMatchXp();
-      if (state.arcade)
-        details += `<p class="arcade-rating-note">${t("match.result.arcade")}</p>`;
-      // A finished match against a bot: Getting started's first step.
-      if (state.vsBot) {
-        guide.mark("bot");
-        const matchKey = state.matchId ?? `${state.code}:${state.time}`;
-        const decided = isTeams()
-          ? state.winnerTeam !== null && state.winnerTeam !== undefined
-          : !!state.winner;
-        const streak = recordBotOutcome(
-          matchKey,
-          won ? "win" : decided ? "loss" : "draw",
-        );
-        // Three losses in a row: a way to practise, or an easier bot.
-        if (!won && decided && !state.arcade && streak >= LOSS_STREAK_HINT) {
-          const easier = easierBot(state.vsBot);
-          details += `<div class="result-coach" role="note"><p><b>${t("match.coach.streak", { n: streak })}</b> ${easier ? t("match.coach.easier") : t("match.coach.practice")}</p><div class="result-coach-actions"><button type="button" class="secondary btn-secondary" id="coach-practice">${iconLabel("target", t("match.coach.practiceButton", { fighter: escape(CHARACTERS[me.character].name) }))}</button>${easier ? `<button type="button" class="secondary btn-secondary" id="coach-easier" data-level="${easier}">${iconLabel("bot", t("match.coach.tryLevel", { level: AI_LEVELS.find((l) => l.id === easier)!.name }))}</button>` : ""}</div></div>`;
-        }
-      }
-      // The Reveal's kicker: the mode and where (the title says who won).
-      eyebrow = t("match.eyebrow", {
-        mode: isTeams()
-          ? t("hub.mode.teams")
-          : isFfa()
-            ? t("hub.mode.ffa")
-            : state.vsBot
-              ? t("match.mode.bot")
-              : t("hub.mode.duel"),
-        place: escape(
-          state.arcade ? arcadeName(state.arcade.id) : arenaName(state.arena),
-        ),
-      });
-      // What happens next, on the left of the foot as on the Reveal's.
-      const rematchers = state.players.filter((p) => p.ready).length;
-      const next = state.vsBot
-        ? t("match.result.nextBot")
-        : t("match.result.rematchCount", {
-            ready: rematchers,
-            total: state.players.length,
-          });
-      // Against a bot, the rematch can bring another fighter (not in PvP,
-      // where picks stay secret until a match starts, nor the arcade).
-      const canSwap = !!state.vsBot && !state.arcade && !me.ready;
-      const addFriend = stranger
-        ? `<button class="secondary btn-secondary" data-add-friend="${escape(stranger.id)}" aria-label="${t("match.result.addFriend.aria", { name: escape(stranger.name) })}">${iconLabel("add-friend", t("match.result.addFriend"))}</button>`
-        : "";
-      actions = `<p class="sheet-note">${next}</p><div class="result-actions"><button class="primary btn-primary result-again" id="rematch">${me.ready ? t("match.result.waiting") : iconLabel("again", state.vsBot ? t("match.result.again") : t("match.result.rematch"))}</button>${addFriend}${canSwap ? `<button class="secondary btn-secondary" id="change-fighter">${iconLabel("swap", t("match.result.changeFighter"))}</button>` : ""}<button class="secondary btn-secondary" id="share-result">${iconLabel("share", t("match.result.share"))}</button><button class="secondary btn-secondary${state.vsBot ? " leave-button" : ""}" id="return">${state.vsBot ? iconLabel("home", t("match.result.backMenu")) : iconLabel("back", t("match.result.backLobby"))}</button></div>`;
-    }
-    const finished = state.phase === "finished";
-    const won =
-      finished &&
-      (isTeams() ? state.winnerTeam === teamOf(me) : state.winner === myId);
-    const sheet = finished
-      ? ` match-sheet ${won ? "is-victory" : "is-defeat"}`
-      : state.phase === "intermission"
+    const sheet =
+      state.phase === "intermission"
         ? ` round-break${actions ? " has-rites" : ""}`
         : "";
-    const markup = `<div class="overlay-card${actions ? " action-overlay" : state.phase === "countdown" ? " countdown-card" : ""}${reveal ? ` match-reveal${state.story ? " is-story" : ""}` : ""}${sheet}">${flourish}${eyebrow ? `<span class="eyebrow">${eyebrow}</span>` : ""}<h2>${heading}</h2><div${actions ? ` class="panel-scroll" tabindex="0" role="region" aria-label="${t("match.details.aria")}"` : ""}>${details}</div>${actions ? `<div class="panel-actions">${actions}</div>` : ""}</div>`;
+    const markup = `<div class="overlay-card${actions ? " action-overlay" : state.phase === "countdown" ? " countdown-card" : ""}${reveal ? ` match-reveal${state.story ? " is-story" : ""}` : ""}${sheet}">${eyebrow ? `<span class="eyebrow">${eyebrow}</span>` : ""}<h2>${heading}</h2><div${actions ? ` class="panel-scroll" tabindex="0" role="region" aria-label="${t("match.details.aria")}"` : ""}>${details}</div>${actions ? `<div class="panel-actions">${actions}</div>` : ""}</div>`;
     // Preserve the pressed button and native scrolling between snapshots.
     // The arena finishing loading starts the Reveal's scroll afresh, but it
     // is the same panel: it must not pop in again (it blinked out, the whole
@@ -556,13 +376,8 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
         `${panelKey}${state.phase === "briefing" && arenaLoading(state) ? ":loading" : ""}`,
       panelKey,
     );
-    // The result's celebration carries on from where it was (drawn again
-    // as the XP, the rank and a rematch's "ready" arrive).
-    if (redrawn && finished)
-      syncRewardMotion(overlay, `${state.code}:${resultSerial}`);
     if (redrawn && state.phase === "briefing") syncRevealFlip(overlay);
     if (state.phase === "briefing") fillLoadBar(overlay, arenaProgress(state));
-    if (finished) revealWon(me.character);
     fillLiveSeconds(
       overlay,
       state.phase === "paused" ? state.pauseRemaining : state.remaining,
@@ -575,42 +390,5 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
         if (touch.enabled) void fullscreenLandscape();
         void sayReady();
       };
-    if (state.phase === "finished") {
-      $("rematch").onclick = () => void request("rematch");
-      const swap = document.getElementById("change-fighter");
-      if (swap) swap.onclick = showFighterPicker;
-      // The losing-streak note: leave this bot room, then start the other.
-      const coachPractice = document.getElementById("coach-practice");
-      if (coachPractice)
-        coachPractice.onclick = async () => {
-          await leave();
-          void lobbyPlay("practice");
-        };
-      const coachEasier = document.getElementById("coach-easier");
-      if (coachEasier)
-        coachEasier.onclick = async () => {
-          const level = coachEasier.dataset.level as BotLevelId;
-          await leave();
-          void lobbyPlay(`bot-${level}` as LobbyMode);
-        };
-      document
-        .querySelectorAll<HTMLButtonElement>("[data-add-friend]")
-        .forEach((b) => {
-          b.onclick = () => {
-            b.disabled = true;
-            void accountsUI().friendRequest({ playerId: b.dataset.addFriend });
-          };
-        });
-      $("share-result").onclick = () => {
-        if (!state) return;
-        // The picture opens large to share or save (share-preview.ts).
-        void shareResult(state, myId).then((how) => {
-          if (how === "failed") toast(t("match.result.shareFailed"), "error");
-        });
-      };
-      // A bot room has no lobby to return to: go back to the menu.
-      $("return").onclick = () =>
-        void (state?.vsBot ? leave() : request("lobby"));
-    }
   }
 }

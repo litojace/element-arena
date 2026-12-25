@@ -7,7 +7,7 @@ export function moodFor(
   pose: Pick<AnimationPose, "ultReady" | "charging">,
 ): Mood {
   if (state === "defeat") return "dizzy";
-  if (state === "hurt") return "hurt";
+  if (state === "hurt" || state === "beaten") return "hurt";
   if (state === "victory" || state === "wave") return "happy";
   if (pose.ultReady || pose.charging || state === "skill3") return "focus";
   return "normal";

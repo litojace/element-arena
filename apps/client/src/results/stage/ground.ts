@@ -1,0 +1,215 @@
+/**
+ * The court a match was fought on, seen from its front: its far wall upright
+ * behind, its floor running to the fighters' feet. Painted by the game's own
+ * painters, a part at a time, before the match ends (stage.ts).
+ */
+import { ARENAS, RULES, type Snapshot } from "@arena/shared";
+import {
+  COURT_BEYOND,
+  STANDS,
+  isCourt,
+  paintCourtBeyond,
+  paintCourtFloor,
+  paintCourtStands,
+  type CourtId,
+} from "../../arena-courts";
+import {
+  RAID_BOSS_ARENA,
+  paintIllustratedRaidFloor,
+  type IllustratedRaidFloor,
+} from "../../raid-arena-art";
+import {
+  SPIRE_PARAPET_RISE,
+  SPIRE_SKY,
+  paintSpireFloor,
+  paintSpireParapet,
+  paintSpireSky,
+  spireCloudTop,
+  spireZoneTheme,
+} from "../../spire-court-art";
+import { spireCourtView } from "../../spire-court-rig";
+import { WORLD, paintRaidWorld } from "../../world-art";
+
+type Ctx = CanvasRenderingContext2D;
+/** One layer: its box in the world, and what paints it there. */
+interface Layer {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  /** Paints in world coordinates. */
+  paint(c: Ctx): void;
+}
+interface Ground {
+  /** The world x under the middle of the picture. */
+  x: number;
+  /** Where the wall meets the floor, from the top (0 to 1). */
+  foot: number;
+  layers: Layer[];
+}
+
+const FLOOR = { x: 0, y: 0, width: RULES.width, height: RULES.height };
+const MIDDLE = RULES.width / 2;
+
+function court(id: CourtId): Ground {
+  // Its blocks stay home, and so do the shadows they throw on the floor.
+  const bare = {
+    ...ARENAS[id],
+    obstacles: [],
+    hazards: [],
+    shifting: undefined,
+  };
+  return {
+    x: MIDDLE,
+    foot: 0.5,
+    layers: [
+      {
+        ...FLOOR,
+        y: -STANDS - COURT_BEYOND,
+        height: COURT_BEYOND,
+        paint: (c) => {
+          c.translate(0, -STANDS - COURT_BEYOND);
+          paintCourtBeyond(c, id);
+        },
+      },
+      {
+        ...FLOOR,
+        y: -STANDS,
+        height: STANDS,
+        paint: (c) => {
+          c.translate(0, -STANDS);
+          paintCourtStands(c, id);
+        },
+      },
+      { ...FLOOR, paint: (c) => paintCourtFloor(c, id, bare) },
+    ],
+  };
+}
+const raid = (id: IllustratedRaidFloor): Ground => ({
+  // Between two banners of the Coliseum's wall.
+  x: 620,
+  foot: 0.5,
+  layers: [
+    {
+      ...WORLD,
+      paint: (c) => paintRaidWorld(c, id, "all"),
+    },
+    { ...FLOOR, paint: (c) => paintIllustratedRaidFloor(c, id) },
+  ],
+});
+/**
+ * From the platform you look out over the cloud sea, not down on it: it is
+ * raised to lie behind the parapet. The highest floors leave it below (past
+ * `RAISED_MOST` the tower's own face would show).
+ */
+const CLOUDS_AT = -110,
+  RAISED_MOST = 880;
+function spire(zone: number, floor: number): Ground {
+  const theme = spireZoneTheme(zone),
+    { x, y, w, h } = SPIRE_SKY,
+    raised = Math.min(RAISED_MOST, spireCloudTop(theme, floor) - CLOUDS_AT);
+  return {
+    x: MIDDLE,
+    foot: 0.55,
+    layers: [
+      {
+        x,
+        y: y - raised,
+        width: w,
+        height: h,
+        paint: (c) => {
+          c.translate(0, -raised);
+          paintSpireSky(c, theme, floor);
+        },
+      },
+      { ...FLOOR, paint: (c) => paintSpireFloor(c, theme) },
+      {
+        ...FLOOR,
+        y: -SPIRE_PARAPET_RISE,
+        height: SPIRE_PARAPET_RISE + 20,
+        paint: (c) => paintSpireParapet(c, theme, floor),
+      },
+    ],
+  };
+}
+
+/** Where `s` is fought; a climb's boss floor is its raid's own court. */
+function groundOf(s: Snapshot): Ground {
+  const climb = spireCourtView(s.raid);
+  if (climb && climb.kind !== "boss") return spire(climb.zone, climb.floor);
+  if (s.raid) return raid(RAID_BOSS_ARENA[s.raid.boss]);
+  const id = s.arena ?? "classic";
+  if (!isCourt(id)) throw new Error(`results: no court picture for "${id}"`);
+  return court(id);
+}
+
+/** The picture's size, in CSS px, and its canvas pixels per CSS px. */
+export interface PictureSize {
+  width: number;
+  height: number;
+  density: number;
+}
+/**
+ * Screen px per world px, on a phone: the wall as tall as the room over its
+ * foot. A larger screen shows the same view, larger.
+ */
+const SCALE = 0.72,
+  PHONE = { width: 852, height: 393 };
+const scaleFor = ({ width, height }: PictureSize) =>
+  SCALE * Math.max(1, width / PHONE.width, height / PHONE.height);
+
+/**
+ * The part of a layer the picture shows, on a canvas of its own (a painter
+ * may clear, clip or shade over its whole layer), drawn where it belongs.
+ */
+function drawLayer(c: Ctx, layer: Layer) {
+  const at = c.getTransform(),
+    seen = (from: number, size: number, start: number, end: number) => {
+      const a = Math.max(from, start),
+        b = Math.min(from + size, end);
+      return [a, b - a] as const;
+    },
+    [x, width] = seen(
+      layer.x,
+      layer.width,
+      -at.e / at.a,
+      (c.canvas.width - at.e) / at.a,
+    ),
+    [y, height] = seen(
+      layer.y,
+      layer.height,
+      -at.f / at.d,
+      (c.canvas.height - at.f) / at.d,
+    );
+  if (width <= 0 || height <= 0) return;
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.ceil(width * at.a);
+  canvas.height = Math.ceil(height * at.d);
+  const own = canvas.getContext("2d")!;
+  own.scale(at.a, at.d);
+  own.translate(-x, -y);
+  layer.paint(own);
+  c.drawImage(canvas, x, y, canvas.width / at.a, canvas.height / at.d);
+  // Its memory goes back now, not when it is collected.
+  canvas.width = canvas.height = 0;
+}
+
+/** The ground as a picture; `steps` paints it, a part at a time. */
+export function groundPicture(s: Snapshot, size: PictureSize) {
+  const ground = groundOf(s),
+    canvas = document.createElement("canvas"),
+    { width, height, density } = size;
+  canvas.className = "rx-ground";
+  canvas.width = Math.round(width * density);
+  canvas.height = Math.round(height * density);
+  const c = canvas.getContext("2d")!,
+    scale = scaleFor(size);
+  c.scale(density, density);
+  c.translate(width / 2, height * ground.foot);
+  c.scale(scale, scale);
+  c.translate(-ground.x, 0);
+  return {
+    canvas,
+    steps: ground.layers.map((layer) => () => drawLayer(c, layer)),
+  };
+}

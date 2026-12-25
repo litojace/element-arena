@@ -18,7 +18,7 @@ const shared = (s: Snapshot) => ({
   rewards: [],
   leave: {
     id: "watch-stop",
-    icon: "stop-watching" as const,
+    icon: "leave" as const,
     label: t("settings.stopWatching"),
   },
   word: t("match.watch.eyebrow", { code: s.code }),

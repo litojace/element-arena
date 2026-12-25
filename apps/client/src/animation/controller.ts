@@ -18,6 +18,7 @@ export type AnimationState =
   | "hurt"
   | "defeat"
   | "victory"
+  | "beaten"
   | "wave";
 const priority: Record<AnimationState, number> = {
   idle: 0,
@@ -26,6 +27,7 @@ const priority: Record<AnimationState, number> = {
   run: 3,
   wave: 10,
   victory: 15,
+  beaten: 15,
   basic: 50,
   skill0: 55,
   skill1: 55,

@@ -11,14 +11,16 @@
  */
 import { watchScrollEdges } from "./ui/scroll-edges";
 
-const MIDDLE = ".rc-card > .rc-body, .overlay-card > .panel-scroll";
+const MIDDLE =
+  ".rc-card > .rc-body, .overlay-card > .panel-scroll, .rx-sheet-body";
+const SHEETS = ["is-sheet", "is-results"];
 
 let watched: HTMLElement | null = null;
 let stop: (() => void) | undefined;
 
 /** Watch the middle of the sheet `overlay` shows now (none: stop). */
 export function watchSheetScroll(overlay: HTMLElement) {
-  const middle = overlay.classList.contains("is-sheet")
+  const middle = SHEETS.some((mark) => overlay.classList.contains(mark))
     ? overlay.querySelector<HTMLElement>(MIDDLE)
     : null;
   if (middle === watched) return;

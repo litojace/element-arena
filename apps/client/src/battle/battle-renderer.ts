@@ -28,6 +28,11 @@ import { graphicsSetting } from "../graphics-quality";
 import { nativeDeviceInfo, nativePlatform } from "../native";
 import { kit, loadPhaser, phaser } from "../phaser-runtime";
 import { memoryShortInBattle, rendererDensity } from "../render-budget";
+import {
+  prepareStage,
+  stageMark,
+  stageReady,
+} from "../results/screen/stage-keeper";
 import type Phaser from "phaser";
 import { lastPing } from "../app/app-state";
 import type { BattleRendererDeps as Deps } from "../main";
@@ -213,6 +218,7 @@ export function arenaLoading(s: Snapshot) {
         audio.soundsPrepared(matchSounds(s)),
         audio.bossPrepared(s.raid?.boss),
         audio.skillsPrepared(soundedChampions(s)),
+        stageMark(),
       ].join(" ");
   const loading = arenaWait.holds(performance.now(), mark);
   if (loading) watchArenaLoad();
@@ -239,6 +245,9 @@ function matchWarm(s: Snapshot) {
   // Then every recorded sound it plays.
   const recorded = matchRecordings(audio, s);
   if (!scene.petsReady() || !scene.effectsReady(s)) return false;
+  // The court and the fighters the match ends on (results/screen/).
+  if (myId) prepareStage(s, myId);
+  if (!stageReady()) return false;
   // Comic stickers: anyone in the match may send one (docs/story-stickers.md).
   if (storyScreensAllowed() && !scene.stickers.warm()) return false;
   // The match's songs are decoded before it starts, so a fight never opens

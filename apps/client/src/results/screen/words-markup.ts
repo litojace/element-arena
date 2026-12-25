@@ -1,0 +1,39 @@
+/**
+ * The words beside the court: how it ended, the big moments, what the match
+ * paid, what comes next, and the way on. One set of slots for every kind of
+ * match; a slot with nothing in it isn't there.
+ */
+import { t } from "../../i18n";
+import { esc } from "../../ui/components";
+import type { EndView, Moment, Note, Status } from "../end/view";
+import { endButton } from "./button-markup";
+import { medal } from "./medal";
+import { reward } from "./progress-markup";
+
+/** Details names the rest (details-markup.ts). */
+export const MOMENTS_SHOWN = 2;
+/** The one button of the screen that is no action of the match's. */
+export const DETAILS_BUTTON = "result-details";
+
+const head = ({ mode, title, line }: EndView) =>
+  `<header class="rx-head"><p class="rx-mode"><b style="color:var(--mode-${mode.token})">${esc(mode.word)}</b> ${esc(mode.place)}</p><h2 id="rx-title">${esc(title)}</h2>${line ? `<p class="rx-line">${esc(line)}</p>` : ""}</header>`;
+const moment = (m: Moment) =>
+  `<li>${medal(m)}<b>${esc(m.title)}</b><small>${esc(m.note)}</small></li>`;
+const list = (name: string, items: string[]) =>
+  items.length
+    ? `<ul class="${name}" data-count="${items.length}">${items.join("")}</ul>`
+    : "";
+const status = (s: Status | undefined) =>
+  s ? `<p class="rx-status is-${s.tone}" role="status">${esc(s.text)}</p>` : "";
+const note = (n: Note | undefined) =>
+  n
+    ? `<div class="rx-note"><p>${esc(n.text)}</p>${n.offers ? `<div class="rx-offers">${n.offers.map((b) => endButton(b)).join("")}</div>` : ""}</div>`
+    : "";
+
+/** Everything above the buttons. */
+export const wordsMarkup = (v: EndView) =>
+  `${head(v)}<div class="rx-paid">${list("rx-moments", v.moments.slice(0, MOMENTS_SHOWN).map(moment))}${list("rx-rewards", v.rewards.map(reward))}${status(v.status)}${note(v.note)}</div>`;
+
+/** Leave, Details, and the one gold button. */
+export const footMarkup = ({ leave, main, ready }: EndView) =>
+  `${endButton(leave, "is-leave")}${endButton({ id: DETAILS_BUTTON, icon: "more", label: t("results.end.details") }, "rx-more")}${main ? `<span class="rx-go">${ready ? `<small>${esc(ready)}</small>` : ""}${endButton(main, "is-primary")}</span>` : ""}`;
