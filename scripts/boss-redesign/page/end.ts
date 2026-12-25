@@ -7,8 +7,6 @@ import {
   type BossDesigns,
 } from "../../../apps/client/src/boss-redesign/registry";
 import type { PieceSpec } from "../../../apps/client/src/boss-redesign/kit/atlas";
-import type { CragmuffPose } from "../../../apps/client/src/boss-cragmuff";
-import type { LotlPose } from "../../../apps/client/src/boss-tidelotl";
 import { END_FLOOR } from "../end-floor";
 import {
   POSED,
@@ -18,12 +16,10 @@ import {
   poseDesign,
   seenOn,
 } from "./posed-boss";
+import { layToRest, restingCue } from "./resting";
 
 /** The pieces are painted this many times finer than for a fight. */
 const FINER = 2;
-/** Seconds into its defeat: down, and past any last move. */
-const DOWN = 9;
-
 /** The boss's own design, each piece painted finer. */
 function drawnFiner<Id extends keyof BossDesigns>(boss: Id) {
   const design = bossRedesignOf(boss)!,
@@ -33,54 +29,6 @@ function drawnFiner<Id extends keyof BossDesigns>(boss: Id) {
     pieces: (...asked: unknown[]) =>
       pieces(...asked).map((p) => ({ ...p, q: p.q * FINER })),
   } as BossDesigns[Id]);
-}
-
-/**
- * Beaten, the one lies on his belly and the other flat on hers, legs out: the
- * fight leaves him half seated and her standing in the water.
- */
-const LYING = {
-  grumblecrag: { sit: 0, flop: 1, foldF: 1, foldB: 1 },
-  tidewyrm: {
-    h: 10,
-    sy: 0.88,
-    sx: 1.08,
-    legF: "splay",
-    legB: "splay",
-    expr: "closed",
-    mouth: "smile",
-  },
-} satisfies {
-  grumblecrag: Partial<CragmuffPose>;
-  tidewyrm: Partial<LotlPose>;
-};
-/** What a beaten one needs besides: Tidelotl rests on a dry floor. */
-const RESTING: Partial<Record<keyof BossDesigns, object>> = {
-  tidewyrm: { wet: () => false },
-};
-/** The boss's own design, lying down once it is beaten. */
-function lyingDown<Id extends keyof typeof LYING>(boss: Id) {
-  const design = bossRedesignOf(boss) as {
-      build: {
-        temper?: { settle(pose: object, cue: { dead?: boolean }): void };
-      };
-    },
-    { build } = design,
-    { temper } = build;
-  if (!temper) throw Error(`${boss}: a design without a temper`);
-  useBossRedesign(boss, {
-    ...design,
-    build: {
-      ...build,
-      temper: {
-        ...temper,
-        settle(pose: object, cue: { dead?: boolean }) {
-          temper.settle(pose, cue);
-          if (cue.dead) Object.assign(pose, LYING[boss]);
-        },
-      },
-    },
-  } as unknown as BossDesigns[Id]);
 }
 
 /** How far behind its nearest foot the middle of its shadow lies. */
@@ -157,13 +105,11 @@ export async function paintEnd(
   quality: number,
 ) {
   poseDesign(design);
-  if (boss in LYING) lyingDown(boss as keyof typeof LYING);
+  if (beaten) layToRest(boss, gilded);
   drawnFiner(boss);
   const { board } = await drawBoss(boss, {
       gilded,
-      ...(beaten
-        ? { dead: true, deathAge: DOWN, deadAge: DOWN, ...RESTING[boss] }
-        : POSED[boss].calm),
+      ...(beaten ? restingCue(boss) : POSED[boss].calm),
     }),
     seen = seenOn(board),
     foot = seen.y + seen.height,

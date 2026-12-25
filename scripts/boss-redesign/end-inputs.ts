@@ -18,8 +18,19 @@ export const BOSS_ENDS = [
 export const endFile = (it: Guide, end: string) =>
   `${END_FOLDER}${it.guide}-${end}.webp`;
 
+/** What some bosses' pictures are drawn from besides. */
+const OWN: Partial<Record<Guide["boss"], string[]>> = {
+  gloomshade: ["peek-inkpurr.ts", "put.ts"],
+  prismatail: ["peek-prismell.ts"],
+  emberwing: ["peek-lumiwick.ts", "put.ts"],
+};
 export const endHash = (it: Guide) =>
-  posedHash(it, ["end.ts", "../end-floor.ts"]);
+  posedHash(it, [
+    "end.ts",
+    "resting.ts",
+    "../end-floor.ts",
+    ...(OWN[it.boss] ?? []),
+  ]);
 /** A picture's sources as they were when it was drawn. */
 export const notedEndHash = ({ guide }: Guide) =>
   readFileSync(`${END_NOTED}${guide}.txt`, "utf8").trim();

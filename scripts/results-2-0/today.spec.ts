@@ -2,7 +2,8 @@
  * Each end as the game shows it today, at 852×393, scale 2; with LANG_SMALL=vi
  * (or es) on a small phone in that language, with VICTORY=<id> as the owner
  * of that victory scene and AT=<ms> to catch it, with BOSS=<id> as raids
- * against that boss.
+ * against that boss, with LEVEL=low in Low graphics or LEVEL=calm with
+ * Reduce motion.
  */
 import { test } from "@playwright/test";
 import { mkdirSync } from "node:fs";
@@ -27,7 +28,8 @@ const look: Look = {
   victory: process.env.VICTORY,
 };
 const boss = process.env.BOSS;
-const suffix = `${boss ? `-${boss}` : ""}${lang ? `-${lang}` : ""}`;
+const level = process.env.LEVEL as "low" | "calm" | undefined;
+const suffix = `${boss ? `-${boss}` : ""}${lang ? `-${lang}` : ""}${level ? `-${level}` : ""}`;
 const only = (process.env.ENDS ?? "").split(",").filter(Boolean);
 
 for (const end of ENDS.filter((e) => !only.length || only.includes(e.name)))
@@ -43,7 +45,12 @@ for (const end of ENDS.filter((e) => !only.length || only.includes(e.name)))
       deviceScaleFactor: 2,
       isMobile: true,
       hasTouch: true,
+      reducedMotion: level === "calm" ? "reduce" : "no-preference",
     });
+    if (level === "low")
+      await context.addInitScript(() =>
+        localStorage.setItem("ea-graphics", "low"),
+      );
     try {
       const page = await context.newPage();
       const errors = await playOut(page, asked, look);
