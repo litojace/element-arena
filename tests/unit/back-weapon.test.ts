@@ -57,6 +57,25 @@ beforeEach(() => useRedesign("tidefin", POLISHED.tidefin!));
 afterEach(() => useRedesign("tidefin", null));
 
 describe("Tidefin's weapon on its back", () => {
+  // The ribs were drawn to the blade's very edge, over its dark outline.
+  it("keeps its ribs inside its outline", () => {
+    const svg = drawn("left")("backpiece"),
+      ends = (d: string) =>
+        [...d.matchAll(/ ([\d.]+) ([\d.]+)(?=M|$)/g)].map(
+          ([, x, y]): [number, number] => [+x, +y],
+        ),
+      blade = /d="(M137 149Q[^"]+Z)"/.exec(svg)![1],
+      ribs = ends(/d="(M146 134Q[^"]+)"/.exec(svg)![1]),
+      [edge] = [...shapesOf(`<path d="${blade}"/>`)];
+    expect(ribs).toHaveLength(3);
+    // Half a rib's round end, and half the outline.
+    for (const [x, y] of ribs)
+      for (let turn = 0; turn < 2 * Math.PI; turn += Math.PI / 8)
+        expect(
+          inside([x + 2 * Math.cos(turn), y + 2 * Math.sin(turn)], edge),
+          `the rib that ends at ${x} ${y}`,
+        ).toBe(true);
+  });
   it("is its fin-blade in every view, and its arms hold nothing", () => {
     for (const dir of VIEWS) {
       const part = drawn(dir);
