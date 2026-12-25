@@ -335,9 +335,8 @@ const lines: Lines<typeof fighters> = {
   // What a skin brings of its own (screens/own-scene-slot.ts).
   "fighters.wardrobe.own": "Đi kèm skin",
   "fighters.wardrobe.own.note":
-    "Có sẵn theo skin. Chọn cái khác là cái đó lên sân khấu thay nha.",
-  "fighters.wardrobe.own.instead":
-    "Lên sân khấu thay cho {own} có sẵn của skin.",
+    "Có sẵn của skin. Đeo màn khác thì màn đó chạy thay.",
+  "fighters.wardrobe.own.instead": "Chạy thay cho {own} có sẵn của skin.",
   "fighters.scene.void-own-entrance": "Ra sân Cổng Hư Không",
   "fighters.scene.void-own-victory": "Kết màn Đại Kiếm",
   "fighters.scene.goldmend-own-entrance": "Ra sân Bình Mặt Trăng",
@@ -345,10 +344,10 @@ const lines: Lines<typeof fighters> = {
   "fighters.scene.stars-stripes-own-victory": "Kết màn Pháo Hoa Sao",
   "fighters.scene.wa-no-kokoro-own-victory": "Kết màn Hanabi",
   "fighters.scene.alma-mexicana-own-victory": "Kết màn Papel Picado",
-  "fighters.scene.sky-pirates-own-victory": "Kết màn Tàu Mây",
+  "fighters.scene.sky-pirates-own-victory": "Kết màn Thuyền Bay",
   "fighters.scene.hua-yun-own-victory": "Kết màn Rồng Lụa",
   "fighters.scene.hon-viet-own-victory": "Kết màn Múa Rối Nước",
-  "fighters.scene.sun-dynasty-own-victory": "Kết màn Mặt Trời Cánh",
+  "fighters.scene.sun-dynasty-own-victory": "Kết màn Mặt Trời Có Cánh",
   "fighters.scene.nova-vanguard-own-victory": "Kết màn Huy Hiệu Anh Hùng",
   "fighters.scene.arirang-own-victory": "Kết màn Nút Thắt Lụa",
 

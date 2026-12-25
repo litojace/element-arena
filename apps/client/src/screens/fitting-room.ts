@@ -76,6 +76,7 @@ import {
 import { createPetFidget } from "./pet-stage-motion";
 import { createPetStageRig, type StageEnv } from "./pet-stage-rig";
 import { createPetStageStill } from "./pet-stage-still";
+import { showHeading } from "./whole-heading";
 import { reducedMotion } from "../reduced-motion";
 import { t as tr, translated } from "../i18n";
 import { bundleName, petSkinName } from "../cosmetic-names";
@@ -1123,7 +1124,8 @@ export function openFittingRoom(
     if (!t || !root().contains(t) || (t as HTMLButtonElement).disabled) return;
     const d = t.dataset;
     if (busy && !d.uiSection && !d.uiMode && !d.fitPlace) return;
-    let scroll = false;
+    let scroll = false,
+      picked = "";
     if (petClick(t)) return;
     if (d.fitPlace) {
       // The place you are in (the Wardrobe on My Pets too) stays as it is.
@@ -1148,6 +1150,7 @@ export function openFittingRoom(
     else if (d.uiItem) {
       tryOn(d.uiItem);
       if (view.action !== "idle") preview?.replay();
+      if (view.mode === "wardrobe") picked = d.uiItem;
     } else if (d.fitFighter) {
       // A fighter picked in a fighter row is the one you chose (view.fighter);
       // a tile that brings another fighter on only changes the stage.
@@ -1292,6 +1295,8 @@ export function openFittingRoom(
       );
     else return;
     render(scroll);
+    if (picked)
+      showHeading(body(), q(`[data-ui-item="${CSS.escape(picked)}"]`));
   };
 
   // Hold to compare: the original look while pressed (pointer or key).

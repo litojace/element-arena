@@ -1,5 +1,4 @@
 import type { OwnScene, OwnSceneId } from "../skins/own-scene";
-import { MENU_GROUND_FLAT } from "../ground";
 import { canvasGraphics } from "../skins/fx-canvas";
 import { paintedPart } from "./painted-part";
 
@@ -10,11 +9,15 @@ import { paintedPart } from "./painted-part";
  */
 type Graphics = ReturnType<typeof canvasGraphics>;
 
+/** A picture has no floor for a scene to light: a pool of light under a
+ *  thing in the air would count as part of it, and make it small. */
+const NO_FLOOR = 0;
+
 export const drawScenePicture = (
   { draw, picture, still }: OwnScene,
   under: Graphics,
   front: Graphics,
-) => draw(under, front, picture ?? still, MENU_GROUND_FLAT, false);
+) => draw(under, front, picture ?? still, NO_FLOOR, false);
 
 /** Where a scene's picture is painted, round the fighter's feet, in effect
  *  units: its middle and its size. */

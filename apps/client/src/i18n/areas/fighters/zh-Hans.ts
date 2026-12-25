@@ -328,8 +328,8 @@ const lines: Lines<typeof fighters> = {
 
   // What a skin brings of its own (screens/own-scene-slot.ts).
   "fighters.wardrobe.own": "皮肤自带",
-  "fighters.wardrobe.own.note": "皮肤自带。换一个，就由新选的来表演。",
-  "fighters.wardrobe.own.instead": "代替皮肤自带的{own}上场表演。",
+  "fighters.wardrobe.own.note": "皮肤自带。选了别的特效，就用你选的。",
+  "fighters.wardrobe.own.instead": "会替换皮肤自带的「{own}」。",
   "fighters.scene.void-own-entrance": "虚空之门登场",
   "fighters.scene.void-own-victory": "巨剑庆祝",
   "fighters.scene.goldmend-own-entrance": "月亮罐登场",

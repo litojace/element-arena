@@ -336,14 +336,13 @@ const lines: Lines<typeof fighters> = {
   // What a skin brings of its own (screens/own-scene-slot.ts).
   "fighters.wardrobe.own": "Viene con tu skin",
   "fighters.wardrobe.own.note":
-    "Viene con tu skin. Elige otra y sale a escena en su lugar.",
-  "fighters.wardrobe.own.instead":
-    "Sale a escena en lugar de {own}, la de tu skin.",
+    "Es la de tu skin. Si eliges otra, saldrá en su lugar.",
+  "fighters.wardrobe.own.instead": "Reemplaza a {own}, que viene con tu skin.",
   "fighters.scene.void-own-entrance": "Entrada Puerta del Vacío",
   "fighters.scene.void-own-victory": "Final Gran Espada",
   "fighters.scene.goldmend-own-entrance": "Entrada Jarrón de Luna",
   "fighters.scene.goldmend-own-victory": "Final Plato Dorado",
-  "fighters.scene.stars-stripes-own-victory": "Final Fuegos de Estrellas",
+  "fighters.scene.stars-stripes-own-victory": "Final Estrellas de Fuego",
   "fighters.scene.wa-no-kokoro-own-victory": "Final Hanabi",
   "fighters.scene.alma-mexicana-own-victory": "Final Papel Picado",
   "fighters.scene.sky-pirates-own-victory": "Final Barco del Cielo",
