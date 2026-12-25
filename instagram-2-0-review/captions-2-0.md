@@ -62,7 +62,7 @@ A sleepy boulder tortoise who moves the ground itself. Still very much a nap enj
 🌋 Aftershock: the ground shakes. Move and you slow, dash and you stun
 ⛰️ Mountain Wake (ultimate): become a mountain, unstoppable, and throw enemies aside
 
-Slow and steady, now with a flower. 🌱
+Slow and steady wins the glow-up. 🌱
 
 Free on the App Store and in your browser, link in bio.
 
