@@ -28,10 +28,43 @@ LEAD merges, from heads named on issue #320. We never merge ourselves.
 
 Pictures for its PR: `one-scene/` on this branch (approved by LEAD).
 
+## The four Mythical scenes: why each has its size
+
+For the "Skin Mythic" session (`claude/mythic-scenes`). Files:
+`apps/client/src/skins/mythic-moments/`. `reach` is in effect units: `w` and `h`
+of the room it takes, `feet` how far down it the feet stand. For scale, two
+fighters side by side stand about 157 units apart.
+
+| Scene | Size now | Why | Held by |
+| --- | --- | --- | --- |
+| `void-gate.ts` | `reach` 140 x 124, drawn at `SIZE` 0.86, `BACK` -9 | shrunk so there is air under the health bar, and a step back so the knight's own ring stays seen | `mythic-moments.test.ts`: under the name and the bar; leaves the ring's front clear |
+| `void-sword.ts` | 246 x 136, `SIZE` 0.9, `AT` 78 to one side, `TOP` -107 | beside the winner, clear of their ring, its portal just under the bar | the same two |
+| `moon-jar.ts` | 168 x 132, 52 to each side, 102 tall | tall enough to hold every champion, inside their own ring; its pieces fade within 80 units so none reaches the next fighter | the two above, "pieces fade before they reach the next fighter", "hides the champion only while the jar is shut" |
+| `mended-plate.ts` | 252 x 136, plate of radius 54 | stands on its rim on the floor behind the winner, its top under the bar, whatever the champion's height | the first two |
+
+- **Height is the hard limit**, not width: `CEILING` in `legend-victories/index.ts`, 116 units above the floor
+  (nothing over the name or the bar). To look grander, go wide, as the
+  Legendary scenes do (the ship, the winged sun), or add depth and movement.
+- **Width:** `own-scene.test.ts` holds a scene inside its own `reach`, and
+  with 4 px of air on the Lobby's canvas. A bigger scene needs a bigger
+  `reach`; the Shop and the Wardrobe zoom out by it.
+- **After any change of a drawing:** `npx tsx scripts/effect-spread/write.ts`,
+  then Prettier on `effect-spreads.ts` (`effect-spread.test.ts`). The Lobby's
+  menu and INVITE make way by that table (`STAGE_ASIDE_ALL=1` with
+  `lobby-stage-aside.spec.ts`).
+- **Cost:** 20 at once in the Plaza, whole near you only (table above). On
+  main before #1694 the Goldmends took 14 ms; with #1712, 14.4. `plain` is the
+  lighter drawing for Low and a crowd.
+- **The polish branch** (`claude/firebird-chest`) changes `moon-jar.ts` and
+  `mythic-moments.test.ts` (gold and glaze stay on the jar, its foot follows
+  it): merge it in, or start from it.
+
 ## Left after those
 
-- Website skin videos: a small PR after #1698 is on main, only the skins whose
-  own entrance or victory changed in #1694 and #1698, recorded once from main
+- Website skin videos: under way on `claude/site-skin-clips`, 42 Legendary
+  loops (Nova Vanguard and Sky Pirates on 18 champions, one figure of six other
+  sets). The Mythical loops play the ultimate, so the four scenes above are in
+  none of them: a redraw needs no new video. Recorded from main
   (`scripts/site-clips/skins.spec.ts`, `apps/site/tools/make-skin-clips.py`,
   docs/website.md). Nothing of 2.0.
 - A pure clean-up PR: the unused parameters of `drawCollectionVictory` and
