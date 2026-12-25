@@ -1,32 +1,40 @@
 # Version 2.0: price notice and store drafts
 
-**DRAFTS. Nothing here is approved, sent or pasted anywhere.** The owner
-decides on every line through the coordinating session; the coordinator sets
-the date. How the packs work: [coin-packs.md](coin-packs.md).
+**DRAFTS. Nothing here is sent, published, pasted or switched on.** The owner
+decides on every line through the coordinating session. How the packs work:
+[coin-packs.md](coin-packs.md).
 
-## Three questions for the owner
+## What the owner decided (25 Dec 2026)
 
-1. **On which day do the new prices start?** Recommended: the day 2.0 comes
-   out, two weeks or more after the notice is mailed. In App Store Connect
-   choose to release 2.0 by hand, so the day is yours and not the review's.
-   Give the day and the notice can go out (section 1).
-2. **Do we put up a Terms page before selling coins?** Recommended: yes, a
-   short one beside the privacy policy, read by a lawyer first. There is none
-   today, and coins that are bought raise questions it should answer: no cash
-   value, refunds, a deleted account (section 6).
-3. **Which countries sell the packs on the first day?** Recommended: every
-   country the game is in except Japan, South Korea and the European Union;
-   add each of those once its rules are checked. The game itself stays there,
-   and its Shop simply has no Coins tab. What we know of those rules comes from
-   search excerpts, not from the official pages (section 7).
-   - **How:** the game knows no country; App Store Connect decides, product by
-     product. In each of the five products, under **Availability**, click
-     **Edit** and untick the countries. Apple then gives those players no
-     price, and the game hides what has no price.
-   - **The Founder Pack, 6,000 coins included, already sells for real money**
-     wherever its own Availability allows (planned as the app's: everywhere
-     but China mainland). So the same check covers it: leave it on sale while
-     you check, or untick the same countries there too.
+1. **The new prices and the packs start on the day 2.0 comes out.** The notice
+   reaches players at least two weeks before (section 1). Still the owner's:
+   the date itself, and the yes on which an admin sends the mail. In App Store
+   Connect, choose to release 2.0 by hand, so the day is ours and not the
+   review's.
+2. **A short Terms page is up before any pack is sold,** and a lawyer reads it
+   first. The draft is written (section 6).
+3. **On the first day the packs are sold in every country the game is in,
+   except Japan, South Korea and the European Union,** until the law there is
+   checked (section 7: the list and the clicks). The game stays in those
+   countries, and its Shop simply has no Coins tab. The Founder pack keeps
+   selling as now.
+
+### The order this gives
+
+The website gets 2.0, new prices included, the moment 2.0 is merged to `main`.
+Apple can only review the app after that (its reviewer needs 2.0's server), so
+the website's prices rise some days before the app is out. The two weeks
+therefore count back from the merge, and `{DATE}` in the notice is that day.
+
+1. The owner approves the date and the notice; an admin sends the mail, at least
+   two weeks before `{DATE}`.
+2. The Terms page goes up, read by the lawyer and approved.
+3. On `{DATE}`, 2.0 is merged: the website has it, with the new prices.
+4. The countries of the five products are set (section 7). Then
+   `COIN_PACKS_ENABLED` goes on, for Apple's reviewer (section 2), and the app
+   is submitted.
+5. Apple approves, and the owner releases 2.0 by hand. From then on players can
+   buy packs, and an app has the new prices once it is updated.
 
 ## 1. The notice before the prices go up
 
@@ -294,47 +302,63 @@ bought a coin pack, one more line, shown the way the Founder pack's is:
 
 These change with 2.0, not before: until then they would be untrue.
 
-## 6. Terms for coins (legal text, English only)
+## 6. The Terms page (legal text, English only)
 
-**We have no Terms page today.** The repo has a privacy policy and a support
-page and no terms, and no note of a license agreement of our own in App Store
-Connect. Apple says its standard license agreement then applies to the app
-([Provide a custom license agreement](https://developer.apple.com/help/app-store-connect/manage-app-information/provide-a-custom-license-agreement)).
-Whether it says anything about a game's own currency is **not checked** (the
-page can't be opened from here). Google Play and the website have no such
-default that we know of.
+**The draft:** [`apps/client/legal-drafts/terms.html`](../apps/client/legal-drafts/terms.html),
+in the privacy page's look. It ends with the questions for the lawyer. Text
+marked "[Open: …]" waits for the lawyer or the owner.
 
-Proposed: a short Terms page beside the privacy policy, linked from the
-website's footer and the Support page, with at least these lines. A lawyer
-should read them before they go out.
+It is not in the game's build or on the website, and nothing links to it:
+`tests/unit/legal-drafts.test.ts` checks the folders we serve, and
+`scripts/verify-pwa.mjs` the finished build.
 
-> **Coins and game items.** Coins, Void Shards, skins, pets and other items in
-> TussleTails are licensed to you, not sold: you may use them inside the game,
-> for yourself, for as long as you have your account and the game is running.
->
-> **No cash value.** They are not money. They can't be exchanged for money,
-> sold, or sent to another player or account.
->
-> **Bought coins don't expire** while your account exists.
->
-> **Payments and refunds.** Purchases in the app are charged by Apple or
-> Google, and refunds go through them under their rules. When a purchase is
-> refunded, its coins or items leave your account. If you have spent some of
-> the coins, we take what is left, up to that amount, and your balance never
-> goes below zero.
->
-> **Deleting your account** deletes its coins and items, bought ones included.
-> They can't be restored or moved to another account, and deleting an account
-> doesn't refund a purchase.
->
-> **Changes.** We may change prices and add or rebalance items. A price change
-> never takes away something you already have.
->
-> **Your rights.** Nothing here limits the rights that the law where you live
-> gives you.
+### Where its facts come from
 
-One promise is left out on purpose, because only the owner can make it: how
-long before closing the game we would tell players and stop selling coins.
+| The page says                                               | Checked in                                                                                    |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| An independent developer in the United States; the email    | `privacy.html`, `support.html`                                                                |
+| At least 13, asked by month and year of birth               | `age-gate.ts` (`MIN_AGE`)                                                                     |
+| A guest account can't be recovered                          | `privacy.html`; `docs/accounts-setup.md`                                                      |
+| Some names are turned down; a picture can be removed        | `name-filter.ts`; `arena_admin_avatar_photo`. There is no way to rename a player              |
+| Coins have no expiry and can't be sent or cashed out        | Section 3's table                                                                             |
+| Guests can't buy; one Founder pack per account              | `docs/coin-packs.md`, `docs/founder-pack.md`                                                  |
+| Bonus coins arrive with the rest, and leave with a refund   | `coin-packs.ts`; `20261226130000_coin_packs.sql`                                              |
+| A refund takes what the balance holds, never more, or later | The same migration, and `arena_iap_founder_revoke` for the Founder pack                       |
+| Chat stops, suspension, deletion                            | `arena_admin_chat_ban`, `arena_admin_set_suspended` (coins stay), `arena_admin_delete_player` |
+| A suspended player emails us to delete the account          | `authorize` in `apps/server/src/accounts.ts` refuses a suspended account every request        |
+
+### New rules, which no page of ours says today
+
+The owner and the lawyer approve these as rules, not only as words:
+
+- By playing, a player agrees to the terms. (The game asks nobody to accept.)
+- An account isn't sold, traded or given away.
+- The "Playing fair" list: cheating, attacks, harassment, pretending to be
+  someone else, contact details, ads and links.
+- A player's name, picture and messages stay theirs, and we may store and show
+  them to run the game.
+
+### Left open on purpose
+
+The legal name and address; what is owed for bought coins when we delete an
+account; how long before closing the game we would say so and stop selling
+coins; governing law, disputes and limits on liability.
+
+Apple's own guide asks a developer who takes an In-App Purchase off sale to
+announce it and stop promoting it at least 31 days before, so that players can
+use up consumables
+([Set availability for In-App Purchases](https://developer.apple.com/help/app-store-connect/manage-in-app-purchases/set-availability-for-in-app-purchases/)):
+a floor for the notice before closing.
+
+### To publish it, once the lawyer and the owner say yes
+
+1. Fill in what is open. Take out the draft notice, the questions,
+   `data-legal-draft` and the `noindex` line, and write the date.
+2. Move it to `apps/client/public/terms.html`. Add `terms` to `PAGES` and to
+   the link rule in `apps/site/tools/legal-pages.mjs`, run it, and add the page
+   to the sitemap.
+3. Link it from the footers of the website, the Privacy page and the Support
+   page, and beside the privacy policy in the game.
 
 ## 7. Markets to check before launch
 
@@ -370,16 +394,56 @@ read at the source.
   [consumer protection pages](https://commission.europa.eu/live-work-travel-eu/consumer-rights-and-complaints/enforcement-consumer-protection/coordinated-actions/social-media-online-games-and-search-engines_en).
 - **China mainland** stays off, as today (app-store-listing.md, section 9).
 
-If one of these can't be settled in time, the packs can be left out of that
-country in App Store Connect while the game stays there: per product, under
-Availability ([Set availability for In-App Purchases](https://developer.apple.com/help/app-store-connect/manage-in-app-purchases/set-availability-for-in-app-purchases/),
-read through a search on 25 Dec 2026, not tried). Apple goes by the country of
-the player's Apple Account, not by where the player is. The server has no
-switch by country: `COIN_PACKS_ENABLED` is on or off for everyone.
+### Các nước chưa bán gói xu, và cách bỏ chọn (CHƯA THỬ)
+
+Chưa ai bấm thử các bước này. Tên nút lấy từ trang hướng dẫn của Apple
+([Set availability for In-App Purchases](https://developer.apple.com/help/app-store-connect/manage-in-app-purchases/set-availability-for-in-app-purchases/),
+đọc ngày 25 Dec 2026). App Store Connect có thể ghi tên nước hơi khác.
+
+**Bỏ chọn 29 nước:**
+
+- **Châu Á (2):** Japan (Nhật Bản), South Korea (Hàn Quốc, có thể ghi là
+  "Korea, Republic of").
+- **Liên minh châu Âu (27):** Austria (Áo), Belgium (Bỉ), Bulgaria, Croatia,
+  Cyprus (Síp), Czechia (Séc, có thể ghi là "Czech Republic"), Denmark (Đan
+  Mạch), Estonia, Finland (Phần Lan), France (Pháp), Germany (Đức), Greece (Hy
+  Lạp), Hungary, Ireland, Italy (Ý), Latvia, Lithuania (Litva), Luxembourg,
+  Malta, Netherlands (Hà Lan), Poland (Ba Lan), Portugal (Bồ Đào Nha),
+  Romania, Slovakia, Slovenia, Spain (Tây Ban Nha), Sweden (Thụy Điển).
+
+China mainland (Trung Quốc đại lục) cũng để trống: game không có ở đó.
+
+**Vẫn bán:** United Kingdom (Anh), Norway (Na Uy), Iceland và Switzerland (Thụy
+Sĩ) không thuộc Liên minh châu Âu. Luật ở đó có thể tương tự, nên đã có trong
+danh sách hỏi luật sư.
+
+**Làm lần lượt cho cả 5 gói** (`com.litojace.elementarena.coins.1` đến `.5`):
+
+1. Vào App Store Connect → **Apps** → chọn TussleTails.
+2. Ở cột bên trái, bấm **In-App Purchases**.
+3. Bấm vào gói xu.
+4. Ở mục **Availability**, bấm **Set Up Availability** (nếu đã đặt trước đó thì
+   nút tên là **Edit**).
+5. Chọn tất cả các nước, rồi bỏ chọn 29 nước ở trên và China mainland.
+6. Bấm **Done**.
+7. Mở lại gói đó, xem 29 nước ấy đã được bỏ chọn chưa, rồi mới sang gói tiếp
+   theo.
+
+**Đừng đổi gì ở Founder Pack:** gói này vẫn bán như hiện nay.
+
+Sau này muốn bán thêm ở nước nào thì vào **Edit**, chọn thêm nước đó. Apple nói
+thay đổi có hiệu lực ngay.
+
+**How it works in the game:** it knows no country. Apple gives a player no price
+for a product that isn't sold in their country, and the game hides what has no
+price. The country is that of the player's Apple Account, not where they are.
+The server has no switch by country: `COIN_PACKS_ENABLED` is on or off for
+everyone. The 27 countries were checked against Unicode's country data on 25
+Dec 2026 (the EU's own page didn't open from here).
 
 ## 8. Words to approve
 
-Besides the three questions at the top, a yes or a change to each of these:
+A yes or a change to each of these:
 
 1. The notice's words, and whether the mail alone is enough (section 1).
 2. The products' names, the listing line, the reviewer's notes and the
