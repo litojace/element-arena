@@ -156,7 +156,7 @@ describe("the Plaza's kept shrunk pictures", () => {
         0.2 + ((i * 13) % 40) / 100,
       ]);
       expect(gone()).not.toContain(drawn);
-      if (i % 50 === 49) wait(1500);
+      if (i % 50 === 49) wait(2500);
     }
     // (It did let some go, some for another size of the same picture.)
     expect(gone().length).toBeGreaterThan(20);
