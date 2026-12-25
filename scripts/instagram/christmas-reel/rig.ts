@@ -1,0 +1,226 @@
+/**
+ * A champion for the film, drawn from the game's own rig parts: the crops
+ * and joints the battle and the Plaza turn (animation/assets.ts,
+ * `partLayout`), in the drawing order of its view, posed with the Plaza's
+ * emote channels (plaza-emote-moves.ts, EmotePose). The Plaza paints its
+ * parts at 2 px a unit with the head merged; a film close-up needs more
+ * pixels, and a hat that follows the head, so the parts are painted here.
+ */
+import type { CharacterId } from "../../../packages/shared/src/characters";
+import {
+  partLayout,
+  partsFor,
+} from "../../../apps/client/src/animation/assets";
+import {
+  creatureSvgRenderer,
+  type CreaturePart,
+  type Mood,
+} from "../../../apps/client/src/creature-design";
+import { profilePartOrder } from "../../../apps/client/src/creature-profile";
+import {
+  restPose,
+  type EmoteJoint,
+  type EmotePose,
+} from "../../../apps/client/src/plaza/plaza-emote-moves";
+
+export type View = "down" | "left" | "up";
+/** Pixels painted for each art unit (a champion is about 100 units wide). */
+const SHARP = 5;
+/** The art's ground line: the feet's height in art units (the shadow's). */
+export const FEET = 176;
+/** What the head carries: it turns and sinks with it and never squashes. */
+const ON_HEAD: readonly CreaturePart[] = [
+  "head",
+  "earFar",
+  "ears",
+  "eyes",
+  "flame",
+  "hat",
+];
+/** The front's drawing order (creature-design.ts, the Plaza's ORDER). */
+const FRONT: readonly CreaturePart[] = [
+  "tail",
+  "wings",
+  "backpiece",
+  "legL",
+  "legR",
+  "body",
+  "armL",
+  "armR",
+  "earFar",
+  "head",
+  "ears",
+  "eyes",
+  "flame",
+  "hat",
+  "scarf",
+];
+
+interface Drawn {
+  part: CreaturePart | "santa";
+  /** One picture, or one a mood (the eyes). */
+  pictures: Map<Mood, HTMLCanvasElement>;
+  box: readonly number[];
+  jx: number;
+  jy: number;
+}
+export interface FilmRig {
+  id: CharacterId;
+  view: View;
+  parts: Drawn[];
+  neck: { x: number; y: number };
+}
+/** A pose with what the film adds to the Plaza's channels. */
+export interface FilmPose extends EmotePose {
+  /** The ears' own turn on the head, and the flame crest's. */
+  ears: number;
+  /** The hat's own lag behind the head (radians). */
+  hat: number;
+  /** The tail's size about its joint. */
+  tailSize: number;
+}
+export const filmPose = (p: Partial<FilmPose> = {}): FilmPose => ({
+  ...restPose(),
+  ears: 0,
+  hat: 0,
+  tailSize: 1,
+  ...p,
+});
+
+const load = async (svg: string) => {
+  const im = new Image();
+  im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  await im.decode();
+  return im;
+};
+async function paint(svg: string, w: number, h: number) {
+  const c = document.createElement("canvas");
+  c.width = Math.round(w * SHARP);
+  c.height = Math.round(h * SHARP);
+  c.getContext("2d")!.drawImage(await load(svg), 0, 0, c.width, c.height);
+  return c;
+}
+
+/** Paint a champion's parts in a view; `hat` is a hat's SVG in art units. */
+export async function filmRig(
+  id: CharacterId,
+  view: View,
+  moods: readonly Mood[],
+  hat?: string,
+): Promise<FilmRig> {
+  const have = new Set(partsFor(id));
+  const order = view === "down" ? FRONT : profilePartOrder(view, id);
+  const parts: Drawn[] = [];
+  let neck = { x: 100, y: 110 };
+  for (const part of order) {
+    if (!have.has(part)) continue;
+    const l = partLayout(id, part, view, null);
+    const [bx, by, bw, bh] = l.box;
+    const pictures = new Map<Mood, HTMLCanvasElement>();
+    for (const mood of part === "eyes" ? moods : (["normal"] as const)) {
+      const svg = creatureSvgRenderer(
+        id,
+        view,
+        mood,
+        null,
+      )(part, l.box.join(" "));
+      pictures.set(mood, await paint(svg, bw, bh));
+    }
+    const drawn: Drawn = {
+      part,
+      pictures,
+      box: l.box,
+      jx: bx + l.originX * bw,
+      jy: by + l.originY * bh,
+    };
+    if (part === "head") neck = { x: drawn.jx, y: drawn.jy };
+    parts.push(drawn);
+  }
+  if (hat) {
+    const box = [-20, -60, 240, 220];
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${box[2]}" height="${box[3]}" viewBox="${box.join(" ")}">${hat}</svg>`;
+    parts.push({
+      part: "santa",
+      pictures: new Map([["normal", await paint(svg, box[2], box[3])]]),
+      box,
+      jx: neck.x,
+      jy: neck.y,
+    });
+  }
+  return { id, view, parts, neck };
+}
+
+/** Where a champion stands: its feet at (x, y), `size` px for the art's
+ *  200 units, `flip` to face right. */
+export interface Stand {
+  x: number;
+  y: number;
+  size: number;
+  flip?: boolean;
+}
+/**
+ * A part's own place in the picture: art units to film pixels. The maths is
+ * the Plaza's (drawPlazaRig): lean about the middle, squash about the feet,
+ * the head carried and never squashed.
+ */
+function partMatrix(rig: FilmRig, p: Drawn, pose: FilmPose, at: Stand) {
+  const A = at.size / 200,
+    R = 2 * A;
+  const tx = (ax: number) => (ax - 100) * A,
+    ty = (ay: number) => (ay - FEET) * A;
+  const deg = (r: number) => (r * 180) / Math.PI;
+  const m = new DOMMatrix().translate(at.x, at.y);
+  if (at.flip) m.scaleSelf(-1, 1);
+  m.translateSelf(pose.x * R, pose.y * R);
+  m.translateSelf(0, ty(130)).rotateSelf(deg(pose.tilt));
+  m.translateSelf(0, -ty(130));
+  if (p.part === "santa" || ON_HEAD.includes(p.part)) {
+    const n = rig.neck;
+    m.translateSelf(tx(n.x) * pose.sx, (ty(n.y) + pose.sink * R) * pose.sy);
+    m.rotateSelf(deg(pose.head));
+    m.translateSelf((p.jx - n.x) * A, (p.jy - n.y) * A);
+    if (p.part === "ears" || p.part === "earFar") m.rotateSelf(deg(pose.ears));
+    if (p.part === "santa") m.rotateSelf(deg(pose.hat));
+  } else {
+    m.scaleSelf(pose.sx, pose.sy);
+    const lift =
+      p.part === "legL" ? pose.liftL : p.part === "legR" ? pose.liftR : 0;
+    m.translateSelf(tx(p.jx), ty(p.jy) - lift * R);
+    // A scarf rests; a back piece turns with the body, on its joint.
+    const joint = p.part === "backpiece" ? "body" : p.part;
+    if (joint !== "scarf") m.rotateSelf(deg(pose[joint as EmoteJoint] ?? 0));
+    if (p.part === "wings") m.scaleSelf(1 + pose.flap, 1);
+    if (p.part === "tail") m.scaleSelf(pose.tailSize, pose.tailSize);
+  }
+  return m.scaleSelf(A, A).translateSelf(-p.jx, -p.jy);
+}
+
+export function drawFilmRig(
+  g: CanvasRenderingContext2D,
+  rig: FilmRig,
+  pose: FilmPose,
+  at: Stand,
+) {
+  for (const p of rig.parts) {
+    const im = p.pictures.get(pose.mood) ?? p.pictures.get("normal");
+    if (!im) continue;
+    const m = partMatrix(rig, p, pose, at);
+    g.save();
+    g.transform(m.a, m.b, m.c, m.d, m.e, m.f);
+    g.drawImage(im, p.box[0], p.box[1], p.box[2], p.box[3]);
+    g.restore();
+  }
+}
+/** Where a point of a part (art units) is in the film just now. */
+export function pointOn(
+  rig: FilmRig,
+  part: CreaturePart,
+  ax: number,
+  ay: number,
+  pose: FilmPose,
+  at: Stand,
+) {
+  const p = rig.parts.find((q) => q.part === part);
+  if (!p) throw new Error(`${rig.id} (${rig.view}) has no part ${part}`);
+  return partMatrix(rig, p, pose, at).transformPoint(new DOMPoint(ax, ay));
+}
