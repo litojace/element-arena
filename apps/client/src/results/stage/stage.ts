@@ -14,6 +14,7 @@ import type { Cast, CastMember } from "../end/view";
 import { StageActor } from "./actor";
 import { BossPictures } from "./boss-pictures";
 import { groundPicture } from "./ground";
+import { softGround } from "./soft-ground";
 import type { StagePlan } from "../screen/stage-plan";
 
 /** Canvas pixels per CSS px for the ground: soft paint gains nothing past 2. */
@@ -42,6 +43,8 @@ export class ResultsStage {
   private actors = new Map<string, StageActor>();
   private boss?: BossPictures;
   private groundKey = "";
+  /** The court's picture, and its soft copy behind the words. */
+  private grounds: HTMLCanvasElement[] = [];
   private work: (() => void | Promise<void>)[] = [];
   private working = false;
   private disposed = false;
@@ -80,12 +83,14 @@ export class ResultsStage {
       key = JSON.stringify([plan.ground, size]);
     if (key === this.groundKey) return;
     this.groundKey = key;
-    const { canvas, steps } = groundPicture(s, size);
-    // Under the one before, which goes once this is painted.
-    this.element.prepend(canvas);
-    this.work.push(...steps, () => {
-      for (const old of Array.from(this.element.querySelectorAll(".rx-ground")))
-        if (old !== canvas) old.remove();
+    const { canvas, steps } = groundPicture(s, size),
+      soft = softGround(canvas),
+      before = this.grounds;
+    this.grounds = [canvas, soft.canvas];
+    // Under the ones before, which go once these are painted.
+    this.element.prepend(...this.grounds);
+    this.work.push(...steps, soft.paint, () => {
+      for (const old of before) old.remove();
     });
   }
   private syncActors(plan: StagePlan) {
