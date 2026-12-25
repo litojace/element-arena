@@ -2896,13 +2896,18 @@ match, a lighter court does. This phone has no older match of four in the
 reports, so four fighters may always have been too much for it. The same
 seeded 2v2 at Low, everyone standing and one a side down:
 
-| Low, one dressed | Draws | Triangles | Filled, screens | Vertices sent, KB |
-| ---------------- | ----- | --------- | --------------- | ----------------- |
-| Duel             | 53    | 10,010    | 1.98            | 821               |
-| 2v2, four up     | 90    | 13,726    | 2.40            | 1,126             |
-| 2v2, two down    | 85    | 10,890    | 2.01            | 893               |
+| Low, one dressed              | Draws | Triangles | Filled, screens | Vertices sent, KB |
+| ----------------------------- | ----- | --------- | --------------- | ----------------- |
+| Duel                          | 53    | 10,010    | 1.98            | 821               |
+| 2v2, four up                  | 90    | 13,726    | 2.40            | 1,126             |
+| 2v2, two down                 | 85    | 10,890    | 2.01            | 893               |
+| 2v2, two down, you among them | 72    | 4,517     | 1.65            | 371               |
 
-Of the 0.39 screens between the last two, 0.30 are an ultimate's dimming and
+The last two rows have as many standing. What went in the last one is the
+dressed Pyranda, her aura and her skills: well over half the triangles, nearly
+all of them shapes built anew each frame (Phaser Graphics).
+
+Of the 0.39 screens between four up and two down, 0.30 are an ultimate's dimming and
 wash, two fills of the whole view. (In this fight somebody casts one every
 few seconds, more than people do.)
 
