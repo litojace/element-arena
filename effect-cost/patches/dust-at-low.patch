@@ -1,0 +1,64 @@
+diff --git a/apps/client/src/court-surface-fx.ts b/apps/client/src/court-surface-fx.ts
+index 040c24aa..4d302d2d 100644
+--- a/apps/client/src/court-surface-fx.ts
++++ b/apps/client/src/court-surface-fx.ts
+@@ -2,6 +2,7 @@ import type Phaser from "phaser";
+ import { addCanvasTexture } from "./canvas-texture";
+ import type { Hazard } from "@arena/shared";
+ import type { CourtId } from "./arena-courts";
++import { lowGraphics } from "./graphics-quality";
+ 
+ /**
+  * What a fight kicks up from each court's ground: wood dust, chips and a
+@@ -132,8 +133,20 @@ export function surfaceBurst(
+   const wet = nearPool(hazards, x, y);
+   const size =
+     kind === "ko" ? 1.8 : kind === "hit" ? 1 : kind === "land" ? 0.8 : 0.55;
++  // Low keeps a hit's puff and a few chips: decoration goes first there.
++  const low = lowGraphics();
+   // A low cloud along the ground.
+-  const puffs = reduced ? 1 : kind === "ko" ? 6 : kind === "dash" ? 2 : 3;
++  const puffs = reduced
++    ? 1
++    : low
++      ? kind === "ko"
++        ? 2
++        : 1
++      : kind === "ko"
++        ? 6
++        : kind === "dash"
++          ? 2
++          : 3;
+   for (let k = 0; k < puffs; k++) {
+     const puff = scene.add
+       .image(
+@@ -159,7 +172,15 @@ export function surfaceBurst(
+   }
+   if (reduced || kind === "dash") return;
+   // Grains (or droplets) thrown up and falling back.
+-  const grains = kind === "ko" ? 16 : kind === "hit" ? 8 : 5;
++  const grains = low
++    ? kind === "ko"
++      ? 6
++      : 3
++    : kind === "ko"
++      ? 16
++      : kind === "hit"
++        ? 8
++        : 5;
+   for (let k = 0; k < grains; k++) {
+     const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.4,
+       v = (40 + Math.random() * 60) * size;
+@@ -220,7 +241,11 @@ export function surfaceBurst(
+       });
+     }
+   }
+-  if (look.extra === "leaf" && (kind === "ko" || Math.random() < 0.35)) {
++  if (
++    !low &&
++    look.extra === "leaf" &&
++    (kind === "ko" || Math.random() < 0.35)
++  ) {
+     // A leaf or two shaken loose, drifting down.
+     for (let k = 0; k < (kind === "ko" ? 3 : 1); k++) {
+       const l = scene.add
