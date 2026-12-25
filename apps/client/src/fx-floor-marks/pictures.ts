@@ -1,10 +1,10 @@
 import type Phaser from "phaser";
 import { addCanvasTexture } from "../canvas-texture";
-import { MOST_MARKS, type Mark } from "./floor-marks";
+import { MOST_MARKS, type Mark } from "./marks";
 
 /**
  * The marks skills leave on the floor, as pictures painted once. They only
- * fade, where they lie; drawn as lines and ellipses (floor-mark-lines.ts) they
+ * fade, where they lie; drawn as lines and ellipses (lines.ts) they
  * are 2,000 triangles a frame, worked out and sent again each time.
  */
 const TEXTURE = "fx-floor-marks",

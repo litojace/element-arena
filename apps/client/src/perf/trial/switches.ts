@@ -20,7 +20,7 @@ export interface TrialSwitch {
   /** Canvas pixels per CSS pixel. */
   density?: number;
   freshBuffers?: boolean;
-  /** The floor marks as pictures (battle/floor-marks.ts). */
+  /** The floor marks as pictures (fx-floor-marks/). */
   markPictures?: boolean;
 }
 

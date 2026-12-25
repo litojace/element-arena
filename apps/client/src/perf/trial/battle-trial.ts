@@ -1,7 +1,7 @@
 import type Phaser from "phaser";
 import type { Snapshot } from "../../../../../packages/shared/src/index";
 import type { TrialRound } from "./asked";
-import { drawMarksAsPictures } from "../../battle/floor-marks";
+import { drawMarksAsPictures } from "../../fx-floor-marks/marks";
 import { freshBuffers } from "./fresh-buffers";
 import { TrialSchedule } from "./schedule";
 import {

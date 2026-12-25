@@ -3003,7 +3003,7 @@ Not proven yet; the mends above are there to say.
 triangles a frame, 97% of them shapes): the dressed fighter's skin 16% of
 them all, pet 8% and aura 3%; the marks skills leave on the floor 17%; skills,
 swings, warnings and team rings the rest. As pictures
-(`battle/floor-mark-pictures.ts`) the marks took 22% off the triangles and
+(`fx-floor-marks/pictures.ts`) the marks took 22% off the triangles and
 the bytes sent in a stretch of that fight with more of them (10,740 → 8,400
 triangles, 881 → 689 KB), for one more draw. Their cracks come in four
 patterns then, not a new one each time.

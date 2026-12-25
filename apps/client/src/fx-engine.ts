@@ -1,6 +1,6 @@
 import { battleCurves } from "./battle-curves";
 import { drawToken, type TokenShape } from "./battle/fx-tokens";
-import { type FloorMark, FloorMarks } from "./battle/floor-marks";
+import { type FloorMark, FloorMarks } from "./fx-floor-marks/marks";
 import { addCanvasTexture } from "./canvas-texture";
 import { pushCamera, type PushOptions } from "./battle/camera-push";
 import { reducedMotion } from "./reduced-motion";

@@ -1,6 +1,6 @@
 import type Phaser from "phaser";
-import { FloorMarkLines } from "./floor-mark-lines";
-import { FloorMarkPictures } from "./floor-mark-pictures";
+import { FloorMarkLines } from "./lines";
+import { FloorMarkPictures } from "./pictures";
 
 /** What a skill leaves on the floor: a burn, cracks, a puddle, a glyph or
  * cooling lava. */

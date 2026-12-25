@@ -1,6 +1,6 @@
 import type Phaser from "phaser";
 import { battleCurves } from "../battle-curves";
-import type { Mark } from "./floor-marks";
+import type { Mark } from "./marks";
 
 const TAU = Math.PI * 2,
   hash = (n: number) => {

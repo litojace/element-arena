@@ -5,7 +5,7 @@ import {
   type FloorMark,
   FloorMarks,
   MOST_MARKS,
-} from "../../apps/client/src/battle/floor-marks";
+} from "../../apps/client/src/fx-floor-marks/marks";
 
 /** What each way of drawing has on the floor since it last began. */
 const drawn = vi.hoisted(() => ({
@@ -23,12 +23,12 @@ const way = vi.hoisted(() => (name: "lines" | "pictures") => ({
   end() {},
   destroy() {},
 }));
-vi.mock("../../apps/client/src/battle/floor-mark-lines", () => ({
+vi.mock("../../apps/client/src/fx-floor-marks/lines", () => ({
   FloorMarkLines: function () {
     return way("lines");
   },
 }));
-vi.mock("../../apps/client/src/battle/floor-mark-pictures", () => ({
+vi.mock("../../apps/client/src/fx-floor-marks/pictures", () => ({
   FloorMarkPictures: function () {
     drawn.painted++;
     return way("pictures");
