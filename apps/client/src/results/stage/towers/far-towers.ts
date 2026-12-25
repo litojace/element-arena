@@ -1,11 +1,11 @@
 /**
  * The Spire's sister towers beyond the platform, at a climb's end: a picture
  * painted ahead of time (paint/), in the zone's own air, its foot in the
- * clouds and its windows lit. Loaded and drawn while the match loads
+ * haze and its windows lit. Loaded and drawn while the match loads
  * (ground.ts).
  */
-import { paintKit } from "../../../arena-courts";
-import { spireHeight, type SpireZoneTheme } from "../../../spire-court-art";
+import type { SpireZoneTheme } from "../../../spire-court-art";
+import { airOf, thin } from "./air";
 import { TOWERS, TOWERS_BOX, windowsOf } from "./plan";
 import url from "./far-towers.webp?url";
 
@@ -30,25 +30,6 @@ function picture() {
     );
   }
   return loading;
-}
-
-/** "rgb(…)" see-through. */
-const thin = (rgb: string, alpha: number) =>
-  rgb.replace(/^rgb\((.*)\)$/, `rgba($1,${alpha})`);
-/** How dark a sky is: 0 noon, 1 black. */
-function darkness(rgb: string) {
-  const [r, g, b] = rgb.match(/\d+/g)!.map(Number);
-  return 1 - (0.3 * r + 0.59 * g + 0.11 * b) / 255;
-}
-/** The zone's air at this floor: at the towers' tops, at the clouds, its dark. */
-function airOf(t: SpireZoneTheme, floor: number) {
-  const height = spireHeight(floor),
-    sky = paintKit.mix(t.skyLow[0], t.skyHigh[0], height);
-  return {
-    sky,
-    clouds: paintKit.mix(t.cloud[0], t.cloud[1], height),
-    dark: darkness(sky),
-  };
 }
 
 function lightWindows(c: Ctx, dark: number) {
@@ -96,9 +77,9 @@ export async function farTowers(t: SpireZoneTheme, floor: number) {
     wash(c, thin(sky, 0.2 + 0.35 * dark), thin(clouds, 0.75), 0.2);
     c.globalCompositeOperation = "source-over";
     lightWindows(c, dark);
-    // Their feet sink into the clouds.
+    // Their feet sink into the haze (haze.ts).
     c.globalCompositeOperation = "destination-out";
-    wash(c, "rgba(0,0,0,0)", "rgba(0,0,0,1)", 0.62);
+    wash(c, "rgba(0,0,0,0)", "rgba(0,0,0,1)", 0.74);
     c.globalCompositeOperation = "source-over";
   };
 }

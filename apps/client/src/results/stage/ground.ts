@@ -31,6 +31,7 @@ import {
 import { spireCourtView } from "../../spire-court-rig";
 import { WORLD, paintRaidWorld } from "../../world-art";
 import { farTowers } from "./towers/far-towers";
+import { HAZE_BOX, paintHaze } from "./towers/haze";
 import { TOWERS_BOX } from "./towers/plan";
 
 type Ctx = CanvasRenderingContext2D;
@@ -135,6 +136,16 @@ function spire(zone: number, floor: number): Ground {
           c.translate(MIDDLE, 0);
           draw(c);
         }),
+      },
+      {
+        x: MIDDLE + HAZE_BOX.x,
+        y: HAZE_BOX.y,
+        width: HAZE_BOX.w,
+        height: HAZE_BOX.h,
+        paint: (c) => {
+          c.translate(MIDDLE, 0);
+          paintHaze(c, theme, floor);
+        },
       },
       { ...FLOOR, paint: (c) => paintSpireFloor(c, theme) },
       {
