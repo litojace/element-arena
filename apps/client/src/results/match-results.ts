@@ -23,9 +23,9 @@ import { t } from "../i18n";
 import type { RecordState } from "../match-recap";
 import { problemLine } from "../net/api-problem";
 import { rankChip, rankChipKey, rankNews } from "../rank-chip";
-import { wonReveal } from "../result-rewards";
 import { showRewardReveal } from "../reward-reveal";
 import type { MatchResultsDeps as Deps } from "../main";
+import { wonReveal } from "./won-cosmetics";
 
 /*
  * A match's results (docs/code-health-plan.md, step C6): the coins it paid
@@ -70,8 +70,8 @@ let coinsAtStart: { key: string; balance: number } | undefined;
 let resultShowing = false;
 /**
  * Cosmetics a result reached (a level milestone, a season tier's piece)
- * are handed over on the reward reveal, once per result (result-rewards.ts
- * wonReveal, reward-reveal.ts): the key of the result already shown.
+ * are handed over on the reward reveal, once per result (won-cosmetics.ts,
+ * reward-reveal.ts): the key of the result already shown.
  */
 let revealedFor = "";
 export function revealWon(champion: CharacterId) {
