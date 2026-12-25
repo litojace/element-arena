@@ -7,7 +7,8 @@
  * (`BallClient`): today's, or an older app's kept as it shipped. A seeded
  * player who sees only what is drawn walks behind the ball and shoots at the
  * right goal with a person's hand: an aim a few degrees off, a run-up a few
- * px to one side.
+ * px to one side. With the bots in they shoot at either goal, mostly the one
+ * they are nearer to when they reach the ball.
  *
  *   npx tsx scripts/perf/plaza-ball-sim.ts          # both drills, every link
  *   SHOTS=200 SEED=3 npx tsx scripts/perf/plaza-ball-sim.ts
@@ -28,6 +29,7 @@ import {
   PLAZA,
   PLAZA_PITCH,
   PLAZA_STEP_MS,
+  inPitch,
   plazaBallStart,
   plazaBody,
   plazaCollide,
@@ -39,6 +41,7 @@ import {
   type PlazaBody,
   type PlazaState,
 } from "../../packages/shared/src/plaza.js";
+import { PitchWatch, type PitchCrowd } from "./pitch-crowd.js";
 import { newBallClient, oldBallClient } from "./plaza-ball-clients.js";
 
 /** The browser's ball, as the frame loop drives it. */
@@ -90,8 +93,10 @@ export interface BallOptions {
   lost?: number;
   held?: { every: number; ms: number };
   sideOff?: number;
+  /** The person's game (`play`): shoot when they can, or only keep the ball. */
+  style?: "shoots" | "keeps";
 }
-export interface BallResult {
+export interface BallResult extends PitchCrowd {
   kicks: number;
   goals: number;
   /** Share of kicks that went in (%). */
@@ -100,7 +105,7 @@ export interface BallResult {
   gapMean: number;
   gapP95: number;
   gapMax: number;
-  /** Goals a minute, yours and against you (`play`: the score). */
+  /** Goals a minute, yours at either end and the bots' (`play`). */
   perMinute: [number, number];
   /** How far the drawn kick's heading is from the server's (degrees, mean). */
   turned: number;
@@ -137,7 +142,6 @@ interface WorldInside {
       pitch: {
         match: { ball: PlazaBall; bots: unknown[] };
         score: [number, number];
-        sideOf(key: string): 0 | 1 | null;
       };
     }
   >;
@@ -145,10 +149,14 @@ interface WorldInside {
 }
 
 const T0 = Date.parse("2026-11-02T21:16:00.000Z");
+/** The goals: the first is shot at with nobody else there. */
 const GOAL = {
-  x: PLAZA_PITCH.x1,
-  y: (PLAZA_PITCH.gy0 + PLAZA_PITCH.gy1) / 2,
-};
+    x: PLAZA_PITCH.x1,
+    y: (PLAZA_PITCH.gy0 + PLAZA_PITCH.gy1) / 2,
+    behind: 20,
+  },
+  FAR_GOAL = { x: PLAZA_PITCH.x0, y: GOAL.y, behind: -20 },
+  MID_X = (GOAL.x + FAR_GOAL.x) / 2;
 
 export function playBall(o: BallOptions): BallResult {
   const oneWay = o.oneWay ?? 40,
@@ -196,6 +204,9 @@ export function playBall(o: BallOptions): BallResult {
       return oneWay + random() * jitter + late;
     });
   let sentDown = 0;
+  /** An empty goal counts at the end they shot at; any, with the bots in. */
+  const meant = () => o.drill === "play" || match.ball.x > GOAL.x;
+  const watch = new PitchWatch();
   let nextTick = 0,
     ticks = 0;
   const serverTo = (t: number) => {
@@ -208,10 +219,18 @@ export function playBall(o: BallOptions): BallResult {
         continue;
       }
       for (const e of world.step(1 / PLAZA.tick, T0 + nextTick))
-        if (e.type === "goal" && e.key === "me" && match.ball.x > GOAL.x) {
+        if (e.type === "goal" && e.key === "me" && meant()) {
           goals++;
           if (taken.length && t < kickedAt + 2000) taken.at(-1)!.in = true;
         }
+      if (match.ball.lock > 0) watch.lost();
+      else
+        watch.tick(
+          1000 / PLAZA.tick,
+          match.ball,
+          (match.bots as { body: PlazaBody }[]).map((b) => b.body),
+          world.bodyOf("me")!,
+        );
       truth.push({
         t: nextTick,
         x: match.ball.x,
@@ -295,8 +314,13 @@ export function playBall(o: BallOptions): BallResult {
     }
     return go;
   };
+  /** Keeping the ball: the way they go (rad), and when they look again. */
+  let keepWay = 0,
+    turnAt = 0;
   /** Since when you have been at the ball (ms). */
-  let nearSince = Infinity;
+  let nearSince = Infinity,
+    /** … and the goal they go for: the nearer, three times in four. */
+    goal = GOAL;
   /** The stick, and whether to dash, from what is drawn. */
   const decide = (t: number) => {
     const still = { x: 0, y: 0, dash: false };
@@ -309,11 +333,9 @@ export function playBall(o: BallOptions): BallResult {
     if (o.drill === "play" && ballClient.kick) {
       // With a dribble and a KICK nobody lines up behind the ball: run at
       // it, take it toward the goal, and shoot where nobody stands.
-      const reds = (
-          match.bots as { side: number; out: boolean; body: PlazaBody }[]
-        ).filter((k) => k.side === 1 && !k.out),
+      const foes = match.bots as { body: PlazaBody }[],
         d = Math.hypot(b.x - P.x, b.y - P.y),
-        far = Math.hypot(GOAL.x - b.x, GOAL.y - b.y),
+        far = Math.hypot(goal.x - b.x, goal.y - b.y),
         // (To where it is rolling, not where it was.)
         v = match.ball,
         lead = Math.min(0.4, d / 400);
@@ -322,14 +344,36 @@ export function playBall(o: BallOptions): BallResult {
           ...round(b.x + v.vx * lead - P.x, b.y + v.vy * lead - P.y),
           dash: false,
         };
-      const pressed = reds.some(
+      if (o.style === "keeps") {
+        // Never a shot: away from whoever is near, where there is room.
+        const free = (a: number) => {
+          const x = b.x + Math.cos(a) * 110,
+            y = b.y + Math.sin(a) * 110;
+          if (!inPitch(x, y, -50)) return -1e3;
+          return Math.min(
+            300,
+            ...foes.map((k) => Math.hypot(k.body.x - x, k.body.y - y)),
+          );
+        };
+        // A person looks up a few times a second, no more.
+        if (t >= turnAt) {
+          turnAt = t + 180;
+          for (let i = 0; i < 16; i++) {
+            const a = (i * Math.PI) / 8;
+            if (free(a) > free(keepWay) + 12) keepWay = a;
+          }
+        }
+        const a = keepWay + plan.off;
+        return { x: Math.cos(a), y: Math.sin(a), dash: false };
+      }
+      const pressed = foes.some(
         (k) => Math.hypot(k.body.x - b.x, k.body.y - b.y) < 70,
       );
       /** How much room (px) the ball has that way, to the goal's distance. */
       const room = (a: number) =>
         Math.min(
           60,
-          ...reds.map((k) => {
+          ...foes.map((k) => {
             const x = k.body.x - b.x,
               y = k.body.y - b.y,
               on = x * Math.cos(a) + y * Math.sin(a);
@@ -342,7 +386,7 @@ export function playBall(o: BallOptions): BallResult {
         ways.reduce((p, q) => (room(q) > room(p) + 4 ? q : p));
       const shot = best(
           [0, -44, 44].map((y) =>
-            Math.atan2(GOAL.y + y - b.y, GOAL.x + 20 - b.x),
+            Math.atan2(goal.y + y - b.y, goal.x + goal.behind - b.x),
           ),
         ),
         open = room(shot) > 40,
@@ -466,7 +510,11 @@ export function playBall(o: BallOptions): BallResult {
     const b = ballClient.drawn();
 
     if (Math.hypot(b.x - P.x, b.y - P.y) > 80) nearSince = Infinity;
-    else if (nearSince === Infinity) nearSince = t;
+    else if (nearSince === Infinity) {
+      nearSince = t;
+      if (o.drill === "play")
+        goal = b.x > MID_X === random() < 0.75 ? GOAL : FAR_GOAL;
+    }
     // --- measures ---
     const reach = PLAZA.radius + 22 + 1.5,
       touching = Math.hypot(before.x - P.x, before.y - P.y) < reach || !!shot;
@@ -480,7 +528,7 @@ export function playBall(o: BallOptions): BallResult {
       if (counts && t - kickedAt > 1000 && t > waitTo) {
         kicks++;
         kickedAt = t;
-        taken.push({ far: Math.hypot(GOAL.x - b.x, GOAL.y - b.y), in: false });
+        taken.push({ far: Math.hypot(goal.x - b.x, goal.y - b.y), in: false });
         aimed.push({ at: t, to: run?.to ?? Math.atan2(want.y, want.x) });
         if (o.drill === "shots") {
           // The shot is away: watch it, then put the ball down again.
@@ -554,7 +602,8 @@ export function playBall(o: BallOptions): BallResult {
   }
   const mean = (l: number[]) =>
     l.reduce((a, b) => a + b, 0) / Math.max(1, l.length);
-  const one = (n: number) => Math.round(n * 10) / 10;
+  const one = (n: number) => Math.round(n * 10) / 10,
+    hundredth = (n: number) => Math.round(n * 100) / 100;
   return {
     kicks,
     goals,
@@ -563,9 +612,13 @@ export function playBall(o: BallOptions): BallResult {
     gapMean: one(mean(gaps)),
     gapP95: one(gaps[Math.floor(gaps.length * 0.95)] ?? 0),
     gapMax: one(gaps.at(-1) ?? 0),
-    perMinute: [one(goals / (t / 60_000)), one(pitch.score[1] / (t / 60_000))],
+    perMinute: [
+      hundredth(goals / (t / 60_000)),
+      hundredth((pitch.score[0] + pitch.score[1] - goals) / (t / 60_000)),
+    ],
     turned: one(mean(turned)),
     offAim: one(mean(offAim)),
+    ...watch.result(),
     taken,
   };
 }

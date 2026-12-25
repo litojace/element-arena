@@ -3,7 +3,6 @@ import { PlazaWorld } from "../../apps/server/src/plaza";
 import type { PitchGame } from "../../apps/server/src/plaza-pitch";
 import { PlazaBallView } from "../../apps/client/src/plaza/plaza-ball-view";
 import { OrbBall } from "../../apps/client/src/plaza/orb-ball";
-import { benchMove } from "../../apps/client/src/plaza/pitch-bench";
 import {
   PLAZA_PITCH,
   plazaBallStart,
@@ -12,7 +11,7 @@ import {
 } from "../../packages/shared/src/plaza";
 
 // What the browser makes of the match (plaza-ball-view.ts, orb-ball.ts): the
-// bots by the same brain as the server's, the button, and who waits.
+// bots by the same brain as the server's, the button, and the goals.
 const TICK = 50,
   person = (name: string) => ({
     name,
@@ -123,7 +122,6 @@ describe("an old and a new app on one pitch", () => {
       const b = p.world.bodyOf(key)!,
         m = p.match();
       m.bots.forEach((bot, i) => {
-        bot.out = true;
         Object.assign(bot.body, { x: 2500, y: 700 + i * 60 });
       });
       Object.assign(m.ball, plazaBallStart(), { x: b.x + 45, y: b.y });
@@ -162,7 +160,6 @@ describe("a press of the button as the ball comes by", () => {
     p.join("ann", 2200, 900, 2);
     p.tick();
     p.match().bots.forEach((b) => {
-      b.out = true;
       Object.assign(b.body, { x: 2500, y: 1190 });
     });
     Object.assign(p.match().ball, plazaBallStart(), { x: 2200 + dx, y: 900 });
@@ -184,24 +181,48 @@ describe("a press of the button as the ball comes by", () => {
   });
 });
 
-describe("a bot waiting beside the pitch", () => {
-  it("hops at a goal, stretches now and then, and is back on its feet without a jump", () => {
-    let last = benchMove(0, 3, 1, false),
-      high = 0,
-      lean = 0;
-    for (let t = 0; t < 30; t += 1 / 60) {
-      const m = benchMove(t, 3, 1, false);
-      expect(Math.abs(m.z - last.z)).toBeLessThan(5);
-      expect(Math.abs(m.rot - last.rot)).toBeLessThan(0.01);
-      high = Math.max(high, m.z);
-      lean = Math.max(lean, Math.abs(m.rot));
-      last = m;
-    }
-    expect(high).toBeGreaterThan(15);
-    expect(lean).toBeGreaterThan(0.05);
+describe("goals this visit", () => {
+  it("are shown for you and your friend, and gone when the pitch is out of sight", () => {
+    const p = plaza();
+    p.join("ann", 2200, 800, 2);
+    p.join("ben", 2200, 1000, 2);
+    p.tick();
+    const view = new PlazaBallView(),
+      s = p.state("ann"),
+      [ben] = s.pitch!.players[0];
+    s.pitch!.goals = 2;
+    s.pitch!.players[0][3] = 3;
+    view.news(s, 0, 0, nowhere);
+    expect(view.goals.get(s.me)).toBe(2);
+    expect(view.goals.get(ben)).toBe(3);
+    view.news({ ...s, pitch: undefined }, 100, 100, nowhere);
+    expect(view.goals.get(s.me) ?? 0).toBe(0);
   });
-  it("keeps its feet down with Reduce motion", () => {
-    for (let t = 0; t < 30; t += 1 / 60)
-      expect(benchMove(t, 3, 1, true).z).toBe(0);
+});
+
+describe("a server not yet replaced", () => {
+  it("benches a bot and counts no goals: the bot stays out of the game", () => {
+    const p = plaza();
+    p.join("ann", 2200, 800, 2);
+    p.tick();
+    const view = new PlazaBallView(),
+      s = p.state("ann"),
+      { goals: _goals, ...pitch } = s.pitch!,
+      // As it was sent on 25 Dec 2026: no keeper, no goals.
+      bots = pitch.bots.map((b, i) => [
+        ...b.slice(0, 2),
+        i ? 0 : 1,
+        ...b.slice(3, 8),
+      ]);
+    view.news(
+      { ...s, pitch: { ...pitch, bots } } as unknown as PlazaState,
+      0,
+      0,
+      nowhere,
+    );
+    expect(view.bots(0)).toHaveLength(3);
+    expect(view.goals.get(s.me)).toBe(0);
+    view.frame(0.1);
+    expect(Number.isFinite(view.drawn(0).x)).toBe(true);
   });
 });

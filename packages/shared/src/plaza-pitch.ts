@@ -29,6 +29,7 @@ import {
   launchBall,
   meetsBall,
   plazaKick,
+  pushed,
   touchBall,
   type BallBody,
   type BallRules,
@@ -36,12 +37,13 @@ import {
   type Way,
 } from "./plaza-ball.js";
 
-/** A pitch bot in play, or waiting at the touchline (`out`). */
+/** A pitch bot: two a side, one in goal and one in the field, for good. */
 export interface PitchBot {
   /** Its walker id. */
   id: number;
   side: PitchSide;
-  out: boolean;
+  /** It keeps its side's goal; the other of the two goes for the ball. */
+  keeper: boolean;
   body: PlazaBody;
   /** The way it pushes until it thinks again. */
   stick: Way;
@@ -57,10 +59,10 @@ export interface PitchKick {
   t: number;
   aim: Way;
 }
-/** A player at the pitch, as the match asks about them. */
+/** A player at the pitch, as the match asks about them: on nobody's side,
+ * and free to shoot at either goal. */
 export interface PitchPerson {
   id: number;
-  side: PitchSide | null;
   rules: BallRules;
   /** Their body at `t` (ms on the match's clock). */
   at(t: number): BallBody;
@@ -87,54 +89,67 @@ export interface PitchGoal {
   scorer: number | null;
 }
 
-/** Tuned for a contest (scripts/perf/plaza-goal-rates.ts, five-minute
- * matches of one person and a bot against two): an aim 5 degrees off wins
- * about 6-3, one 15 degrees off 3-4. */
+/** Tuned with scripts/perf/plaza-goal-rates.ts (docs/orb-ball.md). */
 export const PITCH_BOT = {
   /** How often a bot thinks (ms). */
   think: 50,
-  /** Its pace, of a player's: to its place, with the ball at its feet (you
-   * can catch it), and along its goal line. */
-  pace: 0.82,
+  /** Its pace, of a player's: to the ball, with it at its feet (you can
+   * catch it), along its goal line, and to its place while others play. */
+  pace: 0.75,
   carry: 0.6,
-  guard: 0.6,
+  guard: 0.52,
   jog: 0.5,
-  easy: 0.45,
   /** The ball taken off it by the other side: this long out of it (s). */
-  beaten: 0.4,
+  beaten: 0.6,
   /** Its shot: speed (px/s), from how far of the goal, how often (s), and
    * how far off it can go (degrees either way). */
   kick: 600,
-  range: 260,
+  range: 300,
   every: 1.2,
-  miss: 13,
+  miss: 10,
+  /** It shoots at the middle of the mouth or this far to either side, past
+   * whoever leaves this much room beside the shot (px). */
+  corner: 45,
+  gap: 26,
   /** With the ball this near its own goal line it boots it away (px). */
   clear: 240,
-  /** Keeping goal while its teammate goes for the ball: how far off the
-   * line, and how far either way of the middle (px). */
-  line: 50,
-  upfield: 120,
+  /** Keeping goal: how far off the line, and how far either way of the
+   * middle (px). */
+  line: 25,
   posts: 45,
+  /** A keeper goes out to a ball no person has, this near its goal line. */
+  sweep: 150,
   /** Chasing back: how much it runs home against out to the side (px, to
    * 70 to the side). */
   chase: 190,
-  /** A near tie for the ball goes to the first, so they don't swap (px). */
+  /** A near tie for the ball goes to the one in the field (px). */
   tie: 24,
-  /** It leaves the ball to a person on its side unless it is this much
-   * nearer to it (px). */
-  give: 70,
   /** An opponent this near the ball, in its way (within 60 degrees), is
    * taken on round the side (degrees), or the two would pass the ball back
    * and forth between them for good. */
   block: 78,
   round: 75,
 } as const;
-/** Where the bots wait while people play in their place: the grass south of
- * the pitch, side by side, facing it. */
-export const PITCH_BENCH = {
-  x: (PLAZA_PITCH.x0 + PLAZA_PITCH.x1) / 2,
-  y: PLAZA_PITCH.y1 + 46,
-  gap: 64,
+/** When the ball counts as a person's, and what the bots do then. */
+export const PITCH_YOURS = {
+  /** It is theirs while they were the last to touch it and are this near;
+   * a loose one, once they are this much nearer to it than any bot, and no
+   * further off than `loose` (px). */
+  keep: 160,
+  give: 70,
+  loose: 300,
+  /** They run at the goal this far ahead of the ball along their push (px):
+   * a turn on the ball doesn't swap who defends. */
+  ahead: 150,
+  /** The other side's bot goes along on its own half of the pitch's width:
+   * this far behind the ball and this far in from the touchline (px). */
+  behind: 170,
+  wing: 90,
+  /** While a person plays only one bot is at the ball: the other in the field
+   * stands off, this far from it toward its own goal, and this far to the
+   * side of the way there (px). */
+  off: 150,
+  aside: 50,
 } as const;
 /** A person this far outside the pitch can't touch the ball (px). */
 export const PITCH_NEAR = 60;
@@ -247,8 +262,12 @@ export function separateBodies(bots: readonly { body: PlazaBody }[]) {
 
 const clamp = (v: number, lo: number, hi: number) =>
   Math.max(lo, Math.min(hi, v));
-const MID_Y = (PLAZA_PITCH.y0 + PLAZA_PITCH.y1) / 2,
+const MID_X = (PLAZA_PITCH.x0 + PLAZA_PITCH.x1) / 2,
+  MID_Y = (PLAZA_PITCH.y0 + PLAZA_PITCH.y1) / 2,
   MOUTH_Y = (PLAZA_PITCH.gy0 + PLAZA_PITCH.gy1) / 2;
+/** The goal line `side` defends. */
+const ownLine = (side: PitchSide) =>
+  side === 0 ? PLAZA_PITCH.x0 : PLAZA_PITCH.x1;
 const turnedBy = (w: Way, a: number): Way => ({
   x: w.x * Math.cos(a) - w.y * Math.sin(a),
   y: w.x * Math.sin(a) + w.y * Math.cos(a),
@@ -261,30 +280,72 @@ const toward = (from: Way, x: number, y: number, pace: number, near = 8) => {
   return d < near ? { x: 0, y: 0 } : { x: (dx / d) * pace, y: (dy / d) * pace };
 };
 
-/** Whether the ball is this bot's: nobody on its side is nearer to it. */
-function chases(m: PitchMatch, bot: PitchBot, people: readonly PitchPerson[]) {
-  const far = (b: Way) => Math.hypot(b.x - m.ball.x, b.y - m.ball.y),
-    mine = far(bot.body);
-  for (const p of people)
-    if (p.side === bot.side && far(p.at(m.t)) < mine + PITCH_BOT.give)
-      return false;
-  for (const mate of m.bots) {
-    if (mate === bot || mate.out || mate.side !== bot.side) continue;
-    const theirs = far(mate.body);
-    if (Math.abs(mine - theirs) < PITCH_BOT.tie) {
-      if (m.bots.indexOf(mate) < m.bots.indexOf(bot)) return false;
-    } else if (theirs < mine) return false;
+const apart = (a: Way, b: Way) => Math.hypot(a.x - b.x, a.y - b.y);
+/** Whether the ball is at this bot's feet. */
+const atFeet = (m: PitchMatch, b: Way) => apart(m.ball, b) < BALL_CONTACT + 10;
+
+/** The body of the person the ball is with, or who will be first to it. */
+export function ballPerson(
+  m: PitchMatch,
+  people: readonly PitchPerson[],
+): BallBody | null {
+  const Y = PITCH_YOURS;
+  let first: BallBody | null = null,
+    near: number = Y.loose;
+  for (const p of people) {
+    const b = p.at(m.t),
+      d = apart(b, m.ball);
+    if (!inPitch(b.x, b.y, PITCH_NEAR)) continue;
+    if (m.last === p.id && d < Y.keep) return b;
+    if (d < near) [first, near] = [b, d];
   }
-  return true;
+  if (!first) return null;
+  for (const bot of m.bots) {
+    const d = apart(bot.body, m.ball);
+    if (d < near - Y.give || (m.last === bot.id && atFeet(m, bot.body)))
+      return null;
+  }
+  return first;
 }
 
-/** How many more (or fewer) play on this bot's side than on the other. */
-function spare(m: PitchMatch, bot: PitchBot, people: readonly PitchPerson[]) {
-  let n = 0;
-  for (const o of m.bots) if (!o.out) n += o.side === bot.side ? 1 : -1;
-  for (const p of people)
-    if (p.side !== null) n += p.side === bot.side ? 1 : -1;
-  return n;
+/** The side whose goal a person with the ball runs at: it defends, and the
+ * other one lets them be. */
+export function sideRunAt(ball: Way, body: BallBody): PitchSide {
+  const way = pushed(body.stick)?.x ?? 0;
+  return ball.x + way * PITCH_YOURS.ahead > MID_X ? 1 : 0;
+}
+
+/** Whether anybody plays: a person on the pitch. */
+const played = (m: PitchMatch, people: readonly PitchPerson[]) =>
+  people.some((p) => {
+    const b = p.at(m.t);
+    return inPitch(b.x, b.y);
+  });
+
+/** Whether another bot in the field is nearer to the ball, or has it: this
+ * one stands off while people play. */
+function second(m: PitchMatch, bot: PitchBot) {
+  const other = m.bots.find((o) => o !== bot && !o.keeper);
+  if (!other || (m.last === bot.id && atFeet(m, bot.body))) return false;
+  if (m.last === other.id && atFeet(m, other.body)) return true;
+  const mine = apart(bot.body, m.ball),
+    theirs = apart(other.body, m.ball);
+  return Math.abs(mine - theirs) < PITCH_BOT.tie
+    ? m.bots.indexOf(other) < m.bots.indexOf(bot)
+    : theirs < mine;
+}
+
+/** Whether this bot goes for a ball no person has: the one in the field,
+ * unless its keeper is nearer to a ball by their goal. */
+function chases(m: PitchMatch, bot: PitchBot) {
+  const mate = m.bots.find((o) => o !== bot && o.side === bot.side),
+    keeper = bot.keeper ? bot : mate?.keeper ? mate : undefined,
+    field = bot.keeper ? mate : bot;
+  if (!keeper || !field) return !bot.keeper;
+  const sweeps =
+    Math.abs(m.ball.x - ownLine(bot.side)) < PITCH_BOT.sweep &&
+    apart(keeper.body, m.ball) < apart(field.body, m.ball) - PITCH_BOT.tie;
+  return sweeps === bot.keeper;
 }
 
 /** The middle of the mouth of the goal `side` attacks. */
@@ -302,9 +363,38 @@ function toGoal(side: PitchSide, from: Way) {
   return { x: x / far, y: y / far, far };
 }
 
-/** Whether the ball is at this bot's feet. */
-const atFeet = (m: PitchMatch, b: Way) =>
-  Math.hypot(m.ball.x - b.x, m.ball.y - b.y) < BALL_CONTACT + 10;
+/** The way of a bot's shot: at the part of the mouth with the most room, or
+ * none while somebody stands in the way of every part. Always the middle, two
+ * bots shot the ball into each other for minutes. */
+function openShot(
+  m: PitchMatch,
+  bot: PitchBot,
+  people: readonly PitchPerson[],
+) {
+  const mouth = goalMouth(bot.side),
+    others = [
+      ...m.bots.filter((o) => o !== bot).map((o) => o.body),
+      ...people.map((p) => p.at(m.t)),
+    ];
+  let best: Way | null = null,
+    room: number = PITCH_BOT.gap;
+  for (const part of [0, 1, -1]) {
+    const x = mouth.x - m.ball.x,
+      y = mouth.y + part * PITCH_BOT.corner - m.ball.y,
+      far = Math.hypot(x, y) || 1,
+      way = { x: x / far, y: y / far };
+    let clear = Infinity;
+    for (const o of others) {
+      const dx = o.x - m.ball.x,
+        dy = o.y - m.ball.y,
+        on = dx * way.x + dy * way.y;
+      if (on > 0 && on < far)
+        clear = Math.min(clear, Math.abs(dy * way.x - dx * way.y));
+    }
+    if (clear > room) [best, room] = [way, clear];
+  }
+  return best;
+}
 
 /** A bot shoots: up to PITCH_BOT.miss off, each shot elsewhere. (No pull to
  * the mouth for a bot: its misses let you win.) */
@@ -338,9 +428,8 @@ function roundThem(
     nearest = d;
     across = dy * aim.x - dx * aim.y;
   };
-  for (const o of m.bots) if (!o.out && o.side !== bot.side) look(o.body);
-  for (const p of people)
-    if (p.side !== null && p.side !== bot.side) look(p.at(m.t));
+  for (const o of m.bots) if (o.side !== bot.side) look(o.body);
+  for (const p of people) look(p.at(m.t));
   if (across === undefined) return aim;
   // Past the side they leave open; square in the way, toward the middle.
   const open =
@@ -361,65 +450,102 @@ export function botAim(
   return roundThem(m, bot, people, { x, y });
 }
 
-/** What a bot does until it thinks again; a shot goes off at once. */
-function think(m: PitchMatch, bot: PitchBot, people: readonly PitchPerson[]) {
+/** What a bot does until it thinks again; a shot goes off at once.
+ * `person`: the one the ball is with. Only one bot goes at them, the field
+ * one of the side whose goal they run at; the rest keep their places. */
+function think(
+  m: PitchMatch,
+  bot: PitchBot,
+  people: readonly PitchPerson[],
+  person: BallBody | null,
+) {
+  const b = bot.body,
+    ball = m.ball,
+    B = PITCH_BOT;
+  if (ball.lock > 0 || !inPitch(ball.x, ball.y, 40)) {
+    bot.stick = toward(b, homeX(bot), MID_Y, B.guard);
+    return;
+  }
+  bot.aim = botAim(m, bot, people);
+  if (
+    Math.abs(ball.x - ownLine(bot.side)) < B.clear &&
+    bot.rest <= 0 &&
+    atFeet(m, b) &&
+    (ball.x - b.x) * (bot.side === 0 ? 1 : -1) > -10
+  )
+    botShoots(m, bot, bot.aim);
+  if (person ? bot.keeper : !chases(m, bot)) guards(m, bot);
+  else if (person && sideRunAt(ball, person) !== bot.side) goesAlong(m, bot);
+  else if (!person && !bot.keeper && played(m, people) && second(m, bot))
+    standsOff(m, bot);
+  else goesFor(m, bot, people);
+}
+
+/** Where a bot waits for the kick-off: in its goal, or its own half. */
+const homeX = (bot: PitchBot) =>
+  ownLine(bot.side) +
+  (bot.side === 0 ? 1 : -1) * (bot.keeper ? PITCH_BOT.line : 190);
+
+/** It keeps the goal, along its line with the ball. It is no wall: a shot at
+ * the far post beats it. */
+function guards(m: PitchMatch, bot: PitchBot) {
+  const B = PITCH_BOT,
+    x = ownLine(bot.side) + (bot.side === 0 ? B.line : -B.line);
+  bot.stick = toward(
+    bot.body,
+    x,
+    clamp(m.ball.y, MOUTH_Y - B.posts, MOUTH_Y + B.posts),
+    Math.abs(bot.body.x - x) > 60 ? B.pace : B.guard,
+    4,
+  );
+}
+
+/** A person runs at the other goal: it goes along behind them, on the half
+ * of the width it is on already, and never crosses to the ball. */
+function goesAlong(m: PitchMatch, bot: PitchBot) {
+  const P = PLAZA_PITCH,
+    Y = PITCH_YOURS,
+    back = bot.side === 0 ? -Y.behind : Y.behind;
+  bot.stick = toward(
+    bot.body,
+    clamp(m.ball.x + back, P.x0 + 100, P.x1 - 100),
+    bot.body.y < MID_Y ? P.y0 + Y.wing : P.y1 - Y.wing,
+    PITCH_BOT.jog,
+  );
+}
+
+/** Another bot has the ball: between it and the goal, not on top of it. */
+function standsOff(m: PitchMatch, bot: PitchBot) {
+  const own = toGoal(bot.side === 0 ? 1 : 0, m.ball),
+    far = Math.min(PITCH_YOURS.off, own.far / 2),
+    aside = bot.body.y < m.ball.y ? -PITCH_YOURS.aside : PITCH_YOURS.aside;
+  bot.stick = toward(
+    bot.body,
+    m.ball.x + own.x * far,
+    m.ball.y + own.y * far + aside,
+    PITCH_BOT.pace,
+  );
+}
+
+/** It goes for the ball: round behind it, on with it, and a shot. */
+function goesFor(m: PitchMatch, bot: PitchBot, people: readonly PitchPerson[]) {
   const b = bot.body,
     ball = m.ball,
     B = PITCH_BOT,
-    P = PLAZA_PITCH;
-  if (bot.out) {
-    const place = m.bots.filter((o) => o.out).indexOf(bot),
-      all = m.bots.filter((o) => o.out).length;
-    bot.stick = toward(
-      b,
-      PITCH_BENCH.x + (place - (all - 1) / 2) * PITCH_BENCH.gap,
-      PITCH_BENCH.y,
-      B.pace,
-    );
-    return;
-  }
-  if (ball.lock > 0 || !inPitch(ball.x, ball.y, 40)) {
-    bot.stick = toward(b, bot.side === 0 ? P.x0 + 150 : P.x1 - 150, MID_Y, 0.6);
-    return;
-  }
-  /** The way from the ball to the goal it attacks. */
-  const { x: ux, y: uy, far } = toGoal(bot.side, ball);
-  bot.aim = botAim(m, bot, people);
-  const own = bot.side === 0 ? P.x0 : P.x1,
-    // One more than the other side has (the three bots alone): it takes it
-    // easy, or two would walk over one.
-    easy = spare(m, bot, people) > 0,
-    pace = bot.rest > 0 ? B.jog : easy ? B.easy : B.pace;
-  if (
-    Math.abs(ball.x - own) < B.clear &&
-    bot.rest <= 0 &&
-    atFeet(m, b) &&
-    (ball.x - b.x) * ux > -10
-  )
-    botShoots(m, bot, bot.aim);
-  if (!chases(m, bot, people)) {
-    // Its teammate goes for it: this one keeps the goal, along its line
-    // with the ball. It is no wall: a shot at the far post beats it.
-    const off = easy ? B.upfield : B.line,
-      line = own + (bot.side === 0 ? off : -off);
-    bot.stick = toward(
-      b,
-      line,
-      clamp(ball.y, MOUTH_Y - B.posts, MOUTH_Y + B.posts),
-      Math.abs(b.x - line) > 60 ? B.pace : B.guard,
-      4,
-    );
-    return;
-  }
-  const dx = ball.x - b.x,
+    /** The way from the ball to the goal it attacks. */
+    { x: ux, y: uy, far } = toGoal(bot.side, ball),
+    pace = bot.rest > 0 ? B.jog : B.pace,
+    dx = ball.x - b.x,
     dy = ball.y - b.y,
     along = dx * ux + dy * uy,
     across = -dx * uy + dy * ux,
     d = Math.hypot(dx, dy);
   if (along > 0 && Math.abs(across) < 16) {
     // Behind it, the goal ahead: on with it, and shoot when near enough.
-    if (far < B.range && bot.rest <= 0 && atFeet(m, b))
-      botShoots(m, bot, { x: ux, y: uy });
+    if (far < B.range && bot.rest <= 0 && atFeet(m, b)) {
+      const way = openShot(m, bot, people);
+      if (way) botShoots(m, bot, way);
+    }
     bot.stick = toward(
       b,
       ball.x,
@@ -452,7 +578,6 @@ const inReach = (ball: Way, x: number, y: number) =>
 
 interface Toucher {
   id: number;
-  side: PitchSide | null;
   rules: BallRules;
   hold: boolean;
   from: Way;
@@ -468,7 +593,8 @@ export function stepPitch(
   const dt = ms / 1000,
     end = m.t + ms;
   if (m.think <= 1e-6) {
-    for (const bot of m.bots) think(m, bot, people);
+    const person = ballPerson(m, people);
+    for (const bot of m.bots) think(m, bot, people, person);
     m.think += PITCH_BOT.think;
   }
   m.think -= ms;
@@ -478,10 +604,9 @@ export function stepPitch(
     plazaStep(bot.body, bot.stick, dt);
     bot.rest = Math.max(0, bot.rest - dt);
     const { x, y, z, speed, dash: dashing } = bot.body;
-    if (bot.out || !inReach(m.ball, x, y)) continue;
+    if (!inReach(m.ball, x, y)) continue;
     touchers.push({
       id: bot.id,
-      side: bot.side,
       rules: 2,
       hold: false,
       from,
@@ -496,8 +621,8 @@ export function stepPitch(
     for (const k of p.kicks(m.t, end)) kicks.push({ p, k, body: from });
     if (!inPitch(to.x, to.y, PITCH_NEAR) || !inReach(m.ball, to.x, to.y))
       continue;
-    const { id, side, rules } = p;
-    touchers.push({ id, side, rules, hold: rules >= 2, from, to });
+    const { id, rules } = p;
+    touchers.push({ id, rules, hold: rules >= 2, from, to });
   }
   // Most steps nobody is near it: it only rolls.
   const goal =
@@ -559,32 +684,28 @@ function playBall(
     if (!next) break;
     const goal = roll(at);
     if (goal !== undefined) return goal;
-    const shot = touchBall(
-      ball,
-      { ...next.to, ...pos(next, at) },
-      next.side,
-      next.rules,
-    );
-    takenBy(m, next.id, next.side);
+    const shot = touchBall(ball, { ...next.to, ...pos(next, at) }, next.rules);
+    takenBy(m, next.id);
     if (shot) m.shy = { id: next.id, left: PLAZA_KICK.shy * 1000 };
     done.add(next.id);
   }
   return roll(dt);
 }
 
-/** The ball is `id`'s now; a bot on the other side who had it is beaten. */
-function takenBy(m: PitchMatch, id: number, side: PitchSide | null) {
-  const loser = m.bots.find((b) => b.id === m.last);
-  if (loser && loser.id !== id && loser.side !== side)
+/** The ball is `id`'s now; a bot who had it is beaten, unless its own
+ * teammate has taken it on. */
+function takenBy(m: PitchMatch, id: number) {
+  const bot = (who: number | null) => m.bots.find((b) => b.id === who),
+    loser = bot(m.last);
+  if (loser && loser.id !== id && loser.side !== bot(id)?.side)
     loser.rest = Math.max(loser.rest, PITCH_BOT.beaten);
   m.last = id;
 }
 
 /** A player's KICK, if the ball is in reach of them on the server too. */
 function shoot(m: PitchMatch, p: PitchPerson, k: PitchKick, body: BallBody) {
-  const d = Math.hypot(m.ball.x - body.x, m.ball.y - body.y);
-  if (d > PLAZA_KICK.reach + PLAZA_KICK.slack) return;
-  plazaKick(m.ball, k.aim, p.side);
-  takenBy(m, p.id, p.side);
+  if (apart(m.ball, body) > PLAZA_KICK.reach + PLAZA_KICK.slack) return;
+  plazaKick(m.ball, k.aim);
+  takenBy(m, p.id);
   m.shy = { id: p.id, left: PLAZA_KICK.shy * 1000 };
 }

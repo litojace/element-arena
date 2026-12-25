@@ -137,6 +137,7 @@ const lines: Lines<typeof plaza> = {
   "plaza.folk.striker": "Tiền đạo",
   "plaza.folk.winger": "Chạy cánh",
   "plaza.folk.captain": "Đội trưởng",
+  "plaza.folk.goalie": "Thủ môn",
   "plaza.coins": "+{coins} xu",
   "plaza.tripped": "Vấp rồi! Bấm Space để nhảy qua rào nha.",
   "plaza.today.title": "Plaza Hôm nay",

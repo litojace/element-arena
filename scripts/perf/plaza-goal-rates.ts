@@ -33,7 +33,7 @@ export function emptyGoalRate(far: number, error: number) {
     for (const way of [-1, 1]) {
       const ball = { ...plazaBallStart(), x: P.x1 - far, y },
         a = Math.atan2(MIDDLE - y, far) + (way * error * Math.PI) / 180;
-      plazaKick(ball, { x: Math.cos(a), y: Math.sin(a) }, 0);
+      plazaKick(ball, { x: Math.cos(a), y: Math.sin(a) });
       let side: 0 | 1 | undefined;
       for (let i = 0; i < 200 && side === undefined; i++)
         side = plazaBallRoll(ball, 0.01);

@@ -137,6 +137,7 @@ const lines: Lines<typeof plaza> = {
   "plaza.folk.striker": "前锋",
   "plaza.folk.winger": "边锋",
   "plaza.folk.captain": "队长",
+  "plaza.folk.goalie": "守门员",
   "plaza.coins": "+{coins} 金币",
   "plaza.tripped": "绊倒啦！按空格键跳过栏架。",
   "plaza.today.title": "今日广场",

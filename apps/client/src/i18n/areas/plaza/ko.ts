@@ -137,6 +137,7 @@ const lines: Lines<typeof plaza> = {
   "plaza.folk.striker": "스트라이커",
   "plaza.folk.winger": "윙어",
   "plaza.folk.captain": "주장",
+  "plaza.folk.goalie": "골키퍼",
   "plaza.coins": "+{coins} 코인",
   "plaza.tripped": "넘어졌어요! 스페이스 키로 허들을 넘어요.",
   "plaza.today.title": "오늘의 광장",

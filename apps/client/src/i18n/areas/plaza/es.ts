@@ -137,6 +137,7 @@ const lines: Lines<typeof plaza> = {
   "plaza.folk.striker": "Delantero",
   "plaza.folk.winger": "Extremo",
   "plaza.folk.captain": "Capitán",
+  "plaza.folk.goalie": "Portero",
   "plaza.coins": "+{coins} monedas",
   "plaza.tripped": "¡Tropezaste! Presiona Espacio para saltar las vallas.",
   "plaza.today.title": "Plaza Hoy",

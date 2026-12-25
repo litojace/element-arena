@@ -24,6 +24,9 @@ export interface SignSize {
 /** Big words over the Plaza: their size, the ink round them, and how far
  *  they rise while they show, in world px. */
 export const SIGN = { font: 72, ink: 7, rise: 50 } as const;
+/** Who scored, under them, when it was a person: the size, the ink, how far
+ *  its baseline is below theirs, and the widest it may be before it shrinks. */
+const BY = { font: 32, ink: 5, under: 40, width: 240 } as const;
 /** You watch the match from this far outside the pitch (px): news of a goal
  *  reaches everyone in the Plaza, and only those here see the sign. */
 export const WATCHING = 200;
@@ -36,23 +39,50 @@ const ROW = 24;
 /** Room kept between the sign and a HUD box. */
 const GAP = COVER_MARGIN + 2;
 
+/** Sets the scorer's font, shrunk to fit; returns the name's measure. */
+function byFont(g: CanvasRenderingContext2D, by: string, display: string) {
+  g.font = `400 ${BY.font}px ${display}`;
+  const wide = g.measureText(by).width;
+  if (wide > BY.width)
+    g.font = `400 ${(BY.font * BY.width) / wide}px ${display}`;
+  return g.measureText(by);
+}
+/** Who scored, under words standing at (x, y): the caller's alpha holds. */
+export function drawSignBy(
+  g: CanvasRenderingContext2D,
+  by: string,
+  x: number,
+  y: number,
+  display: string,
+) {
+  byFont(g, by, display);
+  g.lineWidth = BY.ink;
+  g.fillStyle = "#fff8e6";
+  g.strokeText(by, x, y + BY.under);
+  g.fillText(by, x, y + BY.under);
+}
+
 /** The words' size from the canvas's own measure, in the Plaza's display
- *  font (canvas-fonts.ts). */
+ *  font (canvas-fonts.ts), with the line under them if there is one. */
 export function signSize(
   g: CanvasRenderingContext2D,
   text: string,
   display: string,
+  by?: string,
 ): SignSize {
   g.save();
   g.font = `400 ${SIGN.font}px ${display}`;
   g.textAlign = "center";
   const m = g.measureText(text),
-    ink = SIGN.ink / 2;
+    ink = SIGN.ink / 2,
+    who = by ? byFont(g, by, display) : undefined;
   g.restore();
   return {
-    half: m.width / 2 + ink,
+    half: Math.max(m.width, who?.width ?? 0) / 2 + ink,
     up: m.actualBoundingBoxAscent + ink + SIGN.rise,
-    down: m.actualBoundingBoxDescent + ink,
+    down: who
+      ? BY.under + who.actualBoundingBoxDescent + BY.ink / 2
+      : m.actualBoundingBoxDescent + ink,
   };
 }
 

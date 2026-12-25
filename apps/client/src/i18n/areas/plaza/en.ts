@@ -176,6 +176,7 @@ export const plaza = {
   "plaza.folk.striker": "Striker",
   "plaza.folk.winger": "Winger",
   "plaza.folk.captain": "Captain",
+  "plaza.folk.goalie": "Goalie",
   "plaza.coins": "+{coins} coins",
   "plaza.tripped": "Oops, tripped! Press Space to jump the hurdles.",
 
