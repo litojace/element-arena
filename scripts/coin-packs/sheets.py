@@ -22,6 +22,8 @@ SHEETS = {
         [("today-vi-667x375", "667x375: Today, no room for the coin tab's word", 1), ("today-en-667x375", "667x375: Today in English, the word fits", 1)]]),
     "coins-tab-guest": ("A guest saves the account first, 667x375", [
         [(f"guest-{l}-667x375", f"{name}: the tab, with its way out", 1), (f"save-{l}-667x375", "The card it opens; closed, back to the tab", 1)] for l, name in (("vi", "Vietnamese"), ("es", "Spanish"))]),
+    "founder-card-guest": ("The Founder card for a guest, 667x375", [
+        [(f"founder-guest-{l}-667x375", f"{name}: Today, scrolled to the card's foot", 1) for l, name in (("vi", "Vietnamese"), ("es", "Spanish"))]]),
     "coins-tab-zoom": ("Each tile at 4x, 667x375", [
         [(f"zoom-{i}", "", 1) for i in range(5)], [("zoom-tabs", "The tabs", 1)]]),
 }

@@ -1,6 +1,7 @@
 import { expect, test, type Browser } from "@playwright/test";
 import { sellCoins, type CoinSale } from "../../tests/visual/coin-fakes";
 import { founderServer } from "../../tests/visual/founder-fakes";
+import { guestAccount } from "../../tests/visual/guest-saves";
 import { openLobby, settle } from "../../tests/visual/helpers";
 import { shopServer } from "../../tests/visual/shop-server";
 import { ISLAND, setInsets } from "../../tests/visual/ui-measure";
@@ -36,11 +37,18 @@ async function openShop(browser: Browser, o: Look) {
     o.lang ?? "en",
   );
   await sellCoins(page, o.sale);
-  if (o.sale?.guest)
-    await page.addInitScript(() => {
-      (window as any).__accountPatch = { guest: true };
-    });
   await founderServer(page);
+  if (o.sale?.guest) {
+    await guestAccount(page);
+    await page.addInitScript(() => {
+      (window as any).__founder = {
+        enabled: true,
+        owned: false,
+        canBuy: false,
+        accountToken: null,
+      };
+    });
+  }
   await shopServer(page, { balance: o.balance ?? 2340 });
   await openLobby(page);
   if (island) await setInsets(page, ISLAND);
@@ -71,6 +79,11 @@ for (const lang of ["en", "vi", "es", "ja"])
 for (const lang of ["vi", "es"])
   test(`guest ${lang}`, async ({ browser }) => {
     const s = await openShop(browser, { lang, sale: { guest: true } });
+    await s.page
+      .locator(".founder-card [data-save-account]")
+      .scrollIntoViewIfNeeded();
+    await settle(s.page);
+    await s.shot(`founder-guest-${lang}-667x375`);
     await s.coins();
     await s.shot(`guest-${lang}-667x375`);
     await s.page.click("[data-save-account]");
