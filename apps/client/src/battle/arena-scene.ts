@@ -160,11 +160,7 @@ import {
   raidThreatsNear,
   underControls,
 } from "../raid-camera";
-import {
-  keeperHeadroom,
-  keeperPlate,
-  keeperPlateBelow,
-} from "../story/keeper-phase";
+import { keeperHeadroom } from "../story/keeper-phase";
 import { breakWords, plateFitsBreak, type WordsBox } from "./break-banner";
 import {
   BODY_ABOVE,
@@ -3505,18 +3501,12 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           view.zoomY +
           this.scale.height / 2) *
         css;
-      // (A Keeper's phase may thin a plate: story/keeper-phase.ts.)
-      const plateSpot = {
+      // (A Keeper's phase may thin a plate, or put it under the feet.)
+      const side = this.plateSides.inPhase(state, p.id, feelNow, {
         fighter: { x, y },
         me: p.id === myId ? undefined : this.positions.get(myId),
         px: 1 / (view.zoomX * css),
-      };
-      const side = this.plateSides.follow(
-        p.id,
-        keeperPlateBelow(state, p.id, plateSpot),
-        feelNow,
-      );
-      const thinned = keeperPlate(state, p.id, plateSpot) * side.shown;
+      });
       const labelY = side.below
         ? ((y + PLATE_UNDER - view.y) * view.zoomY + this.scale.height / 2) *
             css +
@@ -3540,7 +3530,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           (s) => s.kind === "stealth" && p.id !== myId,
         ) ||
         shown <= 0 ||
-        thinned <= 0;
+        side.shown <= 0;
       // In a round's break a plate shows whole where it stands, clear of
       // the break's words and the score, or not at all (break-banner.ts).
       const breakSize =
@@ -3606,7 +3596,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         String(
           Math.round(
             Number(plateOpacity(p.hp > 0, behindCallout(calloutBox(), plate))) *
-              thinned *
+              side.shown *
               100,
           ) / 100,
         ),
