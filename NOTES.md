@@ -220,6 +220,8 @@ Pictures in `previously/`: six languages at 667 and 1440, feet and shadows at 3x
 
 `story-captions.spec.ts` (chapter 7's, not on this branch) was red on `ch6.opening` in the joined story, with or without the page above. `road-in`: the Vietnamese line's last word lay on a lit cloud. `one-question`: the first words lay on the orange sky (3.9 to 4.5; 4.5 is needed). Both cameras now rest where the sky is dark. Passes in six languages at 667 and 1440, as do the opening's reading, figures and shadows. Before and after: `opening-sky/`.
 
+The comic set on 81015c923 (25 Dec): 187 passed, none failed. Chapter 6's comics read whole and their figures, 69; the shared comic specs, 70; its briefing page in six languages, 48. The LEAD approved this head and the page.
+
 ## When main comes in: pages at Low graphics and with Reduce motion
 
 From the LEAD (23 Dec): the shared fix bb99f677e on `claude/story-ch1-panels`. On Low graphics a figure that `leaves` was never drawn; `leaves.inStills` keeps it there until it goes. It comes with chapter 1, and so does `tests/unit/story-comic-calm.test.ts`, which lists what each comic leaves out. Run against chapter 6 as it is, that test names these:
