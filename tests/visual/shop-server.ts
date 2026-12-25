@@ -106,7 +106,7 @@ const shopEconomy = async () => {
 };
 const shopRaids = () => {
   const s = window.__shop, r = s.raids ?? {};
-  return { v: 1, stats: {}, unlocked: [], cosmetics: r.cosmetics ?? [], earned: r.cosmetics ?? [], bosses: r.bosses ?? {}, loadout: s.loadout };
+  return { v: 1, clears: 0, stats: {}, unlocked: [], cosmetics: r.cosmetics ?? [], earned: r.cosmetics ?? [], bosses: r.bosses ?? {}, loadout: s.loadout };
 };
 window.fetch = async (input, init) => {
   const s = window.__shop;

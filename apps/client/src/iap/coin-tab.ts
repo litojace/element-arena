@@ -53,6 +53,14 @@ export function coinTab(fromItem: boolean) {
   // The longest price sets the type of all five, one size (coin-tab.css).
   const longest = Math.max(...offers.map((p) => p.price.length));
   const news = canBuy ? note : t("shop.coins.guest");
+  // A guest's prices can't be pressed: the one thing to press is this.
+  const save = canBuy
+    ? ""
+    : button(t("front.guest.save"), {
+        icon: "save",
+        kind: "primary",
+        attrs: { "data-save-account": true },
+      });
   const corner = fromItem
     ? button(t("shop.coins.back"), {
         icon: "back",
@@ -62,7 +70,7 @@ export function coinTab(fromItem: boolean) {
     : `<h3 class="coin-tab-title">${esc(t("shop.coins.tab"))}</h3>`;
   return {
     corner: `<div class="coin-tab-corner">${corner}</div>`,
-    packs: `<section class="coin-tab" aria-label="${esc(t("shop.coins.tab"))}" aria-busy="${!!busy}"><p class="ui-note coin-tab-line" role="status">${esc(news || t("shop.coins.what"))}</p><ul class="coin-packs" style="--price-length:${longest}">${offers
+    packs: `<section class="coin-tab" aria-label="${esc(t("shop.coins.tab"))}" aria-busy="${!!busy}"><div class="coin-tab-top"><p class="ui-note coin-tab-line" role="status">${esc(news || t("shop.coins.what"))}</p>${save}</div><ul class="coin-packs" style="--price-length:${longest}">${offers
       .map((p) => packTile(p, canBuy))
       .join("")}</ul></section>`,
   };

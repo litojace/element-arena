@@ -22,6 +22,8 @@ import {
 export interface StoreHooks {
   founder?: FounderDeps;
   coinPacks?: CoinDeps;
+  /** A guest saves their account, and comes back to the Coins tab. */
+  saveAccount?(): void;
 }
 
 export function openShopStore(hooks: StoreHooks, redraw: () => void) {
@@ -42,6 +44,7 @@ export function openShopStore(hooks: StoreHooks, redraw: () => void) {
       else if (d.founderRestore !== undefined && founder)
         void restoreFounder(founder);
       else if (d.coinsBuy && coinPacks) void buyCoins(coinPacks, d.coinsBuy);
+      else if (d.saveAccount !== undefined) hooks.saveAccount?.();
       else return false;
       return true;
     },

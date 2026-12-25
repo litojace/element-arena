@@ -79,6 +79,7 @@ import {
   type RaidProgress,
   type RaidSlot,
 } from "../../../packages/shared/src/raid";
+import { focusForTyping } from "./screen-pin";
 import { isQuietRefresh } from "./session-refresh";
 import { curtainCovers, waitForServer } from "./server-connection";
 import {
@@ -2188,6 +2189,8 @@ export class AccountUI {
         this.hooks.notify(message, kind),
       founder: this.founderDeps(),
       coinPacks: this.coinDeps(),
+      saveAccount: () =>
+        void this.saveAccount(() => void this.showShop("coins")),
     };
   }
   /** Coin packs, bought as this player (iap/coin-purchase.ts). */
@@ -2550,7 +2553,12 @@ export class AccountUI {
         playBot: this.hooks.playBot,
         isFriend: (id) => this.isFriend(id),
         friendCard: (id) => void this.showFriendCard(id, false),
-        onClose: () => (this.profileScreen = undefined),
+        onClose: (byPlayer) => {
+          this.profileScreen = undefined;
+          const back = this.afterSaveAccount;
+          this.afterSaveAccount = undefined;
+          if (byPlayer && this.account?.id === accountId) back?.();
+        },
       });
       // Which players in your matches are friends (their names open cards).
       // (Guests can have friends too.)
@@ -2822,11 +2830,22 @@ export class AccountUI {
     if (!this.account?.guest) return;
     const save = await askConfirm(guestWarning());
     if (!save || !this.account?.guest) return;
-    await this.showProfile();
-    // Straight to the email box (its form is the card's first block).
-    document
-      .querySelector<HTMLInputElement>("[data-profile-save] input")
-      ?.focus({ preventScroll: false });
+    await this.saveAccount();
+  }
+  /** Where saving the account was asked from: back there once the player
+   * closes the card, not when they go on to another screen. */
+  private afterSaveAccount?: () => void;
+  /** The player card, straight on the email box that saves a guest's account
+   * (its form is the card's first block). */
+  private async saveAccount(back?: () => void) {
+    const shown = this.showProfile();
+    this.afterSaveAccount = back;
+    // In the tap itself, or an iPhone keeps its keyboard down.
+    const email = document.querySelector<HTMLInputElement>(
+      "[data-profile-save] input",
+    );
+    if (email) focusForTyping(email);
+    await shown;
   }
   /** The server's answer `friendsData.list` was read from. */
   private friendsListRaw: unknown;
