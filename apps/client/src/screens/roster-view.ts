@@ -45,6 +45,7 @@ import { attackRange, basicDps } from "./fighter-facts";
 import { fighterStageArt, previewLook, RIG_FRAME } from "../fighter-selection";
 import { stageLight } from "../stage-light";
 import { itemPicture } from "../shop-ui";
+import type { ShopPriceList } from "../../../../packages/shared/src/shop-prices";
 import { originalThumbnail } from "../skin-thumbnails";
 import {
   actionBar,
@@ -84,6 +85,8 @@ export interface RosterData {
   matches: (c: CharacterId) => number;
   /** Skins you own, and the one each fighter wears. */
   owned: readonly string[];
+  /** The Shop's price list now (price-list.ts), for what a skin costs. */
+  prices: ShopPriceList;
   looks: Partial<Record<CharacterId, { skin: string; stage: number }>>;
   /** Your equipped shared looks (Colors, aura...), as the Wardrobe shows. */
   look?: RaidLoadout;
@@ -561,7 +564,7 @@ function skinsTab(view: RosterView, d: RosterData) {
 export function rosterLookPreview(
   c: CharacterId,
   id: string,
-  d: Pick<RosterData, "owned" | "looks">,
+  d: Pick<RosterData, "owned" | "looks" | "prices">,
 ): ItemPreview | null {
   const f = CHARACTERS[c];
   const worn = d.looks[c]?.skin;
@@ -607,7 +610,7 @@ export function rosterLookPreview(
                 name: f.name,
               })
             : t("fighters.skin.howShop", {
-                coins: skinPrice(skin).toLocaleString("en-US"),
+                coins: skinPrice(skin, d.prices).toLocaleString("en-US"),
               }),
       },
     ],

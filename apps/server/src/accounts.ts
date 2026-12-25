@@ -75,6 +75,11 @@ import {
   type SocialStore,
 } from "./social.js";
 import { buildMatchHistory, type MatchHistoryPage } from "./match-history.js";
+import {
+  logPriceStart,
+  newPricesOn,
+  withPriceStart,
+} from "./shop/price-start.js";
 import express, {
   type Express,
   type Request,
@@ -1323,11 +1328,12 @@ export function installAccountRoutes(
     onFriendsChanged(`code:${code.toUpperCase()}`);
   }
   // The Shop: balance, catalog ownership, missions and equipped skins.
+  logPriceStart(log);
   app.get(
     "/api/economy",
     route(false, async (_req, res, token) => {
       res.setHeader("Cache-Control", "no-store");
-      res.json(await provider.rpc(token, "arena_economy", {}));
+      res.json(withPriceStart(await provider.rpc(token, "arena_economy", {})));
     }),
   );
   app.post(
@@ -1335,17 +1341,19 @@ export function installAccountRoutes(
     route(false, async (req, res, token, account) => {
       const { item, price } = shopBuySchema.parse(req.body);
       // Two price lists (docs/coin-packs.md): an app that sends no price is a
-      // 1.x one and pays the list it shows; any other names the price it
-      // showed, and the database refuses one that isn't the price now.
+      // 1.x one and pays the list it shows, always. Any other names the price
+      // it showed; which list is right for it is this server's clock's to
+      // say, and the database refuses a price that isn't the one now.
       const economy =
         price === undefined
           ? await provider.rpc(token, "arena_buy_item", { p_item: item })
           : await provider.rpc(token, "arena_buy_item_at", {
               p_item: item,
               p_price: price,
+              p_new: newPricesOn(),
             });
       onPlayerChanged(account.id);
-      res.json({ ok: true, economy });
+      res.json({ ok: true, economy: withPriceStart(economy) });
     }),
   );
   // Pets (migration 20261203100000, packages/shared/src/pets.ts): what you
@@ -1436,7 +1444,7 @@ export function installAccountRoutes(
         p_stage: data.stage,
       });
       onPlayerChanged(account.id);
-      res.json({ ok: true, economy });
+      res.json({ ok: true, economy: withPriceStart(economy) });
     }),
   );
   app.post(
@@ -1454,9 +1462,11 @@ export function installAccountRoutes(
         .parse(req.body);
       res.json({
         ok: true,
-        economy: await provider.rpc(token, "arena_reroll_mission", {
-          p_slot: data.slot,
-        }),
+        economy: withPriceStart(
+          await provider.rpc(token, "arena_reroll_mission", {
+            p_slot: data.slot,
+          }),
+        ),
       });
     }),
   );

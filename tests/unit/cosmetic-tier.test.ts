@@ -3,7 +3,11 @@ import {
   cosmeticTier,
   tierRank,
 } from "../../packages/shared/src/cosmetic-tier";
-import { LOOK_ITEMS } from "../../packages/shared/src/shop";
+import { LOOK_ITEMS, lookPrice } from "../../packages/shared/src/shop";
+import {
+  SHOP_PRICES,
+  SHOP_PRICES_1X,
+} from "../../packages/shared/src/shop-prices";
 
 it("shop pieces follow their rarity, and pricier sets rank higher", () => {
   expect(cosmeticTier("candy-colours")).toBe("common");
@@ -16,7 +20,10 @@ it("shop pieces follow their rarity, and pricier sets rank higher", () => {
     for (const a of pieces)
       for (const b of pieces)
         if (tierRank(cosmeticTier(a.id)) > tierRank(cosmeticTier(b.id)))
-          expect(a.price, `${a.id} vs ${b.id}`).toBeGreaterThan(b.price);
+          for (const list of [SHOP_PRICES, SHOP_PRICES_1X])
+            expect(lookPrice(a, list), `${a.id} vs ${b.id}`).toBeGreaterThan(
+              lookPrice(b, list),
+            );
   }
 });
 

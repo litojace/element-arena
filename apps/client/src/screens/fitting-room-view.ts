@@ -93,6 +93,8 @@ import { MASTERY_REWARDS } from "../../../../packages/shared/src/accounts";
 import { stageLight } from "../stage-light";
 import { avatarImage, frameItemPortrait, framePortrait } from "../portraits";
 import { itemPicture, picksCountdown } from "../shop-ui";
+import { pricesNow } from "./price-list";
+import type { ShopPriceList } from "../../../../packages/shared/src/shop-prices";
 import { originalThumbnail } from "../skin-thumbnails";
 import { isNewArrival } from "../shop-arrivals";
 import { coinIcon, menuIcon } from "../menu-icons";
@@ -535,12 +537,15 @@ export function shardLocked(id: string, e: Economy) {
 /** "Void Shards 120/300" for a fighter. */
 const shardsSoFar = (e: Economy, c: CharacterId) =>
   shardPrice(shardsOf(e, c), MYTHIC_SHARDS.need);
+/** An item's price today (null once owned), on the list of the moment. */
+const todaysPrice = (id: string, e: Economy, deal: string | null) =>
+  shopPrice(id, e.owned, deal, pricesNow(e));
 /**
  * The numbers a purchase confirmation shows. A preview only: the server
  * sets the price and checks the balance when the purchase is sent.
  */
 export function purchase(id: string, e: Economy) {
-  const cost = shopPrice(id, e.owned, e.picks.deal);
+  const cost = todaysPrice(id, e, e.picks.deal);
   if (cost === null) return null;
   // A Mythical costs its fighter's Void Shards, not coins.
   const skin = CHAMPION_SKIN_BY_ID[id];
@@ -560,8 +565,8 @@ export function purchase(id: string, e: Economy) {
   const full = set
     ? set.items
         .filter((i) => !e.owned.includes(i))
-        .reduce((s, i) => s + itemListPrice(i), 0)
-    : (shopPrice(id, e.owned, null) ?? cost);
+        .reduce((s, i) => s + (itemListPrice(i, pricesNow(e)) ?? 0), 0)
+    : (todaysPrice(id, e, null) ?? cost);
   const unlimited = !!e.unlimitedCoins;
   return {
     price: cost,
@@ -1133,6 +1138,7 @@ const RARITY_RANK: Record<RarityName, number> = {
 export function sortSkins<T extends (typeof CHAMPION_SKINS)[number]>(
   skins: readonly T[],
   sort: FitView["sort"],
+  prices: ShopPriceList,
   isNew: (id: string) => boolean = isNewArrival,
 ): T[] {
   const fresh = new Map(skins.map((s) => [s.id, isNew(s.id)]));
@@ -1140,7 +1146,7 @@ export function sortSkins<T extends (typeof CHAMPION_SKINS)[number]>(
     .map((s, i) => ({ s, i }))
     .sort((x, y) =>
       sort === "price"
-        ? skinPrice(x.s) - skinPrice(y.s) || x.i - y.i
+        ? skinPrice(x.s, prices) - skinPrice(y.s, prices) || x.i - y.i
         : RARITY_RANK[x.s.rarity] - RARITY_RANK[y.s.rarity] ||
           Number(fresh.get(y.s.id)) - Number(fresh.get(x.s.id)) ||
           x.i - y.i,
@@ -1239,8 +1245,7 @@ function todayBody(view: FitView, d: FitData) {
   // Only the picks this build knows (see knownItem).
   const known = e.picks.items.filter(knownItem);
   const deal = known.find(
-    (id) =>
-      id === e.picks.deal && shopPrice(id, e.owned, e.picks.deal) !== null,
+    (id) => id === e.picks.deal && todaysPrice(id, e, e.picks.deal) !== null,
   );
   const dealPrice = deal ? purchase(deal, e) : null;
   const dealItem = deal ? fitItem(deal) : undefined;
@@ -1257,9 +1262,7 @@ function todayBody(view: FitView, d: FitData) {
     featured = `<button type="button" class="fit-deal" data-ui-item="${esc(deal)}" data-slot="${esc(item.slot)}" data-rarity="${rarityOf(deal)}" aria-pressed="${view.selected === deal}"><span class="fit-deal-art">${pictureOf(deal, view, d, `fit-deal-${deal}`)}</span><span class="fit-deal-text"><span class="fit-row">${rarityTag(rarityOf(deal))}${tag(t("fighters.deal.off"), "sale")}<span class="fit-deal-timer">${timer(t("fighters.deal.ends", { time: countdown }))}</span></span><b class="fit-deal-name">${esc(item.name)}</b><small class="ui-note">${esc(`${skin ? t("fighters.item.skinOf", { name: CHARACTERS[skin.champion].name }) : item.source} · ${item.description}`)}</small><span class="fit-deal-price">${cost}</span></span></button>`;
   }
   const picks = featured ? known.filter((id) => id !== deal) : known;
-  const bundles = ALL_BUNDLES.filter(
-    (b) => shopPrice(b.id, e.owned, null) !== null,
-  )
+  const bundles = ALL_BUNDLES.filter((b) => todaysPrice(b.id, e, null) !== null)
     .map((b) => ({
       b,
       have: b.items.filter((i) => e.owned.includes(i)).length,
@@ -1428,6 +1431,7 @@ function skinsBody(view: FitView, d: FitData) {
         (rarity === "all" || s.rarity === rarity),
     ),
     view.sort,
+    pricesNow(d.economy),
   );
   // The skins come first; the collection rewards follow them. (Above the
   // grid they filled a phone's first screen: no skin showed until you
@@ -1465,8 +1469,8 @@ function skinSets(view: FitView, d: FitData) {
   const cards = SKIN_BUNDLES.map((b, i) => ({ b, i }))
     .sort(
       (x, y) =>
-        Number(shopPrice(x.b.id, e.owned, null) === null) -
-          Number(shopPrice(y.b.id, e.owned, null) === null) ||
+        Number(todaysPrice(x.b.id, e, null) === null) -
+          Number(todaysPrice(y.b.id, e, null) === null) ||
         rank(x.b.id) - rank(y.b.id) ||
         y.i - x.i,
     )

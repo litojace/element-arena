@@ -7,7 +7,8 @@ live in App Store Connect and Play Console only: the game never writes one.
 
 Apps 1.0, 1.1 and 1.2 carry their own price list and stay on phones for a long
 time. So the database holds two lists, and each player pays the one their app
-shows. Nobody sees one price and pays another.
+shows. Nobody sees one price and pays another. Version 2.0 carries both lists
+and changes from the old to the new one at a moment the server knows (below).
 
 | Piece                                    | 1.x                   | 2.0                   |
 | ---------------------------------------- | --------------------- | --------------------- |
@@ -25,9 +26,10 @@ they were.
   holds the database to both lists, for every piece and every set.
 - **How an app says which list it shows:** a 2.0 client sends the price the
   player saw with each purchase (`POST /api/shop/buy { item, price }`), and the
-  server calls `arena_buy_item_at`. The database charges the 2.0 price and takes
-  nothing if the price seen isn't the price now (today's deal ended, a set's
-  piece bought on another phone); the Shop then loads again. An app that sends
+  server calls `arena_buy_item_at` with it and with whether the new prices have
+  started. The database takes nothing if the price seen isn't the price now
+  (the new prices started, today's deal ended, a set's piece bought on another
+  phone); the Shop then says so, loads again and shows the new price. An app that sends
   no price is a 1.x one: the server calls `arena_buy_item`, which charges the
   1.x list as before.
 - **One body:** both go through `arena_buy_checked`
@@ -40,12 +42,41 @@ they were.
   sends the price and has no fallback. Somebody still on a 1.x app pays the
   1.x list until it is retired; that is the point of the old list.
 
+### The day the new prices start
+
+`SHOP_PRICES_FROM` on the Render web service (`apps/server/src/shop/price-start.ts`),
+the owner's to set, the same for everybody on 2.0 and the website:
+
+| Value                                               | What 2.0 shows and pays                      |
+| --------------------------------------------------- | -------------------------------------------- |
+| missing, `off`                                      | the 1.x list                                 |
+| a moment with its zone, `2027-01-15T10:00:00-08:00` | the 1.x list before it, the 2.0 list from it |
+| `on`                                                | the 2.0 list, at once                        |
+| anything else                                       | the 1.x list, and a `problem` in the log     |
+
+- **Told to the client** as `newPricesFrom` in every answer that carries the
+  player's shop state (`withPriceStart`). Apps 1.x never look at it.
+- **Shown** through `pricesNow` (`apps/client/src/screens/price-list.ts`), read
+  live by the server's clock. An open Shop redraws itself at the moment.
+- **Charged** by the server's clock and the database. A purchase begun at the
+  old price is refused, never charged more: the player sees "That price has
+  changed", then the new price, and decides again. A moment that is moved, or
+  `on`, works the same way for a Shop that hadn't heard of it.
+- Changing the variable restarts the server, so set a moment ahead of the day
+  rather than `on` on the day itself.
+
+`tests/integration/shop-price-start.test.ts` buys through the real routes and
+database before, at and after the moment, and as an app 1.x;
+`tests/unit/price-list.test.ts` has the setting and the clock, and
+`tests/visual/shop-price-start.spec.ts` the open Shop.
+
 ### Retiring the 1.x list
 
 When few players are left on 1.x (`arena_buy_item` calls in the server's log
 and the App Store's version share), one migration makes `arena_buy_item` refuse
 with "Update the game to shop", and a later change drops it,
-`SHOP_PRICES_1X` and the `price` optional in `shopBuySchema`.
+`SHOP_PRICES_1X` and the `price` optional in `shopBuySchema`. By then the new
+prices have started; `SHOP_PRICES_FROM` and `price-start.ts` go with it.
 
 ## The packs
 

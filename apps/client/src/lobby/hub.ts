@@ -123,6 +123,7 @@ import { matchesFinished, myRating } from "../results/match-results";
 import { showRewardReveal } from "../reward-reveal";
 import { watchSceneSwitch } from "../scene-switch-place";
 import { openRoster, type RosterScreen } from "../screens/roster";
+import { pricesNow } from "../screens/price-list";
 import { loadSpireSeen, spireLobbyCard } from "../spire-nudge";
 import { startStartupCurtain } from "../startup-curtain";
 import {
@@ -1155,6 +1156,7 @@ export function openRosterScreen() {
         playing: selected,
         matches: masteryMatches,
         owned: accountsUI().economy?.owned ?? [],
+        prices: pricesNow(accountsUI().economy),
         looks: accountsUI().economy?.looks ?? {},
         look: accountsUI().raidLook ?? {},
         keys: {

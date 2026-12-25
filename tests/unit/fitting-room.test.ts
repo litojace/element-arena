@@ -6,6 +6,7 @@ import {
   SHOP_BUNDLES,
   type Economy,
 } from "../../packages/shared/src/shop";
+import { SHOP_PRICES } from "../../packages/shared/src/shop-prices";
 import type { RaidProgress } from "../../packages/shared/src/raid";
 import { isNewArrival, NEW_DAYS } from "../../apps/client/src/shop-arrivals";
 import {
@@ -35,6 +36,8 @@ import {
 // markup, plus the confirmation's numbers and the Wardrobe's pending changes.
 const economy = (extra: Partial<Economy> = {}): Economy => ({
   balance: 2000,
+  // Version 2.0's prices have started (price-list.test.ts: before and at).
+  newPricesFrom: "2026-01-01T00:00:00.000Z",
   owned: [],
   picks: {
     day: "2026-10-17",
@@ -982,6 +985,7 @@ describe("rarity and order in the catalogue", () => {
     const sorted = sortSkins(
       skins,
       "rarity",
+      SHOP_PRICES,
       (id) => id === "voltkit-stars-stripes",
     ).map((s) => s.id);
     const legendary = sorted.filter(

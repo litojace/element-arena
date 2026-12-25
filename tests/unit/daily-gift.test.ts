@@ -8,7 +8,15 @@ import {
   nextGiftDay,
   type DailyGiftState,
 } from "../../packages/shared/src/daily-gifts";
-import { LOOK_ITEM_BY_ID, MISSION_COINS } from "../../packages/shared/src/shop";
+import {
+  LOOK_ITEM_BY_ID,
+  itemListPrice,
+  MISSION_COINS,
+} from "../../packages/shared/src/shop";
+import {
+  SHOP_PRICES,
+  SHOP_PRICES_1X,
+} from "../../packages/shared/src/shop-prices";
 import {
   dayAfter,
   giftLabel,
@@ -46,7 +54,8 @@ describe("the calendar", () => {
     expect(LOOK_ITEM_BY_ID[last.item!]).toBeTruthy();
     expect(last.coins).toBeGreaterThan(0);
     // Worth having: the cosmetic costs more than the coins it stands for.
-    expect(LOOK_ITEM_BY_ID[last.item!].price).toBeGreaterThan(last.coins!);
+    for (const list of [SHOP_PRICES, SHOP_PRICES_1X])
+      expect(itemListPrice(last.item!, list)).toBeGreaterThan(last.coins!);
   });
   it("is a small part of what playing pays", () => {
     // A week of gifts, from the second week on, against one day's six

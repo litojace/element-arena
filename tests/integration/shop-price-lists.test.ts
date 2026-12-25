@@ -1,5 +1,3 @@
-import { PGlite } from "@electric-sql/pglite";
-import { readFile, readdir } from "node:fs/promises";
 import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
 import {
   ALL_BUNDLES,
@@ -7,97 +5,62 @@ import {
   LOOK_ITEMS,
   MYTHIC_SHARDS,
   shopPrice,
+  lookPrice,
   skinPrice,
 } from "../../packages/shared/src/shop";
 import {
   SHOP_PRICES,
   SHOP_PRICES_1X,
 } from "../../packages/shared/src/shop-prices";
+import { openShopDb, type ShopDb } from "../helpers/shop-db";
 
 // Migration 20261226120000: apps 1.x pay the list they show, version 2.0 the
 // new one, and a price that isn't the price now is refused
 // (docs/coin-packs.md, "Old and new prices").
-let db: PGlite;
+let shop: ShopDb;
 const ana = "00000000-0000-4000-8000-00000000c0a1";
 const boss = "00000000-0000-4000-8000-00000000c0b1";
 const CHANGED = /That price has changed/;
 
-const owner = () => db.exec("reset role");
-async function as(id: string) {
-  await db.exec(
-    `reset role;select set_config('request.jwt.claim.sub','${id}',false);set role authenticated;`,
-  );
-}
-async function rows<T>(sql: string, args: unknown[] = []) {
-  await owner();
-  return (await db.query<T>(sql, args)).rows;
-}
 /** An app 1.x: the item alone. */
 async function buyOld(item: string, id = ana) {
-  await as(id);
-  return db.query("select public.arena_buy_item($1)", [item]);
+  await shop.as(id);
+  return shop.db.query("select public.arena_buy_item($1)", [item]);
 }
-/** Version 2.0: the item and the price it showed. */
-async function buyNew(item: string, price: number | null, id = ana) {
-  await as(id);
-  return db.query("select public.arena_buy_item_at($1,$2)", [item, price]);
+/**
+ * Version 2.0: the item, the price it showed, and whether the new prices
+ * have started (the game server's word).
+ */
+async function buyNew(
+  item: string,
+  price: number | null,
+  id = ana,
+  started = true,
+) {
+  await shop.as(id);
+  return shop.db.query("select public.arena_buy_item_at($1,$2,$3)", [
+    item,
+    price,
+    started,
+  ]);
 }
-const balance = async (id = ana) =>
-  (
-    await rows<{ b: number }>(
-      "select balance b from public.arena_wallets where player_id=$1",
-      [id],
-    )
-  )[0].b;
-const owned = async (id = ana) =>
-  (
-    await rows<{ i: string }>(
-      "select item_id i from public.arena_owned_items where player_id=$1",
-      [id],
-    )
-  ).map((r) => r.i);
+const rows: ShopDb["rows"] = (sql, args) => shop.rows(sql, args);
+const balance = (id = ana) => shop.balance(id);
+const owned = (id = ana) => shop.owned(id);
+const dealToday = () => shop.dealToday();
 /** What a purchase took. */
 async function spent(buying: () => Promise<unknown>) {
   const before = await balance();
   await buying();
   return before - (await balance());
 }
-/** Today's deal as the database picks it. */
-const dealToday = async () =>
-  (
-    await rows<{ i: string }>(
-      "select item_id i from public.arena_shop_picks(public.arena_today()) where deal",
-    )
-  )[0]?.i ?? null;
 
 beforeAll(async () => {
-  db = new PGlite();
-  await db.exec(
-    `create role anon;create role authenticated;create role service_role;create schema auth;create table auth.users(id uuid primary key,raw_user_meta_data jsonb);create function auth.uid()returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth,public to anon,authenticated,service_role;grant execute on function auth.uid() to anon,authenticated,service_role;`,
-  );
-  for (const f of (await readdir("supabase/migrations"))
-    .filter((f) => f.endsWith(".sql"))
-    .sort())
-    await db.exec(await readFile("supabase/migrations/" + f, "utf8"));
-  await db.exec(
-    `reset role;insert into auth.users values ('${ana}','{"display_name":"ana"}'),('${boss}','{"display_name":"boss"}')`,
-  );
-  for (const id of [ana, boss]) {
-    await as(id);
-    await db.query("select public.arena_me()");
-  }
-  await owner();
-  await db.exec(`insert into public.arena_admins(user_id) values ('${boss}')`);
+  shop = await openShopDb({ [ana]: "ana", [boss]: "boss" });
+  await rows("insert into public.arena_admins(user_id) values ($1)", [boss]);
 }, 120_000);
-afterAll(async () => db.close());
-beforeEach(async () => {
-  await owner();
-  await db.exec(
-    `delete from public.arena_owned_items; delete from public.arena_mythic_shards;
-     insert into public.arena_wallets(player_id,balance) values ('${ana}',1000000)
-     on conflict (player_id) do update set balance=1000000;`,
-  );
-});
+afterAll(async () => shop.db.close());
+beforeEach(() => shop.reset(ana, 1_000_000));
 
 it("holds both lists for every item on sale, as packages/shared has them", async () => {
   const listed = await rows<{ id: string; old: number; now: number | null }>(
@@ -108,12 +71,12 @@ it("holds both lists for every item on sale, as packages/shared has them", async
     ...CHAMPION_SKINS.map((s) => ({
       id: s.id,
       old: skinPrice(s, SHOP_PRICES_1X),
-      now: skinPrice(s),
+      now: skinPrice(s, SHOP_PRICES),
     })),
     ...LOOK_ITEMS.map((i) => ({
       id: i.id,
-      old: SHOP_PRICES_1X.look[i.slot][i.tier],
-      now: i.price,
+      old: lookPrice(i, SHOP_PRICES_1X),
+      now: lookPrice(i, SHOP_PRICES),
     })),
   ];
   const byId = (a: { id: string }, b: { id: string }) => (a.id < b.id ? -1 : 1);
@@ -149,9 +112,9 @@ it("charges every item and set what each app shows", async () => {
     expect(priced).toHaveLength(
       CHAMPION_SKINS.length + LOOK_ITEMS.length + ALL_BUNDLES.length,
     );
-    if (!isNew) continue;
+    const list = isNew ? SHOP_PRICES : SHOP_PRICES_1X;
     for (const { id, price } of priced)
-      expect([id, price]).toEqual([id, shopPrice(id, [], deal)]);
+      expect([id, price]).toEqual([id, shopPrice(id, [], deal, list)]);
   }
 });
 
@@ -178,6 +141,18 @@ it("refuses a price that isn't the price now, and takes nothing", async () => {
   expect(await owned()).toEqual([]);
 });
 
+it("before the new prices start, 2.0 pays the 1.x price it shows, and no other", async () => {
+  const deal = await dealToday();
+  const skin = CHAMPION_SKINS.find(
+    (s) => s.rarity === "legendary" && s.id !== deal,
+  )!;
+  // The price to come, a made-up one, and none at all.
+  for (const seen of [6000, 1, null])
+    await expect(buyNew(skin.id, seen, ana, false)).rejects.toThrow(CHANGED);
+  expect(await balance()).toBe(1_000_000);
+  expect(await spent(() => buyNew(skin.id, 5500, ana, false))).toBe(5500);
+});
+
 it("today's deal: 20% off each list, and refused at yesterday's price", async () => {
   const deal = (await dealToday())!;
   const [{ old, now }] = await rows<{ old: number; now: number }>(
@@ -193,9 +168,9 @@ it("today's deal: 20% off each list, and refused at yesterday's price", async ()
 it("a set: 80% of what is left, and refused once a piece was bought elsewhere", async () => {
   const deal = await dealToday();
   const set = ALL_BUNDLES[0];
-  const full = shopPrice(set.id, [], deal)!;
+  const full = shopPrice(set.id, [], deal, SHOP_PRICES)!;
   await buyOld(set.items[0]);
-  const left = shopPrice(set.id, [set.items[0]], deal)!;
+  const left = shopPrice(set.id, [set.items[0]], deal, SHOP_PRICES)!;
   expect(left).toBeLessThan(full);
   await expect(buyNew(set.id, full)).rejects.toThrow(CHANGED);
   expect(await spent(() => buyNew(set.id, left))).toBe(left);
@@ -241,7 +216,7 @@ it("still refuses too few coins and what you own, on both paths", async () => {
     ana,
   ]);
   const skin = CHAMPION_SKINS.find((s) => s.rarity === "common")!;
-  const price = shopPrice(skin.id, [], await dealToday())!;
+  const price = shopPrice(skin.id, [], await dealToday(), SHOP_PRICES)!;
   await expect(buyNew(skin.id, price)).rejects.toThrow(/Not enough coins/);
   await expect(buyOld(skin.id)).rejects.toThrow(/Not enough coins/);
   await rows("insert into public.arena_owned_items values ($1,$2)", [
@@ -260,8 +235,8 @@ it("players can't reach the shared body or the price functions", async () => {
     `public.arena_item_price('${ana}', '${skin}', current_date)`,
     `public.arena_new_price('champion', null, 500)`,
   ]) {
-    await as(ana);
-    await expect(db.query(`select ${call}`)).rejects.toThrow(
+    await shop.as(ana);
+    await expect(shop.db.query(`select ${call}`)).rejects.toThrow(
       /permission denied/,
     );
   }

@@ -63,6 +63,8 @@ const API: Record<string, unknown> = {
       ],
       deal: "cindrake-blue-flame",
     },
+    // Version 2.0's prices have started (shop-price-start.spec.ts: before).
+    newPricesFrom: "2026-01-01T00:00:00.000Z",
     trialWins: { voltkit: 30 },
     // Void Shards (MYTHIC_SHARDS): Lumoth ready to unlock, Cindrake on the way.
     shards: { lumoth: MYTHIC_SHARDS.need, cindrake: 120 },

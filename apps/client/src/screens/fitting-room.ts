@@ -15,6 +15,7 @@ import { lowGraphics } from "../graphics-quality";
 import { STAGE_FLOOR_Y } from "../ground";
 import type { ShopPreviewHandle } from "../shop-preview";
 import { itemPicture } from "../shop-ui";
+import { priceStartAlarm } from "./price-list";
 import { askConfirm, openHubPanel, type HubPanel } from "../ui/hub-panel";
 import { esc, price, rarityTag, shardPrice } from "../ui/components";
 import { parse, patch } from "../ui/patch";
@@ -291,6 +292,8 @@ export function openFittingRoom(
     compact: compactQuery.matches,
   });
   const onCompact = () => render();
+  // Redrawn at the moment the new prices start, too (price-list.ts).
+  const priceStart = priceStartAlarm(() => render());
   const store = openShopStore(hooks, () => {
     if (!closed) render();
   });
@@ -480,6 +483,7 @@ export function openFittingRoom(
   const petRig = createPetStageRig(petStage);
   const petStill = createPetStageStill(petStage);
   function afterRender() {
+    priceStart.watch(data().economy?.newPricesFrom);
     fidget.sync();
     petRig.sync();
     petStill.sync();
@@ -1397,6 +1401,7 @@ export function openFittingRoom(
       compactQuery.removeEventListener("change", onCompact);
       stageSize.disconnect();
       clearInterval(clock);
+      priceStart.stop();
       fidget.stop();
       petRig.stop();
       petStill.stop();

@@ -2,16 +2,17 @@
 -- and new prices"). Safe to run again.
 --
 -- Apps 1.0, 1.1 and 1.2 carry their own price list and keep paying it.
--- Version 2.0 shows new prices and pays those. Nobody sees one price and
--- pays another:
+-- Version 2.0 pays the same list until the new prices start, and the new one
+-- from then on: the game server knows when (SHOP_PRICES_FROM) and says so with
+-- each purchase. Nobody sees one price and pays another:
 --   * arena_shop_items.price stays the 1.x list; arena_buy_item(item) still
 --     charges it, for old apps, word for word as before.
 --   * arena_new_price is the 2.0 list (SHOP_PRICES in
 --     packages/shared/src/shop-prices.ts), read off the item's 1.x price. An
 --     item added later gets its 2.0 price with no further step; one whose
 --     1.x price isn't in the table can't be bought by 2.0.
---   * arena_buy_item_at(item, price seen) charges the 2.0 price, and takes
---     nothing when the price the player saw isn't the price now.
+--   * arena_buy_item_at(item, price seen, new prices or not) takes nothing
+--     when the price the player saw isn't the price now.
 -- Both go through arena_buy_checked, the body arena_buy_item had in
 -- 20261214120000, so a set, today's deal, a Mythical's shards, the admin
 -- path, Twice Mythic and the collection frames work the same in both.
@@ -78,8 +79,9 @@ language sql stable security definer set search_path = '' as $$
   select public.arena_list_price(pid, p_item, p_day, false)
 $$;
 
--- Buy an item for the signed-in player, at the 1.x price (p_new false) or at
--- the 2.0 price, which must be p_seen: coins, or Void Shards for a Mythical.
+-- Buy an item for the signed-in player, on the 1.x list (p_new false) or the
+-- 2.0 list: coins, or Void Shards for a Mythical. Where the app says which
+-- price it showed (p_seen), that must be the price now, on either list.
 create or replace function public.arena_buy_checked(p_item text, p_new boolean, p_seen integer) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare me uuid = auth.uid(); d date = public.arena_today(); item public.arena_shop_items; price integer; paid integer;
@@ -92,7 +94,7 @@ begin
   price = public.arena_list_price(me, p_item, d, p_new);
   if price is null then raise exception 'You already own this'; end if;
   in_shards = item.kind = 'champion' and item.rarity = 'mythical';
-  if p_new and p_seen is distinct from (case when in_shards then need else price end) then
+  if p_seen is not null and p_seen <> (case when in_shards then need else price end) then
     raise exception 'That price has changed. Have another look before you buy.';
   end if;
   if in_shards then
@@ -145,10 +147,11 @@ create or replace function public.arena_buy_item(p_item text) returns jsonb
 language sql security definer set search_path = '' as $$
   select public.arena_buy_checked(p_item, false, null)
 $$;
--- Version 2.0: the item and the price the player saw.
-create or replace function public.arena_buy_item_at(p_item text, p_price integer) returns jsonb
+-- Version 2.0: the item, the price the player saw, and whether the new prices
+-- have started (the game server's setting). No price is never the price now.
+create or replace function public.arena_buy_item_at(p_item text, p_price integer, p_new boolean) returns jsonb
 language sql security definer set search_path = '' as $$
-  select public.arena_buy_checked(p_item, true, p_price)
+  select public.arena_buy_checked(p_item, p_new, coalesce(p_price, -1))
 $$;
 
 revoke all on function public.arena_new_price(text, text, integer),
@@ -156,8 +159,8 @@ revoke all on function public.arena_new_price(text, text, integer),
   public.arena_item_price(uuid, text, date),
   public.arena_buy_checked(text, boolean, integer)
   from public, anon, authenticated, service_role;
-revoke all on function public.arena_buy_item(text), public.arena_buy_item_at(text, integer) from public, anon;
-grant execute on function public.arena_buy_item(text), public.arena_buy_item_at(text, integer) to authenticated;
+revoke all on function public.arena_buy_item(text), public.arena_buy_item_at(text, integer, boolean) from public, anon;
+grant execute on function public.arena_buy_item(text), public.arena_buy_item_at(text, integer, boolean) to authenticated;
 
 commit;
 notify pgrst, 'reload schema';

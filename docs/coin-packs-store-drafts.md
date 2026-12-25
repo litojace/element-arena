@@ -21,27 +21,56 @@ decides on every line through the coordinating session. How the packs work:
 
 ### The order this gives
 
-The website gets 2.0, new prices included, the moment 2.0 is merged to `main`.
-Apple can only review the app after that (its reviewer needs 2.0's server), so
-the website's prices rise some days before the app is out. The two weeks
-therefore count back from the merge, and `{DATE}` in the notice is that day.
+The new prices have a start of their own: a moment the owner sets on the server
+([coin-packs.md](coin-packs.md), "The day the new prices start"). Until then
+2.0 shows and charges today's prices, on the website and in the app, so nothing
+gets dearer when 2.0 is merged or while Apple reviews it. `{DATE}` in the notice
+is the day of that moment, and it is the owner's to choose.
 
-1. The owner approves the date and the notice; an admin sends the mail, at least
-   two weeks before `{DATE}`.
-2. The Terms page goes up, read by the lawyer and approved.
-3. On `{DATE}`, 2.0 is merged: the website has it, with the new prices.
-4. The countries of the five products are set (section 7). Then
+1. The Terms page goes up, read by the lawyer and approved.
+2. 2.0 is merged. The website has it, at today's prices.
+3. The countries of the five products are set (section 7). Then
    `COIN_PACKS_ENABLED` goes on, for Apple's reviewer (section 2), and the app
    is submitted.
-5. Apple approves, and the owner releases 2.0 by hand. From then on players can
-   buy packs, and an app has the new prices once it is updated.
+4. The owner picks `{DATE}` and approves the notice. An admin sends the mail at
+   least two weeks before `{DATE}`. It can go out before or after steps 2 and 3.
+5. The owner sets `SHOP_PRICES_FROM` to that day (below). The best moment is
+   the same restart as step 3; it has to be done before the day.
+6. Apple approves. On `{DATE}` the owner releases 2.0 by hand, and at the moment
+   set the new prices start everywhere at once: the website and every phone
+   with 2.0, with nothing more to press. Phones still on 1.x keep today's
+   prices until they are updated.
+
+If Apple isn't done by `{DATE}`, move `SHOP_PRICES_FROM` later before that day
+comes. A later day than the one in the mail costs a player nothing; an earlier
+one would break the promise.
+
+### Setting the day, on Render
+
+1. Open dashboard.render.com, click the service **element-arena**, then
+   **Environment** on the left, then **Edit** (if it shows) and **Add
+   variable**.
+2. Key: `SHOP_PRICES_FROM`. Value: the day and hour with the time zone, for
+   example `2027-01-15T10:00:00-08:00` for 15 January 2027, 10 in the morning
+   in California. Winter time ends in `-08:00`, summer time (14 March to 7
+   November 2027) in `-07:00`.
+3. Pick **Save and deploy**. The game server restarts once, so add
+   `COIN_PACKS_ENABLED` in the same save when you can.
+4. Check it: the log then has a line `shop-prices` with the moment in UTC
+   (`2027-01-15T18:00:00.000Z` for the example). `not set` with a `problem`
+   means a typing mistake: the prices then stay as they are.
+
+A morning hour in California is `{DATE}` everywhere from Hawaii to Europe. In
+Asia it is already evening or the next day, so nobody pays more before the day
+the mail names. To stop it, delete the variable or set it to `off`; `on` starts
+the new prices at once, without a day.
 
 ## 1. The notice before the prices go up
 
 ### Where it shows
 
-- **System mail to everyone** ([system-mail.md](system-mail.md)), about two
-  weeks before 2.0. The website and every app from 1.0 on have the System tab
+- **System mail to everyone** ([system-mail.md](system-mail.md)), at least two
+  weeks before `{DATE}`. The website and every app from 1.0 on have the System tab
   and read the mail in the player's language, so no release is needed. No
   gift. `audience: "all"`, `includeNew: true` (a new player saves up too),
   `hours` up to the day itself (60 days at most).
@@ -54,11 +83,10 @@ therefore count back from the merge, and `{DATE}` in the notice is that day.
 ### What it must not say
 
 - Not "last chance" and no countdown: the owner asked for no pressure.
-- Not "prices go up on {DATE}" for everyone: an app still on 1.x keeps the
-  old prices until it is updated. Hence "until your game updates".
-
-- The website and the browser game change prices the day 2.0 goes live, so
-  "until your game updates to 2.0" is true for them as well.
+- Not "everything costs more from {DATE}": an app still on 1.x keeps the old
+  prices until it is updated, and what stays the same is said.
+- Not "the price you see today": today's deal is another one tomorrow. Hence
+  "prices stay just as they are".
 
 ### The words
 
@@ -69,7 +97,7 @@ compared on 25 Dec 2026).
 `{DATE}` is written out by hand in each language when the date is set.
 Titles are 3 to 60 characters and bodies at most 1,000 (`mail.ts`).
 
-**English (en)**, title 27 characters, body 376
+**English (en)**, title 27 characters, body 355
 
 ```notice
 Shop prices change with 2.0
@@ -78,10 +106,10 @@ Heads up, savers! When version 2.0 lands on {DATE}, most skins, auras, entrances
 
 What stays the same: Common skins, pets, Void Shards and the coins you earn. Everything you own stays yours.
 
-Been eyeing something? Until your game updates to 2.0, you pay the price you see today.
+Been eyeing something? Until {DATE}, prices stay just as they are.
 ```
 
-**Vietnamese (vi)**, title 29 characters, body 412
+**Vietnamese (vi)**, title 29 characters, body 383
 
 ```notice
 Giá trong Shop đổi từ bản 2.0
@@ -90,10 +118,10 @@ Chào bạn! Khi bản 2.0 ra mắt vào {DATE}, phần lớn skin, hào quang, 
 
 Những thứ vẫn giữ nguyên: skin Thường, thú cưng, Mảnh Hư Không và số xu bạn kiếm được. Món nào bạn đang có thì vẫn là của bạn.
 
-Bạn đang để mắt tới món nào? Khi game của bạn chưa lên bản 2.0, bạn vẫn mua theo giá đang thấy hôm nay.
+Bạn đang để mắt tới món nào? Trước {DATE}, giá vẫn giữ nguyên như bây giờ.
 ```
 
-**Spanish (es)**, title 43 characters, body 445
+**Spanish (es)**, title 43 characters, body 417
 
 ```notice
 Los precios de la Tienda cambian con la 2.0
@@ -102,10 +130,10 @@ Los precios de la Tienda cambian con la 2.0
 
 Lo que sigue igual: las skins Comunes, las mascotas, los Fragmentos del Vacío y las monedas que ganas. Todo lo que tienes sigue siendo tuyo.
 
-¿Le tienes echado el ojo a algo? Hasta que tu juego se actualice a la 2.0, pagas el precio que ves hoy.
+¿Le tienes echado el ojo a algo? Hasta el {DATE}, los precios siguen igual.
 ```
 
-**Simplified Chinese (zh-Hans)**, title 15 characters, body 169
+**Simplified Chinese (zh-Hans)**, title 15 characters, body 159
 
 ```notice
 2.0 版本起，商店价格有调整
@@ -114,10 +142,10 @@ Lo que sigue igual: las skins Comunes, las mascotas, los Fragmentos del Vacío y
 
 不变的有：普通皮肤、宠物、虚空碎片，以及你赚到的金币。你已拥有的一切仍然是你的。
 
-有心仪的东西吗？在你的游戏更新到 2.0 之前，价格都和你今天看到的一样。
+有心仪的东西吗？{DATE} 之前，价格都和现在一样。
 ```
 
-**Japanese (ja)**, title 17 characters, body 213
+**Japanese (ja)**, title 17 characters, body 205
 
 ```notice
 2.0でショップの価格が変わります
@@ -126,10 +154,10 @@ Lo que sigue igual: las skins Comunes, las mascotas, los Fragmentos del Vacío y
 
 変わらないもの：コモンスキン、ペット、虚空のカケラ、そしてもらえるコインの量。持っているものは、これからもずっとあなたのものです。
 
-気になるアイテムがある？ゲームを2.0に更新するまでは、今日見えている価格のままです。
+気になるアイテムがある？{DATE}になるまでは、今の価格のままです。
 ```
 
-**Korean (ko)**, title 17 characters, body 227
+**Korean (ko)**, title 17 characters, body 213
 
 ```notice
 2.0부터 상점 가격이 바뀌어요
@@ -138,7 +166,7 @@ Lo que sigue igual: las skins Comunes, las mascotas, los Fragmentos del Vacío y
 
 그대로인 것: 일반 스킨, 펫, 공허의 조각, 그리고 여러분이 버는 코인이에요. 이미 가진 건 계속 여러분 거예요.
 
-눈여겨본 게 있나요? 게임을 2.0으로 업데이트하기 전까지는 오늘 보이는 가격 그대로예요.
+눈여겨본 게 있나요? {DATE} 전까지는 지금 가격 그대로예요.
 ```
 
 ## 2. The five products
@@ -445,7 +473,8 @@ Dec 2026 (the EU's own page didn't open from here).
 
 A yes or a change to each of these:
 
-1. The notice's words, and whether the mail alone is enough (section 1).
+1. The day the new prices start, the notice's words, and whether the mail
+   alone is enough (section 1).
 2. The products' names, the listing line, the reviewer's notes and the
    privacy and support lines (sections 2 to 5).
 3. The two lines on refunds and on deleting an account (section 5).

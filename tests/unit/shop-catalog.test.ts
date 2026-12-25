@@ -10,6 +10,7 @@ import {
   MISSIONS,
   SHOP_BUNDLES,
   SKIN_BUNDLES,
+  lookPrice,
   shopPrice,
   awakeningStage,
 } from "../../packages/shared/src/shop";
@@ -272,7 +273,9 @@ describe("shop catalog", () => {
     // The singles: two of each kind, never in a set, priced like
     // a set's piece of their slot and tier (shop-prices.ts).
     const singles = LOOK_ITEMS.filter((i) => i.collection === "singles");
-    expect(singles.map((i) => [i.id, i.slot, i.rarity, i.price])).toEqual([
+    expect(
+      singles.map((i) => [i.id, i.slot, i.rarity, lookPrice(i, SHOP_PRICES)]),
+    ).toEqual([
       ["firefly-aura", "aura", "rare", 1000],
       ["crystal-aura", "aura", "epic", 1700],
       ["bubble-entrance", "entrance", "rare", 1200],
@@ -349,15 +352,19 @@ describe("shop catalog", () => {
   it("prices a skin set at 80% of the skins you don't own, as the database does", () => {
     const wayfarer = SKIN_BUNDLES.find((b) => b.id === "wayfarer-skins")!;
     const nova = SKIN_BUNDLES.find((b) => b.id === "nova-vanguard-skins")!;
-    expect(shopPrice(wayfarer.id, [], null)).toBe(18 * 1700 * 0.8);
-    expect(shopPrice(nova.id, [], null)).toBe(18 * 6000 * 0.8);
+    expect(shopPrice(wayfarer.id, [], null, SHOP_PRICES)).toBe(18 * 1700 * 0.8);
+    expect(shopPrice(nova.id, [], null, SHOP_PRICES)).toBe(18 * 6000 * 0.8);
     // Pieces you own come off; a complete set has no price.
-    expect(shopPrice(wayfarer.id, wayfarer.items.slice(0, 5), null)).toBe(
-      13 * 1700 * 0.8,
-    );
-    expect(shopPrice(wayfarer.id, wayfarer.items, null)).toBeNull();
+    expect(
+      shopPrice(wayfarer.id, wayfarer.items.slice(0, 5), null, SHOP_PRICES),
+    ).toBe(13 * 1700 * 0.8);
+    expect(
+      shopPrice(wayfarer.id, wayfarer.items, null, SHOP_PRICES),
+    ).toBeNull();
     // Today's deal never stacks on a set.
-    expect(shopPrice(wayfarer.id, [], wayfarer.id)).toBe(18 * 1700 * 0.8);
+    expect(shopPrice(wayfarer.id, [], wayfarer.id, SHOP_PRICES)).toBe(
+      18 * 1700 * 0.8,
+    );
   });
 
   it("offers missions in every tier, with valid champion filters", () => {
