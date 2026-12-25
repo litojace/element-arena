@@ -4,6 +4,7 @@ import { capeInProfile } from "./hero-cape";
 import { tiedRound } from "./head-stretch";
 import type { CharacterId } from "@arena/shared";
 import { DESIGNS, backUnder, headStrap, putUnder, torso, type Design, type Kit } from "./modern-designs";
+import { backLoop } from "./pole-loop";
 import { tiedBand } from "./tied-band";
 
 /**
@@ -139,9 +140,10 @@ export const HERO: Partial<Record<CharacterId, Design>> = {
     else suit(k, "#7a2a1c", ember, nut);
     // The launcher across the back, its mouth glowing above a shoulder.
     const s = k.side ? -k.side : 1;
-    const tube = (x0: number, y0: number, x1: number, y1: number) => k.line(`M${x0} ${y0}L${x1} ${y1}`, "#4a4f5c", 7) + k.line(`M${x0} ${y0}L${x1} ${y1}`, "#6a7080", 3) +
+    const tube = (x0: number, y0: number, x1: number, y1: number) =>
+      (redesignOf(k.id) ? k.line(`M${x0} ${y0}L${x1} ${y1}`, k.ink, 9) : "") + k.line(`M${x0} ${y0}L${x1} ${y1}`, "#4a4f5c", 7) + k.line(`M${x0} ${y0}L${x1} ${y1}`, "#6a7080", 3) +
       k.lume("pulse", k.circle(x1, y1, 3.6, ember, k.ink, 0.6), 2, ember);
-    if (k.back) k.put("scarf", tube(k.C + 14, k.B, k.C - 22, k.T - 18));
+    if (k.back) k.put("scarf", tube(k.C + 14, k.B, k.C - 22, k.T - 18) + backLoop(k, [k.C + 1, k.T + 15], -30, 1.5));
     else k.put("body", tube(k.C - s * 12, k.B - 4, k.C + s * (k.side ? 26 : 52), k.T - 26), true);
     // Goggles up on the brow, their strap running round the head: across
     // the brow from the front, from the lens back over the skull in

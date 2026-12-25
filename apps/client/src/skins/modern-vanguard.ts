@@ -3,6 +3,7 @@ import { hipLayer, inPawOr, type PropSpot } from "./arm-seat";
 import { clearOfHead } from "./head-fit";
 import { pastNewHead, tiedRound } from "./head-stretch";
 import { FAR_SHOULDER } from "./one-side";
+import { backLoop } from "./pole-loop";
 import { shoulderPads, type PadPlace } from "./shoulder-seat";
 import type { CharacterId } from "@arena/shared";
 import type { CreaturePart } from "../creature-design";
@@ -524,7 +525,11 @@ const VANGUARD_DESIGNS_NEW: Record<CharacterId, Design> = {
         "</g>"
       );
     };
-    if (k.back) k.put("scarf", hammer(k.C + 30, k.T - 4, 36));
+    if (k.back)
+      k.put(
+        "scarf",
+        hammer(k.C + 30, k.T - 4, 36) + backLoop(k, [k.C + 15, k.T + 17], 36),
+      );
     else
       k.put(
         "body",

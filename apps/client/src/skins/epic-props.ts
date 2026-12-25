@@ -4,6 +4,7 @@ import { capeHem, capeInProfile } from "./hero-cape";
 import { addDetails, poleOnBack, putInMalletPaw, type Details } from "./legend-details";
 import { turnedRound } from "./one-side";
 import type { Kit } from "./modern-designs";
+import { backLoop, slungPole } from "./pole-loop";
 
 /**
  * Epic signature props: every Hero Squad and Neon Campus skin carries one
@@ -70,7 +71,10 @@ function slung(k: Kit, shaft: string, sw: number, head: (x: number, y: number, a
   // A redesigned champion's leans out the same from behind as from the front.
   const [x0, y0, x, y] = k.back && redesignOf(k.id) ? [k.C - 12, k.B - 6, k.C - 62, k.T - 16] : k.back ? [k.C + s * 10, k.B - 4, k.C - s * 34, k.T - 34] : [k.C + s * 12, k.B - 6, k.C + s * (k.side ? 40 : 62), k.T - 16];
   const a = (Math.atan2(y - y0, x - x0) * 180) / Math.PI + 90;
-  const svg = k.line(`M${x0} ${y0}L${x} ${y}`, k.ink, sw + 1.6) + k.line(`M${x0} ${y0}L${x} ${y}`, shaft, sw) + head(x, y, a);
+  const pole = redesignOf(k.id)
+    ? slungPole(k, [x0, y0], [x, y], { color: shaft, width: sw })
+    : k.line(`M${x0} ${y0}L${x} ${y}`, k.ink, sw + 1.6) + k.line(`M${x0} ${y0}L${x} ${y}`, shaft, sw);
+  const svg = pole + head(x, y, a);
   if (k.back) k.put("scarf", svg);
   else k.put("body", svg, !over);
 }
@@ -644,6 +648,8 @@ const CAMPUS: Details = {
           k.line(`M${at(0)}L${at(0.22)}`, "#c8323a", 3) +
           k.circle(x1, y1 - 1, 3.4, "#ffffff", k.ink, 0.8) + k.circle(x1 - 1, y1 - 2, 1, "#ffffff", "none", 0);
       }).join("") +
+        // Where they cross.
+        backLoop(k, [x, y - 6.5], 0) +
         k.lume("pulse", k.circle(x + w, y - 35, 1.6, "#ffd84a", "none", 0) + k.circle(x - w, y - 35, 1.6, "#ffd84a", "none", 0), 3, "#ffd84a");
     });
   },

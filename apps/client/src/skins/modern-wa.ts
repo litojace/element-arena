@@ -17,6 +17,7 @@ import {
   type Kit,
 } from "./modern-designs";
 import { lanternSpot, poleInHand } from "./legend-details";
+import { backLoop } from "./pole-loop";
 import {
   backdropBehindHead,
   browLine,
@@ -539,7 +540,9 @@ export const WA: Record<CharacterId, Design> = {
       k.put(
         "scarf",
         bachi(k.C - 22, k.B + 2, k.C + 18, k.T - 18, 0) +
-          bachi(k.C + 22, k.B + 2, k.C - 18, k.T - 18, 1),
+          bachi(k.C + 22, k.B + 2, k.C - 18, k.T - 18, 1) +
+          // Where they cross.
+          backLoop(k, [k.C, k.B + 2 - 0.55 * (k.B - k.T + 20)], 0),
       );
     } else {
       k.put(

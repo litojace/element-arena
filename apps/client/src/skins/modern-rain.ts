@@ -4,6 +4,7 @@ import { clearOfHead, headSpan, type Hat, type HatOptions } from "./head-fit";
 import { tiedRound } from "./head-stretch";
 import { FAR_SHOULDER } from "./one-side";
 import { BACK_TRAIT, DESIGNS, backUnder, hatShape, torso, type Design, type Kit } from "./modern-designs";
+import { poleLoop } from "./pole-loop";
 
 /**
  * Rainy Day (Rare): a raincoat for every champion and its own way of keeping
@@ -110,7 +111,7 @@ function overShoulderInRain(k: Kit, item: (x: number, y: number) => string) {
   const y = LEAN.rim,
     clear = clearOfHead(k, k.C + s * 40, y, s, LEAN.clear),
     x = k.C + s * Math.min(s * (clear - k.C), LEAN.out);
-  const svg = `<g transform="rotate(${s * LEAN.turn} ${r1(x)} ${r1(y)})">${k.line(`M${r1(x)} ${r1(y - 8)}V${r1(y + LEAN.shaft)}`, k.ink, 3.8)}${k.line(`M${r1(x)} ${r1(y - 8)}V${r1(y + LEAN.shaft)}`, "#7a5a3a", 2.2)}${item(r1(x), r1(y))}</g>`;
+  const svg = `<g transform="rotate(${s * LEAN.turn} ${r1(x)} ${r1(y)})">${k.line(`M${r1(x)} ${r1(y - 8)}V${r1(y + LEAN.shaft)}`, k.ink, 3.8)}${k.line(`M${r1(x)} ${r1(y - 8)}V${r1(y + LEAN.shaft)}`, "#7a5a3a", 2.2)}${k.back ? poleLoop(k, [x, y + LEAN.shaft - 8], 0) : ""}${item(r1(x), r1(y))}</g>`;
   if (k.back) k.put("scarf", svg);
   else k.put(k.side ? FAR_SHOULDER : "body", svg, true);
 }

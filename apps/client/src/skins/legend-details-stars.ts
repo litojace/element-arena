@@ -1168,6 +1168,7 @@ const DETAILS: Details = {
         ) +
         glint(k, tx + 4, ty - 6, 2.2, 4) +
         "</g>",
+      true,
     );
     // The tablet's date, in numerals.
     if (!k.back) {
@@ -1766,6 +1767,7 @@ const DETAILS: Details = {
           );
         }).join("") +
         k.circle(gx + 5, gy + 20, 0.9, "#ffd84a", "none", 0),
+      true,
     );
   },
 };

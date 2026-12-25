@@ -8,6 +8,7 @@ import type { ModernTheme } from "./modern-fashion";
 import { drape } from "./drape";
 import { clearOfHead, hatOn, type Hat, type HatOptions } from "./head-fit";
 import { turnedRound } from "./one-side";
+import { slungPole } from "./pole-loop";
 
 /**
  * Per-champion designs for the modern collections: inside one collection,
@@ -308,10 +309,16 @@ export function surfboardSpot(k: Pick<Kit, "id" | "side" | "back" | "C" | "T">) 
  * leave enough of it in sight in every view.
  */
 export const slungProp = (name: string, svg: string) => `<g data-prop="${name}">${svg}</g>`;
-/** Something carried on a pole slung across the back, shown above a shoulder. */
-export function onPole(k: Kit, item: (x: number, y: number) => string) {
+/**
+ * Something carried on a pole slung across the back, shown above a shoulder.
+ * `more`: details of what is on it already, which on a redesigned champion
+ * bring no second pole.
+ */
+export function onPole(k: Kit, item: (x: number, y: number) => string, more = false) {
   const { x, y, s } = poleSpot(k);
   const held = slungProp("pole", item(x, y));
+  if (redesignOf(k.id))
+    return k.put(k.back ? "scarf" : "body", (more ? "" : slungPole(k, [k.C + s * 12, k.B - 6], [x - s * 2, y + 9])) + held, !k.back && !more);
   if (k.back && !turnedRound(k)) k.put("scarf", k.line(`M${k.C + s * 10} ${k.B - 4}L${x} ${y + 8}`, "#7a5a3a", 2.2) + held);
   else k.put(k.back ? "scarf" : "body", k.line(`M${k.C + s * 12} ${k.B - 6}L${x - s * 2} ${y + 9}`, "#7a5a3a", 2.2) + held, !k.back);
 }

@@ -16,6 +16,7 @@ import {
 } from "./modern-designs";
 import { threadedLamp } from "./hung-lights";
 import { bladeLine, lanternSpot, poleInHand } from "./legend-details";
+import { backLoop } from "./pole-loop";
 import { coneOn, headSpan, skullTop, wrapBand, wrapBandLine } from "./head-fit";
 
 /**
@@ -1166,7 +1167,11 @@ export const HUA: Record<CharacterId, Design> = {
       backUnder(k, robe, k.line(`M${k.L} ${k.B - 12}H${k.R}`, WHITE, 2));
       k.put(
         "scarf",
-        k.line(`M${k.C - 20} ${k.B}L${k.C + 18} ${k.T - 14}`, "#3a2a22", 4) +
+        (redesignOf(k.id)
+          ? k.line(`M${k.C - 20} ${k.B}L${k.C + 18} ${k.T - 14}`, k.ink, 5.6)
+          : "") +
+          k.line(`M${k.C - 20} ${k.B}L${k.C + 18} ${k.T - 14}`, "#3a2a22", 4) +
+          backLoop(k, [k.C + 2, k.T + 9], 37) +
           k.line(`M${k.C + 12} ${k.T - 8}l6 4`, GOLD, 2) +
           k.lume(
             "pulse",

@@ -1,6 +1,7 @@
 import { redesignOf } from "../champion-redesign/registry";
 import type { CharacterId } from "@arena/shared";
 import { DESIGNS, backUnder, hatShape, onBackX, torso, type Design, type Kit } from "./modern-designs";
+import { backLoop } from "./pole-loop";
 import { tiedBand } from "./tied-band";
 
 /**
@@ -374,7 +375,7 @@ export const IDOL: Partial<Record<CharacterId, Design>> = {
     if (k.back) {
       // The shirt under the leaf scales; the ukulele hangs over them.
       backUnder(k, shirt);
-      k.put("scarf", ukulele(k.C));
+      k.put("scarf", ukulele(k.C) + backLoop(k, [k.C + 10, k.T + 4], 32));
     } else {
       const c = cx(k);
       const leaves = [0, 1, 2, 3].map((i) => k.path(`M${k.L + 4 + i * 12} ${k.T + 14 + (i % 2) * 8}q5 -5 9 0q-4 5 -9 0Z`, "#eafff2", "none", 0)).join("");

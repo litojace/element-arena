@@ -254,3 +254,54 @@ describe("a strike with it", () => {
     },
   );
 });
+
+/** Every costume that carries something slung on a pole, by its champion. */
+const SLUNG = [
+  "auralynx-neon-campus",
+  "cindrake-hero-squad",
+  "cindrake-hon-viet",
+  "cindrake-hua-yun",
+  "cindrake-nova-vanguard",
+  "cindrake-rainy-day",
+  "cindrake-wa-no-kokoro",
+  "glacelle-alma-mexicana",
+  "halcyra-hua-yun",
+  "halcyra-neon-campus",
+  "lumoth-hero-squad",
+  "lumoth-rainy-day",
+  "mossloth-stars-stripes",
+  "mossloth-sun-dynasty",
+  "mystowl-hero-squad",
+  "mystowl-stars-stripes",
+  "mystowl-wa-no-kokoro",
+  "pangrove-neon-campus",
+  "pangrove-starlight-idol",
+  "pangrove-wa-no-kokoro",
+  "pyranda-hero-squad",
+  "pyranda-hua-yun",
+  "shadopus-hero-squad",
+  "shadopus-hua-yun",
+  "shadopus-neon-campus",
+  "voltkit-alma-mexicana",
+  "voltkit-hon-viet",
+  "wombolder-hero-squad",
+];
+// Poles, sticks and a hammer lay on the back with nothing holding them.
+describe("what the other champions carry slung on their back", () => {
+  it.each(SLUNG)("is held by a loop from behind: %s", (skin) => {
+    const id = skin.split("-")[0] as CharacterId;
+    const costume = skin.slice(id.length + 1);
+    const loops = () => {
+      const svg = drawn("up", costume, id)("scarf");
+      return [...svg.matchAll(/data-loop/g)].length;
+    };
+    expect(loops(), "version 1").toBe(0);
+    useRedesign(id, POLISHED[id]!);
+    try {
+      expect(loops(), "2.0").toBe(1);
+      expect(drawn("down", costume, id)("body")).not.toContain("data-loop");
+    } finally {
+      useRedesign(id, null);
+    }
+  });
+});
