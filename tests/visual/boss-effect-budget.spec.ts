@@ -17,8 +17,9 @@ import { FLAT, limitOf } from "./boss-effect-limits";
  * Ascendant's moves too, in its last chapter, at four raiders who stand still:
  * their own skills are the champions' budget, and none of theirs is in here.
  *
- * Counted as work, not time, on a clock that stands still between frames, so
- * every run reads the same: how much of the screen its glow, smoke and
+ * Counted as work, not time, on a clock that stands still between frames and
+ * with the same rolls for a frame each time (raid-player.ts), so runs read the
+ * same to about 0.003: how much of the screen its glow, smoke and
  * painted pictures cover, and its flat color (scripts/boss-skills/
  * flat-cover.ts). The limits: boss-effect-limits.ts.
  *

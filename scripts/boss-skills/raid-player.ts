@@ -208,13 +208,22 @@ export class RaidPlayer {
     // As text: Playwright packs an object value by value, and a raid with four
     // raiders took a third of a second a frame that way.
     return this.page.evaluate(
-      ([snap, ack]) => {
+      ([snap, ack, frame]) => {
         const w = window as any;
+        // The effects roll their bits' sizes and ways: the same for a frame
+        // each time it is played, or its cost would differ from run to run.
+        let roll = frame + 1;
+        Math.random = () => (roll = (roll * 16807) % 2147483647) / 2147483647;
+        for (let i = 0; i < 3; i++) Math.random();
         w.__snap = JSON.parse(snap);
         for (const player of w.__snap.players) player.ack = ack;
         w.__push();
       },
-      [JSON.stringify(this.recording.snaps[frame]), this.answered] as const,
+      [
+        JSON.stringify(this.recording.snaps[frame]),
+        this.answered,
+        frame,
+      ] as const,
     );
   }
   /** Its attacks drawn anew from the next tick on, or as in version 1. */
