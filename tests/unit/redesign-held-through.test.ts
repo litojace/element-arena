@@ -70,6 +70,61 @@ describe("a held thing goes through the fist", () => {
     }
   });
 
+  /** Where the thing's shape starts, how far on its middle is, and how far past the paw. */
+  const SEEN = [
+    ["lumoth", "stars-stripes", "down", /M([\d.]+) [\d.]+h10\.8l/, 5.4, 8],
+    ["lumoth", "stars-stripes", "left", /M([\d.]+) [\d.]+h10\.8l/, 5.4, 8],
+    [
+      "lumoth",
+      "hua-yun",
+      "down",
+      /M([\d.]+) [\d.]+H[\d.]+Q[^"]*"[^>]*#f/,
+      7,
+      8,
+    ],
+    [
+      "lumoth",
+      "hua-yun",
+      "left",
+      /M([\d.]+) [\d.]+H[\d.]+Q[^"]*"[^>]*#f/,
+      7,
+      8,
+    ],
+    [
+      "wombolder",
+      "stars-stripes",
+      "down",
+      /<ellipse cx="([\d.]+)"[^>]*#8a4a24/,
+      0,
+      14,
+    ],
+    [
+      "wombolder",
+      "stars-stripes",
+      "left",
+      /<ellipse cx="([\d.]+)"[^>]*#8a4a24/,
+      0,
+      8,
+    ],
+  ] as const;
+  it.each(SEEN)(
+    "%s, %s (%s): what it holds shows past the fist",
+    (id, skin, dir, shape, half, past) => {
+      polish(id);
+      const from = Number(shape.exec(part(id, dir, skin, "armR"))?.[1]);
+      const [paw] = armSeat(id, dir, "armR")!.rest;
+      expect(Math.abs(from + half - paw!)).toBeGreaterThanOrEqual(past);
+    },
+  );
+
+  it("Sunbara's rubber gloves have fingers and cover the paws", () => {
+    polish("sunbara");
+    for (const dir of ["down", "left"] as const)
+      expect(part("sunbara", dir, "arirang", "armR"), dir).toContain(
+        'data-glove="1"',
+      );
+  });
+
   it("a costume's finer pieces stay on top of the thing in the paw", () => {
     polish("lumoth");
     for (const dir of ["down", "left"] as const) {

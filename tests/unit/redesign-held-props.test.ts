@@ -6,6 +6,8 @@ import {
   creatureSvgRenderer,
   type CreaturePart,
 } from "../../apps/client/src/creature-design";
+import { fashionCut } from "../../apps/client/src/skins/fashion-fits";
+import { cutBox } from "../../apps/client/src/skins/rare-fashion";
 import { armSeat } from "../../apps/client/src/skins/arm-seat";
 import { drawClassic } from "./classic-cast";
 
@@ -102,18 +104,60 @@ describe("a big prop on arms that hang", () => {
     }
   });
 
-  it("a kimono's far drape stays behind the body where no far arm shows", () => {
-    const from = (id: CharacterId) =>
-      Number(
-        /M([\d.]+) [\d.]+q-9 0 -14 4/.exec(
-          part(id, "left", "moonlit-tea", "body"),
-        )![1],
-      );
-    for (const id of ["cindrake", "coilemur"] as const) {
-      const today = from(id);
+  it("a kimono's sleeves are on the arms, with no empty ones beside them", () => {
+    const LOOSE = /q-?9 0 -?14 4l/;
+    for (const id of Object.keys(POLISHED) as CharacterId[]) {
+      const bodies = () =>
+        (["down", "left", "up"] as const).map((dir) =>
+          LOOSE.test(part(id, dir, "moonlit-tea", "body")),
+        );
+      expect(bodies(), `today's ${id}`).toContain(true);
       useRedesign(id, POLISHED[id]!);
       try {
-        expect(from(id) - today, id).toBeGreaterThan(10);
+        expect(bodies(), id).toEqual([false, false, false]);
+      } finally {
+        useRedesign(id, null);
+      }
+    }
+  });
+
+  it("a Rare robe's cloth reaches both corners of its flared hem", () => {
+    for (const id of Object.keys(POLISHED) as CharacterId[]) {
+      useRedesign(id, POLISHED[id]!);
+      try {
+        for (const skin of ["moonlit-tea", "astral-court"] as const)
+          for (const dir of ["down", "left", "up"] as const) {
+            const body = part(id, dir, skin, "body");
+            const [, cloth] = body.split(/<clipPath id="[^"]*rare-/);
+            const [, x, w] = /<rect x="(-?[\d.]+)"[^>]*? width="([\d.]+)"/.exec(
+              cloth!,
+            )!;
+            const { x0, x1 } = cutBox(fashionCut(id, dir, skin, true));
+            const mid = dir === "left" ? 93 : 100;
+            const at = `${id} ${skin} ${dir}`;
+            expect(Number(x), at).toBeLessThanOrEqual(mid + x0);
+            expect(Number(x) + Number(w), at).toBeGreaterThanOrEqual(mid + x1);
+          }
+      } finally {
+        useRedesign(id, null);
+      }
+    }
+  });
+
+  it("a robe's blossom and stars are below the paws, on the open cloth", () => {
+    const lowest = (id: CharacterId) =>
+      Math.max(
+        ...[
+          ...part(id, "down", "moonlit-tea", "body").matchAll(
+            /cy="([\d.]+)" r="1\.5"/g,
+          ),
+        ].map((m) => Number(m[1])),
+      );
+    for (const id of ["lumoth", "voltkit", "cindrake", "sunbara"] as const) {
+      const today = lowest(id);
+      useRedesign(id, POLISHED[id]!);
+      try {
+        expect(lowest(id) - today, id).toBeGreaterThan(5);
       } finally {
         useRedesign(id, null);
       }

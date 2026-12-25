@@ -111,7 +111,7 @@ export const CAMPUS: Partial<Record<CharacterId, Design>> = {
     // Drawn half again as large, so it reads at play size.
     const big = (svg: string) => `<g transform="translate(${mx} ${my}) scale(1.5) translate(${-mx} ${-my})">${svg}</g>`;
     if (paw) {
-      const shown = `<g transform="translate(${mx} ${my}) scale(1.25) translate(${-mx} ${-my})">${face + rim + bulbs}</g>`;
+      const shown = `<g transform="translate(${mx} ${my}) scale(1.2) translate(${-mx} ${-my})">${face + rim + bulbs}</g>`;
       const foot = buttBelow(paw.at, [mx, my], 11);
       k.put(paw.arm, k.line(`M${foot.join(" ")}L${mx} ${my}`, k.ink, 4.6) + k.line(`M${foot.join(" ")}L${mx} ${my}`, gold, 3), true);
       k.put(paw.arm, shown, k.back);

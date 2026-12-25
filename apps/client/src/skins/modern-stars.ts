@@ -17,9 +17,12 @@ const RED = "#c8323a",
   CREAM = "#f7f1e1",
   GOLD = "#f2c14e";
 const cx = (k: Kit) => k.C + k.side * 3;
-/** The soda fountain's shake (Lumoth), its rim's middle; not on today's back. */
+/**
+ * The soda fountain's shake (Lumoth), its rim's middle: beside the paw that
+ * holds it, on the belly's side, clear of the sleeve; not on today's back.
+ */
 export const milkshakeSpot = (k: Kit): PropSpot | null =>
-  inPawOr<PropSpot | null>(k, [3, -16], k.back ? null : { part: "body", x: cx(k) + (k.side ? k.side * 5 : 11), y: k.T + 12 });
+  inPawOr<PropSpot | null>(k, [k.side ? 10 : -11, -4], k.back ? null : { part: "body", x: cx(k) + (k.side ? k.side * 5 : 11), y: k.T + 12 });
 /**
  * The brimmed hats of the collection, worn on the head's own outline
  * (hatOn): legend-details-stars.ts draws their bands and pins from the same.

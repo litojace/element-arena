@@ -512,7 +512,8 @@ export const HUA: Record<CharacterId, Design> = {
     }
     const bowl = inPawOr<PropSpot | null>(
       k,
-      [2, -10],
+      // Its rim in the paw, the bowl on the belly's side, clear of the cuff.
+      [k.side ? 11 : -10, 0],
       k.back
         ? null
         : { part: "body", x: cx(k) + (k.side ? k.side * 6 : 8), y: k.B - 8 },

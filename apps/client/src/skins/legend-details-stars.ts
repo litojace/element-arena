@@ -755,7 +755,7 @@ const DETAILS: Details = {
     const side = onRight(k, 15);
     const at = inPawOr<PropSpot | null>(
       k,
-      [9, 0],
+      [k.side ? 10 : 15, 0],
       side === null
         ? null
         : {
