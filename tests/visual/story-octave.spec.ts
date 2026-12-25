@@ -173,6 +173,8 @@ for (const size of SIZES)
     test("seven notes, one after another, and the chord", async ({
       page,
     }, info) => {
+      // Seven notes danced in real steps: 80 s on a desktop, slower on CI.
+      test.setTimeout(240_000);
       const errors = await openFloorRoom(page, size, { scene: "octave" });
       const before = await onceQuiet(page);
       const asked = new Set<string>(),
