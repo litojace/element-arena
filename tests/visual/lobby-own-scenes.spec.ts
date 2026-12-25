@@ -127,7 +127,7 @@ for (const [how, set] of [
 ] as const)
   test(`INVITE makes way for a skin's own scene that stands still (${how})`, async ({
     page,
-  }, info) => {
+  }) => {
     const skin = "voltkit-sky-pirates";
     await set(page);
     await lobbyIn(page, skin, true);
@@ -145,7 +145,6 @@ for (const [how, set] of [
           .evaluate((el) => Number(getComputedStyle(el).opacity)),
       )
       .toBe(0);
-    await snap(page, info, `lobby-own-still-${how === "Low" ? "low" : "rm"}`);
     await expect(layer).not.toHaveClass(/is-invite-aside/, { timeout: 10_000 });
   });
 
