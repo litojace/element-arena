@@ -2654,8 +2654,10 @@ so only the share saved carries over to a phone), two runs each:
 
 Whiteout's drifts and ice flowers (`ultimate-fx/storm-pictures.ts`, 25 Dec 2026) are the second. They are pictures only while they stand: on High they
 grow, and on both levels the drifts melt, as drawings. A first trial on Low
-wrote 289 triangles for them where 2,474 were, 0.55 ms of script less a frame
-over a fight. On a phone's High the sheet is 1,024 × 402 pixels, 1.6 MB.
+wrote 289 triangles for them where 2,474 were. As finished they save no time
+that can be measured in the cloud container: eight pairs of a 24 s fight on Low
+came out 0.03 ms a frame apart, four each way, with 7% fewer vertices. On a
+phone's High the sheet is 1,024 × 402 pixels, 1.6 MB.
 `tests/visual/picture-sheet.spec.ts` holds each picture to its drawing.
 
 The drawing methods are replaced for the whole page, but the menus' stages (the
