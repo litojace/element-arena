@@ -8,7 +8,7 @@ import {
 } from "../../props/palm-hat";
 import { silkTassel } from "../../props/silk-tassel";
 import type { TailoredLayers, TailorView } from "../../types";
-import { headscarf, scarfShade } from "./headscarf";
+import { headscarf, scarfShade } from "../../props/crow-beak-scarf";
 
 /**
  * A Quan Họ singer's head: the palm hat tipped back over the black headscarf,

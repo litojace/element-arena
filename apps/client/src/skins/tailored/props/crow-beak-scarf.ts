@@ -1,9 +1,9 @@
-import { line, smooth, type Pt } from "../../../../champion-redesign/kit";
-import type { RedesignView } from "../../../../champion-redesign/registry";
-import { clothFill, fabric } from "../../fabric";
-import { fading, fold } from "../../folds";
-import { flying } from "../../ribbon";
-import type { Kit } from "../../types";
+import { line, smooth, type Pt } from "../../../champion-redesign/kit";
+import type { RedesignView } from "../../../champion-redesign/registry";
+import { clothFill, fabric } from "../fabric";
+import { fading, fold } from "../folds";
+import { flying } from "../ribbon";
+import type { Kit } from "../types";
 
 /**
  * The khăn mỏ quạ: a black square folded to a triangle and laid over the head,
