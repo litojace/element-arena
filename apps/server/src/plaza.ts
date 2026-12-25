@@ -2010,7 +2010,7 @@ export class PlazaWorld {
           v === me,
         );
     for (const b of c.pitch.match.bots)
-      if (see(b.body)) add(b.body, b.profile, b.version, 0, true);
+      if (see(b.body)) add(b.body, b.profile, 1, 0, true);
     for (const f of c.folk)
       if (see(f.body))
         add(

@@ -69,8 +69,10 @@ import { ledGlass, ledRig, ledShade, ledWords } from "./plaza-stage-art";
 import { lilyPad, pondWater } from "./plaza-pond-art";
 import { drawPhotoCamera } from "./plaza-photo-camera";
 import { flowerArch, signWords } from "./plaza-props-art";
-import { benchMove } from "./pitch-bench";
-import { goalMouth } from "../../../../packages/shared/src/plaza-pitch";
+import {
+  PITCH_NEAR,
+  goalMouth,
+} from "../../../../packages/shared/src/plaza-pitch";
 import { GOAL_DEPTH, GOAL_SLICES, drawGoalSlice } from "./plaza-goal-art";
 import { floodMast, scoreboardArt } from "./plaza-pitch-art";
 import { GFX } from "../hub-art/gfx";
@@ -91,6 +93,8 @@ import { createHudFade, screenBox } from "./plaza-hud-fade";
 import {
   SIGN,
   WATCHING,
+  drawSignBy,
+  figureBox,
   goalSignAt,
   signSize,
   underScreen,
@@ -222,7 +226,7 @@ import {
   fishBook,
 } from "./plaza-fishing";
 import { drawGroundMarks } from "./plaza-ground-marks";
-import { SideMark } from "./plaza-side-mark";
+import { drawGoalTally } from "./plaza-goal-tally";
 import {
   PLAZA_SPRITE_PX,
   PLAZA_SPRITE_TOP,
@@ -378,7 +382,12 @@ export function openPlaza(options: PlazaScreenOptions) {
       return true;
     }
   })();
-  const pzToast = (m: string) => options.toast(m);
+  /** On the pitch or watching it: where a goal's sign shows. */
+  const atPitch = () => inPitch(P.x, P.y, WATCHING);
+  /** The Plaza's toast. At the pitch a phone shows it under the header: its
+   * usual place is the pitch's middle, over the players and the ball. */
+  const pzToast = (m: string) =>
+    options.toast(m, undefined, atPitch() ? "top" : undefined);
   /** The map's walk and its "Walking to…" toast (plaza-map-walk.ts). */
   const mapWalk = mapWalkToast({
     toast: pzToast,
@@ -724,8 +733,6 @@ export function openPlaza(options: PlazaScreenOptions) {
     lag: 150,
   };
   /** The ball you can kick at once, in your own timeline (orb-ball.ts). */
-  /** The last goal in Orb Ball (the scene's clock, s). */
-  let goalAt = -Infinity;
   const orbBall = new OrbBall({
     ball,
     body: C,
@@ -737,8 +744,6 @@ export function openPlaza(options: PlazaScreenOptions) {
       return at.s;
     },
   });
-  /** Your side and the goal you shoot at (plaza-side-mark.ts). */
-  const sideMark = new SideMark();
   let score = [0, 0];
   const FX: PlazaFx[] = [];
   /** The fishing line's run (rod tip to bobber), and how far east of the
@@ -1111,6 +1116,10 @@ export function openPlaza(options: PlazaScreenOptions) {
     setTimeout(() => d.classList.add("out"), 5200);
     setTimeout(() => d.remove(), 6000);
   }
+  /** For a screen reader only: what the picture already says. */
+  const sayAloud = (line: string) => {
+    need("pz-aloud").textContent = line;
+  };
   /** An event's headline for a moment: its name between two glowing orbs,
    * popping in, and its line rising under it (themes/poster/plaza.css). */
   function banner(name: string, sub: string, color: string) {
@@ -1133,16 +1142,21 @@ export function openPlaza(options: PlazaScreenOptions) {
       if (b) cheerWearer(b, performance.now());
     }
     if (n.kind === "goal") {
-      goalAt = T;
       // At the goal it went into: the ball may be back on the centre spot
       // by the time the news comes.
       const mouth = goalMouth(n.side === 0 ? 0 : 1);
-      // Said first: the sign keeps clear of it.
-      if (n.id === meId) pzToast(t("plaza.toast.goal"));
-      else feed(n.id, t("plaza.feed.goal", { name: who }));
-      if (inPitch(P.x, P.y, WATCHING)) {
+      if (!atPitch()) feed(n.id, t("plaza.feed.goal", { name: who }));
+      else {
+        // The sign says it, and whose it is: no box of words over the match.
+        sayAloud(
+          n.id === meId
+            ? t("plaza.aloud.goal")
+            : t("plaza.feed.goal", { name: bot?.bot ? bot.name : n.name }),
+        );
         const text = t("plaza.fx.goal"),
-          size = signSize(ctx, text, canvasDisplay()),
+          // A person's goal says whose it is: they are on no side.
+          by = bot?.bot ? undefined : n.name,
+          size = signSize(ctx, text, canvasDisplay(), by),
           inward = n.side === 0 ? -1 : 1,
           view = viewOf(),
           said = options.toastBox();
@@ -1153,8 +1167,15 @@ export function openPlaza(options: PlazaScreenOptions) {
           ];
         FX.push({
           text,
+          by,
           ...mouth,
-          screen: goalSignAt(view, mouth, inward, size),
+          screen: goalSignAt(
+            view,
+            mouth,
+            inward,
+            size,
+            [P, ...others.values()].map((b) => figureBox(view, b)),
+          ),
           t: 0,
           life: 1.5,
         });
@@ -4346,8 +4367,14 @@ export function openPlaza(options: PlazaScreenOptions) {
     if (tagA > 0) {
       g.strokeText(b.name, b.x, ny);
       g.fillText(b.name, b.x, ny);
-      const side = b.bot ? null : b.me ? orbBall.side : orbBall.sideOf(b.id);
-      if (side !== null) sideMark.drawShirt(g, side, b.x, ny, b.tagW ?? 0);
+      if (!b.bot && inPitch(b.x, b.y, PITCH_NEAR))
+        drawGoalTally(
+          g,
+          orbBall.goalsOf(b.me ? meId : b.id),
+          b.x,
+          ny,
+          b.tagW ?? 0,
+        );
     }
     let lift = 0;
     if (b.title && art) {
@@ -4399,7 +4426,6 @@ export function openPlaza(options: PlazaScreenOptions) {
       sq = Math.sin(time * 18) * 0.06;
     }
     if (b.stun > 0) rot = Math.sin(time * 30) * 0.12;
-    if (b.bench) ({ rot, sq } = b.bench);
     if ((b.pairT as number) > 0 && b.pairKind !== "dance" && !b.rigged) {
       // A high five or a hug: lean in toward the other (`face`), and a
       // high five hops on the slap.
@@ -5153,10 +5179,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       drawFieldLife(g, time, reduced, vx0, vy1, vx1);
     }
     // Where a click sent you, on the ground under everyone.
-    if (!photo) {
-      drawClickMark(g, time);
-      sideMark.drawArrows(g, orbBall.side, time, seen);
-    }
+    if (!photo) drawClickMark(g, time);
     // pad glow, runway spotlight
     PADS.forEach(([x, y]) => {
       if (!inSeen(seen, x, y, REACH.pad)) return;
@@ -5637,6 +5660,7 @@ export function openPlaza(options: PlazaScreenOptions) {
           g.lineJoin = "round";
           g.strokeText(f.text, at.x, y);
           g.fillText(f.text, at.x, y);
+          if (f.by) drawSignBy(g, f.by, at.x, y, canvasDisplay());
         }
         g.globalAlpha = 1;
       } else if (f.heart) {
@@ -6054,11 +6078,8 @@ export function openPlaza(options: PlazaScreenOptions) {
         const px = b.x,
           py = b.y;
         const onPitch = orbBall.botAt(b.id),
-          bench = (b.bench = onPitch?.waits
-            ? benchMove(T, goalAt, b.id, reduced)
-            : null),
           at = onPitch
-            ? { x: onPitch.x, y: onPitch.y, z: bench?.z ?? 0 }
+            ? { x: onPitch.x, y: onPitch.y, z: 0 }
             : seenT !== null && net.tracks.get(b.id)?.at(seenT - seenDelay);
         if (at) {
           b.x = at.x;
@@ -6093,7 +6114,6 @@ export function openPlaza(options: PlazaScreenOptions) {
             (b.emoteT > 0 &&
               !!EMOTE_MOVES[b.emote as string] &&
               !!b.rig?.ready),
-          b.bench ? "back" : "front",
         );
         b.trail.forEach((t) => (t.t += dt));
         b.trail = b.trail.filter((t) => t.t < 0.3);
@@ -6895,8 +6915,9 @@ export function openPlaza(options: PlazaScreenOptions) {
       /** Words over the ground now ("GOAL!"), which goal's, and where on
        * the canvas (CSS px) one held on the screen stands (tests). */
       signs: () =>
-        FX.filter((f) => f.text).map(({ text, x, screen }) => ({
+        FX.filter((f) => f.text).map(({ text, by, x, screen }) => ({
           text,
+          by,
           x,
           screen,
         })),

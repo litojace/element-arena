@@ -1,6 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openPlaza, settle } from "./helpers";
-import { canvasesInMemory } from "./memory-canvases";
+import { browserKeepsCanvasesInMemory } from "./memory-canvases";
+
+// Two paintings are compared, one with fewer draws.
+test.use(browserKeepsCanvasesInMemory);
 
 /*
  * What lies wholly under the Plaza's open Shop isn't drawn
@@ -168,60 +171,111 @@ const compareAt = (page: Page, x: number, y: number) =>
         kept.forEach((back) => back());
         return asked;
       };
+      /** Run `paintings` of one moment: the clock and the dice stand still. */
+      const inOneMoment = (paintings: () => void) => {
+        const { now } = performance,
+          { random } = Math,
+          moment = now.call(performance);
+        performance.now = () => moment;
+        Math.random = () => 0.5;
+        try {
+          paintings();
+        } finally {
+          performance.now = now;
+          Math.random = random;
+        }
+      };
       // The camera glides there and comes to rest; then a few frames, for
       // what is kept from then on (still-ground.ts).
       await new Promise((r) => setTimeout(r, 3500));
-      let frame = 0;
+      let frame = 0,
+        tries = 0;
       return await new Promise<any>((done, fail) => {
-        UnderPanel.prototype.draw = function (
+        const compare = (
           g: CanvasRenderingContext2D,
-          covered: boolean,
           paint: () => void,
-        ) {
-          if (++frame < 15) return real.call(this, g, covered, paint);
-          UnderPanel.prototype.draw = real;
-          try {
-            const { width, height } = g.canvas,
-              read = () => g.getImageData(0, 0, width, height).data,
-              on = g.canvas.getBoundingClientRect(),
-              k = width / on.width,
-              panel = document
-                .querySelector(".plaza-layer > .ui-panel-host > .ui-panel")!
-                .getBoundingClientRect();
-            const all = counting(g, paint),
-              whole = read();
-            g.save();
-            g.setTransform(1, 0, 0, 1, 0, 0);
-            g.fillStyle = "#ff00ff";
-            g.fillRect(0, 0, width, height);
-            g.restore();
-            const some = counting(g, () => real.call(this, g, covered, paint)),
-              now = read();
-            let undrawn = 0,
-              apart = 0;
+          sparing: () => void,
+        ) => {
+          const { width, height } = g.canvas,
+            read = () => g.getImageData(0, 0, width, height).data,
+            on = g.canvas.getBoundingClientRect(),
+            k = width / on.width,
+            panel = document
+              .querySelector(".plaza-layer > .ui-panel-host > .ui-panel")!
+              .getBoundingClientRect();
+          /** How far two pictures are apart past the panel, and where. */
+          const between = (a: Uint8ClampedArray, b: Uint8ClampedArray) => {
+            const worst = { apart: 0, pixels: 0, at: "", was: "", is: "" };
             for (let y = 0; y < height; y++)
               for (let x = 0; x < width; x++) {
                 const i = (y * width + x) * 4,
                   far = Math.max(
-                    Math.abs(whole[i] - now[i]),
-                    Math.abs(whole[i + 1] - now[i + 1]),
-                    Math.abs(whole[i + 2] - now[i + 2]),
+                    Math.abs(a[i]! - b[i]!),
+                    Math.abs(a[i + 1]! - b[i + 1]!),
+                    Math.abs(a[i + 2]! - b[i + 2]!),
                   );
-                if (now[i] === 255 && !now[i + 1] && now[i + 2] === 255)
-                  undrawn++;
+                if (!far) continue;
                 const hidden =
                   x >= (panel.left - on.left) * k &&
                   x + 1 <= (panel.right - on.left) * k &&
                   y >= (panel.top - on.top) * k &&
                   y + 1 <= (panel.bottom - on.top) * k;
-                if (!hidden) apart = Math.max(apart, far);
+                if (hidden) continue;
+                worst.pixels++;
+                if (far <= worst.apart) continue;
+                worst.apart = far;
+                worst.at = `${x},${y} of ${width}x${height}`;
+                worst.was = a.slice(i, i + 3).join();
+                worst.is = b.slice(i, i + 3).join();
               }
-            done({
-              apart,
-              undrawn: +(undrawn / (width * height)).toFixed(2),
-              asked: +(some / all).toFixed(2),
+            return worst;
+          };
+          // A frame's first painting moves its sparks on: not compared.
+          paint();
+          const all = counting(g, paint),
+            whole = read();
+          paint();
+          const itself = between(whole, read());
+          // While the camera glides, the whole scene painted twice is not
+          // quite one picture either: such a moment tells nothing.
+          if (itself.apart) return { itself };
+          g.save();
+          g.setTransform(1, 0, 0, 1, 0, 0);
+          g.fillStyle = "#ff00ff";
+          g.fillRect(0, 0, width, height);
+          g.restore();
+          const some = counting(g, sparing),
+            now = read();
+          let undrawn = 0;
+          for (let i = 0; i < now.length; i += 4)
+            if (now[i] === 255 && !now[i + 1] && now[i + 2] === 255) undrawn++;
+          return {
+            itself,
+            ...between(whole, now),
+            undrawn: +(undrawn / (width * height)).toFixed(2),
+            asked: +(some / all).toFixed(2),
+          };
+        };
+        UnderPanel.prototype.draw = function (
+          g: CanvasRenderingContext2D,
+          covered: boolean,
+          paint: () => void,
+        ) {
+          const sparing = () => real.call(this, g, covered, paint);
+          if (++frame < 15 || frame % 5) return sparing();
+          try {
+            inOneMoment(() => {
+              const seen = compare(g, paint, sparing);
+              if (!seen.itself.apart) done({ ...seen, tries: ++tries });
+              else if (++tries >= 30)
+                throw new Error(
+                  `the whole Plaza at ${x},${y} never came out the same twice: ${JSON.stringify(seen.itself)}`,
+                );
+              else return sparing();
+              UnderPanel.prototype.draw = real;
             });
           } catch (error) {
+            UnderPanel.prototype.draw = real;
             fail(error);
           }
         };
@@ -250,14 +304,13 @@ for (const [graphics, tod] of [
   test(`the Plaza round its Shop is the whole scene's picture, for less (${graphics}, ${tod})`, async ({
     browser,
   }) => {
-    test.setTimeout(150_000);
+    test.setTimeout(300_000);
     const context = await browser.newContext({
       viewport: { width: 844, height: 390 },
       deviceScaleFactor: 2,
       hasTouch: true,
     });
     const page = await context.newPage();
-    await canvasesInMemory(page);
     await page.addInitScript(
       (g) => localStorage.setItem("ea-graphics", g),
       graphics,
@@ -268,7 +321,10 @@ for (const [graphics, tod] of [
     for (const [x, y] of SPOTS) {
       const seen = await compareAt(page, x, y);
       console.log(graphics, tod, x, y, JSON.stringify(seen));
-      expect(seen.apart, `past the panel at ${x},${y}`).toBeLessThanOrEqual(2);
+      expect(
+        seen.apart,
+        `past the panel at ${x},${y}: ${JSON.stringify(seen)}`,
+      ).toBeLessThanOrEqual(2);
       expect(seen.asked, `draws asked for at ${x},${y}`).toBeLessThan(0.95);
       expect(seen.undrawn, `left undrawn at ${x},${y}`).toBeGreaterThan(0.1);
     }

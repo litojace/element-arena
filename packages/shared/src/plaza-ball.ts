@@ -23,7 +23,8 @@ import {
 export const PLAZA_BALL_RULES = 2;
 /** The rules a touch follows: the first ones, or today's. */
 export type BallRules = 1 | 2;
-/** 0 = blue, which attacks the right goal; 1 = red, the left one. */
+/** The bots' sides: 0 = blue, which attacks the right goal; 1 = red, the
+ * left one. A person is on neither. */
 export type PitchSide = 0 | 1;
 export interface Way {
   x: number;
@@ -52,7 +53,7 @@ export const PLAZA_KICK = {
   /** The ball gets clear of the one who shot it before they can touch it
    * again (s): a shot back past your own feet isn't stopped by them. */
   shy: 0.25,
-  /** A shot aimed beside the goal you attack is turned to its mouth by at
+  /** A shot aimed beside the goal it heads for is turned to its mouth by at
    * most this much (degrees), and this far inside the posts (px). Light:
    * from half the pitch a shot 10 degrees off the goal's middle goes in 82
    * times in 100 (59 without), one 15 degrees off never; a pull of
@@ -109,14 +110,12 @@ export function pushed(stick: Way): Way | null {
 
 /**
  * A light hand for a shot that is nearly on target: aimed inside the mouth
- * of the goal `side` attacks, it goes exactly as aimed; aimed up to
+ * of the goal it heads for, it goes exactly as aimed; aimed up to
  * PLAZA_KICK.pull degrees beside it, it is turned that much toward the near
  * post's inside. Anything wider is the player's own (a pass, a clearance).
- * With no side yet, the goal it is aimed at.
  */
-export function goalPull(from: Way, aim: Way, side: PitchSide | null): Way {
+export function goalPull(from: Way, aim: Way): Way {
   const P = PLAZA_PITCH;
-  if (side !== null && (side === 0) !== aim.x > 0) return aim;
   if (Math.abs(aim.x) < 1e-6) return aim;
   const line = aim.x > 0 ? P.x1 : P.x0,
     far = Math.abs(line - from.x);
@@ -139,8 +138,8 @@ export function goalPull(from: Way, aim: Way, side: PitchSide | null): Way {
 }
 
 /** Shoot: `aim` (length 1), with the pull to the goal's mouth. */
-export function plazaKick(ball: PlazaBall, aim: Way, side: PitchSide | null) {
-  launchBall(ball, goalPull(ball, aim, side), PLAZA_KICK.speed);
+export function plazaKick(ball: PlazaBall, aim: Way) {
+  launchBall(ball, goalPull(ball, aim), PLAZA_KICK.speed);
 }
 /** The ball leaves exactly `way` (length 1) at `speed`. */
 export function launchBall(ball: PlazaBall, way: Way, speed: number) {
@@ -191,7 +190,6 @@ export function meetsBall(
 export function touchBall(
   ball: PlazaBall,
   body: BallBody,
-  side: PitchSide | null,
   rules: BallRules,
 ): boolean {
   const n = unit(ball.x - body.x, ball.y - body.y);
@@ -210,7 +208,6 @@ export function touchBall(
       plazaKick(
         ball,
         unit(aim.x * k + n.x * (1 - k), aim.y * k + n.y * (1 - k)),
-        side,
       );
       return true;
     }

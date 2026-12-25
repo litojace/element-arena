@@ -288,7 +288,9 @@ the mode's pictures, sounds and words out of the app; "a small amount" needs
 `4f3ade1`: What's New and the notes for the reviewer. They replace the ones
 approved on 24 Dec, from before Orb Ball. Later the same day the owner approved
 two more sentences: how the reviewer reaches Orb Ball (the Plaza opens at
-level 4, `feature-unlocks.ts`), and the description's skins line.
+level 4, `feature-unlocks.ts`), and the description's skins line. Last, the two
+sentences on Orb Ball's bots: they always play and people join in, which is
+right with today's three bots and with the four that follow on the server.
 
 **Paste for 1.2:** What's New and the notes from this section, and the
 [description](#description-2259--4000) from section 3, which is whole and up to date.
@@ -304,7 +306,7 @@ goes out** before you paste them.
 Bring a friend! Winning together finally pays.
 
 New:
-- Orb Ball leveled up: the ball goes where you see it go, and Dash turns into Kick when it's at your feet. Bots in soccer uniforms fill the empty spots.
+- Orb Ball leveled up: the ball goes where you see it go, and Dash turns into Kick when it's at your feet. Bots in soccer uniforms keep the match going, so jump in anytime.
 - Better together: win a raid or clear a Spire floor with a friend, and your first win together each day pays 60 coins. Keep going for titles, the Besties frame and the High Five victory finale. Only friends can earn those.
 - Bigger finishes: nine Legendary sets now win with a scene of their own. Yes, one is a whole sky ship. Void Knight and Goldmend get new entrances too. Wearing your own pick? Yours gets the stage to itself.
 - Main character moment: tap your fighter in the Lobby, and the menu steps aside when a big entrance or victory needs the room.
@@ -352,7 +354,7 @@ Left out on purpose:
   raid (#1724); a pinch in the Plaza that starts on somebody (#1711); the
   Galaxy entrance's tail (#1713); marks in the Shop (#1661, #1668).
 
-### Notes for the reviewer, 1.2 (3,480 / 4,000)
+### Notes for the reviewer, 1.2 (3,481 / 4,000)
 
 The whole field, ready to paste: what is new in 1.2, then section 6's notes
 word for word, from "TussleTails is a real-time online battle game". They hold
@@ -361,7 +363,7 @@ no login: the demo account's goes in its own fields in App Store Connect.
 ```notes
 What changed in version 1.2: a more responsive ball game in the Plaza, small rewards for winning with a friend, new entrance and victory animations for some skins, a Lobby menu that makes room when a fighter's entrance or victory animation plays, still pictures of entrances and victories at the Low graphics setting and with Reduce motion, Plaza controls sized for each iPad, and bug fixes. Accounts, chat, moderation and the in-app purchase work as in version 1.1, and the app collects the same types of data.
 
-To try the ball game (Orb Ball): log in with the demo account (the Plaza opens at level 4), then in the Lobby tap PLAZA at the top and walk onto the pitch. Bots fill any empty spots, so one person can play. Beside the ball, the Dash button becomes Kick.
+To try the ball game (Orb Ball): log in with the demo account (the Plaza opens at level 4), then in the Lobby tap PLAZA at the top and walk onto the pitch. Bots are always playing, so one person can join in. Beside the ball, the Dash button becomes Kick.
 
 To see the rewards for winning with a friend: log in with the demo account, then in the Lobby tap Missions. The first raid or Spire floor won with someone on your friends list pays 60 in-game coins, once a day. Earning it takes two saved accounts that are friends. Raids and the Spire can still be played alone.
 

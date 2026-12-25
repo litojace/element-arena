@@ -56,8 +56,6 @@ export const REACH = {
   smallButterfly: { side: 12, up: 6, down: 6 },
   /** A dragonfly 34 px over its shadow. */
   dragonfly: { side: 40, up: 76, down: 12 },
-  /** Orb Ball's arrows on the grass before the goal you attack. */
-  sideArrows: { side: 62, up: 40, down: 40 },
   /** A bird of the flock crossing the Plaza, its shadow far below. */
   flockBird: { side: 40, up: 40, down: 170 },
 } as const satisfies Record<string, Reach>;
