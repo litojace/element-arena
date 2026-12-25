@@ -1,0 +1,6 @@
+d36a782dd
+types: exit 0 18:59
+test-types: exit 1 19:00
+vitest: exit 0 19:08
+build: exit 0 19:09
+story: 246 of 502 run at 19:40Z, no failures; test-types: see note, compared with main 015fdadd4
