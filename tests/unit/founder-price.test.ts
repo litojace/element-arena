@@ -41,7 +41,7 @@ function fakeServer(owned = false) {
     api: vi.fn(async (path: string) => {
       if (path !== FOUNDER_STATUS_PATH) {
         server.owned = true;
-        return { owned: true, duplicate: true, balance: 6000 };
+        return { owned: true, duplicate: true, balance: 6767 };
       }
       return {
         enabled: true,

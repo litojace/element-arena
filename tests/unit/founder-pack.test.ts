@@ -41,11 +41,11 @@ const latestGrantSql = () => {
   return readFileSync(join(migrations, file), "utf8");
 };
 
-it("is one store product: 6,000 coins, a frame, an aura and a title", () => {
+it("is one store product: 6,767 coins, a frame, an aura and a title", () => {
   // Apple and Google both allow letters, digits, dots and underscores; Apple
   // up to 100 characters. The id can never be changed or reused once made.
   expect(FOUNDER_PACK.productId).toMatch(/^[a-z0-9._]{1,100}$/);
-  expect(FOUNDER_PACK.coins).toBe(6000); // owner, 15 Dec (was 5,000)
+  expect(FOUNDER_PACK.coins).toBe(6767); // owner, 25 Dec (was 6,000)
   expect(FOUNDER_ITEM_IDS).toEqual(["founder-frame", "founder-aura"]);
   expect(FOUNDER_PACK.title).toBe("Founder");
 });

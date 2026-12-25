@@ -62,7 +62,8 @@
    Six tabs are more than some rows hold (Spanish, Vietnamese and Japanese on
    a small phone). No letter is squeezed for it: where the row is too short
    this tab alone gives way, its word wraps out of sight and the coin stays,
-   in the middle of its tab. The corner writes the name once it is open. */
+   in the middle of its tab. Open, it always says its word: the corner beside
+   the tabs has room to give. */
 :root[data-ui="poster"]
   .fit-head.has-coins
   .ui-tabs
@@ -86,6 +87,24 @@
   flex: none;
   width: 1.4em;
   height: 1.5em;
+}
+@media (max-height: 500px), (max-width: 1100px) {
+  :root[data-ui="poster"] .fit-room.is-coins .fit-head {
+    gap: 0;
+    padding-left: 0;
+  }
+  /* The corner's room: the tabs' start, given up only as far as they need,
+     and never under the title or the way back. */
+  :root[data-ui="poster"] .fit-room.is-coins .fit-head::before {
+    content: "";
+    flex: 0 1 var(--coin-corner);
+    min-width: 128px;
+  }
+  :root[data-ui="poster"] .fit-room.is-coins .fit-head > .ui-tabs {
+    flex: none;
+    /* The last tab's lean, whole inside the row. */
+    padding-right: 8px;
+  }
 }
 /* The six tabs stand a little closer than five did, where rows are short. */
 @media (max-height: 500px) {
@@ -162,7 +181,7 @@
   justify-content: center;
   gap: var(--packs-gap);
   width: 100%;
-  max-width: 1240px;
+  max-width: 1560px;
   margin: 0 auto;
   padding: 0;
   list-style: none;
@@ -182,7 +201,7 @@
 :root[data-ui="poster"] .coin-pack-art {
   display: block;
   align-self: end;
-  width: min(100%, 210px);
+  width: 100%;
   aspect-ratio: 6 / 5;
 }
 :root[data-ui="poster"] .coin-pack-art > svg {
@@ -195,7 +214,7 @@
   align-items: center;
   gap: 5px;
   font-family: var(--font-display);
-  font-size: clamp(20px, 15cqi, 34px);
+  font-size: clamp(20px, 17cqi, 46px);
   font-weight: 400;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
@@ -209,7 +228,9 @@
 /* One line in every tile, the first's empty: the buttons stand level. */
 :root[data-ui="poster"] .coin-pack-bonus {
   min-height: 1.4em;
-  font-size: clamp(11px, 8cqi, 15px);
+  /* As wide as its tile where the words are long, not its padding. */
+  margin-inline: -4px;
+  font-size: clamp(11px, 8cqi, 18px);
   line-height: 1.4;
   white-space: nowrap;
   color: var(--paper);
@@ -226,9 +247,20 @@
   white-space: nowrap;
   text-transform: none;
 }
+/* Tablets and desktops: the row is as wide as the panel, so the pictures,
+   the numbers and the buttons grow in it; a little above the middle. */
 @media (min-height: 501px) {
+  :root[data-ui="poster"] .fit-room.is-coins .fit-body::before {
+    content: "";
+    flex: 2;
+  }
+  :root[data-ui="poster"] .fit-room.is-coins .fit-body::after {
+    content: "";
+    flex: 3;
+  }
   :root[data-ui="poster"] .coin-tab {
     gap: 22px;
+    margin-block: 0;
   }
   :root[data-ui="poster"] .coin-tab-line {
     font-size: var(--fs-lead);
@@ -237,7 +269,13 @@
     --packs-gap: 12px;
   }
   :root[data-ui="poster"] .coin-pack {
-    padding: 18px 10px 10px;
-    gap: 6px;
+    gap: 8px;
+    padding: 26px 8px 12px;
+  }
+  :root[data-ui="poster"] .coin-pack .ui-btn {
+    width: calc(100% - 8px);
+    min-height: clamp(48px, 28cqi, 64px);
+    margin-top: 8px;
+    font-size: min(24px, 100cqi / (2.6 + 0.62 * var(--price-length)));
   }
 }

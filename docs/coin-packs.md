@@ -127,7 +127,9 @@ apart from everything bought with coins. `coin-tab.ts`, styled in
 `themes/poster/coin-tab.css`:
 
 - Five tiles in one row, all in sight at once on every phone: the picture, the
-  coins, the bonus in one small line, and one gold button with **the store's
+  whole number of coins, a small line that says how much of it is bonus
+  ("incl. 500 bonus", never "+500", which read as more on top; owner, 25 Dec),
+  and one gold button with **the store's
   own price**, written as the store writes it. No price in the client, no
   "best value", no crossed-out price, no countdown.
 - There is no fighter to dress there, so the panel takes the stage's column
@@ -141,8 +143,12 @@ apart from everything bought with coins. `coin-tab.ts`, styled in
 - **Six tabs** are more than some rows hold (Spanish and Vietnamese at 667 and
   812 px, Japanese there too, and all three on a 1024 px tablet). The coin's
   tab alone gives way there: its word goes out of sight and the coin stays. No
-  letter is squeezed. Its name is still read aloud, and stands in the corner
-  once it is open.
+  letter is squeezed, and its name is still read aloud. Once it is open it
+  says its word on every screen: the corner beside the tabs gives it the room.
+  The corner and the tab carry one name (`shop.coins.tab`; "Nạp xu" in
+  Vietnamese, the owner's word).
+- On a tablet or a desktop the row grows with the panel, picture, number and
+  button together, and sits a little above the middle.
 - **Too few coins:** the bar of an item, the cart and a pet's skin offers "Buy
   coins" beside "Earn coins", in the place of the Buy that can't be pressed.
   It opens the tab, whose corner then holds the way back to that very item

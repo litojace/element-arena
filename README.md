@@ -70,7 +70,7 @@ A 70-floor climb for up to 4 players: seven zones, an elite halfway up each, and
 A hangout for up to 50 players: bounce pads, a ball pitch, a dash track, a photo spot, emotes, gift boxes and daily quests.
 </td>
 <td valign="top">
-<img src="docs/readme/shop.webp" alt="The Shop's Skins tab: Pyranda in the Legendary Cinder Medic skin on a lit stage; in the grid beside it two Mythical skins, Emberkiln (new) and Ashen Warlord, at 750 Void Shards each, then Legendary skins at 5,500 coins each, and a Buy button.">
+<img src="docs/readme/shop.webp" alt="The Shop's Skins tab: Pyranda in the Legendary Cinder Medic skin on a lit stage; in the grid beside it two Mythical skins, Emberkiln (new) and Ashen Warlord, at 750 Void Shards each, then Legendary skins at 6,000 coins each, and a Buy button.">
 <br><b>Shop and Wardrobe</b><br>
 Hundreds of skins in five rarities, all for coins, and you earn those by playing. Try anything on for free; Mythicals unlock with Void Shards. Finish the look with an aura (one is a giant donut you stand in), an entrance and a victory scene: it all stays on, even at Low graphics. What you own waits in the Wardrobe, right under the Shop.
 </td>

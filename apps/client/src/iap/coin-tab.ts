@@ -23,8 +23,7 @@ function packTile(pack: CoinOffer, canBuy: boolean) {
   const bonus = pack.bonus
     ? t("shop.coins.bonus", { coins: coins(pack.bonus) })
     : "";
-  // --price-length: the price's type shrinks to keep its room (coin-tab.css).
-  return `<li class="coin-pack" data-coin-pack="${esc(pack.productId)}" style="--price-length:${pack.price.length}"><span class="coin-pack-art" aria-hidden="true">${packPicture(pack.productId)}</span><b class="coin-pack-amount">${coinIcon("coin-pack-coin")}<span>${esc(coins(pack.coins))}</span></b><small class="coin-pack-bonus">${esc(bonus)}</small>${button(
+  return `<li class="coin-pack" data-coin-pack="${esc(pack.productId)}"><span class="coin-pack-art" aria-hidden="true">${packPicture(pack.productId)}</span><b class="coin-pack-amount">${coinIcon("coin-pack-coin")}<span>${esc(coins(pack.coins))}</span></b><small class="coin-pack-bonus">${esc(bonus)}</small>${button(
     pack.price,
     {
       kind: "primary",
@@ -42,6 +41,9 @@ function packTile(pack: CoinOffer, canBuy: boolean) {
 export function coinTab(fromItem: boolean) {
   const { status, busy, note } = coinPacksState();
   const canBuy = !!status?.canBuy;
+  const offers = coinOffers();
+  // The longest price sets the type of all five, one size (coin-tab.css).
+  const longest = Math.max(...offers.map((p) => p.price.length));
   const news = canBuy ? note : t("shop.coins.guest");
   const corner = fromItem
     ? button(t("shop.coins.back"), {
@@ -49,10 +51,10 @@ export function coinTab(fromItem: boolean) {
         size: "s",
         attrs: { "data-fit-coins-back": true },
       })
-    : `<h3 class="coin-tab-title">${esc(t("shop.coins.title"))}</h3>`;
+    : `<h3 class="coin-tab-title">${esc(t("shop.coins.tab"))}</h3>`;
   return {
     corner: `<div class="coin-tab-corner">${corner}</div>`,
-    packs: `<section class="coin-tab" aria-label="${esc(t("shop.coins.title"))}" aria-busy="${!!busy}"><p class="ui-note coin-tab-line" role="status">${esc(news || t("shop.coins.what"))}</p><ul class="coin-packs">${coinOffers()
+    packs: `<section class="coin-tab" aria-label="${esc(t("shop.coins.tab"))}" aria-busy="${!!busy}"><p class="ui-note coin-tab-line" role="status">${esc(news || t("shop.coins.what"))}</p><ul class="coin-packs" style="--price-length:${longest}">${offers
       .map((p) => packTile(p, canBuy))
       .join("")}</ul></section>`,
   };

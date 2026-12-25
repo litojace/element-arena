@@ -128,6 +128,20 @@ for (const lang of ["en", "es", "vi", "zh-Hans", "ja", "ko"] as Locale[])
           ];
         }),
       ).toEqual([]);
+      // Open, the tab says its word, and the tabs keep clear of the corner.
+      expect(
+        await page.evaluate(() => {
+          const box = (q: string) =>
+            document.querySelector(q)!.getBoundingClientRect();
+          const lead = ".fit-head .ui-tab-lead";
+          return {
+            word: box(`${lead} > span`).top < box(lead).bottom - 4,
+            clear:
+              box(".coin-tab-corner > *").right <=
+              box(".fit-head [role=tab]").left,
+          };
+        }),
+      ).toEqual({ word: true, clear: true });
       // All five at once: nothing to scroll.
       expect(
         await page
@@ -144,6 +158,8 @@ for (const lang of ["en", "es", "vi", "zh-Hans", "ja", "ko"] as Locale[])
         if (pack.bonus)
           await expect(bonus).toContainText(pack.bonus.toLocaleString("en-US"));
         else await expect(bonus).toHaveText("");
+        // Inside the total, never "+": it read as more on top (owner, 25 Dec).
+        await expect(bonus).not.toContainText("+");
         await expect(buy(page, n)).toHaveText(US_PRICES[n]);
       }
       expect(

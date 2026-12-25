@@ -4,7 +4,7 @@ import { z } from "zod";
  * The Founder pack: a supporter pack sold for real money through the App
  * Store and Google Play (owner, 15 Dec 2026; docs/founder-pack.md).
  *
- * One non-consumable, once per account: 6,000 coins plus three cosmetics
+ * One non-consumable, once per account: 6,767 coins plus three cosmetics
  * only the pack gives (a frame, an aura and a title). The price is never
  * written here: the client shows the store's own localized price string.
  *
@@ -16,8 +16,11 @@ import { z } from "zod";
 export const FOUNDER_PACK = {
   /** The product id in App Store Connect and in Play Console (the same). */
   productId: "com.litojace.elementarena.founder",
-  /** Up from 5,000 (owner, 15 Dec); the grant migration says the same. */
-  coins: 6000,
+  /**
+   * Up from 6,000 with 2.0 (owner, 25 Dec); the grant migration says the
+   * same, and gave the difference to everyone who had the pack.
+   */
+  coins: 6767,
   frameId: "founder-frame",
   auraId: "founder-aura",
   title: "Founder",
