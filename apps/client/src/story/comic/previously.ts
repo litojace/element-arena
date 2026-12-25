@@ -36,6 +36,8 @@ export interface Recap {
   written?: true;
   /** A picture of the panel that would hang under the caption: left out. */
   without?: string;
+  /** The same place with another sky, if its lines would lie on the moon. */
+  backdrop?: ComicPanel["backdrop"];
 }
 
 const MS = 3000;
@@ -86,9 +88,10 @@ function atRest(prop: ComicProp, written: boolean): ComicProp {
 /** `panel` as it ended: nothing said, no lettering, no sound, nothing moving. */
 function memoryOf(
   panel: ComicPanel,
-  { written, without }: Pick<Recap, "written" | "without">,
+  recap: Pick<Recap, "written" | "without" | "backdrop">,
 ): ComicPanel {
-  const { backdrop, element } = panel;
+  const { written, without, backdrop = panel.backdrop } = recap;
+  const { element } = panel;
   const { to } = cameraOf(panel);
   return {
     backdrop,

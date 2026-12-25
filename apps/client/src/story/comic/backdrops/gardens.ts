@@ -367,7 +367,11 @@ export const GARDENS_BACKDROPS = {
       mid: [
         { picture: "gardens-yard" },
         { picture: "gardens-yard-hung", box: YARD_LIGHTS.hung },
-        { picture: "gardens-yard-hung-own", box: YARD_LIGHTS.lantern },
+        {
+          picture: "gardens-yard-hung-own",
+          box: YARD_LIGHTS.lantern,
+          keepClear: true,
+        },
         // Its flame turns from its own teal to amber as it hangs there.
         {
           picture: "gardens-yard-hung-warm",
