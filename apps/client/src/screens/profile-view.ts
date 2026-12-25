@@ -45,23 +45,23 @@ import {
   type AvatarStyle,
 } from "../../../../packages/shared/src/avatars";
 import { avatarImage, identityPortrait } from "../portraits";
-import { fighterPortrait } from "../fighter-art";
 import { sortTitles } from "../player-nameplate";
 import { titleTag } from "../title-tag";
 import { raidSplashImage } from "../raid-splash-art";
 import { menuIcon } from "../menu-icons";
 import {
-  avatar,
   bar,
   button,
   emptyState,
   esc,
   panelHead,
   tabs,
-  ring,
   tag,
 } from "../ui/components";
 import { mastery } from "./roster-view";
+import { masteryEntries } from "./mastery/mastery-model";
+import { masteryName, type MasteryData } from "./mastery/mastery-parts";
+import { masteryTab } from "./mastery/mastery-tab";
 import { serverNow } from "../server-clock";
 import { countdownText } from "../ui/countdown";
 import { seasonState } from "./journey-view";
@@ -90,6 +90,8 @@ export interface ProfileData extends NewMarks {
   /** You may use your own picture (an account, 13 and over). */
   canUsePhoto?: boolean;
   look?: RaidLoadout;
+  /** The skin each of your fighters wears (the Mastery tab's pictures). */
+  looks?: MasteryData["looks"];
   clears?: Partial<Record<RaidBossId, number>>;
   journey?: Journey;
   /** null while loading; problem when it couldn't load. */
@@ -106,6 +108,8 @@ export interface ProfileData extends NewMarks {
   canOpen?: (id: string) => boolean;
   /** An opened bot match offers to play that bot again. */
   replay?: boolean;
+  /** Whether a fighter's page can be opened from here (not in the Plaza). */
+  fighterPages?: boolean;
 }
 export interface ProfileView {
   /** The title being equipped ("" for no title), while the server answers. */
@@ -128,6 +132,8 @@ export interface ProfileView {
   deleteMessage: string;
   /** The tab open (every screen size: one part at a time, no long scroll). */
   tab: ProfileTab;
+  /** The Mastery tab's fighter whose road is open. */
+  masteryOpen: CharacterId | null;
   /** The avatar library's style shown. */
   avatarStyle: AvatarStyle;
   /** The avatar being saved, while the server answers. */
@@ -156,6 +162,7 @@ export const profileView = (): ProfileView => ({
   deleteBusy: false,
   deleteMessage: "",
   tab: "overview",
+  masteryOpen: null,
   avatarStyle: "soft-3d",
   avatarBusy: null,
   avatarStatus: "",
@@ -218,9 +225,6 @@ export function bestMastery(p: Progress | null) {
       }
     : null;
 }
-/** A mastery tier's name (Bronze…Crystal) in the player's language. */
-export const masteryName = (name: string) =>
-  translated(`players.mastery.tier.${name}`, name);
 /** "Spark II · 1,040", or Unranked with placement matches left. */
 export function rankLine(p: Progress | null) {
   const r = p?.rating;
@@ -371,37 +375,6 @@ function titleChips(d: ProfileData, view: ProfileView) {
   return `<div class="pf-titles" role="group" aria-labelledby="pf-titles-h">${chip(null)}${sorted.map(chip).join("")}</div>${sorted.length ? "" : `<p class="ui-note">${t("players.titles.empty")}</p>`}<p class="ui-note pf-status" role="status">${esc(view.status)}</p>`;
 }
 
-function masteryGrid(d: ProfileData) {
-  return `<ul class="pf-mastery">${FIGHTER_IDS.map((id) => {
-    const f = d.progress?.fighters[id];
-    const matches = f?.matches ?? 0;
-    const wins = f?.wins ?? 0;
-    // The tier counts the matches MASTERY_RULE counts (Easy bots don't).
-    const m = mastery(f?.mastery ?? matches);
-    const which = m.tier
-      ? t("players.mastery.of", { tier: masteryName(m.tier.name) })
-      : t("players.mastery.none");
-    const facts = {
-      fighter: CHARACTERS[id].name,
-      mastery: which,
-      played: matches,
-      won: wins,
-    };
-    const label = m.next
-      ? t("players.mastery.labelNext", {
-          ...facts,
-          left: m.next.left,
-          next: masteryName(m.next.name),
-        })
-      : t("players.mastery.label", facts);
-    const letter = m.tier
-      ? translated(`players.mastery.letter.${m.tier.name}`, m.tier.name[0])
-      : "–";
-    const ringLabel = m.tier ? which : t("players.mastery.noneRing");
-    return `<li class="pf-mastery-chip${m.tier ? "" : " is-none"}" style="--el:${elVar(id)}" title="${esc(label)}" aria-label="${esc(label)}">${avatar(fighterPortrait(id), { element: CHARACTERS[id].element, size: 36 })}${ring(m.progress, 100, `<b class="ui-num">${esc(letter)}</b>`, { label: ringLabel, color: m.tier?.color ?? "var(--ui-faint)", size: 26 })}</li>`;
-  }).join("")}</ul>`;
-}
-
 function summaries(d: ProfileData) {
   const lvl = d.journey ? playerLevel(d.journey.xp) : null;
   const s = d.journey ? seasonState(d.journey) : null;
@@ -466,12 +439,19 @@ function deleteRow(d: ProfileData, view: ProfileView) {
   return `${section(t("players.delete"), t("players.delete.note"), "pf-delete-h")}<div class="pf-delete" aria-labelledby="pf-delete-h">${view.deleting ? "" : button(t("players.delete"), { icon: "trash", size: "s", kind: "danger", attrs: { "data-profile-delete": true } })}${form}<p class="ui-note pf-delete-message" role="status">${esc(view.deleteMessage)}</p></div>`;
 }
 
+const masteryData = (d: ProfileData, view: ProfileView): MasteryData => ({
+  entries: masteryEntries(d.progress),
+  lobbyFighter: d.fighter,
+  looks: d.looks,
+  open: view.masteryOpen,
+  pages: !!d.fighterPages,
+});
+
 function main(d: ProfileData, view: ProfileView) {
   if (!d.progress && d.progressProblem)
     return `${tiles(d)}${emptyState(t("players.records.problem"), d.progressProblem, button(t("players.retry"), { icon: "again", size: "s", attrs: { "data-profile-retry": true } }))}${deleteRow(d, view)}`;
   const titles = `${section(t("players.titles.title"), t("players.titles.note"), "pf-titles-h")}${titleChips(d, view)}`;
   const avatars = `${section(t("players.avatar"), t("players.avatar.note"), "pf-avatar-h")}${avatarPicker(d, view)}`;
-  const mastery = `${section(t("players.mastery"), t("players.mastery.note"), "pf-mastery-h")}${masteryGrid(d)}`;
   const trophy = `${section(t("players.trophies"), t("players.trophies.note"), "pf-trophy-h")}${trophies(d)}${achievements(d)}`;
   const who = `<p class="ui-note pf-who">${esc(d.role)}${d.email ? ` · ${esc(d.email)}` : ""}</p>`;
   const overview = `${tiles(d)}${d.guest ? saveAccount(view) : ""}${nameRow(d, view)}`;
@@ -489,7 +469,7 @@ function main(d: ProfileData, view: ProfileView) {
     matches,
     avatar: avatars,
     titles,
-    mastery,
+    mastery: masteryTab(masteryData(d, view)),
     trophies: trophy,
   }[view.tab];
 }
@@ -520,11 +500,13 @@ export function profileMarkup(view: ProfileView, d: ProfileData) {
         )
       : "";
   const body = main(d, view);
+  // The Mastery tab takes the whole panel: the card is on the other tabs.
+  const wide = !!d.progress && view.tab === "mastery";
   // A class, not `.pf-main:has(> .pf-account)`: that rule (with its `> *`)
   // made Chrome re-check it on every style change anywhere in the page,
   // battles included, where the Profile screen sits closed. It cost about
   // 40% of all style recalculation in a duel (25 Nov 2026,
   // docs/network-performance.md "Style recalculation and :has()").
   const account = body.includes('class="pf-account"') ? " has-account" : "";
-  return `<section class="ui-panel profile-panel${tabRow ? " has-tabs" : ""}" role="dialog" aria-label="${t("players.card")}">${panelHead(d.name, t("players.card"), tabRow + tools)}<div class="ui-panel-body pf-body">${playerCard(d)}<div class="pf-main${account}" data-profile-main${tabRow ? ` role="tabpanel" data-tab="${view.tab}"` : ""}>${body}</div></div></section>`;
+  return `<section class="ui-panel profile-panel${tabRow ? " has-tabs" : ""}" role="dialog" aria-label="${t("players.card")}">${panelHead(d.name, t("players.card"), tabRow + tools)}<div class="ui-panel-body pf-body${wide ? " is-wide" : ""}">${wide ? "" : playerCard(d)}<div class="pf-main${account}" data-profile-main${tabRow ? ` role="tabpanel" data-tab="${view.tab}"` : ""}>${body}</div></div></section>`;
 }

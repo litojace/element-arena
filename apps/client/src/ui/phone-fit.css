@@ -208,8 +208,7 @@
       .lobby-card-kicker,
       .recap thead th,
       .home-play-drawer .room-note,
-      .roster-combo-tag,
-      .pf-mastery-chip .ui-ring b
+      .roster-combo-tag
     ) {
     font-size: var(--fs-micro);
   }
