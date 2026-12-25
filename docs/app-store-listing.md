@@ -328,7 +328,7 @@ Where each line comes from:
 
 | Line                | Change                                                                                                                                                                                                  |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Orb Ball            | #1733: #1761: `packages/shared/src/plaza-pitch.ts`, four bots (`packages/shared/src/plaza-cast.ts`), `plaza.kick`; 1.1 already gets part of the steadier ball from the server, not Kick or the uniforms |
+| Orb Ball            | #1733, #1761: `packages/shared/src/plaza-pitch.ts`, four bots (`packages/shared/src/plaza-cast.ts`), `plaza.kick`; 1.1 already gets part of the steadier ball from the server, not Kick or the uniforms |
 | Better together     | #1623: `packages/shared/src/party-wins.ts`, `PARTY_WIN.coins` 60, once a Pacific day; both must take part                                                                                               |
 | Bigger finishes     | #1694, #1698: `skins/legend-victories/index.ts` (nine sets), `skins/mythic-moments/`; neither folder is in 1.1                                                                                          |
 | Your own pick       | #1712: `skins/own-scene.ts`; a skin's own scene plays whole when nothing is worn in that slot                                                                                                           |
