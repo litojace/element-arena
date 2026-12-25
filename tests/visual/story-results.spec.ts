@@ -2,6 +2,8 @@ import { expect, test, type Page } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
 import es from "../../apps/client/src/i18n/areas/story/es";
 import vi from "../../apps/client/src/i18n/areas/story/vi";
+import esMap from "../../apps/client/src/i18n/areas/storymap/es";
+import viMap from "../../apps/client/src/i18n/areas/storymap/vi";
 import type { RaidBossId } from "../../packages/shared/src/raid-roster";
 import { storyStage } from "../../packages/shared/src/story/catalog";
 import { payoutOf, stageRef } from "../../packages/shared/src/story/rewards";
@@ -23,8 +25,9 @@ import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
  * A story stage's own results (story/story-results.ts), in place of a
  * match's: the stage, how it went, its three star goals with the met ones
  * lit and NEW on those this fight added, the time, what the first clear
- * paid, whether the stars are saved, and Play again (gold) beside Leave
- * (red). Started through the dev way in (story-stage-dev.ts); the
+ * paid, whether the stars are saved, and its two buttons: Continue (gold)
+ * and Play again after a win, Play again (gold) and Leave (red) after a
+ * loss. Started through the dev way in (story-stage-dev.ts); the
  * harness's rooms stand in for the stage's, and the server's
  * `story-result` is fired as the server sends it (story-finish.ts).
  */
@@ -36,7 +39,7 @@ const SIZES = [
 ];
 
 /** The sheet's words, by language, from the game's own. */
-const WORDS = { es, vi };
+const WORDS = { es: { ...es, ...esMap }, vi: { ...vi, ...viMap } };
 
 /** The room `mode`, entered as the story stage `stageId`. */
 async function openStage(
@@ -435,7 +438,7 @@ test("no toast lies on a stage's results", async ({ browser }, info) => {
   expect(await page.evaluate(() => (window as any).__saidOverSheet)).toEqual(
     [],
   );
-  await page.locator("#story-leave").click();
+  await page.locator("#story-continue").click();
   const toast = page.locator("#toast");
   await expect(toast).toHaveClass(/\bshow\b/);
   await expect(toast).toContainText(`Cindrake ${need}/${need}`);
