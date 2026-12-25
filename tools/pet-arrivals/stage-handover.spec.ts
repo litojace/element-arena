@@ -34,6 +34,7 @@ for (const place of ["shop", "wardrobe"])
       const tick = () => { const ch = new MessageChannel(); ch.port1.onmessage = look; ch.port2.postMessage(0); if (performance.now() - t0 < 2500) requestAnimationFrame(tick); };
       requestAnimationFrame(tick);
     }, pet);
+    if (process.env.SLOW) await cdp.send("Emulation.setCPUThrottlingRate", { rate: Number(process.env.SLOW) });
     await cdp.send("Page.startScreencast", { format: "png", everyNthFrame: 1 });
     await page.evaluate((id) => document.querySelector<HTMLElement>(`.pet-grid button[data-pet-skin="${id}"]`)!.click(), pet);
     await page.waitForTimeout(2600);
