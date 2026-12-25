@@ -140,7 +140,7 @@ const KNOWN_PAGE_HAS = [
   'apps/client/src/screens/room.css  :root body:has(#menu > .room-screen) .chat-button[data-place="room"]:is( :hover, :focus-visible, [aria-expanded="true"] )',
   'apps/client/src/screens/room.css  :root body:has(#menu > .room-screen) .chat-button[data-place="room"] .chat-unread',
   "apps/client/src/screens/room.css  body:has(#menu > .room-screen)",
-  "apps/client/src/spire-battle.css  body:has(.battle-chat:not([hidden]), #chat-button:not([hidden])) #arena-overlay .rc-card:has(.spire-briefing, .spire-summary)",
+  "apps/client/src/spire-battle.css  body:has(.battle-chat:not([hidden]), #chat-button:not([hidden])) #arena-overlay .rc-card:has(.spire-briefing)",
   "apps/client/src/style.css  html:has(body.battle-active:not(.touch-mode))",
   "apps/client/src/style.css  html:has(body.hub-active)",
   "apps/client/src/style.css  dialog:has(.bindings)",

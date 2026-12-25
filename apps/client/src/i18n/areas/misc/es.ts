@@ -162,13 +162,6 @@ const lines: Lines<typeof misc> = {
   "misc.appIcon.failed": "El ícono de la app no cambió: {reason}.",
   "misc.appIcon.tryAgain": "inténtalo otra vez",
 
-  "misc.xp.aria": "Experiencia ganada",
-  "misc.xp.run": "{n} de esta partida",
-  "misc.xp.firstWin": "{n} de bonus Primera victoria",
-  "misc.xp.missions": "{n} de misiones diarias",
-  "misc.xp.spark": "{n} de bonus Chispa diaria",
-  "misc.xp.levelUp": "SUBES DE NIVEL · {before} → {after}",
-
   "misc.news.event": "Evento",
   "misc.news.warning": "Ojo",
   "misc.news.info": "Anuncio",

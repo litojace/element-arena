@@ -3162,7 +3162,7 @@ const HERITAGE: Record<string, Heritage> = {
     winMs: 1900,
     suit: (f) => {
       const { ctx, s } = f;
-      f.g.fillStyle(0xffe0c4, 0.25 + 0.25 * wave(f.t / 1600)).fillCircle(f.x, f.body - 5 * s, 1.6 * s);
+      collarGlint(f, 0xffe0c4, 1600);
       const petal = (x: number, y: number, vx: number, vy: number, behind: boolean) =>
         ctx.emit({ x, y, vx, vy, life: 1.2, size: 1.8 * ctx.sc, color: Math.random() < 0.7 ? WA_SAKURA : 0xffffff, to: 0xffe0ea, shape: "leaf", spin: (Math.random() - 0.5) * 8, behind, drag: 1.2, fadeIn: 0.15, sway: 3 });
       if (f.full && ctx.chance(0.8, ctx.dt)) petal(f.x + (Math.random() - 0.5) * 30 * s, f.headY - 6 * s, (Math.random() - 0.5) * 10, 12, Math.random() < 0.5);
@@ -3242,7 +3242,7 @@ const HERITAGE: Record<string, Heritage> = {
     winMs: 1900,
     suit: (f) => {
       const { ctx, s } = f;
-      f.g.fillStyle(0xc8ffe0, 0.25 + 0.25 * wave(f.t / 1600)).fillCircle(f.x, f.body - 5 * s, 1.6 * s);
+      collarGlint(f, 0xc8ffe0, 1600);
       if (ctx.dashing ? ctx.chance(24, ctx.dt) : ctx.moving && ctx.chance(f.full ? 6 : 3, ctx.dt)) {
         const back = ctx.angle + Math.PI;
         ctx.emit({ x: f.x + Math.cos(back) * 8 * s + (Math.random() - 0.5) * 10 * s, y: f.ground - 4 * s, vx: Math.cos(back) * 40 + (Math.random() - 0.5) * 20, vy: -24 - Math.random() * 20, life: 0.8, size: 1.8 * ctx.sc, color: OBANG[Math.floor(Math.random() * 3)], shape: "confetti", spin: (Math.random() - 0.5) * 10, behind: true, drag: 2, fadeIn: 0.1 });
@@ -3305,7 +3305,7 @@ const HERITAGE: Record<string, Heritage> = {
     winMs: 1900,
     suit: (f) => {
       const { ctx, s } = f;
-      f.g.fillStyle(0xffe08a, 0.25 + 0.25 * wave(f.t / 1600)).fillCircle(f.x, f.body - 5 * s, 1.6 * s);
+      collarGlint(f, 0xffe08a, 1600);
       if (ctx.dashing ? ctx.chance(24, ctx.dt) : ctx.moving && ctx.chance(f.full ? 6 : 3, ctx.dt)) {
         const back = ctx.angle + Math.PI;
         ctx.emit({ x: f.x + Math.cos(back) * 8 * s + (Math.random() - 0.5) * 10 * s, y: f.ground - 3 * s, vx: Math.cos(back) * 40 + (Math.random() - 0.5) * 20, vy: -20 - Math.random() * 20, life: 0.7, size: 1.8 * ctx.sc, color: Math.random() < 0.5 ? HUA_RED : HUA_GOLD, shape: "spark", glow: true, behind: true, drag: 2, grow: 0.3 });
@@ -3365,7 +3365,7 @@ const HERITAGE: Record<string, Heritage> = {
     winMs: 1900,
     suit: (f) => {
       const { ctx, s } = f;
-      f.g.fillStyle(0xffd27a, 0.25 + 0.25 * wave(f.t / 1600)).fillCircle(f.x, f.body - 5 * s, 1.6 * s);
+      collarGlint(f, 0xffd27a, 1600);
       if (ctx.dashing ? ctx.chance(24, ctx.dt) : ctx.moving && ctx.chance(f.full ? 6 : 3, ctx.dt)) {
         const back = ctx.angle + Math.PI;
         ctx.emit({ x: f.x + Math.cos(back) * 8 * s + (Math.random() - 0.5) * 10 * s, y: f.ground - 4 * s, vx: Math.cos(back) * 40 + (Math.random() - 0.5) * 20, vy: -20 - Math.random() * 20, life: 1, size: 1.8 * ctx.sc, color: Math.random() < 0.75 ? MEX_MARIGOLD : MEX_PINK, shape: "leaf", spin: (Math.random() - 0.5) * 8, behind: true, drag: 1.4, fadeIn: 0.1, sway: 3 });
@@ -3464,6 +3464,15 @@ function heritageMoments(f: Frame, h: Heritage) {
 export function signatureBody(ctx: FxContext, ground: number) {
   const tall = Math.max(10, ctx.standing ?? ground - ctx.headY);
   return { tall, body: ctx.headY + tall * 0.7, chest: ctx.headY + tall * 0.64 };
+}
+
+/**
+ * The soft light a costume's collar holds, breathing over `period` ms. A
+ * beaten champion's chin lies over its collar, light and all.
+ */
+function collarGlint(f: Frame, color: number, period: number) {
+  if (f.ctx.chinDown) return;
+  f.g.fillStyle(color, 0.25 + 0.25 * wave(f.t / period)).fillCircle(f.x, f.body - 5 * f.s, 1.6 * f.s);
 }
 
 export function drawEpicSignature(ctx: FxContext, skin: string) {
@@ -3923,7 +3932,7 @@ function pirateMoments(f: Frame) {
  */
 function vietSuit(f: Frame) {
   const { ctx, s } = f;
-  f.g.fillStyle(0xffe08a, 0.25 + 0.25 * wave(f.t / 1700)).fillCircle(f.x, f.body - 5 * s, 1.6 * s);
+  collarGlint(f, 0xffe08a, 1700);
   const petal = (x: number, y: number, vx: number, vy: number, behind: boolean) =>
     ctx.emit({ x, y, vx, vy, life: 1.2, size: 1.8 * ctx.sc, color: Math.random() < 0.5 ? 0xffd84a : 0xff7a8a, to: 0xffffff, shape: "leaf", spin: (Math.random() - 0.5) * 8, behind, drag: 1.2, fadeIn: 0.15, sway: 3 });
   if (f.full && ctx.chance(0.8, ctx.dt)) petal(f.x + (Math.random() - 0.5) * 30 * s, f.headY - 6 * s, (Math.random() - 0.5) * 10, 12, Math.random() < 0.5);
@@ -3983,7 +3992,7 @@ function vietMoments(f: Frame) {
  */
 function starsSuit(f: Frame) {
   const { ctx, s } = f;
-  f.g.fillStyle(0xfff3a8, 0.25 + 0.25 * wave(f.t / 1500)).fillCircle(f.x, f.body - 5 * s, 1.6 * s);
+  collarGlint(f, 0xfff3a8, 1500);
   if (ctx.dashing ? ctx.chance(24, ctx.dt) : ctx.moving && ctx.chance(f.full ? 6 : 3, ctx.dt)) {
     const back = ctx.angle + Math.PI;
     const color = [RED, 0xffffff, 0x3a6ad0][Math.floor(Math.random() * 3)];
@@ -4058,7 +4067,7 @@ function starsMoments(f: Frame) {
  */
 function sunSuit(f: Frame) {
   const { ctx, s } = f;
-  f.g.fillStyle(0xfff3a8, 0.25 + 0.25 * wave(f.t / 1500)).fillCircle(f.x, f.body - 5 * s, 1.6 * s);
+  collarGlint(f, 0xfff3a8, 1500);
   if (ctx.dashing ? ctx.chance(24, ctx.dt) : ctx.moving && ctx.chance(f.full ? 6 : 3, ctx.dt)) {
     const back = ctx.angle + Math.PI;
     const color = [SUN_GOLD, SAND, 0x3a6ad0][Math.floor(Math.random() * 3)];

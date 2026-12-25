@@ -587,24 +587,24 @@ const lines: Lines<typeof raidUi> = {
   "raid.result.waiting": "待機中…",
   "raid.result.waitingLabel": "チームを待っています",
   "raid.result.again": "もう一回",
-  "raid.result.saved": "✓ 報酬をアカウントに保存しました。",
+  "raid.result.saved": "報酬をアカウントに保存しました。",
   "raid.result.unsaved":
     "このクリアは保存できませんでした。報酬の進行状況は更新されていません。",
   "raid.result.saving": "報酬を保存中…",
   "raid.result.savedStats.grumblecrag":
-    "✓ 進行状況を保存：柱と復活の数が称号にカウントされるよ。",
+    "進行状況を保存：柱と復活の数が称号にカウントされるよ。",
   "raid.result.savedStats.tidewyrm":
-    "✓ 進行状況を保存：座礁と復活の数が称号にカウントされるよ。",
+    "進行状況を保存：座礁と復活の数が称号にカウントされるよ。",
   "raid.result.savedStats.gloomshade":
-    "✓ 進行状況を保存：再点灯と復活の数が称号にカウントされるよ。",
+    "進行状況を保存：再点灯と復活の数が称号にカウントされるよ。",
   "raid.result.savedStats.storm-twins":
-    "✓ 進行状況を保存：極性ペアと復活の数が称号にカウントされるよ。",
+    "進行状況を保存：極性ペアと復活の数が称号にカウントされるよ。",
   "raid.result.savedStats.emberwing":
-    "✓ 進行状況を保存：かがり火と復活の数が称号にカウントされるよ。",
+    "進行状況を保存：かがり火と復活の数が称号にカウントされるよ。",
   "raid.result.savedStats.prismatail":
-    "✓ 進行状況を保存：光のリレーと復活の数が称号にカウントされるよ。",
+    "進行状況を保存：光のリレーと復活の数が称号にカウントされるよ。",
   "raid.result.savedStats.somnara":
-    "✓ 進行状況を保存：正しいルーンと復活の数が称号にカウントされるよ。",
+    "進行状況を保存：正しいルーンと復活の数が称号にカウントされるよ。",
   "raid.result.clearTime": "クリアタイム",
   "raid.result.survived": "生存時間",
   "raid.result.revives": "復活",

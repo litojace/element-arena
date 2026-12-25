@@ -1457,8 +1457,9 @@ function flamePath(
  * between them, a bronze brazier of glowing coals in each corner beyond the
  * octagon and the paper lanterns' warm light pooled under the coping. Flat
  * and calm: never a ring or a cue.
+ * Without `inlaid`, its lanterns' light alone.
  */
-function emberInlay(c: Ctx, t: SpireZoneTheme) {
+function emberInlay(c: Ctx, t: SpireZoneTheme, inlaid: boolean) {
   const e = t.ember;
   if (!e) return;
   const { x, y, r } = SPIRE_RING;
@@ -1482,6 +1483,10 @@ function emberInlay(c: Ctx, t: SpireZoneTheme) {
       ],
     ),
   ]);
+  if (!inlaid) {
+    c.restore();
+    return;
+  }
   for (let k = 0; k < 8; k++) {
     const a = (k / 8) * Math.PI * 2 + Math.PI / 8,
       r0 = r + 34,
@@ -1877,9 +1882,15 @@ function coping(c: Ctx, t: SpireZoneTheme) {
  * The zone's floor, 1600 × 900 world px (the context is already scaled to
  * the bake density): slabs, the octagon border, the rune ring, the coping
  * and crystal shards in the corners. The number and everything that
- * changes per floor are separate pieces.
+ * changes per floor are separate pieces. Without `runeRing`, neither the ring
+ * nor what runs out from it: for a picture of the floor's far edge alone,
+ * which would cut them (results/stage/ground.ts).
  */
-export function paintSpireFloor(c: Ctx, t: SpireZoneTheme) {
+export function paintSpireFloor(
+  c: Ctx,
+  t: SpireZoneTheme,
+  { runeRing: ringed = true } = {},
+) {
   flagstones(c, t.slab, t.grout, 7300 + t.zone);
   // Inside the octagon the paving runs in rings round the middle.
   c.save();
@@ -1943,14 +1954,16 @@ export function paintSpireFloor(c: Ctx, t: SpireZoneTheme) {
     gEll(c, x, y, 8);
     c.fill();
   }
-  runeRing(c, t);
-  waterways(c, t);
-  inkVeins(c, t);
+  if (ringed) {
+    runeRing(c, t);
+    waterways(c, t);
+    inkVeins(c, t);
+  }
   lanternPools(c, t);
   dreamInlay(c, t);
-  sunInlay(c, t);
-  emberInlay(c, t);
-  stormInlay(c, t);
+  if (ringed) sunInlay(c, t);
+  emberInlay(c, t, ringed);
+  if (ringed) stormInlay(c, t);
   // Dust and grit, a few fallen crystal shards near the edges.
   paintKit.pebbles(
     c,
@@ -2013,6 +2026,26 @@ export function paintSpireFloor(c: Ctx, t: SpireZoneTheme) {
 export const SPIRE_SKY = { x: -520, y: -340, w: 2640, h: 1580 };
 /** Sky pixels per world px: soft, so small (it never follows the device scale). */
 export const SPIRE_SKY_K = 0.42;
+/** How far down the cloud sea starts, seen from this floor (world y). */
+export function spireCloudTop(t: SpireZoneTheme, floor: number) {
+  const h = spireHeight(floor);
+  // The cloud sea's top: level with the court low down, far below it near the top.
+  // (A water zone's sea, with a mist over it, sinks a little less.)
+  // (A night zone's ink clouds sink a little less too.)
+  return t.sea
+    ? 300 + h * 760
+    : t.night
+      ? 320 + h * 820
+      : t.dream
+        ? 280 + h * 900
+        : t.radiant
+          ? 290 + h * 860
+          : t.ember
+            ? 300 + h * 820
+            : t.storm
+              ? 280 + h * 860
+              : 260 + h * 1000;
+}
 /** The tower's face under the court's front edge, as it drops into the clouds. */
 const TOWER_FACE = 240;
 /**
@@ -2026,22 +2059,7 @@ export function paintSpireSky(c: Ctx, t: SpireZoneTheme, floor: number) {
   const S = SPIRE_SKY;
   const top = mix(t.skyLow[0], t.skyHigh[0], h),
     horizon = mix(t.skyLow[1], t.skyHigh[1], h);
-  // The cloud sea's top: level with the court low down, far below it near the top.
-  // (A water zone's sea, with a mist over it, sinks a little less.)
-  // (A night zone's ink clouds sink a little less too.)
-  const cloudTop = t.sea
-    ? 300 + h * 760
-    : t.night
-      ? 320 + h * 820
-      : t.dream
-        ? 280 + h * 900
-        : t.radiant
-          ? 290 + h * 860
-          : t.ember
-            ? 300 + h * 820
-            : t.storm
-              ? 280 + h * 860
-              : 260 + h * 1000;
+  const cloudTop = spireCloudTop(t, floor);
   const g = c.createLinearGradient(0, S.y, 0, cloudTop + 120);
   g.addColorStop(0, top);
   g.addColorStop(0.65, mix(top, horizon, 0.55));
@@ -3732,6 +3750,41 @@ function paintBlock(
       );
   } else
     cluster(c, t, x + w / 2, top + depth * 0.66, Math.min(w, 80) * 0.62, 3, h);
+}
+/** The parapet's wall, and how far apart its posts stand (world px). */
+const PARAPET = { height: 40, post: 74, apart: 290, first: 60 };
+/** How high the parapet's posts and their crystals reach over the floor's edge. */
+export const SPIRE_PARAPET_RISE = 120;
+/**
+ * The platform's far edge as you see it standing on it (the results,
+ * results/screen/ground.ts): a low wall of the zone's stone with a crystal
+ * on each post. The fight looks down from above and never shows it.
+ */
+export function paintSpireParapet(c: Ctx, t: SpireZoneTheme, floor: number) {
+  const h = spireHeight(floor),
+    { height, post, apart, first } = PARAPET;
+  courses(c, t, 0, -height, W, height);
+  c.fillStyle = mix(t.top[0], t.top[1], 0.4);
+  c.fillRect(0, -height - 9, W, 11);
+  c.fillStyle = tone(t, "rgba(255,248,230,0.45)");
+  c.fillRect(0, -height - 9, W, 2);
+  c.fillStyle = tone(t, "rgba(30,18,6,0.4)");
+  c.fillRect(0, -height + 2, W, 3);
+  // The wall's shade on the floor at its foot.
+  const shade = c.createLinearGradient(0, 0, 0, 16);
+  shade.addColorStop(0, tone(t, "rgba(30,18,6,0.5)"));
+  shade.addColorStop(1, tone(t, "rgba(30,18,6,0)"));
+  c.fillStyle = shade;
+  c.fillRect(0, 0, W, 16);
+  for (let x = first, i = 0; x < W; x += apart, i++)
+    paintBlock(
+      c,
+      t,
+      { x, y: -BLOCK_H - 26, w: post, h: BLOCK_H + 30 },
+      "pylon",
+      7900 + i * 31 + floor,
+      h,
+    );
 }
 /** A block's frame (world): its footprint plus room for crystals and chips. */
 function blockFrame(foot: Rect) {
