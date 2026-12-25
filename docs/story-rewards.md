@@ -50,7 +50,7 @@ Chapters 2 to 7 each give a frame (12 stars, Epic) and a title (Keeper,
 Rare); only chapter 1 gives an entrance. They wait in the data and the
 database (`STORY_FRAMES` in `journey.ts`, `KEEPER_TITLES` in
 `story/keeper-titles.ts`, migration
-`20261224100000_story_chapter_prizes.sql`), and nothing pays them until a
+`20261224220000_story_chapter_prizes.sql`), and nothing pays them until a
 chapter's own file names them:
 
 | Chapter | Frame              | What it is                                                                  | Title             |
