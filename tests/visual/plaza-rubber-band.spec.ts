@@ -257,6 +257,11 @@ test("a walk after the Plaza slept behind Settings is a steady walk", async ({
   // A walk first, so the server has learned the connection.
   await walkRight(page, 400);
   await standOnOpenGround(page);
+  // Not while the move back to the spot is still being eased in: asleep it
+  // stops, and the rest is drawn during the walk that is measured (on slow
+  // frames you slept up to 400 px from the server's copy; main's CI read it
+  // as 1.5 times the walking speed, 25 Dec).
+  await linedUp(page);
   await page.evaluate(() => document.getElementById("home-settings")!.click());
   await expect(page.locator("dialog[open]")).toHaveCount(1);
   await expect(layer).toHaveAttribute("data-frozen", "true", {
