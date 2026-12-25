@@ -7,7 +7,7 @@ import type { Point } from "../v8/cast";
 import { groupSpan } from "../v8/perform";
 
 /** How far round the paw's middle the arm hides the prop, in art units. */
-const HOLD = 9.5;
+const HOLD = 14;
 /** The art's box with room round it for a stand's foot. */
 const ROOM = 'x="-100" y="-100" width="400" height="400"';
 

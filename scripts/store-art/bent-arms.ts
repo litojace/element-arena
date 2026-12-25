@@ -93,11 +93,7 @@ export function pawOf(
 /** Room round that part for its line and what it wears. */
 const EDGE = 4;
 /** That part of an arm: from where it comes round the body's side to the paw. */
-function beforeChest(
-  k: ReturnType<typeof definitions>,
-  art: string,
-  { spine, over }: Bend,
-) {
+function beforeChest(id: string, art: string, { spine, over }: Bend) {
   const part = alongSpine(spine, 13, [over, 1]).map(
     ({ x, y, half }) => [x, y, half + EDGE] as const,
   );
@@ -108,7 +104,9 @@ function beforeChest(
     tip.y + tip.dy * (tip.half + EDGE),
     tip.half + EDGE,
   ] as const;
-  return k.cut(art, ribbon([...part, past]));
+  // A mask, not a clip: a clip cuts stroke by stroke, and the fur shows
+  // through the arm's line where the cut crosses it.
+  return `<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><path d="${ribbon([...part, past])}" fill="#fff" stroke="none"/></mask><g mask="url(#${id})">${art}</g>`;
 }
 
 /** What an arm wears at its wrist: one group placed there, drawn last (Cindrake's bracer). */
@@ -182,7 +180,8 @@ function bent(
         // From behind, the body hides what is before the chest.
         if (view === "down")
           drawn.body =
-            (drawn.body ?? layers.body ?? "") + beforeChest(k, art, bend);
+            (drawn.body ?? layers.body ?? "") +
+            beforeChest(`before-${layer}`, art, bend);
       }
       return {
         layers: { ...layers, ...drawn },
