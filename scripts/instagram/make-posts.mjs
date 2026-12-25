@@ -583,7 +583,7 @@ li.ult b { color: var(--el); } li.ult span { color: #fff; }`;
         // 23 Dec: Pyranda's ear covered the label); heroClearOfLabels()
         // fails the bake if any of its pixels still meet one.
         `.hero { inset: auto; right: 10px; top: ${LAUNCH ? 500 : 330}px; width: ${LAUNCH ? 520 : 600}px; height: ${LAUNCH ? 520 : 600}px; }`
-      : `.hero { inset: auto; right: 10px; top: ${LAUNCH ? 226 : 150}px; width: ${LAUNCH ? 510 : 560}px; height: ${LAUNCH ? 510 : 560}px; }`;
+      : `.hero { inset: auto; right: 24px; top: ${LAUNCH ? 226 : 150}px; width: ${LAUNCH ? 480 : 560}px; height: ${LAUNCH ? 480 : 560}px; }`;
   return (
     back +
     flow(size, head, ``, `<ul>${moves}</ul>`, css + hero) +
@@ -1297,11 +1297,11 @@ const LABEL_GAP = 16;
  * A champion's drawing, glow included, never meets a label: the page drawn
  * with the drawing alone on nothing, and every painted pixel (alpha over 8)
  * looked for inside each label's box (the eyebrow chip, the name plate with
- * its shadow, each tag), grown by LABEL_GAP. Throws naming what it meets.
+ * its shadow, each tag, each move row), grown by LABEL_GAP. Throws naming what it meets.
  */
 async function heroClearOfLabels(page, name) {
   if (!(await page.$(".hero"))) return;
-  const boxes = await page.$$eval(".chip, .plate, .tag", (els) =>
+  const boxes = await page.$$eval(".chip, .plate, .tag, li", (els) =>
     els.map((el) => {
       const r = el.getBoundingClientRect();
       return { what: el.className, x0: r.left, y0: r.top, x1: r.right, y1: r.bottom };
