@@ -13,6 +13,7 @@ import {
   skipTour,
 } from "../../tests/visual/helpers";
 import { ISLAND, setInsets, type Insets } from "../../tests/visual/ui-measure";
+import type { ArenaId } from "../../packages/shared/src/index";
 import { FOUR_PRIZES } from "../../tests/visual/story-four-prizes";
 import { STORY_FRAME } from "../../packages/shared/src/journey";
 import {
@@ -392,6 +393,8 @@ export interface Look {
   lang: "en" | "vi" | "es";
   /** The victory scene you own (skins/signature.ts), played on a win. */
   victory?: string;
+  /** The match's court, when not the harness's own. */
+  court?: ArenaId;
 }
 /** An iPhone with the Dynamic Island, SIZE wide. */
 export const PHONE: Look = { inset: ISLAND, lang: "en" };
@@ -470,6 +473,11 @@ export async function playOut(page: Page, end: End, look: Look = PHONE) {
     if (end.watched) await watchRoom(page);
     else await createRoom(page);
   }
+  if (look.court)
+    await page.evaluate(
+      (court) => ((window as any).__snap.arena = court),
+      look.court,
+    );
   await pushUntilBattle(page);
   if (room.kind === "keeper") await holdKeeper(page, room.stage);
   await setInsets(page, look.inset);

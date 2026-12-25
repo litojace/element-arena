@@ -15,7 +15,7 @@ import { goneAtTheEnd } from "../../apps/client/src/results/end/left-early";
 import { foremost } from "../../apps/client/src/results/end/status";
 import type { EndView } from "../../apps/client/src/results/end/view";
 import { setLocale } from "../../apps/client/src/i18n";
-import { LOCALES } from "../../apps/client/src/i18n/all";
+import { LOCALES, MESSAGES } from "../../apps/client/src/i18n/all";
 import type { Snapshot } from "../../packages/shared/src/index";
 import type { PartyWinAward } from "../../packages/shared/src/party-wins";
 import { payoutOf, stageRef } from "../../packages/shared/src/story/rewards";
@@ -327,6 +327,17 @@ describe("a win with friends (docs/party-wins.md)", () => {
     expect(alone.note?.text.length).toBeGreaterThan(5);
     expect(v.details.lines).toContain(alone.note!.text);
   });
+});
+
+// The screen puts the sign before the words (words-markup.ts, SIGN): a raid's
+// own tick made two.
+it.each(LOCALES)("says a save's sign once ($id)", ({ id: lang }) => {
+  const twice = Object.entries(MESSAGES[lang]).filter(
+    ([key, text]) =>
+      /^(raid\.result|spire\.end|story\.result|results)\./.test(key) &&
+      /^[✓!]\s/.test(text),
+  );
+  expect(twice).toEqual([]);
 });
 
 describe("a story stage", () => {

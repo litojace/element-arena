@@ -12,8 +12,8 @@ export const beatenMove: Move = (s) => {
   s.p.head.rotation = -0.07 * down;
   s.p.ears.y += 3 * down;
   // The chin lies over what is round the neck (frontPartOrder) and presses it
-  // down, still in sight.
-  s.p.scarf.y += 5.5 * down;
+  // down, still in sight. A belt stays up, clear of the feet.
+  if (s.scarfAtNeck) s.p.scarf.y += 5.5 * down;
   s.p.armL.rotation = -0.12 * down;
   s.p.armR.rotation = 0.12 * down;
   s.p.tail.rotation = 0.35 * down;

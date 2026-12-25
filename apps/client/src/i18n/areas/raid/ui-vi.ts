@@ -604,24 +604,24 @@ const lines: Lines<typeof raidUi> = {
   "raid.result.waiting": "Đang chờ…",
   "raid.result.waitingLabel": "Đang chờ đồng đội",
   "raid.result.again": "Đánh lại",
-  "raid.result.saved": "✓ Đã lưu phần thưởng vào tài khoản.",
+  "raid.result.saved": "Đã lưu phần thưởng vào tài khoản.",
   "raid.result.unsaved":
     "Không lưu được lượt hạ này. Tiến độ phần thưởng chưa được cập nhật.",
   "raid.result.saving": "Đang lưu phần thưởng…",
   "raid.result.savedStats.grumblecrag":
-    "✓ Đã lưu tiến độ: số cột và lượt hồi sinh được tính cho danh hiệu.",
+    "Đã lưu tiến độ: số cột và lượt hồi sinh được tính cho danh hiệu.",
   "raid.result.savedStats.tidewyrm":
-    "✓ Đã lưu tiến độ: số lần mắc cạn và lượt hồi sinh được tính cho danh hiệu.",
+    "Đã lưu tiến độ: số lần mắc cạn và lượt hồi sinh được tính cho danh hiệu.",
   "raid.result.savedStats.gloomshade":
-    "✓ Đã lưu tiến độ: số đèn thắp lại và lượt hồi sinh được tính cho danh hiệu.",
+    "Đã lưu tiến độ: số đèn thắp lại và lượt hồi sinh được tính cho danh hiệu.",
   "raid.result.savedStats.storm-twins":
-    "✓ Đã lưu tiến độ: số cặp phân cực và lượt hồi sinh được tính cho danh hiệu.",
+    "Đã lưu tiến độ: số cặp phân cực và lượt hồi sinh được tính cho danh hiệu.",
   "raid.result.savedStats.emberwing":
-    "✓ Đã lưu tiến độ: số lư đã thắp và lượt hồi sinh được tính cho danh hiệu.",
+    "Đã lưu tiến độ: số lư đã thắp và lượt hồi sinh được tính cho danh hiệu.",
   "raid.result.savedStats.prismatail":
-    "✓ Đã lưu tiến độ: số lần chuyền sáng và lượt hồi sinh được tính cho danh hiệu.",
+    "Đã lưu tiến độ: số lần chuyền sáng và lượt hồi sinh được tính cho danh hiệu.",
   "raid.result.savedStats.somnara":
-    "✓ Đã lưu tiến độ: số rune đúng và lượt hồi sinh được tính cho danh hiệu.",
+    "Đã lưu tiến độ: số rune đúng và lượt hồi sinh được tính cho danh hiệu.",
   "raid.result.clearTime": "Thời gian hạ",
   "raid.result.survived": "Thời gian trụ",
   "raid.result.revives": "Hồi sinh",

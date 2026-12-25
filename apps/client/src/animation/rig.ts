@@ -31,6 +31,7 @@ import {
 } from "./champion-moves";
 import { plainWave } from "./plain-wave";
 import { clothTucked, rising, seatPose, sinking } from "./champion-sits";
+import { scarfAtNeck } from "./rig-bounds";
 import { seatedKey } from "./seat-cloth";
 import {
   AnimationController,
@@ -1134,6 +1135,7 @@ export class FighterRig {
           ears,
           scarf,
         },
+        scarfAtNeck: scarfAtNeck(this.character + this.suffix),
         move: (dx, dy) => {
           offsetX += dx;
           offsetY += Math.min(0, dy) * aloft + Math.max(0, dy);

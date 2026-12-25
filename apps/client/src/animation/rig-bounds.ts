@@ -85,6 +85,19 @@ export function widestBox(id: string, dir: Facing, part: Part): Box | null {
   return out;
 }
 
+/** Art units: what is worn at the neck starts above this, a belt below. */
+const CHEST = 138;
+/**
+ * Whether a look's scarf part is round its neck (a scarf, a ruff, a collar),
+ * from the front: Tidefin's and Wombolder's own is a belt.
+ */
+export function scarfAtNeck(lookKey: string): boolean {
+  const worn =
+    measuredBox(lookKey, "down", "scarf") ??
+    widestBox(ownLook(lookKey), "down", "scarf");
+  return !!worn && worn[1] < CHEST;
+}
+
 /**
  * Where any look's parts reach in the given views (art units): every
  * measured box of every look, joined. A frame that shows whole fighters

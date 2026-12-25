@@ -3,7 +3,12 @@
 // Nov 2026: it hid the title and the rewards), and a toast stands over the
 // court. The words are fitted again whenever their room changes.
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { ENDS, NO_INSET, playOut } from "../../scripts/results-2-0/ends";
+import {
+  ENDS,
+  NO_INSET,
+  playOut,
+  settled,
+} from "../../scripts/results-2-0/ends";
 import { snap } from "./helpers";
 import { ISLAND } from "./ui-measure";
 
@@ -37,6 +42,7 @@ async function ended(
     },
   );
   await expect(page.locator(".rx-foot button").first()).toBeVisible();
+  await settled(page);
   return page;
 }
 /** Each of the words' pieces and the buttons, and what it says. */

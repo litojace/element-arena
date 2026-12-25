@@ -5,7 +5,11 @@ import { moodFor } from "../../apps/client/src/animation/expression";
 import {
   beatenAssets,
   rigAssets,
+  skinSuffix,
 } from "../../apps/client/src/animation/assets";
+import { beatenMove } from "../../apps/client/src/animation/beaten-move";
+import type { MoveStage } from "../../apps/client/src/animation/champion-moves";
+import { scarfAtNeck } from "../../apps/client/src/animation/rig-bounds";
 import { drawEpicSignature } from "../../apps/client/src/skins/epic-signature-fx";
 import type { FxContext } from "../../apps/client/src/skins/skin-fx";
 import { posedRig } from "../helpers/rig-scene";
@@ -75,6 +79,32 @@ describe("a beaten champion's face", () => {
       rig.controller.trigger("beaten", 32, Infinity);
       rig.render(pose, 0, 0, 48, 1, false);
       expect(scarfOver()).toBe(false);
+    },
+  );
+  // Tidefin and Wombolder wear a belt as their scarf part: pressed down as a
+  // scarf is, it hid their feet.
+  it.each([
+    ["tidefin", null, false],
+    ["wombolder", null, false],
+    ["tidefin", { skin: "tidefin-moontide", stage: 1 }, true],
+    ["voltkit", null, true],
+    ["sunbara", null, true],
+  ] as const)(
+    "%s in %o presses down a scarf, never a belt",
+    (id, look, pressed) => {
+      const image = () => ({ y: 0, rotation: 0 }),
+        parts: Record<string, { y: number; rotation: number }> = {};
+      beatenMove({
+        t: 1,
+        p: new Proxy(parts, {
+          get: (all, name: string) => (all[name] ??= image()),
+        }),
+        scarfAtNeck: scarfAtNeck(id + skinSuffix(id, look)),
+        sway: () => 0,
+        squash() {},
+        move() {},
+      } as unknown as MoveStage);
+      expect((parts.scarf?.y ?? 0) > 0).toBe(pressed);
     },
   );
   it("draws Low's still the same way", () => {

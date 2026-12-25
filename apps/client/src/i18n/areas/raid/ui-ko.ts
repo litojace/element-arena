@@ -587,24 +587,24 @@ const lines: Lines<typeof raidUi> = {
   "raid.result.waiting": "기다리는 중…",
   "raid.result.waitingLabel": "팀원 기다리는 중",
   "raid.result.again": "다시 하기",
-  "raid.result.saved": "✓ 보상이 계정에 저장됐어요.",
+  "raid.result.saved": "보상이 계정에 저장됐어요.",
   "raid.result.unsaved":
     "이번 클리어는 저장하지 못했어요. 보상 진행도가 업데이트되지 않았어요.",
   "raid.result.saving": "보상 저장 중…",
   "raid.result.savedStats.grumblecrag":
-    "✓ 진행도 저장: 기둥과 부활 횟수가 칭호에 집계돼요.",
+    "진행도 저장: 기둥과 부활 횟수가 칭호에 집계돼요.",
   "raid.result.savedStats.tidewyrm":
-    "✓ 진행도 저장: 좌초와 부활 횟수가 칭호에 집계돼요.",
+    "진행도 저장: 좌초와 부활 횟수가 칭호에 집계돼요.",
   "raid.result.savedStats.gloomshade":
-    "✓ 진행도 저장: 재점화와 부활 횟수가 칭호에 집계돼요.",
+    "진행도 저장: 재점화와 부활 횟수가 칭호에 집계돼요.",
   "raid.result.savedStats.storm-twins":
-    "✓ 진행도 저장: 극성 페어와 부활 횟수가 칭호에 집계돼요.",
+    "진행도 저장: 극성 페어와 부활 횟수가 칭호에 집계돼요.",
   "raid.result.savedStats.emberwing":
-    "✓ 진행도 저장: 화로 점화와 부활 횟수가 칭호에 집계돼요.",
+    "진행도 저장: 화로 점화와 부활 횟수가 칭호에 집계돼요.",
   "raid.result.savedStats.prismatail":
-    "✓ 진행도 저장: 빛 릴레이와 부활 횟수가 칭호에 집계돼요.",
+    "진행도 저장: 빛 릴레이와 부활 횟수가 칭호에 집계돼요.",
   "raid.result.savedStats.somnara":
-    "✓ 진행도 저장: 정답 룬과 부활 횟수가 칭호에 집계돼요.",
+    "진행도 저장: 정답 룬과 부활 횟수가 칭호에 집계돼요.",
   "raid.result.clearTime": "클리어 시간",
   "raid.result.survived": "생존 시간",
   "raid.result.revives": "부활",
