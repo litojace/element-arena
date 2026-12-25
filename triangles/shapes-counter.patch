@@ -1,0 +1,182 @@
+--- a/scripts/perf/battle-pace/shapes.spec.ts
++++ b/scripts/perf/battle-pace/shapes.spec.ts
+@@ -4,9 +4,12 @@
+  * call, its triangles put down to the code that made the call.
+  *
+  * Counted where the vertices are written, so still drawings and long strips
+- * in a layer's list count in full. Pictures (Image) are not shapes: not here.
++ * in a layer's list count in full, a picture sheet's too: both go on the list
++ * without a call of Graphics (graphics-list/), and are followed there.
++ * What isn't a layer of shapes (Image, Text) is one number, `pictures`.
+  */
+ import { test } from "@playwright/test";
++import { COMMAND } from "../../../apps/client/src/graphics-list/commands";
+ import { openHub, skipTour } from "../../../tests/visual/helpers";
+ import {
+   replayPage,
+@@ -24,27 +27,33 @@
+   await openHub(page);
+   await startFight(page, FIGHT);
+   await settleFight(page);
+-  await page.evaluate(installCounter);
++  await page.evaluate(installCounter, { ...COMMAND } as Record<string, number>);
+   const rows: Record<string, number>[] = [],
++    shapes: Record<string, [number, number, number]>[] = [],
++    pictures: number[] = [],
+     ticks = EVERY / 2;
+   for (let i = 0; i < (PLAY_SECONDS * 60) / EVERY; i++) {
+     await stepFight(page, ticks - 1);
+     // Reading a stack at each call is slow: only for the frame that counts.
+     await page.evaluate(() => void ((window as any).__noteCalls = true));
+     await stepFight(page, 1);
+-    rows.push(await page.evaluate(() => (window as any).__shapes()));
++    const frame = await page.evaluate(() => (window as any).__shapes());
++    rows.push(frame.by);
++    shapes.push(frame.shapes);
++    pictures.push(frame.pictures);
+   }
+-  record({ heroes: FIGHT.heroes, rows });
++  record({ heroes: FIGHT.heroes, rows, shapes, pictures });
+ });
+ 
+-function installCounter() {
++/** `command`: the numbers a layer's list of commands is written in. */
++function installCounter(command: Record<string, number>) {
+   /** The calls that end a shape. */
+   const CALLS =
+       /^(fill|stroke)(?!.*Style)[A-Z]|^line(Between|Fx)$|^(band|strip|still|draw)[A-Z]?/,
+     /** Drawing helpers under the code that asked. */
+     HELPERS =
+       /fx-engine|battle-curves|graphics-render|graphics-list|node_modules|phaser|__call|<anonymous>/,
+-    CALLERS = 5;
++    CALLERS = 14;
+   const w = window as any,
+     game = w.__battle,
+     r = game.renderer,
+@@ -76,6 +85,40 @@
+       .join(" < ")}`;
+   };
+   let depth = 0;
++  /** Everything on `layer`'s list so far, but what is noted, is one shape. */
++  const note = (layer: any, kind: string) =>
++    (layer.__calls ??= []).push([layer.commandBuffer.length, caller(), kind]);
++  /** Notes what goes on a layer's list without a call of Graphics: strips
++   * (FILL_BAND: how many stations, then four numbers each) and stills. */
++  const followList = (layer: any) => {
++    const list = layer.commandBuffer,
++      { push, splice } = list;
++    if (Object.hasOwn(list, "push")) return;
++    let owed = 0;
++    list.push = function (...numbers: number[]) {
++      const length = push.apply(this, numbers);
++      if (depth || !w.__noteCalls) return length;
++      const [first, stations] = numbers;
++      if (owed) {
++        owed -= numbers.length;
++        if (!owed) note(layer, "strip");
++      } else if (first === command.STILL && numbers.length === 8)
++        note(layer, "still");
++      else if (
++        first === command.FILL_BAND &&
++        (numbers.length === 2 || numbers.length === 2 + 4 * stations!)
++      ) {
++        owed = 2 + 4 * stations! - numbers.length;
++        if (!owed) note(layer, "strip");
++      }
++      return length;
++    };
++    // A still drawing, drawn once, is taken off the list to be kept.
++    list.splice = function (from: number, ...rest: number[]) {
++      layer.__calls = layer.__calls?.filter(([end]: [number]) => end <= from);
++      return splice.call(this, from, ...rest);
++    };
++  };
+   const names = Object.getOwnPropertyNames(proto).filter(
+     (n) => CALLS.test(n) && typeof proto[n] === "function",
+   );
+@@ -86,15 +129,16 @@
+       try {
+         return call.apply(this, args);
+       } finally {
+-        if (--depth === 0 && w.__noteCalls)
+-          (this.__calls ??= []).push([this.commandBuffer.length, caller()]);
++        if (--depth === 0 && w.__noteCalls) note(this, name);
+       }
+     };
+   }
+   const clear = proto.clear;
+   proto.clear = function (...args: unknown[]) {
+     this.__calls = [];
+-    return clear.apply(this, args);
++    const cleared = clear.apply(this, args);
++    followList(this);
++    return cleared;
+   };
+ 
+   const pipelines = r.pipelines.pipelines.entries,
+@@ -112,34 +156,57 @@
+   const triangles = () =>
+     pipes.reduce((sum, pipe) => sum + pipe.vertexCount, sent) / 3;
+ 
+-  /** Triangles by caller, in the frame as it stands. */
++  /** The frame as it stands: triangles by caller; by caller and kind of shape
++   * how many, their triangles and the most in one; and the pictures'. */
+   w.__shapes = () => {
+     w.__noteCalls = false;
+     const by: Record<string, number> = {},
++      shapes: Record<string, [number, number, number]> = {},
++      start = triangles(),
+       render = proto.renderWebGL;
++    let painted = 0;
+     proto.renderWebGL = function (...args: unknown[]) {
+-      const list = this.commandBuffer;
++      const list = this.commandBuffer,
++        numbers = [...list],
++        started = triangles();
+       let before = 0;
+       // Always from the start: styles and transforms carry on.
+-      const upTo = (end: number, by_: string) => {
+-        this.commandBuffer = list.slice(0, end);
++      const upTo = (end: number, by_: string, kind: string) => {
++        this.commandBuffer = numbers.slice(0, end);
+         const from = triangles();
+         render.apply(this, args);
+         const n = triangles() - from;
+         by[by_] = (by[by_] ?? 0) + n - before;
++        const of = (shapes[`${by_}|${kind}`] ??= [0, 0, 0]);
++        of[0]++;
++        of[1] += n - before;
++        of[2] = Math.max(of[2], n - before);
+         before = n;
+       };
+-      for (const [end, who] of this.__calls ?? []) upTo(end, who);
+-      upTo(list.length, "not known");
++      for (const [end, who, kind] of this.__calls ?? []) upTo(end, who, kind);
++      upTo(numbers.length, "not known", "");
+       this.commandBuffer = list;
++      painted += triangles() - started;
+     };
+-    try {
++    const paint = () => {
+       r.preRender();
+       game.scene.render(r);
+       r.postRender();
++    };
++    try {
++      paint();
+     } finally {
+       proto.renderWebGL = render;
+     }
+-    return by;
++    const pictures = triangles() - start - painted,
++      put = Object.values(by).reduce((sum, n) => sum + n, pictures),
++      from = triangles();
++    paint();
++    const whole = triangles() - from;
++    if (Math.abs(put - whole) > 0.01)
++      throw new Error(
++        `shapes: ${put} triangles put down to code, ${whole} in the frame`,
++      );
++    return { by, shapes, pictures };
+   };
+ }

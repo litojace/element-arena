@@ -1,0 +1,64 @@
+
+== main: 6826 a frame, both squads' mean
+{'fillEllipse': 2393, 'strokePath': 1657, 'strokeEllipse': 1311, 'strokePoints': 798, 'lineBetween': 394, 'fillPoints': 172, 'fillTriangle': 88, 'fillPath': 11, '': 0}
+ tri/frame  Moss  Volt  shapes/frame  tri each  most in one
+    1616   1616   1616      16.0       101      134  strokePath     strokeGroundRing@skins/fx-ground.ts:21
+    1556   1009   2103     146.8        11       22  fillEllipse    engine:drawParticles
+     495      0    990      17.5        28       30  fillEllipse    engine:drawDecals
+     300     24    576       5.2        58       64  strokeEllipse  engine:drawDecals
+     282    148    415     140.8         2        2  lineBetween    engine:drawDecals
+     256    256    256       4.0        64       64  strokeEllipse  ArenaScene.update@battle/arena-scene.ts:2203
+     133      0    267       1.4        97      126  strokeEllipse  @skill-fx-water.ts:76
+      96     96     96       0.6       161      190  strokePoints   drawArenaLive@battle/scene-draw.ts:174
+      79      0    159       3.0        27       30  strokePoints   @skill-fx-electric.ts:314
+      71      0    143       1.1        65      126  strokePoints   Module.drawRodLine@skill-fx-electric.ts:224
+      71     70     71       2.1        33       40  strokePoints   FighterRig.drawEffects@animation/rig.ts:1517
+      69     74     64      69.2         1        1  fillTriangle   sparkle@skins/skin-fx.ts:74
+      68    135      0       0.8        85      126  strokeEllipse  @skill-fx-nature.ts:134
+      63      0    126       0.7        97      126  strokeEllipse  @skill-fx-water.ts:148
+      58     58     58       0.6        96       96  strokePoints   drawArenaLive@battle/scene-draw.ts:179
+      55     70     41       0.8        70       78  strokePoints   drawComboMark@battle/scene-draw.ts:186
+      46     13     79      23.0         2        2  lineBetween    engine:drawParticles
+      38      0     76       0.4       108      126  strokeEllipse  sunfirePillar@skill-fx-fire.ts:388
+      37      0     75       0.7        52       54  strokePoints   @skill-fx-fire.ts:93
+      37      0     75       0.7        52       54  strokePoints   @skill-fx-fire.ts:94
+      37     74      0       0.6        62       64  strokeEllipse  slothTime@skill-fx-nature.ts:463
+      36     43     28       2.5        14       14  fillEllipse    ArenaScene.update@battle/arena-scene.ts:2534
+
+== 2.0: 8832 a frame, both squads' mean
+{'fillEllipse': 1801, 'strip': 1694, 'strokePath': 1673, 'strokePoints': 1457, 'still': 941, 'strokeEllipse': 564, 'fillPoints': 414, 'lineBetween': 171, 'fillTriangle': 110, 'fillPath': 7, '': 0}
+ tri/frame  Moss  Volt  shapes/frame  tri each  most in one
+    1616   1616   1616      16.0       101      134  strokePath     strokeGroundRing@skins/fx-ground.ts:21
+     358    358    358       5.1        70      114  still          mothWings@ultimate-fx/moth-wings.ts:125
+     281    288    274       5.7        49       80  strip          drawRim@ultimate-fx/moth-wings.ts:56
+     240      0    479      17.1        14       14  strip          fillTongue@ultimate-fx/flames.ts:36
+     224      0    448       1.9       118      118  still          drawBurn@ultimate-fx/burnt-path.ts:91
+     211    213    208       4.0        53       64  strokeEllipse  ArenaScene.update@battle/arena-scene.ts:2246
+     210      0    421       4.6        46       46  strokePoints   drop@skill-fx/tidefin/splat.ts:23
+     180    360      0       6.6        27       30  strip          broadLeaf@ultimate-fx/broad-leaf.ts:30
+     168    337      0      26.9         6        7  fillEllipse    clump@skill-fx/mossloth/moss.ts:29
+     166      0    332       9.0        18       23  fillEllipse    disc@ultimate-fx/thundercloud.ts:48
+     161    322      0      26.9         6        6  fillEllipse    clump@skill-fx/mossloth/moss.ts:31
+     136    118    153       1.4        96      112  strokeEllipse  floorEdge@ultimate-fx/floor-edge.ts:6
+     136    118    153       1.4        96      112  strokeEllipse  floorEdge@ultimate-fx/floor-edge.ts:7
+     115     60    169      17.8         6        9  fillEllipse    engine:drawParticles
+     114    114    114       0.8       142      158  strokePoints   wingVeins@ultimate-fx/moth-wings.ts:77
+     112    171     53       8.3        13       38  fillEllipse    footShade@ultimate-fx/solids.ts:49
+     107    110    103      17.1         6       16  fillEllipse    mothWings@ultimate-fx/moth-wings.ts:155
+      96     96     96       0.6       161      190  strokePoints   drawArenaLive@battle/scene-draw.ts:196
+      96    192      0       2.8        34       34  strokePoints   plate@skill-fx/pangrove/plate.ts:30
+      96    192      0       5.7        17       34  strokePoints   roughStone@fx-bits/stone.ts:21
+      94    188      0      13.5         7        8  strip          leaf@ultimate-fx/solids.ts:94
+      89      0    177       0.3       308      418  still          putBurn@ultimate-fx/thunderstorm.ts:152
+      87      0    175       7.3        12       12  fillEllipse    foot@ultimate-fx/riptide-wave.ts:171
+      86      0    172       0.6       144      522  strokePoints   waterRope@fx-bits/water.ts:38
+      82      0    163       5.1        16       16  strip          foamLace@ultimate-fx/foam-lace.ts:32
+      78      0    157       7.8        10       10  strip          fang@skill-fx/cindrake/cinder-snap.ts:42
+      72     70     75      72.2         1        1  fillTriangle   sparkle@skins/skin-fx.ts:74
+      71    143      0       0.6       112      112  strip          band@skill-fx/mossloth/sloth-time.ts:25
+      64      0    128       2.9        22       22  strokePoints   cutBolt@skill-fx/voltkit/bolt.ts:15
+      63      0    127       1.8        35      130  strip          along@fx-bits/water.ts:37
+      63      0    125       7.8         8        8  strip          jaw@skill-fx/cindrake/cinder-snap.ts:78
+      62    125      0       0.5       128      128  strokeEllipse  floorRing@ultimate-fx/solids.ts:53
+      60      0    120       7.5         8        8  fillEllipse    surge@ultimate-fx/riptide-wave.ts:84
+      58     57     59       4.1        14       14  strokePoints   @skill-fx/lumoth/glint.ts:91

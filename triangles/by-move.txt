@@ -1,0 +1,116 @@
+
+== Mossloth main: shapes 5132, pictures 348; moves 1254; peak frame 7140
+    1616 most   1616  OTHER strokeGroundRing@skins/fx-ground.ts < FighterRig.drawUltReady@animation/rig.ts
+    1057 most   1985  engine:drawParticles < end
+     334 most    645  OTHER ArenaScene.update@battle/arena-scene.ts < game.step@frame-cap.ts
+     295 most    901  MOVE @skill-fx-nature.ts
+     182 most    664  OTHER drawArenaLive@battle/scene-draw.ts < ArenaScene.update@battle/arena-scene.ts
+     172 most    274  engine:drawDecals < end
+     169 most    432  MOVE slothTime@skill-fx-nature.ts
+     111 most    444  MOVE garden@skill-fx-revolution.ts
+     107 most    402  MOVE Module.drawLeafStorm@skill-fx-nature.ts
+      91 most    228  MOVE sweep@skill-fx-earth.ts
+      91 most    182  OTHER drawComboMark@battle/scene-draw.ts < ArenaScene.update@battle/arena-scene.ts
+      90 most    358  MOVE flare@skill-fx-revolution.ts
+      89 most    336  MOVE @skill-fx-earth.ts
+      79 most    138  OTHER drawElementGlyph@element-effects.ts < FighterRig.drawEffects@animation/rig.ts
+      74 most    100  OTHER sparkle@skins/skin-fx.ts < drawAnyParticle@skins/skin-fx.ts
+      71 most    128  OTHER FighterRig.drawEffects@animation/rig.ts < FighterRig.render@animation/rig.ts
+      70 most     70  OTHER drawMossCount@battle/passive-marks.ts < ArenaScene.update@battle/arena-scene.ts
+      69 most    406  MOVE @skill-fx-light.ts
+      58 most    390  OTHER tuft@battle/moss-ring.ts < MossRing.draw@battle/moss-ring.ts
+      58 most    198  MOVE twinkle@skill-fx-light.ts
+      52 most    134  MOVE seedSpit@skill-fx-nature.ts
+      42 most    340  MOVE rootCoil@skill-fx-nature.ts
+      29 most     30  OTHER drawPlates@battle/passive-marks.ts < ArenaScene.update@battle/arena-scene.ts
+      21 most     88  MOVE glint@skill-fx-light.ts
+      21 most    179  OTHER FighterRig.drawMound@animation/rig.ts < FighterRig.render@animation/rig.ts
+      19 most    252  MOVE @skill-fx-revolution.ts
+
+== Mossloth main2: shapes 5161, pictures 348; moves 1269; peak frame 7309
+
+== Mossloth 2.0: shapes 8090, pictures 329; moves 5693; peak frame 12316
+    1616 most   1616  OTHER strokeGroundRing@skins/fx-ground.ts < FighterRig.drawUltReady@animation/rig.ts
+    1028 most   4120  MOVE ultimate-fx/radiant-flare.ts
+     878 most   1636  MOVE skill-fx/mossloth/seed-spit.ts
+     698 most   1548  MOVE ultimate-fx/leaf-storm.ts
+     502 most   1988  MOVE ultimate-fx/overgrowth.ts
+     448 most   1055  MOVE skill-fx/mossloth/sloth-time.ts
+     389 most    680  MOVE skill-fx/terradon/boulder-swipe.ts
+     283 most   1634  MOVE skill-fx/lumoth/kindle.ts
+     244 most    381  OTHER ArenaScene.update@battle/arena-scene.ts < game.step@frame-cap.ts
+     192 most    514  MOVE ultimate-fx/mountain-wake.ts
+     176 most    644  OTHER drawArenaLive@battle/scene-draw.ts < ArenaScene.update@battle/arena-scene.ts
+     170 most   1033  MOVE skill-fx/terradon/shell-up.ts
+     166 most   3315  MOVE skill-fx/lumoth/wing-dust.ts
+     162 most    380  MOVE skill-fx/lumoth/glint.ts
+     151 most    423  MOVE skill-fx/pangrove/scale-swipe.ts
+     149 most   1308  MOVE skill-fx/pangrove/scale-shrapnel.ts
+     114 most   1541  MOVE skill-fx/lumoth/eyespot-flash.ts
+      84 most    168  OTHER drawComboMark@battle/scene-draw.ts < ArenaScene.update@battle/arena-scene.ts
+      79 most    739  MOVE skill-fx/pangrove/tunnel.ts
+      70 most   1089  MOVE skill-fx/chips-hit.ts
+      70 most     88  OTHER sparkle@skins/skin-fx.ts < drawAnyParticle@skins/skin-fx.ts
+      65 most    253  engine:drawParticles < end
+      58 most    390  OTHER tuft@battle/moss-ring.ts < MossRing.draw@battle/moss-ring.ts
+      52 most    696  MOVE skill-fx/mossloth/seedling.ts
+      44 most    398  MOVE skill-fx/terradon/shell-ricochet.ts
+      42 most    384  MOVE skill-fx/mossloth/sheds.ts
+
+== Voltkit main: shapes 8520, pictures 506; moves 1934; peak frame 10903
+    2184 most   4026  engine:drawParticles < end
+    1982 most   2628  engine:drawDecals < end
+    1616 most   1616  OTHER strokeGroundRing@skins/fx-ground.ts < FighterRig.drawUltReady@animation/rig.ts
+     410 most   1066  MOVE @skill-fx-water.ts
+     302 most    406  OTHER ArenaScene.update@battle/arena-scene.ts < game.step@frame-cap.ts
+     241 most    733  MOVE @skill-fx-fire.ts
+     186 most    636  MOVE @skill-fx-electric.ts
+     182 most    664  OTHER drawArenaLive@battle/scene-draw.ts < ArenaScene.update@battle/arena-scene.ts
+     146 most    996  MOVE Module.drawRodLine@skill-fx-electric.ts
+     109 most    322  MOVE tideNeedle@skill-fx-water.ts
+      95 most    332  MOVE riptideWave@skill-fx-revolution.ts
+      94 most   1268  MOVE stormBolt@skill-fx-revolution.ts
+      90 most    358  MOVE flare@skill-fx-revolution.ts
+      84 most    340  MOVE sunfirePillar@skill-fx-fire.ts
+      79 most   1264  MOVE @skill-fx-revolution.ts
+      77 most    166  OTHER drawAnyParticle@skins/skin-fx.ts < FighterRig.drawEffects@animation/rig.ts
+      72 most    129  OTHER FighterRig.drawEffects@animation/rig.ts < FighterRig.render@animation/rig.ts
+      69 most    406  MOVE @skill-fx-light.ts
+      68 most    192  MOVE sunfire@skill-fx-ultimates.ts
+      64 most     88  OTHER sparkle@skins/skin-fx.ts < drawAnyParticle@skins/skin-fx.ts
+      62 most    360  MOVE lightningRod@skill-fx-electric.ts
+      62 most    198  MOVE twinkle@skill-fx-light.ts
+      53 most     99  OTHER drawComboMark@battle/scene-draw.ts < ArenaScene.update@battle/arena-scene.ts
+      48 most     88  OTHER drawElementGlyph@element-effects.ts < FighterRig.drawEffects@animation/rig.ts
+      44 most    148  MOVE spark-dart@skill-fx-electric.ts
+      29 most    144  MOVE Module.drawSiphon@skill-fx-water.ts
+
+== Voltkit main2: shapes 8486, pictures 507; moves 1939; peak frame 10666
+
+== Voltkit 2.0: shapes 9575, pictures 446; moves 7196; peak frame 14525
+    1616 most   1616  OTHER strokeGroundRing@skins/fx-ground.ts < FighterRig.drawUltReady@animation/rig.ts
+    1181 most   4126  MOVE ultimate-fx/sunfire-pillar.ts
+    1028 most   4120  MOVE ultimate-fx/radiant-flare.ts
+    1002 most   4892  MOVE ultimate-fx/riptide-wave.ts
+     752 most   3381  MOVE ultimate-fx/thunderstorm.ts
+     602 most   1271  MOVE skill-fx/tidefin/splat.ts
+     553 most   1165  MOVE skill-fx/cindrake/cinder-snap.ts
+     283 most   1634  MOVE skill-fx/lumoth/kindle.ts
+     223 most    255  OTHER ArenaScene.update@battle/arena-scene.ts < game.step@frame-cap.ts
+     217 most    614  MOVE skill-fx/tidefin/tide-needle.ts
+     191 most   1204  MOVE skill-fx/index.ts
+     177 most    442  engine:drawParticles < end
+     176 most    644  OTHER drawArenaLive@battle/scene-draw.ts < ArenaScene.update@battle/arena-scene.ts
+     152 most   2098  MOVE ultimate-fx/held.ts
+     147 most    280  MOVE skill-fx/voltkit/spark-dart.ts
+     136 most   1295  MOVE skill-fx/cindrake/magma-leap.ts
+     135 most    297  MOVE skill-fx/lumoth/glint.ts
+     117 most    677  MOVE skill-fx/voltkit/rod-line.ts
+     116 most   3009  MOVE skill-fx/lumoth/wing-dust.ts
+     116 most   1590  MOVE skill-fx/lumoth/eyespot-flash.ts
+      89 most    209  MOVE skill-fx/voltkit/lightning-rod.ts
+      82 most   1555  MOVE skill-fx/voltkit/static-glide.ts
+      75 most    104  OTHER sparkle@skins/skin-fx.ts < drawAnyParticle@skins/skin-fx.ts
+      72 most   1241  MOVE skill-fx/tidefin/river-dash.ts
+      56 most    140  MOVE skill-fx/scorched.ts
+      56 most    154  OTHER drawAnyParticle@skins/skin-fx.ts < FighterRig.drawEffects@animation/rig.ts

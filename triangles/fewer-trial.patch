@@ -1,0 +1,269 @@
+diff --git a/apps/client/src/graphics-list/vertices.ts b/apps/client/src/graphics-list/vertices.ts
+index fd92bd33..d84fd113 100644
+--- a/apps/client/src/graphics-list/vertices.ts
++++ b/apps/client/src/graphics-list/vertices.ts
+@@ -398,6 +398,10 @@ export function strokePath(
+     last = from + (length - 1) * STRIDE,
+     // At most a segment, the joint before it and the one that closes the path.
+     xy = screenRoom(((2 * length + 1) * QUAD) / 2);
++  if (joins && ((globalThis as any).__fewer ?? "").includes("F")) {
++    strokeSmooth(pipeline, xyw, from, length, open, m);
++    return;
++  }
+   let n = 0;
+   // The first segment's start and the last one's end, to join at.
+   let started = false,
+@@ -477,3 +481,54 @@ export function strokePath(
+   }
+   writeQuads(pipeline, n / QUAD, QUAD, pipeline.strokeTint);
+ }
++
++/** Trial: strokePath with neighbours that bend less than 40 degrees meeting
++ * on one edge; a sharper corner keeps its joint. */
++function strokeSmooth(
++  pipeline: ShapePipeline,
++  xyw: Float64Array,
++  from: number,
++  length: number,
++  open: boolean,
++  m: Matrix,
++) {
++  const P: number[][] = [];
++  for (let i = 0; i < length; i++) {
++    const p = [xyw[from + i * STRIDE], xyw[from + i * STRIDE + 1], xyw[from + i * STRIDE + 2] / 2],
++      q = P[P.length - 1];
++    if (!q || q[0] !== p[0] || q[1] !== p[1]) P.push(p);
++  }
++  const S = P.length - 1;
++  if (S < 1) return;
++  const loop = !open && P[0][0] === P[S][0] && P[0][1] === P[S][1],
++    N = Array.from({ length: S }, (_, i) => {
++      const dx = P[i + 1][0] - P[i][0], dy = P[i + 1][1] - P[i][1], l = Math.sqrt(dx * dx + dy * dy);
++      return [dy / l, -dx / l];
++    }),
++    xy = screenRoom(((2 * length + 1) * QUAD) / 2);
++  let n = 0;
++  const put = (x: number, y: number) => {
++      xy[n++] = x * m.a + y * m.c + m.e;
++      xy[n++] = x * m.b + y * m.d + m.f;
++    },
++    /** The way to the edge at point i, between segments a and b. */
++    edge = (a: number, b: number) => {
++      const A = N[a], B = N[b], dot = A[0] * B[0] + A[1] * B[1];
++      return dot > 0.766 ? [(A[0] + B[0]) / (1 + dot), (A[1] + B[1]) / (1 + dot)] : undefined;
++    };
++  for (let i = 0; i < S; i++) {
++    const before = i ? i - 1 : loop ? S - 1 : -1,
++      after = i < S - 1 ? i + 1 : loop ? 0 : -1,
++      s = (before >= 0 && edge(before, i)) || N[i],
++      e = (after >= 0 && edge(i, after)) || N[i],
++      [ax, ay, aw] = P[i], [bx, by, bw] = P[i + 1];
++    put(ax + s[0] * aw, ay + s[1] * aw); put(ax - s[0] * aw, ay - s[1] * aw);
++    put(bx + e[0] * bw, by + e[1] * bw); put(bx - e[0] * bw, by - e[1] * bw);
++    if (after >= 0 && !edge(i, after)) {
++      const f = N[after];
++      put(bx + f[0] * bw, by + f[1] * bw); put(bx - f[0] * bw, by - f[1] * bw);
++      put(bx - e[0] * bw, by - e[1] * bw); put(bx + e[0] * bw, by + e[1] * bw);
++    }
++  }
++  writeQuads(pipeline, n / QUAD, QUAD, pipeline.strokeTint);
++}
+diff --git a/apps/client/src/skins/fx-ground.ts b/apps/client/src/skins/fx-ground.ts
+index 8dba8d74..d8b851ae 100644
+--- a/apps/client/src/skins/fx-ground.ts
++++ b/apps/client/src/skins/fx-ground.ts
+@@ -1,6 +1,9 @@
+ import type Phaser from "phaser";
+ import { WORLD_ART } from "../../../../packages/shared/src/world-art";
++import { both } from "../trial";
+ import { groundHalfRing } from "./ground-arc";
++import { arcSegments } from "../graphics-list/arc-segments";
++import { SmoothLine } from "../graphics-list/smooth-line";
+ import { ringSize } from "./ring-bake";
+ import type { FxContext } from "./skin-fx";
+ 
+@@ -43,6 +46,7 @@ export const orbit = (
+  * plane, so they stay on and parallel with them. */
+ export const groundFlat = (ctx: FxContext) => ctx.flat ?? WORLD_ART.groundY;
+ 
++const ringLine = new SmoothLine();
+ /**
+  * A ring on the ground round (x, cy), `rx` by `ry`: split at its side points
+  * so its far arc is occluded. Near half in front (`g`), far half behind
+@@ -62,11 +66,21 @@ export function strokeGroundRing(
+ ) {
+   for (const near of [true, false]) {
+     const layer = near ? g : under;
+-    layer.lineStyle(lineWidth, color, alpha).beginPath();
+-    groundHalfRing(x, cy, rx, ry, near, 32).forEach((p, i) =>
+-      i ? layer.lineTo(p.x, p.y) : layer.moveTo(p.x, p.y),
+-    );
+-    layer.strokePath();
++    both(layer, "A", (few) => {
++      if (few)
++        ringLine
++          .through(
++            groundHalfRing(x, cy, rx, ry, near, Math.ceil(arcSegments(rx) / 2), 6),
++          )
++          .fill(layer.fillStyle(color, alpha) as never, lineWidth);
++      else {
++        layer.lineStyle(lineWidth, color, alpha).beginPath();
++        groundHalfRing(x, cy, rx, ry, near, 32).forEach((p, i) =>
++          i ? layer.lineTo(p.x, p.y) : layer.moveTo(p.x, p.y),
++        );
++        layer.strokePath();
++      }
++    });
+   }
+ }
+ 
+diff --git a/apps/client/src/skins/ground-arc.ts b/apps/client/src/skins/ground-arc.ts
+index 5cb06f94..166a7237 100644
+--- a/apps/client/src/skins/ground-arc.ts
++++ b/apps/client/src/skins/ground-arc.ts
+@@ -33,8 +33,9 @@ export function groundHalfRing(
+   ry: number,
+   near: boolean,
+   segments = GROUND_ARC_MIN_SEGMENTS,
++  least = GROUND_ARC_MIN_SEGMENTS,
+ ): Pt[] {
+-  const n = Math.max(GROUND_ARC_MIN_SEGMENTS, Math.ceil(segments));
++  const n = Math.max(least, Math.ceil(segments));
+   const start = near ? 0 : Math.PI;
+   const step = Math.PI / n;
+   /** The short tangent piece at each end: a fifth of a segment's height. */
+diff --git a/apps/client/src/trial.ts b/apps/client/src/trial.ts
+new file mode 100644
+index 00000000..cc51e008
+--- /dev/null
++++ b/apps/client/src/trial.ts
+@@ -0,0 +1,6 @@
++/** Trial only: draws a shape as it is and, for a test that asks, with fewer segments too. */
++export function both(g: unknown, key: string, draw: (few: boolean) => void) {
++  const trial = (globalThis as any).__trial;
++  if (trial) trial(g, key, draw);
++  else draw(false);
++}
+diff --git a/apps/client/src/ultimate-fx/flames.ts b/apps/client/src/ultimate-fx/flames.ts
+index 974c37b4..878e3647 100644
+--- a/apps/client/src/ultimate-fx/flames.ts
++++ b/apps/client/src/ultimate-fx/flames.ts
+@@ -2,6 +2,7 @@ import { mixColour } from "../animation/colour-cycle";
+ import { smoothstep } from "../animation/fade-curves";
+ import { BandShape } from "../graphics-list/band-shape";
+ import type { G } from "../fx-kits";
++import { both } from "../trial";
+ 
+ /**
+  * Drawn flames for the fire ultimates and moves: solid tongues in three tones,
+@@ -57,7 +58,7 @@ interface Bend {
+ const ALONG = [0, 0.035, 0.11, 0.22, 0.42, 0.62, 0.82, 1];
+ const FULLEST = 0.22;
+ /** What every tongue is there, worked out once. */
+-const STATIONS = ALONG.map((k) => ({
++const stationsAt = (along: number[]) => along.map((k) => ({
+   k,
+   /** Its half width, as a share of its widest. */
+   half:
+@@ -68,6 +69,9 @@ const STATIONS = ALONG.map((k) => ({
+   leans: k * k,
+   curls: Math.sin(k * Math.PI * 1.5) * k,
+ }));
++const STATIONS = stationsAt(ALONG),
++  FEW = stationsAt([0, 0.06, 0.22, 0.48, 0.76, 1]);
++
+ const tongue = new BandShape();
+ /** One tongue: a round foot at (x, y) drawn out `long` to a bent tip. */
+ function fillTongue(
+@@ -79,8 +83,9 @@ function fillTongue(
+   way: Way,
+   { lean, curl }: Bend,
+ ) {
++  both(g, "C", (few) => {
+   tongue.begin();
+-  for (const { k, half, leans, curls } of STATIONS) {
++  for (const { k, half, leans, curls } of few ? FEW : STATIONS) {
+     const bend = lean * leans + curl * curls,
+       across = wide * half,
+       mx = x + way.x * long * k - way.y * bend,
+@@ -90,6 +95,7 @@ function fillTongue(
+     tongue.add(mx + sx, my - sy, mx - sx, my + sy);
+   }
+   tongue.fill(g);
++  });
+ }
+ 
+ /** The tones a flame is laid in: share of its width, share of its length. */
+diff --git a/apps/client/src/ultimate-fx/moth-wings.ts b/apps/client/src/ultimate-fx/moth-wings.ts
+index dfe970bc..7d5b8a56 100644
+--- a/apps/client/src/ultimate-fx/moth-wings.ts
++++ b/apps/client/src/ultimate-fx/moth-wings.ts
+@@ -1,8 +1,9 @@
+ import { mixColour } from "../animation/colour-cycle";
+ import type { G } from "../fx-kits";
++import { both } from "../trial";
+ import { SmoothLine } from "../graphics-list/smooth-line";
+ import { StillDrawings } from "../graphics-list/still-drawings";
+-import { rounded } from "./rounded";
++import { rounded, thinned } from "./rounded";
+ import type { Pt } from "./solids";
+ 
+ /**
+@@ -44,6 +45,13 @@ const EYES = { upper: { x: 0.66, y: -0.38 }, lower: { x: 0.48, y: 0.42 } };
+ const TINY = 30;
+ const halved = (shape: Pt[]) => shape.filter((_, i) => i % 2 === 0);
+ const [SMALL_UPPER, SMALL_LOWER] = [halved(UPPER), halved(LOWER)];
++const thin = [15, 30, 60, 90, 130, 200, 400].map((to) => ({
++  to,
++  pair: [thinned(LOWER, 0.25 / to), thinned(UPPER, 0.25 / to)],
++}));
++const pairFor = (span: number) =>
++  (thin.find((t) => span <= t.to) ?? thin[thin.length - 1]).pair;
++
+ 
+ /** How a wing lies in the world: where a step out along it (x) and down it
+  * (y) of the right-hand wings go. */
+@@ -201,12 +209,14 @@ export function mothWings(
+   turn = 0,
+ ) {
+   if (alpha <= 0 || open <= 0) return;
++  both(g, "B", (few) => {
+   const deep = mixColour(look.wing, look.ink, 0.35),
+-    own = `${look.wing} ${look.ink} ${look.light}`,
++    own = `${few} ${look.wing} ${look.ink} ${look.light}`,
+     tiny = span < TINY,
+     // An eyespot: a few pixels across on a small moth, a tenth of its span.
+     corners = span < 16 ? 6 : tiny ? 10 : 32,
+-    [lower, upper] = tiny ? [SMALL_LOWER, SMALL_UPPER] : [LOWER, UPPER];
++    [lower, upper] = few ? pairFor(span) : tiny ? [SMALL_LOWER, SMALL_UPPER] : [LOWER, UPPER],
++    whole = tiny ? [SMALL_LOWER, SMALL_UPPER] : [LOWER, UPPER];
+   for (const side of [-1, 1]) {
+     const wing = laid(x, y, span, side * open, flat, turn);
+     for (const [shape, eye] of [
+@@ -229,8 +239,8 @@ export function mothWings(
+         );
+       // Light spots along the dark rim, when it is big enough to see them.
+       if (span > 80)
+-        for (let i = 8; i < shape.length * 0.72; i += 4) {
+-          const spot = put(wing, shape[i], 0.93);
++        for (let i = 8, all = whole[shape === upper ? 1 : 0]; i < all.length * 0.72; i += 4) {
++          const spot = put(wing, all[i], 0.93);
+           g.fillStyle(look.gold, 0.9 * alpha).fillCircle(
+             spot.x,
+             spot.y,
+@@ -240,7 +250,8 @@ export function mothWings(
+       const root = put(wing, { x: 0.04, y: 0 });
+       g.lineStyle(Math.max(1, span * 0.016), deep, 0.8 * alpha);
+       for (const k of [0.36, 0.72]) {
+-        const tip = put(wing, shape[Math.floor(shape.length * k)], 0.84);
++        const all = whole[shape === upper ? 1 : 0],
++          tip = put(wing, all[Math.floor(all.length * k)], 0.84);
+         g.lineBetween(root.x, root.y, tip.x, tip.y);
+       }
+       const e = put(wing, eye),
+@@ -266,4 +277,5 @@ export function mothWings(
+       );
+     }
+   }
++  });
+ }
