@@ -9,6 +9,12 @@ import { THUNDERSTORM } from "../../apps/client/src/ultimate-fx/thunderstorm";
 import { whiteoutWindup } from "../../apps/client/src/ultimate-fx/whiteout";
 import { fxFor } from "../../apps/client/src/fx-engine";
 import { skyOver } from "../../apps/client/src/fx-kits";
+import {
+  LAST_HOP,
+  ROLLS,
+} from "../../apps/client/src/ultimate-fx/chestnut-storm";
+import { thornVine } from "../../apps/client/src/ultimate-fx/overgrowth";
+import { drawWindup, drawZone } from "../../apps/client/src/skill-effects";
 import { fakeScene } from "./ultimate-scene";
 
 const ultimate = (id: "mystowl" | "glacelle" | "auralynx" | "halcyra") =>
@@ -131,5 +137,61 @@ describe("ultimates' small parts", () => {
     expect(Math.min(...drops.map(([, , , top]) => top!))).toBeGreaterThan(
       belly - 0.01,
     );
+  });
+
+  it("hold Cindrake's sun as strong as its cast left it", () => {
+    const ability = CHARACTERS.cindrake.skills[ULT_SLOT],
+      { scene, graphics, strengths } = fakeScene({ held: true });
+    drawWindup(graphics(), ability, 0, 300, 0, 400, 300, 0xff6a1c, 1, 0);
+    const cast = Math.max(...strengths.splice(0));
+    fxFor(scene).time += 16;
+    drawZone(
+      graphics(),
+      {
+        ...{ id: 3, owner: "me", x: 400, y: 300, radius: 90, born: 0 },
+        ...{ until: ability.duration, nextTick: 0, ability, color: 0xff6a1c },
+      },
+      0.001,
+      0,
+      false,
+    );
+    expect(Math.max(...strengths)).toBe(cast);
+  });
+
+  it("draw Mossloth's vines out to a point", () => {
+    const { graphics, outlines } = fakeScene();
+    thornVine(graphics(), { x: 400, y: 300 }, 40, 74, 1, 1);
+    expect(outlines.length, "its ink, its stem and the light on it").toBe(3);
+    // Out along its one side and back along the other: they meet at its tip.
+    for (const side of outlines) {
+      const tip = side[side.length / 2 - 1],
+        back = side[side.length / 2];
+      expect(Math.hypot(tip.x - back.x, tip.y - back.y)).toBeCloseTo(0);
+    }
+  });
+
+  it("lay Pyranda's last two nuts beside each other", () => {
+    const { step } = CHARACTERS.pyranda.skills[ULT_SLOT].creep!,
+      before = (ROLLS - 1) * step,
+      last = ROLLS * LAST_HOP;
+    expect(last - before, "a nut is 24 wide").toBeGreaterThan(30);
+  });
+
+  it("never thin a quarter of Pyranda's husk to a line as it turns", () => {
+    const across = (shape: { x: number; y: number }[]) =>
+      Math.abs(
+        shape.reduce((sum, p, i) => {
+          const q = shape[(i + 1) % shape.length];
+          return sum + p.x * q.y - q.x * p.y;
+        }, 0) / 2,
+      ) / 40;
+    for (let tilt = 0.05; tilt < 1.5; tilt += 0.05) {
+      const { graphics, outlines } = fakeScene();
+      huskQuarter(graphics(), 400, 300, 40, Math.PI / 4, tilt, 0, 1);
+      expect(
+        Math.max(...outlines.map(across)),
+        `how wide it is, tilted ${tilt.toFixed(2)}`,
+      ).toBeGreaterThan(8);
+    }
   });
 });
