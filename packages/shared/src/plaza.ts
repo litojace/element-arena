@@ -1990,47 +1990,39 @@ export const plazaBallStart = (): PlazaBall => ({
   lock: 0,
 });
 /**
- * Advance the ball. `bodies` touch it (with their key); returns the side that
- * scored (0 = blue, attacking right; 1 = red, attacking left) and who touched
- * it last.
+ * A body runs into the ball by the first rule (the one the 1.0 and 1.1
+ * apps predict with, PLAZA_BALL_RULES in plaza-ball.ts): it goes the way it
+ * lies from you (`nx`, `ny`), at a dash's kick or a little over your speed.
  */
-export function plazaBallStep<K>(
+export function plazaBallBump(
   ball: PlazaBall,
-  bodies: Iterable<{ key: K; body: PlazaBody }>,
-  dt: number,
-  last: { key?: K },
-): { goal?: 0 | 1; scorer?: K } {
-  dt = Math.min(Math.max(dt, 0), 0.1);
+  b: Pick<PlazaBody, "dash" | "speed">,
+  nx: number,
+  ny: number,
+) {
+  const kick =
+      b.dash > 0
+        ? PLAZA_BALL.dashKick
+        : Math.max(PLAZA_BALL.minKick, b.speed * 1.35),
+    along = ball.vx * nx + ball.vy * ny;
+  if (along >= kick) return;
+  ball.vx += nx * (kick - along);
+  ball.vy += ny * (kick - along);
+  if (b.dash > 0) ball.vz = 260;
+}
+/**
+ * The ball rolls (and bounces) on for `dt` seconds with nobody touching it:
+ * friction, the walls, the posts, and after a goal the wait and the return
+ * to the centre. Returns the side that scored (0 = blue, attacking right;
+ * 1 = red, attacking left).
+ */
+export function plazaBallRoll(ball: PlazaBall, dt: number): 0 | 1 | undefined {
   const P = PLAZA_PITCH,
     r = PLAZA_BALL.radius;
   if (ball.lock > 0) {
     ball.lock -= dt;
     if (ball.lock <= 0) Object.assign(ball, plazaBallStart());
-    return {};
-  }
-  for (const { key, body: b } of bodies) {
-    if (b.z > 30) continue;
-    const dx = ball.x - b.x,
-      dy = ball.y - b.y,
-      d = Math.hypot(dx, dy),
-      m = r + PLAZA.radius;
-    if (d < m && d > 0) {
-      const nx = dx / d,
-        ny = dy / d;
-      ball.x = b.x + nx * m;
-      ball.y = b.y + ny * m;
-      const kick =
-          b.dash > 0
-            ? PLAZA_BALL.dashKick
-            : Math.max(PLAZA_BALL.minKick, b.speed * 1.35),
-        along = ball.vx * nx + ball.vy * ny;
-      if (along < kick) {
-        ball.vx += nx * (kick - along);
-        ball.vy += ny * (kick - along);
-        if (b.dash > 0) ball.vz = 260;
-      }
-      last.key = key;
-    }
+    return undefined;
   }
   const fromX = ball.x,
     fromY = ball.y;
@@ -2084,11 +2076,43 @@ export function plazaBallStep<K>(
     const right = ball.x > P.x1;
     ball.lock = PLAZA_BALL.resetSeconds;
     ball.vx = ball.vy = 0;
-    const scorer = last.key;
-    last.key = undefined;
-    return { goal: right ? 0 : 1, scorer };
+    return right ? 0 : 1;
   }
-  return {};
+  return undefined;
+}
+/**
+ * Advance the ball one step, as the 1.0 and 1.1 apps do. `bodies` touch it
+ * (with their key) where they stand at the step's end; returns the side that
+ * scored and who touched it last.
+ */
+export function plazaBallStep<K>(
+  ball: PlazaBall,
+  bodies: Iterable<{ key: K; body: PlazaBody }>,
+  dt: number,
+  last: { key?: K },
+): { goal?: 0 | 1; scorer?: K } {
+  dt = Math.min(Math.max(dt, 0), 0.1);
+  if (ball.lock <= 0)
+    for (const { key, body: b } of bodies) {
+      if (b.z > 30) continue;
+      const dx = ball.x - b.x,
+        dy = ball.y - b.y,
+        d = Math.hypot(dx, dy),
+        m = PLAZA_BALL.radius + PLAZA.radius;
+      if (d < m && d > 0) {
+        const nx = dx / d,
+          ny = dy / d;
+        ball.x = b.x + nx * m;
+        ball.y = b.y + ny * m;
+        plazaBallBump(ball, b, nx, ny);
+        last.key = key;
+      }
+    }
+  const goal = plazaBallRoll(ball, dt);
+  if (goal === undefined) return {};
+  const scorer = last.key;
+  last.key = undefined;
+  return { goal, scorer };
 }
 
 /* ---------- what the server sends ---------- */
