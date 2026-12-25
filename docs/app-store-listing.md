@@ -282,14 +282,15 @@ the mode's pictures, sounds and words out of the app; "a small amount" needs
 **OWNER:** the demo account's login goes only in App Store Connect (section
 6), never here.
 
-## 3c. Version 1.2 (texts approved 24 Dec 2026)
+## 3c. Version 1.2 (texts approved 25 Dec 2026)
 
-**The owner approved both texts** on 24 Dec 2026 (PT): What's New and the
-notes for the reviewer. A change of meaning in either text goes back to the
-owner first.
+**The owner approved both texts** on 25 Dec 2026 (PT), as they stand at
+`4f3ade1`: What's New and the notes for the reviewer. They replace the ones
+approved on 24 Dec, from before Orb Ball. A change of meaning in either text
+goes back to the owner first.
 
 They say what iPhone and iPad players get since 1.1's build (`cfb6c90`),
-checked against `main` at `73bd433`. **Read both again against the build that
+checked against `main` at `cbaf9b8`. **Read both again against the build that
 goes out** before you paste them.
 
 ### What's New, 1.2
@@ -298,16 +299,18 @@ goes out** before you paste them.
 Bring a friend! Winning together finally pays.
 
 New:
+- Orb Ball leveled up: the ball goes where you see it go, and Dash turns into Kick when it's at your feet. Bots in soccer uniforms fill the empty spots.
 - Better together: win a raid or clear a Spire floor with a friend, and your first win together each day pays 60 coins. Keep going for titles, the Besties frame and the High Five victory finale. Only friends can earn those.
+- Bigger finishes: nine Legendary sets now win with a scene of their own. Yes, one is a whole sky ship. Void Knight and Goldmend get new entrances too. Wearing your own pick? Yours gets the stage to itself.
 - Main character moment: tap your fighter in the Lobby, and the menu steps aside when a big entrance or victory needs the room.
 - Playing on Low graphics or with Reduce motion? The Lobby now shows a picture of your entrance or victory instead of nothing.
+- The Ember Festival aura has a new look: its paper dragon is asleep, curled around your feet. Shh.
 - Comfier Plaza on iPad: the stick and buttons now fit your iPad's size.
 
 Fixed:
 - After a match, entrances, victories and auras could look very wrong in the Lobby, the Wardrobe and on a fighter's page. That giant pink block? Gone.
 - A friend's big entrance no longer hides the fighters next to them.
-- Tap your fighter for a victory in the Lobby, and it now plays to the very end.
-- On the picture you share after a match, nobody's ear covers the YOU tag anymore.
+- On the Fighters screen, fancy skins no longer call themselves Common.
 - Fewer false "Connection lost" messages when you open the game.
 
 See you on the court!
@@ -315,21 +318,34 @@ See you on the court!
 
 Where each line comes from:
 
-| Line                | Change                                                                                                    |
-| ------------------- | --------------------------------------------------------------------------------------------------------- |
-| Better together     | #1623: `packages/shared/src/party-wins.ts`, `PARTY_WIN.coins` 60, once a Pacific day; both must take part |
-| The menu makes way  | #1660: `lobby/stage-aside.ts`, only for a scene that reaches the menu or INVITE                           |
-| Low, Reduce motion  | #1664: `lobby/still-stage.ts`                                                                             |
-| Plaza on iPad       | #1659: `plaza/plaza-screen-size.ts`; smaller controls on every iPad but the 13-inch                       |
-| Wrong after a match | #1697: `graphics-list/webgl-layer.ts`; 1.1 has the fault, the pink block was Twin Spark's victory         |
-| A friend's entrance | #1664: `stage-scene/scene-canvas.ts`, the scene lies under everyone in the row                            |
-| Plays to the end    | #1660: a tapped scene was cut before its own fade                                                         |
-| The YOU tag         | #1671: `share-card.ts`                                                                                    |
-| Connection lost     | #1678: `app/account-wiring.ts`, one cause of it at a start, so "fewer", not "no more"                     |
+| Line                | Change                                                                                                                                                                                         |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Orb Ball            | #1733: `packages/shared/src/plaza-pitch.ts`, three bots (`apps/server/src/plaza-pitch.ts`), `plaza.kick`; 1.1 already gets part of the steadier ball from the server, not Kick or the uniforms |
+| Better together     | #1623: `packages/shared/src/party-wins.ts`, `PARTY_WIN.coins` 60, once a Pacific day; both must take part                                                                                      |
+| Bigger finishes     | #1694, #1698: `skins/legend-victories/index.ts` (nine sets), `skins/mythic-moments/`; neither folder is in 1.1                                                                                 |
+| Your own pick       | #1712: `skins/own-scene.ts`; a skin's own scene plays whole when nothing is worn in that slot                                                                                                  |
+| The menu makes way  | #1660: `lobby/stage-aside.ts`, only for a scene that reaches the menu or INVITE; since #1694 for a skin's own scene too                                                                        |
+| Low, Reduce motion  | #1664: `lobby/still-stage.ts`                                                                                                                                                                  |
+| Ember Festival aura | #1727: `skins/auras/season-ember.ts`; a season reward, so only its owners see it on themselves                                                                                                 |
+| Plaza on iPad       | #1659: `plaza/plaza-screen-size.ts`; smaller controls on every iPad but the 13-inch                                                                                                            |
+| Wrong after a match | #1697: `graphics-list/webgl-layer.ts`; 1.1 has the fault, the pink block was Twin Spark's victory                                                                                              |
+| A friend's entrance | #1664: `stage-scene/scene-canvas.ts`, the scene lies under everyone in the row                                                                                                                 |
+| Not Common          | #1722: `cosmetic-tier.ts`, the window that opens from Fighters › Skins                                                                                                                         |
+| Connection lost     | #1678: `app/account-wiring.ts`, one cause of it at a start, so "fewer", not "no more"                                                                                                          |
 
-Left out on purpose: story mode (off), what only Android gets (#1621), the
-Founder Pack's thank-you (#1687, mended on the server for 1.1 too), and small
-marks in the Shop (#1661, #1668).
+Left out on purpose:
+
+- **Story mode** (off).
+- **Android or Chrome only:** #1621, #1740 and the kept small pictures of #1714.
+- **Already with 1.1 through the server:** #1734 (late packets), #1687 (the
+  Founder Pack's thank-you).
+- **Unseen, and not measured on a phone:** less drawing in the Plaza while you
+  stand still (#1714, #1731) and behind the results (#1726).
+- **Small:** the share picture's YOU tag (#1671) and a tapped victory that now
+  plays to its end (#1660), both in the text approved before; boss blows that
+  also played Tidefin's or Duskveil's ultimate, only with that champion in the
+  raid (#1724); a pinch in the Plaza that starts on somebody (#1711); the
+  Galaxy entrance's tail (#1713); marks in the Shop (#1661, #1668).
 
 ### Notes for the reviewer, 1.2
 
@@ -337,22 +353,24 @@ Paste above the notes in section 6, which still hold (the Founder Pack is
 described there).
 
 ```notes
-What changed in version 1.2: small rewards for winning with a friend, a Lobby menu that makes room when a fighter's entrance or victory animation plays, still pictures of those animations at the Low graphics setting and with Reduce motion, Plaza controls sized for each iPad, and bug fixes. Accounts, chat, moderation and the in-app purchase work as in version 1.1, and the app collects the same types of data.
+What changed in version 1.2: a more responsive ball game in the Plaza, small rewards for winning with a friend, new entrance and victory animations for some skins, a Lobby menu that makes room when a fighter's entrance or victory animation plays, still pictures of entrances and victories at the Low graphics setting and with Reduce motion, Plaza controls sized for each iPad, and bug fixes. Accounts, chat, moderation and the in-app purchase work as in version 1.1, and the app collects the same types of data.
+
+To try the ball game (Orb Ball): in the Lobby, tap PLAZA at the top and walk onto the pitch. Bots fill any empty spots, so one person can play. Beside the ball, the Dash button becomes Kick.
 
 To see the rewards for winning with a friend: log in with the demo account, then in the Lobby tap Missions. The first raid or Spire floor won with someone on your friends list pays 60 in-game coins, once a day. Earning it takes two saved accounts that are friends. Raids and the Spire can still be played alone.
 
 The app also contains unfinished code for a future story mode, with the names, short descriptions and artwork of the rewards planned for it. The mode's painted scenes, recorded sounds and dialogue are not in the app. The mode is switched off in this version: players cannot open it or earn its rewards, and turning it on would take a new version of the app.
 ```
 
-How the story mode paragraph was checked, on `main` at `3f5eb64`: the web
+How the story mode paragraph was checked, on `main` at `cbaf9b8`: the web
 part of the app was built as Xcode Cloud builds it (`vite build --mode ios`)
 and its files read.
 
 - **Left out** by `build-tools/story-cut.ts`: every story picture, recorded
   sound and line of dialogue; none is in the build.
-- **Still in:** about 67 KB of the mode's code, of 11.8 MB of scripts (35 KB
-  on 22 Dec; chapter 1's comic came since), its styles, and the names, short
-  descriptions and artwork of its rewards: 20 of them, seven frames (#1670),
+- **Still in:** about 76 KB of the mode's code, of 11.9 MB of scripts (35 KB
+  on 22 Dec; chapter 1's comic and the drawn star chests came since), its
+  styles, and the names, short descriptions and artwork of its rewards: 20 of them, seven frames (#1670),
   seven titles, the Trail's End entrance and five sticker packs (names only:
   their pictures are left out). So 1.1's "a small amount of unfinished code"
   no longer says enough.
