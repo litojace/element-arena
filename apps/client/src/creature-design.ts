@@ -1419,7 +1419,9 @@ export function creatureSvgRenderer(
     "flame",
     "hat",
   ];
-  const order = dir === "down" ? [] : profilePartOrder(dir, id);
+  const front = dir === "down" ? frontPartOrder(id, mood) : [],
+    frontFace = front.indexOf("earFar"),
+    order = dir === "down" ? [] : profilePartOrder(dir, id);
   // A part listed after the head (Terradon's shell from behind) draws over it.
   const firstFace = order.findIndex((p) => FACE_PARTS.includes(p));
   const lastFace =
@@ -1428,15 +1430,17 @@ export function creatureSvgRenderer(
     [...order].reverse().findIndex((p) => FACE_PARTS.includes(p));
   const lowerParts: CreaturePart[] =
     dir === "down"
-      ? frontPartOrder(id).slice(0, creatureParts.indexOf("earFar"))
+      ? front.slice(0, frontFace)
       : order.slice(0, firstFace).filter((p) => p !== "scarf");
   const faceParts: CreaturePart[] | null =
     dir === "down" ? null : order.slice(firstFace, lastFace + 1);
   // Parts drawn over the face, in the order's own order (from behind, the
   // back pieces, the scarf and the tail: profilePartOrder); from the front,
-  // the scarf alone.
+  // the scarf alone, unless the head lies over it.
   const topParts: CreaturePart[] =
-    dir === "down" ? ["scarf"] : order.slice(lastFace + 1);
+    dir === "down"
+      ? front.slice(frontFace).filter((p) => p === "scarf")
+      : order.slice(lastFace + 1);
   const group = (p: CreaturePart) =>
     `<g class="fighter-${p === "body" ? "torso" : p}">${layers[p]}</g>`;
   const ground = groundEllipse(id);

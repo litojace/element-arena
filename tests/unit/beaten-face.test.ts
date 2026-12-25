@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { FIGHTER_IDS } from "../../packages/shared/src/index";
 import { MOODS, creatureSvg } from "../../apps/client/src/creature-design";
 import { moodFor } from "../../apps/client/src/animation/expression";
@@ -6,6 +6,11 @@ import {
   beatenAssets,
   rigAssets,
 } from "../../apps/client/src/animation/assets";
+import { drawEpicSignature } from "../../apps/client/src/skins/epic-signature-fx";
+import type { FxContext } from "../../apps/client/src/skins/skin-fx";
+import { posedRig } from "../helpers/rig-scene";
+
+vi.mock("phaser", () => ({ default: {} }));
 
 /** A beak has no smile to turn. */
 const BEAKED = ["mystowl", "halcyra"];
@@ -41,5 +46,88 @@ describe("a beaten champion's face", () => {
       own = beatenAssets("voltkit", null, "down").map((a) => a.key);
     expect(own).toHaveLength(2);
     expect(own.filter((key) => fight.has(key))).toEqual([]);
+  });
+  // Its lead again, the same day: the hanging head hid its mouth behind
+  // Voltkit's scarf, Sunbara's towel, Lumoth's and Auralynx's ruffs.
+  it.each(FIGHTER_IDS)(
+    "%s rests its chin over what is round its neck",
+    (id) => {
+      const { rig, part } = posedRig(id, rigAssets(id)),
+        stack: unknown[] = [];
+      (rig as any).root.moveTo = (image: unknown, index: number) => {
+        const from = stack.indexOf(image);
+        if (from >= 0) stack.splice(from, 1);
+        stack.splice(index, 0, image);
+      };
+      const pose = {
+        hp: 100,
+        speed: 0,
+        angle: Math.PI / 2,
+        dash: false,
+        jump: false,
+      };
+      const scarfOver = () =>
+        stack.indexOf(part("scarf")) > stack.indexOf(part("head"));
+      // Turned away and back: its everyday order.
+      rig.render({ ...pose, angle: -Math.PI / 2 }, 0, 0, 0, 1, false);
+      rig.render(pose, 0, 0, 16, 1, false);
+      expect(scarfOver()).toBe(true);
+      rig.controller.trigger("beaten", 32, Infinity);
+      rig.render(pose, 0, 0, 48, 1, false);
+      expect(scarfOver()).toBe(false);
+    },
+  );
+  it("draws Low's still the same way", () => {
+    const parts = (mood?: "beaten") =>
+      [
+        ...creatureSvg("voltkit", "down", undefined, undefined, mood).matchAll(
+          /class="fighter-(scarf|head)"/g,
+        ),
+      ].map((m) => m[1]);
+    expect(parts()).toEqual(["head", "scarf"]);
+    expect(parts("beaten")).toEqual(["scarf", "head"]);
+  });
+  it.each([
+    "wa-no-kokoro",
+    "arirang",
+    "hua-yun",
+    "alma-mexicana",
+    "hon-viet",
+    "stars-stripes",
+    "sun-dynasty",
+  ])("%s keeps its collar's light off the chin over it", (collection) => {
+    const dots = (chinDown: boolean) => {
+      let drawn = 0;
+      const g: any = new Proxy(
+        {},
+        {
+          get: (_, name) => (x: number) => {
+            if (name === "fillCircle" && x === 0) drawn++;
+            return g;
+          },
+        },
+      );
+      const ctx = {
+        g,
+        under: new Proxy({}, { get: () => () => ctx.under }),
+        emit: () => {},
+        chance: () => false,
+        x: 0,
+        y: 0,
+        headX: 0,
+        headY: -54,
+        sc: 1,
+        now: 5000,
+        dt: 0.016,
+        angle: Math.PI / 2,
+        facing: "down",
+        groundY: 0,
+        noGround: true,
+        chinDown,
+      } as any as FxContext;
+      drawEpicSignature(ctx, `voltkit-${collection}`);
+      return drawn;
+    };
+    expect(dots(false)).toBe(dots(true) + 1);
   });
 });

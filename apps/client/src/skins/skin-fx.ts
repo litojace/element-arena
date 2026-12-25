@@ -134,6 +134,8 @@ export interface FxContext {
   /** This frame starts the round greeting, the victory, or the knockout. */
   greeting: boolean;
   celebrating: boolean;
+  /** The head hangs, its chin over the collar (a lost match's end). */
+  chinDown?: boolean;
   knockedOut: boolean;
   /** An ultimate just went off. */
   ultimate: boolean;

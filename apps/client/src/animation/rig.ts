@@ -268,6 +268,8 @@ export class FighterRig {
   private images = new Map<Part, Phaser.GameObjects.Image>();
   private effects: Phaser.GameObjects.Graphics;
   private dir: Facing = "down";
+  /** The chin lies over the scarf (frontPartOrder). */
+  private chinOver = false;
   private previousRotations = new Map<Part, number>();
   private carriedRotation = 0;
   private lastRender = 0;
@@ -495,6 +497,19 @@ export class FighterRig {
     return this.rings?.top("under") ?? this.under;
   }
   /** Sort the fighter (with its effects and ground layer) among other objects. */
+  /** Puts the parts in their view's order, back to front. */
+  private stackParts(state: AnimationState) {
+    this.chinOver = state === "beaten";
+    const order =
+      this.dir === "down"
+        ? frontPartOrder(this.character, this.chinOver ? "beaten" : "normal")
+        : profilePartOrder(this.dir, this.character);
+    order
+      .filter((part) => this.images.has(part))
+      .forEach((part, index) =>
+        this.root.moveTo(this.images.get(part)!, index),
+      );
+  }
   setDepth(depth: number) {
     this.under.setDepth(depth + RIG_TIER.under);
     this.root.setDepth(depth);
@@ -668,14 +683,7 @@ export class FighterRig {
     const dir = facing(pose.angle);
     if (dir !== this.dir) {
       this.dir = dir;
-      const order = (
-        dir === "down"
-          ? frontPartOrder(this.character)
-          : profilePartOrder(dir, this.character)
-      ).filter((part) => this.images.has(part));
-      order.forEach((part, index) =>
-        this.root.moveTo(this.images.get(part)!, index),
-      );
+      this.stackParts(state);
       for (const [part, image] of this.images) {
         const asset = this.layer(dir, part)!;
         const key = rigKey(this.character, dir, part, this.suffix);
@@ -684,6 +692,7 @@ export class FighterRig {
         image.setTexture(key).setOrigin(ox, oy).setPosition(asset.x, asset.y);
       }
     }
+    if (this.chinOver !== (state === "beaten")) this.stackParts(state);
     const rigAnchors = rigAnchorsFor(this.character, dir);
     const t = (now - this.controller.started) / 1000;
     const seated = this.seatDepth(state === "sit", t, now, reduced);
@@ -1991,6 +2000,7 @@ export class FighterRig {
         dashing: state === "dash",
         hurt: state === "hurt",
         defeated: state === "defeat",
+        chinDown: state === "beaten",
         greeting: state === "wave" && this.fxState !== "wave",
         celebrating: state === "victory" && this.fxState !== "victory",
         knockedOut: state === "defeat" && this.fxState !== "defeat",
