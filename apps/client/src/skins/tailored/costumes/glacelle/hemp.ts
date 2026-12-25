@@ -9,6 +9,7 @@ import {
   type Pt,
 } from "../../../../champion-redesign/kit";
 import { spiral } from "../../../../champion-redesign/plush/materials";
+import { bodice } from "../../bodice";
 import { drape, sewn, type Drape } from "../../drape";
 import { clothFill, fabric } from "../../fabric";
 import { fading, fold, headShade, seam } from "../../folds";
@@ -32,6 +33,8 @@ export const STITCH = {
   green: "#3fa04f",
   white: "#f6f1e4",
 } as const;
+/** Glacelle's outline in this skin. */
+const INK = "#152c26";
 const WAX = "#b9d2f2";
 
 // ----------------------------------------------------------- Cross-stitch
@@ -182,7 +185,8 @@ export const jacket =
       true,
     );
     if (dir === "up")
-      return k.form(
+      return bodice(
+        k,
         shape,
         cloth,
         fold(
@@ -207,11 +211,16 @@ export const jacket =
             8,
             HEMP,
           ) +
-          far +
-          seam(on.down(-0.62, 112, 150), HEMP, 1.1) +
-          seam(on.down(0.62, 112, 150), HEMP, 1.1) +
-          sewn(napeSquare(), on.spot(0, 131)) +
-          headShade(k, HEMP, [110, 128]),
+          far,
+        {
+          fabric: HEMP,
+          ink: INK,
+          shade: [110, 128],
+          sewnOn:
+            seam(on.down(-0.62, 112, 150), HEMP, 1.1) +
+            seam(on.down(0.62, 112, 150), HEMP, 1.1) +
+            sewn(napeSquare(), on.spot(0, 131)),
+        },
       );
     const edge = (u: number, lean: number) => {
       const top = on.spot(u + lean, 112),
@@ -433,7 +442,6 @@ const apron = (k: Kit, on: Drape, side: boolean, hem: number) => {
  * the fin. `full` is how much further it puffs.
  */
 const ARMPIT: Pt = [121, 138.6];
-const INK = "#152c26";
 /** What a sleeve leaves of its fin: all of it past the cuff. */
 export const PAST_CUFF = "M127 60L260 60L260 210L127 210Z";
 export const sleeveCap =

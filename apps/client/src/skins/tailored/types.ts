@@ -47,6 +47,13 @@ export interface TailoredCostume {
    * (legend-props.ts). `raised`: the arms that show their raised drawing now.
    */
   candle?: (dir: "down" | "left", raised?: RaisedArms) => Candle;
+  /**
+   * The arm that carries something to be kept level (a lamp on an open palm):
+   * in fights and on the stages it only sways, whatever the pose
+   * (rig-limbs.ts, `carryLevel`), and needs no raised drawing there. The other
+   * arm does the greeting and the casting.
+   */
+  carries?: "armL";
   /** Takes off what the champion itself holds (SkinArt.heldOff). */
   heldOff?: boolean;
   dress: (view: TailorView) => TailoredLayers;

@@ -8,6 +8,7 @@ import {
 } from "../../../../champion-redesign/kit";
 import { TODAY_FIGURE } from "../../../../champion-redesign/plush/soft";
 import { drape, sewn, type Drape } from "../../drape";
+import { openShoulders, shoulderCloth } from "../../bodice";
 import { clothFill, fabric, type Fabric } from "../../fabric";
 import { fading, fold, headShade, hem, seam } from "../../folds";
 import { lit } from "../../glow";
@@ -20,12 +21,15 @@ import type { Kit, Piece, TailorView } from "../../types";
  * a fitted waist, and below it two long panels, front and back, slit from the
  * waist so that the wide silk trousers show between them at each side.
  */
+/** Tidefin's outline in this skin. */
+export const INK = "#4a1430";
 export const BLUE = fabric("silk", "#2f7fb8", {
     light: "#9fdcf5",
     deep: "#163a78",
   }),
   /** The same silk with the light off it. */
   FAR = { ...BLUE, light: BLUE.base },
+  VIOLET = fabric("silk", "#9a57b8", { light: "#ecc9fa", deep: "#4a1f6e" }),
   PEARL = fabric("silk", "#f6ecd8", { light: "#ffffff", deep: "#a98fae" });
 export const GOLD = "#f2c14e",
   GOLD_LIT = "#fff0b0",
@@ -664,13 +668,8 @@ const closing = () => {
 
 export interface DressStyle {
   cut: DressCut;
-  /** Sewn on each panel, inside it. */
-  worn?: (
-    k: Kit,
-    view: "front" | "side" | "back",
-    on: Drape,
-    i: number,
-  ) => string;
+  /** What is worn over a panel, inside its edge (in profile the back one is 1). */
+  worn?: (panel: number) => string;
   rows?: number;
   /** How far down the back the embroidered lotus sits; null for none. */
   flowerAt?: number | null;
@@ -692,7 +691,7 @@ export const dress =
           BLUE,
           [98, 120, 136, 146],
           scales(back, 166, { rows }) +
-            (worn?.(k, "side", back.on, 1) ?? "") +
+            (worn?.(1) ?? "") +
             fading(
               k,
               "far",
@@ -714,18 +713,15 @@ export const dress =
           front,
           BLUE,
           [70, 122, 108, 140],
-          scales(front, 166, { rows }) +
-            (worn?.(k, "side", front.on, 0) ?? "") +
-            headShade(k, BLUE),
-          front.shape
-            .replace("M90 108", "M90 108")
-            .replace(/L106 128L104 108Z$/, ""),
+          scales(front, 166, { rows }) + (worn?.(0) ?? "") + headShade(k, BLUE),
+          front.shape.replace(/L106 128L104 108Z$/, ""),
         ) +
         standCollar(k, true, BLUE)
       );
     }
     const back = dir === "up",
-      cloth = back ? cut.back : cut.front;
+      cloth = back ? cut.back : cut.front,
+      { outline, ends } = openShoulders(cloth.shape, INK);
     return (
       panel(
         k,
@@ -733,29 +729,33 @@ export const dress =
         cloth,
         BLUE,
         [72, 120, 128, 146],
-        scales(cloth, 166.6, { rows }) +
-          (worn?.(k, back ? "back" : "front", cloth.on, 0) ?? "") +
-          fading(
-            k,
-            "far",
-            [
-              [128, 112],
-              [127, 142],
-              [128, 172],
-            ],
-            -11,
-            BLUE.deep,
-            0.5,
-            true,
-          ) +
+        fading(
+          k,
+          "far",
+          [
+            [128, 112],
+            [127, 142],
+            [128, 172],
+          ],
+          -11,
+          BLUE.deep,
+          0.5,
+          true,
+        ) +
+          shoulderCloth(k, BLUE) +
+          scales(cloth, 166.6, { rows }) +
           (back
             ? seam(cloth.on.down(0, 118, 141), BLUE, 1.2) +
               (flowerAt === null
                 ? ""
                 : sewn(lotusThread(), cloth.on.spot(0, flowerAt), 1.15))
             : closing()) +
+          (worn?.(0) ?? "") +
           headShade(k, BLUE),
-      ) + standCollar(k, false, BLUE)
+        outline,
+      ) +
+      ends +
+      standCollar(k, false, BLUE)
     );
   };
 /** The back panel, seen past the front one: as richly sewn, and in its shade. */

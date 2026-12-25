@@ -94,6 +94,7 @@ import {
 import { closeLids } from "./closed-lids";
 import { headBack } from "../skins/head-seat";
 import {
+  carryLevel,
   settleTail,
   foldWings,
   meetRestingPaw,
@@ -119,6 +120,7 @@ import { drawTunnelMound } from "./tunnel-mound";
 import { StillMoment, type MomentAsked } from "./still-moment";
 import { stillPiece } from "../skins/still-piece";
 import { restOffFace, runUp, stillHold } from "../skins/still-skin";
+import { tailoredFor } from "../skins/tailored/preview";
 import { faceOf, type Box } from "../skins/face-guard";
 import { strokeGroundRing } from "../skins/fx-ground";
 import { pileHeight } from "../skins/signature/rockslide";
@@ -1288,6 +1290,7 @@ export class FighterRig {
         lean: dir === "left" ? -this.root.rotation : this.root.rotation,
         fallen: state === "defeat" ? body.rotation : 0,
       });
+      if (tailoredFor(pose.skin?.skin)?.carries) carryLevel(armL);
       rootCrest(redesign, ears, 0.5);
       foldWings(redesign, wings, 0.5);
       const lid = moodKey(this.character, dir, "happy", this.suffix);

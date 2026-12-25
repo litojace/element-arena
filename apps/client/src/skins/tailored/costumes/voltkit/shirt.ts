@@ -6,12 +6,13 @@ import {
   smooth,
   type Pt,
 } from "../../../../champion-redesign/kit";
+import { bodice } from "../../bodice";
 import { clothFill } from "../../fabric";
 import { drape, sewn, type Drape } from "../../drape";
 import { fading, fold, headShade, hem, seam, stitches } from "../../folds";
 import { lit } from "../../glow";
 import { type Kit } from "../../types";
-import { BLUE, GOLD, LINING, GOLD_LIT, GOLD_DEEP } from "./cloth";
+import { BLUE, GOLD, LINING, GOLD_LIT, GOLD_DEEP, INK } from "./cloth";
 
 /** The shirt buttoned (áo bà ba): its two front panels, its back, its slits. */
 const FRONT =
@@ -153,53 +154,54 @@ export const shirtFront = (k: Kit, side: boolean) => {
           0.5,
         ],
       ];
+  const fill = clothFill(
+    k,
+    "silk",
+    BLUE,
+    side ? [72, 122, 130, 146] : [70, 120, 130, 148],
+  );
+  const cloth =
+    folds
+      .map(([points, width, depth], i) =>
+        fold(k, `f${i}`, points, width, BLUE, { depth }),
+      )
+      .join("") +
+    fading(
+      k,
+      "far",
+      side
+        ? [
+            [133, 114],
+            [130, 142],
+            [134, 166],
+          ]
+        : [
+            [131, 114],
+            [131, 142],
+            [136, 166],
+          ],
+      -13,
+      BLUE.deep,
+      0.6,
+      true,
+    );
+  const sewnOn =
+    seam(placket, BLUE, 1.5) +
+    pocket(on, side ? -0.42 : -0.76, side ? 0.02 : -0.24, 143) +
+    (side ? "" : pocket(on, 0.26, 0.76, 143)) +
+    hem(on.level(159.6), BLUE, "#24589c", BLUE.light, 2.4) +
+    starBand(on, 153.4) +
+    [121, 129.4, 137.8, 146.2]
+      .map((v) => {
+        const { x, y } = on.spot(mid + 0.035, v);
+        return button(x, y);
+      })
+      .join("");
   return (
     behindFlap(k, side) +
-    k.form(
-      shape,
-      clothFill(
-        k,
-        "silk",
-        BLUE,
-        side ? [72, 122, 130, 146] : [70, 120, 130, 148],
-      ),
-      folds
-        .map(([points, width, depth], i) =>
-          fold(k, `f${i}`, points, width, BLUE, { depth }),
-        )
-        .join("") +
-        fading(
-          k,
-          "far",
-          side
-            ? [
-                [133, 114],
-                [130, 142],
-                [134, 166],
-              ]
-            : [
-                [131, 114],
-                [131, 142],
-                [136, 166],
-              ],
-          -13,
-          BLUE.deep,
-          0.6,
-          true,
-        ) +
-        seam(placket, BLUE, 1.5) +
-        pocket(on, side ? -0.42 : -0.76, side ? 0.02 : -0.24, 143) +
-        (side ? "" : pocket(on, 0.26, 0.76, 143)) +
-        hem(on.level(159.6), BLUE, "#24589c", BLUE.light, 2.4) +
-        starBand(on, 153.4) +
-        [121, 129.4, 137.8, 146.2]
-          .map((v) => {
-            const { x, y } = on.spot(mid + 0.035, v);
-            return button(x, y);
-          })
-          .join("") +
-        headShade(k, BLUE),
-    )
+    (side
+      ? k.form(shape, fill, cloth + sewnOn + headShade(k, BLUE))
+      : bodice(k, shape, fill, cloth, { fabric: BLUE, ink: INK, sewnOn }))
   );
 };
 
@@ -235,7 +237,8 @@ export const shirtBack = (k: Kit, moon = true) => {
   const on = FRONT_DRAPE;
   return (
     behindFlap(k, false) +
-    k.form(
+    bodice(
+      k,
       FRONT,
       clothFill(k, "silk", BLUE, [70, 120, 130, 148]),
       fold(
@@ -296,13 +299,17 @@ export const shirtBack = (k: Kit, moon = true) => {
           BLUE.deep,
           0.6,
           true,
-        ) +
-        seam(on.along(125, -0.96, 0.96), BLUE, 1.3) +
-        stitches(on.level(127, -0.96, 0.96), GOLD, 0.9) +
-        (moon ? sewn(moonEmblem(k), on.spot(0, 135.6), 1.05) : "") +
-        hem(on.level(159.6), BLUE, "#24589c", BLUE.light, 2.4) +
-        starBand(on, 153.4) +
-        headShade(k, BLUE),
+        ),
+      {
+        fabric: BLUE,
+        ink: INK,
+        sewnOn:
+          seam(on.along(125, -0.96, 0.96), BLUE, 1.3) +
+          stitches(on.level(127, -0.96, 0.96), GOLD, 0.9) +
+          (moon ? sewn(moonEmblem(k), on.spot(0, 135.6), 1.05) : "") +
+          hem(on.level(159.6), BLUE, "#24589c", BLUE.light, 2.4) +
+          starBand(on, 153.4),
+      },
     )
   );
 };

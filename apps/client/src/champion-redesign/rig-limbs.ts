@@ -63,6 +63,13 @@ export function swingLimbs(
   }
 }
 
+/** How far an arm that carries something level may sway (radians). */
+const LEVEL_SWAY = 0.22;
+/** Keeps what an arm carries on its open palm level, whatever the pose asks. */
+export function carryLevel(arm: Pick<Limb, "rotation">) {
+  arm.rotation = LEVEL_SWAY * Math.tanh(arm.rotation / LEVEL_SWAY);
+}
+
 /** Where a raised arm begins to reach, and where it reaches fully (radians). */
 const REACH_FROM = 0.4,
   REACH_FULL = 1.5;

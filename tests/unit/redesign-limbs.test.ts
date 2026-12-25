@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import {
+  carryLevel,
   meetRestingPaw,
   RAISED_AT,
   reachLimbs,
@@ -51,6 +52,15 @@ describe("a redesigned champion's raised arms", () => {
       reachLimbs(design, held, "down", DOWN, { ...BOTH, still: "armR" }).armR,
     ).toBe(false);
     expect(held.armR).toEqual({ x: 0, rotation: -1.2, scaleY: 1 });
+  });
+
+  it("keep what an open palm carries level, whatever the pose asks", () => {
+    for (const asked of [-2.45, -1.2, 1.2, 2.45]) {
+      const arm = { rotation: asked };
+      carryLevel(arm);
+      expect(Math.abs(arm.rotation), `asked for ${asked}`).toBeLessThan(0.25);
+      expect(Math.sign(arm.rotation)).toBe(Math.sign(asked));
+    }
   });
 
   it("keep the resting drawing, at its own length, where a skin wears something", () => {

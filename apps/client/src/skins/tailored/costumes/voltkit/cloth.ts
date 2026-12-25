@@ -1,5 +1,7 @@
 import { fabric } from "../../fabric";
 
+/** Voltkit's outline in this skin. */
+export const INK = "#583610";
 /** The cloths and gold thread of the costume, shared by its pieces. */
 export const BLUE = fabric("silk", "#2f6fb8", {
     light: "#8cc6f2",

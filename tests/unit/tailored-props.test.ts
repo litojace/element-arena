@@ -164,7 +164,7 @@ describe("props in a fight", () => {
     ["voltkit", "a", "body"],
     ["voltkit", "b", "armL"],
     ["voltkit", "a", "head"],
-    ["tidefin", "b", "armR"],
+    ["tidefin", "b", "armL"],
   ] as const)("%s %s draws a bolder %s", (id, direction, part) => {
     const look = { skin: `${id}-hon-viet`, stage: 1 };
     previewTailored(look.skin, direction as Direction);
@@ -191,8 +191,8 @@ describe("props in a fight", () => {
   it("gives a fight the bold set and the Lobby the whole one", () => {
     const look = { skin: "tidefin-hon-viet", stage: 1 };
     previewTailored(look.skin, "b");
-    expect(marksOf(fightAssets("tidefin", look), "armR")).toBeLessThan(
-      marksOf(rigAssets("tidefin", look), "armR"),
+    expect(marksOf(fightAssets("tidefin", look), "armL")).toBeLessThan(
+      marksOf(rigAssets("tidefin", look), "armL"),
     );
   });
 });
@@ -209,4 +209,25 @@ describe("a rig in a tailored costume", () => {
     expect(views.length).toBeGreaterThanOrEqual(3);
     expect(views).toHaveLength(new Set(views).size);
   });
+});
+
+describe("Tidefin's lamp and blade", () => {
+  const look = { skin: "tidefin-hon-viet", stage: 3 };
+  const piece = (dir: "down" | "left" | "up", part: "body" | "armL" | "armR") =>
+    creatureSvgRenderer("tidefin", dir, "normal", look)(part, CANVAS);
+  it.each(["a", "b"] as const)(
+    "%s carries the lamp in the paw that never draws the blade, and never raises it",
+    (direction) => {
+      previewTailored(look.skin, direction);
+      for (const dir of ["down", "left", "up"] as const) {
+        expect(piece(dir, "armL"), dir).toContain('class="lume"');
+        expect(piece(dir, "armR"), dir).not.toContain('class="lume"');
+      }
+      const raised = rigAssets("tidefin", look)
+        .map(({ key }) => key)
+        .filter((key) => key.includes("-raised"));
+      expect(raised.some((key) => key.includes("armR"))).toBe(true);
+      expect(raised.filter((key) => key.includes("armL"))).toEqual([]);
+    },
+  );
 });

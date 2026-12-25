@@ -65,7 +65,7 @@ export const VOLTKIT_B: TailoredCostume = {
     const { dir } = view,
       side = dir === "left";
     return {
-      ...together(sleeves(view, "open"), lanternArm(view)),
+      ...together(sleeves(view), lanternArm(view)),
       ...trousers(side),
       body:
         dir === "up"
@@ -80,7 +80,9 @@ export const VOLTKIT_B: TailoredCostume = {
                 behindFlap(k, side),
               over: (k) =>
                 sash(k, dir) +
-                (side ? OPEN.side : OPEN.front).map(openPanel(k)).join(""),
+                (side ? OPEN.side : OPEN.front)
+                  .map(openPanel(k, side))
+                  .join(""),
             },
       head: { over: mask(view) },
     };

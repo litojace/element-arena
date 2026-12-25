@@ -1,5 +1,11 @@
-import { line, smooth, type Pt } from "../../../../champion-redesign/kit";
+import {
+  group,
+  line,
+  smooth,
+  type Pt,
+} from "../../../../champion-redesign/kit";
 import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
+import { UNDER_SHOULDER } from "../../../../champion-redesign/plush/joints";
 import type { RestingArm } from "../../../../champion-redesign/plush/arm-rest";
 import { fabric } from "../../fabric";
 import { lotusLamp } from "../../props/lotus";
@@ -9,7 +15,6 @@ import { otherArm, raisedArm, sleeved, type SleeveCut } from "../../sleeve";
 import type {
   Piece,
   TailoredCostume,
-  TailoredLayer,
   TailoredLayers,
   TailorView,
 } from "../../types";
@@ -19,11 +24,14 @@ import {
   type DressCut,
   FLOWING,
   GOLD,
+  INK,
   panelBehind,
   underDress,
   SLIM,
   trouser,
+  VIOLET,
 } from "./ao-dai";
+import { bladeStrap } from "./blade-strap";
 import { lotusCollar } from "./lotus-collar";
 
 /**
@@ -31,8 +39,6 @@ import { lotusCollar } from "./lotus-collar";
  * the river's scales, a poem hat, and a paper lotus to set afloat.
  */
 const POSE = ARM_POSES.tidefin;
-const INK = "#4a1430",
-  VIOLET = fabric("silk", "#9a57b8", { light: "#ecc9fa", deep: "#4a1f6e" });
 const SLEEVE: SleeveCut = {
   fabric: BLUE,
   ink: INK,
@@ -47,31 +53,86 @@ const SLEEVE: SleeveCut = {
 type Arm = Pick<RestingArm, "spine" | "wrist">;
 const to = (arm: Arm, wrist: number): Arm => ({ ...arm, wrist });
 
-const LAMP: Record<TailorView["dir"], { x: number; y: number; r: number }> = {
-  down: { x: 158, y: 138, r: 17 },
-  left: { x: 62, y: 139, r: 17 },
-  up: { x: 161, y: 136, r: 17 },
+/**
+ * The lamp, in the paw that never draws the blade: its leaf lies in the palm.
+ * `raised`: turned back on an arm drawn to be raised (raised-arm.ts).
+ */
+interface LampPlace {
+  x: number;
+  y: number;
+  r: number;
+  raised?: boolean;
+}
+const LAMP: Record<TailorView["dir"], LampPlace> = {
+  down: { x: 45.4, y: 149, r: 17 },
+  left: { x: 56, y: 146, r: 17 },
+  up: { x: 45.4, y: 149, r: 17 },
 };
+const RAISED_LAMP: LampPlace = { x: 86, y: 151, r: 17, raised: true };
+const lampIn =
+  ({ x, y, raised, r }: LampPlace, small: boolean): Piece =>
+  (k) => {
+    const lamp = lotusLamp(k, "lamp", {
+      ...(raised ? { x: 0, y: 0 } : { x, y }),
+      r,
+      small,
+    });
+    return raised ? group(lamp, `translate(${x} ${y}) rotate(-95)`) : lamp;
+  };
+/** The near arm raised, as it is drawn in profile (raised-arm.ts). */
+const RAISED_SIDE = to(raisedArm([105, 126], 38), 0.7);
+const raised = (way: 1 | -1) =>
+  raisedArm(
+    [100 + way * (UNDER_SHOULDER[0] - 100), UNDER_SHOULDER[1]],
+    0,
+    way,
+    4,
+  );
 const armsOf = (
   { dir, arms, small }: TailorView,
   cut: SleeveCut,
-  lamp: { x: number; y: number; r: number },
+  grown: number,
 ): TailoredLayers => {
-  const held = (arm: TailoredLayer): TailoredLayer => ({
-    ...arm,
-    under: (k) => lotusLamp(k, "lamp", { ...lamp, small }),
-  });
-  if (dir === "left")
+  const isRaised = arms === "raised",
+    side = dir === "left",
+    place = isRaised && !side ? RAISED_LAMP : LAMP[dir];
+  // A bigger lamp stands further out, its leaf still in the palm.
+  const further = place.raised ? 0 : -20 * (grown - 1);
+  const lamp = lampIn(
+    { ...place, x: place.x + further, r: place.r * grown },
+    small,
+  );
+  if (side)
     return {
-      armR: sleeved("near", to(POSE.side, 0.68), cut, "across"),
-      armL: held(sleeved("far", to(POSE.far, 0.68), cut, "behind")),
+      armR: sleeved(
+        "near",
+        isRaised ? RAISED_SIDE : to(POSE.side, 0.68),
+        cut,
+        "across",
+      ),
+      ...(!isRaised && {
+        armL: {
+          ...sleeved("far", to(POSE.far, 0.68), cut, "under"),
+          under: lamp,
+        },
+      }),
     };
   return {
-    armR: held(sleeved("r", to(POSE.front, 0.68), cut, "beside")),
-    armL:
-      arms === "raised"
-        ? sleeved("l", raisedArm([84, 126], 0, -1), cut, "raised")
-        : sleeved("l", to(otherArm(POSE.front), 0.68), cut, "beside"),
+    armR: sleeved(
+      "r",
+      isRaised ? raised(1) : to(POSE.front, 0.68),
+      cut,
+      "under",
+    ),
+    armL: {
+      ...sleeved(
+        "l",
+        isRaised ? raised(-1) : to(otherArm(POSE.front), 0.68),
+        cut,
+        "under",
+      ),
+      under: lamp,
+    },
   };
 };
 
@@ -172,24 +233,29 @@ const costume = ({
   ribbons,
   flowerAt,
 }: Direction): TailoredCostume => ({
+  carries: "armL",
   dress(view) {
     const { dir } = view,
       side = dir === "left",
+      back = dir === "up",
       [left, right] = legsAt(dir);
     return {
-      ...armsOf(view, sewnSleeve, {
-        ...LAMP[dir],
-        // A bigger lamp stands as far out again, clear of the collar.
-        x: LAMP[dir].x + (side ? -47 : 24) * (lamp - 1),
-        r: LAMP[dir].r * lamp,
-      }),
+      ...armsOf(view, sewnSleeve, lamp),
       legL: { over: trouser(left) },
       legR: { over: trouser(right) },
       ...(dir === "down" && { wings: { over: panelBehind(cut.behind) } }),
       body: {
-        over: (k) => underDress(side)(k) + dress(dir, { cut, flowerAt })(k),
+        // From behind the collar goes with the dress: the blade lies over it.
+        over: (k) =>
+          underDress(side)(k) +
+          dress(dir, {
+            cut,
+            flowerAt,
+            worn: (panel) => (panel ? "" : bladeStrap(dir)),
+          })(k) +
+          (back && collar ? group(lotusCollar(k, dir), "translate(0 4)") : ""),
       },
-      ...(collar && { scarf: { over: (k) => lotusCollar(k, dir) } }),
+      ...(collar && !back && { scarf: { over: (k) => lotusCollar(k, dir) } }),
       head: { over: underHat(dir, ribbons) },
       flame: { over: (k) => poemHat(k, dir, HAT[dir]) },
     };
@@ -207,7 +273,7 @@ export const TIDEFIN_A = costume({
 export const TIDEFIN_B = costume({
   cut: FLOWING,
   sleeve: { ...SLEEVE, ease: [2.4, 4.2, 7.6], bow: 4 },
-  lamp: 1.18,
+  lamp: 1.1,
   collar: true,
   ribbons: true,
   flowerAt: null,

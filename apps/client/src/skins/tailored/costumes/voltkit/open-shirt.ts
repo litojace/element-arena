@@ -1,8 +1,9 @@
 import { smooth, type Pt } from "../../../../champion-redesign/kit";
+import { bodice } from "../../bodice";
 import { clothFill } from "../../fabric";
 import { fold, headShade, hem } from "../../folds";
 import { type Kit } from "../../types";
-import { BLUE, GOLD, GOLD_LIT } from "./cloth";
+import { BLUE, GOLD, GOLD_LIT, INK } from "./cloth";
 
 /** The shirt worn open over the belly, its panels swinging out as it dances. */
 export const OPEN = {
@@ -127,17 +128,23 @@ interface OpenPanel {
   foot: readonly Pt[];
 }
 export const openPanel =
-  (k: Kit) =>
-  ({ shape, span, folds, rim, foot }: OpenPanel, i: number) =>
-    k.form(
-      shape,
-      clothFill(k, `panel${i}`, BLUE, span),
-      folds
-        .map(([points, width, depth], j) =>
-          fold(k, `p${i}${j}`, points, width, BLUE, { depth }),
-        )
-        .join("") +
-        hem(smooth(foot, false), BLUE, GOLD, GOLD_LIT, 1.5) +
-        hem(smooth(rim, false), BLUE, GOLD, GOLD_LIT, 1.7) +
-        headShade(k, BLUE),
-    );
+  (k: Kit, side: boolean) =>
+  ({ shape, span, folds, rim, foot }: OpenPanel, i: number) => {
+    const fill = clothFill(k, `panel${i}`, BLUE, span);
+    const cloth = folds
+      .map(([points, width, depth], j) =>
+        fold(k, `p${i}${j}`, points, width, BLUE, { depth }),
+      )
+      .join("");
+    const sewnOn =
+      hem(smooth(foot, false), BLUE, GOLD, GOLD_LIT, 1.5) +
+      hem(smooth(rim, false), BLUE, GOLD, GOLD_LIT, 1.7);
+    return side
+      ? k.form(shape, fill, cloth + sewnOn + headShade(k, BLUE))
+      : bodice(k, shape, fill, cloth, {
+          sewnOn,
+          fabric: BLUE,
+          ink: INK,
+          shoulders: "first",
+        });
+  };

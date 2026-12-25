@@ -7,6 +7,7 @@ import {
   starLantern,
   type LanternPlace,
 } from "../../props/star-lantern";
+import { INK } from "./cloth";
 import {
   type Candle,
   type Kit,
@@ -70,7 +71,7 @@ export const rodTie = (dir: Dir) => {
   const run = POLE[dir].tie,
     d = smooth(run, false);
   return (
-    line(d, "#583610", 7.4) +
+    line(d, INK, 7.4) +
     line(d, RIBBON_RED, 4) +
     ribbonBow(run[run.length - 1], 0.62)
   );

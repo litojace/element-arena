@@ -1,5 +1,6 @@
 import {
   alongSpine,
+  edged,
   flat,
   line,
   smooth,
@@ -9,7 +10,8 @@ import {
 import type { Spine } from "../../champion-redesign/plush/materials";
 import type { RestingArm } from "../../champion-redesign/plush/arm-rest";
 import { clothFill, type Fabric } from "./fabric";
-import { along, armhole, type Sewn, type Sides } from "./armhole";
+import { along, armhole, outOfBodice, type Sewn, type Sides } from "./armhole";
+import { shoulderCloth } from "./bodice";
 import { fading, fold, headShade } from "./folds";
 import type { Kit, TailoredLayer } from "./types";
 
@@ -54,16 +56,6 @@ const innerSide = (spots: readonly SpinePoint[]): Side => {
   return a.dx * b.dy - a.dy * b.dx > 0 ? 1 : -1;
 };
 
-/** The side that comes over the shoulder: the upper one, or the outer of the bend. */
-const upperSide = (spots: readonly SpinePoint[], sewn: Sewn): Side =>
-  sewn === "beside"
-    ? beside(spots[2], 1)[1] < beside(spots[2], -1)[1]
-      ? 1
-      : -1
-    : innerSide(spots) === 1
-      ? -1
-      : 1;
-
 function sleeve(
   k: Kit,
   name: string,
@@ -83,7 +75,7 @@ function sleeve(
     },
   );
   const inner = innerSide(spots),
-    outer = upperSide(spots, sewn),
+    outer: Side = inner === 1 ? -1 : 1,
     lit = litSide(spots),
     end = spots[PLACES - 1];
   const edge = (way: Side) => spots.map((spot) => beside(spot, way));
@@ -100,18 +92,13 @@ function sleeve(
   const down = edge(outer),
     lower = edge(outer === 1 ? -1 : 1),
     up = [...lower].reverse();
-  const { cut, inked, close, seam, creases } = armhole(
-    { upper: down, lower },
-    sewn,
-    fabric,
-    ink,
-  );
+  const { cut, inked, ends } = armhole({ upper: down, lower }, sewn, ink);
   /** Down the upper side, over the open end and up the lower one. */
   const round = ({ upper, lower }: Sides) =>
     smooth(upper, false) +
     lip(down[PLACES - 1], up[0], tip) +
     along([...lower].reverse());
-  const shape = `${round(cut)}${close}`;
+  const shape = `${round(cut)}Z`;
   // Across the middle of the arm, from the lit side to the other.
   const middle = spots[5],
     [ax, ay] = beside(middle, lit),
@@ -135,8 +122,6 @@ function sleeve(
       crease: 1.5,
     });
   });
-  // The head's shade falls on the shoulder of both, so that they meet in it.
-  const shaded = sewn === "beside" || sewn === "across";
   const shadeEdge = edge(lit === 1 ? -1 : 1);
   let cuffArt = "";
   if (cuff) {
@@ -169,29 +154,36 @@ function sleeve(
   const paw = { ...end, half: end.half - hem - 0.8 };
   const [pawA, pawB] = [beside(paw, outer), beside(paw, outer === 1 ? -1 : 1)];
   const shade = `M${p(pawA)}${lip(pawA, pawB, [tip[0] + end.dx * 1.6, tip[1] + end.dy * 1.6])}`;
+  const cloth = k.form(
+    shape,
+    clothFill(k, name, fabric, span),
+    fading(
+      k,
+      `${name}d`,
+      shadeEdge,
+      (lit === 1 ? 1 : -1) * middle.half * 1.1,
+      fabric.deep,
+      0.62,
+      true,
+    ) +
+      bends.join("") +
+      (sewn === "under" ? shoulderCloth(k, fabric) : "") +
+      headShade(k, fabric) +
+      (worn?.(spots) ?? "") +
+      cuffArt,
+    { outline: "" },
+  );
+  /** A place along the arm, 0 its root. */
+  const placeAt = (t: number): Pt => {
+    const { x, y } = spots[Math.round(t * (PLACES - 1))];
+    return [x, y];
+  };
   return (
     // The shade the sleeve throws on the paw.
     line(shade, fabric.deep, 3.4, 0.4) +
-    k.form(
-      shape,
-      clothFill(k, name, fabric, span),
-      fading(
-        k,
-        `${name}d`,
-        shadeEdge,
-        (lit === 1 ? 1 : -1) * middle.half * 1.1,
-        fabric.deep,
-        0.62,
-        true,
-      ) +
-        bends.join("") +
-        seam +
-        (shaded ? headShade(k, fabric) : "") +
-        (worn?.(spots) ?? "") +
-        cuffArt,
-      { outline: round(inked) },
-    ) +
-    creases
+    (sewn === "across" ? outOfBodice(k, name, cloth, placeAt) : cloth) +
+    edged(round(inked)) +
+    ends
   );
 }
 

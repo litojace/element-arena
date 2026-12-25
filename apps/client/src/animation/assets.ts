@@ -15,6 +15,7 @@ import {
   type SkinLook,
 } from "../creature-design";
 import { SKIN_ART, isMythicArt } from "../skins/skin-art";
+import { tailoredFor } from "../skins/tailored/preview";
 import { profilePivot } from "../creature-profile";
 import { measuredBox, widestBox } from "./rig-bounds";
 import {
@@ -582,8 +583,10 @@ function raisedArmAssets(
   small: boolean,
 ): RigAsset[] {
   const suffix = skinSuffix(id, look);
+  // An arm that carries something level never rises (carryLevel, rig-limbs.ts).
+  const level = tailoredFor(look?.skin)?.carries;
   return directions.flatMap((dir) => {
-    const arms = risingArms(id, dir);
+    const arms = risingArms(id, dir).filter((arm) => arm !== level);
     if (!arms.length) return [];
     const render = creatureSvgRenderer(
       id,
