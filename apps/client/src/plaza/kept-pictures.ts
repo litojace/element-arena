@@ -28,6 +28,8 @@ export function keepPictures(ctx: CanvasRenderingContext2D) {
   return {
     ground,
     drawnBy,
+    /** Say so before each frame is drawn, at `now` (ms). */
+    nextFrame: (now: number) => shrinks.nextFrame(now),
     release,
     /** The Plaza closes for good. */
     stop() {
