@@ -85,3 +85,6 @@ In every row: front standing, front steps, side, side steps, back, back steps.
 - `11-tidefin-lotus-lamp.png`, `12-tidefin-lotus-lamp-close.png`: Tidefin's Hồn
   Việt lamp, every emote, side and back. OLD is claude/costumes-2-0-trial
   (44bb0d2b), NEW is a local join of it with c33af472, never pushed.
+- `13-other-paw-waves.png`, `14-other-paw-close.png`: the other paw's wave.
+  OLD is 9424fab2, NEW the commit after it, both on a local join with
+  claude/costumes-2-0-trial (44bb0d2b), never pushed, for Tidefin's lamp.
