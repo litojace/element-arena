@@ -4,86 +4,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CHARACTERS, FIGHTER_IDS, type CharacterId } from "@arena/shared";
 import { phaserLib } from "./phaser-pipeline";
 import { fakeScene } from "./ultimate-scene";
+import { alive, battle, listening, unseenPhaser } from "./unseen-phaser";
 
-/** A layer or sprite that takes every call, and knows when it is destroyed. */
-const alive = new Set<object>();
 const { graphics } = fakeScene({ held: true });
-class Unseen {
-  constructor(readonly scene: unknown) {
-    const own = this as object,
-      gone: (() => void)[] = [],
-      paper = graphics(),
-      object: object = new Proxy(own, {
-        get: (_t, key) => {
-          if (key === "scene") return scene;
-          if (key === "once")
-            return (_event: string, done: () => void) => gone.push(done);
-          if (key === "destroy")
-            return () => {
-              alive.delete(object);
-              gone.forEach((done) => done());
-            };
-          const call = paper[key];
-          return typeof call === "function"
-            ? (...args: unknown[]) => {
-                call(...args);
-                return object;
-              }
-            : call;
-        },
-      });
-    alive.add(object);
-    return object as Unseen;
-  }
-}
-class Emitter {
-  static open = new Set<Emitter>();
-  private heard = new Map<string, [(...a: unknown[]) => void, unknown][]>();
-  constructor() {
-    Emitter.open.add(this);
-  }
-  on(event: string, call: (...a: unknown[]) => void, on?: unknown) {
-    this.heard.set(event, [...(this.heard.get(event) ?? []), [call, on]]);
-  }
-  once = this.on;
-  off(event: string, call: unknown) {
-    this.heard.set(
-      event,
-      (this.heard.get(event) ?? []).filter(([c]) => c !== call),
-    );
-  }
-  emit(event: string, ...args: unknown[]) {
-    for (const [call, on] of this.heard.get(event) ?? []) call.apply(on, args);
-  }
-  removeAllListeners() {
-    Emitter.open.delete(this);
-  }
-}
 vi.mock("../../apps/client/src/phaser-runtime", () => ({
-  phaser: () => ({
-    GameObjects: { Graphics: Unseen, Image: Unseen, Rectangle: Unseen },
-    Events: { EventEmitter: Emitter },
-  }),
+  phaser: () => library,
 }));
-
-/** The battle's own scene: nothing of it but what a stand-in may borrow. */
-function battle(renderer = 1) {
-  const asked: string[] = [];
-  const scene = new Proxy(
-    {
-      sys: { game: { renderer: { type: renderer } } },
-      textures: { exists: () => true },
-      cameras: { main: { width: 844, height: 390 } },
-    } as Record<string, unknown>,
-    {
-      get: (own, key) => {
-        if (!(key in own)) asked.push(String(key));
-        return own[key as string];
-      },
-    },
-  );
-  return { scene: scene as never, asked };
-}
+const library = unseenPhaser(graphics);
 
 async function fresh() {
   vi.resetModules();
@@ -99,7 +26,7 @@ describe("effects rehearsed behind the loading screen", () => {
   let failed: ReturnType<typeof vi.spyOn>;
   beforeEach(() => {
     alive.clear();
-    Emitter.open.clear();
+    listening.clear();
     failed = vi.spyOn(console, "error").mockImplementation(() => undefined);
   });
   afterEach(() => vi.restoreAllMocks());
@@ -130,7 +57,7 @@ describe("effects rehearsed behind the loading screen", () => {
     expect(alive.size).toBeGreaterThan(0);
     while (!rehearsal.ready(cast, HIGH)) rehearsal.step(1000);
     expect(alive.size).toBe(0);
-    expect(Emitter.open.size).toBe(0);
+    expect(listening.size).toBe(0);
     expect(random).not.toHaveBeenCalled();
     expect(Math.random).toBe(random);
   });
@@ -142,7 +69,7 @@ describe("effects rehearsed behind the loading screen", () => {
     rehearsal.step(0);
     rehearsal.close();
     expect(alive.size).toBe(0);
-    expect(Emitter.open.size).toBe(0);
+    expect(listening.size).toBe(0);
   });
 
   it("plays only who is in the match, and each once", async () => {
