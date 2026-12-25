@@ -164,7 +164,6 @@ The stage is made in the round's countdown and asleep through the fight.
 From the moment the results are on the page nothing is fetched, painted or
 read back, but an aura's still rings, painted once at the size they settle
 at (about 2 ms), and a story prize's thumbnail, a file the app already keeps.
-Once the ground has faded in over the court, the fight under it is no longer
-drawn (`stageCovers`, asked by ArenaScene each frame): 96 draw calls in
-0.4 s of a finished 1v1 became none. It goes on being updated, so the next
-round or a rematch draws at once. `tests/visual/results-opens.spec.ts`.
+Once the ground has faded in over the court, the fight under it rests: its
+loop sleeps until another round, a rematch or the way out
+(`restUnderResults`, battle-renderer.ts). `tests/visual/results-opens.spec.ts`.

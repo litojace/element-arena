@@ -5,7 +5,7 @@
  */
 import type { Snapshot } from "@arena/shared";
 import { identityOf, skinOf } from "../../app/identity";
-import { myId, onStateChange } from "../../app/app-state";
+import { myId, onStateChange, state } from "../../app/app-state";
 import { kit, phaser } from "../../phaser-runtime";
 import { viewportSize } from "../../viewport-size";
 import type { Cast } from "../end/view";
@@ -34,8 +34,9 @@ export function prepareStage(s: Snapshot, you: string) {
 /** It is made (or there is nothing to make): the fight may start. */
 export const stageReady = () => stage?.ready() ?? true;
 export const stageMark = () => stage?.mark() ?? "";
-/** The results hide the whole court: the fight under them need not be drawn. */
-export const stageCovers = (now: number) => stage?.covers(now) ?? false;
+/** The results hide the whole court, so the fight under them can rest. */
+export const stageCovers = () =>
+  state?.phase === "finished" && !!stage?.covers(performance.now());
 
 export function showStage(
   s: Snapshot,

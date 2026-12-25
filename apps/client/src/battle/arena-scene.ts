@@ -178,7 +178,6 @@ import type { PillarRig } from "../raid-grumble-pillars-rig";
 import type { LayerAt } from "../raid-layers";
 import { raidTargets } from "../raid-targets";
 import type { ArtNode } from "../rig-health";
-import { stageCovers } from "../results/screen/stage-keeper";
 import { battleAuraScale } from "../shop-preview-layout";
 import { drawCollectionAura } from "../skins/collection-fx";
 import { fighterSkillColor, isMythicArt, wornArt } from "../skins/skin-art";
@@ -1886,7 +1885,6 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     });
   }
   update(_time: number, smoothed: number) {
-    this.sys.setVisible(!stageCovers(performance.now()));
     // The ground is painted across frames (court-paint/ground-textures.ts),
     // a share of the time the frame before really took.
     this.ground?.step(

@@ -1,6 +1,12 @@
 import { storyScreensAllowed } from "../story/story-flag";
 import type { Snapshot } from "../../../../packages/shared/src/index";
-import { connected, myId, reducedMotion, state } from "../app/app-state";
+import {
+  connected,
+  myId,
+  onStateChange,
+  reducedMotion,
+  state,
+} from "../app/app-state";
 import { ArenaWait } from "../arena-wait";
 import { matchMusic, matchSounds } from "../battle-music";
 import {
@@ -30,6 +36,7 @@ import { kit, loadPhaser, phaser } from "../phaser-runtime";
 import { memoryShortInBattle, rendererDensity } from "../render-budget";
 import {
   prepareStage,
+  stageCovers,
   stageMark,
   stageReady,
 } from "../results/screen/stage-keeper";
@@ -467,6 +474,7 @@ export function ensureBattleRenderer() {
   });
   gameInstance.events.on(Phaser.Core.Events.POST_RENDER, () => {
     if (stepStart) setFrameWork(performance.now() - stepStart);
+    restUnderResults();
   });
   // A player can return home while the first texture load is still finishing.
   gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);
@@ -481,6 +489,19 @@ export function ensureBattleRenderer() {
     fitRenderer,
   );
 }
+/** The fight's loop sleeps under the results, which hide the whole court. */
+let resting = false;
+function restUnderResults() {
+  if (!stageCovers()) return;
+  resting = true;
+  gameInstance?.loop.sleep();
+}
+/** Another round, a rematch or the way out: it goes on from there. */
+onStateChange(() => {
+  if (!resting || stageCovers()) return;
+  resting = false;
+  syncBattleLoop();
+});
 /** A hidden battle canvas must not compete with the menu or Shop preview. */
 export function syncBattleLoop() {
   if (!gameInstance) return;
