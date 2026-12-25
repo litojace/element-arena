@@ -1,3 +1,4 @@
+import { smoothstep } from "../../animation/fade-curves";
 import { mix } from "../fx-timing";
 import { limb, type G, type Pt, type Stage } from "./shapes";
 
@@ -53,7 +54,8 @@ export function streaks(
     g.fillStyle(o.tone.lit, a).fillPoints(shape(o, 0.45), true);
 }
 
-/** Branches of fire along `paths` (root to tip, in effect units). */
+/** Branches of fire along `paths` (root to tip, in effect units): slim at the
+ *  root, fullest near the end, which closes like a drop. */
 export function branches(
   g: G,
   s: Stage,
@@ -62,13 +64,12 @@ export function branches(
   a: number,
   plain: boolean,
 ) {
+  const half = (f: number) =>
+    mix(0.3, 1, f) * Math.sqrt(1 - smoothstep(0.7, 1, f));
   const row = (w: number, color: number, alpha: number) => {
     g.fillStyle(color, alpha);
     for (const p of paths)
-      g.fillPoints(
-        limb(p, (f) => w * mix(0.3, 1, f), plain ? 6 : 10).map(s.at),
-        true,
-      );
+      g.fillPoints(limb(p, (f) => w * half(f), plain ? 7 : 12).map(s.at), true);
   };
   row(2.5, tone.ink, 0.75 * a);
   row(1.35, tone.base, a);
