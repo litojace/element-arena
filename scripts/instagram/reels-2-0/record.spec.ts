@@ -44,6 +44,8 @@ for (const name of process.env.SCENES?.split(",") ?? Object.keys(SCENES))
       page: PAGE,
       seen: PART.width,
       out: OUT,
+      words: false,
+      ultNames: scene.ultNames,
     });
     try {
       // The clock stops before the warm-up, so every snapshot arrives 1/FPS

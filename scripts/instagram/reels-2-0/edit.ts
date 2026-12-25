@@ -22,6 +22,13 @@ if (!reel) throw new Error(`edit: no Reel "${name}" in reels.ts`);
 const cuts = cutsOf(reel);
 const total = framesOf(cuts) / FPS;
 
+/** How many frames a film really has. */
+const framesIn = (file: string) =>
+  Number(
+    // prettier-ignore
+    run("ffprobe", ["-v", "error", "-count_packets", "-select_streams", "v", "-show_entries", "stream=nb_read_packets", "-of", "csv=p=0", file]),
+  );
+
 const inputs: string[] = [];
 const chain: string[] = [];
 let n = 0;
@@ -31,6 +38,11 @@ cuts.forEach(({ film, from, frames }, i) => {
   const file =
     film === END ? `${OUT}/words/${name}-end.mp4` : `${OUT}/raw/${film}.mp4`;
   if (!existsSync(file)) throw new Error(`edit: ${file} is not made yet`);
+  const has = framesIn(file);
+  if (has < from + frames)
+    throw new Error(
+      `edit: ${file} has ${has} frames, and the Reel shows up to its frame ${from + frames}`,
+    );
   const input = add("-i", file);
   chain.push(
     `[${input}:v]trim=start_frame=${from}:end_frame=${from + frames},setpts=PTS-STARTPTS,fps=${FPS},setsar=1,settb=1/${FPS},format=yuv444p[s${i}]`,
@@ -46,19 +58,22 @@ cuts.slice(1).forEach(({ start, fade }, k) => {
   shown = `x${k}`;
 });
 reel.lines.forEach(({ on: [first, last] }, k) => {
+  // On a cut a line comes and goes with its shots; in a crossfade it fades,
+  // in once its shot is fully there and out before the next begins.
   const a = cuts[first],
-    b = cuts[last];
-  // The first line is there from the first frame, for the feed's silent look.
+    b = cuts[last],
+    after = cuts[last + 1]?.fade ?? 0;
   const from = (a.start + a.fade) / FPS;
-  const to =
-    (b.start + b.frames - (cuts[last + 1]?.fade ?? 0)) / FPS -
-    (reel.lines[k].leave ?? 0);
+  const until = b.start + b.frames - after;
+  const fades = [
+    a.fade && `fade=t=in:st=${from}:d=${LINE_FADE}:alpha=1`,
+    after && `fade=t=out:st=${until / FPS - LINE_FADE}:d=${LINE_FADE}:alpha=1`,
+  ].filter(Boolean);
   // prettier-ignore
   const line = add("-loop", "1", "-framerate", String(FPS), "-t", String(total), "-i", `${OUT}/words/${name}-line-${k}.png`);
-  const fadeIn = from ? `fade=t=in:st=${from}:d=${LINE_FADE}:alpha=1,` : "";
   chain.push(
-    `[${line}:v]format=yuva444p,${fadeIn}fade=t=out:st=${to - LINE_FADE}:d=${LINE_FADE}:alpha=1[l${k}]`,
-    `[${shown}][l${k}]overlay=0:0:format=yuv444:enable='between(t,${from},${to})'[w${k}]`,
+    `[${line}:v]${["format=yuva444p", ...fades].join(",")}[l${k}]`,
+    `[${shown}][l${k}]overlay=0:0:format=yuv444:enable='between(n,${a.start + a.fade},${until - 1})'[w${k}]`,
   );
   shown = `w${k}`;
 });

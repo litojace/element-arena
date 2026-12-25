@@ -11,7 +11,7 @@ import { Clip } from "../../app-store/preview/film";
 import { showChecked } from "../reel-page";
 import { FPS, OUT, REEL } from "./plan";
 import { REELS } from "./reels";
-import { ELEMENTS, bandPage, endPage, headerPage, linePage } from "./words";
+import { ELEMENTS, bandPage, endPage, linePage, namesPage } from "./words";
 
 /** How far the end card's rays turn, in degrees a second. */
 const TURN = 2.5;
@@ -39,8 +39,10 @@ try {
   for (const [i, line] of reel.lines.entries())
     await picture(`${name}-line-${i}`, linePage(line));
   if (reel.shots.some((s) => s.film === "lineup")) {
-    await picture("header", headerPage());
-    for (const e of ELEMENTS) await picture(`band-${e}`, bandPage(e));
+    for (const e of ELEMENTS) {
+      await picture(`band-${e}`, bandPage(e));
+      await picture(`names-${e}`, namesPage(e));
+    }
   }
   await picture(`${name}-end`, endPage(reel.end.colour));
   const clip = new Clip(`${words}/${name}-end.mp4`);

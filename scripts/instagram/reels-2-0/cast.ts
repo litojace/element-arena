@@ -19,18 +19,29 @@ import { OUT, REEL } from "./plan";
 
 /** Event ids well above any the harness's client has seen. */
 const SERIAL = 100_000;
-/** World units an upright picture shows across at its widest framing. */
-const WIDE = (900 * REEL.width) / REEL.height;
+/** Shares of the picture's width and height its fighters may stand across. */
+const FILL = { across: 0.68, down: 0.6 };
+/** How far past that they stand, in world units. */
+function past(now: Spot[], widest: number) {
+  const reach = (at: number[]) => Math.max(...at) - Math.min(...at);
+  const alive = now.filter((s) => s.alive);
+  const across = (widest * REEL.width) / REEL.height;
+  return (
+    Math.max(0, reach(alive.map((s) => s.x)) - across * FILL.across) +
+    Math.max(0, reach(alive.map((s) => s.y)) - widest * FILL.down)
+  );
+}
 /** Score lost for each world unit the fighters spread past that, a frame. */
-const SPREAD_COST = 0.2;
+const SPREAD_COST = 2;
 /** Score lost when the scene's own hit doesn't land in its time. */
 const MISSED = 10_000;
 
 /**
- * A fighter this close below another holds its name plate over the other's
- * face (world units, feet to feet), and what a whole shot of that costs.
+ * A fighter this close below another stands over it, its name plate on the
+ * other's face (world units, feet to feet), and what a whole shot of that
+ * costs.
  */
-const PLATE = { side: 55, from: 20, to: 85, cost: 150 };
+const PLATE = { side: 55, from: 20, to: 85, cost: 400 };
 const platesOnFaces = (now: Spot[]) =>
   now.some((a) =>
     now.some(
@@ -79,8 +90,7 @@ function play(name: string, seed: number, dump?: unknown[], where?: Spot[][]) {
     );
     if (landed && s >= from && s <= to) lands ??= +s.toFixed(2);
     if (platesOnFaces(now)) plates++;
-    const xs = now.filter((s) => s.alive).map((s) => s.x);
-    spread += Math.max(0, Math.max(...xs) - Math.min(...xs) - WIDE * 0.7);
+    spread += past(now, scene.camera.widest);
   }
   const take: Take = {
     seed,
@@ -104,11 +114,14 @@ for (const name of only) {
     throw new Error(
       `no scene "${name}": one of ${Object.keys(SCENES).join(", ")}`,
     );
-  const takes = Array.from({ length: seeds }, (_, i) => play(name, i + 1));
+  const { seed } = SCENES[name];
+  const takes = seed
+    ? [play(name, seed)]
+    : Array.from({ length: seeds }, (_, i) => play(name, i + 1));
   takes.sort((a, b) => b.score - a.score);
   if (takes[0].lands === null)
     throw new Error(
-      `${name}: ${SCENES[name].lands.ability} never lands in its time in ${seeds} fights`,
+      `${name}: ${SCENES[name].lands.ability} never lands in its time in ${takes.length} fights`,
     );
   const snaps: unknown[] = [],
     where: Spot[][] = [];

@@ -13,19 +13,43 @@ import type {
 } from "../../../tests/visual/harness/rig-film";
 import { filmRig } from "../../champion-redesign/film-rig";
 import { withHarness } from "../../champion-redesign/harness";
-import { BAND, CELL, FLOOR, HEADER } from "./lineup-layout";
+import { beatFrames } from "./beats";
+import { BAND, CELL, SCALE, STOP_BEATS } from "./lineup-layout";
 import { FPS, OUT } from "./plan";
 import { ELEMENTS, championsOf } from "./words";
 
-/** Standing as its band comes up, its cast and its win in the middle. */
+/**
+ * The frame of its film each champion is on as its band comes to rest: just
+ * before the best of its win (chosen by eye from every fifth frame).
+ */
+const AT_REST: Record<CharacterId, number> = {
+  cindrake: 23, // leaps, its flame flaring
+  pyranda: 46, // the shy one throws its arms up
+  tidefin: 21, // a flip in the air
+  glacelle: 38, // twirls and rises
+  voltkit: 40, // takes off on its wings
+  coilemur: 53, // shakes its magnets, then jumps
+  pangrove: 49, // hops with its arms out
+  mossloth: 28, // a slow, huge stretch
+  terradon: 15, // one small jump, one big thump
+  wombolder: 36, // digs, then hops
+  lumoth: 45, // opens all four wings
+  sunbara: 28, // leans and offers a hug
+  duskveil: 62, // comes back from nowhere with a boo
+  shadopus: 49, // blinks back into the air
+  mystowl: 38, // spreads its night-sky wings
+  astrabun: 44, // the highest of its moon hops
+  auralynx: 36, // opens its eyes from its trance
+  halcyra: 48, // lands and bows with one wing
+};
+/** Its win, the most its own of a champion's moves, from standing. */
 const STEPS: FilmStep[] = [
-  { move: "idle", seconds: 2.2 },
-  { move: "basic", seconds: 0.6, castMs: 220 },
+  { move: "idle", seconds: 0.5 },
   { move: "victory", seconds: 3 },
 ];
 const LOOK: FilmLook = {
   cell: CELL,
-  scale: 4.2,
+  scale: SCALE,
   background: "transparent",
   sharp: true,
 };
@@ -53,16 +77,14 @@ writeFileSync(
   `${OUT}/lineup/plan.json`,
   JSON.stringify({
     fps: FPS,
-    header: HEADER,
-    band: BAND.height,
-    floor: FLOOR,
+    band: BAND,
     cell: { ...CELL, feet: CELL.height * CELL.feet },
     pairs: ELEMENTS.map((element) => ({
       element,
-      champions: championsOf(element),
+      champions: championsOf(element).map((id) => ({ id, rests: AT_REST[id] })),
     })),
-    // The frame of a film its cast starts on: shown mid-screen.
-    cast: STEPS[0].seconds * FPS,
+    // Frames each band stays, on the song's beats (not whole).
+    stop: STOP_BEATS * beatFrames("pvp-alt"),
     filmed: Math.round(total * FPS),
   }),
 );

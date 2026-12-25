@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FPS } from "../../scripts/instagram/reels-2-0/plan";
 import { REELS } from "../../scripts/instagram/reels-2-0/reels";
+import { SCENES } from "../../scripts/instagram/reels-2-0/scenes";
 import {
   END,
   FADE_FRAMES,
@@ -41,4 +42,14 @@ describe.each(Object.entries(REELS))("Reel %s", (_, reel) => {
       expect(on[1]).toBeLessThan(reel.shots.length);
     }
   });
+});
+
+it("films each fight for as long as its Reel shows it", () => {
+  for (const reel of Object.values(REELS))
+    for (const { film, from, frames } of cutsOf(reel))
+      if (SCENES[film])
+        expect(
+          Math.round(SCENES[film].seconds * FPS),
+          film,
+        ).toBeGreaterThanOrEqual(from + frames);
 });

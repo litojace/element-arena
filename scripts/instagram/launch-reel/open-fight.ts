@@ -22,6 +22,7 @@ const WORD_ROOM = 12;
 const patchesFor = (
   share: number,
   lift: number,
+  words: boolean,
 ): Record<string, [string, string, string][]> => ({
   // Nobody watching the Reel is in the fight: no "YOU" on a plate.
   "player-nameplate.ts": [
@@ -32,7 +33,8 @@ const patchesFor = (
   "battle-text.ts": [
     [
       "  if (!metrics) {",
-      `  const seen = scene.cameras.main.worldView;
+      `  label.setVisible(${words});
+  const seen = scene.cameras.main.worldView;
   const room = (seen.width * ${share} - label.width) / 2 - ${WORD_ROOM};
   if (room > 0)
     label.x = Math.max(seen.centerX - room, Math.min(seen.centerX + room, x));
@@ -88,6 +90,10 @@ export type Look = {
   seen: number;
   /** Ultimates' names this much higher (world units; default 0). */
   liftNames?: number;
+  /** false: no names, health bars, numbers or combo words, only the art. */
+  words?: boolean;
+  /** false: no ultimates' names either. */
+  ultNames?: boolean;
   /** The folder its dumps are in (default this Reel's). */
   out?: string;
 };
@@ -113,13 +119,25 @@ export async function openFight(browser: Browser, dump: string, look: Look) {
     // An ultimate's name keeps 12 px clear of the picture's edges.
     await steerCamera(
       page,
-      patchesFor((look.seen - 24) / look.page.width, look.liftNames ?? 0),
+      patchesFor(
+        (look.seen - 24) / look.page.width,
+        look.liftNames ?? 0,
+        look.words ?? true,
+      ),
     );
     await page.clock.install();
     if (pick.battle.kind === "spire") await openLobby(page);
     else await openHub(page);
     await startBattle(page, pick.battle, dump, dumps);
     await onlyTheFight(page);
+    const hidden = [
+      look.words === false && ".player-nameplate",
+      look.ultNames === false && '[class*="ult-callout"]',
+    ].filter((s) => s !== false);
+    for (const part of hidden)
+      await page.addStyleTag({
+        content: `${part}, ${part} * { visibility: hidden !important; }`,
+      });
     return { page, context, where };
   } catch (e) {
     await context.close();

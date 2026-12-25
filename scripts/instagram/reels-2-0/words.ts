@@ -16,7 +16,7 @@ import {
   shell,
 } from "../launch-reel/words";
 import { KEEP } from "../reel-page";
-import { BAND, HEADER } from "./lineup-layout";
+import { BAND } from "./lineup-layout";
 
 export const ELEMENTS = [
   "fire",
@@ -55,26 +55,24 @@ export function linePage({ text, edge, top = KEEP.top + 26 }: Line) {
   );
 }
 
-/** The line-up's header, which the bands slide under. */
-export const headerPage = () =>
-  shell(
-    `<div style="position:absolute;left:0;right:0;top:0;height:${HEADER}px;background:${HALFTONE}, ${INK};border-bottom:8px solid ${PAPER}"></div>`,
-  );
-
-/** One element's band of the line-up: its colour, and its champions' names. */
+/** One element's band of the line-up: its colour. */
 export function bandPage(element: Element) {
   const colour = elementColour(element);
-  const names = championsOf(element)
-    .map(
-      (id, i) =>
-        `<div class="words" style="position:absolute;left:${i * 540}px;width:540px;top:${BAND.names}px;text-align:center;font-size:58px;line-height:1.2">${CHARACTERS[id].name}</div>`,
-    )
-    .join("");
   return shell(
-    `<div style="position:absolute;left:0;top:0;width:1080px;height:${BAND.height}px;background:${HALFTONE}, linear-gradient(180deg, ${colour}, ${deep(colour, 84)});border-bottom:8px solid ${INK}"></div>
-     <div class="words" style="position:absolute;left:0;width:1080px;top:26px;text-align:center;font-size:40px;line-height:1.2;opacity:.72">${element}</div>${names}`,
+    `<div style="position:absolute;left:0;top:0;width:1080px;height:${BAND.height}px;background:${HALFTONE}, linear-gradient(180deg, ${colour}, ${deep(colour, 84)});border-bottom:10px solid ${INK}"></div>`,
   );
 }
+
+/** Its two champions' names, alone: they show while the band rests. */
+export const namesPage = (element: Element) =>
+  shell(
+    championsOf(element)
+      .map(
+        (id, i) =>
+          `<div class="words" style="position:absolute;left:${i * 540}px;width:540px;top:${BAND.names}px;text-align:center;font-size:84px;line-height:1.2">${CHARACTERS[id].name}</div>`,
+      )
+      .join(""),
+  );
 
 /** The end card, on the Reel's own colour. */
 export function endPage(colour: string) {
