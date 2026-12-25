@@ -6,6 +6,7 @@
  * (so no ink flashes before the painting), and keeps them for the next
  * look.
  */
+import { pictureReady } from "../../../art/picture-ready";
 import { pictureUrl as comicPictureUrl } from "../../comic/scenery/pictures";
 
 const URLS = import.meta.glob<string>("./painted/*.webp", {
@@ -71,4 +72,21 @@ export async function loadTrailPictures(chapter: string): Promise<void> {
         result.reason,
       );
   });
+}
+
+/**
+ * Resolves once a trail on the page can show whole: its pictures loaded,
+ * then its own <img>s decoded, since those are what it draws. (The browser
+ * drops the copies decoded ahead when others need the room, as a comic does,
+ * and the road then stood on a dark screen without its land.) Resolves
+ * either way, so a trail never stays hidden: a picture that can't load is
+ * already named by loadTrailPictures.
+ */
+export async function trailPicturesReady(
+  view: HTMLElement,
+  chapter: string,
+): Promise<void> {
+  await loadTrailPictures(chapter);
+  const shown = view.querySelectorAll<HTMLImageElement>(".wt-layer > img");
+  await Promise.allSettled(Array.from(shown, (img) => pictureReady(img)));
 }

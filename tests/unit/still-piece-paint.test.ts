@@ -1,5 +1,8 @@
 import { expect, it } from "vitest";
-import { paintStillPiece } from "../../apps/client/src/art/still-piece-paint";
+import {
+  paintStillPiece,
+  type PlayedPiece,
+} from "../../apps/client/src/art/still-piece-paint";
 import { stillPiece } from "../../apps/client/src/skins/still-piece";
 
 /**
@@ -8,7 +11,7 @@ import { stillPiece } from "../../apps/client/src/skins/still-piece";
  */
 
 /** Where a piece's origin was put on the canvas behind the fighter. */
-function originOf(id: string) {
+function originOf(id: string | undefined, skin?: string) {
   const moved: number[][] = [];
   const canvas = () =>
     new Proxy({} as Record<string, unknown>, {
@@ -20,7 +23,7 @@ function originOf(id: string) {
             : () => ({ addColorStop() {} }),
       set: (own, name: string, value) => ((own[name] = value), true),
     }) as unknown as CanvasRenderingContext2D;
-  paintStillPiece(canvas(), canvas(), { slot: "victory", id }, "voltkit");
+  paintStillPiece(canvas(), canvas(), { slot: "victory", id, skin }, "voltkit");
   return moved[0];
 }
 
@@ -30,4 +33,32 @@ it("lays what the fighter stands on as much lower as it is high", () => {
   const [x, y] = originOf("trophy-victory");
   // Two art units to a rig unit.
   expect(originOf("rockslide-flex")).toEqual([x, y + lift * 2]);
+});
+
+it("shows what a Legendary skin brings, alone or under the worn piece", () => {
+  const strokes = (piece: Omit<PlayedPiece, "slot">) => {
+    let drawn = 0;
+    const canvas = () =>
+      new Proxy({} as Record<string, unknown>, {
+        get: (own, name: string) =>
+          name in own
+            ? own[name]
+            : () => {
+                if (name === "fill" || name === "stroke") drawn++;
+                return { addColorStop() {} };
+              },
+        set: (own, name: string, value) => ((own[name] = value), true),
+      }) as unknown as CanvasRenderingContext2D;
+    paintStillPiece(
+      canvas(),
+      canvas(),
+      { slot: "victory", ...piece },
+      "voltkit",
+    );
+    return drawn;
+  };
+  const skin = "voltkit-stars-stripes",
+    id = "trophy-victory";
+  expect(strokes({ skin })).toBeGreaterThan(20);
+  expect(strokes({ skin, id })).toBe(strokes({ skin }) + strokes({ id }));
 });

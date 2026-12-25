@@ -143,7 +143,11 @@ import { storyConfig, type StoryConfig } from "./story/config.js";
 import { installStoryRoutes } from "./story/routes.js";
 import { createStoryService } from "./story/service.js";
 import { supabaseStoryStore, type StoryStore } from "./story/store.js";
-import { finishStoryStage } from "./story/story-finish.js";
+import {
+  finishStoryStage,
+  tellStoryResultAgain,
+} from "./story/story-finish.js";
+import { storyRunOf } from "./story/story-arena.js";
 import { registerStoryHandlers } from "./handlers/story.js";
 import { savePartyWin, type PartyWin } from "./party-wins.js";
 import { ZodError } from "zod";
@@ -2319,8 +2323,11 @@ export function createArenaServer(
     if (session.socketId) socketSessions.delete(session.socketId);
     session.socketId = null;
     session.expires = Date.now() + (permanent ? 0 : grace);
+    // A story stage waits for its player: a Keeper's allies are company,
+    // not a party whose fight goes on without you.
     const standIn =
       arena instanceof RaidArena &&
+      !storyRunOf(arena) &&
       ["playing", "countdown", "intermission"].includes(arena.phase) &&
       arena
         .heroes()
@@ -3145,6 +3152,7 @@ export function createArenaServer(
       joinChannel,
       detach,
       broadcast,
+      tellStoryResult: (arena) => tellStoryResultAgain(arena, storyFinish.tell),
       accountSockets,
       connectionLog,
       io,

@@ -67,15 +67,15 @@ const lines: Lines<typeof shop> = {
   "shop.collection.nova-vanguard.skinText":
     "Traje y equipo de héroe original, un efecto propio, y su propio aterrizaje y victoria de héroe",
   "shop.collection.sky-pirates.skinText":
-    "Tricornio y casaca de capitán pirata del cielo, un efecto propio, una entrada soltando el ancla y una victoria con tesoro",
+    "Tricornio y casaca de capitán pirata del cielo, un efecto propio, una entrada soltando el ancla y una victoria con un barco del cielo",
   "shop.collection.hon-viet.skinText":
-    "Una figura de la herencia vietnamita con traje completo y objetos de su historia, bordados que brillan, una entrada con tambor y una victoria con farolillos",
+    "Una figura de la herencia vietnamita con traje completo y objetos de su historia, bordados que brillan, una entrada con tambor y una victoria con títeres de agua",
   "shop.collection.hero-squad.skinText":
     "Un traje de héroe original que luce sus poderes, un emblema que brilla en el pecho y equipo iluminado",
   "shop.collection.neon-campus.skinText":
     "Un club escolar propio, con su equipo y algo que se ilumina",
   "shop.collection.stars-stripes.skinText":
-    "Una figura de EE. UU. con traje completo y piezas que brillan, una entrada en el Paseo de la Fama y una victoria con fuegos artificiales",
+    "Una figura de EE. UU. con traje completo y piezas que brillan, una entrada en el Paseo de la Fama y una victoria con estrellas de fuego",
   "shop.collection.starlight-idol.skinText":
     "Un show propio con lentejuelas y pedrería, luces de escenario que brillan en el traje y una estela de estrellas",
   "shop.collection.rainy-day.skinText":
@@ -83,11 +83,11 @@ const lines: Lines<typeof shop> = {
   "shop.collection.grand-prix.skinText":
     "Un traje de carreras con los colores de su equipo, un número que se ilumina, su propio casco y una estela de humo de llantas",
   "shop.collection.sun-dynasty.skinText":
-    "Una figura de la corte del desierto en oro y lapislázuli con piezas que brillan, una entrada de mosaico solar y una victoria de amanecer alado",
+    "Una figura de la corte del desierto en oro y lapislázuli con piezas que brillan, una entrada de mosaico solar y una victoria de sol alado",
   "shop.collection.wa-no-kokoro.skinText":
     "Una figura de la tradición japonesa con traje completo y los objetos de su historia, farolillos y bordados que brillan, aterrizaje en un anillo de farolillos y victoria con hanabi",
   "shop.collection.arirang.skinText":
-    "Una figura de la tradición coreana en hanbok con los objetos de su historia, un norigae o farolillo que brilla, aterrizaje sobre un bojagi y victoria con cintas de sangmo",
+    "Una figura de la tradición coreana en hanbok con los objetos de su historia, un norigae o farolillo que brilla, aterrizaje sobre un bojagi y victoria con un nudo de seda",
   "shop.collection.hua-yun.skinText":
     "Una figura de la tradición china con traje completo y los objetos de su historia, un nudo chino o farolillo que brilla, aterrizaje de papel recortado y victoria con dragón de seda",
   "shop.collection.alma-mexicana.skinText":
@@ -1270,9 +1270,33 @@ const lines: Lines<typeof shop> = {
   "shop.title.twice-mythic": "Doble Mítico",
   "shop.title.founder": "Miembro Fundador",
   "shop.title.cragmuff-s-bestie": "BFF de Cragmuff",
+  "shop.title.tidelotl-s-bestie": "BFF de Tidelotl",
+  "shop.title.inkpurr-s-bestie": "BFF de Inkpurr",
+  "shop.title.snoozaku-s-bestie": "BFF de Snoozaku",
+  "shop.title.prismell-s-bestie": "BFF de Prismell",
+  "shop.title.lumiwick-s-bestie": "BFF de Lumiwick",
+  "shop.title.the-twins-bestie": "BFF de los Gemelos",
   "shop.reward.stonewool-frame": "Marco Lanapiedra",
   "shop.reward.stonewool-frame.text":
     "Piedras encajadas, rollos de lana y tres cristales de ámbar del Valle Lanapiedra. Solo el modo Historia lo regala",
+  "shop.reward.pearlwater-frame": "Marco Aguaperla",
+  "shop.reward.pearlwater-frame.text":
+    "Una casa de té junto al mar: toldo a rayas, muelle en la puerta y un bote aparcado en el tejado (no preguntes), de los Bajíos Aguaperla. Solo el modo Historia lo regala",
+  "shop.reward.inkwell-frame": "Marco Tintero",
+  "shop.reward.inkwell-frame.text":
+    "Laca negra, un farolillo encendido y una cola que no es tuya, de los Jardines del Tintero. Solo el modo Historia lo regala",
+  "shop.reward.dozy-heights-frame": "Marco Alturas Modorras",
+  "shop.reward.dozy-heights-frame.text":
+    "Nube de atardecer, ocho estrellas de gorro de dormir y una luna que pospuso la alarma, de las Alturas Modorras. Solo el modo Historia lo regala",
+  "shop.reward.promenade-frame": "Marco Paseo Prisma",
+  "shop.reward.promenade-frame.text":
+    "Mármol blanco, bombillas doradas y Prismell de paseo por lo alto, con gafas de sol, del Paseo Prisma. Solo el modo Historia lo regala",
+  "shop.reward.candlewax-frame": "Marco Picos de Cera",
+  "shop.reward.candlewax-frame.text":
+    "Basalto negro, cera tibia que gotea por fuera del borde y una llamita que no se rinde, de los Picos de Cera. Solo el modo Historia lo regala",
+  "shop.reward.coilworks-frame": "Marco Taller de Bobinas",
+  "shop.reward.coilworks-frame.text":
+    "Vías en redondo, un tranvía rojo arriba y dos farolas, azul y amarilla, que nunca se ponen de acuerdo, del Taller de Bobinas. Solo el modo Historia lo regala",
   "shop.reward.trails-end-entrance": "Entrada Fin del Sendero",
   "shop.reward.trails-end-entrance.text":
     "Una roca cae de golpe, se abre llena de lana esponjosa y suelta chispas de ámbar. Todas las estrellas del Valle Lanapiedra, y se nota",

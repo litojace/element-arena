@@ -90,7 +90,7 @@ function mount(seat: Seat | null = ALONE) {
     /** The same where nothing moves: its still version. */
     playStill: (id: string) => {
       stage.tapped();
-      stage.makeWay(id, AT, heldMoment("entrance", id));
+      stage.makeWay(id, AT, { held: heldMoment("entrance", id) });
     },
     aside: (what: "menu" | "invite") =>
       layer.classList.contains(`is-${what}-aside`),
@@ -134,6 +134,33 @@ describe.each(["menu", "invite"] as const)(
       vi.advanceTimersByTime(STILL_PIECE_S.entrance * 1000 - 10);
       expect(aside(what)).toBe(true);
       vi.advanceTimersByTime(20);
+      expect(aside(what)).toBe(false);
+    });
+
+    it("until a slow stage has played the effect past it", () => {
+      const { stage, aside } = mount();
+      let clock = 5000;
+      stage.makeWay(WIDE, AT, { clock: () => clock });
+      // The stage plays 2 ms in every 3.
+      for (let ms = 0; ms < to * 1000 * 1.5 - 30; ms += 30) {
+        vi.advanceTimersByTime(30);
+        clock += 20;
+      }
+      expect(aside(what)).toBe(true);
+      clock += 40;
+      vi.advanceTimersByTime(60);
+      expect(aside(what)).toBe(false);
+    });
+
+    it("never for long on a stage that stands still or began anew", () => {
+      const { stage, aside } = mount();
+      stage.makeWay(WIDE, AT, { clock: () => 5000 });
+      vi.advanceTimersByTime(to * 1000 * 2 + 10);
+      expect(aside(what)).toBe(false);
+      let clock = 5000;
+      stage.makeWay(WIDE, AT, { clock: () => clock });
+      clock = 0;
+      vi.advanceTimersByTime(to * 1000 + 10);
       expect(aside(what)).toBe(false);
     });
 
@@ -268,10 +295,12 @@ describe("a friend's entrance as they join", () => {
     "sends INVITE off when it reaches it, never the menu (held: %o)",
     (held) => {
       const { stage, aside } = mount();
-      stage.friendArrives(SMALL, AT, held && heldMoment("entrance", SMALL));
+      stage.friendArrives(SMALL, AT, {
+        held: held && heldMoment("entrance", SMALL),
+      });
       vi.advanceTimersByTime(3000);
       expect(aside("invite")).toBe(false);
-      stage.friendArrives(WIDE, AT, held);
+      stage.friendArrives(WIDE, AT, { held });
       vi.advanceTimersByTime(from * 1000 + 1);
       expect(aside("invite")).toBe(true);
       expect(aside("menu")).toBe(false);
@@ -285,8 +314,7 @@ describe("a friend's entrance as they join", () => {
     stage.friendArrives(WIDE, AT);
     // Another, over long before the first one.
     stage.friendArrives(WIDE, AT, {
-      ...heldMoment("entrance", WIDE),
-      seconds: from + 0.3,
+      held: { ...heldMoment("entrance", WIDE), seconds: from + 0.3 },
     });
     vi.advanceTimersByTime(to * 1000 - 10);
     expect(aside("invite")).toBe(true);
