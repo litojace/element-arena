@@ -53,8 +53,8 @@ victory a `DrawnVictory`; add it to `index.ts` and every place that plays one
 
 ## Legendary skins' own victories
 
-A Legendary skin brings a victory of its own, which plays with the one its
-winner wears. All nine are scenes by the rules above, in
+A Legendary skin brings a victory of its own, which plays where its winner
+wears none ("One big scene at a time", below). All nine are scenes by the rules above, in
 `apps/client/src/skins/legend-victories/`: Stars & Stripes' star-shaped
 fireworks, Wa no Kokoro's willow hanabi, Alma Mexicana's papel picado, Sky
 Pirates' ship out of a bank of cloud and Hua Yun's silk dragon after its pearl
@@ -182,7 +182,7 @@ for itself, the same in a match, the Lobby, the Wardrobe, the Shop, on the
 Plaza and with Reduce motion (`ownScene`, `tests/unit/one-scene.test.ts`).
 Only a crowd on the Plaza differs: where a victory worn is too far off to be
 drawn, the skin's own plays. Until 25 Dec both played, and Goldmend's jar
-covered the flower it stood in.
+covered the flower it stood in (owner, 25 Dec 2026: "Chỉ chạy màn đang đeo").
 
 The Wardrobe says which one plays (`screens/own-scene-slot.ts`): with a skin
 that brings its own, the "none" choice of that slot is that scene, named

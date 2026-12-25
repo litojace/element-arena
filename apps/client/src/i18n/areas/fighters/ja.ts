@@ -333,7 +333,7 @@ const lines: Lines<typeof fighters> = {
   // What a skin brings of its own (screens/own-scene-slot.ts).
   "fighters.wardrobe.own": "スキンに付属",
   "fighters.wardrobe.own.note":
-    "スキンに付いてくる演出。ほかを選ぶと、そっちが代わりに出るよ。",
+    "スキン付属の演出。ほかを選ぶと代わりに出るよ。",
   "fighters.wardrobe.own.instead": "スキン付属の「{own}」の代わりに出るよ。",
   "fighters.scene.void-own-entrance": "虚無の門で登場",
   "fighters.scene.void-own-victory": "大剣のフィナーレ",
