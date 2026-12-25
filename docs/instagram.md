@@ -169,6 +169,15 @@ insights and scheduling.
 
 ## Reels first (owner, 21 Dec)
 
+**Every new post is a Reel first** (owner, 25 Dec: "t nghĩ là từ giờ ưu tiên
+làm reel để thu hút ng mới"). Read from the account on 25 Dec 2026: our 6
+Reels reached 66 to 159 accounts each (mean 113), our 17 pictures and
+carousels 4 to 20 (mean 9). So a new post is a Reel, its still is the cover
+and the story; a still or carousel alone only with a reason (a how-to people
+save, a bug notice). Make each Reel for someone who has never seen the game:
+the first second shows the best moment moving, it reads without sound, what
+the game is shows within 3 s, and it ends on "Play free".
+
 Reels reach far more people than pictures: on 21 Dec the four Reels had
 133–175 views each (reach 112–159), the 18 picture and carousel posts
 5–48 (reach 3–20), from each post's insights. So the plan from 28 Dec is
@@ -204,6 +213,39 @@ starts with `pvp-alt`. A Reel already approved keeps the sound it was
 approved with. Reel 29 was cut to the Lobby's song before 22 Dec (Arena
 Stance): post the approved file, or take that song from the commit before
 the change; a new render would play another song.
+
+## Holiday posts (owner, 25 Dec)
+
+"làm 1 post tối nay merry christmas đi, rồi các ngày holiday lớn nữa": a
+picture for each big holiday, its evening at 5:40 PM PT, its story in the same
+run. Each is drawn the game's way, not a contact sheet:
+
+- the champions are the game's own drawings (`creatureSvg`, at the game's
+  line weight), today's looks unless a newer version is live;
+- anything worn for the day (a Santa hat) is fitted with the head-fit kit
+  (`skins/head-fit.ts`) in each champion's view, and is never a Shop item or
+  an event: the picture and caption promise nothing to get;
+- the scenery follows docs/scenery-style.md: a thin warm pen, one main light,
+  shade, snow or weather lying on things, feet on the ground with contact
+  shadows;
+- the words are the greeting and the small wordmark, in the theme's fonts,
+  checked by the no-fallback check before the file is written;
+- kind to people who don't celebrate, no jokes about religion.
+
+Christmas 2026 (Reel 32 and the afternoon's story): the Reel and the story
+picture come from one animated scene, made by a second session on the game's
+live rigs (its scripts: `scripts/instagram/christmas-reel/` on the
+`claude/christmas-reel` branch); the story is a still of that scene and the
+Reel's cover its last frame. `scripts/instagram/holiday/` holds the first
+painted scene (the Plaza's painted houses graded to night, the Plaza's pine
+painter made big, the champions' drawings with fitted Santa hats), kept as a
+fallback and a starting point for the next holiday:
+
+- `npx playwright test --config scripts/instagram/holiday/playwright.config.ts`
+  writes a still (`32-christmas-story.jpg` in `OUT`); `REEL=1` also writes
+  frames, `LAYERS=1` the painted-once parts with where each goes.
+- `MUSIC_SONG=lobby MUSIC_SECONDS=12` for music.spec.ts, then
+  `python3 scripts/instagram/holiday/encode-reel.py <frames> <mp4>`.
 
 ## The posts
 

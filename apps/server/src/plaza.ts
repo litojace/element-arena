@@ -62,6 +62,10 @@ import {
   type PlazaWalker,
 } from "../../../packages/shared/src/plaza.js";
 import {
+  TOWNSFOLK,
+  type FolkAi,
+} from "../../../packages/shared/src/plaza-cast.js";
+import {
   PitchGame,
   askKick,
   ballRulesOf,
@@ -252,8 +256,6 @@ export type PlazaLand =
   | { ok: false; error: string; why?: "snap" | "escape" | "bad" };
 /** How much sooner than its own length a fight may end (network, ms). */
 const FIGHT_SLACK_MS = 600;
-/** What a townsperson does all day (the prototype's NPC brains). */
-type FolkAi = "wander" | "runway" | "track" | "dance" | "cafe";
 interface Folk {
   /** Which of TOWNSFOLK this is. */
   index: number;
@@ -341,82 +343,6 @@ export type PlazaEvent =
   /** A townsperson took a pair emote `key` asked for: tell them. */
   | { type: "pair"; key: string; start: PlazaPairStart };
 
-/**
- * Townsfolk: NPCs who keep a quiet Plaza lively, as in the approved
- * prototype (docs/hub-redesign/prototype/app/plaza.js). They are marked as
- * bots (role names, not player names; no card, no Add friend), wear Shop
- * skins (Rare and Epic only: Legendary and Mythical skins are what players
- * earn, owner 22 Nov), and step aside as players arrive. They never count for anything:
- * no population, laps, cheers, orbs, goals, gift boxes or news. They walk no
- * pets (owner, 4 Dec 2026: fewer things moving keeps the Plaza clear): the
- * pets there are players'.
- */
-export const TOWNSFOLK: readonly {
-  name: string;
-  character: string;
-  skin: { skin: string; stage: number } | null;
-  ai: FolkAi;
-  /** Runway: which side of the catwalk they come and go (-1 left, 1 right). */
-  side?: -1 | 1;
-  /** Track: their lane (0 inner, 1 outer) and pace (radians a second). */
-  lane?: number;
-  pace?: number;
-}[] = [
-  {
-    name: "Stroller",
-    character: "mystowl",
-    skin: { skin: "mystowl-clockwork", stage: 1 },
-    ai: "wander",
-  },
-  {
-    name: "Runway Model",
-    character: "lumoth",
-    skin: { skin: "lumoth-aurora", stage: 1 },
-    ai: "runway",
-    side: -1,
-  },
-  {
-    name: "Jogger",
-    character: "terradon",
-    skin: { skin: "terradon-geode", stage: 1 },
-    ai: "track",
-    lane: 0.3,
-    pace: 0.62,
-  },
-  {
-    name: "Dancer",
-    character: "voltkit",
-    skin: { skin: "voltkit-neon-arcade", stage: 1 },
-    ai: "dance",
-  },
-  {
-    name: "Café Regular",
-    character: "lumoth",
-    skin: { skin: "lumoth-rosy-maple", stage: 1 },
-    ai: "cafe",
-  },
-  {
-    name: "Sightseer",
-    character: "pyranda",
-    skin: { skin: "pyranda-street-vendor", stage: 1 },
-    ai: "wander",
-  },
-  {
-    name: "Runway Model",
-    character: "tidefin",
-    skin: { skin: "tidefin-glacier", stage: 1 },
-    ai: "runway",
-    side: 1,
-  },
-  {
-    name: "Sprinter",
-    character: "auralynx",
-    skin: { skin: "auralynx-stained-glass", stage: 1 },
-    ai: "track",
-    lane: 0.72,
-    pace: 0.52,
-  },
-];
 /** Townsfolk in a copy: all of them for one player, one fewer for each more. */
 export const townsfolkFor = (players: number) =>
   Math.max(0, Math.min(TOWNSFOLK.length, TOWNSFOLK.length - (players - 1)));
