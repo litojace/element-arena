@@ -1,0 +1,141 @@
+diff --git a/apps/client/src/graphics-list/snug-outline.ts b/apps/client/src/graphics-list/snug-outline.ts
+index a7f98429..b0735933 100644
+--- a/apps/client/src/graphics-list/snug-outline.ts
++++ b/apps/client/src/graphics-list/snug-outline.ts
+@@ -48,6 +48,12 @@ const ROUND = 32;
+ function pointsTaker(take: (x: number, y: number) => void) {
+   const g = {
+     fillStyle: () => g,
++    // A line inside a shape: it reaches no further.
++    lineStyle: () => g,
++    lineBetween: () => g,
++    strokePoints: () => g,
++    fillCircle: (x: number, y: number, r: number) =>
++      g.fillEllipse(x, y, 2 * r, 2 * r),
+     fillPoints(points: readonly Pt[]) {
+       for (const { x, y } of points) take(x, y);
+       return g;
+diff --git a/apps/client/src/ultimate-fx/crystal-cage.ts b/apps/client/src/ultimate-fx/crystal-cage.ts
+index a13f1800..b976fc2b 100644
+--- a/apps/client/src/ultimate-fx/crystal-cage.ts
++++ b/apps/client/src/ultimate-fx/crystal-cage.ts
+@@ -24,6 +24,7 @@ import { drawnMemory } from "./drawn-memory";
+ import { floorEdge } from "./floor-edge";
+ import { StillDrawings } from "../graphics-list/still-drawings";
+ import { SQ, footShade, onRing } from "./solids";
++import { fadingPut, roughCage } from "./rough-pictures";
+ 
+ /**
+  * Auralynx · Crystal Cage: "Walls enemies in; the ring closes." The floor
+@@ -70,6 +71,7 @@ function standing(
+   p: Point,
+   up: number,
+ ): Standing {
++  roughColor = z.color;
+   const at = onRing(z.x, z.y, r, p.a),
+     near = Math.max(0, p.front),
+     // Those in front are low, and lower as it closes: never over whoever is in.
+@@ -174,6 +176,7 @@ function cluster(
+ /** The clusters of a ring or two, for Low. */
+ const stills = new StillDrawings<string>(POINTS * 3);
+ const HERE: Pt = { x: 0, y: 0 };
++let roughColor = 0;
+ /** A cluster's size on Low, before it is stretched to its own. */
+ const DRAWN = { wide: 13, high: 60 };
+ /**
+@@ -184,6 +187,8 @@ function stretched(g: G, s: Standing, alpha: number) {
+   if (s.high < 2) return;
+   const wider = s.wide / DRAWN.wide,
+     lean = Math.cos(s.p.a) * 13;
++  if (alpha < 1)
++    return fadingPut(() => stills.put(g, `${s.p.i} ${s.tones.mid}`, s.x, s.y, alpha, (g, alpha) => cluster(g, s, HERE, DRAWN.wide, DRAWN.high, lean, alpha), { wider, higher: s.high / DRAWN.high }));
+   stills.put(
+     g,
+     `${s.p.i} ${s.tones.mid}`,
+@@ -193,6 +198,9 @@ function stretched(g: G, s: Standing, alpha: number) {
+     (g, alpha) => cluster(g, s, HERE, DRAWN.wide, DRAWN.high, lean, alpha),
+     { wider, higher: s.high / DRAWN.high },
+   );
++  const color = roughColor;
++  if (alpha === 1)
++    roughCage(g, "cage-" + color, () => new Map(RING.map((p) => [`${p.i}`, { density: 1.6, draw: (g: G) => cluster(g, { ...s, p, tones: crystalTones(color, PRISM[p.i % 3]) }, HERE, 15.5, 90, Math.cos(p.a) * 13, 1) }])), `${s.p.i}`, s.x, s.y, s.wide / 15.5, s.high / 90);
+ }
+ 
+ /** A thin pane between two points: clear, with light sliding over it. */
+diff --git a/apps/client/src/ultimate-fx/rough-pictures.ts b/apps/client/src/ultimate-fx/rough-pictures.ts
+new file mode 100644
+index 00000000..232f3150
+--- /dev/null
++++ b/apps/client/src/ultimate-fx/rough-pictures.ts
+@@ -0,0 +1,14 @@
++import type { G } from "../fx-kits";
++import { PictureSheet, type Picture } from "../graphics-list/picture-sheet";
++// Measuring only: pictures made at first use, put beside the live drawing (tmp/ec/effect-cost/both.spec.ts).
++const sheets = new Map<string, PictureSheet<string>>();
++/** What fades has no picture: put as today, under a name the measuring leaves alone. */
++export const fadingPut = (put: () => void) => put();
++export const roughWhite: typeof roughPut = (...a) => roughPut(...a);
++export const roughCage: typeof roughPut = (...a) => roughPut(...a);
++function roughPut(g: G, sheet: string, make: () => Map<string, Picture>, name: string, x: number, y: number, wider: number, higher: number) {
++  let s = sheets.get(sheet);
++  if (!s) sheets.set(sheet, (s = new PictureSheet(`rough-${sheet}`, make())));
++  if (wider > 1.001 || higher > 1.001) (globalThis as any).__up = Math.max((globalThis as any).__up ?? 0, wider, higher);
++  s.put(g, name, x, y, { wider, higher });
++}
+diff --git a/apps/client/src/ultimate-fx/whiteout.ts b/apps/client/src/ultimate-fx/whiteout.ts
+index af2a05a8..a6dad844 100644
+--- a/apps/client/src/ultimate-fx/whiteout.ts
++++ b/apps/client/src/ultimate-fx/whiteout.ts
+@@ -10,6 +10,7 @@ import { clearOfFighters } from "./fighter-spots";
+ import { hold, type Moment } from "./held";
+ import { keepFew } from "./keep-few";
+ import { laidOver } from "./laid-over";
++import { fadingPut, roughWhite } from "./rough-pictures";
+ import { SQ, floorRing, landingOf, leaf, onRing, type Pt } from "./solids";
+ 
+ /**
+@@ -148,6 +149,8 @@ function standingStill(
+   if (share <= 0.02 || alpha <= 0) return;
+   if (fx.lavish && (share !== 1 || alpha !== 1))
+     return draw(g, foot, share, alpha);
++  if (alpha < 1)
++    return fadingPut(() => stills.put(g, name, foot.x, foot.y, alpha, (g, alpha) => draw(g, HERE, 1, alpha), { wider, higher: share }));
+   stills.put(
+     g,
+     name,
+@@ -157,7 +160,27 @@ function standingStill(
+     (g, alpha) => draw(g, HERE, 1, alpha),
+     { wider, higher: share },
+   );
++  if (alpha === 1) roughPicture(g, name, foot, share);
+ }
++/** Six drifts and six flowers, whichever the storm would draw. */
++const roughSheet = (color: number) => () =>
++  new Map(
++    Array.from({ length: 12 }, (_, i) => [
++      `${i}`,
++      {
++        density: 1.6,
++        draw: (g: G) =>
++          i < 6 ? drift(g, HERE, 68, 28, 1, 8) : iceFlower(g, HERE, 47, i, color),
++      },
++    ]),
++  );
++function roughPicture(g: G, name: string, foot: Pt, share: number) {
++  const [kind, a, b, c] = name.split(" "),
++    n = Math.floor(hash(+a) * 6);
++  if (kind === "drift") roughWhite(g, "white-" + roughColor, roughSheet(roughColor), `${n}`, foot.x, foot.y, +a / 68, (+b / 28) * share);
++  else roughWhite(g, "white-" + (roughColor = +c), roughSheet(+c), `${6 + n}`, foot.x, foot.y, (+a / 47) * share, (+a / 47) * share);
++}
++let roughColor = 0;
+ 
+ /** How many points its rim has, and how ragged each is for this storm. */
+ const RIM = 96;
+@@ -438,6 +461,7 @@ const layouts = keepFew<Thing[]>(8);
+ 
+ /** Everything standing on the storm's edge and at its middle. */
+ function standing(fx: Fx, z: Zone, storm: Storm) {
++  roughColor = z.color;
+   const name = `${z.id} ${z.radius} ${z.color} ${fx.lavish}`,
+     things = layouts(name, () => layOut(z, fx.lavish));
+   for (const { off, draw } of things)

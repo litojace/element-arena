@@ -1,0 +1,315 @@
+diff --git a/apps/client/src/graphics-list/command-list.ts b/apps/client/src/graphics-list/command-list.ts
+new file mode 100644
+index 00000000..4398e0f9
+--- /dev/null
++++ b/apps/client/src/graphics-list/command-list.ts
+@@ -0,0 +1,97 @@
++/** Room a list starts with: a small effect's. */
++const ROOM = 256;
++/** The most numbers Phaser's Graphics or ours pushes at once: a gradient's. */
++const MOST_AT_ONCE = 9;
++
++/**
++ * A layer's list of commands that keeps its room. Phaser empties an array
++ * (`length = 0`) at every clear; the engine then gives its storage away and
++ * makes it again, larger and larger, as the next frame's shapes are pushed,
++ * which a fight pays for in garbage collection. This one is written over.
++ *
++ * It has what Phaser's Graphics and a still drawing ask of a list. What
++ * reads commands asks for them with `numbersOf`.
++ */
++export class CommandList implements Iterable<number> {
++  private room = new Float64Array(ROOM);
++  private used = 0;
++  private seen = this.room.subarray(0, 0);
++
++  /**
++   * Named arguments and no loop: with a rest parameter, or a loop over
++   * `arguments`, the engine makes an object for each number, more garbage
++   * than the array it stands in for.
++   */
++  push(
++    a: number,
++    b?: number,
++    c?: number,
++    d?: number,
++    e?: number,
++    f?: number,
++    g?: number,
++    h?: number,
++    i?: number,
++  ) {
++    const count = arguments.length,
++      at = this.used;
++    if (at + MOST_AT_ONCE > this.room.length) this.grow();
++    const { room } = this;
++    room[at] = a;
++    if (count > 1) room[at + 1] = b!;
++    if (count > 2) room[at + 2] = c!;
++    if (count > 3) {
++      // Past the end of a shorter one, where the next is written.
++      room[at + 3] = d!;
++      room[at + 4] = e!;
++      room[at + 5] = f!;
++      room[at + 6] = g!;
++    }
++    if (count > 7) {
++      room[at + 7] = h!;
++      room[at + 8] = i!;
++    }
++    return (this.used = at + count);
++  }
++
++  get length() {
++    return this.used;
++  }
++  /** Shorter only: what it doesn't hold yet is pushed. */
++  set length(length: number) {
++    if (!(length >= 0 && length <= this.used))
++      throw new Error(
++        `CommandList: length ${length} asked of a list of ${this.used}`,
++      );
++    this.used = length;
++  }
++
++  /** Take everything from `from` on out of it, as an array's does. */
++  splice(from: number) {
++    const taken = [...this.numbers.subarray(from)];
++    this.length = Math.min(from, this.used);
++    return taken;
++  }
++
++  /** The list as it is now, good until it is next written to. */
++  get numbers() {
++    const { seen, room, used } = this;
++    if (seen.length === used && seen.buffer === room.buffer) return seen;
++    return (this.seen = room.subarray(0, used));
++  }
++  [Symbol.iterator]() {
++    return this.numbers[Symbol.iterator]();
++  }
++
++  private grow() {
++    const larger = new Float64Array(this.room.length * 2);
++    larger.set(this.room);
++    this.room = larger;
++  }
++}
++
++/** A layer's list: Phaser's array, or ours once the layer has been cleared. */
++export type LayerList = number[] | CommandList;
++/** The commands in a layer's list, one after another. */
++export const numbersOf = (list: LayerList): ArrayLike<number> =>
++  list instanceof CommandList ? list.numbers : list;
+diff --git a/apps/client/src/graphics-list/draw-commands.ts b/apps/client/src/graphics-list/draw-commands.ts
+index 4016d3a6..357e18f2 100644
+--- a/apps/client/src/graphics-list/draw-commands.ts
++++ b/apps/client/src/graphics-list/draw-commands.ts
+@@ -17,7 +17,7 @@ import {
+ type Matrix = Phaser.GameObjects.Components.TransformMatrix;
+ /** Writes a layer's list of commands into a pipeline's vertices. */
+ export type DrawCommands = (
+-  commands: number[],
++  commands: ArrayLike<number>,
+   pipeline: ShapePipeline,
+   /** From the layer's own space to the screen. */
+   calcMatrix: Matrix,
+diff --git a/apps/client/src/graphics-list/paths.ts b/apps/client/src/graphics-list/paths.ts
+index e0643f3b..62e0eac7 100644
+--- a/apps/client/src/graphics-list/paths.ts
++++ b/apps/client/src/graphics-list/paths.ts
+@@ -1,4 +1,5 @@
+ import { arcSegments } from "./arc-segments";
++import type { LayerList } from "./command-list";
+ import { COMMAND } from "./commands";
+ 
+ /**
+@@ -42,7 +43,7 @@ export const ellipsePoints = (width: number, height: number) =>
+  * new point object per point on every call.
+  */
+ export function ellipsePath(
+-  buffer: number[],
++  buffer: LayerList,
+   x: number,
+   y: number,
+   width: number,
+@@ -67,7 +68,7 @@ export function ellipsePath(
+  * instead of through one call for each point.
+  */
+ export function pointsPath(
+-  buffer: number[],
++  buffer: LayerList,
+   points: readonly { x: number; y: number }[],
+   closeShape = false,
+   closePath = false,
+diff --git a/apps/client/src/graphics-list/stills.ts b/apps/client/src/graphics-list/stills.ts
+index ff675a4b..40b910fe 100644
+--- a/apps/client/src/graphics-list/stills.ts
++++ b/apps/client/src/graphics-list/stills.ts
+@@ -1,4 +1,5 @@
+ import type Phaser from "phaser";
++import type { LayerList } from "./command-list";
+ import type { DrawCommands } from "./draw-commands";
+ import { MOST_SCALE } from "./paths";
+ import type { ShapePipeline } from "./vertices";
+@@ -45,9 +46,9 @@ export function setStillCutter(lib: typeof Phaser, draw?: DrawCommands) {
+  * nothing where Phaser's own renderer will read it (its Canvas one, or
+  * another version's).
+  */
+-export function ownList(g: Phaser.GameObjects.Graphics): number[] | undefined {
++export function ownList(g: Phaser.GameObjects.Graphics): LayerList | undefined {
+   if (!cutter || !drawnByWebgl(g)) return undefined;
+-  return (g as unknown as { commandBuffer: number[] }).commandBuffer;
++  return (g as unknown as { commandBuffer: LayerList }).commandBuffer;
+ }
+ 
+ /** Numbers in a vertex (vertices.ts). */
+diff --git a/apps/client/src/graphics-render.ts b/apps/client/src/graphics-render.ts
+index dcb847eb..f55e9fd0 100644
+--- a/apps/client/src/graphics-render.ts
++++ b/apps/client/src/graphics-render.ts
+@@ -37,6 +37,11 @@
+  * another version, on purpose).
+  */
+ import type Phaser from "phaser";
++import {
++  CommandList,
++  numbersOf,
++  type LayerList,
++} from "./graphics-list/command-list";
+ import { COMMAND } from "./graphics-list/commands";
+ import {
+   commandDrawer,
+@@ -63,9 +68,8 @@ export function renderGraphics(
+   camera: Phaser.Cameras.Scene2D.Camera,
+   parentMatrix?: Matrix,
+ ) {
+-  const commands = (src as unknown as { commandBuffer: number[] })
+-    .commandBuffer;
+-  if (commands.length === 0) return;
++  const list = listOf(src);
++  if (list.length === 0) return;
+   camera.addToRenderList(src);
+   const pipeline = renderer.pipelines.set(
+     (src as unknown as { pipeline: Phaser.Renderer.WebGL.WebGLPipeline })
+@@ -78,7 +82,7 @@ export function renderGraphics(
+     camera,
+     parentMatrix as Matrix,
+   ).calc;
+-  drawCommands(commands, pipeline, calcMatrix, camera.alpha * src.alpha);
++  drawCommands(numbersOf(list), pipeline, calcMatrix, camera.alpha * src.alpha);
+   renderer.pipelines.postBatch(src);
+ }
+ 
+@@ -91,7 +95,7 @@ type PointsPath =
+   Parameters<typeof pointsPath> extends [unknown, ...infer Rest] ? Rest : never;
+ type Layer = Phaser.GameObjects.Graphics;
+ const listOf = (g: Layer) =>
+-  (g as unknown as { commandBuffer: number[] }).commandBuffer;
++  (g as unknown as { commandBuffer: LayerList }).commandBuffer;
+ /** Phaser's ellipse calls. A filled one is a command of its own, no path. */
+ function fillEllipse(
+   this: Layer,
+@@ -132,7 +136,18 @@ const pointsCall = (command: number) =>
+     list.push(command);
+     return this;
+   };
++/**
++ * Phaser's clear. A layer that is cleared is drawn again, most of them every
++ * frame: from its first clear on, its list keeps its room.
++ */
++function clearCall(this: Layer) {
++  const layer = this as unknown as { commandBuffer: LayerList };
++  if (!(layer.commandBuffer instanceof CommandList))
++    layer.commandBuffer = new CommandList();
++  return originals!.clear.call(this);
++}
+ const replacements: Record<string, Function> = {
++  clear: clearCall,
+   renderWebGL: renderGraphics,
+   fillEllipse,
+   strokeEllipse,
+diff --git a/tests/unit/command-list.test.ts b/tests/unit/command-list.test.ts
+new file mode 100644
+index 00000000..476f39de
+--- /dev/null
++++ b/tests/unit/command-list.test.ts
+@@ -0,0 +1,66 @@
++import { beforeAll, describe, expect, it } from "vitest";
++import {
++  CommandList,
++  numbersOf,
++} from "../../apps/client/src/graphics-list/command-list";
++import {
++  cutStill,
++  setStillCutter,
++} from "../../apps/client/src/graphics-list/stills";
++import { commandDrawer } from "../../apps/client/src/graphics-list/draw-commands";
++import { phaserLib } from "./phaser-pipeline";
++
++beforeAll(() => setStillCutter(phaserLib, commandDrawer(phaserLib)));
++
++describe("a layer's list that keeps its room", () => {
++  it("holds what an array holds, however many are pushed at once", () => {
++    const list = new CommandList(),
++      array: number[] = [],
++      // A gradient's nine numbers are the most a layer pushes.
++      push = list.push as (...n: number[]) => number;
++    for (let round = 0; round < 60; round++)
++      for (let many = 1; many <= 9; many++) {
++        const numbers = Array.from(
++          { length: many },
++          (_, i) => round * 10 + i / 7,
++        );
++        expect(push.apply(list, numbers)).toBe(array.push(...numbers));
++      }
++    expect(list).toHaveLength(array.length);
++    expect([...list]).toEqual(array);
++  });
++
++  it("is written over after a clear, in the room it had", () => {
++    const list = new CommandList();
++    for (let i = 0; i < 2000; i++) list.push(i);
++    const room = list.numbers.buffer;
++    list.length = 0;
++    expect([...list]).toEqual([]);
++    for (let i = 0; i < 2000; i++) list.push(-i);
++    expect(list.numbers.buffer).toBe(room);
++    expect(list.numbers[1999]).toBe(-1999);
++  });
++
++  it("gives its end away as an array does", () => {
++    const list = new CommandList();
++    list.push(1, 2, 3, 4, 5);
++    expect(list.splice(3)).toEqual([4, 5]);
++    expect([...list]).toEqual([1, 2, 3]);
++    expect(list.splice(3)).toEqual([]);
++    // What it gave away can be cut into a still drawing.
++    list.push(7, 0xffffff, 1, 3, 0, 0, 4, 4);
++    expect(cutStill(list.splice(3)).mesh.vertices).toBe(6);
++  });
++
++  it("says so when asked for a length it doesn't have", () => {
++    const list = new CommandList();
++    list.push(1, 2);
++    expect(() => (list.length = 3)).toThrow("length 3 asked of a list of 2");
++  });
++
++  it("reads the same as an array", () => {
++    const list = new CommandList();
++    list.push(4, 5, 6);
++    expect(Array.from(numbersOf(list))).toEqual(numbersOf([4, 5, 6]));
++  });
++});
+diff --git a/tests/unit/graphics-canvas-games.test.ts b/tests/unit/graphics-canvas-games.test.ts
+index 668d3645..7af769d6 100644
+--- a/tests/unit/graphics-canvas-games.test.ts
++++ b/tests/unit/graphics-canvas-games.test.ts
+@@ -30,6 +30,7 @@ const points = [
+  * Phaser's command codes, so a list read out of step paints something.
+  */
+ const CALLS: Record<string, unknown[][]> = {
++  clear: [[]],
+   fillEllipse: [
+     [3, 9, 8, 6],
+     [120, 80, 60, 24, 12],
