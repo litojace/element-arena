@@ -42,8 +42,8 @@ When the bosses' new look is approved, three small drawings that live in the fin
 
 ## Checks
 
-- **Unit and integration,** with main 2a6f4beb and the first two merged in, head 834e11f3: 10,853 passed, 1 skipped.
-- **Visual, locally, on that head:** 7 spec files, 87 passed: the finishes and their sounds, `match-nothing-loads`, `effect-budget`, the Wardrobe, prize cards.
+- **Unit and integration,** with main 2781db2a and the first two merged in, head fcf69c1d: 10,876 passed, 1 skipped.
+- **Visual, locally, one merge earlier** (head 834e11f3)**:** 7 spec files, 87 passed: the finishes and their sounds, `match-nothing-loads`, `effect-budget`, the Wardrobe, prize cards.
 - **Earlier, on main 470464ea** (not run again since): 7 more spec files, 57 passed: round ends, the pause after a knockout, the Reveal, still pictures, Low graphics.
 - **Nap Time** was filmed again after main's rig learned to sleep for the comics: unchanged.
 - **On the new fight shadow (#1616):** all seven filmed again and looked at up close, full show and small version.

@@ -25,7 +25,7 @@ A new kind of cosmetic, won in Story mode: knock an opponent out and about a sec
 
 ## Migration
 
-`20261225180000_knockout_finishes.sql`, run twice on an empty database without harm. It sorts after main's newest (20261224210000); the names of those still ahead of it are checked again just before the merge. No other migration since redefines what it changes. It adds one nullable column, one allowed slot name and two inactive, free rows, and replaces two functions (`arena_equip_raid_slot`, `arena_raid_progress`) with the new slot in.
+`20261225180000_knockout_finishes.sql`, run twice on an empty database without harm. It sorts after main's newest (20261224220000); the names of those still ahead of it are checked again just before the merge. No other migration since redefines what it changes. It adds one nullable column, one allowed slot name and two inactive, free rows, and replaces two functions (`arena_equip_raid_slot`, `arena_raid_progress`) with the new slot in.
 
 ## Design check
 
@@ -38,9 +38,9 @@ A new kind of cosmetic, won in Story mode: knock an opponent out and about a sec
 
 ## Checks
 
-- **Unit and integration,** with main 2a6f4beb (chapter 1's comics) merged in, head 3f680c13: 10,793 passed, 1 skipped.
-- **Visual, locally, on that head:** 12 spec files, 160 passed: the finishes and their sounds, `effect-budget`, `match-nothing-loads`, the Wardrobe, Shop previews, prize cards, the map, the trail and the Notebook.
-- **Earlier, on main 470464ea or 7843e678** (not run again since): 18 more spec files, 520 passed: the Reveal, stickers, round ends, the Lobby and the other story screens.
+- **Unit and integration,** with main 2781db2a (the chapters' frames, #1670) merged in, head 0de2e449: 10,816 passed, 1 skipped.
+- **Visual, locally, on that head:** 7 spec files, 105 passed: the finishes, the Wardrobe, Shop previews, prize cards, the story's prizes, the map and the Notebook.
+- **Earlier, on main 2a6f4beb:** `effect-budget`, `match-nothing-loads`, `finish-sounds` and the trail pass too. The Reveal, stickers, round ends, the Lobby and the other story screens passed on main 470464ea or 7843e678 and were not run again since.
 - **Volumes:** at least 4 dB under every new knockout sound from #1595; `finish-sounds` holds at least 3 dB.
 - **On the new fight shadow (#1616):** filmed again and looked at up close, full show and small version.
 - **The story trail** was painted again: the pictures are identical, only the fingerprint moved.
