@@ -56,7 +56,8 @@ function play(
     drawWornFront(r.ctx, b, o);
     if (t < 0) continue;
     frames.push(r.calls);
-    shed.push(b.sfx?.particles.length ?? 0);
+    // Motes big enough to see: a match's are single pixels here.
+    shed.push(b.sfx?.particles.filter((p) => p.size > 3).length ?? 0);
   }
   return { frames, shed };
 }

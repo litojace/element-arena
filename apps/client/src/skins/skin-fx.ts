@@ -12,6 +12,7 @@ import type Phaser from "phaser";
 import { hexToNumber, type SkinArt, type Trail } from "./skin-art";
 import { VOID_KNIGHTS } from "./mythic-art";
 import { drawGoldmendFx } from "./goldmend-fx";
+import { crowdBurst } from "./crowd-burst";
 import type { SceneOut } from "./own-scene";
 import type { RingSink } from "./ring-bake";
 import { SEAL_ACROSS, SEAL_BELOW_HEAD_TOP } from "./seal-place";
@@ -547,6 +548,7 @@ export function drawSkinFx(
   if (!art) return;
   trail(ctx, art);
   moments(ctx, art, stage);
+  crowdBurst(ctx, art);
   // The Goldmend Mythicals' effects (goldmend-fx.ts): they note a moment
   // even on a defeated frame, and draw nothing then.
   if (art.goldmend) drawGoldmendFx(ctx, art.goldmend, stage);
@@ -592,14 +594,6 @@ function moments(ctx: FxContext, art: SkinArt, stage: number) {
   };
   // Epic and up: a custom knockout poof in the skin's colours.
   if (ctx.knockedOut) burst(14, 80, "puff", -8, 0.8);
-  // A Goldmend's arrival and victory are its scenes. In the Plaza's crowd,
-  // where they stay out (own-scene.ts), a few motes of its gold instead.
-  if (
-    art.goldmend &&
-    ctx.sceneOut === "crowd" &&
-    (ctx.greeting || ctx.celebrating)
-  )
-    burst(8, 90, "star", -24, 0.9, true);
   if (!art.mythic) return;
   // Mythicals: the bursts that start their entrance, victory and (stage
   // III) ultimate; the Void Knights' gate, planted sword and signature

@@ -3125,28 +3125,6 @@ export function signatureFrame(ctx: FxContext, sig: Signature, ground = fxGround
   };
 }
 
-/** A signature's motes thrown out all round, behind the fighter. */
-function motifBurst(ctx: FxContext, sig: Signature) {
-  const n = ctx.ambient ? 11 : 6;
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * TAU + Math.random() * 0.3;
-    ctx.emit({
-      x: ctx.x,
-      y: ctx.y - 14 * ctx.sc,
-      vx: Math.cos(a) * 150,
-      vy: Math.sin(a) * 100 - 30,
-      life: 0.8,
-      size: 2.4 * ctx.sc,
-      color: i % 2 ? sig.c : sig.h,
-      shape: sig.burst,
-      spin: (Math.random() - 0.5) * 10,
-      behind: true,
-      drag: 2.5,
-      grow: 0.4,
-    });
-  }
-}
-
 export function drawEpicSignature(ctx: FxContext, skin: string) {
   const sig = EPIC_SIGNATURES[skin];
   if (!sig || ctx.defeated) return;
@@ -3168,11 +3146,26 @@ export function drawEpicSignature(ctx: FxContext, skin: string) {
     if (moments?.summonsMotif) FLOURISHES.set(wearerKey(ctx), ctx.now);
   }
   if (moments) beginMoment(ctx, moments, ground, sig);
-  // In the Plaza's crowd a win is this burst alone (own-scene.ts).
-  if (ctx.celebrating && ctx.sceneOut === "crowd") motifBurst(ctx, sig);
   if (ctx.ultimate) {
     // One burst in the motif's own shape, plus a ring on the ground.
-    motifBurst(ctx, sig);
+    const n = ctx.ambient ? 11 : 6;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * TAU + Math.random() * 0.3;
+      ctx.emit({
+        x: ctx.x,
+        y: ctx.y - 14 * sc,
+        vx: Math.cos(a) * 150,
+        vy: Math.sin(a) * 100 - 30,
+        life: 0.8,
+        size: 2.4 * sc,
+        color: i % 2 ? sig.c : sig.h,
+        shape: sig.burst,
+        spin: (Math.random() - 0.5) * 10,
+        behind: true,
+        drag: 2.5,
+        grow: 0.4,
+      });
+    }
     ctx.emit({ x: ctx.x, y: ground, vx: 0, vy: 0, life: 0.6, size: 10 * sc, color: sig.c, shape: "shock" });
   }
   const frame = signatureFrame(ctx, sig, ground);
