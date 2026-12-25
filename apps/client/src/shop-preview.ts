@@ -87,6 +87,10 @@ export interface ShopPreviewHandle {
    * units is there (px), measured now; undefined before the rig is drawn.
    */
   stagePoint(): { x: number; y: number; unit: number } | undefined;
+  /** The time everything on this stage plays by, in ms (frame-time.ts): it
+   *  falls behind the wall's clock where frames are few, and starts anew with
+   *  another look. */
+  clock(): number;
   /** Frame measurements for the frame-rate line (perf-hud.ts). */
   perf(): PreviewPerfStats & {
     /** Why it shows still artwork ("" while it draws). */
@@ -1177,6 +1181,7 @@ export function mountShopPreview(
           unit: framing.scale * px,
         };
       },
+      clock: () => clock,
       perf() {
         measure ??= new PreviewPerf();
         const canvas = game?.canvas;

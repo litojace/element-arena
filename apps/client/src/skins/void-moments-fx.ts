@@ -7,6 +7,7 @@ import { voidTone } from "./mythic-moments";
 import { playScene } from "./mythic-moments/scene";
 import { VOID_GATE } from "./mythic-moments/void-gate";
 import { VOID_SWORD } from "./mythic-moments/void-sword";
+import { wearerKey } from "./fx-wearer";
 
 /**
  * The Void Knights' signature moments, drawn over several frames (each rig
@@ -112,10 +113,11 @@ function bolt(
 export function voidMoments(ctx: FxContext, art: SkinArt, stage: number) {
   const tone = voidTone(art);
   if (!tone) return;
-  const { g, under, x, y, sc, now } = ctx;
+  const { g, under, x, y, sc, now } = ctx,
+    wearer = wearerKey(ctx);
   const { rune: color, hot, crest } = tone;
-  let m = VOID_MOMENTS.get(g);
-  if (!m) VOID_MOMENTS.set(g, (m = {}));
+  let m = VOID_MOMENTS.get(wearer);
+  if (!m) VOID_MOMENTS.set(wearer, (m = {}));
   if (ctx.greeting) m.gate = now;
   if (ctx.celebrating) m.win = now;
   if (ctx.ultimate && stage >= 3) m.ult = now;

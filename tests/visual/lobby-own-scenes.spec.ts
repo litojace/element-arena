@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openLobby, snap } from "./helpers";
+import { openLobby, openWardrobe, snap } from "./helpers";
 import { shopServer } from "./shop-server";
 
 // A skin's own entrance or victory (skins/own-scene.ts), played by a tap in
@@ -29,7 +29,7 @@ const SCENES: [skin: string, move: Move, wide: boolean][] = [
 ];
 
 /** The Lobby with this skin on your fighter, its rig ready. */
-async function lobbyIn(page: Page, skin: string) {
+async function lobbyIn(page: Page, skin: string, still = false) {
   const [champ] = skin.split("-");
   await page.addInitScript((c) => ((window as any).__savedFighter = c), champ);
   await shopServer(page, {
@@ -37,9 +37,10 @@ async function lobbyIn(page: Page, skin: string) {
     owned: [skin],
   });
   await openLobby(page);
-  await expect(page.locator("#lobby-fighter-art")).toHaveClass(/is-ready/, {
-    timeout: 40_000,
-  });
+  if (!still)
+    await expect(page.locator("#lobby-fighter-art")).toHaveClass(/is-ready/, {
+      timeout: 40_000,
+    });
 }
 
 /** Ink on the outermost columns of a canvas that shows some, at any moment. */
@@ -51,15 +52,19 @@ interface Seen {
   /** INVITE went out of the way. */
   aside: boolean;
 }
-/** Tap the fighter so it makes this move, and watch it to its end. */
-const tapped = (page: Page, move: Move) =>
-  page.evaluate(async (move): Promise<Seen> => {
+/** Tap the fighter so it makes this move. */
+const tap = (page: Page, move: Move) =>
+  page.evaluate((move) => {
     // The line is picked at random (lobby-quips.ts): one waves, one cheers.
     const real = Math.random,
       picks = [0.99, { wave: 0.01, victory: 2.5 / 30 }[move]];
     Math.random = () => picks.shift() ?? real();
     document.getElementById("lobby-fighter-tap")!.click();
     Math.random = real;
+  }, move);
+/** Watch the stage to the end of the move. */
+const watched = (page: Page) =>
+  page.evaluate(async (): Promise<Seen> => {
     const inked = (canvas: HTMLCanvasElement, x: number, width: number) => {
         const { data } = canvas
           .getContext("2d")!
@@ -91,14 +96,15 @@ const tapped = (page: Page, move: Move) =>
       await new Promise((done) => setTimeout(done, 80));
     }
     return seen;
-  }, move);
+  });
 
 for (const [skin, move, wide] of SCENES)
   test(`${skin}'s own ${move === "wave" ? "entrance" : "victory"} plays whole in the Lobby`, async ({
     page,
   }, info) => {
     await lobbyIn(page, skin);
-    const watching = tapped(page, move);
+    await tap(page, move);
+    const watching = watched(page);
     await page.waitForTimeout(1000);
     await snap(page, info, `lobby-own-${move}-${skin}`);
     const { scene, fighter, aside } = await watching;
@@ -106,4 +112,83 @@ for (const [skin, move, wide] of SCENES)
     expect(scene.edges, "cut at the scene's canvas").toBe(0);
     expect(fighter, "cut at the fighter's canvas").toBe(0);
     expect(aside, "INVITE makes way").toBe(wide);
+  });
+
+for (const [how, set] of [
+  [
+    "Reduce motion",
+    (page: Page) => page.emulateMedia({ reducedMotion: "reduce" }),
+  ],
+  [
+    "Low",
+    (page: Page) =>
+      page.addInitScript(() => localStorage.setItem("ea-graphics", "low")),
+  ],
+] as const)
+  test(`INVITE makes way for a skin's own scene that stands still (${how})`, async ({
+    page,
+  }, info) => {
+    const skin = "voltkit-sky-pirates";
+    await set(page);
+    await lobbyIn(page, skin, true);
+    const scene = page.locator(`#lobby-fighter .lobby-still-scene.is-behind`),
+      layer = page.locator(".lobby-layer");
+    await expect(
+      scene.and(page.locator(`[data-piece="${skin}"]`)).last(),
+    ).toBeAttached({ timeout: 40_000 });
+    await tap(page, "victory");
+    await expect(layer).toHaveClass(/is-invite-aside/, { timeout: 15_000 });
+    await expect
+      .poll(() =>
+        page
+          .locator("#lobby-invite")
+          .evaluate((el) => Number(getComputedStyle(el).opacity)),
+      )
+      .toBe(0);
+    await snap(page, info, `lobby-own-still-${how === "Low" ? "low" : "rm"}`);
+    await expect(layer).not.toHaveClass(/is-invite-aside/, { timeout: 10_000 });
+  });
+
+for (const skin of ["voltkit-sky-pirates", "voltkit-hua-yun"])
+  test(`${skin}'s own victory fits the Wardrobe's stage`, async ({
+    page,
+  }, info) => {
+    await lobbyIn(page, skin);
+    await openWardrobe(page);
+    const stage = page.locator(".fit-stage .shop-live-stage");
+    await expect(stage).toHaveClass(/is-ready/, { timeout: 40_000 });
+    await page.click('[data-fit-play="victory"]');
+    const cut = await page.evaluate(async () => {
+      const clip = document.querySelector(".fit-stage")!,
+        canvas = document.querySelector<HTMLCanvasElement>(
+          ".fit-stage .shop-live-stage canvas",
+        )!,
+        start = performance.now();
+      let most = 0,
+        drawn = 0;
+      while (performance.now() - start < 2200) {
+        const box = canvas.getBoundingClientRect(),
+          shown = clip.getBoundingClientRect(),
+          px = canvas.width / box.width,
+          ink = (x: number, width: number) => {
+            const { data } = canvas
+              .getContext("2d")!
+              .getImageData(x, 0, width, canvas.height);
+            let count = 0;
+            for (let i = 3; i < data.length; i += 4) if (data[i] > 40) count++;
+            return count;
+          },
+          left = Math.max(0, Math.ceil((shown.left - box.left) * px)),
+          right =
+            Math.min(canvas.width, Math.floor((shown.right - box.left) * px)) -
+            1;
+        most = Math.max(most, ink(left, 1) + ink(right, 1));
+        drawn = Math.max(drawn, ink(left, right - left));
+        await new Promise((done) => setTimeout(done, 80));
+      }
+      return { most, drawn };
+    });
+    await snap(page, info, `wardrobe-own-victory-${skin}`);
+    expect(cut.drawn).toBeGreaterThan(0);
+    expect(cut.most, "ink on the stage's edges").toBe(0);
   });

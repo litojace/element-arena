@@ -1928,6 +1928,7 @@ export class FighterRig {
     if (art && !pose.noEffects) {
       const top = at("head", 100, HEAD_TOP_ART);
       const fx: FxContext = {
+        wearer: this,
         g,
         under,
         halo: this.halo,

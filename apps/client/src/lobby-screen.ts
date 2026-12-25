@@ -936,7 +936,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     if (!slot || !stageIsStill()) return false;
     const plays = stillStage.play(slot, (at) => {
       for (const { id, held } of middleScenes(move))
-        stageAside.makeWay(id, at, held);
+        stageAside.makeWay(id, at, { held });
     });
     if (plays) movingUntil = now + STILL_PIECE_S[slot] * 1000;
     return plays;
@@ -974,7 +974,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       });
       if (at)
         for (const { id } of middleScenes(quip.move))
-          stageAside.makeWay(id, at);
+          stageAside.makeWay(id, at, { clock: rig.clock });
       return say();
     }
     say();
@@ -1180,7 +1180,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         gliding,
         (at) => {
           for (const { id, held } of scenes)
-            stageAside.friendArrives(id, at, held);
+            stageAside.friendArrives(id, at, { held });
         },
       );
       return;
@@ -1196,7 +1196,9 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
           : undefined;
       if (live?.play("wave", ARRIVAL_GREET_MS)) {
         const at = live.stagePoint();
-        if (at) for (const { id } of scenes) stageAside.friendArrives(id, at);
+        if (at)
+          for (const { id } of scenes)
+            stageAside.friendArrives(id, at, { clock: live.clock });
         return;
       }
       if (performance.now() - started > 20_000) return;

@@ -1,3 +1,4 @@
+import { wearerKey } from "../fx-wearer";
 import type { Frame } from "../legend-shapes";
 import type { FxContext } from "../skin-fx";
 import { ALMA_MEXICANA } from "./alma-mexicana";
@@ -27,7 +28,7 @@ const LEGEND_MOMENTS: Record<string, LegendMoments> = {
 export const legendMoments = (skin: string): LegendMoments | undefined =>
   LEGEND_MOMENTS[skin.slice(skin.indexOf("-") + 1)];
 
-/** What each fighter began, and when (ms), by its front layer. */
+/** What each fighter began, and when (ms), by its wearer. */
 type Playing = { of: LegendMoments; land?: number; win?: number };
 const playing = new WeakMap<object, Playing>();
 
@@ -39,8 +40,8 @@ export function beginMoment(
   sig: { c: number; h: number },
 ) {
   if (!ctx.greeting && !ctx.celebrating) return;
-  let p = playing.get(ctx.g);
-  if (p?.of !== of) playing.set(ctx.g, (p = { of }));
+  let p = playing.get(wearerKey(ctx));
+  if (p?.of !== of) playing.set(wearerKey(ctx), (p = { of }));
   const slot = ctx.greeting ? "land" : "win";
   p[slot] = ctx.now;
   of[slot].burst?.(ctx, ground, sig);
@@ -48,7 +49,7 @@ export function beginMoment(
 
 /** Draws what is under way, over the frames that follow. */
 export function drawMoments(f: Frame, of: LegendMoments) {
-  const p = playing.get(f.ctx.g);
+  const p = playing.get(wearerKey(f.ctx));
   if (p?.of !== of) return;
   for (const slot of ["land", "win"] as const) {
     const began = p[slot];

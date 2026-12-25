@@ -331,6 +331,9 @@ export function stageSideRoom(host: Element, clip: Element | null) {
   const px = Math.min(feet - v.left, v.right - feet);
   return (Math.max(1, px) * SHOP_PREVIEW.width) / c.width;
 }
+/** Air between such an effect and the stage's edge, in rig units: ink on the
+ *  edge reads as cut. */
+const SIDE_AIR = 2;
 /**
  * The most the camera may zoom in for an effect `halfWidth` rig units to
  * either side of the fighter (a drawn entrance's reach: Rainbow's arch and
@@ -338,7 +341,9 @@ export function stageSideRoom(host: Element, clip: Element | null) {
  * 2026: on a small phone the arch's feet and clouds left the stage.
  */
 export function stageSideZoom(room: number, halfWidth = 0) {
-  return halfWidth > 0 ? room / (halfWidth * SHOP_PREVIEW.scale) : Infinity;
+  return halfWidth > 0
+    ? room / ((halfWidth + SIDE_AIR) * SHOP_PREVIEW.scale)
+    : Infinity;
 }
 
 /** The stage's --fit-drop in px (a phone's band for Entrance and Victory,

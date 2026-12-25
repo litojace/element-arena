@@ -17,6 +17,7 @@ import { MENDED_PLATE } from "./mythic-moments/mended-plate";
 import { MOON_JAR } from "./mythic-moments/moon-jar";
 import type { GoldTone } from "./mythic-moments/porcelain";
 import { playScene } from "./mythic-moments/scene";
+import { wearerKey } from "./fx-wearer";
 
 /**
  * The Goldmend Mythicals' effects (proposal, draft 4), drawn like the Void
@@ -752,8 +753,9 @@ export function drawGoldmendFx(ctx: FxContext, id: CharacterId, stage: number) {
   if (!look) return;
   const tone = goldTone(look),
     { light: color, hot } = tone;
-  let m = MOMENTS.get(ctx.g);
-  if (!m) MOMENTS.set(ctx.g, (m = {}));
+  const wearer = wearerKey(ctx);
+  let m = MOMENTS.get(wearer);
+  if (!m) MOMENTS.set(wearer, (m = {}));
   if (ctx.greeting) m.entrance = ctx.now;
   if (ctx.celebrating) m.victory = ctx.now;
   if (ctx.ultimate && stage >= 3) m.ultimate = ctx.now;

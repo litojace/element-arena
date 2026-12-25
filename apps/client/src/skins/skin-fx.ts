@@ -86,6 +86,9 @@ export function stepParticle(p: FxParticle & { age: number }, dt: number) {
   p.vy += (FX_GRAVITY[p.shape] ?? 0) * dt;
 }
 export interface FxContext {
+  /** What this wearer is known by from frame to frame (fx-wearer.ts). Unset:
+   *  `g`, where a frame never leaves it (the Plaza, a still picture). */
+  wearer?: object;
   /** Exact animated joint position of final accessory art coordinates. */
   mount?: (
     part: CreaturePart,
