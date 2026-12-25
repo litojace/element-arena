@@ -34,9 +34,11 @@ The new prices have a start of their own: a moment the owner sets on the server
 gets dearer when 2.0 is merged or while Apple reviews it. `{DATE}` in the notice
 is the day of that moment, and it is the owner's to choose.
 
-1. The Terms page goes up, approved by the owner, and the game asks players to
-   agree to it (section 6).
-2. 2.0 is merged. The website has it, at today's prices.
+1. The owner approves the Terms page and the privacy page's new words. They are
+   made ready on 2.0's branch (section 6), and nothing goes up yet.
+2. 2.0 is merged. The website has it, at today's prices. Both pages go up with
+   it, never before: the packs, the Agree step and the privacy lines all speak
+   of 2.0. From then on the game asks players to agree.
 3. The countries of the five products are set (section 7). Then
    `COIN_PACKS_ENABLED` goes on, for Apple's reviewer (section 2), and the app
    is submitted.
@@ -444,7 +446,9 @@ Not read at the source, because neither site opens from our sessions: Apple's
 standard license (its 50 dollar limit) and section 17500.6 of California's
 Business and Professions Code (AB 2426).
 
-### To publish it, once the owner says yes
+### To publish it, with 2.0 and once the owner says yes
+
+On 2.0's branch, so that all of it goes up in the merge of 2.0, never before.
 
 1. Fill in what is open. Take out the draft notice, the questions,
    `data-legal-draft` and the `noindex` line, and write the date.
