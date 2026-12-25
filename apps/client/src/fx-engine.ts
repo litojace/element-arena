@@ -3,7 +3,7 @@ import { drawToken, type TokenShape } from "./battle/fx-tokens";
 import { addCanvasTexture } from "./canvas-texture";
 import { pushCamera, type PushOptions } from "./battle/camera-push";
 import { reducedMotion } from "./reduced-motion";
-import { ScreenVeil, makeVeil } from "./screen-veil";
+import { ScreenVeil, makeVeil } from "./battle/screen-veil";
 import { smoothstep } from "./animation/fade-curves";
 import type Phaser from "phaser";
 // Phaser constants as literals, so this module loads without Phaser (tests).

@@ -3,7 +3,7 @@ import {
   ScreenVeil,
   veilAt,
   veilPixels,
-} from "../../apps/client/src/screen-veil";
+} from "../../apps/client/src/battle/screen-veil";
 
 const SIZE = 256;
 const pixels = veilPixels();

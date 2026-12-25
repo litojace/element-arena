@@ -1,5 +1,5 @@
 import type Phaser from "phaser";
-import { addCanvasTexture } from "./canvas-texture";
+import { addCanvasTexture } from "../canvas-texture";
 
 /**
  * What an ultimate lays over the whole view (`Fx.ultimate`): the view's edges

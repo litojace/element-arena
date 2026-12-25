@@ -104,7 +104,7 @@ for (const level of ["low", "high"] as const)
     await watchFrameCost(page);
     await stepFight(page, 40);
     const results = await page.evaluate(lightBothWays, {
-      path: `/@fs${resolve("apps/client/src/screen-veil.ts")}`,
+      path: `/@fs${resolve("apps/client/src/battle/screen-veil.ts")}`,
       lights: LIGHTS,
       moments: Object.values(MOMENTS),
     });
