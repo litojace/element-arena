@@ -131,3 +131,63 @@ Sources: [Nhân Dân](https://nhandan.vn/tim-lai-anh-den-trung-thu-xua-post61902
 
 These three were read through search excerpts: the sites are closed to the
 session that drew them. Compare the drawings with photos before they ship.
+
+## Auralynx: võ sư Vovinam
+
+- **Võ phục**: blue all over the world by the federation's decision. The
+  emblem sits on the left of the chest, the name badge on the right. For the
+  body, later.
+- **The belt and the name badge go by rank**: yellow letters on blue, red on
+  yellow, white on red.
+- **The staff (côn)** is one of the weapons Vovinam trains with, beside the sword
+  and the halberd. We draw it in polished wood with a red grip and brass caps,
+  our choice.
+- **To decide**: no source we read shows a headband as part of Vovinam's dress.
+  It is there because the skin has always had one.
+
+Sources: [the ranks and their colors](https://files01.duytan.edu.vn/svruploads/gdtcqp-duytan/638067833020762909C%C3%A1c%20c%E1%BA%A5p%20%C4%91%E1%BB%99%20v%C3%A0%20m%C3%A0u%20%C4%91ai%20c%E1%BB%A7a%20Vovinam.pdf),
+[the rules of a bout](https://files01.duytan.edu.vn/svruploads/gdtcqp-duytan/638237319174708833Lu%E1%BA%ADt%20thi%20%C4%91%E1%BA%A5u%20%C4%91%E1%BB%91i%20kh%C3%A1ng%20Vovinam%20Vi%E1%BB%87t%20V%C3%B5%20%C3%90%E1%BA%A1o%20%20.pdf),
+[Vovinam](https://en.wikipedia.org/wiki/Vovinam).
+
+## Coilemur: nghệ nhân đàn bầu
+
+- **The đàn bầu**: a box about 110 cm long, some 12.5 cm across at the wide end
+  and 9.5 cm at the narrow one. The limber rod (cần, vòi đàn), 50 to 70 cm, once
+  bamboo and later buffalo horn, stands in the **narrow** end and passes through
+  the gourd. The one string runs from the rod at the gourd to the bridge at the
+  wide end, and round a peg behind.
+- Our choice: it is held before the player, as it is played; the lacquer and
+  the mother-of-pearl; a brown khăn đóng.
+
+Sources: [the State Committee for Overseas Vietnamese](https://scov.gov.vn/ban-sac-van-hoa/gioi-thieu-ban-sac-van-hoa/dan-bau-dam-net-tinh-hoa-van-hoa-viet-nam.html),
+[Viễn Đông](https://viendongonline.com/article/net-doc-dao-cua-dan-bau-ky-1-aFhMsiY7.html),
+[download.vn](https://download.vn/thuyet-minh-ve-dan-bau-44424).
+
+## Pyranda: hạt dẻ phố cổ
+
+- **Quang gánh**: a bamboo pole (đòn gánh) with a sling (quang) of rattan at
+  each end, and a basket (thúng, mủng) in the sling. A phở seller carried the
+  pot on one end and the bowls on the other; ours carries the stove on one end
+  and the chestnuts on the other.
+- **Khăn mỏ quạ**, as for Mystowl: the same drawing, its corners hung close.
+- Our choice: the clay stove and its pan. No source we read describes the
+  chestnut sellers of the Old Quarter.
+
+Sources: [VnExpress, quang gánh](https://vnexpress.net/doi-quang-ganh-cua-me-3261174.html),
+[Dân Việt, old Hà Nội's street sellers](https://danviet.vn/ky-uc-ha-noi-ganh-hang-rong-vat-qua-ba-the-ky-d1430566.html),
+[SGGP, the 1920s](https://www.sggp.org.vn/tai-hien-hang-rong-ha-noi-nhung-nam-20-cua-the-ky-truoc-post529870.html).
+
+## Mossloth: ông đồ
+
+- **Áo the and khăn đóng**, both black, with a brush, black ink and **red
+  paper**, by the roadside before Tết: people ask for a word to bring luck.
+- Our choice: the word is "Tâm" (heart) in Vietnamese letters, as many write it
+  at the scholars' street now. The old scholars wrote chữ Nho.
+- **To decide**: no source we read shows the round tortoiseshell spectacles. The
+  skin has always had them.
+
+Sources: [Tiền Phong](https://tienphong.vn/ong-do-moi-tiep-noi-ong-do-xua-post1498873.tpo),
+[Pháp Luật](https://baophapluat.vn/ong-do-ngay-tet-post122826.html),
+[Kiến Thức](https://kienthuc.net.vn/kho-tri-thuc/anh-khong-the-lang-quen-ve-cac-ong-do-o-viet-nam-xua-1328216.html).
+
+These four, too, were read through search excerpts only.

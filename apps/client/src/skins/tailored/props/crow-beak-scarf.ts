@@ -34,8 +34,8 @@ const FACE_EDGE: Record<"down" | "left", readonly Pt[]> = {
     [142, 103],
   ],
   left: [
-    [55.4, 84.6],
-    [60, 76.4],
+    [58, 82],
+    [61.6, 76],
     [69, 71.4],
     [81, 70.6],
     [93, 74.6],
@@ -46,10 +46,12 @@ const FACE_EDGE: Record<"down" | "left", readonly Pt[]> = {
 };
 const HOOD: Record<RedesignView, string> = {
   down: "Q144.6 97 144.8 90Q144.6 78 137.6 68.6Q126 51.6 100 51.6Q74 51.6 62.4 68.6Q55.4 78 55.2 90Q55.4 97 58 103Z",
-  left: "Q118 108 134.6 109.6Q141.6 101 141 92Q141.6 79 134.6 68.6Q123 51.6 99 51.6Q76 51.6 63.6 68.6Q56.6 77 55.4 84.6Z",
+  left: "Q118 108 134.6 109.6Q141.6 101 141 92Q141.6 79 134.6 68.6Q123 51.6 99 51.6Q76 51.6 63.6 68.6Q58.4 75 58 82Z",
   up: "M55.2 91Q55.4 78 62.4 68.6Q74 51.6 100 51.6Q126 51.6 137.6 68.6Q144.6 78 144.8 91Q144.4 97 142.6 101Q122 106 104 117H96Q78 106 57.4 101Q55.6 97 55.2 91Z",
 };
-const TAILS: Partial<Record<RedesignView, readonly (readonly Pt[])[]>> = {
+/** How its two corners hang from the knot. */
+type Corners = readonly (readonly Pt[])[];
+const TAILS: Partial<Record<RedesignView, Corners>> = {
   left: [
     [
       [136, 107],
@@ -147,10 +149,14 @@ const CREASES: Record<RedesignView, readonly (readonly Pt[])[]> = {
   ],
 };
 
-export function headscarf(k: Kit, dir: RedesignView) {
+export function headscarf(
+  k: Kit,
+  dir: RedesignView,
+  corners: Corners = TAILS[dir] ?? [],
+) {
   const edge = dir === "up" ? null : FACE_EDGE[dir];
   const shape = edge ? smooth(edge, false) + HOOD[dir] : HOOD.up;
-  const back = (TAILS[dir] ?? [])
+  const back = corners
     .map((run, i) => flying(k, `tail${i}`, run, [5, 10], SCARF))
     .join("");
   const creases = CREASES[dir]

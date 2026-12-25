@@ -7,6 +7,7 @@ import {
   path,
   type Pt,
 } from "../../../../champion-redesign/kit";
+import { holdsEars } from "../../../../champion-redesign/near-ear";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { lit } from "../../glow";
 import type { Kit, TailoredLayers, TailorView } from "../../types";
@@ -18,7 +19,7 @@ import type { Kit, TailoredLayers, TailorView } from "../../types";
 const R = 25;
 const MOON: Record<RedesignView, Pt> = {
   down: [100, 40],
-  left: [134, 40],
+  left: [121, 40],
   up: [100, 40],
 };
 const ROUND = (x: number, y: number) =>
@@ -109,11 +110,17 @@ export const moonlit = ({ dir }: TailorView): TailoredLayers => ({
     [dir === "up" ? "over" : "under"]: (k: Kit) => moon(k, MOON[dir]),
   },
   ...(dir !== "up" && {
-    head: {
+    // The moon rides its ears, and the pin keeps them from swinging it.
+    ears: {
       over: (k: Kit) =>
-        dir === "left"
-          ? group(hairpin(k, 0, 0), "translate(80 64) rotate(-24) scale(.8 1)")
-          : hairpin(k, 100, 60),
+        holdsEars(
+          dir === "left"
+            ? group(
+                hairpin(k, 0, 0),
+                "translate(80 64) rotate(-24) scale(.8 1)",
+              )
+            : hairpin(k, 100, 60),
+        ),
     },
   }),
 });
