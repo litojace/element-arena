@@ -3,7 +3,7 @@ import { hipLayer, inPawOr, type PropSpot } from "./arm-seat";
 import { clearOfHead } from "./head-fit";
 import { pastNewHead, tiedRound } from "./head-stretch";
 import { FAR_SHOULDER } from "./one-side";
-import { hangingStrap } from "./carry-strap";
+import { onTheWing, studdedDown } from "./carry-strap";
 import { backLoop, footBehind, poleLoop, slungPole } from "./pole-loop";
 import { shoulderPads, type PadPlace } from "./shoulder-seat";
 import type { CharacterId } from "@arena/shared";
@@ -113,14 +113,20 @@ export const mantleSpot = (k: Kit) =>
 /**
  * Mystowl's star map, thrown up by the projector at its right hip: viewer's
  * left from the front, right from behind, at the back of the hip in profile. A
- * redesigned one's hip is higher there.
+ * redesigned one wears it on its wing, which hangs there, and higher in profile.
  */
 export function starMapSpot(k: Kit): PropSpot {
+  if (redesignOf(k.id)) {
+    const out = k.back ? 33 : k.side ? -k.side * 19 : -41;
+    return { part: "wings", x: k.C + out, y: k.B - 23 };
+  }
   if (k.back) return { part: "scarf", x: k.C + 34, y: k.B - 18 };
   if (!k.side) return { part: "body", x: k.C - 36, y: k.B - 18 };
-  const y = redesignOf(k.id) ? k.B - 20 : k.B - 4;
-  return { part: "flame", x: k.C - k.side * 14, y };
+  return { part: "flame", x: k.C - k.side * 14, y: k.B - 4 };
 }
+/** Puts what belongs to the star map there: a redesigned one's is tied on its wing. */
+export const putStarMap = (k: Kit, { part }: PropSpot, svg: string) =>
+  k.put(part, part === "wings" ? onTheWing(svg) : svg);
 /** The vane's layer: over the mast in a redesigned one's harness. */
 export const vaneLayer = (k: Kit) =>
   k.back && redesignOf(k.id) ? ("scarf" as const) : ("flame" as const);
@@ -901,12 +907,12 @@ const VANGUARD_DESIGNS_NEW: Record<CharacterId, Design> = {
       );
     };
     // From behind it is the nearest piece (`scarf`), over its folded wings.
-    const { part, x, y } = starMapSpot(k);
-    k.put(
-      part,
-      map(x, y) +
-        hangingStrap(k, "projector", [x, y + 23], [x - 20, y + 16], L.suit),
-    );
+    const spot = starMapSpot(k),
+      { x, y } = spot;
+    const strapped = redesignOf(k.id)
+      ? studdedDown(k, "projector", [x, y + 25], L.suit)
+      : "";
+    putStarMap(k, spot, map(x, y) + strapped);
   },
   // Bulwark Grove: a hex plate of stone with a rune that glows, moss on the
   // shoulders, a tower shield at its left side, and a stone circlet with a
