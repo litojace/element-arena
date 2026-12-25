@@ -37,6 +37,7 @@ import {
   type AnimationState,
   type Facing,
 } from "./controller";
+import { CastLightImages } from "./cast-light-images";
 import { mirroredArt } from "./mirrored-art";
 import { loadRigTextures, showTexture, sizeByResolution } from "./rig-textures";
 import {
@@ -81,7 +82,7 @@ import {
   castingHand,
   castingHands,
   handAt,
-  drawHandLight,
+  handLights,
   lightOver,
   midpoint,
 } from "../champion-redesign/cast-light";
@@ -362,6 +363,8 @@ export class FighterRig {
   /** Its face at the moment held, which they keep off (restOffFace). */
   private heldFace?: Box;
   private castRadius = 6;
+  /** The soft light at a redesigned champion's hand as it casts. */
+  private castLight?: CastLightImages;
   private ultLit = 0;
   /** Height/width of the ground plane skin rings lie on. The fitting room's
    * floor is flatter than the arena's, so its preview sets its own. */
@@ -411,6 +414,11 @@ export class FighterRig {
     this.twins = new TwinOrder(this.root);
     this.effects = battleCurves(scene.add.graphics());
     this.under = battleCurves(scene.add.graphics());
+    if (redesignOf(character))
+      this.castLight = new CastLightImages(
+        scene,
+        this.skillColor(skinOfSuffix(this.suffix)),
+      );
     this.halo = battleCurves(scene.add.graphics());
     if (drawnOnCanvas(scene)) this.rings = new RigRings(scene);
     this.moment = new StillMoment(scene);
@@ -493,6 +501,11 @@ export class FighterRig {
       origin = lent ? undefined : artOrigins.get(own);
     showTexture(image, lent?.key ?? own, origin ?? [originX, originY], !!lent);
   }
+  /** The color of its moves: its element's, or a costume's own. */
+  private skillColor(skin: string | undefined) {
+    const worn = skin ? wornArt(this.character, { skin }) : undefined;
+    return worn?.skill ?? CHARACTERS[this.character].color;
+  }
   /** Its parts from back to front; a weapon in the paw lies under that arm. */
   private stack(dir: Facing) {
     const order = (
@@ -517,6 +530,7 @@ export class FighterRig {
     this.root.setVisible(visible);
     this.effects.setVisible(visible);
     this.under.setVisible(visible);
+    this.castLight?.setVisible(visible);
     this.halo.setVisible(visible);
     this.rings?.setVisible(visible);
     this.moment.setVisible(visible);
@@ -536,6 +550,7 @@ export class FighterRig {
   /** Sort the fighter (with its effects and ground layer) among other objects. */
   setDepth(depth: number) {
     this.under.setDepth(depth + RIG_TIER.under);
+    this.castLight?.setDepth(depth);
     this.root.setDepth(depth);
     this.halo.setDepth(depth + RIG_TIER.halo);
     this.effects.setDepth(depth + RIG_TIER.front);
@@ -550,6 +565,7 @@ export class FighterRig {
     this.root.destroy(true);
     this.effects.destroy();
     this.under.destroy();
+    this.castLight?.destroy();
     this.halo.destroy();
     this.rings?.destroy();
     this.moment.destroy();
@@ -643,6 +659,7 @@ export class FighterRig {
       return;
     }
     this.suffix = suffix;
+    this.castLight?.prepare(this.skillColor(skinOfSuffix(this.suffix)));
     for (const [part, image] of this.images) this.show(image, this.dir, part);
   }
   /**
@@ -1488,6 +1505,7 @@ export class FighterRig {
     this.syncGlow(now, pose.ambient !== false, reduced);
     this.effects.clear();
     this.under.clear();
+    this.castLight?.clear();
     this.halo.clear();
     this.worn?.behind.clear();
     this.worn?.front.clear();
@@ -1573,6 +1591,7 @@ export class FighterRig {
       this.held.set(key, sparks);
       this.effects.clear();
       this.under.clear();
+      this.castLight?.clear();
       this.halo.clear();
       this.rings?.begin();
     }
@@ -1764,9 +1783,7 @@ export class FighterRig {
       under = this.under,
       sc = this.baseX,
       lit = eased(this.ultLit),
-      color =
-        wornArt(this.character, pose.skin)?.skill ??
-        CHARACTERS[this.character].color;
+      color = this.skillColor(pose.skin?.skin);
     const pulse = reduced ? 0.3 : (now / 900) % 1,
       wide = (44 + pulse * 26) * sc,
       rim = 44 * sc;
@@ -1908,7 +1925,7 @@ export class FighterRig {
     const art = wornArt(this.character, pose.skin);
     const stage = pose.skin?.stage ?? 1;
     // Epic and Mythical skins recolour the cast glyph, rings and sparks.
-    const color = art?.skill ?? CHARACTERS[this.character].color;
+    const color = this.skillColor(pose.skin?.skin);
     const glow = art
       ? hexToNumber(paletteFor(this.character, pose.skin).glow)
       : undefined;
@@ -2239,12 +2256,15 @@ export class FighterRig {
             return at(hand.part, dir === "right" ? 200 - hx : hx, hy);
           }),
         );
-      drawHandLight(
-        g,
-        under,
-        [x0, y0],
-        lightOver(hands[0], view, (x0 - x) / sc),
-        { color, radius: this.castRadius, lit: eased(this.castLit), unit: sc },
+      this.castLight?.place(
+        x0,
+        y0,
+        color,
+        handLights(lightOver(hands[0], view, (x0 - x) / sc), {
+          radius: this.castRadius,
+          lit: eased(this.castLit),
+          unit: sc,
+        }),
       );
     } else if (this.castLit > 0) {
       const lit = eased(this.castLit);

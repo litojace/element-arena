@@ -273,7 +273,8 @@ describe("a champion with nothing in its hands", () => {
                   ? 1
                   : () => it,
       });
-      if (key) drawn.set(it, key);
+      // The body's parts, not the light at its hand.
+      if (key.startsWith("rig-")) drawn.set(it, key);
       return it;
     };
     const scene: any = {

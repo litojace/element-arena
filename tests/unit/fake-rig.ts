@@ -14,6 +14,18 @@ import type { SkinLook } from "../../apps/client/src/creature-design";
  */
 export type Drawn = readonly [name: string, args: number[], depth: number];
 
+/** A light at its hand, as shown after a frame (animation/cast-light-images.ts). */
+export interface ShownLight {
+  kind: string;
+  color: number;
+  x: number;
+  y: number;
+  scale: number;
+  alpha: number;
+  depth: number;
+}
+const LIGHT = /^cast-light-(\w+)-([0-9a-f]+)$/;
+
 /** Just enough of a Phaser object for a rig to pose it or draw with it. */
 function fakeObject(calls?: Drawn[]) {
   const own: Record<string, unknown> = {
@@ -23,6 +35,7 @@ function fakeObject(calls?: Drawn[]) {
     scaleX: 1,
     scaleY: 1,
     alpha: 1,
+    visible: true,
     depth: 0,
     texture: { key: "" },
     list: [],
@@ -42,6 +55,7 @@ function fakeObject(calls?: Drawn[]) {
         if (name === "setRotation") own.rotation = args[0];
         if (name === "setAlpha") own.alpha = args[0];
         if (name === "setDepth") own.depth = args[0];
+        if (name === "setVisible") own.visible = args[0];
         if (name === "setTexture") own.texture = { key: args[0] };
         if (name === "setFlipX") own.flipX = args[0];
         if (name === "setOrigin") [own.originX, own.originY] = args;
@@ -75,7 +89,8 @@ export function fakeRig(id: CharacterId, skin?: SkinLook) {
     body = fakeObject();
   const scene = {
     time: { now: 0 },
-    textures: { exists: (key: string) => loaded.has(key) },
+    // A light's pictures are painted with the rig: there is no canvas here.
+    textures: { exists: (key: string) => loaded.has(key) || LIGHT.test(key) },
     add: {
       container: () => body,
       graphics: () => fakeObject(drawn),
@@ -91,6 +106,16 @@ export function fakeRig(id: CharacterId, skin?: SkinLook) {
     rig,
     /** The depth its body is drawn at: effects under it are behind it. */
     depth: () => body.depth as number,
+    /** The lights at its hand in the last frame. */
+    lights: (): ShownLight[] =>
+      images.flatMap((i) => {
+        const [, kind, color] = LIGHT.exec(i.texture.key) ?? [];
+        if (!kind || !i.visible || !i.alpha) return [];
+        const { x, y, scaleX: scale, alpha, depth } = i;
+        return [
+          { kind, color: parseInt(color, 16), x, y, scale, alpha, depth },
+        ];
+      }),
     /** The part whose texture's name holds this. */
     part: (name: RegExp) => images.find((i) => name.test(i.texture.key))!,
     /** What it drew, live, in the frame rendered at `now` (ms). */

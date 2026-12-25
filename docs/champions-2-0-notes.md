@@ -114,6 +114,19 @@ The same four with everyone in Goldmend at Stage III, the skin that draws the mo
 
 Level with today: one cast's own rounds differ by 2 to 34%.
 
+**The light at a caster's hand is three pictures** (`animation/cast-light-images.ts`;
+`cast-light.ts` says how they look), painted with the rig. It was laid down in up to 90
+circles each frame, and an ultimate's covers more than the champion does. Six bodies
+casting one move after another, alone on an empty stage (medians of five rounds, ms a
+frame, on the CPU):
+
+| Six bodies                                    | Version 1 | 2.0, circles | 2.0, pictures |
+| --------------------------------------------- | --------- | ------------ | ------------- |
+| Mossloth, Terradon, Pangrove, Lumoth: script  | 0.26      | 0.53         | 0.32          |
+| Mossloth, Terradon, Pangrove, Lumoth: picture | 3.5       | 6.1          | 3.6           |
+| Six others: script                            | 0.29      | 0.59         | 0.38          |
+| Six others: picture                           | 3.6       | 6.2          | 3.9           |
+
 ### Skins on the new bodies: what is shared
 
 - A champion that draws eyes of its own (Duskveil, Shadopus) adds the fighting brow itself,
