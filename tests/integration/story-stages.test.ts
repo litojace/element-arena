@@ -335,6 +335,69 @@ it("tells the player when a win couldn't be saved, and logs the stage", async ()
   expect(JSON.stringify(line[1])).not.toContain("00000000-0000-4000");
 });
 
+/** The app goes to the background: its connection closes, its seat is kept. */
+async function goAway(socket: Socket, a: Arena) {
+  socket.disconnect();
+  await expect.poll(() => me(a).connected).toBe(false);
+}
+/** Back in the app: the same login, and the room it was in. */
+async function comeBack(socket: Socket, token: string) {
+  const connected = new Promise<void>((r) => socket.once("connect", r));
+  socket.connect();
+  await connected;
+  expect(await emit(socket, "resume", { token })).toMatchObject({ ok: true });
+}
+const KEEPER_OPEN = ["c1-t1", "c1-t2", "c1-t3", "c1-t4", "c1-t5", "c1-t7"];
+
+// The Keeper's allies counted as a party, so a bot fought on as the player
+// (and could win or lose the stage) while they answered a call.
+for (const [kind, stageId, open] of [
+  ["match", "c1-t1", []],
+  ["wave", "c1-t3", ["c1-t1", "c1-t2"]],
+  ["Keeper", "c1-t8", KEEPER_OPEN],
+] as const)
+  it(`waits for the player of a ${kind} stage who leaves the app, and goes on when they are back`, async () => {
+    const s = await start(cleared(...open));
+    const socket = await s.connect();
+    const reply = await play(socket, stageId);
+    await emit(socket, "instructions-ready");
+    const a = s.server.rooms.get(reply.code!)!;
+    until(() => a.phase === "playing");
+    await goAway(socket, a);
+    expect(a.phase).toBe("paused");
+    expect(a.bots.has(me(a).id)).toBe(false);
+    const then = a.players.map((p) => p.hp);
+    for (let i = 0; i < 10 * RULES.tick; i++) s.server.step();
+    expect(a.players.map((p) => p.hp)).toEqual(then);
+    await comeBack(socket, reply.token!);
+    expect(a.phase).toBe("playing");
+  });
+
+it("tells a player who was away as their win was saved what it saved", async () => {
+  const s = await start();
+  const socket = await s.connect();
+  const results: unknown[] = [];
+  const wallet: string[] = [];
+  socket.on("story-result", (r) => results.push(r));
+  socket.on("economy-changed", () => wallet.push("economy"));
+  const reply = await play(socket, "c1-t1");
+  await emit(socket, "instructions-ready");
+  const a = s.server.rooms.get(reply.code!)!;
+  winOut(a);
+  await goAway(socket, a);
+  await expect.poll(() => storyRunOf(a)!.status).toBe("saved");
+  // Whatever still reached the game before it left was lost with it.
+  results.length = wallet.length = 0;
+  await comeBack(socket, reply.token!);
+  await expect.poll(() => results.length).toBe(1);
+  expect(storyResultMessageSchema.parse(results[0])).toMatchObject({
+    stageId: "c1-t1",
+    status: "saved",
+  });
+  expect(wallet).toEqual(["economy"]);
+  expect(s.receipts).toHaveLength(1);
+});
+
 it("seats the ally beside the player at the ally rule", async () => {
   const s = await start(cleared("c1-t1", "c1-t2", "c1-t3"));
   const socket = await s.connect();

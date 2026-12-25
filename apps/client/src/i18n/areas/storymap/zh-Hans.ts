@@ -34,6 +34,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.continue": "继续",
   "storymap.stages": "关卡",
   "storymap.done": "本章通关啦。去把漏掉的星星捡回来吧。",
+  "storymap.doneAll": "本章通关，星星全拿下。太强啦！",
   "storymap.locked.after": "通关第{n}章后开放",
   "storymap.locked.soon": "敬请期待",
   // A comic's last page: the chapter that comes next.

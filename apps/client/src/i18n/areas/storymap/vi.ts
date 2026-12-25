@@ -34,6 +34,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.continue": "Chơi tiếp",
   "storymap.stages": "Các màn",
   "storymap.done": "Qua chương rồi nha. Đi săn mấy ngôi sao còn sót đi.",
+  "storymap.doneAll": "Qua chương, gom sạch sao luôn. Đỉnh nóc!",
   "storymap.locked.after": "Qua chương {n} để mở",
   "storymap.locked.soon": "Sắp ra mắt",
   // A comic's last page: the chapter that comes next.

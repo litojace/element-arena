@@ -269,23 +269,34 @@
 }
 
 /* Two columns where the sheet is wide (every phone held sideways, a
-   Keeper's narrower sheet too): the
-   stars and goals, then the time, the pay and the save line beside them,
-   so a phone shows it all without scrolling. One under the other where it
-   is narrow. */
+   Keeper's narrower sheet too): the stars, the goals and the save line,
+   then the time and the pay beside them, so a phone shows it all without
+   scrolling. One under the other where it is narrow. */
 :root[data-ui="poster"] .story-sheet .story-body {
   container-type: inline-size;
+  height: 100%;
+}
+/* As tall as the sheet's middle, never as the pay: what is shorter sits in
+   the middle of it, what is longer starts at the top and scrolls. Side by
+   side each column does so by itself, so a tall pay leaves the goals where
+   they were. */
+:root[data-ui="poster"] .story-sheet .story-cols {
+  display: grid;
+  height: 100%;
+  align-content: start;
+  align-content: safe center;
 }
 :root[data-ui="poster"] .story-sheet .story-col {
   min-width: 0;
 }
 @container (min-width: 440px) {
   :root[data-ui="poster"] .story-sheet .story-cols {
-    display: grid;
+    grid-template-rows: 100%;
     /* The note's column wraps first, the goals keep their line. */
     grid-template-columns: minmax(0, max-content) minmax(0, 17em);
     justify-content: center;
-    align-items: center;
+    align-items: start;
+    align-items: safe center;
     gap: 0 28px;
   }
   :root[data-ui="poster"]
