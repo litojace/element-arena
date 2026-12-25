@@ -1,6 +1,6 @@
 # App Store Connect: everything to fill in
 
-**Live since 21 Dec 2026** (version 1.0):
+**Version 1.1 live since 24 Dec 2026**; 1.0 since 21 Dec 2026:
 https://apps.apple.com/app/id6834571864
 
 The listing for the first App Store release of TussleTails (iPhone and
@@ -145,8 +145,10 @@ Every number checked against `main` on 8 Dec 2026: 18 `FIGHTER_IDS` and
 their 9 elements (`packages/shared/src/index.ts`), best of five
 (`RULES.roundsToWin` 3), seven raid bosses (`raid-roster.ts`), 70
 `SPIRE_FLOORS` (`spire.ts`), eight courts, eight dens, levels 1 to 100 and
-Golden Hour as the README's "What's in the game" states them, coins never
-bought with money (privacy policy, "What we collect"). Recheck them before a
+Golden Hour as the README's "What's in the game" states them. Coins could
+not be bought with money when this was written; since 1.1 the Founder Pack
+gives 6,000, so "all for coins you earn by playing" needs new words, with the
+owner's approval, in the next version. Recheck them before a
 later version's text goes out (CLAUDE.md, "What goes out uses the latest
 information").
 
@@ -180,7 +182,7 @@ The game's own copies, `https://play.tussletails.com/support.html` and
 same; ios-app.md named those earlier. Either works; the website's are the
 public face.
 
-## 3b. Version 1.1 (texts approved 23 Dec 2026, submitted 24 Dec)
+## 3b. Version 1.1 (texts approved 23 Dec 2026, live 24 Dec)
 
 **The owner approved both texts** on 22 Dec 2026 (PT), and on 23 Dec the
 changes for the final build: in What's New, the number of entrances and
@@ -189,7 +191,7 @@ frames); in the notes, the new sound effects, auras and avatar frames. A
 change of meaning in either text goes back to the owner first. They tell
 iPhone and iPad players what changed since 1.0's build (`1957671`).
 
-**Submitted on 24 Dec 2026, 1:25 AM PT**, with the Founder Pack in the same
+**Live since 24 Dec 2026, 12:15 PM PT.** Submitted the same day at 1:25 AM PT, with the Founder Pack in the same
 submission: build 584, which is main at `cfb6c90` (worked out from the build's
 time: GitHub doesn't show build numbers). A fix for 1.1 starts from that
 commit. The texts were checked at `6d6a51f` (build 583, `release/ios-1.1`); in
@@ -413,10 +415,8 @@ the reviewer sees Buy.
 
 **The owner approved these notes on 21 Dec 2026** (PT); in 1.1 they go below
 the notes of section 3b. A change of meaning goes back to the owner first.
-The pack is off in production (`FOUNDER_PACK_ENABLED`,
-[founder-pack.md](founder-pack.md)) until your sandbox test: turn it on
-before you submit the build with the In-App Purchase, or the reviewer
-finds no card.
+Keep `FOUNDER_PACK_ENABLED` on ([founder-pack.md](founder-pack.md)) while
+Apple reviews a version, or the reviewer finds no card.
 
 ```notes
 TussleTails is a real-time online battle game for iPhone and iPad, played in landscape only.
@@ -479,8 +479,8 @@ the Advertising Identifier (IDFA)?" **No.**
   (Lobby › Shop › Today; the website sells none), with Restore purchases on the same card; guests
   must save their account first. Coins and Void Shards are otherwise
   earned in the game, and nothing else is sold.
-- **Off until the owner's sandbox test**: the server switch
-  `FOUNDER_PACK_ENABLED` is off in production. App Review tests it on.
+- **On sale with 1.1**: the server switch `FOUNDER_PACK_ENABLED` is on in
+  production since 24 Dec 2026, 1:31 AM PT.
 - **OWNER:** the Paid Apps Agreement (Active, as the owner reported on 21 Dec
   2026), tax and banking forms, the product in
   App Store Connect, its review screenshot and the new app version it goes
