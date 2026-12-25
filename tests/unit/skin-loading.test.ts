@@ -1,6 +1,7 @@
 import { expect, it, vi } from "vitest";
 import { FighterRig } from "../../apps/client/src/animation/rig";
 import { parts, rigKey } from "../../apps/client/src/animation/assets";
+import { emptyArt } from "../../apps/client/src/animation/empty-art";
 
 // This exercises texture loading without starting Phaser's browser renderer.
 vi.mock("phaser", () => ({ default: {} }));
@@ -28,7 +29,16 @@ it("keeps the current skin until every layer and expression of the next stage ha
     dir: "down",
     suffix: "",
     images,
+    empty: new Set(),
   });
+  /** What a part shows in a look: nothing new where the look leaves it empty. */
+  const showsLook = (suffix: string) => {
+    for (const [part, { setTexture }] of images) {
+      const key = rigKey("cindrake", "down", part, suffix);
+      if (emptyArt.has(key)) expect(setTexture, key).not.toHaveBeenCalled();
+      else expect(setTexture).toHaveBeenCalledExactlyOnceWith(key);
+    }
+  };
   for (const stage of [1, 2, 3]) {
     queued.length = 0;
     for (const image of images.values()) image.setTexture.mockClear();
@@ -48,19 +58,11 @@ it("keeps the current skin until every layer and expression of the next stage ha
       expect(image.setTexture).not.toHaveBeenCalled();
     loaded.add(queued.at(-1)!);
     rig.wear(look);
-    for (const [part, image] of images) {
-      expect(image.setTexture).toHaveBeenCalledExactlyOnceWith(
-        rigKey("cindrake", "down", part, suffix),
-      );
-    }
+    showsLook(suffix);
   }
   // Already-loaded stages can be restored immediately.
   for (const image of images.values()) image.setTexture.mockClear();
   rig.wear({ skin: "cindrake-sunforged", stage: 1 });
-  for (const [part, image] of images) {
-    expect(image.setTexture).toHaveBeenCalledExactlyOnceWith(
-      rigKey("cindrake", "down", part, "~cindrake-sunforged~1"),
-    );
-  }
+  showsLook("~cindrake-sunforged~1");
   expect(scene.load.start).toHaveBeenCalledTimes(3);
 });

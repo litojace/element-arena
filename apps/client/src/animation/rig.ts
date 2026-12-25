@@ -39,6 +39,7 @@ import {
 } from "./controller";
 import { CastLightImages } from "./cast-light-images";
 import { mirroredArt } from "./mirrored-art";
+import { emptyArt } from "./empty-art";
 import { loadRigTextures, showTexture, sizeByResolution } from "./rig-textures";
 import {
   BACK_WEAPON_LAYER,
@@ -403,6 +404,8 @@ export class FighterRig {
   private layers = new Map<string, RigAsset>();
   private layersSuffix = "";
   private raised: RaisedArms = { armL: false, armR: false };
+  /** The parts with nothing to draw as they are shown now. */
+  private readonly empty = new Set<Part>();
   /**
    * `assets` may be a Shop skin's set (its keys end in the skin's suffix):
    * the rig then starts in it, and the battle needn't load the champion's
@@ -443,6 +446,7 @@ export class FighterRig {
         .setScale(0.5);
       this.images.set(part, image);
       this.root.add(image);
+      if (this.isEmpty("down", part)) this.empty.add(part);
     }
     this.mallet = new HeldMallet(scene, this.images.get("armR")!, this.twins);
     this.blinkAt = nextBlink(scene.time.now);
@@ -469,6 +473,7 @@ export class FighterRig {
     for (const arm of ["armL", "armR"] as const) {
       const image = this.images.get(arm)!;
       const art = raised[arm] ? this.raisedArt(dir, arm) : undefined;
+      if (!art && this.empty.has(arm)) continue;
       const key = art?.key ?? rigKey(this.character, dir, arm, this.suffix);
       const flipX = !!art?.flipX;
       const shown = image.texture.key;
@@ -503,11 +508,20 @@ export class FighterRig {
   }
   private layer(dir: Facing, part: Part) {
     const key = rigKey(this.character, dir, part, this.layersSuffix);
-    return this.layers.get(key) ?? mirroredArt.get(key);
+    return this.layers.get(key) ?? mirroredArt.get(key) ?? emptyArt.get(key);
+  }
+  /** Whether this look puts nothing on a layer in a view (empty-art.ts). */
+  private isEmpty(dir: Facing, part: Part) {
+    return emptyArt.has(rigKey(this.character, dir, part, this.suffix));
   }
   /** Show a part as this look draws it in a view, or as that view borrows it. */
   private show(image: Phaser.GameObjects.Image, dir: Facing, part: Part) {
     const own = rigKey(this.character, dir, part, this.suffix);
+    if (emptyArt.has(own)) {
+      this.empty.add(part);
+      return;
+    }
+    this.empty.delete(part);
     const lent = this.scene.textures.exists(own)
       ? undefined
       : mirroredArt.get(own);
@@ -1508,7 +1522,8 @@ export class FighterRig {
         sx,
         sy,
       );
-    for (const image of this.images.values()) image.setVisible(true);
+    for (const [part, image] of this.images)
+      image.setVisible(!this.empty.has(part));
     // Shell Up: head, limbs and sprout tuck away; only the mossy shell shows.
     if (pose.shell)
       for (const [part, image] of this.images)
@@ -1516,7 +1531,7 @@ export class FighterRig {
     // Underground (Tunnel): only its mound of dirt shows.
     if (pose.mound)
       for (const image of this.images.values()) image.setVisible(false);
-    if (redesign && !this.raised.armR)
+    if (redesign && !this.raised.armR && !this.empty.has("armR"))
       this.mallet.show(
         rigKey(this.character, dir, "armR", this.suffix),
         !!pose.swinging,
