@@ -22,7 +22,7 @@ import type { MythicScene } from "./scene";
 
 /** The jar, tall enough for every champion: a round belly, a short neck and
  *  a lip. `halfAt`: its half width at height `v`. */
-const TALL = 102,
+export const TALL = 102,
   BELLY = 88,
   WIDE = 52;
 const halfAt = (v: number) =>
@@ -64,7 +64,7 @@ const upright = (r: number, u: number): Pt[] => {
     seat(u + lean * Math.sin(Math.PI * k), mix(foot, head, k)),
   );
 };
-const PIECES = ROWS.slice(0, -1).flatMap(({ cuts }, r) => {
+export const PIECES = ROWS.slice(0, -1).flatMap(({ cuts }, r) => {
   const ends = [-1, ...cuts, 1];
   return cuts.concat(1).map((b, c) => {
     const a = ends[c];
@@ -80,7 +80,7 @@ const PIECES = ROWS.slice(0, -1).flatMap(({ cuts }, r) => {
     );
   });
 });
-const SEAMS = [
+export const SEAMS = [
   ...[1, 2, 3, 4].map((r) => [...level(r, -1, 0), ...level(r, 0, 1).slice(1)]),
   ...ROWS.slice(0, -1).flatMap(({ cuts }, r) => cuts.map((u) => upright(r, u))),
 ];
@@ -135,7 +135,7 @@ function pieces(g: G, s: Stage, t: number, plain: boolean) {
   }
 }
 /** Its open mouth, a gilded lip with the light inside, and its gilt foot. */
-function lipAndFoot(g: G, s: Stage, tone: GoldTone) {
+export function lipAndFoot(g: G, s: Stage, tone: GoldTone) {
   g.lineStyle(5 * s.u, PORCELAIN.giltDark).strokePoints(FOOT.map(s.at));
   g.lineStyle(3 * s.u, PORCELAIN.gilt).strokePoints(FOOT.map(s.at));
   const c = s.at({ x: 0, y: -TALL }),
@@ -149,7 +149,7 @@ function lipAndFoot(g: G, s: Stage, tone: GoldTone) {
   oval(tone.light, 30, 3.2, 1.6, 0.6);
 }
 /** Two painted bands round its shoulder. */
-function bands(g: G, s: Stage, a: number, tone: GoldTone) {
+export function bands(g: G, s: Stage, a: number, tone: GoldTone) {
   for (const [v, wide] of [
     [78, 2.8],
     [73.5, 1.2],

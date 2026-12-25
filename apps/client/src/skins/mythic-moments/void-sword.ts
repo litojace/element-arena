@@ -24,7 +24,7 @@ const LONG = 104;
 
 type Place = (u: number, v: number) => Pt;
 /** A sword's own space: its tip at `tip`, `turn` from upright, `v` up it. */
-const swordAt =
+export const swordAt =
   (s: Stage, tip: Pt, turn: number): Place =>
   (u, v) =>
     s.at({
@@ -123,7 +123,7 @@ function guard(kind: VoidTone["crest"]): Half {
 }
 
 /** The greatsword: a broad black blade, its runes lit `lit` of the way up. */
-function sword(
+export function sword(
   g: G,
   s: Stage,
   at: Place,
