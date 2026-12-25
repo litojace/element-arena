@@ -29,8 +29,8 @@ const SCENES: [skin: string, move: Move, wide: boolean][] = [
   ["voltkit-hua-yun", "victory", true],
   ["voltkit-hon-viet", "victory", true],
   ["voltkit-arirang", "victory", true],
-  ["voltkit-sun-dynasty", "victory", false],
-  ["voltkit-nova-vanguard", "victory", false],
+  ["voltkit-sun-dynasty", "victory", true],
+  ["voltkit-nova-vanguard", "victory", true],
 ];
 
 /** The Lobby with this skin on your fighter, its rig ready. */
