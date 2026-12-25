@@ -18,6 +18,7 @@
 import {
   creatureSvg,
   CREATURE_VIEWBOX,
+  groundEllipse,
 } from "../../../apps/client/src/creature-design";
 import { pine } from "../../../apps/client/src/plaza/paint/greenery";
 import { petSvgById } from "../../../apps/client/src/pets/pet-art";
@@ -395,7 +396,12 @@ async function champion(
   },
 ) {
   let svg = creatureSvg(id, dir, undefined, CREATURE_VIEWBOX, o.mood);
-  const inner = svg.replace(/^<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "");
+  // The rig's own ground ellipse is off: this picture draws one shadow
+  // system for everything (compose).
+  const inner = svg
+    .replace(/^<svg[^>]*>/, "")
+    .replace(/<\/svg>\s*$/, "")
+    .replace(/<ellipse class="fighter-shadow"[^>]*\/>/, "");
   let extra = "";
   if (o.hat) {
     const hat = santaHatFit(id, dir, o.flop ?? (dir === "left" ? -1 : 1));
@@ -559,7 +565,8 @@ function present(
     g.closePath();
     g.fill();
     g.stroke();
-    g.fillStyle = "rgba(250,252,255,.95)";
+    // Snow on the lid (none where someone sits on it).
+    g.fillStyle = o.flat ? "rgba(0,0,0,0)" : "rgba(250,252,255,.95)";
     g.beginPath();
     g.ellipse(
       x + w * 0.35 + d * 0.5,
@@ -599,11 +606,15 @@ function present(
     g.fill();
     g.stroke();
   }
-  // Sunk in the snow: a drift over its foot.
-  g.fillStyle = "#e9eef8";
+  // A thin dark line of contact along its base, front and side.
+  g.strokeStyle = "rgba(46,50,112,.45)";
+  g.lineWidth = 3;
+  g.lineCap = "round";
   g.beginPath();
-  g.ellipse(x + w / 2 + d * 0.3, foot + 2, w * 0.7, 9, 0, 0, Math.PI * 2);
-  g.fill();
+  g.moveTo(x - 1, foot + 1.5);
+  g.lineTo(x + w, foot + 1.5);
+  g.lineTo(x + w + d, foot - d * 0.6 + 1.5);
+  g.stroke();
   g.restore();
 }
 
@@ -616,14 +627,6 @@ function lidLeaning(
   col: string,
   rib: string,
 ) {
-  // A small soft contact shadow under its lower edge, on the snow.
-  g.save();
-  g.filter = "blur(3px)";
-  g.fillStyle = "rgba(40,50,96,.42)";
-  g.beginPath();
-  g.ellipse(x + 4, foot + 3, w * 0.5, 6, 0, 0, Math.PI * 2);
-  g.fill();
-  g.restore();
   // The lid stands on its rim on the snow, its top face toward us, tipped
   // back against the box's side: a slab with the ribbon's cross and a bow.
   const h = w * 0.62,
@@ -667,19 +670,27 @@ function lidLeaning(
 
 /** The snowman: round, slumping into its puddle, one arm drooping, its
  * little hat sliding off, frowning (at a tail flame). */
+/** The snowman's puddle, on the ground under every shadow. */
+function snowmanPuddle(g: Ctx, x: number, foot: number, k: number, melt = 1) {
+  g.save();
+  g.translate(x, foot);
+  g.scale(k, k);
+  g.fillStyle = "rgba(150,190,240,.6)";
+  g.beginPath();
+  g.ellipse(-4, 4, 70 + 22 * melt, 14 + 4 * melt, 0, 0, Math.PI * 2);
+  g.fill();
+  g.strokeStyle = "rgba(80,100,150,.5)";
+  g.lineWidth = 2;
+  g.stroke();
+  g.restore();
+}
+
 function snowman(g: Ctx, x: number, foot: number, k: number, melt = 1) {
   g.save();
   g.translate(x, foot);
   g.scale(k, k);
   g.lineWidth = 2;
   g.strokeStyle = "#4a3a46";
-  // Puddle.
-  g.fillStyle = "rgba(150,190,240,.6)";
-  g.beginPath();
-  g.ellipse(-4, 4, 70 + 22 * melt, 14 + 4 * melt, 0, 0, Math.PI * 2);
-  g.fill();
-  g.strokeStyle = "rgba(80,100,150,.5)";
-  g.stroke();
   g.strokeStyle = "#4a3a46";
   const ball = (cx: number, cy: number, r: number) => {
     const gr = g.createRadialGradient(
@@ -708,18 +719,30 @@ function snowman(g: Ctx, x: number, foot: number, k: number, melt = 1) {
   g.translate(0, 10 * melt - 8);
   ball(6, -128, 40);
   // Drips.
-  g.fillStyle = "#bfe0ff";
+  // Sweat drops, filled like Pyranda's: blue, a highlight, an outline.
   for (const [dx, dy] of [
-    [34, -150],
-    [-34, -118],
+    [36, -152],
+    [-36, -120],
   ]) {
+    const gr = g.createLinearGradient(dx, dy, dx, dy + 20);
+    gr.addColorStop(0, "#c8ecff");
+    gr.addColorStop(1, "#6fbcf0");
+    g.fillStyle = gr;
+    g.strokeStyle = "#3d6a96";
+    g.lineWidth = 1.6;
     g.beginPath();
     g.moveTo(dx, dy);
-    g.quadraticCurveTo(dx + 5, dy + 12, dx, dy + 18);
-    g.quadraticCurveTo(dx - 5, dy + 12, dx, dy);
+    g.quadraticCurveTo(dx + 8, dy + 12, dx, dy + 20);
+    g.quadraticCurveTo(dx - 8, dy + 12, dx, dy);
     g.fill();
     g.stroke();
+    g.fillStyle = "#ffffff";
+    g.beginPath();
+    g.ellipse(dx - 2, dy + 12, 1.6, 3, 0, 0, Math.PI * 2);
+    g.fill();
   }
+  g.strokeStyle = "#4a3a46";
+  g.lineWidth = 2;
   // Face: frowning to its left (at the flame), the carrot drooping.
   g.fillStyle = "#2b2430";
   for (const ex of [-8, 16]) {
@@ -1123,7 +1146,6 @@ async function assets(): Promise<Assets> {
   pool.addColorStop(1, "rgba(255,200,130,0)");
   g.fillStyle = pool;
   g.fillRect(0, 900, W, H - 900);
-  shadow(g, TREE_X, TREE_FOOT, 520, TREE_X);
   seed = 5;
   const tr = tree(170, 41, 2.6);
   const st = star(40);
@@ -1154,6 +1176,135 @@ async function assets(): Promise<Assets> {
 const ease = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 const ramp = (t: number, a: number, b: number) => ease((t - a) / (b - a));
 
+/* ---------- One shadow system (owner and lead, 25 Dec) ----------
+ * One light: the tree. Each thing has exactly one contact shadow (soft,
+ * no line, darkest under the soles, about 1.1x what touches the ground) and
+ * one cast shadow: its own silhouette laid on the snow, running away from
+ * the trunk's foot, about 0.6 of its height, fading to nothing. All in the
+ * same cool blue-violet at 35%. The rigs' own ellipse is off. */
+const SHADOW_RGB = "46,50,112";
+const SHADOW_ALPHA = 0.35;
+let scratch: HTMLCanvasElement | undefined;
+let stage: HTMLCanvasElement | undefined;
+
+/** Where a cast shadow's far end lands, from a foot at (fx, fy). */
+function castTip(fx: number, fy: number, h: number): [number, number] {
+  const dx = fx - TREE_X,
+    dy = (fy - TREE_FOOT) * 2 + 80;
+  const n = Math.hypot(dx, dy) || 1;
+  const L = 0.6 * h;
+  return [(dx / n) * L, (dy / n) * L * 0.5];
+}
+
+/** The cast shadow of whatever `draw` paints (in picture coordinates),
+ * standing on (fx, fy), `h` tall. */
+function castShadow(
+  g: Ctx,
+  draw: (s: Ctx) => void,
+  fx: number,
+  fy: number,
+  h: number,
+  clip?: [number, number][],
+) {
+  scratch ??= canvas(W, H);
+  stage ??= canvas(W, H);
+  const s = ctx(scratch);
+  s.setTransform(1, 0, 0, 1, 0, 0);
+  s.clearRect(0, 0, W, H);
+  const [Lx, Ly] = castTip(fx, fy, h);
+  // Lay the silhouette down on the snow: its feet stay, its top goes to
+  // the far end.
+  const c = -Lx / h,
+    d = -Ly / h;
+  s.setTransform(1, 0, c, d, -c * fy, fy * (1 - d));
+  draw(s);
+  s.setTransform(1, 0, 0, 1, 0, 0);
+  s.globalCompositeOperation = "source-in";
+  s.fillStyle = `rgb(${SHADOW_RGB})`;
+  s.fillRect(0, 0, W, H);
+  // Fading out along its length.
+  s.globalCompositeOperation = "destination-in";
+  const fade = s.createLinearGradient(fx, fy, fx + Lx, fy + Ly);
+  fade.addColorStop(0, "rgba(0,0,0,1)");
+  fade.addColorStop(1, "rgba(0,0,0,0)");
+  s.fillStyle = fade;
+  s.fillRect(0, 0, W, H);
+  s.globalCompositeOperation = "source-over";
+  g.save();
+  if (clip) {
+    g.beginPath();
+    clip.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+    g.closePath();
+    g.clip();
+  }
+  g.globalAlpha = SHADOW_ALPHA;
+  g.filter = "blur(2.5px)";
+  g.drawImage(scratch, 0, 0);
+  g.restore();
+}
+
+/** The contact shadow: soft, darkest in the middle, `half` wide each side. */
+function contactShadow(
+  g: Ctx,
+  x: number,
+  y: number,
+  half: number,
+  o: { light?: boolean; clip?: [number, number][] } = {},
+) {
+  const rx = half * 1.1 * (o.light ? 0.8 : 1),
+    ry = rx * 0.2;
+  const a = SHADOW_ALPHA * (o.light ? 0.6 : 1);
+  g.save();
+  if (o.clip) {
+    g.beginPath();
+    o.clip.forEach(([px, py], i) => (i ? g.lineTo(px, py) : g.moveTo(px, py)));
+    g.closePath();
+    g.clip();
+  }
+  g.translate(x, y);
+  g.scale(1, ry / rx);
+  const gr = g.createRadialGradient(0, 0, 0, 0, 0, rx);
+  gr.addColorStop(0, `rgba(${SHADOW_RGB},${a})`);
+  gr.addColorStop(0.6, `rgba(${SHADOW_RGB},${a * 0.6})`);
+  gr.addColorStop(1, `rgba(${SHADOW_RGB},0)`);
+  g.fillStyle = gr;
+  g.beginPath();
+  g.arc(0, 0, rx, 0, Math.PI * 2);
+  g.fill();
+  g.restore();
+}
+
+/** Where a champion's soles meet the ground, and how wide they are. */
+function footing(a: Placed, ox = 0) {
+  const s = a.size / 200;
+  const gr = groundEllipse(a.id);
+  return {
+    x: a.x + ox + (gr.cx - 100) * s,
+    y: a.y + (gr.cy - 176) * s,
+    half: gr.rx * s,
+  };
+}
+
+interface Box {
+  x: number;
+  foot: number;
+  w: number;
+  h: number;
+  d: number;
+}
+const boxFoot = (b: Box) => ({
+  x: b.x + (b.w + b.d) / 2,
+  y: b.foot - b.d * 0.3,
+  half: (b.w + b.d) / 2,
+  h: b.h + b.d * 0.6,
+});
+const boxTop = (b: Box): [number, number][] => [
+  [b.x, b.foot - b.h],
+  [b.x + b.d, b.foot - b.h - b.d * 0.6],
+  [b.x + b.w + b.d, b.foot - b.h - b.d * 0.6],
+  [b.x + b.w, b.foot - b.h],
+];
+
 /** One moment of the scene. `t` in seconds of the Reel; the still is its
  * last moment (the star lit). Everything moves slowly and fades: nothing
  * blinks (CLAUDE.md, "Effects fade in and out"). */
@@ -1167,6 +1318,8 @@ function compose(g: Ctx, A: Assets, t: number, end: number) {
   g.drawImage(A.back, 0, 0);
   const treeTop = TREE_FOOT - A.tree.c.height + 10;
   g.drawImage(A.tree.c, TREE_X - A.tree.c.width / 2, treeTop);
+  // A small mound of snow at the trunk's foot.
+  snowMound(g, TREE_X, TREE_FOOT + 4, 46);
   // The bulbs breathe softly, each in its own time (slower than once a second).
   g.save();
   g.globalCompositeOperation = "lighter";
@@ -1205,15 +1358,166 @@ function compose(g: Ctx, A: Assets, t: number, end: number) {
     g.fillRect(sx - 220, sy - 220, 440, 440);
     g.restore();
   }
-  // The Sproutling peeks out from the trunk and back, slowly.
+
+  // Where everything stands this moment.
+  const by = (id: string) => CAST.find((a) => a.id === id)!;
+  const wom = by("wombolder"),
+    ast = by("astrabun"),
+    sun = by("sunbara");
+  const ox = 22 * ease(t / end);
   const peek = 10 * Math.sin((t * 2 * Math.PI) / 5);
-  shadow(g, TREE_X + 104, TREE_FOOT + 2, 100, TREE_X);
-  g.drawImage(A.pet, TREE_X + 44 + peek, TREE_FOOT - 104);
-  present(g, 690, TREE_FOOT + 40, 150, 90, 34, "#3f9a5a", "#fff3c4", {
-    flat: true,
-  });
-  present(g, 380, TREE_FOOT + 30, 104, 74, 28, "#ffc23d", "#e8413a");
-  present(g, 860, TREE_FOOT + 56, 80, 56, 22, "#b86bff", "#fff3c4");
+  const melt = ease(t / end);
+  const yellow: Box = { x: 380, foot: TREE_FOOT + 30, w: 104, h: 74, d: 28 };
+  const green: Box = { x: 690, foot: TREE_FOOT + 40, w: 150, h: 90, d: 34 };
+  const purple: Box = { x: 860, foot: TREE_FOOT + 56, w: 80, h: 56, d: 22 };
+  const open: Box = { x: ast.x - 112, foot: ast.y + 26, w: 200, h: 128, d: 40 };
+  const ball = { x: wom.x + 150 + ox, foot: wom.y + 6, r: 78 };
+  const man = { x: 962, foot: 1512, k: 0.88 };
+  const lid = { x: ast.x - 42, foot: ast.y + 40, w: 118 };
+  const pet = { x: TREE_X + 44 + peek, y: TREE_FOOT - 104 };
+  const champAt = (a: Placed, dx = 0) => {
+    const s = a.size / 200;
+    return [a.x + dx - 100 * s, a.y - (176 + 12) * s] as const;
+  };
+
+  // The ground first: the ball's track and the snowman's puddle, then
+  // every shadow, then the things themselves, back to front.
+  snowTrack(g, ball.x, ball.foot, ball.r);
+  snowmanPuddle(g, man.x, man.foot, man.k, melt);
+  const ground: [number, number, number, number, (s: Ctx) => void][] = [];
+  const addBox = (b: Box, draw: (s: Ctx) => void) => {
+    const f = boxFoot(b);
+    ground.push([f.x, f.y, f.half, f.h, draw]);
+  };
+  addBox(yellow, (s) =>
+    present(
+      s,
+      yellow.x,
+      yellow.foot,
+      yellow.w,
+      yellow.h,
+      yellow.d,
+      "#000",
+      "#000",
+    ),
+  );
+  addBox(green, (s) =>
+    present(s, green.x, green.foot, green.w, green.h, green.d, "#000", "#000", {
+      flat: true,
+    }),
+  );
+  addBox(purple, (s) =>
+    present(
+      s,
+      purple.x,
+      purple.foot,
+      purple.w,
+      purple.h,
+      purple.d,
+      "#000",
+      "#000",
+    ),
+  );
+  addBox(open, (s) =>
+    present(s, open.x, open.foot, open.w, open.h, open.d, "#000", "#000", {
+      open: true,
+    }),
+  );
+  ground.push([
+    lid.x,
+    lid.foot,
+    lid.w * 0.5,
+    lid.w * 0.7,
+    (s) => lidLeaning(s, lid.x, lid.foot, lid.w, "#000", "#000"),
+  ]);
+  ground.push([
+    ball.x,
+    ball.foot,
+    ball.r * 0.72,
+    ball.r * 2,
+    (s) => snowball(s, ball.x, ball.foot, ball.r, 1),
+  ]);
+  ground.push([
+    man.x,
+    man.foot,
+    62 * man.k,
+    175 * man.k,
+    (s) => snowman(s, man.x, man.foot, man.k, melt),
+  ]);
+  ground.push([
+    pet.x + 60,
+    TREE_FOOT + 2,
+    34,
+    100,
+    (s) => s.drawImage(A.pet, pet.x, pet.y),
+  ]);
+  for (const a of CAST) {
+    if (a.id === "astrabun" || a.id === "sunbara") continue;
+    const f = footing(a, a.id === "wombolder" ? ox : 0);
+    const [dx, dy] = champAt(a, a.id === "wombolder" ? ox : 0);
+    const c = A.champs.get(a.id)!;
+    const hgt = a.size * 0.82;
+    if (a.id === "glacelle") {
+      // It floats: one smaller, lighter ellipse under its tip, no cast.
+      contactShadow(g, f.x, f.y, f.half, { light: true });
+      continue;
+    }
+    ground.push([f.x, f.y, f.half, hgt, (s) => s.drawImage(c, dx, dy)]);
+  }
+  for (const [x, y, half, h, draw] of ground) {
+    castShadow(g, draw, x, y, h);
+    contactShadow(g, x, y, half);
+  }
+
+  // The things, back to front.
+  g.drawImage(A.pet, pet.x, pet.y);
+  present(
+    g,
+    yellow.x,
+    yellow.foot,
+    yellow.w,
+    yellow.h,
+    yellow.d,
+    "#ffc23d",
+    "#e8413a",
+  );
+  present(
+    g,
+    green.x,
+    green.foot,
+    green.w,
+    green.h,
+    green.d,
+    "#3f9a5a",
+    "#fff3c4",
+    { flat: true },
+  );
+  present(
+    g,
+    purple.x,
+    purple.foot,
+    purple.w,
+    purple.h,
+    purple.d,
+    "#b86bff",
+    "#fff3c4",
+  );
+  // Sunbara asleep on the green box: its shadows stay on the box's top.
+  {
+    const f = footing(sun);
+    const top = boxTop(green);
+    const [dx, dy] = champAt(sun);
+    const c = A.champs.get(sun.id)!;
+    castShadow(
+      g,
+      (s) => s.drawImage(c, dx, dy),
+      f.x,
+      f.y,
+      sun.size * 0.82,
+      top,
+    );
+    contactShadow(g, f.x, f.y, f.half, { clip: top });
+  }
   const order = [...CAST].sort((a, b) => a.y - b.y);
   CAST.forEach((a, i) => ((a as Placed & { i: number }).i = i));
   for (const a of order) {
@@ -1223,36 +1527,35 @@ function compose(g: Ctx, A: Assets, t: number, end: number) {
     const br = Math.sin((t * 2 * Math.PI) / (2.6 + i * 0.23) + i);
     const sy = 1 + 0.014 * br,
       sx = 1 - 0.008 * br;
-    let ox = 0;
-    if (a.id === "wombolder") ox = 22 * ease(t / end);
-    if (a.id === "astrabun") {
-      // (its lid leans on the box, drawn after it)
-    }
-    if (a.id === "wombolder") snowTrack(g, a.x + 150 + ox, a.y + 6, 78);
-    shadow(g, a.x + ox, a.y, a.size, TREE_X);
-    if (a.id === "pyranda") {
-      const melt = ease(t / end);
-      snowman(g, 962, 1512, 0.88, melt);
-    }
+    const dx = a.id === "wombolder" ? ox : 0;
+    if (a.id === "pyranda") snowman(g, man.x, man.foot, man.k, melt);
     // Astrabun bobs up out of its box and back.
     const rise =
       a.id === "astrabun"
         ? -14 * (0.5 + 0.5 * Math.sin((t * 2 * Math.PI) / 3.4))
         : 0;
     g.save();
-    g.translate(a.x + ox, a.y + rise);
+    g.translate(a.x + dx, a.y + rise);
     g.scale(sx, sy);
     const s = a.size / 200;
     g.drawImage(c, -100 * s, -(176 + 12) * s);
     g.restore();
-    if (a.id === "astrabun")
-      present(g, a.x - 112, a.y + 26, 200, 128, 40, "#4aa3ff", "#ffd65b", {
-        open: true,
-      });
-    if (a.id === "astrabun")
-      lidLeaning(g, a.x - 42, a.y + 40, 118, "#4aa3ff", "#ffd65b");
+    if (a.id === "astrabun") {
+      present(
+        g,
+        open.x,
+        open.foot,
+        open.w,
+        open.h,
+        open.d,
+        "#4aa3ff",
+        "#ffd65b",
+        { open: true },
+      );
+      lidLeaning(g, lid.x, lid.foot, lid.w, "#4aa3ff", "#ffd65b");
+    }
     if (a.id === "wombolder")
-      snowball(g, a.x + 150 + ox, a.y + 6, 78, 1, t * 0.6);
+      snowball(g, ball.x, ball.foot, ball.r, 1, t * 0.6);
     if (a.id === "voltkit") {
       const sc = a.size / 200;
       lightString(
@@ -1288,6 +1591,24 @@ function compose(g: Ctx, A: Assets, t: number, end: number) {
     g.arc(x, y, r, 0, Math.PI * 2);
     g.fill();
   }
+  g.restore();
+}
+
+/** A small mound of snow where the trunk meets the ground. */
+function snowMound(g: Ctx, x: number, y: number, r: number) {
+  g.save();
+  const gr = g.createRadialGradient(x - r * 0.3, y - r * 0.4, 2, x, y, r * 1.2);
+  gr.addColorStop(0, "#ffffff");
+  gr.addColorStop(0.6, "#e8eef9");
+  gr.addColorStop(1, "#bdc9e4");
+  g.fillStyle = gr;
+  g.beginPath();
+  g.moveTo(x - r * 1.2, y + 4);
+  g.quadraticCurveTo(x - r * 0.9, y - r * 0.45, x - r * 0.3, y - r * 0.38);
+  g.quadraticCurveTo(x, y - r * 0.55, x + r * 0.35, y - r * 0.36);
+  g.quadraticCurveTo(x + r * 0.95, y - r * 0.4, x + r * 1.2, y + 4);
+  g.quadraticCurveTo(x, y + r * 0.22, x - r * 1.2, y + 4);
+  g.fill();
   g.restore();
 }
 
