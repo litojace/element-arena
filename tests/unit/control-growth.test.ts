@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { controlGrowth } from "../../apps/client/src/input/control-growth";
+import {
+  controlGrowth,
+  controlShare,
+} from "../../apps/client/src/input/control-growth";
 import {
   COMBAT_LAYOUT,
   controlPreferences,
@@ -291,4 +294,25 @@ describe("a boss's two buttons on a bigger screen", () => {
         expect(top).toBeGreaterThan(110);
       });
   }
+});
+
+describe("how far a screen is from a phone's controls to the largest's", () => {
+  it("is none on a phone, all from 900 px, and even between", () => {
+    for (const [w, h] of [
+      [667, 375],
+      [844, 390],
+      [932, 430],
+      [390, 844],
+      [1100, 480],
+    ] as const)
+      expect(controlShare(w, h)).toBe(0);
+    for (const [w, h] of [
+      [1376, 1032],
+      [1200, 900],
+    ] as const)
+      expect(controlShare(w, h)).toBe(1);
+    expect(controlShare(1000, 690)).toBeCloseTo(0.5);
+    // Whichever way the screen is held.
+    expect(controlShare(744, 1133)).toBe(controlShare(1133, 744));
+  });
 });

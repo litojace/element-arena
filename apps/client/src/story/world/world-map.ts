@@ -17,6 +17,7 @@ import type { StoryState } from "../../../../../packages/shared/src/story/progre
 import type { StoryCatalog } from "../../../../../packages/shared/src/story/types";
 import type { CharacterId } from "../../../../../packages/shared/src/index";
 import { reducedMotion } from "../../reduced-motion";
+import { noteStoryState } from "../finished-chapters";
 import { setOpenChapters } from "../next-chapter";
 import { storyScreensAllowed } from "../story-flag";
 import { loadStoryState, type StoryApi } from "./story-state";
@@ -26,6 +27,7 @@ import {
   returnView,
   stopId,
   trailStops,
+  viewAfterComic,
   type RegionCard,
   type WorldTab,
   type WorldView,
@@ -276,13 +278,11 @@ export function openWorldMap(
     const first = !comicsRead().has(comicId);
     await hooks.read(comicId).finally(() => (reading = false));
     markComicRead(comicId);
-    // On the trail, what comes after the comic is next to pick.
-    const stops = stopsOfPicked();
-    const at = stops.findIndex((stop) => stopId(stop) === comicId);
-    if (at >= 0 && view.tab === "map") {
-      view.place = "trail";
-      view.stop = stopId(stops[at + 1] ?? stops[at]);
-    }
+    if (view.tab === "map")
+      Object.assign(
+        view,
+        viewAfterComic(comicId, first, view.region, stopsOfPicked(), cards),
+      );
     // Read for the first time: the trail again, its token hopping on.
     if (first) {
       trail?.destroy();
@@ -406,6 +406,7 @@ export function openWorldMap(
   const ready = loadStoryState(hooks.api, catalog).then((loaded) => {
     state = loaded.state;
     offline = loaded.offline;
+    if (!offline) noteStoryState(state);
     cards = regionCards(state, catalog);
     setOpenChapters(
       cards.filter((c) => c.status.kind === "open").map((c) => c.region.order),

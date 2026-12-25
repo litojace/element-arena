@@ -74,6 +74,18 @@ call it done:
     nothing touching its border. Name the crops you looked at in the
     report. A coordinator does the same on every picture it passes on
     ([docs/ui-themes.md](docs/ui-themes.md), "Whole marks").
+12. **Beautiful and detailed, from the first draft** (owner, 22 Dec, on
+    the story's four reward chests: "từ giờ thiết kế bất kì cái gì cũng
+    phải đẹp và chi tiết như vậy"). This goes for everything drawn: icons,
+    items, chests, badges, scenery, champions, screens. No flat shape with
+    an outline as a stand-in for a drawing. Give it real form and material
+    (planks, metal, cloth, gems), light from above, a shaded side and a
+    contact shadow; let things of different worth differ in shape and
+    material, not only in size or colour; make each state (closed, ready,
+    done) clear without colour alone. The detail must still read at the
+    size players see: judge at real size first, then at 4×. For a new
+    piece of art, show two directions beside today's, in the real screen.
+    Cute comes first for champions, and the frame budgets still hold.
 
 Every PR that changes UI has a **Design check** section: how its buttons
 and colours map to rules 2 and 3, which ink boxes it dropped, and which
@@ -470,6 +482,55 @@ front-gem glint (`frontGlint`, `risingGlint` in
 `apps/client/src/skins/founder-aura-fx.ts`; `tests/unit/founder-aura.test.ts`
 checks its alpha never jumps between frames).
 
+## New entrances and victories: a scene of their own
+
+Every new entrance or victory, in a gift, an event, a season, a reward or
+the Shop, is invented and drawn the way the redrawn ones are (owner, 23 Dec:
+"từ giờ về sau nếu có đợt nào ra mắt quà tặng hiệu ứng victory hoặc entrance
+mới thì phải sáng tạo và design theo hướng đang làm như hiện tại cho đẹp mắt
+và cuốn hút"). This holds for every session on both accounts. Read
+[docs/signature-effects.md](docs/signature-effects.md) before you draw. In
+short:
+
+- **One object or little scene you can name** at phone size, even without
+  its colours, that suits the gift's own theme. Its idea and silhouette are
+  new: check it against that doc's "Done" table. Never an old piece in new
+  colours, nor the old recipe of a floor ring, a burst and drifting bits.
+- **Real form and material:** light from above, a shaded side, a shadow
+  where it stands, on the feet's line and behind the fighter.
+- **It tells a small story:** it arrives, has its best moment, and leaves
+  with a fade or sinks whole into the floor.
+- **A gift is made with the same care as a Shop piece.** It keeps its
+  tier's room and frame budget, and Low keeps the object.
+- **Before it ships:** clips from a real match, on a light and a dark court,
+  go to the owner or to the coordinator approving for them; then add its
+  row to the "Done" table.
+
+## New auras: a thing with a name, calm at your feet
+
+Every new or redrawn aura, in the Shop, a gift, a raid, a season, a level
+or an event, is made the way the 13 redrawn Shop auras are (owner, 23 Dec:
+"ghi luật mới vô ghi nhớ giống hiệu ứng victory và entrance"). This holds
+for every session on both accounts. Read `docs/shop-auras.md` before you
+draw. In short:
+
+- **A thing you can name from its silhouette** (a doughnut, a tide pool, a
+  crown of crystals), with form, material, light from above and a shadow,
+  that suits where it comes from. No two silhouettes match. Never a ring of
+  dots or diamonds, nor an old aura in new colours.
+- **Calm and in nobody's way.** It is worn all match: inside the team's
+  ring, under the name and health bar, below the face, the feet in sight.
+  Nothing hangs from a chin, from the front, the sides or the back.
+- **Never like a warning:** no red or violet light on the floor, no pulse,
+  nothing closing in. It turns slowly and repeats without a jump.
+- **Richer with rarity,** in shape and material. Low keeps the thing and
+  drops the extras; Reduce motion holds it still.
+- **No heavier than its rarity's heaviest,** measured with six fighters.
+- **Before it ships:** worn by all 18 champions, on a light, a dark and a
+  green court, in the Lobby and the Shop, with a clip, to the owner or the
+  coordinator approving for them. Its description names what is drawn, in
+  all six languages.
+
 ## Painting scenery: the dens' and the comic's look
 
 Every new or redrawn scene (a den, a comic backdrop, the Plaza, a world
@@ -489,6 +550,35 @@ thiết kế phong cảnh ... Thêm vào docs luôn đi"). Read
   each string and path ends, which way each shadow falls (owner, 21 Dec);
 - composited motion;
 - checking before the owner sees it.
+
+## Comics: feet on one line, nobody inside a thing
+
+The owner measured a comic page with a line (22 Dec): Lumoth stood on a plant
+pot, and four friends in a row had their feet at three heights ("soi kỹ chỗ
+đứng của từng nhân vật"). In every comic panel, and any picture with figures
+on a ground:
+
+- **Read the scene's perspective before you place anyone** (owner, 22 Dec:
+  "Nhớ phân tích khung cảnh để hiểu rõ perspective trước khi đặt nhân vật").
+  For each backdrop, note first: where its eye line (horizon) is, where the
+  walls meet the floor, which strip of floor is open to stand on, and the
+  foot of every pillar, pot, step and bench in it. Then place: feet only on
+  the open strip, and size by depth: a figure's height goes with how far its
+  feet are below the eye line, so the same champion further back is higher
+  up AND smaller by that much. Keep the notes beside the backdrop, so the
+  next page reads them. A flat, head-on scene with no depth takes one row.
+- **One row, one line.** Figures side by side share the same `spot.bottom`.
+  A different height is allowed only when it is meant to be seen: a second
+  row clearly further back (higher up the floor, drawn smaller, behind the
+  front row), somebody on a step or a rock, or in the air.
+- **Nearer covers further.** Whoever's feet are lower in the picture is
+  nearer and is drawn on top. A figure drawn in front of a pillar, a pot or
+  a bench has its feet below that thing's foot; one that stands behind it is
+  covered by it. Never feet or a shadow on the side of a thing.
+- **Check with a line.** Draw a line under the feet of each row at 3x, at
+  the camera's resting place and along any walk, at 667x375, 852x393 and
+  desktop (a backdrop can slide against the figures between shapes), and
+  look at what each foot and shadow rests on.
 
 ## Courts have no background ambience
 

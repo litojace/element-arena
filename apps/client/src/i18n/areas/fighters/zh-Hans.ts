@@ -182,6 +182,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.item.journeyReward": "旅程奖励",
   "fighters.item.cupReward": "周末杯奖励 · 第 1 名",
   "fighters.item.founderReward": "创始礼包 · 谢谢你！",
+  "fighters.item.partyReward": "和好友获胜的奖励",
   "fighters.item.storyReward": "剧情模式奖励",
 
   "fighters.stage.label": "试穿舞台",

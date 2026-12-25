@@ -57,6 +57,7 @@ import {
   COLLECTION_FRAMES,
   CUP_FRAME,
   FOUNDER_ITEMS,
+  PARTY_ITEMS,
   STORY_ITEMS,
   JOURNEY_ITEM_BY_ID,
   REWARD_ITEMS,
@@ -83,7 +84,7 @@ import {
 } from "../fighter-art";
 import { STAGE_FLOOR_Y } from "../ground";
 import { stagePicture } from "../art/stage-picture";
-import { withStillCosmetics } from "../art/still-cosmetics";
+import { bringsAny, withStillCosmetics } from "../art/still-cosmetics";
 import { lowGraphics } from "../graphics-quality";
 import { creatureSvg, type SkinLook } from "../creature-design";
 import { previewViewBox } from "../shop-preview-layout";
@@ -310,7 +311,9 @@ export function fitItem(id: string): FitItem | undefined {
             ? t("fighters.item.founderReward")
             : STORY_ITEMS.some((i) => i.id === id)
               ? t("fighters.item.storyReward")
-              : t("fighters.item.journeyReward"),
+              : PARTY_ITEMS.some((i) => i.id === id)
+                ? t("fighters.item.partyReward")
+                : t("fighters.item.journeyReward"),
     };
   }
 }
@@ -752,8 +755,8 @@ function stillFighter(
     ),
     { champion, skin, aura: look.aura, ultimate: action === "ultimate" },
     // The piece whose button is pressed, as one still moment of it.
-    (action === "entrance" || action === "victory") && look[action]
-      ? { slot: action, id: look[action] }
+    action === "entrance" || action === "victory"
+      ? { slot: action, id: look[action], skin: skin?.skin }
       : undefined,
   );
 }
@@ -835,10 +838,11 @@ function stageMarkup(view: FitView, d: FitData) {
     worn === "mythical"
       ? t("fighters.play.ultimateTitle")
       : t("fighters.when.ultimate");
-  // Low's still fighter plays only a piece it wears: with none, its button
-  // would change nothing.
+  // Low's still fighter plays only what it wears or its skin brings: with
+  // neither, the button would change nothing.
   const playable = (slot: "entrance" | "victory") =>
-    !d.low || !!outfit.look[slot];
+    !d.low ||
+    bringsAny({ slot, id: outfit.look[slot], skin: outfit.skin?.skin });
   const play = (
     action: FitView["action"],
     icon: "enter" | "sparkle" | "battle",
@@ -1040,7 +1044,17 @@ function headMarkup(view: FitView, d: FitData) {
 
 /* ------------------------------------------------------------- tiles */
 
-function shopTile(id: string, view: FitView, d: FitData) {
+/**
+ * What a Shop tile says in its corner: today's deal, or that it is new.
+ * `inNewRow`: its heading says NEW for it. On a small phone the tag there
+ * covered the fighter's ear and brow (23 Dec 2026).
+ */
+function tileCorner(id: string, d: FitData, inNewRow: boolean) {
+  if (owns(id, d)) return "";
+  if (id === d.economy!.picks.deal) return tag("−20%", "sale");
+  return isNewArrival(id) && !inNewRow ? tag(t("fighters.new"), "new") : "";
+}
+function shopTile(id: string, view: FitView, d: FitData, inNewRow = false) {
   const e = d.economy!;
   const skin = CHAMPION_SKIN_BY_ID[id];
   const item = fitItem(id);
@@ -1075,13 +1089,7 @@ function shopTile(id: string, view: FitView, d: FitData) {
     rarity: rarityOf(id),
     foot,
     footKind,
-    corner: owns(id, d)
-      ? ""
-      : id === e.picks.deal
-        ? tag("−20%", "sale")
-        : isNewArrival(id)
-          ? tag(t("fighters.new"), "new")
-          : "",
+    corner: tileCorner(id, d, inNewRow),
     pressed: view.selected === id,
     attrs: { "data-slot": item.slot },
   });
@@ -1250,7 +1258,7 @@ function todayBody(view: FitView, d: FitData) {
   const arrivals = newInShop(view, d);
   const fresh = arrivals.length
     ? `${section(t("fighters.today.new"), `<small class="ui-note">${esc(arrivalNames(arrivals))}</small>`)}${grid(
-        arrivals.map((id) => shopTile(id, view, d)).join(""),
+        arrivals.map((id) => shopTile(id, view, d, true)).join(""),
         3,
         "fit-picks fit-new",
       )}`

@@ -1,18 +1,22 @@
 import type Phaser from "phaser";
 import { smoothstep } from "../animation/fade-curves";
 import { fxGroundY as groundY, groundFlat, groundRing } from "./fx-ground";
-import { VOID_KNIGHTS } from "./mythic-art";
-import { hexToNumber, type SkinArt } from "./skin-art";
+import type { SkinArt } from "./skin-art";
 import type { FxContext } from "./skin-fx";
+import { voidTone } from "./mythic-moments";
+import { playScene } from "./mythic-moments/scene";
+import { VOID_GATE } from "./mythic-moments/void-gate";
+import { VOID_SWORD } from "./mythic-moments/void-sword";
+import { wearerKey } from "./fx-wearer";
 
 /**
  * The Void Knights' signature moments, drawn over several frames (each rig
  * remembers when its moment began). All of them stay around the fighter:
  *
- *  - Entrance (every stage): a void gate opens behind the fighter, black
- *    smoke swirls into it and it seals with a rune shockwave.
- *  - Victory (every stage): a rune sword falls beside the fighter and plants
- *    itself in the ground with a shockwave, then glows and fades.
+ *  - Entrance (every stage): a gate of black stone rises behind the fighter
+ *    and opens (mythic-moments/void-gate.ts).
+ *  - Victory (every stage): a greatsword drops out of the air beside the
+ *    fighter and splits a slab (mythic-moments/void-sword.ts).
  *  - Ultimate (stage III): a rune circle flashes out on the ground and the
  *    knight's own strike lands, by its crest: a giant sword plunges in
  *    behind it (blades), lightning strikes (bolts), a pillar of black fire (flames),
@@ -23,8 +27,8 @@ const VOID_MOMENTS = new WeakMap<
   object,
   { gate?: number; win?: number; ult?: number }
 >();
-const GATE_MS = 900,
-  WIN_MS = 1100,
+const GATE_MS = VOID_GATE.length * 1000,
+  WIN_MS = VOID_SWORD.length * 1000,
   ULT_MS = 750;
 
 /** A rune sword, tip down at (x, tipY). */
@@ -107,122 +111,31 @@ function bolt(
 }
 
 export function voidMoments(ctx: FxContext, art: SkinArt, stage: number) {
-  const knight = art.mythic ? VOID_KNIGHTS[art.mythic] : undefined;
-  if (!knight) return;
-  const { g, under, x, y, sc, now } = ctx;
-  const color = art.skill ?? 0xffffff;
-  const hot = hexToNumber(knight.hot);
-  let m = VOID_MOMENTS.get(g);
-  if (!m) VOID_MOMENTS.set(g, (m = {}));
+  const tone = voidTone(art);
+  if (!tone) return;
+  const { g, under, x, y, sc, now } = ctx,
+    wearer = wearerKey(ctx);
+  const { rune: color, hot, crest } = tone;
+  let m = VOID_MOMENTS.get(wearer);
+  if (!m) VOID_MOMENTS.set(wearer, (m = {}));
   if (ctx.greeting) m.gate = now;
   if (ctx.celebrating) m.win = now;
   if (ctx.ultimate && stage >= 3) m.ult = now;
   const feet = groundY(ctx),
     flat = groundFlat(ctx);
 
-  // Entrance: the void gate.
+  // Entrance: the gate.
   if (m.gate !== undefined) {
     const k = (now - m.gate) / GATE_MS;
     if (k < 0 || k > 1) m.gate = undefined;
-    else {
-      const open = k < 0.3 ? k / 0.3 : k > 0.75 ? (1 - k) / 0.25 : 1;
-      const h = 44 * sc * open,
-        w = 20 * sc * open;
-      const cy = y - 18 * sc;
-      under
-        .fillStyle(color, 0.3 * open)
-        .fillEllipse(x, cy, w * 2 + 8 * sc, h * 2 + 8 * sc);
-      under.fillStyle(0x07050c, 0.92 * open).fillEllipse(x, cy, w * 2, h * 2);
-      under
-        .lineStyle(2 * sc, hot, 0.9 * open)
-        .strokeEllipse(x, cy, w * 2, h * 2);
-      for (let i = 0; i < 6; i++) {
-        const a = now / 300 + (i / 6) * Math.PI * 2;
-        under
-          .fillStyle(color, 0.8 * open)
-          .fillCircle(
-            x + Math.cos(a) * w * 0.8,
-            cy + Math.sin(a) * h * 0.8,
-            1.6 * sc,
-          );
-      }
-      // Smoke spirals into the gate as it opens.
-      if (k < 0.5 && ctx.chance(40, ctx.dt)) {
-        const a = Math.random() * Math.PI * 2;
-        ctx.emit({
-          x: x + Math.cos(a) * 46 * sc,
-          y: cy + Math.sin(a) * 30 * sc,
-          vx: -Math.cos(a) * 80,
-          vy: -Math.sin(a) * 52,
-          life: 0.5,
-          size: 3 * sc,
-          color: 0x120a1e,
-          shape: "puff",
-          behind: true,
-        });
-      }
-      if (k >= 0.75 && k - (ctx.dt * 1000) / GATE_MS < 0.75)
-        ctx.emit({
-          x,
-          y: feet,
-          vx: 0,
-          vy: 0,
-          life: 0.6,
-          size: 12 * sc,
-          color,
-          shape: "shock",
-        });
-    }
+    else playScene(ctx, VOID_GATE, k, tone);
   }
 
-  // Victory: a rune sword planted beside the fighter.
+  // Victory: the greatsword.
   if (m.win !== undefined) {
     const k = (now - m.win) / WIN_MS;
     if (k < 0 || k > 1) m.win = undefined;
-    else {
-      const sx = x + 24 * sc,
-        len = 46 * sc;
-      const land = 0.22;
-      const tipY = k < land ? feet - 120 * sc + (k / land) * 120 * sc : feet;
-      const alpha = k > 0.8 ? (1 - k) / 0.2 : 1;
-      // Behind the fighter, like every victory effect: never over its face.
-      runeSword(
-        under,
-        sx,
-        tipY - (k < land ? 0 : 6 * sc),
-        len,
-        sc,
-        color,
-        hot,
-        alpha,
-      );
-      if (k >= land) {
-        const kk = (k - land) / (1 - land);
-        under
-          .lineStyle(2 * sc, color, 0.7 * (1 - kk))
-          .strokeEllipse(
-            sx,
-            feet,
-            (16 + kk * 50) * sc,
-            (16 + kk * 50) * sc * flat,
-          );
-        if (k - (ctx.dt * 1000) / WIN_MS < land)
-          for (let i = 0; i < 12; i++) {
-            const a = -Math.PI * (0.1 + 0.8 * Math.random());
-            ctx.emit({
-              x: sx,
-              y: feet - 4 * sc,
-              vx: Math.cos(a) * 120,
-              vy: Math.sin(a) * 160,
-              life: 0.6,
-              size: 2 * sc,
-              color: i % 2 ? color : hot,
-              shape: "spark",
-              behind: true,
-            });
-          }
-      }
-    }
+    else playScene(ctx, VOID_SWORD, k, tone);
   }
 
   // Ultimate (stage III): the rune circle and the knight's own strike.
@@ -235,8 +148,7 @@ export function voidMoments(ctx: FxContext, art: SkinArt, stage: number) {
     const fade = 1 - k;
     groundRing(ctx, (40 + k * 90) * sc, color, 0.8 * fade, 2.4 * sc);
     groundRing(ctx, (30 + k * 60) * sc, hot, 0.5 * fade, 1.2 * sc);
-    const crest = knight.crest === "none" ? "blades" : knight.crest;
-    switch (crest) {
+    switch (crest === "none" ? "blades" : crest) {
       case "blades": {
         // A giant rune sword plunges into the ground behind the knight.
         const tipY =

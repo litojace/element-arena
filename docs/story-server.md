@@ -332,6 +332,19 @@ A player reads only their own progress, through `arena_story_state`
 (`GET /api/story`); the tables are closed to players. Both tables cascade
 from `arena_profiles`, so deleting an account removes them.
 
+## Stamps on a card (migration `20261223230000_story_stamps.sql`)
+
+`GET /api/story/stamps` answers with your chapter stamps, and
+`?player=<account id>` with a friend's
+([story-rewards.md](story-rewards.md), "The chapter stamp"). It is the only
+part of a player's story progress anyone else can read, and it says only
+which stamps they have, never stars, times or attempts.
+`arena_story_claimed` answers which of the asked-about rewards a player
+has, for that player and their friends only (anyone else: 403), and only to
+the game server: players can't call it. Off, the route answers 404 like
+the rest; with no chapter out it answers an empty list without asking the
+database.
+
 ## What the player's game is told
 
 - Every snapshot of a story room names its stage (`story`: the stage id,
@@ -344,7 +357,8 @@ from `arena_profiles`, so deleting an account removes them.
   stage's stars now, the ones this fight added and what was paid, or
   `unavailable` when it couldn't be saved. The client checks it against the schema and draws
   the stage's own results (`apps/client/src/story/story-results.ts`): the
-  three goals, the time, the pay, the save line, Play again and Leave.
+  three goals, the time, the pay, the save line, and two buttons: Continue and
+  Play again after a win, Play again and Leave after a loss.
   Play again leaves the room and asks for the stage again: a story room
   refuses a rematch.
 

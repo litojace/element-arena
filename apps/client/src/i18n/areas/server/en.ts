@@ -242,6 +242,7 @@ export const server = {
 
   // Chat.
   "server.chat.nobody": "There's no one to chat with here.",
+  "server.chat.sticker": "You don't have that sticker yet.",
   "server.chat.mode": "Choose free, quick or off.",
   "server.chat.gone": "That message is gone.",
   "server.chat.own": "That's your own message.",

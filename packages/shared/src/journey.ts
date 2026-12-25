@@ -403,20 +403,84 @@ export const FOUNDER_ITEMS = [
 ];
 /**
  * Story mode's own prizes (docs/story-rewards.md): never sold, paid once by
- * a chapter's star chests (packages/shared/src/story/chapters/). Chapter 1,
- * Stonewool Vale: Cragmuff's stone, wool and amber. The frame comes with the
- * 12-star chest (Epic), the entrance with every star, the 24-star chest
- * (Legendary; cosmetic-tier.ts). Reward-only rows of arena_shop_items
- * (price 0, inactive), as the Cup's frame is.
+ * a chapter's star chests (packages/shared/src/story/chapters/). Reward-only
+ * rows of arena_shop_items (price 0, inactive), as the Cup's frame is.
+ *
+ * Each chapter's frame comes with its 12-star chest (Epic): the place's own
+ * stuff, in its Keeper's colour (scripts/story-frames/ draws them).
  */
-export const STORY_FRAME = rewardItem(
-  "stonewool-frame",
-  "Stonewool frame",
-  "frame",
-  "Fitted stones, rolls of fleece and three amber crystals from Stonewool Vale. Only Story mode hands these out",
-  "#d9a35b",
-  "#ffb43a",
-);
+const storyFrame = (
+  id: string,
+  name: string,
+  text: string,
+  keeper: string,
+  accent: string,
+) =>
+  rewardItem(
+    id,
+    name,
+    "frame",
+    `${text}. Only Story mode hands these out`,
+    keeper,
+    accent,
+  );
+export const STORY_FRAMES = {
+  c1: storyFrame(
+    "stonewool-frame",
+    "Stonewool frame",
+    "Fitted stones, rolls of fleece and three amber crystals from Stonewool Vale",
+    "#d9a35b",
+    "#ffb43a",
+  ),
+  c2: storyFrame(
+    "pearlwater-frame",
+    "Pearlwater frame",
+    "A seaside tea house: striped awning, dock out front, rowboat parked on the roof (don't ask), from Pearlwater Shallows",
+    "#4fd6c8",
+    "#f0705c",
+  ),
+  c3: storyFrame(
+    "inkwell-frame",
+    "Inkwell frame",
+    "Black lacquer, one lit lantern and a tail that isn't yours, from Inkwell Gardens",
+    "#9c7bff",
+    "#ffb648",
+  ),
+  c4: storyFrame(
+    "dozy-heights-frame",
+    "Dozy Heights frame",
+    "Dusk cloud, eight nightcap stars and a moon that hit snooze, from Dozy Heights",
+    "#c9a3ff",
+    "#ffd15c",
+  ),
+  c5: storyFrame(
+    "promenade-frame",
+    "Promenade frame",
+    "White marble, golden bulbs and Prismell strolling over the top, shades on, from Prism Promenade",
+    "#ffe27a",
+    "#c6a5ff",
+  ),
+  c6: storyFrame(
+    "candlewax-frame",
+    "Candlewax frame",
+    "Black basalt, warm wax dripping right off the edge and one small flame that won't quit, from Candlewax Peaks",
+    "#ff8a4f",
+    "#ffdca6",
+  ),
+  c7: storyFrame(
+    "coilworks-frame",
+    "Coilworks frame",
+    "Tram track all the way round, a red tram on top, one blue lamp and one yellow that never agree, from Coilworks",
+    "#ffd65b",
+    "#5cc4ff",
+  ),
+};
+/** Chapter 1's, by its own name (story/chapters/c1.ts). */
+export const STORY_FRAME = STORY_FRAMES.c1;
+/**
+ * Chapter 1's entrance, for every star (the 24-star chest; Legendary,
+ * cosmetic-tier.ts): the only chapter that gives one.
+ */
 export const STORY_ENTRANCE = rewardItem(
   "trails-end-entrance",
   "Trail's End entrance",
@@ -425,14 +489,37 @@ export const STORY_ENTRANCE = rewardItem(
   "#f6eedb",
   "#ffb43a",
 );
-export const STORY_ITEMS = [STORY_FRAME, STORY_ENTRANCE];
-/** Every reward-only item: the Journey's, the collection frames, the Cup's, the Founder pack's and Story mode's. */
+export const STORY_ITEMS = [...Object.values(STORY_FRAMES), STORY_ENTRANCE];
+/**
+ * What only winning with friends gives (docs/party-wins.md): the frame for
+ * wins on 7 different days, the finale for 15. Never sold, Epic
+ * (cosmetic-tier.ts); reward-only rows of arena_shop_items, as Story mode's.
+ */
+export const PARTY_FRAME = rewardItem(
+  "besties-frame",
+  "Besties frame",
+  "frame",
+  "One bracelet, two best friends. Win side by side on 7 different days and it's yours",
+  "#5eead4",
+  "#ff8fa8",
+);
+export const PARTY_FINALE = rewardItem(
+  "high-five-finale",
+  "High Five",
+  "victory",
+  "Two big paws meet right beside you. Win side by side on 15 different days and it's yours",
+  "#ffd65b",
+  "#8fd3ff",
+);
+export const PARTY_ITEMS = [PARTY_FRAME, PARTY_FINALE];
+/** Every reward-only item: the Journey's, the collection frames, the Cup's, the Founder pack's, Story mode's and the ones won with friends. */
 export const REWARD_ITEMS: JourneyItem[] = [
   ...JOURNEY_ITEMS,
   ...COLLECTION_FRAMES,
   CUP_FRAME,
   ...FOUNDER_ITEMS,
   ...STORY_ITEMS,
+  ...PARTY_ITEMS,
 ];
 export const JOURNEY_ITEM_BY_ID: Record<string, JourneyItem> =
   Object.fromEntries(REWARD_ITEMS.map((i) => [i.id, i]));

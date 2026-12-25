@@ -1,6 +1,6 @@
 # App Store Connect: everything to fill in
 
-**Live since 21 Dec 2026** (version 1.0):
+**Version 1.1 live since 24 Dec 2026**; 1.0 since 21 Dec 2026:
 https://apps.apple.com/app/id6834571864
 
 The listing for the first App Store release of TussleTails (iPhone and
@@ -145,8 +145,10 @@ Every number checked against `main` on 8 Dec 2026: 18 `FIGHTER_IDS` and
 their 9 elements (`packages/shared/src/index.ts`), best of five
 (`RULES.roundsToWin` 3), seven raid bosses (`raid-roster.ts`), 70
 `SPIRE_FLOORS` (`spire.ts`), eight courts, eight dens, levels 1 to 100 and
-Golden Hour as the README's "What's in the game" states them, coins never
-bought with money (privacy policy, "What we collect"). Recheck them before a
+Golden Hour as the README's "What's in the game" states them. Coins could
+not be bought with money when this was written; since 1.1 the Founder Pack
+gives 6,000, so "all for coins you earn by playing" needs new words, with the
+owner's approval, in the next version. Recheck them before a
 later version's text goes out (CLAUDE.md, "What goes out uses the latest
 information").
 
@@ -180,7 +182,7 @@ The game's own copies, `https://play.tussletails.com/support.html` and
 same; ios-app.md named those earlier. Either works; the website's are the
 public face.
 
-## 3b. Version 1.1 (texts approved 23 Dec 2026, not submitted)
+## 3b. Version 1.1 (texts approved 23 Dec 2026, live 24 Dec)
 
 **The owner approved both texts** on 22 Dec 2026 (PT), and on 23 Dec the
 changes for the final build: in What's New, the number of entrances and
@@ -189,9 +191,13 @@ frames); in the notes, the new sound effects, auras and avatar frames. A
 change of meaning in either text goes back to the owner first. They tell
 iPhone and iPad players what changed since 1.0's build (`1957671`).
 
-The 1.1 build is `6d6a51f` on `release/ios-1.1`: main at `c05b289` plus a fix
-to the build script. If the game's code in the build changes, check this
-section again. The rest of the version page (promotional text, description,
+**Live since 24 Dec 2026, 12:15 PM PT.** Submitted the same day at 1:25 AM PT, with the Founder Pack in the same
+submission: build 584, which is main at `cfb6c90` (worked out from the build's
+time: GitHub doesn't show build numbers). A fix for 1.1 starts from that
+commit. The texts were checked at `6d6a51f` (build 583, `release/ios-1.1`); in
+the app, 584 differs from it only in four CSS files (the match Reveal's cards
+and the Vietnamese loading line), which no line here names. If another build
+takes its place, check this section again. The rest of the version page (promotional text, description,
 keywords, URLs) stays as in section 3.
 
 ### What's New, 1.1
@@ -275,6 +281,86 @@ the mode's pictures, sounds and words out of the app; "a small amount" needs
 #1551 in it.
 **OWNER:** the demo account's login goes only in App Store Connect (section
 6), never here.
+
+## 3c. Version 1.2 (texts approved 24 Dec 2026)
+
+**The owner approved both texts** on 24 Dec 2026 (PT): What's New and the
+notes for the reviewer. A change of meaning in either text goes back to the
+owner first.
+
+They say what iPhone and iPad players get since 1.1's build (`cfb6c90`),
+checked against `main` at `73bd433`. **Read both again against the build that
+goes out** before you paste them.
+
+### What's New, 1.2
+
+```whatsnew
+Bring a friend! Winning together finally pays.
+
+New:
+- Better together: win a raid or clear a Spire floor with a friend, and your first win together each day pays 60 coins. Keep going for titles, the Besties frame and the High Five victory finale. Only friends can earn those.
+- Main character moment: tap your fighter in the Lobby, and the menu steps aside when a big entrance or victory needs the room.
+- Playing on Low graphics or with Reduce motion? The Lobby now shows a picture of your entrance or victory instead of nothing.
+- Comfier Plaza on iPad: the stick and buttons now fit your iPad's size.
+
+Fixed:
+- After a match, entrances, victories and auras could look very wrong in the Lobby, the Wardrobe and on a fighter's page. That giant pink block? Gone.
+- A friend's big entrance no longer hides the fighters next to them.
+- Tap your fighter for a victory in the Lobby, and it now plays to the very end.
+- On the picture you share after a match, nobody's ear covers the YOU tag anymore.
+- Fewer false "Connection lost" messages when you open the game.
+
+See you on the court!
+```
+
+Where each line comes from:
+
+| Line                | Change                                                                                                    |
+| ------------------- | --------------------------------------------------------------------------------------------------------- |
+| Better together     | #1623: `packages/shared/src/party-wins.ts`, `PARTY_WIN.coins` 60, once a Pacific day; both must take part |
+| The menu makes way  | #1660: `lobby/stage-aside.ts`, only for a scene that reaches the menu or INVITE                           |
+| Low, Reduce motion  | #1664: `lobby/still-stage.ts`                                                                             |
+| Plaza on iPad       | #1659: `plaza/plaza-screen-size.ts`; smaller controls on every iPad but the 13-inch                       |
+| Wrong after a match | #1697: `graphics-list/webgl-layer.ts`; 1.1 has the fault, the pink block was Twin Spark's victory         |
+| A friend's entrance | #1664: `stage-scene/scene-canvas.ts`, the scene lies under everyone in the row                            |
+| Plays to the end    | #1660: a tapped scene was cut before its own fade                                                         |
+| The YOU tag         | #1671: `share-card.ts`                                                                                    |
+| Connection lost     | #1678: `app/account-wiring.ts`, one cause of it at a start, so "fewer", not "no more"                     |
+
+Left out on purpose: story mode (off), what only Android gets (#1621), the
+Founder Pack's thank-you (#1687, mended on the server for 1.1 too), and small
+marks in the Shop (#1661, #1668).
+
+### Notes for the reviewer, 1.2
+
+Paste above the notes in section 6, which still hold (the Founder Pack is
+described there).
+
+```notes
+What changed in version 1.2: small rewards for winning with a friend, a Lobby menu that makes room when a fighter's entrance or victory animation plays, still pictures of those animations at the Low graphics setting and with Reduce motion, Plaza controls sized for each iPad, and bug fixes. Accounts, chat, moderation and the in-app purchase work as in version 1.1, and the app collects the same types of data.
+
+To see the rewards for winning with a friend: log in with the demo account, then in the Lobby tap Missions. The first raid or Spire floor won with someone on your friends list pays 60 in-game coins, once a day. Earning it takes two saved accounts that are friends. Raids and the Spire can still be played alone.
+
+The app also contains unfinished code for a future story mode, with the names, short descriptions and artwork of the rewards planned for it. The mode's painted scenes, recorded sounds and dialogue are not in the app. The mode is switched off in this version: players cannot open it or earn its rewards, and turning it on would take a new version of the app.
+```
+
+How the story mode paragraph was checked, on `main` at `3f5eb64`: the web
+part of the app was built as Xcode Cloud builds it (`vite build --mode ios`)
+and its files read.
+
+- **Left out** by `build-tools/story-cut.ts`: every story picture, recorded
+  sound and line of dialogue; none is in the build.
+- **Still in:** about 67 KB of the mode's code, of 11.8 MB of scripts (35 KB
+  on 22 Dec; chapter 1's comic came since), its styles, and the names, short
+  descriptions and artwork of its rewards: 20 of them, seven frames (#1670),
+  seven titles, the Trail's End entrance and five sticker packs (names only:
+  their pictures are left out). So 1.1's "a small amount of unfinished code"
+  no longer says enough.
+- **Closed:** every way in asks `STORY_MODE_ON`, which is fixed when the app
+  is built. A reward's name shows only to a player who owns it, and only
+  story stages give them.
+
+Check it again against the build that goes out, with `STORY_MODE_ON` off.
 
 ## 4. Age rating
 
@@ -409,10 +495,8 @@ the reviewer sees Buy.
 
 **The owner approved these notes on 21 Dec 2026** (PT); in 1.1 they go below
 the notes of section 3b. A change of meaning goes back to the owner first.
-The pack is off in production (`FOUNDER_PACK_ENABLED`,
-[founder-pack.md](founder-pack.md)) until your sandbox test: turn it on
-before you submit the build with the In-App Purchase, or the reviewer
-finds no card.
+Keep `FOUNDER_PACK_ENABLED` on ([founder-pack.md](founder-pack.md)) while
+Apple reviews a version, or the reviewer finds no card.
 
 ```notes
 TussleTails is a real-time online battle game for iPhone and iPad, played in landscape only.
@@ -475,8 +559,8 @@ the Advertising Identifier (IDFA)?" **No.**
   (Lobby › Shop › Today; the website sells none), with Restore purchases on the same card; guests
   must save their account first. Coins and Void Shards are otherwise
   earned in the game, and nothing else is sold.
-- **Off until the owner's sandbox test**: the server switch
-  `FOUNDER_PACK_ENABLED` is off in production. App Review tests it on.
+- **On sale with 1.1**: the server switch `FOUNDER_PACK_ENABLED` is on in
+  production since 24 Dec 2026, 1:31 AM PT.
 - **OWNER:** the Paid Apps Agreement (Active, as the owner reported on 21 Dec
   2026), tax and banking forms, the product in
   App Store Connect, its review screenshot and the new app version it goes

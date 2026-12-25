@@ -227,30 +227,39 @@ const FIRST_METEOR_ON = "terradon";
  * Cragmuff's story cues before its phase: the stage's first Shared Meteor
  * lands on Terradon (the mechanic is a story beat before it is a rule),
  * and each raid chapter's first one has its line (METEOR_LINES, in order).
+ *
+ * The first line is Terradon's own, about the meteor on it, so it waits for
+ * that meteor: one that comes while Terradon is down marks whoever the raid
+ * picks and passes without a line, and the first that does mark Terradon
+ * has it (the issue #1673, 24 Dec: Terradon, down, "said" it of a meteor on
+ * somebody else).
  */
 export function cragmuffCues(
   _playerId: string,
   allies: readonly string[],
 ): RaidStoryCues {
-  let shared = false;
+  /** A Shared Meteor has marked Terradon, and its line is said. */
+  let marked = false;
   const lined = new Set<number>();
   /** The ally who is this champion, if it is on its feet. */
-  const standing = (raiders: readonly Fighter[], who: Fighter["character"]) =>
-    raiders.find(
-      (p) => allies.includes(p.id) && p.character === who && p.hp > 0,
-    );
+  const standing = (among: readonly Fighter[], who: Fighter["character"]) =>
+    among.find((p) => allies.includes(p.id) && p.character === who && p.hp > 0);
   return {
     target(_ctx, kind, alive) {
-      if (kind !== "share" || shared) return undefined;
+      if (kind !== "share" || marked) return undefined;
       return standing(alive, FIRST_METEOR_ON);
     },
-    shared(ctx) {
-      shared = true;
+    shared(ctx, w) {
       const chapter = ctx.arena.raid.phase;
-      if (lined.has(chapter)) return;
+      const raiders = ctx.arena.heroes();
+      if (!marked) {
+        const on = standing(raiders, FIRST_METEOR_ON);
+        if (!on || on.id !== w.targetId) return;
+        marked = true;
+      } else if (lined.has(chapter)) return;
       const said = METEOR_LINES[lined.size];
       lined.add(chapter);
-      if (said && standing(ctx.arena.heroes(), said.by))
+      if (said && standing(raiders, said.by))
         ctx.arena.raid.message = said.line;
     },
   };

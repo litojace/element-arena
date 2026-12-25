@@ -20,7 +20,7 @@ import {
   TRAIL_SHOWN,
 } from "./trail-layout";
 import { trailPan, type TrailPan } from "./trail-pan";
-import { loadTrailPictures } from "./trail-pictures";
+import { loadTrailPictures, trailPicturesReady } from "./trail-pictures";
 import { readSeen, trailNews, trailNow, writeSeen } from "./trail-seen";
 import { hasTurned } from "./trail-turns";
 import { coverWithBefore } from "./trail-turning";
@@ -71,7 +71,7 @@ export function mountTrail(
   const turning = !!news && turned && !hasTurned(o.chapter, seen!.stars);
   const before = turning ? coverWithBefore(root, o.chapter) : null;
   const pictures = Promise.all([
-    loadTrailPictures(o.chapter, turned),
+    trailPicturesReady(root, o.chapter, turned),
     turning && loadTrailPictures(o.chapter, false),
   ]);
   let settle!: () => void;
@@ -181,6 +181,13 @@ export function mountTrail(
     root.classList.toggle("can-right", next.includes("r"));
   };
 
+  /** The stop picked now, read when asked: the player may pick another. */
+  const picked = () =>
+    ids.indexOf(
+      root
+        .querySelector("[data-wm-stop].is-picked")
+        ?.getAttribute("data-wm-stop") ?? "",
+    );
   const scene: ArrivalScene | null = news
     ? {
         root,
@@ -188,6 +195,7 @@ export function mountTrail(
         ids,
         news,
         tokenTo,
+        picked,
         pan,
         height: () => height,
         turn: before?.fade,

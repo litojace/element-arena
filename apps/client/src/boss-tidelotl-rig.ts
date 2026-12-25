@@ -54,6 +54,8 @@ export interface TidelotlLook extends Omit<LotlCue, "clock"> {
   gilded: boolean;
   /** Its size against the raid's (1). */
   size?: number;
+  /** How much of its shadow lies under it, out of the water (1: all). */
+  shadow?: number;
   /** Is there water (true) or an island's sand (false) at this floor spot? */
   wet: (x: number, y: number) => boolean;
   /** The raid's look, or Ascendant Tidelotl's. */
@@ -515,7 +517,7 @@ export function paintTidelotl(g: Phaser.GameObjects.Graphics, o: TidelotlLook) {
       .setPosition(p.x, p.y)
       .setRotation(p.rot)
       .setScale(isx, isy)
-      .setAlpha(clamp(p.alpha))
+      .setAlpha(clamp(p.alpha) * (p.key === "shadow" ? (o.shadow ?? 1) : 1))
       .setTint(UNTINTED.test(p.piece) ? 0xffffff : tint);
     // in the water: keep only what is above the depth where the water turns opaque
     if (p.cut !== undefined && isy > 0) {

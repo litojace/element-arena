@@ -22,6 +22,8 @@ const room = (phase = 2, raiders: Fighter[] = []) => {
     } as unknown as RaidStoryContext,
   };
 };
+/** A Shared Meteor that has just formed on somebody. */
+const meteorOn = (p: Fighter) => ({ targetId: p.id }) as never;
 
 describe("Cragmuff's story cues", () => {
   const you = fighter("you", "pyranda");
@@ -31,13 +33,13 @@ describe("Cragmuff's story cues", () => {
 
   it("marks Terradon with the stage's first Shared Meteor, and only it", () => {
     const cues = cragmuffCues(you.id, allies);
-    const { ctx } = room();
     const alive = [you, wombolder, terradon];
+    const { ctx } = room(2, alive);
     expect(cues.target!(ctx, "share", alive)).toBe(terradon);
     // Only the meteor; asking (a planned attack) changes nothing.
     expect(cues.target!(ctx, "charge", alive)).toBeUndefined();
     expect(cues.target!(ctx, "share", alive)).toBe(terradon);
-    cues.shared!(ctx, {} as never);
+    cues.shared!(ctx, meteorOn(terradon));
     expect(cues.target!(ctx, "share", alive)).toBeUndefined();
   });
 
@@ -58,29 +60,66 @@ describe("Cragmuff's story cues", () => {
 
   it("says one line on each chapter's first meteor, in order, never twice", () => {
     const cues = cragmuffCues(you.id, allies);
-    const { raid, ctx } = room(2, [you, terradon, wombolder]);
-    cues.shared!(ctx, {} as never);
+    const { raid, ctx } = room(2, [you, wombolder, terradon]);
+    cues.shared!(ctx, meteorOn(terradon));
     expect(raid.message).toBe(STORY_LINES.meteorShare);
     raid.message = "";
-    cues.shared!(ctx, {} as never);
+    cues.shared!(ctx, meteorOn(you));
     expect(raid.message).toBe("");
     raid.phase = 3;
-    cues.shared!(ctx, {} as never);
+    cues.shared!(ctx, meteorOn(you));
     expect(raid.message).toBe(STORY_LINES.meteorSquish);
     raid.message = "";
-    cues.shared!(ctx, {} as never);
+    cues.shared!(ctx, meteorOn(wombolder));
     expect(raid.message).toBe("");
   });
 
-  it("says nothing for an ally who is down, and keeps the next one's line", () => {
-    const down = fighter(terradon.id, "terradon", 0);
+  // The issue #1673 (24 Dec): Terradon, down, "said" its line of a meteor
+  // that had marked somebody else.
+  it("keeps Terradon's line for the first meteor that marks Terradon", () => {
     const cues = cragmuffCues(you.id, allies);
-    const { raid, ctx } = room(2, [you, down, wombolder]);
-    cues.shared!(ctx, {} as never);
+    const down = fighter(terradon.id, "terradon", 0);
+    const fallen = [you, wombolder, down];
+    const { raid, ctx } = room(2, fallen);
+    // Terradon is down: the raid picks, and the meteor passes without it.
+    expect(cues.target!(ctx, "share", fallen)).toBeUndefined();
+    cues.shared!(ctx, meteorOn(you));
     expect(raid.message).toBe("");
+    // Down, it says nothing even of a meteor on itself.
+    cues.shared!(ctx, meteorOn(down));
+    expect(raid.message).toBe("");
+    // Up again: the next meteor is Terradon's, with the line, once.
+    down.hp = 60;
+    expect(cues.target!(ctx, "share", fallen)).toBe(down);
+    cues.shared!(ctx, meteorOn(down));
+    expect(raid.message).toBe(STORY_LINES.meteorShare);
+    expect(cues.target!(ctx, "share", fallen)).toBeUndefined();
+    raid.message = "";
+    cues.shared!(ctx, meteorOn(down));
+    expect(raid.message).toBe("");
+    // And the next chapter's first one still has the next line.
     raid.phase = 3;
-    cues.shared!(ctx, {} as never);
+    cues.shared!(ctx, meteorOn(you));
     expect(raid.message).toBe(STORY_LINES.meteorSquish);
+  });
+
+  it("says nothing of a meteor on somebody else while Terradon is up", () => {
+    const cues = cragmuffCues(you.id, allies);
+    const { raid, ctx } = room(2, [you, wombolder, terradon]);
+    cues.shared!(ctx, meteorOn(wombolder));
+    expect(raid.message).toBe("");
+  });
+
+  it("leaves Wombolder's line out while Wombolder is down", () => {
+    const down = fighter(wombolder.id, "wombolder", 0);
+    const cues = cragmuffCues(you.id, allies);
+    const { raid, ctx } = room(2, [you, terradon, down]);
+    cues.shared!(ctx, meteorOn(terradon));
+    expect(raid.message).toBe(STORY_LINES.meteorShare);
+    raid.message = "";
+    raid.phase = 3;
+    cues.shared!(ctx, meteorOn(you));
+    expect(raid.message).toBe("");
   });
 });
 

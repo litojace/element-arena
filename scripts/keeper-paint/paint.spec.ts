@@ -1,14 +1,22 @@
 // Paint the Keepers' art and save it (playwright.config.ts here says how to
 // run it). The painting is the raids' own (boss-*-rig.ts), run in the visual
 // harness's page; this saves each canvas as painted/<keeper>-<n>.webp and
-// the numbers that go with them as painted/<keeper>.json.
+// the numbers that go with them as painted/<keeper>.json. pack.py then packs
+// the files smaller, every pixel kept.
 import { test } from "@playwright/test";
+import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import {
   KEEPER_ART,
   KEEPER_ART_IDS,
 } from "../../apps/client/src/story/keeper-art/keeper-art-table";
-import { CLIENT_DIR, PAINTED_DIR, inputsHash, inputsNote } from "./inputs.mjs";
+import {
+  CLIENT_DIR,
+  PACK,
+  PAINTED_DIR,
+  inputsHash,
+  inputsNote,
+} from "./inputs.mjs";
 
 /** WebP quality: 1 keeps every pixel (less blurs the pen's edges). */
 const QUALITY = 1;
@@ -61,4 +69,6 @@ for (const id of KEEPER_ART_IDS)
       inputsNote(id),
       JSON.stringify({ inputs: inputsHash(id, rig) }) + "\n",
     );
+    // About 20 s for the biggest: synchronous, nothing else runs meanwhile.
+    execFileSync("python3", [PACK, id], { stdio: "inherit" });
   });

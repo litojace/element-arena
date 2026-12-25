@@ -16,3 +16,5 @@ export const inputFiles = (id, rig) =>
   paintedFrom([`${SRC}${rig}.ts`], { follow: [`${SRC}boss-${id}`] });
 export const inputsHash = (id, rig) => hashOf(inputFiles(id, rig));
 export const inputsNote = (id) => `${PAINTED_DIR}${id}.inputs.json`;
+/** Packs the painted files smaller, every pixel kept, and notes their sizes. */
+export const PACK = fileURLToPath(new URL("./pack.py", import.meta.url));

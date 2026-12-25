@@ -48,6 +48,9 @@ export interface PoseOrder {
   mood?: Mood;
   /** Its eyes closed in sleep at the panel's end (ComicActor.asleep). */
   asleep?: boolean;
+  /** Its feet are on a floor we see (a guest's: cast/foot-shades.ts, and a
+   *  Keeper's own shadow). */
+  onFloor?: boolean;
 }
 
 /** Whether it draws its own shadow, which is no part of its body. */
@@ -91,6 +94,7 @@ export const poseKey = (p: PoseOrder) =>
     p.bears ? "bears" : "",
     p.mood ?? "",
     p.asleep ? "asleep" : "",
+    p.onFloor ? "on-floor" : "",
     p.has ? JSON.stringify(p.has) : "",
   ].join("|");
 

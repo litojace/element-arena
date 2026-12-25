@@ -221,6 +221,13 @@ test("Poster: words keep AA contrast in every element colour", async ({
   // The Shop's Today tab follows the Shop's clock ("New in the Shop"):
   // measure the same words whatever the date (issue #1200).
   await pinShopClock(page);
+  // Wins with friends, one reward earned: its card is on Missions.
+  await page.addInitScript(() => {
+    (window as any).__party = {
+      ...{ wonToday: false, days: 3, floor: 0, friends: 1 },
+      bosses: ["grumblecrag"],
+    };
+  });
   await openHub(page);
   await page.evaluate(() => document.fonts.ready);
   const failures: string[] = [];
@@ -256,6 +263,13 @@ test("Poster: words keep AA contrast in every element colour", async ({
         .last();
       await expect(panel).toBeVisible();
       if (action === "shop") await expectNewInShop(page);
+      // What wins with friends give: names in their rarity's color.
+      if (action === "missions") {
+        const list = panel.locator("[data-party-rewards]");
+        if ((await list.getAttribute("aria-expanded")) === "false")
+          await list.click();
+        await expect(panel.locator(".party-reward.is-done")).toHaveCount(1);
+      }
       await page.waitForTimeout(500);
       failures.push(...(await measure(page, `${name} ${action}`)));
       if (shots)

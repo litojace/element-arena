@@ -13,9 +13,11 @@ const entry = (
   duration: number,
   scripts: [start: number, ms: number, kind?: string][],
   styleAndLayoutStart = 0,
+  blockingDuration = Math.max(0, duration - 50),
 ): LongFrame => ({
   startTime,
   duration,
+  blockingDuration,
   styleAndLayoutStart,
   scripts: scripts.map(([start, ms, invokerType = "user-callback"]) => ({
     startTime: start,
@@ -28,15 +30,28 @@ describe("what a long frame was made of", () => {
   it("our script", () => {
     expect(
       frameSplit([entry(1000, 400, [[1005, 380]], 1390)], 990, 1405),
-    ).toEqual({ main: 400, script: 380, render: 10, by: "user-callback" });
+    ).toEqual({
+      main: 400,
+      blocked: 350,
+      script: 380,
+      render: 10,
+      by: "user-callback",
+    });
   });
   it("the graphics side: the page was free", () => {
     expect(frameSplit([], 1000, 1400)).toEqual({
       main: 0,
+      blocked: 0,
       script: 0,
       render: 0,
       by: undefined,
     });
+  });
+  it("waiting: the entry covers the whole frame, and nothing held the page", () => {
+    // As Chromium gave it with the page idle and the compositor busy.
+    expect(
+      frameSplit([entry(1072, 579, [], 1650, 0)], 1052, 1650),
+    ).toMatchObject({ main: 578, blocked: 0, script: 0 });
   });
   it("counts only what fell inside the frame, and names the longest script", () => {
     const entries = [
@@ -49,6 +64,7 @@ describe("what a long frame was made of", () => {
     ];
     expect(frameSplit(entries, 1000, 1200)).toEqual({
       main: 200,
+      blocked: 150,
       script: 140,
       render: 0,
       by: "module-script",
@@ -99,6 +115,7 @@ describe("listening to the browser", () => {
         near: "hit",
         work: 390,
         main: 400,
+        blocked: 350,
         script: 380,
         render: 0,
         by: "user-callback",

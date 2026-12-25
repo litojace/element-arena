@@ -53,7 +53,9 @@ import { weekendCupSchema } from "../../../packages/shared/src/weekend-cup";
 import { markSpireSeen, spireSeenKeys } from "./spire-nudge";
 import { iconLabel } from "./menu-icons";
 import { coinChip, coins } from "./shop-ui";
+import { storyResultsUp } from "./story/results-up";
 import { openMissions, type MissionsScreen } from "./screens/missions";
+import { loadPartyProgress, partyProgressOf } from "./party/party-progress";
 import {
   BOUNTY,
   MYTHIC_SHARDS,
@@ -118,6 +120,7 @@ import type { AdminPanel, AdminView } from "./admin-panel";
 import "./admin-panel.css";
 import { openProfile, type ProfileScreen } from "./screens/profile";
 import { openFriendCard } from "./screens/friend-card";
+import { loadStamps } from "./story/load-stamps";
 import type { HistoryQuery } from "./screens/match-history";
 import type { ProfileData } from "./screens/profile-view";
 import { openRanks, type RanksScreen } from "./screens/ranks";
@@ -1883,7 +1886,7 @@ export class AccountUI {
       this.hooks.onChange();
       this.fittingRoom?.refresh();
       this.missionsScreen?.refresh();
-      const gained = shardsGained(before, economy);
+      const gained = shardsGained(before, economy, storyResultsUp());
       if (gained) this.hooks.notify(gained, "ok");
       const news = streakNews(before, economy);
       if (news) this.hooks.notify(news, "ok");
@@ -2328,8 +2331,11 @@ export class AccountUI {
           problem: this.missionsProblem,
           loading: this.missionsLoading,
           gift: this.hooks.giftState?.() ?? null,
+          party: partyProgressOf(this.account?.id),
         }),
         openGift: () => this.hooks.openGift?.(),
+        openRaids: () =>
+          void this.showRaids(undefined, undefined, undefined, "party"),
         change: async (slot) => {
           if (this.account?.id !== accountId)
             throw new Error(t("welcome.session.missions"));
@@ -2351,6 +2357,9 @@ export class AccountUI {
       });
     }
     const screen = this.missionsScreen;
+    void loadPartyProgress(accountId, () =>
+      this.fetchCopy("/api/party-wins"),
+    ).then((loaded) => loaded && screen.isOpen && screen.refresh());
     const shown = this.economy;
     try {
       const economy = (await this.fetchCopy("/api/economy")) as Economy;
@@ -2377,7 +2386,7 @@ export class AccountUI {
   private profileHost?: HTMLElement;
   private profileData: Pick<
     ProfileData,
-    "progress" | "progressProblem" | "raids" | "nameStatus"
+    "progress" | "progressProblem" | "raids" | "nameStatus" | "stamps"
   > = { progress: null, raids: null, nameStatus: null };
   /**
    * The player card and profile: a panel inside the Lobby (HUD → your
@@ -2522,6 +2531,11 @@ export class AccountUI {
     void loadFounder(this.founderDeps()).then(() =>
       this.profileScreen?.refresh(),
     );
+    void loadStamps((path) => this.fetchCopy(path)).then((stamps) => {
+      if (this.account?.id !== accountId) return;
+      this.profileData = { ...this.profileData, stamps };
+      if (stamps.length) this.profileScreen?.refresh();
+    });
     await this.loadProfile(accountId);
   }
   /** The raw answers the card was last drawn from (the same: no redraw). */
@@ -2737,6 +2751,7 @@ export class AccountUI {
           return Promise.reject(new Error(t("welcome.session.friendCard")));
         return this.matchHistory(q);
       },
+      stamps: () => loadStamps((path) => this.fetchCopy(path), person.id),
       back: fromFriends ? () => void this.showFriends() : undefined,
       isFriend: (other) => this.isFriend(other),
       open: (other) => void this.showFriendCard(other, fromFriends),
@@ -3083,11 +3098,14 @@ export class AccountUI {
 /**
  * "+10 Void Shards · Voltkit 120/300" after a raid, a Spire floor or a match
  * (MYTHIC_SHARDS), or null when no fighter collected any. Compared with the
- * economy before, so a first load or a purchase says nothing.
+ * economy before, so a first load or a purchase says nothing. `listed`: a
+ * story stage's results already say what they paid, so only a Mythical now
+ * ready to unlock is news.
  */
 export function shardsGained(
   before: Economy | undefined,
   after: Economy,
+  listed = false,
 ): string | null {
   if (!before?.shards || !after.shards) return null;
   const lines = (Object.keys(after.shards) as CharacterId[])
@@ -3096,7 +3114,8 @@ export function shardsGained(
       have: after.shards![c] ?? 0,
       got: (after.shards![c] ?? 0) - (before.shards![c] ?? 0),
     }))
-    .filter((x) => x.got > 0 && CHARACTERS[x.c]);
+    .filter((x) => x.got > 0 && CHARACTERS[x.c])
+    .filter((x) => !listed || x.have >= MYTHIC_SHARDS.need);
   if (!lines.length) return null;
   return lines
     .map((x) =>

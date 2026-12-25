@@ -26,6 +26,7 @@ import express from "express";
 import { createServer } from "node:http";
 import { randomBytes, randomInt, randomUUID } from "node:crypto";
 import { RoomRecords } from "./room-record.js";
+import { StickerOwners } from "./sticker-owners.js";
 import { registerChatHandlers } from "./handlers/chat.js";
 import { registerPushHandlers } from "./handlers/push.js";
 import { registerPlazaHandlers } from "./handlers/plaza.js";
@@ -142,8 +143,13 @@ import { storyConfig, type StoryConfig } from "./story/config.js";
 import { installStoryRoutes } from "./story/routes.js";
 import { createStoryService } from "./story/service.js";
 import { supabaseStoryStore, type StoryStore } from "./story/store.js";
-import { finishStoryStage } from "./story/story-finish.js";
+import {
+  finishStoryStage,
+  tellStoryResultAgain,
+} from "./story/story-finish.js";
+import { storyRunOf } from "./story/story-arena.js";
 import { registerStoryHandlers } from "./handlers/story.js";
+import { savePartyWin, type PartyWin } from "./party-wins.js";
 import { ZodError } from "zod";
 import type { Request, Response, NextFunction } from "express";
 import {
@@ -922,6 +928,10 @@ export function createArenaServer(
       online: onlineCount(),
       queued: quickQueue.size,
     });
+  const stickers = new StickerOwners({
+    packsOf: (id) => accounts.stickerPacks?.(id) ?? Promise.resolve([]),
+    failed: (error) => connectionLog("sticker-packs-failed", { error }),
+  });
   const chat = new ChatHub({
     // Typed lines are on unless CHAT_FREE_TEXT=off (a switch to pause them).
     freeText: () =>
@@ -1756,11 +1766,35 @@ export function createArenaServer(
     startMatch(a);
     broadcast(a);
   }
+  /** Save a party's win: 60 coins a day and prizes for friends (party-wins.ts). */
+  const partyWon = (arena: RaidArena, win: PartyWin) =>
+    void savePartyWin(arena, win, {
+      accountOf: (id) => fighterAccounts.get(arena)?.get(id),
+      record: accounts.recordPartyWin?.bind(accounts),
+      saved: (ids) => {
+        for (const socket of io.sockets.sockets.values())
+          if (ids.includes(socket.data.account?.id ?? "")) {
+            socket.emit("account-changed");
+            socket.emit("economy-changed");
+          }
+        broadcast(arena);
+      },
+      failed: ({ kind, runId }, error) =>
+        connectionLog("arena-party-win-unsaved", {
+          kind,
+          run: runId,
+          error: error instanceof Error ? error.message : String(error),
+          ...(error instanceof AccountError && error.detail
+            ? { detail: error.detail.slice(0, 300) }
+            : {}),
+        }),
+    });
   /** Save each floor a climb cleared, at once (the climb may still fail). */
   function saveSpireFloors(arena: SpireRoom) {
     const owners = fighterAccounts.get(arena);
     for (const floor of arena.spire.pending.splice(0)) {
       const runId = floor.runId;
+      partyWon(arena, { kind: "spire", runId, floor: floor.floor });
       const save = arena.spire.state.saves.find(
         (s) => s.floor === floor.floor && s.status === "saving",
       );
@@ -1879,6 +1913,8 @@ export function createArenaServer(
         players,
       };
       r.rewardStatus = "saving";
+      if (r.result === "victory")
+        partyWon(arena, { kind: "raid", runId, boss: r.boss });
       arena.activityStatus = "saving";
       recordActivity(
         {
@@ -2287,8 +2323,11 @@ export function createArenaServer(
     if (session.socketId) socketSessions.delete(session.socketId);
     session.socketId = null;
     session.expires = Date.now() + (permanent ? 0 : grace);
+    // A story stage waits for its player: a Keeper's allies are company,
+    // not a party whose fight goes on without you.
     const standIn =
       arena instanceof RaidArena &&
+      !storyRunOf(arena) &&
       ["playing", "countdown", "intermission"].includes(arena.phase) &&
       arena
         .heroes()
@@ -3063,6 +3102,7 @@ export function createArenaServer(
       chatReports,
       chatFriends,
       chatModes,
+      stickers,
       plaza,
       friendPush,
       accounts,
@@ -3112,6 +3152,7 @@ export function createArenaServer(
       joinChannel,
       detach,
       broadcast,
+      tellStoryResult: (arena) => tellStoryResultAgain(arena, storyFinish.tell),
       accountSockets,
       connectionLog,
       io,

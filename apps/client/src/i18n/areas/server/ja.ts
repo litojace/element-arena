@@ -228,6 +228,7 @@ const lines: Lines<typeof server> = {
   "server.push.offFailed": "通知をオフにできなかったよ。もう一度試してね。",
 
   "server.chat.nobody": "ここにはチャットする相手がいないよ。",
+  "server.chat.sticker": "そのステッカーはまだ持ってないよ。",
   "server.chat.mode": "フリー、クイック、オフから選んでね。",
   "server.chat.gone": "そのメッセージはもうないよ。",
   "server.chat.own": "それは自分のメッセージだよ。",

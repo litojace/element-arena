@@ -92,6 +92,22 @@ to and use (`--pz-act`), and Glare's eye struck out, in a warning's amber
 
 Each state also differs in shape or brightness, so it reads without color.
 
+**The Plaza's controls** (Dash, Jump, the stick, Fish, Cast and Reel, Hold)
+grow by the same share of the way (`controlShare`), but between the owner's
+own two picks: a phone's sizes and "size C" on an iPad Pro 13" (24 Nov), which
+is bigger than a fight's 1.22 times. So a fold or an iPad mini gets a size
+between the two (until 22 Dec it got the 13-inch sizes, and Jump took a fifth
+of a fold's height). Sizes: `plaza/plaza.css`, `--pz-grow`. Dash / Jump /
+stick / Cast / Hold in CSS px:
+
+| Screen              | Dash | Jump | Stick | Cast, Reel | Hold |
+| ------------------- | ---- | ---- | ----- | ---------- | ---- |
+| Any phone           | 70   | 88   | 124   | 92         | 112  |
+| Fold 841×701        | 92   | 120  | 138   | 129        | 151  |
+| iPad mini 1133×744  | 96   | 126  | 140   | 136        | 159  |
+| iPad 11 1210×834    | 105  | 139  | 146   | 151        | 174  |
+| iPad Pro 13, 900 up | 112  | 148  | 150   | 162        | 186  |
+
 **The screen can change mid-fight** (a fold opened, an iPad turned, a Split
 View dragged): the controls are laid out again once. A finger the browser
 still has on its control keeps it, and the stick stays under the thumb at its

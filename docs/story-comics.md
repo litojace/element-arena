@@ -64,8 +64,7 @@ parts (`vale-props.ts`, `vale-land.ts`, `vale-sky.ts`) by importing them.
 Changing one of those shared files changes every place that imports it, and
 the trails: they must all be painted again, so add a new function to a file
 of your own rather than an option to a shared one. `burst`, `close`
-and `black` (`backdrops/plain.ts`) are no place: any comic can use them, and
-`black` has a cream caption.
+and `black` (`backdrops/plain.ts`) are no place: any comic can use them.
 
 ## "Previously"
 
@@ -189,7 +188,9 @@ opens, the others' one panel at a time while it is read, in slices of about
 panels take under 100 ms in the cloud container. One the quick search finds
 no good way for is searched wider and takes a few hundred (22 Dec; 95 slices
 in 100 stayed under 12 ms with its processor slowed to a quarter). Not
-measured on a real phone.
+measured on a real phone. `story-comic-bubbles.spec.ts` holds the work in
+calls of the bubbles' functions a panel, which no slow CI runner changes
+(`tests/visual/function-calls.ts`).
 
 **How much one panel holds** (667×375, Spanish and Vietnamese, measured
 22 Dec with one to seven bubbles of 40, 60 and 80 characters):
@@ -233,6 +234,12 @@ and on an island phone and a desktop (`tests/visual/story-comics-every.spec.ts`)
 words whole and inside their paper, each tail at its own speaker and across no other tail, no face
 under a bubble, a tail or a name (`tests/visual/comic-bubble-problems.ts`
 measures them from what is drawn), and the two rules above.
+On the phones every page's bubbles are placed again with the letters 2%
+narrower and 2% wider (`tests/visual/comic-bubble-widths.ts`): a line's width
+is its browser's to say, and one that rounds letters to whole pixels (CI's)
+sent a bubble's tail over Pangrove's sprout. A page that fails with "letters
+0.98 times as wide" needs its bubble's `left`, `right` or `top` moved to where
+it has room.
 A new comic needs no test of its own for that. Every kind of bubble, how it
 comes in and goes, and Reduce motion are in
 `tests/visual/story-comic-bubbles.spec.ts`.
@@ -304,7 +311,6 @@ among the panel's actors.
   (`layer: "mid"`): the side of the boat they sit in.
 - **A near piece** of a backdrop stands over the cast: a well's rim they
   lean on, a door they are seen through.
-- **`light: "dim"`** on a backdrop makes the caption cream.
 - **`element`** on a panel gives it another chapter's colour (the card that
   says what comes next).
 - **"You"** is any champion in any skin: never its `wave` or `victory`, which
@@ -319,6 +325,15 @@ among the panel's actors.
   backdrop one. A figure that is up on something says so (`on: "the step"`).
   `tests/visual/comic-feet.ts` checks every page at rest; look at walks
   yourself.
+- **Nobody hangs in the air** (owner, 25 Dec: a turtle's wave was one endless
+  hop). A villager's held `wave` or `victory` hops once and then goes on
+  with its feet on the floor (`cast/pet-stance.ts`), a turtle's hop low and
+  heavy. End it with a hold back to `idle`, a whole round on (0.7 s a wave,
+  3 s a dance), or its arms drop at once.
+  `tests/visual/story-comic-feet-down.spec.ts` plays every page past its end.
+  Each foot of a villager on four legs has a small dark shade of its own
+  (`cast/foot-shades.ts`), which fades as it lifts; a figure with `noShadow`
+  or `floats` has none.
 - **"You" with its name** stands at `bottom: 13` or higher, and needs room
   under its feet where the camera comes to rest (`story-comic-cast.test.ts`).
 
@@ -360,11 +375,34 @@ where it ends up, at once.
 gone before the words. A `\n` breaks its line, in every language's own
 place. A bubble that would cover words said earlier moves down clear of
 them, but never onto its speaker's head: if two lines and a head don't fit,
-move the figure or split the page. `darkSky` on a backdrop makes its
-captions cream.
+move the figure or split the page.
 
 `tests/unit/story-comic-moves.test.ts` holds the figures' side,
 `tests/visual/story-comic-timed.spec.ts` the pictures'.
+
+## What must stay readable
+
+**The narrator's caption** (owner, 25 Dec: "lời dẫn luôn là chữ trắng viền
+đen, canh giữa phía trên khung") is cream with an even ink edge, in the
+middle of the panel's top, on every page of every chapter; only a photo's
+words are in ink, on its white margin. The caption never moves: the panel
+arranges itself round it. Leave it a clear band at the top, as high as its
+lines in the language that takes most, plus a quarter of a line under them.
+Sky, a wall or a roof may be behind the words; a face, ears, a hat, a bubble,
+a name, a lettered sound, the moon, an idol or a telescope may not, neither
+settled nor while the camera moves in. To make room, move the camera (a few
+percent lower, or past the thing), a prop or a bubble, and keep every rule
+about figures. Bubbles and name tags stay out by themselves
+(`bubbles/panel-map.ts`). `tests/visual/story-captions.spec.ts` checks every
+caption in all six languages on two phones and a desktop; something painted
+into a backdrop that must stay clear of words goes in
+`tests/visual/painted-landmarks.ts`.
+
+**What the words are about stays in sight.** A small thing a page speaks of
+(the lantern somebody hung up, the cushion on the eighth chair) is marked
+`keepClear`, on its `ScenePiece` or its `PictureProp`: the bubbles then keep
+off it as off a face, in every language, and `story-comics-every.spec.ts`
+fails where one covers it.
 
 ## Shadows
 
@@ -471,7 +509,9 @@ a chapter gets them for free:
   After changing a Keeper's drawing or rig (`boss-<keeper>*.ts`), run
   `npx playwright test --config scripts/keeper-paint/playwright.config.ts`
   (`KEEPERS=inkpurr` for one) and commit `story/keeper-art/painted/`:
-  `tests/unit/keeper-art.test.ts` fails until then. A Keeper is added in
+  `tests/unit/keeper-art.test.ts` fails until then. The script also packs the
+  pictures smaller (`pack.py`: 8.5 MB instead of 9.6 for all of them), no
+  pixel changed. A Keeper is added in
   `keeper-art-table.ts` and in its guest's `prepare`.
 
 `prepareComic` can do all of this before the comic is asked for.
@@ -480,14 +520,27 @@ A real phone and Safari have not been measured.
 
 ## What stays in memory
 
-Measured on 23 Dec 2026 in Chromium at 844 × 390 and 3×: the page's own
-private memory after a low-memory signal, with 50 of the 53 comics of
-chapters 1 to 4 read to their ends.
+Measured on 24 Dec 2026 in Chromium at 844 × 390 and 3×, on the game's own
+build: the page's own private memory after a low-memory signal and a garbage
+collection, playing chapters 1 to 3 to their ends (48 comics, 24 stages)
+without a reload.
 
-| Lobby  | read once | read twice |
-| ------ | --------- | ---------- |
-| 307 MB | 427 MB    | 445 MB     |
+| Lobby  | after chapter 1 | after chapter 2 | after chapter 3 |
+| ------ | --------------- | --------------- | --------------- |
+| 290 MB | 374 MB          | 420 MB          | 466 MB          |
 
+Back in the Lobby it stayed at 471 MB. What stays is mostly the comics'
+decoded pictures (`scenery/pictures.ts` keeps every one) and the songs.
+
+- **Turn the browser's experiments off** (`--disable-field-trial-config`).
+  Chromium started by hand runs Google's trial experiments, and one of them
+  kept every canvas's sheet: the same playthrough then read 335, 476, 792 and
+  1,010 MB. A player's browser may run it too, so the pets let go of theirs
+  (docs/network-performance.md, "A part kept its whole sheet").
+- **An older reading** (23 Dec: 307 MB in the Lobby, 427 after chapters 1 to
+  4's comics, 445 after reading them twice) is another measurement: comics
+  only, and it didn't note whether the experiments were off. The three points
+  below come from it.
 - **Don't measure it with Playwright alone.** It turns on the browser's
   network recorder, which keeps a copy of every file the page loads: the
   same readings then came to 317, 496 and 534 MB, and memory seemed to climb
