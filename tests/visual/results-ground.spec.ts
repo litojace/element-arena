@@ -75,7 +75,9 @@ async function podium(page: Page, champions: readonly string[]) {
     },
     { root: ROOT, champions, aura: AURA },
   );
-  await expect(page.locator("#ground-test .is-ready")).toHaveCount(4);
+  await expect(
+    page.locator("#ground-test :is(.is-ready, .rx-actor.is-still)"),
+  ).toHaveCount(4);
   // The winner's move is over and back on the ground (rig.ts TOUCHDOWN).
   await page.waitForTimeout(2800);
 }
@@ -178,3 +180,30 @@ for (const viewport of SIZES)
       await context.close();
     }
   });
+
+test("on Low a still stands where its shadow lies, and sinks when beaten", async ({
+  page,
+}) => {
+  await page.addInitScript(() => localStorage.setItem("ea-graphics", "low"));
+  await skipTour(page);
+  await openHub(page);
+  // As a match leaves the page: outside a battle Low stops the bob itself.
+  await page.evaluate(() => document.body.classList.add("battle-active"));
+  await podium(page, PODIUMS[0]);
+  const stills = await page
+    .locator("#ground-test .rx-actor.is-still > .lobby-fighter-art")
+    .evaluateAll((all) =>
+      all.map((el) => ({
+        // The Lobby bobs its stills, which lifted these off the ground.
+        moving: el.getAnimations().length,
+        transform: getComputedStyle(el).transform,
+      })),
+    );
+  expect(stills.map((s) => s.moving)).toEqual([0, 0, 0, 0]);
+  expect(stills.map((s) => s.transform)).toEqual([
+    "none",
+    "none",
+    "none",
+    "matrix(1.04, 0, 0, 0.93, 0, 0)",
+  ]);
+});

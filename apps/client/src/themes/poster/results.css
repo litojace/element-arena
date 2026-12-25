@@ -153,6 +153,8 @@
   inset: 0;
   width: 100%;
   height: 100%;
+  /* The Lobby bobs a still up and down, off the ground it stands on here. */
+  animation: none;
 }
 /* A still can't sink into its beaten pose (animation/beaten-move.ts): it is
    drawn that much lower instead, on the same feet. */
