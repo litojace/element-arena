@@ -30,7 +30,8 @@ const GOLD = "#f2c14e",
 const cx = (k: Kit) => k.C + k.side * 3;
 /**
  * The grappling hook on Coilemur's belt: at the hip, and on a redesigned one
- * on the belly side of the arm that hangs there, clear of its paw.
+ * clear of the arm that hangs there, on the belly side in front and behind it
+ * in profile.
  */
 export const hookSpot = (k: Kit): readonly [number, number] => {
   const paw = k.back ? null : holdingPaw(k);
@@ -44,7 +45,7 @@ export const hookSpot = (k: Kit): readonly [number, number] => {
  * piece (`scarf`) on today's body, and in the far paw on a redesigned one.
  */
 export const lookoutLantern = (k: Kit): PropSpot =>
-  inPawOr<PropSpot>(k, k.side ? [18, -20] : [17, -28], {
+  inPawOr<PropSpot>(k, k.side ? [22, -20] : [28, -25], {
     part: k.back ? "scarf" : "flame",
     x: k.back ? k.L - 16 : k.side ? k.C + k.side * 26 : k.R + 16,
     y: k.B - 18,
@@ -1364,6 +1365,7 @@ export const PIRATES: Partial<Record<CharacterId, Design>> = {
     const blue = "#2f5d8c",
       rope = "#c8a26a",
       lamp = "#ffcf5a";
+    const [hx, hy] = hookSpot(k);
     const ropeLine = (x0: number, y0: number, x1: number, y1: number) =>
       k.line(`M${x0} ${y0}L${x1} ${y1}`, "#8a6a3a", 6) +
       k.line(`M${x0} ${y0}L${x1} ${y1}`, rope, 4.4) +
@@ -1399,7 +1401,10 @@ export const PIRATES: Partial<Record<CharacterId, Design>> = {
       k.put(
         "body",
         torso(k, "#f4ecd8", stripes) +
-          profile(k, k.C, ropeLine(k.C - 10, k.T, k.C + 12, k.B - 8)),
+          // Side on, the rope comes round to the hip that the hook hangs at.
+          (holdingPaw(k)
+            ? ropeLine(k.C + k.side * 10, k.T, hx, hy - 11)
+            : profile(k, k.C, ropeLine(k.C - 10, k.T, k.C + 12, k.B - 8))),
       );
     else
       k.put(
@@ -1408,7 +1413,6 @@ export const PIRATES: Partial<Record<CharacterId, Design>> = {
           ropeLine(k.L + 2, k.T - 1, k.R - 4, k.B - 6),
       );
     // The grappling hook at its left hip.
-    const [hx, hy] = hookSpot(k);
     k.put(
       hipLayer(k, "flame"),
       k.line(`M${hx} ${hy - 12}V${hy + 4}`, "#7a7f8a", 2) +
