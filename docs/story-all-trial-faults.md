@@ -41,20 +41,30 @@ branch is named (that branch is PR #1675).
     `account-wiring.ts`.
 13. FIXED (161d3eda5). **A trail could open on black under its stops**: 5 of 21
     openings here on a busy machine, 0 of 21 after. `trail-view.ts`.
-14. LEFT. **15 captions are too close to the backdrop behind them**, by
-    `story-captions.spec.ts` (vi and es, 667x375 and 1440x900; 18 of its 32
-    tests are red). The spec comes with chapter 7, so the others never met it,
-    and main turns red once they do. By eye their dark edge keeps all but the
-    first readable. Worst first (contrast needs 4.5): ch4.edge
-    `dont-look-down` 1.6, cream on a peach cloud; ch2.practice `the-road` 2.6;
-    ch4.morning `finished-boo` 2.6; ch4.evening `not-the-mountain` 2.6;
-    ch4.dome `nice-view` 2.7; c8.bump `stopped-wincing` 2.7; ch2.ending
-    `nobody-left` 2.9; ch2.opening `previously` 3.4; ch3.yawn
-    `nobody-finished` 3.4; ch3.shadow `thats-you` 4.1; ch4.bridge `didnt-see`
-    4.1; ch2.ending `bottle` 4.2; and a few words crossed by something of
-    their own color in ch2.ice `the-way-down`, ch3.opening `gardens` and
-    ch5.dusk `note`. Chapter 6 mended its two by moving the camera to where
-    the sky is dark (353da9abd).
+14. FIXED here, one commit per chapter. **15 captions were too close to the
+    backdrop behind them**, by `story-captions.spec.ts` (contrast needs 4.5;
+    the worst, ch4.edge `dont-look-down`, had 1.6). The spec comes with
+    chapter 7, so main turns red if a chapter goes in after it without its own
+    mend. Every chapter needs 50db515df first (the kit: a caption's top, its
+    right side, ink words, a darker memory). Then: chapter 2 a01121ce3,
+    3405a531b, a235b71ce; chapter 3 069110e39; chapter 4 f54a6d519, 370eacfb0,
+    e5ab9edb7; chapter 5 f810a5706; the finale 8298a6333. Mostly the camera or the
+    caption's place moved. Three have ink words, on a pale sky that no camera
+    makes dark enough (`dont-look-down`, `the-road`, `nobody-left`), and
+    chapter 2's `previously` is a darker memory. The spec now reads all six
+    languages: English and Japanese met the moon in `not-the-mountain` where
+    Vietnamese and Spanish passed it.
+15. FIXED here. **`arena-scene.ts` is over its size cap with every branch in.**
+    #1700 moves the court's blocks out and lowers the cap by as much, so the
+    story takes out 23 lines of its own: 30752e94b (chapter 2, the gems) and
+    0216b26f5 (chapter 3, the name plates). It comes to 3,666 of 3,670.
+
+### When 2.0 joins the story
+
+Every comic page is black there (`claude/backgrounds-2-0`, `story.css`), and
+every panel has a thin cream line. Whoever joins the two drops `outline` and
+`outline-offset`, with their comment, from `.sc-panel.is-black` and keeps its
+`background: var(--ink)` (account 1's request, 25 Dec 00:55 UTC on #320).
 
 ### Closing the app in a stage
 
