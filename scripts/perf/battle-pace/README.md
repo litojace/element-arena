@@ -3,8 +3,8 @@
 Replays one seeded fight on a phone's screen (965×434 at 2.81, an Android
 browser) and says what a frame costs, so two builds can be set side by side.
 Give each build its own worktree, `npm ci` and `VISUAL_PORT`, copy in this
-folder with `tests/visual/replayed-fight.ts` and `frame-cost.ts`, and run
-them in turns. What came out of it: docs/network-performance.md, "The same
+folder with `tests/visual/replayed-fight.ts`, `paused-clock.ts` and
+`frame-cost.ts`, and run them in turns. What came out of it: docs/network-performance.md, "The same
 fight on two builds".
 
 | Spec      | What it measures                                                                                                          | Reader            |
