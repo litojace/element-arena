@@ -372,7 +372,7 @@ export function openPlaza(options: PlazaScreenOptions) {
 
   const cv = need<HTMLCanvasElement>("pz-cv"),
     ctx = canvas2d(cv, "the Plaza");
-  const kept = keepPictures(ctx);
+  const kept = keepPictures(ctx, nightLight);
   // What of the HUD covers the canvas, for the name tags under it.
   const hudCovers = watchHudCovers(cv, layer);
   const viewOf = () => ({ cam, Z, NW, NH, covers: hudCovers.rects() });
@@ -5977,6 +5977,8 @@ export function openPlaza(options: PlazaScreenOptions) {
         if (low || a <= 0.005) return;
         if (x + r < vx0 || x - r > vx1 || y + r < vy0 || y - r > vy1) return;
         g.globalAlpha = Math.min(1, a);
+        // (A big glow is its soft disc enlarged: plain smoothing will do.)
+        g.imageSmoothingQuality = r > 60 ? "low" : "high";
         g.drawImage(glowDisc(c), x - r, y - r, r * 2, r * 2);
         g.globalAlpha = 1;
       };
