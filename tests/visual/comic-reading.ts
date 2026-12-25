@@ -63,7 +63,13 @@ export async function openComic(
   {
     musicOff = false,
     before,
-  }: { musicOff?: boolean; before?: () => void } = {},
+    /** Done in the Lobby, right before the comic opens. */
+    inLobby,
+  }: {
+    musicOff?: boolean;
+    before?: () => void;
+    inLobby?: (page: Page) => Promise<unknown>;
+  } = {},
 ) {
   const context = await browser.newContext({
     viewport: { width: size.width, height: size.height },
@@ -79,6 +85,7 @@ export async function openComic(
   if (before) await page.addInitScript(before);
   const errors = await openLobby(page);
   if (size.inset) await setInsets(page, size.inset);
+  await inLobby?.(page);
   await openOver(page, comic);
   return { context, page, errors };
 }
