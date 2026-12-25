@@ -6,6 +6,10 @@ import { WORLD_ART } from "../../../packages/shared/src/world-art";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { FighterRig } from "../../../apps/client/src/animation/rig";
 import { rigAssets } from "../../../apps/client/src/animation/assets";
+import {
+  loadRigTextures,
+  setRigTextureScale,
+} from "../../../apps/client/src/animation/rig-textures";
 import type { AnimationState } from "../../../apps/client/src/animation/controller";
 import { ANGLE } from "./champion-moves";
 
@@ -22,6 +26,12 @@ export interface FilmLook {
   scale: number;
   /** The colour behind it, or "transparent". */
   background: string;
+  /**
+   * Its art drawn as fine as the picture shows it, on the canvas renderer, as
+   * the Lobby's and the Shop's stages do (rig-textures.ts); without it, a
+   * battle's art enlarged.
+   */
+  sharp?: boolean;
   /** A skin it wears, at its last stage unless `stage` says another. */
   skin?: string;
   stage?: 1 | 2 | 3;
@@ -41,7 +51,7 @@ export function rigFilm(
   id: CharacterId,
   dirs: (keyof typeof ANGLE)[],
   steps: FilmStep[],
-  { cell, scale, background, ground, skin, stage = 3 }: FilmLook,
+  { cell, scale, background, ground, sharp, skin, stage = 3 }: FilmLook,
 ) {
   const worn = skin ? { skin, stage } : null;
   const rigs: FighterRig[] = [];
@@ -52,8 +62,9 @@ export function rigFilm(
   const loaded = new Promise<void>((resolve) => (ready = resolve));
   class Film extends Phaser.Scene {
     preload() {
-      for (const a of rigAssets(id, worn))
-        this.load.svg(a.key, a.url, { width: a.width, height: a.height });
+      // A part is drawn at half its art's size times the fighter's scale.
+      if (sharp) setRigTextureScale(this, scale / 2);
+      loadRigTextures(this, rigAssets(id, worn));
     }
     create() {
       if (ground !== undefined)
@@ -70,7 +81,7 @@ export function rigFilm(
     }
   }
   const game = new Phaser.Game({
-    type: Phaser.WEBGL,
+    type: sharp ? Phaser.CANVAS : Phaser.WEBGL,
     width: cell.width * dirs.length,
     height: cell.height,
     ...(background === "transparent"

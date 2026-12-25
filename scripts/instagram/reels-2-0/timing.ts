@@ -17,7 +17,7 @@ export type Cut = {
 };
 
 /** Every shot and then the end card, joined end to start. */
-export function cutsOf(name: string, reel: Reel): Cut[] {
+export function cutsOf(reel: Reel): Cut[] {
   const parts = [
     ...reel.shots,
     { film: END, from: 0, seconds: reel.end.seconds, cut: reel.end.cut },

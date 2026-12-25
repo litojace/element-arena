@@ -12,7 +12,10 @@ export type Scene = {
   seconds: number;
   /** Frames of play before filming (the art loads, the bots close in). */
   warm: number;
+  /** A cue below 0 s falls in the warm-up: a slow skill lands in the picture. */
   cues: [seconds: number, seat: string, slot: number][];
+  /** The hit the shot is about, and when it must land (s). */
+  lands: { ability: string; from: number; to: number };
   /** The world height the picture shows, at the closest and the widest. */
   camera: { closest: number; widest: number };
 };
@@ -34,9 +37,10 @@ export const SCENES: Record<string, Scene> = {
         [800, 380],
       ],
     },
-    seconds: 4,
-    warm: 45,
-    cues: [[0.1, "me", ULT_SLOT]],
-    camera: { closest: 400, widest: 600 },
+    seconds: 3,
+    warm: 75,
+    cues: [[-1, "me", ULT_SLOT]],
+    lands: { ability: "full-moon", from: 0.35, to: 0.8 },
+    camera: { closest: 390, widest: 510 },
   },
 };

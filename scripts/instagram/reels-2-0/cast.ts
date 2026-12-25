@@ -23,16 +23,45 @@ const SERIAL = 100_000;
 const WIDE = (900 * REEL.width) / REEL.height;
 /** Score lost for each world unit the fighters spread past that, a frame. */
 const SPREAD_COST = 0.2;
+/** Score lost when the scene's own hit doesn't land in its time. */
+const MISSED = 10_000;
 
-type Take = { seed: number; score: number; damage: number; spread: number };
+/**
+ * A fighter this close below another holds its name plate over the other's
+ * face (world units, feet to feet), and what a whole shot of that costs.
+ */
+const PLATE = { side: 55, from: 20, to: 85, cost: 150 };
+const platesOnFaces = (now: Spot[]) =>
+  now.some((a) =>
+    now.some(
+      (b) =>
+        Math.abs(a.x - b.x) < PLATE.side &&
+        a.y - b.y > PLATE.from &&
+        a.y - b.y < PLATE.to,
+    ),
+  );
+
+type Take = {
+  seed: number;
+  score: number;
+  damage: number;
+  spread: number;
+  /** Seconds in that the scene's own hit lands; null: not in its time. */
+  lands: number | null;
+  /** Share of the shot with a name plate on a face. */
+  plates: number;
+};
 
 function play(name: string, seed: number, dump?: unknown[], where?: Spot[][]) {
   const scene = SCENES[name];
   const { arena, tick } = buildBattle(scene.battle, seed, SERIAL);
   const frames = Math.round(scene.seconds * FPS);
   let damage = 0,
-    spread = 0;
+    spread = 0,
+    plates = 0,
+    lands: number | null = null;
   for (let f = -scene.warm; f < frames; f++) {
+    const seen = arena.serial;
     const hits = tick(
       scene.cues
         .filter(([s]) => Math.round(s * FPS) === f)
@@ -43,14 +72,26 @@ function play(name: string, seed: number, dump?: unknown[], where?: Spot[][]) {
     where?.push(now);
     if (f < 0) continue;
     for (const d of hits.values()) damage += d;
+    const { ability, from, to } = scene.lands;
+    const s = f / FPS;
+    const landed = arena.events.some(
+      (e: any) => e.id > seen && e.kind === "hit" && e.abilityId === ability,
+    );
+    if (landed && s >= from && s <= to) lands ??= +s.toFixed(2);
+    if (platesOnFaces(now)) plates++;
     const xs = now.filter((s) => s.alive).map((s) => s.x);
     spread += Math.max(0, Math.max(...xs) - Math.min(...xs) - WIDE * 0.7);
   }
   const take: Take = {
     seed,
-    score: damage / scene.seconds - (SPREAD_COST * spread) / frames,
+    score:
+      damage / scene.seconds -
+      (SPREAD_COST * spread + PLATE.cost * plates) / frames -
+      (lands === null ? MISSED : 0),
     damage: Math.round(damage),
     spread: Math.round(spread / frames),
+    lands,
+    plates: +(plates / frames).toFixed(2),
   };
   return take;
 }
@@ -65,6 +106,10 @@ for (const name of only) {
     );
   const takes = Array.from({ length: seeds }, (_, i) => play(name, i + 1));
   takes.sort((a, b) => b.score - a.score);
+  if (takes[0].lands === null)
+    throw new Error(
+      `${name}: ${SCENES[name].lands.ability} never lands in its time in ${seeds} fights`,
+    );
   const snaps: unknown[] = [],
     where: Spot[][] = [];
   const kept = play(name, takes[0].seed, snaps, where);

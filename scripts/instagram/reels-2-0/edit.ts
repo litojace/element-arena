@@ -8,6 +8,7 @@
 import { existsSync } from "node:fs";
 import { levelled } from "../level";
 import { probe, run } from "../reel-page";
+import { mix } from "./mix";
 import { FPS, OUT, REEL } from "./plan";
 import { REELS } from "./reels";
 import { END, cutsOf, framesOf } from "./timing";
@@ -18,7 +19,7 @@ const LINE_FADE = 0.2;
 const name = process.argv[2];
 const reel = REELS[name];
 if (!reel) throw new Error(`edit: no Reel "${name}" in reels.ts`);
-const cuts = cutsOf(name, reel);
+const cuts = cutsOf(reel);
 const total = framesOf(cuts) / FPS;
 
 const inputs: string[] = [];
@@ -63,8 +64,8 @@ reel.lines.forEach(({ on: [first, last] }, k) => {
 });
 chain.push(`[${shown}]format=yuv420p[v]`);
 
-const wav = `${OUT}/sound/${name}.wav`;
-const sound = existsSync(wav);
+const sound = existsSync(`${OUT}/sound/${name}-song.wav`);
+const wav = sound ? mix(name, reel) : "";
 const video = `${OUT}/${name}.mp4`;
 // prettier-ignore
 run("ffmpeg", [

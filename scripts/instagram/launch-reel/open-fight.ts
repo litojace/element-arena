@@ -11,6 +11,9 @@ import { startBattle, steerCamera } from "../../app-store/preview/battles";
 import { middayZone, player } from "../../app-store/scenes";
 import { OUT } from "./plan";
 
+/** World units a floating word keeps from the picture's sides as it starts. */
+const WORD_ROOM = 12;
+
 /**
  * The film's own patches to the served client (battles.ts, PATCHES), for a
  * picture that shows `share` of the page's width, ultimates' names `lift`
@@ -23,6 +26,19 @@ const patchesFor = (
   // Nobody watching the Reel is in the fight: no "YOU" on a plate.
   "player-nameplate.ts": [
     ["const nameText = own ?", "const nameText = false ?", "the YOU line"],
+  ],
+  // A combo's name or a number starts inside the part of the screen shown,
+  // with room for the camera to move while it floats.
+  "battle-text.ts": [
+    [
+      "  if (!metrics) {",
+      `  const seen = scene.cameras.main.worldView;
+  const room = (seen.width * ${share} - label.width) / 2 - ${WORD_ROOM};
+  if (room > 0)
+    label.x = Math.max(seen.centerX - room, Math.min(seen.centerX + room, x));
+  if (!metrics) {`,
+      "a floating word's place",
+    ],
   ],
   // The game keeps an ultimate's name inside the screen; here, inside the
   // part of the screen the Reel shows.

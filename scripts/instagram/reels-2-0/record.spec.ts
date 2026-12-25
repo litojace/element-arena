@@ -20,7 +20,7 @@ import { SCENES, type Scene } from "./scenes";
 
 const stills = Number(process.env.STILLS) || 0;
 /** Room round the fighters in an upright picture, in world units. */
-const ROOM = { side: 80, top: 190, bottom: 170 };
+const ROOM = { side: 70, top: 230, bottom: 150 };
 
 /** The director's camera, framed for the upright picture. */
 async function cameraFor(page: Page, scene: Scene, where: Spot[][]) {

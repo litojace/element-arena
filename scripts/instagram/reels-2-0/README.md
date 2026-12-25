@@ -21,6 +21,7 @@ Reel is the middle of a sideways screen filmed 1920 pixels high.
 | `lineup-picture.py`             | lays them on their elements' colours as one film       |
 | `words.ts`, `draw.ts`           | the lines, bands and end card, and their pictures      |
 | `reels.ts`                      | the Reels as data: shots, lines, song, end card        |
+| `sound.spec.ts`, `mix.ts`       | the song and the few game sounds, on their frames      |
 | `timing.ts`                     | when each shot shows (`reels-2-0-timing.test.ts`)      |
 | `edit.ts`                       | joins it all into `<reel>.mp4`                         |
 
@@ -32,9 +33,10 @@ Reel is the middle of a sideways screen filmed 1920 pixels high.
 ```bash
 export PW_CHROMIUM=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome
 npx tsx scripts/instagram/reels-2-0/cast.ts 60 roster-duel
-SCENES=roster-duel npx playwright test --config scripts/instagram/reels-2-0/playwright.config.ts
+SCENES=roster-duel npx playwright test --config scripts/instagram/reels-2-0/playwright.config.ts record.spec.ts
 npx tsx scripts/instagram/reels-2-0/lineup.ts
 npx tsx scripts/instagram/reels-2-0/draw.ts 1-roster
 python3 scripts/instagram/reels-2-0/lineup-picture.py 12
+REELS=1-roster npx playwright test --config scripts/instagram/reels-2-0/playwright.config.ts sound.spec.ts
 npx tsx scripts/instagram/reels-2-0/edit.ts 1-roster
 ```

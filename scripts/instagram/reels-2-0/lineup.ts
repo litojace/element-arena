@@ -23,7 +23,12 @@ const STEPS: FilmStep[] = [
   { move: "basic", seconds: 0.6, castMs: 220 },
   { move: "victory", seconds: 3 },
 ];
-const LOOK: FilmLook = { cell: CELL, scale: 4.2, background: "transparent" };
+const LOOK: FilmLook = {
+  cell: CELL,
+  scale: 4.2,
+  background: "transparent",
+  sharp: true,
+};
 const AT_ONCE = 4;
 
 const ids = (process.argv[2]?.split(",") ??

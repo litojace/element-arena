@@ -4,11 +4,24 @@
  * edit.ts and sound.spec.ts.
  */
 import { token } from "../../tiktok/tokens";
+import type { ClipName } from "../launch-reel/hits";
 import { EVERY_ELEMENT, type Line } from "./words";
 
-export type Song = "pvp-alt" | "pvp" | "lobby" | "raid";
 export type Reel = {
-  song: Song;
+  /** The song, and how many seconds into it the Reel starts. */
+  song: { track: "pvp-alt" | "pvp" | "lobby"; from: number };
+  /**
+   * The few game sounds over the song, each on frame `at` of its shot (-1:
+   * the end card), its loudest moment against the song's level (dB).
+   */
+  hits: {
+    what: string;
+    shot: number;
+    at: number;
+    sounds: Partial<Record<ClipName, number>>;
+    /** Small enough that the song stays as it is under it. */
+    soft?: true;
+  }[];
   /** Each shot's film (OUT/raw/<film>.mp4), and the part of it that shows. */
   shots: { film: string; from: number; seconds: number; cut?: boolean }[];
   /** The lines, each over the shots `on` (first and last, from 0). */
@@ -23,11 +36,33 @@ export type Reel = {
 
 export const REELS: Record<string, Reel> = {
   "1-roster": {
-    song: "pvp-alt",
+    // 146 beats a minute from its first second (docs/music.md): its second
+    // bar opens as the moon lands, 9 frames in.
+    song: { track: "pvp-alt", from: (4 * 60) / 146 - 9 / 30 },
+    hits: [
+      {
+        what: "Full Moon lands",
+        shot: 0,
+        at: 9,
+        sounds: { "full-moon": 0, slam: -3 },
+      },
+      {
+        what: "the line-up comes in",
+        shot: 1,
+        at: 3,
+        sounds: { whoosh: -5 },
+        soft: true,
+      },
+      {
+        what: "Play free",
+        shot: -1,
+        at: 0,
+        sounds: { bell: 0, knockout: -2 },
+      },
+    ],
     shots: [
-      // From 1.6 s: the moon lands at once, and the combo's name, which the
-      // frame's side cuts, is gone.
-      { film: "roster-duel", from: 1.6, seconds: 2.4 },
+      // From frame 8: until then the combo's name runs off the side.
+      { film: "roster-duel", from: 8 / 30, seconds: 82 / 30 },
       { film: "lineup", from: 0, seconds: 12 },
     ],
     lines: [

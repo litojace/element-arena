@@ -8,8 +8,8 @@ import {
   framesOf,
 } from "../../scripts/instagram/reels-2-0/timing";
 
-describe.each(Object.entries(REELS))("Reel %s", (name, reel) => {
-  const cuts = cutsOf(name, reel);
+describe.each(Object.entries(REELS))("Reel %s", (_, reel) => {
+  const cuts = cutsOf(reel);
 
   it("runs 10 to 18 seconds and ends on its end card", () => {
     const seconds = framesOf(cuts) / FPS;
@@ -24,6 +24,15 @@ describe.each(Object.entries(REELS))("Reel %s", (name, reel) => {
       expect(cut.start + cut.fade).toBe(cuts[i].start + cuts[i].frames);
       expect([0, FADE_FRAMES]).toContain(cut.fade);
     });
+  });
+
+  it("puts each game sound inside its shot", () => {
+    for (const { shot, at, what } of reel.hits) {
+      const cut = cuts.at(shot);
+      expect(cut, what).toBeDefined();
+      expect(at, what).toBeGreaterThanOrEqual(0);
+      expect(at, what).toBeLessThan(cut!.frames);
+    }
   });
 
   it("writes each line over shots it has", () => {
