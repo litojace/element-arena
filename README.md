@@ -82,3 +82,6 @@ In every row: front standing, front steps, side, side steps, back, back steps.
   body when the wing lifts.
 - `9-earlier-costumes-again.png`, `10-mythicals-36-again.png`: the looks of
   `final/`, taken again with the new costumes.
+- `11-tidefin-lotus-lamp.png`, `12-tidefin-lotus-lamp-close.png`: Tidefin's Hồn
+  Việt lamp, every emote, side and back. OLD is claude/costumes-2-0-trial
+  (44bb0d2b), NEW is a local join of it with c33af472, never pushed.
