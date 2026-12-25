@@ -7,7 +7,7 @@
  * A champion that isn't redesigned turns its arms by the pose, as before.
  */
 import type { CharacterId } from "@arena/shared";
-import { UPRIGHT_PROP_ARM } from "../animation/rig";
+import { propArmOf } from "../animation/rig";
 import { PAWS, softly } from "../champion-redesign/plush/limb-motion";
 import { redesignOf, type Redesign } from "../champion-redesign/registry";
 import {
@@ -63,7 +63,7 @@ interface PlazaLimbs {
  *   same raise took them behind its cheeks: here they stay beside them.
  * - Mystowl has no arms, and both its wings are one drawing that only beats:
  *   here each wing is its own piece and moves as that side's arm.
- * - Astrabun's mallet and Tidefin's blade, held high, are behind the head.
+ * - Astrabun's mallet, held high, is behind the head.
  */
 const PLAZA_LIMBS: Partial<Record<CharacterId, PlazaLimbs>> = {
   duskveil: {
@@ -75,7 +75,6 @@ const PLAZA_LIMBS: Partial<Record<CharacterId, PlazaLimbs>> = {
   halcyra: { free: beside(0.4) },
   mystowl: { free: beside(0.3), armReach: { slide: 1.5, length: 1 } },
   astrabun: { held: heldUnder(0.2) },
-  tidefin: { held: heldUnder(0.2) },
 };
 
 /** A champion's 2.0 design as the Plaza moves it, if it is drawn in one. */
@@ -135,9 +134,9 @@ export function rodRaise(id: CharacterId) {
   return redesignOf(id)?.armReach ? ROD_RAISE : 0;
 }
 
-/** The prop paw's range, for a champion that holds one (as rig.ts `propArm`). */
+/** The prop paw's range, for a champion that holds one (rig.ts `propArmOf`). */
 export function plazaProp(id: CharacterId, redesign?: Redesign) {
-  const prop: Redesign["propArm"] = redesign?.propArm ?? UPRIGHT_PROP_ARM[id];
+  const prop: Redesign["propArm"] = propArmOf(id, redesign);
   return (
     prop && {
       front: prop.front,
