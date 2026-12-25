@@ -1,3 +1,4 @@
+import { flamesIn } from "../../../../champion-redesign/plush/cindrake";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { ironHat, ironHatInside, type IronHatFit } from "../../props/iron-hat";
 import type { TailoredLayers, TailorView } from "../../types";
@@ -8,22 +9,26 @@ import type { TailoredLayers, TailorView } from "../../types";
  */
 const HAT: Record<RedesignView, IronHatFit> = {
   down: {
-    crown: { y: 45, left: 72, right: 128, bow: 4.2 },
-    rim: { y: 71, left: 41, right: 159, bow: 7.4 },
+    crown: { y: 49, left: 69, right: 131, bow: 4.2 },
+    rim: { y: 72, left: 41, right: 159, bow: 7.4 },
     star: 0,
   },
   left: {
-    crown: { y: 44.6, left: 73, right: 126, bow: 4 },
-    rim: { y: 71, left: 42, right: 153, bow: 6.4 },
+    crown: { y: 48.6, left: 70, right: 129, bow: 4 },
+    rim: { y: 72, left: 42, right: 153, bow: 6.4 },
     star: -0.5,
   },
   up: {
-    crown: { y: 45, left: 72, right: 128, bow: 4.2 },
-    rim: { y: 71, left: 41, right: 159, bow: 7.4 },
+    crown: { y: 49, left: 69, right: 131, bow: 4.2 },
+    rim: { y: 72, left: 41, right: 159, bow: 7.4 },
   },
 };
+/** Its body here is bronze, and mixing its fire from that turned it to mud. */
+const FIRE = flamesIn("#ffc93c", "#f4661b");
 export const headwear = ({ dir }: TailorView): TailoredLayers => ({
   // Only from the front does the flame lie over the head, and so over this.
   ...(dir === "down" && { head: { over: (k) => ironHatInside(k, HAT[dir]) } }),
+  flame: { over: FIRE.crest(dir) },
+  tail: { over: FIRE.wick },
   hat: { over: (k) => ironHat(k, HAT[dir]) },
 });

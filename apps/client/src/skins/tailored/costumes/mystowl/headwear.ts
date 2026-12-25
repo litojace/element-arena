@@ -1,23 +1,29 @@
 import type { Pt } from "../../../../champion-redesign/kit";
-import { HEADS } from "../../../../champion-redesign/plush/base";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import {
   palmHat,
-  palmHatShade,
-  silkTassel,
+  palmHatRim,
+  palmHatUnder,
   type PalmHatFit,
 } from "../../props/palm-hat";
+import { silkTassel } from "../../props/silk-tassel";
 import type { TailoredLayers, TailorView } from "../../types";
-import { headscarf, SCARF, scarfShade } from "./headscarf";
+import { headscarf, scarfShade } from "./headscarf";
 
 /**
- * A Quan Họ singer's head: the palm hat level on the crown over the black
- * headscarf, its silk tassels at both cheeks.
+ * A Quan Họ singer's head: the palm hat tipped back over the black headscarf,
+ * the head up inside it, its silk tassels at both cheeks.
  */
 const HAT: Record<RedesignView, PalmHatFit> = {
-  down: { at: [100, 48.4], across: 57, tilt: 9.6, rim: 8.4 },
-  left: { at: [98, 48.4], across: 53, tilt: 9, rim: 8.4 },
-  up: { at: [100, 48.4], across: 57, tilt: 9.6, rim: 8.4 },
+  down: { at: [100, 63], across: 57, tilt: 8.6, rim: 12 },
+  left: { at: [97, 62.4], across: 52, tilt: 6.4, rim: 12, lean: 9 },
+  up: { at: [100, 50], across: 58, tilt: 14, rim: 11 },
+};
+/** Its plumes stand up behind the hat; what would come out under it is folded. */
+const PLUMES_OVER: Record<RedesignView, string> = {
+  down: "M-40 -60H240V54H-40Z",
+  left: "M-40 -60H240V51H148L126 58H-40Z",
+  up: "M-40 -60H240V50H-40Z",
 };
 /** Each tassel: where its cords leave the rim, and its knot. */
 const TASSELS: Record<RedesignView, readonly (readonly [Pt, Pt])[]> = {
@@ -33,7 +39,7 @@ const TASSELS: Record<RedesignView, readonly (readonly [Pt, Pt])[]> = {
   ],
   left: [
     [
-      [112, 66],
+      [110, 58],
       [113, 98],
     ],
   ],
@@ -48,22 +54,23 @@ const TASSELS: Record<RedesignView, readonly (readonly [Pt, Pt])[]> = {
     ],
   ],
 };
-export const headwear = ({ dir }: TailorView): TailoredLayers => ({
-  head: {
-    over: (k) =>
-      (dir === "up" ? "" : scarfShade(k, dir, "#1d3b2a")) +
-      headscarf(k, dir) +
-      palmHatShade(
-        k,
-        HAT[dir],
-        SCARF.deep,
-        HEADS[dir === "left" ? "round" : "front"],
-      ),
-  },
-  flame: {
-    over: (k) =>
-      TASSELS[dir]
-        .map(([from, to], i) => silkTassel(k, `t${i}`, from, to))
-        .join("") + palmHat(k, HAT[dir]),
-  },
-});
+export const headwear = ({ dir }: TailorView): TailoredLayers => {
+  const hat = HAT[dir],
+    behind = dir === "up";
+  return {
+    earFar: {
+      keep: PLUMES_OVER[dir],
+      ...(!behind && { over: (k) => palmHatUnder(k, hat) }),
+    },
+    head: {
+      over: (k) =>
+        (behind ? "" : scarfShade(k, dir, "#1d3b2a")) + headscarf(k, dir),
+    },
+    flame: {
+      over: (k) =>
+        TASSELS[dir]
+          .map(([from, to], i) => silkTassel(k, `t${i}`, from, to))
+          .join("") + (behind ? palmHat(k, hat) : palmHatRim(k, hat)),
+    },
+  };
+};
