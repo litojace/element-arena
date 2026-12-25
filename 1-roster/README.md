@@ -7,11 +7,13 @@
 - 10.2 to 12.6 s: a real free-for-all, four bots: Shadopus, Coilemur, Wombolder, Auralynx. "Bring friends. Fight them."
 - 12.6 to 14.8 s: "Play free", App Store or browser.
 
-Names, health bars, damage numbers and combo words are switched off in the fights, so only the art shows; the Full Moon name stays, clear of both faces (it crosses the tortoise's feet for about 0.1 s as it fades).
+Names, health bars, numbers, combo words, the rings round the feet, combo targets and status dots are switched off in the fights, so only the art shows; the Full Moon name stays, clear of both faces (it crosses the tortoise's feet for about 0.1 s as it fades).
 
 `cover.jpg` is the approved set's still, unchanged. `cover-b.jpg` is a frame of this Reel, for people who never saw the old look.
 `strip-1.jpg` to `strip-3.jpg`: a frame every 0.1 s.
 
-**To know:** while one element slides to the next (about 0.25 s), the fixed line passes over some faces. Fighters flash white when hit: that is the game's own.
+**Shadows,** checked at 4x: one soft shadow under each. In the fights it is the game's own; in the line-up it has the game's size, plane and fade for a front view, and narrows and pales as a champion jumps (more than in a fight, where a jump hardly changes it).
+
+**To know:** the end of the bunny's big hammer handle lies over its belly with no paw on it, seen from the front: the game's own drawing. while one element slides to the next (about 0.25 s), the fixed line passes over some faces. Fighters flash white when hit: that is the game's own.
 
 **Sound:** -14.0 LUFS, peak -1.8 dB, 2 s fade. Game sounds over the song, each within 0.04 s of its frame: the moon, the line-up coming in, Kraken Grasp closing, "Play free". The Electromagnet in the last fight has no sound of its own. Two very short quiet spots (2.5 s, 4.5 s) are the song's own. Measured only: nobody has listened to it.
