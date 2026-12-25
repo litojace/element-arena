@@ -43,9 +43,29 @@ They are reward-only rows (`journey.ts` `STORY_ITEMS`, `rewardItem`): in
 `20261221120000_story_items.sql` and `20261225180000_knockout_finishes.sql`), so the Shop never lists them and only
 `arena_story_pay` hands them out. The title is a row in `arena_titles`
 (tier rare, source "story" in `title-tier.ts`). The frame's art is drawn by
-`scripts/story-frame-art.mjs` through `scripts/frame-art.mjs`; the
+`scripts/story-frames/stonewool.mjs` through `scripts/frame-art.mjs`; the
 entrance is `trails-end-entrance`, drawn in `skins/signature/trails-end.ts`
 (solid, inked wool, never soft smoke; docs/signature-effects.md).
+
+Chapters 2 to 7 each give a frame (12 stars, Epic) and a title (Keeper,
+Rare); only chapter 1 gives an entrance. They wait in the data and the
+database (`STORY_FRAMES` in `journey.ts`, `KEEPER_TITLES` in
+`story/keeper-titles.ts`, migration
+`20261224220000_story_chapter_prizes.sql`), and nothing pays them until a
+chapter's own file names them:
+
+| Chapter | Frame              | What it is                                                                  | Title             |
+| ------- | ------------------ | --------------------------------------------------------------------------- | ----------------- |
+| 2       | Pearlwater frame   | The dock's tea house: striped awning, mint boards, a rowboat on the roof    | Tidelotl's Bestie |
+| 3       | Inkwell frame      | Black lacquer and gold, a crescent tail, a copy peeking over, a lit lantern | Inkpurr's Bestie  |
+| 4       | Dozy Heights frame | Dusk cloud, eight nightcap stars, a gilded crescent asleep on top           | Snoozaku's Bestie |
+| 5       | Promenade frame    | Marble edged in gold, bulbs, Prismell out for a stroll in sunglasses        | Prismell's Bestie |
+| 6       | Candlewax frame    | Black basalt split by embers, wax hanging past the rim, a leaning flame     | Lumiwick's Bestie |
+| 7       | Coilworks frame    | A loop of tram track, the red tram on it, a blue lamp and a yellow one      | The Twins' Bestie |
+
+A new chapter's frame is one file in `scripts/story-frames/` and one entry
+in its `index.mjs`, then
+`node scripts/frame-art.mjs && npx prettier --write apps/client/src/collection-frames.css`.
 
 The entrance was planned as Epic and ships Legendary, the game's first
 Legendary entrance: it is the prize for every star of the chapter, the

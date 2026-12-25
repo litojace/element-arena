@@ -343,6 +343,14 @@
 .fit-room .fit-deal[data-slot="frame"] .fit-deal-art > .raid-cosmetic-preview {
   width: min(52cqw, 58cqh);
 }
+/* The slot's own square is the smallest (26 px on a phone): the most a
+   frame can fill with its crest and tassel whole (frame-reach.spec.ts). */
+.fit-room
+  .fit-slot[data-fit-slot="frame"]
+  .fit-slot-art
+  > .raid-cosmetic-preview {
+  width: min(57cqw, 57cqh);
+}
 
 /* ------------------------------------------------------- the catalogue */
 .fit-head .ui-seg {

@@ -25,7 +25,11 @@ import {
   JOURNEY_ITEM_BY_ID,
   KEEPER_KNOCKOUT,
   STORY_ENTRANCE,
+  STORY_FRAMES,
+  STORY_ITEMS,
 } from "../../packages/shared/src/journey";
+import { RAID_BOSSES } from "../../packages/shared/src/raid-roster";
+import { KEEPER_TITLES } from "../../packages/shared/src/story/keeper-titles";
 import { STICKER_PACKS, stickerPack } from "../../packages/shared/src/stickers";
 import { titleKnown } from "../../packages/shared/src/title-tier";
 
@@ -386,6 +390,8 @@ it("pays each star chest once, when the chapter's stars reach it", async () => {
   const prizes = c1.chests.flatMap((c) => c.reward.items ?? []);
   expect(prizes.length).toBe(4);
   for (const { id } of prizes) expect(owned).toContain(id);
+  for (const [chapter, { id }] of Object.entries(STORY_FRAMES))
+    if (chapter !== "c1") expect(owned).not.toContain(id);
   // Its finish can be worn, in its own slot only; the next Keeper's can't.
   await as(bo);
   const equip = (slot: string, item: string | null) =>
@@ -420,7 +426,12 @@ it("has a reward-only row for every story prize, never sold", async () => {
   await db.exec("reset role");
   const things = storyPrizes();
   expect(things.items.length).toBeGreaterThan(0);
-  for (const id of things.items) {
+  // A later chapter's frame and title have their rows before it opens: a
+  // missing one would stop its chest from paying.
+  for (const id of new Set([
+    ...things.items,
+    ...STORY_ITEMS.map((i) => i.id),
+  ])) {
     // A sticker pack is worn in no slot; any other prize is a reward item.
     const slot = stickerPack(id) ? null : JOURNEY_ITEM_BY_ID[id]?.slot;
     expect(slot, `${id} is not a reward item (journey.ts)`).toBeDefined();
@@ -437,7 +448,19 @@ it("has a reward-only row for every story prize, never sold", async () => {
     ).rows;
     expect(rows, id).toEqual([{ kind: "look", slot, active: false, price: 0 }]);
   }
-  for (const name of things.titles) {
+  const keepers = Object.values(KEEPER_TITLES);
+  for (const { title, keeper } of keepers)
+    expect(
+      await one<string>(
+        "select color as v from public.arena_titles where name=$1",
+        [title],
+      ),
+      `${title} is not in its Keeper's color`,
+    ).toBe(RAID_BOSSES[keeper].color);
+  for (const name of new Set([
+    ...things.titles,
+    ...keepers.map((k) => k.title),
+  ])) {
     expect(titleKnown(name), `${name} has no tier (title-tier.ts)`).toBe(true);
     expect(
       await one<boolean>(
