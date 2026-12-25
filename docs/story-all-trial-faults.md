@@ -41,14 +41,16 @@ branch is named (that branch is PR #1675).
     `account-wiring.ts`.
 13. FIXED (161d3eda5). **A trail could open on black under its stops**: 5 of 21
     openings here on a busy machine, 0 of 21 after. `trail-view.ts`.
-14. FIXED here, not handed out yet (the owner looks first). **Captions had
-    three styles and some lay on a moon, an idol, a hat.** The owner settled
-    it on 25 Dec: cream with an ink edge, in the middle of the top, always,
-    and the panel makes room. One place now styles them (`story.css`),
-    bubbles and names stay out of their row (`bubbles/panel-map.ts`), and
-    `story-captions.spec.ts` fails on anything in their band. 993d8ac7e and
-    what follows it replace every earlier caption commit named here before
-    (a01121ce3 to 8298a6333, and `claude/story-caption-kit` b412165ab).
+14. FIXED; approved by the owner on 25 Dec (chapter 5's photo keeps its ink
+    words on its margin, the one exception). **Captions had three styles and
+    some lay on a moon, an idol, a hat.** Now cream with an ink edge, in the
+    middle of the top, and the panel makes room. The style, the bubbles' rule
+    and the test: `claude/story-caption-kit`, from main; every chapter merges
+    that first. Then each chapter's own pages, one commit each on its branch's
+    head: `claude/story-captions-ch2` (fdc519c7b), `-ch3` (df5f72209), `-ch4`
+    (bc74b1e96), `-finale` (63635f309, and 2aa6cb7b9 for the Octave's test).
+    Chapters 5 and 7: account 1 has the values. Chapters 1 and 6 need none.
+    Earlier caption commits named here before are replaced.
     `Backdrop.darkSky` does nothing any more: it goes once every chapter is
     in.
 15. FIXED here. **`arena-scene.ts` is over its size cap with every branch in.**
