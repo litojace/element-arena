@@ -26,6 +26,15 @@ export interface ShownLight {
 }
 const LIGHT = /^cast-light-(\w+)-([0-9a-f]+)$/;
 
+/** What a Phaser object answers through its class: a copy of it lacks these. */
+const ACCESSORS = new Set<PropertyKey>([
+  "rotation",
+  "scaleX",
+  "scaleY",
+  "alpha",
+  "depth",
+  "visible",
+]);
 /** Just enough of a Phaser object for a rig to pose it or draw with it. */
 function fakeObject(calls?: Drawn[]) {
   const own: Record<string, unknown> = {
@@ -42,6 +51,7 @@ function fakeObject(calls?: Drawn[]) {
     frame: { source: { resolution: 1 } },
   };
   const object: any = new Proxy(own, {
+    ownKeys: () => Reflect.ownKeys(own).filter((key) => !ACCESSORS.has(key)),
     set: (_, name: string, value) => {
       own[name] = value;
       return true;

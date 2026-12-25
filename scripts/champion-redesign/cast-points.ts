@@ -98,6 +98,16 @@ const measure = (cast: "polished" | null, id: CharacterId) =>
     return { ends, picture: await marked(page, id, ends) };
   });
 
+/** Today's Tidefin has its blade on its arm: that end is the blade's. */
+const withBlade = (today: Measured, next: Measured) =>
+  Object.fromEntries(
+    VIEWS.map((view) => [
+      view,
+      today[view].map(({ armR, ...ends }, i) =>
+        next[view][i]?.blade ? { ...ends, blade: armR } : { armR, ...ends },
+      ),
+    ]),
+  ) as Measured;
 const apart = (a?: Point, b?: Point) =>
   a && b ? Math.round(Math.hypot(a[0] - b[0], a[1] - b[1])) : null;
 const at = (p?: Point) =>
@@ -106,6 +116,7 @@ const NAMES = {
   armR: "right arm",
   armL: "left arm",
   tail: "tail",
+  blade: "blade's tip",
 } as const;
 const VIEW_NAMES = {
   down: "front",
@@ -122,13 +133,14 @@ await withHarness(async () => {
   for (const id of ids) {
     const before = await measure(null, id),
       after = await measure("polished", id);
-    const [today, next] = [before.ends, after.ends];
+    const next = after.ends,
+      today = withBlade(before.ends, next);
     pictures.push(
       `<section><h2>${CHARACTERS[id].name}</h2><div class="row">${before.picture}</div><div class="row">${after.picture}</div></section>`,
     );
     numbers[id] = { today, new: next };
     for (const view of VIEWS)
-      for (const limb of ["armR", "armL", "tail"] as const) {
+      for (const limb of ["armR", "armL", "tail", "blade"] as const) {
         const pairs = MOVES.map(
           (_, i) => [today[view][i][limb], next[view][i][limb]] as const,
         );
@@ -147,6 +159,6 @@ writeFileSync(
 );
 await saveSheet(
   `${out}/cast-points.png`,
-  `<h1>Where the hands and the tail end as a move strikes</h1><p>Each champion: today above, 2.0 below. Front: basic, skill 1. Facing left: basic, skill 1. Back: basic. Red: right arm. Blue: left arm. Green: tail.</p><div class="grid">${pictures.join("")}</div>`,
-  `.grid{display:grid;grid-template-columns:repeat(2,max-content);gap:12px 36px}.row{display:flex;gap:4px;margin:0 0 4px}figure{position:relative;width:${CELL}px;height:${CELL * 1.25}px}img{display:block;width:100%}i{position:absolute;width:10px;height:10px;margin:-7px;border:2px solid #fff;border-radius:50%;box-sizing:content-box}.armR{background:#e02020}.armL{background:#2050e0}.tail{background:#109030}`,
+  `<h1>Where the hands and the tail end as a move strikes</h1><p>Each champion: today above, 2.0 below. Front: basic, skill 1. Facing left: basic, skill 1. Back: basic. Red: right arm. Blue: left arm. Green: tail. Gold: a drawn blade's tip.</p><div class="grid">${pictures.join("")}</div>`,
+  `.grid{display:grid;grid-template-columns:repeat(2,max-content);gap:12px 36px}.row{display:flex;gap:4px;margin:0 0 4px}figure{position:relative;width:${CELL}px;height:${CELL * 1.25}px}img{display:block;width:100%}i{position:absolute;width:10px;height:10px;margin:-7px;border:2px solid #fff;border-radius:50%;box-sizing:content-box}.armR{background:#e02020}.armL{background:#2050e0}.tail{background:#109030}.blade{background:#e8b020}`,
 );

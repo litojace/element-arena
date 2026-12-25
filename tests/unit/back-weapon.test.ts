@@ -13,6 +13,7 @@ import {
 import { lotusSpot } from "../../apps/client/src/skins/legend-details";
 import { shapesOf } from "../../apps/client/src/skins/svg-points";
 import { drawClassic } from "./classic-cast";
+import { LANDMARKS } from "../../apps/client/src/fx-bits/landmarks";
 import { fakeRig } from "./fake-rig";
 
 vi.mock("phaser", () => ({ default: {} }));
@@ -173,4 +174,27 @@ describe("a strike with it", () => {
     expect(furthest).toBeGreaterThan(8);
     expect(back).toBeLessThan(2);
   });
+
+  // Its place came out as no number at all on a real Phaser picture, whose
+  // scale a copy doesn't have: the drops left from beside the blade (25 Dec).
+  it.each([
+    ["left", Math.PI, -1],
+    ["right", 0, 1],
+  ])(
+    "facing %s, its drops leave the tip, out past its paw",
+    (_, angle, way) => {
+      const { rig, part, frame, start } = fakeRig("tidefin");
+      const tip = () => rig.partPoint(...LANDMARKS.tidefin.blade)!,
+        shoulder = part(/-armR$/);
+      frame(50_000, { angle });
+      start("basic", 50_016);
+      // From the first frame, when the blade is still on its way.
+      for (const now of [50_016, 50_032, 50_116]) {
+        frame(now, { angle });
+        const ahead = (tip().x - 200 - shoulder.x) * way;
+        // Its arm is about 15 long, and in the first frame still on its way up.
+        expect(ahead, `${now}`).toBeGreaterThan(now === 50_016 ? 20 : 30);
+      }
+    },
+  );
 });

@@ -97,8 +97,10 @@ export function carriedWeapon(
   const [wx, wy] = reach(worn.rotation),
     [x, y] = reach(rotation);
   return {
-    ...worn,
     rotation,
+    // By name: a Phaser picture's scale isn't in a copy of it.
+    scaleX: worn.scaleX,
+    scaleY: worn.scaleY,
     x: between(worn.x + wx, paw.x, level) - x,
     y: between(worn.y + wy, paw.y, level) - y,
   };
