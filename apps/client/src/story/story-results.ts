@@ -35,7 +35,7 @@ import { hasMapOrigin, returnToStoryMap } from "./world/map-return";
 import { setOverlayMarks, setOverlayMarkup } from "../overlay";
 import { reducedMotion } from "../reduced-motion";
 import { confettiMarkup, syncRewardMotion } from "../result-rewards";
-import { teamOf } from "../room/teams";
+import { seatTeam } from "../room/pick-room-data";
 import { titleColorOf } from "../title-colors";
 import { titleTag } from "../title-tag";
 import { esc, price, shardPrice, tag } from "../ui/components";
@@ -141,7 +141,7 @@ export function heldStars(
 /** Whether you won: your side's, your own, or the raid's result. */
 export function storyWon(state: Snapshot, me: Fighter) {
   if (state.raid) return state.raid.result === "victory";
-  if (state.mode === "teams") return state.winnerTeam === teamOf(me);
+  if (state.mode === "teams") return state.winnerTeam === seatTeam(state, me);
   return state.winner === me.id;
 }
 

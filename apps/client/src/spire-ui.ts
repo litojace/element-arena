@@ -7,9 +7,7 @@ import { CHARACTERS, type Fighter, type Snapshot } from "@arena/shared";
 import { readyButton } from "./briefing-ready";
 import { isRaider } from "../../../packages/shared/src/raid";
 import {
-  SPIRE_BLESSING_IDS,
   SPIRE_FLOORS,
-  SPIRE_ZONES,
   spireCatchUpPicks,
   spireEliteFloor,
   spireStartCheckpoint,
@@ -19,8 +17,8 @@ import {
   SPIRE_BUILT_TOP,
 } from "../../../packages/shared/src/spire";
 import { t } from "./i18n";
+import { ascendantOf, floorName, held, nextClimb, zoneOf } from "./spire-climb";
 import {
-  spireAscendantName,
   spireBlessingLine,
   spireBlessingName,
   spireBlessingTag,
@@ -28,7 +26,6 @@ import {
   spireBossReads,
   spireEliteName,
   spireFinishTip,
-  spireFloorName,
   spireGuideTitle,
   spireMechanicBorrowed,
   spireMechanicHint,
@@ -57,26 +54,12 @@ const clock = (s: number) =>
     .toString()
     .padStart(2, "0")}`;
 
-/** The floor's zone (its Ascendant, what it brings, how it reads you). */
-const zoneOf = (f: SpireFloor) => SPIRE_ZONES[f.zone] ?? SPIRE_ZONES[1];
-/** The zone's Ascendant boss for a boss floor. */
-const ascendantOf = (f: SpireFloor) => spireAscendantName(zoneOf(f));
-/** A floor's name in the player's language. */
-const floorName = (f: SpireFloor | undefined) =>
-  f ? spireFloorName(f, zoneOf(f)) : "";
 /** Who is climbing: "Solo" or "3 climbers". */
 const who = (size: number) =>
   size === 1 ? t("spire.solo") : t("spire.climbers", { n: size });
 /** What the Ascendant brings that its raid didn't (the boss floor's briefing). */
 const ascendantNew = (f: SpireFloor) => zoneOf(f).ascendantMoves;
 
-/**
- * Where this party's next climb starts (the server's count, past the elite
- * once everyone has beaten it); an older server's zone start otherwise.
- */
-const nextClimb = (s: NonNullable<NonNullable<Snapshot["raid"]>["spire"]>) =>
-  s.checkpoint ??
-  spireStartCheckpoint(Math.max(s.startFloor, s.best + 1), s.ceiling);
 /** The briefing's line on the checkpoint after the zone's elite. */
 function eliteCheckpointLine(
   s: NonNullable<NonNullable<Snapshot["raid"]>["spire"]>,
@@ -161,19 +144,6 @@ export function spireBlessingCard(
     { name, text },
   );
   return `<button data-raid-rite="${id}" class="secondary spire-blessing-card${o.picked ? " is-picked" : ""}"${off ? " disabled" : ""} aria-pressed="${!!o.picked}" title="${escape(text)}" aria-label="${escape(label)}"><span class="raid-rite-icon spire-blessing-badge">${spireBlessingIcon(id)}</span><span class="raid-rite-copy"><b>${escape(name)} ${stack}</b><small>${escape(text)}</small><small class="spire-blessing-tag">${escape(spireBlessingTag(id))}</small></span>${o.picked ? '<span class="raid-rite-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>' : ""}</button>`;
-}
-/** The blessings a raider holds, as a short list. */
-function held(state: Snapshot, id: string) {
-  const mine = state.raid?.spire?.blessings[id] ?? {};
-  const list = SPIRE_BLESSING_IDS.filter((b) => (mine[b] ?? 0) > 0);
-  return list.length
-    ? list
-        .map(
-          (b) =>
-            `${spireBlessingName(b)}${(mine[b] ?? 0) > 1 ? ` ×${mine[b]}` : ""}`,
-        )
-        .join(" · ")
-    : t("spire.pick.none");
 }
 /** The cards offered this intermission (remembered after a pick). */
 let offered: {
