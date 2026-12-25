@@ -10,6 +10,9 @@ import { mixColour } from "../animation/colour-cycle";
 import { drawLegendProp } from "./legend-props";
 import { tailoredFor } from "./tailored/preview";
 import { faceBox, faceGuard, HEAD_RADIUS } from "./face-guard";
+import { commandFlagsMotif } from "./ultimate-motifs/command-flags";
+import { goldenBambooMotif } from "./ultimate-motifs/golden-bamboo";
+import { palmHatMotif } from "./ultimate-motifs/palm-hat";
 
 /**
  * Signature effects for the Legendary skins: each Nova Vanguard suit and
@@ -839,14 +842,7 @@ const viet: Record<CharacterId, Signature> = {
     c: 0xe6c84a,
     h: 0xff8a3a,
     burst: "spark",
-    draw: (f) => {
-      // A stalk of golden bamboo rises behind, a fire at its top.
-      const x = f.x - 22 * f.s,
-        top = f.headY - 18 * f.s * f.boost;
-      f.under.lineStyle(5 * f.s, f.c, 1).lineBetween(x, f.ground, x, top);
-      for (let i = 1; i < 4; i++) f.under.lineStyle(1.4 * f.s, 0xa8902a, 1).lineBetween(x - 3 * f.s, f.ground - (i * (f.ground - top)) / 4, x + 3 * f.s, f.ground - (i * (f.ground - top)) / 4);
-      f.under.fillStyle(f.h, 0.9).fillEllipse(x, top - 4 * f.s, 7 * f.s, (11 + 2 * Math.sin(f.t / 90)) * f.s);
-    },
+    draw: goldenBambooMotif,
   },
   tidefin: {
     name: "Floating lotus lamps",
@@ -896,16 +892,7 @@ const viet: Record<CharacterId, Signature> = {
     c: 0xe8c88a,
     h: 0xffd84a,
     burst: "confetti",
-    draw: (f) => {
-      // A great nón quai thao spins above, its tassels flying out.
-      const y = f.headY - 12 * f.s;
-      const r = 26 * f.s * f.boost;
-      f.under.fillStyle(f.c, 0.95).fillEllipse(f.headX, y, r * 2, r * 0.5);
-      for (let i = 0; i < (f.full ? 10 : 6); i++) {
-        const a = f.t / 300 + (i / (f.full ? 10 : 6)) * TAU;
-        f.under.lineStyle(1.2 * f.s, f.h, 0.9).lineBetween(f.headX + Math.cos(a) * r, y + Math.sin(a) * r * 0.25, f.headX + Math.cos(a) * r * 1.2, y + Math.sin(a) * r * 0.3 + 6 * f.s);
-      }
-    },
+    draw: palmHatMotif,
   },
   terradon: {
     name: "The returned sword",
@@ -1041,20 +1028,7 @@ const viet: Record<CharacterId, Signature> = {
     c: 0xe8322a,
     h: 0xf2c14e,
     burst: "confetti",
-    draw: (f) => {
-      // The general's four flags fan out wide behind, gold-edged.
-      const colors = [0x3fa04f, 0xffd84a, 0x2f6fb8, f.c];
-      for (let i = 0; i < 4; i++) {
-        const a = -Math.PI / 2 + (i - 1.5) * 0.45 + Math.sin(f.t / 500) * 0.05;
-        const len = 38 * f.s * f.boost;
-        const bx = f.x,
-          by = f.body;
-        const fx = bx + Math.cos(a) * len,
-          fy = by + Math.sin(a) * len;
-        f.under.lineStyle(1.2 * f.s, 0x5a3a22, 1).lineBetween(bx, by, fx, fy);
-        f.under.fillStyle(colors[i], 1).fillTriangle(fx, fy, fx + Math.cos(a + 2.2) * 12 * f.s, fy + Math.sin(a + 2.2) * 12 * f.s, fx + Math.cos(a + Math.PI) * 14 * f.s, fy + Math.sin(a + Math.PI) * 14 * f.s);
-      }
-    },
+    draw: commandFlagsMotif,
   },
   pangrove: {
     name: "Lotus pond",
