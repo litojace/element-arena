@@ -54,3 +54,15 @@ With main merged in (claude/plaza-2-0 at b74ac6af, main dc355259b):
   aura and both rings on; below it, the halo and candy auras enlarged. The
   outer (boba) ring pulses, and is near its faintest in the halo picture. Aura
   and drink are set by the script.
+
+`final-arms/`: Tidefin's free paws on claude/game-2-0 (add1887e3 plus the change), from the Plaza's own rig.
+
+- `tidefin-before.png`, `tidefin-after.png`: front and side, each standing then
+  three steps of the walk; back, then a wave; then cheer and clap.
+- `tidefin-astrabun-dash-and-rod.png`: in the Plaza, dashing down, left and up,
+  then fishing. (Astrabun's first trail shows Voltkit: the script's champion
+  swap, not the game.) `rod-in-the-paw.png`: the rod, enlarged.
+- `others-1..3.png`: the other 17: front, walk, side, side walk, back, wave,
+  cheer, clap, rod.
+- `tidefin-costumes.png`: all 28 costumes at stage 3, three moments of the cheer
+  and the back; `tidefin-costumes-close.png`: four of them, cheer and wave.
