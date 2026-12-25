@@ -9,7 +9,9 @@ const WORDS = "MERRY CHRISTMAS";
 const MARK_WORDS = ["TUSSLE", "TAILS"] as const;
 const S = 2;
 /** The words' line. */
-const LINE_Y = 402;
+const LINE_Y = 374;
+/** The wordmark under it, clear of the star (its top is at 492). */
+const MARK_Y = 394;
 
 export async function loadFonts() {
   const faces = [
@@ -19,6 +21,24 @@ export async function loadFonts() {
     }),
   ];
   for (const f of faces) document.fonts.add(await f.load());
+  mustDraw("Anton", [WORDS, ...MARK_WORDS, "Z"].join(""));
+}
+/**
+ * No font fallback, for words on a canvas (tests/visual/font-fallback.ts
+ * reads only the page's own text): a letter the font lacks takes the width
+ * of whichever font stands behind it, so its two widths differ.
+ */
+function mustDraw(family: string, text: string) {
+  const g = canvas(8, 8).g;
+  const wide = (letter: string, behind: string) => {
+    g.font = `400 200px ${family}, ${behind}`;
+    return g.measureText(letter).width;
+  };
+  const lost = [...new Set(text)].filter(
+    (letter) => wide(letter, "monospace") !== wide(letter, "serif"),
+  );
+  if (lost.length)
+    throw new Error(`${family} does not draw: ${lost.join(" ")}`);
 }
 
 function paintWords() {
@@ -100,10 +120,10 @@ export async function makeTitles() {
       g.globalAlpha = a;
       g.drawImage(words, 0, LINE_Y - 186 - 14 * (1 - a), W, 260);
     }
-    const b = ease(t, MARK, MARK + 0.5);
+    const b = ease(t, MARK, MARK + 0.4);
     if (b) {
       g.globalAlpha = b;
-      g.drawImage(mark.c, (W - mark.w) / 2, 424, mark.w, mark.h);
+      g.drawImage(mark.c, (W - mark.w) / 2, MARK_Y, mark.w, mark.h);
     }
     g.globalAlpha = 1;
   };

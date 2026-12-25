@@ -4,7 +4,7 @@
  * and armR − from the front, y is up when negative, in rig units (a
  * hundredth of the friend's `size`).
  */
-import type { CharacterId } from "../../../packages/shared/src/characters";
+import type { CharacterId } from "../../../packages/shared/src/index";
 import type { Mood } from "../../../apps/client/src/creature-design";
 import {
   emoteMoveFor,
@@ -161,10 +161,10 @@ export function astrabun(t: number): Actor {
   p.ears =
     0.05 * Math.sin(t * 9) * bump(t, 0.15, 0.95) +
     0.1 * Math.sin((t - pop) * 13) * bump(t, pop, pop + 1.1);
-  p.y = lerp(37, 0, out) - 15 * arc(t, pop + 0.02, pop + 0.62);
+  p.y = lerp(37, -9, out) - 15 * arc(t, pop + 0.02, pop + 0.62);
   hop(p, t, [2.5, 3.0, STAR + 0.06], 7, 0.38);
   const up = ease(t, pop, pop + 0.2) * (1 - ease(t, 3.6, 4));
-  p.armL = 2.3 * up;
+  p.armL = 1.95 * up;
   p.armR = -0.4 * up;
   p.head = 0.05 * Math.sin(t * 3.1) * ease(t, 2.4, 2.8);
   breathe(p, t, 2);
@@ -180,13 +180,16 @@ export function astrabun(t: number): Actor {
   };
 }
 
-/** Where Wombolder walks and the ball rolls. */
+/** Where Wombolder walks and the ball rolls: it stops short of Pyranda, whose
+ *  wave needs the room. */
+export const BALL_FROM = 524;
 const pushed = (t: number) => 15 * ease(t, -0.6, 1.25);
-const wombolderX = (t: number) => 392 + pushed(t) + 33 * ease(t, 4, 6.4);
+const wombolderX = (t: number) =>
+  BALL_FROM - 144 + pushed(t) + 20 * ease(t, 4, 6.4);
 export const BALL_R = 73;
 export const BALL_FOOT = 1592;
 export const ballX = (t: number) =>
-  536 + pushed(t) + 35 * (1 - (1 - ease(t, 1.1, 3.4)) ** 1.4);
+  BALL_FROM + pushed(t) + 22 * (1 - (1 - ease(t, 1.1, 3.4)) ** 1.4);
 export function wombolder(t: number): Actor {
   const p = filmPose();
   const push =
@@ -252,6 +255,7 @@ export function flameSize(t: number) {
   // It remembers its tail, and the fire goes in at once.
   return grow * (1 - ease(t, TURN - 0.34, TURN - 0.04));
 }
+const WAVE_HEIGHT = 0.78;
 export function pyranda(t: number): Actor {
   const front = t >= TURN;
   const at = { x: 724, y: 1566, size: 356 };
@@ -291,6 +295,8 @@ export function pyranda(t: number): Actor {
   const sorry = 0.75;
   if (age > sorry)
     p = { ...filmPose(), ...emotePose(wave, (age - sorry) * 0.55, 9) };
+  // A little lower than in the Plaza: the paw waves beside the cheek.
+  p.armL *= WAVE_HEIGHT;
   const rise = 0.16 * (1 - spring(t, TURN, 0.5));
   p.sx *= 1 + rise * 0.7;
   p.sy *= 1 - rise;

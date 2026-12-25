@@ -2,6 +2,7 @@
 import {
   astrabun,
   BALL_FOOT,
+  BALL_FROM,
   BALL_R,
   ballX,
   flameSize,
@@ -93,8 +94,8 @@ const VIOLET_GIFT: Box = {
 
 /** Where the camera looks and how close: eased between these. */
 const SHOTS: { t: number; x: number; y: number; zoom: number }[] = [
-  { t: 0, x: 420, y: 1150, zoom: 1.26 },
-  { t: LIGHTS - 0.05, x: 415, y: 1160, zoom: 1.31 },
+  { t: 0, x: 545, y: 1040, zoom: 1.05 },
+  { t: LIGHTS - 0.05, x: 543, y: 1045, zoom: 1.075 },
   { t: LIT, x: 540, y: 965, zoom: 1.01 },
   { t: LEAN, x: 540, y: 965, zoom: 1.01 },
   { t: THERE, x: 835, y: 1400, zoom: 1.98 },
@@ -148,7 +149,8 @@ function shadow(g: G, a: Actor, wide = 0.27) {
   const k = 1 - 0.45 * up;
   const x = a.at.x + (a.at.flip ? -1 : 1) * a.pose.x * (a.at.size / 100);
   const rx = a.at.size * wide * k;
-  soft(g, x, a.at.y, rx * 1.2, 0.72 * k);
+  // The art's soles end a little above its foot line: the dark sits there.
+  soft(g, x, a.at.y - a.at.size * 0.024, rx * 1.2, 0.72 * k);
 }
 
 /** The sleeper's z's: each rises, sways and fades. */
@@ -313,7 +315,7 @@ export async function makeFilm() {
     put(c, py);
     const bx = ballX(t);
     soft(c, bx + 4, BALL_FOOT - 3, BALL_R * 1.2, 0.75);
-    snowball(c, bx, BALL_FOOT, BALL_R, (bx - 536) / BALL_R);
+    snowball(c, bx, BALL_FOOT, BALL_R, (bx - BALL_FROM) / BALL_R);
     shadow(c, wo);
     put(c, wo);
 

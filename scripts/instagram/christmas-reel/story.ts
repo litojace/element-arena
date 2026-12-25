@@ -25,7 +25,7 @@ export const HOME = 7.85;
 /** The star lights, then the words. */
 export const STAR = 7.81;
 export const TITLE = 8.25;
-export const MARK = 8.7;
+export const MARK = 8.6;
 /** Seconds into the rendered song (music.spec.ts, MUSIC_SONG=lobby) the film
  *  starts: a quiet bar, and the band comes back on LIGHTS. */
 export const SONG_FROM = 44.48;

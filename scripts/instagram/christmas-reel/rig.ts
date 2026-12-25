@@ -6,7 +6,7 @@
  * parts at 2 px a unit with the head merged; a film close-up needs more
  * pixels, and a hat that follows the head, so the parts are painted here.
  */
-import type { CharacterId } from "../../../packages/shared/src/characters";
+import type { CharacterId } from "../../../packages/shared/src/index";
 import {
   partLayout,
   partsFor,
@@ -158,6 +158,14 @@ export interface Stand {
   size: number;
   flip?: boolean;
 }
+/** From the front a raised arm turns off the shoulder: by how far (art
+ *  units) it comes in toward the body to stay on it. */
+const TUCK = 15;
+function tuck(rig: FilmRig, p: Drawn, pose: FilmPose) {
+  if (rig.view !== "down" || (p.part !== "armL" && p.part !== "armR")) return 0;
+  const raised = (1 - Math.cos(pose[p.part])) / 2;
+  return Math.sign(100 - p.jx) * TUCK * raised;
+}
 /**
  * A part's own place in the picture: art units to film pixels. The maths is
  * the Plaza's (drawPlazaRig): lean about the middle, squash about the feet,
@@ -185,7 +193,7 @@ function partMatrix(rig: FilmRig, p: Drawn, pose: FilmPose, at: Stand) {
     m.scaleSelf(pose.sx, pose.sy);
     const lift =
       p.part === "legL" ? pose.liftL : p.part === "legR" ? pose.liftR : 0;
-    m.translateSelf(tx(p.jx), ty(p.jy) - lift * R);
+    m.translateSelf(tx(p.jx) + tuck(rig, p, pose) * A, ty(p.jy) - lift * R);
     // A scarf rests; a back piece turns with the body, on its joint.
     const joint = p.part === "backpiece" ? "body" : p.part;
     if (joint !== "scarf") m.rotateSelf(deg(pose[joint as EmoteJoint] ?? 0));

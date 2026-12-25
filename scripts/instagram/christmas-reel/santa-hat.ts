@@ -7,7 +7,7 @@
  * (First drawn on claude/instagram-christmas; its tip is redrawn here.)
  */
 import { hatOn } from "../../../apps/client/src/skins/head-fit";
-import type { CharacterId } from "../../../packages/shared/src/characters";
+import type { CharacterId } from "../../../packages/shared/src/index";
 import type { Facing } from "../../../apps/client/src/animation/controller";
 
 const INK = "#3a2a24";
