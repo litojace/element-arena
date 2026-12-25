@@ -2845,3 +2845,53 @@ which of them have this one, and what Safari does, is not known. So this
 guards against it, and is not proof that phones lost this memory.
 `tests/visual/pet-sheets-let-go.spec.ts` holds it, in a browser of its own
 with the experiments on.
+
+## Heat: what a resting screen costs (25 Dec 2026)
+
+A fast phone ran hot with the game open and dropped a few frames in the
+Plaza, though its match held 59.5 fps. Heat is the total work a second, on
+every thread and the GPU, so a frame rate that holds says nothing of it.
+`scripts/perf/heat/` measures it for each screen a player rests on (its
+README says how, and how far to trust it).
+
+Work of the GPU process for each frame drawn, on a **software GPU: ratios
+only**, not a phone's milliseconds; one run each, 832×384 at 2.81, before the
+mends below:
+
+| Screen (High unless said)  | whole process | its main thread alone |
+| -------------------------- | ------------- | --------------------- |
+| Lobby, club den            | 42            | 2                     |
+| Lobby, a Mythical worn     | 89            | 7                     |
+| Lobby, three friends       | 57            | 3                     |
+| Fighters, over the Lobby   | 25            | 1                     |
+| Settings, over the Lobby   | 28            | 1                     |
+| Duel                       | 124           | 15                    |
+| Plaza, day, standing still | 665           | 47                    |
+| Plaza, night               | 1,025         | 63                    |
+| Plaza, day, Low            | 214           | 32                    |
+
+The Plaza is the hot screen, and standing still cost as much as walking.
+
+**The ground, enlarged 60 times a second** (`plaza/still-ground.ts`). One
+picture, a pixel to a world unit, drawn over the whole screen with "high"
+smoothing. While the camera rests its pixels are kept on a canvas the
+screen's size and copied. Taking turns in one page, three times each:
+759 → 569 a frame. The kept pixels are at most 1 level in 255 away.
+
+**Shrunk pictures, blended again for every draw** (`plaza/kept-shrinks.ts`).
+With "high" smoothing Chromium draws a picture under about 0.7 of its size
+from smaller copies (mipmaps). A canvas or ImageBitmap brings none, so it
+makes them for every draw, each in a render pass of its own: 60 to 75 a frame
+in the Plaza at Low (its canvas is half as dense), 120 to 140 in a crowd at
+High. The blend is made once and kept, up to 24 MB. Taking turns: 220 → 163 a
+frame at Low, 601 → 420 in a crowd at High; the main thread about a third
+less in both. A picture that may be painted again is never kept
+(`still-pictures.ts`). Chromium only: another engine blends its own way.
+
+`tests/visual/plaza-kept-pictures.spec.ts` counts both and compares the pixels.
+
+**Tried, and no gain:** the fountain's glints as one path instead of one
+dashed stroke a stream; pictures held in CPU memory or as ImageBitmaps (their
+smaller copies were made again all the same).
+
+**Not known:** a real phone's GPU, watts or temperature; Safari.
