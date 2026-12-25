@@ -152,6 +152,20 @@ const lagoonMemory = new WeakMap<
   { seed: number; islands: IslandMemory[] }
 >();
 const ease = (p: number) => p * p * (3 - 2 * p);
+/** Beaten, it is gone this long after (s); held still, it is whole at first. */
+const FALL_SECONDS = 2.2,
+  HELD_SECONDS = 0.6;
+/**
+ * Tidelotl `age` seconds after it is beaten: how far it has sunk, or, for the
+ * redesign with Reduce motion (`still`), how much of it is still seen where it
+ * lies. Version 1's held still is gone at once.
+ */
+export function tidelotlFalls(age: number, reduced: boolean, still: boolean) {
+  const part = (from: number) =>
+    Math.max(0, Math.min(1, (age - from) / (FALL_SECONDS - from)));
+  if (still) return { sink: 0, seen: 1 - ease(part(HELD_SECONDS)) };
+  return { sink: reduced ? 1 : part(0), seen: undefined };
+}
 
 /**
  * The floor features: islands (dry, cracked, sinking, sunk, gone, rising) and
@@ -1100,7 +1114,7 @@ export function drawTidewyrm(
     );
   const stagger = r.staggerUntil > state.time;
   const hurt = Math.max(0, 1 - (t - m.hurtAt) / 0.24);
-  const sink = dead ? (reduced ? 1 : Math.min(1, (t - m.deathAt) / 2.2)) : 0;
+  const fall = dead ? tidelotlFalls(t - m.deathAt, reduced, still) : undefined;
   // The attack being wound up (its warning) and the last one cast.
   const wind = r.warnings.find(
     (w) =>
@@ -1128,8 +1142,9 @@ export function drawTidewyrm(
     dead,
     rise: still ? 1 : rise,
     dive: r.submerged && !still ? diving : 0,
-    seen: still ? ease(r.submerged ? 1 - diving : rise) : undefined,
-    deathSink: sink,
+    seen:
+      fall?.seen ?? (still ? ease(r.submerged ? 1 - diving : rise) : undefined),
+    deathSink: fall?.sink ?? 0,
     roarAge: t - m.roarAt,
     look: r.variant === "ascendant" ? "ascendant" : "raid",
     // Water everywhere but the islands' sand.
@@ -1166,7 +1181,7 @@ export function drawTidewyrm(
     if (dead)
       for (let i = 0; i < 4; i++) {
         const p = reduced ? i / 4 : (t * 0.6 + i / 4) % 1;
-        g.lineStyle(2, PEARL_GLOW, 1 - p).strokeCircle(
+        g.lineStyle(2, PEARL_GLOW, (1 - p) * (fall?.seen ?? 1)).strokeCircle(
           head.pearl.x + i * 8 - 12,
           boss.y + 20 - p * 70,
           4 + p * 6,
