@@ -7,3 +7,4 @@ before 2.0 is out and the owner has approved each Reel.
 | Reel                | State                                             |
 | ------------------- | ------------------------------------------------- |
 | 1, the 18 champions | Ready to review: `1-roster/` (its own README.md)  |
+| 2, the raid bosses  | Ready to review: `2-raid-bosses/` (its README.md) |
