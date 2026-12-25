@@ -6,6 +6,7 @@ import { GUESTS } from "../../apps/client/src/story/comic/cast";
 import {
   cragmuffBody,
   hornLight,
+  lying,
 } from "../../apps/client/src/story/comic/cast/cragmuff-rig";
 import {
   actorFrame,
@@ -18,6 +19,13 @@ import {
   heldMove,
   poseKey,
 } from "../../apps/client/src/story/comic/comic-actors";
+import {
+  cragmuffPlacements,
+  cragmuffPose,
+  type CragmuffCue,
+} from "../../apps/client/src/boss-cragmuff";
+import { CRAGMUFF_A } from "../../apps/client/src/boss-redesign/cragmuff/design-a";
+import { useBossRedesign } from "../../apps/client/src/boss-redesign/registry";
 import { championRig } from "../../apps/client/src/story/comic/cast/champion";
 import { emptyHandedAssets } from "../../apps/client/src/story/comic/cast/empty-hands";
 import { orderFor } from "../../apps/client/src/story/comic/comic-stage";
@@ -164,6 +172,45 @@ describe("Cragmuff in a comic", () => {
     expect(hornLight(0.5)).toEqual({ dim: 0, glow: 0 });
     expect(hornLight(0).dim).toBe(1);
     expect(hornLight(1).glow).toBeGreaterThan(1);
+  });
+
+  // 2.0's wool hangs lower: with the classic's pose it lay on a single tuft,
+  // its hooves out of sight, as if it floated.
+  it("lies with its hooves on the floor and its belly no lower", () => {
+    useBossRedesign("grumblecrag", CRAGMUFF_A);
+    const { frames, splits } = CRAGMUFF_A.pictures!.raid!;
+    /** How far a piece reaches under its own origin, all its cells. */
+    const reach = (piece: string) =>
+      Math.max(
+        ...[piece, ...(splits[piece] ?? [])].map(
+          (cell) => frames[cell].h / frames[cell].q - frames[cell].oy,
+        ),
+      );
+    const rest = { breath: 0, phase: 1, time: 0, castAge: 9 } as CragmuffCue;
+    const placed = (down: number, facing: number) => {
+      const pose = { ...cragmuffPose(rest), ...lying(down) };
+      const { hooves, images } = cragmuffPlacements(
+        pose,
+        facing,
+        1,
+        0,
+        true,
+        "raid",
+        CRAGMUFF_A.build,
+      );
+      const body = images.find((i) => i.key === "body")!;
+      return {
+        hoof: Math.max(...hooves.map((h) => h.y)),
+        belly: body.y + reach(body.piece) * body.sy,
+      };
+    };
+    for (const facing of [0, 1, 2, 3, 4]) {
+      const [stood, laid] = [placed(0, facing), placed(1, facing)];
+      const at = `facing ${facing}`;
+      expect(Math.abs(laid.hoof - stood.hoof), at).toBeLessThan(2.5);
+      expect(laid.belly - laid.hoof, at).toBeLessThan(8);
+      expect(laid.belly - laid.hoof, at).toBeGreaterThan(-6);
+    }
   });
 
   it("starts and ends each move where it stands, but for the bonk's hit", () => {

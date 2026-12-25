@@ -6,6 +6,7 @@ import type { AnimationState } from "../../../animation/controller";
 import type { Mood } from "../../../creature-design";
 import { CRAGMUFF_FEET, type CragmuffPose } from "../../../boss-cragmuff";
 import { paintCragmuff, readyAtlas } from "../../../boss-cragmuff-rig";
+import { bossRedesignOf } from "../../../boss-redesign/registry";
 import { ANGLE } from "../comic-actors";
 import type { ComicRig, RigMaker } from "./guest";
 import { TriggeredMove } from "./triggered-move";
@@ -38,18 +39,30 @@ export const hornLight = (light: number) => ({
 });
 
 /**
+ * How far its body comes down to lie (`flop`), and how much its legs fold to
+ * keep its hooves on the floor: its 2.0 wool hangs lower, so it needs less.
+ */
+const LIES = {
+  classic: { flop: 1.5, fold: 1 },
+  redesign: { flop: 1.1, fold: 0.65 },
+};
+
+/**
  * Lying down as a sheep does, its legs folded under it, its belly on the
  * floor and spread by its weight, so only the tips of its hooves show:
  * `down` 0 standing to 1 down.
  */
-const lying = (down: number): Partial<CragmuffPose> => ({
-  flop: 1.5 * down,
+export const lying = (
+  down: number,
+  { flop, fold } = LIES[bossRedesignOf("grumblecrag") ? "redesign" : "classic"],
+): Partial<CragmuffPose> => ({
+  flop: flop * down,
   tuckF: down,
   tuckB: down,
   sx: 1 + 0.06 * down,
   sy: 1 - 0.05 * down,
-  foldF: down,
-  foldB: down,
+  foldF: fold * down,
+  foldB: fold * down,
   head: 0.2 * down,
 });
 
