@@ -2910,7 +2910,9 @@ paintings.
 **Tried, and no gain:** the fountain's strokes joined (its glints, splash
 rings, coins and swell lines, each kind as one path or all of them: within the
 noise at both levels); pictures held in CPU memory or as ImageBitmaps (their
-smaller copies were made again all the same).
+smaller copies were made again all the same); the string lights' bulbs drawn
+colour by colour at night at High (499 a frame against 501, twelve turns each;
+without any string lights 460: `docs/perf/heat/string-lights.txt`).
 
 **The fountain is all water.** It is 42% of a resting frame at Low and 34% at
 High, but its stone, painted once long ago, is 2 of those 67 at Low and 14 of
