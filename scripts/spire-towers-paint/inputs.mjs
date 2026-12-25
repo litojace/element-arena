@@ -14,7 +14,7 @@ export const PICTURE = `${TOWERS_DIR}far-towers.webp`;
 export const NOTE = `${TOWERS_DIR}far-towers.inputs.json`;
 export const inputsHash = () =>
   hashOf(
-    paintedFrom([`${TOWERS}paint.ts`, `${BRUSHES}build.ts`], {
+    paintedFrom([`${TOWERS}paint/build-towers.ts`, `${BRUSHES}build.ts`], {
       follow: [TOWERS, BRUSHES],
       leaves: DEN_BRUSHES,
     }),

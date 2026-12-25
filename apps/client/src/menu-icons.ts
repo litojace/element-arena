@@ -81,6 +81,9 @@ const paths = {
   admin: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z"/>',
   save: '<path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/>',
   check: '<path d="m5 12 5 5 9-10"/>',
+  /** A portrait in its ring: a frame. */
+  frame:
+    '<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="9.8" r="2.7"/><path d="M6.9 17.4a5.3 5.3 0 0 1 10.2 0"/>',
   /** A padlock: Lock in, and a room seat's Locked tag. */
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   /** A circle struck through: Block. */

@@ -1,7 +1,7 @@
 /**
  * The far towers behind a climb's end: where each stands and where its
  * windows are, in the court's world units about its middle (x 0) and the
- * platform's far edge (y 0, up is less). The painter (paint.ts, build time)
+ * platform's far edge (y 0, up is less). The painter (paint/, build time)
  * and the light in the windows (far-towers.ts) both read it.
  */
 /** The picture's box, in those units. */

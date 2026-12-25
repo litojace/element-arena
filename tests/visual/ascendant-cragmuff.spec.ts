@@ -7,6 +7,7 @@ import {
   createRoom,
   exposeBattleGame,
 } from "./helpers";
+import { drawAttacksAnew } from "./boss-attacks";
 import { bossDrawn, piecesOf } from "./boss-pieces";
 import { CLASSIC } from "./cast";
 
@@ -195,6 +196,7 @@ test("Ascendant Cragmuff's aura and new attacks: Avalanche Charge, its fissure, 
   try {
     const page = await ctx.newPage();
     const errors = await raid(page);
+    await drawAttacksAnew(page, "grumblecrag", false);
     await face(page, Math.PI);
     await run(page, 0.6);
     await bossDrawn(page, "__battle", ATLAS);

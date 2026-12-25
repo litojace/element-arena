@@ -10,7 +10,7 @@ test("paint the far towers", async ({ page }) => {
   const picture = await page.evaluate(
     async ({ towers, scenery }) => {
       const [{ FAR_TOWERS }, { paintPicture, webpOf }] = await Promise.all([
-        import(/* @vite-ignore */ `/@fs${towers}paint.ts`),
+        import(/* @vite-ignore */ `/@fs${towers}paint/build-towers.ts`),
         import(/* @vite-ignore */ `/@fs${scenery}paint/build.ts`),
       ]);
       return webpOf(paintPicture("far-towers", FAR_TOWERS)) as string;

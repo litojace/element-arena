@@ -4,7 +4,7 @@
  * crystals on its top like the one the climb is fought on, and a flag. The
  * sun is at the upper left. Build time only: scripts/spire-towers-paint saves
  * the picture; the haze of the zone and the light in the windows are laid
- * over it in the game (far-towers.ts).
+ * over it in the game (../far-towers.ts).
  */
 import {
   castShade,
@@ -19,8 +19,8 @@ import {
   tone,
   trace,
   type Ctx,
-} from "../../../story/comic/scenery/paint/brush";
-import type { ScenePicture } from "../../../story/comic/scenery/paint/scene-picture";
+} from "../../../../story/comic/scenery/paint/brush";
+import type { ScenePicture } from "../../../../story/comic/scenery/paint/scene-picture";
 import {
   FOOT,
   TOWERS,
@@ -29,7 +29,7 @@ import {
   stairOf,
   windowsOf,
   type Tower,
-} from "./plan";
+} from "../plan";
 
 const STONE = hex("#a596c4"),
   STONE_LIT = hex("#e2d3e6"),

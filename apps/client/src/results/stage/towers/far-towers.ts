@@ -1,6 +1,6 @@
 /**
  * The Spire's sister towers beyond the platform, at a climb's end: a picture
- * painted ahead of time (paint.ts), in the zone's own air, its foot in the
+ * painted ahead of time (paint/), in the zone's own air, its foot in the
  * clouds and its windows lit. Loaded and drawn while the match loads
  * (ground.ts).
  */

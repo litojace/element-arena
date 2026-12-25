@@ -3,6 +3,7 @@ import { battleCurves } from "./battle-curves";
 import { drawToken, type TokenShape } from "./battle/fx-tokens";
 import { addCanvasTexture } from "./canvas-texture";
 import { pushCamera, type PushOptions } from "./battle/camera-push";
+import { FxPictures, type PicturePlace } from "./battle/fx-pictures";
 import { whereSeen } from "./battle/stealth";
 import { reducedMotion } from "./reduced-motion";
 import { ScreenVeil, makeVeil } from "./screen-veil";
@@ -161,6 +162,8 @@ export interface FxFrameStats {
   essentialCover: number;
   /** Soft normal-blend sprites' area (smoke, flame bodies), in screens. */
   softCover: number;
+  /** Painted pictures' area (rock, water: fx-pictures.ts), in screens. */
+  pictureCover: number;
   /** Radius factor the glow budget applied to decorative glows (1: none). */
   shrink: number;
 }
@@ -171,6 +174,7 @@ const emptyWork = (): FxFrameStats => ({
   glowCover: 0,
   essentialCover: 0,
   softCover: 0,
+  pictureCover: 0,
   shrink: 1,
 });
 /** Longest motion integration step (s); expiry uses the full elapsed time. */
@@ -192,7 +196,7 @@ type Band = {
 };
 
 /** Things standing this close together (ground px) share one layer. */
-const STAND_STEP = 16;
+export const STAND_STEP = 16;
 /** Most layers of standing things in a frame. Past it they share the last. */
 const MAX_STANDS = 28;
 
@@ -240,6 +244,7 @@ export class Fx {
   /** Soft normal-blend sprites: flame bodies, smoke, dust. */
   private readonly softs: Phaser.GameObjects.Image[] = [];
   private usedSoft = 0;
+  private readonly pictures: FxPictures;
   private readonly particles: Particle[] = [];
   private readonly decals: Decal[] = [];
   private readonly lastEmit = new Map<string | number, number>();
@@ -286,6 +291,7 @@ export class Fx {
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
+    this.pictures = new FxPictures(scene);
     makeTextures(scene);
     this.decalLayer = battleCurves(scene.add.graphics()).setDepth(-5);
     this.floor = battleCurves(scene.add.graphics())
@@ -350,6 +356,7 @@ export class Fx {
     this.used = 0;
     this.usedFloor = 0;
     this.usedSoft = 0;
+    this.pictures.begin();
     this.work = emptyWork();
     this.decorArea = 0;
     this.decor.length = 0;
@@ -542,6 +549,7 @@ export class Fx {
       this.floorGlows[i].setVisible(false);
     for (let i = this.usedSoft; i < this.softs.length; i++)
       this.softs[i].setVisible(false);
+    this.pictures.end();
     this.publishStats(this.elapsed);
   }
 
@@ -569,6 +577,7 @@ export class Fx {
       w = this.work;
     w.essentialCover *= toScreens;
     w.softCover *= toScreens;
+    w.pictureCover = this.pictures.area * toScreens;
     w.particles = this.particles.length;
     // Fit this frame's decorative glows into what the budget leaves after
     // the essential ones (at least a quarter of it), like a compressor: at
@@ -628,6 +637,7 @@ export class Fx {
       ...this.softs,
     ])
       o.destroy();
+    this.pictures.destroy();
     instances.delete(this.scene);
   }
 
@@ -692,6 +702,21 @@ export class Fx {
       .setScale((radius * 2) / 128, ((radius * 2) / 128) * stretchY)
       .setTint(color)
       .setAlpha(Math.min(1, alpha));
+  }
+
+  /** Makes the pictures a fight will need, behind the loading screen. */
+  preparePictures(count: number) {
+    this.pictures.prepare(count);
+  }
+
+  /** A painted picture (sculpted rock, water) this frame. */
+  picture(place: PicturePlace) {
+    this.pictures.draw(place);
+  }
+
+  /** The depth of a fighter at `y`: it sorts by its middle. */
+  depthAt(y: number) {
+    return this.depthOf(y);
   }
 
   // ─────────────── Particles ───────────────
