@@ -233,6 +233,12 @@ and on an island phone and a desktop (`tests/visual/story-comics-every.spec.ts`)
 words whole and inside their paper, each tail at its own speaker and across no other tail, no face
 under a bubble, a tail or a name (`tests/visual/comic-bubble-problems.ts`
 measures them from what is drawn), and the two rules above.
+On the phones every page's bubbles are placed again with the letters 2%
+narrower and 2% wider (`tests/visual/comic-bubble-widths.ts`): a line's width
+is its browser's to say, and one that rounds letters to whole pixels (CI's)
+sent a bubble's tail over Pangrove's sprout. A page that fails with "letters
+0.98 times as wide" needs its bubble's `left`, `right` or `top` moved to where
+it has room.
 A new comic needs no test of its own for that. Every kind of bubble, how it
 comes in and goes, and Reduce motion are in
 `tests/visual/story-comic-bubbles.spec.ts`.
@@ -299,6 +305,12 @@ same for a champion whose own look holds something, which would lie over it.
   backdrop one. A figure that is up on something says so (`on: "the step"`).
   `tests/visual/comic-feet.ts` checks every page at rest; look at walks
   yourself.
+- **Nobody hangs in the air** (owner, 25 Dec: a turtle's wave was one endless
+  hop). A villager's held `wave` or `victory` hops once and then goes on
+  with its feet on the floor (`cast/pet-stance.ts`), a turtle's hop low and
+  heavy. End it with a hold back to `idle`, a whole round on (0.7 s a wave,
+  3 s a dance), or its arms drop at once.
+  `tests/visual/story-comic-feet-down.spec.ts` plays every page past its end.
 - **"You" with its name** stands at `bottom: 13` or higher, and needs room
   under its feet where the camera comes to rest (`story-comic-cast.test.ts`).
 

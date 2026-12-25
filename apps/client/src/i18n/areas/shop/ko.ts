@@ -1186,12 +1186,48 @@ const lines: Lines<typeof shop> = {
   "shop.title.twice-mythic": "더블 신화",
   "shop.title.founder": "창립 멤버",
   "shop.title.cragmuff-s-bestie": "Cragmuff의 베프",
+  "shop.title.tidelotl-s-bestie": "Tidelotl의 베프",
+  "shop.title.inkpurr-s-bestie": "Inkpurr의 베프",
+  "shop.title.snoozaku-s-bestie": "Snoozaku의 베프",
+  "shop.title.prismell-s-bestie": "Prismell의 베프",
+  "shop.title.lumiwick-s-bestie": "Lumiwick의 베프",
+  "shop.title.the-twins-bestie": "쌍둥이의 베프",
   "shop.reward.stonewool-frame": "돌양털 프레임",
   "shop.reward.stonewool-frame.text":
     "꼭 맞게 쌓은 돌, 복슬복슬한 양털 뭉치, 호박 결정 세 개. 돌양털 골짜기에서 왔어요. 스토리 모드에서만 받을 수 있어요",
+  "shop.reward.pearlwater-frame": "진주물 프레임",
+  "shop.reward.pearlwater-frame.text":
+    "바닷가 찻집. 줄무늬 차양, 문 앞엔 나무 부두, 지붕 위엔 주차된 쪽배 (묻지 마세요). 진주물 여울에서 왔어요. 스토리 모드에서만 받을 수 있어요",
+  "shop.reward.inkwell-frame": "잉크병 프레임",
+  "shop.reward.inkwell-frame.text":
+    "검은 옻칠, 불 켜진 등불 하나, 그리고 내 것이 아닌 꼬리. 잉크병 정원에서 왔어요. 스토리 모드에서만 받을 수 있어요",
+  "shop.reward.dozy-heights-frame": "꾸벅꾸벅 프레임",
+  "shop.reward.dozy-heights-frame.text":
+    "노을 구름, 잠모자 별 여덟 개, 알람 미룬 달님. 꾸벅꾸벅 고원에서 왔어요. 스토리 모드에서만 받을 수 있어요",
+  "shop.reward.promenade-frame": "프리즘 산책로 프레임",
+  "shop.reward.promenade-frame.text":
+    "하얀 대리석, 금빛 전구, 꼭대기에서 선글라스 끼고 산책 중인 Prismell. 프리즘 산책로에서 왔어요. 스토리 모드에서만 받을 수 있어요",
+  "shop.reward.candlewax-frame": "촛농 프레임",
+  "shop.reward.candlewax-frame.text":
+    "검은 현무암, 테두리 밖으로 뚝뚝 흐르는 따끈한 촛농, 절대 안 꺼지는 작은 불꽃. 촛농 봉우리에서 왔어요. 스토리 모드에서만 받을 수 있어요",
+  "shop.reward.coilworks-frame": "코일 프레임",
+  "shop.reward.coilworks-frame.text":
+    "한 바퀴 빙 두른 선로, 꼭대기엔 빨간 트램, 절대 의견이 안 맞는 파란 가로등과 노란 가로등. 코일 공방에서 왔어요. 스토리 모드에서만 받을 수 있어요",
   "shop.reward.trails-end-entrance": "오솔길 끝 등장",
   "shop.reward.trails-end-entrance.text":
     "바위가 쿵 떨어져 쩍 갈라지면 복슬복슬한 양털이 가득, 호박빛 불꽃이 흩어져요. 돌양털 골짜기의 별을 전부 모은 증거",
+  // Won with friends (docs/party-wins.md).
+  "shop.reward.besties-frame": "단짝 프레임",
+  "shop.reward.besties-frame.text":
+    "팔찌 하나, 단짝 둘. 서로 다른 7일에 친구와 이기면 받아요",
+  "shop.reward.high-five-finale": "하이파이브",
+  "shop.reward.high-five-finale.text":
+    "바로 옆에서 큼직한 두 발이 짝! 서로 다른 15일에 친구와 이기면 받아요",
+  "shop.title.better-together": "함께라서 좋아",
+  "shop.title.squad-goals": "최강 친구들",
+  "shop.title.partners-in-climb": "등반 파트너",
+  "shop.title.dream-team": "드림팀",
+  "shop.title.inseparable": "찰떡궁합",
   "shop.title.weekend-champion": "주말 챔피언",
   "shop.title.newbie": "뉴비",
   "shop.title.pupil": "견습생",

@@ -8,10 +8,12 @@
  * A draft until chapter 2 ships (types.ts: a row an app already draws
  * changes only under a new id).
  *
- * Still to come, each with the change that makes the prize: the Keeper's
- * title, the Pearlwater frame (12 stars) and the knockout finish (24).
+ * Still to come, with the change that makes it: the knockout finish (24
+ * stars).
  */
+import { STORY_FRAMES } from "../../journey.js";
 import { stickerPackOf } from "../../stickers.js";
+import { KEEPER_TITLES } from "../keeper-titles.js";
 import type { StoryChapter, StoryFoe, StoryReward } from "../types.js";
 
 /** The story content that first carries chapter 2 (releases.ts). */
@@ -19,7 +21,12 @@ const SINCE = 2;
 /** A trail stage's first clear (05-rewards.md). */
 const STAGE: StoryReward = { coins: 50, xp: 100, shards: 2 };
 /** The Keeper (T8). */
-const KEEPER: StoryReward = { coins: 150, xp: 200, shards: 8 };
+const KEEPER: StoryReward = {
+  coins: 150,
+  xp: 200,
+  shards: 8,
+  titles: [{ id: KEEPER_TITLES.c2.title, since: SINCE }],
+};
 
 /**
  * A stage's foes, with `health` times their own in its Encore, so a skilled
@@ -229,7 +236,13 @@ export const CHAPTER_2: StoryChapter = {
         items: [{ id: stickerPackOf("c2").item, since: SINCE }],
       },
     },
-    { stars: 12, reward: { coins: 100 } },
+    {
+      stars: 12,
+      reward: {
+        coins: 100,
+        items: [{ id: STORY_FRAMES.c2.id, since: SINCE }],
+      },
+    },
     { stars: 18, reward: { coins: 140, shards: 10 } },
     { stars: 24, reward: { coins: 200 } },
   ],

@@ -42,15 +42,63 @@ They are reward-only rows (`journey.ts` `STORY_ITEMS`, `rewardItem`): in
 `20261221120000_story_items.sql`), so the Shop never lists them and only
 `arena_story_pay` hands them out. The title is a row in `arena_titles`
 (tier rare, source "story" in `title-tier.ts`). The frame's art is drawn by
-`scripts/story-frame-art.mjs` through `scripts/frame-art.mjs`; the
+`scripts/story-frames/stonewool.mjs` through `scripts/frame-art.mjs`; the
 entrance is `trails-end-entrance`, drawn in `skins/signature/trails-end.ts`
 (solid, inked wool, never soft smoke; docs/signature-effects.md).
+
+Chapters 2 to 7 each give a frame (12 stars, Epic) and a title (Keeper,
+Rare); only chapter 1 gives an entrance. They wait in the data and the
+database (`STORY_FRAMES` in `journey.ts`, `KEEPER_TITLES` in
+`story/keeper-titles.ts`, migration
+`20261224220000_story_chapter_prizes.sql`), and nothing pays them until a
+chapter's own file names them. Chapter 2's does (`chapters/c2.ts`):
+
+| Chapter | Frame              | What it is                                                                  | Title             |
+| ------- | ------------------ | --------------------------------------------------------------------------- | ----------------- |
+| 2       | Pearlwater frame   | The dock's tea house: striped awning, mint boards, a rowboat on the roof    | Tidelotl's Bestie |
+| 3       | Inkwell frame      | Black lacquer and gold, a crescent tail, a copy peeking over, a lit lantern | Inkpurr's Bestie  |
+| 4       | Dozy Heights frame | Dusk cloud, eight nightcap stars, a gilded crescent asleep on top           | Snoozaku's Bestie |
+| 5       | Promenade frame    | Marble edged in gold, bulbs, Prismell out for a stroll in sunglasses        | Prismell's Bestie |
+| 6       | Candlewax frame    | Black basalt split by embers, wax hanging past the rim, a leaning flame     | Lumiwick's Bestie |
+| 7       | Coilworks frame    | A loop of tram track, the red tram on it, a blue lamp and a yellow one      | The Twins' Bestie |
+
+A new chapter's frame is one file in `scripts/story-frames/` and one entry
+in its `index.mjs`, then
+`node scripts/frame-art.mjs && npx prettier --write apps/client/src/collection-frames.css`.
 
 The entrance was planned as Epic and ships Legendary, the game's first
 Legendary entrance: it is the prize for every star of the chapter, the
 hardest thing Story mode asks. Its tier gives it the room of a Legendary
 scene (docs/signature-effects.md); in the Shop, Epic
 entrances cost 1,600 coins and Mythic ones 2,500.
+
+### The chapter stamp
+
+Beating a chapter's Keeper stamps your player card with the Keeper's note
+(DO for chapter 1) in that Keeper's colour. Every star of the chapter
+turns the stamp gold with a star on it, the Keeper's colour kept as a ring
+(the star is there because two Keepers are yellow: gold is never told by
+its colour alone). Friends see it on your card, so it says at a glance how
+far you got, and it can't be bought. It pays no coins, shards or XP.
+
+It is read from what the chapter already paid, so nothing new is stored
+and players who finish before a change keep theirs:
+
+| Stamp         | Comes from the claim                  | Chapter 1     |
+| ------------- | ------------------------------------- | ------------- |
+| Keeper's note | the finale's first clear              | `stage:c1-t8` |
+| Gold and star | the chapter's last (every-star) chest | `chest:c1:24` |
+
+One job a file: which claims make a stamp
+(`packages/shared/src/story/stamps.ts`), how one is drawn
+(`story/chapter-stamp.ts`, `themes/poster/story-stamp.css`, shared with the
+World Notebook), reading them (`story/load-stamps.ts`: nothing is asked
+while story screens are off) and the server's side
+([story-server.md](story-server.md), "Stamps on a card"). A new chapter
+gets its stamp from its own data: its order, its finale and its last chest.
+The card has room for all eight. `tests/visual/story-stamp.spec.ts` holds
+that no portrait frame reaches under chapter 1's stamp, and that every note
+fits its stamp, clear of the star, in the six languages.
 
 ### Is it worth the time?
 

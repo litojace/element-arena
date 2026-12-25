@@ -23,7 +23,6 @@ import {
   decompose,
   mul,
   partsInOrder,
-  trickPose,
   type Mat,
   type PetBone,
   type PetTrick,
@@ -35,6 +34,7 @@ import { loadPictures } from "../scenery/pictures";
 import type { Carried } from "./carried";
 import { closedEyes, type Closed } from "./closed-eyes";
 import type { ComicRig, RigMaker, RigPart } from "./guest";
+import { STANDING, petStance, waveOnItsFeet } from "./pet-stance";
 import { TriggeredMove } from "./triggered-move";
 
 /** Px an art unit is painted at: a villager stands small in its panel. */
@@ -62,9 +62,6 @@ const TRICKS: Partial<Record<AnimationState, PetTrick>> = {
   jump: "hop",
 };
 
-/** A pet with its feet on the ground, no hop, lean or squash. */
-const STANDING = { lift: 0, tilt: 0, sx: 1, sy: 1 };
-
 /** A pet's part, or something it carries: `loose`, on no part of it. */
 type GuestPart = PetPart & { loose?: boolean; turn?: number };
 type GuestParts = Record<PetView, GuestPart[]>;
@@ -81,6 +78,7 @@ class PetGuest implements ComicRig {
   private readonly look: string;
   private readonly root: Phaser.GameObjects.Container;
   private readonly anim: PetAnimator;
+  private readonly species: PetSkin["species"];
   private readonly move = new TriggeredMove();
   private readonly mats: Partial<Record<PetBone, Mat>> = {};
   private readonly order: GuestPart[] = [];
@@ -99,6 +97,7 @@ class PetGuest implements ComicRig {
     private readonly carries: readonly Carried[],
   ) {
     this.anim = new PetAnimator(skin);
+    this.species = skin.species;
     this.floats = carries.some((c) => !c.on);
     this.root = scene.add.container(0, 0).setDepth(depth);
     // (Two villagers of one look may carry different things.)
@@ -169,13 +168,15 @@ class PetGuest implements ComicRig {
       this.lastHeld = held;
       this.heldSince = now;
     }
-    const { move, k } = this.move.at(now, held);
+    const { move, k, seconds: played } = this.move.at(now, held);
     const trick = TRICKS[move] ?? null;
     // A held wave or cheer goes round again; a triggered one plays once.
+    const goesOn = move === held;
+    const seconds = goesOn ? (now - this.heldSince) / 1000 : played;
     const p = !trick
       ? 0
-      : move === held
-        ? ((now - this.heldSince) / 1000 / PET_TRICK_SECONDS[trick]) % 1
+      : goesOn
+        ? (seconds / PET_TRICK_SECONDS[trick]) % 1
         : k;
     this.anim.step({
       dt,
@@ -188,6 +189,8 @@ class PetGuest implements ComicRig {
       view,
       look: 0,
     });
+    if (trick === "cheer" && seconds >= PET_TRICK_SECONDS.cheer)
+      waveOnItsFeet(this.anim.pose, this.species, p);
     const closed = asleep ? "asleep" : mood === "happy" ? "smiling" : undefined;
     if (closed) this.anim.pose.eyes.sy = 1;
     if (this.floats)
@@ -201,7 +204,9 @@ class PetGuest implements ComicRig {
     // the figure by it, and one measured in the air would come down as far
     // under its spot when it lands (23 Dec: Coral waved off the boardwalk).
     const pose =
-      trick && ms !== undefined ? trickPose(trick, p, now / 1000) : STANDING;
+      trick && ms !== undefined
+        ? petStance(this.species, trick, seconds, p)
+        : STANDING;
     this.place(pose, closed);
     this.lift = pose.lift;
     const adrift = this.floats

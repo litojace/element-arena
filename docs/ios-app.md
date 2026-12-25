@@ -260,8 +260,9 @@ and the Android app are built with the content, as before.
 
 ## Xcode Cloud
 
-Xcode Cloud builds the app on Apple's Macs on each push to `main` (the
-"App | Default | Build - iOS" check on GitHub). It only clones the repo, so
+Xcode Cloud builds the app on Apple's Macs, each night at about 12:00 AM PT
+from `main` and whenever someone presses **Start Build** (the
+"App | Default | Archive - iOS" check on GitHub). It only clones the repo, so
 `apps/client/ios/App/ci_scripts/ci_post_clone.sh` does what steps 1 and 3
 above do on a Mac: installs Node 22, runs `npm ci` and `npm run ios:build`.
 Until it existed (1 Dec 2026), every build stopped at "Could not resolve
@@ -297,9 +298,25 @@ Swift packages' versions are pinned in
 Resolve Package Versions) and commit it. Until then the script tries to
 resolve it on Xcode Cloud itself.
 
+### Nightly builds, and choosing the right one
+
+The nightly schedule is worked out from the runs (10 to 24 Dec 2026: one just
+after midnight PT on every night but one, whatever was merged), not read in App
+Store Connect. To see or change it: the app → **Xcode Cloud** → **Manage
+Workflows** → **Default** → **Start Conditions**
+([Apple's page](https://developer.apple.com/documentation/xcode/configuring-start-conditions)).
+
+- **Choose a build by its commit, never as "the newest".** A nightly build
+  takes a higher number than the release build made a few hours before, from
+  whatever `main` is by then: 1.1 went to review with 584, that night's, and
+  not 583, the one tested. Read the commit on the build's page in Xcode Cloud
+  before you attach it to a version.
+- **Don't press Start Build just before midnight PT.** By default a new build
+  cancels the same workflow's build in progress.
+
 ### TestFlight from Xcode Cloud
 
-The "Default" workflow only builds. To have each push to `main` reach the
+To have the "Default" workflow's builds reach the
 testers on TestFlight, in App Store Connect → the app → **Xcode Cloud** →
 **Manage Workflows** → **Default**:
 
@@ -308,15 +325,15 @@ testers on TestFlight, in App Store Connect → the app → **Xcode Cloud** →
 2. **Post-Actions → +** → **TestFlight Internal Testing**, and pick a group
    of testers (create one under **TestFlight → Internal Testing** first:
    people in the App Store Connect team).
-3. Save. The next push to `main` archives and uploads; the build reaches
+3. Save. The next build archives and uploads; it reaches
    TestFlight after Apple processes it (often 10–30 minutes), and testers
    get a notification from the TestFlight app.
 
 Xcode Cloud numbers its builds itself, so every upload has a higher build
 number without editing the project. The **version** (1.0, 1.1…) is still
 `MARKETING_VERSION` in the project: raise it for each App Store release,
-since the in-app update notice compares it (below). It is 1.1 on
-`main` since 1.0 went on sale (21 Dec 2026): App Store Connect takes no new
+since the in-app update notice compares it (below). It is 1.2 on
+`main` since 1.1 was approved (24 Dec 2026): App Store Connect takes no new
 build for a version that is already out.
 
 ## The update notice
@@ -340,7 +357,8 @@ about new builds.
 
 ## TestFlight and the App Store
 
-**Live since 21 Dec 2026:** version 1.0, built from `1957671`, at
+**Live:** version 1.1 since 24 Dec 2026, built from `cfb6c90` (1.0 since 21 Dec
+2026, from `1957671`), at
 https://apps.apple.com/app/id6834571864 (`APP_STORE_URL` in
 `apps/server/src/app-store.ts`). Players on an iPhone or iPad are sent there
 by the website ([website.md](website.md), "The iPhone and iPad app") and,

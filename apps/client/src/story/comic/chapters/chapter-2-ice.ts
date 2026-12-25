@@ -151,7 +151,11 @@ export const CHAPTER_2_ICE = chapter2("ice", { after: "c2-t4" }, [
             who: "puddle",
             pose: "idle",
             facing: "right",
-            holds: [{ at: 1100, pose: "wave" }],
+            // One hop as they come past, and down again before the words.
+            holds: [
+              { at: 900, pose: "wave" },
+              { at: 1600, pose: "idle" },
+            ],
             spot: { x: 26, bottom: ROW.wreck, height: 22 },
           },
         ],
