@@ -49,11 +49,13 @@ it("loads a complete front preview with the same textures used in battle", () =>
   for (const look of looks) {
     const all = rigAssets("voltkit", look);
     const front = rigAssets("voltkit", look, ["down"]);
+    // 14 parts in 4 views (one for what it carries behind its arms), and 12
+    // faces: 4 of them from the front.
     expect(all).toHaveLength(
-      64 + RAISED.length - borrowedParts("voltkit", look).length,
+      68 + RAISED.length - borrowedParts("voltkit", look).length,
     );
     expect(front).toHaveLength(
-      17 + RAISED.filter((key) => key.startsWith("down")).length,
+      18 + RAISED.filter((key) => key.startsWith("down")).length,
     );
     expect(front).toEqual(
       all.filter((asset) => asset.key.startsWith("rig-voltkit-down-")),

@@ -1,3 +1,4 @@
+import { carriedLayer } from "../../apps/client/src/art/creature-part-order";
 import type { CharacterId } from "@arena/shared";
 import { afterEach, describe, expect, it } from "vitest";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
@@ -162,7 +163,7 @@ describe("costumes on the redesigned champions", () => {
   it("Pangrove's parasol is on its pole in every view", () => {
     useRedesign("pangrove", POLISHED.pangrove!);
     for (const [dir, layer] of [
-      ["down", "body"],
+      ["down", carriedLayer("pangrove")],
       ["left", "body"],
       ["up", "scarf"],
     ] as const) {

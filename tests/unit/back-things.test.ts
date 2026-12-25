@@ -1,3 +1,5 @@
+import { measuredBox } from "../../apps/client/src/animation/rig-bounds";
+import { carriedLayer } from "../../apps/client/src/art/creature-part-order";
 import { afterEach, describe, expect, it } from "vitest";
 import { FIGHTER_IDS } from "@arena/shared";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
@@ -91,6 +93,19 @@ describe("what a costume carries on its back or at its hip", () => {
         .filter((worn) => !IN_THE_SASH.includes(worn));
     });
     expect([...new Set(over)]).toEqual([]);
+  });
+
+  it("shows the moon on Mossloth's pillow beside its hanging arm", () => {
+    useRedesign("mossloth", POLISHED.mossloth!);
+    const look = { skin: "mossloth-neon-campus" },
+      { layers } = creatureLayers("mossloth", "down", "normal", look),
+      // The pillow's own scale, about its middle, and its moon's left edge.
+      [, middle, , scale] =
+        /translate\(([\d.]+) ([\d.]+)\) scale\(([\d.]+)\)/.exec(
+          layers[carriedLayer("mossloth")],
+        )!,
+      [x, , width] = measuredBox("mossloth", "down", "armR", look)!;
+    expect(Number(middle) - 7 * Number(scale)).toBeGreaterThan(x + width);
   });
 
   it("leaves a hem before the legs", () => {

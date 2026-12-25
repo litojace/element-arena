@@ -34,7 +34,6 @@ const poly = (pts: number[][]) => "M" + pts.map(([x, y]) => `${x.toFixed(1)} ${y
  * its paw (forward is out from the body in front, ahead in profile). The paw
  * closes over it, unless it is `strapped` on the outside of the arm. The prop
  * is the arm's then, and moves with it; paws on the belly hide it from behind.
- * "underArm": no paw holds it; from the front the arm hangs over it.
  */
 interface Grip {
   front: readonly [forward: number, down: number];
@@ -42,10 +41,18 @@ interface Grip {
   size?: number;
   strapped?: true;
 }
-function held(k: Kit, draw: (x: number, y: number, f: number) => string, grip?: Grip | "underArm") {
+/**
+ * A prop no paw holds: from the front a redesigned champion's arm hangs over
+ * it, so it sits this much further out and down to show beside the arm.
+ */
+interface UnderArm {
+  underArm: readonly [out: number, down: number];
+}
+function held(k: Kit, draw: (x: number, y: number, f: number) => string, hold?: Grip | UnderArm) {
   const at = (x: number, y: number, f: number) => sc(x, y, 1.3, draw(x, y, f));
-  const tucked = grip === "underArm";
-  const paw = grip && !tucked && holdingPaw(k);
+  const under = hold && "underArm" in hold ? hold.underArm : null;
+  const grip = hold && "underArm" in hold ? undefined : hold;
+  const paw = grip && holdingPaw(k);
   if (paw) {
     const { arm, ahead, seat } = paw;
     const [forward, down] = k.side ? grip.side : grip.front;
@@ -53,10 +60,13 @@ function held(k: Kit, draw: (x: number, y: number, f: number) => string, grip?: 
     k.put(arm, sc(x, y, grip.size ?? 1.3, draw(x, y, ahead)), k.back || !grip.strapped);
     return;
   }
-  if (k.back && grip && !tucked && redesignOf(k.id)) return;
+  if (k.back && grip && redesignOf(k.id)) return;
   if (k.back) k.put("scarf", at(k.C - k.W - 15, k.T + 14, -1));
   else if (k.side) k.put("body", at(k.C + k.side * (k.W + 4), k.T + 16, k.side));
-  else k.put(tucked ? slungOn(k) : "body", at(k.C + k.W + 15, k.T + 14, 1));
+  else {
+    const [out, down] = under && redesignOf(k.id) ? under : [0, 0];
+    k.put(under ? slungOn(k) : "body", at(k.C + k.W + 15 + out, k.T + 14 + down, 1));
+  }
 }
 function onBack(k: Kit, draw: (x: number, y: number, v: View) => string, spread = false) {
   if (k.back) k.put("scarf", draw(k.C, k.T + 12, "back"));
@@ -671,7 +681,7 @@ const CAMPUS: Details = {
       [[-13, -10], [13, -10], [13, 14], [-13, 14]].map(([dx, dy]) => k.path(`M${x + dx} ${y + dy}l${dx > 0 ? 2 : -2} ${dy > 0 ? 2 : -2}l${dx > 0 ? 1.6 : -1.6} ${dy > 0 ? 3.2 : -3.2}l${dx > 0 ? -2.6 : 2.6} ${dy > 0 ? -1 : 1}Z`, "#ffd84a", k.ink, 0.5)).join("") +
       k.path(`M${x - 4} ${y - 2}A5 5 0 1 0 ${x + 1} ${y + 6}A4 4 0 1 1 ${x - 4} ${y - 2}Z`, "#fff3a8", k.ink, 0.5) +
       k.rect(x + 8, y + 9, 4, 3, 0.6, "#ffffff", k.ink, 0.4) +
-      k.lume("twinkle", k.path(k.star(x + 5, y + 1, 3, 5), "#fff3a8", k.ink, 0.4), 3, "#fff3a8"), "underArm");
+      k.lume("twinkle", k.path(k.star(x + 5, y + 1, 3, 5), "#fff3a8", k.ink, 0.4), 3, "#fff3a8"), { underArm: [11, 5] });
   },
 };
 
