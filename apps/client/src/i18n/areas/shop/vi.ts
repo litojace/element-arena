@@ -67,15 +67,15 @@ const lines: Lines<typeof shop> = {
   "shop.collection.nova-vanguard.skinText":
     "Bộ giáp anh hùng nguyên bản, hiệu ứng đặc trưng, màn đáp đất và ăn mừng riêng",
   "shop.collection.sky-pirates.skinText":
-    "Mũ ba góc và áo choàng thuyền trưởng hải tặc trời, hiệu ứng đặc trưng, màn thả neo ra sân và rương báu ăn mừng",
+    "Mũ ba góc và áo choàng thuyền trưởng hải tặc trời, hiệu ứng đặc trưng, màn thả neo ra sân và thuyền bay ăn mừng",
   "shop.collection.hon-viet.skinText":
-    "Một hình tượng văn hóa Việt trong trang phục đầy đủ, đạo cụ kể chuyện, hoa văn phát sáng, màn trống đồng ra sân và đèn lồng ăn mừng",
+    "Một hình tượng văn hóa Việt trong trang phục đầy đủ, đạo cụ kể chuyện, hoa văn phát sáng, màn trống đồng ra sân và múa rối nước ăn mừng",
   "shop.collection.hero-squad.skinText":
     "Bộ đồ siêu anh hùng nguyên bản khoe sức mạnh riêng, huy hiệu ngực phát sáng và đồ nghề lấp lánh",
   "shop.collection.neon-campus.skinText":
     "Một câu lạc bộ trường riêng, đủ đồ nghề và có món phát sáng xịn xò",
   "shop.collection.stars-stripes.skinText":
-    "Một hình tượng nước Mỹ trong trang phục đầy đủ, chi tiết phát sáng, màn Đại lộ Danh vọng ra sân và pháo hoa ăn mừng",
+    "Một hình tượng nước Mỹ trong trang phục đầy đủ, chi tiết phát sáng, màn Đại lộ Danh vọng ra sân và pháo hoa hình sao ăn mừng",
   "shop.collection.starlight-idol.skinText":
     "Một tiết mục sân khấu riêng với kim sa, đá lấp lánh, đèn sân khấu chiếu sáng trang phục và vệt sao lấp lánh",
   "shop.collection.rainy-day.skinText":
@@ -83,11 +83,11 @@ const lines: Lines<typeof shop> = {
   "shop.collection.grand-prix.skinText":
     "Đồ đua màu đội, bảng số phát sáng, mũ riêng và vệt khói lốp",
   "shop.collection.sun-dynasty.skinText":
-    "Một nhân vật triều đình sa mạc khoác vàng và ngọc lưu ly phát sáng, màn khảm mặt trời ra sân và bình minh dang cánh ăn mừng",
+    "Một nhân vật triều đình sa mạc khoác vàng và ngọc lưu ly phát sáng, màn khảm mặt trời ra sân và mặt trời có cánh ăn mừng",
   "shop.collection.wa-no-kokoro.skinText":
     "Một nhân vật di sản Nhật Bản trong trang phục đầy đủ, kèm đạo cụ kể chuyện, lồng đèn và đồ thêu phát sáng, màn đáp giữa vòng lồng đèn và pháo hoa hanabi ăn mừng",
   "shop.collection.arirang.skinText":
-    "Một nhân vật di sản Hàn Quốc diện hanbok kèm đạo cụ kể chuyện, norigae hoặc lồng đèn phát sáng, màn đáp trên tấm bojagi và dải ruy băng sangmo ăn mừng",
+    "Một nhân vật di sản Hàn Quốc diện hanbok kèm đạo cụ kể chuyện, norigae hoặc lồng đèn phát sáng, màn đáp trên tấm bojagi và nút thắt lụa ăn mừng",
   "shop.collection.hua-yun.skinText":
     "Một nhân vật di sản Trung Hoa trong trang phục đầy đủ, kèm đạo cụ kể chuyện, nút thắt Trung Hoa hoặc lồng đèn phát sáng, màn đáp trên hoa văn cắt giấy và rồng lụa ăn mừng",
   "shop.collection.alma-mexicana.skinText":
