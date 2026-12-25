@@ -15,7 +15,7 @@
  *   npx tsx scripts/app-store/preview/cast.ts [seeds=60] [fight,fight]
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { packSnapshot } from "../../../packages/shared/src/index";
+import { ULT_SLOT, packSnapshot } from "../../../packages/shared/src/index";
 import { buildBattle, spots, type Spot, type TickDamage } from "./battle-sim";
 import { OUT } from "./devices";
 import { FIGHTS, WARM } from "./fights";
@@ -96,7 +96,7 @@ function play(
   for (let frame = 0; frame < f.seconds * FPS; frame++) {
     const ults = f.ults
       .filter(([s]) => Math.round(s * FPS) === frame)
-      .map(([, seat]) => seat);
+      .map(([, seat]) => ({ seat, slot: ULT_SLOT }));
     const hit: TickDamage = tick(ults);
     snap();
     hitsAt.push(new Set([...hit].filter(([, d]) => d > 0).map(([id]) => id)));

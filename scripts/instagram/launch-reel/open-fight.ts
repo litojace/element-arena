@@ -6,10 +6,9 @@
 import type { Browser, Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { openHub, openLobby } from "../../../tests/visual/helpers";
-import type { Spot } from "../../app-store/preview/battle-sim";
+import type { Battle, Spot } from "../../app-store/preview/battle-sim";
 import { startBattle, steerCamera } from "../../app-store/preview/battles";
 import { middayZone, player } from "../../app-store/scenes";
-import type { Pick } from "./cast";
 import { OUT } from "./plan";
 
 /**
@@ -73,13 +72,16 @@ export type Look = {
   seen: number;
   /** Ultimates' names this much higher (world units; default 0). */
   liftNames?: number;
+  /** The folder its dumps are in (default this Reel's). */
+  out?: string;
 };
 
 /** The dumped fight, started and still running; close `context` after. */
 export async function openFight(browser: Browser, dump: string, look: Look) {
+  const dumps = `${look.out ?? OUT}/dumps`;
   const read = <T>(suffix: string): T =>
-    JSON.parse(readFileSync(`${OUT}/dumps/${dump}${suffix}.json`, "utf8"));
-  const pick = read<Pick>("-pick");
+    JSON.parse(readFileSync(`${dumps}/${dump}${suffix}.json`, "utf8"));
+  const pick = read<{ battle: Battle }>("-pick");
   const where = read<Spot[][]>("-spots");
   const context = await browser.newContext({
     viewport: { width: look.page.width, height: look.page.height },
@@ -100,7 +102,7 @@ export async function openFight(browser: Browser, dump: string, look: Look) {
     await page.clock.install();
     if (pick.battle.kind === "spire") await openLobby(page);
     else await openHub(page);
-    await startBattle(page, pick.battle, dump, `${OUT}/dumps`);
+    await startBattle(page, pick.battle, dump, dumps);
     await onlyTheFight(page);
     return { page, context, where };
   } catch (e) {

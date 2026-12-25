@@ -35,7 +35,12 @@ export type Battle = {
   level?: BotLevel;
   /** The ultimate's charge each seat starts with (default none, 0 to 100). */
   charge?: number[];
+  /** Where each seat stands as the fight opens; the arena's own spots if unset. */
+  starts?: [x: number, y: number][];
 };
+
+/** A cast on cue: the seat, and its skill (0 to 2, or ULT_SLOT). */
+export type Cue = { seat: string; slot: number };
 
 export const SEATS = ["me", "p2", "p3", "p4"];
 
@@ -106,12 +111,14 @@ export function buildBattle(b: Battle, seed: number, serial = 0) {
   const heroes: any[] = a.players.filter((p: any) => SEATS.includes(p.id));
   const full = heroes.map((p) => p.hp);
   for (const [i, h] of heroes.entries()) h.ult = b.charge?.[i] ?? h.ult;
+  for (const [i, [x, y]] of (b.starts ?? []).entries())
+    Object.assign(heroes[i], { x, y });
 
-  /** One tick; `ultFor` seats cast their ultimate at the nearest foe. */
-  function tick(ultFor: string[] = []): TickDamage {
-    // A forced ultimate: that seat's bot steps aside for one tick.
+  /** One tick; each cue's seat casts that skill at its nearest foe. */
+  function tick(cues: Cue[] = []): TickDamage {
+    // A forced cast: that seat's bot steps aside for one tick.
     const forced: [string, unknown][] = [];
-    for (const id of ultFor) {
+    for (const { seat: id, slot } of cues) {
       const p = a.players.find((q: any) => q.id === id);
       forced.push([id, a.bots.get(id)]);
       a.bots.delete(id);
@@ -121,13 +128,14 @@ export function buildBattle(b: Battle, seed: number, serial = 0) {
           (x: any, y: any) =>
             Math.hypot(x.x - p.x, x.y - p.y) - Math.hypot(y.x - p.x, y.y - p.y),
         )[0];
-      p.ult = 100;
+      if (slot === ULT_SLOT) p.ult = 100;
+      else p.cooldowns[slot] = 0;
       a.submit(p, {
         ...blankInput(),
         seq: p.ack + 1,
         aimX: foe?.x ?? p.x,
         aimY: foe?.y ?? p.y,
-        skill: ULT_SLOT,
+        skill: slot,
       });
     }
     const before = new Map(a.players.map((p: any) => [p.id, p.hp]));

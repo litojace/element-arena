@@ -12,6 +12,7 @@
  */
 import { existsSync } from "node:fs";
 import { COVER } from "../../tiktok/safe-zone";
+import { levelled } from "../level";
 import { probe, run } from "../reel-page";
 import { WORDS, drawWords } from "./draw";
 import { VERSION_NAMES } from "./hits";
@@ -20,37 +21,12 @@ import { FADE, FPS, OUT, PICTURE } from "./plan";
 import { CUTS, TOTAL, TOTAL_FRAMES } from "./timing";
 
 const SILENT_FILM = `${OUT}/picture.mp4`;
-/** The sound's end, and its level: Instagram's usual, peaks kept clear. */
-const SOUND = { fade: 2, lufs: -14, peak: -1.5 };
 /** A line leaves before its shot does, and the next comes in after it. */
 const LINE_FADE = 0.25;
 
 for (const { shot } of CUTS)
   if (shot !== "end" && !existsSync(`${OUT}/raw/${shot}.mp4`))
     throw new Error(`launch-reel: ${OUT}/raw/${shot}.mp4 is not filmed yet`);
-
-/** The loudness of `wav` after `chain`, in LUFS. */
-function loudness(wav: string, chain: string) {
-  // prettier-ignore
-  const log = run("sh", ["-c", `ffmpeg -hide_banner -nostats -i ${wav} -af "${chain},ebur128=framelog=quiet" -f null - 2>&1`]);
-  const found = [...log.matchAll(/I:\s+(-?[\d.]+) LUFS/g)].at(-1);
-  if (!found) throw new Error(`launch-reel: no loudness from ffmpeg:\n${log}`);
-  return Number(found[1]);
-}
-
-/**
- * One gain for the whole Reel, peaks kept under the ceiling, and the fade
- * out. The limiter takes a little loudness back, so the gain is set in steps.
- */
-function soundChain(wav: string) {
-  const fade = `afade=t=in:d=0.02,afade=t=out:st=${(TOTAL - SOUND.fade).toFixed(3)}:d=${SOUND.fade}`;
-  const ceiling = (10 ** ((SOUND.peak - 0.5) / 20)).toFixed(4);
-  const at = (gain: number) =>
-    `volume=${gain.toFixed(2)}dB,aresample=192000,alimiter=limit=${ceiling}:attack=2:release=80:level=false,aresample=48000,${fade}`;
-  let gain = 0;
-  for (let i = 0; i < 3; i++) gain += SOUND.lufs - loudness(wav, at(gain));
-  return at(gain);
-}
 
 /** The whole picture, without sound. */
 function cutPicture() {
@@ -133,7 +109,7 @@ function addSound(wav: string, video: string) {
   // prettier-ignore
   run("ffmpeg", [
     "-v", "error", "-xerror", "-y", "-i", SILENT_FILM, "-i", wav,
-    "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", soundChain(wav),
+    "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", levelled(wav, TOTAL),
     "-c:a", "aac", "-b:a", "256k", "-ar", "48000",
     "-movflags", "+faststart", video,
   ]);

@@ -15,10 +15,10 @@ import { PICTURE, type ShotName } from "./plan";
 export const INK = token("--ink");
 export const PAPER = token("--paper");
 const FIRE = token("--el-fire");
-const WORDMARK = readFileSync("scripts/app-store/wordmark.svg", "utf8").replace(
-  "<svg ",
-  '<svg width="100%" height="100%" ',
-);
+export const WORDMARK = readFileSync(
+  "scripts/app-store/wordmark.svg",
+  "utf8",
+).replace("<svg ", '<svg width="100%" height="100%" ');
 
 /** The nine elements, as the game's --el-* tokens. */
 const ELEMENTS = [
@@ -81,7 +81,8 @@ export const END = {
   small: "In-App Purchases",
 };
 
-const shell = (body: string, background = "transparent") =>
+/** A page the size of the frame, in Poster's type and plates. */
+export const shell = (body: string, background = "transparent") =>
   `<!doctype html><meta charset="utf-8"><style>
 ${FONT_FACES}
 * { box-sizing: border-box; }
@@ -93,9 +94,9 @@ html, body { margin: 0; overflow: hidden; background: ${background}; }
 .words { font-family: Anton; text-transform: uppercase; letter-spacing: .02em; color: ${INK}; }
 </style><div class="page">${body}</div>`;
 
-const HALFTONE = `radial-gradient(circle, ${INK}38 2.8px, transparent 3.6px) 0 0 / 18px 18px`;
+export const HALFTONE = `radial-gradient(circle, ${INK}38 2.8px, transparent 3.6px) 0 0 / 18px 18px`;
 /** A colour deepened with ink, as the bands and the end card's rays use it. */
-const deep = (colour: string, share: number) =>
+export const deep = (colour: string, share: number) =>
   `color-mix(in srgb, ${colour} ${share}%, ${INK})`;
 
 /** The bands above and below the picture, with an ink rule at its edges. */
@@ -110,7 +111,8 @@ export function bandPage(shot: Exclude<ShotName, "end">) {
   );
 }
 
-const edgeFill = (edge: string[]) =>
+/** A plate's edge in one colour, or several top to bottom. */
+export const edgeFill = (edge: string[]) =>
   edge.length === 1
     ? edge[0]
     : `linear-gradient(180deg, ${edge
@@ -150,22 +152,30 @@ export function linePage(shot: Exclude<ShotName, "end">) {
 }
 
 /**
- * The end card: the wordmark on rays in Pyranda's element (the fire fox
- * leads the raid shot, as the preview), then the Reel's news. The edit turns
- * `#rays` slowly (edit.ts).
+ * An end card's ground: a colour deepened with ink, and rays from `heart` px
+ * down that the edit turns slowly (`#rays`).
  */
-export function endPage() {
+export function raysOn(colour: string, heart: number) {
   const rays = Array.from(
     { length: 16 },
     (_, i) =>
       `${i % 2 ? "transparent" : `${PAPER}1f`} ${(i * 360) / 16}deg ${((i + 1) * 360) / 16}deg`,
   ).join(", ");
+  return `<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% ${heart}px, ${deep(colour, 62)} 0, ${deep(colour, 30)} 1100px)"></div>
+     <div id="rays" style="position:absolute;left:${540 - 1500}px;top:${heart - 1500}px;width:3000px;height:3000px;background:conic-gradient(${rays})"></div>
+     <div style="position:absolute;inset:0;background:${HALFTONE};opacity:.6"></div>`;
+}
+
+/**
+ * The end card: the wordmark on rays in Pyranda's element (the fire fox
+ * leads the raid shot, as the preview), then the Reel's news. The edit turns
+ * `#rays` slowly (edit.ts).
+ */
+export function endPage() {
   const heart = 700;
   const mark = 470;
   return shell(
-    `<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% ${heart}px, ${deep(FIRE, 62)} 0, ${deep(FIRE, 30)} 1100px)"></div>
-     <div id="rays" style="position:absolute;left:${540 - 1500}px;top:${heart - 1500}px;width:3000px;height:3000px;background:conic-gradient(${rays})"></div>
-     <div style="position:absolute;inset:0;background:${HALFTONE};opacity:.6"></div>
+    `${raysOn(FIRE, heart)}
      <div style="position:absolute;left:0;right:0;top:${heart - mark / 2 - 60}px;display:flex;flex-direction:column;align-items:center">
        <div id="mark" data-keep="wordmark" style="height:${mark}px;width:${(mark * 640) / 380}px;filter:drop-shadow(10px 12px 0 ${INK}99)">${WORDMARK}</div>
        <div data-keep="out" class="plate" style="margin-top:56px;transform:rotate(-1.6deg)">${newsWords(150)}</div>

@@ -20,11 +20,13 @@ export interface FilmLook {
   /** One view's width and height, and the fighter's scale in it. */
   cell: { width: number; height: number };
   scale: number;
+  /** The colour behind it, or "transparent". */
   background: string;
   /** A skin it wears, at its last stage unless `stage` says another. */
   skin?: string;
   stage?: 1 | 2 | 3;
-  ground: number;
+  /** The floor line's colour; no line if unset. */
+  ground?: number;
 }
 const POSES = new Set<FilmStep["move"]>(["idle", "walk", "wave", "victory"]);
 const WALK_SPEED = 190;
@@ -54,9 +56,10 @@ export function rigFilm(
         this.load.svg(a.key, a.url, { width: a.width, height: a.height });
     }
     create() {
-      this.add
-        .rectangle(0, floor, cell.width * dirs.length, 3, ground)
-        .setOrigin(0, 0.5);
+      if (ground !== undefined)
+        this.add
+          .rectangle(0, floor, cell.width * dirs.length, 3, ground)
+          .setOrigin(0, 0.5);
       seedRandom();
       // A rig plans its first blink from the scene's clock: start that here
       // too, however long the art took to load.
@@ -70,7 +73,9 @@ export function rigFilm(
     type: Phaser.WEBGL,
     width: cell.width * dirs.length,
     height: cell.height,
-    backgroundColor: background,
+    ...(background === "transparent"
+      ? { transparent: true }
+      : { backgroundColor: background }),
     scene: [Film],
     banner: false,
     render: { preserveDrawingBuffer: true },

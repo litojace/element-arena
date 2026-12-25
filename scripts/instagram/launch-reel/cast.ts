@@ -91,7 +91,7 @@ function play(b: Battle, seed: number): Fight {
     // each seat in turn is asked for its own (battle-sim.ts, tick).
     const cued = b.kind === "raid" && f % CUE_EVERY === CUE_EVERY - 1;
     const turn = Math.floor(f / CUE_EVERY) % b.fighters.length;
-    tick(cued ? [SEATS[turn]] : []);
+    tick(cued ? [{ seat: SEATS[turn], slot: ULT_SLOT }] : []);
     if (arena.phase !== "playing") break;
     fight.snaps.push(
       JSON.parse(JSON.stringify(packSnapshot(arena.snapshot()))),
