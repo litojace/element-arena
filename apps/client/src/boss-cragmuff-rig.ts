@@ -40,18 +40,12 @@ import { pictureNow } from "./boss-redesign/stand-in/late-page";
 import type { CragmuffLookId } from "./boss-cragmuff-art";
 
 export const CRAGMUFF_ATLAS = "cragmuff-atlas";
-/**
- * The page a look is drawn from. The story's is the classic drawing in a pen
- * line; a redesign is inked already, so its comics show the raid's page.
- */
-const pageLook = (look: CragmuffLookId): CragmuffLookId =>
-  look === "story" && bossRedesignOf("grumblecrag") ? "raid" : look;
 /** Each look's atlas texture: the design's own, if he is drawn anew. */
 export const cragmuffAtlasKey = (look: CragmuffLookId = "raid") =>
   [
     CRAGMUFF_ATLAS,
     bossRedesignOf("grumblecrag")?.name,
-    pageLook(look) === "raid" ? undefined : look,
+    look === "raid" ? undefined : look,
   ]
     .filter(Boolean)
     .join("-");
@@ -117,8 +111,8 @@ const designPage = (look: CragmuffLookId): DesignPage | undefined => {
     design && {
       boss: "grumblecrag",
       key: cragmuffAtlasKey(look),
-      pieces: () => design.pieces(pageLook(look)),
-      picture: design.pictures?.[pageLook(look)],
+      pieces: () => design.pieces(look),
+      picture: design.pictures?.[look],
     }
   );
 };
