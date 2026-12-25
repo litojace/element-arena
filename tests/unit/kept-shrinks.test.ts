@@ -144,6 +144,24 @@ describe("the Plaza's kept shrunk pictures", () => {
     expect(asked).toHaveBeenCalledTimes(once);
   });
 
+  it("never hands back a picture it let go, whatever is asked in what order", () => {
+    // (Fishing zooms in and out again: the Plaza then drew from pictures
+    // already emptied, and each of those frames broke off, 25 Dec.)
+    const { frame, wait } = plaza(),
+      crowd = Array.from({ length: 30 }, () => picture(500)),
+      gone = () => made.filter((b) => vi.mocked(b.close).mock.calls.length);
+    for (let i = 0; i < 3000; i++) {
+      const [drawn] = frame([
+        crowd[(i * 7) % 30]!,
+        0.2 + ((i * 13) % 40) / 100,
+      ]);
+      expect(gone()).not.toContain(drawn);
+      if (i % 50 === 49) wait(1500);
+    }
+    // (It did let some go, some for another size of the same picture.)
+    expect(gone().length).toBeGreaterThan(20);
+  });
+
   /** A canvas at 0.4, its drawImage on the prototype, as the browser's is. */
   const canvas = () => {
     const drawn: unknown[][] = [],
