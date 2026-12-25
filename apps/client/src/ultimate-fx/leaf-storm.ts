@@ -3,6 +3,7 @@ import type { Ability } from "@arena/shared";
 import { smoothstep } from "../animation/fade-curves";
 import { fxFor, type Fx } from "../fx-engine";
 import { TAU, ease, hash, type FxKit } from "../fx-kits";
+import { fillBetween } from "../graphics-list/band-shape";
 import { LEAF, broadLeaf } from "./broad-leaf";
 import { floorEdge } from "./floor-edge";
 import { SQ, onRing, type Pt } from "./solids";
@@ -168,9 +169,13 @@ function swoosh(
           angle - 0.12 - long * k,
         );
       });
-  fx.stand(y + Math.sin(angle - 0.4) * r * 0.6 - 17)
-    .fillStyle(0xf4ffe0, alpha)
-    .fillPoints([...edge(0.5), ...edge(-0.5).reverse()], true);
+  fillBetween(
+    fx
+      .stand(y + Math.sin(angle - 0.4) * r * 0.6 - 17)
+      .fillStyle(0xf4ffe0, alpha),
+    edge(0.5),
+    edge(-0.5),
+  );
 }
 
 /** Leaf Storm in progress, drawn each frame while the server holds it. */

@@ -1,5 +1,6 @@
 import { mixColour } from "../animation/colour-cycle";
 import { hash, type G } from "../fx-kits";
+import { fillBetween, type Edge } from "../graphics-list/band-shape";
 import { fluff } from "./fluff";
 
 /** What water is made of, from its ink to its foam. */
@@ -86,17 +87,18 @@ export function waterRope(
           y: p.y - ((b.x - a.x) / long) * out,
         };
       }),
-    body = [...side(1), ...side(-1).reverse()];
-  g.lineStyle(3.4, WATER.ink, alpha).strokePoints(body, !runsOn, !runsOn);
-  g.fillStyle(mixColour(color, WATER.deep, 0.35), alpha).fillPoints(body, true);
-  g.fillStyle(mixColour(color, WATER.glass, 0.55), alpha).fillPoints(
-    [...side(0.92), ...side(-0.05).reverse()],
-    true,
+    top = side(1),
+    foot = side(-1),
+    along = (tone: number, share: number, one: Edge, other: Edge) =>
+      fillBetween(g.fillStyle(tone, share * alpha), one, other);
+  g.lineStyle(3.4, WATER.ink, alpha).strokePoints(
+    [...top, ...[...foot].reverse()],
+    !runsOn,
+    !runsOn,
   );
-  g.fillStyle(WATER.foam, 0.9 * alpha).fillPoints(
-    [...side(0.72), ...side(0.38).reverse()],
-    true,
-  );
+  along(mixColour(color, WATER.deep, 0.35), 1, top, foot);
+  along(mixColour(color, WATER.glass, 0.55), 1, side(0.92), side(-0.05));
+  along(WATER.foam, 0.9, side(0.72), side(0.38));
 }
 
 /** A bead of water on its own, with its glint. */

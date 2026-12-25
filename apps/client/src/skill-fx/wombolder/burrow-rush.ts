@@ -107,8 +107,12 @@ function burrow(
     from = { x, y: y + FEET - 5 },
     made: number[] = [],
     back = { angle: angle + Math.PI, spread: 0.8 };
-  rocks(fx, x, y, 7, [100, 240], [120, 280], { ...back, size: [2.2, 4.5] });
-  dust(fx, x, y, 4, [60, 170], { ...back, size: [9, 15] });
+  // Thrown from the floor it goes into, not from its middle.
+  rocks(fx, from.x, from.y, 7, [100, 240], [120, 280], {
+    ...back,
+    size: [2.2, 4.5],
+  });
+  dust(fx, from.x, from.y, 4, [60, 170], { ...back, size: [9, 15] });
   shot(lasts * 1000, (k) => {
     const t = k * lasts,
       { head, after } = run(t);
@@ -134,7 +138,7 @@ function burrow(
       );
     }
     fx.trail(`br${charge.born}`, 0.04, () =>
-      rocks(fx, nose.x, nose.y - FEET, 1, [50, 150], [110, 240], {
+      rocks(fx, nose.x, nose.y, 1, [50, 150], [110, 240], {
         ...back,
         spread: 1.3,
         size: [2, 3.6],
@@ -163,7 +167,7 @@ function bank(
       up: 20 + 26 * hash(i * 7),
       r: 3.4 + 3.6 * hash(i * 9),
     }));
-  rocks(fx, x, y, 8, [110, 280], [130, 320], { size: [2.4, 5] });
+  rocks(fx, x, foot, 8, [110, 280], [130, 320], { size: [2.4, 5] });
   dust(fx, x, foot - 6, 6, [90, 200], { size: [11, 18] });
   fx.shake(150, 0.005);
   shot(fx.reduced ? 260 : BANK, (k) => {

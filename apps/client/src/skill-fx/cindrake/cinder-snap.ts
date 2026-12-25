@@ -4,6 +4,7 @@ import { smoothstep } from "../../animation/fade-curves";
 import { fxFor, type Fx } from "../../fx-engine";
 import type { Follow, G, Shot } from "../../fx-kits";
 import { floorCone } from "../../fx-bits/floor-cone";
+import { fillBetween } from "../../graphics-list/band-shape";
 import { SmoothLine } from "../../graphics-list/smooth-line";
 import { fireTones, type FireTones } from "../../ultimate-fx/flames";
 import type { Pt } from "../../ultimate-fx/lightning";
@@ -49,17 +50,15 @@ interface Spot {
 }
 /** A fang's half width `u` of the way out: full at the root, then to a point. */
 const width = (u: number) => (1 - u) ** 0.72 * (1 + 0.25 * u);
-/** The outline of a fang's part `from` there to its point, `thin` as wide as
- * the fang. One that glows starts in a point too, like fire up a coal. */
+/** One edge of a fang's part `from` there to its point, `thin` as wide as the
+ * fang; the other is its mirror. One that glows starts in a point too, like
+ * fire up a coal. */
 function part(from: number, thin: number): Spot[] {
-  const steps = [0, 0.25, 0.5, 0.75].map((k) => from + (1 - from) * k),
-    side = (way: number) =>
-      steps.map((u) => ({ along: u, aside: way * width(u) * thin }));
+  const steps = [0, 0.25, 0.5, 0.75].map((k) => from + (1 - from) * k);
   return [
     { along: Math.max(0, from - (from > 0 ? 0.22 : 0)), aside: 0 },
-    ...side(-1),
+    ...steps.map((u) => ({ along: u, aside: width(u) * thin })),
     { along: 1, aside: 0 },
-    ...side(1).reverse(),
   ];
 }
 const WHOLE = part(0, 1),
@@ -67,16 +66,14 @@ const WHOLE = part(0, 1),
   LIT = [0.04, 0.22, 0.42].map((u) => ({ along: u, aside: width(u) * 0.8 }));
 
 /** What glows in every fang of a bite, deepest first. */
-type Glow = { tone: number; outline: Spot[] }[];
+type Glow = { tone: number; edge: Spot[] }[];
 /** `heat` lights them from the point down. `fine` adds the tone that Low goes
  * without. */
 const glowOf = (heat: number, tones: FireTones, fine: boolean): Glow => [
-  ...(fine
-    ? [{ tone: tones.deep, outline: part(0.5 - 0.3 * heat, 0.86) }]
-    : []),
-  { tone: tones.body, outline: part(0.62 - 0.28 * heat, 0.72) },
-  { tone: tones.gold, outline: part(0.76 - 0.26 * heat, 0.56) },
-  { tone: tones.pale, outline: part(0.88 - 0.22 * heat, 0.36) },
+  ...(fine ? [{ tone: tones.deep, edge: part(0.5 - 0.3 * heat, 0.86) }] : []),
+  { tone: tones.body, edge: part(0.62 - 0.28 * heat, 0.72) },
+  { tone: tones.gold, edge: part(0.76 - 0.26 * heat, 0.56) },
+  { tone: tones.pale, edge: part(0.88 - 0.22 * heat, 0.36) },
 ];
 
 const line = new SmoothLine();
@@ -92,19 +89,23 @@ function fang(
   const dx = tip.x - root.x,
     dy = tip.y - root.y,
     long = Math.hypot(dx, dy) || 1,
-    placed = (outline: Spot[], way = 1): Pt[] =>
-      outline.map(({ along, aside }) => {
+    placed = (edge: Spot[], way: number): Pt[] =>
+      edge.map(({ along, aside }) => {
         const off = way * aside * half + hook * along * along;
         return {
           x: root.x + dx * along - (dy / long) * off,
           y: root.y + dy * along + (dx / long) * off,
         };
       }),
-    whole = placed(WHOLE);
-  line.through(whole).fill(g.fillStyle(ink, alpha), 4.4, true);
-  g.fillStyle(COAL, alpha).fillPoints(whole, true);
-  for (const { tone, outline } of glow)
-    g.fillStyle(tone, alpha).fillPoints(placed(outline), true);
+    left = placed(WHOLE, -1),
+    right = placed(WHOLE, 1);
+  // Round it once: the two edges meet at both its ends.
+  line
+    .through([...left, ...right.slice(1, -1).reverse()])
+    .fill(g.fillStyle(ink, alpha), 4.4, true);
+  fillBetween(g.fillStyle(COAL, alpha), left, right);
+  for (const { tone, edge } of glow)
+    fillBetween(g.fillStyle(tone, alpha), placed(edge, -1), placed(edge, 1));
   if (!fine) return;
   // The light falls from the upper left, on the side turned to it.
   const lit = dy - dx > 0 ? 1 : -1;

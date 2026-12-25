@@ -1,4 +1,5 @@
 import type Phaser from "phaser";
+import type { LayerList } from "./command-list";
 import type { DrawCommands } from "./draw-commands";
 import { MOST_SCALE } from "./paths";
 import type { ShapePipeline } from "./vertices";
@@ -47,9 +48,9 @@ export function setStillCutter(lib: typeof Phaser, draw?: DrawCommands) {
  * nothing where Phaser's own renderer will read it (its Canvas one, or
  * another version's).
  */
-export function ownList(g: Phaser.GameObjects.Graphics): number[] | undefined {
+export function ownList(g: Phaser.GameObjects.Graphics): LayerList | undefined {
   if (!cutter || !drawnByWebgl(g)) return undefined;
-  return (g as unknown as { commandBuffer: number[] }).commandBuffer;
+  return (g as unknown as { commandBuffer: LayerList }).commandBuffer;
 }
 
 /** Numbers in a vertex (vertices.ts). */

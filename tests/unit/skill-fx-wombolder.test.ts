@@ -91,6 +91,21 @@ describe.each(Object.entries(LOOKS))("Wombolder with %s", (_name, look) => {
     expect(far).toBeLessThan(ran + 60);
   });
 
+  it("throws Burrow Rush's stones and dust from the floor", () => {
+    const { scene } = stage(),
+      a = move("burrow-rush"),
+      { cast, impact } = wombolderFx["burrow-rush"],
+      thrown = () => (fxFor(scene) as any).particles as { y: number }[];
+    cast!(scene, a, AT.x, AT.y, 0, COLOR, shotAt(0.05), () => AT);
+    const dug = thrown().length;
+    expect(dug).toBeGreaterThan(0);
+    impact!(scene, a, AT.x, AT.y, COLOR, shotAt(0.2));
+    expect(thrown().length).toBeGreaterThan(dug);
+    // Within a heap's width of the floor under its feet, never at its middle.
+    for (const { y } of thrown())
+      expect(Math.abs(y - AT.y - FEET)).toBeLessThan(9);
+  });
+
   it("shows how far Grudge Thump taunts", () => {
     const { scene, widths, outlines } = stage(),
       a = move("grudge-thump");

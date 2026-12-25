@@ -126,6 +126,14 @@ export function flatCover(commands: readonly number[], view: View): number {
       const corner = (k: number) => at(a[1 + k * 2], a[2 + k * 2]);
       for (let k = 0; k + 3 < a[0] * 2; k += 2)
         fills([corner(k), corner(k + 1), corner(k + 3), corner(k + 2)]);
+    } else if (what === COMMAND.FILL_POINTS || what === COMMAND.STROKE_POINTS) {
+      const line = Array.from({ length: a[0] }, (_, k) =>
+        at(a[2 + k * 2], a[3 + k * 2]),
+      );
+      if (a[1]) line.push(line[0]);
+      path = [line];
+      if (what === COMMAND.FILL_POINTS) fills(line);
+      else strokes(line);
     } else if (what === COMMAND.CLOSE_PATH) {
       const last = path[path.length - 1];
       if (last?.length) last.push(last[0]);

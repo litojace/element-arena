@@ -1,5 +1,6 @@
 import type Phaser from "phaser";
 import { arcSegments } from "./arc-segments";
+import { CommandList, numbersOf } from "./command-list";
 import { COMMAND, numbersAfter } from "./commands";
 import { meshOf } from "./stills";
 
@@ -16,8 +17,9 @@ export function drawnPoints(
   layer: Pick<Phaser.GameObjects.Graphics, "commandBuffer">,
 ): number {
   // A stand-in scene's layers (unit tests) have no commands.
-  const commands = layer.commandBuffer as unknown;
-  if (!Array.isArray(commands)) return 0;
+  const list = layer.commandBuffer as unknown;
+  if (!Array.isArray(list) && !(list instanceof CommandList)) return 0;
+  const commands = numbersOf(list);
   let drawn = 0,
     path = 0;
   for (let i = 0; i < commands.length;) {
@@ -49,6 +51,11 @@ export function drawnPoints(
       case COMMAND.STROKE_ELLIPSE:
         // Its points are the fifth number after it.
         drawn += commands[i + 5];
+        break;
+      case COMMAND.FILL_POINTS:
+      case COMMAND.STROKE_POINTS:
+        path = commands[i + 1];
+        drawn += path;
         break;
       case COMMAND.FILL_BAND:
         // Two points a station.

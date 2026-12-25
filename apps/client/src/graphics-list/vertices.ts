@@ -218,26 +218,62 @@ export function fillCut(
   }
 }
 
-/** A triangle with its corners in the layer's own space. */
-export function fillTriangle(
+/** The numbers a triangle takes in a list: its command, then its corners. */
+export const TRIANGLE = 7;
+
+/**
+ * `count` triangles one after another in a list, the first one's command at
+ * `from`, with their corners in the layer's own space.
+ */
+export function fillTriangles(
   pipeline: ShapePipeline,
-  x0: number,
-  y0: number,
-  x1: number,
-  y1: number,
-  x2: number,
-  y2: number,
+  commands: ArrayLike<number>,
+  from: number,
+  count: number,
   { a, b, c, d, e, f }: Matrix,
 ) {
-  triangle(
-    pipeline,
-    x0 * a + y0 * c + e,
-    x0 * b + y0 * d + f,
-    x1 * a + y1 * c + e,
-    x1 * b + y1 * d + f,
-    x2 * a + y2 * c + e,
-    x2 * b + y2 * d + f,
-  );
+  const { TL, TR, BL } = pipeline.fillTint;
+  for (let n = 0; n < count;) {
+    // As many triangles as there is room for.
+    const unit = room(pipeline, 3),
+      f32 = pipeline.vertexViewF32,
+      u32 = pipeline.vertexViewU32,
+      space = pipeline.vertexCapacity - pipeline.vertexCount,
+      until = Math.min(count, n + Math.floor(space / 3)),
+      vertices = (until - n) * 3;
+    let at = pipeline.vertexCount * VERTEX;
+    for (; n < until; n++, at += VERTEX * 3) {
+      const i = from + n * TRIANGLE,
+        x0 = commands[i + 1],
+        y0 = commands[i + 2],
+        x1 = commands[i + 3],
+        y1 = commands[i + 4],
+        x2 = commands[i + 5],
+        y2 = commands[i + 6];
+      f32[at] = x0 * a + y0 * c + e;
+      f32[at + 1] = x0 * b + y0 * d + f;
+      f32[at + 2] = 0;
+      f32[at + 3] = 0;
+      f32[at + 4] = unit;
+      f32[at + 5] = SOLID;
+      u32[at + 6] = TL;
+      f32[at + 7] = x1 * a + y1 * c + e;
+      f32[at + 8] = x1 * b + y1 * d + f;
+      f32[at + 9] = 0;
+      f32[at + 10] = 1;
+      f32[at + 11] = unit;
+      f32[at + 12] = SOLID;
+      u32[at + 13] = TR;
+      f32[at + 14] = x2 * a + y2 * c + e;
+      f32[at + 15] = x2 * b + y2 * d + f;
+      f32[at + 16] = 1;
+      f32[at + 17] = 1;
+      f32[at + 18] = unit;
+      f32[at + 19] = SOLID;
+      u32[at + 20] = BL;
+    }
+    written(pipeline, vertices);
+  }
 }
 
 /** A box in the layer's own space. */
