@@ -1,7 +1,8 @@
 /**
  * Each end as the game shows it today, at 852×393, scale 2; with LANG_SMALL=vi
  * (or es) on a small phone in that language, with VICTORY=<id> as the owner
- * of that victory scene and AT=<ms> to catch it.
+ * of that victory scene and AT=<ms> to catch it, with BOSS=<id> as raids
+ * against that boss.
  */
 import { test } from "@playwright/test";
 import { mkdirSync } from "node:fs";
@@ -25,11 +26,17 @@ const look: Look = {
   ...(lang ? { inset: NO_INSET, lang } : PHONE),
   victory: process.env.VICTORY,
 };
-const suffix = lang ? `-${lang}` : "";
+const boss = process.env.BOSS;
+const suffix = `${boss ? `-${boss}` : ""}${lang ? `-${lang}` : ""}`;
 const only = (process.env.ENDS ?? "").split(",").filter(Boolean);
 
 for (const end of ENDS.filter((e) => !only.length || only.includes(e.name)))
   test(end.name, async ({ browser }) => {
+    const { room } = end,
+      asked =
+        boss && room.kind === "raid"
+          ? { ...end, room: { ...room, boss } }
+          : end;
     mkdirSync(OUT, { recursive: true });
     const context = await browser.newContext({
       viewport: lang ? SMALL : SIZE,
@@ -39,7 +46,7 @@ for (const end of ENDS.filter((e) => !only.length || only.includes(e.name)))
     });
     try {
       const page = await context.newPage();
-      const errors = await playOut(page, end, look);
+      const errors = await playOut(page, asked, look);
       await settled(page, AT);
       await page.screenshot({ path: `${OUT}/${end.name}${suffix}.png` });
       await page.locator("#result-details").tap();

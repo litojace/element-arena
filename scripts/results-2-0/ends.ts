@@ -1,8 +1,8 @@
 /**
  * Every way a match can end, as the server sends it to the harness's real
  * client: which room, what its last snapshot says, and what the account's
- * records, coins and XP answer. The inventory's pictures ("Hiện tại") and
- * the directions' pictures are taken from this one list.
+ * records, coins and XP answer. The pictures (today.spec.ts) and
+ * tests/visual/results-stage.spec.ts play from this one list.
  */
 import { expect, type Page } from "@playwright/test";
 import {

@@ -2,7 +2,8 @@
 
 The win and lose screens drawn again (owner, 25 Dec 2026), for version 2.0.
 Direction A, on the court, with a podium for a free-for-all (owner, 25 Dec
-2026: "Mẫu A có bục"). Mock-ups: `scripts/results-2-0/directions/`.
+2026: "Mẫu A có bục"). The mock-ups: branch
+`claude/results-2-0-pictures`, `directions/` and `a-2/`.
 Pictures of every end as it was: `scripts/results-2-0/today.spec.ts`.
 
 ## The ends
