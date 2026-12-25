@@ -256,6 +256,8 @@ import { canvas2d } from "../app/canvas2d";
 import type { PlazaScreenOptions } from "./plaza-screen";
 import { paintGround, paintedMap } from "./plaza-painted";
 import { keepPictures } from "./kept-pictures";
+import { UnderPanel } from "./under-panel";
+import { drawVignette } from "./vignette";
 import {
   BOARD,
   CAFE,
@@ -408,6 +410,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   const cv = need<HTMLCanvasElement>("pz-cv"),
     ctx = canvas2d(cv, "the Plaza");
   const kept = keepPictures(ctx, nightLight);
+  const under = new UnderPanel(layer, cv, () => redraw());
   // What of the HUD covers the canvas, for the name tags under it.
   const hudCovers = watchHudCovers(cv, layer);
   const viewOf = () => ({ cam, Z, NW, NH, covers: hudCovers.rects() });
@@ -5853,8 +5856,9 @@ export function openPlaza(options: PlazaScreenOptions) {
       readyWaiters = [];
       for (const w of waiting) w();
     }
-    if (low ? !lowPace.draw(now, covered() || document.hidden) : !cap.draw(now))
-      return;
+    const paused = covered() || document.hidden,
+      due = low ? lowPace.draw(now, paused) : cap.draw(now);
+    if (!due && !under.uncovers(covered())) return;
     reach("drawn");
     if (probe) {
       if (covered() || document.hidden) probe.pause();
@@ -6220,6 +6224,17 @@ export function openPlaza(options: PlazaScreenOptions) {
       }
     }
     kept.nextFrame(performance.now());
+    drawFrame();
+  }
+  /** The Plaza as it stands now, but for what an open panel hides. */
+  function drawFrame() {
+    under.draw(ctx, covered(), drawView);
+  }
+  /** Drawn at once, between frames: the canvas or what covers it changed. */
+  function redraw() {
+    if (running && !frozen) drawFrame();
+  }
+  function drawView() {
     ctx.setTransform(PS, 0, 0, PS, 0, 0);
     ctx.imageSmoothingQuality = "high";
     // A hooked fish's fight: its close-up comes in over the Plaza, then
@@ -6237,18 +6252,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     ctx.translate(-cam.x, -cam.y);
     drawWorld(ctx, T);
     ctx.restore();
-    const vg = ctx.createRadialGradient(
-      NW / 2,
-      NH / 2,
-      NH * 0.45,
-      NW / 2,
-      NH / 2,
-      NH * 0.95,
-    );
-    vg.addColorStop(0, "rgba(0,0,0,0)");
-    vg.addColorStop(1, "rgba(5,10,25,.35)");
-    ctx.fillStyle = vg;
-    ctx.fillRect(0, 0, NW, NH);
+    drawVignette(ctx, NW, NH);
     if (fv)
       fightView.draw(
         ctx,
@@ -6285,7 +6289,11 @@ export function openPlaza(options: PlazaScreenOptions) {
     renderQuests();
     sized = true;
   }
-  const ro = new ResizeObserver(resize);
+  const ro = new ResizeObserver(() => {
+    resize();
+    // Setting its size cleared the canvas: drawn again before it is seen.
+    if (ready) redraw();
+  });
   ro.observe(layer);
   resize();
   prep();
@@ -6522,6 +6530,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       removeEventListener("orientationchange", joyReset);
       stopHidden();
       kept.stop();
+      under.stop();
       hideAlbum();
       album.close();
       busyWatch.disconnect();

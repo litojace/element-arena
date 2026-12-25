@@ -3147,6 +3147,30 @@ times each, at High: 767 → 510 a frame standing still at night. Walking is not
 measured; Low has no light map. `tests/unit/night-light.test.ts` counts the
 paintings.
 
+**The Plaza under its open Shop** (`plaza/under-panel.ts`,
+`plaza/skip-hidden.ts`). The Shop's panel is opaque and covers three quarters
+of a phone, and the Plaza went on drawing whole behind it. While the panel
+rests there, each picture and shape that would land wholly under it is left
+out, and what covers all of it (the ground, the night) is drawn only in the
+four pieces round it. The strips that show keep their full rate. Taking turns,
+five times each, by day: 383 → 277 a frame at High, 164 → 106 at Low; at night
+384 → 270 and 161 → 104. The page's own drawing takes a little longer for the
+asking: 3.3 → 4.1 ms at High, 1.6 → 1.9 ms at Low
+(`docs/perf/heat/under-the-shop.txt`). With the Shop closed no cost could be
+measured, and it opens as fast as before. Past the panel the pixels are the
+same to the bit, compared at 70 spots at both levels, by day and at night (but
+for the Dash Track's running clock, which moves on between any two drawings).
+While the panel opens or closes the Plaza is drawn whole, and what a smaller
+panel or a turned phone uncovers is drawn before the browser paints
+(`tests/visual/plaza-under-panel.spec.ts`).
+
+Tried first, and worse: one clip round the panel cost the GPU more than no clip
+(406 → 589 at High). Drawing the whole scene in four clipped strips cost it
+less (389 → 226), but ran the scene's code four times (2.9 → 8.1 ms a frame),
+which an older phone can't spare; choosing what each strip draws by where
+things stand lost the stage's speakers and the pads' beams, which reach
+further than their places say.
+
 **Tried, and no gain:** the fountain's strokes joined (its glints, splash
 rings, coins and swell lines, each kind as one path or all of them: within the
 noise at both levels); pictures held in CPU memory or as ImageBitmaps (their
