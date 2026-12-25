@@ -11,6 +11,7 @@ import {
 import {
   ENTER_MAX,
   ENTRANCE_SECONDS,
+  auraLight,
   entrancePose,
   entranceRing,
   entranceTop,
@@ -164,6 +165,32 @@ describe("a Mythical's entrance", () => {
     }
   });
 
+  it("on the stage its aura and head sparks fade in over the still pet, its ring there all along", () => {
+    for (const skin of mythicals) {
+      const at = (e: number, light?: number) =>
+        mythicSprites(
+          skin,
+          e,
+          { view: "front", moving: false, orbit: true, light },
+          [],
+        );
+      // Nothing the picture before didn't have, on its first frame.
+      for (const s of at(0, auraLight(0)))
+        expect(s.alpha, `${skin.id} ${s.kind}`).toBe(
+          s.kind === "orbit" ? 1 : 0,
+        );
+      // Then up a little a frame, whole from a quarter of a second on.
+      let before = 0;
+      for (let e = 0; e < 0.3; e += 1 / 60) {
+        const sigil = at(e, auraLight(e)).find((s) => s.kind === "sigil")!;
+        expect(sigil.alpha - before, `${skin.id} ${e}`).toBeLessThan(0.1);
+        before = sigil.alpha;
+      }
+      expect(at(0.25, auraLight(0.25))).toEqual(at(0.25));
+    }
+    expect(auraLight(null)).toBe(1);
+  });
+
   it("plays in the Lobby and on the stage, as its parts take over; never in a fight", () => {
     const lobby = readFileSync("apps/client/src/pets/lobby-pet-rig.ts", "utf8");
     const stage = readFileSync(
@@ -173,6 +200,7 @@ describe("a Mythical's entrance", () => {
     const fight = readFileSync("apps/client/src/pets/pet-follow.ts", "utf8");
     expect(lobby).toContain("entranceT: entering");
     expect(stage).toContain("entranceT: entering");
+    expect(stage).toContain("light: auraLight(entering)");
     expect(fight).not.toContain("entrance");
   });
 });

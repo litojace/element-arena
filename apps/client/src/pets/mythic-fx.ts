@@ -401,6 +401,12 @@ export function mythicSprites(
      * `live`: the canvases), so it is drawn here: Nebula Shell's ring.
      */
     orbit?: boolean;
+    /**
+     * How far its aura and head sprites have come in (0 to 1), over a
+     * picture that has none (mythic-entrance.ts auraLight). Its ring
+     * (`orbit`) is in every picture, and its entrance keeps its own time.
+     */
+    light?: number;
   },
   out: MythicSprite[],
 ): MythicSprite[] {
@@ -755,6 +761,10 @@ export function mythicSprites(
       [px, py],
       put,
     );
+
+  if (o.light !== undefined && o.light < 1)
+    for (let i = 0; i < n; i++)
+      if (out[i]!.kind !== "orbit") out[i]!.alpha *= o.light;
 
   // ---- its entrance ----
   const e = o.entranceT;

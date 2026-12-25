@@ -205,6 +205,10 @@ layer of its own: without one, its fade had the Lobby round it painted again
 (50 ms more). On the Shop's and My Pets' stage at Low the pet stands still,
 as everything in a panel does there.
 
+On the stage its aura and its head's sparks fade in over its first 0.25 s
+(`auraLight`): the svg that stands there while its parts are painted has
+neither, and its circle on the floor used to blink on.
+
 **Room on the stage** (25 Dec). On a phone the pet stands low on its stage,
 its floor just over its power's name: World Seed's tree and Aurora Bloom's
 crystal were cut flat by the stage's top edge as they sprang up.

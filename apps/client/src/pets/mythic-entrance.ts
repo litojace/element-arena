@@ -173,6 +173,17 @@ export function entranceRing(
 }
 const RING_REST = { reach: 1, alpha: 1 };
 
+/** How long its aura takes to come in on the stage (s). */
+const AURA_IN = 0.25;
+/**
+ * How far its aura and its head's sparks have come in, `e` seconds into its
+ * arrival on the Shop's stage (1 once it has arrived): the svg standing
+ * there until its parts are painted has neither. The Lobby's still picture
+ * has both (mythic-still.ts), so there they are never faded.
+ */
+export const auraLight = (e: number | null) =>
+  e === null ? 1 : span(e, 0, AURA_IN);
+
 /** A whole-pet pose with its entrance's laid over it (`out`, reused). */
 export function withEntrance(
   pose: WholePose,

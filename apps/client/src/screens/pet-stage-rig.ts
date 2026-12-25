@@ -35,6 +35,7 @@ import { drawWithMythic, standAt } from "../pets/mythic-fx-canvas";
 import { drawRigParts } from "../pets/rig-canvas";
 import {
   ENTRANCE_SECONDS,
+  auraLight,
   withEntrance,
   withEntranceTop,
   type WholePose,
@@ -272,6 +273,7 @@ export function createPetStageRig(env: StageEnv) {
         trick,
         trickP: trick ? 1 - trickT / PET_TRICK_SECONDS[trick] : 0,
         entranceT: entering,
+        light: auraLight(entering),
         idle: true,
         orbit: true,
       },
