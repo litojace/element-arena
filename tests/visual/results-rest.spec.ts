@@ -30,9 +30,8 @@ const push = (page: Page, over: object) =>
     return w.__glDraws - from;
   }, over);
 
-test("the court rests behind the results and wakes for the rematch", async ({
-  page,
-}) => {
+/** A won bot match's results, up long enough for the court to rest. */
+async function restedResults(page: Page) {
   await page.setViewportSize({ width: 844, height: 390 });
   await page.addInitScript(() => {
     const w = window as any;
@@ -61,6 +60,16 @@ test("the court rests behind the results and wakes for the rematch", async ({
     scores: { me: 3, "target-ABC123": 0 },
   });
   await expect(page.locator(".action-overlay h2")).toBeVisible();
+  await expect
+    .poll(() => draws(page), { timeout: 20_000, message: "resting" })
+    .toBe(0);
+  return errors;
+}
+
+test("the court rests behind the results and wakes for the rematch", async ({
+  page,
+}) => {
+  const errors = await restedResults(page);
   // What it rests behind covers all of it, with nothing seen through.
   const cover = await page.evaluate(() => {
     const overlay = document.getElementById("arena-overlay")!,
@@ -76,14 +85,33 @@ test("the court rests behind the results and wakes for the rematch", async ({
   });
   expect(cover.box).toEqual(cover.screen);
   expect(cover.alpha).toBe(255);
-  await expect
-    .poll(() => draws(page), { timeout: 20_000, message: "resting" })
-    .toBe(0);
 
   const first = await push(page, { phase: "playing", winner: null });
   expect(first, "a fresh court before the results are gone").toBeGreaterThan(0);
   await expect
     .poll(() => draws(page), { timeout: 20_000, message: "awake again" })
     .toBeGreaterThan(0);
+  expect(errors).toEqual([]);
+});
+
+test("a rematch with another fighter loads after the court rested", async ({
+  page,
+}) => {
+  const errors = await restedResults(page);
+  // Change fighter is the rematch: its first snapshot is the next briefing.
+  await page.evaluate(() => {
+    const w = window as any;
+    w.__snap.players.find((p: any) => p.id === "me").character = "mossloth";
+  });
+  await push(page, { phase: "briefing", winner: null, instructionsReady: [] });
+  await expect
+    .poll(
+      async () => {
+        await push(page, {});
+        return page.locator("#instructions-ready").isEnabled();
+      },
+      { timeout: 30_000, message: "loaded" },
+    )
+    .toBe(true);
   expect(errors).toEqual([]);
 });

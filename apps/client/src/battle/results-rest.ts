@@ -10,8 +10,8 @@ import { onPageShow, onShown } from "../app/lifecycle";
  *
  * Nothing the results show or play comes from the court's frames: their
  * animations are CSS, the sounds have their own clock, the room is the
- * server's. The court is kept, and wakes with the next phase. A fighter
- * picked meanwhile loads from there on, behind the loading screen.
+ * server's. The court is kept, and wakes with the next phase. (Change
+ * fighter is the rematch itself: that fighter loads in the next briefing.)
  */
 /** From the match's end until the court rests (ms): past the results' own
  *  entrance, and a raid victory's look at the fallen boss (2.8 s, style.css). */
