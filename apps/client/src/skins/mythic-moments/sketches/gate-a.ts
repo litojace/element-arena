@@ -1,219 +1,147 @@
 import { smoothstep } from "../../../animation/fade-curves";
-import { easeIn, easeOut, hash, mix, pop, span } from "../../fx-timing";
+import { easeIn, easeOut, hash, lerpColor, mix, span } from "../../fx-timing";
 import { aboveFloor, faded } from "../../signature/pens";
 import {
   arc,
   contactShadow,
-  cutStar,
   solidShape,
   stageAt,
   type G,
+  type Pt,
   type Stage,
 } from "../../signature/shapes";
-import type { MythicScene } from "../scene";
 import type { VoidTone } from "../void-tone";
+import type { MythicScene } from "../scene";
 import {
   both,
   chunk,
-  pillar,
+  heaved,
   placed,
   rune,
   runes,
   standing,
   STONE,
   theVoid,
-  type Pillar,
+  type Place,
   type Uv,
 } from "./void-kit";
 
 /**
- * Gate, direction A: the ruined temple. A gate twice as wide on three steps,
- * broken pillars either side; the void in it pulls their stones in, and the
- * light of its runes runs outward from stone to stone as the knight comes out.
+ * Gate, direction A: the sealed gate. Twice as tall, its two doors chained
+ * shut; the chains strain, burst link by link, the doors swing open and the
+ * void's mist rolls out to both sides. It stands past the wearer's own name,
+ * which waits for it (`plate`).
  */
-const LENGTH = 2.5;
-const PILLARS: Pillar[] = [
-  { x: 152, y: -36, h: 34, w: 13, lean: 0.16, broken: true },
-  { x: 131, y: -32, h: 58, w: 15, broken: true },
-  { x: 108, y: -27, h: 82, w: 17 },
-];
-/** The steps, from the lowest: how wide, where it starts and ends. */
-const STEPS = [
-  { w: 99, y: -3, h: 6 },
-  { w: 90, y: -9, h: 5.5 },
-  { w: 81, y: -14.5, h: 5.5 },
-];
-const FLOOR = -20;
-
-function steps(g: G, s: Stage, up: number, on: number, tone: VoidTone) {
-  for (const x of [-66, -22, 22, 66])
-    contactShadow(g, s, { x, y: -2.5, w: 62 * up }, 0.5 * up);
-  const pen = aboveFloor(g, s.at({ x: 0, y: -2 }).y);
-  for (const { w, y, h } of STEPS) {
-    const at = standing(s, { x: 0, y: y + (1 - up) * 26 });
-    solidShape(
-      pen,
-      placed(
-        at,
-        both([
-          [w, 0],
-          [w - 1, h],
-        ]),
-      ),
-      STONE.base,
-      STONE.ink,
-      1.5 * s.u,
-    );
-    pen.fillStyle(STONE.lit).fillPoints(
-      placed(
-        at,
-        both([
-          [w - 1.4, h - 0.4],
-          [w - 1.6, h - 2],
-        ]),
-      ),
-      true,
-    );
-    if (on > 0)
-      for (const way of [-1, 1]) {
-        const reach = mix(8, w - 5, on);
-        pen.lineStyle(1.7 * s.u, tone.rune, 0.95 * on).strokePoints(
-          placed(at, [
-            [way * 6, 2],
-            [way * reach, 2],
-          ]),
-        );
-      }
-  }
-}
-
-/** The arch: an outline out and over, and back in round the way through. */
+const LENGTH = 2.6;
+const BURST = 0.86;
+const FOOT = -5;
+/** The way through: a pointed arch. */
+const HALF = 50,
+  SPRING = 82,
+  APEX = 146;
+/** Its curve from the foot to the point, on the right. */
+const CURVE: Uv[] = Array.from({ length: 9 }, (_, i) => {
+  const k = i / 8;
+  return [
+    HALF * Math.cos((k * Math.PI) / 2) ** 0.8,
+    mix(SPRING, APEX, Math.sin((k * Math.PI) / 2) ** 1.15),
+  ];
+});
 const OUT: Uv[] = [
-  [86, 0],
-  [84, 44],
-  [88, 60],
-  [80, 78],
-  [92, 92],
-  [66, 84],
-  [44, 90],
-  [22, 92],
+  [68, 0],
+  [67, 78],
+  [72, 92],
+  [66, 108],
+  [77, 136],
+  [54, 124],
+  [38, 148],
+  [18, 163],
+  [9, 176],
+  [0, 186],
 ];
-const WAY = { w: 64, h: 74 };
-const inner = (n = 12): Uv[] =>
-  arc({ x: 0, y: 30 }, WAY.w, WAY.h - 30, 0, Math.PI, n).map((p): Uv => [
-    p.x,
-    p.y,
-  ]);
 
-function arch(
+function frame(
   g: G,
   s: Stage,
-  up: number,
+  at: Place,
   lit: number,
-  open: number,
   tone: VoidTone,
   plain: boolean,
 ) {
-  const at = standing(s, { x: 0, y: FLOOR + (1 - up) * 104 }),
-    line = 1.8 * s.u;
+  const line = 1.8 * s.u;
   for (const way of [-1, 1]) {
     const m = (l: Uv[]) =>
-        placed(
-          at,
-          l.map(([u, v]): Uv => [way * u, v]),
-        ),
-      // From the foot out, over to the middle, and back down the inside.
-      half: Uv[] = [
-        [64, 0],
-        ...OUT,
-        [0, 95],
-        [0, WAY.h],
-        ...inner(12).slice(0, 7).reverse().slice(1),
-      ];
-    solidShape(g, m(half), STONE.base, STONE.ink, line);
-    // The light comes from the upper left.
-    g.fillStyle(STONE.lit).fillPoints(
-      m(
-        way < 0
-          ? [
-              [85, 1],
-              [83, 44],
-              [87, 60],
-              [79, 78],
-              [90, 91],
-              [72, 84],
-              [74, 60],
-              [75, 44],
-              [76, 1],
-            ]
-          : [
-              [70, 1],
-              [70, 30],
-              [66, 48],
-              [62, 47],
-              [64, 30],
-              [64.6, 1],
-            ],
-      ),
-      true,
+      placed(
+        at,
+        l.map(([u, v]): Uv => [way * u, v]),
+      );
+    solidShape(
+      g,
+      m([[HALF, 0], ...OUT, ...[...CURVE].reverse()]),
+      STONE.base,
+      STONE.ink,
+      line,
     );
-    g.fillStyle(STONE.shade).fillPoints(
-      m(
-        way < 0
-          ? [
-              [65, 1],
-              [65, 30],
-              [58, 53],
-              [62, 54],
-              [70, 30],
-              [70, 1],
-            ]
-          : [
-              [85, 1],
-              [83, 44],
-              [87, 60],
-              [79, 78],
-              [90, 91],
-              [70, 80],
-              [74, 60],
-              [73, 44],
-              [74, 1],
-            ],
-      ),
-      true,
-    );
-    g.fillStyle(STONE.lit).fillPoints(
+    g.fillStyle(way < 0 ? STONE.lit : STONE.shade).fillPoints(
       m([
-        [0, 94],
-        [22, 91],
-        [44, 89],
-        [66, 83],
-        [64, 80],
-        [43, 86],
-        [22, 88],
-        [0, 91],
+        [67, 1],
+        [66, 78],
+        [71, 92],
+        [65, 108],
+        [75, 134],
+        [62, 124],
+        [59, 104],
+        [62, 90],
+        [60, 78],
+        [60, 1],
       ]),
       true,
     );
-    // Its foot.
+    g.fillStyle(way < 0 ? STONE.shade : STONE.lit).fillPoints(
+      m([
+        [HALF + 1, 1],
+        [HALF + 1, 82],
+        ...CURVE.slice(1, 8).map(([u, v]): Uv => [u + 1, v + 1]),
+        ...CURVE.slice(1, 8)
+          .reverse()
+          .map(([u, v]): Uv => [u + 4, v + 4]),
+        [HALF + 4, 82],
+        [HALF + 4, 1],
+      ]),
+      true,
+    );
+    g.fillStyle(STONE.lit).fillPoints(
+      m([
+        [0, 184],
+        [9, 174],
+        [18, 161],
+        [38, 146],
+        [53, 123],
+        [50, 121],
+        [36, 142],
+        [16, 157],
+        [0, 172],
+      ]),
+      true,
+    );
     solidShape(
       g,
       m([
-        [60, 0],
-        [61, 9],
-        [89, 9],
-        [91, 0],
+        [HALF - 4, 0],
+        [HALF - 3, 10],
+        [73, 10],
+        [76, 0],
       ]),
       STONE.base,
       STONE.ink,
       line,
     );
     if (!plain)
-      for (const v of [25, 42])
+      for (const v of [28, 48, 66])
         g.lineStyle(1.1 * s.u, STONE.ink, 0.8).strokePoints(
           m([
-            [65, v],
-            [84, v],
+            [HALF, v],
+            [67, v],
           ]),
         );
     runes(
@@ -221,120 +149,347 @@ function arch(
       s,
       (u, v) => at(way * u, v),
       [
-        rune(0, 75, 18),
-        rune(1, 75, 34),
-        rune(2, 76, 53),
-        rune(4, 72, 72),
-        rune(3, 48, 79, 0.8),
-        rune(0, 27, 82, 0.8),
+        rune(0, 59, 19),
+        rune(1, 59, 38),
+        rune(2, 59, 57),
+        rune(4, 60, 77),
+        rune(3, 58, 103),
+        rune(0, 41, 131, 0.9),
+        rune(2, 20, 151, 0.8),
       ],
       lit,
       tone,
     );
   }
-  // The edge of light round the way through.
-  g.lineStyle(2.6 * s.u, tone.rune, open).strokePoints(
-    placed(at, [[WAY.w, 1], ...inner(20), [-WAY.w, 1]]),
-  );
-  // The keystone.
-  const at2 = (l: Uv[]) => placed(at, l);
+  // The stone at its point.
+  const p = (l: Uv[]) => placed(at, l);
   solidShape(
     g,
-    at2([
-      [-10, 83],
-      [0, 96],
-      [10, 83],
-      [0, 70],
+    p([
+      [-9, 168],
+      [0, 184],
+      [9, 168],
+      [0, 153],
     ]),
     tone.rune,
     STONE.ink,
     line,
   );
   g.fillStyle(tone.hot).fillPoints(
-    at2([
-      [-7, 83],
-      [0, 92],
-      [0, 83],
+    p([
+      [-6, 168],
+      [0, 179],
+      [0, 168],
     ]),
     true,
   );
 }
 
+/** One door on its hinge: `open` 0 shut to 1 swung toward us. */
+function door(
+  g: G,
+  s: Stage,
+  at: Place,
+  way: number,
+  open: number,
+  lit: number,
+  tone: VoidTone,
+  plain: boolean,
+) {
+  const turn = open * 2.3,
+    c = Math.cos(turn),
+    near = Math.sin(turn),
+    // From the hinge, `u` 0 at the hinge to 1 at the edge.
+    m = (l: Uv[]) =>
+      l.map(([u, v]) => {
+        const k = 1 - u / HALF;
+        return at(
+          way * (HALF - HALF * k * c),
+          v * (1 + 0.1 * near * k) - 7 * near * k,
+        );
+      });
+  if (Math.abs(c) < 0.03) return;
+  const leaf: Uv[] = [[0, 0], [HALF, 0], ...CURVE.slice(0, 9)];
+  solidShape(g, m(leaf), c < 0 ? STONE.base : 0x2c2a3f, STONE.ink, 1.5 * s.u);
+  if (c < 0) {
+    // Its inner face, lit by what it opened on.
+    g.fillStyle(way > 0 ? STONE.shade : STONE.lit).fillPoints(
+      m([
+        [34, 4],
+        [48, 4],
+        [47, 84],
+        [36, 112],
+        [34, 108],
+      ]),
+      true,
+    );
+    g.lineStyle(2.4 * s.u, tone.rune, 0.9).strokePoints(
+      m([
+        [8, 8],
+        [42, 8],
+        [42, 84],
+        [30, 106],
+        [8, 122],
+      ]),
+      true,
+      true,
+    );
+    if (!plain)
+      runes(
+        g,
+        s,
+        (u, v) => m([[u, v]])[0],
+        [rune(2, 24, 30, 1.7), rune(3, 24, 58, 1.7), rune(4, 22, 88, 1.7)],
+        1,
+        tone,
+        0.9,
+      );
+    return;
+  }
+  // Iron bands, and the half of the seal it carries.
+  for (const v of [16, 58, 96])
+    (g.lineStyle(4.4 * s.u, STONE.ink).strokePoints(
+      m([
+        [1, v],
+        [v > 90 ? 44 : 49, v],
+      ]),
+    ),
+      g.lineStyle(2.4 * s.u, STONE.lit).strokePoints(
+        m([
+          [1, v + 0.6],
+          [v > 90 ? 44 : 49, v + 0.6],
+        ]),
+      ));
+  for (const r of plain ? [26] : [26, 20]) {
+    const half = arc({ x: 0, y: 104 }, r, r, -Math.PI / 2, Math.PI / 2, 14).map(
+      (p): Uv => [Math.max(0, p.x), p.y],
+    );
+    g.lineStyle(3.4 * s.u, STONE.ink, 0.8).strokePoints(m(half));
+    if (lit > 0) {
+      g.lineStyle(4.4 * s.u, tone.rune, 0.5 * lit).strokePoints(m(half));
+      g.lineStyle(1.7 * s.u, tone.hot, lit).strokePoints(m(half));
+    }
+  }
+  runes(
+    g,
+    s,
+    (u, v) => m([[u, v]])[0],
+    [
+      [
+        [0, 118],
+        [9, 104],
+        [0, 90],
+      ],
+      rune(2, 24, 74),
+      rune(0, 24, 38),
+    ],
+    lit,
+    tone,
+    0.9,
+  );
+}
+
+/** A chain from the gate's shoulder to its stake in the floor. */
+const LINKS = 15;
+function chain(
+  g: G,
+  s: Stage,
+  from: Pt,
+  to: Pt,
+  t: number,
+  tone: VoidTone,
+  plain: boolean,
+) {
+  const pull = span(t, 0.42, BURST),
+    after = t - BURST,
+    n = plain ? 11 : LINKS,
+    sag =
+      mix(20, 2, easeOut(pull)) +
+      1.4 * Math.sin(t * 70) * pull * (after < 0 ? 1 : 0);
+  if (after > 0.55) return;
+  for (let i = 0; i < n; i++) {
+    const k = (i + 0.5) / n,
+      way = Math.sign(to.x),
+      fly = after > 0 ? after : 0,
+      // They burst from the middle out.
+      late = Math.max(0, fly - Math.abs(k - 0.5) * 0.14),
+      at = {
+        x: mix(from.x, to.x, k) + way * late * (60 * (hash(i) - 0.35)),
+        y: Math.min(
+          to.y + 4,
+          mix(from.y, to.y, k) +
+            sag * Math.sin(Math.PI * k) -
+            late * (90 * hash(i + 5)) +
+            420 * late * late,
+        ),
+      },
+      lean =
+        Math.atan2(to.y - from.y, to.x - from.x) +
+        late * 14 * (hash(i + 2) - 0.5),
+      flat = i % 2 ? 1.3 : 3.4,
+      pts = Array.from({ length: 12 }, (_, j) => {
+        const a = (j / 12) * Math.PI * 2,
+          u = Math.cos(a) * 5.6,
+          v = Math.sin(a) * flat;
+        return s.at({
+          x: at.x + u * Math.cos(lean) - v * Math.sin(lean),
+          y: at.y + u * Math.sin(lean) + v * Math.cos(lean),
+        });
+      }),
+      pen = faded(g, 1 - smoothstep(0.3, 0.55, fly));
+    pen.lineStyle(4.4 * s.u, STONE.ink).strokePoints(pts, true, true);
+    pen
+      .lineStyle(
+        2.2 * s.u,
+        lerpColor(STONE.lit, tone.hot, pull * (after < 0.1 ? 0.8 : 0.2)),
+      )
+      .strokePoints(pts, true, true);
+  }
+}
+
+/** The void's mist, rolling out along the floor behind everybody: one low
+ *  bank a side, thick by the gate and thin at its end. */
+function mist(g: G, s: Stage, t: number, tone: VoidTone, plain: boolean) {
+  const out = easeOut(span(t, 0.95, 1.6)),
+    left = 1 - smoothstep(1.85, 2.4, t);
+  if (out <= 0 || left <= 0) return;
+  const pen = faded(g, left * smoothstep(0, 0.3, out)),
+    deep = 0x07050d,
+    n = plain ? 24 : 42,
+    // It lies on the floor: by the gate at its foot, further out behind the
+    // next one's ring.
+    foot = (x: number) => mix(-5, -30, smoothstep(70, 122, x));
+  for (const way of [-1, 1])
+    for (const [k, color, a] of plain
+      ? [
+          [1, 0.84, 0.95],
+          [0.6, 0.7, 0.9],
+        ]
+      : [
+          [1.07, 0.3, 0.9],
+          [1, 0.88, 1],
+          [0.74, 0.78, 1],
+          [0.48, 0.66, 1],
+        ]) {
+      const reach = mix(56, 166, out),
+        line = Array.from({ length: n + 1 }, (_, i) => mix(0, reach, i / n)),
+        head = line.map((x, i) => {
+          const q = i / n,
+            puff =
+              Math.abs(Math.sin(q * Math.PI * 5.5 + t * 1.5 + k * 1.3)) ** 0.6,
+            tall =
+              (9 + 25 * (1 - q) ** 0.9) *
+              (0.55 + 0.45 * puff) *
+              Math.min(1, (1 - q) * 6 + 0.1);
+          return { x: way * x, y: foot(x) - tall * k };
+        });
+      pen.fillStyle(lerpColor(tone.rune, deep, color), a).fillPoints(
+        [
+          ...head,
+          ...[...line].reverse().map((x, i) => ({
+            x: way * x,
+            y: foot(x) + 2.4 * Math.sin((i / n) * Math.PI),
+          })),
+        ].map(s.at),
+        true,
+      );
+    }
+}
+
 export const GATE_A: MythicScene<VoidTone> = {
   length: LENGTH,
-  still: 1.35,
-  reach: { w: 340, h: 136, feet: 0.8 },
+  still: 1.45,
+  reach: { w: 340, h: 208, feet: 0.9 },
+  plate: (t) => 1 - smoothstep(0.02, 0.2, t) + smoothstep(2.2, 2.5, t),
   draw(under, _front, x, y, sc, t, _flat, plain, tone) {
     const s = stageAt(x, y, sc),
-      a = smoothstep(0, 0.1, t) * (1 - smoothstep(2.2, LENGTH, t)),
+      a = smoothstep(0, 0.08, t) * (1 - smoothstep(2.32, LENGTH, t)),
       g = faded(under, a),
-      gone = easeIn(span(t, 1.95, LENGTH)),
-      up = easeOut(span(t, 0.05, 0.42)) * (1 - gone),
-      open = pop(span(t, 0.42, 0.75)) * (1 - easeIn(span(t, 1.75, 2.05))),
-      lit = span(t, 0.25, 0.6),
-      // The wave: the light runs out from the gate, stone by stone.
-      wave = (at: number) => smoothstep(0.95 + at * 0.35, 1.1 + at * 0.35, t);
-    for (const p of PILLARS)
-      for (const way of [-1, 1]) {
-        const k = (p.x - 100) / 60,
-          rise = easeOut(span(t, 0.12 + k * 0.2, 0.5 + k * 0.2));
-        pillar(
-          g,
-          s,
-          { ...p, x: way * p.x, lean: way * (p.lean ?? 0) },
-          rise * (1 - gone),
-          wave(k),
-          tone,
-          plain,
-        );
-      }
-    const mid = aboveFloor(g, s.at({ x: 0, y: FLOOR }).y);
-    if (open > 0.02)
-      theVoid(
-        mid,
+      up = easeOut(span(t, 0.02, 0.4)) * (1 - easeIn(span(t, 2.05, LENGTH))),
+      open =
+        easeOut(span(t, BURST + 0.04, 1.4)) * (1 - easeIn(span(t, 1.8, 2.1))),
+      lit = span(t, 0.36, 0.7),
+      shake =
+        Math.sin(t * 75) * 1.1 * span(t, 0.5, BURST) * (t < BURST ? 1 : 0),
+      foot = { x: shake, y: FOOT + (1 - up) * 192 },
+      at = standing(s, foot),
+      pen = aboveFloor(g, s.at({ x: 0, y: FOOT }).y);
+    // The stakes, driven in the floor behind the others' rings.
+    for (const way of [-1, 1]) {
+      const rise =
+        easeOut(span(t, 0.1, 0.34)) * (1 - easeIn(span(t, 2.1, LENGTH)));
+      heaved(
+        g,
         s,
-        { x: 0, y: FLOOR - 32 + (1 - up) * 104 },
-        68 * Math.min(1, open),
-        46 * open,
+        { x: way * 150, y: -31, w: 26, h: 11, way: -way },
+        rise,
+        lit,
+        tone,
+      );
+    }
+    contactShadow(g, s, { x: -60, y: FOOT, w: 40 }, up);
+    contactShadow(g, s, { x: 60, y: FOOT, w: 40 }, up);
+    if (open > 0.01) {
+      theVoid(
+        pen,
+        s,
+        { x: foot.x, y: foot.y - 66 },
+        HALF + 3,
+        80,
         tone,
         t,
         plain,
       );
-    arch(mid, s, up, lit, Math.min(1, open), tone, plain);
-    steps(g, s, up, wave(0) * (1 - gone), tone);
-    // Its pull: stones break off the pillars and go in.
-    if (open > 0)
-      for (let i = 0; i < (plain ? 6 : 14); i++) {
-        const way = i % 2 ? 1 : -1,
-          from = 0.6 + 0.9 * hash(i + 3),
-          k = span(t, from, from + 0.62);
-        if (k <= 0 || k >= 1) continue;
-        const p = PILLARS[i % 3],
-          q = easeIn(k),
-          x0 = way * (p.x - 4 + 10 * hash(i)),
-          y0 = p.y - p.h - 3;
-        chunk(
-          g,
+      if (!plain)
+        // Light spills past the doors' edges as they part.
+        for (const way of [-1, 1])
+          pen
+            .fillStyle(tone.hot, 0.5 * Math.sin(Math.PI * Math.min(1, open)))
+            .fillPoints(
+              placed(
+                at,
+                both([
+                  [0, 140],
+                  [way * 14 * open, 60],
+                  [way * 10 * open, 0],
+                ]),
+              ),
+              true,
+            );
+    }
+    for (const way of [-1, 1]) door(pen, s, at, way, open, lit, tone, plain);
+    frame(pen, s, at, lit, tone, plain);
+    if (open > 0.4)
+      for (const way of [-1, 1]) door(pen, s, at, way, open, lit, tone, plain);
+    mist(g, s, t, tone, plain);
+    for (const way of [-1, 1])
+      if (up > 0.95 && t < 2)
+        chain(
+          faded(g, smoothstep(0.26, 0.36, t)),
           s,
-          {
-            x: mix(x0, way * 14, q),
-            y: mix(y0, -52, q) - 16 * Math.sin(Math.PI * k),
-          },
-          mix(6.5, 2, q) * (0.8 + 0.5 * hash(i + 9)),
-          t * (3 + i),
-          i,
-          Math.min(span(k, 0, 0.12), 1 - span(k, 0.84, 1)),
+          { x: way * 66, y: -112 },
+          { x: way * 148, y: -38 },
+          t,
+          tone,
+          plain,
         );
-      }
-    const wink = Math.sin(Math.PI * span(t, 0.62, 1.05)),
-      c = s.at({ x: 0, y: FLOOR - 83 });
-    cutStar(
-      g,
-      c.x,
-      c.y,
-      17 * wink * s.u,
-      { ink: tone.rune, lit: 0xffffff, shade: tone.hot },
-      wink,
-    );
+    // Chips of its stone where the chains tore loose.
+    for (let i = 0; i < (plain ? 4 : 10); i++) {
+      const way = i % 2 ? 1 : -1,
+        k = span(t, BURST, BURST + 0.55);
+      if (k <= 0 || k >= 1) break;
+      chunk(
+        g,
+        s,
+        {
+          x: way * (68 + 46 * k * hash(i)),
+          y: -112 + 150 * k * k - 60 * k * hash(i + 4),
+        },
+        2.4 + 3 * hash(i + 8),
+        k * 6 + i,
+        i,
+        1 - smoothstep(0.7, 1, k),
+      );
+    }
   },
 };

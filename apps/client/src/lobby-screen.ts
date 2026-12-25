@@ -50,6 +50,7 @@ import { elementName } from "./ui/components";
 import { aimDen, denCamera, placeGusts, showDen, stirDen } from "./lobby-dens";
 import { fadeInByFrames } from "./lobby/frame-fade";
 import { mountStageAside } from "./lobby/stage-aside";
+import { stepBack } from "./lobby/step-back";
 import { mountStillStage, stageIsStill } from "./lobby/still-stage";
 import { STILL_PIECE_S } from "./skins/still-piece";
 import {
@@ -972,9 +973,17 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         ends: ms,
         rise: down.rise * (at?.unit ?? 0),
       });
-      if (at)
+      if (at) {
         for (const { id } of middleScenes(quip.move))
           stageAside.makeWay(id, at, { clock: rig.clock });
+        stepBack(
+          $("lobby-fighter"),
+          at,
+          playedSlot(quip.move),
+          centreSkin,
+          effect,
+        );
+      }
       return say();
     }
     say();
