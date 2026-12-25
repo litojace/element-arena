@@ -1,5 +1,12 @@
 # To do when chapter 7 next takes main in, or for its pull request
 
+- **Main is in (24 Dec, evening PT): 01cb71167 on `claude/story-chapter-7` takes 2a6f4bebb (#1656, chapter 1).** 27 conflicts:
+  - main's, whole: chapter 1's words, `read-comic.ts`, `docs/localization.md`, `docs/network-performance.md`, `story-stages.test.ts`, `story-map.spec.ts`, `story-comic-cast-shadows.spec.ts`, and the credits rows for hum, sour and burst. The rows for hum-true and do are out: they have no file.
+  - both sides: the player's shared files (`rig.ts`, `comic-actors.ts` with `arms` and `noSparks`, `comic-panel.ts`, `comic-timing.ts`, `comic-types.ts`, `cast/*`, `panel-nodes.ts`). `dashOff` is out.
+  - the joined trial's, whole: `story-keeper-page.ts` and `story-keeper-phase.spec.ts` (main's `allowBrowse` in chapter 3's helper).
+  - `lost-lines.py` was read line by line: nothing of ours is lost. The trail is painted again; its pictures are the joined trial's, to the byte.
+- **The pull request can't stand on main yet, and what it lacks is all others' (tried 24 Dec on 2a6f4bebb with only `plan/own-files.txt`).** 812 more files of our branch are not on main; every one is on the branch of chapter 2, 3, 4, 5, 6 or a trail's. So: merge main in again after each chapter, and build the pull request's branch when chapter 6 is in.
+- Six files of main's trail (`props/banner-post`, `built`, `coliseum`, `rocks`, `materials`, `trail-land`) are gone on our branch, moved by the trails' session. Our pull request must not delete them: chapter 2's or a trail's does.
 - **Build the pull request from the branch's final files, not by picking its commits.** Many lines came in only while a merge was resolved, so `git cherry-pick` of chapter 7's own commits loses them: about 170 lines of its six language files (`c7-*.ts`), the lamps and daylight in `backdrops/` (coilworks, conductor-ring, neon-roof, switchyard), and more. Take each file as it is at the last checked head, then compare the two trees. (`git blame` against main shows the lines whose commit is a merge.)
 - **Chapter 7's own list: `plan/own-files.txt`** (306 paths, all present at 39195eba6). Give it to chapter 5's `own-only-merge.sh` (on `claude/story-chapter-5-pictures`) in place of the list the script makes. It is made of three parts:
   - `plan/whole-files.txt` (214): new files, taken whole.
