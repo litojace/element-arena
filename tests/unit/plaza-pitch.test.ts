@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PlazaWorld } from "../../apps/server/src/plaza";
-import { PITCH_BOTS, type PitchGame } from "../../apps/server/src/plaza-pitch";
+import type { PitchGame } from "../../apps/server/src/plaza-pitch";
+import { PITCH_BOTS } from "../../packages/shared/src/plaza-cast";
 import {
   PITCH_YOURS,
   WalkLog,

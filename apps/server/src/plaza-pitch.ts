@@ -22,6 +22,7 @@ import {
   type PitchMatch,
   type PitchPerson,
 } from "../../../packages/shared/src/plaza-pitch.js";
+import { PITCH_BOTS } from "../../../packages/shared/src/plaza-cast.js";
 
 /**
  * Orb Ball in one Plaza copy: the match that counts, its four bots, two a
@@ -31,15 +32,6 @@ import {
  * được"): stepping on the pitch is all it takes to play. Pure state: plaza.ts
  * steps it with the paths it walked its visitors along.
  */
-
-/** The pitch bots, named as the townsfolk are: a role, not "Blue Bot" ("Red
- * Bot scored a goal" read as a test). The keepers wear 1. */
-export const PITCH_BOTS = [
-  { name: "Striker", character: "voltkit", number: 9, side: 0, keeper: false },
-  { name: "Captain", character: "cindrake", number: 1, side: 0, keeper: true },
-  { name: "Winger", character: "tidefin", number: 7, side: 1, keeper: false },
-  { name: "Goalie", character: "duskveil", number: 1, side: 1, keeper: true },
-] as const;
 
 /** What the match keeps about a visitor (Visitor.pitch in plaza.ts). */
 export interface PitchVisitor {

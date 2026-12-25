@@ -44,7 +44,7 @@ Away from the pitch no news of the ball comes and none of this runs.
 ## Bots and people
 
 - Four bots, always: a keeper and one in the field on each side, never swapped
-  or benched (`PITCH_BOTS`). A person needs no place: step on and play.
+  or benched (`PITCH_BOTS` in `packages/shared/src/plaza-cast.ts`). A person needs no place: step on and play.
 - A person's goal counts for the side whose goal was not hit, so blue against
   red stays honest, and for the person. Their goals this visit stand beside
   their name, a small ball and a number, for everybody at the pitch
