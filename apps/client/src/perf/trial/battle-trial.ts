@@ -8,7 +8,12 @@ import {
   TRIAL_SWITCHES,
   type TrialSwitch,
 } from "./switches";
-import { showTrialTable, TrialLabel, trialTable } from "./table";
+import {
+  hideTrialTable,
+  showTrialTable,
+  TrialLabel,
+  trialTable,
+} from "./table";
 
 /** What the trial needs of the battle renderer. */
 export interface TrialBattle {
@@ -43,7 +48,8 @@ export function tryBattle(game: Phaser.Game, battle: TrialBattle) {
   rules.textContent = PAGE_RULES;
   document.head.append(rules);
 
-  let now: TrialSwitch | undefined, table: HTMLElement | undefined;
+  let now: TrialSwitch | undefined,
+    told = false;
   const use = (next: TrialSwitch | undefined) => {
     if (next === now) return;
     if (next?.density !== now?.density) battle.holdDensity(next?.density);
@@ -66,8 +72,8 @@ export function tryBattle(game: Phaser.Game, battle: TrialBattle) {
         !document.hidden &&
         !document.querySelector("dialog[open]");
     if (live) {
-      table?.remove();
-      table = undefined;
+      hideTrialTable();
+      told = false;
       run.frame(
         performance.now(),
         s.players.filter((p) => p.hp > 0 && !p.out).length,
@@ -76,8 +82,10 @@ export function tryBattle(game: Phaser.Game, battle: TrialBattle) {
     } else run.interrupt();
     use(live ? TRIAL_SWITCHES.find((t) => t.id === run.off) : undefined);
     label.show(live ? `test: ${now?.label ?? "normal"}` : "");
-    if (s?.vsBot && s.phase === "finished" && !table)
-      table = showTrialTable(trialTable(run, battle.about()));
+    if (s?.vsBot && s.phase === "finished" && !told) {
+      told = true;
+      showTrialTable(trialTable(run, battle.about()));
+    }
   };
   game.events.on("prerender", before);
   game.events.on("postrender", after);

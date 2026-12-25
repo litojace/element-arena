@@ -1,3 +1,4 @@
+import { locale } from "../../i18n";
 import type { Pace, TrialSchedule } from "./schedule";
 import { TRIAL_SWITCHES } from "./switches";
 
@@ -72,9 +73,20 @@ export class TrialLabel {
   }
 }
 
-/** The table over the screen, to screenshot, until closed. */
+/** For the tester, who needn't read the table: only testers see it, so two
+ * languages do. */
+const ask = () =>
+  locale() === "vi"
+    ? "Chụp màn hình bảng này rồi gửi lại nha."
+    : "Take a screenshot of this table and send it back.";
+
+let shown: HTMLElement | undefined;
+/** The table over any screen, to screenshot, until closed (or the next
+ * match's fight begins under it). */
 export function showTrialTable(text: string) {
+  hideTrialTable();
   const box = document.createElement("div"),
+    words = document.createElement("p"),
     close = document.createElement("button");
   box.className = "trial-table";
   Object.assign(box.style, PANEL, {
@@ -95,8 +107,19 @@ export function showTrialTable(text: string) {
     margin: "8px auto 0",
     font: "inherit",
   });
-  close.onclick = () => box.remove();
-  box.append(close);
+  close.onclick = hideTrialTable;
+  words.textContent = ask();
+  Object.assign(words.style, {
+    margin: "6px 0 0",
+    textAlign: "center",
+    color: "inherit",
+    font: "700 15px/1.4 var(--font-body)",
+  });
+  box.append(words, close);
   document.body.append(box);
-  return box;
+  shown = box;
+}
+export function hideTrialTable() {
+  shown?.remove();
+  shown = undefined;
 }
