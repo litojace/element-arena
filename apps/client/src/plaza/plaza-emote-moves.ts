@@ -27,6 +27,7 @@
  */
 import type { Mood } from "../creature-design";
 import { MAX_TURN, MIN_WIDTH } from "../animation/champion-moves";
+import type { RaisedArms } from "../champion-redesign/rig-limbs";
 
 /** The joints a move turns. */
 export const EMOTE_JOINTS = [
@@ -407,6 +408,8 @@ export type EmotePose = Record<Channel, number> & {
   sx: number;
   sy: number;
   mood: Mood;
+  /** Which arms show their raised drawing, kept between frames (plaza-arms.ts). */
+  raised?: RaisedArms;
 };
 
 /** Under Reduce motion: this much of each gesture, at this speed, no hops. */

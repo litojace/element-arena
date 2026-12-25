@@ -1025,7 +1025,7 @@ const lines: Lines<typeof shop> = {
     "真夜中のインディゴとプラチナ、ハートを抱くキーストーン。このゲームはキミと一緒につくったんだ",
   "shop.reward.founder-aura": "創設オーラ",
   "shop.reward.founder-aura.text":
-    "8つの小さな宝石が王冠みたいにキミのまわりをまわるよ。ハートを抱くキーストーンとプラチナのブリリアントが交互に。応援ありがとうの証",
+    "小さな石のアーチがキミをぐるっと囲むよ。キーストーンにはハート。灯りがアーチをお散歩して、ひとつずつハートがともる。キミと一緒に建てたゲームだよ",
 
   "shop.arcade.crown-chase": "クラウンチェイス",
   "shop.arcade.meteor-mayhem": "メテオパニック",
@@ -1212,6 +1212,18 @@ const lines: Lines<typeof shop> = {
   "shop.reward.trails-end-entrance": "小道の果て登場",
   "shop.reward.trails-end-entrance.text":
     "岩がドスンと落ちて割れ、もふもふの羊毛が山ほど現れ、琥珀の火花が散る。ストーンウール谷のスターを全部集めた証",
+  // Won with friends (docs/party-wins.md).
+  "shop.reward.besties-frame": "親友フレーム",
+  "shop.reward.besties-frame.text":
+    "ひとつのブレスレット、ふたりの親友。別々の7日にフレンドと勝つともらえるよ",
+  "shop.reward.high-five-finale": "ハイタッチ",
+  "shop.reward.high-five-finale.text":
+    "となりで大きな手と手がパチン。別々の15日にフレンドと勝つともらえるよ",
+  "shop.title.better-together": "いっしょが一番",
+  "shop.title.squad-goals": "最高の仲間",
+  "shop.title.partners-in-climb": "登頂パートナー",
+  "shop.title.dream-team": "ドリームチーム",
+  "shop.title.inseparable": "いつもいっしょ",
   "shop.title.weekend-champion": "週末チャンピオン",
   "shop.title.newbie": "ルーキー",
   "shop.title.pupil": "見習い",

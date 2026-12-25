@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { MatchHistoryEntry } from "../../packages/shared/src/accounts";
+import {
+  matchHistorySchema,
+  type MatchHistoryEntry,
+} from "../../packages/shared/src/accounts";
 import {
   historyMarkup,
   historyState,
@@ -246,6 +249,28 @@ describe("a friend's card", () => {
       /data-profile-(share|rename|delete|title|avatar|photo)/,
     );
   });
+  it("shows the badge a friend really has: Easy bots don't count", () => {
+    const badge = (fighter: { matches: number; wins: number }) => {
+      const s = historyState();
+      // As the answer reaches the card: through the client's own reading.
+      s.totals = matchHistorySchema.parse({
+        matches: [],
+        next: null,
+        totals: { matches: 70, wins: 40, fighters: { voltkit: fighter } },
+        rating: null,
+      }).totals;
+      return friendCardMarkup(kai, s, { back: false, now: NOW });
+    };
+    // 70 played, 31 of them count: Gold, not Crystal.
+    const counted = { matches: 70, wins: 40, mastery: 31 };
+    expect(badge(counted)).toContain("Gold Voltkit");
+    expect(badge(counted)).not.toContain("Crystal Voltkit");
+    // A server without the count yet: no tier, never a too-high one.
+    const unknown = badge({ matches: 70, wins: 40 });
+    expect(unknown).toContain("friend-card-panel");
+    expect(unknown).not.toMatch(/(Bronze|Silver|Gold|Crystal) Voltkit/);
+  });
+
   it("no way back when it didn't open from Friends; dashes before totals", () => {
     const html = friendCardMarkup(kai, historyState(), {
       back: false,

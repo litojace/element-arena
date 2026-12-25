@@ -24,9 +24,11 @@ describe("a skin thumbnail's bitmap size", () => {
   });
 
   it("draws Roster → Skins at 844 × 390 at 1.5× or less", () => {
-    // 164 device px shown at 2×, 245 at 3× (the cards beside a wide stage).
-    expect(px(bakePpu(164 / fw, side))).toBe(212);
-    expect(px(bakePpu(245 / fw, side))).toBe(318);
+    // 164 device px shown at 2×, 245 at 3× (the cards beside a wide stage). The
+    // 2.0 cast fills a frame 204 wide, so 1.75 a unit is the last quarter step
+    // within 1.5× of 245 (357 is 1.46×).
+    expect(px(bakePpu(164 / fw, side))).toBe(204);
+    expect(px(bakePpu(245 / fw, side))).toBe(357);
   });
 
   it("stays in whole size steps, within the largest bitmap", () => {

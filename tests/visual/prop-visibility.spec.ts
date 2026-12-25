@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
+import { showAskedCast } from "./cast";
 import type { CharacterId } from "@arena/shared";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
+import { wornWeapon } from "../../apps/client/src/champion-redesign/back-weapon";
 import { creatureSvg } from "../../apps/client/src/creature-design";
 import { measurePieces } from "../../scripts/skins/prop-visibility-measure";
 
@@ -13,7 +15,8 @@ import { measurePieces } from "../../scripts/skins/prop-visibility-measure";
  * "many champions also have their accessories hidden"; 20 such props showed
  * 0–11% of themselves in profile). They are placed past the head's measured
  * outline by modern-designs.ts `overShoulder`; Tidefin, whose gills cover
- * its shoulders, holds them in its paw (legend-details.ts `poleInHand`).
+ * its shoulders, holds them in its paw, or slung low on its back, the head up
+ * beside its tail (legend-details.ts `poleInHand`).
  */
 const SHOWN = 0.6;
 /** Pictures that show less on purpose, at least this share, and why. */
@@ -31,6 +34,7 @@ test("props carried over the shoulder stay in sight in every view", async ({
     r.fulfill({ contentType: "text/html", body: "<body></body>" }),
   );
   await page.goto("/prop-page");
+  await showAskedCast(page);
   const pictures = CHAMPION_SKINS.flatMap((s) =>
     (["down", "left", "right", "up"] as const).map((v) => ({
       key: `${s.id} ${v}`,
@@ -63,7 +67,7 @@ test("props carried over the shoulder stay in sight in every view", async ({
     "lumoth-wa-no-kokoro left uchiwa",
     "tidefin-wa-no-kokoro down pinwheel",
     "tidefin-arirang down float",
-    // Held in the paw, it shows from behind too (owner, 15 Dec).
+    // In the paw or beside the tail, it shows from behind too (owner, 15 Dec).
     "tidefin-wa-no-kokoro up pinwheel",
     "tidefin-arirang up float",
   ])
@@ -79,13 +83,16 @@ test("props carried over the shoulder stay in sight in every view", async ({
  * pinwheel stick started in mid-air at its belly in profile): every held
  * stick (`data-grip`, legend-details.ts `poleInHand`) has its grip inside
  * the box of the paw it is held in, the arm part's lowest shape of the
- * champion's own art, in every view.
+ * champion's own art, in every view. A redesigned arm is one outline, sleeve
+ * and cuff over it: there the grip must be on that outline, clear of the
+ * sleeve.
  */
 test("held props come out of the paw in every view", async ({ page }) => {
   await page.route("**/grip-page", (r) =>
     r.fulfill({ contentType: "text/html", body: "<body></body>" }),
   );
   await page.goto("/grip-page");
+  await showAskedCast(page);
   const pictures = CHAMPION_SKINS.flatMap((s) =>
     (["down", "left", "right", "up"] as const).map((v) => ({
       key: `${s.id} ${v}`,
@@ -129,19 +136,37 @@ test("held props come out of the paw in every view", async ({ page }) => {
           .sort((a, b) => b.bottom - a.bottom)[0];
         const x = d.x + d.width / 2,
           y = d.y + d.height / 2;
+        const covers = (cloth: "arm" | "sleeve") => {
+          const shape = arm.querySelector<SVGGeometryElement>(
+            `path[fill*="-new-${cloth}"]`,
+          );
+          if (!shape) return null;
+          const at = new DOMPoint(x, y).matrixTransform(
+            shape.getScreenCTM()!.inverse(),
+          );
+          return shape.isPointInFill(at);
+        };
         out.push({
           key,
           inside:
-            x >= paw.left && x <= paw.right && y >= paw.top && y <= paw.bottom,
+            covers("arm") === null
+              ? x >= paw.left &&
+                x <= paw.right &&
+                y >= paw.top &&
+                y <= paw.bottom
+              : covers("arm")! && !covers("sleeve"),
         });
       }
     }
     return out;
   }, pictures);
-  // The held props this was made for are found, so the test can't pass empty.
+  // The held props this was made for are found, so the test can't pass empty;
+  // a Tidefin that wears its weapon on its back has them there instead
+  // (tests/unit/back-weapon.test.ts), and nothing in its paws.
+  const slung = !!wornWeapon("tidefin", "down");
   const keys = found.map((f) => f.key);
   for (const skin of ["tidefin-wa-no-kokoro", "tidefin-arirang"])
     for (const v of ["down", "left", "right", "up"])
-      expect(keys).toContain(`${skin} ${v}`);
+      expect(keys.includes(`${skin} ${v}`), `${skin} ${v}`).toBe(!slung);
   expect(found.filter((f) => !f.inside).map((f) => f.key)).toEqual([]);
 });

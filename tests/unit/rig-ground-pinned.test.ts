@@ -77,6 +77,7 @@ const anything = (): any => {
     scaleY: 1,
     alpha: 1,
     texture: { key: "" },
+    frame: { source: { resolution: 1 } },
     setPosition(x: number, y: number) {
       target.x = x;
       target.y = y;

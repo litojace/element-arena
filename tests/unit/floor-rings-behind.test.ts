@@ -88,7 +88,8 @@ describe("floor rings never cover the champion", () => {
   });
 
   it("no Aura draws a whole floor ellipse in front", () => {
-    const hits: Hit[] = [];
+    const hits: Hit[] = [],
+      frames = 90;
     const auras = [...LOOK_ITEMS, ...REWARD_ITEMS].filter(
       (i) => i.slot === "aura",
     );
@@ -96,12 +97,15 @@ describe("floor rings never cover the champion", () => {
     for (const aura of auras) {
       const behind = layer("behind", aura.id, hits),
         front = layer("front", aura.id, hits);
-      for (let f = 0; f < 90; f++)
+      for (let f = 0; f < frames; f++)
         drawCollectionAura(behind, aura.id, 200, GROUND, f * 100, false, front);
     }
-    expect(hits.filter((h) => h.layer === "behind").length).toBeGreaterThan(
-      200,
-    );
+    // The audit sees the whole ones that are left: a dark disc under an aura
+    // in every frame. The rest are drawn in pieces, and shop-auras.test.ts
+    // holds that none of those hides the feet.
+    expect(
+      hits.filter((h) => h.layer === "behind").length,
+    ).toBeGreaterThanOrEqual(frames);
     expect(hits.filter((h) => h.layer === "front")).toEqual([]);
   });
 });

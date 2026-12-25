@@ -94,11 +94,9 @@ its ability id, and nothing else has to know:
 Launch points are one table for all champions, `apps/client/src/fx-bits/landmarks.ts`:
 a part of the rig, a point of the front art, and its own points from the side
 and the back. A move asks `landmark(at, "pyranda", "tail")` and never guesses an
-offset. The points are measured on today's bodies. Those for the redrawn bodies
-of Champions 2.0 are in two comments, to go in on the day those bodies do:
-[the first five champions](https://github.com/litojace/element-arena/issues/320#issuecomment-7968262420),
-[Cindrake, Pyranda and Sunbara](https://github.com/litojace/element-arena/issues/320#issuecomment-7971863069).
-Cindrake's `tail` point was added after the second and still needs measuring there.
+offset. Paws are read off the arms as they are drawn (`pawSpots`,
+`champion-redesign/plush/arm-poses.ts`), so an arm that rests another way takes
+its moves along; every other point is measured on the art.
 
 ## Checking one
 
@@ -164,6 +162,7 @@ tests/unit/signature-endings.test.ts tests/unit/drawn-entrance.test.ts tests/uni
 | Riptide (`riptide`)                              | entrance | you burst out of a splash that flares like a crown with beads                              |
 | Lightning-strike (`lightning-strike`)            | entrance | two thunder-jellies turn a skipping rope of lightning behind you                           |
 | Dreamdrift (`dreamdrift`)                        | entrance | a cloud in a nightcap sleeps round your feet, blows bubbles, floats off                    |
+| High Five (`high-five-finale`)                   | victory  | a teal bear's paw and a coral cat's clap beside the winner, a burst and hearts over them   |
 | Radiant Flare (Lumoth)                           | ultimate | a moth-lantern hangs, draws moths and foes in, and opens its wings                         |
 | Thunderstorm (Voltkit)                           | ultimate | one real thundercloud follows its prey; each bolt burns a lightning flower into the floor  |
 | Sunfire Pillar (Cindrake)                        | ultimate | a sun on the floor lights up ray by ray; a braided column melts it, a drake winding up it  |
@@ -224,3 +223,35 @@ to a speck or a small copy of itself. A flame goes out through `flare()`
 | Shadopus  | Tentacle Lash: one arm cracks across like a whip                     | Ink Jet: a slug of ink that splats in long fingers. Ink Strike: eight arms stab at once, over a spill. Ink Cloud: one puff hides it as it goes; the billows lie under everyone's feet                             |
 | Pangrove  | Scale Swipe: three keeled plates rake three cuts                     | Tongue Grapple: a wet tongue with a sticky pad. Scale Shrapnel: its plates roll through the air, drop and wilt. Tunnel: a burrow, and turf thrown back to the burst's edge                                        |
 | Mossloth  | Seed Spit: a mossy nut plops, rolls and leaves a tuft                | Seedling: a mound, a sprout, then a snapper that shuts on the legs. Sloth Time: a bubble of clear sap, honey-slow. Lazy Swap: broad leaves shut on both, and open with the other inside                           |
+
+## In the Lobby: what stands beside the fighter makes way
+
+A tap on the fighter in the middle can play its entrance or victory at full
+length (`lobby/fighter-move.ts`). While the scene is seen where the left menu
+or INVITE stands, that one fades out (0.2 s) and back (0.3 s) by opacity
+only, so it still takes taps and is still read out (owner, 22 Dec;
+`lobby/stage-aside.ts`, `themes/poster/lobby-stage-aside.css`). A touch, the
+pointer or the keyboard on it brings it back at once. A friend's entrance as
+they join sends off INVITE alone, which stands in the row beside them: the
+menu goes only for a move your own tap started.
+At Low and with Reduce motion the scene is its still version
+(`lobby/still-stage.ts`), and they make way all the while it shows, if the
+one moment it holds reaches them.
+A brush against INVITE's word, light on the floor under it, or a touch no
+longer than the fade out is no reason to go: it would only blink.
+
+How far each scene reaches, to each side, at three heights, every tenth of a
+second, is measured from the drawings, so no frame reads the canvas or the
+layout. After drawing or redrawing an entrance or victory:
+
+```bash
+npx tsx scripts/effect-spread/write.ts && npx prettier --write apps/client/src/skins/effect-spreads.ts
+```
+
+`tests/unit/effect-spread.test.ts` fails while the table is behind, and
+`STAGE_ASIDE_ALL=1` with `tests/visual/lobby-stage-aside.spec.ts` plays every
+one against the real menu and INVITE.
+
+The fighter's line waits until its jump has landed
+(`animation/move-rise.ts` works it out from the champion's own move), so it
+never hangs over the face.

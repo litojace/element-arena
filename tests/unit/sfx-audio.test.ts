@@ -199,3 +199,40 @@ it("plays the Music slider as its square, so its low end is really quiet", () =>
     1,
   );
 });
+
+it("plays a call at its own pitch, and falls silent where it is cut", () => {
+  const audio = manager();
+  const tone = {
+    recipe: {
+      layers: [
+        { tone: "sine" as const, from: 400, to: 400, length: 1, level: 0.2 },
+      ],
+    },
+    key: "test:tone",
+    gap: 0,
+    volume: 1,
+    pan: 0,
+    priority: 2 as const,
+    vary: false,
+  };
+  const pitches = () =>
+    started.map(
+      (s) =>
+        (s as unknown as { frequency: ReturnType<typeof parameter> }).frequency
+          .setValueAtTime.mock.calls[0]?.[0],
+    );
+  audio.sfx(tone);
+  audio.sfx({ ...tone, pitch: 1.5 });
+  expect(pitches()).toEqual([400, 600]);
+  // Cut: a gate between the sound and the bus closes, after the cut only.
+  const gates = () =>
+    connectedTo.filter((n) =>
+      (
+        n as { gain?: ReturnType<typeof parameter> }
+      ).gain?.linearRampToValueAtTime.mock.calls.some(([v]) => v === 0),
+    ) as { gain: ReturnType<typeof parameter> }[];
+  expect(gates()).toHaveLength(0);
+  audio.sfx({ ...tone, cut: 0.4 });
+  expect(gates()).toHaveLength(1);
+  expect(gates()[0].gain.setValueAtTime).toHaveBeenCalledWith(1, 0.4);
+});

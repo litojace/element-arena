@@ -213,6 +213,7 @@ const lines: Lines<typeof server> = {
   "server.push.offFailed": "Chưa tắt được thông báo. Thử lại nha.",
 
   "server.chat.nobody": "Ở đây chưa có ai để chat.",
+  "server.chat.sticker": "Bạn chưa có sticker này.",
   "server.chat.mode": "Chọn tự do, nhanh hoặc tắt nha.",
   "server.chat.gone": "Tin nhắn đó mất rồi.",
   "server.chat.own": "Đó là tin nhắn của bạn mà.",

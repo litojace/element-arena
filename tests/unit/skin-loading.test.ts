@@ -8,7 +8,12 @@ vi.mock("phaser", () => ({ default: {} }));
 it("keeps the current skin until every layer and expression of the next stage has loaded", () => {
   const loaded = new Set<string>();
   const queued: string[] = [];
-  const images = new Map(parts.map((part) => [part, { setTexture: vi.fn() }]));
+  const image = () => ({
+    setTexture: vi.fn().mockReturnThis(),
+    setFlipX: vi.fn().mockReturnThis(),
+    setOrigin: vi.fn().mockReturnThis(),
+  });
+  const images = new Map(parts.map((part) => [part, image()]));
   const scene = {
     textures: { exists: (key: string) => loaded.has(key) },
     load: {

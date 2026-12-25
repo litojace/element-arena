@@ -10,6 +10,7 @@ import { PLAZA_FISH_TITLE } from "./plaza.js";
 import { RAID_REWARDS, type RaidRule } from "./raid.js";
 import { TWICE_MYTHIC_TITLE } from "./shop.js";
 import { FOUNDER_PACK } from "./founder-pack.js";
+import { PARTY_WIN_REWARDS } from "./party-wins.js";
 import { SPIRE_REWARDS } from "./spire.js";
 import { C1_KEEPER_TITLE } from "./story/chapters/c1.js";
 
@@ -62,7 +63,8 @@ export type TitleSource =
   | "mastery"
   | "legacy"
   | "supporter"
-  | "story";
+  | "story"
+  | "party";
 
 export interface TitleTierRow {
   name: string;
@@ -220,6 +222,13 @@ export const TITLE_TIER_ROWS: readonly TitleTierRow[] = [
     source: "story",
     goal: "Beat Cragmuff, chapter 1's Keeper, in Story mode",
   },
+  // Winning with friends (docs/party-wins.md): time and company earn them,
+  // so none is Mythical.
+  ...PARTY_WIN_REWARDS.flatMap((r): TitleTierRow[] =>
+    r.kind === "title"
+      ? [{ name: r.name, tier: r.tier, source: "party", goal: r.goal }]
+      : [],
+  ),
   // Fighter mastery's Crystal titles (migration 20261202093000): time
   // earns them, so Epic.
   ...FIGHTER_IDS.map((id): TitleTierRow => ({

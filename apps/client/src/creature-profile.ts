@@ -6,6 +6,7 @@ import { pyrandaMarks } from "./champion-markings";
 import { pyrandaSweat } from "./skins/pyranda-sweat";
 import { tucked as tuckedPiece } from "./ear-tuck";
 import { mark, markGroup } from "./art/marks";
+import { redesignOf } from "./champion-redesign/registry";
 export type ArticulatedFacing = "left" | "right" | "up";
 export const PROFILE_HEAD_WIDTH = 1.08;
 export const PROFILE_FACE_PARTS: CreaturePart[] = [
@@ -56,10 +57,13 @@ export function profileFaceOrder(
   id: CharacterId,
   dir: ArticulatedFacing,
 ): CreaturePart[] {
-  if (id === "cindrake")
-    return dir === "up"
-      ? ["flame", "earFar", "ears", "head", "eyes"]
+  if (id === "cindrake") {
+    if (dir === "up") return ["flame", "earFar", "ears", "head", "eyes"];
+    // The 2.0 crest stands nearer than the far horn.
+    return redesignOf(id)
+      ? ["earFar", "flame", "head", "ears", "eyes"]
       : ["flame", "earFar", "head", "ears", "eyes"];
+  }
   if (id === "tidefin" && dir !== "up")
     return ["earFar", "head", "flame", "ears", "eyes"];
   // Small round ears on the side of the head: the near one shows over it.
@@ -445,7 +449,6 @@ export function creatureProfile(
           "M126 86Q125 60 102 56Q82 50 69 64Q61 74 63 88Q61 94 58 97Q56 100 60 102Q61 112 72 117Q93 128 114 115Q130 105 126 86Z",
           face,
         ) +
-        e(80, 93, 15, 16, p.dark, ' opacity=".2" stroke="none"') +
         path(
           "M63 104Q77 114 94 106Q91 117 77 118Q65 116 63 104Z",
           p.light,

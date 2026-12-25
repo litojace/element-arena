@@ -5,7 +5,7 @@ import { fadeInOut, smoothstep } from "../../animation/fade-curves";
 import { fxFor } from "../../fx-engine";
 import { aimedLayer, shotLayer } from "../../fx-bits/aimed";
 import { pawToward } from "../../fx-bits/landmarks";
-import { flightInto, noteFlight } from "../../fx-bits/flight";
+import { flightTo, noteFlight } from "../../fx-bits/flight";
 import { ease, type Follow, type G, type Shot } from "../../fx-kits";
 import { burnFigure, strokePieces, type Pt } from "../../ultimate-fx/lightning";
 import { SQ, footShade } from "../../ultimate-fx/solids";
@@ -183,6 +183,25 @@ function steep(flew: number) {
   return flew + Math.atan2(Math.sin(down - flew), Math.cos(down - flew));
 }
 
+/** Kept clear round the middle of its thrower's face (px), and how far above
+ * their middle that is. */
+const FACE = 30,
+  FACE_UP = 12;
+/**
+ * `stands` turned upright enough to leave a face near by clear: `face` is
+ * where it is from the point in the floor, `stands` the way the point goes.
+ */
+export function clearOf(face: Pt, stands: number) {
+  const far = Math.hypot(face.x, face.y),
+    room = Math.asin(Math.min(1, FACE / far)),
+    toward = Math.atan2(face.y, face.x),
+    // Between its tail and the face, the nearest way round.
+    off = stands + Math.PI - toward,
+    apart = Math.abs(Math.atan2(Math.sin(off), Math.cos(off)));
+  if (far > LONG + FACE || apart >= room) return stands;
+  return toward + (face.x < 0 ? room : -room) - Math.PI;
+}
+
 function strikes(
   scene: Phaser.Scene,
   a: Ability,
@@ -193,11 +212,21 @@ function strikes(
 ) {
   const fx = fxFor(scene),
     tones = boltTones(color),
-    flew = flightInto(scene, a.id, x, y) ?? 0,
-    // Its tail stays on the side it came from, up off the floor.
-    stands = steep(flew),
+    flight = flightTo(scene, a.id, x, y),
+    flew = flight?.angle ?? 0,
     seed = Math.round(x + y * 3),
     floor = { x, y: y + WORLD_ART.fighterFeet },
+    thrower = flight && fx.follow(flight.owner)(),
+    leans = steep(flew),
+    // Its tail stays on the side it came from, up off the floor.
+    stands = thrower
+      ? clearOf(
+          { x: thrower.x - floor.x, y: thrower.y - FACE_UP - floor.y },
+          leans,
+        )
+      : leans,
+    // Too close for its flight to pass its thrower's face: it stands at once.
+    comes = stands === leans ? flew : stands,
     burn = burnFigure(seed, 5).map((p) => ({
       ...p,
       a: { x: floor.x + p.a.x * BURN_R, y: floor.y + p.a.y * BURN_R * SQ },
@@ -226,7 +255,7 @@ function strikes(
       l = {
         x,
         y: y + WORLD_ART.fighterFeet * drop,
-        angle: flew + (stands - flew) * drop + quiver,
+        angle: comes + (stands - comes) * drop + quiver,
       },
       alpha = 1 - smoothstep(0.3, 1, parts),
       g = fx.stand(floor.y + 6),

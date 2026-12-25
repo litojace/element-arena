@@ -7,6 +7,7 @@ import {
   SPINNING_WINGS,
   creatureLayers,
 } from "../../apps/client/src/creature-design";
+import { redesignOf } from "../../apps/client/src/champion-redesign/registry";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import { partsFor } from "../../apps/client/src/animation/assets";
 
@@ -72,7 +73,7 @@ describe("a champion whose wings spin wears its back pieces still", () => {
   it("gives the still layer only to the champions that need it", () => {
     for (const id of Object.keys(CHARACTERS) as CharacterId[])
       expect(partsFor(id).includes("backpiece"), id).toBe(
-        BACK_PIECE_LAYER.has(id),
+        BACK_PIECE_LAYER.has(id) || !!redesignOf(id)?.backWeapon,
       );
     for (const id of SPINNING_WINGS)
       expect(BACK_PIECE_LAYER.has(id), id).toBe(true);

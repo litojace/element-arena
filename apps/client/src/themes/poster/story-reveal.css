@@ -1,26 +1,7 @@
 /*
- * A story stage's Reveal (battle/match-overlays.ts, `is-story`): its cards
- * are one height on one line, whoever's name takes two lines, and on a phone
- * wide enough for whole roles and Echo names.
+ * A story stage's Reveal (battle/match-overlays.ts, `is-story`): the match's
+ * own, with its stars.
  */
-:root[data-ui="poster"] .match-reveal.is-story .briefing-versus {
-  align-items: stretch;
-}
-:root[data-ui="poster"] .match-reveal.is-story .vs-mark {
-  align-self: center;
-}
-/* The face fills its card: a shorter one let the ring under it show as two
-   corners. */
-:root[data-ui="poster"] .match-reveal.is-story .rv-face {
-  align-content: start;
-  box-sizing: border-box;
-  height: 100%;
-}
-@container (min-width: 640px) and (max-width: 700px) {
-  :root[data-ui="poster"] #arena-overlay .overlay-card.match-reveal.is-story {
-    --rv-w: 132px;
-  }
-}
 @media (max-height: 460px) {
   /* A phone has room for the stars or for "The Reveal", which tells a story
      stage nothing its first line doesn't. */

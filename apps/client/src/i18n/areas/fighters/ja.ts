@@ -182,6 +182,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.item.journeyReward": "旅路の報酬",
   "fighters.item.cupReward": "週末カップの報酬 · 1位",
   "fighters.item.founderReward": "創設パック · ありがとう！",
+  "fighters.item.partyReward": "フレンドと勝った報酬",
   "fighters.item.storyReward": "ストーリーモードの報酬",
 
   "fighters.stage.label": "試着ステージ",
@@ -318,7 +319,8 @@ const lines: Lines<typeof fighters> = {
   "fighters.wardrobe.none": "なし",
   "fighters.wardrobe.always": "ずっとあなたのもの",
   "fighters.wardrobe.takeItOff": "外す",
-  "fighters.wardrobe.more": "ショップでもっと",
+  // Word joiners (U+2060) hold もっと together: a tile's row ended inside it.
+  "fighters.wardrobe.more": "ショップでも\u2060っ\u2060と",
   "fighters.wardrobe.noSkinsYet": "{fighter}のスキンはまだないよ",
   "fighters.wardrobe.seeNew": "新作を見る",
   "fighters.wardrobe.openShop": "ショップへ →",

@@ -1,30 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openBossReview } from "./boss-review-page";
+import { drawAttacksAnew } from "./boss-attacks";
+import { CLASSIC } from "./cast";
 
 // Inkpurr (Gloomshade's look) is drawn by boss-inkpurr-rig.ts: every piece is
-// painted once into one atlas when the scene is created, then posed every
-// frame. It splits into copies: each body has a rig of its own, and only the
+// on one atlas (painted when the scene is created in version 1, shipped as a
+// picture in 2.0), then posed every frame. It splits into copies: each body has a rig of its own, and only the
 // real one shows the two tells (a shadow in lantern light, a flickering moon).
-async function review(page: Page, requests: string[] = []) {
-  const errors: string[] = [];
-  page.on("pageerror", (e) => errors.push(e.message));
-  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-  page.on("request", (r) => requests.push(r.url()));
-  await page.route("**/boss-review-page", (r) =>
-    r.fulfill({
-      contentType: "text/html",
-      body: '<body style="margin:0"></body>',
-    }),
-  );
-  await page.goto("/boss-review-page");
-  await page.evaluate(async () => {
-    const { reviewBosses } = await import("/boss-review.ts");
-    const w = window as any;
-    w.__bossReview = reviewBosses(true);
-    await w.__bossReview.loaded;
-    w.__bossReview.game.loop.sleep();
-  });
-  return errors;
-}
 /** Set the boss's state and draw it for `frames` frames from `clock`. */
 const draw = (
   page: Page,
@@ -56,6 +38,7 @@ const draw = (
       setup: o.setup,
     },
   );
+const ATLAS = CLASSIC ? "inkpurr-atlas" : "inkpurr-atlas-a";
 /** Every body's rig: its root and visible image parts. */
 const rigs = (page: Page) =>
   page.evaluate(() => {
@@ -91,42 +74,51 @@ const rigs = (page: Page) =>
     return out;
   });
 const facingFor = (deg: number) => Math.PI / 2 - (deg * Math.PI) / 180;
+/** A body's clock runs so far ahead for each step of its id (raid-gloomshade-art.ts). */
+const OWN_CLOCK = 0.37;
+/** Frames in that long: the yard's own time moves 0.05 s a frame at most. */
+const STEPS = 10;
 const CLEAR =
   "row.state.raid.decoys = []; row.state.raid.warnings = [];" +
   "row.state.raid.exposedUntil = 0; row.state.raid.staggerUntil = 0;" +
   "row.state.raid.result = null; boss.hp = Math.max(1, boss.hp);";
 
-test("Inkpurr's atlas is drawn when the scene is created, inside its budget", async ({
+test("Inkpurr's atlas is there when the scene is created, inside its budget", async ({
   page,
 }) => {
-  const errors = await review(page);
+  const errors = await openBossReview(page);
   // the battle scene draws it on create, through the same call (main.ts: prewarmBossAtlas)
-  const atlas = await page.evaluate(async (root) => {
-    const r = (window as any).__bossReview,
-      scene = r.rows[0].g.scene;
-    if (scene.textures.exists("inkpurr-atlas"))
-      scene.textures.remove("inkpurr-atlas");
-    const { prewarmBossAtlas } = await import(
-      `/@fs${root}/apps/client/src/boss-vector-prewarm.ts`
-    );
-    const t0 = performance.now();
-    prewarmBossAtlas(scene, "gloomshade", 2);
-    const ms = Math.round(performance.now() - t0);
-    const tex = scene.textures.get("inkpurr-atlas");
-    const src = tex.getSourceImage();
-    return {
-      exists: scene.textures.exists("inkpurr-atlas"),
-      ms,
-      bytes: src.width * src.height * 4,
-      frames: tex.getFrameNames().length,
-    };
-  }, process.cwd());
+  const atlas = await page.evaluate(
+    async ({ root, key, shipped }) => {
+      const r = (window as any).__bossReview,
+        scene = r.rows[0].g.scene;
+      // (a shipped one came with the scene's own art: only its frames are to do)
+      if (!shipped && scene.textures.exists(key)) scene.textures.remove(key);
+      const { prewarmBossAtlas } = await import(
+        `/@fs${root}/apps/client/src/boss-vector-prewarm.ts`
+      );
+      const t0 = performance.now();
+      prewarmBossAtlas(scene, "gloomshade", 2);
+      const ms = Math.round(performance.now() - t0);
+      const tex = scene.textures.get(key);
+      const src = tex.getSourceImage();
+      return {
+        exists: scene.textures.exists(key),
+        ms,
+        bytes: src.width * src.height * 4,
+        frames: tex.getFrameNames().length,
+      };
+    },
+    { root: process.cwd(), key: ATLAS, shipped: !CLASSIC },
+  );
   console.log(
     `inkpurr atlas ${(atlas.bytes / 1048576).toFixed(2)} MB, ${atlas.frames} frames, built in ${atlas.ms} ms`,
   );
   expect(atlas.exists).toBe(true);
   expect(atlas.bytes).toBeLessThanOrEqual(8 * 1024 * 1024);
   expect(atlas.frames).toBeGreaterThan(150);
+  // a shipped page is not painted again: that takes seconds on a phone
+  if (!CLASSIC) expect(atlas.ms).toBeLessThan(500);
   expect(errors).toEqual([]);
 });
 
@@ -134,7 +126,7 @@ test("Inkpurr turns through eight facings; each eye drawing is moved, never sque
   page,
 }) => {
   const requests: string[] = [];
-  const errors = await review(page, requests);
+  const errors = await openBossReview(page, requests);
   for (const [deg, facing, view] of [
     [0, 0, 0],
     [45, 1, 1],
@@ -174,12 +166,14 @@ test("Inkpurr turns through eight facings; each eye drawing is moved, never sque
     expect(real.parts.moon).toBeTruthy();
     expect(real.parts.puddle).toBeTruthy();
     expect(
-      Object.values(real.parts).every(
-        (p: any) => p.texture === "inkpurr-atlas",
-      ),
+      Object.values(real.parts).every((p: any) => p.texture === ATLAS),
     ).toBe(true);
-    // a dozen images or so for one body
-    expect(Object.keys(real.parts).length).toBeLessThanOrEqual(14);
+    // A dozen images or so for one body. 2.0 adds ears of their own, large
+    // pieces cut in cells (fewer empty pixels) and three or four drips: 17 to
+    // 20 here, about 0.01 ms each (docs/bosses-2-0-notes.md, "Cost").
+    expect(Object.keys(real.parts).length).toBeLessThanOrEqual(
+      CLASSIC ? 14 : 22,
+    );
   }
   // nothing painted is loaded for it
   expect(
@@ -191,7 +185,7 @@ test("Inkpurr turns through eight facings; each eye drawing is moved, never sque
 test("the face keeps its spacing while the body squashes and stretches", async ({
   page,
 }) => {
-  const errors = await review(page);
+  const errors = await openBossReview(page);
   const face: { eyes: number; mouth: number; body: number }[] = [];
   for (let n = 0; n < 10; n++) {
     await draw(page, {
@@ -218,7 +212,7 @@ test("the face keeps its spacing while the body squashes and stretches", async (
 test("its copies are drawn alike; only the real one casts a shadow in lantern light and has a flickering moon", async ({
   page,
 }) => {
-  const errors = await review(page);
+  const errors = await openBossReview(page);
   const SPLIT =
     CLEAR +
     "row.state.raid.decoys = [{ id: 3, x: boss.x - 220, y: boss.y }, { id: 4, x: boss.x + 220, y: boss.y }];";
@@ -241,21 +235,32 @@ test("its copies are drawn alike; only the real one casts a shadow in lantern li
   all = await rigs(page);
   expect(Object.keys(all).sort()).toEqual(["shade-0", "shade-3", "shade-4"]);
   for (const v of Object.values(all) as any[]) expect(v.visible).toBe(true);
-  // the same pose and pieces on every copy
-  // (each body bobs on its own clock, so a paw may be in its other wave drawing)
-  const pieces = (k: string) =>
-    Object.values(all[k].parts)
-      .map((p: any) => p.frame.replace(/_[01]$/, ""))
-      .sort()
-      .join();
-  expect(pieces("shade-3")).toBe(pieces("shade-4"));
-  // ...and the real one adds only its drips
-  expect(
-    pieces("shade-0")
-      .split(",")
-      .filter((f) => !/^(drips|hangs)_/.test(f))
-      .join(),
-  ).toBe(pieces("shade-3"));
+  // Every body runs on a clock of its own, so that they don't move as one: at
+  // the same moment of it, each shows the very same pieces, down to the wave
+  // of a paw and how far a drip has run. Which is the real one can't be told.
+  const seen: Record<string, string[]>[] = [];
+  for (let n = 0; n < 4 * STEPS + 40; n++) {
+    await draw(page, { clock: 4.013 + (n * OWN_CLOCK) / STEPS, frames: 1 });
+    seen.push(
+      Object.fromEntries(
+        Object.entries(await rigs(page)).map(([body, { parts }]: any) => [
+          body,
+          Object.entries(parts)
+            .map(([key, p]: any) => `${key}: ${p.frame}`)
+            .sort(),
+        ]),
+      ),
+    );
+  }
+  for (let n = 0; n < 40; n++) {
+    const four = seen[n]["shade-4"];
+    expect(seen[n + STEPS]["shade-3"], `copies, frame ${n}`).toEqual(four);
+    // (version 1's real one adds only its drips)
+    expect(
+      seen[n + 4 * STEPS]["shade-0"].filter((p) => !/^(drips|hangs)/.test(p)),
+      `the real one, frame ${n}`,
+    ).toEqual(four);
+  }
   // the tell on the tail: the real moon flickers, the copies' hold steady
   expect(
     Math.max(...alphas["shade-0"]) - Math.min(...alphas["shade-0"]),
@@ -264,7 +269,7 @@ test("its copies are drawn alike; only the real one casts a shadow in lantern li
     expect(new Set(alphas[k]).size).toBe(1);
   // the tell on the floor: in lantern light only the real one casts a shadow
   await draw(page, {
-    clock: 3.4,
+    clock: 9.4,
     frames: 1,
     setup:
       "row.state.raid.lanterns = [{ x: boss.x, y: boss.y - 60, lit: true, hits: 0 }, { x: boss.x - 220, y: boss.y - 60, lit: true, hits: 0 }];",
@@ -284,7 +289,7 @@ test("its copies are drawn alike; only the real one casts a shadow in lantern li
 test("every attack winds up and follows through with its own pose", async ({
   page,
 }) => {
-  const errors = await review(page);
+  const errors = await openBossReview(page);
   const pose = async (kind: string, at: number, clock: number) => {
     await draw(page, {
       clock,
@@ -315,7 +320,7 @@ test("every attack winds up and follows through with its own pose", async ({
 test("found, its core opens with the weak point's ring; staggered it is dizzy; at dawn it melts away", async ({
   page,
 }) => {
-  const errors = await review(page);
+  const errors = await openBossReview(page);
   await draw(page, { clock: 1, frames: 6, angle: facingFor(0), setup: CLEAR });
   expect((await rigs(page))["shade-0"].ring).toBe(0);
   await draw(page, {
@@ -358,7 +363,8 @@ test("found, its core opens with the weak point's ring; staggered it is dizzy; a
 test("its snuff reaches a tendril to the lantern and its lunge leaves an ink streak, with no objects of their own", async ({
   page,
 }) => {
-  const errors = await review(page);
+  const errors = await openBossReview(page);
+  await drawAttacksAnew(page, "gloomshade", false);
   const look = (o: {
     warnings: string;
     from: number;
@@ -419,7 +425,7 @@ test("its snuff reaches a tendril to the lantern and its lunge leaves an ink str
 test("with reduced motion it holds still: no bob, no flicker", async ({
   page,
 }) => {
-  const errors = await review(page);
+  const errors = await openBossReview(page);
   const looks: string[] = [];
   for (const clock of [1, 1.37, 2.9]) {
     await draw(page, {
@@ -516,7 +522,8 @@ const INK_SETUP = `
 test("its grasping hands rise from every dark tile and grab when they land", async ({
   page,
 }) => {
-  const errors = await review(page);
+  const errors = await openBossReview(page);
+  await drawAttacksAnew(page, "gloomshade", false);
   const out = await ink<any>(
     page,
     INK_SETUP +
@@ -550,7 +557,8 @@ test("its grasping hands rise from every dark tile and grab when they land", asy
 test("the curse beams from every body's gem alike, an ink ghost comes down, and ink wisps circle the cursed", async ({
   page,
 }) => {
-  const errors = await review(page);
+  const errors = await openBossReview(page);
+  await drawAttacksAnew(page, "gloomshade", false);
   const out = await ink<any>(
     page,
     INK_SETUP +
@@ -593,7 +601,7 @@ test("a raider's curse follows the fighter as drawn, not the server's last posit
   // ahead of the server's position (~60 px at a run): the wisps, pips and
   // spread ring sat beside you (owner, 22 Nov). Here the fighter is drawn
   // 200 px from where the server last had it.
-  const errors = await review(page);
+  const errors = await openBossReview(page);
   const out = await ink<any>(
     page,
     INK_SETUP +
@@ -626,7 +634,8 @@ test("a raider's curse follows the fighter as drawn, not the server's last posit
 test("the pulse rolls out from the real one only once the game shows it; the copies' rings fizzle", async ({
   page,
 }) => {
-  const errors = await review(page);
+  const errors = await openBossReview(page);
+  await drawAttacksAnew(page, "gloomshade", false);
   const out = await ink<any>(
     page,
     INK_SETUP +
@@ -662,7 +671,8 @@ test("the pulse rolls out from the real one only once the game shows it; the cop
 test("a split throws glossy blobs to every spot, and every body pops up alike as its blob lands", async ({
   page,
 }) => {
-  const errors = await review(page);
+  const errors = await openBossReview(page);
+  await drawAttacksAnew(page, "gloomshade", false);
   const out = await ink<any>(
     page,
     INK_SETUP +
@@ -701,7 +711,8 @@ test("a split throws glossy blobs to every spot, and every body pops up alike as
 test("found: the copies vanish in gold bursts; a copy popped by a hit only puffs", async ({
   page,
 }) => {
-  const errors = await review(page);
+  const errors = await openBossReview(page);
+  await drawAttacksAnew(page, "gloomshade", false);
   const out = await ink<any>(
     page,
     INK_SETUP +
@@ -730,7 +741,8 @@ test("found: the copies vanish in gold bursts; a copy popped by a hit only puffs
 test("its effects thin out on Low graphics and hold still with reduced motion", async ({
   page,
 }) => {
-  const errors = await review(page);
+  const errors = await openBossReview(page);
+  await drawAttacksAnew(page, "gloomshade", false);
   const out = await ink<any>(
     page,
     INK_SETUP +

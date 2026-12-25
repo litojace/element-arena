@@ -14,6 +14,11 @@ import {
   exposeBattleGame,
 } from "./helpers";
 import { hearSheets, sheetsAwaited, sheetsHeard } from "./sheets-heard";
+import {
+  expectStickersReady,
+  ownStickers,
+  stickerSentIn,
+} from "./sticker-in-fight";
 
 /**
  * Nothing a match needs is made or fetched once its fight has started
@@ -59,6 +64,16 @@ const CLIMB_MS = 24_000;
  * effects"). None by default.
  */
 const LEGEND = process.env.MNL_LEGEND ?? null;
+/**
+ * MNL_BOSS=<boss id> (e.g. tidewyrm): the raid is on that boss, held to the
+ * same rule. Cragmuff by default.
+ */
+const RAID_BOSS = process.env.MNL_BOSS ?? "grumblecrag";
+/** Whose recordings a match also plays; the climb's floor is Cragmuff's. */
+const BOSS_HEARD: Partial<Record<string, string[]>> = {
+  raid: [RAID_BOSS],
+  spire: ["grumblecrag"],
+};
 // Two everyday pets and two Mythicals, whose aura and head sprites draw
 // every frame (pets/mythic-fx.ts): nothing of theirs may load mid-fight.
 const PETS = [
@@ -125,7 +140,7 @@ const ROOM: Partial<Record<Mode, string>> = { bot: "duel", roulette: "ffa" };
  */
 async function openMatch(page: Page, mode: Mode, midFight = false) {
   await page.evaluate(
-    async ({ mode, room, midFight, pets, legend, oldColors }) => {
+    async ({ mode, room, midFight, pets, legend, oldColors, boss }) => {
       const w = window as any;
       const m = await import("/rooms.ts");
       let a: any;
@@ -145,8 +160,8 @@ async function openMatch(page: Page, mode: Mode, midFight = false) {
         proto.snapshot = snapshot;
         if (!a) throw new Error("the harness's arena wasn't found");
       } else if (mode === "raid") {
-        w.__room("raid", { boss: "grumblecrag" });
-        a = m.createRaidArena("RAID42", "grumblecrag");
+        w.__room("raid", { boss });
+        a = m.createRaidArena("RAID42", boss);
       } else {
         w.__room("pvp", { mode: room, phase: "briefing" });
         a = new m.Arena("PVP123", room);
@@ -190,6 +205,7 @@ async function openMatch(page: Page, mode: Mode, midFight = false) {
       pets: PETS,
       legend: LEGEND,
       oldColors: OLD_COLORS,
+      boss: RAID_BOSS,
     },
   );
   await openPlayPanel(page);
@@ -547,11 +563,14 @@ for (const [mode, repaired] of [
       });
       await instrument(page);
       await hearSheets(page);
+      if (mode === "duel") await ownStickers(page);
       const errors = await openHub(page);
       await openMatch(page, mode);
-      // From launch to the room, every tap had its recording.
+      // From launch to the room, every tap had its recording. (The boss's
+      // own come in behind the loading screen.)
       const before = await sheetsHeard(page);
-      expect(before.missing.filter((name) => name !== "grumblecrag")).toEqual(
+      const bosses = BOSS_HEARD[mode] ?? [];
+      expect(before.missing.filter((name) => !bosses.includes(name))).toEqual(
         [],
       );
       await loaded(page, mode);
@@ -570,7 +589,7 @@ for (const [mode, repaired] of [
           "fight",
           "courts",
           "match",
-          ...(mode === "raid" || mode === "spire" ? ["grumblecrag"] : []),
+          ...bosses,
           ...(await champions(page)),
         ]),
         "recordings not ready when the loading screen lets go",
@@ -578,9 +597,13 @@ for (const [mode, repaired] of [
       await artLooksOver(page);
       await sheetsHeard(page);
       if (repaired) await repairBeforeTheFight(page, repairs);
+      // In the fight, someone sends a comic sticker and you open yours.
+      if (mode === "duel") await stickerSentIn(page, 2000);
       await fight(page, mode);
       // The round starts (its countdown, the camera).
       await page.waitForTimeout(1500);
+      if (mode === "duel")
+        await page.evaluate(() => (window as any).__whenFighting());
       const r = await madeDuring(page, mode === "spire" ? CLIMB_MS : FIGHT_MS);
       const heard = await sheetsHeard(page);
       console.log(
@@ -598,11 +621,12 @@ for (const [mode, repaired] of [
           sheets: heard,
         }),
       );
+      if (mode === "duel") await expectStickersReady(page);
       expect(heard.missing, "recordings not ready in the fight").toEqual([]);
       expect(heard.ready, "recordings the fight played").toEqual(
         expect.arrayContaining([
           "fight",
-          ...(mode === "raid" ? ["grumblecrag"] : []),
+          ...(mode === "raid" ? [RAID_BOSS] : []),
           // (A bot casts when it likes, perhaps not in this fight.)
           ...(mode === "practice"
             ? ["pyranda"]
@@ -794,7 +818,7 @@ for (const mode of ["duel", "raid"] as const)
     expect(await rehearsed(page)).toEqual({ waiting: 0, frames: 0 });
     const names = [
       ...(await champions(page)),
-      ...(mode === "raid" ? ["grumblecrag"] : []),
+      ...(mode === "raid" ? [RAID_BOSS] : []),
     ];
     await expect
       .poll(() => sheetsAwaited(page, names), { timeout: 15_000 })

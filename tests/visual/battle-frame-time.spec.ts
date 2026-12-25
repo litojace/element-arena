@@ -25,9 +25,10 @@ import {
  *
  * Your fighter is drawn from the input clock's steps (predicted-draw.ts), and
  * that clock is a timer: with a page that burns every frame, Chromium runs it
- * up to ten frames late. So the frames to the new spot count from the first
- * step after the snapshot, not from the snapshot (on main too, 9 of 23
- * runs failed on the browser's timers alone).
+ * up to ten frames late. So a frame sends the steps that are overdue itself
+ * (BattleInputClock.frame): here every frame is longer than a step, and none
+ * may pass without one. The frames to the new spot count from the first step
+ * after the snapshot.
  */
 const SLOW_FRAME_MS = 180;
 /** Frames measured, and the most to wait for a late step and its drawing. */
@@ -74,6 +75,7 @@ test("at five frames a second a fighter is drawn where it is, and the scene's cl
       ({ longest, FRAMES, FRAMES_MOST }) =>
         new Promise<{
           frames: number;
+          stepless: number;
           steppedAfter: number;
           drawnAfter: number;
           clock: number;
@@ -93,7 +95,9 @@ test("at five frames a second a fighter is drawn where it is, and the scene's cl
             phaser = 0,
             drawnAfter = -1,
             movedAt = -1,
-            steppedAt = -1;
+            steppedAt = -1,
+            steps = 0,
+            stepless = 0;
           const spot = { x: 1560, y: 860 };
           const tick = () => {
             n++;
@@ -111,12 +115,16 @@ test("at five frames a second a fighter is drawn where it is, and the scene's cl
               movedAt = game.loop.frame;
               const emit = w.__sock.emit;
               w.__sock.emit = function (event: string, ...rest: unknown[]) {
-                if (event === "input" && steppedAt < 0)
-                  steppedAt = game.loop.frame;
+                if (event === "input") {
+                  steps++;
+                  if (steppedAt < 0) steppedAt = game.loop.frame;
+                }
                 return emit.call(this, event, ...rest);
               };
             }
             if (n > 4) {
+              if (!steps) stepless++;
+              steps = 0;
               phaser += game.loop.delta;
               const p = scene.positions.get("me");
               if (
@@ -131,6 +139,7 @@ test("at five frames a second a fighter is drawn where it is, and the scene's cl
             if ((frames >= FRAMES && drawnAfter >= 0) || frames === FRAMES_MOST)
               return done({
                 frames,
+                stepless,
                 steppedAfter: steppedAt - movedAt,
                 drawnAfter,
                 clock: scene.feelClock - clock0,
@@ -152,6 +161,8 @@ test("at five frames a second a fighter is drawn where it is, and the scene's cl
     expect(r.real / r.frames, all).toBeGreaterThan(SLOW_FRAME_MS);
     expect(r.coolDown, all).toBeGreaterThan(0);
     expect(r.phaser, all).toBeLessThan(r.real * 0.5);
+    // Every one of them sent a step (33 ms each), however late the timers ran.
+    expect(r.stepless, all).toBe(0);
     // Drawn at its new spot within a frame or two of the step there (it took
     // 13-15 frames on Phaser's delta, however long each frame was).
     expect(r.drawnAfter, all).toBeGreaterThanOrEqual(0);

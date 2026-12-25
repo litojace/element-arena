@@ -16,6 +16,7 @@ import {
   drawSkinFx,
   type FxContext,
 } from "../../apps/client/src/skins/skin-fx";
+import { drawClassic, drawInUse } from "./classic-cast";
 
 const ids = Object.keys(CHARACTERS) as CharacterId[];
 const dirs = ["down", "left", "right", "up"] as const;
@@ -225,7 +226,33 @@ describe("authored fashion collections", () => {
       expect(new Set(skins.map((s) => s.name)).size).toBe(ids.length);
     }
   });
-  it("has a distinct garment cut for every champion, with separately authored side and back", () => {
+  it("cuts a garment to every champion's own body, with separately authored side and back", () => {
+    // The 2.0 champions share one body, so one cut, but for the three whose
+    // body is their own.
+    for (const dir of ["down", "left", "up"] as const) {
+      const cuts = new Map(
+        ids.map((id) => [id, fashionCut(id, dir, "wayfarer")]),
+      );
+      const shared = cuts.get("voltkit");
+      expect(ids.filter((id) => cuts.get(id) !== shared).sort(), dir).toEqual([
+        "duskveil",
+        "glacelle",
+        "sunbara",
+      ]);
+      expect(new Set(cuts.values()).size, dir).toBe(4);
+    }
+    for (const id of ids)
+      expect(
+        new Set(
+          (["down", "left", "up"] as const).map((dir) =>
+            fashionCut(id, dir, "wayfarer"),
+          ),
+        ).size,
+        id,
+      ).toBe(3);
+  });
+  it("has a distinct cut for every version 1 champion", () => {
+    drawClassic();
     for (const dir of ["down", "left", "up"] as const) {
       expect(
         new Set(ids.map((id) => fashionCut(id, dir, "wayfarer"))).size,
@@ -240,6 +267,7 @@ describe("authored fashion collections", () => {
         ).size,
         id,
       ).toBe(3);
+    drawInUse();
   });
   it("keeps individual equipment on rig joints and does not reuse a painted front from behind", () => {
     for (const skin of FASHION_SKINS) {

@@ -27,9 +27,18 @@ it("lays the fighter's glow without a blend mode", () => {
   expect(rule(".lobby-fighter::before")).not.toMatch(/mix-blend-mode/);
 });
 
-it("gives the Lobby fighter's canvas its own compositing layer", () => {
+it("gives each of the Lobby stage's canvases its own compositing layer", () => {
   // The iPhone read-out: the page at 27 frames a second, our drawing 1 ms.
-  expect(css).toMatch(
-    /\.lobby-fighter-art > canvas,\s*\.lobby-member-art > canvas \{\s*will-change: transform;/,
+  const promoted = css.match(/([^{}]*)\{\s*will-change: transform;/)?.[1];
+  const selectors = promoted
+    ?.replace(/\/\*[\s\S]*?\*\//g, "")
+    .split(",")
+    .map((selector) => selector.trim());
+  expect(selectors).toEqual(
+    expect.arrayContaining([
+      ".lobby-fighter-art > canvas",
+      ".lobby-member-art > canvas",
+      ".stage-scene-place > canvas",
+    ]),
   );
 });

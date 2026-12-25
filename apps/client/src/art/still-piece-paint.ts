@@ -18,14 +18,14 @@ export interface WornPiece {
 }
 
 /** Art units in a rig unit, the pieces' own (rig.ts). */
-const RIG_UNIT = 2;
+export const RIG_UNIT = 2;
 /** The part of the art any piece takes, with room to spare (measured over
  *  every one: -281 to 465 across, -391 to 265 down). Only what a piece
  *  covers of it is kept (still-cosmetics.ts). */
 export const PIECE_BOX = { x: -330, y: -440, w: 860, h: 760 } as const;
 
 /** Where a piece's origin is in the art: `fighterFeet` above the ground. */
-const originOf = (champion: CharacterId) => {
+export const originOf = (champion: CharacterId) => {
   const { cx, cy } = menuShadow(champion);
   return { x: cx, y: cy - WORLD_ART.fighterFeet * RIG_UNIT };
 };

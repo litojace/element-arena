@@ -10,9 +10,10 @@ import { ownChance } from "./own-chance";
  * stand-in's own: its layers, clock, events and tweens, and a camera that
  * shows nothing, so no jolt or flash reaches the real one. Every effect keeps
  * what it remembers under its scene, so it goes with the stand-in. Only the
- * textures and the renderer are the battle's; it adds to neither. Whatever
- * else an effect may come to ask for is missing here, and fails by name
- * instead of reaching the real scene.
+ * textures and the renderer are the battle's; all it adds is the pictures an
+ * effect keeps for the fight (graphics-list/picture-sheet.ts). Whatever else
+ * an effect may come to ask for is missing here, and fails by name instead of
+ * reaching the real scene.
  */
 export class StandInScene {
   readonly scene: Phaser.Scene;

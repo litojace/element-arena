@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { showAskedCast } from "./cast";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -135,6 +136,7 @@ test("Goldmend pieces on and beside the head stay clear of it", async ({
     r.fulfill({ contentType: "text/html", body: "<body></body>" }),
   );
   await page.goto("/clear-of-head-page");
+  await showAskedCast(page);
   // tsx names inner functions with a helper the page lacks.
   await page.evaluate("window.__name = (f) => f");
   const found: { key: string; piece: number; overlap: number }[] =
@@ -150,6 +152,8 @@ test("Goldmend pieces on and beside the head stay clear of it", async ({
         const S = 2,
           W = 340 * S,
           H = 270 * S;
+        // Everything but the piece is hidden; a clip's own shape is not, or
+        // it would clip the piece away.
         // `bare`: the piece without its glow (a lit piece's soft light,
         // drawn solid here, is additive light in the game, not a cover).
         const solid = async (svg: string, only?: string, bare = false) => {
@@ -160,7 +164,7 @@ test("Goldmend pieces on and beside the head stay clear of it", async ({
             ? svg.replace(
                 /<svg\b[^>]*>/,
                 (open) =>
-                  `${open}<style>*{visibility:hidden}${only},${only} *{visibility:visible}${glow}</style>`,
+                  `${open}<style>*{visibility:hidden}clipPath *{visibility:visible}${only},${only} *{visibility:visible}${glow}</style>`,
               )
             : svg;
           const img = new Image();

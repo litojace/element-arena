@@ -4,7 +4,6 @@ import { clamp01, easeOut, pop } from "./fx-timing";
 import type { FxParticle } from "./skin-fx";
 import { sparkle } from "./skin-fx";
 import { RAID_DRAWN_ENTRANCES, type DrawnEntrance } from "./raid-entrance-fx";
-import { drawFounderAura, FOUNDER_AURA_ID } from "./founder-aura-fx";
 import { drawAura } from "./auras";
 import { SIGNATURE_ENTRANCES, SIGNATURE_VICTORIES } from "./signature";
 
@@ -29,8 +28,6 @@ export const AURA_LIFT = 3;
  */
 export function drawCollectionAuraBase(g: G, id: string, x: number, y: number, now: number, reduced: boolean, front?: G, flat: number = WORLD_ART.groundY, lift = AURA_LIFT, lavish = true) {
   const t = reduced ? 0 : now;
-  // The Founder pack's (founder-aura-fx.ts); the rest are in auras/.
-  if (id === FOUNDER_AURA_ID) return drawFounderAura({ g, front, x, y, t, reduced, flat, lift }, now, lavish);
   return drawAura(id, { back: g, front: front ?? g, x, y, t, reduced, flat, lavish });
 }
 
@@ -210,6 +207,9 @@ export function sceneRoom(action: string, look: { entrance?: string | null; vict
 }
 /** Whether a finale is a scene of its own, without the shared sparkles. */
 export const hasOwnFinale = (id: string | undefined | null) => !!id && id in SIGNATURE_VICTORIES;
+/** How long an entrance's or a victory's drawn scene takes (s); 0 for one of particles only. */
+export const sceneSeconds = (id: string | undefined | null) =>
+  (DRAWN_ENTRANCES[id ?? ""] ?? SIGNATURE_VICTORIES[id ?? ""])?.length ?? 0;
 /** Draw an entrance's drawn part. False when it has none or has played. */
 export function drawCollectionEntrance(under: G, id: string, x: number, y: number, sc: number, t: number, front?: G, flat?: number, plain = false) {
   const drawn = DRAWN_ENTRANCES[id];

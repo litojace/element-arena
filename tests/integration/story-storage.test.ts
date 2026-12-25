@@ -11,6 +11,10 @@ import {
   type StoryStageReceipt,
   type StoryStageRecorded,
 } from "../../packages/shared/src/story/rewards";
+import {
+  chapterStamps,
+  stampRefs,
+} from "../../packages/shared/src/story/stamps";
 import { storyProgressSchema } from "../../packages/shared/src/story/progress";
 import type {
   StoryChapter,
@@ -21,6 +25,7 @@ import {
   JOURNEY_ITEM_BY_ID,
   STORY_ITEMS,
 } from "../../packages/shared/src/journey";
+import { STICKER_PACKS, stickerPack } from "../../packages/shared/src/stickers";
 import { titleKnown } from "../../packages/shared/src/title-tier";
 
 // Story mode's progress (migration 20261218120000_story_progress.sql): a
@@ -391,12 +396,13 @@ it("has a reward-only row for every story prize, never sold", async () => {
   const things = storyPrizes();
   expect(things.items.length).toBeGreaterThan(0);
   for (const id of things.items) {
-    const item = JOURNEY_ITEM_BY_ID[id];
-    expect(item, `${id} is not a reward item (journey.ts)`).toBeDefined();
+    // A sticker pack is worn in no slot; any other prize is a reward item.
+    const slot = stickerPack(id) ? null : JOURNEY_ITEM_BY_ID[id]?.slot;
+    expect(slot, `${id} is not a reward item (journey.ts)`).toBeDefined();
     const rows = (
       await db.query<{
         kind: string;
-        slot: string;
+        slot: string | null;
         active: boolean;
         price: number;
       }>(
@@ -404,9 +410,7 @@ it("has a reward-only row for every story prize, never sold", async () => {
         [id],
       )
     ).rows;
-    expect(rows, id).toEqual([
-      { kind: "look", slot: item.slot, active: false, price: 0 },
-    ]);
+    expect(rows, id).toEqual([{ kind: "look", slot, active: false, price: 0 }]);
   }
   for (const name of things.titles) {
     expect(titleKnown(name), `${name} has no tier (title-tier.ts)`).toBe(true);
@@ -418,6 +422,29 @@ it("has a reward-only row for every story prize, never sold", async () => {
       name,
     ).toBe(true);
   }
+});
+
+it("gives the first chest's sticker pack, told to the game server only", async () => {
+  await db.exec("reset role");
+  const packs = (player: string) =>
+    one<string[]>("select public.arena_sticker_packs($1) as v", [player]);
+  // bo opened chapter 1's every chest above; cy has won nothing.
+  expect(await packs(bo)).toEqual(["stickers-c1"]);
+  expect(await packs(cy)).toEqual([]);
+  // Every pack has its row, sold nowhere and worn in no slot.
+  for (const { item, name } of STICKER_PACKS)
+    expect(
+      (
+        await db.query(
+          "select kind,slot,name,active,price from public.arena_shop_items where id=$1",
+          [item],
+        )
+      ).rows,
+      item,
+    ).toEqual([{ kind: "look", slot: null, name, active: false, price: 0 }]);
+  await as(bo);
+  await expect(packs(bo)).rejects.toThrow(/permission denied/);
+  await db.exec("reset role");
 });
 
 it("refuses a receipt that is not a won stage, saving nothing", async () => {
@@ -485,6 +512,46 @@ it("shows each player only their own progress", async () => {
   expect(mine.stages.map((s) => s.id)).toEqual(["c1-t1", "c1-t2"]);
   expect((await state(bo)).stages).toHaveLength(c1.stages.length);
   expect(mine.claims.every((c) => !c.startsWith("chest:"))).toBe(true);
+});
+
+it("tells the game server a player's claims, for them and their friends only", async () => {
+  const claimed = async (viewer: string, player: string, refs: string[]) => {
+    await asServer();
+    try {
+      return await one<string[]>(
+        "select public.arena_story_claimed($1,$2,$3) as v",
+        [viewer, player, refs],
+      );
+    } finally {
+      await db.exec("reset role");
+    }
+  };
+  // Bo has the Keeper and every star; only what was asked about comes back.
+  const refs = stampRefs([c1]);
+  expect(refs).toEqual(["stage:c1-t8", "chest:c1:24"]);
+  const mine = await claimed(bo, bo, [...refs, "stage:c9-t9"]);
+  expect(chapterStamps(mine, [c1])).toEqual([{ order: 1, gold: true }]);
+  expect(await claimed(ana, ana, refs)).toEqual([]);
+
+  await expect(claimed(ana, bo, refs)).rejects.toThrow(/Only friends/);
+  await db.exec(
+    `insert into public.arena_friendships(a,b) values(least('${ana}'::uuid,'${bo}'::uuid),greatest('${ana}'::uuid,'${bo}'::uuid))`,
+  );
+  expect(await claimed(ana, bo, refs)).toEqual(mine);
+  await db.exec(
+    `update public.arena_profiles set suspended=true where id='${bo}'`,
+  );
+  await expect(claimed(ana, bo, refs)).rejects.toThrow(/Only friends/);
+  await db.exec(
+    `update public.arena_profiles set suspended=false where id='${bo}';delete from public.arena_friendships`,
+  );
+
+  // No player can call it, not even about themselves.
+  await as(bo);
+  await expect(
+    db.query("select public.arena_story_claimed($1,$1,$2)", [bo, refs]),
+  ).rejects.toThrow(/permission denied/);
+  await db.exec("reset role");
 });
 
 it("goes with the account when the player deletes it", async () => {

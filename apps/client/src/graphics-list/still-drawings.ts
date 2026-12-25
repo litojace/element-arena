@@ -39,11 +39,7 @@ export class StillDrawings<Name> {
     if (alpha <= 0) return;
     const list = ownList(g);
     if (!list) {
-      g.save();
-      g.translateCanvas(x, y);
-      g.scaleCanvas(wider, higher);
-      draw(g, alpha, color);
-      g.restore();
+      drawInPlace(g, x, y, wider, higher, (g) => draw(g, alpha, color));
       return;
     }
     let still = this.kept.get(name);
@@ -58,4 +54,21 @@ export class StillDrawings<Name> {
     }
     list.push(COMMAND.STILL, still.id, x, y, wider, higher, alpha, color);
   }
+}
+
+/** What `draw` draws round (0, 0), at (x, y), `wider` and `higher`: for a
+ * renderer that can't keep it. */
+export function drawInPlace(
+  g: G,
+  x: number,
+  y: number,
+  wider: number,
+  higher: number,
+  draw: (g: G) => void,
+) {
+  g.save();
+  g.translateCanvas(x, y);
+  g.scaleCanvas(wider, higher);
+  draw(g);
+  g.restore();
 }

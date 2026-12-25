@@ -11,7 +11,7 @@ export const SCREEN_CUES = {
   pop: {
     recording: "story-pop",
     recipe: {
-      gain: fromDb(6),
+      gain: fromDb(4),
       layers: [
         {
           tone: "sine",
@@ -32,7 +32,7 @@ export const SCREEN_CUES = {
   turn: {
     recording: "story-turn",
     recipe: {
-      gain: fromDb(4),
+      gain: fromDb(9),
       layers: [
         {
           noise: true,

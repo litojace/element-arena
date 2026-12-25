@@ -25,7 +25,9 @@ export type ShapePipeline = Phaser.Renderer.WebGL.Pipelines.MultiPipeline & {
   vertexViewF32: Float32Array;
   vertexViewU32: Uint32Array;
   currentBatch: { start: number; count: number } | null;
-  setTexture2D: () => number;
+  setTexture2D: (
+    texture?: Phaser.Renderer.WebGL.Wrappers.WebGLTextureWrapper,
+  ) => number;
 };
 
 /** The numbers in a vertex: x, y, u, v, texture unit, tint effect, tint. */

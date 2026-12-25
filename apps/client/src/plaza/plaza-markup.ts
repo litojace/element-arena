@@ -4,13 +4,27 @@
  * when the module loads, as it was inside plaza-scene.ts.
  */
 import { PLAZA_EMOTES } from "../../../../packages/shared/src/plaza";
+import { CHAT_EMOTES } from "../../../../packages/shared/src/chat";
+import type { Sticker } from "../../../../packages/shared/src/stickers";
+import { stickerMarkup, stickerName } from "../story/stickers/sticker-view";
 import { t } from "../i18n";
 import { hubIcon as I } from "../hub-art/icons";
-import { iconButton } from "../ui/components";
+import { esc, iconButton } from "../ui/components";
 import { ALBUM_LIMIT } from "./plaza-album";
 
 /** The emotes on the wheel, in order (keys 1-8 send them). */
 export const EMOTE_KEYS = PLAZA_EMOTES;
+
+/** The comic stickers under the wheel (a tap sends one like an emote). */
+export const wheelStickers = (stickers: readonly Sticker[]) =>
+  stickers
+    .map(
+      ({ id, standIn }) =>
+        `<button type="button" data-emote="${PLAZA_EMOTE_OF[standIn]}" data-sticker="${id}" aria-label="${esc(stickerName(id))}">${stickerMarkup(id)}</button>`,
+    )
+    .join("");
+/** A stand-in's emote on the wheel, by its chat id. */
+const PLAZA_EMOTE_OF: Record<string, string> = CHAT_EMOTES;
 
 export const PLAZA_HTML = `<div class="pz" id="pz">
   <canvas id="pz-cv" aria-label="${t("plaza.aria")}"></canvas>
@@ -31,6 +45,7 @@ export const PLAZA_HTML = `<div class="pz" id="pz">
     </div>
     <div class="pz-wheel" id="pz-wheel" hidden>
       ${EMOTE_KEYS.map((e, i) => `<button type="button" data-emote="${e}" style="--a:${i}" aria-label="${t("plaza.emote.aria", { emote: e })}">${e}</button>`).join("")}
+      <div class="pz-wheel-stickers" id="pz-wheel-stickers" hidden></div>
     </div>
     <div class="pz-actions">
       <button type="button" class="pz-act pz-interact" id="pz-interact" hidden></button>

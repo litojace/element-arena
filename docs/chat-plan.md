@@ -50,6 +50,9 @@ only. A player's chat setting is free, quick (quick chat only) or off.
   Group up, Careful!
 - Raid signals (Stack on me, Revive me, Bait here) stay as they work now,
   in the same button.
+- Comic stickers, for players who won a Story chapter's pack: a row over the
+  calls, a tray in the drawer and a row under the Plaza's wheel
+  ([story-stickers.md](story-stickers.md)).
 
 ## Filter and limits
 

@@ -532,6 +532,7 @@ describe("Somnara stand-ins and a full raid", () => {
 // battle tells the rig each frame instead of drawing it.
 const somnaraLooks = vi.hoisted(() => [] as any[]);
 vi.mock("../../apps/client/src/boss-snoozaku-rig", () => ({
+  snoozakuCastsShade: () => false,
   paintSnoozaku: (_g: unknown, look: unknown) => {
     somnaraLooks.push(look);
     return false;

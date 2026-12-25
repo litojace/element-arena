@@ -2,8 +2,40 @@
 import type { MessageKey } from "../../i18n";
 import type { Comic } from "./comic-types";
 import { CHAPTER_1_OPENING } from "./chapters/chapter-1-opening";
+import { CHAPTER_1_PLAN_A } from "./chapters/chapter-1-plan-a";
+import { CHAPTER_1_PLAN_B } from "./chapters/chapter-1-plan-b";
+import { CHAPTER_1_SPROUT } from "./chapters/chapter-1-sprout";
+import { CHAPTER_1_PLAN_C } from "./chapters/chapter-1-plan-c";
+import { CHAPTER_1_ACORN } from "./chapters/chapter-1-acorn";
+import { CHAPTER_1_COACH } from "./chapters/chapter-1-coach";
+import { CHAPTER_1_RUMP } from "./chapters/chapter-1-rump";
+import { CHAPTER_1_RUMP_WON } from "./chapters/chapter-1-rump-won";
+import { CHAPTER_1_CANYON } from "./chapters/chapter-1-canyon";
+import { CHAPTER_1_ASK_WHY } from "./chapters/chapter-1-ask-why";
+import { CHAPTER_1_KNOCK } from "./chapters/chapter-1-knock";
+import { CHAPTER_1_KNOCK_WON } from "./chapters/chapter-1-knock-won";
+import { CHAPTER_1_GO_AWAY } from "./chapters/chapter-1-go-away";
+import { CHAPTER_1_GOOD_WHILE } from "./chapters/chapter-1-good-while";
+import { CHAPTER_1_ONE_NIGHT } from "./chapters/chapter-1-one-night";
 
-export const COMICS: readonly Comic[] = [CHAPTER_1_OPENING];
+export const COMICS: readonly Comic[] = [
+  CHAPTER_1_OPENING,
+  CHAPTER_1_PLAN_A,
+  CHAPTER_1_PLAN_B,
+  CHAPTER_1_SPROUT,
+  CHAPTER_1_PLAN_C,
+  CHAPTER_1_ACORN,
+  CHAPTER_1_COACH,
+  CHAPTER_1_RUMP,
+  CHAPTER_1_RUMP_WON,
+  CHAPTER_1_CANYON,
+  CHAPTER_1_ASK_WHY,
+  CHAPTER_1_KNOCK,
+  CHAPTER_1_KNOCK_WON,
+  CHAPTER_1_GO_AWAY,
+  CHAPTER_1_GOOD_WHILE,
+  CHAPTER_1_ONE_NIGHT,
+];
 
 export const comicById = (id: string) => COMICS.find((c) => c.id === id);
 
@@ -20,8 +52,12 @@ export function comicLines(comic: Comic): MessageKey[] {
     ...page.panels.flatMap((panel) => [
       ...(panel.bubbles ?? []).map((b) => b.line),
       ...(panel.caption ? [panel.caption] : []),
+      ...(panel.captionThen ?? []).map((c) => c.line),
       ...(panel.sounds ?? []).flatMap((s) =>
         typeof s.text === "string" ? [] : [s.text.line],
+      ),
+      ...(panel.props ?? []).flatMap((p) =>
+        "picture" in p && p.words ? [p.words.line] : [],
       ),
     ]),
     ...(page.replies ?? []).map((r) => r.line),

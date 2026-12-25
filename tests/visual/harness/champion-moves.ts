@@ -19,12 +19,30 @@ export interface Strip {
   /** How long a triggered state lasts (ms). */
   ms?: number;
 }
-const ANGLE = { down: Math.PI / 2, right: 0, left: Math.PI, up: -Math.PI / 2 };
+/** Moves the rig holds from a pose flag, not from a trigger. */
+const HELD_MOVES = new Set<AnimationState>(["wave", "victory", "sit"]);
+export const ANGLE = {
+  down: Math.PI / 2,
+  right: 0,
+  left: Math.PI,
+  up: -Math.PI / 2,
+};
 
 export function championMoves(
   strips: Strip[],
   times: number[],
-  opts: { cell?: number; scale?: number; canvas?: boolean } = {},
+  opts: {
+    cell?: number;
+    scale?: number;
+    canvas?: boolean;
+    background?: string;
+    /** The ground line's color. */
+    ground?: number;
+    /** How far under the fighter's middle it lies, in game units. */
+    groundAt?: number;
+    /** false: no time over each cell. */
+    stamps?: boolean;
+  } = {},
 ) {
   const cell = opts.cell ?? 150,
     scale = opts.scale ?? 1.5,
@@ -53,7 +71,13 @@ export function championMoves(
         const y = row * rowH + rowH * 0.72;
         // The ground line, so hops and crouches read.
         this.add
-          .rectangle(0, y + 34 * scale, times.length * cell, 2, 0x35507d)
+          .rectangle(
+            0,
+            y + (opts.groundAt ?? 34) * scale,
+            times.length * cell,
+            2,
+            opts.ground ?? 0x35507d,
+          )
           .setOrigin(0, 0.5);
         times.forEach((t, col) => {
           const x = col * cell + cell / 2;
@@ -64,6 +88,7 @@ export function championMoves(
           );
           rig.root.setScale(scale);
           cells.push({ strip, t, x, y, rig });
+          if (opts.stamps === false) return;
           this.add.text(col * cell + 4, row * rowH + 2, `${t.toFixed(2)}s`, {
             fontSize: "11px",
             color: "#8fa6cc",
@@ -77,9 +102,10 @@ export function championMoves(
     type: opts.canvas ? Phaser.CANVAS : Phaser.WEBGL,
     width: times.length * cell,
     height: Math.ceil(strips.length * rowH),
-    backgroundColor: "#10182b",
+    backgroundColor: opts.background ?? "#10182b",
     scene: [Moves],
     banner: false,
+    render: { preserveDrawingBuffer: true },
     audio: { noAudio: true },
   });
   return {
@@ -93,14 +119,14 @@ export function championMoves(
       for (const c of cells) {
         const rig = c.rig!;
         rig.controller.reset();
-        if (c.strip.move !== "wave" && c.strip.move !== "victory")
+        if (!HELD_MOVES.has(c.strip.move))
           rig.trigger(c.strip.move, start, c.strip.ms ?? 700);
         const end = start + c.t * 1000;
         for (let now = start; ; now = Math.min(end, now + 1000 / 60)) {
           rig.root.setScale(scale);
           rig.render(
             {
-              hp: CHARACTERS[c.strip.id].health,
+              hp: c.strip.move === "defeat" ? 0 : CHARACTERS[c.strip.id].health,
               speed: 0,
               angle: ANGLE[c.strip.dir ?? "down"],
               dash: false,
@@ -108,6 +134,7 @@ export function championMoves(
               skin: c.strip.skin ?? null,
               greet: c.strip.move === "wave",
               victory: c.strip.move === "victory",
+              sit: c.strip.move === "sit",
             },
             c.x,
             c.y,

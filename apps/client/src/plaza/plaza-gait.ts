@@ -31,6 +31,7 @@ import { HOVERING } from "../creature-design";
 import type { CharacterId } from "@arena/shared";
 import { MIN_WIDTH } from "../animation/champion-moves";
 import { CALM_SIZE, restPose, type EmotePose } from "./plaza-emote-moves";
+import { holdRod } from "./plaza-rod-hand";
 import type { PlazaView } from "./plaza-view";
 
 /** Steps: radians a second, as the walk's bob (plaza-scene.ts). */
@@ -52,6 +53,8 @@ export interface GaitInput {
   view: PlazaView;
   id: CharacterId;
   calm?: boolean;
+  /** It fishes: the paw nearer the water holds the rod. */
+  rod?: boolean;
   /** The prop paw's range (PlazaRig.prop). */
   prop?: { front: number; swing: number; side: number; sideSwing: number };
 }
@@ -142,6 +145,7 @@ export function gaitPose(o: GaitInput, out: EmotePose = restPose()): EmotePose {
       : [o.prop.front, o.prop.swing];
     out.armR = clamp(out.armR * 0.5, mid - range, mid + range);
   }
+  if (o.rod && o.view === "down") holdRod(o.id, out);
   out.sx = Math.max(MIN_WIDTH, 1 + out.sq * 0.8);
   out.sy = 1 - out.sq;
   out.mood = "normal";

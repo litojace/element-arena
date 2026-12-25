@@ -49,6 +49,7 @@ import {
 } from "../skins/collection-fx";
 import { wornArt, type SkinArt } from "../skins/skin-art";
 import { faceOf } from "../skins/face-guard";
+import { headBack } from "../skins/head-seat";
 import { auraScale } from "../aura-size";
 import { BATTLE_GROUND_FLAT, footprintScale, groundDrop } from "../ground";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
@@ -85,7 +86,7 @@ export const PLAZA_AURA_SCALE = auraScale(PLAZA_PX_PER_ART);
  */
 export const PLAZA_AURA_FLAT = BATTLE_GROUND_FLAT;
 /** The champion a wearer's id names, if it names one. */
-const knownCharacter = (id?: string | null) =>
+export const knownCharacter = (id?: string | null) =>
   id && id in CHARACTERS ? (id as CharacterId) : undefined;
 /**
  * A champion's ground on the Plaza (ground.ts): how far below the feet its
@@ -346,6 +347,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
     if (b.sfx) b.sfx.particles.length = 0;
     return;
   }
+  const champion = knownCharacter(b.character);
   const s = state(g, b, o.now);
   if (o.reduced) s.particles.length = 0;
   const dt = Math.min(0.05, Math.max(0, (o.now - s.at) / 1000));
@@ -395,6 +397,8 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
         y,
         headX: head.x,
         headY: head.y,
+        // What turns behind the back clears a redesigned head, as in a match.
+        headBack: champion ? headBack(champion) : 0,
         standing: standing(b),
         sc,
         now,

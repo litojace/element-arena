@@ -108,6 +108,12 @@ export function allStars(cards: readonly RegionCard[]) {
   );
 }
 
+/** The stage a comic is placed `when` (before or after), if it is. */
+const stageAt = (place: ComicPlace, when: "before" | "after") =>
+  when === "before"
+    ? "before" in place && place.before
+    : "after" in place && place.after;
+
 /** A stop on a chapter's trail: its comic, or one of its stages. */
 export type TrailStop =
   | {
@@ -117,6 +123,12 @@ export type TrailStop =
       open: boolean;
       /** Read or skipped on this device (comics-read.ts). */
       read: boolean;
+      /** The stage it is placed by: before or after it, and whether it is won. */
+      by: {
+        trail: StoryStage["trail"];
+        when: "before" | "after";
+        won: boolean;
+      };
     }
   | {
       kind: "stage";
@@ -148,19 +160,20 @@ export function trailStops(
   });
   const withComics = (stage: StoryStage): TrailStop[] => {
     const now = sent.get(stage.id);
-    const placed = (here: (p: ComicPlace) => boolean, open: boolean) =>
+    const placed = (when: "before" | "after", open: boolean) =>
       comics
-        .filter((c) => here(c.place))
+        .filter(({ place }) => stageAt(place, when) === stage.id)
         .map(({ id }) => ({
           kind: "comic" as const,
           id,
           open,
           read: read.has(id),
+          by: { trail: stage.trail, when, won: cleared(now) },
         }));
     return [
-      ...placed((p) => "before" in p && p.before === stage.id, !!now?.open),
+      ...placed("before", !!now?.open),
       stop(stage),
-      ...placed((p) => "after" in p && p.after === stage.id, !!now?.clears),
+      ...placed("after", !!now?.clears),
     ];
   };
   return known
@@ -171,6 +184,11 @@ export function trailStops(
     ]);
 }
 
+/** Whether a comic opens its chapter: it plays before the first stage. */
+export const startsChapter = (comic: Pick<Comic, "place">) =>
+  "before" in comic.place &&
+  storyStage(comic.place.before)?.chapter.stages[0].id === comic.place.before;
+
 const cleared = (s: StoryStageState | undefined) =>
   !!s && starCount(s.stars) > 0;
 
@@ -178,8 +196,10 @@ const cleared = (s: StoryStageState | undefined) =>
  * Where Continue goes: the first stop on the trail not yet done (an open
  * comic not read, or an open stage never cleared), main stages and comics
  * before side stages. A comic with a main stage past it cleared is behind
- * the player, read here or not (another device, storage emptied). Null
- * when every open stop is done.
+ * the player, read here or not (another device, storage emptied). A comic
+ * before a side stage is told on the way to that stage, not on the main
+ * trail; one after it, as soon as it is won. Null when every open stop is
+ * done.
  */
 export function nextStop(stops: readonly TrailStop[]): TrailStop | null {
   const furthest = stops.reduce(
@@ -191,8 +211,11 @@ export function nextStop(stops: readonly TrailStop[]): TrailStop | null {
   );
   const firstOf = (side: boolean) =>
     stops.find((stop, i) => {
-      if (stop.kind === "comic")
-        return !side && stop.open && !stop.read && i > furthest;
+      if (stop.kind === "comic") {
+        if (!stop.open || stop.read) return false;
+        if (stop.by.trail === "main") return !side && i > furthest;
+        return stop.by.when === "after" ? !side : side && !stop.by.won;
+      }
       return (
         (stop.stage.trail === "side") === side &&
         !!stop.state?.open &&

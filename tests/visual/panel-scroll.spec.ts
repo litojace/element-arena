@@ -246,6 +246,17 @@ const HUB_SCREENS: Screen[] = [
     },
   },
   {
+    // The profile's longest tab: eighteen fighters, and the tapped one's road.
+    name: "profile mastery",
+    root: HUB,
+    open: async (page) => {
+      await page.click("#account-profile");
+      await page.click('[data-ui-profile-tab="mastery"]');
+      await page.locator(".ms-tile").last().click();
+      await expect(page.locator(".ms-detail")).toBeVisible();
+    },
+  },
+  {
     name: "invite a friend",
     root: "#dialog",
     open: async (page) => {

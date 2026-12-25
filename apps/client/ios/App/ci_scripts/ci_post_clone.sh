@@ -12,44 +12,53 @@
 # stops the build with a clear message if one is missing.
 set -euo pipefail
 
-export HOMEBREW_NO_INSTALL_CLEANUP=1
-export HOMEBREW_NO_AUTO_UPDATE=1
-# One download at a time: fetching in parallel, brew once tripped over its
-# own half-downloaded file and exited 1 with everything installed (22 Dec
-# 2026), which stopped two builds before `npm ci`.
-export HOMEBREW_DOWNLOAD_CONCURRENCY=1
+# Node.js itself, from nodejs.org: one fixed version, checked against its
+# published SHA-256 (https://nodejs.org/dist/v22.23.5/SHASUMS256.txt). Not
+# Homebrew's: on 22 Dec 2026 its Node 22 wanted a library Homebrew no longer
+# shipped and could not start, which stopped the 1.1 build. To update, change
+# the version and both checksums together.
+NODE_VERSION=v22.23.5
+case "$(uname -m)" in
+  arm64)
+    NODE_ARCH=arm64
+    NODE_SHA256=e7131995759b61a0170b646010d2ad35a5d37b4cb0d471f3e8317eac6f742f3d
+    ;;
+  x86_64)
+    NODE_ARCH=x64
+    NODE_SHA256=c53383238206b9ae4db23c5d8a63645e2e753bec8ab51a49cc81939aa64e9422
+    ;;
+  *)
+    echo "error: ci_post_clone.sh has no Node.js download for a $(uname -m) Mac." >&2
+    exit 1
+    ;;
+esac
+NODE_NAME="node-$NODE_VERSION-darwin-$NODE_ARCH"
+NODE_DIR="$(mktemp -d)"
 
-# Whether Homebrew's own Node 22 (not another Node on the Mac) and its npm run.
-node22_works() {
-  local bin
-  bin="$(brew --prefix node@22)/bin" || return 1
-  case "$("$bin/node" --version)" in
-    v22.*) PATH="$bin:$PATH" "$bin/npm" --version >/dev/null ;;
-    *) return 1 ;;
-  esac
+# Downloads, checks and unpacks Node, and starts it once.
+fetch_node() {
+  local archive="$NODE_DIR/$NODE_NAME.tar.gz"
+  curl -fsSL --connect-timeout 20 --max-time 300 -o "$archive" \
+    "https://nodejs.org/dist/$NODE_VERSION/$NODE_NAME.tar.gz" || return 1
+  echo "$NODE_SHA256  $archive" | shasum -a 256 -c - || return 1
+  tar -xzf "$archive" -C "$NODE_DIR" || return 1
+  [ "$("$NODE_DIR/$NODE_NAME/bin/node" --version)" = "$NODE_VERSION" ]
 }
 
-# Installs Node 22, up to three tries. Judged by whether Node works, not by
-# brew's exit code, which can be 1 after a complete install.
-install_node22() {
-  local try status
+# Up to three tries, for a download that breaks off.
+install_node() {
+  local try
   for try in 1 2 3; do
-    status=0
-    brew install node@22 || status=$?
-    if node22_works; then
-      [ "$status" -eq 0 ] ||
-        echo "warning: brew exited with code $status, but Node 22 works; going on."
-      return 0
-    fi
-    echo "warning: try $try of 3: no working Node 22 after 'brew install node@22' (brew's exit code: $status)."
+    if fetch_node; then return 0; fi
+    echo "warning: try $try of 3: no working Node.js $NODE_VERSION from nodejs.org."
     [ "$try" -eq 3 ] || sleep 10
   done
-  echo "error: ci_post_clone.sh could not install Node 22 with Homebrew in 3 tries. Brew's own messages are above." >&2
+  echo "error: ci_post_clone.sh could not get Node.js $NODE_VERSION from nodejs.org in 3 tries. The reason is above." >&2
   return 1
 }
 
-install_node22
-export PATH="$(brew --prefix node@22)/bin:$PATH"
+install_node
+export PATH="$NODE_DIR/$NODE_NAME/bin:$PATH"
 node --version
 
 cd "${CI_PRIMARY_REPOSITORY_PATH:-$(cd "$(dirname "$0")/../../../../.." && pwd)}"

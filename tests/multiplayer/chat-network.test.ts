@@ -502,6 +502,58 @@ it("friends message each other; strangers can't; kept messages come back with un
   ).toBe(0);
 });
 
+it("a sticker goes only from a player who owns it, as its own stand-in for older apps", async () => {
+  const f = await setup();
+  const kept: { from: string; to: string; quick: string | null }[] = [];
+  f.accounts.provider.stickerPacks = async (id) =>
+    id === f.lead.account.id ? ["stickers-c1"] : [];
+  f.accounts.provider.friendMessages = {
+    save: async (from, to, body) =>
+      kept.push({ from, to, quick: body.quick ?? null }),
+    history: async () =>
+      kept.map((m, i) => ({ ...m, id: i + 1, at: i + 1, text: null })),
+    unread: async () => ({}),
+    read: async () => {},
+  };
+  await settle();
+  const send = (s: Socket, to: string, body: object) =>
+    request(s, "chat-send", { channel: "friend", to, ...body });
+  // Not theirs, and not a sticker: refused, nothing sent.
+  for (const sticker of ["c1-hmph", "c9-nope", 7])
+    expect(
+      await send(f.b.s, f.lead.account.id, { quick: "cool", sticker }),
+    ).toEqual({ ok: false, error: "You don't have that sticker yet." });
+  expect(f.a.heard).toEqual([]);
+  // Theirs: its own stand-in goes with it, whatever emote was claimed.
+  expect(
+    await send(f.a.s, f.pal.account.id, { quick: "gg", sticker: "c1-hmph" }),
+  ).toEqual({ ok: true, kept: true });
+  // A sticker is paced as an emote is: another straight away is refused,
+  // as an emote, and as a sticker after it.
+  for (const next of [
+    { quick: "cool", sticker: "c1-nap" },
+    { quick: "wave" },
+  ]) {
+    expect(await send(f.a.s, f.pal.account.id, next)).toEqual({
+      ok: false,
+      error: "Wait a moment.",
+    });
+  }
+  await settle();
+  expect(f.b.heard.map((l) => [l.quick, l.sticker])).toEqual([
+    ["cool", "c1-hmph"],
+  ]);
+  // Kept as one id, and read back as both.
+  expect(kept.map((m) => m.quick)).toEqual(["c1-hmph"]);
+  const back = await request(f.b.s, "chat-history", {
+    channel: "friend",
+    to: f.lead.account.id,
+  });
+  expect(back.lines?.map((l) => [l.quick, l.sticker])).toEqual([
+    ["cool", "c1-hmph"],
+  ]);
+});
+
 it("before the friends' messages migration runs, friends still message live", async () => {
   const f = await setup();
   await settle();

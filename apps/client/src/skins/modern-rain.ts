@@ -1,4 +1,8 @@
 import type { CharacterId } from "@arena/shared";
+import { redesignOf } from "../champion-redesign/registry";
+import { clearOfHead, headSpan, type Hat, type HatOptions } from "./head-fit";
+import { tiedRound } from "./head-stretch";
+import { FAR_SHOULDER } from "./one-side";
 import { BACK_TRAIT, DESIGNS, backUnder, hatShape, torso, type Design, type Kit } from "./modern-designs";
 
 /**
@@ -44,6 +48,23 @@ export const RAIN: Record<CharacterId, Rain> = {
 const cx = (k: Kit) => k.C + k.side * 3;
 /** A rain hat: a soft crown and a short brim, worn on the head's own outline. */
 const RAIN_HAT = { depth: 7, rise: 18, taper: 0.86, round: 6, brim: 11 };
+/** A sou'wester on a redesigned head, deep enough for its long skull. */
+const PULLED_DOWN: HatOptions = { ...RAIN_HAT, depth: 15, rise: 24, brim: 8 };
+/**
+ * A sou'wester's long rear brim on a redesigned head: down the back of the
+ * skull along its own line, a little out from it.
+ */
+function napeBrim(k: Kit, hat: Hat, coat: string) {
+  const reach = 26,
+    out = 7;
+  const [a, b] = headSpan(k, hat.y + reach);
+  if (k.back)
+    return k.path(`M${hat.x - hat.r} ${hat.y}Q${a - out} ${hat.y + 10} ${a - 2} ${hat.y + reach - 6}Q${hat.x} ${hat.y + reach + 10} ${b + 2} ${hat.y + reach - 6}Q${b + out} ${hat.y + 10} ${hat.x + hat.r} ${hat.y}Z`, coat);
+  if (!k.side) return "";
+  const s = k.side,
+    rear = s > 0 ? a : b;
+  return k.path(`M${hat.x + s * hat.r * 0.1} ${hat.y}L${hat.x - s * hat.r} ${hat.y - 2}Q${rear - s * (out + 1)} ${hat.y + 8} ${rear - s * (out + 4)} ${hat.y + reach}Q${rear + s * 14} ${hat.y + reach - 5} ${hat.x + s * hat.r * 0.1} ${hat.y + 2}Z`, coat);
+}
 const hx = (k: Kit) => k.hx + k.side * 2;
 /**
  * Something held up on a pole over a shoulder: an umbrella, a leaf, a
@@ -53,12 +74,14 @@ const hx = (k: Kit) => k.hx + k.side * 2;
  * from (costume-fit.spec.ts); the pole ends under the middle of what it
  * holds.
  */
-function held(k: Kit, item: (x: number, y: number) => string) {
+function held(k: Kit, item: (x: number, y: number) => string, drips: (x: number, y: number) => string) {
+  if (redesignOf(k.id)) return overShoulderInRain(k, item);
+  const whole = (x: number, y: number) => item(x, y + 14) + drips(x, y + 14);
   const s = k.side ? -k.side : 1;
   if (k.back) {
     const x = k.C - s * 34,
       y = k.T - 34;
-    k.put("scarf", k.line(`M${k.C + s * 10} ${k.B - 4}L${x} ${y + 12}`, "#7a5a3a", 2.2) + item(x, y));
+    k.put("scarf", k.line(`M${k.C + s * 10} ${k.B - 4}L${x} ${y + 12}`, "#7a5a3a", 2.2) + whole(x, y));
   } else {
     // Held high, so the canopy shows above the head rather than behind it.
     const x = k.C + s * (k.side ? 24 : 40),
@@ -66,9 +89,32 @@ function held(k: Kit, item: (x: number, y: number) => string) {
     // The pole on the body, behind it; what it holds on the head-top layer,
     // over a crest, tall ears or a hood, whose crop has room above the head.
     k.put("body", k.line(`M${k.C + s * 12} ${k.B - 6}L${x} ${y + 12}`, "#7a5a3a", 2.2), true);
-    k.put("flame", item(x, y));
+    k.put("flame", whole(x, y));
   }
 }
+/**
+ * How far it leans out, how high the middle of its rim is, how far its shaft
+ * runs down the back, how clear of the head it stays, and how far from the
+ * picture's middle at most: a canopy stays inside the frame
+ * (picture-frame.spec.ts), on a wide hood too.
+ */
+const LEAN = { turn: 48, rim: 98, shaft: 72, clear: 19, out: 70 };
+/**
+ * A redesigned champion rests it on a shoulder, leaning out: its shaft down
+ * the back and what it holds beside the head at one height in every view,
+ * clear of a crest or horns. From the front it is on the side away from the
+ * tail and what a paw holds: its right, the far shoulder in our profiles.
+ */
+function overShoulderInRain(k: Kit, item: (x: number, y: number) => string) {
+  const s = k.side ? -k.side : k.back ? 1 : -1;
+  const y = LEAN.rim,
+    clear = clearOfHead(k, k.C + s * 40, y, s, LEAN.clear),
+    x = k.C + s * Math.min(s * (clear - k.C), LEAN.out);
+  const svg = `<g transform="rotate(${s * LEAN.turn} ${r1(x)} ${r1(y)})">${k.line(`M${r1(x)} ${r1(y - 8)}V${r1(y + LEAN.shaft)}`, k.ink, 3.8)}${k.line(`M${r1(x)} ${r1(y - 8)}V${r1(y + LEAN.shaft)}`, "#7a5a3a", 2.2)}${item(r1(x), r1(y))}</g>`;
+  if (k.back) k.put("scarf", svg);
+  else k.put(k.side ? FAR_SHOULDER : "body", svg, true);
+}
+const r1 = (v: number) => Math.round(v * 10) / 10;
 /** A drop of rain, its point up. */
 const drop = (k: Kit, x: number, y: number, s = 1) =>
   k.path(`M${x} ${y - 4 * s}Q${x + 3.4 * s} ${y + 1.2 * s} ${x} ${y + 2.6 * s}Q${x - 3.4 * s} ${y + 1.2 * s} ${x} ${y - 4 * s}Z`, "#bfe8ff", "#5a9ad8", 0.6);
@@ -90,8 +136,8 @@ function canopy(k: Kit, x: number, y: number, r: number, a: string, b: string) {
 const leaf = (k: Kit, x: number, y: number, r: number) =>
   k.path(`M${x - r} ${y - 2}Q${x - r * 0.6} ${y - r * 0.9} ${x + r * 0.2} ${y - r * 0.8}Q${x + r} ${y - r * 0.6} ${x + r * 1.15} ${y + 2}Q${x + r * 0.3} ${y - 4} ${x - r} ${y - 2}Z`, "#5fbf5a", "#2f6b2f", 1) +
   k.line(`M${x - r * 0.9} ${y - 3}Q${x} ${y - r * 0.62} ${x + r * 1.05} ${y}`, "#2f6b2f", 0.8) +
-  k.line(`M${x - r * 0.3} ${y - r * 0.42}l${-r * 0.18} ${-r * 0.3}M${x + r * 0.25} ${y - r * 0.42}l${r * 0.05} ${-r * 0.32}M${x + r * 0.7} ${y - r * 0.22}l${r * 0.16} ${-r * 0.24}`, "#2f6b2f", 0.6) +
-  drop(k, x + r * 1.1, y + 7, 0.8);
+  k.line(`M${x - r * 0.3} ${y - r * 0.42}l${-r * 0.18} ${-r * 0.3}M${x + r * 0.25} ${y - r * 0.42}l${r * 0.05} ${-r * 0.32}M${x + r * 0.7} ${y - r * 0.22}l${r * 0.16} ${-r * 0.24}`, "#2f6b2f", 0.6);
+const leafDrop = (k: Kit, x: number, y: number, r: number) => drop(k, x + r * 1.1, y + 7, 0.8);
 
 function design(id: CharacterId): Design {
   const look = RAIN[id];
@@ -133,11 +179,12 @@ function design(id: CharacterId): Design {
     switch (look.keep) {
       case "souwester": {
         // The fisherman's hat: a long brim at the back to shed the rain.
-        k.put("flame", hatShape(k, RAIN_HAT, coat, coat,
+        k.put("flame", hatShape(k, redesignOf(id) ? PULLED_DOWN : RAIN_HAT, coat, coat,
           (hat) => k.line(hat.ring(4, -0.95, 0.95), trim, 2.6),
           // The long brim at the back: down the back of the head from behind, trailing behind in profile.
           (hat) => {
             const { x: hx0, y: hy, brimR: w } = hat;
+            if (redesignOf(id)) return napeBrim(k, hat, coat);
             return k.back
               ? k.path(`M${hx0 - w + 4} ${hy}Q${hx0} ${hy + 22} ${hx0 + w - 4} ${hy}Q${hx0} ${hy + 6} ${hx0 - w + 4} ${hy}Z`, coat)
               : k.side
@@ -182,22 +229,30 @@ function design(id: CharacterId): Design {
       }
       case "brolly-hat":
         // A little umbrella worn on the head, its handle tucked away.
-        k.put("flame", canopy(k, x, y + 2, k.side ? 30 : 34, coat, second) + (k.back ? "" : drop(k, x + (k.side ? -k.side * 36 : 40), y + 12)));
+        const r = k.side ? 30 : 34;
+        const worn = tiedRound(k, y + 2, [x - r, x + r]).fit;
+        k.put("flame", worn(canopy(k, x, y + 2, r, coat, second)) + (k.back ? "" : drop(k, x + (k.side ? -k.side * 36 : 40), y + 12)));
         break;
       case "umbrella":
         // Resting on the shoulder, its canopy behind the head.
-        held(k, (px, py) => canopy(k, px, py + 14, 32, coat, second) + drop(k, px - 34, py + 22) + drop(k, px + 30, py + 24, 0.8));
+        held(
+          k,
+          (px, py) => canopy(k, px, py, redesignOf(id) ? 27 : 32, coat, second),
+          (px, py) => drop(k, px - 34, py + 8) + drop(k, px + 30, py + 10, 0.8),
+        );
         break;
       case "leaf":
-        held(k, (px, py) => leaf(k, px - 4, py + 14, 30));
+        held(k, (px, py) => leaf(k, px - 4, py, 30), (px, py) => leafDrop(k, px - 4, py, 30));
         break;
       case "toadstool":
         // A toadstool for an umbrella: a red cap with white spots.
-        held(k, (px, py) =>
-          `<g transform="translate(${px} ${py + 14}) scale(1.4) translate(${-px} ${-(py + 12)})">` +
+        held(k, (px, rim) => {
+          const py = rim - 14;
+          return `<g transform="translate(${px} ${rim}) scale(${redesignOf(id) ? 1.15 : 1.4}) translate(${-px} ${-(py + 12)})">` +
             k.path(`M${px - 25} ${py + 12}Q${px - 24} ${py - 12} ${px} ${py - 13}Q${px + 24} ${py - 12} ${px + 25} ${py + 12}Q${px} ${py + 6} ${px - 25} ${py + 12}Z`, "#d8342c") +
             k.circle(px - 11, py - 1, 4, "#fff6ea", "none", 0) + k.circle(px + 8, py - 5, 3.2, "#fff6ea", "none", 0) + k.circle(px + 14, py + 4, 2.4, "#fff6ea", "none", 0) + k.circle(px - 2, py + 5, 2.2, "#fff6ea", "none", 0) +
-            "</g>" + drop(k, px - 36, py + 24, 0.9));
+            "</g>";
+        }, (px, py) => drop(k, px - 36, py + 10, 0.9));
         break;
       case "leaf-hat":
         // A big leaf laid over the head, its stem curling up.

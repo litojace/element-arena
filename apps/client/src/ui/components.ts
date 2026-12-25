@@ -102,13 +102,15 @@ export interface Choice {
   selected?: boolean;
   /** A small count after the label (escaped). */
   count?: number | string;
+  /** A mark after the label (markup: new-marks/marks.ts quietMark). */
+  mark?: string;
   attrs?: Attrs;
 }
 export function tabs(items: Choice[], label: string, key = "tab") {
   return `<div class="ui-tabs" role="tablist" aria-label="${esc(label)}">${items
     .map(
       (t) =>
-        `<button type="button" role="tab" aria-selected="${!!t.selected}" tabindex="${t.selected ? 0 : -1}" data-ui-${key}="${esc(t.id)}"${attrs(t.attrs)}>${esc(t.label)}${t.count !== undefined ? `<span class="ui-tag">${esc(t.count)}</span>` : ""}</button>`,
+        `<button type="button" role="tab" aria-selected="${!!t.selected}" tabindex="${t.selected ? 0 : -1}" data-ui-${key}="${esc(t.id)}"${attrs(t.attrs)}>${esc(t.label)}${t.count !== undefined ? `<span class="ui-tag">${esc(t.count)}</span>` : ""}${t.mark ?? ""}</button>`,
     )
     .join("")}</div>`;
 }

@@ -4,6 +4,52 @@
  * game: it shows the pictures.
  */
 import type { ScenerySet } from "./scene-picture";
+import { ARENA_PILLAR_SET } from "./arena-pillar";
+import { ARENA_SET } from "./arena";
+import { BELONGINGS_SET } from "./belongings";
+import { BOARD_SET } from "./board";
+import { CAMP_SET } from "./camp";
+import { CANYON_SET } from "./canyon";
+import { CARD_SET } from "./card";
+import { COLUMNS_SET } from "./columns";
+import { CROWD_SET } from "./crowd";
+import { DUSK_WELL_SET } from "./dusk-well";
+import { GATE_SET } from "./gate";
+import { HEIGHTS_SET } from "./heights";
+import { HOLES_SET } from "./holes";
+import { HOLLOW_SET } from "./hollow";
+import { HUM_SET } from "./hum-lights";
+import { PEBBLES_SET } from "./pebbles";
+import { RUBBLE_SET } from "./rubble";
+import { SHUTTERS_SET } from "./shutters";
+import { SPIRE_VIEW_SET } from "./spire-view";
+import { SQUARE_SET } from "./square";
+import { TIDELOTL_SHAPE_SET } from "./tidelotl-shape";
 import { VALE_SET } from "./vale";
+import { WELL_SET } from "./well";
 
-export const SCENERY_SETS: readonly ScenerySet[] = [VALE_SET];
+export const SCENERY_SETS: readonly ScenerySet[] = [
+  VALE_SET,
+  COLUMNS_SET,
+  CAMP_SET,
+  HOLLOW_SET,
+  WELL_SET,
+  ARENA_SET,
+  SQUARE_SET,
+  TIDELOTL_SHAPE_SET,
+  ARENA_PILLAR_SET,
+  BELONGINGS_SET,
+  BOARD_SET,
+  CANYON_SET,
+  CARD_SET,
+  CROWD_SET,
+  DUSK_WELL_SET,
+  GATE_SET,
+  HEIGHTS_SET,
+  HOLES_SET,
+  HUM_SET,
+  PEBBLES_SET,
+  RUBBLE_SET,
+  SHUTTERS_SET,
+  SPIRE_VIEW_SET,
+];

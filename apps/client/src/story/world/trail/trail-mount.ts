@@ -22,7 +22,8 @@ import {
 import { trailPan, type TrailPan } from "./trail-pan";
 import { loadTrailPictures } from "./trail-pictures";
 import { readSeen, trailNews, trailNow, writeSeen } from "./trail-seen";
-import { layoutOf, TRAIL_RATES } from "./trail-view";
+import { TRAIL_RATES } from "./trail-view";
+import { wayLayout } from "./trail-way";
 
 export interface TrailMount {
   readonly chapter: string;
@@ -46,7 +47,7 @@ export function mountTrail(
     cover?: () => number;
   },
 ): TrailMount {
-  const layout = layoutOf(o.stops);
+  const layout = wayLayout(o.stops);
   const ids = o.stops.map(stopId);
   const still = () => reducedMotion();
   root.classList.toggle("is-still", still() || lowGraphics());

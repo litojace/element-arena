@@ -1049,7 +1049,7 @@ const lines: Lines<typeof shop> = {
     "Chàm nửa đêm và bạch kim, viên đá đỉnh vòm ôm trái tim. Bạn đã góp tay xây game này, ai nhìn cũng biết",
   "shop.reward.founder-aura": "Hào quang Sáng Lập",
   "shop.reward.founder-aura.text":
-    "Tám viên ngọc nhỏ xoay quanh bạn như một chiếc vương miện, đá đỉnh vòm ôm trái tim xen kim cương bạch kim. Xịn xò vì đã ủng hộ tụi mình",
+    "Vòng vòm đá tí hon vây quanh bạn, đá đỉnh vòm nào cũng ôm trái tim. Ánh đèn dạo qua từng vòm, thắp lên từng trái tim. Game này có công bạn xây đó",
 
   "shop.arcade.crown-chase": "Săn Vương Miện",
   "shop.arcade.meteor-mayhem": "Mưa Thiên Thạch",
@@ -1244,6 +1244,18 @@ const lines: Lines<typeof shop> = {
   "shop.reward.trails-end-entrance": "Ra sân Cuối Đường Mòn",
   "shop.reward.trails-end-entrance.text":
     "Một tảng đá rơi bịch xuống, nứt ra đầy len xù và tung tóe tia hổ phách. Đủ mọi sao ở Thung Lũng Len Đá, nhìn là biết",
+  // Won with friends (docs/party-wins.md).
+  "shop.reward.besties-frame": "Khung Đôi Bạn Thân",
+  "shop.reward.besties-frame.text":
+    "Một chiếc vòng tay, hai người bạn thân. Thắng cùng bạn bè trong 7 ngày khác nhau là của bạn",
+  "shop.reward.high-five-finale": "Đập Tay Ăn Mừng",
+  "shop.reward.high-five-finale.text":
+    "Hai bàn chân bự đập nhau ngay bên cạnh bạn. Thắng cùng bạn bè trong 15 ngày khác nhau là của bạn",
+  "shop.title.better-together": "Có Nhau Mới Vui",
+  "shop.title.squad-goals": "Hội Bạn Thân",
+  "shop.title.partners-in-climb": "Cùng Nhau Leo Tháp",
+  "shop.title.dream-team": "Đội Hình Trong Mơ",
+  "shop.title.inseparable": "Như Hình Với Bóng",
   "shop.title.weekend-champion": "Vua Cuối Tuần",
   "shop.title.newbie": "Tân Binh",
   "shop.title.pupil": "Học Trò",

@@ -29,6 +29,10 @@ import {
   type ChatMode,
   type ChatQuick,
 } from "../../../../packages/shared/src/chat";
+import type {
+  QuickSaid,
+  Sticker,
+} from "../../../../packages/shared/src/stickers";
 import { filterChat } from "../../../../packages/shared/src/chat-filter";
 import { iconLabel, menuIcon } from "../menu-icons";
 import { serverText } from "../i18n/server-text";
@@ -39,6 +43,9 @@ import type { MailboxStore } from "./mailbox";
 import type { Mail, MailGiven } from "../../../../packages/shared/src/mail";
 import { mailRows } from "./mailbox-view";
 import { quickLine, refusalLine } from "./quick-line";
+import type { NewItems } from "../new-marks/new-items";
+import { stickerTray } from "./sticker-tray";
+import { stickerElement } from "../story/stickers/sticker-view";
 import { locale, t } from "../i18n";
 
 export type ChatPlace = "hub" | "room" | "none";
@@ -56,7 +63,7 @@ export interface ChatHooks {
   /** `to`: the friend, on the Friends tab. */
   send(
     channel: ChatChannel,
-    body: { text: string } | { quick: ChatQuick },
+    body: { text: string } | QuickSaid,
     to?: string,
   ): Promise<Reply & { kept?: boolean }>;
   history(channel: ChatChannel, to?: string): Promise<ChatLine[]>;
@@ -64,6 +71,10 @@ export interface ChatHooks {
   friends(): Promise<ChatFriend[] | null>;
   /** You read everything this friend sent so far. */
   read(friendId: string): void;
+  /** The comic stickers this player owns (docs/story-stickers.md). */
+  stickers(): Sticker[];
+  /** Which of their things are NEW (docs/new-marks.md): sticker packs here. */
+  newItems: Pick<NewItems, "ids" | "looked">;
   /** The signed-in player, or null. */
   me(): { id: string; guest: boolean } | null;
   /** Block a player (it asks first); resolves true once blocked. */
@@ -105,6 +116,10 @@ export interface ChatView {
   openMail(): void;
   /** Put the hub button at this spot (px from the top left). */
   placeButton(x: number, y: number): void;
+  /** Draw the lines and stickers again: what this player may see changed. */
+  redraw(): void;
+  /** The player's NEW marks changed (a sticker pack's). */
+  markNew(): void;
   isOpen(): boolean;
   close(): void;
 }
@@ -119,6 +134,8 @@ const LABEL: Record<ChatChannel, string> = {
 // A 2v2 room's Team comes before Room: it opens first (docs/hidden-picks.md).
 const CHANNELS: ChatChannel[] = ["party", "team", "room", "place", "friend"];
 /** The quick chips under the lines: emotes, then phrases. */
+/** A comic sticker's width in a line (px; stickers.css). */
+const LINE_STICKER = 56;
 const CHIPS: ChatQuick[] = [
   ...(Object.keys(CHAT_EMOTES) as ChatQuick[]),
   ...(Object.keys(CHAT_PHRASES) as ChatQuick[]),
@@ -184,6 +201,14 @@ export function mountChat(hooks: ChatHooks): ChatView {
   const gear = drawer.querySelector<HTMLButtonElement>(".chat-gear")!;
   const prefs = drawer.querySelector<HTMLElement>(".chat-prefs")!;
   const mailList = drawer.querySelector<HTMLOListElement>(".chat-mail")!;
+
+  // Comic stickers: their chip leads the quick row, their tray opens under it.
+  const stickers = stickerTray(
+    (s) => void sendQuick({ quick: s.standIn, sticker: s.id }),
+    hooks.newItems,
+  );
+  quick.prepend(stickers.chip);
+  quick.after(stickers.element);
 
   const lines: Record<ChatChannel, ChatLine[]> = {
     party: [],
@@ -272,7 +297,9 @@ export function mountChat(hooks: ChatHooks): ChatView {
       eye.setAttribute("aria-label", t("chat.watching"));
     }
     const what = document.createElement("span");
-    what.textContent = l.quick ? quickLine(l.quick) : (l.text ?? "");
+    const sticker = l.sticker ? stickerElement(l.sticker, LINE_STICKER) : null;
+    if (sticker) what.append(sticker);
+    else what.textContent = l.quick ? quickLine(l.quick) : (l.text ?? "");
     body.append(who, what);
     li.append(body);
     return li;
@@ -476,11 +503,13 @@ export function mountChat(hooks: ChatHooks): ChatView {
     input.disabled = !!refusal;
     input.placeholder = refusal || t("chat.input");
     form.querySelector<HTMLButtonElement>(".chat-send")!.disabled = !!refusal;
+    const usable =
+      !!active && mode !== "off" && !(active === "friend" && !friendTo);
     for (const b of Array.from(
       quick.querySelectorAll<HTMLButtonElement>("button"),
     ))
-      b.disabled =
-        !active || mode === "off" || (active === "friend" && !friendTo);
+      b.disabled = !usable;
+    stickers.sync(hooks.stickers(), usable);
   }
 
   function renderBadge() {
@@ -619,6 +648,7 @@ export function mountChat(hooks: ChatHooks): ChatView {
       fitKeyboard();
     } else {
       input.blur();
+      stickers.close();
       drawer.style.removeProperty("--chat-keyboard");
       drawer.classList.remove("is-typing");
     }
@@ -767,20 +797,20 @@ export function mountChat(hooks: ChatHooks): ChatView {
     if (mailActive) renderMail();
     renderBadge();
   });
-  quick.addEventListener("click", async (e) => {
+  /** Send a preset line or a sticker where the drawer is. */
+  async function sendQuick(said: QuickSaid) {
+    if (!active) return;
+    const to = active === "friend" ? friendTo : null;
+    if (active === "friend" && !to) return;
+    const reply = await hooks.send(active, said, to?.id);
+    if (!reply.ok) say(refusalLine(reply.error ?? t("chat.sendFailed")));
+    else offlineNote(to, reply.kept);
+  }
+  quick.addEventListener("click", (e) => {
     const chip = (e.target as HTMLElement).closest<HTMLElement>(
       "[data-chat-quick]",
     );
-    if (!chip || !active) return;
-    const to = active === "friend" ? friendTo : null;
-    if (active === "friend" && !to) return;
-    const reply = await hooks.send(
-      active,
-      { quick: chip.dataset.chatQuick as ChatQuick },
-      to?.id,
-    );
-    if (!reply.ok) say(refusalLine(reply.error ?? t("chat.sendFailed")));
-    else offlineNote(to, reply.kept);
+    if (chip) void sendQuick({ quick: chip.dataset.chatQuick as ChatQuick });
   });
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -961,6 +991,12 @@ export function mountChat(hooks: ChatHooks): ChatView {
       button.style.setProperty("--chat-x", `${Math.round(x)}px`);
       button.style.setProperty("--chat-y", `${Math.round(y)}px`);
     },
+    redraw: () => {
+      if (drawer.hidden) return;
+      renderLines();
+      renderForm();
+    },
+    markNew: () => stickers.markNew(),
     isOpen: () => !drawer.hidden,
     close: () => setOpen(false),
   };

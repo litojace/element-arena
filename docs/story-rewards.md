@@ -33,6 +33,7 @@ never sells, so players see it on others and want it:
 | Prize                           | Where         | Tier      | What it is                                                                                                                                        |
 | ------------------------------- | ------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | The title **Cragmuff's Bestie** | Keeper (T8)   | Rare      | Shown under your name, in your language (`shop.title.cragmuff-s-bestie`)                                                                          |
+| The **Stonewool Stickers**      | 6-star chest  | Rare      | Four faces from the chapter's comic to send in a battle, in chat and in the Plaza ([story-stickers.md](story-stickers.md))                        |
 | The **Stonewool frame**         | 12-star chest | Epic      | Fitted stones, rolls of fleece and three amber crystals round your portrait, a woolly boulder holding amber on top                                |
 | The **Trail's End entrance**    | 24-star chest | Legendary | A mossy boulder thuds down behind you, cracks along a line of amber light and falls open round a heap of Cragmuff's wool; tufts and amber scatter |
 
@@ -50,6 +51,34 @@ Legendary entrance: it is the prize for every star of the chapter, the
 hardest thing Story mode asks. Its tier gives it the room of a Legendary
 scene (docs/signature-effects.md); in the Shop, Epic
 entrances cost 1,600 coins and Mythic ones 2,500.
+
+### The chapter stamp
+
+Beating a chapter's Keeper stamps your player card with the Keeper's note
+(DO for chapter 1) in that Keeper's colour. Every star of the chapter
+turns the stamp gold with a star on it, the Keeper's colour kept as a ring
+(the star is there because two Keepers are yellow: gold is never told by
+its colour alone). Friends see it on your card, so it says at a glance how
+far you got, and it can't be bought. It pays no coins, shards or XP.
+
+It is read from what the chapter already paid, so nothing new is stored
+and players who finish before a change keep theirs:
+
+| Stamp         | Comes from the claim                  | Chapter 1     |
+| ------------- | ------------------------------------- | ------------- |
+| Keeper's note | the finale's first clear              | `stage:c1-t8` |
+| Gold and star | the chapter's last (every-star) chest | `chest:c1:24` |
+
+One job a file: which claims make a stamp
+(`packages/shared/src/story/stamps.ts`), how one is drawn
+(`story/chapter-stamp.ts`, `themes/poster/story-stamp.css`, shared with the
+World Notebook), reading them (`story/load-stamps.ts`: nothing is asked
+while story screens are off) and the server's side
+([story-server.md](story-server.md), "Stamps on a card"). A new chapter
+gets its stamp from its own data: its order, its finale and its last chest.
+The card has room for all eight. `tests/visual/story-stamp.spec.ts` holds
+that no portrait frame reaches under chapter 1's stamp, and that every note
+fits its stamp, clear of the star, in the six languages.
 
 ### Is it worth the time?
 

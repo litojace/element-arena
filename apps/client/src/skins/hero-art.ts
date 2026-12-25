@@ -24,6 +24,8 @@ export const HERO_ART: Record<string, SkinArt> = Object.fromEntries(
       skill: 0xffd84a,
       // Moon Blink's moon staff replaces its mallet (epic-props.ts).
       ...(id === "astrabun" ? { heldOff: true } : {}),
+      // Tide Guardian's trident is its one weapon, on its back and in its paw.
+      ...(id === "tidefin" ? { heldOffRedesigned: true, onPole: true } : {}),
     } satisfies SkinArt,
   ]),
 );

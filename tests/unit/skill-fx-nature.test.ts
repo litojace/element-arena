@@ -470,8 +470,9 @@ describe.each(Object.entries(LOOKS))("nature moves with %s", (_name, look) => {
       shotAt(0.5),
     );
     // The face is about 15 px over the middle, 12 either side.
-    // The far leaves are behind them.
-    for (const p of outlines.slice(4).flat())
+    // The two far leaves are behind them: a leaf is its rim and two halves.
+    expect(outlines).toHaveLength(6 * 3);
+    for (const p of outlines.slice(2 * 3).flat())
       expect(
         Math.abs(p.x - AT.x) < 12 && p.y < AT.y + 4 && p.y > AT.y - 34,
       ).toBe(false);

@@ -20,11 +20,14 @@ export const hex = (n: number) => [n >> 16, (n >> 8) & 255, n & 255];
  * only the fighters over a magenta clear. The third gives each fighter's
  * exact pixels (no bias toward pixels that differ), the first two its
  * colour and the court's under it. Per fighter: the share of its pixels
- * whose luminance differs from the court's by 30 or more, and the
- * luminance contrast of its mean colour against the court's.
+ * whose luminance differs from the court's by 30 or more (`seen`), the share
+ * whose colour does (`apart`: APART or more in RGB, so gold on lavender of
+ * the same lightness counts), and the luminance contrast of its mean colour
+ * against the court's.
  */
+const APART = 60;
 async function fighterContrast(page: Page) {
-  return page.evaluate(async () => {
+  return page.evaluate(async (APART) => {
     const game = (window as any).__spireGame;
     const scene = game.scene.getScene("arena");
     const cam = scene.cameras.main;
@@ -88,7 +91,8 @@ async function fighterContrast(page: Page) {
           Math.ceil((b.bottom - cam.worldView.y) * cam.zoom * sx),
         );
       let n = 0,
-        seen = 0;
+        seen = 0,
+        apart = 0;
       const mf = [0, 0, 0],
         mb = [0, 0, 0];
       for (let y = y0; y < y1; y++)
@@ -103,6 +107,8 @@ async function fighterContrast(page: Page) {
             continue;
           n++;
           if (Math.abs(lum(all, i) - lum(bare, i)) >= 30) seen++;
+          const by = [0, 1, 2].map((k) => all[i + k] - bare[i + k]);
+          if (Math.hypot(...by) >= APART) apart++;
           for (let k = 0; k < 3; k++) {
             mf[k] += all[i + k];
             mb[k] += bare[i + k];
@@ -112,11 +118,12 @@ async function fighterContrast(page: Page) {
         id: r.id as string,
         n,
         seen: n ? seen / n : 0,
+        apart: n ? apart / n : 0,
         fighter: mf.map((v) => (n ? v / n : 0)),
         court: mb.map((v) => (n ? v / n : 0)),
       };
     });
-  });
+  }, APART);
 }
 
 /** One idle sway, there and back (FighterRig.render: sin(now / 430)), ms. */
@@ -157,6 +164,7 @@ export async function readFighters(page: Page) {
       id: id.slice(0, 10),
       n: Math.round(mean(all.map((f) => f.n))),
       seen: +mean(all.map((f) => f.seen)).toFixed(3),
+      apart: +mean(all.map((f) => f.apart)).toFixed(3),
       poses: all.map((f) => +f.seen.toFixed(3)),
       contrast: +contrast(fighter, court).toFixed(2),
       fighterLum: Math.round(lum(fighter)),

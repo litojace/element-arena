@@ -40,7 +40,7 @@ import {
 } from "../skill-words";
 import { SKILL_ORDER, skillWhen, type SkillSlot } from "../skills-window";
 import { elementIcon } from "../element-icons";
-import { fighterArt, fighterPortrait, svgBackdrop } from "../fighter-art";
+import { fighterCardPicture, fighterPortrait } from "../fighter-art";
 import { attackRange, basicDps } from "./fighter-facts";
 import { fighterStageArt, previewLook, RIG_FRAME } from "../fighter-selection";
 import { stageLight } from "../stage-light";
@@ -283,21 +283,6 @@ export const rangeBadge = (c: CharacterId) => {
   return `<span class="roster-range-badge is-${r}" role="img" aria-label="${rangeName(c)}" title="${rangeName(c)}"><svg viewBox="0 0 24 24" aria-hidden="true">${RANGE_ICONS[r]}</svg></span>`;
 };
 
-/** A card's fighter as the Wardrobe dresses it, in its skin. */
-function cardArt(c: CharacterId, d: RosterData) {
-  const skin = d.looks[c];
-  const art = () => fighterArt(c, undefined, skin);
-  // One picture per fighter and look, drawn once (svgBackdrop): inline, the
-  // grid's 18 fighters were 3,500 SVG elements (masks, gradients) built,
-  // styled and laid out on every open, three quarters of a second on a 4×
-  // slowed CPU (Nov 2026).
-  return svgBackdrop(
-    `roster-card ${c} ${skin ? JSON.stringify(skin) : ""}`,
-    art,
-    c,
-    art,
-  );
-}
 /** The teammate who locked in this fighter (it is theirs), if any. */
 export const takenBy = (c: CharacterId, d: RosterData) => {
   const mate = d.room?.mates?.[c];
@@ -325,7 +310,7 @@ function card(c: CharacterId, view: RosterView, d: RosterData) {
   const foot = taken
     ? `${rangeTag(c)}${tag(t("fighters.taken"))}`
     : `${rangeTag(c)}<span class="ui-note">${t("fighters.card.looks", looks)}</span>${playing ? (d.room ? `<span class="ui-tag roster-locked">${t("fighters.card.locked")}</span>` : tag(t("fighters.playing"), "ok")) : ""}`;
-  return `<button type="button" class="roster-card${taken ? " is-taken" : ""}" data-roster-card="${c}" aria-pressed="${c === view.focus}" aria-label="${esc(label)}" style="--el:${elVar(c)}"><span class="roster-card-top">${elementTag(f.element)}${badge}${rangeBadge(c)}</span><span class="roster-card-art">${cardArt(c, d)}</span><span class="roster-card-text"><b class="roster-card-name">${esc(f.name)}</b><small>${esc(fighterRole(f))}</small></span><span class="roster-card-foot">${foot}</span></button>`;
+  return `<button type="button" class="roster-card${taken ? " is-taken" : ""}" data-roster-card="${c}" aria-pressed="${c === view.focus}" aria-label="${esc(label)}" style="--el:${elVar(c)}"><span class="roster-card-top">${elementTag(f.element)}${badge}${rangeBadge(c)}</span><span class="roster-card-art">${fighterCardPicture(c, d.looks[c])}</span><span class="roster-card-text"><b class="roster-card-name">${esc(f.name)}</b><small>${esc(fighterRole(f))}</small></span><span class="roster-card-foot">${foot}</span></button>`;
 }
 
 function filters(view: RosterView) {

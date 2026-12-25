@@ -60,6 +60,7 @@ import {
 import { CAST, FRAME, HORIZON } from "../vale-frame";
 import type { Ctx } from "./brush";
 import { DEN_SCALE, type ScenerySet } from "./scene-picture";
+import { HOLE_SIZE, hole } from "./hole";
 import { BOULDER_SIZE, boulder } from "./vale-boulder";
 
 const { w: W, h: H } = FRAME;
@@ -136,12 +137,12 @@ function mid(c: Ctx) {
   }
   const hills3 = hillsOf(5, 9, 46);
   const row3 = hillRow(c, HY + 128, hills3, H, 9, 0.1, 10);
-  // A wall climbing the nearest hill on the west, down to the road.
+  // A wall over the nearest hill, in from the west past the frame's edge.
   stoneWall(
     c,
     [
-      [W * 0.015, RT - 6],
-      [W * 0.09, row3(W * 0.09) + 30],
+      [-20, row3(0) + 16],
+      [W * 0.09, row3(W * 0.09) + 20],
       [W * 0.2, row3(W * 0.2) + 14],
     ],
     (y) => 6 + ((y - HY) / (RT - HY)) * 14,
@@ -224,6 +225,7 @@ export const VALE_SET = {
     "vale-mid": { w: W, h: H, scale: DEN_SCALE, paint: mid },
     "vale-near": { ...NEAR_SIZE, scale: DEN_SCALE, paint: nearTuft },
     "burst-near": { ...CLODS_SIZE, scale: DEN_SCALE, paint: clods },
+    "vale-hole": { ...HOLE_SIZE, scale: DEN_SCALE, paint: hole },
     "vale-boulder": { ...BOULDER_SIZE, paint: boulder },
   },
   soft: {

@@ -71,9 +71,9 @@ for (const size of SIZES)
         ...size,
         ready: () =>
           page.evaluate(
-            async ([path, count]) =>
-              (await import(/* @vite-ignore */ path)).addComics(count),
-            ["/story-comics.ts", COMICS_IN_ALL - 1] as const,
+            async ([path, total]) =>
+              (await import(/* @vite-ignore */ path)).listComics(total),
+            ["/story-comics.ts", COMICS_IN_ALL] as const,
           ),
       });
       await page.click("[data-wm-tab='notebook']");
@@ -102,6 +102,31 @@ for (const size of SIZES)
       });
       expect(room).toMatchObject({ rows: 4, scrolls: 0 });
       expect(room.under).toBeGreaterThanOrEqual(8);
+      // Each prize's picture inside its box, which still takes a finger.
+      const prizes = await page
+        .locator(".wm-chests .wm-prize")
+        .evaluateAll((all) =>
+          all.map((box) => {
+            const b = box.getBoundingClientRect(),
+              p = box.firstElementChild!.getBoundingClientRect();
+            return {
+              size: Math.min(b.width, b.height),
+              edge: Math.min(
+                p.left - b.left,
+                p.top - b.top,
+                b.right - p.right,
+                b.bottom - p.bottom,
+              ),
+            };
+          }),
+        );
+      expect(prizes).toHaveLength(3);
+      for (const { size, edge } of prizes) {
+        expect(size).toBeGreaterThanOrEqual(44);
+        expect(edge, "a prize's picture past its box").toBeGreaterThanOrEqual(
+          3,
+        );
+      }
 
       await expect
         .poll(() => fades(page))

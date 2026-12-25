@@ -120,7 +120,12 @@ describe("the briefing's boss pictures", () => {
     expect(tidelotlGuideStats.pieces).toBe(before);
   });
 
-  it("lay the diagram out at once and paint the picture later", async () => {
+  it("lay the diagram out at once and paint a classic boss's picture later", async () => {
+    const { bossRedesignOf, useBossRedesign } =
+      await import("../../apps/client/src/boss-redesign/registry");
+    // A redesigned boss's picture ships with the game (boss-guides.test.ts).
+    const design = bossRedesignOf("somnara") ?? null;
+    useBossRedesign("somnara", null);
     vi.useFakeTimers();
     try {
       const { raidGuideSprite } =
@@ -163,6 +168,7 @@ describe("the briefing's boss pictures", () => {
       ]);
     } finally {
       vi.useRealTimers();
+      useBossRedesign("somnara", design);
     }
   });
 });

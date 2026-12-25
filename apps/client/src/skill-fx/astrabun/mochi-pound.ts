@@ -145,6 +145,7 @@ const cast: MoveFx["cast"] = (scene, a, x, y, angle, color, shot, at) => {
         long,
         1 - smoothstep(SWEPT * 0.4, SWEPT, t),
       );
+    if (wood > 0.5) at?.swings?.();
     mallet(
       fx.stand(behind),
       grip(at, now, angle),

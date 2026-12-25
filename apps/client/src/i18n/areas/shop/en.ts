@@ -1079,7 +1079,7 @@ export const shop = {
     "Midnight indigo and platinum, a keystone gem holding a heart. You helped build this game, and it shows",
   "shop.reward.founder-aura": "Founder aura",
   "shop.reward.founder-aura.text":
-    "Eight small gems circle you like a turning crown, keystones holding a heart and platinum brilliants. Main character energy, earned by having our back",
+    "A ring of little stone arches round you, a heart on every keystone. Lamplight strolls through, and a heart glows in each arch. We built this with you",
 
   // The weekly arcade's names (arcade.ts).
   "shop.arcade.crown-chase": "Crown Chase",
@@ -1277,6 +1277,18 @@ export const shop = {
   "shop.reward.trails-end-entrance": "Trail's End entrance",
   "shop.reward.trails-end-entrance.text":
     "A boulder thuds down, cracks open on a heap of fluffy wool and scatters amber sparks. Every star of Stonewool Vale, and it shows",
+  // Won with friends (docs/party-wins.md).
+  "shop.reward.besties-frame": "Besties frame",
+  "shop.reward.besties-frame.text":
+    "One bracelet, two best friends. Win side by side on 7 different days and it's yours",
+  "shop.reward.high-five-finale": "High Five",
+  "shop.reward.high-five-finale.text":
+    "Two big paws meet right beside you. Win side by side on 15 different days and it's yours",
+  "shop.title.better-together": "Better Together",
+  "shop.title.squad-goals": "Squad Goals",
+  "shop.title.partners-in-climb": "Partners in Climb",
+  "shop.title.dream-team": "Dream Team",
+  "shop.title.inseparable": "Inseparable",
   "shop.title.weekend-champion": "Weekend Champion",
   "shop.title.newbie": "Newbie",
   "shop.title.pupil": "Pupil",

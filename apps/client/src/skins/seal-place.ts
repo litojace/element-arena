@@ -6,4 +6,7 @@
  * goldmend-fx.ts `haloCentre`), so both read from here.
  */
 export const SEAL_ACROSS = 26;
+/** That distance for a head whose back reaches `headBack` further than it. */
+export const sealAcross = ({ headBack = 0 }: { headBack?: number }) =>
+  SEAL_ACROSS + headBack;
 export const SEAL_BELOW_HEAD_TOP = 18;

@@ -221,6 +221,23 @@
 :root[data-ui="poster"] .wt-view .wm-dot b {
   font-size: calc(var(--dot) * 0.4 * var(--text-scale, 1));
 }
+/* A comic on the way between two scenes (trail-way.ts): a small book, its
+   touch target still 44px and more. */
+:root[data-ui="poster"] .wt-view .wm-stop.is-way:not(.is-next) {
+  --dot: clamp(34px, calc(var(--trail-h) * 0.078), 62px);
+  min-width: 44px;
+}
+:root[data-ui="poster"] .wt-view .wm-stop.is-way .wm-dot {
+  border-width: 3px;
+}
+/* A comic's book, as big in its dot as a stage's number; none behind a lock. */
+:root[data-ui="poster"] .wt-view .wm-stop.is-comic .wm-dot > svg {
+  width: 48%;
+  height: 48%;
+}
+:root[data-ui="poster"] .wt-view .wm-stop.is-comic.is-locked .wm-dot > svg {
+  opacity: 0;
+}
 /* A soft shadow on the ground under each stop. */
 :root[data-ui="poster"] .wt-view .wm-stop::before {
   content: "";

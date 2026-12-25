@@ -98,8 +98,8 @@ it("loads original art and valid public metadata for every fighter and direction
       // A true side drawing can mirror its counterpart; it never compresses
       // the front torso and face to manufacture a side view.
       if (dir === "left" || dir === "right")
-        expect(creatureLayers(id, dir).layers.body).toContain(
-          "data-articulated-facing=",
+        expect(creatureLayers(id, dir).layers.body, `${id} ${dir}`).not.toBe(
+          creatureLayers(id, "down").layers.body,
         );
       expect(creatureLayers(id, dir).layers.eyes === "").toBe(dir === "up");
     }

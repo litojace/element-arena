@@ -31,11 +31,15 @@ export interface LotlPoints {
   /** In the boss layer's coordinates. */
   mouth: { x: number; y: number };
   head: { x: number; y: number };
+  /** Its back is to the camera: its mouth is on the far side of its head. */
+  away: boolean;
 }
 const points = new WeakMap<Phaser.Scene, LotlPoints>();
 /** The rig's latest mouth and head (raid-tidewyrm-art.ts records them each frame). */
 export const noteTidelotl = (scene: Phaser.Scene, p: LotlPoints) =>
   points.set(scene, p);
+/** Where they were last drawn; undefined until the rig has been. */
+export const tidelotlPoints = (scene: Phaser.Scene) => points.get(scene);
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const FOAM = 0xe6fbff,
   AQUA = 0x9fe8f4,

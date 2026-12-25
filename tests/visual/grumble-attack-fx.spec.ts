@@ -7,6 +7,7 @@ import {
   createRoom,
   exposeBattleGame,
 } from "./helpers";
+import { drawAttacksAnew } from "./boss-attacks";
 
 // Cragmuff's attacks in the real raid scene use the vector boss demo's
 // effects (grumble-attack-fx.ts), not the shared rings and spell flipbook:
@@ -17,6 +18,7 @@ import {
 async function raid(page: Page) {
   await exposeBattleGame(page, "__battle");
   const errors = await openHub(page);
+  await drawAttacksAnew(page, "grumblecrag", false);
   await page.evaluate(() =>
     (window as any).__room("raid", {
       boss: "grumblecrag",

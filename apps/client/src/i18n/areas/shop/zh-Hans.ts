@@ -955,7 +955,7 @@ const lines: Lines<typeof shop> = {
     "午夜靛蓝配铂金，一颗拱心宝石护着一颗心。这个游戏有你的一份功劳",
   "shop.reward.founder-aura": "创始光环",
   "shop.reward.founder-aura.text":
-    "八颗小宝石像旋转的王冠一样绕着你转，护着心形的拱心宝石和铂金钻交替闪耀。支持我们的你，主角光环拉满",
+    "一圈小石拱环绕着你，每块拱心石上都有一颗心。暖暖的灯光在拱门间散步，走到哪儿，哪儿就亮起一颗心。这游戏，有你添的一块砖",
 
   "shop.arcade.crown-chase": "王冠争夺",
   "shop.arcade.meteor-mayhem": "流星乱斗",
@@ -1126,6 +1126,18 @@ const lines: Lines<typeof shop> = {
   "shop.reward.trails-end-entrance": "小径尽头登场",
   "shop.reward.trails-end-entrance.text":
     "一块巨石“咚”地落下，裂开露出一堆蓬松羊毛，溅出琥珀火花。岩绒谷的星星全拿满，一看就懂",
+  // Won with friends (docs/party-wins.md).
+  "shop.reward.besties-frame": "死党头像框",
+  "shop.reward.besties-frame.text":
+    "一条手绳，两个死党。在 7 个不同的日子和好友获胜就归你",
+  "shop.reward.high-five-finale": "击掌庆祝",
+  "shop.reward.high-five-finale.text":
+    "两只大爪子在你身边击掌。在 15 个不同的日子和好友获胜就归你",
+  "shop.title.better-together": "有你更好玩",
+  "shop.title.squad-goals": "神仙队友",
+  "shop.title.partners-in-climb": "登塔搭档",
+  "shop.title.dream-team": "梦之队",
+  "shop.title.inseparable": "形影不离",
   "shop.title.weekend-champion": "周末冠军",
   "shop.title.newbie": "新手",
   "shop.title.pupil": "学徒",

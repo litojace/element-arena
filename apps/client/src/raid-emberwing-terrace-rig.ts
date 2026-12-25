@@ -13,6 +13,7 @@
  * glow on the burning ground; reduced motion holds every flame, glow and
  * the feather still (no flicker or bobbing) and skips the grounding flash.
  */
+import { bossSkillsOf } from "./boss-skills/switch";
 import type Phaser from "phaser";
 import type { Snapshot } from "@arena/shared";
 import { EMBERWING as E } from "../../../packages/shared/src/raid";
@@ -145,6 +146,8 @@ export function paintSkyTerrace(
   const r = state.raid,
     t = reduced ? 0 : state.time;
   const low = fxFor(scene).density < 0.5;
+  // Boss skills 2.0 draws the burning ground, the lanes and the rings itself.
+  const anew: boolean = bossSkillsOf("emberwing");
   const sortAt = (y: number) =>
     at ? at("terrace-sort", y).depth : g.depth + 0.001;
   const put = (
@@ -187,7 +190,7 @@ export function paintSkyTerrace(
   };
 
   // ── burning ground: the char and its seams, the exact edge, a few flames
-  for (const f of r.emberPatches ?? []) {
+  for (const f of anew ? [] : (r.emberPatches ?? [])) {
     const sc = f.radius / SCORCH_R;
     put("scorch", f.x, f.y, { s: sc, rot: f.id * 1.7 });
     if (!low)
@@ -212,7 +215,7 @@ export function paintSkyTerrace(
     }
   }
   // ── dive trails: a charred lane exactly 2 × its width across
-  for (const f of r.emberTrails ?? []) {
+  for (const f of anew ? [] : (r.emberTrails ?? [])) {
     const p = trailPlacement(f);
     put("trail", p.x, p.y, { sx: p.sx, sy: p.sy, rot: p.rot });
     if (!low)
@@ -489,7 +492,7 @@ export function paintSkyTerrace(
     }
   }
   // ── flame rings: one continuous band of fire on the exact hit band, flames riding it
-  for (const ring of r.flameRings ?? []) {
+  for (const ring of anew ? [] : (r.flameRings ?? [])) {
     const R = Math.max(1, ring.radius),
       w = E.ring.width;
     g.lineStyle(w * 2, 0x280c04, 0.22).strokeCircle(ring.x, ring.y, R);

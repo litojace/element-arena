@@ -1,4 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
+import { CLASSIC } from "./cast";
 import {
   createRoom,
   openHub,
@@ -1523,9 +1524,15 @@ for (const size of [
         expectEchoesRead(summary);
         // (The hero, a pale champion here, is about as light as the marble
         // on average: it reads by its outlines and its white ring, so only
-        // its share of clearly different pixels is held.)
-        for (const f of summary)
-          if (!f.id.startsWith("echo")) expect(f.seen).toBeGreaterThan(0.65);
+        // its share of clearly different pixels is held. The 2.0 Voltkit is
+        // one even gold, less cream and brown: 0.58–0.59 by lightness, where
+        // today's reads 0.77 and today's Sunbara 0.54–0.64 (zone 5's note).
+        // It reads by hue, gold on lavender: 0.96 of it by colour, today's
+        // 0.98.)
+        for (const f of summary.filter((f) => !f.id.startsWith("echo"))) {
+          expect(f.seen).toBeGreaterThan(CLASSIC ? 0.65 : 0.55);
+          expect(f.apart).toBeGreaterThan(0.9);
+        }
         await snap(
           page,
           info,
@@ -3617,8 +3624,10 @@ for (const size of [
         // Every fighter in view stands out from the court under it.
         expect(summary.length).toBeGreaterThanOrEqual(2);
         // Each Echo: 0.66 at the least with its wash gone faint (#1607), 0.71
-        // with the wash the zone was drawn for.
-        expectEchoesRead(summary, 0.68);
+        // with the wash the zone was drawn for. (The 2.0 Coilemur is caught
+        // winding up, its glow over a rounder belly: 0.65–0.66 with the
+        // wash, 0.58 with it gone faint.)
+        expectEchoesRead(summary, CLASSIC ? 0.68 : 0.62);
         for (const f of summary)
           if (!f.id.startsWith("echo")) expect(f.seen).toBeGreaterThan(0.65);
         await snap(

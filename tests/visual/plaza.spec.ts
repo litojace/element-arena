@@ -870,7 +870,9 @@ test("Jump and Dash work while the other thumb holds the joystick", async ({
       setInterval(() => {
         const b = w.__plazaWorld.bodyOf("local");
         if (b.air > 0) w.__peak.air++;
-        if (b.dash > 0) w.__peak.dash++;
+        // The dash's cooldown, which only a dash starts: the dash itself is
+        // 0.18 s, and one slow frame right after the tap hid all of it.
+        if (b.dashCd > 0) w.__peak.dash++;
       }, 10);
     });
     const peak = () => page.evaluate(() => ({ ...(window as any).__peak }));

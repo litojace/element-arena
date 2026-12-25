@@ -85,6 +85,10 @@ Dec 2026):
   slice. It runs in the briefing, the countdown, between rounds (Roulette's
   new champions) and in practice, never in a fight. Who has played needn't
   again until the page is opened anew, at another graphics level either.
+- Pictures a move puts whole (`graphics-list/picture-sheet.ts`) are not left to
+  the rehearsal: who watches or comes back in the middle of a fight has none.
+  They are painted once a page and added to each battle's textures as their
+  champion comes into it, with its rig's art (`skill-fx/champion-pictures.ts`).
 
 It is unheard, takes no random number from the match, and a failed effect is
 logged and skipped: the match starts all the same.

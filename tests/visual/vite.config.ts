@@ -2,6 +2,7 @@
 // (see harness/). Used only by the visual checks.
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
+import { castGuard, VISUAL_CAST } from "./cast-guard";
 import { standInSongs } from "./song-stand-in";
 
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
@@ -28,6 +29,9 @@ export default defineConfig({
     "import.meta.env.VITE_SUPABASE_ANON_KEY": JSON.stringify("offline"),
     "import.meta.env.VITE_SERVER_URL": JSON.stringify(""),
     "import.meta.env.VITE_SITE_URL": JSON.stringify(""),
+    // Whose drawings every page shows (harness/redesign.ts): a server started
+    // with VISUAL_CAST=classic serves version 1's champions, on its own port.
+    "import.meta.env.VITE_VISUAL_CAST": JSON.stringify(VISUAL_CAST),
   },
   server: {
     port: Number(process.env.VISUAL_PORT) || 4179,
@@ -37,6 +41,7 @@ export default defineConfig({
   logLevel: "warn",
   plugins: [
     standInSongs(),
+    ...(VISUAL_CAST ? [castGuard(VISUAL_CAST)] : []),
     {
       // Pictures the game server serves by id (docs/hidden-picks.md,
       // "Avatars"): any player's avatar is the default one here, and a

@@ -396,7 +396,7 @@ export const FOUNDER_ITEMS = [
     FOUNDER_PACK.auraId,
     "Founder aura",
     "aura",
-    "Eight small gems circle you like a turning crown, keystones holding a heart and platinum brilliants. Main character energy, earned by having our back",
+    "A ring of little stone arches round you, a heart on every keystone. Lamplight strolls through, and a heart glows in each arch. We built this with you",
     "#8c9bff",
     "#eef2fb",
   ),
@@ -426,13 +426,36 @@ export const STORY_ENTRANCE = rewardItem(
   "#ffb43a",
 );
 export const STORY_ITEMS = [STORY_FRAME, STORY_ENTRANCE];
-/** Every reward-only item: the Journey's, the collection frames, the Cup's, the Founder pack's and Story mode's. */
+/**
+ * What only winning with friends gives (docs/party-wins.md): the frame for
+ * wins on 7 different days, the finale for 15. Never sold, Epic
+ * (cosmetic-tier.ts); reward-only rows of arena_shop_items, as Story mode's.
+ */
+export const PARTY_FRAME = rewardItem(
+  "besties-frame",
+  "Besties frame",
+  "frame",
+  "One bracelet, two best friends. Win side by side on 7 different days and it's yours",
+  "#5eead4",
+  "#ff8fa8",
+);
+export const PARTY_FINALE = rewardItem(
+  "high-five-finale",
+  "High Five",
+  "victory",
+  "Two big paws meet right beside you. Win side by side on 15 different days and it's yours",
+  "#ffd65b",
+  "#8fd3ff",
+);
+export const PARTY_ITEMS = [PARTY_FRAME, PARTY_FINALE];
+/** Every reward-only item: the Journey's, the collection frames, the Cup's, the Founder pack's, Story mode's and the ones won with friends. */
 export const REWARD_ITEMS: JourneyItem[] = [
   ...JOURNEY_ITEMS,
   ...COLLECTION_FRAMES,
   CUP_FRAME,
   ...FOUNDER_ITEMS,
   ...STORY_ITEMS,
+  ...PARTY_ITEMS,
 ];
 export const JOURNEY_ITEM_BY_ID: Record<string, JourneyItem> =
   Object.fromEntries(REWARD_ITEMS.map((i) => [i.id, i]));
