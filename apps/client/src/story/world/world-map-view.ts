@@ -41,6 +41,7 @@ import {
   type RegionCard,
   type TrailStop,
   type WorldView,
+  startsChapter,
 } from "./world-model";
 import { elementToken, keeperToken, regionColor } from "./region-look";
 import { WORLD_SPIRE, WORLD_START } from "./world-regions";
@@ -199,17 +200,24 @@ function regionCardMarkup(c: RegionCard, read: ReadonlySet<string>) {
 
 /* ------------------------------------------------------------ the trail */
 
+/** "Comic: Plan A": what a comic's stop is called where it stands alone. */
+const comicLabel = (id: string) => {
+  const comic = comicById(id);
+  return `${t("storymap.comic")}${comic ? `: ${t(comic.title)}` : ""}`;
+};
+
 function stopMarkup(
   stop: TrailStop,
   at: readonly [number, number],
   picked: boolean,
   next = false,
+  onTheWay = false,
 ) {
   const style = stopSpot(at);
   const cls = `${picked ? " is-picked" : ""}${next ? " is-next" : ""}`;
   const lock = `<span class="wm-lock">${menuIcon("lock")}</span>`;
   if (stop.kind === "comic")
-    return `<button type="button" class="wm-stop is-comic${stop.open ? "" : " is-locked"}${cls}" data-wm-stop="${esc(stop.id)}" style="${style}" aria-pressed="${picked}" aria-label="${esc(t("storymap.comic"))}"><span class="wm-dot">${menuIcon("book")}${stop.open ? "" : lock}</span></button>`;
+    return `<button type="button" class="wm-stop is-comic${onTheWay ? " is-way" : ""}${stop.open ? "" : " is-locked"}${cls}" data-wm-stop="${esc(stop.id)}" style="${style}" aria-pressed="${picked}" aria-label="${esc(comicLabel(stop.id))}"><span class="wm-dot">${menuIcon("book")}${stop.open ? "" : lock}</span></button>`;
   const open = !!stop.state?.open;
   const keeper =
     stop.stage.kind === "keeper" && "raid" in stop.stage.place
@@ -245,7 +253,7 @@ function stopCard(stop: TrailStop, element: string, chapterOrder: number) {
     const act = stop.open
       ? `<div class="wm-acts is-one"><button type="button" class="ui-btn is-primary" data-wm-read="${esc(stop.id)}"><span>${esc(t("storymap.comic.read"))}</span></button></div>`
       : locked;
-    return `<aside class="wm-card is-stop" ${edge}>${kick}<h3 class="wm-card-title">${esc(t("storymap.comic"))}</h3><p class="wm-line">${esc(comic ? t(comic.title) : "")}</p><p class="wm-line is-dim">${esc(t("storymap.comic.line"))}</p>${act}</aside>`;
+    return `<aside class="wm-card is-stop" ${edge}>${kick}<h3 class="wm-card-title">${esc(t("storymap.comic"))}</h3><p class="wm-line">${esc(comic ? t(comic.title) : "")}</p><p class="wm-line is-dim">${esc(t(comic && startsChapter(comic) ? "storymap.comic.line" : "storymap.comic.next"))}</p>${act}</aside>`;
   }
   const { stage, state } = stop;
   const bits = state?.stars ?? 0;
