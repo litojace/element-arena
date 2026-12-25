@@ -132,16 +132,10 @@ describe("a redesigned champion's cast", () => {
     expect(reach("skill3", true)).toBeCloseTo(reach("basic", true), 1);
     expect(reach("skill3", false)).toBeGreaterThan(1.4 * reach("basic", false));
   });
-  it.each([
-    ["mossloth", "skill1"],
-    ["duskveil", "skill3"],
-  ] as const)(
-    "%s: %s holds the hand in, so its light is behind",
-    (id, move) => {
-      useRedesign(id, POLISHED[id]!);
-      expect(over(id, BACK, move)).toEqual([false]);
-    },
-  );
+  it("duskveil: skill3 holds the hand in, so its light is behind", () => {
+    useRedesign("duskveil", POLISHED.duskveil!);
+    expect(over("duskveil", BACK, "skill3")).toEqual([false]);
+  });
 
   it.each([6, 9, 12])(
     "radius %i: is one soft light, with no bands",

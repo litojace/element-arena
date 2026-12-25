@@ -130,6 +130,8 @@ export interface BodyDesign {
   held?: Held;
   /** Worn on the arms, over them. */
   onArm?: Partial<Record<"left" | "right" | "side" | "far", string>>;
+  /** Under the arms: claws of its own that grow from their ends. */
+  underArm?: Partial<Record<"left" | "right" | "side", string>>;
   /** Grown on both shoulders, over the arms and what it wears (not in profile). */
   onShoulders?: string;
   /** A costume's sleeves, under what is worn on the arms. */
@@ -150,6 +152,7 @@ export function bodyOf(
     slung = "",
     held,
     onArm = {},
+    underArm = {},
     onShoulders = "",
     sleeve,
     rest,
@@ -205,7 +208,11 @@ export function bodyOf(
           restingArm(k, dir, limbs, rest.far, "armL", sleeve) +
           (onArm.far ?? ""),
       }),
-      armR: inHand + limb(arm.side, "armR") + (onArm.side ?? ""),
+      armR:
+        inHand +
+        (underArm.side ?? "") +
+        limb(arm.side, "armR") +
+        (onArm.side ?? ""),
     };
   const onFront =
     (dir === "up"
@@ -221,8 +228,15 @@ export function bodyOf(
         ? torsoOver(k, dir, fur, body, onFront)
         : k.form(body.front, bodyCoat(k, fur, dir), onFront)) +
       (onShoulders && `<g ${OVER_CLOTHES}>${onShoulders}</g>`),
-    armL: limb(sided(-1)(arm.front), "armL") + (onArm.left ?? ""),
-    armR: inHand + limb(arm.front, "armR") + (onArm.right ?? ""),
+    armL:
+      (underArm.left ?? "") +
+      limb(sided(-1)(arm.front), "armL") +
+      (onArm.left ?? ""),
+    armR:
+      inHand +
+      (underArm.right ?? "") +
+      limb(arm.front, "armR") +
+      (onArm.right ?? ""),
   };
 }
 

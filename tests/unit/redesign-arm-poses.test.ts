@@ -37,6 +37,7 @@ describe("arms at rest, each champion's own way", () => {
         "cindrake",
         "coilemur",
         "lumoth",
+        "mossloth",
         "pangrove",
         "terradon",
         "tidefin",
@@ -96,7 +97,10 @@ it("a hanging arm only swings out from behind: a raised palm would be hidden", (
   for (const id of POSED) {
     useRedesign(id, POLISHED[id]!);
     expect(raisedDrawingsOf(id, "up"), id).toEqual([]);
-    expect(raisedDrawingsOf(id, "down"), id).toHaveLength(1);
+    // Mossloth's arms are long enough as they hang: they are not drawn again.
+    expect(raisedDrawingsOf(id, "down"), id).toHaveLength(
+      id === "mossloth" ? 0 : 1,
+    );
   }
 });
 

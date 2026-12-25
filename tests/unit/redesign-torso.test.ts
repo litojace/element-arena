@@ -20,6 +20,9 @@ const bodyOf = (id: CharacterId, skin?: string) => {
 afterEach(() => HANGING.forEach((id) => useRedesign(id, null)));
 
 describe("the torso over the arms' roots", () => {
+  it("is Mossloth's too, whose long arms hang to the floor", () => {
+    expect(HANGING).toContain("mossloth");
+  });
   it.each(HANGING)("%s: its line begins at the armpit", (id) => {
     const [, line] = bodyOf(id).match(
       / d="([^"]* 100 168Q[^"]*)" fill="none"/,

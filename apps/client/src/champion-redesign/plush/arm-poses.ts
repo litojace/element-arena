@@ -166,6 +166,32 @@ export const ARM_POSES = {
       claws: HORN,
     },
   },
+  // Long arms that hang all the way down, only the hooks on the floor.
+  mossloth: {
+    front: {
+      spine: [
+        [112, 119.6, 6.4],
+        [123, 123.6, 7.8],
+        [130.4, 134, 8.2],
+        [133, 147, 8.7],
+        [133, 159.4, 8.5],
+      ],
+      wrist: 0.8,
+      smooth: true,
+    },
+    side: {
+      spine: [
+        [104.6, 115, 7.4],
+        [106.4, 125, 8.2],
+        [102.6, 138, 8.5],
+        [96.4, 150, 9],
+        [92, 159.6, 8.6],
+      ],
+      starts: STARTS,
+      wrist: 0.8,
+      smooth: true,
+    },
+  },
   // Shy: both arms hang close, the paws by its thighs.
   lumoth: {
     front: {

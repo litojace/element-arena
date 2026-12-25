@@ -11,6 +11,7 @@ import {
   type CreaturePart,
 } from "../../apps/client/src/creature-design";
 import { lotusSpot } from "../../apps/client/src/skins/legend-details";
+import { shapesOf } from "../../apps/client/src/skins/svg-points";
 import { drawClassic } from "./classic-cast";
 import { fakeRig } from "./fake-rig";
 
@@ -89,6 +90,18 @@ describe("Tidefin's weapon on its back", () => {
     // The torso is 128 wide at its armpit: the hilt stands clear of it.
     expect(grip[0]).toBeGreaterThan(130);
     expect(tip[0]).toBeLessThan(65);
+  });
+
+  // The owner approved it so (25 Dec): it lay flat, with its handle level.
+  it("rises over the shoulder along its handle, from the front and behind", () => {
+    for (const dir of ["down", "up"] as const) {
+      const [handle] = shapesOf(drawn(dir)("backpiece")),
+        heights = handle.map(([, y]) => y),
+        sides = handle.map(([x]) => x);
+      const rise = Math.max(...heights) - Math.min(...heights),
+        run = Math.max(...sides) - Math.min(...sides);
+      expect(rise / run, dir).toBeGreaterThan(0.5);
+    }
   });
 
   it("carries the lotus lamp at its hilt in every view", () => {

@@ -31,6 +31,8 @@ export interface RestingArm {
   cuff?: number;
   /** Digging claws out of its end: how long, and dark horn or pale. */
   claws?: { long: number; tone: keyof typeof CLAW_TONES };
+  /** One coat down to its end: no paler paw, and no creases between toes. */
+  smooth?: true;
   /** In profile: how far along it its lines start (armShape). */
   starts?: LineStarts;
 }
@@ -156,7 +158,7 @@ export function restingArm(
   k: Kit,
   dir: RedesignView,
   fur: Fur,
-  { spine, wrist, cuff = wrist, claws, starts }: RestingArm,
+  { spine, wrist, cuff = wrist, claws, smooth, starts }: RestingArm,
   name: string,
   sleeve?: Sleeve | null,
 ) {
@@ -178,10 +180,12 @@ export function restingArm(
           name,
           fur,
           lightOn(spine, opens),
-          fur.lit,
+          smooth ? fur.mid : fur.lit,
           isOpen ? 0.3 : 0.5,
         ) +
-        line(toes(spine, [-0.42, 0.42], [-0.6, 8]), fur.ink, 1.7, 0.55),
+        (smooth
+          ? ""
+          : line(toes(spine, [-0.42, 0.42], [-0.6, 8]), fur.ink, 1.7, 0.55)),
       { outline: edge },
     ) +
     (crease ? flat(crease, fur.ink) : "") +

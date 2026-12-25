@@ -338,12 +338,12 @@ const strap = (k: Kit, t: Tones, dir: RedesignView) =>
     line(STRAP[dir], t.p.accent, 5) +
     (dir === "down" ? buckle(k, t) : "")
   }</g>`;
-/** The blade on the back, in the body's own units; its fins hang down. */
+/** The blade on the back, in the body's own units, its handle rising. */
 const wornBlade = (k: Kit, t: Tones, dir: RedesignView) => {
   const art = `<g data-held="1">${blade(k, t)}</g>`,
     { grip, tip } = TIDEFIN_WEAPON.worn[dir],
     to = { grip: unframed(grip), tip: unframed(tip) };
-  return dir === "down"
+  return dir === "up"
     ? laidAlong(mirrored(art), mirroredLine(BLADE), to)
     : laidAlong(art, BLADE, to);
 };

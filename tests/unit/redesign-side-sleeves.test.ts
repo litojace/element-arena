@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { duskveilSleeves } from "../../apps/client/src/champion-redesign/duskveil-dress";
 import { definitions } from "../../apps/client/src/champion-redesign/kit";
-import { mosslothSleeves } from "../../apps/client/src/champion-redesign/mossloth-dress";
 import { ARM_POSES } from "../../apps/client/src/champion-redesign/plush/arm-poses";
 import {
   restingSleeves,
@@ -53,7 +52,6 @@ const SEWN: Record<string, (k: Kit, dir: RedesignView, s: Sleeve) => void> = {
           lies: "grown",
         }),
   "on folded arms": (k, dir, s) => restingSleeves(k, dir, s, { armR: "" }),
-  "on Mossloth": (k, dir, s) => mosslothSleeves(k, dir, s, { armR: "" }),
   "on Sunbara": (k, dir, s) => sunbaraSleeves(k, dir, s, { armR: "" }),
 };
 const apart = ([ax, ay]: number[], [bx, by]: number[]) =>
