@@ -142,8 +142,8 @@ session that drew them. Compare the drawings with photos before they ship.
 - **The staff (côn)** is one of the weapons Vovinam trains with, beside the sword
   and the halberd. We draw it in polished wood with a red grip and brass caps,
   our choice.
-- **To decide**: no source we read shows a headband as part of Vovinam's dress.
-  It is there because the skin has always had one.
+- Our choice: the headband. No source we read shows one in Vovinam's dress; the
+  skin has always had it.
 
 Sources: [the ranks and their colors](https://files01.duytan.edu.vn/svruploads/gdtcqp-duytan/638067833020762909C%C3%A1c%20c%E1%BA%A5p%20%C4%91%E1%BB%99%20v%C3%A0%20m%C3%A0u%20%C4%91ai%20c%E1%BB%A7a%20Vovinam.pdf),
 [the rules of a bout](https://files01.duytan.edu.vn/svruploads/gdtcqp-duytan/638237319174708833Lu%E1%BA%ADt%20thi%20%C4%91%E1%BA%A5u%20%C4%91%E1%BB%91i%20kh%C3%A1ng%20Vovinam%20Vi%E1%BB%87t%20V%C3%B5%20%C3%90%E1%BA%A1o%20%20.pdf),
@@ -183,11 +183,78 @@ Sources: [VnExpress, quang gánh](https://vnexpress.net/doi-quang-ganh-cua-me-32
   paper**, by the roadside before Tết: people ask for a word to bring luck.
 - Our choice: the word is "Tâm" (heart) in Vietnamese letters, as many write it
   at the scholars' street now. The old scholars wrote chữ Nho.
-- **To decide**: no source we read shows the round tortoiseshell spectacles. The
-  skin has always had them.
+- Our choice: the round tortoiseshell spectacles, which the skin has always had.
+  No source we read shows them.
 
 Sources: [Tiền Phong](https://tienphong.vn/ong-do-moi-tiep-noi-ong-do-xua-post1498873.tpo),
 [Pháp Luật](https://baophapluat.vn/ong-do-ngay-tet-post122826.html),
 [Kiến Thức](https://kienthuc.net.vn/kho-tri-thuc/anh-khong-the-lang-quen-ve-cac-ong-do-o-viet-nam-xua-1328216.html).
 
 These four, too, were read through search excerpts only.
+
+## Halcyra: chim Lạc Đông Sơn
+
+- **People in feathers** (người hóa trang lông chim) go round the bands of the
+  Đông Sơn drums, some with spears, axes and bows; a figure leading a rite wears
+  a feathered hat. Đông Sơn breastplates are few: rectangular with loops, or
+  square with holes to tie them by. For the body, later.
+- Our choice: four slender plumes, a cast bronze band with the drums' small
+  circles, and a Lạc bird in flight over the brow. We found no description of
+  the headdress exact enough to copy.
+- **Keep away from** a full fan of broad, eyed feathers round a band: it reads
+  as the war bonnet of the North American Plains, which this is not.
+
+Sources: [National Museum of History, bulletin](https://baotanglichsu.vn/DataFiles/2026/02/News/Tieng%20Viet/6.2.2026/Thong%20bao%20KH/003.pdf),
+[Bùi Văn Liêm, Đông Sơn weapons](https://storage-vnportal.vnpt.vn/vass/6475/FileQuanTriTinTuc/305.V%C5%A8%20KH%C3%8D%20%C4%90%C3%94NG%20S%C6%A0N%20-%20B%C3%99I%20V%C4%82N%20LI%C3%8AM.docx),
+[Musée Cernuschi, a breastplate](https://www.cernuschi.paris.fr/en/node/445).
+
+## Terradon: Kim Quy
+
+- **The legend**: the Golden Turtle (Rùa Vàng) rises from Tả Vọng lake and asks
+  Lê Lợi for the Dragon King's sword; he holds it out, and the turtle takes it in
+  its mouth and dives. The blade is engraved "thuận thiên".
+- Our choice: the turtle holds the sword in its paw, so its face stays clear; a
+  gold line stands for the engraving, too small to write; the jade in the hilt;
+  the navy khăn đóng, which the skin has always had.
+
+Sources: [An Ninh Thủ Đô](https://www.anninhthudo.vn/chuyen-quanh-ho-guom-post449399.antd),
+[VietNamNet](https://vietnamnet.vn/co-nhieu-truyen-thuyet-ve-su-tich-ho-guom-159345.html),
+[the tale as schools tell it](https://loigiaihay.com/su-tich-ho-guom-truyen-co-tich-the-gioi-a182987.html).
+
+## Sunbara: xuân hoa mai
+
+- **Mai vàng**, the South's flower for Tết: five soft yellow petals, small
+  stamens, round buds among the first young leaves.
+- Our choice: the spray worn on a red khăn vấn, and the red envelope (bao lì xì)
+  with a coin on it.
+
+Sources: [Kinh tế Tài chính, mai xuân](https://thitruongtaichinhtiente.vn/mai-xuan-44068.html),
+[Bách Hóa Xanh](https://www.bachhoaxanh.com/kinh-nghiem-hay/hoa-mai-vang-y-nghia-cach-trong-va-cham-soc-hoa-mai-vang-1507686).
+
+## Wombolder: mùa lúa chín
+
+- **Khăn đầu rìu**: men bound their hair out of the way of work and fastened the
+  cloth tight at the brow, where it looked like the head of an axe. For the
+  field it was coarse brown cloth.
+- **The sickle (liềm)** still cuts rice where machines can't go; the rice is
+  tied in sheaves (bó lúa).
+- Our choice: the cloth is pale, as the skin's was, so it stands out on a tan
+  head. The two ends standing up are our reading of "like an axe head". The sheaf
+  takes the place of the small basket (gùi).
+
+Sources: [SGGP, the khăn lương](https://www.sggp.org.vn/cai-khan-luong-34406.html),
+[VnExpress, the harvest by sickle](https://vnexpress.net/nong-dan-thu-hoach-lua-som-4086808.html).
+
+## Pangrove: đầm sen Đồng Tháp
+
+- **A lotus leaf for a hat**: country children pick a young leaf against the
+  sun. In Đồng Tháp the pickers go through the lotus by three-plank boat (xuồng
+  ba lá), in áo bà ba and khăn rằn. For the body, later.
+- Our choice: the leaf is worn turned over, ribs outside, the stub of its stem on
+  top, where the skin had a bud; the flower is in its paw.
+
+Sources: [VnExpress, "Mẹ và sen"](https://vnexpress.net/me-va-sen-3252844.html),
+[Nhân Dân, the lotus season](https://nhandan.vn/mua-sen-o-dong-thap-muoi-post734466.html),
+[SGGP](https://www.sggp.org.vn/ve-dong-thap-muoi-thu-nho-107321.html).
+
+These five, too, were read through search excerpts only.
