@@ -7,6 +7,7 @@ import {
   victoryLift,
   victoryStill,
 } from "./collection-fx";
+import type { HeldMoment } from "./effect-spread";
 import { eased } from "../animation/presence-fade";
 import { drawAnyParticle, stepParticle, type FxParticle } from "./skin-fx";
 
@@ -41,6 +42,10 @@ export interface StillPiece {
  *  yet thinned; a finale at its best, by 0.9 s (docs/signature-effects.md,
  *  "Three beats": at 1.2 Splashdown's wave had already gone). */
 const HELD_AT: Record<PieceSlot, number> = { entrance: 0.2, victory: 0.9 };
+/** The moment of its drawing a still piece holds (s). */
+const heldAt = (slot: PieceSlot, id: string) =>
+  (slot === "entrance" ? DRAWN_ENTRANCES[id]?.still : victoryStill(id)) ??
+  HELD_AT[slot];
 /** The steps a burst is run in up to its moment. */
 const STEP_S = 0.05;
 
@@ -50,6 +55,11 @@ export const STILL_PIECE_S: Record<PieceSlot, number> = {
   victory: 3,
 };
 export const STILL_FADE_MS = { in: 350, out: 450 } as const;
+/** What a still piece shows, and for how long (effect-spread.ts, heldPast). */
+export const heldMoment = (slot: PieceSlot, id: string): HeldMoment => ({
+  at: heldAt(slot, id),
+  seconds: STILL_PIECE_S[slot],
+});
 
 /** How strong a still piece is `t` seconds after it began, 0..1. */
 export function stillPieceAlpha(slot: PieceSlot, t: number) {
@@ -97,7 +107,7 @@ function shedUntil(
 }
 
 function stillEntrance(id: string): StillPiece {
-  const at = DRAWN_ENTRANCES[id]?.still ?? HELD_AT.entrance;
+  const at = heldAt("entrance", id);
   const shed = shedUntil(at, (t, emit) => {
     if (t === 0) playCollectionEntrance(emit, id, 0, 0, 1);
   });
@@ -111,7 +121,7 @@ function stillEntrance(id: string): StillPiece {
 }
 
 function stillVictory(id: string): StillPiece {
-  const at = victoryStill(id) ?? HELD_AT.victory;
+  const at = heldAt("victory", id);
   const play = (
     under: G,
     front: G,

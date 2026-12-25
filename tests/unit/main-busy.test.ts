@@ -10,6 +10,7 @@ function frames(ms: number, js: number, render: number): LongFrame[] {
     out.push({
       startTime: t,
       duration: ms,
+      blockingDuration: 0,
       styleAndLayoutStart: render ? t + ms - render : 0,
       scripts: [{ startTime: t, duration: js, invokerType: "user-callback" }],
     });
@@ -42,6 +43,7 @@ it("reads the game's own drawing in an animation callback as script, not render"
     startTime: 2000,
     duration: 123,
     renderStart: 2003,
+    blockingDuration: 0,
     styleAndLayoutStart: 0,
     scripts: [{ startTime: 2003, duration: 120, invokerType: "user-callback" }],
   };

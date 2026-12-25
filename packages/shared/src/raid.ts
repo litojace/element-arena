@@ -2873,6 +2873,8 @@ export interface RaidState {
   message: string;
   resultId?: string;
   rewardStatus?: "saving" | "saved" | "unavailable";
+  /** A win with a party, once it is saved: what each raider got and why. */
+  partyWin?: Record<string, import("./party-wins.js").PartyWinAward>;
   contributions?: Record<string, RaidContribution>;
 }
 /**

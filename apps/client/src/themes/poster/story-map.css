@@ -609,28 +609,6 @@
 :root[data-ui="poster"] .wm-stamp-block {
   align-items: flex-start;
 }
-/* The chapter's stamp: its Keeper's note in a ring; gold once the Keeper
-   is beaten (a gold state: the reward). */
-:root[data-ui="poster"] .wm-stamp {
-  display: grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  border: 3px dashed var(--head-dim);
-  color: var(--head-dim);
-  rotate: -8deg;
-}
-:root[data-ui="poster"] .wm-stamp b {
-  padding-top: 0.15em;
-  font: 400 calc(20px * var(--text-scale, 1)) / 1 var(--font-display);
-}
-:root[data-ui="poster"] .wm-stamp.is-got {
-  border: 4px solid var(--ink);
-  background: var(--gold);
-  color: var(--ink);
-  box-shadow: 0 0 0 3px var(--k);
-}
 :root[data-ui="poster"] .wm-chests,
 :root[data-ui="poster"] .wm-comics {
   display: grid;
@@ -852,11 +830,7 @@
     font-size: calc(18px * var(--text-scale, 1));
   }
   :root[data-ui="poster"] .wm-stamp {
-    width: 96px;
-    height: 96px;
-  }
-  :root[data-ui="poster"] .wm-stamp b {
-    font-size: calc(30px * var(--text-scale, 1));
+    --stamp: 96px;
   }
 }
 
