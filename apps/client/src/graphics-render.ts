@@ -28,7 +28,7 @@
  *   command and no path, and a stroked one is a ring of single quads
  *   (graphics-list/ring.ts);
  * - what stands still is cut into triangles once (graphics-list/stills.ts);
- * - fillPoints and strokePoints write their path in one go
+ * - fillPoints and strokePoints write one command with all their points
  *   (graphics-list/paths.ts);
  * - a layer's list holds numbers only (arcCall).
  *
@@ -90,7 +90,9 @@ type Method = (this: Layer, ...args: unknown[]) => unknown;
 let originals: Record<string, Method> | undefined;
 let installed: Record<string, Method> | undefined;
 type PointsPath =
-  Parameters<typeof pointsPath> extends [unknown, ...infer Rest] ? Rest : never;
+  Parameters<typeof pointsPath> extends [unknown, unknown, ...infer Rest]
+    ? Rest
+    : never;
 type SliceArc =
   Parameters<typeof arcCall> extends [unknown, unknown, ...infer Rest]
     ? Rest
@@ -111,12 +113,16 @@ const ellipseCall = (command: number) =>
     listOf(this).push(command, x, y, width / 2, height / 2, smoothness);
     return this;
   };
-/** Phaser's points calls, ending in `command` (fill or stroke). */
-const pointsCall = (command: number) =>
-  function (this: Layer, ...path: PointsPath) {
-    const list = listOf(this);
-    pointsPath(list, ...path);
-    list.push(command);
+/** Phaser's points calls: each `command` of ours is the whole path. */
+const pointsCall = (command: Parameters<typeof pointsPath>[1]) =>
+  function (
+    this: Layer,
+    points: PointsPath[0],
+    closeShape?: boolean,
+    closePath?: boolean,
+    endIndex?: number,
+  ) {
+    pointsPath(listOf(this), command, points, closeShape, closePath, endIndex);
     return this;
   };
 /**
@@ -159,8 +165,8 @@ const replacements: Record<string, Function> = {
   slice: sliceCall,
   fillEllipse: ellipseCall(COMMAND.FILL_ELLIPSE),
   strokeEllipse: ellipseCall(COMMAND.STROKE_ELLIPSE),
-  fillPoints: pointsCall(COMMAND.FILL_PATH),
-  strokePoints: pointsCall(COMMAND.STROKE_PATH),
+  fillPoints: pointsCall(COMMAND.FILL_POINTS),
+  strokePoints: pointsCall(COMMAND.STROKE_POINTS),
 };
 
 /**

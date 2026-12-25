@@ -31,9 +31,15 @@ export const COMMAND = {
   FILL_BAND: 102,
   /** Ours: a stroked ellipse: x, y, half its width and height, its points. */
   STROKE_ELLIPSE: 103,
+  /**
+   * Ours: a filled and a stroked path through points: how many, 1 if it is
+   * closed or 0, then each one's x and y.
+   */
+  FILL_POINTS: 104,
+  STROKE_POINTS: 105,
 } as const;
 
-/** How many numbers follow each command in a layer's list (a band's: before its stations). */
+/** How many numbers follow each command in a layer's list (a band's before its stations, a path's before its points). */
 const FOLLOWED_BY: Readonly<Record<number, number>> = {
   [COMMAND.ARC]: 7,
   [COMMAND.BEGIN_PATH]: 0,
@@ -58,17 +64,22 @@ const FOLLOWED_BY: Readonly<Record<number, number>> = {
   [COMMAND.FILL_ELLIPSE]: 5,
   [COMMAND.STROKE_ELLIPSE]: 5,
   [COMMAND.FILL_BAND]: 1,
+  [COMMAND.FILL_POINTS]: 2,
+  [COMMAND.STROKE_POINTS]: 2,
 };
-/** Numbers a band takes for each of its stations: two points. */
-const STATION = 4;
+/** Numbers a command takes for each of what it counts: a band's stations are two points. */
+const EACH: Readonly<Record<number, number>> = {
+  [COMMAND.FILL_BAND]: 4,
+  [COMMAND.FILL_POINTS]: 2,
+  [COMMAND.STROKE_POINTS]: 2,
+};
 
 /** How many numbers follow the command at `i` of a list; nothing for one it doesn't know. */
 export function numbersAfter(
   commands: readonly number[],
   i: number,
 ): number | undefined {
-  const fixed = FOLLOWED_BY[commands[i]];
-  return commands[i] === COMMAND.FILL_BAND
-    ? fixed + commands[i + 1] * STATION
-    : fixed;
+  const fixed = FOLLOWED_BY[commands[i]],
+    each = EACH[commands[i]];
+  return each ? fixed + commands[i + 1] * each : fixed;
 }

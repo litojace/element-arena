@@ -35,6 +35,21 @@ export class PathPoints {
     xyw[at + 2] = width;
     this.used = at + STRIDE;
   }
+  /** One path through `count` points, whose x and y are in `list` from `at`. */
+  through(list: readonly number[], at: number, count: number, width: number) {
+    this.clear();
+    this.starts[0] = 0;
+    this.paths = 1;
+    while (this.xyw.length < count * STRIDE) this.grow();
+    const xyw = this.xyw,
+      end = count * STRIDE;
+    for (let to = 0; to < end; to += STRIDE, at += 2) {
+      xyw[to] = list[at];
+      xyw[to + 1] = list[at + 1];
+      xyw[to + 2] = width;
+    }
+    this.used = end;
+  }
   /** Bring the path begun last back to its first point. */
   close() {
     const from = this.starts[this.paths - 1],

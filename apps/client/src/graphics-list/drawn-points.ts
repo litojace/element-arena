@@ -50,6 +50,11 @@ export function drawnPoints(
         // Its points are the fifth number after it.
         drawn += commands[i + 5];
         break;
+      case COMMAND.FILL_POINTS:
+      case COMMAND.STROKE_POINTS:
+        path = commands[i + 1];
+        drawn += path;
+        break;
       case COMMAND.FILL_BAND:
         // Two points a station.
         drawn += commands[i + 1] * 2;
