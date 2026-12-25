@@ -239,7 +239,8 @@ describe.each(Object.entries(LOOKS))("with %s", (_look, settings) => {
     }
     drawn.lines.length = 0;
     playBeam(scene, move, 100, AT.y, 900, AT.y, color, false);
-    const seen = lanes(800);
+    // Stopped short, the whole lane it warned of still fades as one.
+    const seen = lanes(move.range);
     expect(Math.max(...seen) - Math.min(...seen)).toBe(move.radius * 2);
   });
 
