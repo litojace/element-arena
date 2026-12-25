@@ -6,10 +6,9 @@ import {
   tidelotlPose,
   type LotlPose,
 } from "../../../../boss-tidelotl";
-import { paintAtlas } from "../../../../boss-redesign/kit/atlas";
-import { withCells } from "../../../../boss-redesign/kit/split";
 import { BUILD } from "../../../../boss-redesign/tidelotl/build";
 import { tidelotlPiecesOf } from "../../../../boss-redesign/tidelotl/pieces";
+import { drawPieces, paintFiner } from "./boss-still";
 
 /** On its legs: the battle has it afloat when it is calm. */
 const STANDING: Partial<LotlPose> = {
@@ -58,30 +57,9 @@ export function drawStanding(
   );
   const body = placements.filter(({ piece }) => !SHADE.test(piece)),
     used = new Set(body.map(({ piece }) => piece));
-  const { canvas, frames, splits } = paintAtlas(
-    tidelotlPiecesOf("raid")
-      .filter(({ name }) => used.has(name))
-      .map((piece) => ({ ...piece, q: piece.q * sharper })),
+  const atlas = paintFiner(
+    tidelotlPiecesOf("raid").filter(({ name }) => used.has(name)),
+    sharper,
   );
-  for (const { piece, x, y, rot, sx, sy, alpha } of withCells(body, splits)) {
-    const at = frames[piece];
-    if (!at) throw Error(`Tidelotl, standing: no piece "${piece}" painted`);
-    ctx.save();
-    ctx.globalAlpha *= Math.min(1, alpha);
-    ctx.translate(cx + x * k, cy + y * k);
-    ctx.rotate(rot);
-    ctx.scale(sx * k, sy * k);
-    ctx.drawImage(
-      canvas,
-      at.x,
-      at.y,
-      at.w,
-      at.h,
-      -at.ox,
-      -at.oy,
-      at.w / at.q,
-      at.h / at.q,
-    );
-    ctx.restore();
-  }
+  drawPieces(ctx, atlas, body, { x: cx, y: cy, scale: k });
 }
