@@ -93,8 +93,9 @@ export interface BallOptions {
   lost?: number;
   held?: { every: number; ms: number };
   sideOff?: number;
-  /** The person's game (`play`): shoot when they can, or only keep the ball. */
-  style?: "shoots" | "keeps";
+  /** The person's game (`play`): shoot or boot it at once; take care, walk
+   * it into the open and shoot only from near; or only keep the ball. */
+  style?: "shoots" | "careful" | "keeps";
 }
 export interface BallResult extends PitchCrowd {
   kicks: number;
@@ -344,31 +345,6 @@ export function playBall(o: BallOptions): BallResult {
           ...round(b.x + v.vx * lead - P.x, b.y + v.vy * lead - P.y),
           dash: false,
         };
-      if (o.style === "keeps") {
-        // Never a shot: away from whoever is near, where there is room.
-        const free = (a: number) => {
-          const x = b.x + Math.cos(a) * 110,
-            y = b.y + Math.sin(a) * 110;
-          if (!inPitch(x, y, -50)) return -1e3;
-          return Math.min(
-            300,
-            ...foes.map((k) => Math.hypot(k.body.x - x, k.body.y - y)),
-          );
-        };
-        // A person looks up a few times a second, no more.
-        if (t >= turnAt) {
-          turnAt = t + 180;
-          for (let i = 0; i < 16; i++) {
-            const a = (i * Math.PI) / 8;
-            if (free(a) > free(keepWay) + 12) keepWay = a;
-          }
-        }
-        const a = keepWay + plan.off;
-        return { x: Math.cos(a), y: Math.sin(a), dash: false };
-      }
-      const pressed = foes.some(
-        (k) => Math.hypot(k.body.x - b.x, k.body.y - b.y) < 70,
-      );
       /** How much room (px) the ball has that way, to the goal's distance. */
       const room = (a: number) =>
         Math.min(
@@ -385,11 +361,49 @@ export function playBall(o: BallOptions): BallResult {
       const best = (ways: number[]) =>
         ways.reduce((p, q) => (room(q) > room(p) + 4 ? q : p));
       const shot = best(
-          [0, -44, 44].map((y) =>
-            Math.atan2(goal.y + y - b.y, goal.x + goal.behind - b.x),
-          ),
+        [0, -44, 44].map((y) =>
+          Math.atan2(goal.y + y - b.y, goal.x + goal.behind - b.x),
         ),
-        open = room(shot) > 40,
+      );
+      if (o.style === "keeps" || o.style === "careful") {
+        const careful = o.style === "careful";
+        if (
+          careful &&
+          far < 290 &&
+          t - nearSince > 200 &&
+          room(shot) > (far < 170 ? 14 : 24)
+        ) {
+          const a = shot + plan.off;
+          return { x: Math.cos(a), y: Math.sin(a), dash: true };
+        }
+        // Away from whoever is near, where there is room (and nearer the
+        // goal, if they mean to shoot).
+        const free = (a: number) => {
+          const x = b.x + Math.cos(a) * 110,
+            y = b.y + Math.sin(a) * 110;
+          if (!inPitch(x, y, -50)) return -1e3;
+          return (
+            Math.min(
+              careful ? 130 : 300,
+              ...foes.map((k) => Math.hypot(k.body.x - x, k.body.y - y)),
+            ) - (careful ? Math.hypot(goal.x - x, goal.y - y) * 0.5 : 0)
+          );
+        };
+        // A person looks up a few times a second, no more.
+        if (t >= turnAt) {
+          turnAt = t + 180;
+          for (let i = 0; i < 16; i++) {
+            const a = (i * Math.PI) / 8;
+            if (free(a) > free(keepWay) + 12) keepWay = a;
+          }
+        }
+        const a = keepWay + plan.off;
+        return { x: Math.cos(a), y: Math.sin(a), dash: false };
+      }
+      const pressed = foes.some(
+        (k) => Math.hypot(k.body.x - b.x, k.body.y - b.y) < 70,
+      );
+      const open = room(shot) > 40,
         /** No gap to shoot through: take it, or boot it, round them. */
         way = open ? shot : best([0, 0.5, -0.5, 1, -1, 1.4, -1.4]),
         a = way + plan.off,

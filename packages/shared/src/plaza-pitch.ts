@@ -97,7 +97,7 @@ export const PITCH_BOT = {
    * catch it), along its goal line, and to its place while others play. */
   pace: 0.75,
   carry: 0.6,
-  guard: 0.52,
+  guard: 0.45,
   jog: 0.5,
   /** The ball taken off it by the other side: this long out of it (s). */
   beaten: 0.6,
