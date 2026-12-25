@@ -18,7 +18,8 @@ export const BOSS_ENDS = [
 export const endFile = (it: Guide, end: string) =>
   `${END_FOLDER}${it.guide}-${end}.webp`;
 
-export const endHash = (it: Guide) => posedHash(it, ["end.ts"]);
+export const endHash = (it: Guide) =>
+  posedHash(it, ["end.ts", "../end-floor.ts"]);
 /** A picture's sources as they were when it was drawn. */
 export const notedEndHash = ({ guide }: Guide) =>
   readFileSync(`${END_NOTED}${guide}.txt`, "utf8").trim();

@@ -24,7 +24,7 @@ export function bossEndUrl(boss: RaidBossId, gilded: boolean, beaten: boolean) {
 
 const LOOKS = [true, false];
 export class BossPictures {
-  /** Its shade on the floor, then it: beaten, and standing. */
+  /** It, beaten and standing, each on its own shadow. */
   readonly elements: HTMLElement[];
   private readonly images = new Map<boolean, HTMLImageElement>();
   private waiting = 0;
@@ -33,8 +33,6 @@ export class BossPictures {
     private readonly id: RaidBossId,
     private readonly gilded: boolean,
   ) {
-    const shade = document.createElement("span");
-    shade.className = "rx-boss-shade";
     for (const beaten of LOOKS) {
       const url = bossEndUrl(id, gilded, beaten);
       if (!url) continue;
@@ -55,7 +53,7 @@ export class BossPictures {
         .finally(() => this.waiting--);
       this.images.set(beaten, image);
     }
-    this.elements = [shade, ...this.images.values()];
+    this.elements = [...this.images.values()];
     this.show(true);
   }
   is(boss: { id: RaidBossId; gilded: boolean } | undefined) {
