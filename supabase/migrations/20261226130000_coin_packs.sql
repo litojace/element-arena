@@ -20,6 +20,9 @@
 -- them as coins earned. Bought coins never expire. A refund takes back what
 -- the balance allows; the rest is recorded as clawback_due, and nothing
 -- collects it.
+--
+-- The stores' sandbox (TestFlight, App Review) sells for free: at most 10
+-- packs an account a Pacific day are credited there. Production: no limit.
 begin;
 
 create table if not exists public.arena_iap_coin_packs (
@@ -31,7 +34,7 @@ insert into public.arena_iap_coin_packs(product_id, coins) values
   ('com.litojace.elementarena.coins.2', 2900),
   ('com.litojace.elementarena.coins.3', 6000),
   ('com.litojace.elementarena.coins.4', 12500),
-  ('com.litojace.elementarena.coins.5', 33000)
+  ('com.litojace.elementarena.coins.5', 36000)
 on conflict (product_id) do update set coins = excluded.coins;
 
 create table if not exists public.arena_iap_coin_purchases (
@@ -83,7 +86,9 @@ end; $$;
 -- store transaction. p: store, transactionId, token, productId, quantity,
 -- environment, purchasedAt, receipt, caller (the signed-in player who sent
 -- it; none for a store notification).
--- Returns outcome ('credited', 'refunded', or 'other' when the coins are
+-- Returns outcome 'limit' alone past the sandbox's day limit, with nothing
+-- recorded, so the same receipt is credited another day. Else outcome
+-- ('credited', 'refunded', or 'other' when the coins are
 -- another player's than the caller), coins, first (the buyer's app hears of
 -- it for the first time) and the caller's balance.
 create or replace function public.arena_iap_coins_credit(p jsonb) returns jsonb
@@ -97,6 +102,13 @@ begin
   select player_id into pid from arena_iap_accounts where account_token = (p->>'token')::uuid;
   if pid is null then raise exception 'Unknown account token'; end if;
   perform 1 from arena_profiles where id = pid for update;
+  if p->>'environment' = 'Sandbox'
+    and not exists (select 1 from arena_iap_coin_purchases where store = st and transaction_id = tx)
+    and n + (select coalesce(sum(quantity), 0) from arena_iap_coin_purchases
+      where player_id = pid and environment = 'Sandbox'
+        and (recorded_at at time zone 'America/Los_Angeles')::date = public.arena_today()) > 10 then
+    return jsonb_build_object('outcome', 'limit');
+  end if;
   -- The row is the gate: of two receipts at the same moment, one inserts it.
   insert into arena_iap_coin_purchases(store, transaction_id, player_id, product_id, quantity,
       coins, environment, purchased_at, receipt)

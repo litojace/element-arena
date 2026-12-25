@@ -127,7 +127,8 @@ import {
   type RarityName,
 } from "../ui/components";
 import { t, translated } from "../i18n";
-import { coinShelf, shortActions } from "../iap/coin-shelf";
+import { coinTab, sellsCoins, shortActions } from "../iap/coin-tab";
+import type { CoinsFrom } from "./coins-visit";
 import { founderCard, founderRestoreRow } from "../iap/founder-card";
 import { fitPlacesMarkup } from "./fit-places";
 
@@ -141,14 +142,19 @@ const tierName = (name: string) =>
 export type FitMode = "shop" | "wardrobe" | "pets";
 /** The Wardrobe's two tabs: the outfit, and My Pets. */
 export type WardrobeTab = Exclude<FitMode, "shop">;
-export type ShopSection = "today" | "skins" | "mythic" | "collections" | "pets";
+export type ShopSection =
+  "today" | "skins" | "mythic" | "collections" | "pets" | "coins";
 export const SHOP_SECTIONS: [ShopSection, string][] = [
   ["today", t("fighters.section.today")],
   ["skins", t("fighters.tab.skins")],
   ["mythic", t("fighters.section.mythic")],
   ["collections", t("fighters.section.collections")],
   ["pets", t("fighters.section.pets")],
+  // Only where coin packs are sold (shopSections).
+  ["coins", t("shop.coins.tab")],
 ];
+const shopSections = () =>
+  SHOP_SECTIONS.filter(([id]) => id !== "coins" || sellsCoins());
 /** The five things a fighter wears. "champion" is the fighter's own skin. */
 export type FitSlot = "champion" | WornSlot;
 export const FIT_SLOTS: [FitSlot, string][] = [
@@ -201,6 +207,8 @@ export interface FitView extends PetsView {
    * stands beside it, over the Plaza (fit-places.ts).
    */
   places?: boolean;
+  /** The Coins tab was opened from an item: where to go back to. */
+  coinsFrom?: CoinsFrom;
 }
 export interface FitData {
   /** null: not loaded (yet), or the Shop isn't available. */
@@ -1026,9 +1034,10 @@ function headMarkup(view: FitView, d: FitData) {
   const sections =
     view.mode === "shop"
       ? tabs(
-          SHOP_SECTIONS.map(([id, label]) => ({
+          shopSections().map(([id, label]) => ({
             id,
             label,
+            lead: id === "coins" ? coinIcon("fit-tab-coin") : undefined,
             selected: id === view.section,
             attrs: id === "today" && fresh ? { "data-new": true } : undefined,
           })),
@@ -1043,7 +1052,7 @@ function headMarkup(view: FitView, d: FitData) {
           // Wardrobe at 667 px (themes/poster/shop-stage.css).
           .replace(`>${esc(MYTHIC_HALL)}<`, `>${MYTHIC_TAB}<`)
       : `<span class="ui-note fit-hint">${t(view.mode === "pets" ? "fighters.myPets.hint" : "fighters.wardrobe.hint")}</span>`;
-  return `<header class="ui-panel-head fit-head" data-fit-region="head">${mode}${sections}${iconButton("cancel", t("fighters.back"), { class: "ui-close", "data-ui-close": true })}</header>`;
+  return `<header class="ui-panel-head fit-head${view.mode === "shop" && sellsCoins() ? " has-coins" : ""}" data-fit-region="head">${mode}${sections}${iconButton("cancel", t("fighters.back"), { class: "ui-close", "data-ui-close": true })}</header>`;
 }
 
 /* ------------------------------------------------------------- tiles */
@@ -1276,7 +1285,7 @@ function todayBody(view: FitView, d: FitData) {
     : "";
   // The Founder pack (iap/founder-card.ts): only where it is on sale, its
   // Restore row alone while the store gives no price.
-  return `${founderCard(view.champion)}${featured}${coinShelf()}${fresh}${daily}${bundles.length ? `${section(t("fighters.today.bundles"), `<small class="ui-note">${t("fighters.today.bundlesNote")}</small>`)}${bundles.map(({ b }) => bundleRow(b.id, view, d)).join("")}` : ""}${earn}${founderRestoreRow()}`;
+  return `${founderCard(view.champion)}${featured}${fresh}${daily}${bundles.length ? `${section(t("fighters.today.bundles"), `<small class="ui-note">${t("fighters.today.bundlesNote")}</small>`)}${bundles.map(({ b }) => bundleRow(b.id, view, d)).join("")}` : ""}${earn}${founderRestoreRow()}`;
 }
 /** What a set holds, in a few words. */
 export function setNote(id: string) {
@@ -2133,6 +2142,8 @@ export interface FitParts {
   body: string;
   foot: string;
 }
+const onCoins = (view: FitView) =>
+  view.mode === "shop" && view.section === "coins";
 export function fittingRoomParts(view: FitView, d: FitData): FitParts {
   const e = d.economy;
   // The Shop's Pets tab and My Pets: the pet on the stage, its own
@@ -2162,6 +2173,17 @@ export function fittingRoomParts(view: FitView, d: FitData): FitParts {
       ),
     };
   }
+  if (onCoins(view)) {
+    // No fighter to try anything on, and no item to buy: the packs take the
+    // whole width, the tabs stay where they are.
+    const { corner, packs } = coinTab(!!view.coinsFrom);
+    return {
+      stage: `<div class="ui-split-stage" data-fit-region="stage">${corner}</div>`,
+      head: headMarkup(view, d),
+      body: `<div class="ui-panel-body fit-body" data-fit-region="body" data-mode="shop" data-section="coins">${packs}</div>`,
+      foot: "",
+    };
+  }
   const cart = !!e && view.mode === "shop" && !!view.cart;
   let body: string;
   if (!e)
@@ -2186,6 +2208,7 @@ export function fittingRoomParts(view: FitView, d: FitData): FitParts {
       collections: collectionsBody,
       // (Drawn above, with its own stage and action bar.)
       pets: () => "",
+      coins: () => "",
     }[view.section](view, d);
   // With coins loaded, a problem is the raid rewards: it only matters for
   // what the Wardrobe lists.
@@ -2217,5 +2240,5 @@ export const fitTitle = (mode: FitMode) =>
 export function fittingRoomMarkup(view: FitView, d: FitData) {
   const p = fittingRoomParts(view, d);
   const places = view.places ? fitPlacesMarkup(fitPlace(view.mode)) : "";
-  return `<section class="ui-panel is-split fit-room${places ? " has-places" : ""}" role="dialog" aria-label="${fitTitle(view.mode)}" data-fit-mode="${view.mode}">${places}${p.stage}<div class="ui-split-main">${p.head}${p.body}${p.foot}</div></section>`;
+  return `<section class="ui-panel is-split fit-room${places ? " has-places" : ""}${onCoins(view) ? " is-coins" : ""}" role="dialog" aria-label="${fitTitle(view.mode)}" data-fit-mode="${view.mode}">${places}${p.stage}<div class="ui-split-main">${p.head}${p.body}${p.foot}</div></section>`;
 }

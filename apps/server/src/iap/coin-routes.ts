@@ -2,6 +2,7 @@ import type { Express } from "express";
 import {
   COIN_PACKS,
   COIN_PACKS_API,
+  SANDBOX_LIMIT_MESSAGE,
   isCoinPack,
   type CoinPacksStatus,
 } from "../../../../packages/shared/src/coin-packs.js";
@@ -66,6 +67,16 @@ export function installCoinRoutes(
     // receipt pays either. The credit below then answers "refunded".
     if (purchase.revoked) await s.revoke(purchase);
     const result = await s.credit(purchase, caller);
+    if (result.outcome === "limit") {
+      log("arena-iap", {
+        store: purchase.store,
+        step: "coins-sandbox-limit",
+        via,
+        product: purchase.productId,
+      });
+      // A refusal, so the app keeps the purchase and sends it another day.
+      throw new AccountError(429, SANDBOX_LIMIT_MESSAGE);
+    }
     log("arena-iap", {
       store: purchase.store,
       step: "coins-credit",

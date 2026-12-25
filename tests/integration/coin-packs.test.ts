@@ -4,6 +4,7 @@ import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
 import {
   COIN_PACKS,
   COIN_PACK_LEDGER,
+  SANDBOX_PACKS_A_DAY,
   coinCreditSchema,
 } from "../../packages/shared/src/coin-packs";
 import { isIapLedgerReason } from "../../packages/shared/src/founder-pack";
@@ -112,10 +113,12 @@ it("pays what packages/shared says, for each pack", async () => {
   const rows = await db.query(
     'select product_id as "productId", coins from public.arena_iap_coin_packs order by coins',
   );
-  expect(rows.rows).toEqual(COIN_PACKS);
+  expect(rows.rows).toEqual(
+    COIN_PACKS.map(({ productId, coins }) => ({ productId, coins })),
+  );
   // The owner's numbers (25 Dec 2026).
   expect(COIN_PACKS.map((p) => p.coins)).toEqual([
-    1100, 2900, 6000, 12500, 33000,
+    1100, 2900, 6000, 12500, 36000,
   ]);
   for (const [i, pack] of COIN_PACKS.entries()) {
     const before = await balance(ids.ana);
@@ -184,6 +187,37 @@ it("goes to the account the purchase carries, never to whoever sends it", async 
   expect(await balance(ids.ben)).toBe(0);
 });
 
+it("the sandbox credits so many packs an account a day; real purchases have no limit", async () => {
+  const sandbox = { environment: "Sandbox" };
+  const raw = (p: Purchase) =>
+    one("select public.arena_iap_coins_credit($1::jsonb) r", [
+      { ...p, caller: ids.ana },
+    ]);
+  // A quantity counts for all it holds.
+  await credit(buy(ana, "s-0", { ...sandbox, quantity: 3 }), ids.ana);
+  for (let i = 3; i < SANDBOX_PACKS_A_DAY; i++)
+    await credit(buy(ana, `s-${i}`, sandbox), ids.ana);
+  const full = SANDBOX_PACKS_A_DAY * SMALL.coins;
+  const late = buy(ana, "s-late", sandbox);
+  expect(await raw(late)).toEqual({ outcome: "limit" });
+  expect(await balance(ids.ana)).toBe(full);
+  // One credited before is still answered as credited.
+  expect(await raw(buy(ana, "s-3", sandbox))).toMatchObject({
+    outcome: "credited",
+  });
+  // Another account, and real money, go on.
+  await credit(buy(ben, "s-ben", sandbox), ids.ben);
+  await credit(buy(ana, "real"), ids.ana);
+  expect(await balance(ids.ana)).toBe(full + SMALL.coins);
+  // The next day the same receipt pays: nothing was kept against it.
+  await owner();
+  await db.exec(
+    "update public.arena_iap_coin_purchases set recorded_at = recorded_at - interval '1 day'",
+  );
+  expect(await credit(late, ids.ana)).toMatchObject({ first: true });
+  expect(await balance(ids.ana)).toBe(full + 2 * SMALL.coins);
+});
+
 it("refuses an unknown account token and a product that isn't a pack", async () => {
   await expect(
     credit(buy(crypto.randomUUID(), "tx-1"), ids.ana),
@@ -219,17 +253,17 @@ it("a refund takes the coins back, once", async () => {
 it("a refund of spent coins takes what is left, never below zero, and records the rest", async () => {
   const p = buy(ana, "tx-1", { productId: BIG.productId });
   await credit(p, ids.ana);
-  await spend(ids.ana, 32000);
+  await spend(ids.ana, 35000);
   // Google's list names the transaction alone.
   expect(await revoke({ store: "apple", transactionId: "tx-1" })).toMatchObject(
-    { takenBack: 1000, clawbackDue: 32000 },
+    { takenBack: 1000, clawbackDue: 35000 },
   );
   expect(await balance(ids.ana)).toBe(0);
   await owner();
   const row = await db.query(
     "select coins_taken_back, clawback_due from public.arena_iap_coin_purchases",
   );
-  expect(row.rows).toEqual([{ coins_taken_back: 1000, clawback_due: 32000 }]);
+  expect(row.rows).toEqual([{ coins_taken_back: 1000, clawback_due: 35000 }]);
   // With nothing left at all, too.
   const q = buy(ben, "tx-2");
   await credit(q, ids.ben);

@@ -348,6 +348,8 @@ const lines: Lines<typeof server> = {
   "server.founder.notLinked": "この購入はアカウントに紐づいていません。",
   "server.founder.notSetUp": "このサーバーではまだ購入を設定していません。",
   "server.founder.refused": "ストアでこの購入を確認できませんでした。",
+  "server.coins.testLimit":
+    "テスト購入は1日10パックまで。この購入は無事だよ。太平洋時間の深夜0時以降にゲームを開くと届くよ。",
   "server.founder.otherAccount":
     "このストアアカウントは別のゲームアカウントでパックを購入済みだよ。パックはそっちにあるから、そのアカウントでログインして「購入を復元」をタップしてね。",
 };

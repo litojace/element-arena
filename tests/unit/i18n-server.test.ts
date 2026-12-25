@@ -42,6 +42,7 @@ function messages(): { at: string; text: string }[] {
     .concat([
       "packages/shared/src/chat.ts",
       "packages/shared/src/chat-filter.ts",
+      "packages/shared/src/coin-packs.ts",
     ]);
   const found: { at: string; text: string }[] = [];
   for (const file of files) {

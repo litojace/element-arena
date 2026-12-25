@@ -13,6 +13,7 @@
  */
 import {
   COIN_PACKS_API,
+  SANDBOX_LIMIT_MESSAGE,
   coinCreditSchema,
   coinPacksStatusSchema,
   isCoinPack,
@@ -21,6 +22,7 @@ import {
   type CoinPacksStatus,
 } from "../../../../packages/shared/src/coin-packs";
 import { t } from "../i18n";
+import { serverText } from "../i18n/server-text";
 import {
   storePlugin,
   type StorePlugin,
@@ -131,6 +133,14 @@ type Delivery =
   | { kind: "pending" }
   | { kind: "kept"; why: string };
 
+/** Safe either way; a tester past the day's limit hears when it lands. */
+const whyKept = (error: unknown) => {
+  const limit = serverText(SANDBOX_LIMIT_MESSAGE);
+  return error instanceof Error && error.message === limit
+    ? limit
+    : t("shop.coins.kept");
+};
+
 /** Hand one receipt to the server; finish it once the server has it. */
 async function deliver(
   deps: CoinDeps,
@@ -145,7 +155,7 @@ async function deliver(
   } catch (error) {
     // Whatever went wrong, the player paid: keep it for the next try.
     console.warn(`[iap] kept ${receipt.productId} for the next try:`, error);
-    return { kind: "kept", why: t("shop.coins.kept") };
+    return { kind: "kept", why: whyKept(error) };
   }
   await plugin.finish(receipt).catch((error: unknown) => {
     // Finished next time: the server already counted it once.

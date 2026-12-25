@@ -1,16 +1,13 @@
 /** Each coin pack's picture, by product id (docs/coin-packs.md). */
 import { COIN_PACKS } from "../../../../../packages/shared/src/coin-packs";
-import { CONTAINERS } from "./containers";
-import { BOX } from "./kit";
 import { STASHES } from "./stashes";
+import { BOX } from "./kit";
 
-// PICTURES ONLY: the direction to show, until the owner picks one.
-const DRAWINGS =
-  (window as { __packArt?: string }).__packArt === "b" ? STASHES : CONTAINERS;
+// Drawn once: the same pack is the same picture every time.
 const drawn = new Map(
   COIN_PACKS.map((p, i) => [
     p.productId,
-    `<svg viewBox="0 0 ${BOX.w} ${BOX.h}" focusable="false">${DRAWINGS[i]()}</svg>`,
+    `<svg viewBox="0 0 ${BOX.w} ${BOX.h}" focusable="false">${STASHES[i]()}</svg>`,
   ]),
 );
 export const packPicture = (productId: string) => drawn.get(productId) ?? "";

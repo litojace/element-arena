@@ -80,6 +80,6 @@ The free daily treats became gift boxes (`PLAZA_GIFT`, migration
 
 ## Still to check
 
-Whether the Shop's prices fit what players earn (an Epic skin is 3,500: about
+Whether the Shop's prices fit what players earn (an Epic skin was 3,500, 4,000 since 2.0: about
 a week of the Lobby's missions) needs the live numbers: the coins paid and
 spent per player per day, by source. That measurement is a separate task.

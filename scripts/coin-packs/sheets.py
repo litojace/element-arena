@@ -1,4 +1,4 @@
-"""One labeled sheet per direction, from pictures.spec.ts's screenshots.
+"""Labeled sheets of the Coins tab, from pictures.spec.ts's screenshots.
 
   python3 scripts/coin-packs/sheets.py <folder of screenshots> <output folder>
 """
@@ -7,39 +7,40 @@ from PIL import Image, ImageDraw, ImageFont
 
 shots, out = sys.argv[1:3]
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-NAMES = {
-    "a": "Direction A: what coins are kept in (pouch, purse, jar, oak chest, royal chest)",
-    "b": "Direction B: where a champion hides coins (sock, boba cup, piggy bank, mine cart, vault)",
-}
-VIEWS = [("top", "Shop > Today, as it opens"), ("shelf", "Scrolled to the packs"), ("shelf-end", "The two big packs")]
-PHONES = [("667x375", "667x375"), ("844x390", "844x390"), ("852x393", "852x393, Dynamic Island inset")]
+SAYS = "Branch claude/coin-packs-2-0, stand-in store prices"
+LANGS = [("vi", "Vietnamese"), ("en", "English"), ("es", "Spanish")]
+PHONES = [("667x375", "667x375"), ("844x390", "844x390"), ("852x393", "852x393 with the Dynamic Island")]
 GAP, HEAD = 24, 44
+
+SHEETS = {
+    "coins-tab-phones": ("The Coins tab on phones", [
+        [(f"tab-{l}-{s}", f"{name}, {says}", 0.75) for s, says in PHONES] for l, name in LANGS]),
+    "coins-tab-desktop": ("The Coins tab on a desktop, 1440x900", [
+        [(f"tab-{l}-1440x900", name, 0.5) for l, name in LANGS]]),
+    "coins-tab-ways": ("Ways to the packs, Vietnamese", [
+        [("item-vi-844x390", "844x390: too few coins for a skin, Buy coins", 1), ("item-coins-vi-844x390", "The tab it opens; Back returns to the skin", 1)],
+        [("today-vi-667x375", "667x375: Today, the Founder pack alone", 1), ("guest-vi-667x375", "667x375: a guest saves the account first", 1)]]),
+    "coins-tab-zoom": ("Each tile at 4x, 667x375", [
+        [(f"zoom-{i}", "", 1) for i in range(5)], [("zoom-tabs", "The tabs", 1)]]),
+}
 
 
 def label(draw, xy, words, size=24):
     draw.text(xy, words, font=ImageFont.truetype(FONT, size), fill="#111")
 
 
-def rows(d):
-    """Each row: its pictures with the words over them."""
-    for size, says in PHONES:
-        yield [(f"{shots}/{d}-en-{size}-{v}.png", f"{says}: {w}", 1.0) for v, w in VIEWS]
-    yield [(f"{shots}/{d}-en-1440x900-{v}.png", f"Desktop 1440x900: {w}", 0.88) for v, w in VIEWS[:2]]
+def picture(name, scale):
+    im = Image.open(f"{shots}/{name}.png").convert("RGB")
+    return im if scale == 1 else im.resize((int(im.width * scale), int(im.height * scale)), Image.LANCZOS)
 
 
-for d, name in NAMES.items():
-    drawn = []
-    for row in rows(d):
-        cells = []
-        for path, words, scale in row:
-            im = Image.open(path).convert("RGB")
-            cells.append((im.resize((int(im.width * scale), int(im.height * scale)), Image.LANCZOS), words))
-        drawn.append(cells)
+for file, (title, rows) in SHEETS.items():
+    drawn = [[(picture(n, k), words) for n, words, k in row] for row in rows]
     width = max(sum(im.width + GAP for im, _ in r) for r in drawn) + GAP
     height = 90 + sum(max(im.height for im, _ in r) + HEAD + GAP for r in drawn)
     sheet = Image.new("RGB", (width, height), "#f4f1ea")
     draw = ImageDraw.Draw(sheet)
-    label(draw, (GAP, 26), name + ". Branch claude/coin-packs-2-0, stand-in store prices.", 40)
+    label(draw, (GAP, 26), f"{title}. {SAYS}.", 34)
     y = 90
     for cells in drawn:
         x = GAP
@@ -48,4 +49,4 @@ for d, name in NAMES.items():
             sheet.paste(im, (x, y + HEAD))
             x += im.width + GAP
         y += max(im.height for im, _ in cells) + HEAD + GAP
-    sheet.save(f"{out}/direction-{d}.png", optimize=True)
+    sheet.save(f"{out}/{file}.png", optimize=True)

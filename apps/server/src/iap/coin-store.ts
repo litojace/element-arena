@@ -6,6 +6,13 @@ import {
 import { iapDatabase } from "./database.js";
 import type { StoreRevocation, VerifiedPurchase } from "./purchase.js";
 
+/** The database's answer: a credit, or a sandbox purchase past the day's
+ * limit (SANDBOX_PACKS_A_DAY), which it didn't record. */
+export type CoinsCredited = CoinCredit | { outcome: "limit" };
+const creditedSchema = z.union([
+  coinCreditSchema,
+  z.object({ outcome: z.literal("limit") }),
+]);
 const revokedSchema = z.object({
   found: z.boolean(),
   duplicate: z.boolean().optional(),
@@ -32,7 +39,7 @@ export interface CoinStore {
   credit(
     purchase: VerifiedPurchase,
     caller: string | null,
-  ): Promise<CoinCredit>;
+  ): Promise<CoinsCredited>;
   /**
    * The store gave the money back. Given the whole purchase, one that was
    * never credited is kept as refunded, so its receipt pays nothing later.
@@ -58,7 +65,7 @@ export function supabaseCoinStore(): CoinStore | undefined {
   if (!rpc) return undefined;
   return {
     credit: async (purchase, caller) =>
-      coinCreditSchema.parse(
+      creditedSchema.parse(
         await rpc("arena_iap_coins_credit", {
           p: { ...record(purchase), caller },
         }),

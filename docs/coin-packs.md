@@ -54,13 +54,17 @@ countdown, no first-purchase bonus. `COIN_PACKS` in
 `packages/shared/src/coin-packs.ts`, and the same numbers in the database's
 `arena_iap_coin_packs` (tested against each other):
 
-| Product id                          |  Coins |
-| ----------------------------------- | -----: |
-| `com.litojace.elementarena.coins.1` |  1,100 |
-| `com.litojace.elementarena.coins.2` |  2,900 |
-| `com.litojace.elementarena.coins.3` |  6,000 |
-| `com.litojace.elementarena.coins.4` | 12,500 |
-| `com.litojace.elementarena.coins.5` | 33,000 |
+| Product id                          | US price |   Base |  Bonus |  Coins |
+| ----------------------------------- | -------: | -----: | -----: | -----: |
+| `com.litojace.elementarena.coins.1` |    $1.99 |  1,100 |      – |  1,100 |
+| `com.litojace.elementarena.coins.2` |    $4.99 |  2,750 |   +150 |  2,900 |
+| `com.litojace.elementarena.coins.3` |    $9.99 |  5,500 |   +500 |  6,000 |
+| `com.litojace.elementarena.coins.4` |   $19.99 | 11,000 | +1,500 | 12,500 |
+| `com.litojace.elementarena.coins.5` |   $49.99 | 27,500 | +8,500 | 36,000 |
+
+The base is what the same money buys at the smallest pack's rate, 550 coins a
+dollar on whole dollars; the bonus is what the bigger pack adds. It is always
+there, not a sale (`tests/unit/coin-packs.test.ts`).
 
 To change what a pack pays, sell a new product id: a purchase on its way then
 still pays what its buyer saw.
@@ -80,6 +84,13 @@ still pays what its buyer saw.
    or `refunded`. Google Play purchases are consumed by the server after the
    credit. Anything else stays unfinished and is sent again at the next start.
 
+In the app (`apps/client/src/iap/`): `store-plugin.ts` talks to the store,
+`store-server.ts` sends a receipt, `coin-purchase.ts` holds the state and the
+order above, `shop-store.ts` joins it to the Shop. A 202 (Ask to Buy, a payment
+still clearing) says "waiting"; any error says the purchase is safe and keeps
+it. `accounts.ts` sends what is left at each sign-in and forgets the last
+player's state at sign-out.
+
 Guests save their account first (they get no token). Bought coins never
 expire. Ledger reasons are `iap-coins`, `iap-coins-refund` and
 `iap-coins-restored`: economy reviews leave out every reason that starts with
@@ -89,7 +100,10 @@ expire. Ledger reasons are `iap-coins`, `iap-coins-refund` and
 
 - `REFUND` / `REVOKE` (and Google's voided purchases, read every hour) take
   back what the balance allows. A wallet never goes below zero; the rest is
-  kept as `clawback_due`. Nothing collects it.
+  kept as `clawback_due`.
+- **Nothing collects what is owed.** Coins earned after it are never taken for
+  it, and a later pack isn't either: its button names the coins it pays, and a
+  buyer gets exactly those. It is on record if somebody ever makes a habit of it.
 - A refund that arrives before the credit is remembered, so the receipt pays
   nothing later.
 - `REFUND_REVERSED` gives back what the refund took and clears the rest.
@@ -106,11 +120,51 @@ product.
 by default and apart from the Founder pack's. Purchases already paid for are
 credited while it is off.
 
+### The screen
+
+A tab of their own in the Shop, **Coins**, the last one (owner, 25 Dec 2026),
+apart from everything bought with coins. `coin-tab.ts`, styled in
+`themes/poster/coin-tab.css`:
+
+- Five tiles in one row, all in sight at once on every phone: the picture, the
+  coins, the bonus in one small line, and one gold button with **the store's
+  own price**, written as the store writes it. No price in the client, no
+  "best value", no crossed-out price, no countdown.
+- There is no fighter to dress there, so the panel takes the stage's column
+  too; the tabs stay where they are.
+- The line over the packs says what coins are for, and that all they buy can be
+  earned by playing. (True of what **coins** buy: Mythical skins take Void
+  Shards, and the Founder pack's looks come with it alone.) What became of a
+  purchase, or that a guest saves the account first, takes its place.
+- A pack the store gives no price for isn't there; with none at all, neither
+  is the tab. So the website and Android show nothing.
+- **Six tabs** are more than some rows hold (Spanish and Vietnamese at 667 and
+  812 px, Japanese there too, and all three on a 1024 px tablet). The coin's
+  tab alone gives way there: its word goes out of sight and the coin stays. No
+  letter is squeezed. Its name is still read aloud, and stands in the corner
+  once it is open.
+- **Too few coins:** the bar of an item, the cart and a pet's skin offers "Buy
+  coins" beside "Earn coins", in the place of the Buy that can't be pressed.
+  It opens the tab, whose corner then holds the way back to that very item
+  (`screens/coins-visit.ts`). Without packs on sale the bar is as it was.
+- The Founder pack stays on Today, and isn't repeated here.
+
+`tests/visual/coin-packs.spec.ts` holds all of it, in six languages.
+
+### The pictures
+
+`pack-art/`: `kit.ts` (the pen, the light, the coins) and `stashes.ts` (one
+drawing a pack, smallest first: a stuffed sock, a boba cup, a piggy bank, a
+mine cart, an open vault; the owner's pick of two directions, 25 Dec 2026).
+
 ### Known limits
 
 - TestFlight and App Review buy in Apple's sandbox against the production
   server, as for the Founder pack: those coins are free and real in the game.
-  They are marked `Sandbox` in `arena_iap_coin_purchases`.
+  They are marked `Sandbox` in `arena_iap_coin_purchases`, and an account is
+  credited at most 10 packs a Pacific day there. Past it the server refuses
+  without recording anything, and the receipt pays another day. Real purchases
+  have no limit.
 - An account deleted between paying and the credit has no token any more: the
   receipt is refused and stays unfinished. The player asks the store for a
   refund.

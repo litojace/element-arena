@@ -1,7 +1,7 @@
 import { defineConfig } from "@playwright/test";
 import base from "../../tests/visual/playwright.config";
 
-/** Pictures of the coin packs in the Shop: OUT=<folder>, DIRS=a,b, LANGS=en. */
+/** Pictures of the coin packs in the Shop: OUT=<folder>. */
 export default defineConfig({
   ...base,
   testDir: ".",

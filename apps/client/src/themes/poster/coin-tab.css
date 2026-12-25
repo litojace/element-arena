@@ -1,0 +1,243 @@
+/* The Shop's Coins tab (iap/coin-tab.ts; docs/coin-packs.md, "The screen").
+
+   Color (docs/ui-themes.md, "Colour that means something"):
+   - the coins a pack gives read in gold, as every coin amount does, and its
+     one button, the store's own price, is the kit's gold primary;
+   - the bonus is a small cream line: read, not shouted;
+   - the tiles share one calm ink, so the pictures carry the color. */
+
+/* No fighter to dress here: the panel takes the stage's column too, and the
+   stage keeps only its corner of the masthead (the title, or the way back to
+   an item). The tabs stand where they stand on every other tab. */
+:root[data-ui="poster"] .fit-room.is-coins {
+  --coin-corner: calc(var(--stage-w) + var(--sp-3));
+}
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .fit-room.is-coins {
+    --coin-corner: calc(var(--stage-w) + var(--sp-2));
+  }
+}
+:root[data-ui="poster"] .fit-room.is-coins > .ui-split-main {
+  /* From the end: over the Plaza a column of places stands before them. */
+  grid-row: 1;
+  grid-column: -3 / -1;
+}
+:root[data-ui="poster"] .fit-room.is-coins .fit-head {
+  /* On a desktop the stage is what the main column's set width leaves. */
+  padding-left: max(var(--coin-corner), 100% - var(--split-main));
+}
+:root[data-ui="poster"] .fit-room.is-coins > .ui-split-stage {
+  z-index: 1;
+  grid-row: 1;
+  grid-column: -3;
+  align-self: start;
+  width: var(--stage-w);
+  height: var(--head-h);
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+:root[data-ui="poster"] .fit-room.is-coins > .ui-split-stage::before,
+:root[data-ui="poster"] .fit-room.is-coins > .ui-split-stage::after {
+  content: none;
+}
+:root[data-ui="poster"] .coin-tab-corner {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding-left: 12px;
+}
+:root[data-ui="poster"] .coin-tab-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-h3);
+  font-weight: 400;
+  line-height: 1.25;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--paper);
+}
+
+/* ── the tab: a coin in the coins' own gold, and its word ──
+   Six tabs are more than some rows hold (Spanish, Vietnamese and Japanese on
+   a small phone). No letter is squeezed for it: where the row is too short
+   this tab alone gives way, its word wraps out of sight and the coin stays,
+   in the middle of its tab. The corner writes the name once it is open. */
+:root[data-ui="poster"]
+  .fit-head.has-coins
+  .ui-tabs
+  > button[data-ui-section="coins"] {
+  flex: 0 1 auto;
+  justify-content: center;
+  min-width: 44px;
+}
+:root[data-ui="poster"] .fit-head .ui-tab-lead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 5px;
+  min-width: 0;
+  /* One line's height: what wraps is out of sight. */
+  height: 1.5em;
+  line-height: 1.5;
+  overflow: hidden;
+}
+:root[data-ui="poster"] .fit-head .fit-tab-coin {
+  flex: none;
+  width: 1.4em;
+  height: 1.5em;
+}
+/* The six tabs stand a little closer than five did, where rows are short. */
+@media (max-height: 500px) {
+  :root[data-ui="poster"]
+    .fit-room
+    .fit-head.has-coins
+    .ui-tabs
+    > button[role="tab"] {
+    padding-inline: 4px;
+  }
+}
+@media (max-width: 1100px) and (min-height: 501px) {
+  :root[data-ui="poster"]
+    .fit-room
+    .fit-head.has-coins
+    .ui-tabs
+    > button[role="tab"] {
+    padding-inline: 4px;
+    font-size: calc(14px * var(--text-scale, 1));
+  }
+}
+@media (max-width: 1100px) and (min-height: 501px) {
+  :root[data-ui="poster"] .fit-room .fit-head.has-coins .ui-tabs {
+    gap: 0;
+  }
+}
+@media (max-height: 500px), (max-width: 1100px) {
+  :root[data-ui="poster"]:lang(ja) .fit-room .fit-head.has-coins .ui-tabs {
+    gap: 0;
+  }
+  :root[data-ui="poster"]:lang(ja)
+    .fit-room
+    .fit-head.has-coins
+    .ui-tabs
+    > button[role="tab"] {
+    /* No extra air between kana; the words keep their gap. */
+    letter-spacing: 0;
+    padding-inline: 3px;
+  }
+}
+
+/* The chosen tab leans: its coin and word keep clear of both edges. */
+@media (max-height: 500px), (max-width: 1100px) {
+  :root[data-ui="poster"]
+    .fit-room
+    .fit-head.has-coins
+    .ui-tabs
+    > button[role="tab"][data-ui-section="coins"] {
+    padding-inline: 7px;
+  }
+}
+
+/* ── the packs: five in one row, the page's middle ── */
+:root[data-ui="poster"] .fit-room.is-coins .fit-body {
+  display: flex;
+  flex-direction: column;
+}
+:root[data-ui="poster"] .coin-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  /* The middle of what is there; from the top once there is too little. */
+  margin-block: auto;
+}
+:root[data-ui="poster"] .coin-tab-line {
+  margin: 0;
+  text-align: center;
+  color: var(--paper);
+}
+:root[data-ui="poster"] .coin-packs {
+  --packs-gap: 8px;
+  display: flex;
+  /* A store without a price for one: the rest keep their size, centered. */
+  justify-content: center;
+  gap: var(--packs-gap);
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+:root[data-ui="poster"] .coin-pack {
+  /* Its button's type is sized by the tile (below). */
+  container-type: inline-size;
+  flex: 0 0 calc((100% - 4 * var(--packs-gap)) / 5);
+  display: grid;
+  grid-template-rows: 1fr auto auto auto;
+  justify-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 5px 5px;
+  background: linear-gradient(var(--ink-3), var(--ink-2));
+}
+:root[data-ui="poster"] .coin-pack-art {
+  display: block;
+  align-self: end;
+  width: min(100%, 210px);
+  aspect-ratio: 6 / 5;
+}
+:root[data-ui="poster"] .coin-pack-art > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+:root[data-ui="poster"] .coin-pack-amount {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-display);
+  font-size: clamp(20px, 15cqi, 34px);
+  font-weight: 400;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold);
+}
+:root[data-ui="poster"] .coin-pack-coin {
+  flex: none;
+  width: 0.9em;
+  height: 0.9em;
+}
+/* One line in every tile, the first's empty: the buttons stand level. */
+:root[data-ui="poster"] .coin-pack-bonus {
+  min-height: 1.4em;
+  font-size: clamp(11px, 8cqi, 15px);
+  line-height: 1.4;
+  white-space: nowrap;
+  color: var(--paper);
+}
+:root[data-ui="poster"] .coin-pack .ui-btn {
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 4px;
+  padding-inline: 0;
+  /* The store's price as it writes it ("Rp", never "RP"), on one line: a
+     long one is set smaller, so 1.1em of gold stays on each side of it. */
+  font-size: min(16px, 100cqi / (2.3 + 0.56 * var(--price-length)));
+  white-space: nowrap;
+  text-transform: none;
+}
+@media (min-height: 501px) {
+  :root[data-ui="poster"] .coin-tab {
+    gap: 22px;
+  }
+  :root[data-ui="poster"] .coin-tab-line {
+    font-size: var(--fs-lead);
+  }
+  :root[data-ui="poster"] .coin-packs {
+    --packs-gap: 12px;
+  }
+  :root[data-ui="poster"] .coin-pack {
+    padding: 18px 10px 10px;
+    gap: 6px;
+  }
+}

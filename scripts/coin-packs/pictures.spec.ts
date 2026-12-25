@@ -1,9 +1,13 @@
-import { test, expect } from "@playwright/test";
-import { openLobby, settle } from "../../tests/visual/helpers";
+import { expect, test, type Browser } from "@playwright/test";
+import { sellCoins, type CoinSale } from "../../tests/visual/coin-fakes";
 import { founderServer } from "../../tests/visual/founder-fakes";
-import { sellCoins } from "../../tests/visual/coin-fakes";
+import { openLobby, settle } from "../../tests/visual/helpers";
 import { shopServer } from "../../tests/visual/shop-server";
 import { ISLAND, setInsets } from "../../tests/visual/ui-measure";
+
+// Pictures of the Shop's Coins tab for the owner (OUT=<folder>): four
+// screens in three languages, a guest, the way from an item, and each tile
+// close up.
 const OUT = process.env.OUT!;
 const SIZES = [
   [667, 375, 0],
@@ -11,68 +15,89 @@ const SIZES = [
   [852, 393, 1],
   [1440, 900, 0],
 ] as const;
-for (const dir of (process.env.DIRS ?? "a,b").split(","))
-  for (const lang of (process.env.LANGS ?? "en").split(","))
-    for (const [w, h, isl] of SIZES)
-      test(`${dir} ${lang} ${w}`, async ({ browser }) => {
-        const c = await browser.newContext({
-          viewport: { width: w, height: h },
-          deviceScaleFactor: 2,
-          isMobile: h < 500,
-          hasTouch: h < 500,
-        });
-        const page = await c.newPage();
-        await page.addInitScript(
-          ([d, l]) => {
-            (window as any).__packArt = d;
-            localStorage.setItem("ea-locale", l);
-          },
-          [dir, lang],
-        );
-        await sellCoins(page, { guest: !!process.env.GUEST });
-        await founderServer(page);
-        await shopServer(page, {});
-        await openLobby(page);
-        if (isl) await setInsets(page, ISLAND);
-        await page.click('.lobby-rail [data-lobby-action="shop"]');
-        const shelf = page.locator(".coin-shelf");
-        await expect(shelf).toBeVisible();
-        await settle(page);
-        const n = `${dir}-${lang}-${w}x${h}`;
-        await page.screenshot({ path: `${OUT}/${n}-top.png` });
-        await shelf.evaluate((e) => e.scrollIntoView({ block: "start" }));
-        await settle(page);
-        await page.screenshot({ path: `${OUT}/${n}-shelf.png` });
-        await shelf
-          .locator("li")
-          .last()
-          .evaluate((e) => e.scrollIntoView({ block: "end" }));
-        await settle(page);
-        await page.screenshot({ path: `${OUT}/${n}-shelf-end.png` });
-        await c.close();
-      });
-/** Each pack's tile as a phone shows it, 4x, for a look at every small mark. */
-if (process.env.ZOOM)
-  for (const dir of ["a", "b"])
-    test(`zoom ${dir}`, async ({ browser }) => {
-      const c = await browser.newContext({
-        viewport: { width: 667, height: 375 },
-        deviceScaleFactor: 3,
-        isMobile: true,
-        hasTouch: true,
-      });
-      const page = await c.newPage();
-      await page.addInitScript((d) => {
-        (window as any).__packArt = d;
-      }, dir);
-      await sellCoins(page);
-      await founderServer(page);
-      await shopServer(page, {});
-      await openLobby(page);
-      await page.click('.lobby-rail [data-lobby-action="shop"]');
-      const tiles = page.locator(".coin-pack");
-      await expect(tiles).toHaveCount(5);
-      for (let i = 0; i < 5; i++)
-        await tiles.nth(i).screenshot({ path: `${OUT}/zoom-${dir}-${i}.png` });
-      await c.close();
+interface Look {
+  size?: (typeof SIZES)[number];
+  lang?: string;
+  sale?: CoinSale;
+  balance?: number;
+  scale?: number;
+}
+async function openShop(browser: Browser, o: Look) {
+  const [width, height, island] = o.size ?? SIZES[0];
+  const c = await browser.newContext({
+    viewport: { width, height },
+    deviceScaleFactor: o.scale ?? 2,
+    isMobile: height < 500,
+    hasTouch: height < 500,
+  });
+  const page = await c.newPage();
+  await page.addInitScript(
+    (l) => localStorage.setItem("ea-locale", l),
+    o.lang ?? "en",
+  );
+  await sellCoins(page, o.sale);
+  await founderServer(page);
+  await shopServer(page, { balance: o.balance ?? 2340 });
+  await openLobby(page);
+  if (island) await setInsets(page, ISLAND);
+  await page.click('.lobby-rail [data-lobby-action="shop"]');
+  await expect(page.locator(".founder-card")).toBeVisible();
+  return {
+    page,
+    coins: async () => {
+      await page.click('[data-ui-section="coins"]');
+      await settle(page);
+    },
+    shot: (name: string) => page.screenshot({ path: `${OUT}/${name}.png` }),
+    done: () => c.close(),
+  };
+}
+for (const lang of ["en", "vi", "es"])
+  for (const size of SIZES)
+    test(`${lang} ${size[0]}`, async ({ browser }) => {
+      const s = await openShop(browser, { size, lang });
+      if (lang === "vi" && size[0] === 667) {
+        await settle(s.page);
+        await s.shot("today-vi-667x375");
+      }
+      await s.coins();
+      await s.shot(`tab-${lang}-${size[0]}x${size[1]}`);
+      await s.done();
     });
+test("guest", async ({ browser }) => {
+  const s = await openShop(browser, { lang: "vi", sale: { guest: true } });
+  await s.coins();
+  await s.shot("guest-vi-667x375");
+  await s.done();
+});
+test("from an item", async ({ browser }) => {
+  const s = await openShop(browser, {
+    lang: "vi",
+    balance: 100,
+    size: SIZES[1],
+  });
+  await s.page.click('.fit-room [data-ui-section="skins"]');
+  await s.page
+    .locator(".fit-room .ui-panel-body [data-ui-item]:visible")
+    .last()
+    .click();
+  await settle(s.page);
+  await s.shot("item-vi-844x390");
+  await s.page.click("[data-fit-coin-packs]");
+  await settle(s.page);
+  await s.shot("item-coins-vi-844x390");
+  await s.done();
+});
+test("close up", async ({ browser }) => {
+  const s = await openShop(browser, { scale: 4 });
+  await s.coins();
+  for (let i = 0; i < 5; i++)
+    await s.page
+      .locator(".coin-pack")
+      .nth(i)
+      .screenshot({ path: `${OUT}/zoom-${i}.png` });
+  await s.page
+    .locator(".fit-head")
+    .screenshot({ path: `${OUT}/zoom-tabs.png` });
+  await s.done();
+});

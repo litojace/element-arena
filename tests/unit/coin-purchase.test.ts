@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   COIN_PACKS,
   COIN_PACKS_API,
+  SANDBOX_LIMIT_MESSAGE,
   type CoinCredit,
 } from "../../packages/shared/src/coin-packs";
 import { FOUNDER_PACK } from "../../packages/shared/src/founder-pack";
@@ -91,7 +92,12 @@ describe("the packs shown", () => {
   it("never one without a price, or one this build doesn't know", async () => {
     phone({ prices: async () => ({ [MIDDLE.productId]: "4,99 €" }) });
     const m = await flow();
-    const later = { productId: "com.litojace.elementarena.coins.9", coins: 9 };
+    const later = {
+      productId: "com.litojace.elementarena.coins.9",
+      coins: 9,
+      base: 9,
+      bonus: 0,
+    };
     await m.loadCoinPacks(server(undefined, { packs: [...COIN_PACKS, later] }));
     expect(m.coinOffers()).toEqual([{ ...MIDDLE, price: "4,99 €" }]);
   });
@@ -155,6 +161,17 @@ describe("buying one", () => {
       expect(d.landed).not.toHaveBeenCalled();
       expect(m.coinPacksState().note).toContain("safe");
     }
+  });
+  it("a tester past the sandbox's day limit hears when it lands", async () => {
+    const store = phone();
+    const m = await flow();
+    const d = server(() => {
+      throw Object.assign(new Error(SANDBOX_LIMIT_MESSAGE), { status: 429 });
+    });
+    await m.loadCoinPacks(d);
+    await m.buyCoins(d, SMALL.productId);
+    expect(m.coinPacksState().note).toBe(SANDBOX_LIMIT_MESSAGE);
+    expect(store.finish).not.toHaveBeenCalled();
   });
   it("another account's coins, and refunded ones: finished, never celebrated", async () => {
     for (const outcome of ["other", "refunded"] as const) {

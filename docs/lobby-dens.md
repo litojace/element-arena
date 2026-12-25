@@ -44,9 +44,9 @@ private match room (`party.room`, the `party-room` event).
 | `roof`   | Rooftop     | 2,500 coins | stars, a shooting star, windows, a neon bolt, a plane, a beacon        |
 | `space`  | Space Deck  | 3,500 coins | star streams, a planet's moon, a comet, a hovering robot, a hologram   |
 
-Prices sit beside the Shop's skins (Rare 1,500, Epic 3,500 coins:
-`docs/economy-review.md`), so the dearest den costs an Epic. They are coins
-earned in the game, not real money.
+Prices sit beside the Shop's skins (Rare 1,700, Epic 4,000 coins since 2.0:
+[coin-packs.md](coin-packs.md)), so the dearest den costs a little less than an
+Epic. The dens' own prices didn't change in 2.0.
 
 **The Snow Cabin was 1,500 coins until 22 Dec 2026**, when the owner made it
 free at level 15, like the Beach Hut. Apps built before that (iPhone 1.0 and
