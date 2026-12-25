@@ -959,7 +959,7 @@ const lines: Lines<typeof shop> = {
   "shop.reward.season-aurora-aura.text":
     "꼬마 별 둘이 썰매를 타고 소나무 사이 눈길을 빙글빙글 돌아요",
   "shop.reward.season-ember-aura.text":
-    "축제의 종이 용이 꿈틀꿈틀 주위를 돌며 춤춰요",
+    "축제의 종이 용이 주위에 몸을 말고 쿨쿨 자요. 속은 따끈따끈해요",
   "shop.reward.season-tide-aura.text":
     "오래된 바다 지도 위에 서면 꼬마 돛단배가 주위를 항해해요",
   "shop.reward.season-astral-aura.text":

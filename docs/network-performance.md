@@ -1959,6 +1959,29 @@ an ordinary frame and in one forced to 1.3 s; each fails with its rule
 taken out). The lamp post test there also leaves out a walk
 with a frame over a second now, as the first test always did.
 
+#### A late packet that came alone (25 Dec 2026)
+
+The server plays each stick at its stamp plus a lead, which it learns while
+you stand from the last two seconds' arrivals. A stop that came 0.8 s late
+with nothing else in those two seconds was the only word on the link, so the
+lead became 0.8 s. On the next walk a stick on time was held only 0.4 s
+(`holdMs`) and one that came late the whole lead, so the server walked you a
+different time than your screen did and drew you after it as you stopped.
+
+- The first input that comes as you stand now brings the lead down again.
+- `holdMs` is 1 s, as far as a rewind reaches: a walk that set out on a long
+  lead keeps it to its stop.
+
+Modelled (the real server, step clock and prediction; a quarter of your
+packets 0.3 to 0.9 s late): 58 of 400 walks ended more than 4 px off, up to
+113 px, and now none, with nothing to correct. With no late packets, before
+and after, none. `tests/unit/plaza-step-grid.test.ts`, "after a stop that came
+alone", fails without either change.
+
+Apps 1.0 (`1957671`) and 1.1 (`cfb6c90`) gain from it as they are: only the
+server changes, no message does, and their prediction and step clock
+(`plaza-predict.ts`, `plaza-step-clock.ts`) are the files measured here.
+
 ### 28. A stage's rig is painted once (15 Dec 2026)
 
 The owner, 15 Dec: Mythic skins (Goldmend and the Void Knights, Stage III
@@ -2820,6 +2843,32 @@ more, their steps on time (median `sendGapP95` 38 ms). The one slow match
 (25.6 fps) had 88 ms. Not checked: a real slow phone, and Safari, whose
 timers may wait differently.
 
+## A refused decode is not a missing picture (24 Dec 2026)
+
+`img.decode()` readies a painted picture before it shows. Chromium before
+version 150 (May 2026) refuses it, with "EncodingError: The source image
+cannot be decoded", once a page is decoding more than it may hold: 128 MB on
+Android, 256 MB on a desktop with 4 GB of memory or more
+(`cc/tiles/image_decode_cache_utils.cc`; Chromium's change cb0c0d8 stopped
+it). The picture has loaded and still draws. So the client asks through
+`pictureReady` (`art/picture-ready.ts`), which fails only for a picture that
+can't be shown, and `tests/unit/picture-ready.test.ts` fails on a bare
+`decode()`.
+
+Measured in Chromium 141:
+
+- **Which pictures:** with the limit full, 200 of 200 PNGs were refused and
+  drew right all the same; 0 of 400 SVG drawings were. Files that decode only
+  SVG (pets, rigs, stage pictures) keep their own `decode()`.
+- **In play:** the Lobby and chapter 1's opening ask for 392 decodes, about
+  100 MB in all but not at once: none refused.
+- **With the limit kept full:** 320 were refused. The comic's panels lost
+  every backdrop, and the Lobby fell back to its ink den.
+
+It matters most for the story's comics, which decode all their pictures as
+they open, up to 145 MB for one still to come. Not checked: a real Android
+phone, and Safari.
+
 ## A part kept its whole sheet (24 Dec 2026)
 
 A pet's parts are cut out of one sheet a view (`pets/pet-paint.ts`), about
@@ -2916,12 +2965,12 @@ four pieces round it. The strips that show keep their full rate. Taking turns,
 five times each, by day: 383 → 277 a frame at High, 164 → 106 at Low; at night
 384 → 270 and 161 → 104. The page's own drawing takes a little longer for the
 asking: 3.3 → 4.1 ms at High, 1.6 → 1.9 ms at Low
-(`docs/perf/heat/under-the-shop.txt`). With the Shop closed it costs nothing, and the Shop opens as
-fast as before. Past the panel the pixels are the same
-to the bit, compared at 70 spots at both levels, by day and at night (but for
-the Dash Track's running clock, which moves on between any two drawings). While
-the panel opens or closes the Plaza is drawn whole, and what a smaller panel
-or a turned phone uncovers is drawn before the browser paints
+(`docs/perf/heat/under-the-shop.txt`). With the Shop closed no cost could be
+measured, and it opens as fast as before. Past the panel the pixels are the
+same to the bit, compared at 70 spots at both levels, by day and at night (but
+for the Dash Track's running clock, which moves on between any two drawings).
+While the panel opens or closes the Plaza is drawn whole, and what a smaller
+panel or a turned phone uncovers is drawn before the browser paints
 (`tests/visual/plaza-under-panel.spec.ts`).
 
 Tried first, and worse: one clip round the panel cost the GPU more than no clip
