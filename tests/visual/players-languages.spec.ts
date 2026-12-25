@@ -5,6 +5,7 @@ import { settled, spills } from "./ui-checks";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 import { KAI_FRIEND, myHistory } from "./history-fixture";
 import { expectMarksWhole } from "./marks-cut";
+import { roadProblems } from "./mastery-players";
 
 // The player card, Friends, Ranks and match history in every language
 // (apps/client/src/i18n/areas/players/, docs/localization.md): what
@@ -213,17 +214,25 @@ for (const lang of LANGS)
             "a match's board",
             `players-${at}-history-board`,
           );
-          await page.locator('[data-ui-profile-tab="mastery"]').click();
-          await expect(page.locator(`${card} .pf-mastery`)).toBeVisible();
-          await fits(
-            page,
-            info,
-            card,
-            size,
-            "mastery",
-            `players-${at}-mastery`,
-          );
         }
+        // Mastery at every size, with a road open: Wombolder's, the title
+        // that runs longest.
+        await page.locator('[data-ui-profile-tab="mastery"]').click();
+        await expect(page.locator(`${card} .ms-tile`)).toHaveCount(18);
+        await fits(page, info, card, size, "mastery", `players-${at}-mastery`);
+        await page
+          .locator(`${card} .ms-tile[data-mastery-fighter="wombolder"]`)
+          .click();
+        await expect(page.locator(`${card} .ms-road`)).toBeVisible();
+        await fits(
+          page,
+          info,
+          card,
+          size,
+          "a mastery road",
+          `players-${at}-mastery-road`,
+        );
+        expect(await roadProblems(page.locator(card))).toEqual([]);
         await close(page, card);
 
         // Friends: the list, a friend's options, Requests.

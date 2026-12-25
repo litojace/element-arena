@@ -18,7 +18,9 @@ import {
   checkName,
   NAME_CHANGE_DAYS,
 } from "../../../../packages/shared/src/accounts";
+import type { CharacterId } from "../../../../packages/shared/src/index";
 import { t } from "../i18n";
+import { showRoad } from "./mastery/mastery-tab";
 import "./profile.css";
 import "./match-history.css";
 
@@ -36,6 +38,8 @@ export interface ProfileHooks {
   photo(file: File): Promise<void>;
   /** Wear a library avatar; resolves once data() shows it. */
   avatar(id: string): Promise<void>;
+  /** The player tapped this title: its NEW mark goes. */
+  looked?(titleId: string): void;
   /** Wear a title ("" for none); resolves once data() shows it. */
   equip(titleId: string): Promise<void>;
   /** Change your name; resolves with the name the server kept. */
@@ -53,6 +57,8 @@ export interface ProfileHooks {
   history?(q: HistoryQuery): Promise<MatchHistory>;
   /** Play a bot of that level again (an opened bot match's button). */
   playBot?(level: "easy" | "normal" | "hard"): void;
+  /** Open a fighter's page, where there is one to open. */
+  fighterPage?(id: CharacterId): void;
   /** Whether a player's card can be opened (a friend), and opening it. */
   isFriend?(id: string): boolean;
   friendCard?(id: string, name: string): void;
@@ -87,11 +93,18 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
           }),
       )
     : null;
+  /** The titles new at any moment since the card opened (NewMarks.led). */
+  const led = new Set<string>();
+  const withLed = (d: ProfileData) => {
+    for (const id of d.fresh ?? []) led.add(id);
+    return { ...d, led };
+  };
   const data = () => ({
-    ...hooks.data(),
+    ...withLed(hooks.data()),
     history: history?.state,
     canOpen: hooks.friendCard ? hooks.isFriend : undefined,
     replay: !!hooks.playBot,
+    fighterPages: !!hooks.fighterPage,
   });
   function render() {
     if (closed) return;
@@ -135,6 +148,7 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
   }
   async function equip(id: string) {
     if (view.equipping !== null) return;
+    if (id) hooks.looked?.(id);
     view.equipping = id;
     view.status = "";
     render();
@@ -284,6 +298,14 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
         .querySelector<HTMLElement>("[data-profile-main]")
         ?.scrollTo({ top: 0 });
       focusOn(`[data-ui-profile-tab="${view.tab}"]`);
+    } else if (d.masteryFighter) {
+      const id = d.masteryFighter as CharacterId;
+      view.masteryOpen = view.masteryOpen === id ? null : id;
+      render();
+      showRoad(root());
+    } else if (d.masteryPage) {
+      panel.close();
+      hooks.fighterPage?.(d.masteryPage as CharacterId);
     } else if (d.profileAvatarStyle) {
       view.avatarStyle = d.profileAvatarStyle as ProfileView["avatarStyle"];
       render();
