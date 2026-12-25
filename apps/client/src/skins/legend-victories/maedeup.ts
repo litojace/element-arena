@@ -61,10 +61,10 @@ const LOOPS: { far: Pt; wide: number; silk: Silk; at: number }[] = [
 /** The tassels, where they hang off the loops: each with its length, and when
  *  it drops. */
 const TASSELS = [
-  { x: -55, y: -24, long: 24, silk: WHITE, at: 0.88 },
-  { x: 55, y: -24, long: 24, silk: WHITE, at: 0.93 },
-  { x: -84, y: -55, long: 25, silk: BLUE, at: 0.98 },
-  { x: 84, y: -55, long: 25, silk: BLUE, at: 1.03 },
+  { x: -55, y: -27, long: 25, silk: WHITE, at: 0.88 },
+  { x: 55, y: -27, long: 25, silk: WHITE, at: 0.93 },
+  { x: -84, y: -60, long: 27, silk: BLUE, at: 0.98 },
+  { x: 84, y: -60, long: 27, silk: BLUE, at: 1.03 },
 ];
 
 /** A silk cord along `path`: ink, silk, light along its top, and its twist. */
