@@ -97,6 +97,23 @@ describe("Tidefin's weapon on its back", () => {
     expect(held("stars-stripes")).toBe(false);
   });
 
+  // The shafts ran to a point below: a trident's cord hung beside its own, and
+  // a pinwheel's stick missed the hub.
+  it.each(
+    Object.keys(SKIN_ART).filter(
+      (skin) => skin.startsWith("tidefin-") && SKIN_ART[skin].onPole,
+    ),
+  )("has its head on its pole: %s", (skin) => {
+    for (const dir of VIEWS) {
+      const line = wornWeapon("tidefin", dir, "pole")!;
+      const own = drawn(dir, skin.replace("tidefin-", ""))("backpiece");
+      const [, x, y] = /<path d="M[-\d.]+ [-\d.]+L([-\d.]+) ([-\d.]+)"/.exec(
+        own,
+      )!;
+      expect([Number(x), Number(y)], dir).toEqual([...line.tip]);
+    }
+  });
+
   it("lies the same way round facing left and right", () => {
     for (const on of ["worn", "pole"] as const) {
       const left = wornWeapon("tidefin", "left", on)!,

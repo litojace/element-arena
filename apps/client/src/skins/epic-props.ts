@@ -107,15 +107,16 @@ const HERO: Details = {
   // cord.
   tidefin(k) {
     const gold = "#e8b84a";
-    const prongs = (x: number, y: number, a: number) => `<g transform="rotate(${a} ${x} ${y})">` +
+    // Its middle prong's barbs sit on the prong; today's are `off` it.
+    const prongs = (off: number) => (x: number, y: number, a: number) => `<g transform="rotate(${a} ${x} ${y})">` +
       k.line(`M${x} ${y + 8}V${y + 14}`, "#2c6fb0", 3.4) + k.line(`M${x - 1.6} ${y + 9}l3.2 1.4M${x - 1.6} ${y + 11.6}l3.2 1.4`, "#9fd8ff", 0.6) +
       k.path(`M${x - 10} ${y - 2}Q${x} ${y + 7} ${x + 10} ${y - 2}L${x + 10} ${y - 15}L${x + 12} ${y - 12}L${x + 7} ${y - 6}Q${x} ${y} ${x - 7} ${y - 6}L${x - 12} ${y - 12}L${x - 10} ${y - 15}Z`, "#e8b84a", k.ink, 0.9) +
-      k.path(`M${x - 2.2} ${y + 1}L${x} ${y - 20}L${x + 2.2} ${y + 1}Z`, "#e8b84a", k.ink, 0.9) + k.path(`M${x - 2} ${y - 13}l-2.4 2.4l2.2 -0.2Z M${x + 2} ${y - 13}l2.4 2.4l-2.2 -0.2Z`, "#c8902a", k.ink, 0.5) +
+      k.path(`M${x - 2.2} ${y + 1}L${x} ${y - 20}L${x + 2.2} ${y + 1}Z`, "#e8b84a", k.ink, 0.9) + k.path(`M${x - off} ${y - 13}l-2.4 2.4l2.2 -0.2Z M${x + off} ${y - 13}l2.4 2.4l-2.2 -0.2Z`, "#c8902a", k.ink, 0.5) +
       k.rect(x - 7, y + 2.4, 14, 3, 1.2, "#c8902a", k.ink, 0.7) + k.circle(x, y + 3.9, 1.7, "#f4f0ff", k.ink, 0.5) +
       k.lume("pulse", k.circle(x - 10, y - 15, 1.6, "#bff6ff", "none", 0) + k.circle(x, y - 20, 1.8, "#bff6ff", "none", 0) + k.circle(x + 10, y - 15, 1.6, "#bff6ff", "none", 0), 3, "#7ff0ff") + `</g>`;
     const shaft = (d: string) => k.line(d, k.ink, 4) + k.line(d, gold, 2.4);
     // (`poleOnBack` turns its head from straight down.)
-    if (!poleOnBack(k, "trident", (x, y, turn) => prongs(x, y, turn + 180), shaft)) slung(k, gold, 2.4, prongs);
+    if (!poleOnBack(k, "trident", (x, y, turn) => prongs(0.6)(x, y, turn + 180), shaft)) slung(k, gold, 2.4, prongs(2));
   },
   // Prism Fist: a cluster of great prism crystals rising off its back.
   auralynx(k) {

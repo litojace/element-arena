@@ -212,7 +212,7 @@ export function poleOnBack(
   const turn = (Math.atan2(y - gy, x - gx) * 180) / Math.PI - 90;
   k.put(
     BACK_WEAPON_LAYER,
-    stick(`M${2 * gx - x} ${2 * gy - y}L${x} ${y + 6}`) +
+    stick(`M${2 * gx - x} ${2 * gy - y}L${x} ${y}`) +
       slungProp(name, item(x, y, turn)),
   );
   return true;
