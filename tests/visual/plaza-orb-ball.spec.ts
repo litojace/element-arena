@@ -4,7 +4,7 @@ import { ISLAND, setInsets } from "./ui-measure";
 import { PLAZA_KICK } from "../../packages/shared/src/plaza-ball";
 
 /*
- * Orb Ball on the screen (docs/plaza-net.md): Dash is KICK with the ball at
+ * Orb Ball on the screen (docs/orb-ball.md): Dash is KICK with the ball at
  * your feet, by thumb and by key; the three bots play in football kits; the
  * arrows and the shirt say which side you are on.
  */
