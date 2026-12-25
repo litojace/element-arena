@@ -14,7 +14,7 @@ LEAD's word comes once chapter 2 is on main (24 Dec); merges go through the two 
 
 ## Still to do
 
-1. When chapter 2's PR is on main (LEAD, 25 Dec), take its head in one merge with the newest main. Its number is `481458f10` (`claude/story-chapter-2`), unless CI makes it change. A dry run (25 Dec) clashes in two files only: `backdrops/shallows.ts` (keep `nearNight`, with `NIGHT_NEAR = nearNight(-1170, 1.25)`) and `tests/visual/durations.json`. Then pack the sticker sheet and repaint the trail. New in it and worth a look on my pages: shadows under each foot (`cast/foot-shades.ts`) and Tidelotl's own shadow, in the comics Tidelotl is in (boat, opening).
+1. When chapter 2's PR is on main (LEAD, 25 Dec), take its head in one merge with the newest main. Its number is `481458f10` (`claude/story-chapter-2`), unless CI makes it change. A dry run (25 Dec) clashes in two files only: `backdrops/shallows.ts` (keep `nearNight`, with `NIGHT_NEAR = nearNight(-1170, 1.25)`; the kit already joined it so on its trial, `87954c89d`: copy that file) and `tests/visual/durations.json`. Then pack the sticker sheet and repaint the trail. New in it and worth a look on my pages: shadows under each foot (`cast/foot-shades.ts`) and Tidelotl's own shadow, in the comics Tidelotl is in (boat, opening).
 2. Newest main in; types, units, the story specs the merge touches, the performance specs alone on one worker, `raidall.sh` against that main.
 3. `node scripts/merge-lane.mjs`, the blanks in `pr-chapter-3.md`, the last commit without `[skip ci]`, a note on #320, and a slot from LEAD.
 
