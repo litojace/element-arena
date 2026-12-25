@@ -521,6 +521,7 @@ const pyrandaIn = (b: Build): Redesign => ({
           root: fur.coat,
           pad: t.belly,
           sleeve: ctx.sleeve,
+          sleeveless: ctx.sleeveless,
           shoulder: { front: [116, 126], side: [105, 126] },
         }),
       );

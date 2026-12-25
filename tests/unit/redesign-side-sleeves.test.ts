@@ -170,6 +170,23 @@ describe("Glacelle's fins out of a garment", () => {
   );
 });
 
+it("Pyranda's raised arm is whole over a jacket, with its seam round it", () => {
+  useRedesign("pyranda", POLISHED.pyranda!);
+  const raised = (skin: string | null) =>
+    creatureLayers(
+      "pyranda",
+      "left",
+      "normal",
+      skin ? { skin } : null,
+      false,
+      "raised",
+    ).layers.armR;
+  const seam = /stroke-width="1\.1"/;
+  expect(raised(null)).not.toMatch(seam);
+  expect(raised("pyranda-wayfarer")).toMatch(seam);
+  useRedesign("pyranda", null);
+});
+
 describe.each([
   ["terradon-neon-campus", "a basketball jersey"],
   ["coilemur-alma-mexicana", "a wrestler's suit"],

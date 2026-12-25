@@ -90,7 +90,7 @@ export function putStaffLamp(k: Kit, lamp: (x: number, y: number) => string) {
  * how wide. It lies over the arm, and under it from behind.
  */
 export function towerSpot(k: Kit): PropSpot & { w: number } {
-  const held = inPawOr(k, [k.side ? 2 : 12, -14], null);
+  const held = inPawOr(k, [k.side ? 2 : 4, -12], null);
   if (held) return { ...held, w: 13 };
   if (k.side) return { part: "body", x: k.C + k.side * 4, y: k.B - 10, w: 7 };
   return { part: "body", x: k.C + (k.back ? -44 : 44), y: k.B - 14, w: 13 };
