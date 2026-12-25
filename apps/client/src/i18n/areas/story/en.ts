@@ -60,7 +60,7 @@ export const story = {
   "story.rule.meteor-mayhem": "Stars are falling. Dodge the marked circles!",
   "story.rule.ultimate-overload": "Ultimates charge four times faster.",
 
-  // A story stage's results (story/story-results.ts) and its star goals (story/story-goal-words.ts).
+  // A story stage's results (results/end/story-end.ts) and its star goals (story/story-goal-words.ts).
   "story.result.kicker": "Story · Chapter {chapter} · {stage}",
   "story.stage.main": "Stage {n}",
   "story.stage.side": "Side stage {n}",

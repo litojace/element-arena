@@ -20,11 +20,8 @@ import {
   stormSegmentDistance,
   type RaidAttack,
 } from "../../packages/shared/src/raid";
-import {
-  raidCue,
-  featureLabel,
-  raidContributions,
-} from "../../apps/client/src/raid-presentation";
+import { raidCue, featureLabel } from "../../apps/client/src/raid-presentation";
+import { raidTable } from "../../apps/client/src/results/end/raid-table";
 import { stormTwinHealth } from "../../apps/client/src/storm-twins-controls";
 import {
   drawConductorRing,
@@ -510,7 +507,7 @@ describe("Storm Twins attacks and presentation", () => {
     expect(html).toContain("Fizz health");
     expect(html).toContain("Crackle health");
     expect(featureLabel("storm-twins")).toBe("Pairs");
-    expect(raidContributions(a.snapshot())).toContain("Polarity pairs");
+    expect(raidTable(a.snapshot(), "p0").head[2].title).toBe("Polarity pairs");
     down(a, 0);
     expect(raidCue(a.snapshot(), "p0")).toContain("revives in");
     expect(stormTwinHealth(a.snapshot())).toContain("REVIVES IN");

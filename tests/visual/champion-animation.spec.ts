@@ -203,7 +203,7 @@ for (const canvas of [false, true])
             // those whose own wings aren't a back layer (BACK_PIECE_LAYER), or
             // who wear their weapon or carry a skin's things there (2.0's), a
             // back piece layer, and 2.0's Terradon one for the stone on its shoulder.
-            expect(r.parts).toHaveLength(
+            expect(r.points).toHaveLength(
               13 +
                 +ANIMATED_CRESTS.has(r.id) +
                 +(BACK_PIECE_LAYER.has(r.id) || stillBack.has(r.id)) +

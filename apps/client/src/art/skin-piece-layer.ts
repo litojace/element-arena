@@ -2,6 +2,7 @@ import type { CharacterId } from "@arena/shared";
 import type { Facing } from "../animation/controller";
 import type { CreaturePart } from "../creature-design";
 import { SPINNING_WINGS } from "../creature-profile";
+import { isOnTheWing } from "../skins/carry-strap";
 import { hasDrape } from "../skins/drape";
 import { UNDER } from "../skins/rare-fashion";
 import { carriedLayer } from "./creature-part-order";
@@ -41,6 +42,7 @@ export function skinPieceLayer(
   // crest itself (a flame a design redraws) is marked data-crest.
   if (own === "flame" && ANIMATED_CRESTS.has(id) && !svg.includes("data-crest"))
     return "hat";
-  if (own === "wings" && BACK_PIECE_LAYER.has(id)) return "backpiece";
+  if (own === "wings" && BACK_PIECE_LAYER.has(id))
+    return isOnTheWing(svg) ? own : "backpiece";
   return own;
 }

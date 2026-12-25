@@ -1,3 +1,4 @@
+import { smiling } from "../../art/mouths";
 import { backMark } from "../back-mark";
 import { mark } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
@@ -108,10 +109,14 @@ const hood = (k: Kit, t: Tones, dir: RedesignView, skin: string | null) => {
     (back
       ? backMark("moon", moonPatch(t), skin)
       : opening(k, t, side ? [78, 94, 21, 23] : [100, 94, 29, 23]) +
-        line(
-          side ? "M66 108Q69 111 73.4 109" : "M95 108.6Q100 112.6 105 108.6",
+        smiling(
+          line(
+            side ? "M66 108Q69 111 73.4 109" : "M95 108.6Q100 112.6 105 108.6",
+            t.p.glow,
+            2.2,
+          ),
+          [side ? 69.6 : 100, 109, 6.4],
           t.p.glow,
-          2.2,
         ) +
         star(side ? 114 : 125, side ? 62 : 60, 5.4, t.thread))
   );
@@ -188,6 +193,11 @@ const patch = (t: Tones, x: number) =>
     1.3,
     0.8,
   );
+/** Where a sleeve starts and ends: under the mantle, or over a garment under the hood. */
+const SHOULDER = {
+  mantle: ["M118 119Q138 124 146 138", ""],
+  hood: ["M112 112Q138 120 146 138", "Q111 125 108 112"],
+} as const;
 /** A wide sleeve with a small pale hand in it. */
 const sleeve = (
   k: Kit,
@@ -195,10 +205,10 @@ const sleeve = (
   name: string,
   at: (d: string) => string,
   handX: number,
-  shoulder = "",
+  [from, to]: readonly [string, string] = SHOULDER.mantle,
 ) => {
   const edge = at(
-    `M118 119Q138 124 146 138Q150 146 150 152Q142 158 129 154Q127 143 115 134${shoulder}`,
+    `${from}Q150 146 150 152Q142 158 129 154Q127 143 115 134${to}`,
   );
   return (
     dot(handX, 156, 7, 6.6, t.p.dark) +
@@ -296,11 +306,15 @@ export const duskveilPolished: Redesign = {
       t = tonesOf(palette),
       side = dir === "left",
       back = dir === "up";
+    const under = ctx.sleeveless ? SHOULDER.hood : SHOULDER.mantle;
     const arms = {
-      armL: side ? "" : sleeve(k, t, "sleeveL", sided(-1), 60),
+      armL: side ? "" : sleeve(k, t, "sleeveL", sided(-1), 60, under),
       armR: side
-        ? sleeve(k, t, "sleeveN", nearSleeve, 82, nearShoulder(119))
-        : sleeve(k, t, "sleeveR", sided(1), 140),
+        ? sleeve(k, t, "sleeveN", nearSleeve, 82, [
+            SHOULDER.mantle[0],
+            nearShoulder(119),
+          ])
+        : sleeve(k, t, "sleeveR", sided(1), 140, under),
     };
     return {
       layers: {

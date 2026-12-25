@@ -1,3 +1,4 @@
+import { smiling } from "../../art/mouths";
 import { backMark } from "../back-mark";
 import { mark } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
@@ -113,15 +114,19 @@ const face = (t: Tones, x: number, tip = x) =>
     `M${tip - 3.6} 101.6Q${tip} 99.4 ${tip + 3.6} 101.6Q${tip + 2.4} 104.8 ${tip} 105Q${tip - 2.4} 104.8 ${tip - 3.6} 101.6Z`,
     "#ff7fae",
   ) +
-  path(
-    `M${x - 2.6} 109H${x + 2.6}V112Q${x} 114 ${x - 2.6} 112Z`,
-    "#ffffff",
-    ' stroke-width="1"',
-  ) +
-  line(
-    `M${x - 5.4} 107.4Q${x - 2.6} 110.6 ${x} 107.6Q${x + 2.6} 110.6 ${x + 5.4} 107.4`,
+  smiling(
+    path(
+      `M${x - 2.6} 109H${x + 2.6}V112Q${x} 114 ${x - 2.6} 112Z`,
+      "#ffffff",
+      ' stroke-width="1"',
+    ) +
+      line(
+        `M${x - 5.4} 107.4Q${x - 2.6} 110.6 ${x} 107.6Q${x + 2.6} 110.6 ${x + 5.4} 107.4`,
+        t.p.dark,
+        1.9,
+      ),
+    [x, 109, 6],
     t.p.dark,
-    1.9,
   );
 const head = (k: Kit, t: Tones, dir: RedesignView) => {
   if (dir === "up") return headOf(k, t.fur, "front", napeTicks(t.fur.deep));
@@ -277,6 +282,7 @@ export const astrabunPolished: Redesign = {
     skin,
     arms,
     sleeve,
+    sleeveless,
     nearEarInFront,
   }) {
     const k = definitions(prefix),
@@ -292,6 +298,7 @@ export const astrabunPolished: Redesign = {
       layers: {
         ...bodyOf(k, dir, {
           sleeve,
+          sleeveless,
           rest: ARM_POSES.astrabun,
           fur: t.fur,
           belly: t.white,
@@ -299,7 +306,7 @@ export const astrabunPolished: Redesign = {
           marks: { up: backMark("constellation", stars(t), skin) },
         }),
         ...(arms === "raised" &&
-          raisedArms(k, dir, { fur: t.fur, pad: t.white, sleeve })),
+          raisedArms(k, dir, { fur: t.fur, pad: t.white, sleeve, sleeveless })),
         tail: cotton(
           k,
           t,

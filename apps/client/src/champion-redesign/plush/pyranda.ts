@@ -1,4 +1,5 @@
 import { CHAMPION_OUTLINE } from "../../art-outline";
+import { smiling } from "../../art/mouths";
 import { markGroup } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
 import { HEAD_MARK } from "../../art/head-mark";
@@ -224,7 +225,11 @@ const nose = (t: Tones, x: number, y: number) =>
     t.p.dark,
   ) + dot(x - 1, y - 1, 1.3, 0.7, "#ffffff", 0.7);
 const mouth = (t: Tones, x: number, y: number) =>
-  line(`M${x - 6} ${y + 1}q2.4 -2.6 4.6 0q2 2.4 4 0q2 -2.4 4 0`, t.p.dark, 2);
+  smiling(
+    line(`M${x - 6} ${y + 1}q2.4 -2.6 4.6 0q2 2.4 4 0q2 -2.4 4 0`, t.p.dark, 2),
+    [x, y + 0.6, 7],
+    t.p.dark,
+  );
 
 const headFront = (k: Kit, t: Tones, b: Build) => {
   const { y, rx, ry } = b.muzzle;
@@ -365,15 +370,29 @@ const HUG = {
     shoulder: [106, 114],
   },
 } as const;
+/**
+ * The same out of a garment that has no sleeves: nothing of the body is there
+ * for the shoulder to melt into, so its lines go on up under the chin.
+ */
+const HUG_SLEEVELESS: Record<keyof typeof HUG, string> = {
+  front:
+    "M112.4 113.4Q132 117 135 138Q134 150 120 153.5Q108 155 106 148.5Q105 142 113 140.5Q117 139 116 132Q115 122 108 113.4",
+  side: "M103 112Q99.4 119.6 94 129Q89 137 80 141Q73 145 77 151Q82 156 93 152Q106 147 110 135Q112.4 124 110 112",
+};
 /** How far from its shoulder an arm is all sock, and where that begins. */
 const DARKENS = { from: 0.54, by: 33 };
 const hugging = (
   k: Kit,
   { fur, sock }: Tones,
   view: keyof typeof HUG,
+  sleeveless: string | null,
   out = 1,
 ) => {
-  const { fill, edge, ends, shoulder } = HUG[view],
+  const { shoulder, ...open } = HUG[view],
+    closed = HUG_SLEEVELESS[view];
+  const { fill, edge, ends } = sleeveless
+      ? { fill: `${closed}Z`, edge: closed, ends: [] }
+      : open,
     on = sided(out);
   return (
     k.form(
@@ -445,7 +464,8 @@ const pyrandaIn = (b: Build): Redesign => ({
             (b.strap ? strap(t, "M76 122Q102 136 130 144") : ""),
         ),
         armR:
-          inPaws(t, 74, 141) + inSleeves({ armR: hugging(k, t, "side") }).armR,
+          inPaws(t, 74, 141) +
+          inSleeves({ armR: hugging(k, t, "side", ctx.sleeveless) }).armR,
         ...earsInProfile(
           k,
           ear(k, t, b, shift(b.ear.far)),
@@ -488,8 +508,8 @@ const pyrandaIn = (b: Build): Redesign => ({
                 (b.strap ? strap(t, "M90 112Q98 133 130 146") : ""),
             ) + inPaws(t, 100, 148),
         ...inSleeves({
-          armL: hugging(k, t, "front", -1),
-          armR: hugging(k, t, "front", 1),
+          armL: hugging(k, t, "front", ctx.sleeveless, -1),
+          armR: hugging(k, t, "front", ctx.sleeveless),
         }),
         earFar: ear(k, t, b, sided(-1), back) + ear(k, t, b, sided(1), back),
         head: back
@@ -506,6 +526,7 @@ const pyrandaIn = (b: Build): Redesign => ({
           root: fur.coat,
           pad: t.belly,
           sleeve: ctx.sleeve,
+          sleeveless: ctx.sleeveless,
           shoulder: { front: [116, 126], side: [105, 126] },
         }),
       );

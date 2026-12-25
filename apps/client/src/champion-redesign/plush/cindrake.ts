@@ -1,3 +1,4 @@
+import { smiling } from "../../art/mouths";
 import { backMark } from "../back-mark";
 import { CHAMPION_LINE_MAX } from "../../art-outline";
 import { mixHex } from "../../champion-markings";
@@ -321,11 +322,15 @@ const tail = (k: Kit, t: Tones, back: boolean) => {
 };
 /** A crooked little smile with one fang. */
 const smirk = (t: Tones, x: number) =>
-  path(
-    `M${x - 4.4} 109.4L${x - 2.8} 114L${x - 0.6} 109.8Z`,
-    "#ffffff",
-    ' stroke-width="1.1"',
-  ) + line(`M${x - 8} 107.6Q${x} 112.8 ${x + 8} 106.4`, t.p.dark, 2.2);
+  smiling(
+    path(
+      `M${x - 4.4} 109.4L${x - 2.8} 114L${x - 0.6} 109.8Z`,
+      "#ffffff",
+      ' stroke-width="1.1"',
+    ) + line(`M${x - 8} 107.6Q${x} 112.8 ${x + 8} 106.4`, t.p.dark, 2.2),
+    [x, 109, 8],
+    t.p.dark,
+  );
 const nostril = (t: Tones, x: number) => dot(x, 102, 1.5, 1.2, t.p.dark, 0.7);
 const head = (k: Kit, t: Tones, dir: RedesignView) => {
   const firelight = lampLight(k, "firelight", t.p.glow, [100, 56, 34], 0.75);
@@ -387,7 +392,17 @@ export const cindrakePolished: Redesign = {
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   groundDrop: 4.2,
-  draw({ dir, eye, prefix, palette, replaced, arms, sleeve, skin }) {
+  draw({
+    dir,
+    eye,
+    prefix,
+    palette,
+    replaced,
+    arms,
+    sleeve,
+    sleeveless,
+    skin,
+  }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       back = dir === "up",
@@ -406,6 +421,7 @@ export const cindrakePolished: Redesign = {
           fur: t.fur,
           belly: t.belly,
           sleeve,
+          sleeveless,
           rest: ARM_POSES.cindrake,
           torso: NECKED,
           marks: {
@@ -425,6 +441,7 @@ export const cindrakePolished: Redesign = {
             fur: t.fur,
             pad: t.belly,
             sleeve,
+            sleeveless,
             worn: back ? "" : bracer(k, t, 0, RAISED_WRIST, 0),
           })),
         tail: tail(k, t, back),
