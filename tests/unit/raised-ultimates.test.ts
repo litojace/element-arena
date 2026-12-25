@@ -16,6 +16,7 @@ import { fxFor } from "../../apps/client/src/fx-engine";
 import { inkOutline } from "../../apps/client/src/ultimate-fx/ink-pool";
 import { pieceAt } from "../../apps/client/src/ultimate-fx/crystal-cage";
 import { keepsDown } from "../../apps/client/src/ultimate-fx/kraken-grasp";
+import { landslideRuns } from "../../apps/client/src/ultimate-fx/landslide";
 import { drawLeafStorm } from "../../apps/client/src/ultimate-fx/leaf-storm";
 import { drawnMemory } from "../../apps/client/src/ultimate-fx/drawn-memory";
 import {
@@ -314,6 +315,37 @@ describe("the raised ultimates draw the true edge", () => {
     widths.length = 0;
     playImpact(scene, ability, 500, 400, 0x7fd36b, false);
     expect(Math.max(...widths)).toBeCloseTo(2 * ability.explosion!, 5);
+  });
+
+  it("wombolder: its furrow comes to a point where it starts and stops", () => {
+    const { scene, outlines } = fakeScene({ held: true }),
+      ability = ultimate("wombolder"),
+      start = 500,
+      /** How tall a shape stands where it touches the line at `x`. */
+      cutAt = (shape: { x: number; y: number }[], x: number) => {
+        const there = shape.filter((p) => Math.abs(p.x - x) < 0.5);
+        const ys = there.map((p) => p.y);
+        return Math.max(...ys) - Math.min(...ys);
+      };
+    let furrows = 0;
+    // While it runs, once it has stopped, and while the earth heals.
+    for (const at of [0.2, 0.3, 0.45, 0.6]) {
+      outlines.length = 0;
+      landslideRuns(scene, ability, start, 400, 0, 0x9a7b5a, (_ms, draw) =>
+        draw(at),
+      );
+      for (const shape of outlines) {
+        const xs = shape.map((p) => p.x);
+        if (Math.abs(Math.min(...xs) - start) > 0.5) continue;
+        furrows++;
+        for (const end of [Math.min(...xs), Math.max(...xs)])
+          expect(cutAt(shape, end), `${at} of the way, x ${end}`).toBeLessThan(
+            1,
+          );
+      }
+    }
+    // The torn earth twice, and both banks: rim and soil twice, lit once.
+    expect(furrows).toBe(4 * 12);
   });
 
   it("pyranda: every blast is marked before the first burr falls", () => {

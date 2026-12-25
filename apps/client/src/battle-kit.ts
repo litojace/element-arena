@@ -13,7 +13,7 @@ export { battleCurves } from "./battle-curves";
 export { generateGraphicsTexture } from "./graphics-bake";
 export { queueBossSkillSheet } from "./boss-skills/kit/sheets";
 export { prepareBossSkills } from "./boss-skills/draw";
-export { bossSkillsOf } from "./boss-skills/switch";
+export { drawnAnew } from "./boss-skills/switch";
 export { queueBossSpellArt } from "./boss-spell-flipbook";
 export { queueBossArt, retainBossArt } from "./boss-painted-rig";
 export { addBattleText } from "./battle-text";

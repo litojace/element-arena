@@ -148,12 +148,13 @@ export function landslideWindup(
     smoothstep(0, 0.7, k),
   );
   fx.trail(`lk${Math.round(x)}`, 0.07, () => {
-    const out = { angle: angle + Math.PI, spread: 0.6 };
-    rocks(fx, x - cos * 14, y - sin * 14, 1, [60, 160], [90, 220], {
+    const out = { angle: angle + Math.PI, spread: 0.6 },
+      heel = { x: x - cos * 14, y: y + FEET - sin * 14 };
+    rocks(fx, heel.x, heel.y, 1, [60, 160], [90, 220], {
       ...out,
       size: [2, 4],
     });
-    dust(fx, x - cos * 14, y - sin * 14, 1, [40, 110], {
+    dust(fx, heel.x, heel.y, 1, [40, 110], {
       ...out,
       size: [8, 13],
     });
@@ -239,10 +240,13 @@ function furrow(
       };
     },
     spots = Array.from({ length: n + 1 }, (_, i) => i),
-    // Narrow where it dug in, ragged all along.
+    // Banks and all, it comes to a point where it dug in and where it stops:
+    // no end is cut off square.
+    taper = (i: number) => Math.min(1, i / 2, (n - i) / 2),
+    // Ragged all along.
     half = (i: number, s: number) =>
-      FURROW * Math.min(1, 0.2 + i * 0.27, 0.25 + (n - i) * 0.25) +
-      4 * hash(i * 3 + s),
+      FURROW * Math.min(1, i * 0.3, (n - i) * 0.3) +
+      4 * hash(i * 3 + s) * taper(i),
     floor = fx.floorSolid;
   for (const [k, c] of [
     [1, DEEP],
@@ -260,10 +264,9 @@ function furrow(
   // The banks, the far one first.
   for (const side of cos * SQ > 0 ? [-1, 1] : [1, -1]) {
     const high = (i: number) =>
-        (5 + 8 * hash(i * 5 + side)) *
-        Math.min(1, i / 2, (n - i) / 2 + 0.3) *
-        (1 - 0.45 * settled),
-      foot = (i: number, o: number) => at(i, side * (half(i, side) + o));
+        (5 + 8 * hash(i * 5 + side)) * taper(i) * (1 - 0.45 * settled),
+      foot = (i: number, o: number) =>
+        at(i, side * (half(i, side) + o * taper(i)));
     const ridge = (lift: number, o: number) =>
       spots.map((i) => {
         const p = foot(i, 5 + o);
@@ -303,8 +306,11 @@ export function landslideRuns(
     back = { angle: angle + Math.PI, spread: 0.9 };
   fx.ultimate(color, 800);
   fx.shake(240, 0.006);
-  rocks(fx, x, y, 12, [100, 280], [160, 420], { ...back, size: [2.5, 6] });
-  dust(fx, x, y, 5, [90, 230], { ...back, size: [11, 19] });
+  rocks(fx, x, y + FEET, 12, [100, 280], [160, 420], {
+    ...back,
+    size: [2.5, 6],
+  });
+  dust(fx, x, y + FEET, 5, [90, 230], { ...back, size: [11, 19] });
   let brokeAt: number | undefined;
   shot(lasts * 1000, (k) => {
     const t = k * lasts,

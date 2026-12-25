@@ -29,7 +29,8 @@ export interface Stand {
   background: string;
   /** A redesign to draw (a, b), or none: today's. */
   look?: string;
-  clock?: number;
+  /** For how many seconds they have stood there (0.3): what drips or drifts moves on. */
+  stood?: number;
 }
 
 /** A server snapshot of one boss at rest, its floor spot at the origin. */
@@ -106,9 +107,10 @@ export async function drawStand(o: Stand) {
   });
   await loaded;
   game.loop.sleep();
-  const clock = o.clock ?? 0.6;
-  // A few still frames: rigs ease into their pose over the first ones.
-  for (let n = 0; n < 6; n++) {
+  const clock = 0.6;
+  // At least a few frames: rigs ease into their pose over the first ones.
+  const frames = Math.max(6, Math.round((o.stood ?? 0) / 0.05));
+  for (let n = 0; n < frames; n++) {
     game.loop.frame++;
     paint = () => {
       for (const { cell, g, state } of drawn) {
