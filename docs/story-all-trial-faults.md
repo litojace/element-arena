@@ -70,7 +70,8 @@ beside its entrance.
 
 LEFT, for whoever merges last: with every part in, `battle/arena-scene.ts` has
 3,780 lines, over its cap of 3,760 (`file-size-cap.test.ts`; no branch is over
-it alone). Left red here.
+it alone). Left red here. And `audio-startup.test.ts`' floor-game match needs
+`players: []`, once the finale and the finishes are both in (done here).
 
 ## Chapter 2
 

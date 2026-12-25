@@ -507,7 +507,8 @@ it("loads no recorded sound at launch: a player who never opens the story pays n
   ]);
 });
 it("a floor game's notes are asked for behind its loading screen, not in its fight", () => {
-  const told = (story: object) => matchSounds({ story } as Snapshot);
+  const told = (story: object) =>
+    matchSounds({ story, players: [] as Snapshot["players"] } as Snapshot);
   const seven = ["do", "re", "mi", "fa", "sol", "la", "ti"];
   const octave = told({ octave: {} });
   for (const note of seven) expect(octave).toContain(`story-held-${note}`);
