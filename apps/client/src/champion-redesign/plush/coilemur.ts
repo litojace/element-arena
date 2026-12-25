@@ -15,6 +15,7 @@ import {
   ribbonEdge,
 } from "../kit";
 import { sided } from "../limbs";
+import { earsInProfile } from "../near-ear";
 import type { Layers, Redesign, RedesignContext } from "../registry";
 import { EAR_ROOT } from "./base";
 import { metal, rounded, type Spine } from "./materials";
@@ -379,6 +380,7 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   groundDrop: 5.1,
+  earsBehind: true,
   draw(ctx) {
     const { dir, eye, prefix } = ctx;
     const k = definitions(prefix),
@@ -417,9 +419,16 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
         ),
         armL: resting("armL", ARM_POSES.coilemur.far),
         armR: resting("armR"),
-        earFar:
-          ear(k, t, b, "earFar", shift(b.ear.far)) +
-          ear(k, t, b, "earNear", shift(b.ear.near)),
+        ...earsInProfile(
+          k,
+          ear(k, t, b, "earFar", shift(b.ear.far)),
+          {
+            art: ear(k, t, b, "earNear", shift(b.ear.near)),
+            shape: `<path d="${shift(b.ear.near)(b.ear.edge + EAR_ROOT)}"/>`,
+          },
+          b.profile,
+          ctx.nearEarInFront,
+        ),
         head: headSide(k, t, b, top),
         eyes: look(e.side),
         flame: b.clip ? clip(k, t, ...b.clip.side) : "",

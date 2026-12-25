@@ -15,8 +15,14 @@ import {
   taper,
   type Pt,
 } from "../kit";
-import type { Redesign, RedesignContext, RedesignView } from "../registry";
-import { furOf, headOf } from "./base";
+import { earsInProfile } from "../near-ear";
+import type {
+  Layers,
+  Redesign,
+  RedesignContext,
+  RedesignView,
+} from "../registry";
+import { furOf, headOf, HEADS } from "./base";
 import { blush, lampLight, underHead, type Kit } from "./soft";
 import { jointsOf } from "./joints";
 import { FLIPPERS } from "./limb-motion";
@@ -73,6 +79,21 @@ const horn = (k: Kit, t: Tones, name: string) =>
       line("M70 34Q69 46 75 60", "#ffffff", 3, 0.85),
     { outline: HORN },
   );
+/** Side on, where the near one stands. */
+const NEAR = "translate(190 1) scale(-1 1)";
+const horns = (k: Kit, t: Tones, side: boolean, inFront: boolean): Layers =>
+  side
+    ? earsInProfile(
+        k,
+        group(horn(k, t, "hornN"), "translate(14 1)"),
+        {
+          art: group(horn(k, t, "hornF"), NEAR),
+          shape: `<path d="${HORN}Z" transform="${NEAR}"/>`,
+        },
+        HEADS.round,
+        inFront,
+      )
+    : { earFar: horn(k, t, "hornL") + mirrored(horn(k, t, "hornR")) };
 
 // ----------------------------------------------------------------------- Head
 const head = (k: Kit, t: Tones, dir: RedesignView, skin: string | null) => {
@@ -268,6 +289,7 @@ export const glacellePolished: Redesign = {
     accent: "#d9f6ff",
   },
   ...FLIPPERS,
+  finArms: true,
   pivots: jointsOf({
     arm: [122, 135],
     side: { arm: [107, 137], farArm: [109, 125] },
@@ -278,6 +300,7 @@ export const glacellePolished: Redesign = {
     up: { part: "armR", at: [160, 128] },
   },
   groundDrop: 12.4,
+  earsBehind: true,
   draw(ctx) {
     const { dir, eye, prefix, replaced } = ctx;
     const k = definitions(prefix),
@@ -303,11 +326,7 @@ export const glacellePolished: Redesign = {
             flake(158, 160, 5) +
             flake(46, 158, 5),
         ),
-        earFar: side
-          ? group(horn(k, t, "hornN"), "translate(14 1)") +
-            group(horn(k, t, "hornF"), "translate(190 1) scale(-1 1)")
-          : horn(k, t, "hornL") + mirrored(horn(k, t, "hornR")),
-        ears: "",
+        ...horns(k, t, side, ctx.nearEarInFront),
         head: head(k, t, dir, ctx.skin),
         eyes: back ? "" : side ? look(79) : look(79) + look(121),
         flame: replaced.includes("flame")

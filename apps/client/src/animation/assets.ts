@@ -1,5 +1,8 @@
+import { carriedLayer } from "../art/creature-part-order";
 import { holdsMallet, withoutHeld } from "../art/held-piece";
 import { armSeat } from "../skins/arm-seat";
+import { isHeldUp } from "../skins/free-paw";
+import { isNearEar } from "../champion-redesign/near-ear";
 import type { CharacterId } from "@arena/shared";
 import {
   ANIMATED_CRESTS,
@@ -37,8 +40,10 @@ export const parts = creatureParts;
  * The parts a champion's rig draws: the hat layer only exists for the
  * champions whose crest animates on its own (ANIMATED_CRESTS), the back
  * piece layer only for those whose own wings aren't a back layer
- * (BACK_PIECE_LAYER) or who wear a weapon there (Redesign.backWeapon), so the rest
- * load no extra textures.
+ * (BACK_PIECE_LAYER), who wear a weapon there (Redesign.backWeapon) or whose
+ * skins carry things there, behind the arms (carriedLayer), and the
+ * shoulder's for those with something on it (Redesign.shoulderPiece), so the
+ * rest load no extra textures.
  */
 export const partsFor = (id: CharacterId): Part[] =>
   frontPartOrder(id).filter(
@@ -46,7 +51,9 @@ export const partsFor = (id: CharacterId): Part[] =>
       (p !== "hat" || ANIMATED_CRESTS.has(id)) &&
       (p !== "backpiece" ||
         BACK_PIECE_LAYER.has(id) ||
-        !!redesignOf(id)?.backWeapon),
+        !!redesignOf(id)?.backWeapon ||
+        carriedLayer(id) === "backpiece") &&
+      (p !== "shoulder" || !!redesignOf(id)?.shoulderPiece),
   );
 export interface RigAsset {
   key: string;
@@ -116,6 +123,8 @@ const definitions: Record<Part, { pivot: number[] }> = {
   body: { pivot: [100, 130] },
   armL: { pivot: [65, 122] },
   armR: { pivot: [135, 122] },
+  // What lies on the near shoulder in profile: that arm's joint there.
+  shoulder: { pivot: [100, 124] },
   head: { pivot: [100, 100] },
   earFar: { pivot: [100, 65] },
   ears: { pivot: [100, 65] },
@@ -238,6 +247,10 @@ export const artOrigins = new Map<string, readonly [number, number]>();
 const WORN = /class="skin-(accessory|awakening)/;
 /** The layers, by texture key, that carry a piece of the look's costume. */
 export const wornLayers = new Set<string>();
+/** The arms, by texture key, whose paw holds a costume's thing up. */
+export const holdsUp = new Set<string>();
+/** The ears, by texture key, that come out in front of a hat. */
+export const earsOverHat = new Set<string>();
 /** The drawing behind the asset just made (for its light layers). */
 let lastSvg = "";
 function asset(
@@ -261,6 +274,8 @@ function asset(
   const svg = render(part, b.join(" "));
   lastSvg = svg;
   if (WORN.test(svg)) wornLayers.add(key);
+  if (isHeldUp(svg)) holdsUp.add(key);
+  if (isNearEar(svg)) earsOverHat.add(key);
   return {
     key,
     url: "data:image/svg+xml;base64," + btoa(svg),
@@ -570,14 +585,15 @@ export const raisedArt = new Map<string, RaisedArt>();
 const NEAR_ARM = "armR";
 /**
  * Whether a look can show this raised drawing: what a skin puts on the arm
- * needs a place on it (the Plaza's rig asks too, plaza-rig.ts).
+ * needs a place on it, and a paw that holds something up isn't raised (the
+ * Plaza's rig asks too, plaza-rig.ts).
  */
 export const raisedArmFits = (
   id: CharacterId,
   dir: Facing,
   arm: "armL" | "armR",
   svg: string,
-) => !WORN.test(svg) || !!armSeat(id, dir, arm);
+) => !WORN.test(svg) || (!isHeldUp(svg) && !!armSeat(id, dir, arm));
 /** The arms that rise in a view: in profile only the near one. */
 export const risingArms = (id: CharacterId, dir: Facing) =>
   raisedArmsOf(id, dir).filter(

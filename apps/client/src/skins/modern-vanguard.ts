@@ -3,6 +3,8 @@ import { hipLayer, inPawOr, type PropSpot } from "./arm-seat";
 import { clearOfHead } from "./head-fit";
 import { pastNewHead, tiedRound } from "./head-stretch";
 import { FAR_SHOULDER } from "./one-side";
+import { hangingStrap } from "./carry-strap";
+import { backLoop, footBehind, poleLoop, slungPole } from "./pole-loop";
 import { shoulderPads, type PadPlace } from "./shoulder-seat";
 import type { CharacterId } from "@arena/shared";
 import type { CreaturePart } from "../creature-design";
@@ -66,7 +68,11 @@ export function putStaffLamp(k: Kit, lamp: (x: number, y: number) => string) {
   if (redesignOf(k.id)) {
     const y = k.T - 26,
       x = clearOfHead(k, k.C + out * 60, y, out, 14);
-    const svg = `<g transform="rotate(${out * 34} ${x} ${y})">${lamp(x, y)}</g>`;
+    // Seen from behind, the suit holds its foot between the wings.
+    const loop = k.back
+      ? poleLoop(k, [x, y + 58], 0, VANGUARD_LOOK.lumoth.suit)
+      : "";
+    const svg = `<g transform="rotate(${out * 34} ${x} ${y})">${lamp(x, y)}${loop}</g>`;
     return k.back ? k.put("scarf", svg) : k.put("body", svg, true);
   }
   // Over the wing at its left: viewer's right from the front, left from
@@ -104,6 +110,20 @@ export const mantleSpot = (k: Kit) =>
   redesignOf(k.id)
     ? ({ part: "body", y: k.T + 3, half: k.side ? 13 : 26 } as const)
     : ({ part: "flame", y: k.T, half: 26 } as const);
+/**
+ * Mystowl's star map, thrown up by the projector at its right hip: viewer's
+ * left from the front, right from behind, at the back of the hip in profile. A
+ * redesigned one's hip is higher there.
+ */
+export function starMapSpot(k: Kit): PropSpot {
+  if (k.back) return { part: "scarf", x: k.C + 34, y: k.B - 18 };
+  if (!k.side) return { part: "body", x: k.C - 36, y: k.B - 18 };
+  const y = redesignOf(k.id) ? k.B - 20 : k.B - 4;
+  return { part: "flame", x: k.C - k.side * 14, y };
+}
+/** The vane's layer: over the mast in a redesigned one's harness. */
+export const vaneLayer = (k: Kit) =>
+  k.back && redesignOf(k.id) ? ("scarf" as const) : ("flame" as const);
 /** Where Halcyra's vane turns: behind the head in profile. */
 export function vaneSpot(k: Kit): [number, number] {
   if (k.back) return [k.C - 40, k.T - 14];
@@ -524,7 +544,12 @@ const VANGUARD_DESIGNS_NEW: Record<CharacterId, Design> = {
         "</g>"
       );
     };
-    if (k.back) k.put("scarf", hammer(k.C + 30, k.T - 4, 36));
+    if (k.back)
+      k.put(
+        "scarf",
+        hammer(k.C + (redesignOf(k.id) ? 23 : 30), k.T - 4, 36) +
+          backLoop(k, [k.C + 8, k.T + 17], 36, "#aab2c0"),
+      );
     else
       k.put(
         "body",
@@ -876,13 +901,11 @@ const VANGUARD_DESIGNS_NEW: Record<CharacterId, Design> = {
       );
     };
     // From behind it is the nearest piece (`scarf`), over its folded wings.
+    const { part, x, y } = starMapSpot(k);
     k.put(
-      k.back ? "scarf" : k.side ? "flame" : "body",
-      k.back
-        ? map(k.C + 34, k.B - 18)
-        : k.side
-          ? map(k.C - k.side * 14, k.B - 4)
-          : map(k.C - 36, k.B - 18),
+      part,
+      map(x, y) +
+        hangingStrap(k, "projector", [x, y + 23], [x - 20, y + 16], L.suit),
     );
   },
   // Bulwark Grove: a hex plate of stone with a rune that glows, moss on the
@@ -1287,9 +1310,21 @@ const VANGUARD_DESIGNS_NEW: Record<CharacterId, Design> = {
         .join("") +
       k.circle(x, y, 3, "#f2c14e", "none", 0);
     // Over its left shoulder: viewer's right from the front, left from behind.
-    const mast = (x: number, y: number) =>
-      k.line(`M${x} ${y + 12}V${y + 30}`, "#5a6a8a", 2.4) + rotor(x, y);
-    k.put("flame", mast(...vaneSpot(k)));
+    const [x, y] = vaneSpot(k);
+    if (redesignOf(k.id)) {
+      // Its mast goes down into the harness on its back.
+      const mast = slungPole(k, footBehind(k, [x, y]), [x, y], {
+        color: "#5a6a8a",
+        width: 2.4,
+        loop: L.suit,
+      });
+      k.put(k.back ? "scarf" : "body", mast, !k.back);
+      k.put(vaneLayer(k), rotor(x, y));
+    } else
+      k.put(
+        "flame",
+        k.line(`M${x} ${y + 12}V${y + 30}`, "#5a6a8a", 2.4) + rotor(x, y),
+      );
   },
   // Dawn Defender: a crown of sun rays worn round the head, lit ray by ray,
   // and a sunrise on the plate. Being a band round the head it reads the

@@ -69,6 +69,9 @@ export function profileFaceOrder(
   // Small round ears on the side of the head: the near one shows over it.
   if ((id === "pangrove" || id === "mossloth") && dir !== "up")
     return ["earFar", "head", "ears", "eyes", "flame"];
+  // Over a hat, where one of them comes out of it (skins/ear-and-hat.ts).
+  if (dir !== "up" && redesignOf(id)?.earsBehind)
+    return ["earFar", "head", "eyes", "flame", "ears"];
   return dir !== "up" && id === "voltkit"
     ? ["earFar", "head", "ears", "eyes", "flame"]
     : ["earFar", "ears", "head", "eyes", "flame"];
@@ -87,30 +90,41 @@ export const SPINNING_WINGS = new Set<CharacterId>(["auralynx"]);
  * their tail from behind: the tail tucks under it.
  */
 const TAIL_UNDER_BACK = new Set<CharacterId>(["terradon", "wombolder"]);
+/**
+ * Champions that wear their weapon on their back (champion-redesign's
+ * BackWeapon): from behind it goes over a cape (`scarf`).
+ */
+const WEAPON_ON_BACK = new Set<CharacterId>(["tidefin"]);
 export function profilePartOrder(
   dir: ArticulatedFacing,
   id: CharacterId = "voltkit",
 ): CreaturePart[] {
   const face = profileFaceOrder(id, dir);
-  if (dir !== "up")
+  if (dir !== "up") {
+    // A redesigned champion's far arm holds things up: it is further than all
+    // on its back, but inside a ring round it.
+    const farthest = redesignOf(id) && !SPINNING_WINGS.has(id);
     // A skin's headwear on an animated crest rides the head, over the face.
     // Mystowl's folded wing is its near wing: on its side, over the body.
     return [
+      ...(farthest ? (["armL"] as CreaturePart[]) : []),
       "tail",
       ...(id === "mystowl" ? [] : (["wings"] as CreaturePart[])),
       // A skin's back piece where the wings layer isn't a back layer
       // (BACK_PIECE_LAYER): behind the body, in front of a spinning ring.
       "backpiece",
-      "armL",
+      ...(farthest ? [] : (["armL"] as CreaturePart[])),
       "legL",
       "legR",
       "body",
       ...(id === "mystowl" ? (["wings"] as CreaturePart[]) : []),
       "armR",
+      "shoulder",
       ...face,
       "hat",
       "scarf",
     ];
+  }
   const lower: CreaturePart[] = ["legL", "legR", "armL", "armR", "body"];
   // From behind, everything that belongs to the back is nearer the camera
   // than the head, so it is drawn over the head and all on it (owner,
@@ -129,6 +143,8 @@ export function profilePartOrder(
       ? ["wings", "backpiece"]
       : ["backpiece", "wings"];
   const under: CreaturePart[] = ring ? ["wings"] : [];
+  if (WEAPON_ON_BACK.has(id))
+    return [...lower, ...face, "hat", "wings", "scarf", "backpiece", "tail"];
   return TAIL_UNDER_BACK.has(id)
     ? [...lower, ...under, ...face, "hat", "tail", ...back, "scarf"]
     : [...lower, ...under, ...face, "hat", ...back, "scarf", "tail"];
@@ -359,6 +375,7 @@ export function creatureProfile(
     body: `${e(100, 121, 20, 17)}${e(back ? 100 : 102, back ? 139 : 141, back ? 29 : 27, back ? 29 : 27)}${back ? "" : e(94, 144, 16, 20, pearl)}${shine(back ? 81 : 88, 127, 14)}`,
     armL: arm(back ? 72 : 85, 124, 9, back ? 72 : 76),
     armR: arm(back ? 128 : 111),
+    shoulder: "",
     head: back
       ? `${e(100, 88, 39, 33, face)}${shine(76, 71, 22)}`
       : `${e(94, 88, 34, 33, face)}${shine(76, 69, 20)}${cheek(92)}${grin()}`,

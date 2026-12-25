@@ -14,8 +14,9 @@ import {
   ribbon,
   ribbonEdge,
 } from "../kit";
-import type { Redesign, RedesignView } from "../registry";
-import { bodyOf, furOf, headOf } from "./base";
+import { earsInProfile } from "../near-ear";
+import type { Layers, Redesign, RedesignView } from "../registry";
+import { bodyOf, furOf, headOf, HEADS } from "./base";
 import { matte, metal, rounded, type Spine } from "./materials";
 import { ball, blush, bodyCoat, lampLight, underHead, type Kit } from "./soft";
 import { ownArms } from "./own-arms";
@@ -249,6 +250,31 @@ const ear = (
           ],
         ),
       ));
+const EAR_NEAR = [119, 51, 19] as const;
+const ears = (
+  k: Kit,
+  t: Tones,
+  dir: RedesignView,
+  inFront: boolean,
+): Layers => {
+  const back = dir === "up";
+  if (dir !== "left")
+    return {
+      earFar:
+        ear(k, t, [60.5, 57, 19], back) + ear(k, t, [139.5, 57, 19], back),
+    };
+  const [x, y, r] = EAR_NEAR;
+  return earsInProfile(
+    k,
+    ear(k, t, [89, 51, 16], false),
+    {
+      art: ear(k, t, EAR_NEAR, false),
+      shape: `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 1.05}"/>`,
+    },
+    HEADS.muzzle,
+    inFront,
+  );
+};
 /** Its open, delighted mouth. */
 const laugh = (x: number, y: number, half: number) =>
   smiling(
@@ -322,7 +348,8 @@ export const voltkitPolished: Redesign = {
   longCut: PLUSH_ROBE,
   lowLid: 3,
   groundDrop: 5.1,
-  draw({ dir, eye, prefix, palette, replaced, arms, sleeve }) {
+  earsBehind: true,
+  draw({ dir, eye, prefix, palette, replaced, arms, sleeve, nearEarInFront }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       back = dir === "up";
@@ -350,11 +377,7 @@ export const voltkitPolished: Redesign = {
         tail: tail(k, t, back),
         wings: dir === "left" ? wings : wings + mirrored(wings),
         scarf: kerchief(k, t, dir),
-        earFar:
-          dir === "left"
-            ? ear(k, t, [89, 51, 16], false) + ear(k, t, [119, 51, 19], false)
-            : ear(k, t, [60.5, 57, 19], back) +
-              ear(k, t, [139.5, 57, 19], back),
+        ...ears(k, t, dir, nearEarInFront),
         head: head(k, t, dir),
         eyes: back
           ? ""

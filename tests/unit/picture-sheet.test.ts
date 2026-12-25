@@ -2,12 +2,14 @@ import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { addPictures } from "../../apps/client/src/skill-fx/champion-pictures";
 import { commandDrawer } from "../../apps/client/src/graphics-list/draw-commands";
 import { PictureSheet } from "../../apps/client/src/graphics-list/picture-sheet";
+import { stormPictures } from "../../apps/client/src/ultimate-fx/storm-pictures";
 import { snugOutline } from "../../apps/client/src/graphics-list/snug-outline";
 import {
   meshOf,
   setStillCutter,
 } from "../../apps/client/src/graphics-list/stills";
 import { installRecordingDocument } from "./canvas-recorder";
+import { gameTextures } from "./game-textures";
 import { TransformMatrix, phaserLib, pipeline } from "./phaser-pipeline";
 
 const draw = commandDrawer(phaserLib);
@@ -21,17 +23,6 @@ afterAll(() => {
   undo();
 });
 
-/** A game's textures: each gets a texture of its own on the graphics card. */
-function game() {
-  const list = new Map<string, any>();
-  return {
-    list,
-    addImage: vi.fn((key: string, image: any) =>
-      list.set(key, { source: [{ glTexture: { of: image } }] }),
-    ),
-    get: (key: string) => list.get(key),
-  } as any;
-}
 /** A layer of that game's, which writes down commands. */
 const layer = (textures: any, webgl = true) =>
   ({
@@ -94,7 +85,7 @@ function drawn(list: number[]) {
 
 it("paints its pictures once, and puts each as one flat shape", () => {
   const { sheet, low, high } = sheetOf("once"),
-    textures = game(),
+    textures = gameTextures(),
     g = layer(textures);
   sheet.put(g, "low", 100, 50);
   const times = low.mock.calls.length;
@@ -109,7 +100,7 @@ it("paints its pictures once, and puts each as one flat shape", () => {
 
 it("lays a picture where it was drawn, its own way up", () => {
   const { sheet } = sheetOf("place"),
-    textures = game(),
+    textures = gameTextures(),
     g = layer(textures);
   sheet.put(g, "high", 100, 50, { wider: 2, higher: 3 });
   const { corners, textures: used } = drawn(g.commandBuffer),
@@ -134,7 +125,7 @@ it("lays a picture where it was drawn, its own way up", () => {
 
 it("keeps the pictures apart on their sheet", () => {
   const { sheet } = sheetOf("apart"),
-    textures = game(),
+    textures = gameTextures(),
     where = (name: "low" | "high") => {
       const g = layer(textures);
       sheet.put(g, name, 0, 0);
@@ -153,8 +144,8 @@ it("keeps the pictures apart on their sheet", () => {
 
 it("is painted once, and has a texture of its own in every battle", () => {
   const { sheet, low } = sheetOf("next"),
-    next = game();
-  sheet.put(layer(game()), "low", 0, 0);
+    next = gameTextures();
+  sheet.put(layer(gameTextures()), "low", 0, 0);
   const painted = low.mock.calls.length;
   sheet.addTo(next);
   expect(next.list.has("next")).toBe(true);
@@ -169,30 +160,106 @@ it("is painted once, and has a texture of its own in every battle", () => {
 });
 
 it("comes into a battle with its champion, before any cast", () => {
-  const textures = game();
-  addPictures(textures, ["voltkit", "pangrove"]);
+  const textures = gameTextures(),
+    phone = { width: 852, height: 393 };
+  addPictures(textures, ["voltkit", "pangrove"], phone, 2);
   expect(textures.addImage).not.toHaveBeenCalled();
-  addPictures(textures, ["voltkit", "mossloth"]);
-  addPictures(textures, ["mossloth"]);
+  addPictures(textures, ["voltkit", "mossloth"], phone, 2);
+  addPictures(textures, ["mossloth"], phone, 2);
   expect([...textures.list.keys()]).toEqual(["fx-garden"]);
   expect(textures.addImage).toHaveBeenCalledTimes(1);
 });
 
+it("is painted for the screen on its side, however the phone is held", () => {
+  const sharpness = (width: number, height: number, scale: number) => {
+    const textures = gameTextures(),
+      g = layer(textures);
+    addPictures(textures, ["glacelle"], { width, height }, scale);
+    return (zoom: number) => {
+      g.scene.cameras = { main: { zoom } };
+      return stormPictures.fits(g);
+    };
+  };
+  // Its own camera at an ultimate's push: 852 / 1600 x 1.2 x 1.08 x 2.
+  for (const fits of [sharpness(852, 393, 2), sharpness(393, 852, 2)])
+    expect([fits(1.38), fits(1.6)]).toEqual([true, false]);
+  expect(sharpness(852, 393, 1.25)(1.38), "Low is not as sharp").toBe(false);
+});
+
+it("follows the screen's pixels where a picture asks to", () => {
+  const draw = box(-10, -4, 20, 8),
+    sheet = new PictureSheet(
+      "screen",
+      new Map([["it", { draw, density: "screen" }]]),
+    ),
+    pixels = (textures: any) => {
+      const g = layer(textures);
+      sheet.put(g, "it", 0, 0);
+      const { corners } = drawn(g.commandBuffer),
+        us = corners.map((c) => c.u),
+        xs = corners.map((c) => c.x),
+        across = (of: number[]) => Math.max(...of) - Math.min(...of);
+      return (
+        (across(us) * textures.get("screen").source[0].glTexture.of.width) /
+        across(xs)
+      );
+    },
+    [phone, large] = [gameTextures(), gameTextures()];
+  sheet.addTo(phone, 1.5);
+  expect(pixels(phone)).toBeCloseTo(1.5, 3);
+  sheet.addTo(large, 2.75);
+  expect(pixels(large)).toBeCloseTo(2.75, 3);
+  const at = (textures: any, zoom: number) => {
+    const g = layer(textures);
+    g.scene.cameras = { main: { zoom } };
+    return sheet.fits(g);
+  };
+  expect([at(phone, 1.5), at(phone, 1.6), at(large, 2.7)]).toEqual([
+    true,
+    false,
+    true,
+  ]);
+  const times = draw.mock.calls.length;
+  sheet.addTo(phone, 1);
+  expect(phone.list.size, "never again for a smaller one").toBe(1);
+  sheet.addTo(phone, 2.75);
+  expect(at(phone, 2.7), "added again, sharper").toBe(true);
+  expect([...phone.list.keys()]).toEqual(["screen", "screen@2.75"]);
+  sheet.addTo(gameTextures(), 2.75);
+  expect(draw, "painted again for the same screen").toHaveBeenCalledTimes(
+    times,
+  );
+});
+
 it("draws it live where Phaser's own renderer reads the list", () => {
   const { sheet, low } = sheetOf("live"),
-    g = layer(game(), false);
+    g = layer(gameTextures(), false);
   g.fillStyle = () => g;
   g.fillPoints = () => g;
   sheet.put(g, "low", 7, 8, { wider: 2 });
-  expect(low.mock.calls).toEqual([[g]]);
+  expect(low.mock.calls).toEqual([[g, expect.any(Function)]]);
   expect(g.translateCanvas).toHaveBeenCalledWith(7, 8);
   expect(g.scaleCanvas).toHaveBeenCalledWith(2, 1);
   expect(g.commandBuffer).toEqual([]);
 });
 
+it("says so where a picture that takes paint out can't be painted", () => {
+  const sheet = new PictureSheet(
+      "holes",
+      new Map([
+        ["hole", { draw: (g: any, erase) => erase(() => box(0, 0, 4, 4)(g)) }],
+      ]),
+    ),
+    g = layer(gameTextures(), false);
+  expect(sheet.fits(g)).toBe(false);
+  expect(() => sheet.put(g, "hole", 0, 0)).toThrow(
+    'PictureSheet holes: "hole" takes paint out, which only a canvas can: ask fits() first',
+  );
+});
+
 it("says which picture it hasn't got", () => {
   const { sheet } = sheetOf("lost");
-  expect(() => sheet.put(layer(game()), "none" as "low", 0, 0)).toThrow(
+  expect(() => sheet.put(layer(gameTextures()), "none" as "low", 0, 0)).toThrow(
     'PictureSheet lost: it has no picture "none"',
   );
 });

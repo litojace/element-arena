@@ -207,3 +207,113 @@ test("a garden's pictures come with a Mossloth who takes a seat in mid-fight, an
   ).toBe(true);
   expect(errors).toEqual([]);
 });
+
+/** Every drift and flower of Whiteout (storm-pictures.ts), drawn and as its
+ * picture: how far apart the two are on the screen. */
+const stormBothWays = (page: Page, colors: number[]) =>
+  page.evaluate(
+    async ({ root, colors }) => {
+      const at = `/@fs${root}/apps/client/src/ultimate-fx`,
+        { DRIFT_SIZES, FLOWERS, putDrift, putFlower, stormPictures } =
+          await import(`${at}/storm-pictures.ts`),
+        { drift, iceFlower } = await import(`${at}/storm-shapes.ts`),
+        game = (window as any).__battle,
+        scene = game.scene.getScene("arena"),
+        { renderer } = game,
+        { gl } = renderer,
+        { midPoint, zoom } = scene.cameras.main,
+        foot = { x: midPoint.x, y: midPoint.y + 24 },
+        side = Math.round(110 * zoom);
+      const shown = (draw: (g: any) => void) => {
+        const g = scene.add.graphics().setDepth(1000),
+          pixels = new Uint8Array(side * side * 4);
+        g.fillStyle(0x6b8f5a, 1).fillRect(foot.x - 90, foot.y - 90, 180, 180);
+        draw(g);
+        renderer.preRender();
+        game.scene.render(renderer);
+        renderer.postRender();
+        gl.readPixels(
+          (gl.drawingBufferWidth - side) >> 1,
+          (gl.drawingBufferHeight - side) >> 1,
+          side,
+          side,
+          gl.RGBA,
+          gl.UNSIGNED_BYTE,
+          pixels,
+        );
+        g.destroy();
+        return pixels;
+      };
+      const probe = scene.add.graphics(),
+        fits = stormPictures.fits(probe),
+        bare = shown(() => {}),
+        apart = (pixels: Uint8Array, from: Uint8Array, i: number) =>
+          Math.max(
+            ...[0, 1, 2].map((c) => Math.abs(pixels[i + c] - from[i + c])),
+          );
+      probe.destroy();
+      const compare = (
+        name: string,
+        live: (g: any) => void,
+        put: (g: any) => void,
+      ) => {
+        const [a, b] = [shown(live), shown(put)];
+        let [covered, off, sum] = [0, 0, 0];
+        for (let i = 0; i < a.length; i += 4) {
+          if (Math.max(apart(a, bare, i), apart(b, bare, i)) < 8) continue;
+          covered++;
+          const d = apart(a, b, i);
+          sum += d;
+          if (d > 24) off++;
+        }
+        return { name, covered, off: off / covered, mean: sum / covered };
+      };
+      const found = [];
+      for (const rich of ["lush", "sparse"])
+        DRIFT_SIZES[rich].forEach(({ w, h, steps }: any, n: number) =>
+          found.push(
+            compare(
+              `drift ${rich} ${n}`,
+              (g) => drift(g, foot, w, h, 1, steps),
+              (g) => putDrift(g, foot, rich, n, 180, 1),
+            ),
+          ),
+        );
+      for (const color of colors)
+        for (const place of ["edge", "middle"])
+          FLOWERS[place].forEach(({ size, seed }: any, n: number) =>
+            found.push(
+              compare(
+                `flower ${place} ${n} ${color.toString(16)}`,
+                (g) => iceFlower(g, foot, size, seed, color),
+                (g) => putFlower(g, foot, place, n, 1, color),
+              ),
+            ),
+          );
+      return { fits, zoom, found };
+    },
+    { root: process.cwd(), colors },
+  );
+
+test("a blizzard's drifts and flowers look as pictures the way they are drawn, in any caster's colour", async ({
+  page,
+}) => {
+  // As close, in canvas pixels, as a phone's camera is.
+  await page.setViewportSize({ width: 1688, height: 780 });
+  await exposeBattleGame(page, "__battle");
+  const errors = await openHub(page);
+  await intoAFight(page, "glacelle");
+  const { fits, zoom, found } = await stormBothWays(page, [0x8fd8ff, 0xff3b6b]);
+  expect(fits, `pictures as sharp as a camera at ${zoom}`).toBe(true);
+  expect(found).toHaveLength(26 + 19 + 2 * (11 + 6));
+  if (process.env.STORM_MEASURE)
+    console.log(JSON.stringify({ zoom, found }, null, 1));
+  for (const { name, covered, off, mean } of found) {
+    expect(covered, `${name}: drawn at all`).toBeGreaterThan(60);
+    // Only its edges, which each way smooths its own way: at most 15 and 0.2,
+    // on the smallest flowers.
+    expect(mean, `${name}: colours apart, on average`).toBeLessThan(20);
+    expect(off, `${name}: share of it another colour`).toBeLessThan(0.28);
+  }
+  expect(errors).toEqual([]);
+});

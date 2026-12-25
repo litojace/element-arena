@@ -94,6 +94,7 @@ const waveCrozier: Held = (k, light, hot) =>
           : crook,
       );
     },
+    GLAZE.white,
     (d) => k.line(d, k.ink, 3.8) + k.line(d, GLAZE.gilt, 2.2),
   );
 

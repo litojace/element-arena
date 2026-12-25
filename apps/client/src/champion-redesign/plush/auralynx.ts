@@ -2,8 +2,9 @@ import { smiling } from "../../art/mouths";
 import { mixHex } from "../../champion-markings";
 import { HEAD_MARK } from "../../art/head-mark";
 import { definitions, dot, flat, group, line, mirrored, ribbon } from "../kit";
-import type { Redesign, RedesignView } from "../registry";
-import { bodyOf, collar, furOf, headOf, napeTicks } from "./base";
+import { earsInProfile } from "../near-ear";
+import type { Layers, Redesign, RedesignView } from "../registry";
+import { bodyOf, collar, furOf, headOf, HEADS, napeTicks } from "./base";
 import { crystal, type Spine } from "./materials";
 import { blush, lampLight, type Kit } from "./soft";
 import { ARM_POSES } from "./arm-poses";
@@ -59,14 +60,29 @@ const ear = (k: Kit, t: Tones, name: string, back: boolean) =>
       flat("M50 14H90V31Q70 35 50 31Z", t.p.accent, 0.85),
     { outline: EAR.edge },
   );
-const ears = (k: Kit, t: Tones, dir: RedesignView) => {
+/** Side on, where the near one stands. */
+const NEAR = "translate(190 1) scale(-1 1)";
+const ears = (
+  k: Kit,
+  t: Tones,
+  dir: RedesignView,
+  inFront: boolean,
+): Layers => {
   const back = dir === "up";
   if (dir === "left")
-    return (
-      group(ear(k, t, "earN", false), "translate(14 1)") +
-      group(ear(k, t, "earF", false), "translate(190 1) scale(-1 1)")
+    return earsInProfile(
+      k,
+      group(ear(k, t, "earN", false), "translate(14 1)"),
+      {
+        art: group(ear(k, t, "earF", false), NEAR),
+        shape: `<path d="${EAR.edge}" transform="${NEAR}"/>`,
+      },
+      HEADS.muzzle,
+      inFront,
     );
-  return ear(k, t, "earL", back) + mirrored(ear(k, t, "earR", back));
+  return {
+    earFar: ear(k, t, "earL", back) + mirrored(ear(k, t, "earR", back)),
+  };
 };
 
 // ----------------------------------------------------------------------- Head
@@ -238,7 +254,8 @@ export const auralynxPolished: Redesign = {
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   groundDrop: 5.1,
-  draw({ dir, eye, prefix, palette, replaced, arms, sleeve }) {
+  earsBehind: true,
+  draw({ dir, eye, prefix, palette, replaced, arms, sleeve, nearEarInFront }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
@@ -283,8 +300,7 @@ export const auralynxPolished: Redesign = {
           : k.tucked(tail(k, t), { left: side ? 118 : 124.5 }),
         wings: ring(t),
         scarf: mane(k, t, dir),
-        earFar: ears(k, t, dir),
-        ears: "",
+        ...ears(k, t, dir, nearEarInFront),
         head: ruff(k, t, dir) + head(k, t, dir),
         eyes: back ? "" : side ? look(79) : look(79) + look(121),
         flame:

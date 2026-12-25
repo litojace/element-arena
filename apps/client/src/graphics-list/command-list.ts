@@ -1,7 +1,8 @@
 /** Room a list starts with: a small effect's. */
 const ROOM = 256;
-/** The most numbers Phaser's Graphics or ours pushes at once: a gradient's. */
-const MOST_AT_ONCE = 9;
+/** The most numbers Phaser's Graphics or ours pushes at once: a quad's
+ * (`fillQuad`). A gradient's are nine. */
+const MOST_AT_ONCE = 10;
 
 /**
  * A layer's list of commands that keeps its room. Phaser empties an array
@@ -32,9 +33,15 @@ export class CommandList implements Iterable<number> {
     g?: number,
     h?: number,
     i?: number,
+    j?: number,
   ) {
     const count = arguments.length,
       at = this.used;
+    // One left out would be drawn as whatever its place held before.
+    if (count > MOST_AT_ONCE)
+      throw new Error(
+        `CommandList: ${count} numbers pushed at once, it takes ${MOST_AT_ONCE}`,
+      );
     if (at + MOST_AT_ONCE > this.room.length) this.grow();
     const { room } = this;
     room[at] = a;
@@ -50,6 +57,7 @@ export class CommandList implements Iterable<number> {
     if (count > 7) {
       room[at + 7] = h!;
       room[at + 8] = i!;
+      room[at + 9] = j!;
     }
     return (this.used = at + count);
   }
@@ -90,8 +98,10 @@ export class CommandList implements Iterable<number> {
   }
 }
 
+/** Phaser's array, to be pushed no more to at once than ours takes. */
+type PhasersList = Omit<number[], "push"> & Pick<CommandList, "push">;
 /** A layer's list: Phaser's array, or ours once the layer has been cleared. */
-export type LayerList = number[] | CommandList;
+export type LayerList = PhasersList | CommandList;
 /** The commands in a layer's list, one after another. */
 export const numbersOf = (list: LayerList): ArrayLike<number> =>
   list instanceof CommandList ? list.numbers : list;

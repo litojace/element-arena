@@ -76,7 +76,10 @@ export const soot = (fx: Fx, x: number, y: number, count: number) =>
     drag: 2,
   });
 
-const LICKS = 240;
+const LICKS = 240,
+  /** From the lantern's middle to where the flame starts: at its glass, so
+   * the flame's foot never hangs in the air beside it. */
+  OUT = 3;
 /** A lick of cold flame let out of Duskveil's own lantern, along the aim. */
 export const letOut =
   (size: number): NonNullable<MoveFx["cast"]> =>
@@ -87,8 +90,8 @@ export const letOut =
       const from = landmark(at, "duskveil", "lantern") ?? at?.() ?? { x, y };
       coldFlame(
         fx.solid,
-        from.x + Math.cos(angle) * 8,
-        from.y + Math.sin(angle) * 7,
+        from.x + Math.cos(angle) * OUT,
+        from.y + Math.sin(angle) * OUT,
         size * (1 - 0.55 * k),
         angle,
         k * 0.24,
