@@ -27,3 +27,23 @@ night high whole: GPU a frame 422 387 373 374 366 | mean 384.4 | its main thread
 night high under: GPU a frame 283 257 269 268 274 | mean 270.0 | its main thread 26.5 | page's drawing 4.0 ms (4.6 3.7 3.8 4.0 3.8) | frames/s 12.8
 night low whole: GPU a frame 158 162 164 159 163 | mean 161.0 | its main thread 21.2 | page's drawing 1.5 ms (1.5 1.7 1.5 1.5 1.5) | frames/s 21.5
 night low under: GPU a frame 104 103 103 102 105 | mean 103.6 | its main thread 13.8 | page's drawing 1.7 ms (1.7 1.7 1.7 1.7 1.7) | frames/s 33.6
+
+The Shop closed, and open at 667x375 (panel 74% of the screen) and 832x384 (76%):
+667x375 high Shop closed whole: GPU a frame 310.5 (303 320 304 320 305) | page's drawing 2.385 (2.43 2.93 2.03 2.22 2.31) ms
+667x375 high Shop closed under: GPU a frame 307.4 (305 320 303 294 316) | page's drawing 2.347 (2.50 2.68 1.83 2.14 2.60) ms
+667x375 high Shop open whole: GPU a frame 308.4 (302 313 306 305 316) | page's drawing 2.198 (2.22 2.26 2.31 1.96 2.24) ms
+667x375 high Shop open under: GPU a frame 228.5 (232 220 232 227 232) | page's drawing 2.810 (2.89 2.56 3.33 2.85 2.43) ms
+667x375 low Shop closed whole: GPU a frame 155.5 (171 164 164 142 137) | page's drawing 1.292 (1.50 1.35 1.40 1.20 1.02) ms
+667x375 low Shop closed under: GPU a frame 154.7 (173 165 155 137 144) | page's drawing 1.390 (1.69 1.46 1.31 1.21 1.27) ms
+667x375 low Shop open whole: GPU a frame 140.8 (140 140 136 146 141) | page's drawing 1.308 (1.23 1.43 1.10 1.37 1.41) ms
+667x375 low Shop open under: GPU a frame 106.6 (106 107 105 105 110) | page's drawing 1.393 (1.38 1.54 1.22 1.38 1.45) ms
+832x384 high Shop closed whole: GPU a frame 365.7 (366 361 372 365 364) | page's drawing 2.841 (2.97 3.14 2.70 2.70 2.69) ms
+832x384 high Shop closed under: GPU a frame 353.6 (345 332 362 363 366) | page's drawing 2.573 (2.66 2.56 2.42 2.52 2.71) ms
+832x384 high Shop open whole: GPU a frame 376.3 (366 366 391 380 379) | page's drawing 2.562 (2.57 2.91 2.65 2.45 2.23) ms
+832x384 high Shop open under: GPU a frame 256.1 (259 254 251 257 261) | page's drawing 2.990 (3.37 3.04 2.93 2.51 3.08) ms
+832x384 low Shop closed whole: GPU a frame 167.4 (172 164 165 169 168) | page's drawing 1.487 (1.53 1.47 1.44 1.62 1.37) ms
+832x384 low Shop closed under: GPU a frame 167.4 (172 166 164 167 169) | page's drawing 1.460 (1.47 1.36 1.45 1.54 1.49) ms
+
+Opening it over the Plaza at 667x375, High, CPU slowed 4x, 30 times each, turns taken (quartile / median / quartile), ms from the tap until the panel rests:
+1x      whole 486 / 508 / 533   under 482 / 504 / 523   (the panel's own asking: 5 ms in all)
+2.8125x whole 485 / 560 / 697   under 503 / 552 / 644   (5 ms in all)

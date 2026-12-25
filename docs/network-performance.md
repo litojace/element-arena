@@ -2916,7 +2916,8 @@ four pieces round it. The strips that show keep their full rate. Taking turns,
 five times each, by day: 383 → 277 a frame at High, 164 → 106 at Low; at night
 384 → 270 and 161 → 104. The page's own drawing takes a little longer for the
 asking: 3.3 → 4.1 ms at High, 1.6 → 1.9 ms at Low
-(`docs/perf/heat/under-the-shop.txt`). Past the panel the pixels are the same
+(`docs/perf/heat/under-the-shop.txt`). With the Shop closed it costs nothing, and the Shop opens as
+fast as before. Past the panel the pixels are the same
 to the bit, compared at 70 spots at both levels, by day and at night (but for
 the Dash Track's running clock, which moves on between any two drawings). While
 the panel opens or closes the Plaza is drawn whole, and what a smaller panel
