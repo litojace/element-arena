@@ -1,0 +1,428 @@
+/**
+ * Every way a match can end, as the server sends it to the harness's real
+ * client: which room, what its last snapshot says, and what the account's
+ * records, coins and XP answer. The inventory's pictures ("Hiện tại") and
+ * the directions' pictures are taken from this one list.
+ */
+import { expect, type Page } from "@playwright/test";
+import {
+  createRoom,
+  openHub,
+  openPlayPanel,
+  pushUntilBattle,
+  skipTour,
+} from "../../tests/visual/helpers";
+import { ISLAND, setInsets } from "../../tests/visual/ui-measure";
+import { payoutOf, stageRef } from "../../packages/shared/src/story/rewards";
+import { storyStage } from "../../packages/shared/src/story/catalog";
+
+const AT = "2026-12-25T20:00:00Z";
+const REF = "results-2-0";
+/** What the match paid: 250 XP (a level or not) and its coins. */
+export interface Pay {
+  xpBefore: number;
+  coins: number;
+}
+const journey = (ref: string, pay: Pay) => ({
+  xp: pay.xpBefore + 250,
+  recent: [
+    { ref, amount: 75, source: "match", at: AT },
+    { ref: "2026-12-25:1", amount: 50, source: "mission", at: AT },
+    { ref: `match:${ref}`, amount: 75, source: "spark", at: AT },
+    { ref: "mission:2026-12-25:1", amount: 50, source: "spark", at: AT },
+  ],
+  season: {
+    id: "2026-12",
+    xp: 1900,
+    week: "2026-W52",
+    goals: {},
+    completed: [],
+    tiers: 30,
+    tierXp: 800,
+    itemTiers: [5, 12, 20, 30],
+  },
+  spark: { day: "2026-12-25", used: 125, limit: 500 },
+  unlocked: [],
+});
+
+export interface End {
+  name: string;
+  /** What it is, for the inventory. */
+  what: string;
+  room:
+    | { kind: "pvp"; mode: "duel" | "teams" | "ffa" }
+    | { kind: "raid"; boss: string }
+    | { kind: "spire"; floor: number }
+    | { kind: "story"; stage: string; mode: "ffa" | "duel" };
+  /** Run on the harness's snapshot `s`, as the match ends. */
+  end: string;
+  pay?: Pay;
+  /** The match report's rating, for a rated match. */
+  rating?: object;
+  /** The server's `story-result`. */
+  story?: object;
+  /** Seen by somebody watching, not playing. */
+  watched?: boolean;
+  /** Stop before the server has saved it. */
+  unsaved?: boolean;
+}
+
+const STATS =
+  "const stats = [[1480, 975, 3, 4], [830, 1210, 1, 1], [1264, 660, 4, 5], [690, 1399, 0, 0]]; s.players.forEach((p, i) => Object.assign(p.stats, { dealt: stats[i][0], received: stats[i][1], kos: stats[i][2], combos: stats[i][3] }));";
+const duel = (won: boolean, more = "") =>
+  `${STATS} s.phase = "finished"; s.winner = "${won ? "me" : "p2"}"; s.scores = { me: ${won ? 3 : 1}, p2: ${won ? 1 : 3} }; ${more}`;
+const teams = (won: boolean) =>
+  `${STATS} s.players.forEach((p, i) => (p.team = i % 2)); s.phase = "finished"; s.winner = "${won ? "me" : "p2"}"; s.winnerTeam = ${won ? 0 : 1}; s.teamScores = ${won ? "[3, 2]" : "[1, 3]"};`;
+const ffa = (scores: number[]) =>
+  `${STATS} const wins = ${JSON.stringify(scores)}; s.players.forEach((p, i) => (s.scores[p.id] = wins[i])); s.phase = "finished"; s.winner = s.players[wins.indexOf(Math.max(...wins))].id;`;
+const raidPlay = `s.raid.contributions = { me: { ...(s.raid.contributions?.me ?? {}), damage: 4210, revives: 1, pillars: 2 }, p2: { ...(s.raid.contributions?.p2 ?? {}), damage: 3805, revives: 0, pillars: 1 } };`;
+const raid = (won: boolean) =>
+  `${raidPlay} s.phase = "finished"; s.raid.result = "${won ? "victory" : "defeat"}"; s.raid.resultId = "${REF}"; s.raid.rewardStatus = "saved"; s.raid.elapsed = 104; s.raid.revives = 1; s.raid.downs = 2;`;
+
+const win = (before: number, after: number, next: object) => ({
+  rating: after,
+  before,
+  matches: 21,
+  rank: "Flare III",
+  previousRank: "Flare III",
+  next,
+});
+const T2_PAY = payoutOf(
+  stageRef("c1-t2"),
+  storyStage("c1-t2")!.stage.firstClear,
+);
+const told = (won: boolean, stars: number, added: number, paid: unknown[]) => ({
+  stageId: "c1-t2",
+  encore: false,
+  status: won ? "saved" : "lost",
+  stars,
+  seconds: 83,
+  recorded: won ? { stars, added, encore: false, paid } : undefined,
+});
+const CLIMB: Pay = { xpBefore: 5200, coins: 0 };
+
+export const ENDS: End[] = [
+  {
+    name: "duel-win",
+    what: "1v1, thắng (có hạng)",
+    room: { kind: "pvp", mode: "duel" },
+    end: duel(true),
+    pay: { xpBefore: 5200, coins: 45 },
+    rating: win(1112, 1126, { name: "Flare II", at: 1140 }),
+  },
+  {
+    name: "duel-loss",
+    what: "1v1, thua (có hạng)",
+    room: { kind: "pvp", mode: "duel" },
+    end: duel(false),
+    pay: { xpBefore: 5200, coins: 10 },
+    rating: win(1126, 1114, { name: "Flare II", at: 1140 }),
+  },
+  {
+    name: "duel-level-up",
+    what: "1v1, thắng và lên cấp",
+    room: { kind: "pvp", mode: "duel" },
+    end: duel(true),
+    pay: { xpBefore: 4060, coins: 95 },
+    rating: win(1112, 1126, { name: "Flare II", at: 1140 }),
+  },
+  {
+    name: "duel-saving",
+    what: "1v1, thắng, chưa lưu xong",
+    room: { kind: "pvp", mode: "duel" },
+    end: duel(true, `s.activityStatus = "saving";`),
+    unsaved: true,
+  },
+  {
+    name: "duel-left",
+    what: "1v1, đối thủ thoát",
+    room: { kind: "pvp", mode: "duel" },
+    end: duel(true, `s.players[1].connected = false; s.players[1].out = true;`),
+    pay: { xpBefore: 5200, coins: 45 },
+  },
+  {
+    name: "bot-win",
+    what: "Đánh với bot, thắng",
+    room: { kind: "pvp", mode: "duel" },
+    end: duel(true, `s.vsBot = "normal";`),
+    pay: { xpBefore: 5200, coins: 0 },
+  },
+  {
+    name: "bot-loss-streak",
+    what: "Đánh với bot, thua ba trận liền",
+    room: { kind: "pvp", mode: "duel" },
+    end: duel(
+      false,
+      `s.vsBot = "hard"; localStorage.setItem("arena-bot-losses", JSON.stringify({ streak: 2 }));`,
+    ),
+    pay: { xpBefore: 5200, coins: 0 },
+  },
+  {
+    name: "teams-win",
+    what: "2v2, thắng",
+    room: { kind: "pvp", mode: "teams" },
+    end: teams(true),
+    pay: { xpBefore: 5200, coins: 40 },
+  },
+  {
+    name: "teams-loss",
+    what: "2v2, thua",
+    room: { kind: "pvp", mode: "teams" },
+    end: teams(false),
+    pay: { xpBefore: 5200, coins: 10 },
+  },
+  {
+    name: "ffa-first",
+    what: "Free-for-all, hạng nhất",
+    room: { kind: "pvp", mode: "ffa" },
+    end: ffa([3, 1, 2, 0]),
+    pay: { xpBefore: 5200, coins: 40 },
+  },
+  {
+    name: "ffa-third",
+    what: "Free-for-all, hạng ba",
+    room: { kind: "pvp", mode: "ffa" },
+    end: ffa([1, 2, 3, 0]),
+    pay: { xpBefore: 5200, coins: 14 },
+  },
+  {
+    name: "raid-clear",
+    what: "Raid, hạ boss",
+    room: { kind: "raid", boss: "grumblecrag" },
+    end: raid(true),
+    pay: CLIMB,
+  },
+  {
+    name: "raid-wipe",
+    what: "Raid, thua boss",
+    room: { kind: "raid", boss: "grumblecrag" },
+    end: raid(false),
+    pay: CLIMB,
+  },
+  {
+    name: "spire-fall",
+    what: "Spire, gục ở tầng 4",
+    room: { kind: "spire", floor: 4 },
+    end: "",
+  },
+  {
+    name: "spire-zone",
+    what: "Spire, chiếm vùng 1 (tầng 10)",
+    room: { kind: "spire", floor: 10 },
+    end: "",
+  },
+  {
+    name: "story-win",
+    what: "Story, qua màn, thưởng lần đầu",
+    room: { kind: "story", stage: "c1-t2", mode: "ffa" },
+    end: `s.phase = "finished"; s.winner = "me";`,
+    story: told(true, 0b011, 0b011, [T2_PAY]),
+  },
+  {
+    name: "story-loss",
+    what: "Story, chưa qua màn",
+    room: { kind: "story", stage: "c1-t2", mode: "ffa" },
+    end: `s.phase = "finished"; s.winner = "p2";`,
+    story: told(false, 0, 0, []),
+  },
+  {
+    name: "watch-duel",
+    what: "Người xem, 1v1",
+    room: { kind: "pvp", mode: "duel" },
+    end: `${duel(true)} s.winner = "m1"; s.scores = { m1: 3, p2: 1 };`,
+    watched: true,
+    unsaved: true,
+  },
+  {
+    name: "watch-raid",
+    what: "Người xem, raid",
+    room: { kind: "raid", boss: "grumblecrag" },
+    end: `${raid(true)} s.raid.contributions = { m1: s.raid.contributions.me, p2: s.raid.contributions.p2 };`,
+    watched: true,
+    unsaved: true,
+  },
+];
+
+export const SIZE = { width: 852, height: 393 };
+
+/** The account before the match, and what it holds once saved. */
+async function account(page: Page, end: End) {
+  const pay = end.pay ?? { xpBefore: 5200, coins: 0 };
+  const ref = `${end.room.kind === "raid" ? "raid" : "match"}:${REF}`;
+  await page.addInitScript(
+    ({ journey, pay, rating }) => {
+      const w = window as any;
+      w.__economyPatch = {
+        journey: { ...journey, xp: pay.xpBefore, recent: [] },
+        balance: 1200,
+      };
+      w.__after = { journey, balance: 1200 + pay.coins };
+      w.__progress = {
+        matches: 32,
+        wins: 18,
+        fighters: { voltkit: { matches: 12, wins: 7 } },
+        achievements: [],
+        season: { id: "2026-12", matches: 32, wins: 18 },
+      };
+      w.__rating = rating;
+      localStorage.setItem(
+        "arena-unlocks:11111111-1111-4111-8111-111111111111",
+        "99",
+      );
+    },
+    { journey: journey(ref, pay), pay, rating: end.rating },
+  );
+}
+
+/** Opens the client and plays `end` out, up to its results on the screen. */
+export async function playOut(page: Page, end: End) {
+  await skipTour(page);
+  await account(page, end);
+  const errors = await openHub(page);
+  await setInsets(page, ISLAND);
+  const room = end.room;
+  if (room.kind === "story") await openStory(page, room.stage, room.mode);
+  else {
+    await page.evaluate((room) => {
+      const w = window as any;
+      if (room.kind === "pvp")
+        w.__room("pvp", { mode: room.mode, phase: "playing" });
+      else if (room.kind === "raid") w.__room("raid", { boss: room.boss });
+      else w.__room("spire", { floor: room.floor, stage: "playing" });
+    }, room);
+    await openPlayPanel(page);
+    if (end.watched) await watchRoom(page);
+    else await createRoom(page);
+  }
+  await pushUntilBattle(page);
+  await setInsets(page, ISLAND);
+  await answerReports(page, end);
+  await finish(page, end);
+  await saved(page, end);
+  return errors;
+}
+
+/** Watches the room instead of joining it, as watch-room.spec.ts does. */
+async function watchRoom(page: Page) {
+  const code = await page.evaluate(() => {
+    const w = window as any;
+    // The Watch box takes six characters, and nobody in the room is you.
+    w.__snap.code = "WATCH1";
+    for (const p of w.__snap.players) if (p.id === "me") p.id = "m1";
+    const reply = w.__reply;
+    w.__reply = (ev: string, data: unknown) =>
+      ev === "watch" ? { ok: true, code: w.__snap.code } : reply(ev, data);
+    return w.__snap.code as string;
+  });
+  await page.fill("#code", code);
+  await page.click("#watch");
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          (window as any).__push();
+          return document.body.classList.contains("spectating");
+        }),
+      { timeout: 60_000, intervals: [400] },
+    )
+    .toBe(true);
+}
+
+async function openStory(page: Page, stageId: string, mode: string) {
+  await page.evaluate(
+    ({ stageId, mode }) => {
+      const w = window as any;
+      w.__room("pvp", { mode, phase: "playing" });
+      const reply = w.__reply;
+      w.__reply = (ev: string, data: unknown) =>
+        ev === "story-stage"
+          ? { ok: true, id: "me", token: "t", code: w.__snap.code }
+          : reply(ev, data);
+      w.__snap.story = { stageId, encore: false };
+    },
+    { stageId, mode },
+  );
+  await expect
+    .poll(() => page.evaluate(() => !!(window as any).__storyStage))
+    .toBe(true);
+  await page.evaluate((id) => (window as any).__storyStage.start(id), stageId);
+}
+
+/** The server's answer to the match report: saved, records and rating. */
+const answerReports = (page: Page, end: End) =>
+  page.evaluate(
+    ({ rating, bot, mode }) => {
+      const w = window as any;
+      const reply = w.__reply;
+      const others = bot
+        ? []
+        : mode === "duel"
+          ? [{ id: "kai-id", name: "Kai", wins: 4, losses: 3 }]
+          : [];
+      w.__reply = (ev: string, data: unknown) =>
+        ev === "match-report"
+          ? {
+              ok: true,
+              report: {
+                confirmed: true,
+                records: others,
+                achievements: [],
+                rating,
+              },
+            }
+          : reply(ev, data);
+    },
+    {
+      rating: end.rating,
+      bot: /vsBot/.test(end.end),
+      mode: end.room.kind === "pvp" ? end.room.mode : "",
+    },
+  );
+
+async function finish(page: Page, end: End) {
+  if (end.room.kind === "spire") {
+    await page.evaluate((floor) => {
+      const w = window as any;
+      w.__room("spire", { floor, stage: "finished", ceiling: floor });
+      w.__push();
+    }, end.room.floor);
+    return;
+  }
+  await page.evaluate(
+    ({ change, ref, pvp }) => {
+      const w = window as any,
+        s = w.__snap;
+      if (pvp) {
+        s.matchId = ref;
+        s.activityStatus = "saved";
+      }
+      new Function("s", change)(s);
+      w.__push();
+    },
+    { change: end.end, ref: REF, pvp: end.room.kind === "pvp" },
+  );
+}
+
+/** The server saved it: the coins and the XP arrive, and the stars. */
+async function saved(page: Page, end: End) {
+  if (end.unsaved) return;
+  await page.evaluate((story) => {
+    const w = window as any;
+    w.__economyPatch = w.__after;
+    w.__sock.fire("economy-changed");
+    if (story) w.__sock.fire("story-result", story);
+  }, end.story);
+  await page.waitForTimeout(400);
+  await page.evaluate(() => (window as any).__push());
+}
+
+/** Every animation at its end, and no toast over the picture. */
+export async function settled(page: Page) {
+  await page.waitForTimeout(3200);
+  await page.evaluate(() => {
+    for (const a of document.getAnimations())
+      if (a.effect?.getTiming().iterations !== Infinity) a.finish();
+    document.getElementById("toast")?.classList.remove("show");
+  });
+  await page.waitForTimeout(500);
+}
