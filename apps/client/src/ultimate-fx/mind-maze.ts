@@ -217,6 +217,8 @@ function ringPieces(
         near: [edge(d0, side), edge(d1, side)],
         far: [edge(d0, -side), edge(d1, -side)],
         h: high(a) * 0.92,
+        // Its inner end stands free where the next ring has a gate.
+        stops: [i === 0, false],
       });
     }
   }
