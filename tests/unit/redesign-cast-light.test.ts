@@ -5,6 +5,7 @@ import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
 import {
   castingHand,
   drawCastLight,
+  drawHandLight,
 } from "../../apps/client/src/champion-redesign/cast-light";
 import {
   creatureSvgRenderer,
@@ -162,6 +163,32 @@ describe("a redesigned champion's cast", () => {
     },
   );
 
+  // The glow lay over the paw it came from, almost solid: Lumoth's, Voltkit's
+  // and Auralynx's near paws lost their outlines in every move (the lead).
+  it("leaves the paw's outline to be read through it", () => {
+    /** How much of what is under the light's middle still shows. */
+    const through = { before: 1, behind: 1 };
+    const brush = (layer: keyof typeof through) => {
+      const it = {
+        fillStyle: (_: number, alpha: number) => (
+          (through[layer] *= 1 - alpha),
+          it
+        ),
+        fillCircle: () => it,
+      };
+      return it;
+    };
+    drawHandLight(brush("before"), brush("behind"), [0, 0], 1, {
+      color: 0xffd95a,
+      radius: 12,
+      lit: 1,
+      unit: 1,
+    });
+    expect(through.before).toBeGreaterThan(0.55);
+    // It is as bright as it was round the paw and behind it.
+    expect(through.behind).toBeLessThan(0.2);
+  });
+
   it.each(IDS)("%s: has a light at the hand in place of the ring", (id) => {
     const today = basic(id);
     useRedesign(id, POLISHED[id]!);
@@ -171,10 +198,11 @@ describe("a redesigned champion's cast", () => {
     );
     const { color } = CHARACTERS[id],
       lit = now.map((frame) => light(frame, color));
-    expect(Math.max(...lit)).toBeGreaterThan(0.3);
+    // Its brightest is behind the body now, not over the paw (0.3 before).
+    expect(Math.max(...lit)).toBeGreaterThan(0.18);
     // It swells and fades, and is gone after.
     for (let i = 1; i < lit.length; i++)
-      expect(Math.abs(lit[i] - lit[i - 1])).toBeLessThan(0.25);
+      expect(Math.abs(lit[i] - lit[i - 1])).toBeLessThan(0.15);
     expect(lit.at(-1)).toBe(0);
   });
 });

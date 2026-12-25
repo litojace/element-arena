@@ -336,7 +336,12 @@ export const voltkitPolished: Redesign = {
           marks: { up: line("M100 120V166", t.stripe, 9, 0.5) },
         }),
         ...(arms === "raised" &&
-          raisedArms(k, dir, { fur: t.fur, pad: t.cream, sleeve })),
+          raisedArms(k, dir, {
+            fur: t.fur,
+            pad: t.cream,
+            sleeve,
+            tucked: true,
+          })),
         tail: tail(k, t, back),
         wings: dir === "left" ? wings : wings + mirrored(wings),
         scarf: kerchief(k, t, dir),

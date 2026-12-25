@@ -29,6 +29,23 @@ const OPEN = {
     ).map(([x, y]): Pt => [x * way, y]),
   ),
 };
+/**
+ * The same for an arm that strikes out from under a ruff or a scarf
+ * (Redesign.strikeOut): its shoulder is over the body's front edge by then, so
+ * the line along its underside begins there, not on the belly.
+ */
+const TUCKED: typeof OPEN = {
+  edge: OPEN.edge.replace("M8.6 6Q7.8 12 9.4 17", "M8.4 11.7Q8.6 14.5 9.4 17"),
+  swells: [
+    [
+      [8.6, 14.2],
+      [8.4, 11.7],
+      [8.4, 10.6],
+      [8.4, 9.4],
+    ],
+    OPEN.swells[1],
+  ],
+};
 /** Where a band goes round the wrist, from the shoulder. */
 export const RAISED_WRIST = 15.5;
 /** Three digging claws at the ends of the toes, short and round. */
@@ -66,6 +83,8 @@ interface RaisedArm {
    * arms the owner approved as they are.
    */
   lined?: boolean;
+  /** It strikes out from under a ruff or a scarf (Redesign.strikeOut). */
+  tucked?: boolean;
 }
 /** In profile the resting paw lies forward: the raised arm starts from there. */
 const SIDE_TURN = 38;
@@ -83,6 +102,7 @@ export function raisedArms(
     shoulder = { front: [116, 126], side: [105, 126] },
     size = 1,
     lined = false,
+    tucked = false,
   }: RaisedArm,
 ): Layers {
   const isOpen = dir === "left" && !lined;
@@ -108,16 +128,17 @@ export function raisedArms(
       : dot(0, 25.4, 4.8, 3.9, pad, 0.95) +
         dot(-6.6, 19.6, 1.9, 2.1, pad, 0.95) +
         dot(6.6, 19.6, 1.9, 2.1, pad, 0.95);
+  const across = tucked ? TUCKED : OPEN;
   const arm =
     under +
     k.form(
       `${EDGE}Z`,
       coat,
       palm + line("M-5 31.4V28.6M5 31.4V28.6", fur.ink, 1.7, 0.55),
-      { outline: isOpen ? OPEN.edge : EDGE },
+      { outline: isOpen ? across.edge : EDGE },
     ) +
     (isOpen
-      ? OPEN.swells
+      ? across.swells
           .map((run) => flat(swelling(run, CHAMPION_OUTLINE), fur.ink))
           .join("")
       : "") +

@@ -270,6 +270,7 @@ export const auralynxPolished: Redesign = {
             pad: t.white,
             sleeve,
             worn: gauntlet(t, [0, 13], 0),
+            tucked: true,
           })),
         // It starts under the body; from behind it lies over it, whole.
         tail: back
