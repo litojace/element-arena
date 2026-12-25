@@ -2,10 +2,12 @@
  * A story stage's results, its own sheet in place of a match's or a
  * raid's (owner, 20 Dec 2026): the stage, how it went, its three star
  * goals (each met one lit, NEW on those this fight added), the time, what
- * the first clear paid, whether the stars are saved, and two buttons:
- * Play again (gold, the stage again from the story: the server refuses a
- * story room's rematch) and Leave (red: back to the world map when the
- * stage was started there, world/map-return.ts; else to the Lobby).
+ * the first clear paid, whether the stars are saved, and two buttons
+ * (resultActions): after a win, Continue (gold) and Play again; after a
+ * loss, Play again (gold) and Leave (red). Continue and Leave go back to the
+ * world map when the stage was started there (world/map-return.ts), else to
+ * the Lobby. Play again asks the story for the stage: the server refuses a
+ * story room's rematch.
  *
  * Drawn by the match's overlay (battle/match-overlays.ts) and the raid's
  * (raid-ui.ts, the Keeper) once a story room is finished
@@ -75,7 +77,7 @@ export function noteStoryResult(code: string | undefined, data: unknown) {
   return true;
 }
 
-/** How long Leave waits for a win's save before opening the map anyway. */
+/** How long Continue waits for the save before opening the map anyway. */
 export const SAVE_WAIT_MS = 6000;
 const saveWaiters = new Set<() => void>();
 const saveEnded = (code: string) =>
@@ -202,6 +204,22 @@ function payMarkup(paid: readonly StoryPayout[]) {
   return head || chests ? `<div class="story-pays">${head}${chests}</div>` : "";
 }
 
+/**
+ * The sheet's two buttons, the one to press first in gold. A win goes on
+ * along the trail, so nothing on it is a way out (red) and Play again is
+ * the quiet one; a loss is tried again, or left.
+ */
+function resultActions(won: boolean) {
+  const again = (look: string) =>
+    `<button class="${look} result-again" id="story-again">${iconLabel("again", t("story.result.again"))}</button>`;
+  const onward = `<button class="primary btn-primary" id="story-continue">${iconLabel("trail", t("storymap.continue"))}</button>`;
+  const leave = `<button class="secondary btn-secondary leave-button" id="story-leave">${iconLabel("leave", t("story.result.leave"))}</button>`;
+  const buttons = won
+    ? onward + again("secondary btn-secondary")
+    : again("primary btn-primary") + leave;
+  return `<div class="result-actions">${buttons}</div>`;
+}
+
 /** The sheet's markup (pure: the same facts give the same markup). */
 export function storyResultsMarkup(
   state: Snapshot,
@@ -263,8 +281,7 @@ export function storyResultsMarkup(
         ? `<p class="story-save is-error" role="status">${esc(t("story.result.unavailable"))}</p>`
         : `<p class="story-save" role="status">${esc(t("story.result.saving"))}</p>`;
   const pay = payMarkup(result?.recorded?.paid ?? []);
-  const actions = `<div class="result-actions"><button class="primary btn-primary result-again" id="story-again">${iconLabel("again", t("story.result.again"))}</button><button class="secondary btn-secondary leave-button" id="story-leave">${iconLabel("leave", t("story.result.leave"))}</button></div>`;
-  return `<div class="overlay-card action-overlay match-sheet story-sheet is-dark ${won ? "is-victory" : "is-defeat"}">${won && !still ? confettiMarkup() : ""}<span class="eyebrow">${esc(kicker)}</span><h2>${heading}</h2><div class="panel-scroll" tabindex="0" role="region" aria-label="${esc(t("story.result.stars", { n: starCount(held) }))}"><div class="story-body"><div class="story-cols"><div class="story-col">${stars}${goals}${save}</div><div class="story-col">${time}${pay}${note}</div></div></div></div><div class="panel-actions">${actions}</div></div>`;
+  return `<div class="overlay-card action-overlay match-sheet story-sheet is-dark ${won ? "is-victory" : "is-defeat"}">${won && !still ? confettiMarkup() : ""}<span class="eyebrow">${esc(kicker)}</span><h2>${heading}</h2><div class="panel-scroll" tabindex="0" role="region" aria-label="${esc(t("story.result.stars", { n: starCount(held) }))}"><div class="story-body"><div class="story-cols"><div class="story-col">${stars}${goals}${save}</div><div class="story-col">${time}${pay}${note}</div></div></div></div><div class="panel-actions">${resultActions(won)}</div></div>`;
 }
 
 /** What the sheet's buttons do, handed over once by main.ts. */
@@ -299,11 +316,12 @@ async function playAgain(stageId: string, encore: boolean) {
 
 let leaving = false;
 /**
- * Leave: out of this room, then back on the map it was started from. A
- * win waits on its sheet ("Saving your stars…") for the save first, so
- * the map shows the stage's new stars and picks the next stop.
+ * Continue, or a loss's Leave: out of this room, then back on the map it
+ * was started from. A win waits on its sheet ("Saving your stars…") for the
+ * save first, so the map shows the stage's new stars and picks the next
+ * stop.
  */
-async function leaveStage(code: string, stageId: string, won: boolean) {
+async function backToMap(code: string, stageId: string, won: boolean) {
   if (leaving || !deps) return;
   leaving = true;
   try {
@@ -356,6 +374,8 @@ export function renderStoryResults(
     );
   const again = overlay.querySelector<HTMLButtonElement>("#story-again");
   if (again) again.onclick = () => void playAgain(story.stageId, story.encore);
-  const out = overlay.querySelector<HTMLButtonElement>("#story-leave");
-  if (out) out.onclick = () => void leaveStage(state.code, story.stageId, won);
+  const out = overlay.querySelector<HTMLButtonElement>(
+    "#story-continue, #story-leave",
+  );
+  if (out) out.onclick = () => void backToMap(state.code, story.stageId, won);
 }
