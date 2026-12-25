@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
-  PITCH_BOTS,
   PLAZA_RETURN_MS,
   PlazaWorld,
-  TOWNSFOLK,
   townsfolkFor,
 } from "../../apps/server/src/plaza";
+import { PITCH_BOTS, TOWNSFOLK } from "../../packages/shared/src/plaza-cast";
 import { CHAMPION_SKIN_BY_ID } from "../../packages/shared/src/shop";
 import { FIGHTER_IDS } from "../../packages/shared/src/index";
 import {

@@ -13,7 +13,7 @@ import {
   playOfDayHeading,
   playOfDayMode,
 } from "../../packages/shared/src/play-of-day";
-import { PITCH_BOTS, TOWNSFOLK } from "../../apps/server/src/plaza";
+import { PITCH_BOTS, TOWNSFOLK } from "../../packages/shared/src/plaza-cast";
 import { FOLK_KEYS } from "../../apps/client/src/plaza/plaza-words";
 
 // The Plaza in six languages (i18n/areas/plaza/). Its quests, spots,
