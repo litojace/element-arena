@@ -71,8 +71,9 @@ export const CHAPTER_2_PRACTICE = chapter2("practice", { before: "c2-t8" }, [
           { at: SLIDE.at, cue: "slide" },
         ],
         camera: {
-          from: { x: 4, y: 0, zoom: 1.08 },
-          to: { x: -4, y: 0, zoom: 1.08 },
+          // (The idol's crown stays under the narrator's words.)
+          from: { x: 4, y: 2.5, zoom: 1.08 },
+          to: { x: -4, y: 2.5, zoom: 1.08 },
           ms: 5000,
         },
         actors: [
