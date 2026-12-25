@@ -1,4 +1,4 @@
-import { BATTLE_GROUND_FLAT, PLAZA_SHADOW_ALPHA } from "../ground";
+import { BATTLE_GROUND_FLAT } from "../ground";
 import { plazaGround, plazaGroundY } from "./plaza-cosmetics";
 
 /**
