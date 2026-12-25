@@ -34,7 +34,17 @@ import {
 } from "../../apps/client/src/ultimate-fx/wraith-bow";
 import { deep, fakeScene } from "./ultimate-scene";
 
+const INKY = 0x7b5be0;
 const ultimate = (id: CharacterId) => CHARACTERS[id].skills[ULT_SLOT];
+/** Whether (x, y) is inside a closed outline. */
+const holds = (outline: { x: number; y: number }[], x: number, y: number) =>
+  outline.reduce((inside, p, i) => {
+    const q = outline[(i || outline.length) - 1]!;
+    return p.y > y !== q.y > y &&
+      x < ((q.x - p.x) * (y - p.y)) / (q.y - p.y) + p.x
+      ? !inside
+      : inside;
+  }, false);
 /** A zone of `ability` as the server makes one, `radius` wide. */
 const zoneOf = (ability: Ability, radius: number, life: number): Zone => ({
   id: 1,
@@ -285,6 +295,44 @@ describe("the raised ultimates draw the true edge", () => {
     expect(moved.length).toBeGreaterThan(20);
     expect(Math.max(...moved)).toBeGreaterThanOrEqual(100);
     expect(moved).toEqual([...moved].sort((p, q) => p - q));
+  });
+
+  it("shadopus: no arm's hole lies on the bare floor, from first to last", () => {
+    const ability = ultimate("shadopus"),
+      // The middle: ink that has run all the way out is placed, not redrawn.
+      at = { x: 0, y: 0 };
+    let open = 0,
+      closing = 0;
+    const check = (when: string, drawn: ReturnType<typeof fakeScene>) => {
+      // An arm's hole lies this much wider than deep, and nothing else does.
+      // Under a unit wide there is nothing to see.
+      const holes = drawn.ellipses.filter(
+        ([, , w, h]) => w > 1 && Math.abs(w / h - 2.7 / 1.2) < 1e-6,
+      );
+      for (const [x, y, w] of holes) {
+        if (w > 20) open++;
+        else closing++;
+        expect(
+          drawn.outlines.some((ink) => holds(ink, x, y)),
+          `${when}: a hole ${w} wide at ${x}, ${y}`,
+        ).toBe(true);
+      }
+    };
+    for (const angle of [0, 2.2])
+      for (let k = 0; k <= 1; k += 0.005) {
+        const up = fakeScene({ held: true }),
+          through = fakeScene({ moments: [k] }),
+          when = `aimed ${angle}, ${k.toFixed(3)} through`;
+        const { x, y } = at,
+          aim = [x + Math.cos(angle), y + Math.sin(angle)] as const;
+        drawWindup(up.graphics(), ability, x, y, angle, ...aim, INKY, k, 9);
+        check(`${when} its wind-up`, up);
+        playCast(through.scene, ability, x, y, angle, INKY, false, () => at);
+        check(`${when} its grasp`, through);
+      }
+    // They shrink away with it, not all at once.
+    expect(open).toBeGreaterThan(100);
+    expect(closing).toBeGreaterThan(20);
   });
 
   it("mossloth: the turf is out to the hedge before the hedge rises", () => {
