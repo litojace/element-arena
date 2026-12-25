@@ -287,11 +287,17 @@ function spare(m: PitchMatch, bot: PitchBot, people: readonly PitchPerson[]) {
   return n;
 }
 
-/** The way from `from` to the middle of the goal `side` attacks (length 1),
- * and how far it is (px). */
+/** The middle of the mouth of the goal `side` attacks. */
+export const goalMouth = (side: PitchSide): Way => ({
+  x: side === 0 ? PLAZA_PITCH.x1 : PLAZA_PITCH.x0,
+  y: MOUTH_Y,
+});
+/** The way from `from` to just behind that mouth (length 1), and how far it
+ * is (px). */
 function toGoal(side: PitchSide, from: Way) {
-  const x = (side === 0 ? PLAZA_PITCH.x1 + 30 : PLAZA_PITCH.x0 - 30) - from.x,
-    y = MOUTH_Y - from.y,
+  const mouth = goalMouth(side),
+    x = mouth.x + (side === 0 ? 30 : -30) - from.x,
+    y = mouth.y - from.y,
     far = Math.hypot(x, y) || 1;
   return { x: x / far, y: y / far, far };
 }

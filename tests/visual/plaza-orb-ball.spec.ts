@@ -78,3 +78,22 @@ test("three bots in kits, and a mark for your side and goal", async ({
   await snap(page, info, "orb-ball-sides");
   expect(errors).toEqual([]);
 });
+
+test("GOAL! stands at the goal the ball went into", async ({ page }) => {
+  const errors = await openPlaza(page);
+  // The news comes with the ball already back on the centre spot.
+  const signs = await page.evaluate(() => {
+    const w = window as any;
+    return [0, 1].map((side) => {
+      const news = { kind: "goal", id: "someone", name: "Mia", side };
+      w.__sock.fire("plaza-news", news);
+      return w.__plaza.signs().at(-1);
+    });
+  });
+  // Blue (0) attacks the right goal, red the left one.
+  expect(signs).toEqual([
+    { text: "GOAL!", x: 2580, y: 850 },
+    { text: "GOAL!", x: 1980, y: 850 },
+  ]);
+  expect(errors).toEqual([]);
+});

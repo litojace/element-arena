@@ -68,6 +68,7 @@ import { ledGlass, ledRig, ledShade, ledWords } from "./plaza-stage-art";
 import { lilyPad, pondWater } from "./plaza-pond-art";
 import { flowerArch, signWords } from "./plaza-props-art";
 import { benchMove } from "./pitch-bench";
+import { goalMouth } from "../../../../packages/shared/src/plaza-pitch";
 import { GOAL_DEPTH, GOAL_SLICES, drawGoalSlice } from "./plaza-goal-art";
 import { floodMast, scoreboardArt } from "./plaza-pitch-art";
 import { GFX } from "../hub-art/gfx";
@@ -1110,16 +1111,19 @@ export function openPlaza(options: PlazaScreenOptions) {
     }
     if (n.kind === "goal") {
       goalAt = T;
+      // At the goal it went into: the ball may be back on the centre spot
+      // by the time the news comes.
+      const mouth = goalMouth(n.side === 0 ? 0 : 1);
       FX.push({
         text: t("plaza.fx.goal"),
-        x: ball.x,
-        y: ball.y - 50,
+        x: mouth.x,
+        y: mouth.y - 50,
         t: 0,
         life: 1.5,
       });
       burst(
-        ball.x,
-        ball.y,
+        mouth.x,
+        mouth.y,
         20,
         "✦",
         22,
@@ -7066,6 +7070,9 @@ export function openPlaza(options: PlazaScreenOptions) {
         visibility: document.visibilityState,
       }),
       confetti: () => FX.filter((f) => f.cf).length,
+      /** Words over the ground now ("GOAL!"), and where (tests). */
+      signs: () =>
+        FX.filter((f) => f.text).map(({ text, x, y }) => ({ text, x, y })),
       SPOTS,
       /** Fishing's line now: null, "cast", "wait" or "bite" (tests). */
       get fishing() {
