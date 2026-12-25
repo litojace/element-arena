@@ -19,6 +19,7 @@ import { EAR_ROOT } from "./base";
 import { metal, rounded, type Spine } from "./materials";
 import {
   ball,
+  bodyCoat,
   backTicks,
   blush,
   crownTicks,
@@ -28,6 +29,7 @@ import {
   stub,
   underHead,
   TODAY_FIGURE,
+  torsoOver,
   type Figure,
   type Fur,
   type Kit,
@@ -36,7 +38,7 @@ import { ownArms } from "./own-arms";
 import { ARM_POSES } from "./arm-poses";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { HANGING } from "./limb-motion";
-import { armIn, restingArm, wristOf } from "./arm-rest";
+import { armIn, restingArm, wristOf, type RestingArm } from "./arm-rest";
 import { RAISED_WRIST, raisedArms } from "./raised-arm";
 
 /**
@@ -388,10 +390,14 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
       piping: ctx.sleeve.trim,
     };
     /** An arm in its own pose, its coils round the wrist. */
-    const resting = (name: "armL" | "armR") => {
-      const arm = armIn(ARM_POSES.coilemur, dir, name === "armL"),
-        { x, y, angle } = wristOf(arm);
-      return restingArm(k, fur, arm, name, sleeve) + cuff(t, x, y, 7.4, angle);
+    const resting = (
+      name: "armL" | "armR",
+      arm: RestingArm = armIn(ARM_POSES.coilemur, dir, name === "armL"),
+    ) => {
+      const { x, y, angle } = wristOf(arm);
+      return (
+        restingArm(k, dir, fur, arm, name, sleeve) + cuff(t, x, y, 7.4, angle)
+      );
     };
     let layers: Layers;
     if (dir === "left") {
@@ -401,9 +407,10 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
         legR: stub(k, fur, 100 + foot.out - 5, foot.half),
         body: k.form(
           figure.body.side,
-          ball(k, "body", fur, [100, 152, 36]),
+          bodyCoat(k, fur, dir),
           dot(80, 148, 16, 22, t.cream, 0.95) + underHead(k, fur.deep),
         ),
+        armL: resting("armL", ARM_POSES.coilemur.far),
         armR: resting("armR"),
         earFar:
           ear(k, t, b, "earFar", shift(b.ear.far)) +
@@ -418,9 +425,11 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
         tail: magnet(k, t, b.tail.front, b.tail.turns, back),
         legL: stub(k, fur, 100 - foot.out, foot.half),
         legR: stub(k, fur, 100 + foot.out, foot.half),
-        body: k.form(
-          figure.body.front,
-          ball(k, "body", fur, [100, 152, 38]),
+        body: torsoOver(
+          k,
+          dir,
+          fur,
+          figure.body,
           (back ? backTicks(fur.deep) : dot(100, 150, 21, 21, t.cream, 0.95)) +
             underHead(k, fur.deep),
         ),

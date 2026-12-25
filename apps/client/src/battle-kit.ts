@@ -71,6 +71,7 @@ export {
 export { drawLetGo } from "./ultimate-fx/held";
 export { drawLasting } from "./skill-fx";
 export { addPictures } from "./skill-fx/champion-pictures";
+export { addCastLights } from "./animation/cast-light-images";
 export { noteFlight, noteUnseenFlight } from "./fx-bits/flight";
 export { holdPin } from "./skill-fx/halcyra/pinning-quill";
 export { holdSunlink } from "./ultimate-fx/sunlink";

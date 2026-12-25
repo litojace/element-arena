@@ -1,3 +1,4 @@
+import type { BackWeapon } from "./back-weapon";
 import type { CharacterId } from "@arena/shared";
 import type { Facing } from "../animation/controller";
 import type { CreaturePart, Mood } from "../creature-design";
@@ -78,7 +79,14 @@ export interface RedesignContext {
  * own bracelet closes it), how it is cut.
  */
 export interface Sleeve {
+  /** The garment's front: the sleeve's color at the shoulder. */
+  front: string;
+  /** Its own farther down: a dark one is lighter there, so it reads. */
   cloth: string;
+  /** Its garment has a seam at the armhole: what is on its front ends there. */
+  seam?: boolean;
+  /** The champion's line, for where the sleeve's thins to nothing. */
+  ink: string;
   trim: string | null;
   /** A line of trim round the whole cloth, where no cuff closes it. */
   piping?: string | null;
@@ -91,8 +99,12 @@ export interface ArmSeat {
   raised: readonly [number, number];
   /** How far a raised piece is turned back, to stand upright (degrees). */
   turn: number;
-  /** It hangs over the resting arm; otherwise the paw closes over it. */
-  over?: true;
+}
+/** Where a plate goes round the right wrist, and its turn from an arm that hangs. */
+export interface WristSeat {
+  at: readonly [number, number];
+  /** Degrees. */
+  turn: number;
 }
 /** The outer top of the right shoulder, and how far the arm slopes there. */
 export interface ShoulderSeat {
@@ -110,14 +122,22 @@ export interface Redesign {
   >;
   /**
    * The turn a limb gives for the game's arm pose (rig-limbs.ts). `up` is the
-   * sign that raises it outward in this view.
+   * sign that raises it outward in this view. `raise` is there side on in a
+   * greeting or a victory, whose moves are told from the front: how far the
+   * move lifts this arm (radians; below 0 it is drawn in over the belly).
    */
   limbSwing?: (
     turn: number,
-    pose: { up: 1 | -1; casting: boolean; lateral: boolean },
+    pose: { up: 1 | -1; casting: boolean; lateral: boolean; raise?: number },
   ) => number;
   /** A raised arm: how far its shoulder slides (rig units), and its length. */
   armReach?: { slide: number; length: number };
+  /**
+   * In profile, how far forward and down the near shoulder moves as that arm
+   * strikes (rig units), for one hidden by a ruff or a scarf: the paw comes
+   * out below it.
+   */
+  strikeOut?: readonly [forward: number, down: number];
   /**
    * The design draws its arms a second time for when they are raised
    * (RedesignContext.arms); the rig changes over by the arm's angle.
@@ -167,20 +187,17 @@ export interface Redesign {
   propHead?: Record<RedesignView, readonly [number, number]>;
   /** The other end of it: the foot of its handle. */
   propFoot?: Record<RedesignView, readonly [number, number]>;
-  /** The blade in its near paw in profile, facing left: a skin's own replaces it. */
-  sideBlade?: {
-    hilt: readonly [number, number];
-    tip: readonly [number, number];
-  };
-  /** Where the top of what it holds on a stick shows clear of its own parts. */
-  poleTop?: Partial<Record<RedesignView, readonly [number, number]>>;
-  /** The paw that stick is held in, where it is not today's. */
-  polePaw?: Partial<Record<RedesignView, readonly [number, number]>>;
+  /** Its arms come out from under its torso: from behind only, or in front too. */
+  armsUnder?: true | "behind";
+  /** A weapon on its back, which its paw takes for a strike. */
+  backWeapon?: BackWeapon;
   /**
    * Where the skins' cuffs or small held things go, in the finished picture's
    * units: the right arm's, which the left one mirrors.
    */
   armSeat?: Partial<Record<RedesignView, ArmSeat>>;
+  /** Where a skin's plate goes on the right wrist, in the same units. */
+  wrists?: Record<RedesignView, WristSeat>;
   /** Where a skin's shoulder pads sit, at rest and on a raised arm. */
   shoulders?: Partial<
     Record<RedesignView, Record<"rest" | "raised", ShoulderSeat>>
@@ -191,7 +208,7 @@ export interface Redesign {
   longCut?: Record<RedesignView, string>;
   /**
    * Half the width of its body, where that is more than the garment pattern
-   * says: an Epic coat's back and a kimono's drapes are hung by it.
+   * says: an Epic coat's back is hung by it.
    */
   girth?: number;
   /** How far the art reaches below the standard feet line (ground.ts). */

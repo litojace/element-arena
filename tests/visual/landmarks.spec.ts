@@ -10,7 +10,7 @@ import {
   seenPoint,
   type PartViews,
 } from "../../apps/client/src/animation/part-point";
-import { raisedArmsOf } from "../../apps/client/src/champion-redesign/registry";
+import { risingArms } from "../../apps/client/src/animation/assets";
 import { LANDMARKS } from "../../apps/client/src/fx-bits/landmarks";
 import { CLASSIC } from "./cast";
 
@@ -33,8 +33,9 @@ const spots = Object.entries(LANDMARKS).flatMap(([id, rows]) =>
         (["down", "left", "right", "up"] as const).flatMap((dir) => {
           const who = id as CharacterId,
             look = skin ? { skin, stage: 3 } : undefined,
-            lifts: readonly string[] = raisedArmsOf(who, dir);
-          // An arm that is drawn again to be raised is checked on both drawings.
+            lifts: readonly string[] = risingArms(who, dir);
+          // An arm that is drawn again to be raised is checked on both drawings;
+          // in profile the far one never is.
           return (lifts.includes(part) ? [false, true] : [false]).map(
             (raised) => {
               const seen = seenPoint(who, dir, part, [x, y], views, {

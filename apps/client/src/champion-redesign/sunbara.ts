@@ -11,7 +11,7 @@ import {
 } from "./kit";
 import { jointsOf } from "./plush/joints";
 import { LOW_FORWARD, softly } from "./plush/limb-motion";
-import { raisedArms } from "./plush/raised-arm";
+import { IN_PAWS, raisedArms } from "./plush/raised-arm";
 import type {
   Layers,
   Redesign,
@@ -348,6 +348,7 @@ export const sunbaraRedesign: Redesign = {
     accent: "#ffb52e",
   },
   garmentCut: SUNBARA_CUT,
+  armsUnder: "behind",
   longCut: SUNBARA_ROBE,
   girth: SUNBARA_GIRTH,
   groundDrop: 4.9,
@@ -356,6 +357,11 @@ export const sunbaraRedesign: Redesign = {
     lateral ? softly(turn, LOW_FORWARD) : turn,
   armReach: { slide: 5, length: 1.35 },
   raisedArms: ["down", "left", "up"],
+  // Its paws, folded on the belly.
+  armSeat: {
+    down: { ...IN_PAWS.down!, rest: [118, 155] },
+    left: { ...IN_PAWS.left!, rest: [85, 156] },
+  },
   // Clear of the fringe, which lies over the face.
   lowBrow: 2.8,
   // The rig's joints, on the shoulders and hips of this body.
@@ -481,18 +487,13 @@ export const sunbaraRedesign: Redesign = {
               .join(""),
       };
     }
-    if (sleeve) {
-      const { armL, armR } = sunbaraSleeves(k, dir, sleeve);
-      layers = {
-        ...layers,
-        armL: layers.armL + armL,
-        armR: layers.armR + armR,
-      };
-    }
+    if (sleeve)
+      layers = { ...layers, ...sunbaraSleeves(k, dir, sleeve, layers) };
     if (ctx.arms === "raised")
       Object.assign(
         layers,
         raisedArms(k, dir, {
+          lined: true,
           fur: { lit: t.p.mid, coat: t.p.mid, mid: t.coat, ink: t.p.dark },
           pad: t.snout,
           sleeve,

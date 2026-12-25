@@ -36,6 +36,7 @@ export const WA_ART: Record<string, SkinArt> = Object.fromEntries(
       ...(id === "duskveil" || id === "tidefin" || id === "pyranda"
         ? { heldOff: true }
         : {}),
+      ...(id === "tidefin" ? { onPole: true } : {}),
       // The Tsukimi Usagi's mallet is a wooden kine for pounding mochi.
       ...(id === "astrabun"
         ? { weapon: { handle: "#c89a5a", head: "#e8c88a" } }

@@ -1,12 +1,12 @@
 import { redesignOf } from "../champion-redesign/registry";
-import { putInPaw } from "./arm-seat";
+import { hipLayer, putInPaw } from "./arm-seat";
 import type { Kit } from "./modern-designs";
 import {
   legendDetails,
   malletHead,
   lanternSpot,
-  bladeLine,
   bladeUnseen,
+  swordInHand,
   type Details,
 } from "./legend-details";
 // Registers the costumes these details are drawn over.
@@ -133,7 +133,7 @@ const DETAILS: Details = {
         "none",
       );
     k.put(
-      k.side ? "flame" : "body",
+      hipLayer(k, k.side ? "flame" : "body"),
       strap(sx - 8.2) +
         strap(sx + 8.2) +
         rivet(k, sx - 8.2, sy - 7, 0.9, STEEL) +
@@ -564,7 +564,7 @@ const DETAILS: Details = {
       );
     };
     const at = towerSpot(k);
-    k.put(at.part, tower(at.x, at.y, at.w));
+    k.put(at.part, tower(at.x, at.y, at.w), !!at.paw && k.back);
     const y = k.ht + 12;
     const sprout = (x: number, yy: number, lean: number) =>
       k.line(
@@ -1355,20 +1355,12 @@ const ownRiptide = DETAILS.tidefin;
 DETAILS.tidefin = (k) => {
   ownRiptide?.(k);
   if (bladeUnseen(k)) return;
-  const { hx, hy, tx, ty } = bladeLine(k);
-  const len = Math.hypot(tx - hx, ty - hy),
-    ux = (tx - hx) / len,
-    uy = (ty - hy) / len,
-    nx = -uy,
-    ny = ux;
-  /** A point along the blade (t from the hilt) and across it (w). */
-  const P = (t: number, w = 0) =>
-    `${(hx + ux * t + nx * w).toFixed(1)} ${(hy + uy * t + ny * w).toFixed(1)}`;
+  const { P, len, butt, put } = swordInHand(k),
+    end = butt(-6);
   const L = VANGUARD_LOOK.tidefin;
-  k.put(
-    "armR",
+  put(
     k.path(
-      `M${P(-6, -2.4)}L${P(6, -2.4)}L${P(6, 2.4)}L${P(-6, 2.4)}Z`,
+      `M${P(end, -2.4)}L${P(6, -2.4)}L${P(6, 2.4)}L${P(end, 2.4)}Z`,
       "#2a3a5a",
       k.ink,
       0.8,

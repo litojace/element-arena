@@ -2,6 +2,7 @@
 import type Phaser from "phaser";
 import type { CharacterId } from "@arena/shared";
 import { rigAssets, type RigAsset } from "../../../animation/assets";
+import { borrowedBy } from "../../../animation/mirrored-art";
 import { FighterRig } from "../../../animation/rig";
 import { seatedAssets } from "../../../animation/seat-cloth";
 import type { RigPixels } from "../../../animation/rig-raster";
@@ -41,8 +42,10 @@ export const facingAssets = (
   champion: CharacterId,
   facings: ReadonlySet<PoseOrder["facing"]>,
 ) => {
-  const seen = [...facings].map((f) => facingKey(champion, f));
-  return assets.filter((a) => seen.some((key) => a.key.startsWith(key)));
+  const starts = [...facings].map((f) => facingKey(champion, f)),
+    seen = (key: string) => starts.some((start) => key.startsWith(start)),
+    borrowed = borrowedBy(seen);
+  return assets.filter(({ key }) => seen(key) || borrowed.has(key));
 };
 /** How its textures' keys start, facing one way (assets.ts, rigKey). */
 const facingKey = (champion: CharacterId, facing: string) =>
@@ -65,15 +68,13 @@ export const championRig =
     const rig = new Rig(scene, champion, assets);
     rig.setDepth(depth);
     let drawn = false;
-    const seen = facingsOf(order).map((f) => facingKey(champion, f));
+    const seen = new Set(facingsOf(order));
     return {
-      parts: assets
-        .filter((a) => seen.some((prefix) => a.key.startsWith(prefix)))
-        .map(({ key }) => ({
-          key,
-          painted: zoom * ART_PER_RIG_UNIT,
-          setShare: (share) => pixels.setShare(key, share),
-        })),
+      parts: facingAssets(assets, champion, seen).map(({ key }) => ({
+        key,
+        painted: zoom * ART_PER_RIG_UNIT,
+        setShare: (share) => pixels.setShare(key, share),
+      })),
       get lift() {
         return rig.lift;
       },

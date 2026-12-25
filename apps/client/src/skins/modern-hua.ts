@@ -1,6 +1,6 @@
 import { redesignOf } from "../champion-redesign/registry";
 import { antennaRoots } from "./antenna-hang";
-import { inPawOr, putInPaw } from "./arm-seat";
+import { buttBelow, inPawOr, putInPaw, type PropSpot } from "./arm-seat";
 import { tiedRound } from "./head-stretch";
 import { brimVeil } from "./hat-veil";
 import { sideKnot } from "./one-side";
@@ -245,7 +245,19 @@ export const HUA: Record<CharacterId, Design> = {
             "#fff36a",
           ),
       ).join("");
-    const inPaw = (x: number, y: number) => string(x + 2, y - 8, 6);
+    // Today's folded paw is over its middle. From one that hangs by the floor
+    // it hangs clear of it on a bamboo stick, as it is hung out at a door,
+    // ahead of its sleeve.
+    const inPaw = (x: number, y: number, ahead: number) => {
+      if (!ahead) return string(x + 2, y - 8, 6);
+      const tip = [x + ahead * 22, y - 27] as const;
+      const stick = `M${buttBelow([x, y], tip, 11).join(" ")}L${tip.join(" ")}`;
+      return (
+        k.line(stick, k.ink, 3.4) +
+        k.line(stick, "#c8a05a", 2) +
+        string(...tip, 6)
+      );
+    };
     if (k.back) {
       backUnder(
         k,
@@ -498,15 +510,16 @@ export const HUA: Record<CharacterId, Design> = {
         ),
       );
     }
-    const bowl = inPawOr(
+    const bowl = inPawOr<PropSpot | null>(
       k,
-      [3, -4],
+      // Its rim in the paw, the bowl on the belly's side, clear of the cuff.
+      [k.side ? 11 : -10, 0],
       k.back
         ? null
         : { part: "body", x: cx(k) + (k.side ? k.side * 6 : 8), y: k.B - 8 },
     );
     if (bowl) {
-      const { part, x: bx, y: by } = bowl;
+      const { part, x: bx, y: by, paw } = bowl;
       k.put(
         part,
         k.path(
@@ -523,6 +536,7 @@ export const HUA: Record<CharacterId, Design> = {
             3,
             "#fff3e0",
           ),
+        !!paw,
       );
     }
     k.put(
@@ -753,15 +767,15 @@ export const HUA: Record<CharacterId, Design> = {
     else {
       k.put("body", torso(k, coat, fur(k.B - 2) + mandarin(k, RED, RED_D)));
     }
-    const ball = inPawOr(
+    const ball = inPawOr<PropSpot | null>(
       k,
-      [4, 3],
+      [8, 2],
       k.back
         ? null
         : { part: "body", x: cx(k) + (k.side ? k.side * 6 : -10), y: k.B - 12 },
     );
     if (ball) {
-      const { part, x: bx, y: by } = ball;
+      const { part, x: bx, y: by, paw } = ball;
       k.put(
         part,
         k.lume("pulse", k.circle(bx, by, 5, RED, RED_D, 0.7), 2, "#ff8a7a") +
@@ -777,6 +791,7 @@ export const HUA: Record<CharacterId, Design> = {
             "#ff8ab8",
             1,
           ),
+        !!paw,
       );
     }
     // The lion's head on the head-top.

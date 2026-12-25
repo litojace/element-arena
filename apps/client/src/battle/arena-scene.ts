@@ -1217,12 +1217,13 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   /**
    * Puts the art of this snapshot's fighters that is still missing in the
    * loader's queue; false when there is none to load. What is painted ahead
-   * is added at once: their layers (fighter-prepaint.ts), and the pictures
-   * their moves put (skill-fx/champion-pictures.ts).
+   * is added at once: their layers (fighter-prepaint.ts), the pictures their
+   * moves put (skill-fx/champion-pictures.ts) and the light at their hands.
    */
   private queueFighters(s: Snapshot) {
     const looks = this.sceneLooks(s);
     kit.addPictures(this.textures, soundedChampions(s));
+    kit.addCastLights(this.textures, sceneLooks(s));
     for (const name of looks)
       addPrepaintedLayers(this, this.fighters.assetsFor(name));
     const names = this.fighters.toRequest(looks);

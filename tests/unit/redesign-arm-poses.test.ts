@@ -1,5 +1,6 @@
 import type { CharacterId } from "@arena/shared";
 import { afterEach, describe, expect, it } from "vitest";
+import { partLayout } from "../../apps/client/src/animation/assets";
 import {
   castingHands,
   handAt,
@@ -10,7 +11,7 @@ import {
   raisedDrawingsOf,
   useRedesign,
 } from "../../apps/client/src/champion-redesign/registry";
-import { RAISED_AT } from "../../apps/client/src/champion-redesign/rig-limbs";
+import { strikeOutOf } from "../../apps/client/src/champion-redesign/rig-limbs";
 import {
   creatureLayers,
   creatureSvgRenderer,
@@ -22,25 +23,10 @@ import { shapesOf } from "../../apps/client/src/skins/svg-points";
 const POSED = Object.keys(ARM_POSES) as CharacterId[];
 afterEach(() => POSED.forEach((id) => useRedesign(id, null)));
 
-/** The furthest an arm turns in profile, whatever the game asks of it. */
-const furthest = (id: CharacterId) =>
-  Math.max(
-    ...[-3, -1, 1, 3].flatMap((turn) =>
-      [true, false].map((casting) =>
-        Math.abs(
-          POLISHED[id]!.limbSwing!(turn, { up: 1, casting, lateral: true }),
-        ),
-      ),
-    ),
-  );
-
-/** How low a drawing reaches; what is shaded inside an outline is clipped to it. */
-const lowest = (svg: string) =>
-  Math.max(
-    ...[...shapesOf(svg.replace(/<g clip-path=[^>]*>.*?<\/g>/gs, ""))]
-      .flat()
-      .map(([, y]) => y),
-  );
+/** A drawing's outlines: what is shaded inside one is clipped to it. */
+const outlines = (svg: string) =>
+  [...shapesOf(svg.replace(/<g clip-path=[^>]*>.*?<\/g>/gs, ""))].flat();
+const lowest = (svg: string) => Math.max(...outlines(svg).map(([, y]) => y));
 
 describe("arms at rest, each champion's own way", () => {
   it("are those that have no reason to fold their paws", () => {
@@ -51,6 +37,7 @@ describe("arms at rest, each champion's own way", () => {
         "cindrake",
         "coilemur",
         "lumoth",
+        "mossloth",
         "pangrove",
         "terradon",
         "tidefin",
@@ -59,11 +46,6 @@ describe("arms at rest, each champion's own way", () => {
       ].sort(),
     );
   });
-
-  it.each(["voltkit", "lumoth", "auralynx"] as const)(
-    "%s: a paw is never raised out of sight under the chin in profile",
-    (id) => expect(furthest(id)).toBeLessThan(0.45),
-  );
 
   it.each(POSED)("%s: no paw hangs below the feet", (id) => {
     useRedesign(id, POLISHED[id]!);
@@ -85,15 +67,28 @@ describe("arms at rest, each champion's own way", () => {
   });
 });
 
-describe("a raised drawing in profile", () => {
+/** What a raised near paw is drawn at in profile, struck out at the target. */
+const struckPaw = (id: CharacterId) => {
+  const design = POLISHED[id]!,
+    joint = partLayout(id, "armR", "left"),
+    paw = proportioned("armR", ...design.castHand!.left.raised!),
+    turn = -design.limbSwing!(0, { up: 1, casting: true, lateral: true }),
+    arm = { x: joint.x, y: joint.y, rotation: turn };
+  strikeOutOf(design, arm, "left");
+  // Rig units are half of the art's, from its middle (assets.ts partLayout).
+  const x = (paw[0] - 100) / 2 - joint.x,
+    y = (paw[1] - 130) / 2 - joint.y;
+  return 100 + 2 * (arm.x + x * Math.cos(turn) - y * Math.sin(turn));
+};
+describe("a cast from under a ruff or a scarf, in profile", () => {
   it.each(["voltkit", "lumoth", "auralynx"] as const)(
-    "%s: is not made, since the arm is never raised that far",
+    "%s: the near paw comes out past it",
     (id) => {
       useRedesign(id, POLISHED[id]!);
-      expect(furthest(id)).toBeLessThan(RAISED_AT);
-      expect(raisedDrawingsOf(id, "left")).toEqual([]);
-      expect(raisedDrawingsOf(id, "down")).toEqual(["armR"]);
-      useRedesign(id, null);
+      expect(raisedDrawingsOf(id, "left")).toContain("armR");
+      const { layers } = creatureLayers(id, "left"),
+        cloth = outlines(`<svg>${layers.scarf}</svg>`).map(([x]) => x);
+      expect(struckPaw(id)).toBeLessThan(Math.min(...cloth));
     },
   );
 });
@@ -102,7 +97,10 @@ it("a hanging arm only swings out from behind: a raised palm would be hidden", (
   for (const id of POSED) {
     useRedesign(id, POLISHED[id]!);
     expect(raisedDrawingsOf(id, "up"), id).toEqual([]);
-    expect(raisedDrawingsOf(id, "down"), id).toHaveLength(1);
+    // Mossloth's arms are long enough as they hang: they are not drawn again.
+    expect(raisedDrawingsOf(id, "down"), id).toHaveLength(
+      id === "mossloth" ? 0 : 1,
+    );
   }
 });
 

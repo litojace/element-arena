@@ -31,6 +31,7 @@ import { SIGNATURE_ENTRANCES } from "../../apps/client/src/skins/signature";
 import { recorder } from "./fx-recorder";
 import { raisedDrawingsOf } from "../../apps/client/src/champion-redesign/registry";
 import { drawClassic, drawInUse } from "./classic-cast";
+import { borrowedParts, shownParts } from "./shown-parts";
 
 const ids = Object.keys(CHARACTERS) as CharacterId[];
 const DIRS = ["down", "up", "left", "right"] as const;
@@ -47,7 +48,9 @@ it("loads a complete front preview with the same textures used in battle", () =>
   for (const look of looks) {
     const all = rigAssets("voltkit", look);
     const front = rigAssets("voltkit", look, ["down"]);
-    expect(all).toHaveLength(64 + RAISED.length);
+    expect(all).toHaveLength(
+      64 + RAISED.length - borrowedParts("voltkit", look).length,
+    );
     expect(front).toHaveLength(
       17 + RAISED.filter((key) => key.startsWith("down")).length,
     );
@@ -277,11 +280,14 @@ describe("champion skin art", () => {
     // fractions lifted Tide Admiral's hat off its head in the Shop preview.
     for (const id of ["tidefin-sky-pirates", "voltkit-nova-vanguard"]) {
       const champion = id.split("-")[0] as CharacterId;
-      const base = rigAssets(champion);
+      const base = shownParts(champion);
       const worn = rigAssets(champion, { skin: id, stage: 1 });
+      const borrowed = new Set(borrowedParts(champion).map((a) => a.key));
       let moved = 0;
       for (const a of [...base, ...worn]) {
-        expect(artOrigins.get(a.key), a.key).toEqual([a.originX, a.originY]);
+        // (A borrowed picture's pivot goes with the view: mirrored-art.ts.)
+        if (!borrowed.has(a.key))
+          expect(artOrigins.get(a.key), a.key).toEqual([a.originX, a.originY]);
         const plain = base.find((b) => b.key === a.key.split("~")[0])!;
         if (a.originY !== plain.originY) moved++;
       }
@@ -298,6 +304,10 @@ describe("champion skin art", () => {
       .map(Number);
     return [+(x + a.originX * w).toFixed(2), +(y + a.originY * h).toFixed(2)];
   };
+  /** What a texture draws, whatever look it is of. */
+  const drawn = (a: { key: string }) => a.key.split("~")[0];
+  const byKey = <T extends { key: string }>(parts: T[]) =>
+    parts.sort((a, b) => (drawn(a) < drawn(b) ? -1 : 1));
   it("never changes a fighter's size, pivots or placement (fairness)", () => {
     for (const s of CHAMPION_SKINS) {
       const shape = (a: ReturnType<typeof rigAssets>[number]) => [
@@ -309,11 +319,11 @@ describe("champion skin art", () => {
         a.y,
       ];
       const putAway = (a: { key: string }) => a.key.endsWith(putAwayKey(""));
-      const own = rigAssets(s.champion).filter((a) => !putAway(a));
+      const own = byKey(shownParts(s.champion).filter((a) => !putAway(a)));
       for (const stage of [1, 2, 3]) {
         // Light layers ride over their parts with the same crops (checked
         // in lume-layers.test.ts); the parts themselves must not change.
-        const all = rigAssets(s.champion, { skin: s.id, stage });
+        const all = byKey(shownParts(s.champion, { skin: s.id, stage }));
         const skinned = all.filter((a) => !a.key.includes("~lume-"));
         for (const l of all.filter((a) => a.key.includes("~lume-")))
           expect(shape(l), l.key).toEqual(
@@ -334,7 +344,6 @@ describe("champion skin art", () => {
         // point of the art, and the part the same place on the fighter.
         // A costume that differs from arm to arm has the left arm's raised
         // drawing too, where the bare one shares the right arm's.
-        const drawn = (a: { key: string }) => a.key.split("~")[0];
         const bare = new Set(own.map(drawn));
         const worn = skinned.filter((a) => !putAway(a));
         const parts = worn.filter((a) => bare.has(drawn(a)));

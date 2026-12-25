@@ -9,7 +9,7 @@ import { blush, lampLight, type Kit } from "./soft";
 import { ownArms } from "./own-arms";
 import { ARM_POSES } from "./arm-poses";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
-import { HANGING_LOW } from "./limb-motion";
+import { HANGING_UNDER } from "./limb-motion";
 import { raisedArms } from "./raised-arm";
 
 /**
@@ -179,7 +179,7 @@ export const lumothPolished: Redesign = {
     glow: "#ffeb8c",
     accent: "#ffffff",
   },
-  ...ownArms(ARM_POSES.lumoth, HANGING_LOW),
+  ...ownArms(ARM_POSES.lumoth, HANGING_UNDER),
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   groundDrop: 5.1,
@@ -215,7 +215,12 @@ export const lumothPolished: Redesign = {
           },
         }),
         ...(arms === "raised" &&
-          raisedArms(k, dir, { fur: t.fur, pad: t.belly, sleeve })),
+          raisedArms(k, dir, {
+            fur: t.fur,
+            pad: t.belly,
+            sleeve,
+            tucked: true,
+          })),
         tail: "",
         wings: side
           ? group(lower(k, t, "n"), "translate(-5 1) rotate(-3 112 130)") +
