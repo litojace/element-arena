@@ -11,7 +11,7 @@ import { heldUp } from "../../../free-paw";
 import { fabric } from "../../fabric";
 import { lotusLamp } from "../../props/lotus";
 import { hatShade, poemHat, strap, type HatFit } from "../../props/poem-hat";
-import { silkRibbon } from "../../ribbon";
+import { flying } from "../../ribbon";
 import { otherArm, raisedArm, sleeved, type SleeveCut } from "../../sleeve";
 import type {
   Piece,
@@ -141,7 +141,7 @@ const underHat =
     return (
       hatShade(k, HAT[dir], INK) +
       (ribbons ? (RIBBONS[dir] ?? []) : [])
-        .map((points, i) => silkRibbon(k, `tail${i}`, points, [4, 9], VIOLET))
+        .map((points, i) => flying(k, `tail${i}`, points, [4, 9], VIOLET))
         .join("") +
       (run ? strap(run, INK, 2.4) : "") +
       (dir === "left" ? line(smooth(JAW, false), INK, 2.1) : "")
@@ -150,35 +150,35 @@ const underHat =
 
 const legsAt = (dir: TailorView["dir"]) =>
   dir === "left" ? [88, 112] : [83, 117];
-/** Long silk ribbons from the hat's strap, tied behind and hanging by their weight. */
+/** Long silk ribbons from the hat's strap, tied behind and left to fly. */
 const RIBBONS: Partial<Record<TailorView["dir"], readonly (readonly Pt[])[]>> =
   {
     left: [
       [
         [140, 74],
-        [147, 87],
-        [147.6, 101],
-        [150, 115],
+        [151, 84],
+        [150, 97],
+        [161, 107],
       ],
       [
         [140, 74],
-        [141.6, 88],
-        [140, 104],
-        [141, 121],
+        [146, 88],
+        [142, 101],
+        [149, 114],
       ],
     ],
     up: [
       [
         [98, 78],
-        [93, 91],
-        [93.6, 104],
-        [91, 118],
+        [90, 91],
+        [94, 104],
+        [84, 117],
       ],
       [
         [102, 78],
-        [107, 92],
-        [106.4, 107],
-        [109, 122],
+        [111, 92],
+        [106, 106],
+        [115, 121],
       ],
     ],
   };
