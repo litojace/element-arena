@@ -16,7 +16,7 @@ import { paintPuff } from "../kit/puff";
 import { shadePiece } from "../kit/shade";
 import { paintStar } from "../kit/star";
 import { faceViewAt, vec, VIEWS, type Vec } from "../kit/view";
-import type { CragmuffLookId } from "../../boss-cragmuff-art";
+import type { CragmuffLookId } from "../../boss-cragmuff";
 import { paintCoat, type Coat } from "./coat";
 import { paintCrest } from "./crest";
 import { EXPRESSIONS, MOUTHS, paintEyes, paintMouth } from "./face";

@@ -22,6 +22,7 @@ import {
   type CragmuffBuild,
 } from "./boss-redesign/cragmuff/skeleton";
 
+export type { CragmuffLookId };
 export type Phase = 1 | 2 | 3;
 export const CRAGMUFF_SCALE: number = BOSS_SCALE;
 /** The floor under the boss, below its position (the old rig's feet). */

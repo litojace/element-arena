@@ -1,6 +1,6 @@
 // What a Cragmuff design gives the battle: its skeleton (where each piece
 // hangs in each view), its joints, and the pieces to paint.
-import type { CragmuffLookId } from "../../boss-cragmuff-art";
+import type { CragmuffLookId } from "../../boss-cragmuff";
 import type { PieceSpec } from "../kit/atlas";
 import type { PagePicture } from "../kit/page";
 import type { CragmuffBuild } from "./skeleton";

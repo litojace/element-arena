@@ -41,30 +41,6 @@ export function keepPage(page: DesignPage) {
     return image;
   });
 }
-/** Have the page at hand, its picture decoded, for a scene with no loader (a story comic). */
-export async function readyPage(page: DesignPage) {
-  const { picture } = page;
-  if (picture) {
-    const image = new Image();
-    image.src = picture.url;
-    try {
-      await image.decode();
-      keepPrepainted(kept(page), () => image);
-    } catch (error) {
-      console.warn(
-        `boss page "${page.key}": ${picture.url} not ready: ${error}`,
-      );
-    }
-  } else keepPage(page);
-}
-/** Its picture, if it was kept ahead and is here. */
-function keptPicture(page: DesignPage) {
-  const image = takePrepainted<HTMLImageElement | undefined>(
-    kept(page),
-    () => undefined,
-  );
-  return image?.complete && image.naturalWidth ? image : undefined;
-}
 /** Ask the scene's loader for the page's picture, if it ships as one. */
 export function queuePage(scene: Phaser.Scene, page: DesignPage) {
   if (!page.picture || scene.textures.exists(page.key)) return;
@@ -90,9 +66,6 @@ export function pageTexture(scene: Phaser.Scene, page: DesignPage): PageMap {
     scene.textures.remove(key);
   }
   if (picture) {
-    const image = keptPicture(page);
-    const texture = image && scene.textures.addImage(key, image);
-    if (texture) return addFrames(texture, picture);
     fetchLate(scene, key, picture.url);
     return COMING;
   }

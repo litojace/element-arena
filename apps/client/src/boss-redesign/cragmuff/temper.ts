@@ -4,8 +4,11 @@
 import { smooth } from "../kit/color";
 import type { Riser } from "../kit/riser";
 import type { Pt } from "../kit/view";
-import type { CragmuffCue, CragmuffPose } from "../../boss-cragmuff";
-import type { CragmuffLookId } from "../../boss-cragmuff-art";
+import type {
+  CragmuffCue,
+  CragmuffLookId,
+  CragmuffPose,
+} from "../../boss-cragmuff";
 
 /** A riser and the part of him it leaves. */
 export interface CragmuffRiser extends Riser {

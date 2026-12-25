@@ -13,6 +13,8 @@ afterEach(() => IDS.forEach((id) => useRedesign(id, null)));
 function blink(id: CharacterId) {
   const { rig, part, frame } = fakeRig(id);
   vi.spyOn(rig as any, "drawEffects").mockImplementation(() => {});
+  // Seen once already: a blink due before it is seen is put off (rig.ts).
+  frame(49_984);
   (rig as any).blinkAt = 50_100;
   const eyes = part(/-eyes(-|$)/);
   return Array.from({ length: 24 }, (_, at) => {

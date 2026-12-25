@@ -1,6 +1,6 @@
 // A costume's long cloth folds away under a champion who sits
 // (apps/client/src/animation/seat-cloth.ts).
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   artOrigins,
   lumeLayers,
@@ -17,33 +17,19 @@ import {
 } from "../../apps/client/src/animation/seat-cloth";
 import { hasDrape } from "../../apps/client/src/skins/drape";
 import type { CharacterId } from "../../packages/shared/src/index";
-import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
+import { aoDaiPanels, svgOf } from "../helpers/ao-dai-panels";
+import { showCast } from "../visual/harness/casts";
 
 vi.mock("phaser", () => ({ default: {} }));
 
-const svgOf = (url: string) => atob(url.split(",")[1]);
-const looks = CHAMPION_SKINS.map((s) => ({ who: s.champion, skin: s.id }));
-/** An áo dài's panel, wherever a costume draws one: 22 units past the waist. */
-const PANEL = /M(-?[\d.]+) (-?[\d.]+)L(-?[\d.]+) \2L(-?[\d.]+) (-?[\d.]+)Q/g;
-
+// Version 1's bodies: their áo dài are a top with a panel past the waist.
 describe("long cloth on a seated champion", () => {
+  beforeEach(() => showCast("classic"));
+
   it("is marked in every costume that hangs an áo dài's panel", () => {
-    let panels = 0;
-    for (const { who, skin } of looks) {
-      const bodies = rigAssets(who, { skin }).filter((a) =>
-        a.key.includes("-body"),
-      );
-      for (const a of bodies) {
-        const svg = svgOf(a.url);
-        const hangs = [...svg.matchAll(PANEL)].some(
-          ([, x0, y0, x1, , y1]) => +x1 - +x0 === 16 && +y1 - +y0 === 22,
-        );
-        if (!hangs) continue;
-        panels++;
-        expect(hasDrape(svg), a.key).toBe(true);
-      }
-    }
-    expect(panels).toBeGreaterThan(20);
+    const bodies = aoDaiPanels();
+    for (const a of bodies) expect(hasDrape(svgOf(a.url)), a.key).toBe(true);
+    expect(bodies.length).toBeGreaterThan(20);
   });
 
   it("has a copy without it, light layers too, where the body was", () => {

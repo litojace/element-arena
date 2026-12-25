@@ -5,11 +5,7 @@
 import type { AnimationState } from "../../../animation/controller";
 import type { Mood } from "../../../creature-design";
 import { CRAGMUFF_FEET, type CragmuffPose } from "../../../boss-cragmuff";
-import {
-  paintCragmuff,
-  prewarmAtlas,
-  readyAtlas,
-} from "../../../boss-cragmuff-rig";
+import { paintCragmuff, readyAtlas } from "../../../boss-cragmuff-rig";
 import { ANGLE } from "../comic-actors";
 import type { ComicRig, RigMaker } from "./guest";
 import { TriggeredMove } from "./triggered-move";
@@ -98,9 +94,9 @@ export function cragmuffBody(
 
 /** Paint its atlas, then make rigs of it. */
 export async function prepareCragmuff(): Promise<RigMaker> {
-  await readyAtlas(LOOK);
+  const placeAtlas = await readyAtlas(LOOK);
   return (scene, depth): ComicRig => {
-    prewarmAtlas(scene, 1, LOOK);
+    placeAtlas(scene);
     const layer = scene.add.graphics().setDepth(depth);
     const move = new TriggeredMove();
     let down: number | undefined;

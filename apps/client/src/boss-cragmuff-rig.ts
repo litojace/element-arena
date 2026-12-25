@@ -19,7 +19,6 @@ import {
   keepPage,
   pageTexture,
   queuePage,
-  readyPage,
   type DesignPage,
 } from "./boss-redesign/kit/page";
 import { withCells, type Splits } from "./boss-redesign/kit/split";
@@ -37,6 +36,7 @@ import {
   type CragmuffPose,
   type Phase,
 } from "./boss-cragmuff";
+import { pictureNow } from "./boss-redesign/stand-in/late-page";
 import type { CragmuffLookId } from "./boss-cragmuff-art";
 
 export const CRAGMUFF_ATLAS = "cragmuff-atlas";
@@ -137,11 +137,20 @@ export const prepaintAtlas = (look: CragmuffLookId = "raid") => {
   if (page) keepPage(page);
   else keepPrepainted(prepaintKey(look), paintAtlas(look));
 };
-/** The same, done when it resolves: for a scene that waits for no loader. */
+/**
+ * The atlas made ready for a scene that has no loading screen of its own (a
+ * story comic): what it resolves to puts the atlas in the scene, whole from
+ * the first frame. A picture that fails is asked for again there.
+ */
 export async function readyAtlas(look: CragmuffLookId) {
   const page = designPage(look);
-  if (page) await readyPage(page);
-  else prepaintAtlas(look);
+  if (!page?.picture) prepaintAtlas(look);
+  const image = page?.picture && (await pictureNow(page.key, page.picture.url));
+  return (scene: Phaser.Scene) => {
+    if (image && page && !scene.textures.exists(page.key))
+      scene.textures.addImage(page.key, image);
+    atlas(scene, look);
+  };
 }
 function atlas(
   scene: Phaser.Scene,
