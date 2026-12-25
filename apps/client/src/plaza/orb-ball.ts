@@ -31,11 +31,6 @@ export interface OrbBallScene {
   shoot(way: Way): number;
 }
 
-/** A pitch bot as the scene draws it; `waits`: beside the pitch, watching. */
-export interface DrawnBot extends Way {
-  waits: boolean;
-}
-
 /** A press this soon after Dash became KICK (ms), as the ball rolls in
  * behind your run, was meant for the Dash the thumb was going down on. */
 const MEANT_DASH = 150;
@@ -43,7 +38,7 @@ const MEANT_DASH = 150;
 export class OrbBall {
   private view = new PlazaBallView();
   private asked = false;
-  private bots = new Map<number, DrawnBot>();
+  private bots = new Map<number, Way>();
   /** Since when the button is KICK (your clock, ms); null: it is Dash. */
   private kickSince: number | null = null;
   constructor(private scene: OrbBallScene) {}
@@ -112,14 +107,11 @@ export class OrbBall {
   }
   /** Where a pitch bot is drawn: in your timeline, as the ball is. Anyone
    * else (and any bot of an older server): undefined. */
-  botAt(id: number): DrawnBot | undefined {
+  botAt(id: number): Way | undefined {
     return this.bots.get(id);
   }
-  /** Your side: 0 blue, attacking right, 1 red; null not playing. */
-  get side() {
-    return this.view.side;
-  }
-  sideOf(id: number | undefined) {
-    return this.view.sideOf(id);
+  /** Goals this visit of someone at the pitch (0: none, or not there). */
+  goalsOf(id: number | null | undefined) {
+    return (id != null && this.view.goals.get(id)) || 0;
   }
 }

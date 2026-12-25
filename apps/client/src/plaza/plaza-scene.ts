@@ -67,9 +67,12 @@ import { fountainBasin, fountainTiers } from "./plaza-fountain-art";
 import { drawFountainLive } from "./plaza-fountain-water";
 import { ledGlass, ledRig, ledShade, ledWords } from "./plaza-stage-art";
 import { lilyPad, pondWater } from "./plaza-pond-art";
+import { drawPhotoCamera } from "./plaza-photo-camera";
 import { flowerArch, signWords } from "./plaza-props-art";
-import { benchMove } from "./pitch-bench";
-import { goalMouth } from "../../../../packages/shared/src/plaza-pitch";
+import {
+  PITCH_NEAR,
+  goalMouth,
+} from "../../../../packages/shared/src/plaza-pitch";
 import { GOAL_DEPTH, GOAL_SLICES, drawGoalSlice } from "./plaza-goal-art";
 import { floodMast, scoreboardArt } from "./plaza-pitch-art";
 import { GFX } from "../hub-art/gfx";
@@ -90,6 +93,8 @@ import { createHudFade, screenBox } from "./plaza-hud-fade";
 import {
   SIGN,
   WATCHING,
+  drawSignBy,
+  figureBox,
   goalSignAt,
   signSize,
   underScreen,
@@ -110,11 +115,16 @@ import {
 import { bakeSprite, bakeView, cardSprite } from "./plaza-sprite";
 import { drawPlazaBubble } from "./plaza-bubble";
 import { drawFigure, drawSprite, figureStamp } from "./plaza-figure";
+import { dragonflies, drawTreeButterflies, fallingLeaves } from "./plaza-air";
 import { giftHint } from "./plaza-gift-hint";
 import { mapWalkToast } from "./plaza-map-walk";
+import { drawSpotlights, drawSpotlightsNight } from "./plaza-spotlights";
 import type { BakedSprite } from "./plaza-sprite";
+import { inSeen, pondReach, REACH, seenBy } from "./plaza-in-view";
+import { hideLapTime, showLapTime } from "./plaza-lap-timer";
 import {
   drawPlazaRig,
+  paintRigsAhead,
   plazaRig,
   plazaRigsRunning,
   plazaRigsWait,
@@ -147,6 +157,7 @@ import type {
   PlazaProgress,
   PlazaState,
 } from "../../../../packages/shared/src/plaza";
+import { PLAZA_CAST_LOOKS } from "../../../../packages/shared/src/plaza-cast";
 import type { PlayOfDay } from "../../../../packages/shared/src/play-of-day";
 import type { AlbumPhoto } from "./plaza-album";
 import {
@@ -214,7 +225,7 @@ import {
   fishBook,
 } from "./plaza-fishing";
 import { drawGroundMarks } from "./plaza-ground-marks";
-import { SideMark } from "./plaza-side-mark";
+import { drawGoalTally } from "./plaza-goal-tally";
 import {
   PLAZA_SPRITE_PX,
   PLAZA_SPRITE_TOP,
@@ -227,7 +238,6 @@ import {
 } from "./plaza-cosmetics";
 import { plazaHaloMask } from "./halo-mask";
 import {
-  PLAZA_MARGIN,
   PLAZA_SCALE,
   plazaCamClamp,
   plazaZoomAt,
@@ -369,7 +379,12 @@ export function openPlaza(options: PlazaScreenOptions) {
       return true;
     }
   })();
-  const pzToast = (m: string) => options.toast(m);
+  /** On the pitch or watching it: where a goal's sign shows. */
+  const atPitch = () => inPitch(P.x, P.y, WATCHING);
+  /** The Plaza's toast. At the pitch a phone shows it under the header: its
+   * usual place is the pitch's middle, over the players and the ball. */
+  const pzToast = (m: string) =>
+    options.toast(m, undefined, atPitch() ? "top" : undefined);
   /** The map's walk and its "Walking to…" toast (plaza-map-walk.ts). */
   const mapWalk = mapWalkToast({
     toast: pzToast,
@@ -714,8 +729,6 @@ export function openPlaza(options: PlazaScreenOptions) {
     lag: 150,
   };
   /** The ball you can kick at once, in your own timeline (orb-ball.ts). */
-  /** The last goal in Orb Ball (the scene's clock, s). */
-  let goalAt = -Infinity;
   const orbBall = new OrbBall({
     ball,
     body: C,
@@ -727,8 +740,6 @@ export function openPlaza(options: PlazaScreenOptions) {
       return at.s;
     },
   });
-  /** Your side and the goal you shoot at (plaza-side-mark.ts). */
-  const sideMark = new SideMark();
   let score = [0, 0];
   const FX: PlazaFx[] = [];
   /** The fishing line's run (rod tip to bobber), and how far east of the
@@ -1101,6 +1112,10 @@ export function openPlaza(options: PlazaScreenOptions) {
     setTimeout(() => d.classList.add("out"), 5200);
     setTimeout(() => d.remove(), 6000);
   }
+  /** For a screen reader only: what the picture already says. */
+  const sayAloud = (line: string) => {
+    need("pz-aloud").textContent = line;
+  };
   /** An event's headline for a moment: its name between two glowing orbs,
    * popping in, and its line rising under it (themes/poster/plaza.css). */
   function banner(name: string, sub: string, color: string) {
@@ -1123,16 +1138,21 @@ export function openPlaza(options: PlazaScreenOptions) {
       if (b) cheerWearer(b, performance.now());
     }
     if (n.kind === "goal") {
-      goalAt = T;
       // At the goal it went into: the ball may be back on the centre spot
       // by the time the news comes.
       const mouth = goalMouth(n.side === 0 ? 0 : 1);
-      // Said first: the sign keeps clear of it.
-      if (n.id === meId) pzToast(t("plaza.toast.goal"));
-      else feed(n.id, t("plaza.feed.goal", { name: who }));
-      if (inPitch(P.x, P.y, WATCHING)) {
+      if (!atPitch()) feed(n.id, t("plaza.feed.goal", { name: who }));
+      else {
+        // The sign says it, and whose it is: no box of words over the match.
+        sayAloud(
+          n.id === meId
+            ? t("plaza.aloud.goal")
+            : t("plaza.feed.goal", { name: bot?.bot ? bot.name : n.name }),
+        );
         const text = t("plaza.fx.goal"),
-          size = signSize(ctx, text, canvasDisplay()),
+          // A person's goal says whose it is: they are on no side.
+          by = bot?.bot ? undefined : n.name,
+          size = signSize(ctx, text, canvasDisplay(), by),
           inward = n.side === 0 ? -1 : 1,
           view = viewOf(),
           said = options.toastBox();
@@ -1143,8 +1163,15 @@ export function openPlaza(options: PlazaScreenOptions) {
           ];
         FX.push({
           text,
+          by,
           ...mouth,
-          screen: goalSignAt(view, mouth, inward, size),
+          screen: goalSignAt(
+            view,
+            mouth,
+            inward,
+            size,
+            [P, ...others.values()].map((b) => figureBox(view, b)),
+          ),
           t: 0,
           life: 1.5,
         });
@@ -3244,20 +3271,15 @@ export function openPlaza(options: PlazaScreenOptions) {
     const el = need("pz-timer"),
       best = bestLap();
     if (lapShown && performance.now() < lapShown.until) {
-      el.hidden = false;
-      setHtml(
-        el,
-        `${lapShown.t.toFixed(2)}<small>${best ? lapBest(best) : LAP}</small>`,
-      );
+      showLapTime(el, lapShown.t, best ? lapBest(best) : LAP);
       return;
     }
     if (lapState && !inLapLane(P.x, P.y)) lapLeft = lapState[0];
     if (!lapState || lapState[0] === lapLeft) {
-      if (!el.hidden) el.hidden = true;
+      hideLapTime(el);
       return;
     }
     const t = Math.max(0, (serverNow() - lapState[0]) / 1000);
-    el.hidden = false;
     // Today's lap quest still to do: which lap of the run this is and the
     // run's time so far, against PLAZA_LAP_RUN (3 in a row in 30 s).
     const run =
@@ -3274,11 +3296,12 @@ export function openPlaza(options: PlazaScreenOptions) {
         : null;
     const over = !!run && run.t * 1000 >= PLAZA_LAP_RUN.ms;
     el.classList.toggle("over", over);
-    setHtml(
+    showLapTime(
       el,
+      t,
       run
-        ? `${t.toFixed(2)}<small>${lapRun(run)}</small>`
-        : `${t.toFixed(2)}<small>${Math.min(3, Math.floor(lapState[1] * 4))}/4${best ? ` · ${lapBest(best)}` : ""}</small>`,
+        ? lapRun(run)
+        : `${Math.min(3, Math.floor(lapState[1] * 4))}/4${best ? ` · ${lapBest(best)}` : ""}`,
     );
   }
   function updateRunway() {
@@ -3638,91 +3661,8 @@ export function openPlaza(options: PlazaScreenOptions) {
     g.arc(x, y - 45, 2.4, 0, 7);
     g.fill();
   }
-  /** Dragonflies over the pond: they hover, then dart to a new spot. */
-  const DRAGONFLIES = [0, 1, 2].map(
-    (i): Pt & { tx: number; ty: number; wait: number; c: string } => ({
-      x: POND.x - 80 + i * 70,
-      y: POND.y - 30 + i * 18,
-      tx: POND.x,
-      ty: POND.y,
-      wait: i * 0.7,
-      c: ["#4fd0ff", "#ff7fb8", "#8fe36a"][i],
-    }),
-  );
-  let dragonT = 0;
-  /**
-   * Petals drifting down from the cherry trees and leaves from the autumn
-   * ones: a few each, on a loop worked out from the time (nothing kept),
-   * swaying as they fall and fading as they land.
-   */
-  const SHEDDERS = TREES.filter((t) => t.k === "cherry" || t.k === "autumn");
-  function drawFalling(
-    g: CanvasRenderingContext2D,
-    time: number,
-    vx0: number,
-    vy0: number,
-    vx1: number,
-    vy1: number,
-  ) {
-    for (const t of SHEDDERS) {
-      if (
-        t.x + 160 < vx0 ||
-        t.x - 160 > vx1 ||
-        t.y + 40 < vy0 ||
-        t.y - 220 > vy1
-      )
-        continue;
-      const cols =
-        t.k === "cherry"
-          ? ["#ffd0e2", "#ffffff", "#ff9fc4"]
-          : ["#f2a33a", "#e8742e", "#ffd06a"];
-      for (let i = 0; i < 6; i++) {
-        const life = 5 + (i % 3),
-          k = ((time + i * 1.37 + t.ph) % life) / life,
-          sx = t.x - 60 + ((i * 47 + t.ph * 13) % 120),
-          x = sx + Math.sin(time * 1.6 + i * 2.1) * 14 + k * 30,
-          y = t.y - 150 + k * 170,
-          a = k > 0.85 ? (1 - k) / 0.15 : Math.min(1, k * 6);
-        g.globalAlpha = a * 0.9;
-        g.fillStyle = cols[i % 3];
-        g.beginPath();
-        g.ellipse(
-          x,
-          y,
-          3.2,
-          1.6 + Math.abs(Math.sin(time * 4 + i)) * 1.4,
-          time * 2 + i,
-          0,
-          7,
-        );
-        g.fill();
-      }
-    }
-    g.globalAlpha = 1;
-  }
-  function drawDragonflies(g: CanvasRenderingContext2D, time: number) {
-    const dt = Math.min(0.05, Math.max(0, time - dragonT));
-    dragonT = time;
-    for (const d of DRAGONFLIES) {
-      if ((d.wait -= dt) <= 0) {
-        // A new spot over the water or the reeds by the dock.
-        const a = Math.random() * Math.PI * 2,
-          r = 0.3 + Math.random() * 0.75;
-        d.tx = POND.x + Math.cos(a) * POND.rx * r;
-        d.ty = POND.y + Math.sin(a) * POND.ry * r;
-        d.wait = 1.2 + Math.random() * 2.5;
-      }
-      const k = Math.min(1, dt * 4);
-      d.x += (d.tx - d.x) * k;
-      d.y += (d.ty - d.y) * k;
-      const hx = d.x + Math.sin(time * 3 + d.c.length) * 2,
-        hy = d.y - 34 + Math.sin(time * 5 + d.x) * 2,
-        face = d.tx >= d.x ? 1 : -1;
-      GFX.shadow(g, d.x, d.y, 5, 1.6, 0.14);
-      // Eyes, a ringed body and four veined wings (gfx-animals.ts).
-      GFX.dragonfly(g, time, hx, hy, face, d.c);
-    }
-  }
+  const drawFalling = fallingLeaves(TREES),
+    drawDragonflies = dragonflies();
   /** How each kind of PLAZA_DECOR is drawn: its picture, footprint half
    * width, height, and ground shadow (none for reeds and pots). */
   const DECOR_ART: Record<
@@ -3787,8 +3727,8 @@ export function openPlaza(options: PlazaScreenOptions) {
    * edge: a runner anywhere on the line, or in front of it, is drawn over
    * it; someone beyond the far edge, under it. The sign is painted last,
    * so nothing of the gantry crosses it. `below` lets its box on screen
-   * reach the near post's foot; `always`, because its foot (the far edge)
-   * can be above the view while the near post is in it.
+   * reach the near post's foot, which can be in view while the far edge
+   * it stands on is above it.
    */
   function gantryDrawables(g: CanvasRenderingContext2D) {
     const x = TRACK.cx,
@@ -3803,7 +3743,6 @@ export function openPlaza(options: PlazaScreenOptions) {
         h: 172,
         sw: 96,
         below: yb - ya + 2,
-        always: true,
         name: "gantry",
         draw: () => drawGantry(g, x, ya, yb),
       },
@@ -4151,48 +4090,6 @@ export function openPlaza(options: PlazaScreenOptions) {
       g.fill();
     }
   }
-  /** The Photo Spot's camera, seen from behind: it stands in front of the
-   * arch on its own feet (not against a post) and points at the spot. */
-  function drawCamera(g: CanvasRenderingContext2D) {
-    const { x: cx, y: cy } = PLAZA_PHOTO_CAMERA;
-    g.save();
-    g.fillStyle = "rgba(0,0,0,.18)";
-    g.beginPath();
-    g.ellipse(cx, cy + 1, 18, 5, 0, 0, 7);
-    g.fill();
-    g.strokeStyle = "#2c3348";
-    g.lineWidth = 3;
-    g.lineCap = "round";
-    g.beginPath();
-    g.moveTo(cx, cy - 46);
-    g.lineTo(cx - 14, cy);
-    g.moveTo(cx, cy - 46);
-    g.lineTo(cx + 14, cy);
-    g.moveTo(cx, cy - 46);
-    g.lineTo(cx + 3, cy - 6);
-    g.stroke();
-    // The lens, toward the arch (up and to the right), behind the body.
-    g.fillStyle = "#1f2536";
-    g.beginPath();
-    g.roundRect(cx + 4, cy - 76, 14, 12, 3);
-    g.fill();
-    g.fillStyle = "#2c3348";
-    g.beginPath();
-    g.roundRect(cx - 16, cy - 66, 32, 22, 5);
-    g.fill();
-    // Its back: the screen, and the red light while it is ready.
-    g.fillStyle = "#8fd0ff";
-    g.beginPath();
-    g.roundRect(cx - 11, cy - 62, 17, 13, 2);
-    g.fill();
-    g.fillStyle = "rgba(255,255,255,.5)";
-    g.fillRect(cx - 9, cy - 60, 6, 3);
-    g.fillStyle = "#ef4f61";
-    g.beginPath();
-    g.arc(cx + 11, cy - 60, 2.5, 0, 7);
-    g.fill();
-    g.restore();
-  }
   function drawPhoto(g: CanvasRenderingContext2D, time: number) {
     const { x, y } = PHOTO;
     // The two bushes stand together west of the arch, clear of its posts,
@@ -4466,8 +4363,14 @@ export function openPlaza(options: PlazaScreenOptions) {
     if (tagA > 0) {
       g.strokeText(b.name, b.x, ny);
       g.fillText(b.name, b.x, ny);
-      const side = b.bot ? null : b.me ? orbBall.side : orbBall.sideOf(b.id);
-      if (side !== null) sideMark.drawShirt(g, side, b.x, ny, b.tagW ?? 0);
+      if (!b.bot && inPitch(b.x, b.y, PITCH_NEAR))
+        drawGoalTally(
+          g,
+          orbBall.goalsOf(b.me ? meId : b.id),
+          b.x,
+          ny,
+          b.tagW ?? 0,
+        );
     }
     let lift = 0;
     if (b.title && art) {
@@ -4519,7 +4422,6 @@ export function openPlaza(options: PlazaScreenOptions) {
       sq = Math.sin(time * 18) * 0.06;
     }
     if (b.stun > 0) rot = Math.sin(time * 30) * 0.12;
-    if (b.bench) ({ rot, sq } = b.bench);
     if ((b.pairT as number) > 0 && b.pairKind !== "dance" && !b.rigged) {
       // A high five or a hug: lean in toward the other (`face`), and a
       // high five hops on the slap.
@@ -4997,124 +4899,6 @@ export function openPlaza(options: PlazaScreenOptions) {
   /** Draws a figure part way, put together whole first: the night relight's
    *  stars, and a fighter its entrance closes round. */
   const partWay = figureStamp(kept.drawnBy);
-  /** Where the runway's spotlights hang and what they follow: whoever is
-   *  on the runway, or two slow idle sweeps of the stage. */
-  function spotRig(time: number) {
-    const stars = BODIES().filter((b) => inRunway(b));
-    const heads = [LED.x0 + 40, (LED.x0 + LED.x1) / 2, LED.x1 - 40],
-      hy = LED.y0 - 14;
-    const targets = stars.length
-      ? stars.map((b) => ({ x: b.x, y: b.y, z: b.z || 0, on: 1 }))
-      : [0, 1].map((k) => ({
-          x: (STAGE.x0 + STAGE.x1) / 2 + Math.sin(time * 0.7 + k * 2.4) * 150,
-          y: STAGE.y0 + 50 + Math.cos(time * 0.9 + k) * 22,
-          z: 0,
-          on: 0.55,
-        }));
-    const headOf = (k: number) =>
-      heads[stars.length ? (k === 0 ? 1 : k % 2 ? 0 : 2) : k ? 2 : 0];
-    return { stars, heads, hy, targets, headOf };
-  }
-  /** A cone of light from (hx, hy) to a pool around t. */
-  function spotCone(
-    g: CanvasRenderingContext2D,
-    hx: number,
-    hy: number,
-    t: Pt & { on: number },
-    w: number,
-    a0: number,
-    a1: number,
-  ) {
-    const gr = g.createLinearGradient(hx, hy, t.x, t.y);
-    gr.addColorStop(0, `rgba(255,246,210,${a0})`);
-    gr.addColorStop(1, `rgba(255,246,210,${a1})`);
-    g.fillStyle = gr;
-    g.beginPath();
-    g.moveTo(hx - 8, hy);
-    g.lineTo(hx + 8, hy);
-    g.lineTo(t.x + w, t.y);
-    g.ellipse(t.x, t.y, w, w * 0.38, 0, 0, Math.PI);
-    g.lineTo(t.x - w, t.y);
-    g.closePath();
-    g.fill();
-  }
-  /** After the night grading: the spotlights shine (they were drawn with
-   *  everything else and darkened with it), and whoever stands in one is
-   *  lit — the body as drawn this frame (its `look`: sprite or rig, posed)
-   *  again over the darkened one, part way to daylight, so they read
-   *  clearly without glaring. */
-  function drawSpotlightsNight(
-    g: CanvasRenderingContext2D,
-    time: number,
-    n: number,
-  ) {
-    const { stars, hy, targets, headOf } = spotRig(time);
-    g.save();
-    g.globalCompositeOperation = "lighter";
-    targets.forEach((t, k) => {
-      const hx = headOf(k),
-        w = 58;
-      spotCone(g, hx, hy, t, w, 0.16 * n * t.on, 0.05 * n * t.on);
-      const pool = g.createRadialGradient(t.x, t.y, 4, t.x, t.y, w * 1.25);
-      pool.addColorStop(0, `rgba(255,244,205,${0.3 * n * t.on})`);
-      pool.addColorStop(1, "rgba(255,244,205,0)");
-      g.fillStyle = pool;
-      g.beginPath();
-      g.ellipse(t.x, t.y, w * 1.25, w * 0.52, 0, 0, 7);
-      g.fill();
-      g.fillStyle = `rgba(255,250,225,${0.75 * n * t.on})`;
-      g.beginPath();
-      g.arc(hx, hy + 2, 6, 0, 7);
-      g.fill();
-    });
-    g.globalCompositeOperation = "source-over";
-    for (const b of [...stars].sort((a, c) => a.y - c.y)) {
-      // (Not drawn this frame: nothing to light.) One picture, put
-      // together whole, so the parts of a body on its rig stay solid.
-      if (b.look?.time === time) partWay.stamp(g, b.look, 0.6 * n);
-    }
-    g.restore();
-  }
-  function drawSpotlights(g: CanvasRenderingContext2D, time: number) {
-    const { heads, hy, targets, headOf } = spotRig(time);
-    // The moving heads hang under the truss bar, in front of the screen.
-    heads.forEach((hx) => {
-      g.fillStyle = "#1a1a24";
-      g.fillRect(hx - 2, hy - 10, 4, 6);
-      g.fillStyle = "#2b2b38";
-      g.beginPath();
-      g.roundRect(hx - 9, hy - 6, 18, 13, 4);
-      g.fill();
-    });
-    g.save();
-    g.globalCompositeOperation = "lighter";
-    targets.forEach((t, k) => {
-      const hx = headOf(k),
-        w = 58;
-      spotCone(g, hx, hy, t, w, 0.28 * t.on, 0.06 * t.on);
-      const pool = g.createRadialGradient(t.x, t.y, 4, t.x, t.y, w * 1.2);
-      pool.addColorStop(0, `rgba(255,248,215,${0.32 * t.on})`);
-      pool.addColorStop(1, "rgba(255,248,215,0)");
-      g.fillStyle = pool;
-      g.beginPath();
-      g.ellipse(t.x, t.y, w * 1.2, w * 0.5, 0, 0, 7);
-      g.fill();
-      for (let i = 0; i < 6; i++) {
-        const f = (time * 0.3 + i / 6 + k * 0.13) % 1,
-          px = hx + (t.x - hx) * f + Math.sin(time * 2 + i * 3) * 12 * f,
-          py = hy + (t.y - hy) * f;
-        g.fillStyle = `rgba(255,255,240,${0.5 * t.on * (1 - Math.abs(f - 0.5) * 2)})`;
-        g.beginPath();
-        g.arc(px, py, 1.6, 0, 7);
-        g.fill();
-      }
-      g.fillStyle = `rgba(255,250,225,${0.9 * t.on})`;
-      g.beginPath();
-      g.arc(hx, hy + 2, 7, 0, 7);
-      g.fill();
-    });
-    g.restore();
-  }
   /* ---------- string lights ----------
      LED strings on wires: the square's ring between its lamps (as before),
      a garland on the stage truss and lights wound round its legs, festoons
@@ -5355,15 +5139,16 @@ export function openPlaza(options: PlazaScreenOptions) {
     }
     g.restore();
   }
-  function drawWorld(g: CanvasRenderingContext2D, time: number, photo = false) {
-    // What this canvas shows of the world, so only that much is drawn.
-    const inv = g.getTransform().inverse(),
-      c0 = inv.transformPoint({ x: 0, y: 0 }),
-      c1 = inv.transformPoint({ x: g.canvas.width, y: g.canvas.height }),
-      vx0 = Math.max(-PLAZA_MARGIN, Math.floor(c0.x) - 2),
-      vy0 = Math.max(-PLAZA_MARGIN, Math.floor(c0.y) - 2),
-      vx1 = Math.min(W + PLAZA_MARGIN, Math.ceil(c1.x) + 2),
-      vy1 = Math.min(H + PLAZA_MARGIN, Math.ceil(c1.y) + 2);
+  /** The world on `g`, only as much of it as the canvas shows (`room` more
+   *  Plaza px on every side, for the tests of that). */
+  function drawWorld(
+    g: CanvasRenderingContext2D,
+    time: number,
+    photo = false,
+    room = 0,
+  ) {
+    const seen = seenBy(g, room),
+      { x0: vx0, y0: vy0, x1: vx1, y1: vy1 } = seen;
     {
       // The river's water first, under the meadow's hole for it; then the
       // meadow (the Plaza and the world around it, one picture).
@@ -5390,19 +5175,18 @@ export function openPlaza(options: PlazaScreenOptions) {
       drawFieldLife(g, time, reduced, vx0, vy1, vx1);
     }
     // Where a click sent you, on the ground under everyone.
-    if (!photo) {
-      drawClickMark(g, time);
-      sideMark.drawArrows(g, orbBall.side, time);
-    }
+    if (!photo) drawClickMark(g, time);
     // pad glow, runway spotlight
     PADS.forEach(([x, y]) => {
+      if (!inSeen(seen, x, y, REACH.pad)) return;
       g.fillStyle = `rgba(159,208,255,${0.18 + Math.sin(time * 3 + x) * 0.1})`;
       g.beginPath();
       g.ellipse(x, y, 46, 29, 0, 0, 7);
       g.fill();
     });
 
-    drawPond(g, time);
+    if (inSeen(seen, POND.x, POND.y, pondReach(POND.rx, POND.ry)))
+      drawPond(g, time);
     fishing.drawWater(g, time);
     FX.filter((f) => f.ring || f.dust).forEach((f) => {
       const k = f.t / f.life;
@@ -5661,7 +5445,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         h: 340,
         always: true,
         name: "spotlights",
-        draw: () => drawSpotlights(g, time),
+        draw: () => drawSpotlights(g, BODIES(), time, seen),
       },
       spot(
         (PITCH.x0 + PITCH.x1) / 2,
@@ -5726,7 +5510,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         PLAZA_PHOTO_CAMERA.y,
         14,
         80,
-        () => drawCamera(g),
+        () => drawPhotoCamera(g),
         { name: "camera" },
       ),
       // The food truck is long: its footprint runs its whole length.
@@ -5818,7 +5602,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     const shown = items.filter(
       (i) =>
         i.always ||
-        (Math.max(i.y0, i.y1) > vy0 - 40 &&
+        (Math.max(i.y0, i.y1) + (i.below ?? 0) > vy0 - 40 &&
           Math.min(i.y0, i.y1) < vy1 + 360 &&
           Math.max(i.x0, i.x1) + (i.sw ?? 0) > vx0 - 40 &&
           Math.min(i.x0, i.x1) - (i.sw ?? 0) < vx1 + 40),
@@ -5835,8 +5619,11 @@ export function openPlaza(options: PlazaScreenOptions) {
     }
     for (const i of sorted) i.draw();
     if (!photo) fishing.drawRod(g, P);
-    BUTTER.forEach((b) => GFX.butterfly(g, time + b.ph, b.x, b.y, b.c, 1.3));
-    if (!low) drawDragonflies(g, time);
+    BUTTER.forEach((b) => {
+      if (inSeen(seen, b.x, b.y, REACH.butterfly))
+        GFX.butterfly(g, time + b.ph, b.x, b.y, b.c, 1.3);
+    });
+    if (!low) drawDragonflies(g, time, seen);
     if (!low) drawFalling(g, time, vx0, vy0, vx1, vy1);
     SMOKE.forEach((m) => {
       g.fillStyle = `rgba(240,240,245,${0.45 * (1 - m.t / m.life)})`;
@@ -5846,6 +5633,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     });
     if (flock)
       flock.birds.forEach((b) => {
+        if (!inSeen(seen, b.x, b.y, REACH.flockBird)) return;
         GFX.shadow(g, b.x, b.y + 160, 8, 2.5, 0.15);
         GFX.bird(g, "sparrow", "fly", time + b.o, b.x, b.y, 0.9, 1);
       });
@@ -5868,6 +5656,7 @@ export function openPlaza(options: PlazaScreenOptions) {
           g.lineJoin = "round";
           g.strokeText(f.text, at.x, y);
           g.fillText(f.text, at.x, y);
+          if (f.by) drawSignBy(g, f.by, at.x, y, canvasDisplay());
         }
         g.globalAlpha = 1;
       } else if (f.heart) {
@@ -5929,7 +5718,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         g.fillRect(0, 0, g.canvas.width, g.canvas.height);
         g.restore();
       }
-      drawSpotlightsNight(g, time, n);
+      drawSpotlightsNight(g, BODIES(), time, n, partWay, seen);
       g.save();
       g.globalCompositeOperation = "lighter";
       // Each glow is a soft disc of its colour, painted once and stamped
@@ -5994,17 +5783,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     } else {
       // daytime: string lights unlit, butterflies
       drawStringLights(g, time, 0, vx0, vy0, vx1, vy1);
-      for (let i = 0; i < 10; i++) {
-        const t = TREES[(i * 5) % TREES.length],
-          x = t.x + Math.sin(time * 0.8 + i) * 60,
-          y = t.y - 40 + Math.sin(time * 1.3 + i * 2) * 30,
-          f = Math.abs(Math.sin(time * 14 + i));
-        g.fillStyle = ["#fff6b8", "#ffb3d1", "#bfe3ff"][i % 3];
-        g.beginPath();
-        g.ellipse(x - 4 * f, y, 4 * f + 1, 3, 0, 0, 7);
-        g.ellipse(x + 4 * f, y, 4 * f + 1, 3, 0, 0, 7);
-        g.fill();
-      }
+      drawTreeButterflies(g, TREES, time, seen);
     }
   }
   function starSkin(b: Figure) {
@@ -6051,8 +5830,18 @@ export function openPlaza(options: PlazaScreenOptions) {
    */
   let readyWaiters: (() => void)[] = [];
   let drawnAtShow = 0;
+  /** One of the browser's frames, timed for the read-out if it drew. The
+   *  next is asked for first, before the clock is read: under a test's
+   *  clock a read moves the time on by what the last frame took, and the
+   *  next frame with it. */
   function step(now: number) {
     raf = requestAnimationFrame(step);
+    const started = performance.now(),
+      before = reached.drawn[0];
+    runFrame(now);
+    if (reached.drawn[0] > before) drawn.draw(now, performance.now() - started);
+  }
+  function runFrame(now: number) {
     reach("called");
     if (
       readyWaiters.length &&
@@ -6067,7 +5856,6 @@ export function openPlaza(options: PlazaScreenOptions) {
     if (low ? !lowPace.draw(now, covered() || document.hidden) : !cap.draw(now))
       return;
     reach("drawn");
-    drawn.draw(now, 0);
     if (probe) {
       if (covered() || document.hidden) probe.pause();
       else {
@@ -6283,11 +6071,8 @@ export function openPlaza(options: PlazaScreenOptions) {
         const px = b.x,
           py = b.y;
         const onPitch = orbBall.botAt(b.id),
-          bench = (b.bench = onPitch?.waits
-            ? benchMove(T, goalAt, b.id, reduced)
-            : null),
           at = onPitch
-            ? { x: onPitch.x, y: onPitch.y, z: bench?.z ?? 0 }
+            ? { x: onPitch.x, y: onPitch.y, z: 0 }
             : seenT !== null && net.tracks.get(b.id)?.at(seenT - seenDelay);
         if (at) {
           b.x = at.x;
@@ -6322,7 +6107,6 @@ export function openPlaza(options: PlazaScreenOptions) {
             (b.emoteT > 0 &&
               !!EMOTE_MOVES[b.emote as string] &&
               !!b.rig?.ready),
-          b.bench ? "back" : "front",
         );
         b.trail.forEach((t) => (t.t += dt));
         b.trail = b.trail.filter((t) => t.t < 0.3);
@@ -6607,6 +6391,15 @@ export function openPlaza(options: PlazaScreenOptions) {
   // ... and the side and back it walks in (plaza-gait.ts).
   plazaRig(P.character, P.skin, "left", true);
   plazaRig(P.character, P.skin, "up", true);
+  // ... and the Plaza's own people, before you walk up to them (not where
+  // memory is short, or on Low, which walks the nearest two).
+  if (!low && !memoryConstrained())
+    paintRigsAhead(
+      PLAZA_CAST_LOOKS.map(({ character, skin, kit }) => ({
+        character,
+        skin: kit ? kitLook(kit) : skin,
+      })),
+    );
   options
     .loadProgress()
     .then(setProgress)
@@ -6770,6 +6563,13 @@ export function openPlaza(options: PlazaScreenOptions) {
           x: r.left + (((x - cam.x) * Z + NW / 2) / NW) * r.width,
           y: r.top + (((y - cam.y) * Z + NH / 2) / NH) * r.height,
         };
+      },
+      /** Tests: the world as it is now, drawn into `c` with the Plaza's
+       *  (x, y) at its corner; `room` more px drawn round what shows. */
+      drawInto(c: HTMLCanvasElement, x: number, y: number, room = 0) {
+        const g = canvas2d(c, "a test's picture of the Plaza");
+        g.setTransform(1, 0, 0, 1, -x, -y);
+        drawWorld(g, T, false, room);
       },
       /** The order things were last drawn in (tests; starts recording). */
       drawOrder() {
@@ -7103,8 +6903,9 @@ export function openPlaza(options: PlazaScreenOptions) {
       /** Words over the ground now ("GOAL!"), which goal's, and where on
        * the canvas (CSS px) one held on the screen stands (tests). */
       signs: () =>
-        FX.filter((f) => f.text).map(({ text, x, screen }) => ({
+        FX.filter((f) => f.text).map(({ text, by, x, screen }) => ({
           text,
+          by,
           x,
           screen,
         })),
