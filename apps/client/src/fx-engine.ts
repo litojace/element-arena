@@ -3,6 +3,7 @@ import { drawToken, type TokenShape } from "./battle/fx-tokens";
 import { addCanvasTexture } from "./canvas-texture";
 import { pushCamera, type PushOptions } from "./battle/camera-push";
 import { reducedMotion } from "./reduced-motion";
+import { ScreenVeil, makeVeil } from "./screen-veil";
 import { smoothstep } from "./animation/fade-curves";
 import type Phaser from "phaser";
 // Phaser constants as literals, so this module loads without Phaser (tests).
@@ -138,17 +139,7 @@ function makeTextures(scene: Phaser.Scene) {
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
   addCanvasTexture(scene.textures, "fx-glow", canvas);
-  // Screen vignette for ultimates: clear centre, dark edges.
-  const v = document.createElement("canvas");
-  v.width = v.height = 256;
-  const vc = v.getContext("2d")!;
-  const vg = vc.createRadialGradient(128, 128, 60, 128, 128, 182);
-  vg.addColorStop(0, "rgba(0,0,0,0)");
-  vg.addColorStop(0.55, "rgba(0,0,0,0.35)");
-  vg.addColorStop(1, "rgba(0,0,0,1)");
-  vc.fillStyle = vg;
-  vc.fillRect(0, 0, 256, 256);
-  addCanvasTexture(scene.textures, "fx-vignette", v);
+  makeVeil(scene);
 }
 
 /**
@@ -264,8 +255,7 @@ export class Fx {
   /** Radius factor the budget gave decorative glows last frame. */
   private shrink = 1;
   private essentialDepth = 0;
-  private vignette?: Phaser.GameObjects.Image;
-  private wash?: Phaser.GameObjects.Image;
+  private veil?: ScreenVeil;
   private ult = { start: 0, until: 0, color: 0xffffff, dark: false };
   private flashFill?: Phaser.GameObjects.Rectangle;
   private flashing = { start: 0, until: 0, color: 0xffffff, alpha: 0 };
@@ -471,8 +461,7 @@ export class Fx {
       this.decalLayer,
       this.floor,
       this.floorSolid,
-      ...(this.vignette ? [this.vignette] : []),
-      ...(this.wash ? [this.wash] : []),
+      ...(this.veil ? [this.veil] : []),
       ...(this.flashFill ? [this.flashFill] : []),
       ...this.glows,
       ...this.floorGlows,
@@ -997,36 +986,9 @@ export class Fx {
   private drawUltimate() {
     const { start, until, color, dark } = this.ult,
       k = (this.time - start) / Math.max(1, until - start);
-    if (k < 0 || k >= 1) {
-      this.vignette?.setVisible(false);
-      this.wash?.setVisible(false);
-      return;
-    }
-    const cam = this.scene.cameras.main,
-      z = cam.zoom || 1;
-    if (!this.vignette) {
-      this.vignette = this.scene.add
-        .image(0, 0, "fx-vignette")
-        .setScrollFactor(0)
-        .setDepth(4.9);
-      this.wash = this.scene.add
-        .image(0, 0, "fx-glow")
-        .setScrollFactor(0)
-        .setDepth(4.95)
-        .setBlendMode(ADD);
-    }
-    // Rise fast, hold, ease out.
-    const env = k < 0.12 ? k / 0.12 : k < 0.5 ? 1 : 1 - (k - 0.5) / 0.5;
-    this.vignette
-      .setVisible(true)
-      .setPosition(cam.width / 2, cam.height / 2)
-      .setScale((cam.width / z / 256) * 1.15, (cam.height / z / 256) * 1.15)
-      .setAlpha((dark ? 0.75 : 0.5) * env);
-    this.wash!.setVisible(!dark)
-      .setPosition(cam.width / 2, cam.height / 2)
-      .setScale((cam.width / z / 128) * 1.3, (cam.height / z / 128) * 1.3)
-      .setTint(color)
-      .setAlpha(0.22 * env * (1 - k));
+    if (k < 0 || k >= 1) return this.veil?.hide();
+    this.veil ??= new ScreenVeil(this.scene);
+    this.veil.show(k, color, dark);
   }
 
   /**

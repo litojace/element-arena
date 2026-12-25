@@ -21,7 +21,7 @@ export interface TrialSwitch {
 }
 
 /** Glows, smoke and an ultimate's dimming (fx-engine.ts). */
-const LIGHT = new Set(["fx-glow", "fx-vignette"]);
+const LIGHT = new Set(["fx-glow", "fx-veil", "fx-veil-dim"]);
 
 /** The likeliest first: a short match may not reach the last. */
 export const TRIAL_SWITCHES: readonly TrialSwitch[] = [

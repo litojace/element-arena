@@ -2937,6 +2937,15 @@ Of the 0.39 screens between four up and two down, 0.30 are an ultimate's dimming
 wash, two fills of the whole view. (In this fight somebody casts one every
 few seconds, more than people do.)
 
+**An ultimate's dimming and wash are one picture now** (`screen-veil.ts`):
+the wash's light in its colours, the dimming in its alpha, laid over the view
+in one go. While an ultimate lasts, a frame of the four-fighter fight at Low
+fills 2.57 screens instead of 3.57. It looks the same: no
+pixel differed by more than 1 of 255, for a dark, a bright and a coloured
+ultimate, at its start, peak and fade (`tests/visual/screen-veil.spec.ts`,
+which allows 3 for other renderers). Without WebGL the two layers
+stay.
+
 **Which of these the phone is slow at, only the phone can say:** open the
 game with `?perf=1&try=1` and play a match against bots
 (`apps/client/src/perf/trial/`). Every three seconds it leaves one thing
