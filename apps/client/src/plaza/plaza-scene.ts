@@ -99,8 +99,11 @@ import { giftHint } from "./plaza-gift-hint";
 import { mapWalkToast } from "./plaza-map-walk";
 import { drawSpotlights, drawSpotlightsNight } from "./plaza-spotlights";
 import type { BakedSprite } from "./plaza-sprite";
+import { inSeen, pondReach, REACH, seenBy } from "./plaza-in-view";
+import { hideLapTime, showLapTime } from "./plaza-lap-timer";
 import {
   drawPlazaRig,
+  paintRigsAhead,
   plazaRig,
   plazaRigsRunning,
   plazaRigsWait,
@@ -132,6 +135,7 @@ import type {
   PlazaProgress,
   PlazaState,
 } from "../../../../packages/shared/src/plaza";
+import { PLAZA_CAST_LOOKS } from "../../../../packages/shared/src/plaza-cast";
 import type { PlayOfDay } from "../../../../packages/shared/src/play-of-day";
 import type { AlbumPhoto } from "./plaza-album";
 import {
@@ -209,7 +213,6 @@ import {
 } from "./plaza-cosmetics";
 import { plazaHaloMask } from "./halo-mask";
 import {
-  PLAZA_MARGIN,
   PLAZA_SCALE,
   plazaCamClamp,
   plazaZoomAt,
@@ -3219,20 +3222,15 @@ export function openPlaza(options: PlazaScreenOptions) {
     const el = need("pz-timer"),
       best = bestLap();
     if (lapShown && performance.now() < lapShown.until) {
-      el.hidden = false;
-      setHtml(
-        el,
-        `${lapShown.t.toFixed(2)}<small>${best ? lapBest(best) : LAP}</small>`,
-      );
+      showLapTime(el, lapShown.t, best ? lapBest(best) : LAP);
       return;
     }
     if (lapState && !inLapLane(P.x, P.y)) lapLeft = lapState[0];
     if (!lapState || lapState[0] === lapLeft) {
-      if (!el.hidden) el.hidden = true;
+      hideLapTime(el);
       return;
     }
     const t = Math.max(0, (serverNow() - lapState[0]) / 1000);
-    el.hidden = false;
     // Today's lap quest still to do: which lap of the run this is and the
     // run's time so far, against PLAZA_LAP_RUN (3 in a row in 30 s).
     const run =
@@ -3249,11 +3247,12 @@ export function openPlaza(options: PlazaScreenOptions) {
         : null;
     const over = !!run && run.t * 1000 >= PLAZA_LAP_RUN.ms;
     el.classList.toggle("over", over);
-    setHtml(
+    showLapTime(
       el,
+      t,
       run
-        ? `${t.toFixed(2)}<small>${lapRun(run)}</small>`
-        : `${t.toFixed(2)}<small>${Math.min(3, Math.floor(lapState[1] * 4))}/4${best ? ` · ${lapBest(best)}` : ""}</small>`,
+        ? lapRun(run)
+        : `${Math.min(3, Math.floor(lapState[1] * 4))}/4${best ? ` · ${lapBest(best)}` : ""}`,
     );
   }
   function updateRunway() {
@@ -3750,8 +3749,8 @@ export function openPlaza(options: PlazaScreenOptions) {
    * edge: a runner anywhere on the line, or in front of it, is drawn over
    * it; someone beyond the far edge, under it. The sign is painted last,
    * so nothing of the gantry crosses it. `below` lets its box on screen
-   * reach the near post's foot; `always`, because its foot (the far edge)
-   * can be above the view while the near post is in it.
+   * reach the near post's foot, which can be in view while the far edge
+   * it stands on is above it.
    */
   function gantryDrawables(g: CanvasRenderingContext2D) {
     const x = TRACK.cx,
@@ -3766,7 +3765,6 @@ export function openPlaza(options: PlazaScreenOptions) {
         h: 172,
         sw: 96,
         below: yb - ya + 2,
-        always: true,
         name: "gantry",
         draw: () => drawGantry(g, x, ya, yb),
       },
@@ -5196,15 +5194,16 @@ export function openPlaza(options: PlazaScreenOptions) {
     }
     g.restore();
   }
-  function drawWorld(g: CanvasRenderingContext2D, time: number, photo = false) {
-    // What this canvas shows of the world, so only that much is drawn.
-    const inv = g.getTransform().inverse(),
-      c0 = inv.transformPoint({ x: 0, y: 0 }),
-      c1 = inv.transformPoint({ x: g.canvas.width, y: g.canvas.height }),
-      vx0 = Math.max(-PLAZA_MARGIN, Math.floor(c0.x) - 2),
-      vy0 = Math.max(-PLAZA_MARGIN, Math.floor(c0.y) - 2),
-      vx1 = Math.min(W + PLAZA_MARGIN, Math.ceil(c1.x) + 2),
-      vy1 = Math.min(H + PLAZA_MARGIN, Math.ceil(c1.y) + 2);
+  /** The world on `g`, only as much of it as the canvas shows (`room` more
+   *  Plaza px on every side, for the tests of that). */
+  function drawWorld(
+    g: CanvasRenderingContext2D,
+    time: number,
+    photo = false,
+    room = 0,
+  ) {
+    const seen = seenBy(g, room),
+      { x0: vx0, y0: vy0, x1: vx1, y1: vy1 } = seen;
     {
       // The river's water first, under the meadow's hole for it; then the
       // meadow (the Plaza and the world around it, one picture).
@@ -5231,13 +5230,15 @@ export function openPlaza(options: PlazaScreenOptions) {
     if (!photo) drawClickMark(g, time);
     // pad glow, runway spotlight
     PADS.forEach(([x, y]) => {
+      if (!inSeen(seen, x, y, REACH.pad)) return;
       g.fillStyle = `rgba(159,208,255,${0.18 + Math.sin(time * 3 + x) * 0.1})`;
       g.beginPath();
       g.ellipse(x, y, 46, 29, 0, 0, 7);
       g.fill();
     });
 
-    drawPond(g, time);
+    if (inSeen(seen, POND.x, POND.y, pondReach(POND.rx, POND.ry)))
+      drawPond(g, time);
     fishing.drawWater(g, time);
     FX.filter((f) => f.ring || f.dust).forEach((f) => {
       const k = f.t / f.life;
@@ -5496,7 +5497,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         h: 340,
         always: true,
         name: "spotlights",
-        draw: () => drawSpotlights(g, BODIES(), time),
+        draw: () => drawSpotlights(g, BODIES(), time, seen),
       },
       spot(
         (PITCH.x0 + PITCH.x1) / 2,
@@ -5653,7 +5654,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     const shown = items.filter(
       (i) =>
         i.always ||
-        (Math.max(i.y0, i.y1) > vy0 - 40 &&
+        (Math.max(i.y0, i.y1) + (i.below ?? 0) > vy0 - 40 &&
           Math.min(i.y0, i.y1) < vy1 + 360 &&
           Math.max(i.x0, i.x1) + (i.sw ?? 0) > vx0 - 40 &&
           Math.min(i.x0, i.x1) - (i.sw ?? 0) < vx1 + 40),
@@ -5670,8 +5671,11 @@ export function openPlaza(options: PlazaScreenOptions) {
     }
     for (const i of sorted) i.draw();
     if (!photo) fishing.drawRod(g, P);
-    BUTTER.forEach((b) => GFX.butterfly(g, time + b.ph, b.x, b.y, b.c, 1.3));
-    if (!low) drawDragonflies(g, time);
+    BUTTER.forEach((b) => {
+      if (inSeen(seen, b.x, b.y, REACH.butterfly))
+        GFX.butterfly(g, time + b.ph, b.x, b.y, b.c, 1.3);
+    });
+    if (!low) drawDragonflies(g, time, seen);
     if (!low) drawFalling(g, time, vx0, vy0, vx1, vy1);
     SMOKE.forEach((m) => {
       g.fillStyle = `rgba(240,240,245,${0.45 * (1 - m.t / m.life)})`;
@@ -5681,6 +5685,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     });
     if (flock)
       flock.birds.forEach((b) => {
+        if (!inSeen(seen, b.x, b.y, REACH.flockBird)) return;
         GFX.shadow(g, b.x, b.y + 160, 8, 2.5, 0.15);
         GFX.bird(g, "sparrow", "fly", time + b.o, b.x, b.y, 0.9, 1);
       });
@@ -5763,7 +5768,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         g.fillRect(0, 0, g.canvas.width, g.canvas.height);
         g.restore();
       }
-      drawSpotlightsNight(g, BODIES(), time, n, partWay);
+      drawSpotlightsNight(g, BODIES(), time, n, partWay, seen);
       g.save();
       g.globalCompositeOperation = "lighter";
       // Each glow is a soft disc of its colour, painted once and stamped
@@ -5826,7 +5831,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     } else {
       // daytime: string lights unlit, butterflies
       drawStringLights(g, time, 0, vx0, vy0, vx1, vy1);
-      drawTreeButterflies(g, TREES, time);
+      drawTreeButterflies(g, TREES, time, seen);
     }
   }
   function starSkin(b: Figure) {
@@ -5873,7 +5878,14 @@ export function openPlaza(options: PlazaScreenOptions) {
    */
   let readyWaiters: (() => void)[] = [];
   let drawnAtShow = 0;
+  /** One of the browser's frames, timed for the read-out if it drew. */
   function step(now: number) {
+    const started = performance.now(),
+      before = reached.drawn[0];
+    runFrame(now);
+    if (reached.drawn[0] > before) drawn.draw(now, performance.now() - started);
+  }
+  function runFrame(now: number) {
     raf = requestAnimationFrame(step);
     reach("called");
     if (
@@ -5889,7 +5901,6 @@ export function openPlaza(options: PlazaScreenOptions) {
     if (low ? !lowPace.draw(now, covered() || document.hidden) : !cap.draw(now))
       return;
     reach("drawn");
-    drawn.draw(now, 0);
     if (probe) {
       if (covered() || document.hidden) probe.pause();
       else {
@@ -6453,6 +6464,9 @@ export function openPlaza(options: PlazaScreenOptions) {
   // ... and the side and back it walks in (plaza-gait.ts).
   plazaRig(P.character, P.skin, "left", true);
   plazaRig(P.character, P.skin, "up", true);
+  // ... and the Plaza's own people, before you walk up to them (not where
+  // memory is short, or on Low, which walks the nearest two).
+  if (!low && !memoryConstrained()) paintRigsAhead(PLAZA_CAST_LOOKS);
   options
     .loadProgress()
     .then(setProgress)
@@ -6614,6 +6628,13 @@ export function openPlaza(options: PlazaScreenOptions) {
           x: r.left + (((x - cam.x) * Z + NW / 2) / NW) * r.width,
           y: r.top + (((y - cam.y) * Z + NH / 2) / NH) * r.height,
         };
+      },
+      /** Tests: the world as it is now, drawn into `c` with the Plaza's
+       *  (x, y) at its corner; `room` more px drawn round what shows. */
+      drawInto(c: HTMLCanvasElement, x: number, y: number, room = 0) {
+        const g = canvas2d(c, "a test's picture of the Plaza");
+        g.setTransform(1, 0, 0, 1, -x, -y);
+        drawWorld(g, T, false, room);
       },
       /** The order things were last drawn in (tests; starts recording). */
       drawOrder() {

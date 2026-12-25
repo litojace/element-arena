@@ -4,6 +4,7 @@
  * keeps something between frames is made once for each Plaza).
  */
 import { GFX } from "../hub-art/gfx";
+import { inSeen, REACH, type SeenBox } from "./plaza-in-view";
 import { POND } from "./plaza-scene-layout";
 import type { Pt } from "./plaza-scene-types";
 
@@ -79,7 +80,7 @@ export function dragonflies() {
     }),
   );
   let last = 0;
-  return (g: CanvasRenderingContext2D, time: number) => {
+  return (g: CanvasRenderingContext2D, time: number, seen: SeenBox) => {
     const dt = Math.min(0.05, Math.max(0, time - last));
     last = time;
     for (const d of flies) {
@@ -94,6 +95,7 @@ export function dragonflies() {
       const k = Math.min(1, dt * 4);
       d.x += (d.tx - d.x) * k;
       d.y += (d.ty - d.y) * k;
+      if (!inSeen(seen, d.x, d.y, REACH.dragonfly)) continue;
       const hx = d.x + Math.sin(time * 3 + d.c.length) * 2,
         hy = d.y - 34 + Math.sin(time * 5 + d.x) * 2,
         face = d.tx >= d.x ? 1 : -1;
@@ -109,12 +111,14 @@ export function drawTreeButterflies(
   g: CanvasRenderingContext2D,
   trees: readonly Pt[],
   time: number,
+  seen: SeenBox,
 ) {
   for (let i = 0; i < 10; i++) {
     const t = trees[(i * 5) % trees.length],
       x = t.x + Math.sin(time * 0.8 + i) * 60,
       y = t.y - 40 + Math.sin(time * 1.3 + i * 2) * 30,
       f = Math.abs(Math.sin(time * 14 + i));
+    if (!inSeen(seen, x, y, REACH.smallButterfly)) continue;
     g.fillStyle = ["#fff6b8", "#ffb3d1", "#bfe3ff"][i % 3];
     g.beginPath();
     g.ellipse(x - 4 * f, y, 4 * f + 1, 3, 0, 0, 7);

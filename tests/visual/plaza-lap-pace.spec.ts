@@ -1,0 +1,231 @@
+import { expect, test, type Page } from "@playwright/test";
+import { openPlaza } from "./helpers";
+import { canvasesInMemory } from "./memory-canvases";
+
+// A lap of the Dash Track keeps its pace (owner, 25 Dec 2026: frames dropped
+// with the timer running, worst on the upper and lower bends). What a lap
+// may cost the page's thread is counted here, not timed: the pictures one
+// task prepares when you meet somebody new, the markup the timer parses,
+// and what is drawn where nobody can see it. The timings are in
+// docs/network-performance.md, "The Plaza round the Dash Track".
+
+test.use({ viewport: { width: 832, height: 384 }, deviceScaleFactor: 1 });
+
+/** The middle of the lane, `turn` of a lap clockwise from the top. */
+const onLane = (turn: number) => {
+  const a = -Math.PI / 2 + turn * 2 * Math.PI;
+  return {
+    x: Math.round(540 + Math.cos(a) * 331),
+    y: Math.round(930 + Math.sin(a) * 229),
+  };
+};
+const stand = (page: Page, at: { x: number; y: number }) =>
+  page.evaluate(({ x, y }) => {
+    const w = window as any;
+    w.__plazaPosition(x, y);
+    w.__plaza.place({ x, y, vx: 0, vy: 0 });
+  }, at);
+const framesDrawn = (page: Page, n: number) =>
+  page.evaluate(async (n) => {
+    const drawn = () => (window as any).__plaza.health().frames.drawn[0],
+      until = drawn() + n;
+    while (drawn() < until) await new Promise(requestAnimationFrame);
+  }, n);
+
+/** Wait until the camera has caught up with you: a body out of sight takes
+ *  its skin's trail with it, and after a jump that is you. */
+const cameraThere = async (page: Page) => {
+  const look = () =>
+    page.evaluate(() => {
+      const p = (window as any).__plaza,
+        { x0, y0, x1, y1 } = p.view(),
+        { x, y } = p.P;
+      return {
+        at: `${Math.round(x0)},${Math.round(y0)}`,
+        onYou: x > x0 && x < x1 && y > y0 && y < y1,
+      };
+    });
+  for (let last = "", now = await look(); ; now = await look()) {
+    if (now.onYou && now.at === last) return;
+    last = now.at;
+    await framesDrawn(page, 3);
+  }
+};
+
+test("somebody new's moving parts are painted one picture a task", async ({
+  page,
+}) => {
+  // Every drawing a rig starts to load, by the task it started in.
+  await page.addInitScript(() => {
+    const w = window as any,
+      src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src")!;
+    let task = 0,
+      open = false;
+    const channel = new MessageChannel();
+    channel.port1.onmessage = () => (open = false);
+    w.__loads = [] as number[];
+    Object.defineProperty(HTMLImageElement.prototype, "src", {
+      ...src,
+      set(this: HTMLImageElement, url: string) {
+        if (new Error().stack?.includes("plaza-rig")) {
+          if (!open) {
+            open = true;
+            task++;
+            channel.port2.postMessage(0);
+          }
+          w.__loads[task - 1] = (w.__loads[task - 1] ?? 0) + 1;
+        }
+        src.set!.call(this, url);
+      },
+    });
+  });
+  await openPlaza(page);
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() =>
+          (window as any).__loads.reduce((a: number, b: number) => a + b, 0),
+        ),
+      { timeout: 60_000 },
+    )
+    .toBeGreaterThan(20);
+  const loads = await page.evaluate(() => (window as any).__loads as number[]);
+  // (They were all of a look's parts at once: up to 56 in a task.)
+  expect(Math.max(...loads)).toBeLessThanOrEqual(2);
+});
+
+test("the lap timer writes its digits, never its markup", async ({ page }) => {
+  await openPlaza(page);
+  await stand(page, onLane(0.4));
+  await page.evaluate(() => {
+    const a = -Math.PI / 2 + 0.4 * 2 * Math.PI;
+    Object.assign((window as any).__plazaWorld.visitors.get("local").lap, {
+      travelled: 0.4 * 2 * Math.PI,
+      last: a,
+      startedAt: Date.now() - 2000,
+    });
+  });
+  const timer = page.locator("#pz-timer");
+  await expect(timer).toBeVisible();
+  const before = await timer.locator("span").textContent();
+  await page.evaluate(() => {
+    const w = window as any,
+      html = Object.getOwnPropertyDescriptor(Element.prototype, "innerHTML")!;
+    w.__timerMarkup = 0;
+    Object.defineProperty(Element.prototype, "innerHTML", {
+      ...html,
+      set(this: Element, markup: string) {
+        if (/^\d+\.\d\d<small>|>\d+\.\d\d<small>/.test(markup))
+          w.__timerMarkup++;
+        html.set!.call(this, markup);
+      },
+    });
+  });
+  await framesDrawn(page, 20);
+  await expect(timer.locator("span")).not.toHaveText(before!);
+  expect(await page.evaluate(() => (window as any).__timerMarkup)).toBe(0);
+});
+
+test("nothing far off the screen is drawn, and nothing seen is missing", async ({
+  page,
+}) => {
+  test.setTimeout(240_000);
+  await canvasesInMemory(page);
+  await openPlaza(page);
+  await page.evaluate(() => (window as any).__plaza.setTod(0.42));
+  const spots = [
+    ...Array.from({ length: 24 }, (_, i) => onLane(i / 24)),
+    // The square, the pitch, the pond, the runway, and a corner.
+    { x: 1350, y: 1100 },
+    { x: 2280, y: 900 },
+    { x: 2200, y: 1500 },
+    { x: 1350, y: 560 },
+    { x: 300, y: 300 },
+    // The pond half in sight on the right, and from above; the stage's
+    // lights from the side and from below.
+    { x: 1560, y: 1400 },
+    { x: 2210, y: 1120 },
+    { x: 800, y: 480 },
+    { x: 1350, y: 760 },
+  ];
+  for (const at of spots) {
+    await stand(page, at);
+    await cameraThere(page);
+    const seen = await page.evaluate(() => {
+      const p = (window as any).__plaza,
+        v = p.view(),
+        x = Math.round(v.x0),
+        y = Math.round(v.y0),
+        w = Math.round(v.x1 - v.x0),
+        h = Math.round(v.y1 - v.y0),
+        canvas = () =>
+          Object.assign(document.createElement("canvas"), {
+            width: w,
+            height: h,
+          }),
+        pixels = (c: HTMLCanvasElement) =>
+          c.getContext("2d")!.getImageData(0, 0, w, h).data;
+      // The same picture without what lies round it, and with it. (Nobody
+      // else's body: one past the edge has always taken the last specks of
+      // its skin's trail with it, seen or not.)
+      const people = [...p.others];
+      p.others.clear();
+      const view = canvas(),
+        withAll = canvas();
+      p.drawInto(view, x, y);
+      p.drawInto(withAll, x, y, 700);
+      for (const [id, body] of people) p.others.set(id, body);
+      const a = pixels(view),
+        b = pixels(withAll);
+      let different = 0;
+      // (An edge's anti-aliasing can come out up to 11 of 255 another way.)
+      for (let i = 0; i < a.length; i++)
+        if (Math.abs(a[i] - b[i]) > 16) different++;
+      // Pictures put wholly outside the view (past the room things are
+      // given: shadows and swaying parts).
+      const proto = CanvasRenderingContext2D.prototype,
+        put = proto.drawImage;
+      let outside = 0;
+      proto.drawImage = function (this: any, ...args: any[]) {
+        if (this.canvas === view) {
+          const [dx, dy, dw, dh] =
+            args.length === 9
+              ? args.slice(5)
+              : [
+                  args[1],
+                  args[2],
+                  args[3] ?? args[0].width,
+                  args[4] ?? args[0].height,
+                ];
+          const m = this.getTransform(),
+            xs = [0, 1, 2, 3].map(
+              (i) =>
+                m.a * (dx + (i & 1) * dw) + m.c * (dy + (i >> 1) * dh) + m.e,
+            ),
+            ys = [0, 1, 2, 3].map(
+              (i) =>
+                m.b * (dx + (i & 1) * dw) + m.d * (dy + (i >> 1) * dh) + m.f,
+            );
+          if (
+            Math.max(...xs) < -FAR ||
+            Math.min(...xs) > w + FAR ||
+            Math.max(...ys) < -FAR ||
+            Math.min(...ys) > h + FAR
+          )
+            outside++;
+        }
+        return (put as any).apply(this, args);
+      };
+      const FAR = 400;
+      p.drawInto(view, x, y);
+      proto.drawImage = put;
+      return { different, outside };
+    });
+    const where = `at ${at.x},${at.y}`;
+    expect.soft(seen.different, `pixels missing ${where}`).toBe(0);
+    // (The fishing dock's one small picture is always put down.)
+    expect
+      .soft(seen.outside, `drawn out of sight ${where}`)
+      .toBeLessThanOrEqual(1);
+  }
+});

@@ -98,3 +98,11 @@ export const TOWNSFOLK: readonly {
     pace: 0.52,
   },
 ];
+/** How each of them looks: the townsfolk, then the pitch bots. */
+export const PLAZA_CAST_LOOKS: readonly {
+  character: string;
+  skin: { skin: string; stage: number } | null;
+}[] = [
+  ...TOWNSFOLK.map(({ character, skin }) => ({ character, skin })),
+  ...PITCH_BOTS.map(([, character]) => ({ character, skin: null })),
+];

@@ -4,6 +4,7 @@
  * runway.
  */
 import type { figureStamp, FigureLook } from "./plaza-figure";
+import { spotlightsSeen, type SeenBox } from "./plaza-in-view";
 import { inRunway, LED, STAGE } from "./plaza-scene-layout";
 import type { Pt } from "./plaza-scene-types";
 
@@ -13,6 +14,8 @@ interface Lit extends Pt {
   look?: FigureLook;
 }
 
+/** A light's pool on the ground, its widest (px round its middle). */
+const POOL = 73;
 /** Where the runway's spotlights hang and what they follow: whoever is
  *  on the runway, or two slow idle sweeps of the stage. */
 function spotRig(bodies: readonly Lit[], time: number) {
@@ -65,11 +68,13 @@ export function drawSpotlightsNight(
   time: number,
   n: number,
   figure: ReturnType<typeof figureStamp>,
+  seen: SeenBox,
 ) {
-  const { stars, hy, targets, headOf } = spotRig(bodies, time);
+  const { stars, heads, hy, targets, headOf } = spotRig(bodies, time);
   g.save();
   g.globalCompositeOperation = "lighter";
-  targets.forEach((t, k) => {
+  const lit = spotlightsSeen(seen, heads, hy, targets, POOL) ? targets : [];
+  lit.forEach((t, k) => {
     const hx = headOf(k),
       w = 58;
     spotCone(g, hx, hy, t, w, 0.16 * n * t.on, 0.05 * n * t.on);
@@ -98,8 +103,10 @@ export function drawSpotlights(
   g: CanvasRenderingContext2D,
   bodies: readonly Lit[],
   time: number,
+  seen: SeenBox,
 ) {
   const { heads, hy, targets, headOf } = spotRig(bodies, time);
+  if (!spotlightsSeen(seen, heads, hy, targets, POOL)) return;
   // The moving heads hang under the truss bar, in front of the screen.
   heads.forEach((hx) => {
     g.fillStyle = "#1a1a24";
