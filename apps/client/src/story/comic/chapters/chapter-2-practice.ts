@@ -71,8 +71,8 @@ export const CHAPTER_2_PRACTICE = chapter2("practice", { before: "c2-t8" }, [
           { at: SLIDE.at, cue: "slide" },
         ],
         camera: {
-          from: { x: 4, y: 0, zoom: 1.08 },
-          to: { x: -4, y: 0, zoom: 1.08 },
+          from: { x: 10, y: 0, zoom: 1.2 },
+          to: { x: -10, y: 0, zoom: 1.2 },
           ms: 5000,
         },
         actors: [
@@ -127,6 +127,7 @@ export const CHAPTER_2_PRACTICE = chapter2("practice", { before: "c2-t8" }, [
         ],
         caption: "story.ch2.practice.iceRoad",
         captionAt: 1800,
+        captionInk: true,
       },
     ],
   },

@@ -265,7 +265,8 @@ export const NIGHT: ComicPage[] = [
         ],
         camera: {
           from: { x: -2, y: 5, zoom: 1.12 },
-          to: { x: 4, y: -7, zoom: 1.3 },
+          // (No nearer: the statue's gills stay clear of the words.)
+          to: { x: 4, y: 0, zoom: 1.2 },
           ms: 1700,
         },
         actors: [

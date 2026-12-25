@@ -167,9 +167,10 @@ export const TIDE_BACK: ComicPage[] = [
           { at: 5000, cue: "lap" },
         ],
         camera: {
-          from: { x: 0, y: 0, zoom: 1.02 },
-          to: { x: 0, y: 0, zoom: 1.02 },
-          ms: 1000,
+          // Up to the brighter sky, for the narrator's ink.
+          from: { x: 0, y: -3, zoom: 1.08 },
+          to: { x: 0, y: -6, zoom: 1.14 },
+          ms: 5700,
         },
         actors: [
           {
@@ -223,6 +224,7 @@ export const TIDE_BACK: ComicPage[] = [
         ],
         caption: "story.ch2.tide.nobodyLeft",
         captionAt: 5700,
+        captionInk: true,
       },
     ],
   },
