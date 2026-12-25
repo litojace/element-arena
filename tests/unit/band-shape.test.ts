@@ -4,6 +4,7 @@ import {
   fillBetween,
   fillQuad,
 } from "../../apps/client/src/graphics-list/band-shape";
+import { CommandList } from "../../apps/client/src/graphics-list/command-list";
 import { commandDrawer } from "../../apps/client/src/graphics-list/draw-commands";
 import { setStillCutter } from "../../apps/client/src/graphics-list/stills";
 import { TransformMatrix, phaserLib, pipeline } from "./phaser-pipeline";
@@ -111,6 +112,18 @@ describe("fillQuad", () => {
     expect(places(g.commandBuffer)).toEqual(
       places([10, x0, y0, x1, y1, x2, y2, 10, x0, y0, x2, y2, x3, y3]),
     );
+  });
+
+  it("keeps all four corners in the list a battle's layer writes over", () => {
+    const g = layer(2),
+      kept = new CommandList();
+    // What was in its place before, a frame ago.
+    for (let i = 0; i < 40; i++) kept.push(-999);
+    kept.length = 0;
+    fillQuad(Object.assign(g, { commandBuffer: kept }), ...corners);
+    const plain = layer(2);
+    fillQuad(plain, ...corners);
+    expect([...kept]).toEqual(plain.commandBuffer);
   });
 
   it("is two triangles where Phaser's own renderer reads the list", () => {
