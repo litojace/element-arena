@@ -1,0 +1,226 @@
+# Version 2.0: price notice and store drafts
+
+**DRAFTS. Nothing here is approved, sent or pasted anywhere.** The owner
+decides on every line through the coordinating session; the coordinator sets
+the date. How the packs work: [coin-packs.md](coin-packs.md).
+
+## 1. The notice before the prices go up
+
+### Where it shows
+
+- **System mail to everyone** ([system-mail.md](system-mail.md)), about two
+  weeks before 2.0. The website and every app from 1.0 on have the System tab
+  and read the mail in the player's language, so no release is needed. No
+  gift. `audience: "all"`, `includeNew: true` (a new player saves up too),
+  `hours` up to the day itself (60 days at most).
+- **App 1.x can show the mail and nothing more.** A note in the Shop itself
+  would need a new version of the app.
+- **Optional, website only:** one calm line on the Shop's Today tab, as a
+  small pull request to `main` of its own. Recommended only if the mail is
+  read by few players (`GET /api/admin/mail` counts the reads).
+
+### What it must not say
+
+- Not "last chance" and no countdown: the owner asked for no pressure.
+- Not "prices go up on {DATE}" for everyone: an app still on 1.x keeps the
+  old prices until it is updated. Hence "until your game updates".
+
+### The words
+
+`{DATE}` is written out by hand in each language when the date is set.
+Titles are 3 to 60 characters and bodies at most 1,000 (`mail.ts`).
+
+**English (en)**, title 27 characters, body 376
+
+```notice
+Shop prices change with 2.0
+
+Heads up, savers! When version 2.0 lands on {DATE}, most skins, auras, entrances, victories and frames will cost more coins. An Epic skin, for example, goes from 3,500 to 4,000.
+
+What stays the same: Common skins, pets, Void Shards and the coins you earn. Everything you own stays yours.
+
+Been eyeing something? Until your game updates to 2.0, you pay the price you see today.
+```
+
+**Vietnamese (vi)**, title 27 characters, body 392
+
+```notice
+Giá Cửa hàng đổi từ bản 2.0
+
+Hội để dành xu ơi! Khi bản 2.0 ra mắt vào {DATE}, phần lớn skin, hào quang, ra sân, kết màn và khung sẽ tốn nhiều xu hơn. Ví dụ, skin Sử thi sẽ từ 3.500 lên 4.000 xu.
+
+Những thứ vẫn y như cũ: skin Thường, thú cưng, Mảnh Hư Không và số xu bạn kiếm được. Đồ bạn đang có vẫn là của bạn.
+
+Đang để mắt món nào hả? Chừng nào game của bạn chưa lên bản 2.0 thì bạn vẫn trả đúng giá đang thấy hôm nay.
+```
+
+**Spanish (es)**, title 43 characters, body 445
+
+```notice
+Los precios de la Tienda cambian con la 2.0
+
+¡Aviso para quienes ahorran! Cuando llegue la versión 2.0 el {DATE}, la mayoría de skins, auras, entradas, victorias y marcos costarán más monedas. Por ejemplo, una skin Épica pasará de 3500 a 4000.
+
+Lo que sigue igual: las skins Comunes, las mascotas, los Fragmentos del Vacío y las monedas que ganas. Todo lo que tienes sigue siendo tuyo.
+
+¿Le tienes echado el ojo a algo? Hasta que tu juego se actualice a la 2.0, pagas el precio que ves hoy.
+```
+
+**Simplified Chinese (zh-Hans)**, title 15 characters, body 169
+
+```notice
+2.0 版本起，商店价格有调整
+
+攒金币的朋友们注意啦！2.0 版本将于 {DATE} 上线，届时大部分皮肤、光环、登场、胜利和头像框需要更多金币。例如，史诗皮肤将从 3,500 金币调整为 4,000 金币。
+
+不变的有：普通皮肤、宠物、虚空碎片，以及你赚到的金币。你已拥有的一切仍然是你的。
+
+有心仪的东西吗？在你的游戏更新到 2.0 之前，价格都和你今天看到的一样。
+```
+
+**Japanese (ja)**, title 17 characters, body 213
+
+```notice
+2.0でショップの価格が変わります
+
+コインをためているみんなへ！{DATE}のバージョン2.0から、ほとんどのスキン、オーラ、登場、勝利、フレームの価格が上がります。たとえばエピックスキンは3,500コインから4,000コインになります。
+
+変わらないもの：コモンスキン、ペット、虚空のカケラ、そしてもらえるコインの量。持っているものは、これからもずっとあなたのものです。
+
+気になるアイテムがある？ゲームを2.0に更新するまでは、今日見えている価格のままです。
+```
+
+**Korean (ko)**, title 17 characters, body 227
+
+```notice
+2.0부터 상점 가격이 바뀌어요
+
+코인 모으는 분들, 주목! {DATE}에 2.0 버전이 나오면 대부분의 스킨, 오라, 등장, 피날레, 프레임에 코인이 더 필요해요. 예를 들어 영웅 스킨은 3,500코인에서 4,000코인이 돼요.
+
+그대로인 것: 일반 스킨, 펫, 공허의 조각, 그리고 여러분이 버는 코인이에요. 이미 가진 건 계속 여러분 거예요.
+
+눈여겨본 게 있나요? 게임을 2.0으로 업데이트하기 전까지는 오늘 보이는 가격 그대로예요.
+```
+
+## 2. The five products
+
+Apple allows a display name of 2 to 30 characters, a description of up to 45
+and review notes of up to 4,000
+([In-App Purchase information](https://developer.apple.com/help/app-store-connect/reference/in-app-purchase-information/)).
+An older Apple page, on product pages, says 35 and 55; these fit both. Google
+Play allows 55 and 200, and recommends names of 25 or fewer
+([Create an in-app product](https://support.google.com/googleplay/android-developer/answer/1153481?hl=en)).
+Read through a search on 25 Dec 2026, not tried in either console: the live
+form decides.
+
+Type: **Consumable**. The names say what you get and nothing about the
+picture, so they hold whichever art is picked.
+
+| Product ID                          | Price (US) | Display name (length) | Description (length)                            |
+| ----------------------------------- | ---------: | --------------------- | ----------------------------------------------- |
+| `com.litojace.elementarena.coins.1` |      $1.99 | 1,100 Coins (11)      | 1,100 coins to spend in the in-game Shop. (41)  |
+| `com.litojace.elementarena.coins.2` |      $4.99 | 2,900 Coins (11)      | 2,900 coins to spend in the in-game Shop. (41)  |
+| `com.litojace.elementarena.coins.3` |      $9.99 | 6,000 Coins (11)      | 6,000 coins to spend in the in-game Shop. (41)  |
+| `com.litojace.elementarena.coins.4` |     $19.99 | 12,500 Coins (12)     | 12,500 coins to spend in the in-game Shop. (42) |
+| `com.litojace.elementarena.coins.5` |     $49.99 | 33,000 Coins (12)     | 33,000 coins to spend in the in-game Shop. (42) |
+
+### What the owner does in App Store Connect, when the time comes
+
+1. Create the five products above as Consumable. A product ID can't be used
+   again once taken, so copy them exactly.
+2. Family Sharing: leave off.
+3. Add the review screenshot (made from the final screen) and the review note
+   below to each.
+4. Add all five to version 2.0 before submitting it.
+5. The server notification address stays the one the Founder Pack uses.
+6. Ask the coordinator to turn on `COIN_PACKS_ENABLED` before Apple reviews
+   2.0, or the reviewer finds no packs. App 1.x has no code for them and never
+   shows them.
+
+Google Play comes later: the Android app sells nothing yet.
+
+## 3. App Store listing
+
+### Description, the line to replace (section 3 of app-store-listing.md)
+
+Today: `- Hundreds of skins in five rarities, all for coins you earn by playing`
+
+It is out of date twice: coins can be bought since 1.1, and Mythical skins
+take Void Shards, not coins. Proposed:
+
+```description
+- Hundreds of skins in five rarities. Earn coins by playing, or pick up a coin pack
+- Mythical skins are never for sale: they unlock with Void Shards you earn in the game
+```
+
+"No ads. No trackers. No loot boxes." stays true.
+
+### Notes for the reviewer, 2.0
+
+Replaces the "In-app purchase" paragraph in section 6:
+
+```notes
+In-app purchases:
+1. Founder Pack (Non-Consumable, com.litojace.elementarena.founder), once per account, unchanged since version 1.1.
+2. Five coin packs (Consumable, com.litojace.elementarena.coins.1 to .5): 1,100, 2,900, 6,000, 12,500 and 33,000 in-game coins. They can be bought more than once.
+
+To find them: log in with the demo account, then in the Lobby tap Shop > Today and scroll down to "Coin packs". When an item costs more coins than the player has, a "Buy coins" button leads to the same place.
+
+- The exact number of coins is shown before the purchase. Nothing is random.
+- Coins buy skins and other looks, pets and Lobby dens. They never expire and can't be traded, sent to another player or cashed out.
+- A pet can help in fights against bots and bosses, never against people.
+- Coins arrive as soon as our server has checked the purchase with the App Store. If the connection drops, the purchase is kept and delivered the next time the player signs in.
+- Coin packs are consumable, so there is nothing to restore: the balance is kept with the player's account and is there on every device. "Restore purchases" is for the Founder Pack.
+- Guests can't buy: they are asked to save their account first, so a purchase is never lost.
+```
+
+To check before it goes out: the path, on the final build.
+
+## 4. App Privacy
+
+The answers don't change: **Purchases → Purchase History**, linked to the
+user, for App Functionality, not for tracking. Only our own note in section 5
+of app-store-listing.md grows to:
+
+> The Founder Pack and coin pack purchases: store, transaction ID, product,
+> quantity, date, coins, refund (`arena_iap_purchases`,
+> `arena_iap_coin_purchases`)
+
+### Privacy policy (legal text, English only)
+
+Two lines name the Founder pack alone:
+
+- "Only if you buy the Founder pack in the iPhone or Android app." →
+  "Only if you buy the Founder pack or coins in the iPhone or Android app."
+- "**Apple and Google**, only if you buy the Founder pack: …" →
+  "**Apple and Google**, only if you buy the Founder pack or coins: …"
+
+What is kept about a purchase is the same as for the Founder pack.
+
+## 5. Support page
+
+"Can I buy coins with money?" says "Only in one way". Proposed:
+
+> Yes, in the iPhone app (and the Android app once it's out). There are five
+> **coin packs**, which you can buy as often as you like, and the **Founder
+> pack**, a one-time supporter pack with 6,000 coins plus the Founder frame,
+> aura and title, which nothing else gives. Prices are shown in your store's
+> currency. You can also earn coins by playing, and against other players
+> nothing you can buy gives an edge. The website and the browser game sell
+> nothing.
+
+A new question, "I bought coins and they aren't here":
+
+> Close the game, open it again and sign in to the account you bought them
+> with: a purchase that couldn't be delivered is sent again. Still missing?
+> Email privacy@tussletails.com with your player name and the receipt from
+> Apple or Google. Refunds go through the store you paid.
+
+These change with 2.0, not before: until then they would be untrue.
+
+## 6. Questions for the owner
+
+1. The date of 2.0's prices, and so of the notice.
+2. The notice's words, and whether the mail alone is enough.
+3. The products' names, the listing line, the reviewer's notes and the
+   privacy and support lines above.

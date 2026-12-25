@@ -192,7 +192,6 @@ export interface FittingRoomHooks extends StoreHooks {
   retry(): void;
   /** A toast; `kind` colours it (main.ts toast: "ok" done, "error" failed). */
   notify(message: string, kind?: "ok" | "warn" | "error"): void;
-  /** The Founder pack's purchases (iap/founder-purchase.ts); none in tests. */
   onClose?(): void;
 }
 /** Where the Wardrobe opens: on an item you own (`"original"`: the
