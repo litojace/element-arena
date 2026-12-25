@@ -74,8 +74,8 @@ export class WaveSlices {
     this.count = n;
     const { x, y, ground } = this,
       { front, high, curl, time, seed } = pose,
-      // A low swell is no deeper than it is high.
-      deep = Math.min(1, 0.3 + high / 90);
+      // A low swell is no deeper than it is high, and rises from nothing.
+      deep = Math.min(1, high / 33, 0.3 + high / 90);
     for (let i = 0, at = 0; i <= n; i++) {
       const share = i / n,
         across = (share * 2 - 1) * lane.half,
