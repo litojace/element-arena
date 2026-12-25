@@ -2918,6 +2918,17 @@ frame at Low, 601 → 420 in a crowd at High; the main thread about a third
 less in both. A picture that may be painted again is never kept
 (`still-pictures.ts`). Chromium only: another engine blends its own way.
 
+That cost the page's own thread: on a lap with the CPU slowed 4x, 10.7 → 12.4
+ms a frame at High, 8.1 → 9.0 at Low. A body that breathes and squashes runs
+through many scales, and each got its own picture, up to 32 of one part and
+several in one frame, 1 to 2.5 ms apiece. Now a picture made within 15% of the
+size stands in, a size gets its own once it has stood for 60 frames, and one is
+made a frame (the others draw themselves until their turn). The other half was
+the asking: a bitmap's `width` is dear to read, so it is read once. 11.5 ms a
+frame at High, 8.2 at Low, and the frames a second #1714 won stay
+(`docs/perf/heat/kept-shrinks-page-time.txt`). What is left is mostly
+`getTransform` at each draw.
+
 When the room is full of pictures in use, the rest draw themselves as before, so
 a crowd too big for it never makes one twice. All of it goes when the page is
 hidden or you leave the Plaza (`plaza/kept-pictures.ts`).
