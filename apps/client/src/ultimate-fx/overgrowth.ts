@@ -105,6 +105,16 @@ function bloom(
   if (up === 1 && (open === 0 || open === 1)) putFlower(g, top, n, open);
   else flowerHead(g, top, n, r, open, alpha);
 }
+/** How far the garden has spread when its hedge starts to rise. */
+export const HEDGE_FROM = 0.4;
+/**
+ * How far out its turf is, a share of the bed: at the hedge's foot by the time
+ * the hedge rises, so no bare floor shows between the two.
+ */
+export const turfOut = (spread: number) => Math.min(1, spread * 2.4);
+/** How large a clump of the hedge is round a bed `r` wide, of `n` clumps. */
+export const clumpSize = (r: number, n: number) => ((r * TAU) / n) * 0.66;
+
 /** How the garden stands this moment. */
 interface Growth {
   /** How far out it has spread, 0 to 1. */
@@ -120,8 +130,7 @@ interface Growth {
 function drawGarden(fx: Fx, at: Pt, r: number, s: Growth) {
   const alive = 1 - s.wilt,
     alpha = 1 - smoothstep(0.55, 1, s.wilt);
-  // Its turf comes out to its rim a little ahead of what grows on it.
-  if (alpha === 1) putBed(fx, at, r * Math.min(1, s.spread * 1.1));
+  if (alpha === 1) putBed(fx, at, r * turfOut(s.spread));
   else bedOfTurf(fx.ground, at, r, alpha);
   // The hedge's shade on the floor, to the lower right.
   floorRing(
@@ -133,12 +142,11 @@ function drawGarden(fx: Fx, at: Pt, r: number, s: Growth) {
     0.24 * (1 - s.hedgeDown) * clamp01((s.spread - 0.8) / 0.2),
   );
   const plants = fx.lavish ? LUSH : SPARSE,
-    size = ((r * TAU) / (fx.lavish ? HEDGE.lush : HEDGE.sparse)) * 0.66;
+    size = clumpSize(r, fx.lavish ? HEDGE.lush : HEDGE.sparse);
   for (const p of plants) {
-    // The hedge is up from its shoots as the turf comes out to it.
     const grown =
         p.kind === "hedge"
-          ? (s.spread - 0.4) / 0.6
+          ? (s.spread - HEDGE_FROM) / (1 - HEDGE_FROM)
           : (s.spread * 1.25 - p.d) / 0.25,
       up = pop(clamp01(grown)) * (p.kind === "hedge" ? 1 - s.hedgeDown : alive);
     if (up <= 0.02) continue;

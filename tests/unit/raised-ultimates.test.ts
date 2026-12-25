@@ -14,6 +14,12 @@ import {
 } from "../../apps/client/src/skill-effects";
 import { fxFor } from "../../apps/client/src/fx-engine";
 import { shotOn } from "../../apps/client/src/fx-kits";
+import { HEDGE } from "../../apps/client/src/ultimate-fx/garden-pictures";
+import {
+  HEDGE_FROM,
+  clumpSize,
+  turfOut,
+} from "../../apps/client/src/ultimate-fx/overgrowth";
 import { inkOutline } from "../../apps/client/src/ultimate-fx/ink-pool";
 import { pieceAt } from "../../apps/client/src/ultimate-fx/crystal-cage";
 import { keepsDown } from "../../apps/client/src/ultimate-fx/kraken-grasp";
@@ -279,6 +285,14 @@ describe("the raised ultimates draw the true edge", () => {
     expect(moved.length).toBeGreaterThan(20);
     expect(Math.max(...moved)).toBeGreaterThanOrEqual(100);
     expect(moved).toEqual([...moved].sort((p, q) => p - q));
+  });
+
+  it("mossloth: the turf is out to the hedge before the hedge rises", () => {
+    for (const n of [HEDGE.lush, HEDGE.sparse]) {
+      const foot = 1 - clumpSize(1, n) * 1.05;
+      expect(turfOut(HEDGE_FROM), `${n} clumps`).toBeGreaterThan(foot);
+    }
+    expect(turfOut(1)).toBe(1);
   });
 
   for (const wide of [190, 250])
