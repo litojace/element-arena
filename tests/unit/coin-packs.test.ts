@@ -2,6 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   COIN_BASE_RATE,
   COIN_PACKS,
+  SANDBOX_LIMIT_MESSAGE,
+  SANDBOX_PACKS_A_DAY,
+  coinCreditSchema,
+  coinPacksStatusSchema,
 } from "../../packages/shared/src/coin-packs";
 
 // The bonus each tile shows must be true (docs/coin-packs.md, "The packs").
