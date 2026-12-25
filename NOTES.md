@@ -185,7 +185,7 @@ Also after the approval, from claude/story-on-new-cast (f899194b6): on the grove
 
 ## The map trail: merge it with the PR
 
-The head for the PR is 46690a949 (540cf2b25 until 24 Dec, 1 PM PT). Chapter 6's trail (`claude/story-trail-c6`, 89f6db111) is approved by the LEAD and is **not merged yet**: it goes in with the PR, after chapters 2 to 5, so chapter 3's newer trail comes in once. Take that branch's newest head then.
+The head for the PR is 81015c923, with `claude/story-ch6-previously` (353da9abd) merged once chapter 5 is on main. Chapter 6's trail (`claude/story-trail-c6`, 89f6db111) is approved by the LEAD and is **not merged yet**: it goes in with the PR, after chapters 2 to 5, so chapter 3's newer trail comes in once. Take that branch's newest head then.
 
 Checked on 89f6db111 in its own checkout (23 Dec): types pass; story-trail and story-map visual specs, 77 passed; story unit tests, 653 passed and 8 failed. The 8 are the known ones waiting on other chapters; the 3 story-trail-paint reds turn green with it.
 
@@ -204,20 +204,21 @@ The LEAD chose `claude/story-trail-c6-lit` (20ee6c7c0; 23 Dec). It contains 89f6
 
 After the merge, if a painter or the chapter's stages changed, repaint all the trails once (`inputs.json`) before the last commit. The trails session offers to do that merge and repaint if told the head.
 
-## The second "Previously" page: ready, goes in with chapter 5
+## The second "Previously" page: on `claude/story-ch6-previously` (353da9abd)
 
-Asked for on #320 (23 Dec). Built on `claude/story-ch6-before`: 6e181b69b with chapter 5's comic (4a9dfdcfb) merged in, for looking only. Never merge that branch.
+Asked for on #320 (23 and 24 Dec). It shows chapter 5's night, page `didnt-see`: Prismell before the Atrium's door, telling you whom to ask. Tried and left: `up-there`, `your-face`, `looked-sad`.
 
-The picture is chapter 5's night, page `didnt-see`: Prismell telling you, before the Atrium's door. Tried and left: `up-there` (its one small light sits under the caption, both figures cut low), `your-face` and `looked-sad` (Prismell isn't in them).
+**Where it is.** The page needs three things of chapter 5's: the comic `chapter-5-night.ts`, its backdrop `atrium-night`, and Prismell's figure. None is copied, so `claude/story-chapter-6` alone wouldn't compile with it. That branch (81015c923) has all that works without chapter 5: the `camera` option of `previously()` with its test, and shorter third lines in Korean and Japanese. `claude/story-ch6-previously` is that head plus the page, in `chapter-6-opening.ts` only.
 
-Pictures in `previously/`: the page in English at 667 and Vietnamese at 852, all six languages at 667, 852 and 1440, and a 4x zoom (lamps against the longest lines, faces, feet and shadows).
+**How it goes in:** once main has chapter 5, merge `claude/story-ch6-previously`. Chapter 7 also changes `previously.ts` (`id`, `written`, `without`): keep both; the settled file is `plan/previously.joined.ts`.
 
-**How it goes in**, once main has chapter 5 and is merged into `claude/story-chapter-6`: cherry-pick two commits, in this order. Both apply cleanly on 6e181b69b today (the page needs chapter 5's file to run).
+**Checked in the joined story** (a61980f3b with this branch merged in): six languages at 667, 852 and 1440, letters 2% narrower and wider: one line each, clear of the lamps, no reading problem. Chapter 6's comic specs: 93 passed, 4 failed, the opening's captions below, now fixed. Story unit tests: only `story-trail-paint`, red there without this page too.
 
-1. 711c3eedc: `previously()` takes an optional `camera`, with its test. The lines lay over the two lamps where chapter 5's shot ended; a little lower, they are clear. Chapter 7 and the finale also change `previously.ts` (an `id`, `written`, `without`): whoever merges second keeps both.
-2. 2e0ef63fc: the page, in `chapter-6-opening.ts` only. Its words are already there in six languages.
+Pictures in `previously/`: six languages at 667 and 1440, feet and shadows at 3x, the lamps before and after with letters 2% wider.
 
-Checked on that branch: types pass; the opening's figures, stills and shadow specs, 12 passed; no reading problem in six languages at three sizes. Story unit tests: 816 passed, 7 failed, the same 7 that fail on chapter 5's own head (4 trail-paint; why, win and briefing-line, which wait for other chapters' words).
+## Two captions of the opening on a bright sky (25 Dec), new head 81015c923
+
+`story-captions.spec.ts` (chapter 7's, not on this branch) was red on `ch6.opening` in the joined story, with or without the page above. `road-in`: the Vietnamese line's last word lay on a lit cloud. `one-question`: the first words lay on the orange sky (3.9 to 4.5; 4.5 is needed). Both cameras now rest where the sky is dark. Passes in six languages at 667 and 1440, as do the opening's reading, figures and shadows. Before and after: `opening-sky/`.
 
 ## When main comes in: pages at Low graphics and with Reduce motion
 
@@ -288,9 +289,9 @@ From the LEAD (24 Dec), after chapter 7 and chapter 5 found the trap; measured h
    - `story/keeper-art/painted/lumiwick-0.webp`, `lumiwick.json`, `lumiwick.inputs.json`
 3. The other 30 files changed only inside merges are other sessions': 23 match a branch of theirs exactly, `scripts/sounds/measure-levels.spec.ts` is no longer in ours, and the six `c1-*.ts` word files hold no line that isn't on another branch. They stay as main has them.
 4. Settle the shared files by hand (the section above), then add the two "Previously" commits, the trail and the prizes.
-5. Before the push: `git diff --name-status origin/main` shows no `D`, and every `M` is on our list; run chapter 5's `silent-reverts.py` over the shared files and read each line it prints; compare our files with 46690a949 and explain each difference.
+5. Before the push: `git diff --name-status origin/main` shows no `D`, and every `M` is on our list; run chapter 5's `silent-reverts.py` over the shared files and read each line it prints; compare our files with 353da9abd and explain each difference.
 
-The list is of 46690a949. If the branch gets another commit, make it again.
+The list is of 46690a949; 81015c923 also changes docs/story-comics.md, previously.ts and its test: make it again. If the branch gets another commit, make it again.
 
 **Update, later on 24 Dec:** chapter 5's tools are mended for the gap above and live in `plan/tools/` on `claude/story-chapter-5-pictures` (95552ef9d; its README says how to run them). `own-only-merge.sh` now takes extra paths to keep: give it `plan/own-files.txt`. Before the push, also run `lost-lines.py`, which lists every line only our branch has, and read what it prints.
 
