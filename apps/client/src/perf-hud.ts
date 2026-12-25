@@ -39,10 +39,10 @@ export function setPerfSource(
 }
 
 /**
- * A walkable scene's lines (the Plaza): the frames it drew, its
- * canvas, how long our own code held the page's thread for one, and Auto's measuring ("auto 57 fps", "slow 1/3" while it counts
- * slow windows towards Low; "auto off" when High or Low was picked, or once
- * the scene is Low).
+ * A walkable scene's lines (the Plaza): the frames it drew, its canvas, how
+ * long our own code held the page's thread for one, and Auto's measuring
+ * ("auto 57 fps", "slow 1/3" while it counts slow windows towards Low; "auto
+ * off" when High or Low was picked, or once the scene is Low).
  */
 export function sceneLines(
   name: string,
