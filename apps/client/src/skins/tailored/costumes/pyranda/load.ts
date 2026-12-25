@@ -1,4 +1,3 @@
-import { carriedLayer } from "../../../../art/creature-part-order";
 import type { CreaturePart } from "../../../../creature-design";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { carryingPole, type CarryingPole } from "../../props/carrying-pole";
@@ -31,14 +30,17 @@ const POLE: Record<RedesignView, CarryingPole> = {
     size: 1.2,
   },
 };
-const LAYER: Record<RedesignView, CreaturePart> = {
-  down: carriedLayer("pyranda"),
-  left: "body",
-  up: "scarf",
+/**
+ * It rests on both shoulders behind the neck: the body hides its middle in
+ * front, and from behind it lies over the back.
+ */
+const PLACE: Record<RedesignView, [CreaturePart, "under" | "over"]> = {
+  down: ["backpiece", "under"],
+  left: ["body", "over"],
+  up: ["scarf", "over"],
 };
 export const load = ({ dir }: TailorView): TailoredLayers => ({
-  [LAYER[dir]]: {
-    [dir === "down" ? "under" : "over"]: (k: never) =>
-      carryingPole(k, POLE[dir]),
+  [PLACE[dir][0]]: {
+    [PLACE[dir][1]]: (k: never) => carryingPole(k, POLE[dir]),
   },
 });
