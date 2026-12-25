@@ -38,7 +38,7 @@ const MOMENTS = [900];
  * WebGL. The first battle gives Phaser's Graphics drawing methods of our own
  * (graphics-render.ts), for the whole page: on the way back to the Lobby the
  * Canvas renderer misread them, and Twin Spark was a pink block over the
- * stage (24 Dec 2026).
+ * stage.
  */
 test("a match leaves every worn piece on the menus' stages as it was", async ({
   page,

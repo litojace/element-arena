@@ -2601,6 +2601,15 @@ line would grow with them).
 It draws the plain way where Phaser's own renderer reads the list (its
 Canvas renderer, or another version of Phaser).
 
+The drawing methods are replaced for the whole page, but the menus' stages (the
+Lobby's, the Shop's, a fighter's page) are games of their own on Phaser's Canvas
+renderer, which can't read our commands: a layer not drawn by WebGL gets
+Phaser's own methods (`graphics-list/webgl-layer.ts`). Without that, a stage was
+right until the first match and wrong after it.
+`tests/unit/graphics-canvas-games.test.ts` asks for a call of every method the
+renderer replaces, and `tests/visual/stages-after-match.spec.ts` compares every
+worn piece on those stages before and after a match.
+
 ## Historical results (0.5 CPU / 512 MB, 15 snapshots a second)
 
 All measurements were taken on one Linux container (Intel Xeon 2.8 GHz). The
