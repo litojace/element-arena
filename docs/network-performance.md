@@ -1978,6 +1978,10 @@ packets 0.3 to 0.9 s late): 58 of 400 walks ended more than 4 px off, up to
 and after, none. `tests/unit/plaza-step-grid.test.ts`, "after a stop that came
 alone", fails without either change.
 
+Apps 1.0 (`1957671`) and 1.1 (`cfb6c90`) gain from it as they are: only the
+server changes, no message does, and their prediction and step clock
+(`plaza-predict.ts`, `plaza-step-clock.ts`) are the files measured here.
+
 ### 28. A stage's rig is painted once (15 Dec 2026)
 
 The owner, 15 Dec: Mythic skins (Goldmend and the Void Knights, Stage III
