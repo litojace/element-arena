@@ -1,5 +1,6 @@
 import type { CharacterId } from "@arena/shared";
 import { antennaRoots } from "./antenna-hang";
+import { holdingPaw } from "./arm-seat";
 import { tiedRound } from "./head-stretch";
 import { sideKnot, turnedRound } from "./one-side";
 import {
@@ -160,6 +161,27 @@ const saekdong = (k: Kit, x0: number, x1: number, y0: number, y1: number) => {
   ).join("");
 };
 /** A cloud scroll (gureum), the Korean cloud of good luck. */
+/**
+ * A kimchi maker's red rubber glove pulled over the paw at (x, y), its three
+ * fingers `way` (1: to the right), its rolled hem at the wrist.
+ */
+const rubberGlove = (k: Kit, x: number, y: number, way: number) =>
+  `<g data-glove="1" transform="translate(${f(x)} ${f(y)}) scale(${way} 1)">` +
+  k.path(
+    "M-6 -6.4Q0 -8.4 5 -6.6Q9.4 -5.8 9 -3Q11 -1.6 9.8 .8Q10.4 4.4 6.4 5Q0 8 -6 6Q-8 0 -6 -6.4Z",
+    RED,
+    k.ink,
+    0.9,
+  ) +
+  k.path("M9 -3L4.4 -2.4M9.8 .8L4.8 1.6", "none", k.ink, 0.8) +
+  k.line("M-2.6 -4.8Q1 -5.8 4 -4.8", "#ff9a94", 1.3) +
+  k.path(
+    "M-7.6 -6.8Q-4.6 -8 -4.4 -5.6Q-6 0 -4.4 5.4Q-4.8 7.6 -7.4 6.6Q-9.4 0 -7.6 -6.8Z",
+    RED,
+    k.ink,
+    0.8,
+  ) +
+  "</g>";
 const cloudScroll = (k: Kit, x: number, y: number, r: number, c: string) =>
   k.line(
     `M${x - r * 2} ${y}q${r * 0.4} ${-r} ${r} ${-r * 0.4}q${r * 0.2} ${-r * 0.9} ${r} ${-r * 0.4}q${r * 0.8} ${-r * 0.6} ${r} ${r * 0.4}q${-r * 0.4} ${r * 0.4} ${-r * 0.6} 0`,
@@ -1182,12 +1204,18 @@ export const HAN: Record<CharacterId, Design> = {
           k.line(`M${gx} ${gy - 8}V${gy + 7}`, "#c8d8a0", 0.8),
       );
       // The red gloves over the paws.
-      k.put(
-        "body",
-        (k.side ? [cx(k) + k.side * 14] : [k.L - 4, k.R + 4])
-          .map((x) => k.circle(x, k.B - 2, 5, RED, k.ink, 0.7))
-          .join(""),
-      );
+      const paw = holdingPaw(k);
+      if (paw) {
+        const [x, y] = paw.seat.rest;
+        k.put("armR", rubberGlove(k, x, y, k.side || -1));
+        if (!k.side) k.put("armL", rubberGlove(k, 200 - x, y, 1));
+      } else
+        k.put(
+          "body",
+          (k.side ? [cx(k) + k.side * 14] : [k.L - 4, k.R + 4])
+            .map((x) => k.circle(x, k.B - 2, 5, RED, k.ink, 0.7))
+            .join(""),
+        );
     }
     const x = hx(k),
       y = k.ht + 14,

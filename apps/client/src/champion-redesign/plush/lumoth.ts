@@ -215,7 +215,12 @@ export const lumothPolished: Redesign = {
           },
         }),
         ...(arms === "raised" &&
-          raisedArms(k, dir, { fur: t.fur, pad: t.belly, sleeve })),
+          raisedArms(k, dir, {
+            fur: t.fur,
+            pad: t.belly,
+            sleeve,
+            tucked: true,
+          })),
         tail: "",
         wings: side
           ? group(lower(k, t, "n"), "translate(-5 1) rotate(-3 112 130)") +

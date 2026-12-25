@@ -33,6 +33,7 @@ const FINE: Record<string, [why: string, ...paints: string[]]> = {
     "#59f0ff",
     "#ffd84a",
   ],
+  "auralynx-abyssal-expedition": ["a pair, one gauge on each wrist", "#c4e4df"],
   "voltkit-neon-campus": [
     "the ends of a row of running lights",
     "#ff4fd8",

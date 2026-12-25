@@ -73,6 +73,8 @@ const REACH = 1.7;
 /** How solid its edge is, and its middle once every step is laid on it. */
 const EDGE = 0.015,
   MIDDLE = 0.96;
+/** The same over the paw it comes from: the paw's outline reads through it. */
+const MIDDLE_OVER = 0.36;
 /** From this step in, the light turns from the champion's color to white. */
 const PALE_FROM = 0.2;
 
@@ -92,18 +94,24 @@ const paler = (color: number, t: number) =>
 export function drawCastLight(
   g: Brush,
   [x, y]: Point,
-  { color, radius, lit }: { color: number; radius: number; lit: number },
+  {
+    color,
+    radius,
+    lit,
+    middle = MIDDLE,
+  }: { color: number; radius: number; lit: number; middle?: number },
 ) {
   const reach = radius * REACH * (0.7 + 0.3 * lit),
     steps = Math.ceil(reach / STEP),
     // Laid over each other, this many of these make the middle's solidity.
-    dense = 2 * (1 - (1 - MIDDLE) ** (1 / steps));
+    dense = 2 * (1 - (1 - middle) ** (1 / steps)),
+    edge = Math.min(EDGE, dense);
   for (let step = 0; step < steps; step++) {
     const inward = step / (steps - 1),
       pale = Math.max(0, (inward - PALE_FROM) / (1 - PALE_FROM));
     g.fillStyle(
       paler(color, pale),
-      (EDGE + (dense - EDGE) * inward) * lit,
+      (edge + (dense - edge) * inward) * lit,
     ).fillCircle(x, y, reach * (1 - step / steps));
   }
 }
@@ -139,6 +147,7 @@ export function drawHandLight(
       color,
       radius: Math.min(radius, AT_HAND * unit),
       lit: lit * over,
+      middle: MIDDLE_OVER,
     });
   }
   if (over < 1)

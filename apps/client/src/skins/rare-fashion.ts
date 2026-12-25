@@ -66,14 +66,8 @@ export function cutBox(d: string) {
 }
 
 const isBulky = (id: CharacterId) => ["terradon", "wombolder", "pangrove", "mossloth"].includes(id);
-/** How far inside a wide body's edge its furisode drapes hang from. */
-const DRAPE_IN = 14;
-/**
- * Redesigned champions whose far furisode drape hangs behind the body in
- * profile: their far arm shows no sleeve for it to belong to.
- */
-const TUCKED: ReadonlySet<CharacterId> = new Set(["sunbara", "glacelle", "cindrake", "coilemur"]);
-const tuckIn = (id: CharacterId) => (redesignOf(id) && TUCKED.has(id) ? DRAPE_IN : 0);
+/** How much lower a long robe's embroidery is than a jacket's, at most. */
+const EMBROIDERY_DROP = 8;
 /** How far inside the head's edge a hairpin's blossom sits. */
 const PIN_IN = 3;
 /** How much further out and up it goes where wide-set eyes come under its strands. */
@@ -109,7 +103,13 @@ export function rareFashion(
     W = (R - L) / 2,
     C = (L + R) / 2;
   // How far a robe hangs below the hips.
-  const hem = cutBox(cut).y1 - B;
+  const whole = cutBox(cut),
+    hem = whole.y1 - B;
+  // Its cloth, over a skirt that flares wider than the hips.
+  const clothL = Math.min(L, bx + whole.x0) - 2,
+    clothW = Math.max(R, bx + whole.x1) + 2 - clothL;
+  // On a robe down to the feet its embroidery goes lower, clear of the paws.
+  const low = back ? 0 : Math.min(hem, EMBROIDERY_DROP);
   const bulky = isBulky(id);
   const robe = rareCloth(collection, id);
   const ink = p.dark;
@@ -228,33 +228,30 @@ export function rareFashion(
         cord = "#f3d27a",
         collar = "#fbf1e4";
       const obiY = T + (B - T) * 0.52;
+      const bloomX = low && !side ? C - 12 : L + 7;
       // Wrapped kimono: left panel over right, a white under-collar, the obi.
       torso(
-        rect(L - 2, T - 2, R - L + 4, B + hem - T + 4, 0, silk, "none") +
+        rect(clothL, T - 2, clothW, B + hem - T + 4, 0, silk, "none") +
           (back
             ? line(`M${C} ${T}V${obiY - 5}`, "#33406e", 1)
             : side
               ? path(`M${C + side * 2} ${T - 1}L${C + side * 9} ${obiY - 4}`, "none", collar, 2.6)
               : path(`M${L + 3} ${T}L${C + 6} ${obiY - 4}`, "none", collar, 3) + path(`M${R - 3} ${T}L${C + 2} ${obiY - 6}`, "none", collar, 2.4) + line(`M${L + 3} ${T}L${C + 6} ${obiY - 4}`, ink, 0.6)) +
           // A blossom on the silk.
-          (back ? "" : [0, 1, 2, 3, 4].map((i) => circle(L + 7 + Math.cos(i * 1.256) * 2.2, B - 7 + Math.sin(i * 1.256) * 2.2, 1.5, lining, "none")).join("")) +
-          rect(L - 2, obiY - 4.5, R - L + 4, 9, 0, obi) +
-          line(`M${L} ${obiY}H${R}`, cord, 1.1) +
+          (back ? "" : [0, 1, 2, 3, 4].map((i) => circle(bloomX + Math.cos(i * 1.256) * 2.2, B - 7 + low + Math.sin(i * 1.256) * 2.2, 1.5, lining, "none")).join("")) +
+          rect(clothL, obiY - 4.5, clothW, 9, 0, obi) +
+          line(`M${clothL + 2} ${obiY}H${clothL + clothW - 2}`, cord, 1.1) +
           circle(back ? C : C + (side ? side * 4 : 0), obiY, 1.6, cord, ink, 0.5),
       );
-      // Furisode sleeves hang behind the arms, past the body's outline.
       // Furisode sleeves: long drapes that hang from under the arms and flare
-      // out past them, lined in pink, rounded at the bottom.
-      const sleeve = (x: number, s: number) =>
-        path(`M${x} ${T + 6}q${s * 9} 0 ${s * 14} 4l${s * 3} 19q${s * 1} 7 ${-s * 7} 8l${-s * 8} 0q${-s * 4} 0 ${-s * 4} -5Z`, silk) +
-        path(`M${x + s * 3} ${T + 27}q${s * 8} 1 ${s * 13} -1q${s * 1} 6 ${-s * 6} 8l${-s * 6} 0q${-s * 2} 0 ${-s * 1} -7Z`, lining, ink, 0.6) +
-        line(`M${x + s * 6} ${T + 12}l${s * 3} 12`, "#33406e", 0.8);
-      if (side) put("body", sleeve(C + side * (W - 9 - tuckIn(id)), side), true);
-      else {
-        // A wide body's arms hang further in than its garment's edge.
-        const girth = redesignOf(id)?.girth;
-        const [left, right] = girth ? [C - girth + DRAPE_IN, C + girth - DRAPE_IN] : [L + 1, R - 1];
-        put("body", sleeve(left, -1) + sleeve(right, 1), true);
+      // out past them, lined in pink, rounded at the bottom. A redesigned
+      // champion wears its sleeves on its arms (sleeves.ts).
+      if (!redesignOf(id)) {
+        const sleeve = (x: number, s: number) =>
+          path(`M${x} ${T + 6}q${s * 9} 0 ${s * 14} 4l${s * 3} 19q${s * 1} 7 ${-s * 7} 8l${-s * 8} 0q${-s * 4} 0 ${-s * 4} -5Z`, silk) +
+          path(`M${x + s * 3} ${T + 27}q${s * 8} 1 ${s * 13} -1q${s * 1} 6 ${-s * 6} 8l${-s * 6} 0q${-s * 2} 0 ${-s * 1} -7Z`, lining, ink, 0.6) +
+          line(`M${x + s * 6} ${T + 12}l${s * 3} 12`, "#33406e", 0.8);
+        put("body", side ? sleeve(C + side * (W - 9), side) : sleeve(L + 1, -1) + sleeve(R - 1, 1), true);
       }
       // The butterfly bow: its wings past the waist from the front, the whole
       // bow across the back, beside the back in profile.
@@ -302,7 +299,7 @@ export function rareFashion(
         pale = "#cfe6ff";
       // A long robe: gold-trimmed opening, star embroidery, a jewelled clasp.
       torso(
-        rect(L - 2, T - 2, R - L + 4, B + hem - T + 4, 0, velvet, "none") +
+        rect(clothL, T - 2, clothW, B + hem - T + 4, 0, velvet, "none") +
           (back
             ? line(`M${C - 6} ${T + 4}L${C} ${B + hem}L${C + 6} ${T + 4}`, gold, 0.9)
             : line(`M${C + (side * 4 || -2)} ${T}V${B + hem}`, gold, 1.4) + (side ? "" : line(`M${C + 2} ${T}V${B + hem}`, gold, 1.4))) +
@@ -310,8 +307,8 @@ export function rareFashion(
           [
             [L + 6, T + 10],
             [R - 7, T + 14],
-            [L + 9, B - 9],
-            [R - 9, B - 8],
+            [L + 9, B - 9 + low],
+            [R - 9, B - 8 + low],
           ]
             .map(([x, y]) => star(x, y, 2, pale))
             .join(""),

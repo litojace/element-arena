@@ -64,8 +64,27 @@ export const HANGING: Motion = {
   armReach: { slide: 3, length: 1.1 },
   tailDrop: LOW_TAIL,
 };
-/** The same under a ruff or a scarf that hides the shoulder. */
-export const HANGING_UNDER: Motion = { ...HANGING, strikeOut: [7, 4.5] };
+/** A paw drawn in this far (radians) begins to be a guard, and is one. */
+const GUARD = [0.55, 1] as const;
+/** Of an arm drawn in by `turn` from the front: how much of a guard it is. */
+const guarded = (turn: number) => {
+  const [from, full] = GUARD,
+    k = Math.min(1, Math.max(0, (turn - from) / (full - from)));
+  return k * k * (3 - 2 * k);
+};
+/**
+ * The same under a ruff or a scarf that hides the shoulder. Side on it hides a
+ * guard before the chest as well, so that one is held out in front.
+ */
+export const HANGING_UNDER: Motion = {
+  ...HANGING,
+  strikeOut: [7, 4.5],
+  limbSwing(turn, pose) {
+    const swung = HANGING.limbSwing!(turn, pose);
+    if (pose.raise === undefined) return swung;
+    return swung + (-REACH - swung) * guarded(-pose.raise);
+  },
+};
 /**
  * One arm hangs, on the viewer's left; the other holds something, and in
  * profile it is the one in front.

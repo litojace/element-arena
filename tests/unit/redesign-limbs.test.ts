@@ -8,7 +8,11 @@ import {
   strikeOutOf,
   type RaisedArms,
 } from "../../apps/client/src/champion-redesign/rig-limbs";
-import type { Redesign } from "../../apps/client/src/champion-redesign/registry";
+import {
+  type Redesign,
+  useRedesign,
+} from "../../apps/client/src/champion-redesign/registry";
+import { creatureSvgRenderer } from "../../apps/client/src/creature-design";
 
 const design = {
   armReach: { slide: 4, length: 1.5 },
@@ -130,6 +134,43 @@ describe.each(["voltkit", "lumoth", "auralynx"] as const)(
       expect(moved(1, "left").x).toBeLessThan(-5);
       expect(moved(-1, "right").x).toBeGreaterThan(5);
       expect(moved(1, "left").y).toBeGreaterThan(3);
+    });
+    // Auralynx's greeting ends in a guard, a fist drawn hard across the chest:
+    // side on the ruff hid all of it, and only the face changed (the lead).
+    it("holds a guard out in front, side on", () => {
+      const near = (rotation: number) => {
+        const armR = { x: 0, rotation, scaleY: 1 };
+        swingLimbs(
+          POLISHED[id]!,
+          { armL: { x: 0, rotation: 0, scaleY: 1 }, armR },
+          "left",
+          { casting: false, acting: true, lean: 0, fallen: 0 },
+        );
+        return -armR.rotation;
+      };
+      expect(near(1)).toBeGreaterThan(RAISED_AT + 0.2);
+      // Paws together before the chest stay low, and the way there is smooth.
+      expect(near(0.5)).toBeLessThan(RAISED_AT);
+      for (let turn = 0; turn < 1.4; turn += 0.05)
+        expect(Math.abs(near(turn + 0.05) - near(turn))).toBeLessThan(0.16);
+    });
+    it("draws its underside from the body's edge on, not across the belly", () => {
+      useRedesign(id, POLISHED[id]!);
+      const arm = creatureSvgRenderer(
+        id,
+        "left",
+        "normal",
+        null,
+        false,
+        "raised",
+      )("armR");
+      useRedesign(id, null);
+      // In the arm's own space, from its shoulder at (0, 0) down to its toes.
+      const starts = [...arm.matchAll(/ d="M(-?[\d.]+) (-?[\d.]+)Q/g)].map(
+        ([, x, y]) => [Number(x), Number(y)],
+      );
+      expect(starts.length).toBeGreaterThan(0);
+      for (const [x, y] of starts) if (x > 5) expect(y).toBeGreaterThan(9);
     });
     it("keeps the shoulder in place on a walk and from the front", () => {
       expect(moved(0.4, "left")).toMatchObject({ x: 0, y: 0 });

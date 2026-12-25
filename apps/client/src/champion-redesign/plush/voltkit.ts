@@ -304,7 +304,6 @@ const head = (k: Kit, t: Tones, dir: RedesignView) => {
   );
 };
 
-const ARMS = ownArms(ARM_POSES.voltkit, HANGING_UNDER, { tail: [106, 157] });
 export const voltkitPolished: Redesign = {
   palette: {
     light: "#fff5d2",
@@ -313,18 +312,9 @@ export const voltkitPolished: Redesign = {
     glow: "#7ff3ff",
     accent: "#27a5c9",
   },
-  ...ARMS,
+  ...ownArms(ARM_POSES.voltkit, HANGING_UNDER, { tail: [106, 157] }),
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
-  // A string of firecrackers hangs over its forearm: from the paw it would
-  // reach the floor, and be lost on the jacket. In profile it is ahead of the
-  // near sleeve, which would hide it.
-  armSeat: {
-    ...ARMS.armSeat,
-    down: { ...ARMS.armSeat!.down!, rest: [142, 141], over: true },
-    left: { ...ARMS.armSeat!.left!, rest: [86, 141], over: true },
-    up: { ...ARMS.armSeat!.up!, rest: [142, 141] },
-  },
   lowLid: 3,
   groundDrop: 5.1,
   draw({ dir, eye, prefix, palette, replaced, arms, sleeve }) {
@@ -346,7 +336,12 @@ export const voltkitPolished: Redesign = {
           marks: { up: line("M100 120V166", t.stripe, 9, 0.5) },
         }),
         ...(arms === "raised" &&
-          raisedArms(k, dir, { fur: t.fur, pad: t.cream, sleeve })),
+          raisedArms(k, dir, {
+            fur: t.fur,
+            pad: t.cream,
+            sleeve,
+            tucked: true,
+          })),
         tail: tail(k, t, back),
         wings: dir === "left" ? wings : wings + mirrored(wings),
         scarf: kerchief(k, t, dir),

@@ -7,6 +7,7 @@ import type {
   RedesignView,
   ShoulderSeat,
   Sleeve,
+  WristSeat,
 } from "../registry";
 import { armShape, type LineStarts } from "./arm-shape";
 import type { Spine } from "./materials";
@@ -178,7 +179,7 @@ export function wristOf({ spine, wrist }: RestingArm) {
 
 /** The game draws a champion's limbs at this size about its feet (FRAME). */
 const FRAMED = 0.86;
-const framed = (x: number, y: number) =>
+export const framed = (x: number, y: number) =>
   [f(100 + (x - 100) * FRAMED), f(172 + (y - 172) * FRAMED)] as const;
 const pawOf = ({ spine }: RestingArm) => {
   const [{ x, y }] = alongSpine(spine, 1, [0.92, 0.92]);
@@ -199,6 +200,19 @@ export function seatsOf(rest: ArmRest) {
     left: seat(armIn(rest, "left"), PALM.left, -90),
     // From behind an arm is only ever drawn at rest.
     up: { ...holding, raised: holding.rest, turn: 0 },
+  };
+}
+/** Where a skin's plate goes: on the wrist of the right arm, along it. */
+export function wristsOf(rest: ArmRest): Record<RedesignView, WristSeat> {
+  const on = (arm: RestingArm): WristSeat => {
+    const { x, y, angle } = wristOf(arm);
+    return { at: framed(x, y), turn: f(angle) };
+  };
+  const front = on(rest.hold ?? rest.front);
+  return {
+    down: front,
+    left: on(rest.holdSide ?? armIn(rest, "left")),
+    up: front,
   };
 }
 /** The outer top of a raised arm's shoulder, as it is drawn (raised-arm.ts). */

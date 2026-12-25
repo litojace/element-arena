@@ -39,6 +39,16 @@ export type FriendCardPerson = Pick<
   | "raidClears"
 >;
 
+/** A server that doesn't send the matches that count for mastery yet: no
+ * tier, rather than one counted from every match (it could be too high). */
+const countedOnly = (fighters: Progress["fighters"]): Progress["fighters"] =>
+  Object.fromEntries(
+    Object.entries(fighters).map(([id, f]) => [
+      id,
+      { ...f, mastery: f.mastery ?? 0 },
+    ]),
+  );
+
 /** The card's data, as your own card reads it. */
 export function friendCardData(
   f: FriendCardPerson,
@@ -49,7 +59,7 @@ export function friendCardData(
     ? {
         matches: h.totals.matches,
         wins: h.totals.wins,
-        fighters: h.totals.fighters,
+        fighters: countedOnly(h.totals.fighters),
         achievements: [],
         season: { id: "", matches: 0, wins: 0 },
         ...(h.rating ? { rating: h.rating } : {}),

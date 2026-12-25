@@ -250,6 +250,12 @@ winds up. The roar itself has the brow and eyes of the chapter it enters
   (`byGill`).
 - A part may melt only into its own color. Snoozaku's cream saddle stops short
   of its hind hips (`HAUNCH` in `snoozaku/shape.ts`): it showed inside the leg.
+- A leg grows out of the body; it is not stuck on. Snoozaku's shoulders and
+  haunches are masses of its body (`ROOTS` in `snoozaku/shape.ts`), and a near
+  leg is one even column that melts into them, outline and all, down to the
+  elbow (`HIP` in `snoozaku/legs.ts`). With a round top lit from above and a
+  line round it, each leg read as a lump on the chest. A root stays above the
+  belly's lowest line, or it sticks out when Snoozaku lies down without legs.
 - A ribbon that bends tighter than it is wide folds over itself on the inside:
   draw it with `bentRibbon` (`kit/brush.ts`), as Inkpurr's tail is.
 - In profile the twins' faces are drawn as if turned 64 degrees, so the eye and
@@ -291,7 +297,7 @@ machine's software renderer (never measured on a phone), and the page's memory:
 | Cragmuff  | −0.12   | −0.12   | −0.02   | 5.38 MB    | 5.11 MB  |
 | Tidelotl  | −0.30   | −0.33   | −0.27   | 7.38 MB    | 5.99 MB  |
 | Inkpurr   | +0.06   | −0.03   | +0.05   | 5.98 MB    | 5.96 MB  |
-| Snoozaku  | −0.13   | −0.18   | −0.10   | 6.91 MB    | 4.78 MB  |
+| Snoozaku  | −0.13   | −0.18   | −0.10   | 6.91 MB    | 4.79 MB  |
 | Prismell  | −0.33   | −0.19   | −0.15   | 5.02 MB    | 4.21 MB  |
 | Lumiwick  | −0.19   | −0.56   | −0.45   | 5.41 MB    | 5.00 MB  |
 | The twins | −0.19   | −0.09   | −0.23   | 1.96 MB    | 1.91 MB  |
@@ -308,6 +314,11 @@ Raced on 24 December, after the fixes to Tidelotl, Lumiwick and Cragmuff
 −0.22, −0.85 and −0.66; Cragmuff −0.08, −0.07 and +0.02. Tidelotl on the sand,
 where its larger shadow shows (`1:stranded`): +0.05, −0.04 and −0.04 of about
 3.5 ms; the same design raced against itself read between −0.03 and +0.07.
+
+Snoozaku's legs as they are now, against the ones before (`1`, `3`, `1:low`,
+`3:low`, the middle of three races of each against version 1's rig, of about
+3 to 4 ms): −0.10, −0.06, −0.12 and −0.09, where it was −0.11, −0.06, −0.12
+and −0.07. As many pieces (260), one more image in phase 3.
 
 Tidelotl going under and coming up, over and over (`1:diving`, `3:diving:low`),
 raced on 24 December: +0.10 and +0.08 of about 9.7 ms in phases 1 and 3, +0.07

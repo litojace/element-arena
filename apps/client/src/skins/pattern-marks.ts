@@ -37,6 +37,7 @@ export const runeMark = (
   /** Whether each of its three branches is there, asked from the top down. */
   has: (branch: number) => boolean,
   color: string,
+  width = 1.7,
 ) => {
   const branches = [
     `M${n(x)} ${n(y - h * 0.5)}l${n(s * 4)} ${n(h * 0.3)}`,
@@ -45,7 +46,7 @@ export const runeMark = (
   ]
     .filter((_, i) => has(i))
     .join("");
-  return `<path d="M${n(x)} ${n(y - h * 0.5)}V${n(y + h * 0.5)}${branches}" stroke="${color}" stroke-width="1.7" stroke-linecap="round" fill="none"/>`;
+  return `<path d="M${n(x)} ${n(y - h * 0.5)}V${n(y + h * 0.5)}${branches}" stroke="${color}" stroke-width="${width}" stroke-linecap="round" fill="none"/>`;
 };
 /** A plate's status light: a short bar from (x, y), or a dot about it. */
 export const lightMark = (x: number, y: number, bar: boolean, color: string) =>
@@ -98,6 +99,8 @@ const runeOf = (variant: number) => ({
   branches: RUNES[variant >> 1],
   side: variant & 1 ? 1 : -1,
 });
+/** Under a rune: its light lines would be lost on a pale belly. */
+const RUNE_EDGE = "#14101f";
 export const MARKS = {
   runes: {
     sizes: [7, 12],
@@ -121,7 +124,9 @@ export const MARKS = {
     },
     draw: ([x, y, h, v], color) => {
       const { branches, side } = runeOf(v);
-      return runeMark(x, y, h, side, (i) => !!(branches & (1 << i)), color);
+      const rune = (ink: string, width?: number) =>
+        runeMark(x, y, h, side, (i) => !!(branches & (1 << i)), ink, width);
+      return rune(RUNE_EDGE, 3.3) + rune(color);
     },
   },
   petals: {
