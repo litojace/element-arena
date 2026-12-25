@@ -451,7 +451,7 @@ const drawing = (id) =>
 function rosterPost(post, size) {
   const small = size === "square";
   const story = size === "story";
-  const cell = LAUNCH ? (story ? 145 : small ? 118 : 145) : story ? 140 : small ? 112 : 136;
+  const cell = LAUNCH ? (story ? 145 : small ? 128 : 145) : story ? 140 : small ? 112 : 136;
   // Two per element, in the game's element order (as the Fighters screen).
   const order = Object.keys(EL);
   const cells = Object.keys(CHARACTERS)
@@ -481,6 +481,9 @@ p { color: #d8d8de; }
 .play { background: var(--el); } .play span { color: var(--ink); }
 .grid { display: grid; grid-template-columns: repeat(6, ${cell}px); gap: ${story ? "26px 12px" : small ? "4px 18px" : "16px 12px"}; ${LAUNCH && !small ? `gap: ${story ? "30px 8px" : "18px 8px"};` : ""} }
 ${LAUNCH && !small ? "h1 { font-size: 92px; line-height: 1.12; } .tile img { box-sizing: border-box; padding: 12px 6px 2px; }" : ""}
+${LAUNCH && small ? `/* Square: the headline on one line, the grid as wide as it (one left edge, 84 px), air between the rows. */
+h1 { font-size: 70px; line-height: 1.12; white-space: nowrap; } h1 em { display: inline; }
+.grid { gap: 20px ${(912 - 6 * cell) / 5}px; } .tile img { box-sizing: border-box; padding: 10px 5px 2px; }` : ""}
 figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .tile { display: block; width: ${cell}px; height: ${cell}px; background: radial-gradient(circle, rgba(0,0,0,.16) 1.6px, transparent 2.2px) 0 0 / 10px 10px, var(--tile); border: 3px solid #fff; box-shadow: 6px 6px 0 rgba(255,255,255,.12); }
 .tile img { width: 100%; height: 100%; object-fit: contain; }
@@ -518,7 +521,7 @@ function bossesPost(post, size) {
       `.ink { position: absolute; inset: 0; background: radial-gradient(circle, rgba(255,255,255,.06) 2.8px, transparent 3.6px) 0 0 / 18px 18px, var(--ink); }
 .chip { background: var(--el); color: var(--ink); }
 .logo { box-shadow: 8px 8px 0 var(--hot); }
-h1 { color: #fff; ${small ? "" : "font-size: 92px; line-height: 1.12;"} } h1 em { font-style: normal; color: var(--el); }
+h1 { color: #fff; ${small ? "font-size: 80px; line-height: 1.12;" : "font-size: 92px; line-height: 1.12;"} } h1 em { font-style: normal; color: var(--el); }
 p { color: #d8d8de; }
 .play { background: var(--el); } .play span { color: var(--ink); }
 .grid { display: flex; flex-wrap: wrap; justify-content: center; gap: ${story ? 34 : small ? 10 : 22}px ${across}px; width: 912px; }
@@ -1330,6 +1333,39 @@ print("; ".join(out))`, shot, JSON.stringify(boxes)], { encoding: "utf8" }).trim
     throw new Error(`${name}: the champion meets a label (within ${LABEL_GAP} px): ${met}`);
 }
 
+/** Room between a headline's two parts (title and accent), px. */
+const HEADLINE_GAP = 6;
+/**
+ * A headline's title and its accent (h1 and h1 em, which may sit on two
+ * lines) never touch: each drawn alone on nothing, and the title's ink
+ * grown by HEADLINE_GAP must not meet the accent's (LEAD, 25 Dec: the Q's
+ * tail of SAME SQUAD ran into NEW GLOW-UP on the square roster).
+ */
+async function headlineClear(page, name) {
+  if (!(await page.$("h1 em"))) return;
+  const only = async (css, file) => {
+    const tag = await page.addStyleTag({
+      content: `body * { visibility: hidden !important; } html, body, .page { background: transparent !important; } h1, h1 * { visibility: visible !important; text-shadow: none !important; } ${css}`,
+    });
+    await page.screenshot({ path: file, omitBackground: true });
+    await tag.evaluate((el) => el.remove());
+  };
+  const title = path.join(TMP, "title.png"), accent = path.join(TMP, "accent.png");
+  await only("h1 em { visibility: hidden !important; }", title);
+  await only("h1 { color: transparent !important; } h1 em { color: #000 !important; }", accent);
+  const met = execFileSync("python3", ["-c", `
+import sys
+import numpy as np
+from PIL import Image, ImageFilter
+t = Image.open(sys.argv[1]).getchannel("A").point(lambda v: 255 if v > 24 else 0)
+a = np.asarray(Image.open(sys.argv[2]).getchannel("A")) > 24
+g = ${HEADLINE_GAP}
+grown = np.asarray(t.filter(ImageFilter.MaxFilter(2 * g + 1))) > 0
+print(int((grown & a).sum()))`, title, accent], { encoding: "utf8" }).trim();
+  if (Number(met))
+    throw new Error(`${name}: the headline's title and accent touch (within ${HEADLINE_GAP} px, ${met} px)`);
+}
+
 async function shoot(page, html, [w, h], file, type = "jpeg") {
   const sheet = path.join(TMP, "page.html");
   writeFileSync(sheet, `<!doctype html><meta charset="utf-8">${html}`);
@@ -1341,6 +1377,7 @@ async function shoot(page, html, [w, h], file, type = "jpeg") {
   // here rather than write the picture (tests/visual/font-fallback.ts).
   await assertNoFontFallback(page, path.relative(ROOT, file));
   await heroClearOfLabels(page, path.relative(ROOT, file));
+  await headlineClear(page, path.relative(ROOT, file));
   await page.screenshot({
     path: file,
     type,
