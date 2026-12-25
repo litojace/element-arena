@@ -176,6 +176,7 @@ import { FrameCap } from "../frame-cap";
 import { LowPace } from "./plaza-low-pace";
 import { PreviewPerf } from "../preview-perf";
 import { sceneLines, setPerfSource } from "../perf-hud";
+import { StayPace } from "../perf/stay-pace";
 import { depthSort, slices, spot } from "./plaza-depth";
 import {
   PET_MEET,
@@ -6039,10 +6040,11 @@ export function openPlaza(options: PlazaScreenOptions) {
   const cap = new FrameCap();
   const lowPace = new LowPace((t) => cap.draw(t)); // Low: as fast as it holds
   // The frame-rate read-out's lines while the Plaza shows (perf-hud.ts).
-  const drawn = new PreviewPerf();
+  const drawn = new PreviewPerf(),
+    stay = new StayPace();
   setPerfSource("plaza", () =>
     running
-      ? sceneLines("plaza", drawn, cv, probe) +
+      ? `${sceneLines("plaza", drawn, cv, probe)}\n${stay.line()}` +
         (low ? `\n${lowPace.describe()}` : "")
       : undefined,
   );
@@ -6072,6 +6074,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     if (!due && !under.uncovers(covered())) return;
     reach("drawn");
     drawn.draw(now, 0);
+    stay.frame(now, paused);
     if (probe) {
       if (covered() || document.hidden) probe.pause();
       else {
