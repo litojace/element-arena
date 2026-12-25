@@ -15,8 +15,13 @@ import type { Battle } from "./battle-sim";
 import { OUT } from "./devices";
 
 /** Opens the battle screen and loads the fight's snapshots into the page. */
-export async function startBattle(page: Page, b: Battle, name: string) {
-  const path = `${OUT}/dumps/${name}.json`;
+export async function startBattle(
+  page: Page,
+  b: Battle,
+  name: string,
+  dumps = `${OUT}/dumps`,
+) {
+  const path = `${dumps}/${name}.json`;
   let snaps: unknown[];
   try {
     snaps = JSON.parse(readFileSync(path, "utf8"));
@@ -60,7 +65,8 @@ export async function show(page: Page, i: number) {
  * film stops rather than film a game it failed to patch (as
  * scripts/pvp-video). The game itself is unchanged.
  */
-const PATCHES: Record<string, [from: string, to: string, what: string][]> = {
+type Patches = Record<string, [from: string, to: string, what: string][]>;
+const PATCHES: Patches = {
   // The director (director.ts) steers the game camera while
   // window.__previewCam is set: its zoom times z, centred on x, y.
   "battle/arena-scene.ts": [
@@ -95,12 +101,13 @@ const PATCHES: Record<string, [from: string, to: string, what: string][]> = {
 /**
  * Installs the film's patches (PATCHES) before the page loads the client,
  * and plays the seat (window.__previewSeat) unless SEAT_PREDICT=1 (to
- * measure the client's own prediction, measure.ts).
+ * measure the client's own prediction, measure.ts). `more`: another film's
+ * own patches, by file (scripts/instagram/launch-reel).
  */
-export async function steerCamera(page: Page) {
+export async function steerCamera(page: Page, more: Patches = {}) {
   if (!process.env.SEAT_PREDICT)
     await page.addInitScript(() => ((window as any).__previewSeat = true));
-  for (const [file, edits] of Object.entries(PATCHES))
+  for (const [file, edits] of Object.entries({ ...PATCHES, ...more }))
     await page.route(
       new RegExp(`/apps/client/src/${file.replace(/[./]/g, "\\$&")}(?:\\?|$)`),
       async (route) => {
