@@ -12,6 +12,7 @@ import { mix } from "./mix";
 import { FPS, OUT, REEL } from "./plan";
 import { REELS } from "./reels";
 import { END, cutsOf, framesOf } from "./timing";
+import { linePicture } from "./words";
 
 /** A line fades this long (s), once its shots are fully in. */
 const LINE_FADE = 0.2;
@@ -57,7 +58,8 @@ cuts.slice(1).forEach(({ start, fade }, k) => {
   );
   shown = `x${k}`;
 });
-reel.lines.forEach(({ on: [first, last] }, k) => {
+reel.lines.forEach(({ on: [first, last], behind }, k) => {
+  if (behind) return;
   // On a cut a line comes and goes with its shots; in a crossfade it fades,
   // in once its shot is fully there and out before the next begins.
   const a = cuts[first],
@@ -70,7 +72,7 @@ reel.lines.forEach(({ on: [first, last] }, k) => {
     after && `fade=t=out:st=${until / FPS - LINE_FADE}:d=${LINE_FADE}:alpha=1`,
   ].filter(Boolean);
   // prettier-ignore
-  const line = add("-loop", "1", "-framerate", String(FPS), "-t", String(total), "-i", `${OUT}/words/${name}-line-${k}.png`);
+  const line = add("-loop", "1", "-framerate", String(FPS), "-t", String(total), "-i", `${OUT}/words/${linePicture(name, k)}.png`);
   chain.push(
     `[${line}:v]${["format=yuva444p", ...fades].join(",")}[l${k}]`,
     `[${shown}][l${k}]overlay=0:0:format=yuv444:enable='between(n,${a.start + a.fade},${until - 1})'[w${k}]`,

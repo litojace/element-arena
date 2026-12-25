@@ -25,7 +25,8 @@ import { withHarness } from "../../champion-redesign/harness";
 import { beatFrames } from "./beats";
 import { BAND, CELL, SCALE, STOP_BEATS } from "./lineup-layout";
 import { FPS, OUT } from "./plan";
-import { ELEMENTS, championsOf } from "./words";
+import { REELS } from "./reels";
+import { ELEMENTS, championsOf, linePicture } from "./words";
 
 /**
  * The frame of its film each champion is on as its band comes to rest: just
@@ -63,6 +64,8 @@ const LOOK: FilmLook = {
   sharp: true,
 };
 const AT_ONCE = 4;
+/** The Reel this line-up is for. */
+const REEL = "1-roster";
 
 const ids = (process.argv[2]?.split(",") ??
   Object.keys(CHARACTERS)) as CharacterId[];
@@ -98,6 +101,11 @@ writeFileSync(
         shadow: menuFootprint(id) * SCALE,
       })),
     })),
+    // The Reel's line it lies under (reels.ts, `behind`).
+    line: linePicture(
+      REEL,
+      REELS[REEL].lines.findIndex((l) => l.behind),
+    ),
     // A shadow's height over its width, and how dark it is from its middle
     // to its rim.
     flat: MENU_GROUND_FLAT,

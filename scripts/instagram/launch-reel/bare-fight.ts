@@ -13,6 +13,21 @@ export const BARE_FIGHT: Patches = {
       "a floating word",
     ],
   ],
+  "raid-gloomshade-art.ts": [
+    ["iy = c.y - w.radius - 4;", "iy = -9999;", "Inkpurr's jump arrow"],
+    [
+      "if ((revealed || exposed) && !dead) {",
+      "if (false) {",
+      "the ring and arrow on the real Inkpurr",
+    ],
+  ],
+  "battle/passive-marks.ts": [
+    [
+      "export function drawPassiveCount(fx, at, count) {",
+      "export function drawPassiveCount(fx, at, count) {\n  return;",
+      "a passive's count under a fighter",
+    ],
+  ],
   "battle/arena-scene.ts": [
     [
       "g.lineStyle(4, 16723533, 0.95 * shown)",

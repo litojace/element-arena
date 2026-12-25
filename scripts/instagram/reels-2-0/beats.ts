@@ -4,18 +4,17 @@ import { FPS } from "./plan";
 /** Beats a minute, and the second its first beat falls on (docs/music.md). */
 export const SONGS = {
   "pvp-alt": { bpm: 146, first: 0 },
+  // Measured: its onsets fall on 140 a minute from its first sample.
+  raid: { bpm: 140, first: 0 },
 } as const;
+export type Song = keyof typeof SONGS;
 
 /** One beat, in frames (not whole). */
-export const beatFrames = (song: keyof typeof SONGS) =>
-  (60 / SONGS[song].bpm) * FPS;
+export const beatFrames = (song: Song) => (60 / SONGS[song].bpm) * FPS;
 
 /**
  * Where in the song a Reel starts so that beat `beat` falls on its frame
  * `frame`, in seconds.
  */
-export const songFrom = (
-  song: keyof typeof SONGS,
-  beat: number,
-  frame: number,
-) => SONGS[song].first + (beat * beatFrames(song) - frame) / FPS;
+export const songFrom = (song: Song, beat: number, frame: number) =>
+  SONGS[song].first + (beat * beatFrames(song) - frame) / FPS;

@@ -14,17 +14,20 @@ from functools import lru_cache
 
 from PIL import Image
 
-from lineup_shadow import Shadows
+from lineup_film import Film
+from lineup_shadow import shadow
 
 OUT = os.environ.get("REEL_OUT", "reels-2-0")
 W, H = 1080, 1920
 plan = json.load(open(f"{OUT}/lineup/plan.json"))
 FPS, BAND, CELL, PAIRS, STOP = (plan[k] for k in ("fps", "band", "cell", "pairs", "stop"))
 FRAMES = round(STOP * len(PAIRS))
-SHADOWS = Shadows(OUT, plan)
+FILMS = {c["id"]: Film(OUT, plan, c) for pair in PAIRS for c in pair["champions"]}
 STILLS = [int(s) for s in sys.argv[1].split(",")] if len(sys.argv) > 1 else None
 # A snap starts this many frames before the beat, and rests this many after.
 BEFORE, AFTER = 4, 4
+# What a champion keeps from the picture's side in every pose of its stop.
+ROOM = 34
 # Within this share of a band from its rest, a band's names fade in and out.
 NAMES = 0.3
 
@@ -36,6 +39,23 @@ def place(f):
     if not 0 < beat < len(PAIRS):
         return min(int(f / STOP), len(PAIRS) - 1)
     return beat - 1 + ease(min(max(t, 0), 1))
+
+
+def film_frame(champion, i, f):
+    """The frame of its film a champion of band `i` is on, on frame `f`."""
+    t = round(champion["rests"] + f - i * STOP)
+    return min(max(0, t), plan["filmed"] - 1)
+
+
+def stand(i, k):
+    """Where champion `k` of band `i` stands: the middle of its half, or
+    further in when its widest pose would come too near the side."""
+    champion = PAIRS[i]["champions"][k]
+    # Its whole stop, and the snaps before and after.
+    frames = range(int((i - 0.5) * STOP), int((i + 1.5) * STOP))
+    reach = FILMS[champion["id"]].reach
+    widest = max(reach[film_frame(champion, i, f)][k] for f in frames)
+    return round(max(270, ROOM + widest) if k == 0 else min(810, W - ROOM - widest))
 
 
 def ease(t):
@@ -71,24 +91,26 @@ def draw(f):
     # Above the first band and below the last, their neighbours round the end.
     for i in shown:
         im.paste(words(f"band-{PAIRS[i % len(PAIRS)]['element']}"), (0, tops[i]))
+    # The Reel's line lies on the grounds: a face slides over it, never under.
+    im.alpha_composite(LINE)
     for i in shown:
         pair = PAIRS[i % len(PAIRS)]
         feet = tops[i] + BAND["floor"]
         for k, champion in enumerate(pair["champions"]):
-            t = round(champion["rests"] + f - i * STOP)
-            t = min(max(0, t), plan["filmed"] - 1)
-            figure = Image.open(f"{OUT}/lineup/{champion['id']}-{t:04d}.png").convert("RGBA")
-            middle = k * 540 + 270
-            shadow = SHADOWS.under(champion, t, feet)
-            if shadow:
-                over(im, shadow, middle - shadow.width // 2, feet - shadow.height // 2)
-            over(im, figure, middle - CELL["width"] // 2, round(feet - CELL["feet"] - champion["drop"]))
-        away = abs(i - at)
-        if away < NAMES:
-            over(im, faded(words(f"names-{pair['element']}"), 1 - away / NAMES), 0, tops[i])
+            film, t = FILMS[champion["id"]], film_frame(champion, i, f)
+            middle = STANDS[i % len(PAIRS)][k]
+            under = shadow(film, t, feet, plan)
+            if under:
+                over(im, under, middle - under.width // 2, feet - under.height // 2)
+            over(im, film.frame(t), middle - CELL["width"] // 2, round(feet - CELL["feet"] - champion["drop"]))
+            away = abs(i - at)
+            if away < NAMES:
+                over(im, faded(words(f"name-{champion['id']}"), 1 - away / NAMES), middle - W // 2, tops[i])
     return im.convert("RGB")
 
 
+LINE = Image.open(f"{OUT}/words/{plan['line']}.png").convert("RGBA")
+STANDS = [[stand(i, k) for k in (0, 1)] for i in range(len(PAIRS))]
 if STILLS is not None:
     os.makedirs(f"{OUT}/stills/lineup", exist_ok=True)
     for f in STILLS:

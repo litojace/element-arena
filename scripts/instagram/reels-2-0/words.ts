@@ -63,16 +63,15 @@ export function bandPage(element: Element) {
   );
 }
 
-/** Its two champions' names, alone: they show while the band rests. */
-export const namesPage = (element: Element) =>
+/** One champion's name under it in its band, in the middle of the picture. */
+export const namePage = (id: CharacterId) =>
   shell(
-    championsOf(element)
-      .map(
-        (id, i) =>
-          `<div class="words" style="position:absolute;left:${i * 540}px;width:540px;top:${BAND.names}px;text-align:center;font-size:84px;line-height:1.2">${CHARACTERS[id].name}</div>`,
-      )
-      .join(""),
+    `<div class="words" style="position:absolute;left:0;width:1080px;top:${BAND.names}px;text-align:center;font-size:84px;line-height:1.2">${CHARACTERS[id].name}</div>`,
   );
+
+/** The picture of a Reel's line, by its place in reels.ts (OUT/words/). */
+export const linePicture = (reel: string, line: number) =>
+  `${reel}-line-${line}`;
 
 /** The end card, on the Reel's own colour. */
 export function endPage(colour: string) {

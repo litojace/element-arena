@@ -12,28 +12,17 @@ import { test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import type { Spot } from "../../app-store/preview/battle-sim";
 import { cameraView, showSteered } from "../../app-store/preview/battles";
-import { direct } from "../../app-store/preview/director";
 import { film, freezeClock, step } from "../../app-store/preview/film";
 import { openFight } from "../launch-reel/open-fight";
+import { track } from "./camera";
 import { FPS, OUT, PAGE, PART } from "./plan";
 import { SCENES, type Scene } from "./scenes";
 
 const stills = Number(process.env.STILLS) || 0;
-/** Room round the fighters in an upright picture, in world units. */
-const ROOM = { side: 70, top: 230, bottom: 150 };
-
-/** The director's camera, framed for the upright picture. */
-async function cameraFor(page: Page, scene: Scene, where: Spot[][]) {
-  const { closest, widest } = scene.camera;
-  const track = direct(where, {
-    view: { width: (widest * PART.width) / PART.height, height: widest },
-    maxZoom: widest / closest,
-    wholeParty: true,
-    margin: ROOM,
-  });
-  // The director zooms from the widest view; the game's camera from its own.
-  const own = (await cameraView(page)).height / widest;
-  return track.map((s) => ({ ...s, z: s.z * own }));
+/** The scene's camera (camera.ts), counted from the game's own zoom. */
+async function cameraFor(page: Page, { camera }: Scene, where: Spot[][]) {
+  const own = (await cameraView(page)).height / camera.widest;
+  return track(camera, where).map((s) => ({ ...s, z: s.z * own }));
 }
 
 for (const name of process.env.SCENES?.split(",") ?? Object.keys(SCENES))
@@ -51,9 +40,9 @@ for (const name of process.env.SCENES?.split(",") ?? Object.keys(SCENES))
       // The clock stops before the warm-up, so every snapshot arrives 1/FPS
       // apart (scripts/app-store/preview/record.spec.ts).
       await freezeClock(page);
-      const track = await cameraFor(page, scene, where);
+      const camera = await cameraFor(page, scene, where);
       const show = (f: number) =>
-        showSteered(page, scene.warm + f, track[scene.warm + f]);
+        showSteered(page, scene.warm + f, camera[scene.warm + f]);
       for (let f = -scene.warm; f < 0; f++) {
         await show(f);
         await step(page);
