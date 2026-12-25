@@ -71,9 +71,12 @@ async function openReview(page: Page, canvas: boolean, group: number) {
     [canvas, group] as const,
   );
 }
-/** The champions who wear their weapon on their back. */
+/** The champions who wear their weapon on their back, and with something on a shoulder. */
 const armedBack = new Set(
   CLASSIC ? [] : FIGHTER_IDS.filter((id) => POLISHED[id]?.backWeapon),
+);
+const shouldered = new Set(
+  CLASSIC ? [] : FIGHTER_IDS.filter((id) => POLISHED[id]?.shoulderPiece),
 );
 const SKINNED = {
   rare: new Set(
@@ -190,11 +193,13 @@ for (const canvas of [false, true])
             // Champions with an animated crest (ANIMATED_CRESTS in
             // creature-design.ts) also draw a hat layer for skin headwear,
             // those whose own wings aren't a back layer (BACK_PIECE_LAYER), or
-            // who wear their weapon there (2.0's Tidefin), a back piece layer.
+            // who wear their weapon there (2.0's Tidefin), a back piece layer,
+            // and 2.0's Terradon one for the stone on its shoulder.
             expect(r.parts).toHaveLength(
               13 +
                 +ANIMATED_CRESTS.has(r.id) +
-                +(BACK_PIECE_LAYER.has(r.id) || armedBack.has(r.id)),
+                +(BACK_PIECE_LAYER.has(r.id) || armedBack.has(r.id)) +
+                +shouldered.has(r.id),
             );
             moved ||=
               JSON.stringify(r.points) !== JSON.stringify(rest[i].points);
