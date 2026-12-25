@@ -14,6 +14,8 @@ export interface TailorView {
   dir: RedesignView;
   /** Only an arm's own layer may differ by this (wear.ts). */
   arms: ArmPose;
+  /** The Awakening stage of a Mythical, 1 to 3; 1 for every other costume. */
+  stage: number;
   /**
    * Painted for a fight, where the whole champion is some 40 to 80 pixels
    * tall: a small prop keeps its shape and its colors, and leaves out what
@@ -48,5 +50,12 @@ export interface TailoredCostume {
   candle?: (dir: "down" | "left") => Candle;
   /** Takes off what the champion itself holds (SkinArt.heldOff). */
   heldOff?: boolean;
+  /**
+   * The whole look is its own: the pattern and the stage pieces the skin had
+   * before (a Mythical's: mythic-art.ts, goldmend-angel.ts) are left out.
+   */
+  whole?: boolean;
+  /** In profile the near ear comes out through its helm (ear-and-hat.ts). */
+  earThrough?: boolean;
   dress: (view: TailorView) => TailoredLayers;
 }

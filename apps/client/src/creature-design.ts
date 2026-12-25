@@ -1210,7 +1210,8 @@ export function creatureLayers(
     arms,
     // A tailored costume sews its own.
     sleeve: tailoredFor(look?.skin) ? null : sleeveOf(id, art, p),
-    nearEarInFront: nearEarInFront(id, art),
+    nearEarInFront:
+      tailoredFor(look?.skin)?.earThrough ?? nearEarInFront(id, art),
   });
   if (layers.head) layers.head = settleMouths(layers.head, mood);
   for (const part of creatureParts)
@@ -1283,14 +1284,16 @@ function dressLayers(
   }
   // A skin that hands its champion something else takes the held piece off
   // (Tidefin's fin-blade, Pyranda's chestnut, Duskveil's lantern body).
-  const off = tailoredFor(look.skin)?.heldOff
+  const tailored = tailoredFor(look.skin);
+  const off = tailored?.heldOff
     ? "all"
     : pieceTakenOff(art, !!redesignOf(id));
   if (off) takeOffHeld(layers, off);
   // A skin's re-forged weapon: Astrabun's mallet handle and head.
   if (art.weapon) reforge(layers, art.weapon);
-  if (art.pattern && !flat && !art.pattern.overCostume)
-    layPattern(id, layers, art.pattern, look, prefix, dir);
+  const pattern = tailored?.whole ? undefined : art.pattern;
+  if (pattern && !flat && !pattern.overCostume)
+    layPattern(id, layers, pattern, look, prefix, dir);
   const stage = look.stage ?? 1;
   const extras = [
     ...(art.accessories ?? []),
@@ -1298,11 +1301,11 @@ function dressLayers(
       .filter((s) => stage >= s.stage)
       .map((s) => s.accessory),
   ];
-  const tailored = tailoredFor(look.skin);
   if (tailored)
     wearTailored(layers, tailored, {
       dir,
       arms: raised ? "raised" : "rest",
+      stage,
       small,
       outfit: look.skin,
     });
@@ -1342,14 +1345,14 @@ function dressLayers(
       }
     }
   if (holding) underWhatIsHeld(id, dir, layers, arm, raised);
-  if (art.mythic)
+  if (art.mythic && !tailored?.whole)
     for (const [own, svg] of awakeningSvg(art.mythic, stage, id, dir, p)) {
       const part = skinPieceLayer(id, own, own === "flame" ? "" : svg, dir);
       const under = svg.startsWith(UNDER);
       const g = `<g class="skin-awakening">${under ? svg.slice(UNDER.length) : svg}</g>`;
       layers[part] = under ? g + layers[part] : layers[part] + g;
     }
-  if (art.goldmend) {
+  if (art.goldmend && !tailored?.whole) {
     const seat = headSeat(id, dir);
     // Its own angel from Stage II (skins/goldmend-angel.ts).
     if (!flat)
@@ -1369,8 +1372,8 @@ function dressLayers(
   }
   // Cracks in porcelain run over its clothes too, off their trim and the
   // stage's emblems (a Goldmend's).
-  if (art.pattern && !flat && art.pattern.overCostume)
-    layPattern(id, layers, art.pattern, look, prefix, dir);
+  if (pattern && !flat && pattern.overCostume)
+    layPattern(id, layers, pattern, look, prefix, dir);
   for (const [part, keep] of kept) layers[part] += keep;
   liftOverClothes(layers);
   // Halcyra's beak, made for the skin's figure (skins/halcyra-beaks.ts).

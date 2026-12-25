@@ -8,6 +8,7 @@ import type { Piece, TailoredCostume } from "./types";
 interface Wearing {
   dir: Facing;
   arms: ArmPose;
+  stage: number;
   small: boolean;
   /** The skin and its direction: what every id of the costume starts with. */
   outfit: string;
@@ -25,11 +26,11 @@ const isArm = (part: string) => part === "armL" || part === "armR";
 
 function drawWorn(
   costume: TailoredCostume,
-  { dir, arms, small, outfit }: Wearing,
+  { dir, arms, stage, small, outfit }: Wearing,
 ): WornLayers {
   const view = drawnAs(dir);
   const worn: WornLayers = {};
-  const dressed = costume.dress({ dir: view, arms, small });
+  const dressed = costume.dress({ dir: view, arms, stage, small });
   for (const [part, { under, over, keep }] of Object.entries(dressed)) {
     // A raised arm changes its own drawing and nothing else.
     if (arms === "raised" && !isArm(part)) continue;
@@ -52,11 +53,11 @@ function drawWorn(
  * The last outfit drawn, view by view. A rig asks for a champion's layers once
  * for its parts and again for each expression's eyes and each raised arm
  * (animation/assets.ts); drawing the outfit anew each time took a third of a
- * rig's drawing. It is the same at every stage.
+ * rig's drawing.
  */
 const last = { outfit: "", views: new Map<string, WornLayers>() };
 function wornIn(costume: TailoredCostume, wearing: Wearing): WornLayers {
-  const outfit = `${wearing.outfit}/${wearing.small}`,
+  const outfit = `${wearing.outfit}/${wearing.stage}/${wearing.small}`,
     view = `${drawnAs(wearing.dir)}/${wearing.arms}`;
   if (outfit !== last.outfit) {
     last.outfit = outfit;

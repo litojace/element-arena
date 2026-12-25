@@ -1,4 +1,5 @@
 import { offerTailored } from "./preview";
+import { STORM_REVENANT } from "./void/voltkit";
 import { GLACELLE } from "./costumes/glacelle";
 import { TIDEFIN } from "./costumes/tidefin";
 import { VOLTKIT } from "./costumes/voltkit";
@@ -7,3 +8,6 @@ import { VOLTKIT } from "./costumes/voltkit";
 offerTailored("voltkit-hon-viet", VOLTKIT);
 offerTailored("tidefin-hon-viet", TIDEFIN);
 offerTailored("glacelle-hon-viet", GLACELLE);
+
+/** The Mythicals of 2.0: samples for the owner (Dec 2026). */
+offerTailored("voltkit-stormcrown", STORM_REVENANT);

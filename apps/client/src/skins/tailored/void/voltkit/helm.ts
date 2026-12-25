@@ -1,0 +1,193 @@
+import { flat, group, line, type Pt } from "../../../../champion-redesign/kit";
+import { nicks, opening, plate, rivets } from "../../armor/steel";
+import type { Kit, TailorView } from "../../types";
+import { plume } from "./plume";
+import { STORM } from "./steel";
+
+/**
+ * An open sallet: a skull with a ridge, a brow band riveted on, cheek guards
+ * and a flared neck. The whole face stays bare, and the ears come out of it.
+ */
+const FRONT =
+  "M54 95Q52 73 64.6 61.6Q78 48 100 48Q122 48 135.4 61.6Q148 73 146 95Q146 109 134 119L128.4 111.4Q136 101 135 88Q134.4 80.4 127 77.6Q117 75 107.6 79.4L100 89L92.4 79.4Q83 75 73 77.6Q65.6 80.4 65 88Q64 101 71.6 111.4L66 119Q54 109 54 95Z";
+const SIDE =
+  "M58.6 83Q61 65 73 56Q86 48 101 48Q125.6 48.4 137.4 66Q145 79 143.6 93Q144 105 152.4 113.4Q140 121.4 126 121L113.6 118.4L107.6 119.6Q112.4 108 108.4 99Q101 92.4 97.6 82.6Q86 74.6 71 78.4Q63 79.6 58.6 83Z";
+const BACK =
+  "M54 95Q52 73 64.6 61.6Q78 48 100 48Q122 48 135.4 61.6Q148 73 146 95Q146 106 141 111Q120 119 100 119Q80 119 59 111Q54 106 54 95Z";
+/** The lames that guard the neck, from behind: lowest first. */
+const NECK = [
+  "M56 111Q100 131 144 111L148 118.6Q100 139 52 118.6Z",
+  "M57 104.6Q100 124 143 104.6L145.6 113Q100 133 54.4 113Z",
+];
+const BROW = {
+  front:
+    "M65.6 88Q66.4 80.6 73 78Q84 75 92.6 79.6L100 89.6L107.4 79.6Q116 75 127 78Q133.6 80.6 134.4 88L141.6 80Q138 70.6 127.6 68Q113 65 100 71Q87 65 72.4 68Q62 70.6 58.4 80Z",
+  side: "M58 83.4Q63 79.8 71 78.6Q86 74.8 97.4 82.6L104 77Q88 64.6 70 68.6Q62.6 70.6 59.6 74.6Z",
+};
+/**
+ * The crown of blades: where each stands, its height and lean. The outer pair
+ * comes at Stage II, the tall inner one at Stage III.
+ */
+const CROWN: readonly (readonly [
+  x: number,
+  y: number,
+  tall: number,
+  lean: number,
+])[] = [
+  [74, 62, 20, -9],
+  [126, 62, 20, 9],
+  [85, 57, 27, -5],
+  [115, 57, 27, 5],
+];
+/** The near half of that crown, in profile, before the ear. */
+const CROWN_SIDE: typeof CROWN = [
+  [80, 58, 19, -8],
+  [92, 54, 27, -5],
+];
+const blade = (k: Kit, i: number, [x, y, tall, lean]: (typeof CROWN)[number]) =>
+  plate(
+    k,
+    `crown${i}`,
+    `M${x - 5.4} ${y + 5}L${x - 5 + lean * 0.5} ${y - tall * 0.5}L${x - 1 + lean * 0.4} ${y - tall * 0.42}L${x + lean} ${y - tall}L${x + 5 + lean * 0.4} ${y - tall * 0.5}L${x + 5.4} ${y + 5}Z`,
+    STORM,
+    { span: [x - 6, y - tall, x + 6, y], rim: 1.2 },
+  );
+
+const gem = (k: Kit, x: number, y: number, narrow = 1, size = 1) =>
+  group(
+    opening(k, "gem", STORM, "M0 -8L4.6 -1L0 8L-4.6 -1Z", [0, -1, 8]),
+    `translate(${x} ${y}) scale(${narrow * size} ${size})`,
+  );
+
+export const helm = (view: TailorView) => (k: Kit) => {
+  const { dir, stage } = view;
+  const side = dir === "left";
+  const blades = side
+    ? CROWN_SIDE.slice(0, stage - 1)
+    : CROWN.slice(0, (stage - 1) * 2);
+  const crown = blades.map((at, i) => blade(k, i, at)).join("");
+  if (side)
+    return (
+      plume(view)(k) +
+      crown +
+      plate(k, "skull", SIDE, STORM, {
+        span: [74, 50, 132, 116],
+        inner:
+          line("M74 70Q92 52 122 58", STORM.edge, 3, 0.35) +
+          line("M106 98Q128 108 146 104", STORM.deep, 3) +
+          line("M106 99.4Q128 109.4 146 105.4", STORM.light, 1.1, 0.7) +
+          line("M110 107Q130 116 150 112", STORM.deep, 2.6) +
+          nicks(STORM, "M117 72l5 -3M121 76l3 -2M132 88l3 1"),
+      }) +
+      rivets(STORM, [
+        [113, 112],
+        [109.6, 92],
+      ]) +
+      plate(k, "brow", BROW.side, STORM, { span: [60, 66, 98, 84], rim: 1.3 }) +
+      rivets(STORM, [
+        [92, 74.4],
+        [82, 72.4],
+      ]) +
+      gem(k, 67, 72, 0.7, 0.95)
+    );
+  if (dir === "up")
+    return (
+      crown +
+      NECK.map((d, i) =>
+        plate(k, `neck${i}`, d, STORM, { span: [60, 106, 134, 128], rim: 1.3 }),
+      ).join("") +
+      plate(k, "skull", BACK, STORM, {
+        span: [66, 54, 134, 118],
+        inner:
+          line("M66 72Q78 56 96 54", STORM.edge, 3, 0.35) +
+          nicks(STORM, "M72 92l4 -4M76 95l3 -3M126 100l5 -2"),
+      }) +
+      rivets(STORM, [
+        [64, 104],
+        [80, 110],
+        [120, 110],
+        [136, 104],
+      ]) +
+      plume(view)(k) +
+      plate(k, "socket", "M84 56Q100 49 116 56L114 64Q100 58 86 64Z", STORM, {
+        span: [86, 50, 114, 62],
+        rim: 1.1,
+      }) +
+      rivets(STORM, [
+        [90, 58],
+        [110, 58],
+      ])
+    );
+  const temple: readonly Pt[] = [
+    [60.6, 92],
+    [139.4, 92],
+    [67, 110],
+    [133, 110],
+  ];
+  return (
+    plume(view)(k) +
+    crown +
+    plate(k, "skull", FRONT, STORM, {
+      span: [66, 52, 134, 112],
+      inner:
+        line("M68 68Q78 55 95 52.6", STORM.edge, 3, 0.4) +
+        nicks(STORM, "M118 58l5 3M122 57l3 2"),
+    }) +
+    // The ridge over the crown, down to the brow.
+    plate(k, "ridge", "M96 46.6H104L105.4 74L100 84L94.6 74Z", STORM, {
+      span: [94, 50, 106, 74],
+      rim: 1.1,
+    }) +
+    plate(k, "brow", BROW.front, STORM, { span: [62, 66, 134, 90], rim: 1.3 }) +
+    rivets(STORM, temple) +
+    rivets(
+      STORM,
+      [
+        [74, 73],
+        [126, 73],
+        [85, 72],
+        [115, 72],
+      ],
+      1.3,
+    ) +
+    gem(k, 100, 72, 1, stage === 3 ? 1.24 : 1)
+  );
+};
+/** The shade the brow throws on the face under it. */
+export const browShade =
+  ({ dir }: TailorView) =>
+  () =>
+    dir === "up"
+      ? ""
+      : flat(
+          dir === "left"
+            ? "M60 80Q80 74 100 82L104 92Q90 80 62 86Z"
+            : `M64 90Q66 80 74 78Q90 74 100 88Q110 74 126 78Q134 80 136 90Q128 81 118 82Q106 82 100 93Q94 82 82 82Q72 81 64 90Z`,
+          STORM.deep,
+          0.38,
+        );
+/** In profile: the steel rim of the port its near ear comes out of. */
+export const earPort =
+  ({ dir }: TailorView) =>
+  (k: Kit) =>
+    dir === "left"
+      ? plate(
+          k,
+          "port",
+          "M98 50.6Q118 51 133.4 67.6L129.4 73Q115 57.6 98 57.4Z",
+          STORM,
+          {
+            span: [98, 50, 130, 72],
+            rim: 1.1,
+          },
+        ) +
+        rivets(
+          STORM,
+          [
+            [104, 54.6],
+            [116, 58],
+            [127, 66.6],
+          ],
+          1.3,
+        )
+      : "";
