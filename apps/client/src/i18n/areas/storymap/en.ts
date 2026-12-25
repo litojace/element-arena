@@ -41,6 +41,11 @@ export const storymap = {
   "storymap.done": "Chapter cleared. Go hunt the stars you missed.",
   "storymap.locked.after": "Clear chapter {n} to open it",
   "storymap.locked.soon": "Coming soon",
+  // A comic's last page: the chapter that comes next.
+  "storymap.nextChapter": "Next: Chapter {n} · {title}",
+  "storymap.nextChapter.soon": "Chapter {n} · {title} · Coming soon",
+  "storymap.nextFinale": "Next: the finale · The Eighth Note",
+  "storymap.nextFinale.soon": "Finale · The Eighth Note · Coming soon",
   "storymap.locked.date": "Out {date}",
   "storymap.locked.update": "This chapter needs the new version",
   "storymap.offline": "Couldn't load your stars. Showing a fresh map.",
@@ -58,13 +63,25 @@ export const storymap = {
   "storymap.play": "Play",
   "storymap.locked.stage": "Clear the stage before it first",
   "storymap.goals": "Three stars",
+  // The Encore: the same stage again, harder, once its three stars are won.
+  "storymap.encore": "Encore",
+  // Its button: half a small phone's card wide, so a short word.
+  "storymap.encore.play": "Encore",
+  "storymap.encore.opens": "3 stars open the Encore",
+  "storymap.encore.won": "Encore · cleared",
+  "storymap.encore.line": "Same stage, way harder. No coins, just glory.",
   "storymap.reward": "First clear",
   "storymap.reward.paid": "First clear · paid",
 
   // The World Notebook: one spread a region.
+  "storymap.book.sofar": "So far",
   "storymap.book.stamp": "Chapter stamp",
   "storymap.book.stamp.got": "Yours. Shiny.",
   "storymap.book.stamp.todo": "Beat the Keeper to stamp this page",
+  // The stamps on a player's card (story/chapter-stamp.ts), read aloud.
+  "storymap.stamp.list": "Story stamps",
+  "storymap.stamp.earned": "{region}: Keeper beaten",
+  "storymap.stamp.gold": "{region}: every star",
   "storymap.book.chests": "Star chests",
   "storymap.book.chest": "{n} stars",
   "storymap.book.chest.got": "Opened",

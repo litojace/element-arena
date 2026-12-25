@@ -1,6 +1,9 @@
 import type { GameEvent } from "@arena/shared";
+import type { RoundOutcome } from "./battle/round-outcome";
+import type { HazardId } from "./game-audio/court-sounds";
 import type { FightSoundId } from "./game-audio/fight-sounds";
 import type { RecordedSound } from "./game-audio/game-audio";
+import type { MatchSoundId } from "./game-audio/match-sounds";
 import type { Lane } from "./game-audio/mix-bus";
 import type { SfxRecipe } from "./sfx";
 import {
@@ -49,6 +52,8 @@ export interface SoundView {
   echo?: boolean;
   /** In a raid: the party's hits on the boss are not yours to hear. */
   raid?: boolean;
+  /** How the round that just ended went for you. */
+  round?: RoundOutcome;
 }
 /** Other players' casts sit under yours, and fade a little with distance. */
 export const OTHERS_VOLUME = 0.42;
@@ -56,8 +61,8 @@ export const OTHERS_VOLUME = 0.42;
 const MIDDLE = { x: 800, y: 450 };
 /** Others' hits, against yours. */
 const OTHERS_HIT = 0.5;
-/** A hit this big is a heavy one: another sound, not a louder one. */
-export const HEAVY_DAMAGE = 18;
+/** A hit this big has weight (Boulder Swipe's 15): another, louder sound. */
+export const HEAVY_DAMAGE = 15;
 /** The cues with a recording, and which. */
 const RECORDED_CUES: Partial<Record<CueId, RecordedSound>> = {
   dash: { sheet: "fight", part: "dash" },
@@ -151,6 +156,7 @@ export function eventSound(
       // Your skill going off again (a field's pulse, a landing, a pound).
       if (!mine) return null;
       const id = event.abilityId ?? "";
+      if (id === "gem-bank") return matchCall("heal", "gem-bank");
       let recipe = bursts.get(id);
       if (!recipe) {
         const skill = skillSound(id);
@@ -169,26 +175,75 @@ export function eventSound(
     case "land":
       return mine ? cueCall(event.kind) : null;
     case "heal":
-      return mine ? cueCall("heal") : null;
+      return mine ? matchCall("heal", healPart(event, view)) : null;
     case "orb":
-      return { ...cueCall("orb", 0.6 * near), pan };
+      // Somebody's own: a feather or a bolt that charged them.
+      if (event.owner) return mine ? matchCall("heal", "energy") : null;
+      return { ...matchCall("orb", orbPart(event), 0.6 * near), pan };
     case "round":
-      return cueCall("round");
-    case "hazard": {
-      const id: CueId =
-        event.abilityId === "hazard-wall"
-          ? "hazard-wall"
-          : event.abilityId === "hazard-pool"
-            ? "hazard-pool"
-            : event.abilityId === "hazard-wind"
-              ? "hazard-wind"
-              : "hazard-vent";
-      return call(CUES[id], `cue:${id}`, 0.2, 0.8 * near, 1, false);
-    }
+      return matchCall(
+        "round",
+        `round-${view.round?.went ?? "won"}`,
+        view.round?.last ? LAST_ROUND : 1,
+      );
+    case "hazard":
+      return hazardCall(event.abilityId, { pan, near });
     default:
       // Projectile ends and raid impacts sound through hits and the boss's cues.
       return null;
   }
+}
+
+/** A cue with a recording in the match's sheet. */
+const matchCall = (cue: CueId, part: MatchSoundId, volume = 1): SoundCall => ({
+  ...cueCall(cue, volume),
+  recorded: { sounds: [{ sheet: "match", part }], volume },
+});
+/** Under the result's song, which comes in with it. */
+const LAST_ROUND = 0.5;
+/** The colour the server gives an energy orb (simulation.ts). */
+const ENERGY_ORB = 0xffd166;
+function orbPart(event: GameEvent): MatchSoundId {
+  if (event.abilityId === "gem") return "gem";
+  return event.color === ENERGY_ORB ? "orb-energy" : "orb";
+}
+function healPart(event: GameEvent, view: SoundView): MatchSoundId {
+  if (event.abilityId === "gem-pickup") return "gem-pickup";
+  if (event.abilityId === "energy-orb") return "energy";
+  // A raid's puzzle solved heals nothing.
+  return view.raid && !event.value ? "step" : "heal";
+}
+
+/** A court's hazard goes off (its warning: game-audio/hazard-audio.ts). */
+const HAZARDS: Record<HazardId, CueId> = {
+  vent: "hazard-vent",
+  pool: "hazard-pool",
+  // Synthesized, a rail borrows the burner's.
+  rail: "hazard-vent",
+  wind: "hazard-wind",
+  wall: "hazard-wall",
+};
+function hazardCall(
+  abilityId = "",
+  { pan, near }: { pan: number; near: number },
+): SoundCall {
+  const id = abilityId.replace("hazard-", "");
+  const hazard = Object.hasOwn(HAZARDS, id) ? (id as HazardId) : "vent";
+  const volume = 0.8 * near;
+  return {
+    recipe: CUES[HAZARDS[hazard]],
+    // One goes off every few seconds somewhere: across the court, hardly heard.
+    recorded: {
+      sounds: [{ sheet: "courts", part: hazard }],
+      volume: 0.8 * near ** 3,
+    },
+    key: `hazard:${hazard}`,
+    gap: 0.2,
+    volume,
+    pan,
+    priority: 1,
+    vary: false,
+  };
 }
 
 /** A hit's sound for this player: who is hit, by whom, and how hard. */

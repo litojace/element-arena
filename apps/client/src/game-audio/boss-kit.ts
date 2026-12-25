@@ -7,6 +7,9 @@ import type { SoundPart, SoundSheet } from "../skill-audio/kit";
  * (raid-tracker.ts), never on a timer.
  */
 
+/** What a boss warns of: an attack, or a twin's overload after its charge. */
+export type BossAttack = RaidAttack | "overload";
+
 /**
  * A warning lasts as long as its wind-up, so its end is the blow. Several
  * clips: wind-ups of different lengths; the one nearest in length plays, a
@@ -16,6 +19,11 @@ export type WarningPart = Pick<SoundPart, "clips" | "db">;
 
 export interface BossAttackSounds {
   warning?: WarningPart;
+  /**
+   * It lies on somebody for longer than its warning (5 s and more): this
+   * says so at once, and the warning counts its last seconds.
+   */
+  begins?: SoundPart;
   /** Only the raiders it is meant for hear the warning. */
   own?: true;
   /** It lands. "nth": a chain's first, second, third. */
@@ -71,6 +79,10 @@ export type BossProp =
   /** A mirror is turned; or they turn back by themselves. */
   | "turn"
   | "scramble"
+  /** A raider is handed the light, and their dark prism is gone. */
+  | "cleansed"
+  /** Both twins are discharged in time. */
+  | "discharged"
   /** The boss takes off; a brazier catches, and burns out. */
   | "takeoff"
   | "lit"
@@ -80,7 +92,7 @@ export type PropPart = SoundPart & { gap?: number };
 
 export interface BossSounds {
   sheet: SoundSheet;
-  attacks: Partial<Record<RaidAttack, BossAttackSounds>>;
+  attacks: Partial<Record<BossAttack, BossAttackSounds>>;
   moments: Partial<Record<BossMoment, SoundPart>>;
   props?: Partial<Record<BossProp, PropPart>>;
   /**

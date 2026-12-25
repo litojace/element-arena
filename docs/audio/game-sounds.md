@@ -2,8 +2,12 @@
 
 Owner, 22 Dec: "còn âm thanh nào trong game cần làm lại thì làm nha". This is
 step 1: every moment outside the champions' skills that has, or should have, a
-sound; what plays today; and what to do with it. The first sounds are made
-("The pilot", next); the owner has not heard them yet.
+sound; what played before; and what to do with it. The first four groups are
+made ("The pilot", "The silent attacks", the four bosses and the Ascendants,
+next), and the owner approved their clips the same day ("Duyệt âm thanh boss",
+"Duyệt âm 4 boss", "Duyệt cả ba" for the Ascendants, and "Bản mới ổn" of a
+warning under your own ultimate). "Today" below is the game
+before them.
 Skills are in [skill-sounds.md](skill-sounds.md).
 
 Verdicts: **KEEP** as it is. **REDO** as a recording. **ADD** where there is
@@ -15,14 +19,14 @@ Made: hits (yours, on you, between others, misses, KOs), dash, jump, land, the
 countdown, ultimate ready, "OPEN!", down, helped up, back up, the tap, a
 purchase, a match found, and all of Cragmuff. The rest keeps today's sounds.
 
-| Where                                                                     | What                                                                |
-| ------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `apps/client/src/game-audio/fight-sounds.ts`, `menu-sounds.ts`, `bosses/` | Which clips each moment plays, and how loud (`levels.ts`: the rank) |
-| `apps/client/src/game-audio/raid-tracker.ts`                              | What happens in a raid, read from its snapshots; plays nothing      |
-| `apps/client/src/game-audio/raid-audio.ts`                                | Who hears it, and how                                               |
-| `apps/client/src/game-audio/mix-bus.ts`                                   | Three lanes (alerts, skills, small), and who holds whom down        |
-| `apps/client/src/game-audio/game-audio.ts`                                | Loads the sheets with the skills' `SheetLibrary`, plays a part      |
-| `apps/client/src/sounds/game/`                                            | The sheets, baked by `scripts/sounds/bake-game.py`; `CREDITS.md`    |
+| Where                                                                     | What                                                                      |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `apps/client/src/game-audio/fight-sounds.ts`, `menu-sounds.ts`, `bosses/` | Which clips each moment plays, and how loud (`levels.ts`: the rank)       |
+| `apps/client/src/game-audio/raid-tracker.ts`                              | What happens in a raid, read from its snapshots; plays nothing            |
+| `apps/client/src/game-audio/raid-audio.ts`                                | Who hears it, and how                                                     |
+| `apps/client/src/game-audio/mix-bus.ts`                                   | The lanes (alerts, skills, your ultimate, small), and who holds whom down |
+| `apps/client/src/game-audio/game-audio.ts`                                | Loads the sheets with the skills' `SheetLibrary`, plays a part            |
+| `apps/client/src/sounds/game/`                                            | The sheets, baked by `scripts/sounds/bake-game.py`; `CREDITS.md`          |
 
 - **Loading.** The fight's and the menus' sheets are decoded after the
   Lobby's song and stay. A boss's comes behind the raid's loading screen and
@@ -32,7 +36,8 @@ purchase, a match found, and all of Cragmuff. The rest keeps today's sounds.
   `bosses/index.ts`. A warning is played a little slower or faster (0.8 to
   1.25 times) so it ends on the blow, however long the raid gives.
 - **Ducking.** A warning holds small sounds 7 dB down for 0.7 s, and the
-  skills 5 dB down until its blow; a hit on you holds the skills 5 dB and
+  skills 5 dB down until its blow, your own ultimate 6 dB further (it rings
+  for seconds, in a lane of its own inside the skills'); a hit on you holds the skills 5 dB and
   small sounds 6 dB down for 0.15 s; an ultimate, small sounds 5 dB for
   0.9 s. Nothing is made louder. Each sound is ducked in one place: a skill
   under another skill in `skill-audio/make-room.ts`, all else in `mix-bus.ts`.
@@ -50,13 +55,17 @@ To hear and measure it (each needs `PW_CHROMIUM`):
 - `scripts/skill-sfx/kit-clip.ts` cuts today and new one after the other;
   `scripts/game-sfx/warning-row.ts` puts a boss's warnings in a row;
   `scripts/game-sfx/compare.py` measures one against the other.
+- `scripts/game-sfx/intro.spec.ts` films the way into a match (Lobby, PLAY, 2v2,
+  pick room, loading screen) and writes down each sound the menus ask for.
+  `play-match.spec.ts` with `BEFORE=<its intro.json> MUSIC=1` then plays menus,
+  songs and the match as one.
 
 ## The silent attacks (step 3, first group)
 
 Made: all of Snoozaku and the Storm Twins, and the one attack each Spire
 captain borrows from its zone's boss (`SPIRE_ELITE_MECHANICS`). Cragmuff's and
 Snoozaku's captains use their boss's own clips; the others' came first and
-their bosses now play them too. Ascendant bosses are not made yet.
+their bosses now play them too.
 
 - **What a boss leaves behind** is read by `props/<boss>.ts`: a lullaby's rings,
   bubbles, a dream's steps, the twins' beam, marks and falls. A step of a dream
@@ -89,23 +98,120 @@ wind-up at Peril 1 to 3 is within a clip's reach (speed 0.8 to 1.25).
   while it flies, when it matters.
 - Scenes: `scenes.ts tidelotl`, `inkpurr`, `prismell`, `lumiwick`.
 
+## The Ascendant bosses (step 3, third group)
+
+The same boss, from the same sheet, with sounds for the attacks only its Spire
+floor has (section 4's list): `tests/unit/raid-audio.test.ts` reads those off
+`raidPattern(…, "ascendant")` too, so an attack without a sound fails it.
+
+- **What lies on a raider for 5 s and more** (Umbral Prism, Bound Wicks,
+  Mirror Charge) says so once as it starts (`begins`, or your sign) and warns
+  only in its last seconds: nothing plays all the way through.
+- **A Mirror Charge is heard as your own sign**, + or −, and again when it
+  flips; discharged in time, two notes settle. Umbral Prism chimes when its
+  raider is handed the light.
+- **Dream Tide comes from the middle**: which pad stays awake is for the
+  raider who sees it to call.
+- **A Twin Slam is one warning** for its two rings, and two blows.
+- **New clips go at a sheet's end**, and each sheet has its own place in the
+  kit's noise (`NOISE_FROM` in `bake-game.py`), so baking one again leaves the
+  approved clips to the sample.
+- Scenes: `scripts/game-sfx/scenes-ascendant.ts`, `scenes.ts ascendant-1` to
+  `ascendant-7`.
+
+## Court hazards (section 2)
+
+One sheet for the five courts (`courts.py`, `court-sounds.ts`), decoded with
+the fight's. A court still has no background: each sound is one danger's.
+
+- **The warning** is read from the court's clock (`battle/court-clock.ts`), as its
+  drawing is (`hazard-tracker.ts`), and heard only within a step of the hazard:
+  120 px (`hazard-audio.ts`). That is four or five a minute in a duel between
+  bots; at 300 px it was ten, and ticked like a background. Standing in it, it
+  is an alert and always finds a voice.
+- **The strike** is the server's event, for everyone, and dies away with
+  distance: 18 dB down across the court, where one goes off every few seconds.
+- The block's sinking is heard beside it only.
+- Scenes: `scenes.ts court-<arena id>` (you beside it, then in it) and
+  `kitchen`, a duel on the court whose hazards go off most.
+
+## Rounds, pick-ups, a raid's party and the Spire's climb (sections 1, 3, 5)
+
+One sheet more, `match` (`match.py`, `match-sounds.ts`), decoded with the
+fight's. Its notes are a steel drum: one recorded stroke, tuned (`Drum`).
+
+- **From the server's events** (`battle-sounds.ts`): the round's end, told by how
+  it went for you (`battle/round-outcome.ts`; somebody watching hears it won), at half
+  on the last round, whose song comes in; health and energy, appearing and
+  taken; Orb Rush's gems; a step of a boss's puzzle, which the server sends as
+  a heal of nothing. Only your own pick-ups are heard.
+- **Read from two snapshots** (`match-tracker.ts`, played by `match-audio.ts`): your
+  rite or blessing taken; another raider's ping; the raid's horn; an Echo's
+  ring (one swell a group), an Echo beaten, a wave and a floor cleared; the
+  captain's call, once. A boss's floor is left to the boss's own fall.
+- **Pick-ups come often**, so they stay under the lightest hit you land
+  (`tests/unit/match-sounds.test.ts`): −22 dB, their appearing −21 and less
+  from far.
+- Scenes: `scenes.ts rounds`, `pickups`, `climb`, `escorts` and `busy`, a raid with
+  many of them at once.
+
 ## What must be heard, in a crowded fight (22 Dec)
 
 How often each stands out over the median of the 0.5 s before it, today and
 with all the new sounds (skills too). `scenes.ts` stages the fights,
 `moments.ts` says when, `compare.py` measures.
 
-| Nine raids of 50 s, four raiders, 98 warnings | Today | New |
-| --------------------------------------------- | ----- | --- |
-| A boss's warning, by 6 dB                     | 68%   | 77% |
-| A hit on you, by 6 dB (19 of them)            | 87%   | 82% |
-| A hit you land, by 3 dB                       | 82%   | 73% |
+| 21 raids of 50 s, four raiders     | Today | New | 8 dB, not taken |
+| ---------------------------------- | ----- | --- | --------------- |
+| A boss's warning, by 6 dB          | 72%   | 75% | 79%             |
+| A hit on you, by 6 dB (62 of them) | 85%   | 84% | 98%             |
+| A hit you land, by 3 dB            | 83%   | 74% | 74%             |
 
-The last is on purpose, and accepted (22 Dec): a hit you take ranks above one
-you land. Today it is the other way round, a hit you land 3 dB louder; now it
-is 4 dB quieter. Don't raise your own hits to win that number back. A warning
-stands out at least as often as today; 9 in 10 is out of reach in today's mix
-too. The raid's median is 2 dB under today's.
+"New" holds the skills 5 dB down until a boss's blow, the mix the owner
+approved. Holding them 8 dB down makes a hit on you easier to hear still: take
+it up if players say those are hard to hear. A hit you land stands out less on
+purpose: before, it was 3 dB louder than one you take, now it is 4 dB quieter.
+The raid's median is 2 dB under what it was.
+
+Your own ultimate rings through the next warning, so it goes 6 dB further
+down; the owner heard it so ("Bản mới ổn"). Twelve raids with every
+champion's recorded skills, a warning within 4 s of your own ultimate (23):
+
+| Near your own ultimate                             | Today | Without | With |
+| -------------------------------------------------- | ----- | ------- | ---- |
+| Loudest warning over the loudest of what plays too | –     | 1.4 dB  | 4.2  |
+| By 6 dB over the half second before it             | 74%   | 43%     | 43%  |
+
+It leads what plays with it by more, but does not jump out of the half second
+before it: the last warning's hold has let go by then and the skills are back.
+(Six raids of `scenes.ts raid-ultimate` first said 65 to 85%. They all open
+with the same three warnings, 18 of the 26; the 8 others stayed at 62%.)
+
+Tidelotl, Inkpurr, Prismell and Lumiwick, one raid of 50 s each
+(`BOSS=<id>`), with all of the above:
+
+| Four raids together, 36 warnings | Today | New |
+| -------------------------------- | ----- | --- |
+| A boss's warning, by 6 dB        | 65%   | 81% |
+| A hit on you, by 6 dB (22)       | 64%   | 77% |
+| A hit you land, by 3 dB          | 89%   | 74% |
+
+Measured with a heavy hit of yours at 18 damage and −18 dB. The owner then
+asked for Boulder Swipe's weight back ("Trả lại độ nặng"): a hit is heavy
+from 15 damage now, and 3 dB louder (`HEAVY_DAMAGE`, `GAME_LEVEL.dealtHeavy`).
+
+**The weight under your hits (option C, the owner's pick, 22 Dec).** Beside the
+old synthesized hits the recorded ones had lost their punch, so every hit you
+land has a thump under it: a short drop from 200 to 62 Hz (`THUMP` in
+`fight.py`, laid by `Sheet.weigh`), peaking at −5.8 dBFS under a light hit and
+−3.8 under a heavy one. It carries the weight, so a heavy hit's own part is
+back at −18 dB. From 200 Hz and not 300, because the higher one covered more of
+the bosses' warnings. A clip's `db` stays the one measured without the thump:
+measured with it, the hit itself would play quieter.
+
+One thing to know: with the lows counted (headphones, a tablet), a hit you land
+is now louder than one you take; through a phone's speaker the one you take
+stays ahead.
 
 | Three rounds of 2v2       | Today | New  |
 | ------------------------- | ----- | ---- |
@@ -162,7 +268,7 @@ Skills keep the levels the owner approved.
 | 1    | A boss's or hazard's warning; a hit on you; you are down | −14 to −16                   | −17.8 (one roar); −19.8 to −22.9; KO −17.6 |
 | 2    | Your skills                                              | unchanged                    | about −16; ultimates about 4 dB over       |
 | 3    | A boss's impact; KOs; ult ready; "Fight"                 | −15 to −18                   | −24.2 (slam), most silent                  |
-| 4    | Hits you land                                            | −20, heavy −18               | −19.8 to −15.2                             |
+| 4    | Hits you land                                            | −20, heavy −18 and a thump   | −19.8 to −15.2                             |
 | 5    | Your dash, jump, land; pick-ups                          | −22 to −27                   | −20.8 to −25.9                             |
 | 6    | Others' skills                                           | unchanged                    | 42%, less with distance                    |
 | 7    | Others' hits                                             | PvP −30; in a raid silent    | −23.3                                      |
@@ -206,9 +312,8 @@ Code: `battle-sounds.ts` `eventSound`, `sfx-recipes.ts` `hitRecipe` and `CUES`.
 
 ## 2. Court hazards (PvP)
 
-The server sends an event only at the strike. The warning can be read from the
-court's clock, as its drawing does (client only). Strikes play at 0.8 and fall
-with distance. A warning should sound only near you.
+Made ("Court hazards", above). "Today" is before them. The server sends an
+event only at the strike; the warning is the client's own.
 
 | Hazard, court          | Warning, then what                             | Today                | Level                        | Verdict                                                                   |
 | ---------------------- | ---------------------------------------------- | -------------------- | ---------------------------- | ------------------------------------------------------------------------- |
@@ -321,15 +426,16 @@ lands; today it is silent unless it says otherwise.
 **Ascendant bosses** (Spire floors 10 to 70) add 15 attacks and feints:
 avalanche, fissure, twin slam; breaker wall, geysers; nightfall, pounce; twin
 dream, dream tide; eclipse, umbral prism; snuff gale, bound wicks; mirror
-charge with its overload, short circuit. Today they play the roar too, except
-Snoozaku's and the Twins', which are silent. **REDO / ADD** with the shapes
-above and mostly the same boss's clips, so few new files.
+charge with its overload, short circuit. Before, they played the roar too,
+except Snoozaku's and the Twins', which were silent. Made, with the shapes
+above and some of the same boss's clips.
 
 The story's Cragmuff phase ("Hold the Mountain") is the story's: elsewhere.
 
 ## 5. The Spire
 
-No boss cue plays on a wave or elite floor.
+Made ("Rounds, pick-ups…", above; the captains' attacks with their bosses).
+"Today" is before them. No boss cue plays on a wave or elite floor.
 
 | Moment                          | Lasts, how often   | Today        | Verdict                                                 |
 | ------------------------------- | ------------------ | ------------ | ------------------------------------------------------- |

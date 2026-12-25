@@ -145,9 +145,27 @@ def voices(sheet, stones):
     ))
 
 
+def ascendant(sheet, stones):
+    """Its Ascendant form's own; the rest is the raid's."""
+    # Jump, and jump again: two heaves, the second higher.
+    n = 1.25
+    first = snap_up(0.62, 190, 330, 260, (1, 0.5, 0.25))
+    second = snap_up(n - 0.62, 250, 440, 480, (1, 0.5, 0.25))
+    sheet.warning("twin", mix(
+        (first, 0, 0.42), (second, 0.62, 0.5), (grow(noise(300, 1100, n, 0.05, 1e6, to=2.2), 0.25), 0, 0.26),
+        (speed(stones.hoof, 0.9), 0.6, 0.5),
+    )[: int(n * SR)])
+    # The lane it ran splits: a crack that runs along it, and it bursts.
+    sheet.once("fissure-hit", mix(
+        *[(speed(stones.pebbles[i % 4], 0.8 + 0.12 * i), 0.055 * i, 0.5 + 0.08 * i) for i in range(5)],
+        (stones.breaking, 0.2, 0.8), (fade(speed(stones.boom, 1.4), 0, 0.5), 0.2, 0.7), (tone(300, 640, 0.2, 0.004, 0.18, "reed"), 0.2, 0.4),
+    ))
+
+
 def make(cut):
     sheet, stones = BossSheet("cragmuff"), Stones(cut)
     warnings(sheet, stones)
     blows(sheet, stones)
     voices(sheet, stones)
+    ascendant(sheet, stones)
     return sheet

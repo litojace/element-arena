@@ -23,7 +23,13 @@ import {
   spireWaveLabel,
 } from "./spire-battle";
 import { setHudText } from "./hud-dom";
-import { keeperHolding } from "./story/keeper-phase";
+import { keeperCount, keeperHolding, keeperTitle } from "./story/keeper-phase";
+import { stageLabel } from "./story/stage-label";
+import {
+  storyCaptainName,
+  storyFloor,
+  type StoryFloor,
+} from "./story/story-floor";
 import { recentStoryLine, storyLine } from "./story/story-lines";
 
 const escape = (s: string) =>
@@ -59,6 +65,13 @@ function spireTitle(floor: number, elite?: string) {
   return title;
 }
 
+/** A story stage's own title: its captain's name, else the stage's. */
+const storyTitle = (floor: StoryFloor, { story }: Snapshot, me: Fighter) =>
+  (
+    storyCaptainName(floor, me.character) ??
+    stageLabel(story!.stageId, story!.encore)
+  ).toLocaleUpperCase(locale());
+
 /** Phase thresholds on the health bar (rite choices open there). */
 const MARKS = [67, 33] as const;
 const TWIN_COLOURS = ["#ffe18b", "#8edfff"] as const;
@@ -76,6 +89,8 @@ export interface RaidHudView {
   cue: string;
   elapsed: string;
   twins: TwinBarView[];
+  /** A story phase's count fills the bar in place of the boss's health. */
+  count?: { label: string };
   /**
    * The Spire: its line ("Floor 7 · Wave 2/3 · 2 Echoes") replaces the phase.
    * A wave floor's bar is the floor's progress, one slice per wave, labelled
@@ -93,7 +108,7 @@ export interface RaidHudView {
 /** Everything the HUD shows for this snapshot. Moves the damage trails along. */
 export function raidHudView(state: Snapshot, me: Fighter): RaidHudView {
   const climb = state.raid?.spire;
-  if (climb && climb.kind !== "boss") return spireHudView(state);
+  if (climb && climb.kind !== "boss") return spireHudView(state, me);
   const r = state.raid!,
     boss = state.players.find((p) => p.id === r.bossId),
     stormTwins = r.boss === "storm-twins";
@@ -126,7 +141,8 @@ export function raidHudView(state: Snapshot, me: Fighter): RaidHudView {
   if ((r.enrage ?? 0) > 0) title = t("raid.hud.furious", { title });
   // A story Keeper's phase: the boss holds, and the phase's line is the callout.
   const holding = keeperHolding(r);
-  if (holding) title = t("story.keeper.holding", { title });
+  title = keeperTitle(r, title);
+  const count = keeperCount(r);
   return {
     key: `${r.boss}|${twins.map((x) => `${x.id}:${x.name}`).join(",")}`,
     stormTwins,
@@ -190,6 +206,17 @@ export function raidHudView(state: Snapshot, me: Fighter): RaidHudView {
           },
         }
       : {}),
+    // One bar, whoever holds: the Storm Twins' two make room for it.
+    ...(count
+      ? {
+          key: `story|${r.boss}`,
+          stormTwins: false,
+          twins: [],
+          health: count.percent,
+          trail: count.percent,
+          count: { label: count.label },
+        }
+      : {}),
   };
 }
 
@@ -197,26 +224,33 @@ export function raidHudView(state: Snapshot, me: Fighter): RaidHudView {
  * The Spire's HUD: wave floors show the floor's progress (no boss); the
  * elite keeps a boss bar and its stagger.
  */
-export function spireHudView(state: Snapshot): RaidHudView {
+export function spireHudView(state: Snapshot, me: Fighter): RaidHudView {
   const r = state.raid!,
     s = r.spire!,
     elite =
       s.kind === "elite"
         ? state.players.find((p) => p.id === s.eliteId)
         : undefined;
+  const story = storyFloor(state);
+  // A story captain on its way: its bar stands full, not a floor's progress.
+  const boss = !!elite || (!!story?.captain && s.clearedAt === undefined);
   const health = elite
     ? Math.max(
         0,
         Math.min(100, (Math.max(0, elite.hp) / Math.max(1, r.maxHp)) * 100),
       )
-    : spireFloorProgress(state);
+    : boss
+      ? 100
+      : spireFloorProgress(state);
   return {
-    key: `spire|${s.kind}|${elite ? "elite" : `floor|${s.waves}`}`,
+    key: `spire|${s.kind}|${boss ? "elite" : `floor|${s.waves}`}`,
     stormTwins: false,
-    title: spireTitle(s.floor, elite?.name),
+    title: story
+      ? storyTitle(story, state, me)
+      : spireTitle(s.floor, elite?.name),
     phase: 1,
     health,
-    trail: healthTrail(elite ? `spire:elite` : `spire:floor`, health),
+    trail: healthTrail(boss ? `spire:elite` : `spire:floor`, health),
     stagger: r.staggerUntil > state.time ? 100 : r.stagger,
     staggerLabel:
       r.staggerUntil > state.time
@@ -225,7 +259,7 @@ export function spireHudView(state: Snapshot): RaidHudView {
     cue: spireCue(state),
     elapsed: time(Math.max(0, s.limit - r.elapsed)),
     twins: [],
-    spire: elite
+    spire: boss
       ? { line: spireHudLine(state), bar: "elite" }
       : {
           line: spireHudLine(state),
@@ -248,16 +282,21 @@ function skeleton(view: RaidHudView) {
         .join("")}</div>`
     : "";
   const spire = view.spire;
+  const floor = spire?.bar === "floor";
+  // A bar that fills as you go, not a boss's health running out.
+  const fills = floor || !!view.count;
+  const bar = floor
+    ? "Floor progress"
+    : escape(t(view.count ? "story.keeper.count" : "raid.hud.health"));
   // A wave floor's bar: a divider where each wave's slice ends.
-  const waveMarks =
-    spire?.bar === "floor"
-      ? Array.from(
-          { length: Math.max(0, (spire.waves ?? 0) - 1) },
-          (_, i) =>
-            `<span class="raid-health-mark spire-wave-mark" style="left:${(((i + 1) / spire.waves!) * 100).toFixed(3)}%" aria-hidden="true" data-hud="wave${i}"></span>`,
-        ).join("")
-      : "";
-  return `<div class="raid-boss-heading"><b data-hud="title"></b><span class="raid-boss-phase" data-hud="phase"></span></div>${twins}<div class="raid-boss-health${spire?.bar === "floor" ? " is-spire-floor" : ""}" role="progressbar" aria-label="${spire?.bar === "floor" ? "Floor progress" : escape(t("raid.hud.health"))}" aria-valuemin="0" aria-valuemax="100" data-hud="health"><i class="raid-boss-trail" data-hud="trail"></i><i class="raid-boss-fill" data-hud="fill"></i>${waveMarks}${spire && spire.bar !== "boss" ? "" : MARKS.map((mark, i) => `<span class="raid-health-mark" style="left:${mark}%" aria-hidden="true" data-hud="mark${i}"></span>`).join("")}<span class="raid-boss-pct" aria-hidden="true" data-hud="pct"></span></div><div class="raid-stagger"${view.stormTwins || spire?.bar === "floor" ? " hidden" : ""}><i data-hud="stagger"></i><span data-hud="stagger-label"></span></div><div class="raid-status-row"><p class="raid-callout" role="status" data-hud="cue"></p><div class="raid-elapsed" role="timer" aria-label="${spire ? "Time left on this floor" : escape(t("raid.hud.elapsed"))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><b data-hud="elapsed"></b></div></div>`;
+  const waveMarks = floor
+    ? Array.from(
+        { length: Math.max(0, (spire.waves ?? 0) - 1) },
+        (_, i) =>
+          `<span class="raid-health-mark spire-wave-mark" style="left:${(((i + 1) / spire.waves!) * 100).toFixed(3)}%" aria-hidden="true" data-hud="wave${i}"></span>`,
+      ).join("")
+    : "";
+  return `<div class="raid-boss-heading"><b data-hud="title"></b><span class="raid-boss-phase" data-hud="phase"></span></div>${twins}<div class="raid-boss-health${floor ? " is-spire-floor" : view.count ? " is-story-count" : ""}" role="progressbar" aria-label="${bar}" aria-valuemin="0" aria-valuemax="100" data-hud="health"><i class="raid-boss-trail" data-hud="trail"></i><i class="raid-boss-fill" data-hud="fill"></i>${waveMarks}${fills || (spire && spire.bar !== "boss") ? "" : MARKS.map((mark, i) => `<span class="raid-health-mark" style="left:${mark}%" aria-hidden="true" data-hud="mark${i}"></span>`).join("")}<span class="raid-boss-pct" aria-hidden="true" data-hud="pct"></span></div><div class="raid-stagger"${view.stormTwins || fills ? " hidden" : ""}><i data-hud="stagger"></i><span data-hud="stagger-label"></span></div><div class="raid-status-row"><p class="raid-callout" role="status" data-hud="cue"></p><div class="raid-elapsed" role="timer" aria-label="${spire ? "Time left on this floor" : escape(t("raid.hud.elapsed"))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><b data-hud="elapsed"></b></div></div>`;
 }
 
 interface Mounted {
@@ -347,9 +386,11 @@ export function paintRaidHud(hud: HTMLElement, view: RaidHudView): boolean {
     "aria-valuetext",
     view.spire?.bar === "floor"
       ? `${view.spire.label}: ${rounded}% of the floor beaten.`
-      : view.spire
-        ? `${rounded}% health.`
-        : t("raid.hud.healthText", { n: rounded }),
+      : view.count
+        ? view.count.label
+        : view.spire
+          ? `${rounded}% health.`
+          : t("raid.hud.healthText", { n: rounded }),
   );
   write(m, "trail", "width", `${view.trail}%`);
   write(m, "fill", "width", `${view.health}%`);
@@ -359,7 +400,12 @@ export function paintRaidHud(hud: HTMLElement, view: RaidHudView): boolean {
   // A wave floor's bar counts waves, not health.
   for (let i = 0; i < (view.spire?.waves ?? 1) - 1; i++)
     write(m, `wave${i}`, "passed", (view.spire?.wave ?? 1) > i + 1 ? "1" : "");
-  write(m, "pct", "text", view.spire?.label ?? `${Math.ceil(view.health)}%`);
+  write(
+    m,
+    "pct",
+    "text",
+    view.count?.label ?? view.spire?.label ?? `${Math.ceil(view.health)}%`,
+  );
   write(m, "stagger", "fill", `${view.stagger}`);
   write(m, "stagger-label", "text", view.staggerLabel);
   write(m, "cue", "text", view.cue);

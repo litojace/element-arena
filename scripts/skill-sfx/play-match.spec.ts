@@ -6,8 +6,9 @@
  *     --config scripts/skill-sfx/playwright.config.ts play-match.spec.ts --trace off
  *
  * Writes OUT/today.wav and OUT/new.wav (48 kHz stereo, at the player's
- * default effects level; ONLY=today or new writes just that one; MUSIC=1 adds the match's song; BEDS=-3,-6 tries your
- * beds 3 dB and others' 6 dB under the game's), and OUT/timing.json:
+ * default effects level; ONLY=today or new writes just that one; MUSIC=1
+ * adds the match's song and its result's; BEDS=-3,-6 tries your beds 3 dB and
+ * others' 6 dB under the game's), and OUT/timing.json:
  * every clip with its start, and every bed's first and last sound in the
  * rendered samples against its skill's first and last snapshot.
  */
@@ -29,6 +30,9 @@ const VERSIONS = ONLY ? [ONLY] : ["today", "new"];
 const BEDS = process.env.BEDS?.split(",").map(Number);
 if (BEDS && (BEDS.length !== 2 || BEDS.some(Number.isNaN)))
   throw new Error(`BEDS=<yours dB>,<others dB>, got "${process.env.BEDS}"`);
+/** BEFORE=<intro.json>: the menus on the way in, before the first snapshot. */
+const before =
+  process.env.BEFORE && JSON.parse(readFileSync(process.env.BEFORE, "utf8"));
 const bedLevels = BEDS && { yours: BEDS[0], others: BEDS[1] };
 
 test("the game's sound of a round", async ({ page }) => {
@@ -76,7 +80,13 @@ test("the game's sound of a round", async ({ page }) => {
     );
   mkdirSync(OUT, { recursive: true });
   for (const sounds of VERSIONS) {
-    const { wav, loudest } = await inGame({ sounds, music: MUSIC, bedLevels });
+    const { wav, loudest } = await inGame({
+      sounds,
+      music: MUSIC,
+      bedLevels,
+      before,
+      cues: dump.cues,
+    });
     writeFileSync(join(OUT, `${sounds}.wav`), Buffer.from(wav, "base64"));
     expect(loudest, `${sounds}.wav is silent`).toBeGreaterThan(0.01);
   }

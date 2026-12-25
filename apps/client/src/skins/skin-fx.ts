@@ -15,13 +15,14 @@ import { drawGoldmendFx } from "./goldmend-fx";
 import type { RingSink } from "./ring-bake";
 import { SEAL_ACROSS, SEAL_BELOW_HEAD_TOP } from "./seal-place";
 import { voidMoments } from "./void-moments-fx";
+import { lerpColor } from "./fx-timing";
 
 /**
  * In-game extras for Shop skins, drawn by the rig each frame: dash trails
  * (Rare and up), a small animated detail (Epic and up) and the Mythicals'
  * Awakening effects. They are cosmetic only: nothing here touches hitboxes,
- * sizes or timing, and none of it draws when motion is reduced (the rig skips
- * its effects then).
+ * sizes or timing. With Reduce motion they are held at one moment
+ * (still-skin.ts).
  */
 export type FxShape =
   | "dot"
@@ -41,13 +42,7 @@ export type FxShape =
   /** A flat ring sweeping out across the ground. */
   | "shock"
   /** A streak of light trailing behind the particle as it flies. */
-  | "ray"
-  /**
-   * A small tuft of wool: three cream lobes over a shaded one, with an
-   * ink edge, drawn as the Stonewool frame draws its wool (the Trail's End
-   * entrance). Solid, never a soft disc, and it doesn't swell.
-   */
-  | "fleece";
+  | "ray";
 export interface FxParticle {
   x: number;
   y: number;
@@ -90,11 +85,6 @@ export function stepParticle(p: FxParticle & { age: number }, dt: number) {
   p.y += p.vy * dt;
   p.vy += (FX_GRAVITY[p.shape] ?? 0) * dt;
 }
-const lerpColor = (a: number, b: number, k: number) => {
-  const ch = (c: number, s: number) => (c >> s) & 255;
-  const mix = (s: number) => Math.round(ch(a, s) + (ch(b, s) - ch(a, s)) * k);
-  return (mix(16) << 16) | (mix(8) << 8) | mix(0);
-};
 export interface FxContext {
   /** Exact animated joint position of final accessory art coordinates. */
   mount?: (
@@ -175,7 +165,18 @@ export interface FxContext {
    * fights, stages and the Plaza.
    */
   noGround?: boolean;
+  /** One moment is held (still-skin.ts): what sweeps past the face rests off
+   *  it. */
+  held?: boolean;
 }
+
+/**
+ * The scan line, rig units: half its width at the middle of its sweep and
+ * how much narrower it is at the ends; and how far below the neck a still
+ * fighter wears it, across the chest. The sweep goes from the head's top to
+ * the chin, so held at any moment it would cross the face.
+ */
+const SCAN = { mid: 18, taper: 8, chest: 10 };
 
 const TRAIL_SHAPE: Record<Trail, FxShape> = {
   snow: "flake",
@@ -202,7 +203,6 @@ export const FX_GRAVITY: Partial<Record<FxShape, number>> = {
   flake: 25,
   pixel: 0,
   puff: 20,
-  fleece: 60,
   star: -6,
   pebble: 420,
 };
@@ -250,6 +250,24 @@ export function sparkle(
     .fillTriangle(x - s * 0.35, y, x + s * 0.35, y, x, y + s * 1.3)
     .fillTriangle(x, y - s * 0.35, x, y + s * 0.35, x - s * 1.3, y)
     .fillTriangle(x, y - s * 0.35, x, y + s * 0.35, x + s * 1.3, y);
+}
+
+/** The scan line at `sy`, as wide as it is `t` of its way down (0–1), and as
+ *  bright: a held one is its brightest. */
+function scanLine(ctx: FxContext, color: number, sy: number, t: number) {
+  const { g, x, sc } = ctx;
+  const w = (SCAN.mid - Math.abs(t - 0.5) * SCAN.taper) * sc;
+  const lit = ctx.held ? 1 : Math.sin(t * Math.PI);
+  for (const [width, alpha] of [
+    [4, 0.18],
+    [1.2, 0.85],
+  ])
+    g.lineStyle(width * sc, color, alpha * lit).lineBetween(
+      x - w,
+      sy,
+      x + w,
+      sy,
+    );
 }
 
 /** Epic and Mythical: a small looping detail in the skin's colour. */
@@ -331,21 +349,14 @@ function detail(ctx: FxContext, art: SkinArt) {
     case "scan": {
       // A neon scan line sweeps down the body every 1.8 s.
       const k = (now / 1800) % 1;
-      if (k < 0.45) {
+      if (ctx.held) scanLine(ctx, color, y + SCAN.chest * sc, 1);
+      else if (k < 0.45) {
         const t = k / 0.45;
-        const sy = ctx.headY - 6 * sc + t * (y - ctx.headY + 4 * sc);
-        const w = (18 - Math.abs(t - 0.5) * 8) * sc;
-        g.lineStyle(4 * sc, color, 0.18 * Math.sin(t * Math.PI)).lineBetween(
-          x - w,
-          sy,
-          x + w,
-          sy,
-        );
-        g.lineStyle(1.2 * sc, color, 0.85 * Math.sin(t * Math.PI)).lineBetween(
-          x - w,
-          sy,
-          x + w,
-          sy,
+        scanLine(
+          ctx,
+          color,
+          ctx.headY - 6 * sc + t * (y - ctx.headY + 4 * sc),
+          t,
         );
       }
       break;
@@ -567,14 +578,6 @@ function moments(ctx: FxContext, art: SkinArt, stage: number) {
   if (ctx.ultimate && stage >= 3) burst(20, 170, "star", -10, 0.6);
 }
 
-/** A fleece tuft's ink edge, the shaded wool under it, and its lobes. */
-const FLEECE_INK = 0x0d0d0f;
-const FLEECE_SHADE = 0xd8c7a4;
-const FLEECE_LOBES: readonly (readonly [number, number, number])[] = [
-  [-0.5, 0.12, 0.5],
-  [0, -0.22, 0.56],
-  [0.5, 0.12, 0.5],
-];
 /** Draw one particle of a skin-only shape. Returns false for the rig's own shapes. */
 export function drawFxParticle(
   g: Phaser.GameObjects.Graphics,
@@ -597,21 +600,6 @@ export function drawFxParticle(
     case "pixel":
       g.fillStyle(p.color, fade).fillRect(p.x - s, p.y - s, s * 2, s * 2);
       return true;
-    case "fleece": {
-      // Lobes as fractions of the tuft's size: [dx, dy, radius]. The ink
-      // edge fades as fade², so a half-faded tuft reads as pale wool, not
-      // as grey where the ink shows through the cream.
-      const ink = fade * fade;
-      g.fillStyle(FLEECE_INK, ink);
-      for (const [dx, dy, k] of FLEECE_LOBES)
-        g.fillCircle(p.x + dx * s, p.y + dy * s, k * s + 1);
-      g.fillCircle(p.x, p.y + s * 0.3, s * 0.5 + 1);
-      g.fillStyle(FLEECE_SHADE, fade).fillCircle(p.x, p.y + s * 0.3, s * 0.5);
-      g.fillStyle(p.color, fade);
-      for (const [dx, dy, k] of FLEECE_LOBES)
-        g.fillCircle(p.x + dx * s, p.y + dy * s, k * s);
-      return true;
-    }
     case "leaf": {
       const a = p.age * (p.spin ?? 4);
       const dx = Math.cos(a) * s * 1.4,

@@ -53,8 +53,8 @@ export interface ClipVoice {
 }
 /** What this needs of the audio manager: its effects bus and voices. */
 export interface SkillOutput {
-  /** The running context and the effects bus, or nothing while silent. */
-  effects(): { ctx: AudioContext; bus: AudioNode } | undefined;
+  /** The running context and the mix's lanes, or nothing while silent. */
+  effects(): { ctx: AudioContext; lane(name: Lane): AudioNode } | undefined;
   playClip(call: ClipCall): ClipVoice | undefined;
 }
 
@@ -97,6 +97,10 @@ const weightOf = (ability: string, part: string): Weight => {
 /** An ability's sound parts, if its champion has recorded ones. */
 export const kitOf = (ability: string): SkillKit | undefined =>
   CHAMPION_SOUNDS[HOME.get(ability)!]?.skills[ability];
+
+/** The lane of the mix it plays in: your own ultimate has its own. */
+const laneFor = (ability: string, mine: boolean): Lane =>
+  mine && ULTIMATES.has(ability) ? "ultimate" : "skills";
 
 interface Press {
   at: number;
@@ -260,7 +264,7 @@ export class SkillAudio {
       key: `skill:${owner}:${ability}:${name}`,
       gap: SAME_MOMENT,
       priority: how.priority,
-      lane: "skills",
+      lane: laneFor(ability, mine),
       basic: BASICS.has(ability),
       // (A wind-up lasts as long as what it warns of.)
       tail: mine || name === "windUp" ? undefined : OTHERS_TAIL,
@@ -318,12 +322,13 @@ export class SkillAudio {
         gain:
           gainFor(part.db, clip) * (mine ? 1 : OTHERS_VOLUME * near * others),
         pan: mine ? pan * 0.5 : pan,
+        out: effects.lane(laneFor(bed.ability, mine)),
         left: bed.until - time,
         rise: part.rise,
         fall: part.fall,
       };
     });
-    this.beds.sync(effects.ctx, effects.bus, wanted);
+    this.beds.sync(effects.ctx, wanted);
   }
 }
 const pressKey = (part: string, ability: string) => `${part}:${ability}`;

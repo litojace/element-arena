@@ -870,7 +870,9 @@ test("Jump and Dash work while the other thumb holds the joystick", async ({
       setInterval(() => {
         const b = w.__plazaWorld.bodyOf("local");
         if (b.air > 0) w.__peak.air++;
-        if (b.dash > 0) w.__peak.dash++;
+        // The dash's cooldown, which only a dash starts: the dash itself is
+        // 0.18 s, and one slow frame right after the tap hid all of it.
+        if (b.dashCd > 0) w.__peak.dash++;
       }, 10);
     });
     const peak = () => page.evaluate(() => ({ ...(window as any).__peak }));
@@ -1483,6 +1485,10 @@ test("past the north edge, the river flows", async ({ page }, info) => {
 // the UTC clock), the event pill shows its countdown: it used to stay
 // hidden until the next shower, since only the "starts in" state unhid it.
 test("the event pill shows when you arrive mid-shower", async ({ page }) => {
+  // 40 to 72 s on CI, by the runner (main's full runs 50899513916,
+  // 50992496545 and 51025594854, 21 to 22 Dec): the suite's 90 s left a
+  // slow runner no room.
+  test.setTimeout(180_000);
   await page.clock.install({ time: new Date("2026-11-04T05:15:20Z") });
   const errors = await openPlaza(page);
   await page.clock.runFor(1500);

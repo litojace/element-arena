@@ -1,20 +1,24 @@
 import lobbyUrl from "./music/lobby.m4a";
 import pvpUrl from "./music/pvp.m4a";
+import pvpAltUrl from "./music/pvp-alt.m4a";
 import raidUrl from "./music/raid.m4a";
 import spireUrl from "./music/spire.m4a";
 import victoryUrl from "./music/victory.m4a";
 import defeatUrl from "./music/defeat.m4a";
 import drawUrl from "./music/draw.m4a";
+import { DECODES, type DecodeLine } from "./music/decode-line";
+import { pvpSong } from "./music/pvp-song";
 
 /**
- * The soundtrack: seven recordings (owner, 8 Dec 2026), one file per theme,
+ * The soundtrack: eight recordings (owner, 8 Dec 2026), one file per theme
+ * (PvP has two, taking turns: music/pvp-song.ts),
  * played through Web Audio (audio.ts). There is no other music: until a
  * theme's recording is decoded, the music is quiet (owner, 9 Dec: the
  * synthesized tunes that stood in are gone). docs/music.md, "The
  * recordings", has how each was cut and levelled.
  */
 /** The Lobby's song plays across the hub, the Plaza included. */
-export type BackgroundTheme = "lobby" | "pvp" | "raid" | "spire";
+export type BackgroundTheme = "lobby" | "pvp" | "pvp-alt" | "raid" | "spire";
 export type ResultTheme = "victory" | "defeat" | "draw";
 export type MusicTheme = BackgroundTheme | ResultTheme;
 export function isResultTheme(theme: MusicTheme): theme is ResultTheme {
@@ -31,13 +35,14 @@ export interface MusicTrack {
   gain: number;
 }
 /**
- * Backgrounds: lobby 191.3 s (Arena Stance, slowed to 92% and warmed;
- * owner, 10 Dec), pvp 178.7 s, raid 176.2 s, spire 179.6 s.
+ * Backgrounds: lobby 171.4 s (75 whole bars, its ending ringing into its
+ * intro; owner, 22 Dec), pvp 178.7 s, pvp-alt 166.0 s, raid 176.2 s, spire 179.6 s.
  * Results: victory 7.5 s, defeat 9.6 s, draw 5.4 s.
  */
 export const MUSIC_TRACKS: Record<MusicTheme, MusicTrack> = {
-  lobby: { url: lobbyUrl, loop: true, gain: 0.563 },
+  lobby: { url: lobbyUrl, loop: true, gain: 0.294 },
   pvp: { url: pvpUrl, loop: true, gain: 0.363 },
+  "pvp-alt": { url: pvpAltUrl, loop: true, gain: 0.458 },
   raid: { url: raidUrl, loop: true, gain: 0.38 },
   spire: { url: spireUrl, loop: true, gain: 0.355 },
   victory: { url: victoryUrl, loop: false, gain: 0.351 },
@@ -47,18 +52,18 @@ export const MUSIC_TRACKS: Record<MusicTheme, MusicTrack> = {
 
 /**
  * What decodes at launch, in order: the Lobby's first (it plays under the
- * title screen and the Lobby), then a duel's music (PLAY goes to a duel
+ * title screen and the Lobby), then the next duel's song (PLAY goes to a duel
  * most often) and the three endings. A raid or the Spire decodes its own
  * behind its loading screen.
  */
-export const WARM_ORDER: readonly MusicTheme[] = [
+export const warmOrder = (): MusicTheme[] => [
   "lobby",
-  "pvp",
+  pvpSong(),
   "victory",
   "defeat",
   "draw",
 ];
-/** pvp, raid or spire: one of them is kept decoded at a time. */
+/** A PvP song, raid or spire: one of them is kept decoded at a time. */
 function isBattleTheme(theme: MusicTheme) {
   return theme !== "lobby" && !isResultTheme(theme);
 }
@@ -85,14 +90,13 @@ export async function readSong(response: Response) {
 /**
  * The recordings, decoded ahead (audio.ts warm, prepare; owner, 9 Dec: the
  * new music ready at once) at 32 kHz (DECODE_RATE). Kept: the Lobby's and
- * the three endings always (about 52 MB), and one battle track (pvp, raid
- * or spire, about 46 MB): the one asked for last. A battle track asked for
+ * the three endings always (about 50 MB), and one battle track (a PvP song,
+ * the raid's or the Spire's, about 46 MB): the one asked for last. A battle track asked for
  * earlier that finishes decoding later is not kept, and keeping one drops
- * the last. All seven would take 188 MB, measured: too much for an older
+ * the last. All of them would take about 229 MB: too much for an older
  * iPhone (docs/music.md, "Loading and memory").
  *
- * One song decodes at a time: iOS's WebKit has failed and crashed decoding
- * several at once (WebKit bug 227636), and a room asks for four. A decode
+ * One song decodes at a time (music/decode-line.ts), and a room asks for four. A decode
  * that fails at 32 kHz is tried again at the audio context's own rate. A
  * failed download or decode is tried again the next time it is asked for:
  * nothing turns the recordings off for good (it used to, and the iPhone
@@ -106,9 +110,10 @@ export class MusicLibrary {
   private failed = new Set<MusicTheme>();
   /** The battle track asked for last: the one kept. */
   private battle?: MusicTheme;
-  /** The decodes, one after another (the downloads run side by side). */
-  private queue: Promise<unknown> = Promise.resolve();
-  constructor(private fetcher: MusicFetcher = fetchBytes) {}
+  constructor(
+    private fetcher: MusicFetcher = fetchBytes,
+    private line: DecodeLine = DECODES,
+  ) {}
   /** Whether recordings can play here (a test turns them off). */
   get on() {
     return !!this.fetcher;
@@ -137,7 +142,7 @@ export class MusicLibrary {
   load(context: BaseAudioContext, theme: MusicTheme) {
     if (isBattleTheme(theme) && this.battle !== theme) {
       // The last battle track goes now, before the new one decodes, so the
-      // two are never held together (the peak stays at about 98 MB).
+      // two are never held together (the peak stays at about 96 MB).
       this.battle = theme;
       for (const other of [...this.buffers.keys()])
         if (isBattleTheme(other)) this.buffers.delete(other);
@@ -155,12 +160,10 @@ export class MusicLibrary {
         // Each download decodes after the ones that came before it; a
         // battle track no longer wanted by then (a raid room asked for the
         // raid's) isn't decoded at all.
-        const decoded = this.queue.then(() => {
+        return this.line.run(async () => {
           if (isBattleTheme(theme) && theme !== this.battle) throw UNWANTED;
           return decodeSong(context, data);
         });
-        this.queue = decoded.catch(() => undefined);
-        return decoded;
       })
       .then((buffer) => {
         this.keep(theme, buffer);
@@ -179,6 +182,17 @@ export class MusicLibrary {
       .finally(() => this.decoding.delete(theme));
     this.decoding.set(theme, decoding);
     return decoding;
+  }
+  /**
+   * Load a recording nobody has asked for yet. Never a battle track over
+   * another a match already asked for: launch warms a duel's song after the
+   * Lobby's and the fight's sounds are in, and on a slow network a raid's
+   * may be ready or playing by then, and would be dropped for it.
+   */
+  warm(context: BaseAudioContext, theme: MusicTheme) {
+    if (isBattleTheme(theme) && this.battle && this.battle !== theme)
+      return Promise.resolve(undefined);
+    return this.load(context, theme);
   }
   /**
    * Nothing more to wait for: the recording is decoded, or it isn't coming

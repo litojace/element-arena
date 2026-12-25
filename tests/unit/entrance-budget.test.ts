@@ -1,72 +1,42 @@
 import { expect, it } from "vitest";
-import {
-  ENTRANCE_BUDGET,
-  playCollectionEntrance,
-} from "../../apps/client/src/skins/collection-fx";
+import { playCollectionEntrance } from "../../apps/client/src/skins/collection-fx";
 import type { FxParticle } from "../../apps/client/src/skins/skin-fx";
 import { addParticle } from "../../apps/client/src/animation/rig";
+import { REWARD_ITEMS } from "../../packages/shared/src/journey";
+import { RAID_COSMETICS } from "../../packages/shared/src/raid";
 import { LOOK_ITEMS } from "../../packages/shared/src/shop";
 
-/**
- * The fighter's rig keeps 48 particles and drops the oldest for each new one
- * (rig.ts MAX_PARTICLES). An entrance that emitted more lost its own burst,
- * which goes first: Galaxy's and Borealis's Mythical flourish alone is 50,
- * so their own star tunnel and light ribbons never showed.
- */
-const rig = (id: string) => {
-  const kept: FxParticle[] = [];
+const burst = (id: string) => {
   const emitted: FxParticle[] = [];
-  playCollectionEntrance(
-    (p) => {
-      emitted.push(p);
-      if (kept.length >= 48) kept.shift();
-      kept.push(p);
-    },
-    id,
-    0,
-    0,
-    1,
-  );
-  return { kept, emitted };
+  playCollectionEntrance((p) => emitted.push(p), id, 0, 0, 1);
+  return emitted;
 };
 
-it("keeps every Shop entrance within the rig's particles", () => {
-  expect(ENTRANCE_BUDGET).toBe(48);
-  const entrances = LOOK_ITEMS.filter((i) => i.slot === "entrance");
-  expect(entrances.length).toBeGreaterThanOrEqual(13);
-  for (const item of entrances)
-    expect(rig(item.id).emitted.length, item.id).toBeLessThanOrEqual(48);
+it("shares no burst between entrances: only Rainbow throws stars", () => {
+  // Owner, 22 Dec 2026: too many effects looked the same. Every Epic and up
+  // had one ring, beam and star burst laid over its own scene.
+  const entrances = [
+    ...LOOK_ITEMS.filter((i) => i.slot === "entrance").map((i) => i.id),
+    ...Object.entries(RAID_COSMETICS)
+      .filter(([, v]) => v.slot === "entrance")
+      .map(([id]) => id),
+    ...REWARD_ITEMS.filter((i) => i.slot === "entrance").map((i) => i.id),
+  ];
+  expect(entrances.length).toBeGreaterThanOrEqual(25);
+  expect(entrances.filter((id) => burst(id).length)).toEqual([
+    "rainbow-entrance",
+  ]);
+  // The rig keeps 48 (rig.ts MAX_PARTICLES) and drops the oldest.
+  expect(burst("rainbow-entrance").length).toBeLessThanOrEqual(48);
 });
 
-it("shows a Mythical entrance's own burst, not just its flourish", () => {
-  // Galaxy's star tunnel: rings falling inward and stars rushing in.
-  const galaxy = rig("galaxy-entrance").kept;
-  expect(galaxy.filter((p) => p.shape === "ring").length).toBe(4);
-  expect(galaxy.some((p) => p.shape === "star" && p.color === 0xffffff)).toBe(
-    true,
-  );
-  // Borealis: ribbons of light falling from the sky.
-  const borealis = rig("borealis-entrance").kept;
-  expect(borealis.some((p) => p.shape === "ray" && p.vy > 300)).toBe(true);
-  // The two no longer look alike.
-  const shapes = (ps: FxParticle[]) =>
-    ps
-      .map((p) => p.shape)
-      .sort()
-      .join();
-  expect(shapes(galaxy)).not.toBe(shapes(borealis));
-});
-
-it("keeps an entrance's burst while the fighter gives off sparks (Skyfall's column)", () => {
+it("keeps an entrance's burst while the fighter gives off sparks (Rainbow's stars)", () => {
   // The rig's list (rig.ts addParticle): the entrance's particles are held;
   // a skin's sparks and puffs, emitted every frame after it, make room
   // among themselves. Until 4 Dec 2026 the first of those dropped the
   // burst's oldest particle, Skyfall's column of light, 0.1 s in.
-  for (const id of [
-    "borealis-entrance",
-    "galaxy-entrance",
-    "portal-entrance",
-  ]) {
+  {
+    const id = "rainbow-entrance";
     type P = FxParticle & { held?: boolean };
     const list: P[] = [];
     playCollectionEntrance(
@@ -77,6 +47,7 @@ it("keeps an entrance's burst while the fighter gives off sparks (Skyfall's colu
       1,
     );
     const burst = [...list];
+    expect(burst.length, id).toBeGreaterThan(0);
     expect(burst.length, id).toBeLessThanOrEqual(48);
     for (let i = 0; i < 60; i++)
       addParticle(

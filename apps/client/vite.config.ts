@@ -3,7 +3,9 @@ import { VitePWA } from "vite-plugin-pwa";
 import { execSync } from "node:child_process";
 import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { storyCut } from "./build-tools/story-cut";
 import { LEGACY_AUTH_PATHS } from "./src/auth-paths";
+import { STORY_MODE_ON } from "./src/story/story-flag";
 
 /**
  * The page starts with boot.ts, which runs the game (main.ts) once the
@@ -239,8 +241,10 @@ function buildIdMeta(): Plugin {
   };
 }
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [
+    // The iPhone app, while story mode is off: none of its content.
+    mode === "ios" && !STORY_MODE_ON && storyCut(),
     buildIdMeta(),
     legacyAuthPages(),
     preloadGame(),
@@ -353,4 +357,4 @@ export default defineConfig({
       "/api": "http://localhost:3001",
     },
   },
-});
+}));

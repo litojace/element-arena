@@ -371,11 +371,17 @@ button.journey-prize {
   color: var(--ui-dim);
 }
 .journey-prize b {
+  /* Two lines when it needs them: an iPad's tiles cut "Marco Maestro
+     Elemental" on one, as a phone's did "Trailblazer aura". */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   max-width: 100%;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   font-size: var(--fs-small);
+  line-height: 1.15;
+  text-wrap: balance;
 }
 .journey-prize em {
   font-size: var(--fs-micro);
@@ -587,15 +593,6 @@ button.journey-prize {
   .journey-prize {
     gap: 1px;
     padding: 6px;
-  }
-  .journey-prize b {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    white-space: normal;
-    line-height: 1.15;
-    text-wrap: balance;
   }
   .journey-prize-art {
     width: 36px;

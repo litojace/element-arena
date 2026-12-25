@@ -50,6 +50,21 @@ export const CRAGMUFF_SOUNDS: BossSounds = {
       warning: { clips: ["share-warn"], db: GAME_LEVEL.warning - 1 },
       hit: { clips: ["share-hit"], db: GAME_LEVEL.moment + 1 },
     },
+    // Its Ascendant form's own (the Spire's boss floors).
+    // Lane: the gallop; then the lane it ran splits and bursts.
+    avalanche: {
+      warning: { clips: ["charge-warn"], db: GAME_LEVEL.warning },
+      run: { clips: ["charge-run"], db: -18 },
+    },
+    fissure: {
+      warning: { clips: ["eruption-warn"], db: GAME_LEVEL.warning - 0.5 },
+      hit: { clips: ["fissure-hit"], db: GAME_LEVEL.moment },
+    },
+    // Jump, and jump again: two heaves, two rings.
+    "twin-slam": {
+      warning: { clips: ["twin-warn"], db: GAME_LEVEL.warning - 0.5 },
+      hit: { clips: ["slam-hit"], db: GAME_LEVEL.moment + 1 },
+    },
   },
   moments: {
     pillar: { clips: ["pillar"], db: GAME_LEVEL.moment },

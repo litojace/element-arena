@@ -1,3 +1,4 @@
+import type { Lane } from "../../apps/client/src/game-audio/mix-bus";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CHARACTERS, type CharacterId, type Snapshot } from "@arena/shared";
 import { OTHERS_VOLUME } from "../../apps/client/src/battle-sounds";
@@ -95,6 +96,7 @@ describe("a bed", () => {
     to: 2,
     gain: 0.5,
     pan: 0,
+    out: bus,
     left,
     rise: 0.2,
     fall: 0.3,
@@ -103,7 +105,7 @@ describe("a bed", () => {
   const gate = () => made.gains[1].gain;
 
   it("fades in, holds, and is gone exactly as its skill ends", () => {
-    new BedVoices().sync(real(), bus, [wanted(3)]);
+    new BedVoices().sync(real(), [wanted(3)]);
     expect(gate().read(0)).toBe(0);
     expect(gate().read(0.2)).toBeCloseTo(1);
     expect(gate().read(2.6)).toBeCloseTo(1);
@@ -112,26 +114,26 @@ describe("a bed", () => {
   });
   it("follows an end that moves, and shrugs off a late snapshot", () => {
     const beds = new BedVoices();
-    beds.sync(real(), bus, [wanted(3)]);
+    beds.sync(real(), [wanted(3)]);
     // 60 ms late on the way: the same end.
     ctx.currentTime = 1.06;
-    beds.sync(real(), bus, [wanted(2)]);
+    beds.sync(real(), [wanted(2)]);
     expect(gate().read(3)).toBe(0);
     // Really a second longer.
     ctx.currentTime = 1.1;
-    beds.sync(real(), bus, [wanted(2.9)]);
+    beds.sync(real(), [wanted(2.9)]);
     expect(gate().read(3.5)).toBeCloseTo(1);
     expect(gate().read(4)).toBe(0);
     // Really shorter.
     ctx.currentTime = 1.2;
-    beds.sync(real(), bus, [wanted(0.5)]);
+    beds.sync(real(), [wanted(0.5)]);
     expect(gate().read(1.7)).toBe(0);
   });
   it("cut short, it is silent within 100 ms and its source stops", () => {
     const beds = new BedVoices();
-    beds.sync(real(), bus, [wanted(3)]);
+    beds.sync(real(), [wanted(3)]);
     ctx.currentTime = 1;
-    beds.sync(real(), bus, []);
+    beds.sync(real(), []);
     expect(gate().read(1)).toBeCloseTo(1);
     expect(gate().read(1.1)).toBe(0);
     expect(made.sources[0].stop.mock.calls[0][0]).toBeLessThanOrEqual(1.1);
@@ -139,7 +141,7 @@ describe("a bed", () => {
   });
   it("dips under another skill's sound, never under its own", () => {
     const beds = new BedVoices();
-    beds.sync(real(), bus, [wanted(3, "me:coals"), wanted(3, "foe:rod")]);
+    beds.sync(real(), [wanted(3, "me:coals"), wanted(3, "foe:rod")]);
     const dipped = () =>
       [2, 5].map((room) => made.gains[room].gain.targets.map((t) => t.to));
     beds.dip(real(), "me:coals");
@@ -150,7 +152,7 @@ describe("a bed", () => {
     expect(dipped()[0]).toHaveLength(2);
   });
   it("ends on time with no more snapshots (a lost connection)", () => {
-    new BedVoices().sync(real(), bus, [wanted(1)]);
+    new BedVoices().sync(real(), [wanted(1)]);
     expect(gate().read(5)).toBe(0);
   });
 });
@@ -158,10 +160,15 @@ describe("a bed", () => {
 /** Skill audio with its sheets decoded, noting every clip it plays. */
 async function skillAudio(champions: CharacterId[]) {
   const played: (ClipCall & { faded?: number; left?: number })[] = [];
+  /** The lanes its beds asked for, in turn. */
+  const bedLanes: Lane[] = [];
   let on = true;
   const audio = new SkillAudio(
     {
-      effects: () => (on ? { ctx: real(), bus } : undefined),
+      effects: () =>
+        on
+          ? { ctx: real(), lane: (name) => (bedLanes.push(name), bus) }
+          : undefined,
       playClip: (call) => {
         const clip: (typeof played)[number] = { ...call };
         if (!on) return undefined;
@@ -182,7 +189,7 @@ async function skillAudio(champions: CharacterId[]) {
   } as unknown as BaseAudioContext;
   audio.sheets.want(decoding, champions);
   await vi.waitFor(() => expect(audio.sheets.settled(champions)).toBe(true));
-  return { audio, played, silence: () => (on = false) };
+  return { audio, played, bedLanes, silence: () => (on = false) };
 }
 const parts = (played: ClipCall[], ability: string) =>
   played
@@ -270,6 +277,21 @@ describe("your own cast", () => {
       loudest[listener] = Math.max(...played.map((c) => c.gain));
     }
     expect(loudest.foe).toBeLessThanOrEqual(loudest.me * OTHERS_VOLUME);
+  });
+  it("gives your own ultimate a lane of its own, for a boss's warning to hold down", async () => {
+    for (const [listener, lane] of [
+      ["me", "ultimate"],
+      ["foe", "skills"],
+    ]) {
+      const { audio, played, bedLanes } = await skillAudio(["voltkit"]);
+      for (const { s } of snapshots("voltkit", 3)) audio.observe(s, listener);
+      expect(new Set(played.map((c) => c.lane))).toEqual(new Set([lane]));
+      expect(new Set(bedLanes)).toEqual(new Set([lane]));
+    }
+    // Any other skill of yours stays with the skills.
+    const { audio, played } = await skillAudio(["voltkit"]);
+    for (const { s } of snapshots("voltkit", 1)) audio.observe(s, "me");
+    expect(new Set(played.map((c) => c.lane))).toEqual(new Set(["skills"]));
   });
   it("refused: its sound ends early and no bed ever starts", async () => {
     const { audio, played } = await skillAudio(["voltkit"]);

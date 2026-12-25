@@ -149,6 +149,21 @@ class Sheet:
         y[-ramp[1]:] *= np.linspace(1, 0, ramp[1])
         self._lay(name, y)
 
+    def weigh(self, name, low, over, room):
+        """Lay `low` under the clip just made, its peak `over` dB above the
+        clip's own loudness, and make `room` dB for the two together.
+
+        The clip's `db` stays its own, without `low`: measured with it, the
+        clip would play quieter for having got its weight."""
+        if next(reversed(self.clips), None) != name:
+            raise ValueError(f"{self.champion}: {name} is not the last clip made")
+        clip, y = self.clips[name], self.parts[-2]
+        both = np.pad(low / np.max(np.abs(low)), (0, len(y)))[: len(y)]
+        both = (y + both * 10 ** ((clip["db"] + over) / 20)) * 10 ** (-room / 20)
+        if np.max(np.abs(both)) > PEAK:
+            raise ValueError(f"{self.champion}: {name} needs more than {room} dB of room")
+        self.parts[-2], clip["db"] = both, clip["db"] - room
+
     def bed(self, name, y):
         """A loop (from loop()), with a little of itself on both sides."""
         y = y - np.mean(y)

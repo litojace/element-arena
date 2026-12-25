@@ -1,0 +1,27 @@
+import type { G } from "./shapes";
+
+/**
+ * A finale that is one drawn scene, t seconds in, all of it behind the
+ * fighter (the counterpart of DrawnEntrance). It brings its own light and
+ * needs no rarity flourish.
+ */
+export interface DrawnVictory {
+  /** Seconds it draws for (a finale fades by 3). */
+  length: number;
+  /** The moment a catalogue tile shows. */
+  still: number;
+  /** The room it takes, in effect units: `feet` of the way down is the origin. */
+  reach: { w: number; h: number; feet: number };
+  /** How high it raises the winner's feet, in effect units (none: it doesn't). */
+  lift?: (t: number) => number;
+  draw: (
+    under: G,
+    x: number,
+    y: number,
+    sc: number,
+    t: number,
+    flat?: number,
+    /** Low graphics: the object itself, without its extras. */
+    plain?: boolean,
+  ) => void;
+}

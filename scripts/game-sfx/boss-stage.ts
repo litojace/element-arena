@@ -1,5 +1,6 @@
 import type { Fighter } from "../../packages/shared/src/index";
 import type { RaidAttack, RaidBossId } from "../../packages/shared/src/raid";
+import type { RaidVariant } from "../../packages/shared/src/raid-ascendant";
 import { createRaidArena } from "../../apps/server/src/raid-bosses";
 import { Stage, add, put, type Point } from "./stage";
 
@@ -23,8 +24,9 @@ export class BossStage extends Stage {
   constructor(
     public bossId: RaidBossId,
     peril = 1,
+    variant?: RaidVariant,
   ) {
-    super(createRaidArena("SOUND1", bossId));
+    super(createRaidArena("SOUND1", bossId, { variant }));
     const { arena } = this;
     arena.serial = 100_000;
     this.me = add(this, "me", "pyranda");

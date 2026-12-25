@@ -45,6 +45,18 @@ export const LUMIWICK_SOUNDS: BossSounds = {
       warning: { clips: ["fuse-warn"], db: GAME_LEVEL.warning },
       hit: { clips: ["fuse-hit"], db: GAME_LEVEL.moment + 0.5 },
     },
+    // Its Ascendant form's own (the Spire's boss floors).
+    // Lane, and cold: it blows the flames out.
+    "snuff-gale": {
+      warning: { clips: ["gale-warn"], db: GAME_LEVEL.warning },
+      hit: { clips: ["gale-hit"], db: GAME_LEVEL.moment },
+    },
+    // Two rings on one fuse: everyone hears it burn down.
+    "bound-wicks": {
+      begins: { clips: ["wicks"], db: GAME_LEVEL.warning },
+      warning: { clips: ["fuse-warn"], db: GAME_LEVEL.warning - 1 },
+      hit: { clips: ["fuse-hit"], db: GAME_LEVEL.moment + 0.5 },
+    },
   },
   moments: {
     chapter: { clips: ["chapter"], db: GAME_LEVEL.moment + 0.5 },

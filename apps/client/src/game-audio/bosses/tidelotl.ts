@@ -38,6 +38,21 @@ export const TIDELOTL_SOUNDS: BossSounds = {
       warning: { clips: ["prison-warn"], db: GAME_LEVEL.warning },
       hit: { clips: ["prison-hit"], db: GAME_LEVEL.moment },
     },
+    // Its Ascendant form's own (the Spire's boss floors).
+    // Room, and no jump clears it: find the calm lane.
+    breaker: {
+      warning: { clips: ["breaker-warn"], db: GAME_LEVEL.warning },
+      hit: { clips: ["wave-hit"], db: GAME_LEVEL.moment },
+    },
+    // Circle, from below: three in a row, each higher.
+    geyser: {
+      warning: { clips: ["geyser-warn"], db: GAME_LEVEL.warning - 0.5 },
+      hit: {
+        clips: ["geyser-hit-1", "geyser-hit-2", "geyser-hit-3"],
+        db: GAME_LEVEL.moment - 1,
+        pick: "nth",
+      },
+    },
   },
   moments: {
     chapter: { clips: ["chapter"], db: GAME_LEVEL.moment + 0.5 },

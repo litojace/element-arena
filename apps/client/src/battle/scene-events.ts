@@ -8,7 +8,6 @@
 import {
   $,
   abilityColor,
-  allAbilities,
   audio,
   battlePerf,
   battleQuality,
@@ -40,9 +39,11 @@ import { battleNumber } from "../battle-numbers";
 import { canvasBody } from "../canvas-fonts";
 import { fighterDepth, skillColorOf } from "./scene-draw";
 import { fighterPack } from "../animation/pack-config";
+import { roundOutcome } from "./round-outcome";
 import { fightMoment } from "../perf/fight-moments";
 import { kit } from "../phaser-runtime";
 import { legendCast, legendHit } from "./legend-fx";
+import { eventMove } from "./owned-moves";
 import { pushCamera } from "./camera-push";
 import { myId, reducedMotion, state } from "../app/app-state";
 import { skillName } from "../skill-words";
@@ -123,6 +124,7 @@ export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
     y: listener?.y,
     echo,
     raid: !!state?.raid,
+    round: event.kind === "round" ? roundOutcome(state, myId) : undefined,
   });
   if (
     this.animationLive &&
@@ -167,10 +169,10 @@ export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
         event.id,
       );
   }
-  const ability = event.abilityId
-    ? allAbilities.get(event.abilityId)
-    : undefined;
   const owner = state?.players.find((p) => p.id === event.owner);
+  const ability = event.abilityId
+    ? eventMove(owner, event.abilityId)
+    : undefined;
   const skinColor = owner ? skillColorOf(owner) : undefined;
   if (skinColor !== undefined) event = { ...event, color: skinColor };
   if (

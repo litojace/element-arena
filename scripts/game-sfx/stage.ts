@@ -45,6 +45,8 @@ export class Stage {
   /** Their health is held full, so nobody falls out of turn. */
   held = new Map<Fighter, number>();
   presses = new Map<Fighter, Press>();
+  /** What only your own screen knows to play, and when (offline-game.ts). */
+  cues: { at: number; id: string }[] = [];
   // The arena's own protected parts are used: a stage, not a player.
   constructor(public arena: any) {}
 
@@ -70,6 +72,9 @@ export class Stage {
   }
   get now() {
     return this.snaps.length * DT;
+  }
+  cue(id: string) {
+    this.cues.push({ at: this.now, id });
   }
   wait(seconds: number) {
     for (let i = 0; i < Math.round(seconds * RULES.tick); i++) this.tick();

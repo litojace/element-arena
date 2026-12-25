@@ -42,6 +42,20 @@ export const INKPURR_SOUNDS: BossSounds = {
       warning: { clips: ["pulse-warn"], db: GAME_LEVEL.warning - 0.5 },
       hit: { clips: ["pulse-hit"], db: GAME_LEVEL.moment + 0.5 },
     },
+    // Its Ascendant form's own (the Spire's boss floors).
+    // Room: night falls, and a bell in the moonlight says where to be.
+    nightfall: {
+      warning: { clips: ["night-warn"], db: GAME_LEVEL.warning },
+      hit: { clips: ["night-hit"], db: GAME_LEVEL.moment + 0.5 },
+    },
+    // Circle, from above: every body leaps, all alike.
+    pounce: {
+      warning: { clips: ["pounce-warn"], db: GAME_LEVEL.warning - 0.5 },
+      hit: {
+        clips: ["pounce-hit-1", "pounce-hit-2", "pounce-hit-3"],
+        db: GAME_LEVEL.moment - 0.5,
+      },
+    },
   },
   moments: {
     chapter: { clips: ["chapter"], db: GAME_LEVEL.moment + 0.5 },

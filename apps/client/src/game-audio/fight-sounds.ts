@@ -46,7 +46,7 @@ export const FIGHT_SOUNDS: {
     ambush: { clips: ["ambush"], db: -17.5 },
     "ko-yours": { clips: ["ko-yours"], db: GAME_LEVEL.moment + 0.5 },
     "ko-you": { clips: ["ko-you"], db: GAME_LEVEL.fallen },
-    "ko-other": { clips: ["ko-other"], db: GAME_LEVEL.dealtHeavy },
+    "ko-other": { clips: ["ko-other"], db: GAME_LEVEL.othersKo },
     dash: { clips: three("dash"), db: GAME_LEVEL.move + 1.5 },
     jump: { clips: three("jump"), db: GAME_LEVEL.move - 1 },
     land: { clips: three("land"), db: GAME_LEVEL.step },

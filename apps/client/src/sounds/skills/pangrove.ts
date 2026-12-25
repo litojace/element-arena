@@ -5,11 +5,11 @@ import url from "./pangrove.m4a";
 export const PANGROVE_SHEET = {
   url,
   clips: {
-    "scale-1": { at: 0.0900, length: 0.1914, db: -10.2 },
-    "scale-2": { at: 0.3714, length: 0.1970, db: -11.4 },
+    "scale-1": { at: 0.09, length: 0.1914, db: -10.2 },
+    "scale-2": { at: 0.3714, length: 0.197, db: -11.4 },
     "scale-3": { at: 0.6584, length: 0.1939, db: -10.1 },
     "tongue-thwip": { at: 0.9423, length: 0.2578, db: -5.0 },
-    "shrapnel": { at: 1.2901, length: 0.3788, db: -12.6 },
+    shrapnel: { at: 1.2901, length: 0.3788, db: -12.6 },
     "tunnel-dive": { at: 1.7588, length: 0.4501, db: -10.1 },
     "tunnel-shuffle": { at: 2.3689, length: 0.8571, db: -8.5, loop: true },
     "tunnel-burst": { at: 3.3861, length: 0.3841, db: -11.4 },

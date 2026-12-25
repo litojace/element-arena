@@ -22,6 +22,15 @@ def knock(cut, name, rate, low=250):
     return highpass(speed(cut.load(WOOD_METAL + name), rate), low)
 
 
+# The weight of a hit you land, felt under its "pap" (option C, the owner's
+# pick): one short drop, the same under all, by how far its peak stands over
+# the clip's loudness. From 200 Hz, so it leaves a boss's warnings alone.
+THUMP = tone(200, 62, 0.155, 0.002, 0.05)[: int(0.0618 * SR)]
+LIGHT_THUMP, HEAVY_THUMP = 14.7, 14.2
+# What the two need so as not to pass full scale; the game turns it back up.
+THUMP_ROOM = 12.04
+
+
 def hits(sheet, cut):
     slap = cut.load(BREAKING + "bfh1_hit_08.ogg", 0, 0.16)
     books = [cut.load(KENNEY + f"{name}.ogg", 0, 0.2) for name in ("bookClose", "bookPlace1", "bookPlace3")]
@@ -31,6 +40,7 @@ def hits(sheet, cut):
             (fade(speed(highpass(y, 200), rate), 0, 0.05), 0, 0.9),
             (body(520 + 35 * i, 260, 0.05), 0, 0.45),
         ))
+        sheet.weigh(f"land-light-{i + 1}", THUMP, LIGHT_THUMP, THUMP_ROOM)
     # A heavy one is a real punch, longer and lower.
     punches = [("hit12", 0.28), ("hit14", 0.36), ("hit15", 0.27), ("hit18", 0.3)]
     for i, (name, start) in enumerate(punches):
@@ -43,6 +53,7 @@ def hits(sheet, cut):
             (body(430 - 25 * i, 120, 0.15), 0.004, 0.7),
             (fade(speed(books[i % 3], 1.0), 0, 0.08), 0.004, 0.4),
         ))
+        sheet.weigh(f"land-heavy-{i + 1}", THUMP, HEAVY_THUMP, THUMP_ROOM)
     # You: a hollow "bonk" that falls, all in what a phone plays.
     hollow = ["wooden_01.ogg", "wooden_02.ogg", "wooden_01.ogg", "wooden_03.ogg"]
     for i, name in enumerate(hollow):

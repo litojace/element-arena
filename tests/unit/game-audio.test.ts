@@ -8,9 +8,11 @@ import {
 } from "../../packages/shared/src/spire";
 import { eventSound } from "../../apps/client/src/battle-sounds";
 import { BOSS_SOUNDS } from "../../apps/client/src/game-audio/bosses";
+import { COURT_SOUNDS } from "../../apps/client/src/game-audio/court-sounds";
 import { FIGHT_SOUNDS } from "../../apps/client/src/game-audio/fight-sounds";
 import { GameAudio } from "../../apps/client/src/game-audio/game-audio";
 import { GAME_LEVEL } from "../../apps/client/src/game-audio/levels";
+import { MATCH_SOUNDS } from "../../apps/client/src/game-audio/match-sounds";
 import { MENU_SOUNDS } from "../../apps/client/src/game-audio/menu-sounds";
 import type { ClipCall } from "../../apps/client/src/skill-audio/skill-audio";
 
@@ -33,7 +35,13 @@ it("every part names clips its sheet has", () => {
       ...Object.values(b.props ?? {}),
     ],
   }));
-  for (const { sheet, parts } of [FIGHT_SOUNDS, MENU_SOUNDS, ...bosses])
+  for (const { sheet, parts } of [
+    FIGHT_SOUNDS,
+    COURT_SOUNDS,
+    MATCH_SOUNDS,
+    MENU_SOUNDS,
+    ...bosses,
+  ])
     for (const part of Object.values(parts))
       for (const id of part.clips) expect(sheet.clips).toHaveProperty(id);
 });
@@ -62,6 +70,11 @@ it("ranks a hit on you over your own, and yours over others'", () => {
 it("plays a hit by who is hit and how hard", () => {
   expect(parts(hit({ target: "me", source: "p2" }))).toEqual(["taken"]);
   expect(parts(hit({ target: "p2", source: "me" }))).toEqual(["land-light"]);
+  // Boulder Swipe's 15 has weight; a lighter hit has not.
+  const mine = (value: number) =>
+    parts(hit({ target: "p2", source: "me", value }));
+  expect(mine(15)).toEqual(["land-heavy"]);
+  expect(mine(14)).toEqual(["land-light"]);
   const heavy = hit({ target: "p2", source: "me", value: 30, combo: true });
   expect(parts(heavy)).toEqual(["land-heavy", "combo"]);
   expect(parts(hit({ target: "p2", source: "me", ko: true }))).toEqual([

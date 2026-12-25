@@ -1,7 +1,8 @@
+import { storyScreensAllowed } from "../story/story-flag";
 import type { Snapshot } from "../../../../packages/shared/src/index";
 import { connected, myId, reducedMotion, state } from "../app/app-state";
 import { ArenaWait } from "../arena-wait";
-import { matchMusic } from "../battle-music";
+import { matchMusic, matchSounds } from "../battle-music";
 import {
   appShell,
   BUILD,
@@ -19,6 +20,7 @@ import {
   setRaidCameraHudBottom,
 } from "./battle-state";
 import { soundedChampions } from "./scene-draw";
+import { matchRecordings } from "./match-recordings";
 import { fitDesktopBattleHud } from "../desktop-battle-layout";
 import { capGameFrames, type FrameCap, screenHz } from "../frame-cap";
 import { softwareRendering } from "../gpu-check";
@@ -202,7 +204,14 @@ export function arenaLoading(s: Snapshot) {
     ? gameInstance
       ? "engine"
       : "kit"
-    : `${scene.loadMark(s)} ${audio.prepared(matchMusic(s))} ${audio.idle} ${audio.bossPrepared(s.raid?.boss)} ${audio.skillsPrepared(soundedChampions(s))}`;
+    : [
+        scene.loadMark(s),
+        audio.prepared(matchMusic(s)),
+        audio.idle,
+        audio.soundsPrepared(matchSounds(s)),
+        audio.bossPrepared(s.raid?.boss),
+        audio.skillsPrepared(soundedChampions(s)),
+      ].join(" ");
   const loading = arenaWait.holds(performance.now(), mark);
   if (loading) watchArenaLoad();
   return loading;
@@ -225,21 +234,17 @@ function matchWarm(s: Snapshot) {
   // (Asked again each time is one request: a load on its way is shared,
   // and one that failed counts as prepared until the next room.)
   if (!tuned) audio.prepare(music);
-  // Then its boss's sounds and its champions' skills', one decode after
-  // another.
-  const champions = soundedChampions(s),
-    boss = s.raid?.boss;
-  const roars = audio.bossPrepared(boss);
-  if (!roars) audio.prepareBoss(boss);
-  const voiced = audio.skillsPrepared(champions);
-  if (!voiced) audio.prepareSkills(champions);
+  // Then every recorded sound it plays.
+  const recorded = matchRecordings(audio, s);
   if (!scene.petsReady()) return false;
+  // Comic stickers: anyone in the match may send one (docs/story-stickers.md).
+  if (storyScreensAllowed() && !scene.stickers.warm()) return false;
   // The match's songs are decoded before it starts, so a fight never opens
   // quiet for a decode still under way (9 Dec). Only arenaLoading's cap
   // (ARENA_WAIT_MAX_MS with nothing new loaded) ends the wait; a song that
   // failed to load counts as ready (that fight is quiet, as on a browser
   // that can't decode AAC).
-  return tuned && roars && voiced;
+  return tuned && recorded;
 }
 let arenaLoadWatch = 0;
 /**

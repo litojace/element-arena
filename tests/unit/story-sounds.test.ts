@@ -2,16 +2,19 @@
 // story's sounds more real): every story cue names a recording that is
 // in the game, CC0 and credited, short, levelled to the recipe it stands in
 // for, and decoded at launch, so none is fetched when it is due.
-import { readFileSync, statSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { describe, expect, it, vi } from "vitest";
 import {
   CUE_SOUNDS,
   SOUND_FILES,
+  SOUND_SETS,
   SoundLibrary,
   type SoundId,
 } from "../../apps/client/src/sounds/sound-files";
-import { COMIC_RECORDINGS } from "../../apps/client/src/story/comic/comic-sounds";
-import { CHAPTER_1_OPENING } from "../../apps/client/src/story/comic/chapters/chapter-1-opening";
+import { DecodeLine } from "../../apps/client/src/music/decode-line";
+import { MusicLibrary } from "../../apps/client/src/music-files";
+import { COMIC_CUES, CUE_FILES } from "../../apps/client/src/story/comic/cues";
+import { COMICS } from "../../apps/client/src/story/comic/comics";
 import { panelCues } from "../../apps/client/src/story/comic/comic-cues";
 
 const DIR = "apps/client/src/sounds";
@@ -24,91 +27,24 @@ const STAR_CUES = ["star-1", "star-2", "star-3", "star-fly", "stars-all"];
  * recipe's, rendered offline in Chromium through the effects bus at the
  * default sliders, through a phone speaker's range (300 Hz to 9 kHz) and
  * in full (PR #1505, 21 Dec). The recipes' noise makes them vary by about
- * a decibel from one rendering to the next.
+ * a decibel from one rendering to the next. A set's are beside it, in
+ * files/<set>.levels.json.
  */
-const MEASURED: Record<
-  SoundId,
-  { phone: number; full: number; recipePhone: number; recipeFull: number }
-> = {
-  "story-hum": {
-    phone: -22.9,
-    full: -10.5,
-    recipePhone: -53.9,
-    recipeFull: -23.5,
-  },
-  "story-sour": {
-    phone: -22.9,
-    full: -10.6,
-    recipePhone: -59.4,
-    recipeFull: -25.1,
-  },
-  "story-breeze": {
-    phone: -15.1,
-    full: -15.1,
-    recipePhone: -39.1,
-    recipeFull: -38.9,
-  },
-  "story-snore": {
-    phone: -22.0,
-    full: -16.9,
-    recipePhone: -38.6,
-    recipeFull: -33.6,
-  },
-  "story-burst": {
-    phone: -25.9,
-    full: -18.5,
-    recipePhone: -36.8,
-    recipeFull: -25.1,
-  },
-  "story-patter": {
-    phone: -23.4,
-    full: -23.1,
-    recipePhone: -45.7,
-    recipeFull: -45.4,
-  },
-  "story-pop": {
-    phone: -43.1,
-    full: -43.1,
-    recipePhone: -51.1,
-    recipeFull: -51.0,
-  },
-  "story-turn": {
-    phone: -40.7,
-    full: -39.7,
-    recipePhone: -51.0,
-    recipeFull: -50.6,
-  },
-  "star-1": {
-    phone: -30.0,
-    full: -27.5,
-    recipePhone: -33.7,
-    recipeFull: -33.6,
-  },
-  "star-2": {
-    phone: -30.9,
-    full: -27.9,
-    recipePhone: -33.7,
-    recipeFull: -33.7,
-  },
-  "star-3": {
-    phone: -33.1,
-    full: -30.4,
-    recipePhone: -33.7,
-    recipeFull: -33.7,
-  },
-  "star-fly": {
-    phone: -23.5,
-    full: -18.7,
-    recipePhone: -45.1,
-    recipeFull: -44.9,
-  },
-  "stars-all": {
-    phone: -25.8,
-    full: -22.4,
-    recipePhone: -23.9,
-    recipeFull: -23.9,
-  },
+type Level = {
+  phone: number;
+  full: number;
+  recipePhone: number;
+  recipeFull: number;
 };
+const LEVEL_FILES = readdirSync(`${DIR}/files`).filter((f) =>
+  f.endsWith(".levels.json"),
+);
+const MEASURED = Object.assign(
+  {},
+  ...LEVEL_FILES.map((f) =>
+    JSON.parse(readFileSync(`${DIR}/files/${f}`, "utf8")),
+  ),
+) as Record<SoundId, Level>;
 const db = (gain: number) => 20 * Math.log10(gain);
 /** A recording's level in the game, through a phone's range. */
 const phone = (id: SoundId) => MEASURED[id].phone + db(SOUND_FILES[id].gain);
@@ -116,16 +52,29 @@ const phone = (id: SoundId) => MEASURED[id].phone + db(SOUND_FILES[id].gain);
 describe("the story's recorded sounds", () => {
   it("names a recording for every cue the story plays", () => {
     const comicCues = new Set(
-      CHAPTER_1_OPENING.pages.flatMap((p) =>
-        p.panels.flatMap((panel) => panelCues(panel).map(([, cue]) => cue)),
-      ),
+      COMICS.flatMap((c) => c.pages)
+        .flatMap((p) => p.panels)
+        .flatMap((panel) => panelCues(panel).map(([, cue]) => cue)),
     );
     for (const cue of comicCues)
-      expect(COMIC_RECORDINGS[cue], `comic cue ${cue}`).toBeDefined();
+      expect(
+        SOUND_FILES[COMIC_CUES[cue].recording],
+        `comic cue ${cue}`,
+      ).toBeDefined();
     for (const cue of STAR_CUES)
       expect(CUE_SOUNDS[cue as keyof typeof CUE_SOUNDS], cue).toBeDefined();
     // The sour note is heard with its lettering, in panel 1.
     expect(comicCues).toContain("sour");
+  });
+
+  it("no two sets use one name, for a recording or a cue", () => {
+    const ids = SOUND_SETS.flatMap((set) => Object.keys(set));
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids.sort()).toEqual(Object.keys(SOUND_FILES).sort());
+    expect(Object.keys(MEASURED).sort()).toEqual(ids);
+    const cues = CUE_FILES.flatMap((file) => Object.keys(file));
+    expect(new Set(cues).size).toBe(cues.length);
+    expect(cues.sort()).toEqual(Object.keys(COMIC_CUES).sort());
   });
 
   it("ships each as a short AAC file, CC0 and credited", () => {
@@ -162,7 +111,7 @@ describe("the story's recorded sounds", () => {
     expect(phone("story-sour")).toBeLessThanOrEqual(phone("story-burst") - 6);
   });
 
-  it("fetches and decodes each once, all at the load, none later", async () => {
+  it("fetches and decodes each once, and only those asked for", async () => {
     const fetched: string[] = [];
     const lib = new SoundLibrary(async (url) => {
       fetched.push(url);
@@ -174,18 +123,68 @@ describe("the story's recorded sounds", () => {
     } as unknown as BaseAudioContext;
     const ids = Object.keys(SOUND_FILES) as SoundId[];
     expect(ids.some((id) => lib.ready(id))).toBe(false);
-    await lib.load(ctx);
+    await lib.load(ctx, ["star-1"]);
+    expect(lib.decoded()).toEqual(["star-1"]);
+    expect(lib.settled(["star-1"])).toBe(true);
+    expect(lib.settled(["star-1", "star-2"])).toBe(false);
+    await lib.load(ctx, ids);
     expect(lib.decoded().sort()).toEqual([...ids].sort());
     expect(fetched.sort()).toEqual(ids.map((id) => SOUND_FILES[id].url).sort());
-    await lib.load(ctx);
+    await lib.load(ctx, ids);
     expect(fetched).toHaveLength(ids.length);
     // A file that can't be had: the others still decode, its recipe plays.
+    let offline = true;
     const bad = new SoundLibrary(async (url) => {
-      if (url === SOUND_FILES["story-hum"].url) throw new Error("offline");
+      if (offline && url === SOUND_FILES["story-hum"].url)
+        throw new Error("offline");
       return new ArrayBuffer(8);
     });
-    await bad.load(ctx);
+    await bad.load(ctx, ids);
     expect(bad.ready("story-hum")).toBeUndefined();
     expect(bad.decoded()).toHaveLength(ids.length - 1);
+    // Nothing waits for it, and the next screen that asks tries it again.
+    expect(bad.settled(ids)).toBe(true);
+    offline = false;
+    await bad.load(ctx, ["story-hum"]);
+    expect(bad.ready("story-hum")).toBeDefined();
+  });
+
+  // The iPhone app has no story files while story mode is off
+  // (build-tools/story-cut.ts): each address is empty there.
+  it("never asks for a sound its build left out, nor waits for it", async () => {
+    const hum = SOUND_FILES["story-hum"] as { url: string };
+    const { url } = hum;
+    hum.url = "";
+    try {
+      const fetcher = vi.fn(async () => new ArrayBuffer(8));
+      const lib = new SoundLibrary(fetcher);
+      await lib.load({} as BaseAudioContext, ["story-hum"]);
+      expect(fetcher).not.toHaveBeenCalled();
+      expect(lib.settled(["story-hum"])).toBe(true);
+      expect(lib.ready("story-hum")).toBeUndefined();
+    } finally {
+      hum.url = url;
+    }
+  });
+
+  it("decodes one at a time, songs in the same line", async () => {
+    const line = new DecodeLine();
+    let atOnce = 0,
+      most = 0;
+    const ctx = {
+      decodeAudioData: (_: ArrayBuffer, ok: (b: unknown) => void) => {
+        most = Math.max(most, ++atOnce);
+        setTimeout(() => {
+          atOnce--;
+          ok({});
+        }, 1);
+      },
+    } as unknown as BaseAudioContext;
+    const bytes = async () => new ArrayBuffer(8);
+    await Promise.all([
+      new SoundLibrary(bytes, line).load(ctx, ["star-1", "star-2", "star-3"]),
+      new MusicLibrary(bytes, line).load(ctx, "lobby"),
+    ]);
+    expect(most).toBe(1);
   });
 });

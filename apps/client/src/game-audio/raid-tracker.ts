@@ -1,9 +1,6 @@
 import type { Snapshot } from "@arena/shared";
-import type {
-  RaidAttack,
-  RaidState,
-} from "../../../../packages/shared/src/raid";
-import type { BossMoment, BossProp } from "./boss-kit";
+import type { RaidState } from "../../../../packages/shared/src/raid";
+import type { BossAttack, BossMoment, BossProp } from "./boss-kit";
 import { propCues } from "./raid-props";
 
 /**
@@ -18,10 +15,12 @@ interface Place {
   y: number;
 }
 export type RaidCue =
+  /** A warning longer than its sound begins: it lies on somebody till then. */
+  | ({ what: "begins"; attack: BossAttack } & Place)
   /** Get ready: the blow lands in `left` seconds. */
   | ({
       what: "warning";
-      attack: RaidAttack;
+      attack: BossAttack;
       key: string;
       left: number;
       /** The raiders this attack is meant for, if it names any. */
@@ -30,10 +29,10 @@ export type RaidCue =
   /** That warning was called off (the boss is staggered, or changes its mind). */
   | { what: "calledOff"; key: string }
   /** It lands; `nth` in a chain of them. */
-  | ({ what: "hit"; attack: RaidAttack; key: string; nth: number } & Place)
+  | ({ what: "hit"; attack: BossAttack; key: string; nth: number } & Place)
   /** The boss is running with this attack; and it stands still again. */
-  | ({ what: "run"; attack: RaidAttack } & Place)
-  | { what: "stopped"; attack: RaidAttack }
+  | ({ what: "run"; attack: BossAttack } & Place)
+  | { what: "stopped"; attack: BossAttack }
   | ({ what: "moment"; moment: BossMoment } & Place)
   /** Something it left behind comes, goes or takes a step; `who`: only theirs. */
   | ({ what: "prop"; prop: BossProp; nth: number; who?: string } & Place)
@@ -44,8 +43,11 @@ export type RaidCue =
   | ({ what: "reviving"; who: string; nth: number } & Place)
   | ({ what: "revived"; who: string } & Place);
 
-/** Warnings of one attack that land this close together are one (s). */
-const TOGETHER = 0.6;
+/**
+ * Warnings of one attack that land this close together are one (s): a Twin
+ * Slam's two rings are 0.6 apart.
+ */
+const TOGETHER = 0.65;
 /** A chain's next blow comes within this of the last (s). */
 const CHAIN = 1.4;
 /** Two snapshots: a warning gone this close to its blow has landed (s). */
@@ -57,7 +59,7 @@ const RUN_STARTS = 0.3;
 const QUARTERS = 4;
 
 interface Warned extends Place {
-  attack: RaidAttack;
+  attack: BossAttack;
   key: string;
   at: number;
   /** Its sound has started (or another's, for them both). */
@@ -67,15 +69,15 @@ interface Warned extends Place {
 export class RaidTracker {
   private last?: { snapshot: Snapshot; raid: RaidState };
   private warned = new Map<number, Warned>();
-  private lastHit = new Map<RaidAttack, { at: number; nth: number }>();
+  private lastHit = new Map<BossAttack, { at: number; nth: number }>();
   /** The attack whose warning just ended, and whether the boss runs with it. */
-  private run?: { attack: RaidAttack; since: number; on: boolean };
+  private run?: { attack: BossAttack; since: number; on: boolean };
 
   /**
    * `reach`: how long before its blow an attack's sound can start (s); a
    * longer warning waits for that.
    */
-  constructor(private reach: (attack: RaidAttack) => number) {}
+  constructor(private reach: (attack: BossAttack) => number) {}
 
   reset() {
     this.last = undefined;
@@ -135,22 +137,26 @@ export class RaidTracker {
         // Another blow that lands while it runs is not the run.
         if (!this.run?.on)
           this.run = { attack: w.attack, since: now, on: false };
-      } else if (w.sounded && !this.twin(w))
+      } else if (w.sounded && !this.alike(w, true))
         cues.push({ what: "calledOff", key: w.key });
     }
     if (next.phase !== "playing") return cues;
     for (const w of raid.warnings) {
-      const { id, kind: attack, x, y, at } = w;
+      const { id, x, y, at } = w;
+      const attack = attackOf(w);
       // It may move (it follows its raider) or land later than it said.
       let warned = this.warned.get(id);
       if (!warned) {
         warned = { attack, key: `${id}`, at, x, y, sounded: false };
+        const other = this.alike(warned);
         this.warned.set(id, warned);
+        if (at - now > this.reach(attack) && !other)
+          cues.push({ what: "begins", attack, x, y });
       }
       Object.assign(warned, { x, y, at });
       const left = at - now;
       if (warned.sounded || left <= 0 || left > this.reach(attack)) continue;
-      const twin = this.twin(warned);
+      const twin = this.alike(warned, true);
       warned.sounded = true;
       if (twin) warned.key = twin.key;
       else {
@@ -161,19 +167,19 @@ export class RaidTracker {
     }
     return cues;
   }
-  /** Another warning of the same blow that already sounds for both. */
-  private twin(w: Warned) {
+  /** Another warning of the same blow (one that sounds already, if asked). */
+  private alike(w: Warned, sounded = false) {
     for (const other of this.warned.values())
       if (
         other !== w &&
-        other.sounded &&
+        (other.sounded || !sounded) &&
         other.attack === w.attack &&
         Math.abs(other.at - w.at) < TOGETHER
       )
         return other;
     return undefined;
   }
-  private nth(attack: RaidAttack, now: number) {
+  private nth(attack: BossAttack, now: number) {
     const before = this.lastHit.get(attack);
     // Rocks that land in the same moment are one blow.
     const same = before && now - before.at < ON_TIME;
@@ -204,10 +210,13 @@ export class RaidTracker {
   }
 }
 
+/** A twin that was not discharged bursts under its charge's own name. */
+const attackOf = (w: RaidState["warnings"][number]): BossAttack =>
+  w.overload ? "overload" : w.kind;
 /** Everyone the standing warnings of this attack are meant for. */
-const targetsOf = (raid: RaidState, attack: RaidAttack) =>
+const targetsOf = (raid: RaidState, attack: BossAttack) =>
   raid.warnings.flatMap((w) =>
-    w.kind === attack && w.targetId ? [w.targetId] : [],
+    attackOf(w) === attack && w.targetId ? [w.targetId] : [],
   );
 /** Until when the boss can be hurt for more. */
 const openUntil = (raid: RaidState) =>

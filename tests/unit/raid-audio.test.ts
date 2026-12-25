@@ -91,14 +91,96 @@ it("sounds every other ember of a rain", async () => {
 });
 it("every boss warns of every attack in its raid, and has its end", () => {
   // Read off the raid's own lists, so a new attack without a sound fails.
-  // Two strike nobody: a mark, its own plus or minus, and a dream's start.
-  const props = ["polarity", "dream-sequence"];
+  // Three strike nobody: a mark, its own plus or minus, and a dream's start.
+  const props = ["polarity", "dream-sequence", "twin-dream"];
   for (const id of Object.keys(RAID_BOSSES) as RaidBossId[]) {
     const { attacks, moments } = BOSS_SOUNDS[id];
     expect(moments.chapter && moments.beaten, id).toBeDefined();
-    const kinds = [1, 2, 3].flatMap((phase) => raidPattern(phase, 3, 4, id));
+    const kinds = [1, 2, 3].flatMap((phase) => [
+      ...raidPattern(phase, 3, 4, id),
+      ...raidPattern(phase, 3, 4, id, "ascendant"),
+    ]);
     for (const kind of new Set(kinds))
       if (!props.includes(kind))
         expect(attacks[kind]?.warning, `${id} ${kind}`).toBeDefined();
   }
+});
+it("says at once that a long mark lies on a raider, then counts its end", async () => {
+  // Bound Wicks lie on two raiders for longer than their fuse's sound.
+  const sky = { raid: { boss: "emberwing", variant: "ascendant" } };
+  const wicks = {
+    ...sky,
+    warnings: ["p2", "p3"].map((targetId, id) => ({
+      id,
+      kind: "bound-wicks",
+      at: 10,
+      targetId,
+    })),
+  };
+  const calls = await heard(
+    raid(0, sky),
+    ...[1, 2, 5, 7.5, 9].map((time) => raid(time, wicks)),
+    raid(10, sky),
+  );
+  expect(keys(calls)).toEqual([
+    "boss:bound-wicks:begins",
+    "boss:bound-wicks:warning",
+    // Both bursts in the same moment: one plays (SkillAudio's gap).
+    "boss:bound-wicks:hit",
+    "boss:bound-wicks:hit",
+  ]);
+});
+it("chimes once for each step a raider turns Prismell's mirror", async () => {
+  // Quick taps: a mirror steps every 0.1 s, with snapshots between the steps.
+  const mirrorAt = (time: number, steps: number) =>
+    raid(time, {
+      raid: {
+        boss: "prismatail",
+        mirrors: [{ x: 400, y: 300, angle: (steps * Math.PI) / 4 }],
+      },
+    });
+  const calls = await heard(
+    mirrorAt(1, 0),
+    mirrorAt(1.1, 1),
+    mirrorAt(1.15, 1),
+    mirrorAt(1.2, 2),
+    mirrorAt(1.3, 3),
+    mirrorAt(1.35, 3),
+  );
+  expect(keys(calls)).toEqual(Array(3).fill("boss:turn"));
+  // Closer together than this, they would count as one moment.
+  for (const call of calls) expect(call.gap).toBeLessThan(0.1);
+});
+it("says which charge is yours, when it flips, and that both twins are safe", async () => {
+  const twins = (time: number, stormMirror?: object, warnings: object[] = []) =>
+    raid(time, {
+      raid: { boss: "storm-twins", variant: "ascendant", stormMirror },
+      warnings,
+    });
+  const mirror = {
+    startedAt: 1,
+    until: 9,
+    flipAt: 5,
+    signs: [
+      { playerId: "me", sign: 1 },
+      { playerId: "p2", sign: -1 },
+    ],
+    twins: [],
+  };
+  const charge = [
+    twins(0),
+    twins(1, mirror),
+    twins(4, mirror),
+    twins(5, mirror),
+  ];
+  const mine = ["boss:plus", "boss:minus"];
+  expect(keys(await heard(...charge, twins(6)))).toEqual([
+    ...mine,
+    "boss:discharged",
+  ]);
+  // A twin left charged bursts instead, under the charge's own name.
+  const burst = { id: 9, kind: "mirror-charge", overload: true, at: 7 };
+  expect(
+    keys(await heard(...charge, twins(6, undefined, [burst]), twins(7))),
+  ).toEqual([...mine, "boss:overload:warning", "boss:overload:hit"]);
 });

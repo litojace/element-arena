@@ -10,8 +10,9 @@ import { TIDELOTL_SOUNDS } from "./tidelotl";
 
 /**
  * Every raid boss's recorded sounds, by its id (the old names:
- * packages/shared/src/raid-roster.ts). Until its sheet is there, and for an
- * Ascendant boss, the synthesized cues play (audio.ts playRaid).
+ * packages/shared/src/raid-roster.ts). An Ascendant boss is the same boss
+ * with attacks of its own. Until its sheet is there, the synthesized cues play
+ * (audio.ts playRaid).
  */
 export const BOSS_SOUNDS: Record<RaidBossId, BossSounds> = {
   grumblecrag: CRAGMUFF_SOUNDS,

@@ -9,7 +9,9 @@
   "color": "#ffd65b",
   "health": 135,
   "speed": 270,
-  "reach": 680,
+  "dps": 22,
+  "rangeId": "long",
+  "range": "遠距離",
   "basic": {
    "name": "スパークダート",
    "icon": "spark-dart",
@@ -74,7 +76,7 @@
    },
    {
     "id": "voltkit-sky-pirates",
-    "name": "嵐の私掠船長",
+    "name": "嵐の海賊船長",
     "rarity": "legendary"
    }
   ],
@@ -90,7 +92,9 @@
   "color": "#f2c94c",
   "health": 150,
   "speed": 250,
-  "reach": 140,
+  "dps": 33,
+  "rangeId": "close",
+  "range": "近距離",
   "basic": {
    "name": "コイルスワイプ",
    "icon": "coil-swipe",
@@ -169,7 +173,9 @@
   "color": "#ff7a4f",
   "health": 150,
   "speed": 240,
-  "reach": 170,
+  "dps": 28,
+  "rangeId": "close",
+  "range": "近距離",
   "basic": {
    "name": "火の粉スナップ",
    "icon": "cinder-snap",
@@ -249,7 +255,9 @@
   "color": "#ff8a3d",
   "health": 158,
   "speed": 235,
-  "reach": 760,
+  "dps": 23,
+  "rangeId": "long",
+  "range": "遠距離",
   "basic": {
    "name": "火の粉ロブ",
    "icon": "ember-lob",
@@ -330,7 +338,9 @@
   "color": "#4fd6e6",
   "health": 136,
   "speed": 285,
-  "reach": 640,
+  "dps": 21,
+  "rangeId": "long",
+  "range": "遠距離",
   "basic": {
    "name": "タイドニードル",
    "icon": "tide-needle",
@@ -404,12 +414,14 @@
   "name": "Glacelle",
   "element": "水",
   "elementId": "water",
-  "role": "氷のコントローラー",
+  "role": "氷の足止め役",
   "description": "氷の棚からやってきた、ふわふわ浮かぶクリオネ。スローにしてからカチコチに凍らせる。本物の凍結を使える唯一のキャラ。",
   "color": "#9fe8ff",
   "health": 158,
   "speed": 255,
-  "reach": 660,
+  "dps": 25,
+  "rangeId": "long",
+  "range": "遠距離",
   "basic": {
    "name": "霜のかけら",
    "icon": "rime-shard",
@@ -474,7 +486,7 @@
    },
    {
     "id": "glacelle-sky-pirates",
-    "name": "霜の私掠船",
+    "name": "霜の海賊",
     "rarity": "legendary"
    }
   ],
@@ -490,7 +502,9 @@
   "color": "#7f9cff",
   "health": 170,
   "speed": 235,
-  "reach": 130,
+  "dps": 35,
+  "rangeId": "close",
+  "range": "近距離",
   "basic": {
    "name": "プリズムジャブ",
    "icon": "prism-jab",
@@ -569,7 +583,9 @@
   "color": "#6f8dff",
   "health": 141,
   "speed": 260,
-  "reach": 760,
+  "dps": 22,
+  "rangeId": "long",
+  "range": "遠距離",
   "basic": {
    "name": "オーラの羽根",
    "icon": "aura-quill",
@@ -643,11 +659,13 @@
   "element": "光",
   "elementId": "light",
   "role": "オールラウンダー",
-  "description": "光る粉をまく、もふもふの蛾。どの距離でもバランスよし。着火で押し合いをスピード勝負に変える。",
+  "description": "光る粉をまく、もふもふの蛾。どの距離でもバランスよし。着火すれば、どんな戦いもスピード勝負に。",
   "color": "#86f0c0",
   "health": 141,
   "speed": 265,
-  "reach": 700,
+  "dps": 19,
+  "rangeId": "long",
+  "range": "遠距離",
   "basic": {
    "name": "きらめき",
    "icon": "glint",
@@ -700,7 +718,7 @@
    },
    {
     "id": "lumoth-goldmend",
-    "name": "ルーメン聖遺物",
+    "name": "光の聖遺物",
     "rarity": "mythical"
    },
    {
@@ -726,7 +744,9 @@
   "color": "#ffc26b",
   "health": 203,
   "speed": 240,
-  "reach": 620,
+  "dps": 21,
+  "rangeId": "long",
+  "range": "遠距離",
   "basic": {
    "name": "陽だまりの種",
    "icon": "sunseed",
@@ -804,7 +824,9 @@
   "color": "#ff79d2",
   "health": 138,
   "speed": 255,
-  "reach": 700,
+  "dps": 21,
+  "rangeId": "long",
+  "range": "遠距離",
   "basic": {
    "name": "マインドダート",
    "icon": "mind-dart",
@@ -884,7 +906,9 @@
   "color": "#d78bff",
   "health": 132,
   "speed": 262,
-  "reach": 145,
+  "dps": 34,
+  "rangeId": "close",
+  "range": "近距離",
   "basic": {
    "name": "杵でポカッ",
    "icon": "mallet-bop",
@@ -963,7 +987,9 @@
   "color": "#c79a5b",
   "health": 186,
   "speed": 222,
-  "reach": 150,
+  "dps": 25,
+  "rangeId": "close",
+  "range": "近距離",
   "basic": {
    "name": "岩石なぎ払い",
    "icon": "boulder-swipe",
@@ -1043,7 +1069,9 @@
   "color": "#b08a62",
   "health": 173,
   "speed": 232,
-  "reach": 140,
+  "dps": 30,
+  "rangeId": "close",
+  "range": "近距離",
   "basic": {
    "name": "おしりアタック",
    "icon": "rump-bump",
@@ -1123,7 +1151,9 @@
   "color": "#9c6bff",
   "health": 148,
   "speed": 260,
-  "reach": 700,
+  "dps": 26,
+  "rangeId": "long",
+  "range": "遠距離",
   "basic": {
    "name": "ランタンの灯",
    "icon": "lantern-wisp",
@@ -1145,7 +1175,7 @@
    {
     "name": "鬼火",
     "icon": "ghostfire",
-    "description": "3つの鬼火が相手を焼いて照らし出す（照らし）。",
+    "description": "3つの鬼火が相手を焼いて照らし出す（照らされ中）。",
     "kind": "barrage",
     "damage": 6,
     "cooldown": 12,
@@ -1202,7 +1232,9 @@
   "color": "#7b5cff",
   "health": 132,
   "speed": 278,
-  "reach": 150,
+  "dps": 36,
+  "rangeId": "close",
+  "range": "近距離",
   "basic": {
    "name": "触手ムチ",
    "icon": "tentacle-lash",
@@ -1281,7 +1313,9 @@
   "color": "#7fcf6a",
   "health": 137,
   "speed": 245,
-  "reach": 150,
+  "dps": 33,
+  "rangeId": "close",
+  "range": "近距離",
   "passive": "葉っぱのよろい",
   "basic": {
    "name": "うろこスワイプ",
@@ -1361,7 +1395,9 @@
   "color": "#9bd36a",
   "health": 146,
   "speed": 240,
-  "reach": 640,
+  "dps": 30,
+  "rangeId": "long",
+  "range": "遠距離",
   "passive": "コケの庭",
   "basic": {
    "name": "タネ飛ばし",

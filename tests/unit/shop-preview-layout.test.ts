@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   PREVIEW_FX_TOP,
   SHOP_PREVIEW,
+  previewCanvas,
+  previewTextureScale,
   previewViewBox,
   shopPreviewCamera,
   shopPreviewZoom,
@@ -78,6 +80,18 @@ describe("the Shop's preview camera", () => {
     );
   });
 
+  it("fits a scene taller than the usual finale (Skyfall's drapes)", () => {
+    const { h, feet } = DRAWN_ENTRANCES["borealis-entrance"].reach,
+      sceneTop = h * feet;
+    expect(sceneTop).toBeGreaterThan(PREVIEW_FX_TOP);
+    for (const height of [240, 320, 363, 600]) {
+      const cam = shopPreviewCamera("entrance", height, 0, Infinity, sceneTop),
+        at = (worldY: number) => height / 2 + (worldY - cam.centerY) * cam.zoom;
+      expect(at(y - sceneTop * scale), `${height}`).toBeGreaterThanOrEqual(0);
+      expect(at(y + WORLD_ART.fighterFeet * scale)).toBeLessThanOrEqual(height);
+    }
+  });
+
   it("fits a drawn entrance's width on a phone's narrow stage (Rainbow's arch)", () => {
     // 667×375 (measured 4 Dec 2026): 314 px of canvas in a 210 px stage,
     // the fighter at the stage's middle.
@@ -112,5 +126,43 @@ describe("the Shop's preview camera", () => {
     expect(shopPreviewCamera("entrance", height, top, 5)).toEqual(
       shopPreviewCamera("entrance", height, top),
     );
+  });
+});
+
+describe("a stage's canvas and the parts on it, at the screen's pixels", () => {
+  /** The Lobby's framing, with room for a tapped fighter's moves. */
+  const lobby = { width: 650, height: 825 };
+  it("holds exactly the pixels of the box it shows in", () => {
+    // An iPad Pro 13", an iPhone 17 Pro Max and an iPhone SE.
+    for (const [box, density] of [
+      [{ width: 910, height: 1144 }, 2],
+      [{ width: 427, height: 537 }, 3],
+      [{ width: 322, height: 404 }, 2],
+    ] as const) {
+      const c = previewCanvas(lobby, box, density);
+      expect([c.width, c.height]).toEqual([
+        box.width * density,
+        box.height * density,
+      ]);
+      // The whole framing fits in it.
+      expect(lobby.width * c.resolution).toBeLessThanOrEqual(c.width);
+      expect(lobby.height * c.resolution).toBeLessThanOrEqual(c.height + 1e-6);
+    }
+  });
+  it("keeps the framing's shape in a box of another, and stays in its budget", () => {
+    const square = previewCanvas(lobby, { width: 600, height: 600 }, 1);
+    expect(square).toMatchObject({ height: 600, width: 473 });
+    // A 4K desktop's stage: fewer pixels, the same shape.
+    const big = previewCanvas(lobby, { width: 1820, height: 2310 }, 2);
+    expect(big.width * big.height).toBeLessThanOrEqual(4_510_000);
+    expect(big.width / big.height).toBeCloseTo(1820 / 2310, 3);
+  });
+  it("asks for parts at least as fine as they are drawn", () => {
+    for (const rig of [2.3, 3.9, 6.4, 7.8, 11.1]) {
+      expect(previewTextureScale(rig)).toBeGreaterThanOrEqual(rig / 2);
+      expect(previewTextureScale(rig) - rig / 2).toBeLessThan(0.25);
+    }
+    // The Shop's 1.05 isn't worth more memory.
+    expect(previewTextureScale(2.1)).toBe(1);
   });
 });

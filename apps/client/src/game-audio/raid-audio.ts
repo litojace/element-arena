@@ -1,10 +1,8 @@
 import type { Snapshot } from "@arena/shared";
-import type {
-  RaidAttack,
-  RaidBossId,
-} from "../../../../packages/shared/src/raid";
+import type { RaidBossId } from "../../../../packages/shared/src/raid";
 import { heardAt } from "../battle-sounds";
 import type { ClipVoice } from "../skill-audio/skill-audio";
+import type { BossAttack } from "./boss-kit";
 import { BOSS_SOUNDS } from "./bosses";
 import type { FightSoundId } from "./fight-sounds";
 import { longestWarning, type GameAudio, type PlayHow } from "./game-audio";
@@ -33,7 +31,7 @@ export class RaidAudio {
   /** A Spire captain fights with that boss's attack: an Echo, not the boss. */
   private captain = false;
   private warnings = new Map<string, ClipVoice>();
-  private run?: { attack: RaidAttack; voice: ClipVoice };
+  private run?: { attack: BossAttack; voice: ClipVoice };
 
   constructor(
     private game: GameAudio,
@@ -48,11 +46,7 @@ export class RaidAudio {
   observe(next: Snapshot, me: string | null | undefined) {
     const raid = next.raid;
     this.captain = raid?.spire?.kind === "elite";
-    // An Ascendant boss has attacks of its own: not recorded yet.
-    this.boss =
-      raid && !raid.variant && this.game.hasBoss(raid.boss)
-        ? raid.boss
-        : undefined;
+    this.boss = raid && this.game.hasBoss(raid.boss) ? raid.boss : undefined;
     const cues = this.tracker.observe(next);
     if (!cues.length) return;
     const ear = next.players.find((p) => p.id === me);
@@ -110,7 +104,7 @@ export class RaidAudio {
   private hearBoss(
     cue: Extract<
       RaidCue,
-      { what: "warning" | "hit" | "run" | "moment" | "prop" }
+      { what: "begins" | "warning" | "hit" | "run" | "moment" | "prop" }
     >,
     me: string | null | undefined,
     ear?: { x: number; y: number },
@@ -145,6 +139,8 @@ export class RaidAudio {
     }
     const attack = sounds.attacks[cue.attack];
     const name = `${cue.attack}:${cue.what}`;
+    if (cue.what === "begins")
+      return void play(name, attack?.begins, { priority: 3 });
     if (cue.what === "warning") {
       if (attack?.own && !(me && cue.targets.includes(me))) return;
       const voice = play(name, attack?.warning, { fit: cue.left, priority: 3 });

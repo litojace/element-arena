@@ -7,15 +7,19 @@
 export const GAME_LEVEL = {
   /** A boss's warning. */
   warning: -14,
+  /** A court's hazard about to go off under you; less from beside it. */
+  hazard: -18,
   /** A hit on you, a big one (battle-sounds.ts `weight`). */
   taken: -14.5,
   /** You are down. */
   fallen: -14.5,
   /** Something of the fight's: a boss's blow, a knockout, "Fight!". */
   moment: -16,
-  /** A hit you land, a small one and a big one. */
+  /** A hit you land, a small one and a big one: over the thump under each. */
   dealt: -20.5,
   dealtHeavy: -18,
+  /** A knockout between others. */
+  othersKo: -18,
   /** Your own moves. */
   move: -23.5,
   step: -27,

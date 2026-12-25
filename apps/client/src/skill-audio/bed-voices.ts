@@ -14,6 +14,8 @@ export interface BedWanted {
   to: number;
   gain: number;
   pan: number;
+  /** Where it plays into (its lane of the mix). */
+  out: AudioNode;
   /** Seconds until its skill ends. */
   left: number;
   rise: number;
@@ -59,13 +61,13 @@ export class BedVoices {
     return [...this.beds.keys()];
   }
   /** Hold exactly these: start the new ones, end those no longer here. */
-  sync(ctx: AudioContext, out: AudioNode, wanted: readonly BedWanted[]) {
+  sync(ctx: AudioContext, wanted: readonly BedWanted[]) {
     const keys = new Set(wanted.map((bed) => bed.key));
     for (const key of this.beds.keys()) if (!keys.has(key)) this.cut(ctx, key);
     for (const bed of wanted) {
       const held = this.beds.get(bed.key);
       if (held) this.follow(ctx, held, bed);
-      else this.start(ctx, out, bed);
+      else this.start(ctx, bed);
     }
   }
   /** A sound of the skill `key` starts: every other skill's bed dips. */
@@ -84,7 +86,7 @@ export class BedVoices {
     this.beds.clear();
   }
 
-  private start(ctx: AudioContext, out: AudioNode, wanted: BedWanted) {
+  private start(ctx: AudioContext, wanted: BedWanted) {
     const t = ctx.currentTime;
     const source = ctx.createBufferSource(),
       level = ctx.createGain(),
@@ -99,8 +101,8 @@ export class BedVoices {
     source.connect(gate).connect(room).connect(level);
     if (pan) {
       pan.pan.value = wanted.pan;
-      level.connect(pan).connect(out);
-    } else level.connect(out);
+      level.connect(pan).connect(wanted.out);
+    } else level.connect(wanted.out);
     const bed: Bed = {
       source,
       level,
