@@ -84,8 +84,9 @@ export function panelHead(
   kicker = "",
   tools = "",
   close = true,
+  closeLabel = t("lobby.ui.back"),
 ) {
-  return `<header class="ui-panel-head"><div class="ui-heading">${kicker ? `<span class="ui-kicker">${esc(kicker)}</span>` : ""}<h2 class="ui-title">${esc(title)}</h2></div>${tools}${close ? iconButton("cancel", t("lobby.ui.back"), { class: "ui-close", "data-ui-close": true }) : ""}</header>`;
+  return `<header class="ui-panel-head"><div class="ui-heading">${kicker ? `<span class="ui-kicker">${esc(kicker)}</span>` : ""}<h2 class="ui-title">${esc(title)}</h2></div>${tools}${close ? iconButton("cancel", closeLabel, { class: "ui-close", "data-ui-close": true }) : ""}</header>`;
 }
 export function panel(o: PanelOptions) {
   return `<section class="ui-panel${o.kind === "sheet" ? " ui-sheet" : ""}" role="dialog" aria-label="${esc(o.title)}"${attrs(o.attrs)}>${panelHead(o.title, o.kicker, o.tools)}${o.tabs ?? ""}<div class="ui-panel-body">${o.body}</div>${o.foot ?? ""}</section>`;

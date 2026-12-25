@@ -161,7 +161,7 @@ for (const s of SCREENS)
         expect(errors).toEqual([]);
       });
 
-      test("a result sheet's Back to menu is red", async ({ page }, info) => {
+      test("the results' way out is red", async ({ page }, info) => {
         const errors = await openHub(page);
         await page.evaluate(() => (window as any).__room("practice"));
         await openPlayPanel(page);
@@ -179,9 +179,9 @@ for (const s of SCREENS)
           });
           w.__push();
         });
-        // At rest: the sheet's own rule for it (sheets.css, D10) once
-        // outweighed the recipe, which only won while it was pressed, so
-        // the pointer moves off it first.
+        // At rest: a screen's own rule for it once outweighed the recipe,
+        // which only won while it was pressed, so the pointer moves off it
+        // first.
         await page.mouse.move(1, 1);
         await page.evaluate(() =>
           (document.activeElement as HTMLElement)?.blur(),
@@ -219,8 +219,8 @@ test("every other leave control is red too", async ({ page }) => {
     host.style.cssText =
       "position:fixed;inset:0;z-index:99999;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;padding:8px;background:#222";
     host.innerHTML =
-      // A raid's / the Spire's result sheet: Exit (raid-ui.ts, spire-ui.ts).
-      `<div id="arena-overlay" class="is-sheet" style="position:static"><div class="ui-actions"><button type="button" class="ui-btn is-danger" id="raid-exit">${icon}<span>Exit</span></button><button class="secondary btn-secondary leave-button" id="watch-stop">${icon}<span>Stop watching</span></button></div></div>` +
+      // The results' way out, of every kind (results/screen/words-markup.ts).
+      `<div class="rx" style="position:static"><footer class="rx-foot">${["raid-exit", "watch-stop", "story-leave"].map((id) => `<button type="button" class="ui-btn is-leave" id="${id}"><span>Leave</span></button>`).join("")}</footer></div>` +
       // The room's watch panel (room-view.ts).
       `<section class="ui-panel room-watch"><footer class="ui-panel-foot"><div class="ui-actions"><button type="button" class="ui-btn is-danger" id="stop-watching">${icon}<span>Stop watching</span></button></div></footer></section>` +
       // Fighters opened from a room (roster-view.ts).
@@ -230,14 +230,12 @@ test("every other leave control is red too", async ({ page }) => {
       // The title screen's Log out (accounts.ts), and the class for new ones.
       `<button class="quiet" id="account-logout" aria-label="Log out" style="display:inline-flex">${icon}<span>Log out</span></button>` +
       `<button type="button" class="ui-btn is-leave" id="new-leave">${icon}<span>Leave</span></button>`;
-    // The page's own overlay keeps its id; the fixture's sheet stands in.
-    const real = document.getElementById("arena-overlay");
-    if (real) real.id = "arena-overlay-real";
     document.body.append(host);
   });
   for (const selector of [
     "#raid-exit",
     "#watch-stop",
+    "#story-leave",
     "#stop-watching",
     "[data-roster-leave]",
     ".pz-fish-exit",

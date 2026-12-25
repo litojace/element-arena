@@ -1,6 +1,12 @@
 import { storyScreensAllowed } from "../story/story-flag";
 import type { Snapshot } from "../../../../packages/shared/src/index";
-import { connected, myId, reducedMotion, state } from "../app/app-state";
+import {
+  connected,
+  myId,
+  onStateChange,
+  reducedMotion,
+  state,
+} from "../app/app-state";
 import { ArenaWait } from "../arena-wait";
 import { matchMusic, matchSounds } from "../battle-music";
 import {
@@ -28,6 +34,12 @@ import { graphicsSetting } from "../graphics-quality";
 import { nativeDeviceInfo, nativePlatform } from "../native";
 import { kit, loadPhaser, phaser } from "../phaser-runtime";
 import { memoryShortInBattle, rendererDensity } from "../render-budget";
+import {
+  prepareStage,
+  stageCovers,
+  stageMark,
+  stageReady,
+} from "../results/screen/stage-keeper";
 import type Phaser from "phaser";
 import { lastPing } from "../app/app-state";
 import type { BattleRendererDeps as Deps } from "../main";
@@ -213,6 +225,7 @@ export function arenaLoading(s: Snapshot) {
         audio.soundsPrepared(matchSounds(s)),
         audio.bossPrepared(s.raid?.boss),
         audio.skillsPrepared(soundedChampions(s)),
+        stageMark(),
       ].join(" ");
   const loading = arenaWait.holds(performance.now(), mark);
   if (loading) watchArenaLoad();
@@ -239,6 +252,9 @@ function matchWarm(s: Snapshot) {
   // Then every recorded sound it plays.
   const recorded = matchRecordings(audio, s);
   if (!scene.petsReady() || !scene.effectsReady(s)) return false;
+  // The court and the fighters the match ends on (results/screen/).
+  prepareStage(s, myId);
+  if (!stageReady()) return false;
   // Comic stickers: anyone in the match may send one (docs/story-stickers.md).
   if (storyScreensAllowed() && !scene.stickers.warm()) return false;
   // The match's songs are decoded before it starts, so a fight never opens
@@ -458,6 +474,7 @@ export function ensureBattleRenderer() {
   });
   gameInstance.events.on(Phaser.Core.Events.POST_RENDER, () => {
     if (stepStart) setFrameWork(performance.now() - stepStart);
+    restUnderResults();
   });
   // A player can return home while the first texture load is still finishing.
   gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);
@@ -472,6 +489,19 @@ export function ensureBattleRenderer() {
     fitRenderer,
   );
 }
+/** The fight's loop sleeps under the results, which hide the whole court. */
+let resting = false;
+function restUnderResults() {
+  if (!stageCovers()) return;
+  resting = true;
+  gameInstance?.loop.sleep();
+}
+/** Another round, a rematch or the way out: it goes on from there. */
+onStateChange(() => {
+  if (!resting || stageCovers()) return;
+  resting = false;
+  syncBattleLoop();
+});
 /** A hidden battle canvas must not compete with the menu or Shop preview. */
 export function syncBattleLoop() {
   if (!gameInstance) return;

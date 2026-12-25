@@ -1,4 +1,4 @@
-/* Result screen extras: Change fighter's picker and the losing-streak note.
+/* Result screen extras: Change fighter's picker.
 
    Change fighter (fighter-picker.ts): a grid of
    portraits that fits a phone held sideways without scrolling where it can
@@ -59,54 +59,5 @@ dialog .fp-tile.is-current {
   }
   .fp-tile .ui-avatar {
     --size: 40px !important;
-  }
-}
-
-/* Three bot losses in a row (main.ts): a note with Solo test and an easier
-   bot, inside the result's scrolling details. */
-.result-coach {
-  display: grid;
-  gap: 8px;
-  margin-top: 10px;
-  padding: 10px 12px;
-  border: 1px solid color-mix(in srgb, var(--ui-accent) 40%, transparent);
-  border-radius: var(--rad-md);
-  background: color-mix(in srgb, var(--ui-accent) 8%, var(--ui-bg-1));
-  text-align: left;
-}
-.result-coach > p {
-  margin: 0;
-  color: var(--ui-text);
-  font-size: var(--fs-small);
-  line-height: 1.4;
-}
-.result-coach-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-#arena-overlay .result-coach-actions > button {
-  min-height: 44px;
-  margin: 0;
-  padding: 8px 14px;
-}
-
-/* The note is as wide as the score table above it, centred. */
-#arena-overlay .result-coach {
-  width: min(560px, 100%);
-  margin-left: auto;
-  margin-right: auto;
-}
-/* With Change fighter the foot has four buttons: on a phone held sideways
-   the "what next" note beside them would wrap to three lines, and the
-   buttons say it already. */
-@media (max-width: 960px) {
-  #arena-overlay#arena-overlay.is-sheet
-    .panel-actions:has(#change-fighter)
-    > .sheet-note {
-    display: none;
-  }
-  #arena-overlay#arena-overlay.is-sheet .panel-actions:has(#change-fighter) {
-    justify-content: center;
   }
 }

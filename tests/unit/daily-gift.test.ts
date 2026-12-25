@@ -16,7 +16,6 @@ import {
   giftReveal,
   tomorrowGift,
 } from "../../apps/client/src/daily-gift";
-import { rewardsMarkup } from "../../apps/client/src/result-rewards";
 
 // The daily gift's rules (packages/shared/src/daily-gifts.ts) and its
 // dialog's words. The database's side: tests/integration/daily-gift.test.ts.
@@ -186,32 +185,5 @@ describe("what the server may send", () => {
         given: { day: 1, coins: 50, xp: 0, item: null },
       }).success,
     ).toBe(true);
-  });
-});
-
-describe("on the result sheet", () => {
-  it("one line under the rewards", () => {
-    const facts = {
-      won: true,
-      journey: {
-        xp: 2625,
-        recent: [
-          {
-            ref: "match:m",
-            amount: 25,
-            source: "match",
-            at: "2026-11-26T20:00:00Z",
-          },
-        ],
-        season: { id: "2026-11", xp: 25, week: "w", goals: {}, completed: [] },
-        unlocked: [],
-      } as any,
-      ref: "match:m",
-      eligible: true,
-    };
-    expect(rewardsMarkup(facts)).not.toContain("rw-gift");
-    expect(
-      rewardsMarkup({ ...facts, gift: "Tomorrow's gift: 150 XP" }),
-    ).toContain("Tomorrow&#39;s gift: 150 XP");
   });
 });
