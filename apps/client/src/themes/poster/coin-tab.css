@@ -309,14 +309,33 @@
   }
 }
 /* A phone held sideways: the license line under the packs takes its room
-   from the gaps and the pictures, so all five still show at once. */
+   from the gaps and the pictures, so all five still show at once. The
+   pictures alone give way, as far as the panel is short: by the tile's width
+   they would be too tall on a wide, short phone (844x390, 915x412). */
 @media (max-height: 500px) {
   :root[data-ui="poster"] .coin-tab {
+    flex: 0 1 auto;
+    /* Below this the tab scrolls: the pictures never shrink away. */
+    min-height: 210px;
     gap: 7px;
-    /* From the top: below, the line's link has a finger's height. */
+    /* From the top: below, the line's link has a finger's height,
+       and its reach is room of the tab's own. */
     margin-block: 2px auto;
+    padding-bottom: 8px;
+  }
+  :root[data-ui="poster"] .coin-tab > * {
+    flex: none;
+  }
+  :root[data-ui="poster"] .coin-tab > .coin-packs {
+    flex: 0 1 auto;
+    min-height: 0;
+  }
+  :root[data-ui="poster"] .coin-pack {
+    grid-template-rows: minmax(0, 1fr) auto auto auto;
   }
   :root[data-ui="poster"] .coin-pack-art {
     aspect-ratio: 7 / 5;
+    min-height: 0;
+    max-height: 100%;
   }
 }

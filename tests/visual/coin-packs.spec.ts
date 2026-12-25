@@ -20,6 +20,9 @@ const SIZES = [
   { width: 852, height: 393, phone: true, island: true },
   { width: 1024, height: 768, phone: false, island: false },
   { width: 1440, height: 900, phone: false, island: false },
+  // Android's usual shapes: the shortest, and one wide for its height.
+  { width: 800, height: 360, phone: true, island: false },
+  { width: 915, height: 412, phone: true, island: false },
 ];
 type Size = (typeof SIZES)[number];
 const PHONE = SIZES[1];
