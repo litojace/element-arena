@@ -320,6 +320,7 @@ for (const [lang, size] of [
   ["vi", SIZES[0]],
   ["es", SIZES[0]],
   ["en", SIZES[1]],
+  ["vi", SIZES[2]],
   ["en", SIZES[3]],
 ] as const)
   test(`a guest sees why they can't buy yet, a way to save the account, and Restore (${lang} at ${label(size)})`, async ({
