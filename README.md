@@ -97,3 +97,9 @@ In every row: front standing, front steps, side, side steps, back, back steps.
   and hug of an umbrella holder with somebody holding nothing.
   `20-pair-emotes-again.png`: every pair emote after the change.
   `21-high-five-empty-paws.png`: the clap of champions that hold nothing up.
+- `22-one-shadow-old-new.png`: standing, OLD (7a6dafcf) beside NEW, day and
+  night, narrow (Voltkit, Glacelle), middle (Terradon) and widest (Wombolder).
+  `23-one-shadow-through-emotes.png`: the feet through high five, hug, dance,
+  wave and fire at 0, 0.3, 0.6, 1.0 s and the end.
+  `24-one-shadow-lights-low-calm-aura.png`: dusk, night, Low, Reduce motion
+  ("calm"), and the Candy aura stepping with its wearer.
