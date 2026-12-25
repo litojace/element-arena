@@ -218,21 +218,39 @@ const plates = (k: Kit, t: Tones) =>
       )
     );
   }).join("");
-/** The belly's cream running up the front of the neck, scale by scale. */
-const throat = (t: Tones, x: number, top: number) =>
-  flat(
-    `M${x - 14} 142Q${x - 9} 120 ${x - 9} 86H${x + 9}Q${x + 9} 120 ${x + 14} 142Z`,
-    t.belly,
-    0.95,
-  ) +
-  line(
-    [top + 8, top + 18, top + 28]
-      .map((y) => `M${x - 8} ${y}q8 3.4 16 0`)
-      .join(""),
-    t.p.mid,
-    2,
-    0.5,
+/**
+ * The belly's cream running up the front of the neck in the belly's own curve,
+ * scale by scale: one shape with the belly's oval (the shared body's, base.ts),
+ * leaving it 30 degrees up each side. `x`: the middle of the neck.
+ */
+const throat = (
+  t: Tones,
+  [cx, cy, rx, ry]: readonly [number, number, number, number],
+  x: number,
+  top: number,
+) => {
+  const out = rx * Math.cos(Math.PI / 6),
+    y = cy - ry / 2;
+  /** Along the oval from where it is left, going up. */
+  const [dx, dy] = [-rx * 0.16, -ry * 0.277];
+  const r = (n: number) => +n.toFixed(2);
+  return (
+    flat(
+      `M${r(cx + out)} ${r(y)}A${rx} ${ry} 0 1 1 ${r(cx - out)} ${r(y)}` +
+        `C${r(cx - out - dx)} ${r(y + dy)} ${x - 9} 126 ${x - 9} 112V86H${x + 9}V112` +
+        `C${x + 9} 126 ${r(cx + out + dx)} ${r(y + dy)} ${r(cx + out)} ${r(y)}Z`,
+      mixHex(t.belly, t.fur.coat, 0.05),
+    ) +
+    line(
+      [top + 8, top + 18, top + 28]
+        .map((y) => `M${x - 8} ${y}q8 3.4 16 0`)
+        .join(""),
+      t.p.mid,
+      2,
+      0.5,
+    )
   );
+};
 /** The belly's own two rows. */
 const scales = (t: Tones, x: number, half: number) =>
   line(
@@ -391,8 +409,8 @@ export const cindrakePolished: Redesign = {
           rest: ARM_POSES.cindrake,
           torso: NECKED,
           marks: {
-            down: throat(t, 100, 92) + scales(t, 100, 18),
-            left: throat(t, 84, 84) + scales(t, 78, 18),
+            down: throat(t, [100, 151, 22, 21], 100, 92) + scales(t, 100, 18),
+            left: throat(t, [80, 149, 16, 22], 84, 84) + scales(t, 78, 18),
             up: backMark("plates", plates(k, t), skin),
           },
           onArm: {
