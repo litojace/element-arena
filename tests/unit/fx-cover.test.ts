@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CHARACTERS, OBSTACLES, type Projectile } from "@arena/shared";
-import { Fx, fxFor } from "../../apps/client/src/fx-engine";
+import { Fx, STAND_STEP, fxFor } from "../../apps/client/src/fx-engine";
 import { drawProjectile } from "../../apps/client/src/skill-effects";
 
 /** Same rule as the arena scene: fighters and blocks sort by ground y. */
@@ -83,6 +83,29 @@ describe("effects and stone cover", () => {
     fx.setOccluders(EDGES, fighterDepth);
     expect((fx.stand(350) as any).depth).toBeLessThan(fighterDepth(370));
     expect((fx.stand(376) as any).depth).toBeGreaterThan(fighterDepth(370));
+  });
+
+  it("keeps things past a block's front edge in their own order", () => {
+    const { scene } = fakeScene();
+    const fx = new Fx(scene);
+    fx.setOccluders(EDGES, fighterDepth);
+    const depths = Array.from({ length: 60 }, (_, step) =>
+      fx.standDepth(step * STAND_STEP),
+    );
+    // The furthest back is under all in front of it, on the whole court: at
+    // one depth, whichever was asked for last would be drawn over the rest.
+    for (let i = 1; i < depths.length; i++)
+      expect(depths[i], `ground ${i * STAND_STEP}`).toBeGreaterThan(
+        depths[i - 1],
+      );
+    // Still just in front of its block, and of no one a hair further on.
+    for (const edge of EDGES)
+      for (let past = 0; past < 21; past++) {
+        expect(fx.standDepth(edge + past)).toBeGreaterThan(fighterDepth(edge));
+        expect(fx.standDepth(edge + past)).toBeLessThan(
+          fighterDepth(edge + Math.max(0.1, past)),
+        );
+      }
   });
 
   it("reuses its standing layers, and never makes more than its cap", () => {

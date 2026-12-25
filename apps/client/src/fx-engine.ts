@@ -197,6 +197,11 @@ type Band = {
 
 /** Things standing this close together (ground px) share one layer. */
 export const STAND_STEP = 16;
+/**
+ * What keeps things raised past one block's front edge in their own order: so
+ * little a step that a whole court of them stays within a tick (1e-6).
+ */
+const RAISED_STEP = 1e-9;
 /** Most layers of standing things in a frame. Past it they share the last. */
 const MAX_STANDS = 28;
 
@@ -504,8 +509,13 @@ export class Fx {
     const step = Math.round(y / STAND_STEP),
       depth = this.depthOf(step * STAND_STEP - WORLD_ART.fighterFeet),
       passed = this.edges.filter((edge) => edge <= y);
+    // Raised past the same block they keep their own order: two of one depth
+    // are drawn as they were first asked for, a hedge's edge over its leaves.
     return passed.length
-      ? Math.max(depth, this.depthOf(passed[passed.length - 1]) + 1e-6)
+      ? Math.max(
+          depth,
+          this.depthOf(passed[passed.length - 1]) + 1e-6 + step * RAISED_STEP,
+        )
       : depth;
   }
 
