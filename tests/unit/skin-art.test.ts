@@ -32,7 +32,7 @@ import { SIGNATURE_ENTRANCES } from "../../apps/client/src/skins/signature";
 import { recorder } from "./fx-recorder";
 import { raisedDrawingsOf } from "../../apps/client/src/champion-redesign/registry";
 import { drawClassic, drawInUse } from "./classic-cast";
-import { borrowedParts, shownParts } from "./shown-parts";
+import { allParts, borrowedParts, emptyParts } from "./shown-parts";
 
 const ids = Object.keys(CHARACTERS) as CharacterId[];
 const DIRS = ["down", "up", "left", "right"] as const;
@@ -50,12 +50,16 @@ it("loads a complete front preview with the same textures used in battle", () =>
     const all = rigAssets("voltkit", look);
     const front = rigAssets("voltkit", look, ["down"]);
     // 14 parts in 4 views (one for what it carries behind its arms), and 12
-    // faces: 4 of them from the front.
+    // faces: 4 of them from the front. A part with nothing on it has no
+    // texture (empty-layers.test.ts).
+    const empty = emptyParts("voltkit", look);
     expect(all).toHaveLength(
-      68 + RAISED.length - borrowedParts("voltkit", look).length,
+      68 + RAISED.length - borrowedParts("voltkit", look).length - empty.length,
     );
     expect(front).toHaveLength(
-      18 + RAISED.filter((key) => key.startsWith("down")).length,
+      18 +
+        RAISED.filter((key) => key.startsWith("down")).length -
+        empty.filter(({ key }) => key.includes("-down-")).length,
     );
     expect(front).toEqual(
       all.filter((asset) => asset.key.startsWith("rig-voltkit-down-")),
@@ -283,13 +287,15 @@ describe("champion skin art", () => {
     // fractions lifted Tide Admiral's hat off its head in the Shop preview.
     for (const id of ["tidefin-sky-pirates", "voltkit-nova-vanguard"]) {
       const champion = id.split("-")[0] as CharacterId;
-      const base = shownParts(champion);
+      const base = allParts(champion);
       const worn = rigAssets(champion, { skin: id, stage: 1 });
-      const borrowed = new Set(borrowedParts(champion).map((a) => a.key));
+      const noTexture = new Set(
+        [...borrowedParts(champion), ...emptyParts(champion)].map((a) => a.key),
+      );
       let moved = 0;
       for (const a of [...base, ...worn]) {
         // (A borrowed picture's pivot goes with the view: mirrored-art.ts.)
-        if (!borrowed.has(a.key))
+        if (!noTexture.has(a.key))
           expect(artOrigins.get(a.key), a.key).toEqual([a.originX, a.originY]);
         const plain = base.find((b) => b.key === a.key.split("~")[0])!;
         if (a.originY !== plain.originY) moved++;
@@ -322,11 +328,11 @@ describe("champion skin art", () => {
         a.y,
       ];
       const putAway = (a: { key: string }) => a.key.endsWith(putAwayKey(""));
-      const own = byKey(shownParts(s.champion).filter((a) => !putAway(a)));
+      const own = byKey(allParts(s.champion).filter((a) => !putAway(a)));
       for (const stage of [1, 2, 3]) {
         // Light layers ride over their parts with the same crops (checked
         // in lume-layers.test.ts); the parts themselves must not change.
-        const all = byKey(shownParts(s.champion, { skin: s.id, stage }));
+        const all = byKey(allParts(s.champion, { skin: s.id, stage }));
         const skinned = all.filter((a) => !a.key.includes("~lume-"));
         for (const l of all.filter((a) => a.key.includes("~lume-")))
           expect(shape(l), l.key).toEqual(

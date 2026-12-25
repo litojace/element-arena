@@ -1,5 +1,6 @@
 import type { CharacterId } from "@arena/shared";
 import {
+  partLayout,
   partsFor,
   raisedArt,
   raisedKey,
@@ -9,6 +10,7 @@ import {
   skinSuffix,
   type RigAsset,
 } from "../../apps/client/src/animation/assets";
+import { emptyArt } from "../../apps/client/src/animation/empty-art";
 import {
   mirroredArt,
   type MirroredArt,
@@ -37,7 +39,9 @@ export function borrowedParts(
   return VIEWS.flatMap((dir) => [
     ...partsFor(id).flatMap((part) => {
       const key = rigKey(id, dir, part, suffix);
-      return made.has(key) ? [] : [turned(key, mirroredArt.get(key)!)];
+      return made.has(key) || emptyArt.has(key)
+        ? []
+        : [turned(key, mirroredArt.get(key)!)];
     }),
     // A tailored costume's near arm, raised, in the other profile's picture.
     ...risingArms(id, dir).flatMap((arm) => {
@@ -62,8 +66,29 @@ export function borrowedParts(
   ]);
 }
 
-/** Every part a rig shows, a borrowed one under its own view's key. */
-export const shownParts = (id: CharacterId, look: SkinLook | null = null) => [
+/** The parts a look puts nothing on: a place on the rig, and no texture. */
+export function emptyParts(
+  id: CharacterId,
+  look: SkinLook | null = null,
+): RigAsset[] {
+  rigAssets(id, look);
+  return VIEWS.flatMap((dir) =>
+    partsFor(id).flatMap((part) => {
+      const art = emptyArt.get(rigKey(id, dir, part, skinSuffix(id, look)));
+      if (!art) return [];
+      const { box } = partLayout(id, part, dir, look);
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box.join(" ")}"></svg>`;
+      return [{ ...art, url: HEAD + btoa(svg) }];
+    }),
+  );
+}
+
+/**
+ * Every part of a rig, each under its own view's key: with a texture of its
+ * own, with another view's, or with nothing on it.
+ */
+export const allParts = (id: CharacterId, look: SkinLook | null = null) => [
   ...rigAssets(id, look),
   ...borrowedParts(id, look),
+  ...emptyParts(id, look),
 ];

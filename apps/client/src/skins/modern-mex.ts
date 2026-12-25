@@ -1,5 +1,6 @@
 import { redesignOf } from "../champion-redesign/registry";
 import { putInPaw } from "./arm-seat";
+import { capeInProfile } from "./hero-cape";
 import { pastNewHead } from "./head-stretch";
 import { turnedRound, turnOver } from "./one-side";
 import type { CharacterId } from "@arena/shared";
@@ -764,22 +765,18 @@ export const MEX: Record<CharacterId, Design> = {
     // behind the body from the front and the side, its edges showing past
     // the arms, so every view wears the same costume.
     const cape = (c: number, flare = 8) =>
-      k.path(
-        `M${c - k.W + 2} ${k.T}Q${c} ${k.T - 4} ${c + k.W - 2} ${k.T}L${c + k.W + flare} ${k.B + 10}Q${c} ${k.B + 16} ${c - k.W - flare} ${k.B + 10}Z`,
-        "#d83a8a",
-        k.ink,
-        0.8,
-      );
+      `M${c - k.W + 2} ${k.T}Q${c} ${k.T - 4} ${c + k.W - 2} ${k.T}L${c + k.W + flare} ${k.B + 10}Q${c} ${k.B + 16} ${c - k.W - flare} ${k.B + 10}Z`;
+    const silk = (d: string, line: number) => k.path(d, "#d83a8a", k.ink, line);
     if (!k.back) {
       // Behind the body, flaring past it; from the front its edges fall
       // over the shoulders from a gold tie at the collar.
-      k.put("body", cape(k.C - k.side * 8, k.side ? 12 : 16), true);
+      const behind =
+        capeInProfile(k) ?? cape(k.C - k.side * 8, k.side ? 12 : 16);
+      k.put("body", silk(behind, 0.8), true);
       const c = cx(k);
       const drape = (s: number) =>
-        k.path(
+        silk(
           `M${c + s * 7} ${k.T - 1}Q${c + s * (k.W - 2)} ${k.T - 3} ${c + s * (k.W + 3)} ${k.T + 6}L${c + s * (k.W - 3)} ${k.T + 9}Q${c + s * (k.W - 8)} ${k.T + 3} ${c + s * 7} ${k.T + 3}Z`,
-          "#d83a8a",
-          k.ink,
           0.7,
         );
       k.put(
@@ -792,7 +789,7 @@ export const MEX: Record<CharacterId, Design> = {
       backUnder(k, tights);
       k.put(
         "scarf",
-        cape(k.C) +
+        silk(cape(k.C), 0.8) +
           [0, 1, 2, 3, 4]
             .map((i) =>
               k.lume(

@@ -64,6 +64,23 @@ describe("what a costume carries on its back or at its hip", () => {
     }
   });
 
+  // Account 2, 25 Dec: a wave lifted the wing and left them in the air.
+  it("draws Mystowl's star map and projector on the wing that carries them", () => {
+    useRedesign("mystowl", POLISHED.mystowl!);
+    for (const dir of [...VIEWS, "right"] as const) {
+      const { layers } = creatureLayers("mystowl", dir, "normal", {
+        skin: "mystowl-nova-vanguard",
+        stage: 3,
+      });
+      const holding = (piece: string) =>
+        Object.entries(layers)
+          .filter(([, svg]) => svg.includes(piece))
+          .map(([part]) => part);
+      expect(holding('data-strap="projector"'), dir).toEqual(["wings"]);
+      expect(holding('fill="#b8862a"'), dir).toEqual(["wings"]);
+    }
+  });
+
   it("leaves Mossloth's snail in sight beside the scroll, tied to the moss", () => {
     useRedesign("mossloth", POLISHED.mossloth!);
     const svg = drawn("mossloth", "hon-viet", "left"),

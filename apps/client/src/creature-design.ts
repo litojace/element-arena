@@ -4,7 +4,7 @@ import { underEarLayer } from "./skins/band-round-ear";
 import { onRaisedArm } from "./skins/arm-seat";
 import { onRaisedShoulder } from "./skins/shoulder-seat";
 import { nearEarInFront } from "./skins/ear-and-hat";
-import { sleeveOf } from "./skins/sleeves";
+import { sleeveOf, sleevelessCloth } from "./skins/sleeves";
 import { tailoredFor } from "./skins/tailored/preview";
 import { wearTailored } from "./skins/tailored/wear";
 import { underMantle } from "./skins/under-mantle";
@@ -1210,6 +1210,7 @@ export function creatureLayers(
     arms,
     // A tailored costume sews its own.
     sleeve: tailoredFor(look?.skin) ? null : sleeveOf(id, art, p),
+    sleeveless: tailoredFor(look?.skin) ? null : sleevelessCloth(id, art, p),
     nearEarInFront:
       tailoredFor(look?.skin)?.earThrough ?? nearEarInFront(id, art),
   });

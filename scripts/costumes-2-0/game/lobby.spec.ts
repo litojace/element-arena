@@ -4,16 +4,17 @@ import { join, resolve } from "node:path";
 import { test } from "@playwright/test";
 import { openLobby, settle, skipTour } from "../../../tests/visual/helpers";
 import { shopServer } from "../../../tests/visual/shop-server";
-import { TRIAL } from "../looks";
-import { ask, cropsOf, VERSIONS } from "./versions";
+import { championOf } from "../looks";
+import { ask, cropsOf, STAGE, VERSIONS, WORN } from "./versions";
 
 const OUT = resolve(process.env.OUT ?? "costumes-2-0");
 mkdirSync(OUT, { recursive: true });
 
-for (const id of TRIAL)
+for (const skin of WORN.skins)
   for (const version of VERSIONS)
-    test(`lobby ${id} ${version}`, async ({ browser }) => {
-      const crops = await cropsOf(browser, version);
+    test(`lobby ${skin} ${version}`, async ({ browser }) => {
+      const id = championOf(skin),
+        crops = await cropsOf(browser, version);
       const context = await browser.newContext({
         viewport: { width: 844, height: 390 },
         deviceScaleFactor: 2,
@@ -34,9 +35,8 @@ for (const id of TRIAL)
         },
         [id, crops] as const,
       );
-      const skin = `${id}-hon-viet`;
       await shopServer(page, {
-        looks: { [id]: { skin, stage: 3 } },
+        looks: { [id]: { skin, stage: STAGE } },
         owned: [skin],
       });
       await skipTour(page);
@@ -45,7 +45,7 @@ for (const id of TRIAL)
       // The live rig takes over from its still picture.
       await page.waitForTimeout(2500);
       await page.screenshot({
-        path: join(OUT, `lobby-${id}-${version}.png`),
+        path: join(OUT, `lobby-${skin}-${version}.png`),
         animations: "allow",
       });
       await context.close();
