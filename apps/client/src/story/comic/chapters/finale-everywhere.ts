@@ -111,10 +111,11 @@ export const EVERYWHERE: readonly ComicPage[] = [
         ms: 6200,
         cues: chord(0.55),
         camera: {
-          // (Near: the stage's lamps are over the picture's top, not behind the
-          // words, and the eighth chair stands between the two.)
-          from: { x: -28, y: 0, zoom: 1.57 },
-          to: { x: -31, y: 0, zoom: 1.63 },
+          // (Near and low: the stage's lamps are over the picture's top, the
+          // bare floor is under the words, and the eighth chair stands between
+          // the two.)
+          from: { x: -28, y: -17.5, zoom: 1.57 },
+          to: { x: -31, y: -19.5, zoom: 1.63 },
           ms: 6200,
         },
         // On the eighth chair. A thing of the panel, not of its scenery: the
@@ -154,6 +155,10 @@ export const EVERYWHERE: readonly ComicPage[] = [
         ],
         caption: "story.finale.stoppedWincing",
         captionAt: 400,
+        // On the floor in front of them: the chairs fill the wall.
+        captionTop: 75,
+        captionLeft: 12,
+        captionRight: 2,
       },
     ],
   },
