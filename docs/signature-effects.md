@@ -181,6 +181,10 @@ being listed in `LEGEND_VICTORIES` or `mythicScene`
 (`tests/unit/own-scene.test.ts`, `tests/visual/lobby-own-scenes.spec.ts`).
 Until 25 Dec they were drawn on the fighter's canvas, which cut the sky ship
 and the silk dragon at both sides.
+The Lobby (yours, and a friend's as they join), the Shop and the Wardrobe are
+the stages that play them. The roster and the pick room only idle, the
+results have no stage of their own, and the Plaza draws them straight into
+its world, which has no edge to cut them.
 
 An effect that plays over many frames remembers its start by
 `wearerKey(ctx)` (`skins/fx-wearer.ts`), never by the layer it draws on: a

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openLobby, openWardrobe, snap } from "./helpers";
+import { partyOf } from "./party-joins";
 import { shopServer } from "./shop-server";
 
 // A skin's own entrance or victory (skins/own-scene.ts), played by a tap in
@@ -62,9 +63,9 @@ const tap = (page: Page, move: Move) =>
     document.getElementById("lobby-fighter-tap")!.click();
     Math.random = real;
   }, move);
-/** Watch the stage to the end of the move. */
-const watched = (page: Page) =>
-  page.evaluate(async (): Promise<Seen> => {
+/** Watch the figure on its stage to the end of the move. */
+const watched = (page: Page, figure = "#lobby-fighter") =>
+  page.evaluate(async (figure): Promise<Seen> => {
     const inked = (canvas: HTMLCanvasElement, x: number, width: number) => {
         const { data } = canvas
           .getContext("2d")!
@@ -83,9 +84,11 @@ const watched = (page: Page) =>
       },
       start = performance.now();
     while (performance.now() - start < 2600) {
-      const scene = document.querySelector<HTMLCanvasElement>(".stage-scene"),
+      const scene = document.querySelector<HTMLCanvasElement>(
+          `${figure} .stage-scene`,
+        ),
         fighter = document.querySelector<HTMLCanvasElement>(
-          "#lobby-fighter-art canvas",
+          `${figure} [data-rig-state] canvas`,
         )!;
       if (scene?.width && inked(scene, 0, scene.width)) {
         seen.scene.frames++;
@@ -96,7 +99,7 @@ const watched = (page: Page) =>
       await new Promise((done) => setTimeout(done, 80));
     }
     return seen;
-  });
+  }, figure);
 
 for (const [skin, move, wide] of SCENES)
   test(`${skin}'s own ${move === "wave" ? "entrance" : "victory"} plays whole in the Lobby`, async ({
@@ -112,6 +115,35 @@ for (const [skin, move, wide] of SCENES)
     expect(scene.edges, "cut at the scene's canvas").toBe(0);
     expect(fighter, "cut at the fighter's canvas").toBe(0);
     expect(aside, "INVITE makes way").toBe(wide);
+  });
+
+for (const skin of ["tidefin-goldmend", "tidefin-moontide"])
+  test(`a friend in ${skin} arrives with its own entrance whole`, async ({
+    page,
+  }, info) => {
+    await openLobby(page);
+    await expect(page.locator("#lobby-fighter-art")).toHaveClass(/is-ready/, {
+      timeout: 40_000,
+    });
+    await partyOf(page, [
+      {
+        id: "33333333-3333-4333-8333-333333333333",
+        name: "Pal",
+        character: "tidefin",
+        skin: { skin, stage: 3 },
+      },
+    ]);
+    await expect(
+      page.locator('#lobby-slot-0 [data-rig-state="wave"]'),
+    ).toBeVisible({ timeout: 15_000 });
+    const watching = watched(page, "#lobby-slot-0");
+    await page.waitForTimeout(700);
+    await snap(page, info, `lobby-friend-arrives-${skin}`);
+    // Not the fighter's own canvas: it is smaller in a seat, and what flies
+    // in front of the fighter goes on past it, on the scene's.
+    const { scene } = await watching;
+    expect(scene.frames, "plays on the scene's canvas").toBeGreaterThan(0);
+    expect(scene.edges, "cut at the scene's canvas").toBe(0);
   });
 
 for (const [how, set] of [
