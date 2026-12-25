@@ -79,15 +79,15 @@ export const shop = {
   "shop.collection.nova-vanguard.skinText":
     "An original hero suit and gear, a signature effect, plus its own hero landing and victory",
   "shop.collection.sky-pirates.skinText":
-    "A sky-pirate captain's tricorne and coat, a signature effect, an anchor-drop landing and a treasure victory",
+    "A sky-pirate captain's tricorne and coat, a signature effect, an anchor-drop landing and a sky-ship victory",
   "shop.collection.hon-viet.skinText":
-    "A beloved figure of Vietnamese heritage in full costume with props from its story, glowing embroidery, a drum landing and a lantern victory",
+    "A beloved figure of Vietnamese heritage in full costume with props from its story, glowing embroidery, a drum landing and a water-puppet victory",
   "shop.collection.hero-squad.skinText":
     "An original hero suit with its powers on full display, a glowing chest emblem and lit-up gear",
   "shop.collection.neon-campus.skinText":
     "Its own school club and kit, with something that lights up",
   "shop.collection.stars-stripes.skinText":
-    "An iconic American figure in full costume with glowing pieces, a Walk-of-Fame landing and a fireworks victory",
+    "An iconic American figure in full costume with glowing pieces, a Walk-of-Fame landing and a star-fireworks victory",
   "shop.collection.starlight-idol.skinText":
     "Its own stage act in sequins and rhinestones, stage lights glowing on the costume and a star trail",
   "shop.collection.rainy-day.skinText":
@@ -95,11 +95,11 @@ export const shop = {
   "shop.collection.grand-prix.skinText":
     "A racing suit in its team's colors, a number board that lights up, its own headwear and a trail of tire smoke",
   "shop.collection.sun-dynasty.skinText":
-    "A figure of the desert court in gold and lapis with glowing pieces, a sun-mosaic landing and a winged-sunrise victory",
+    "A figure of the desert court in gold and lapis with glowing pieces, a sun-mosaic landing and a winged-sun victory",
   "shop.collection.wa-no-kokoro.skinText":
     "A beloved figure of Japanese heritage in full costume with props from its story, glowing lanterns and embroidery, a lantern-ring landing and a hanabi victory",
   "shop.collection.arirang.skinText":
-    "A beloved figure of Korean heritage in hanbok with props from its story, a glowing norigae or lantern, a bojagi landing and a sangmo-ribbon victory",
+    "A beloved figure of Korean heritage in hanbok with props from its story, a glowing norigae or lantern, a bojagi landing and a silk-knot victory",
   "shop.collection.hua-yun.skinText":
     "A beloved figure of Chinese heritage in full costume with props from its story, a glowing Chinese knot or lantern, a paper-cut landing and a silk-dragon victory",
   "shop.collection.alma-mexicana.skinText":
@@ -1271,9 +1271,33 @@ export const shop = {
   "shop.title.twice-mythic": "Twice Mythic",
   "shop.title.founder": "Founder",
   "shop.title.cragmuff-s-bestie": "Cragmuff's Bestie",
+  "shop.title.tidelotl-s-bestie": "Tidelotl's Bestie",
+  "shop.title.inkpurr-s-bestie": "Inkpurr's Bestie",
+  "shop.title.snoozaku-s-bestie": "Snoozaku's Bestie",
+  "shop.title.prismell-s-bestie": "Prismell's Bestie",
+  "shop.title.lumiwick-s-bestie": "Lumiwick's Bestie",
+  "shop.title.the-twins-bestie": "The Twins' Bestie",
   "shop.reward.stonewool-frame": "Stonewool frame",
   "shop.reward.stonewool-frame.text":
     "Fitted stones, rolls of fleece and three amber crystals from Stonewool Vale. Only Story mode hands these out",
+  "shop.reward.pearlwater-frame": "Pearlwater frame",
+  "shop.reward.pearlwater-frame.text":
+    "A seaside tea house: striped awning, dock out front, rowboat parked on the roof (don't ask), from Pearlwater Shallows. Only Story mode hands these out",
+  "shop.reward.inkwell-frame": "Inkwell frame",
+  "shop.reward.inkwell-frame.text":
+    "Black lacquer, one lit lantern and a tail that isn't yours, from Inkwell Gardens. Only Story mode hands these out",
+  "shop.reward.dozy-heights-frame": "Dozy Heights frame",
+  "shop.reward.dozy-heights-frame.text":
+    "Dusk cloud, eight nightcap stars and a moon that hit snooze, from Dozy Heights. Only Story mode hands these out",
+  "shop.reward.promenade-frame": "Promenade frame",
+  "shop.reward.promenade-frame.text":
+    "White marble, golden bulbs and Prismell strolling over the top, shades on, from Prism Promenade. Only Story mode hands these out",
+  "shop.reward.candlewax-frame": "Candlewax frame",
+  "shop.reward.candlewax-frame.text":
+    "Black basalt, warm wax dripping right off the edge and one small flame that won't quit, from Candlewax Peaks. Only Story mode hands these out",
+  "shop.reward.coilworks-frame": "Coilworks frame",
+  "shop.reward.coilworks-frame.text":
+    "Tram track all the way round, a red tram on top, one blue lamp and one yellow that never agree, from Coilworks. Only Story mode hands these out",
   "shop.reward.trails-end-entrance": "Trail's End entrance",
   "shop.reward.trails-end-entrance.text":
     "A boulder thuds down, cracks open on a heap of fluffy wool and scatters amber sparks. Every star of Stonewool Vale, and it shows",

@@ -261,6 +261,7 @@ test("no skin's effects, Aura, Entrance or Victory is cut by the picture's edge"
     const from = (path: string) => import(`/@fs${root}/${path}`);
     const paint = await from("apps/client/src/art/still-cosmetics-paint.ts");
     const piece = await from("apps/client/src/art/still-piece-paint.ts");
+    const own = await from("apps/client/src/skins/still-skin-piece.ts");
     const { SKIN_ART, isMythicArt } = await from(
       "apps/client/src/skins/skin-art.ts",
     );
@@ -322,6 +323,23 @@ test("no skin's effects, Aura, Entrance or Victory is cut by the picture's edge"
               piece.paintStillPiece(behind, front, look, champion),
           })),
         ),
+      // What the Legendary skins bring themselves.
+      ...Object.keys(SKIN_ART).flatMap((skin) =>
+        (["entrance", "victory"] as const)
+          .filter((slot) => own.stillSkinPiece(slot, skin))
+          .map((slot) => ({
+            name: `${skin}'s own ${slot}`,
+            must: true,
+            box: piece.PIECE_BOX,
+            draw: (behind: Side, front: Side) =>
+              piece.paintStillPiece(
+                behind,
+                front,
+                { slot, skin },
+                champions.find((c) => skin.startsWith(`${c}-`)),
+              ),
+          })),
+      ),
     ];
     // Painted with room all round, one pixel per art unit, and measured.
     const M = 60;

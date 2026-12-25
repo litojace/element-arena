@@ -86,6 +86,9 @@ export function stepParticle(p: FxParticle & { age: number }, dt: number) {
   p.vy += (FX_GRAVITY[p.shape] ?? 0) * dt;
 }
 export interface FxContext {
+  /** What this wearer is known by from frame to frame (fx-wearer.ts). Unset:
+   *  `g`, where a frame never leaves it (the Plaza, a still picture). */
+  wearer?: object;
   /** Exact animated joint position of final accessory art coordinates. */
   mount?: (
     part: CreaturePart,
@@ -137,6 +140,8 @@ export interface FxContext {
   ultimate: boolean;
   /** Extra ambient particles are within the on-screen budget; ornaments always draw. */
   ambient: boolean;
+  /** Low graphics: a scene's objects themselves, without their extras. */
+  plain?: boolean;
   /** Height/width of the ground plane (the fighter's shadow and auras). */
   flat?: number;
   /**
@@ -159,12 +164,27 @@ export interface FxContext {
    */
   rings?: RingSink;
   /**
+   * Where a scene the skin brings of its own is drawn (own-scene.ts), on a
+   * stage that plays scenes on a canvas of their own
+   * (stage-scene/scene-canvas.ts). Unset: `under` and `g`.
+   */
+  scene?: {
+    behind: Phaser.GameObjects.Graphics;
+    front: Phaser.GameObjects.Graphics;
+  };
+  /**
    * Draw nothing on the ground: no ring, no rune circle's ticks (a story
    * comic, where a ring at the fight's perspective sat too wide on the
    * painted road: owner, 18 Dec). The skin's other effects stay. Unset in
    * fights, stages and the Plaza.
    */
   noGround?: boolean;
+  /**
+   * How much of the wearer itself shows this frame, 0 to 1, for a moment
+   * that closes round it (Goldmend's moon jar). Its rings, Aura, name and
+   * bar are not part of it. Not called: the wearer shows whole.
+   */
+  showWearer?: (seen: number) => void;
   /** One moment is held (still-skin.ts): what sweeps past the face rests off
    *  it. */
   held?: boolean;

@@ -53,6 +53,7 @@ import { weekendCupSchema } from "../../../packages/shared/src/weekend-cup";
 import { markSpireSeen, spireSeenKeys } from "./spire-nudge";
 import { iconLabel } from "./menu-icons";
 import { coinChip, coins } from "./shop-ui";
+import { storyResultsUp } from "./story/results-up";
 import { openMissions, type MissionsScreen } from "./screens/missions";
 import { loadPartyProgress, partyProgressOf } from "./party/party-progress";
 import {
@@ -1885,7 +1886,7 @@ export class AccountUI {
       this.hooks.onChange();
       this.fittingRoom?.refresh();
       this.missionsScreen?.refresh();
-      const gained = shardsGained(before, economy);
+      const gained = shardsGained(before, economy, storyResultsUp());
       if (gained) this.hooks.notify(gained, "ok");
       const news = streakNews(before, economy);
       if (news) this.hooks.notify(news, "ok");
@@ -3097,11 +3098,14 @@ export class AccountUI {
 /**
  * "+10 Void Shards · Voltkit 120/300" after a raid, a Spire floor or a match
  * (MYTHIC_SHARDS), or null when no fighter collected any. Compared with the
- * economy before, so a first load or a purchase says nothing.
+ * economy before, so a first load or a purchase says nothing. `listed`: a
+ * story stage's results already say what they paid, so only a Mythical now
+ * ready to unlock is news.
  */
 export function shardsGained(
   before: Economy | undefined,
   after: Economy,
+  listed = false,
 ): string | null {
   if (!before?.shards || !after.shards) return null;
   const lines = (Object.keys(after.shards) as CharacterId[])
@@ -3110,7 +3114,8 @@ export function shardsGained(
       have: after.shards![c] ?? 0,
       got: (after.shards![c] ?? 0) - (before.shards![c] ?? 0),
     }))
-    .filter((x) => x.got > 0 && CHARACTERS[x.c]);
+    .filter((x) => x.got > 0 && CHARACTERS[x.c])
+    .filter((x) => !listed || x.have >= MYTHIC_SHARDS.need);
   if (!lines.length) return null;
   return lines
     .map((x) =>
