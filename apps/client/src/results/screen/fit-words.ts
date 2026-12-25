@@ -66,6 +66,8 @@ export function fitWords(
     ];
   words.classList.remove("is-tight");
   put(moved);
+  // The same words in another room are not written again.
+  paid(words).classList.remove("is-long");
   for (const step of steps) {
     if (!tooMany(words)) break;
     step();

@@ -14,6 +14,8 @@ import { stagePlan, type Dress } from "./stage-plan";
 
 let stage: ResultsStage | undefined;
 let asked = "";
+/** The end on show: for whom, and the match it ends. */
+let ended: { s: Snapshot; you: string } | undefined;
 
 const dress: Dress = (p) => ({
   skin: skinOf(p, p.character),
@@ -41,8 +43,13 @@ export function showStage(
   after?: number,
 ) {
   // Late to the match, or its people changed: made now, as fast as it goes.
+  ended = { s, you };
   prepareStage(s, you);
   stage?.show(cast, into, after);
+}
+/** The screen has another size: the ground is painted again for it. */
+export function refitStage() {
+  if (ended) prepareStage(ended.s, ended.you);
 }
 
 /** A tap on the results: whoever celebrates alone joins the others. */
@@ -53,10 +60,14 @@ onStateChange((s) => {
     stage?.dispose();
     stage = undefined;
     asked = "";
+    ended = undefined;
     return;
   }
   // Another match is on: off the overlay before that is written again.
-  if (s.phase !== "finished") stage?.hide();
+  if (s.phase !== "finished") {
+    ended = undefined;
+    stage?.hide();
+  }
   // Between rounds: Roulette's new fighters, and whoever joined mid-match.
   if (s.phase === "countdown") prepareStage(s, myId);
 });

@@ -77,9 +77,12 @@ export class ResultsStage {
     if (key === this.groundKey) return;
     this.groundKey = key;
     const { canvas, steps } = groundPicture(s, size);
-    this.element.querySelector(".rx-ground")?.remove();
+    // Under the one before, which goes once this is painted.
     this.element.prepend(canvas);
-    this.work.push(...steps);
+    this.work.push(...steps, () => {
+      for (const old of Array.from(this.element.querySelectorAll(".rx-ground")))
+        if (old !== canvas) old.remove();
+    });
   }
   private syncActors(plan: StagePlan) {
     const before = this.actors;

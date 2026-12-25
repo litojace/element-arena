@@ -241,6 +241,9 @@ async function sendMatchReport(matchId: string): Promise<unknown> {
   if (reply.ok && reply.report !== undefined) return reply.report;
   return accountsUI().api("/api/matches/report", { matchId });
 }
+/** That match's results are on the screen. */
+const onResultsOf = (matchId: string) =>
+  state?.phase === "finished" && state.matchId === matchId;
 export async function reportMatch(matchId: string, attempt = 0) {
   if (!accountsUI().account) return;
   if (attempt === 0) {
@@ -262,16 +265,20 @@ export async function reportMatch(matchId: string, attempt = 0) {
       masteryWaits = matchId;
       loadMastery(true);
     }
+    // On its results, a medal says each of these (results/end/moments.ts).
+    const news = (line: string, kind?: "ok") => {
+      if (!onResultsOf(matchId)) toast(line, kind);
+    };
     for (const name of reply.achievements)
-      if (!seen.includes(name)) toast(t("hub.achievement", { name }), "ok");
+      if (!seen.includes(name)) news(t("hub.achievement", { name }), "ok");
     // Rank up: say so once, when the rating change first arrives.
     const rating = reply.rating;
     const wasRated =
       before?.status === "done" && before.reply.rating?.before !== undefined;
     if (rating) myRating = rating;
-    const news =
+    const ranked =
       rating?.before !== undefined && !wasRated ? rankNews(rating) : "";
-    if (news) toast(news);
+    if (ranked) news(ranked);
     if (!reply.confirmed && attempt < 3)
       setTimeout(
         () => {

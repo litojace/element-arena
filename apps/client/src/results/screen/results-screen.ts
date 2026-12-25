@@ -14,7 +14,7 @@ import { pressEndButton } from "./end-actions";
 import { fitFoot, fitWords } from "./fit-words";
 import { medalMetal } from "./medal";
 import { finishStory, playStory } from "./story-show";
-import { finishStage, showStage } from "./stage-keeper";
+import { finishStage, refitStage, showStage } from "./stage-keeper";
 import { endOnWholeRow } from "./whole-rows";
 import {
   DETAILS_BUTTON,
@@ -40,6 +40,8 @@ let open:
       /** The words last fitted, and what of them went to Details. */
       words?: string;
       moved: Moved;
+      /** The room they were fitted to (watchRoom). */
+      room?: string;
       /** How long nothing shows yet (ms): a boss is falling. */
       wait: number;
     }
@@ -60,6 +62,8 @@ function settleSeen(words: HTMLElement) {
   }
 }
 
+const roomOf = (el: HTMLElement) => `${el.clientWidth}x${el.clientHeight}`;
+
 /** The words, whole: what has no room is read in Details. */
 function drawWords(words: HTMLElement) {
   if (!open) return;
@@ -67,6 +71,7 @@ function drawWords(words: HTMLElement) {
     whole = wordsMarkup(view);
   if (open.words === whole) return;
   open.words = whole;
+  open.room = roomOf(words);
   open.moved = fitWords(words, view, (moved) =>
     setOverlayMarkup(words, wordsMarkup(view, moved), `${key}:words`),
   );
@@ -98,6 +103,23 @@ function draw(root: HTMLElement) {
   if (written && list) endOnWholeRow(list);
   root.classList.toggle("has-details", details);
   watchSheetScroll(root.parentElement!);
+}
+/**
+ * The words' room changed: the chat opened beside them (results-beside.css),
+ * the phone was turned. They are fitted anew, with nothing left to play.
+ */
+function watchRoom(root: HTMLElement) {
+  const words = root.querySelector<HTMLElement>(".rx-words")!,
+    foot = root.querySelector<HTMLElement>(".rx-foot")!;
+  new ResizeObserver(() => {
+    if (!open || !words.isConnected || open.room === roomOf(words)) return;
+    root.classList.add("is-shown");
+    finishStory(words);
+    open.words = undefined;
+    draw(root);
+    fitFoot(foot);
+    refitStage();
+  }).observe(words);
 }
 function toggleDetails(root: HTMLElement, on: boolean) {
   if (!open || open.details === on) return;
@@ -148,4 +170,5 @@ export function showResults(
     showStage(state, myId, view.cast, root, open.wait);
   }
   draw(root);
+  if (fresh) watchRoom(root);
 }

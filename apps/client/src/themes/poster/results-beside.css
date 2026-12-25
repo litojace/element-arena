@@ -1,0 +1,37 @@
+/* What comes up over the results (results.css): the chat and the toasts. */
+
+/* The chat's drawer covers the court, and the words keep to the room beside
+   it: as wide as ever where they had it, else narrower (fit-words.ts fits
+   them again). body.chat-open is chat-ui.ts's class; --chat-w, chat.css's. */
+:root[data-ui="poster"] body.chat-open .rx {
+  --words: min(
+    var(--words-wide),
+    100vw - var(--chat-w) - var(--safe-left) -
+      max(var(--safe-right), var(--edge)) - 14px
+  );
+}
+/* On a small phone the rewards close up before they run past their room. */
+:root[data-ui="poster"] body.chat-open .rx-rewards {
+  justify-content: space-between;
+  gap: calc(10 * var(--u));
+}
+/* A wide screen has room for whoever stands there too. */
+@media (min-width: 1200px) {
+  :root[data-ui="poster"] body.chat-open .rx .rx-scene {
+    left: calc(var(--chat-w) + var(--safe-left) + var(--edge));
+  }
+}
+
+/* A toast stands over the court, between the chat's button and the words. */
+:root[data-ui="poster"]
+  body.battle-active[data-battle-overlay="results"]:not(.chat-open)
+  #toast {
+  --toast-l: calc(var(--safe-left) + 60px);
+  --toast-r: calc(
+    var(--words-wide) + max(var(--safe-right), var(--edge)) + 12px
+  );
+  left: calc((var(--toast-l) + 100vw - var(--toast-r)) / 2);
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100vw - var(--toast-l) - var(--toast-r));
+}

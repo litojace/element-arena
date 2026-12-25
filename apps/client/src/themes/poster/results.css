@@ -3,8 +3,6 @@
    Sizes go by --u, one CSS px on a phone and more on a larger screen, so the
    picture keeps its shape. */
 :root[data-ui="poster"] .rx {
-  --words: calc(352 * var(--u));
-  --edge: calc(10 * var(--u));
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -12,14 +10,18 @@
   background: var(--ink);
   font-family: var(--font-body);
 }
-:root[data-ui="poster"] :is(.rx, .rx-stage) {
+/* (The stage waits, and a toast stands, outside the results.) */
+:root[data-ui="poster"] .rx,
+:root[data-ui="poster"] .rx-stage,
+:root[data-ui="poster"] #toast {
   --u: clamp(1px, min(100vw / 852, 100vh / 393), 2.2px);
+  --words-wide: calc(352 * var(--u));
+  --words: var(--words-wide);
+  --edge: calc(10 * var(--u));
 }
 
 /* ---- The stage: made while the match loads, unseen until its end. */
 :root[data-ui="poster"] .rx-stage {
-  --words: calc(352 * var(--u));
-  --edge: calc(10 * var(--u));
   /* Where the feet stand, from the bottom. */
   --floor: 10%;
   position: absolute;
@@ -804,8 +806,10 @@
 }
 
 @media (max-width: 700px) {
-  :root[data-ui="poster"] :is(.rx, .rx-stage) {
-    --words: 326px;
+  :root[data-ui="poster"] .rx,
+  :root[data-ui="poster"] .rx-stage,
+  :root[data-ui="poster"] #toast {
+    --words-wide: 326px;
   }
   /* On the podium they keep to their steps. */
   :root[data-ui="poster"] .rx-actor:where(:not([data-place])) {
