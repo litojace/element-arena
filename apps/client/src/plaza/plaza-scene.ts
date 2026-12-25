@@ -5842,15 +5842,18 @@ export function openPlaza(options: PlazaScreenOptions) {
    */
   let readyWaiters: (() => void)[] = [];
   let drawnAtShow = 0;
-  /** One of the browser's frames, timed for the read-out if it drew. */
+  /** One of the browser's frames, timed for the read-out if it drew. The
+   *  next is asked for first, before the clock is read: under a test's
+   *  clock a read moves the time on by what the last frame took, and the
+   *  next frame with it. */
   function step(now: number) {
+    raf = requestAnimationFrame(step);
     const started = performance.now(),
       before = reached.drawn[0];
     runFrame(now);
     if (reached.drawn[0] > before) drawn.draw(now, performance.now() - started);
   }
   function runFrame(now: number) {
-    raf = requestAnimationFrame(step);
     reach("called");
     if (
       readyWaiters.length &&

@@ -229,3 +229,43 @@ test("nothing far off the screen is drawn, and nothing seen is missing", async (
       .toBeLessThanOrEqual(1);
   }
 });
+
+test("a frame asks for the next one before it reads the clock", async ({
+  page,
+}) => {
+  // Timing a frame must not move the next one. Under Playwright's clock a
+  // read brings the time up by what the last frame took, so a frame asked
+  // for after it came that much later: on CI's slow renderer none fell in
+  // the time an Orb Shower's test steps by (plaza-shower-banner.spec.ts).
+  await page.addInitScript(() => {
+    const w = window as any,
+      raf = window.requestAnimationFrame.bind(window),
+      read = performance.now.bind(performance);
+    // The Plaza's frame under way: clock reads before it asked for the next.
+    let reads: number | null = null;
+    w.__readsFirst = [] as number[];
+    performance.now = () => {
+      if (reads !== null) reads++;
+      return read();
+    };
+    window.requestAnimationFrame = (frame) => {
+      if (reads !== null && frame.name === "step") {
+        w.__readsFirst.push(reads);
+        reads = null;
+      }
+      return raf((now) => {
+        reads = frame.name === "step" ? 0 : null;
+        frame(now);
+        reads = null;
+      });
+    };
+  });
+  await openPlaza(page);
+  await page.evaluate(() => ((window as any).__readsFirst.length = 0));
+  await framesDrawn(page, 5);
+  const readsFirst: number[] = await page.evaluate(
+    () => (window as any).__readsFirst,
+  );
+  expect(readsFirst.length).toBeGreaterThanOrEqual(5);
+  expect(readsFirst.filter((n) => n > 0)).toEqual([]);
+});

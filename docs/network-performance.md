@@ -2681,9 +2681,15 @@ culling gave back), but tasks over 50 ms fall from 42 to 11 in four laps.
 **Memory:** bitmaps held after standing still where you arrive settle at 46 MB,
 from 32 (High, a pixel ratio of 2.81).
 
-**What is left.** One hitch of 160–300 ms once a visit, before and after
-alike, is Chrome's own full garbage collection. The night pitch keeps its
-long tasks. The right side stays the
+**What is left.** Chrome's own full garbage collections, before and after
+alike. In six traced visits of 100 s to the pitch each: 24 before and 17
+after, the longest 318 and 301 ms; the visit's longest task was one in 4 and
+in 6 of the six (the longest, 549 ms after, was only partly the collection).
+The pictures kept ahead don't make one dearer: forced with nothing to throw
+away it takes 187 ms before, 183 after, and 181 with nobody painted ahead.
+One that lands while people are still being painted may be longer (389 ms
+after, 331 before, 305 with nobody painted ahead; six each, and the ranges
+overlap). The night pitch keeps its long tasks. The right side stays the
 dearest: the fountain's falls and rings are about 3 ms of script a frame at
 this slowdown, and a quarter of the GPU's time there.
 
