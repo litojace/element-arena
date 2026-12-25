@@ -20,10 +20,11 @@ import {
   PAINTED_DIR,
   inputsHash,
 } from "../../scripts/sticker-paint/inputs.mjs";
-import { championArt } from "../../scripts/sticker-paint/champion-art";
+import { championHashes } from "../../scripts/sticker-paint/champion-art";
 import { MESSAGES } from "../../apps/client/src/i18n/all";
 import {
   STICKER_ART,
+  championDrawings,
   championsShown,
 } from "../../apps/client/src/story/stickers/paint/sticker-art";
 
@@ -119,7 +120,7 @@ describe("the pictures", () => {
     const { champions } = JSON.parse(
         readFileSync(PAINTED_DIR + "inputs.json", "utf8"),
       ),
-      now = championArt();
+      now = championHashes(championDrawings());
     const redrawn = [...championsShown()]
       .filter(([id]) => champions[id] !== now[id])
       .map(([id, { stickers }]) => `${id} (${stickers.join(", ")})`);

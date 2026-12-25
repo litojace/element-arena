@@ -20,10 +20,7 @@ import {
   CHARACTERS,
   type CharacterId,
 } from "../../../../../packages/shared/src/index";
-import {
-  RAID_BOSSES,
-  type RaidBossId,
-} from "../../../../../packages/shared/src/raid-roster";
+import { RAID_BOSSES } from "../../../../../packages/shared/src/raid-roster";
 import { fighterAvatar } from "../../fighter-art";
 import { locale, t, type MessageKey } from "../../i18n";
 import { menuIcon } from "../../menu-icons";
@@ -32,6 +29,7 @@ import { spireLandmarkArt } from "./spire-landmark";
 import { esc } from "../../ui/components";
 import { comicById } from "../comic/comics";
 import { goalText } from "../story-goal-words";
+import { stampMark } from "../chapter-stamp";
 import { stageLabel } from "../stage-label";
 import { stageRuleLines } from "../story-rules";
 import { stageWhy } from "../stage-why";
@@ -44,7 +42,9 @@ import {
   type RegionCard,
   type TrailStop,
   type WorldView,
+  startsChapter,
 } from "./world-model";
+import { elementToken, keeperToken, regionColor } from "./region-look";
 import { WORLD_SPIRE, WORLD_START } from "./world-regions";
 import {
   encoreBlock,
@@ -76,12 +76,7 @@ const count = (n: number, of: number) =>
 
 const elementName = (element: string) =>
   t(`fighters.element.${element.toLowerCase()}` as MessageKey);
-const elementToken = (element: string) => `var(--el-${element.toLowerCase()})`;
-/** A Keeper's note and its ring: its element's colour, as everywhere else. */
-const keeperToken = (keeper: RaidBossId) =>
-  elementToken(RAID_BOSSES[keeper].element);
-const keeperColor = (c: RegionCard) =>
-  c.region.keeper ? keeperToken(c.region.keeper) : "var(--ink-3)";
+const keeperColor = (c: RegionCard) => regionColor(c.region.order);
 
 /** A server date ("2026-12-26", US Pacific) as the player's language says a day. */
 function day(date: string) {
@@ -206,17 +201,24 @@ function regionCardMarkup(c: RegionCard, read: ReadonlySet<string>) {
 
 /* ------------------------------------------------------------ the trail */
 
+/** "Comic: Plan A": what a comic's stop is called where it stands alone. */
+const comicLabel = (id: string) => {
+  const comic = comicById(id);
+  return `${t("storymap.comic")}${comic ? `: ${t(comic.title)}` : ""}`;
+};
+
 function stopMarkup(
   stop: TrailStop,
   at: readonly [number, number],
   picked: boolean,
   next = false,
+  onTheWay = false,
 ) {
   const style = stopSpot(at);
   const cls = `${picked ? " is-picked" : ""}${next ? " is-next" : ""}`;
   const lock = `<span class="wm-lock">${menuIcon("lock")}</span>`;
   if (stop.kind === "comic")
-    return `<button type="button" class="wm-stop is-comic${stop.open ? "" : " is-locked"}${cls}" data-wm-stop="${esc(stop.id)}" style="${style}" aria-pressed="${picked}" aria-label="${esc(t("storymap.comic"))}"><span class="wm-dot">${menuIcon("book")}${stop.open ? "" : lock}</span></button>`;
+    return `<button type="button" class="wm-stop is-comic${onTheWay ? " is-way" : ""}${stop.open ? "" : " is-locked"}${cls}" data-wm-stop="${esc(stop.id)}" style="${style}" aria-pressed="${picked}" aria-label="${esc(comicLabel(stop.id))}"><span class="wm-dot">${menuIcon("book")}${stop.open ? "" : lock}</span></button>`;
   const open = !!stop.state?.open;
   const keeper =
     stop.stage.kind === "keeper" && "raid" in stop.stage.place
@@ -252,7 +254,7 @@ function stopCard(stop: TrailStop, element: string, chapterOrder: number) {
     const act = stop.open
       ? `<div class="wm-acts is-one"><button type="button" class="ui-btn is-primary" data-wm-read="${esc(stop.id)}"><span>${esc(t("storymap.comic.read"))}</span></button></div>`
       : locked;
-    return `<aside class="wm-card is-stop" ${edge}>${kick}<h3 class="wm-card-title">${esc(t("storymap.comic"))}</h3><p class="wm-line">${esc(comic ? t(comic.title) : "")}</p><p class="wm-line is-dim">${esc(t("storymap.comic.line"))}</p>${act}</aside>`;
+    return `<aside class="wm-card is-stop" ${edge}>${kick}<h3 class="wm-card-title">${esc(t("storymap.comic"))}</h3><p class="wm-line">${esc(comic ? t(comic.title) : "")}</p><p class="wm-line is-dim">${esc(t(comic && startsChapter(comic) ? "storymap.comic.line" : "storymap.comic.next"))}</p>${act}</aside>`;
   }
   const { stage, state } = stop;
   const bits = state?.stars ?? 0;
@@ -299,7 +301,7 @@ function notebook(
   const page =
     s.kind !== "open"
       ? `<p class="wm-locked-line">${menuIcon("lock")}<span>${esc(t("storymap.book.empty"))}</span></p>`
-      : `<div class="wm-spread"><section class="wm-page-block wm-stamp-block"><span class="wm-sub">${esc(t("storymap.book.stamp"))}</span><span class="wm-stamp${s.state.done ? " is-got" : ""}" style="--k:${keeperColor(picked)}"><b>${esc(noteOf(picked.region.order))}</b></span><p class="wm-line${s.state.done ? "" : " is-dim"}">${esc(t(s.state.done ? "storymap.book.stamp.got" : "storymap.book.stamp.todo"))}</p></section><section class="wm-page-block"><span class="wm-sub">${esc(t("storymap.book.chests"))}</span><ul class="wm-chests">${s.chapter.chests
+      : `<div class="wm-spread"><section class="wm-page-block wm-stamp-block"><span class="wm-sub">${esc(t("storymap.book.stamp"))}</span>${stampMark(picked.region.order, s.state.done ? "gold" : "empty", "wm-stamp")}<p class="wm-line${s.state.done ? "" : " is-dim"}">${esc(t(s.state.done ? "storymap.book.stamp.got" : "storymap.book.stamp.todo"))}</p></section><section class="wm-page-block"><span class="wm-sub">${esc(t("storymap.book.chests"))}</span><ul class="wm-chests">${s.chapter.chests
           .map((chest) => {
             const got = s.state.chests.find(
               (x) => x.stars === chest.stars,
@@ -323,7 +325,6 @@ function notebook(
   if (telling) {
     const page = soFarPage(told, {
       kick: (c) => chapterLine(c.element, c.order),
-      color: keeperColor,
     });
     return `<div class="wm-book" data-wm-place="notebook">${row}<div class="wm-book-page">${page}</div></div>`;
   }

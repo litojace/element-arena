@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mountStageAside } from "../../apps/client/src/lobby/stage-aside";
 import { spreadPast } from "../../apps/client/src/skins/effect-spread";
+import {
+  heldMoment,
+  STILL_PIECE_S,
+} from "../../apps/client/src/skins/still-piece";
 import { WORLD_ART } from "../../packages/shared/src/world-art";
 import { fakeClassList } from "../helpers/class-list";
 
@@ -83,6 +87,11 @@ function mount(seat: Seat | null = ALONE) {
       stage.tapped();
       stage.makeWay(id, at);
     },
+    /** The same where nothing moves: its still version. */
+    playStill: (id: string) => {
+      stage.tapped();
+      stage.makeWay(id, AT, heldMoment("entrance", id));
+    },
     aside: (what: "menu" | "invite") =>
       layer.classList.contains(`is-${what}-aside`),
   };
@@ -109,6 +118,20 @@ describe.each(["menu", "invite"] as const)(
       vi.advanceTimersByTime(from * 1000 + 1);
       expect(aside(what)).toBe(true);
       vi.advanceTimersByTime((to - from) * 1000 - 10);
+      expect(aside(what)).toBe(true);
+      vi.advanceTimersByTime(20);
+      expect(aside(what)).toBe(false);
+    });
+
+    it("from first to last for a still version that reaches it", () => {
+      const { playStill, aside } = mount();
+      playStill(SMALL);
+      vi.advanceTimersByTime(500);
+      expect(aside(what)).toBe(false);
+      playStill(WIDE);
+      vi.advanceTimersByTime(1);
+      expect(aside(what)).toBe(true);
+      vi.advanceTimersByTime(STILL_PIECE_S.entrance * 1000 - 10);
       expect(aside(what)).toBe(true);
       vi.advanceTimersByTime(20);
       expect(aside(what)).toBe(false);
@@ -234,6 +257,40 @@ describe("INVITE", () => {
     play(WIDE);
     vi.advanceTimersByTime(700);
     expect(aside("menu")).toBe(true);
+    expect(aside("invite")).toBe(false);
+  });
+});
+
+describe("a friend's entrance as they join", () => {
+  const { from, to } = wayFor.invite;
+
+  it.each([undefined, heldMoment("entrance", WIDE)])(
+    "sends INVITE off when it reaches it, never the menu (held: %o)",
+    (held) => {
+      const { stage, aside } = mount();
+      stage.friendArrives(SMALL, AT, held && heldMoment("entrance", SMALL));
+      vi.advanceTimersByTime(3000);
+      expect(aside("invite")).toBe(false);
+      stage.friendArrives(WIDE, AT, held);
+      vi.advanceTimersByTime(from * 1000 + 1);
+      expect(aside("invite")).toBe(true);
+      expect(aside("menu")).toBe(false);
+      vi.advanceTimersByTime(3000);
+      expect(aside("invite")).toBe(false);
+    },
+  );
+
+  it("keeps INVITE away until the last of two that overlap", () => {
+    const { stage, aside } = mount();
+    stage.friendArrives(WIDE, AT);
+    // Another, over long before the first one.
+    stage.friendArrives(WIDE, AT, {
+      ...heldMoment("entrance", WIDE),
+      seconds: from + 0.3,
+    });
+    vi.advanceTimersByTime(to * 1000 - 10);
+    expect(aside("invite")).toBe(true);
+    vi.advanceTimersByTime(20);
     expect(aside("invite")).toBe(false);
   });
 });

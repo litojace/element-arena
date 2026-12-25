@@ -2266,6 +2266,19 @@ moment: a second pair of pictures under and over the worn one
 worn; there is nothing else for it to change. Pictures are cut to the part
 painted (`art/painted-part.ts`).
 
+**A tap in the Lobby, at Low and with Reduce motion** (24 Dec) plays the
+fighter's Entrance or Victory as the same still picture, behind it and in
+front (`lobby/still-stage.ts`, `stillScene`): in over 350 ms, out over
+450 ms, the times of a fight's. No live rig starts and nothing is drawn per
+frame. A friend who joins shows theirs, one after another when several join.
+Your own two are painted ahead in a queue of their own: the loading curtain
+doesn't wait for them, which held it 1.0 to 1.7 s longer. With the CPU slowed
+6 times, the widest pair (Skyfall, Eclipse), three rounds: painted 1.9 to
+3.2 s after a swipe, in steps of 83 ms at most, the swipe's slowest frame as
+without them (450 to 600 ms either way), and no task over 50 ms after a tap.
+Not measured on a real phone. `tests/visual/lobby-still-stage.spec.ts` also
+checks that no piece lies over a face.
+
 **Reduce motion.** The rig and the Plaza used to stop before their effects.
 Now nothing moves, and everything shows:
 
@@ -2512,6 +2525,10 @@ it (`stage-scene/scene-canvas.ts`), only while it plays:
 - The scene's canvas covers what the scene reaches (`lobbyPad`) and the
   screen shows (`stage-room.ts`), and is let go when the last ink is gone.
 - A scene is drawn as finely as it was (`sceneDensityFor`).
+- The scene's canvas stands in a box of its own beside the fighter's
+  (`.stage-scene-place`), under every fighter in a party's row. Inside the
+  fighter's box it lay as high as the fighter, so a friend who joined in a
+  wide entrance hid whoever stood before them (found and mended 24 Dec).
 
 One thing looks different: an Aura, and a Mythical's rings, now lie over the
 part of the scene behind the fighter, where that part used to cover them.
