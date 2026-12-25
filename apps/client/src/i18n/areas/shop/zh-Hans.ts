@@ -1202,6 +1202,11 @@ const lines: Lines<typeof shop> = {
   "shop.founder.thanks": "谢谢你这么早就来支持游戏。奖励请收好！",
   // Coin packs (iap/coin-purchase.ts, docs/coin-packs.md).
   "shop.coins.title": "金币包",
+  "shop.coins.tab": "金币",
+  "shop.coins.what":
+    "金币可以购买皮肤、特效和宠物。用玩游戏赚到的金币，也都能买到。",
+  "shop.coins.bonus": "额外 +{coins}",
+  "shop.coins.back": "返回",
   "shop.coins.get": "购买金币",
   "shop.coins.landed": "{coins} 金币已到账，叮！",
   "shop.coins.guest": "先保存你的账号，金币就永远不会丢。",

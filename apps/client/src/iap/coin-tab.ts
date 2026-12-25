@@ -1,0 +1,75 @@
+/**
+ * The Shop's Coins tab, the last one: the coin packs, apart from everything
+ * bought with coins (owner, 25 Dec 2026; docs/coin-packs.md, "The screen").
+ * Drawn from the purchase state (coin-purchase.ts), read live. With no pack
+ * to sell (the server's switch, no store, no price from it) there is no tab.
+ *
+ * Colors (docs/ui-themes.md): each pack's coins read in gold, as every coin
+ * amount does, and its one button is gold and says the store's own price.
+ */
+import { t } from "../i18n";
+import { coinIcon } from "../menu-icons";
+import { coins } from "../shop-ui";
+import { actions, button, esc } from "../ui/components";
+import { coinOffers, coinPacksState, type CoinOffer } from "./coin-purchase";
+import { packPicture } from "./pack-art";
+
+/** Is anything sold here? Then the tab, and the ways to it, are there. */
+export const sellsCoins = () => coinOffers().length > 0;
+
+function packTile(pack: CoinOffer, canBuy: boolean) {
+  const { busy } = coinPacksState();
+  const amount = t("shop.founder.coins", { coins: coins(pack.coins) });
+  const bonus = pack.bonus
+    ? t("shop.coins.bonus", { coins: coins(pack.bonus) })
+    : "";
+  // --price-length: the price's type shrinks to keep its room (coin-tab.css).
+  return `<li class="coin-pack" data-coin-pack="${esc(pack.productId)}" style="--price-length:${pack.price.length}"><span class="coin-pack-art" aria-hidden="true">${packPicture(pack.productId)}</span><b class="coin-pack-amount">${coinIcon("coin-pack-coin")}<span>${esc(coins(pack.coins))}</span></b><small class="coin-pack-bonus">${esc(bonus)}</small>${button(
+    pack.price,
+    {
+      kind: "primary",
+      disabled: !canBuy || !!busy,
+      attrs: {
+        "data-coins-buy": pack.productId,
+        "aria-label": [amount, bonus, pack.price].filter(Boolean).join(", "),
+      },
+    },
+  )}</li>`;
+}
+
+/** The tab's two parts: its corner beside the tabs, and the packs.
+ * `fromItem`: it was opened from a price too high to pay. */
+export function coinTab(fromItem: boolean) {
+  const { status, busy, note } = coinPacksState();
+  const canBuy = !!status?.canBuy;
+  const news = canBuy ? note : t("shop.coins.guest");
+  const corner = fromItem
+    ? button(t("shop.coins.back"), {
+        icon: "back",
+        size: "s",
+        attrs: { "data-fit-coins-back": true },
+      })
+    : `<h3 class="coin-tab-title">${esc(t("shop.coins.title"))}</h3>`;
+  return {
+    corner: `<div class="coin-tab-corner">${corner}</div>`,
+    packs: `<section class="coin-tab" aria-label="${esc(t("shop.coins.title"))}" aria-busy="${!!busy}"><p class="ui-note coin-tab-line" role="status">${esc(news || t("shop.coins.what"))}</p><ul class="coin-packs">${coinOffers()
+      .map((p) => packTile(p, canBuy))
+      .join("")}</ul></section>`,
+  };
+}
+
+/**
+ * Too few coins: how to earn them first; then, where coin packs are sold,
+ * the way to them in the place of the Buy that can't be pressed.
+ */
+export function shortActions(earnLabel: string, buy: string) {
+  const earn = button(earnLabel, {
+    icon: "missions",
+    attrs: { "data-fit-missions": true },
+  });
+  const packs = button(t("shop.coins.get"), {
+    icon: "coin",
+    attrs: { "data-fit-coin-packs": true },
+  });
+  return actions(earn, sellsCoins() ? packs : buy);
+}

@@ -1357,6 +1357,11 @@ export const shop = {
     "Thanks for backing the game this early. Here's your loot!",
   // Coin packs (iap/coin-purchase.ts, docs/coin-packs.md).
   "shop.coins.title": "Coin packs",
+  "shop.coins.tab": "Coins",
+  "shop.coins.what":
+    "Coins buy skins, effects and pets. Everything they buy can be earned by playing, too.",
+  "shop.coins.bonus": "+{coins} bonus",
+  "shop.coins.back": "Back",
   "shop.coins.get": "Buy coins",
   "shop.coins.landed": "{coins} coins just landed. Cha-ching!",
   "shop.coins.guest": "Save your account first, so your coins never get lost.",

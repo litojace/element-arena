@@ -122,7 +122,7 @@ picture, so they hold whichever art is picked.
 | `com.litojace.elementarena.coins.2` |      $4.99 | 2,900 Coins (11)      | 2,900 coins to spend in the in-game Shop. (41)  |
 | `com.litojace.elementarena.coins.3` |      $9.99 | 6,000 Coins (11)      | 6,000 coins to spend in the in-game Shop. (41)  |
 | `com.litojace.elementarena.coins.4` |     $19.99 | 12,500 Coins (12)     | 12,500 coins to spend in the in-game Shop. (42) |
-| `com.litojace.elementarena.coins.5` |     $49.99 | 33,000 Coins (12)     | 33,000 coins to spend in the in-game Shop. (42) |
+| `com.litojace.elementarena.coins.5` |     $49.99 | 36,000 Coins (12)     | 36,000 coins to spend in the in-game Shop. (42) |
 
 ### What the owner does in App Store Connect, when the time comes
 
@@ -162,11 +162,12 @@ Replaces the "In-app purchase" paragraph in section 6:
 ```notes
 In-app purchases:
 1. Founder Pack (Non-Consumable, com.litojace.elementarena.founder), once per account, unchanged since version 1.1.
-2. Five coin packs (Consumable, com.litojace.elementarena.coins.1 to .5): 1,100, 2,900, 6,000, 12,500 and 33,000 in-game coins. They can be bought more than once.
+2. Five coin packs (Consumable, com.litojace.elementarena.coins.1 to .5): 1,100, 2,900, 6,000, 12,500 and 36,000 in-game coins. They can be bought more than once.
 
-To find them: log in with the demo account, then in the Lobby tap Shop > Today and scroll down to "Coin packs". When an item costs more coins than the player has, a "Buy coins" button leads to the same place.
+To find them: log in with the demo account, then in the Lobby tap Shop, then the last tab, Coins (on a small phone in some languages the tab shows only its coin icon). When an item costs more coins than the player has, a "Buy coins" button leads to the same place.
 
-- The exact number of coins is shown before the purchase. Nothing is random.
+- The exact number of coins is shown before the purchase, the bonus included. The bonus is a permanent part of the pack, not a limited offer. Nothing is random.
+- In the sandbox an account is credited for up to 10 packs a day.
 - Coins buy skins and other looks, pets and Lobby dens. They never expire and can't be traded, sent to another player or cashed out.
 - A pet can help in fights against bots and bosses, never against people.
 - Coins arrive as soon as our server has checked the purchase with the App Store. If the connection drops, the purchase is kept and delivered the next time the player signs in.
@@ -216,6 +217,28 @@ A new question, "I bought coins and they aren't here":
 > Email privacy@tussletails.com with your player name and the receipt from
 > Apple or Google. Refunds go through the store you paid.
 
+And "What happens to my coins after a refund?":
+
+> The coins from that pack leave your balance. If you have already spent some
+> of them, your balance stops at zero: it never goes below, and we never take
+> coins you earn by playing afterwards. You can go on playing and buying as
+> usual.
+
+(As built: a refund takes up to the pack's coins from the balance of that
+moment, and coins carry no mark of where they came from. So this promises
+nothing about coins earned **before** the refund, only after it.)
+
+### Deleting the account (in the game, English only)
+
+The dialog already says that coins go with the account. For a player who ever
+bought a coin pack, one more line, shown the way the Founder pack's is:
+
+> Coins you bought are deleted with your account and can't be restored or moved
+> to another one. Deleting your account doesn't refund a purchase: refunds go
+> through Apple or Google.
+
+**Not in the game yet:** it waits for the owner's yes.
+
 These change with 2.0, not before: until then they would be untrue.
 
 ## 6. Questions for the owner
@@ -224,3 +247,4 @@ These change with 2.0, not before: until then they would be untrue.
 2. The notice's words, and whether the mail alone is enough.
 3. The products' names, the listing line, the reviewer's notes and the
    privacy and support lines above.
+4. The two lines on refunds and on deleting an account (section 5).

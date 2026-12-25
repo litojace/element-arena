@@ -6,7 +6,10 @@ import {
   appleReceipts,
   type AppleNotice,
 } from "../../apps/server/src/iap/apple-receipts";
-import type { CoinStore } from "../../apps/server/src/iap/coin-store";
+import type {
+  CoinsCredited,
+  CoinStore,
+} from "../../apps/server/src/iap/coin-store";
 import type { FounderStore } from "../../apps/server/src/iap/founder-store";
 import {
   googleReceipts,
@@ -18,7 +21,7 @@ import type { IapOptions } from "../../apps/server/src/iap/routes";
 import {
   COIN_PACKS,
   COIN_PACKS_API,
-  type CoinCredit,
+  SANDBOX_LIMIT_MESSAGE,
 } from "../../packages/shared/src/coin-packs";
 import type { StorePlugin } from "../../apps/client/src/iap/store-plugin";
 import { FOUNDER_PACK } from "../../packages/shared/src/founder-pack";
@@ -50,7 +53,7 @@ let server: ReturnType<typeof createArenaServer>,
   accounts: ReturnType<typeof fakeAccounts>,
   url: string,
   asked: [string, ...unknown[]][],
-  answer: () => Promise<CoinCredit>,
+  answer: () => Promise<CoinsCredited>,
   bought: VerifiedPurchase,
   notice: AppleNotice,
   on: boolean;
@@ -220,6 +223,17 @@ it("a failure is a 5xx, so the app keeps the purchase and sends it again", async
   expect((await call(`${COIN_PACKS_API}/apple`, token, jws)).status).toBe(500);
   notice = { id: "n", kind: "ONE_TIME_CHARGE", purchase: bought, act: "grant" };
   expect((await notify()).status).toBe(500);
+});
+
+it("past the sandbox's day limit: a plain refusal, so the app keeps the purchase", async () => {
+  const { token } = accounts.add(false);
+  answer = async () => ({ outcome: "limit" });
+  const sent = await call(`${COIN_PACKS_API}/apple`, token, jws);
+  expect(sent.status).toBe(429);
+  expect(await sent.json()).toMatchObject({ error: SANDBOX_LIMIT_MESSAGE });
+  // Apple hears it was received: the app brings the receipt another day.
+  notice = { id: "n", kind: "ONE_TIME_CHARGE", purchase: bought, act: "grant" };
+  expect((await notify()).status).toBe(200);
 });
 
 it("Apple's notifications: each about its own product, credit, refund and reversal", async () => {

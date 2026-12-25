@@ -8,7 +8,7 @@ import { expectMarksWhole } from "./marks-cut";
 import { shopServer, type ShopServer } from "./shop-server";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 
-// The coin packs on the Shop's Today tab (docs/coin-packs.md, "The screen"):
+// The Shop's Coins tab (docs/coin-packs.md, "The screen"):
 // the store's own prices, the way to them when coins are short, and what a
 // purchase, a guest or a store without prices shows. The store and the
 // server are stand-ins (coin-fakes.ts).
@@ -16,6 +16,7 @@ const SIZES = [
   { width: 667, height: 375, phone: true, island: false },
   { width: 844, height: 390, phone: true, island: false },
   { width: 852, height: 393, phone: true, island: true },
+  { width: 1024, height: 768, phone: false, island: false },
   { width: 1440, height: 900, phone: false, island: false },
 ];
 type Size = (typeof SIZES)[number];
@@ -51,18 +52,30 @@ async function openShop(browser: Browser, o: Opened = {}) {
   await expect(page.locator(".founder-card")).toBeVisible();
   return { page, errors, done: () => context.close() };
 }
-const shelf = (page: Page) => page.locator(".coin-shelf");
+const packsTab = (page: Page) =>
+  page.locator('.fit-room [data-ui-section="coins"]');
+const packs = (page: Page) => page.locator(".coin-tab");
+const line = (page: Page) => page.locator(".coin-tab-line");
+async function openCoins(browser: Browser, o: Opened = {}) {
+  const opened = await openShop(browser, o);
+  await packsTab(opened.page).click();
+  await expect(packs(opened.page)).toBeVisible();
+  await settle(opened.page);
+  return opened;
+}
 const buy = (page: Page, n: number) =>
   page.locator(`[data-coins-buy="${COIN_PACKS[n].productId}"]`);
 
 /** Words cut or spilling out of a tile, and gold tight round a price. */
 const tileProblems = (page: Page) =>
-  shelf(page).evaluate((s) => {
+  packs(page).evaluate((s) => {
     const out: string[] = [];
     for (const tile of s.querySelectorAll<HTMLElement>(".coin-pack")) {
       const id = tile.dataset.coinPack;
       const box = tile.getBoundingClientRect();
-      for (const e of tile.querySelectorAll("svg, .coin-pack-amount, button")) {
+      for (const e of tile.querySelectorAll(
+        "svg, .coin-pack-amount, .coin-pack-bonus, button",
+      )) {
         const r = e.getBoundingClientRect();
         if (r.left < box.left - 0.5 || r.right > box.right + 0.5)
           out.push(`${id}: ${e.className} past its tile`);
@@ -79,43 +92,68 @@ const tileProblems = (page: Page) =>
   });
 
 for (const lang of ["en", "es", "vi", "zh-Hans", "ja", "ko"] as Locale[])
-  for (const size of lang === "en" ? SIZES : [SIZES[0]])
+  // Every size in English and in the two languages with the longest words; the
+  // two tightest rows of tabs in the others.
+  for (const size of ["en", "es", "vi"].includes(lang)
+    ? SIZES
+    : [SIZES[0], SIZES[3]])
     test(`the packs in ${lang} at ${label(size)}`, async ({
       browser,
     }, info) => {
       const { page, errors, done } = await openShop(browser, { size, lang });
+      // Sold on their own tab, the last; Today keeps the Founder pack alone.
+      await expect(page.locator(".coin-pack")).toHaveCount(0);
+      const tabs = page.locator(".fit-head [role=tab]");
+      await expect(tabs).toHaveCount(6);
+      await expect(tabs.last()).toHaveAttribute("data-ui-section", "coins");
+      await packsTab(page).click();
       await expect(page.locator(".coin-pack")).toHaveCount(COIN_PACKS.length);
-      // Below the Founder pack, for a player who doesn't own it.
-      const [founder, packs] = await Promise.all([
-        page.locator(".founder-card").boundingBox(),
-        shelf(page).boundingBox(),
-      ]);
-      expect(packs!.y).toBeGreaterThan(founder!.y + founder!.height);
+      await expect(page.locator(".founder-card")).toHaveCount(0);
+      await settle(page);
+      // Every tab whole, a finger tall, with nothing left to scroll to.
+      expect(
+        await tabs.evaluateAll((all) => {
+          const row = all[0].parentElement!;
+          const edge = row.getBoundingClientRect();
+          return [
+            ...(row.scrollWidth > row.clientWidth + 1
+              ? ["the row scrolls"]
+              : []),
+            ...all.flatMap((e) => {
+              const r = e.getBoundingClientRect();
+              return r.left < edge.left - 1 || r.right > edge.right + 1
+                ? [`${e.textContent} cut`]
+                : [];
+            }),
+          ];
+        }),
+      ).toEqual([]);
+      // All five at once: nothing to scroll.
+      expect(
+        await page
+          .locator(".fit-body")
+          .evaluate((e) => e.scrollHeight - e.clientHeight),
+      ).toBeLessThanOrEqual(0);
       for (const [n, pack] of COIN_PACKS.entries()) {
         const tile = page.locator(`[data-coin-pack="${pack.productId}"]`);
+        await expect(tile).toBeInViewport({ ratio: 1 });
         await expect(tile.locator(".coin-pack-amount")).toHaveText(
           pack.coins.toLocaleString("en-US"),
         );
+        const bonus = tile.locator(".coin-pack-bonus");
+        if (pack.bonus)
+          await expect(bonus).toContainText(pack.bonus.toLocaleString("en-US"));
+        else await expect(bonus).toHaveText("");
         await expect(buy(page, n)).toHaveText(US_PRICES[n]);
       }
-      for (const [where, block] of [
-        ["top", "start"],
-        ["foot", "end"],
-      ] as const) {
-        await shelf(page).evaluate(
-          (e, b) => e.scrollIntoView({ block: b }),
-          block,
-        );
-        await settle(page);
-        expect(
-          await layoutProblems(page, {
-            inset: size.island ? ISLAND : undefined,
-            phone: size.phone,
-          }),
-        ).toEqual([]);
-        await expectMarksWhole(page, `coin-packs-${lang}-${label(size)}`);
-        await snap(page, info, `coin-packs-${lang}-${where}-${label(size)}`);
-      }
+      expect(
+        await layoutProblems(page, {
+          inset: size.island ? ISLAND : undefined,
+          phone: size.phone,
+        }),
+      ).toEqual([]);
+      await expectMarksWhole(page, `coin-packs-${lang}-${label(size)}`);
+      await snap(page, info, `coin-packs-${lang}-${label(size)}`);
       expect(await tileProblems(page)).toEqual([]);
       expect(errors).toEqual([]);
       await done();
@@ -131,7 +169,7 @@ test("a long price in another currency fits, and a pack without one is left out"
     "Rp 329.000,00",
     "1.299.000 ₫",
   ];
-  const { page, done } = await openShop(browser, {
+  const { page, done } = await openCoins(browser, {
     size: SIZES[0],
     sale: { prices },
   });
@@ -140,7 +178,6 @@ test("a long price in another currency fits, and a pack without one is left out"
   expect(await tileProblems(page)).toEqual([]);
   // As the store writes it: "Rp", never "RP".
   await expect(buy(page, 2)).toHaveCSS("text-transform", "none");
-  await shelf(page).evaluate((e) => e.scrollIntoView());
   await settle(page);
   await snap(page, info, "coin-packs-long-prices-667x375");
   await done();
@@ -149,7 +186,7 @@ test("a long price in another currency fits, and a pack without one is left out"
 test("buying one: the coins land, the balance follows, and it can be bought again", async ({
   browser,
 }, info) => {
-  const { page, errors, done } = await openShop(browser);
+  const { page, errors, done } = await openCoins(browser);
   await buy(page, 1).click();
   await expect(page.locator("body")).toContainText("2,900 coins just landed");
   await expect(page.locator("body")).toContainText("5,240");
@@ -169,12 +206,11 @@ test("buying one: the coins land, the balance follows, and it can be bought agai
 test("a purchase the server can't take yet is kept, and says it is safe", async ({
   browser,
 }, info) => {
-  const { page, done } = await openShop(browser, {
+  const { page, done } = await openCoins(browser, {
     sale: { reply: { status: 503, body: { error: "Away" } } },
   });
-  // The biggest pack, furthest from the shelf's heading: still told there.
   await buy(page, 4).click();
-  const note = page.locator(".coin-shelf-note");
+  const note = line(page);
   await expect(note).toContainText("safe");
   await expect(note).toBeInViewport({ ratio: 1 });
   expect(await page.evaluate(() => (window as any).__storeCalls)).toHaveLength(
@@ -188,14 +224,13 @@ test("a purchase the server can't take yet is kept, and says it is safe", async 
 test("a guest sees the packs, can't buy, and is told why", async ({
   browser,
 }, info) => {
-  const { page, done } = await openShop(browser, {
+  const { page, done } = await openCoins(browser, {
     size: SIZES[0],
     lang: "vi",
     sale: { guest: true },
   });
-  await expect(page.locator(".coin-shelf-note")).toBeVisible();
+  await expect(line(page)).toBeVisible();
   for (const n of COIN_PACKS.keys()) await expect(buy(page, n)).toBeDisabled();
-  await shelf(page).evaluate((e) => e.scrollIntoView());
   await settle(page);
   await snap(page, info, "coin-packs-guest-vi-667x375");
   await done();
@@ -233,19 +268,34 @@ for (const [lang, size] of [
         .evaluate((e) => e.scrollHeight - e.clientHeight),
     ).toBeLessThanOrEqual(1);
     await snap(page, info, `coin-packs-short-${lang}-${label(size)}`);
+    // To the packs, and back to the very item, its list where it was.
+    const at = () =>
+      page.evaluate(() => ({
+        item: document.querySelector(".ui-panel-foot .fit-foot-text .ui-h")
+          ?.textContent,
+        top: document.querySelector(".fit-body")!.scrollTop,
+      }));
+    const before = await at();
+    expect(before.top).toBeGreaterThan(0);
     await offer.click();
-    await expect(shelf(page)).toBeInViewport();
+    await expect(packs(page)).toBeInViewport();
+    await settle(page);
+    expect(await layoutProblems(page, { phone: true })).toEqual([]);
+    await snap(page, info, `coin-packs-from-item-${lang}-${label(size)}`);
+    await page.locator("[data-fit-coins-back]").click();
+    await expect(offer).toBeVisible();
+    expect(await at()).toEqual(before);
     await done();
   });
 
-test("no packs, no shelf: a store without prices for them, and coins stay for earning", async ({
+test("no packs, no tab: a store without prices for them, and coins stay for earning", async ({
   browser,
 }) => {
   const { page, done } = await openShop(browser, {
     sale: null,
     shop: { balance: 100 },
   });
-  await expect(shelf(page)).toHaveCount(0);
+  await expect(packsTab(page)).toHaveCount(0);
   await page.locator('.fit-room [data-ui-section="skins"]').click();
   await page
     .locator(".fit-room .ui-panel-body [data-ui-item]:visible")

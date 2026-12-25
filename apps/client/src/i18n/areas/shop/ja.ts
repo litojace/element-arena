@@ -1290,6 +1290,11 @@ const lines: Lines<typeof shop> = {
     "こんなに早くから応援してくれてありがとう。ごほうびをどうぞ！",
   // Coin packs (iap/coin-purchase.ts, docs/coin-packs.md).
   "shop.coins.title": "コインパック",
+  "shop.coins.tab": "コイン",
+  "shop.coins.what":
+    "コインでスキン、エフェクト、ペットが買えるよ。どれも、遊んでためたコインでも買えるよ。",
+  "shop.coins.bonus": "ボーナス +{coins}",
+  "shop.coins.back": "もどる",
   "shop.coins.get": "コインを買う",
   "shop.coins.landed": "{coins}コインが届いたよ。チャリーン！",
   "shop.coins.guest":

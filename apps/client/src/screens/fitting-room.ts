@@ -80,7 +80,9 @@ import { t as tr, translated } from "../i18n";
 import { bundleName, petSkinName } from "../cosmetic-names";
 import { openShopStore, type StoreHooks } from "../iap/shop-store";
 import { founderPreview, type FounderPiece } from "../iap/founder-preview";
+import { sellsCoins } from "../iap/coin-tab";
 import { founderState } from "../iap/founder-purchase";
+import { leaveCoins, visitCoins } from "./coins-visit";
 import { openItemPreview } from "../item-preview";
 import "./fitting-room.css";
 
@@ -263,6 +265,8 @@ const FOCUS_KEYS = [
   "data-fit-uncart",
   "data-fit-buy-all",
   "data-fit-to-wardrobe",
+  "data-fit-coin-packs",
+  "data-coins-buy",
 ];
 
 export function openFittingRoom(
@@ -337,6 +341,8 @@ export function openFittingRoom(
   };
   function render(resetScroll = false) {
     if (closed) return;
+    // Nothing sold any more (signed out): no Coins tab to stand on.
+    if (view.section === "coins" && !sellsCoins()) view.section = "today";
     const key = focusKey();
     const html = fittingRoomMarkup(view, data());
     const next = parse(html);
@@ -1102,6 +1108,7 @@ export function openFittingRoom(
     if (busy && !d.uiSection && !d.uiMode && !d.fitPlace) return;
     let scroll = false;
     if (petClick(t)) return;
+    if (d.fitPlace || d.uiMode || d.uiSection) view.coinsFrom = undefined;
     if (d.fitPlace) {
       // The place you are in (the Wardrobe on My Pets too) stays as it is.
       if (d.fitPlace === fitPlace(view.mode)) return;
@@ -1226,12 +1233,12 @@ export function openFittingRoom(
     } else if (d.fitSave !== undefined) return void work(t, save);
     else if (d.fitMissions !== undefined) return hooks.missions();
     else if (d.fitCoinPacks !== undefined) {
-      // From a price you can't pay yet to the packs (iap/coin-shelf.ts).
-      setMode("shop");
-      view.section = "today";
-      view.cart = false;
-      render(true);
-      q("[data-coin-shelf]")?.scrollIntoView({ block: "start" });
+      visitCoins(view, body()?.scrollTop ?? 0);
+      scroll = true;
+    } else if (d.fitCoinsBack !== undefined) {
+      const top = leaveCoins(view);
+      render();
+      body()?.scrollTo({ top });
       return;
     } else if (d.fitShardsHelp !== undefined) {
       // How to earn Void Shards (shardsGuide): a dialog, so Mythic Hall

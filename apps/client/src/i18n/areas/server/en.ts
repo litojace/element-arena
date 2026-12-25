@@ -366,4 +366,6 @@ export const server = {
   "server.founder.refused": "This purchase couldn't be checked with the store.",
   "server.founder.otherAccount":
     "This store account already bought the pack for another game account, so it lives there. Sign in to that one and tap Restore purchases.",
+  "server.coins.testLimit":
+    "Test purchases stop at 10 packs a day. This one is safe: it lands the next time you open the game after midnight Pacific.",
 };
