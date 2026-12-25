@@ -311,12 +311,14 @@ deleted, for refunds, accounting and tax, without the account ID.
    ID. Once your account is deleted, that ID leads to nobody."
 4. Agreeing to the terms (new in 2.0), under "Your account": "**Agreeing to our
    terms**: which version you agreed to, and when."
-5. A suspended player who deletes the account (its own pull request, before
-   2.0), under "Deleting your account": "If your account was suspended, we keep
-   a one-way code made from the email address or sign-in it used, so that a new
-   account with the same sign-in stays suspended. The code doesn't show your
-   email address, and we use it only for that check, until the suspension is
-   lifted."
+   **The whole page with these words in it:**
+   [`apps/client/legal-drafts/privacy-2-0.html`](../apps/client/legal-drafts/privacy-2-0.html),
+   every change marked. Nothing serves it (`tests/unit/legal-drafts.test.ts`), and
+   that test fails if the live page gets a newer date than the one the draft
+   started from. The owner approves it together with the Terms.
+
+Nothing changes for a suspended player who deletes the account: we keep no
+trace of the login, as for everyone else.
 
 ## 5. Support page
 
@@ -339,12 +341,10 @@ A new question, "I bought coins and they aren't here":
 
 And "What happens to my coins after a refund?":
 
-> The coins from that pack leave your balance. If you have already spent some
-> of them, coins you earned before the refund can go too, up to the size of
-> the pack. Your balance stops at zero: it never goes below, and we never take
-> coins you earn afterwards. You can go on playing and buying as usual.
-
-(As built: coins carry no mark of where they came from.)
+> The coins from that pack leave your balance. Coins you earned by playing
+> stay yours. When you spend, earned coins go first, so a refund takes only
+> the bought coins you still have. If you've spent some, we don't take earned
+> coins to make up the rest. You can go on playing and buying as usual.
 
 ### Deleting the account (in the game, English only)
 
@@ -380,9 +380,9 @@ It is not in the game's build or on the website, and nothing links to it:
 | Coins have no expiry and can't be sent or cashed out        | Section 3's table                                                                             |
 | Guests can't buy; one Founder pack per account              | `docs/coin-packs.md`, `docs/founder-pack.md`                                                  |
 | Bonus coins arrive with the rest, and leave with a refund   | `coin-packs.ts`; `20261226130000_coin_packs.sql`                                              |
-| A refund takes what the balance holds, never more, or later | The same migration, and `arena_iap_founder_revoke` for the Founder pack                       |
+| A refund takes bought coins only; earned are spent first    | `20261226140000_refund_bought_coins.sql`, for the coin packs and the Founder pack             |
 | Chat stops, suspension, deletion                            | `arena_admin_chat_ban`, `arena_admin_set_suspended` (coins stay), `arena_admin_delete_player` |
-| A suspended player can delete the account; it lifts nothing | `20261225210000_suspended_logins.sql` (the pull request for suspended players: on main first) |
+| A suspended player can delete the account; it lifts nothing | `server.ts` (`authorize`), in the pull request for suspended players: on main first           |
 | Void Shards are never sold                                  | Section 3's table                                                                             |
 
 ### New rules, which no page of ours says today
@@ -402,7 +402,8 @@ The owner approves these as rules, not only as words:
   and an account that does it again and again is closed.
 - An account we delete for breaking the rules is owed nothing, except where the
   law says so. 30 days to appeal by email. An appeal needs the account to still
-  be there, so suspend first and delete only after the 30 days.
+  be there, so the practice is: suspend first, delete after 30 days
+  ([accounts-setup.md](accounts-setup.md)).
 - Closing the game: at least 30 days' notice, and sales stop the day it is
   announced.
 - "As is", a limit on what we owe, 30 days of trying by email, then California
@@ -475,6 +476,23 @@ read at the source.
 - **Norway, Iceland and Liechtenstein** follow much of the EU's consumer law,
   and the Norwegian Consumer Authority co-led the principles above, so they are
   left out with the EU (the coordinating session's check, 25 Dec 2026).
+- **United Kingdom: not settled, so left out** (25 Dec 2026). The Consumer
+  Contracts Regulations 2013 give 14 days to cancel digital content, unless the
+  buyer agreed to get it at once and acknowledged losing that right
+  ([regulation 37](https://www.legislation.gov.uk/uksi/2013/3134/regulation/37)).
+  Apple's own UK paper says the same for its store
+  ([right of withdrawal](https://apple.com/legal/internet-services/itunes/uk/rightofwithdrawal-uk.pdf)),
+  but we found nothing that settles whether that covers the developer too. Nor
+  did we find anything from the Competition and Markets Authority on in-game
+  currency as such; the older
+  [principles for online and app-based games](https://www.gov.uk/government/publications/principles-for-online-and-app-based-games)
+  (2014) ask for clear prices. The Founder pack is on sale there today, which
+  this doesn't change: the same question for a lawyer.
+- **Switzerland: on sale.** Swiss law has no general right to cancel an online
+  purchase
+  ([the government's page for small businesses](https://www.kmu.admin.ch/en/what-is-a-cancellation-right),
+  [CMS](https://cms.law/en/che/publication/navigating-swiss-consumer-law-essential-insights-for-legal-professionals)).
+  Nothing was found on in-game currency.
 - **China mainland** stays off, as today (app-store-listing.md, section 9).
 
 ### Các nước chưa bán gói xu, và cách bỏ chọn
@@ -482,7 +500,7 @@ read at the source.
 Tên nút dưới đây là theo màn hình bạn đã thấy ngày 25 Dec 2026, lúc tắt bán gói
 Sáng Lập ở Liên minh châu Âu. App Store Connect có thể ghi tên nước hơi khác.
 
-**Bỏ chọn 32 nước:**
+**Bỏ chọn 33 nước:**
 
 - **Châu Á (2):** Japan (Nhật Bản), South Korea (Hàn Quốc, có thể ghi là
   "Korea, Republic of").
@@ -494,14 +512,14 @@ Sáng Lập ở Liên minh châu Âu. App Store Connect có thể ghi tên nư�
   Romania, Slovakia, Slovenia, Spain (Tây Ban Nha), Sweden (Thụy Điển).
 - **Ba nước theo luật gần giống châu Âu (3):** Norway (Na Uy), Iceland,
   Liechtenstein. Nếu danh sách của Apple không có Liechtenstein thì bỏ qua.
+- **Chưa kiểm tra xong luật (1):** United Kingdom (Anh).
 
 **Bỏ chọn thêm China mainland** (Trung Quốc đại lục): game không có ở đó.
 
-**Vẫn bán:** United Kingdom (Anh) và Switzerland (Thụy Sĩ) không nằm trong danh
-sách trên.
+**Vẫn bán:** Switzerland (Thụy Sĩ) không nằm trong danh sách trên.
 
-**Con số phải thấy ở trên cùng: 142 of 175** (175 trừ 32 trừ China mainland).
-Nếu Apple không có Liechtenstein trong danh sách thì là **143 of 175**. Số khác
+**Con số phải thấy ở trên cùng: 141 of 175** (175 trừ 33 trừ China mainland).
+Nếu Apple không có Liechtenstein trong danh sách thì là **142 of 175**. Số khác
 nghĩa là còn sót hoặc bỏ nhầm một nước.
 
 **Làm lần lượt cho cả 5 gói** (`com.litojace.elementarena.coins.1` đến `.5`):
@@ -510,9 +528,9 @@ nghĩa là còn sót hoặc bỏ nhầm một nước.
 2. Ở cột bên trái, bấm **In-App Purchases**, rồi bấm vào gói xu.
 3. Ở mục **Availability**, bấm **Edit** (gói mới tạo có thể ghi là **Set Up
    Availability**).
-4. Bỏ chọn 32 nước ở trên và China mainland.
+4. Bỏ chọn 33 nước ở trên và China mainland.
 5. Bấm **Done**, rồi bấm **Save**. Chưa bấm Save thì chưa lưu.
-6. Xem con số ở trên cùng: 142 (hoặc 143) of 175.
+6. Xem con số ở trên cùng: 141 (hoặc 142) of 175.
 
 **Nếu hiện ra hộp thoại có nút "Next" thì dừng lại, bấm Cancel.** Đó là trang
 của cả ứng dụng, không phải của gói xu: đổi ở đó là gỡ game khỏi các nước ấy.
@@ -542,54 +560,20 @@ A yes or a change to each of these:
    privacy and support lines (sections 2 to 5).
 4. The two lines on refunds and on deleting an account (section 5).
 
-## 9. Estimate: telling bought coins from earned ones (no code yet)
+## 9. Bought coins and earned coins
 
-The question: can a refund take back only coins that were bought, never earned
-ones, with nothing new shown to the player?
+Built on 25 Dec 2026, as proposed: a refund takes back only coins that were
+bought, with earned coins spent first. How it works, and what to do when a
+ledger doesn't add up: [coin-packs.md](coin-packs.md), "Refunds".
 
-**Yes, and without touching the balance.** Every change of a balance is already
-written in `arena_coin_ledger`, with its reason. Checked on production on 25
-Dec 2026 (totals only): the ledger adds up to the balance for every wallet. So
-nothing needs to be marked: at the moment of a refund, the server can read the
-player's ledger from the first line and work out how much of today's balance
-was bought.
+| Example: 3,000 earned, buys 6,000, spends 4,000, earns 500, refund | Coins |
+| ------------------------------------------------------------------ | ----: |
+| Balance before the refund                                          | 5,500 |
+| Of it, bought                                                      | 5,000 |
+| Taken back                                                         | 5,000 |
+| Left to the player                                                 |   500 |
 
-**What it takes:**
-
-- One database function that reads a player's ledger in order and answers "of
-  this balance, so much was bought".
-- The two refund functions (Founder pack, coin packs) ask it, and take back at
-  most that much. What is missing is recorded and not collected, as now.
-- Tests for each order of buying, earning, spending, refunding and a refund
-  Apple reverses; a line changed in the Terms, the Support page and
-  `docs/coin-packs.md`.
-
-It is a small change: one migration, no change to the wallet, the Shop, rewards
-or the client. It would replace functions that this branch has not shipped yet,
-except the Founder pack's refund, which is live.
-
-**Which coins are spent first: earned ones (recommended).**
-
-| Example: 3,000 earned, buys 6,000, spends 4,000, earns 500, refund | Earned first | Bought first | As built now |
-| ------------------------------------------------------------------ | -----------: | -----------: | -----------: |
-| Balance before the refund                                          |        5,500 |        5,500 |        5,500 |
-| Of it, bought                                                      |        5,000 |        2,000 |            – |
-| Taken back                                                         |        5,000 |        2,000 |        5,500 |
-| Left to the player                                                 |          500 |        3,500 |            0 |
-
-With either order a refund never takes earned coins that are still there.
-Earned first also leaves little to gain from buying, spending and asking for
-the money back. Bought first is kinder and easier to misuse. Its cost: more of
-a balance counts as bought and unspent, which matters where the law looks at
-unspent paid coins (Japan's threshold, section 7).
-
-**Today's balances and Founder buyers:** nothing to convert. The Founder pack's
-6,000 coins are in the ledger under their own reason and count as bought.
-Coins an administrator adds or takes count as earned.
-
-**The risk:** low, and it sits in one place. The answer is only as good as the
-ledger, so no one may ever prune it, and the function first checks that the
-ledger adds up to the balance. If it doesn't, the refund falls back to today's
-rule and the log says so. Two refunds or a purchase at the same moment are
-already kept in line by the lock on the player's row; the wallet's row needs
-the same lock before the ledger is read.
+Earned first leaves little to gain from buying, spending and asking for the
+money back. Its cost: more of a balance counts as bought and unspent, which
+matters where the law looks at unspent paid coins (Japan's threshold, section
+7).

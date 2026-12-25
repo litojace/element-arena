@@ -38,6 +38,19 @@ describe("legal drafts", () => {
     }
   });
 
+  it("the privacy draft starts from the page players have today", () => {
+    // Published as it is, an older copy would undo what the live page says.
+    const read = (file: string) =>
+      readFileSync(path.join(ROOT, "apps/client", file), "utf8");
+    const live = /Effective (\w+ \d+, \d{4})/.exec(
+      read("public/privacy.html"),
+    )?.[1];
+    expect(live).toBeTruthy();
+    expect(
+      read("legal-drafts/privacy-2-0.html").replace(/\s+/g, " "),
+    ).toContain(`the page effective ${live} with the changes`);
+  });
+
   it("aren't in anything the game or the website serves", () => {
     for (const folder of SERVED)
       expect(legalDraftsIn(path.join(ROOT, folder)), folder).toEqual([]);
