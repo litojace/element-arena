@@ -108,25 +108,43 @@ function night(c: HTMLCanvasElement, tint: string, amount: number) {
   g.restore();
 }
 
-/** A Plaza house at night: graded, its glass lit warm, snow on its roof. */
+/** Each painted house's glass, in the picture's own pixels: its windows'
+ * panes and its door's fanlight (found once from the pictures, kept as
+ * shapes so the light sits exactly in the glass). */
+const GLASS: Record<string, [number, number, number, number, "win" | "fan"][]> =
+  {
+    "plaza-house-wall-d8f5e4-roof-2a8a7a-shutters-ffd65b-sd-3-w-160-hgt.webp": [
+      [85, 281, 123, 344, "win"],
+      [277, 281, 315, 344, "win"],
+      [173, 316, 227, 343, "fan"],
+    ],
+    "plaza-house-wall-e2ecff-roof-ef7a3a-shutters-4fae46-sd-5-w-150-hgt.webp": [
+      [80, 281, 120, 344, "win"],
+      [260, 281, 300, 344, "win"],
+      [163, 317, 217, 343, "fan"],
+    ],
+    "plaza-house-wall-ffd6e0-roof-3f6fd0-shutters-ffffff-sd-2-w-140-win.webp": [
+      [97, 281, 134, 340, "win"],
+      [187, 317, 240, 343, "fan"],
+    ],
+    "plaza-house-wall-ffe9c8-roof-e8564a-shutters-5fb3ff-sd-1-w-150-hgt.webp": [
+      [80, 278, 120, 347, "win"],
+      [260, 278, 300, 347, "win"],
+      [163, 317, 217, 343, "fan"],
+    ],
+    "plaza-house-wall-fff1b8-roof-8a4ad0-shutters-ff9bd2-sd-4-w-150-win.webp": [
+      [101, 281, 141, 344, "win"],
+      [199, 317, 253, 343, "fan"],
+    ],
+  };
+
+/** A Plaza house at night: graded to night, its panes lit warm as shapes,
+ * a soft pool of light on the wall under each window, snow on its roof. */
 async function house(file: string, scale: number) {
   const i = await img(PAINTED.replace(/\/?$/, "/") + file);
   const c = canvas(i.width * scale, i.height * scale);
   const g = ctx(c);
   g.drawImage(i, 0, 0, c.width, c.height);
-  const raw = g.getImageData(0, 0, c.width, c.height);
-  const glass: [number, number][] = [];
-  for (let p = 0; p < raw.data.length; p += 4) {
-    const [r, gg, b, al] = [
-      raw.data[p],
-      raw.data[p + 1],
-      raw.data[p + 2],
-      raw.data[p + 3],
-    ];
-    if (al > 200 && b > 200 && gg > 195 && r > 170 && b >= r)
-      glass.push([(p / 4) % c.width, Math.floor(p / 4 / c.width)]);
-  }
-  // Night: deep blue over everything, then the windows lit.
   g.save();
   g.globalCompositeOperation = "multiply";
   g.fillStyle = "#56628f";
@@ -134,27 +152,57 @@ async function house(file: string, scale: number) {
   g.globalCompositeOperation = "destination-in";
   g.drawImage(i, 0, 0, c.width, c.height);
   g.restore();
-  const lit = g.getImageData(0, 0, c.width, c.height);
-  for (const [x, y] of glass) {
-    const q = (y * c.width + x) * 4;
-    const v = 0.75 + (0.25 * ((x * 7 + y * 3) % 5)) / 4;
-    lit.data[q] = 255;
-    lit.data[q + 1] = Math.round(206 * v);
-    lit.data[q + 2] = Math.round(120 * v);
+  for (const [x0, y0, x1, y1, kind] of GLASS[file] ?? []) {
+    const x = x0 * scale,
+      y = y0 * scale,
+      w = (x1 - x0) * scale,
+      h = (y1 - y0) * scale;
+    // The pool of light on the wall below and round the window.
+    const cx = x + w / 2;
+    const pool = g.createRadialGradient(
+      cx,
+      y + h * 0.7,
+      2,
+      cx,
+      y + h * 0.7,
+      w * 1.6,
+    );
+    pool.addColorStop(0, "rgba(255,190,110,.35)");
+    pool.addColorStop(1, "rgba(255,190,110,0)");
+    g.save();
+    g.globalCompositeOperation = "source-atop";
+    g.fillStyle = pool;
+    g.fillRect(cx - w * 1.6, y - w * 0.4, w * 3.2, h + w * 2.2);
+    g.restore();
+    // The glass itself, lit from inside: warmer at the bottom.
+    const glass = g.createLinearGradient(0, y, 0, y + h);
+    glass.addColorStop(0, "#ffd890");
+    glass.addColorStop(1, "#ffb45a");
+    g.fillStyle = glass;
+    g.beginPath();
+    if (kind === "fan") {
+      g.moveTo(x, y + h);
+      g.lineTo(x, y + h * 0.6);
+      g.quadraticCurveTo(x + w / 2, y - h * 0.4, x + w, y + h * 0.6);
+      g.lineTo(x + w, y + h);
+      g.closePath();
+    } else g.rect(x, y, w, h);
+    g.fill();
+    // Its mullions, as the painted frame had them.
+    g.strokeStyle = "rgba(70,52,46,.9)";
+    g.lineWidth = Math.max(1.2, 2 * scale);
+    g.beginPath();
+    if (kind === "fan") {
+      g.moveTo(cx, y + h);
+      g.lineTo(cx, y + h * 0.15);
+    } else {
+      g.moveTo(cx, y);
+      g.lineTo(cx, y + h);
+      g.moveTo(x, y + h * 0.5);
+      g.lineTo(x + w, y + h * 0.5);
+    }
+    g.stroke();
   }
-  g.putImageData(lit, 0, 0);
-  // The windows' glow on the wall round them.
-  const glow = canvas(c.width, c.height);
-  const gl = ctx(glow);
-  gl.filter = "blur(10px)";
-  gl.fillStyle = "rgba(255,190,110,.9)";
-  for (let k = 0; k < glass.length; k += 9)
-    gl.fillRect(glass[k][0] - 2, glass[k][1] - 2, 5, 5);
-  g.save();
-  g.globalCompositeOperation = "lighter";
-  g.globalAlpha = 0.28;
-  g.drawImage(glow, 0, 0);
-  g.restore();
   snowOnTops(c, 5, 16 * scale);
   return c;
 }
@@ -171,69 +219,85 @@ function tree(w: number, sd: number, k: number) {
   // Night on the needles, then snow on the boughs.
   night(c, "#2a3a6a", 0.3);
   snowOnTops(c, 10, 8);
-  // Find the bough tips: the silhouette's ends, row by row.
   const a = g.getImageData(0, 0, c.width, c.height).data;
-  const edge = (y: number, side: number) => {
-    const row = y * c.width;
-    if (side < 0) {
-      for (let x = 0; x < c.width; x++)
-        if (a[(row + x) * 4 + 3] > 200) return x;
-    } else
-      for (let x = c.width - 1; x >= 0; x--)
-        if (a[(row + x) * 4 + 3] > 200) return x;
-    return -1;
-  };
-  const lights = canvas(c.width, c.height);
-  const li = ctx(lights);
-  const baubles: [number, number, string][] = [];
+  const solid = (x: number, y: number) =>
+    x >= 0 &&
+    y >= 0 &&
+    x < c.width &&
+    y < c.height &&
+    a[(Math.round(y) * c.width + Math.round(x)) * 4 + 3] > 200;
+  // The tip of the tree: its highest solid pixel.
+  let tipY = 0,
+    tipX = c.width / 2;
+  find: for (let y = 0; y < c.height; y++)
+    for (let x = 0; x < c.width; x++)
+      if (solid(x, y)) {
+        tipY = y;
+        tipX = x;
+        break find;
+      }
+  // Bough tips: solid points with open air just below (a bough's lower
+  // edge), scattered, never in a line, none too near another.
+  const tips: [number, number][] = [];
+  for (let k = 0; k < 9000 && tips.length < 400; k++) {
+    const x = rnd() * c.width,
+      y = tipY + 60 + rnd() * (c.height - tipY - 200);
+    if (solid(x, y) && !solid(x, y + 9) && !solid(x, y + 16)) tips.push([x, y]);
+  }
   const COLS = [
     "#e8413a",
     "#ffc23d",
-    "#4aa3ff",
     "#e8413a",
     "#ffd65b",
+    "#4aa3ff",
     "#b86bff",
+    "#e8413a",
+    "#ffc23d",
   ];
-  const top = H * 0.12;
-  for (let y = Math.round(top + 70); y < H - 90; y += 46) {
-    for (const side of [-1, 1]) {
-      const x = edge(y, side);
-      if (x < 0) continue;
-      baubles.push([
-        x - side * (16 + rnd() * 10),
-        y + 14,
-        COLS[baubles.length % COLS.length],
-      ]);
-    }
-    // And some inside the tree, on the lit side more.
-    const l = edge(y, -1),
-      r = edge(y, 1);
-    if (r - l > 120)
-      baubles.push([
-        l + (r - l) * (0.3 + rnd() * 0.45),
-        y + 22,
-        COLS[(baubles.length + 2) % COLS.length],
-      ]);
+  const baubles: [number, number, string, number][] = [];
+  // And inside the tree, on the boughs there too.
+  for (let k = 0; k < 6000 && tips.length < 700; k++) {
+    const x = rnd() * c.width,
+      y = tipY + 80 + rnd() * (c.height - tipY - 220);
+    if (solid(x - 34, y) && solid(x + 34, y) && solid(x, y)) tips.push([x, y]);
   }
-  // Lights: swags of warm bulbs round the tree.
+  for (const [x, y] of tips) {
+    if (baubles.length >= 30) break;
+    if (baubles.some(([bx, by]) => Math.hypot(bx - x, by - y) < 62)) continue;
+    baubles.push([
+      x,
+      y + 10,
+      COLS[Math.floor(rnd() * COLS.length)],
+      7 + rnd() * 5,
+    ]);
+  }
+  // Lights: a few swags across the tree, their bulbs spaced by the tree's
+  // width, glowing softly so the needles keep their green.
+  const edge = (y: number, side: number) => {
+    if (side < 0) {
+      for (let x = 0; x < c.width; x++) if (solid(x, y)) return x;
+    } else for (let x = c.width - 1; x >= 0; x--) if (solid(x, y)) return x;
+    return -1;
+  };
   const bulbs: [number, number][] = [];
-  for (let y = Math.round(top + 50); y < H - 110; y += 68) {
-    const l = edge(y, -1) + 18,
-      r = edge(y + 30, 1) - 18;
-    for (let u = 0; u <= 1.001; u += 0.1) {
-      const x = l + (r - l) * u,
-        yy = y + 30 * u + 14 * Math.sin(Math.PI * u);
-      bulbs.push([x, yy]);
+  for (let y = tipY + 90; y < c.height - 120; y += 74) {
+    const l = edge(y, -1) + 22,
+      r = edge(y + 30, 1) - 22;
+    const n = Math.max(3, Math.round((r - l) / 44));
+    for (let k = 0; k <= n; k++) {
+      const u = k / n;
+      bulbs.push([l + (r - l) * u, y + 30 * u + 16 * Math.sin(Math.PI * u)]);
     }
   }
-  // The bulbs warm the needles round them.
+  const lights = canvas(c.width, c.height);
+  const li = ctx(lights);
   li.globalCompositeOperation = "lighter";
   for (const [x, y] of bulbs) {
-    const gr = li.createRadialGradient(x, y, 0, x, y, 34);
-    gr.addColorStop(0, "rgba(255,200,120,.55)");
+    const gr = li.createRadialGradient(x, y, 0, x, y, 26);
+    gr.addColorStop(0, "rgba(255,200,120,.32)");
     gr.addColorStop(1, "rgba(255,200,120,0)");
     li.fillStyle = gr;
-    li.fillRect(x - 34, y - 34, 68, 68);
+    li.fillRect(x - 26, y - 26, 52, 52);
   }
   li.globalCompositeOperation = "destination-in";
   li.drawImage(c, 0, 0);
@@ -241,42 +305,48 @@ function tree(w: number, sd: number, k: number) {
   g.globalCompositeOperation = "lighter";
   g.drawImage(lights, 0, 0);
   g.restore();
-  // The wire, then the bulbs themselves.
-  g.strokeStyle = "rgba(30,40,30,.6)";
-  g.lineWidth = 1.2;
   for (const [x, y] of bulbs) {
-    g.fillStyle = "#fff3c4";
-    g.beginPath();
-    g.arc(x, y, 3.4, 0, Math.PI * 2);
-    g.fill();
-    const gr = g.createRadialGradient(x, y, 0, x, y, 10);
-    gr.addColorStop(0, "rgba(255,226,150,.9)");
+    const gr = g.createRadialGradient(x, y, 0, x, y, 9);
+    gr.addColorStop(0, "rgba(255,226,150,.85)");
     gr.addColorStop(1, "rgba(255,226,150,0)");
     g.fillStyle = gr;
-    g.fillRect(x - 10, y - 10, 20, 20);
+    g.fillRect(x - 9, y - 9, 18, 18);
+    g.fillStyle = "#fff3c4";
+    g.beginPath();
+    g.arc(x, y, 3, 0, Math.PI * 2);
+    g.fill();
   }
-  // Baubles: a cap, a highlight up-left, a soft shade down-right.
-  for (const [x, y, col] of baubles) {
+  // Baubles, each hanging from its bough tip: a cap, a highlight up-left
+  // toward the tree's own lights, a soft shade down-right.
+  for (const [x, y, col, r] of baubles) {
     g.strokeStyle = "rgba(60,40,30,.8)";
     g.lineWidth = 1;
     g.beginPath();
-    g.moveTo(x, y - 18);
-    g.lineTo(x, y - 11);
+    g.moveTo(x, y - r - 9);
+    g.lineTo(x, y - r - 2);
     g.stroke();
     g.fillStyle = "#d9b36a";
-    g.fillRect(x - 3, y - 13, 6, 4);
-    const gr = g.createRadialGradient(x - 4, y - 4, 1, x, y, 11);
+    g.fillRect(x - r * 0.3, y - r - 3, r * 0.6, 4);
+    const gr = g.createRadialGradient(
+      x - r * 0.4,
+      y - r * 0.4,
+      1,
+      x,
+      y,
+      r * 1.1,
+    );
     gr.addColorStop(0, "#ffffff");
     gr.addColorStop(0.25, col);
     gr.addColorStop(1, "#2a1a30");
     g.fillStyle = gr;
     g.beginPath();
-    g.arc(x, y, 10, 0, Math.PI * 2);
+    g.arc(x, y, r, 0, Math.PI * 2);
     g.fill();
     g.strokeStyle = "rgba(70,40,30,.75)";
-    g.lineWidth = 1;
     g.stroke();
   }
+  const top = tipY;
+  void tipX;
   return { c, tipY: top, bulbs };
 }
 
@@ -348,7 +418,11 @@ async function champion(
     // Only where the hat is and the skull isn't: the copy's edges lie on
     // the hat's own outline, so no seam shows anywhere on the head.
     const skull = `M${left.join("L")}L${right.join("L")}Z`;
-    const hatArea = hat.shapes.map((d) => `<path d="${d}" fill="#fff" stroke="#fff" stroke-width="2.4"/>`).join("");
+    const hatArea = hat.shapes
+      .map(
+        (d) => `<path d="${d}" fill="#fff" stroke="#fff" stroke-width="2.4"/>`,
+      )
+      .join("");
     extra = hat.svg;
     if (o.poke !== false)
       extra +=
@@ -542,17 +616,44 @@ function lidLeaning(
   col: string,
   rib: string,
 ) {
+  // The lid stands on its rim on the snow, its top face toward us, tipped
+  // back against the box's side: a slab with the ribbon's cross and a bow.
+  const h = w * 0.62,
+    rim = 16;
   g.save();
   g.translate(x, foot);
-  g.rotate(-0.32);
+  g.rotate(-0.22);
   g.strokeStyle = "#4a2f26";
   g.lineWidth = 2;
-  g.fillStyle = col;
-  g.fillRect(0, -w, 18, w);
-  g.strokeRect(0, -w, 18, w);
+  g.lineJoin = "round";
+  g.fillStyle = "#2f6fb0";
+  g.fillRect(-w / 2 + 6, -h - rim + 8, w, rim);
+  g.strokeRect(-w / 2 + 6, -h - rim + 8, w, rim);
+  const face = g.createLinearGradient(-w / 2, -h, w / 2, 0);
+  face.addColorStop(0, col);
+  face.addColorStop(1, "#2f6fb0");
+  g.fillStyle = face;
+  g.fillRect(-w / 2, -h, w, h);
+  g.strokeRect(-w / 2, -h, w, h);
   g.fillStyle = rib;
-  g.fillRect(0, -w / 2 - 7, 18, 14);
-  g.strokeRect(0, -w / 2 - 7, 18, 14);
+  g.fillRect(-7, -h, 14, h);
+  g.strokeRect(-7, -h, 14, h);
+  g.fillRect(-w / 2, -h / 2 - 7, w, 14);
+  g.strokeRect(-w / 2, -h / 2 - 7, w, 14);
+  for (const sx of [-1, 1]) {
+    g.beginPath();
+    g.ellipse(sx * 13, -h / 2 - 2, 14, 9, sx * 0.5, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
+  }
+  g.beginPath();
+  g.arc(0, -h / 2, 5.5, 0, Math.PI * 2);
+  g.fill();
+  g.stroke();
+  g.fillStyle = "rgba(250,252,255,.95)";
+  g.beginPath();
+  g.ellipse(0, -h - rim + 8, w * 0.48, 5, 0, 0, Math.PI * 2);
+  g.fill();
   g.restore();
 }
 
@@ -680,18 +781,22 @@ function snowball(
   roll = 0,
 ) {
   g.save();
-  g.fillStyle = "rgba(190,205,235,.8)";
+  // The rolled track behind it: a flattened, slightly sunk strip of snow.
+  const tr = g.createLinearGradient(x - r * 4, 0, x, 0);
+  tr.addColorStop(0, "rgba(170,186,222,0)");
+  tr.addColorStop(1, "rgba(170,186,222,.75)");
+  g.fillStyle = tr;
   g.beginPath();
-  g.ellipse(
-    x - track * r * 1.2,
-    foot + 2,
-    r * 1.3,
-    r * 0.16,
-    0,
-    0,
-    Math.PI * 2,
-  );
+  g.ellipse(x - r * 1.9, foot + 4, r * 2.2, r * 0.13, 0, 0, Math.PI * 2);
   g.fill();
+  // Its own contact shadow, right under it.
+  g.filter = "blur(4px)";
+  g.fillStyle = "rgba(40,50,96,.45)";
+  g.beginPath();
+  g.ellipse(x + 6, foot + 2, r * 0.82, r * 0.14, 0, 0, Math.PI * 2);
+  g.fill();
+  g.filter = "none";
+  void track;
   const gr = g.createRadialGradient(
     x - r * 0.45,
     foot - r * 1.4,
@@ -735,7 +840,7 @@ function lightString(
   const [x0, y0] = from,
     [x1, y1] = to;
   const mx = (x0 + x1) / 2,
-    my = Math.max(y0, y1) + 40;
+    my = Math.max(y0, y1) + 70;
   g.save();
   g.strokeStyle = "rgba(34,44,34,.85)";
   g.lineWidth = 2;
@@ -843,7 +948,7 @@ const W = 1080,
   TREE_FOOT = 1300;
 
 const CAST: Placed[] = [
-  { id: "voltkit", dir: "left", x: 200, y: 1318, size: 290, mood: "happy" },
+  { id: "voltkit", dir: "left", x: 168, y: 1300, size: 290, mood: "happy" },
   {
     id: "sunbara",
     dir: "down",
@@ -854,12 +959,12 @@ const CAST: Placed[] = [
     flop: -1,
     poke: false,
   },
-  { id: "astrabun", dir: "down", x: 360, y: 1440, size: 300, mood: "happy" },
-  { id: "glacelle", dir: "right", x: 140, y: 1545, size: 320, mood: "happy" },
+  { id: "astrabun", dir: "down", x: 392, y: 1440, size: 300, mood: "happy" },
+  { id: "glacelle", dir: "right", x: 182, y: 1556, size: 320, mood: "happy" },
   {
     id: "wombolder",
     dir: "right",
-    x: 430,
+    x: 480,
     y: 1578,
     size: 340,
     hat: true,
@@ -868,7 +973,7 @@ const CAST: Placed[] = [
   {
     id: "pyranda",
     dir: "down",
-    x: 740,
+    x: 790,
     y: 1562,
     size: 350,
     mood: "happy",
@@ -954,6 +1059,39 @@ async function assets(): Promise<Assets> {
       rnd() < 0.5 ? "rgba(255,255,255,.35)" : "rgba(120,140,190,.12)";
     g.fillRect(x, y, 2 + rnd() * 3, 1.2);
   }
+  // Soft drifts and a few trails of footprints, very light.
+  seed = 47;
+  for (let i = 0; i < 14; i++) {
+    const x = rnd() * W,
+      y = 1060 + rnd() * (H - 1080),
+      w = 120 + rnd() * 220;
+    const dr = g.createRadialGradient(x, y - 6, 4, x, y, w);
+    dr.addColorStop(0, "rgba(255,255,255,.55)");
+    dr.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = dr;
+    g.beginPath();
+    g.ellipse(x, y, w, w * 0.14, 0, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = "rgba(120,138,190,.14)";
+    g.beginPath();
+    g.ellipse(x + w * 0.1, y + w * 0.09, w * 0.8, w * 0.05, 0, 0, Math.PI * 2);
+    g.fill();
+  }
+  for (const [x0, y0, dx, dy] of [
+    [60, 1700, 70, -18],
+    [700, 1760, 64, -26],
+    [880, 1150, -40, 20],
+    [300, 1840, 76, -8],
+  ]) {
+    for (let k = 0; k < 7; k++) {
+      const x = x0 + dx * k,
+        y = y0 + dy * k + (k % 2 ? 10 : -10);
+      g.fillStyle = "rgba(110,128,180,.13)";
+      g.beginPath();
+      g.ellipse(x, y, 9, 5, Math.atan2(dy, dx), 0, Math.PI * 2);
+      g.fill();
+    }
+  }
   const pool = g.createRadialGradient(
     TREE_X,
     TREE_FOOT + 40,
@@ -969,7 +1107,7 @@ async function assets(): Promise<Assets> {
   g.fillRect(0, 900, W, H - 900);
   shadow(g, TREE_X, TREE_FOOT, 520, TREE_X);
   seed = 5;
-  const tr = tree(170, 41, 3.0);
+  const tr = tree(170, 41, 2.6);
   const st = star(40);
   const petSvg = petSvgById("pet-sproutling-frost", {
     scope: "xmas",
@@ -1034,14 +1172,14 @@ function compose(g: Ctx, A: Assets, t: number, end: number) {
   g.drawImage(
     A.star,
     TREE_X - A.star.width / 2,
-    treeTop + A.tree.tipY - A.star.height / 2 + 6,
+    treeTop + A.tree.tipY - A.star.height / 2 - 12,
   );
   g.restore();
   if (lit > 0.4) {
     g.save();
     g.globalCompositeOperation = "lighter";
     const sx = TREE_X,
-      sy = treeTop + A.tree.tipY + 6;
+      sy = treeTop + A.tree.tipY - 12;
     const gr = g.createRadialGradient(sx, sy, 0, sx, sy, 220);
     gr.addColorStop(0, `rgba(255,226,150,${0.35 * (lit - 0.35)})`);
     gr.addColorStop(1, "rgba(255,226,150,0)");
@@ -1070,12 +1208,12 @@ function compose(g: Ctx, A: Assets, t: number, end: number) {
     let ox = 0;
     if (a.id === "wombolder") ox = 22 * ease(t / end);
     if (a.id === "astrabun") {
-      lidLeaning(g, a.x + 118, a.y + 14, 120, "#4aa3ff", "#ffd65b");
+      // (its lid leans on the box, drawn after it)
     }
     shadow(g, a.x + ox, a.y, a.size, TREE_X);
     if (a.id === "pyranda") {
       const melt = ease(t / end);
-      snowman(g, 925, 1508, 0.95, melt);
+      snowman(g, 962, 1512, 0.88, melt);
     }
     // Astrabun bobs up out of its box and back.
     const rise =
@@ -1092,6 +1230,8 @@ function compose(g: Ctx, A: Assets, t: number, end: number) {
       present(g, a.x - 112, a.y + 26, 200, 128, 40, "#4aa3ff", "#ffd65b", {
         open: true,
       });
+    if (a.id === "astrabun")
+      lidLeaning(g, a.x - 62, a.y + 40, 118, "#4aa3ff", "#ffd65b");
     if (a.id === "wombolder")
       snowball(g, a.x + 150 + ox, a.y + 6, 78, 1, t * 0.6);
     if (a.id === "voltkit") {
@@ -1109,8 +1249,8 @@ function compose(g: Ctx, A: Assets, t: number, end: number) {
     if (a.id === "glacelle") {
       // A flake drifts down to just in front of its face, and settles there.
       const f = ramp(t, 0, 3.2);
-      const fx = a.x + 112 + 26 * Math.sin(t * 1.6) * (1 - f),
-        fy = a.y - 178 - 260 * (1 - f);
+      const fx = a.x + 96 + 26 * Math.sin(t * 1.6) * (1 - f),
+        fy = a.y - 168 - 260 * (1 - f);
       flake(g, fx, fy, 16, t * 0.5 * (1 - f));
     }
   }
@@ -1181,4 +1321,46 @@ export async function reelFrames(
     frames.push(out.toDataURL("image/jpeg", 0.93));
   }
   return frames;
+}
+
+/** The painted-once parts as PNGs, for a film built on this scene: the
+ * back (sky, houses, snow), the tree (with its baubles and lights), the
+ * star, the pet and each champion as drawn (hat and warm edge on), with
+ * where each goes in the 1080 x 1920 picture. */
+export async function exportLayers() {
+  const A = await assets();
+  const treeTop = TREE_FOOT - A.tree.c.height + 10;
+  const out: (Layer & { note?: string })[] = [
+    { name: "back", png: A.back.toDataURL("image/png"), x: 0, y: 0 },
+    {
+      name: "tree",
+      png: A.tree.c.toDataURL("image/png"),
+      x: TREE_X - A.tree.c.width / 2,
+      y: treeTop,
+    },
+    {
+      name: "star",
+      png: A.star.toDataURL("image/png"),
+      x: TREE_X - A.star.width / 2,
+      y: treeTop + A.tree.tipY - A.star.height / 2 - 12,
+    },
+    {
+      name: "pet-sproutling",
+      png: A.pet.toDataURL("image/png"),
+      x: TREE_X + 44,
+      y: TREE_FOOT - 104,
+    },
+  ];
+  for (const a of CAST) {
+    const c = A.champs.get(a.id)!;
+    const s = a.size / 200;
+    out.push({
+      name: `champion-${a.id}`,
+      png: c.toDataURL("image/png"),
+      x: a.x - 100 * s,
+      y: a.y - (176 + 12) * s,
+      note: `feet at ${a.x},${a.y}, ${a.size} px wide, facing ${a.dir}`,
+    });
+  }
+  return out;
 }

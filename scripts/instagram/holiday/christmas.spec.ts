@@ -24,6 +24,30 @@ test("paint the Christmas picture", async ({ page }) => {
     path.join(HERE, "christmas-scene.ts"),
   );
   const flat = layers.find((l: { name: string }) => l.name === "flat").png;
+  if (process.env.LAYERS) {
+    // The painted-once parts, for a film built on this scene.
+    const parts = await page.evaluate(
+      async (src) => {
+        const m = await import(/* @vite-ignore */ `/@fs${src}`);
+        return m.exportLayers();
+      },
+      path.join(HERE, "christmas-scene.ts"),
+    );
+    const dir = path.join(OUT, "christmas-layers");
+    mkdirSync(dir, { recursive: true });
+    const index: Record<string, unknown> = {};
+    for (const { name, png, ...where } of parts) {
+      writeFileSync(
+        path.join(dir, `${name}.png`),
+        Buffer.from(png.split(",")[1], "base64"),
+      );
+      index[name] = where;
+    }
+    writeFileSync(
+      path.join(dir, "layers.json"),
+      JSON.stringify(index, null, 2) + "\n",
+    );
+  }
   mkdirSync(OUT, { recursive: true });
   writeFileSync(
     path.join(OUT, ".christmas-flat.png"),
