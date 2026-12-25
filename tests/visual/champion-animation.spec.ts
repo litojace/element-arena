@@ -80,7 +80,7 @@ const stillBack = new Set(
   CLASSIC
     ? []
     : FIGHTER_IDS.filter(
-        (id) => POLISHED[id]?.backWeapon || POLISHED[id]?.armsUnder,
+        (id) => POLISHED[id]?.backWeapon || POLISHED[id]?.armsUnder === true,
       ),
 );
 const shouldered = new Set(
