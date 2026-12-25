@@ -18,6 +18,7 @@ Reel is the middle of a sideways screen filmed 1920 pixels high.
 | `scenes.ts`, `raid-scenes.ts`, `champion-scenes.ts` | each fight: who, where, what is cast, the camera                                      |
 | `play.ts`                                           | plays one fight; `boss.ts` has a raid boss attack on cue                              |
 | `footwork.ts`                                       | how the filmed fighters move: they stand and face, and take a clear step now and then |
+| `standing.ts`                                       | where one may stand: in sight, clear of the others, their blows and fire              |
 | `turns.ts`                                          | counts how often each one turns; `cast.ts` refuses a fight that is not calm           |
 | `cast.ts`                                           | plays each fight: its `seed`, or the best of many                                     |
 | `camera.ts`                                         | the upright picture's camera, for the film and for the casting                        |
@@ -50,6 +51,8 @@ none where a fighter looks one way for under a quarter of a second, walks back
 the way it just came, or turns more than `CALM.turns` times a second. A turn
 that a hit's push makes is not counted.
 
+No step ends on a friend's way to its foe, whose blows would cover it, in a
+burning pool, or where a boss that dives comes up (`standing.ts`).
 Nobody may stand behind one of the court's blocks from its foe: shots and blows
 stop at it.
 
@@ -82,6 +85,14 @@ seven raid bosses, one attack each, two for the first and the last. The boss
 stands where `raid-scenes.ts` puts it and attacks only on cue, so each blow
 falls two beats after its cut. Prismell's is its light shield bursting: the
 script answers the relay at once, as if the party had carried the light over.
+
+The cover is its own shot, `raid-cover`: the ram's stomp with the four friends
+standing between the slabs, which the game draws see-through over whoever is
+under one. Its frame is 1.27 s in, with the Reel's first line over it:
+
+```bash
+ffmpeg -ss 1.2667 -i reels-2-0/raw/raid-cover.mp4 -i reels-2-0/words/2-raid-bosses-line-0.png -filter_complex "[0][1]overlay=format=yuv444" -frames:v 1 -q:v 2 cover-b.jpg
+```
 
 ## Reels 3, 5 and 6
 

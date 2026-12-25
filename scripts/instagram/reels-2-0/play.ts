@@ -19,6 +19,7 @@ import { inPicture, track } from "./camera";
 import { steady } from "./footwork";
 import type { Scene } from "./scene";
 import { SCENES } from "./scenes";
+import { BOSS_SIDE, mayStepTo, wellSeen } from "./standing";
 import { turnsOf, type Turns } from "./turns";
 
 /** Event ids well above any the harness's client has seen. */
@@ -26,18 +27,6 @@ const SERIAL = 100_000;
 /** A cooldown (s) no scene is long enough to see the end of. */
 const NOT_YET = 60;
 
-/**
- * Where in the picture a fighter's feet are well seen (shares of its width and
- * height), clear of Instagram's own buttons and words.
- */
-const SEEN = { left: 0.1, right: 0.88, top: 0.26, bottom: 0.82 };
-/** A boss is wide: this much more room on each side. */
-const BOSS_SIDE = 0.2;
-const wellSeen = ({ x, y }: { x: number; y: number }, side = 0) =>
-  x > SEEN.left + side &&
-  x < SEEN.right - side &&
-  y > SEEN.top &&
-  y < SEEN.bottom;
 /** The fighters out of good sight; the one who leads the scene counts twice. */
 const unseen = (now: Spot[], shot: Shot, camera: Scene["camera"]) =>
   now.reduce((out, s) => {
@@ -68,37 +57,6 @@ const inOneSpot = (now: Spot[]) =>
           Math.abs(a.y - b.y) < LOST.down,
       ),
   );
-
-/** Room each fighter keeps to the others, and a boss (world units). */
-const APART = { fighter: 75, boss: 95 };
-/** Whether a step may end there: near its place, clear of all, well seen. */
-function mayStepTo(
-  arena: any,
-  { battle, camera, charges, roam = Infinity }: Scene,
-  seat: string,
-  end: { x: number; y: number },
-  taken: { x: number; y: number }[],
-) {
-  const [x, y] = battle.starts?.[SEATS.indexOf(seat)] ?? [end.x, end.y];
-  const clear = [...arena.players, ...taken].every(
-    (p: any) =>
-      p.id === seat ||
-      p.hp <= 0 ||
-      (charges && seat === "me") ||
-      Math.hypot(p.x - end.x, p.y - end.y) >
-        (p.raidBoss ? APART.boss : APART.fighter),
-  );
-  const shot = camera.over && {
-    x: camera.over[0],
-    y: camera.over[1],
-    z: camera.widest / camera.closest,
-  };
-  return (
-    clear &&
-    Math.hypot(end.x - x, end.y - y) <= roam &&
-    (!shot || wellSeen(inPicture(end, shot, camera)))
-  );
-}
 
 export type Play = {
   damage: number;

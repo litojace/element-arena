@@ -1,0 +1,46 @@
+import { describe, expect, it } from "vitest";
+import type { Scene } from "../../scripts/instagram/reels-2-0/scene";
+import { mayStepTo } from "../../scripts/instagram/reels-2-0/standing";
+
+const FOE = { id: "raid-boss", team: 1, hp: 100, x: 0, y: 0, raidBoss: true };
+const FRIEND = { id: "me", team: 0, hp: 100, x: 0, y: 300 };
+const WALKER = { id: "p2", team: 0, hp: 100, x: 300, y: 300 };
+/** The boss at the middle, one friend below it, and the one who steps. */
+const arena = (raid = {}) => ({ players: [FOE, FRIEND, WALKER], raid });
+const scene = (boss = {}) =>
+  ({
+    battle: {
+      starts: [
+        [0, 300],
+        [300, 300],
+      ],
+    },
+    boss,
+    camera: {},
+  }) as unknown as Scene;
+const may = (x: number, y: number, on = arena(), of = scene()) =>
+  mayStepTo(on, of, "p2", { x, y }, []);
+
+describe("where a filmed fighter may stand", () => {
+  it("lets it step to open floor", () => {
+    expect(may(200, 150)).toBe(true);
+  });
+
+  it("keeps it off a friend's way to the foe, whose blows would cover it", () => {
+    expect(may(10, 150)).toBe(false);
+  });
+
+  it("keeps it from hiding a friend behind its own blows", () => {
+    expect(may(10, 450)).toBe(false);
+  });
+
+  it("keeps it out of a burning pool", () => {
+    const emberPatches = [{ x: 200, y: 150, radius: 60 }];
+    expect(may(200, 150, arena({ emberPatches }))).toBe(false);
+  });
+
+  it("keeps it from where a boss that dives comes up", () => {
+    expect(may(130, 260)).toBe(true);
+    expect(may(130, 260, arena(), scene({ travels: true }))).toBe(false);
+  });
+});

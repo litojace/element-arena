@@ -23,8 +23,6 @@ const ROUND_IT = [
 /** How far over its boss's feet the picture's middle is (world units). */
 const ABOVE = 40;
 const BELOW = 70;
-/** Where the hero it comes up under steps out to, from its home. */
-const ASIDE = [70, 240];
 /** Two beats of the raid song, then a bar: when a shot's blows land (s). */
 const BLOW = (2 * beatFrames("raid")) / FPS;
 const NEXT_BLOW = (6 * beatFrames("raid")) / FPS;
@@ -38,41 +36,67 @@ type Raid = {
   cue: Omit<BossCue, "attacks">;
   /** World units the picture is high; 600 unless its boss needs more. */
   high?: number;
+  /** Where the party stands from its boss, if not ROUND_IT. */
+  party?: typeof ROUND_IT;
+  /** Its blow falls on the first hero, who steps out of it this way (from the
+   * boss). */
+  dodge?: [x: number, y: number];
 };
 /** The bosses by their players' names; ids are the old ones (raid-roster.ts). */
 const RAIDS: Raid[] = [
   {
     name: "cragmuff",
+    seed: 37,
     boss: "grumblecrag",
     attacks: ["slam", "debris"],
     cue: { stands: [1230, 400], facesUs: true },
   },
   {
     name: "tidelotl",
+    seed: 1,
     boss: "tidewyrm",
     attacks: ["dive"],
     cue: { stands: [800, 380], facesUs: true, travels: true },
+    // It comes up between them: two behind it, two in front.
+    party: [
+      [10, 150],
+      [-118, 6],
+      [118, 6],
+      [-95, 215],
+    ],
+    dodge: [70, 240],
   },
   {
     name: "inkpurr",
+    seed: 41,
     boss: "gloomshade",
     attacks: ["pulse"],
     cue: { stands: [800, 400], facesUs: true },
   },
   {
     name: "snoozaku",
+    seed: 70,
     boss: "somnara",
     attacks: ["falling-stars"],
     cue: { stands: [800, 400], facesUs: true },
   },
   {
     name: "prismell",
+    seed: 85,
     boss: "prismatail",
     attacks: ["shield"],
     cue: { stands: [1120, 440] },
+    // Clear of its long tail.
+    party: [
+      [20, 150],
+      [-102, 85],
+      [118, 118],
+      [-78, 158],
+    ],
   },
   {
     name: "storm-twins",
+    seed: 20,
     high: 690,
     boss: "storm-twins",
     attacks: ["thunderclap"],
@@ -80,12 +104,21 @@ const RAIDS: Raid[] = [
   },
   {
     name: "lumiwick",
+    seed: 13,
     boss: "emberwing",
-    attacks: ["ember-rain", "flame-ring"],
+    attacks: ["scorched-earth", "flame-ring"],
     cue: { stands: [1250, 400], facesUs: true },
   },
 ];
-function raidScene({ seed, boss, attacks, cue, high = 600 }: Raid): Scene {
+function raidScene({
+  seed,
+  boss,
+  attacks,
+  cue,
+  high = 600,
+  party = ROUND_IT,
+  dodge,
+}: Raid): Scene {
   const [x, y] = cue.stands;
   return {
     seed,
@@ -95,7 +128,7 @@ function raidScene({ seed, boss, attacks, cue, high = 600 }: Raid): Scene {
       level: "easy",
       fighters: PARTY,
       floors: PARTY.map(() => 0.5),
-      starts: ROUND_IT.map(([dx, dy]) => [x + dx, y + dy]),
+      starts: party.map(([dx, dy]) => [x + dx, y + dy]),
     },
     // A shot of two attacks stays twice as long.
     seconds: attacks.length > 1 ? 3.7 : 2,
@@ -109,10 +142,9 @@ function raidScene({ seed, boss, attacks, cue, high = 600 }: Raid): Scene {
       })),
     },
     basicsOnly: true,
-    // One that dives marks the hero below it, who then steps out of its way.
-    ...(cue.travels && {
+    ...(dodge && {
       opens: { steps: 0.1, fire: -1 },
-      homes: { me: [x + ASIDE[0], y + ASIDE[1]] },
+      homes: { me: [x + dodge[0], y + dodge[1]] },
     }),
     roam: 90,
     camera: {
@@ -125,7 +157,30 @@ function raidScene({ seed, boss, attacks, cue, high = 600 }: Raid): Scene {
   };
 }
 
+/**
+ * Reel 2's cover: the ram's stomp, the four friends standing still between its
+ * slabs, which the game draws see-through over whoever is under one.
+ */
+const COVER: Scene = {
+  ...raidScene({
+    ...RAIDS[0],
+    attacks: ["slam"],
+    party: [
+      [15, 108],
+      [-97, 33],
+      [102, 60],
+      [-62, 112],
+    ],
+  }),
+  seconds: 1.4,
+  roam: 0,
+  opens: { steps: 60, fire: 60 },
+};
+
 /** By film: raid-cragmuff and so on. */
-export const RAID_SCENES: Record<string, Scene> = Object.fromEntries(
-  RAIDS.map((raid) => [`raid-${raid.name}`, raidScene(raid)]),
-);
+export const RAID_SCENES: Record<string, Scene> = {
+  "raid-cover": COVER,
+  ...Object.fromEntries(
+    RAIDS.map((raid) => [`raid-${raid.name}`, raidScene(raid)]),
+  ),
+};
