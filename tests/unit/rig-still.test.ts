@@ -175,12 +175,14 @@ describe("Reduce motion in a fight", () => {
     }
   });
 
-  // The still gate, sword and plate stood behind their wearer's own name.
+  // The still gate, sword, moon and plate stood behind their wearer's own name;
+  // a scene no taller than its room leaves it up.
   it.each([
     ["voltkit-stormcrown", { greet: true }, 0],
     ["voltkit-stormcrown", { victory: true }, 0],
+    ["voltkit-goldmend", { greet: true }, 0],
     ["voltkit-goldmend", { victory: true }, 0],
-    ["voltkit-goldmend", { greet: true }, 1],
+    ["voltkit-hon-viet", { victory: true }, 1],
   ] as const)("fades the name for %s's still scene (%o)", (skin, on, least) => {
     const seen = fight({ skin: { skin, stage: 3 }, ...on })
       .play(4000)

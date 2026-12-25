@@ -15,9 +15,15 @@ import {
 import type { MythicScene } from "./scene";
 
 const LENGTH = 2.6;
-/** The moon: its size, and its own old gold, deeper than a Goldmend's cream,
- *  so ears and face stand out in front of it. */
-const R = 56;
+/** The moon: its size, where it rises to, and its own old gold, deeper than a
+ *  Goldmend's cream, so ears and face stand out in front of it. */
+const R = 64,
+  RISEN = -86;
+/** Its halo of moonlight, widest and faintest first: shares of its size. */
+const HALO = [
+  { k: 1.27, a: 0.2 },
+  { k: 1.17, a: 0.34 },
+];
 const MOON = { face: 0xcf8f2e, lit: 0xe5ae4a, seas: 0xad701f };
 const MOON_SEAMS: Pt[][] = [
   [
@@ -53,8 +59,11 @@ const BANKS = [
   { x: 104, y: -30, w: 130, h: 67, far: 1 },
   { x: 84, y: -48, w: 140, h: 70, far: 1.3 },
 ];
-/** Cranes: where each ends, and its size. */
+/** Cranes: where each ends, and its size. Those at the sides stay under the
+ *  names of whoever stands there; two fly high over the moon. */
 const CRANES = [
+  { x: -44, y: -156, k: 0.9 },
+  { x: 50, y: -164, k: 0.76 },
   { x: -135, y: -56, k: 0.94 },
   { x: -118, y: -86, k: 0.74 },
   { x: -82, y: -72, k: 1.02 },
@@ -71,7 +80,7 @@ function moon(
   tone: GoldTone,
   plain: boolean,
 ) {
-  const c = { x: 0, y: mix(-24, -57, up) },
+  const c = { x: 0, y: mix(-24, RISEN, up) },
     r = R * mix(0.55, 1, up),
     o = s.at(c),
     oval = (k: number, color: number, a = 1, dx = 0, dy = 0) =>
@@ -84,6 +93,7 @@ function moon(
           2 * r * k * s.u,
           plain ? 30 : 48,
         );
+  for (const { k, a } of HALO) oval(k, tone.light, a * up);
   oval(1, PORCELAIN.giltDark);
   if (!plain) oval(0.965, PORCELAIN.gilt);
   oval(0.9, MOON.face);
@@ -129,7 +139,8 @@ const toward = (a: Pt, b: Pt, k: number): Pt => ({
  * close round the champion, and gold mends them. The jar breaks and lets out
  * the moon it is named for: a mended moon rises behind the champion over banks
  * of gold cloud, and the pieces fold into porcelain cranes that fly out past
- * it. The jar is the one thing drawn over its own fighter.
+ * it, two of them high over its halo. The jar is the one thing drawn over its
+ * own fighter. The moon stands past the wearer's own name (`plate`).
  *
  * Seconds: shut by 0.56, mended by 0.78, it breaks at 0.92; the moon is up by
  * 1.45, and all of it fades from 2.15.
@@ -138,8 +149,9 @@ export const MOON_JAR: MythicScene<GoldTone> = {
   length: LENGTH,
   still: 1.65,
   picture: 0.8,
-  reach: { w: 348, h: 144, feet: 0.665 },
+  reach: { w: 348, h: 221, feet: 0.78 },
   seen: jarSeen,
+  plate: (t) => 1 - smoothstep(0.82, 1, t) + smoothstep(2.36, 2.6, t),
   draw(under, front, x, y, sc, t, flat, plain, tone) {
     const s = stageAt(x, y, sc);
     closing(under, front, s, t, flat, tone, plain);
@@ -201,7 +213,10 @@ export const MOON_JAR: MythicScene<GoldTone> = {
           s,
           {
             x: c.x + way * 5 * on,
-            y: Math.max(-86, c.y - 3 * on + 2 * Math.sin(t * 4 + i)),
+            y: Math.max(
+              Math.min(-86, c.y),
+              c.y - 3 * on + 2 * Math.sin(t * 4 + i),
+            ),
           },
           c.k * mix(0.7, 0.92, birds),
           way,

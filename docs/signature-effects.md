@@ -27,7 +27,7 @@ on the floor, a beam or burst, and drifting bits. Each now gets a scene.
    140×130, Epic 240×150, Legendary 260×160, Mythical 340×200. A higher tier
    is **grander at a glance** (owner, 25 Dec 2026, on the Mythicals' first
    scenes: "dù đẹp nhưng chưa hoành tráng hơn legendary"). It is measured, not
-   argued: at its best moment a Mythical's scene covers at least 15% more
+   argued: at its best moment a Mythical's scene covers at least 25% more
    of the picture than any Legendary's of its kind (`tests/unit/covered-area.ts`, held by
    `tests/unit/signature-effects.test.ts`). A new Mythical starts from that
    number; a new Legendary that passes one makes the test fail.
@@ -81,10 +81,10 @@ Each Mythical arrives and wins its own way, at every stage, in its champion's
 colours (`skins/mythic-moments/`; the owner's picks, 24 Dec 2026: "Duyệt cả
 bốn", and 25 Dec, for the grand ones they are now: "Bình B, còn lại A"):
 
-| Set         | Entrance                                                                                                                                                | Victory                                                                                                                            |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Void Knight | a great gate of black stone rises behind the knight, chained shut to two standing stones; the chains burst and its doors swing open on the turning void | a greatsword as tall as the scene drops out of a rift behind the knight; the floor splits and lesser blades shoot up to both sides |
-| Goldmend    | the pieces of a moon jar close round the champion, gold mends them, and it breaks open on a gold-veined moon, banks of cloud and cranes                 | the pieces of a great plate come together behind the winner, gold mends them, and it opens like a flower of porcelain petals       |
+| Set         | Entrance                                                                                                                                                  | Victory                                                                                                                            |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Void Knight | a great gate of black stone rises behind the knight, chained shut to two standing stones; the chains burst and its doors swing open on the turning void   | a greatsword as tall as the scene drops out of a rift behind the knight; the floor splits and lesser blades shoot up to both sides |
+| Goldmend    | the pieces of a moon jar close round the champion, gold mends them, and it breaks open on a great gold-veined moon in its halo, banks of cloud and cranes | the pieces of a great plate come together behind the winner, gold mends them, and it opens like a flower of porcelain petals       |
 
 Each has a build-up, a great moment and an echo, in 2.6 s: inside the
 countdown and the shortest pause between rounds. The sword's guard has a shape
@@ -93,7 +93,7 @@ it shuts at about 0.4 s and breaks at 0.92. Its champion fades out as the belly
 closes and is back as it breaks (`seen`, told to the fight and the Plaza by
 `FxContext.showWearer`), so no ear or gill stands out beside a shut jar.
 
-**Taller than the name.** The gate, the sword and the plate stand past the
+**Taller than the name.** The gate, the sword, the jar's moon and the plate stand past the
 height a scene may have (`CEILING`), so their wearer's own name and bar fade
 while they do (`plate`, told to the fight by `FxContext.showPlate`), and come
 back as the scene fades. Only that fighter's own, and never in a fight: a scene

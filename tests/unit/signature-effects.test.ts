@@ -278,7 +278,7 @@ describe("signature effects", () => {
 
   /** At least this much larger than the largest Legendary's: a difference
    *  seen at a glance. */
-  const GRANDER = 1.15;
+  const GRANDER = 1.25;
   // Owner, 25 Dec 2026: a Mythical's were "dù đẹp nhưng chưa hoành tráng hơn
   // legendary". Its great moment fills more of the picture than any
   // Legendary's of its kind, worn or a skin's own.
