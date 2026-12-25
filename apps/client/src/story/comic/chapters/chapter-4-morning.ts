@@ -517,7 +517,8 @@ const theNote: ComicPanel = {
   ],
   camera: {
     from: { x: -4, y: -15, zoom: 1.35 },
-    to: { x: 0, y: 0, zoom: 1 },
+    // (Past the balloon: the narrator's words are on the sky.)
+    to: { x: -18, y: -8, zoom: 1.42 },
     at: 1100,
     ms: 3000,
   },
@@ -606,8 +607,6 @@ const theNote: ComicPanel = {
     },
   ],
   caption: "story.ch4.morning.restingEyes",
-  // On the sky, clear of the balloon.
-  captionLeft: 37,
   captionAt: 3000,
 };
 

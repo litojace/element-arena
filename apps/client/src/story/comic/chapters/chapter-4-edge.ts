@@ -11,7 +11,7 @@ const LOST: readonly [string, number, number, number, number][] = [
   ["moon", 69.6, 25.5, 12, 350],
   ["tree", 60.2, 31, 13.5, 600],
   ["home", 66.4, 42, 15, 900],
-  ["sheep", 57.6, 47, 16.5, 1150],
+  ["sheep", 57.6, 42.5, 16.5, 1150],
 ];
 const lost: PictureProp[] = LOST.map(([of, x, bottom, height, at]) => ({
   picture: `heights-lost-${of}`,
@@ -88,7 +88,7 @@ const afterThem = [
   anEcho("halcyra", "left", { x: 66.5, bottom: 49, height: 12 }),
 ];
 /** Where the camera ends up: down after the dreams. */
-const OVER_THE_EDGE = { x: 1, y: 7, zoom: 1.25 };
+const OVER_THE_EDGE = { x: 6, y: 12, zoom: 1.25 };
 
 export const CHAPTER_4_EDGE: Comic = {
   id: "ch4.edge",
@@ -108,7 +108,7 @@ export const CHAPTER_4_EDGE: Comic = {
           ms: 5400,
           cues: [{ at: 100, cue: "breeze" }],
           camera: {
-            from: { x: 5, y: 12, zoom: 1.25 },
+            from: { x: 10, y: 12, zoom: 1.25 },
             to: OVER_THE_EDGE,
             at: 300,
             ms: 1900,
@@ -117,7 +117,6 @@ export const CHAPTER_4_EDGE: Comic = {
           props: [whirl, ...lost, itsBell],
           caption: "story.ch4.edge.dew",
           captionAt: 200,
-          captionLeft: 22,
           bubbles: [
             {
               who: "dew",

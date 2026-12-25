@@ -253,7 +253,6 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   if (words) {
     const caption = el("figcaption", "sc-caption", {
       "--at": `${panel.captionAt ?? 0}ms`,
-      ...(panel.captionLeft && { "--left": `${panel.captionLeft}%` }),
     });
     caption.textContent = words.text;
     caption.dataset.line = words.line;

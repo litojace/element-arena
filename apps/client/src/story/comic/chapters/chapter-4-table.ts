@@ -137,7 +137,8 @@ const clues = (n: number, at?: number): PictureProp[] =>
     ...(at !== undefined && i === n - 1 ? { at, over: 900 } : {}),
   }));
 
-const WHOLE_TABLE = { x: 0, y: 4, zoom: 1.2 } as const;
+/** (Low: the moon-bed and the clues are under the narrator's words.) */
+const WHOLE_TABLE = { x: 0, y: 13, zoom: 1.26 } as const;
 const NEST = { backdrop: "heights-nest", width: 1 } as const;
 /** A clue comes up this long after its bubble. */
 const CLUE_AFTER = 1000;
@@ -174,8 +175,6 @@ export const notTheMountain: ComicPanel = {
   cues: [{ at: 0, cue: "breeze", volume: 0.5 }, ...(firstClue.cues ?? [])],
   caption: "story.ch4.evening.thatNight",
   captionAt: 200,
-  // Past the clue, up on the left.
-  captionLeft: 13,
 };
 export const notTheSea = clueTold(
   2,
