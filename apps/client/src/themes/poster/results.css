@@ -411,10 +411,10 @@
 }
 /* A mark under a capital (Ạ), and letters that fill their whole square:
    clear of the line below. */
-:root[data-ui="poster"]:is(:lang(vi), :lang(zh), :lang(ja), :lang(ko))
-  .rx
-  .rx-head
-  h2 {
+:root[data-ui="poster"]:lang(vi) .rx .rx-head h2,
+:root[data-ui="poster"]:lang(zh) .rx .rx-head h2,
+:root[data-ui="poster"]:lang(ja) .rx .rx-head h2,
+:root[data-ui="poster"]:lang(ko) .rx .rx-head h2 {
   padding-bottom: 0.06em;
 }
 :root[data-ui="poster"] :is(.rx-line, .rx-status, .rx-note > p) {

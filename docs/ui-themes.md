@@ -336,8 +336,10 @@ game was yellow):
 - Inside a Fighters card `--el` is that card's element colour
   (`roster-view.ts` sets it), not the chrome's cream.
 - One screen, one file: `screens.css` has the title screen, the countdown,
-  the round break and the match's boxed cards (a pause, practice's break
-  and result: square, a hard shadow; `poster-match-cards.spec.ts`); `sheets.css` the Reveal, the rite cards and the raid
+  the round break and the match's boxed cards (a pause, practice's break:
+  square, a hard shadow; `poster-match-cards.spec.ts`); `results.css`,
+  `results-story.css` and `results-beside.css` the end of every match
+  ([results-2-0.md](results-2-0.md)); `sheets.css` the Reveal, the rite cards and the raid
   rites; `onboarding.css` the sign-in card; `plaza.css` the Plaza and the
   chat. They load in that order (`theme.css`), so a rule for a screen
   another file already styles goes beside that file's rules: a later file
@@ -562,10 +564,9 @@ game was yellow):
     Journey clock in its last hour (`journey-view.ts` marks it `is-soon`);
     a mission's XP and a match's XP and season XP are blue; Missions' done
     count and Friends' "Online" kicker (`fr-kicker is-online`) are green;
-    the result's level-up line has its coins gold and what it unlocked
-    violet; the Plaza's next-event countdown is blue.
+    the results' coins are gold, in the row and under a medal; the Plaza's next-event countdown is blue.
   - **Ranks and tiers wear their colour in words**: a rank's name (#745)
-    and a mastery tier's name on the result (`--rw-mark`, `sheets.css`).
+    and a mastery tier's name on the results (`--own`, `results.css`).
     Elements and rarities keep their own colours, and warnings keep
     severity's amber with its sign.
   - **Color on words and icons, not on fields** (owner, 22 Dec 2026). The
