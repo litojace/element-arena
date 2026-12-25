@@ -26,7 +26,7 @@ const LENGTH = 2.6;
 const DROP = 0.16,
   HIT = 0.42;
 const SIZE = 1.74;
-const TOP = -188;
+const TOP = -186;
 /** The blades on one side, from the knight out. */
 const BLADES = [
   { x: 40, y: -7, h: 111, w: 11, lean: 0.12 },
@@ -166,7 +166,7 @@ function rift(g: G, s: Stage, open: number, tone: VoidTone) {
 export const VOID_SWORD: MythicScene<VoidTone> = {
   length: LENGTH,
   still: 1.4,
-  reach: { w: 330, h: 203, feet: 0.867 },
+  reach: { w: 330, h: 201, feet: 0.866 },
   plate: (t) => 1 - smoothstep(0, 0.14, t) + smoothstep(2.32, 2.58, t),
   draw(under, _front, x, y, sc, t, _flat, plain, tone) {
     const s = stageAt(x, y, sc),
