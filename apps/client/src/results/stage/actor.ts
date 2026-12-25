@@ -113,6 +113,7 @@ export class StageActor {
       won: still(this.actor, "win", false),
     };
     this.art.innerHTML = this.stills[this.mood];
+    this.element.classList.add("is-still");
   }
   /** Drawn, or as good as it gets here: a rig that can't draw is a still. */
   ready() {
