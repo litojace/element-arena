@@ -180,9 +180,16 @@ small signs (its ring, runes, halo and sparks, a Legendary's landing at its
 feet). With nothing worn there, the skin's own plays whole. Each slot decides
 for itself, the same in a match, the Lobby, the Wardrobe, the Shop, on the
 Plaza and with Reduce motion (`ownScene`, `tests/unit/one-scene.test.ts`).
-Only a crowd on the Plaza differs: where a victory worn is too far off to be
-drawn, the skin's own plays. Until 25 Dec both played, and Goldmend's jar
-covered the flower it stood in (owner, 25 Dec 2026: "Chỉ chạy màn đang đeo").
+Until 25 Dec both played, and Goldmend's jar covered the flower it stood in
+(owner, 25 Dec 2026: "Chỉ chạy màn đang đeo").
+
+**In the Plaza's crowd neither plays.** A scene there plays for you and the five
+nearest to you, picked or a skin's own alike: twenty at once took three to seven
+times as long to draw as twenty standing (25 Dec 2026, a canvas without a GPU).
+The rest keep their small signs, a Legendary's landing and a burst in the
+skin's own shape. Who is near is settled as the scene starts and holds until it
+is over, so none appears, goes or thins out because somebody walked past
+(`settleNear` in `plaza/plaza-cosmetics.ts`, `tests/unit/plaza-crowd.test.ts`).
 
 The Wardrobe says which one plays (`screens/own-scene-slot.ts`): with a skin
 that brings its own, the "none" choice of that slot is that scene, named

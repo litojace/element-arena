@@ -18,8 +18,11 @@ import type { PieceSlot } from "./still-piece";
  * is the scene, and the skin's own stays out. Its small signs stay (its ring,
  * runes, halo and sparks), and with nothing worn in that slot its own plays
  * whole. Everything that draws or makes room for a scene asks here, but for
- * the moving effects, which are told as they begin (`FxContext.sceneWorn`).
+ * the moving effects, which are told as they begin (`FxContext.sceneOut`).
  */
+/** Why a skin's own scene stays out: a picked one plays, or its wearer is in
+ *  the Plaza's crowd, past the few whose scenes play (plaza-cosmetics.ts). */
+export type SceneOut = "worn" | "crowd";
 /** A scene's name in the code: one for all the skins that share it, in
  *  whatever colours (effect-spreads.ts, and its words in the Wardrobe). */
 export type OwnSceneId =

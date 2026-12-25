@@ -25,15 +25,17 @@ import {
  * What a skin brings as its fighter arrives or wins, as one still moment of
  * its own drawing, for Reduce motion: its own scene, unless the fighter wears
  * an Entrance or a Victory (`worn`), which is the scene then (own-scene.ts); or
- * a Legendary's landing (legend-moments/), round its feet beside either.
+ * a Legendary's landing (legend-moments/), round its feet beside either. In the
+ * Plaza's `crowd` the scene stays out, worn or not.
  */
 export function stillSkinPiece(
   slot: PieceSlot,
   skin?: string | null,
   worn?: string | null,
+  crowd = false,
 ): StillPiece | undefined {
   if (!skin) return undefined;
-  const own = ownScene(slot, skin, worn);
+  const own = crowd ? undefined : ownScene(slot, skin, worn);
   if (own)
     return kept(`skin-${slot}:${skin}`, () => ({
       lift: 0,
@@ -55,9 +57,10 @@ export const playedPieces = (
   slot: PieceSlot,
   skin?: string | null,
   id?: string | null,
+  crowd = false,
 ): StillPiece[] =>
   [
-    stillSkinPiece(slot, skin, id),
+    stillSkinPiece(slot, skin, id, crowd),
     id ? stillPiece(slot, id) : undefined,
   ].filter((piece) => !!piece);
 

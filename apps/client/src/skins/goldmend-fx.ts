@@ -756,8 +756,8 @@ export function drawGoldmendFx(ctx: FxContext, id: CharacterId, stage: number) {
   const wearer = wearerKey(ctx);
   let m = MOMENTS.get(wearer);
   if (!m) MOMENTS.set(wearer, (m = {}));
-  if (ctx.greeting && !ctx.sceneWorn) m.entrance = ctx.now;
-  if (ctx.celebrating && !ctx.sceneWorn) m.victory = ctx.now;
+  if (ctx.greeting && !ctx.sceneOut) m.entrance = ctx.now;
+  if (ctx.celebrating && !ctx.sceneOut) m.victory = ctx.now;
   if (ctx.ultimate && stage >= 3) m.ultimate = ctx.now;
   if (ctx.defeated) return;
   const progress = (start: number | undefined, ms: number) =>

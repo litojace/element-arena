@@ -3,6 +3,7 @@ import { playedScenes } from "../../apps/client/src/lobby/fighter-move";
 import {
   cheerWearer,
   drawWornBehind,
+  drawWornFront,
   greetWearer,
   wearerSeen,
   type Wearer,
@@ -71,7 +72,7 @@ describe("one big scene at a time", () => {
     const start = slot === "entrance" ? "greeting" : "celebrating";
     const rest = drawnAt(skin, 600, {}).length,
       own = drawnAt(skin, 600, { [start]: true }).length,
-      beside = drawnAt(skin, 600, { [start]: true, sceneWorn: true }).length;
+      beside = drawnAt(skin, 600, { [start]: true, sceneOut: "worn" }).length;
     expect(rest).toBeGreaterThan(0);
     // Nova Vanguard's motif, one of its small signs, comes out with any win.
     if (skin === "voltkit-nova-vanguard") expect(beside).toBeLessThan(own / 2);
@@ -127,9 +128,9 @@ describe("one big scene at a time", () => {
   it("keeps a Legendary's landing at its feet beside an entrance", () => {
     const skin = "voltkit-hua-yun";
     expect(playedPieces("entrance", skin, WORN.entrance)).toHaveLength(2);
-    expect(drawnAt(skin, 200, { greeting: true, sceneWorn: true })).not.toEqual(
-      drawnAt(skin, 200, {}),
-    );
+    expect(
+      drawnAt(skin, 200, { greeting: true, sceneOut: "worn" }),
+    ).not.toEqual(drawnAt(skin, 200, {}));
   });
 });
 
@@ -152,8 +153,9 @@ describe("one big scene at a time on the Plaza", () => {
     expect(least(WORN.entrance, true)).toBe(1);
     expect(least(undefined, true)).toBe(0);
   });
-  it("plays the skin's own in a crowd, where the one worn isn't drawn", () => {
-    expect(least(WORN.entrance, false)).toBe(0);
+  it("plays neither in a crowd", () => {
+    expect(least(WORN.entrance, false)).toBe(1);
+    expect(least(undefined, false)).toBe(1);
   });
   it("never starts the worn victory over the skin's own already under way", () => {
     // No stray puffs: only what is always drawn is counted.

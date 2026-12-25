@@ -1958,7 +1958,7 @@ export class FighterRig {
         defeated: state === "defeat",
         greeting: state === "wave" && this.fxState !== "wave",
         celebrating: state === "victory" && this.fxState !== "victory",
-        sceneWorn: !!wornIn(state, pose),
+        sceneOut: wornIn(state, pose) ? "worn" : undefined,
         knockedOut: state === "defeat" && this.fxState !== "defeat",
         ultimate: skill === 3 && this.lastProgress < 0.3 && progress >= 0.3,
         ambient: pose.ambient !== false,
