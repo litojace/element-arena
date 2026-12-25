@@ -2,6 +2,7 @@ import { asideOnBack } from "./aside-on-back";
 import type { CharacterId } from "@arena/shared";
 import { redesignOf } from "../champion-redesign/registry";
 import { antennaLanterns, lanternThread } from "./antenna-hang";
+import { overTop } from "./carry-strap";
 import { turnedRound } from "./one-side";
 import {
   DESIGNS,
@@ -53,16 +54,35 @@ export function danBauLine(
 /** Wombolder's gùi basket on its back (Hồn Việt): its rim's middle, over the shoulder. */
 export function guiSpot(k: Pick<Kit, "id" | "side" | "back" | "C" | "T">) {
   const s = k.side ? -k.side : turnedRound(k) ? -1 : 1;
-  if (k.back && !turnedRound(k)) return { x: k.C, y: k.T - 2, s };
-  const y = k.T - 14;
-  return { x: overShoulder(k, { side: 20, front: 44 }, s, y + 4, 8), y, s };
+  if (k.back)
+    return turnedRound(k)
+      ? { x: k.C - 30, y: k.T + 4, s }
+      : { x: k.C, y: k.T - 2, s };
+  // A redesigned one's hangs from the boulder, not beside the head.
+  const [up, out] = redesignOf(k.id)
+      ? [4, { side: 46, front: 50 }]
+      : [14, { side: 20, front: 44 }],
+    y = k.T - up;
+  return { x: overShoulder(k, out, s, y + 4, 8), y, s };
 }
 /** Mossloth's scroll on its back (Hồn Việt): its top roller's middle, over the shoulder. */
 export function scrollSpot(k: Pick<Kit, "id" | "side" | "back" | "C" | "T">) {
   const s = k.side ? -k.side : 1;
-  if (k.back) return { x: k.C - asideOnBack(k), y: k.T - 4, s };
-  const y = k.T - 30;
-  return { x: overShoulder(k, { side: 22, front: 46 }, s, y + 10, 6), y, s };
+  if (k.back)
+    return { x: k.C - asideOnBack(k), y: k.T + (turnedRound(k) ? 9 : -4), s };
+  // A redesigned one's hangs on the moss, under the ear.
+  const y = redesignOf(k.id) ? k.T - 6 : k.T - 30;
+  return {
+    x: overShoulder(
+      k,
+      { side: redesignOf(k.id) ? 38 : 22, front: 46 },
+      s,
+      y + 10,
+      6,
+    ),
+    y,
+    s,
+  };
 }
 /** Pangrove's lotus-leaf hat: riding the crown, its edge above the ears. */
 export const LOTUS_LEAF_HAT: HatOptions = {
@@ -712,7 +732,11 @@ export const VIET: Partial<Record<CharacterId, Design>> = {
         .join("");
     const spot = guiSpot(k);
     const basket = slungProp("gui", gui(spot.x, spot.y));
-    if (k.back) k.put("scarf", basket);
+    if (k.back)
+      k.put(
+        "scarf",
+        overTop(k, "gui", [spot.x - 8, spot.x + 8], spot.y, 9, brown) + basket,
+      );
     else k.put("body", basket, true);
     k.put("flame", band(k, k.ht + 12, k.side ? 42 : 48, "#d9c08a", 6));
   },

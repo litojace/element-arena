@@ -4,6 +4,7 @@ import { capeHem, capeInProfile } from "./hero-cape";
 import { addDetails, poleOnBack, putInMalletPaw, type Details } from "./legend-details";
 import { turnedRound } from "./one-side";
 import type { Kit } from "./modern-designs";
+import { strap } from "./carry-strap";
 import { backLoop, footBehind, slungPole } from "./pole-loop";
 
 /**
@@ -331,7 +332,10 @@ const HERO: Details = {
       k.lume("pulse", k.line(`M${x} ${y}V${y - r + 4}M${x} ${y}L${x + r * 0.5} ${y + r * 0.2}`, "#5fe0ff", 1.8), 3, "#5fe0ff") +
       k.circle(x, y, 1.4, "#a8823a", k.ink, 0.5);
     const pendulum = (x: number, y: number) => k.line(`M${x} ${y}v8`, "#a8823a", 1.2) + k.circle(x, y + 10, 2.6, "#c8a050", k.ink, 0.6);
-    if (turnedRound(k)) k.put("scarf", clock(k.C - k.W - 14, k.T + 6, 14));
+    if (turnedRound(k)) {
+      const x = k.C - k.W - 12, y = k.T + 10;
+      k.put("scarf", strap(k, "clock", `M${x} ${y}Q${k.C + 6} ${y + 18} ${k.C + 36} ${y + 15}`, "#5a6e3a") + clock(x, y, 14));
+    }
     else if (k.back) k.put("scarf", pendulum(k.C, k.T + 30) + clock(k.C, k.T + 14, 15));
     else if (k.side) k.put("body", clock(k.C - k.side * (k.W + 6), k.T + 8, 14), true);
     else k.put("body", clock(k.C + k.W + 14, k.T + 6, 14), true);

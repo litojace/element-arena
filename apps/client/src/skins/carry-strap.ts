@@ -1,0 +1,71 @@
+import { redesignOf } from "../champion-redesign/registry";
+import type { Kit } from "./modern-designs";
+
+type Point = readonly [x: number, y: number];
+type Pen = Pick<Kit, "line" | "circle" | "path" | "ink">;
+const STUD = "#f3c15a";
+
+/** A strap of a costume's own cloth that holds `thing`, along `run`. */
+export const strap = (k: Pen, thing: string, run: string, cloth: string) =>
+  `<g data-strap="${thing}">${k.line(run, k.ink, 5.4)}${k.line(run, cloth, 3.6)}</g>`;
+
+/**
+ * The short strap by which a thing hangs from what a redesigned champion wears
+ * on its back or round its waist: from the thing to the stud that holds it.
+ * Only seen from behind: the body covers it in the other views.
+ */
+export function hangingStrap(
+  k: Pen & Pick<Kit, "id" | "back">,
+  thing: string,
+  [x0, y0]: Point,
+  [x1, y1]: Point,
+  cloth: string,
+) {
+  if (!k.back || !redesignOf(k.id)) return "";
+  // It sags a little, as cloth with a weight on it.
+  const run = `M${x0} ${y0}Q${(x0 + x1) / 2} ${(y0 + y1) / 2 + 2} ${x1} ${y1}`;
+  return strap(k, thing, run, cloth) + k.circle(x1, y1, 1.3, STUD, k.ink, 0.5);
+}
+
+/**
+ * Two straps at the `ends` of a thing's rim that go `up` over the top of what
+ * it hangs on, on a redesigned champion's back.
+ */
+export function overTop(
+  k: Pen & Pick<Kit, "id" | "back">,
+  thing: string,
+  ends: readonly [number, number],
+  rim: number,
+  up: number,
+  cloth: string,
+) {
+  if (!k.back || !redesignOf(k.id)) return "";
+  const run = ends.map(
+    (x) => `M${x} ${rim + 2}Q${x - 1} ${rim - up / 2} ${x + 2} ${rim - up}`,
+  );
+  return strap(k, thing, run.join(""), cloth);
+}
+
+/** The bow a cord is tied in, onto what a redesigned champion has on its back. */
+export function cordKnot(
+  k: Pen & Pick<Kit, "id" | "back">,
+  thing: string,
+  [x, y]: Point,
+  cord: string,
+) {
+  if (!k.back || !redesignOf(k.id)) return "";
+  const loop = (s: number) =>
+    k.path(
+      `M${x} ${y}Q${x + s * 4} ${y - 6} ${x + s * 8} ${y - 3}Q${x + s * 7} ${y + 2} ${x} ${y}Z`,
+      "none",
+      k.ink,
+      2.6,
+    ) +
+    k.path(
+      `M${x} ${y}Q${x + s * 4} ${y - 6} ${x + s * 8} ${y - 3}Q${x + s * 7} ${y + 2} ${x} ${y}Z`,
+      "none",
+      cord,
+      1.4,
+    );
+  return `<g data-strap="${thing}">${loop(-1)}${loop(1)}${k.circle(x, y, 1.9, cord, k.ink, 0.6)}</g>`;
+}

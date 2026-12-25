@@ -3,6 +3,7 @@ import { KHAN_DONG, poleSpot, slungProp, swordHiltSpot, type Kit } from "./moder
 import { tiedRound } from "./head-stretch";
 import { redesignOf } from "../champion-redesign/registry";
 import { antennaLanterns } from "./antenna-hang";
+import { cordKnot } from "./carry-strap";
 import { danBauLine, guiSpot, LOTUS_LEAF_HAT, scrollSpot } from "./modern-viet";
 import { rabbitLantern } from "./hung-lights";
 import { bladeUnseen, legendDetails, lanternSpot, lotusSpot, type Details } from "./legend-details";
@@ -726,7 +727,7 @@ const DETAILS: Details = {
       k.line(`M${x - 7} ${y + 4.4}H${x + 7}M${x - 7} ${y + 25.6}H${x + 7}`, GOLD, 0.6) +
       k.line(`M${x - 6.4} ${y + 5}V${y + 25}M${x + 6.4} ${y + 5}V${y + 25}`, "#2f5f8a", 1.2);
     const seal = k.rect(x - 5, y + 19.4, 3.6, 3.6, 0.4, "#c8202e", "none", 0) + k.line(`M${x - 4.2} ${y + 20.4}h2M${x - 3.2} ${y + 20.4}v2`, "#f4ead0", 0.4);
-    const cord = k.path(`M${x - 8} ${y - 2}L${x} ${y - 9}L${x + 8} ${y - 2}`, "none", "#c8202e", 0.7);
+    const cord = k.path(`M${x - 8} ${y - 2}L${x} ${y - 9}L${x + 8} ${y - 2}`, "none", "#c8202e", 0.7) + cordKnot(k, "scroll", [x, y - 9], "#c8202e");
     const brush = k.back ? "" : k.line(`M${x + s * 10} ${y + 28}L${x + s * 16} ${y + 6}`, "#c8a060", 1.6) + k.line(`M${x + s * 10} ${y + 28}L${x + s * 16} ${y + 6}`, "#8a6a3a", 0.4) +
       k.path(`M${x + s * 16 - 1} ${y + 6}l${s * 1.6} -6l${s * 0.6} 6Z`, "#1a1a22", k.ink, 0.4) + k.line(`M${x + s * 15.4} ${y + 7}h${s * 1.6}`, GOLD, 0.8);
     k.put(k.back ? "scarf" : "body", cord + silk + seal + knobs + brush);

@@ -1588,7 +1588,13 @@ export const WA: Record<CharacterId, Design> = {
         .join("");
     if (k.back) {
       backUnder(k, top, hak);
-      k.put("scarf", bow(k.C - 16, 1) + arrows(k.C + 12, k.T + 6));
+      const bx = k.C - 16;
+      k.put(
+        "scarf",
+        bow(bx, 1) +
+          backLoop(k, [bx + 7, k.T + 8], 0, hakama) +
+          arrows(k.C + 12, k.T + 6),
+      );
     } else {
       k.put(
         "body",
@@ -1624,7 +1630,12 @@ export const WA: Record<CharacterId, Design> = {
       const bx = k.side
         ? clearOfHead(k, cx(k) - k.side * 20, browLine(k), s, 2)
         : k.L - 12;
-      k.put("body", slungProp("bow", bow(bx, s)), true);
+      // A redesigned one's leans in on the back, its tip clear of the head.
+      const lean = k.side && redesignOf(k.id) ? s * 10 : 0,
+        bent = lean
+          ? `<g transform="rotate(${lean} ${bx} ${k.T - 48})">${bow(bx, s)}</g>`
+          : bow(bx, s);
+      k.put("body", slungProp("bow", bent), true);
     }
   },
   // Yuzu Onsen, a hot-spring soak: a folded towel on the head with a yuzu

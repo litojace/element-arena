@@ -8,6 +8,7 @@ import type { ModernTheme } from "./modern-fashion";
 import { drape } from "./drape";
 import { clearOfHead, hatOn, type Hat, type HatOptions } from "./head-fit";
 import { FAR_SHOULDER, turnedRound } from "./one-side";
+import { strap } from "./carry-strap";
 import { footBehind, slungPole } from "./pole-loop";
 
 /**
@@ -311,7 +312,7 @@ function surfboardStrap(k: Kit, cloth: string) {
   if (!redesignOf(k.id)) return "";
   const s = k.side || k.back ? 1 : -1,
     run = `M${k.C + s * 15} ${k.T - 4}L${k.C - s * 17} ${k.B + 4}`;
-  return `<g data-strap="surfboard">${k.line(run, k.ink, 5.4)}${k.line(run, cloth, 3.6)}</g>`;
+  return strap(k, "surfboard", run, cloth);
 }
 /**
  * Marks a piece carried over the shoulder (`overShoulder`) for
