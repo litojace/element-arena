@@ -1,0 +1,624 @@
+diff --git a/apps/client/src/battle/arena-scene.ts b/apps/client/src/battle/arena-scene.ts
+index 975e84c6..6ffa2960 100644
+--- a/apps/client/src/battle/arena-scene.ts
++++ b/apps/client/src/battle/arena-scene.ts
+@@ -1222,7 +1222,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
+    */
+   private queueFighters(s: Snapshot) {
+     const looks = this.sceneLooks(s);
+-    kit.addPictures(this.textures, soundedChampions(s));
++    kit.addPictures(this.textures, soundedChampions(s), this.scale);
+     for (const name of looks)
+       addPrepaintedLayers(this, this.fighters.assetsFor(name));
+     const names = this.fighters.toRequest(looks);
+diff --git a/apps/client/src/graphics-list/picture-sheet.ts b/apps/client/src/graphics-list/picture-sheet.ts
+index e9314e64..2712f3c9 100644
+--- a/apps/client/src/graphics-list/picture-sheet.ts
++++ b/apps/client/src/graphics-list/picture-sheet.ts
+@@ -12,8 +12,10 @@ import { OWN_COLOURS, keepStill, ownList, type Still } from "./stills";
+ export interface Picture {
+   /** Draws it round (0, 0), all of it, in filled shapes. */
+   draw: (g: G) => void;
+-  /** Pixels it is painted in, a world unit: `DENSITY` unless told. */
+-  density?: number;
++  /** Pixels it is painted in, a world unit: `DENSITY` unless told. "screen":
++   * as many as the battle's screen shows, for thin lines that must neither
++   * blur nor break up. */
++  density?: number | "screen";
+   /** Corners of the outline it is laid as: more for a large round one. */
+   sides?: number;
+ }
+@@ -47,7 +49,11 @@ interface Placed {
+  * another. For a drawing of a few large shapes a still drawing is the lighter.
+  */
+ export class PictureSheet<Name extends string> {
+-  private sheet?: { canvas: HTMLCanvasElement; placed: Map<Name, Placed> };
++  private sheet?: {
++    canvas: HTMLCanvasElement;
++    placed: Map<Name, Placed>;
++    screen: number;
++  };
+   private readonly laid = new WeakMap<Textures, Map<Name, Still>>();
+ 
+   /** `key`: its texture's name, its own. */
+@@ -77,11 +83,14 @@ export class PictureSheet<Name extends string> {
+   }
+ 
+   /** Its pictures in a game's textures: added to them the first time. The
+-   * sheet is painted once, however many games there are. */
+-  addTo(textures: Textures) {
++   * sheet is painted once, however many games there are, and again only for
++   * a screen that shows another number of pixels a world unit (`screen`). */
++  addTo(textures: Textures, screen = DENSITY) {
+     let laid = this.laid.get(textures);
+     if (!laid) {
+-      const { canvas, placed } = (this.sheet ??= this.paint());
++      if (!this.sheet || (this.sheet.screen !== screen && this.followsScreen))
++        this.sheet = { ...this.paint(screen), screen };
++      const { canvas, placed } = this.sheet;
+       addCanvasTexture(textures, this.key, canvas);
+       const texture = textures.get(this.key).source[0].glTexture!;
+       laid = new Map(
+@@ -95,8 +104,12 @@ export class PictureSheet<Name extends string> {
+     return laid;
+   }
+ 
+-  private paint() {
+-    const placed = this.place(),
++  private get followsScreen() {
++    return [...this.pictures.values()].some((p) => p.density === "screen");
++  }
++
++  private paint(screen: number) {
++    const placed = this.place(screen),
+       canvas = document.createElement("canvas"),
+       ctx = canvas.getContext("2d");
+     if (!ctx)
+@@ -112,9 +125,11 @@ export class PictureSheet<Name extends string> {
+   }
+ 
+   /** Where each goes: in rows, the highest first. */
+-  private place() {
++  private place(screen: number) {
+     const all = [...this.pictures].map(([name, picture]) => {
+-      const { draw, density = DENSITY, sides = SIDES } = picture,
++      const { draw, sides = SIDES } = picture,
++        density =
++          picture.density === "screen" ? screen : (picture.density ?? DENSITY),
+         outline = snugOutline(draw, sides, 1 / density),
+         xs = outline.map((p) => p.x),
+         ys = outline.map((p) => p.y),
+diff --git a/apps/client/src/graphics-list/snug-outline.ts b/apps/client/src/graphics-list/snug-outline.ts
+index a7f98429..54848e47 100644
+--- a/apps/client/src/graphics-list/snug-outline.ts
++++ b/apps/client/src/graphics-list/snug-outline.ts
+@@ -48,6 +48,11 @@ const ROUND = 32;
+ function pointsTaker(take: (x: number, y: number) => void) {
+   const g = {
+     fillStyle: () => g,
++    // A line inside a shape: it reaches no further.
++    lineStyle: () => g,
++    lineBetween: () => g,
++    fillCircle: (x: number, y: number, r: number) =>
++      g.fillEllipse(x, y, 2 * r, 2 * r),
+     fillPoints(points: readonly Pt[]) {
+       for (const { x, y } of points) take(x, y);
+       return g;
+diff --git a/apps/client/src/skill-fx/champion-pictures.ts b/apps/client/src/skill-fx/champion-pictures.ts
+index 2097e706..6646939c 100644
+--- a/apps/client/src/skill-fx/champion-pictures.ts
++++ b/apps/client/src/skill-fx/champion-pictures.ts
+@@ -1,15 +1,28 @@
+ import type Phaser from "phaser";
+ import type { CharacterId } from "@arena/shared";
++import { arenaViewport, PHONE_PVP_ZOOM } from "../arena-viewport";
+ import type { PictureSheet } from "../graphics-list/picture-sheet";
+ import { gardenPictures } from "../ultimate-fx/garden-pictures";
++import { wingPictures } from "../ultimate-fx/wing-pictures";
++import { ultimateFeel } from "../ultimate-moment";
+ 
+ /** Whose moves put pictures (graphics-list/picture-sheet.ts), and which. */
+ const PICTURES: Partial<
+   Record<CharacterId, Pick<PictureSheet<string>, "addTo">>
+ > = {
++  lumoth: wingPictures,
+   mossloth: gardenPictures,
+ };
+ 
++/** The camera's push on your own ultimate (ultimate-moment.ts). */
++const PUNCH = ultimateFeel("self").zoom;
++/** The most pixels of the canvas a world unit takes in a match, in quarters:
++ * a phone's camera on its own fighter, at an ultimate's push. */
++const screenDensity = ({ width, height }: { width: number; height: number }) =>
++  Math.ceil(
++    arenaViewport(width, height, true).zoomX * PHONE_PVP_ZOOM * PUNCH * 4,
++  ) / 4;
++
+ /**
+  * The pictures these champions' moves put, in a battle's textures: added as
+  * a champion comes into it, with its rig's art. Behind the loading screen for
+@@ -19,6 +32,10 @@ const PICTURES: Partial<
+ export function addPictures(
+   textures: Phaser.Textures.TextureManager,
+   champions: Iterable<CharacterId>,
++  /** The battle's canvas, in its own pixels. */
++  canvas: { width: number; height: number },
+ ) {
+-  for (const champion of champions) PICTURES[champion]?.addTo(textures);
++  const density = screenDensity(canvas);
++  for (const champion of champions)
++    PICTURES[champion]?.addTo(textures, density);
+ }
+diff --git a/apps/client/src/skill-fx/lumoth/eyespot-flash.ts b/apps/client/src/skill-fx/lumoth/eyespot-flash.ts
+index 057bb614..5a9a0180 100644
+--- a/apps/client/src/skill-fx/lumoth/eyespot-flash.ts
++++ b/apps/client/src/skill-fx/lumoth/eyespot-flash.ts
+@@ -4,11 +4,8 @@ import { fadeInOut, smoothstep } from "../../animation/fade-curves";
+ import { fxFor, type Fx } from "../../fx-engine";
+ import { TAU, ease, type Follow, type Shot } from "../../fx-kits";
+ import { floorEdge } from "../../ultimate-fx/floor-edge";
+-import {
+-  mothWings,
+-  wingEyes,
+-  type WingLook,
+-} from "../../ultimate-fx/moth-wings";
++import { wingEyes, type WingLook } from "../../ultimate-fx/moth-wings";
++import { mothWings } from "../../ultimate-fx/wing-pictures";
+ import { onRing, type Pt } from "../../ultimate-fx/solids";
+ import type { MoveFx } from "../move";
+ import { eyespot, mothLook } from "./moth-look";
+diff --git a/apps/client/src/skill-fx/lumoth/wing-dust.ts b/apps/client/src/skill-fx/lumoth/wing-dust.ts
+index 2e7eddf5..f1a649cf 100644
+--- a/apps/client/src/skill-fx/lumoth/wing-dust.ts
++++ b/apps/client/src/skill-fx/lumoth/wing-dust.ts
+@@ -5,7 +5,8 @@ import { fadeInOut, smoothstep } from "../../animation/fade-curves";
+ import { fxFor, type Fx } from "../../fx-engine";
+ import { shotLayer } from "../../fx-bits/aimed";
+ import { TAU, ease, hash, type Follow, type G, type Shot } from "../../fx-kits";
+-import { mothWings, type WingLook } from "../../ultimate-fx/moth-wings";
++import type { WingLook } from "../../ultimate-fx/moth-wings";
++import { mothWings } from "../../ultimate-fx/wing-pictures";
+ import { footShade, type Pt } from "../../ultimate-fx/solids";
+ import { drawnByImpact, type MoveFx } from "../move";
+ import { mothLook } from "./moth-look";
+diff --git a/apps/client/src/ultimate-fx/flare-look.ts b/apps/client/src/ultimate-fx/flare-look.ts
+new file mode 100644
+index 00000000..e0ad4911
+--- /dev/null
++++ b/apps/client/src/ultimate-fx/flare-look.ts
+@@ -0,0 +1,12 @@
++import type { WingLook } from "./moth-wings";
++
++/** The tones of Radiant Flare's lantern and its wings. */
++export const FLARE = { ink: 0x3a2208, gold: 0xffc23d };
++export const flareLook = (color: number): WingLook => ({
++  ink: FLARE.ink,
++  wing: color,
++  light: 0xffffff,
++  gold: FLARE.gold,
++});
++/** How solid the wings of its burst are, till they fade. */
++export const BURST_ALPHA = 0.92;
+diff --git a/apps/client/src/ultimate-fx/moth-wings.ts b/apps/client/src/ultimate-fx/moth-wings.ts
+index da91da42..74086220 100644
+--- a/apps/client/src/ultimate-fx/moth-wings.ts
++++ b/apps/client/src/ultimate-fx/moth-wings.ts
+@@ -1,7 +1,6 @@
+ import { mixColour } from "../animation/colour-cycle";
+ import type { G } from "../fx-kits";
+ import { SmoothLine } from "../graphics-list/smooth-line";
+-import { StillDrawings } from "../graphics-list/still-drawings";
+ import { rounded } from "./rounded";
+ import type { Pt } from "./solids";
+ 
+@@ -153,25 +152,21 @@ export interface WingLook {
+   gold: number;
+ }
+ 
+-/** The wings' colours, each wing 1 long: a few champions' and the lantern's.
+- * Still drawings are never turned, so a moth on its way is drawn anew. */
+-const wings = new StillDrawings<string>(24);
+ /** One wing inside its rim: dark at the edge, pale at the root. */
+ function wingFill(
+   g: G,
+   shape: Pt[],
+-  { ink, wing, light }: WingLook,
++  look: WingLook,
+   alpha: number,
+-  /** Where a point of it goes, a share of its way out. */
+-  place = (p: Pt, k: number): Pt => ({ x: p.x * k, y: p.y * k }),
++  wing: Laid,
+ ) {
+   for (const [color, k] of [
+-    [mixColour(wing, ink, 0.35), 1],
+-    [wing, 0.86],
+-    [mixColour(wing, light, 0.6), 0.5],
++    [mixColour(look.wing, look.ink, 0.35), 1],
++    [look.wing, 0.86],
++    [mixColour(look.wing, look.light, 0.6), 0.5],
+   ])
+     g.fillStyle(color, alpha).fillPoints(
+-      shape.map((p) => place(p, k)),
++      shape.map((p) => put(wing, p, k)),
+       true,
+     );
+ }
+@@ -181,7 +176,7 @@ function wingFill(
+  * `flat`: how much the ground's view squashes them (1 in the air); `turn`:
+  * the way the moth heads, 0 up the screen.
+  */
+-export function mothWings(
++export function drawWings(
+   g: G,
+   x: number,
+   y: number,
+@@ -194,7 +189,6 @@ export function mothWings(
+ ) {
+   if (alpha <= 0 || open <= 0) return;
+   const deep = mixColour(look.wing, look.ink, 0.35),
+-    own = `${look.wing} ${look.ink} ${look.light}`,
+     tiny = span < TINY,
+     // An eyespot: a few pixels across on a small moth, a tenth of its span.
+     corners = span < 16 ? 6 : tiny ? 10 : 32,
+@@ -207,18 +201,7 @@ export function mothWings(
+     ] as const) {
+       g.fillStyle(look.ink, alpha);
+       drawRim(g, wing, shape, Math.max(2.4, span * 0.045));
+-      if (turn)
+-        wingFill(g, shape, look, alpha, (p, share) => put(wing, p, share));
+-      else
+-        wings.put(
+-          g,
+-          `${shape === upper ? "upper" : "lower"} ${shape.length} ${own}`,
+-          x,
+-          y,
+-          alpha,
+-          (g, alpha) => wingFill(g, shape, look, alpha),
+-          { wider: side * open * span, higher: span * flat },
+-        );
++      wingFill(g, shape, look, alpha, wing);
+       // Light spots along the dark rim, when it is big enough to see them.
+       if (span > 80)
+         for (let i = 8; i < shape.length * 0.72; i += 4) {
+diff --git a/apps/client/src/ultimate-fx/radiant-flare.ts b/apps/client/src/ultimate-fx/radiant-flare.ts
+index 62038c9e..61183a8d 100644
+--- a/apps/client/src/ultimate-fx/radiant-flare.ts
++++ b/apps/client/src/ultimate-fx/radiant-flare.ts
+@@ -13,9 +13,11 @@ import {
+   type G,
+   type Shot,
+ } from "../fx-kits";
++import { BURST_ALPHA, FLARE, flareLook } from "./flare-look";
+ import { floorEdge } from "./floor-edge";
+ import { SQ, onRing } from "./solids";
+-import { mothWings, type WingLook } from "./moth-wings";
++import type { WingLook } from "./moth-wings";
++import { mothWings } from "./wing-pictures";
+ 
+ /**
+  * Lumoth · Radiant Flare: "A flare at your aim draws nearby enemies in for 2
+@@ -30,8 +32,7 @@ import { mothWings, type WingLook } from "./moth-wings";
+  */
+ const SUN = 0xfff3b0,
+   WHITE = 0xffffff,
+-  INK = 0x3a2208,
+-  GOLD = 0xffc23d;
++  { ink: INK, gold: GOLD } = FLARE;
+ const PAPER = { deep: 0xd9711c, mid: 0xffa93a, lit: 0xffd873, core: 0xfff6cf };
+ const WOOD = { base: 0x7a3f1d, lit: 0xc9823f };
+ /** How high the lantern's middle hangs: over a name and health bar, lower
+@@ -41,12 +42,6 @@ const HANG = 158,
+ const hangAt = (scene: Phaser.Scene, y: number) =>
+   skyOver(scene, y, HANG, HANG_LOW);
+ 
+-const wingLook = (color: number): WingLook => ({
+-  ink: INK,
+-  wing: color,
+-  light: WHITE,
+-  gold: GOLD,
+-});
+ /** Where the ability's aim puts it (the server clamps it the same way). */
+ function aimSpot(
+   a: Ability,
+@@ -254,7 +249,7 @@ function windup(
+ ) {
+   const fx = fxFor(g.scene),
+     spot = aimSpot(a, x, y, angle, aimX, aimY),
+-    look = wingLook(color);
++    look = flareLook(color);
+   fx.glow(x, y - 30, 20 + k * 26, SUN, 0.3 + k * 0.4);
+   fx.floorSolid
+     .fillStyle(color, 0.08 + k * 0.1)
+@@ -292,7 +287,7 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
+       y - 22,
+       46 + 22 * ease(k),
+       ease(Math.min(1, k * 2.2)),
+-      wingLook(color),
++      flareLook(color),
+       0.9 * (1 - k),
+     );
+   });
+@@ -342,7 +337,7 @@ function lure(g: G, z: Zone, progress: number, now: number) {
+   const fx = fxFor(g.scene),
+     k = lifeOf(z, progress),
+     burst = burstOf(z),
+-    look = wingLook(z.color),
++    look = flareLook(z.color),
+     tick = fx.reduced ? 0 : now;
+   noteBurst(g.scene, z, burst);
+   fx.essential(() => {
+@@ -427,7 +422,7 @@ function burstOpen(
+ ) {
+   const fx = fxFor(scene),
+     r = burstAt(scene, a, x, y),
+-    look = wingLook(color),
++    look = flareLook(color),
+     top = hangAt(scene, y);
+   fx.burst({
+     x,
+@@ -455,7 +450,16 @@ function burstOpen(
+         .fillEllipse(x, y, r * 2, r * 2 * SQ);
+       floorEdge(fx, x, y, r, { width: 6, color: SUN, ink: INK }, gone);
+     });
+-    mothWings(fx.floorSolid, x, y, r * 0.93 * out, out, look, 0.92 * gone, SQ);
++    mothWings(
++      fx.floorSolid,
++      x,
++      y,
++      r * 0.93 * out,
++      out,
++      look,
++      BURST_ALPHA * gone,
++      SQ,
++    );
+     if (!fx.lavish) return;
+     // The paper it was, torn and drifting out and down.
+     for (let i = 0; i < 9; i++) {
+diff --git a/apps/client/src/ultimate-fx/wing-pictures.ts b/apps/client/src/ultimate-fx/wing-pictures.ts
+new file mode 100644
+index 00000000..fd40134c
+--- /dev/null
++++ b/apps/client/src/ultimate-fx/wing-pictures.ts
+@@ -0,0 +1,111 @@
++import { CHARACTERS } from "@arena/shared";
++import type { G } from "../fx-kits";
++import { PictureSheet, type Picture } from "../graphics-list/picture-sheet";
++import { mothLook } from "../skill-fx/lumoth/moth-look";
++import { BURST_ALPHA, flareLook } from "./flare-look";
++import { drawWings, type WingLook } from "./moth-wings";
++import { SQ } from "./solids";
++
++/**
++ * Lumoth's wings of light as pictures. A pair is some 600 triangles, most of
++ * them hidden under its own rim, veins and eyespots, and beats on for seconds
++ * a little smaller or less open: it is put as the next larger picture, drawn
++ * in to its size and never stretched. Only at the strength it was painted at:
++ * a pair that fades shows each layer through the next, which no one picture
++ * does, so that is drawn.
++ */
++const COLOR = CHARACTERS.lumoth.color;
++const LOOKS = { flare: flareLook(COLOR), moth: mothLook(COLOR) };
++type Look = keyof typeof LOOKS;
++
++/** From one openness painted to the next: 13%, a quarter unit of rim. */
++const OPEN = [0.28, 0.32, 0.36, 0.41, 0.47, 0.53, 0.6, 0.68, 0.77, 0.88, 1];
++/** A size wings come at: painted at `span`, put from `from` up to it. */
++interface Size {
++  span: number;
++  from: number;
++  flat: number;
++  alpha: number;
++  look: Look;
++  open: readonly number[];
++}
++/** Few apart, since a rim is no thinner on small wings. */
++const SIZES: Record<string, Size> = {
++  // The moths that fly to the lantern, and the lantern's own.
++  small: { span: 9.5, from: 9.5, flat: 1, alpha: 1, look: "flare", open: OPEN },
++  half: { span: 56, from: 44, flat: 1, alpha: 1, look: "flare", open: OPEN },
++  whole: { span: 68, from: 56, flat: 1, alpha: 1, look: "flare", open: OPEN },
++  // Its burst, wide open over the floor.
++  burst: {
++    span: 140,
++    from: 135,
++    flat: SQ,
++    alpha: BURST_ALPHA,
++    look: "flare",
++    open: [1],
++  },
++  // Eyespot Flash's.
++  eyed: { span: 86, from: 86, flat: 1, alpha: 1, look: "moth", open: OPEN },
++};
++
++const nameOf = (size: string, open: number) => `${size} ${open}`;
++export const wingPictures = new PictureSheet<string>(
++  "fx-moth-wings",
++  new Map(
++    Object.entries(SIZES).flatMap(([size, { span, flat, alpha, look, open }]) =>
++      open.map((o): [string, Picture] => [
++        nameOf(size, o),
++        {
++          draw: (g) => drawWings(g, 0, 0, span, o, LOOKS[look], alpha, flat),
++          density: "screen",
++        },
++      ]),
++    ),
++  ),
++);
++
++const sameLook = (a: WingLook, b: WingLook) =>
++  a.wing === b.wing && a.ink === b.ink && a.gold === b.gold;
++/** Which picture stands for these wings, if one does. */
++function pictureFor(
++  span: number,
++  open: number,
++  look: WingLook,
++  alpha: number,
++  flat: number,
++) {
++  for (const [size, s] of Object.entries(SIZES)) {
++    if (span > s.span || span < s.from || flat !== s.flat) continue;
++    if (alpha !== s.alpha || !sameLook(look, LOOKS[s.look])) continue;
++    const painted = s.open.find((o) => o >= open);
++    // Less open than this it would be drawn in by more than a step.
++    if (!painted || open < painted / 1.15) return;
++    return { name: nameOf(size, painted), span: s.span, open: painted };
++  }
++}
++
++/** A pair of moth's wings (moth-wings.ts `drawWings`): its picture where one
++ * was painted for it, else drawn. */
++export function mothWings(
++  g: G,
++  x: number,
++  y: number,
++  span: number,
++  open: number,
++  look: WingLook,
++  alpha: number,
++  flat = 1,
++  turn = 0,
++) {
++  if (alpha <= 0 || open <= 0) return;
++  const picture = turn ? undefined : pictureFor(span, open, look, alpha, flat);
++  if (!picture) {
++    drawWings(g, x, y, span, open, look, alpha, flat, turn);
++    return;
++  }
++  const higher = span / picture.span;
++  wingPictures.put(g, picture.name, x, y, {
++    wider: (higher * open) / picture.open,
++    higher,
++  });
++}
+diff --git a/tests/unit/picture-sheet.test.ts b/tests/unit/picture-sheet.test.ts
+index d0114bb1..9a2a57f0 100644
+--- a/tests/unit/picture-sheet.test.ts
++++ b/tests/unit/picture-sheet.test.ts
+@@ -169,15 +169,46 @@ it("is painted once, and has a texture of its own in every battle", () => {
+ });
+ 
+ it("comes into a battle with its champion, before any cast", () => {
+-  const textures = game();
+-  addPictures(textures, ["voltkit", "pangrove"]);
++  const textures = game(),
++    phone = { width: 1704, height: 786 };
++  addPictures(textures, ["voltkit", "pangrove"], phone);
+   expect(textures.addImage).not.toHaveBeenCalled();
+-  addPictures(textures, ["voltkit", "mossloth"]);
+-  addPictures(textures, ["mossloth"]);
++  addPictures(textures, ["voltkit", "mossloth"], phone);
++  addPictures(textures, ["mossloth"], phone);
+   expect([...textures.list.keys()]).toEqual(["fx-garden"]);
+   expect(textures.addImage).toHaveBeenCalledTimes(1);
+ });
+ 
++it("follows the screen's pixels where a picture asks to", () => {
++  const draw = box(-10, -4, 20, 8),
++    sheet = new PictureSheet(
++      "screen",
++      new Map([["it", { draw, density: "screen" }]]),
++    ),
++    pixels = (textures: any) => {
++      const g = layer(textures);
++      sheet.put(g, "it", 0, 0);
++      const { corners } = drawn(g.commandBuffer),
++        us = corners.map((c) => c.u),
++        xs = corners.map((c) => c.x),
++        across = (of: number[]) => Math.max(...of) - Math.min(...of);
++      return (
++        (across(us) * textures.get("screen").source[0].glTexture.of.width) /
++        across(xs)
++      );
++    },
++    [phone, large] = [game(), game()];
++  sheet.addTo(phone, 1.5);
++  expect(pixels(phone)).toBeCloseTo(1.5, 3);
++  sheet.addTo(large, 2.75);
++  expect(pixels(large)).toBeCloseTo(2.75, 3);
++  const times = draw.mock.calls.length;
++  sheet.addTo(game(), 2.75);
++  expect(draw, "painted again for the same screen").toHaveBeenCalledTimes(
++    times,
++  );
++});
++
+ it("draws it live where Phaser's own renderer reads the list", () => {
+   const { sheet, low } = sheetOf("live"),
+     g = layer(game(), false);
+diff --git a/tests/unit/wing-pictures.test.ts b/tests/unit/wing-pictures.test.ts
+new file mode 100644
+index 00000000..ea54be4d
+--- /dev/null
++++ b/tests/unit/wing-pictures.test.ts
+@@ -0,0 +1,70 @@
++import { beforeEach, expect, it, vi } from "vitest";
++
++const drawWings = vi.hoisted(() => vi.fn());
++vi.mock("../../apps/client/src/ultimate-fx/moth-wings", async (real) => ({
++  ...(await real<object>()),
++  drawWings,
++}));
++import { CHARACTERS } from "@arena/shared";
++import { mothLook } from "../../apps/client/src/skill-fx/lumoth/moth-look";
++import {
++  BURST_ALPHA,
++  flareLook,
++} from "../../apps/client/src/ultimate-fx/flare-look";
++import { SQ } from "../../apps/client/src/ultimate-fx/solids";
++import {
++  mothWings,
++  wingPictures,
++} from "../../apps/client/src/ultimate-fx/wing-pictures";
++
++const COLOR = CHARACTERS.lumoth.color,
++  FLARE = flareLook(COLOR),
++  MOTH = mothLook(COLOR),
++  g = {} as never;
++const put = vi.spyOn(wingPictures, "put").mockImplementation(() => {});
++beforeEach(() => {
++  put.mockClear();
++  drawWings.mockClear();
++});
++
++it("puts a picture that is only ever drawn in, by a step at the most", () => {
++  for (const [look, from, to] of [
++    [FLARE, 46.4, 66],
++    [MOTH, 86, 86],
++  ] as const)
++    for (let span = from; span <= to; span += 0.7)
++      for (let open = 0.35; open <= 1; open += 0.01) {
++        put.mockClear();
++        mothWings(g, 0, 0, span, open, look, 1);
++        const { wider = 1, higher = 1 } = put.mock.calls[0][4]!;
++        expect(Math.max(wider, higher)).toBeLessThanOrEqual(1);
++        expect(higher).toBeGreaterThan(0.78);
++        expect(wider / higher).toBeGreaterThan(0.86);
++      }
++  expect(drawWings).not.toHaveBeenCalled();
++});
++
++it("puts the burst's wings while they are whole", () => {
++  mothWings(g, 0, 0, 139.5, 1, FLARE, BURST_ALPHA, SQ);
++  expect(put).toHaveBeenCalledTimes(1);
++  mothWings(g, 0, 0, 139.5, 1, FLARE, BURST_ALPHA * 0.99, SQ);
++  expect(put).toHaveBeenCalledTimes(1);
++});
++
++it("draws the wings it has no picture of", () => {
++  mothWings(g, 0, 0, 17, 0.8, MOTH, 1, 1, 0.4); // a moth on its way, turned
++  mothWings(g, 0, 0, 60, 0.15, FLARE, 1); // nearly shut
++  mothWings(g, 0, 0, 100, 1, FLARE, 1, SQ); // the burst, still opening
++  mothWings(g, 0, 0, 60, 1, flareLook(0xff0000), 1); // another colour
++  mothWings(g, 0, 0, 60, 1, FLARE, 0.9); // fading, each layer through the next
++  mothWings(g, 0, 0, 139.5, 1, FLARE, 1, SQ); // not the burst's own strength
++  expect(put).not.toHaveBeenCalled();
++  expect(drawWings).toHaveBeenCalledTimes(6);
++});
++
++it("puts nothing for wings that are not there", () => {
++  mothWings(g, 0, 0, 60, 0, FLARE, 1);
++  mothWings(g, 0, 0, 60, 1, FLARE, 0);
++  expect(put).not.toHaveBeenCalled();
++  expect(drawWings).not.toHaveBeenCalled();
++});
