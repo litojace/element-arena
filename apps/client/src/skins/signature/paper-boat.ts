@@ -294,7 +294,11 @@ function wash(g: G, s: Stage, t: number, flat: number, plain: boolean) {
   g.fillStyle(SEA.foam, 0.95 * a).fillPoints(edge(1), true);
   g.fillStyle(SEA.lit, a).fillPoints(edge(0.95), true);
   g.fillStyle(SEA.mid, 0.75 * a).fillPoints(edge(0.86), true);
-  g.lineStyle(1.6 * s.u, SEA.foam, 0.55 * a).strokePoints(edge(0.72), true, true);
+  g.lineStyle(1.6 * s.u, SEA.foam, 0.55 * a).strokePoints(
+    edge(0.72),
+    true,
+    true,
+  );
 }
 
 export const PAPER_BOAT: DrawnEntrance = {
