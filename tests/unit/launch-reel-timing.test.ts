@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { VERSIONS } from "../../scripts/instagram/launch-reel/hits";
-import { duckAt } from "../../scripts/instagram/launch-reel/mix";
+import { duckAt } from "../../scripts/instagram/hits-mix";
 import { FADE_FRAMES } from "../../scripts/instagram/launch-reel/plan";
 import { offBeat } from "../../scripts/instagram/launch-reel/song";
 import {

@@ -42,7 +42,9 @@ export type SoundInput = {
   tick: number;
   /** Seconds of sound after the last frame. */
   tail: number;
-  /** Seconds into the match's song at the first frame. */
+  /** The background song (default the match's, "pvp"). */
+  song?: "pvp" | "pvp-alt" | "lobby" | "raid" | "spire";
+  /** Seconds into the song at the first frame. */
   songFrom: number;
   /** The background song's level against the game's (1: the same). */
   backgroundGain: number;
@@ -54,6 +56,7 @@ export async function renderGameSound({
   timeline,
   tick,
   tail,
+  song = "pvp",
   songFrom,
   backgroundGain,
 }: SoundInput): Promise<string> {
@@ -98,7 +101,7 @@ export async function renderGameSound({
 
   // Music: a theme from its first step until the next takes over
   // (audio.ts setTheme: the old fades out, the new fades in).
-  const themes: [number, string][] = [[0, "pvp"]];
+  const themes: [number, string][] = [[0, song]];
   const won = timeline.findIndex((s: any) => s.phase === "finished");
   if (won >= 0)
     themes.push([won / tick, timeline[won].won ? "victory" : "defeat"]);
