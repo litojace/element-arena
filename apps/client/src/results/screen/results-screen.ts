@@ -23,30 +23,45 @@ const waitFor = (overlay: HTMLElement) =>
     : 0;
 
 /** The match on show, whether its Details are open, and what has come in. */
-let open: { key: string; view: EndView; details: boolean } | undefined;
+let open:
+  | {
+      key: string;
+      view: EndView;
+      details: boolean;
+      /** The words last fitted, and whether their note went to Details. */
+      words?: string;
+      noteMoved?: boolean;
+    }
+  | undefined;
 const seen = new Set<string>();
 
 const shell = (key: string, { mood }: EndView) =>
   `<section class="rx is-${mood}" role="dialog" aria-labelledby="rx-title" data-end="${key}">${medalMetal}<div class="rx-body"><div class="rx-words"></div><footer class="rx-foot"></footer></div><div class="rx-details"></div></section>`;
 
-/** The largest size, up to the stylesheet's, at which the title fits. */
-function fitTitle(words: HTMLElement) {
-  const title = words.querySelector<HTMLElement>("h2")!,
-    room = title.parentElement!.clientWidth,
-    size = parseFloat(getComputedStyle(title).fontSize),
-    wide = title.scrollWidth;
-  if (wide > room)
-    title.style.fontSize = `${Math.floor((size * room) / wide)}px`;
+/** The title and the medals' names, each on its one line: at the largest
+ *  size, up to the stylesheet's, at which it fits. */
+function fitNames(words: HTMLElement) {
+  for (const name of Array.from(
+    words.querySelectorAll<HTMLElement>("h2, .rx-moments b"),
+  )) {
+    const room = name.clientWidth,
+      wide = name.scrollWidth,
+      size = parseFloat(getComputedStyle(name).fontSize);
+    if (wide > room)
+      name.style.fontSize = `${Math.floor((size * room) / wide)}px`;
+  }
 }
 /** The gold button's slant may stand this far past its box. */
 const SLANT = 2;
-/** Long words need the room: the two small buttons drop their icons. */
+/** Long words need the room: first the small buttons drop their icons, then
+ *  the gold one does, in a smaller size. */
+const TIGHTER = ["is-tight", "is-tightest"];
 function fitFoot(foot: HTMLElement) {
-  foot.classList.remove("is-tight");
-  foot.classList.toggle(
-    "is-tight",
-    foot.scrollWidth > foot.clientWidth + SLANT,
-  );
+  foot.classList.remove(...TIGHTER);
+  for (const step of TIGHTER) {
+    if (foot.scrollWidth <= foot.clientWidth + SLANT) return;
+    foot.classList.add(step);
+  }
 }
 /** What came in before stays as it is when something else does. */
 function settleSeen(words: HTMLElement) {
@@ -59,20 +74,37 @@ function settleSeen(words: HTMLElement) {
   }
 }
 
+const overflows = (element: HTMLElement) =>
+  element.scrollHeight > element.clientHeight + 1;
+
+/** The words, whole: when they are too many, the note is read in Details. */
+function drawWords(words: HTMLElement) {
+  if (!open) return;
+  const { view, key } = open,
+    whole = wordsMarkup(view);
+  if (open.words === whole) return;
+  open.words = whole;
+  const write = (markup: string) => {
+    setOverlayMarkup(words, markup, `${key}:words`);
+    fitNames(words);
+  };
+  write(whole);
+  open.noteMoved =
+    !!view.note && overflows(words.querySelector<HTMLElement>(".rx-paid")!);
+  if (open.noteMoved) write(wordsMarkup(view, false));
+  settleSeen(words);
+}
+
 function draw(root: HTMLElement) {
   if (!open) return;
   const { view, key, details } = open,
-    part = (name: string) => root.querySelector<HTMLElement>(`.${name}`)!,
-    words = part("rx-words");
-  if (setOverlayMarkup(words, wordsMarkup(view), `${key}:words`)) {
-    fitTitle(words);
-    settleSeen(words);
-  }
+    part = (name: string) => root.querySelector<HTMLElement>(`.${name}`)!;
+  drawWords(part("rx-words"));
   const foot = part("rx-foot");
   if (setOverlayMarkup(foot, footMarkup(view), `${key}:foot`)) fitFoot(foot);
   setOverlayMarkup(
     part("rx-details"),
-    details ? detailsMarkup(view) : "",
+    details ? detailsMarkup(view, open.noteMoved) : "",
     `${key}:details`,
   );
   root.classList.toggle("has-details", details);
@@ -120,6 +152,7 @@ export function showResults(
   const fresh = setOverlayMarkup(overlay, shell(key, view)),
     root = overlay.querySelector<HTMLElement>(".rx")!;
   if (fresh) {
+    open.words = undefined;
     listen(root);
     const wait = waitFor(overlay);
     root.style.setProperty("--wait", `${wait}ms`);

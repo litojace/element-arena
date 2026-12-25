@@ -8,7 +8,7 @@ import type { Cell, EndTable, EndView, TableRow } from "../end/view";
 import { num } from "../end/progress";
 import { endButton } from "./button-markup";
 import { slowProgress } from "./progress-markup";
-import { MOMENTS_SHOWN } from "./words-markup";
+import { MOMENTS_SHOWN, noteMarkup } from "./words-markup";
 
 const cell = (c: Cell) =>
   `<td${c.best ? ' class="is-best"' : ""}>${num(c.value)}${c.share === undefined ? "" : `<small>${c.share}%</small>`}</td>`;
@@ -23,7 +23,8 @@ const moreMoments = (v: EndView) =>
     .slice(MOMENTS_SHOWN)
     .map((m) => [m.title, m.note].filter(Boolean).join(" · "));
 
-export function detailsMarkup(v: EndView) {
+/** `withNote`: the front had no room for what comes next. */
+export function detailsMarkup(v: EndView, withNote = false) {
   const d = v.details,
     title = t("results.end.details"),
     facts = d.facts
@@ -32,5 +33,5 @@ export function detailsMarkup(v: EndView) {
     lines = [...moreMoments(v), ...d.lines]
       .map((l) => `<p>${esc(l)}</p>`)
       .join("");
-  return `<section class="ui-panel ui-sheet rx-sheet" role="dialog" aria-label="${esc(title)}">${panelHead(title)}<div class="rx-sheet-body panel-scroll" tabindex="0" role="region" aria-label="${esc(title)}">${d.table ? table(d.table) : ""}${facts ? `<dl class="rx-facts">${facts}</dl>` : ""}${d.progress.length ? `<ul class="rx-slows">${d.progress.map(slowProgress).join("")}</ul>` : ""}${lines ? `<div class="rx-lines">${lines}</div>` : ""}</div>${d.buttons.length ? `<footer class="rx-sheet-foot">${d.buttons.map((b) => endButton(b)).join("")}</footer>` : ""}</section>`;
+  return `<section class="ui-panel ui-sheet rx-sheet" role="dialog" aria-label="${esc(title)}">${panelHead(title)}<div class="rx-sheet-body panel-scroll" tabindex="0" role="region" aria-label="${esc(title)}">${withNote ? noteMarkup(v.note) : ""}${d.table ? table(d.table) : ""}${facts ? `<dl class="rx-facts">${facts}</dl>` : ""}${d.progress.length ? `<ul class="rx-slows">${d.progress.map(slowProgress).join("")}</ul>` : ""}${lines ? `<div class="rx-lines">${lines}</div>` : ""}</div>${d.buttons.length ? `<footer class="rx-sheet-foot">${d.buttons.map((b) => endButton(b)).join("")}</footer>` : ""}</section>`;
 }

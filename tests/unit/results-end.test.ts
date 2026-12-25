@@ -247,7 +247,7 @@ describe("the Spire", () => {
     status: "saved",
     claims: [{ playerId: "me", coins: 25, titles }],
   });
-  it("held: the best floor, the coins, the tip", () => {
+  it("held: the best floor, the coins, and where the next climb starts", () => {
     const v = spireEnd({
       state: finishedClimb(false, 7, 6, [claim([])]),
       myId: "me",
@@ -263,6 +263,9 @@ describe("the Spire", () => {
       { id: "coins", gain: "+25" },
       { id: "best", name: "6" },
     ]);
+    // The server's tip says no more than the title and the button do.
+    expect(v.ready).toBe("From floor 1");
+    expect(v.note).toBeUndefined();
   });
   it("a zone conquered: the boss, the next zone, its title's medal", () => {
     const v = spireEnd({
@@ -270,7 +273,9 @@ describe("the Spire", () => {
       myId: "me",
     });
     expect(v.title).toBe("Zone 1 conquered!");
+    expect(v.line).toBe("Raid Coliseum is yours.");
     expect(v.note?.text).toContain("floor 11");
+    expect(v.details.lines[0]).toMatch(/^Ascendant .+ defeated\.$/);
     expect(v.moments).toMatchObject([
       { title: "Zone Breaker", note: "First clears" },
     ]);

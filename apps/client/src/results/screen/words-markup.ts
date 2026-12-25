@@ -25,14 +25,15 @@ const list = (name: string, items: string[]) =>
     : "";
 const status = (s: Status | undefined) =>
   s ? `<p class="rx-status is-${s.tone}" role="status">${esc(s.text)}</p>` : "";
-const note = (n: Note | undefined) =>
+/** What comes next: here, or in Details when the words are too many. */
+export const noteMarkup = (n: Note | undefined) =>
   n
     ? `<div class="rx-note"><p>${esc(n.text)}</p>${n.offers ? `<div class="rx-offers">${n.offers.map((b) => endButton(b)).join("")}</div>` : ""}</div>`
     : "";
 
 /** Everything above the buttons. */
-export const wordsMarkup = (v: EndView) =>
-  `${head(v)}<div class="rx-paid">${list("rx-moments", v.moments.slice(0, MOMENTS_SHOWN).map(moment))}${list("rx-rewards", v.rewards.map(reward))}${status(v.status)}${note(v.note)}</div>`;
+export const wordsMarkup = (v: EndView, withNote = true) =>
+  `${head(v)}<div class="rx-paid">${list("rx-moments", v.moments.slice(0, MOMENTS_SHOWN).map(moment))}${list("rx-rewards", v.rewards.map(reward))}${status(v.status)}${withNote ? noteMarkup(v.note) : ""}</div>`;
 
 /** Leave, Details, and the one gold button. */
 export const footMarkup = ({ leave, main, ready }: EndView) =>

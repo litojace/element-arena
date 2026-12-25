@@ -240,7 +240,7 @@ const lines: Lines<typeof spire> = {
   "spire.end.setupLabel": "Cambiar luchador",
   "spire.end.waiting": "Esperando…",
   "spire.end.waitingLabel": "Esperando al equipo",
-  "spire.end.climbAgain": "Escalar otra vez",
+  "spire.end.climbAgain": "Otra subida",
   "spire.hud.elite": "Piso {floor} · Élite",
   "spire.hud.wave.one": "Piso {floor} · Oleada {wave}/{waves} · {n} Eco",
   "spire.hud.wave.other": "Piso {floor} · Oleada {wave}/{waves} · {n} Ecos",
