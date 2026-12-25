@@ -6,13 +6,13 @@ import type { FxContext, FxShape } from "./skin-fx";
 /**
  * What a skin with a scene of its own shows in the Plaza's crowd, where the
  * scene stays out (own-scene.ts): a few large motes in its colours and its own
- * shape, thrown up round the head from behind and gone in a second. The
+ * shape, thrown up round the head from behind, whole for half a second. The
  * Plaza draws a fighter a third the size a match does, so they are bigger
  * than a match's motes, which were single pixels there.
  */
 const MOTES = 9,
   LIFE_S = 1.1,
-  SIZE = 5.4,
+  SIZE = 8.2,
   SPEED = 135;
 
 export function crowdBurst(ctx: FxContext, art: SkinArt) {
@@ -36,7 +36,8 @@ export function crowdBurst(ctx: FxContext, art: SkinArt) {
       behind: true,
       drag: 2.2,
       fadeIn: 0.08,
-      grow: 0.7,
+      hold: 0.5,
+      grow: 0.8,
     });
   }
 }
@@ -51,5 +52,16 @@ function burstOf(
     return { shape: "star", colors: [art.skill, 0xffffff] };
   const sig = art.signature ? EPIC_SIGNATURES[art.signature] : undefined;
   if (!winning || !sig || !legendMoments(art.signature!)) return undefined;
-  return { shape: sig.burst, colors: [sig.c, sig.h] };
+  // Its trail's bright colours: dark and tan motes looked like dust.
+  const own = art.trail?.colors ?? [sig.c, sig.h],
+    bright = [...new Set(own)].filter(isBright);
+  return {
+    shape: sig.burst,
+    colors: bright.length > 1 ? bright : [...bright, 0xffffff],
+  };
+}
+
+/** Whether its strongest channel is near full: not a black, brown or navy. */
+function isBright(color: number) {
+  return Math.max(color >> 16, (color >> 8) & 255, color & 255) >= 180;
 }

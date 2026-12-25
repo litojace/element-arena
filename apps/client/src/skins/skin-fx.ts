@@ -68,6 +68,8 @@ export interface FxParticle {
   grow?: number;
   /** Share of its life spent fading in, so it never pops into view. */
   fadeIn?: number;
+  /** Share of its life at full strength, before it fades out. */
+  hold?: number;
   /** Colour at the end of its life (a ramp from `color`). */
   to?: number;
   /** Sideways drift in pixels, a slow sway like ash or dust in the air. */
@@ -778,7 +780,8 @@ export function drawAnyParticle(
     const k = Math.min(1, p.age / p.life);
     const inK = p.fadeIn ? Math.min(1, k / p.fadeIn) : 1;
     // Ease the fade-out: full for most of its life, then gone smoothly.
-    fade = inK * (1 - k * k);
+    const out = Math.max(0, k - (p.hold ?? 0)) / (1 - (p.hold ?? 0));
+    fade = inK * (1 - out * out);
     p = {
       ...p,
       size: p.size * (1 + ((p.grow ?? 1) - 1) * k),
