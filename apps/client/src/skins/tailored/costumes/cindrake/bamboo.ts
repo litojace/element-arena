@@ -1,5 +1,6 @@
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { heldUp } from "../../../free-paw";
+import { slungProp } from "../../../modern-designs";
 import { goldenBamboo, type BambooPlace } from "../../props/golden-bamboo";
 import type { Kit, TailoredLayers, TailorView } from "../../types";
 
@@ -12,6 +13,7 @@ const PLACE: Record<RedesignView, BambooPlace> = {
 export const bamboo = ({ dir, small }: TailorView): TailoredLayers => ({
   // The same paw from behind, where it is on the viewer's right (free-paw.ts).
   [dir === "up" ? "armR" : "armL"]: {
-    under: (k: Kit) => heldUp(goldenBamboo(k, { ...PLACE[dir], small })),
+    under: (k: Kit) =>
+      heldUp(slungProp("bamboo", goldenBamboo(k, { ...PLACE[dir], small }))),
   },
 });
