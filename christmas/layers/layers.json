@@ -1,0 +1,48 @@
+{
+  "back": {
+    "x": 0,
+    "y": 0
+  },
+  "tree": {
+    "x": 289,
+    "y": 562
+  },
+  "star": {
+    "x": 420,
+    "y": 464
+  },
+  "pet-sproutling": {
+    "x": 584,
+    "y": 1196
+  },
+  "champion-voltkit": {
+    "x": 23,
+    "y": 1027.4,
+    "note": "feet at 168,1300, 290 px wide, facing left"
+  },
+  "champion-sunbara": {
+    "x": 635,
+    "y": 1015,
+    "note": "feet at 760,1250, 250 px wide, facing down"
+  },
+  "champion-astrabun": {
+    "x": 242,
+    "y": 1158,
+    "note": "feet at 392,1440, 300 px wide, facing down"
+  },
+  "champion-glacelle": {
+    "x": 22,
+    "y": 1255.2,
+    "note": "feet at 182,1556, 320 px wide, facing right"
+  },
+  "champion-wombolder": {
+    "x": 310,
+    "y": 1258.4,
+    "note": "feet at 480,1578, 340 px wide, facing right"
+  },
+  "champion-pyranda": {
+    "x": 615,
+    "y": 1233,
+    "note": "feet at 790,1562, 350 px wide, facing down"
+  }
+}
