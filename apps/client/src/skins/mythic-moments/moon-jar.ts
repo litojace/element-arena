@@ -59,6 +59,8 @@ const BANKS = [
   { x: 104, y: -30, w: 130, h: 67, far: 1 },
   { x: 84, y: -48, w: 140, h: 70, far: 1.3 },
 ];
+/** How long a bank takes to come up out of nothing (s): it is wide at once. */
+const CLOUD_IN = 0.24;
 /** Cranes: where each ends, and its size. Those at the sides stay under the
  *  names of whoever stands there; two fly high over the moon. */
 const CRANES = [
@@ -161,10 +163,11 @@ export const MOON_JAR: MythicScene<GoldTone> = {
     const up = easeOut(span(t, OPENS - 0.02, 1.45));
     const bank = (i: number) => {
       const c = BANKS[i],
-        k = easeOut(span(t, OPENS + 0.12 + 0.1 * i, 1.5 + 0.1 * i));
+        from = OPENS + 0.1 + 0.1 * i,
+        k = easeOut(span(t, from, 1.5 + 0.1 * i));
       for (const way of [-1, 1])
         cloud(
-          faded(g, smoothstep(0, 0.4, k)),
+          faded(g, smoothstep(from, from + CLOUD_IN, t)),
           s,
           { ...c, x: way * (c.x - 34 * (1 - k)) + 2 * Math.sin(t * 2 + i) },
           k,

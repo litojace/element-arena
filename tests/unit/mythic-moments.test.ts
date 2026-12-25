@@ -124,6 +124,43 @@ describe("Mythicals' own moments", () => {
       ).toBe(true);
   });
 
+  it("lets the moon jar's clouds come up out of nothing slowly", () => {
+    /** The strongest of the clouds of each shade (they are the wide shapes),
+     *  `t` seconds in. */
+    const clouds = (t: number) => {
+      const shades = new Map<number, number>();
+      let tone = 0,
+        alpha = 1;
+      const g: G = new Proxy({} as never, {
+        get: (_t, name: string) => (first: never, second: never) => {
+          if (name === "fillStyle") [tone, alpha] = [first, second ?? 1];
+          if (name === "fillPoints") {
+            const xs = (first as Pt[]).map(({ x }) => x);
+            if (Math.max(...xs) - Math.min(...xs) > 60)
+              shades.set(tone, Math.max(alpha, shades.get(tone) ?? 0));
+          }
+          return g;
+        },
+      });
+      MOON_JAR.draw(g, NONE, 0, 0, 1, t, 0.4, true, goldTone(LOOK));
+      return shades;
+    };
+    const seen = new Set<number>();
+    let before = clouds(0.96);
+    for (let t = 0.96 + 1 / 30; t < 1.8; t += 1 / 30) {
+      const now = clouds(t);
+      for (const [tone, alpha] of now) {
+        seen.add(tone);
+        expect(
+          alpha - (before.get(tone) ?? 0),
+          `${tone.toString(16)} at ${t.toFixed(2)} s`,
+        ).toBeLessThan(0.25);
+      }
+      before = now;
+    }
+    expect(seen.size).toBeGreaterThanOrEqual(4);
+  });
+
   it("are there for all 36, moving and still", () => {
     expect(mythicals).toHaveLength(36);
     for (const { id } of mythicals)
