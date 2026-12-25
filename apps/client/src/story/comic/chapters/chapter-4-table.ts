@@ -176,11 +176,10 @@ export const notTheMountain: ComicPanel = {
   cues: [{ at: 0, cue: "breeze", volume: 0.5 }, ...(firstClue.cues ?? [])],
   caption: "story.ch4.evening.thatNight",
   captionAt: 200,
-  // Over the bed's moon and the clue, and short of the real moon's glow.
+  // Over the clue, between the panel's side and the bed's moon.
   camera: { from: NARRATED, to: NARRATED, ms: 1 },
-  captionLeft: 2,
-  captionRight: 22,
-  captionTop: 2,
+  captionRight: 38,
+  captionTop: 0.5,
 };
 export const notTheSea = clueTold(
   2,
