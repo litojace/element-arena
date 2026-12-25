@@ -1,3 +1,4 @@
+import { proportioned } from "../../../../art/creature-scale";
 import { line, smooth, type Pt } from "../../../../champion-redesign/kit";
 import type { RaisedArms } from "../../../../champion-redesign/rig-limbs";
 import { ribbonBow, RIBBON_RED } from "../../props/ong-dia-mask";
@@ -14,11 +15,11 @@ import {
 } from "../../types";
 
 type Dir = TailorView["dir"];
-/** A point of the body's parts in the picture (creature-design.ts, FRAME). */
-const pictured = ([x, y]: Pt) => ({
-  x: 100 + (x - 100) * 0.86,
-  y: 172 + (y - 172) * 0.86,
-});
+/** A point of the art of `part`, in the finished picture. */
+const pictured = (part: "body" | "armL", [x, y]: Pt): Candle => {
+  const [px, py] = proportioned(part, x, y);
+  return { part, x: px, y: py };
+};
 
 // ------------------------------------------------- Slung on the back
 /**
@@ -76,7 +77,7 @@ export const rodTie = (dir: Dir) => {
 };
 export const slungCandle = (dir: "down" | "left"): Candle => {
   const { x, y } = POLE[dir].lantern;
-  return { part: "body", ...pictured([x, y]) };
+  return pictured("body", [x, y]);
 };
 
 // ------------------------------------------------------ Held out in front
@@ -138,11 +139,8 @@ export const heldCandle = (
       turn = 0,
     } = inPaw ? held(!!raised?.armL) : TUCKED.left;
   const a = (turn * Math.PI) / 180;
-  return {
-    part: inPaw ? "armL" : "body",
-    ...pictured([
-      paw[0] + x * Math.cos(a) - y * Math.sin(a),
-      paw[1] + x * Math.sin(a) + y * Math.cos(a),
-    ]),
-  };
+  return pictured(inPaw ? "armL" : "body", [
+    paw[0] + x * Math.cos(a) - y * Math.sin(a),
+    paw[1] + x * Math.sin(a) + y * Math.cos(a),
+  ]);
 };

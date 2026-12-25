@@ -16,7 +16,16 @@ import {
   REAR_ARMS_MIRRORED,
 } from "./creature-profile";
 import { styleHalcyraBeak } from "./skins/halcyra-beaks";
-import { FACE, FRAME } from "./art/creature-scale";
+import {
+  ANIMATED_CRESTS,
+  BACK_PIECE_LAYER,
+  skinPieceLayer,
+} from "./art/skin-piece-layer";
+import {
+  PROPORTIONS,
+  proportioned,
+  proportionMatrix,
+} from "./art/creature-scale";
 import { fightingEye, fightingLight, focusBrow } from "./art/focus-brow";
 import { takeOffHeld } from "./art/held-piece";
 import { layPattern } from "./art/pattern-over";
@@ -76,66 +85,10 @@ export type CreaturePart =
    * the body, still, moving with the torso.
    */
   | "backpiece";
-/**
- * Champions whose head-top piece animates on its own in the rig. A skin's
- * pieces on that layer go on the "hat" layer instead, which follows the head
- * rigidly, so only the crest itself flickers, sways or rocks.
- */
-export const ANIMATED_CRESTS = new Set<CharacterId>([
-  "cindrake",
-  "terradon",
-  "sunbara",
-]);
-// Champions whose "wings" layer is a spinning ring (creature-profile.ts,
-// where the layer order that depends on it lives).
+export { creatureParts, frontPartOrder, PROPORTIONS, proportioned };
+// Champions whose "wings" layer is a spinning ring (creature-profile.ts).
 export { SPINNING_WINGS };
-/**
- * Champions whose own "wings" layer is not a back layer, so a skin's back
- * pieces (a cape, a pack, a fan of swords) go on "backpiece", still and
- * behind the body from the front and the side: a ring that spins
- * (SPINNING_WINGS), or Mystowl's folded near wing, which its profile draws
- * over the body (creature-profile.ts), so a pack on it showed over the chest.
- */
-export const BACK_PIECE_LAYER = new Set<CharacterId>([
-  ...SPINNING_WINGS,
-  "mystowl",
-]);
-/** The layer a skin's piece drawn for `own` goes on, for this champion. */
-export function skinPieceLayer(
-  id: CharacterId,
-  own: CreaturePart,
-  svg = "",
-): CreaturePart {
-  // Headwear rides the head, not an animated crest; a piece that is the
-  // crest itself (a flame a design redraws) is marked data-crest.
-  if (own === "flame" && ANIMATED_CRESTS.has(id) && !svg.includes("data-crest"))
-    return "hat";
-  if (own === "wings" && BACK_PIECE_LAYER.has(id)) return "backpiece";
-  return own;
-}
-export { creatureParts, frontPartOrder };
-export const PROPORTIONS: Record<CreaturePart, typeof FACE> = {
-  tail: FRAME,
-  wings: FRAME,
-  backpiece: FRAME,
-  legL: FRAME,
-  legR: FRAME,
-  body: FRAME,
-  armL: FRAME,
-  armR: FRAME,
-  head: FACE,
-  earFar: FACE,
-  ears: FACE,
-  eyes: FACE,
-  scarf: FRAME,
-  flame: FACE,
-  hat: FACE,
-};
-/** Where a point of part `part` lands once its proportion transform is applied. */
-export function proportioned(part: CreaturePart, x: number, y: number) {
-  const { s, cx, cy } = PROPORTIONS[part];
-  return [cx + (x - cx) * s, cy + (y - cy) * s];
-}
+export { ANIMATED_CRESTS, BACK_PIECE_LAYER, skinPieceLayer };
 /**
  * A champion's ground ellipse in art units (ground.ts): centred under the
  * body at its ground point, as wide and as flat as every view outside
@@ -1260,11 +1213,9 @@ export function creatureLayers(
     sleeve: tailoredFor(look?.skin) ? null : sleeveOf(id, art, p),
   });
   for (const part of creatureParts)
-    if (layers[part]) {
-      const { s, cx, cy } = PROPORTIONS[part];
+    if (layers[part])
       layers[part] =
-        `<g transform="matrix(${s} 0 0 ${s} ${+(cx - s * cx).toFixed(3)} ${+(cy - s * cy).toFixed(3)})">${layers[part]}</g>`;
-    }
+        `<g transform="${proportionMatrix(part)}">${layers[part]}</g>`;
   if (art && look)
     dressLayers(
       id,
@@ -1357,7 +1308,6 @@ function dressLayers(
       stage,
       small,
       prefix: `${prefix}-t${tailoredDirection(look.skin)}`,
-      proportions: PROPORTIONS,
     });
   /** How much of a layer is what a skin holds, under a redesigned arm. */
   const inPaw: Partial<Record<CreaturePart, number>> = {};

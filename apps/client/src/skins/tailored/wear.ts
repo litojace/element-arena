@@ -1,3 +1,4 @@
+import { proportionMatrix } from "../../art/creature-scale";
 import type { Facing } from "../../animation/controller";
 import { definitions, mirrored } from "../../champion-redesign/kit";
 import type { ArmPose } from "../../champion-redesign/registry";
@@ -11,8 +12,6 @@ interface Wearing {
   small: boolean;
   /** Prefix for every id the costume defines. */
   prefix: string;
-  /** How each part is scaled into the finished picture (creature-design.ts). */
-  proportions: Record<CreaturePart, { s: number; cx: number; cy: number }>;
 }
 
 /**
@@ -24,7 +23,7 @@ interface Wearing {
 export function wearTailored(
   layers: Record<CreaturePart, string>,
   costume: TailoredCostume,
-  { dir, arms, stage, small, prefix, proportions }: Wearing,
+  { dir, arms, stage, small, prefix }: Wearing,
 ) {
   const turned = dir === "right";
   const dressed = costume.dress({
@@ -36,8 +35,7 @@ export function wearTailored(
   });
   for (const [name, { under, over, keep }] of Object.entries(dressed)) {
     const part = name as CreaturePart,
-      { s, cx, cy } = proportions[part];
-    const matrix = `matrix(${s} 0 0 ${s} ${+(cx - s * cx).toFixed(3)} ${+(cy - s * cy).toFixed(3)})`;
+      matrix = proportionMatrix(part);
     const worn = (piece: Piece | undefined, place: string) => {
       if (!piece) return "";
       const k = definitions(`${prefix}-${part}-${place}`),
