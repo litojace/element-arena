@@ -3,6 +3,7 @@ import {
   drawsTriangles,
   glint,
   glow,
+  nearness,
   passing,
   put,
   shape,
@@ -18,7 +19,8 @@ import {
   type Pt,
 } from "./aura-kit";
 import { bar } from "./critter";
-import { bead, corners } from "./round";
+import { pathRound } from "./ember-path";
+import { bead } from "./round";
 import { still } from "./still-part";
 
 /**
@@ -45,34 +47,29 @@ const deg = (d: number) => (d / 180) * Math.PI;
 const NECK = deg(146),
   TAIL = deg(146 + 344);
 const R = 53;
-/** How far along it angle `a` is: 0 at its neck, 1 at its tail's end. */
-const along = (a: number) => (a - NECK) / (TAIL - NECK);
-/** How thick it is there, and how far out: its tail comes round outside. */
-const thick = (a: number) => {
-  const k = along(a);
-  return k < 0.62 ? mix(7.2, 6.9, k / 0.62) : mix(6.9, 3.2, (k - 0.62) / 0.38);
-};
-const out = (a: number) =>
-  R + 5.5 * Math.max(0, (along(a) - 0.72) / 0.28) ** 1.5;
+/** How thick it is `k` of the way from its neck to its tail's end. */
+const thick = (k: number) =>
+  k < 0.62 ? mix(7.2, 6.9, k / 0.62) : mix(6.9, 3.2, (k - 0.62) / 0.38);
+/** Its tail comes round outside its neck. */
+const way = pathRound(NECK, TAIL, (a) => {
+  const k = (a - NECK) / (TAIL - NECK);
+  return R + 5.5 * Math.max(0, (k - 0.72) / 0.28) ** 1.5;
+});
 
 /** A spot on its body: `side` from -1, its edge toward the fighter, to 1. */
-function skin(s: AuraStage, a: number, side: number, grow = 0): Pt {
-  const r = thick(a),
-    p = spot(s, a, out(a), r),
-    // Square to the way it goes, as the camera sees it.
-    [x, y] = [Math.cos(a) * s.flat, Math.sin(a)],
-    long = Math.hypot(x, y);
+function skin(s: AuraStage, k: number, side: number, grow = 0): Pt {
+  const r = thick(k),
+    { x, y, out } = way(s.flat, k);
   return {
-    x: p.x + (x / long) * side * (r + grow),
-    y: p.y + (y / long) * side * (r + grow),
+    x: s.x + x + out.x * side * (r + grow),
+    y: s.y + y - r + out.y * side * (r + grow),
   };
 }
 /** How much a fold faces the light: from above, a little left. */
-function facing(s: AuraStage, a: number, side: number) {
-  const [x, y] = [Math.cos(a) * s.flat, Math.sin(a)],
-    long = Math.hypot(x, y);
+function facing(s: AuraStage, k: number, side: number) {
+  const { out } = way(s.flat, k);
   return (
-    side * ((x / long) * -0.42 + (y / long) * -0.78) +
+    side * (out.x * -0.42 + out.y * -0.78) +
     Math.sqrt(Math.max(0, 1 - side * side)) * 0.42
   );
 }
@@ -81,10 +78,10 @@ const paperAt = (k: number) =>
     ? lerpColor(PAPER.shade, PAPER.base, Math.max(0, (k + 0.6) / 0.75))
     : lerpColor(PAPER.base, PAPER.top, Math.min(1, (k - 0.15) / 0.65));
 
-/** Its folds: the angles between them, evenly along it. */
-const FOLDS = 27;
-const foldAt = (i: number) => NECK + ((TAIL - NECK) * i) / FOLDS;
-const isNear = (i: number) => Math.sin(foldAt(i + 0.5)) > 0;
+/** Its folds, evenly along it. */
+const FOLDS = 24;
+const foldAt = (i: number) => i / FOLDS;
+const isNear = (s: AuraStage, i: number) => way(s.flat, foldAt(i + 0.5)).near;
 const BANDS = [-1, -0.62, 0, 0.62, 1],
   /** A match shows less of the shading, and no more. */
   FEW_BANDS = [-1, -0.3, 1];
@@ -99,14 +96,23 @@ const SCALE: Corner[] = [
     [0.6, 0.6],
     [0.1, 0.68],
   ],
-  FEW_SCALE = [SCALE[0], SCALE[1], SCALE[3], SCALE[5], SCALE[6]];
+  FEW_SCALE = [SCALE[0], SCALE[2], SCALE[4], SCALE[6]];
 
-/** Runs of folds on one side of the fighter, the farthest first. */
-const RUNS: { near: boolean; from: number; to: number }[] = [];
-for (let i = 0; i < FOLDS; i++) {
-  const last = RUNS.at(-1);
-  if (last && last.near === isNear(i)) last.to = i + 1;
-  else RUNS.push({ near: isNear(i), from: i, to: i + 1 });
+interface Run {
+  near: boolean;
+  from: number;
+  to: number;
+}
+/** Runs of folds on one side of the fighter. */
+function runsOf(s: AuraStage) {
+  const runs: Run[] = [];
+  for (let i = 0; i < FOLDS; i++) {
+    const last = runs.at(-1),
+      near = isNear(s, i);
+    if (last && last.near === near) last.to = i + 1;
+    else runs.push({ near, from: i, to: i + 1 });
+  }
+  return runs;
 }
 const edge = (
   s: AuraStage,
@@ -122,51 +128,65 @@ const edge = (
   );
 };
 
-function body(g: G, s: AuraStage, { from, to }: (typeof RUNS)[number]) {
-  // The crest along its back: paper flames, one to every other fold.
-  const crest = (grow: number, colors: { base: number; shade: number }) => {
-    for (let i = from + 1; i < to - 0.5; i += 2) {
-      if (Math.abs(Math.sin(foldAt(i))) < 0.12) continue;
-      const a = foldAt(i),
-        w = (TAIL - NECK) / FOLDS,
-        r = thick(a),
-        // Upright, but at the ring's two sides leaning out.
-        side = Math.cos(a) ** 3,
-        root = (by: number) => {
-          const p = skin(s, a + by * w, 0);
-          return {
-            x: p.x + side * r * 0.5,
-            y: p.y - r * (0.72 - 0.3 * Math.abs(side)),
-          };
-        },
-        p = root(-0.95),
-        q = root(0.95),
-        tip = root(1.15),
-        [x, y] = [side * r * 1.1, -r * (0.95 - 0.4 * Math.abs(side))],
-        long = Math.hypot(x, y),
-        base = Math.hypot(q.x - p.x, q.y - p.y) || 1,
-        [bx, by] = [(q.x - p.x) / base, (q.y - p.y) / base];
-      tip.x += x + (x / long) * grow * 1.6;
-      tip.y += y + (y / long) * grow * 1.6;
-      p.x -= bx * grow;
-      p.y -= by * grow;
-      q.x += bx * grow;
-      q.y += by * grow;
-      shape(g, [p, tip, q], grow ? CREST.ink : colors.base);
-      if (!grow) shape(g, [root(0.1), tip, q], colors.shade);
-    }
-  };
-  crest(1.4, CREST);
+/** One paper flame of the crest, growing out of its back `k` along: rooted
+ *  inside the body, which is drawn over it. */
+function flame(g: G, s: AuraStage, k: number, grow: number) {
+  const { out } = way(s.flat, k),
+    r = thick(k),
+    // Its back is its upper edge: the far side's outer one, the near inner.
+    up = out.y > 0 ? -1 : 1,
+    [x, y] = [out.x * up * 0.5, out.y * up * 0.5 - 0.5],
+    long = Math.hypot(x, y),
+    rise = { x: x / long, y: y / long },
+    // Toward its tail.
+    on = { x: -out.y, y: out.x },
+    middle = skin(s, k, 0),
+    at = (high: number, along: number): Pt => ({
+      x: middle.x + rise.x * high + on.x * along,
+      y: middle.y + rise.y * high + on.y * along,
+    }),
+    size = (r / 7) * (drawsTriangles(g) ? 1.25 : 1),
+    foot = r * 0.6,
+    top = r + (7.6 + grow * 1.7) * size,
+    [front, back] = [-(4 + grow) * size, (3.4 + grow) * size],
+    tip = at(top, 4.6 * size);
+  shape(
+    g,
+    [at(foot, front), at(r + 3.4 * size, front * 0.72), tip, at(foot, back)],
+    grow ? CREST.ink : CREST.base,
+  );
+  if (!grow && !drawsTriangles(g))
+    shape(g, [at(foot, 0.2), tip, at(foot, back)], CREST.shade);
+}
+/** The crest along its back, but where its back turns to or from the camera:
+ *  there it would be seen edge on. */
+function crest(g: G, s: AuraStage, { from, to }: Run, grow: number) {
+  // A match shows every other one, a little larger.
+  const few = drawsTriangles(g);
+  for (let i = few ? from + (from % 2) : from; i < to; i += few ? 2 : 1) {
+    const k = foldAt(i + 0.5);
+    if (k > 0.06 && k < 0.93 && Math.abs(way(s.flat, k).out.y) > 0.78)
+      flame(g, s, k, grow);
+  }
+}
+
+function body(g: G, s: AuraStage, run: Run) {
+  const { from, to } = run;
+  crest(g, s, run, 1.3);
   const few = drawsTriangles(g),
     bands = few ? FEW_BANDS : BANDS,
-    step = few ? 1 : 0.5;
-  strip(
-    g,
-    edge(s, from, to, -1, 1.3, step),
-    edge(s, from, to, 1, 1.3, step),
-    PAPER.ink,
-  );
-  crest(0, CREST);
+    step = few ? 1 : 0.2;
+  // Its outline: whole in the menus, in a match only what shows of it.
+  const inked = (side: number, other: number, over: number) =>
+    strip(
+      g,
+      edge(s, from, to, side, 1.3, step),
+      edge(s, from, to, other, over, step),
+      PAPER.ink,
+    );
+  if (few) for (const side of [-1, 1]) inked(side, side, -0.4);
+  else inked(-1, 1, 1.3);
+  crest(g, s, run, 0);
   if (!few) strip(g, edge(s, from, to, -1), edge(s, from, to, 1), PAPER.base);
   for (let i = from; i < to; i++)
     for (let b = 1; b < bands.length; b++) {
@@ -176,14 +196,14 @@ function body(g: G, s: AuraStage, { from, to }: (typeof RUNS)[number]) {
           facing(s, (a0 + a1) / 2, (lo + hi) / 2) + (i % 2 ? 0.13 : -0.13);
       strip(
         g,
-        [skin(s, a0, lo), skin(s, a1, lo)],
-        [skin(s, a0, hi), skin(s, a1, hi)],
+        edge(s, i, i + 1, lo, 0, step),
+        edge(s, i, i + 1, hi, 0, step),
         paperAt(light),
       );
     }
   // A gold scale on every fold, each over the next one toward its tail.
   for (let i = to - 1; i >= from; i--) {
-    const w = (TAIL - NECK) / FOLDS,
+    const w = 1 / FOLDS,
       scale = (by: number) =>
         (few ? FEW_SCALE : SCALE).map(([on, side]) =>
           skin(s, foldAt(i) + (on + (on > 0.2 ? by : 0)) * w, side * (1 + by)),
@@ -228,7 +248,7 @@ function head(g: G, p: Pt, breath: number) {
       shape(g, put({ x: p.x, y: p.y - breath }, corners, HEAD), color),
     /** Paper points round it, longest behind. */
     mane = (grow: number, long: number, color: number, turn = 0) => {
-      const N = few ? 9 : 13;
+      const N = few ? 7 : 13;
       for (let i = 0; i < N; i++) {
         const b = deg(118 + (i / (N - 1)) * 292 + turn),
           far = long + 3.4 * Math.max(0, -Math.cos(b)) + grow,
@@ -268,7 +288,7 @@ function head(g: G, p: Pt, breath: number) {
   );
   bead(g, at(2, 4.8), 8.4, CREAM.shade, { few: 9, high: 5.2 });
   bead(g, at(1.8, 4), 7.8, CREAM.base, { few: 9, high: 4.2 });
-  bead(g, at(0.6, 2.4), 4.4, CREAM.lit, { few: 5, high: 1.6 });
+  if (!few) bead(g, at(0.6, 2.4), 4.4, CREAM.lit, { high: 1.6 });
   for (const side of [-1, 1]) {
     // A nostril, a cheek, a shut eye and its lash.
     bead(g, at(2 + side * 2.2, 3), 0.8, PAPER.ink, { few: 4, high: 1 });
@@ -289,13 +309,11 @@ function head(g: G, p: Pt, breath: number) {
   // A paw tucked under its chin.
   bead(g, at(11.4, 9.4), 4.9, PAPER.ink, { few: 7, high: 3.9 });
   bead(g, at(11.4, 9.4), 3.7, PAPER.base, { few: 7, high: 2.7 });
-  bead(g, at(10.8, 8.5), 2.3, PAPER.lit, { few: 5, high: 1.2 });
-  for (const x of [8.8, 11.4, 14])
-    bead(g, at(x, 11.7 - Math.abs(x - 11.4) * 0.2), 1.1, CREAM.base, {
-      few: 4,
-    });
   if (few) return;
-  // Its smile.
+  // What a match is too small to show: its toes, and its smile.
+  bead(g, at(10.8, 8.5), 2.3, PAPER.lit, { high: 1.2 });
+  for (const x of [8.8, 11.4, 14])
+    bead(g, at(x, 11.7 - Math.abs(x - 11.4) * 0.2), 1.1, CREAM.base, {});
   const smile = [
     at(-1.4, 6.3),
     at(0.4, 7.3),
@@ -309,7 +327,7 @@ function head(g: G, p: Pt, breath: number) {
 
 const shades = still((g, s) => {
   // What it throws on the floor: a dark band a little to the right and down.
-  const n = corners(g, 13),
+  const n = drawsTriangles(g) ? 9 : 26,
     ring = (r: number) =>
       Array.from({ length: n + 1 }, (_, i) => {
         const p = spot(s, (i / n) * TAU, r);
@@ -319,12 +337,12 @@ const shades = still((g, s) => {
 });
 const [far, near] = [false, true].map((which) =>
   still((g, s) => {
-    for (const run of RUNS) if (run.near === which) body(g, s, run);
+    for (const run of runsOf(s)) if (run.near === which) body(g, s, run);
   }),
 );
 /** Where its tail ends, past its chin. */
 const tuft = still((g, s) => {
-  const p = skin(s, TAIL, 0);
+  const p = skin(s, 1, 0);
   const all = (grow: number, colors: number[]) =>
     TUFT.forEach((leaf, i) =>
       shape(
@@ -345,18 +363,17 @@ const tuft = still((g, s) => {
 
 /** The light inside it, over the folds it shines through. */
 function lightInside(s: AuraStage) {
-  const turns = turnAt(s) / TAU;
+  const turns = turnAt(s) / TAU,
+    step = drawsTriangles(s.back) ? 1 : 0.2;
   for (let i = 0; i < FOLDS; i++) {
     const a = foldAt(i + 0.5),
-      k =
-        passing((a - NECK) / TAU - turns, 0.17) +
-        passing((a - NECK) / TAU - turns - 0.5, 0.17);
+      k = passing(a - turns, 0.13) + passing(a - turns - 0.5, 0.13);
     if (k < 0.02) continue;
-    const g = isNear(i) ? s.front : s.back;
+    const g = isNear(s, i) ? s.front : s.back;
     strip(
       g,
-      [skin(s, foldAt(i), -0.72), skin(s, foldAt(i + 1), -0.72)],
-      [skin(s, foldAt(i), 0.72), skin(s, foldAt(i + 1), 0.72)],
+      edge(s, i, i + 1, -0.72, 0, step),
+      edge(s, i, i + 1, 0.72, 0, step),
       LIGHT,
       0.86 * k * (i % 2 ? 1 : 0.8),
     );
@@ -365,18 +382,20 @@ function lightInside(s: AuraStage) {
 
 export function drawEmberDraftA(s: AuraStage) {
   shades(s.back, s);
+  // The light falls on the floor in front of it, as each of its two comes by.
   if (s.lavish)
     for (const half of [0, 0.5]) {
       const at = NECK + turnAt(s) + half * TAU,
-        p = spot(s, at, R);
-      glow(
-        s.back,
-        p,
-        mix(23, 15, Math.abs(Math.cos(at))),
-        0xffa733,
-        0.7,
-        s.flat,
-      );
+        k = nearness(at);
+      if (k > 0.02)
+        glow(
+          s.back,
+          spot(s, at, R),
+          mix(10, 19, k),
+          0xffa733,
+          0.75 * k,
+          s.flat,
+        );
     }
   far(s.back, s);
   near(s.front, s);
