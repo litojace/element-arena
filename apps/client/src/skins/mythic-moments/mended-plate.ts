@@ -23,6 +23,8 @@ import {
 import type { MythicScene } from "./scene";
 
 const LENGTH = 2.6;
+/** The gold is all round it (seconds). */
+const MENDED = 0.95;
 const PLATE = brokenRound(8, 3);
 const RADIUS = 50,
   MID = { x: 0, y: -53 };
@@ -90,7 +92,8 @@ function petal(
       p(wide * 0.4, r0),
     ],
     shade = 0.75 * smoothstep(-70, 100, deg);
-  g.lineStyle(5 * s.u, PORCELAIN.giltDark).strokePoints(shape, true, true);
+  // The end of its root is behind the plate: Low draws no line there.
+  g.lineStyle(5 * s.u, PORCELAIN.giltDark).strokePoints(shape, !plain, !plain);
   g.fillStyle(lerpColor(PORCELAIN.white, PORCELAIN.shade, shade)).fillPoints(
     shape,
     true,
@@ -119,7 +122,7 @@ function petal(
     ],
     true,
   );
-  g.lineStyle(2.4 * s.u, PORCELAIN.gilt).strokePoints(shape, true, true);
+  g.lineStyle(2.4 * s.u, PORCELAIN.gilt).strokePoints(shape, !plain, !plain);
   if (plain) return;
   const v = 0.42 + 0.2 * hash(seed);
   for (const [w, color] of [
@@ -192,6 +195,8 @@ export const MENDED_PLATE: MythicScene<GoldTone> = {
         );
       }
     }
+    // Mended, its gold lies on every edge of ink: Low draws the gold alone.
+    const ink = plain && t > MENDED ? 0 : 1.5;
     for (const [i, p] of PLATE.pieces.entries()) {
       const k = cameIn(t, i, PLATE.pieces.length, 0, 0.55),
         out = 1 - k,
@@ -210,6 +215,7 @@ export const MENDED_PLATE: MythicScene<GoldTone> = {
         ),
         p.dark,
         plain,
+        ink,
       );
     }
     goldSeams(
@@ -219,13 +225,15 @@ export const MENDED_PLATE: MythicScene<GoldTone> = {
       easeOut(span(t, 0.46, 0.86)),
       glow,
       tone,
+      plain,
       0.7,
     );
     const paint = smoothstep(0.66, 0.95, t),
+      turns = plain ? 28 : 40,
       ring = (r: number): Pt[] =>
-        Array.from({ length: 41 }, (_, i) => ({
-          x: Math.sin((i / 40) * TAU) * r,
-          y: -Math.cos((i / 40) * TAU) * r,
+        Array.from({ length: turns + 1 }, (_, i) => ({
+          x: Math.sin((i / turns) * TAU) * r,
+          y: -Math.cos((i / turns) * TAU) * r,
         }));
     if (paint > 0) {
       g.lineStyle(2 * s.u, tone.light, 0.7 * paint).strokePoints(
@@ -237,9 +245,10 @@ export const MENDED_PLATE: MythicScene<GoldTone> = {
         g,
         plate,
         [ring(1)],
-        easeOut(span(t, 0.62, 0.95)),
+        easeOut(span(t, 0.62, MENDED)),
         glow,
         tone,
+        plain,
         0.85,
       );
     }

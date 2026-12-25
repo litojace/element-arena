@@ -4,7 +4,7 @@ import { faded } from "../signature/pens";
 import { stageAt, type G, type Pt, type Stage } from "../signature/shapes";
 import { cloud } from "./cloud-bank";
 import { crane } from "./crane";
-import { closing, jarSeen, OPENS, PIECES } from "./jar";
+import { closing, jarSeen, OPENS, jarPieces } from "./jar";
 import {
   drawShard,
   goldSeams,
@@ -24,6 +24,8 @@ const HALO = [
   { k: 1.27, a: 0.2 },
   { k: 1.17, a: 0.34 },
 ];
+/** Low's one ring of light. */
+const PLAIN_HALO = [{ k: 1.2, a: 0.36 }];
 const MOON = { face: 0xcf8f2e, lit: 0xe5ae4a, seas: 0xad701f };
 const MOON_SEAMS: Pt[][] = [
   [
@@ -95,7 +97,7 @@ function moon(
           2 * r * k * s.u,
           plain ? 30 : 48,
         );
-  for (const { k, a } of HALO) oval(k, tone.light, a * up);
+  for (const { k, a } of plain ? PLAIN_HALO : HALO) oval(k, tone.light, a * up);
   oval(1, PORCELAIN.giltDark);
   if (!plain) oval(0.965, PORCELAIN.gilt);
   oval(0.9, MOON.face);
@@ -126,6 +128,7 @@ function moon(
     easeOut(span(t, OPENS + 0.1, 1.5)),
     1 - smoothstep(1.2, 1.7, t),
     tone,
+    plain,
     0.75,
   );
 }
@@ -187,7 +190,7 @@ export const MOON_JAR: MythicScene<GoldTone> = {
     );
     for (const i of [2, 1, 0]) bank(i);
     // The pieces: two or three fold into each crane.
-    for (const [i, p] of PIECES.entries()) {
+    for (const [i, p] of jarPieces(plain).entries()) {
       const c = CRANES[i % CRANES.length],
         k = easeOut(span(t, OPENS, 1.34)),
         at = toward(p.mid, c, k),
@@ -225,6 +228,7 @@ export const MOON_JAR: MythicScene<GoldTone> = {
           way,
           Math.sin(t * 7.5 + i * 1.4) * 0.45 + 0.55,
           tone,
+          plain,
         );
       }
   },

@@ -19,6 +19,7 @@ export function crane(
   way: number,
   beat: number,
   tone: GoldTone,
+  plain: boolean,
 ) {
   const p = turned(s.at(c), -way * 0.16, s.u * k),
     at = (u: number, v: number) => p(way * u, v),
@@ -54,7 +55,7 @@ export function crane(
   const neck = [at(6, 0), at(13, -2), at(20, -7), at(27, -8)];
   solidShape(
     g,
-    limb(neck, thick(1.9), 10),
+    limb(neck, thick(1.9), plain ? 5 : 10),
     PORCELAIN.white,
     PORCELAIN.ink,
     line,
@@ -64,7 +65,7 @@ export function crane(
     limb(
       [at(-15, 3), at(-5, 1.5), at(8, -0.5)],
       (q) => (0.8 + 4.6 * Math.sin(Math.PI * q)) * k * s.u,
-      12,
+      plain ? 6 : 12,
     ),
     PORCELAIN.white,
     PORCELAIN.ink,

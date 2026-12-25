@@ -12,6 +12,7 @@ import {
 import {
   cameIn,
   drawShard,
+  everyOther,
   goldSeams,
   PORCELAIN,
   shardOf,
@@ -63,7 +64,7 @@ const upright = (r: number, u: number): Pt[] => {
     seat(u + lean * Math.sin(Math.PI * k), mix(foot, head, k)),
   );
 };
-export const PIECES = ROWS.slice(0, -1).flatMap(({ cuts }, r) => {
+const PIECES = ROWS.slice(0, -1).flatMap(({ cuts }, r) => {
   const ends = [-1, ...cuts, 1];
   return cuts.concat(1).map((b, c) => {
     const a = ends[c];
@@ -79,6 +80,9 @@ export const PIECES = ROWS.slice(0, -1).flatMap(({ cuts }, r) => {
     );
   });
 });
+/** Its pieces as Low draws them: the same corners, half the points. */
+const PLAIN_PIECES = PIECES.map((p) => ({ ...p, pts: everyOther(p.pts) }));
+export const jarPieces = (plain: boolean) => (plain ? PLAIN_PIECES : PIECES);
 const SEAMS = [
   ...[1, 2, 3, 4].map((r) => [...level(r, -1, 0), ...level(r, 0, 1).slice(1)]),
   ...ROWS.slice(0, -1).flatMap(({ cuts }, r) => cuts.map((u) => upright(r, u))),
@@ -180,7 +184,7 @@ export function closing(
     { x: 0, y: 2, w: 118, flat },
     tone.light,
     0.32 * glow,
-    plain ? 3 : 6,
+    plain ? 2 : 6,
   );
   contactShadow(
     under,
@@ -189,7 +193,7 @@ export function closing(
     0.9 * span(t, 0.35, SHUT) * (1 - smoothstep(OPENS, OPENS + 0.2, t)),
   );
   if (t < OPENS)
-    for (const [i, p] of PIECES.entries()) {
+    for (const [i, p] of jarPieces(plain).entries()) {
       const k = cameIn(t, i, PIECES.length, 0, SHUT),
         out = 1 - k,
         way = p.mid.x >= 0 ? 1 : -1;
@@ -214,6 +218,15 @@ export function closing(
   const gold = faded(front, whole),
     glaze = heldOn(gold, onJar(s));
   if (!plain) bands(glaze, s, span(t, 0.58, 0.76), tone);
-  goldSeams(glaze, s, SEAMS, easeOut(span(t, 0.48, 0.78)), glow, tone, 0.72);
+  goldSeams(
+    glaze,
+    s,
+    SEAMS,
+    easeOut(span(t, 0.48, 0.78)),
+    glow,
+    tone,
+    plain,
+    0.72,
+  );
   lipAndFoot(gold, s, tone);
 }

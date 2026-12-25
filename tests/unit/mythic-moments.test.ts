@@ -7,6 +7,7 @@ import {
 } from "../../apps/client/src/skins/mythic-moments";
 import { MENDED_PLATE } from "../../apps/client/src/skins/mythic-moments/mended-plate";
 import { MOON_JAR } from "../../apps/client/src/skins/mythic-moments/moon-jar";
+import { PORCELAIN } from "../../apps/client/src/skins/mythic-moments/porcelain";
 import { playScene } from "../../apps/client/src/skins/mythic-moments/scene";
 import { VOID_GATE } from "../../apps/client/src/skins/mythic-moments/void-gate";
 import { VOID_SWORD } from "../../apps/client/src/skins/mythic-moments/void-sword";
@@ -90,9 +91,14 @@ describe("Mythicals' own moments", () => {
     ]);
   });
 
-  it("keeps the moon jar's gold and glaze within the jar", () => {
+  it.each([
+    ["High", false],
+    ["Low", true],
+  ])("keeps the moon jar's gold within the jar on %s", (_name, plain) => {
     const gilt = new Set<number>(
-        Object.values(goldTone(LOOK)).filter((v) => typeof v === "number"),
+        [...Object.values(goldTone(LOOK)), PORCELAIN.gilt].filter(
+          (v) => typeof v === "number",
+        ),
       ),
       pieces: Pt[][] = [],
       paint: Pt[][] = [];
@@ -109,12 +115,12 @@ describe("Mythicals' own moments", () => {
         return g;
       },
     });
-    MOON_JAR.draw(NONE, g, 0, 0, 1, 0.8, 0.4, false, goldTone(LOOK));
+    MOON_JAR.draw(NONE, g, 0, 0, 1, 0.8, 0.4, plain, goldTone(LOOK));
     // Its gilt foot and lip are its own shapes; between them all is painted on.
     const painted = paint.filter((pts) =>
       pts.every(({ y }) => y < FLOOR - 5 && y > FLOOR - 97),
     );
-    expect(painted.length).toBeGreaterThan(20);
+    expect(painted.length).toBeGreaterThan(plain ? 10 : 20);
     for (const p of painted.flat())
       expect(
         // A hair in from the edge it may lie on.
@@ -122,6 +128,29 @@ describe("Mythicals' own moments", () => {
           pieces.some((piece) => covers(piece, p.x * 0.985, p.y + 0.4)),
         `gold at ${p.x.toFixed(1)}, ${(FLOOR - p.y).toFixed(1)} up`,
       ).toBe(true);
+  });
+
+  // Each piece of a line is a shape of its own to a phone's GPU: before Low
+  // had its own drawing the jar drew 965 a frame, the plate 576.
+  it.each([
+    ["void", "entrance", 520],
+    ["void", "victory", 260],
+    ["goldmend", "entrance", 650],
+    ["goldmend", "victory", 380],
+  ] as const)("draws few lines on Low: %s %s", (kind, slot, most) => {
+    const skin = mythicals.find((s) => s.collection === kind)!.id,
+      scene = mythicScene(slot, SKIN_ART[skin])!;
+    let pieces = 0,
+      frames = 0;
+    const g: G = new Proxy({} as never, {
+      get: (_t, name: string) => (pts: Pt[], closed?: boolean) => {
+        if (name === "strokePoints") pieces += pts.length - (closed ? 0 : 1);
+        return g;
+      },
+    });
+    for (let t = 0; t <= scene.length; t += 1 / 30, frames++)
+      scene.draw(g, g, t, WORLD_ART.groundY, true);
+    expect(pieces / frames).toBeLessThanOrEqual(most);
   });
 
   it("lets the moon jar's clouds come up out of nothing slowly", () => {

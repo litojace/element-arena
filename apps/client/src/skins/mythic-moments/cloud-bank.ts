@@ -59,11 +59,13 @@ export function cloud(
     wide = h / w,
     n = plain ? 18 : 34,
     along = Array.from({ length: n + 1 }, (_, i) => i / n - 0.5),
+    // Its foot is one shallow bow: a few points draw it on Low.
+    under = plain ? [-0.5, -0.3, -0.1, 0.1, 0.3, 0.5] : along,
     at = (u: number, up: number): Pt => s.at({ x: x + way * u * w, y: y - up }),
     foot = (u: number) => -3.4 * (1 - (2 * u) ** 2),
     body = [
       ...along.map((u) => at(u, top(u, wide) * h * k)),
-      ...along.map((u) => at(-u, foot(u))),
+      ...under.map((u) => at(-u, foot(u))),
     ];
   solidShape(
     g,
@@ -76,13 +78,13 @@ export function cloud(
   g.fillStyle(PORCELAIN.shade, 0.7).fillPoints(
     [
       ...along.map((u) => at(u, Math.min(0.2, top(u, wide)) * h * k)),
-      ...along.map((u) => at(-u, foot(u))),
+      ...under.map((u) => at(-u, foot(u))),
     ],
     true,
   );
   g.lineStyle(2 * s.u, PORCELAIN.gilt).strokePoints(body, true, true);
   if (far > 1) return;
-  const steps = plain ? 11 : 26;
+  const steps = plain ? 8 : 26;
   for (const [i, line] of LINES.entries()) {
     const { r } = HEADS[i],
       u = place(HEADS[i], wide),
