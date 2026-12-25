@@ -980,7 +980,9 @@ export class FighterRig {
         scarf.rotation = punch * 0.3;
         if (skill === 0) {
           armR.rotation = -punch * 2;
-          armR.x += punch * 4;
+          // A redesigned one's arm reaches by itself (reachLimbs): with its
+          // shoulder moved too, it came off the body.
+          if (!redesignOf(this.character)) armR.x += punch * 4;
         }
         if (skill === 1) legR.rotation = punch * 0.9;
         if (skill === 3) {
