@@ -244,6 +244,20 @@ export const taper = (points: readonly Pt[], width: number) =>
     ]),
   );
 
+/**
+ * The same with a soft end, where a line starts on open fur: full from its
+ * second point, then thinner and thinner to a fine, round one. Its first point
+ * lies hidden in the line it grows out of.
+ */
+export const swelling = (points: readonly Pt[], width: number) =>
+  ribbon(
+    points.map(([x, y], i) => {
+      const gone = Math.max(0, i - 1) / (points.length - 2);
+      const full = i ? 0.16 + 0.84 * (1 - gone ** 1.4) : 0.4;
+      return [x, y, (width / 2) * full];
+    }),
+  );
+
 /** One place on a spine: where it is, how wide, which way it runs. */
 export interface SpinePoint {
   x: number;

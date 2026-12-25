@@ -1,5 +1,6 @@
 import { backMark, markShift } from "../back-mark";
 import { markGroup } from "../../art/marks";
+import { CHAMPION_OUTLINE } from "../../art-outline";
 import { mixHex } from "../../champion-markings";
 import {
   definitions,
@@ -11,6 +12,8 @@ import {
   oval,
   path,
   onItsSide,
+  swelling,
+  type Pt,
 } from "../kit";
 import { mosslothSleeves } from "../mossloth-dress";
 import { flower, leaf } from "../plants";
@@ -246,7 +249,27 @@ const ear = (t: Tones, x: number) =>
 const ARM = {
   front:
     "M112 113Q132 118 138 138Q143 152 141 163Q135 171 125 166Q122.4 151 119.6 141",
-  side: "M103 121Q92 121 88 135Q83 149 82 162Q88 171 99 166Q104 152 110 139Q113 124 103 121Z",
+  side: "M88.6 133.4Q83 149 82 162Q88 171 99 166Q103.4 152.4 108.8 142",
+};
+/** In profile the shoulder is open: its colour, and where its lines swell. */
+const SIDE = {
+  fill: "M103 121Q92 121 88 135Q83 149 82 162Q88 171 99 166Q104 152 110 139Q113 124 103 121Z",
+  swells: [
+    [
+      [87.6, 137],
+      [88.6, 133.4],
+      [89.9, 130],
+      [91.4, 127.2],
+      [93.2, 124.9],
+    ],
+    [
+      [107.4, 145],
+      [108.8, 142],
+      [110, 139],
+      [110.9, 135.8],
+      [111.2, 132.6],
+    ],
+  ] satisfies Pt[][],
 };
 /** From the front the arm grows out of the shoulder: no line up its inside. */
 const SHOULDER = "L121 128L110 113Z";
@@ -260,7 +283,7 @@ const arm = (
 ) =>
   k.form(
     dir === "left"
-      ? edge
+      ? SIDE.fill
       : `${edge}${name === "armL" ? mirroredPath(SHOULDER) : SHOULDER}`,
     bodyCoat(k, t.fur, dir),
     underHead(k, t.fur.deep) +
@@ -276,7 +299,12 @@ const arm = (
       ) +
       shag(t, strokes),
     { outline: edge },
-  );
+  ) +
+  (dir === "left"
+    ? SIDE.swells
+        .map((run) => flat(swelling(run, CHAMPION_OUTLINE), t.p.dark))
+        .join("")
+    : "");
 const HOOKS = {
   front:
     "M127.6 167.6q-.8 5 2.6 7.4M133.4 168.4q0 5 3.4 7.2M139 165.6q1 5 4.4 6.8",
