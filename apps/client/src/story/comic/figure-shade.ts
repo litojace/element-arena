@@ -70,6 +70,8 @@ export interface Stand {
   up: boolean;
   /** The width of that thing's top, in figure heights, if it is narrow. */
   onWide?: number;
+  /** That top is as deep as a floor, not a narrow strip. */
+  onDeep?: boolean;
   /** It sits: its body is on the ground, whichever foot hangs lower. */
   sits: boolean;
 }
@@ -82,6 +84,7 @@ export const standOf = (a: ComicActor, share: number): Stand => ({
   // (Who floats is `on` nothing but the air: its shadow is on the floor.)
   up: !!a.on && !a.floats,
   onWide: a.onWide,
+  onDeep: a.onDeep,
   sits: a.pose === "sit",
 });
 
@@ -234,7 +237,8 @@ export function shadeStyle(
   const wide = stand.up
     ? Math.min(feet * PAST_BODY, stand.onWide ?? Infinity)
     : Math.max(NARROWEST, feet * PAST_FEET);
-  const flat = stand.up ? FLAT_UP : FLAT;
+  const strip = stand.up && !stand.onDeep;
+  const flat = strip ? FLAT_UP : FLAT;
   const aside = ((under.left + under.right) / 2 - middle) / tall / wide;
   const cast = castEllipse(
     bodyWide(painted) / 2,
@@ -257,7 +261,7 @@ export function shadeStyle(
     height: `${stand.spot.height * wide * flat}%`,
     "aspect-ratio": `${1 / flat}`,
     "--aside": percent(aside),
-    "--down": percent(stand.up ? BELOW_FEET_UP : BELOW_FEET),
+    "--down": percent(strip ? BELOW_FEET_UP : BELOW_FEET),
     // (The cast's own box is one figure height square.)
     "--cast-size": percent(1 / (wide * flat)),
     "--cast": `translate(${percent(cast.x)}, ${percent(cast.y)}) matrix(${cast.matrix.map((n) => n.toFixed(3)).join(", ")}, 0, 0)`,

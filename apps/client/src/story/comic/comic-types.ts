@@ -232,6 +232,9 @@ export interface ComicActor {
    * narrower than the figure (a post): the shadow stays on it.
    */
   onWide?: number;
+  /** That thing's top is as deep as a floor (a crate's lid, grass far off):
+   *  the shadow lies round about the feet, not in a bench's narrow strip. */
+  onDeep?: true;
   /** Why no shadow lies under it: everyone else has one (figure-shade.ts). */
   noShadow?: NoShadow | true;
   /**

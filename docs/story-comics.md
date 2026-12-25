@@ -411,7 +411,9 @@ the place's own painted shadows do. You say three things:
 - **What a figure is on,** `on: "the bench"`: only the contact then, so
   nothing hangs over the thing's front. It is as wide as the body near the
   ground, so set the figure on the thing's top, not in front of it, and give
-  `onWide` where that top ends under the body (a post, a wave's crest).
+  `onWide` where that top ends under the body (a post, a wave's crest), and
+  `onDeep` where it is as deep as a floor (a crate's lid, grass far off):
+  a bench's narrow strip is hidden behind a round body.
 
 The widths are read from the painted figure: a new skin or a new body needs
 nothing here.
