@@ -13,7 +13,7 @@ import "./modern-sun";
  * figure (collection-colours.ts) and the court's costume (modern-sun.ts),
  * whose collar, pectoral and jewels light up in play (lume layers). The
  * signature effects (epic-signature-fx.ts, table `sun`) add a sun-mosaic
- * landing, a winged-sunrise victory, a motif per champion and a trail of
+ * landing, a winged-sun victory, a motif per champion and a trail of
  * gold sand.
  */
 export const SUN_ART: Record<string, SkinArt> = Object.fromEntries(
