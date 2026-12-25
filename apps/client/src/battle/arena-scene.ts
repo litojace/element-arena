@@ -1032,13 +1032,10 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     for (const pet of this.pets.values()) if (!pet.ready) return false;
     return true;
   }
-  /** A story's bodies that aren't champions have their art (story/bodies/). */
-  bodiesReady(s: Snapshot) {
-    return kit.bodiesReady(this, s);
-  }
-  /** How much of a floor game's own art (floor-drawings.ts) is still to come. */
-  floorWaitsFor(s: Snapshot) {
-    return kit.floorWaitsFor(this, s);
+  /** How much of a story's own art is still to come: its bodies that aren't
+   *  champions (story/bodies/) and its floor game's (floor-drawings.ts). */
+  storyArtLeft(s: Snapshot) {
+    return Number(!kit.bodiesReady(this, s)) + kit.floorWaitsFor(this, s);
   }
   /**
    * How far this scene's load is, as text that changes whenever something
@@ -1056,8 +1053,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       this.floorPending.size,
       this.floorArena,
       pets,
-      this.bodiesReady(s),
-      this.floorWaitsFor(s),
+      this.storyArtLeft(s),
     ].join(" ");
   }
   /** How many of this snapshot's fighters are ready, of how many. */

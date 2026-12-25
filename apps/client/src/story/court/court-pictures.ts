@@ -3,6 +3,7 @@
  * loading screen, drawn into the arena's textures by its paint jobs
  * (court-paint/), then let go.
  */
+import { pictureReady } from "../../art/picture-ready";
 import { pictureUrl } from "../comic/scenery/pictures";
 import { STORY_COURTS, type StoryCourtId } from "./story-courts";
 
@@ -23,7 +24,7 @@ async function load(name: string, court: StoryCourtId) {
   let got: Picture = image;
   try {
     image.src = pictureUrl(name);
-    await image.decode();
+    await pictureReady(image);
   } catch (error) {
     got = "failed";
     console.error(

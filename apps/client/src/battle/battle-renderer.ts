@@ -237,8 +237,7 @@ function matchWarm(s: Snapshot) {
   if (!tuned) audio.prepare(music);
   // Then every recorded sound it plays.
   const recorded = matchRecordings(audio, s);
-  if (!scene.petsReady() || !scene.bodiesReady(s)) return false;
-  if (scene.floorWaitsFor(s) > 0) return false;
+  if (!scene.petsReady() || scene.storyArtLeft(s) > 0) return false;
   // The page First Tussle's last press opens.
   const you = s.players.find(({ id }) => id === myId)?.character;
   if (!lastPage.readyFor(s, you, { audio, redraw: renderBattle })) return false;
