@@ -2898,12 +2898,21 @@ hidden or you leave the Plaza (`plaza/kept-pictures.ts`).
 
 `tests/visual/plaza-kept-pictures.spec.ts` counts both and compares the pixels.
 
+**The night's light map, painted again for lamps that stand still**
+(`world-light.ts`). The darkness over the whole screen, with every lamp cut
+out of it, was made in each frame. Now the map is painted again only when a
+light moved, the camera included, and it and the widest glows are enlarged
+with plain smoothing: they are soft, so it doesn't show. Taking turns, three
+times each, at High: 767 → 510 a frame standing still at night. Walking is not
+measured; Low has no light map. `tests/unit/night-light.test.ts` counts the
+paintings.
+
 **Tried, and no gain:** the fountain's strokes joined (its glints, splash
 rings, coins and swell lines, each kind as one path or all of them: within the
 noise at both levels); pictures held in CPU memory or as ImageBitmaps (their
 smaller copies were made again all the same).
 
-**The fountain is all water.** It is 41% of a resting frame at Low and 34% at
+**The fountain is all water.** It is 42% of a resting frame at Low and 34% at
 High, but its stone, painted once long ago, is 2 of those 67 at Low and 14 of
 120 at High. The rest moves in every frame, so there is nothing still left to
 keep. Drawing the whole fountain again only every 2nd or 3rd frame would save
