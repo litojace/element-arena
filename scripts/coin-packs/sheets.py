@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw, ImageFont
 shots, out = sys.argv[1:3]
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 SAYS = "Branch claude/coin-packs-2-0, stand-in store prices"
-LANGS = [("vi", "Vietnamese"), ("en", "English"), ("es", "Spanish")]
+LANGS = [("vi", "Vietnamese"), ("en", "English"), ("es", "Spanish"), ("ja", "Japanese")]
 PHONES = [("667x375", "667x375"), ("844x390", "844x390"), ("852x393", "852x393 with the Dynamic Island")]
 GAP, HEAD = 24, 44
 
@@ -16,7 +16,7 @@ SHEETS = {
     "coins-tab-phones": ("The Coins tab on phones", [
         [(f"tab-{l}-{s}", f"{name}, {says}", 0.75) for s, says in PHONES] for l, name in LANGS]),
     "coins-tab-desktop": ("The Coins tab on a desktop, 1440x900", [
-        [(f"tab-{l}-1440x900", name, 0.5) for l, name in LANGS]]),
+        [(f"tab-{l}-1440x900", name, 0.5) for l, name in LANGS[i:i + 2]] for i in (0, 2)]),
     "coins-tab-ways": ("Ways to the packs, Vietnamese", [
         [("item-vi-844x390", "844x390: too few coins for a skin, Buy coins", 1), ("item-coins-vi-844x390", "The tab it opens; Back returns to the skin", 1)],
         [("today-vi-667x375", "667x375: Today, the Founder pack alone", 1), ("guest-vi-667x375", "667x375: a guest saves the account first", 1)]]),

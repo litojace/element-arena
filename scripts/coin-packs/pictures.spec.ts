@@ -6,7 +6,7 @@ import { shopServer } from "../../tests/visual/shop-server";
 import { ISLAND, setInsets } from "../../tests/visual/ui-measure";
 
 // Pictures of the Shop's Coins tab for the owner (OUT=<folder>): four
-// screens in three languages, a guest, the way from an item, and each tile
+// screens in four languages, a guest, the way from an item, and each tile
 // close up.
 const OUT = process.env.OUT!;
 const SIZES = [
@@ -52,7 +52,7 @@ async function openShop(browser: Browser, o: Look) {
     done: () => c.close(),
   };
 }
-for (const lang of ["en", "vi", "es"])
+for (const lang of ["en", "vi", "es", "ja"])
   for (const size of SIZES)
     test(`${lang} ${size[0]}`, async ({ browser }) => {
       const s = await openShop(browser, { size, lang });
