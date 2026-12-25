@@ -20,6 +20,13 @@ const SIZES = [
 const MYTHICALS = PET_SKINS.filter((s) => s.rarity === "mythical");
 /** Comet King's star falls in from the sky, past the edge (s). */
 const FALLS_IN = 0.5;
+/**
+ * A flier's hover bobs (pets/pet-gait.ts: a sine at 2.4 rad/s), 7 px up or
+ * down here: each pet is picked twice, so that its bob is at its top as it
+ * springs up in its arrival, then as it leaps in its hello (s).
+ */
+const HOVER_RATE = 2.4;
+const HIGHEST_AT = [0.65, 2.3];
 /** Its arrival (1.4 s), then its hello (up to about 2 s). */
 const SECONDS = 3.6;
 
@@ -72,13 +79,20 @@ for (const size of SIZES)
       await page.click('[data-ui-section="pets"]');
       const least: Record<string, number> = {};
       const under: Record<string, number> = {};
-      // Twice, a flier's hover at another moment each time.
-      for (const skin of [...MYTHICALS, ...MYTHICALS]) {
+      for (const [crest, skin] of HIGHEST_AT.flatMap((at) =>
+        MYTHICALS.map((skin) => [at, skin] as const),
+      )) {
         await page.click(`[data-pet-species="${skin.species}"]`);
         await settle(page);
         // Its clock moves only in steps: every moment is looked at, however
         // slow this machine is.
         await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 200);
+        const now = (await page.evaluate(() => performance.now())) / 1000;
+        const turn = (2 * Math.PI) / HOVER_RATE;
+        const wait = turn / 4 - crest - now;
+        await page.clock.runFor(
+          Math.round((((wait % turn) + turn) % turn) * 1000),
+        );
         await page
           .locator(`.pet-grid button[data-pet-skin="${skin.id}"]`)
           .evaluate((tile) => (tile as HTMLElement).click());
