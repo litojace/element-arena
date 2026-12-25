@@ -1,0 +1,474 @@
+/* The two directions' looks, over one set of slots (stage.ts). */
+.rx {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  overflow: hidden;
+  color: var(--paper);
+  background: var(--ink);
+  font-family: var(--font-body);
+}
+.rx-scene {
+  position: absolute;
+  inset: 0;
+}
+.rx-actor {
+  position: absolute;
+  margin: 0;
+  width: var(--size);
+  height: var(--size);
+  left: calc(var(--x) - var(--size) / 2);
+  /* The feet stand 88% down the figure's box. */
+  top: calc(var(--y) - var(--size) * 0.88);
+}
+/* Where it stands: one soft shadow, the same light as the court's. */
+.rx-actor::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 88%;
+  width: 46%;
+  height: 9%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: rgba(8, 6, 12, 0.42);
+}
+.rx-boss {
+  position: absolute;
+  width: var(--size);
+  left: calc(var(--x) - var(--size) / 2);
+  bottom: calc(100% - var(--y));
+}
+.rx-body p,
+.rx-body h2,
+.rx-body ul {
+  margin: 0;
+  padding: 0;
+}
+.rx-mode {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--paper);
+  text-shadow: var(--bare-word-edge);
+}
+.rx-mode b {
+  font-weight: 800;
+  margin-right: 6px;
+}
+.rx h2 {
+  font: 400 64px/1.12 var(--font-display);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--paper);
+  text-shadow: 0 3px 0 rgba(8, 6, 12, 0.55);
+  white-space: nowrap;
+}
+.rx-line,
+.rx-next {
+  color: var(--paper);
+}
+.rx-line {
+  font-size: 15px;
+  font-weight: 600;
+  text-shadow: var(--bare-word-edge);
+}
+.rx-rewards {
+  display: flex;
+  list-style: none;
+}
+.rx-reward {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-content: start;
+  column-gap: 7px;
+  text-shadow: var(--bare-word-edge);
+}
+.rx-icon {
+  display: grid;
+  filter: var(--bare-icon-edge);
+}
+.rx-icon svg {
+  width: 26px;
+  height: 26px;
+  color: inherit;
+}
+.rx-reward b {
+  font: 400 25px/1.1 var(--font-display);
+  white-space: nowrap;
+}
+.rx-reward small {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 3px;
+}
+.rx-bar {
+  grid-column: 1 / -1;
+  position: relative;
+  height: 5px;
+  margin-top: 4px;
+  background: rgba(8, 6, 12, 0.62);
+}
+.rx-bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--to) * 100%);
+  background: currentColor;
+}
+/* What you had before the match, quieter than what it added. */
+.rx-bar:not(.is-down) i::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(min(var(--from), var(--to)) / var(--to) * 100%);
+  background: rgba(8, 6, 12, 0.42);
+}
+.rx-reward.is-coins :is(b, .rx-icon) {
+  color: var(--tx-coin);
+}
+.rx-reward.is-xp :is(b, .rx-icon, .rx-bar) {
+  color: var(--tx-time);
+}
+.rx-reward.is-rank :is(b, .rx-icon, .rx-bar) {
+  color: var(--tx-ok);
+}
+.is-loss .rx-reward.is-rank :is(b, .rx-icon, .rx-bar) {
+  color: var(--paper);
+}
+.rx-reward.is-best :is(b, .rx-icon) {
+  color: var(--mode-spire);
+}
+.rx-next {
+  font-size: 14px;
+  font-weight: 700;
+  text-shadow: var(--bare-word-edge);
+}
+.rx-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rx-foot .ui-btn {
+  height: 46px;
+  min-height: 46px;
+}
+.rx-go {
+  position: relative;
+}
+.rx-go .ui-btn {
+  height: 54px;
+  font-size: 19px;
+}
+.rx-go small {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  margin-bottom: 5px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  text-shadow: var(--bare-word-edge);
+}
+
+.rx-places {
+  display: flex;
+  gap: 18px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+.rx-places li {
+  display: grid;
+  grid-template-columns: auto 46px;
+  align-items: center;
+  column-gap: 3px;
+}
+.rx-places li.is-you {
+  font-weight: 800;
+}
+.rx-places b {
+  text-shadow: var(--bare-word-edge);
+  font: 400 22px/1 var(--font-display);
+}
+.rx-places svg {
+  width: 46px;
+  height: 46px;
+}
+.rx-places span {
+  text-shadow: var(--bare-word-edge);
+  grid-column: 2;
+  text-align: center;
+}
+
+/* ---- A: on the court you fought on, the camera close on you. */
+.rx.is-a::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--court) var(--court-x) var(--court-y) /
+    calc(100% * var(--court-zoom)) auto;
+}
+/* The light says how it went: a warm sun on a win, dusk on a loss. */
+.rx.is-a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    46% 80% at 28% 52%,
+    rgba(255, 226, 150, 0.4),
+    rgba(255, 200, 110, 0.06)
+  );
+}
+.rx.is-a.is-loss::after {
+  background: radial-gradient(
+    46% 80% at 28% 62%,
+    rgba(44, 38, 84, 0.3),
+    rgba(20, 18, 48, 0.66)
+  );
+}
+/* The words' side is in shade, over the scene too, so they need no box. */
+.is-a .rx-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    90deg,
+    transparent 42%,
+    rgba(13, 13, 15, 0.84) 60%,
+    rgba(13, 13, 15, 0.93)
+  );
+}
+.is-a .rx-scene,
+.is-a .rx-body {
+  z-index: 1;
+}
+.is-a .is-hero {
+  --size: 262px;
+  --x: 30%;
+  --y: 88%;
+}
+/* A raid: the boss sits dizzy behind, your team in front of it. */
+.is-a .rx-boss {
+  --size: 236px;
+  --x: 17%;
+  --y: 66%;
+}
+.is-a .is-other-1 {
+  --size: 176px;
+  --x: 14%;
+  --y: 90%;
+}
+.is-a .rx-boss ~ .is-hero {
+  --size: 236px;
+  --x: 35%;
+}
+.is-a .rx-body {
+  position: absolute;
+  top: 26px;
+  bottom: calc(var(--safe-bottom) + 6px);
+  right: calc(var(--safe-right) + 4px);
+  width: 352px;
+  display: flex;
+  flex-direction: column;
+}
+.is-a .rx-rewards {
+  gap: 22px;
+  margin-top: 22px;
+}
+.is-a .rx-places ~ .rx-rewards {
+  margin-top: 14px;
+}
+.is-a .rx-next {
+  margin-top: 16px;
+}
+.is-a .rx-foot {
+  margin-top: auto;
+}
+.is-a .rx-go {
+  margin-left: auto;
+}
+
+/* ---- B: everybody who fought, on one stage under one light. */
+/* A dark hall, one lamp high above: its beam, and the floor it lights. */
+.rx.is-b {
+  --lamp: 255, 222, 150;
+  background:
+    radial-gradient(34% 13% at 50% 84%, rgba(var(--lamp), 0.4), transparent),
+    linear-gradient(#141417, #1d1b1e 61.8%, #2b272a 62%, #131214);
+}
+.rx.is-b.is-loss {
+  --lamp: 160, 172, 232;
+}
+.rx.is-b::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -40px;
+  width: 560px;
+  height: 380px;
+  transform: translateX(-50%);
+  clip-path: polygon(45% 0, 55% 0, 88% 100%, 12% 100%);
+  background: linear-gradient(
+    rgba(var(--lamp), 0.34),
+    rgba(var(--lamp), 0.05) 92%,
+    transparent
+  );
+}
+.is-b .rx-body {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.is-b .rx-head {
+  position: absolute;
+  top: 14px;
+  left: 24%;
+  right: 24%;
+  text-align: center;
+}
+.is-b h2 {
+  font-size: 54px;
+}
+.is-b .rx-line {
+  margin-top: 1px;
+}
+/* One round stage, stone, lit from above; you on it, the rest beside it. */
+.rx-dais {
+  position: absolute;
+  left: 50%;
+  top: 83%;
+  width: 270px;
+  height: 56px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(60% 70% at 50% 40%, #b9ad9a, #7b7164);
+  box-shadow:
+    inset 0 -3px 0 #5a5148,
+    0 14px 0 #3d3731,
+    0 15px 0 #29241f,
+    0 28px 20px rgba(0, 0, 0, 0.65);
+}
+.is-b .is-hero {
+  --size: 208px;
+  --x: 50%;
+  --y: 84%;
+}
+.is-b .is-other-1 {
+  --size: 122px;
+  --x: 78%;
+  --y: 73%;
+}
+.is-b .rx-boss {
+  --size: 200px;
+  --x: 33%;
+  --y: 74%;
+}
+.is-b .rx-boss ~ .is-other-1 {
+  --size: 140px;
+  --x: 73%;
+  --y: 77%;
+}
+/* The podium: three stone blocks, their tops in the light. */
+.rx-podium {
+  position: absolute;
+  left: 50%;
+  bottom: 11%;
+  display: flex;
+  align-items: flex-end;
+  transform: translateX(-50%);
+}
+.rx-step {
+  position: relative;
+  width: 122px;
+  height: var(--h);
+  display: grid;
+  place-items: center;
+  background: linear-gradient(#80776a, #4b443c);
+  box-shadow: 0 18px 16px rgba(0, 0, 0, 0.5);
+}
+.rx-step::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 20px;
+  background: linear-gradient(#a59a88, #c3b8a5);
+  border-bottom: 2px solid #ddd2be;
+}
+.rx-step.is-1 {
+  --h: 92px;
+  z-index: 1;
+}
+.rx-step.is-2 {
+  --h: 68px;
+}
+.rx-step.is-3 {
+  --h: 52px;
+}
+.rx-step small {
+  position: absolute;
+  bottom: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--paper);
+  text-shadow: var(--bare-word-edge);
+}
+.rx-step.is-you small {
+  color: var(--paper);
+  font-size: 13px;
+  text-shadow: var(--bare-word-edge);
+}
+.rx-step i {
+  margin-bottom: 16px;
+  font: 400 30px/1 var(--font-display);
+  color: #2c2721;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+.is-b .has-places .rx-actor {
+  --size: 142px;
+}
+.is-b .has-places [data-place="1"] {
+  --x: 50%;
+  --y: calc(89% - 102px);
+}
+.is-b .has-places [data-place="2"] {
+  --x: calc(50% - 122px);
+  --y: calc(89% - 78px);
+}
+.is-b .has-places [data-place="3"] {
+  --x: calc(50% + 122px);
+  --y: calc(89% - 62px);
+}
+.is-b .has-places [data-place="4"] {
+  --size: 104px;
+  --x: calc(50% + 240px);
+  --y: 72%;
+}
+.is-b .rx-rewards {
+  position: absolute;
+  left: calc(var(--safe-left) + 6px);
+  top: 78px;
+  flex-direction: column;
+  gap: 15px;
+  width: 132px;
+}
+.is-b .rx-next {
+  position: absolute;
+  left: calc(var(--safe-left) + 6px);
+  bottom: calc(var(--safe-bottom) + 64px);
+  white-space: nowrap;
+}
+.is-b .rx-foot {
+  position: absolute;
+  left: calc(var(--safe-left) + 4px);
+  right: calc(var(--safe-right) + 4px);
+  bottom: calc(var(--safe-bottom) + 6px);
+}
+.is-b .rx-go {
+  margin-left: auto;
+}
