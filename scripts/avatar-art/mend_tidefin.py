@@ -19,7 +19,7 @@ def scalloped(edge: np.ndarray, lobes: int, bulge: float) -> tuple[np.ndarray, n
     return np.vstack(parts), valleys
 
 
-def shell(picture, hinge, edge, left, right, *, stops, rib, ink, line, shade):
+def shell(picture, hinge, edge, left, right, *, stops, rib, ink, line, shade, contact=0.0):
     """A scallop shell: its hinge, its fan's edge from left to right, and the
     sides' bends. Returns the picture and the shell's area."""
     x, y = places()
@@ -41,8 +41,10 @@ def shell(picture, hinge, edge, left, right, *, stops, rib, ink, line, shade):
     color = lay(color, rgb(184, 96, 84), ramp(side, 0.62, 1.25) * 0.42)
     rim = ribbon(np.vstack([outline, outline[:3]]), (line, line), 0.25)
     whole = np.maximum(area, rim)
-    # Its shadow on the band.
-    picture = lay(picture, rgb(6, 18, 44), blur(np.roll(whole, (2 * SCALE, SCALE), (0, 1)), 1.4 * SCALE) * 0.45 * ramp(y, edge[0][1] - 6, edge[0][1] + 4))
+    # Its shadow on the band, and where asked a dark one close under its lower edge.
+    fall = blur(np.roll(whole, (2 * SCALE, SCALE), (0, 1)), 1.4 * SCALE) * 0.45
+    close = blur(np.roll(whole, (3 * SCALE, 0), (0, 1)), 1.1 * SCALE) * contact
+    picture = lay(picture, rgb(6, 18, 44), np.maximum(fall, close) * ramp(y, edge[0][1] - 6, edge[0][1] + 4))
     picture = lay(picture, color, area)
     return lay(picture, rgb(*ink), rim), whole
 
@@ -53,9 +55,9 @@ PEACH = [(0.1, (214, 132, 92)), (0.45, (246, 190, 146)), (0.8, (254, 220, 184)),
 def soft(painting: np.ndarray, other) -> np.ndarray:
     new, area = shell(
         enlarged(painting), (199, 98), [(176.5, 80), (180, 70), (188, 63.5), (197.5, 64), (206, 73)], (185, 92), (207, 87),
-        stops=PEACH, rib=(206, 122, 88), ink=(150, 82, 66), line=0.9, shade=0.6,
+        stops=PEACH, rib=(206, 122, 88), ink=(150, 82, 66), line=0.9, shade=0.6, contact=0.85,
     )
-    return mended(painting, new, np.maximum(area, blur(np.roll(area, (2 * SCALE, SCALE), (0, 1)), 1.6 * SCALE)))
+    return mended(painting, new, np.maximum(area, (blur(np.roll(area, (3 * SCALE, 0), (0, 1)), 1.8 * SCALE) * 2).clip(0, 1)))
 
 
 def anime(painting: np.ndarray, other) -> np.ndarray:

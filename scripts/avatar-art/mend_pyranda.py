@@ -57,6 +57,12 @@ def soft(painting: np.ndarray, other) -> np.ndarray:
     fold = 1 - ramp(x, 104, 142)
     skin = lay(skin, (0.38, 0.14, 0.08), shape(curve([(97, 252), (92, 238), (96, 222), (110, 212), (126, 208)]), arm[::-1], soft=2.2) * fold * 0.6)
     skin = lay(skin, (0.15, 0.05, 0.04), blur(ribbon(arm, (5, 4, 3, 1)), 1.3 * SCALE) * fold * 0.75)
+    # A few bright strokes on the shoulder, like those of the arm below it.
+    for x0, y0, long, bright in ((112, 207, 5, 0.4), (121, 202, 4, 0.35), (129, 209, 5.5, 0.6), (138, 204, 4.5, 0.5), (147, 210, 5.5, 0.7), (154, 203, 4, 0.45), (141, 215, 4.5, 0.6), (160, 212, 5, 0.6), (119, 213, 4, 0.4), (151, 218, 4, 0.5)):
+        root = np.array([x0, y0], float)
+        stroke = curve([root, root + (long * 0.22, long * 0.5), root + (long * 0.5, long)], 8)
+        skin = lay(skin, (0.30, 0.10, 0.06), ribbon(stroke + (0.8, 0.5), (0.4, 1.3, 0.2), 0.4) * bright * 0.6)
+        skin = lay(skin, (0.93, 0.50, 0.26), ribbon(stroke, (0.4, 1.5, 0.2), 0.35) * bright)
     new = lay(new, skin, body)
     # The rim light the back had.
     new = lay(new, (0.74, 0.45, 0.46), ribbon(back - (0.9, 0), (0.5, 1.4, 1.8, 1.9), 0.5) * 0.75)

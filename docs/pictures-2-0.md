@@ -107,14 +107,18 @@ are mended. In the third set
 | 55 (Tidefin)       | A gem on the headband                                | A shell                                              |
 | 53 (Voltkit)       | A cyan bolt                                          | A gold one                                           |
 
-**Mended in place, waiting for the LEAD's yes:** `scripts/avatar-art/mends.py`
-paints only the part that contradicts, at four times the size, over the
-library's painting; the rest keeps its pixels. `mend.py` holds the shared
-brushes, and each character has its own `mend_<id>.py`. Done: the twelve small
-ones of the first two sets, the five of the third, and one trial each of 5, 9,
-15 and 19. None is in the library yet (sheets: `avatars/mends/` on the sheets
-branch). Mend from the paintings before any mend (as of eb50c623), never from a
-mended one. Mystowl 6, 32 and 58 stay as they are.
+**Mended in place:** `scripts/avatar-art/mends.py` paints only the part that
+contradicts, at four times the size, over the library's painting; the rest keeps
+its pixels. `mend.py` holds the shared brushes, and each character has its own
+`mend_<id>.py`. Always start from the paintings before any mend (as of
+eb50c623), never from a mended one.
+
+- In the library, approved by the LEAD on 25 December: 1, 3, 8, 10, 12, 14, 27,
+  29, 34, 36, 38 and 40.
+- Waiting for the LEAD's yes: 53, 55, 62, 64 and 66, and one trial each of 5, 9,
+  15 and 19 (`avatars/mends/` on the sheets branch).
+
+Mystowl 6, 32 and 58 stay as they are.
 
 **Decided by the LEAD earlier that day:** the 62 stay. The nine with one part changed
 stay for 2.0 too, on the list to be painted later with the loading scenes. Six
