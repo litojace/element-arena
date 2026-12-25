@@ -1,3 +1,5 @@
+import { pictureReady } from "./picture-ready";
+
 /**
  * A picture's address once the browser has decoded it, so a stage shows it
  * whole. Throws when the browser can't show it, never handing over a broken
@@ -11,11 +13,9 @@ export async function decodedPicture(
   const img = new Image();
   img.src = url;
   try {
-    await img.decode();
+    await pictureReady(img);
     return url;
   } catch (cause) {
-    // Loaded all the same: it shows, only perhaps a moment late.
-    if (img.complete && img.naturalWidth) return url;
     URL.revokeObjectURL(url);
     throw new Error(
       `${what}: this browser can't show the picture (${blob.size} bytes)`,

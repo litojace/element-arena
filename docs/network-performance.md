@@ -1959,6 +1959,29 @@ an ordinary frame and in one forced to 1.3 s; each fails with its rule
 taken out). The lamp post test there also leaves out a walk
 with a frame over a second now, as the first test always did.
 
+#### A late packet that came alone (25 Dec 2026)
+
+The server plays each stick at its stamp plus a lead, which it learns while
+you stand from the last two seconds' arrivals. A stop that came 0.8 s late
+with nothing else in those two seconds was the only word on the link, so the
+lead became 0.8 s. On the next walk a stick on time was held only 0.4 s
+(`holdMs`) and one that came late the whole lead, so the server walked you a
+different time than your screen did and drew you after it as you stopped.
+
+- The first input that comes as you stand now brings the lead down again.
+- `holdMs` is 1 s, as far as a rewind reaches: a walk that set out on a long
+  lead keeps it to its stop.
+
+Modelled (the real server, step clock and prediction; a quarter of your
+packets 0.3 to 0.9 s late): 58 of 400 walks ended more than 4 px off, up to
+113 px, and now none, with nothing to correct. With no late packets, before
+and after, none. `tests/unit/plaza-step-grid.test.ts`, "after a stop that came
+alone", fails without either change.
+
+Apps 1.0 (`1957671`) and 1.1 (`cfb6c90`) gain from it as they are: only the
+server changes, no message does, and their prediction and step clock
+(`plaza-predict.ts`, `plaza-step-clock.ts`) are the files measured here.
+
 ### 28. A stage's rig is painted once (15 Dec 2026)
 
 The owner, 15 Dec: Mythic skins (Goldmend and the Void Knights, Stage III
@@ -2820,6 +2843,32 @@ more, their steps on time (median `sendGapP95` 38 ms). The one slow match
 (25.6 fps) had 88 ms. Not checked: a real slow phone, and Safari, whose
 timers may wait differently.
 
+## A refused decode is not a missing picture (24 Dec 2026)
+
+`img.decode()` readies a painted picture before it shows. Chromium before
+version 150 (May 2026) refuses it, with "EncodingError: The source image
+cannot be decoded", once a page is decoding more than it may hold: 128 MB on
+Android, 256 MB on a desktop with 4 GB of memory or more
+(`cc/tiles/image_decode_cache_utils.cc`; Chromium's change cb0c0d8 stopped
+it). The picture has loaded and still draws. So the client asks through
+`pictureReady` (`art/picture-ready.ts`), which fails only for a picture that
+can't be shown, and `tests/unit/picture-ready.test.ts` fails on a bare
+`decode()`.
+
+Measured in Chromium 141:
+
+- **Which pictures:** with the limit full, 200 of 200 PNGs were refused and
+  drew right all the same; 0 of 400 SVG drawings were. Files that decode only
+  SVG (pets, rigs, stage pictures) keep their own `decode()`.
+- **In play:** the Lobby and chapter 1's opening ask for 392 decodes, about
+  100 MB in all but not at once: none refused.
+- **With the limit kept full:** 320 were refused. The comic's panels lost
+  every backdrop, and the Lobby fell back to its ink den.
+
+It matters most for the story's comics, which decode all their pictures as
+they open, up to 145 MB for one still to come. Not checked: a real Android
+phone, and Safari.
+
 ## A part kept its whole sheet (24 Dec 2026)
 
 A pet's parts are cut out of one sheet a view (`pets/pet-paint.ts`), about
@@ -2849,3 +2898,87 @@ which of them have this one, and what Safari does, is not known. So this
 guards against it, and is not proof that phones lost this memory.
 `tests/visual/pet-sheets-let-go.spec.ts` holds it, in a browser of its own
 with the experiments on.
+
+## Heat: what a resting screen costs (25 Dec 2026)
+
+A fast phone ran hot with the game open and dropped a few frames in the
+Plaza, though its match held 59.5 fps. Heat is the total work a second, on
+every thread and the GPU, so a frame rate that holds says nothing of it.
+`scripts/perf/heat/` measures it for each screen a player rests on (its
+README says how, and how far to trust it).
+
+Work of the GPU process for each frame drawn, on a **software GPU: ratios
+only**, not a phone's milliseconds; one run each, 832×384 at 2.81, before the
+mends below:
+
+| Screen (High unless said)  | whole process | its main thread alone |
+| -------------------------- | ------------- | --------------------- |
+| Lobby, club den            | 42            | 2                     |
+| Lobby, a Mythical worn     | 89            | 7                     |
+| Lobby, three friends       | 57            | 3                     |
+| Fighters, over the Lobby   | 25            | 1                     |
+| Settings, over the Lobby   | 28            | 1                     |
+| Duel                       | 124           | 15                    |
+| Plaza, day, standing still | 665           | 47                    |
+| Plaza, night               | 1,025         | 63                    |
+| Plaza, day, Low            | 214           | 32                    |
+
+The Plaza is the hot screen, and standing still cost as much as walking.
+
+**The ground, enlarged 60 times a second** (`plaza/still-ground.ts`). One
+picture, a pixel to a world unit, drawn over the whole screen with "high"
+smoothing. While the camera rests its pixels are kept on a canvas the
+screen's size and copied. Taking turns in one page, three times each:
+759 → 569 a frame. The kept pixels are at most 1 level in 255 away.
+
+**Shrunk pictures, blended again for every draw** (`plaza/kept-shrinks.ts`).
+With "high" smoothing Chromium draws a picture under about 0.7 of its size
+from smaller copies (mipmaps). A canvas or ImageBitmap brings none, so it
+makes them for every draw, each in a render pass of its own: 60 to 75 a frame
+in the Plaza at Low (its canvas is half as dense), 120 to 140 in a crowd at
+High. The blend is made once and kept, up to 24 MB. Taking turns: 220 → 163 a
+frame at Low, 601 → 420 in a crowd at High; the main thread about a third
+less in both. A picture that may be painted again is never kept
+(`still-pictures.ts`). Chromium only: another engine blends its own way.
+
+That cost the page's own thread: on a lap with the CPU slowed 4x, 10.7 → 12.4
+ms a frame at High, 8.1 → 9.0 at Low. A body that breathes and squashes runs
+through many scales, and each got its own picture, up to 32 of one part and
+several in one frame, 1 to 2.5 ms apiece. Now a picture made within 15% of the
+size stands in, a size gets its own once it has stood for 60 frames, and one is
+made a frame (the others draw themselves until their turn). The other half was
+the asking: a bitmap's `width` is dear to read, so it is read once. 11.5 ms a
+frame at High, 8.2 at Low, and the frames a second #1714 won stay
+(`docs/perf/heat/kept-shrinks-page-time.txt`). What is left is mostly
+`getTransform` at each draw.
+
+When the room is full of pictures in use, the rest draw themselves as before, so
+a crowd too big for it never makes one twice. All of it goes when the page is
+hidden or you leave the Plaza (`plaza/kept-pictures.ts`).
+
+`tests/visual/plaza-kept-pictures.spec.ts` counts both and compares the pixels.
+
+**The night's light map, painted again for lamps that stand still**
+(`world-light.ts`). The darkness over the whole screen, with every lamp cut
+out of it, was made in each frame. Now the map is painted again only when a
+light moved, the camera included, and it and the widest glows are enlarged
+with plain smoothing: they are soft, so it doesn't show. Taking turns, three
+times each, at High: 767 → 510 a frame standing still at night. Walking is not
+measured; Low has no light map. `tests/unit/night-light.test.ts` counts the
+paintings.
+
+**Tried, and no gain:** the fountain's strokes joined (its glints, splash
+rings, coins and swell lines, each kind as one path or all of them: within the
+noise at both levels); pictures held in CPU memory or as ImageBitmaps (their
+smaller copies were made again all the same); the string lights' bulbs drawn
+colour by colour at night at High (499 a frame against 501, twelve turns each;
+without any string lights 460: `docs/perf/heat/string-lights.txt`).
+
+**The fountain is all water.** It is 42% of a resting frame at Low and 34% at
+High, but its stone, painted once long ago, is 2 of those 67 at Low and 14 of
+120 at High. The rest moves in every frame, so there is nothing still left to
+keep. Drawing the whole fountain again only every 2nd or 3rd frame would save
+13% or 21% of the frame at Low, 6% or 15% at High (`docs/perf/heat/fountain.txt`);
+a player could see that, so it is not done.
+
+**Not known:** a real phone's GPU, watts or temperature; Safari.

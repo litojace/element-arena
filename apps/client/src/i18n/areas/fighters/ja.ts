@@ -347,7 +347,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.scene.hon-viet-own-victory": "水上人形劇のフィナーレ",
   "fighters.scene.sun-dynasty-own-victory": "翼ある太陽のフィナーレ",
   "fighters.scene.nova-vanguard-own-victory": "ヒーロー紋章のフィナーレ",
-  "fighters.scene.arirang-own-victory": "絹の飾り結びフィナーレ",
+  "fighters.scene.arirang-own-victory": "絹の飾り結びのフィナーレ",
 
   "fighters.cart.aria.one": "カート：{n}個、{coins}コイン",
   "fighters.cart.aria.other": "カート：{n}個、{coins}コイン",
