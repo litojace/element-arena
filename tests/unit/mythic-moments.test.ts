@@ -6,6 +6,11 @@ import {
   voidTone,
 } from "../../apps/client/src/skins/mythic-moments";
 import { MOON_JAR } from "../../apps/client/src/skins/mythic-moments/moon-jar";
+import {
+  ribbon,
+  type G,
+  type Pt,
+} from "../../apps/client/src/skins/signature/shapes";
 import { GOLDMEND_LOOK } from "../../apps/client/src/skins/goldmend-look";
 import { NONE } from "../../apps/client/src/skins/still-piece";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
@@ -28,6 +33,15 @@ const FLOOR = WORLD_ART.fighterFeet;
 /** Fainter than this it is light in the air, not a shape. */
 const LIGHT = 0.05,
   SHAPE = 0.3;
+
+const covers = (pts: Pt[], x: number, y: number) =>
+  pts.reduce((inside, a, i) => {
+    const b = pts[(i || pts.length) - 1];
+    return a.y > y !== b.y > y &&
+      x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x
+      ? !inside
+      : inside;
+  }, false);
 
 /** All a skin's scene draws over its whole life, as one outline. */
 function whole(slot: (typeof SLOTS)[number], skin: string, faintest: number) {
@@ -59,6 +73,40 @@ describe("Mythicals' own moments", () => {
     expect([0, 0.24, 0.32, 0.69, 0.75, 1].map(seen)).toEqual([
       1, 1, 0, 0, 1, 1,
     ]);
+  });
+
+  it("keeps the moon jar's gold and glaze within the jar", () => {
+    const gilt = new Set<number>(
+        Object.values(goldTone(LOOK)).filter((v) => typeof v === "number"),
+      ),
+      pieces: Pt[][] = [],
+      paint: Pt[][] = [];
+    let tone = 0,
+      wide = 0;
+    const g: G = new Proxy({} as never, {
+      get: (_t, name: string) => (first: never, second: never) => {
+        if (name === "fillStyle") tone = first;
+        if (name === "lineStyle") [wide, tone] = [first, second];
+        const edge = name === "strokePoints" && ribbon(first, () => wide / 2);
+        if (edge && gilt.has(tone)) paint.push(edge);
+        if (name === "fillPoints")
+          (gilt.has(tone) ? paint : pieces).push(first);
+        return g;
+      },
+    });
+    MOON_JAR.draw(NONE, g, 0, 0, 1, 0.66, 0.4, false, goldTone(LOOK));
+    // Its gilt foot and lip are its own shapes; between them all is painted on.
+    const painted = paint.filter((pts) =>
+      pts.every(({ y }) => y < FLOOR - 5 && y > FLOOR - 97),
+    );
+    expect(painted.length).toBeGreaterThan(20);
+    for (const p of painted.flat())
+      expect(
+        // A hair in from the edge it may lie on.
+        pieces.some((piece) => covers(piece, p.x * 0.985, p.y - 0.05)) ||
+          pieces.some((piece) => covers(piece, p.x * 0.985, p.y + 0.4)),
+        `gold at ${p.x.toFixed(1)}, ${(FLOOR - p.y).toFixed(1)} up`,
+      ).toBe(true);
   });
 
   it("are there for all 36, moving and still", () => {
