@@ -66,3 +66,19 @@ With main merged in (claude/plaza-2-0 at b74ac6af, main dc355259b):
   cheer, clap, rod.
 - `tidefin-costumes.png`: all 28 costumes at stage 3, three moments of the cheer
   and the back; `tidefin-costumes-close.png`: four of them, cheer and wave.
+
+## Umbrella paws (claude/plaza-2-0 at c33af472, on claude/game-2-0 a87468d64)
+
+`umbrella-paws/`: OLD is a87468d64, NEW is the change. Costumes at stage 3, from
+the Plaza's own rig on a plain ground, except 4 and 10, cut from the live Plaza.
+In every row: front standing, front steps, side, side steps, back, back steps.
+
+- `1-seven-holding-three-views.png`: the seven looks whose paw holds something
+  up (all Rainy Day), old over new. `2-seven-emotes.png`: wave, cheer, dance.
+- `3-paws-close.png`: each paw enlarged. `4-fishing.png`: old, new, paw enlarged.
+- `5-champions-18.png`, `6-other-rainy-days.png`, `7-lamps-sleeves-hats.png`
+  (the last picture of a row is the wave): byte for byte the same old and new.
+- `8-lamps-close.png`: every lamp, and Mystowl's projector, which stays on the
+  body when the wing lifts.
+- `9-earlier-costumes-again.png`, `10-mythicals-36-again.png`: the looks of
+  `final/`, taken again with the new costumes.
