@@ -2,25 +2,24 @@
 // of the ones the game wears, when the page asks for a direction: `__tailored`
 // set before it loads, or VITE_TAILORED for a whole server.
 import {
+  directionOf,
   SKIN_STAGES,
   tailoredLooks,
+  type Version,
 } from "../../../scripts/costumes-2-0/looks";
 import { useRedesignCrops } from "../../../apps/client/src/champion-redesign/registry";
-import {
-  previewTailored,
-  type Direction,
-} from "../../../apps/client/src/skins/tailored/preview";
+import { previewTailored } from "../../../apps/client/src/skins/tailored/preview";
 import "../../../apps/client/src/skins/tailored/index";
 
 const { __tailored, __redesignCrops } = window as {
-  __tailored?: Direction | null;
+  __tailored?: Version;
   __redesignCrops?: object;
 };
-const direction =
-  __tailored ?? ((import.meta.env.VITE_TAILORED || null) as Direction | null);
-if (direction)
+const version: Version =
+  __tailored ?? (import.meta.env.VITE_TAILORED || "today");
+if (version !== "today")
   for (const { key, look } of tailoredLooks(SKIN_STAGES)) {
-    previewTailored(look!.skin, direction);
+    previewTailored(look!.skin, directionOf(version, look!.skin));
     // Nothing is cut off where the page brings no measured crops.
     if (!__redesignCrops) {
       const all = Object.fromEntries(

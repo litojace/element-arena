@@ -1,29 +1,26 @@
 // Today's costume and the two directions, as a game page is asked for them.
 import type { Browser, Page } from "@playwright/test";
-import {
-  previewTailored,
-  type Direction,
-} from "../../../apps/client/src/skins/tailored/preview";
+import { previewTailored } from "../../../apps/client/src/skins/tailored/preview";
 import "../../../apps/client/src/skins/tailored/index";
 import { measureCrops } from "../../champion-redesign/court/crops";
-import { tailoredLooks } from "../looks";
+import { directionOf, tailoredLooks, type Version } from "../looks";
 
-export const VERSIONS = ["today", "a", "b"] as const;
-export type Version = (typeof VERSIONS)[number];
-const directionOf = (version: Version): Direction | null =>
-  version === "today" ? null : version;
+/** VERSIONS=today,pick asks for some of them. */
+export const VERSIONS = (process.env.VERSIONS ?? "today,a,b").split(
+  ",",
+) as Version[];
 
 /** Asks the page, before it loads, for a version. */
 export const ask = (page: Page, version: Version) =>
-  page.addInitScript((direction) => {
-    Object.assign(window, { __tailored: direction });
-  }, directionOf(version));
+  page.addInitScript((asked) => {
+    Object.assign(window, { __tailored: asked });
+  }, version);
 
 /** Where that version's drawings reach, as the game would measure them. */
 export async function cropsOf(browser: Browser, version: Version) {
   const looks = tailoredLooks([3]);
   for (const { look } of looks)
-    previewTailored(look!.skin, directionOf(version));
+    previewTailored(look!.skin, directionOf(version, look!.skin));
   try {
     return await measureCrops(browser, looks);
   } finally {

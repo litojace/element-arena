@@ -88,7 +88,9 @@ test("cost", async ({ browser }) => {
   );
   for (let round = 0; round < (Number(process.env.ROUNDS) || 3); round++)
     // Each goes first in turn: a machine that warms up favors none.
-    for (const version of VERSIONS.map((_, i) => VERSIONS[(i + round) % 3]!))
+    for (const version of VERSIONS.map(
+      (_, i) => VERSIONS[(i + round) % VERSIONS.length]!,
+    ))
       await withFight(
         browser,
         { mode: "ffa", court: "lantern-yard", cast, skins: worn(cast) },

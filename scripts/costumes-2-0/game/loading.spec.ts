@@ -2,13 +2,13 @@
  * the time to draw, decode and paint every layer of six rigs, one after the
  * other, as fighter-prepaint.ts does it (without its waits for idle time).
  *
- *   ROUNDS=3 OUT=<folder> npx playwright test --config scripts/costumes-2-0/game/playwright.config.ts loading */
+ *   VERSIONS=today,pick ROUNDS=3 OUT=<folder> npx playwright test --config scripts/costumes-2-0/game/playwright.config.ts loading */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { test, type Page } from "@playwright/test";
 import { withFight } from "../../champion-redesign/court/arena-page";
-import { tailoredLooks, TRIAL } from "../looks";
-import { ask, cropsOf, VERSIONS, type Version } from "./versions";
+import { tailoredLooks, TRIAL, type Version } from "../looks";
+import { ask, cropsOf, VERSIONS } from "./versions";
 
 const OUT = resolve(process.env.OUT ?? "costumes-2-0");
 /** The CPU as it is, and slowed as a cheap phone's. */
@@ -16,7 +16,15 @@ const SLOWED = [1, 4];
 /** Six rigs that share no texture: the three costumes at two stages. */
 const SIX = tailoredLooks([1, 3]).map(({ id, look }) => ({ id, look }));
 
-/** Milliseconds to draw the six rigs' layers, and to paint them. */
+/** One texture's way to the screen: its SVG sized, decoded, painted (ms). */
+export interface Layer {
+  key: string;
+  sized: number;
+  decoded: number;
+  painted: number;
+  pixels: number;
+}
+/** The six rigs' SVG drawn (ms), and each of their layers made, in order. */
 const paintSix = (page: Page) =>
   page.evaluate(async (six) => {
     const moduleUrl = (file: string) => {
@@ -33,31 +41,27 @@ const paintSix = (page: Page) =>
     const { sizedSvg } = await import(
       moduleUrl("/apps/client/src/svg-raster.ts")
     );
-    const time = {
-      drawn: 0,
-      parts: 0,
-      lights: 0,
-      lightLayers: 0,
-      layers: 0,
-      megapixels: 0,
-    };
+    let drawn = 0;
+    const layers: Layer[] = [];
     for (const { id, look } of six) {
-      let from = performance.now();
+      const from = performance.now();
       // Its own list of facings: the game's would answer from memory. As a fight draws it.
-      const layers = rigAssets(id, look, ["down", "left", "right", "up"], true);
-      time.drawn += performance.now() - from;
-      for (const { key, url, width, height } of layers) {
-        from = performance.now();
+      const assets = rigAssets(id, look, ["down", "left", "right", "up"], true);
+      drawn += performance.now() - from;
+      for (const { key, url, width, height } of assets) {
+        const start = performance.now();
         const text = sizedSvg(
           atob(url.slice(url.indexOf(",") + 1)),
           width,
           height,
         );
+        const sized = performance.now();
         const image = new Image();
         image.src = URL.createObjectURL(
           new Blob([text], { type: "image/svg+xml;charset=utf-8" }),
         );
         await image.decode();
+        const decoded = performance.now();
         URL.revokeObjectURL(image.src);
         const canvas = document.createElement("canvas");
         Object.assign(canvas, { width, height });
@@ -65,15 +69,40 @@ const paintSix = (page: Page) =>
         const g = canvas.getContext("2d", { willReadFrequently: true })!;
         g.drawImage(image, 0, 0);
         g.getImageData(0, 0, 1, 1);
-        const light = key.includes("~lume");
-        time[light ? "lights" : "parts"] += performance.now() - from;
-        time.lightLayers += Number(light);
-        time.layers++;
-        time.megapixels += (width * height) / 1e6;
+        layers.push({
+          key,
+          sized: sized - start,
+          decoded: decoded - sized,
+          painted: performance.now() - decoded,
+          pixels: width * height,
+        });
       }
     }
-    return time;
+    return { drawn, layers };
   }, SIX);
+/** What they add up to, the lights apart from the parts. */
+const summed = ({ drawn, layers }: { drawn: number; layers: Layer[] }) => {
+  const of = (some: Layer[]) => {
+    const add = (value: (layer: Layer) => number) =>
+      Math.round(some.reduce((total, layer) => total + value(layer), 0));
+    return {
+      layers: some.length,
+      sized: add(({ sized }) => sized),
+      decoded: add(({ decoded }) => decoded),
+      painted: add(({ painted }) => painted),
+      pixels: add(({ pixels }) => pixels),
+    };
+  };
+  const isLight = ({ key }: Layer) => key.includes("~lume");
+  return {
+    total: Math.round(
+      layers.reduce((t, l) => t + l.sized + l.decoded + l.painted, drawn),
+    ),
+    drawn: Math.round(drawn),
+    parts: of(layers.filter((layer) => !isLight(layer))),
+    lights: of(layers.filter(isLight)),
+  };
+};
 
 test("loading", async ({ browser }) => {
   mkdirSync(OUT, { recursive: true });
@@ -82,10 +111,12 @@ test("loading", async ({ browser }) => {
     await Promise.all(
       VERSIONS.map(async (v) => [v, await cropsOf(browser, v)] as const),
     ),
-  ) as Record<Version, Awaited<ReturnType<typeof cropsOf>>>;
+  ) as Partial<Record<Version, Awaited<ReturnType<typeof cropsOf>>>>;
   for (let round = 0; round < (Number(process.env.ROUNDS) || 3); round++)
     // Each goes first in turn: a machine that warms up favors none.
-    for (const version of VERSIONS.map((_, i) => VERSIONS[(i + round) % 3]!))
+    for (const version of VERSIONS.map(
+      (_, i) => VERSIONS[(i + round) % VERSIONS.length]!,
+    ))
       await withFight(
         browser,
         {
@@ -103,8 +134,11 @@ test("loading", async ({ browser }) => {
           const cpu = await page.context().newCDPSession(page);
           for (const rate of SLOWED) {
             await cpu.send("Emulation.setCPUThrottlingRate", { rate });
-            rows.push({ version, round, rate, ...(await paintSix(page)) });
-            console.log(JSON.stringify(rows.at(-1)));
+            const made = await paintSix(page);
+            console.log(
+              JSON.stringify({ version, round, rate, ...summed(made) }),
+            );
+            rows.push({ version, round, rate, ...made });
           }
           writeFileSync(
             join(OUT, "loading.json"),
