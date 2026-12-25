@@ -1,6 +1,8 @@
 import { KNOCKOUT_SOUNDS } from "./files/knockout";
 import { STAR_SOUNDS } from "./files/stars";
+import { STORY_CHAPTER_1_SOUNDS } from "./files/story-chapter-1";
 import { STORY_COMIC_SOUNDS } from "./files/story-comic";
+import { STORY_NOTE_SOUNDS } from "./files/story-notes";
 import type { SoundFile } from "./files/sound-file";
 import { DECODES, type DecodeLine } from "../music/decode-line";
 import { decode, readSong } from "../music-files";
@@ -19,14 +21,18 @@ import type { CueId } from "../sfx-recipes";
  */
 const ALL = {
   ...STORY_COMIC_SOUNDS,
+  ...STORY_CHAPTER_1_SOUNDS,
   ...STAR_SOUNDS,
   ...KNOCKOUT_SOUNDS,
+  ...STORY_NOTE_SOUNDS,
 } satisfies Record<string, SoundFile>;
 
 /** The files, apart, so a test can see no two use one name. */
 export const SOUND_SETS = [
   STORY_COMIC_SOUNDS,
+  STORY_CHAPTER_1_SOUNDS,
   STAR_SOUNDS,
+  STORY_NOTE_SOUNDS,
   KNOCKOUT_SOUNDS,
 ] as const;
 

@@ -1,5 +1,5 @@
 -- The knockout finishes of chapters 3 to 7 (docs/knockout-finishes.md),
--- reward-only rows as 20261224180000's first two are (active = false,
+-- reward-only rows as 20261225180000's first two are (active = false,
 -- price 0, no collection), in the slot that migration opens. The ids are
 -- STORY_KNOCKOUTS in packages/shared/src/journey.ts. Safe to run again.
 insert into public.arena_shop_items(id, kind, slot, name, rarity, collection, price, active) values

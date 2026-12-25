@@ -18,12 +18,14 @@ export type AnimationState =
   | "hurt"
   | "defeat"
   | "victory"
-  | "wave";
+  | "wave"
+  | "sit";
 const priority: Record<AnimationState, number> = {
   idle: 0,
   blink: 1,
   walk: 2,
   run: 3,
+  sit: 5,
   wave: 10,
   victory: 15,
   basic: 50,
@@ -95,8 +97,32 @@ export interface AnimationPose {
    * comic's painted road (skin-fx.ts, FxContext.noGround). Unset elsewhere.
    */
   skinGround?: boolean;
+  /**
+   * Only the champion and what it wears, none of its skin's effects: a
+   * shadow on a wall (a story comic).
+   */
+  noEffects?: boolean;
+  /**
+   * Nothing flies off it: no spark, ember or dust, which come at random. A
+   * comic's still that its figure is measured by (comic-actors.ts).
+   */
+  noSparks?: boolean;
+  /**
+   * Seen close (a story comic): a puff of smoke or dust has a soft edge. At a
+   * fight's size a flat disc looks the same, and costs a phone less.
+   */
+  softPuffs?: boolean;
   /** Round intro (countdown): each fighter greets with its own wave. */
   greet?: boolean;
+  /** Asleep where it stands: its eyes stay shut (a story comic). */
+  asleep?: boolean;
+  /** Sitting on the ground (a story comic; champion-sits.ts). */
+  sit?: boolean;
+  /**
+   * How far what grows on its head leans (Pangrove's sprout), radians, to
+   * the viewer's right over 0 (a story comic).
+   */
+  crest?: number;
   /** Shell Up: pulled into the shell, so only the shell shows. */
   shell?: boolean;
   /** Underground (Tunnel): how far its mound has churned, and where it heads. */
@@ -181,7 +207,9 @@ export class AnimationController {
                 ? "victory"
                 : pose.greet
                   ? "wave"
-                  : "idle";
+                  : pose.sit
+                    ? "sit"
+                    : "idle";
     if (this.state !== next) {
       this.state = next;
       this.started = now;
