@@ -68,3 +68,5 @@ The owner's picks (25 Dec): Voltkit A, Tidefin B, Glacelle A.
 - `round-6/final-courts-every-level.png`: the three on Lantern Yard and
   Frostbite Lake at High, Medium, Low and Reduce motion.
 - `round-6/final-lobby.png`: in the Lobby.
+- `round-6/final-win-and-lose-screens.png`: on the new win and lose screens, on
+  High (top) and Low, with the new beaten face.
