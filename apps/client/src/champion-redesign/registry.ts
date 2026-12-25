@@ -189,6 +189,8 @@ export interface Redesign {
   propFoot?: Record<RedesignView, readonly [number, number]>;
   /** Its arms come out from under its torso: from behind only, or in front too. */
   armsUnder?: true | "behind";
+  /** Its arms are fins: wide fans no sleeve goes on, over a mantle's hem. */
+  finArms?: true;
   /** A weapon on its back, which its paw takes for a strike. */
   backWeapon?: BackWeapon;
   /**

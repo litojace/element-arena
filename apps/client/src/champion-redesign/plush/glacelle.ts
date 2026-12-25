@@ -259,6 +259,7 @@ export const glacellePolished: Redesign = {
     accent: "#d9f6ff",
   },
   ...FLIPPERS,
+  finArms: true,
   pivots: jointsOf({
     arm: [122, 135],
     side: { arm: [107, 137], farArm: [109, 125] },

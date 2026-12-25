@@ -12,6 +12,7 @@ import { ownArms } from "./own-arms";
 import { ARM_POSES } from "./arm-poses";
 import { HANGING } from "./limb-motion";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
+import { OVER_CLOTHES } from "../over-clothes";
 import { RAISED_NAILS, raisedArms } from "./raised-arm";
 import { roundClaws } from "./arm-rest";
 
@@ -290,7 +291,7 @@ export const terradonPolished: Redesign = {
           rest: ARM_POSES.terradon,
           marks: { down: plastron(100), left: plastron(80) },
           onArm: {
-            side: pauldron(k, t, 104.6, 125, "stone"),
+            side: `<g ${OVER_CLOTHES}>${pauldron(k, t, 104.6, 125, "stone")}</g>`,
           },
           onShoulders: back
             ? ""
