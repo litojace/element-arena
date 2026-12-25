@@ -50,3 +50,7 @@ From `claude/game-2-0` at `2da006ea0` (#320, 8063770405); game code identical.
 - Made: the 03 roster and the 06/14/15 spotlights, in feed, story and square (contact-sheet-8.jpg).
 - Not redone: the 31 raid bosses, since Inkpurr and Cragmuff's side view are on hold.
 - Checks: font check and label clearance passed. Widened-viewBox count: nothing outside the frame for all 18 champions in three views. roster-tiles-3x.png is whole. glacelle-whole-4x and cindrake-whole-4x are whole in three views. Cindrake's flame tip in side view is closed but sits a quarter of a unit inside the frame (cindrake-side-flame-tip-8x.png): whole, with no air.
+- Square fixes (LEAD, 25 Dec):
+  - The roster square's headline is now on one line, and the grid spans 84–995 px, one left edge with the headline, with 20 px between rows.
+  - The raid bosses square's two headline lines now have the feed's spacing.
+  - New check, headlineClear: the title and accent of a headline are each drawn alone, and the bake stops if they come within 6 px. Proven: the old square fails with 442 px. Every post passes in every size.
