@@ -190,8 +190,8 @@ const missedABeat: ComicPanel = {
       pose: "idle",
       facing: "left",
       mood: "happy",
-      spot: { x: 21, bottom: HEIGHTS_GROUND.plaza, height: 19 },
-      walkIn: { from: 16, ms: 6000 },
+      spot: { x: 19.5, bottom: HEIGHTS_GROUND.plaza, height: 19 },
+      walkIn: { from: 4.5, ms: 1700 },
     },
     {
       who: "mossloth",
@@ -208,11 +208,10 @@ const missedABeat: ComicPanel = {
       spot: { x: 77, bottom: HEIGHTS_GROUND.plaza, height: 19 },
     },
     {
-      // At the rim, its back to the water, then it looks round and up.
+      // Beside the fountain, its back to the water: it jumps as that stops.
       who: "sleeper",
       pose: "idle",
-      on: "the fountain's rim",
-      spot: { x: 43.6, bottom: 17.8, height: 10 },
+      spot: { x: 30.6, bottom: HEIGHTS_GROUND.plaza, height: 10 },
       beats: [{ at: 3400, pose: "jump" }],
     },
   ],

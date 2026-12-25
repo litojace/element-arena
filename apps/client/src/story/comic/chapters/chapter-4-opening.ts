@@ -111,6 +111,7 @@ export const CHAPTER_4_OPENING: Comic = {
               layer: "near",
               tilt: 15,
               on: "the crate",
+              onDeep: true,
               spot: { x: 33, bottom: 17.1, height: 14 },
             },
           ],
