@@ -6,7 +6,6 @@ import {
   contactShadow,
   cutStar,
   disc,
-  limb,
   softPool,
   solidShape,
   stageAt,
@@ -16,6 +15,7 @@ import {
   type Stage,
 } from "./shapes";
 import { aboveFloor, faded } from "./pens";
+import { branches, streaks, type EmberTone, type Star } from "./embers";
 import type { DrawnVictory } from "./victory";
 
 /**
@@ -45,7 +45,7 @@ interface Shell {
   lit: number;
   opens: number;
   kind: "peony" | "willow" | "small";
-  tone: typeof GOLD;
+  tone: EmberTone;
 }
 const SHELLS: Shell[] = [
   {
@@ -82,44 +82,9 @@ const SHELLS: Shell[] = [
   },
 ];
 
-/** One star of a shell at `k` of its life, with its tail behind it. */
-interface Star {
-  tip: Pt;
-  tail: Pt;
-  wide: number;
-  tone: typeof GOLD;
-}
-function streaks(g: G, s: Stage, stars: Star[], a: number, plain: boolean) {
-  const shape = ({ tip, tail, wide }: Star, grow: number) => {
-    const l = Math.hypot(tip.x - tail.x, tip.y - tail.y) || 1,
-      nx = -((tip.y - tail.y) / l),
-      ny = (tip.x - tail.x) / l,
-      w = wide * grow,
-      on = (k: number, side: number) =>
-        s.at({
-          x: mix(tail.x, tip.x, k) + nx * side * w,
-          y: mix(tail.y, tip.y, k) + ny * side * w,
-        });
-    return [
-      on(0, 0),
-      on(0.72, -1),
-      on(1 + w / l / 2, -0.5),
-      on(1 + w / l / 2, 0.5),
-      on(0.72, 1),
-    ];
-  };
-  for (const o of stars)
-    g.fillStyle(o.tone.ink, 0.8 * a).fillPoints(shape(o, 1.75), true);
-  for (const o of stars)
-    g.fillStyle(o.tone.base, a).fillPoints(shape(o, 1), true);
-  if (plain) return;
-  for (const o of stars)
-    g.fillStyle(o.tone.lit, a).fillPoints(shape(o, 0.45), true);
-}
-
 /** Rows of stars flying out evenly, round as a flower. */
 function peony(o: Shell, k: number, big: number): Star[] {
-  const rows: [number, number, typeof GOLD][] = [
+  const rows: [number, number, EmberTone][] = [
     [14, 1, o.tone],
     [10, 0.66, o.kind === "small" ? o.tone : GOLD],
     [6, 0.34, o.kind === "small" ? GOLD : { ...GOLD, base: GOLD.lit }],
@@ -181,18 +146,8 @@ function willow(
       return Array.from({ length: 7 }, (_, f) =>
         on(mix(tail, k * 0.78, f / 6)),
       );
-    }),
-    row = (w: number, tone: number, alpha: number) => {
-      g.fillStyle(tone, alpha);
-      for (const p of paths)
-        g.fillPoints(
-          limb(p, (f) => w * mix(0.3, 1, f), plain ? 6 : 10).map(s.at),
-          true,
-        );
-    };
-  row(2.5, o.tone.ink, 0.75 * a);
-  row(1.35, o.tone.base, a);
-  if (!plain) row(0.6, o.tone.lit, a);
+    });
+  branches(g, s, paths, o.tone, a, plain);
   for (const [i, p] of paths.entries()) {
     if (i % 2) continue;
     const end = s.at(p[6]);

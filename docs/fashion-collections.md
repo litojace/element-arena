@@ -241,8 +241,9 @@ forward; the admiral's bicorne shows its end. Things worn on one side keep
 their side from behind, and things on the face never show from behind.
 
 Each captain has its own motif, summoned by its ultimate, and all of them land with an
-anchor that drops beside them and bites the ground, and win with a treasure
-chest that springs open behind them, doubloons flying up off the face.
+anchor that drops beside them and bites the ground, and win with their
+ship: it surfaces out of a bank of cloud behind them and its two sails fill
+(`legend-victories/sky-ship.ts`).
 
 | Champion  | Captain             | Signature                       |
 | --------- | ------------------- | ------------------------------- |
@@ -367,13 +368,13 @@ written words: every mark is a pattern (lightning fret, seigaiha waves,
 hemp leaf, snow rings, sakura, plum blossom).
 
 The signature effects (`epic-signature-fx.ts`, table `wa`, and its moments
-in `HERITAGE`, the data-driven table the language sets share):
+in `legend-moments/wa-no-kokoro.ts`):
 
 - Landing: paper chochin pop up one after another in a ring round the feet,
   on a gold ring of light that spreads and fades, with a puff of sakura.
-- Victory: a hanabi: a rocket climbs, then a chrysanthemum of gold and
-  sakura bursts behind the champion, its trails drooping like a willow,
-  and a smaller burst to one side.
+- Victory: a hanabi: a rocket climbs, then a weeping willow of gold opens
+  behind the champion's head and hangs round it, a cherry blossom at the
+  end of its branches (`legend-victories/willow-rain.ts`).
 - Ultimate: the champion's own motif for 1.9 s (a thundercloud and bolt, a
   great taiko pulsing, three carp streamers, koban coins, fireflies, the
   Milky Way, a gold crescent, a lantern parade, meshing gears, swimming
@@ -469,8 +470,8 @@ clasp is a red Chinese knot round a jade disc.
 
 Signature effects (`epic-signature-fx.ts`, table `hua`, and its entry in
 `HERITAGE`): a landing on a red paper-cut window flower opening under the
-feet; a victory of a golden silk dragon weaving up behind in an S as red
-and gold sparks fall; a red-and-gold spark trail; aura marks as eight-point
+feet; a victory of a silk dance dragon that chases its pearl round the
+winner and rears up to face it (`legend-victories/silk-dragon.ts`); a red-and-gold spark trail; aura marks as eight-point
 stars in red and gold; and a motif per champion on the ultimate (a string
 of firecrackers, a golden dragon, a dragon boat, the taiji, lanterns, water
 sleeves, a clay army, a shadow screen, an embroidered ball, tanghulu, ice
@@ -515,8 +516,9 @@ only the mariachi wears one, and every figure is busy at its craft.
 
 Signature effects (`epic-signature-fx.ts`, table `mex`, and its entry in
 `HERITAGE`): a landing in a ring of marigolds that bloom one after another
-round the feet; a victory of three strings of papel picado unfurling
-across behind as confetti falls; a trail of marigold petals; aura marks as
+round the feet; a victory of papel picado on a line between two ribboned
+poles in pots of marigolds, as confetti falls
+(`legend-victories/paper-flags.ts`); a trail of marigold petals; aura marks as
 marigolds in orange and pink; and a motif per champion on the ultimate (a
 castillo wheel, an alebrije spiral, a trajinera, a serenata of notes,
 monarchs, lotería cards, Talavera plates, a marigold path, the champion's
@@ -584,8 +586,9 @@ is a figure of its own (`modern-designs.ts` for five of them,
 | Mossloth  | Woodstock Folk  | A ring of flowers                      |
 
 Landing: a pink terrazzo star with a gold rim lights up under the feet like
-one on the Walk of Fame while two spotlights sweep behind. Victory: three
-fireworks rise behind and burst into rings of red, white and blue. Moving: a
+one on the Walk of Fame while two spotlights sweep behind. Victory:
+fireworks open as five-pointed stars at the champion's sides, red, blue and
+white, and weep gold (`legend-victories/star-shells.ts`). Moving: a
 trail of red, white and blue star sparks. Migration
 `20261118190000_stars_stripes.sql` adds the skins and their set.
 

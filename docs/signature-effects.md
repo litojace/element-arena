@@ -51,6 +51,43 @@ Shared pieces are tools, never the finished look. A new entrance is a
 victory a `DrawnVictory`; add it to `index.ts` and every place that plays one
 (a match, the Lobby, the Wardrobe, the Shop, the Plaza) has it.
 
+## Legendary skins' own victories
+
+A Legendary skin brings a victory of its own, which plays with the one its
+winner wears. Five are scenes by the rules above, in
+`apps/client/src/skins/legend-victories/`: Stars & Stripes' star-shaped
+fireworks, Wa no Kokoro's willow hanabi, Alma Mexicana's papel picado, Sky
+Pirates' ship out of a bank of cloud and Hua Yun's silk dragon after its pearl
+(the owner's pick, 24 Dec 2026: "Tàu và rồng lụa"). They keep close to the
+fighter, under its name and health bar (`CEILING`), where main's drew up to two
+thirds of a frame behind the bar until 24 Dec 2026, and leave the front of the
+winner's own ring and Aura uncovered (`tests/unit/legend-victories.test.ts`). The other collections' are in
+`skins/legend-moments/`, a file a collection, with every collection's landing.
+With Reduce motion each landing and these five victories show still and fade, as
+worn pieces do, in a fight and on the Plaza (`skins/still-skin-piece.ts`); the
+other victories don't yet: theirs come with their new drawings.
+
+## The Mythicals' own
+
+Each Mythical arrives and wins its own way, at every stage, in its champion's
+colours (`skins/mythic-moments/`; the owner's pick, 24 Dec 2026: "Duyệt cả
+bốn"):
+
+| Set         | Entrance                                                                                | Victory                                                                 |
+| ----------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Void Knight | a gate of black stone rises behind the knight, its runes light and the void turns in it | a greatsword drops out of a rift beside the knight and splits a slab    |
+| Goldmend    | the pieces of a moon jar close round the champion, gold mends them, and it breaks open  | the pieces of a great plate fly in behind the halo, and gold mends them |
+
+The sword's guard has a shape for each knight's crest. The jar is the one
+scene drawn over its own fighter: closed for about 0.4 s, inside the
+fighter's own ring. Its champion fades out as the belly closes and is back as
+it breaks (`seen`, told to the fight and the Plaza by `FxContext.showWearer`),
+so no ear or gill stands out beside a shut jar. A scene is a `MythicScene` (`scene.ts`): `length`,
+`still`, `draw` with its colours; `mythicScene(slot, art)` gives a
+skin's. `tests/unit/mythic-moments.test.ts` holds them under the name and the
+health bar, off the front of the winner's own ring, and still with Reduce
+motion.
+
 ## Checking one
 
 - `npx vitest run tests/unit/signature-effects.test.ts
@@ -67,7 +104,7 @@ tests/unit/signature-endings.test.ts tests/unit/drawn-entrance.test.ts tests/uni
 | Star-tunnel (`galaxy-entrance`)                  | entrance | a far star opens into a tunnel down to a gold gate behind you                            |
 | Tidal Voyage finale (`season-tide-victory`)      | victory  | a whale of stars leaps out of a pool, over you, and back in                              |
 | Skyfall (`borealis-entrance`)                    | entrance | two drapes of northern light drop and swing open on the pole star                        |
-| Nova (`nova-entrance`)                           | entrance | gold threads draw to a bead, which opens into an eight-bladed star                       |
+| Nova (`nova-entrance`)                           | entrance | threads fill a bead by your head; it slips behind and bursts, a star                     |
 | Supernova (`galaxy-victory`)                     | victory  | a red star shrinks, then blooms into a lopsided nebula                                   |
 | Meteor victory (`meteor-victory`)                | victory  | above the clouds, a meteor falls past the winner's shoulder                              |
 | Sky-curtain (`borealis-victory`)                 | victory  | a frozen lake with pines, a winding ribbon of light mirrored in it                       |
@@ -130,8 +167,28 @@ menu goes only for a move your own tap started.
 At Low and with Reduce motion the scene is its still version
 (`lobby/still-stage.ts`), and they make way all the while it shows, if the
 one moment it holds reaches them.
+They come back by the stage's own clock, which runs behind the wall's on a
+phone too slow for it, so never under a scene still being drawn.
 A brush against INVITE's word, light on the floor under it, or a touch no
 longer than the fade out is no reason to go: it would only blink.
+
+A scene a skin brings of its own (a Mythical's entrance and victory, a
+Legendary collection's victory) is treated as a worn one on every stage:
+`skins/own-scene.ts` gives its length, its still moment and its `reach`. By
+those it plays on the Lobby's scene canvas, zooms the Shop's and the
+Wardrobe's stage out, and is in the table below. A new one gets all three by
+being listed in `LEGEND_VICTORIES` or `mythicScene`
+(`tests/unit/own-scene.test.ts`, `tests/visual/lobby-own-scenes.spec.ts`).
+Until 25 Dec they were drawn on the fighter's canvas, which cut the sky ship
+and the silk dragon at both sides.
+The Lobby (yours, and a friend's as they join), the Shop and the Wardrobe are
+the stages that play them. The roster and the pick room only idle, the
+results have no stage of their own, and the Plaza draws them straight into
+its world, which has no edge to cut them.
+
+An effect that plays over many frames remembers its start by
+`wearerKey(ctx)` (`skins/fx-wearer.ts`), never by the layer it draws on: a
+Mythical's ring pictures move a stage's frame on to other layers.
 
 How far each scene reaches, to each side, at three heights, every tenth of a
 second, is measured from the drawings, so no frame reads the canvas or the
