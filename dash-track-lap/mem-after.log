@@ -1,0 +1,89 @@
+
+Running 1 test using 1 worker
+
+[1A[2K[1/1] scripts/perf/plaza-lap/memory.spec.ts:4:1 › memory
+[1A[2Kscripts/perf/plaza-lap/memory.spec.ts:4:1 › memory
+MEM [33m10[39m s [33m187[39m bitmaps 26.8 MB
+
+[1A[2KMEM [33m20[39m s [33m226[39m bitmaps 30.3 MB
+
+[1A[2KMEM [33m30[39m s [33m277[39m bitmaps 34.4 MB
+
+[1A[2KMEM [33m40[39m s [33m309[39m bitmaps 36.8 MB
+
+[1A[2KMEM [33m50[39m s [33m356[39m bitmaps 40.4 MB
+
+[1A[2KMEM [33m60[39m s [33m390[39m bitmaps 42.7 MB
+
+[1A[2KMEM [33m70[39m s [33m418[39m bitmaps 44.8 MB
+
+[1A[2KMEM [33m80[39m s [33m418[39m bitmaps 44.8 MB
+
+[1A[2KMEM [33m90[39m s [33m418[39m bitmaps 44.8 MB
+
+[1A[2KMEM [33m100[39m s [33m418[39m bitmaps 44.8 MB
+
+[1A[2KMEM [33m110[39m s [33m418[39m bitmaps 44.8 MB
+
+[1A[2KMEM [33m120[39m s [33m418[39m bitmaps 44.8 MB
+
+[1A[2KMEM [33m130[39m s [33m418[39m bitmaps 44.8 MB
+
+[1A[2KMEM [33m140[39m s [33m418[39m bitmaps 44.8 MB
+
+[1A[2KMEM [33m150[39m s [33m418[39m bitmaps 44.8 MB
+
+[1A[2KMEM [33m160[39m s [33m418[39m bitmaps 44.8 MB
+
+[1A[2KMEM [33m170[39m s [33m418[39m bitmaps 44.8 MB
+
+[1A[2KMEM [33m180[39m s [33m418[39m bitmaps 44.8 MB
+
+[1A[2KMEM [33m190[39m s [33m418[39m bitmaps 44.8 MB
+
+[1A[2KMEM [33m200[39m s [33m418[39m bitmaps 44.8 MB
+
+[1A[2KMEM [33m210[39m s [33m418[39m bitmaps 44.8 MB
+
+[1A[2KMEM [33m220[39m s [33m418[39m bitmaps 44.8 MB
+
+[1A[2KMEM [33m230[39m s [33m418[39m bitmaps 44.8 MB
+
+[1A[2KMEM [33m240[39m s [33m418[39m bitmaps 44.8 MB
+
+[1A[2KMEM [33m250[39m s [33m420[39m bitmaps 46.2 MB
+
+[1A[2KMEM [33m260[39m s [33m420[39m bitmaps 46.2 MB
+
+[1A[2KMEM [33m270[39m s [33m420[39m bitmaps 46.2 MB
+
+[1A[2KMEM [33m280[39m s [33m420[39m bitmaps 46.2 MB
+
+[1A[2KMEM [33m290[39m s [33m420[39m bitmaps 46.2 MB
+
+[1A[2KMEM [33m300[39m s [33m420[39m bitmaps 46.2 MB
+
+[1A[2KMEM [33m310[39m s [33m420[39m bitmaps 46.2 MB
+
+[1A[2KMEM [33m320[39m s [33m420[39m bitmaps 46.2 MB
+
+[1A[2KMEM [33m330[39m s [33m420[39m bitmaps 46.2 MB
+
+[1A[2KMEM [33m340[39m s [33m420[39m bitmaps 46.2 MB
+
+[1A[2KMEM [33m350[39m s [33m420[39m bitmaps 46.2 MB
+
+[1A[2KMEM [33m360[39m s [33m420[39m bitmaps 46.2 MB
+
+[1A[2KMEM [33m370[39m s [33m420[39m bitmaps 46.2 MB
+
+[1A[2KMEM [33m380[39m s [33m420[39m bitmaps 46.2 MB
+
+[1A[2KMEM [33m390[39m s [33m420[39m bitmaps 46.2 MB
+
+[1A[2KMEM [33m400[39m s [33m420[39m bitmaps 46.2 MB
+
+[1A[2K  Slow test file: scripts/perf/plaza-lap/memory.spec.ts (6.9m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  1 passed (6.9m)
+exit 0
