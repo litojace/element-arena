@@ -59,7 +59,9 @@ fighters side by side stand about 157 units apart.
 
 ## Left after those
 
-- The pets' entrances, filmed for LEAD.
+- The pets' entrances: filmed (`pet-arrivals/`, tools in `tools/pet-arrivals/`, copied into
+  `scripts/pets/` to run). Waiting for LEAD: lower the pet about 24 px on the Shop's
+  stage on phones (World Seed's tree and Aurora Bloom's crystal are cut by its top).
 - Ideas kept: the polish branch's treasure chest and lantern dragon, for a later
   shared victory.
 - Nothing measured, filmed or photographed of 2.0 until "PICTURES 2.0: GO" on #320.
