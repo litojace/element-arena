@@ -299,12 +299,12 @@ goes out** before you paste them.
 Bring a friend! Winning together finally pays.
 
 New:
-- Orb Ball, but good: the ball goes where you see it go, and Dash turns into Kick when it's at your feet. Bots in soccer uniforms fill the empty spots.
+- Orb Ball leveled up: the ball goes where you see it go, and Dash turns into Kick when it's at your feet. Bots in soccer uniforms fill the empty spots.
 - Better together: win a raid or clear a Spire floor with a friend, and your first win together each day pays 60 coins. Keep going for titles, the Besties frame and the High Five victory finale. Only friends can earn those.
 - Bigger finishes: nine Legendary sets now win with a scene of their own. Yes, one is a whole sky ship. Void Knight and Goldmend get new entrances too. Wearing your own pick? Yours gets the stage to itself.
 - Main character moment: tap your fighter in the Lobby, and the menu steps aside when a big entrance or victory needs the room.
 - Playing on Low graphics or with Reduce motion? The Lobby now shows a picture of your entrance or victory instead of nothing.
-- The Ember Festival aura is now a paper dragon, asleep around your feet. Shh.
+- The Ember Festival aura has a new look: its paper dragon is asleep, curled around your feet. Shh.
 - Comfier Plaza on iPad: the stick and buttons now fit your iPad's size.
 
 Fixed:
