@@ -32,6 +32,11 @@ import {
   resetFounder,
   type FounderDeps,
 } from "./iap/founder-purchase";
+import {
+  recoverCoins,
+  resetCoinPacks,
+  type CoinDeps,
+} from "./iap/coin-purchase";
 import { celebrateFounder } from "./iap/founder-celebration";
 import type {
   FitMode,
@@ -720,10 +725,12 @@ export class AccountUI {
               this.loadDens(version),
               this.loadBlocked(version),
             ];
-        // A Founder pack bought but not yet granted (the app closed, no
-        // network): sent again now, never in the way of signing in.
-        if (!samePlayer && !account.guest)
+        // Bought but not yet granted (the app closed, no network): sent
+        // again now, never in the way of signing in.
+        if (!samePlayer && !account.guest) {
           void recoverFounder(this.founderDeps());
+          void recoverCoins(this.coinDeps());
+        }
         // Raids, the Spire and the Shop are separate records: asked for
         // together, the profile (and the skins it wears) arrives in one
         // round trip instead of three in a row.
@@ -1359,6 +1366,7 @@ export class AccountUI {
     }
     storage.removeItem(storageKey);
     resetFounder();
+    resetCoinPacks();
     await this.setSession(null);
   }
   showAuth(mode: "login" | "signup" | "forgot" | "reset") {
@@ -2179,6 +2187,22 @@ export class AccountUI {
       notify: (message: string, kind?: "ok" | "warn" | "error") =>
         this.hooks.notify(message, kind),
       founder: this.founderDeps(),
+      coinPacks: this.coinDeps(),
+    };
+  }
+  /** Coin packs, bought as this player (iap/coin-purchase.ts). */
+  private coinDeps(): CoinDeps {
+    return {
+      api: (path, body) => this.api(path, body),
+      credited: () => {
+        void this.loadFittingRoom();
+        void this.refresh();
+      },
+      landed: (coins) =>
+        this.hooks.notify(
+          t("shop.coins.landed", { coins: coins.toLocaleString() }),
+          "ok",
+        ),
     };
   }
   /** The Founder pack's purchases talk to the server as this player. */

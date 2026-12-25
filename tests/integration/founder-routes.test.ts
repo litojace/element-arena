@@ -441,12 +441,13 @@ it("the app thanks its player once when Apple's notification came first", async 
   const b = await buyer();
   const receipt: StoreReceipt = {
     store: "apple",
+    productId: FOUNDER_PACK.productId,
     transactionId: "2000000001",
     jws: jws().jws,
   };
   let again: (r: StoreReceipt) => void = () => {};
   const plugin: StorePlugin = {
-    price: async () => "$9.99",
+    prices: async ([id]) => ({ [id]: "$9.99" }),
     buy: async () => {
       await b.notice();
       return { kind: "bought", receipt };

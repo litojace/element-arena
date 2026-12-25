@@ -1257,17 +1257,27 @@ const lines: Lines<typeof shop> = {
   "shop.founder.owned": "보유 중! 게임을 응원해 줘서 고마워요.",
   "shop.founder.guest":
     "먼저 계정을 저장하세요. 그래야 팩을 잃어버리지 않아요.",
-  "shop.founder.busy": "스토어와 연결 중…",
+  "shop.store.busy": "스토어와 연결 중…",
   "shop.founder.pending": "승인 대기 중이에요. 승인되면 바로 여기로 와요.",
   "shop.founder.done": "창립 팩 해금! 코인 {coins}개가 도착했어요.",
   "shop.founder.restored": "창립 팩이 돌아왔어요.",
   "shop.founder.nothing": "이 스토어 계정에는 창립 팩이 없어요.",
-  "shop.founder.failed":
+  "shop.store.failed":
     "스토어에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.",
   "shop.founder.already": "창립 팩을 이미 샀나요? 여기서 되찾아요.",
   // The thank-you once the pack lands (iap/founder-celebration.ts).
   "shop.founder.welcome": "창립 멤버가 된 걸 환영해요!",
   "shop.founder.thanks":
     "이렇게 일찍 게임을 응원해 줘서 고마워요. 보상 받아 가세요!",
+  // Coin packs (iap/coin-purchase.ts, docs/coin-packs.md).
+  "shop.coins.title": "코인 팩",
+  "shop.coins.landed": "코인 {coins}개가 도착했어요. 짤랑!",
+  "shop.coins.guest":
+    "먼저 계정을 저장하세요. 그래야 코인을 잃어버리지 않아요.",
+  "shop.coins.pending": "승인 대기 중이에요. 승인되면 코인이 바로 여기로 와요.",
+  "shop.coins.kept":
+    "구매 내역은 안전해요. 다음에 게임을 열 때 다시 시도할게요.",
+  "shop.coins.other": "이 코인은 구매한 게임 계정으로 들어갔어요.",
+  "shop.coins.refunded": "스토어에서 환불된 구매라서 코인이 들어오지 않아요.",
 };
 export default lines;

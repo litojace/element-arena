@@ -78,16 +78,9 @@ import { createPetStageStill } from "./pet-stage-still";
 import { reducedMotion } from "../reduced-motion";
 import { t as tr, translated } from "../i18n";
 import { bundleName, petSkinName } from "../cosmetic-names";
+import { openShopStore, type StoreHooks } from "../iap/shop-store";
 import { founderPreview, type FounderPiece } from "../iap/founder-preview";
-import {
-  buyFounder,
-  founderState,
-  loadFounder,
-  onFounderChange,
-  restoreFounder,
-  watchFounderPrice,
-  type FounderDeps,
-} from "../iap/founder-purchase";
+import { founderState } from "../iap/founder-purchase";
 import { openItemPreview } from "../item-preview";
 import "./fitting-room.css";
 
@@ -170,7 +163,7 @@ if (typeof document !== "undefined") onHidden(() => drop(unpark()));
  * askConfirm(), /api/shop/equip for fighter skins and /api/raids/equip for
  * the shared looks. What the server answers is what the screen shows.
  */
-export interface FittingRoomHooks {
+export interface FittingRoomHooks extends StoreHooks {
   /** The player's current state (economy, raid progress, equipped looks). */
   data(): Omit<FitData, "low" | "seenDay">;
   /** Buy at the price the player was shown (coins; a Mythical's shards):
@@ -200,7 +193,6 @@ export interface FittingRoomHooks {
   /** A toast; `kind` colours it (main.ts toast: "ok" done, "error" failed). */
   notify(message: string, kind?: "ok" | "warn" | "error"): void;
   /** The Founder pack's purchases (iap/founder-purchase.ts); none in tests. */
-  founder?: FounderDeps;
   onClose?(): void;
 }
 /** Where the Wardrobe opens: on an item you own (`"original"`: the
@@ -296,18 +288,9 @@ export function openFittingRoom(
     compact: compactQuery.matches,
   });
   const onCompact = () => render();
-  // The Founder pack's card redraws as its purchase moves on; its state is
-  // asked for again each time the Shop opens, and its price while it is
-  // open and the store hasn't given one.
-  const stopFounderRedraw = onFounderChange(() => {
+  const store = openShopStore(hooks, () => {
     if (!closed) render();
   });
-  const stopFounderPrice = hooks.founder ? watchFounderPrice() : undefined;
-  const stopFounder = () => {
-    stopFounderRedraw();
-    stopFounderPrice?.();
-  };
-  if (hooks.founder) void loadFounder(hooks.founder);
   let template: HTMLElement;
   let panel: HubPanel;
   let closed = false;
@@ -1273,10 +1256,7 @@ export function openFittingRoom(
       hooks.notify(tr("fighters.toast.playing", { name: CHARACTERS[c].name }));
       return;
     } else if (d.fitRetry !== undefined) return hooks.retry();
-    else if (d.founderBuy !== undefined && hooks.founder)
-      return void buyFounder(hooks.founder);
-    else if (d.founderRestore !== undefined && hooks.founder)
-      return void restoreFounder(hooks.founder);
+    else if (store.tap(d)) return;
     else if (d.founderPreview)
       return void openItemPreview(
         founderPreview(
@@ -1399,7 +1379,7 @@ export function openFittingRoom(
       openShops--;
       if (options.host) plazaShops--;
       syncPlazaShop();
-      stopFounder();
+      store.stop();
       compactQuery.removeEventListener("change", onCompact);
       stageSize.disconnect();
       clearInterval(clock);

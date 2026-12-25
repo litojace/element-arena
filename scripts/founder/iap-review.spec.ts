@@ -92,7 +92,8 @@ for (const size of SIZES)
         localStorage.setItem("ea-locale", "en");
         const w = window as any;
         w.__storeFake = {
-          price: async () => "$9.99",
+          prices: async (ids: string[]) =>
+            Object.fromEntries(ids.map((id) => [id, "$9.99"])),
           buy: async () => ({ kind: "cancelled" }),
           restore: async () => [],
           unfinished: async () => [],

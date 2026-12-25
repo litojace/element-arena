@@ -11,6 +11,7 @@ import type {
 // store is asked again until it has a price.
 const receipt: StoreReceipt = {
   store: "apple",
+  productId: "com.litojace.elementarena.founder",
   transactionId: "2000000001",
   jws: "header.payload.signature",
 };
@@ -19,9 +20,9 @@ const receipt: StoreReceipt = {
 function fakeStore(price: string | null) {
   const store = {
     now: price,
-    price: vi.fn(async () => {
+    prices: vi.fn(async ([id]: readonly string[]) => {
       if (store.now === null) throw new Error("product not found");
-      return store.now;
+      return { [id]: store.now } as Record<string, string>;
     }),
     buy: async () => ({ kind: "cancelled" as const }),
     restore: async () => [receipt],
@@ -100,9 +101,9 @@ describe("the Founder pack without a price from the store", () => {
     await vi.advanceTimersByTimeAsync(30_000);
     expect(m.founderOffer()).toBe("card");
     expect(redraw).toHaveBeenCalledTimes(1);
-    const asked = store.price.mock.calls.length;
+    const asked = store.prices.mock.calls.length;
     await vi.advanceTimersByTimeAsync(120_000);
-    expect(store.price).toHaveBeenCalledTimes(asked);
+    expect(store.prices).toHaveBeenCalledTimes(asked);
     stop();
   });
 
@@ -112,7 +113,7 @@ describe("the Founder pack without a price from the store", () => {
     await m.loadFounder(fakeServer());
     m.watchFounderPrice()();
     await vi.advanceTimersByTimeAsync(120_000);
-    expect(store.price).toHaveBeenCalledTimes(1);
+    expect(store.prices).toHaveBeenCalledTimes(1);
   });
 
   it("keeps the price it had when the store doesn't answer later", async () => {
@@ -126,7 +127,9 @@ describe("the Founder pack without a price from the store", () => {
 
   it("doesn't wait forever for a store that never answers", async () => {
     const store = fakeStore(null);
-    store.price.mockImplementation(() => new Promise<string>(() => {}));
+    store.prices.mockImplementation(
+      () => new Promise<Record<string, string>>(() => {}),
+    );
     const m = await purchase();
     const loading = m.loadFounder(fakeServer());
     await vi.advanceTimersByTimeAsync(10_000);
@@ -141,7 +144,7 @@ describe("the Founder pack without a price from the store", () => {
     expect(m.founderOffer()).toBe("card");
     const stop = m.watchFounderPrice();
     await vi.advanceTimersByTimeAsync(60_000);
-    expect(store.price).toHaveBeenCalledTimes(1);
+    expect(store.prices).toHaveBeenCalledTimes(1);
     stop();
   });
 

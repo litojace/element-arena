@@ -1277,16 +1277,27 @@ const lines: Lines<typeof shop> = {
   "shop.founder.owned": "ゲットずみ！応援ありがとう。",
   "shop.founder.guest":
     "まずアカウントを保存しよう。パックがなくならないように。",
-  "shop.founder.busy": "ストアと通信中…",
+  "shop.store.busy": "ストアと通信中…",
   "shop.founder.pending": "承認待ちです。承認されたらここに届きます。",
   "shop.founder.done": "創設パック解放！{coins}コインが届いたよ。",
   "shop.founder.restored": "創設パックが戻ったよ。",
   "shop.founder.nothing": "このストアアカウントに創設パックはありません。",
-  "shop.founder.failed": "ストアにつながりませんでした。少ししてからもう一度。",
+  "shop.store.failed": "ストアにつながりませんでした。少ししてからもう一度。",
   "shop.founder.already": "創設パックはもう買った？ここで戻せるよ。",
   // The thank-you once the pack lands (iap/founder-celebration.ts).
   "shop.founder.welcome": "ようこそ、創設メンバー！",
   "shop.founder.thanks":
     "こんなに早くから応援してくれてありがとう。ごほうびをどうぞ！",
+  // Coin packs (iap/coin-purchase.ts, docs/coin-packs.md).
+  "shop.coins.title": "コインパック",
+  "shop.coins.landed": "{coins}コインが届いたよ。チャリーン！",
+  "shop.coins.guest":
+    "まずアカウントを保存しよう。コインがなくならないように。",
+  "shop.coins.pending": "承認待ちです。承認されたらコインがここに届きます。",
+  "shop.coins.kept":
+    "購入は安全に保管されています。次にゲームを開いたときにもう一度試します。",
+  "shop.coins.other": "このコインは、購入したゲームアカウントに届きました。",
+  "shop.coins.refunded":
+    "この購入はストアで返金されたため、コインは届きません。",
 };
 export default lines;

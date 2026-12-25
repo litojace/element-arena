@@ -1308,16 +1308,26 @@ const lines: Lines<typeof shop> = {
   "shop.founder.restore": "Khôi phục giao dịch",
   "shop.founder.owned": "Của bạn rồi! Cảm ơn đã ủng hộ game nha.",
   "shop.founder.guest": "Lưu tài khoản trước đã, để gói không bao giờ bị mất.",
-  "shop.founder.busy": "Đang hỏi cửa hàng…",
+  "shop.store.busy": "Đang hỏi cửa hàng…",
   "shop.founder.pending": "Đang chờ duyệt. Duyệt xong là gói về ngay đây.",
   "shop.founder.done": "Mở khoá Gói Sáng Lập! {coins} xu vừa về ví.",
   "shop.founder.restored": "Gói Sáng Lập đã về lại.",
   "shop.founder.nothing": "Tài khoản cửa hàng này không có Gói Sáng Lập.",
-  "shop.founder.failed": "Không kết nối được cửa hàng. Thử lại chút nha.",
+  "shop.store.failed": "Không kết nối được cửa hàng. Thử lại chút nha.",
   "shop.founder.already": "Mua Gói Sáng Lập rồi hả? Lấy lại ở đây nha.",
   // The thank-you once the pack lands (iap/founder-celebration.ts).
   "shop.founder.welcome": "Chào mừng Thành Viên Sáng Lập!",
   "shop.founder.thanks":
     "Cảm ơn bạn đã ủng hộ game từ sớm nha. Quà của bạn đây!",
+  // Coin packs (iap/coin-purchase.ts, docs/coin-packs.md).
+  "shop.coins.title": "Gói xu",
+  "shop.coins.landed": "{coins} xu vừa về ví. Ting ting!",
+  "shop.coins.guest": "Lưu tài khoản trước đã, để xu không bao giờ bị mất.",
+  "shop.coins.pending": "Đang chờ duyệt. Duyệt xong là xu về ngay đây.",
+  "shop.coins.kept":
+    "Giao dịch của bạn vẫn an toàn. Lần tới mở game, tụi mình sẽ thử lại.",
+  "shop.coins.other": "Số xu này đã về tài khoản game đã mua nó.",
+  "shop.coins.refunded":
+    "Cửa hàng đã hoàn tiền giao dịch này nên không có xu nào về ví.",
 };
 export default lines;

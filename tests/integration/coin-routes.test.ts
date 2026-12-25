@@ -20,6 +20,7 @@ import {
   COIN_PACKS_API,
   type CoinCredit,
 } from "../../packages/shared/src/coin-packs";
+import type { StorePlugin } from "../../apps/client/src/iap/store-plugin";
 import { FOUNDER_PACK } from "../../packages/shared/src/founder-pack";
 import { TEST_ROOT_CA_B64 } from "../fixtures/iap-test-root";
 import { fakeAccounts } from "../helpers/accounts";
@@ -365,4 +366,56 @@ it("Google: credits, then consumes; pending waits; a failed credit is never cons
     await takeBackVoided(google, [founderStore, coinStore], () => {}),
   ).toBe(1);
   expect(asked).toEqual([["founder-revoke"], ["revoke", "GPA.7", false]]);
+});
+
+// The app's own purchase code against these routes: a database that is away
+// while buying, then the next start of the app.
+it("the app keeps a purchase it couldn't deliver, and credits it at the next start", async () => {
+  const { token } = accounts.add(false);
+  const receipt = {
+    store: "apple" as const,
+    productId: PACK,
+    transactionId: "3000000001",
+    jws: jws.jws,
+  };
+  const unfinished = new Set([receipt]);
+  const plugin: StorePlugin = {
+    prices: async (ids) => Object.fromEntries(ids.map((id) => [id, "$4.99"])),
+    buy: async () => ({ kind: "bought", receipt }),
+    restore: async () => [],
+    unfinished: async () => [...unfinished],
+    finish: async () => void unfinished.clear(),
+    onUpdate: () => {},
+  };
+  const deps = {
+    api: async (path: string, body?: unknown) => {
+      const r = await call(path, token, body);
+      const said = await r.json();
+      if (!r.ok)
+        throw Object.assign(new Error(said.error), { status: r.status });
+      return said;
+    },
+    credited: vi.fn(),
+    landed: vi.fn(),
+  };
+  vi.stubGlobal("window", { __storeFake: plugin });
+  try {
+    const app = await import("../../apps/client/src/iap/coin-purchase");
+    const works = answer;
+    answer = async () => {
+      throw new Error("database away");
+    };
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    await app.loadCoinPacks(deps);
+    await app.buyCoins(deps, PACK);
+    expect(unfinished.size).toBe(1);
+    expect(deps.landed).not.toHaveBeenCalled();
+    answer = works;
+    await app.recoverCoins(deps);
+    expect(unfinished.size).toBe(0);
+    await app.recoverCoins(deps);
+    expect(deps.landed.mock.calls).toEqual([[2900]]);
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

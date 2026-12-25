@@ -1342,17 +1342,28 @@ export const shop = {
   "shop.founder.owned": "Yours! Thanks for backing the game.",
   "shop.founder.guest":
     "Save your account first, so your pack can never get lost.",
-  "shop.founder.busy": "Talking to the store…",
+  "shop.store.busy": "Talking to the store…",
   "shop.founder.pending":
     "Waiting for approval. It lands here once it's approved.",
   "shop.founder.done": "Founder pack unlocked! {coins} coins just landed.",
   "shop.founder.restored": "Your Founder pack is back.",
   "shop.founder.nothing": "No Founder pack on this store account.",
-  "shop.founder.failed": "Couldn't reach the store. Try again in a moment.",
+  "shop.store.failed": "Couldn't reach the store. Try again in a moment.",
   "shop.founder.already":
     "Already bought the Founder pack? Bring it back here.",
   // The thank-you once the pack lands (iap/founder-celebration.ts).
   "shop.founder.welcome": "Welcome, Founder!",
   "shop.founder.thanks":
     "Thanks for backing the game this early. Here's your loot!",
+  // Coin packs (iap/coin-purchase.ts, docs/coin-packs.md).
+  "shop.coins.title": "Coin packs",
+  "shop.coins.landed": "{coins} coins just landed. Cha-ching!",
+  "shop.coins.guest": "Save your account first, so your coins never get lost.",
+  "shop.coins.pending":
+    "Waiting for approval. Your coins land here once it's approved.",
+  "shop.coins.kept":
+    "Your purchase is safe. We'll try again the next time you open the game.",
+  "shop.coins.other": "These coins went to the game account that bought them.",
+  "shop.coins.refunded":
+    "The store refunded this purchase, so it brings no coins.",
 };
