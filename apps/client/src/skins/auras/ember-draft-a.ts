@@ -195,26 +195,24 @@ function body(g: G, s: AuraStage, { from, to }: (typeof RUNS)[number]) {
 
 /** The way round its middle a tuft of paper flame ends its tail. */
 const TUFT: Corner[][] = [
+  // Each leaf starts as a point on the tail, so the tuft has no cut end.
   [
-    [2, -2.6],
-    [-6, -6.5],
+    [7, 0],
+    [-5, -7],
     [-15, -11],
     [-9.5, -2.4],
-    [2, 2],
   ],
   [
-    [2, -2],
+    [8, 0.4],
     [-9, -3.4],
     [-18.5, -2.5],
     [-9, 1.8],
-    [2, 2.6],
   ],
   [
-    [2, -1],
+    [7, 1],
     [-6, 1],
     [-13, 5],
     [-4, 4.6],
-    [2, 3],
   ],
 ];
 

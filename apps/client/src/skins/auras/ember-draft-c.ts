@@ -71,7 +71,9 @@ function streamer(s: AuraStage, turn: number) {
       for (let n = 0; n < SEGS; n++) {
         const [k0, k1] = [n / SEGS, (n + 1) / SEGS],
           [p, q] = [at(k0), at(k1)],
-          g = layerAt(s, mix(from, to, (k0 + k1) / 2)),
+          // Its ends go behind the sprites that hold them.
+          k = (k0 + k1) / 2,
+          g = layerAt(s, k < 0.35 ? a : k > 0.65 ? next : mix(from, to, k)),
           // Square to the way it goes.
           out = (b: number) => {
             const [x, y] = [Math.cos(b) * s.flat, Math.sin(b)],
