@@ -11,7 +11,9 @@ import {
   rewardBoss,
   type RaidSlot,
 } from "../../../../packages/shared/src/raid";
+import { liftedViewBox, stageLift } from "../fighter-art";
 import { lowGraphics } from "../graphics-quality";
+import { STAGE_FLOOR_Y } from "../ground";
 import type { ShopPreviewHandle } from "../shop-preview";
 import { itemPicture } from "../shop-ui";
 import { askConfirm, openHubPanel, type HubPanel } from "../ui/hub-panel";
@@ -474,9 +476,15 @@ export function openFittingRoom(
       ),
       scene.top,
     );
+    host.querySelector(":scope > .stage-light")?.setAttribute("viewBox", box);
+    // The still fighter is raised onto the light's floor, as the rig is.
+    const lift = stageLift(
+      host.dataset.previewChampion as CharacterId,
+      STAGE_FLOOR_Y,
+    );
     host
-      .querySelectorAll(":scope > .stage-light, .shop-preview-fallback > svg")
-      .forEach((svg) => svg.setAttribute("viewBox", box));
+      .querySelectorAll(".shop-preview-fallback > svg")
+      .forEach((svg) => svg.setAttribute("viewBox", liftedViewBox(box, lift)));
   }
   const stageSize = new ResizeObserver(() => frameStage());
   // The Pets tab's pet fidgets now and then (pet-stage-motion.ts).

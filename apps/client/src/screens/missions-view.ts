@@ -19,11 +19,13 @@ import {
   giftOn,
   type DailyGiftState,
 } from "../../../../packages/shared/src/daily-gifts";
+import type { PartyProgress } from "../../../../packages/shared/src/party-wins";
 import { CHARACTERS } from "@arena/shared";
 import { giftLabel, tomorrowGift } from "../daily-gift";
 import { missionFeatExamples, missionHelp } from "../mission-help";
 import { locale, t, translated } from "../i18n";
 import { menuIcon } from "../menu-icons";
+import { partyCard } from "../party/party-card";
 import { picksCountdown } from "../shop-ui";
 import { retryButton } from "../ui/retry-button";
 import {
@@ -77,10 +79,14 @@ export interface MissionsData {
   loading?: boolean;
   /** Where this account is in the daily gift's calendar (once loaded). */
   gift?: DailyGiftState | null;
+  /** Wins beside friends (once loaded; none on a server without them). */
+  party?: PartyProgress | null;
 }
 export interface MissionsView {
   /** The mission whose "how to complete" is open (its slot), if any. */
   help: number | null;
+  /** What wins with friends give is open (party-card.ts). */
+  party: boolean;
   /** A change on its way (its slot): every change button waits. */
   busy: number | null;
   /** The last change's answer ("Fresh mission ready!" or the server's reason). */
@@ -88,6 +94,7 @@ export interface MissionsView {
 }
 export const missionsView = (): MissionsView => ({
   help: null,
+  party: false,
   busy: null,
   status: "",
 });
@@ -237,6 +244,7 @@ export function missionsMarkup(view: MissionsView, d: MissionsData) {
           d.problem ? retryButton("data-missions-retry") : "",
         );
   const gift = d.gift ? giftCard(d.gift) : "";
+  const party = d.party ? partyCard(d.party, view.party) : "";
   const title = t("progress.missions.title");
-  return `<section class="ui-panel ui-sheet missions-sheet" role="dialog" aria-label="${title}">${panelHead(title, t("progress.missions.kicker", { time: picksCountdown() }))}<div class="ui-panel-body missions-body" data-missions-region="body">${gift}${body}</div></section>`;
+  return `<section class="ui-panel ui-sheet missions-sheet" role="dialog" aria-label="${title}">${panelHead(title, t("progress.missions.kicker", { time: picksCountdown() }))}<div class="ui-panel-body missions-body" data-missions-region="body">${gift}${party}${body}</div></section>`;
 }

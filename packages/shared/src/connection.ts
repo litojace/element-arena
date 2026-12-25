@@ -319,8 +319,10 @@ export const battlePerfSchema = z
     /**
      * The longest frames over 50 ms (client perf/longest-frames.ts): the
      * second of live play they ended at, their length, our own step in
-     * them, and where the browser tells, how long the main thread was busy
-     * and how much of that was script and style, layout and paint (ms).
+     * them, and where the browser tells, how much of each its long
+     * animation frames covered (waiting included), how long the main
+     * thread was held in them, and how much was script and style, layout
+     * and paint (ms).
      */
     longFrames: z
       .array(
@@ -332,6 +334,7 @@ export const battlePerfSchema = z
             near: z.enum(["skill", "hit", "neither"]).optional(),
             work: z.number().min(0).max(10_000).optional(),
             main: z.number().min(0).max(10_000).optional(),
+            blocked: z.number().min(0).max(10_000).optional(),
             script: z.number().min(0).max(10_000).optional(),
             render: z.number().min(0).max(10_000).optional(),
             /** What started the longest script. */

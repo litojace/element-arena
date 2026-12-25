@@ -166,9 +166,9 @@ export async function loadFounder(deps: FounderDeps) {
 }
 
 /**
- * What the server did with one receipt. "granted": counted now, for the
- * first time; "duplicate": counted before (a restore, a resend). Either
- * way the store transaction is finished, as it is once "refused" for good.
+ * What the server said of one receipt. "granted": new to this account's
+ * app, even if the store told the server first; "duplicate": the app was
+ * told before (a restore, a resend). Either way the store transaction is finished, as it is once "refused" for good.
  */
 export type Delivery =
   "granted" | "duplicate" | "pending" | "refused" | "retry";
