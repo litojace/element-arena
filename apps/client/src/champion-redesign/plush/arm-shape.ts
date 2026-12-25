@@ -164,7 +164,7 @@ function grown(spine: Spine, end: ArmEnd): ArmShape {
 
 /** How far along the arm each of its lines has its full weight. */
 export type LineStarts = readonly [front: number, back: number];
-const STARTS: LineStarts = [0.36, 0.3];
+export const LINE_STARTS: LineStarts = [0.36, 0.3];
 /** Steps an arm across the body is drawn in, and how long a line swells. */
 const STEPS = 24,
   SWELLS = 9;
@@ -251,7 +251,7 @@ const mirroredSpine = (spine: Spine): Spine =>
 export function armShape(
   spine: Spine,
   across: "across" | "behind" | null,
-  starts = STARTS,
+  starts = LINE_STARTS,
   end: ArmEnd = "paw",
 ): ArmShape {
   if (across === "across") return open(spine, starts, end);

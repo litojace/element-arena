@@ -171,6 +171,17 @@ it("Sunbara's paw is never raised out of sight under its chin in profile", () =>
       ).toBeLessThan(0.45);
 });
 
+it("Pyranda's paw stays in sight in a side-on cheer, and strikes as far as ever", () => {
+  const swing = POLISHED.pyranda!.limbSwing!;
+  for (const turn of [-2, -1, 1, 2]) {
+    const pose = { up: 1, lateral: true } as const;
+    expect(Math.abs(swing(turn, { ...pose, casting: false }))).toBeLessThan(
+      0.45,
+    );
+    expect(swing(turn, { ...pose, casting: true })).toBeLessThan(-0.6);
+  }
+});
+
 describe("Tidefin's gills", () => {
   const gills = (dir: "down" | "up" | "left") => {
     useRedesign("tidefin", tidefinPolished);

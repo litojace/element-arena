@@ -1,6 +1,7 @@
 import type { CharacterId } from "@arena/shared";
 import type { Palette } from "../creature-palette";
 import { redesignOf, type Sleeve } from "../champion-redesign/registry";
+import { armholeOf } from "./armholes";
 import { mixHex } from "../champion-markings";
 import { outfitCloth, type ModernTheme } from "./modern-fashion";
 import { luminance } from "./eye-depth";
@@ -20,22 +21,8 @@ const WIDE: ReadonlySet<ModernTheme> = new Set<ModernTheme>([
   "hua",
 ]);
 
-/**
- * An áo dài is cut in one from the neck to the wrist (raglan): nothing shows
- * at its shoulder. Every other sleeve is sewn on at the armhole.
- */
-const RAGLAN: ReadonlySet<ModernTheme> = new Set<ModernTheme>([
-  "viet",
-  "vietlegend",
-]);
-
-/** What differs from the cloth of the front, by collection and champion; null: a vest. */
-const OWN: Partial<
-  Record<`${ModernTheme}:${CharacterId}`, Partial<Sleeve> | null>
-> = {
-  // A wrestler's bare arms, a basketball jersey.
-  "mex:coilemur": null,
-  "campus:terradon": null,
+/** What differs from the cloth of the front, by collection and champion. */
+const OWN: Partial<Record<`${ModernTheme}:${CharacterId}`, Partial<Sleeve>>> = {
   // A charcoal suit on a brown dragon: ember seams part its arm from both.
   "hero:cindrake": { trim: null, piping: "#ff8a3a" },
 };
@@ -85,17 +72,17 @@ export function sleeveOf(
   const worn = art?.accessories?.find((a) => a.startsWith("modern-"));
   if (!worn) return rareSleeve(id, art, palette);
   const theme = worn.slice("modern-".length) as ModernTheme;
-  const own = OWN[`${theme}:${id}`];
-  if (own === null) return null;
+  const armhole = armholeOf(theme, id);
+  if (armhole === "bare") return null;
   const front = outfitCloth(theme, id, palette);
   if (!front) return null;
   return {
     front: front.cloth,
-    seam: !RAGLAN.has(theme),
+    seam: armhole === "sewn",
     cloth: apart(front.cloth),
     ink: palette.dark,
     trim: front.trim ?? mixHex(front.cloth, "#ffffff", 0.3),
     cut: WIDE.has(theme) ? "wide" : "fitted",
-    ...own,
+    ...OWN[`${theme}:${id}`],
   };
 }

@@ -348,6 +348,7 @@ export const sunbaraRedesign: Redesign = {
     accent: "#ffb52e",
   },
   garmentCut: SUNBARA_CUT,
+  armsUnder: "behind",
   longCut: SUNBARA_ROBE,
   girth: SUNBARA_GIRTH,
   groundDrop: 4.9,

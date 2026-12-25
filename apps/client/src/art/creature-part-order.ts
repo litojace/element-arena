@@ -40,7 +40,7 @@ const ARMS_UNDER: CreaturePart[] = creatureParts.flatMap((part) =>
  */
 export function frontPartOrder(id: CharacterId): CreaturePart[] {
   const design = redesignOf(id);
-  if (design?.armsUnder) return ARMS_UNDER;
+  if (design?.armsUnder === true) return ARMS_UNDER;
   if (id !== "mystowl" || !design) return creatureParts;
   return [
     "tail",

@@ -1,3 +1,4 @@
+import { garmentLine, seamed } from "./garment-line";
 import { headSpan } from "./head-fit";
 import { turnedRound } from "./one-side";
 import type { CharacterId } from "@arena/shared";
@@ -158,11 +159,14 @@ export function rareFashion(
     );
   // The torso garment, clipped to the champion's own cut.
   const clipId = `rare-${collection}-${id}-${dir}`;
+  const { line: open, seam } = garmentLine(id, dir, cut, robe ? "sewn" : "bare");
+  const onCut = (svg: string) => svg.replace("<path", `<path transform="translate(${bx} 0)"`);
   const torso = (svg: string) =>
     put(
       "body",
       `<defs><clipPath id="${clipId}"><path d="${cut}" transform="translate(${bx} 0)"/></clipPath></defs><g clip-path="url(#${clipId})">${svg}</g>` +
-        path(cut, "none", ink, 1.2).replace("<path", `<path transform="translate(${bx} 0)"`),
+        onCut(seamed(seam)) +
+        onCut(path(open, "none", ink, 1.2)),
     );
 
   switch (collection) {

@@ -40,7 +40,7 @@ import {
 import { EAR_ROOT } from "./base";
 import { jointsOf } from "./joints";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
-import { PAWS } from "./limb-motion";
+import { LOW_PAWS } from "./limb-motion";
 import { IN_PAWS, raisedArms } from "./raised-arm";
 import { restingSleeves } from "./sleeve";
 
@@ -410,9 +410,10 @@ const pyrandaIn = (b: Build): Redesign => ({
     glow: "#ffd257",
     accent: "#fff8ec",
   },
-  ...PAWS,
+  ...LOW_PAWS,
   raisedArms: ["down", "left", "up"],
   garmentCut: PLUSH_CUT,
+  armsUnder: "behind",
   longCut: PLUSH_ROBE,
   armSeat: IN_PAWS,
   pivots: jointsOf({ tail: [106, 158], side: { tail: [112, 158] } }),
@@ -492,9 +493,9 @@ const pyrandaIn = (b: Build): Redesign => ({
         layers,
         raisedArms(k, dir, {
           fur: sock,
+          root: fur.coat,
           pad: t.belly,
           sleeve: ctx.sleeve,
-          lined: true,
           shoulder: { front: [116, 126], side: [105, 126] },
         }),
       );

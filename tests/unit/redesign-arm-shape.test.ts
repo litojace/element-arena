@@ -59,11 +59,13 @@ describe("the shape of a resting arm", () => {
   );
 
   it.each(["astrabun"] as const)(
-    "%s: the arm that holds reaches forward in profile, its paw in front",
+    "%s: the arm that holds hangs like the other in profile, its paw under its elbow",
     (id) => {
       const pose: ArmRest = ARM_POSES[id];
-      const [x] = pose.holdSide!.spine.at(-1)!;
-      expect(x).toBeLessThan(pose.holdSide!.spine[0][0] - 20);
+      const [[rootX, rootY], ...rest] = pose.holdSide!.spine,
+        [x, y] = rest.at(-1)!;
+      expect(Math.abs(x - rootX)).toBeLessThan(14);
+      expect(y - rootY).toBeGreaterThan(28);
       expect(foldedBack(pose.holdSide!.spine)).toBeLessThan(0.3);
     },
   );

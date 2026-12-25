@@ -77,7 +77,8 @@ describe("Tidefin's weapon on its back", () => {
 
   it("shows its hilt on one side and its tip on the other from the front", () => {
     const { grip, tip } = wornWeapon("tidefin", "down")!;
-    expect(grip[0]).toBeGreaterThan(135);
+    // The torso is 128 wide at its armpit: the hilt stands clear of it.
+    expect(grip[0]).toBeGreaterThan(130);
     expect(tip[0]).toBeLessThan(65);
   });
 

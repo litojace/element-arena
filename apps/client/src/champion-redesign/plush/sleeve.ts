@@ -12,7 +12,7 @@ import {
   type SpinePoint,
 } from "../kit";
 import type { Layers, RedesignView, Sleeve } from "../registry";
-import { armShape, type LineStarts } from "./arm-shape";
+import { armShape, LINE_STARTS, type LineStarts } from "./arm-shape";
 import type { Spine } from "./materials";
 import type { Kit } from "./soft";
 
@@ -307,13 +307,19 @@ export function spineSleeve(
   {
     across = null,
     cuff = SPINE_WRIST / (arm.length - 1),
-    starts,
+    starts: [front, back] = LINE_STARTS,
   }: SleevedArm = {},
 ) {
   const spots = eased(arm, cuff, SPINE_EASE[sleeve.cut]),
     [hem] = alongSpine(spots, 1, [1, 1]),
     [rootX, rootY] = arm[0];
-  const { fill, edge, ends, armhole } = armShape(spots, across, starts, "hem");
+  // Its lines start where the bare arm's do: it is the shorter by its cuff.
+  const { fill, edge, ends, armhole } = armShape(
+    spots,
+    across,
+    [front / cuff, back / cuff],
+    "hem",
+  );
   return sewn(
     k,
     sleeve,

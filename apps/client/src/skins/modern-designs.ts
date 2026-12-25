@@ -36,6 +36,8 @@ export interface Kit {
   rect: (x: number, y: number, w: number, h: number, r: number, fill: string, stroke?: string, sw?: number) => string;
   lume: (kind: "pulse" | "blink" | "chase" | "twinkle", svg: string, i?: number, color?: string) => string;
   garment: (svg: string) => string;
+  /** A cut in one cloth and its ink, open at the armholes a sleeve comes out of. */
+  cutOf: (cut: string, cloth: string) => string;
   star: (x: number, y: number, r: number, n: number, inner?: number) => string;
   /** An Epic collection's costume: tailored cloth (see `tailorFront`). */
   epic?: boolean;
@@ -176,7 +178,7 @@ export function tailorBack(k: Kit, svg: string) {
 const backShape = (k: Kit, color: string, extra = "", hem = 2) =>
   k.epic
       ? // Tailored: sloped shoulders, a hem that curves and a collar.
-        k.path(epicBackCut(k, hem), color) +
+        k.cutOf(epicBackCut(k, hem), color) +
           `<path d="M${k.C - k.W * 0.5} ${k.T - 2}Q${k.C} ${k.T - 6} ${k.C + k.W * 0.5} ${k.T - 2}L${k.C + k.W * 0.42} ${k.T + 3}Q${k.C} ${k.T + 0.5} ${k.C - k.W * 0.42} ${k.T + 3}Z" fill="${color}" stroke="${k.ink}" stroke-width=".9" stroke-linejoin="round"/>` +
           `<path d="M${k.C - k.W * 0.5} ${k.T - 2}Q${k.C} ${k.T - 6} ${k.C + k.W * 0.5} ${k.T - 2}L${k.C + k.W * 0.42} ${k.T + 3}Q${k.C} ${k.T + 0.5} ${k.C - k.W * 0.42} ${k.T + 3}Z" fill="#000000" fill-opacity="${opacity(shadeOf(k, color).collar)}" stroke="none"/>` +
           sewnOnEpicBack(k, hem, extra)

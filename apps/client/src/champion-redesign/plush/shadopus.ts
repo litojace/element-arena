@@ -318,6 +318,7 @@ export const shadopusPolished: Redesign = {
   ...FLIPPERS,
   lowBrow: 3.2,
   garmentCut: PLUSH_CUT,
+  armsUnder: "behind",
   longCut: PLUSH_ROBE,
   pivots: jointsOf({
     arm: [115, 125],

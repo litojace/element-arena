@@ -133,7 +133,7 @@ export function meetRestingPaw(
 ): number {
   const seat = armSeat?.down,
     shoulder = pivots?.down?.armR;
-  if (!armsUnder || !seat || !shoulder) return 0;
+  if (armsUnder !== true || !seat || !shoulder) return 0;
   const [rest, raised] = [seat.rest, seat.raised].map((at) => {
     const [x, y] = unframed(at);
     return [x - shoulder[0], y - shoulder[1]] as const;
