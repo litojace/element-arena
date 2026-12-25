@@ -464,6 +464,30 @@ fails where one covers it.
 `tests/unit/story-comic-moves.test.ts` holds the figures' side,
 `tests/visual/story-comic-timed.spec.ts` the pictures'.
 
+## What must stay readable
+
+**The narrator's caption** (owner, 25 Dec: "lời dẫn luôn là chữ trắng viền
+đen, canh giữa phía trên khung") is cream with an even ink edge, in the
+middle of the panel's top, on every page of every chapter; only a photo's
+words are in ink, on its white margin. The caption never moves: the panel
+arranges itself round it. Leave it a clear band at the top, as high as its
+lines in the language that takes most, plus a quarter of a line under them.
+Sky, a wall or a roof may be behind the words; a face, ears, a hat, a bubble,
+a name, a lettered sound, the moon, an idol or a telescope may not, neither
+settled nor while the camera moves in. To make room, move the camera (a few
+percent lower, or past the thing), a prop or a bubble, and keep every rule
+about figures. Bubbles and name tags stay out by themselves
+(`bubbles/panel-map.ts`). `tests/visual/story-captions.spec.ts` checks every
+caption in all six languages on two phones and a desktop; something painted
+into a backdrop that must stay clear of words goes in
+`tests/visual/painted-landmarks.ts`.
+
+**What the words are about stays in sight.** A small thing a page speaks of
+(the lantern somebody hung up, the cushion on the eighth chair) is marked
+`keepClear`, on its `ScenePiece` or its `PictureProp`: the bubbles then keep
+off it as off a face, in every language, and `story-comics-every.spec.ts`
+fails where one covers it.
+
 ## Shadows
 
 Every figure has one, drawn for you (`figure-shade.ts`): a dark contact

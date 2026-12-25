@@ -67,15 +67,15 @@ const lines: Lines<typeof shop> = {
   "shop.collection.nova-vanguard.skinText":
     "Traje y equipo de héroe original, un efecto propio, y su propio aterrizaje y victoria de héroe",
   "shop.collection.sky-pirates.skinText":
-    "Tricornio y casaca de capitán pirata del cielo, un efecto propio, una entrada soltando el ancla y una victoria con tesoro",
+    "Tricornio y casaca de capitán pirata del cielo, un efecto propio, una entrada soltando el ancla y una victoria con un barco del cielo",
   "shop.collection.hon-viet.skinText":
-    "Una figura de la herencia vietnamita con traje completo y objetos de su historia, bordados que brillan, una entrada con tambor y una victoria con farolillos",
+    "Una figura de la herencia vietnamita con traje completo y objetos de su historia, bordados que brillan, una entrada con tambor y una victoria con títeres de agua",
   "shop.collection.hero-squad.skinText":
     "Un traje de héroe original que luce sus poderes, un emblema que brilla en el pecho y equipo iluminado",
   "shop.collection.neon-campus.skinText":
     "Un club escolar propio, con su equipo y algo que se ilumina",
   "shop.collection.stars-stripes.skinText":
-    "Una figura de EE. UU. con traje completo y piezas que brillan, una entrada en el Paseo de la Fama y una victoria con fuegos artificiales",
+    "Una figura de EE. UU. con traje completo y piezas que brillan, una entrada en el Paseo de la Fama y una victoria con estrellas de fuego",
   "shop.collection.starlight-idol.skinText":
     "Un show propio con lentejuelas y pedrería, luces de escenario que brillan en el traje y una estela de estrellas",
   "shop.collection.rainy-day.skinText":
@@ -83,11 +83,11 @@ const lines: Lines<typeof shop> = {
   "shop.collection.grand-prix.skinText":
     "Un traje de carreras con los colores de su equipo, un número que se ilumina, su propio casco y una estela de humo de llantas",
   "shop.collection.sun-dynasty.skinText":
-    "Una figura de la corte del desierto en oro y lapislázuli con piezas que brillan, una entrada de mosaico solar y una victoria de amanecer alado",
+    "Una figura de la corte del desierto en oro y lapislázuli con piezas que brillan, una entrada de mosaico solar y una victoria de sol alado",
   "shop.collection.wa-no-kokoro.skinText":
     "Una figura de la tradición japonesa con traje completo y los objetos de su historia, farolillos y bordados que brillan, aterrizaje en un anillo de farolillos y victoria con hanabi",
   "shop.collection.arirang.skinText":
-    "Una figura de la tradición coreana en hanbok con los objetos de su historia, un norigae o farolillo que brilla, aterrizaje sobre un bojagi y victoria con cintas de sangmo",
+    "Una figura de la tradición coreana en hanbok con los objetos de su historia, un norigae o farolillo que brilla, aterrizaje sobre un bojagi y victoria con un nudo de seda",
   "shop.collection.hua-yun.skinText":
     "Una figura de la tradición china con traje completo y los objetos de su historia, un nudo chino o farolillo que brilla, aterrizaje de papel recortado y victoria con dragón de seda",
   "shop.collection.alma-mexicana.skinText":

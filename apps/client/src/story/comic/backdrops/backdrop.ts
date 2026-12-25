@@ -75,7 +75,7 @@ export interface SceneBox {
  * too, so a figure is lit as its scene is (story-scenery.css). "moon": the
  * scene is painted at night already, so only its cast is dimmed. "lanterns":
  * so is this one, with lamps in it at the left, which light its cast from
- * that side (cast-light.ts). In all but "late" a caption is cream, not ink.
+ * that side (cast-light.ts).
  */
 export type SceneLight =
   "late" | "dusk" | "dim" | "night" | "moon" | "lanterns";
@@ -183,6 +183,7 @@ export interface Backdrop {
     comes?: { at: number; over: number };
     glow?: number;
   };
-  /** Its sky is too dark for an ink caption: cream, as at night. */
+  /** Changes nothing: every caption is cream. It goes once the chapters that
+   *  still set it are in. */
   darkSky?: boolean;
 }

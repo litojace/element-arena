@@ -825,6 +825,13 @@ function linesSaid(raid: { message: string }) {
  * while it waits: the test picks the chapter, the allies' hits never carry
  * the fight into the next one or the phase first, and the fight goes on.
  * `hold` keeps whatever else the case means, each step.
+ *
+ * The meteor is kept as the next card of Cragmuff's deck, so the wait is
+ * not the shuffle's: the raid deals each chapter's six attacks in a new
+ * order, with reactions between the cards, and one fight in about 150 came
+ * to its next meteor only after 90 s (24 Dec: 600 fights, 4 of them at 90
+ * to 100 s, none without it). The raid still casts it its own way: its
+ * target, the story's cue and its line.
  */
 function newMeteor(a: RaidArena, share: number, hold = () => {}) {
   const boss = a.boss()!;
@@ -832,6 +839,8 @@ function newMeteor(a: RaidArena, share: number, hold = () => {}) {
   const known = new Set(a.raid.warnings.map((w) => w.id));
   const fresh = () =>
     a.raid.warnings.find((w) => w.kind === "share" && !known.has(w.id));
+  /** The raid's deck as it is now (it deals a new one when one runs out). */
+  const deck = () => (a as unknown as { deck: string[] }).deck;
   boss.hp = a.raid.maxHp * share;
   return {
     fresh,
@@ -839,6 +848,7 @@ function newMeteor(a: RaidArena, share: number, hold = () => {}) {
       me(a).hp = full;
       boss.hp = a.raid.maxHp * share;
       hold();
+      if (deck()[0] !== "share") deck().unshift("share");
       return !!fresh();
     },
   };

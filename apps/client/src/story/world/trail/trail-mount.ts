@@ -20,7 +20,7 @@ import {
   TRAIL_SHOWN,
 } from "./trail-layout";
 import { trailPan, type TrailPan } from "./trail-pan";
-import { loadTrailPictures } from "./trail-pictures";
+import { trailPicturesReady } from "./trail-pictures";
 import { readSeen, trailNews, trailNow, writeSeen } from "./trail-seen";
 import { hasTurned } from "./trail-turns";
 import { coverWithBefore } from "./trail-turning";
@@ -70,10 +70,11 @@ export function mountTrail(
   // Won since the last look: the place turns while the player watches.
   const turning = !!news && turned && !hasTurned(o.chapter, seen!.stars);
   const before = turning ? coverWithBefore(root, o.chapter) : null;
-  const pictures = Promise.all([
-    loadTrailPictures(o.chapter, turned),
-    turning && loadTrailPictures(o.chapter, false),
-  ]);
+  const pictures = trailPicturesReady(
+    root,
+    o.chapter,
+    turning ? [true, false] : [turned],
+  );
   let settle!: () => void;
   const settled = new Promise<void>((r) => (settle = r)).then(() => {
     root.dataset.settled = "";

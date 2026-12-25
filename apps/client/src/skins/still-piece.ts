@@ -27,6 +27,16 @@ export interface StillView {
   flat?: number;
   /** Low graphics: the object itself, without its extras. */
   plain?: boolean;
+  /** Who wears it, for a piece that hangs round its head (a Nova's motif). */
+  wearer?: StillWearer;
+}
+/** A fighter in rig units from the piece's origin, its feet line. */
+export interface StillWearer {
+  /** Its ground to its head top, standing. */
+  standing: number;
+  headX: number;
+  /** The way it faces. */
+  angle: number;
 }
 export interface StillPiece {
   /**
@@ -36,6 +46,8 @@ export interface StillPiece {
   draw(under: G, front: G, view: StillView): void;
   /** How high it raises the fighter's feet, in rig units (Rockslide's pile). */
   lift: number;
+  /** It stands behind the fighter's own halo too, never over it. */
+  behindHalo?: true;
 }
 
 /** The moment held of a piece that names none (s): a burst opened but not
@@ -72,29 +84,30 @@ export function stillPieceAlpha(slot: PieceSlot, t: number) {
 }
 
 /** Graphics that draw nothing: the steps before the moment held. */
-const NONE = new Proxy({}, { get: () => () => NONE }) as unknown as G;
+export const NONE = new Proxy({}, { get: () => () => NONE }) as unknown as G;
 
 const pieces = new Map<string, StillPiece>();
 
 /** The still version of a piece; the same one each time it is asked for. */
-export function stillPiece(slot: PieceSlot, id: string): StillPiece {
-  const key = `${slot}:${id}`;
+export const stillPiece = (slot: PieceSlot, id: string): StillPiece =>
+  kept(`${slot}:${id}`, () =>
+    slot === "entrance" ? stillEntrance(id) : stillVictory(id),
+  );
+/** The piece made for `key`, made once. */
+export function kept(key: string, make: () => StillPiece) {
   let piece = pieces.get(key);
-  if (!piece) {
-    piece = slot === "entrance" ? stillEntrance(id) : stillVictory(id);
-    pieces.set(key, piece);
-  }
+  if (!piece) pieces.set(key, (piece = make()));
   return piece;
 }
 
-type Shed = (FxParticle & { age: number })[];
-function drawShed(shed: Shed, under: G, front: G) {
+export type Shed = (FxParticle & { age: number })[];
+export function drawShed(shed: Shed, under: G, front: G) {
   for (const p of shed)
     if (p.age < p.life)
       drawAnyParticle(p.behind ? under : front, p, 1 - p.age / p.life);
 }
 /** Runs what `emitAt` sheds up to `end`, in steps. */
-function shedUntil(
+export function shedUntil(
   end: number,
   emitAt: (t: number, emit: (p: FxParticle) => void) => void,
 ): Shed {

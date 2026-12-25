@@ -240,6 +240,14 @@ const inBand = (page: Page): Promise<InBand[]> =>
     },
   );
 
+/** Whether the panel is a photograph somebody took, in its paper frame. */
+export const onPhoto = (page: Page): Promise<boolean> =>
+  page.evaluate(
+    (selector) =>
+      document.querySelector(selector)!.classList.contains("is-photo"),
+    PANEL,
+  );
+
 /** The deepest each thing comes into the band while the panel plays. */
 export async function bandOf(page: Page): Promise<InBand[]> {
   const most = new Map<string, number>();

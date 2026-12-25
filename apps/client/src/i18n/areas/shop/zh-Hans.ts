@@ -65,15 +65,15 @@ const lines: Lines<typeof shop> = {
   "shop.collection.nova-vanguard.skinText":
     "原创英雄战衣和装备、专属特效，以及专属英雄落地和胜利特效",
   "shop.collection.sky-pirates.skinText":
-    "天空海盗船长的三角帽和外套、专属特效、抛锚登场和宝藏胜利",
+    "天空海盗船长的三角帽和外套、专属特效、船锚登场和天空船庆祝",
   "shop.collection.hon-viet.skinText":
-    "身着全套服饰的越南传统形象，带着故事道具、发光刺绣、铜鼓登场和灯笼胜利",
+    "身着全套服饰的越南传统形象，带着故事道具、发光刺绣、铜鼓登场和水上木偶庆祝",
   "shop.collection.hero-squad.skinText":
     "原创英雄战衣，展现专属能力，胸前徽章发光，装备闪闪亮",
   "shop.collection.neon-campus.skinText":
     "专属学校社团，配齐社团装备，还有会发光的小亮点",
   "shop.collection.stars-stripes.skinText":
-    "身着全套服饰的美国风形象，配件发光，星光大道登场和烟花胜利",
+    "身着全套服饰的美国风形象，配件发光，星光大道登场和星星烟花庆祝",
   "shop.collection.starlight-idol.skinText":
     "专属舞台表演，亮片水钻加身，舞台灯光照亮服装，还拖着星光轨迹",
   "shop.collection.rainy-day.skinText":
@@ -81,11 +81,11 @@ const lines: Lines<typeof shop> = {
   "shop.collection.grand-prix.skinText":
     "车队配色赛车服、会亮的号码牌、专属头盔和一道轮胎烟雾",
   "shop.collection.sun-dynasty.skinText":
-    "沙漠宫廷人物，金饰与青金石加身，配件发光，太阳马赛克登场和展翼日出胜利",
+    "沙漠宫廷人物，金饰与青金石加身，配件发光，太阳马赛克登场和展翼太阳庆祝",
   "shop.collection.wa-no-kokoro.skinText":
     "身穿全套服饰的日本传统人物，带着自己故事里的道具，灯笼和刺绣闪闪发光，在灯笼环中登场，用花火庆祝胜利",
   "shop.collection.arirang.skinText":
-    "身穿韩服的韩国传统人物，带着自己故事里的道具，发光的韩服佩饰或灯笼，在褓子拼布上登场，用象帽舞彩带庆祝胜利",
+    "身穿韩服的韩国传统人物，带着自己故事里的道具，发光的韩服佩饰或灯笼，在褓子拼布上登场，用丝绳结庆祝胜利",
   "shop.collection.hua-yun.skinText":
     "身穿全套服饰的中华传统人物，带着自己故事里的道具，发光的中国结或灯笼，剪纸登场，丝绸彩龙庆祝胜利",
   "shop.collection.alma-mexicana.skinText":

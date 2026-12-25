@@ -1,8 +1,8 @@
 /**
  * What a panel shows, on a grid of small squares: where each figure's face
  * and body are, the lettered sounds, the caption, the props and what the page
- * speaks of, and how bad it is to cover each. Read from the panel as it stands once its camera has
- * come to rest (at-rest.ts).
+ * speaks of, and how bad it is to cover each. Read from the panel as it stands
+ * once its camera has come to rest (at-rest.ts).
  */
 import type { FaceSpot } from "../cast/guest";
 import { SOLID_ALPHA } from "../figure-box";

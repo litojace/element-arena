@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { LOCALES } from "../../apps/client/src/i18n/all";
 import type { Comic } from "../../apps/client/src/story/comic/comic-types";
-import { bandOf, captionStyled } from "./caption-band";
+import { bandOf, captionStyled, onPhoto } from "./caption-band";
 import { comicsByChapter, openComic, openOver } from "./comic-reading";
 import { ISLAND } from "./ui-measure";
 
@@ -51,8 +51,9 @@ async function readCaptions(page: Page, comic: Comic) {
     if (panel.caption) {
       seen.push(panel.caption);
       const where = `${comic.id} ${here}`;
-      // A photo's words are on its white margin, in ink, as on any print.
-      if (!panel.photo) {
+      // The one exception (owner, 25 Dec: "giữ lề ảnh"): a photo's words are
+      // on its white margin, in ink, as on any print.
+      if (!(await onPhoto(page))) {
         if (!(await captionStyled(page)))
           problems.push(`${where}: not cream with an ink edge`);
         for (const thing of await bandOf(page))

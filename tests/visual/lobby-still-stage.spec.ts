@@ -1,12 +1,19 @@
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
+import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
+import { stillSkinPiece } from "../../apps/client/src/skins/still-skin-piece";
 import { wornEffects } from "../../scripts/effect-spread/measure";
 import { openLobby } from "./helpers";
+import { shopServer } from "./shop-server";
 
 const ROOT = resolve(fileURLToPath(new URL("../..", import.meta.url)));
 const ME = "11111111-1111-4111-8111-111111111111";
 const WIDE = "borealis-entrance";
+/** Voltkit in every Legendary collection. */
+const LEGENDARIES = CHAMPION_SKINS.filter(
+  ({ id, rarity }) => rarity === "legendary" && id.startsWith("voltkit-"),
+).map(({ id }) => id);
 
 /**
  * What a player owns never disappears (owner, 22 Dec 2026): on the Lobby's
@@ -39,16 +46,68 @@ async function stillLobby(page: Page, how: "low" | "reduced") {
   await watch(page);
   return errors;
 }
-/** Notes every scene on the stage and the menu, frame by frame. */
+/** How something comes and goes: the ramps it is seen through, in ms. */
+interface Fades {
+  /** Each scene seen, once: the strength its fade starts and ends at, and
+   *  how long it takes to come whole and to go. All 1 and 0 with no fade. */
+  scenes: {
+    piece: string;
+    from: number;
+    to: number;
+    in: number;
+    out: number;
+  }[];
+  /** The shortest fade the menu had on any frame; 0 if it had none. */
+  menu: number;
+}
+/**
+ * Notes every scene on the stage and the menu, frame by frame, and the fades
+ * they are seen through. The fades are read from the page, not from the
+ * strengths seen: they run on the browser's compositor, so the player sees
+ * them whole while this thread, held up by the game's start-up work, can see
+ * none of their frames (the issue #1682, 24 Dec 2026: on a slow runner the
+ * first strength seen was 1).
+ */
 const watch = (page: Page) =>
   page.evaluate(() => {
     const opacity = (e: Element) => Number(getComputedStyle(e).opacity);
     const seen: { shown: [string, number][]; menu: number; invite: number }[] =
       [];
+    const fades: Fades = { scenes: [], menu: Infinity };
+    const noted = new WeakSet<Element>();
     (window as any).__seen = seen;
+    (window as any).__fades = fades;
+    const fadeOf = (e: HTMLElement): Fades["scenes"][number] => {
+      const effect = e.getAnimations()[0]?.effect,
+        frames = effect instanceof KeyframeEffect ? effect.getKeyframes() : [],
+        ms = Number(effect?.getComputedTiming().duration ?? 0),
+        whole = frames
+          .filter((f) => Number(f.opacity) === 1)
+          .map((f) => f.computedOffset);
+      const strength = (f?: ComputedKeyframe) => Number(f?.opacity ?? 1);
+      return {
+        piece: e.dataset.piece!,
+        from: strength(frames[0]),
+        to: strength(frames.at(-1)),
+        in: whole.length ? Math.round(Math.min(...whole) * ms) : 0,
+        out: whole.length ? Math.round((1 - Math.max(...whole)) * ms) : 0,
+      };
+    };
     const look = () => {
       const scenes = Array.from(
         document.querySelectorAll<HTMLElement>(".lobby-still-scene.is-behind"),
+      );
+      for (const e of scenes)
+        if (opacity(e) > 0 && !noted.has(e)) {
+          noted.add(e);
+          fades.scenes.push(fadeOf(e));
+        }
+      const rail = getComputedStyle(document.querySelector(".lobby-rail")!);
+      fades.menu = Math.min(
+        fades.menu,
+        rail.transitionProperty === "opacity"
+          ? parseFloat(rail.transitionDuration) * 1000
+          : 0,
       );
       seen.push({
         shown: scenes
@@ -64,6 +123,10 @@ const watch = (page: Page) =>
 type Seen = { shown: [string, number][]; menu: number; invite: number }[];
 const seen = (page: Page): Promise<Seen> =>
   page.evaluate(() => (window as any).__seen);
+const fades = (page: Page): Promise<Fades> =>
+  page.evaluate(() => (window as any).__fades);
+/** The shortest ramp that is a fade and not a blink (ms). */
+const A_FADE = 200;
 const painted = (page: Page) =>
   expect
     .poll(
@@ -130,12 +193,17 @@ for (const how of ["low", "reduced"] as const) {
     await expect.poll(async () => showing(WIDE)(await seen(page))).toBe(true);
     await page.waitForTimeout(2500);
     const frames = await seen(page);
-    const strengths = frames.flatMap(({ shown }) => shown.map(([, o]) => o));
-    // Faded both ways: never from nothing to whole.
-    expect(strengths[0]).toBeLessThan(0.6);
-    expect(strengths.at(-1)).toBeLessThan(0.6);
+    // Faded both ways, never from nothing to whole: seen once, through one
+    // fade that starts and ends at nothing.
+    const { scenes, menu } = await fades(page);
+    expect(scenes.map(({ piece, from, to }) => ({ piece, from, to }))).toEqual([
+      { piece: WIDE, from: 0, to: 0 },
+    ]);
+    expect(scenes[0].in).toBeGreaterThanOrEqual(A_FADE);
+    expect(scenes[0].out).toBeGreaterThanOrEqual(A_FADE);
+    // The menu went, and by a fade.
     expect(Math.min(...frames.map((f) => f.menu))).toBe(0);
-    expect(frames.some((f) => f.menu > 0 && f.menu < 1)).toBe(true);
+    expect(menu).toBeGreaterThanOrEqual(A_FADE);
     expect(frames.at(-1)).toEqual({ shown: [], menu: 1, invite: 1 });
     expect(errors).toEqual([]);
   });
@@ -168,6 +236,42 @@ for (const how of ["low", "reduced"] as const) {
   });
 }
 
+test("a Legendary skin's own landing shows with no Entrance worn, yours and a friend's", async ({
+  page,
+}) => {
+  const mine = "voltkit-stars-stripes",
+    theirs = "tidefin-wa-no-kokoro";
+  await page.addInitScript(() => localStorage.setItem("ea-graphics", "low"));
+  await shopServer(page, {
+    owned: [mine],
+    looks: { voltkit: { skin: mine, stage: 1 } },
+  });
+  const errors = await openLobby(page);
+  await watch(page);
+  await painted(page);
+  await tapForEntrance(page);
+  await expect.poll(async () => showing(mine)(await seen(page))).toBe(true);
+  const pal = friend(3, "tidefin", "");
+  await join(page, [
+    { ...pal, look: {}, skin: { skin: theirs, stage: 1 } },
+    { ...friend(7, "lumoth", ""), look: {} },
+  ]);
+  await expect
+    .poll(async () => showing(theirs)(await seen(page)), { timeout: 20_000 })
+    .toBe(true);
+  await expect(page.locator(".lobby-slot-wrap .lobby-still-scene")).toHaveCount(
+    0,
+    { timeout: 10_000 },
+  );
+  // One fade each, and nothing for the friend in no skin.
+  const { scenes } = await fades(page);
+  expect(scenes.map(({ piece, from, to }) => ({ piece, from, to }))).toEqual([
+    { piece: mine, from: 0, to: 0 },
+    { piece: theirs, from: 0, to: 0 },
+  ]);
+  expect(errors).toEqual([]);
+});
+
 test("a friend who joins under a screen shows theirs once it closes", async ({
   page,
 }) => {
@@ -197,9 +301,13 @@ test("no still entrance or victory lies over the fighter's face", async ({
   );
   await page.goto("/still-stage-page");
   await page.evaluate("window.__name = (f) => f");
-  const pieces = (["entrance", "victory"] as const).flatMap((slot) =>
-    wornEffects(slot).map((id) => ({ slot, id })),
-  );
+  const pieces = (["entrance", "victory"] as const).flatMap((slot) => [
+    ...wornEffects(slot).map((id) => ({ slot, id })),
+    // One of each collection: what its skins bring themselves.
+    ...LEGENDARIES.flatMap((skin) =>
+      stillSkinPiece(slot, skin) ? [{ slot, skin }] : [],
+    ),
+  ]);
   const found = await page.evaluate(
     async ([root, pieces]) => {
       const { paintStillPiece, PIECE_BOX } = await import(
@@ -223,7 +331,7 @@ test("no still entrance or victory lies over the fighter's face", async ({
           front = canvas();
         paintStillPiece(behind, front, piece, "voltkit");
         return {
-          id: piece.id,
+          id: piece.id ?? `${piece.skin} (${piece.slot})`,
           drawn: ink(behind, [0, 0, w, h]) + ink(front, [0, 0, w, h]),
           before: ink(front, [0, 0, w, h]),
           // The eyes, cheeks and mouth in the art.

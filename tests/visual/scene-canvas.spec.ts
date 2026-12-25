@@ -181,8 +181,14 @@ test("no scene's canvas is left with Reduce motion on, or by a fighter who leave
 }) => {
   const { context, page, errors } = await open(browser, DEVICES[1], WORN);
   const scene = page.locator(".stage-scene");
+  // After an arrow the stage keeps its ready mark while the next fighter is
+  // posed, and refuses a move until then: ask until it takes it.
   const play = () =>
-    page.evaluate(() => (window as any).__lobbyPreview.play("wave", 6000));
+    expect
+      .poll(() =>
+        page.evaluate(() => (window as any).__lobbyPreview.play("wave", 6000)),
+      )
+      .toBe(true);
   await play();
   await expect(scene).toHaveCount(1);
   // The arrows: another fighter, standing.
