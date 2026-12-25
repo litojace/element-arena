@@ -8,7 +8,7 @@ import {
   type CharacterId,
 } from "../../../packages/shared/src/index";
 import { SEATS } from "../../app-store/preview/battle-sim";
-import type { Scene } from "./scenes";
+import type { Scene } from "./scene";
 
 type Thing = { abilityId?: string; owner?: string; source?: string };
 type Heard = {

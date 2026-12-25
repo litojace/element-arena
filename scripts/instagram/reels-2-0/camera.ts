@@ -7,7 +7,7 @@
 import type { Spot } from "../../app-store/preview/battle-sim";
 import { direct, type Shot } from "../../app-store/preview/director";
 import { PART } from "./plan";
-import type { Scene } from "./scenes";
+import type { Scene } from "./scene";
 
 /** Room round the fighters in an upright picture, in world units. */
 const ROOM = { side: 70, top: 230, bottom: 150 };

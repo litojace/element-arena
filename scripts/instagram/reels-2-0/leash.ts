@@ -8,12 +8,10 @@ import type { Input } from "../../../packages/shared/src/index";
 
 type Spot = [x: number, y: number];
 
-/** World units a fighter may roam from its place. */
-const ROOM = 28;
-
-/** `input`, walking back to `place` once `at` is past the leash. */
+/** `input`, walking back to `place` once `at` is more than `room` from it. */
 export function leashed(
   input: Input,
+  room: number,
   at: { x: number; y: number },
   place: Spot,
 ): Input {
@@ -21,16 +19,16 @@ export function leashed(
     dy = place[1] - at.y,
     away = Math.hypot(dx, dy);
   // A dash would carry it out of the picture whatever it is near.
-  if (away < ROOM) return { ...input, dash: false };
+  if (away < room) return { ...input, dash: false };
   return { ...input, dx: dx / away, dy: dy / away, dash: false };
 }
 
 /** Leashes each seat to its place, over the arena's last word on its input. */
-export function leash(arena: any, places: Map<string, Spot>) {
+export function leash(arena: any, room: number, places: Map<string, Spot>) {
   const decide = arena.botInput.bind(arena);
   arena.botInput = (bot: any, input: Input) => {
     const place = places.get(bot.id);
     const decided = decide(bot, input);
-    return place ? leashed(decided, bot, place) : decided;
+    return place ? leashed(decided, room, bot, place) : decided;
   };
 }

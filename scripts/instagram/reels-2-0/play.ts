@@ -17,7 +17,8 @@ import { FPS } from "../../app-store/preview/film";
 import { bossOnCue, seedRolls } from "./boss";
 import { inPicture, track } from "./camera";
 import { leash } from "./leash";
-import { SCENES, type Scene } from "./scenes";
+import type { Scene } from "./scene";
+import { SCENES } from "./scenes";
 
 /** Event ids well above any the harness's client has seen. */
 const SERIAL = 100_000;
@@ -83,9 +84,10 @@ export function play(name: string, seed: number): Play {
       `${name}: its boss winds up ${-boss.starts} frames before the film, ${scene.warm} are warmed up`,
     );
   const { arena, tick } = battle();
-  if (scene.leashed)
+  if (scene.leash)
     leash(
       arena,
+      scene.leash,
       new Map((scene.battle.starts ?? []).map((at, i) => [SEATS[i], at])),
     );
   const frames = Math.round(scene.seconds * FPS);

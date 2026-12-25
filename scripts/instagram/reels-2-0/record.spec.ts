@@ -16,7 +16,8 @@ import { film, freezeClock, step } from "../../app-store/preview/film";
 import { openFight } from "../launch-reel/open-fight";
 import { track } from "./camera";
 import { FPS, OUT, PAGE, PART } from "./plan";
-import { SCENES, type Scene } from "./scenes";
+import type { Scene } from "./scene";
+import { SCENES } from "./scenes";
 
 const stills = Number(process.env.STILLS) || 0;
 /** The scene's camera (camera.ts), counted from the game's own zoom. */
