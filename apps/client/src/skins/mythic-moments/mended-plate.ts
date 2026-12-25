@@ -105,6 +105,7 @@ function paint(g: G, plate: Stage, a: number, tone: GoldTone, plain: boolean) {
 export const MENDED_PLATE: MythicScene<GoldTone> = {
   length: LENGTH,
   still: 1.2,
+  reach: { w: 236, h: 130, feet: 0.75 },
   draw(under, _front, x, y, sc, t, flat, plain, tone) {
     const s = stageAt(x, y, sc),
       a = 1 - smoothstep(1.6, LENGTH, t),

@@ -89,12 +89,15 @@ const LOBBY_PAD_WIDE: Record<string, Partial<LobbyPad>> = {
 };
 /** Air between a scene's ink and the canvas's edge, in the framing's pixels. */
 const SCENE_EDGE = 8;
+interface SceneReach {
+  reach: { w: number; h: number; feet: number };
+}
 /**
  * The room a signature scene needs: its own `reach`, at the stage's scale,
  * and a little air. Some scenes fill their reach to the last hair (Wind-up's
  * small cog), and ink on the canvas's edge reads as cut.
  */
-function scenePad(scene?: { reach: { w: number; h: number; feet: number } }) {
+function scenePad(scene?: SceneReach) {
   if (!scene) return undefined;
   const { w, h, feet } = scene.reach,
     { width, height, y, scale } = SELECTION_PREVIEW,
@@ -110,6 +113,8 @@ function scenePad(scene?: { reach: { w: number; h: number; feet: number } }) {
 export interface PlayedLook {
   entrance?: string | null;
   victory?: string | null;
+  /** The scene its skin brings of its own (skins/own-scene.ts). */
+  own?: SceneReach;
 }
 /**
  * The room a fighter's Lobby stage needs for what it wears, so an entrance's
@@ -119,7 +124,7 @@ export interface PlayedLook {
  * room its own moves need.
  */
 export function lobbyPad(look: PlayedLook = {}, moves = false): LobbyPad {
-  const { entrance, victory } = look,
+  const { entrance, victory, own } = look,
     rooms: Partial<LobbyPad>[] = [moves ? LOBBY_PAD_MOVES : LOBBY_PAD_BASE];
   if (entrance)
     rooms.push(
@@ -130,6 +135,7 @@ export function lobbyPad(look: PlayedLook = {}, moves = false): LobbyPad {
   // A tap plays your fighter's victory; a friend in a seat never does.
   if (moves && victory)
     rooms.push(scenePad(SIGNATURE_VICTORIES[victory]) ?? {});
+  if (own) rooms.push(scenePad(own) ?? {});
   const most = (side: keyof LobbyPad) =>
     Math.max(...rooms.map((room) => room[side] ?? 0));
   return { x: most("x"), top: most("top"), bottom: most("bottom") };

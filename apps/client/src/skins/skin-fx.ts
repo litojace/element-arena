@@ -161,6 +161,15 @@ export interface FxContext {
    */
   rings?: RingSink;
   /**
+   * Where a scene the skin brings of its own is drawn (own-scene.ts), on a
+   * stage that plays scenes on a canvas of their own
+   * (stage-scene/scene-canvas.ts). Unset: `under` and `g`.
+   */
+  scene?: {
+    behind: Phaser.GameObjects.Graphics;
+    front: Phaser.GameObjects.Graphics;
+  };
+  /**
    * Draw nothing on the ground: no ring, no rune circle's ticks (a story
    * comic, where a ring at the fight's perspective sat too wide on the
    * painted road: owner, 18 Dec). The skin's other effects stay. Unset in

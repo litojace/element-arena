@@ -441,7 +441,7 @@ export function openFittingRoom(
     } catch {
       look = {};
     }
-    const scene = sceneRoom(action, look);
+    const scene = sceneRoom(action, look, host.dataset.previewSkin);
     const box = previewViewBox(
       action,
       Math.max(1, Math.round((SHOP_PREVIEW.width * height) / width)),

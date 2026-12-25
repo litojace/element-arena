@@ -55,6 +55,7 @@ import {
 } from "./assets";
 import { HOVERING, paletteFor, type SkinLook } from "../creature-design";
 import { rigGroundDrop } from "../ground";
+import { ownScene } from "../skins/own-scene";
 import { hexToNumber, wornArt } from "../skins/skin-art";
 import { RIG_TIER } from "./rig-depth";
 import { TwinOrder } from "./twin-order";
@@ -356,7 +357,8 @@ export class FighterRig {
    */
   fadeBounds?: { x0: number; y0: number; x1: number; y1: number };
   /**
-   * Where the entrance or victory it wears is drawn, on a stage that plays it
+   * Where the entrance or victory it wears, and the one its skin brings
+   * (skins/own-scene.ts), are drawn, on a stage that plays it
    * on a canvas of its own (scene-canvas.ts), and that canvas's edges, for
    * the entrance's burst (`held`). Unset elsewhere: the rig's own layers.
    */
@@ -504,16 +506,19 @@ export class FighterRig {
   }
   /**
    * Of what it wears, what plays now: an entrance until the last of its
-   * burst is gone, a victory while it is held (scene-canvas.ts).
+   * burst is gone, a victory while it is held; and the scene of its skin's
+   * own that goes with the move (scene-canvas.ts).
    */
-  playing(look: PlayedLook): PlayedLook {
-    const { state } = this.controller;
+  playing(look: PlayedLook, skin?: string): PlayedLook {
+    const { state } = this.controller,
+      slot = MOMENT_OF[state];
     return {
       entrance:
         state === "wave" || this.particles.some((p) => p.held)
           ? look.entrance
           : undefined,
       victory: state === "victory" ? look.victory : undefined,
+      own: slot && ownScene(slot, skin),
     };
   }
   private emit(p: Omit<Particle, "age">) {
@@ -1955,6 +1960,7 @@ export class FighterRig {
         drop: this.drop,
         groundY: ground,
         noGround: pose.skinGround === false,
+        scene: this.worn,
         showWearer: (seen) => this.root.setAlpha(this.root.alpha * seen),
       };
       if (held) {

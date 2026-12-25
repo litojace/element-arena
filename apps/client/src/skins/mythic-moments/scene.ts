@@ -2,6 +2,7 @@ import type { FxContext } from "../skin-fx";
 import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
 import { fxGroundY, groundFlat } from "../fx-ground";
 import type { G } from "../signature/shapes";
+import type { DrawnVictory } from "../signature/victory";
 
 /**
  * A moment a Mythical brings with its skin, drawn as a scene
@@ -12,6 +13,8 @@ export interface MythicScene<Tone> {
   length: number;
   /** The moment Reduce motion holds. */
   still: number;
+  /** The room it takes round the fighter, in effect units. */
+  reach: DrawnVictory["reach"];
   /** How much of the champion shows at `t`, for a scene that closes round it.
    *  Unset, it always shows. */
   seen?: (t: number) => number;
@@ -39,8 +42,8 @@ export function playScene<Tone>(
 ) {
   if (scene.seen) ctx.showWearer?.(scene.seen(k * scene.length));
   scene.draw(
-    ctx.under,
-    ctx.g,
+    ctx.scene?.behind ?? ctx.under,
+    ctx.scene?.front ?? ctx.g,
     ctx.x,
     // A scene stands on the floor, whatever the champion's own feet do.
     fxGroundY(ctx) - WORLD_ART.fighterFeet * ctx.sc,
