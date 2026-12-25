@@ -2941,14 +2941,44 @@ frame at Low, 601 → 420 in a crowd at High; the main thread about a third
 less in both. A picture that may be painted again is never kept
 (`still-pictures.ts`). Chromium only: another engine blends its own way.
 
+That cost the page's own thread: on a lap with the CPU slowed 4x, 10.7 → 12.4
+ms a frame at High, 8.1 → 9.0 at Low. A body that breathes and squashes runs
+through many scales, and each got its own picture, up to 32 of one part and
+several in one frame, 1 to 2.5 ms apiece. Now a picture made within 15% of the
+size stands in, a size gets its own once it has stood for 60 frames, and one is
+made a frame (the others draw themselves until their turn). The other half was
+the asking: a bitmap's `width` is dear to read, so it is read once. 11.5 ms a
+frame at High, 8.2 at Low, and the frames a second #1714 won stay
+(`docs/perf/heat/kept-shrinks-page-time.txt`). What is left is mostly
+`getTransform` at each draw.
+
 When the room is full of pictures in use, the rest draw themselves as before, so
 a crowd too big for it never makes one twice. All of it goes when the page is
 hidden or you leave the Plaza (`plaza/kept-pictures.ts`).
 
 `tests/visual/plaza-kept-pictures.spec.ts` counts both and compares the pixels.
 
-**Tried, and no gain:** the fountain's glints as one path instead of one
-dashed stroke a stream; pictures held in CPU memory or as ImageBitmaps (their
-smaller copies were made again all the same).
+**The night's light map, painted again for lamps that stand still**
+(`world-light.ts`). The darkness over the whole screen, with every lamp cut
+out of it, was made in each frame. Now the map is painted again only when a
+light moved, the camera included, and it and the widest glows are enlarged
+with plain smoothing: they are soft, so it doesn't show. Taking turns, three
+times each, at High: 767 → 510 a frame standing still at night. Walking is not
+measured; Low has no light map. `tests/unit/night-light.test.ts` counts the
+paintings.
+
+**Tried, and no gain:** the fountain's strokes joined (its glints, splash
+rings, coins and swell lines, each kind as one path or all of them: within the
+noise at both levels); pictures held in CPU memory or as ImageBitmaps (their
+smaller copies were made again all the same); the string lights' bulbs drawn
+colour by colour at night at High (499 a frame against 501, twelve turns each;
+without any string lights 460: `docs/perf/heat/string-lights.txt`).
+
+**The fountain is all water.** It is 42% of a resting frame at Low and 34% at
+High, but its stone, painted once long ago, is 2 of those 67 at Low and 14 of
+120 at High. The rest moves in every frame, so there is nothing still left to
+keep. Drawing the whole fountain again only every 2nd or 3rd frame would save
+13% or 21% of the frame at Low, 6% or 15% at High (`docs/perf/heat/fountain.txt`);
+a player could see that, so it is not done.
 
 **Not known:** a real phone's GPU, watts or temperature; Safari.
