@@ -171,8 +171,7 @@ one costs less than two side by side.
 Thunder Snore lays the song's wash over the whole court at every level, as the
 game did before: without it a new player saw no danger past the storm (24 Dec).
 With it, High's dark stays close round the Quiet Zone. As wide as it was, the
-two made High 13% slower than version 1; now it is 6 to 7% (20.5 to 21.9 ms on
-the cloud machine), and 3 to 4% at Low. High Tide's warning wets the whole floor
+two made High 13% slower than version 1 over the whole attack; now it is 9% (17.7 to 19.3 ms on the cloud machine; 6 to 7% in the warning alone), and 3% at Low (15.1 to 15.5 ms). High Tide's warning wets the whole floor
 for the same reason: nothing measurable at High, 3 to 6% (0.6 to 1.0 ms) at Low
 for its 1.8 s.
 
