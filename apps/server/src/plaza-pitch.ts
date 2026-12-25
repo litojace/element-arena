@@ -23,6 +23,7 @@ import {
   type PitchMatch,
   type PitchPerson,
 } from "../../../packages/shared/src/plaza-pitch.js";
+import { PITCH_BOTS } from "../../../packages/shared/src/plaza-cast.js";
 
 /**
  * Orb Ball in one Plaza copy: the match that counts, who plays on which side,
@@ -30,15 +31,6 @@ import {
  * xuống còn 3 đi, người chơi nữa là 4 cho đỡ rối"). Pure state: plaza.ts
  * steps it with the paths it walked its visitors along.
  */
-
-/** The pitch bots, named as the townsfolk are: a role, not "Blue Bot" ("Red
- * Bot scored a goal" read as a test). The first always wears blue and the
- * second red; the third joins the side that is short of one. */
-export const PITCH_BOTS = [
-  { name: "Striker", character: "voltkit", number: 9, side: 0 },
-  { name: "Captain", character: "cindrake", number: 4, side: 1 },
-  { name: "Winger", character: "tidefin", number: 7, side: 1 },
-] as const;
 
 export const PITCH_ROSTER = {
   /** A side is two: with fewer players on it, bots make it up. */

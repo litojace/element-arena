@@ -2638,6 +2638,89 @@ right until the first match and wrong after it.
 renderer replaces, and `tests/visual/stages-after-match.spec.ts` compares every
 worn piece on those stages before and after a match.
 
+### 36. The Plaza round the Dash Track (25 Dec 2026)
+
+The owner's phones (S26 Ultra, Moto G Stylus 2025) dropped frames on a timed
+lap, worst on the track's upper and lower bends, while the read-out said
+"main 3% busy". Two things were hidden:
+
+- **"main busy" counted only frames of 50 ms and more.** A page whose every
+  frame takes 17–49 ms read as idle. The line is now called **long frames**,
+  and two more say the rest: `frames p95` (95 of 100 of the browser's frames
+  came no later than this) and `our code … ms a frame (p95 …)`, the Plaza's own.
+- **Meeting somebody new was one long task.** All 12–21 drawings of a look's
+  moving parts started loading together, and Chrome reads and lays out an SVG
+  image on the page's thread the moment it starts loading. The top and bottom
+  bends are where the townsfolk and the pitch come into view.
+
+What changed, the picture the same:
+
+- **Painted one picture a task** (`plaza-paint-queue.ts`): a job does one small
+  step in a quiet moment, 8 ms at most, then lets the page draw. What somebody
+  waits for goes first, then who is near. The Plaza's own people
+  (`packages/shared/src/plaza-cast.ts`) are painted ahead, only in time the
+  frames leave over, never on Low or where memory is short. Until then they
+  are the still sprite they were before. Sprites are painted in 12 bands.
+- **Drawn only where it can show** (`plaza-in-view.ts`): the pond, pads,
+  spotlights, gantry, butterflies, dragonflies and birds. A new thing in
+  `drawWorld` asks `inSeen(seen, x, y, REACH.…)` first, with room for its
+  shadow, glow and moving parts.
+- **The lap timer writes its digits** (`plaza-lap-timer.ts`), never its markup.
+
+The gantry's sign stays drawn live: its time changes every frame of a lap, so
+a kept picture would be repainted as often.
+
+Measured with `scripts/perf/plaza-lap` (its README), the CPU slowed 4 times,
+High, 832×384, the page's thread in ms a frame. Ratios only: this machine's
+GPU is a software one.
+
+| Where (everything ahead painted) | Mean |  p95 | Tasks over 50 ms | Longest |
+| -------------------------------- | ---: | ---: | ---------------: | ------: |
+| The top, day, before             | 28.6 | 39.4 |               10 |  143 ms |
+| The top, day, after              | 25.6 | 32.9 |                3 |   57 ms |
+| The right side, day, before      | 33.0 | 41.9 |                9 |   90 ms |
+| The right side, day, after       | 28.8 | 38.8 |                4 |   71 ms |
+| The bottom, day, before          | 26.9 | 38.7 |                8 |  103 ms |
+| The bottom, day, after           | 21.0 | 29.8 |                0 |       – |
+| The left side, day, before       | 23.1 | 29.7 |                4 |  127 ms |
+| The left side, day, after        | 19.5 | 30.1 |                4 |   66 ms |
+| Whole lap, day, before           | 27.6 | 37.1 |               31 |  143 ms |
+| Whole lap, day, after            | 23.5 | 32.6 |               11 |   71 ms |
+| Whole lap, night, before         | 31.4 | 42.6 |               66 |  181 ms |
+| Whole lap, night, after          | 24.8 | 33.2 |               23 |   92 ms |
+| The ball pitch, day, before      | 16.2 | 25.9 |                8 |  219 ms |
+| The ball pitch, day, after       | 10.8 | 16.9 |                6 |  301 ms |
+| The ball pitch, night, before    | 18.1 | 29.3 |                9 |   79 ms |
+| The ball pitch, night, after     | 15.1 | 25.5 |                9 |  452 ms |
+
+(Before is main with the kept ground and pictures of "Heat", c0e862758. Two
+runs of two laps, day and night, turn about, and two at the pitch; p95 is the
+places' own, averaged. The same code differs by about 10% from run to run,
+the pitch by more.)
+
+Just arrived, while the Plaza's people are still being painted, the mean is
+the same as before (24.1 and 23.6 ms on e1f8c426: the painting takes what the
+culling gave back), but tasks over 50 ms fall from 42 to 11 in four laps.
+
+**Memory:** bitmaps held after standing still where you arrive settle at 46 MB,
+from 32 (High, a pixel ratio of 2.81).
+
+**What is left.** Chrome's own full garbage collections, before and after
+alike. In six traced visits of 100 s to the pitch each: 24 before and 17
+after, the longest 318 and 301 ms; the visit's longest task was one in 4 and
+in 6 of the six (the longest, 549 ms after, was only partly the collection).
+The pictures kept ahead don't make one dearer: forced with nothing to throw
+away it takes 187 ms before, 183 after, and 181 with nobody painted ahead.
+One that lands while people are still being painted may be longer (389 ms
+after, 331 before, 305 with nobody painted ahead; six each, and the ranges
+overlap). The night pitch keeps its long tasks. The right side stays the
+dearest: the fountain's falls and rings are about 3 ms of script a frame at
+this slowdown, and a quarter of the GPU's time there.
+
+`tests/visual/plaza-lap-pace.spec.ts` counts the work: pictures a task, markup
+written by the timer, pictures put out of sight; and compares 24 places round
+the lap, and nine more, with and without what lies off the screen.
+
 ## Historical results (0.5 CPU / 512 MB, 15 snapshots a second)
 
 All measurements were taken on one Linux container (Intel Xeon 2.8 GHz). The
