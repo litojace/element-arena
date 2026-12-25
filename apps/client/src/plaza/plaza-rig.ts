@@ -29,7 +29,6 @@ import {
 import type { Redesign } from "../champion-redesign/registry";
 import {
   creatureSvgRenderer,
-  groundEllipse,
   type CreaturePart,
   type Mood,
   type SkinLook,
@@ -38,10 +37,13 @@ import { frontPartOrder } from "../art/creature-part-order";
 import { profilePartOrder, REAR_ARMS_MIRRORED } from "../creature-profile";
 import {
   EMOTE_MOODS,
+  emotePose,
   type EmoteJoint,
+  type EmoteMove,
   type EmotePose,
 } from "./plaza-emote-moves";
 import {
+  gestureWithOtherPaw,
   isArm,
   plazaArms,
   plazaDesign,
@@ -49,7 +51,12 @@ import {
   wingArms,
   type Arm,
 } from "./plaza-arms";
-import { PLAZA_SPRITE_TALL } from "./plaza-cosmetics";
+import { isHeldUp } from "../skins/free-paw";
+import {
+  PLAZA_SPRITE_PX,
+  PLAZA_SPRITE_TALL,
+  PLAZA_SPRITE_TOP,
+} from "./plaza-cosmetics";
 import { handOver, load, spriteScale, spritesFlatOnly } from "./plaza-sprite";
 import type { PlazaView } from "./plaza-view";
 
@@ -108,8 +115,6 @@ export interface PlazaRig {
   parts: RigPart[];
   /** The eyes for each baked mood (EMOTE_MOODS), while painting. */
   eyes: Map<Mood, NonNullable<Painted>>;
-  /** The art's own ground shadow (the sprite has it). */
-  shadow: { cx: number; cy: number; rx: number; ry: number };
   /** The prop paw's range, for a champion that holds one: from the front
    *  or back (`front` ± `swing`) and side on (`side` ± `sideSwing`). */
   prop?: { front: number; swing: number; side: number; sideSwing: number };
@@ -120,6 +125,8 @@ export interface PlazaRig {
   mirrorArms: boolean;
   /** Which arms have a raised drawing, once painted. */
   raisedDrawn: Record<"armL" | "armR", boolean>;
+  /** Which paws hold a costume's thing up, once its parts are drawn. */
+  low: Record<Arm, boolean>;
   /** Bitmaps to free when dropped. */
   dropped?: boolean;
   /** An emote waits on it: its parts are painted first. */
@@ -296,10 +303,10 @@ export function plazaRig(
     ready: false,
     parts: [],
     eyes: new Map(),
-    shadow: groundEllipse(id),
     prop: plazaProp(id, redesign),
     redesign,
     raisedDrawn: { armL: false, armR: false },
+    low: { armL: false, armR: false },
     mirrorArms: view === "up" && REAR_ARMS_MIRRORED.has(id),
     urgent: soon,
   };
@@ -401,7 +408,11 @@ export function plazaRig(
                 if (mood === "normal") put(d, im);
               },
             });
-        else jobs.push({ svg: svgOf(part, "normal", box), w: bw, h: bh, put });
+        else {
+          const svg = svgOf(part, "normal", box);
+          if (arm && isHeldUp(svg)) rig.low[arm] = true;
+          jobs.push({ svg, w: bw, h: bh, put });
+        }
         if (raisedSvg && isArm(part) && rising.includes(part)) {
           const svg = raisedSvg(part, box.join(" "));
           if (raisedArmFits(id, view, part, svg))
@@ -556,6 +567,35 @@ export function plazaRigsRunning(on: boolean) {
     }
 }
 
+/** `emotePose` as this rig's paws can play it. */
+export const rigEmote = (
+  rig: PlazaRig,
+  move: EmoteMove,
+  age: number,
+  left: number,
+  calm?: boolean,
+  out?: EmotePose,
+) =>
+  gestureWithOtherPaw(
+    move,
+    emotePose(move, age, left, calm, rig.prop, out),
+    rig,
+  );
+
+/** Both arms of `pose` as this rig draws them. */
+export const rigArms = (rig: PlazaRig, pose: EmotePose) =>
+  plazaArms(
+    {
+      view: rig.view,
+      redesign: rig.redesign,
+      drawn: rig.raisedDrawn,
+      holds: !!rig.prop,
+      low: rig.low,
+      mirrored: rig.mirrorArms,
+    },
+    pose,
+  );
+
 /** Art units → px from the feet, unmirrored (`s` and `top` as in
  *  `drawPlazaRig`). */
 export function rigScale(s: number, top: number) {
@@ -568,6 +608,23 @@ export function rigScale(s: number, top: number) {
     Ay,
     tx: (ax: number) => (ax - 100) * A,
     ty: (ay: number) => (ay - ground) * Ay,
+  };
+}
+
+/** The height (px from the feet) a fighter leans about: between head and hips,
+ *  as champion-moves' `tilt` (a rig unit is half an art unit). */
+export const leanAbout = ({
+  A,
+  ty,
+}: Pick<ReturnType<typeof rigScale>, "A" | "ty">) => ty(130) - 44 * A;
+
+/** How far `pose` holds a fighter facing `face` from its ground point
+ *  (Plaza px): its shadow goes along. */
+export function poseOffGround(pose: EmotePose, face: number) {
+  const R = 2 * rigScale(PLAZA_SPRITE_PX, PLAZA_SPRITE_TOP).A;
+  return {
+    aside: pose.x * R * (face > 0 ? -1 : 1),
+    hop: Math.max(0, -pose.y * R),
   };
 }
 
@@ -592,31 +649,17 @@ export function drawPlazaRig(
   g.save();
   g.translate(x, feet);
   if (face > 0) g.scale(-1, 1);
-  // The art's own ground shadow stays on the ground through a hop.
-  const sh = rig.shadow;
-  g.fillStyle = "rgba(6,13,36,.25)";
-  g.beginPath();
-  g.ellipse(tx(sh.cx), ty(sh.cy), sh.rx * A, sh.ry * Ay, 0, 0, 7);
-  g.fill();
-  // The whole fighter: shift, then lean about its middle (between head and
-  // hips, as champion-moves' `tilt`), then squash about the feet.
+  // (Its shadow is the Plaza's: plaza-ground-marks.ts.)
+  // The whole fighter: shift, then lean about its middle, then squash about
+  // the feet.
   g.translate(pose.x * R, pose.y * R);
   if (pose.tilt) {
-    const mid = ty(130) - 22 * R;
+    const mid = leanAbout({ A, ty });
     g.translate(0, mid);
     g.rotate(pose.tilt);
     g.translate(0, -mid);
   }
-  const arms = plazaArms(
-    {
-      view: rig.view,
-      redesign: rig.redesign,
-      drawn: rig.raisedDrawn,
-      holds: !!rig.prop,
-      mirrored: rig.mirrorArms,
-    },
-    pose,
-  );
+  const arms = rigArms(rig, pose);
   for (const p of rig.parts) {
     const arm = p.arm ? arms[p.arm] : null,
       art = (arm?.raised && p.raised) || p;

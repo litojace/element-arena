@@ -11,16 +11,8 @@ import {
   playHit,
   playImpact,
 } from "../../apps/client/src/skill-effects";
+import { deep, runThrough, type Counter } from "./ultimate-scene";
 
-/** Anything callable, chainable and readable: a stand-in for Phaser objects. */
-function deep(overrides: Record<string | symbol, unknown> = {}): any {
-  const fn = function () {};
-  return new Proxy(fn, {
-    get: (_t, key) =>
-      key in overrides ? overrides[key] : key === "then" ? undefined : deep(),
-    apply: () => deep(),
-  });
-}
 /** A fake scene that runs tweens to completion and lets us step frames. */
 function fakeScene() {
   const handlers: Record<string, ((t: number, d: number) => void)[]> = {};
@@ -45,14 +37,8 @@ function fakeScene() {
       main: { width: 1280, height: 720, zoom: 1.2, shake: () => undefined },
     },
     tweens: {
-      addCounter: (cfg: {
-        onUpdate: (t: { getValue(): number }) => void;
-        onComplete: () => void;
-      }) => {
-        for (const v of [0, 0.25, 0.5, 0.75, 1])
-          cfg.onUpdate({ getValue: () => v });
-        cfg.onComplete();
-      },
+      addCounter: (cfg: Counter) =>
+        runThrough(scene, cfg, [0, 0.25, 0.5, 0.75, 1]),
     },
   });
   const frame = (t: number) => {
