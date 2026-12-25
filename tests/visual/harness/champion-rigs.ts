@@ -5,8 +5,15 @@ import { CHAMPION_SKINS } from "../../../packages/shared/src/shop";
 import { FighterRig } from "../../../apps/client/src/animation/rig";
 import { rigAssets, rigKey } from "../../../apps/client/src/animation/assets";
 import { limbOverlaps } from "./rig-seams";
-import type { SkinLook } from "../../../apps/client/src/creature-design";
-import type { AnimationState } from "../../../apps/client/src/animation/controller";
+import {
+  creatureLayers,
+  type CreaturePart,
+  type SkinLook,
+} from "../../../apps/client/src/creature-design";
+import type {
+  AnimationState,
+  Facing,
+} from "../../../apps/client/src/animation/controller";
 
 /**
  * `group` reviews eight champions at a time (0: the first eight, 1: the
@@ -26,6 +33,18 @@ export function reviewChampions(canvas = false, group?: number) {
     rig: FighterRig;
   }[] = [];
   const looks = new Map<CharacterId, SkinLook>();
+  const layersOf = new Map<
+    string,
+    ReturnType<typeof creatureLayers>["layers"]
+  >();
+  /** Whether a champion, as it is dressed now, has anything on a layer. */
+  const drawn = (id: CharacterId, dir: Facing, part: CreaturePart) => {
+    const look = looks.get(id),
+      key = JSON.stringify([id, dir, look]);
+    if (!layersOf.has(key))
+      layersOf.set(key, creatureLayers(id, dir, "normal", look).layers);
+    return !!layersOf.get(key)![part];
+  };
   let scene: Phaser.Scene;
   let ready!: () => void;
   const loaded = new Promise<void>((resolve) => {
@@ -153,7 +172,7 @@ export function reviewChampions(canvas = false, group?: number) {
     audit() {
       return rigs.map((r) => {
         const images = [...(r.rig as any).images] as [
-          string,
+          CreaturePart,
           Phaser.GameObjects.Image,
         ][];
         return {
@@ -167,7 +186,10 @@ export function reviewChampions(canvas = false, group?: number) {
           finite: images.every(([, v]) =>
             [v.x, v.y, v.rotation, v.scaleX, v.scaleY].every(Number.isFinite),
           ),
-          visible: images.every(([, v]) => v.visible),
+          // What it draws shows; a layer with nothing on it isn't drawn.
+          visible: images.every(
+            ([part, v]) => v.visible === drawn(r.id, (r.rig as any).dir, part),
+          ),
           key: images.find(([p]) => p === "body")![1].texture.key,
           points: images.map(([part, v]) => ({
             part,
@@ -177,7 +199,6 @@ export function reviewChampions(canvas = false, group?: number) {
             scaleX: v.scaleX,
             scaleY: v.scaleY,
           })),
-          parts: images.filter(([, v]) => v.visible).map(([p]) => p),
           whole: images.some(([, v]) => v.texture.key.includes("whole")),
           headwearAttached:
             !["voltkit", "tidefin", "auralynx"].includes(r.id) ||

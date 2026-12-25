@@ -37,6 +37,7 @@ import {
   mirroredArt,
   mirroredOrigin,
 } from "./mirrored-art";
+import { drawsNothing, emptyArt } from "./empty-art";
 export type Part = CreaturePart;
 export const parts = creatureParts;
 /**
@@ -547,6 +548,7 @@ function makeRigAssets(
   return [
     ...directions.flatMap((dir) =>
       partsFor(id).flatMap((part) => {
+        if (isEmpty(id, dir, part, look, drawings.get(dir)!)) return [];
         if (borrows(id, dir, part, look, drawings)) return [];
         const a = asset(id, dir, part, "normal", look, drawings.get(dir)!);
         return [a, ...lumeAssets(a, lastSvg), ...putAwayAssets(a, lastSvg)];
@@ -568,6 +570,21 @@ function makeRigAssets(
       ),
     ...raisedArmAssets(id, look, directions, small),
   ];
+}
+/** Whether a look puts nothing on a layer (empty-art.ts), which it then notes. */
+function isEmpty(
+  id: CharacterId,
+  dir: Facing,
+  part: Part,
+  look: SkinLook | null,
+  render: ReturnType<typeof creatureSvgRenderer>,
+) {
+  const key = rigKey(id, dir, part, skinSuffix(id, look));
+  emptyArt.delete(key);
+  if (!drawsNothing(render(part))) return false;
+  const { box: b, ...place } = partLayout(id, part, dir, look);
+  emptyArt.set(key, { key, width: b[2], height: b[3], ...place });
+  return true;
 }
 /** The face of a champion that has just lost: only the results' stage asks. */
 export function beatenAssets(

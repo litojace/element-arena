@@ -1,6 +1,7 @@
 import { redesignOf } from "../champion-redesign/registry";
 import type { CharacterId } from "@arena/shared";
 import { DESIGNS, backUnder, hatShape, onBackX, torso, type Design, type Kit } from "./modern-designs";
+import { neckRing } from "./neck-ring";
 import { backLoop } from "./pole-loop";
 import { tiedBand } from "./tied-band";
 
@@ -17,6 +18,8 @@ const hx = (k: Kit) => k.hx + k.side * 2;
 const PINK = "#ff6fae",
   GOLD = "#ffd84a",
   WHITE = "#ffffff";
+/** Round a redesigned neck, or null where version 1's collar is drawn. */
+const ringOf = (k: Kit) => (redesignOf(k.id) ? neckRing(k.id, k.side ? (k.side < 0 ? "left" : "right") : "down") : null);
 /** A four-point glint that twinkles. */
 const glint = (k: Kit, x: number, y: number, r: number, i: number, color = WHITE) => k.lume("twinkle", k.path(k.star(x, y, r, 4, 0.32), color, "none", 0), i, color);
 /** A band round the brow, curving with the head. */
@@ -220,7 +223,10 @@ export const IDOL: Partial<Record<CharacterId, Design>> = {
     if (k.back) backUnder(k, "#fdfbff", frill(k.T + 9, k.C - k.W - 5, k.C + k.W + 5) + glint(k, k.C, k.T + 16, 2.4, 0));
     else {
       const c = cx(k);
-      k.put("body", torso(k, "#fdfbff", [0, 1, 2].map((i) => glint(k, k.L + 5 + i * ((k.R - k.L - 10) / 2), k.T + 17 + (i % 2) * 5, 1.5, i + 4, "#d8f6ff")).join("")) + frill(k.T + 9, k.L - 5, k.R + 5) +
+      // In profile it ends on the chest and the nape, not past them.
+      const ends = k.side ? ringOf(k) : null;
+      const [x0, x1] = ends ? [ends.at(0, 1)[0], ends.at(1, 1)[0]].sort((a, b) => a - b) : [k.L - 5, k.R + 5];
+      k.put("body", torso(k, "#fdfbff", [0, 1, 2].map((i) => glint(k, k.L + 5 + i * ((k.R - k.L - 10) / 2), k.T + 17 + (i % 2) * 5, 1.5, i + 4, "#d8f6ff")).join("")) + frill(k.T + 9, x0, x1) +
         [-2, -1, 0, 1, 2].map((i) => k.circle(c + i * 4.2, k.T - 1 + (2 - Math.abs(i)) * 1.1, 1.5, "#fff6f0", "#c9b8c8", 0.4)).join("") +
         k.lume("pulse", k.path(`M${c} ${k.T + 2}l2.6 3.4l-2.6 3.4l-2.6 -3.4Z`, "#ff9fd0", k.ink, 0.4), 0, "#ffb3e0"));
     }
@@ -240,8 +246,11 @@ export const IDOL: Partial<Record<CharacterId, Design>> = {
   // band, and a sequinned bodice under a feather boa.
   halcyra(k) {
     const bodice = "#d6337f";
+    const puffs = (at: (t: number) => readonly [number, number]) =>
+      Array.from({ length: 7 }, (_, i) => k.circle(...at(i / 6), 4.2, WHITE, "#d8c8e0", 0.5)).join("");
     const boa = (y: number, x0: number, x1: number) =>
-      Array.from({ length: 7 }, (_, i) => k.circle(x0 + ((x1 - x0) * i) / 6, y + Math.sin((i / 6) * Math.PI) * 5, 4.2, WHITE, "#d8c8e0", 0.5)).join("");
+      puffs((t) => [x0 + (x1 - x0) * t, y + Math.sin(t * Math.PI) * 5]);
+    const ring = ringOf(k);
     if (k.back) {
       // The bodice under the folded wings; the boa round the shoulders.
       backUnder(k, bodice);
@@ -249,7 +258,7 @@ export const IDOL: Partial<Record<CharacterId, Design>> = {
     }
     else {
       k.put("body", torso(k, bodice, [0, 1, 2, 3, 4].map((i) => glint(k, k.L + 4 + ((i * 9.1) % (k.R - k.L - 8)), k.T + 14 + ((i * 5.3) % 12), 1.6, i, "#fff3a8")).join("")) +
-        boa(k.T, k.L - 2, k.R + 2));
+        (ring ? puffs((t) => ring.at(t, 0.8)) : boa(k.T, k.L - 2, k.R + 2)));
     }
     // The plumes fan out behind the head; the band and its jewel in front.
     const x = hx(k) - k.side * 6,

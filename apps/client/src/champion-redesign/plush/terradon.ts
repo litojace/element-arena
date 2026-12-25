@@ -275,7 +275,17 @@ export const terradonPolished: Redesign = {
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   groundDrop: 4.2,
-  draw({ dir, eye, prefix, palette, replaced, skin, arms, sleeve }) {
+  draw({
+    dir,
+    eye,
+    prefix,
+    palette,
+    replaced,
+    skin,
+    arms,
+    sleeve,
+    sleeveless,
+  }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
@@ -294,6 +304,7 @@ export const terradonPolished: Redesign = {
           fur: t.fur,
           belly: t.belly,
           sleeve,
+          sleeveless,
           rest: ARM_POSES.terradon,
           marks: { down: plastron(100), left: plastron(80) },
           onShoulders: back
@@ -306,6 +317,7 @@ export const terradonPolished: Redesign = {
             fur: t.fur,
             pad: t.belly,
             sleeve,
+            sleeveless,
             under: roundClaws(RAISED_NAILS, t.fur, "horn"),
           })),
         shoulder: side

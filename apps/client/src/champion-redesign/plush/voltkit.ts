@@ -349,7 +349,17 @@ export const voltkitPolished: Redesign = {
   lowLid: 3,
   groundDrop: 5.1,
   earsBehind: true,
-  draw({ dir, eye, prefix, palette, replaced, arms, sleeve, nearEarInFront }) {
+  draw({
+    dir,
+    eye,
+    prefix,
+    palette,
+    replaced,
+    arms,
+    sleeve,
+    sleeveless,
+    nearEarInFront,
+  }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       back = dir === "up";
@@ -360,6 +370,7 @@ export const voltkitPolished: Redesign = {
           fur: t.fur,
           belly: t.cream,
           sleeve,
+          sleeveless,
           rest: ARM_POSES.voltkit,
           onArm:
             dir === "left" && !replaced.includes("scarf")
@@ -372,6 +383,7 @@ export const voltkitPolished: Redesign = {
             fur: t.fur,
             pad: t.cream,
             sleeve,
+            sleeveless,
             tucked: true,
           })),
         tail: tail(k, t, back),

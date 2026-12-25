@@ -1,3 +1,4 @@
+import { APRON_CLOTH } from "./armholes";
 import { tailCord } from "./carry-strap";
 import { redesignOf } from "../champion-redesign/registry";
 import { tiedRound } from "./head-stretch";
@@ -2726,7 +2727,7 @@ function drawnAccessory(
         [
           // A redesigned champion folds its arms in front: over the apron.
           redesignOf(id) ? "body" : "scarf",
-          `<path d="M${85 + side * 3} 128L${115 + side * 3} 128L${119 + side * 3} 158L${81 + side * 3} 158Z" fill="#6a4a3a" stroke="${ink}"/><path d="M${88 + side * 3} 136H${112 + side * 3}" stroke="#ffb44d" stroke-width="2"/>`,
+          `<path d="M${85 + side * 3} 128L${115 + side * 3} 128L${119 + side * 3} 158L${81 + side * 3} 158Z" fill="${APRON_CLOTH}" stroke="${ink}"/><path d="M${88 + side * 3} 136H${112 + side * 3}" stroke="#ffb44d" stroke-width="2"/>`,
         ],
       ];
     case "tricorn":
