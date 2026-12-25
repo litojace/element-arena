@@ -103,3 +103,7 @@ In every row: front standing, front steps, side, side steps, back, back steps.
   wave and fire at 0, 0.3, 0.6, 1.0 s and the end.
   `24-one-shadow-lights-low-calm-aura.png`: dusk, night, Low, Reduce motion
   ("calm"), and the Candy aura stepping with its wearer.
+- `25-shadow-real-size.png`: 844x390 at 1x, BEFORE (ea942c78) beside NOW:
+  Voltkit, Terradon, Glacelle on stone and grass, day, dusk, night.
+  `26-shadow-3x.png`: the same enlarged. `27-shadow-jump-and-big-screen.png`:
+  a jump at 0, 8, 25 and 42 (its top), and the runway's big screen (2x).
