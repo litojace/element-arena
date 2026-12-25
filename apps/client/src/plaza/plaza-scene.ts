@@ -226,6 +226,7 @@ import { canvas2d } from "../app/canvas2d";
 import type { PlazaScreenOptions } from "./plaza-screen";
 import { paintGround, paintedMap } from "./plaza-painted";
 import { keepPictures } from "./kept-pictures";
+import { drawVignette } from "./vignette";
 import {
   BOARD,
   CAFE,
@@ -6515,18 +6516,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     ctx.translate(-cam.x, -cam.y);
     drawWorld(ctx, T);
     ctx.restore();
-    const vg = ctx.createRadialGradient(
-      NW / 2,
-      NH / 2,
-      NH * 0.45,
-      NW / 2,
-      NH / 2,
-      NH * 0.95,
-    );
-    vg.addColorStop(0, "rgba(0,0,0,0)");
-    vg.addColorStop(1, "rgba(5,10,25,.35)");
-    ctx.fillStyle = vg;
-    ctx.fillRect(0, 0, NW, NH);
+    drawVignette(ctx, NW, NH);
     if (fv)
       fightView.draw(
         ctx,
