@@ -363,7 +363,7 @@ export const cindrakePolished: Redesign = {
     accent: "#4b2620",
   },
   ...ownArms(ARM_POSES.cindrake, HANGING),
-  tailLift: 0.12,
+  tailLift: 0.065,
   wingSpread: 1.06,
   crestForward: 13,
   garmentCut: PLUSH_CUT,
