@@ -4,6 +4,10 @@ import { SILK_DRAGON } from "./silk-dragon";
 import { SKY_SHIP } from "./sky-ship";
 import { STAR_SHELLS } from "./star-shells";
 import { WILLOW_RAIN } from "./willow-rain";
+import { WATER_PAVILION } from "./water-pavilion";
+import { WINGED_SUN } from "./winged-sun";
+import { HERO_CREST } from "./hero-crest";
+import { MAEDEUP } from "./maedeup";
 
 /**
  * The victories Legendary collections bring with their skins, drawn as
@@ -18,6 +22,10 @@ export const LEGEND_VICTORIES = {
   "alma-mexicana": PAPER_FLAGS,
   "sky-pirates": SKY_SHIP,
   "hua-yun": SILK_DRAGON,
+  "hon-viet": WATER_PAVILION,
+  "sun-dynasty": WINGED_SUN,
+  "nova-vanguard": HERO_CREST,
+  arirang: MAEDEUP,
 } satisfies Record<string, DrawnVictory>;
 export type LegendVictory = keyof typeof LEGEND_VICTORIES;
 /** The scene a skin wins with, if it brings one (`voltkit-stars-stripes`). */
