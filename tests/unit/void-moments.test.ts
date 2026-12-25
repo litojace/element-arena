@@ -3,6 +3,10 @@ import {
   drawSkinFx,
   type FxContext,
 } from "../../apps/client/src/skins/skin-fx";
+import { MENDED_PLATE } from "../../apps/client/src/skins/mythic-moments/mended-plate";
+import { MOON_JAR } from "../../apps/client/src/skins/mythic-moments/moon-jar";
+import { VOID_GATE } from "../../apps/client/src/skins/mythic-moments/void-gate";
+import { VOID_SWORD } from "../../apps/client/src/skins/mythic-moments/void-sword";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 
@@ -55,7 +59,7 @@ function moment(skin: string, stage: number, start: Partial<FxContext>) {
   const front = graphics(),
     back = graphics();
   const calls: number[] = [];
-  for (let t = 0; t <= 1700; t += 50) {
+  for (let t = 0; t <= 2200; t += 50) {
     const before = front.count.n + back.count.n;
     drawSkinFx(
       ctx(front.g, back.g, 10_000 + t, t === 0 ? start : {}),
@@ -71,17 +75,20 @@ it("plays every Void Knight's entrance, victory and stage III ultimate, then sto
   expect(knights).toHaveLength(18);
   for (const { id } of knights) {
     // The resting frame's own drawing (the stage's ambient effects).
-    const idle = moment(id, 3, {})[5];
+    const idle = moment(id, 3, {});
     for (const [start, ms] of [
-      [{ greeting: true }, 900],
-      [{ celebrating: true }, 1100],
+      [{ greeting: true }, VOID_GATE.length * 1000],
+      [{ celebrating: true }, VOID_SWORD.length * 1000],
       [{ ultimate: true }, 750],
     ] as const) {
       const calls = moment(id, 3, start);
       // While the moment plays it draws more than the resting frame...
-      expect(calls[4], `${id} ${Object.keys(start)[0]}`).toBeGreaterThan(idle);
+      expect(calls[4], `${id} ${Object.keys(start)[0]}`).toBeGreaterThan(
+        idle[4],
+      );
       // ...and once it is over, the frame is back to rest.
-      expect(calls[Math.ceil(ms / 50) + 2], `${id} after`).toBe(idle);
+      const after = Math.ceil(ms / 50) + 2;
+      expect(calls[after], `${id} after`).toBe(idle[after]);
     }
   }
 });
@@ -91,18 +98,19 @@ it("plays every Void Knight's entrance, victory and stage III ultimate, then sto
 it("plays every Goldmend's entrance, victory and stage III ultimate, then stops", () => {
   expect(goldmends).toHaveLength(18);
   for (const { id } of goldmends) {
-    const idle = moment(id, 3, {})[5];
+    const idle = moment(id, 3, {});
     for (const [start, ms] of [
-      [{ greeting: true }, 1200],
-      [{ celebrating: true }, 1500],
+      [{ greeting: true }, MOON_JAR.length * 1000],
+      [{ celebrating: true }, MENDED_PLATE.length * 1000],
       [{ ultimate: true }, 1000],
     ] as const) {
       const calls = moment(id, 3, start);
       // While it plays the frame is the moment's (the entrance and victory
       // draw the halo their own way, so it can draw less than at rest)...
-      expect(calls[4], `${id} ${Object.keys(start)[0]}`).not.toBe(idle);
+      expect(calls[4], `${id} ${Object.keys(start)[0]}`).not.toBe(idle[4]);
       // ...and once it is over, the frame is back to rest.
-      expect(calls[Math.ceil(ms / 50) + 2], `${id} after`).toBe(idle);
+      const after = Math.ceil(ms / 50) + 2;
+      expect(calls[after], `${id} after`).toBe(idle[after]);
     }
   }
 });

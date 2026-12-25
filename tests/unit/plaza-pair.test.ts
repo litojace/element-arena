@@ -142,7 +142,7 @@ describe("pair emotes (server)", () => {
     expect(world.pairAsk("a", aId, "highfive", QUIET).ok).toBe(false);
     // The pitch bots are busy playing (the townsfolk say yes:
     // plaza-townsfolk.test.ts).
-    const bot = (world as any).copies.get(1).bots[0];
+    const bot = (world as any).copies.get(1).pitch.match.bots[0];
     expect(bot).toBeDefined();
     expect(world.pairAsk("a", bot.profile.id, "highfive", QUIET)).toEqual({
       ok: false,

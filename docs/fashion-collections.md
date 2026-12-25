@@ -11,12 +11,12 @@ Six collections add 108 champion skins: three Rare and three Epic for each of th
 | Astral Court       | Rare / 1,500        | A long gold-trimmed velvet robe, a starry scalloped shoulder mantle with gold epaulettes, a floating star circlet; a short star trail, no idle effect                                                                                                                                                    |
 | Abyssal Expedition | Epic / 3,500        | Independent pressure-suit construction, glass helmets, gauges, tanks and individual dive equipment; a small glass glint and bubble dash trail                                                                                                                                                            |
 | Nova Vanguard      | Legendary / 5,500   | Original hero suits, individual emblems and joint-mounted equipment; a signature effect, its own hero landing and victory, and a short movement trail                                                                                                                                                    |
-| Stars & Stripes    | Legendary / 5,500   | An American figure per champion in full costume with glowing pieces; a Walk-of-Fame landing, a fireworks victory, a motif per champion and a star trail                                                                                                                                                  |
+| Stars & Stripes    | Legendary / 5,500   | An American figure per champion in full costume with glowing pieces; a Walk-of-Fame landing, a star-fireworks victory, a motif per champion and a star trail                                                                                                                                             |
 | Neon Campus        | Epic / 3,500        | A school club per champion with its kit; something on it lights up, a confetti dash trail                                                                                                                                                                                                                |
 | Hero Squad         | Epic / 3,500        | An original hero per champion with its own powers on show; a glowing chest emblem, lit gear, a star dash trail                                                                                                                                                                                           |
-| Hồn Việt           | Legendary / 5,500   | A figure of Vietnamese heritage per champion in full costume with props of its story; glowing embroidery and lanterns, a drum landing, a lantern victory, a motif per champion and a petal trail                                                                                                         |
+| Hồn Việt           | Legendary / 5,500   | A figure of Vietnamese heritage per champion in full costume with props of its story; glowing embroidery and lanterns, a drum landing, a water-puppet pavilion with chú Tễu for its victory, a motif per champion and a petal trail                                                                      |
 | Wa no Kokoro       | Legendary / 5,500   | A figure of Japanese heritage per champion in full costume with props of its story; glowing lanterns, bells and embroidery, a lantern-ring landing, a hanabi victory, a motif per champion and a sakura trail                                                                                            |
-| Arirang            | Legendary / 5,500   | A figure of Korean heritage per champion in hanbok with props of its story; a glowing norigae, lanterns and props, a bojagi landing, a sangmo-ribbon victory, a motif per champion and a five-colour trail                                                                                               |
+| Arirang            | Legendary / 5,500   | A figure of Korean heritage per champion in hanbok with props of its story; a glowing norigae, lanterns and props, a bojagi landing, a maedeup knot for its victory, a motif per champion and a five-colour trail                                                                                        |
 | Hua Yun            | Legendary / 5,500   | A figure of Chinese heritage per champion in full costume with props of its story; a glowing Chinese knot, lanterns and props, a paper-cut landing, a silk-dragon victory, a motif per champion and a red-and-gold trail                                                                                 |
 | Alma Mexicana      | Legendary / 5,500   | A figure of Mexican heritage per champion in full costume with props of its story; glowing embroidery, papel picado and marigolds, a marigold landing, a papel-picado victory, a motif per champion and a marigold trail                                                                                 |
 | Rainy Day          | Rare / 1,500        | A raincoat per champion and its own way of keeping dry (sou'wester, bucket hat, frog hat, duck cap, an umbrella worn as a hat or resting on the shoulder, a lotus leaf, a toadstool); nothing lit, a raindrop dash trail                                                                                 |
@@ -221,7 +221,7 @@ glow (`VANGUARD_LOOK`) colours its trail, skills and signature. Crests that
 are part of the champion stay (Cindrake, Lumoth, Halcyra, Glacelle,
 Pangrove), and champions keep their own weapons. On top of its signature
 effect, each suit has its own hero landing (a column of its light behind it, a ground ring, motes of
-its motif) and victory (a fan of stars behind its head); both summon its
+its motif) and victory (armour plates lock into a crest behind it); both summon its
 motif. Epics have neither. Legendary has no Mythic Trial or Awakening.
 Migration `20261118100000_legendary_skins_and_skin_sets.sql` allows the
 rarity and moves the 18 suits to it; owners keep theirs.
@@ -241,8 +241,9 @@ forward; the admiral's bicorne shows its end. Things worn on one side keep
 their side from behind, and things on the face never show from behind.
 
 Each captain has its own motif, summoned by its ultimate, and all of them land with an
-anchor that drops beside them and bites the ground, and win with a treasure
-chest that springs open behind them, doubloons flying up off the face.
+anchor that drops beside them and bites the ground, and win with their
+ship: it surfaces out of a bank of cloud behind them and its two sails fill
+(`legend-victories/sky-ship.ts`).
 
 | Champion  | Captain             | Signature                       |
 | --------- | ------------------- | ------------------------------- |
@@ -310,8 +311,9 @@ pieces below). The signature effects (`epic-signature-fx.ts`, table `viet`):
 - Landing: the face of a Đông Sơn bronze drum (its 14-ray sun inside rings)
   lights up under the feet, spreads and fades, with a burst of mai and đào
   petals behind.
-- Victory: three paper lanterns rise one after another behind the champion,
-  swaying, as petals fall.
+- Victory: the pavilion of the water puppets (thủy đình) rises out of its
+  pond behind the champion, its lanterns light, a lotus opens and chú Tễu
+  pops up to wave.
 - Ultimate: the champion's own motif pops in for 1.9 s (star lanterns
   circling, Thánh Gióng's bamboo, floating lotus lamps, a Vovinam lotus
   ring, a string of Hội An lanterns, a spinning nón quai thao, the returned
@@ -367,13 +369,13 @@ written words: every mark is a pattern (lightning fret, seigaiha waves,
 hemp leaf, snow rings, sakura, plum blossom).
 
 The signature effects (`epic-signature-fx.ts`, table `wa`, and its moments
-in `HERITAGE`, the data-driven table the language sets share):
+in `legend-moments/wa-no-kokoro.ts`):
 
 - Landing: paper chochin pop up one after another in a ring round the feet,
   on a gold ring of light that spreads and fades, with a puff of sakura.
-- Victory: a hanabi: a rocket climbs, then a chrysanthemum of gold and
-  sakura bursts behind the champion, its trails drooping like a willow,
-  and a smaller burst to one side.
+- Victory: a hanabi: a rocket climbs, then a weeping willow of gold opens
+  behind the champion's head and hangs round it, a cherry blossom at the
+  end of its branches (`legend-victories/willow-rain.ts`).
 - Ultimate: the champion's own motif for 1.9 s (a thundercloud and bolt, a
   great taiko pulsing, three carp streamers, koban coins, fireflies, the
   Milky Way, a gold crescent, a lantern parade, meshing gears, swimming
@@ -422,8 +424,8 @@ gold and a tassel.
 
 Signature effects (`epic-signature-fx.ts`, table `han`, and its entry in
 `HERITAGE`): a landing on a bojagi (a patchwork wrapping cloth in the five
-colours) that unfolds under the feet; a victory of three white sangmo
-ribbons whirling up behind, with confetti in the five colours; a trail of
+colours) that unfolds under the feet; a victory of silk cords tied into a
+great maedeup knot, its tassels swinging; a trail of
 five-colour confetti; aura marks as blue, red and yellow squares; and a
 motif per champion on the ultimate (a sangmo ribbon, peonies, a float on a
 ripple, a board break, silk lanterns, an ink stroke, a stone tower,
@@ -469,8 +471,8 @@ clasp is a red Chinese knot round a jade disc.
 
 Signature effects (`epic-signature-fx.ts`, table `hua`, and its entry in
 `HERITAGE`): a landing on a red paper-cut window flower opening under the
-feet; a victory of a golden silk dragon weaving up behind in an S as red
-and gold sparks fall; a red-and-gold spark trail; aura marks as eight-point
+feet; a victory of a silk dance dragon that chases its pearl round the
+winner and rears up to face it (`legend-victories/silk-dragon.ts`); a red-and-gold spark trail; aura marks as eight-point
 stars in red and gold; and a motif per champion on the ultimate (a string
 of firecrackers, a golden dragon, a dragon boat, the taiji, lanterns, water
 sleeves, a clay army, a shadow screen, an embroidered ball, tanghulu, ice
@@ -515,8 +517,9 @@ only the mariachi wears one, and every figure is busy at its craft.
 
 Signature effects (`epic-signature-fx.ts`, table `mex`, and its entry in
 `HERITAGE`): a landing in a ring of marigolds that bloom one after another
-round the feet; a victory of three strings of papel picado unfurling
-across behind as confetti falls; a trail of marigold petals; aura marks as
+round the feet; a victory of papel picado on a line between two ribboned
+poles in pots of marigolds, as confetti falls
+(`legend-victories/paper-flags.ts`); a trail of marigold petals; aura marks as
 marigolds in orange and pink; and a motif per champion on the ultimate (a
 castillo wheel, an alebrije spiral, a trajinera, a serenata of notes,
 monarchs, lotería cards, Talavera plates, a marigold path, the champion's
@@ -584,8 +587,9 @@ is a figure of its own (`modern-designs.ts` for five of them,
 | Mossloth  | Woodstock Folk  | A ring of flowers                      |
 
 Landing: a pink terrazzo star with a gold rim lights up under the feet like
-one on the Walk of Fame while two spotlights sweep behind. Victory: three
-fireworks rise behind and burst into rings of red, white and blue. Moving: a
+one on the Walk of Fame while two spotlights sweep behind. Victory:
+fireworks open as five-pointed stars at the champion's sides, red, blue and
+white, and weep gold (`legend-victories/star-shells.ts`). Moving: a
 trail of red, white and blue star sparks. Migration
 `20261118190000_stars_stripes.sql` adds the skins and their set.
 

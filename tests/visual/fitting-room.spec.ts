@@ -523,6 +523,36 @@ test("Low graphics: a still fighter, no live rig, and Hold to compare still work
   expect(errors).toEqual([]);
 });
 
+test("Low graphics: a Legendary skin's own landing and victory have their buttons", async ({
+  page,
+}, info) => {
+  const skin = "voltkit-stars-stripes";
+  await page.addInitScript(() => localStorage.setItem("ea-graphics", "low"));
+  // It wears no Entrance and no Victory from the Shop.
+  await shopServer(page, {
+    owned: [skin],
+    looks: { voltkit: { skin, stage: 1 } },
+  });
+  const errors = await openLobby(page);
+  await page.click('.lobby-rail [data-lobby-action="shop"]');
+  const stage = page.locator(".fit-stage .shop-live-stage");
+  const painted = stage.locator(
+    ".shop-preview-fallback:not([hidden]) image.still-fx[href]",
+  );
+  await expect(stage).toHaveAttribute("data-preview-action", "idle");
+  const pictures = () =>
+    painted.evaluateAll((all) => all.map((one) => one.getAttribute("href")));
+  const idle = await pictures();
+  for (const piece of ["entrance", "victory"]) {
+    await page.click(`[data-fit-play="${piece}"]`);
+    await expect
+      .poll(async () => (await pictures()).some((url) => !idle.includes(url)))
+      .toBe(true);
+    await snap(page, info, `fitting-room-low-skin-${piece}`);
+  }
+  expect(errors).toEqual([]);
+});
+
 test("reduced motion: the screen and its tiles don't animate", async ({
   page,
 }) => {
