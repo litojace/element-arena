@@ -15,7 +15,7 @@ import { TRIAL } from "./looks";
 const [, , out, court, asked = TRIAL.join(",")] = process.argv;
 const LAST_STAGE = 3;
 const VERSIONS = [
-  { file: "today", label: "Today", direction: null },
+  { file: "today", label: "Today", direction: "untailored" },
   { file: "a", label: "A", direction: "a" },
   { file: "b", label: "B", direction: "b" },
 ] as const;

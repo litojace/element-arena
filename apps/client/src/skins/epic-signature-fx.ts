@@ -8,6 +8,7 @@ import { auraTurn } from "./aura-turn";
 import { fadeInOut, riseThenThin, smoothstep } from "../animation/fade-curves";
 import { mixColour } from "../animation/colour-cycle";
 import { drawLegendProp } from "./legend-props";
+import { tailoredFor } from "./tailored/preview";
 import { faceBox, faceGuard, HEAD_RADIUS } from "./face-guard";
 
 /**
@@ -3611,7 +3612,7 @@ export function drawEpicSignature(ctx: FxContext, skin: string) {
   if (auraMode === "full") legendaryBodyLight(frame);
   if (heritage) heritage.suit(frame);
   else if (pirate) pirateSuit(frame);
-  else if (vn) vietSuit(frame);
+  else if (vn) vietSuit(frame, skin);
   else if (us) starsSuit(frame);
   else if (sunCourt) sunSuit(frame);
   else novaSuit(frame);
@@ -3919,11 +3920,12 @@ function pirateMoments(f: Frame) {
 /**
  * Hồn Việt: its costume's pieces already glow (lume layers); the signature
  * adds a soft gold glint at the collar, a petal now and then with the
- * ambient budget, and a trail of mai and đào petals when moving.
+ * ambient budget, and a trail of mai and đào petals when moving. A tailored
+ * costume has no medallion there to glint: its lamp or its silver shines.
  */
-function vietSuit(f: Frame) {
+function vietSuit(f: Frame, skin: string) {
   const { ctx, s } = f;
-  f.g.fillStyle(0xffe08a, 0.25 + 0.25 * wave(f.t / 1700)).fillCircle(f.x, f.body - 5 * s, 1.6 * s);
+  if (!tailoredFor(skin)) f.g.fillStyle(0xffe08a, 0.25 + 0.25 * wave(f.t / 1700)).fillCircle(f.x, f.body - 5 * s, 1.6 * s);
   const petal = (x: number, y: number, vx: number, vy: number, behind: boolean) =>
     ctx.emit({ x, y, vx, vy, life: 1.2, size: 1.8 * ctx.sc, color: Math.random() < 0.5 ? 0xffd84a : 0xff7a8a, to: 0xffffff, shape: "leaf", spin: (Math.random() - 0.5) * 8, behind, drag: 1.2, fadeIn: 0.15, sway: 3 });
   if (f.full && ctx.chance(0.8, ctx.dt)) petal(f.x + (Math.random() - 0.5) * 30 * s, f.headY - 6 * s, (Math.random() - 0.5) * 10, 12, Math.random() < 0.5);

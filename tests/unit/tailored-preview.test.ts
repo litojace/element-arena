@@ -9,13 +9,15 @@ import { canonicalIds } from "../../apps/client/src/animation/rig-drawings";
 import "../../apps/client/src/skins/tailored";
 import {
   previewTailored,
+  tailoredDirection,
   tailoredFor,
   type Direction,
 } from "../../apps/client/src/skins/tailored/preview";
+import { drawClassic, drawInUse } from "./classic-cast";
 
-// The tailored costumes (skins/tailored/) are a trial behind a preview switch:
-// off, every player's skin is drawn as it was; on, each direction is whole in
-// every view, stage and arm pose.
+// The tailored costumes (skins/tailored/) come in two directions behind a
+// preview switch: off, the game wears the one it settled on; on, each is whole
+// in every view, stage and arm pose.
 const TRIAL = ["voltkit", "tidefin", "glacelle"] as const;
 const DIRECTIONS: Direction[] = ["a", "b"];
 const VIEWS = ["down", "left", "right", "up"] as const;
@@ -29,24 +31,36 @@ const drawn = (id: CharacterId, dir: (typeof VIEWS)[number], stage = 1) =>
 afterEach(() => TRIAL.forEach((id) => previewTailored(skinOf(id), null)));
 
 describe("tailored costumes behind their preview switch", () => {
-  it("wears nothing until a direction is asked for", () => {
+  it("wears the direction the game settled on until another is asked for", () => {
+    expect(TRIAL.map((id) => tailoredDirection(skinOf(id)))).toEqual([
+      "a",
+      "b",
+      "a",
+    ]);
+    for (const id of TRIAL)
+      expect(drawn(id, "down")).toContain("skin-tailored");
+  });
+  it("leaves a champion in version 1's body the drawing from before", () => {
+    drawClassic(TRIAL);
     for (const id of TRIAL) {
       expect(tailoredFor(skinOf(id))).toBeUndefined();
       expect(drawn(id, "down")).not.toContain("skin-tailored");
     }
+    drawInUse();
   });
   it("draws the skin as it was once the preview is over", () => {
     for (const id of TRIAL) {
       const before = canonicalIds(drawn(id, "down"));
-      previewTailored(skinOf(id), "a");
+      previewTailored(skinOf(id), "untailored");
       expect(canonicalIds(drawn(id, "down"))).not.toBe(before);
       previewTailored(skinOf(id), null);
       expect(canonicalIds(drawn(id, "down"))).toBe(before);
     }
   });
   it("dresses only the skin it was asked for", () => {
-    previewTailored(skinOf("voltkit"), "b");
-    expect(drawn("tidefin", "down")).not.toContain("skin-tailored");
+    previewTailored(skinOf("voltkit"), "untailored");
+    expect(drawn("voltkit", "down")).not.toContain("skin-tailored");
+    expect(drawn("tidefin", "down")).toContain("skin-tailored");
   });
   it("says which skin has no directions", () => {
     expect(() => previewTailored("voltkit-nothing", "a")).toThrow(

@@ -1,22 +1,31 @@
+import type { CharacterId } from "@arena/shared";
+import { redesignOf } from "../../champion-redesign/registry";
 import type { TailoredCostume } from "./types";
 
 /**
- * The preview switch: which direction of a tailored costume is worn, by skin.
- * Nothing is worn unless a review page or script asks for it, so the game
- * draws every skin as it did (tests/unit/tailored-preview.test.ts).
+ * Which tailored costume a skin wears: the direction the game settled on, or
+ * the one a review page or script asks for. They are cut for the 2.0 bodies,
+ * so a champion brought back as it was in version 1 (champion-redesign/
+ * in-use.ts) wears the skin's drawing from before.
  */
 export type Direction = "a" | "b";
 export type Directions = Record<Direction, TailoredCostume>;
+/** What a review can ask for: a direction, or the skin's drawing from before. */
+export type Asked = Direction | "untailored";
 
-const known = new Map<string, Directions>();
-const asked = new Map<string, Direction>();
+const known = new Map<string, Directions & { worn: Direction }>();
+const asked = new Map<string, Asked>();
 
-/** Makes a skin's directions known, for the switch to choose from. */
-export function offerTailored(skin: string, directions: Directions) {
-  known.set(skin, directions);
+/** Makes a skin's directions known; `worn` is the one the game draws. */
+export function offerTailored(
+  skin: string,
+  worn: Direction,
+  directions: Directions,
+) {
+  known.set(skin, { ...directions, worn });
 }
-/** Wear one direction of a skin from now on; null: the game's own drawing. */
-export function previewTailored(skin: string, direction: Direction | null) {
+/** Draw a skin as asked from now on; null: as the game does. */
+export function previewTailored(skin: string, direction: Asked | null) {
   if (!direction) {
     asked.delete(skin);
     return;
@@ -27,10 +36,17 @@ export function previewTailored(skin: string, direction: Direction | null) {
     );
   asked.set(skin, direction);
 }
-/** The direction asked for, if any. */
-export const tailoredDirection = (skin: string | null | undefined) =>
-  skin ? asked.get(skin) : undefined;
-/** The costume to wear in place of the skin's own, if one was asked for. */
+/** The direction worn, if the skin has a tailored costume. */
+export function tailoredDirection(
+  skin: string | null | undefined,
+): Direction | undefined {
+  const costumes = skin ? known.get(skin) : undefined;
+  if (!costumes) return undefined;
+  const shown = asked.get(skin!) ?? costumes.worn,
+    champion = skin!.slice(0, skin!.indexOf("-")) as CharacterId;
+  return shown === "untailored" || !redesignOf(champion) ? undefined : shown;
+}
+/** The costume to wear in place of the skin's own drawing, if it has one. */
 export function tailoredFor(
   skin: string | null | undefined,
 ): TailoredCostume | undefined {

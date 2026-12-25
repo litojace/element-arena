@@ -1,4 +1,5 @@
 import {
+  flat,
   group,
   mirrored,
   mirroredPath,
@@ -26,14 +27,35 @@ const FIN = {
   near: "translate(-15 2)",
   far: "translate(-12 -9) rotate(-12 121 134)",
 };
+/**
+ * Ice behind the near fin's root in profile: the fin melts away there, over a
+ * body of the same ice. Over the jacket, the far sleeve and the body's outline
+ * showed through it as smudges.
+ */
+const nearRoot: Piece = (k) =>
+  flat(
+    "M127.6 120.4Q141 106.6 160 111V148Q150 152 143 150Q134 149.6 127 145.6Z",
+    k.linear(
+      "root",
+      [138, 0, 160, 0],
+      [
+        [0, "#a4bccb", 1],
+        [0.4, "#c3b0b8", 0.9],
+        [1, "#d8a9a4", 0],
+      ],
+    ),
+  );
 const sleevesOf = (dir: TailorView["dir"], flare: number) => {
   const cap = sleeveCap(flare);
   const set =
-    (transform: string): Piece =>
+    (piece: Piece, transform: string): Piece =>
     (k) =>
-      group(cap(k), transform);
+      group(piece(k), transform);
   return dir === "left"
-    ? { armR: { over: set(FIN.near) }, armL: { over: set(FIN.far) } }
+    ? {
+        armR: { under: set(nearRoot, FIN.near), over: set(cap, FIN.near) },
+        armL: { over: set(cap, FIN.far) },
+      }
     : {
         armR: { keep: PAST_CUFF, over: cap },
         armL: {

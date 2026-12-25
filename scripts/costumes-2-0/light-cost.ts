@@ -16,12 +16,12 @@ const DIRS: Facing[] = ["down", "left", "right", "up"];
 const rigs = TRIAL.flatMap((id) => {
   useRedesign(id, POLISHED[id]!);
   const skin = `${id}-hon-viet`;
-  return ([null, "a", "b"] as const).map((direction) => {
+  return (["untailored", "a", "b"] as const).map((direction) => {
     previewTailored(skin, direction);
     // Its own list of facings: the game's would answer from memory.
     const layers = rigAssets(id, { skin, stage: 1 }, [...DIRS], true);
     return {
-      name: `${id} ${direction ?? "today"}`,
+      name: `${id} ${direction}`,
       layers: layers.map(({ key, url, width, height }) => ({
         key,
         url,

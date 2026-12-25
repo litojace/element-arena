@@ -13,16 +13,12 @@ import {
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush";
 import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
 import { withPage } from "../champion-redesign/browser";
-import { previewTailored } from "../../apps/client/src/skins/tailored/preview";
 import "../../apps/client/src/skins/tailored";
-import { directionOf, PICKED } from "./looks";
 
 const [, , wanted = ""] = process.argv;
 const VIEWS: Facing[] = ["down", "left", "up"];
 for (const id of Object.keys(POLISHED) as (keyof typeof POLISHED)[])
   useRedesign(id, POLISHED[id]!);
-for (const skin of Object.keys(PICKED))
-  previewTailored(skin, directionOf("pick", skin));
 
 interface Pair {
   key: string;

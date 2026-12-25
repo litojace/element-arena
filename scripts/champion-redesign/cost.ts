@@ -23,7 +23,7 @@ import {
 import { creatureSvgRenderer } from "../../apps/client/src/creature-design";
 import {
   previewTailored,
-  type Direction,
+  type Asked,
 } from "../../apps/client/src/skins/tailored/preview";
 import "../../apps/client/src/skins/tailored/index";
 import { withPage } from "./browser";
@@ -32,7 +32,7 @@ import { candidates } from "./candidates";
 const [X, Y, W, H] = [-20, -40, 240, 250];
 const DIRS: Facing[] = ["down", "left", "right", "up"];
 const SKIN = process.env.COST_SKIN,
-  TAILORED = process.env.COST_TAILORED as Direction | undefined;
+  TAILORED = process.env.COST_TAILORED as Asked | undefined;
 const lookOf = (id: CharacterId) =>
   SKIN ? { skin: `${id}-${SKIN}`, stage: 3 } : null;
 

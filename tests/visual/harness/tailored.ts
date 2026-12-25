@@ -1,8 +1,8 @@
-// The tailored costumes being tried (apps/client/src/skins/tailored/) in place
-// of the ones the game wears, when the page asks for a direction: `__tailored`
-// set before it loads, or VITE_TAILORED for a whole server.
+// Another drawing of the tailored costumes (apps/client/src/skins/tailored/)
+// than the one the game wears, when the page asks for one: `__tailored` set
+// before it loads, or VITE_TAILORED for a whole server.
 import {
-  directionOf,
+  askedFor,
   SKIN_STAGES,
   tailoredLooks,
   type Version,
@@ -16,10 +16,10 @@ const { __tailored, __redesignCrops } = window as {
   __redesignCrops?: object;
 };
 const version: Version =
-  __tailored ?? (import.meta.env.VITE_TAILORED || "today");
-if (version !== "today")
+  __tailored ?? (import.meta.env.VITE_TAILORED || "pick");
+if (version !== "pick")
   for (const { key, look } of tailoredLooks(SKIN_STAGES)) {
-    previewTailored(look!.skin, directionOf(version, look!.skin));
+    previewTailored(look!.skin, askedFor(version));
     // Nothing is cut off where the page brings no measured crops.
     if (!__redesignCrops) {
       const all = Object.fromEntries(

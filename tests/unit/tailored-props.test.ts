@@ -4,6 +4,7 @@ import { fightAssets, rigAssets } from "../../apps/client/src/animation/assets";
 import {
   creatureParts,
   creatureSvgRenderer,
+  type CreaturePart,
 } from "../../apps/client/src/creature-design";
 import {
   heldCandle,
@@ -21,8 +22,8 @@ import "../../apps/client/src/skins/tailored";
 const LOOK = { skin: "voltkit-hon-viet", stage: 1 };
 const CANVAS = "-40 -40 280 280";
 const draw = (
-  dir: "down" | "left",
-  part: "body" | "armL",
+  dir: "down" | "left" | "up",
+  part: CreaturePart,
   arms: "rest" | "raised" = "rest",
 ) =>
   creatureSvgRenderer(
@@ -33,16 +34,24 @@ const draw = (
     false,
     arms,
   )(part, CANVAS);
-/** Where a drawing's lit piece is, through every transform round it. */
-function litAt(svg: string) {
-  const open: string[] = [];
+/** Where a drawing's lit pieces are, through every transform round each. */
+function allLit(svg: string) {
+  const open: string[] = [],
+    found: { x: number; y: number }[] = [];
   for (const [tag, close] of svg.matchAll(/<(\/?)g\b[^>]*>/g)) {
     if (close) open.pop();
-    else if (tag.includes('class="lume"')) break;
-    else open.push(/transform="([^"]*)"/.exec(tag)?.[1] ?? "");
+    else {
+      if (tag.includes('class="lume"')) found.push(originOf(open));
+      open.push(/transform="([^"]*)"/.exec(tag)?.[1] ?? "");
+    }
   }
+  return found;
+}
+const litAt = (svg: string) => allLit(svg)[0]!;
+/** Where the origin of a drawing inside these transforms lands. */
+function originOf(transforms: readonly string[]) {
   let [x, y] = [0, 0];
-  for (const transform of open.reverse())
+  for (const transform of [...transforms].reverse())
     for (const [, kind, list] of [
       ...transform.matchAll(/(\w+)\(([^)]*)\)/g),
     ].reverse()) {
@@ -77,6 +86,18 @@ describe("the star lantern's living flame", () => {
       lit = litAt(draw(dir, part as "body"));
     expect(lit.x).toBeCloseTo(x, 0);
     expect(lit.y).toBeCloseTo(y, 0);
+  });
+  it("hangs as far out and as high from behind", () => {
+    previewTailored(LOOK.skin, "a");
+    const front = litAt(draw("down", "body")),
+      behind = creatureParts.flatMap((part) => allLit(draw("up", part)));
+    expect(
+      behind.some(
+        ({ x, y }) =>
+          Math.abs(x - (200 - front.x)) < 6 && Math.abs(y - front.y) < 3,
+      ),
+      `front ${JSON.stringify(front)}, behind ${JSON.stringify(behind)}`,
+    ).toBe(true);
   });
   it.each([
     ["down", false],
