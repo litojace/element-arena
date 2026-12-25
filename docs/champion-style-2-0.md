@@ -199,6 +199,12 @@ Every skin of all 18 is worn on the new body, so each part says where it goes:
   to where only the feet show (`plush/garment-cut.ts`). A short top may show the belly.
 - **Sleeves** belong to the arm. A plush paw takes them from `sleeve` in `draw`; an arm of
   its own shape (Sunbara, Shadopus, Mossloth, Duskveil) has a `*-dress.ts` with its cuts.
+- **A sleeve and its garment are one** (`plush/sleeve.ts`, the "hem" end in `plush/arm-shape.ts`):
+  no ink across the shoulder and none inside the chest. The outer line runs from the neck into
+  the sleeve; the inner one starts at the armpit and thins out. A real seam is a thin line in
+  darker cloth at the armhole (`Sleeve.seam`), and none on a Hồn Việt shirt, cut in one piece.
+  Where a costume has a mantle on the shoulders, the hanging arm comes out from under it
+  (`skins/under-mantle.ts`).
 - **Headwear** is measured: `fullHeadwear` for helmets and hoods, wrapped in all four
   views, `tiedRound` for bands, `haloHeight` for halos. A halo rings a sprout or a hood's
   tip whole, drawn over it.

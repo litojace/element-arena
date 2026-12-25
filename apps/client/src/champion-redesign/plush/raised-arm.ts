@@ -129,15 +129,17 @@ export function raisedArms(
         dot(-6.6, 19.6, 1.9, 2.1, pad, 0.95) +
         dot(6.6, 19.6, 1.9, 2.1, pad, 0.95);
   const across = tucked ? TUCKED : OPEN;
+  // Under a sleeve there is only the paw: no fur shows at the shoulder.
+  const shape = sleeve ? OPEN.edge : EDGE;
   const arm =
     under +
     k.form(
-      `${EDGE}Z`,
+      `${shape}Z`,
       coat,
       palm + line("M-5 31.4V28.6M5 31.4V28.6", fur.ink, 1.7, 0.55),
-      { outline: isOpen ? across.edge : EDGE },
+      { outline: isOpen && !sleeve ? across.edge : shape },
     ) +
-    (isOpen
+    (isOpen && !sleeve
       ? across.swells
           .map((run) => flat(swelling(run, CHAMPION_OUTLINE), fur.ink))
           .join("")

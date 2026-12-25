@@ -486,14 +486,8 @@ export const sunbaraRedesign: Redesign = {
               .join(""),
       };
     }
-    if (sleeve) {
-      const { armL, armR } = sunbaraSleeves(k, dir, sleeve);
-      layers = {
-        ...layers,
-        armL: layers.armL + armL,
-        armR: layers.armR + armR,
-      };
-    }
+    if (sleeve)
+      layers = { ...layers, ...sunbaraSleeves(k, dir, sleeve, layers) };
     if (ctx.arms === "raised")
       Object.assign(
         layers,

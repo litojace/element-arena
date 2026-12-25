@@ -78,7 +78,14 @@ export interface RedesignContext {
  * own bracelet closes it), how it is cut.
  */
 export interface Sleeve {
+  /** The garment's front: the sleeve's color at the shoulder. */
+  front: string;
+  /** Its own farther down: a dark one is lighter there, so it reads. */
   cloth: string;
+  /** Its garment has a seam at the armhole: what is on its front ends there. */
+  seam?: boolean;
+  /** The champion's line, for where the sleeve's thins to nothing. */
+  ink: string;
   trim: string | null;
   /** A line of trim round the whole cloth, where no cuff closes it. */
   piping?: string | null;

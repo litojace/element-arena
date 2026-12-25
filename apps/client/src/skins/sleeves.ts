@@ -20,6 +20,15 @@ const WIDE: ReadonlySet<ModernTheme> = new Set<ModernTheme>([
   "hua",
 ]);
 
+/**
+ * An áo dài is cut in one from the neck to the wrist (raglan): nothing shows
+ * at its shoulder. Every other sleeve is sewn on at the armhole.
+ */
+const RAGLAN: ReadonlySet<ModernTheme> = new Set<ModernTheme>([
+  "viet",
+  "vietlegend",
+]);
+
 /** What differs from the cloth of the front, by collection and champion; null: a vest. */
 const OWN: Partial<
   Record<`${ModernTheme}:${CharacterId}`, Partial<Sleeve> | null>
@@ -47,13 +56,20 @@ const apart = (cloth: string) =>
   luminance(cloth) < DARK ? mixHex(brighter(cloth), "#ffffff", 0.08) : cloth;
 
 /** A Rare robe's: a kimono's hang wide, the court's velvet is fitted. */
-function rareSleeve(id: CharacterId, art: SkinArt | undefined): Sleeve | null {
+function rareSleeve(
+  id: CharacterId,
+  art: SkinArt | undefined,
+  { dark: ink }: Palette,
+): Sleeve | null {
   const worn = art?.accessories?.find((a) => a.startsWith("fashion-"));
   const collection = worn?.slice("fashion-".length) as RareCollection;
   const robe = rareCloth(collection, id);
   return (
     robe && {
+      front: robe.cloth,
+      seam: true,
       cloth: apart(robe.cloth),
+      ink,
       trim: robe.trim,
       cut: collection === "moonlit-tea" ? "wide" : "fitted",
     }
@@ -67,14 +83,17 @@ export function sleeveOf(
 ): Sleeve | null {
   if (!redesignOf(id)) return null;
   const worn = art?.accessories?.find((a) => a.startsWith("modern-"));
-  if (!worn) return rareSleeve(id, art);
+  if (!worn) return rareSleeve(id, art, palette);
   const theme = worn.slice("modern-".length) as ModernTheme;
   const own = OWN[`${theme}:${id}`];
   if (own === null) return null;
   const front = outfitCloth(theme, id, palette);
   if (!front) return null;
   return {
+    front: front.cloth,
+    seam: !RAGLAN.has(theme),
     cloth: apart(front.cloth),
+    ink: palette.dark,
     trim: front.trim ?? mixHex(front.cloth, "#ffffff", 0.3),
     cut: WIDE.has(theme) ? "wide" : "fitted",
     ...own,

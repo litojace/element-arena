@@ -12,7 +12,7 @@ import {
 } from "../kit";
 import type { Redesign, RedesignContext, RedesignView } from "../registry";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
-import { spineSleeve } from "./sleeve";
+import { pastHem, spineSleeve } from "./sleeve";
 import { bodyOf, furOf, headFrom } from "./base";
 import { rounded, type Spine } from "./materials";
 import { blush, lampLight, type Kit } from "./soft";
@@ -344,9 +344,15 @@ export const shadopusPolished: Redesign = {
       tentacle(k, t, `${name}o`, at(turn(OUTER)), out, 4) +
       tentacle(k, t, `${name}i`, at(turn(INNER)), out, 3);
     const same = (s: Spine) => s;
-    const arm = (name: string, spine: Spine, out: 1 | -1) =>
-      tentacle(k, t, name, spine, out) +
-      (sleeve ? spineSleeve(k, sleeve, spine, `${name}Sleeve`) : "");
+    const arm = (name: "armL" | "armR", spine: Spine, out: 1 | -1) => {
+      const bare = tentacle(k, t, name, spine, out);
+      if (!sleeve) return bare;
+      const across = !side ? null : name === "armL" ? "behind" : "across";
+      return (
+        pastHem(k, bare, spine) +
+        spineSleeve(k, sleeve, spine, `${name}Sleeve`, { across })
+      );
+    };
     return {
       layers: {
         body,

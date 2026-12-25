@@ -131,6 +131,14 @@ const lightOn = (spine: Spine, opens?: number): [Pt, Pt] => {
       ];
 };
 
+/** How far up from a cuff the arm under a sleeve is drawn. */
+const UNDER_CUFF = 0.16;
+/** The paw out of a sleeve: of the arm in it there is only the end. */
+const pawOut = (spine: Spine, cuff: number): Spine =>
+  alongSpine(spine, 5, [Math.max(0, cuff - UNDER_CUFF), 1]).map(
+    ({ x, y, half }) => [x, y, half] as const,
+  );
+
 /** One arm, its paw closed, with a costume's sleeve on it. */
 export function restingArm(
   k: Kit,
@@ -141,7 +149,10 @@ export function restingArm(
   sleeve?: Sleeve | null,
 ) {
   const across = dir !== "left" ? null : name === "armL" ? "behind" : "across";
-  const { fill, edge, crease, opens } = armShape(spine, across, starts);
+  // A sleeve is one with the garment's front, so no fur is between the two.
+  const { fill, edge, crease, opens } = sleeve
+    ? armShape(pawOut(spine, cuff), "behind")
+    : armShape(spine, across, starts);
   // Across the body the arm has no color at its open shoulder: the body's shows.
   const isOpen = opens !== undefined;
   return (
@@ -168,7 +179,9 @@ export function restingArm(
       { outline: edge },
     ) +
     (crease ? flat(crease, fur.ink) : "") +
-    (sleeve ? spineSleeve(k, sleeve, spine, `${name}Sleeve`, cuff) : "")
+    (sleeve
+      ? spineSleeve(k, sleeve, spine, `${name}Sleeve`, { across, cuff, starts })
+      : "")
   );
 }
 

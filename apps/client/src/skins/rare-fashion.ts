@@ -81,6 +81,24 @@ export function rareCloth(collection: RareCollection, id: CharacterId) {
   return null;
 }
 
+/** The Astral Court's shoulder mantle on a torso this wide. */
+export function mantleShape(torso: ReturnType<typeof cutBox>, dir: Facing) {
+  const C = 100 + (dir === "left" ? -7 : dir === "right" ? 7 : 0) + (torso.x0 + torso.x1) / 2,
+    half = (torso.x1 - torso.x0) / 2 + 9,
+    top = torso.y0 - 3;
+  // The scalloped hem, from right to left.
+  const hem = Array.from({ length: 6 }, (_, i) => {
+    const x0 = C + half - (i * half) / 3,
+      x1 = x0 - half / 3;
+    return `Q${(x0 + x1) / 2} ${top + 19} ${x1} ${top + 13}`;
+  }).join("");
+  return {
+    half,
+    top,
+    path: `M${C - half} ${top + 13}Q${C - half} ${top - 1} ${C} ${top - 2}Q${C + half} ${top - 1} ${C + half} ${top + 13}${hem}Z`,
+  };
+}
+
 /** `cut` is the garment's outline; `hip`, the same ending at the hips, places what is worn at the waist. */
 export function rareFashion(
   collection: RareCollection,
@@ -315,15 +333,7 @@ export function rareFashion(
       );
       // Shoulder mantle, scalloped, with fringed gold epaulettes. It sits on
       // the shoulders, under the chin, so it never paints over the face.
-      const mW = W + 9,
-        mY = T - 3;
-      // Top edge over the shoulders, then a scalloped hem back from right to left.
-      const scallops = Array.from({ length: 6 }, (_, i) => {
-        const x0 = C + mW - (i * mW) / 3,
-          x1 = x0 - mW / 3;
-        return `Q${(x0 + x1) / 2} ${mY + 19} ${x1} ${mY + 13}`;
-      }).join("");
-      const mantlePath = `M${C - mW} ${mY + 13}Q${C - mW} ${mY - 1} ${C} ${mY - 2}Q${C + mW} ${mY - 1} ${C + mW} ${mY + 13}${scallops}Z`;
+      const { path: mantlePath, half: mW, top: mY } = mantleShape(box, dir);
       put(
         backPart,
         path(mantlePath, mantle) +

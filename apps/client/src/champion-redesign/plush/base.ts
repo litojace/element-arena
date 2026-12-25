@@ -169,9 +169,11 @@ export function bodyOf(
   /** One arm with its sleeve: in its own pose, or folded along `edge`. */
   const limb = (edge: string, name: "armL" | "armR") => {
     const own = pose(name);
-    return own
-      ? restingArm(k, dir, limbs, own, name, sleeve)
-      : folded(edge) + (sleeves[name] ?? "");
+    if (own) return restingArm(k, dir, limbs, own, name, sleeve);
+    const bare = folded(edge);
+    return sleeve
+      ? restingSleeves(k, dir, sleeve, { [name]: bare })[name]!
+      : bare;
   };
   const inHand = held
     ? group(
@@ -181,7 +183,6 @@ export function bodyOf(
       )
     : "";
   const shade = underHead(k, fur.deep);
-  const sleeves: Layers = sleeve ? restingSleeves(k, dir, sleeve) : {};
   if (dir === "left")
     return {
       legL: stub(k, limbs, 100 - foot.out + 5, foot.half),

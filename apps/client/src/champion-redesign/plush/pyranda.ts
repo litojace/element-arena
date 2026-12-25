@@ -361,9 +361,9 @@ const pyrandaIn = (b: Build): Redesign => ({
         { outline: edge },
       );
     const look = (x: number) => lowered(eye(x, "#ffb84d", e.w, e.h), e.dy);
-    const sleeves: Layers = ctx.sleeve
-      ? restingSleeves(k, dir, ctx.sleeve)
-      : {};
+    /** Its arms, in the sleeves of what it wears. */
+    const inSleeves = (arms: Pick<Layers, "armL" | "armR">) =>
+      ctx.sleeve ? restingSleeves(k, dir, ctx.sleeve, arms) : arms;
     let layers: Layers;
     if (dir === "left") {
       layers = {
@@ -378,8 +378,7 @@ const pyrandaIn = (b: Build): Redesign => ({
           ) + (b.strap ? strap(t, "M80 124Q102 136 128 143") : ""),
         armR:
           inPaws(t, 74, 141) +
-          limb("arm", figure.arm.side) +
-          (sleeves.armR ?? ""),
+          inSleeves({ armR: limb("arm", figure.arm.side) }).armR,
         earFar:
           ear(k, t, b, shift(b.ear.far)) + ear(k, t, b, shift(b.ear.near)),
         // Its left temple, so only its left side shows it (owner, 8 Dec).
@@ -388,13 +387,8 @@ const pyrandaIn = (b: Build): Redesign => ({
       };
     } else {
       const back = dir === "up";
-      const paw = (out: number) => {
-        const at = sided(out);
-        return (
-          limb(`arm${out}`, at(figure.arm.front)) +
-          ((out < 0 ? sleeves.armL : sleeves.armR) ?? "")
-        );
-      };
+      const paw = (out: number) =>
+        limb(`arm${out}`, sided(out)(figure.arm.front));
       layers = {
         tail: brush(k, t, b.tail.front, back),
         legL: stub(k, sock, 100 - foot.out, foot.half),
@@ -416,8 +410,7 @@ const pyrandaIn = (b: Build): Redesign => ({
             ? ""
             : (b.strap ? strap(t, "M76 124Q98 137 128 144") : "") +
               inPaws(t, 100, 148)),
-        armL: paw(-1),
-        armR: paw(1),
+        ...inSleeves({ armL: paw(-1), armR: paw(1) }),
         earFar: ear(k, t, b, sided(-1), back) + ear(k, t, b, sided(1), back),
         head: back
           ? headBack(k, t, b)

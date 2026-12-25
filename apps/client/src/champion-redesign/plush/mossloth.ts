@@ -344,37 +344,29 @@ export const mosslothPolished: Redesign = {
       fur: t.fur,
       belly: t.belly,
     });
-    const dressed = sleeve && mosslothSleeves(k, dir, sleeve);
+    const arms = {
+      armL: side
+        ? ""
+        : hooks(mirroredStrokes(HOOKS.front)) +
+          arm(
+            k,
+            t,
+            dir,
+            "armL",
+            mirroredPath(ARM.front),
+            mirroredStrokes(strokes),
+          ),
+      armR: side
+        ? hooks(HOOKS.side) +
+          arm(k, t, dir, "armR", ARM.side, "M97 133q-3 4-3 8M91 149q-2 4-2 7")
+        : hooks(HOOKS.front) + arm(k, t, dir, "armR", ARM.front, strokes),
+    };
     return {
       layers: {
         body,
         legL,
         legR,
-        armL: side
-          ? ""
-          : hooks(mirroredStrokes(HOOKS.front)) +
-            arm(
-              k,
-              t,
-              dir,
-              "armL",
-              mirroredPath(ARM.front),
-              mirroredStrokes(strokes),
-            ) +
-            (dressed?.armL ?? ""),
-        armR:
-          (side
-            ? hooks(HOOKS.side) +
-              arm(
-                k,
-                t,
-                dir,
-                "armR",
-                ARM.side,
-                "M97 133q-3 4-3 8M91 149q-2 4-2 7",
-              )
-            : hooks(HOOKS.front) + arm(k, t, dir, "armR", ARM.front, strokes)) +
-          (dressed?.armR ?? ""),
+        ...(sleeve ? mosslothSleeves(k, dir, sleeve, arms) : arms),
         wings: garden(k, t, dir, skin),
         ears: side ? ear(t, 124) : ear(t, 57) + ear(t, 143),
         earFar: "",
