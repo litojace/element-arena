@@ -1,3 +1,4 @@
+import type { CharacterId } from "@arena/shared";
 import { redesignOf } from "../champion-redesign/registry";
 import type { Kit } from "./modern-designs";
 
@@ -48,12 +49,12 @@ export function overTop(
 
 /** The bow a cord is tied in, onto what a redesigned champion has on its back. */
 export function cordKnot(
-  k: Pen & Pick<Kit, "id" | "back">,
+  k: Pen & Pick<Kit, "id">,
   thing: string,
   [x, y]: Point,
   cord: string,
 ) {
-  if (!k.back || !redesignOf(k.id)) return "";
+  if (!redesignOf(k.id)) return "";
   const loop = (s: number) =>
     k.path(
       `M${x} ${y}Q${x + s * 4} ${y - 6} ${x + s * 8} ${y - 3}Q${x + s * 7} ${y + 2} ${x} ${y}Z`,
@@ -68,4 +69,26 @@ export function cordKnot(
       1.4,
     );
   return `<g data-strap="${thing}">${loop(-1)}${loop(1)}${k.circle(x, y, 1.9, cord, k.ink, 0.6)}</g>`;
+}
+
+/**
+ * Where a cord goes round a redesigned champion's tail, from the inside of its
+ * curl to the outside, where what hangs from it is tied (from the front).
+ */
+const ROUND_THE_TAIL: Partial<Record<CharacterId, readonly [Point, Point]>> = {
+  pangrove: [
+    [151, 132.5],
+    [168, 135],
+  ],
+};
+/** That cord, for a lantern on the tail (skin-art.ts, `lantern-tassels`). */
+export function tailCord(id: CharacterId, ink: string, cord: string) {
+  const ends = redesignOf(id) && ROUND_THE_TAIL[id];
+  if (!ends) return "";
+  const [[x0, y0], [x1, y1]] = ends,
+    run = `M${x0} ${y0}Q${(x0 + x1) / 2} ${(y0 + y1) / 2 + 4} ${x1} ${y1}`;
+  return (
+    `<g data-strap="lantern" fill="none"><path d="${run}" stroke="${ink}" stroke-width="3.8"/>` +
+    `<path d="${run}" stroke="${cord}" stroke-width="2"/><circle cx="${x1}" cy="${y1}" r="1.9" fill="${cord}" stroke="${ink}" stroke-width="0.8"/></g>`
+  );
 }

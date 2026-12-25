@@ -18,10 +18,13 @@ import { drawClassic } from "./classic-cast";
 // by a clip against another part. A clip to the piece's own outline (a 2.0
 // ear's fur and light kept inside it) turns with it, and is fine. tests/visual/ear-joint.spec.ts looks at
 // Pyranda's joint through the whole sway.
-// One piece is cut along the head on purpose: the near ear once more, over a
-// hat it comes out of (champion-redesign/near-ear.ts). It can't gape: the same
-// ear stands whole behind the head, the cut has its own line, and the hat holds
-// it nearly still (`holdInHat`; tests/unit/near-ear.test.ts).
+// One piece is cut along the head on purpose, the exception of 25 Dec 2026 to
+// the owner's rule of 9 Dec: the near ear once more, over a hat it comes out of
+// (champion-redesign/near-ear.ts). The rule is there so that no ear shows a gap
+// or an unlined edge at its root. This one can't: the same ear stands whole
+// behind the head, the cut has its own line, and the hat holds it nearly still
+// (`holdInHat`). tests/visual/ear-joint.spec.ts looks at its root through half
+// as wide a sway again.
 const SWAYING = ["ears", "earFar"] as const;
 
 type Layers = ReturnType<typeof creatureLayers>["layers"];

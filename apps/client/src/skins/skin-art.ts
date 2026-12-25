@@ -1,3 +1,4 @@
+import { tailCord } from "./carry-strap";
 import { redesignOf } from "../champion-redesign/registry";
 import { tiedRound } from "./head-stretch";
 import { headSeat } from "./head-seat";
@@ -2744,7 +2745,7 @@ function drawnAccessory(
       ];
     case "lantern-tassels":
       return tail(
-        `<path d="M168 136v8" stroke="#ffd65b" stroke-width="2"/><path d="M164 144h8l-1 12h-6z" fill="#ff4f4f" stroke="${ink}"/>`,
+        `${tailCord(id, ink, "#ffd65b")}<path d="M168 136v8" stroke="#ffd65b" stroke-width="2"/><path d="M164 144h8l-1 12h-6z" fill="#ff4f4f" stroke="${ink}"/>`,
       );
     case "gradcap":
       return [

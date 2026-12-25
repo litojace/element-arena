@@ -17,8 +17,14 @@ const CARRIED = [
 type Champion = (typeof CARRIED)[number][0];
 /** Where a champion stands. */
 const FLOOR = 172;
+/** Where the shell on its moss ends in profile, facing left. */
+const SHELL_ENDS = 146;
 const VIEWS = ["down", "left", "up"] as const;
-afterEach(() => CARRIED.forEach(([id]) => useRedesign(id, null)));
+afterEach(() =>
+  [...CARRIED.map(([id]) => id), "pangrove" as const].forEach((id) =>
+    useRedesign(id, null),
+  ),
+);
 
 const drawn = (id: Champion, collection: string, dir: (typeof VIEWS)[number]) =>
   Object.values(
@@ -46,5 +52,26 @@ describe("what a costume carries on its back or at its hip", () => {
           .map(Number);
       expect(y + height, dir).toBeLessThan(FLOOR);
     }
+  });
+
+  it("leaves Mossloth's snail in sight beside the scroll, tied to the moss", () => {
+    useRedesign("mossloth", POLISHED.mossloth!);
+    const svg = drawn("mossloth", "hon-viet", "left"),
+      // The scroll's top roller, and the end of the snail's shell on the moss.
+      [, roller] = /data-prop="scroll"><rect x="[\d.]+"[^>]*><rect x="([\d.]+)"/
+        .exec(svg)!
+        .map(Number);
+    expect(roller).toBeGreaterThan(SHELL_ENDS);
+    expect(ties(svg)).toBeGreaterThan(0);
+  });
+
+  it("ties Pangrove's paper lantern round its tail", () => {
+    const lantern = (dir: (typeof VIEWS)[number]) =>
+      creatureLayers("pangrove", dir, "normal", {
+        skin: "pangrove-lantern-night",
+      }).layers.tail;
+    for (const dir of VIEWS) expect(ties(lantern(dir)), dir).toBe(0);
+    useRedesign("pangrove", POLISHED.pangrove!);
+    for (const dir of VIEWS) expect(ties(lantern(dir)), dir).toBe(1);
   });
 });

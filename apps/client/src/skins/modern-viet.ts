@@ -70,19 +70,12 @@ export function scrollSpot(k: Pick<Kit, "id" | "side" | "back" | "C" | "T">) {
   const s = k.side ? -k.side : 1;
   if (k.back)
     return { x: k.C - asideOnBack(k), y: k.T + (turnedRound(k) ? 9 : -4), s };
-  // A redesigned one's hangs on the moss, under the ear.
-  const y = redesignOf(k.id) ? k.T - 6 : k.T - 30;
-  return {
-    x: overShoulder(
-      k,
-      { side: redesignOf(k.id) ? 38 : 22, front: 46 },
-      s,
-      y + 10,
-      6,
-    ),
-    y,
-    s,
-  };
+  // A redesigned one's hangs on the moss, under the ear, clear of its snail.
+  const [up, out] = redesignOf(k.id)
+      ? [k.side ? 1 : 6, { side: 57, front: 46 }]
+      : [30, { side: 22, front: 46 }],
+    y = k.T - up;
+  return { x: overShoulder(k, out, s, y + 10, 6), y, s };
 }
 /** Pangrove's lotus-leaf hat: riding the crown, its edge above the ears. */
 export const LOTUS_LEAF_HAT: HatOptions = {
