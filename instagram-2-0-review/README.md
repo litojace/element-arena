@@ -36,3 +36,10 @@ Not posted, not scheduled. Launch posts wait for the owner's yes.
 Numbers and names come from the code: `RAID_BOSS_ORDER.length` (7),
 `RAID_BOSSES[id].name / element / color`, and `MODE_SIZE.raid - 1` friends (3).
 `boss-tiles-3x.png`: every tile at 3x, nearest-neighbour.
+
+## Set 7 (25 Dec): account 1's "PICTURES 2.0: GO"
+
+From `claude/game-2-0` at `add1887e3` (#320, 8062781752 and 8063075038).
+- Made: the 06 Pyranda, 14 Terradon and 15 Sunbara spotlights and the 31 raid bosses, in feed, story and square (contact-sheet-7.jpg).
+- Waits: the roster, which shows Glacelle and Cindrake (they wait for account 1's next small head), and the TikTok cover 3 (skins wait for a second word).
+- Checks: font check and label clearance passed on every picture. The widened-viewBox count finds nothing outside the frame for any of the 18, in three views. final-checks/*-tops-4x.png and boss-tiles-4x.png are whole.

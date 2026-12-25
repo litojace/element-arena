@@ -1,8 +1,16 @@
 diff --git a/scripts/instagram/make-posts.mjs b/scripts/instagram/make-posts.mjs
-index 7b1ae2120..2469bb92f 100644
+index 7b1ae2120..71bebe67c 100644
 --- a/scripts/instagram/make-posts.mjs
 +++ b/scripts/instagram/make-posts.mjs
-@@ -36,12 +36,16 @@ import {
+@@ -26,6 +26,7 @@
+ // left and right edges of a feed post; a story keeps its words out of the
+ // top 260 px and bottom 330 px, where Instagram draws its own bars.
+ import { chromium } from "@playwright/test";
++import { execFileSync } from "node:child_process";
+ import {
+   existsSync,
+   mkdirSync,
+@@ -36,12 +37,16 @@ import {
  import { tmpdir } from "node:os";
  import path from "node:path";
  import { fileURLToPath } from "node:url";
@@ -20,7 +28,7 @@ index 7b1ae2120..2469bb92f 100644
  import { assertNoFontFallback } from "../../tests/visual/font-fallback";
  import { POSTER_FONTS } from "../shared/poster-fonts.mjs";
  
-@@ -54,6 +58,8 @@ const OUT = path.join(ROOT, "instagram");
+@@ -54,6 +59,8 @@ const OUT = path.join(ROOT, "instagram");
  const TMP = mkdtempSync(path.join(tmpdir(), "instagram-"));
  const at = (p) => path.join(ROOT, p);
  const url = (p) => "file://" + at(p);
@@ -29,7 +37,7 @@ index 7b1ae2120..2469bb92f 100644
  
  const SIZES = {
    feed: [1080, 1350],
-@@ -289,11 +295,41 @@ const POSTS = [
+@@ -289,11 +296,41 @@ const POSTS = [
    },
  ];
  
@@ -72,7 +80,7 @@ index 7b1ae2120..2469bb92f 100644
  /** Where to play: the Lobby's PLAY, an ink block with the red bar under it. */
  const PLAY = `<div class="play"><span>Play free · link in bio</span></div>`;
  
-@@ -310,12 +346,17 @@ html, body { margin: 0; overflow: hidden; background: var(--ink); color: var(--i
+@@ -310,12 +347,17 @@ html, body { margin: 0; overflow: hidden; background: var(--ink); color: var(--i
  .logo span { display: flex; align-items: center; gap: 16px; transform: skewX(10deg); font: 400 44px/1 Anton; text-transform: uppercase; letter-spacing: .02em; color: #fff; }
  .logo img { width: 60px; height: 60px; border: 3px solid #fff; }
  .logo b { font-weight: 400; color: #ffd65b; margin-left: -16px; }
@@ -90,7 +98,7 @@ index 7b1ae2120..2469bb92f 100644
  /* A word huge and outlined behind the picture, as the Lobby's fighter name. */
  .big { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-7deg); font: 400 var(--big, 420px)/.8 Anton; text-transform: uppercase; white-space: nowrap; color: rgba(255,255,255,.42); -webkit-text-stroke: 4px rgba(13,13,15,.55); }
  /* A white clipping: the Lobby's cards. */
-@@ -330,7 +371,7 @@ const SAFE = {
+@@ -330,7 +372,7 @@ const SAFE = {
  };
  /** Smaller type for the square, where the words have less room. */
  const SQUARE = `h1 { font-size: 96px; } p { font-size: 28px; } .chip { font-size: 23px; }
@@ -99,7 +107,7 @@ index 7b1ae2120..2469bb92f 100644
  
  /**
   * The page as a column inside the safe area: the words on top, the picture
-@@ -409,7 +450,7 @@ const drawing = (id) =>
+@@ -409,7 +451,7 @@ const drawing = (id) =>
  function rosterPost(post, size) {
    const small = size === "square";
    const story = size === "story";
@@ -108,7 +116,7 @@ index 7b1ae2120..2469bb92f 100644
    // Two per element, in the game's element order (as the Fighters screen).
    const order = Object.keys(EL);
    const cells = Object.keys(CHARACTERS)
-@@ -437,7 +478,8 @@ function rosterPost(post, size) {
+@@ -437,7 +479,8 @@ function rosterPost(post, size) {
  h1 { color: #fff; } h1 em { font-style: normal; color: var(--el); }
  p { color: #d8d8de; }
  .play { background: var(--el); } .play span { color: var(--ink); }
@@ -118,7 +126,7 @@ index 7b1ae2120..2469bb92f 100644
  figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
  .tile { display: block; width: ${cell}px; height: ${cell}px; background: radial-gradient(circle, rgba(0,0,0,.16) 1.6px, transparent 2.2px) 0 0 / 10px 10px, var(--tile); border: 3px solid #fff; box-shadow: 6px 6px 0 rgba(255,255,255,.12); }
  .tile img { width: 100%; height: 100%; object-fit: contain; }
-@@ -448,6 +490,47 @@ figcaption small { display: block; margin-top: 4px; font: 800 ${small ? 13 : 16}
+@@ -448,6 +491,47 @@ figcaption small { display: block; margin-top: 4px; font: 800 ${small ? 13 : 16}
    );
  }
  
@@ -166,16 +174,21 @@ index 7b1ae2120..2469bb92f 100644
  /** A champion as the Lobby shows one: its name huge behind it, its kit below. */
  function championPost(post, size) {
    const c = champ(post.champion);
-@@ -496,7 +579,7 @@ li.ult b { color: var(--el); } li.ult span { color: #fff; }`;
+@@ -495,8 +579,11 @@ li.ult b { color: var(--el); } li.ult span { color: #fff; }`;
+   // (each move with its button) never shrinks it.
    const hero =
      size === "story"
-       ? `.hero { inset: auto; right: 10px; top: 330px; width: 600px; height: 600px; }`
+-      ? `.hero { inset: auto; right: 10px; top: 330px; width: 600px; height: 600px; }`
 -      : `.hero { inset: auto; right: 10px; top: 150px; width: 560px; height: 560px; }`;
++      ? // Below the label and beside the name, for every champion (LEAD,
++        // 23 Dec: Pyranda's ear covered the label); heroClearOfLabels()
++        // fails the bake if any of its pixels still meet one.
++        `.hero { inset: auto; right: 10px; top: ${LAUNCH ? 500 : 330}px; width: ${LAUNCH ? 520 : 600}px; height: ${LAUNCH ? 520 : 600}px; }`
 +      : `.hero { inset: auto; right: 10px; top: ${LAUNCH ? 226 : 150}px; width: ${LAUNCH ? 510 : 560}px; height: ${LAUNCH ? 510 : 560}px; }`;
    return (
      back +
      flow(size, head, ``, `<ul>${moves}</ul>`, css + hero) +
-@@ -1185,6 +1268,7 @@ const LAYOUTS = {
+@@ -1185,6 +1272,7 @@ const LAYOUTS = {
    art: artPost,
    shot: shotPost,
    roster: rosterPost,
@@ -183,3 +196,57 @@ index 7b1ae2120..2469bb92f 100644
    champion: championPost,
    skins: skinsPost,
    report: reportPost,
+@@ -1203,6 +1291,45 @@ async function avatar(page) {
+   );
+ }
+ 
++/** Room kept between a champion and any label, px (LEAD, 23 Dec). */
++const LABEL_GAP = 16;
++/**
++ * A champion's drawing, glow included, never meets a label: the page drawn
++ * with the drawing alone on nothing, and every painted pixel (alpha over 8)
++ * looked for inside each label's box (the eyebrow chip, the name plate with
++ * its shadow, each tag), grown by LABEL_GAP. Throws naming what it meets.
++ */
++async function heroClearOfLabels(page, name) {
++  if (!(await page.$(".hero"))) return;
++  const boxes = await page.$$eval(".chip, .plate, .tag", (els) =>
++    els.map((el) => {
++      const r = el.getBoundingClientRect();
++      return { what: el.className, x0: r.left, y0: r.top, x1: r.right, y1: r.bottom };
++    }),
++  );
++  const hide = await page.addStyleTag({
++    content: `body * { visibility: hidden !important; } .hero { visibility: visible !important; } html, body, .page { background: transparent !important; }`,
++  });
++  const shot = path.join(TMP, "hero.png");
++  await page.screenshot({ path: shot, omitBackground: true });
++  await hide.evaluate((el) => el.remove());
++  const met = execFileSync("python3", ["-c", `
++import json, sys
++import numpy as np
++from PIL import Image
++a = np.asarray(Image.open(sys.argv[1]))[..., 3] > 8
++g = ${LABEL_GAP}
++out = []
++for b in json.loads(sys.argv[2]):
++    y0, y1 = max(0, int(b["y0"] - g)), int(b["y1"] + g)
++    x0, x1 = max(0, int(b["x0"] - g)), int(b["x1"] + g)
++    n = int(a[y0:y1, x0:x1].sum())
++    if n: out.append(f'{b["what"]} ({n} px)')
++print("; ".join(out))`, shot, JSON.stringify(boxes)], { encoding: "utf8" }).trim();
++  if (met)
++    throw new Error(`${name}: the champion meets a label (within ${LABEL_GAP} px): ${met}`);
++}
++
+ async function shoot(page, html, [w, h], file, type = "jpeg") {
+   const sheet = path.join(TMP, "page.html");
+   writeFileSync(sheet, `<!doctype html><meta charset="utf-8">${html}`);
+@@ -1213,6 +1340,7 @@ async function shoot(page, html, [w, h], file, type = "jpeg") {
+   // 20-heritage post drew Đ, ồ, ộ in another face, 8 Dec): the bake stops
+   // here rather than write the picture (tests/visual/font-fallback.ts).
+   await assertNoFontFallback(page, path.relative(ROOT, file));
++  await heroClearOfLabels(page, path.relative(ROOT, file));
+   await page.screenshot({
+     path: file,
+     type,
