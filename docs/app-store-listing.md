@@ -282,11 +282,11 @@ the mode's pictures, sounds and words out of the app; "a small amount" needs
 **OWNER:** the demo account's login goes only in App Store Connect (section
 6), never here.
 
-## 3c. Version 1.2 (new draft, 25 Dec 2026: the owner hasn't approved it)
+## 3c. Version 1.2 (texts approved 25 Dec 2026)
 
-The owner approved both texts on 24 Dec 2026 (PT) as they stood at `1f1bd96`,
-then Orb Ball and new victories came in. The texts below are the new draft.
-**Paste neither until the owner approves it.** After that, a change of meaning
+**The owner approved both texts** on 25 Dec 2026 (PT), as they stand at
+`4f3ade1`: What's New and the notes for the reviewer. They replace the ones
+approved on 24 Dec, from before Orb Ball. A change of meaning in either text
 goes back to the owner first.
 
 They say what iPhone and iPad players get since 1.1's build (`cfb6c90`),
