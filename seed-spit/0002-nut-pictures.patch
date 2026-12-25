@@ -1,0 +1,725 @@
+From b6ae0a88146d97f3a331451a1b90b2d763a91942 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 18:13:11 +0000
+Subject: [PATCH 2/2] Seed Spit's nut is put as a picture, one for each way it
+ is turned
+
+Drawn anew it was about 800 triangles a frame, and Mossloth spits three a second. The caster's own colour is a second picture, white, tinted as it is put. Where a nut fades it is drawn, as before.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DkYiJte5r9cT6HXbg7CyQg
+---
+ apps/client/src/graphics-list/share-only.ts   |  40 ++++
+ apps/client/src/graphics-list/snug-outline.ts |   2 +
+ apps/client/src/skill-fx/champion-pictures.ts |  10 +-
+ apps/client/src/skill-fx/mossloth/moss.ts     |  10 +-
+ .../src/skill-fx/mossloth/nut-pictures.ts     |  71 +++++++
+ apps/client/src/skill-fx/mossloth/nut.ts      |   2 +-
+ .../client/src/skill-fx/mossloth/seed-spit.ts |  10 +-
+ tests/unit/nut-pictures.test.ts               |  71 +++++++
+ tests/unit/picture-sheet.test.ts              |  13 +-
+ tests/visual/harness/drawn-and-put.ts         |  78 +++++++
+ tests/visual/picture-sheet.spec.ts            | 198 +++++++++---------
+ 11 files changed, 385 insertions(+), 120 deletions(-)
+ create mode 100644 apps/client/src/graphics-list/share-only.ts
+ create mode 100644 apps/client/src/skill-fx/mossloth/nut-pictures.ts
+ create mode 100644 tests/unit/nut-pictures.test.ts
+ create mode 100644 tests/visual/harness/drawn-and-put.ts
+
+diff --git a/apps/client/src/graphics-list/share-only.ts b/apps/client/src/graphics-list/share-only.ts
+new file mode 100644
+index 00000000..9f92838b
+--- /dev/null
++++ b/apps/client/src/graphics-list/share-only.ts
+@@ -0,0 +1,40 @@
++import type { G } from "../fx-kits";
++import type { Erase } from "./picture-sheet";
++
++/**
++ * A stand-in for a layer, to draw something on whose colours have a share of
++ * its caster's mixed in: it leaves that share alone, in white. Put over the
++ * drawing without one, in any colour, it makes the drawing in that colour
++ * (picture-sheet.ts). It knows the calls such drawings make.
++ */
++export function shareOnly(
++  g: G,
++  erase: Erase,
++  /** How much of the caster's colour is mixed into this one, 0 to 1. */
++  shareOf: (color: number) => number,
++): G {
++  let share = 0;
++  const paint = (shape: () => void) => {
++    // It hides what lies under it, whatever share that had.
++    g.fillStyle(0xffffff, 1);
++    erase(shape);
++    if (!share) return;
++    g.fillStyle(0xffffff, share);
++    shape();
++  };
++  const only: Pick<G, "fillStyle" | "fillCircle" | "fillPoints"> = {
++    fillStyle(color) {
++      share = shareOf(color);
++      return only as G;
++    },
++    fillCircle(x, y, r) {
++      paint(() => void g.fillCircle(x, y, r));
++      return only as G;
++    },
++    fillPoints(points, closeShape) {
++      paint(() => void g.fillPoints(points, closeShape));
++      return only as G;
++    },
++  };
++  return only as G;
++}
+diff --git a/apps/client/src/graphics-list/snug-outline.ts b/apps/client/src/graphics-list/snug-outline.ts
+index a7f98429..35e3b089 100644
+--- a/apps/client/src/graphics-list/snug-outline.ts
++++ b/apps/client/src/graphics-list/snug-outline.ts
+@@ -56,6 +56,8 @@ function pointsTaker(take: (x: number, y: number) => void) {
+       for (let i = 0; i < 6; i += 2) take(at[i], at[i + 1]);
+       return g;
+     },
++    fillCircle: (x: number, y: number, r: number): unknown =>
++      g.fillEllipse(x, y, r * 2, r * 2),
+     fillEllipse(x: number, y: number, width: number, height: number) {
+       for (let i = 0; i < ROUND; i++) {
+         const a = (i / ROUND) * Math.PI * 2;
+diff --git a/apps/client/src/skill-fx/champion-pictures.ts b/apps/client/src/skill-fx/champion-pictures.ts
+index 633a4aca..7bcb29ac 100644
+--- a/apps/client/src/skill-fx/champion-pictures.ts
++++ b/apps/client/src/skill-fx/champion-pictures.ts
+@@ -5,13 +5,14 @@ import type { PictureSheet } from "../graphics-list/picture-sheet";
+ import { gardenPictures } from "../ultimate-fx/garden-pictures";
+ import { stormPictures } from "../ultimate-fx/storm-pictures";
+ import { ultimateFeel } from "../ultimate-moment";
++import { nutPictures } from "./mossloth/nut-pictures";
+ 
+ /** Whose moves put pictures (graphics-list/picture-sheet.ts), and which. */
+ const PICTURES: Partial<
+-  Record<CharacterId, Pick<PictureSheet<string>, "addTo">>
++  Record<CharacterId, readonly Pick<PictureSheet<string>, "addTo">[]>
+ > = {
+-  glacelle: stormPictures,
+-  mossloth: gardenPictures,
++  glacelle: [stormPictures],
++  mossloth: [gardenPictures, nutPictures],
+ };
+ 
+ interface Size {
+@@ -47,5 +48,6 @@ export function addPictures(
+ ) {
+   const density = screenDensity(screen, scale);
+   for (const champion of champions)
+-    PICTURES[champion]?.addTo(textures, density);
++    for (const sheet of PICTURES[champion] ?? [])
++      sheet.addTo(textures, density);
+ }
+diff --git a/apps/client/src/skill-fx/mossloth/moss.ts b/apps/client/src/skill-fx/mossloth/moss.ts
+index d74e8130..027a1ffc 100644
+--- a/apps/client/src/skill-fx/mossloth/moss.ts
++++ b/apps/client/src/skill-fx/mossloth/moss.ts
+@@ -20,12 +20,14 @@ export interface MossTones {
+   leaf: number;
+   lit: number;
+ }
++/** How much of a move's own colour is in each. */
++export const MIXED = { shade: 0.15, leaf: 0.3, lit: 0.25 };
+ /** Moss with a move's own colour in it (a skin's, or the champion's). */
+ export const mossOf = (color: number): MossTones => ({
+   ink: GREEN.ink,
+-  shade: mixColour(GREEN.shade, color, 0.15),
+-  leaf: mixColour(GREEN.leaf, color, 0.3),
+-  lit: mixColour(GREEN.lit, color, 0.25),
++  shade: mixColour(GREEN.shade, color, MIXED.shade),
++  leaf: mixColour(GREEN.leaf, color, MIXED.leaf),
++  lit: mixColour(GREEN.lit, color, MIXED.lit),
+ });
+ 
+ /** A cushion of moss: a fuzzy round clump, lit from the upper left. */
+@@ -36,7 +38,7 @@ export function clump(
+   r: number,
+   turn: number,
+   seed: number,
+-  tones: MossTones,
++  tones: Omit<MossTones, "shade">,
+   alpha: number,
+ ) {
+   if (r < 0.6 || alpha <= 0) return;
+diff --git a/apps/client/src/skill-fx/mossloth/nut-pictures.ts b/apps/client/src/skill-fx/mossloth/nut-pictures.ts
+new file mode 100644
+index 00000000..54e8c179
+--- /dev/null
++++ b/apps/client/src/skill-fx/mossloth/nut-pictures.ts
+@@ -0,0 +1,71 @@
++import { TAU, type G } from "../../fx-kits";
++import { PictureSheet, type Picture } from "../../graphics-list/picture-sheet";
++import { shareOnly } from "../../graphics-list/share-only";
++import { GREEN, MIXED, mossOf } from "./moss";
++import { nut } from "./nut";
++
++/**
++ * Seed Spit's nut as pictures, one for each way it is turned: its light stays
++ * above it, so one picture can't be turned round. Drawn anew each was 800
++ * triangles a frame, and Mossloth spits three seeds a second.
++ */
++
++/** How many ways: the nearest is within half a pixel of where it would be. */
++export const TURNS = 96;
++/** The size they are painted at: the one it flies at. */
++export const NUT = 9.5;
++const PLAIN = { ink: GREEN.ink, leaf: GREEN.leaf, lit: GREEN.lit };
++const SHARES = new Map([
++  [GREEN.leaf, MIXED.leaf],
++  [GREEN.lit, MIXED.lit],
++]);
++
++/** The picture nearest to a `turn`, and the turn it was painted at. */
++const nearest = (turn: number) =>
++  ((Math.round((turn / TAU) * TURNS) % TURNS) + TURNS) % TURNS;
++const turnOf = (n: number) => (n * TAU) / TURNS;
++
++type Name = `nut ${number}` | `tint ${number}`;
++/** As sharp as the screen, for the thin ink round its moss. */
++const sharp = (draw: Picture["draw"]): Picture => ({ draw, density: "screen" });
++export const nutPictures = new PictureSheet<Name>(
++  "fx-nut",
++  new Map(
++    Array.from({ length: TURNS }, (_, n): [Name, Picture][] => [
++      [`nut ${n}`, sharp((g) => nut(g, 0, 0, NUT, turnOf(n), PLAIN, 1))],
++      [
++        `tint ${n}`,
++        sharp((g, erase) =>
++          nut(
++            shareOnly(g, erase, (color) => SHARES.get(color) ?? 0),
++            0,
++            0,
++            NUT,
++            turnOf(n),
++            PLAIN,
++            1,
++          ),
++        ),
++      ],
++    ]).flat(),
++  ),
++);
++
++/** The nut in its caster's colour, its cap turned to `turn` or as good as. */
++export function putNut(
++  g: G,
++  x: number,
++  y: number,
++  r: number,
++  turn: number,
++  color: number,
++  alpha: number,
++) {
++  const n = nearest(turn);
++  // Fading, what lies under each of its pieces shows through: drawn.
++  if (alpha !== 1 || !nutPictures.fits(g))
++    return nut(g, x, y, r, turnOf(n), mossOf(color), alpha);
++  const size = { wider: r / NUT, higher: r / NUT };
++  nutPictures.put(g, `nut ${n}`, x, y, size);
++  nutPictures.put(g, `tint ${n}`, x, y, { ...size, color });
++}
+diff --git a/apps/client/src/skill-fx/mossloth/nut.ts b/apps/client/src/skill-fx/mossloth/nut.ts
+index 7b51d362..ea5f919e 100644
+--- a/apps/client/src/skill-fx/mossloth/nut.ts
++++ b/apps/client/src/skill-fx/mossloth/nut.ts
+@@ -20,7 +20,7 @@ export function nut(
+   y: number,
+   r: number,
+   turn: number,
+-  moss: MossTones,
++  moss: Omit<MossTones, "shade">,
+   alpha: number,
+ ) {
+   const c = Math.cos(turn),
+diff --git a/apps/client/src/skill-fx/mossloth/seed-spit.ts b/apps/client/src/skill-fx/mossloth/seed-spit.ts
+index 388d4f06..6a41e2ae 100644
+--- a/apps/client/src/skill-fx/mossloth/seed-spit.ts
++++ b/apps/client/src/skill-fx/mossloth/seed-spit.ts
+@@ -10,7 +10,7 @@ import { clamp01, pop } from "../../skins/fx-timing";
+ import { onRing } from "../../ultimate-fx/solids";
+ import { drawnByImpact, type MoveFx } from "../move";
+ import { mossOf, tuft } from "./moss";
+-import { nut } from "./nut";
++import { putNut } from "./nut-pictures";
+ 
+ /**
+  * Seed Spit: a round nut in a fuzzy cap of moss, tumbling along. It plops
+@@ -31,13 +31,13 @@ function flies(g: G, pr: Projectile, now: number) {
+   fx.floorSolid
+     .fillStyle(0x17132b, 0.26)
+     .fillEllipse(pr.x, pr.y + 10, r * 2, r * 0.9);
+-  nut(
++  putNut(
+     shotLayer(fx, pr),
+     pr.x,
+     pr.y - HIGH,
+     r * 0.95,
+     (now / (fx.reduced ? 260 : 95)) * turn + pr.id,
+-    mossOf(pr.color),
++    pr.color,
+     1,
+   );
+ }
+@@ -77,13 +77,13 @@ function plops(
+     fx.floorSolid
+       .fillStyle(0x17132b, 0.26 * fade)
+       .fillEllipse(p.x, p.y + 4, r * 2, r * 0.8);
+-    nut(
++    putNut(
+       g,
+       p.x,
+       p.y - r * 0.5 - up,
+       r,
+       turn * (1 + falls + rolls * 2.6),
+-      moss,
++      color,
+       fade,
+     );
+   });
+diff --git a/tests/unit/nut-pictures.test.ts b/tests/unit/nut-pictures.test.ts
+new file mode 100644
+index 00000000..2e9e6392
+--- /dev/null
++++ b/tests/unit/nut-pictures.test.ts
+@@ -0,0 +1,71 @@
++import { describe, expect, it } from "vitest";
++import type { G } from "../../apps/client/src/fx-kits";
++import { shareOnly } from "../../apps/client/src/graphics-list/share-only";
++import { mossOf } from "../../apps/client/src/skill-fx/mossloth/moss";
++import { nut } from "../../apps/client/src/skill-fx/mossloth/nut";
++import {
++  NUT,
++  putNut,
++} from "../../apps/client/src/skill-fx/mossloth/nut-pictures";
++
++type Pt = { x: number; y: number };
++/** Every shape filled on it: its colour, how strong, and its points. */
++function noting() {
++  const drawn: { color: number; alpha: number; points: Pt[] }[] = [];
++  let color = 0,
++    alpha = 1;
++  const g: any = {
++    scene: { sys: { game: { renderer: { type: 1 } } } },
++    fillStyle(c: number, a = 1) {
++      [color, alpha] = [c, a];
++      return g;
++    },
++    fillCircle: (x: number, y: number, _r: number) => note([{ x, y }]),
++    fillPoints: (points: Pt[]) => note(points.map((p) => ({ ...p }))),
++  };
++  const note = (points: Pt[]) => (drawn.push({ color, alpha, points }), g);
++  return { g: g as G, drawn };
++}
++
++describe("Seed Spit's nut, turned to the nearest of its pictures", () => {
++  it("is nowhere half a pixel from where it would be", () => {
++    for (let k = 0; k < 500; k++) {
++      // Both ways round, and many times.
++      const turn = (k - 250) * 0.137,
++        [real, put] = [noting(), noting()];
++      nut(real.g, 0, 0, NUT, turn, mossOf(0x88aaff), 1);
++      putNut(put.g, 0, 0, NUT, turn, 0x88aaff, 1);
++      expect(put.drawn).toHaveLength(real.drawn.length);
++      const far = real.drawn.flatMap((shape, i) =>
++        shape.points.map((p, j) => {
++          const q = put.drawn[i]!.points[j]!;
++          return Math.hypot(p.x - q.x, p.y - q.y);
++        }),
++      );
++      expect(Math.max(...far), `turned ${turn}`).toBeLessThan(0.5);
++    }
++  });
++});
++
++describe("a caster's share of a drawing's colours, alone", () => {
++  it("takes out what each shape hides, and paints only what has a share", () => {
++    const { g, drawn } = noting(),
++      taken: number[] = [],
++      only = shareOnly(
++        g,
++        (draw) => {
++          const from = drawn.length;
++          draw();
++          taken.push(...drawn.splice(from).map(({ alpha }) => alpha));
++        },
++        (color) => (color === 0xaa0000 ? 0.3 : 0),
++      );
++    only.fillStyle(0x112233, 1).fillCircle(0, 0, 5);
++    only.fillStyle(0xaa0000, 1).fillCircle(1, 0, 3).fillCircle(2, 0, 3);
++    expect(taken).toEqual([1, 1, 1]);
++    expect(drawn.map(({ color, alpha }) => [color, alpha])).toEqual([
++      [0xffffff, 0.3],
++      [0xffffff, 0.3],
++    ]);
++  });
++});
+diff --git a/tests/unit/picture-sheet.test.ts b/tests/unit/picture-sheet.test.ts
+index 0b882b9a..89415e69 100644
+--- a/tests/unit/picture-sheet.test.ts
++++ b/tests/unit/picture-sheet.test.ts
+@@ -166,8 +166,8 @@ it("comes into a battle with its champion, before any cast", () => {
+   expect(textures.addImage).not.toHaveBeenCalled();
+   addPictures(textures, ["voltkit", "mossloth"], phone, 2);
+   addPictures(textures, ["mossloth"], phone, 2);
+-  expect([...textures.list.keys()]).toEqual(["fx-garden"]);
+-  expect(textures.addImage).toHaveBeenCalledTimes(1);
++  expect([...textures.list.keys()]).toEqual(["fx-garden", "fx-nut"]);
++  expect(textures.addImage).toHaveBeenCalledTimes(2);
+ });
+ 
+ it("is painted for the screen on its side, however the phone is held", () => {
+@@ -275,7 +275,8 @@ it("goes close round what is drawn, and never through it", () => {
+         void g
+           .fillPoints(points)
+           .fillEllipse(2, 1, 12, 20)
+-          .fillTriangle(0, 0, 5, 12, -6, 2),
++          .fillTriangle(0, 0, 5, 12, -6, 2)
++          .fillCircle(18, 0, 3),
+       8,
+       0.5,
+     ),
+@@ -295,9 +296,9 @@ it("goes close round what is drawn, and never through it", () => {
+           );
+         }),
+       );
+-  for (const p of [...points, { x: 5, y: 12 }])
++  for (const p of [...points, { x: 5, y: 12 }, { x: 21, y: 0 }])
+     expect(inside(p)).toBeGreaterThan(0.499);
+-  // Its box is 38 by 24.
+-  expect(area).toBeLessThan(0.9 * 38 * 24);
++  // Its box is 42 by 24.
++  expect(area).toBeLessThan(0.9 * 42 * 24);
+   expect(() => snugOutline(() => {}, 8, 0)).toThrow("nothing was drawn");
+ });
+diff --git a/tests/visual/harness/drawn-and-put.ts b/tests/visual/harness/drawn-and-put.ts
+new file mode 100644
+index 00000000..7802c9de
+--- /dev/null
++++ b/tests/visual/harness/drawn-and-put.ts
+@@ -0,0 +1,78 @@
++/**
++ * Something the battle draws, set beside the picture it is put as
++ * (graphics-list/picture-sheet.ts): the page's half of picture-sheet.spec.ts.
++ */
++type Draw = (g: any) => void;
++export interface Pair {
++  name: string;
++  drawn: Draw;
++  put: Draw;
++}
++/** How far apart the two are, of what either covers: on average (0 to 255),
++ * and the share of it that is plainly another colour. */
++export interface Apart {
++  name: string;
++  covered: number;
++  off: number;
++  mean: number;
++}
++
++/** Where on the court they are drawn: a little under the screen's middle. */
++export function middleOf(game: any) {
++  const { midPoint } = game.scene.getScene("arena").cameras.main;
++  return { x: midPoint.x, y: midPoint.y + 24 };
++}
++
++/** Draws each both ways on a plain floor in the middle of the battle. */
++export function setApart(game: any, pairs: Pair[]): Apart[] {
++  const scene = game.scene.getScene("arena"),
++    { renderer } = game,
++    { gl } = renderer,
++    foot = middleOf(game),
++    side = Math.round(110 * scene.cameras.main.zoom);
++  const shown = (draw: Draw) => {
++    const g = scene.add.graphics().setDepth(1000),
++      pixels = new Uint8Array(side * side * 4);
++    g.fillStyle(0x6b8f5a, 1).fillRect(foot.x - 90, foot.y - 90, 180, 180);
++    draw(g);
++    renderer.preRender();
++    game.scene.render(renderer);
++    renderer.postRender();
++    gl.readPixels(
++      (gl.drawingBufferWidth - side) >> 1,
++      (gl.drawingBufferHeight - side) >> 1,
++      side,
++      side,
++      gl.RGBA,
++      gl.UNSIGNED_BYTE,
++      pixels,
++    );
++    g.destroy();
++    return pixels;
++  };
++  const bare = shown(() => {}),
++    apart = (pixels: Uint8Array, from: Uint8Array, i: number) =>
++      Math.max(
++        ...[0, 1, 2].map((c) => Math.abs(pixels[i + c]! - from[i + c]!)),
++      );
++  return pairs.map(({ name, drawn, put }) => {
++    const [a, b] = [shown(drawn), shown(put)];
++    let [covered, off, sum] = [0, 0, 0];
++    for (let i = 0; i < a.length; i += 4) {
++      if (Math.max(apart(a, bare, i), apart(b, bare, i)) < 8) continue;
++      covered++;
++      const d = apart(a, b, i);
++      sum += d;
++      if (d > 24) off++;
++    }
++    return { name, covered, off: off / covered, mean: sum / covered };
++  });
++}
++
++/** Whether a layer of this battle can show these pictures. */
++export function fitsHere(game: any, sheet: { fits: (g: any) => boolean }) {
++  const probe = game.scene.getScene("arena").add.graphics(),
++    fits = sheet.fits(probe);
++  probe.destroy();
++  return fits;
++}
+diff --git a/tests/visual/picture-sheet.spec.ts b/tests/visual/picture-sheet.spec.ts
+index 8aba2a2f..df921616 100644
+--- a/tests/visual/picture-sheet.spec.ts
++++ b/tests/visual/picture-sheet.spec.ts
+@@ -6,6 +6,9 @@ import {
+   openPlayPanel,
+   pushUntilBattle,
+ } from "./helpers";
++import type { Apart } from "./harness/drawn-and-put";
++
++const CLIENT = `${process.cwd()}/apps/client/src`;
+ 
+ /*
+  * The pictures Mossloth's garden is put as (graphics-list/picture-sheet.ts)
+@@ -65,9 +68,9 @@ const goOn = (
+ /** A clump of the hedge put on the court, as it comes out on the screen. */
+ const clump = (page: Page) =>
+   page.evaluate(
+-    async ({ root }) => {
++    async ({ client }) => {
+       const { gardenPictures } = await import(
+-          `/@fs${root}/apps/client/src/ultimate-fx/garden-pictures.ts`
++          `/@fs${client}/ultimate-fx/garden-pictures.ts`
+         ),
+         game = (window as any).__battle,
+         scene = game.scene.getScene("arena"),
+@@ -111,7 +114,7 @@ const clump = (page: Page) =>
+           green++;
+       return { green: green / (side * side), made };
+     },
+-    { root: process.cwd() },
++    { client: CLIENT },
+   );
+ 
+ test("a garden's pictures are there from the start, in the next match, and after the graphics card has lost them", async ({
+@@ -208,106 +211,18 @@ test("a garden's pictures come with a Mossloth who takes a seat in mid-fight, an
+   expect(errors).toEqual([]);
+ });
+ 
+-/** Every drift and flower of Whiteout (storm-pictures.ts), drawn and as its
+- * picture: how far apart the two are on the screen. */
+-const stormBothWays = (page: Page, colors: number[]) =>
+-  page.evaluate(
+-    async ({ root, colors }) => {
+-      const at = `/@fs${root}/apps/client/src/ultimate-fx`,
+-        { DRIFT_SIZES, FLOWERS, putDrift, putFlower, stormPictures } =
+-          await import(`${at}/storm-pictures.ts`),
+-        { drift, iceFlower } = await import(`${at}/storm-shapes.ts`),
+-        game = (window as any).__battle,
+-        scene = game.scene.getScene("arena"),
+-        { renderer } = game,
+-        { gl } = renderer,
+-        { midPoint, zoom } = scene.cameras.main,
+-        foot = { x: midPoint.x, y: midPoint.y + 24 },
+-        side = Math.round(110 * zoom);
+-      const shown = (draw: (g: any) => void) => {
+-        const g = scene.add.graphics().setDepth(1000),
+-          pixels = new Uint8Array(side * side * 4);
+-        g.fillStyle(0x6b8f5a, 1).fillRect(foot.x - 90, foot.y - 90, 180, 180);
+-        draw(g);
+-        renderer.preRender();
+-        game.scene.render(renderer);
+-        renderer.postRender();
+-        gl.readPixels(
+-          (gl.drawingBufferWidth - side) >> 1,
+-          (gl.drawingBufferHeight - side) >> 1,
+-          side,
+-          side,
+-          gl.RGBA,
+-          gl.UNSIGNED_BYTE,
+-          pixels,
+-        );
+-        g.destroy();
+-        return pixels;
+-      };
+-      const probe = scene.add.graphics(),
+-        fits = stormPictures.fits(probe),
+-        bare = shown(() => {}),
+-        apart = (pixels: Uint8Array, from: Uint8Array, i: number) =>
+-          Math.max(
+-            ...[0, 1, 2].map((c) => Math.abs(pixels[i + c] - from[i + c])),
+-          );
+-      probe.destroy();
+-      const compare = (
+-        name: string,
+-        live: (g: any) => void,
+-        put: (g: any) => void,
+-      ) => {
+-        const [a, b] = [shown(live), shown(put)];
+-        let [covered, off, sum] = [0, 0, 0];
+-        for (let i = 0; i < a.length; i += 4) {
+-          if (Math.max(apart(a, bare, i), apart(b, bare, i)) < 8) continue;
+-          covered++;
+-          const d = apart(a, b, i);
+-          sum += d;
+-          if (d > 24) off++;
+-        }
+-        return { name, covered, off: off / covered, mean: sum / covered };
+-      };
+-      const found = [];
+-      for (const rich of ["lush", "sparse"])
+-        DRIFT_SIZES[rich].forEach(({ w, h, steps }: any, n: number) =>
+-          found.push(
+-            compare(
+-              `drift ${rich} ${n}`,
+-              (g) => drift(g, foot, w, h, 1, steps),
+-              (g) => putDrift(g, foot, rich, n, 180, 1),
+-            ),
+-          ),
+-        );
+-      for (const color of colors)
+-        for (const place of ["edge", "middle"])
+-          FLOWERS[place].forEach(({ size, seed }: any, n: number) =>
+-            found.push(
+-              compare(
+-                `flower ${place} ${n} ${color.toString(16)}`,
+-                (g) => iceFlower(g, foot, size, seed, color),
+-                (g) => putFlower(g, foot, place, n, 1, color),
+-              ),
+-            ),
+-          );
+-      return { fits, zoom, found };
+-    },
+-    { root: process.cwd(), colors },
+-  );
+-
+-test("a blizzard's drifts and flowers look as pictures the way they are drawn, in any caster's colour", async ({
+-  page,
+-}) => {
+-  // As close, in canvas pixels, as a phone's camera is.
++/** Into a fight as close, in canvas pixels, as a phone's camera is. */
++async function upClose(page: Page, mine: string) {
+   await page.setViewportSize({ width: 1688, height: 780 });
+   await exposeBattleGame(page, "__battle");
+   const errors = await openHub(page);
+-  await intoAFight(page, "glacelle");
+-  const { fits, zoom, found } = await stormBothWays(page, [0x8fd8ff, 0xff3b6b]);
+-  expect(fits, `pictures as sharp as a camera at ${zoom}`).toBe(true);
+-  expect(found).toHaveLength(26 + 19 + 2 * (11 + 6));
+-  if (process.env.STORM_MEASURE)
+-    console.log(JSON.stringify({ zoom, found }, null, 1));
++  await intoAFight(page, mine);
++  return errors;
++}
++/** Each looks as its picture the way it is drawn. */
++function looksTheSame({ fits, found }: { fits: boolean; found: Apart[] }) {
++  if (process.env.PICTURES_MEASURE) console.log(JSON.stringify(found, null, 1));
++  expect(fits, "pictures as sharp as the camera is close").toBe(true);
+   for (const { name, covered, off, mean } of found) {
+     expect(covered, `${name}: drawn at all`).toBeGreaterThan(60);
+     // Only its edges, which each way smooths its own way: at most 15 and 0.2,
+@@ -315,5 +230,88 @@ test("a blizzard's drifts and flowers look as pictures the way they are drawn, i
+     expect(mean, `${name}: colours apart, on average`).toBeLessThan(20);
+     expect(off, `${name}: share of it another colour`).toBeLessThan(0.28);
+   }
++}
++/** A caster's own colours: the champion's or a skin's. */
++const COLORS = [0x8fd8ff, 0xff3b6b];
++
++test("a blizzard's drifts and flowers look as pictures the way they are drawn, in any caster's colour", async ({
++  page,
++}) => {
++  const errors = await upClose(page, "glacelle");
++  const both = await page.evaluate(
++    async ({ client, colors }) => {
++      const at = `/@fs${client}/ultimate-fx`,
++        { DRIFT_SIZES, FLOWERS, putDrift, putFlower, stormPictures } =
++          await import(`${at}/storm-pictures.ts`),
++        { drift, iceFlower } = await import(`${at}/storm-shapes.ts`),
++        { fitsHere, middleOf, setApart } = await import(
++          "/drawn-and-put.ts" as string
++        ),
++        game = (window as any).__battle,
++        foot = middleOf(game);
++      const drifts = ["lush", "sparse"].flatMap((rich) =>
++        DRIFT_SIZES[rich].map(({ w, h, steps }: any, n: number) => ({
++          name: `drift ${rich} ${n}`,
++          drawn: (g: any) => drift(g, foot, w, h, 1, steps),
++          put: (g: any) => putDrift(g, foot, rich, n, 180, 1),
++        })),
++      );
++      const flowers = colors.flatMap((color) =>
++        ["edge", "middle"].flatMap((place) =>
++          FLOWERS[place].map(({ size, seed }: any, n: number) => ({
++            name: `flower ${place} ${n} ${color.toString(16)}`,
++            drawn: (g: any) => iceFlower(g, foot, size, seed, color),
++            put: (g: any) => putFlower(g, foot, place, n, 1, color),
++          })),
++        ),
++      );
++      return {
++        fits: fitsHere(game, stormPictures),
++        found: setApart(game, [...drifts, ...flowers]),
++      };
++    },
++    { client: CLIENT, colors: COLORS },
++  );
++  expect(both.found).toHaveLength(26 + 19 + 2 * (11 + 6));
++  looksTheSame(both);
++  expect(errors).toEqual([]);
++});
++
++test("Seed Spit's nut looks as a picture the way it is drawn, however it is turned and in any caster's colour", async ({
++  page,
++}) => {
++  const errors = await upClose(page, "mossloth");
++  const both = await page.evaluate(
++    async ({ client, colors }) => {
++      const at = `/@fs${client}/skill-fx/mossloth`,
++        { NUT, nutPictures, putNut, TURNS } = await import(
++          `${at}/nut-pictures.ts`
++        ),
++        { nut } = await import(`${at}/nut.ts`),
++        { mossOf } = await import(`${at}/moss.ts`),
++        { fitsHere, middleOf, setApart } = await import(
++          "/drawn-and-put.ts" as string
++        ),
++        game = (window as any).__battle,
++        { x, y } = middleOf(game);
++      const pairs = colors.flatMap((color) =>
++        Array.from({ length: TURNS }, (_, n) => {
++          const turn = (n * Math.PI * 2) / TURNS;
++          return {
++            name: `nut ${n} ${color.toString(16)}`,
++            drawn: (g: any) => nut(g, x, y, NUT, turn, mossOf(color), 1),
++            put: (g: any) => putNut(g, x, y, NUT, turn, color, 1),
++          };
++        }),
++      );
++      return {
++        fits: fitsHere(game, nutPictures),
++        found: setApart(game, pairs),
++      };
++    },
++    { client: CLIENT, colors: COLORS },
++  );
++  expect(both.found).toHaveLength(2 * 96);
++  looksTheSame(both);
+   expect(errors).toEqual([]);
+ });
+-- 
+2.43.0
+

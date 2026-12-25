@@ -1,0 +1,56 @@
+Low, 24 s of a taped four-way fight, eight rounds each. A cloud container: 4 cores, no graphics card, Chromium's software painter; not a phone's times.
+
+Glacelle's squad: main 8fcc13ae2 -> 2.0 1e745474
+  work p50        3.30 ->      4.05  median of differences    +0.75 (+22.7%), 8 up 0 down | [0.6, 0.6, 0.7, 0.9, 1.1, 0.7, 1.0, 0.8]
+  work mean       3.56 ->      4.41  median of differences    +0.77 (+21.6%), 8 up 0 down | [0.64, 0.74, 0.64, 0.93, 1.09, 0.73, 1.1, 0.8]
+  work p95        5.85 ->      7.25  median of differences    +1.40 (+23.9%), 8 up 0 down | [1.1, 1.8, 1.0, 1.4, 1.3, 1.5, 1.8, 1.4]
+  frame p50      33.20 ->     35.80  median of differences    +2.50 (+7.5%), 8 up 0 down | [1.45, 0.65, 2.1, 4.35, 4.55, 1.85, 4.65, 2.9]
+  frame mean     35.57 ->     37.46  median of differences    +1.59 (+4.5%), 8 up 0 down | [1.24, 0.36, 0.8, 3.33, 3.39, 1.26, 3.32, 1.91]
+  frame p95      58.45 ->     59.00  median of differences    +0.90 (+1.5%), 6 up 2 down | [-1.8, -0.8, 0.9, 2.9, 1.3, 0.9, 2.8, 0.7]
+  vertices    33718.23 ->  39370.29  median of differences +5640.51 (+16.7%), 8 up 0 down | [6225.35, 5610.12, 5568.36, 5644.13, 5914.5, 5592.59, 5636.88, 5702.49]
+
+Glacelle's squad: 2.0 without Whiteout's pictures -> with
+  work p50        4.05 ->      4.05  median of differences    -0.10 (-2.5%), 3 up 4 down | [-0.2, -0.2, 0, 0.2, 0.4, -0.3, 0.1, -0.3]
+  work mean       4.36 ->      4.41  median of differences    -0.01 (-0.3%), 3 up 5 down | [-0.01, -0.17, -0.02, 0.23, 0.51, -0.4, 0.22, -0.43]
+  work p95        7.00 ->      7.25  median of differences    +0.25 (+3.6%), 6 up 2 down | [0.2, 0.3, 0.2, 0.3, 0.8, -0.5, 0.6, -0.5]
+  frame p50      35.65 ->     35.80  median of differences    +0.27 (+0.8%), 4 up 4 down | [-0.65, -1.35, 1.6, 2.75, 2.65, -1.6, 1.2, -2.9]
+  frame mean     37.21 ->     37.46  median of differences    +0.03 (+0.1%), 4 up 4 down | [-0.12, -1.58, 0.18, 1.82, 3.74, -2.51, 1.0, -4.02]
+  frame p95      59.75 ->     59.00  median of differences    -1.05 (-1.8%), 3 up 5 down | [-3.6, -1.6, 0.1, -0.5, 5.4, -4.9, 1.3, -8.7]
+  vertices    42522.65 ->  39370.29  median of differences -3023.65 (-7.1%), 0 up 8 down | [-2452.21, -3106.46, -3277.07, -2813.01, -2940.83, -3573.97, -2925.77, -3232.94]
+
+Mossloth's squad: main -> 2.0 1e745474
+  work p50        3.15 ->      4.00  median of differences    +0.85 (+27.0%), 8 up 0 down | [1.4, 0.7, 1.2, 1.2, 0.7, 0.8, 0.5, 0.9]
+  work mean       3.45 ->      4.34  median of differences    +0.89 (+26.0%), 8 up 0 down | [1.39, 0.89, 1.24, 1.3, 0.64, 0.77, 0.39, 0.9]
+  work p95        5.80 ->      7.25  median of differences    +1.45 (+25.0%), 8 up 0 down | [2.0, 1.4, 2.4, 2.2, 0.8, 1.0, 0.3, 1.5]
+  frame p50      29.12 ->     32.70  median of differences    +3.68 (+12.6%), 8 up 0 down | [6.9, 3.15, 6.2, 7.25, 2.3, 3.65, 1.45, 3.7]
+  frame mean     30.39 ->     33.26  median of differences    +2.87 (+9.4%), 7 up 1 down | [6.29, 2.71, 4.95, 5.99, 1.3, 2.34, -0.91, 3.03]
+  frame p95      45.40 ->     48.00  median of differences    +2.60 (+5.7%), 5 up 3 down | [6.3, 3.0, 5.8, 6.9, -1.9, -0.3, -6.2, 2.2]
+  vertices    26997.74 ->  37827.61  median of differences +10849.16 (+40.2%), 8 up 0 down | [10857.98, 10876.24, 10647.43, 10703.45, 10955.44, 10840.34, 10534.85, 10922.73]
+
+Mossloth's squad: c5aafb8e (nine numbers a push) -> 2.0 1e745474
+  work p50        4.05 ->      4.00  median of differences    -0.10 (-2.5%), 2 up 5 down | [0.4, -0.3, -0.3, 0.4, -0.1, -0.1, -0.2, 0]
+  work mean       4.38 ->      4.34  median of differences    -0.21 (-4.7%), 3 up 5 down | [0.42, -0.29, -0.33, 0.39, -0.26, -0.15, -0.27, 0.01]
+  work p95        7.20 ->      7.25  median of differences    -0.30 (-4.2%), 2 up 6 down | [0.6, -0.4, -0.4, 0.9, -0.4, -0.2, -0.5, -0.1]
+  frame p50      34.18 ->     32.70  median of differences    -1.98 (-5.8%), 2 up 6 down | [2.2, -2.95, -2.7, 1.9, -2.0, -1.95, -2.05, -1.1]
+  frame mean     34.84 ->     33.26  median of differences    -1.82 (-5.2%), 2 up 6 down | [2.2, -3.12, -2.81, 1.2, -2.24, -1.55, -2.09, -1.05]
+  frame p95      50.00 ->     48.00  median of differences    -3.20 (-6.4%), 2 up 6 down | [0.1, -5.9, -4.1, 2.8, -4.5, -2.8, -3.6, -2.2]
+  vertices    37800.16 ->  37827.61  median of differences   +80.01 (+0.2%), 5 up 3 down | [158.17, 93.33, 66.69, -276.92, 98.72, 139.69, -218.55, -63.12]
+
+Mossloth's squad: main -> 2.0 1e745474, second set
+  work p50        3.40 ->      4.25  median of differences    +0.85 (+25.0%), 8 up 0 down | [1.4, 1.0, 0.8, 0.8, 1.0, 0.7, 0.9, 0.3]
+  work mean       3.70 ->      4.53  median of differences    +0.88 (+23.8%), 8 up 0 down | [1.43, 1.06, 0.8, 0.68, 0.96, 0.62, 0.98, 0.24]
+  work p95        6.20 ->      7.65  median of differences    +1.30 (+21.0%), 7 up 1 down | [1.9, 1.6, 1.3, 1.3, 1.6, 1.2, 1.3, -0.1]
+  frame p50      30.40 ->     34.03  median of differences    +3.85 (+12.7%), 7 up 1 down | [8.6, 5.1, 3.2, 2.35, 4.95, 2.3, 4.5, -0.6]
+  frame mean     32.17 ->     34.42  median of differences    +3.07 (+9.5%), 7 up 1 down | [6.71, 4.21, 2.65, 1.0, 3.72, 1.27, 3.49, -1.35]
+  frame p95      48.00 ->     49.35  median of differences    +1.70 (+3.5%), 6 up 2 down | [6.6, 2.2, 1.2, -0.4, 2.7, 0.9, 3.5, -5.9]
+  vertices    26990.21 ->  37825.17  median of differences +10818.28 (+40.1%), 8 up 0 down | [10824.55, 10898.43, 10803.26, 10600.05, 10785.3, 10852.93, 10812.02, 10909.26]
+
+Mossloth's squad: 2.0 1e745474 -> with Seed Spit's pictures
+  work p50        4.25 ->      4.10  median of differences    +0.00 (+0.0%), 2 up 3 down | [0.0, 0.4, -0.3, 0.0, -0.3, -0.3, 0.2, 0.0]
+  work mean       4.53 ->      4.38  median of differences    -0.02 (-0.3%), 4 up 4 down | [0.09, 0.49, -0.23, -0.06, -0.23, -0.3, 0.17, 0.03]
+  work p95        7.65 ->      7.25  median of differences    -0.10 (-1.3%), 4 up 4 down | [0.2, 0.9, -0.4, -0.3, -0.4, -1.4, 0.2, 0.1]
+  frame p50      34.03 ->     33.30  median of differences    -0.25 (-0.7%), 4 up 4 down | [-0.7, 3.2, -1.5, 0.2, -1.6, -3.3, 1.0, 0.6]
+  frame mean     34.42 ->     33.75  median of differences    -0.08 (-0.2%), 4 up 4 down | [-0.24, 3.32, -1.42, 0.09, -1.4, -2.35, 0.89, 0.36]
+  frame p95      49.35 ->     48.40  median of differences    +0.20 (+0.4%), 5 up 3 down | [0.2, 8.4, -2.0, -0.1, 0.2, -2.6, 0.3, 3.6]
+  vertices    37825.17 ->  36144.84  median of differences -1684.82 (-4.5%), 0 up 8 down | [-1695.16, -1781.96, -1674.48, -1452.07, -1756.54, -1437.9, -1553.96, -1948.44]
+

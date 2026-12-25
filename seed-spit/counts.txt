@@ -1,0 +1,16 @@
+mossloth low  draws      now 82.87 nolight 83.12 dafbe316 85.06 1e745474 89.71 seed 91.41 | 1e745474 against main +8.3% / +7.9%; Seed Spit's pictures +1.9%
+mossloth low  triangles  now 5413.28 nolight 5422.36 dafbe316 8619.91 1e745474 8617.10 seed 8063.89 | 1e745474 against main +59.2% / +58.9%; Seed Spit's pictures -6.4%
+mossloth low  KB         now 444.06 nolight 444.80 dafbe316 707.10 1e745474 706.87 seed 661.49 | 1e745474 against main +59.2% / +58.9%; Seed Spit's pictures -6.4%
+mossloth low  screens    now 2.00 nolight 2.00 dafbe316 1.81 1e745474 1.81 seed 1.81 | 1e745474 against main -9.4% / -9.4%; Seed Spit's pictures +0.1%
+mossloth high draws      now 84.05 nolight 84.14 dafbe316 86.69 1e745474 91.24 seed 92.90 | 1e745474 against main +8.6% / +8.4%; Seed Spit's pictures +1.8%
+mossloth high triangles  now 9387.70 nolight 9360.29 dafbe316 10934.42 1e745474 10953.94 seed 10293.52 | 1e745474 against main +16.7% / +17.0%; Seed Spit's pictures -6.0%
+mossloth high KB         now 770.08 nolight 767.84 dafbe316 896.96 1e745474 898.57 seed 844.39 | 1e745474 against main +16.7% / +17.0%; Seed Spit's pictures -6.0%
+mossloth high screens    now 2.21 nolight 2.21 dafbe316 1.97 1e745474 1.97 seed 1.97 | 1e745474 against main -10.7% / -10.7%; Seed Spit's pictures -0.0%
+voltkit  low  draws      now 95.19 nolight 95.12 dafbe316 95.11 1e745474 98.23 seed 98.04 | 1e745474 against main +3.2% / +3.3%; Seed Spit's pictures -0.2%
+voltkit  low  triangles  now 8847.20 nolight 8832.97 dafbe316 10529.06 1e745474 10578.46 seed 10561.34 | 1e745474 against main +19.6% / +19.8%; Seed Spit's pictures -0.2%
+voltkit  low  KB         now 725.75 nolight 724.58 dafbe316 863.71 1e745474 867.76 seed 866.36 | 1e745474 against main +19.6% / +19.8%; Seed Spit's pictures -0.2%
+voltkit  low  screens    now 2.07 nolight 2.07 dafbe316 1.89 1e745474 1.89 seed 1.89 | 1e745474 against main -8.8% / -8.8%; Seed Spit's pictures -0.1%
+voltkit  high draws      now 96.39 nolight 96.31 dafbe316 95.89 1e745474 98.97 seed 98.98 | 1e745474 against main +2.7% / +2.8%; Seed Spit's pictures +0.0%
+voltkit  high triangles  now 14911.59 nolight 14924.22 dafbe316 14268.05 1e745474 14259.46 seed 14293.43 | 1e745474 against main -4.4% / -4.5%; Seed Spit's pictures +0.2%
+voltkit  high KB         now 1223.22 nolight 1224.25 dafbe316 1138.80 1e745474 1142.05 seed 1148.79 | 1e745474 against main -6.6% / -6.7%; Seed Spit's pictures +0.6%
+voltkit  high screens    now 2.22 nolight 2.21 dafbe316 1.99 1e745474 1.99 seed 1.99 | 1e745474 against main -10.2% / -10.1%; Seed Spit's pictures -0.0%
