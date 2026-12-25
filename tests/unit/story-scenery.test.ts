@@ -22,6 +22,7 @@ import type { Guest } from "../../apps/client/src/story/comic/cast/guest";
 import { propPicturesFor } from "../../apps/client/src/story/comic/comic-backdrops";
 import { PAINTED_ROCKS } from "../../apps/client/src/story/comic/scenery/props";
 import { BOULDER_SIZE } from "../../apps/client/src/story/comic/scenery/paint/vale-boulder";
+import { FRAME } from "../../apps/client/src/story/comic/scenery/vale-frame";
 import { COMICS } from "../../apps/client/src/story/comic/comics";
 import { cameraOf } from "../../apps/client/src/story/comic/comic-timing";
 import { CHAPTER_1_OPENING } from "../../apps/client/src/story/comic/chapters/chapter-1-opening";
@@ -241,5 +242,27 @@ describe("the garden's lanterns across the water", () => {
         lit,
       ).toBe(true);
     }
+  });
+});
+
+// A recap's lines lie over the sky (owner, 25 Dec), and half a moon stood at
+// the edge of chapter 3's "Previously" on a wide phone.
+describe("a night without its moon", () => {
+  /** Where shallows-night.ts paints it, and how far it reaches round that. */
+  const MOON = { x: 0.335 * FRAME.w, reach: 60 };
+  /** A little past the widest panel (vale-frame.ts, SAFE). */
+  const WIDEST = 3.3 * FRAME.h;
+
+  it("has it out of the shot on the widest panel, and sky to every edge", () => {
+    const [sky] = BACKDROPS["shallows-idol-top-moonless"].layers.far!;
+    expect(sky!.picture).toBe("shallows-night");
+    const { x, y, w, h } = sky!.box!;
+    const scale = w / FRAME.w;
+    expect(x + (MOON.x + MOON.reach) * scale).toBeLessThan(
+      (FRAME.w - WIDEST) / 2,
+    );
+    expect(Math.max(x, y)).toBeLessThanOrEqual(0);
+    expect(x + w).toBeGreaterThanOrEqual(FRAME.w);
+    expect(y + h).toBeGreaterThanOrEqual(FRAME.h);
   });
 });
