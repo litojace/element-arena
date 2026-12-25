@@ -181,7 +181,7 @@ export const VOID_GATE: MythicScene<VoidTone> = {
   length: LENGTH,
   still: 1.45,
   reach: { w: 340, h: 200, feet: 0.87 },
-  plate: (t) => 1 - smoothstep(0.02, 0.2, t) + smoothstep(2.2, 2.5, t),
+  plate: (t) => 1 - smoothstep(0.02, 0.2, t) + smoothstep(2.28, 2.54, t),
   draw(under, _front, x, y, sc, t, _flat, plain, tone) {
     const s = stageAt(x, y, sc),
       a = smoothstep(0, 0.08, t) * (1 - smoothstep(2.32, LENGTH, t)),

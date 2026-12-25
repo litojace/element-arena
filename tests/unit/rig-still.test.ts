@@ -184,8 +184,9 @@ describe("Reduce motion in a fight", () => {
     const moving = seen(false);
     expect(Math.min(...moving)).toBe(0);
     expect(moving[0]).toBe(1);
-    // Never gone for long, and it fades: no jump from frame to frame.
-    expect(moving.filter((a) => a < 0.5).length * 16).toBeLessThan(480);
+    // Never gone for long (the jar is mended before it breaks), and it fades:
+    // no jump from frame to frame.
+    expect(moving.filter((a) => a < 0.5).length * 16).toBeLessThan(600);
     moving.forEach((a, i) =>
       expect(Math.abs(a - (moving[i - 1] ?? a))).toBeLessThan(0.45),
     );

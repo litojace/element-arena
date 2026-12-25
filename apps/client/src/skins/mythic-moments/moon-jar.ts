@@ -49,12 +49,12 @@ const MOON_SEAMS: Pt[][] = [
 ];
 /** Cranes: where each ends, and its size. */
 const CRANES = [
-  { x: -139, y: -72, k: 0.94 },
+  { x: -134, y: -76, k: 0.94 },
   { x: -112, y: -86, k: 0.72 },
-  { x: -86, y: -58, k: 1.02 },
-  { x: 88, y: -60, k: 1.02 },
+  { x: -84, y: -68, k: 1.02 },
+  { x: 86, y: -70, k: 1.02 },
   { x: 118, y: -86, k: 0.74 },
-  { x: 140, y: -66, k: 0.94 },
+  { x: 134, y: -72, k: 0.94 },
 ];
 
 function moon(
@@ -141,7 +141,7 @@ export const MOON_JAR: MythicScene<GoldTone> = {
   length: LENGTH,
   still: 1.65,
   picture: 0.8,
-  reach: { w: 340, h: 144, feet: 0.665 },
+  reach: { w: 342, h: 144, feet: 0.665 },
   seen: jarSeen,
   draw(under, front, x, y, sc, t, flat, plain, tone) {
     const s = stageAt(x, y, sc);
@@ -159,9 +159,9 @@ export const MOON_JAR: MythicScene<GoldTone> = {
       plain,
     );
     for (const [i, c] of [
-      { x: 126, y: -31, w: 66, h: 26 },
-      { x: 88, y: -20, w: 80, h: 34 },
-      { x: 52, y: -7, w: 62, h: 25 },
+      { x: 112, y: -36, w: 104, h: 48, far: 1 },
+      { x: 92, y: -20, w: 108, h: 51, far: 0.45 },
+      { x: 58, y: -6, w: 84, h: 39, far: 0 },
     ].entries())
       for (const way of [-1, 1]) {
         const k = easeOut(

@@ -5,7 +5,11 @@ import {
   mythicScene,
   voidTone,
 } from "../../apps/client/src/skins/mythic-moments";
+import { MENDED_PLATE } from "../../apps/client/src/skins/mythic-moments/mended-plate";
 import { MOON_JAR } from "../../apps/client/src/skins/mythic-moments/moon-jar";
+import { playScene } from "../../apps/client/src/skins/mythic-moments/scene";
+import { VOID_GATE } from "../../apps/client/src/skins/mythic-moments/void-gate";
+import { VOID_SWORD } from "../../apps/client/src/skins/mythic-moments/void-sword";
 import {
   ribbon,
   type G,
@@ -15,6 +19,7 @@ import { GOLDMEND_LOOK } from "../../apps/client/src/skins/goldmend-look";
 import { NONE } from "../../apps/client/src/skins/still-piece";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import { stillSkinPiece } from "../../apps/client/src/skins/still-skin-piece";
+import { RITE_RULES, RULES } from "../../packages/shared/src/index";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import { WORLD_ART } from "../../packages/shared/src/world-art";
 import { outlineRecorder } from "../../scripts/effect-spread/outline";
@@ -29,10 +34,20 @@ const mythicals = CHAMPION_SKINS.filter(
 );
 const LOOK = GOLDMEND_LOOK.voltkit!;
 const SLOTS = ["entrance", "victory"] as const;
+const SCENES = {
+  void: { entrance: VOID_GATE, victory: VOID_SWORD },
+  goldmend: { entrance: MOON_JAR, victory: MENDED_PLATE },
+};
 const FLOOR = WORLD_ART.fighterFeet;
 /** Fainter than this it is light in the air, not a shape. */
 const LIGHT = 0.05,
   SHAPE = 0.3;
+
+/** Two fighters side by side stand this far apart (about 110 px); half a name
+ *  and bar, and half a fighter. */
+const BESIDE = 157,
+  PLATE_HALF = 46,
+  FIGHTER_HALF = 40;
 
 const covers = (pts: Pt[], x: number, y: number) =>
   pts.reduce((inside, a, i) => {
@@ -63,14 +78,14 @@ describe("Mythicals' own moments", () => {
       const { minX, maxX } = r.bounds();
       return [minX, maxX];
     };
-    const shut = at(0.6);
+    const shut = at(0.7);
     for (let t = 0; t <= MOON_JAR.length; t += 1 / 120)
       if (MOON_JAR.seen!(t) < 0.05)
         at(t).forEach((edge, i) =>
           expect(Math.abs(edge - shut[i]), `${t}`).toBeLessThan(4),
         );
     const seen = (t: number) => MOON_JAR.seen!(t);
-    expect([0, 0.24, 0.32, 0.69, 0.75, 1].map(seen)).toEqual([
+    expect([0, 0.36, 0.44, 0.91, 0.98, 2].map(seen)).toEqual([
       1, 1, 0, 0, 1, 1,
     ]);
   });
@@ -94,7 +109,7 @@ describe("Mythicals' own moments", () => {
         return g;
       },
     });
-    MOON_JAR.draw(NONE, g, 0, 0, 1, 0.66, 0.4, false, goldTone(LOOK));
+    MOON_JAR.draw(NONE, g, 0, 0, 1, 0.8, 0.4, false, goldTone(LOOK));
     // Its gilt foot and lip are its own shapes; between them all is painted on.
     const painted = paint.filter((pts) =>
       pts.every(({ y }) => y < FLOOR - 5 && y > FLOOR - 97),
@@ -116,9 +131,8 @@ describe("Mythicals' own moments", () => {
         const under = recorder(),
           front = recorder();
         stillSkinPiece(slot, id)!.draw(under.g as never, front.g as never, {});
-        // Only the moon jar is drawn over its own fighter.
-        const jar = slot === "entrance" && id.endsWith("-goldmend");
-        expect(front.calls.length > 0, `${id} ${slot}`).toBe(jar);
+        // The moment held shows its fighter whole.
+        expect(front.calls.length, `${id} ${slot}`).toBe(0);
         expect(under.calls.length + front.calls.length).toBeGreaterThan(20);
       }
   });
@@ -128,9 +142,97 @@ describe("Mythicals' own moments", () => {
     mythicals
       .filter((s) => s.collection === "void" || s.champion === "voltkit")
       .flatMap((s) => SLOTS.map((slot) => [s.id, slot] as const)),
-  )("%s's %s stays under the name and the health bar", (id, slot) => {
-    const reach = whole(slot, id, LIGHT);
-    expect(reach(-1000, FLOOR - CEILING)).toEqual({ left: 0, right: 0 });
+  )(
+    "%s's %s stays clear of every name and health bar that shows",
+    (id, slot) => {
+      const scene = mythicScene(slot, SKIN_ART[id])!,
+        { plate } =
+          SCENES[id.endsWith("-goldmend") ? "goldmend" : "void"][slot];
+      // Over the bars it stands only between its neighbours', and only while
+      // its wearer's own name has gone (FxContext.showPlate).
+      const over = (t: number, faintest: number) => {
+        const { g, reach } = outlineRecorder(faintest);
+        scene.draw(g as never, g as never, t, WORLD_ART.groundY, false);
+        return reach(-1000, FLOOR - CEILING);
+      };
+      for (let t = 0; t <= scene.length; t += 1 / 30) {
+        const { left, right } = over(t, LIGHT);
+        expect(Math.max(left, right), `${t.toFixed(2)} s`).toBeLessThan(
+          BESIDE - PLATE_HALF,
+        );
+        if ((plate?.(t) ?? 1) > 0.5)
+          // The one fades as the other comes: only the last of it is left.
+          expect(over(t, SHAPE), `${t.toFixed(2)} s`).toEqual({
+            left: 0,
+            right: 0,
+          });
+      }
+    },
+  );
+
+  it.each(SLOTS)("the name is whole before and after an %s", (slot) => {
+    for (const [id, scenes] of Object.entries(SCENES)) {
+      const { length, plate } = scenes[slot];
+      // The shortest a round's end is before the next countdown, and a
+      // countdown before anyone can act.
+      expect(length).toBeLessThan(
+        slot === "entrance"
+          ? RULES.countdown - 0.2
+          : RITE_RULES.noneLeftSeconds - 0.2,
+      );
+      if (!plate) continue;
+      expect([plate(0), plate(length)], id).toEqual([1, 1]);
+      // It fades: never a jump between two frames.
+      for (let t = 0; t < length; t += 1 / 60)
+        expect(Math.abs(plate(t + 1 / 60) - plate(t))).toBeLessThan(0.2);
+    }
+  });
+
+  it("a scene that began late goes as the fight begins, its wearer back", () => {
+    const shown = (fighting: number) => {
+      const r = recorder(),
+        told = { wearer: 1, plate: 1 };
+      playScene(
+        {
+          g: r.g,
+          under: r.g,
+          x: 0,
+          y: 0,
+          sc: 1,
+          ambient: true,
+          fighting,
+          showWearer: (seen: number) => (told.wearer = seen),
+          showPlate: (seen: number) => (told.plate = seen),
+        } as never,
+        { ...MOON_JAR, plate: () => 0 },
+        0.7 / MOON_JAR.length,
+        goldTone(LOOK),
+      );
+      return { ...told, ink: r.strongest() };
+    };
+    expect(shown(0)).toEqual({ wearer: 0, plate: 0, ink: 1 });
+    const half = shown(0.125);
+    expect(half.wearer).toBeCloseTo(0.5, 5);
+    expect(half.plate).toBeCloseTo(0.5, 5);
+    expect(half.ink).toBeCloseTo(0.5, 5);
+    expect(shown(0.25)).toEqual({ wearer: 1, plate: 1, ink: 0 });
+  });
+
+  it("is drawn smaller from the floor it stands on, where a stage asks", () => {
+    const foot = (sceneSize?: number) => {
+      const { g, reach } = outlineRecorder(SHAPE);
+      playScene(
+        { g, under: g, x: 0, y: 0, sc: 1, ambient: true, sceneSize } as never,
+        mythicScene("victory", SKIN_ART["voltkit-goldmend"])! as never,
+        0.65,
+        goldTone(LOOK),
+      );
+      return [reach(-1000, 1000).right, reach(FLOOR + 1, 1000).right];
+    };
+    const [wide, under] = foot(),
+      [less, lessUnder] = foot(0.8);
+    expect(less).toBeCloseTo(wide * 0.8, 0);
+    expect([under, lessUnder]).toEqual([0, 0]);
   });
 
   it.each(["voltkit-stormcrown", "voltkit-goldmend"])(
@@ -144,14 +246,18 @@ describe("Mythicals' own moments", () => {
     },
   );
 
-  it("the moon jar's pieces fade before they reach the next fighter", () => {
-    const { left, right } = whole(
-      "entrance",
-      "voltkit-goldmend",
-      SHAPE,
-    )(-1000, 1000);
-    // Two fighters side by side stand about 110 px apart: 157 units.
-    expect(Math.max(left, right)).toBeLessThan(80);
+  it("draws nothing over the fighters beside its own", () => {
+    for (const id of ["voltkit-stormcrown", "voltkit-goldmend"])
+      for (const slot of SLOTS) {
+        const scene = mythicScene(slot, SKIN_ART[id])!,
+          { g, reach } = outlineRecorder(SHAPE);
+        for (let t = 0; t <= scene.length; t += 1 / 60)
+          scene.draw(NONE, g as never, t, WORLD_ART.groundY, false);
+        const { left, right } = reach(-1000, 1000);
+        expect(Math.max(left, right), `${id} ${slot}`).toBeLessThan(
+          BESIDE - FIGHTER_HALF,
+        );
+      }
   });
 
   it("no two Void Knights look the same", () => {

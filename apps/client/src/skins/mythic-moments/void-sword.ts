@@ -166,15 +166,16 @@ function rift(g: G, s: Stage, open: number, tone: VoidTone) {
 export const VOID_SWORD: MythicScene<VoidTone> = {
   length: LENGTH,
   still: 1.4,
-  reach: { w: 332, h: 203, feet: 0.867 },
-  plate: (t) => 1 - smoothstep(0, 0.16, t) + smoothstep(2.25, 2.55, t),
+  reach: { w: 330, h: 203, feet: 0.867 },
+  plate: (t) => 1 - smoothstep(0, 0.14, t) + smoothstep(2.32, 2.58, t),
   draw(under, _front, x, y, sc, t, _flat, plain, tone) {
     const s = stageAt(x, y, sc),
       g = faded(under, 1 - smoothstep(2.2, LENGTH, t)),
       fall = easeIn(span(t, DROP, HIT)),
       lit = easeOut(span(t, HIT, 1.05)),
       split = easeOut(span(t, HIT, HIT + 0.3)),
-      open = easeOut(span(t, 0, DROP)) * (1 - easeIn(span(t, HIT, HIT + 0.22)));
+      open =
+        easeOut(span(t, 0.07, DROP)) * (1 - easeIn(span(t, HIT, HIT + 0.22)));
     rift(g, s, open, tone);
     // From the far ones in, so the nearer stand in front.
     for (let i = BLADES.length - 1; i >= 0; i--)

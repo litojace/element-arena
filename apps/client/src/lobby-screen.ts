@@ -53,6 +53,7 @@ import { mountStageAside } from "./lobby/stage-aside";
 import { frameScene, stepBack } from "./lobby/scene-framing";
 import { mountStillStage, stageIsStill } from "./lobby/still-stage";
 import { ownScene } from "./skins/own-scene";
+import { viewportSize } from "./viewport-size";
 import { STILL_PIECE_S } from "./skins/still-piece";
 import {
   lobbyPetSkin,
@@ -969,7 +970,14 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       ms = fighterMoveMs(quip.move, effect, own),
       // Where it stands at rest, before the camera moves.
       at = rig?.stagePoint(),
-      framing = own && at && frameScene(own, at, { yours: true, camera: true });
+      framing =
+        own &&
+        at &&
+        frameScene(own, at, {
+          screen: viewportSize().width,
+          yours: true,
+          camera: true,
+        });
     if (!still) movingUntil = now + ms;
     // Its pet joins in: a hop, a cheer once you keep poking.
     pet.play(taps.length >= 4 ? "cheer" : "hop");
@@ -1221,7 +1229,11 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         size =
           own &&
           at &&
-          frameScene(own, at, { yours: false, camera: false }).size;
+          frameScene(own, at, {
+            screen: viewportSize().width,
+            yours: false,
+            camera: false,
+          }).size;
       if (live?.play("wave", ARRIVAL_GREET_MS, size)) {
         if (at)
           for (const { id } of scenes)

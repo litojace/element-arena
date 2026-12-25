@@ -18,8 +18,8 @@ test.use({
     height: Number(process.env.HEIGHT) || 390,
   },
   deviceScaleFactor: 2,
-  isMobile: true,
-  hasTouch: true,
+  isMobile: (Number(process.env.WIDTH) || 844) < 1000,
+  hasTouch: (Number(process.env.WIDTH) || 844) < 1000,
 });
 
 for (const film of (process.env.FILMS ?? "").split(";").filter(Boolean)) {

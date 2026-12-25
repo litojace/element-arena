@@ -1,5 +1,4 @@
 import type { OwnScene } from "../skins/own-scene";
-import { viewportSize } from "../viewport-size";
 import type { StagePoint } from "./stage-aside";
 
 /** From a fighter's middle to its floor, effect units (WORLD_ART.fighterFeet). */
@@ -29,6 +28,8 @@ export const WHOLE: SceneFraming = { back: 1, size: 1, tabsGo: false };
 /** What may give way for it. `yours`: the fighter in the middle, whose tabs
  *  go. `camera`: a stage that moves. */
 export interface Giving {
+  /** The screen's width (px). */
+  screen: number;
   yours: boolean;
   camera: boolean;
 }
@@ -43,12 +44,12 @@ export interface Giving {
 export function frameScene(
   { reach: { w, h, feet } }: Pick<OwnScene, "reach">,
   at: StagePoint,
-  { yours, camera }: Giving,
+  { screen, yours, camera }: Giving,
 ): SceneFraming {
   const floor = at.y + FEET * at.unit,
     tall = (h * feet + FEET) * at.unit,
     under = (top: number) => (floor - top) / tall,
-    beside = Math.min(at.x, viewportSize().width - at.x) - BY_THE_EDGE,
+    beside = Math.min(at.x, screen - at.x) - BY_THE_EDGE,
     across = Math.min(1, beside / ((w / 2) * at.unit));
   let up = under(UNDER_TABS);
   const tabsGo = yours && up < FURTHEST;

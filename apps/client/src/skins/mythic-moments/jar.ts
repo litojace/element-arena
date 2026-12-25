@@ -195,10 +195,11 @@ export function closing(
         way = p.mid.x >= 0 ? 1 : -1;
       if (k <= 0) continue;
       const off = {
-          x: (way * (128 + 34 * hash(i + 2)) - p.mid.x) * out,
+          x: (way * (118 + 28 * hash(i + 2)) - p.mid.x) * out,
           y:
             (-34 - 40 * hash(i + 4) - p.mid.y) * out -
-            26 * Math.sin(Math.PI * k) * hash(i + 1),
+            // A little hop, the neck's pieces least: none over the bar.
+            26 * Math.sin(Math.PI * k) * hash(i + 1) * (1 + p.mid.y / 84),
         },
         pen = Math.abs(p.mid.x + off.x) < 72 ? front : under;
       drawShard(

@@ -19,6 +19,7 @@ import {
   WHOLE,
   type SceneFraming,
 } from "./scene-framing";
+import { viewportSize } from "../viewport-size";
 import type { StagePoint } from "./stage-aside";
 
 /**
@@ -147,7 +148,13 @@ function mountScene(
       for (const svg of sides) svg.style.scale = "";
       const at = pointOf(sides[0], champion),
         own = ownScene(piece.slot, piece.skin, piece.id),
-        framing = own ? frameScene(own, at, { yours, camera: false }) : WHOLE;
+        framing = own
+          ? frameScene(own, at, {
+              screen: viewportSize().width,
+              yours,
+              camera: false,
+            })
+          : WHOLE;
       sizeStill(sides, at, framing);
       started({ ...at, unit: at.unit * framing.size }, framing);
       const { frames, duration } = stillFrames(piece.slot);

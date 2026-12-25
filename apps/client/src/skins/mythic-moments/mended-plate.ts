@@ -149,7 +149,7 @@ export const MENDED_PLATE: MythicScene<GoldTone> = {
   length: LENGTH,
   still: 1.75,
   reach: { w: 340, h: 221, feet: 0.775 },
-  plate: (t) => 1 - smoothstep(0.75, 0.95, t) + smoothstep(2.25, 2.55, t),
+  plate: (t) => 1 - smoothstep(0.75, 0.95, t) + smoothstep(2.32, 2.58, t),
   draw(under, _front, x, y, sc, t, flat, plain, tone) {
     const s = stageAt(x, y, sc),
       a = 1 - smoothstep(2.15, LENGTH, t),
@@ -201,8 +201,8 @@ export const MENDED_PLATE: MythicScene<GoldTone> = {
         shardPts(
           p,
           {
-            x: way * out * 1.5 + p.mid.x * out,
-            y: out * (0.5 - p.mid.y * 0.3),
+            x: way * out * 1.45 + p.mid.x * out,
+            y: out * (1 - p.mid.y * 0.5),
           },
           out * 3 * way,
         ),

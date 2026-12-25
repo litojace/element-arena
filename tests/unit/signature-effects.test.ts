@@ -12,6 +12,7 @@ import {
 } from "../../apps/client/src/skins/signature";
 import { cosmeticTier } from "../../packages/shared/src/cosmetic-tier";
 import { WORLD_ART } from "../../packages/shared/src/world-art";
+import { grandest } from "./covered-area";
 import { cornerCounter, recorder } from "./fx-recorder";
 
 /**
@@ -274,6 +275,48 @@ describe("signature effects", () => {
           `${a.id} and ${b.id} fill the same space the same way`,
         ).toBeLessThan(0.5);
   });
+
+  // Owner, 25 Dec 2026: a Mythical's were "dù đẹp nhưng chưa hoành tráng hơn
+  // legendary". Its great moment fills more of the picture than any
+  // Legendary's of its kind, worn or a skin's own.
+  it.each(["entrance", "victory"] as const)(
+    "a Mythical's %s is grander than every Legendary's",
+    (slot) => {
+      const worn = Object.entries(SIGNATURE_ENTRANCES).map(
+          ([id, { length, draw }]) => ({
+            id,
+            length,
+            draw: (g: Graphics, t: number) =>
+              draw(g, 0, 0, 1, t, g, COURT_FLAT, false),
+          }),
+        ),
+        won = Object.entries(VICTORIES).map(([id, { length, draw }]) => ({
+          id,
+          length,
+          draw: (g: Graphics, t: number) =>
+            draw(g, 0, 0, 1, t, COURT_FLAT, false),
+        })),
+        area = ({ length, draw }: (typeof worn)[number]) =>
+          grandest(length, (g, t) => draw(g as unknown as Graphics, t)).area,
+        legendary = Math.max(
+          ...(slot === "entrance" ? worn : won)
+            .filter(({ id }) => tierOf(id) === "legendary")
+            .map(area),
+        );
+      expect(legendary).toBeGreaterThan(10_000);
+      for (const skin of Object.values(MYTHICALS)) {
+        const { length, draw } = mythicScene(slot, SKIN_ART[skin])!;
+        expect(
+          area({
+            id: skin,
+            length,
+            draw: (g, t) => draw(g, g, t, COURT_FLAT, false),
+          }),
+          `${skin}'s ${slot}`,
+        ).toBeGreaterThan(legendary);
+      }
+    },
+  );
 
   it("would catch two scenes drawn by one recipe", () => {
     const one = silhouette(entrances[0]);
