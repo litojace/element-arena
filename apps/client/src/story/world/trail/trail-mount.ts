@@ -22,7 +22,8 @@ import {
 import { trailPan, type TrailPan } from "./trail-pan";
 import { trailPicturesReady } from "./trail-pictures";
 import { readSeen, trailNews, trailNow, writeSeen } from "./trail-seen";
-import { layoutOf, TRAIL_RATES } from "./trail-view";
+import { TRAIL_RATES } from "./trail-view";
+import { wayLayout } from "./trail-way";
 
 export interface TrailMount {
   readonly chapter: string;
@@ -46,7 +47,7 @@ export function mountTrail(
     cover?: () => number;
   },
 ): TrailMount {
-  const layout = layoutOf(o.stops);
+  const layout = wayLayout(o.stops);
   const ids = o.stops.map(stopId);
   const still = () => reducedMotion();
   root.classList.toggle("is-still", still() || lowGraphics());
@@ -170,8 +171,15 @@ export function mountTrail(
     root.classList.toggle("can-right", next.includes("r"));
   };
 
+  /** The stop picked now, read when asked: the player may pick another. */
+  const picked = () =>
+    ids.indexOf(
+      root
+        .querySelector("[data-wm-stop].is-picked")
+        ?.getAttribute("data-wm-stop") ?? "",
+    );
   const scene: ArrivalScene | null = news
-    ? { root, layout, ids, news, tokenTo, pan, height: () => height }
+    ? { root, layout, ids, news, tokenTo, picked, pan, height: () => height }
     : null;
   if (scene) stageBefore(scene);
 

@@ -335,6 +335,69 @@ it("tells the player when a win couldn't be saved, and logs the stage", async ()
   expect(JSON.stringify(line[1])).not.toContain("00000000-0000-4000");
 });
 
+/** The app goes to the background: its connection closes, its seat is kept. */
+async function goAway(socket: Socket, a: Arena) {
+  socket.disconnect();
+  await expect.poll(() => me(a).connected).toBe(false);
+}
+/** Back in the app: the same login, and the room it was in. */
+async function comeBack(socket: Socket, token: string) {
+  const connected = new Promise<void>((r) => socket.once("connect", r));
+  socket.connect();
+  await connected;
+  expect(await emit(socket, "resume", { token })).toMatchObject({ ok: true });
+}
+const KEEPER_OPEN = ["c1-t1", "c1-t2", "c1-t3", "c1-t4", "c1-t5", "c1-t7"];
+
+// The Keeper's allies counted as a party, so a bot fought on as the player
+// (and could win or lose the stage) while they answered a call.
+for (const [kind, stageId, open] of [
+  ["match", "c1-t1", []],
+  ["wave", "c1-t3", ["c1-t1", "c1-t2"]],
+  ["Keeper", "c1-t8", KEEPER_OPEN],
+] as const)
+  it(`waits for the player of a ${kind} stage who leaves the app, and goes on when they are back`, async () => {
+    const s = await start(cleared(...open));
+    const socket = await s.connect();
+    const reply = await play(socket, stageId);
+    await emit(socket, "instructions-ready");
+    const a = s.server.rooms.get(reply.code!)!;
+    until(() => a.phase === "playing");
+    await goAway(socket, a);
+    expect(a.phase).toBe("paused");
+    expect(a.bots.has(me(a).id)).toBe(false);
+    const then = a.players.map((p) => p.hp);
+    for (let i = 0; i < 10 * RULES.tick; i++) s.server.step();
+    expect(a.players.map((p) => p.hp)).toEqual(then);
+    await comeBack(socket, reply.token!);
+    expect(a.phase).toBe("playing");
+  });
+
+it("tells a player who was away as their win was saved what it saved", async () => {
+  const s = await start();
+  const socket = await s.connect();
+  const results: unknown[] = [];
+  const wallet: string[] = [];
+  socket.on("story-result", (r) => results.push(r));
+  socket.on("economy-changed", () => wallet.push("economy"));
+  const reply = await play(socket, "c1-t1");
+  await emit(socket, "instructions-ready");
+  const a = s.server.rooms.get(reply.code!)!;
+  winOut(a);
+  await goAway(socket, a);
+  await expect.poll(() => storyRunOf(a)!.status).toBe("saved");
+  // Whatever still reached the game before it left was lost with it.
+  results.length = wallet.length = 0;
+  await comeBack(socket, reply.token!);
+  await expect.poll(() => results.length).toBe(1);
+  expect(storyResultMessageSchema.parse(results[0])).toMatchObject({
+    stageId: "c1-t1",
+    status: "saved",
+  });
+  expect(wallet).toEqual(["economy"]);
+  expect(s.receipts).toHaveLength(1);
+});
+
 it("seats the ally beside the player at the ally rule", async () => {
   const s = await start(cleared("c1-t1", "c1-t2", "c1-t3"));
   const socket = await s.connect();
@@ -762,6 +825,13 @@ function linesSaid(raid: { message: string }) {
  * while it waits: the test picks the chapter, the allies' hits never carry
  * the fight into the next one or the phase first, and the fight goes on.
  * `hold` keeps whatever else the case means, each step.
+ *
+ * The meteor is kept as the next card of Cragmuff's deck, so the wait is
+ * not the shuffle's: the raid deals each chapter's six attacks in a new
+ * order, with reactions between the cards, and one fight in about 150 came
+ * to its next meteor only after 90 s (24 Dec: 600 fights, 4 of them at 90
+ * to 100 s, none without it). The raid still casts it its own way: its
+ * target, the story's cue and its line.
  */
 function newMeteor(a: RaidArena, share: number, hold = () => {}) {
   const boss = a.boss()!;
@@ -769,6 +839,8 @@ function newMeteor(a: RaidArena, share: number, hold = () => {}) {
   const known = new Set(a.raid.warnings.map((w) => w.id));
   const fresh = () =>
     a.raid.warnings.find((w) => w.kind === "share" && !known.has(w.id));
+  /** The raid's deck as it is now (it deals a new one when one runs out). */
+  const deck = () => (a as unknown as { deck: string[] }).deck;
   boss.hp = a.raid.maxHp * share;
   return {
     fresh,
@@ -776,6 +848,7 @@ function newMeteor(a: RaidArena, share: number, hold = () => {}) {
       me(a).hp = full;
       boss.hp = a.raid.maxHp * share;
       hold();
+      if (deck()[0] !== "share") deck().unshift("share");
       return !!fresh();
     },
   };
@@ -833,9 +906,11 @@ it("says each raid chapter's line on its first Shared Meteor", async () => {
   const s = await start(TO_T8);
   const { a, allies, boss } = await keeper(s);
   const said = linesSaid(a.raid);
-  // The first line is Terradon's, of a meteor on Terradon: kept up for it.
-  const terradon = allies.find((p) => p.character === "terradon")!;
-  const up = () => (terradon.hp = CHARACTERS.terradon.health);
+  // Each line is an ally's own, and one who is down says nothing: Terradon's,
+  // of a meteor on Terradon, then Wombolder's. Both are kept up for them.
+  const up = () => {
+    for (const p of allies) p.hp = CHARACTERS[p.character].health;
+  };
   // Cragmuff's first chapter has no meteor: its first is chapter 2's.
   until(newMeteor(a, 0.6, up).came, 90);
   expect(a.raid.phase).toBe(2);
@@ -849,7 +924,7 @@ it("says each raid chapter's line on its first Shared Meteor", async () => {
   // (HOLD_THE_MOUNTAIN.at) before the chapter's first meteor, and the
   // phase's line is up instead (main's verify, 21 Dec): here, at once. The
   // hold keeps it in the chapter.
-  const wait = newMeteor(a, 0.3);
+  const wait = newMeteor(a, 0.3, up);
   boss.hp = a.raid.maxHp * HOLD_THE_MOUNTAIN.at;
   until(wait.came, 90);
   expect(a.raid.phase).toBe(3);

@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
+import es from "../../apps/client/src/i18n/areas/story/es";
+import vi from "../../apps/client/src/i18n/areas/story/vi";
 import type { RaidBossId } from "../../packages/shared/src/raid-roster";
 import {
   STORY_CHAPTERS,
@@ -10,6 +12,7 @@ import {
   payoutOf,
   stageRef,
 } from "../../packages/shared/src/story/rewards";
+import { MYTHIC_SHARDS } from "../../packages/shared/src/shop";
 import type { StarGoal } from "../../packages/shared/src/story/star-goals";
 import { expectNoFontFallback } from "./font-fallback";
 import {
@@ -39,25 +42,8 @@ const SIZES = [
   { name: "desktop", width: 1440, height: 900, phone: false },
 ];
 
-const WORDS: Record<
-  string,
-  { cleared: string; lost: string; saving: string; saved: string; goal: string }
-> = {
-  es: {
-    cleared: "¡Fase superada!",
-    lost: "Esta vez no.",
-    saving: "Guardando tus estrellas…",
-    saved: "Estrellas guardadas.",
-    goal: "Gana todas las rondas",
-  },
-  vi: {
-    cleared: "Qua màn!",
-    lost: "Chưa được lần này.",
-    saving: "Đang lưu sao…",
-    saved: "Đã lưu sao.",
-    goal: "Thắng mọi hiệp",
-  },
-};
+/** The sheet's words, by language, from the game's own. */
+const WORDS = { es, vi };
 
 /** The room `mode`, entered as the story stage `stageId`. */
 async function openStage(
@@ -207,11 +193,11 @@ for (const lang of ["es", "vi"] as const)
       );
       // Before the server's answer: the goals, unlit, and the stars saving.
       let look = await read(page);
-      expect(look.heading).toBe(WORDS[lang].cleared);
-      expect(look.save).toBe(WORDS[lang].saving);
+      expect(look.heading).toBe(WORDS[lang]["story.result.cleared"]);
+      expect(look.save).toBe(WORDS[lang]["story.result.saving"]);
       expect(look.matchSheet).toBe(false);
       expect(look.goals).toHaveLength(3);
-      expect(look.goals[1]).toBe(WORDS[lang].goal);
+      expect(look.goals[1]).toBe(WORDS[lang]["story.goal.everyRound"]);
       // A win always earns the first star: lit before the server says.
       expect(look.lit).toEqual([true, false, false]);
       // Saved: the clear and "every round" (the second star, new), the pay.
@@ -224,7 +210,7 @@ for (const lang of ["es", "vi"] as const)
         recorded: { stars: 0b011, added: 0b011, encore: false, paid: [T2_PAY] },
       });
       await expect(overlay.locator(".story-save")).toHaveText(
-        WORDS[lang].saved,
+        WORDS[lang]["story.result.saved"],
       );
       await settle(page);
       look = await read(page);
@@ -377,7 +363,7 @@ for (const lang of ["es", "vi"] as const)
     const overlay = page.locator("#arena-overlay .story-sheet");
     await expect(overlay).toHaveClass(/\bis-defeat\b/);
     const look = await read(page);
-    expect(look.heading).toBe(WORDS[lang].lost);
+    expect(look.heading).toBe(WORDS[lang]["story.result.lost"]);
     expect(look.lit).toEqual([false, false, false]);
     expect(look.pay).toBe("");
     expect(await layoutProblems(page, { phone: true })).toEqual([]);
@@ -387,6 +373,71 @@ for (const lang of ["es", "vi"] as const)
     expect(errors).toEqual([]);
     await page.close();
   });
+
+/** Everything the toast says while a story stage's sheet is up. */
+const watchToast = (page: Page) =>
+  page.evaluate(() => {
+    const said: string[] = ((window as any).__saidOverSheet = []);
+    const toast = document.getElementById("toast")!;
+    new MutationObserver(() => {
+      if (
+        toast.classList.contains("show") &&
+        document.querySelector("#arena-overlay .story-sheet")?.getClientRects()
+          .length
+      )
+        said.push(toast.textContent ?? "");
+    }).observe(toast, { attributes: true, childList: true });
+  });
+
+// On a small phone the shards' toast lay over "Stars saved" for its 4.5 s
+// (24 Dec 2026). The card lists them; a Mythical ready to unlock is told
+// once the sheet is left.
+test("no toast lies on a stage's results", async ({ browser }, info) => {
+  const page = await browser.newPage({ viewport: { width: 667, height: 375 } });
+  const errors = await openStage(page, SIZES[0]!, "vi", "c1-t2", "ffa");
+  await push(page, `s.phase = "finished"; s.winner = "me";`);
+  await expect(page.locator("#arena-overlay .story-sheet")).toHaveCount(1);
+  await watchToast(page);
+  await tell(page, {
+    stageId: "c1-t2",
+    encore: false,
+    status: "saved",
+    stars: 0b111,
+    seconds: 13,
+    recorded: { stars: 0b111, added: 0b111, encore: false, paid: [T2_PAY] },
+  });
+  /** The coins and shards now, as the server says them after the save. */
+  const paid = async (balance: number, shards: object) => {
+    await page.evaluate(
+      ({ balance, shards }) => {
+        const w = window as any;
+        w.__economyPatch = { balance, shards };
+        w.__sock.fire("economy-changed");
+      },
+      { balance, shards },
+    );
+    await expect(page.locator("#account-coins")).toContainText(
+      balance.toLocaleString("en-US"),
+    );
+  };
+  const { need } = MYTHIC_SHARDS;
+  await paid(2390, { lumoth: need, cindrake: 122 });
+  await paid(2391, { lumoth: need, cindrake: need });
+  await settle(page);
+  await snap(page, info, "story-results-no-toast-vi-667x375");
+  expect(await page.evaluate(() => (window as any).__saidOverSheet)).toEqual(
+    [],
+  );
+  await page.locator("#story-leave").click();
+  const toast = page.locator("#toast");
+  await expect(toast).toHaveClass(/\bshow\b/);
+  await expect(toast).toContainText(`Cindrake ${need}/${need}`);
+  expect(await page.evaluate(() => (window as any).__saidOverSheet)).toEqual(
+    [],
+  );
+  expect(errors).toEqual([]);
+  await page.close();
+});
 
 /**
  * The longest goals chapters 2–7 ask for (story-goal-words.ts), three at a
@@ -608,6 +659,65 @@ test("Play again asks for the same stage, after leaving its room", async ({
   expect(asked).toMatchObject({ stageId: "c1-t2", encore: false });
   await page.close();
 });
+
+// "Stars saved" says leaving is safe. Beside the goals, a chest's card pushed
+// it under the sheet's end on a small phone (24 Dec 2026): it stands under
+// the goals, in sight, and nothing on that side moves as it changes.
+for (const lang of ["en", "vi", "es", "zh-Hans", "ja", "ko"] as const)
+  test(`"stars saved" stays in sight under the goals (${lang})`, async ({
+    browser,
+  }, info) => {
+    const page = await browser.newPage({
+      viewport: { width: 667, height: 375 },
+    });
+    const errors = await openStage(page, SIZES[0]!, lang, "c1-t2", "ffa");
+    await push(page, `s.phase = "finished"; s.winner = "me";`);
+    await settle(page);
+    /** Where the left side's parts stand, and whether the line is in sight. */
+    const places = () =>
+      page.evaluate(() => {
+        const sheet = document.querySelector("#arena-overlay .story-sheet")!;
+        const box = (s: string) =>
+          sheet.querySelector(s)!.getBoundingClientRect();
+        const view = box(".panel-scroll"),
+          save = box(".story-save"),
+          goals = box(".story-goals"),
+          stars = box(".story-stars");
+        return {
+          // (To a tenth of a pixel: an edge is rounded to a 64th.)
+          tops: [stars.top, goals.top, save.top].map((n) => n.toFixed(1)),
+          middles: [stars, save].map((b) => (b.left + b.width / 2).toFixed(1)),
+          under: save.top >= goals.bottom,
+          inSight: save.bottom <= view.bottom && save.top >= view.top,
+        };
+      });
+    const saving = await places();
+    expect(saving).toMatchObject({ under: true, inSight: true });
+    await tell(page, {
+      stageId: "c1-t2",
+      encore: false,
+      status: "saved",
+      stars: 0b111,
+      seconds: 61,
+      recorded: {
+        stars: 0b111,
+        added: 0b111,
+        encore: false,
+        paid: [
+          payoutOf(stageRef("c1-t2"), FOUR_PRIZES),
+          payoutOf("chest:c1:6", { coins: 60 }),
+          payoutOf("chest:c1:12", { coins: 120 }),
+        ],
+      },
+    });
+    await expect(page.locator(".story-save.is-saved")).toHaveCount(1);
+    await settle(page);
+    await snap(page, info, `story-results-saved-line-${lang}`);
+    expect(await places()).toEqual(saving);
+    expect(await layoutProblems(page, { phone: true })).toEqual([]);
+    expect(errors).toEqual([]);
+    await page.close();
+  });
 
 // A star chest this win opened gets its own card and beat after the stars
 // (chest-reveal.ts; docs/story-rewards.md): its card fades up, the ready

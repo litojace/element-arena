@@ -12,10 +12,14 @@ import {
   freshStoryState,
   nextStop,
   regionCards,
+  restingStop,
   stopId,
   trailStops,
 } from "../../apps/client/src/story/world/world-model";
 import { WORLD_REGIONS } from "../../apps/client/src/story/world/world-regions";
+import { worldMarkup } from "../../apps/client/src/story/world/world-map-view";
+import { COMICS } from "../../apps/client/src/story/comic/comics";
+import { t } from "../../apps/client/src/i18n";
 import { RAID_BOSS_ORDER } from "../../packages/shared/src/raid-roster";
 
 // The world map's state (apps/client/src/story/world/world-model.ts): a
@@ -48,6 +52,7 @@ describe("a chapter's trail", () => {
       id: "ch1.opening",
       open: true,
       read: false,
+      by: { trail: "main", when: "before", won: false },
     });
     expect(stops.filter((s) => s.kind === "stage")).toHaveLength(
       chapter.stages.length,
@@ -147,18 +152,93 @@ describe("Continue", () => {
     expect(next(upTo(keeper), new Set(["end"]), comics)).toBe("cliff");
     expect(next(upTo(keeper), new Set(["end", "cliff"]), comics)).toBe(side.id);
   });
+  it("tells a side stage's comics on the way to it and right after it, never on the main trail", () => {
+    // 22 Dec: "The Other Me" came between the coach and the canyon, before
+    // the player had chosen its side stage.
+    const side = chapter.stages.find((s) => s.trail === "side")!;
+    const comics = [
+      { id: "to-side", place: { before: side.id } },
+      { id: "side-won", place: { after: side.id } },
+    ];
+    const upTo = (n: number, ...more: string[]) => ({
+      stages: [...main.slice(0, n).map((s) => s.id), ...more].map((id) =>
+        won(id),
+      ),
+      claims: [],
+    });
+    const past = main.findIndex((s) => s.id === side.follows) + 1;
+    // Its side stage is open, but the next main stage comes first.
+    expect(next(upTo(past), NONE_READ, comics)).toBe(main[past].id);
+    // Won in the middle of the main trail, or late: told at once, once.
+    for (const n of [past, main.length]) {
+      expect(next(upTo(n, side.id), NONE_READ, comics)).toBe("side-won");
+      expect(next(upTo(n, side.id), new Set(["side-won"]), comics)).toBe(
+        n === past ? main[past].id : null,
+      );
+    }
+    // The main trail done: its comic, then the stage.
+    expect(next(upTo(main.length), NONE_READ, comics)).toBe("to-side");
+    expect(next(upTo(main.length), new Set(["to-side"]), comics)).toBe(side.id);
+  });
+  /** A chapter whose one comic is its opening. */
+  const OPENING = [{ id: "ch1.opening", place: { before: main[0].id } }];
+  const nextStage = (progress: StoryProgress) =>
+    next(progress, NONE_READ, OPENING);
   it("goes on to the first main stage not won, past the comic", () => {
-    expect(next({ stages: [won(main[0].id)], claims: [] })).toBe(main[1].id);
+    expect(nextStage({ stages: [won(main[0].id)], claims: [] })).toBe(
+      main[1].id,
+    );
     expect(
-      next({ stages: [won(main[0].id), won(main[1].id)], claims: [] }),
+      nextStage({ stages: [won(main[0].id), won(main[1].id)], claims: [] }),
     ).toBe(main[2].id);
+  });
+  it("tells chapter 1 in order: each comic at its place, then the next stage", () => {
+    const read = new Set<string>();
+    const stages: ReturnType<typeof won>[] = [];
+    const told: string[] = [];
+    for (;;) {
+      const id = next({ stages, claims: [] }, read);
+      if (!id) break;
+      told.push(id);
+      if (id.startsWith("ch1.")) read.add(id);
+      else stages.push(won(id));
+      expect(told.length, `stuck at ${id}`).toBeLessThan(40);
+    }
+    expect(told).toEqual([
+      "ch1.opening",
+      "c1-t1",
+      "ch1.planA",
+      "c1-t2",
+      "ch1.planB",
+      "ch1.sprout",
+      "c1-t3",
+      "ch1.planC",
+      "ch1.acorn",
+      "c1-t4",
+      "ch1.coach",
+      "ch1.canyon",
+      "c1-t5",
+      "ch1.askWhy",
+      "ch1.knock",
+      "c1-t7",
+      "ch1.knockWon",
+      "ch1.goAway",
+      "c1-t8",
+      "ch1.goodWhile",
+      "ch1.oneNight",
+      // The side stage last, with its comics: Continue leads down the main
+      // trail first.
+      "ch1.rump",
+      "c1-s2",
+      "ch1.rumpWon",
+    ]);
   });
   it("turns to the side stages once the main trail is won, then is done", () => {
     const allMain = main.map((s) => won(s.id));
     const side = chapter.stages.filter((s) => s.trail === "side");
-    expect(next({ stages: allMain, claims: [] })).toBe(side[0].id);
+    expect(nextStage({ stages: allMain, claims: [] })).toBe(side[0].id);
     expect(
-      next({
+      nextStage({
         stages: [...allMain, ...side.map((s) => won(s.id))],
         claims: [],
       }),
@@ -249,5 +329,47 @@ describe("the state the server sends", () => {
         content: -1,
       }).success,
     ).toBe(false);
+  });
+});
+
+describe("a chapter with everything done", () => {
+  const progress = {
+    stages: chapter.stages.map((s) => won(s.id, 7)),
+    claims: chapter.stages.map((s) => `stage:${s.id}`),
+  };
+  const state = stateOf(progress).chapters[0];
+  const allRead = new Set(COMICS.map((c) => c.id));
+  const stops = trailStops(chapter, state, allRead);
+
+  it("rests on its last stop, not back on its first comic", () => {
+    expect(nextStop(stops)).toBeNull();
+    expect(stopId(restingStop(stops))).toBe(stopId(stops[stops.length - 1]));
+  });
+
+  it("rests on the next stop while there is one", () => {
+    const fresh = trailStops(
+      chapter,
+      stateOf(NO_STORY_PROGRESS).chapters[0],
+      NONE_READ,
+    );
+    expect(restingStop(fresh)).toBe(nextStop(fresh));
+  });
+
+  it("sends nobody after stars they already have", () => {
+    const say = (stars: number) =>
+      worldMarkup(
+        { tab: "map", region: chapter.order, place: "world", stop: null },
+        regionCards(
+          stateOf({
+            ...progress,
+            stages: chapter.stages.map((s) => won(s.id, stars)),
+          }),
+          STORY_CHAPTERS,
+        ),
+        { leave: "play", offline: false, read: allRead },
+      );
+    expect(say(7)).toContain(t("storymap.doneAll"));
+    expect(say(7)).not.toContain(t("storymap.done"));
+    expect(say(1)).toContain(t("storymap.done"));
   });
 });

@@ -2601,6 +2601,15 @@ line would grow with them).
 It draws the plain way where Phaser's own renderer reads the list (its
 Canvas renderer, or another version of Phaser).
 
+The drawing methods are replaced for the whole page, but the menus' stages (the
+Lobby's, the Shop's, a fighter's page) are games of their own on Phaser's Canvas
+renderer, which can't read our commands: a layer not drawn by WebGL gets
+Phaser's own methods (`graphics-list/webgl-layer.ts`). Without that, a stage was
+right until the first match and wrong after it.
+`tests/unit/graphics-canvas-games.test.ts` asks for a call of every method the
+renderer replaces, and `tests/visual/stages-after-match.spec.ts` compares every
+worn piece on those stages before and after a match.
+
 ## Historical results (0.5 CPU / 512 MB, 15 snapshots a second)
 
 All measurements were taken on one Linux container (Intel Xeon 2.8 GHz). The
@@ -2806,3 +2815,33 @@ Who it helps: of the 116 match reports kept since 1 Dec, 115 ran at 55 fps or
 more, their steps on time (median `sendGapP95` 38 ms). The one slow match
 (25.6 fps) had 88 ms. Not checked: a real slow phone, and Safari, whose
 timers may wait differently.
+
+## A part kept its whole sheet (24 Dec 2026)
+
+A pet's parts are cut out of one sheet a view (`pets/pet-paint.ts`), about
+98% of it empty: up to 9.6 MB on a 3× phone, five or more sheets a pet. The
+sheet was emptied after the cut, yet its pixels could stay: a browser may
+keep a canvas's drawing as a note and draw it only when somebody uses the
+canvas, and the note holds what it draws from. Most of a pet's views are
+never shown, so their parts held their sheets until the page closed.
+
+`finishDrawing` (`pets/finish-drawing.ts`) draws each part once into a canvas of
+one pixel, which makes the browser finish it, before the sheet goes. Nothing
+is read back. Use it wherever a picture that is kept is drawn from one that
+is let go.
+
+Twelve pets painted at 3.2 px a unit, their parts 11 MB in all, memory of all
+the browser's processes:
+
+| Chromium with its test experiments | before → after painting |
+| ---------------------------------- | ----------------------- |
+| without `finishDrawing`            | 617 → 1,112 MB          |
+| with it                            | 522 → 548 MB            |
+
+Only Chromium with Google's test experiments on kept the sheets
+(`--disable-field-trial-config`, which Playwright passes, turns them off, and
+then nothing stayed). Chrome tries such experiments on some of its players;
+which of them have this one, and what Safari does, is not known. So this
+guards against it, and is not proof that phones lost this memory.
+`tests/visual/pet-sheets-let-go.spec.ts` holds it, in a browser of its own
+with the experiments on.
