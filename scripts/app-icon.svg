@@ -66,13 +66,6 @@
     <g data-shrink="" filter="url(#lift)">
       <!-- Mirrored to face Pyranda: translate(2x + width). -->
       <g transform="translate(1968 0) scale(-1 1)">
-        <!-- The fins' fill fades toward the body: solid ice behind it, so no ground shows through. -->
-        <svg x="284" y="-82" width="1360" height="1360" viewBox="0 -12 200 200" overflow="visible">
-          <g transform="matrix(0.86 0 0 0.86 14 24.08)" fill="#c3eeff">
-            <path id="fin" d="M127.6 120.4Q141 106.6 156 110Q172 114 170 127Q168 134 163 135Q165 143 156 145Q153 152 143 150Q134 149.6 127 145.6L119 141V128Z"/>
-            <use href="#fin" transform="translate(200 0) scale(-1 1)"/>
-          </g>
-        </svg>
         <svg data-fighter="glacelle" x="284" y="-82" width="1360" height="1360" viewBox="0 -12 200 200" overflow="visible"></svg>
       </g>
     </g>

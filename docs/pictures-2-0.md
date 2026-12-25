@@ -16,7 +16,7 @@ Read on 23 December 2026, from the files and the code that uses them.
 The collecting branch `claude/game-2-0` draws the new cast, so every generator
 uses it with no flag: `CHAMPION_CAST` in `champion-redesign/in-use.ts`, and
 `boss-redesign/in-use.ts` for the bosses. This branch follows it, last merged at
-add1887e3 (the champions' arms and shoulders, final).
+2da006ea0 (Glacelle's mended fin roots and Cindrake's throat).
 
 With this branch's own earlier switch, about 90 unit tests were red
 ([the list](#red-unit-tests)); not run again since the merge.
@@ -27,19 +27,19 @@ With this branch's own earlier switch, about 90 unit tests were red
 "Old" says whether the picture on the branch still shows the old bodies. The
 champions' final drawings are 607a13b5d on `claude/champions-2-0`.
 
-| Family                                                       | Files                         | Where it is used                                           | Made by                                                                                                 | Old              | State                                             |
-| ------------------------------------------------------------ | ----------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ---------------- | ------------------------------------------------- |
-| Fighter portraits, `public/assets/fighters/*/portrait.svg`   | 18, and 18 `selection.svg`    | Source of the website's creatures, the app icons and posts | `npx tsx scripts/export-fighters.ts`                                                                    | No               | Made, final drawings                              |
-| Website creatures, `apps/site/img/creatures`                 | 18                            | The champion cards and the Cup                             | `make-images.py` (copies the portraits)                                                                 | No               | Made, final drawings                              |
-| Website skins, `img/skins` and `media/skins`                 | 97 posters, 97 thumbs, 97 mp4 | The champions' stage and the Shop spotlight                | `scripts/site-clips/skins.spec.ts`, then `apps/site/tools/make-skin-clips.py`                           | No               | All 97 made, final drawings                       |
-| Website raids, `img/raids`                                   | 28 (7 fights)                 | The raid stage                                             | `scripts/site-clips/scenes.spec.ts`, then `make-scenes.py raids`; frames picked by eye                  | Yes              | Script ready; waits for the boss attacks          |
-| Website modes, `img/modes`                                   | 24 (4 modes)                  | Ways to play                                               | The same, `make-scenes.py`; frames picked by eye                                                        | Yes              | Script ready; waits for the new moves             |
-| Website dens, `img/dens`                                     | 40 (8 dens)                   | The Shop's Dens tab: Voltkit stands in each                | `scripts/site-clips/extras.spec.ts`, then `make-scenes.py extras`                                       | No               | All 8 made, final drawings                        |
-| README, `docs/readme`                                        | 10 (the other 5: account 2)   | README.md; three also feed the website's phone             | `scripts/readme/playwright.config.ts`, then `to-webp.py`                                                | Yes, but `ranks` | Waits for the 2.0 collecting branch               |
-| Website phone, `img/shots`                                   | 8                             | The Mobile section                                         | `make-images.py`, from the README's pictures and Instagram's duel (`scripts/instagram/battles.spec.ts`) | Yes              | After README                                      |
-| App icons (web, iPhone, Android), launch pictures            | 8 web, 15 iOS, 26 Android     | The installed game, the stores, Settings → App icon        | `scripts/generate-icons.mjs`, from the portraits                                                        | No               | Made, final drawings; again after Glacelle's mend |
-| Website favicons, `favicon*`, `icon-192`, `apple-touch-icon` | 4                             | The site's tab                                             | `make-images.py`, from the app icon                                                                     | No               | With the icons                                    |
-| Boss pages, `boss-redesign/painted`                          | 9                             | The game                                                   | `scripts/boss-redesign/pictures.ts`                                                                     | No               | Done by the bosses' session                       |
+| Family                                                       | Files                         | Where it is used                                           | Made by                                                                                                 | Old              | State                                    |
+| ------------------------------------------------------------ | ----------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ---------------- | ---------------------------------------- |
+| Fighter portraits, `public/assets/fighters/*/portrait.svg`   | 18, and 18 `selection.svg`    | Source of the website's creatures, the app icons and posts | `npx tsx scripts/export-fighters.ts`                                                                    | No               | Made, final drawings                     |
+| Website creatures, `apps/site/img/creatures`                 | 18                            | The champion cards and the Cup                             | `make-images.py` (copies the portraits)                                                                 | No               | Made, final drawings                     |
+| Website skins, `img/skins` and `media/skins`                 | 97 posters, 97 thumbs, 97 mp4 | The champions' stage and the Shop spotlight                | `scripts/site-clips/skins.spec.ts`, then `apps/site/tools/make-skin-clips.py`                           | No               | All 97 made, final drawings              |
+| Website raids, `img/raids`                                   | 28 (7 fights)                 | The raid stage                                             | `scripts/site-clips/scenes.spec.ts`, then `make-scenes.py raids`; frames picked by eye                  | Yes              | Script ready; waits for the boss attacks |
+| Website modes, `img/modes`                                   | 24 (4 modes)                  | Ways to play                                               | The same, `make-scenes.py`; frames picked by eye                                                        | Yes              | Script ready; waits for the new moves    |
+| Website dens, `img/dens`                                     | 40 (8 dens)                   | The Shop's Dens tab: Voltkit stands in each                | `scripts/site-clips/extras.spec.ts`, then `make-scenes.py extras`                                       | No               | All 8 made, final drawings               |
+| README, `docs/readme`                                        | 10 (the other 5: account 2)   | README.md; three also feed the website's phone             | `scripts/readme/playwright.config.ts`, then `to-webp.py`                                                | Yes, but `ranks` | Waits for the 2.0 collecting branch      |
+| Website phone, `img/shots`                                   | 8                             | The Mobile section                                         | `make-images.py`, from the README's pictures and Instagram's duel (`scripts/instagram/battles.spec.ts`) | Yes              | After README                             |
+| App icons (web, iPhone, Android), launch pictures            | 8 web, 15 iOS, 26 Android     | The installed game, the stores, Settings → App icon        | `scripts/generate-icons.mjs`, from the portraits                                                        | No               | Made, final drawings                     |
+| Website favicons, `favicon*`, `icon-192`, `apple-touch-icon` | 4                             | The site's tab                                             | `make-images.py`, from the app icon                                                                     | No               | With the icons                           |
+| Boss pages, `boss-redesign/painted`                          | 9                             | The game                                                   | `scripts/boss-redesign/pictures.ts`                                                                     | No               | Done by the bosses' session              |
 
 `img/pets` shows pets alone, `img/skills` icons, `img/cup` a trophy, the
 wordmarks letters, `painted/` in the dens and the story trail scenery: no
@@ -88,8 +88,7 @@ are replaced: the five, and 54.
 The six are painted from the game's own drawing, not in ChatGPT, each in its own
 pose and scene: `scripts/avatar-art/cut.ts` cuts the champion out of the rig
 part by part, `paint.py` lights each part and `scenes.py` paints what is behind
-it. All six are in the library. 11 and 37 are made once more after Glacelle's
-mend.
+it. All six are in the library.
 
 **The third set fills its circle:** 53 to 77 were cut small and off center (up
 to 12 px clear of 128), so a dark crescent showed beside the picture on the
@@ -232,16 +231,13 @@ the website). It ships with 2.0 only: main and `release/ios-1.1` keep today's.
   layouts; the snowflakes on Glacelle's cheeks are left out of all icons.
 - **Emails** show `arena-192.png` from the live game, so they follow by
   themselves.
-- `app-icon.svg` lays solid ice behind Glacelle's fins, whose fill fades out at
-  the root. Once the drawing itself is mended, take that out and make all
-  sizes again.
 
 ## Glacelle's fin
 
-At add1887e3 the fin is see-through at its root (`faults/glacelle-fin-root.png`
-on the sheets branch; told to the champions' session, 25 December). After the
-mend, make again: its portrait and website card, avatars 011 and 037, its loops, and
-the icons and launch pictures.
+Its root was see-through where it left the body; mended in 2da006ea0 (#1725),
+and the Classic pictures made again from the mended drawing. Glacelle's Shop
+skins wear the same fins: their loops wait with the other skins. The icon's own
+patch behind the fins is gone.
 
 ## The paintings' package
 
