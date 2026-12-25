@@ -3,7 +3,8 @@ import { onStateChange, state } from "../app/app-state";
 import { onPageShow, onShown } from "../app/lifecycle";
 
 /**
- * The court rests behind the results (docs/network-performance.md). The results are a sheet over the whole screen (match-sheet.css), read for
+ * The court rests behind the results (docs/network-performance.md).
+ * The results are a sheet over the whole screen (match-sheet.css), read for
  * as long as the player likes, and the battle went on drawing behind it 60
  * times a second, unseen.
  *
