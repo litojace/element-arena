@@ -559,7 +559,7 @@ export const FLOWING: DressCut = {
 // -------------------------------------------------------------- Embroidery
 /**
  * Rows of fish scales in gold thread, climbing from the foot and thinning out.
- * In the light they catch it row after row, as a ripple runs up a river.
+ * In the light every other row, in the paler thread, shimmers like a river.
  */
 export const scales = (
   { on, reach: [from, to] }: PanelCut,
@@ -595,7 +595,7 @@ export const scales = (
     const thread = line(arcs, row % 2 ? GOLD : GOLD_LIT, 1.2, strength);
     return (
       line(arcs, GOLD_DEEP, 2.2, +(strength * 0.4).toFixed(2)) +
-      (shaded ? thread : lit(thread, GOLD_LIT, "chase", row))
+      (shaded || row % 2 ? thread : lit(thread, GOLD_LIT, "chase"))
     );
   }).join("");
 /** Small pearl buttons down the seam that closes the dress. */

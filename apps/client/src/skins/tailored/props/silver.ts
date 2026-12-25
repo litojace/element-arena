@@ -81,9 +81,11 @@ export const coin = ([x, y]: Pt, r = 2.6) =>
     SHINE,
     r * 0.3,
   );
-/** A row of coins that catch the light in turn. */
+/** A row of coins; every other one catches the light. */
 export const coinRow = (points: readonly Pt[], r: number) =>
-  points.map((at, i) => lit(coin(at, r), SHINE, "twinkle", i)).join("");
+  points
+    .map((at, i) => (i % 2 ? coin(at, r) : lit(coin(at, r), SHINE, "twinkle")))
+    .join("");
 /** A wool pompom, shaded, with a few loose ends. */
 export const pompom = (
   k: Kit,

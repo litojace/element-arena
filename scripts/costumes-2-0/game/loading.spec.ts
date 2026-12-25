@@ -33,14 +33,21 @@ const paintSix = (page: Page) =>
     const { sizedSvg } = await import(
       moduleUrl("/apps/client/src/svg-raster.ts")
     );
-    const time = { drawn: 0, painted: 0, layers: 0, megapixels: 0 };
+    const time = {
+      drawn: 0,
+      parts: 0,
+      lights: 0,
+      lightLayers: 0,
+      layers: 0,
+      megapixels: 0,
+    };
     for (const { id, look } of six) {
       let from = performance.now();
       // Its own list of facings: the game's would answer from memory. As a fight draws it.
       const layers = rigAssets(id, look, ["down", "left", "right", "up"], true);
       time.drawn += performance.now() - from;
-      from = performance.now();
-      for (const { url, width, height } of layers) {
+      for (const { key, url, width, height } of layers) {
+        from = performance.now();
         const text = sizedSvg(
           atob(url.slice(url.indexOf(",") + 1)),
           width,
@@ -58,10 +65,12 @@ const paintSix = (page: Page) =>
         const g = canvas.getContext("2d", { willReadFrequently: true })!;
         g.drawImage(image, 0, 0);
         g.getImageData(0, 0, 1, 1);
+        const light = key.includes("~lume");
+        time[light ? "lights" : "parts"] += performance.now() - from;
+        time.lightLayers += Number(light);
         time.layers++;
         time.megapixels += (width * height) / 1e6;
       }
-      time.painted += performance.now() - from;
     }
     return time;
   }, SIX);
@@ -88,6 +97,9 @@ test("loading", async ({ browser }) => {
         "polished",
         async (page) => {
           await page.waitForTimeout(2000);
+          // Behind a loading screen no fight runs: this one would take its turn
+          // between any two layers.
+          await page.evaluate(() => (window as any).__game.loop.sleep());
           const cpu = await page.context().newCDPSession(page);
           for (const rate of SLOWED) {
             await cpu.send("Emulation.setCPUThrottlingRate", { rate });
