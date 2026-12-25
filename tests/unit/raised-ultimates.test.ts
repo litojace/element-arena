@@ -13,6 +13,7 @@ import {
   playImpact,
 } from "../../apps/client/src/skill-effects";
 import { fxFor } from "../../apps/client/src/fx-engine";
+import { shotOn } from "../../apps/client/src/fx-kits";
 import { inkOutline } from "../../apps/client/src/ultimate-fx/ink-pool";
 import { pieceAt } from "../../apps/client/src/ultimate-fx/crystal-cage";
 import { keepsDown } from "../../apps/client/src/ultimate-fx/kraken-grasp";
@@ -361,33 +362,53 @@ describe("the raised ultimates draw the true edge", () => {
 });
 
 describe("what is remembered of a zone", () => {
-  it("finishes once, in the first frame it is not drawn", () => {
-    const watches: ((t: { getValue(): number }) => void)[] = [],
+  it("hands over to what it leaves in the first frame without it", () => {
+    const hears = new Map<string, ((time: number) => void)[]>(),
+      tweens: { onStart(): void }[] = [],
+      moving = {
+        processing: false,
+        addCounter: (t: (typeof tweens)[number]) => tweens.push(t),
+      },
       scene = deep({
-        tweens: {
-          addCounter: (c: { onUpdate: (typeof watches)[number] }) =>
-            watches.push(c.onUpdate),
+        tweens: moving,
+        events: {
+          on: (name: string, hear: (time: number) => void, of: unknown) =>
+            hears.set(name, [...(hears.get(name) ?? []), hear.bind(of)]),
+          once: () => undefined,
+          off: () => undefined,
         },
-      }),
-      frame = () => watches.forEach((w) => w({ getValue: () => 0.5 }));
+      });
+    fxFor(scene);
     let begun = 0,
-      gone = 0;
+      now = 0,
+      shown: string[] = [];
     const memory = drawnMemory(
       (z: { id: number }) => String(z.id),
       () => ++begun,
-      () => gone++,
+      () => shotOn(scene)(100, () => shown.push("left")),
     );
-    for (let i = 0; i < 5; i++) {
-      memory.of(scene, { id: 7 });
-      frame();
-    }
-    expect([begun, gone]).toEqual([1, 0]);
-    frame();
-    expect(gone).toBe(1);
-    frame();
-    expect(gone).toBe(1);
+    /** One frame in Phaser's order: the tweens, the scene, what waited. */
+    const frame = (lasts: boolean) => {
+      now += 16;
+      shown = [];
+      const emit = (name: string) => hears.get(name)?.forEach((h) => h(now));
+      emit("preupdate");
+      moving.processing = true;
+      // Not cached: one begun by another starts in this very frame.
+      for (let i = 0; i < tweens.length; i++) tweens[i]!.onStart();
+      moving.processing = false;
+      if (lasts) {
+        memory.of(scene, { id: 7 });
+        shown.push("zone");
+      }
+      emit("postupdate");
+      return shown;
+    };
+    for (let i = 0; i < 5; i++) expect(frame(true)).toEqual(["zone"]);
+    for (let i = 0; i < 3; i++) expect(frame(false)).toEqual(["left"]);
+    expect(begun).toBe(1);
     // The next match counts its zones from the start again.
-    memory.of(scene, { id: 7 });
+    frame(true);
     expect(begun).toBe(2);
   });
 });
