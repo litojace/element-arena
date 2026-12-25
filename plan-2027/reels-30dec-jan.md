@@ -1,4 +1,6 @@
-# Reels from 30 Dec 2026 through January 2027: a proposal (nothing scheduled)
+# Reels from 30 Dec 2026 through January 2027
+
+The owner approved the days and ideas (25 Dec: "Duyệt lịch Reel"), with the lead session's pace changes. No film is approved: each Reel, with its cover, caption and story, goes to the lead session and the owner, and enters plan.json only after their yes to that film. Work about ten days ahead (New Year, then 30 Dec, then 2, 5 and 7 Jan).
 
 Every post is a Reel (owner, 25 Dec). Each one is made for someone who has never seen the game:
 - the first second shows the best moment, already moving;
@@ -7,6 +9,11 @@ Every post is a Reel (owner, 25 Dec). Each one is made for someone who has never
 - it ends on "Play free".
 
 Its still is the cover and the story.
+
+Pace and motion (lead session, 25 Dec):
+- No shot shorter than 2.5 s: the owner has twice called cuts too fast.
+- Any footage played by bots goes through the turn counter (`scripts/instagram/reels-2-0/turns.ts` on `claude/instagram-2-0-reels`): under 1.5 turns a second, no facing held under 0.25 s, read at 30 frames a second. A boss's face never switches faster than about 0.3 s.
+- Two Reels of the same shape in a row each get their own first second.
 
 Rules for this plan:
 - Nothing from 2.0.
@@ -19,7 +26,7 @@ Posting days: Tue, Thu and Sat at 5:40 PM PT, plus a few Sundays. Each story goe
 
 | Day (PT) | Reel | Footage | s | Song |
 |---|---|---|---|---|
-| Wed 30 Dec | **Every ultimate in one breath**: six ultimates, back to back | ult-video clips: Pyranda, Glacelle, Voltkit, Tidefin, Shadopus, Mossloth | 12 | pvp-alt |
+| Wed 30 Dec | **Four ultimates**: about 3.5 s each | ult-video clips: Pyranda, Glacelle, Voltkit, Shadopus | 14 | pvp-alt |
 | Thu 31 Dec | **Happy New Year** (assigned): fireworks over the Plaza's fountain, live rigs | the holiday film pipeline | 10–12 | pvp |
 | Sat 2 Jan | **Four friends vs Cragmuff**: read the marks, dodge, the last hit | raid filmed from the whole arena (pvp-video cast-match) | 15 | lobby |
 | Tue 5 Jan | **Pyranda, skill by skill**: each skill's name, then the cast and what it does | battles.spec, one skill per 4–6 s (owner, 21 Dec, slow pace) | 25 | pvp |
@@ -29,12 +36,12 @@ Posting days: Tue, Thu and Sat at 5:40 PM PT, plus a few Sundays. Each story goe
 | Tue 12 Jan | **Floor 50 of the Spire**: Prismell's mirror beams, then "Heart exposed" and the ultimates | Spire run, Sun Atrium | 15 | pvp-alt |
 | Thu 14 Jan | **Glacelle, skill by skill** | as 5 Jan | 25 | lobby |
 | Sat 16 Jan | **Roulette**: a new random fighter for everyone, every round | Roulette FFA, three rounds cut tight | 15 | pvp |
-| Tue 19 Jan | **Eight courts, eight tricks**: each court's own trick, 1.5 s each (the lily pond surges, the ring closes...) | battles.spec per court | 14 | pvp-alt |
+| Tue 19 Jan | **5 of our 8 courts**: each court's own trick, about 3 s each (the lily pond surges, the ring closes...) | battles.spec per court | 15 | pvp-alt |
 | Thu 21 Jan | **Walk in a legend**: Mythical entrances and victories (only scenes live by then) | skins.spec + make-reel.py | 15 | lobby |
 | Sat 23 Jan | **Stick together**: 2v2, partners close hit harder, a comeback | pvp-video 2v2 | 15 | pvp |
 | Tue 26 Jan | **Voltkit, skill by skill** | as 5 Jan | 25 | pvp-alt |
 | Thu 28 Jan | **The Storm Twins**: two bosses at once, four players | raid film | 15 | lobby |
-| Sat 30 Jan | **Which element are you?** Nine elements, two fighters each, one move each | ult-video / battles | 12 | pvp |
+| Sat 30 Jan | **Which element are you?** Five elements, one fighter and one move each, about 3 s each | ult-video / battles | 15 | pvp |
 
 Notes:
 - Fifteen Reels in about four and a half weeks: three or four a week, as asked.
