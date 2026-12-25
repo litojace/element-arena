@@ -313,11 +313,17 @@ deleted, for refunds, accounting and tax, without the account ID.
    ID. Once your account is deleted, that ID leads to nobody."
 4. Agreeing to the terms (new in 2.0), under "Your account": "**Agreeing to our
    terms**: which version you agreed to, and when."
-   **The whole page with these words in it:**
-   [`apps/client/legal-drafts/privacy-2-0.html`](../apps/client/legal-drafts/privacy-2-0.html),
-   every change marked. Nothing serves it (`tests/unit/legal-drafts.test.ts`), and
-   that test fails if the live page gets a newer date than the one the draft
-   started from. The owner approves it together with the Terms.
+5. "Guest accounts live only on the device you play on" isn't exact: the account
+   is on our server, only the login to it is on the device. Now the words of the
+   Terms: "Guest accounts can be opened only from your device. If you log out,
+   delete the app or clear your browser's data before saving yours with an email,
+   it can't be recovered."
+
+**The whole page with these words in it:**
+[`apps/client/legal-drafts/privacy-2-0.html`](../apps/client/legal-drafts/privacy-2-0.html),
+every change marked. Nothing serves it (`tests/unit/legal-drafts.test.ts`), and
+that test fails if the live page gets a newer date than the one the draft
+started from. The owner approves it together with the Terms.
 
 Nothing changes for a suspended player who deletes the account: we keep no
 trace of the login, as for everyone else.
