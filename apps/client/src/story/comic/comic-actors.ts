@@ -48,6 +48,8 @@ export interface PoseOrder {
   mood?: Mood;
   /** Its eyes closed in sleep at the panel's end (ComicActor.asleep). */
   asleep?: boolean;
+  /** Its feet are on a floor we see (a villager's: cast/foot-shades.ts). */
+  onFloor?: boolean;
 }
 
 /** `order` in the champion's own look: what its skin is sized by. */
@@ -81,6 +83,7 @@ export const poseKey = (p: PoseOrder) =>
     p.bears ? "bears" : "",
     p.mood ?? "",
     p.asleep ? "asleep" : "",
+    p.onFloor ? "on-floor" : "",
     p.has ? JSON.stringify(p.has) : "",
   ].join("|");
 

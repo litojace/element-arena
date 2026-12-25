@@ -474,7 +474,7 @@ export const TIDE_BACK: ComicPage[] = [
             facing: "right",
             holds: HOORAY,
             // (Clear of the tuft at the island's end.)
-            spot: { x: 27.3, bottom: ROW.island, height: 17 },
+            spot: { x: 26.4, bottom: ROW.island, height: 17 },
           },
           {
             who: "flurry",
@@ -482,28 +482,28 @@ export const TIDE_BACK: ComicPage[] = [
             facing: "right",
             holds: HOORAY,
             mood: "happy",
-            spot: { x: 33.9, bottom: ROW.island, height: 19 },
+            spot: { x: 34.3, bottom: ROW.island, height: 19 },
           },
           {
             who: "tidefin",
             pose: "sit",
             facing: "right",
             mood: "happy",
-            spot: { x: 41.9, bottom: ROW.island, height: 31 },
+            spot: { x: 44.2, bottom: ROW.island, height: 31 },
           },
           {
             who: "you",
             pose: "sit",
             facing: "right",
             tag: true,
-            spot: { x: 51.6, bottom: ROW.island, height: 28 },
+            spot: { x: 53.4, bottom: ROW.island, height: 28 },
           },
           {
             who: "glacelle",
             pose: "idle",
             facing: "right",
             beats: [{ at: 400, pose: "skill1" }],
-            spot: { x: 60, bottom: ROW.island, height: 34 },
+            spot: { x: 61.4, bottom: ROW.island, height: 34 },
           },
           {
             who: "tidelotl",

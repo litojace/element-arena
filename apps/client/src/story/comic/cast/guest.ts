@@ -32,6 +32,8 @@ export interface RigFrame {
   wide?: number;
   /** How far down it is under what it bears up, 0 to 1 (Cragmuff). */
   bears?: number;
+  /** How high it is over the ground on its way, percent of the panel. */
+  aloft?: number;
   /** Its eyes closed in sleep (champions and pets). */
   asleep?: boolean;
   /** Nothing flies off it at random (AnimationPose.noSparks, champions). */

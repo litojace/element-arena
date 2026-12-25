@@ -311,6 +311,9 @@ same for a champion whose own look holds something, which would lie over it.
   heavy. End it with a hold back to `idle`, a whole round on (0.7 s a wave,
   3 s a dance), or its arms drop at once.
   `tests/visual/story-comic-feet-down.spec.ts` plays every page past its end.
+  Each foot of a villager on four legs has a small dark shade of its own
+  (`cast/foot-shades.ts`), which fades as it lifts; a figure with `noShadow`
+  or `floats` has none.
 - **"You" with its name** stands at `bottom: 13` or higher, and needs room
   under its feet where the camera comes to rest (`story-comic-cast.test.ts`).
 
