@@ -2898,8 +2898,16 @@ hidden or you leave the Plaza (`plaza/kept-pictures.ts`).
 
 `tests/visual/plaza-kept-pictures.spec.ts` counts both and compares the pixels.
 
-**Tried, and no gain:** the fountain's glints as one path instead of one
-dashed stroke a stream; pictures held in CPU memory or as ImageBitmaps (their
+**Tried, and no gain:** the fountain's strokes joined (its glints, splash
+rings, coins and swell lines, each kind as one path or all of them: within the
+noise at both levels); pictures held in CPU memory or as ImageBitmaps (their
 smaller copies were made again all the same).
+
+**The fountain is all water.** It is 41% of a resting frame at Low and 34% at
+High, but its stone, painted once long ago, is 2 of those 67 at Low and 14 of
+120 at High. The rest moves in every frame, so there is nothing still left to
+keep. Drawing the whole fountain again only every 2nd or 3rd frame would save
+13% or 21% of the frame at Low, 6% or 15% at High (`docs/perf/heat/fountain.txt`);
+a player could see that, so it is not done.
 
 **Not known:** a real phone's GPU, watts or temperature; Safari.
