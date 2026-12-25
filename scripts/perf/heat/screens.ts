@@ -7,6 +7,7 @@ import {
   openWardrobe,
   playMode,
   pushUntilBattle,
+  startPractice,
   waitHubCoverGone,
 } from "../../../tests/visual/helpers";
 import { shopServer, taking } from "../../../tests/visual/shop-server";
@@ -200,8 +201,56 @@ const search = async (page: Page) => {
   await page.locator("#quick-search").waitFor();
 };
 
+/**
+ * What the game itself still does once the page says it is hidden. The
+ * browser goes on showing it here, so its own savings (no frames, slower
+ * timers) are not in this: a real hidden tab costs less.
+ */
+const hidden = (page: Page) =>
+  page.evaluate(() => {
+    for (const [key, value] of [
+      ["hidden", true],
+      ["visibilityState", "hidden"],
+    ])
+      Object.defineProperty(document, key as string, {
+        configurable: true,
+        get: () => value,
+      });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+
+/** The results of a match won, its last court behind them. */
+const results = async (page: Page) => {
+  await page.evaluate(() => (window as any).__room("practice"));
+  await openPlayPanel(page);
+  await startPractice(page);
+  await pushUntilBattle(page);
+  await page.evaluate(() => {
+    const w = window as any;
+    delete w.__snap.practice;
+    Object.assign(w.__snap, {
+      phase: "finished",
+      matchId: "heat",
+      winner: "me",
+      vsBot: true,
+      scores: { me: 3, "target-ABC123": 0 },
+    });
+    w.__push();
+  });
+  await page.locator(".action-overlay h2").waitFor();
+};
+
 export const SCREENS: Record<string, Screen> = {
   lobby: {},
+  "lobby-still-den": {
+    go: (p) =>
+      p.evaluate(() =>
+        document
+          .querySelector(".lobby-layer .den-art")!
+          .classList.add("is-still"),
+      ),
+  },
+  "lobby-hidden": { go: hidden },
   "lobby-goldmend": { skin: "voltkit-goldmend" },
   "lobby-friends": { go: (p) => party(p, 3) },
   "lobby-low": { graphics: "low" },
@@ -227,7 +276,20 @@ export const SCREENS: Record<string, Screen> = {
       await p.evaluate(() => document.getElementById("home-settings")!.click());
     },
   },
+  "plaza-shop": {
+    go: async (p) => {
+      await plaza()(p);
+      await p.click("#account-coins");
+    },
+  },
+  "plaza-hidden": {
+    go: async (p) => {
+      await plaza()(p);
+      await hidden(p);
+    },
+  },
   duel: { go: duel },
+  results: { go: results },
 };
 
 /** A page as the phone's, dressed for `screen`, before it loads the game. */
