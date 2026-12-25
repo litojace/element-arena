@@ -12,6 +12,11 @@
   No text, square and opaque: iOS rounds the corners itself.
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Glacelle's own loose snowflakes are too small here: a larger one flies in
+       the open blue. (The generator leaves out those on its cheeks.) -->
+  <style>
+    [data-fighter="glacelle"] .fighter-wings { display: none; }
+  </style>
   <defs>
     <linearGradient id="warm" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#ffb347"/>
@@ -29,7 +34,7 @@
       <stop offset=".6" stop-color="#ffe17b" stop-opacity=".5"/>
       <stop offset="1" stop-color="#ffe17b" stop-opacity="0"/>
     </radialGradient>
-    <filter id="blur" x="-50%" y="-50%" width="200%" height="200%">
+    <filter id="blur" x="-150%" y="-50%" width="400%" height="200%">
       <feGaussianBlur stdDeviation="18"/>
     </filter>
     <filter id="lift" x="-30%" y="-30%" width="160%" height="160%">
@@ -50,20 +55,32 @@
     <polygon points="1064,-40 560,-40 500,210 560,240 488,520 540,550 470,800 530,830 470,1064 1064,1064" fill="url(#cool)"/>
   </g>
 
-  <!-- Each face's centre sits near an edge (x 40 and 984, y 520), so its inner half shows.
+  <!-- Each face's centre sits near an edge (x 56 and 994, y 520), so its inner half shows.
        The groups marked data-face shrink toward the centre in Android's maskable icon. -->
   <g clip-path="url(#fire-side)">
     <g data-face="" filter="url(#lift)">
-      <svg data-fighter="pyranda" x="-710" y="-170" width="1500" height="1500" viewBox="0 -12 200 200" overflow="visible"></svg>
+      <svg data-fighter="pyranda" x="-583" y="-40" width="1278" height="1278" viewBox="0 -12 200 200" overflow="visible"></svg>
     </g>
   </g>
   <g clip-path="url(#ice-side)">
     <g data-face="" filter="url(#lift)">
       <!-- Mirrored to face Pyranda: translate(2x + width). -->
       <g transform="translate(1968 0) scale(-1 1)">
-        <svg data-fighter="glacelle" x="234" y="-170" width="1500" height="1500" viewBox="0 -12 200 200" overflow="visible"></svg>
+        <!-- The fins' fill fades toward the body: solid ice behind it, so no ground shows through. -->
+        <svg x="284" y="-82" width="1360" height="1360" viewBox="0 -12 200 200" overflow="visible">
+          <g transform="matrix(0.86 0 0 0.86 14 24.08)" fill="#c3eeff">
+            <path id="fin" d="M127.6 120.4Q141 106.6 156 110Q172 114 170 127Q168 134 163 135Q165 143 156 145Q153 152 143 150Q134 149.6 127 145.6L119 141V128Z"/>
+            <use href="#fin" transform="translate(200 0) scale(-1 1)"/>
+          </g>
+        </svg>
+        <svg data-fighter="glacelle" x="284" y="-82" width="1360" height="1360" viewBox="0 -12 200 200" overflow="visible"></svg>
       </g>
     </g>
+  </g>
+
+  <!-- Shrinks with the faces. -->
+  <g id="flakes">
+    <path d="M640 150L640.0 94.0M625.4 107.6L640.0 122.0L654.6 107.6M640 150L688.5 122.0M669.4 116.2L664.2 136.0L684.0 141.5M640 150L688.5 178.0M684.0 158.5L664.2 164.0L669.4 183.8M640 150L640.0 206.0M654.6 192.4L640.0 178.0L625.4 192.4M640 150L591.5 178.0M610.6 183.8L615.8 164.0L596.0 158.5M640 150L591.5 122.0M596.0 141.5L615.8 136.0L610.6 116.2" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
 
   <g id="bolt" fill="none" stroke-linejoin="miter" stroke-miterlimit="10">

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
+import { inflateSync } from "node:zlib";
 import {
   APP_ICONS,
   appIconCardHTML,
@@ -22,6 +23,36 @@ function pngHeader(path: string) {
     height: bytes.readUInt32BE(20),
     colourType: bytes[25],
   };
+}
+/**
+ * One pixel of a PNG the generator wrote (scripts/generate-icons.mjs `png`:
+ * one IDAT chunk, every row in the Paeth filter).
+ */
+function pngPixel(path: string, x: number, y: number) {
+  const bytes = readFileSync(path);
+  const { width, colourType } = pngHeader(path);
+  const channels = { 2: 3, 4: 2, 6: 4 }[colourType]!;
+  const at = bytes.indexOf("IDAT");
+  const rows = inflateSync(
+    bytes.subarray(at + 4, at + 4 + bytes.readUInt32BE(at - 4)),
+  );
+  const stride = width * channels;
+  let above = new Uint8Array(stride);
+  for (let row = 0; ; row++) {
+    const start = row * (stride + 1);
+    expect(rows[start], `${path} row ${row}: Paeth`).toBe(4);
+    const line = new Uint8Array(stride);
+    for (let i = 0; i < stride; i++) {
+      const a = i >= channels ? line[i - channels] : 0;
+      const b = above[i];
+      const c = i >= channels ? above[i - channels] : 0;
+      const [pa, pb, pc] = [b - c, a - c, a + b - 2 * c].map(Math.abs);
+      line[i] =
+        rows[start + 1 + i] + (pa <= pb && pa <= pc ? a : pb <= pc ? b : c);
+    }
+    if (row === y) return [...line.subarray(x * channels, (x + 1) * channels)];
+    above = line;
+  }
 }
 const RGB = 2;
 const GRAY_ALPHA = 4;
@@ -83,6 +114,46 @@ describe("alternate app icons", () => {
           colourType,
         });
       }
+    }
+  });
+
+  it("the burst is as bright in the dark and tinted icons, over the bolt", () => {
+    // Where the bolt crosses the burst (app-icon.svg, #clash): a see-through
+    // burst let the bolt show (owner, 25 Dec).
+    const folder = `${catalog}AppIcon.appiconset/`;
+    const lit = pngPixel(folder + "AppIcon-512@2x.png", 512, 535);
+    expect(Math.min(...lit)).toBeGreaterThan(235);
+    expect(pngPixel(folder + "AppIcon-dark.png", 512, 535)).toEqual([
+      ...lit,
+      255,
+    ]);
+    const [gray, alpha] = pngPixel(folder + "AppIcon-tinted.png", 512, 535);
+    expect(gray).toBeGreaterThan(235);
+    expect(alpha).toBe(255);
+  });
+
+  it("Android's adaptive icon has every layer it names, in every density", () => {
+    const res = "apps/client/android/app/src/main/res/";
+    const densities = {
+      mdpi: 108,
+      hdpi: 162,
+      xhdpi: 216,
+      xxhdpi: 324,
+      xxxhdpi: 432,
+    };
+    for (const name of ["ic_launcher", "ic_launcher_round"]) {
+      const xml = readFileSync(`${res}mipmap-anydpi-v26/${name}.xml`, "utf8");
+      const layers = [...xml.matchAll(/@mipmap\/(\w+)/g)].map((m) => m[1]);
+      expect(layers).toEqual([
+        "ic_launcher_foreground",
+        "ic_launcher_monochrome",
+      ]);
+      for (const layer of layers)
+        for (const [density, size] of Object.entries(densities))
+          expect(
+            pngHeader(`${res}mipmap-${density}/${layer}.png`),
+            `${layer} ${density}`,
+          ).toMatchObject({ width: size, height: size });
     }
   });
 

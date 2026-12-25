@@ -152,6 +152,11 @@ def main():
         for w in (720, 1280):
             fit_width(im, w).save(OUT / f"shots/phone-{name}-{w}.webp", "WEBP", quality=74, method=6)
 
+    icons()
+
+
+def icons() -> None:
+    """The site's favicons and touch icon, from the game's own."""
     icon = Image.open(PUBLIC / "icons/arena-512.png").convert("RGBA")
     icon.resize((32, 32), Image.LANCZOS).save(OUT.parent / "favicon-32.png")
     icon.resize((192, 192), Image.LANCZOS).save(OUT.parent / "icon-192.png")
@@ -160,5 +165,6 @@ def main():
 
 
 if __name__ == "__main__":
-    # `make-images.py gallery` remakes only the hero's paintings.
-    gallery() if sys.argv[1:] == ["gallery"] else main()
+    # `make-images.py gallery` remakes only the hero's paintings, `icons` only
+    # the favicons and the touch icon.
+    {"gallery": gallery, "icons": icons}.get("".join(sys.argv[1:]), main)()

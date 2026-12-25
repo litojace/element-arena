@@ -8,8 +8,8 @@
 //   - default: the whole icon, opaque RGB (App Store Connect rejects an app
 //     icon with an alpha channel, even if every pixel is opaque),
 //   - dark: without #backdrop, on transparency, "so the system-provided
-//     background can show through", and with the bolt and the clash toned
-//     down (Apple: "avoid excessively bright images"),
+//     background can show through"; the bolt and the clash stay as bright as
+//     in the default icon (owner, 25 Dec), or the bolt shows through the clash,
 //   - tinted: the dark icon as a grayscale image (gray + alpha), which iOS
 //     colours with the tint the player picks,
 // - the alternate app icons players pick in Settings → App icon (ALTERNATES
@@ -25,7 +25,8 @@
 //   the adaptive icon's foreground, full bleed, with the faces shrunk
 //   further so Android's 66 dp circle of its 108 dp layer shows them whole
 //   (the background, values/ic_launcher_background.xml, is the app's
-//   colour), and the legacy square and round icons for Android 7; and its
+//   colour), its monochrome layer for themed icons (Android 13: the same
+//   drawing without #backdrop, as a stencil), and the legacy square and round icons for Android 7; and its
 //   launch pictures, the fighters as on iPhone.
 //
 // Each empty <svg data-fighter="..."> in the icon is filled with that
@@ -38,12 +39,12 @@ import { chromium } from "@playwright/test";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { deflateSync, crc32 } from "node:zlib";
 
-/** How much the faces and clash shrink in the maskable icon, about the clash point. */
-const MASKABLE_FACE_SCALE = 0.68;
+/**
+ * How much the faces and clash shrink in the maskable icon, about the clash
+ * point: both 2.0 faces, about 1,600 wide side by side, fit the 80% circle.
+ */
+const MASKABLE_FACE_SCALE = 0.49;
 const CLASH = [512, 520];
-/** The dark icon's bolt and clash opacity (the default icon's are 1). */
-const DARK_BOLT = 0.7;
-const DARK_CLASH = 0.45;
 /**
  * The alternate app icons players can pick in Settings, as [asset catalog
  * set, source in scripts/app-icons]. apps/client/src/app-icon-setting.ts
@@ -73,7 +74,12 @@ const ANDROID_DENSITIES = [
  * 108 dp layer shows only a 72 dp square (66 dp for sure, as a circle), so
  * the faces shrink further than the maskable icon's to stay whole.
  */
-const ADAPTIVE_FACE_SCALE = 0.46;
+const ADAPTIVE_FACE_SCALE = 0.37;
+/**
+ * What a fighter's portrait has that an icon leaves out, by its paths' start:
+ * the snowflakes on Glacelle's cheeks read as stains at home-screen size.
+ */
+const LEFT_OUT = { glacelle: ["M68 114L", "M132 114L"] };
 /** The launch pictures' long and short sides in px, by density. */
 const ANDROID_SPLASH_SIZES = [
   ["mdpi", 480, 320],
@@ -96,6 +102,16 @@ function portrait(name) {
     box: file.match(/viewBox="([^"]+)"/)[1],
   };
 }
+/** A fighter's drawing as the icons show it, without what LEFT_OUT names. */
+function iconArt(name) {
+  let { art } = portrait(name);
+  for (const start of LEFT_OUT[name] ?? []) {
+    const path = art.match(new RegExp(`<path d="${start}[^>]*/>`))?.[0];
+    if (!path) throw new Error(`${name}'s portrait has no path ${start}...`);
+    art = art.replace(path, "");
+  }
+  return art;
+}
 /** An icon SVG with every empty <svg data-fighter> drawn in, and the names. */
 function withFighters(text, file) {
   const found = [
@@ -106,10 +122,7 @@ function withFighters(text, file) {
       `${file} needs at least one empty <svg data-fighter="...">`,
     );
   for (const [element, name] of found)
-    text = text.replace(
-      element + "</svg>",
-      element + portrait(name).art + "</svg>",
-    );
+    text = text.replace(element + "</svg>", element + iconArt(name) + "</svg>");
   return { svg: text, names: found.map(([, name]) => name) };
 }
 /** `text` with `from` replaced by `to`, which must occur exactly `count` times. */
@@ -119,25 +132,9 @@ function swap(text, from, to, count = 1, file = "app-icon.svg") {
     throw new Error(`${file}: expected ${count} of ${from}, found ${found}`);
   return text.replaceAll(from, to);
 }
-/** The dark appearance: no #backdrop; #bolt and #clash, where drawn, toned down. */
-function darken(svg, file) {
-  let dark = swap(
-    svg,
-    '<g id="backdrop">',
-    '<g id="backdrop" display="none">',
-    1,
-    file,
-  );
-  if (svg.includes('<g id="bolt" '))
-    dark = swap(dark, '<g id="bolt" ', `<g id="bolt" opacity="${DARK_BOLT}" `);
-  if (svg.includes('<g id="clash">'))
-    dark = swap(
-      dark,
-      '<g id="clash">',
-      `<g id="clash" opacity="${DARK_CLASH}">`,
-    );
-  return dark;
-}
+/** The dark appearance: no #backdrop, everything else as it is. */
+const darken = (svg, file) =>
+  swap(svg, '<g id="backdrop">', '<g id="backdrop" display="none">', 1, file);
 
 const main = withFighters(
   readFileSync(new URL("./app-icon.svg", import.meta.url), "utf8"),
@@ -147,8 +144,8 @@ const svg = main.svg;
 const fighters = main.names;
 const [cx, cy] = CLASH;
 /**
- * The icon with its faces and clash shrunk toward the clash point by
- * `scale` (the clash shrinks with the faces, so it doesn't cover their
+ * The icon with its faces, clash and snowflake shrunk toward the clash point
+ * by `scale` (the clash shrinks with the faces, so it doesn't cover their
  * inner eyes); the backdrop stays full size.
  */
 function facesShrunk(scale) {
@@ -159,10 +156,14 @@ function facesShrunk(scale) {
     `<g data-face="" ${shrink} `,
     fighters.length,
   );
-  return swap(faces, '<g id="clash">', `<g id="clash" ${shrink}>`);
+  return ["clash", "flakes"].reduce(
+    (icon, id) => swap(icon, `<g id="${id}">`, `<g id="${id}" ${shrink}>`),
+    faces,
+  );
 }
 const maskable = facesShrunk(MASKABLE_FACE_SCALE);
 const adaptive = facesShrunk(ADAPTIVE_FACE_SCALE);
+const monochrome = darken(adaptive, "app-icon.svg");
 const dark = darken(svg, "app-icon.svg");
 
 // The launch screen: the fighters whole, side by side, the later ones
@@ -235,7 +236,8 @@ const page = await browser.newPage();
 /**
  * Draws `art` at `size` px, centred on a `canvas` px square (or a `canvas`
  * by `height` px picture). `format` is "rgb" (on `background`), "rgba" (on
- * transparency) or "gray-alpha" (on transparency, as luminance). `circle`
+ * transparency), "gray-alpha" (on transparency, as luminance) or "stencil"
+ * (white, as opaque as the drawing is light: Android tints it). `circle`
  * keeps only the circle the canvas's width fits (a round launcher icon).
  */
 async function render(
@@ -249,7 +251,7 @@ async function render(
     circle = false,
   } = {},
 ) {
-  const channels = { "gray-alpha": 2, rgb: 3, rgba: 4 }[format];
+  const channels = { "gray-alpha": 2, stencil: 2, rgb: 3, rgba: 4 }[format];
   const base64 = await page.evaluate(
     async ({
       art,
@@ -287,12 +289,14 @@ async function render(
       const rgba = context.getImageData(0, 0, canvas, height).data;
       const out = new Uint8Array((rgba.length / 4) * channels);
       for (let i = 0, j = 0; i < rgba.length; i += 4, j += channels) {
-        if (format === "gray-alpha") {
+        if (channels === 2) {
           // Rec. 709 luma, as the eye weighs red, green and blue.
-          out[j] = Math.round(
-            0.2126 * rgba[i] + 0.7152 * rgba[i + 1] + 0.0722 * rgba[i + 2],
-          );
-          out[j + 1] = rgba[i + 3];
+          const luma =
+            0.2126 * rgba[i] + 0.7152 * rgba[i + 1] + 0.0722 * rgba[i + 2];
+          const alpha = rgba[i + 3];
+          out[j] = format === "stencil" ? 255 : Math.round(luma);
+          out[j + 1] =
+            format === "stencil" ? Math.round((luma * alpha) / 255) : alpha;
         } else {
           out[j] = rgba[i];
           out[j + 1] = rgba[i + 1];
@@ -361,6 +365,10 @@ async function writeAndroid() {
     writeFileSync(
       folder + "ic_launcher_foreground.png",
       await render(adaptive, layer),
+    );
+    writeFileSync(
+      folder + "ic_launcher_monochrome.png",
+      await render(monochrome, layer, { format: "stencil" }),
     );
   }
   // The launch pictures, in the sizes Capacitor's template ships.
