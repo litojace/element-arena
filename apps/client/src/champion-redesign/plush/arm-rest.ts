@@ -1,5 +1,7 @@
 import { mixHex } from "../../champion-markings";
-import { alongSpine, flat, line, ribbon, ribbonEdge } from "../kit";
+import type { PartViews } from "../../animation/part-point";
+import { framed } from "../frame";
+import { alongSpine, flat, line, type Pt } from "../kit";
 import type {
   ArmSeat,
   CastHand,
@@ -7,10 +9,13 @@ import type {
   RedesignView,
   ShoulderSeat,
   Sleeve,
+  WristSeat,
 } from "../registry";
+import { armShape, type LineStarts } from "./arm-shape";
+import { UNDER_SHOULDER } from "./joints";
 import type { Spine } from "./materials";
 import { spineSleeve } from "./sleeve";
-import type { Fur, Kit } from "./soft";
+import { bodyCoat, underHead, type Fur, type Kit } from "./soft";
 
 /**
  * How a champion's arms rest: a spine from the shoulder down to the paw, on
@@ -26,6 +31,10 @@ export interface RestingArm {
   cuff?: number;
   /** Digging claws out of its end: how long, and dark horn or pale. */
   claws?: { long: number; tone: keyof typeof CLAW_TONES };
+  /** One coat down to its end: no paler paw, and no creases between toes. */
+  smooth?: true;
+  /** In profile: how far along it its lines start (armShape). */
+  starts?: LineStarts;
 }
 export interface ArmRest {
   front: RestingArm;
@@ -33,6 +42,10 @@ export interface ArmRest {
   left?: RestingArm;
   /** The near arm in profile; none where it holds something. */
   side?: RestingArm;
+  /** From the front, the arm that holds something, on the viewer's right. */
+  hold?: RestingArm;
+  /** The same arm in profile. */
+  holdSide?: RestingArm;
   /** The far arm in profile, where it shows past the body. */
   far?: RestingArm;
 }
@@ -55,25 +68,6 @@ export function armIn(
 }
 
 const f = (n: number) => +n.toFixed(1);
-/** How far past its last point a paw runs, and how it narrows: a round end. */
-const TIP = { out: 0.42, narrow: 0.62 };
-/**
- * The spine with a round tip on it, and a place halfway to the first bend,
- * where its line starts.
- */
-function rounded([root, bend, ...rest]: Spine): Spine {
-  const spine = [root, bend, ...rest];
-  const [{ x, y, half, dx, dy }] = alongSpine(spine, 1, [1, 1]);
-  const out = half * TIP.out;
-  const halfway = (i: 0 | 1 | 2) => (root[i] + bend[i]) / 2;
-  return [
-    root,
-    [halfway(0), halfway(1), halfway(2)],
-    bend,
-    ...rest,
-    [x + dx * out, y + dy * out, half * TIP.narrow],
-  ];
-}
 /** Short strokes from near the paw's end on: the creases between its toes. */
 const toes = (
   spine: Spine,
@@ -90,6 +84,16 @@ const toes = (
     .join("");
 };
 
+/** Its claws, each out of the round end of the paw where that one lies. */
+const clawsOf = (spine: Spine, long: number) => {
+  const { half } = alongSpine(spine, 1, [1, 1])[0];
+  return [-0.68, 0, 0.68]
+    .map((a) =>
+      toes(spine, [a], [0.82 * half * Math.sqrt(1 - a * a) - 1.4, long]),
+    )
+    .join("");
+};
+
 const CLAW_TONES = {
   horn: ({ mid, ink }: Fur) => mixHex(mid, ink, 0.5),
   ivory: () => "#fff3d8",
@@ -101,58 +105,93 @@ export const roundClaws = (
   tone: keyof typeof CLAW_TONES,
 ) => line(d, fur.ink, 6.6) + line(d, CLAW_TONES[tone](fur), 4);
 
-/** How far toward the first bend an arm is whole. */
-const GROWN = 0.42;
-/** One arm, its paw closed, with a costume's sleeve on it. */
-export function restingArm(
+/**
+ * The light on an arm, from below its shoulder to its paw. Above it the arm has
+ * the body's own coat and shade (bodyCoat, underHead), so nothing shows where
+ * it grows out of the body.
+ */
+export const armLight = (
   k: Kit,
-  fur: Fur,
-  { spine, wrist, cuff = wrist, claws }: RestingArm,
   name: string,
-  sleeve?: Sleeve | null,
-) {
-  // It grows out of the body with no edge: clear at the root, whole before the
-  // first bend. Below the shoulder the light lands on it.
-  const [[x, y, shoulder], [bendX, bendY]] = spine,
-    end = spine[spine.length - 1][1];
-  // The head throws its shade on the shoulder, as on the body beside it.
-  const shade = mixHex(fur.mid, fur.deep, 0.22);
-  const coat = k.linear(
-    name,
-    [x, y, x + (bendX - x) * GROWN, y + (bendY - y) * GROWN],
-    [
-      [0, shade, 0],
-      [1, shade, 1],
-    ],
-  );
-  const light = flat(
-    `M0 ${y}H200V200H0Z`,
+  fur: Fur,
+  [from, to]: readonly [Pt, Pt],
+  paw = fur.lit,
+  full = 0.5,
+) =>
+  flat(
+    "M0 0H200V200H0Z",
     k.linear(
       `${name}Light`,
-      [0, y + shoulder, 0, end + 4],
+      [...from, ...to],
       [
         [0, fur.coat, 0],
-        [0.5, fur.coat, 1],
-        [1, fur.lit, 1],
+        [full, fur.coat, 1],
+        [1, paw, 1],
       ],
     ),
   );
-  const shape = rounded(spine);
+/** Where an arm's light runs: straight down, or along one that rises. */
+const lightOn = (spine: Spine, opens?: number): [Pt, Pt] => {
+  const [rootX, rootY, half] = spine[0],
+    [tipX, tipY] = spine[spine.length - 1];
+  return opens !== undefined || tipY > rootY + half * 1.5
+    ? [
+        [0, opens ?? rootY + half],
+        [0, tipY + 4],
+      ]
+    : [
+        [rootX, rootY],
+        [tipX, tipY],
+      ];
+};
+
+/** How far up from a cuff the arm under a sleeve is drawn. */
+const UNDER_CUFF = 0.16;
+/** The paw out of a sleeve: of the arm in it there is only the end. */
+const pawOut = (spine: Spine, cuff: number): Spine =>
+  alongSpine(spine, 5, [Math.max(0, cuff - UNDER_CUFF), 1]).map(
+    ({ x, y, half }) => [x, y, half] as const,
+  );
+
+/** One arm, its paw closed, with a costume's sleeve on it. */
+export function restingArm(
+  k: Kit,
+  dir: RedesignView,
+  fur: Fur,
+  { spine, wrist, cuff = wrist, claws, smooth, starts }: RestingArm,
+  name: string,
+  sleeve?: Sleeve | null,
+) {
+  const lies = dir === "left" && name === "armR" ? "across" : "behind";
+  // A sleeve is one with the garment's front, so no fur is between the two.
+  const { fill, edge, crease, opens } = sleeve
+    ? armShape(pawOut(spine, cuff), "behind")
+    : armShape(spine, lies, starts);
+  // Across the body the arm has no color at its open shoulder: the body's shows.
+  const isOpen = opens !== undefined;
   return (
-    (claws
-      ? roundClaws(
-          toes(spine, [-0.68, 0, 0.68], [0, claws.long]),
-          fur,
-          claws.tone,
-        )
-      : "") +
+    (claws ? roundClaws(clawsOf(spine, claws.long), fur, claws.tone) : "") +
     k.form(
-      ribbon(shape),
-      coat,
-      light + line(toes(spine, [-0.42, 0.42], [-1.8, 6]), fur.ink, 1.7, 0.55),
-      { outline: ribbonEdge(shape, [1, 1]) },
+      fill,
+      isOpen ? "none" : bodyCoat(k, fur, dir),
+      (isOpen ? "" : underHead(k, fur.deep)) +
+        armLight(
+          k,
+          name,
+          fur,
+          lightOn(spine, opens),
+          smooth ? fur.mid : fur.lit,
+          isOpen ? 0.3 : 0.5,
+        ) +
+        (smooth
+          ? ""
+          : line(toes(spine, [-0.42, 0.42], [-0.6, 8]), fur.ink, 1.7, 0.55)),
+      { outline: edge },
     ) +
-    (sleeve ? spineSleeve(k, sleeve, spine, `${name}Sleeve`, cuff) : "")
+    (crease ? flat(crease, fur.ink) : "") +
+    (sleeve
+      ? spineSleeve(k, sleeve, spine, `${name}Sleeve`, { lies, cuff, starts })
+      : "")
   );
 }
 
@@ -162,16 +201,54 @@ export function wristOf({ spine, wrist }: RestingArm) {
   return { x, y, angle: (Math.atan2(dy, dx) * 180) / Math.PI - 90 };
 }
 
-/** The game draws a champion's limbs at this size about its feet (FRAME). */
-const FRAMED = 0.86;
-const framed = (x: number, y: number) =>
-  [f(100 + (x - 100) * FRAMED), f(172 + (y - 172) * FRAMED)] as const;
 const pawOf = ({ spine }: RestingArm) => {
   const [{ x, y }] = alongSpine(spine, 1, [0.92, 0.92]);
   return [f(x), f(y)] as const;
 };
 /** The palm of a raised arm, as it is drawn (raised-arm.ts). */
-const PALM = { down: [113.8, 156], left: [90, 151] } as const;
+const PALM = {
+  down: framed(UNDER_SHOULDER[0], UNDER_SHOULDER[1] + 27.4),
+  left: [90, 151],
+} as const;
+/** A paw in the art of each view and of a raised arm (animation/part-point.ts). */
+export type PawSpot = readonly [
+  part: "armL" | "armR",
+  x: number,
+  y: number,
+  views: PartViews,
+];
+const across = ([x, y]: readonly [number, number]) => [f(200 - x), y] as const;
+/**
+ * Where the paws of a champion with these arms are, for what leaves them (its
+ * moves: fx-bits/landmarks.ts). One that holds something has no raised drawing,
+ * and its arms are drawn mirrored from behind (REAR_ARMS_MIRRORED).
+ */
+export function pawSpots(rest: ArmRest): { left: PawSpot; right: PawSpot } {
+  const right = pawOf(rest.hold ?? rest.front),
+    left = across(pawOf(rest.left ?? rest.front)),
+    near = rest.holdSide ?? rest.side,
+    behind = rest.hold ? across : (at: typeof right) => at;
+  return {
+    left: [
+      "armL",
+      ...left,
+      {
+        side: rest.far && pawOf(rest.far),
+        back: behind(left),
+        raised: across(PALM.down),
+      },
+    ],
+    right: [
+      "armR",
+      ...right,
+      {
+        side: near && pawOf(near),
+        back: behind(right),
+        ...(!rest.hold && { raised: PALM.down, sideRaised: PALM.left }),
+      },
+    ],
+  };
+}
 /** Where the skins' small held things go, at rest and on a raised palm. */
 export function seatsOf(rest: ArmRest) {
   const seat = (arm: RestingArm, raised: ArmSeat["raised"], turn: number) => ({
@@ -187,9 +264,25 @@ export function seatsOf(rest: ArmRest) {
     up: { ...holding, raised: holding.rest, turn: 0 },
   };
 }
+/** Where a skin's plate goes: on the wrist of the right arm, along it. */
+export function wristsOf(rest: ArmRest): Record<RedesignView, WristSeat> {
+  const on = (arm: RestingArm): WristSeat => {
+    const { x, y, angle } = wristOf(arm);
+    return { at: framed(x, y), turn: f(angle) };
+  };
+  const front = on(rest.hold ?? rest.front);
+  return {
+    down: front,
+    left: on(rest.holdSide ?? armIn(rest, "left")),
+    up: front,
+  };
+}
 /** The outer top of a raised arm's shoulder, as it is drawn (raised-arm.ts). */
 const RAISED_SHOULDER = {
-  down: { at: framed(124, 128), turn: 80 },
+  down: {
+    at: framed(UNDER_SHOULDER[0] + 8, UNDER_SHOULDER[1] + 2),
+    turn: 80,
+  },
   left: { at: framed(110, 130), turn: 110 },
 } as const;
 /**
@@ -229,5 +322,19 @@ export function castHandsOf(rest: ArmRest): Record<RedesignView, CastHand> {
     down: { ...hand(rest.front, PALM.down), both: true },
     left: hand(armIn(rest, "left"), PALM.left),
     up: hand(rest.front),
+  };
+}
+/**
+ * The same for one that strikes with a weapon: only the paw that holds it is
+ * lit, on the viewer's left from behind (creature-profile, REAR_ARMS_MIRRORED).
+ */
+export function castHandsWithWeapon(
+  rest: ArmRest,
+): Record<RedesignView, CastHand> {
+  const { down, left, up } = castHandsOf(rest);
+  return {
+    down: { ...down, both: undefined },
+    left,
+    up: { ...up, at: [200 - up.at[0], up.at[1]] },
   };
 }

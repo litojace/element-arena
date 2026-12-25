@@ -2,19 +2,20 @@ import { overEar } from "./band-round-ear";
 import { redesignOf } from "../champion-redesign/registry";
 import { tiedRound } from "./head-stretch";
 import { FAR_SHOULDER, sideKnot, turnedRound } from "./one-side";
-import { putInPaw } from "./arm-seat";
+import { hipLayer, putInPaw } from "./arm-seat";
 import {
   legendDetails,
   malletHead,
   lanternSpot,
-  bladeLine,
   bladeUnseen,
+  swordInHand,
   type Details,
 } from "./legend-details";
 import type { Kit } from "./modern-designs";
 // Registers the costumes these details are drawn over.
 import {
   KRAKEN_SPOTS,
+  hookSpot,
   krakenHat,
   lookoutLantern,
   anchorLine,
@@ -886,7 +887,7 @@ const DETAILS: Details = {
     const lx = k.back ? k.R + 8 : k.side ? k.C - k.side * 10 : k.L - 8,
       ly = k.B - 2;
     k.put(
-      "scarf",
+      hipLayer(k, "scarf"),
       k.line(
         `M${lx - 1.6} ${ly - 7}V${ly + 5}M${lx + 1.6} ${ly - 7}V${ly + 5}`,
         "#3a2a1c",
@@ -1115,6 +1116,7 @@ const DETAILS: Details = {
           k.rect(lx - 8.5, ly + 15.5, 17, 4, 1.2, GOLD, k.ink, 0.6) +
           k.line(`M${lx - 7} ${ly + 17.5}H${lx + 7}`, GOLD_DARK, 0.6),
       ),
+      !!at.paw,
     );
   },
 
@@ -1253,10 +1255,9 @@ const DETAILS: Details = {
     k.put("flame", tucked);
     k.put("flame", twist(pipe) + twist(pipe2) + fist);
     // The grappling hook.
-    const hx = k.back ? k.L - 8 : k.side ? k.C - k.side * 9 : k.R + 8,
-      hy = k.B - 4;
+    const [hx, hy] = hookSpot(k);
     k.put(
-      "flame",
+      hipLayer(k, "flame"),
       [-9, -5.5, -2]
         .map((o) =>
           k.line(
@@ -2195,33 +2196,25 @@ const ownCutlass = DETAILS.tidefin;
 DETAILS.tidefin = (k) => {
   ownCutlass?.(k);
   if (bladeUnseen(k)) return;
-  const { hx, hy, tx, ty } = bladeLine(k);
-  const len = Math.hypot(tx - hx, ty - hy),
-    ux = (tx - hx) / len,
-    uy = (ty - hy) / len,
-    nx = -uy,
-    ny = ux;
-  /** A point along the blade (t from the hilt) and across it (w). */
-  const P = (t: number, w = 0) =>
-    `${(hx + ux * t + nx * w).toFixed(1)} ${(hy + uy * t + ny * w).toFixed(1)}`;
+  const { P, len, butt, put } = swordInHand(k),
+    end = butt(-7);
   const curve = 6 * (k.side < 0 ? -1 : 1);
-  k.put(
-    "armR",
+  put(
     k.path(
-      `M${P(-7, -2.2)}L${P(5, -2.2)}L${P(5, 2.2)}L${P(-7, 2.2)}Z`,
+      `M${P(end, -2.2)}L${P(5, -2.2)}L${P(5, 2.2)}L${P(end, 2.2)}Z`,
       "#24345e",
       k.ink,
       0.8,
     ) +
       k.circle(
-        Number(P(-8).split(" ")[0]),
-        Number(P(-8).split(" ")[1]),
+        Number(P(end - 1).split(" ")[0]),
+        Number(P(end - 1).split(" ")[1]),
         2.4,
         GOLD,
         GOLD_DARK,
         0.6,
       ) +
-      k.path(`M${P(5, -7)}Q${P(-2, -9)} ${P(-7, -3)}`, "none", GOLD, 2.2) +
+      k.path(`M${P(5, -7)}Q${P(-2, -9)} ${P(end, -3)}`, "none", GOLD, 2.2) +
       k.path(
         `M${P(4, -6)}L${P(7, -6)}L${P(7, 6)}L${P(4, 6)}Z`,
         GOLD,

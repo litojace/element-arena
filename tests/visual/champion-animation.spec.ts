@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { CLASSIC, showAskedCast } from "./cast";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import { FIGHTER_IDS } from "../../packages/shared/src/index";
+import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import { REAR_ARMS_MIRRORED } from "../../apps/client/src/creature-profile";
 import {
   ANIMATED_CRESTS,
@@ -70,6 +71,10 @@ async function openReview(page: Page, canvas: boolean, group: number) {
     [canvas, group] as const,
   );
 }
+/** The champions who wear their weapon on their back. */
+const armedBack = new Set(
+  CLASSIC ? [] : FIGHTER_IDS.filter((id) => POLISHED[id]?.backWeapon),
+);
 const SKINNED = {
   rare: new Set(
     CHAMPION_SKINS.filter((s) => s.rarity === "rare").map((s) => s.champion),
@@ -184,10 +189,12 @@ for (const canvas of [false, true])
               ).toBeLessThan(r.anchorY - 3);
             // Champions with an animated crest (ANIMATED_CRESTS in
             // creature-design.ts) also draw a hat layer for skin headwear,
-            // those whose own wings aren't a back layer (BACK_PIECE_LAYER) a
-            // back piece layer.
+            // those whose own wings aren't a back layer (BACK_PIECE_LAYER), or
+            // who wear their weapon there (2.0's Tidefin), a back piece layer.
             expect(r.parts).toHaveLength(
-              13 + +ANIMATED_CRESTS.has(r.id) + +BACK_PIECE_LAYER.has(r.id),
+              13 +
+                +ANIMATED_CRESTS.has(r.id) +
+                +(BACK_PIECE_LAYER.has(r.id) || armedBack.has(r.id)),
             );
             moved ||=
               JSON.stringify(r.points) !== JSON.stringify(rest[i].points);

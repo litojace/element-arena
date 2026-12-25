@@ -28,9 +28,12 @@ function posed(
   for (const image of images) {
     const m = image.getWorldTransformMatrix();
     g.setTransform(m.a, m.b, m.c, m.d, m.e - x + SIDE / 2, m.f - y + SIDE / 2);
+    // As Phaser draws a mirrored picture (another view's): turned round in
+    // its own frame, the origin staying where it is.
+    if (image.flipX) g.scale(-1, 1);
     g.drawImage(
       image.texture.getSourceImage() as CanvasImageSource,
-      -image.displayOriginX,
+      image.flipX ? image.displayOriginX - image.width : -image.displayOriginX,
       -image.displayOriginY,
     );
   }

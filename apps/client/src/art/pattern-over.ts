@@ -2,7 +2,6 @@ import type { CharacterId } from "@arena/shared";
 import { redesignOf } from "../champion-redesign/registry";
 import type { Facing } from "../animation/controller";
 import type { CreaturePart } from "../creature-design";
-import { REAR_ARMS_MIRRORED } from "../creature-profile";
 import {
   PATTERN_PARTS,
   patternSvg,
@@ -14,6 +13,8 @@ import { faceCut } from "./face";
 import { costumeCut } from "./costume-cut";
 import { isLinePrint, withLines } from "../skins/line-prints";
 import { crackShare, partCracks } from "../skins/goldmend-cracks";
+import { marksOn, takesMarks, turnedWhole } from "../skins/mark-spots";
+import { isMarkPrint, marksSvg, type MarkKind } from "../skins/pattern-marks";
 
 /**
  * Art laid over a part, masked to the part's own shape (a skin's pattern, a
@@ -34,8 +35,10 @@ export function overShape(
     .replace(/<defs\b[^>]*>[\s\S]*?<\/defs>/g, "")
     .replace(/<(clipPath|mask)\b[^>]*>[\s\S]*?<\/\1>/g, "")
     .replace(/\sclass="[^"]*"/g, "")
-    // A lamp's light on the air is no part of the shape (redesign kit).
-    .replace(/<circle data-light="1"[^>]*>/g, "");
+    // A lamp's light on the air is no part of the shape, nor is what floats
+    // round the body (redesign kit).
+    .replace(/<circle data-light="1"[^>]*>/g, "")
+    .replace(/<g data-air="1">[\s\S]*?<\/g>/g, "");
   return (
     `<mask id="${id}" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="-40" y="-60" width="280" height="280"><g stroke="none">${bare}</g></mask>` +
     `<g mask="url(#${id})" stroke="none" opacity="${opacity}">${svg}</g>`
@@ -52,10 +55,9 @@ const coveredParts = ({
 
 /** Patterns of a few patches, which a player can follow round the body. */
 const PATCHES: ReadonlySet<PatternKind> = new Set(["koi", "spots"]);
-/** From behind these layers are turned over whole (creature-design.ts). */
-const turnedWhole = (id: CharacterId, part: CreaturePart) =>
-  part === "tail" ||
-  (REAR_ARMS_MIRRORED.has(id) && (part === "armL" || part === "armR"));
+/** All of a part's canvas in one color, to see what of the part shows. */
+const flood = (color: string) =>
+  `<path d="M-40 -60H240V220H-40Z" fill="${color}"/>`;
 
 /**
  * A skin's pattern laid over the parts it covers (all the body's by
@@ -85,8 +87,12 @@ export function layPattern(
         )
       : null;
   const lines = redesignOf(id) && isLinePrint(kind) ? kind : null;
+  // A redesigned champion's small marks have a place each
+  // (skins/pattern-marks.ts); armor plating keeps its seams as well.
+  const marks: MarkKind | null =
+    redesignOf(id) && isMarkPrint(kind) ? kind : null;
   const wallpaper =
-    share || lines
+    share || lines || (marks && marks !== "plating")
       ? ""
       : patternSvg(kind, color, color2, look.skin, stage, !redesignOf(id));
   // One side of the body in every view: from behind a redesigned champion's
@@ -96,7 +102,7 @@ export function layPattern(
       ? turnOver(wallpaper)
       : wallpaper;
   const faceMask =
-    avoidFace && layers.head
+    (avoidFace || marks) && layers.head
       ? faceCut(
           `${prefix}-m-face`,
           layers.eyes,
@@ -115,19 +121,36 @@ export function layPattern(
       });
       continue;
     }
-    const art = share
-      ? partCracks(
+    const placed = marks ? marksOn(id, look.skin, dir, part) : null;
+    if (marks && placed !== "all") {
+      const drawn = marksSvg(marks, placed ?? [], color);
+      if (wallpaper && takesMarks(id, part))
+        layers[part] += overShape(
           layers[part],
-          part,
-          share.get(part) ?? 0,
-          look.skin,
-          color,
-          color2 ?? color,
-          stage,
-        )
-      : turnedWhole(id, part)
-        ? wallpaper
-        : turned;
+          `${prefix}-m-${part}`,
+          wallpaper,
+          opacity,
+        );
+      // Each lies whole inside what shows of the part: nothing to cut.
+      if (drawn)
+        layers[part] += `<g stroke="none" opacity="${opacity}">${drawn}</g>`;
+      continue;
+    }
+    const art = placed
+      ? flood(color)
+      : share
+        ? partCracks(
+            layers[part],
+            part,
+            share.get(part) ?? 0,
+            look.skin,
+            color,
+            color2 ?? color,
+            stage,
+          )
+        : turnedWhole(id, part)
+          ? wallpaper
+          : turned;
     if (!art) continue;
     // Off the face on the head; off a costume's trim and emblems when laid
     // over the costume.

@@ -1,4 +1,14 @@
-import { dot, flat, line, type definitions } from "../kit";
+import { CHAMPION_OUTLINE } from "../../art-outline";
+import {
+  dot,
+  flat,
+  line,
+  mirroredPath,
+  swelling,
+  type definitions,
+  type Pt,
+} from "../kit";
+import type { RedesignView } from "../registry";
 
 /**
  * What the soft designs share, taken from Sunbara: one big smooth shape lit
@@ -53,7 +63,63 @@ export const ball = (
       [1, fur.deep],
     ],
   );
+/** The coat of the shared body, and of the arms that grow out of it. */
+export const bodyCoat = (k: Kit, fur: Fur, dir: RedesignView) =>
+  ball(k, "body", fur, [100, 152, dir === "left" ? 36 : 38]);
 
+/**
+ * The line down one side of the neck, and its end, which thins to nothing
+ * behind the chin, before the shoulder: a raised arm bares it.
+ */
+const NECKLINE = "M116 88Q114.25 100.6 115.73 108.6";
+const NECKLINE_END: readonly Pt[] = [
+  [115.5, 107.4],
+  [116.5, 111.8],
+  [117.1, 113.4],
+  [117.8, 114.8],
+  [118.9, 115.7],
+];
+const otherSide = (points: readonly Pt[]) =>
+  points.map(([x, y]): Pt => [200 - x, y]);
+/**
+ * What of the torso's outline shows from the front where the arms hang from
+ * under it: round the belly from armpit to armpit, and there each end thins
+ * to nothing, so no line parts the shoulder from the neck. A neck has its two
+ * lines, down to the shoulders.
+ */
+function openTorso({ front }: Figure["body"]) {
+  const armpit: readonly Pt[] = [
+    [127.9, 130.6],
+    [127.4, 129],
+    [126, 126],
+    [124.2, 123.2],
+    [122.4, 121],
+  ];
+  const necked = front === NECKED.front;
+  return {
+    edge:
+      "M127.4 129Q132 141 128 154Q122 168 100 168Q78 168 72 154Q68 141 72.6 129" +
+      (necked ? NECKLINE + mirroredPath(NECKLINE) : ""),
+    ends: [armpit, ...(necked ? [NECKLINE_END] : [])].flatMap((end) => [
+      end,
+      otherSide(end),
+    ]),
+  };
+}
+/** A torso from the front or from behind, its arms coming out from under it. */
+export function torsoOver(
+  k: Kit,
+  dir: RedesignView,
+  fur: Fur,
+  body: Figure["body"],
+  inner: string,
+) {
+  const { edge, ends } = openTorso(body);
+  return (
+    k.form(body.front, bodyCoat(k, fur, dir), inner, { outline: edge }) +
+    ends.map((end) => flat(swelling(end, CHAMPION_OUTLINE), fur.ink)).join("")
+  );
+}
 /**
  * The same body with a short, thick neck up behind the head: hardly seen at
  * rest, it fills what a move opens between the two. One outline, so no line

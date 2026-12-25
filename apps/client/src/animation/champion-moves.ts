@@ -69,8 +69,6 @@ export interface MoveStage {
   /** Which way "forward" is on screen: -1 facing left, otherwise 1. */
   side: 1 | -1;
   p: Record<MovePartName, MovePart>;
-  /** The scarf part is worn at the neck, not round the waist (a belt). */
-  scarfAtNeck: boolean;
   /** Shift the whole fighter (rig units; y up is negative). */
   move(dx: number, dy: number): void;
   /** Squash (x wider, y shorter) or stretch about the feet. */

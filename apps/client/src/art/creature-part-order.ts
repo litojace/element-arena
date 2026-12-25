@@ -23,6 +23,15 @@ export const creatureParts: CreaturePart[] = [
   "hat",
 ];
 
+/** The same where the arms hang from under the torso (Redesign.armsUnder). */
+const ARMS_UNDER: CreaturePart[] = creatureParts.flatMap((part) =>
+  part === "body"
+    ? (["armL", "armR", "body"] as const)
+    : part === "armL" || part === "armR"
+      ? []
+      : [part],
+);
+
 /**
  * The parts from back to front as the front view draws them. Mystowl's wings
  * are its arms, folded at its sides, so its back piece (a cape's torn corners,
@@ -36,15 +45,18 @@ export function frontPartOrder(
   id: CharacterId,
   mood: Mood = "normal",
 ): CreaturePart[] {
-  const order: CreaturePart[] =
-    id !== "mystowl" || !redesignOf(id)
-      ? creatureParts
-      : [
-          "tail",
-          "backpiece",
-          ...creatureParts.filter((p) => p !== "tail" && p !== "backpiece"),
-        ];
+  const order = ownOrder(id);
   return mood === "beaten" ? chinOverScarf(order) : order;
+}
+function ownOrder(id: CharacterId): CreaturePart[] {
+  const design = redesignOf(id);
+  if (design?.armsUnder === true) return ARMS_UNDER;
+  if (id !== "mystowl" || !design) return creatureParts;
+  return [
+    "tail",
+    "backpiece",
+    ...creatureParts.filter((p) => p !== "tail" && p !== "backpiece"),
+  ];
 }
 function chinOverScarf(order: readonly CreaturePart[]): CreaturePart[] {
   return order

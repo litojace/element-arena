@@ -38,25 +38,25 @@ takes today; the raised arms are counted, and all 18 are inside it. Every one of
 
 | Champion  | Width | Area, today → A   | SVG KB, today → A |
 | --------- | ----- | ----------------- | ----------------- |
-| Pyranda   | 47    | 111,321 → 124,088 | 80 → 66           |
-| Coilemur  | 47    | 118,612 → 123,723 | 83 → 82           |
-| Voltkit   | 47    | 126,082 → 141,402 | 83 → 86           |
-| Cindrake  | 45    | 131,845 → 144,228 | 85 → 89           |
-| Tidefin   | 48    | 132,794 → 140,814 | 82 → 87           |
-| Terradon  | 35    | 93,755 → 100,454  | 89 → 71           |
-| Astrabun  | 41    | 104,071 → 110,497 | 86 → 61           |
-| Auralynx  | 44    | 142,590 → 144,722 | 90 → 96           |
-| Lumoth    | 48    | 144,851 → 144,644 | 89 → 91           |
-| Mystowl   | 47    | 109,441 → 105,996 | 110 → 59          |
-| Duskveil  | 45    | 107,513 → 115,176 | 72 → 49           |
-| Glacelle  | 42    | 106,796 → 125,658 | 128 → 60          |
-| Halcyra   | 35    | 93,908 → 108,209  | 85 → 52           |
-| Wombolder | 40    | 103,954 → 110,398 | 89 → 80           |
-| Shadopus  | 45    | 91,515 → 102,923  | 83 → 119          |
-| Pangrove  | 43    | 105,650 → 117,564 | 108 → 124         |
-| Mossloth  | 41    | 92,470 → 97,638   | 101 → 72          |
+| Pyranda   | 47    | 111,321 → 115,792 | 80 → 66           |
+| Coilemur  | 47    | 118,612 → 119,704 | 83 → 82           |
+| Voltkit   | 47    | 126,082 → 133,133 | 83 → 86           |
+| Cindrake  | 45    | 131,845 → 140,702 | 85 → 89           |
+| Tidefin   | 48    | 132,794 → 137,360 | 82 → 87           |
+| Terradon  | 35    | 93,755 → 103,426  | 89 → 71           |
+| Astrabun  | 41    | 104,071 → 98,950  | 86 → 61           |
+| Auralynx  | 44    | 142,590 → 137,351 | 90 → 96           |
+| Lumoth    | 48    | 144,851 → 142,862 | 89 → 91           |
+| Mystowl   | 47    | 109,441 → 97,582  | 110 → 59          |
+| Duskveil  | 45    | 107,513 → 112,364 | 72 → 49           |
+| Glacelle  | 42    | 106,796 → 113,079 | 128 → 60          |
+| Halcyra   | 35    | 93,908 → 101,480  | 85 → 52           |
+| Wombolder | 40    | 103,954 → 105,252 | 89 → 80           |
+| Shadopus  | 45    | 91,515 → 101,269  | 83 → 119          |
+| Pangrove  | 43    | 105,650 → 113,574 | 108 → 124         |
+| Mossloth  | 41    | 92,470 → 96,987   | 101 → 72          |
 
-Sunbara keeps its sketch (41 wide, area 126,751).
+Sunbara keeps its sketch (41 wide, area 126,075).
 
 - Halcyra's beak keeps its gradient in its own layer: skins recolor it there by name
   (`skins/halcyra-beaks.ts`). Wombolder's stone is a fixed gray that a skin only tints.
@@ -113,6 +113,19 @@ The same four with everyone in Goldmend at Stage III, the skin that draws the mo
 | Lantern Yard, 2v2    | 113.7 | 109.4 | −3.8%  | 11.4 → 11.2             |
 
 Level with today: one cast's own rounds differ by 2 to 34%.
+
+**The light at a caster's hand is three pictures** (`animation/cast-light-images.ts`;
+`cast-light.ts` says how they look), painted with the rig. It was laid down in up to 90
+circles each frame, and an ultimate's covers more than the champion does. Six bodies
+casting one move after another, alone on an empty stage (medians of five rounds, ms a
+frame, on the CPU):
+
+| Six bodies                                    | Version 1 | 2.0, circles | 2.0, pictures |
+| --------------------------------------------- | --------- | ------------ | ------------- |
+| Mossloth, Terradon, Pangrove, Lumoth: script  | 0.26      | 0.53         | 0.32          |
+| Mossloth, Terradon, Pangrove, Lumoth: picture | 3.5       | 6.1          | 3.6           |
+| Six others: script                            | 0.29      | 0.59         | 0.38          |
+| Six others: picture                           | 3.6       | 6.2          | 3.9           |
 
 ### Skins on the new bodies: what is shared
 

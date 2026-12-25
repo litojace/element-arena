@@ -14,13 +14,14 @@ import {
   type Pose,
 } from "./champion-figure";
 import { HUM } from "../../fawnfare/dress";
+import { drawHuggingForeleg } from "./cragmuff-hug";
 import { STICKER_MARGIN, STICKER_SIZE } from "./die-cut";
 import { fawnFigure, type FawnOrder } from "./fawn-figure";
 import { hiccup } from "./fawn-hiccup";
 import {
   drawKeeper,
-  drawKeeperPiece,
-  type KeeperPoses,
+  keeperPieces,
+  type KeeperOrder,
   type KeeperWithFigure,
 } from "./keeper-figure";
 import * as marks from "./marks";
@@ -48,6 +49,8 @@ interface KeeperPlace extends Cut {
   x: number;
   y: number;
   scale: number;
+  /** A Keeper's pieces left out (a leg the sticker draws bent). */
+  without?: RegExp;
 }
 
 /** Draw with `cut`, turning about (x, y). */
@@ -92,16 +95,8 @@ function champion(
   });
 }
 
-function keeper<K extends KeeperWithFigure>(
-  c: Ctx,
-  id: K,
-  pose: Partial<KeeperPoses[K]>,
-  facing: number,
-  p: KeeperPlace,
-) {
-  withCut(c, p, p.x, p.y, () =>
-    drawKeeper(c, id, pose, facing, p.x, p.y, p.scale, p.alpha),
-  );
+function keeper(c: Ctx, order: KeeperOrder, p: KeeperPlace) {
+  withCut(c, p, p.x, p.y, () => drawKeeper(c, order, p));
 }
 
 function fawn(c: Ctx, f: Figure, p: KeeperPlace) {
@@ -120,19 +115,24 @@ export interface StickerArt {
   partsOff?: PartsOff;
   /** Fawnfare, in this pose; its picture comes last. */
   fawn?: FawnOrder;
-  draw(c: Ctx, figures: Figure[]): void;
+  /** The Keeper it shows, in this pose: `draw` puts it where it stands. */
+  keeper?: KeeperOrder;
+  draw(c: Ctx, figures: Figure[], keeperAt: (place: KeeperPlace) => void): void;
 }
+
+/** Tidelotl's tail straight back, hidden by its body: at rest its fin's tip shows beside the gills. */
+const BEHIND_IT = "out";
 
 export const STICKER_ART: Record<string, StickerArt> = {
   /* ---- Chapter 1: the Stonewool Vale ---- */
   "c1-hmph": {
-    draw(c) {
-      keeper(c, "grumblecrag", { expr: "closed", mouth: "pout" }, 1, {
-        x: 52,
-        y: 280,
-        scale: 1.26,
-        round: true,
-      });
+    keeper: {
+      id: "grumblecrag",
+      pose: { expr: "closed", mouth: "pout" },
+      facing: 1,
+    },
+    draw(c, _, keeperAt) {
+      keeperAt({ x: 62, y: 254, scale: 1.1, round: true });
       marks.steam(c, 188, 194, 22, 0.35);
     },
   },
@@ -172,23 +172,23 @@ export const STICKER_ART: Record<string, StickerArt> = {
     },
   },
   "c2-royal": {
-    draw(c) {
-      keeper(
-        c,
-        "tidewyrm",
-        {
-          expr: "closed",
-          mouth: "grin",
-          legF: "stand",
-          legB: "stand",
-          h: 54,
-          // Chin up, a little to one side.
-          hrot: 0.12,
-          hdy: -10,
-        },
-        0,
-        { x: 126, y: 222, scale: 0.77 },
-      );
+    keeper: {
+      id: "tidewyrm",
+      pose: {
+        expr: "closed",
+        mouth: "grin",
+        legF: "stand",
+        legB: "stand",
+        tail: BEHIND_IT,
+        h: 54,
+        // Chin up, a little to one side.
+        hrot: 0.12,
+        hdy: -10,
+      },
+      facing: 0,
+    },
+    draw(c, _, keeperAt) {
+      keeperAt({ x: 126, y: 222, scale: 0.77 });
       marks.star(c, 196, 62, 20, 0.2);
     },
   },
@@ -201,14 +201,15 @@ export const STICKER_ART: Record<string, StickerArt> = {
     },
   },
   "c2-stay": {
-    draw(c) {
-      keeper(c, "tidewyrm", { expr: "sad", mouth: "frown", droop: 1 }, 0, {
-        x: 128,
-        y: 206,
-        scale: 0.8,
-      });
-      marks.drop(c, 70, 182, 13);
-      marks.drop(c, 186, 182, 13);
+    keeper: {
+      id: "tidewyrm",
+      pose: { expr: "sad", mouth: "frown", droop: 1, tail: BEHIND_IT },
+      facing: 0,
+    },
+    draw(c, _, keeperAt) {
+      keeperAt({ x: 128, y: 172, scale: 0.75 });
+      marks.drop(c, 70, 148, 13);
+      marks.drop(c, 186, 148, 13);
     },
   },
 
@@ -220,16 +221,15 @@ export const STICKER_ART: Record<string, StickerArt> = {
     },
   },
   "c3-which": {
-    draw(c) {
-      const pose = { look: "idle", mouth: "grin" } as const;
+    keeper: {
+      id: "gloomshade",
+      pose: { look: "idle", mouth: "grin" },
+      facing: 0,
+    },
+    draw(_c, _, keeperAt) {
       for (const x of [80, 184])
-        keeper(c, "gloomshade", pose, 0, {
-          x,
-          y: 172,
-          scale: 0.72,
-          alpha: 0.8,
-        });
-      keeper(c, "gloomshade", pose, 0, { x: 132, y: 220, scale: 1.12 });
+        keeperAt({ x, y: 172, scale: 0.72, alpha: 0.8 });
+      keeperAt({ x: 132, y: 220, scale: 1.12 });
     },
   },
   "c3-sneaky": {
@@ -250,13 +250,13 @@ export const STICKER_ART: Record<string, StickerArt> = {
 
   /* ---- Chapter 4: the dream ---- */
   "c4-yawn": {
-    draw(c) {
-      keeper(c, "somnara", { expr: "closed", mouth: "open", trunk: "up" }, 0, {
-        x: 126,
-        y: 304,
-        scale: 1.13,
-        bust: 240,
-      });
+    keeper: {
+      id: "somnara",
+      pose: { expr: "closed", mouth: "open", trunk: "up" },
+      facing: 0,
+    },
+    draw(c, _, keeperAt) {
+      keeperAt({ x: 126, y: 304, scale: 1.13, bust: 240 });
       marks.snore(c, 196, 92, 25);
       marks.snore(c, 214, 50, 32);
     },
@@ -314,19 +314,36 @@ export const STICKER_ART: Record<string, StickerArt> = {
         pose.fork = 0.62;
       },
     },
-    draw(c, [fawnfare]) {
-      const wool = { expr: "closed", mouth: "smile" };
-      keeper(c, "grumblecrag", wool, 0, {
-        x: 104,
-        y: 224,
-        scale: 1.04,
-        round: true,
+    keeper: {
+      id: "grumblecrag",
+      pose: { expr: "closed", mouth: "flat" },
+      facing: 0,
+    },
+    draw(c, [fawnfare], keeperAt) {
+      const cragmuff = () =>
+        keeperAt({
+          x: 114,
+          y: 208,
+          scale: 0.86,
+          round: true,
+          without: /^leg/,
+        });
+      cragmuff();
+      fawn(c, fawnfare, { x: 170, y: 257.5, scale: 1.1, round: true });
+      drawHuggingForeleg(c, {
+        shoulder: { x: 81, y: 182 },
+        elbow: { x: 97, y: 205 },
+        paw: { x: 135, y: 221 },
+        toes: 0.04,
       });
-      fawn(c, fawnfare, { x: 174, y: 264, scale: 1.1, round: true });
-      withCut(c, { round: true }, 0, 0, () =>
-        drawKeeperPiece(c, "grumblecrag", "leg_0_0", 88, 210, -1.32, 1.2),
-      );
-      marks.heart(c, 208, 54, 22, 0.15);
+      // His wool again, over the top of that foreleg.
+      c.save();
+      c.beginPath();
+      c.ellipse(80, 185, 23, 14, 0, 0, Math.PI * 2);
+      c.clip();
+      cragmuff();
+      c.restore();
+      marks.heart(c, 214, 48, 21, 0.15);
     },
   },
   "finale-hic": {
@@ -371,7 +388,11 @@ export async function drawSticker(c: Ctx, id: string) {
   const figures = await championFigures(art.poses ?? []);
   if (art.partsOff) figures.push(await figureWithout(art.partsOff));
   if (art.fawn) figures.push(await fawnFigure(art.fawn));
-  art.draw(c, figures);
+  art.draw(c, figures, (place) => {
+    if (!art.keeper)
+      throw new Error(`sticker-art: "${id}" draws a Keeper it doesn't name`);
+    keeper(c, art.keeper, place);
+  });
 }
 
 /** Every champion a sticker shows: in which ones, and in which moods. */
@@ -402,5 +423,27 @@ export const championDrawings = (): Record<string, string> =>
         .sort()
         .map((m) => `${m}\0${creatureSvgRenderer(id, "down", m)()}\0`)
         .join(""),
+    ]),
+  );
+
+/** Every Keeper a sticker shows, and in which ones. */
+export function keepersShown() {
+  const shown = new Map<KeeperWithFigure, string[]>();
+  for (const [sticker, { keeper }] of Object.entries(STICKER_ART))
+    if (keeper)
+      shown.set(keeper.id, [...(shown.get(keeper.id) ?? []), sticker]);
+  return shown;
+}
+
+/** Where the fight's code puts each of those Keepers' pieces now, in its stickers' poses. */
+export const keeperPlacements = (): Record<string, string> =>
+  Object.fromEntries(
+    [...keepersShown()].map(([id, stickers]) => [
+      id,
+      JSON.stringify(
+        stickers.map((sticker) => keeperPieces(STICKER_ART[sticker]!.keeper!)),
+        // To a thousandth: the page and the test may round the last digit apart.
+        (_, v) => (typeof v === "number" ? Math.round(v * 1000) / 1000 : v),
+      ),
     ]),
   );

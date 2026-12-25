@@ -2,7 +2,7 @@ import { redesignOf } from "../champion-redesign/registry";
 import { turnedRound } from "./one-side";
 import { fullHeadwear } from "./full-headwear";
 import { tiedRound } from "./head-stretch";
-import { putInPaw } from "./arm-seat";
+import { betweenPaws, putInPaw } from "./arm-seat";
 import type { CharacterId } from "@arena/shared";
 import {
   DESIGNS,
@@ -1645,8 +1645,10 @@ export const WA: Record<CharacterId, Design> = {
         ),
       );
       // The pail: wooden staves, two copper hoops and steam curling up.
-      const px = k.side ? cx(k) + k.side * 14 : k.R + 2,
-        py = k.B - 4;
+      const [px, py] = betweenPaws(k, { down: -1, ahead: 9 }, [
+        k.side ? cx(k) + k.side * 14 : k.R + 2,
+        k.B - 4,
+      ]);
       k.put(
         "body",
         k.path(

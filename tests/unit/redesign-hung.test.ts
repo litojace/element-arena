@@ -76,10 +76,8 @@ describe("what the redesigned champions hang from a rod or a crook", () => {
     const [, x, y, size] = part("astrabun", "sky-pirates", "left", "armR")
       .match(/translate\(([\d.]+) ([\d.]+)\) scale\((\.\d+)\) translate/)!
       .map(Number);
-    const right = x + 19 * size,
-      top = y - 20 * size;
-    // The corner of its mouth is at 48, 108; the chin's line under it.
-    expect(right).toBeLessThan(47);
-    expect(top).toBeGreaterThan(114);
+    expect(x + 19 * size).toBeLessThan(60);
+    // Its mouth ends at 114 and stands over the sail: the paw hangs low.
+    expect(y - 20 * size).toBeGreaterThan(118);
   });
 });

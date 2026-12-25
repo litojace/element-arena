@@ -5,11 +5,8 @@ import { moodFor } from "../../apps/client/src/animation/expression";
 import {
   beatenAssets,
   rigAssets,
-  skinSuffix,
 } from "../../apps/client/src/animation/assets";
-import { beatenMove } from "../../apps/client/src/animation/beaten-move";
-import type { MoveStage } from "../../apps/client/src/animation/champion-moves";
-import { scarfAtNeck } from "../../apps/client/src/animation/rig-bounds";
+import { RIG_BOUNDS } from "../../apps/client/src/animation/rig-bounds.data";
 import { drawEpicSignature } from "../../apps/client/src/skins/epic-signature-fx";
 import type { FxContext } from "../../apps/client/src/skins/skin-fx";
 import { posedRig } from "../helpers/rig-scene";
@@ -81,32 +78,15 @@ describe("a beaten champion's face", () => {
       expect(scarfOver()).toBe(false);
     },
   );
-  // Tidefin and Wombolder wear a belt as their scarf part: pressed down as a
-  // scarf is, it hid their feet.
-  it.each([
-    ["tidefin", null, false],
-    ["wombolder", null, false],
-    ["tidefin", { skin: "tidefin-moontide", stage: 1 }, true],
-    ["voltkit", null, true],
-    ["sunbara", null, true],
-  ] as const)(
-    "%s in %o presses down a scarf, never a belt",
-    (id, look, pressed) => {
-      const image = () => ({ y: 0, rotation: 0 }),
-        parts: Record<string, { y: number; rotation: number }> = {};
-      beatenMove({
-        t: 1,
-        p: new Proxy(parts, {
-          get: (all, name: string) => (all[name] ??= image()),
-        }),
-        scarfAtNeck: scarfAtNeck(id + skinSuffix(id, look)),
-        sway: () => 0,
-        squash() {},
-        move() {},
-      } as unknown as MoveStage);
-      expect((parts.scarf?.y ?? 0) > 0).toBe(pressed);
-    },
-  );
+  // Pressed down with the scarf, a belt hid Tidefin's and Wombolder's feet:
+  // a belt belongs to the body's drawing.
+  it("finds every look's scarf at its neck, never at its waist", () => {
+    const CHEST = 138,
+      low = Object.entries(RIG_BOUNDS.looks)
+        .filter(([, views]) => (views.down?.scarf?.[1] ?? 0) >= CHEST)
+        .map(([look]) => look);
+    expect(low).toEqual([]);
+  });
   it("draws Low's still the same way", () => {
     const parts = (mood?: "beaten") =>
       [

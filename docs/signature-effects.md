@@ -94,11 +94,9 @@ its ability id, and nothing else has to know:
 Launch points are one table for all champions, `apps/client/src/fx-bits/landmarks.ts`:
 a part of the rig, a point of the front art, and its own points from the side
 and the back. A move asks `landmark(at, "pyranda", "tail")` and never guesses an
-offset. The points are measured on today's bodies. Those for the redrawn bodies
-of Champions 2.0 are in two comments, to go in on the day those bodies do:
-[the first five champions](https://github.com/litojace/element-arena/issues/320#issuecomment-7968262420),
-[Cindrake, Pyranda and Sunbara](https://github.com/litojace/element-arena/issues/320#issuecomment-7971863069).
-Cindrake's `tail` point was added after the second and still needs measuring there.
+offset. Paws are read off the arms as they are drawn (`pawSpots`,
+`champion-redesign/plush/arm-poses.ts`), so an arm that rests another way takes
+its moves along; every other point is measured on the art.
 
 ## Checking one
 

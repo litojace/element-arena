@@ -60,7 +60,10 @@ const waveCrozier: Held = (k, light, hot) =>
   poleInHand(
     k,
     "wave-crozier",
-    (x, y) => {
+    (topX, topY) => {
+      const redesigned = !!redesignOf(k.id);
+      // A redesigned one's staff ends in the knop.
+      const [x, y] = redesigned ? [topX + 4, topY - 7] : [topX, topY];
       // An open crook rising from the staff and curling over like a
       // breaking wave, foam claws on its crest, the drop under its arch.
       const curl = `M${x - 4} ${y + 8}L${x - 4} ${y - 1}C${x - 4} ${y - 11} ${x + 9} ${y - 12} ${x + 9} ${y - 3}C${x + 9} ${y + 1} ${x + 6} ${y + 3} ${x + 4} ${y + 1}`;
@@ -82,11 +85,12 @@ const waveCrozier: Held = (k, light, hot) =>
         ) +
         lightDrop(k, x + 2.5, y - 2, 2.8, light, hot) +
         k.circle(x - 4, y + 7, 2.3, GLAZE.gilt, k.ink, 0.7);
-      // On a redesigned body the right view is the left one turned round.
+      // On a redesigned body the right view is the left one turned round, and
+      // the back is the front: the crook stays open to the outside.
       return named(
         "wave-crozier",
-        k.side > 0 && redesignOf(k.id)
-          ? `<g transform="matrix(-1 0 0 1 ${2 * x} 0)">${crook}</g>`
+        redesigned && (k.side > 0 || k.back)
+          ? `<g transform="matrix(-1 0 0 1 ${2 * topX} 0)">${crook}</g>`
           : crook,
       );
     },

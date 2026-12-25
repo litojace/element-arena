@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { raisedDrawingsOf } from "../../apps/client/src/champion-redesign/registry";
+import { rigAssets } from "../../apps/client/src/animation/assets";
 import type { CharacterId } from "../../packages/shared/src/index";
 import { openHub, openPlayPanel, createRoom } from "./helpers";
 
@@ -60,10 +60,11 @@ async function prepaintModule(page: Page) {
 const base = (keys: string[], id: string) =>
   keys.filter((k) => k.startsWith(`rig-${id}-`) && !k.includes("~")).length;
 
-const FACINGS = ["down", "left", "right", "up"] as const;
-/** A fighter's own layers: 64, and a 2.0 champion's arms drawn raised. */
-const layersOf = (id: CharacterId) =>
-  64 + FACINGS.flatMap((dir) => raisedDrawingsOf(id, dir)).length;
+/**
+ * A fighter's own layers: 64 of version 1's; a 2.0 champion has its arms drawn
+ * raised as well, and shares the pictures that are another view's mirrored.
+ */
+const layersOf = (id: CharacterId) => rigAssets(id).length;
 
 /** Push snapshots until every layer of these fighters is painted. */
 async function untilPainted(
@@ -139,9 +140,12 @@ test("the room rasterizes the fighters it may see ahead; the briefing loads the 
   // Only the hidden pick's layers were queued for the loader (at the
   // briefing); yours is a painted canvas.
   const theirs = (keys: string[]) =>
-    keys.length >= 64 && keys.every((k) => k.startsWith("rig-cindrake-"));
+    keys.length === layersOf("cindrake") &&
+    keys.every((k) => k.startsWith("rig-cindrake-"));
   expect(theirs(first.queued)).toBe(true);
-  expect(first.created.rig).toBeGreaterThanOrEqual(128);
+  expect(first.created.rig).toBeGreaterThanOrEqual(
+    layersOf("voltkit") + layersOf("cindrake"),
+  );
   expect(first.created.canvas).toBe(first.created.rig - first.queued.length);
 
   // Back in the room: your canvases serve the next battle, nothing of yours

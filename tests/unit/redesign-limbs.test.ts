@@ -1,10 +1,19 @@
 import { describe, expect, it } from "vitest";
+import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import {
+  meetRestingPaw,
+  RAISED_AT,
   reachLimbs,
   sewOn,
+  swingLimbs,
+  strikeOutOf,
   type RaisedArms,
 } from "../../apps/client/src/champion-redesign/rig-limbs";
-import type { Redesign } from "../../apps/client/src/champion-redesign/registry";
+import {
+  type Redesign,
+  useRedesign,
+} from "../../apps/client/src/champion-redesign/registry";
+import { creatureSvgRenderer } from "../../apps/client/src/creature-design";
 
 const design = {
   armReach: { slide: 4, length: 1.5 },
@@ -54,6 +63,155 @@ describe("a redesigned champion's raised arms", () => {
     expect(turned.armR.scaleY).toBeGreaterThan(1);
   });
 });
+
+/** Both their arms hang at rest: a small swing would leave the paw at the hip. */
+const HANG = [
+  "wombolder",
+  "cindrake",
+  "coilemur",
+  "pangrove",
+  "voltkit",
+  "lumoth",
+  "auralynx",
+  "terradon",
+] as const;
+describe.each([...HANG, "tidefin"] as const)(
+  "%s's arm, from under the torso",
+  (id) => {
+    const design = POLISHED[id]!;
+    const [x0, y0] = design.pivots!.down!.armR!;
+    /** The rig draws its parts at half their size. */
+    const SIZE = 0.5;
+    /** Where the paw is from the front, its arm turned outward by `turn`. */
+    const paw = (turn: number, drawing: "rest" | "raised") => {
+      const arm = { x: 0, rotation: -turn, scaleY: SIZE };
+      if (drawing === "raised") meetRestingPaw(design, arm, 1, SIZE);
+      const [px, py] = design.armSeat!.down![drawing],
+        // The seats are in the finished picture's units (FRAME).
+        x = 100 + (px - 100) / 0.86 - x0,
+        y = (172 - (172 - py) / 0.86 - y0) * (arm.scaleY / SIZE),
+        [sin, cos] = [Math.sin(arm.rotation), Math.cos(arm.rotation)];
+      return [x0 + x * cos - y * sin, y0 + x * sin + y * cos] as const;
+    };
+    it("keeps its paw where it was as the raised drawing takes over", () => {
+      const [x, y] = paw(RAISED_AT, "raised"),
+        [wasX, wasY] = paw(RAISED_AT, "rest");
+      expect(Math.hypot(x - wasX, y - wasY)).toBeLessThan(4);
+    });
+    it("never hides its paw behind the belly on the way up", () => {
+      const BELLY = 130;
+      for (let turn = 0; turn <= 1.6; turn += 0.1)
+        expect(
+          paw(turn, turn > RAISED_AT ? "raised" : "rest")[0],
+          `turned ${turn.toFixed(1)}`,
+        ).toBeGreaterThan(BELLY - 1);
+    });
+  },
+);
+describe.each(HANG)("%s, whose arms hang at rest", (id) => {
+  const { limbSwing, raisedArms } = POLISHED[id]!;
+  const inProfile = (turn: number, casting: boolean) =>
+    limbSwing!(turn, { up: 1, casting, lateral: true });
+
+  it("reaches toward the target all through a cast, whatever the pose", () => {
+    expect(raisedArms).toContain("left");
+    // The pose of a zone comes back to 0 halfway; a wind-up turns back.
+    for (const turn of [-2.3, -1.4, -0.3, 0, 0.3, 0.9, 1.6])
+      expect(-inProfile(turn, true), `turn ${turn}`).toBeGreaterThan(
+        RAISED_AT + 0.2,
+      );
+  });
+
+  it("raises its near paw forward, side on, in a greeting or a victory", () => {
+    // Raised from the front: the left arm turns up with +, the right with -.
+    const raised = (turn: number) => {
+      const arms = {
+        armL: { x: 0, rotation: turn, scaleY: 1 },
+        armR: { x: 0, rotation: -turn, scaleY: 1 },
+      };
+      swingLimbs(POLISHED[id]!, arms, "left", {
+        casting: false,
+        acting: true,
+        lean: 0,
+        fallen: 0,
+      });
+      return arms;
+    };
+    for (const turn of [1.2, 1.5, 2.4]) {
+      const { armL, armR } = raised(turn);
+      expect(armR.rotation, `near, ${turn}`).toBeLessThan(-RAISED_AT);
+      expect(armL.rotation, `far, ${turn}`).toBeLessThan(-RAISED_AT);
+    }
+    expect(Math.abs(raised(0).armR.rotation)).toBe(0);
+    // Drawn in over the belly from the front is in front of it side on.
+    for (const { rotation } of Object.values(raised(-0.6))) {
+      expect(rotation).toBeLessThan(-0.2);
+      expect(rotation).toBeGreaterThan(-RAISED_AT);
+    }
+  });
+
+  it("only strolls when it walks", () => {
+    for (const turn of [-0.6, 0.6])
+      expect(Math.abs(inProfile(turn, false))).toBeLessThan(RAISED_AT);
+  });
+});
+
+describe.each(["voltkit", "lumoth", "auralynx"] as const)(
+  "%s, whose ruff or scarf hides the shoulder",
+  (id) => {
+    const moved = (rotation: number, dir: "left" | "right" | "down") => {
+      const arm = { x: 0, y: 0, rotation };
+      strikeOutOf(POLISHED[id]!, arm, dir);
+      return arm;
+    };
+    it("strikes out from under it, the way it faces", () => {
+      expect(moved(1, "left").x).toBeLessThan(-5);
+      expect(moved(-1, "right").x).toBeGreaterThan(5);
+      expect(moved(1, "left").y).toBeGreaterThan(3);
+    });
+    // Auralynx's greeting ends in a guard, a fist drawn hard across the chest:
+    // side on the ruff hid all of it, and only the face changed (the lead).
+    it("holds a guard out in front, side on", () => {
+      const near = (rotation: number) => {
+        const armR = { x: 0, rotation, scaleY: 1 };
+        swingLimbs(
+          POLISHED[id]!,
+          { armL: { x: 0, rotation: 0, scaleY: 1 }, armR },
+          "left",
+          { casting: false, acting: true, lean: 0, fallen: 0 },
+        );
+        return -armR.rotation;
+      };
+      expect(near(1)).toBeGreaterThan(RAISED_AT + 0.2);
+      // Paws together before the chest stay low, and the way there is smooth.
+      expect(near(0.5)).toBeLessThan(RAISED_AT);
+      for (let turn = 0; turn < 1.4; turn += 0.05)
+        expect(Math.abs(near(turn + 0.05) - near(turn))).toBeLessThan(0.16);
+    });
+    it("draws its underside from the body's edge on, not across the belly", () => {
+      useRedesign(id, POLISHED[id]!);
+      const arm = creatureSvgRenderer(
+        id,
+        "left",
+        "normal",
+        null,
+        false,
+        "raised",
+      )("armR");
+      useRedesign(id, null);
+      // In the arm's own space, from its shoulder at (0, 0) down to its toes.
+      const starts = [...arm.matchAll(/ d="M(-?[\d.]+) (-?[\d.]+)Q/g)].map(
+        ([, x, y]) => [Number(x), Number(y)],
+      );
+      expect(starts.length).toBeGreaterThan(0);
+      for (const [x, y] of starts) if (x > 5) expect(y).toBeGreaterThan(9);
+    });
+    it("keeps the shoulder in place on a walk and from the front", () => {
+      expect(moved(0.4, "left")).toMatchObject({ x: 0, y: 0 });
+      expect(moved(1, "down")).toMatchObject({ x: 0, y: 0 });
+    });
+  },
+);
 
 describe("a costume's pieces on the swinging scarf layer", () => {
   it("give a little with the wearer but never slide off its back", () => {

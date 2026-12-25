@@ -56,7 +56,6 @@ function headRise(move: Move, t: number) {
     p: Object.fromEntries(
       PARTS.map((name) => [name, part()]),
     ) as MoveStage["p"],
-    scarfAtNeck: true,
     move: (_dx, dy) => void (up -= dy),
     squash: (_x, y) => void (tall *= y),
     spin() {},

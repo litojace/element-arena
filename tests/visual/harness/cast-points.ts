@@ -1,6 +1,7 @@
 // Where a champion's limbs end while it casts, measured on the real rig: the
 // far end of an arm (with what the paw holds) and of the tail, from the
-// pixels of the part drawn at that moment. For the skill art's authors
+// pixels of the part drawn at that moment. A weapon drawn from the back has
+// its tip read off the rig, as moves read it. For the skill art's authors
 // (scripts/champion-redesign/cast-points.ts).
 import Phaser from "phaser";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
@@ -11,6 +12,8 @@ import {
   rigPoint,
 } from "../../../apps/client/src/animation/assets";
 import type { AnimationState } from "../../../apps/client/src/animation/controller";
+import { redesignOf } from "../../../apps/client/src/champion-redesign/registry";
+import { LANDMARKS } from "../../../apps/client/src/fx-bits/landmarks";
 import { ANGLE } from "./champion-moves";
 
 export type Point = [x: number, y: number];
@@ -23,7 +26,7 @@ export interface CastOrder {
   at: number;
 }
 /** Limb ends from the fighter's middle, in court units, y down. */
-export type LimbEnds = Partial<Record<(typeof LIMBS)[number], Point>>;
+export type LimbEnds = Partial<Record<(typeof LIMBS)[number] | "blade", Point>>;
 
 /** Ends named by hand (front art, 200×190) where the far end is another. */
 export type NamedEnds = Partial<
@@ -143,6 +146,9 @@ export async function castPoints(
         root.y + (image.y + dx * sin + dy * cos) * root.scaleY,
       ];
     }
+    const blade =
+      redesignOf(id)?.backWeapon && rig.partPoint(...LANDMARKS.tidefin.blade);
+    if (blade) found.blade = [blade.x, blade.y];
     rig.destroy();
     return found;
   };

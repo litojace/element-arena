@@ -1,5 +1,5 @@
 import { redesignOf } from "../champion-redesign/registry";
-import { inPawOr, type PropSpot } from "./arm-seat";
+import { hipLayer, inPawOr, type PropSpot } from "./arm-seat";
 import { clearOfHead } from "./head-fit";
 import { pastNewHead, tiedRound } from "./head-stretch";
 import { FAR_SHOULDER } from "./one-side";
@@ -79,7 +79,10 @@ export function putStaffLamp(k: Kit, lamp: (x: number, y: number) => string) {
     k.put("flame", lamp(pastNewHead(k, k.C + out * 58, y, out, 8), y));
   }
 }
-/** Terradon's tower shield, on its left arm: where, and how wide. */
+/**
+ * Terradon's tower shield, strapped on the outside of its left arm: where, and
+ * how wide. It lies over the arm, and under it from behind.
+ */
 export function towerSpot(k: Kit): PropSpot & { w: number } {
   const held = inPawOr(k, [k.side ? 2 : 12, -14], null);
   if (held) return { ...held, w: 13 };
@@ -405,7 +408,7 @@ const VANGUARD_DESIGNS_NEW: Record<CharacterId, Design> = {
       sy = k.side ? k.B + 4 : k.B + 1;
     const fl = k.back ? -1 : k.side ? -k.side : 1;
     k.put(
-      k.side ? "flame" : "body",
+      hipLayer(k, k.side ? "flame" : "body"),
       k.rect(sx - 10, sy - 9, 20, 16, 3, "#2a5664", k.ink, 1) +
         k.rect(sx - 10, sy - 9, 20, 6, 3, "#356a7a", k.ink, 0.8) +
         k.lume(
@@ -932,7 +935,7 @@ const VANGUARD_DESIGNS_NEW: Record<CharacterId, Design> = {
       ) +
       k.line(`M${x - w + 3} ${y - 19}H${x + w - 3}`, "#5a8a3a", 2.4);
     const at = towerSpot(k);
-    k.put(at.part, tower(at.x, at.y, at.w), !!k.back && at.part === "body");
+    k.put(at.part, tower(at.x, at.y, at.w), !!k.back);
     // The circlet: a stone band with a leaf rune on the forehead (not from behind).
     const y = k.ht + 12,
       circlet = stoneCirclet(k);

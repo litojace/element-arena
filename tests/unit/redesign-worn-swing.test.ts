@@ -4,7 +4,6 @@ vi.mock("phaser", () => ({ default: {} }));
 import type { CharacterId } from "@arena/shared";
 import type { SkinLook } from "../../apps/client/src/creature-design";
 import type { AnimationState } from "../../apps/client/src/animation/controller";
-import { rigAssets } from "../../apps/client/src/animation/assets";
 import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush";
 import { fakeRig } from "./fake-rig";
@@ -19,8 +18,7 @@ function widestSwing(
   move: AnimationState,
   skin?: SkinLook,
 ) {
-  if (skin) rigAssets(id, skin);
-  const { part, frame, start } = fakeRig(id);
+  const { part, frame, start } = fakeRig(id, skin);
   const pose = { angle: -Math.PI / 2, skin };
   // Two frames at rest set its springs, which the move then shakes.
   frame(16, pose);

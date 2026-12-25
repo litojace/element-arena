@@ -18,8 +18,12 @@ import {
 } from "../../apps/client/src/creature-design";
 import { rosterDetail, rosterGrid } from "./roster-markup";
 import { holdsMallet } from "../../apps/client/src/art/held-piece";
-import { raisedDrawingsOf } from "../../apps/client/src/champion-redesign/registry";
+import {
+  raisedDrawingsOf,
+  redesignOf,
+} from "../../apps/client/src/champion-redesign/registry";
 import { drawClassic, drawInUse } from "./classic-cast";
+import { borrowedParts } from "./shown-parts";
 describe("cute proportions", () => {
   it("grows the face and shrinks the body while keeping the feet planted", () => {
     expect(PROPORTIONS.head.s).toBeGreaterThan(1);
@@ -78,7 +82,9 @@ describe("cute proportions", () => {
       // frames. Champions with an animated crest add a hat layer, those
       // whose own wings aren't a back layer a back piece layer (4 more each),
       // and arms with a raised drawing have it beside the resting one. An arm
-      // that holds a mallet is there again without it (held-mallet.test.ts).
+      // that holds a mallet is there again without it (held-mallet.test.ts),
+      // and a layer that is another view's mirrored has no texture of its own
+      // (mirrored-art.test.ts).
       const raised = (["down", "up", "left", "right"] as const).flatMap((dir) =>
         raisedDrawingsOf(id, dir),
       );
@@ -88,10 +94,16 @@ describe("cute proportions", () => {
           holdsMallet(svgMarkup(atob(a.url.split(",")[1]))),
       );
       expect(assets).toHaveLength(
-        partsFor(id).length * 4 + 12 + raised.length + mallets.length,
+        partsFor(id).length * 4 -
+          borrowedParts(id).length +
+          12 +
+          raised.length +
+          mallets.length,
       );
       expect(partsFor(id).length).toBe(
-        13 + +ANIMATED_CRESTS.has(id) + +BACK_PIECE_LAYER.has(id),
+        13 +
+          +ANIMATED_CRESTS.has(id) +
+          +(BACK_PIECE_LAYER.has(id) || !!redesignOf(id)?.backWeapon),
       );
       for (const a of assets) {
         expect(a.width, a.key).toBeGreaterThan(0);

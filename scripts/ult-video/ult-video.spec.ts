@@ -107,7 +107,8 @@ test("ultimate clips", async ({ browser }) => {
   });
   await page.addInitScript(
     ([graphics, reduced, redesign]) => {
-      (window as any).__redesign = redesign;
+      // Unnamed, the game's own: null would ask the harness for version 1.
+      if (redesign) (window as any).__redesign = redesign;
       try {
         localStorage.setItem("ea-graphics", graphics as string);
         if (reduced) localStorage.setItem("ea-reduce-motion", "on");

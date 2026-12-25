@@ -1,14 +1,19 @@
 import { smiling } from "../../art/mouths";
 import { backMark } from "../back-mark";
+import { CHAMPION_OUTLINE } from "../../art-outline";
 import { mixHex } from "../../champion-markings";
 import {
   definitions,
   dot,
   flat,
   group,
+  inTheAir,
   line,
   mirrored,
   onItsSide,
+  path,
+  taper,
+  type Pt,
 } from "../kit";
 import type { Redesign, RedesignContext, RedesignView } from "../registry";
 import { furOf, headOf } from "./base";
@@ -187,22 +192,58 @@ const body = (k: Kit, t: Tones, dir: RedesignView, skin: string | null) => {
   );
 };
 const FIN =
-  "M121 128Q138 106 156 110Q172 114 170 127Q168 134 163 135Q165 143 156 145Q153 152 143 150Q129 149 121 141";
-/** A fin on the viewer's right: warm at its edge, clear at its root. */
+  "M127.6 120.4Q141 106.6 156 110Q172 114 170 127Q168 134 163 135Q165 143 156 145Q153 152 143 150Q134 149.6 127 145.6";
+/** Its line thins out where the fin melts into the body. */
+const FIN_ROOT: readonly (readonly Pt[])[] = [
+  [
+    [127.6, 120.4],
+    [124.4, 124],
+    [121.4, 128],
+  ],
+  [
+    [127, 145.6],
+    [124, 143.8],
+    [121.4, 141.8],
+  ],
+];
+/** Along a fin, from its root to its warm edge. */
+const ALONG_FIN = [122, 136, 170, 118] as const;
+/**
+ * Ice under a fin's root where it leaves the body's edge (`BODY.front`), as
+ * solid as the rest of the fin: the fin melts away there, and the court would
+ * show through.
+ */
+const finRoot = (k: Kit, t: Tones, name: string) =>
+  path(
+    `${FIN}Q131.8 134 127.6 120.4Z`,
+    k.linear(
+      `${name}Root`,
+      [...ALONG_FIN],
+      [
+        [0, t.fur.coat, 0.9],
+        [0.12, t.fur.coat, 0.82],
+        [0.2, t.fur.coat, 0.6],
+        [0.24, t.fur.coat, 0],
+      ],
+    ),
+    ` stroke="none"${t.ice(0.86)}`,
+  );
+/** A fin on the viewer's right: warm at its edge, gone at its root. */
 const fin = (k: Kit, t: Tones, name: string) =>
   k.form(
-    `${FIN}Z`,
+    `${FIN}L119 141V128Z`,
     k.linear(
       name,
-      [122, 136, 170, 118],
+      [...ALONG_FIN],
       [
-        [0, t.fur.coat],
-        [0.4, mixHex(t.warm, t.p.light, 0.55)],
+        [0, t.fur.coat, 0],
+        [0.24, t.fur.coat, 0.9],
+        [0.46, mixHex(t.warm, t.p.light, 0.55)],
         [1, t.warm],
       ],
     ),
     line(
-      "M125 133Q144 118 163 117M126 136Q146 130 164 132M126 139Q142 141 155 144",
+      "M131 128.4Q146 118.4 163 117M132 134Q147 130.6 164 132M132 139.7Q144 141.4 155 144",
       "#ffffff",
       2.2,
       0.75,
@@ -212,7 +253,11 @@ const fin = (k: Kit, t: Tones, name: string) =>
       // Open at the root, where it grows out of the body.
       outline: FIN,
     },
-  );
+  ) +
+  FIN_ROOT.map((end) => flat(taper(end, CHAMPION_OUTLINE), t.p.dark)).join("");
+/** A fin whose root is at the body's edge: all but the near one in profile. */
+const edgeFin = (k: Kit, t: Tones, name: string) =>
+  finRoot(k, t, name) + fin(k, t, name);
 
 export const glacellePolished: Redesign = {
   palette: {
@@ -247,16 +292,17 @@ export const glacellePolished: Redesign = {
         tail: "",
         body: body(k, t, dir, ctx.skin),
         armL: side
-          ? group(fin(k, t, "far"), "translate(-12 -9) rotate(-12 121 134)")
-          : mirrored(fin(k, t, "finL")),
+          ? group(edgeFin(k, t, "far"), "translate(-12 -9) rotate(-12 121 134)")
+          : mirrored(edgeFin(k, t, "finL")),
         armR: side
           ? group(fin(k, t, "near"), "translate(-15 2)")
-          : fin(k, t, "finR"),
-        wings:
+          : edgeFin(k, t, "finR"),
+        wings: inTheAir(
           flake(side ? 46 : 40, side ? 134 : 98, 7) +
-          flake(163, 84, 6) +
-          flake(158, 160, 5) +
-          flake(46, 158, 5),
+            flake(163, 84, 6) +
+            flake(158, 160, 5) +
+            flake(46, 158, 5),
+        ),
         earFar: side
           ? group(horn(k, t, "hornN"), "translate(14 1)") +
             group(horn(k, t, "hornF"), "translate(190 1) scale(-1 1)")

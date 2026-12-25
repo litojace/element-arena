@@ -60,18 +60,21 @@ test("Cindrake 2.0's tail flame shows whole in every move", async ({
   page,
 }) => {
   await open(page, "cindrake");
-  const hidden: Hidden[] = await page.evaluate(async () => {
+  // A part may lie over the flame's very edge. More of it a paw may cross in
+  // passing, as it comes down from a cheer: a frame or two of 60 a second.
+  const EDGE = 0.12,
+    PASSING = 2,
+    CROSSED = 0.25;
+  const hidden: Hidden[] = await page.evaluate(async (edge) => {
     const { hiddenFlame } = await import("/tail-flame.ts" as string);
-    return hiddenFlame(null, ["down", "left", "right", "up"]);
-  });
-  // A cheering paw may pass over the flame's very edge.
-  const EDGE = 0.12;
+    return hiddenFlame(null, ["down", "left", "right", "up"], edge);
+  }, EDGE);
   expect(
     hidden
-      .filter(({ share }) => share > EDGE)
+      .filter(({ share, frames }) => frames > PASSING || share > CROSSED)
       .map(
-        ({ view, move, at, share }) =>
-          `${view} ${move} at ${at} ms: ${Math.round(share * 100)}%`,
+        ({ view, move, at, share, frames }) =>
+          `${view} ${move} at ${at} ms: ${Math.round(share * 100)}%, ${frames} frames`,
       ),
     "the share of the flame another part hides",
   ).toEqual([]);

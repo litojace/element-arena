@@ -6,6 +6,7 @@ import { pyrandaMarks } from "./champion-markings";
 import { pyrandaSweat } from "./skins/pyranda-sweat";
 import { tucked as tuckedPiece } from "./ear-tuck";
 import { mark, markGroup } from "./art/marks";
+import { redesignOf } from "./champion-redesign/registry";
 export type ArticulatedFacing = "left" | "right" | "up";
 export const PROFILE_HEAD_WIDTH = 1.08;
 export const PROFILE_FACE_PARTS: CreaturePart[] = [
@@ -56,10 +57,13 @@ export function profileFaceOrder(
   id: CharacterId,
   dir: ArticulatedFacing,
 ): CreaturePart[] {
-  if (id === "cindrake")
-    return dir === "up"
-      ? ["flame", "earFar", "ears", "head", "eyes"]
+  if (id === "cindrake") {
+    if (dir === "up") return ["flame", "earFar", "ears", "head", "eyes"];
+    // The 2.0 crest stands nearer than the far horn.
+    return redesignOf(id)
+      ? ["earFar", "flame", "head", "ears", "eyes"]
       : ["flame", "earFar", "head", "ears", "eyes"];
+  }
   if (id === "tidefin" && dir !== "up")
     return ["earFar", "head", "flame", "ears", "eyes"];
   // Small round ears on the side of the head: the near one shows over it.

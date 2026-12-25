@@ -2,10 +2,7 @@
 import Phaser from "phaser";
 import { CHARACTERS, FIGHTER_IDS, type CharacterId } from "@arena/shared";
 import { CHAMPION_SKINS } from "../../../packages/shared/src/shop";
-import {
-  FighterRig,
-  UPRIGHT_PROP_ARM,
-} from "../../../apps/client/src/animation/rig";
+import { FighterRig } from "../../../apps/client/src/animation/rig";
 import { rigAssets, rigKey } from "../../../apps/client/src/animation/assets";
 import { limbOverlaps } from "./rig-seams";
 import type { SkinLook } from "../../../apps/client/src/creature-design";
@@ -162,8 +159,9 @@ export function reviewChampions(canvas = false, group?: number) {
         return {
           id: r.id,
           dir: (r.rig as any).dir,
-          /** Where an upright prop's arm is held in greetings and victories. */
-          propArm: UPRIGHT_PROP_ARM[r.id] ?? null,
+          /** Where an upright prop's arm is held in greetings and victories:
+           *  as the rig has it (one with its weapon on its back holds none). */
+          propArm: (r.rig as any).propArm ?? null,
           anchorY: r.y,
           rootY: r.rig.root.y,
           finite: images.every(([, v]) =>

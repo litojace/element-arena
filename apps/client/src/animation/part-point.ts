@@ -12,6 +12,8 @@ export interface PartViews {
   back?: readonly [x: number, y: number];
   /** From the front, where it is on the drawing of an arm that is raised. */
   raised?: readonly [x: number, y: number];
+  /** The same in profile, facing left, on the near arm's raised drawing. */
+  sideRaised?: readonly [x: number, y: number];
   /**
    * By costume, where it is in one that changes what is there: a piece it
    * takes from the paw leaves the paw.
@@ -54,7 +56,8 @@ export function seenPoint(
     views: PartViews | undefined = worn ?? ownViews,
     [x, y] = worn?.front ?? front;
   if (dir === "down") return [...((raised && views?.raised) || [x, y])];
-  const own = dir === "up" ? views?.back : views?.side;
+  const side = (raised && views?.sideRaised) || views?.side,
+    own = dir === "up" ? views?.back : side;
   if (own) return [dir === "right" ? 200 - own[0] : own[0], own[1]];
   // The body is turned round to face right or away: its left is our right.
   const turned = TURNS_ROUND.has(part) && dir !== "left";
