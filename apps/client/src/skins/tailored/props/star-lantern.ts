@@ -27,6 +27,8 @@ export interface LanternPlace {
   facing?: number;
   /** How far it leans (degrees). */
   lean?: number;
+  /** Painted for a fight (TailorView): the star, its hoop and its light. */
+  small?: boolean;
 }
 const RED = "#ef3329",
   GOLD = "#ffc928",
@@ -82,11 +84,52 @@ const tassel = (x: number, y: number, long: number, color: string) =>
   ) +
   dot(x, y + long * 0.3, 2.7, 1.9, GOLD);
 
-export function starLantern(
-  k: Kit,
-  name: string,
-  { x, y, r, facing = 1, lean = 0 }: LanternPlace,
-) {
+/** The light round it. */
+const air = (k: Kit, name: string, r: number) =>
+  airLight(
+    0,
+    0,
+    +(r * 1.28).toFixed(1),
+    k.radial(
+      `${name}air`,
+      [0, 0, r * 1.28],
+      [
+        [0.3, "#ffd36a", 0.55],
+        [0.7, "#ffb84a", 0.2],
+        [1, "#ffb84a", 0],
+      ],
+    ),
+  );
+type Lantern = Required<Pick<LanternPlace, "r" | "facing">>;
+
+/** A fat red star with a burning middle in one gold hoop: read at 20 pixels. */
+function boldLantern(k: Kit, name: string, { r, facing }: Lantern) {
+  const star = (reach: number, waist: number) =>
+    `M${TIPS.map((i) => `${at(ring(i * 2, reach, facing))}L${at(ring(i * 2 + 1, waist, facing))}`).join("L")}Z`;
+  const hoop = (color: string, width: number) =>
+    `<ellipse rx="${+(r * facing).toFixed(1)}" ry="${+r.toFixed(1)}" fill="none" stroke="${color}" stroke-width="${width}"/>`;
+  const [left, right] = [ring(6, r, facing), ring(4, r, facing)];
+  const strands = [left, right]
+    .map(([x, y]) => `M${x} ${(y * 1.1).toFixed(1)}v${(r * 0.4).toFixed(1)}`)
+    .join("");
+  return (
+    air(k, name, r) +
+    line(strands, BAMBOO_DARK, 7) +
+    line(strands, RED, 4) +
+    hoop(BAMBOO_DARK, 7.4) +
+    hoop(GOLD, 4) +
+    path(star(r * 0.96, r * 0.5), RED, ' stroke-width="2.4"') +
+    lit(flat(star(r * 0.56, r * 0.32), "#ffe27a"), "#ffd36a") +
+    dot(0, 0, r * 0.17 * facing, r * 0.2, "#ffffff")
+  );
+}
+
+export function starLantern(k: Kit, name: string, place: LanternPlace) {
+  const { x, y, r, facing = 1, lean = 0, small } = place;
+  const art = (small ? boldLantern : wholeLantern)(k, name, { r, facing });
+  return `<g transform="translate(${x} ${y})${lean ? ` rotate(${lean})` : ""}">${art}</g>`;
+}
+function wholeLantern(k: Kit, name: string, { r, facing }: Lantern) {
   const tip = (i: number) => ring(i * 2, r, facing),
     waist = (i: number) => ring(i * 2 + 1, r * WAIST, facing);
   const outline = `M${TIPS.map((i) => `${at(tip(i))}L${at(waist(i))}`).join("L")}Z`;
@@ -118,21 +161,8 @@ export function starLantern(
   );
   const flame = r * 0.17;
   const [lowLeft, lowRight] = [tip(3), tip(2)];
-  const art =
-    airLight(
-      0,
-      0,
-      +(r * 1.5).toFixed(1),
-      k.radial(
-        `${name}air`,
-        [0, 0, r * 1.5],
-        [
-          [0.3, "#ffd36a", 0.55],
-          [0.7, "#ffb84a", 0.2],
-          [1, "#ffb84a", 0],
-        ],
-      ),
-    ) +
+  return (
+    air(k, name, r) +
     tassel(lowLeft[0], lowLeft[1] * 1.12, r * 0.5, RED) +
     tassel(lowRight[0], lowRight[1] * 1.12, r * 0.5, RED) +
     fringe(r * 1.01, facing) +
@@ -183,8 +213,8 @@ export function starLantern(
       1.7,
       0.85,
     ) +
-    TIPS.map((i) => dot(...tip(i), 1.9, 1.9, GOLD)).join("");
-  return `<g transform="translate(${x} ${y})${lean ? ` rotate(${lean})` : ""}">${art}</g>`;
+    TIPS.map((i) => dot(...tip(i), 1.9, 1.9, GOLD)).join("")
+  );
 }
 
 /** The bamboo rod it is carried on, jointed, from one end to the other. */

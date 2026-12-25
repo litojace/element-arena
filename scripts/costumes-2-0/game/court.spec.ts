@@ -21,10 +21,18 @@ const worn = (cast: Fight["cast"]) => ({
   ids: cast.map((id) => `${id}-hon-viet`),
 });
 
+/** What a player can set: how much is drawn, and how much moves. */
+const SETTINGS = {
+  high: { graphics: "high", still: false },
+  medium: { graphics: "medium", still: false },
+  low: { graphics: "low", still: false },
+  "reduced-motion": { graphics: "high", still: true },
+} as const;
+
 for (const court of ["frostbite-lake", "lantern-yard"])
   for (const version of VERSIONS)
-    for (const graphics of ["high", "low"] as const)
-      test(`court ${court} ${version} ${graphics}`, async ({ browser }) => {
+    for (const [setting, { graphics, still }] of Object.entries(SETTINGS))
+      test(`court ${court} ${version} ${setting}`, async ({ browser }) => {
         await withFight(
           browser,
           {
@@ -53,7 +61,7 @@ for (const court of ["frostbite-lake", "lantern-yard"])
                   await page.screenshot({
                     path: join(
                       OUT,
-                      `${court}-${version}-${graphics}-${view}.png`,
+                      `${court}-${version}-${setting}-${view}.png`,
                     ),
                   });
             }
@@ -63,6 +71,7 @@ for (const court of ["frostbite-lake", "lantern-yard"])
             crops: await cropsOf(browser, version),
             prepare: async (page) => {
               await ask(page, version);
+              if (still) await page.emulateMedia({ reducedMotion: "reduce" });
               await page.clock.install();
             },
           },

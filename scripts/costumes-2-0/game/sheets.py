@@ -13,6 +13,12 @@ VIEWS = ["front", "side", "back"]
 CHAMPIONS = ["voltkit", "tidefin", "glacelle"]
 # Where the three stand in each court's screenshot, right of the player.
 COURTS = {"lantern-yard": (873, 375, 1233, 515), "frostbite-lake": (873, 300, 1233, 440)}
+SETTINGS = {
+    "high": "High",
+    "medium": "Medium",
+    "low": "Low",
+    "reduced-motion": "Reduce motion",
+}
 LOBBY_STAGE = (600, 160, 1060, 640)
 PAPER, INK = "#efe6d1", "#16130f"
 LABEL = 34
@@ -34,14 +40,14 @@ def grid(rows, cell, columns):
     return sheet
 
 
-def court_sheet(source, court, graphics, zoom):
+def court_sheet(source, court, setting, zoom):
     box = COURTS[court]
     size = ((box[2] - box[0]) * zoom, (box[3] - box[1]) * zoom)
     rows = [
         [
             (
-                f"{name}, {view} ({graphics} graphics)",
-                Image.open(source / f"{court}-{version}-{graphics}-{view}.png")
+                f"{name}, {view} ({SETTINGS[setting]})",
+                Image.open(source / f"{court}-{version}-{setting}-{view}.png")
                 .convert("RGB")
                 .crop(box)
                 .resize(size, Image.NEAREST),
@@ -73,8 +79,8 @@ def lobby_sheet(source):
 def main(source, out):
     out.mkdir(parents=True, exist_ok=True)
     for court in COURTS:
-        for graphics in ("high", "low"):
-            court_sheet(source, court, graphics, 2).save(out / f"court-{court}-{graphics}.png")
+        for setting in SETTINGS:
+            court_sheet(source, court, setting, 2).save(out / f"court-{court}-{setting}.png")
     lobby_sheet(source).save(out / "lobby.png")
 
 

@@ -8,6 +8,7 @@ import {
 import { drawEpicSignature } from "./epic-signature-fx";
 import type { CreaturePart } from "../creature-design";
 import type { Facing } from "../animation/controller";
+import type { RaisedArms } from "../champion-redesign/rig-limbs";
 import type Phaser from "phaser";
 import { hexToNumber, type SkinArt, type Trail } from "./skin-art";
 import { VOID_KNIGHTS } from "./mythic-art";
@@ -93,6 +94,8 @@ export interface FxContext {
     y: number,
   ) => { x: number; y: number };
   facing?: Facing;
+  /** The arms that show their raised drawing now (rig-limbs.ts). */
+  raised?: RaisedArms;
   g: Phaser.GameObjects.Graphics;
   /** Drawn behind the fighter. */
   under: Phaser.GameObjects.Graphics;

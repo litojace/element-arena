@@ -53,13 +53,13 @@ const LAMP: Record<TailorView["dir"], { x: number; y: number; r: number }> = {
   up: { x: 161, y: 136, r: 17 },
 };
 const armsOf = (
-  { dir, arms }: TailorView,
+  { dir, arms, small }: TailorView,
   cut: SleeveCut,
   lamp: { x: number; y: number; r: number },
 ): TailoredLayers => {
   const held = (arm: TailoredLayer): TailoredLayer => ({
     ...arm,
-    under: (k) => lotusLamp(k, "lamp", lamp),
+    under: (k) => lotusLamp(k, "lamp", { ...lamp, small }),
   });
   if (dir === "left")
     return {
@@ -175,8 +175,7 @@ const costume = ({
   dress(view) {
     const { dir } = view,
       side = dir === "left",
-      [left, right] = legsAt(dir),
-      behind = cut.behind[side ? "side" : "front"];
+      [left, right] = legsAt(dir);
     return {
       ...armsOf(view, sewnSleeve, {
         ...LAMP[dir],
@@ -186,7 +185,7 @@ const costume = ({
       }),
       legL: { over: trouser(left) },
       legR: { over: trouser(right) },
-      ...(dir !== "up" && behind && { wings: { over: panelBehind(behind) } }),
+      ...(dir === "down" && { wings: { over: panelBehind(cut.behind) } }),
       body: {
         over: (k) => underDress(side)(k) + dress(dir, { cut, flowerAt })(k),
       },

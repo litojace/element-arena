@@ -472,7 +472,7 @@ function makeRigAssets(
   const drawings = new Map(
     directions.map((dir) => [
       dir,
-      creatureSvgRenderer(id, dir, "normal", look),
+      creatureSvgRenderer(id, dir, "normal", look, false, "rest", true),
     ]),
   );
   return [
@@ -538,6 +538,7 @@ function raisedArmAssets(
       look,
       false,
       "raised",
+      true,
     );
     const free = arms.flatMap((arm) => {
       const drawn = asset(id, dir, arm, "normal", look, render);

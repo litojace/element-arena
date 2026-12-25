@@ -23,6 +23,8 @@ export const BLUE = fabric("silk", "#2f7fb8", {
     light: "#9fdcf5",
     deep: "#163a78",
   }),
+  /** The same silk with the light off it. */
+  FAR = { ...BLUE, light: BLUE.base },
   PEARL = fabric("silk", "#f6ecd8", { light: "#ffffff", deep: "#a98fae" });
 export const GOLD = "#f2c14e",
   GOLD_LIT = "#fff0b0",
@@ -46,8 +48,8 @@ export interface DressCut {
   /** In profile the slit parts the two panels: the front one, then the back one. */
   side: readonly [PanelCut, PanelCut];
   back: PanelCut;
-  /** The other panel, seen past the near one. */
-  behind: Record<"front" | "side", string>;
+  /** The back panel, where it is seen past the front one. */
+  behind: PanelCut;
 }
 const bodice = (rows: Rows) => drape(rows);
 
@@ -267,9 +269,23 @@ export const SLIM: DressCut = {
     reach: [-0.84, 0.84],
   },
   behind: {
-    front:
+    shape:
       "M76 144Q72 158 64.6 167.6Q82 172 100 172Q120 172 133.6 168.6Q127.6 158 124 144Z",
-    side: "",
+    on: bodice([
+      [144, 76, 124, 4],
+      [158, 71, 128, 4],
+      [168, 64.6, 133.6, 4],
+    ]),
+    foot: [
+      [64, 167.4],
+      [82, 170.6],
+      [100, 171.4],
+      [118, 170.8],
+      [134, 168],
+    ],
+    slits: [],
+    folds: [],
+    reach: [-0.9, 0.9],
   },
 };
 
@@ -501,9 +517,41 @@ export const FLOWING: DressCut = {
     reach: [-0.84, 0.84],
   },
   behind: {
-    front:
+    shape:
       "M100 142Q118 146 126 144Q131 156 140 160.6Q146 164 153 163Q146 172.6 134 170.8Q122 175 108 172Z",
-    side: "",
+    on: bodice([
+      [144, 98, 126, 2],
+      [156, 100, 135, 3],
+      [163, 100, 153, 5],
+      [170, 100, 147, 4],
+    ]),
+    foot: [
+      [154, 162.6],
+      [145, 169.4],
+      [134, 169.6],
+      [122, 172.4],
+      [107, 171],
+    ],
+    slits: [
+      [
+        [126, 142],
+        [131, 154],
+        [140, 160.4],
+        [154, 163],
+      ],
+    ],
+    folds: [
+      [
+        [
+          [124, 146],
+          [129, 159],
+          [138, 171],
+        ],
+        6,
+        0.6,
+      ],
+    ],
+    reach: [-0.5, 0.86],
   },
 };
 
@@ -706,22 +754,18 @@ export const dress =
       ) + standCollar(k, false, BLUE)
     );
   };
-/** The back panel, seen past the front one. */
+/** The back panel, seen past the front one: as richly sewn, and in its shade. */
 export const panelBehind =
-  (d: string): Piece =>
+  (cut: PanelCut): Piece =>
   (k) =>
-    d
-      ? k.form(
-          d,
-          clothFill(
-            k,
-            "lining",
-            { ...BLUE, light: BLUE.base },
-            [64, 150, 134, 166],
-          ),
-          flat(d, BLUE.deep, 0.25),
-        )
-      : "";
+    panel(
+      k,
+      "far",
+      cut,
+      FAR,
+      [64, 150, 134, 166],
+      scales(cut, 163.4, 4) + flat(cut.shape, BLUE.deep, 0.2),
+    );
 /**
  * What the slits and the fitted waist leave of the body, on the body's own
  * shape: the dress's sides, turned away, and the trousers' seat below them.

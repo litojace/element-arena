@@ -6,7 +6,14 @@ import { sleeves } from "./sleeves";
 import { mask } from "./headgear";
 import { OPEN, openPanel } from "./open-shirt";
 import { sash } from "./sash";
-import { slung, slungCandle, lanternArm, tuckedLantern } from "./lantern";
+import {
+  heldCandle,
+  lanternArm,
+  rodTie,
+  slung,
+  slungCandle,
+  tuckedLantern,
+} from "./lantern";
 import { fanAt } from "./palm-fan";
 
 /**
@@ -26,10 +33,13 @@ export const VOLTKIT_A: TailoredCostume = {
       ...trousers(dir === "left"),
       body:
         dir === "up"
-          ? { over: (k) => shirtBack(k) + slung(dir)(k) }
-          : { under: slung(dir), over: (k) => shirtFront(k, dir === "left") },
-      scarf: { over: (k) => scarf(k, dir) },
-      flame: { over: mask(dir) },
+          ? { over: (k) => shirtBack(k) + slung(view)(k) + rodTie(dir) }
+          : { under: slung(view), over: (k) => shirtFront(k, dir === "left") },
+      scarf: {
+        under: () => (dir === "up" ? "" : rodTie(dir)),
+        over: (k) => scarf(k, dir),
+      },
+      head: { over: mask(view) },
     };
   },
 };
@@ -45,6 +55,7 @@ const together = (a: TailoredLayers, b: TailoredLayers): TailoredLayers => {
 };
 /** Bolder: ông Địa himself, shirt open, sash flying, the lantern held high. */
 export const VOLTKIT_B: TailoredCostume = {
+  candle: heldCandle,
   dress(view) {
     const { dir } = view,
       side = dir === "left";
@@ -54,18 +65,19 @@ export const VOLTKIT_B: TailoredCostume = {
       body:
         dir === "up"
           ? {
+              under: tuckedLantern(view),
               over: (k) =>
                 shirtBack(k, false) + fanAt(107, 146, 14)(k) + sash(k, dir),
             }
           : {
               under: (k) =>
-                (side ? fanAt(128, 140, 46)(k) + tuckedLantern(k) : "") +
+                (side ? fanAt(128, 140, 46)(k) + tuckedLantern(view)(k) : "") +
                 behindFlap(k, side),
               over: (k) =>
                 sash(k, dir) +
                 (side ? OPEN.side : OPEN.front).map(openPanel(k)).join(""),
             },
-      flame: { over: mask(dir) },
+      head: { over: mask(view) },
     };
   },
 };

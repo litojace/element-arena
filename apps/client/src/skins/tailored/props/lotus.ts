@@ -26,7 +26,12 @@ interface PetalCut {
   wide: number;
 }
 /** One waxed petal: pale and lit at its root, deep pink at its pointed tip. */
-const petal = (k: Kit, name: string, { at, lean, long, wide }: PetalCut) => {
+const petal = (
+  k: Kit,
+  name: string,
+  { at, lean, long, wide }: PetalCut,
+  veined: boolean,
+) => {
   const d = `M0 0C${-wide} ${-long * 0.16} ${-wide * 1.1} ${-long * 0.62} 0 ${-long}C${wide * 1.1} ${-long * 0.62} ${wide} ${-long * 0.16} 0 0Z`;
   return `<g transform="translate(${at[0]} ${at[1]}) rotate(${lean})">${k.form(
     d,
@@ -45,34 +50,57 @@ const petal = (k: Kit, name: string, { at, lean, long, wide }: PetalCut) => {
       PETAL.edge,
       0.16,
     ) +
-      line(
-        `M0 ${-long * 0.12}V${-long * 0.84}M${-wide * 0.2} ${-long * 0.16}Q${-wide * 0.62} ${-long * 0.5} ${-wide * 0.18} ${-long * 0.8}M${wide * 0.2} ${-long * 0.16}Q${wide * 0.62} ${-long * 0.5} ${wide * 0.18} ${-long * 0.8}`,
-        PETAL.edge,
-        0.8,
-        0.34,
-      ),
+      (veined
+        ? line(
+            `M0 ${-long * 0.12}V${-long * 0.84}M${-wide * 0.2} ${-long * 0.16}Q${-wide * 0.62} ${-long * 0.5} ${-wide * 0.18} ${-long * 0.8}M${wide * 0.2} ${-long * 0.16}Q${wide * 0.62} ${-long * 0.5} ${wide * 0.18} ${-long * 0.8}`,
+            PETAL.edge,
+            0.8,
+            0.34,
+          )
+        : ""),
   )}</g>`;
 };
 
-/** The lamp, its leaf's middle at (x, y), `r` from there to the leaf's edge. */
+const leafVeins = (r: number) =>
+  line(
+    `M0 0L${-r} ${r * 0.1}M0 0L${-r * 0.7} ${r * 0.44}M0 0L${-r * 0.2} ${r * 0.5}M0 0L${r * 0.3} ${r * 0.5}M0 0L${r * 0.8} ${r * 0.36}M0 0L${r} 0`,
+    LEAF[2],
+    1,
+    0.6,
+  );
+
+/** How far the petals lean, back row then front (the middle one on top). */
+const WHOLE = {
+  back: [-58, -30, 0, 30, 58],
+  front: [-82, -44, 44, 82, 0],
+  wide: 1,
+};
+/** Fewer and wider in a fight, so that color shows between their dark edges. */
+const BOLD = { back: [-48, 48, 0], front: [-76, 76, 0], wide: 1.32 };
+
+/**
+ * The lamp, its leaf's middle at (x, y), `r` from there to the leaf's edge;
+ * `small`, painted for a fight (TailorView).
+ */
 export function lotusLamp(
   k: Kit,
   name: string,
-  { x, y, r }: { x: number; y: number; r: number },
+  { x, y, r, small }: { x: number; y: number; r: number; small?: boolean },
 ) {
-  const back: PetalCut[] = [-58, -30, 0, 30, 58].map((lean) => ({
+  const row = small ? BOLD : WHOLE;
+  const back: PetalCut[] = row.back.map((lean) => ({
     at: [lean * r * 0.0052, -r * 0.16],
     lean,
     long: r * (1.12 - Math.abs(lean) * 0.0022),
-    wide: r * 0.3,
+    wide: r * 0.3 * row.wide,
   }));
-  const front: PetalCut[] = [-82, -44, 44, 82, 0].map((lean) => ({
+  const front: PetalCut[] = row.front.map((lean) => ({
     at: [lean * r * 0.0036, r * 0.16],
     lean: lean * 0.98,
     long: r * (0.62 + Math.abs(lean) * 0.0036),
-    wide: r * 0.31,
+    wide: r * 0.31 * row.wide,
   }));
-  const flame = r * 0.4;
+  const flame = r * (small ? 0.54 : 0.4);
   const wick = -r * 0.62;
   return `<g transform="translate(${x} ${y})">${
     airLight(
@@ -102,12 +130,7 @@ export function lotusLamp(
           [1, LEAF[2]],
         ],
       ),
-      line(
-        `M0 0L${-r} ${r * 0.1}M0 0L${-r * 0.7} ${r * 0.44}M0 0L${-r * 0.2} ${r * 0.5}M0 0L${r * 0.3} ${r * 0.5}M0 0L${r * 0.8} ${r * 0.36}M0 0L${r} 0`,
-        LEAF[2],
-        1,
-        0.6,
-      ) +
+      (small ? "" : leafVeins(r)) +
         line(
           `M${-r * 0.94} ${r * 0.06}Q${-r * 0.8} ${r * 0.36} 0 ${r * 0.38}Q${r * 0.8} ${r * 0.36} ${r * 0.94} ${r * 0.06}`,
           LEAF[0],
@@ -116,7 +139,7 @@ export function lotusLamp(
         ),
     ) +
     "</g>" +
-    back.map((cut, i) => petal(k, `${name}b${i}`, cut)).join("") +
+    back.map((cut, i) => petal(k, `${name}b${i}`, cut, !small)).join("") +
     lit(
       dot(
         0,
@@ -146,7 +169,7 @@ export function lotusLamp(
         dot(0, wick - flame * 0.2, flame * 0.16, flame * 0.3, "#fffbe0"),
       "#ffd36a",
     ) +
-    front.map((cut, i) => petal(k, `${name}f${i}`, cut)).join("")
+    front.map((cut, i) => petal(k, `${name}f${i}`, cut, !small)).join("")
   }</g>`;
 }
 

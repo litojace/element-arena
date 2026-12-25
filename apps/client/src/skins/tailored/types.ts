@@ -1,5 +1,6 @@
 import type { CreaturePart } from "../../creature-design";
 import type { ArmPose, RedesignView } from "../../champion-redesign/registry";
+import type { RaisedArms } from "../../champion-redesign/rig-limbs";
 import type { Kit } from "../../champion-redesign/plush/soft";
 
 /**
@@ -16,6 +17,12 @@ export interface TailorView {
   turned: boolean;
   arms: ArmPose;
   stage: number;
+  /**
+   * Painted for a fight, where the whole champion is some 40 to 80 pixels
+   * tall: a small prop keeps its shape and its colors, and leaves out what
+   * would only turn to noise there.
+   */
+  small: boolean;
 }
 /** Draws one piece; its gradients and clips go in the kit it is handed. */
 export type Piece = (k: Kit) => string;
@@ -30,13 +37,18 @@ export interface TailoredLayer {
   keep?: string;
 }
 export type TailoredLayers = Partial<Record<CreaturePart, TailoredLayer>>;
+export interface Candle {
+  part: CreaturePart;
+  x: number;
+  y: number;
+}
 export interface TailoredCostume {
   /**
-   * Where its lamp's candle burns, on the body and in the picture's own units
-   * (as the rig's mounts take them), for the living flame the rig draws over
-   * it (legend-props.ts). None: only the drawn one burns.
+   * Where its lamp's candle burns, in the picture's own units (as the rig's
+   * mounts take them), for the living flame the rig draws over it
+   * (legend-props.ts). `raised`: the arms that show their raised drawing now.
    */
-  candle?: (dir: "down" | "left") => { x: number; y: number };
+  candle?: (dir: "down" | "left", raised?: RaisedArms) => Candle;
   /** Takes off what the champion itself holds (SkinArt.heldOff). */
   heldOff?: boolean;
   dress: (view: TailorView) => TailoredLayers;

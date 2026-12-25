@@ -8,6 +8,7 @@ interface Wearing {
   dir: Facing;
   arms: ArmPose;
   stage: number;
+  small: boolean;
   /** Prefix for every id the costume defines. */
   prefix: string;
   /** How each part is scaled into the finished picture (creature-design.ts). */
@@ -23,7 +24,7 @@ interface Wearing {
 export function wearTailored(
   layers: Record<CreaturePart, string>,
   costume: TailoredCostume,
-  { dir, arms, stage, prefix, proportions }: Wearing,
+  { dir, arms, stage, small, prefix, proportions }: Wearing,
 ) {
   const turned = dir === "right";
   const dressed = costume.dress({
@@ -31,6 +32,7 @@ export function wearTailored(
     turned,
     arms,
     stage,
+    small,
   });
   for (const [name, { under, over, keep }] of Object.entries(dressed)) {
     const part = name as CreaturePart,

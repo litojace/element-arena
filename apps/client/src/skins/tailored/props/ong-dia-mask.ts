@@ -33,8 +33,52 @@ const ears = (right: string) =>
   ) +
   path("M20 -4Q27.6 -7 27 1Q26.6 9.4 20.4 9Z", right, ' stroke-width="1.5"');
 
+/** Hair, cheeks, brows, laughing eyes, nose and mouth, in lacquer. */
+const wholeFace =
+  // Black hair painted on the crown, a peach's shape.
+  flat(
+    "M0 -7.6Q-8.4 -11 -7.6 -17.2Q0 -17.8 7.6 -17.2Q8.4 -11 0 -7.6Z",
+    "#33211f",
+  ) +
+  line("M-4.6 -15Q-1 -15.8 2.6 -15.2", "#8c7470", 1.4, 0.8) +
+  dot(-12.6, 6, 5, 3.9, "#ff4f4f", 0.66) +
+  dot(12.6, 6, 5, 3.9, "#ff4f4f", 0.66) +
+  line(
+    "M-15.4 -6Q-10.6 -11.4 -5.4 -6.8M15.4 -6Q10.6 -11.4 5.4 -6.8",
+    INK,
+    2.8,
+  ) +
+  // The holes the dancer looks through.
+  flat("M-14.6 0.4Q-10 -5 -5.2 0.4Q-10 -1.6 -14.6 0.4Z", "#2a0f0c") +
+  flat("M14.6 0.4Q10 -5 5.2 0.4Q10 -1.6 14.6 0.4Z", "#2a0f0c") +
+  line("M-14.6 0.4Q-10 -5 -5.2 0.4M14.6 0.4Q10 -5 5.2 0.4", "#2a0f0c", 1.5) +
+  line("M-3 3.2Q0 5.8 3 3.2", "#b8452f", 1.7) +
+  path(
+    "M-9.8 6.4Q0 10 9.8 6.4Q7 14.8 0 14.8Q-7 14.8 -9.8 6.4Z",
+    "#c91f1c",
+    ' stroke-width="1.3"',
+  ) +
+  flat("M-7.4 8Q0 10.4 7.4 8L6.2 10.6Q0 12.4 -6.2 10.6Z", "#fffaf0") +
+  // Lacquer.
+  `<g transform="rotate(-24 -9 -11)">${dot(-10, -12, 4.6, 1.7, "#ffffff", 0.85)}</g>`;
+/** The same laugh in a few bold strokes, for a fight. */
+const boldFace =
+  flat(
+    "M0 -6.6Q-9.4 -10 -8.6 -17.4Q0 -18.2 8.6 -17.4Q9.4 -10 0 -6.6Z",
+    "#33211f",
+  ) +
+  dot(-13, 6.4, 5.6, 4.6, "#ff4f4f", 0.8) +
+  dot(13, 6.4, 5.6, 4.6, "#ff4f4f", 0.8) +
+  line("M-15 1Q-10 -6.4 -4.8 1M15 1Q10 -6.4 4.8 1", "#2a0f0c", 3.6) +
+  path(
+    "M-10.4 5.4Q0 9 10.4 5.4Q7.6 16 0 16Q-7.6 16 -10.4 5.4Z",
+    "#c91f1c",
+    ' stroke-width="1.6"',
+  ) +
+  flat("M-7.6 7.6Q0 10 7.6 7.6L6 11Q0 12.8 -6 11Z", "#fffaf0");
+
 /** Seen from the front, about 44 wide, its middle at (0, 0). */
-const face = (k: Kit, narrow: number) =>
+const face = (k: Kit, narrow: number, small: boolean) =>
   `<g transform="scale(${narrow} 1)">${
     ears(SKIN[2]) +
     k.form(
@@ -54,40 +98,15 @@ const face = (k: Kit, narrow: number) =>
           ),
         ),
     ) +
-    // Black hair painted on the crown, a peach's shape.
-    flat(
-      "M0 -7.6Q-8.4 -11 -7.6 -17.2Q0 -17.8 7.6 -17.2Q8.4 -11 0 -7.6Z",
-      "#33211f",
-    ) +
-    line("M-4.6 -15Q-1 -15.8 2.6 -15.2", "#8c7470", 1.4, 0.8) +
-    dot(-12.6, 6, 5, 3.9, "#ff4f4f", 0.66) +
-    dot(12.6, 6, 5, 3.9, "#ff4f4f", 0.66) +
-    line(
-      "M-15.4 -6Q-10.6 -11.4 -5.4 -6.8M15.4 -6Q10.6 -11.4 5.4 -6.8",
-      INK,
-      2.8,
-    ) +
-    // The holes the dancer looks through.
-    flat("M-14.6 0.4Q-10 -5 -5.2 0.4Q-10 -1.6 -14.6 0.4Z", "#2a0f0c") +
-    flat("M14.6 0.4Q10 -5 5.2 0.4Q10 -1.6 14.6 0.4Z", "#2a0f0c") +
-    line("M-14.6 0.4Q-10 -5 -5.2 0.4M14.6 0.4Q10 -5 5.2 0.4", "#2a0f0c", 1.5) +
-    line("M-3 3.2Q0 5.8 3 3.2", "#b8452f", 1.7) +
-    path(
-      "M-9.8 6.4Q0 10 9.8 6.4Q7 14.8 0 14.8Q-7 14.8 -9.8 6.4Z",
-      "#c91f1c",
-      ' stroke-width="1.3"',
-    ) +
-    flat("M-7.4 8Q0 10.4 7.4 8L6.2 10.6Q0 12.4 -6.2 10.6Z", "#fffaf0") +
-    // Lacquer.
-    `<g transform="rotate(-24 -9 -11)">${dot(-10, -12, 4.6, 1.7, "#ffffff", 0.85)}</g>`
+    (small ? boldFace : wholeFace)
   }</g>`;
 
 export const maskAt = (
   k: Kit,
   [x, y]: Pt,
-  { turn = 0, narrow = 1, size = 1 } = {},
+  { turn = 0, narrow = 1, size = 1, small = false } = {},
 ) =>
-  `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${size})">${face(k, narrow)}</g>`;
+  `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${size})">${face(k, narrow, small)}</g>`;
 
 /** Its hollow back, pushed up past the crown: seen from behind. */
 export const maskBehind = (k: Kit, [x, y]: Pt, turn = 0, size = 1) =>

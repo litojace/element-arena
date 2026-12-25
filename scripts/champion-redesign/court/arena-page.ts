@@ -13,6 +13,7 @@ import type {
   RedesignCast,
   RedesignCrops,
 } from "../../../tests/visual/harness/redesign";
+import { LEARNED_GENERATION } from "../../../apps/client/src/battle-quality";
 import type { Fight } from "./fights";
 
 const PHONE = {
@@ -37,7 +38,7 @@ export async function withFight(
     prepare,
   }: {
     crops?: RedesignCrops;
-    graphics?: "high" | "low";
+    graphics?: "high" | "medium" | "low";
     prepare?: (page: Page) => Promise<void>;
   } = {},
 ) {
@@ -46,16 +47,21 @@ export async function withFight(
     const page = await context.newPage();
     page.on("pageerror", (e) => console.log(`[page error] ${e.message}`));
     await page.addInitScript(
-      ({ cast, crops, graphics }) => {
+      ({ cast, crops, graphics, learned }) => {
         Object.assign(window, { __redesign: cast, __redesignCrops: crops });
-        localStorage.setItem("ea-graphics", graphics);
+        // Medium is a level only Auto settles on (battle-quality.ts).
+        if (graphics === "medium") {
+          localStorage.setItem("ea-graphics", "auto");
+          localStorage.setItem("ea-battle-quality", graphics);
+          localStorage.setItem("ea-battle-learned", learned);
+        } else localStorage.setItem("ea-graphics", graphics);
         let seed = 0x5eed;
         Math.random = () => {
           seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
           return seed / 4294967296;
         };
       },
-      { cast, crops, graphics },
+      { cast, crops, graphics, learned: LEARNED_GENERATION },
     );
     await exposeBattleGame(page, "__game");
     await prepare?.(page);
