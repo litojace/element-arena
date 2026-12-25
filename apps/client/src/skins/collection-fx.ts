@@ -1,13 +1,15 @@
 import { ownScene } from "./own-scene";
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
 import type Phaser from "phaser";
-import { clamp01, easeOut, pop } from "./fx-timing";
+import { smoothstep } from "../animation/fade-curves";
+import { clamp01, easeOut, mix, pop } from "./fx-timing";
 import type { FxParticle } from "./skin-fx";
 import { sparkle } from "./skin-fx";
 import { RAID_DRAWN_ENTRANCES, type DrawnEntrance } from "./raid-entrance-fx";
 import { drawFounderAura, FOUNDER_AURA_ID } from "./founder-aura-fx";
 import { drawAura } from "./auras";
 import { SIGNATURE_ENTRANCES, SIGNATURE_VICTORIES } from "./signature";
+import { ribbon } from "./signature/shapes";
 
 /**
  * The Shop's all-fighter collection pieces in play: auras under the fighter,
@@ -112,27 +114,45 @@ function drawRainbowArch(g: G, x: number, y0: number, sc: number, t: number) {
   const a0 = Math.PI * (1 + tail),
     a1 = Math.PI * (1 + head);
   const at = (a: number, r: number) => ({ x: x + Math.cos(a) * r, y: y + Math.sin(a) * r });
+  // Rolling up, its loose end narrows to a point; the other is in the cloud.
+  const drawn = (a: number) => mix(1, smoothstep(0, 0.6, a - a0), Math.min(1, tail * 12)),
+    stripe = (r: number, wide: number, tone: number, alpha: number) => {
+      if (tail <= 0) {
+        g.lineStyle(wide, tone, alpha).beginPath();
+        g.arc(x, y, r, a0, a1).strokePath();
+        return;
+      }
+      const turns = Array.from({ length: 41 }, (_, i) => mix(a0, a1, i / 40));
+      g.fillStyle(tone, alpha).fillPoints(
+        ribbon(
+          turns.map((a) => at(a, rMid + (r - rMid) * drawn(a))),
+          (k) => (wide / 2) * drawn(mix(a0, a1, k)),
+        ),
+        true,
+      );
+    };
   if (a1 - a0 > 0.01) {
     // The bands, and a bright rim.
-    RAINBOW.forEach((c, i) => {
-      g.lineStyle(bw + 0.8 * sc, c, 0.92).beginPath();
-      g.arc(x, y, rOut - bw * (i + 0.5), a0, a1).strokePath();
-    });
-    g.lineStyle(1.6 * sc, 0xffffff, 0.6).beginPath();
-    g.arc(x, y, rOut, a0, a1).strokePath();
+    RAINBOW.forEach((c, i) => stripe(rOut - bw * (i + 0.5), bw + 0.8 * sc, c, 0.92));
+    stripe(rOut, 1.6 * sc, 0xffffff, 0.6);
     // The sheen: a band of light sweeping along the arch.
     const k = (t - ARCH.sheen[0]) / (ARCH.sheen[1] - ARCH.sheen[0]);
     if (k > 0 && k < 1) {
       const a = Math.PI * (1.04 + k * 0.92);
-      g.lineStyle(bw * 6, 0xffffff, 0.42 * Math.sin(k * Math.PI)).beginPath();
-      g.arc(x, y, rMid, Math.max(a0, a - 0.13), Math.min(a1, a + 0.13)).strokePath();
+      // Slices one in another, so it has no hard side.
+      for (const half of [0.13, 0.1, 0.07, 0.04]) {
+        g.lineStyle(bw * 6, 0xffffff, 0.13 * Math.sin(k * Math.PI)).beginPath();
+        g.arc(x, y, rMid, Math.max(a0, a - half), Math.min(a1, a + half)).strokePath();
+      }
     }
     // Stars twinkle on the bands while it stands.
     if (t > ARCH.grow)
       for (let i = 0; i < 5; i++) {
         const a = Math.PI * (1.14 + i * 0.18);
-        const blink = Math.max(0, Math.sin(t * 7 + i * 2.1)) ** 3;
-        if (a > a0 && blink > 0.05) {
+        // It goes out as the loose end comes to it, before the band is a point.
+        const lit = tail > 0 ? smoothstep(0.15, 0.5, a - a0) : 1;
+        const blink = lit * Math.max(0, Math.sin(t * 7 + i * 2.1)) ** 3;
+        if (blink > 0.05) {
           const p = at(a, rOut - bw * (1 + (i % 3) * 2));
           sparkle(g, p.x, p.y, 4.5 * sc, 0xffffff, 0.95 * blink);
         }
