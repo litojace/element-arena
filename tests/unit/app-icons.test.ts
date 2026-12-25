@@ -132,6 +132,16 @@ describe("alternate app icons", () => {
     expect(alpha).toBe(255);
   });
 
+  it("Glacelle's fin is the approved peach, with no blue showing through", () => {
+    // On the bare backdrop its 86% fill turned gray-pink (25 Dec): GROUNDED in
+    // scripts/generate-icons.mjs lays ice under it.
+    const folder = `${catalog}AppIcon.appiconset/`;
+    for (const file of ["AppIcon-512@2x.png", "AppIcon-dark.png"]) {
+      const [red] = pngPixel(folder + file, 660, 890);
+      expect(red, file).toBeGreaterThan(238);
+    }
+  });
+
   it("Android's adaptive icon has every layer it names, in every density", () => {
     const res = "apps/client/android/app/src/main/res/";
     const densities = {

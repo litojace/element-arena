@@ -80,6 +80,15 @@ const ANDROID_DENSITIES = [
  * the snowflakes on Glacelle's cheeks read as stains at home-screen size.
  */
 const LEFT_OUT = { glacelle: ["M68 114L", "M132 114L"] };
+/**
+ * What of a fighter's portrait gets solid ground in the icons, by its fills.
+ * Glacelle's fins let 14% of what is behind them through, and on the icon's
+ * strong blue their peach turned gray-pink. So the icon, not the champion,
+ * lays the fins' lightest ice under them, in the fins' own shape.
+ */
+const GROUNDED = {
+  glacelle: { fills: ["finLRoot", "finRRoot"], color: "#c3eeff" },
+};
 /** The launch pictures' long and short sides in px, by density. */
 const ANDROID_SPLASH_SIZES = [
   ["mdpi", 480, 320],
@@ -102,7 +111,22 @@ function portrait(name) {
     box: file.match(/viewBox="([^"]+)"/)[1],
   };
 }
-/** A fighter's drawing as the icons show it, without what LEFT_OUT names. */
+/** `art` with the ground GROUNDED names under each of the fighter's shapes. */
+function grounded(name, art) {
+  const { fills = [], color } = GROUNDED[name] ?? {};
+  for (const fill of fills) {
+    const path = art.match(
+      new RegExp(`<path d="([^"]+)" fill="url\\(#[\\w-]+-${fill}\\)"`),
+    );
+    if (!path) throw new Error(`${name}'s portrait has no shape in ${fill}`);
+    art = art.replace(
+      path[0],
+      `<path d="${path[1]}" fill="${color}"/>${path[0]}`,
+    );
+  }
+  return art;
+}
+/** A fighter's drawing as the icons show it: see LEFT_OUT and GROUNDED. */
 function iconArt(name) {
   let { art } = portrait(name);
   for (const start of LEFT_OUT[name] ?? []) {
@@ -110,7 +134,7 @@ function iconArt(name) {
     if (!path) throw new Error(`${name}'s portrait has no path ${start}...`);
     art = art.replace(path, "");
   }
-  return art;
+  return grounded(name, art);
 }
 /** An icon SVG with every empty <svg data-fighter> drawn in, and the names. */
 function withFighters(text, file) {

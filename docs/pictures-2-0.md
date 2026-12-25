@@ -236,8 +236,9 @@ the website). It ships with 2.0 only: main and `release/ios-1.1` keep today's.
 
 Its root was see-through where it left the body; mended in 2da006ea0 (#1725),
 and the Classic pictures made again from the mended drawing. Glacelle's Shop
-skins wear the same fins: their loops wait with the other skins. The icon's own
-patch behind the fins is gone.
+skins wear the same fins: their loops wait with the other skins. In the icons only,
+`generate-icons.mjs` lays the fins' ice under them (`GROUNDED`): the strong blue
+turned their see-through peach gray.
 
 ## The paintings' package
 
