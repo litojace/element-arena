@@ -11,7 +11,7 @@ import {
   type PieceSlot,
 } from "../skins/still-piece";
 import type { Box } from "../skins/face-guard";
-import { restOffFace, runUp } from "../skins/still-skin";
+import { restOffFace, runUp, type Chance } from "../skins/still-skin";
 import { stepParticle, type FxParticle } from "../skins/skin-fx";
 
 type Ctx = CanvasRenderingContext2D;
@@ -30,13 +30,18 @@ export function heldShed(
   x: number,
   y: number,
   face: Box | undefined,
-  draw: (now: number, dt: number, emit: (p: FxParticle) => void) => void,
+  draw: (
+    now: number,
+    dt: number,
+    emit: (p: FxParticle) => void,
+    chance: Chance,
+  ) => void,
 ): Shed {
   let held = shed.get(key);
   if (!held) {
     const all: Shed = [];
-    runUp((now, dt) => {
-      draw(now, dt, (p) => all.push({ ...p, age: 0 }));
+    runUp((now, dt, chance) => {
+      draw(now, dt, (p) => all.push({ ...p, age: 0 }), chance);
       for (const p of all) stepParticle(p, dt);
     });
     const inAir = all.filter((p) => p.age < p.life);

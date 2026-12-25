@@ -8,6 +8,7 @@ import type { AnimationPose } from "../../apps/client/src/animation/controller";
 import { RigImage } from "./rig-stage";
 
 const LEGENDARY = CHAMPION_SKINS.find((s) => s.rarity === "legendary")!;
+const MYTHICALS = CHAMPION_SKINS.filter((s) => s.rarity === "mythical");
 const championOf = (id: string) =>
   CHAMPION_SKINS.find((s) => s.id === id)!.champion;
 
@@ -142,6 +143,19 @@ describe("Reduce motion in a fight", () => {
       expect(frames[0].fx.length, skin.skin).toBeGreaterThan(0);
       expect(frames.at(-1)!.fx, skin.skin).toEqual(frames[0].fx);
     }
+  });
+
+  // A Stage I Mythical shows only what it sheds (a knight's smoke, a
+  // Goldmend's gold). Its still used to be shed by luck, and a knight's was
+  // empty about once in 1,000 fights, from start to end.
+  it("holds what a Stage I Mythical sheds however the dice fall", () => {
+    const dice = vi.spyOn(Math, "random").mockReturnValue(0.999);
+    for (const { id, champion } of MYTHICALS)
+      expect(
+        fight({ skin: { skin: id, stage: 1 } }, champion).play(16)[0].fx.length,
+        id,
+      ).toBeGreaterThan(0);
+    dice.mockRestore();
   });
 
   it("rests a scan line on the chest, not across the face", () => {

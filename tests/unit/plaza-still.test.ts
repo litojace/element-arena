@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   cheerWearer,
   drawWornBehind,
@@ -50,6 +50,17 @@ describe("Plaza with Reduce motion", () => {
       expect(all[0].calls.length, skin.skin).toBeGreaterThan(0);
       expect(all.at(-1)!.calls, skin.skin).toEqual(all[0].calls);
     }
+  });
+
+  // Shed by luck, it was sometimes empty (rig-still.test.ts).
+  it("holds a Stage I knight's smoke however the dice fall", () => {
+    const dice = vi.spyOn(Math, "random").mockReturnValue(0.999);
+    const b = wearer({
+      skin: { skin: "voltkit-stormcrown", stage: 1 },
+      face: 1,
+    });
+    expect(frame(b, 1000).calls.length).toBeGreaterThan(0);
+    dice.mockRestore();
   });
 
   it.each(["entrance", "victory"] as const)(
