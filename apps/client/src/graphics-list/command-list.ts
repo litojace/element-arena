@@ -98,8 +98,10 @@ export class CommandList implements Iterable<number> {
   }
 }
 
+/** Phaser's array, to be pushed no more to at once than ours takes. */
+type PhasersList = Omit<number[], "push"> & Pick<CommandList, "push">;
 /** A layer's list: Phaser's array, or ours once the layer has been cleared. */
-export type LayerList = number[] | CommandList;
+export type LayerList = PhasersList | CommandList;
 /** The commands in a layer's list, one after another. */
 export const numbersOf = (list: LayerList): ArrayLike<number> =>
   list instanceof CommandList ? list.numbers : list;
