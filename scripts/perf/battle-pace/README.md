@@ -14,6 +14,7 @@ fight on two builds".
 | `session` | What a session leaves behind: Plaza, Lobby, duel, duel, 2v2, Lobby; live WebGL contexts, texture and canvas memory, loops | `read-session.py` |
 | `cpu`     | Each browser thread's share of a core in a live fight, the sound's too (Linux)                                            | `read-cpu.py`     |
 | `worn`    | What each aura, skin (`SKINS=`) and a pet add, both fighters standing still                                               | `read-worn.py`    |
+| `shapes`  | Which drawing code each triangle of the shapes comes from, by function and file (`read-shapes.py out.jsonl 20 2`)         | `read-shapes.py`  |
 
 ```bash
 LEVEL=low MODE=teams COURT=frostbite-lake WORN=all TAG=new PACE_OUT=out.jsonl \
@@ -28,3 +29,7 @@ second and fourth fighter knocked out from the start; the rest is in
 `settings.ts`. `TAG` is `old` or `new` for
 the readers that pair two builds. Times come from a software renderer: compare them only within a
 pair. Counts and areas hold on any machine.
+
+In this fight every ultimate is always ready and each fighter casts every two
+seconds, more than people do: what `shapes` says of a skill or of the "ready"
+rings is a heavy moment, not a match's average.
