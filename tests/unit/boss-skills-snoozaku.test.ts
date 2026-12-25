@@ -442,6 +442,13 @@ describe("The dark of a Thunder Snore", () => {
     // Under every warning drawn on the floor.
     expect(p.depth).toBeLessThan(0.28);
   });
+  it("stays close round the eye: the wash is what covers the court", () => {
+    const { cell } = pictureOf(boss, "gloom-0"),
+      [p] = gloom(false).placed,
+      reach = (cell[2] * p.scaleX!) / 2;
+    expect(reach).toBeGreaterThan(eye.radius * 1.5);
+    expect(reach).toBeLessThan(eye.radius * 1.8);
+  });
   it("is not there on Low: a wide wash costs a weak phone most", () => {
     const { placed, shapes } = gloom(true);
     expect([placed.length, shapes!.length]).toEqual([0, 0]);

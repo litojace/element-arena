@@ -90,8 +90,9 @@ export interface Round {
 const GLOOM_EYE = 100;
 /**
  * The dark round the eye of a storm, thinning as it goes out: one still picture,
- * so the mood costs one draw. None on Low, where a wash this wide was a fifth
- * of the whole frame: there the clouds alone wall the eye in.
+ * so the mood costs one draw. It stays close to the eye: the song's wash lies
+ * over the whole court (raid-somnara-art.ts), and two layers that wide made the
+ * slowest frames an eighth slower. None on Low.
  */
 export function drawGloom(stage: Stage, eye: Round, alpha: number) {
   if (stage.low || alpha <= 0.01) return;

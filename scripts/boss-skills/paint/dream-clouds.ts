@@ -24,9 +24,9 @@ float map(vec3 p){
 vec4 paint(vec3 p,vec3 n,vec3 v,float id){return vec4(mix(cotton(n,p),MID,curl(p,C+vec3(2.,0.,1.),19.)*.85),1.);}`,
 };
 
-/** The clear middle of `gloom`, and how far its dark reaches (px). */
+/** The clear middle of `gloom`, and how far its dark reaches (px): just past the clouds that wall it in. */
 const EYE = 100,
-  GLOOM = 260;
+  GLOOM = 170;
 /**
  * The dark round the eye of a storm, white here: the fight tints it. All there
  * from the eye's edge out, and thinned to nothing before the picture ends.

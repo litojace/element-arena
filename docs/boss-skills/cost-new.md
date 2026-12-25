@@ -168,7 +168,15 @@ point, and a filled one goes through Phaser's polygon cutter, so flat shapes are
 laid as plain triangles (`kit/plain.ts`, `kit/band.ts`). A thin band over a wide
 one costs less than two side by side.
 
-Thunder Snore's dark is one still picture over the court, whose size follows its
+Thunder Snore lays the song's wash over the whole court at every level, as the
+game did before: without it a new player saw no danger past the storm (24 Dec).
+With it, High's dark stays close round the Quiet Zone. As wide as it was, the
+two made High 13% slower than version 1; now it is 6 to 7% (20.5 to 21.9 ms on
+the cloud machine), and 3 to 4% at Low. High Tide's warning wets the whole floor
+for the same reason: nothing measurable at High, 3 to 6% (0.6 to 1.0 ms) at Low
+for its 1.8 s.
+
+Its dark is one still picture, whose size follows its
 Quiet Zone: it counts as flat color in every chapter, however small it is there
 (`DARKS`, `scripts/boss-skills/raid-player.ts`).
 
