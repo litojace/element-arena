@@ -47,6 +47,7 @@ import {
 import { ellipsePoints, pointsPath } from "./graphics-list/paths";
 import { setStillCutter } from "./graphics-list/stills";
 import type { ShapePipeline } from "./graphics-list/vertices";
+import { drawnByWebgl } from "./graphics-list/webgl-layer";
 
 /** The loaded Phaser library (it loads on demand: phaser-runtime.ts). */
 let P: typeof Phaser;
@@ -83,7 +84,11 @@ export function renderGraphics(
   renderer.pipelines.postBatch(src);
 }
 
-let originals: Record<string, unknown> | undefined;
+/** A method of Graphics, by what both Phaser's and ours have in common. */
+type Method = (this: Layer, ...args: unknown[]) => unknown;
+/** Phaser's own methods, and what stands in for them once installed. */
+let originals: Record<string, Method> | undefined;
+let installed: Record<string, Method> | undefined;
 type PointsPath =
   Parameters<typeof pointsPath> extends [unknown, ...infer Rest] ? Rest : never;
 type SliceArc =
@@ -148,7 +153,7 @@ function sliceCall(this: Layer, x: number, y: number, ...arc: SliceArc) {
   listOf(this).push(COMMAND.CLOSE_PATH);
   return this;
 }
-const replacements: Record<string, unknown> = {
+const replacements: Record<string, Function> = {
   renderWebGL: renderGraphics,
   arc: arcCall,
   slice: sliceCall,
@@ -159,7 +164,23 @@ const replacements: Record<string, unknown> = {
 };
 
 /**
- * Use this renderer for every Phaser Graphics (on Phaser 3.90.0 only).
+ * `ours` on the layers our renderer draws, `phasers` on every other: the
+ * prototype is shared by every game on the page, and Phaser's Canvas renderer
+ * (the Lobby's, the Fighters' and the wardrobe's stages) can't read our
+ * commands. Eight named arguments, as many as any of these methods takes, and
+ * no rest parameter: a fight makes thousands of these calls a frame, and none
+ * may allocate.
+ */
+const whereWebglDraws = (ours: Method, phasers: Method): Method =>
+  function (a, b, c, d, e, f, g, h) {
+    return drawnByWebgl(this)
+      ? ours.call(this, a, b, c, d, e, f, g, h)
+      : phasers.call(this, a, b, c, d, e, f, g, h);
+  };
+
+/**
+ * Use this renderer for every Phaser Graphics drawn by WebGL (on Phaser
+ * 3.90.0 only); a game drawn by Phaser's Canvas renderer keeps Phaser's own.
  * `on = false` puts Phaser's own back (for measuring one against the other).
  */
 export function installGraphicsRenderer(lib: typeof Phaser, on = true) {
@@ -169,11 +190,17 @@ export function installGraphicsRenderer(lib: typeof Phaser, on = true) {
   setStillCutter(lib, on ? drawCommands : undefined);
   const proto = P.GameObjects.Graphics.prototype as unknown as Record<
     string,
-    unknown
+    Method
   >;
-  originals ??= Object.fromEntries(
+  const phasers = (originals ??= Object.fromEntries(
     Object.keys(replacements).map((k) => [k, proto[k]]),
+  ));
+  installed ??= Object.fromEntries(
+    Object.entries(replacements).map(([k, ours]) => [
+      k,
+      whereWebglDraws(ours as Method, phasers[k]),
+    ]),
   );
-  Object.assign(proto, on ? replacements : originals);
+  Object.assign(proto, on ? installed : phasers);
   return on;
 }
