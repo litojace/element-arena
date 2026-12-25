@@ -206,19 +206,30 @@ the painting the owner tries first, shows neither of them.
 ## The app icon: A
 
 The owner chose A on 24 December: today's clash of Pyranda and Glacelle with the
-2.0 faces, light and dark. B and C are dropped. `app-icons/A.svg` on
-`claude/pictures-2-0-sheets` is the proposal; nothing is built from it yet.
+2.0 faces, light and dark. B and C are dropped. `app-icons/A-2.svg` on
+`claude/pictures-2-0-sheets` is A redrawn from the final champions (add1887e3),
+waiting for the owner's yes; nothing is built from it yet.
 
 It goes in with the other pictures on the 2.0 collecting branch. It must not
 reach main or `release/ios-1.1` before 2.0: version 1.1 keeps today's icon.
 
 To do then:
 
-- Draw A again from the final champions (607a13b5d).
-- Move the snowflake off Glacelle's cheek: at 180 px it reads as a stain.
-- Show a little more of Pyranda's face, so the left edge doesn't cut the muzzle.
-- Make every size from `A.svg`, light and dark, and the tinted and Android ones.
+- `scripts/generate-icons.mjs` stops dimming the dark icon's bolt and burst
+  (`DARK_BOLT`, `DARK_CLASH`): the owner wants the burst as bright as the light
+  icon's, with the bolt hidden behind it (25 December). In the tinted icon the
+  burst is the brightest thing too.
+- Make every size from `A-2.svg`, light and dark, and the tinted and Android ones.
+- `A-2.svg` lays solid ice behind Glacelle's fin, whose fill fades out at the
+  root. Once the drawing itself is mended, take that out.
 - Check at 3 to 4x that the rounded corners cut nothing, light and dark.
+
+## Glacelle's fin
+
+At add1887e3 the fin is see-through at its root (`faults/glacelle-fin-root.png`
+on the sheets branch; told to the champions' session, 25 December). After the
+mend, make again: its portrait and website card, avatars 011 and 037, and its
+loops.
 
 ## The paintings' package
 
