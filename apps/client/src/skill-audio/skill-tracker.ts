@@ -195,6 +195,10 @@ export class SkillTracker {
         y: event.y,
         nth: 0,
       });
+    // A boss's blow may borrow a champion's skill for the damage rules
+    // (raid-tidewyrm.ts, raid-gloomshade.ts). Its sounds are the boss's own
+    // (raid-audio.ts), never that champion's.
+    const kit = fighters.get(owner)?.raidBoss ? undefined : this.kitOf(ability);
     if (event.kind === "impact") {
       for (const zone of next.zones)
         if (
@@ -204,10 +208,9 @@ export class SkillTracker {
           onCurtain(zone, event)
         )
           cue("eat", zone.owner, zone.ability.id);
-      if (this.kitOf(ability)?.shots?.land) cue("land");
+      if (kit?.shots?.land) cue("land");
       return;
     }
-    const kit = this.kitOf(ability);
     if (!kit) return;
     if (event.kind === "cast") {
       cue("cast");
