@@ -78,9 +78,8 @@
 }
 .rx-reward {
   display: grid;
-  grid-template-columns: auto auto;
+  grid-template-columns: auto 1fr;
   align-items: center;
-  justify-content: start;
   column-gap: 7px;
   text-shadow: var(--bare-word-edge);
 }

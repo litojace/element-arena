@@ -157,7 +157,11 @@ export const VIEWS: View[] = [
     line: "1:44 together · 8,015 damage",
     actors: [YOU, { champion: "cindrake", name: "Kai", mood: "win" }],
     boss: "grumblecrag",
-    rewards: [xp],
+    rewards: [
+      // Main's party reward (PARTY_WIN), not on claude/game-2-0 yet.
+      { kind: "coins", gain: "+60", label: "First win with a friend today!" },
+      xp,
+    ],
     main: { label: "Run again", icon: "again", note: "0/2 ready" },
     leave: "Menu",
     court: { zoom: 1.45, x: 0.35, y: 0 },
