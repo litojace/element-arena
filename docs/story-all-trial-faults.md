@@ -45,14 +45,11 @@ branch is named (that branch is PR #1675).
     words on its margin, the one exception). **Captions had three styles and
     some lay on a moon, an idol, a hat.** Now cream with an ink edge, in the
     middle of the top, and the panel makes room. The style, the bubbles' rule
-    and the test: `claude/story-caption-kit`, from main; every chapter merges
-    that first. Then each chapter's own pages, one commit each on its branch's
-    head: `claude/story-captions-ch2` (fdc519c7b), `-ch3` (df5f72209), `-ch4`
-    (bc74b1e96), `-finale` (63635f309, and 2aa6cb7b9 for the Octave's test).
-    Chapters 5 and 7: account 1 has the values. Chapters 1 and 6 need none.
-    Earlier caption commits named here before are replaced.
-    `Backdrop.darkSky` does nothing any more: it goes once every chapter is
-    in.
+    and the test are on main (#1720), chapter 1's pages with them. Chapters 2
+    to 7 have theirs on their own branches, the finale on
+    `claude/story-captions-finale`. All are in this trial.
+    Left to take out once every chapter is in: `Backdrop.darkSky`, which does
+    nothing any more, and `dashOff`, which no page uses.
 15. FIXED here. **`arena-scene.ts` is over its size cap with every branch in.**
     #1700 moves the court's blocks out and lowers the cap by as much, so the
     story takes out 23 lines of its own: 30752e94b (chapter 2, the gems) and
