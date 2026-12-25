@@ -118,9 +118,9 @@ export const CHAPTER_4_EDGE: Comic = {
           caption: "story.ch4.edge.dew",
           captionAt: 200,
           // Past the tree, on the pale clouds.
-          captionLeft: 33,
-          captionRight: 2,
-          captionTop: 1.5,
+          captionLeft: 40,
+          captionRight: 1,
+          captionTop: 2,
           captionInk: true,
           bubbles: [
             {
