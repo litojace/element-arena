@@ -311,6 +311,7 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   figure.dataset.backdrop = panel.backdrop;
   figure.classList.toggle("is-scenery", ground === "painted");
   figure.classList.toggle("is-memory", !!panel.memory);
+  figure.classList.toggle("is-darker", panel.memory === "darker");
   figure.classList.toggle("is-photo", !!panel.photo);
   if (light) figure.classList.add(`is-light-${light}`);
   if (darkSky) figure.classList.add("is-dark-sky");
@@ -363,7 +364,12 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
     const caption = el("figcaption", "sc-caption", {
       "--at": `${panel.captionAt ?? 0}ms`,
       ...(panel.captionLeft && { "--left": `${panel.captionLeft}%` }),
+      ...(panel.captionRight && { "--right": `${panel.captionRight}%` }),
+      ...(panel.captionTop !== undefined && {
+        "--top": `${panel.captionTop}%`,
+      }),
     });
+    if (panel.captionInk) caption.classList.add("is-ink");
     caption.textContent = words.text;
     caption.dataset.line = words.line;
     for (const { line, at } of panel.captionThen ?? []) {

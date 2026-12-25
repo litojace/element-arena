@@ -629,8 +629,9 @@ export interface ComicPanel {
   /**
    * A still of a panel read before (previously.ts): cooler and a little
    * darker than it was, fading in, its figures standing as they ended.
+   * "darker": a place so pale that its caption needs more than a little.
    */
-  memory?: boolean;
+  memory?: true | "darker";
   /**
    * A photograph somebody took: it comes up out of the white in its paper
    * edge, everyone as the shutter caught them, and its caption is written
@@ -707,6 +708,15 @@ export interface ComicPanel {
    * something they couldn't be read on (a striped balloon).
    */
   captionLeft?: number;
+  /** ...and to the left of this, percent from its right: past a moon's glow. */
+  captionRight?: number;
+  /** How far under the panel's top they rest, percent of it (5 if not said). */
+  captionTop?: number;
+  /**
+   * Its words in ink, on a pale sky in a place whose light makes them cream
+   * (backdrop.ts, SceneLight): its floor is dim, its sky is not.
+   */
+  captionInk?: true;
   /** When the caption fades in, ms from the panel's start (0: at once). */
   captionAt?: number;
   /** More lines under it, two at most, and when each fades in. */

@@ -449,7 +449,7 @@
   pointer-events: none;
 }
 :root[data-ui="poster"] .story-comic .sc-caption {
-  inset: 5% 4% auto var(--left, 4%);
+  inset: var(--top, 5%) var(--right, 4%) auto var(--left, 4%);
   color: var(--ink);
   font: 400 17px / 1.35 var(--font-display);
   letter-spacing: 0.03em;
