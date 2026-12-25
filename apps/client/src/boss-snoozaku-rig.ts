@@ -8,6 +8,7 @@
  */
 import type Phaser from "phaser";
 import { noteBossAnchors } from "./boss-anchors/boss-anchors";
+import { isLent, noteRoot } from "./boss-lent-parts";
 import { addCanvasTexture } from "./canvas-texture";
 import { buildAtlas } from "./boss-snoozaku-art";
 import {
@@ -32,6 +33,9 @@ import {
 } from "./boss-snoozaku";
 
 export const SNOOZAKU_ATLAS = "snoozaku-atlas";
+/** The names of its trunk and of the light at the trunk's tip. */
+export const SNOOZAKU_TRUNK = "snoozaku-trunk",
+  SNOOZAKU_TIP_LIGHT = "snoozaku-tipglow";
 
 export interface SnoozakuLook extends Omit<SnoozakuCue, "stride" | "speed"> {
   /** The boss's position in the graphics layer (the floor is FEET below). */
@@ -186,7 +190,7 @@ export function paintSnoozaku(g: Phaser.GameObjects.Graphics, o: SnoozakuLook) {
       seen.add(p.key);
       img.vz = z++;
       img
-        .setVisible(true)
+        .setVisible(!isLent(scene, img.name))
         .setOrigin((f.ox * f.q) / f.w, (f.oy * f.q) / f.h)
         .setPosition(p.x * SC, p.y * SC)
         .setRotation(p.rot)
@@ -209,6 +213,14 @@ export function paintSnoozaku(g: Phaser.GameObjects.Graphics, o: SnoozakuLook) {
   for (const [key, img] of rig.images)
     if (!seen.has(key)) img.setVisible(false);
   rig.actor.sort("vz");
+  noteRoot(scene, SNOOZAKU_TRUNK, {
+    // (0 is toward us, then round by its right-hand side.)
+    faces: Math.PI / 2 - (facing * Math.PI) / 4,
+    x: o.x + placed.trunk.x * SC,
+    y: fy + placed.trunk.y * SC,
+    behind: placed.view > 2,
+    grows: build?.trunkGrows,
+  });
   const heart = { x: placed.heart.x * SC, y: placed.heart.y * SC };
   // the open weak point's ring, as every boss shows it
   if (o.exposed && !o.dead) {

@@ -518,7 +518,8 @@ export function drawRaidArena(
   for (const w of r.warnings) {
     if (r.boss === "storm-twins" && drawStormWarning(g, state, w)) continue;
     if (r.boss === "emberwing" && drawEmberwingWarning(g, state, w)) continue;
-    if (r.boss === "prismatail" && drawPrismatailWarning(g, state, w)) continue;
+    if (r.boss === "prismatail" && drawPrismatailWarning(g, state, w, reduced))
+      continue;
     if (dream && drawSomnaraWarning(g, state, w, reduced)) continue;
     if (tide && drawTidewyrmWarning(g, state, w, reduced)) continue;
     if (gloom && drawGloomshadeWarning(g, state, w, reduced)) continue;
