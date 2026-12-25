@@ -1960,6 +1960,29 @@ an ordinary frame and in one forced to 1.3 s; each fails with its rule
 taken out). The lamp post test there also leaves out a walk
 with a frame over a second now, as the first test always did.
 
+#### A late packet that came alone (25 Dec 2026)
+
+The server plays each stick at its stamp plus a lead, which it learns while
+you stand from the last two seconds' arrivals. A stop that came 0.8 s late
+with nothing else in those two seconds was the only word on the link, so the
+lead became 0.8 s. On the next walk a stick on time was held only 0.4 s
+(`holdMs`) and one that came late the whole lead, so the server walked you a
+different time than your screen did and drew you after it as you stopped.
+
+- The first input that comes as you stand now brings the lead down again.
+- `holdMs` is 1 s, as far as a rewind reaches: a walk that set out on a long
+  lead keeps it to its stop.
+
+Modelled (the real server, step clock and prediction; a quarter of your
+packets 0.3 to 0.9 s late): 58 of 400 walks ended more than 4 px off, up to
+113 px, and now none, with nothing to correct. With no late packets, before
+and after, none. `tests/unit/plaza-step-grid.test.ts`, "after a stop that came
+alone", fails without either change.
+
+Apps 1.0 (`1957671`) and 1.1 (`cfb6c90`) gain from it as they are: only the
+server changes, no message does, and their prediction and step clock
+(`plaza-predict.ts`, `plaza-step-clock.ts`) are the files measured here.
+
 ### 28. A stage's rig is painted once (15 Dec 2026)
 
 The owner, 15 Dec: Mythic skins (Goldmend and the Void Knights, Stage III
@@ -3024,14 +3047,65 @@ frame at Low, 601 → 420 in a crowd at High; the main thread about a third
 less in both. A picture that may be painted again is never kept
 (`still-pictures.ts`). Chromium only: another engine blends its own way.
 
+That cost the page's own thread: on a lap with the CPU slowed 4x, 10.7 → 12.4
+ms a frame at High, 8.1 → 9.0 at Low. A body that breathes and squashes runs
+through many scales, and each got its own picture, up to 32 of one part and
+several in one frame, 1 to 2.5 ms apiece. Now a picture made within 15% of the
+size stands in, a size gets its own once it has stood for 60 frames, and one is
+made a frame (the others draw themselves until their turn). The other half was
+the asking: a bitmap's `width` is dear to read, so it is read once. 11.5 ms a
+frame at High, 8.2 at Low, and the frames a second #1714 won stay
+(`docs/perf/heat/kept-shrinks-page-time.txt`). What is left is mostly
+`getTransform` at each draw.
+
 When the room is full of pictures in use, the rest draw themselves as before, so
 a crowd too big for it never makes one twice. All of it goes when the page is
 hidden or you leave the Plaza (`plaza/kept-pictures.ts`).
 
 `tests/visual/plaza-kept-pictures.spec.ts` counts both and compares the pixels.
 
-**Tried, and no gain:** the fountain's glints as one path instead of one
-dashed stroke a stream; pictures held in CPU memory or as ImageBitmaps (their
-smaller copies were made again all the same).
+**The night's light map, painted again for lamps that stand still**
+(`world-light.ts`). The darkness over the whole screen, with every lamp cut
+out of it, was made in each frame. Now the map is painted again only when a
+light moved, the camera included, and it and the widest glows are enlarged
+with plain smoothing: they are soft, so it doesn't show. Taking turns, three
+times each, at High: 767 → 510 a frame standing still at night. Walking is not
+measured; Low has no light map. `tests/unit/night-light.test.ts` counts the
+paintings.
+
+**Tried, and no gain:** the fountain's strokes joined (its glints, splash
+rings, coins and swell lines, each kind as one path or all of them: within the
+noise at both levels); pictures held in CPU memory or as ImageBitmaps (their
+smaller copies were made again all the same); the string lights' bulbs drawn
+colour by colour at night at High (499 a frame against 501, twelve turns each;
+without any string lights 460: `docs/perf/heat/string-lights.txt`).
+
+**The fountain is all water.** It is 42% of a resting frame at Low and 34% at
+High, but its stone, painted once long ago, is 2 of those 67 at Low and 14 of
+120 at High. The rest moves in every frame, so there is nothing still left to
+keep. Drawing the whole fountain again only every 2nd or 3rd frame would save
+13% or 21% of the frame at Low, 6% or 15% at High (`docs/perf/heat/fountain.txt`);
+a player could see that, so it is not done.
 
 **Not known:** a real phone's GPU, watts or temperature; Safari.
+
+## The court rests behind the results (25 Dec 2026)
+
+The results are a sheet over the whole screen, and a player reads them for as
+long as they like. Behind it the battle went on drawing 60 times a second:
+about 2,300 ms of GPU-process work a second (a **software GPU**, so not a
+phone's figure), for nothing on the glass.
+
+`battle/results-rest.ts` puts the battle's loop to sleep 4 s after the match
+ends, once the sheet covers it, and that work falls to 0. It wakes with the
+next phase: a rematch's first snapshot draws a frame before the browser paints,
+so no old or black court shows. Someone watching sees the court round a small
+card, so there it never sleeps. The results' own animations are CSS and the
+sounds have their own clock.
+
+Change fighter is the rematch itself, so its art loads in the next briefing as
+before: a median of 362 ms with the court awake and 361 ms after a rest, 32
+loads each.
+
+`tests/unit/results-rest.test.ts` and `tests/visual/results-rest.spec.ts` (it
+counts WebGL draws) hold it.

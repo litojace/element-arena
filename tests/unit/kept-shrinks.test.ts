@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   KeptShrinks,
+  SETTLED_FRAMES,
   blendsLikeChromium,
   drawFromKept,
   halvingsAt,
@@ -16,20 +17,26 @@ const picture = (width: number, height = width) =>
   ({ width, height }) as StillPicture;
 
 describe("the Plaza's kept shrunk pictures", () => {
-  let made: { width: number; height: number }[];
+  /** The bitmaps made, in order. */
+  let made: { width: number; height: number; close: () => void }[];
   beforeEach(() => {
     made = [];
-    vi.stubGlobal("document", {
-      createElement: () => {
-        const c = {
-          width: 0,
-          height: 0,
-          getContext: () => ({ drawImage() {} }),
-        };
-        made.push(c);
-        return c;
+    vi.stubGlobal(
+      "OffscreenCanvas",
+      class {
+        constructor(
+          public width: number,
+          public height: number,
+        ) {}
+        getContext = () => ({ drawImage() {} });
+        transferToImageBitmap() {
+          const { width, height } = this,
+            bitmap = { width, height, close: vi.fn() };
+          made.push(bitmap);
+          return bitmap;
+        }
       },
-    });
+    );
   });
   afterEach(() => vi.unstubAllGlobals());
 
@@ -41,34 +48,118 @@ describe("the Plaza's kept shrunk pictures", () => {
     expect(halvingsAt(0.25)).toBe(1.5);
   });
 
+  /** What is kept, and `frame(draws)`: one frame of the Plaza asking. */
+  const plaza = () => {
+    const kept = new KeptShrinks();
+    let now = 0;
+    const frame = (...draws: [StillPicture, number][]) => {
+      kept.nextFrame((now += 16));
+      return draws.map(([p, scale]) => kept.at(p, scale));
+    };
+    return { kept, frame, wait: (ms: number) => void (now += ms) };
+  };
+
   it("makes each picture once for a scale, however often it is drawn", () => {
-    const kept = new KeptShrinks(),
+    const { frame } = plaza(),
       tree = picture(300);
-    const first = kept.at(tree, 0.4),
-      canvases = made.length;
-    for (let i = 0; i < 1000; i++) expect(kept.at(tree, 0.4)).toBe(first);
-    expect(made).toHaveLength(canvases);
-    expect(kept.at(tree, 0.3)).not.toBe(first);
+    const [first] = frame([tree, 0.4]);
+    for (let i = 0; i < 1000; i++) expect(frame([tree, 0.4])[0]).toBe(first);
+    expect(made).toHaveLength(1);
+    expect(frame([tree, 0.3])[0]).not.toBe(first);
+  });
+
+  it("makes one picture a frame: a crowd coming into view is no hitch", () => {
+    const { frame } = plaza(),
+      crowd = Array.from({ length: 12 }, () => picture(100)),
+      draws = crowd.map((p): [StillPicture, number] => [p, 0.4]);
+    for (let i = 1; i <= 12; i++) {
+      // (The others draw themselves until their turn.)
+      expect(frame(...draws).filter(Boolean)).toHaveLength(i);
+      expect(made).toHaveLength(i);
+    }
+    frame(...draws);
+    expect(made).toHaveLength(12);
+  });
+
+  it("draws a body that breathes from what it has, not a new picture a step", () => {
+    // (A part of a champion walking: up to 32 were made of each, 25 Dec.)
+    const { frame } = plaza(),
+      part = picture(60, 52);
+    for (let i = 0; i < 1200; i++)
+      expect(frame([part, 0.31 + 0.02 * Math.sin(i / 9)])[0]).toBe(made[0]);
+    expect(made).toHaveLength(1);
+  });
+
+  it("gives a size that has settled its own picture, for each of two trees", () => {
+    const { frame } = plaza(),
+      tree = picture(300);
+    frame([tree, 0.4]);
+    for (let i = 1; i < SETTLED_FRAMES; i++)
+      expect(new Set(frame([tree, 0.42], [tree, 0.44]))).toEqual(
+        new Set([made[0]]),
+      );
+    frame([tree, 0.42], [tree, 0.44]);
+    const settled = frame([tree, 0.42], [tree, 0.44], [tree, 0.4]);
+    expect(settled).toEqual([made[1], made[2], made[0]]);
+    expect(new Set(settled).size).toBe(3);
   });
 
   it("never makes a picture in use again, even in a crowd too big to keep", () => {
-    const now = vi.spyOn(performance, "now").mockReturnValue(0);
-    const kept = new KeptShrinks(),
-      crowd = Array.from({ length: 40 }, () => picture(500));
-    const frame = () => crowd.map((p) => kept.at(p, 0.4));
-    const first = frame(),
-      canvases = made.length;
+    const { frame, kept, wait } = plaza(),
+      crowd = Array.from({ length: 40 }, () => picture(500)),
+      draws = crowd.map((p): [StillPicture, number] => [p, 0.4]);
+    for (let i = 0; i < 40; i++) frame(...draws);
     // (Each 250,000 pixels: 24 fill the room, the rest draw themselves.)
+    const first = frame(...draws);
     expect(first.filter(Boolean)).toHaveLength(24);
-    for (let i = 1; i <= 600; i++) {
-      now.mockReturnValue(i * 16);
-      expect(frame()).toEqual(first);
-    }
-    expect(made).toHaveLength(canvases);
+    for (let i = 1; i <= 600; i++) expect(frame(...draws)).toEqual(first);
+    expect(made).toHaveLength(24);
     // They leave: who comes next has their room.
-    now.mockReturnValue(60_000);
-    expect(kept.at(picture(500), 0.4)).toBeDefined();
-    expect(first[0]!.width).toBe(0);
+    wait(60_000);
+    expect(frame([picture(500), 0.4])[0]).toBeDefined();
+    expect(made[0]!.close).toHaveBeenCalledOnce();
+    kept.release();
+    for (const bitmap of made) expect(bitmap.close).toHaveBeenCalledOnce();
+  });
+
+  it("asks a picture its size once, not at every draw", () => {
+    // (From a bitmap that cost more than finding what is kept of it.)
+    const { g } = canvas(),
+      asked = vi.fn(() => 300),
+      tree = Object.defineProperties({} as StillPicture, {
+        width: { get: asked },
+        height: { get: asked },
+      }),
+      { kept, frame } = plaza();
+    drawFromKept(
+      g as unknown as CanvasRenderingContext2D,
+      kept,
+      (s): s is StillPicture => s === tree,
+    );
+    const draw = g.drawImage as (...a: unknown[]) => void;
+    frame();
+    draw(tree, 1, 2, 300, 300);
+    const once = asked.mock.calls.length;
+    for (let i = 0; i < 50; i++) draw(tree, 1, 2, 300, 300);
+    expect(asked).toHaveBeenCalledTimes(once);
+  });
+
+  it("never hands back a picture it let go, whatever is asked in what order", () => {
+    // (Fishing zooms in and out again: the Plaza then drew from pictures
+    // already emptied, and each of those frames broke off, 25 Dec.)
+    const { frame, wait } = plaza(),
+      crowd = Array.from({ length: 30 }, () => picture(500)),
+      gone = () => made.filter((b) => vi.mocked(b.close).mock.calls.length);
+    for (let i = 0; i < 3000; i++) {
+      const [drawn] = frame([
+        crowd[(i * 7) % 30]!,
+        0.2 + ((i * 13) % 40) / 100,
+      ]);
+      expect(gone()).not.toContain(drawn);
+      if (i % 50 === 49) wait(2500);
+    }
+    // (It did let some go, some for another size of the same picture.)
+    expect(gone().length).toBeGreaterThan(20);
   });
 
   /** A canvas at 0.4, its drawImage on the prototype, as the browser's is. */

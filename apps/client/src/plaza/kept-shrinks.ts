@@ -13,13 +13,20 @@
  * at a scale s the picture is taken between two halvings, log2(1/s) − 0.5
  * of them down. Another engine blends its own way, so it keeps drawing.
  */
-import { canvas2d } from "../app/canvas2d";
-
 /** What may be kept: it never changes once drawn. */
 export type StillPicture = HTMLCanvasElement | ImageBitmap;
 
 /** Halvings are told apart in steps this fine: a level or two of colour. */
 const STEP = 1 / 16;
+/**
+ * A picture made this near (in halvings: 15% in size) stands in while the
+ * scale moves. A body that breathes and squashes runs through many scales,
+ * and each was made: up to 32 of one piece, a millisecond and more apiece on
+ * an older phone's page thread.
+ */
+const NEAR = 0.2;
+/** Asked for this many frames in a row, a scale has settled: it gets its own. */
+export const SETTLED_FRAMES = 60;
 /** The most pixels kept (4 bytes each). */
 const MOST_PIXELS = 6_000_000;
 /** Unused this long (ms), a picture may go to make room for another. */
@@ -31,24 +38,46 @@ const WHOLE_SCALE = Math.SQRT1_2;
 export const halvingsAt = (scale: number) =>
   Math.max(0, Math.round((Math.log2(1 / scale) - 0.5) / STEP) * STEP);
 
-/** Half the size, each pixel the mean of the four it covers. */
-function halve(from: StillPicture): HTMLCanvasElement {
-  const c = document.createElement("canvas");
-  c.width = Math.max(1, from.width >> 1);
-  c.height = Math.max(1, from.height >> 1);
-  const g = canvas2d(c, "a halved picture");
+interface Size {
+  width: number;
+  height: number;
+}
+/** Each picture's size, which never changes: asking a bitmap for it at every
+ *  draw cost more than finding what is kept of it. */
+const sizes = new WeakMap<StillPicture, Size>();
+function sizeOf(picture: StillPicture): Size {
+  let size = sizes.get(picture);
+  if (!size)
+    sizes.set(
+      picture,
+      (size = { width: picture.width, height: picture.height }),
+    );
+  return size;
+}
+
+/** A canvas nobody sees, `width` by `height`, that draws bilinearly. */
+function scratch(width: number, height: number, what: string) {
+  const c = new OffscreenCanvas(width, height),
+    g = c.getContext("2d");
+  if (!g) throw new Error(`No 2D context for ${what} (${width}x${height})`);
   g.imageSmoothingQuality = "low";
+  return { c, g };
+}
+
+/** Half the size, each pixel the mean of the four it covers. */
+function halve(from: CanvasImageSource & Size): OffscreenCanvas {
+  const { c, g } = scratch(
+    Math.max(1, from.width >> 1),
+    Math.max(1, from.height >> 1),
+    "a halved picture",
+  );
   g.drawImage(from, 0, 0, c.width, c.height);
   return c;
 }
 
 /** The picture part way between `from` and its half: `share` of the half. */
-function between(from: StillPicture, share: number): HTMLCanvasElement {
-  const c = document.createElement("canvas");
-  c.width = from.width;
-  c.height = from.height;
-  const g = canvas2d(c, "a shrunk picture");
-  g.imageSmoothingQuality = "low";
+function between(from: CanvasImageSource & Size, share: number) {
+  const { c, g } = scratch(from.width, from.height, "a shrunk picture");
   g.globalAlpha = 1 - share;
   g.drawImage(from, 0, 0);
   // Added, not laid over: the two shares sum to the whole, clear parts too.
@@ -58,67 +87,124 @@ function between(from: StillPicture, share: number): HTMLCanvasElement {
   return c;
 }
 
-/** `picture` as Chromium would blend it `halvings` down. */
-function shrunk(picture: StillPicture, halvings: number): StillPicture {
-  let from = picture;
-  for (let i = 1; i <= halvings; i++) from = halve(from);
+/** `picture` as Chromium would blend it `halvings` down (more than none).
+ *  A bitmap: dearer to make as a canvas, and to draw from in every frame. */
+function shrunk(picture: StillPicture, halvings: number): ImageBitmap {
   const share = halvings % 1;
-  return share ? between(from, share) : from;
+  let from: StillPicture | OffscreenCanvas = picture;
+  for (let i = 1; i <= halvings; i++) from = halve(from);
+  const made = share ? between(from, share) : (from as OffscreenCanvas);
+  return made.transferToImageBitmap();
 }
 
 /** What was made of one picture, by how far down its halvings. */
 interface Made {
-  at: Map<number, HTMLCanvasElement>;
-  /** When it was last drawn (performance.now). */
+  at: Map<number, ImageBitmap>;
+  /** When it was last drawn (the frame's time, ms). */
   used: number;
+  /** The scales it was asked for without having them (halvings), each with
+   *  the frames in a row up to the last. (Two trees share one picture.) */
+  wants: Map<number, { frame: number; inARow: number }>;
 }
 
 export class KeptShrinks {
-  /** The longest unused first. */
   private made = new Map<StillPicture, Made>();
   private pixels = 0;
+  private now = 0;
+  private frame = 0;
+  /** One picture a frame may be made: a crowd coming into view made dozens
+   *  in one, a hitch. The others draw themselves until their turn. */
+  private mayMake = true;
+
+  /** A new frame begins, at `now` (ms). */
+  nextFrame(now: number) {
+    this.now = now;
+    this.frame++;
+    this.mayMake = true;
+  }
 
   /**
    * The picture to draw, bilinearly, for `picture` at this scale; none when
-   * the room is full of pictures in use. (Letting one of those go would have
-   * a crowd too big for the room make every picture again in every frame.)
+   * it has to wait its turn, or the room is full of pictures in use. (Letting
+   * one of those go would have a crowd too big for the room make every
+   * picture again in every frame.)
    */
   at(picture: StillPicture, scale: number): StillPicture | undefined {
     const halvings = halvingsAt(scale);
     if (!halvings) return picture;
-    const now = performance.now(),
-      mine = this.made.get(picture) ?? { at: new Map(), used: now };
-    let kept = mine.at.get(halvings);
-    if (!kept) {
-      if (!this.hasRoom(now)) return undefined;
-      kept = shrunk(picture, halvings) as HTMLCanvasElement;
-      mine.at.set(halvings, kept);
-      this.pixels += kept.width * kept.height;
+    const mine = this.made.get(picture);
+    if (!mine) return this.make(picture, halvings);
+    mine.used = this.now;
+    const exact = mine.at.get(halvings);
+    if (exact) return exact;
+    const near = nearest(mine.at, halvings);
+    if (near && !this.settled(mine, halvings)) return near;
+    return this.make(picture, halvings) ?? near;
+  }
+
+  /** Whether `halvings` was asked for in enough frames in a row. */
+  private settled(mine: Made, halvings: number) {
+    const was = mine.wants.get(halvings);
+    if (!was || was.frame < this.frame - 1) {
+      mine.wants.set(halvings, { frame: this.frame, inARow: 1 });
+      return false;
     }
-    mine.used = now;
-    this.made.delete(picture);
-    this.made.set(picture, mine);
+    if (was.frame !== this.frame) {
+      was.frame = this.frame;
+      was.inARow++;
+    }
+    return was.inARow >= SETTLED_FRAMES;
+  }
+
+  private make(picture: StillPicture, halvings: number) {
+    if (!this.mayMake || !this.hasRoom()) return undefined;
+    this.mayMake = false;
+    const kept = shrunk(picture, halvings);
+    let mine = this.made.get(picture);
+    if (!mine)
+      this.made.set(
+        picture,
+        (mine = { at: new Map(), used: this.now, wants: new Map() }),
+      );
+    mine.at.set(halvings, kept);
+    mine.wants.delete(halvings);
+    this.pixels += kept.width * kept.height;
     return kept;
   }
 
   /** Whether one more may be made, once those long unused have gone. */
-  private hasRoom(now: number) {
-    for (const [picture, { used }] of this.made) {
-      if (this.pixels < MOST_PIXELS || now - used < UNUSED) break;
+  private hasRoom() {
+    if (this.pixels < MOST_PIXELS) return true;
+    const unused = [...this.made]
+      .filter(([, { used }]) => this.now - used >= UNUSED)
+      .sort(([, a], [, b]) => a.used - b.used);
+    for (const [picture] of unused) {
       this.drop(picture);
+      if (this.pixels < MOST_PIXELS) return true;
     }
-    return this.pixels < MOST_PIXELS;
+    return false;
   }
   private drop(picture: StillPicture) {
-    for (const c of this.made.get(picture)?.at.values() ?? []) {
-      this.pixels -= c.width * c.height;
-      c.width = c.height = 0;
+    for (const kept of this.made.get(picture)?.at.values() ?? []) {
+      this.pixels -= kept.width * kept.height;
+      kept.close();
     }
     this.made.delete(picture);
   }
   release() {
     for (const picture of [...this.made.keys()]) this.drop(picture);
   }
+}
+
+/** The one made nearest to `halvings` down, if any is NEAR. */
+function nearest(made: ReadonlyMap<number, ImageBitmap>, halvings: number) {
+  let best: ImageBitmap | undefined,
+    off = NEAR;
+  for (const [at, kept] of made) {
+    const by = Math.abs(at - halvings);
+    if (by <= off) [best, off] = [kept, by];
+  }
+  return best;
 }
 
 /** Chromium's blend is the one kept here (Chrome on iPhone is Safari's). */
@@ -143,11 +229,13 @@ export function drawFromKept(
     // (A part of a picture, eight numbers, is drawn as asked.)
     if (at.length > 4 || g.imageSmoothingQuality !== "high" || !isStill(source))
       return draw(source, ...at);
-    const [x, y, w = source.width, h = source.height] = at,
+    // (A root: Math.hypot is dearer.)
+    const { width, height } = sizeOf(source),
+      [x, y, w = width, h = height] = at,
       m = g.getTransform(),
       scale = Math.min(
-        (Math.hypot(m.a, m.b) * w) / source.width,
-        (Math.hypot(m.c, m.d) * h) / source.height,
+        (Math.sqrt(m.a * m.a + m.b * m.b) * w) / width,
+        (Math.sqrt(m.c * m.c + m.d * m.d) * h) / height,
       );
     if (!(scale > 0) || scale >= WHOLE_SCALE) return draw(source, ...at);
     const smaller = kept.at(source, scale);
