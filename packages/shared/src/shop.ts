@@ -334,14 +334,14 @@ export const SKY_PIRATE_SKINS: ChampionSkin[] = (
   rarity: "legendary",
   collection: "sky-pirates",
   description:
-    "A sky-pirate captain's tricorne and coat, a signature effect, an anchor-drop landing and a treasure victory",
+    "A sky-pirate captain's tricorne and coat, a signature effect, an anchor-drop landing and a sky-ship victory",
 }));
 
 /**
  * Hồn Việt (Legendary): Vietnamese heritage, each champion a figure of its
  * own (Trung Thu lanterns, Thánh Gióng, quan họ, Kim Quy, hát bội...), with
  * embroidery, lanterns and lacquer that give off light, props of its story,
- * a drum landing, a lantern victory and a motif of its own.
+ * a drum landing, a water-puppet victory and a motif of its own.
  */
 export const HON_VIET_NAMES = {
   voltkit: "Đèn Ông Sao",
@@ -372,7 +372,7 @@ export const HON_VIET_SKINS: ChampionSkin[] = (
   rarity: "legendary",
   collection: "hon-viet",
   description:
-    "A beloved figure of Vietnamese heritage in full costume with props from its story, glowing embroidery, a drum landing and a lantern victory",
+    "A beloved figure of Vietnamese heritage in full costume with props from its story, glowing embroidery, a drum landing and a water-puppet victory",
 }));
 
 /**
@@ -483,7 +483,7 @@ export const STARS_STRIPES_SKINS: ChampionSkin[] = (
   rarity: "legendary",
   collection: "stars-stripes",
   description:
-    "An iconic American figure in full costume with glowing pieces, a Walk-of-Fame landing and a fireworks victory",
+    "An iconic American figure in full costume with glowing pieces, a Walk-of-Fame landing and a star-fireworks victory",
 }));
 
 /**
@@ -635,7 +635,7 @@ export const GRAND_PRIX_SKINS: ChampionSkin[] = (
  * Sun Dynasty (Legendary): a desert kingdom in gold and lapis, a figure of
  * its court for every champion (the Sun Sovereign, a falcon herald, a royal
  * astronomer, an obelisk builder, a moon vizier...), with a sun-mosaic
- * landing, a winged-sunrise victory and a motif of its own.
+ * landing, a winged-sun victory and a motif of its own.
  */
 export const SUN_DYNASTY_NAMES = {
   voltkit: "Storm Charioteer",
@@ -666,7 +666,7 @@ export const SUN_DYNASTY_SKINS: ChampionSkin[] = (
   rarity: "legendary",
   collection: "sun-dynasty",
   description:
-    "A figure of the desert court in gold and lapis with glowing pieces, a sun-mosaic landing and a winged-sunrise victory",
+    "A figure of the desert court in gold and lapis with glowing pieces, a sun-mosaic landing and a winged-sun victory",
 }));
 
 /**
@@ -716,7 +716,7 @@ export const WA_NO_KOKORO_SKINS: ChampionSkin[] = (
  * own (a Jeju haenyeo diver, a farmers' band sangmo dancer, a Joseon
  * scholar, a dokkaebi, a kimjang day, a fan dancer...), in hanbok with a
  * glowing norigae or lantern, props of its story, a landing on a bojagi
- * patchwork and a victory of sangmo ribbons. Names in Revised
+ * patchwork and a victory of knotted silk cords. Names in Revised
  * Romanization, so Poster's own faces draw them in every language.
  */
 export const ARIRANG_NAMES = {
@@ -748,7 +748,7 @@ export const ARIRANG_SKINS: ChampionSkin[] = (
   rarity: "legendary",
   collection: "arirang",
   description:
-    "A beloved figure of Korean heritage in hanbok with props from its story, a glowing norigae or lantern, a bojagi landing and a sangmo-ribbon victory",
+    "A beloved figure of Korean heritage in hanbok with props from its story, a glowing norigae or lantern, a bojagi landing and a silk-knot victory",
 }));
 
 /**

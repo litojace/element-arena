@@ -5,6 +5,7 @@ export class RigImage {
   rotation = 0;
   scaleX = 1;
   scaleY = 1;
+  alpha = 1;
   texture = { key: "" };
   setRotation(value: number) {
     this.rotation = value;
@@ -36,7 +37,8 @@ export class RigImage {
   setVisible() {
     return this;
   }
-  setAlpha() {
+  setAlpha(value: number) {
+    this.alpha = value;
     return this;
   }
   setTint() {
