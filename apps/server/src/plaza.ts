@@ -184,6 +184,13 @@ const PLAZA_DASH_SLACK = 0.1;
  * `holdMs`; and when the lead fell again while a stick of yours was still
  * on its way, the walk it started played squeezed, 50 px off.)
  *
+ * A late packet that comes alone in those two seconds is the only word on
+ * the link, and does raise the lead. So the first input that comes as you
+ * stand brings it down again, and `holdMs` reaches as far as a rewind, so
+ * a walk that set out on a long lead keeps it to its stop. (It was 0.4 s:
+ * a start 0.7 s late was held to the lead, its stop, on time, only 0.4 s,
+ * and you were drawn back up to 110 px as you stopped.)
+ *
  * A rewind further back than `lapMs` ends the lap you are running on the
  * dash track, and the next needs a fresh run-up (LapTimer.lose): the lap
  * timer reads the clock when it sees you cross the start line, and a rewind
@@ -192,7 +199,7 @@ const PLAZA_DASH_SLACK = 0.1;
  * reached before; within it, as before.)
  */
 export const PLAZA_INPUT = {
-  holdMs: 400,
+  holdMs: 1000,
   queue: 64,
   windowMs: 2000,
   rewindMs: 1000,
@@ -827,6 +834,7 @@ export class PlazaWorld {
       lag = arrived - t;
     v.seen.push([arrived, lag]);
     if (v.lead === null) v.lead = lag;
+    else if (this.standing(v)) v.lead = Math.min(v.lead, this.usualLag(v));
     const last = Math.max(
         v.queue.at(-1)?.at ?? -Infinity,
         v.played.at(-1)?.at ?? -Infinity,
@@ -843,6 +851,28 @@ export class PlazaWorld {
     v.queue.push(input);
     if (v.queue.length > PLAZA_INPUT.queue) v.queue.shift();
     return true;
+  }
+  /** Standing still with nothing waiting: the lead may change (PLAZA_INPUT). */
+  private standing(v: Visitor) {
+    const b = v.body;
+    return (
+      !v.queue.length &&
+      !v.dir.x &&
+      !v.dir.y &&
+      b.speed < 1 &&
+      !b.air &&
+      b.dash <= 0
+    );
+  }
+  /** The latest of the link's usual arrivals lately (`seen`, not empty): one
+   * held longer than `spreadMs` over the quickest isn't counted (PLAZA_INPUT). */
+  private usualLag(v: Visitor) {
+    let quick = Infinity;
+    for (const [, lag] of v.seen) quick = Math.min(quick, lag);
+    let late = quick;
+    for (const [, lag] of v.seen)
+      if (lag <= quick + PLAZA_INPUT.spreadMs) late = Math.max(late, lag);
+    return late;
   }
   /**
    * Play `input`, whose moment has passed, at its moment: back to the body
@@ -932,27 +962,8 @@ export class PlazaWorld {
     while (v.played.length && v.played[0].n <= oldest) v.played.shift();
     while (v.seen.length && v.seen[0][0] < end - PLAZA_INPUT.windowMs)
       v.seen.shift();
-    // Standing still with nothing waiting: the lead may change (PLAZA_INPUT).
-    const b = v.body;
-    if (
-      v.lead !== null &&
-      v.seen.length &&
-      !v.queue.length &&
-      !v.dir.x &&
-      !v.dir.y &&
-      b.speed < 1 &&
-      !b.air &&
-      b.dash <= 0
-    ) {
-      let quick = Infinity;
-      for (const [, lag] of v.seen) quick = Math.min(quick, lag);
-      // The latest of the link's usual arrivals: one held longer than
-      // `spreadMs` over the quickest isn't counted (PLAZA_INPUT).
-      let late = quick;
-      for (const [, lag] of v.seen)
-        if (lag <= quick + PLAZA_INPUT.spreadMs) late = Math.max(late, lag);
-      v.lead = late;
-    }
+    if (v.lead !== null && v.seen.length && this.standing(v))
+      v.lead = this.usualLag(v);
   }
   /**
    * Step a visitor from `from` to `end` (ms) with the inputs due by then, in

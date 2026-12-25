@@ -71,6 +71,22 @@ describe("the Plaza's kept shrunk pictures", () => {
     expect(first[0]!.width).toBe(0);
   });
 
+  it("makes a picture again at a scale it let go for another", () => {
+    // (Fishing zooms in and out again: the Plaza then drew from canvases
+    // already emptied, and each of those frames broke off, 25 Dec.)
+    const now = vi.spyOn(performance, "now").mockReturnValue(0);
+    const kept = new KeptShrinks(),
+      tree = picture(500);
+    kept.at(tree, 0.4);
+    now.mockReturnValue(1000);
+    for (let i = 0; i < 23; i++) kept.at(picture(500), 0.4);
+    // The room is full, and the tree the longest unused: it makes way for
+    // itself at another scale.
+    now.mockReturnValue(2500);
+    expect(kept.at(tree, 0.3)?.width).toBeGreaterThan(0);
+    expect(kept.at(tree, 0.4)?.width).toBeGreaterThan(0);
+  });
+
   /** A canvas at 0.4, its drawImage on the prototype, as the browser's is. */
   const canvas = () => {
     const drawn: unknown[][] = [],
