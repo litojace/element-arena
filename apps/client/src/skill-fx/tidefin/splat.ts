@@ -3,6 +3,7 @@ import { smoothstep } from "../../animation/fade-curves";
 import { WATER, foamBank } from "../../fx-bits/water";
 import { fxFor } from "../../fx-engine";
 import { hash, type G, type Shot } from "../../fx-kits";
+import { fillBetween } from "../../graphics-list/band-shape";
 import type { Pt } from "../../ultimate-fx/solids";
 import type { HitFx } from "../move";
 import type Phaser from "phaser";
@@ -38,9 +39,18 @@ function drop(
         x: at.x + dx * (along - 0.8) * long - dy * thick * fat * s * share,
         y: at.y + dy * (along - 0.8) * long + dx * thick * fat * s * share,
       })),
-    body = [...side(-1, 1), ...side(1, 1).reverse()];
-  g.lineStyle(2.6, WATER.ink, alpha).strokePoints(body, true, true);
-  g.fillStyle(mixColour(color, WATER.deep, 0.2), alpha).fillPoints(body, true);
+    left = side(-1, 1),
+    right = side(1, 1);
+  g.lineStyle(2.6, WATER.ink, alpha).strokePoints(
+    [...left, ...[...right].reverse()],
+    true,
+    true,
+  );
+  fillBetween(
+    g.fillStyle(mixColour(color, WATER.deep, 0.2), alpha),
+    left,
+    right,
+  );
   g.fillStyle(mixColour(color, WATER.foam, 0.75), alpha).fillCircle(
     at.x - fat * 0.25,
     at.y - fat * 0.32,

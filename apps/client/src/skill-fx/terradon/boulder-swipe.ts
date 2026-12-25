@@ -4,6 +4,7 @@ import { smoothstep } from "../../animation/fade-curves";
 import { fxFor, type Fx } from "../../fx-engine";
 import { ease, hash, type Follow, type Shot } from "../../fx-kits";
 import { dust, rocks } from "../../fx-bits/earth";
+import { fillBetween } from "../../graphics-list/band-shape";
 import { roughStone, stoneOf, type StoneTones } from "../../fx-bits/stone";
 import type { MoveFx } from "../move";
 import { stoneHit } from "../stone-hit";
@@ -41,32 +42,42 @@ export const swingHalf = (a: Ability) =>
 function furrow(fx: Fx, path: Pt[], from: Pt, tones: StoneTones, k: number) {
   if (path.length < 2 || k <= 0) return;
   const last = path.length - 1,
-    edge = (width: number, side: number) =>
+    /** At each point, how far each edge is from it for a width of 1. */
+    outward = (side: number) =>
       path.map((p, i) => {
         // Thin where it starts, as wide as the boulder where it is, torn at
         // its edges and round where it stops.
         const half =
-            width *
             Math.min(1, i / (last * 0.55), 0.35 + (last - i) * 0.45) *
             (0.82 + 0.36 * hash(i * 3 + side)),
           dx = p.x - from.x,
           dy = (p.y - from.y) / SQ,
           d = Math.hypot(dx, dy) || 1;
         return {
-          x: p.x + (dx / d) * half * side,
-          y: p.y + (dy / d) * half * side * SQ,
+          x: (dx / d) * half * side,
+          y: (dy / d) * half * side * SQ,
         };
       }),
-    band = (width: number) => [...edge(width, 1), ...edge(width, -1).reverse()];
+    outer = outward(1),
+    inner = outward(-1),
+    edge = (width: number, side: Pt[]) =>
+      path.map((p, i) => ({
+        x: p.x + side[i].x * width,
+        y: p.y + side[i].y * width,
+      })),
+    band = (width: number, color: number, alpha: number) =>
+      fillBetween(
+        fx.floorSolid.fillStyle(color, alpha),
+        edge(width, outer),
+        edge(width, inner),
+      );
+  band(12, tones.pale, 0.55 * k);
+  band(8.5, tones.ink, 0.75 * k);
   fx.floorSolid
-    .fillStyle(tones.pale, 0.55 * k)
-    .fillPoints(band(12), true)
-    .fillStyle(tones.ink, 0.75 * k)
-    .fillPoints(band(8.5), true)
     .lineStyle(1.6, tones.shade, 0.9 * k)
-    .strokePoints(edge(3, -1), false);
+    .strokePoints(edge(3, inner), false);
   // Clods turned up along it, here and there.
-  const banks = [edge(15, 1), edge(14, -1)];
+  const banks = [edge(15, outer), edge(14, inner)];
   for (let i = 3; i < last; i++) {
     if (hash(i * 11) < 0.5) continue;
     const p = banks[i % 2][i],
