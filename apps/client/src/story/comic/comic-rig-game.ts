@@ -580,6 +580,8 @@ export class ComicRigGame {
           worn: f.worn,
           wide,
           bears: f.bears,
+          aloft: f.aloft,
+          ownShade: f.ownShade,
         },
         x,
         y,

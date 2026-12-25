@@ -122,7 +122,7 @@ export async function prepareTidelotl(): Promise<RigMaker> {
       since = 0;
     return {
       trigger: (state, now, ms) => move.play(state, now, ms),
-      render({ order, held, mood }, x, y, now, scale, alpha) {
+      render({ order, held, mood, ownShade }, x, y, now, scale, alpha) {
         if (held !== now0) {
           before = now0 && heldPose(now0);
           now0 = held;
@@ -153,6 +153,8 @@ export async function prepareTidelotl(): Promise<RigMaker> {
           deathSink: 0,
           rise: 1,
           roarAge: 99,
+          // (A still: where it ends.)
+          shadow: ownShade ?? (order.onFloor ? 1 : 0),
           pose: living(
             {
               ...between(before ?? heldPose(held), heldPose(held), t),

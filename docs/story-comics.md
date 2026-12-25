@@ -394,6 +394,15 @@ story's own name on its last page.
   backdrop one. A figure that is up on something says so (`on: "the step"`).
   `tests/visual/comic-feet.ts` checks every page at rest; look at walks
   yourself.
+- **Nobody hangs in the air** (owner, 25 Dec: a turtle's wave was one endless
+  hop). A villager's held `wave` or `victory` hops once and then goes on
+  with its feet on the floor (`cast/pet-stance.ts`), a turtle's hop low and
+  heavy. End it with a hold back to `idle`, a whole round on (0.7 s a wave,
+  3 s a dance), or its arms drop at once.
+  `tests/visual/story-comic-feet-down.spec.ts` plays every page past its end.
+  Each foot of a villager on four legs has a small dark shade of its own
+  (`cast/foot-shades.ts`), which fades as it lifts; a figure with `noShadow`
+  or `floats` has none.
 - **"You" with its name** stands at `bottom: 13` or higher, and needs room
   under its feet where the camera comes to rest (`story-comic-cast.test.ts`).
 - **Your own champion can be in the cast too**, and then a panel shows it
@@ -440,28 +449,6 @@ gone before the words. A `\n` breaks its line, in every language's own
 place. A bubble that would cover words said earlier moves down clear of
 them, but never onto its speaker's head: if two lines and a head don't fit,
 move the figure or split the page.
-
-**The narrator's caption** (owner, 25 Dec: "lời dẫn luôn là chữ trắng viền
-đen, canh giữa phía trên khung") is cream with an even ink edge, in the
-middle of the panel's top, on every page of every chapter; only a photo's
-words are in ink, on its white margin. The caption never moves: the panel
-arranges itself round it. Leave it a clear band at the top, as high as its
-lines in the language that takes most, plus a quarter of a line under them.
-Sky, a wall or a roof may be behind the words; a face, ears, a hat, a bubble,
-a name, a lettered sound, the moon, an idol or a telescope may not, neither
-settled nor while the camera moves in. To make room, move the camera (a few
-percent lower, or past the thing), a prop or a bubble, and keep every rule
-about figures. Bubbles and name tags stay out by themselves
-(`bubbles/panel-map.ts`). `tests/visual/story-captions.spec.ts` checks every
-caption in all six languages on two phones and a desktop; something painted
-into a backdrop that must stay clear of words goes in
-`tests/visual/painted-landmarks.ts`.
-
-**What the words are about stays in sight.** A small thing a page speaks of
-(the lantern somebody hung up, the cushion on the eighth chair) is marked
-`keepClear`, on its `ScenePiece` or its `PictureProp`: the bubbles then keep
-off it as off a face, in every language, and `story-comics-every.spec.ts`
-fails where one covers it.
 
 `tests/unit/story-comic-moves.test.ts` holds the figures' side,
 `tests/visual/story-comic-timed.spec.ts` the pictures'.

@@ -43,6 +43,11 @@ export interface RigFrame {
   worn?: number;
   /** How far down it is under what it bears up, 0 to 1 (Cragmuff). */
   bears?: number;
+  /** How high it is over the ground on its way, percent of the panel. */
+  aloft?: number;
+  /** How much is left of the shadow a Keeper's own drawing has under it, 0
+   *  to 1 (comic-timing.ts ownShadeAt). */
+  ownShade?: number;
   /** Its eyes closed in sleep (champions, pets, Fawnfare). */
   asleep?: boolean;
   /** Nothing flies off it at random (AnimationPose.noSparks, champions). */

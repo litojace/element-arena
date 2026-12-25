@@ -130,6 +130,7 @@ export function orderFor(a: ComicActor, you: ComicYou): PoseOrder {
     stars: a.stars,
     mood: finalMood(a),
     asleep: asleepAt(a, Infinity),
+    onFloor: isGuest(a.who) && !a.noShadow && !a.floats && !a.silhouette,
   };
 }
 
