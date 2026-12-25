@@ -79,8 +79,10 @@ bốn"):
 | Goldmend    | the pieces of a moon jar close round the champion, gold mends them, and it breaks open  | the pieces of a great plate fly in behind the halo, and gold mends them |
 
 The sword's guard has a shape for each knight's crest. The jar is the one
-scene drawn over its own fighter: closed for less than 0.4 s, inside the
-fighter's own ring. A scene is a `MythicScene` (`scene.ts`): `length`,
+scene drawn over its own fighter: closed for about 0.4 s, inside the
+fighter's own ring. Its champion fades out as the belly closes and is back as
+it breaks (`seen`, told to the fight and the Plaza by `FxContext.showWearer`),
+so no ear or gill stands out beside a shut jar. A scene is a `MythicScene` (`scene.ts`): `length`,
 `still`, `draw` with its colours; `mythicScene(slot, art)` gives a
 skin's. `tests/unit/mythic-moments.test.ts` holds them under the name and the
 health bar, off the front of the winner's own ring, and still with Reduce
