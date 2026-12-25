@@ -1357,6 +1357,8 @@ export const shop = {
     "Thanks for backing the game this early. Here's your loot!",
   // Coin packs (iap/coin-purchase.ts, docs/coin-packs.md).
   "shop.coins.tab": "Coins",
+  "shop.license":
+    "Buying gives you a license to use this in the game, not ownership.",
   "shop.coins.what":
     "Coins buy skins, effects and pets. Everything they buy can be earned by playing, too.",
   "shop.coins.sum": "{base} coins plus {bonus} bonus, {total} in all",

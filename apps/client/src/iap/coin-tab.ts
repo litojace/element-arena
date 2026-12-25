@@ -8,6 +8,7 @@
  * amount does, the bonus on top is a chip of its own, and its one button is gold and says the store's own price.
  */
 import { t } from "../i18n";
+import { licenseLine } from "../legal/terms-page";
 import { coinIcon } from "../menu-icons";
 import { coins } from "../shop-ui";
 import { actions, button, esc } from "../ui/components";
@@ -67,7 +68,7 @@ export function coinTab(fromItem: boolean) {
     corner: `<div class="coin-tab-corner">${corner}</div>`,
     packs: `<section class="coin-tab" aria-label="${esc(t("shop.coins.tab"))}" aria-busy="${!!busy}"><div class="coin-tab-top"><p class="ui-note coin-tab-line" role="status">${esc(news || t("shop.coins.what"))}</p>${save}</div><ul class="coin-packs" style="--price-length:${longest}">${offers
       .map((p) => packTile(p, canBuy))
-      .join("")}</ul></section>`,
+      .join("")}</ul>${canBuy ? licenseLine() : ""}</section>`,
   };
 }
 

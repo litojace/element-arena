@@ -26,6 +26,7 @@ import { cosmeticPicture } from "../cosmetic-picture";
 import { fighterAvatar } from "../fighter-art";
 import { framePortrait } from "../portraits";
 import { t } from "../i18n";
+import { licenseLine } from "../legal/terms-page";
 import { menuIcon } from "../menu-icons";
 import { coins } from "../shop-ui";
 import { button, esc } from "../ui/components";
@@ -135,7 +136,7 @@ function actions() {
   // Restore Purchases is for a pack bought but not here; once it is yours,
   // "Yours!" says it all (one button fewer).
   const restore = owned ? "" : restoreButton();
-  return `${why}<div class="founder-actions">${restore}${buy}</div>`;
+  return `${why}<div class="founder-actions">${restore}${buy}</div>${canBuy ? licenseLine() : ""}`;
 }
 
 export function founderCard(champion: CharacterId) {

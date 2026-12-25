@@ -47,6 +47,7 @@
     "stage text"
     "why why"
     "actions actions"
+    "license license"
     "note note";
 }
 
@@ -398,7 +399,7 @@
 @container founder-card (max-width: 340px) {
   :root[data-ui="poster"] .founder-layout {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "stage" "text" "why" "actions" "note";
+    grid-template-areas: "stage" "text" "why" "actions" "license" "note";
   }
   :root[data-ui="poster"] .founder-stage {
     padding-bottom: 8px;

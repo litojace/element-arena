@@ -4,6 +4,7 @@ import { sellCoins } from "./coin-fakes";
 import { openLobby, settle, snap } from "./helpers";
 import { fakeStore, founderServer } from "./founder-fakes";
 import { guestAccount, savesAndComesBack } from "./guest-saves";
+import { expectLicense, publishTerms } from "./license-line";
 import { expectMarksWhole } from "./marks-cut";
 import { shopServer } from "./shop-server";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
@@ -24,6 +25,7 @@ const label = (s: Size) => `${s.width}x${s.height}${s.island ? "-island" : ""}`;
 
 async function openShop(page: Page, size: Size, lang: Locale) {
   await page.addInitScript((id) => localStorage.setItem("ea-locale", id), lang);
+  await publishTerms(page);
   await shopServer(page, {});
   const errors = await openLobby(page);
   if (size.island) await setInsets(page, ISLAND);
@@ -132,6 +134,7 @@ for (const lang of ["en", "es", "vi"] as Locale[])
         expect(await crestProblems(card)).toEqual([]);
         await expect(buy).toContainText("$9.99");
         await expect(buy).toHaveClass(/is-primary/);
+        await expectLicense(card, lang);
         const restore = card.locator("[data-founder-restore]");
         // Neighbours one height, 44 px touch targets, labels on one line.
         const [b, r] = [

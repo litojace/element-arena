@@ -308,3 +308,15 @@
     font-size: min(24px, 100cqi / (2.6 + 0.62 * var(--price-length)));
   }
 }
+/* A phone held sideways: the license line under the packs takes its room
+   from the gaps and the pictures, so all five still show at once. */
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .coin-tab {
+    gap: 7px;
+    /* From the top: below, the line's link has a finger's height. */
+    margin-block: 2px auto;
+  }
+  :root[data-ui="poster"] .coin-pack-art {
+    aspect-ratio: 7 / 5;
+  }
+}

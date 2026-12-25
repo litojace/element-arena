@@ -1,6 +1,8 @@
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { licenseLine, termsUrl } from "../../apps/client/src/legal/terms-page";
+import { TERMS_VERSION } from "../../packages/shared/src/terms";
 import { DRAFT_MARK, legalDraftsIn } from "../../scripts/legal-drafts.mjs";
 
 // Legal pages the owner and a lawyer haven't approved yet live in
@@ -10,6 +12,20 @@ const ROOT = path.resolve(__dirname, "../..");
 const DRAFTS = path.join(ROOT, "apps/client/legal-drafts");
 const SERVED = ["apps/client/public", "apps/site"];
 const drafts = readdirSync(DRAFTS).filter((name) => name.endsWith(".html"));
+
+describe("the Terms page and the game", () => {
+  it("go together: the game asks and links only once the page is published", () => {
+    // TERMS_VERSION (packages/shared/src/terms.ts) opens the Agree panel and
+    // the links; without the page they would lead nowhere.
+    const published = existsSync(
+      path.join(ROOT, "apps/client/public/terms.html"),
+    );
+    expect(TERMS_VERSION !== null).toBe(published);
+    if (TERMS_VERSION) expect(TERMS_VERSION).toMatch(/^\d{4}-\d\d-\d\d$/);
+    expect(termsUrl() !== null).toBe(published);
+    expect(licenseLine().includes("<a ")).toBe(published);
+  });
+});
 
 describe("legal drafts", () => {
   it("are marked as drafts, for people and for search engines", () => {

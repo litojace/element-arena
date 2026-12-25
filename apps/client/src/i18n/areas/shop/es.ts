@@ -1358,6 +1358,8 @@ const lines: Lines<typeof shop> = {
     "Gracias por apoyar el juego desde tan pronto. ¡Aquí tienes tu botín!",
   // Coin packs (iap/coin-purchase.ts, docs/coin-packs.md).
   "shop.coins.tab": "Monedas",
+  "shop.license":
+    "Al comprar obtienes una licencia para usar esto en el juego, no su propiedad.",
   "shop.coins.what":
     "Con monedas compras skins, efectos y mascotas. Todo eso también se consigue jugando.",
   "shop.coins.sum": "{base} monedas más {bonus} de regalo, {total} en total",

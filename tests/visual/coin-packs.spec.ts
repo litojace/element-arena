@@ -5,6 +5,7 @@ import { sellCoins, US_PRICES, type CoinSale } from "./coin-fakes";
 import { fakeStore, founderServer } from "./founder-fakes";
 import { guestAccount, openSaveCard } from "./guest-saves";
 import { openLobby, settle, snap } from "./helpers";
+import { expectLicense, publishTerms } from "./license-line";
 import { expectMarksWhole } from "./marks-cut";
 import { shopServer, type ShopServer } from "./shop-server";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
@@ -43,6 +44,7 @@ async function openShop(browser: Browser, o: Opened = {}) {
     (id) => localStorage.setItem("ea-locale", id),
     o.lang ?? "en",
   );
+  await publishTerms(page);
   if (o.sale === null) await fakeStore(page);
   else await sellCoins(page, o.sale);
   if (o.sale?.guest) await guestAccount(page);
@@ -169,6 +171,7 @@ for (const lang of ["en", "es", "vi", "zh-Hans", "ja", "ko"] as Locale[])
         );
         await expect(buy(page, n)).toHaveText(US_PRICES[n]);
       }
+      await expectLicense(page.locator(".coin-tab"), lang);
       expect(
         await layoutProblems(page, {
           inset: size.island ? ISLAND : undefined,

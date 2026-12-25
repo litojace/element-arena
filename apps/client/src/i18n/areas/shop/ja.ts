@@ -1290,6 +1290,8 @@ const lines: Lines<typeof shop> = {
     "こんなに早くから応援してくれてありがとう。ごほうびをどうぞ！",
   // Coin packs (iap/coin-purchase.ts, docs/coin-packs.md).
   "shop.coins.tab": "コイン",
+  "shop.license":
+    "購入で得られるのは、ゲーム内で使うためのライセンスです。所有権ではありません。",
   "shop.coins.what":
     "コインでスキン、エフェクト、ペットが買えるよ。どれも、遊んでためたコインでも買えるよ。",
   "shop.coins.sum": "{base}コインに{bonus}コインのおまけ、合計{total}コイン",
