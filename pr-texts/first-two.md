@@ -38,9 +38,9 @@ A new kind of cosmetic, won in Story mode: knock an opponent out and about a sec
 
 ## Checks
 
-- **Unit and integration,** with main 2781db2a (the chapters' frames, #1670) merged in, head 0de2e449: 10,816 passed, 1 skipped.
-- **Visual, locally, on that head:** 7 spec files, 105 passed: the finishes, the Wardrobe, Shop previews, prize cards, the story's prizes, the map and the Notebook.
-- **Earlier, on main 2a6f4beb:** `effect-budget`, `match-nothing-loads`, `finish-sounds` and the trail pass too. The Reveal, stickers, round ends, the Lobby and the other story screens passed on main 470464ea or 7843e678 and were not run again since.
+- **Unit and integration,** with main 015fdadd (one big scene at a time, #1712) merged in, head 61636fb5: 11,341 passed, 1 skipped, 1 failed: the count of flat files, run before the merge was marked resolved, when git lists a clashing file three times. Run again after it: passes.
+- **Visual, locally, on that head:** 11 spec files, 112 passed: the finishes and their sounds, `effect-budget`, `match-nothing-loads`, the Wardrobe (with a skin's own scene), Shop previews, prize cards, the story's prizes, still cosmetics.
+- **Earlier:** the map and the Notebook passed on main 2781db2a, the trail on 2a6f4beb. The Reveal, stickers, round ends, the Lobby and the other story screens passed on main 470464ea or 7843e678. None of these were run again since.
 - **Volumes:** at least 4 dB under every new knockout sound from #1595; `finish-sounds` holds at least 3 dB.
 - **On the new fight shadow (#1616):** filmed again and looked at up close, full show and small version.
 - **The story trail** was painted again: the pictures are identical, only the fingerprint moved.
