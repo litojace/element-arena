@@ -10,6 +10,7 @@ import {
   creatureSvgRenderer,
   type CreaturePart,
 } from "../../apps/client/src/creature-design";
+import { profilePartOrder } from "../../apps/client/src/creature-profile";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import { lotusSpot } from "../../apps/client/src/skins/legend-details";
 import { shapesOf } from "../../apps/client/src/skins/svg-points";
@@ -99,11 +100,10 @@ describe("Tidefin's weapon on its back", () => {
 
   // The shafts ran to a point below: a trident's cord hung beside its own, and
   // a pinwheel's stick missed the hub.
-  it.each(
-    Object.keys(SKIN_ART).filter(
-      (skin) => skin.startsWith("tidefin-") && SKIN_ART[skin].onPole,
-    ),
-  )("has its head on its pole: %s", (skin) => {
+  const POLES = Object.keys(SKIN_ART).filter(
+    (skin) => skin.startsWith("tidefin-") && SKIN_ART[skin].onPole,
+  );
+  it.each(POLES)("has its head on its pole: %s", (skin) => {
     for (const dir of VIEWS) {
       const line = wornWeapon("tidefin", dir, "pole")!;
       const own = drawn(dir, skin.replace("tidefin-", ""))("backpiece");
@@ -111,6 +111,25 @@ describe("Tidefin's weapon on its back", () => {
         own,
       )!;
       expect([Number(x), Number(y)], dir).toEqual([...line.tip]);
+    }
+  });
+
+  it("lies over a cape from behind, under the tail", () => {
+    const order = profilePartOrder("up", "tidefin"),
+      at = (part: CreaturePart) => order.indexOf(part);
+    expect(at("backpiece")).toBeGreaterThan(at("scarf"));
+    expect(at("tail")).toBeGreaterThan(at("backpiece"));
+  });
+
+  // They floated on the back, and the pinwheel's stick had no outline.
+  it.each(POLES)("has its pole outlined and held by a loop: %s", (skin) => {
+    for (const dir of VIEWS) {
+      const own = drawn(dir, skin.replace("tidefin-", ""))("backpiece");
+      expect(own.includes("data-loop"), dir).toBe(dir === "up");
+      const widths = [
+        ...own.matchAll(/<path d="M[^"]+" fill="none"[^>]*?width="([\d.]+)"/g),
+      ].map(([, width]) => Number(width));
+      expect(Math.max(...widths) - Math.min(...widths), dir).toBeGreaterThan(1);
     }
   });
 

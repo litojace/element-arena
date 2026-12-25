@@ -87,6 +87,11 @@ export const SPINNING_WINGS = new Set<CharacterId>(["auralynx"]);
  * their tail from behind: the tail tucks under it.
  */
 const TAIL_UNDER_BACK = new Set<CharacterId>(["terradon", "wombolder"]);
+/**
+ * Champions that wear their weapon on their back (champion-redesign's
+ * BackWeapon): from behind it goes over a cape (`scarf`).
+ */
+const WEAPON_ON_BACK = new Set<CharacterId>(["tidefin"]);
 export function profilePartOrder(
   dir: ArticulatedFacing,
   id: CharacterId = "voltkit",
@@ -129,6 +134,8 @@ export function profilePartOrder(
       ? ["wings", "backpiece"]
       : ["backpiece", "wings"];
   const under: CreaturePart[] = ring ? ["wings"] : [];
+  if (WEAPON_ON_BACK.has(id))
+    return [...lower, ...face, "hat", "wings", "scarf", "backpiece", "tail"];
   return TAIL_UNDER_BACK.has(id)
     ? [...lower, ...under, ...face, "hat", "tail", ...back, "scarf"]
     : [...lower, ...under, ...face, "hat", ...back, "scarf", "tail"];

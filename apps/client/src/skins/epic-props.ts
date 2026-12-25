@@ -114,9 +114,9 @@ const HERO: Details = {
       k.path(`M${x - 2.2} ${y + 1}L${x} ${y - 20}L${x + 2.2} ${y + 1}Z`, "#e8b84a", k.ink, 0.9) + k.path(`M${x - off} ${y - 13}l-2.4 2.4l2.2 -0.2Z M${x + off} ${y - 13}l2.4 2.4l-2.2 -0.2Z`, "#c8902a", k.ink, 0.5) +
       k.rect(x - 7, y + 2.4, 14, 3, 1.2, "#c8902a", k.ink, 0.7) + k.circle(x, y + 3.9, 1.7, "#f4f0ff", k.ink, 0.5) +
       k.lume("pulse", k.circle(x - 10, y - 15, 1.6, "#bff6ff", "none", 0) + k.circle(x, y - 20, 1.8, "#bff6ff", "none", 0) + k.circle(x + 10, y - 15, 1.6, "#bff6ff", "none", 0), 3, "#7ff0ff") + `</g>`;
-    const shaft = (d: string) => k.line(d, k.ink, 4) + k.line(d, gold, 2.4);
+    const shaft = (d: string) => k.line(d, gold, 2.4);
     // (`poleOnBack` turns its head from straight down.)
-    if (!poleOnBack(k, "trident", (x, y, turn) => prongs(0.6)(x, y, turn + 180), shaft)) slung(k, gold, 2.4, prongs(2));
+    if (!poleOnBack(k, "trident", (x, y, turn) => prongs(0.6)(x, y, turn + 180), "#1f6f86", shaft)) slung(k, gold, 2.4, prongs(2));
   },
   // Prism Fist: a cluster of great prism crystals rising off its back.
   auralynx(k) {

@@ -1065,16 +1065,16 @@ const DETAILS: Details = {
         0.8,
       ) +
       "</g>";
-    // The leash, coiled from the tail.
+    // The leash, coiled from the tail. On a redesigned one it curls short and
+    // outward, clear of the tip of the blade worn there.
     const tail = [
       bx + Math.sin((-s * 18 * Math.PI) / 180) * 28,
       by + Math.cos((s * 18 * Math.PI) / 180) * 28,
     ];
-    const leash = k.line(
-      `M${f(tail[0])} ${f(tail[1])}q${-s * 4} 4 ${-s * 2} 7q${s * 3} 2 ${s * 1} 5q${-s * 3} 1 ${-s * 1} 4`,
-      "#2b2f3d",
-      1,
-    );
+    const coil = redesignOf(k.id)
+      ? `q${s * 3} 4 ${s * 6} 1q${s * 3} -3 ${s * 5} 0q${s * 1} 3 ${-s * 2} 3`
+      : `q${-s * 4} 4 ${-s * 2} 7q${s * 3} 2 ${s * 1} 5q${-s * 3} 1 ${-s * 1} 4`;
+    const leash = k.line(`M${f(tail[0])} ${f(tail[1])}${coil}`, "#2b2f3d", 1);
     if (k.back) k.put("scarf", board + leash);
     else k.put("body", board + leash, true);
   },

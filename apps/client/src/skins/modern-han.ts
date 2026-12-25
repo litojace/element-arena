@@ -522,6 +522,7 @@ export const HAN: Record<CharacterId, Design> = {
           "#3aa8a0",
           0.5,
         ),
+      suit,
     );
     // Goggles up on the brow: a strap and an oval mask of glass.
     // The strap wraps the head, meeting its outline on both sides.

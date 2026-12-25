@@ -384,7 +384,7 @@ export const HUA: Record<CharacterId, Design> = {
     // Held where its fin-blade was (SkinArt.heldOff): up on its shaft in a
     // redesigned paw, in every view; today grip up, its blade past the paw.
     if (redesignOf(k.id))
-      poleInHand(k, "paddle", paddle, (d) => k.line(d, WOOD, 2.4));
+      poleInHand(k, "paddle", paddle, RED, (d) => k.line(d, WOOD, 2.4));
     else if (!k.back) {
       const { hx: px, hy: py, tx, ty } = bladeLine(k);
       const len = Math.hypot(px - tx, py - ty),

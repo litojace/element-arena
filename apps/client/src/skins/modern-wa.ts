@@ -681,18 +681,23 @@ export const WA: Record<CharacterId, Design> = {
         : carp,
     );
     // In the paw, where its fin-blade was (legend-details.ts poleInHand).
-    poleInHand(k, "pinwheel", (px, py) => {
-      const blades = [0, 1, 2, 3, 4, 5]
-        .map((i) => {
-          const a = (i / 6) * Math.PI * 2;
-          return `<path d="M${px} ${py}L${f(px + Math.cos(a) * 12)} ${f(py + Math.sin(a) * 12)}L${f(px + Math.cos(a + 0.6) * 9)} ${f(py + Math.sin(a + 0.6) * 9)}Z" fill="${["#ff5a4a", "#ffd84a", "#4aa0ff"][i % 3]}" stroke="${k.ink}" stroke-width="0.5"/>`;
-        })
-        .join("");
-      return (
-        k.lume("pulse", blades, 3, "#ffd84a") +
-        k.circle(px, py, 2.2, GOLD, k.ink, 0.5)
-      );
-    });
+    poleInHand(
+      k,
+      "pinwheel",
+      (px, py) => {
+        const blades = [0, 1, 2, 3, 4, 5]
+          .map((i) => {
+            const a = (i / 6) * Math.PI * 2;
+            return `<path d="M${px} ${py}L${f(px + Math.cos(a) * 12)} ${f(py + Math.sin(a) * 12)}L${f(px + Math.cos(a + 0.6) * 9)} ${f(py + Math.sin(a + 0.6) * 9)}Z" fill="${["#ff5a4a", "#ffd84a", "#4aa0ff"][i % 3]}" stroke="${k.ink}" stroke-width="0.5"/>`;
+          })
+          .join("");
+        return (
+          k.lume("pulse", blades, 3, "#ffd84a") +
+          k.circle(px, py, 2.2, GOLD, k.ink, 0.5)
+        );
+      },
+      INDIGO,
+    );
   },
   // Maneki Neko, the beckoning lucky cat: a red bib on a bell collar, the
   // big gold bell ringing with light, a gold koban coin on the chest that
