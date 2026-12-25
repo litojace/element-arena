@@ -9,26 +9,31 @@ import {
 } from "../../props/drum-feathers";
 import type { TailoredLayers, TailorView } from "../../types";
 
-/** Plumes before its own crest, and a Lạc bird of bronze over the brow. */
-const FRONT: readonly Plume[] = [
-  { root: [76, 66], lean: -25, long: 44 },
-  { root: [87, 62], lean: -11, long: 54 },
-  { root: [113, 62], lean: 11, long: 54 },
-  { root: [124, 66], lean: 25, long: 44 },
-];
+/** One tuft of plumes, tall and close, behind a Lạc bird of bronze. */
+const tuft = (x: number, y: number, lean: number): readonly Plume[] =>
+  (
+    [
+      [-9, 50],
+      [-4.4, 60],
+      [0, 66],
+      [4.4, 60],
+      [9, 50],
+    ] as const
+  ).map(([spread, long]) => ({
+    root: [+(x + spread * 0.5).toFixed(1), y],
+    lean: lean + spread,
+    bow: spread / 9,
+    long,
+  }));
 const PLUMES: Record<RedesignView, readonly Plume[]> = {
-  down: FRONT,
-  left: [
-    { root: [92, 61], lean: 3, long: 54 },
-    { root: [103, 61], lean: 15, long: 54 },
-    { root: [114, 63], lean: 28, long: 48 },
-  ],
-  up: FRONT,
+  down: tuft(100, 62, 0),
+  left: tuft(97, 62, 9),
+  up: tuft(100, 62, 0),
 };
 /** Behind the head there is only the band. */
 const BIRD: Partial<Record<RedesignView, { at: Pt; size: number }>> = {
-  down: { at: [101, 56], size: 1.02 },
-  left: { at: [83, 55.6], size: 0.88 },
+  down: { at: [101, 57], size: 1.34 },
+  left: { at: [87, 55.6], size: 1.2 },
 };
 const BAND: Record<RedesignView, BronzeBand> = {
   down: {

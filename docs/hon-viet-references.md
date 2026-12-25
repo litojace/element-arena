@@ -198,10 +198,11 @@ These four, too, were read through search excerpts only.
   Đông Sơn drums, some with spears, axes and bows; a figure leading a rite wears
   a feathered hat. Đông Sơn breastplates are few: rectangular with loops, or
   square with holes to tie them by. For the body, later.
-- Our choice: four slender plumes, a cast bronze band with the drums' small
-  circles, and a Lạc bird in flight over the brow. We found no description of
-  the headdress exact enough to copy.
-- **Keep away from** a full fan of broad, eyed feathers round a band: it reads
+- Our reading: one upright tuft of tall slim plumes, behind a Lạc bird in flight
+  cast in bronze, on a band with the drums' small circles. The boat dancers of
+  the drums are often shown with tall plumes; we found no description exact
+  enough to copy.
+- **Keep away from** feathers fanned or spread along a band: they read
   as the war bonnet of the North American Plains, which this is not.
 
 Sources: [National Museum of History, bulletin](https://baotanglichsu.vn/DataFiles/2026/02/News/Tieng%20Viet/6.2.2026/Thong%20bao%20KH/003.pdf),

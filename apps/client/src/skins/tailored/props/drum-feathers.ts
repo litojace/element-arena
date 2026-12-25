@@ -17,18 +17,20 @@ export interface Plume {
   root: Pt;
   /** How far it leans from upright, in degrees. */
   lean: number;
+  /** Which way its tip bends, and how much: -1 to 1. */
+  bow: number;
   long: number;
 }
 const VANE = { lit: "#fffaf0", base: "#f3e3bf", deep: "#c39a5a" },
   QUILL = "#7a4a1c",
   BRONZE = { lit: "#ffdf94", base: "#c98a35", deep: "#6d3f12", ink: "#4a2a0c" };
 
-const plume = (k: Kit, { root, lean, long }: Plume, i: number) => {
-  // Slender as a reed, and its tip bows outward.
-  const bow = Math.sign(lean) * long * 0.2,
+const plume = (k: Kit, { root, lean, bow: bent, long }: Plume, i: number) => {
+  // Slender as a reed, and its tip bends outward.
+  const bow = bent * long * 0.14,
     tip = `${bow.toFixed(1)} ${-long}`,
     quill = `M0 0Q0 ${(-long * 0.6).toFixed(1)} ${tip}`,
-    vane = `M-1.6 0C-6 ${-long * 0.4} ${bow * 0.3 - 6} ${-long * 0.86} ${tip}C${bow * 0.4 + 5.4} ${-long * 0.8} 5.4 ${-long * 0.4} 1.6 0Z`;
+    vane = `M-1.6 0C-4.8 ${-long * 0.4} ${bow * 0.3 - 5} ${-long * 0.86} ${tip}C${bow * 0.4 + 4.6} ${-long * 0.8} 4.4 ${-long * 0.4} 1.6 0Z`;
   return group(
     k.form(
       vane,
@@ -60,7 +62,7 @@ const plume = (k: Kit, { root, lean, long }: Plume, i: number) => {
 export const plumes = (k: Kit, all: readonly Plume[]) =>
   all
     .map((p, i) => ({ p, i }))
-    .sort((a, b) => Math.abs(b.p.lean) - Math.abs(a.p.lean))
+    .sort((a, b) => Math.abs(b.p.bow) - Math.abs(a.p.bow))
     .map(({ p, i }) => plume(k, p, i))
     .join("");
 
