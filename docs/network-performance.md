@@ -3054,6 +3054,24 @@ fighters at Low, 2v2 and free-for-all, to 110 draws and 1.95 megapixels
 filled a frame. Both builds pass it. It fails when Low draws at 1.5 pixels
 instead of 1.25 (2.4 megapixels).
 
+## A name plate's shade is its words' (25 Dec 2026)
+
+A plate moves with its fighter on a layer of its own (`will-change:
+transform`) and had a `filter: drop-shadow` too. The browser keeps such a
+layer without its filter: every frame it showed, it drew the plate off-screen,
+blurred it and laid it on, though only its place had changed. Counted in
+Chromium's trace in the seeded 2v2 at Low, a frame took seven render passes,
+four of them for the four plates.
+
+Now what stands on the plate wears the shade (`--plate-shade`, style.css), and
+the browser keeps the blurred picture: the four passes are gone. At 2.81×,
+hurt, nearly out and in both teams' colours, on a light and a dark court, no
+pixel moved by more than 7 of 255, but for a gap 2 px wide between your own
+low-health mark and its bar, a little darker. So: **never a `filter` on what
+has `will-change: transform` and moves in a fight**
+(`tests/visual/plate-shade.spec.ts`). How much a slow phone gains is not
+measured yet.
+
 ## Heat: what a resting screen costs (25 Dec 2026)
 
 A fast phone ran hot with the game open and dropped a few frames in the

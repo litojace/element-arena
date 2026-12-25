@@ -2367,6 +2367,12 @@ body.battle-still .spectator {
   max-width: 220px;
   white-space: nowrap;
   --plate-shade: drop-shadow(0 2px 2px #080f24);
+}
+/* What stands on the plate wears the shade, never the plate: it moves with
+   its fighter on a layer of its own (will-change below), and the browser
+   blurs such a layer anew in every frame it shows
+   (docs/network-performance.md, "A name plate's shade is its words'"). */
+.player-nameplate > * {
   filter: var(--plate-shade);
 }
 .battle-nameplate {
@@ -2433,6 +2439,8 @@ body.battle-still .spectator {
   width: 14px;
   height: 14px;
   margin-left: -57px;
+  /* Its shade falls under the bar's edge, not over it. */
+  z-index: -1;
   /* It fades in as health drops low (match-badge.css bearing-in). */
   animation: bearing-in 0.16s ease-out;
 }
