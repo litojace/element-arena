@@ -32,6 +32,9 @@ const step = (place: number, m: CastMember) =>
 const beside = (place: number, m: CastMember) =>
   `<small class="rx-beside">${place} · ${esc(m.you ? t("hub.seat.you") : m.name)}</small>`;
 
+/** The results have faded in over the court by then, on a slow phone too. */
+const FADED_IN_MS = 600;
+
 export class ResultsStage {
   readonly element = document.createElement("div");
   private readonly scene = document.createElement("div");
@@ -42,7 +45,8 @@ export class ResultsStage {
   private work: (() => void | Promise<void>)[] = [];
   private working = false;
   private disposed = false;
-  private shown = false;
+  /** When the results came on (performance.now), while they show. */
+  private shownAt?: number;
   /** Who has the stage alone, until its victory scene is over. */
   private soloist?: StageActor;
 
@@ -125,7 +129,7 @@ export class ResultsStage {
       await nextFrame();
     }
     this.working = false;
-    if (this.shown || this.disposed) return;
+    if (this.shownAt !== undefined || this.disposed) return;
     for (const a of this.actors.values()) a.sleep();
     this.element.classList.add("is-asleep");
   }
@@ -136,6 +140,14 @@ export class ResultsStage {
       (this.boss?.ready() ?? true)
     );
   }
+  /** Its ground hides the whole court: painted, and faded in. */
+  covers(now: number) {
+    return (
+      this.shownAt !== undefined &&
+      now - this.shownAt > FADED_IN_MS &&
+      !this.work.length
+    );
+  }
   /** How far it is, for whoever waits (arena-wait.ts). */
   mark() {
     const ready = [...this.actors.values()].filter((a) => a.ready()).length;
@@ -144,7 +156,7 @@ export class ResultsStage {
 
   /** The match is over: everyone where they ended up, moving `after` ms on. */
   show(cast: Cast, into: Element, after = 0) {
-    this.shown = true;
+    this.shownAt ??= performance.now();
     this.element.classList.remove("is-waiting", "is-asleep");
     into.prepend(this.element);
     const members = cast.kind === "podium" ? cast.places : cast.members,
@@ -215,8 +227,8 @@ export class ResultsStage {
 
   /** Unseen again: another match is on. */
   hide() {
-    if (!this.shown) return;
-    this.shown = false;
+    if (this.shownAt === undefined) return;
+    this.shownAt = undefined;
     this.soloist = undefined;
     this.markSolo();
     for (const a of this.actors.values()) a.sleep();

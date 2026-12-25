@@ -34,6 +34,8 @@ export function prepareStage(s: Snapshot, you: string) {
 /** It is made (or there is nothing to make): the fight may start. */
 export const stageReady = () => stage?.ready() ?? true;
 export const stageMark = () => stage?.mark() ?? "";
+/** The results hide the whole court: the fight under them need not be drawn. */
+export const stageCovers = (now: number) => stage?.covers(now) ?? false;
 
 export function showStage(
   s: Snapshot,

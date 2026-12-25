@@ -157,3 +157,14 @@ ready).
 - The match report and what the server sends are unchanged: "the opponent
   left" is read from the first finished snapshot (a duel waits, paused,
   while somebody is away, so a match that ends with them away was given up).
+
+## Nothing made in view, nothing drawn unseen
+
+The stage is made in the round's countdown and asleep through the fight.
+From the moment the results are on the page nothing is fetched, painted or
+read back, but an aura's still rings, painted once at the size they settle
+at (about 2 ms), and a story prize's thumbnail, a file the app already keeps.
+Once the ground has faded in over the court, the fight under it is no longer
+drawn (`stageCovers`, asked by ArenaScene each frame): 96 draw calls in
+0.4 s of a finished 1v1 became none. It goes on being updated, so the next
+round or a rematch draws at once. `tests/visual/results-opens.spec.ts`.

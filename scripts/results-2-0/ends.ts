@@ -69,6 +69,8 @@ export interface End {
     | { kind: "story"; stage: string; mode: "ffa" | "duel" }
     /** A story chapter's Keeper stage: the server's own raid room. */
     | { kind: "keeper"; stage: string };
+  /** Run on the harness's snapshot `s` before the fight: who else is in it. */
+  seats?: string;
   /** Run on the harness's snapshot `s`, as the match ends. */
   end: string;
   /** More than any stage gives today: on a phone its rewards scroll. */
@@ -306,7 +308,8 @@ export const ENDS: End[] = [
     name: "raid-four",
     what: "Raid, bốn người, hạ boss",
     room: { kind: "raid", boss: "grumblecrag" },
-    end: `const kai = s.players.find((p) => p.id === "p2"); s.players.push({ ...kai, id: "p3", name: "Rae", character: "tidefin" }, { ...kai, id: "p4", name: "Mina", character: "coilemur" }); ${raid(true)} Object.assign(s.raid.contributions, { p3: { damage: 2960, revives: 0, pillars: 1 }, p4: { damage: 2540, revives: 0, pillars: 0 } }); ${withFriend("paid")}`,
+    seats: `const kai = s.players.find((p) => p.id === "p2"); s.players.push({ ...kai, id: "p3", name: "Rae", character: "tidefin" }, { ...kai, id: "p4", name: "Mina", character: "coilemur" });`,
+    end: `${raid(true)} Object.assign(s.raid.contributions, { p3: { damage: 2960, revives: 0, pillars: 1 }, p4: { damage: 2540, revives: 0, pillars: 0 } }); ${withFriend("paid")}`,
     // …and a level: everything a raid can pay at once.
     pay: { xpBefore: 4060, coins: 0 },
   },
@@ -482,21 +485,25 @@ export async function playOut(page: Page, end: End, look: Look = PHONE) {
   if (room.kind === "keeper") await holdKeeper(page, room.stage);
   await setInsets(page, look.inset);
   await answerReports(page, end);
-  await countIn(page);
+  await countIn(page, end.seats);
   await finish(page, end);
   await saved(page, end);
   return errors;
 }
 
 /** A round's countdown, as in a real match: the results' stage is made then. */
-async function countIn(page: Page) {
-  const push = (phase: string) =>
-    page.evaluate((phase) => {
-      const w = window as any;
-      w.__snap.phase = phase;
-      w.__push();
-    }, phase);
-  await push("countdown");
+async function countIn(page: Page, seats = "") {
+  const push = (phase: string, change = "") =>
+    page.evaluate(
+      ({ phase, change }) => {
+        const w = window as any;
+        w.__snap.phase = phase;
+        new Function("s", change)(w.__snap);
+        w.__push();
+      },
+      { phase, change },
+    );
+  await push("countdown", seats);
   await page
     .locator(".rx-stage.is-asleep")
     .waitFor({ state: "attached", timeout: 30_000 });
