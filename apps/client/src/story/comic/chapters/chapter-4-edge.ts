@@ -88,7 +88,7 @@ const afterThem = [
   anEcho("halcyra", "left", { x: 66.5, bottom: 49, height: 12 }),
 ];
 /** Where the camera ends up: down after the dreams. */
-const OVER_THE_EDGE = { x: 1, y: 12, zoom: 1.25 };
+const OVER_THE_EDGE = { x: 6, y: 12, zoom: 1.25 };
 
 export const CHAPTER_4_EDGE: Comic = {
   id: "ch4.edge",
@@ -108,7 +108,7 @@ export const CHAPTER_4_EDGE: Comic = {
           ms: 5400,
           cues: [{ at: 100, cue: "breeze" }],
           camera: {
-            from: { x: 5, y: 12, zoom: 1.25 },
+            from: { x: 10, y: 12, zoom: 1.25 },
             to: OVER_THE_EDGE,
             at: 300,
             ms: 1900,
