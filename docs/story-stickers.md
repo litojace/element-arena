@@ -125,10 +125,11 @@ npx playwright test --config scripts/sticker-paint/playwright.config.ts
 `tests/unit/stickers.test.ts` fails when the pictures are older than the
 drawings. Look at a new one at 3× and at 44 px on a court's floor.
 A Keeper comes from `keeper-figure.ts`: its 2.0 design
-(`boss-redesign/in-use.ts`), placed by the fight's own code. Fawnfare comes
-from `fawn-figure.ts`. No hash follows their own art: paint again when it
-changes. `tests/unit/sticker-keepers.test.ts` fails when a pose places a piece
-its design doesn't have.
+(`boss-redesign/in-use.ts`), placed by the fight's own code. A sticker names
+its Keeper and pose in its `keeper` entry, and `draw` says where it stands.
+Fawnfare comes from `fawn-figure.ts`; no hash follows its art: paint again when
+it changes. `tests/unit/sticker-keepers.test.ts` fails when a pose places a
+piece its design doesn't have.
 
 ## When a champion is redrawn
 
@@ -152,3 +153,11 @@ and looks:
 Five show Keepers (`c1-hmph`, `c2-royal`, `c2-stay`, `c3-which`, `c4-yawn`) and
 the finale's four Fawnfare (Cragmuff hugs it in `finale-hug`,
 with a bent foreleg of its own: `cragmuff-hug.ts`).
+
+## When a Keeper is redrawn
+
+`painted/inputs.json` remembers each Keeper too: the files that paint its
+design (its folder in `boss-redesign/` and `boss-redesign/kit/`) and where the
+fight's code puts its pieces in the stickers' poses. The same test fails,
+naming the Keeper and its stickers, when either changes. Paint again, and look
+at each one: a kit change turns all of them red, though most come out the same.

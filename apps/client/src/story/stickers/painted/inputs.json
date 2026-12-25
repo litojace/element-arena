@@ -1,13 +1,19 @@
 {
-  "inputs": "0793cd80ef3ff679fbe77ef2e1e95acd9ec6083d9f5384506bdc3651cd5451d4",
+  "inputs": "942c292cec65113a2bd87a0b66c3b8c35ccf63fe970cf8b42ff5e2434ce14b7a",
   "champions": {
     "astrabun": "b694b0e9f6f5c415cf1d1d14fb193278e995d77655849e28ba27d730496efd17",
     "duskveil": "ecf37217bbb3902fa4c35913a5d00fa2c85dc64642b576e90b3d3dbf1aa22bab",
-    "glacelle": "20bb392e2dd2ba4dd391fe4128c55c9a8aed228241d1886103a051d8f1f787cc",
+    "glacelle": "5c02a6b10bd2bda84e6e4131e5703f9998993229d477968d8873ca4f698be5d2",
     "mystowl": "5c94a56bef0a38adef29458e34bbde1104c42b57a753a6b232f6328c80b89077",
     "shadopus": "7cecefeeb5edb4baa80e10cc2d4e2fc2b69bb9282bab2e06a824401f381d58f5",
     "terradon": "f31113a7884341021c68834499bb3eef3d3f3f458413e01ecc9a3a34a25c091f",
     "tidefin": "4974d9b14cdb067110387436c865fad924e54cd69ff275fd1b09f84d66cec00c",
     "wombolder": "ab901f4dfbb063821d5b2b7aa8632e2cb4314b3938b2cd60a687fd68e37815b0"
+  },
+  "keepers": {
+    "gloomshade": "8750a6592de88dc9d204f3373404ff413d02fd96e44d8c2e817213454b68dbb5",
+    "grumblecrag": "9afcd9638011ec328ef155be5a3c42a37346323772b7944ca2506c7ac5d3fbb2",
+    "somnara": "c037b21e0420d0780fa167c9b958afaa5b31fe7e7b0cd9126945fadf4fb4f265",
+    "tidewyrm": "fcdcbe0be22cec9a4e04b97ad4ef59f24473c065e3ab2028d0b5a4af07b34596"
   }
 }

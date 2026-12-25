@@ -30,6 +30,8 @@ export interface HornShape {
 const STEPS = 90;
 /** How far the coil steps towards the viewer's side as it winds in. */
 const LEAD = 0.5;
+/** The outline's width. */
+const PEN = 2.4;
 
 function centerLine(c: Coil, h: HornShape, grow: number) {
   const out: (Pt & { w: number })[] = [];
@@ -99,13 +101,26 @@ export function paintHorn(
       [1, tone(m.amber, 0.16 + 0.3 * clamp(-lit) - 0.12 * clamp(lit))],
     ]);
     ctx.fill(slab);
-    const wallLine = (p: Pt, q: Pt) => line(ctx, through([p, q]), edge, 2.4);
+    const wallLine = (p: Pt, q: Pt) => line(ctx, through([p, q]), edge, PEN);
     wallLine(a.p, b.p);
     wallLine(a.q, b.q);
   }
+  closeTip(ctx, nodes, edge);
   paintRings(ctx, nodes, shape, m);
   paintShine(ctx, nodes, m);
   if (cracked) paintCracks(ctx, nodes, shape, m, cracked);
+}
+
+/**
+ * The outline round the tube's end. A coil turned from us winds its tip in
+ * over its own amber, where two walls that just stop show as a stray line.
+ */
+function closeTip(ctx: Ctx, nodes: (Pt & { w: number })[], edge: string) {
+  const { p, q, along } = wall(nodes, STEPS),
+    end = nodes[STEPS],
+    past = end.w * 1.5,
+    round = { x: end.x + along.x * past, y: end.y + along.y * past };
+  line(ctx, through([p, round, q]), edge, PEN);
 }
 
 /** The step each ring sits at: closer together towards the tip, as the horn thins. */
