@@ -19,6 +19,7 @@ import { LOCALES, MESSAGES } from "../../apps/client/src/i18n/all";
 import type { Snapshot } from "../../packages/shared/src/index";
 import type { PartyWinAward } from "../../packages/shared/src/party-wins";
 import { payoutOf, stageRef } from "../../packages/shared/src/story/rewards";
+import { SPIRE_FLOORS } from "../../packages/shared/src/spire";
 import { storyStage } from "../../packages/shared/src/story/catalog";
 import {
   finishedClimb,
@@ -182,6 +183,17 @@ describe("a match", () => {
     expect([v.main?.id, v.leave?.id]).toEqual(["rematch", "return"]);
     expect(v.ready).toBe("0/2 ready");
   });
+  it("the daily gift: the note when nothing is nearer, always in Details", () => {
+    const gift = "Tomorrow: 40 coins",
+      plain = pvp(finishedMatch("duel", [3, 1]), { gift }),
+      ranked = pvp(finishedMatch("duel", [3, 1]), {
+        gift,
+        record: saved({ rating: RATING }),
+      });
+    expect(plain.note?.text).toBe(gift);
+    expect(ranked.note?.text).toContain("Flare II");
+    for (const v of [plain, ranked]) expect(v.details.lines).toContain(gift);
+  });
   it("three losses to a bot offer practice and an easier one", () => {
     const s = finishedMatch("duel", [1, 3], { vsBot: "hard" } as never);
     expect(pvp(s, { botLosses: 2 }).note).toBeUndefined();
@@ -238,6 +250,17 @@ describe("a boss raid", () => {
     });
     expect(v.note?.text.length).toBeGreaterThan(5);
   });
+  it("says in the table who left and who only stood in", () => {
+    const s = finishedRaid(true, [10, 10, 10], { standIns: ["p3"] });
+    s.players.find((p) => p.id === "p2")!.out = true;
+    const row = (id: string) =>
+      raidEnd({ state: s, myId: "me" }).details.table!.rows.find(
+        (r) => r.name === s.players.find((p) => p.id === id)!.name,
+      )!.sub;
+    expect(row("p2")).toMatch(/left/i);
+    expect(row("p3")).toMatch(/stand-in/i);
+    expect(row("me")).not.toMatch(/left|stand-in/i);
+  });
   it("nobody goes again while a teammate is away", () => {
     const s = finishedRaid(true, [10, 10], { rewardStatus: "saved" });
     s.players.find((p) => p.id === "p2")!.connected = false;
@@ -286,6 +309,26 @@ describe("the Spire", () => {
     expect(v.moments).toMatchObject([{ title: "Zone Breaker", note: "Title" }]);
     // "First clears" is said once, under the coins.
     expect(v.rewards[0].label).toBe("First clears");
+  });
+});
+
+describe("the Spire's top, and floors that didn't save", () => {
+  it("the summit: its own title, and no next zone to open", () => {
+    const top = Math.max(...Object.keys(SPIRE_FLOORS).map(Number)),
+      v = spireEnd({ state: finishedClimb(true, top, top), myId: "me" });
+    expect(v.title).toMatch(/the Spire is yours!$/);
+    expect(v.line).not.toContain("is open");
+  });
+  it("one floor not saved is said, whatever the others did", () => {
+    const save = (status: string) => ({ floor: 9, status, claims: [] }),
+      v = spireEnd({
+        state: finishedClimb(false, 9, 8, [save("saved"), save("unavailable")]),
+        myId: "me",
+      });
+    expect(v.status).toEqual({
+      tone: "error",
+      text: MESSAGES.en["spire.end.saveFailed"],
+    });
   });
 });
 
@@ -416,6 +459,12 @@ describe("watching", () => {
       "podium",
     );
     expect(watchEnd(finishedRaid(false, [5, 5])).mood).toBe("loss");
+  });
+  it("counts one revive and several", () => {
+    const line = (revives: number) =>
+      watchEnd(finishedRaid(true, [5, 5], { revives })).line;
+    expect(line(1)).toMatch(/· 1 revive$/);
+    expect(line(2)).toMatch(/· 2 revives$/);
   });
 });
 

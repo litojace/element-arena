@@ -53,12 +53,13 @@ function waiting(f: EarnedFacts): Status {
 export function earned(f: EarnedFacts): Earned {
   const { journey } = f,
     award = xpAward(journey, f.ref),
+    xp = award ? xpProgress(award) : null,
     rank = f.rating ? rankProgress(f.rating) : null,
     sources = award ? xpSources(award) : "";
   return {
     rewards: [
       ...(f.coins ? [coinsProgress(f.coins)] : []),
-      ...(award ? [xpProgress(award)] : []),
+      ...(xp ? [xp] : []),
       ...(rank ? [rank] : []),
     ],
     moments: momentsOf({ ...f, award }),
@@ -77,6 +78,8 @@ export function earned(f: EarnedFacts): Earned {
             ].join(" · "),
           ]
         : []),
+      // How far into the level, or that it is the last one.
+      ...(xp?.count ? [`${xp.name} · ${xp.count}`] : []),
       ...(sources ? [t("results.end.xpFrom", { list: sources })] : []),
       ...(rank
         ? [[rank.name ?? rank.label, rank.count, rank.note].join(" · ")]

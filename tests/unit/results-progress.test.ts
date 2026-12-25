@@ -9,10 +9,14 @@ import {
   xpProgress,
   xpSources,
 } from "../../apps/client/src/results/end/progress";
+import { earned } from "../../apps/client/src/results/end/earned";
 import { momentsOf } from "../../apps/client/src/results/end/moments";
 import { xpAward } from "../../apps/client/src/results/end/xp-award";
 import { rankColor, type Rating } from "../../packages/shared/src/accounts";
-import { levelThreshold } from "../../packages/shared/src/journey";
+import {
+  MAX_PLAYER_LEVEL,
+  levelThreshold,
+} from "../../packages/shared/src/journey";
 import { paidJourney } from "../helpers/finished-rooms";
 
 const MATCH = "match:m1";
@@ -44,6 +48,13 @@ describe("XP", () => {
     ).meter!;
     expect(same.wraps).toBe(false);
     expect(same.from).toBeLessThan(same.to);
+  });
+  it("Details say how far into the level, or that it is the last", () => {
+    const lines = (xp?: number) =>
+      earned({ journey: paidJourney(MATCH, xp), ref: MATCH } as never).lines;
+    expect(lines()).toContain("Lv 3 · 35 / 150 XP");
+    const top = levelThreshold(MAX_PLAYER_LEVEL) + 500;
+    expect(lines(top)).toContain(`Lv ${MAX_PLAYER_LEVEL} · Max level`);
   });
   it("says where it came from only when it came from several places", () => {
     expect(xpSources(award)).toBe("Match 75 · Missions 50 · Spark 125");

@@ -8,7 +8,7 @@ import { matchTable } from "./match-table";
 import { pvpMode, scoreLine } from "./pvp-end";
 import { raidTable } from "./raid-table";
 import type { Details, EndView } from "./view";
-import { clock } from "./words";
+import { clock, count } from "./words";
 
 /** Nobody on the court is you. */
 const NOBODY = "";
@@ -44,7 +44,7 @@ function watchedRaid(s: Snapshot): EndView {
       place: raid.spire ? t("spire.name") : t("hub.mode.raid"),
     },
     title: t(won ? "match.watch.raidWon" : "match.watch.raidLost", { boss }),
-    line: `${clock(raid.elapsed)} · ${t("match.watch.revives", { n: raid.revives })}`,
+    line: `${clock(raid.elapsed)} · ${count("match.watch.revives", raid.revives)}`,
     cast: raidCast(s, NOBODY),
     details: only(raidTable(s, NOBODY)),
   };
