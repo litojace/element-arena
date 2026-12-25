@@ -21,4 +21,4 @@ Hidden: names, health bars, numbers, rings round the feet, combo words, Inkpurr'
 
 **Caption:** B of the set still fits. "7 raid bosses. All new looks." opens it: for new people we could open with "Tiny team. Big problem." instead.
 
-**Sound:** -14.1 LUFS, peak -1.9 dB, 2 s fade. Each boss sounds as the game plays it, from the very snapshots that were filmed (warnings and blows; the party's small attacks are left out), under the song. The song's own drum breaks make three short quieter spots (4.0, 10.7, 13.1 s). Measured only: nobody has listened to it.
+**Sound:** -14.1 LUFS, peak -1.9 dB, 2 s fade. Each boss sounds as the game plays it, from the very snapshots that were filmed (warnings and blows; the party's small attacks are left out), under the song. The song's own drum breaks make three short quieter spots (4.0, 10.8, 14.2 s). Measured only: nobody has listened to it.
