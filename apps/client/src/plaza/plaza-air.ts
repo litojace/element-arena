@@ -1,0 +1,124 @@
+/**
+ * The small things in the Plaza's air: leaves and petals falling from the
+ * trees, the butterflies about them, and the dragonflies over the pond (what
+ * keeps something between frames is made once for each Plaza).
+ */
+import { GFX } from "../hub-art/gfx";
+import { POND } from "./plaza-scene-layout";
+import type { Pt } from "./plaza-scene-types";
+
+/** What falls from a tree needs of it: where, which kind, its own phase. */
+interface FallingTree extends Pt {
+  k: string;
+  ph: number;
+}
+
+/**
+ * Petals drifting down from the cherry trees and leaves from the autumn
+ * ones: a few each, on a loop worked out from the time (nothing kept),
+ * swaying as they fall and fading as they land.
+ */
+export function fallingLeaves(trees: readonly FallingTree[]) {
+  const shedders = trees.filter((t) => t.k === "cherry" || t.k === "autumn");
+  return (
+    g: CanvasRenderingContext2D,
+    time: number,
+    vx0: number,
+    vy0: number,
+    vx1: number,
+    vy1: number,
+  ) => {
+    for (const t of shedders) {
+      if (
+        t.x + 160 < vx0 ||
+        t.x - 160 > vx1 ||
+        t.y + 40 < vy0 ||
+        t.y - 220 > vy1
+      )
+        continue;
+      const cols =
+        t.k === "cherry"
+          ? ["#ffd0e2", "#ffffff", "#ff9fc4"]
+          : ["#f2a33a", "#e8742e", "#ffd06a"];
+      for (let i = 0; i < 6; i++) {
+        const life = 5 + (i % 3),
+          k = ((time + i * 1.37 + t.ph) % life) / life,
+          sx = t.x - 60 + ((i * 47 + t.ph * 13) % 120),
+          x = sx + Math.sin(time * 1.6 + i * 2.1) * 14 + k * 30,
+          y = t.y - 150 + k * 170,
+          a = k > 0.85 ? (1 - k) / 0.15 : Math.min(1, k * 6);
+        g.globalAlpha = a * 0.9;
+        g.fillStyle = cols[i % 3];
+        g.beginPath();
+        g.ellipse(
+          x,
+          y,
+          3.2,
+          1.6 + Math.abs(Math.sin(time * 4 + i)) * 1.4,
+          time * 2 + i,
+          0,
+          7,
+        );
+        g.fill();
+      }
+    }
+    g.globalAlpha = 1;
+  };
+}
+
+/** Dragonflies over the pond: they hover, then dart to a new spot. */
+export function dragonflies() {
+  const flies = [0, 1, 2].map(
+    (i): Pt & { tx: number; ty: number; wait: number; c: string } => ({
+      x: POND.x - 80 + i * 70,
+      y: POND.y - 30 + i * 18,
+      tx: POND.x,
+      ty: POND.y,
+      wait: i * 0.7,
+      c: ["#4fd0ff", "#ff7fb8", "#8fe36a"][i],
+    }),
+  );
+  let last = 0;
+  return (g: CanvasRenderingContext2D, time: number) => {
+    const dt = Math.min(0.05, Math.max(0, time - last));
+    last = time;
+    for (const d of flies) {
+      if ((d.wait -= dt) <= 0) {
+        // A new spot over the water or the reeds by the dock.
+        const a = Math.random() * Math.PI * 2,
+          r = 0.3 + Math.random() * 0.75;
+        d.tx = POND.x + Math.cos(a) * POND.rx * r;
+        d.ty = POND.y + Math.sin(a) * POND.ry * r;
+        d.wait = 1.2 + Math.random() * 2.5;
+      }
+      const k = Math.min(1, dt * 4);
+      d.x += (d.tx - d.x) * k;
+      d.y += (d.ty - d.y) * k;
+      const hx = d.x + Math.sin(time * 3 + d.c.length) * 2,
+        hy = d.y - 34 + Math.sin(time * 5 + d.x) * 2,
+        face = d.tx >= d.x ? 1 : -1;
+      GFX.shadow(g, d.x, d.y, 5, 1.6, 0.14);
+      // Eyes, a ringed body and four veined wings (gfx-animals.ts).
+      GFX.dragonfly(g, time, hx, hy, face, d.c);
+    }
+  };
+}
+
+/** The daytime's small plain butterflies, fluttering about the trees. */
+export function drawTreeButterflies(
+  g: CanvasRenderingContext2D,
+  trees: readonly Pt[],
+  time: number,
+) {
+  for (let i = 0; i < 10; i++) {
+    const t = trees[(i * 5) % trees.length],
+      x = t.x + Math.sin(time * 0.8 + i) * 60,
+      y = t.y - 40 + Math.sin(time * 1.3 + i * 2) * 30,
+      f = Math.abs(Math.sin(time * 14 + i));
+    g.fillStyle = ["#fff6b8", "#ffb3d1", "#bfe3ff"][i % 3];
+    g.beginPath();
+    g.ellipse(x - 4 * f, y, 4 * f + 1, 3, 0, 0, 7);
+    g.ellipse(x + 4 * f, y, 4 * f + 1, 3, 0, 0, 7);
+    g.fill();
+  }
+}

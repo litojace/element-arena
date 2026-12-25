@@ -94,8 +94,10 @@ import {
 import { bakeSprite, bakeView, cardSprite } from "./plaza-sprite";
 import { drawPlazaBubble } from "./plaza-bubble";
 import { drawFigure, drawSprite, figureStamp } from "./plaza-figure";
+import { dragonflies, drawTreeButterflies, fallingLeaves } from "./plaza-air";
 import { giftHint } from "./plaza-gift-hint";
 import { mapWalkToast } from "./plaza-map-walk";
+import { drawSpotlights, drawSpotlightsNight } from "./plaza-spotlights";
 import type { BakedSprite } from "./plaza-sprite";
 import {
   drawPlazaRig,
@@ -3682,91 +3684,8 @@ export function openPlaza(options: PlazaScreenOptions) {
     g.arc(x, y - 45, 2.4, 0, 7);
     g.fill();
   }
-  /** Dragonflies over the pond: they hover, then dart to a new spot. */
-  const DRAGONFLIES = [0, 1, 2].map(
-    (i): Pt & { tx: number; ty: number; wait: number; c: string } => ({
-      x: POND.x - 80 + i * 70,
-      y: POND.y - 30 + i * 18,
-      tx: POND.x,
-      ty: POND.y,
-      wait: i * 0.7,
-      c: ["#4fd0ff", "#ff7fb8", "#8fe36a"][i],
-    }),
-  );
-  let dragonT = 0;
-  /**
-   * Petals drifting down from the cherry trees and leaves from the autumn
-   * ones: a few each, on a loop worked out from the time (nothing kept),
-   * swaying as they fall and fading as they land.
-   */
-  const SHEDDERS = TREES.filter((t) => t.k === "cherry" || t.k === "autumn");
-  function drawFalling(
-    g: CanvasRenderingContext2D,
-    time: number,
-    vx0: number,
-    vy0: number,
-    vx1: number,
-    vy1: number,
-  ) {
-    for (const t of SHEDDERS) {
-      if (
-        t.x + 160 < vx0 ||
-        t.x - 160 > vx1 ||
-        t.y + 40 < vy0 ||
-        t.y - 220 > vy1
-      )
-        continue;
-      const cols =
-        t.k === "cherry"
-          ? ["#ffd0e2", "#ffffff", "#ff9fc4"]
-          : ["#f2a33a", "#e8742e", "#ffd06a"];
-      for (let i = 0; i < 6; i++) {
-        const life = 5 + (i % 3),
-          k = ((time + i * 1.37 + t.ph) % life) / life,
-          sx = t.x - 60 + ((i * 47 + t.ph * 13) % 120),
-          x = sx + Math.sin(time * 1.6 + i * 2.1) * 14 + k * 30,
-          y = t.y - 150 + k * 170,
-          a = k > 0.85 ? (1 - k) / 0.15 : Math.min(1, k * 6);
-        g.globalAlpha = a * 0.9;
-        g.fillStyle = cols[i % 3];
-        g.beginPath();
-        g.ellipse(
-          x,
-          y,
-          3.2,
-          1.6 + Math.abs(Math.sin(time * 4 + i)) * 1.4,
-          time * 2 + i,
-          0,
-          7,
-        );
-        g.fill();
-      }
-    }
-    g.globalAlpha = 1;
-  }
-  function drawDragonflies(g: CanvasRenderingContext2D, time: number) {
-    const dt = Math.min(0.05, Math.max(0, time - dragonT));
-    dragonT = time;
-    for (const d of DRAGONFLIES) {
-      if ((d.wait -= dt) <= 0) {
-        // A new spot over the water or the reeds by the dock.
-        const a = Math.random() * Math.PI * 2,
-          r = 0.3 + Math.random() * 0.75;
-        d.tx = POND.x + Math.cos(a) * POND.rx * r;
-        d.ty = POND.y + Math.sin(a) * POND.ry * r;
-        d.wait = 1.2 + Math.random() * 2.5;
-      }
-      const k = Math.min(1, dt * 4);
-      d.x += (d.tx - d.x) * k;
-      d.y += (d.ty - d.y) * k;
-      const hx = d.x + Math.sin(time * 3 + d.c.length) * 2,
-        hy = d.y - 34 + Math.sin(time * 5 + d.x) * 2,
-        face = d.tx >= d.x ? 1 : -1;
-      GFX.shadow(g, d.x, d.y, 5, 1.6, 0.14);
-      // Eyes, a ringed body and four veined wings (gfx-animals.ts).
-      GFX.dragonfly(g, time, hx, hy, face, d.c);
-    }
-  }
+  const drawFalling = fallingLeaves(TREES),
+    drawDragonflies = dragonflies();
   /** How each kind of PLAZA_DECOR is drawn: its picture, footprint half
    * width, height, and ground shadow (none for reeds and pots). */
   const DECOR_ART: Record<
@@ -5037,124 +4956,6 @@ export function openPlaza(options: PlazaScreenOptions) {
   /** Draws a figure part way, put together whole first: the night relight's
    *  stars, and a fighter its entrance closes round. */
   const partWay = figureStamp();
-  /** Where the runway's spotlights hang and what they follow: whoever is
-   *  on the runway, or two slow idle sweeps of the stage. */
-  function spotRig(time: number) {
-    const stars = BODIES().filter((b) => inRunway(b));
-    const heads = [LED.x0 + 40, (LED.x0 + LED.x1) / 2, LED.x1 - 40],
-      hy = LED.y0 - 14;
-    const targets = stars.length
-      ? stars.map((b) => ({ x: b.x, y: b.y, z: b.z || 0, on: 1 }))
-      : [0, 1].map((k) => ({
-          x: (STAGE.x0 + STAGE.x1) / 2 + Math.sin(time * 0.7 + k * 2.4) * 150,
-          y: STAGE.y0 + 50 + Math.cos(time * 0.9 + k) * 22,
-          z: 0,
-          on: 0.55,
-        }));
-    const headOf = (k: number) =>
-      heads[stars.length ? (k === 0 ? 1 : k % 2 ? 0 : 2) : k ? 2 : 0];
-    return { stars, heads, hy, targets, headOf };
-  }
-  /** A cone of light from (hx, hy) to a pool around t. */
-  function spotCone(
-    g: CanvasRenderingContext2D,
-    hx: number,
-    hy: number,
-    t: Pt & { on: number },
-    w: number,
-    a0: number,
-    a1: number,
-  ) {
-    const gr = g.createLinearGradient(hx, hy, t.x, t.y);
-    gr.addColorStop(0, `rgba(255,246,210,${a0})`);
-    gr.addColorStop(1, `rgba(255,246,210,${a1})`);
-    g.fillStyle = gr;
-    g.beginPath();
-    g.moveTo(hx - 8, hy);
-    g.lineTo(hx + 8, hy);
-    g.lineTo(t.x + w, t.y);
-    g.ellipse(t.x, t.y, w, w * 0.38, 0, 0, Math.PI);
-    g.lineTo(t.x - w, t.y);
-    g.closePath();
-    g.fill();
-  }
-  /** After the night grading: the spotlights shine (they were drawn with
-   *  everything else and darkened with it), and whoever stands in one is
-   *  lit — the body as drawn this frame (its `look`: sprite or rig, posed)
-   *  again over the darkened one, part way to daylight, so they read
-   *  clearly without glaring. */
-  function drawSpotlightsNight(
-    g: CanvasRenderingContext2D,
-    time: number,
-    n: number,
-  ) {
-    const { stars, hy, targets, headOf } = spotRig(time);
-    g.save();
-    g.globalCompositeOperation = "lighter";
-    targets.forEach((t, k) => {
-      const hx = headOf(k),
-        w = 58;
-      spotCone(g, hx, hy, t, w, 0.16 * n * t.on, 0.05 * n * t.on);
-      const pool = g.createRadialGradient(t.x, t.y, 4, t.x, t.y, w * 1.25);
-      pool.addColorStop(0, `rgba(255,244,205,${0.3 * n * t.on})`);
-      pool.addColorStop(1, "rgba(255,244,205,0)");
-      g.fillStyle = pool;
-      g.beginPath();
-      g.ellipse(t.x, t.y, w * 1.25, w * 0.52, 0, 0, 7);
-      g.fill();
-      g.fillStyle = `rgba(255,250,225,${0.75 * n * t.on})`;
-      g.beginPath();
-      g.arc(hx, hy + 2, 6, 0, 7);
-      g.fill();
-    });
-    g.globalCompositeOperation = "source-over";
-    for (const b of [...stars].sort((a, c) => a.y - c.y)) {
-      // (Not drawn this frame: nothing to light.) One picture, put
-      // together whole, so the parts of a body on its rig stay solid.
-      if (b.look?.time === time) partWay.stamp(g, b.look, 0.6 * n);
-    }
-    g.restore();
-  }
-  function drawSpotlights(g: CanvasRenderingContext2D, time: number) {
-    const { heads, hy, targets, headOf } = spotRig(time);
-    // The moving heads hang under the truss bar, in front of the screen.
-    heads.forEach((hx) => {
-      g.fillStyle = "#1a1a24";
-      g.fillRect(hx - 2, hy - 10, 4, 6);
-      g.fillStyle = "#2b2b38";
-      g.beginPath();
-      g.roundRect(hx - 9, hy - 6, 18, 13, 4);
-      g.fill();
-    });
-    g.save();
-    g.globalCompositeOperation = "lighter";
-    targets.forEach((t, k) => {
-      const hx = headOf(k),
-        w = 58;
-      spotCone(g, hx, hy, t, w, 0.28 * t.on, 0.06 * t.on);
-      const pool = g.createRadialGradient(t.x, t.y, 4, t.x, t.y, w * 1.2);
-      pool.addColorStop(0, `rgba(255,248,215,${0.32 * t.on})`);
-      pool.addColorStop(1, "rgba(255,248,215,0)");
-      g.fillStyle = pool;
-      g.beginPath();
-      g.ellipse(t.x, t.y, w * 1.2, w * 0.5, 0, 0, 7);
-      g.fill();
-      for (let i = 0; i < 6; i++) {
-        const f = (time * 0.3 + i / 6 + k * 0.13) % 1,
-          px = hx + (t.x - hx) * f + Math.sin(time * 2 + i * 3) * 12 * f,
-          py = hy + (t.y - hy) * f;
-        g.fillStyle = `rgba(255,255,240,${0.5 * t.on * (1 - Math.abs(f - 0.5) * 2)})`;
-        g.beginPath();
-        g.arc(px, py, 1.6, 0, 7);
-        g.fill();
-      }
-      g.fillStyle = `rgba(255,250,225,${0.9 * t.on})`;
-      g.beginPath();
-      g.arc(hx, hy + 2, 7, 0, 7);
-      g.fill();
-    });
-    g.restore();
-  }
   /* ---------- string lights ----------
      LED strings on wires: the square's ring between its lamps (as before),
      a garland on the stage truss and lights wound round its legs, festoons
@@ -5695,7 +5496,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         h: 340,
         always: true,
         name: "spotlights",
-        draw: () => drawSpotlights(g, time),
+        draw: () => drawSpotlights(g, BODIES(), time),
       },
       spot(
         (PITCH.x0 + PITCH.x1) / 2,
@@ -5962,7 +5763,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         g.fillRect(0, 0, g.canvas.width, g.canvas.height);
         g.restore();
       }
-      drawSpotlightsNight(g, time, n);
+      drawSpotlightsNight(g, BODIES(), time, n, partWay);
       g.save();
       g.globalCompositeOperation = "lighter";
       // Each glow is a soft disc of its colour, painted once and stamped
@@ -6025,17 +5826,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     } else {
       // daytime: string lights unlit, butterflies
       drawStringLights(g, time, 0, vx0, vy0, vx1, vy1);
-      for (let i = 0; i < 10; i++) {
-        const t = TREES[(i * 5) % TREES.length],
-          x = t.x + Math.sin(time * 0.8 + i) * 60,
-          y = t.y - 40 + Math.sin(time * 1.3 + i * 2) * 30,
-          f = Math.abs(Math.sin(time * 14 + i));
-        g.fillStyle = ["#fff6b8", "#ffb3d1", "#bfe3ff"][i % 3];
-        g.beginPath();
-        g.ellipse(x - 4 * f, y, 4 * f + 1, 3, 0, 0, 7);
-        g.ellipse(x + 4 * f, y, 4 * f + 1, 3, 0, 0, 7);
-        g.fill();
-      }
+      drawTreeButterflies(g, TREES, time);
     }
   }
   function starSkin(b: Figure) {
