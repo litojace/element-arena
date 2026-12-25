@@ -1,0 +1,660 @@
+From 8e888d939b8a4f0549e62cde03f502ad16a570be Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 23:42:04 +0000
+Subject: [PATCH] Fighters keep facing their aim between two shots [skip ci]
+
+A walking fighter turned to its aim for each basic attack and back to its walk after it, several times a second. It now watches its aim until 0.55 s after the last attack, and turns only for a clear change of direction. Drawing only: shots, hits and rules never read this angle. For the owner to judge the feel; not for 1.2.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DkYiJte5r9cT6HXbg7CyQg
+---
+ apps/client/src/battle/arena-scene.ts    |  12 +-
+ apps/client/src/battle/steady-facing.ts  | 108 +++++++++++
+ scripts/facing-clip/README.md            |  29 +++
+ scripts/facing-clip/facing-clip.spec.ts  | 235 +++++++++++++++++++++++
+ scripts/facing-clip/playwright.config.ts |  20 ++
+ scripts/facing-clip/turns.ts             |  40 ++++
+ tests/unit/steady-facing.test.ts         | 120 ++++++++++++
+ 7 files changed, 562 insertions(+), 2 deletions(-)
+ create mode 100644 apps/client/src/battle/steady-facing.ts
+ create mode 100644 scripts/facing-clip/README.md
+ create mode 100644 scripts/facing-clip/facing-clip.spec.ts
+ create mode 100644 scripts/facing-clip/playwright.config.ts
+ create mode 100644 scripts/facing-clip/turns.ts
+ create mode 100644 tests/unit/steady-facing.test.ts
+
+diff --git a/apps/client/src/battle/arena-scene.ts b/apps/client/src/battle/arena-scene.ts
+index 832dce72..e9b6203b 100644
+--- a/apps/client/src/battle/arena-scene.ts
++++ b/apps/client/src/battle/arena-scene.ts
+@@ -131,6 +131,7 @@ import { BATTLE_GROUND_FLAT, footprintScale, groundDrop } from "../ground";
+ import { BATTLE_SHADOW_FLAT, SHADOW_HALF } from "./fighter-shadow";
+ import { FighterShadows } from "./fighter-shadow-layer";
+ import { MossRing } from "./moss-ring";
++import { SteadyFacing } from "./steady-facing";
+ import { drawMossCount, drawPlates } from "./passive-marks";
+ import { setHudHidden, setHudStyle, setHudText } from "../hud-dom";
+ import { lowHealthNow } from "../low-health";
+@@ -1040,6 +1041,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
+    *  over a head) ease in and out by fighter and kind: blinks fade. */
+   private statusFades = new PresenceFades(100, 150);
+   private mossRing = new MossRing();
++  private steadyFacing = new SteadyFacing();
+   /** Orbs grow in when they appear and fade where they were when taken. */
+   private orbFades = new PresenceFades(150, 150);
+   private orbsShown = new Map<number, Orb>();
+@@ -2168,6 +2170,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
+         label.remove();
+         this.labels.delete(id);
+         this.positions.delete(id);
++        this.steadyFacing.forget(id);
+         this.plates.delete(id);
+       }
+     pollPad();
+@@ -2884,8 +2887,13 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
+         rig.render(
+           {
+             ...pose,
+-            angle:
+-              pose.speed > 12 && !casting ? Math.atan2(p.vy, p.vx) : p.angle,
++            angle: this.steadyFacing.angleOf(p.id, this.feelClock, {
++              aim: p.angle,
++              walk: pose.speed > 12 ? Math.atan2(p.vy, p.vx) : undefined,
++              attacking: casting,
++              dashing: pose.dash,
++              mine: p.id === myId,
++            }),
+           },
+           x,
+           y - jump,
+diff --git a/apps/client/src/battle/steady-facing.ts b/apps/client/src/battle/steady-facing.ts
+new file mode 100644
+index 00000000..7deb527a
+--- /dev/null
++++ b/apps/client/src/battle/steady-facing.ts
+@@ -0,0 +1,108 @@
++import { facing, type Facing } from "../animation/controller";
++
++/**
++ * Which way a fighter is drawn in a fight: to its aim for every attack, and
++ * where it walks when it only walks. Turning back between two shots of a burst
++ * made a fighter who walks one way and shoots another snap round several times
++ * a second, and a bot's small sidesteps did the same (25 Dec 2026). So it
++ * watches its aim until the burst is over, and other turns wait until they are
++ * meant. Drawing only: where shots go and what they hit never read this.
++ */
++
++/**
++ * How long after its last attack a walking fighter still faces its aim (ms).
++ * Longer than the gap in the slowest basic (0.6 s, whose pose holds 0.14 s),
++ * so a held attack button is one burst.
++ */
++export const WATCHES_AIM = 550;
++/** How far past a diagonal a new way has to be to turn to it (radians). */
++export const CLEAR_TURN = (12 * Math.PI) / 180;
++/** And for how long it has been so (ms). Your own fighter doesn't wait: it
++ * answers your thumb. */
++export const MEANT_AFTER = 100;
++
++export interface FighterHeading {
++  /** The way it aims. */
++  aim: number;
++  /** The way it walks, or undefined standing still. */
++  walk?: number;
++  /** An attack's or a wind-up's pose shows. */
++  attacking: boolean;
++  /** Dashing: it goes head first. */
++  dashing: boolean;
++  /** You play it. */
++  mine: boolean;
++}
++
++const VIEW_ANGLE: Record<Facing, number> = {
++  right: 0,
++  down: Math.PI / 2,
++  left: Math.PI,
++  up: -Math.PI / 2,
++};
++
++/** How far `angle` is from the middle of `view` (radians, −π to π). */
++function offMiddle(view: Facing, angle: number) {
++  const off = angle - VIEW_ANGLE[view];
++  return Math.atan2(Math.sin(off), Math.cos(off));
++}
++
++interface Drawn {
++  angle: number;
++  /** Faces its aim until then, walking or not. */
++  watchesUntil: number;
++  /** The view it is about to turn to, and since when. */
++  next?: { view: Facing; since: number };
++}
++
++export class SteadyFacing {
++  private readonly drawn = new Map<string, Drawn>();
++
++  /** The angle to draw fighter `id` at, `now` on the clock its rig runs on. */
++  angleOf(id: string, now: number, heading: FighterHeading) {
++    const { aim, walk, attacking, dashing, mine } = heading,
++      last = this.drawn.get(id);
++    // An attack is drawn at its very aim, at once.
++    if (attacking || !last) {
++      const angle = attacking ? aim : (walk ?? aim);
++      this.drawn.set(id, {
++        angle,
++        watchesUntil: attacking ? now + WATCHES_AIM : -Infinity,
++      });
++      return angle;
++    }
++    const goesItsWay =
++      walk !== undefined && (dashing || now >= last.watchesUntil);
++    if (goesItsWay && dashing) {
++      last.angle = walk;
++      last.next = undefined;
++    } else last.angle = this.settled(last, goesItsWay ? walk : aim, now, mine);
++    return last.angle;
++  }
++
++  /** `angle` if it is in the view drawn now or a turn that is meant; until
++   * then, the edge of the view drawn now nearest to it. */
++  private settled(last: Drawn, angle: number, now: number, mine: boolean) {
++    const held = facing(last.angle),
++      view = facing(angle);
++    if (view === held) {
++      last.next = undefined;
++      return angle;
++    }
++    if (last.next?.view !== view) last.next = { view, since: now };
++    const off = offMiddle(held, angle);
++    if (
++      Math.abs(off) > Math.PI / 4 + CLEAR_TURN &&
++      (mine || now - last.next.since >= MEANT_AFTER)
++    ) {
++      last.next = undefined;
++      return angle;
++    }
++    return VIEW_ANGLE[held] + Math.sign(off) * (Math.PI / 4 - 0.001);
++  }
++
++  /** Fighter `id` has left. */
++  forget(id: string) {
++    this.drawn.delete(id);
++  }
++}
+diff --git a/scripts/facing-clip/README.md b/scripts/facing-clip/README.md
+new file mode 100644
+index 00000000..5444fdc5
+--- /dev/null
++++ b/scripts/facing-clip/README.md
+@@ -0,0 +1,29 @@
++# Facing clip
++
++Counts how often fighters turn in a fight, as drawn, and films it at 844×390,
++30 frames a second. The fight runs on the game's own server code in the page,
++with its chance seeded, so two builds play the same fight.
++
++```bash
++OUT=/tmp/facing NAME=duel FILM=1 PW_CHROMIUM=/opt/pw-browsers/chromium \
++  npx playwright test --config scripts/facing-clip/playwright.config.ts --trace off
++```
++
++It prints, for each fighter, `turns` (changes of view a second) and `jerks`
++(turned back to the view it had within 0.35 s), and writes every frame's view,
++pose, walk and aim to `<NAME>.json`.
++
++| Variable   | What                                                                                                                      |
++| ---------- | ------------------------------------------------------------------------------------------------------------------------- |
++| `WHO`      | `bots` (all are bots, watched) or `person` (two thumbs: you walk to and fro past a foe who stands still, the attack held) |
++| `MODE`     | `duel` or `teams`                                                                                                         |
++| `BOT`      | the bots' level, `hard` unless said                                                                                       |
++| `HEROES`   | champions, comma separated                                                                                                |
++| `SEED`     | the fight                                                                                                                 |
++| `SECONDS`  | how long, 20 unless said                                                                                                  |
++| `GRAPHICS` | `low` (unless said), `medium`, `high`                                                                                     |
++| `FILM=1`   | also `<NAME>.mp4` (needs ffmpeg)                                                                                          |
++| `BEFORE=1` | draws the angle as before `battle/steady-facing.ts`: the walking direction between two shots                              |
++
++The rule itself: `apps/client/src/battle/steady-facing.ts`, tested by
++`tests/unit/steady-facing.test.ts`.
+diff --git a/scripts/facing-clip/facing-clip.spec.ts b/scripts/facing-clip/facing-clip.spec.ts
+new file mode 100644
+index 00000000..c3bae141
+--- /dev/null
++++ b/scripts/facing-clip/facing-clip.spec.ts
+@@ -0,0 +1,235 @@
++/**
++ * How often fighters turn in a fight, as drawn, and a clip of it
++ * (README.md beside this file). The game's server runs in the page on
++ * Playwright's clock, its chance seeded, so two builds play the same fight.
++ */
++import { test, type Page } from "@playwright/test";
++import { execFileSync } from "node:child_process";
++import { mkdirSync, rmSync, writeFileSync } from "node:fs";
++import { join, resolve } from "node:path";
++import {
++  createRoom,
++  exposeBattleGame,
++  openHub,
++  openPlayPanel,
++  pushUntilBattle,
++} from "../../tests/visual/helpers";
++import { pauseClock } from "../../tests/visual/paused-clock";
++import { turnsOf, type Drawn } from "./turns";
++
++const OUT = resolve(process.env.OUT ?? "facing-clip");
++const NAME = process.env.NAME ?? "facing";
++const MODE = process.env.MODE ?? "duel";
++/** "bots": everyone is one. "person": you walk to and fro past a foe you shoot. */
++const WHO = process.env.WHO ?? "bots";
++const BOT = process.env.BOT ?? "hard";
++const SEED = Number(process.env.SEED ?? 1);
++const HEROES = (
++  process.env.HEROES ?? "pyranda,mystowl,astrabun,pangrove"
++).split(",");
++const COURT = process.env.COURT ?? "classic";
++const SECONDS = Number(process.env.SECONDS ?? 20);
++const GRAPHICS = process.env.GRAPHICS ?? "low";
++const FILM = process.env.FILM === "1";
++/** Draw it as before steady-facing.ts, on a build that has it. */
++const BEFORE = process.env.BEFORE === "1";
++const FPS = 30;
++const VIEW = { width: 844, height: 390 };
++
++test("facing clip", async ({ browser }) => {
++  test.setTimeout(900_000);
++  const context = await browser.newContext({
++    viewport: VIEW,
++    deviceScaleFactor: 2,
++    isMobile: true,
++    hasTouch: true,
++  });
++  const page = await context.newPage();
++  page.on("pageerror", (e) => console.log(`[page error] ${e.message}`));
++  await page.addInitScript((graphics) => {
++    localStorage.setItem("ea-graphics", graphics);
++    let s = 0x5eed;
++    Math.random = () =>
++      (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296;
++  }, GRAPHICS);
++  await page.clock.install();
++  await exposeBattleGame(page, "__battle");
++  await openHub(page);
++  await openFight(page);
++  // The fighters' art loads; then only our steps move the clock.
++  await page.waitForTimeout(1500);
++  await pauseClock(page);
++  for (let i = 0; i < 40; i++) await page.clock.runFor(1000 / FPS);
++  await page.waitForTimeout(1500);
++  await page.evaluate(() => (window as any).__begin());
++  const walk = WHO === "person" ? await thumbs(page) : undefined;
++
++  const frames = join(OUT, `${NAME}-frames`);
++  rmSync(frames, { recursive: true, force: true });
++  mkdirSync(frames, { recursive: true });
++  const drawn: Drawn[][] = [];
++  for (let f = 0; f < SECONDS * FPS; f++) {
++    await walk?.(f);
++    await page.clock.runFor(1000 / FPS);
++    drawn.push(await page.evaluate(() => (window as any).__drawn()));
++    if (FILM)
++      writeFileSync(
++        join(frames, `${String(f).padStart(4, "0")}.jpg`),
++        await page.screenshot({
++          animations: "allow",
++          type: "jpeg",
++          quality: 95,
++        }),
++      );
++  }
++  const counts = turnsOf(drawn, FPS);
++  writeFileSync(
++    join(OUT, `${NAME}.json`),
++    JSON.stringify({ NAME, MODE, WHO, BOT, SEED, HEROES, counts, drawn }),
++  );
++  console.log(JSON.stringify({ NAME, counts }));
++  if (FILM) film(frames, join(OUT, `${NAME}.mp4`));
++  rmSync(frames, { recursive: true, force: true });
++  await context.close();
++});
++
++/**
++ * Two thumbs: the left walks right for 2.5 s, then left, and so on; the right
++ * holds the basic attack, which aims at the nearest foe by itself.
++ */
++async function thumbs(page: Page) {
++  const cdp = await page.context().newCDPSession(page),
++    middle = async (selector: string) => {
++      const box = (await page.locator(selector).boundingBox())!;
++      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
++    },
++    stick = await middle(".touch-pad .joystick"),
++    fire = await middle('.touch-buttons [data-action="attack"]'),
++    put = (type: string, dx: number) =>
++      cdp.send("Input.dispatchTouchEvent", {
++        type,
++        touchPoints: [
++          { x: stick.x + dx, y: stick.y, id: 1 },
++          { ...fire, id: 2 },
++        ],
++      } as never);
++  await put("touchStart", 0);
++  const leg = 2.5 * FPS;
++  return async (frame: number) => {
++    if (frame % leg === 0)
++      await put("touchMove", (frame / leg) % 2 === 0 ? 50 : -50);
++  };
++}
++
++/** Nobody's room but theirs: you watch it (as watch-countdown.spec.ts does). */
++async function watchRoom(page: Page) {
++  await page.evaluate(() => {
++    const w = window as any,
++      reply = w.__reply;
++    w.__snap.code = "WATCH1";
++    for (const p of w.__snap.players) if (p.id === "me") p.id = "p0";
++    w.__reply = (ev: string, d: unknown) =>
++      ev === "watch" ? { ok: true, code: w.__snap.code } : reply(ev, d);
++  });
++  await page.fill("#code", "WATCH1");
++  await page.click("#watch");
++}
++
++function film(frames: string, file: string) {
++  execFileSync(process.env.FFMPEG ?? "ffmpeg", [
++    ..."-y -loglevel error -framerate".split(" "),
++    String(FPS),
++    "-i",
++    join(frames, "%04d.jpg"),
++    ..."-c:v libx264 -pix_fmt yuv420p -crf 18 -movflags +faststart".split(" "),
++    file,
++  ]);
++}
++
++/** Into the battle; then `__begin()` starts the fight, 30 ticks a second. */
++async function openFight(page: Page) {
++  await page.evaluate(
++    ([mode, arena]) =>
++      (window as any).__room("pvp", { mode, arena, phase: "playing" }),
++    [MODE, COURT] as const,
++  );
++  await openPlayPanel(page);
++  if (WHO === "bots") await watchRoom(page);
++  else await createRoom(page);
++  await pushUntilBattle(page);
++  await page.evaluate(
++    async ({ mode, court, heroes, who, bot, seed, before }) => {
++      const w = window as any,
++        m = await import("/rooms.ts" as string),
++        a = new m.Arena(who === "bots" ? "WATCH1" : "PVP123", mode),
++        scene = w.__battle.scene.getScene("arena");
++      // Past every event the page has seen: it skips ids it knows.
++      a.serial = 10_000;
++      heroes
++        .slice(0, mode === "duel" ? 2 : 4)
++        .forEach((hero: string, i: number) => {
++          // The page draws "me" from its own inputs: it only watches bots.
++          const id = i || who === "bots" ? `p${i + 1}` : "me";
++          a.add(id, hero[0]!.toUpperCase() + hero.slice(1), hero);
++          if (who === "bots") a.bots.set(id, new m.BotBrain(id, bot, seed + i));
++        });
++      a.start();
++      a.arenaId = court;
++      a.phase = "playing";
++      a.deadline = a.time + 170;
++      a.players.forEach((p: any, i: number) => {
++        if (mode === "teams") p.team = i < 2 ? 0 : 1;
++        p.x = (mode === "teams" ? i < 2 : !i) ? 520 : 860;
++        p.y = 370 + (mode === "teams" ? (i % 2) * 130 : 0);
++      });
++      w.__arena = a;
++      w.__emit = (ev: string, d: unknown) => {
++        if (ev === "input" && who === "person") a.enqueue(a.players[0], d);
++      };
++      let tick = 0;
++      const send = () => {
++        w.__snap = JSON.parse(JSON.stringify(m.packSnapshot(a.snapshot())));
++        w.__push();
++      };
++      const play = () => {
++        const visual = Math.random;
++        let s = 0x51a7 + seed * 104729 + ++tick * 7919;
++        Math.random = () =>
++          (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296;
++        // Nobody falls: the fight goes on.
++        for (const p of a.players) p.hp = Math.max(p.hp, 400);
++        a.tick();
++        Math.random = visual;
++        send();
++      };
++      w.__begin = () => setInterval(play, 1000 / 30);
++      send();
++      if (before && scene.steadyFacing)
++        scene.steadyFacing.angleOf = (_: string, _now: number, h: any) =>
++          h.attacking ? h.aim : (h.walk ?? h.aim);
++      w.__drawn = () =>
++        a.players.map((p: any) => {
++          const rig = scene.rigs.get(p.id);
++          return {
++            id: p.id,
++            hero: p.character,
++            view: rig?.dir ?? null,
++            state: rig?.controller.state ?? null,
++            aim: p.angle,
++            vx: p.vx,
++            vy: p.vy,
++            dash: p.dashUntil > a.time,
++          };
++        });
++    },
++    {
++      mode: MODE,
++      court: COURT,
++      heroes: HEROES,
++      who: WHO,
++      bot: BOT,
++      seed: SEED,
++      before: BEFORE,
++    },
++  );
++}
+diff --git a/scripts/facing-clip/playwright.config.ts b/scripts/facing-clip/playwright.config.ts
+new file mode 100644
+index 00000000..74973838
+--- /dev/null
++++ b/scripts/facing-clip/playwright.config.ts
+@@ -0,0 +1,20 @@
++import { defineConfig } from "@playwright/test";
++import visual from "../../tests/visual/playwright.config";
++
++/**
++ * How often fighters turn in a fight, and a clip of it (scripts/facing-clip/README.md):
++ *
++ *   OUT=/tmp/facing npx playwright test --config scripts/facing-clip/playwright.config.ts
++ */
++export default defineConfig({
++  ...visual,
++  testDir: ".",
++  testMatch: "*.spec.ts",
++  timeout: 600_000,
++  fullyParallel: false,
++  workers: 1,
++  retries: 0,
++  reporter: "list",
++  outputDir: "../../test-results/facing-clip",
++  webServer: { ...visual.webServer!, cwd: "../.." } as any,
++});
+diff --git a/scripts/facing-clip/turns.ts b/scripts/facing-clip/turns.ts
+new file mode 100644
+index 00000000..32f1243d
+--- /dev/null
++++ b/scripts/facing-clip/turns.ts
+@@ -0,0 +1,40 @@
++/** One fighter in one drawn frame. */
++export interface Drawn {
++  id: string;
++  hero: string;
++  /** The view its rig shows: "up", "down", "left" or "right". */
++  view: string | null;
++  state: string | null;
++  aim: number;
++  vx: number;
++  vy: number;
++  dash: boolean;
++}
++
++/** A turn undone within this long reads as a jerk (s). */
++const JERK = 0.35;
++
++/** For each fighter: turns a second, and those of them that were turned back at once. */
++export function turnsOf(frames: Drawn[][], fps: number) {
++  return Object.fromEntries(
++    (frames[0] ?? []).map(({ id, hero }, i) => {
++      const views = frames.map((f) => f[i]!.view),
++        turns: { at: number; from: string | null }[] = [];
++      views.forEach((view, f) => {
++        if (f && view !== views[f - 1])
++          turns.push({ at: f, from: views[f - 1]! });
++      });
++      const back = turns.filter((t, k) => {
++        const next = turns[k + 1];
++        return (
++          next && next.at - t.at <= JERK * fps && views[next.at] === t.from
++        );
++      });
++      const per = (n: number) => +((n * fps) / frames.length).toFixed(2);
++      return [
++        `${id} ${hero}`,
++        { turns: per(turns.length), jerks: per(back.length) },
++      ];
++    }),
++  );
++}
+diff --git a/tests/unit/steady-facing.test.ts b/tests/unit/steady-facing.test.ts
+new file mode 100644
+index 00000000..be108a1d
+--- /dev/null
++++ b/tests/unit/steady-facing.test.ts
+@@ -0,0 +1,120 @@
++import { describe, expect, it } from "vitest";
++import {
++  RUN_THROUGH_AFTER,
++  facing,
++} from "../../apps/client/src/animation/controller";
++import {
++  CLEAR_TURN,
++  MEANT_AFTER,
++  SteadyFacing,
++  WATCHES_AIM,
++  type FighterHeading,
++} from "../../apps/client/src/battle/steady-facing";
++import { CHARACTERS } from "../../packages/shared/src/index";
++
++const RIGHT = 0,
++  DOWN = Math.PI / 2,
++  LEFT = Math.PI,
++  FRAME = 1000 / 60;
++
++/** The views drawn, frame by frame, for `ms` of a fight. */
++function views(ms: number, heading: (now: number) => Partial<FighterHeading>) {
++  const steady = new SteadyFacing(),
++    seen: string[] = [];
++  for (let now = 0; now < ms; now += FRAME)
++    seen.push(
++      facing(
++        steady.angleOf("a", now, {
++          aim: RIGHT,
++          attacking: false,
++          dashing: false,
++          mine: false,
++          ...heading(now),
++        }),
++      ),
++    );
++  return seen;
++}
++const turns = (seen: string[]) =>
++  seen.filter((view, i) => i && view !== seen[i - 1]).length;
++
++describe("the way a fighter is drawn", () => {
++  it("doesn't turn back between two shots of a burst, for any champion", () => {
++    for (const { id, basic } of Object.values(CHARACTERS)) {
++      const seen = views(6000, (now) => ({
++        walk: LEFT,
++        attacking: now % (basic.interval! * 1000) < RUN_THROUGH_AFTER.basic!,
++      }));
++      expect(turns(seen), id).toBe(0);
++      expect(seen[0], id).toBe("right");
++    }
++  });
++
++  it("goes its way again once the burst is over", () => {
++    const seen = views(1500, (now) => ({ walk: LEFT, attacking: now < 100 }));
++    expect(turns(seen)).toBe(1);
++    const at = seen.indexOf("left") * FRAME;
++    expect(at).toBeGreaterThan(WATCHES_AIM);
++    expect(at).toBeLessThan(100 + WATCHES_AIM + MEANT_AFTER + 3 * FRAME);
++  });
++
++  it("faces an attack's aim and a dash's way in the same frame", () => {
++    const steady = new SteadyFacing(),
++      at = (now: number, heading: Partial<FighterHeading>) =>
++        steady.angleOf("a", now, {
++          aim: RIGHT,
++          walk: LEFT,
++          attacking: false,
++          dashing: false,
++          mine: false,
++          ...heading,
++        });
++    expect(at(0, {})).toBe(LEFT);
++    expect(at(16, { attacking: true })).toBe(RIGHT);
++    expect(at(32, { dashing: true, walk: DOWN })).toBe(DOWN);
++    // An attack's angle is its aim to the last digit, near a diagonal too.
++    const nearDiagonal = Math.PI / 4 + CLEAR_TURN / 2;
++    expect(at(48, { attacking: true, aim: nearDiagonal })).toBe(nearDiagonal);
++  });
++
++  it("doesn't flicker along a diagonal or for a bot's quick sidesteps", () => {
++    const wobble = views(3000, (now) => ({
++      walk: Math.PI / 4 + (CLEAR_TURN / 2) * Math.sin(now / 40),
++    }));
++    expect(turns(wobble)).toBe(0);
++    const sidesteps = views(3000, (now) => ({
++      walk: now % 400 < 66 && now > 100 ? LEFT : RIGHT,
++    }));
++    expect(turns(sidesteps)).toBe(0);
++  });
++
++  it("turns for good soon after a clear change of direction", () => {
++    const seen = views(1000, (now) => ({ walk: now < 300 ? RIGHT : LEFT }));
++    expect(turns(seen)).toBe(1);
++    expect(seen.indexOf("left") * FRAME).toBeLessThan(
++      300 + MEANT_AFTER + 3 * FRAME,
++    );
++  });
++
++  it("turns your own fighter in the frame you change direction", () => {
++    const seen = views(400, (now) => ({
++      walk: now < 190 ? RIGHT : LEFT,
++      mine: true,
++    }));
++    expect(turns(seen)).toBe(1);
++    expect(seen.indexOf("left") * FRAME).toBeLessThan(190 + FRAME);
++  });
++
++  it("starts afresh for a fighter who left and came back", () => {
++    const steady = new SteadyFacing(),
++      walkingLeft = {
++        aim: RIGHT,
++        attacking: false,
++        dashing: false,
++        mine: false,
++      };
++    steady.angleOf("a", 0, { ...walkingLeft, attacking: true });
++    steady.forget("a");
++    expect(steady.angleOf("a", 16, { ...walkingLeft, walk: LEFT })).toBe(LEFT);
++  });
++});
+-- 
+2.43.0
+
