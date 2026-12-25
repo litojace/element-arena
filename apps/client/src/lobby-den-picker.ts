@@ -19,6 +19,7 @@ import { askConfirm, openHubPanel, type HubPanel } from "./ui/hub-panel";
 import { denInk, denThumb, ownIds } from "./lobby-dens";
 import { menuIcon } from "./menu-icons";
 import { t } from "./i18n";
+import { showItemMark } from "./new-marks/live-marks";
 
 export interface DenPickerHooks {
   /** What the sheet shows: your dens, your level and coins (undefined: still loading). */
@@ -28,6 +29,8 @@ export interface DenPickerHooks {
     balance?: number;
     unlimited?: boolean;
   };
+  /** Yours, and not looked at yet (docs/new-marks.md). */
+  isNew(id: DenId): boolean;
   choose(id: DenId): Promise<unknown>;
   buy(id: DenId): Promise<unknown>;
   toast(message: string, kind?: "ok" | "error"): void;
@@ -96,6 +99,12 @@ let open: HubPanel | undefined;
 export function openDenPicker(hooks: DenPickerHooks) {
   let busy = false;
   const draw = () => denPickerMarkup(hooks.state());
+  const markNew = () =>
+    open?.root
+      .querySelectorAll<HTMLElement>("[data-den]")
+      .forEach((tile) =>
+        showItemMark(tile, hooks.isNew(tile.dataset.den as DenId)),
+      );
   const refresh = () => {
     if (!open) return;
     // Only the tiles' states change: each tile's class and tag in place,
@@ -117,11 +126,13 @@ export function openDenPicker(hooks: DenPickerHooks) {
         tile.setAttribute("aria-pressed", String(state === "use"));
         tile.querySelector(".den-tile-tag")!.innerHTML = tileTag(id, state);
       });
+      markNew();
       return;
     }
     // (A sheet still loading, or one another screen replaced: all of it.)
     open.update(draw());
     watchThumbs(open.root);
+    markNew();
   };
   const press = async (id: DenId) => {
     const s = hooks.state();
@@ -208,6 +219,7 @@ export function openDenPicker(hooks: DenPickerHooks) {
     },
   });
   watchThumbs(open.root);
+  markNew();
   // On the panel's frame: update() swaps the sheet inside it.
   open.root.parentElement!.addEventListener("click", (event) => {
     const pressed = (event.target as Element).closest<HTMLButtonElement>(

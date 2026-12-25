@@ -45,6 +45,8 @@ export interface ShellPart {
 export interface PrismellBuild {
   at: PrismellAnchors[];
   headR: number;
+  /** Its head is out of sight behind the shell: an effect needn't keep clear of it. */
+  headHidden?(view: number): boolean;
   /** From a feeler's root to the middle of its bead. */
   feeler: number;
   eyes: Pt[][];
@@ -54,6 +56,8 @@ export interface PrismellBuild {
   ground?(view: number): string;
   /** Its shut heart has the shield over it in one picture. */
   heartShielded?: boolean;
+  /** The ring round its shut shell passes behind its head; today, over all of it. */
+  ringBehindHead?: boolean;
   /** Its beads and its shut heart shine in their own pictures: no glow is laid on them at rest. */
   ownShine?: boolean;
   /** The head with its light gone. */

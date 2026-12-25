@@ -50,6 +50,10 @@ export interface CragmuffBuild {
   lodged: { n: number; q: Pt; c: number }[][];
   /** The horns' glow, per view, side and phase. */
   hornGlow: Pt[][][];
+  /** Up on its hind legs, its two front hooves, per view. */
+  fists?: [Pt, Pt][];
+  /** From behind, where the light on its chest comes out past it, standing and reared, per view. */
+  shine?: ({ stood: Pt; reared: Pt } | undefined)[];
   /** The eyes from the head's middle (front, ¾, side). */
   eyes: Pt[][];
   joints: CragmuffJoint[];

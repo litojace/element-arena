@@ -12,16 +12,17 @@ import {
   path,
   onItsSide,
 } from "../kit";
-import { mosslothSleeves } from "../mossloth-dress";
 import { flower, leaf } from "../plants";
 import type { Redesign, RedesignView } from "../registry";
+import { ARM_POSES } from "./arm-poses";
+import { shouldersOf, wristsOf } from "./arm-rest";
 import { bodyOf, claws, furOf, glossyNose, headOf } from "./base";
 import { moss } from "./garden";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { matte, spiral } from "./materials";
 import { blush, type Kit } from "./soft";
-import { jointsOf } from "./joints";
-import { PAWS } from "./limb-motion";
+import { jointsOf, UNDER_SHOULDER } from "./joints";
+import { HANGING } from "./limb-motion";
 
 /**
  * Mossloth, polished: the sloth that sits so still a garden grew on it, and
@@ -241,27 +242,12 @@ const ear = (t: Tones, x: number) =>
   oval(x, 86, 7.6, 7, t.fur.coat) + dot(x, 87, 3.8, 3.4, t.fur.deep, 0.8);
 
 // ----------------------------------------------------------------------- Arms
-/** Long arms that hang to the floor, on the viewer's right and in profile. */
-const ARM = {
-  front:
-    "M117 121Q133 121 138 138Q143 152 141 163Q135 171 125 166Q122 152 115 141",
-  side: "M103 121Q92 121 88 135Q83 149 82 162Q88 171 99 166Q104 152 110 139Q113 124 103 121",
+/** Shaggy strokes down its long arms (arm-poses.ts). */
+const ARM_SHAG = {
+  front: "M133 131q3 4 3 7M134 148q2 4 2 7",
+  side: "M102 131q-3 4-3 8M95 147q-2 4-2 7",
 };
-const arm = (k: Kit, t: Tones, name: string, edge: string, strokes: string) =>
-  k.form(
-    `${edge}Z`,
-    k.linear(
-      name,
-      [0, 118, 0, 170],
-      [
-        [0, t.fur.mid],
-        [0.45, t.fur.coat],
-        [1, t.fur.mid],
-      ],
-    ),
-    shag(t, strokes),
-    { outline: edge },
-  );
+/** The long hooks they end in. */
 const HOOKS = {
   front:
     "M127.6 167.6q-.8 5 2.6 7.4M133.4 168.4q0 5 3.4 7.2M139 165.6q1 5 4.4 6.8",
@@ -276,12 +262,17 @@ export const mosslothPolished: Redesign = {
     glow: "#9dd563",
     accent: "#ff9cc2",
   },
-  ...PAWS,
+  ...HANGING,
+  // Its long arms serve for every pose: none is drawn again for being raised.
+  raisedArms: undefined,
+  armsUnder: true,
+  wrists: wristsOf(ARM_POSES.mossloth),
+  shoulders: shouldersOf(ARM_POSES.mossloth),
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   // A sloth's arms are long already.
   armReach: { slide: 4, length: 1.1 },
-  pivots: jointsOf({ arm: [118, 128] }),
+  pivots: jointsOf({ arm: UNDER_SHOULDER }),
   castHand: {
     down: { part: "armR", at: [135, 168] },
     left: { part: "armR", at: [94, 168] },
@@ -294,35 +285,26 @@ export const mosslothPolished: Redesign = {
       side = dir === "left",
       back = dir === "up";
     const look = (x: number) => eye(x, palette.glow, 8, 9.8);
-    const strokes = "M126 134q3 4 3 7M130 149q2 4 2 7";
-    const hooks = (d: string) => claws(d, palette.dark, 2.6);
-    const { body, legL, legR } = bodyOf(k, dir, {
-      fur: t.fur,
-      belly: t.belly,
-    });
-    const dressed = sleeve && mosslothSleeves(k, dir, sleeve);
+    const hooks = (d: string) => claws(d, palette.dark, 2.6),
+      hairs = (d: string) => (sleeve ? "" : shag(t, d));
     return {
       layers: {
-        body,
-        legL,
-        legR,
-        armL: side
-          ? ""
-          : hooks(mirroredStrokes(HOOKS.front)) +
-            arm(
-              k,
-              t,
-              "armL",
-              mirroredPath(ARM.front),
-              mirroredStrokes(strokes),
-            ) +
-            (dressed?.armL ?? ""),
-        armR:
-          (side
-            ? hooks(HOOKS.side) +
-              arm(k, t, "armR", ARM.side, "M97 133q-3 4-3 8M91 149q-2 4-2 7")
-            : hooks(HOOKS.front) + arm(k, t, "armR", ARM.front, strokes)) +
-          (dressed?.armR ?? ""),
+        ...bodyOf(k, dir, {
+          fur: t.fur,
+          belly: t.belly,
+          rest: ARM_POSES.mossloth,
+          sleeve,
+          underArm: {
+            left: hooks(mirroredStrokes(HOOKS.front)),
+            right: hooks(HOOKS.front),
+            side: hooks(HOOKS.side),
+          },
+          onArm: {
+            left: hairs(mirroredStrokes(ARM_SHAG.front)),
+            right: hairs(ARM_SHAG.front),
+            side: hairs(ARM_SHAG.side),
+          },
+        }),
         wings: garden(k, t, dir, skin),
         ears: side ? ear(t, 124) : ear(t, 57) + ear(t, 143),
         earFar: "",

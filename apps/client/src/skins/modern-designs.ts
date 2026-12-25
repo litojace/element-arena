@@ -5,6 +5,7 @@ import type { CharacterId } from "@arena/shared";
 import { redesignOf } from "../champion-redesign/registry";
 import type { CreaturePart } from "../creature-design";
 import type { ModernTheme } from "./modern-fashion";
+import { drape } from "./drape";
 import { clearOfHead, hatOn, type Hat, type HatOptions } from "./head-fit";
 import { turnedRound } from "./one-side";
 
@@ -36,6 +37,8 @@ export interface Kit {
   rect: (x: number, y: number, w: number, h: number, r: number, fill: string, stroke?: string, sw?: number) => string;
   lume: (kind: "pulse" | "blink" | "chase" | "twinkle", svg: string, i?: number, color?: string) => string;
   garment: (svg: string) => string;
+  /** A cut in one cloth and its ink, open at the armholes a sleeve comes out of. */
+  cutOf: (cut: string, cloth: string) => string;
   star: (x: number, y: number, r: number, n: number, inner?: number) => string;
   /** An Epic collection's costume: tailored cloth (see `tailorFront`). */
   epic?: boolean;
@@ -176,7 +179,7 @@ export function tailorBack(k: Kit, svg: string) {
 const backShape = (k: Kit, color: string, extra = "", hem = 2) =>
   k.epic
       ? // Tailored: sloped shoulders, a hem that curves and a collar.
-        k.path(epicBackCut(k, hem), color) +
+        k.cutOf(epicBackCut(k, hem), color) +
           `<path d="M${k.C - k.W * 0.5} ${k.T - 2}Q${k.C} ${k.T - 6} ${k.C + k.W * 0.5} ${k.T - 2}L${k.C + k.W * 0.42} ${k.T + 3}Q${k.C} ${k.T + 0.5} ${k.C - k.W * 0.42} ${k.T + 3}Z" fill="${color}" stroke="${k.ink}" stroke-width=".9" stroke-linejoin="round"/>` +
           `<path d="M${k.C - k.W * 0.5} ${k.T - 2}Q${k.C} ${k.T - 6} ${k.C + k.W * 0.5} ${k.T - 2}L${k.C + k.W * 0.42} ${k.T + 3}Q${k.C} ${k.T + 0.5} ${k.C - k.W * 0.42} ${k.T + 3}Z" fill="#000000" fill-opacity="${opacity(shadeOf(k, color).collar)}" stroke="none"/>` +
           sewnOnEpicBack(k, hem, extra)
@@ -211,15 +214,18 @@ export const putUnder = (k: Kit, svg: string) => {
   if (k.epic) k.backTailored = true;
   k.put("body", k.epic ? tailorBack(k, svg) : svg);
 };
+/**
+ * An áo dài's long panel (vạt), falling past the waist from `c`, in front
+ * or behind, with what is embroidered on it.
+ */
+export const aoDaiPanel = (k: Pick<Kit, "path" | "B" | "ink">, c: number, silk: string, extra = "") =>
+  drape(k.path(`M${c - 8} ${k.B - 6}L${c + 8} ${k.B - 6}L${c + 7} ${k.B + 16}Q${c} ${k.B + 19} ${c - 7} ${k.B + 16}Z`, silk, k.ink, 0.9) + extra);
 /** An áo dài's back: the top cut from the champion's back pattern, as its
  * front is, and the back panel (vạt sau) falling past the waist behind it,
  * the twin of the front panel. */
 export const aoDaiBack = (k: Kit, silk: string, extra = "") =>
   putUnder(k, (k.hem ? "" : aoDaiPanel(k, k.C, silk)) +
     k.garment(k.rect(k.L - 3, k.T - 3, k.R - k.L + 6, k.B + k.hem - k.T + 8, 0, silk, "none") + aoDaiSlits(k) + extra));
-/** A panel that falls past the hips of a short top, in front or behind. */
-export const aoDaiPanel = (k: Kit, c: number, silk: string) =>
-  k.path(`M${c - 8} ${k.B - 6}L${c + 8} ${k.B - 6}L${c + 7} ${k.B + 16}Q${c} ${k.B + 19} ${c - 7} ${k.B + 16}Z`, silk, k.ink, 0.9);
 /** Cut to the feet, its panels are the garment itself, open up both sides. */
 const aoDaiSlits = (k: Kit) =>
   k.hem
@@ -233,7 +239,7 @@ const aoDaiSlits = (k: Kit) =>
  * `low` on the panel.
  */
 export function aoDaiFront(k: Kit, c: number, silk: string, top: string, low = "") {
-  if (!k.hem) k.put("body", aoDaiPanel(k, c, silk) + low, true);
+  if (!k.hem) k.put("body", aoDaiPanel(k, c, silk, low), true);
   return torso(k, silk, top + (k.hem ? aoDaiSlits(k) + low : ""));
 }
 /**

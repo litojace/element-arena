@@ -1,6 +1,6 @@
 import { svgMarkup } from "./svg-markup";
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { CHAMPION_SKINS, LOOK_ITEMS } from "../../packages/shared/src/shop";
 import {
@@ -17,20 +17,29 @@ import {
 import { PYRANDA_BASE } from "../../apps/client/src/champion-markings";
 import {
   artOrigins,
+  putAwayKey,
   rigAssets,
   skinSuffix,
 } from "../../apps/client/src/animation/assets";
 import {
+  DRAWN_ENTRANCES,
   drawCollectionAura,
   drawCollectionVictory,
   playCollectionEntrance,
 } from "../../apps/client/src/skins/collection-fx";
 import { SIGNATURE_ENTRANCES } from "../../apps/client/src/skins/signature";
 import { recorder } from "./fx-recorder";
+import { raisedDrawingsOf } from "../../apps/client/src/champion-redesign/registry";
+import { drawClassic, drawInUse } from "./classic-cast";
+import { borrowedParts, shownParts } from "./shown-parts";
 
 const ids = Object.keys(CHARACTERS) as CharacterId[];
 const DIRS = ["down", "up", "left", "right"] as const;
 
+/** The raised drawings Voltkit's arms have beside their resting ones. */
+const RAISED = DIRS.flatMap((dir) =>
+  raisedDrawingsOf("voltkit", dir).map((part) => `${dir}-${part}`),
+);
 it("loads a complete front preview with the same textures used in battle", () => {
   const looks = [
     null,
@@ -39,8 +48,12 @@ it("loads a complete front preview with the same textures used in battle", () =>
   for (const look of looks) {
     const all = rigAssets("voltkit", look);
     const front = rigAssets("voltkit", look, ["down"]);
-    expect(all).toHaveLength(64);
-    expect(front).toHaveLength(17);
+    expect(all).toHaveLength(
+      64 + RAISED.length - borrowedParts("voltkit", look).length,
+    );
+    expect(front).toHaveLength(
+      17 + RAISED.filter((key) => key.startsWith("down")).length,
+    );
     expect(front).toEqual(
       all.filter((asset) => asset.key.startsWith("rig-voltkit-down-")),
     );
@@ -54,6 +67,8 @@ const graphics = (): any =>
   );
 
 describe("champion skin art", () => {
+  afterEach(drawInUse);
+
   it("has art for exactly the skins in the catalog", () => {
     expect(Object.keys(SKIN_ART).sort()).toEqual(
       CHAMPION_SKINS.map((s) => s.id).sort(),
@@ -127,7 +142,7 @@ describe("champion skin art", () => {
           expect(svgMarkup(svg), `${s.id} ${dir}`).not.toMatch(
             /NaN|undefined|Infinity/,
           );
-          expect(svg).toContain(`${s.champion}-${dir}-${s.id}-body`);
+          expect(svg).toContain(`="${s.champion}-${dir}-${s.id}-`);
           expect(svg).toContain(
             `stroke="${paletteFor(s.champion, { skin: s.id }).dark}"`,
           );
@@ -137,9 +152,11 @@ describe("champion skin art", () => {
           for (const [, ref] of svg.matchAll(/url\(#([^)]+)\)/g))
             expect(defined, `${s.id} ${dir}`).toContain(ref);
         }
-  });
+    // Every skin in three facings: about 5 s alone, 11 s beside other runs.
+  }, 30_000);
 
-  it("recolours Pyranda's markings with a skin and keeps them without one", () => {
+  it("recolours version 1's Pyranda's markings with a skin and keeps them without one", () => {
+    drawClassic(["pyranda"]);
     expect(PYRANDA_BASE).toEqual({
       mid: creaturePalette.pyranda.mid,
       dark: creaturePalette.pyranda.dark,
@@ -263,11 +280,14 @@ describe("champion skin art", () => {
     // fractions lifted Tide Admiral's hat off its head in the Shop preview.
     for (const id of ["tidefin-sky-pirates", "voltkit-nova-vanguard"]) {
       const champion = id.split("-")[0] as CharacterId;
-      const base = rigAssets(champion);
+      const base = shownParts(champion);
       const worn = rigAssets(champion, { skin: id, stage: 1 });
+      const borrowed = new Set(borrowedParts(champion).map((a) => a.key));
       let moved = 0;
       for (const a of [...base, ...worn]) {
-        expect(artOrigins.get(a.key), a.key).toEqual([a.originX, a.originY]);
+        // (A borrowed picture's pivot goes with the view: mirrored-art.ts.)
+        if (!borrowed.has(a.key))
+          expect(artOrigins.get(a.key), a.key).toEqual([a.originX, a.originY]);
         const plain = base.find((b) => b.key === a.key.split("~")[0])!;
         if (a.originY !== plain.originY) moved++;
       }
@@ -284,6 +304,10 @@ describe("champion skin art", () => {
       .map(Number);
     return [+(x + a.originX * w).toFixed(2), +(y + a.originY * h).toFixed(2)];
   };
+  /** What a texture draws, whatever look it is of. */
+  const drawn = (a: { key: string }) => a.key.split("~")[0];
+  const byKey = <T extends { key: string }>(parts: T[]) =>
+    parts.sort((a, b) => (drawn(a) < drawn(b) ? -1 : 1));
   it("never changes a fighter's size, pivots or placement (fairness)", () => {
     for (const s of CHAMPION_SKINS) {
       const shape = (a: ReturnType<typeof rigAssets>[number]) => [
@@ -294,12 +318,12 @@ describe("champion skin art", () => {
         a.x,
         a.y,
       ];
-      const own = rigAssets(s.champion);
-      const base = own.map(shape);
+      const putAway = (a: { key: string }) => a.key.endsWith(putAwayKey(""));
+      const own = byKey(shownParts(s.champion).filter((a) => !putAway(a)));
       for (const stage of [1, 2, 3]) {
         // Light layers ride over their parts with the same crops (checked
         // in lume-layers.test.ts); the parts themselves must not change.
-        const all = rigAssets(s.champion, { skin: s.id, stage });
+        const all = byKey(shownParts(s.champion, { skin: s.id, stage }));
         const skinned = all.filter((a) => !a.key.includes("~lume-"));
         for (const l of all.filter((a) => a.key.includes("~lume-")))
           expect(shape(l), l.key).toEqual(
@@ -307,25 +331,38 @@ describe("champion skin art", () => {
               skinned.find((a) => a.key === l.key.replace(/~lume-.*$/, ""))!,
             ),
           );
+        // An arm without its mallet takes the arm's place while the big one
+        // swings, so it has the arm's crop. A costume that holds something
+        // else has none (held-mallet.test.ts).
+        for (const bareArm of skinned.filter(putAway))
+          expect(shape(bareArm), bareArm.key).toEqual(
+            shape(skinned.find((a) => putAwayKey(a.key) === bareArm.key)!),
+          );
         // Same pivots and placement. Each look crops a part to what it
         // draws (animation/rig-bounds.ts), so a costume's box can be wider
         // or narrower than the champion's own; the joint stays the same
         // point of the art, and the part the same place on the fighter.
-        expect(skinned.length, `${s.id} stage ${stage}`).toBe(base.length);
-        skinned.forEach((a, i) => {
-          const k = shape(a),
-            b = base[i];
+        // A costume that differs from arm to arm has the left arm's raised
+        // drawing too, where the bare one shares the right arm's.
+        const bare = new Set(own.map(drawn));
+        const worn = skinned.filter((a) => !putAway(a));
+        const parts = worn.filter((a) => bare.has(drawn(a)));
+        for (const a of worn.filter((a) => !parts.includes(a)))
+          expect(drawn(a), a.key).toMatch(/-(down|up)-armL-raised$/);
+        expect(parts.length, `${s.id} stage ${stage}`).toBe(own.length);
+        parts.forEach((a, i) => {
           const where = `${a.key} stage ${stage}`;
-          expect([k[4], k[5]], where).toEqual([b[4], b[5]]);
+          expect(drawn(a), where).toBe(drawn(own[i]));
+          expect([a.x, a.y], where).toEqual([own[i].x, own[i].y]);
           expect(jointInArt(a), where).toEqual(jointInArt(own[i]));
         });
         expect(new Set(skinned.map((a) => a.key)).size).toBe(skinned.length);
         expect(skinned.every((a) => a.key.includes(`~${s.id}`))).toBe(true);
       }
     }
-    // Every skin's every layer: about 6 s alone, past the default 10 s when
-    // CI runs the whole suite at once.
-  }, 30_000);
+    // Every skin's every layer: about 14 s alone with the 2.0 drawings, twice
+    // that when CI runs the whole suite at once.
+  }, 60_000);
 });
 
 describe("collection pieces", () => {
@@ -382,7 +419,7 @@ describe("raid cosmetics", () => {
   const css = readFileSync("apps/client/src/style.css", "utf8");
   const bossFrames = readFileSync("apps/client/src/boss-frames.css", "utf8");
   /** Grumblecrag's originals are drawn by the rig and main.ts directly. */
-  const special = ["mountain-aura", "mountainborn", "rockslide-flex"];
+  const special = ["mountain-aura", "rockslide-flex"];
   it("every raid reward in an appearance slot is drawn somewhere", async () => {
     const { RAID_REWARDS } = await import("../../packages/shared/src/raid");
     for (const r of RAID_REWARDS) {
@@ -395,7 +432,9 @@ describe("raid cosmetics", () => {
         expect(drawCollectionAura(g, r.id, 0, 0, 1000, false), r.id).toBe(true);
       if (r.slot === "entrance") {
         expect(playCollectionEntrance(emit, r.id, 0, 0, 1), r.id).toBe(true);
-        expect(emitted.length).toBeGreaterThan(0);
+        // Drawn whole: no shared burst on top of it.
+        expect(DRAWN_ENTRANCES[r.id], r.id).toBeTruthy();
+        expect(emitted, r.id).toEqual([]);
       }
       if (r.slot === "victory")
         expect(
@@ -414,15 +453,17 @@ describe("raid cosmetics", () => {
           ),
           r.id,
         ).toBe(true);
-      // Boss frames are drawn as their own SVG ring and ornament (picture
-      // files in src/frames/, scripts/frame-files.mjs).
+      // Boss frames draw a ring of their own SVG pictures at every star level
+      // (scripts/boss-frames/; the files: scripts/frame-files.mjs).
       if (r.slot === "frame") {
-        expect(bossFrames, r.id).toMatch(
-          new RegExp(
-            `\\[data-cosmetic="${r.id}"\\]::before \\{\\s*background-image: url\\("\\./frames/boss-${r.id}-ring\\.svg"\\)`,
-          ),
-        );
-        expect(bossFrames, r.id).toContain(`[data-cosmetic="${r.id}"]::after`);
+        for (const level of ["", 1, 2, 3, 4, 5].map((stars) =>
+          stars ? `\\[data-frame-stars="${stars}"\\]` : "",
+        ))
+          expect(bossFrames, `${r.id}${level}`).toMatch(
+            new RegExp(
+              `\\[data-cosmetic="${r.id}"\\]${level}::before \\{\\s*background-image:\\s*url\\("\\./frames/boss-${r.id}-`,
+            ),
+          );
       } else expect(css, r.id).toContain(`[data-cosmetic="${r.id}"]`);
     }
   });
@@ -438,7 +479,7 @@ describe("see-through champions under dark skins", () => {
     DIRS.flatMap((dir) =>
       parts
         .filter((part) =>
-          /fill-opacity="\.\d+"/.test(
+          /fill-opacity="0?\.\d+"/.test(
             creatureSvg(
               "glacelle",
               dir,

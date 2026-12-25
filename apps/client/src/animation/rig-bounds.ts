@@ -1,4 +1,7 @@
-import { RIG_BOUNDS } from "./rig-bounds.polished.data";
+import type { CharacterId } from "@arena/shared";
+import { redesignOf } from "../champion-redesign/registry";
+import { RIG_BOUNDS as CLASSIC_BOUNDS } from "./rig-bounds.classic.data";
+import { RIG_BOUNDS } from "./rig-bounds.data";
 import type { Facing } from "./controller";
 import type { Part } from "./assets";
 
@@ -9,7 +12,9 @@ import type { Part } from "./assets";
  * expression, light layers included, and saves where its pixels reach, with
  * a margin (rig-bounds.data.ts; docs/rig-bounds.md). No box is set by hand:
  * a new or changed drawing is measured again, and
- * tests/unit/rig-bounds-fresh.test.ts fails until it is.
+ * tests/unit/rig-bounds-fresh.test.ts fails until it is. The classic drawings
+ * keep a file of their own, so a champion brought back
+ * (champion-redesign/in-use.ts) is cropped as it was.
  */
 export type Box = readonly [x: number, y: number, w: number, h: number];
 type Looks = Record<string, Record<string, Record<string, Box | null>>>;
@@ -20,7 +25,11 @@ export interface RigBoundsData {
   /** Look key → view → part → [x, y, w, h], or null for nothing drawn. */
   looks: Looks;
 }
-const looks = RIG_BOUNDS.looks;
+/** The champion's own look a skin's look key belongs to. */
+const ownLook = (key: string) => key.split("~")[0];
+/** The measured looks of the drawing a champion is shown in. */
+const looksOf = (id: string): Looks =>
+  (redesignOf(id as CharacterId) ? RIG_BOUNDS : CLASSIC_BOUNDS).looks;
 
 /**
  * The measured box of a look's part in a view (art units), null when the
@@ -34,11 +43,13 @@ export function measuredBox(
   dir: Facing,
   part: Part,
 ): Box | null | undefined {
-  const views = looks[lookKey];
+  const own = ownLook(lookKey),
+    looks = looksOf(own),
+    views = looks[lookKey];
   if (!views) return undefined;
   const mine = views[dir];
   if (mine && part in mine) return mine[part];
-  return looks[lookKey.split("~")[0]]?.[dir]?.[part] ?? null;
+  return looks[own]?.[dir]?.[part] ?? null;
 }
 
 /** The smallest box holding both. */
@@ -59,11 +70,13 @@ const widest = new Map<string, Box | null>();
  * keeps every look the game has measured; this is the safety net).
  */
 export function widestBox(id: string, dir: Facing, part: Part): Box | null {
-  const name = `${id}/${dir}/${part}`;
+  const looks = looksOf(id),
+    cast = looks === RIG_BOUNDS.looks ? "" : "classic/",
+    name = `${cast}${id}/${dir}/${part}`;
   if (widest.has(name)) return widest.get(name)!;
   let out: Box | null = null;
   for (const [key, views] of Object.entries(looks)) {
-    if (key !== id && !key.startsWith(`${id}~`)) continue;
+    if (ownLook(key) !== id) continue;
     const b = views[dir]?.[part];
     if (!b) continue;
     out = out ? boxUnion(out, b) : b;
@@ -79,10 +92,13 @@ export function widestBox(id: string, dir: Facing, part: Part): Box | null {
  */
 export function inkExtent(dirs: readonly Facing[]): Box {
   let out: Box | null = null;
-  for (const views of Object.values(looks))
-    for (const dir of dirs)
-      for (const b of Object.values(views[dir] ?? {}))
-        if (b) out = out ? boxUnion(out, b) : b;
+  for (const bounds of [RIG_BOUNDS, CLASSIC_BOUNDS])
+    for (const [key, views] of Object.entries(bounds.looks)) {
+      if (looksOf(ownLook(key)) !== bounds.looks) continue;
+      for (const dir of dirs)
+        for (const b of Object.values(views[dir] ?? {}))
+          if (b) out = out ? boxUnion(out, b) : b;
+    }
   if (!out) throw new Error("rig-bounds.json holds no measured boxes");
   return out;
 }

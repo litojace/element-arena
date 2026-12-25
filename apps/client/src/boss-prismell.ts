@@ -646,10 +646,12 @@ export function prismellPlacements(
     mirrored: F.m,
     head: headPt,
     /** The head's radius with a margin: the face box effects keep clear of. */
-    headR: (build.headR + 4) * PRISMELL_SCALE,
+    headR: build.headHidden?.(v) ? 0 : (build.headR + 4) * PRISMELL_SCALE,
     heart: core,
     shell: shellMid,
     shellTop: pt(shellM, 0, A.shellTop),
+    /** Where the shut shell's ring goes among the images: over the shell, under the neck and head. */
+    ringZ: build.ringBehindHead ? shellZ + 1 : undefined,
     beads,
     eyes: face
       ? (build.eyes[v] ?? []).map((e) => pt(headM, e.x, e.y))

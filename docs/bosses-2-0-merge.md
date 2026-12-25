@@ -66,14 +66,24 @@ Bosses, and it merges by itself.
    any file it is painted with changed; then `scripts/boss-redesign/pictures.ts`
    and commit `painted/`.
 2. `scripts/keeper-paint` again, on the new bodies.
-3. Turn it on: register the seven designs (`boss-redesign/registry.ts`) and the
+3. The seven designs are on (`boss-redesign/in-use.ts`, 24 December). Register the
    seven skills (`boss-skills/switch.ts`) in one commit of its own, so it can be
    reverted alone. The unit tests that say nothing is registered change with it
-   (`grep -rn "toBeUndefined\|toBe(false)" tests/unit/boss-redesign*
-tests/unit/boss-skills*`).
+   (`grep -rn "toBeUndefined\|toBe(false)" tests/unit/boss-skills*`).
 4. Measure whole fights once more (`fights.ts`, on
    `claude/bosses-2-0-pictures`, `final-5/`; it needs both branches).
 5. The README's raid pictures, and the full lane: battle files change.
+
+**Open: a real phone.** Nothing here was measured on one. What the bodies and
+attacks cost so far ([bosses-2-0-cost.md](bosses-2-0-cost.md)) comes from a
+machine without a graphics chip. Try the collecting branch on a weak Android
+phone, on Low, before it is turned on: Nightfall and Dream Tide alone against
+the boss, and any raid with four raiders. The final bodies are d05bbf05e.
+
+**Left as today: the end with Reduce motion.** A beaten boss goes straight to
+its last pose there, and Tidelotl is gone in one frame, while the effects round
+it fade. The poses (`boss-<name>.ts`) are shared with today's game, so a fade
+is a change of its own, for both looks.
 
 An installed game downloads more: the bosses' nine pages are 5.4 MB and the
 skills' sheets 3.7 MB, all under `assets/*.webp`, which the service worker
@@ -128,10 +138,10 @@ faces, the droop and the room round them fit as they are.
   Keep both sides' hooks: the comics lay a pose and looks of their own over
   ours, and need the exports `drawTidelotlStill` and `prewarmCloseAtlas`. Only
   the twins' two were joined by hand and tried; the rest are not.
-- A comic's scene calls `prewarmAtlas` but never `queueAtlas`, so the page is
-  painted on the spot, with a console warning, instead of loading its picture.
-  Call `queueAtlas(scene)` in its `preload()` (`comic-rig-game.ts`). Not tried
-  yet.
+- A comic's scene calls `prewarmAtlas` but never `queueAtlas`, so its picture is
+  asked for only then, and the comic opens on the boss's plain shape until it
+  lands (`boss-redesign/stand-in/`). Call `queueAtlas(scene)` in its
+  `preload()` (`comic-rig-game.ts`). Not tried yet.
 
 ### The Keepers' pictures
 

@@ -1,5 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
-import { VISUAL_CAST } from "./cast";
+import { VISUAL_CAST } from "./cast-guard";
 import type { RedesignCast } from "./harness/casts";
 
 // The champions a spec draws in Node, not in the page (cast.ts).

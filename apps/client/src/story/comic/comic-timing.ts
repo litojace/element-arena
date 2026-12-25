@@ -6,7 +6,16 @@
  */
 import type { AnimationState } from "../../animation/controller";
 import type { Mood } from "../../creature-design";
-import type { CameraShot, ComicActor, ComicPanel } from "./comic-types";
+import { panelCaption } from "./comic-caption";
+import { BACKDROPS } from "./backdrops";
+import type {
+  ActorLeg,
+  CameraShot,
+  ComicActor,
+  ComicPanel,
+  Facing,
+} from "./comic-types";
+import { timingEnds, type PictureTiming } from "./timed-picture";
 
 /** A panel with no camera of its own pushes in slowly. */
 export const DEFAULT_CAMERA: {
@@ -28,6 +37,20 @@ export const cameraOf = (panel: ComicPanel) => panel.camera ?? DEFAULT_CAMERA;
 export const shotCovers = (s: CameraShot) =>
   s.zoom >= 1 + (2 * Math.max(Math.abs(s.x), Math.abs(s.y))) / 100 - 1e-9;
 
+/**
+ * Where a point of the picture (px from the panel's top left, before the
+ * camera) shows on a panel of `width` by `height` px at `shot`: the camera
+ * zooms about the panel's middle, then slides (story.css, .sc-shot).
+ */
+export const throughCamera = (
+  point: { x: number; y: number },
+  { width, height }: { width: number; height: number },
+  shot: CameraShot,
+) => ({
+  x: width / 2 + (point.x - width / 2) * shot.zoom + (shot.x / 100) * width,
+  y: height / 2 + (point.y - height / 2) * shot.zoom + (shot.y / 100) * height,
+});
+
 /** Ease out: quick start, gentle landing. */
 export const easeOut = (k: number) =>
   1 - (1 - Math.min(1, Math.max(0, k))) ** 3;
@@ -48,23 +71,70 @@ export function panelMs(panel: ComicPanel, words: (key: string) => string) {
   const ends = [panel.ms];
   for (const b of panel.bubbles ?? [])
     ends.push((b.at ?? 0) + readingMs(words(b.line)));
-  if (panel.caption)
-    ends.push((panel.captionAt ?? 0) + readingMs(words(panel.caption)));
+  const caption = panelCaption(panel, words);
+  if (caption) ends.push((panel.captionAt ?? 0) + readingMs(caption.text));
+  for (const { line, at } of panel.captionThen ?? [])
+    ends.push(at + readingMs(words(line)));
   return Math.max(...ends);
 }
+
+/** The pictures of a panel that may come, move or go: its place's, its props. */
+const picturesOf = (panel: ComicPanel): PictureTiming[] => [
+  ...Object.values(BACKDROPS[panel.backdrop].layers).flat(),
+  ...(panel.props ?? []).filter((p) => "picture" in p),
+];
 
 /** When everything in the panel has started and landed (its motion ends). */
 export function motionEnds(panel: ComicPanel) {
   const ends = [panel.ms];
   for (const a of panel.actors) {
     if (a.walkIn) ends.push(a.walkIn.ms);
-    if (a.rise) ends.push(a.rise.at + a.rise.ms);
-    for (const b of a.beats ?? []) ends.push(b.at + 700);
+    for (const s of [a.rise, a.comes, a.leaves, ...(a.legs ?? [])])
+      if (s) ends.push(s.at + s.ms);
+    for (const t of a.turns ?? []) ends.push(t.at);
+    for (const b of [...(a.beats ?? []), ...(a.holds ?? [])])
+      ends.push(b.at + 700);
+    for (const at of a.crest?.tugs ?? []) ends.push(at + TUG_MS);
+    for (const l of a.bears?.lifts ?? []) ends.push(l.at + l.ms + BOW_MS);
   }
+  for (const p of picturesOf(panel)) ends.push(timingEnds(p));
   for (const s of panel.sounds ?? []) ends.push((s.at ?? 0) + 300);
-  for (const b of panel.bubbles ?? []) ends.push((b.at ?? 0) + 340);
-  if (panel.caption) ends.push((panel.captionAt ?? 0) + 300);
+  for (const b of panel.bubbles ?? []) ends.push((b.until ?? b.at ?? 0) + 340);
+  if (panel.caption || panel.nextChapter)
+    ends.push((panel.captionAt ?? 0) + 300);
+  for (const { at } of panel.captionThen ?? []) ends.push(at + 300);
   return Math.max(...ends);
+}
+
+/** How long a bubble takes to come in, ms (story.css; motionEnds). */
+const BUBBLE_MS = 340;
+/** When the last of the panel's bubbles is up, ms. */
+export const bubblesUp = ({ bubbles = [] }: ComicPanel) =>
+  Math.max(0, ...bubbles.map((b) => (b.at ?? 0) + BUBBLE_MS));
+
+/** With a figure this high up (percent of the panel), its shadow is half as
+ *  dark, and that much higher, twice as wide. */
+const SHADE_HALF_DARK = 14,
+  SHADE_TWICE_WIDE = 40;
+
+/** A hop's: it draws in by at most this share, half of that at HOP_HALF of
+ *  the figure's height, where it is also half as dark. */
+const HOP_DRAWS_IN = 0.5,
+  HOP_HALF = 0.2;
+
+/**
+ * What is left of a figure's shadow with it `aloft` over the ground and
+ * `alpha` of it showing: how big, and how dark. The higher, the wider and the
+ * paler. It pales more slowly than the figure fades, or that of an Echo,
+ * which is always see-through, is lost on a dark floor. In a `hop` (its own
+ * move's, in figure heights) it draws in under the feet and pales with them.
+ */
+export function shadeLeft(aloft: number, alpha: number, hop = 0) {
+  const off = hop / (hop + HOP_HALF);
+  return {
+    size: (1 + aloft / SHADE_TWICE_WIDE) * (1 - HOP_DRAWS_IN * off),
+    dark: (Math.sqrt(alpha) / (1 + aloft / SHADE_HALF_DARK)) * (1 - off),
+  };
 }
 
 /** Where a live actor is `ms` into its panel. */
@@ -76,11 +146,49 @@ export interface ActorFrame {
   /** Offset from where it stands, in parts of the panel's width / its own height. */
   dx: number;
   dy: number;
+  /** How high off the ground it is on its way, in percent of the panel. */
+  aloft: number;
   alpha: number;
+  facing: Facing;
   /** Walking speed (rig units a second): the rig's walk cycle while > 0. */
   speed: number;
   /** Its face now, if the data gives one (else its pose's own). */
   mood?: Mood;
+  /** Its eyes are closed in sleep. */
+  asleep: boolean;
+  /** How far its crest leans now, if the data bends it. */
+  crest?: number;
+  /** How far down it is, bearing something up, 0 to 1 (ComicActor.bears). */
+  bears?: number;
+}
+
+/** How long looking up from what it bears, or going back down, takes, ms. */
+const BOW_MS = 420;
+
+/** How far down an actor is under what it bears at `ms`, 0 (up) to 1. */
+export function bearsAt(a: ComicActor, ms: number): number | undefined {
+  if (!a.bears) return undefined;
+  let up = 0;
+  for (const lift of a.bears.lifts ?? []) {
+    const since = (ms - lift.at) / BOW_MS,
+      left = (lift.at + lift.ms + BOW_MS - ms) / BOW_MS;
+    up = Math.max(up, Math.min(1, since, left));
+  }
+  return 1 - up * up * (3 - 2 * up);
+}
+
+/** How long a tug of a crest lasts, ms, and how far it goes, of its lean. */
+const TUG_MS = 420;
+const TUG = 0.5;
+
+/** How far an actor's crest leans at `ms`: its lean, further in each tug. */
+export function crestAt(a: ComicActor, ms: number): number | undefined {
+  if (!a.crest) return undefined;
+  let k = 1;
+  for (const at of a.crest.tugs ?? [])
+    if (ms > at && ms < at + TUG_MS)
+      k += TUG * Math.sin(((ms - at) / TUG_MS) * Math.PI);
+  return a.crest.lean * k;
 }
 
 /** An actor's face at `ms`: its last mood change by then, or its first mood. */
@@ -90,11 +198,90 @@ export function moodAt(a: ComicActor, ms: number): Mood | undefined {
   return mood;
 }
 
+/** Whether an actor sleeps at `ms`: all along, or since it nodded off. */
+export const asleepAt = ({ asleep }: ComicActor, ms: number) =>
+  asleep === true || (!!asleep && asleep.at <= ms);
+
+/** The pose an actor holds at `ms`: its last change by then, or its first. */
+export function heldAt(a: ComicActor, ms: number): AnimationState {
+  let pose = a.pose;
+  for (const h of a.holds ?? []) if (h.at <= ms) pose = h.pose;
+  return pose;
+}
+
+/** Which way an actor looks at `ms`: its last turn by then, or its first way. */
+export function facingAt(a: ComicActor, ms: number): Facing {
+  let facing = a.facing ?? "down";
+  for (const t of a.turns ?? []) if (t.at <= ms) facing = t.facing;
+  return facing;
+}
+
+/** Which way an actor looks once its panel has played (what its still shows). */
+export const finalFacing = (a: ComicActor) => facingAt(a, Infinity);
+
+/** How much of an Echo shows: enough to stand there, the wall still through. */
+export const ECHO_ALPHA = 0.72;
+/** One before a busy wall: more, so the wall's lines don't cross its face. */
+export const DENSE_ECHO_ALPHA = 0.9;
+/** How much of a copy that is no Echo shows. */
+export const COPY_ALPHA = 0.65;
+/** How dark a silhouette lies on its wall. */
+const SILHOUETTE_ALPHA = 0.66;
+
+/** How much of an actor shows when all of it is there. */
+function ownAlpha(a: ComicActor) {
+  if (a.echo) return a.echo === "dense" ? DENSE_ECHO_ALPHA : ECHO_ALPHA;
+  if (a.copy) return COPY_ALPHA;
+  return a.silhouette ? SILHOUETTE_ALPHA : 1;
+}
+
+/** How much of an actor shows at `ms`: it comes, it leaves, it is an Echo. */
+export function alphaAt(a: ComicActor, ms: number): number {
+  const part = (s: { at: number; ms: number }) =>
+    Math.min(1, Math.max(0, (ms - s.at) / s.ms));
+  return (
+    ownAlpha(a) *
+    (a.comes ? part(a.comes) : 1) *
+    (a.leaves ? 1 - part(a.leaves) : 1)
+  );
+}
+
+/** Where its legs have taken an actor by `ms`, from its spot, in percent. */
+export function wayAt(a: ComicActor, ms: number) {
+  const way = {
+    x: a.begins?.x ?? 0,
+    up: a.begins?.up ?? 0,
+    going: undefined as ActorLeg | undefined,
+  };
+  let leap = 0;
+  for (const leg of a.legs ?? []) {
+    if (ms < leg.at) break;
+    const k = Math.min(1, (ms - leg.at) / leg.ms);
+    const { x = 0, up = 0 } = leg.to;
+    // On its feet it goes at one pace, floating it eases off and in; a leap
+    // keeps its pace across.
+    const share = leg.gait || leg.leap ? k : k * k * (3 - 2 * k);
+    way.x += (x - way.x) * share;
+    way.up += (up - way.up) * share;
+    leap = 4 * (leg.leap ?? 0) * k * (1 - k);
+    way.going = k < 1 ? leg : undefined;
+  }
+  way.up += leap;
+  return way;
+}
+
+/** When an actor is where it stays, ms: it has walked in, its legs are done. */
+export const arrivesAt = (a: ComicActor) =>
+  Math.max(a.walkIn?.ms ?? 0, ...(a.legs ?? []).map((l) => l.at + l.ms));
+
+/** An actor's pose once its panel has played (what its still shows). */
+export const finalPose = (a: ComicActor) => heldAt(a, Infinity);
+
 /** An actor's face once its panel has played (what its still shows). */
 export const finalMood = (a: ComicActor) => moodAt(a, Infinity);
 
-/** Rig units a second a walk-in plays its walk cycle at. */
-const WALK_SPEED = 180;
+/** Rig units a second a walk and a run play their cycles at. */
+const SPEED = { walk: 180, run: 320 };
 
 /**
  * An actor's frame at `ms`, given the frame before at `last` (so each beat
@@ -111,14 +298,20 @@ export function actorFrame(
   still = false,
 ): ActorFrame {
   const beats = a.beats ?? [];
-  const base: AnimationState = held(a.pose) ? a.pose : "idle";
+  const pose = heldAt(a, ms);
+  const base: AnimationState = held(pose) ? pose : "idle";
   const frame: ActorFrame = {
     held: base,
     dx: 0,
     dy: 0,
-    alpha: 1,
+    aloft: a.floats ?? 0,
+    alpha: alphaAt(a, ms),
+    facing: facingAt(a, ms),
     speed: 0,
     mood: moodAt(a, ms),
+    asleep: asleepAt(a, ms),
+    crest: still ? a.crest?.lean : crestAt(a, ms),
+    bears: bearsAt(a, still ? Infinity : ms),
   };
   // The pose itself, if triggered and given no beat, plays from the start.
   const cues =
@@ -127,19 +320,30 @@ export function actorFrame(
     if (b.at <= ms && b.at > last) frame.trigger = b.pose;
     else if (b.at === 0 && last < 0 && ms >= 0) frame.trigger = b.pose;
   if (still) {
-    if (a.rise) frame.alpha = ms >= a.rise.at ? 1 : 0;
+    if (a.rise && ms < a.rise.at) frame.alpha = 0;
     return frame;
   }
   if (a.walkIn && ms < a.walkIn.ms) {
     const k = Math.max(0, ms) / a.walkIn.ms;
     frame.dx = (a.walkIn.from / 100) * (1 - k);
     frame.held = "walk";
-    frame.speed = WALK_SPEED;
+    frame.speed = SPEED.walk;
+  }
+  if (a.legs || a.begins) {
+    const way = wayAt(a, ms);
+    frame.dx += way.x / 100;
+    frame.dy -= way.up / a.spot.height;
+    frame.aloft += way.up;
+    const gait = way.going?.gait;
+    if (gait) {
+      frame.held = gait;
+      frame.speed = SPEED[gait];
+    }
   }
   if (a.rise) {
     const k = (ms - a.rise.at) / a.rise.ms;
-    frame.alpha = Math.min(1, Math.max(0, k * 2));
-    frame.dy = 0.6 * (1 - easeOut(k));
+    frame.alpha *= Math.min(1, Math.max(0, k * 2));
+    frame.dy += 0.6 * (1 - easeOut(k));
   }
   return frame;
 }

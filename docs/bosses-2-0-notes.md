@@ -3,8 +3,8 @@
 The redesign draws each raid boss again and changes nothing else. A boss's
 pose code (`boss-<name>.ts`) says which piece goes where; a redesign brings
 its own pieces and its own skeleton (where they hang), under the same names.
-It lives in `apps/client/src/boss-redesign/` and is off: nothing calls
-`useBossRedesign` in the game (`boss-redesign/registry.ts`).
+It lives in `apps/client/src/boss-redesign/`, and the game draws all seven
+(`boss-redesign/in-use.ts`).
 
 This file lists what the story chapters 5, 6 and 7 use of Prismell, Lumiwick
 and the Storm Twins, read from their branches on 22 December
@@ -135,7 +135,8 @@ changes too. When either merges, these need care:
 
 The owner chose design A for Cragmuff on 22 December, then approved Cragmuff's
 anger and Inkpurr. Those two looks are frozen: only cost fixes that don't show.
-Every design is off until `useBossRedesign` is called.
+All seven are in use (`boss-redesign/in-use.ts`, one line a boss; `"classic"` brings
+version 1's back). `useBossRedesign` changes one for a script or a test.
 
 - **One mover, two drawings.** `boss-<name>.ts` poses today's drawing and the
   new one from the same cues, so timings can't drift apart. A design brings a
@@ -152,6 +153,22 @@ Every design is off until `useBossRedesign` is called.
 - **Today's code changed in one or two lines** where a design needs more: a
   gill's `shade`, the `roar` mouth, `crowd` in `raid-gloomshade-art.ts`, and
   the ellipse skipped in `raid-prismatail-art.ts` when the design casts its own.
+
+- **The raid briefing's diagrams** show a redesigned boss in pictures of its
+  own (`painted/guide/`, calm and with its weak point open), drawn once by its
+  battle rig, so the briefing paints nothing. `boss-redesign/guide.ts` picks
+  them by the same switch as the raid. After changing a drawing, a pose or a
+  rig, run `npx tsx scripts/boss-redesign/guides.ts` (harness up, as above)
+  and commit what it writes; `tests/unit/boss-guides.test.ts` fails until then.
+- **A page's picture that is missing in a fight** (its download failed, or the
+  boss came while the fight ran) is never painted instead: that stopped the
+  game for 8 to 64 seconds. `boss-redesign/stand-in/late-page.ts` asks for it
+  five times, waiting longer each time, and meanwhile `silhouette.ts` shows the
+  boss's shadow and shape where the rig poses it; the boss fades in over them.
+  Its anchors, warnings, weak-point ring and health bar work all along. The
+  shapes are data (`painted/outline/`), traced by `guides.ts` with the
+  diagrams. A new rig calls `standIn` before `noteBossAnchors`. Tests:
+  `tests/unit/boss-late-page.test.ts`, `tests/visual/boss-late-picture.spec.ts`.
 
 ### The anger ladder
 
@@ -174,6 +191,10 @@ winds up. The roar itself has the brow and eyes of the chapter it enters
   `tests/unit/boss-redesign-faces.test.ts`).
 - The far ear, horn or gill is foreshortened, partly hidden and duller.
 - Tidelotl's freckles are few and soft; dark ones looked frightening.
+- Tidelotl dives and comes up whole: what is under the water fades out with its
+  depth, never cut off flat (`tidelotl/waterline.ts`, `goUnder` in its
+  `temper.ts`; `tests/unit/boss-redesign-dive.test.ts`). With Reduce motion it
+  stays still and fades, its pearl's light with it. Version 1 dives as it did.
 - Its pearl is a true ball in every view, and only the shell under it turns
   with the brow (`tests/unit/boss-redesign-pearl.test.ts`).
 - Prismell's feelers move as a mirrored pair: swaying the same way they looked
@@ -208,7 +229,14 @@ winds up. The roar itself has the brow and eyes of the chapter it enters
   copies clear of him.
 - Lumiwick's anger goes into the flame's width and light, never its height: a
   taller one ran into the raid's hint line on a phone. In the air it also hangs
-  28 units lower than today's (`LOWER` in `lumiwick/temper.ts`).
+  28 units lower than today's (`LOWER` in `lumiwick/temper.ts`), and 18 lower
+  before it has flown up (`LOWER_DOWN`), so the two heights tell apart. A hit
+  never changes its height.
+- What sits on Tidelotl's head (the pearl, the open core's ring, the face) goes
+  with the head's image as drawn (`asDrawn` in `boss-tidelotl.ts`): an image
+  can't slant, so a squashed and turned head let the pearl slide.
+- `VISUAL_CAST=classic` runs the boss specs on version 1's bosses
+  (`tests/visual/cast.ts`).
 - Snoozaku's storm clouds are gray and white and stand clear of its body; in
   its own violet they looked like paws.
 - Snoozaku's images keep the keys `trunk` and `tipglow`: the redrawn Trunk Slam
@@ -222,6 +250,12 @@ winds up. The roar itself has the brow and eyes of the chapter it enters
   (`byGill`).
 - A part may melt only into its own color. Snoozaku's cream saddle stops short
   of its hind hips (`HAUNCH` in `snoozaku/shape.ts`): it showed inside the leg.
+- A leg grows out of the body; it is not stuck on. Snoozaku's shoulders and
+  haunches are masses of its body (`ROOTS` in `snoozaku/shape.ts`), and a near
+  leg is one even column that melts into them, outline and all, down to the
+  elbow (`HIP` in `snoozaku/legs.ts`). With a round top lit from above and a
+  line round it, each leg read as a lump on the chest. A root stays above the
+  belly's lowest line, or it sticks out when Snoozaku lies down without legs.
 - A ribbon that bends tighter than it is wide folds over itself on the inside:
   draw it with `bentRibbon` (`kit/brush.ts`), as Inkpurr's tail is.
 - In profile the twins' faces are drawn as if turned 64 degrees, so the eye and
@@ -261,9 +295,9 @@ machine's software renderer (never measured on a phone), and the page's memory:
 | Boss      | Phase 1 | Phase 2 | Phase 3 | Page today | Page now |
 | --------- | ------- | ------- | ------- | ---------- | -------- |
 | Cragmuff  | −0.12   | −0.12   | −0.02   | 5.38 MB    | 5.11 MB  |
-| Tidelotl  | −0.30   | −0.33   | −0.27   | 7.38 MB    | 5.97 MB  |
+| Tidelotl  | −0.30   | −0.33   | −0.27   | 7.38 MB    | 5.99 MB  |
 | Inkpurr   | +0.06   | −0.03   | +0.05   | 5.98 MB    | 5.96 MB  |
-| Snoozaku  | −0.13   | −0.18   | −0.10   | 6.91 MB    | 4.78 MB  |
+| Snoozaku  | −0.13   | −0.18   | −0.10   | 6.91 MB    | 4.79 MB  |
 | Prismell  | −0.33   | −0.19   | −0.15   | 5.02 MB    | 4.21 MB  |
 | Lumiwick  | −0.19   | −0.56   | −0.45   | 5.41 MB    | 5.00 MB  |
 | The twins | −0.19   | −0.09   | −0.23   | 1.96 MB    | 1.91 MB  |
@@ -274,6 +308,24 @@ four times slower that day (so its differences read larger too): Inkpurr +0.22,
 −0.63; the twins −0.78, −0.49 and −0.96. With four copies out, Inkpurr is +0.57
 of 10.9 ms in phase 1 and lighter than today in phase 3. The gill, leg and tail
 fixes after that race add no image.
+
+Raced on 24 December, after the fixes to Tidelotl, Lumiwick and Cragmuff
+(phases 1, 2 and 3): Tidelotl −0.45, −0.45 and −0.37 of about 4.4 ms; Lumiwick
+−0.22, −0.85 and −0.66; Cragmuff −0.08, −0.07 and +0.02. Tidelotl on the sand,
+where its larger shadow shows (`1:stranded`): +0.05, −0.04 and −0.04 of about
+3.5 ms; the same design raced against itself read between −0.03 and +0.07.
+
+Snoozaku's legs as they are now, against the ones before (`1`, `3`, `1:low`,
+`3:low`, the middle of three races of each against version 1's rig, of about
+3 to 4 ms): −0.10, −0.06, −0.12 and −0.09, where it was −0.11, −0.06, −0.12
+and −0.07. As many pieces (260), one more image in phase 3.
+
+Tidelotl going under and coming up, over and over (`1:diving`, `3:diving:low`),
+raced on 24 December: +0.10 and +0.08 of about 9.7 ms in phases 1 and 3, +0.07
+and +0.01 at Low. With the page's processor slowed four times
+(`CPU_SLOWDOWN=4`): +0.97 and +0.74 of about 27 ms, +0.68 at Low, and +0.53 and
++0.35 (phase 3, High and Low) in a second run. So for the half second of a dive
+it costs 1 to 4% more than today's; at rest it is about 0.5 ms lighter.
 
 **Inkpurr's extra stays (LEAD, 23 December: up to 5% is accepted).** It is not
 slow code: once warm, posing and placing him takes 0.006 ms longer than today
@@ -291,6 +343,30 @@ Left out in turn (`race.ts gloomshade "3,3:-^boil"`), against +0.21 ms with all:
 Each is a part of the approved look, so none can go unseen. Fewer cells for his
 tail, body and eyes would save four images, but the page would outgrow
 today's.
+
+## Where an effect leaves a boss
+
+`bossAnchors(scene, id, seat)` (`apps/client/src/boss-anchors/`) gives these
+points live, in all eight facings. Hang an effect on one by its name; never
+measure from a boss's middle.
+
+| Boss (id)                     | Points                                                                                                                                        |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cragmuff (`grumblecrag`)      | `core` its gem, `horns` (2), `fists` its front hooves, left then right, also held up, `feet`                                                  |
+| Tidelotl (`tidewyrm`)         | `core` its pearl, `mouth`                                                                                                                     |
+| Inkpurr (`gloomshade`)        | seats `"shade-0"` (the real one), `"shade-1"`…: `gem` on its brow, `gaze` between its eyes, `mouth`, `tail` its moon, `feet` its paws, `core` |
+| Snoozaku (`somnara`)          | `mouth` its trunk's tip, `core` its star-heart                                                                                                |
+| Prismell (`prismatail`)       | `core` its heart, `back` the top of its shell, `mouth` (left out from behind; nothing uses it). Its mirrors are the arena's: `raid.mirrors`   |
+| Lumiwick (`emberwing`)        | `gaze` between its eyes, `core` its heart, `back` the tip of its crown's flame, `tail` its open hem                                           |
+| Fizz, Crackle (`storm-twins`) | seats 0 and 1: `core` in the frill under the bell, clear of the mouth, `head`                                                                 |
+
+**From behind, nothing in front shines through.** `mouth`, `gaze` and `gem`
+are then where what leaves them comes out past the boss's outline
+(`comesOut`, `boss-redesign/kit/edge.ts`). `core` stays the true place of the
+weak point, for aiming: a light on it goes under the boss from behind, as
+Cragmuff's does (`shine`). Version 1's drawings give no `gem`, `gaze` or
+`mouth` from behind. `tests/unit/boss-redesign-points.test.ts` and
+`boss-redesign-breath.test.ts` hold all this.
 
 ## Joining it with the other parts of 2.0
 

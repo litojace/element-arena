@@ -1,4 +1,4 @@
-import { armSeat } from "./arm-seat";
+import { onWrist } from "./arm-seat";
 import { CARNIVAL_TEXTILES } from "./epic-materials";
 import { ABYSSAL_TEAM } from "./collection-colours";
 import type { CharacterId } from "@arena/shared";
@@ -763,10 +763,16 @@ export function epicFashion(
     const x = dir === "down" ? 136 : back ? 124 : side < 0 ? 111 : 89;
     put(
       "armR",
-      path(
-        `M${x - 9} 145Q${x} 138 ${x + 10} 145L${x + 8} 155H${x - 8}Z`,
-        deep ? "#476b7b" : accent,
-      ) + (deep ? gauge(x, 148, 3.5) : diamond(x, 148, 4)),
+      onWrist(
+        id,
+        dir,
+        "armR",
+        [x, 148],
+        path(
+          `M${x - 9} 145Q${x} 138 ${x + 10} 145L${x + 8} 155H${x - 8}Z`,
+          deep ? "#476b7b" : accent,
+        ) + (deep ? gauge(x, 148, 3.5) : diamond(x, 148, 4)),
+      ),
     );
   }
   if (id === "auralynx") {
@@ -778,15 +784,20 @@ export function epicFashion(
           : side < 0
             ? [79, 109]
             : [121, 91];
-    xs.forEach((was, i) => {
+    xs.forEach((x, i) => {
       const arm = i === 0 ? "armL" : "armR";
-      const x = armSeat(id, dir, arm)?.rest[0] ?? was;
       put(
         arm,
-        path(
-          `M${x - 9} 136L${x + 8} 136L${x + 10} 146L${x} 152L${x - 10} 146Z`,
-          deep ? "#476c7c" : accent,
-        ) + (deep ? gauge(x, 143, 3.5) : star(x, 143, 4)),
+        onWrist(
+          id,
+          dir,
+          arm,
+          [x, 143],
+          path(
+            `M${x - 9} 136L${x + 8} 136L${x + 10} 146L${x} 152L${x - 10} 146Z`,
+            deep ? "#476c7c" : accent,
+          ) + (deep ? gauge(x, 143, 3.5) : star(x, 143, 4)),
+        ),
       );
     });
   }

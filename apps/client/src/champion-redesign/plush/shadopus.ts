@@ -12,7 +12,7 @@ import {
 } from "../kit";
 import type { Redesign, RedesignContext, RedesignView } from "../registry";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
-import { spineSleeve } from "./sleeve";
+import { pastHem, spineSleeve } from "./sleeve";
 import { bodyOf, furOf, headFrom } from "./base";
 import { rounded, type Spine } from "./materials";
 import { blush, lampLight, type Kit } from "./soft";
@@ -270,7 +270,7 @@ const mirroredPathArt = (art: string) =>
 const slyEye = (
   k: Kit,
   t: Tones,
-  { brow, feeling, mood }: RedesignContext,
+  { brow, feeling, glint, mood }: RedesignContext,
   x: number,
 ) => {
   const halo = lampLight(k, `halo${x}`, t.p.glow, [x, 94, 15], 0.75);
@@ -297,7 +297,7 @@ const slyEye = (
       ),
     ) +
     dot(x, 96, 3.8, 5, t.p.dark, 0.85) +
-    dot(x - 3.2, 93, 2.9, 2.8, "#ffffff") +
+    glint(x, 95, 9, 9.6, dot(x - 3.2, 93, 2.9, 2.8, "#ffffff")) +
     dot(x + 3.4, 99, 1.4, 1.4, "#ffffff", 0.9);
   return (
     halo +
@@ -344,9 +344,15 @@ export const shadopusPolished: Redesign = {
       tentacle(k, t, `${name}o`, at(turn(OUTER)), out, 4) +
       tentacle(k, t, `${name}i`, at(turn(INNER)), out, 3);
     const same = (s: Spine) => s;
-    const arm = (name: string, spine: Spine, out: 1 | -1) =>
-      tentacle(k, t, name, spine, out) +
-      (sleeve ? spineSleeve(k, sleeve, spine, `${name}Sleeve`) : "");
+    const arm = (name: "armL" | "armR", spine: Spine, out: 1 | -1) => {
+      const bare = tentacle(k, t, name, spine, out);
+      if (!sleeve) return bare;
+      const lies = !side ? "grown" : name === "armL" ? "behind" : "across";
+      return (
+        pastHem(k, bare, spine) +
+        spineSleeve(k, sleeve, spine, `${name}Sleeve`, { lies })
+      );
+    };
     return {
       layers: {
         body,

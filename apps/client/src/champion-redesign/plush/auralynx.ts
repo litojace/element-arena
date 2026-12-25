@@ -1,5 +1,5 @@
 import { mixHex } from "../../champion-markings";
-import { HEAD_MARK } from "../../creature-design";
+import { HEAD_MARK } from "../../art/head-mark";
 import { definitions, dot, flat, group, line, mirrored, ribbon } from "../kit";
 import type { Redesign, RedesignView } from "../registry";
 import { bodyOf, collar, furOf, headOf, napeTicks } from "./base";
@@ -9,7 +9,7 @@ import { ARM_POSES } from "./arm-poses";
 import { armIn, wristOf } from "./arm-rest";
 import { ownArms } from "./own-arms";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
-import { HANGING_LOW } from "./limb-motion";
+import { HANGING_UNDER } from "./limb-motion";
 import { raisedArms } from "./raised-arm";
 
 /**
@@ -229,7 +229,7 @@ export const auralynxPolished: Redesign = {
     glow: "#c9f4ff",
     accent: "#262d5c",
   },
-  ...ownArms(ARM_POSES.auralynx, HANGING_LOW, { tail: [112, 158] }),
+  ...ownArms(ARM_POSES.auralynx, HANGING_UNDER, { tail: [112, 158] }),
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   groundDrop: 5.1,
@@ -270,6 +270,7 @@ export const auralynxPolished: Redesign = {
             pad: t.white,
             sleeve,
             worn: gauntlet(t, [0, 13], 0),
+            tucked: true,
           })),
         // It starts under the body; from behind it lies over it, whole.
         tail: back

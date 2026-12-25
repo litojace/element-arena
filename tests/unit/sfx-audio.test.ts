@@ -5,6 +5,7 @@ import {
   MUSIC_DEFAULT,
   musicLevel,
 } from "../../apps/client/src/audio";
+import type { Lane } from "../../apps/client/src/game-audio/mix-bus";
 
 /** A Web Audio stand-in that counts what each sound started. */
 const parameter = () => ({
@@ -168,14 +169,23 @@ it("starts at the louder defaults for a player who never moved the sliders", () 
 
 it("plays raid boss cues through the effects bus, so its limiter guards them", () => {
   const audio = manager();
-  const bus = (audio as unknown as { effectsBus(): unknown }).effectsBus();
-  started.length = 0;
-  connectedTo.length = 0;
-  audio.playRaid("roar");
-  expect(started.length).toBeGreaterThan(0);
-  // The cue's last nodes connect to the effects bus, not the speakers.
-  expect(connectedTo.includes(bus)).toBe(true);
-  expect(connectedTo).not.toContain(audio.context!.destination);
+  type Lanes = { lane(name: Lane): ReturnType<typeof node> };
+  const inside = audio as unknown as { effectsBus(): Lanes; sfxBus: unknown };
+  const mix = inside.effectsBus();
+  // A warning is never held down; the rest gives way to one.
+  for (const [cue, lane] of [
+    ["roar", "alerts"],
+    ["slam", "small"],
+  ] as const) {
+    started.length = 0;
+    connectedTo.length = 0;
+    audio.playRaid(cue);
+    expect(started.length).toBeGreaterThan(0);
+    // The cue's last nodes connect to its lane, and that to the effects bus.
+    expect(connectedTo).toContain(mix.lane(lane));
+    expect(mix.lane(lane).connect).toHaveBeenCalledWith(inside.sfxBus);
+    expect(connectedTo).not.toContain(audio.context!.destination);
+  }
 });
 
 it("plays the Music slider as its square, so its low end is really quiet", () => {
@@ -188,4 +198,41 @@ it("plays the Music slider as its square, so its low end is really quiet", () =>
     -2.9,
     1,
   );
+});
+
+it("plays a call at its own pitch, and falls silent where it is cut", () => {
+  const audio = manager();
+  const tone = {
+    recipe: {
+      layers: [
+        { tone: "sine" as const, from: 400, to: 400, length: 1, level: 0.2 },
+      ],
+    },
+    key: "test:tone",
+    gap: 0,
+    volume: 1,
+    pan: 0,
+    priority: 2 as const,
+    vary: false,
+  };
+  const pitches = () =>
+    started.map(
+      (s) =>
+        (s as unknown as { frequency: ReturnType<typeof parameter> }).frequency
+          .setValueAtTime.mock.calls[0]?.[0],
+    );
+  audio.sfx(tone);
+  audio.sfx({ ...tone, pitch: 1.5 });
+  expect(pitches()).toEqual([400, 600]);
+  // Cut: a gate between the sound and the bus closes, after the cut only.
+  const gates = () =>
+    connectedTo.filter((n) =>
+      (
+        n as { gain?: ReturnType<typeof parameter> }
+      ).gain?.linearRampToValueAtTime.mock.calls.some(([v]) => v === 0),
+    ) as { gain: ReturnType<typeof parameter> }[];
+  expect(gates()).toHaveLength(0);
+  audio.sfx({ ...tone, cut: 0.4 });
+  expect(gates()).toHaveLength(1);
+  expect(gates()[0].gain.setValueAtTime).toHaveBeenCalledWith(1, 0.4);
 });

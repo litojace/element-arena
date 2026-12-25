@@ -10,6 +10,10 @@ import {
   LANTERN_HALF,
   rabbitLantern,
 } from "../../apps/client/src/skins/hung-lights";
+import { drawClassic } from "./classic-cast";
+
+// The game draws the 2.0 champions; these tests put them beside version 1's.
+drawClassic();
 
 const HOLDERS: readonly CharacterId[] = ["astrabun", "duskveil"];
 afterEach(() => {
@@ -72,10 +76,8 @@ describe("what the redesigned champions hang from a rod or a crook", () => {
     const [, x, y, size] = part("astrabun", "sky-pirates", "left", "armR")
       .match(/translate\(([\d.]+) ([\d.]+)\) scale\((\.\d+)\) translate/)!
       .map(Number);
-    const right = x + 19 * size,
-      top = y - 20 * size;
-    // The corner of its mouth is at 48, 108; the chin's line under it.
-    expect(right).toBeLessThan(47);
-    expect(top).toBeGreaterThan(114);
+    expect(x + 19 * size).toBeLessThan(60);
+    // Its mouth ends at 114 and stands over the sail: the paw hangs low.
+    expect(y - 20 * size).toBeGreaterThan(118);
   });
 });

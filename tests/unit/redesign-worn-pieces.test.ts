@@ -8,6 +8,10 @@ import { haloHeight } from "../../apps/client/src/skins/halo-height";
 import { brimVeil } from "../../apps/client/src/skins/hat-veil";
 import { headSpan } from "../../apps/client/src/skins/head-fit";
 import { capeInProfile } from "../../apps/client/src/skins/hero-cape";
+import { drawClassic } from "./classic-cast";
+
+// The game draws the 2.0 champions; these tests put them beside version 1's.
+drawClassic();
 
 const worn: CharacterId[] = [];
 const redesigned = (id: CharacterId) => {
@@ -119,7 +123,7 @@ describe("costume pieces on a redesigned champion", () => {
     }
   });
 
-  it("tucks Sunbara's spare brush behind its ear, and holds its palette clear of its chin", () => {
+  it("tucks Sunbara's spare brush behind its ear, and holds its palette in its paws, clear of its chin", () => {
     const brush = () => {
       const [, x] =
         /<path d="M(-?[\d.]+) [^"]*"[^>]*stroke="#d9a35a"/.exec(
@@ -130,13 +134,15 @@ describe("costume pieces on a redesigned champion", () => {
     const palette = (dir: "down" | "left") => {
       const [d] =
         /<path d="[^"]*"[^>]*#e6c08a/.exec(
-          part("sunbara", dir, "neon-campus", "body"),
+          part("sunbara", dir, "neon-campus", "armR"),
         ) ?? [];
       return Math.min(...points(d!).map(([, y]) => y));
     };
     redesigned("sunbara");
     // The left view faces left: the back of the head is on the right.
     expect(brush()).toBeGreaterThan(120);
-    expect(palette("left")).toBeGreaterThan(palette("down") + 8);
+    // Its muzzle hangs to about 130 over the paws.
+    expect(palette("down")).toBeGreaterThan(130);
+    expect(palette("left")).toBeGreaterThan(130);
   });
 });

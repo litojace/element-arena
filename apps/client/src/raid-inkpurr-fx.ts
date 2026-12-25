@@ -623,6 +623,29 @@ export interface SplitBlob {
   arc: number;
 }
 /**
+ * Where a split's ink goes: from the bodies there were to every spot there is
+ * now (id 0: the real one's). It leaves in order across the yard, never in an
+ * order that singles the real one out.
+ */
+export function splitPaths(
+  before: readonly Pt[],
+  now: readonly (Pt & { id: number })[],
+): (SplitBlob & { id: number })[] {
+  const across = <T extends Pt>(spots: readonly T[]) =>
+      [...spots].sort((a, b) => a.x - b.x),
+    from = across(before);
+  return across(now).map(({ id, x, y }, k) => {
+    const f = from[k % from.length];
+    return {
+      id,
+      from: { x: f.x, y: f.y },
+      to: { x, y },
+      delay: k * BLOB_STAGGER,
+      arc: 120 + k * 20,
+    };
+  });
+}
+/**
  * The split: ink divides into glossy blobs that arc out to every spot (the
  * real one's included, all alike) and splash where each body pops up.
  */

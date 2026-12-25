@@ -79,6 +79,8 @@ export interface LumiBuild {
   /** How near each drawn arm is, by side and pose: sets the draw order. */
   depth: Record<string, number>[];
   eyes: P2[][];
+  /** From behind, where its look comes out past the paper, per view. */
+  gaze?: (P2 | undefined)[];
   parts: LumiParts;
   /** How it shows its anger. */
   temper?: LumiTemper;

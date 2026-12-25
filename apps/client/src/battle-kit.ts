@@ -11,6 +11,9 @@
  */
 export { battleCurves } from "./battle-curves";
 export { generateGraphicsTexture } from "./graphics-bake";
+export { queueBossSkillSheet } from "./boss-skills/kit/sheets";
+export { prepareBossSkills } from "./boss-skills/draw";
+export { bossSkillsOf } from "./boss-skills/switch";
 export { queueBossSpellArt } from "./boss-spell-flipbook";
 export { queueBossArt, retainBossArt } from "./boss-painted-rig";
 export { addBattleText } from "./battle-text";
@@ -51,11 +54,27 @@ export {
   playImpact,
   playRewindDive,
 } from "./skill-effects";
+export { EffectRehearsal } from "./rehearsal/effect-rehearsal";
 export { installGraphicsRenderer } from "./graphics-render";
-export { drawLeafStorm, plateFx } from "./skill-fx-nature";
-export { drawSiphon } from "./skill-fx-water";
-export { drawLiveWire, drawRodLine } from "./skill-fx-electric";
-export { drawSunlink } from "./skill-fx-light";
+export { plateFx } from "./skill-fx-nature";
+export { drawLeafStorm } from "./ultimate-fx/leaf-storm";
+export { krakenHold } from "./ultimate-fx/kraken-grasp";
+export { holdClampFuse } from "./skill-fx/coilemur/static-clamp";
+export { holdLiveWire } from "./skill-fx/coilemur/live-wire";
+export { holdKindled } from "./skill-fx/lumoth/kindle";
+export { holdRodLine } from "./skill-fx/voltkit/rod-line";
+export {
+  MOUNTAIN_RING,
+  drawMountain,
+  giantLasts,
+} from "./ultimate-fx/mountain-wake";
+export { drawLetGo } from "./ultimate-fx/held";
+export { drawLasting } from "./skill-fx";
+export { addPictures } from "./skill-fx/champion-pictures";
+export { addCastLights } from "./animation/cast-light-images";
+export { noteFlight, noteUnseenFlight } from "./fx-bits/flight";
+export { holdPin } from "./skill-fx/halcyra/pinning-quill";
+export { holdSunlink } from "./ultimate-fx/sunlink";
 export { drawPreview, previewShape } from "./skill-preview";
 export { prepareSurfaceTextures, surfaceBurst } from "./court-surface-fx";
 export { fxFor } from "./fx-engine";

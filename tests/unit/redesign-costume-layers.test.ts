@@ -9,6 +9,10 @@ import {
 } from "../../apps/client/src/creature-design";
 import { REAR_ARMS_MIRRORED } from "../../apps/client/src/creature-profile";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
+import { drawClassic } from "./classic-cast";
+
+// The game draws the 2.0 champions; these tests put them beside version 1's.
+drawClassic();
 
 type View = "down" | "left" | "up";
 const part = (id: CharacterId, skin: string, dir: View, name: CreaturePart) =>

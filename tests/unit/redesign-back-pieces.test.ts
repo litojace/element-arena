@@ -9,6 +9,10 @@ import {
   creatureSvgRenderer,
   frontPartOrder,
 } from "../../apps/client/src/creature-design";
+import { drawClassic } from "./classic-cast";
+
+// The game draws the 2.0 champions; these tests put them beside version 1's.
+drawClassic();
 
 const redraw = (id: CharacterId) => useRedesign(id, POLISHED[id]!);
 afterEach(() => {
@@ -36,9 +40,15 @@ describe("a redesigned champion's back pieces and its own wings", () => {
     );
   });
 
-  it("every other champion keeps the front order", () => {
-    redraw("lumoth");
+  it("a hanging arm comes out from under the torso in front, and nothing else moves", () => {
     expect(frontPartOrder("lumoth")).toBe(creatureParts);
+    redraw("lumoth");
+    const order = frontPartOrder("lumoth");
+    for (const arm of ["armL", "armR"] as const)
+      expect(order.indexOf(arm)).toBeLessThan(order.indexOf("body"));
+    const others = (parts: readonly string[]) =>
+      parts.filter((part) => !part.startsWith("arm"));
+    expect(others(order)).toEqual(others(creatureParts));
   });
 
   it.each(["down", "left", "right", "up"] as const)(

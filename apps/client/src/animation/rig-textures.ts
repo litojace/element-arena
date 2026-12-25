@@ -1,5 +1,5 @@
 import type Phaser from "phaser";
-import { artWidths, type RigAsset } from "./assets";
+import { artOrigins, artWidths, type RigAsset } from "./assets";
 
 /**
  * Sharper rig textures for a scene that draws one fighter large (the menu
@@ -23,7 +23,7 @@ const SVG_BASE64 = "data:image/svg+xml;base64,";
  * Shop, each time a skin was tried on (Nov 2026). Only the opening tag is
  * touched here. Undefined if the part isn't a base64 SVG (Phaser sizes it).
  */
-export function sizedRigSvg(url: string, width: number, height: number) {
+export function sizedRigText(url: string, width: number, height: number) {
   if (!url.startsWith(SVG_BASE64)) return undefined;
   const text = atob(url.slice(SVG_BASE64.length));
   const start = text.indexOf("<svg");
@@ -37,7 +37,12 @@ export function sizedRigSvg(url: string, width: number, height: number) {
   if (!/\sviewBox="/.test(open) && w && h) open += ` viewBox="0  0 ${w} ${h}"`;
   open = open.replace(/\s(?:width|height)="[^"]*"/g, "");
   open += ` width="${width}px" height="${height}px"`;
-  return SVG_BASE64 + btoa(text.slice(0, start) + open + text.slice(end));
+  return text.slice(0, start) + open + text.slice(end);
+}
+/** That drawing, as an image's address. */
+export function sizedRigSvg(url: string, width: number, height: number) {
+  const text = sizedRigText(url, width, height);
+  return text && SVG_BASE64 + btoa(text);
 }
 /** Queue the `assets` not loaded yet, at the scene's texture scale. */
 export function loadRigTextures(scene: Phaser.Scene, assets: RigAsset[]) {
@@ -60,6 +65,33 @@ export function textureResolution(key: string, sourceWidth: number) {
   const art = artWidths.get(key);
   const r = art ? sourceWidth / art : 1;
   return r < 1.1 ? 1 : r;
+}
+/**
+ * A rig image is its art's size (and so is its origin), whatever its raster,
+ * and takes its texture's own pivot whenever the texture changes: each look
+ * crops a part to the box its drawing reaches (rig-bounds.ts), where the
+ * same joint is another fraction of the texture. Keeping the default crop's
+ * fractions drew Tide Admiral's bicorne 26 rig px above its head and its
+ * coat as far below the body (owner's iPhone report, Shop preview).
+ */
+export function sizeByResolution(image: Phaser.GameObjects.Image) {
+  image.setSizeToFrame = function (frame?: Phaser.Textures.Frame | boolean) {
+    const f = (
+      frame && typeof frame === "object" ? frame : this.frame
+    ) as Phaser.Textures.Frame;
+    const r = textureResolution(f.texture.key, f.source.width);
+    f.source.resolution = r;
+    this.width = f.realWidth / r;
+    this.height = f.realHeight / r;
+    const origin = artOrigins.get(f.texture.key);
+    // After the size: the display origin is measured in it.
+    if (origin) this.setOrigin(origin[0], origin[1]);
+    return this;
+  };
+  // (Test doubles of Phaser have no frames to size.)
+  return typeof image.setFrame === "function"
+    ? image.setFrame(image.frame)
+    : image;
 }
 /**
  * Show `key` on a rig image, turning about `origin`, mirrored or not. Phaser

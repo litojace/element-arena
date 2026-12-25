@@ -73,6 +73,9 @@ async function start(
     async progressOf() {
       return progress;
     },
+    async claimed() {
+      return [];
+    },
     recordStage:
       record ??
       (async (receipt) => {
@@ -733,44 +736,123 @@ it("has the allies nudge the player in their own words when the circle lands wit
   );
 });
 
+/**
+ * Every line the room says from here on, in order. Two can come in one step
+ * (Wombolder's ram lands as the meteor is marked, 22 Dec), and then only the
+ * last is still up to read after it.
+ */
+function linesSaid(raid: { message: string }) {
+  const said: string[] = [];
+  let message = raid.message;
+  Object.defineProperty(raid, "message", {
+    configurable: true,
+    enumerable: true,
+    get: () => message,
+    set: (line: string) => {
+      message = line;
+      said.push(line);
+    },
+  });
+  return said;
+}
+
+/**
+ * Asks for a Shared Meteor that wasn't up yet when this was called, with
+ * Cragmuff held at `share` of its health and the idle player at full health
+ * while it waits: the test picks the chapter, the allies' hits never carry
+ * the fight into the next one or the phase first, and the fight goes on.
+ * `hold` keeps whatever else the case means, each step.
+ *
+ * The meteor is kept as the next card of Cragmuff's deck, so the wait is
+ * not the shuffle's: the raid deals each chapter's six attacks in a new
+ * order, with reactions between the cards, and one fight in about 150 came
+ * to its next meteor only after 90 s (24 Dec: 600 fights, 4 of them at 90
+ * to 100 s, none without it). The raid still casts it its own way: its
+ * target, the story's cue and its line.
+ */
+function newMeteor(a: RaidArena, share: number, hold = () => {}) {
+  const boss = a.boss()!;
+  const full = CHARACTERS[me(a).character].health;
+  const known = new Set(a.raid.warnings.map((w) => w.id));
+  const fresh = () =>
+    a.raid.warnings.find((w) => w.kind === "share" && !known.has(w.id));
+  /** The raid's deck as it is now (it deals a new one when one runs out). */
+  const deck = () => (a as unknown as { deck: string[] }).deck;
+  boss.hp = a.raid.maxHp * share;
+  return {
+    fresh,
+    came: () => {
+      me(a).hp = full;
+      boss.hp = a.raid.maxHp * share;
+      hold();
+      if (deck()[0] !== "share") deck().unshift("share");
+      return !!fresh();
+    },
+  };
+}
+
+// Neither case below is left to the fight's luck (the issue #1673, 24 Dec:
+// in one fight in many Terradon was down when the first meteor came, and it
+// marked the player): each holds Terradon as it means it.
 it("drops the stage's first Shared Meteor on Terradon, with its line", async () => {
   const s = await start(TO_T8);
-  const { a, allies, boss } = await keeper(s);
+  const { a, allies } = await keeper(s);
   const terradon = allies.find((p) => p.character === "terradon")!;
-  // Cragmuff's first chapter has no meteor: on to its second.
-  boss.hp = a.raid.maxHp * 0.6;
-  until(() => a.raid.warnings.some((w) => w.kind === "share"), 90);
-  const first = a.raid.warnings.find((w) => w.kind === "share")!;
-  expect(first.targetId).toBe(terradon.id);
-  expect(a.raid.message).toBe(STORY_LINES.meteorShare);
+  const said = linesSaid(a.raid);
+  const full = CHARACTERS.terradon.health;
+  // Cragmuff's first chapter has no meteor: on to its second, Terradon up.
+  const first = newMeteor(a, 0.6, () => (terradon.hp = full));
+  until(first.came, 90);
+  expect(first.fresh()!.targetId).toBe(terradon.id);
+  expect(said).toContain(STORY_LINES.meteorShare);
+});
+
+it("keeps Terradon's line for a meteor on Terradon when the first comes with Terradon down", async () => {
+  const s = await start(TO_T8);
+  const { a, allies } = await keeper(s);
+  const terradon = allies.find((p) => p.character === "terradon")!;
+  const said = linesSaid(a.raid);
+  // Terradon is down, and stays down, when the stage's first meteor comes.
+  const down = () => {
+    if (terradon.hp > 0) a.damage(terradon, 99999, a.raid.bossId);
+  };
+  const first = newMeteor(a, 0.6, down);
+  until(first.came, 90);
+  expect(terradon.hp).toBe(0);
+  expect(first.fresh()!.targetId).not.toBe(terradon.id);
+  expect(said).not.toContain(STORY_LINES.meteorShare);
+  // Up again: the next meteor is Terradon's, with its line.
+  const full = CHARACTERS.terradon.health;
+  a.standUp(terradon, 1);
+  const next = newMeteor(a, 0.6, () => (terradon.hp = full));
+  until(next.came, 90);
+  expect(next.fresh()!.targetId).toBe(terradon.id);
+  expect(said).toContain(STORY_LINES.meteorShare);
+});
+
+it("hears a line another replaces in the same step", () => {
+  const raid = { message: "before" };
+  const said = linesSaid(raid);
+  raid.message = "first";
+  raid.message = "second";
+  expect(said).toEqual(["first", "second"]);
+  expect({ ...raid }).toEqual({ message: "second" });
 });
 
 it("says each raid chapter's line on its first Shared Meteor", async () => {
   const s = await start(TO_T8);
-  const { a, boss } = await keeper(s);
-  // The player stands idle here: kept at full health so the fight goes on.
-  const full = CHARACTERS[me(a).character].health;
-  /**
-   * A Shared Meteor that wasn't up yet when this was asked, with Cragmuff
-   * held at `share` of its health while it waits: the test picks the
-   * chapter, and the allies' hits never carry it into the next one or the
-   * phase before the chapter's meteor comes.
-   */
-  const newMeteor = (share: number) => {
-    const known = new Set(a.raid.warnings.map((w) => w.id));
-    boss.hp = a.raid.maxHp * share;
-    return () => {
-      me(a).hp = full;
-      boss.hp = a.raid.maxHp * share;
-      return a.raid.warnings.some(
-        (w) => w.kind === "share" && !known.has(w.id),
-      );
-    };
+  const { a, allies, boss } = await keeper(s);
+  const said = linesSaid(a.raid);
+  // Each line is an ally's own, and one who is down says nothing: Terradon's,
+  // of a meteor on Terradon, then Wombolder's. Both are kept up for them.
+  const up = () => {
+    for (const p of allies) p.hp = CHARACTERS[p.character].health;
   };
   // Cragmuff's first chapter has no meteor: its first is chapter 2's.
-  until(newMeteor(0.6), 90);
+  until(newMeteor(a, 0.6, up).came, 90);
   expect(a.raid.phase).toBe(2);
-  expect(a.raid.message).toBe(STORY_LINES.meteorShare);
+  expect(said).toContain(STORY_LINES.meteorShare);
+  expect(said).not.toContain(STORY_LINES.meteorSquish);
   // The next chapter's first one has the next line (a second meteor in the
   // same chapter is quiet: tests/unit/story-cues.test.ts).
   boss.hp = a.raid.maxHp * 0.3;
@@ -779,12 +861,12 @@ it("says each raid chapter's line on its first Shared Meteor", async () => {
   // (HOLD_THE_MOUNTAIN.at) before the chapter's first meteor, and the
   // phase's line is up instead (main's verify, 21 Dec): here, at once. The
   // hold keeps it in the chapter.
-  const wait = newMeteor(0.3);
+  const wait = newMeteor(a, 0.3, up);
   boss.hp = a.raid.maxHp * HOLD_THE_MOUNTAIN.at;
-  until(wait, 90);
+  until(wait.came, 90);
   expect(a.raid.phase).toBe(3);
   expect(boss.hp / a.raid.maxHp).toBeGreaterThan(HOLD_THE_MOUNTAIN.at);
-  expect(a.raid.message).toBe(STORY_LINES.meteorSquish);
+  expect(said).toContain(STORY_LINES.meteorSquish);
 });
 
 it("stands a downed player up when the phase begins", async () => {

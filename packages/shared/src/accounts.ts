@@ -502,7 +502,13 @@ export const matchHistorySchema = z.object({
       wins: z.number(),
       fighters: z.record(
         z.string(),
-        z.object({ matches: z.number(), wins: z.number() }),
+        z.object({
+          matches: z.number(),
+          wins: z.number(),
+          /** Matches that count for mastery (MASTERY_RULE; migration
+           * 20261224230000). */
+          mastery: z.number().optional(),
+        }),
       ),
     })
     .nullable(),

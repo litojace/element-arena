@@ -1,14 +1,17 @@
+import type { BackWeapon } from "./back-weapon";
 import type { CharacterId } from "@arena/shared";
 import type { Facing } from "../animation/controller";
 import type { CreaturePart, Mood } from "../creature-design";
 import type { Palette } from "../creature-palette";
 import { REAR_ARMS_MIRRORED } from "../creature-profile";
+import { designInUse } from "./in-use";
+import { POLISHED } from "./plush";
 
 /**
- * DEMO ONLY: redesigned champions that can stand in for the ones players
- * see. Nothing is registered by default, so the game draws exactly what it
- * drew before; the review scripts (scripts/champion-redesign/) and the
- * harness (tests/visual/harness/redesign.ts) switch a design on with `useRedesign`.
+ * What a champion's design is, and which one is drawn: the one in-use.ts
+ * names, unless a page asks for another with `useRedesign` (the review
+ * scripts, scripts/champion-redesign/, and the visual harness,
+ * tests/visual/harness/redesign.ts).
  */
 export type RedesignView = "down" | "left" | "up";
 /** A point a cast's light starts from (art units), on the part that carries it. */
@@ -51,6 +54,12 @@ export interface RedesignContext {
   ) => string;
   /** An eye's place in a mood other than those two, for eyes of its own ink. */
   feeling: (x: number, w: number, h: number, ink?: string) => string;
+  /**
+   * The catchlight of an eye of light, `w` by `h` about (x, y): the
+   * champion's own, or what a Legendary or Mythical lights the eye with
+   * (skins/mythic-eyes.ts). `eye` draws its own.
+   */
+  glint: (x: number, y: number, w: number, h: number, own: string) => string;
   /** The skin draws a see-through champion solid (SkinArt.solid). */
   solid: boolean;
   /** The skin worn, for a mark the skin has a version of its own of. */
@@ -70,7 +79,14 @@ export interface RedesignContext {
  * own bracelet closes it), how it is cut.
  */
 export interface Sleeve {
+  /** The garment's front: the sleeve's color at the shoulder. */
+  front: string;
+  /** Its own farther down: a dark one is lighter there, so it reads. */
   cloth: string;
+  /** Its garment has a seam at the armhole: what is on its front ends there. */
+  seam?: boolean;
+  /** The champion's line, for where the sleeve's thins to nothing. */
+  ink: string;
   trim: string | null;
   /** A line of trim round the whole cloth, where no cuff closes it. */
   piping?: string | null;
@@ -83,8 +99,12 @@ export interface ArmSeat {
   raised: readonly [number, number];
   /** How far a raised piece is turned back, to stand upright (degrees). */
   turn: number;
-  /** It hangs over the resting arm; otherwise the paw closes over it. */
-  over?: true;
+}
+/** Where a plate goes round the right wrist, and its turn from an arm that hangs. */
+export interface WristSeat {
+  at: readonly [number, number];
+  /** Degrees. */
+  turn: number;
 }
 /** The outer top of the right shoulder, and how far the arm slopes there. */
 export interface ShoulderSeat {
@@ -102,14 +122,22 @@ export interface Redesign {
   >;
   /**
    * The turn a limb gives for the game's arm pose (rig-limbs.ts). `up` is the
-   * sign that raises it outward in this view.
+   * sign that raises it outward in this view. `raise` is there side on in a
+   * greeting or a victory, whose moves are told from the front: how far the
+   * move lifts this arm (radians; below 0 it is drawn in over the belly).
    */
   limbSwing?: (
     turn: number,
-    pose: { up: 1 | -1; casting: boolean; lateral: boolean },
+    pose: { up: 1 | -1; casting: boolean; lateral: boolean; raise?: number },
   ) => number;
   /** A raised arm: how far its shoulder slides (rig units), and its length. */
   armReach?: { slide: number; length: number };
+  /**
+   * In profile, how far forward and down the near shoulder moves as that arm
+   * strikes (rig units), for one hidden by a ruff or a scarf: the paw comes
+   * out below it.
+   */
+  strikeOut?: readonly [forward: number, down: number];
   /**
    * The design draws its arms a second time for when they are raised
    * (RedesignContext.arms); the rig changes over by the arm's angle.
@@ -159,20 +187,17 @@ export interface Redesign {
   propHead?: Record<RedesignView, readonly [number, number]>;
   /** The other end of it: the foot of its handle. */
   propFoot?: Record<RedesignView, readonly [number, number]>;
-  /** The blade in its near paw in profile, facing left: a skin's own replaces it. */
-  sideBlade?: {
-    hilt: readonly [number, number];
-    tip: readonly [number, number];
-  };
-  /** Where the top of what it holds on a stick shows clear of its own parts. */
-  poleTop?: Partial<Record<RedesignView, readonly [number, number]>>;
-  /** The paw that stick is held in, where it is not today's. */
-  polePaw?: Partial<Record<RedesignView, readonly [number, number]>>;
+  /** Its arms come out from under its torso: from behind only, or in front too. */
+  armsUnder?: true | "behind";
+  /** A weapon on its back, which its paw takes for a strike. */
+  backWeapon?: BackWeapon;
   /**
    * Where the skins' cuffs or small held things go, in the finished picture's
    * units: the right arm's, which the left one mirrors.
    */
   armSeat?: Partial<Record<RedesignView, ArmSeat>>;
+  /** Where a skin's plate goes on the right wrist, in the same units. */
+  wrists?: Record<RedesignView, WristSeat>;
   /** Where a skin's shoulder pads sit, at rest and on a raised arm. */
   shoulders?: Partial<
     Record<RedesignView, Record<"rest" | "raised", ShoulderSeat>>
@@ -183,7 +208,7 @@ export interface Redesign {
   longCut?: Record<RedesignView, string>;
   /**
    * Half the width of its body, where that is more than the garment pattern
-   * says: an Epic coat's back and a kimono's drapes are hung by it.
+   * says: an Epic coat's back is hung by it.
    */
   girth?: number;
   /** How far the art reaches below the standard feet line (ground.ts). */
@@ -192,24 +217,15 @@ export interface Redesign {
 
 export const isLateral = (dir: Facing) => dir === "left" || dir === "right";
 
-type Cast = Partial<Record<CharacterId, Redesign>>;
-/** The game's own designs since 2.0 (adopted.ts), read when first asked for. */
-let adoptedCast: () => Cast = () => ({});
-export function adoptRedesigns(cast: () => Cast) {
-  adoptedCast = cast;
-}
-/** What a script asked for instead; null: the drawing from before 2.0. */
-const active = new Map<CharacterId, Redesign | null>();
+const asked = new Map<CharacterId, Redesign | null>();
 
-/** Draw `id` in this design from now on (null: the drawing from before 2.0). */
+/** Draw `id` in this design from now on (null: the classic drawing). */
 export function useRedesign(id: CharacterId, design: Redesign | null) {
-  active.set(id, design);
+  asked.set(id, design);
 }
-/** The game's own design draws `id`: its crops are measured (rig-bounds.ts). */
-export const drawsAdopted = (id: CharacterId) =>
-  !active.has(id) && adoptedCast()[id] !== undefined;
+/** The design a champion is drawn in, if not the classic drawing. */
 export const redesignOf = (id: CharacterId): Redesign | undefined =>
-  (active.has(id) ? active.get(id) : adoptedCast()[id]) ?? undefined;
+  asked.has(id) ? (asked.get(id) ?? undefined) : designInUse(id);
 /**
  * The arms a champion has a raised drawing of in a view: one that holds
  * something stays.
@@ -236,9 +252,8 @@ export function raisedDrawingsOf(id: CharacterId, dir: Facing) {
 
 type Box = readonly [x: number, y: number, w: number, h: number];
 /**
- * Every part of a redesigned champion is cropped to the whole canvas. A
- * design that is adopted gets measured crops like every other champion
- * (scripts/rig-bounds); a demo needs none, except to compare its frame cost.
+ * Every part of a design that isn't the game's is cropped to the whole canvas:
+ * a sketch needs no measured crops, except to compare its frame cost.
  */
 const REDESIGN_BOX: Box = [-14, -30, 228, 236];
 /** View → part → where its drawings reach, or null where it draws nothing. */
@@ -246,18 +261,24 @@ export type Crops = Partial<
   Record<Facing, Partial<Record<CreaturePart, Box | null>>>
 >;
 const measured = new Map<string, Crops>();
-/** Crop a redesigned champion's look (its key: animation/rig-drawings.ts) to these measured boxes. */
+/** Crop a sketch's look (its key: animation/rig-drawings.ts) to these measured boxes. */
 export function useRedesignCrops(look: string, crops: Crops) {
   measured.set(look, crops);
 }
-/** A redesigned champion's crop for a part, in the look with that key. */
-export function redesignBox(
+/**
+ * A sketch's crop for a part, in the look with that key; undefined for the
+ * game's own drawings, whose crops are measured (animation/rig-bounds.ts).
+ */
+export function sketchBox(
+  id: CharacterId,
   look: string,
   dir: Facing,
   part: CreaturePart,
-): Box | null {
+): Box | null | undefined {
   const own = measured.get(look)?.[dir]?.[part];
-  return own === undefined ? REDESIGN_BOX : own;
+  if (own !== undefined) return own;
+  const design = redesignOf(id);
+  return design && design !== POLISHED[id] ? REDESIGN_BOX : undefined;
 }
 
 const OTHER_ARM: Partial<Record<CreaturePart, CreaturePart>> = {

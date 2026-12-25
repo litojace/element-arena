@@ -1,0 +1,338 @@
+import type Phaser from "phaser";
+import { kitOf, type Ability, type Fighter } from "@arena/shared";
+import { mixColour } from "../animation/colour-cycle";
+import { smoothstep } from "../animation/fade-curves";
+import { StillDrawings } from "../graphics-list/still-drawings";
+import { fxFor, type Fx } from "../fx-engine";
+import {
+  TAU,
+  ease,
+  hash,
+  shotOn,
+  type Follow,
+  type G,
+  type Shot,
+} from "../fx-kits";
+import { WORLD_ART } from "../../../../packages/shared/src/world-art";
+import { DARK, dust, rocks } from "../fx-bits/earth";
+import { MOUNTAIN_STONE } from "../fx-bits/stone";
+import { clamp01, pop } from "../skins/fx-timing";
+import { SQ, footShade, type Pt } from "./solids";
+
+/**
+ * Terradon · Mountain Wake: "Become a mountain for 4 seconds." A ridge with
+ * snow on its peaks stands up behind Terradon's shoulders and slabs of the
+ * floor round its feet, and they walk with it the whole time: every step
+ * shakes dust and pebbles off. As it shrinks back the slabs fall outward and
+ * lie there a moment.
+ *
+ * `mountainRises` is the moment of the cast; `drawMountain` is drawn each
+ * frame while the server says Terradon is a giant (battle/arena-scene.ts).
+ */
+const { ink: INK, stone: STONE, shade: SHADE, pale: PALE } = MOUNTAIN_STONE;
+const SNOW = 0xf6fbff;
+const SNOW_SHADE = 0xa9c0dc;
+
+/** A peak of the ridge: where its foot is, how wide and high, its lean. */
+interface Peak {
+  dx: number;
+  w: number;
+  h: number;
+  lean: number;
+}
+/** Back to front: the tall one behind the head, one at each shoulder. */
+const RIDGE: Peak[] = [
+  { dx: 4, w: 84, h: 124, lean: 5 },
+  { dx: -42, w: 58, h: 86, lean: -7 },
+  { dx: 45, w: 54, h: 78, lean: 8 },
+];
+/** The slabs round its feet, by angle: 0 to its right, half a turn left. */
+const SLABS = Array.from({ length: 10 }, (_, i) => {
+  const a = (i * TAU) / 10 + 0.18 + (hash(i * 7) - 0.5) * 0.24;
+  return {
+    a,
+    out: 47 + hash(i * 3) * 9,
+    w: 21 + hash(i * 5) * 9,
+    // Low in front, so its feet and the fight there still show.
+    h: (Math.sin(a) > 0.15 ? 13 : 24) + hash(i * 11) * 8,
+    late: hash(i * 13) * 0.3,
+  };
+}).sort((p, q) => Math.sin(p.a) - Math.sin(q.a));
+
+/** A snow-capped peak of flat facets, lit from the upper left. */
+function peak(
+  g: G,
+  foot: Pt,
+  p: Peak,
+  size: number,
+  up: number,
+  alpha: number,
+) {
+  const h = p.h * size * up,
+    w = p.w * size;
+  if (h < 2 || alpha <= 0) return;
+  const x = foot.x + p.dx * size,
+    y = foot.y,
+    top = { x: x + p.lean * size, y: y - h },
+    left = { x: x - w / 2, y },
+    right = { x: x + w / 2, y },
+    // The edge between its lit side and its shaded one.
+    keel = { x: x + w * 0.1, y },
+    along = (to: Pt, k: number): Pt => ({
+      x: top.x + (to.x - top.x) * k,
+      y: top.y + (to.y - top.y) * k,
+    }),
+    bump = (q: Pt, dx: number, dy: number): Pt => ({
+      x: q.x + dx * w,
+      y: q.y + dy * h,
+    }),
+    ledgeL = bump(along(left, 0.55), -0.035, 0),
+    ledgeR = bump(along(right, 0.6), 0.04, 0),
+    outline = [top, ledgeL, left, right, ledgeR];
+  g.lineStyle(4.4 * size, INK, alpha).strokePoints(outline, true);
+  g.fillStyle(STONE, alpha).fillPoints([top, ledgeL, left, keel], true);
+  g.fillStyle(SHADE, alpha).fillPoints([top, keel, right, ledgeR], true);
+  // Facets: a pale one that catches the light, a darker one under a ledge.
+  g.fillStyle(PALE, 0.7 * alpha).fillPoints(
+    [along(left, 0.3), ledgeL, bump(along(keel, 0.62), -0.05, 0)],
+    true,
+  );
+  g.fillStyle(INK, 0.22 * alpha).fillPoints(
+    [ledgeL, left, bump(keel, -0.2, 0), bump(along(keel, 0.62), -0.05, 0)],
+    true,
+  );
+  g.fillStyle(INK, 0.2 * alpha).fillPoints(
+    [ledgeR, right, bump(keel, 0.18, 0)],
+    true,
+  );
+  // Snow: melted to a ragged hem, blue on the shaded side.
+  g.fillStyle(SNOW, alpha).fillPoints(
+    [
+      top,
+      along(left, 0.36),
+      bump(along(left, 0.3), 0.07, 0.03),
+      bump(along(keel, 0.42), -0.09, 0),
+      bump(along(keel, 0.31), -0.03, 0),
+      along(keel, 0.44),
+    ],
+    true,
+  );
+  g.fillStyle(SNOW_SHADE, alpha).fillPoints(
+    [
+      top,
+      along(keel, 0.44),
+      bump(along(keel, 0.32), 0.05, 0),
+      bump(along(right, 0.4), -0.06, 0.02),
+      along(right, 0.3),
+    ],
+    true,
+  );
+}
+
+/**
+ * A slab of the floor on its edge at `foot`, `up` 0 to 1 of its height;
+ * `fell` 0 standing to 1 flat, fallen the way it leaned (`out`).
+ */
+function slab(
+  g: G,
+  foot: Pt,
+  s: { w: number; h: number; a: number },
+  size: number,
+  up: number,
+  fell: number,
+  alpha: number,
+) {
+  const h = s.h * size * up,
+    w = s.w * size;
+  if (h < 1.5 || alpha <= 0) return;
+  const ox = Math.cos(s.a),
+    oy = Math.sin(s.a) * SQ,
+    lean = 0.24 + 0.76 * fell,
+    // How far its top is out over the floor, and how high it still is.
+    top = { x: ox * h * lean, y: oy * h * lean - h * (1 - fell) * 0.95 },
+    thick = 5 * size,
+    a = { x: foot.x - w / 2, y: foot.y },
+    b = { x: foot.x + w / 2, y: foot.y - w * 0.08 },
+    c = { x: b.x + top.x - w * 0.14, y: b.y + top.y },
+    d = { x: a.x + top.x + w * 0.1, y: a.y + top.y + w * 0.05 },
+    back = (p: Pt): Pt => ({ x: p.x + thick, y: p.y - thick * 0.7 }),
+    face = mixColour(STONE, SHADE, 0.35 + 0.35 * ox);
+  g.lineStyle(4, INK, alpha).strokePoints(
+    [a, b, back(b), back(c), back(d), d],
+    true,
+  );
+  g.fillStyle(mixColour(SHADE, INK, 0.2), alpha).fillPoints(
+    [b, back(b), back(c), c],
+    true,
+  );
+  g.fillStyle(PALE, alpha).fillPoints([d, c, back(c), back(d)], true);
+  g.fillStyle(face, alpha).fillPoints([a, b, c, d], true);
+  g.fillStyle(INK, 0.2 * alpha).fillTriangle(
+    a.x,
+    a.y,
+    b.x,
+    b.y,
+    (b.x + c.x) / 2,
+    (b.y + c.y) / 2,
+  );
+}
+
+/** How long a fighter's Mountain Wake lasts, its round upgrades counted. */
+export const giantLasts = (p: Pick<Fighter, "character" | "rites">) =>
+  kitOf(p.character, p.rites).skills.find((a) => a.giant)?.duration ?? 0;
+
+/** How much wider a fighter's ring is while its mountain stands. */
+export const MOUNTAIN_RING = 88;
+
+export interface Mountain {
+  id: string;
+  x: number;
+  /** Where Terradon's feet are drawn. */
+  feetY: number;
+  /** Its size as it is drawn now against a giant's full size (0 to 1). */
+  size: number;
+  /** Seconds since it woke. */
+  age: number;
+  /** Whether it is up; `stood` eases after it, 1 up and 0 down. */
+  standing: boolean;
+  stood: number;
+  walking: boolean;
+  alpha: number;
+}
+
+/** The walking mountain this frame, round the fighter the rig draws. */
+export function drawMountain(scene: Phaser.Scene, m: Mountain) {
+  const fx = fxFor(scene),
+    woke = fx.reduced ? 1 : clamp01(m.age / 0.42),
+    foot = { x: m.x, y: m.feetY },
+    // Each stride lifts it and sets it down.
+    lift =
+      m.walking && !fx.reduced
+        ? Math.sin(((fx.time / 1000 / STEP) % 1) * Math.PI)
+        : 0,
+    back = fx.stand(m.feetY - 18),
+    front = fx.stand(m.feetY + 14);
+  footShade(
+    fx,
+    foot.x,
+    foot.y + 4,
+    128 * m.size * woke,
+    0.75 * m.alpha * m.stood,
+  );
+  RIDGE.forEach((p, i) =>
+    peak(
+      back,
+      { x: foot.x, y: foot.y - 5 - lift * 3 },
+      p,
+      m.size,
+      pop(clamp01(woke * 1.5 - i * 0.2)) * m.stood,
+      m.alpha,
+    ),
+  );
+  for (const s of SLABS) {
+    const side = Math.cos(s.a) > 0 ? lift : 1 - lift,
+      hop = m.walking ? side * 3 : 0;
+    slab(
+      Math.sin(s.a) > 0.15 ? front : back,
+      {
+        x: foot.x + Math.cos(s.a) * s.out * m.size,
+        y: foot.y + Math.sin(s.a) * s.out * 0.5 * m.size - hop,
+      },
+      s,
+      m.size,
+      pop(clamp01(woke * 1.6 - s.late)) * m.stood,
+      0,
+      m.alpha,
+    );
+  }
+  if (m.alpha < 1) return;
+  if (m.walking && m.standing)
+    fx.trail(`wake-step${m.id}`, STEP, () => footfall(fx, foot, m.size));
+  // Once, as it goes down: its slabs are left where it stood.
+  if (!m.standing)
+    fx.trail(`wake-end${m.id}`, 1.5, () => slabsFall(scene, foot, m.size));
+}
+/** Seconds between two of its steps. */
+const STEP = 0.36;
+
+/** A foot comes down: dust to both sides, pebbles shaken off the slabs. */
+function footfall(fx: Fx, foot: Pt, size: number) {
+  dust(fx, foot.x, foot.y, 4, [40, 110], { size: [9, 15] });
+  for (const s of SLABS)
+    if (Math.random() < 0.4)
+      rocks(
+        fx,
+        foot.x + Math.cos(s.a) * s.out * size,
+        foot.y + Math.sin(s.a) * s.out * 0.5 * size,
+        1,
+        [20, 80],
+        [80, 200],
+        { angle: s.a, spread: 0.6, size: [1.6, 3] },
+      );
+}
+
+/** The slabs go over outward, lie a moment and are gone with the dust. */
+function slabsFall(scene: Phaser.Scene, foot: Pt, size: number) {
+  const fx = fxFor(scene),
+    /** Each slab once it is down: from then on it only goes. */
+    lying = new StillDrawings<(typeof SLABS)[number]>(SLABS.length);
+  dust(fx, foot.x, foot.y, 9, [70, 190], { size: [11, 19] });
+  shotOn(scene)(fx.reduced ? 500 : 1300, (k) => {
+    for (const s of SLABS) {
+      const t = clamp01((k - s.late * 0.12) / 0.17),
+        at = {
+          x: foot.x + Math.cos(s.a) * s.out * size,
+          y: foot.y + Math.sin(s.a) * s.out * 0.5 * size,
+        },
+        gone = 1 - smoothstep(0.62, 1, k);
+      if (t < 1) slab(fx.floorSolid, at, s, size, 1, t * t, gone);
+      else
+        lying.put(fx.floorSolid, s, at.x, at.y, gone, (g, alpha) =>
+          slab(g, { x: 0, y: 0 }, s, size, 1, 1, alpha),
+        );
+    }
+  });
+}
+
+/** The hole it leaves in the floor: cracks running out of a torn middle. */
+const RIFT = Array.from({ length: 28 }, (_, i) => [
+  (i * TAU) / 28 + (hash(i) - 0.5) * 0.1,
+  i % 2 ? 40 + hash(i * 3) * 9 : 54 + hash(i * 5) * 52,
+]);
+/** Its feet below its own point (WORLD_ART.fighterFeet). */
+const FEET = WORLD_ART.fighterFeet;
+
+/** The cast: the floor heaves up under Terradon. */
+export function mountainRises(
+  scene: Phaser.Scene,
+  _a: Ability,
+  x0: number,
+  y0: number,
+  _angle: number,
+  color: number,
+  shot: Shot,
+  at?: Follow,
+) {
+  const fx = fxFor(scene),
+    { x, y } = at?.() ?? { x: x0, y: y0 };
+  fx.ultimate(color, 900);
+  fx.shake(360, 0.01);
+  rocks(fx, x, y, 22, [90, 320], [240, 560], { size: [3, 6.5] });
+  dust(fx, x, y, 14, [120, 300], { size: [13, 23] });
+  // The floor broken open where the slabs came out of it.
+  shot(fx.reduced ? 500 : 1500, (k) => {
+    const open = ease(clamp01(k / 0.1)),
+      alpha = 1 - smoothstep(0.5, 1, k);
+    for (const [size, color] of [
+      [1, mixColour(DARK, INK, 0.4)],
+      [0.74, INK],
+    ])
+      fx.ground.fillStyle(color, 0.9 * alpha).fillPoints(
+        RIFT.map(([a, d]) => ({
+          x: x + Math.cos(a) * d * size * open,
+          y: y + FEET + Math.sin(a) * d * size * open * 0.55,
+        })),
+        true,
+      );
+  });
+}

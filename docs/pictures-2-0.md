@@ -13,12 +13,13 @@ Read on 23 December 2026, from the files and the code that uses them.
 
 ## The switch
 
-One commit draws the new cast everywhere, so every generator uses it with no
-flag: `champion-redesign/adopted.ts` (imported by `creature-design.ts`) and
-`boss-redesign/adopted.ts` (imported by `main.ts`). Without the two imports
-the drawings from before come back.
+The collecting branch `claude/game-2-0` draws the new cast, so every generator
+uses it with no flag: `CHAMPION_CAST` in `champion-redesign/in-use.ts`, and
+`boss-redesign/in-use.ts` for the bosses. This branch follows it, last merged at
+add1887e3 (the champions' arms and shoulders, final).
 
-With it on, about 90 unit tests are red: [the list](#red-unit-tests).
+With this branch's own earlier switch, about 90 unit tests were red
+([the list](#red-unit-tests)); not run again since the merge.
 `redesign-bounds-fresh`, `boss-pictures` and `visual-cast` pass.
 
 ## Made by a script

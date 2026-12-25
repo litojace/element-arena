@@ -16,11 +16,11 @@ import {
 import type { Redesign, RedesignView } from "../registry";
 import { bodyOf, furOf, headOf } from "./base";
 import { matte, metal, rounded, type Spine } from "./materials";
-import { ball, blush, lampLight, type Kit } from "./soft";
+import { ball, blush, bodyCoat, lampLight, underHead, type Kit } from "./soft";
 import { ownArms } from "./own-arms";
 import { ARM_POSES } from "./arm-poses";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
-import { HANGING_LOW } from "./limb-motion";
+import { HANGING_UNDER } from "./limb-motion";
 import { raisedArms } from "./raised-arm";
 
 /**
@@ -191,6 +191,14 @@ const tail = (k: Kit, t: Tones, back: boolean) => {
     )
   );
 };
+/** In profile the near arm starts under the kerchief: the neck above it, bare. */
+const neck = (k: Kit, t: Tones) =>
+  k.form(
+    "M94 108H114.6Q114.4 112 115.4 114.6L119 118V122L98 126L94 124Z",
+    bodyCoat(k, t.fur, "left"),
+    underHead(k, t.fur.deep),
+    { outline: "M114.6 106Q114.4 112 115.6 114.8L119.4 119" },
+  );
 /** The kerchief, folded, with a brass bolt pinned on it. */
 const kerchief = (k: Kit, t: Tones, dir: RedesignView) => {
   const cloth = matte(k, "cloth", [0, 114, 0, 142], t.p.accent, t.p.dark);
@@ -296,7 +304,6 @@ const head = (k: Kit, t: Tones, dir: RedesignView) => {
   );
 };
 
-const ARMS = ownArms(ARM_POSES.voltkit, HANGING_LOW, { tail: [106, 157] });
 export const voltkitPolished: Redesign = {
   palette: {
     light: "#fff5d2",
@@ -305,18 +312,9 @@ export const voltkitPolished: Redesign = {
     glow: "#7ff3ff",
     accent: "#27a5c9",
   },
-  ...ARMS,
+  ...ownArms(ARM_POSES.voltkit, HANGING_UNDER, { tail: [106, 157] }),
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
-  // A string of firecrackers hangs over its forearm: from the paw it would
-  // reach the floor, and be lost on the jacket. In profile it is ahead of the
-  // near sleeve, which would hide it.
-  armSeat: {
-    ...ARMS.armSeat,
-    down: { ...ARMS.armSeat!.down!, rest: [142, 141], over: true },
-    left: { ...ARMS.armSeat!.left!, rest: [86, 141], over: true },
-    up: { ...ARMS.armSeat!.up!, rest: [142, 141] },
-  },
   lowLid: 3,
   groundDrop: 5.1,
   draw({ dir, eye, prefix, palette, replaced, arms, sleeve }) {
@@ -331,10 +329,19 @@ export const voltkitPolished: Redesign = {
           belly: t.cream,
           sleeve,
           rest: ARM_POSES.voltkit,
+          onArm:
+            dir === "left" && !replaced.includes("scarf")
+              ? { side: neck(k, t) }
+              : {},
           marks: { up: line("M100 120V166", t.stripe, 9, 0.5) },
         }),
         ...(arms === "raised" &&
-          raisedArms(k, dir, { fur: t.fur, pad: t.cream, sleeve })),
+          raisedArms(k, dir, {
+            fur: t.fur,
+            pad: t.cream,
+            sleeve,
+            tucked: true,
+          })),
         tail: tail(k, t, back),
         wings: dir === "left" ? wings : wings + mirrored(wings),
         scarf: kerchief(k, t, dir),

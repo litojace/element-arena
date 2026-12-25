@@ -1,7 +1,11 @@
+import { bossAnchors } from "./boss-anchors/boss-anchors";
+import { bossRedesignOf } from "./boss-redesign/registry";
+import { drawBossSkills } from "./boss-skills/draw";
+import { bossSkillsOf } from "./boss-skills/switch";
 import { drawBossSpellFlipbook } from "./boss-spell-flipbook";
 import { drawGrumbleAttacks } from "./grumble-attack-fx";
 import { drawKeeperPhase } from "./story/keepers/keeper-drawings";
-import { drawLumiwickAttacks } from "./lumiwick-attack-fx";
+import { drawLumiwickAttacks, drawLumiwickKept } from "./lumiwick-attack-fx";
 import { drawTidelotlAttacks } from "./tidelotl-attack-fx";
 import {
   drawAscendantInkFx,
@@ -146,6 +150,8 @@ export function paintBossAura(
   l: BossLifePose,
   alpha = 1,
   blue = false,
+  /** Its core faces away: the light is seen round it, from behind. */
+  behind = false,
 ) {
   if (!l.move || alpha <= 0.01) return;
   const a = l.action,
@@ -155,9 +161,10 @@ export function paintBossAura(
   const [base, hot] = colors[id],
     color = id === "storm-twins" && !blue ? 0xffce6d : base;
   space(g, (fx, glow) => {
+    const lines = behind ? fx.floor : fx.g;
     const cy = y + (id === "grumblecrag" ? 18 : 4),
       fade = alpha * (0.2 + power * 0.8);
-    glow(x, cy, 30 + power * 36, color, fade * 0.46);
+    glow(x, cy, 30 + power * 36, color, fade * 0.46, behind);
     if (charge > 0.08) {
       const radius = 24 + charge * 46;
       for (let i = 0; i < 6; i++) {
@@ -167,13 +174,13 @@ export function paintBossAura(
         const px = x + Math.cos(angle) * r,
           py = cy + Math.sin(angle) * r * 0.65;
         const pts = curve(x, cy, r, angle - 0.35, 0.35, 0.65);
-        ribbon(fx.g, pts, color, hot, 1.5 + charge, fade * (1 - k));
-        star(fx.g, px, py, 2.3 + charge * 1.5, hot, fade * (1 - k), angle);
+        ribbon(lines, pts, color, hot, 1.5 + charge, fade * (1 - k));
+        star(lines, px, py, 2.3 + charge * 1.5, hot, fade * (1 - k), angle);
       }
       if (id === "prismatail" || id === "somnara") {
         for (let j = 0; j < 2; j++)
           ribbon(
-            fx.g,
+            lines,
             curve(x, cy, 43 + j * 12, l.time * (j ? -0.6 : 0.7), TAU, 0.55),
             color,
             hot,
@@ -189,7 +196,7 @@ export function paintBossAura(
         const px = x + side * (46 + k * 35) + Math.sin(k * 7 + i) * 5,
           py = y + 40 - k * 100;
         const c = i % 3 ? color : hot;
-        fx.g
+        lines
           .lineStyle(1.6, c, (1 - k) * 0.65 * alpha)
           .lineBetween(px, py, px - side * 3, py + 7);
         glow(px, py, 5, c, (1 - k) * 0.22 * alpha);
@@ -200,7 +207,7 @@ export function paintBossAura(
         const angle = (i * TAU) / 8 + l.time * 0.25,
           r = 50 + (1 - a.enrage) * 70;
         ribbon(
-          fx.g,
+          lines,
           curve(x, cy, r, angle, 0.18, 0.7),
           color,
           hot,
@@ -212,6 +219,11 @@ export function paintBossAura(
   });
 }
 
+/**
+ * The light an Ascendant's aura pools on the floor. Low leaves it out under the
+ * redrawn attacks, which need the room; its ring and motes still tell who it is.
+ */
+const auraPools = (id: RaidBossId, low: boolean) => !low || !bossSkillsOf(id);
 /**
  * Ascendant Cragmuff's aura, always on while it fights: heat glowing on the
  * floor under it, a slow ring of magma light, and embers rising off its
@@ -234,7 +246,8 @@ export function paintAscendantAura(
       heat = 0.55 + 0.15 * phase,
       pulse = 0.85 + 0.15 * Math.sin(t * 2.6);
     const fy = y + 51;
-    glow(x, fy, 96, 0xff5a1e, 0.16 * heat * pulse, true);
+    if (auraPools("grumblecrag", low))
+      glow(x, fy, 96, 0xff5a1e, 0.16 * heat * pulse, true);
     const ring = 92 + ((t * 26) % 40);
     fx.floor
       .lineStyle(2.2, 0xff7a2e, 0.34 * heat * (1 - (ring - 92) / 40))
@@ -276,7 +289,8 @@ export function paintAscendantTideAura(
       deep = 0.55 + 0.15 * phase,
       pulse = 0.85 + 0.15 * Math.sin(t * 2.1);
     const fy = y + 14;
-    glow(x, fy, 92, 0x1fc8e6, 0.14 * deep * pulse, true);
+    if (auraPools("tidewyrm", low))
+      glow(x, fy, 92, 0x1fc8e6, 0.14 * deep * pulse, true);
     const ring = 84 + ((t * 22) % 40);
     fx.floor
       .lineStyle(2.2, 0x5ff6ff, 0.32 * deep * (1 - (ring - 84) / 40))
@@ -477,71 +491,65 @@ export function drawBossBattleEffects(
   // A story Keeper's phase: its own drawing, still under Reduce motion.
   if (r.story)
     space(g, (fx) => drawKeeperPhase(fx, state, clock, lowGraphics(), reduced));
-  if (reduced) return;
+  const anew: boolean = bossSkillsOf(r.boss);
+  // Today's effects are all motion; the redrawn ones have a still version.
+  if (reduced && !anew) return;
   for (const [index, boss] of state.players
     .filter((p) => p.raidBoss)
     .entries()) {
-    const life = bossLife(g, state, boss, clock, reduced);
-    // Grumblecrag has its own attack effects (the vector boss demo's), drawn
-    // every frame: its stones and meteor are in the air before they land.
-    if (r.boss === "grumblecrag") {
+    const life = bossLife(g, state, boss, clock, reduced),
+      { casts, landed } = life.action;
+    if (anew)
       space(g, (fx, glow) =>
-        drawGrumbleAttacks(
+        drawBossSkills(g, fx, glow, state, boss, landed, clock, lowGraphics()),
+      );
+    if (reduced) continue;
+    // Ascendant Snoozaku's aura, whichever attacks are drawn.
+    if (r.boss === "somnara" && r.variant === "ascendant" && boss.hp > 0)
+      space(g, (fx) =>
+        paintAscendantSnoozeAura(
           fx,
-          glow,
-          state,
-          boss,
-          life.action.casts,
-          clock,
+          boss.x,
+          boss.y,
+          state.time,
+          r.phase,
+          reduced,
           lowGraphics(),
         ),
       );
-      continue;
-    }
-    // Snoozaku has its own attack effects (the baku demo's): the dream-trunk
-    // over its lane, shooting stars, the snore's waves, drawn every frame.
-    if (r.boss === "somnara") {
-      // Ascendant Snoozaku: its aura, the Dream Tide's mist and awake pad.
-      if (r.variant === "ascendant")
-        space(g, (fx, glow) => {
-          if (boss.hp > 0)
-            paintAscendantSnoozeAura(
-              fx,
-              boss.x,
-              boss.y,
-              state.time,
-              r.phase,
-              reduced,
-              lowGraphics(),
-            );
-          drawAscendantSnoozeFx(
-            fx,
-            glow,
-            state,
-            life.action.casts,
-            lowGraphics(),
-          );
-        });
-      space(g, (fx, glow) =>
-        drawSnoozakuAttacks(
+    // Ascendant Prismell's too.
+    if (r.boss === "prismatail" && r.variant === "ascendant" && boss.hp > 0)
+      space(g, (fx) =>
+        paintAscendantPrismellAura(
           fx,
-          glow,
-          state,
-          boss,
-          life.action.casts,
-          clock,
+          boss.x,
+          boss.y,
+          state.time,
+          r.phase,
+          reduced,
           lowGraphics(),
-          cloudDeckNightmares(),
         ),
       );
-      continue;
-    }
+    // And each Ascendant twin's.
+    if (r.boss === "storm-twins" && r.variant === "ascendant" && boss.hp > 0)
+      space(g, (fx) =>
+        paintAscendantStormTwinsAura(
+          fx,
+          boss.x,
+          boss.y,
+          state.time,
+          r.phase,
+          index === 1,
+          reduced,
+        ),
+      );
     // Lumiwick has its own attack effects too (the sky-lantern demo's): from
     // the lantern itself and where each attack lands, never the shared rings
     // and spell flipbook.
     if (r.boss === "emberwing") {
       space(g, (fx, glow) =>
-        drawLumiwickAttacks(
+        // Drawn anew, only its light and Ember Rain are still these.
+        (anew ? drawLumiwickKept : drawLumiwickAttacks)(
           g.scene,
           fx,
           glow,
@@ -574,29 +582,51 @@ export function drawBossBattleEffects(
         });
       continue;
     }
-    // Ascendant Storm Twins: each twin's aura; Mirror Charge's sparks, the
-    // Short Circuit's beam and the overload rings (once, with the first).
-    if (r.boss === "storm-twins" && r.variant === "ascendant")
-      space(g, (fx, glow) => {
-        if (boss.hp > 0)
-          paintAscendantStormTwinsAura(
-            fx,
-            boss.x,
-            boss.y,
-            state.time,
-            r.phase,
-            index === 1,
-            reduced,
-          );
-        if (index === 0)
-          drawAscendantStormTwinsFx(
-            fx,
-            glow,
-            state,
-            life.action.casts,
-            lowGraphics(),
-          );
-      });
+    // Boss skills 2.0 (boss-skills/switch.ts): none of today's are drawn.
+    if (anew) continue;
+    // Grumblecrag has its own attack effects (the vector boss demo's), drawn
+    // every frame: its stones and meteor are in the air before they land.
+    if (r.boss === "grumblecrag") {
+      space(g, (fx, glow) =>
+        drawGrumbleAttacks(fx, glow, state, boss, casts, clock, lowGraphics()),
+      );
+      continue;
+    }
+    // Snoozaku has its own attack effects (the baku demo's): the dream-trunk
+    // over its lane, shooting stars, the snore's waves, drawn every frame.
+    if (r.boss === "somnara") {
+      // Ascendant Snoozaku: the Dream Tide's mist and awake pad.
+      if (r.variant === "ascendant")
+        space(g, (fx, glow) =>
+          drawAscendantSnoozeFx(fx, glow, state, casts, lowGraphics()),
+        );
+      space(g, (fx, glow) =>
+        drawSnoozakuAttacks(
+          fx,
+          glow,
+          state,
+          boss,
+          life.action.casts,
+          clock,
+          lowGraphics(),
+          cloudDeckNightmares(),
+          bossRedesignOf("somnara") && bossAnchors(g.scene, "somnara")?.mouth,
+        ),
+      );
+      continue;
+    }
+    // Ascendant Storm Twins: Mirror Charge's sparks, the Short Circuit's beam
+    // and the overload rings (once, with the first).
+    if (r.boss === "storm-twins" && r.variant === "ascendant" && index === 0)
+      space(g, (fx, glow) =>
+        drawAscendantStormTwinsFx(
+          fx,
+          glow,
+          state,
+          life.action.casts,
+          lowGraphics(),
+        ),
+      );
     // Tidelotl's attacks start from its mouth and land as painted water.
     if (r.boss === "tidewyrm")
       space(g, (fx, glow) =>
@@ -606,7 +636,7 @@ export function drawBossBattleEffects(
           glow,
           state,
           boss,
-          life.action.casts,
+          casts,
           lowGraphics(),
         ),
       );
@@ -624,36 +654,26 @@ export function drawBossBattleEffects(
           lowGraphics(),
         ),
       );
-    // Ascendant Prismell: its aura, the Eclipse's windows and Umbral Prisms.
+    // Ascendant Prismell: the Eclipse's windows and Umbral Prisms.
     if (r.boss === "prismatail" && r.variant === "ascendant")
-      space(g, (fx, glow) => {
-        if (boss.hp > 0)
-          paintAscendantPrismellAura(
-            fx,
-            boss.x,
-            boss.y,
-            state.time,
-            r.phase,
-            reduced,
-            lowGraphics(),
-          );
+      space(g, (fx, glow) =>
         drawAscendantPrismellFx(
           fx,
           glow,
           state,
           life.action.casts,
           lowGraphics(),
-        );
-      });
+        ),
+      );
     // Ascendant Inkpurr's Nightfall and Shade Pounce draw their own.
     const ink = r.boss === "gloomshade" && r.variant === "ascendant";
     if (ink)
       space(g, (fx, glow) =>
         drawAscendantInkFx(fx, glow, state, life.action.casts, lowGraphics()),
       );
-    if (!life.action.casts.length) continue;
+    if (!casts.length) continue;
     space(g, (fx, glow) => {
-      for (const event of life.action.casts) {
+      for (const event of casts) {
         if (ink && (event.kind === "nightfall" || event.kind === "pounce"))
           continue;
         castEffect(fx, glow, r.boss, event, index === 1);

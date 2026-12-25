@@ -1,7 +1,6 @@
 import { confirmAge, saidUnderAge } from "./age-gate";
 import { appleSignInHere } from "./native-app/app-platform";
 import { t, translated } from "./i18n";
-import { serverText } from "./i18n/server-text";
 import {
   isNativeApp,
   nativePlatform,
@@ -55,6 +54,7 @@ import { markSpireSeen, spireSeenKeys } from "./spire-nudge";
 import { iconLabel } from "./menu-icons";
 import { coinChip, coins } from "./shop-ui";
 import { openMissions, type MissionsScreen } from "./screens/missions";
+import { loadPartyProgress, partyProgressOf } from "./party/party-progress";
 import {
   BOUNTY,
   MYTHIC_SHARDS,
@@ -95,7 +95,6 @@ import {
   type RecentPlayer,
   progressSchema,
   friendsSchema,
-  SERVER_TIME_HEADER,
   type Friend,
   blockedListSchema,
   type BlockedPlayer,
@@ -120,6 +119,7 @@ import type { AdminPanel, AdminView } from "./admin-panel";
 import "./admin-panel.css";
 import { openProfile, type ProfileScreen } from "./screens/profile";
 import { openFriendCard } from "./screens/friend-card";
+import { loadStamps } from "./story/load-stamps";
 import type { HistoryQuery } from "./screens/match-history";
 import type { ProfileData } from "./screens/profile-view";
 import { openRanks, type RanksScreen } from "./screens/ranks";
@@ -131,12 +131,18 @@ import {
   type FriendsScreen,
 } from "./screens/friends";
 import type { FriendsData, FriendsRoom } from "./screens/friends-view";
-import { noteServerTime } from "./server-clock";
+import { authLine } from "./auth/auth-problem";
+import { ApiProblem, problemLine } from "./net/api-problem";
+import { askApi } from "./net/api-request";
+import type { NewItems } from "./new-marks/new-items";
+import { denItem, itemPlace, titleItem } from "./new-marks/item-place";
+import { hasWayMark, showWayMark } from "./new-marks/live-marks";
 import { ServerCopies } from "./server-copies";
 import { featureLocked } from "./feature-unlocks";
 import { curtainWaitsFor } from "./startup-curtain";
 import { preloadDens } from "./lobby-dens";
 import { warmFonts } from "./font-warm";
+import { warmFighterPictures } from "./art/fighter-pictures-warm";
 import { historyState } from "./screens/match-history-view";
 import { setStoredTitleTiers } from "../../../packages/shared/src/title-tier";
 import { setTitleColors } from "./title-colors";
@@ -275,6 +281,10 @@ type Hooks = {
   /** Friends closed (a room puts its picker back). */
   onFriendsClosed?: () => void;
   notify: (message: string, kind?: "ok" | "warn" | "error") => void;
+  /** Something was bought in the Shop, the Den or the pets' plans. */
+  bought?: () => void;
+  /** The NEW marks (app/new-marks-wiring.ts); none in tests. */
+  newItems?: Pick<NewItems, "ids" | "looked" | "reload">;
   /** Running announcements from the admins, fetched at sign-in (announcements.ts). */
   announce?: (list: unknown) => void;
   onChange: () => void;
@@ -283,6 +293,8 @@ type Hooks = {
   onToken: (token: string) => void;
   beforeSignOut: () => Promise<void>;
   selectedCharacter?: () => CharacterId;
+  /** Open a fighter's page (the Lobby's Fighters screen). */
+  fighterPage?: (id: CharacterId) => void;
   /** Report another player's own picture (asks first; main.ts). */
   reportPhoto?: (photo: string, name: string) => Promise<void>;
   /** Make a fighter your Lobby fighter. */
@@ -780,9 +792,11 @@ export class AccountUI {
             forgetProfileCopy();
         }
         this.hooks.notify(
-          error instanceof Error
-            ? error.message
-            : t("welcome.auth.profileFailed"),
+          problemLine(
+            error,
+            "loading the account",
+            t("welcome.auth.profileFailed"),
+          ),
         );
       } finally {
         // No account (refused, offline, another sign-in began): nothing to
@@ -845,11 +859,12 @@ export class AccountUI {
    * (the same copies: it then opens on them, and asks again behind them
    * only once they are old), and the code of the screens that load on
    * demand comes in, so preloadScreens has nothing left to do, with every
-   * den's drawing (preloadDens) and every font (warmFonts). Small JSON,
-   * code and fonts; then, without the curtain waiting for them, every
-   * picture Raids shows, downloaded and not decoded (warmRaidPictures,
-   * below). Never while a battle runs (a room rejoined at startup): it waits for the battle to end. Never
-   * fails.
+   * den's drawing (preloadDens), every font (warmFonts) and every fighter's
+   * pictures (warmFighterPictures). Small JSON, code and fonts; then,
+   * without the curtain waiting for them, every picture Raids shows,
+   * downloaded and not decoded (warmRaidPictures, below). Never while a
+   * battle runs (a room rejoined at startup): it waits for the battle to
+   * end. Never fails.
    */
   private async warmLobby(accountId: string, version: number) {
     const fresh = () =>
@@ -883,6 +898,14 @@ export class AccountUI {
       this.raidHall ?? this.loadRaids(),
       this.shopCode ?? this.loadShop(),
       this.journeyCode ?? this.loadJourney(),
+      // Every fighter in the skin it wears, for the Fighters screen and the
+      // Wardrobe (the same copy of the economy the sign-in asks for).
+      this.fetchCopy("/api/economy").then((economy) =>
+        warmFighterPictures(
+          (economy as Economy | null)?.looks ?? {},
+          () => fresh() && !document.body.classList.contains("battle-active"),
+        ),
+      ),
     ]);
     // Every picture Raids shows (downloaded, not decoded:
     // warmRaidPictures), once the player has Raids. Behind the data and
@@ -941,33 +964,15 @@ export class AccountUI {
     }
   }
   async api(path: string, body?: unknown): Promise<unknown> {
-    await this.syncSharedSession();
     // Something changes on the server: every copy may be old now.
-    if (body !== undefined) this.forgetCopies();
-    const origin = import.meta.env.VITE_SERVER_URL || location.origin;
-    const sentAt = Date.now();
-    const response = await fetch(new URL(path, origin), {
-      method: body === undefined ? "GET" : "POST",
-      headers: {
-        Authorization: `Bearer ${this.session?.access_token ?? ""}`,
-        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
-      },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
-    noteServerTime(
-      response.headers.get(SERVER_TIME_HEADER),
-      sentAt,
-      Date.now(),
-    );
-    const value = await response.json();
-    if (!response.ok)
-      throw Object.assign(
-        new Error(serverText(value.error) ?? t("welcome.requestFailed")),
-        {
-          status: response.status,
-        },
-      );
-    return value;
+    return this.ask(path, body, body !== undefined);
+  }
+  /** Ask the server as this player. `changes`: what the screens keep may be
+   * old after it (api()); without it their copies stay. */
+  async ask(path: string, body?: unknown, changes = false): Promise<unknown> {
+    await this.syncSharedSession();
+    if (changes) this.forgetCopies();
+    return askApi(path, this.session?.access_token, body);
   }
   /**
    * The fighter saved with the account: shown here unless this device
@@ -1056,6 +1061,7 @@ export class AccountUI {
    * moves the stage.
    */
   async chooseDen(den: DenId) {
+    this.hooks.newItems?.looked([denItem(den)]);
     const account = this.account?.id;
     const ask = ++this.denAsked;
     if (this.dens && this.dens.den !== den) {
@@ -1095,10 +1101,13 @@ export class AccountUI {
     };
     const dens = denStateOf(result);
     if (this.account?.id !== account) return dens;
+    // Bought from its own tile: they have looked at it.
+    this.hooks.newItems?.looked([denItem(den)], true);
     this.dens = dens;
     this.denSaved = dens.den;
     if (this.economy && typeof result.balance === "number")
       this.economy = { ...this.economy, balance: result.balance };
+    this.hooks.bought?.();
     this.renderNav();
     this.hooks.onChange();
     return dens;
@@ -1128,22 +1137,21 @@ export class AccountUI {
     if (!this.canUsePhoto()) throw new Error(t("welcome.photo.needAccount"));
     const blob = await preparePhoto(file);
     await this.syncSharedSession();
-    const origin = import.meta.env.VITE_SERVER_URL || location.origin;
-    const response = await fetch(new URL("/api/account/avatar-photo", origin), {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${this.session?.access_token ?? ""}`,
-        "Content-Type": blob.type,
-      },
-      body: blob,
-    });
-    const reply = (await response.json().catch(() => ({}))) as {
-      avatar?: unknown;
-      error?: string;
-    };
-    if (!response.ok || !isAvatar(reply.avatar))
-      throw new Error(serverText(reply.error) ?? t("welcome.photo.saveFailed"));
-    this.avatar = reply.avatar as string;
+    let avatar: unknown;
+    try {
+      const reply = await askApi(
+        "/api/account/avatar-photo",
+        this.session?.access_token,
+        blob,
+      );
+      avatar = (reply as { avatar?: unknown } | null)?.avatar;
+    } catch (error) {
+      throw new Error(
+        problemLine(error, "saving a picture", t("welcome.photo.saveFailed")),
+      );
+    }
+    if (!isAvatar(avatar)) throw new Error(t("welcome.photo.saveFailed"));
+    this.avatar = avatar as string;
     this.syncAvatar();
     this.hooks.onChange();
   }
@@ -1252,10 +1260,12 @@ export class AccountUI {
     // The player card: picture, name, level and the bar to the next one. No
     // title (owner, 4 Dec): the Profile and the Plaza show it, and the name
     // has the room.
+    const marked = hasWayMark(document.getElementById("account-profile"));
     root.innerHTML = this.account
       ? `<button class="quiet coin-button" id="account-coins" aria-label="${this.economy?.unlimitedCoins ? t("welcome.nav.shopUnlimited") : this.economy ? t("welcome.nav.shopCoins", { coins: coins(this.economy.balance) }) : t("welcome.nav.shopYour")}">${coinChip(this.economy?.balance, "", this.economy?.unlimitedCoins, true)}</button><button class="quiet" id="account-profile"><span class="account-avatar" data-champion="${this.hooks.selectedCharacter?.() ?? "voltkit"}" aria-hidden="true"></span><span class="account-name">${escape(this.account.displayName)}</span>${this.economy?.journey ? `<small class="nav-level">${t("welcome.nav.level", { level: playerLevel(this.economy.journey.xp).level })}</small><span class="nav-xp" aria-hidden="true"><i style="width:${Math.round(playerLevel(this.economy.journey.xp).percent)}%"></i></span>` : ""}</button>${this.account.isAdmin ? `<button class="quiet" id="account-admin" aria-label="Admin" title="Admin">${iconLabel("admin", "Admin")}</button>` : ""}<button class="quiet" id="account-logout" aria-label="${t("welcome.nav.logout")}" title="${t("welcome.nav.logout")}">${iconLabel("leave", t("welcome.nav.logout"))}</button>`
       : `<button class="quiet" id="account-login">${iconLabel("enter", t("welcome.auth.login"))}</button><button class="secondary" id="account-signup">${iconLabel("add-friend", t("welcome.nav.signup"))}</button>`;
     this.syncAvatar();
+    this.markNewTitles(marked);
     if (this.account) {
       // A second tap on the card or the coins closes the screen it opened,
       // as the rail's icons and the den icon close theirs. The coins close
@@ -1276,6 +1286,38 @@ export class AccountUI {
       element("account-login").onclick = () => this.showAuth("login");
       element("account-signup").onclick = () => this.showAuth("signup");
     }
+  }
+  /** The player card's quiet mark: a title not looked at yet. `still`: the
+   * card had it before it was drawn again. */
+  private markNewTitles(still = false) {
+    const card = document.getElementById("account-profile");
+    const ids = [...(this.hooks.newItems?.ids() ?? [])];
+    if (card)
+      showWayMark(
+        card,
+        ids.some((id) => itemPlace(id)?.picker === "titles"),
+        still,
+      );
+  }
+  /** New titles this copy of the account was asked again for. */
+  private titlesAskedFor = new Set<string>();
+  /** The NEW titles changed: the card, and the Profile if it is open. A
+   * title this copy of the account doesn't have yet is asked for, once. */
+  refreshNewTitles() {
+    this.markNewTitles();
+    this.profileScreen?.refresh();
+    if (!this.account) return;
+    const known = new Set(this.account.ownedTitles.map((x) => titleItem(x.id)));
+    const missing = [...(this.hooks.newItems?.ids() ?? [])].filter(
+      (id) =>
+        itemPlace(id)?.picker === "titles" &&
+        !known.has(id) &&
+        !this.titlesAskedFor.has(id),
+    );
+    if (!missing.length) return;
+    for (const id of missing) this.titlesAskedFor.add(id);
+    // Offline: the title is there at the next sign-in or refresh.
+    void this.refresh().catch(() => {});
   }
   /**
    * Log out on this device (the header's button, the title screen's Switch
@@ -1353,8 +1395,11 @@ export class AccountUI {
         console.warn("[apple] couldn't keep the sign-in token", reason),
       );
     } catch (error) {
-      message.textContent =
-        error instanceof Error ? error.message : t("welcome.auth.appleFailed");
+      message.textContent = authLine(
+        error,
+        "signing in with Apple",
+        t("welcome.auth.appleFailed"),
+      );
     }
   }
   /**
@@ -1366,7 +1411,7 @@ export class AccountUI {
     await this.hooks.beforeSignOut();
     const result = await this.client?.auth.signOut({ scope: "local" });
     if (result?.error && !afterDelete) {
-      this.hooks.notify(result.error.message);
+      this.hooks.notify(authLine(result.error, "signing out"));
       return;
     }
     storage.removeItem(storageKey);
@@ -1511,7 +1556,12 @@ export class AccountUI {
         provider: "apple",
         options: { redirectTo: authRedirectUrl(site, "auth-callback") },
       });
-      if (error) message.textContent = error.message;
+      if (error)
+        message.textContent = authLine(
+          error,
+          "signing in with Apple",
+          t("welcome.auth.appleFailed"),
+        );
     };
     if (appleOffered) {
       const appleButton = element<HTMLButtonElement>("auth-apple");
@@ -1551,9 +1601,7 @@ export class AccountUI {
         );
         button.disabled = false;
         if (error) {
-          message.textContent = /anonymous/i.test(error.message)
-            ? t("welcome.auth.guest.off")
-            : error.message;
+          message.textContent = authLine(error, "starting as a guest");
           return;
         }
         await this.setSession(data.session);
@@ -1650,8 +1698,7 @@ export class AccountUI {
           await this.emailSent("unconfirmed", email, resendSignup, false);
           return;
         }
-        message.textContent =
-          error instanceof Error ? error.message : t("welcome.auth.failed");
+        message.textContent = authLine(error, `the ${mode} form`);
       } finally {
         submit.disabled = false;
       }
@@ -1678,7 +1725,12 @@ export class AccountUI {
     await showEmailSent({
       kind,
       email,
-      resend: async () => (await resend()).error?.message,
+      resend: async () => {
+        const { error } = await resend();
+        return error
+          ? authLine(error, "sending an email again", t("welcome.sent.failed"))
+          : undefined;
+      },
     });
   }
   /**
@@ -1687,15 +1739,18 @@ export class AccountUI {
    */
   private async saveNewPassword(password: string, message: HTMLElement) {
     if (!this.linkReset) {
-      if (!this.session) throw new Error(t("welcome.auth.reset.needLink"));
+      if (!this.session)
+        throw new ApiProblem(t("welcome.auth.reset.needLink"), true);
       const result = await this.client!.auth.updateUser({ password });
       if (result.error) throw result.error;
     } else {
       const result = await this.linkReset(password);
       if (result === "expired") this.linkReset = undefined;
-      if (result === "expired") throw new Error(t("welcome.link.expired.text"));
-      if (result === "failed") throw new Error(t("welcome.link.failed.text"));
-      if (result !== "done") throw new Error(result.message);
+      if (result === "expired")
+        throw new ApiProblem(t("welcome.link.expired.text"), true);
+      if (result === "failed")
+        throw new ApiProblem(t("welcome.link.failed.text"), true);
+      if (result !== "done") throw new ApiProblem(result.message, true);
       this.linkReset = undefined;
     }
     message.textContent = t("welcome.auth.reset.done");
@@ -1839,10 +1894,11 @@ export class AccountUI {
       }
       this.raidProblem = "";
     } else if (!this.raidProgress)
-      this.raidProblem =
-        raids.reason instanceof Error
-          ? raids.reason.message
-          : t("welcome.raids.unavailable");
+      this.raidProblem = problemLine(
+        raids.reason,
+        "loading raid records",
+        t("welcome.raids.unavailable"),
+      );
     // The same list as last time stays the same array (no redraw).
     if (friends.status === "rejected") this.raidFriends ??= [];
     else if (
@@ -1879,6 +1935,7 @@ export class AccountUI {
     const ask = ++this.economyAsk;
     // A match, a raid or a purchase changed records, ranks and raids too.
     this.forgetCopies();
+    void this.hooks.newItems?.reload();
     try {
       const economy = (await this.fetchCopy("/api/economy")) as Economy;
       if (version !== this.generation || ask !== this.economyAsk) return;
@@ -1935,6 +1992,7 @@ export class AccountUI {
       progress?: RaidProgress;
     };
     if (this.account?.id !== account) return;
+    this.hooks.newItems?.looked([item], true);
     this.raidLook = result.progress
       ? raidLookOf(result.progress)
       : ({ ...(this.raidLook ?? {}), [slot]: item } as RaidLoadout);
@@ -1952,6 +2010,10 @@ export class AccountUI {
   /** The Shop: Today, Skins, the Mythic Hall and Collections. */
   async showShop(section?: ShopSection, champion?: CharacterId) {
     return this.showFittingRoom("shop", section, champion);
+  }
+  /** The NEW marks changed: an open Shop or Wardrobe shows them. */
+  refreshFittingRoom() {
+    this.fittingRoom?.refresh();
   }
   /** Close the fitting room (another screen is opening). */
   closeFittingRoom() {
@@ -2013,6 +2075,7 @@ export class AccountUI {
     const request = ++this.fitRequest;
     const accountId = this.account?.id;
     const shown = [this.economy, this.fitProgress, this.fitLoading];
+    void this.hooks.newItems?.reload();
     const [economy, raids, pets] = await Promise.allSettled([
       this.fetchCopy("/api/economy"),
       this.fetchCopy("/api/raids"),
@@ -2037,10 +2100,11 @@ export class AccountUI {
       this.petsAt = Date.now();
       this.petsProblem = "";
     } else
-      this.petsProblem =
-        pets.reason instanceof Error
-          ? pets.reason.message
-          : t("welcome.pets.failed");
+      this.petsProblem = problemLine(
+        pets.reason,
+        "loading pets",
+        t("progress.pets.unavailable.text"),
+      );
     if (economy.status === "fulfilled") this.economy = economy.value as Economy;
     if (raids.status === "fulfilled") {
       this.fitProgress = raids.value as RaidProgress;
@@ -2049,7 +2113,11 @@ export class AccountUI {
     }
     this.fitProblem =
       economy.status === "rejected"
-        ? `${economy.reason instanceof Error ? economy.reason.message : "The Shop could not load."} The Shop needs the latest database update (migration 010).`
+        ? problemLine(
+            economy.reason,
+            "loading the Shop",
+            t("welcome.fit.shopFailed"),
+          )
         : raids.status === "rejected"
           ? t("welcome.fit.raidsFailed")
           : "";
@@ -2094,7 +2162,10 @@ export class AccountUI {
         petsAt: this.petsAt,
         petsLoading: !this.pets && !this.petsProblem,
         petsProblem: this.petsProblem,
+        fresh: this.hooks.newItems?.ids(),
       }),
+      looked: (items: string[], sure?: boolean) =>
+        this.hooks.newItems?.looked(items, sure),
       pets: async (
         action: "try" | "rent" | "skin" | "choose",
         body: Record<string, string | null>,
@@ -2107,9 +2178,12 @@ export class AccountUI {
         same();
         this.pets = petStateOf(result.pets);
         this.petsAt = Date.now();
+        // A pet adopted, or a skin bought: in the Wardrobe now.
+        if (action !== "choose") void this.hooks.newItems?.reload();
         // Coins spent on a plan or a skin.
         if (this.economy)
           this.economy = { ...this.economy, balance: this.pets.balance };
+        if (action === "rent" || action === "skin") this.hooks.bought?.();
         changed();
       },
       buy: async (item: string) => {
@@ -2122,6 +2196,8 @@ export class AccountUI {
         };
         same();
         this.economy = result.economy;
+        this.hooks.bought?.();
+        void this.hooks.newItems?.reload();
         changed();
       },
       equipSkin: async (
@@ -2198,6 +2274,7 @@ export class AccountUI {
     const title = find();
     if (!title) throw new Error(`wear title: "${name}" is not on the account`);
     await this.api("/api/account/title", { titleId: title.id });
+    this.hooks.newItems?.looked([titleItem(title.id)], true);
     await this.refresh();
   }
   /** The open Journey panel, if any (UI remodel step 4). */
@@ -2245,6 +2322,7 @@ export class AccountUI {
               slot: item.slot,
               item: item.id,
             })) as { progress: RaidProgress };
+            this.hooks.newItems?.looked([item.id], true);
             this.raidLook = raidLookOf(result.progress);
             this.raidClears = bossClears(result.progress);
             this.syncAvatar();
@@ -2252,6 +2330,12 @@ export class AccountUI {
           },
           wardrobe: () => void this.showWardrobe(),
           play: (mode) => this.hooks.startAdventure?.(mode),
+          retry: () => {
+            this.journeyLoading = true;
+            this.journeyProblem = "";
+            this.journeyScreen?.refresh();
+            void this.showJourney();
+          },
           onClose: () => (this.journeyScreen = undefined),
         },
         { tab },
@@ -2271,10 +2355,11 @@ export class AccountUI {
       if (this.account?.id !== accountId || !screen.isOpen) return;
       // The arcade still works before progression storage is installed.
       if (!this.economy)
-        this.journeyProblem =
-          error instanceof Error
-            ? `${error.message} Levels and seasons need the latest database update.`
-            : t("welcome.journey.unavailable");
+        this.journeyProblem = problemLine(
+          error,
+          "loading the Journey",
+          t("welcome.journey.unavailable"),
+        );
     }
     this.journeyLoading = false;
     screen.refresh();
@@ -2319,8 +2404,11 @@ export class AccountUI {
           problem: this.missionsProblem,
           loading: this.missionsLoading,
           gift: this.hooks.giftState?.() ?? null,
+          party: partyProgressOf(this.account?.id),
         }),
         openGift: () => this.hooks.openGift?.(),
+        openRaids: () =>
+          void this.showRaids(undefined, undefined, undefined, "party"),
         change: async (slot) => {
           if (this.account?.id !== accountId)
             throw new Error(t("welcome.session.missions"));
@@ -2333,10 +2421,18 @@ export class AccountUI {
           this.renderNav();
           this.hooks.onChange();
         },
+        retry: () => {
+          this.missionsLoading = true;
+          this.missionsScreen?.refresh();
+          void this.showMissions();
+        },
         onClose: () => (this.missionsScreen = undefined),
       });
     }
     const screen = this.missionsScreen;
+    void loadPartyProgress(accountId, () =>
+      this.fetchCopy("/api/party-wins"),
+    ).then((loaded) => loaded && screen.isOpen && screen.refresh());
     const shown = this.economy;
     try {
       const economy = (await this.fetchCopy("/api/economy")) as Economy;
@@ -2348,10 +2444,11 @@ export class AccountUI {
       this.renderNav();
     } catch (error) {
       if (this.account?.id !== accountId || !screen.isOpen) return;
-      this.missionsProblem =
-        error instanceof Error
-          ? `${error.message} Missions need the latest database update.`
-          : t("welcome.missions.unavailable");
+      this.missionsProblem = problemLine(
+        error,
+        "loading missions",
+        t("welcome.missions.unavailable"),
+      );
     }
     this.missionsLoading = false;
     screen.refresh();
@@ -2362,7 +2459,7 @@ export class AccountUI {
   private profileHost?: HTMLElement;
   private profileData: Pick<
     ProfileData,
-    "progress" | "progressProblem" | "raids" | "nameStatus"
+    "progress" | "progressProblem" | "raids" | "nameStatus" | "stamps"
   > = { progress: null, raids: null, nameStatus: null };
   /**
    * The player card and profile: a panel inside the Lobby (HUD → your
@@ -2402,9 +2499,11 @@ export class AccountUI {
             avatar: this.avatar,
             canUsePhoto: this.canUsePhoto(),
             look: this.raidLook,
+            looks: this.economy?.looks,
             clears: this.raidClears,
             journey: this.economy?.journey,
             canDelete: !a.isAdmin,
+            fresh: this.hooks.newItems?.ids(),
           };
         },
         photo: async (file) => {
@@ -2417,6 +2516,7 @@ export class AccountUI {
             throw new Error(t("welcome.session.card"));
           await this.chooseAvatar(id);
         },
+        looked: (titleId) => this.hooks.newItems?.looked([titleItem(titleId)]),
         equip: async (titleId) => {
           if (this.account?.id !== accountId)
             throw new Error(t("welcome.session.card"));
@@ -2444,7 +2544,7 @@ export class AccountUI {
             { email },
             { emailRedirectTo },
           );
-          if (error) throw new Error(error.message);
+          if (error) throw new Error(authLine(error, "changing the email"));
           // The popup says where the link went; no line under the form.
           void this.emailSent(
             this.account?.guest ? "save" : "change",
@@ -2493,6 +2593,8 @@ export class AccountUI {
           void this.showRaids(boss, boss ? "rewards" : undefined),
         history: (q) => this.matchHistory(q),
         playBot: this.hooks.playBot,
+        // The Fighters screen is the Lobby's: no way to it from the Plaza.
+        fighterPage: host ? undefined : this.hooks.fighterPage,
         isFriend: (id) => this.isFriend(id),
         friendCard: (id) => void this.showFriendCard(id, false),
         onClose: () => (this.profileScreen = undefined),
@@ -2507,6 +2609,11 @@ export class AccountUI {
     void loadFounder(this.founderDeps()).then(() =>
       this.profileScreen?.refresh(),
     );
+    void loadStamps((path) => this.fetchCopy(path)).then((stamps) => {
+      if (this.account?.id !== accountId) return;
+      this.profileData = { ...this.profileData, stamps };
+      if (stamps.length) this.profileScreen?.refresh();
+    });
     await this.loadProfile(accountId);
   }
   /** The raw answers the card was last drawn from (the same: no redraw). */
@@ -2538,11 +2645,11 @@ export class AccountUI {
     else
       this.profileData = {
         ...this.profileData,
-        progressProblem:
-          progress.reason instanceof Error &&
-          /database needs an update/.test(progress.reason.message)
-            ? "Records, achievements and mastery switch on once the database update (migration 004) has been run."
-            : t("welcome.records.failed"),
+        progressProblem: problemLine(
+          progress.reason,
+          "loading records",
+          t("welcome.records.failed"),
+        ),
       };
     if (raids.status === "fulfilled")
       this.profileData = { ...this.profileData, raids: raids.value };
@@ -2616,10 +2723,11 @@ export class AccountUI {
           if (fresh())
             this.friendsData = {
               ...this.friendsData,
-              recentProblem:
-                error instanceof Error
-                  ? error.message
-                  : t("welcome.friends.recentFailed"),
+              recentProblem: problemLine(
+                error,
+                "loading recent players",
+                t("welcome.friends.recentFailed"),
+              ),
             };
         }
       },
@@ -2721,6 +2829,7 @@ export class AccountUI {
           return Promise.reject(new Error(t("welcome.session.friendCard")));
         return this.matchHistory(q);
       },
+      stamps: () => loadStamps((path) => this.fetchCopy(path), person.id),
       back: fromFriends ? () => void this.showFriends() : undefined,
       isFriend: (other) => this.isFriend(other),
       open: (other) => void this.showFriendCard(other, fromFriends),
@@ -2781,13 +2890,11 @@ export class AccountUI {
       if (this.account?.id !== accountId) return;
       this.friendsData = {
         ...this.friendsData,
-        problem:
-          error instanceof Error &&
-          /database needs an update/.test(error.message)
-            ? "Friends switch on once the database update (migration 005) has been run."
-            : error instanceof Error
-              ? error.message
-              : t("welcome.friends.failed"),
+        problem: problemLine(
+          error,
+          "loading friends",
+          t("welcome.friends.failed"),
+        ),
       };
     }
   }
@@ -2824,11 +2931,11 @@ export class AccountUI {
           : t("welcome.friends.sent");
     } catch (error) {
       throw new Error(
-        error instanceof Error && /database needs an update/.test(error.message)
-          ? "Friends switch on once the database update (migration 005) has been run."
-          : error instanceof Error
-            ? error.message
-            : t("welcome.friends.sendFailed"),
+        problemLine(
+          error,
+          "sending a friend request",
+          t("welcome.friends.sendFailed"),
+        ),
       );
     }
   }
@@ -2939,8 +3046,11 @@ export class AccountUI {
         if (fresh())
           this.ranksData = {
             ...this.ranksData,
-            cupProblem:
-              error instanceof Error ? error.message : t("players.cup.failed"),
+            cupProblem: problemLine(
+              error,
+              "loading the Cup",
+              t("players.cup.failed"),
+            ),
           };
       }
       return;
@@ -2960,10 +3070,11 @@ export class AccountUI {
         if (fresh())
           this.ranksData = {
             ...this.ranksData,
-            problem:
-              error instanceof Error
-                ? error.message
-                : t("welcome.ranks.failed"),
+            problem: problemLine(
+              error,
+              "loading the ranks",
+              t("welcome.ranks.failed"),
+            ),
           };
       }
     } else {
@@ -2980,10 +3091,11 @@ export class AccountUI {
         if (fresh())
           this.ranksData = {
             ...this.ranksData,
-            friendsProblem:
-              error instanceof Error
-                ? error.message
-                : t("welcome.ranks.friendsFailed"),
+            friendsProblem: problemLine(
+              error,
+              "loading friends' ranks",
+              t("welcome.ranks.friendsFailed"),
+            ),
           };
       }
     }
@@ -3028,8 +3140,11 @@ export class AccountUI {
         submit.remove();
         form.innerHTML = `<p class="report-thanks">${t("welcome.report.thanks")}</p>`;
       } catch (error) {
-        element("report-message").textContent =
-          error instanceof Error ? error.message : t("welcome.report.failed");
+        element("report-message").textContent = problemLine(
+          error,
+          "sending a report",
+          t("welcome.report.failed"),
+        );
         submit.disabled = false;
       }
     };

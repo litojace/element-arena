@@ -16,7 +16,8 @@ Where the work stands, for whoever picks it up. Rules:
 - **Next, in order:** the Abyssal helmet, then champion
   by champion, Goldmend last.
 - Code: `champion-redesign/plush/`, listed in `scripts/champion-redesign/candidates.ts`;
-  none is registered. No PR, nothing on main; `[skip ci]` on every push.
+  all 18 are in use (`champion-redesign/in-use.ts`, one line a champion). No PR, nothing on
+  main; `[skip ci]` on every push.
 - Branches: `claude/champions-2-0` (code), `claude/champions-2-0-pictures`.
 
 ## What Sunbara does that the others didn't
@@ -37,25 +38,25 @@ takes today; the raised arms are counted, and all 18 are inside it. Every one of
 
 | Champion  | Width | Area, today → A   | SVG KB, today → A |
 | --------- | ----- | ----------------- | ----------------- |
-| Pyranda   | 47    | 111,321 → 124,088 | 80 → 66           |
-| Coilemur  | 47    | 118,612 → 123,723 | 83 → 82           |
-| Voltkit   | 47    | 126,082 → 141,402 | 83 → 86           |
-| Cindrake  | 45    | 131,845 → 144,228 | 85 → 89           |
-| Tidefin   | 48    | 132,794 → 140,814 | 82 → 87           |
-| Terradon  | 35    | 93,755 → 100,454  | 89 → 71           |
-| Astrabun  | 41    | 104,071 → 110,497 | 86 → 61           |
-| Auralynx  | 44    | 142,590 → 144,722 | 90 → 96           |
-| Lumoth    | 48    | 144,851 → 144,644 | 89 → 91           |
-| Mystowl   | 47    | 109,441 → 105,996 | 110 → 59          |
-| Duskveil  | 45    | 107,513 → 115,176 | 72 → 49           |
-| Glacelle  | 42    | 106,796 → 125,658 | 128 → 60          |
-| Halcyra   | 35    | 93,908 → 108,209  | 85 → 52           |
-| Wombolder | 40    | 103,954 → 110,398 | 89 → 80           |
-| Shadopus  | 45    | 91,515 → 102,923  | 83 → 119          |
-| Pangrove  | 43    | 105,650 → 117,564 | 108 → 124         |
-| Mossloth  | 41    | 92,470 → 97,638   | 101 → 72          |
+| Pyranda   | 47    | 111,321 → 115,792 | 80 → 66           |
+| Coilemur  | 47    | 118,612 → 119,704 | 83 → 82           |
+| Voltkit   | 47    | 126,082 → 133,133 | 83 → 86           |
+| Cindrake  | 45    | 131,845 → 140,702 | 85 → 89           |
+| Tidefin   | 48    | 132,794 → 137,360 | 82 → 87           |
+| Terradon  | 35    | 93,755 → 103,426  | 89 → 71           |
+| Astrabun  | 41    | 104,071 → 98,950  | 86 → 61           |
+| Auralynx  | 44    | 142,590 → 137,351 | 90 → 96           |
+| Lumoth    | 48    | 144,851 → 142,862 | 89 → 91           |
+| Mystowl   | 47    | 109,441 → 97,582  | 110 → 59          |
+| Duskveil  | 45    | 107,513 → 112,364 | 72 → 49           |
+| Glacelle  | 42    | 106,796 → 113,079 | 128 → 60          |
+| Halcyra   | 35    | 93,908 → 101,480  | 85 → 52           |
+| Wombolder | 40    | 103,954 → 105,252 | 89 → 80           |
+| Shadopus  | 45    | 91,515 → 101,269  | 83 → 119          |
+| Pangrove  | 43    | 105,650 → 113,574 | 108 → 124         |
+| Mossloth  | 41    | 92,470 → 96,987   | 101 → 72          |
 
-Sunbara keeps its sketch (41 wide, area 126,751).
+Sunbara keeps its sketch (41 wide, area 126,075).
 
 - Halcyra's beak keeps its gradient in its own layer: skins recolor it there by name
   (`skins/halcyra-beaks.ts`). Wombolder's stone is a fixed gray that a skin only tints.
@@ -113,20 +114,32 @@ The same four with everyone in Goldmend at Stage III, the skin that draws the mo
 
 Level with today: one cast's own rounds differ by 2 to 34%.
 
+**The light at a caster's hand is three pictures** (`animation/cast-light-images.ts`;
+`cast-light.ts` says how they look), painted with the rig. It was laid down in up to 90
+circles each frame, and an ultimate's covers more than the champion does. Six bodies
+casting one move after another, alone on an empty stage (medians of five rounds, ms a
+frame, on the CPU):
+
+| Six bodies                                    | Version 1 | 2.0, circles | 2.0, pictures |
+| --------------------------------------------- | --------- | ------------ | ------------- |
+| Mossloth, Terradon, Pangrove, Lumoth: script  | 0.26      | 0.53         | 0.32          |
+| Mossloth, Terradon, Pangrove, Lumoth: picture | 3.5       | 6.1          | 3.6           |
+| Six others: script                            | 0.29      | 0.59         | 0.38          |
+| Six others: picture                           | 3.6       | 6.2          | 3.9           |
+
 ### Skins on the new bodies: what is shared
 
 - A champion that draws eyes of its own (Duskveil, Shadopus) adds the fighting brow itself,
   `ctx.brow` in the mood "focus"; `ctx.eye` has it already
   (`tests/unit/redesign-moods.test.ts`).
 - A hat's place follows the new skull: `head-shape.ts` (measured,
-  `measure-heads.ts --redesign`) and `headSeat` (`skins/head-seat.ts`).
+  `measure-heads.ts`) and `headSeat` (`skins/head-seat.ts`).
 - The mallet's emblem follows `propHead`.
 - Raised arms go with every skin. What a skin puts in a paw or round a wrist sits where the
   new body has them, and goes up with the arm: `Redesign.armSeat`, `skins/arm-seat.ts`
   (`putInPaw` for the thing that replaces Pyranda's chestnut).
 - Tools: `all-skins.ts` (name skins to see them large), `skin-moves.ts` (in motion),
-  `check-svg.ts` (drawings the game would not show), `REDESIGN=1` with
-  `scripts/skins/headwear-audit.ts` (scalp above a hat's brim: 111 of 2,016 views are
+  `check-svg.ts` (drawings the game would not show), `scripts/skins/headwear-audit.ts` (scalp above a hat's brim: 111 of 2,016 views are
   worse than today, most of them the Abyssal helmet).
 
 ### Where a costume's pieces go in each view
@@ -153,7 +166,7 @@ Level with today: one cast's own rounds differ by 2 to 34%.
 - **A body's own one-sided parts too.** Duskveil's hood tip, the sprouts, Glacelle's snow,
   Sunbara's leaf, Wombolder's pebble and Shadopus's knot change sides from behind (`onItsSide`,
   `champion-redesign/kit.ts`), and what a costume pins on them follows. After changing a head's
-  outline, run `npx tsx scripts/skins/measure-heads.ts --redesign`.
+  outline, run `npx tsx scripts/skins/measure-heads.ts`.
 - **White cloth has a light shade.** An Epic's back panel in white or near-white takes
   `PALE_SHADE` (`skins/modern-designs.ts`); the full shade read as dirt.
 - **What is worn stays put in motion.** A layer that carries a costume's piece (`wornLayers`,
@@ -267,7 +280,7 @@ None reads as a copy. The nearest, all from what the champion already is today:
 - A Mythic's rune print has no plate seams on a redesigned body: one line right across chest,
   arms and tail read as a cut.
 - Each design sets its own `groundDrop`, so its soles stand on the middle of its shadow
-  (`VISUAL_CAST=polished`, `tests/visual/feet-on-shadow.spec.ts` prints the offsets).
+  (`tests/visual/feet-on-shadow.spec.ts` prints the offsets).
 - Look at the moving poses (`comic-poses.ts`) before calling a drawing done: Halcyra's
   legs came off its body there, never in the three still views.
 

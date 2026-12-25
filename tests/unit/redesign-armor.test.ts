@@ -9,6 +9,10 @@ import {
   type CreaturePart,
 } from "../../apps/client/src/creature-design";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
+import { drawClassic } from "./classic-cast";
+
+// The game draws the 2.0 champions; these tests put them beside version 1's.
+drawClassic();
 
 /** The Mythic armor and the Nova Vanguard pads on a redesigned body. */
 const drawn: CharacterId[] = [];

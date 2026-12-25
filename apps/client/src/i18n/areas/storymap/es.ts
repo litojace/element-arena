@@ -36,12 +36,19 @@ const lines: Lines<typeof storymap> = {
   "storymap.done": "Capítulo superado. Ve por las estrellas que te faltan.",
   "storymap.locked.after": "Supera el capítulo {n} para abrirlo",
   "storymap.locked.soon": "Muy pronto",
+  // A comic's last page: the chapter that comes next.
+  "storymap.nextChapter": "Sigue: Capítulo {n} · {title}",
+  "storymap.nextChapter.soon": "Capítulo {n} · {title} · Muy pronto",
+  "storymap.nextFinale": "Sigue: el final · La octava nota",
+  "storymap.nextFinale.soon": "Final · La octava nota · Muy pronto",
   "storymap.locked.date": "Llega el {date}",
   "storymap.locked.update": "Este capítulo necesita la nueva versión",
-  "storymap.offline": "No cargaron tus estrellas. Te mostramos un mapa nuevo.",
+  "storymap.offline":
+    "No se cargaron tus estrellas. Por ahora el mapa sale sin ellas.",
 
   "storymap.comic": "Cómic",
-  "storymap.comic.line": "Así empieza todo. Trae botana.",
+  "storymap.comic.line": "Así empieza todo. Trae palomitas.",
+  "storymap.comic.next": "Lo que pasó después. Sin peleas, solo leer.",
   "storymap.comic.read": "Leer",
   "storymap.kind.duel": "Duelo",
   "storymap.kind.teams": "En equipo",
@@ -52,12 +59,22 @@ const lines: Lines<typeof storymap> = {
   "storymap.play": "Jugar",
   "storymap.locked.stage": "Supera antes la etapa anterior",
   "storymap.goals": "Tres estrellas",
+  "storymap.encore": "Encore",
+  "storymap.encore.play": "Encore",
+  "storymap.encore.opens": "Encore con 3 estrellas",
+  "storymap.encore.won": "Encore · superado",
+  "storymap.encore.line":
+    "La misma etapa, mucho más difícil. Sin monedas, pura gloria.",
   "storymap.reward": "Primera vez",
   "storymap.reward.paid": "Primera vez · cobrado",
 
+  "storymap.book.sofar": "Hasta ahora",
   "storymap.book.stamp": "Sello del capítulo",
   "storymap.book.stamp.got": "Tuyo. Brillante.",
   "storymap.book.stamp.todo": "Vence al Guardián para sellar esta página",
+  "storymap.stamp.list": "Sellos de la historia",
+  "storymap.stamp.earned": "{region}: Guardián vencido",
+  "storymap.stamp.gold": "{region}: todas las estrellas",
   "storymap.book.chests": "Cofres de estrellas",
   "storymap.book.chest": "{n} estrellas",
   "storymap.book.chest.got": "Abierto",
@@ -81,7 +98,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.prize.notYet": "Todavía no es tuyo",
   "storymap.prize.only": "¿Dónde más?",
   "storymap.prize.onlyLine":
-    "En ningún sitio. Solo en el modo Historia, así que presume a tope.",
+    "En ningún otro lado. Solo en el modo Historia, así que presúmelo.",
   "storymap.prize.what": "Qué es",
 };
 export default lines;

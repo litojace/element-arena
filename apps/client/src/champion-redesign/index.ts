@@ -19,7 +19,7 @@ import { terradonRedesign } from "./terradon";
 import { voltkitRedesign } from "./voltkit";
 import { wombolderRedesign } from "./wombolder";
 
-/** The redesigns drawn so far, off until `useRedesign` is given one. */
+/** The first sketches, for the review scripts only: the game draws in-use.ts. */
 export const REDESIGNS: Partial<Record<CharacterId, Redesign>> = {
   voltkit: voltkitRedesign,
   cindrake: cindrakeRedesign,

@@ -30,6 +30,7 @@ export const BUILD: PrismellBuild = {
     };
   }),
   headR: 39,
+  headHidden: (view) => view === 4,
   feeler: FEELER.long,
   eyes: FACES.map(eyesAt),
   mouth: FACES.map((view) => {
@@ -41,6 +42,7 @@ export const BUILD: PrismellBuild = {
   ground: (view) => `ground_${view}`,
   ownGold: true,
   heartShielded: true,
+  ringBehindHead: true,
   ownShine: true,
   headDim: (view) => `headD_${view}`,
   onShell(view, P, phase) {

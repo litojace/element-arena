@@ -1,47 +1,48 @@
-// DEMO ONLY: a visual run on another cast (cast.ts) must not draw today's
-// champions unnoticed. The harness's server swaps the registry's lookup for one
-// that throws. Loaded by vite.config.ts, so nothing here may import the client.
+// A visual run on another cast (cast.ts) must not draw the game's own champions
+// or bosses unnoticed. The harness's server swaps each registry's fallback for
+// one that throws. Loaded by vite.config.ts, so nothing here may import the client.
 import type { Plugin } from "vite";
 
-/** The cast this run asks for ("": today's champions). */
-export const VISUAL_CAST = process.env.VISUAL_CAST ?? "";
+const named = process.env.VISUAL_CAST ?? "";
+/**
+ * The cast this run asks for instead of the game's own ("": the game's, which
+ * "polished" named while it was a demo).
+ */
+export const VISUAL_CAST = named === "polished" ? "" : named;
 
-const LOOKUP = `export const redesignOf = (id: CharacterId): Redesign | undefined =>
-  (active.has(id) ? active.get(id) : adoptedCast()[id]) ?? undefined;`;
-/** The registry, throwing where a run on `cast` would draw today's champion. */
-export function guardedRegistry(source: string, cast: string) {
-  if (!source.includes(LOOKUP))
-    throw new Error(`cast-guard.ts: registry.ts no longer has "${LOOKUP}"`);
+/** Where a registry falls back on the game's own drawing, and who it draws. */
+const REGISTRIES = {
+  "champion-redesign/registry.ts": ": designInUse(id)",
+  "boss-redesign/registry.ts": "? bossDesignInUse(id)",
+};
+export type GuardedRegistry = keyof typeof REGISTRIES;
+
+/** A registry, throwing where a run on `cast` would draw the game's own. */
+export function guardedRegistry(
+  file: GuardedRegistry,
+  source: string,
+  cast: string,
+) {
+  const fallback = REGISTRIES[file];
+  if (!source.includes(fallback))
+    throw new Error(`cast-guard.ts: ${file} no longer has "${fallback}"`);
   return source.replace(
-    LOOKUP,
-    `export const redesignOf = (id: CharacterId) => {
-  const design = active.get(id) ?? undefined;
-  if (!design && (globalThis as any).__redesign !== "today")
-    throw new Error(\`VISUAL_CAST=${cast}, but this page draws today's \${id}: call showAskedCast(page) (tests/visual/cast.ts)\`);
-  return design;
-};`,
+    fallback,
+    `${fallback[0]} (() => {
+    throw new Error(\`VISUAL_CAST=${cast}, but this page draws the game's \${id}: call showAskedCast(page) (tests/visual/cast.ts)\`);
+  })()`,
   );
-}
-/** That cast's measured crops and frames (scripts/rig-bounds) for the game's. */
-export function castBounds(cast: string): Plugin {
-  return {
-    name: "visual-cast-bounds",
-    enforce: "pre",
-    resolveId(source, importer) {
-      return source === "./rig-bounds.data" && importer
-        ? this.resolve(`./rig-bounds.${cast}.data`, importer)
-        : undefined;
-    },
-  };
 }
 /** Vite's half of the guard. */
 export function castGuard(cast: string): Plugin {
   return {
     name: "visual-cast-guard",
     enforce: "pre",
-    transform: (code, id) =>
-      /champion-redesign\/registry\.ts(\?|$)/.test(id)
-        ? guardedRegistry(code, cast)
-        : undefined,
+    transform(code, id) {
+      const path = id.split("?")[0];
+      for (const file of Object.keys(REGISTRIES) as GuardedRegistry[])
+        if (path.endsWith(`/${file}`)) return guardedRegistry(file, code, cast);
+      return undefined;
+    },
   };
 }

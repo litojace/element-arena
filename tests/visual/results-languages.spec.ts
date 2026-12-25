@@ -372,6 +372,28 @@ for (const lang of LANGS)
               at,
             )
             .toEqual([]);
+          // A heading fits inside its column's padding: at 67.4 px in a 66 px
+          // column RECIBIDO passed or failed by how the browser rounded.
+          expect
+            .soft(
+              await page.locator(".recap thead th").evaluateAll((heads) =>
+                heads.flatMap((th) => {
+                  const words = document.createRange();
+                  words.selectNodeContents(th);
+                  const css = getComputedStyle(th);
+                  const room =
+                    th.getBoundingClientRect().width -
+                    parseFloat(css.paddingLeft) -
+                    parseFloat(css.paddingRight);
+                  const width = words.getBoundingClientRect().width;
+                  return width <= room
+                    ? []
+                    : [`${th.textContent}: ${width} px in ${room} px`];
+                }),
+              ),
+              `${at}: headings inside their columns`,
+            )
+            .toEqual([]);
           expect.soft(await layout(page, size), at).toEqual([]);
           await expectMarksWhole(page, `results-${lang}-sheet-${at}`);
           await snap(page, info, `results-${lang}-sheet-${at}`);

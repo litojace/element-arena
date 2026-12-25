@@ -27,10 +27,15 @@ const CASTS = [
 ] as const;
 
 describe("The soft shade under a redesigned boss", () => {
-  afterEach(() => CASTS.forEach(({ id }) => useBossRedesign(id, null)));
+  afterEach(() =>
+    CASTS.forEach(({ id, design }) => useBossRedesign(id, design as never)),
+  );
 
-  it("leaves today's oval to today's drawing", () => {
-    for (const { id, casts } of CASTS) expect(casts(), id).toBe(false);
+  it("leaves the oval to a boss brought back to its classic drawing", () => {
+    for (const { id, casts } of CASTS) {
+      useBossRedesign(id, null);
+      expect(casts(), id).toBe(false);
+    }
   });
 
   it("takes the oval's place where the design's page has one", () => {

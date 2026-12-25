@@ -2,10 +2,8 @@
 // scripts/skins/measure-heads.ts to write apps/client/src/skins/head-shape.ts,
 // and by tests/visual/costume-fit.spec.ts to check that table against the art.
 import type { CharacterId } from "@arena/shared";
-import {
-  creatureSvgRenderer,
-  HEAD_MARK,
-} from "../../apps/client/src/creature-design";
+import { HEAD_MARK } from "../../apps/client/src/art/head-mark";
+import { creatureSvgRenderer } from "../../apps/client/src/creature-design";
 
 export const HEAD_ROWS = { step: 2, count: 44 };
 const VIEWS = ["down", "left", "right", "up"] as const;

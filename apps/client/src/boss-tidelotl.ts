@@ -295,6 +295,8 @@ export interface LotlCue {
   rise: number;
   /** 0–1 under the water while diving (before only its shadow shows). */
   dive?: number;
+  /** A redesign's with Reduce motion: it stays still and fades (0–1) as it dives and comes up. */
+  seen?: number;
   /** 0–1 sunk after dying. */
   deathSink: number;
   /** Seconds since a new phase began, large when long past. */
@@ -325,6 +327,8 @@ export interface LotlPose {
   exposed: number;
   stars: number;
   alpha: number;
+  /** A redesign's, going under or coming up (0–1): what is under fades with its depth. */
+  sunk?: number;
   /** Seconds, for the gills' wave and the bob. */
   clock: number;
   /** A redesign's anger: how far in its chapter's look is, and whether it stirs (0–1). */
@@ -718,6 +722,8 @@ export interface LotlPlacement {
    * water over its part (head, body or tail) turns opaque. Unset: not cut.
    */
   cut?: number;
+  /** Going under: from `cut` it fades out into the water over this far, not cut off. */
+  fade?: number;
   /** Seen through this color besides the rig's own: a far piece in shade. */
   shade?: number;
 }
@@ -751,10 +757,17 @@ const place = (
     sy = (m[0] * m[3] - m[1] * m[2]) / (sx || 1);
   return { key, piece, x: m[4], y: m[5], rot, sx, sy, alpha, cut };
 };
+/** `m` as an image of it is drawn: turned and stretched, but never slanted. */
+const asDrawn = (m: M): M => {
+  const { x, y, rot, sx, sy } = place("", "", m, 1);
+  return mul(T(x, y), mul(R(rot), S(sx, sy)));
+};
 
 // ── the waterline ──
 /** The water's surface in the rig's frame (y, just below the origin). */
 const WATER_LINE = -7;
+/** Going under, how far down it can still be made out in the water. */
+export const MURK = 44;
 /** How far below the water a gill held out over it may reach. */
 const OVER_WATER = 60;
 const RING_N = 18;
@@ -784,6 +797,8 @@ interface Section {
   bry: number;
   /** The image cut: under this the veil is opaque. */
   cut: number;
+  /** Where its near side meets the water. */
+  line: number;
 }
 /** A part's waterline; "above" the water; or, all under, the water's height at its centre. */
 type Cut = Section | "above" | number;
@@ -862,6 +877,7 @@ function section(
     brx: (x1 - x0) / 2,
     bry,
     cut: Math.max(bottom, (y0 + y1) / 2) + 0.8 * depth,
+    line: (y0 + 3 * y1) / 4,
   };
 }
 /** Is a point of the water plane inside this part (hidden in it)? */
@@ -874,8 +890,12 @@ function inside(s: Section, X: number, Z: number, k = 1) {
     w = (dx * sn + dz * c) / s.az;
   return u * u + w * w < k * k;
 }
-const cutOf = (s: Cut) =>
-  s === "above" ? undefined : typeof s === "number" ? s : s.cut;
+const cutOf = (s: Cut, sunk: number) =>
+  s === "above"
+    ? undefined
+    : typeof s === "number"
+      ? s
+      : lerp(s.cut, s.line, sunk);
 const hash = (n: number) => {
   const x = Math.sin(n * 12.9898) * 43758.5453;
   return x - Math.floor(x);
@@ -908,7 +928,8 @@ function oneBoss(
   if (F.m) root = mul(root, S(-1, 1));
   if (P.brot) root = mul(root, R(P.brot));
   const items: { z: number; f: () => void }[] = [];
-  const a0 = alpha * P.alpha;
+  const a0 = alpha * P.alpha,
+    sunk = (build.temper && P.sunk) || 0;
   const put = (
     key: string,
     piece: string,
@@ -919,6 +940,7 @@ function oneBoss(
   ) => {
     const p = place(pre + key, piece, m, a0 * seen, cut);
     if (shade !== undefined) p.shade = shade;
+    if (sunk > 0 && cut !== undefined) p.fade = MURK * sunk;
     out.push(p);
   };
   const tail = P.tail === "rest" && v >= 3 ? "restB" : P.tail;
@@ -1004,8 +1026,8 @@ function oneBoss(
       ];
     if (P.h < -60) contacts = [];
   }
-  const bodyCut = cutOf(body),
-    headCut = cutOf(head);
+  const bodyCut = cutOf(body, sunk),
+    headCut = cutOf(head, sunk);
   // A gill held out over the water shows whole until a dive takes it under.
   const overCut =
     headCut === undefined
@@ -1155,7 +1177,10 @@ function oneBoss(
   const HF = F,
     hv = HF.v;
   const hm = mul(root, mul(T(A.head.x, A.head.y + P.hdy), R(P.hrot)));
-  const puff = S(1 + P.puff * 0.075, 1 + P.puff * 0.03);
+  const puff = S(1 + P.puff * 0.075, 1 + P.puff * 0.03),
+    puffed = mul(hm, puff),
+    // What sits on a redesign's head goes with the head's image as drawn.
+    face = build.temper ? asDrawn(puffed) : puffed;
   const gill = (side: LotlSide, i: LotlGill) => {
     const g = build.gill(hv, side, i)!,
       piece = P.gilt ? `${g.piece}_gilt` : g.piece;
@@ -1182,7 +1207,7 @@ function oneBoss(
       // …and it melts away as its root goes down.
       seen =
         g.over && cut !== undefined
-          ? Math.min(1, Math.max(0, (cut - m[5]) / 24))
+          ? Math.max(sunk, Math.min(1, Math.max(0, (cut - m[5]) / 24)))
           : 1;
     if (lit < 1) put(`gill${side}${i}`, piece, m, cut, seen, g.shade);
     if (lit > 0)
@@ -1214,34 +1239,33 @@ function oneBoss(
       backFoam(head, "h");
       for (const o of order) if (!o.front) gill(o.side, o.i);
       // Ascendant: the crown's far half under the head, its near half over it
-      if (crown) put("crownB", `crownB_${hv}`, mul(hm, puff), headCut);
+      if (crown) put("crownB", `crownB_${hv}`, puffed, headCut);
       // furious, its lit head comes up through the calm one, then stands alone
       const litUp = phase > 2 && build.temper ? came : 0;
-      if (litUp < 1) put("head", `head_${hv}`, mul(hm, puff), headCut);
+      if (litUp < 1) put("head", `head_${hv}`, puffed, headCut);
       if (litUp > 0)
         put(
           litUp < 1 ? "headLit" : "head",
           build.temper!.litHead(hv),
-          mul(hm, puff),
+          puffed,
           headCut,
           litUp,
         );
       for (const { key, piece, m } of build.face(hv, P))
-        put(key, piece, mul(hm, mul(m, puff)), headCut);
-      if (crown) put("crownF", `crownF_${hv}`, mul(hm, puff), headCut);
+        put(key, piece, mul(face, m), headCut);
+      if (crown) put("crownF", `crownF_${hv}`, puffed, headCut);
       for (const o of order) if (o.front && !o.over) gill(o.side, o.i);
       veil(head, "h");
-      const at = (x: number, y: number, o: { x: number; y: number }) => {
-        o.x = hm[0] * x + hm[2] * y + hm[4];
-        o.y = hm[1] * x + hm[3] * y + hm[5];
-      };
+      const on = (m: M, p: { x: number; y: number }) => ({
+        x: m[0] * p.x + m[2] * p.y + m[4],
+        y: m[1] * p.x + m[3] * p.y + m[5],
+      });
+      const at = (x: number, y: number, o: { x: number; y: number }) =>
+        Object.assign(o, on(hm, { x, y }));
       at(0, 0, headPt);
       at(0, -HEAD.ry, top);
-      const pm = mul(hm, puff);
-      const gem = build.pearl[hv];
-      pearl.x = pm[0] * gem.x + pm[2] * gem.y + pm[4];
-      pearl.y = pm[1] * gem.x + pm[3] * gem.y + pm[5];
-      at(build.mouth[hv].x, build.mouth[hv].y, mouth);
+      Object.assign(pearl, on(face, build.pearl[hv]));
+      Object.assign(mouth, on(build.temper ? face : hm, build.mouth[hv]));
       at(build.gillTip[hv].x, build.gillTip[hv].y, gillTip);
     },
   });
@@ -1566,19 +1590,17 @@ export const LOTL_GUIDE_CROPS = {
 /** Pieces painted for the guide (tests count them: only the pose's own). */
 export const tidelotlGuideStats = { pieces: 0 };
 /**
- * Tidelotl as an image URL for the briefing diagrams (drawn once per look):
- * standing at three-quarter view, or (`exposed`) stranded belly-flat with its
- * pearl open. Empty without a canvas (outside a browser). With `paint` false
- * it only answers what is known: the briefing paints later, off its render
- * (raid-guide-sprites.ts).
+ * Draw Tidelotl standing still at three-quarter view, or (`exposed`)
+ * stranded belly-flat with its pearl open: its shadow's middle at `cx`,
+ * `cy`, `k` times its battle size, its pieces painted at `quality` pixels a
+ * unit. Returns where its pearl is. With no `ctx` it only answers that.
  */
-export function tidelotlGuideImage(exposed = false, paint = true) {
-  const width = 360,
-    height = 300,
-    k = 0.8,
-    cx = 180,
-    cy = 236;
-  const key = exposed ? "exposed" : "calm";
+export function drawTidelotlStill(
+  ctx: CanvasRenderingContext2D | null,
+  { cx, cy, k }: { cx: number; cy: number; k: number },
+  exposed = false,
+  quality = 1,
+): [number, number] {
   const P = tidelotlPose({
     clock: 0.3,
     phase: 1,
@@ -1602,10 +1624,47 @@ export function tidelotlGuideImage(exposed = false, paint = true) {
       mouth: "smirk",
     });
   const layout = tidelotlPlacements(P, 1, 1, false);
-  const core: [number, number] = [
+  const pearl: [number, number] = [
     cx + layout.pearl.x * k,
     cy + layout.pearl.y * k,
   ];
+  if (ctx) {
+    const byName = new Map(tidelotlPieces().map((p) => [p.name, p]));
+    const painted = new Map<string, Painted | null>();
+    for (const pl of layout.placements) {
+      const pc = byName.get(pl.piece);
+      if (!pc) continue;
+      if (!painted.has(pl.piece)) {
+        painted.set(pl.piece, paintPieceFull(pc, quality));
+        tidelotlGuideStats.pieces++;
+      }
+      const im = painted.get(pl.piece);
+      if (!im) continue;
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, pl.alpha);
+      ctx.translate(cx + pl.x * k, cy + pl.y * k);
+      ctx.rotate(pl.rot);
+      ctx.scale((pl.sx * k) / im.q, (pl.sy * k) / im.q);
+      ctx.drawImage(im.canvas, -im.ox, -im.oy);
+      ctx.restore();
+    }
+  }
+  return pearl;
+}
+
+/**
+ * Tidelotl as an image URL for the briefing diagrams (drawn once per look):
+ * standing at three-quarter view, or (`exposed`) stranded belly-flat with its
+ * pearl open. Empty without a canvas (outside a browser). With `paint` false
+ * it only answers what is known: the briefing paints later, off its render
+ * (raid-guide-sprites.ts).
+ */
+export function tidelotlGuideImage(exposed = false, paint = true) {
+  const width = 360,
+    height = 300,
+    place = { cx: 180, cy: 236, k: 0.8 };
+  const key = exposed ? "exposed" : "calm";
+  const core = drawTidelotlStill(null, place, exposed);
   if (
     paint &&
     !guideUrls[key] &&
@@ -1618,25 +1677,7 @@ export function tidelotlGuideImage(exposed = false, paint = true) {
       canvas.height = height;
       const ctx = canvas.getContext("2d", { willReadFrequently: true });
       if (ctx) {
-        const byName = new Map(tidelotlPieces().map((p) => [p.name, p]));
-        const painted = new Map<string, Painted | null>();
-        for (const pl of layout.placements) {
-          const pc = byName.get(pl.piece);
-          if (!pc) continue;
-          if (!painted.has(pl.piece)) {
-            painted.set(pl.piece, paintPieceFull(pc, 1));
-            tidelotlGuideStats.pieces++;
-          }
-          const im = painted.get(pl.piece);
-          if (!im) continue;
-          ctx.save();
-          ctx.globalAlpha = Math.min(1, pl.alpha);
-          ctx.translate(cx + pl.x * k, cy + pl.y * k);
-          ctx.rotate(pl.rot);
-          ctx.scale((pl.sx * k) / im.q, (pl.sy * k) / im.q);
-          ctx.drawImage(im.canvas, -im.ox, -im.oy);
-          ctx.restore();
-        }
+        drawTidelotlStill(ctx, place, exposed);
         guideUrls[key] = canvas.toDataURL("image/png");
       }
     } catch {

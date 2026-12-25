@@ -19,6 +19,7 @@ import {
 } from "./boss-redesign/kit/page";
 import { withCells, type Splits } from "./boss-redesign/kit/split";
 import { bossRedesignOf } from "./boss-redesign/registry";
+import { standIn } from "./boss-redesign/stand-in/silhouette";
 import { fxFor } from "./fx-engine";
 import {
   PRISMELL_SCALE,
@@ -47,6 +48,8 @@ interface Rig {
   actor: Phaser.GameObjects.Container;
   glows: Phaser.GameObjects.Container;
   front: Phaser.GameObjects.Graphics;
+  /** The shut shell's ring, among the images: made for a design that asks. */
+  ring?: Phaser.GameObjects.Graphics & { vz: number };
   images: Map<string, Sorted>;
   frame: number;
   facing?: number;
@@ -140,7 +143,6 @@ export function paintPrismell(g: Phaser.GameObjects.Graphics, o: PrismellLook) {
         ? 0xffe6b8
         : 0xffffff;
   const seen = new Set<string>();
-  let z = 0;
   const show = (
     list: typeof placed.images,
     layer: Phaser.GameObjects.Container,
@@ -157,7 +159,7 @@ export function paintPrismell(g: Phaser.GameObjects.Graphics, o: PrismellLook) {
       } else if (img.texture.key !== sheet.key || img.frame.name !== p.piece)
         img.setTexture(sheet.key, p.piece);
       seen.add(p.key);
-      img.vz = z++;
+      img.vz = p.z;
       img
         .setVisible(true)
         .setOrigin((f.ox * f.q) / f.w, (f.oy * f.q) / f.h)
@@ -172,6 +174,8 @@ export function paintPrismell(g: Phaser.GameObjects.Graphics, o: PrismellLook) {
   show(placed.glows, rig.glows);
   for (const [key, img] of rig.images)
     if (!seen.has(key)) img.setVisible(false);
+  const ring = ringOf(rig, placed.ringZ);
+  if (ring !== rig.front) ring.clear();
   rig.actor.sort("vz");
   const heart = placed.heart;
   if (!o.dead) {
@@ -183,7 +187,7 @@ export function paintPrismell(g: Phaser.GameObjects.Graphics, o: PrismellLook) {
         .strokeCircle(heart.x, heart.y, 20);
     } else {
       // while the heart is closed, a crystal shield stands over the shell
-      rig.front
+      ring
         .lineStyle(2, 0xb4e8ff, 0.4)
         .strokeEllipse(
           placed.shell.x,
@@ -197,6 +201,14 @@ export function paintPrismell(g: Phaser.GameObjects.Graphics, o: PrismellLook) {
   const head = at(placed.head),
     core = at(heart),
     shellTop = at(placed.shellTop);
+  if (build)
+    standIn(rig.root, sheet.key, {
+      boss: "prismatail",
+      x: o.x,
+      y: o.y,
+      core: core,
+      facing: facing,
+    });
   noteBossAnchors(scene, "prismatail", {
     head,
     core,
@@ -215,6 +227,17 @@ export function paintPrismell(g: Phaser.GameObjects.Graphics, o: PrismellLook) {
     shine: P.shine,
     headR: placed.headR,
   };
+}
+
+/** The layer the shut shell's ring is drawn in: at `z` among the images, or in front of them all. */
+function ringOf(rig: Rig, z?: number): Phaser.GameObjects.Graphics {
+  if (z === undefined) return rig.front;
+  if (!rig.ring) {
+    const ring = rig.root.scene.add.graphics().setName("prismell-ring");
+    rig.actor.add(ring);
+    rig.ring = Object.assign(ring, { vz: z });
+  }
+  return rig.ring;
 }
 
 function createRig(g: Phaser.GameObjects.Graphics): Rig {
