@@ -191,7 +191,7 @@ cảnh nhanh quá"): hold each shot long enough to follow, about 4–6 seconds
 a skill (its name on screen first, then the cast and what it does to the
 target), no flash cuts. Look at the Reel at full speed before sending it.
 
-**Reel 29, Goldmend** (Mon 28 Dec 5:40 PM PT, approved 21 Dec): `REEL=goldmend`
+**Reel 29, Goldmend** (held 25 Dec, off the plan until it is refilmed on the skins' new Lobby scenes and approved again; first approved 21 Dec for Mon 28 Dec 5:40 PM PT): `REEL=goldmend`
 (make-reel.py) over `REEL_SKINS=pyranda-goldmend:pyranda,glacelle-goldmend:glacelle,halcyra-goldmend:halcyra`
 (skins.spec.ts) and `MUSIC_SECONDS=38` (music.spec.ts, as long as the Reel or
 ffmpeg's `-shortest` cuts it): each play held its full recorded length, 35 s.
