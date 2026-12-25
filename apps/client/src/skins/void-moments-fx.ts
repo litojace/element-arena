@@ -3,10 +3,8 @@ import { smoothstep } from "../animation/fade-curves";
 import { fxGroundY as groundY, groundFlat, groundRing } from "./fx-ground";
 import type { SkinArt } from "./skin-art";
 import type { FxContext } from "./skin-fx";
-import { voidTone } from "./mythic-moments";
+import { voidScene, voidTone } from "./mythic-moments";
 import { playScene } from "./mythic-moments/scene";
-import { VOID_GATE } from "./mythic-moments/void-gate";
-import { VOID_SWORD } from "./mythic-moments/void-sword";
 import { wearerKey } from "./fx-wearer";
 
 /**
@@ -27,9 +25,7 @@ const VOID_MOMENTS = new WeakMap<
   object,
   { gate?: number; win?: number; ult?: number }
 >();
-const GATE_MS = VOID_GATE.length * 1000,
-  WIN_MS = VOID_SWORD.length * 1000,
-  ULT_MS = 750;
+const ULT_MS = 750;
 
 /** A rune sword, tip down at (x, tipY). */
 function runeSword(
@@ -126,16 +122,18 @@ export function voidMoments(ctx: FxContext, art: SkinArt, stage: number) {
 
   // Entrance: the gate.
   if (m.gate !== undefined) {
-    const k = (now - m.gate) / GATE_MS;
+    const gate = voidScene("entrance"),
+      k = (now - m.gate) / (gate.length * 1000);
     if (k < 0 || k > 1) m.gate = undefined;
-    else playScene(ctx, VOID_GATE, k, tone);
+    else playScene(ctx, gate, k, tone);
   }
 
   // Victory: the greatsword.
   if (m.win !== undefined) {
-    const k = (now - m.win) / WIN_MS;
+    const greatsword = voidScene("victory"),
+      k = (now - m.win) / (greatsword.length * 1000);
     if (k < 0 || k > 1) m.win = undefined;
-    else playScene(ctx, VOID_SWORD, k, tone);
+    else playScene(ctx, greatsword, k, tone);
   }
 
   // Ultimate (stage III): the rune circle and the knight's own strike.

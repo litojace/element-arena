@@ -21,6 +21,9 @@ export interface MythicScene<Tone> {
   /** How much of the champion shows at `t`, for a scene that closes round it.
    *  Unset, it always shows. */
   seen?: (t: number) => number;
+  /** How much of the wearer's own name and bar shows at `t`, for a scene that
+   *  stands past them (nobody else's ever goes). Unset, all of it. */
+  plate?: (t: number) => number;
   /** `under`: behind its fighter, with all that lies on the floor; `front`:
    *  over it. `plain`: lighter, for Low and for a crowd. */
   draw(
@@ -44,6 +47,7 @@ export function playScene<Tone>(
   tone: Tone,
 ) {
   if (scene.seen) ctx.showWearer?.(scene.seen(k * scene.length));
+  if (scene.plate) ctx.showPlate?.(scene.plate(k * scene.length));
   scene.draw(
     ctx.scene?.behind ?? ctx.under,
     ctx.scene?.front ?? ctx.g,

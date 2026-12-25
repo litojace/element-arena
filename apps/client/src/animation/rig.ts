@@ -266,6 +266,8 @@ const UNSEEN_MS = 1000;
 export class FighterRig {
   readonly controller = new AnimationController();
   readonly root: Phaser.GameObjects.Container;
+  /** How much of its name and bar its skin's scene lets show this frame. */
+  plateSeen = 1;
   /** Keeps each wash and light right over its part. */
   private readonly twins: TwinOrder;
   private images = new Map<Part, Phaser.GameObjects.Image>();
@@ -1933,6 +1935,7 @@ export class FighterRig {
       });
     }
     // ---- Shop skin extras (trails, details, Mythical Awakening effects).
+    this.plateSeen = 1;
     if (art && !pose.noEffects) {
       const top = at("head", 100, HEAD_TOP_ART);
       const fx: FxContext = {
@@ -1972,6 +1975,7 @@ export class FighterRig {
         noGround: pose.skinGround === false,
         scene: this.worn,
         showWearer: (seen) => this.root.setAlpha(this.root.alpha * seen),
+        showPlate: (seen) => (this.plateSeen = seen),
       };
       if (held) {
         this.heldFace = faceOf(fx);

@@ -91,9 +91,7 @@ export function theVoid(
       limb(
         line,
         (k) =>
-          (i % 2 ? 2 : 3.4) *
-          Math.sin(Math.PI * Math.min(1, k + 0.08)) *
-          s.u,
+          (i % 2 ? 2 : 3.4) * Math.sin(Math.PI * Math.min(1, k + 0.08)) * s.u,
         9,
       ),
       true,
@@ -299,7 +297,13 @@ export function chunk(
 export function heaved(
   g: G,
   s: Stage,
-  { x, y, w, h, way }: { x: number; y: number; w: number; h: number; way: number },
+  {
+    x,
+    y,
+    w,
+    h,
+    way,
+  }: { x: number; y: number; w: number; h: number; way: number },
   k: number,
   on: number,
   tone: VoidTone,

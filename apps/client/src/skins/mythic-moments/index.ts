@@ -10,23 +10,32 @@ import { MENDED_PLATE } from "./mended-plate";
 import { MOON_JAR } from "./moon-jar";
 import type { GoldTone } from "./porcelain";
 import type { MythicScene } from "./scene";
+import { sketched } from "./sketches/picked";
 import { VOID_GATE } from "./void-gate";
 import { VOID_SWORD } from "./void-sword";
 import type { VoidTone } from "./void-tone";
 
+type Slot = "entrance" | "victory";
+/** A Void Knight's scene as it arrives and as it wins. */
+export const voidScene = (slot: Slot): MythicScene<VoidTone> =>
+  slot === "entrance"
+    ? (sketched("gate") ?? VOID_GATE)
+    : (sketched("sword") ?? VOID_SWORD);
+/** A Goldmend's. */
+export const goldScene = (slot: Slot): MythicScene<GoldTone> =>
+  slot === "entrance"
+    ? (sketched("jar") ?? MOON_JAR)
+    : (sketched("plate") ?? MENDED_PLATE);
+
 /** What a Mythical plays as it arrives and as it wins. */
 export function mythicScene(
-  slot: "entrance" | "victory",
+  slot: Slot,
   art: SkinArt | undefined,
 ): PlayedScene | undefined {
   const rune = art && voidTone(art),
     look = art?.goldmend && GOLDMEND_LOOK[art.goldmend];
-  if (rune) return played(slot === "entrance" ? VOID_GATE : VOID_SWORD, rune);
-  if (look)
-    return played(
-      slot === "entrance" ? MOON_JAR : MENDED_PLATE,
-      goldTone(look),
-    );
+  if (rune) return played(voidScene(slot), rune);
+  if (look) return played(goldScene(slot), goldTone(look));
   return undefined;
 }
 /** A scene in its champion's own colours. */

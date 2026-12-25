@@ -53,20 +53,36 @@ function steps(g: G, s: Stage, up: number, on: number, tone: VoidTone) {
     const at = standing(s, { x: 0, y: y + (1 - up) * 26 });
     solidShape(
       pen,
-      placed(at, both([[w, 0], [w - 1, h]])),
+      placed(
+        at,
+        both([
+          [w, 0],
+          [w - 1, h],
+        ]),
+      ),
       STONE.base,
       STONE.ink,
       1.5 * s.u,
     );
-    pen
-      .fillStyle(STONE.lit)
-      .fillPoints(placed(at, both([[w - 1.4, h - 0.4], [w - 1.6, h - 2]])), true);
+    pen.fillStyle(STONE.lit).fillPoints(
+      placed(
+        at,
+        both([
+          [w - 1.4, h - 0.4],
+          [w - 1.6, h - 2],
+        ]),
+      ),
+      true,
+    );
     if (on > 0)
       for (const way of [-1, 1]) {
         const reach = mix(8, w - 5, on);
-        pen
-          .lineStyle(1.7 * s.u, tone.rune, 0.95 * on)
-          .strokePoints(placed(at, [[way * 6, 2], [way * reach, 2]]));
+        pen.lineStyle(1.7 * s.u, tone.rune, 0.95 * on).strokePoints(
+          placed(at, [
+            [way * 6, 2],
+            [way * reach, 2],
+          ]),
+        );
       }
   }
 }
@@ -84,9 +100,10 @@ const OUT: Uv[] = [
 ];
 const WAY = { w: 64, h: 74 };
 const inner = (n = 12): Uv[] =>
-  arc({ x: 0, y: 30 }, WAY.w, WAY.h - 30, 0, Math.PI, n).map(
-    (p): Uv => [p.x, p.y],
-  );
+  arc({ x: 0, y: 30 }, WAY.w, WAY.h - 30, 0, Math.PI, n).map((p): Uv => [
+    p.x,
+    p.y,
+  ]);
 
 function arch(
   g: G,
@@ -100,45 +117,105 @@ function arch(
   const at = standing(s, { x: 0, y: FLOOR + (1 - up) * 104 }),
     line = 1.8 * s.u;
   for (const way of [-1, 1]) {
-    const m = (l: Uv[]) => placed(at, l.map(([u, v]): Uv => [way * u, v])),
+    const m = (l: Uv[]) =>
+        placed(
+          at,
+          l.map(([u, v]): Uv => [way * u, v]),
+        ),
       // From the foot out, over to the middle, and back down the inside.
       half: Uv[] = [
         [64, 0],
         ...OUT,
         [0, 95],
         [0, WAY.h],
-        ...inner(12)
-          .slice(0, 7)
-          .reverse()
-          .slice(1),
+        ...inner(12).slice(0, 7).reverse().slice(1),
       ];
     solidShape(g, m(half), STONE.base, STONE.ink, line);
     // The light comes from the upper left.
     g.fillStyle(STONE.lit).fillPoints(
       m(
         way < 0
-          ? [[85, 1], [83, 44], [87, 60], [79, 78], [90, 91], [72, 84], [74, 60], [75, 44], [76, 1]]
-          : [[70, 1], [70, 30], [66, 48], [62, 47], [64, 30], [64.6, 1]],
+          ? [
+              [85, 1],
+              [83, 44],
+              [87, 60],
+              [79, 78],
+              [90, 91],
+              [72, 84],
+              [74, 60],
+              [75, 44],
+              [76, 1],
+            ]
+          : [
+              [70, 1],
+              [70, 30],
+              [66, 48],
+              [62, 47],
+              [64, 30],
+              [64.6, 1],
+            ],
       ),
       true,
     );
     g.fillStyle(STONE.shade).fillPoints(
       m(
         way < 0
-          ? [[65, 1], [65, 30], [58, 53], [62, 54], [70, 30], [70, 1]]
-          : [[85, 1], [83, 44], [87, 60], [79, 78], [90, 91], [70, 80], [74, 60], [73, 44], [74, 1]],
+          ? [
+              [65, 1],
+              [65, 30],
+              [58, 53],
+              [62, 54],
+              [70, 30],
+              [70, 1],
+            ]
+          : [
+              [85, 1],
+              [83, 44],
+              [87, 60],
+              [79, 78],
+              [90, 91],
+              [70, 80],
+              [74, 60],
+              [73, 44],
+              [74, 1],
+            ],
       ),
       true,
     );
     g.fillStyle(STONE.lit).fillPoints(
-      m([[0, 94], [22, 91], [44, 89], [66, 83], [64, 80], [43, 86], [22, 88], [0, 91]]),
+      m([
+        [0, 94],
+        [22, 91],
+        [44, 89],
+        [66, 83],
+        [64, 80],
+        [43, 86],
+        [22, 88],
+        [0, 91],
+      ]),
       true,
     );
     // Its foot.
-    solidShape(g, m([[60, 0], [61, 9], [89, 9], [91, 0]]), STONE.base, STONE.ink, line);
+    solidShape(
+      g,
+      m([
+        [60, 0],
+        [61, 9],
+        [89, 9],
+        [91, 0],
+      ]),
+      STONE.base,
+      STONE.ink,
+      line,
+    );
     if (!plain)
       for (const v of [25, 42])
-        g.lineStyle(1.1 * s.u, STONE.ink, 0.8).strokePoints(m([[65, v], [84, v]]));
+        g.lineStyle(1.1 * s.u, STONE.ink, 0.8).strokePoints(
+          m([
+            [65, v],
+            [84, v],
+          ]),
+        );
     runes(
       g,
       s,
@@ -161,8 +238,26 @@ function arch(
   );
   // The keystone.
   const at2 = (l: Uv[]) => placed(at, l);
-  solidShape(g, at2([[-10, 83], [0, 96], [10, 83], [0, 70]]), tone.rune, STONE.ink, line);
-  g.fillStyle(tone.hot).fillPoints(at2([[-7, 83], [0, 92], [0, 83]]), true);
+  solidShape(
+    g,
+    at2([
+      [-10, 83],
+      [0, 96],
+      [10, 83],
+      [0, 70],
+    ]),
+    tone.rune,
+    STONE.ink,
+    line,
+  );
+  g.fillStyle(tone.hot).fillPoints(
+    at2([
+      [-7, 83],
+      [0, 92],
+      [0, 83],
+    ]),
+    true,
+  );
 }
 
 export const GATE_A: MythicScene<VoidTone> = {
@@ -233,6 +328,13 @@ export const GATE_A: MythicScene<VoidTone> = {
       }
     const wink = Math.sin(Math.PI * span(t, 0.62, 1.05)),
       c = s.at({ x: 0, y: FLOOR - 83 });
-    cutStar(g, c.x, c.y, 17 * wink * s.u, { ink: tone.rune, lit: 0xffffff, shade: tone.hot }, wink);
+    cutStar(
+      g,
+      c.x,
+      c.y,
+      17 * wink * s.u,
+      { ink: tone.rune, lit: 0xffffff, shade: tone.hot },
+      wink,
+    );
   },
 };

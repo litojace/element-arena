@@ -192,6 +192,9 @@ export interface FxContext {
    * bar are not part of it. Not called: the wearer shows whole.
    */
   showWearer?: (seen: number) => void;
+  /** How much of its own name and bar shows this frame, 0 to 1, for a scene
+   *  that stands past them. Not called: they show whole. */
+  showPlate?: (seen: number) => void;
   /** One moment is held (still-skin.ts): what sweeps past the face rests off
    *  it. */
   held?: boolean;

@@ -3580,7 +3580,12 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       setHudStyle(
         label,
         "opacity",
-        plateOpacity(p.hp > 0, behindCallout(calloutBox(), plate)),
+        plateOpacity(
+          p.hp > 0,
+          behindCallout(calloutBox(), plate),
+          // Never while they fight, however late a greeting began.
+          state.phase === "playing" ? 1 : this.rigs.get(p.id)?.plateSeen,
+        ),
       );
     }
     // The raiders' signals over the plates just placed.
