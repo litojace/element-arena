@@ -146,6 +146,37 @@ function tassel(
   );
   g.lineStyle(2 * s.u, YELLOW.base).strokePoints([q(-4.4, 5), q(4.4, 5)]);
 }
+/** The heart of the knot, where every cord goes over and under the next: a
+ *  square on its point, three strands each way, drawn tight as they are
+ *  pulled. */
+function heart(g: G, s: Stage, k: number) {
+  if (k <= 0) return;
+  const p = turned(s.at(MID), Math.PI / 4, s.u * (1.5 - 0.5 * k)),
+    fill = faded(g, Math.min(1, k * 2)),
+    CELL = 7.4;
+  for (let i = -1; i <= 1; i++)
+    for (let j = -1; j <= 1; j++) {
+      const at = (x: number, y: number) => p(i * CELL + x, j * CELL + y),
+        // Over one way, then the other, like a basket.
+        over = (i + j) % 2 === 0,
+        a = over ? CELL / 2 + 0.6 : CELL / 2 - 0.4,
+        b = over ? CELL / 2 - 0.4 : CELL / 2 + 0.6;
+      solidShape(
+        fill,
+        [at(-a, -b), at(a, -b), at(a, b), at(-a, b)],
+        over ? RED.base : YELLOW.base,
+        over ? RED.ink : YELLOW.ink,
+        1.2 * s.u,
+      );
+      fill
+        .lineStyle(1.3 * s.u, over ? RED.lit : YELLOW.lit, 0.9)
+        .strokePoints(
+          over
+            ? [at(-a + 1.4, -1), at(a - 1.4, -1)]
+            : [at(-1, -b + 1.4), at(-1, b - 1.4)],
+        );
+    }
+}
 export const MAEDEUP: DrawnVictory = {
   length: LENGTH,
   still: 1.4,
@@ -192,6 +223,7 @@ export const MAEDEUP: DrawnVictory = {
         }));
       cord(g, s, path, 6.4, silk, plain);
     }
+    heart(g, s, tight);
     for (const hung of TASSELS) tassel(g, s, hung, t);
   },
 };
