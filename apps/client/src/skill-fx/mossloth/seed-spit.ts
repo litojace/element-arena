@@ -23,6 +23,15 @@ const LASTS = 480;
 const FALLS = 100;
 const ROLLS = 260;
 
+/** Its outline, 1 across: round, with a little point opposite the cap. */
+const SHELL = Array.from({ length: 16 }, (_, i) => {
+  const a = (i * TAU) / 16;
+  return {
+    u: Math.cos(a) * (1 + 0.26 * Math.max(0, -Math.cos(a)) ** 6),
+    v: Math.sin(a) * 0.94,
+  };
+});
+
 /** The nut, its cap turned to `turn`. */
 function nut(
   g: G,
@@ -35,15 +44,11 @@ function nut(
 ) {
   const c = Math.cos(turn),
     s = Math.sin(turn),
-    /** Its outline: round, with a little point opposite the cap. */
     shell = (size: number) =>
-      Array.from({ length: 16 }, (_, i) => {
-        const a = (i * TAU) / 16,
-          long = r * size * (1 + 0.26 * Math.max(0, -Math.cos(a)) ** 6),
-          u = Math.cos(a) * long,
-          v = Math.sin(a) * r * size * 0.94;
-        return { x: x + c * u - s * v, y: y + s * u + c * v };
-      });
+      SHELL.map(({ u, v }) => ({
+        x: x + (c * u - s * v) * r * size,
+        y: y + (s * u + c * v) * r * size,
+      }));
   g.fillStyle(HUSK.ink, alpha).fillPoints(shell(1.16), true);
   g.fillStyle(HUSK.shade, alpha).fillPoints(shell(1), true);
   // The light stays above it as it turns under it.

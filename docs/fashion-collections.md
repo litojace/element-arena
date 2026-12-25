@@ -794,7 +794,8 @@ over it hid the arm that casts.
 **Held things**
 
 - Choose the paw the champion does not cast or draw its weapon with.
-- A lamp or a bowl on a palm stays level in every pose: `carries: "armL"`.
+- A lamp or a bowl on a palm stays level in every pose: wrap it in `heldUp`
+  (`skins/free-paw.ts`), which keeps that paw low.
 - Something large is easier on the back than in a paw: both arms stay free.
 - Draw a bolder version for a fight (`small`): the same shape and colors, less
   detail. The Lobby and the Shop keep the whole one.

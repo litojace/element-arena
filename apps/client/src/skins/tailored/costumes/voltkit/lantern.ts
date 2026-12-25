@@ -1,5 +1,7 @@
+import { carriedLayer } from "../../../../art/creature-part-order";
 import { proportioned } from "../../../../art/creature-scale";
 import { line, smooth, type Pt } from "../../../../champion-redesign/kit";
+import type { CreaturePart } from "../../../../creature-design";
 import type { RaisedArms } from "../../../../champion-redesign/rig-limbs";
 import { slungProp } from "../../../modern-designs";
 import { ribbonBow, RIBBON_RED } from "../../props/ong-dia-mask";
@@ -18,7 +20,7 @@ import {
 
 type Dir = TailorView["dir"];
 /** A point of the art of `part`, in the finished picture. */
-const pictured = (part: "body" | "armL", [x, y]: Pt): Candle => {
+const pictured = (part: CreaturePart, [x, y]: Pt): Candle => {
   const [px, py] = proportioned(part, x, y);
   return { part, x: px, y: py };
 };
@@ -29,35 +31,39 @@ const pictured = (part: "body" | "armL", [x, y]: Pt): Candle => {
  * a red ribbon from under the scarf ties the rod on, so both paws are free in
  * every pose. `tie`: the ribbon's run, its knot on the rod at the end.
  */
-const POLE: Record<Dir, { lantern: LanternPlace; foot: Pt; tie: Pt[] }> = {
-  down: {
-    lantern: { x: 16, y: 77, r: 21, lean: -10 },
-    foot: [90, 156],
-    tie: [
-      [84, 118],
-      [74, 115.4],
-      [61, 124.4],
-    ],
-  },
-  left: {
-    lantern: { x: 178, y: 52, r: 21, facing: 0.9, lean: 12 },
-    foot: [100, 150],
-    tie: [
-      [112, 119],
-      [119, 116],
-      [128, 115],
-    ],
-  },
-  up: {
-    lantern: { x: 184, y: 77, r: 21, lean: 10 },
-    foot: [100, 164],
-    tie: [
-      [115, 121],
-      [117.4, 134],
-      [115, 148.6],
-    ],
-  },
-};
+export const POLE: Record<Dir, { lantern: LanternPlace; foot: Pt; tie: Pt[] }> =
+  {
+    down: {
+      lantern: { x: 16, y: 77, r: 21, lean: -10 },
+      foot: [90, 156],
+      tie: [
+        [84, 118],
+        [74, 115.4],
+        [61, 124.4],
+      ],
+    },
+    left: {
+      lantern: { x: 178, y: 52, r: 21, facing: 0.9, lean: 12 },
+      foot: [100, 150],
+      tie: [
+        [112, 119],
+        [119, 116],
+        [128, 115],
+      ],
+    },
+    up: {
+      lantern: { x: 184, y: 77, r: 21, lean: 10 },
+      foot: [100, 164],
+      tie: [
+        [115, 121],
+        [117.4, 134],
+        [115, 148.6],
+      ],
+    },
+  };
+/** Behind the torso, and from the front behind the arms too. */
+export const slungOn = (dir: Dir): CreaturePart =>
+  dir === "down" ? carriedLayer("voltkit") : "body";
 export const slung =
   ({ dir, small }: TailorView) =>
   (k: Kit) => {
@@ -79,7 +85,7 @@ export const rodTie = (dir: Dir) => {
 };
 export const slungCandle = (dir: "down" | "left"): Candle => {
   const { x, y } = POLE[dir].lantern;
-  return pictured("body", [x, y]);
+  return pictured(slungOn(dir), [x, y]);
 };
 
 // ------------------------------------------------------ Held out in front

@@ -56,6 +56,8 @@ import {
   moodKey,
   raisedArt,
   wornLayers,
+  holdsUp,
+  earsOverHat,
   putAwayKey,
   raisedKey,
   partsFor,
@@ -94,9 +96,11 @@ import {
 import { closeLids } from "./closed-lids";
 import { headBack } from "../skins/head-seat";
 import {
-  carryLevel,
   settleTail,
   foldWings,
+  holdInHat,
+  keepLow,
+  lieOnShoulder,
   meetRestingPaw,
   reachLimbs,
   strikeOutOf,
@@ -120,7 +124,6 @@ import { drawTunnelMound } from "./tunnel-mound";
 import { StillMoment, type MomentAsked } from "./still-moment";
 import { stillPiece } from "../skins/still-piece";
 import { restOffFace, runUp, stillHold } from "../skins/still-skin";
-import { tailoredFor } from "../skins/tailored/preview";
 import { faceOf, type Box } from "../skins/face-guard";
 import { strokeGroundRing } from "../skins/fx-ground";
 import { pileHeight } from "../skins/signature/rockslide";
@@ -495,6 +498,10 @@ export class FighterRig {
       !!redesignOf(this.character) &&
       wornLayers.has(rigKey(this.character, dir, part, this.suffix))
     );
+  }
+  /** Whether this paw holds a costume's thing up, as this look wears it. */
+  private holdsUp(dir: Facing, arm: "armL" | "armR") {
+    return holdsUp.has(rigKey(this.character, dir, arm, this.suffix));
   }
   private raisedArt(dir: Facing, arm: "armL" | "armR") {
     return raisedArt.get(raisedKey(this.character, dir, arm, this.suffix));
@@ -1306,7 +1313,8 @@ export class FighterRig {
         lean: dir === "left" ? -this.root.rotation : this.root.rotation,
         fallen: state === "defeat" ? body.rotation : 0,
       });
-      if (tailoredFor(pose.skin?.skin)?.carries) carryLevel(armL);
+      if (this.holdsUp(dir, "armL")) keepLow(armL);
+      if (this.holdsUp(dir, "armR")) keepLow(armR);
       rootCrest(redesign, ears, 0.5);
       foldWings(redesign, wings, 0.5);
       const lid = moodKey(this.character, dir, "happy", this.suffix);
@@ -1368,6 +1376,7 @@ export class FighterRig {
         ] as const)
           if (this.raised[name])
             this.met.set(name, meetRestingPaw(redesign, arm, out, 0.5));
+      lieOnShoulder(redesign, this.images.get("shoulder"), armR);
     }
     // ---- Follow-through springs.
     // What a story comic bends (its springs carry it there and settle).
@@ -1413,6 +1422,8 @@ export class FighterRig {
       Math.sin(head.rotation) * rigAnchors.eyesLift,
       head.y - Math.cos(head.rotation) * rigAnchors.eyesLift,
     );
+    if (earsOverHat.has(rigKey(this.character, dir, "ears", this.suffix)))
+      holdInHat(ears);
     ears.rotation += head.rotation;
     ears.setPosition(
       Math.sin(head.rotation) * rigAnchors.earsLift,

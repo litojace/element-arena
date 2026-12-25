@@ -2620,8 +2620,24 @@ An effect's code can choose three more:
   cutting, but the graphics card still paints every triangle: its edges, and
   what lies hidden under another. A picture sheet paints such drawings on one
   texture, once, and puts each as one flat shape close round it. It pays for
-  a thing of many overlapping pieces that doesn't change, fade or take
-  another colour; for a few large shapes a still drawing is the lighter.
+  a thing of many overlapping pieces that doesn't change or fade; for a few
+  large shapes a still drawing is the lighter. What takes its caster's colour
+  is two pictures: the thing without it, and what of it is tinted, in white,
+  put over it in that colour. Thin lines ask for `density: "screen"`, and the
+  move asks `fits(g)` first: closer than it was painted for, it draws anew.
+- **A strip whose two edges you have as points: `fillBetween`**
+  (`graphics-list/band-shape.ts`). A path out along one edge and back along
+  the other isn't convex, so the general cutter has to find the strip again
+  each frame. The edges must have as many points each.
+- **A path's points are one command** (`FILL_POINTS`, `STROKE_POINTS`), not one
+  for each point, and a row of single triangles is written in one go. The
+  same vertices: 10–14% less time in the drawer on lists taken from three
+  fights (25 Dec 2026, Node).
+- **A layer's list keeps its room** (`graphics-list/command-list.ts`). Phaser
+  empties its array at every clear, and the engine gives the storage away and
+  makes it again while the next frame is pushed. Its `push` has named
+  arguments and no loop on purpose: a rest parameter made twice the garbage of
+  the array it replaces. Read a list with `numbersOf`, never by its index.
 
 All three draw the plain way where Phaser's own renderer reads the list (its
 Canvas renderer, or another version of Phaser).
@@ -2635,6 +2651,12 @@ so only the share saved carries over to a phone), two runs each:
 | ----- | ----------- | ----------------------- | ----- | ---------------------------------- |
 | Low   | 9           | 21.3                    | 15.9  | 15,200 → 7,100                     |
 | High  | 22          | 47.4                    | 37.6  | 20,300 → 10,600                    |
+
+Whiteout's drifts and ice flowers (`ultimate-fx/storm-pictures.ts`, 25 Dec 2026) are the second. They are pictures only while they stand: on High they
+grow, and on both levels the drifts melt, as drawings. A first trial on Low
+wrote 289 triangles for them where 2,474 were, 0.55 ms of script less a frame
+over a fight. On a phone's High the sheet is 1,024 × 402 pixels, 1.6 MB.
+`tests/visual/picture-sheet.spec.ts` holds each picture to its drawing.
 
 The drawing methods are replaced for the whole page, but the menus' stages (the
 Lobby's, the Shop's, a fighter's page) are games of their own on Phaser's Canvas

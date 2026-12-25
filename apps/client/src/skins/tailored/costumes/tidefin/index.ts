@@ -7,6 +7,7 @@ import {
 import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
 import { UNDER_SHOULDER } from "../../../../champion-redesign/plush/joints";
 import type { RestingArm } from "../../../../champion-redesign/plush/arm-rest";
+import { heldUp } from "../../../free-paw";
 import { fabric } from "../../fabric";
 import { lotusLamp } from "../../props/lotus";
 import { hatShade, poemHat, strap, type HatFit } from "../../props/poem-hat";
@@ -55,39 +56,26 @@ const to = (arm: Arm, wrist: number): Arm => ({ ...arm, wrist });
 
 /**
  * The lamp, in the paw that never draws the blade: its leaf lies in the palm.
- * `raised`: turned back on an arm drawn to be raised (raised-arm.ts).
+ * Held up, so that paw never rises and the lamp stays level.
  */
 interface LampPlace {
   x: number;
   y: number;
   r: number;
-  raised?: boolean;
 }
 const LAMP: Record<TailorView["dir"], LampPlace> = {
   down: { x: 45.4, y: 149, r: 17 },
   left: { x: 56, y: 146, r: 17 },
   up: { x: 45.4, y: 149, r: 17 },
 };
-const RAISED_LAMP: LampPlace = { x: 86, y: 151, r: 17, raised: true };
 const lampIn =
-  ({ x, y, raised, r }: LampPlace, small: boolean): Piece =>
-  (k) => {
-    const lamp = lotusLamp(k, "lamp", {
-      ...(raised ? { x: 0, y: 0 } : { x, y }),
-      r,
-      small,
-    });
-    return raised ? group(lamp, `translate(${x} ${y}) rotate(-95)`) : lamp;
-  };
+  (place: LampPlace, small: boolean): Piece =>
+  (k) =>
+    heldUp(lotusLamp(k, "lamp", { ...place, small }));
 /** The near arm raised, as it is drawn in profile (raised-arm.ts). */
 const RAISED_SIDE = to(raisedArm([105, 126], 38), 0.7);
-const raised = (way: 1 | -1) =>
-  raisedArm(
-    [100 + way * (UNDER_SHOULDER[0] - 100), UNDER_SHOULDER[1]],
-    0,
-    way,
-    4,
-  );
+/** And from the front and the back. */
+const RAISED = raisedArm(UNDER_SHOULDER, 0, 1, 4);
 const armsOf = (
   { dir, arms, small }: TailorView,
   cut: SleeveCut,
@@ -95,45 +83,22 @@ const armsOf = (
 ): TailoredLayers => {
   const isRaised = arms === "raised",
     side = dir === "left",
-    place = isRaised && !side ? RAISED_LAMP : LAMP[dir];
-  // A bigger lamp stands further out, its leaf still in the palm.
-  const further = place.raised ? 0 : -20 * (grown - 1);
-  const lamp = lampIn(
-    { ...place, x: place.x + further, r: place.r * grown },
-    small,
-  );
-  if (side)
-    return {
-      armR: sleeved(
+    { x, y, r } = LAMP[dir];
+  const free = side
+    ? sleeved(
         "near",
         isRaised ? RAISED_SIDE : to(POSE.side, 0.68),
         cut,
         "across",
-      ),
-      ...(!isRaised && {
-        armL: {
-          ...sleeved("far", to(POSE.far, 0.68), cut, "under"),
-          under: lamp,
-        },
-      }),
-    };
-  return {
-    armR: sleeved(
-      "r",
-      isRaised ? raised(1) : to(POSE.front, 0.68),
-      cut,
-      "under",
-    ),
-    armL: {
-      ...sleeved(
-        "l",
-        isRaised ? raised(-1) : to(otherArm(POSE.front), 0.68),
-        cut,
-        "under",
-      ),
-      under: lamp,
-    },
-  };
+      )
+    : sleeved("r", isRaised ? RAISED : to(POSE.front, 0.68), cut, "under");
+  if (isRaised) return { armR: free };
+  // A bigger lamp stands further out, its leaf still in the palm.
+  const lamp = lampIn({ x: x - 20 * (grown - 1), y, r: r * grown }, small);
+  const holding = side
+    ? sleeved("far", to(POSE.far, 0.68), cut, "under")
+    : sleeved("l", to(otherArm(POSE.front), 0.68), cut, "under");
+  return { armR: free, armL: { ...holding, under: lamp } };
 };
 
 const HAT: Record<TailorView["dir"], HatFit> = {
@@ -233,7 +198,6 @@ const costume = ({
   ribbons,
   flowerAt,
 }: Direction): TailoredCostume => ({
-  carries: "armL",
   dress(view) {
     const { dir } = view,
       side = dir === "left",

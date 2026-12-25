@@ -5,7 +5,7 @@ import type { FilmLook, FilmStep } from "../../tests/visual/harness/rig-film";
 import { withRigPage } from "./harness";
 
 export const FPS = 30;
-type Side = "down" | "left" | "up";
+type Side = "down" | "left" | "right" | "up";
 
 /**
  * Films a champion's moves on the game's own rig, today's drawing (null) or

@@ -202,7 +202,11 @@ import { RaidPingBadges } from "./raid-ping-badges";
 import { CalloutBoard } from "./ult-callout-board";
 import { windupArea } from "./windup-area";
 import { type UltimateFeel, ultimateZoomAt } from "../ultimate-moment";
-import { viewportHeight, viewportLandscape } from "../viewport-size";
+import {
+  viewportHeight,
+  viewportLandscape,
+  viewportSize,
+} from "../viewport-size";
 import type Phaser from "phaser";
 import * as events from "./scene-events";
 import {
@@ -1222,7 +1226,13 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
    */
   private queueFighters(s: Snapshot) {
     const looks = this.sceneLooks(s);
-    kit.addPictures(this.textures, soundedChampions(s));
+    // By the screen: the canvas may not have its size yet.
+    kit.addPictures(
+      this.textures,
+      soundedChampions(s),
+      viewportSize(),
+      renderScale(),
+    );
     kit.addCastLights(this.textures, sceneLooks(s));
     for (const name of looks)
       addPrepaintedLayers(this, this.fighters.assetsFor(name));

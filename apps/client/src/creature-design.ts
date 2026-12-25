@@ -1,6 +1,7 @@
 import { underEarLayer } from "./skins/band-round-ear";
 import { onRaisedArm } from "./skins/arm-seat";
 import { onRaisedShoulder } from "./skins/shoulder-seat";
+import { nearEarInFront } from "./skins/ear-and-hat";
 import { sleeveOf } from "./skins/sleeves";
 import { tailoredDirection, tailoredFor } from "./skins/tailored/preview";
 import { wearTailored } from "./skins/tailored/wear";
@@ -17,16 +18,7 @@ import {
   REAR_ARMS_MIRRORED,
 } from "./creature-profile";
 import { styleHalcyraBeak } from "./skins/halcyra-beaks";
-import {
-  ANIMATED_CRESTS,
-  BACK_PIECE_LAYER,
-  skinPieceLayer,
-} from "./art/skin-piece-layer";
-import {
-  PROPORTIONS,
-  proportioned,
-  proportionMatrix,
-} from "./art/creature-scale";
+import { PROPORTIONS, proportion, proportioned } from "./art/creature-scale";
 import { fightingEye, fightingLight, focusBrow } from "./art/focus-brow";
 import { pieceTakenOff, reforge, takeOffHeld } from "./art/held-piece";
 import { layPattern } from "./art/pattern-over";
@@ -47,6 +39,11 @@ import { goldmendStageSvg } from "./skins/modern-goldmend";
 import { wearGoldmendAngel } from "./skins/goldmend-angel";
 import { goldmendHead } from "./skins/goldmend-heads";
 import { creatureParts, frontPartOrder } from "./art/creature-part-order";
+import {
+  ANIMATED_CRESTS,
+  BACK_PIECE_LAYER,
+  skinPieceLayer,
+} from "./art/skin-piece-layer";
 import { UNDER } from "./skins/rare-fashion";
 import { HEAD_MARK } from "./art/head-mark";
 import { mark, markGroup } from "./art/marks";
@@ -54,6 +51,7 @@ import { SKIN_ART, accessorySvg, type SkinArt } from "./skins/skin-art";
 import { redesignOf, type ArmPose } from "./champion-redesign/registry";
 import { layRedesign } from "./champion-redesign/draw";
 import { liftOverClothes } from "./champion-redesign/over-clothes";
+import { underWhatIsHeld } from "./champion-redesign/shoulder-piece";
 import { usedDefs } from "./champion-redesign/used-defs";
 /**
  * Original TussleTails creatures, authored as separately animated layers for the
@@ -68,6 +66,11 @@ export type CreaturePart =
   | "body"
   | "armL"
   | "armR"
+  /**
+   * What lies on a champion's near shoulder in profile, over the arm: it goes
+   * only part of the way as the arm is raised (Redesign.shoulderPiece).
+   */
+  | "shoulder"
   | "head"
   | "earFar"
   | "ears"
@@ -87,10 +90,12 @@ export type CreaturePart =
    * the body, still, moving with the torso.
    */
   | "backpiece";
-export { creatureParts, frontPartOrder, PROPORTIONS, proportioned };
-// Champions whose "wings" layer is a spinning ring (creature-profile.ts).
+// Champions whose "wings" layer is a spinning ring (creature-profile.ts,
+// where the layer order that depends on it lives).
 export { SPINNING_WINGS };
 export { ANIMATED_CRESTS, BACK_PIECE_LAYER, skinPieceLayer };
+export { creatureParts, frontPartOrder };
+export { PROPORTIONS, proportioned };
 /**
  * A champion's ground ellipse in art units (ground.ts): centred under the
  * body at its ground point, as wide and as flat as every view outside
@@ -552,6 +557,7 @@ export function creatureLayers(
     body: `${e(100, 138, 30, 28)}${e(100, 143, 18, 19, pearl)}${highlight(80, 124, 18)}`,
     armL: hand(67),
     armR: hand(133),
+    shoulder: "",
     head: `${e(100, 88, 40, 33, face)}${highlight(72, 70, 26)}${mouth}`,
     earFar: "",
     ears: "",
@@ -1213,11 +1219,11 @@ export function creatureLayers(
     arms,
     // A tailored costume sews its own.
     sleeve: tailoredFor(look?.skin) ? null : sleeveOf(id, art, p),
+    nearEarInFront: nearEarInFront(id, art),
   });
   for (const part of creatureParts)
     if (layers[part])
-      layers[part] =
-        `<g transform="${proportionMatrix(part)}">${layers[part]}</g>`;
+      layers[part] = `<g transform="${proportion(part)}">${layers[part]}</g>`;
   if (art && look)
     dressLayers(
       id,
@@ -1310,14 +1316,25 @@ function dressLayers(
     });
   /** How much of a layer is what a skin holds, under a redesigned arm. */
   const inPaw: Partial<Record<CreaturePart, number>> = {};
+  const arm = layers.armR;
+  let holding = false;
+  const earOut = !!layers.ears && !!redesignOf(id)?.earsBehind;
   for (const a of tailored ? [] : extras)
     for (const [own, svg] of accessorySvg(a, id, dir, p, look.skin)) {
       // Headwear rides the head, not an animated crest; a back piece never
       // spins with a ring (skinPieceLayer).
-      const part = underEarLayer(id, dir, a, skinPieceLayer(id, own, svg), svg);
+      const part = underEarLayer(
+        id,
+        dir,
+        a,
+        skinPieceLayer(id, own, svg, dir),
+        svg,
+        earOut,
+      );
       // A piece marked UNDER (a pack, hanging sleeves) goes behind the part.
       const under = svg.startsWith(UNDER);
       const piece = under ? svg.slice(UNDER.length) : svg;
+      if (part === "armR" && !under) holding = true;
       const g = `<g class="skin-accessory skin-${a}">${raised ? (onRaisedShoulder(id, dir, part, piece) ?? onRaisedArm(id, dir, part, piece)) : piece}</g>`;
       if (!under || raised) layers[part] += g;
       else {
@@ -1332,9 +1349,10 @@ function dressLayers(
         inPaw[part] = held + g.length;
       }
     }
+  if (holding) underWhatIsHeld(id, dir, layers, arm, raised);
   if (art.mythic)
     for (const [own, svg] of awakeningSvg(art.mythic, stage, id, dir, p)) {
-      const part = skinPieceLayer(id, own, own === "flame" ? "" : svg);
+      const part = skinPieceLayer(id, own, own === "flame" ? "" : svg, dir);
       const under = svg.startsWith(UNDER);
       const g = `<g class="skin-awakening">${under ? svg.slice(UNDER.length) : svg}</g>`;
       layers[part] = under ? g + layers[part] : layers[part] + g;

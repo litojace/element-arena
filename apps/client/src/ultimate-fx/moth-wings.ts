@@ -120,7 +120,15 @@ export function wingVeins(
       root = put(wing, { x: 0.06, y: 0 });
     for (const shape of [LOWER, UPPER]) {
       const edge = shape.map((p) => put(wing, p));
-      g.fillStyle(look.wing, 0.34 * alpha).fillPoints(edge, true);
+      wings.put(
+        g,
+        shape === UPPER ? "all of upper" : "all of lower",
+        x,
+        y,
+        0.34 * alpha,
+        (g, alpha, color) => g.fillStyle(color, alpha).fillPoints(shape, true),
+        { wider: side * open * span, higher: span, color: look.wing },
+      );
       g.lineStyle(3, look.ink, 0.5 * alpha).strokePoints(edge, true);
       g.lineStyle(1.5, look.wing, 0.9 * alpha).strokePoints(edge, true);
     }

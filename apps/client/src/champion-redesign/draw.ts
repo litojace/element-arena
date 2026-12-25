@@ -14,6 +14,7 @@ const EMPTY: Record<CreaturePart, string> = {
   body: "",
   armL: "",
   armR: "",
+  shoulder: "",
   head: "",
   earFar: "",
   ears: "",

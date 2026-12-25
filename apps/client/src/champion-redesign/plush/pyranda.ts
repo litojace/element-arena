@@ -18,6 +18,7 @@ import {
 } from "../kit";
 import { sided } from "../limbs";
 import { ember } from "../pyranda";
+import { earsInProfile } from "../near-ear";
 import type { Layers, Redesign, RedesignContext } from "../registry";
 import {
   ball,
@@ -418,6 +419,7 @@ const pyrandaIn = (b: Build): Redesign => ({
   armSeat: IN_PAWS,
   pivots: jointsOf({ tail: [106, 158], side: { tail: [112, 158] } }),
   groundDrop: 5.1,
+  earsBehind: true,
   draw(ctx) {
     const { dir, eye, prefix } = ctx;
     const k = definitions(prefix),
@@ -444,8 +446,16 @@ const pyrandaIn = (b: Build): Redesign => ({
         ),
         armR:
           inPaws(t, 74, 141) + inSleeves({ armR: hugging(k, t, "side") }).armR,
-        earFar:
-          ear(k, t, b, shift(b.ear.far)) + ear(k, t, b, shift(b.ear.near)),
+        ...earsInProfile(
+          k,
+          ear(k, t, b, shift(b.ear.far)),
+          {
+            art: ear(k, t, b, shift(b.ear.near)),
+            shape: `<path d="${shift(b.ear.near)(b.ear.edge + EAR_ROOT)}"/>`,
+          },
+          b.profile,
+          ctx.nearEarInFront,
+        ),
         // Its left temple, so only its left side shows it (owner, 8 Dec).
         head: headSide(k, t, b) + (ctx.leftNear ? worry(ctx, 119, 78) : ""),
         eyes: look(e.side),

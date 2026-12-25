@@ -12,6 +12,7 @@ import {
   rodTie,
   slung,
   slungCandle,
+  slungOn,
   tuckedLantern,
 } from "./lantern";
 import { fanAt } from "./palm-fan";
@@ -31,11 +32,12 @@ export const VOLTKIT_A: TailoredCostume = {
     return {
       ...sleeves(view),
       ...trousers(dir === "left"),
+      ...(dir === "down" && { [slungOn(dir)]: { under: slung(view) } }),
       body:
         dir === "up"
           ? { over: (k) => shirtBack(k) + slung(view)(k) + rodTie(dir) }
           : {
-              under: slung(view),
+              ...(dir === "left" && { under: slung(view) }),
               over: (k) =>
                 shirtFront(k, dir === "left") +
                 (dir === "left" ? scarfEnds(k, dir) : ""),

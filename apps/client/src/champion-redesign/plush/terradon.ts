@@ -3,6 +3,7 @@ import { mark } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
 import { definitions, dot, flat, line, onItsSide, oval, path } from "../kit";
 import { flower, leaf } from "../plants";
+import { OVER_CLOTHES } from "../over-clothes";
 import type { Redesign, RedesignView } from "../registry";
 import { bodyOf, furOf, headOf } from "./base";
 import { moss } from "./garden";
@@ -265,6 +266,7 @@ export const terradonPolished: Redesign = {
     accent: "#7e6a55",
   },
   ...ownArms(ARM_POSES.terradon, HANGING, { tail: [122, 159] }),
+  shoulderPiece: { share: 1 / 3 },
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   groundDrop: 4.2,
@@ -289,9 +291,6 @@ export const terradonPolished: Redesign = {
           sleeve,
           rest: ARM_POSES.terradon,
           marks: { down: plastron(100), left: plastron(80) },
-          onArm: {
-            side: pauldron(k, t, 104.6, 125, "stone"),
-          },
           onShoulders: back
             ? ""
             : pauldron(k, t, 73.6, 123, "stoneL") +
@@ -303,8 +302,10 @@ export const terradonPolished: Redesign = {
             pad: t.belly,
             sleeve,
             under: roundClaws(RAISED_NAILS, t.fur, "horn"),
-            worn: side ? pauldron(k, t, 0, 0, "stone") : "",
           })),
+        shoulder: side
+          ? `<g ${OVER_CLOTHES}>${pauldron(k, t, 104.6, 125, "stone")}</g>`
+          : "",
         tail: back
           ? ""
           : path(

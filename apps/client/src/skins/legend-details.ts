@@ -8,6 +8,7 @@ import {
 import { redesignOf } from "../champion-redesign/registry";
 import { DESIGNS, slungProp, type Design, type Kit } from "./modern-designs";
 import type { ModernTheme } from "./modern-fashion";
+import { poleLoop } from "./pole-loop";
 
 /**
  * Legendary detailing: each Legendary skin's own headwear and signature
@@ -191,15 +192,18 @@ const TIDEFIN_HELD = {
 } as const;
 type StickDraw = (d: string) => string;
 type HeadDraw = (x: number, y: number, turn: number) => string;
+/** Where the loop holds it, from its grip toward its head: past the tail. */
+const LOOP_AT = -0.45;
 /**
  * Something on a pole that a redesigned Tidefin wears slung on its back, its
- * head up beside the tail; whether it does (today's has it elsewhere). `item`
- * and `stick` as for `poleInHand`.
+ * head up beside the tail; whether it does (today's has it elsewhere). `item`,
+ * `loop` and `stick` as for `poleInHand`.
  */
 export function poleOnBack(
   k: Kit,
   name: string,
   item: HeadDraw,
+  loop: string,
   stick: StickDraw,
 ) {
   const slung = wornWeapon("tidefin", viewOf(k), "pole");
@@ -210,9 +214,17 @@ export function poleOnBack(
   } = slung;
   // It runs on past the grip as far again, down behind the other hip.
   const turn = (Math.atan2(y - gy, x - gx) * 180) / Math.PI - 90;
+  const run = `M${2 * gx - x} ${2 * gy - y}L${x} ${y}`;
+  // The loop shows from behind: the body covers it in the other views.
+  const held: readonly [number, number] = [
+    gx + (x - gx) * LOOP_AT,
+    gy + (y - gy) * LOOP_AT,
+  ];
   k.put(
     BACK_WEAPON_LAYER,
-    stick(`M${2 * gx - x} ${2 * gy - y}L${x} ${y}`) +
+    k.line(run, k.ink, 4) +
+      stick(run) +
+      (k.back ? poleLoop(k, held, turn, loop) : "") +
       slungProp(name, item(x, y, turn)),
   );
   return true;
@@ -234,10 +246,12 @@ export function poleInHand(
   name: string,
   /** `turn`: the way the stick points, in degrees from straight down. */
   item: HeadDraw,
+  /** The costume's cloth, for the loop that holds it on a back. */
+  loop: string,
   /** The stick's own drawing along `d` (a wooden stick by default). */
   stick: StickDraw = (d) => k.line(d, "#7a5a3a", 2.2),
 ) {
-  if (poleOnBack(k, name, item, stick)) return;
+  if (poleOnBack(k, name, item, loop, stick)) return;
   const own = (x: number) => (k.back ? 200 - x : x);
   const { paw, top } = TIDEFIN_HELD[viewOf(k)];
   const [gx, gy, x, y] = [own(paw[0]), paw[1], own(top[0]), top[1]];

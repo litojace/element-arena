@@ -68,6 +68,8 @@ export interface RedesignContext {
   replaced: readonly CreaturePart[];
   /** A skin's crown sits where the champion's own brow gem does. */
   crowned: boolean;
+  /** In profile the near ear is drawn over the hat too (skins/ear-and-hat.ts). */
+  nearEarInFront: boolean;
   /** False only in a right view, which shows the champion's right side. */
   leftNear: boolean;
   arms: ArmPose;
@@ -92,6 +94,7 @@ export interface Sleeve {
   piping?: string | null;
   cut: "fitted" | "wide";
 }
+type Point = readonly [x: number, y: number];
 /** Where a skin's piece sits on the right arm (skins/arm-seat.ts). */
 export interface ArmSeat {
   /** The paw or wrist it is made for as the arm rests, and as it is raised. */
@@ -189,6 +192,15 @@ export interface Redesign {
   propFoot?: Record<RedesignView, readonly [number, number]>;
   /** Its arms come out from under its torso: from behind only, or in front too. */
   armsUnder?: true | "behind";
+  /** Both its ears stand behind the head: side on, the near one may cross a hat. */
+  earsBehind?: true;
+  /** Its arms are fins: wide fans no sleeve goes on, over a mantle's hem. */
+  finArms?: true;
+  /**
+   * Something lies on its near shoulder in profile, on a layer of its own over
+   * the arm (`shoulder`): how much of the arm's turn it takes.
+   */
+  shoulderPiece?: { share: number };
   /** A weapon on its back, which its paw takes for a strike. */
   backWeapon?: BackWeapon;
   /**
@@ -196,6 +208,12 @@ export interface Redesign {
    * units: the right arm's, which the left one mirrors.
    */
   armSeat?: Partial<Record<RedesignView, ArmSeat>>;
+  /**
+   * The paw that carries nothing of its own, on the viewer's left from the
+   * front, in the same units: a costume's thing goes in it (skins/free-paw.ts).
+   * In profile it is the far one, where that shows.
+   */
+  freePaw?: { down: Point; left?: Point };
   /** Where a skin's plate goes on the right wrist, in the same units. */
   wrists?: Record<RedesignView, WristSeat>;
   /** Where a skin's shoulder pads sit, at rest and on a raised arm. */
@@ -285,6 +303,8 @@ const OTHER_ARM: Partial<Record<CreaturePart, CreaturePart>> = {
   armL: "armR",
   armR: "armL",
 };
+/** In profile the arm toward the viewer, which a shoulder piece lies on. */
+const NEAR_ARM = "armR";
 /**
  * A redesigned champion's own joint for a part, if it moved. Arms that change
  * sides from behind (REAR_ARMS_MIRRORED) take the other shoulder there.
@@ -298,7 +318,7 @@ export function redesignPivot(
     dir === "up" && REAR_ARMS_MIRRORED.has(id) ? OTHER_ARM[part] : undefined;
   const joint =
     redesignOf(id)?.pivots?.[dir === "right" ? "left" : dir]?.[
-      shoulder ?? part
+      shoulder ?? (part === "shoulder" ? NEAR_ARM : part)
     ];
   if (!joint) return undefined;
   return dir === "right" ? [200 - joint[0], joint[1]] : [...joint];

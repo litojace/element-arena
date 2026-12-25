@@ -8,6 +8,7 @@ import {
 } from "../../apps/client/src/creature-design";
 import {
   heldCandle,
+  POLE,
   slungCandle,
 } from "../../apps/client/src/skins/tailored/costumes/voltkit/lantern";
 import {
@@ -131,6 +132,23 @@ it("hangs Voltkit A's scarf ends behind the near arm in profile", () => {
   expect(fringed("down", "scarf")).toBe(true);
 });
 
+// With both paws free, the ribbon is all that holds the lantern on.
+it.each(["down", "left", "up"] as const)(
+  "A's ribbon is knotted on the lantern's rod (%s)",
+  (dir) => {
+    const { lantern, foot, tie } = POLE[dir],
+      knot = tie[tie.length - 1],
+      run = [lantern.x - foot[0], lantern.y - foot[1]],
+      off = [knot[0] - foot[0], knot[1] - foot[1]],
+      long = Math.hypot(run[0], run[1]);
+    // On the rod's line, and between its two ends.
+    expect(Math.abs(run[0] * off[1] - run[1] * off[0]) / long).toBeLessThan(3);
+    const along = (run[0] * off[0] + run[1] * off[1]) / long;
+    expect(along).toBeGreaterThan(0);
+    expect(along).toBeLessThan(long - lantern.r);
+  },
+);
+
 describe("the costumes' lights", () => {
   const costumes = (["voltkit", "tidefin", "glacelle"] as const).flatMap((id) =>
     (["a", "b"] as const).flatMap((direction) =>
@@ -182,7 +200,7 @@ describe("props in a fight", () => {
     return marks(atob(texture!.url.split(",")[1]));
   };
   it.each([
-    ["voltkit", "a", "body"],
+    ["voltkit", "a", "backpiece"],
     ["voltkit", "b", "armL"],
     ["voltkit", "a", "head"],
     ["tidefin", "b", "armL"],

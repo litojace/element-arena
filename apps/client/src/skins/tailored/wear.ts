@@ -1,4 +1,4 @@
-import { proportionMatrix } from "../../art/creature-scale";
+import { proportion } from "../../art/creature-scale";
 import type { Facing } from "../../animation/controller";
 import { definitions, mirrored } from "../../champion-redesign/kit";
 import type { ArmPose, RedesignView } from "../../champion-redesign/registry";
@@ -89,7 +89,7 @@ export function wearTailored(
     wornIn(costume, wearing),
   )) {
     const part = name as CreaturePart;
-    const matrix = proportionMatrix(part);
+    const matrix = proportion(part);
     const placed = (art: string) =>
       art &&
       `<g class="skin-accessory skin-tailored"><g transform="${matrix}">${turned ? mirrored(art) : art}</g></g>`;

@@ -12,6 +12,7 @@ import {
   mirroredPath,
   path,
 } from "../kit";
+import { framed } from "../frame";
 import { sided } from "../limbs";
 import type { Redesign, RedesignContext, RedesignView } from "../registry";
 import { metal, star } from "./materials";
@@ -281,6 +282,8 @@ export const duskveilPolished: Redesign = {
     tail: [140, 157],
     side: { tail: [120, 158] },
   }),
+  // The hand out of its other sleeve; in profile the robe hides it.
+  freePaw: { down: framed(60, 156) },
   castHand: {
     down: { part: "armR", at: [140, 157] },
     left: { part: "armR", at: [82, 157] },

@@ -7,19 +7,15 @@ import {
   skinPieceLayer,
   type CreaturePart,
 } from "../../apps/client/src/creature-design";
-import { RAIN } from "../../apps/client/src/skins/modern-rain";
 
 /**
  * What a redesigned champion carries on its right is on the far shoulder in
  * our left-facing profile, so it is drawn behind the body, the near arm and
- * a near wing there (docs/champions-2-0-notes.md).
+ * a near wing there (docs/champions-2-0-notes.md). What it holds up in its far
+ * paw (Rainy Day): held-low.test.ts.
  */
 const IDS = Object.keys(POLISHED) as CharacterId[];
-const POLE = 'stroke="#7a5a3a"';
 const CARRIED: [CharacterId, skin: string, mark: string][] = [
-  ...IDS.filter((id) =>
-    ["umbrella", "leaf", "toadstool"].includes(RAIN[id].keep),
-  ).map((id): [CharacterId, string, string] => [id, "rainy-day", POLE]),
   ["wombolder", "sky-pirates", 'stroke="#5a6270"'],
   ["auralynx", "nova-vanguard", 'fill="#1a2a6a40"'],
 ];

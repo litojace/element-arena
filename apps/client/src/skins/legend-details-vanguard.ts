@@ -18,6 +18,8 @@ import {
   putStaffLamp,
   stoneCirclet,
   towerSpot,
+  starMapSpot,
+  vaneLayer,
   vaneSpot,
   sunCrown,
   VANGUARD_LOOK,
@@ -482,14 +484,8 @@ const DETAILS: Details = {
         L.glow,
       );
     // On the map's own layer: from behind the nearest (`scarf`).
-    k.put(
-      k.back ? "scarf" : k.side ? "flame" : "body",
-      k.back
-        ? map(k.C + 34, k.B - 18)
-        : k.side
-          ? map(k.C - k.side * 14, k.B - 4)
-          : map(k.C - 36, k.B - 18),
-    );
+    const spot = starMapSpot(k);
+    k.put(spot.part, map(spot.x, spot.y));
     const y = k.ht + 15;
     const gem = (x: number, yy: number) =>
       k.circle(x, yy, 4.2, "#1e2350", GOLD, 1.1) +
@@ -917,7 +913,10 @@ const DETAILS: Details = {
           ),
         )
         .join("") +
-      k.rect(x - 4, y + 28, 8, 4, 1.2, GOLD, GOLD_D, 0.6);
+      // The foot of its mast, which a redesigned one has in its harness.
+      (redesignOf(k.id)
+        ? ""
+        : k.rect(x - 4, y + 28, 8, 4, 1.2, GOLD, GOLD_D, 0.6));
     const fringes = shoulderPads(
       k,
       PADS.halcyra,
@@ -931,7 +930,10 @@ const DETAILS: Details = {
           1.1,
         ) + k.path(k.star(x, y + 2.5, 1.8, 5), "#ffffff", "none"),
     );
-    k.put("flame", rotor(...vaneSpot(k)) + fringes);
+    const vane = rotor(...vaneSpot(k)),
+      layer = vaneLayer(k);
+    k.put(layer, layer === "flame" ? vane + fringes : vane);
+    if (layer !== "flame") k.put("flame", fringes);
   },
   // Dawn Defender: the sun crown's band engraved and set with rubies
   // between its rays, a light ridge down each ray, and a sunburst round

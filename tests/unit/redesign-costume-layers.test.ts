@@ -1,3 +1,4 @@
+import { carriedLayer } from "../../apps/client/src/art/creature-part-order";
 import type { CharacterId } from "@arena/shared";
 import { afterEach, describe, expect, it } from "vitest";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
@@ -8,6 +9,7 @@ import {
   type CreaturePart,
 } from "../../apps/client/src/creature-design";
 import { REAR_ARMS_MIRRORED } from "../../apps/client/src/creature-profile";
+import { freePaw } from "../../apps/client/src/skins/free-paw";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import { drawClassic } from "./classic-cast";
 
@@ -67,11 +69,14 @@ describe("costumes on the redesigned champions", () => {
     (id, own) => {
       useRedesign(id, POLISHED[id]!);
       const heights = (["down", "left", "up"] as const).map((dir) => {
-        // In front behind the body, in profile on the far shoulder.
-        const layer = { down: "body", left: "wings", up: "scarf" } as const;
-        const svg = part(id, "rainy-day", dir, layer[dir]);
+        const { arm } = freePaw({
+          id,
+          back: dir === "up",
+          side: dir === "left" ? -1 : 0,
+        });
+        const svg = part(id, "rainy-day", dir, arm);
         const held =
-          /<g transform="rotate\(-?\d+ [\d.-]+ ([\d.]+)\)">(?:(?!<\/g>)[\s\S])*?stroke="#7a5a3a"[\s\S]*?fill="(#\w+)"/.exec(
+          /<g transform="rotate\(-?[\d.]+ [\d.-]+ ([\d.]+)\)">(?:(?!<\/g>)[\s\S])*?stroke="#7a5a3a"[\s\S]*?fill="(#\w+)"/.exec(
             svg,
           );
         expect(held?.[2], `${dir}: on the stick`).toBe(own);
@@ -158,7 +163,7 @@ describe("costumes on the redesigned champions", () => {
   it("Pangrove's parasol is on its pole in every view", () => {
     useRedesign("pangrove", POLISHED.pangrove!);
     for (const [dir, layer] of [
-      ["down", "body"],
+      ["down", carriedLayer("pangrove")],
       ["left", "body"],
       ["up", "scarf"],
     ] as const) {

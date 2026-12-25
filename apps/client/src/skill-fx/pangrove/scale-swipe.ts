@@ -4,6 +4,7 @@ import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
 import { smoothstep } from "../../animation/fade-curves";
 import { fxFor } from "../../fx-engine";
 import { ease, type Follow, type Shot } from "../../fx-kits";
+import { fillBetween } from "../../graphics-list/band-shape";
 import { clamp01 } from "../../skins/fx-timing";
 import { onRing, SQ, type Pt } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
@@ -54,18 +55,18 @@ function swipe(
         n = Math.max(3, Math.ceil(t * 14));
       if (t <= 0.03) continue;
       // Its cut: thin where it began, widest behind the plate.
-      const cut = (side: number, drop: number): Pt[] =>
-        Array.from({ length: n + 1 }, (_, i) => {
-          const s = i / n,
-            wide = 4.4 * Math.sin(Math.min(1, s * 1.25) * Math.PI * 0.62);
-          const q = onRing(x, foot, r + side * wide, way(s * t * 0.97 + 0.015));
-          return { x: q.x, y: q.y + drop };
-        });
-      fx.floorSolid
-        .fillStyle(tones.lit, 0.55 * fade)
-        .fillPoints([...cut(1, 1.8), ...cut(-1, 1.8).reverse()], true)
-        .fillStyle(tones.ink, 0.62 * fade)
-        .fillPoints([...cut(1, 0), ...cut(-1, 0).reverse()], true);
+      const cut = (side: number): Pt[] =>
+          Array.from({ length: n + 1 }, (_, i) => {
+            const s = i / n,
+              wide = 4.4 * Math.sin(Math.min(1, s * 1.25) * Math.PI * 0.62);
+            return onRing(x, foot, r + side * wide, way(s * t * 0.97 + 0.015));
+          }),
+        outer = cut(1),
+        inner = cut(-1),
+        floor = fx.floorSolid;
+      // Lit along its lower lip.
+      fillBetween(floor.fillStyle(tones.lit, 0.55 * fade), outer, inner, 1.8);
+      fillBetween(floor.fillStyle(tones.ink, 0.62 * fade), outer, inner);
       // The plate itself, edge down in the cut, leaning into the swing.
       const a1 = way(t),
         q = onRing(x, foot, r, a1),
