@@ -8,18 +8,14 @@ import {
 import { canonicalIds } from "../../apps/client/src/animation/rig-drawings";
 import "../../apps/client/src/skins/tailored";
 import {
-  previewTailored,
-  tailoredDirection,
+  previewUntailored,
   tailoredFor,
-  type Direction,
 } from "../../apps/client/src/skins/tailored/preview";
 import { drawClassic, drawInUse } from "./classic-cast";
 
-// The tailored costumes (skins/tailored/) come in two directions behind a
-// preview switch: off, the game wears the one it settled on; on, each is whole
-// in every view, stage and arm pose.
+// The game wears the tailored costumes (skins/tailored/), whole in every view,
+// stage and arm pose; a review can ask for the drawing from before.
 const TRIAL = ["voltkit", "tidefin", "glacelle"] as const;
-const DIRECTIONS: Direction[] = ["a", "b"];
 const VIEWS = ["down", "left", "right", "up"] as const;
 const skinOf = (id: CharacterId) => `${id}-hon-viet`;
 const drawn = (id: CharacterId, dir: (typeof VIEWS)[number], stage = 1) =>
@@ -28,15 +24,10 @@ const drawn = (id: CharacterId, dir: (typeof VIEWS)[number], stage = 1) =>
     stage,
   });
 
-afterEach(() => TRIAL.forEach((id) => previewTailored(skinOf(id), null)));
+afterEach(() => TRIAL.forEach((id) => previewUntailored(skinOf(id), false)));
 
 describe("tailored costumes behind their preview switch", () => {
-  it("wears the direction the game settled on until another is asked for", () => {
-    expect(TRIAL.map((id) => tailoredDirection(skinOf(id)))).toEqual([
-      "a",
-      "b",
-      "a",
-    ]);
+  it("are what the game wears", () => {
     for (const id of TRIAL)
       expect(drawn(id, "down")).toContain("skin-tailored");
   });
@@ -51,26 +42,23 @@ describe("tailored costumes behind their preview switch", () => {
   it("draws the skin as it was once the preview is over", () => {
     for (const id of TRIAL) {
       const before = canonicalIds(drawn(id, "down"));
-      previewTailored(skinOf(id), "untailored");
+      previewUntailored(skinOf(id), true);
       expect(canonicalIds(drawn(id, "down"))).not.toBe(before);
-      previewTailored(skinOf(id), null);
+      previewUntailored(skinOf(id), false);
       expect(canonicalIds(drawn(id, "down"))).toBe(before);
     }
   });
-  it("dresses only the skin it was asked for", () => {
-    previewTailored(skinOf("voltkit"), "untailored");
+  it("undresses only the skin it was asked for", () => {
+    previewUntailored(skinOf("voltkit"), true);
     expect(drawn("voltkit", "down")).not.toContain("skin-tailored");
     expect(drawn("tidefin", "down")).toContain("skin-tailored");
   });
-  it("says which skin has no directions", () => {
-    expect(() => previewTailored("voltkit-nothing", "a")).toThrow(
-      /voltkit-nothing has no tailored directions/,
+  it("says which skin has no tailored costume", () => {
+    expect(() => previewUntailored("voltkit-nothing", true)).toThrow(
+      /voltkit-nothing has no tailored costume/,
     );
   });
-  it.each(
-    TRIAL.flatMap((id) => DIRECTIONS.map((direction) => ({ id, direction }))),
-  )("draws $id's direction $direction whole", ({ id, direction }) => {
-    previewTailored(skinOf(id), direction);
+  it.each(TRIAL)("draws %s's whole", (id) => {
     for (const dir of VIEWS)
       for (const stage of [1, 2, 3])
         for (const arms of ["rest", "raised"] as const) {

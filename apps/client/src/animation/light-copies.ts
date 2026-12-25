@@ -4,10 +4,8 @@
  * dim the light on the part, and to cut the pieces out. Only the second shows
  * the whole part, and only the first has to define what they all name, so the
  * others leave out what is never seen. The light looks the same: at most a
- * clipped edge rounds a little differently
- * (scripts/costumes-2-0/light-copies.ts compares every skin's lights). The
- * picture is half as much to read, and reading is most of what a light costs a
- * match's loading.
+ * clipped edge rounds a little differently. The picture is half as much to
+ * read, and reading is most of what a light costs a match's loading.
  */
 const TAG = /<(\/?)([A-Za-z]+)\b[^>]*?(\/?)>/g;
 /** What other shapes name (gradients, clips): never seen by itself. */

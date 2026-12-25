@@ -6,7 +6,7 @@ import { rigAssets } from "../../apps/client/src/animation/assets";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush";
 import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
 import "../../apps/client/src/skins/tailored";
-import { previewTailored } from "../../apps/client/src/skins/tailored/preview";
+import { previewUntailored } from "../../apps/client/src/skins/tailored/preview";
 import type { Facing } from "../../apps/client/src/animation/controller";
 import { withPage } from "../champion-redesign/browser";
 import { TRIAL } from "./looks";
@@ -16,12 +16,12 @@ const DIRS: Facing[] = ["down", "left", "right", "up"];
 const rigs = TRIAL.flatMap((id) => {
   useRedesign(id, POLISHED[id]!);
   const skin = `${id}-hon-viet`;
-  return (["untailored", "a", "b"] as const).map((direction) => {
-    previewTailored(skin, direction);
+  return [true, false].map((before) => {
+    previewUntailored(skin, before);
     // Its own list of facings: the game's would answer from memory.
     const layers = rigAssets(id, { skin, stage: 1 }, [...DIRS], true);
     return {
-      name: `${id} ${direction}`,
+      name: `${id} ${before ? "before" : "now"}`,
       layers: layers.map(({ key, url, width, height }) => ({
         key,
         url,

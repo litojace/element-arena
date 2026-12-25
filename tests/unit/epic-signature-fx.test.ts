@@ -6,7 +6,7 @@ import {
   type FxContext,
 } from "../../apps/client/src/skins/skin-fx";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
-import { previewTailored } from "../../apps/client/src/skins/tailored/preview";
+import { previewUntailored } from "../../apps/client/src/skins/tailored/preview";
 import { EPIC_SIGNATURES } from "../../apps/client/src/skins/epic-signature-fx";
 
 const ids = Object.keys(CHARACTERS) as CharacterId[];
@@ -671,9 +671,9 @@ describe("Legendary signature effects", () => {
     for (const id of ["voltkit", "tidefin", "glacelle"]) {
       const skin = `${id}-hon-viet`;
       expect(collarGlints(skin), skin).toBe(0);
-      previewTailored(skin, "untailored");
+      previewUntailored(skin, true);
       expect(collarGlints(skin), `${skin}, as it was`).toBe(1);
-      previewTailored(skin, null);
+      previewUntailored(skin, false);
     }
   });
 

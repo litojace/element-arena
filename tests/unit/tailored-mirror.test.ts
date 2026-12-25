@@ -13,7 +13,6 @@ import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
 import { creatureSvgRenderer } from "../../apps/client/src/creature-design";
 import { shapesOf } from "../../apps/client/src/skins/svg-points";
 import "../../apps/client/src/skins/tailored/index";
-import { previewTailored } from "../../apps/client/src/skins/tailored/preview";
 import { TRIAL } from "../../scripts/costumes-2-0/looks";
 import { fakeRig } from "./fake-rig";
 
@@ -23,25 +22,14 @@ vi.mock("phaser", () => ({ default: {} }));
 // left's pictures turned round, and neither paints nor keeps the right's own.
 const VIEWS: Facing[] = ["down", "left", "right", "up"];
 const skinOf = (id: string) => `${id}-hon-viet`;
-const CASES = TRIAL.flatMap((id) =>
-  (["a", "b"] as const).map((direction) => ({ id, direction })),
-);
 beforeEach(() => TRIAL.forEach((id) => useRedesign(id, POLISHED[id]!)));
-afterEach(() =>
-  TRIAL.forEach((id) => {
-    previewTailored(skinOf(id), null);
-    useRedesign(id, null);
-  }),
-);
+afterEach(() => TRIAL.forEach((id) => useRedesign(id, null)));
 
-describe.each(CASES)("$id's direction $direction from the right", (it_) => {
-  const { id, direction } = it_,
-    look = { skin: skinOf(id), stage: 1 },
+describe.each(TRIAL)("%s from the right", (id) => {
+  const look = { skin: skinOf(id), stage: 1 },
     suffix = `~${look.skin}`;
-  const make = () => {
-    previewTailored(look.skin, direction);
-    return rigAssets(id, look, [...VIEWS], true).map(({ key }) => key);
-  };
+  const make = () =>
+    rigAssets(id, look, [...VIEWS], true).map(({ key }) => key);
   it("paints nothing of its own but the eyes, whose moods change", () => {
     const own = make().filter((key) => key.startsWith(`rig-${id}-right-`));
     expect(own.filter((key) => !key.includes("-eyes"))).toEqual([]);
@@ -91,7 +79,6 @@ describe("a rig in one, turning right", () => {
   it("shows the left's pictures mirrored, at rest and with an arm up", () => {
     const skin = skinOf("voltkit"),
       look = { skin, stage: 1 };
-    previewTailored(skin, "a");
     const { part, frame, start } = fakeRig("voltkit", look),
       [body, arm] = [part(/-body/), part(/-armR/)];
     const turned = (now: number, angle: number) => {

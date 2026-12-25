@@ -34,10 +34,10 @@ const flicker = (t: number) =>
 /** The lantern's hub in the costume's art (modern-designs.ts poleSpot, its
  * star 4 above), by facing: worked out once, not per frame. */
 const LANTERN_SPOT = new Map<number, { x: number; y: number }>();
-function lanternSpot(side: number, raised?: FxContext["raised"]) {
+function lanternSpot(side: number) {
   const tailored = tailoredFor("voltkit-hon-viet");
   if (tailored) {
-    const spot = tailored.candle?.(side ? "left" : "down", raised);
+    const spot = tailored.candle?.(side ? "left" : "down");
     return spot && side > 0 ? { ...spot, x: 200 - spot.x } : spot;
   }
   let spot = LANTERN_SPOT.get(side);
@@ -58,7 +58,7 @@ const FLAME = [0, 1, 2, 3].map(() => ({ x: 0, y: 0 }));
 /** The Đèn Ông Sao's star lantern (legend-details-vietlegend.ts): its
  * candle flickers and throws a warm, wavering light through the paper. */
 function starLantern(f: PropFrame, g: G) {
-  const spot = lanternSpot(f.side, f.ctx.raised);
+  const spot = lanternSpot(f.side);
   if (!spot) return;
   const { part, x, y: cy } = spot;
   const c = f.on(part, x, cy),

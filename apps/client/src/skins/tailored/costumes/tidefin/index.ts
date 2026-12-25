@@ -22,12 +22,10 @@ import type {
 import {
   BLUE,
   dress,
-  type DressCut,
   GOLD,
   INK,
   panelBehind,
   underDress,
-  SLIM,
   trouser,
   VIOLET,
 } from "./ao-dai";
@@ -40,10 +38,12 @@ import { lotusCollar } from "./lotus-collar";
  * the river's scales, a poem hat, and a paper lotus to set afloat.
  */
 const POSE = ARM_POSES.tidefin;
+/** Wide court sleeves, their ends hanging low. */
 const SLEEVE: SleeveCut = {
   fabric: BLUE,
   ink: INK,
-  ease: [2.4, 2.4, 3.4],
+  ease: [2.4, 4.2, 7.6],
+  bow: 4,
   cuff: {
     fabric: fabric("silk", GOLD, { light: "#fff0b0", deep: "#8f5b14" }),
     share: 0.12,
@@ -64,9 +64,9 @@ interface LampPlace {
   r: number;
 }
 const LAMP: Record<TailorView["dir"], LampPlace> = {
-  down: { x: 45.4, y: 149, r: 17 },
-  left: { x: 56, y: 146, r: 17 },
-  up: { x: 45.4, y: 149, r: 17 },
+  down: { x: 43.4, y: 149, r: 18.7 },
+  left: { x: 54, y: 146, r: 18.7 },
+  up: { x: 43.4, y: 149, r: 18.7 },
 };
 const lampIn =
   (place: LampPlace, small: boolean): Piece =>
@@ -76,28 +76,22 @@ const lampIn =
 const RAISED_SIDE = to(raisedArm([105, 126], 38), 0.7);
 /** And from the front and the back. */
 const RAISED = raisedArm(UNDER_SHOULDER, 0, 1, 4);
-const armsOf = (
-  { dir, arms, small }: TailorView,
-  cut: SleeveCut,
-  grown: number,
-): TailoredLayers => {
+const armsOf = ({ dir, arms, small }: TailorView): TailoredLayers => {
   const isRaised = arms === "raised",
-    side = dir === "left",
-    { x, y, r } = LAMP[dir];
+    side = dir === "left";
   const free = side
     ? sleeved(
         "near",
         isRaised ? RAISED_SIDE : to(POSE.side, 0.68),
-        cut,
+        SLEEVE,
         "across",
       )
-    : sleeved("r", isRaised ? RAISED : to(POSE.front, 0.68), cut, "under");
+    : sleeved("r", isRaised ? RAISED : to(POSE.front, 0.68), SLEEVE, "under");
   if (isRaised) return { armR: free };
-  // A bigger lamp stands further out, its leaf still in the palm.
-  const lamp = lampIn({ x: x - 20 * (grown - 1), y, r: r * grown }, small);
+  const lamp = lampIn(LAMP[dir], small);
   const holding = side
-    ? sleeved("far", to(POSE.far, 0.68), cut, "under")
-    : sleeved("l", to(otherArm(POSE.front), 0.68), cut, "under");
+    ? sleeved("far", to(POSE.far, 0.68), SLEEVE, "under")
+    : sleeved("l", to(otherArm(POSE.front), 0.68), SLEEVE, "under");
   return { armR: free, armL: { ...holding, under: lamp } };
 };
 
@@ -135,12 +129,12 @@ const JAW: Pt[] = [
 ];
 /** What the hat does to the head under it: its shade, its strap, its ribbons. */
 const underHat =
-  (dir: TailorView["dir"], ribbons: boolean): Piece =>
+  (dir: TailorView["dir"]): Piece =>
   (k) => {
     const run = STRAP[dir];
     return (
       hatShade(k, HAT[dir], INK) +
-      (ribbons ? (RIBBONS[dir] ?? []) : [])
+      (RIBBONS[dir] ?? [])
         .map((points, i) => flying(k, `tail${i}`, points, [4, 9], VIOLET))
         .join("") +
       (run ? strap(run, INK, 2.4) : "") +
@@ -182,65 +176,30 @@ const RIBBONS: Partial<Record<TailorView["dir"], readonly (readonly Pt[])[]>> =
       ],
     ],
   };
-interface Direction {
-  cut: DressCut;
-  sleeve: SleeveCut;
-  lamp: number;
-  collar: boolean;
-  ribbons: boolean;
-  flowerAt?: number | null;
-}
-const costume = ({
-  cut,
-  sleeve: sewnSleeve,
-  lamp,
-  collar,
-  ribbons,
-  flowerAt,
-}: Direction): TailoredCostume => ({
+export const TIDEFIN: TailoredCostume = {
   dress(view) {
     const { dir } = view,
       side = dir === "left",
       back = dir === "up",
       [left, right] = legsAt(dir);
     return {
-      ...armsOf(view, sewnSleeve, lamp),
+      ...armsOf(view),
       legL: { over: trouser(left) },
       legR: { over: trouser(right) },
-      ...(dir === "down" && { wings: { over: panelBehind(cut.behind) } }),
+      ...(dir === "down" && { wings: { over: panelBehind(HANGING.behind) } }),
       body: {
         // From behind the collar goes with the dress: the blade lies over it.
         over: (k) =>
           underDress(side)(k) +
           dress(dir, {
-            cut,
-            flowerAt,
+            cut: HANGING,
             worn: (panel) => (panel ? "" : bladeStrap(dir)),
           })(k) +
-          (back && collar
-            ? group(lotusCollar(k, dir), "translate(0 1.6)")
-            : ""),
+          (back ? group(lotusCollar(k, dir), "translate(0 1.6)") : ""),
       },
-      ...(collar && !back && { scarf: { over: (k) => lotusCollar(k, dir) } }),
-      head: { over: underHat(dir, ribbons) },
+      ...(!back && { scarf: { over: (k) => lotusCollar(k, dir) } }),
+      head: { over: underHat(dir) },
       flame: { over: (k) => poemHat(k, dir, HAT[dir]) },
     };
   },
-});
-/** Closer to today's: the slim dress, the lamp on the palm. */
-export const TIDEFIN_A = costume({
-  cut: SLIM,
-  sleeve: SLEEVE,
-  lamp: 1,
-  collar: false,
-  ribbons: false,
-});
-/** Bolder: wide court sleeves, heavy silk, a lotus round the shoulders. */
-export const TIDEFIN_B = costume({
-  cut: HANGING,
-  sleeve: { ...SLEEVE, ease: [2.4, 4.2, 7.6], bow: 4 },
-  lamp: 1.1,
-  collar: true,
-  ribbons: true,
-  flowerAt: null,
-});
+};

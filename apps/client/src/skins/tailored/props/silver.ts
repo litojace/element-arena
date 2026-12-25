@@ -14,7 +14,7 @@ import type { Kit } from "../types";
  * a child's soul at home (khóa bạc), its chains and bells, and coins sewn in
  * rows. Bright on top, dark in the engraving.
  */
-export const SILVER = "#dfe7f1",
+const SILVER = "#dfe7f1",
   SILVER_DARK = "#54637f";
 const SHINE = "#ffffff";
 
@@ -70,7 +70,7 @@ export const soulLock = (k: Kit, [x, y]: Pt, size = 1) =>
     line("M-9 -3.4Q-6 -5.4 -3 -4", SHINE, 1.2, 0.95)
   }</g>`;
 /** One coin, stamped with a ring, on its thread. */
-export const coin = ([x, y]: Pt, r = 2.6) =>
+const coin = ([x, y]: Pt, r = 2.6) =>
   dot(x + 0.2, y + 0.5, r + 0.5, r + 0.5, "#26304a", 0.95) +
   dot(x, y, r, r, "#aebbd0") +
   dot(x - 0.2, y - 0.3, r * 0.86, r * 0.86, SILVER) +
@@ -86,30 +86,3 @@ export const coinRow = (points: readonly Pt[], r: number) =>
   points
     .map((at, i) => (i % 2 ? coin(at, r) : lit(coin(at, r), SHINE, "twinkle")))
     .join("");
-/** A wool pompom, shaded, with a few loose ends. */
-export const pompom = (
-  k: Kit,
-  name: string,
-  [x, y]: Pt,
-  r: number,
-  tones: readonly [string, string, string],
-) =>
-  path(
-    Array.from({ length: 11 }, (_, i) => {
-      const a = (i * 2 * Math.PI) / 11,
-        b = a + Math.PI / 11;
-      const at = (angle: number, reach: number) =>
-        `${(x + Math.cos(angle) * reach).toFixed(1)} ${(y + Math.sin(angle) * reach).toFixed(1)}`;
-      return `${i ? "" : `M${at(a - Math.PI / 11, r * 0.94)}`}Q${at(a, r * 1.2)} ${at(b, r * 0.94)}`;
-    }).join("") + "Z",
-    k.radial(
-      name,
-      [x - r * 0.35, y - r * 0.45, r * 1.5],
-      [
-        [0, tones[0]],
-        [0.45, tones[1]],
-        [1, tones[2]],
-      ],
-    ),
-    ' stroke-width="1.4"',
-  );

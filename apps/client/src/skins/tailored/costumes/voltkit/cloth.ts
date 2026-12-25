@@ -14,7 +14,3 @@ export const GOLD = "#f2c14e",
   GOLD_LIT = "#fff0b0",
   GOLD_DEEP = "#9a6414",
   CHECK = "#d8322b";
-export const SASH = fabric("silk", "#e0342b", {
-  light: "#ff9d7c",
-  deep: "#7d1226",
-});

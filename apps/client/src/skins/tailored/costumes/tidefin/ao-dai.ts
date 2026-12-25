@@ -7,12 +7,11 @@ import {
   type Pt,
 } from "../../../../champion-redesign/kit";
 import { TODAY_FIGURE } from "../../../../champion-redesign/plush/soft";
-import { drape, sewn, type Drape } from "../../drape";
+import type { Drape } from "../../drape";
 import { openShoulders, shoulderCloth } from "../../bodice";
 import { clothFill, fabric, type Fabric } from "../../fabric";
 import { fading, fold, headShade, hem, seam } from "../../folds";
 import { lit } from "../../glow";
-import { lotusThread } from "../../props/lotus";
 import type { Kit, Piece, TailorView } from "../../types";
 
 /**
@@ -35,7 +34,6 @@ export const GOLD = "#f2c14e",
   GOLD_LIT = "#fff0b0",
   GOLD_DEEP = "#8f5b14";
 
-type Rows = Parameters<typeof drape>[0];
 interface PanelCut {
   shape: string;
   /** Where the cloth lies, for what is embroidered on it. */
@@ -56,243 +54,6 @@ export interface DressCut {
   /** The back panel, where it is seen past the front one. */
   behind: PanelCut;
 }
-const bodice = (rows: Rows) => drape(rows);
-
-/** Closer to today's: a slim dress that falls straight and lifts at one corner. */
-export const SLIM: DressCut = {
-  front: {
-    shape:
-      "M82 106Q78 112 75.6 120.6Q72.4 131 74.4 140.6Q75.6 146 74.4 150Q76.6 160 71 170.4Q95 176.6 119.4 171.6Q124.4 160 125.6 150Q124.6 146 125.6 140.6Q127.6 131 124.4 120.6Q122 112 118 106Z",
-    on: bodice([
-      [112, 80, 120, 4],
-      [124, 74.6, 125.4, 5],
-      [141, 74.4, 125.6, 5],
-      [156, 75, 125, 5],
-      [171, 70.6, 119.8, 5],
-    ]),
-    foot: [
-      [70, 170],
-      [82, 173.4],
-      [100, 174.4],
-      [120, 171.2],
-    ],
-    slits: [
-      [
-        [74.4, 146],
-        [75.6, 158],
-        [70.6, 171],
-      ],
-      [
-        [125.6, 146],
-        [124.6, 158],
-        [119.4, 172],
-      ],
-    ],
-    folds: [
-      [
-        [
-          [78, 128],
-          [84, 141],
-          [80, 158],
-          [79, 173],
-        ],
-        7,
-        0.62,
-      ],
-      [
-        [
-          [120, 126],
-          [114.6, 141],
-          [114, 158],
-          [108, 174],
-        ],
-        8,
-        0.7,
-      ],
-      [
-        [
-          [97, 145],
-          [96, 158],
-          [92, 175],
-        ],
-        -5,
-        0.42,
-      ],
-    ],
-    reach: [-0.8, 0.8],
-  },
-  side: [
-    {
-      shape:
-        "M90 108Q81 112 77.4 121.6Q74.4 131 76 140.6Q76.4 152 66 168.6Q79 174.6 93.6 172.4Q100 160 102.4 146L106 128L104 108Z",
-      on: bodice([
-        [112, 82, 117, 4],
-        [124, 76.4, 124, 5],
-        [141, 75.6, 128, 5],
-        [156, 72, 108, 4],
-        [170, 65.6, 95, 4],
-      ]),
-      foot: [
-        [65, 168.4],
-        [78, 172.6],
-        [94, 172],
-      ],
-      slits: [
-        [
-          [102.4, 145],
-          [99.6, 160],
-          [93.4, 173],
-        ],
-      ],
-      folds: [
-        [
-          [
-            [84, 130],
-            [84.6, 146],
-            [79, 172],
-          ],
-          6,
-          0.5,
-        ],
-        [
-          [
-            [95, 142],
-            [92, 156],
-            [86, 174],
-          ],
-          5,
-          0.5,
-        ],
-      ],
-      reach: [-0.74, 0.74],
-    },
-    {
-      shape:
-        "M100 108L99 128L102 146Q107 160 114 172.6Q128 174.6 140 168.4Q130.6 154 128 140.6Q128 130 122.6 120.6Q118.6 112 112 108Z",
-      on: bodice([
-        [112, 82, 117, 4],
-        [124, 76.4, 124, 5],
-        [141, 75.6, 128, 5],
-        [156, 104, 133, 4],
-        [170, 112, 140.6, 4],
-      ]),
-      foot: [
-        [113, 172],
-        [127, 173],
-        [141, 168],
-      ],
-      slits: [
-        [
-          [102, 145],
-          [106.6, 160],
-          [114, 173],
-        ],
-      ],
-      folds: [
-        [
-          [
-            [118, 128],
-            [116, 144],
-            [126, 173],
-          ],
-          8,
-          0.7,
-        ],
-        [
-          [
-            [108, 142],
-            [111, 156],
-            [119, 174],
-          ],
-          5,
-          0.46,
-        ],
-      ],
-      reach: [-0.72, 0.72],
-    },
-  ],
-  back: {
-    shape:
-      "M82 106Q78 112 75.6 120.6Q72.4 131 74.4 140.6Q75.6 146 74.4 150Q75 160 74 171Q100 177.4 126.6 171Q125 160 125.6 150Q124.6 146 125.6 140.6Q127.6 131 124.4 120.6Q122 112 118 106Z",
-    on: bodice([
-      [112, 80, 120, 4],
-      [124, 74.6, 125.4, 5],
-      [141, 74.4, 125.6, 5],
-      [156, 74.6, 125.4, 5],
-      [171, 73.4, 126.6, 5.4],
-    ]),
-    foot: [
-      [73, 170.6],
-      [87, 174],
-      [100, 175],
-      [113, 174],
-      [127.4, 170.6],
-    ],
-    slits: [
-      [
-        [74.4, 146],
-        [74.6, 158],
-        [73.6, 172],
-      ],
-      [
-        [125.6, 146],
-        [125.4, 158],
-        [126.6, 172],
-      ],
-    ],
-    folds: [
-      [
-        [
-          [80, 128],
-          [86, 141],
-          [84, 158],
-          [84, 174],
-        ],
-        7,
-        0.6,
-      ],
-      [
-        [
-          [120, 128],
-          [114, 141],
-          [116, 158],
-          [117, 174],
-        ],
-        8,
-        0.7,
-      ],
-      [
-        [
-          [100, 140],
-          [100, 157],
-          [99, 175],
-        ],
-        -4,
-        0.4,
-      ],
-    ],
-    reach: [-0.84, 0.84],
-  },
-  behind: {
-    shape:
-      "M76 144Q72 158 64.6 167.6Q82 172 100 172Q120 172 133.6 168.6Q127.6 158 124 144Z",
-    on: bodice([
-      [144, 76, 124, 4],
-      [158, 71, 128, 4],
-      [168, 64.6, 133.6, 4],
-    ]),
-    foot: [
-      [64, 167.4],
-      [82, 170.6],
-      [100, 171.4],
-      [118, 170.8],
-      [134, 168],
-    ],
-    slits: [],
-    folds: [],
-    reach: [-0.9, 0.9],
-  },
-};
 
 // -------------------------------------------------------------- Embroidery
 /**
@@ -347,7 +108,7 @@ const buttons = (places: readonly Pt[]) =>
     )
     .join("");
 /** The collar: a stiff band that stands round the neck, piped in gold. */
-export const standCollar = (k: Kit, side: boolean, cloth: Fabric) => {
+const standCollar = (k: Kit, side: boolean, cloth: Fabric) => {
   const [l, r] = side ? [83, 113] : [86, 114];
   const d = `M${l} 111Q${(l + r) / 2} 119 ${r} 111L${r + 1.4} 118Q${(l + r) / 2} 127 ${l - 1.4} 118Z`;
   return k.form(
@@ -400,20 +161,14 @@ const closing = () => {
   );
 };
 
-export interface DressStyle {
+interface DressStyle {
   cut: DressCut;
   /** What is worn over a panel, inside its edge (in profile the back one is 1). */
   worn?: (panel: number) => string;
-  rows?: number;
-  /** How far down the back the embroidered lotus sits; null for none. */
-  flowerAt?: number | null;
 }
 /** The dress in one view: on the body, over the trousers. */
 export const dress =
-  (
-    dir: TailorView["dir"],
-    { cut, worn, rows = 5, flowerAt = 131 }: DressStyle,
-  ): Piece =>
+  (dir: TailorView["dir"], { cut, worn }: DressStyle): Piece =>
   (k) => {
     if (dir === "left") {
       const [front, back] = cut.side;
@@ -424,7 +179,7 @@ export const dress =
           back,
           BLUE,
           [98, 120, 136, 146],
-          scales(back, 166, { rows }) +
+          scales(back, 166) +
             (worn?.(1) ?? "") +
             fading(
               k,
@@ -447,7 +202,7 @@ export const dress =
           front,
           BLUE,
           [70, 122, 108, 140],
-          scales(front, 166, { rows }) + (worn?.(0) ?? "") + headShade(k, BLUE),
+          scales(front, 166) + (worn?.(0) ?? "") + headShade(k, BLUE),
           front.shape.replace(/L106 128L104 108Z$/, ""),
         ) +
         standCollar(k, true, BLUE)
@@ -477,13 +232,8 @@ export const dress =
           true,
         ) +
           shoulderCloth(k, BLUE) +
-          scales(cloth, 166.6, { rows }) +
-          (back
-            ? seam(cloth.on.down(0, 118, 141), BLUE, 1.2) +
-              (flowerAt === null
-                ? ""
-                : sewn(lotusThread(), cloth.on.spot(0, flowerAt), 1.15))
-            : closing()) +
+          scales(cloth, 166.6) +
+          (back ? seam(cloth.on.down(0, 118, 141), BLUE, 1.2) : closing()) +
           (worn?.(0) ?? "") +
           headShade(k, BLUE),
         outline,

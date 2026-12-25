@@ -2123,7 +2123,6 @@ export class FighterRig {
         held,
         mount,
         facing: dir,
-        raised: this.raised,
         flat: this.groundFlat,
         drop: this.drop,
         groundY: ground,

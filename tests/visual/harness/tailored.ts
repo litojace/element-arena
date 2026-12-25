@@ -1,14 +1,13 @@
-// Another drawing of the tailored costumes (apps/client/src/skins/tailored/)
-// than the one the game wears, when the page asks for one: `__tailored` set
-// before it loads, or VITE_TAILORED for a whole server.
+// The drawing from before the tailored costumes (apps/client/src/skins/tailored/)
+// when the page asks for it: `__tailored` set to "today" before it loads, or
+// VITE_TAILORED=today for a whole server.
 import {
-  askedFor,
   SKIN_STAGES,
   tailoredLooks,
   type Version,
 } from "../../../scripts/costumes-2-0/looks";
 import { useRedesignCrops } from "../../../apps/client/src/champion-redesign/registry";
-import { previewTailored } from "../../../apps/client/src/skins/tailored/preview";
+import { previewUntailored } from "../../../apps/client/src/skins/tailored/preview";
 import "../../../apps/client/src/skins/tailored/index";
 
 const { __tailored, __redesignCrops } = window as {
@@ -17,9 +16,9 @@ const { __tailored, __redesignCrops } = window as {
 };
 const version: Version =
   __tailored ?? (import.meta.env.VITE_TAILORED || "pick");
-if (version !== "pick")
+if (version === "today")
   for (const { key, look } of tailoredLooks(SKIN_STAGES)) {
-    previewTailored(look!.skin, askedFor(version));
+    previewUntailored(look!.skin, true);
     // Nothing is cut off where the page brings no measured crops.
     if (!__redesignCrops) {
       const all = Object.fromEntries(

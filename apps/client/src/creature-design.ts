@@ -3,7 +3,7 @@ import { onRaisedArm } from "./skins/arm-seat";
 import { onRaisedShoulder } from "./skins/shoulder-seat";
 import { nearEarInFront } from "./skins/ear-and-hat";
 import { sleeveOf } from "./skins/sleeves";
-import { tailoredDirection, tailoredFor } from "./skins/tailored/preview";
+import { tailoredFor } from "./skins/tailored/preview";
 import { wearTailored } from "./skins/tailored/wear";
 import { underMantle } from "./skins/under-mantle";
 import { headSeat } from "./skins/head-seat";
@@ -1312,7 +1312,7 @@ function dressLayers(
       dir,
       arms: raised ? "raised" : "rest",
       small,
-      outfit: `${look.skin}-t${tailoredDirection(look.skin)}`,
+      outfit: look.skin,
     });
   /** How much of a layer is what a skin holds, under a redesigned arm. */
   const inPaw: Partial<Record<CreaturePart, number>> = {};

@@ -35,7 +35,7 @@ const SIDE_DRAPE = drape([
 ]);
 
 /** The back flap, seen past the front one through the slits at the hips. */
-export const behindFlap = (k: Kit, side: boolean) =>
+const behindFlap = (k: Kit, side: boolean) =>
   k.form(
     side
       ? "M74 146Q71 156 65.4 162.6Q84 168.8 101 168.8Q119 168.6 136 162Q131 154 129 146Z"
@@ -233,7 +233,7 @@ const moonEmblem = (k: Kit) =>
   dot(3.4, -3.8, 3, 2.2, "#8a5a1c", 0.85) +
   dot(-4.6, -0.6, 2, 1.4, "#8a5a1c", 0.85) +
   `<circle r="9.6" fill="none" stroke="${GOLD_LIT}" stroke-width="1" stroke-dasharray="1.6 1.3"/>`;
-export const shirtBack = (k: Kit, moon = true) => {
+export const shirtBack = (k: Kit) => {
   const on = FRONT_DRAPE;
   return (
     behindFlap(k, false) +
@@ -306,7 +306,7 @@ export const shirtBack = (k: Kit, moon = true) => {
         sewnOn:
           seam(on.along(125, -0.96, 0.96), BLUE, 1.3) +
           stitches(on.level(127, -0.96, 0.96), GOLD, 0.9) +
-          (moon ? sewn(moonEmblem(k), on.spot(0, 135.6), 1.05) : "") +
+          sewn(moonEmblem(k), on.spot(0, 135.6), 1.05) +
           hem(on.level(159.6), BLUE, "#24589c", BLUE.light, 2.4) +
           starBand(on, 153.4),
       },

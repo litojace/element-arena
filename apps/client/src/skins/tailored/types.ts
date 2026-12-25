@@ -1,6 +1,5 @@
 import type { CreaturePart } from "../../creature-design";
 import type { ArmPose, RedesignView } from "../../champion-redesign/registry";
-import type { RaisedArms } from "../../champion-redesign/rig-limbs";
 import type { Kit } from "../../champion-redesign/plush/soft";
 
 /**
@@ -44,9 +43,9 @@ export interface TailoredCostume {
   /**
    * Where its lamp's candle burns, in the picture's own units (as the rig's
    * mounts take them), for the living flame the rig draws over it
-   * (legend-props.ts). `raised`: the arms that show their raised drawing now.
+   * (legend-props.ts).
    */
-  candle?: (dir: "down" | "left", raised?: RaisedArms) => Candle;
+  candle?: (dir: "down" | "left") => Candle;
   /** Takes off what the champion itself holds (SkinArt.heldOff). */
   heldOff?: boolean;
   dress: (view: TailorView) => TailoredLayers;

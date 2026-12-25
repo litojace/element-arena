@@ -14,8 +14,7 @@ import { drape, sewn, type Drape } from "../../drape";
 import { clothFill, fabric } from "../../fabric";
 import { fading, fold, headShade, seam } from "../../folds";
 import { pleated } from "../../pleats";
-import { coin } from "../../props/silver";
-import type { Kit, Piece, TailorView } from "../../types";
+import type { Piece, TailorView } from "../../types";
 
 /**
  * The dress of the Black H'Mông of Sa Pa: hemp dyed over and over in indigo
@@ -90,7 +89,7 @@ export const stitchedBand = (
   );
 };
 /** The same work along an edge: cords with stitches between them. */
-export const facing = (run: readonly Pt[], width = 6) => {
+const facing = (run: readonly Pt[], width = 6) => {
   const d = smooth(run, false);
   const dashes = (color: string, w: number, dash: string, shift = 0) =>
     `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-dasharray="${dash}" stroke-dashoffset="${shift}" stroke-linecap="butt"/>`;
@@ -109,7 +108,7 @@ const JACKET = {
     "M82 106Q74 111 71.6 119Q66.8 134 68 149.6Q100 159 132 149.6Q133.2 134 128.4 119Q126 111 118 106Z",
   side: "M85 106Q78.6 111 76.6 119Q71 134 72.4 149.6Q100 158.6 126.6 149.6Q127.4 134 122.4 119Q120 111 114 106Z",
 };
-export const TORSO: Record<"front" | "side", Drape> = {
+const TORSO: Record<"front" | "side", Drape> = {
   front: drape([
     [108, 78, 122, 5],
     [119, 71.6, 128.4, 6],
@@ -344,23 +343,17 @@ export const belt =
   };
 
 // ---------------------------------------------------------------- The skirt
-export interface SkirtCut {
-  /** The hem's ends, from the front and from the side, and how low it hangs. */
-  front: readonly [number, number];
-  side: readonly [number, number];
-  hem: number;
-  pleats: number;
-  /** An apron over it, in front. */
-  apron?: boolean;
-}
+/** The hem's ends in each view, and how low it hangs. */
+const HEM = { front: [62, 138], side: [66, 133], y: 164 } as const,
+  PLEATS = 11;
 const WAIST = 147;
 export const skirt =
-  (dir: TailorView["dir"], cut: SkirtCut): Piece =>
+  (dir: TailorView["dir"]): Piece =>
   (k) => {
     const side = dir === "left",
-      [left, right] = side ? cut.side : cut.front,
+      [left, right] = side ? HEM.side : HEM.front,
       [waistL, waistR] = side ? [73, 126] : [69, 131],
-      long = cut.hem - WAIST;
+      long = HEM.y - WAIST;
     const on = drape([
       [WAIST, waistL, waistR, 8],
       [
@@ -369,14 +362,14 @@ export const skirt =
         waistR + (right - waistR) * 0.52,
         8,
       ],
-      [cut.hem, left, right, 8.6],
+      [HEM.y, left, right, 8.6],
     ]);
-    const folds = pleated(on, cut.pleats, 1.9);
+    const folds = pleated(on, PLEATS, 1.9);
     const v = (t: number) => WAIST + long * t;
     const cross = ([x, y]: Pt) =>
       `M${(x - 1.2).toFixed(1)} ${(y - 1.2).toFixed(1)}l2.4 2.4m0 -2.4l-2.4 2.4`;
     const outline = `${on.level(WAIST)}${folds
-      .points(cut.hem)
+      .points(HEM.y)
       .reverse()
       .map(([x, y]) => `L${x.toFixed(1)} ${y.toFixed(1)}`)
       .join("")}Z`;
@@ -390,7 +383,7 @@ export const skirt =
         line(folds.level(v(0.56)) + folds.level(v(0.72)), STITCH.yellow, 1.1) +
         flat(folds.band(v(0.78), v(0.86)), STITCH.green) +
         line(folds.level(v(0.92)), WAX, 1, 0.9) +
-        folds.relief(WAIST, cut.hem, HEMP.deep, HEMP.light) +
+        folds.relief(WAIST, HEM.y, HEMP.deep, HEMP.light) +
         fading(k, "waist", on.along(WAIST), -9, HEMP.deep, 0.8, true) +
         fading(
           k,
@@ -398,113 +391,82 @@ export const skirt =
           [
             [right + 1, WAIST - 4],
             [right + 2, v(0.6)],
-            [right + 2, cut.hem + 6],
+            [right + 2, HEM.y + 6],
           ],
           -26,
           HEMP.deep,
           0.62,
           true,
-        ) +
-        (cut.apron && dir !== "up" ? apron(k, on, side, cut.hem) : ""),
+        ),
     );
   };
-/** The long front cloth, bordered in stitching, with coins along its foot. */
-const apron = (k: Kit, on: Drape, side: boolean, hem: number) => {
-  const [u0, u1] = side ? [-0.86, -0.2] : [-0.34, 0.34];
-  const foot = hem - 1.6;
-  const edge = [
-    ...on.down(u0, WAIST, foot, 3),
-    ...on.along(foot, u0, u1, 5).slice(1, -1),
-    ...on.down(u1, WAIST, foot, 3).reverse(),
-  ];
-  return (
-    flat(
-      `M${edge.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L")}Z`,
-      "#1a2350",
-    ) +
-    fold(k, "ap", on.down((u0 + u1) / 2, WAIST, foot, 3), 5, HEMP, {
-      depth: 0.6,
-    }) +
-    facing(edge, 5) +
-    [0.2, 0.5, 0.8]
-      .map((t) => {
-        const { x, y } = on.spot(u0 + (u1 - u0) * t, foot - 6.4);
-        return coin([x, y], 1.9);
-      })
-      .join("")
-  );
-};
-
 // ------------------------------------------------------------- Sleeve caps
 /**
  * A short full sleeve round the root of a fin, on the viewer's right: gathered
  * at the shoulder, held by a stitched cuff the fin comes out of. It moves with
- * the fin. `full` is how much further it puffs.
+ * the fin.
  */
 const ARMPIT: Pt = [121, 138.6];
 /** What a sleeve leaves of its fin: all of it past the cuff. */
 export const PAST_CUFF = "M127 60L260 60L260 210L127 210Z";
-export const sleeveCap =
-  (full = 0): Piece =>
-  (k) => {
-    const out = 135 + full;
-    const cuff: Pt[] = [
-      [out - 4, 109 - full * 0.5],
-      [out + 1.6, 117],
-      [out + 3.4, 130],
-      [out + 1, 142],
-      [out - 5, 150 + full * 0.4],
-    ];
-    // Where the cloth is gathered, from the shoulder to the cuff.
-    const gathers: Pt[][] = [
-      [
-        [115, 118],
-        [123, 114.6],
-        [out - 2, 115],
-      ],
-      [
-        [115, 127],
-        [124, 126.6],
-        [out - 1, 128],
-      ],
-      [
-        [115, 137],
-        [124, 139.4],
-        [out - 3, 141],
-      ],
-    ];
-    const edge = smooth(cuff, false).replace(/^M\S+ [^C]+/, "");
-    const upper = `Q124 ${105.6 - full} ${out - 4} ${109 - full * 0.5}${edge}`;
-    // Up to the armpit, clear of the belt: the bodice goes on from there.
-    const lower = `Q${out - 10} 149 ${ARMPIT[0]} ${ARMPIT[1]}`;
-    return (
-      k.form(
-        `M112 110${upper}${lower}Q115 124 112 110Z`,
-        clothFill(k, "cap", HEMP, [120, 108, 140, 148]),
-        gathers
-          .map((run, i) =>
-            fold(k, `c${i}`, run, 5, HEMP, { depth: 0.8, crease: 1.4 }),
-          )
-          .join("") +
-          fading(
-            k,
-            "root",
-            [
-              [114, 108],
-              [113, 130],
-              [116, 150],
-            ],
-            -11,
-            HEMP.deep,
-            0.8,
-            true,
-          ) +
-          facing(
-            cuff.map(([x, y]): Pt => [x - 1.6, y]),
-            6,
-          ),
-        { outline: `M112 110${upper}${lower}` },
-      ) +
-      flat(taper([ARMPIT, [119.4, 133], [118.2, 128]], CHAMPION_OUTLINE), INK)
-    );
-  };
+export const sleeveCap: Piece = (k) => {
+  const out = 135;
+  const cuff: Pt[] = [
+    [out - 4, 109],
+    [out + 1.6, 117],
+    [out + 3.4, 130],
+    [out + 1, 142],
+    [out - 5, 150],
+  ];
+  // Where the cloth is gathered, from the shoulder to the cuff.
+  const gathers: Pt[][] = [
+    [
+      [115, 118],
+      [123, 114.6],
+      [out - 2, 115],
+    ],
+    [
+      [115, 127],
+      [124, 126.6],
+      [out - 1, 128],
+    ],
+    [
+      [115, 137],
+      [124, 139.4],
+      [out - 3, 141],
+    ],
+  ];
+  const edge = smooth(cuff, false).replace(/^M\S+ [^C]+/, "");
+  const upper = `Q124 105.6 ${out - 4} ${109}${edge}`;
+  // Up to the armpit, clear of the belt: the bodice goes on from there.
+  const lower = `Q${out - 10} 149 ${ARMPIT[0]} ${ARMPIT[1]}`;
+  return (
+    k.form(
+      `M112 110${upper}${lower}Q115 124 112 110Z`,
+      clothFill(k, "cap", HEMP, [120, 108, 140, 148]),
+      gathers
+        .map((run, i) =>
+          fold(k, `c${i}`, run, 5, HEMP, { depth: 0.8, crease: 1.4 }),
+        )
+        .join("") +
+        fading(
+          k,
+          "root",
+          [
+            [114, 108],
+            [113, 130],
+            [116, 150],
+          ],
+          -11,
+          HEMP.deep,
+          0.8,
+          true,
+        ) +
+        facing(
+          cuff.map(([x, y]): Pt => [x - 1.6, y]),
+          6,
+        ),
+      { outline: `M112 110${upper}${lower}` },
+    ) + flat(taper([ARMPIT, [119.4, 133], [118.2, 128]], CHAMPION_OUTLINE), INK)
+  );
+};

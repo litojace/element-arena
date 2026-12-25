@@ -1,4 +1,4 @@
-"""Lays the court and Lobby pictures out side by side: before, A, B and the picks,
+"""Lays the court and Lobby pictures out side by side: before and now,
 whichever were taken.
 
     python3 scripts/costumes-2-0/game/sheets.py <pictures folder> <out folder>
@@ -9,7 +9,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-VERSIONS = {"today": "Before", "a": "Direction A", "b": "Direction B", "pick": "New"}
+VERSIONS = {"today": "Before", "pick": "New"}
 VIEWS = ["front", "side", "back"]
 CHAMPIONS = ["voltkit", "tidefin", "glacelle"]
 # Where the three stand in each court's screenshot, right of the player.

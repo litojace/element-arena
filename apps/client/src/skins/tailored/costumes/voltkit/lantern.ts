@@ -2,7 +2,6 @@ import { carriedLayer } from "../../../../art/creature-part-order";
 import { proportioned } from "../../../../art/creature-scale";
 import { line, smooth, type Pt } from "../../../../champion-redesign/kit";
 import type { CreaturePart } from "../../../../creature-design";
-import type { RaisedArms } from "../../../../champion-redesign/rig-limbs";
 import { slungProp } from "../../../modern-designs";
 import { ribbonBow, RIBBON_RED } from "../../props/ong-dia-mask";
 import {
@@ -11,12 +10,7 @@ import {
   type LanternPlace,
 } from "../../props/star-lantern";
 import { INK } from "./cloth";
-import {
-  type Candle,
-  type Kit,
-  type TailoredLayers,
-  type TailorView,
-} from "../../types";
+import { type Candle, type Kit, type TailorView } from "../../types";
 
 type Dir = TailorView["dir"];
 /** A point of the art of `part`, in the finished picture. */
@@ -25,7 +19,6 @@ const pictured = (part: CreaturePart, [x, y]: Pt): Candle => {
   return { part, x: px, y: py };
 };
 
-// ------------------------------------------------- Slung on the back
 /**
  * The lantern on its rod, slung over the shoulder that the tail leaves free;
  * a red ribbon from under the scarf ties the rod on, so both paws are free in
@@ -86,69 +79,4 @@ export const rodTie = (dir: Dir) => {
 export const slungCandle = (dir: "down" | "left"): Candle => {
   const { x, y } = POLE[dir].lantern;
   return pictured(slungOn(dir), [x, y]);
-};
-
-// ------------------------------------------------------ Held out in front
-/**
- * The lantern carried in the arm the tail leaves free: where the paw is, where
- * the star hangs from there, and how far the drawing is turned back on an arm
- * drawn to be raised.
- */
-interface Carried {
-  paw: Pt;
-  star: Pt;
-  r: number;
-  turn?: number;
-  facing?: number;
-}
-const carried =
-  ({ paw, star, r, turn = 0, facing = 1 }: Carried, small: boolean) =>
-  (k: Kit) => {
-    const [x, y] = star,
-      long = Math.hypot(x, y);
-    const grip: Pt = [(-x / long) * 12, (-y / long) * 12];
-    return `<g transform="translate(${paw[0]} ${paw[1]})${turn ? ` rotate(${turn})` : ""}">${
-      bambooRod(grip, star, 4) +
-      starLantern(k, "star", { x, y, r, facing, small })
-    }</g>`;
-  };
-/**
- * In profile the far arm, and from behind the one that casts, would swing the
- * star up behind the head: there the rod is stuck through the sash, and goes
- * with the body.
- */
-const TUCKED: Record<"left" | "up", Carried> = {
-  left: { paw: [71, 151], star: [-54, -20], r: 24, facing: 0.92 },
-  up: { paw: [130, 149], star: [50, -48], r: 25 },
-};
-export const tuckedLantern = ({ dir, small }: TailorView) =>
-  dir === "down" ? () => "" : carried(TUCKED[dir], small);
-/** How far a raised arm is turned back (IN_PAWS, raised-arm.ts). */
-const RAISED_TURN = -95;
-/** From the front: in the paw. */
-const held = (raised: boolean): Carried => ({
-  paw: [raised ? 84 : 68, 151],
-  star: [-48, -50],
-  r: 25,
-  turn: raised ? RAISED_TURN : 0,
-});
-export const lanternArm = ({ dir, arms, small }: TailorView): TailoredLayers =>
-  dir === "down"
-    ? { armL: { under: carried(held(arms === "raised"), small) } }
-    : {};
-export const heldCandle = (
-  dir: "down" | "left",
-  raised?: RaisedArms,
-): Candle => {
-  const inPaw = dir === "down",
-    {
-      paw,
-      star: [x, y],
-      turn = 0,
-    } = inPaw ? held(!!raised?.armL) : TUCKED.left;
-  const a = (turn * Math.PI) / 180;
-  return pictured(inPaw ? "armL" : "body", [
-    paw[0] + x * Math.cos(a) - y * Math.sin(a),
-    paw[1] + x * Math.sin(a) + y * Math.cos(a),
-  ]);
 };

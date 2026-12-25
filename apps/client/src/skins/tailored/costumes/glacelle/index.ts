@@ -3,19 +3,11 @@ import {
   group,
   mirrored,
   mirroredPath,
-  type Pt,
 } from "../../../../champion-redesign/kit";
 import { neckRing, soulLock } from "../../props/silver";
 import type { Kit, Piece, TailoredCostume, TailorView } from "../../types";
-import { feastCap, turban, type Headdress } from "./headdress";
-import {
-  belt,
-  jacket,
-  PAST_CUFF,
-  skirt,
-  sleeveCap,
-  type SkirtCut,
-} from "./hemp";
+import { turban } from "./headdress";
+import { belt, jacket, PAST_CUFF, skirt, sleeveCap } from "./hemp";
 
 /**
  * Glacelle "Sương Sa Pa": a mountain market in the mist. Indigo hemp, batik,
@@ -45,88 +37,67 @@ const nearRoot: Piece = (k) =>
       ],
     ),
   );
-const sleevesOf = (dir: TailorView["dir"], flare: number) => {
-  const cap = sleeveCap(flare);
+const sleevesOf = (dir: TailorView["dir"]) => {
   const set =
     (piece: Piece, transform: string): Piece =>
     (k) =>
       group(piece(k), transform);
   return dir === "left"
     ? {
-        armR: { under: set(nearRoot, FIN.near), over: set(cap, FIN.near) },
-        armL: { over: set(cap, FIN.far) },
+        armR: {
+          under: set(nearRoot, FIN.near),
+          over: set(sleeveCap, FIN.near),
+        },
+        armL: { over: set(sleeveCap, FIN.far) },
       }
     : {
-        armR: { keep: PAST_CUFF, over: cap },
+        armR: { keep: PAST_CUFF, over: sleeveCap },
         armL: {
           keep: mirroredPath(PAST_CUFF),
-          over: (k: Kit) => mirrored(cap(k)),
+          over: (k: Kit) => mirrored(sleeveCap(k)),
         },
       };
 };
-/** Rings round the neck, the longest lowest; the soul lock hangs from that one. */
-const silver = (dir: TailorView["dir"], rings: number) => (k: Kit) => {
+/** One heavy ring round the neck, and the soul lock that hangs from it. */
+const silver = (dir: TailorView["dir"]) => (k: Kit) => {
   const side = dir === "left",
+    back = dir === "up",
     [l, r, mid] = side ? [80, 118, 97] : [77, 123, 100];
-  // From behind they lie close together, high on the nape.
-  const drop = dir === "up" ? 1.5 : 4.4;
-  const run = (i: number): Pt[] => [
-    [l - i * 1.2, 109 + i * 2],
-    [l + 8 - i, 120 + i * (drop - 1)],
-    [mid, (dir === "up" ? 120.6 : 123.6) + i * drop],
-    [r - 8 + i, 120 + i * (drop - 1)],
-    [r + i * 1.2, 109 + i * 2],
-  ];
-  const all = Array.from({ length: rings }, (_, i) =>
-    neckRing(run(rings - 1 - i), 3.4 - (rings - 1 - i) * 0.1),
-  ).join("");
-  if (dir === "up") return all;
-  return (
-    all + soulLock(k, [side ? 88 : 100, 129 + rings * 4], rings > 2 ? 1.12 : 1)
+  const ring = neckRing(
+    [
+      [l, 109],
+      [l + 8, 120],
+      [mid, back ? 120.6 : 123.6],
+      [r - 8, 120],
+      [r, 109],
+    ],
+    3.4,
   );
+  return back ? ring : ring + soulLock(k, [side ? 88 : 100, 133]);
 };
 /** The torso's art units set in the head's, whose parts are drawn larger. */
 const TORSO_ON_HEAD = "matrix(.735 0 0 .735 26.5 37.73)";
-interface Direction {
-  cut: SkirtCut;
-  flare: number;
-  rings: number;
-  head: Headdress;
-}
-const costume = ({ cut, flare, rings, head }: Direction): TailoredCostume => ({
+/** A short pleated skirt, one heavy ring, the hair wound in indigo. */
+export const GLACELLE: TailoredCostume = {
   dress({ dir }) {
-    const worn = head(dir);
+    const worn = turban(dir);
     return {
-      ...sleevesOf(dir, flare),
+      ...sleevesOf(dir),
       body: {
         over: (k) =>
-          skirt(dir, cut)(k) +
+          skirt(dir)(k) +
           jacket(dir)(k) +
           belt(dir, dir === "up")(k) +
-          (dir === "up" ? silver(dir, rings)(k) : ""),
+          (dir === "up" ? silver(dir)(k) : ""),
       },
       flame: worn.flame,
       // The rings lie over the sleeves, and the chin hides where they close.
       head: {
         ...worn.head,
         ...(dir !== "up" && {
-          under: (k: Kit) => group(silver(dir, rings)(k), TORSO_ON_HEAD),
+          under: (k: Kit) => group(silver(dir)(k), TORSO_ON_HEAD),
         }),
       },
     };
   },
-});
-/** Closer to today's: a short skirt, one heavy ring, the hair wound in indigo. */
-export const GLACELLE_A = costume({
-  cut: { front: [62, 138], side: [66, 133], hem: 164, pleats: 11 },
-  flare: 0,
-  rings: 1,
-  head: turban,
-});
-/** Bolder: feast-day dress. A full bell of pleats, an apron, rings on rings, the tall cap. */
-export const GLACELLE_B = costume({
-  cut: { front: [48, 152], side: [54, 146], hem: 168, pleats: 15, apron: true },
-  flare: 4,
-  rings: 3,
-  head: feastCap,
-});
+};

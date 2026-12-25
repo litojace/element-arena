@@ -1,7 +1,7 @@
 // The trial costumes' lights over one round of them, standing still: when each
 // kind is at its brightest and at its lowest (animation/rig.ts, lumeStrength).
-//   VITE_TAILORED=a npx tsx scripts/costumes-2-0/lights.ts <out.png>
-// VITE_TAILORED left out: today's costumes.
+//   npx tsx scripts/costumes-2-0/lights.ts <out.png>
+// VITE_TAILORED=today: the costumes of before.
 import { CHARACTERS } from "@arena/shared";
 import { withHarness } from "../champion-redesign/harness";
 import { saveSheet } from "../champion-redesign/sheet";

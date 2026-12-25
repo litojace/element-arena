@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { CharacterId } from "@arena/shared";
 import { fightAssets, rigAssets } from "../../apps/client/src/animation/assets";
 import {
@@ -7,15 +7,10 @@ import {
   type CreaturePart,
 } from "../../apps/client/src/creature-design";
 import {
-  heldCandle,
   POLE,
   slungCandle,
 } from "../../apps/client/src/skins/tailored/costumes/voltkit/lantern";
-import {
-  previewTailored,
-  tailoredFor,
-  type Direction,
-} from "../../apps/client/src/skins/tailored/preview";
+import { tailoredFor } from "../../apps/client/src/skins/tailored/preview";
 import "../../apps/client/src/skins/tailored";
 
 // What a tailored costume carries: painted bolder for a fight, and lit where
@@ -75,21 +70,14 @@ function originOf(transforms: readonly string[]) {
   return { x, y };
 }
 
-afterEach(() => {
-  for (const id of ["voltkit", "tidefin"])
-    previewTailored(`${id}-hon-viet`, null);
-});
-
 describe("the star lantern's living flame", () => {
-  it.each(["down", "left"] as const)("burns in A's lantern (%s)", (dir) => {
-    previewTailored(LOOK.skin, "a");
+  it.each(["down", "left"] as const)("burns in the lantern (%s)", (dir) => {
     const { part, x, y } = slungCandle(dir),
       lit = litAt(draw(dir, part as "body"));
     expect(lit.x).toBeCloseTo(x, 0);
     expect(lit.y).toBeCloseTo(y, 0);
   });
   it("hangs as far out and as high from behind", () => {
-    previewTailored(LOOK.skin, "a");
     const front = litAt(draw("down", "body")),
       behind = creatureParts.flatMap((part) => allLit(draw("up", part)));
     expect(
@@ -100,25 +88,11 @@ describe("the star lantern's living flame", () => {
       `front ${JSON.stringify(front)}, behind ${JSON.stringify(behind)}`,
     ).toBe(true);
   });
-  it.each([
-    ["down", false],
-    ["down", true],
-    ["left", false],
-  ] as const)("burns in B's lantern (%s, arm raised: %s)", (dir, raised) => {
-    previewTailored(LOOK.skin, "b");
-    const { part, x, y } = heldCandle(dir, { armL: raised, armR: false }),
-      lit = litAt(
-        draw(dir, part as "body" | "armL", raised ? "raised" : "rest"),
-      );
-    expect(lit.x).toBeCloseTo(x, 0);
-    expect(lit.y).toBeCloseTo(y, 0);
-  });
 });
 
 // The scarf's layer is over the near arm in profile (creature-profile.ts):
 // ends drawn there hid the sleeve of the arm that casts.
-it("hangs Voltkit A's scarf ends behind the near arm in profile", () => {
-  previewTailored(LOOK.skin, "a");
+it("hangs Voltkit's scarf ends behind the near arm in profile", () => {
   const FRINGE = "#fff3dc",
     fringed = (dir: "down" | "left", part: "body" | "scarf") =>
       creatureSvgRenderer(
@@ -134,7 +108,7 @@ it("hangs Voltkit A's scarf ends behind the near arm in profile", () => {
 
 // With both paws free, the ribbon is all that holds the lantern on.
 it.each(["down", "left", "up"] as const)(
-  "A's ribbon is knotted on the lantern's rod (%s)",
+  "the ribbon is knotted on the lantern's rod (%s)",
   (dir) => {
     const { lantern, foot, tie } = POLE[dir],
       knot = tie[tie.length - 1],
@@ -151,15 +125,12 @@ it.each(["down", "left", "up"] as const)(
 
 describe("the costumes' lights", () => {
   const costumes = (["voltkit", "tidefin", "glacelle"] as const).flatMap((id) =>
-    (["a", "b"] as const).flatMap((direction) =>
-      ([false, true] as const).map((small) => ({ id, direction, small })),
-    ),
+    ([false, true] as const).map((small) => ({ id, small })),
   );
   it.each(costumes)(
-    "$id $direction keeps a light that breathes and one that glints (in a fight: $small), and never blinks",
-    ({ id, direction, small }) => {
+    "$id keeps a light that breathes and one that glints (in a fight: $small), and never blinks",
+    ({ id, small }) => {
       const look = { skin: `${id}-hon-viet`, stage: 1 };
-      previewTailored(look.skin, direction);
       for (const dir of ["down", "left"] as const) {
         const draw = creatureSvgRenderer(
           id,
@@ -200,13 +171,11 @@ describe("props in a fight", () => {
     return marks(atob(texture!.url.split(",")[1]));
   };
   it.each([
-    ["voltkit", "a", "backpiece"],
-    ["voltkit", "b", "armL"],
-    ["voltkit", "a", "head"],
-    ["tidefin", "b", "armL"],
-  ] as const)("%s %s draws a bolder %s", (id, direction, part) => {
+    ["voltkit", "backpiece"],
+    ["voltkit", "head"],
+    ["tidefin", "armL"],
+  ] as const)("%s draws a bolder %s", (id, part) => {
     const look = { skin: `${id}-hon-viet`, stage: 1 };
-    previewTailored(look.skin, direction as Direction);
     const [whole, small] = [false, true].map((forFight) =>
       marks(
         creatureSvgRenderer(
@@ -221,7 +190,6 @@ describe("props in a fight", () => {
       ),
     );
     expect(small).toBeLessThan(whole);
-    // Textures, made anew: whole sets are kept per look, whatever the direction.
     const textured = (forFight: boolean) =>
       marksOf(rigAssets(id as CharacterId, look, ["down"], forFight), part);
     expect(textured(true)).toBe(small);
@@ -229,7 +197,6 @@ describe("props in a fight", () => {
   });
   it("gives a fight the bold set and the Lobby the whole one", () => {
     const look = { skin: "tidefin-hon-viet", stage: 1 };
-    previewTailored(look.skin, "b");
     expect(marksOf(fightAssets("tidefin", look), "armL")).toBeLessThan(
       marksOf(rigAssets("tidefin", look), "armL"),
     );
@@ -239,7 +206,6 @@ describe("props in a fight", () => {
 describe("a rig in a tailored costume", () => {
   it("draws the outfit once for each view and arm pose, not again for every expression or stage", () => {
     const skin = "glacelle-hon-viet";
-    previewTailored(skin, "a");
     const dress = vi.spyOn(tailoredFor(skin)!, "dress");
     // For a fight, as no other test here draws it: the last outfit is remembered.
     for (const stage of [1, 3])
@@ -260,19 +226,15 @@ describe("Tidefin's lamp and blade", () => {
   const look = { skin: "tidefin-hon-viet", stage: 3 };
   const piece = (dir: "down" | "left" | "up", part: "body" | "armL" | "armR") =>
     creatureSvgRenderer("tidefin", dir, "normal", look)(part, CANVAS);
-  it.each(["a", "b"] as const)(
-    "%s carries the lamp in the paw that never draws the blade, and never raises it",
-    (direction) => {
-      previewTailored(look.skin, direction);
-      for (const dir of ["down", "left", "up"] as const) {
-        expect(piece(dir, "armL"), dir).toContain('class="lume"');
-        expect(piece(dir, "armR"), dir).not.toContain('class="lume"');
-      }
-      const raised = rigAssets("tidefin", look)
-        .map(({ key }) => key)
-        .filter((key) => key.includes("-raised"));
-      expect(raised.some((key) => key.includes("armR"))).toBe(true);
-      expect(raised.filter((key) => key.includes("armL"))).toEqual([]);
-    },
-  );
+  it("carries the lamp in the paw that never draws the blade, and never raises it", () => {
+    for (const dir of ["down", "left", "up"] as const) {
+      expect(piece(dir, "armL"), dir).toContain('class="lume"');
+      expect(piece(dir, "armR"), dir).not.toContain('class="lume"');
+    }
+    const raised = rigAssets("tidefin", look)
+      .map(({ key }) => key)
+      .filter((key) => key.includes("-raised"));
+    expect(raised.some((key) => key.includes("armR"))).toBe(true);
+    expect(raised.filter((key) => key.includes("armL"))).toEqual([]);
+  });
 });

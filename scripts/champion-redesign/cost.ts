@@ -5,7 +5,7 @@
 // COST_PARTS=1 also prints which parts take the area.
 // COST_SKIN=goldmend measures them in that skin, at its last stage, with both
 // raised arms from the front: a worn arm shares its drawing with no other.
-// COST_TAILORED=a (or b) measures that direction of a tailored skin.
+// COST_UNTAILORED=1 measures a tailored skin as it was drawn before.
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import type { Facing } from "../../apps/client/src/animation/controller";
 import {
@@ -21,10 +21,7 @@ import {
   type Redesign,
 } from "../../apps/client/src/champion-redesign/registry";
 import { creatureSvgRenderer } from "../../apps/client/src/creature-design";
-import {
-  previewTailored,
-  type Asked,
-} from "../../apps/client/src/skins/tailored/preview";
+import { previewUntailored } from "../../apps/client/src/skins/tailored/preview";
 import "../../apps/client/src/skins/tailored/index";
 import { withPage } from "./browser";
 import { candidates } from "./candidates";
@@ -32,13 +29,13 @@ import { candidates } from "./candidates";
 const [X, Y, W, H] = [-20, -40, 240, 250];
 const DIRS: Facing[] = ["down", "left", "right", "up"];
 const SKIN = process.env.COST_SKIN,
-  TAILORED = process.env.COST_TAILORED as Asked | undefined;
+  UNTAILORED = process.env.COST_UNTAILORED;
 const lookOf = (id: CharacterId) =>
   SKIN ? { skin: `${id}-${SKIN}`, stage: 3 } : null;
 
 function drawings(id: CharacterId, design: Redesign | null) {
   useRedesign(id, design);
-  if (TAILORED) previewTailored(`${id}-${SKIN}`, TAILORED);
+  if (UNTAILORED) previewUntailored(`${id}-${SKIN}`, true);
   // Only what the rig makes: some views show another's picture, mirrored.
   // (A set of its own: the shared ones outlive the design they were drawn in.)
   const suffix = skinSuffix(id, lookOf(id)),

@@ -16,40 +16,35 @@ import { POLISHED } from "../../apps/client/src/champion-redesign/plush";
 import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
 import { creatureSvgRenderer } from "../../apps/client/src/creature-design";
 import "../../apps/client/src/skins/tailored";
-import { previewTailored } from "../../apps/client/src/skins/tailored/preview";
 import { withPage } from "../champion-redesign/browser";
 import { TRIAL } from "./looks";
 
 const DIRS: Facing[] = ["down", "left", "right", "up"];
 const BOX = "-20 -40 240 250";
-const pairs = TRIAL.flatMap((id) =>
-  (["a", "b"] as const).flatMap((direction) => {
-    useRedesign(id, POLISHED[id]!);
-    const look = { skin: `${id}-hon-viet`, stage: 3 },
-      suffix = skinSuffix(id, look);
-    previewTailored(look.skin, direction);
-    rigAssets(id, look, [...DIRS], true);
-    return (["rest", "raised"] as const).flatMap((arms) => {
-      const [left, right] = (["left", "right"] as const).map((dir) =>
-        creatureSvgRenderer(id, dir, "normal", look, false, arms, true),
-      );
-      const parts =
-        arms === "rest"
-          ? partsFor(id).filter((p) =>
-              mirroredArt.has(rigKey(id, "right", p, suffix)),
-            )
-          : (["armR"] as const).filter(
-              (arm) =>
-                raisedArt.get(raisedKey(id, "right", arm, suffix))?.flipX,
-            );
-      return parts.map((part) => ({
-        name: `${id} ${direction} ${part}${arms === "raised" ? " raised" : ""}`,
-        left: left!(part, BOX),
-        right: right!(part, BOX),
-      }));
-    });
-  }),
-);
+const pairs = TRIAL.flatMap((id) => {
+  useRedesign(id, POLISHED[id]!);
+  const look = { skin: `${id}-hon-viet`, stage: 3 },
+    suffix = skinSuffix(id, look);
+  rigAssets(id, look, [...DIRS], true);
+  return (["rest", "raised"] as const).flatMap((arms) => {
+    const [left, right] = (["left", "right"] as const).map((dir) =>
+      creatureSvgRenderer(id, dir, "normal", look, false, arms, true),
+    );
+    const parts =
+      arms === "rest"
+        ? partsFor(id).filter((p) =>
+            mirroredArt.has(rigKey(id, "right", p, suffix)),
+          )
+        : (["armR"] as const).filter(
+            (arm) => raisedArt.get(raisedKey(id, "right", arm, suffix))?.flipX,
+          );
+    return parts.map((part) => ({
+      name: `${id} ${part}${arms === "raised" ? " raised" : ""}`,
+      left: left!(part, BOX),
+      right: right!(part, BOX),
+    }));
+  });
+});
 await withPage({ width: 480, height: 500 }, async (page) => {
   for (const { name, left, right } of pairs) {
     const [most, many] = await page.evaluate(

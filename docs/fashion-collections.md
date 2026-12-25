@@ -758,7 +758,7 @@ from this kit (`apps/client/src/skins/tailored/`), not from zero:
 | `drape.ts`                           | Where a print or a stitch lands on cloth that goes round a body     |
 | `glow.ts`, `ribbon.ts`, `props/`     | What gives light; flying ribbons; hats, lamps, masks and silver     |
 | `costumes/<champion>/`               | One costume: only how it is cut                                     |
-| `preview.ts`, `index.ts`             | Which direction the game wears, and asking for another in a review  |
+| `preview.ts`, `index.ts`             | Which skins wear one, and asking for the drawing from before        |
 
 **Cut**
 
@@ -818,9 +818,9 @@ and taken back: only 7% less time to load the lights, about 24 ms a skin.
 
 **Checking one**
 
-- `scripts/costumes-2-0/directions.ts`: front, side and back beside the drawing
+- `scripts/costumes-2-0/before-after.ts`: front, side and back beside the drawing
   it replaces, at any zoom.
-- `scripts/champion-redesign/cost.ts` (`COST_SKIN`, `COST_TAILORED`): texture
+- `scripts/champion-redesign/cost.ts` (`COST_SKIN`, `COST_UNTAILORED`): texture
   area and size of the drawing.
 - `scripts/costumes-2-0/game/`: a real court, the Lobby, and loading time.
 - After any change to a drawing, measure its crops again
