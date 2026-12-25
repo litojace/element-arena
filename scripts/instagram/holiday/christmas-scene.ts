@@ -616,6 +616,14 @@ function lidLeaning(
   col: string,
   rib: string,
 ) {
+  // A small soft contact shadow under its lower edge, on the snow.
+  g.save();
+  g.filter = "blur(3px)";
+  g.fillStyle = "rgba(40,50,96,.42)";
+  g.beginPath();
+  g.ellipse(x + 4, foot + 3, w * 0.5, 6, 0, 0, Math.PI * 2);
+  g.fill();
+  g.restore();
   // The lid stands on its rim on the snow, its top face toward us, tipped
   // back against the box's side: a slab with the ribbon's cross and a bow.
   const h = w * 0.62,
@@ -771,6 +779,21 @@ function snowman(g: Ctx, x: number, foot: number, k: number, melt = 1) {
   g.restore();
 }
 
+/** The snowball's rolled track behind it: a flattened, slightly sunk strip
+ * of snow, soft, drawn under every shadow. */
+function snowTrack(g: Ctx, x: number, foot: number, r: number) {
+  g.save();
+  g.filter = "blur(5px)";
+  const tr = g.createLinearGradient(x - r * 4, 0, x, 0);
+  tr.addColorStop(0, "rgba(160,176,214,0)");
+  tr.addColorStop(1, "rgba(160,176,214,.6)");
+  g.fillStyle = tr;
+  g.beginPath();
+  g.ellipse(x - r * 1.9, foot + 4, r * 2.2, r * 0.13, 0, 0, Math.PI * 2);
+  g.fill();
+  g.restore();
+}
+
 /** A big snowball, a flattened track behind it. */
 function snowball(
   g: Ctx,
@@ -781,14 +804,6 @@ function snowball(
   roll = 0,
 ) {
   g.save();
-  // The rolled track behind it: a flattened, slightly sunk strip of snow.
-  const tr = g.createLinearGradient(x - r * 4, 0, x, 0);
-  tr.addColorStop(0, "rgba(170,186,222,0)");
-  tr.addColorStop(1, "rgba(170,186,222,.75)");
-  g.fillStyle = tr;
-  g.beginPath();
-  g.ellipse(x - r * 1.9, foot + 4, r * 2.2, r * 0.13, 0, 0, Math.PI * 2);
-  g.fill();
   // Its own contact shadow, right under it.
   g.filter = "blur(4px)";
   g.fillStyle = "rgba(40,50,96,.45)";
@@ -960,7 +975,7 @@ const CAST: Placed[] = [
     poke: false,
   },
   { id: "astrabun", dir: "down", x: 392, y: 1440, size: 300, mood: "happy" },
-  { id: "glacelle", dir: "right", x: 182, y: 1556, size: 320, mood: "happy" },
+  { id: "glacelle", dir: "right", x: 182, y: 1581, size: 320, mood: "happy" },
   {
     id: "wombolder",
     dir: "right",
@@ -1061,6 +1076,8 @@ async function assets(): Promise<Assets> {
   }
   // Soft drifts and a few trails of footprints, very light.
   seed = 47;
+  g.save();
+  g.filter = "blur(6px)";
   for (let i = 0; i < 14; i++) {
     const x = rnd() * W,
       y = 1060 + rnd() * (H - 1080),
@@ -1092,6 +1109,7 @@ async function assets(): Promise<Assets> {
       g.fill();
     }
   }
+  g.restore();
   const pool = g.createRadialGradient(
     TREE_X,
     TREE_FOOT + 40,
@@ -1191,7 +1209,7 @@ function compose(g: Ctx, A: Assets, t: number, end: number) {
   const peek = 10 * Math.sin((t * 2 * Math.PI) / 5);
   shadow(g, TREE_X + 104, TREE_FOOT + 2, 100, TREE_X);
   g.drawImage(A.pet, TREE_X + 44 + peek, TREE_FOOT - 104);
-  present(g, 690, TREE_FOOT + 40, 150, 90, 34, "#e8413a", "#ffd65b", {
+  present(g, 690, TREE_FOOT + 40, 150, 90, 34, "#3f9a5a", "#fff3c4", {
     flat: true,
   });
   present(g, 380, TREE_FOOT + 30, 104, 74, 28, "#ffc23d", "#e8413a");
@@ -1210,6 +1228,7 @@ function compose(g: Ctx, A: Assets, t: number, end: number) {
     if (a.id === "astrabun") {
       // (its lid leans on the box, drawn after it)
     }
+    if (a.id === "wombolder") snowTrack(g, a.x + 150 + ox, a.y + 6, 78);
     shadow(g, a.x + ox, a.y, a.size, TREE_X);
     if (a.id === "pyranda") {
       const melt = ease(t / end);
@@ -1231,7 +1250,7 @@ function compose(g: Ctx, A: Assets, t: number, end: number) {
         open: true,
       });
     if (a.id === "astrabun")
-      lidLeaning(g, a.x - 62, a.y + 40, 118, "#4aa3ff", "#ffd65b");
+      lidLeaning(g, a.x - 42, a.y + 40, 118, "#4aa3ff", "#ffd65b");
     if (a.id === "wombolder")
       snowball(g, a.x + 150 + ox, a.y + 6, 78, 1, t * 0.6);
     if (a.id === "voltkit") {
