@@ -9,7 +9,7 @@ const SQUADS: Record<string, string[]> = {
   auralynx: ["auralynx", "mystowl", "glacelle", "tidefin"],
   mossloth: ["mossloth", "terradon", "pangrove", "lumoth"],
 };
-const FROM = 120, TO = Number(process.env.TO ?? 480);
+const FROM = Number(process.env.FROM ?? 120), TO = Number(process.env.TO ?? 480);
 for (const name of (process.env.ONLY ?? "voltkit,auralynx").split(","))
   test(`squad ${name}`, async ({ browser }) => {
     test.setTimeout(3_000_000);
