@@ -84,8 +84,19 @@ const LANTERNS_OUT: ScenePiece[] = lanternsLit().map((lantern, i) => ({
   always: true,
 }));
 /** Close on the note (panel 15), the night is nearer: the moon is out of
- *  the shot, so no bubble cuts it. */
+ *  the shot, so no bubble cuts it. So it is in a recap, under its lines. */
 const NIGHT_NEAR = { x: -1100, y: -126, scale: 1.25 } as const;
+const MOONLESS: ScenePiece[] = [
+  {
+    picture: "shallows-night",
+    box: {
+      x: NIGHT_NEAR.x,
+      y: NIGHT_NEAR.y,
+      w: FRAME.w * NIGHT_NEAR.scale,
+      h: FRAME.h * NIGHT_NEAR.scale,
+    },
+  },
+];
 
 /** The plaza's pool from its wall, nearer: its far edge across the middle. */
 const POOL_NEAR = { x: -2880, y: -33, w: 9360, h: 2340 } as const;
@@ -335,18 +346,7 @@ export const SHALLOWS_BACKDROPS = {
   },
   "shallows-idol-note": {
     ...place(
-      [
-        {
-          picture: "shallows-night",
-          box: {
-            x: NIGHT_NEAR.x,
-            y: NIGHT_NEAR.y,
-            w: FRAME.w * NIGHT_NEAR.scale,
-            h: FRAME.h * NIGHT_NEAR.scale,
-          },
-        },
-        ...lanternsLit(NIGHT_NEAR),
-      ],
+      [...MOONLESS, ...lanternsLit(NIGHT_NEAR)],
       "shallows-idol-steps",
       FLOOR.landing,
     ),
@@ -354,13 +354,9 @@ export const SHALLOWS_BACKDROPS = {
     groundEnds: ENDS.landing,
   },
   // The view east while its lanterns still burn; and as they go out.
-  // (A recap's: turned past the moon, where its lines are.)
+  // (A recap's: past the moon, where its lines are.)
   "shallows-idol-top-moonless": {
-    ...place(
-      [{ picture: "shallows-night", across: 100 }],
-      "shallows-idol-top",
-      FLOOR.idolTop,
-    ),
+    ...place(MOONLESS, "shallows-idol-top", FLOOR.idolTop),
     light: "moon",
   },
   "shallows-idol-top-lit": {

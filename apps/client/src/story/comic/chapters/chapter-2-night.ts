@@ -266,7 +266,7 @@ export const NIGHT: ComicPage[] = [
         camera: {
           // (The idol ends up right of the narrator's words.)
           from: { x: 11, y: -2, zoom: 1.23 },
-          to: { x: 15, y: -5, zoom: 1.32 },
+          to: { x: 16.5, y: -5, zoom: 1.35 },
           ms: 1700,
         },
         actors: [
