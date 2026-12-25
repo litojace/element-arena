@@ -85,7 +85,7 @@ export function commandFlag(
     line(run, STAFF.base, 3) +
     line(run, STAFF.shade, 3).replace(
       "<path ",
-      '<path stroke-dasharray="1 3.4" stroke-linecap="butt" ',
+      '<path stroke-dasharray="1 3.4" ',
     ) +
     k.form(
       shape,

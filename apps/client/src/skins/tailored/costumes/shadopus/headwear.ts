@@ -13,7 +13,9 @@ export const headwear = ({ dir }: TailorView): TailoredLayers => ({
   ...(dir !== "up" && {
     head: { keep: HEAD[dir], over: () => facePaint(dir) },
   }),
-  // From behind, the flags on the back lie over the head too.
-  [dir === "up" ? "scarf" : "backpiece"]: { over: flags(dir) },
+  // On its back: behind the body from in front, over the head from behind.
+  ...(dir === "up"
+    ? { scarf: { over: flags(dir) } }
+    : { body: { under: flags(dir) } }),
   flame: { over: helmet[dir] },
 });
