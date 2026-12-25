@@ -1,3 +1,4 @@
+import type Phaser from "phaser";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
@@ -11,6 +12,11 @@ import {
   creatureSvgRenderer,
   proportioned,
 } from "../../apps/client/src/creature-design";
+import {
+  addCastLights,
+  castLightKey,
+} from "../../apps/client/src/animation/cast-light-images";
+import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import { shapesOf } from "../../apps/client/src/skins/svg-points";
 import { fakeRig, type Drawn } from "./fake-rig";
 
@@ -192,5 +198,35 @@ describe("a redesigned champion's cast", () => {
     rig.setVisible(true);
     frame(START + 122);
     expect(lights()).not.toEqual([]);
+  });
+});
+
+// A climb's Echoes step in mid-fight: their lights were painted then
+// (match-nothing-loads.spec.ts, the Spire).
+describe("the lights made ahead of a fight", () => {
+  it("are every redesigned look's, in the color of its moves", () => {
+    useRedesign("pyranda", POLISHED.pyranda!);
+    useRedesign("tidefin", POLISHED.tidefin!);
+    const asked = new Set<string>();
+    const textures = {
+      exists: (key: string) => !!asked.add(key),
+    } as unknown as Phaser.Textures.TextureManager;
+    const worn = "tidefin-sky-pirates";
+    addCastLights(textures, [
+      { character: "pyranda", look: null },
+      { character: "tidefin", look: { skin: worn } },
+      // Version 1's has no such light.
+      { character: "voltkit", look: null },
+    ]);
+    const colors = [CHARACTERS.pyranda.color, SKIN_ART[worn].skill!];
+    expect([...asked].sort()).toEqual(
+      colors
+        .flatMap((color) =>
+          (["round", "behind", "over"] as const).map((kind) =>
+            castLightKey(color, kind),
+          ),
+        )
+        .sort(),
+    );
   });
 });

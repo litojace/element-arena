@@ -104,7 +104,7 @@ import {
   sewOn,
   swingLimbs,
 } from "../champion-redesign/rig-limbs";
-import { hexToNumber, wornArt } from "../skins/skin-art";
+import { hexToNumber, moveColor, wornArt } from "../skins/skin-art";
 import { RIG_TIER } from "./rig-depth";
 import { TwinOrder } from "./twin-order";
 import {
@@ -503,8 +503,7 @@ export class FighterRig {
   }
   /** The color of its moves: its element's, or a costume's own. */
   private skillColor(skin: string | undefined) {
-    const worn = skin ? wornArt(this.character, { skin }) : undefined;
-    return worn?.skill ?? CHARACTERS[this.character].color;
+    return moveColor(this.character, skin ? { skin } : undefined);
   }
   /** Its parts from back to front; a weapon in the paw lies under that arm. */
   private stack(dir: Facing) {

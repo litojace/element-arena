@@ -26,7 +26,7 @@ import { vanguardOutfit } from "./vanguard-equipment";
 import { FASHION_ART } from "./fashion-art";
 import { fashionOutfit, type FashionAccessory } from "./fashion-outfits";
 import type { FashionCollection } from "../../../../packages/shared/src/shop";
-import type { CharacterId } from "@arena/shared";
+import { CHARACTERS, type CharacterId } from "@arena/shared";
 import type { CreaturePart } from "../creature-design";
 import type { Facing } from "../animation/controller";
 import { mechaSvg, type MechaPiece } from "./mecha-art";
@@ -3091,6 +3091,11 @@ export function wornArt(
     ? SKIN_ART[look.skin]
     : undefined;
 }
+/** What a champion's moves are drawn in: its skin's skill colour, or its own. */
+export const moveColor = (
+  champion: CharacterId,
+  look?: { skin: string } | null,
+) => wornArt(champion, look)?.skill ?? CHARACTERS[champion].color;
 /** The skill colour a fighter's skin gives its moves (Epic and up), if any. */
 export function fighterSkillColor(p: {
   character: string;

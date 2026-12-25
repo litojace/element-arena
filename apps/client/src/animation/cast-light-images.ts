@@ -1,5 +1,8 @@
 import type Phaser from "phaser";
 import { addCanvasTexture } from "../canvas-texture";
+import { redesignOf } from "../champion-redesign/registry";
+import { moveColor } from "../skins/skin-art";
+import type { FighterLook } from "./fighter-loading";
 import {
   castLightShade,
   type CastLight,
@@ -44,6 +47,25 @@ function paint(
   addCanvasTexture(textures, castLightKey(color, kind), canvas);
 }
 
+/** Paints a color's pictures, unless they are there. */
+function prepare(textures: Phaser.Textures.TextureManager, color: number) {
+  for (const kind of KINDS)
+    if (!textures.exists(castLightKey(color, kind)))
+      paint(textures, color, kind);
+}
+
+/**
+ * The lights of all these looks, ahead of the fight: a climb's Echoes step in
+ * mid-fight, and their rigs with them.
+ */
+export function addCastLights(
+  textures: Phaser.Textures.TextureManager,
+  looks: Iterable<FighterLook>,
+) {
+  for (const { character, look } of looks)
+    if (redesignOf(character)) prepare(textures, moveColor(character, look));
+}
+
 /**
  * The lights at a redesigned champion's hand as it casts, each one picture
  * painted before the fight. Laid down disc by disc in every frame, an
@@ -69,10 +91,7 @@ export class CastLightImages {
 
   /** Paints a color's pictures, once: a costume can have its own. */
   prepare(color: number) {
-    const { textures } = this.scene;
-    for (const kind of KINDS)
-      if (!textures.exists(castLightKey(color, kind)))
-        paint(textures, color, kind);
+    prepare(this.scene.textures, color);
   }
 
   /** Start a frame: no light until `place` puts one there. */
