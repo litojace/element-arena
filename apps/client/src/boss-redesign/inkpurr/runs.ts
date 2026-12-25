@@ -2,7 +2,7 @@
 // it lets go, falls and lands with a splash and a ring. Slow and lazy at
 // first, quicker as he grows angry, streaming in the last chapter. What shows
 // of one follows from the clock alone, so nothing is remembered.
-import { clamp, smooth } from "../kit/color";
+import { smooth } from "../kit/color";
 import type { Pt } from "../kit/view";
 import type { InkRuns } from "./skeleton";
 
@@ -166,7 +166,11 @@ export function running(
   }
   return shown;
 }
-/** A spot of ink on bare floor, `gone` of the way (0..1) to dry. */
+/**
+ * A spot of ink on bare floor, `gone` of the way (0..1) to dry. It dries from
+ * its edge in and stays dark: fading whole, it lay there as a pale gray disc
+ * that nothing seemed to have dropped.
+ */
 export const stain = (
   key: string,
   x: number,
@@ -178,6 +182,6 @@ export const stain = (
   x,
   y,
   z: IN_FLOOR,
-  alpha: clamp(smooth(0, 0.08, gone) * (1 - smooth(0.45, 1, gone))) * 0.9,
-  size: 0.75 + 0.35 * smooth(0, 0.2, gone),
+  alpha: smooth(0, 0.08, gone) * (1 - smooth(0.86, 1, gone)) * 0.9,
+  size: 0.75 + 0.35 * smooth(0, 0.2, gone) - 0.85 * smooth(0.35, 1, gone),
 });
