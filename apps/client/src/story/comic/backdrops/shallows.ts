@@ -85,7 +85,7 @@ const LANTERNS_OUT: ScenePiece[] = lanternsLit().map((lantern, i) => ({
 }));
 /** Close on the note (panel 15), the night is nearer: the moon is out of
  *  the shot, so no bubble cuts it. So it is in a recap, under its lines. */
-const NIGHT_NEAR = { x: -1100, y: -126, scale: 1.25 } as const;
+const NIGHT_NEAR = { x: -1170, y: -126, scale: 1.25 } as const;
 const MOONLESS: ScenePiece[] = [
   {
     picture: "shallows-night",
