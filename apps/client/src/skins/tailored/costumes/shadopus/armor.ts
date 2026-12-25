@@ -167,7 +167,8 @@ const sash = (k: Kit, on: Drape) =>
   );
 
 const yoke = (k: Kit, { yoke, on, middle }: ArmorCut, back: boolean) => {
-  const clouds = back ? [-0.52, 0.52] : [middle - 0.46, middle + 0.46];
+  // The blue one, then the green: from behind they change sides.
+  const clouds = back ? [0.52, -0.52] : [middle - 0.46, middle + 0.46];
   return k.form(
     yoke,
     clothFill(k, "yoke", GOLD, [78, 110, 122, 122]),
