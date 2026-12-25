@@ -9,12 +9,12 @@ proposal, with today's pictures and the reasons, is on the branch
 A Mythical's `PetSkin.mythic` (`packages/shared/src/pets.ts`) names four
 kinds, each drawn once for any skin that names it, in that skin's colours:
 
-| Field       | What                                                                                  | Where it is drawn                                                                                                  | Built  |
-| ----------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------ |
-| `form`      | its own body parts, on the layer they grow from, so the rig moves them with that bone | `pets/pet-mythic-forms.ts`, merged by `petLayers` (`pets/pet-art.ts`)                                              | step 2 |
-| `aura`      | a shaped effect round it, behind it on the far side and in front on the near side     | `pets/mythic-fx.ts` (what), drawn by `mythic-fx-canvas.ts` (Lobby, Plaza, Shop) and `mythic-fx-battle.ts` (fights) | step 4 |
-| `signature` | its own move, now and then when idle and on a tap                                     | `pets/mythic-signature.ts`, a trick of the rig (`pets/pet-rig.ts` `petMoves`)                                      | step 5 |
-| `entrance`  | how it arrives in the Lobby and on the Shop's stage                                   | `pets/mythic-entrance.ts`, played by `lobby-pet-rig.ts` and `screens/pet-stage-rig.ts`                             | step 6 |
+| Field | What | Where it is drawn | Built |
+| --- | --- | --- | --- |
+| `form` | its own body parts, on the layer they grow from, so the rig moves them with that bone | `pets/pet-mythic-forms.ts`, merged by `petLayers` (`pets/pet-art.ts`) | step 2 |
+| `aura` | a shaped effect round it, behind it on the far side and in front on the near side | `pets/mythic-fx.ts` (what), drawn by `mythic-fx-canvas.ts` (Lobby, Plaza, Shop) and `mythic-fx-battle.ts` (fights) | step 4 |
+| `signature` | its own move, now and then when idle and on a tap | `pets/mythic-signature.ts`, a trick of the rig (`pets/pet-rig.ts` `petMoves`) | step 5 |
+| `entrance` | how it arrives in the Lobby and on the Shop's stage | `pets/mythic-entrance.ts`, played by `lobby-pet-rig.ts` and `screens/pet-stage-rig.ts` | step 6 |
 
 ## Forms
 
@@ -74,14 +74,14 @@ on a Shellkin, the body). The rig moves it apart from what it sits on, by
 data: `TOP_BY_FORM` and `TOP_BY_ACC` name its move, `TOP_PIVOT` where it
 turns in each view.
 
-| Skin              | Ornament                                   | Move                                                          |
-| ----------------- | ------------------------------------------ | ------------------------------------------------------------- |
-| Comet King        | the comet (star and tail) over its circlet | `comet`: bobs, tilts and stretches, more on the move          |
-| Aurora Bloom      | its bloom and rays                         | `bloom`: sways and breathes                                   |
-| Ancient Leviathan | the sea fan                                | `fan`: sways as if under water                                |
-| World Seed        | its halo (both halves)                     | `halo`: bobs                                                  |
-| Void Howler       | its moon                                   | `moon`: rocks and bobs                                        |
-| Nebula Shell      | its crown's star                           | `twinkle`: flares and turns; hidden with its head from behind |
+| Skin | Ornament | Move |
+| --- | --- | --- |
+| Comet King | the comet (star and tail) over its circlet | `comet`: bobs, tilts and stretches, more on the move |
+| Aurora Bloom | its bloom and rays | `bloom`: sways and breathes |
+| Ancient Leviathan | the sea fan | `fan`: sways as if under water |
+| World Seed | its halo (both halves) | `halo`: bobs |
+| Void Howler | its moon | `moon`: rocks and bobs |
+| Nebula Shell | its crown's star | `twinkle`: flares and turns; hidden with its head from behind |
 
 `tests/unit/pet-rig.test.ts` checks that each moves and that a pet without
 one keeps the bone still.
@@ -95,14 +95,14 @@ ornament. Each sprite is on a layer: `back` (behind the pet), `front` or
 `top` (riding the ornament's bone, so it moves with the head piece). A
 Mythical draws these instead of the generic rising particles.
 
-| Skin              | Aura                                                                                                                                                         | Off its ornament                                         |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------- |
-| Comet King        | a small comet orbits its head, behind it on the far side                                                                                                     | streaks along its comet's tail, sparks shed off its end  |
-| Aurora Bloom      | a curtain of light behind it: thin rays in a light tint of its accent, fading upward in four steps, the hem waving                                           | motes rise off its bloom; a glint runs up its middle ray |
-| Ancient Leviathan | three fish swim round its shell, never over its face (one passing its face swims behind it: `petFaceBox`)                                                    | bubbles rise off the reef as its fan sways               |
-| World Seed        | three glowing seeds round its canopy                                                                                                                         | glints run round its halo's near half                    |
-| Void Howler       | `moonlight`: a glint runs round its crescent moon's lit rim, then rests (a shade sliding over the moon showed as a dark disc in the sky beside the crescent) | void motes drift off its moon                            |
-| Nebula Shell      | two small worlds orbit its crown, behind it on the far side                                                                                                  | its crown's star throws a glint now and then             |
+| Skin | Aura | Off its ornament |
+| --- | --- | --- |
+| Comet King | a small comet orbits its head, behind it on the far side | streaks along its comet's tail, sparks shed off its end |
+| Aurora Bloom | a curtain of light behind it: thin rays in a light tint of its accent, fading upward in four steps, the hem waving | motes rise off its bloom; a glint runs up its middle ray |
+| Ancient Leviathan | three fish swim round its shell, never over its face (one passing its face swims behind it: `petFaceBox`) | bubbles rise off the reef as its fan sways |
+| World Seed | three glowing seeds round its canopy | glints run round its halo's near half |
+| Void Howler | `moonlight`: a glint runs round its crescent moon's lit rim, then rests (a shade sliding over the moon showed as a dark disc in the sky beside the crescent) | void motes drift off its moon |
+| Nebula Shell | two small worlds orbit its crown, behind it on the far side | its crown's star throws a glint now and then |
 
 From behind, a Shellkin's head (and so its head piece) is hidden by its
 shell: its head sprites and crown orbit hide with it.
@@ -142,14 +142,14 @@ and then while it waits in the Lobby, and its hello when it is picked on
 the Shop's stage (`petMoves` in `pets/pet-rig.ts` adds it to its species'
 moves). A fight plays only a pet's power, so never a signature.
 
-| Skin              | Signature     | What it does                                                                                                                                       |
-| ----------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Comet King        | `stargaze`    | up on its toes, it looks up (its head well back) as its comet lifts, whirls and flashes, sparks spiralling round it                                |
-| Aurora Bloom      | `bloom`       | a crouch, then up as its bloom opens wide, arms out, eyes shut happy; petals burst out and its curtain brightens                                   |
-| Ancient Leviathan | `tide-call`   | head up and out, it rises high on rings of water spreading round its feet (each ring's far half behind it, its near half in front), bubbles rising |
-| World Seed        | `seed-shower` | its canopy shakes; four big seeds fall out past its body and each pops up as a star where it lands, a ring round it                                |
-| Void Howler       | `howl`        | head back, eyes shut, ears back; its moon flares full and rings of light ripple out from it                                                        |
-| Nebula Shell      | `starmap`     | it looks up as a constellation draws itself over its shell, star by star                                                                           |
+| Skin | Signature | What it does |
+| --- | --- | --- |
+| Comet King | `stargaze` | up on its toes, it looks up (its head well back) as its comet lifts, whirls and flashes, sparks spiralling round it |
+| Aurora Bloom | `bloom` | a crouch, then up as its bloom opens wide, arms out, eyes shut happy; petals burst out and its curtain brightens |
+| Ancient Leviathan | `tide-call` | head up and out, it rises high on rings of water spreading round its feet (each ring's far half behind it, its near half in front), bubbles rising |
+| World Seed | `seed-shower` | its canopy shakes; four big seeds fall out past its body and each pops up as a star where it lands, a ring round it |
+| Void Howler | `howl` | head back, eyes shut, ears back; its moon flares full and rings of light ripple out from it |
+| Nebula Shell | `starmap` | it looks up as a constellation draws itself over its shell, star by star |
 
 Each is data: its length (`SIGNATURE_SECONDS`), the whole pet's pose
 (`signatureBody`), its parts' pose laid over the rig's after its ornament
@@ -176,14 +176,14 @@ entrance from out of sight (falling in from the sky, as first proposed)
 would show the still picture, hide it, then bring the pet in, because the
 parts paint a moment after the picture.
 
-| Skin              | Entrance      | What it does (1.4 s)                                                                                                                                                   |
-| ----------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Comet King        | `starfall`    | a shooting star falls onto its head: a squash, a ring of starlight on the ground, sparks, a hop                                                                        |
-| Aurora Bloom      | `aurora-rise` | its flower folds into a bud; a wide curtain of green and violet light sweeps up from the floor behind it, and the flower opens wide as it rises, motes rising round it |
-| Ancient Leviathan | `tide-rise`   | it dips into a ripple and rises out of it, bubbles coming up                                                                                                           |
-| World Seed        | `sprout-up`   | a seed glints on the ground; it squashes small and springs up tall as a ring bursts round its feet and sparkles sprout                                                 |
-| Void Howler       | `eclipse`     | a ring of its light closes in round it, then its moon flares                                                                                                           |
-| Nebula Shell      | `warp`        | it comes out of a warp: long streaks rush in from all round, shortening into it; it pops out and its ring closes round it with one pulse                               |
+| Skin | Entrance | What it does (1.4 s) |
+| --- | --- | --- |
+| Comet King | `starfall` | a shooting star falls onto its head: a squash, a ring of starlight on the ground, sparks, a hop |
+| Aurora Bloom | `aurora-rise` | its flower folds into a bud; a wide curtain of green and violet light sweeps up from the floor behind it, and the flower opens wide as it rises, motes rising round it |
+| Ancient Leviathan | `tide-rise` | it dips into a ripple and rises out of it, bubbles coming up |
+| World Seed | `sprout-up` | a seed glints on the ground; it squashes small and springs up tall as a ring bursts round its feet and sparkles sprout |
+| Void Howler | `eclipse` | a ring of its light closes in round it, then its moon flares |
+| Nebula Shell | `warp` | it comes out of a warp: long streaks rush in from all round, shortening into it; it pops out and its ring closes round it with one pulse |
 
 Each is its whole-pet pose (`entrancePose`, laid over a trick's by
 `withEntrance`) and at most `ENTER_MAX` (10) sprites (`entranceSprites`,
@@ -231,11 +231,11 @@ The parts are painted once with the rest of the pet; the rig moves the
 ornament's picture by a matrix a frame, like every part. Measured on the
 art (front view, main → this change):
 
-| Skin              | Layers  | Art (chars of svg) |
-| ----------------- | ------- | ------------------ |
-| Aurora Bloom      | 8 → 9   | 9,179 → 14,257     |
-| Comet King        | 13 → 13 | 19,475 → 29,074    |
-| Ancient Leviathan | 8 → 8   | 17,156 → 21,779    |
+| Skin | Layers | Art (chars of svg) |
+| --- | --- | --- |
+| Aurora Bloom | 8 → 9 | 9,179 → 14,257 |
+| Comet King | 13 → 13 | 19,475 → 29,074 |
+| Ancient Leviathan | 8 → 8 | 17,156 → 21,779 |
 
 Paint time (`scripts/pets/paint-time.ts`: svg → image → canvas at the
 finest paint, 6.4 px a unit, Chromium with the CPU slowed 4×, median of 15
