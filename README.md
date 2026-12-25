@@ -31,3 +31,10 @@ the armpit and thins out, and no ink crosses the shoulder or the chest.
   from the side and behind it is stuck through the sash.
 - `round-1c/court-<court>-<setting>.png`: High, Medium, Low, Reduce motion.
 - The other sheets are named as in round 1 and replace 1 and 1b.
+
+## Round 1d: the lights are back
+
+- `round-1d/lights-<champion>.png`: today, A and B, standing still at two
+  moments of the lights' round. The lantern's star, the lamp, the hat's bridge
+  and verse and the soul lock's stone breathe; the scales ripple; gold stars,
+  the sash's fringe and silver coins twinkle. All fade; none blinks.
