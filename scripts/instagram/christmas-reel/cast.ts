@@ -20,7 +20,17 @@ import {
   type View,
 } from "./rig";
 import { santaHat } from "./santa-hat";
-import { FLARE, GLARE, HOME, LIGHTS, LIT, STAR, TURN } from "./story";
+import {
+  BACK,
+  FLARE,
+  GLARE,
+  HOLD,
+  HOME,
+  LIGHTS,
+  LIT,
+  STAR,
+  TURN,
+} from "./story";
 
 const MOODS: Mood[] = ["normal", "happy", "hurt", "focus"];
 const HATS = new Set<CharacterId>(["wombolder", "sunbara", "pyranda"]);
@@ -96,7 +106,7 @@ export function voltkit(t: number): Actor {
   const p = filmPose();
   // It puffs itself up, shaking with it, then lets go.
   const puff =
-    ease(t, -0.4, LIGHTS - 0.1) * (1 - ease(t, LIGHTS, LIGHTS + 0.16));
+    ease(t, -0.6, LIGHTS - 0.08) * (1 - ease(t, LIGHTS, LIGHTS + 0.16));
   p.sx = 1 + 0.17 * puff;
   p.sy = 1 + 0.035 * puff;
   p.sink = 1.6 * puff;
@@ -106,7 +116,9 @@ export function voltkit(t: number): Actor {
   p.armL = 0.55 * puff;
   p.armR = 0.45 * puff;
   p.head = -0.05 * puff;
-  const cheer = ease(t, LIGHTS + 0.1, LIGHTS + 0.35) * (1 - ease(t, 3.4, 3.8));
+  const cheer =
+    ease(t, LIGHTS + 0.1, LIGHTS + 0.35) *
+    (1 - ease(t, FLARE + 0.05, FLARE + 0.45));
   const again = ease(t, STAR, STAR + 0.2);
   const up = Math.max(cheer, again);
   p.armL += up * (1.9 + 0.35 * Math.sin(t * 11));
@@ -114,7 +126,7 @@ export function voltkit(t: number): Actor {
   p.head += 0.08 * up;
   hop(p, t, [LIGHTS + 0.08, LIGHTS + 0.62, LIGHTS + 1.16, STAR + 0.02], 10);
   breathe(p, t, 1);
-  p.mood = t < 0.45 ? "focus" : t < LIGHTS + 0.02 ? "hurt" : "happy";
+  p.mood = t < 0.14 ? "focus" : t < LIGHTS + 0.02 ? "hurt" : "happy";
   return {
     id: "voltkit",
     view: "left",
@@ -127,19 +139,20 @@ export function glacelle(t: number): Actor {
   const p = filmPose();
   p.y = -5 + Math.sin(t * 2.3) * 1.3;
   p.wings = Math.sin(t * 7) * 0.12;
-  p.head = 0.09 * (1 - ease(t, 6.4, 7)) + 0.02;
+  p.head = 0.09 * (1 - ease(t, BACK - 0.35, BACK + 0.25)) + 0.02;
   const cheer =
-    ease(t, 1.7, 1.95) * (1 - ease(t, 3.2, 3.6)) +
+    ease(t, LIGHTS + 0.47, LIGHTS + 0.72) *
+      (1 - ease(t, FLARE - 0.15, FLARE + 0.25)) +
     ease(t, STAR + 0.1, STAR + 0.3);
   p.wings += Math.sin(t * 17) * 0.3 * cheer;
-  hop(p, t, [1.8, 2.32, STAR + 0.12], 11, 0.46);
+  hop(p, t, [LIGHTS + 0.57, LIGHTS + 1.09, STAR + 0.12], 11, 0.46);
   // The flake on its nose: a small start, then a smile.
   p.x -= 1.6 * bump(t, HOME - 0.18, HOME + 0.1);
   p.tilt = -0.05 * bump(t, HOME - 0.18, HOME + 0.22);
   p.mood =
-    (t > 1.75 && t < 3.6) || t > HOME + 0.02
+    (t > LIGHTS + 0.52 && t < FLARE + 0.25) || t > HOME + 0.02
       ? "happy"
-      : blinking(t, [0.7])
+      : blinking(t, [LIGHTS + 0.2])
         ? "happy"
         : "normal";
   return {
@@ -155,21 +168,25 @@ export const GLACELLE_NOSE = { x: 51, y: 97 };
 /** How far Astrabun is down in its box: 1 hidden but for its ears. */
 export function astrabun(t: number): Actor {
   const p = filmPose();
-  const pop = 1.62;
+  const pop = LIGHTS + 0.45;
   const out = spring(t, pop, 0.85);
   // Ear tips twitch over the rim before it comes.
   p.ears =
-    0.05 * Math.sin(t * 9) * bump(t, 0.15, 0.95) +
+    0.05 * Math.sin(t * 9) * bump(t, -0.2, pop - 0.35) +
     0.1 * Math.sin((t - pop) * 13) * bump(t, pop, pop + 1.1);
   p.y = lerp(37, -9, out) - 15 * arc(t, pop + 0.02, pop + 0.62);
-  hop(p, t, [2.5, 3.0, STAR + 0.06], 7, 0.38);
-  const up = ease(t, pop, pop + 0.2) * (1 - ease(t, 3.6, 4));
+  hop(p, t, [pop + 0.88, pop + 1.4, STAR + 0.06], 7, 0.38);
+  const up =
+    ease(t, pop, pop + 0.2) * (1 - ease(t, FLARE + 0.25, FLARE + 0.65));
   p.armL = 1.95 * up;
   p.armR = -0.4 * up;
-  p.head = 0.05 * Math.sin(t * 3.1) * ease(t, 2.4, 2.8);
+  p.head = 0.05 * Math.sin(t * 3.1) * ease(t, pop + 0.8, pop + 1.2);
   breathe(p, t, 2);
   p.mood =
-    t < pop + 0.45 || (t > 6.6 && t < STAR && !blinking(t, [7.2]))
+    t < pop + 0.45 ||
+    (t > BACK - 0.15 && t < STAR && !blinking(t, [BACK + 0.45])) ||
+    // Eyes open for a look round, one blink, and it beams again.
+    (t > HOLD + 0.25 && t < HOLD + 1.7 && !blinking(t, [HOLD + 0.95]))
       ? "normal"
       : "happy";
   return {
@@ -183,40 +200,43 @@ export function astrabun(t: number): Actor {
 /** Where Wombolder walks and the ball rolls: it stops short of Pyranda, whose
  *  wave needs the room. */
 export const BALL_FROM = 473;
-const pushed = (t: number) => 15 * ease(t, -0.6, 1.25);
+const pushed = (t: number) => 15 * ease(t, -1.1, LIGHTS + 0.1);
 const wombolderX = (t: number) =>
-  BALL_FROM - 133 + pushed(t) + 20 * ease(t, 4, 6.4);
+  BALL_FROM - 133 + pushed(t) + 20 * ease(t, FLARE + 0.65, TURN + 0.65);
 export const BALL_R = 62;
 export const BALL_FOOT = 1560;
 export const ballX = (t: number) =>
-  BALL_FROM + pushed(t) + 22 * (1 - (1 - ease(t, 1.1, 3.4)) ** 1.4);
+  BALL_FROM +
+  pushed(t) +
+  22 * (1 - (1 - ease(t, LIGHTS - 0.05, FLARE + 0.05)) ** 1.4);
 export function wombolder(t: number): Actor {
   const p = filmPose();
   const push =
     1 -
-    ease(t, 1.45, 1.7) +
-    ease(t, 6.2, 6.5) * (1 - ease(t, STAR, STAR + 0.2));
+    ease(t, LIGHTS + 0.25, LIGHTS + 0.5) +
+    ease(t, BACK - 0.55, BACK - 0.25) * (1 - ease(t, STAR, STAR + 0.2));
   // (The art faces left and is flipped: forward is −x, a forward lean −.)
   p.tilt = -0.1 * push;
   p.armL = 1.25 * push;
   p.armR = 1.1 * push;
-  const step = Math.sin(t * 8) * (1 - ease(t, 1.2, 1.4));
+  const step = Math.sin(t * 8) * (1 - ease(t, LIGHTS + 0.05, LIGHTS + 0.25));
   p.legL = 0.3 * step;
   p.legR = -0.3 * step;
   p.liftL = 2.4 * Math.max(0, step);
   p.liftR = 2.4 * Math.max(0, -step);
   const cheer =
-    ease(t, 1.78, 2) * (1 - ease(t, 3.3, 3.7)) +
+    ease(t, LIGHTS + 0.55, LIGHTS + 0.77) *
+      (1 - ease(t, FLARE - 0.05, FLARE + 0.35)) +
     ease(t, STAR + 0.1, STAR + 0.3);
   p.armL += cheer * (2.1 + 0.3 * Math.sin(t * 10));
   p.armR += cheer * (1.9 - 0.3 * Math.sin(t * 10));
   p.head = 0.06 * cheer;
-  hop(p, t, [1.86, 2.4, STAR + 0.1], 8);
+  hop(p, t, [LIGHTS + 0.63, LIGHTS + 1.17, STAR + 0.1], 8);
   breathe(p, t, 3);
   p.mood =
-    (t > 1.75 && t < 3.8) || t > STAR + 0.1
+    (t > LIGHTS + 0.52 && t < FLARE + 0.45) || t > STAR + 0.1
       ? "happy"
-      : t < 1.3
+      : t < LIGHTS + 0.1
         ? "focus"
         : "normal";
   return {
@@ -229,13 +249,14 @@ export function wombolder(t: number): Actor {
 
 /** Asleep through all of it, sat on the green present (champion-sits.ts). */
 export function sunbara(t: number): Actor {
+  const nod = bump(t, FLARE + 0.75, FLARE + 1.75);
   const breath = Math.sin(t * 1.9);
   const p = filmPose({ legL: 1.15, legR: -1.15, armL: 0.15, armR: -0.15 });
   p.sx = 1.05 + 0.014 * breath;
   p.sy = 0.93 - 0.02 * breath;
   // Its head nods, and once nearly drops.
-  p.head = 0.07 + 0.035 * Math.sin(t * 0.95) + 0.05 * bump(t, 4.1, 5.1);
-  p.sink = 1.4 + 0.7 * breath + 1.6 * bump(t, 4.1, 5.1);
+  p.head = 0.07 + 0.035 * Math.sin(t * 0.95) + 0.05 * nod;
+  p.sink = 1.4 + 0.7 * breath + 1.6 * nod;
   p.hat = 0.02 * Math.sin(t * 1.9 - 0.7);
   return {
     id: "sunbara",
@@ -262,7 +283,9 @@ export function pyranda(t: number): Actor {
   let p = filmPose();
   if (!front) {
     p.head = 0.1;
-    const joy = ease(t, 1.7, 1.95) * (1 - ease(t, TURN - 0.62, TURN - 0.42));
+    const joy =
+      ease(t, LIGHTS + 0.47, LIGHTS + 0.72) *
+      (1 - ease(t, TURN - 0.62, TURN - 0.42));
     p.armL = joy * (2.0 + 0.45 * Math.sin(t * 14));
     p.armR = joy * (1.8 - 0.45 * Math.sin(t * 14));
     p.head += 0.03 * joy * Math.sin(t * 7);
@@ -271,15 +294,28 @@ export function pyranda(t: number): Actor {
       0.06 * joy * Math.sin(t * 7) +
       0.23 * flameSize(t);
     p.tailSize = 1 + 0.06 * flameSize(t);
-    hop(p, t, [1.74, 2.26, 2.86, FLARE, 3.93, 4.5], 9, 0.42);
+    hop(
+      p,
+      t,
+      [
+        LIGHTS + 0.51,
+        LIGHTS + 1.03,
+        LIGHTS + 1.6,
+        FLARE,
+        FLARE + 0.58,
+        FLARE + 1.15,
+      ],
+      9,
+      0.42,
+    );
     // Joy stops: something is wrong behind it.
     const doubt = ease(t, TURN - 0.58, TURN - 0.38);
     p.ears = 0.12 * doubt;
     p.head -= 0.1 * doubt;
     p.mood =
-      t > 1.7 && t < TURN - 0.56
+      t > LIGHTS + 0.47 && t < TURN - 0.56
         ? "happy"
-        : blinking(t, [0.95])
+        : blinking(t, [LIGHTS + 0.25])
           ? "happy"
           : "normal";
     // Down into the turn.
@@ -327,7 +363,12 @@ export function snowmanAt(t: number) {
     melt,
     sad: ease(t, FLARE + 0.15, FLARE + 0.6),
     cross: ease(t, GLARE, GLARE + 0.22),
-    look: -ease(t, FLARE - 0.02, FLARE + 0.18),
+    // It looks off, fed up, as all cheer; then its eyes slide back to Pyranda.
+    look:
+      -ease(t, FLARE - 0.02, FLARE + 0.18) +
+      1.7 * ease(t, HOME - 0.1, HOME + 0.25) -
+      1.7 * ease(t, HOLD + 0.55, HOLD + 0.95),
+    drip: (t - HOLD - 1.1) / 0.95,
     shake: Math.sin(t * 26) * 1.4 * bump(t, GLARE - 0.05, GLARE + 0.6),
     t,
   };

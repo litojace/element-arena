@@ -95,12 +95,12 @@ const VIOLET_GIFT: Box = {
 
 /** Where the camera looks and how close: eased between these. */
 const SHOTS: { t: number; x: number; y: number; zoom: number }[] = [
-  { t: 0, x: 545, y: 1040, zoom: 1.05 },
-  { t: LIGHTS - 0.05, x: 543, y: 1045, zoom: 1.075 },
-  { t: LIT, x: 540, y: 965, zoom: 1.01 },
-  { t: LEAN, x: 540, y: 965, zoom: 1.01 },
-  { t: THERE, x: 835, y: 1400, zoom: 1.98 },
-  { t: BACK, x: 845, y: 1408, zoom: 2.12 },
+  { t: 0, x: 238, y: 1140, zoom: 2.3 },
+  { t: LIGHTS - 0.04, x: 239, y: 1142, zoom: 2.35 },
+  { t: LIT, x: 540, y: 1055, zoom: 1.1 },
+  { t: LEAN, x: 540, y: 1055, zoom: 1.1 },
+  { t: THERE, x: 791, y: 1433, zoom: 2.14 },
+  { t: BACK, x: 795, y: 1425, zoom: 2.18 },
   { t: HOME, x: 540, y: 1068, zoom: 1.13 },
 ];
 function camera(t: number) {
@@ -327,7 +327,7 @@ export async function makeFilm() {
     // The plug's spark, and the tail's fire.
     const plug = spot(v, "tail", PLUG);
     const charge =
-      ease(t, 0.1, LIGHTS) * (1 - ease(t, LIGHTS + 0.1, LIGHTS + 0.7));
+      ease(t, 0, LIGHTS) * (1 - ease(t, LIGHTS + 0.1, LIGHTS + 0.7));
     glow(g, plug.x, plug.y, 34 + 46 * charge, "130,235,255", 0.75 * charge);
     glow(g, tip.x, tip.y - 70 * fire, 210 * fire, "255,140,50", 0.26 * fire);
     flame(g, tip.x, tip.y + 4, fire, 30, t);

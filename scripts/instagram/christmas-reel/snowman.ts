@@ -12,6 +12,8 @@ export interface SnowmanMood {
   /** How far the smile has turned down, 0 to 1. */
   sad: number;
   look: number;
+  /** One last drop off the carrot, 0 to 1 (outside that, none). */
+  drip: number;
   /** Seconds, for the drops. */
   t: number;
   /** A small shake (px). */
@@ -61,10 +63,11 @@ function twig(g: G, x: number, y: number, a: number, len: number) {
 }
 /** Where the bottom has begun to run: soft lumps lying round its foot. */
 function slump(g: G, x: number, foot: number, rx: number, m: number) {
-  const w = rx * 1.04,
+  // They swell out from under it: flat and narrow at first.
+  const out = clamp01(m * 1.8),
+    w = rx * lerp(0.6, 1.04, out),
     n = 7;
   g.save();
-  g.globalAlpha = clamp01(m * 2);
   const f = g.createLinearGradient(0, foot - 22 * m, 0, foot + 7);
   f.addColorStop(0, "#e6edfa");
   f.addColorStop(0.5, "#dde6f7");
@@ -88,8 +91,8 @@ function slump(g: G, x: number, foot: number, rx: number, m: number) {
         g,
         x + u * (w - r),
         foot - 3 + 5 * (1 - u * u),
-        r * 1.25 + grow,
-        r * 0.62 + grow,
+        r * 1.25 + grow * out,
+        (r * 0.62 + grow) * out,
         fill,
       );
     }
@@ -141,7 +144,7 @@ export function drawSnowman(g: G, x0: number, foot: number, s: SnowmanMood) {
   const armY = by - ry * 0.32;
   twig(g, x + rx * 0.82, armY, lerp(-0.85, 0.95, m), 52);
   ball(g, x, by, rx, ry);
-  if (m > 0.05) slump(g, x, foot, rx, m);
+  if (m > 0) slump(g, x, foot, rx, m);
   // Coal buttons.
   for (const k of [-0.36, 0.06, 0.46]) {
     const bx = x - 7,
@@ -237,12 +240,14 @@ export function drawSnowman(g: G, x0: number, foot: number, s: SnowmanMood) {
   g.restore();
   g.restore();
 
+  lastDrip(g, hx, hy, foot, s.drip);
+
   // Drops: from the head and the body, one after another.
   if (m > 0.12)
     for (let i = 0; i < 5; i++) {
       const life = (s.t * 0.62 + i * 0.37) % 1.25;
       if (life > 1) continue;
-      const side = [-0.72, 0.5, -0.2, 0.86, 0.15][i];
+      const side = [-0.72, 0.36, -0.2, 0.6, 0.15][i];
       const from = i % 2 ? hy + 14 : by - ry * 0.45;
       const px = x + side * (i % 2 ? hr : rx);
       // It gathers and creeps, then runs down to the puddle.
@@ -255,6 +260,30 @@ export function drawSnowman(g: G, x0: number, foot: number, s: SnowmanMood) {
         clamp01(life * 5) * clamp01((1 - life) * 7) * clamp01(m * 2.4),
       );
     }
+}
+/** It gathers at the carrot's tip, falls, and rings the puddle. */
+function lastDrip(g: G, hx: number, hy: number, foot: number, k: number) {
+  if (k <= 0 || k >= 1) return;
+  // It lands in the water, in front of the slumped snow.
+  const x = hx - 42,
+    from = hy + 43,
+    to = foot + 16;
+  const hang = 0.45,
+    land = 0.68;
+  if (k < land) {
+    const fall = clamp01((k - hang) / (land - hang)) ** 2;
+    drop(g, x, lerp(from, to, fall), 5.4 * clamp01(k / 0.3), 1);
+    return;
+  }
+  const ring = (k - land) / (1 - land);
+  g.save();
+  g.globalAlpha = 1 - ring;
+  g.strokeStyle = "#ffffff";
+  g.lineWidth = 2;
+  g.beginPath();
+  g.ellipse(x, to, 4 + 13 * ring, 1.2 + 2.2 * ring, 0, 0, Math.PI * 2);
+  g.stroke();
+  g.restore();
 }
 function hat(g: G) {
   g.strokeStyle = "#15121c";
