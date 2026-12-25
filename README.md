@@ -50,3 +50,14 @@ the armpit and thins out, and no ink crosses the shoulder or the chest.
   ultimate, hit and celebrating.
 - `round-2/court-<court>-<setting>.png`, `lobby.png`: as in round 1c.
 - These replace the earlier rounds.
+
+## Rounds 3 to 5: the picks in the game
+
+The owner's picks (25 Dec): Voltkit A, Tidefin B, Glacelle A.
+
+- `round-3/`: the picks before and after, in the Shop, the Wardrobe, the Lobby
+  and a fight.
+- `round-4/`: on the Plaza, walking and in every emote.
+- `round-5/`: Tidefin's áo dài cut again to hang straight, before and after,
+  and walking in a fight. `tidefin-b-final-front-side-back.png` is the costume
+  as it ships: the hat's ribbons fly again and the lotus collar sits lower.
