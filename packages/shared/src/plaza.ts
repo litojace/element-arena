@@ -854,15 +854,43 @@ export const PLAZA_OBSTACLES: readonly PlazaObstacle[] = [
   { x: PLAZA_PHOTO_CAMERA.x, y: PLAZA_PHOTO_CAMERA.y - 4, r: 16 },
 ];
 
+/**
+ * The obstacles near each 128 px square of the Plaza, in their order. Built
+ * with room to spare (OBSTACLE_ROOM), as one may push you into the next.
+ */
+const OBSTACLE_CELL = 128,
+  OBSTACLE_ROOM = 100;
+const obstacleCells = new Map<number, PlazaObstacle[]>();
+const cellKey = (cx: number, cy: number) => cx * 1000 + cy;
+for (const o of PLAZA_OBSTACLES) {
+  const cell = (n: number) => Math.floor(n / OBSTACLE_CELL),
+    w = o.r + PLAZA.radius + OBSTACLE_ROOM,
+    h = (o.r + PLAZA.radius) / (o.sy || 1) + OBSTACLE_ROOM;
+  for (let cx = cell(o.x - w); cx <= cell(o.x + w); cx++)
+    for (let cy = cell(o.y - h); cy <= cell(o.y + h); cy++) {
+      const key = cellKey(cx, cy),
+        here = obstacleCells.get(key);
+      if (here) here.push(o);
+      else obstacleCells.set(key, [o]);
+    }
+}
+const NOTHING: PlazaObstacle[] = [];
+const obstaclesNear = (x: number, y: number) =>
+  obstacleCells.get(
+    cellKey(Math.floor(x / OBSTACLE_CELL), Math.floor(y / OBSTACLE_CELL)),
+  ) ?? NOTHING;
+
 /** Keep a body out of every obstacle, the pond and the stage wall, and inside the map. */
 export function plazaCollide(b: { x: number; y: number }) {
   const R = PLAZA.radius;
-  for (const o of PLAZA_OBSTACLES) {
+  for (const o of obstaclesNear(b.x, b.y)) {
+    const m = o.r + R,
+      dx = b.x - o.x;
+    if (dx >= m || dx <= -m) continue;
     const sy = o.sy || 1,
-      dx = b.x - o.x,
-      dy = (b.y - o.y) * sy,
-      d = Math.hypot(dx, dy),
-      m = o.r + R;
+      dy = (b.y - o.y) * sy;
+    if (dy >= m || dy <= -m) continue;
+    const d = Math.hypot(dx, dy);
     if (d < m) {
       // Right on its centre: out the front (no way is better than another).
       if (d === 0) b.y = o.y + m / sy;
@@ -1073,6 +1101,25 @@ export interface PlazaStepEvents {
   /** Landed from a jump. */
   landed?: boolean;
 }
+/** Where a step can come near any hurdle: past this box each is further than
+ * a hurdle's band or the 30 px in which you stay stumbled, whatever a step
+ * covers (68 px at most: a dash, PLAZA.dashSpeed, for 0.1 s). */
+const HURDLE_BOX = (() => {
+  const ends = PLAZA_HURDLE_SEGMENTS.flat(),
+    room = 110;
+  return {
+    x0: Math.min(...ends.map((p) => p.x)) - room,
+    x1: Math.max(...ends.map((p) => p.x)) + room,
+    y0: Math.min(...ends.map((p) => p.y)) - room,
+    y1: Math.max(...ends.map((p) => p.y)) + room,
+  };
+})();
+const nearHurdles = (x: number, y: number) =>
+  x > HURDLE_BOX.x0 &&
+  x < HURDLE_BOX.x1 &&
+  y > HURDLE_BOX.y0 &&
+  y < HURDLE_BOX.y1;
+
 /**
  * Advance one body by `dt` seconds with stick `dir` (already clean). Order and
  * numbers follow the prototype: stumble, dash or walk, collide, jump arc,
@@ -1149,13 +1196,14 @@ export function plazaStep(
   // at 60 frames, trips on.
   let hd = Infinity,
     hit: (typeof PLAZA_HURDLE_SEGMENTS)[number] | undefined;
-  for (const h of PLAZA_HURDLE_SEGMENTS) {
-    const d = pathDistance(ox, oy, b.x, b.y, h[0], h[1]);
-    if (d < hd) {
-      hd = d;
-      hit = h;
+  if (nearHurdles(ox, oy) || nearHurdles(b.x, b.y))
+    for (const h of PLAZA_HURDLE_SEGMENTS) {
+      const d = pathDistance(ox, oy, b.x, b.y, h[0], h[1]);
+      if (d < hd) {
+        hd = d;
+        hit = h;
+      }
     }
-  }
   const trip =
     hd < hurdle.band && !b.stumbled
       ? hurdleTrip(b, hit!, ox, oy, oAir, dt, hurdle)

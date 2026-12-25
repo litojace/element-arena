@@ -3,6 +3,8 @@ import {
   LapTimer,
   ORB_SHOWER,
   PLAZA,
+  PLAZA_HURDLE_SEGMENTS,
+  PLAZA_OBSTACLES,
   PLAZA_BUSHES,
   PLAZA_FOUNTAIN,
   PLAZA_GATE,
@@ -460,5 +462,47 @@ describe("Orb Shower and Orb Ball", () => {
     for (let t = 0; t < 1; t += 0.05) plazaBallRoll(b2, 0.05);
     expect(b2.x).toBeLessThan(P.x1 - PLAZA_BALL.radius);
     expect(b2.lock).toBe(0);
+  });
+});
+
+describe("walking into things, checked quickly", () => {
+  // plazaCollide and plazaStep pass over what is nowhere near: they must
+  // still find all that is.
+  it("nobody is left inside an obstacle, and no one is moved in the open", () => {
+    const deep = (x: number, y: number) =>
+      PLAZA_OBSTACLES.filter(
+        (o) =>
+          Math.hypot(x - o.x, (y - o.y) * (o.sy || 1)) <
+          o.r + PLAZA.radius - 1e-6,
+      ).length;
+    let pushed = 0;
+    for (const o of PLAZA_OBSTACLES)
+      for (let a = 0; a < 6.28; a += 0.7)
+        for (const k of [0.3, 0.98, 1.02]) {
+          const far = (o.r + PLAZA.radius) * k,
+            at = {
+              x: o.x + Math.cos(a) * far,
+              y: o.y + (Math.sin(a) * far) / (o.sy || 1),
+            };
+          // One obstacle alone: a row of them can push you into the next.
+          if (deep(at.x, at.y) !== 1) continue;
+          const b = plazaCollide({ ...at });
+          expect(b).not.toEqual(at);
+          pushed++;
+        }
+    expect(pushed).toBeGreaterThan(200);
+  });
+  it("every hurdle still trips whoever runs into it", () => {
+    for (const [a, b] of PLAZA_HURDLE_SEGMENTS) {
+      const x = (a.x + b.x) / 2,
+        y = (a.y + b.y) / 2,
+        l = Math.hypot(b.x - a.x, b.y - a.y),
+        way = { x: -(b.y - a.y) / l, y: (b.x - a.x) / l },
+        body = plazaBody(x - way.x * 60, y - way.y * 60);
+      let tripped = false;
+      for (let i = 0; i < 60 && !tripped; i++)
+        tripped = !!plazaStep(body, way, 0.01).tripped;
+      expect(tripped, `the hurdle at ${x | 0}, ${y | 0}`).toBe(true);
+    }
   });
 });
