@@ -440,6 +440,27 @@ Business and Professions Code (AB 2426).
    to the sitemap.
 3. Link it from the footers of the website, the Privacy page and the Support
    page, and beside the privacy policy in the game.
+4. Publish the privacy page's new words with it (section 4): the same date.
+5. Set `TERMS_VERSION` in `packages/shared/src/terms.ts` to that date. From
+   that deploy on, the 2.0 app and the browser game ask, and the links show.
+   `tests/unit/legal-drafts.test.ts` fails if only one of the two is done.
+
+### How the game asks (built, off until step 5)
+
+- Between sign-in and the Lobby: the panel with both pages, **Agree** and **Log
+  out**. New and existing players, guests too. Once for each `TERMS_VERSION`; a
+  small correction to the page keeps the old date and asks nobody.
+- Kept in `arena_terms_agreements` (migration `20261226150000`): player, version
+  and time. A guest who saves the account keeps it. It goes with the account.
+- **Nobody is ever kept out.** The server only keeps and tells the answer
+  (`apps/server/src/legal/terms-routes.ts`): apps 1.0 and 1.1 can't ask and play
+  on. If the server doesn't answer within 5 seconds, the game opens and asks at
+  the next start.
+- **Never during a match:** a player with a match to go back to, or one being
+  watched, is asked at the next start. An invite link waits for the yes, then
+  joins.
+- A small **Delete account** on the panel follows once a suspended player's
+  screen, which has the same form, is on this branch.
 
 ## 7. Markets to check before launch
 

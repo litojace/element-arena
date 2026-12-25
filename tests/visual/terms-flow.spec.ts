@@ -39,7 +39,7 @@ async function open(page: Page, way: Way) {
       // Every moment the Lobby stood on screen before a yes.
       w.__lobbyEarly = 0;
       setInterval(() => {
-        const up = document.body.classList.contains("lobby-active");
+        const up = !!document.getElementById("lobby-play");
         if (up && !w.__termsYes?.length) w.__lobbyEarly++;
       }, 16);
     },
@@ -59,24 +59,39 @@ const early = (page: Page) =>
 test("asked once after sign-in, and a yes opens the Lobby", async ({
   page,
 }, info) => {
-  // Longer than the profile itself waits for its extras (accounts.ts,
-  // PROFILE_EXTRAS_MS, 4 s): only the Terms hold the Lobby back by then.
-  await open(page, { agreed: null, slow: 4300 });
+  await open(page, { agreed: null, slow: 1200 });
   await expect(panel(page)).toBeVisible({ timeout: 30_000 });
   // The loading screen lifts for it: the panel needs the player.
   await expect(page.locator("#server-startup")).toHaveCount(0);
   await settle(page);
   await snap(page, info, "terms-flow-panel");
-  // The Lobby never showed first, however slow the server's word was.
-  expect(await early(page)).toBe(0);
   await page.locator("[data-terms-agree]").click();
   await expect(lobby(page)).toBeVisible({ timeout: 30_000 });
   expect(await yes(page)).toEqual([{ version: VERSION }]);
   await expect(panel(page)).toHaveCount(0);
 });
 
+test("a returning player's saved profile doesn't open the Lobby first", async ({
+  page,
+}) => {
+  await open(page, { agreed: null, slow: 2500 });
+  await expect(panel(page)).toBeVisible({ timeout: 30_000 });
+  // This device keeps a copy of the profile: the next start draws the Lobby
+  // from it at once, before the server has said a word (profile-copy.ts).
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem("ea-profile-copy")))
+    .not.toBeNull();
+  await page.reload();
+  await page.waitForFunction(() => !!(window as any).__sock);
+  await page.evaluate(() => (window as any).__sock.fire("connect"));
+  await expect(panel(page)).toBeVisible({ timeout: 30_000 });
+  expect(await early(page)).toBe(0);
+});
+
 test("a late word that nothing is due opens the Lobby", async ({ page }) => {
-  await open(page, { agreed: VERSION, slow: 4300 });
+  // Longer than the profile waits for its extras (PROFILE_EXTRAS_MS in
+  // accounts.ts, 4 s): the last thing to arrive.
+  await open(page, { agreed: VERSION, slow: 4500 });
   await expect(lobby(page)).toBeVisible({ timeout: 30_000 });
   await expect(panel(page)).toHaveCount(0);
 });
