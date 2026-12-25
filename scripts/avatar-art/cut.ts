@@ -11,6 +11,7 @@
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import type { PoseOrder } from "../../apps/client/src/story/comic/comic-actors";
 import { HARNESS, withPage } from "../boss-redesign/browser";
 
 /** Pixels per art unit: the comic's most. */
@@ -30,14 +31,14 @@ mkdirSync(folder, { recursive: true });
 
 const client = `/@fs${process.cwd()}/apps/client/src/`;
 const orders = looks.map((look) => ({
-  champion: look.split(":")[0],
-  mood: look.split(":")[1],
+  who: look.split(":")[0] as PoseOrder["who"],
+  mood: look.split(":")[1] as PoseOrder["mood"],
   skin: null,
   pose: "idle",
   at: AT,
   facing: "down",
   shell: false,
-}));
+})) satisfies PoseOrder[];
 
 await withPage({ width: 844, height: 390 }, async (page) => {
   await page.goto(`${HARNESS}/`, { waitUntil: "load" });
