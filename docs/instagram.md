@@ -232,15 +232,18 @@ run. Each is drawn the game's way, not a contact sheet:
   checked by the no-fallback check before the file is written;
 - kind to people who don't celebrate, no jokes about religion.
 
-Christmas 2026 (Reel 32 and the afternoon's story): the scene is painted in
-the visual harness's page from the game's own art: the Plaza's painted houses
-graded to night (`plaza/painted`), the Plaza's pine painter made big
-(`plaza/paint/greenery.ts`), the champions' drawings with their hats.
+Christmas 2026 (Reel 32 and the afternoon's story): the Reel and the story
+picture come from one animated scene, made by a second session on the game's
+live rigs (its scripts: `scripts/instagram/christmas-reel/` on the
+`claude/christmas-reel` branch); the story is a still of that scene and the
+Reel's cover its last frame. `scripts/instagram/holiday/` holds the first
+painted scene (the Plaza's painted houses graded to night, the Plaza's pine
+painter made big, the champions' drawings with fitted Santa hats), kept as a
+fallback and a starting point for the next holiday:
 
 - `npx playwright test --config scripts/instagram/holiday/playwright.config.ts`
-  writes `apps/site/social/32-christmas-story.jpg` (also the Reel's cover);
-  with `REEL=1` it also writes the Reel's frames (10 s at 30 fps, the
-  `.christmas-frames` folder next to it).
+  writes a still (`32-christmas-story.jpg` in `OUT`); `REEL=1` also writes
+  frames, `LAYERS=1` the painted-once parts with where each goes.
 - `MUSIC_SONG=lobby MUSIC_SECONDS=12` for music.spec.ts, then
   `python3 scripts/instagram/holiday/encode-reel.py <frames> <mp4>`.
 
