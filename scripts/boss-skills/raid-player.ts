@@ -308,7 +308,7 @@ export class RaidPlayer {
             .filter((o: any) => o.visible && o.__wiped)
             .map((o: any) => {
               o.__wiped = false;
-              return o.commandBuffer.map(Number);
+              return Array.from(o.commandBuffer, Number);
             }) as number[][],
           wide,
           view: (({ x, y, width, height }) => ({ x, y, width, height }))(

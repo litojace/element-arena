@@ -4,6 +4,7 @@ import { mixColour } from "../../animation/colour-cycle";
 import { smoothstep } from "../../animation/fade-curves";
 import { fxFor, type Fx } from "../../fx-engine";
 import { TAU, hash, shotOn, type G } from "../../fx-kits";
+import { fillBetween } from "../../graphics-list/band-shape";
 import { clamp01, pop } from "../../skins/fx-timing";
 import { drawnMemory } from "../../ultimate-fx/drawn-memory";
 import { edgeLeft } from "../../ultimate-fx/floor-edge";
@@ -42,30 +43,29 @@ const HOUR = { from: -0.12, creeps: 0.03, long: 0.42 },
 function rim(fx: Fx, z: Zone, r: number, tones: SapTones, alpha: number) {
   const g = fx.floorSolid,
     n = 56,
-    band = (outer: number, inner: (i: number) => number) => {
-      const line = (at: (i: number) => number) =>
-        Array.from({ length: n + 1 }, (_, i) =>
-          onRing(z.x, z.y, at(i), (i * TAU) / n),
-        );
-      return [...line(() => outer), ...line(inner).reverse()];
-    },
+    line = (at: (i: number) => number) =>
+      Array.from({ length: n + 1 }, (_, i) =>
+        onRing(z.x, z.y, at(i), (i * TAU) / n),
+      ),
+    band = (
+      tone: number,
+      share: number,
+      outer: number,
+      inner: (i: number) => number,
+    ) =>
+      fillBetween(
+        g.fillStyle(tone, share * alpha),
+        line(() => outer),
+        line(inner),
+      ),
     // Beads: smooth all the way round, whole ones in a circle.
     wide = (i: number) => {
       const a = (i * TAU) / n;
       return 7 + 2 * Math.sin(a * 5 + z.id) + 1.4 * Math.sin(a * 8 - 1);
     };
-  g.fillStyle(tones.ink, 0.85 * alpha).fillPoints(
-    band(r + 1, (i) => r - wide(i) - 2),
-    true,
-  );
-  g.fillStyle(tones.deep, alpha).fillPoints(
-    band(r - 1, (i) => r - wide(i)),
-    true,
-  );
-  g.fillStyle(tones.sap, alpha).fillPoints(
-    band(r - 2, (i) => r - wide(i) * 0.62),
-    true,
-  );
+  band(tones.ink, 0.85, r + 1, (i) => r - wide(i) - 2);
+  band(tones.deep, 1, r - 1, (i) => r - wide(i));
+  band(tones.sap, 1, r - 2, (i) => r - wide(i) * 0.62);
   // The light on it, from the upper left.
   g.lineStyle(1.8, tones.shine, 0.85 * alpha).strokePoints(
     Array.from({ length: 13 }, (_, i) =>
@@ -184,9 +184,11 @@ function bubble(
       const w = 1 - (thick * Math.sin((i / 12) * Math.PI)) / (r * 0.95);
       return { x: z.x + (p.x - z.x) * w, y: z.y + (p.y - z.y) * w };
     });
-    fx.floorSolid
-      .fillStyle(tones.shine, 0.75 * seen)
-      .fillPoints([...skin(from, to, 0.95, 12), ...inner.reverse()], true);
+    fillBetween(
+      fx.floorSolid.fillStyle(tones.shine, 0.75 * seen),
+      skin(from, to, 0.95, 12),
+      inner,
+    );
   };
   shine(1.14, 1.36, 7);
   shine(1.39, 1.43, 5);

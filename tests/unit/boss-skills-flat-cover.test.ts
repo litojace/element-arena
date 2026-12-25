@@ -47,6 +47,16 @@ describe("how much of the screen flat color covers", () => {
       2,
     );
   });
+  it("counts a path given in one command, filled and drawn round", () => {
+    const box = [4, 1, ...[120, 20], ...[220, 20], ...[220, 70], ...[120, 70]];
+    expect(
+      flatCover([...color, COMMAND.FILL_POINTS, ...box], view),
+    ).toBeCloseTo(5000 / 20000);
+    const line = [COMMAND.LINE_STYLE, 2, 0xffffff, 1];
+    expect(
+      flatCover([...line, COMMAND.STROKE_POINTS, ...box], view),
+    ).toBeCloseTo((300 * 2) / 20000);
+  });
   it("counts the outline of an ellipse, and a band by its stations", () => {
     const line = [COMMAND.LINE_STYLE, 4, 0xffffff, 1],
       ring = [COMMAND.STROKE_ELLIPSE, 200, 50, 20, 20, 64];

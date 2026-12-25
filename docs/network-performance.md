@@ -2622,6 +2622,19 @@ An effect's code can choose three more:
   texture, once, and puts each as one flat shape close round it. It pays for
   a thing of many overlapping pieces that doesn't change, fade or take
   another colour; for a few large shapes a still drawing is the lighter.
+- **A strip whose two edges you have as points: `fillBetween`**
+  (`graphics-list/band-shape.ts`). A path out along one edge and back along
+  the other isn't convex, so the general cutter has to find the strip again
+  each frame. The edges must have as many points each.
+- **A path's points are one command** (`FILL_POINTS`, `STROKE_POINTS`), not one
+  for each point, and a row of single triangles is written in one go. The
+  same vertices: 10–14% less time in the drawer on lists taken from three
+  fights (25 Dec 2026, Node).
+- **A layer's list keeps its room** (`graphics-list/command-list.ts`). Phaser
+  empties its array at every clear, and the engine gives the storage away and
+  makes it again while the next frame is pushed. Its `push` has named
+  arguments and no loop on purpose: a rest parameter made twice the garbage of
+  the array it replaces. Read a list with `numbersOf`, never by its index.
 
 All three draw the plain way where Phaser's own renderer reads the list (its
 Canvas renderer, or another version of Phaser).

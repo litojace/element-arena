@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   BandShape,
+  fillBetween,
   fillQuad,
 } from "../../apps/client/src/graphics-list/band-shape";
 import { commandDrawer } from "../../apps/client/src/graphics-list/draw-commands";
@@ -121,5 +122,34 @@ describe("fillQuad", () => {
       [x0, y0, x1, y1, x2, y2],
       [x0, y0, x2, y2, x3, y3],
     ]);
+  });
+});
+
+describe("the strip between two edges", () => {
+  const back = [...lower].reverse();
+  it("covers what a path out along one and back along the other covers", () => {
+    const g = layer(2);
+    fillBetween(g, upper, lower, 4);
+    expect(g.fillPoints).not.toHaveBeenCalled();
+    const path = [...upper, ...back].flatMap((p, i) => [
+      i ? 4 : 5,
+      p.x,
+      p.y + 4,
+    ]);
+    expect(covered(g.commandBuffer)).toBeCloseTo(
+      covered([1, ...path, 2, 8]),
+      1,
+    );
+  });
+  it("is that path where Phaser's own renderer reads the list", () => {
+    const g = layer(1);
+    fillBetween(g, upper, lower);
+    expect(g.commandBuffer).toEqual([]);
+    expect(g.fillPoints).toHaveBeenCalledWith([...upper, ...back], true);
+  });
+  it("says so when its edges don't pair up", () => {
+    expect(() => fillBetween(layer(2), upper, lower.slice(1))).toThrow(
+      "edges of 9 and 8 points don't pair up",
+    );
   });
 });
