@@ -997,7 +997,7 @@ const lines: Lines<typeof shop> = {
   "shop.reward.season-aurora-aura.text":
     "Hai bé sao ngồi xe trượt chạy quanh bạn trên đường tuyết giữa hàng thông",
   "shop.reward.season-ember-aura.text":
-    "Chú rồng giấy lễ hội uốn lượn múa quanh bạn",
+    "Chú rồng giấy lễ hội cuộn tròn ngủ khò quanh bạn, bụng ấm ánh than hồng",
   "shop.reward.season-tide-aura.text":
     "Đứng trên tấm hải đồ cổ, có con tàu tí hon giong buồm quanh bạn",
   "shop.reward.season-astral-aura.text":
