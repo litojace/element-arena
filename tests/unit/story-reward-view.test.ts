@@ -23,7 +23,7 @@ import {
 import {
   CHEST_REVEAL,
   chestRevealStart,
-} from "../../apps/client/src/story/chest-reveal";
+} from "../../apps/client/src/story/chest/chest-reveal";
 import { starRevealPlan } from "../../apps/client/src/story/star-reveal";
 
 beforeEach(async () => {
@@ -114,15 +114,32 @@ describe("the chest bar", () => {
     expect(pickedChest(null)).toBeNull();
   });
 
-  it("has a chest at each of the chapter's steps, opened ones cream", () => {
+  it("has a chest at each of the chapter's steps, in its state", () => {
     const state = stateWith({ "c1-t1": 7, "c1-t2": 7 }, ["chest:c1:6"]);
     const html = chestBarMarkup(C1, state, chestPick(12));
     for (const c of C1.chests)
       expect(html).toContain(`data-wm-chest="${c.stars}"`);
-    expect(html.match(/class="wt-chest is-open/g)).toHaveLength(1);
+    expect(html.match(/class="chest-art is-open"/g)).toHaveLength(1);
+    expect(html.match(/class="chest-art is-closed"/g)).toHaveLength(3);
+    expect(html).not.toContain("is-ready");
     expect(html).toContain('class="wt-chest is-picked"');
     expect(html).toContain(t("storymap.chest.count", { n: 6, of: 24 }));
     expect(html).toContain("--fill:0.25");
+  });
+
+  // The database pays a chest at the chapter's next win that isn't an
+  // Encore (20261218120000_story_progress.sql), so stars that were in
+  // before a chest was added leave it earned and not paid.
+  it("shows a chest earned but not paid as ready, and says what opens it", () => {
+    const state = stateWith({ "c1-t1": 7, "c1-t2": 7, "c1-t3": 7 }, [
+      "chest:c1:12",
+    ]);
+    const html = chestBarMarkup(C1, state, null);
+    expect(html.match(/class="chest-art is-ready"/g)).toHaveLength(1);
+    expect(html).toContain(esc(t("storymap.chest.ready", { n: 6 })));
+    const card = chestCard(C1.chests[0]!, state, "", "");
+    expect(card).toContain(esc(t("storymap.chest.next")));
+    expect(card).not.toContain(t("storymap.chest.toGo", { n: 0 }));
   });
 
   it("says how many stars a chest is off, then that it is yours", () => {

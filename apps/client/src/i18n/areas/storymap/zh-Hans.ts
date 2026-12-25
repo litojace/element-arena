@@ -82,12 +82,15 @@ const lines: Lines<typeof storymap> = {
 
   "storymap.chest.label": "{n} 星宝箱",
   "storymap.chest.opened": "{n} 星宝箱，已打开",
+  "storymap.chest.ready": "{n} 星宝箱，可以打开了",
   "storymap.chest.count": "{n}/{of}",
   "storymap.chest.title": "{n} 星宝箱",
   "storymap.chest.toGo": "还差 {n} 颗星",
+  "storymap.chest.next":
+    "已经是你的了！在这里通关任意一关就会打开。返场不算哦。",
   "storymap.chest.got": "已打开，全都归你。",
   "storymap.chest.holds": "里面有",
-  "storymap.chest.opening": "宝箱打开 · {n} 星",
+  "storymap.chest.opening": "宝箱打开\n{n}\u00a0星",
   "storymap.prize.see": "查看 {name}",
   "storymap.prize.how": "获取方式",
   "storymap.prize.howStage": "首次通关 {stage}",
