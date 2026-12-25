@@ -1305,7 +1305,6 @@ function dressLayers(
     wearTailored(layers, tailored, {
       dir,
       arms: raised ? "raised" : "rest",
-      stage,
       small,
       outfit: `${look.skin}-t${tailoredDirection(look.skin)}`,
     });

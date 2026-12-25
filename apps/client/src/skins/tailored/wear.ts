@@ -8,7 +8,6 @@ import type { Piece, TailoredCostume } from "./types";
 interface Wearing {
   dir: Facing;
   arms: ArmPose;
-  stage: number;
   small: boolean;
   /** The skin and its direction: what every id of the costume starts with. */
   outfit: string;
@@ -19,48 +18,57 @@ interface Worn {
   over: string;
   keep?: string;
 }
-type WornLayers = [part: CreaturePart, worn: Worn][];
+type WornLayers = Partial<Record<CreaturePart, Worn>>;
 /** Right views are the left drawing mirrored. */
 const drawnAs = (dir: Facing): RedesignView => (dir === "right" ? "left" : dir);
+const isArm = (part: string) => part === "armL" || part === "armR";
 
 function drawWorn(
   costume: TailoredCostume,
-  { dir, arms, stage, small, outfit }: Wearing,
+  { dir, arms, small, outfit }: Wearing,
 ): WornLayers {
   const view = drawnAs(dir);
-  const dressed = costume.dress({ dir: view, arms, stage, small });
-  return Object.entries(dressed).map(([part, { under, over, keep }]) => {
+  const worn: WornLayers = {};
+  const dressed = costume.dress({ dir: view, arms, small });
+  for (const [part, { under, over, keep }] of Object.entries(dressed)) {
+    // A raised arm changes its own drawing and nothing else.
+    if (arms === "raised" && !isArm(part)) continue;
     const drawn = (piece: Piece | undefined, place: string) => {
       if (!piece) return "";
       const k = definitions(`${outfit}-${view}-${part}-${place}`),
         art = piece(k);
       return art && k.take() + art;
     };
-    return [
-      part as CreaturePart,
-      { under: drawn(under, "u"), over: drawn(over, "o"), keep },
-    ];
-  });
+    worn[part as CreaturePart] = {
+      under: drawn(under, "u"),
+      over: drawn(over, "o"),
+      keep,
+    };
+  }
+  return worn;
 }
 
 /**
  * The last outfit drawn, view by view. A rig asks for a champion's layers once
  * for its parts and again for each expression's eyes and each raised arm
  * (animation/assets.ts); drawing the outfit anew each time took a third of a
- * rig's drawing.
+ * rig's drawing. It is the same at every stage.
  */
 const last = { outfit: "", views: new Map<string, WornLayers>() };
-function wornIn(costume: TailoredCostume, wearing: Wearing) {
-  const { dir, arms, stage, small } = wearing;
-  const outfit = `${wearing.outfit}/${stage}/${small}`,
-    view = `${drawnAs(dir)}/${arms}`;
+function wornIn(costume: TailoredCostume, wearing: Wearing): WornLayers {
+  const outfit = `${wearing.outfit}/${wearing.small}`,
+    view = `${drawnAs(wearing.dir)}/${wearing.arms}`;
   if (outfit !== last.outfit) {
     last.outfit = outfit;
     last.views.clear();
   }
   const known = last.views.get(view);
   if (known) return known;
-  const made = drawWorn(costume, wearing);
+  const own = drawWorn(costume, wearing);
+  const made =
+    wearing.arms === "raised"
+      ? { ...wornIn(costume, { ...wearing, arms: "rest" }), ...own }
+      : own;
   last.views.set(view, made);
   return made;
 }
@@ -77,7 +85,10 @@ export function wearTailored(
   wearing: Wearing,
 ) {
   const turned = wearing.dir === "right";
-  for (const [part, { under, over, keep }] of wornIn(costume, wearing)) {
+  for (const [name, { under, over, keep }] of Object.entries(
+    wornIn(costume, wearing),
+  )) {
+    const part = name as CreaturePart;
     const matrix = proportionMatrix(part);
     const placed = (art: string) =>
       art &&

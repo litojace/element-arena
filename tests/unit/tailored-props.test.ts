@@ -198,12 +198,18 @@ describe("props in a fight", () => {
 });
 
 describe("a rig in a tailored costume", () => {
-  it("draws the outfit once for each view and arm pose, not again for every expression", () => {
+  it("draws the outfit once for each view and arm pose, not again for every expression or stage", () => {
     const skin = "glacelle-hon-viet";
     previewTailored(skin, "a");
     const dress = vi.spyOn(tailoredFor(skin)!, "dress");
-    // A stage no other test here draws: the last outfit is remembered.
-    rigAssets("glacelle", { skin, stage: 3 }, ["down", "left", "right", "up"]);
+    // For a fight, as no other test here draws it: the last outfit is remembered.
+    for (const stage of [1, 3])
+      rigAssets(
+        "glacelle",
+        { skin, stage },
+        ["down", "left", "right", "up"],
+        true,
+      );
     const views = dress.mock.calls.map(([{ dir, arms }]) => `${dir}/${arms}`);
     dress.mockRestore();
     expect(views.length).toBeGreaterThanOrEqual(3);

@@ -25,6 +25,7 @@ import {
   redesignPivot,
 } from "../champion-redesign/registry";
 import type { Facing } from "./controller";
+import { onlyLit, withoutDefs } from "./light-copies";
 import {
   isMirrorOf,
   LENT_LAYERS,
@@ -339,13 +340,16 @@ const CUT_STYLE =
  * paints it once) and placed last so every id they repeat still names the
  * part's own: the whole part flattened to grey, then its glowing pieces
  * flattened to black, each by a filter, so a piece's real shape (its
- * strokes, clips and opacity as drawn) is what is cut.
+ * strokes, clips and opacity as drawn) is what is cut. `lean`: each copy
+ * without what it never shows (light-copies.ts).
  */
-function lumeCut(svg: string, viewBox: string) {
+function lumeCut(svg: string, viewBox: string, lean: boolean) {
   const [x, y, w, h] = viewBox.trim().split(/[\s,]+/);
   const box = `x="${x}" y="${y}" width="${w}" height="${h}"`;
   const open = svg.indexOf(">", svg.indexOf("<svg")) + 1;
-  const art = svg.slice(open, svg.lastIndexOf("</svg>"));
+  const drawn = svg.slice(open, svg.lastIndexOf("</svg>"));
+  const art = lean ? withoutDefs(drawn) : drawn;
+  const pieces = lean ? onlyLit(art, 'class="lume"') : art;
   const grey = LIGHT_ON_OWN_PART.toFixed(3);
   // Flat colour, the alpha raised so a faint piece is still cut whole, the
   // edge softened a little (a hard cut stair-steps on a texture drawn one
@@ -359,7 +363,7 @@ function lumeCut(svg: string, viewBox: string) {
     `<mask id="lume-cut" maskUnits="userSpaceOnUse" ${box}>` +
     `<rect ${box} fill="#fff"/>` +
     `<g filter="url(#lume-cut-grey)">${art}</g>` +
-    `<g id="lume-cut-pieces" filter="url(#lume-cut-black)">${art}</g>` +
+    `<g id="lume-cut-pieces" filter="url(#lume-cut-black)">${pieces}</g>` +
     `</mask></defs>${LUME_CUT_CLOSE}`
   );
 }
@@ -371,13 +375,19 @@ export const LUME_CUT_CLOSE = "<!--/lume-cut-->";
  * whole drawing goes through the glow at once, then through the cut of all
  * the part's glowing pieces.
  */
-function lumeLayerSvg(marked: string, viewBox: string, cut: string) {
+function lumeLayerSvg(
+  marked: string,
+  viewBox: string,
+  cut: string,
+  lean: boolean,
+) {
   const open = marked.indexOf(">", marked.indexOf("<svg")) + 1;
   const close = marked.lastIndexOf("</svg>");
+  const art = marked.slice(open, close);
   return (
     marked.slice(0, open) +
     lumeStyle(viewBox) +
-    `<g mask="url(#lume-cut)"><g filter="url(#lume-glow)">${marked.slice(open, close)}</g></g>` +
+    `<g mask="url(#lume-cut)"><g filter="url(#lume-glow)">${lean ? onlyLit(art, "lume-on") : art}</g></g>` +
     cut +
     marked.slice(close)
   );
@@ -386,8 +396,13 @@ const VIEW_BOX = /<svg\b[^>]*\bviewBox="([^"]+)"/;
 /**
  * A part's light layers, drawn: for each way its glowing pieces glow, the
  * part's drawing with only those pieces showing, softened by the glow.
+ * `lean`, for a texture: the same picture, from far less to read. A look's
+ * fingerprint (rig-drawings.ts) reads the drawing as it is.
  */
-export function lumeDrawings(svg: string): { layer: LumeLayer; svg: string }[] {
+export function lumeDrawings(
+  svg: string,
+  lean = false,
+): { layer: LumeLayer; svg: string }[] {
   if (!svg.includes('class="lume"')) return [];
   const found = new Map<string, LumeLayer>();
   for (const m of svg.matchAll(LUME)) {
@@ -401,21 +416,26 @@ export function lumeDrawings(svg: string): { layer: LumeLayer; svg: string }[] {
     throw new Error(
       `lumeDrawings: a drawing with light layers (${[...found.keys()].join(", ")}) has no viewBox on its <svg>`,
     );
-  const cut = lumeCut(svg, viewBox);
+  const cut = lumeCut(svg, viewBox, lean);
   return [...found.values()].map((layer) => {
     const marked = svg.replace(LUME, (all, kind: string, i: string) =>
       kind === layer.kind && (kind === "pulse" ? 0 : +i % 2) === layer.phase
         ? all.replace('class="lume"', 'class="lume lume-on"')
         : all,
     );
-    return { layer, svg: lumeLayerSvg(marked, viewBox, cut) };
+    return { layer, svg: lumeLayerSvg(marked, viewBox, cut, lean) };
   });
 }
+/** What wear.ts marks a tailored costume's pieces with. */
+const TAILORED = "skin-tailored";
+/** A part's light layers as textures; a tailored costume's, which draws more, lean. */
 function lumeAssets(base: RigAsset, svg: string): RigAsset[] {
-  const drawn = lumeDrawings(svg).map(({ layer, svg }) => ({
-    layer: { ...layer, key: base.key + layer.key },
-    svg,
-  }));
+  const drawn = lumeDrawings(svg, svg.includes(TAILORED)).map(
+    ({ layer, svg }) => ({
+      layer: { ...layer, key: base.key + layer.key },
+      svg,
+    }),
+  );
   if (!drawn.length) return [];
   lumeLayers.set(
     base.key,
@@ -506,7 +526,16 @@ function makeRigAssets(
     ...directions
       .filter((dir) => dir !== "up")
       .flatMap((dir) =>
-        MOODS.map((mood) => asset(id, dir, "eyes", mood, look)),
+        MOODS.map((mood) =>
+          asset(
+            id,
+            dir,
+            "eyes",
+            mood,
+            look,
+            creatureSvgRenderer(id, dir, mood, look, false, "rest", small),
+          ),
+        ),
       ),
     ...raisedArmAssets(id, look, directions, small),
   ];

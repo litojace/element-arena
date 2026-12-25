@@ -13,8 +13,8 @@ export type { Kit };
 export interface TailorView {
   /** Right views are the left drawing mirrored. */
   dir: RedesignView;
+  /** Only an arm's own layer may differ by this (wear.ts). */
   arms: ArmPose;
-  stage: number;
   /**
    * Painted for a fight, where the whole champion is some 40 to 80 pixels
    * tall: a small prop keeps its shape and its colors, and leaves out what
