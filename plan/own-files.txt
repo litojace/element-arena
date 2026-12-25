@@ -91,7 +91,6 @@ apps/client/src/story/comic/comic-types.ts
 apps/client/src/story/comic/comics.ts
 apps/client/src/story/comic/cues/coilworks.ts
 apps/client/src/story/comic/cues/index.ts
-apps/client/src/story/comic/cues/notes.ts
 apps/client/src/story/comic/painted-size.ts
 apps/client/src/story/comic/panel-nodes.ts
 apps/client/src/story/comic/previously.ts
