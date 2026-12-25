@@ -13,6 +13,7 @@ import {
   rigKey,
   rigAnchorsFor,
 } from "../../apps/client/src/animation/assets";
+import { redesignOf } from "../../apps/client/src/champion-redesign/registry";
 import { CASTS, drawClassic, drawInUse } from "./classic-cast";
 import { shownParts } from "./shown-parts";
 
@@ -122,8 +123,12 @@ describe.each(CASTS)("every champion's side and back, %s", (_, draw) => {
         expect(svg.indexOf('class="fighter-earFar"')).toBeLessThan(
           svg.indexOf('class="fighter-head"'),
         );
+        // Two ears on top stand behind it together; over it, only a hat they
+        // come out of brings the near one (near-ear.test.ts).
+        if (redesignOf(id)?.earsBehind)
+          expect(creatureLayers(id, dir).layers.ears).toBe("");
         // Ears that stand or sit on the side of the head show over it.
-        if (
+        else if (
           ["voltkit", "cindrake", "tidefin", "pangrove", "mossloth"].includes(
             id,
           )
