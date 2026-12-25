@@ -159,6 +159,6 @@ writeFileSync(
 );
 await saveSheet(
   `${out}/cast-points.png`,
-  `<h1>Where the hands and the tail end as a move strikes</h1><p>Each champion: today above, 2.0 below. Front: basic, skill 1. Facing left: basic, skill 1. Back: basic. Red: right arm. Blue: left arm. Green: tail. Gold: a drawn blade's tip.</p><div class="grid">${pictures.join("")}</div>`,
-  `.grid{display:grid;grid-template-columns:repeat(2,max-content);gap:12px 36px}.row{display:flex;gap:4px;margin:0 0 4px}figure{position:relative;width:${CELL}px;height:${CELL * 1.25}px}img{display:block;width:100%}i{position:absolute;width:10px;height:10px;margin:-7px;border:2px solid #fff;border-radius:50%;box-sizing:content-box}.armR{background:#e02020}.armL{background:#2050e0}.tail{background:#109030}.blade{background:#e8b020}`,
+  `<h1>Where the hands and the tail end as a move strikes</h1><p>Each champion: today above, 2.0 below. Front: basic, skill 1. Facing left: basic, skill 1. Back: basic. Red: right arm. Blue: left arm. Green: tail. Gold: a drawn blade's tip, where it is inside the picture.</p><div class="grid">${pictures.join("")}</div>`,
+  `.grid{display:grid;grid-template-columns:repeat(2,max-content);gap:12px 36px}.row{display:flex;gap:4px;margin:0 0 4px}figure{position:relative;overflow:hidden;width:${CELL}px;height:${CELL * 1.25}px}img{display:block;width:100%}i{position:absolute;width:10px;height:10px;margin:-7px;border:2px solid #fff;border-radius:50%;box-sizing:content-box}.armR{background:#e02020}.armL{background:#2050e0}.tail{background:#109030}.blade{background:#e8b020}`,
 );
