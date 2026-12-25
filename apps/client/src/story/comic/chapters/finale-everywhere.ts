@@ -141,7 +141,8 @@ export const EVERYWHERE: readonly ComicPage[] = [
             spot: { x: 90, bottom: 22.5, height: 28 },
           },
         ],
-        sounds: carries(80, 56),
+        // (Over the chair behind him, clear of his spikes.)
+        sounds: carries(80, 71),
         bubbles: [
           {
             who: "spike",
