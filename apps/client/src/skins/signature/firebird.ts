@@ -431,6 +431,92 @@ function head(
   disc(g.fillStyle(0xffffff, a), glint.x, glint.y, 1.1 * s.u);
 }
 
+/** Its breast: full in front, drawn in toward the tail. */
+const BREAST: Pt[] = [
+  { x: -27, y: -40 },
+  { x: -19, y: -62 },
+  { x: 0, y: -71 },
+  { x: 19, y: -65 },
+  { x: 30, y: -47 },
+  { x: 28, y: -26 },
+  { x: 12, y: -13 },
+  { x: -12, y: -13 },
+  { x: -25, y: -24 },
+];
+function breast(g: G, s: Stage, a: number) {
+  const shape = (k: number, x = 0, y = 0) =>
+    roundOff(
+      BREAST.map((p) => s.at({ x: p.x * k + x, y: -42 + (p.y + 42) * k + y })),
+      4,
+    );
+  solidShape(g, shape(1), WING.inner.base, INK, 2 * s.u, a);
+  g.fillStyle(WING.outer.base, a).fillPoints(shape(0.86, -2, -2), true);
+}
+/**
+ * The ruff where the gold neck leaves the breast: feathers fanned out over
+ * its end, from one point behind it, the longer ones under the shorter.
+ */
+const RUFF = {
+  from: { x: 9, y: -34 },
+  /** How far from that point a row starts, how long it is, and how far it
+   *  turns down over the throat (clear of the coals) and up to the nape. */
+  rows: [
+    {
+      count: 7,
+      off: 9,
+      long: 28,
+      wide: 5.8,
+      turns: [-0.5, 1.1],
+      tones: WING.outer,
+    },
+    {
+      count: 6,
+      off: 6,
+      long: 21,
+      wide: 5.4,
+      turns: [-0.4, 1],
+      tones: WING.inner,
+    },
+  ],
+};
+function ruff(g: G, s: Stage, t: number, a: number, plain: boolean) {
+  for (const {
+    count,
+    off,
+    long,
+    wide,
+    turns: [low, high],
+    tones,
+  } of RUFF.rows) {
+    // Its throat and its nape first, the middle one over them all.
+    const turns = Array.from({ length: count }, (_, i) =>
+      mix(low, high, i / (count - 1)),
+    ).sort((p, q) => Math.abs(q) - Math.abs(p));
+    for (const [i, lean] of turns.entries()) {
+      const turn = Math.PI + lean + 0.03 * Math.sin(t * 5 + i * 1.7);
+      feather(
+        g,
+        s,
+        {
+          root: {
+            x: RUFF.from.x + Math.cos(turn) * off,
+            y: RUFF.from.y + Math.sin(turn) * off,
+          },
+          turn,
+          long: long * (1 - 0.18 * Math.abs(lean)),
+          wide,
+          tones,
+        },
+        a,
+        plain,
+      );
+    }
+  }
+  // They grow out from under the breast's own down.
+  const down = s.at({ x: RUFF.from.x + 1, y: RUFF.from.y });
+  disc(g.fillStyle(WING.outer.base, a), down.x, down.y, 9.5 * s.u);
+}
+
 /** Its nest: coals heaped on the floor, their upper faces glowing. */
 const COALS = Array.from({ length: 13 }, (_, i) => ({
   x: mix(-64, 64, i / 12) + 5 * (hash(i) - 0.5),
@@ -553,10 +639,9 @@ export const FIREBIRD: DrawnVictory = {
       tail(under, from, Math.min(1, rise), t, solid, plain);
       wing(under, from, 1, open, beat, t, solid, plain);
       wing(under, from, -1, open, beat, t, solid, plain);
-      const chest = from.at({ x: 0, y: -42 });
-      disc(under.fillStyle(INK, solid), chest.x, chest.y, 30 * s.u);
-      disc(under.fillStyle(WING.outer.base, solid), chest.x, chest.y, 28 * s.u);
+      breast(under, from, solid);
       head(under, from, Math.min(1, rise), t, solid, plain);
+      ruff(under, from, t, solid, plain);
     }
     nest(under, s, t, pop(span(t, 0, 0.22)), a);
     sparks(under, s, t, a, plain);
