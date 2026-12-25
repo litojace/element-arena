@@ -148,6 +148,8 @@ export const plaza = {
   "plaza.album.button": "Album",
   "plaza.album.buttonAria": "Photo album",
   "plaza.dash": "Dash",
+  // At the pitch, with the ball at your feet: in Dash's place.
+  "plaza.kick": "Kick",
   "plaza.jump": "Jump",
   "plaza.card.aria": "Player",
   "plaza.ask.aria": "Pair emote request",
@@ -174,7 +176,6 @@ export const plaza = {
   "plaza.folk.striker": "Striker",
   "plaza.folk.winger": "Winger",
   "plaza.folk.captain": "Captain",
-  "plaza.folk.playmaker": "Playmaker",
   "plaza.coins": "+{coins} coins",
   "plaza.tripped": "Oops, tripped! Press Space to jump the hurdles.",
 

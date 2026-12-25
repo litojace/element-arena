@@ -34,12 +34,14 @@ export interface PlazaViewState {
 
 /**
  * Advance one body's heading by `dt` seconds of its velocity. `hold` keeps
- * it facing the camera (a paired emote, a dance: art made for the front).
+ * it facing the camera (a paired emote, a dance: art made for the front);
+ * standing still it turns to `settle` (someone watching a game: the game).
  */
 export function stepPlazaView(
   b: PlazaViewState,
   dt: number,
   hold = false,
+  settle: BossView = "front",
 ): PlazaView {
   b.turnT = (b.turnT ?? 0) + dt;
   const vx = b.vx ?? 0,
@@ -56,7 +58,7 @@ export function stepPlazaView(
     }
   } else {
     b.stillT = (b.stillT ?? 0) + dt;
-    if (b.stillT >= PLAZA_VIEW_SETTLE) b.heading = "front";
+    if (b.stillT >= PLAZA_VIEW_SETTLE) b.heading = settle;
   }
   return plazaView(b.heading);
 }
@@ -80,6 +82,19 @@ export function shownView(
   ownDrawn: boolean,
 ): PlazaView {
   return view && view !== "down" && ownDrawn ? view : "down";
+}
+
+/**
+ * Which way a fighter is drawn: art faces left (-1) and is mirrored to face
+ * right (1). A back is the same either way, so one with a number on it is
+ * never mirrored: the number would read backwards.
+ */
+export function drawnFace(
+  shown: PlazaView | undefined,
+  face: number,
+  numbered: boolean,
+) {
+  return numbered && shown === "up" ? -1 : face;
 }
 
 /**
