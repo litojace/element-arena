@@ -13,6 +13,7 @@
  *   below that, the chairs' feet at 12, the screen's own foot at 23.
  */
 import type { Backdrop, Floor, ScenePiece } from "./backdrop";
+import { SCREEN_BARS } from "../scenery/coilworks-places";
 
 const STORM: ScenePiece[] = [{ picture: "coilworks-sky" }];
 
@@ -191,6 +192,23 @@ export const COILWORKS_BACKDROPS = {
   /** The works floor: the band's eight chairs, one empty. */
   "coilworks-floor": {
     layers: { mid: [{ picture: "coilworks-floor" }] },
+    ground: "painted",
+    floor: WORKS,
+    light: "moon",
+  },
+  /** The same, the band stopped mid-song: its screen's bars sink into the dark. */
+  "coilworks-floor-quiet": {
+    layers: {
+      mid: [
+        { picture: "coilworks-floor" },
+        {
+          picture: "coilworks-floor-hush",
+          box: SCREEN_BARS,
+          at: 0,
+          over: 400,
+        },
+      ],
+    },
     ground: "painted",
     floor: WORKS,
     light: "moon",

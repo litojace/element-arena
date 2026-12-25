@@ -270,8 +270,6 @@ export const FINALE_OPENING: Comic = {
             },
           ],
           caption: "story.finale.sameRoad",
-          // Past Cindrake's name, which stands as high as it does.
-          captionLeft: 26,
           captionAt: 1400,
         },
       ],

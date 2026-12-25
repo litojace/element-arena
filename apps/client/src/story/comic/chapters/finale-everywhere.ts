@@ -106,7 +106,7 @@ export const EVERYWHERE: readonly ComicPage[] = [
       },
       {
         // The night-shift band, stopped in the middle of a song.
-        backdrop: "coilworks-floor",
+        backdrop: "coilworks-floor-quiet",
         width: 1.38,
         ms: 6200,
         cues: chord(0.55),
@@ -117,12 +117,12 @@ export const EVERYWHERE: readonly ComicPage[] = [
           to: { x: -31, y: 0, zoom: 1.63 },
           ms: 6200,
         },
-        // On the eighth chair. A thing of the panel, not of its scenery: the
-        // bubbles keep off it, and it is what they are about.
+        // On the eighth chair: what the bubble is about.
         props: [
           {
             picture: "buzz-cushion",
             layer: "mid",
+            keepClear: true,
             spot: { x: 60, bottom: 45.33, height: 5 },
           },
         ],

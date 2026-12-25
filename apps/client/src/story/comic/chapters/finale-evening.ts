@@ -210,8 +210,8 @@ const eightJets: ComicPanel = {
     { at: 300, cue: "eighthNote", volume: 0.3 },
   ],
   camera: {
-    from: { x: 7, y: -6.5, zoom: 1.14 },
-    to: { x: -5.5, y: -6.5, zoom: 1.14 },
+    from: { x: 7, y: -4, zoom: 1.14 },
+    to: { x: -5.5, y: -4, zoom: 1.14 },
     ms: 7000,
   },
   caption: "story.finale.eightJets",
