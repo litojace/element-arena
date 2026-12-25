@@ -2,25 +2,29 @@
 // to run it). The painting is the client's own code
 // (story/stickers/paint/build.ts), run in the visual harness's page; this
 // saves each picture as painted/<id>.webp and, when it painted them all, the
-// inputs' hash and the champions' (champion-art.ts) in painted/inputs.json.
+// inputs' hash, the champions' (champion-art.ts) and the Keepers'
+// (keeper-art.ts) in painted/inputs.json.
 import { test } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { championHashes } from "./champion-art";
 import { PAINTED_DIR, STICKERS_DIR, inputsHash } from "./inputs.mjs";
+import { keeperHashes } from "./keeper-art";
 
 const only = process.env.STICKERS?.split(",").filter(Boolean) ?? [];
 
 test("paint the stickers", async ({ page }) => {
   await page.goto("/");
-  const { pictures, drawings } = await page.evaluate(
+  const { pictures, drawings, placements } = await page.evaluate(
     async ({ src, only }) => {
       const build: {
         paintStickers: (only: string[]) => Promise<Record<string, string>>;
         championDrawings: () => Record<string, string>;
+        keeperPlacements: () => Record<string, string>;
       } = await import(/* @vite-ignore */ `/@fs${src}paint/build.ts`);
       return {
         pictures: await build.paintStickers(only),
         drawings: build.championDrawings(),
+        placements: build.keeperPlacements(),
       };
     },
     { src: STICKERS_DIR, only },
@@ -35,7 +39,11 @@ test("paint the stickers", async ({ page }) => {
     writeFileSync(
       `${PAINTED_DIR}inputs.json`,
       JSON.stringify(
-        { inputs: inputsHash(), champions: championHashes(drawings) },
+        {
+          inputs: inputsHash(),
+          champions: championHashes(drawings),
+          keepers: keeperHashes(placements),
+        },
         null,
         2,
       ) + "\n",
