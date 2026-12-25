@@ -42,4 +42,4 @@ Numbers and names come from the code: `RAID_BOSS_ORDER.length` (7),
 From `claude/game-2-0` at `add1887e3` (#320, 8062781752 and 8063075038).
 - Made: the 06 Pyranda, 14 Terradon and 15 Sunbara spotlights and the 31 raid bosses, in feed, story and square (contact-sheet-7.jpg).
 - Waits: the roster, which shows Glacelle and Cindrake (they wait for account 1's next small head), and the TikTok cover 3 (skins wait for a second word).
-- Checks: font check and label clearance passed on every picture. The widened-viewBox count finds nothing outside the frame for any of the 18, in three views. final-checks/*-tops-4x.png and boss-tiles-4x.png are whole.
+- Checks: font check and label clearance passed on every picture. The clearance check now also keeps the champion 16 px from each move row; the feed figure went from 510 to 480 px for it (Pyranda's floor shadow came within 16 px of the first row). The widened-viewBox count finds nothing outside the frame for any of the 18, in three views. final-checks/*-tops-4x.png and boss-tiles-4x.png are whole.
