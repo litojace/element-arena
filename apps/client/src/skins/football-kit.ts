@@ -23,13 +23,17 @@ export const kitLook = (kit: FootballKit) => ({
 });
 type Layers = Record<CreaturePart, string>;
 type Cloth = { light: string; mid: string; dark: string };
-const KIT_CLOTH: readonly [Cloth, Cloth] = [
+export const KIT_CLOTH: readonly [Cloth, Cloth] = [
   { light: "#5f97ff", mid: "#2458d6", dark: "#12307f" },
   { light: "#ff6a5c", mid: "#d3202f", dark: "#7c0f22" },
 ];
-const WHITE: Cloth = { light: "#ffffff", mid: "#f3f1ea", dark: "#c3c4d2" };
+export const KIT_WHITE: Cloth = {
+  light: "#ffffff",
+  mid: "#f3f1ea",
+  dark: "#c3c4d2",
+};
 const NAVY: Cloth = { light: "#3b4568", mid: "#232a45", dark: "#141829" };
-const INK = "#1a1a2b";
+export const KIT_INK = "#1a1a2b";
 let DESIGN: "a" | "b" = (globalThis as any).__kitDesign ?? "a";
 export const setDesign = (d: "a" | "b") => (DESIGN = d);
 
@@ -123,7 +127,7 @@ function sew(
     `<linearGradient id="${id}-shade" gradientUnits="userSpaceOnUse" x1="66" y1="112" x2="134" y2="170"><stop stop-color="${cloth.light}"/><stop offset=".34" stop-color="${cloth.mid}"/><stop offset=".72" stop-color="${cloth.mid}"/><stop offset="1" stop-color="${cloth.dark}"/></linearGradient>` +
     // Over the print too: the head's shadow on top, and the side away from the light.
     `<radialGradient id="${id}-fold" gradientUnits="userSpaceOnUse" cx="90" cy="138" r="52"><stop offset=".55" stop-color="#0b1030" stop-opacity="0"/><stop offset="1" stop-color="#0b1030" stop-opacity=".5"/></radialGradient></defs>` +
-    `<g clip-path="url(#${id}-cut)"><g fill="${INK}" stroke="${INK}" stroke-width="${room + 3.4}">${shapes}</g>` +
+    `<g clip-path="url(#${id}-cut)"><g fill="${KIT_INK}" stroke="${KIT_INK}" stroke-width="${room + 3.4}">${shapes}</g>` +
     `<g fill="url(#${id}-shade)" stroke="url(#${id}-shade)" stroke-width="${room}">${shapes}</g>` +
     `<g clip-path="url(#${id}-fit)" stroke="none">${print}<path d="M0 60H200V190H0Z" fill="url(#${id}-fold)"/></g></g>`
   );
@@ -136,22 +140,22 @@ function shirtPrint(side: 0 | 1, x: number, back: boolean) {
     return side === 0
       ? [-22, -11, 0, 11, 22]
           .filter((dx) => !back || Math.abs(dx) > 12)
-          .map((dx) => rect(x + dx - 2.6, 90, 5.2, 80, WHITE.mid))
+          .map((dx) => rect(x + dx - 2.6, 90, 5.2, 80, KIT_WHITE.mid))
           .join("")
       : [117, 129, 141]
           .map((y) =>
             back
-              ? rect(x - 40, y, 27, 5.6, WHITE.mid) +
-                rect(x + 13, y, 27, 5.6, WHITE.mid)
-              : rect(x - 50, y, 100, 5.6, WHITE.mid),
+              ? rect(x - 40, y, 27, 5.6, KIT_WHITE.mid) +
+                rect(x + 13, y, 27, 5.6, KIT_WHITE.mid)
+              : rect(x - 50, y, 100, 5.6, KIT_WHITE.mid),
           )
           .join("");
   // Blue: one band across the chest. Red: a sash from the shoulder.
   if (back) return "";
   return side === 0
-    ? rect(x - 50, 127, 100, 9, WHITE.mid) +
-        rect(x - 50, 138, 100, 2, WHITE.mid)
-    : `<path d="M${x - 34} 104L${x - 22} 104L${x + 34} 150L${x + 34} 164Z" fill="${WHITE.mid}"/>`;
+    ? rect(x - 50, 127, 100, 9, KIT_WHITE.mid) +
+        rect(x - 50, 138, 100, 2, KIT_WHITE.mid)
+    : `<path d="M${x - 34} 104L${x - 22} 104L${x + 34} 150L${x + 34} 164Z" fill="${KIT_WHITE.mid}"/>`;
 }
 
 /** Dress a drawn champion: its own neck cloth, belt and blade come off. */
@@ -169,9 +173,9 @@ export function wearFootballKit(
     DESIGN === "a"
       ? kit.side === 0
         ? cloth
-        : WHITE
+        : KIT_WHITE
       : kit.side === 0
-        ? WHITE
+        ? KIT_WHITE
         : NAVY;
   const socks = DESIGN === "a" ? cloth : kit.side === 0 ? cloth : cloth;
   layers.scarf = "";
@@ -197,7 +201,7 @@ export function wearFootballKit(
         s,
         "M40 145H160V190H40Z",
         shorts,
-        line(`M${x + face * 3} 156V170`, INK, 1.5, 0.55),
+        line(`M${x + face * 3} 156V170`, KIT_INK, 1.5, 0.55),
       ) +
       sew(
         `${id}-shirt`,
@@ -205,7 +209,7 @@ export function wearFootballKit(
         `M40 80H160V${HEM - 1.5}Q${x} ${HEM + 5} 40 ${HEM - 1.5}Z`,
         cloth,
         shirtPrint(kit.side, x, back) +
-          line(hem, INK, 2.2) +
+          line(hem, KIT_INK, 2.2) +
           // Folds falling to the hem.
           line(
             `M${x - 17} 138Q${x - 15} 145 ${x - 18} 151M${x + 17} 138Q${x + 15} 145 ${x + 18} 151`,
@@ -219,12 +223,12 @@ export function wearFootballKit(
         : // A V neck in white rib.
           line(
             `M${x + face * 8 - 13} 113Q${x + face * 8 - 6} 118 ${x + face * 8} 124Q${x + face * 8 + 6} 118 ${x + face * 8 + 13} 113`,
-            INK,
+            KIT_INK,
             6.4,
           ) +
           line(
             `M${x + face * 8 - 13} 113Q${x + face * 8 - 6} 118 ${x + face * 8} 124Q${x + face * 8 + 6} 118 ${x + face * 8 + 13} 113`,
-            WHITE.mid,
+            KIT_WHITE.mid,
             3.4,
           ))
     );
@@ -237,9 +241,9 @@ export function wearFootballKit(
         s,
         `M30 80H170V${CUFF}H30Z`,
         cloth,
-        rect(30, CUFF - 5, 140, 5, WHITE.mid) +
-          rect(30, CUFF - 1.7, 140, 1.7, INK) +
-          rect(30, CUFF - 6.4, 140, 1.4, INK),
+        rect(30, CUFF - 5, 140, 5, KIT_WHITE.mid) +
+          rect(30, CUFF - 1.7, 140, 1.7, KIT_INK) +
+          rect(30, CUFF - 6.4, 140, 1.4, KIT_INK),
       );
     });
   for (const part of ["legL", "legR"] as const)
@@ -252,7 +256,7 @@ export function wearFootballKit(
           s,
           "M40 167H160V190H40Z",
           NAVY,
-          rect(40, 167, 120, 1.6, WHITE.mid),
+          rect(40, 167, 120, 1.6, KIT_WHITE.mid),
           0.6,
         ) +
         sew(
@@ -260,7 +264,7 @@ export function wearFootballKit(
           s,
           `M40 130H160V${LEG}H40Z`,
           shorts,
-          rect(40, LEG - 1.7, 120, 1.7, INK),
+          rect(40, LEG - 1.7, 120, 1.7, KIT_INK),
         ),
     );
 }

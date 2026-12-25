@@ -61,6 +61,7 @@ export class OrbBall {
   askKick() {
     return (this.asked = this.canKick);
   }
+  /** Nothing asked for before a photo or a sleep goes off after it. */
   forget() {
     this.asked = false;
   }
@@ -90,5 +91,12 @@ export class OrbBall {
    * else (and any bot of an older server): undefined. */
   botAt(id: number): Way | undefined {
     return this.bots.get(id);
+  }
+  /** Your side: 0 blue, attacking right, 1 red; null not playing. */
+  get side() {
+    return this.view.side;
+  }
+  sideOf(id: number | undefined) {
+    return this.view.sideOf(id);
   }
 }

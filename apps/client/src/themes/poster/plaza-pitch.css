@@ -7,9 +7,8 @@
 }
 :root[data-ui="poster"] .plaza-layer #pz-dash.kick {
   background: var(--gold);
-  border-color: var(--ink);
+  border-color: var(--gold);
   color: var(--ink);
-  box-shadow: 0 5px 0 var(--ink);
 }
 :root[data-ui="poster"] .plaza-layer #pz-dash.kick small {
   color: inherit;

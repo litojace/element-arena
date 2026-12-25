@@ -198,6 +198,7 @@ import {
   fishBook,
 } from "./plaza-fishing";
 import { drawGroundMarks } from "./plaza-ground-marks";
+import { SideMark } from "./plaza-side-mark";
 import {
   PLAZA_SPRITE_PX,
   PLAZA_SPRITE_TOP,
@@ -703,6 +704,8 @@ export function openPlaza(options: PlazaScreenOptions) {
     shoot: (way) =>
       socket.emit("plaza-kick", { dx: way.x, dy: way.y, ...stamp() }),
   });
+  /** Your side and the goal you shoot at (plaza-side-mark.ts). */
+  const sideMark = new SideMark();
   let score = [0, 0];
   const FX: PlazaFx[] = [];
   /** The fishing line's run (rod tip to bobber), and how far east of the
@@ -1883,6 +1886,10 @@ export function openPlaza(options: PlazaScreenOptions) {
    * 122).
    */
   const asked = { jump: false, dash: false };
+  const forgetAsked = () => {
+    asked.jump = asked.dash = false;
+    orbBall.forget();
+  };
   function jump() {
     asked.jump = true;
   }
@@ -4482,6 +4489,8 @@ export function openPlaza(options: PlazaScreenOptions) {
     if (tagA > 0) {
       g.strokeText(b.name, b.x, ny);
       g.fillText(b.name, b.x, ny);
+      const side = b.bot ? null : b.me ? orbBall.side : orbBall.sideOf(b.id);
+      if (side !== null) sideMark.drawShirt(g, side, b.x, ny, b.tagW ?? 0);
     }
     let lift = 0;
     if (b.title && art) {
@@ -5400,7 +5409,10 @@ export function openPlaza(options: PlazaScreenOptions) {
       drawFieldLife(g, time, reduced, vx0, vy1, vx1);
     }
     // Where a click sent you, on the ground under everyone.
-    if (!photo) drawClickMark(g, time);
+    if (!photo) {
+      drawClickMark(g, time);
+      sideMark.drawArrows(g, orbBall.side, time);
+    }
     // pad glow, runway spotlight
     PADS.forEach(([x, y]) => {
       g.fillStyle = `rgba(159,208,255,${0.18 + Math.sin(time * 3 + x) * 0.1})`;
@@ -6122,7 +6134,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     const photo = !need("pz-photo").hidden;
     if (mapOpen() && now - mapDotsAt > 250) renderMapDots();
     // (Behind the polaroid you stand: nothing asked for starts after it.)
-    if (photo) asked.jump = asked.dash = false;
+    if (photo) forgetAsked();
     if (!photo) {
       if (todHold > 0) todHold -= dt;
       else tod = realTod();
@@ -6561,7 +6573,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     frozen = false;
   function freeze() {
     // Nothing asked for before the sleep starts when it ends.
-    asked.jump = asked.dash = false;
+    forgetAsked();
     frozen = true;
     layer.dataset.frozen = "true";
     cancelAnimationFrame(raf);
@@ -7054,6 +7066,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       fullFx: () => fullFx,
       orbs,
       ball,
+      orbBall,
       /** Smoothing and ball prediction state (plaza-net.ts; tests). */
       net,
       get score() {

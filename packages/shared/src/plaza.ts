@@ -2119,7 +2119,7 @@ export interface PlazaProfile {
   bot?: boolean;
   /**
    * A pitch bot's football kit: its side (0 blue, 1 red) and shirt number.
-   * Browsers that know it dress the bot (plaza-kits.ts); older ones draw it
+   * Browsers that know it dress the bot (skins/football-kit.ts); older ones draw it
    * in its own look (`skin` stays null).
    */
   kit?: { side: 0 | 1; number: number };

@@ -79,6 +79,11 @@ export class PlazaBallView {
   /** Your side: 0 blue (attacks right), 1 red, null not playing. */
   side: PitchSide | null = null;
 
+  /** The side another player is on (null: not playing). */
+  sideOf(id: number | undefined): PitchSide | null {
+    return this.others.find((p) => p.id === id)?.side ?? null;
+  }
+
   /** Your body after the step that ended at `t` (your step clock). */
   walked(t: number, body: PlazaBody, stick: Way) {
     this.log.push(t, body, stick);
