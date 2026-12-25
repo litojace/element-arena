@@ -30,7 +30,6 @@ export const spire = {
   "spire.floorTitle": "Floor {floor} · {name}",
   "spire.solo": "Solo",
   "spire.climbers": "{n} climbers",
-  "spire.coins": "coins",
   "spire.listSep": ", ",
 
   // The tile in the Raid Hub's boss list.
@@ -264,11 +263,12 @@ export const spire = {
   "spire.end.saving": "Saving your floors…",
   "spire.end.saveFailed":
     "Some floors couldn't be saved, so your climb records didn't update.",
-  "spire.end.saved.one": "✓ {n} floor saved to your account.",
-  "spire.end.saved.other": "✓ {n} floors saved to your account.",
+  "spire.end.saved.one": "{n} floor saved to your account.",
+  "spire.end.saved.other": "{n} floors saved to your account.",
   "spire.end.firstClears": "First clears",
   "spire.end.defeated": "{boss} defeated.",
   "spire.end.zoneYours": "{zone} is yours.",
+  "spire.end.yoursNextOpen": "{zone} is yours. Zone {next} is open!",
   "spire.end.nextZone":
     "Zone {zone} is open from floor {floor}: pick it in the Spire and keep climbing.",
   "spire.end.moreSoon": "More floors are coming.",
@@ -282,11 +282,9 @@ export const spire = {
   "spire.end.again": "A new climb from floor {floor} · {owed}",
   "spire.end.owed": "{n} blessings to pick first",
   "spire.end.noBlessings": "no blessings",
-  "spire.end.ready": "{ready}/{total} ready · everyone confirms to climb again",
   "spire.end.menu": "Return to menu",
   "spire.end.setup": "Change setup",
   "spire.end.setupLabel": "Change champion",
-  "spire.end.waiting": "Waiting…",
   "spire.end.waitingLabel": "Waiting for the team",
   "spire.end.climbAgain": "Climb again",
 

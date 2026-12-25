@@ -2,6 +2,11 @@ import { afterEach, expect, it, vi } from "vitest";
 import { RaidArena } from "../../apps/server/src/raid";
 import { renderRaidUI } from "../../apps/client/src/raid-ui";
 import { fakeClassList } from "../helpers/class-list";
+
+// What the results draw is theirs to test; the marks round them are here.
+vi.mock("../../apps/client/src/results/screen/results-screen", () => ({
+  showResults: () => {},
+}));
 afterEach(() => vi.unstubAllGlobals());
 it("preserves raid choices during countdown and teammate picks, but redraws changed offers", () => {
   let writes = 0,
@@ -62,7 +67,7 @@ it("preserves raid choices during countdown and teammate picks, but redraws chan
   expect(html).toContain("Rites locked in");
 });
 
-it.each(["finished", "briefing", "intermission"])(
+it.each(["briefing", "intermission"])(
   "leaves native scrolling untouched on repeated %s snapshots and restores it only after a redraw",
   (phase) => {
     let html = "",
@@ -95,7 +100,7 @@ it.each(["finished", "briefing", "intermission"])(
           ? null
           : selector === ".raid-overlay, .rc-card, .rites-screen"
             ? card
-            : // The briefing and results scroll their shared panel body
+            : // The briefing scrolls its panel body
               // (.rc-body); the rites screen scrolls its tiles (only with a
               // large text size).
               selector === ".rc-body" && phase !== "intermission"
@@ -119,7 +124,6 @@ it.each(["finished", "briefing", "intermission"])(
     const a = new RaidArena("SCROLL");
     a.add("hero", "Hero");
     a.start();
-    if (phase === "finished") a.endRound(1);
     if (phase === "intermission") a.acknowledgeInstructions("hero");
     const render = () =>
       renderRaidUI(a.snapshot(), a.heroes()[0], async () => {});
@@ -188,7 +192,7 @@ it("marks the overlay for a clear only while its results show, and drops what an
   // The clear.
   a.endRound(0);
   render();
-  expect(marks()).toEqual(["is-sheet", "raid-victory-reveal"]);
+  expect(marks()).toEqual(["is-results", "raid-victory-reveal"]);
   expect(body.classList.contains("raid-rites-open")).toBe(false);
   // The reward status arriving redraws the results: the mark is not
   // written again (taking it off and on would start the wait afresh).

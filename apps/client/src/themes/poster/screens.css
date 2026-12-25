@@ -400,12 +400,7 @@
   .battle-active
   #battle
   #arena-overlay#arena-overlay.is-sheet
-  > :is(.rc-card, .overlay-card),
-:root[data-ui="poster"]
-  .battle-active
-  #battle
-  #arena-overlay#arena-overlay.is-sheet
-  > :is(.rc-card, .overlay-card).is-victory {
+  > .rc-card {
   background:
     linear-gradient(100deg, transparent 0 63%, rgba(13, 13, 15, 0) 63%),
     radial-gradient(circle, rgba(0, 0, 0, 0.14) 1.4px, transparent 1.8px) 0 0 /
@@ -414,36 +409,12 @@
   color: var(--ink);
 }
 :root[data-ui="poster"]
-  .battle-active
-  #battle
-  #arena-overlay#arena-overlay.is-sheet
-  > :is(.rc-card, .overlay-card):is(.is-defeat, .is-dark) {
-  background:
-    radial-gradient(circle, rgba(255, 255, 255, 0.08) 1.4px, transparent 1.8px)
-      0 0 / 9px 9px,
-    var(--ink);
-  color: var(--paper);
-}
-:root[data-ui="poster"]
   body.battle-active
   #arena-overlay#arena-overlay.is-sheet {
   background: var(--field);
 }
 :root[data-ui="poster"]
   #arena-overlay#arena-overlay.is-sheet
-  .overlay-card
-  > h2,
-:root[data-ui="poster"]
-  #arena-overlay#arena-overlay.is-sheet
-  .rc-head
-  .ui-title,
-:root[data-ui="poster"]
-  #arena-overlay#arena-overlay.is-sheet
-  .overlay-card.is-victory
-  > h2,
-:root[data-ui="poster"]
-  #arena-overlay#arena-overlay.is-sheet
-  .is-victory
   .rc-head
   .ui-title {
   color: var(--ink);
@@ -454,134 +425,20 @@
 }
 :root[data-ui="poster"]
   #arena-overlay#arena-overlay.is-sheet
-  .overlay-card
-  > .eyebrow,
-:root[data-ui="poster"]
-  #arena-overlay#arena-overlay.is-sheet
   .rc-head
-  .ui-kicker,
-:root[data-ui="poster"]
-  #arena-overlay#arena-overlay.is-sheet
-  .is-victory
-  .rc-head
-  .ui-kicker,
-:root[data-ui="poster"]
-  #arena-overlay#arena-overlay.is-sheet
-  .overlay-card.is-victory
-  > .eyebrow {
+  .ui-kicker {
   color: var(--ink);
   font-family: var(--font-body);
   font-weight: 800;
   letter-spacing: 0.16em;
 }
-:root[data-ui="poster"] #arena-overlay#arena-overlay.is-sheet .result-score {
-  color: var(--ink);
-  font-family: var(--font-display);
-}
-:root[data-ui="poster"] #arena-overlay#arena-overlay.is-sheet .result-score * {
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-weight: 400;
-}
-:root[data-ui="poster"] #arena-overlay#arena-overlay.is-sheet table.recap {
-  background: var(--ink);
-  border: 0;
-  border-radius: 0;
-  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.3);
-  color: var(--paper);
-}
-/* On a defeat's ink sheet the ink card had no edge at all: it ran into the
-   sheet, while the places card above it has its line (match-sheet.spec,
-   "no card edge"). A line round it there too. */
-:root[data-ui="poster"]
-  #arena-overlay#arena-overlay.is-sheet
-  .is-defeat
-  table.recap {
-  border: 1px solid var(--ui-line-2);
-}
-:root[data-ui="poster"]
-  #arena-overlay#arena-overlay.is-sheet
-  table.recap
-  :is(th, td) {
-  color: var(--paper);
-}
-:root[data-ui="poster"] #arena-overlay#arena-overlay.is-sheet table.recap td {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: calc(18px * var(--text-scale, 1));
-}
-:root[data-ui="poster"]
-  #arena-overlay#arena-overlay.is-sheet
-  table.recap
-  thead
-  th {
-  color: #b8b8c0;
-  font-family: var(--font-body);
-  font-weight: 800;
-  letter-spacing: 0.06em;
-}
-:root[data-ui="poster"] #arena-overlay#arena-overlay.is-sheet table.recap tr {
-  background: transparent;
-  border-radius: 0;
-  box-shadow: none;
-}
-:root[data-ui="poster"]
-  #arena-overlay#arena-overlay.is-sheet
-  table.recap
-  tr.me {
-  background: var(--ink-3);
-}
-:root[data-ui="poster"]
-  #arena-overlay#arena-overlay.is-sheet
-  table.recap
-  tr.me
-  th:first-child,
-:root[data-ui="poster"]
-  #arena-overlay#arena-overlay.is-sheet
-  table.recap
-  tr.me
-  td {
-  border-color: transparent;
-}
-:root[data-ui="poster"]
-  #arena-overlay#arena-overlay.is-sheet
-  .journey-result-xp {
-  background: var(--ink);
-  border: 0;
-  border-radius: 0;
-  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.3);
-  color: var(--paper);
-}
-:root[data-ui="poster"]
-  #arena-overlay#arena-overlay.is-sheet
-  .journey-result-xp
-  > strong {
-  color: var(--el);
-  font: 400 calc(24px * var(--text-scale, 1)) / 1 var(--font-display);
-  letter-spacing: 0.04em;
-}
-:root[data-ui="poster"]
-  #arena-overlay#arena-overlay.is-sheet
-  .journey-result-xp
-  :is(p, div, small, span, b) {
-  color: var(--paper);
-}
-:root[data-ui="poster"]
-  #arena-overlay#arena-overlay.is-sheet
-  .journey-level-up {
-  background: var(--ink-2);
-  border: 0;
-  border-radius: 0;
-}
-:root[data-ui="poster"]
-  #arena-overlay#arena-overlay.is-sheet
-  :is(.panel-actions, .rc-foot) {
+:root[data-ui="poster"] #arena-overlay#arena-overlay.is-sheet .rc-foot {
   border-top: 3px solid var(--ink);
   background: transparent;
 }
 :root[data-ui="poster"]
   #arena-overlay#arena-overlay.is-sheet
-  :is(.panel-actions, .rc-foot)
+  .rc-foot
   > :is(p, span, small) {
   color: var(--ink);
   font-weight: 700;
@@ -589,9 +446,7 @@
 :root[data-ui="poster"]
   #arena-overlay#arena-overlay.is-sheet
   button:is(.btn-primary, .primary) {
-  /* As the kit's primary: the slant is drawn behind, the box stays square.
-     --sheet-cta / --sheet-cta-ink let a sheet's own state (a defeat)
-     recolour it without redrawing it. */
+  /* As the kit's primary: the slant is drawn behind, the box stays square. */
   position: relative;
   isolation: isolate;
   /* The kit's room round the label (kit.css, 1.1em of the block on each
@@ -600,7 +455,7 @@
   padding-left: calc(4px + 1.1em);
   padding-right: calc(9px + 1.1em);
   background: none;
-  color: var(--sheet-cta-ink, var(--gold));
+  color: var(--gold);
   box-shadow: none;
 }
 :root[data-ui="poster"]
@@ -610,7 +465,7 @@
   position: absolute;
   inset: 0 9px 5px 4px;
   z-index: -1;
-  background: var(--sheet-cta, var(--ink));
+  background: var(--ink);
   box-shadow: 5px 5px 0 var(--hot);
   transform: skewX(-8deg);
 }
@@ -632,12 +487,12 @@
   #arena-overlay#arena-overlay.is-sheet
   .ui-btn.is-primary {
   background: none;
-  color: var(--sheet-cta-ink, var(--gold));
+  color: var(--gold);
 }
 :root[data-ui="poster"]
   #arena-overlay#arena-overlay.is-sheet
   .ui-btn.is-primary::before {
-  background: var(--sheet-cta, var(--ink));
+  background: var(--ink);
 }
 :root[data-ui="poster"]
   #arena-overlay#arena-overlay.is-sheet
@@ -654,17 +509,7 @@
 /* raid briefing / results cards on the poster */
 :root[data-ui="poster"]
   #arena-overlay#arena-overlay.is-sheet
-  :is(
-    .rc-goal,
-    .rc-steps > *,
-    .rc-stat,
-    .rc-score,
-    .rc-summary,
-    .rc-roles > *,
-    .rc-player,
-    .rc-extra,
-    .rc-safety
-  ) {
+  :is(.rc-goal, .rc-steps > *, .rc-extra, .rc-safety) {
   background: var(--ink);
   color: var(--paper);
   border: 0;
@@ -685,7 +530,6 @@
   font-weight: 400;
   letter-spacing: 0.04em;
 }
-:root[data-ui="poster"] #arena-overlay#arena-overlay.is-sheet .rc-tip,
 :root[data-ui="poster"] #arena-overlay#arena-overlay.is-sheet .rc-step-cue {
   color: var(--el);
 }
@@ -872,20 +716,6 @@
   background: var(--head-box);
 }
 :root[data-ui="poster"] .friends-sheet .ui-panel-head .ui-icon-btn svg {
-  color: var(--paper);
-}
-/* raid results: one board, no nested cards */
-:root[data-ui="poster"] #arena-overlay#arena-overlay.is-sheet .rc-player {
-  background: transparent;
-  box-shadow: none;
-}
-:root[data-ui="poster"] #arena-overlay#arena-overlay.is-sheet .rc-stat {
-  box-shadow: none;
-}
-:root[data-ui="poster"]
-  #arena-overlay#arena-overlay.is-sheet
-  :is(.rc-score, .rc-summary)
-  :is(h3, h4, .ui-h) {
   color: var(--paper);
 }
 :root[data-ui="poster"] #arena-overlay#arena-overlay.is-sheet :is(h3, h4).ui-h,
@@ -1224,34 +1054,6 @@
   --gold-top: #ffe58f;
   --gold-bottom: #f2b93b;
 }
-
-/* The result sheet's level-up line (result-rewards.ts): an ink strip on the
-   element-coloured sheet, where its own pale text could not be read. */
-:root[data-ui="poster"] #arena-overlay#arena-overlay .rw-levelup {
-  border: 0;
-  border-radius: 0;
-  background: var(--ink);
-  color: var(--paper);
-}
-:root[data-ui="poster"] #arena-overlay#arena-overlay .rw-levelup b {
-  color: var(--el);
-  font-weight: 400;
-}
-/* Text colour (tokens.css, --tx-*): the level's coins in gold, what it
-   unlocked (milestones, features) in the violet of what is new. */
-:root[data-ui="poster"] #arena-overlay#arena-overlay .rw-levelup b + span {
-  color: var(--tx-coin);
-}
-:root[data-ui="poster"] #arena-overlay#arena-overlay .rw-levelup span + span {
-  color: var(--tx-new);
-}
-/* The XP a match gave, and its season XP, in the time-and-XP blue. */
-:root[data-ui="poster"]
-  #arena-overlay#arena-overlay
-  :is([data-rw="xp"], [data-rw="season"])
-  .rw-gain {
-  color: var(--tx-time);
-}
 /* Friends: the online count's kicker in the green of who is online. */
 :root[data-ui="poster"] .fr-kicker.is-online .ui-kicker {
   color: var(--tx-ok);
@@ -1259,16 +1061,6 @@
 /* And what a friend is doing, when you can join them right now. */
 :root[data-ui="poster"] .fr-row.is-joinable .ui-row-main > small {
   color: var(--tx-ok);
-}
-:root[data-ui="poster"] #arena-overlay#arena-overlay .rw-gift {
-  color: var(--ink);
-  font-weight: 700;
-}
-/* Its star in its words' colour, ink or cream, on either sheet: the old
-   look's pale accent vanished on a win's light sheet (sheets.css has the
-   defeat's cream). */
-:root[data-ui="poster"] #arena-overlay#arena-overlay .rw-gift svg {
-  color: inherit;
 }
 /* The narrowest phones (667 px): a masthead's tabs take 6 px a side, not 8,
    so a row of six (the profile's) ends before Share instead of 1 px under
@@ -1696,147 +1488,7 @@
   color: var(--el);
 }
 
-/* Inside practice's result card: the score in Anton (at the sizes
-   style.css gives it, a phone's smaller), the recap an ink table with its
-   hard shadow, the line over the buttons a Poster rule: the results sheet
-   (above) on the board's dark. */
-:root[data-ui="poster"]
-  #arena-overlay#arena-overlay:not(
-    .is-sheet,
-    .is-break,
-    .is-countdown,
-    .is-reveal
-  )
-  > .overlay-card
-  .result-score
-  b {
-  color: var(--paper);
-  font-family: var(--font-display);
-  font-weight: 400;
-}
-:root[data-ui="poster"]
-  #arena-overlay#arena-overlay:not(
-    .is-sheet,
-    .is-break,
-    .is-countdown,
-    .is-reveal
-  )
-  > .overlay-card
-  .result-score
-  i {
-  color: var(--el);
-}
-:root[data-ui="poster"]
-  #arena-overlay#arena-overlay:not(
-    .is-sheet,
-    .is-break,
-    .is-countdown,
-    .is-reveal
-  )
-  > .overlay-card
-  .result-score
-  > span {
-  color: var(--paper);
-  font-weight: 700;
-}
-:root[data-ui="poster"]
-  #arena-overlay#arena-overlay:not(
-    .is-sheet,
-    .is-break,
-    .is-countdown,
-    .is-reveal
-  )
-  > .overlay-card
-  table.recap {
-  background: var(--ink);
-  border: 1px solid var(--ui-line-2);
-  border-radius: 0;
-  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.45);
-  color: var(--paper);
-}
-:root[data-ui="poster"]
-  #arena-overlay#arena-overlay:not(
-    .is-sheet,
-    .is-break,
-    .is-countdown,
-    .is-reveal
-  )
-  > .overlay-card
-  table.recap
-  thead
-  th {
-  padding-top: 8px;
-  color: #b8b8c0;
-  font-family: var(--font-body);
-  font-weight: 800;
-  letter-spacing: 0.12em;
-}
-:root[data-ui="poster"]
-  #arena-overlay#arena-overlay:not(
-    .is-sheet,
-    .is-break,
-    .is-countdown,
-    .is-reveal
-  )
-  > .overlay-card
-  table.recap
-  tbody
-  th {
-  padding-left: 10px;
-}
-:root[data-ui="poster"]
-  #arena-overlay#arena-overlay:not(
-    .is-sheet,
-    .is-break,
-    .is-countdown,
-    .is-reveal
-  )
-  > .overlay-card
-  table.recap
-  td {
-  color: var(--paper);
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: calc(18px * var(--text-scale, 1));
-}
-:root[data-ui="poster"]
-  #arena-overlay#arena-overlay:not(
-    .is-sheet,
-    .is-break,
-    .is-countdown,
-    .is-reveal
-  )
-  > .overlay-card
-  table.recap
-  tr {
-  border-radius: 0;
-  box-shadow: none;
-}
-:root[data-ui="poster"]
-  #arena-overlay#arena-overlay:not(
-    .is-sheet,
-    .is-break,
-    .is-countdown,
-    .is-reveal
-  )
-  > .overlay-card
-  table.recap
-  tr.me {
-  background: var(--ink-3);
-}
-:root[data-ui="poster"]
-  #arena-overlay#arena-overlay:not(
-    .is-sheet,
-    .is-break,
-    .is-countdown,
-    .is-reveal
-  )
-  > .overlay-card
-  table.recap
-  .mvp {
-  border-radius: 0;
-  color: var(--ink);
-}
+/* The line over a card's buttons is a Poster rule, its notes cream. */
 :root[data-ui="poster"]
   #arena-overlay#arena-overlay:not(
     .is-sheet,
