@@ -217,7 +217,9 @@ const costume = ({
             flowerAt,
             worn: (panel) => (panel ? "" : bladeStrap(dir)),
           })(k) +
-          (back && collar ? group(lotusCollar(k, dir), "translate(0 4)") : ""),
+          (back && collar
+            ? group(lotusCollar(k, dir), "translate(0 1.6)")
+            : ""),
       },
       ...(collar && !back && { scarf: { over: (k) => lotusCollar(k, dir) } }),
       head: { over: underHat(dir, ribbons) },

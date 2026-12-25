@@ -30,14 +30,14 @@ const INNER: Ring = {
   wide: 6.6,
   tones: ["#fffaf0", "#ffc4d2", "#c4527c"],
 };
-/** The neck's edge, under the chin: a place on it, and the way out from there. */
+/** The neck's edge, just clear of the chin: a place on it, and the way out from there. */
 const neck = (side: boolean, t: number) => {
   const half = side ? 23 : 27,
     middle = side ? 99 : 100,
     a = t * 1.32;
   return {
     x: middle + Math.sin(a) * half,
-    y: 112.6 + Math.cos(a) * 6.4,
+    y: 115 + Math.cos(a) * 6.4,
     lean: t * -66,
   };
 };
