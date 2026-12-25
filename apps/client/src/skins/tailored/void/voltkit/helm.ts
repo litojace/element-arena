@@ -1,7 +1,7 @@
 import { flat, group, line, type Pt } from "../../../../champion-redesign/kit";
 import { nicks, opening, plate, rivets } from "../../armor/steel";
-import type { Kit, TailorView } from "../../types";
-import { plume } from "./plume";
+import type { Kit, TailoredLayers, TailorView } from "../../types";
+import { plume, plumeFall } from "./plume";
 import { STORM } from "./steel";
 
 /**
@@ -59,17 +59,19 @@ const gem = (k: Kit, x: number, y: number, narrow = 1, size = 1) =>
     `translate(${x} ${y}) scale(${narrow * size} ${size})`,
   );
 
-export const helm = (view: TailorView) => (k: Kit) => {
+/** What stands up behind the helm: the plume, and the crown before it. */
+const crest = (view: TailorView) => (k: Kit) => {
   const { dir, stage } = view;
-  const side = dir === "left";
-  const blades = side
-    ? CROWN_SIDE.slice(0, stage - 1)
-    : CROWN.slice(0, (stage - 1) * 2);
-  const crown = blades.map((at, i) => blade(k, i, at)).join("");
-  if (side)
+  const blades =
+    dir === "left"
+      ? CROWN_SIDE.slice(0, stage - 1)
+      : CROWN.slice(0, (stage - 1) * 2);
+  return plume(view)(k) + blades.map((at, i) => blade(k, i, at)).join("");
+};
+const helm = (view: TailorView) => (k: Kit) => {
+  const { dir, stage } = view;
+  if (dir === "left")
     return (
-      plume(view)(k) +
-      crown +
       plate(k, "skull", SIDE, STORM, {
         span: [74, 50, 132, 116],
         inner:
@@ -92,7 +94,6 @@ export const helm = (view: TailorView) => (k: Kit) => {
     );
   if (dir === "up")
     return (
-      crown +
       NECK.map((d, i) =>
         plate(k, `neck${i}`, d, STORM, { span: [60, 106, 134, 128], rim: 1.3 }),
       ).join("") +
@@ -108,7 +109,7 @@ export const helm = (view: TailorView) => (k: Kit) => {
         [120, 110],
         [136, 104],
       ]) +
-      plume(view)(k) +
+      plumeFall(view)(k) +
       plate(k, "socket", "M84 56Q100 49 116 56L114 64Q100 58 86 64Z", STORM, {
         span: [86, 50, 114, 62],
         rim: 1.1,
@@ -125,8 +126,6 @@ export const helm = (view: TailorView) => (k: Kit) => {
     [133, 110],
   ];
   return (
-    plume(view)(k) +
-    crown +
     plate(k, "skull", FRONT, STORM, {
       span: [66, 52, 134, 112],
       inner:
@@ -154,7 +153,7 @@ export const helm = (view: TailorView) => (k: Kit) => {
   );
 };
 /** The shade the brow throws on the face under it. */
-export const browShade =
+const browShade =
   ({ dir }: TailorView) =>
   () =>
     dir === "up"
@@ -167,7 +166,7 @@ export const browShade =
           0.38,
         );
 /** In profile: the steel rim of the port its near ear comes out of. */
-export const earPort =
+const earPort =
   ({ dir }: TailorView) =>
   (k: Kit) =>
     dir === "left"
@@ -191,3 +190,16 @@ export const earPort =
           1.3,
         )
       : "";
+
+/**
+ * The helm is drawn on the head itself, one texture for both, and its crest on
+ * the layer behind the head. From behind it hides the whole head.
+ */
+export const headgear = (view: TailorView): TailoredLayers => ({
+  earFar: { over: crest(view) },
+  head:
+    view.dir === "up"
+      ? { keep: "", over: helm(view) }
+      : { over: (k) => browShade(view)() + helm(view)(k) },
+  ears: { over: earPort(view) },
+});

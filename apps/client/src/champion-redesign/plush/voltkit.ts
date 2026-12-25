@@ -168,9 +168,15 @@ const tail = (k: Kit, t: Tones, back: boolean) => {
           [1, t.cream],
         ],
       ),
-      line(bars(alongSpine(VOLTKIT_TAIL, 3, [0.36, 0.76]), 0.5), t.stripe, 5, 0.42) +
-        rounded(VOLTKIT_TAIL, 13, t.p.dark),
-      { outline: back ? ribbon(VOLTKIT_TAIL) : ribbonEdge(VOLTKIT_TAIL, [0, 0]) },
+      line(
+        bars(alongSpine(VOLTKIT_TAIL, 3, [0.36, 0.76]), 0.5),
+        t.stripe,
+        5,
+        0.42,
+      ) + rounded(VOLTKIT_TAIL, 13, t.p.dark),
+      {
+        outline: back ? ribbon(VOLTKIT_TAIL) : ribbonEdge(VOLTKIT_TAIL, [0, 0]),
+      },
     ) +
     oval(
       x,

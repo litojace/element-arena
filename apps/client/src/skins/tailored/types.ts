@@ -31,7 +31,8 @@ export interface TailoredLayer {
   over?: Piece;
   /**
    * What stays of the champion's own part, as a path in the body's art units:
-   * a sleeve leaves only the paw, so no fur shows at its armhole.
+   * a sleeve leaves only the paw, so no fur shows at its armhole. An empty path
+   * leaves nothing: what a closed helm hides is not painted either.
    */
   keep?: string;
 }

@@ -39,8 +39,8 @@ const drawn = (k: Kit, name: string, shape: typeof FRONT, tall: number) =>
   ) + lit(flat(shape.heart, STORM.hot, 0.95), STORM.rune);
 
 /** How it grows: its size at each stage. */
-const SIZE = [0.74, 0.9, 1.04] as const,
-  STREAM = [0.92, 1, 1.08] as const;
+const SIZE = [0.74, 0.88, 1.01] as const,
+  STREAM = [0.92, 0.97, 1.02] as const;
 export const plume =
   ({ dir, stage }: TailorView) =>
   (k: Kit) => {
@@ -50,13 +50,16 @@ export const plume =
         drawn(k, "plume", SIDE, 34),
         `translate(103 55) scale(${STREAM[stage - 1]} ${size})`,
       );
-    return (
-      group(drawn(k, "plume", FRONT, 40), `translate(100 53) scale(${size})`) +
-      (dir === "up"
-        ? group(
-            drawn(k, "fall", FALL, -46),
-            `translate(100 58) scale(${0.86 + stage * 0.08} ${size})`,
-          )
-        : "")
+    return group(
+      drawn(k, "plume", FRONT, 40),
+      `translate(100 53) scale(${size})`,
     );
   };
+/** From behind it falls down the back of the helm as well, over the steel. */
+export const plumeFall =
+  ({ stage }: TailorView) =>
+  (k: Kit) =>
+    group(
+      drawn(k, "fall", FALL, -46),
+      `translate(100 58) scale(${0.86 + stage * 0.08} ${SIZE[stage - 1]})`,
+    );

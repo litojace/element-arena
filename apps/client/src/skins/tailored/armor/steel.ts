@@ -28,6 +28,15 @@ export const blackSteel = (rune: string, hot: string): Steel => ({
   rune,
   hot,
 });
+/** The same metal straight from the fire: warm, its worn edges copper. */
+export const forgedIron = (rune: string, hot: string): Steel => ({
+  deep: "#150d10",
+  base: "#443639",
+  light: "#a08782",
+  edge: "#ffc394",
+  rune,
+  hot,
+});
 type Span = readonly [number, number, number, number];
 
 /** A turned plate between two points: its lit edge, and the one in shade. */

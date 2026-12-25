@@ -95,7 +95,8 @@ export function wearTailored(
       art &&
       `<g class="skin-accessory skin-tailored"><g transform="${matrix}">${turned ? mirrored(art) : art}</g></g>`;
     const kept = () => {
-      if (!keep) return layers[part];
+      if (keep === undefined) return layers[part];
+      if (!keep) return "";
       const id = `${wearing.outfit}-${wearing.dir}-${part}-keep`,
         turn = turned ? " translate(200 0) scale(-1 1)" : "";
       return `<clipPath id="${id}"><path d="${keep}" transform="${matrix}${turn}"/></clipPath><g clip-path="url(#${id})">${layers[part]}</g>`;

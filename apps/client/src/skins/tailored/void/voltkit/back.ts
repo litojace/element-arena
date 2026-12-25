@@ -13,7 +13,7 @@ import { VOLTKIT_TAIL } from "../../../../champion-redesign/plush/voltkit";
 import type { Spine } from "../../../../champion-redesign/plush/materials";
 import { lames, type Lame } from "../../armor/limbs";
 import { plate } from "../../armor/steel";
-import type { Kit, TailorView } from "../../types";
+import type { Kit, TailoredLayer, TailorView } from "../../types";
 import { CAPE, STORM } from "./steel";
 
 /** The cape, from Stage II: torn into bolts along its hem, off the floor. */
@@ -79,7 +79,7 @@ export const cape =
   };
 
 /** Its glider wings, plated: bones of steel over its own skin (Stage II). */
-const bones =
+const BONES_ON_ITS_OWN =
   "M125 122Q147 122 158 137Q163 146 166 155M147 128Q147 142 142 157M136 124Q134 140 129 148";
 /** Stage III: wings of the storm, held high, their skin torn lightning. */
 const BONES: readonly Spine[] = [
@@ -133,32 +133,38 @@ const stormWing = (k: Kit, name: string) =>
   )
     .reverse()
     .join("") +
-  plate(k, `${name}claw`, "M178 68Q178 52 190 42Q191 56 187 70Z", STORM, {
-    span: [178, 46, 190, 70],
+  plate(k, `${name}claw`, "M178 70Q178 57 188 48Q190 60 187 72Z", STORM, {
+    span: [178, 50, 190, 72],
     rim: 1,
   });
-/** What covers its own wings, and what stays of them. */
-export const wings = (view: TailorView) => {
-  const { dir, stage } = view;
-  if (stage < 3)
+/**
+ * What covers its own wings, or stands in their place. From behind it is the
+ * front's drawing turned round whole, so one texture serves both views
+ * (animation/mirrored-art.ts).
+ */
+export const wings = ({ dir, stage }: TailorView): TailoredLayer => {
+  const pair = (one: string, other = one) => {
+    if (dir === "left") return one;
+    const both = one + mirrored(other);
+    return dir === "up" ? mirrored(both) : both;
+  };
+  const near = (wing: string) => group(wing, "translate(9 7.6) scale(.93 .94)");
+  if (stage === 1) return {};
+  if (stage === 2)
     return {
-      under: cape(view),
-      over: () => {
-        if (stage < 2) return "";
-        const art =
-          line(bones, "#0b0914", 5.6) +
-          line(bones, STORM.base, 3.4) +
-          line(bones, STORM.light, 1.1, 0.9);
-        return dir === "left" ? art : art + mirrored(art);
-      },
+      over: () =>
+        pair(
+          line(BONES_ON_ITS_OWN, "#0b0914", 5.6) +
+            line(BONES_ON_ITS_OWN, STORM.base, 3.4) +
+            line(BONES_ON_ITS_OWN, STORM.light, 1.1, 0.9),
+        ),
     };
   return {
-    keep: "M0 0H1V1H0Z",
-    over: (k: Kit) =>
-      (dir === "up" ? "" : cape(view)(k)) +
-      (dir === "left"
+    keep: "",
+    over: (k) =>
+      dir === "left"
         ? group(stormWing(k, "w"), "translate(34 5) scale(.82 .95)")
-        : stormWing(k, "wr") + mirrored(stormWing(k, "wl"))),
+        : pair(near(stormWing(k, "wr")), near(stormWing(k, "wl"))),
   };
 };
 /** The guard on its tail: more lames at each stage, the bead left free. */

@@ -1,9 +1,10 @@
+import { gorget } from "../../armor/harness";
 import { sabaton } from "../../armor/limbs";
 import type { TailoredCostume } from "../../types";
 import { arms } from "./arms";
 import { cape, tailGuard, wings } from "./back";
-import { gorget, harness, pauldrons } from "./harness";
-import { browShade, earPort, helm } from "./helm";
+import { pauldrons, plateArmor } from "./harness";
+import { headgear } from "./helm";
 import { STORM } from "./steel";
 
 /**
@@ -23,17 +24,15 @@ export const STORM_REVENANT: TailoredCostume = {
     const side = view.dir === "left";
     return {
       ...arms(view),
+      ...headgear(view),
       legL: { over: (k) => sabaton(k, "shoe", side ? 88 : 83, STORM) },
       legR: { over: (k) => sabaton(k, "shoe", side ? 112 : 117, STORM) },
       wings: wings(view),
       tail: { over: tailGuard(view) },
-      ...(view.dir === "up" && { backpiece: { over: cape(view) } }),
-      body: { over: harness(view) },
+      backpiece: { over: cape(view) },
+      body: { over: plateArmor(view) },
       shoulder: { over: pauldrons(view) },
-      scarf: { over: gorget(view) },
-      head: { over: browShade(view) },
-      flame: { over: helm(view) },
-      ears: { over: earPort(view) },
+      scarf: { over: gorget(view, STORM) },
     };
   },
 };

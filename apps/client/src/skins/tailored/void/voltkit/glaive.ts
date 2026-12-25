@@ -39,9 +39,9 @@ const HELD = {
   down: {
     at: "translate(65 150) rotate(-33)",
     haft: 44,
-    blade: [0.84, 1, 1.18],
+    blade: [0.84, 1, 1.1],
   },
-  up: { at: "translate(135 150) rotate(33)", haft: 44, blade: [0.84, 1, 1.18] },
+  up: { at: "translate(135 150) rotate(33)", haft: 44, blade: [0.84, 1, 1.1] },
   left: {
     at: "translate(71 151) rotate(-54)",
     haft: 32,

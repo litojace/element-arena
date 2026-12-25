@@ -1,4 +1,5 @@
 import { offerTailored } from "./preview";
+import { HELLFORGE } from "./void/cindrake";
 import { STORM_REVENANT } from "./void/voltkit";
 import { GLACELLE } from "./costumes/glacelle";
 import { TIDEFIN } from "./costumes/tidefin";
@@ -11,3 +12,4 @@ offerTailored("glacelle-hon-viet", GLACELLE);
 
 /** The Mythicals of 2.0: samples for the owner (Dec 2026). */
 offerTailored("voltkit-stormcrown", STORM_REVENANT);
+offerTailored("cindrake-sunforged", HELLFORGE);
