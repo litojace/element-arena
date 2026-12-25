@@ -23,7 +23,7 @@ const W = Number(process.env.WIDTH ?? 844),
   H = Number(process.env.HEIGHT ?? 390);
 test.use({
   viewport: { width: W, height: H },
-  deviceScaleFactor: 2,
+  deviceScaleFactor: Number(process.env.DSF ?? 2),
   isMobile: true,
   hasTouch: true,
 });
@@ -120,4 +120,85 @@ for (const pet of PETS) {
     await film(page, rigged, `${OUT}/shop/${pet}`, round(stage, 1.05));
     await page.screenshot({ path: `${OUT}/shop/${pet}-full.png` });
   });
+  /** The Wardrobe's My Pets: it wears another skin, then is dressed in this one. */
+  test(`wardrobe ${pet}`, async ({ page }) => {
+    await page.clock.install();
+    await shopServer(page, {
+      pets: {
+        pets: {
+          [species]: { adopted: true, trialUsed: true, powerUntil: null },
+        },
+        skins: [pet],
+        active: species,
+        wearing: {},
+      },
+    } as never);
+    await openLobby(page);
+    await page.click('.lobby-rail [data-lobby-action="wardrobe"]');
+    await expect(page.locator(".fit-room")).toBeVisible();
+    await page.click('.fit-room [data-ui-mode="pets"]');
+    await settle(page);
+    const stage = (await page.locator(".pet-stage-show").boundingBox())!;
+    await pause(page);
+    await page.evaluate(
+      (id) =>
+        document
+          .querySelector<HTMLElement>(`.pet-grid button[data-pet-skin="${id}"]`)!
+          .click(),
+      pet,
+    );
+    const rigged = `.pet-stage-show .pet-art.is-rigged[data-pet-skin="${pet}"]`;
+    await film(page, rigged, `${OUT}/wardrobe/${pet}`, round(stage, 1.05));
+    await page.screenshot({ path: `${OUT}/wardrobe/${pet}-full.png` });
+  });
+  /** At Low its finished picture rises as it fades in; with Reduce motion it fades. */
+  for (const how of ["low", "reduced"])
+    test(`light ${how} ${pet}`, async ({ page }) => {
+      if (how === "low")
+        await page.addInitScript(() =>
+          localStorage.setItem("ea-graphics", "low"),
+        );
+      else await page.emulateMedia({ reducedMotion: "reduce" });
+      await shopServer(page, {
+        pets: {
+          pets: {
+            [species]: { adopted: true, trialUsed: true, powerUntil: null },
+          },
+          skins: [pet],
+          active: species,
+          wearing: { [species]: pet },
+        },
+      } as never);
+      await openLobby(page);
+      const shown = page.locator("#lobby-fighter > .lobby-pet.is-ready");
+      await expect(shown).toHaveCount(1, { timeout: 20_000 });
+      await settle(page);
+      const clip = round((await shown.boundingBox())!, 1.5);
+      mkdirSync(`${OUT}/${how}/${pet}`, { recursive: true });
+      // Its own motion and its shadow's, held at each moment by the
+      // browser's animations.
+      const both = page.locator(
+        "#lobby-fighter > :is(.lobby-pet, .lobby-pet-shadow)",
+      );
+      await both.evaluateAll((els) => {
+        for (const el of els as HTMLElement[]) {
+          el.classList.remove("is-ready");
+          el.style.transition = "none";
+          void el.offsetWidth;
+          el.style.transition = "";
+          el.classList.add("is-ready");
+          for (const a of el.getAnimations()) a.pause();
+        }
+      });
+      for (const [i, ms] of [0, 60, 120, 200, 300, 460].entries()) {
+        await both.evaluateAll((els, ms) => {
+          for (const el of els)
+            for (const a of el.getAnimations()) a.currentTime = ms;
+        }, ms);
+        await page.screenshot({
+          path: `${OUT}/${how}/${pet}/${String(i).padStart(3, "0")}.png`,
+          clip,
+        });
+      }
+    });
 }

@@ -59,9 +59,13 @@ fighters side by side stand about 157 units apart.
 
 ## Left after those
 
-- The pets' entrances: filmed (`pet-arrivals/`, tools in `tools/pet-arrivals/`, copied into
-  `scripts/pets/` to run). Waiting for LEAD: lower the pet about 24 px on the Shop's
-  stage on phones (World Seed's tree and Aurora Bloom's crystal are cut by its top).
+- The pets' arrivals (25 Dec): built on `claude/pet-arrivals` as LEAD asked (18:56 UTC):
+  the lower stage on phones, bigger Aurora Bloom and Nebula Shell, a light arrival at Low.
+  Pictures in `pet-arrivals/` (`new-places`, `stage-main-and-new`, `low-and-reduce-motion`,
+  `new-arrivals.mp4`), tools in `tools/pet-arrivals/` (copy the spec and its config into
+  `scripts/pets/` to run). FULL lane. No PR until the 1.2 build has started; the clean-up
+  (`claude/victory-parameters`) touches none of its files, so each is a PR of its own.
+- #1748 is on main (137695d60, 19:44 UTC 25 Dec).
 - Ideas kept: the polish branch's treasure chest and lantern dragon, for a later
   shared victory.
 - Nothing measured, filmed or photographed of 2.0 until "PICTURES 2.0: GO" on #320.
