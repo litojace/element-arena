@@ -23,7 +23,9 @@ describe("the Keepers of the stickers", () => {
   it.each(KEEPERS)("%s is made of its 2.0 design's own pieces", (keeper) => {
     const painted = new Set(piecesOf(keeper).map(({ name }) => name));
     for (const facing of [0, 1, 7]) {
-      const placed = keeperPieces(keeper, {}, facing).map((p) => p.piece);
+      const placed = keeperPieces({ id: keeper, pose: {}, facing }).map(
+        (p) => p.piece,
+      );
       expect(placed.length, `facing ${facing}`).toBeGreaterThan(3);
       expect(
         placed.filter((name) => !painted.has(name)),
