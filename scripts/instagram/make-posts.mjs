@@ -278,9 +278,9 @@ const POSTS = [
     name: "plaza",
     kind: "shot",
     el: EL.shadow,
-    // 2.0: frame 10, every player in a default look (skins are held), the
-    // whole crowd and every name in sight (25 Dec run on game-2-0 646df1ed8).
-    art: ui(`plaza/${LAUNCH ? "10" : "12"}.png`),
+    // 2.0: frame 05, every player in a default look (skins are held), the
+    // whole crowd and every name in sight, Blaze in Pyranda's avatar (25 Dec run on game-2-0 0aaad77ed).
+    art: ui(`plaza/${LAUNCH ? "05" : "12"}.png`),
     eyebrow: `The Plaza · up to ${PLAZA.capacity} players`,
     title: "Hang out between fights.",
     line: `Bounce pads, a ball pitch, a dash track, a photo spot, and an Orb Shower every ${ORB_SHOWER.everyMs / 60_000} minutes.`,
