@@ -2123,6 +2123,7 @@
   "results-beside.spec.ts › the chat beside the results at 844x390": 34.4,
   "results-beside.spec.ts › the chat beside the results at 852x393": 34.4,
   "results-beside.spec.ts › the screen gets another size: words and ground fit it": 35.0,
+  "results-contrast.spec.ts › an icon's shadow takes nothing off the words under it": 40,
   "results-contrast.spec.ts › the words of arcade-win read": 39.4,
   "results-contrast.spec.ts › the words of bot-loss-idle read": 37.4,
   "results-contrast.spec.ts › the words of bot-loss-streak read": 38.6,

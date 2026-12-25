@@ -633,7 +633,10 @@
   font: 400 calc(var(--word) * var(--u)) / 1.1 var(--font-display);
   white-space: nowrap;
 }
+/* Over the icon's shadow, which falls on their marks. */
 :root[data-ui="poster"] .rx-reward small {
+  position: relative;
+  z-index: 1;
   grid-column: 1 / -1;
   margin-top: calc(3 * var(--u));
   text-wrap: balance;

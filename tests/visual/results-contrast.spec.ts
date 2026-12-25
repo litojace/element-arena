@@ -61,3 +61,52 @@ for (const court of COURTS)
         ENDS.find((e) => e.name === name)!,
         court,
       ));
+
+// A coin's shadow lay over the mark of "Lần" under it.
+test("an icon's shadow takes nothing off the words under it", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+      viewport: SMALL,
+      isMobile: true,
+      hasTouch: true,
+      deviceScaleFactor: 2,
+    }),
+    page = await context.newPage();
+  await playOut(
+    page,
+    ENDS.find((e) => e.name === "story-chest")!,
+    {
+      inset: NO_INSET,
+      lang: "vi",
+    },
+  );
+  await settled(page);
+  const words = page.locator(".rx-reward.is-coins small");
+  /** How many of the words' pixels are as light as they are written. */
+  const light = async () =>
+    page.evaluate(
+      async (png) => {
+        const picture = await createImageBitmap(
+            await (await fetch(`data:image/png;base64,${png}`)).blob(),
+          ),
+          c = new OffscreenCanvas(picture.width, picture.height).getContext(
+            "2d",
+          )!;
+        c.drawImage(picture, 0, 0);
+        const { data } = c.getImageData(0, 0, picture.width, picture.height);
+        let count = 0;
+        for (let i = 0; i < data.length; i += 4) if (data[i]! > 170) count++;
+        return count;
+      },
+      (await words.screenshot()).toString("base64"),
+    );
+  const drawn = await light();
+  await page.addStyleTag({
+    content: ".rx-icon { filter: none !important; }",
+  });
+  const bare = await light();
+  expect(bare).toBeGreaterThan(200);
+  expect(drawn).toBe(bare);
+  await context.close();
+});
