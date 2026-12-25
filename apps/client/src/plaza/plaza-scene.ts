@@ -94,6 +94,7 @@ import {
   SIGN,
   WATCHING,
   drawSignBy,
+  figureBox,
   goalSignAt,
   signSize,
   underScreen,
@@ -1164,7 +1165,13 @@ export function openPlaza(options: PlazaScreenOptions) {
           text,
           by,
           ...mouth,
-          screen: goalSignAt(view, mouth, inward, size),
+          screen: goalSignAt(
+            view,
+            mouth,
+            inward,
+            size,
+            [P, ...others.values()].map((b) => figureBox(view, b)),
+          ),
           t: 0,
           life: 1.5,
         });
