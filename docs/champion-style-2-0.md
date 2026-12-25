@@ -32,6 +32,10 @@ the new Sunbara and Pyranda, both locked.
   `champion-redesign/plush/materials.ts`.
 - **Limits:** 48 game units wide, texture area under today's heaviest (Lumoth,
   144,851), SVG no more than about twice today's, and the skins to refit counted.
+  A layer behind the body that is another view's mirrored (right and left, and a
+  weapon on the back also behind and front) shares its texture by itself
+  (`animation/mirrored-art.ts`), so draw it once and mirror all of it.
+  `tests/unit/redesign-texture-area.test.ts` holds the area.
 
 ## One idea, in the body
 

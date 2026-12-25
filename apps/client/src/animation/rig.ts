@@ -37,6 +37,7 @@ import {
   type AnimationState,
   type Facing,
 } from "./controller";
+import { mirroredArt } from "./mirrored-art";
 import { loadRigTextures, showTexture, sizeByResolution } from "./rig-textures";
 import {
   BACK_WEAPON_LAYER,
@@ -478,9 +479,19 @@ export class FighterRig {
     return raisedArt.get(raisedKey(this.character, dir, arm, this.suffix));
   }
   private layer(dir: Facing, part: Part) {
-    return this.layers.get(
-      rigKey(this.character, dir, part, this.layersSuffix),
-    );
+    const key = rigKey(this.character, dir, part, this.layersSuffix);
+    return this.layers.get(key) ?? mirroredArt.get(key);
+  }
+  /** Show a part as this look draws it in a view, or as that view borrows it. */
+  private show(image: Phaser.GameObjects.Image, dir: Facing, part: Part) {
+    const own = rigKey(this.character, dir, part, this.suffix);
+    const lent = this.scene.textures.exists(own)
+      ? undefined
+      : mirroredArt.get(own);
+    // The worn texture's own pivot: a costume's crop can be wider.
+    const { originX, originY } = lent ?? image,
+      origin = lent ? undefined : artOrigins.get(own);
+    showTexture(image, lent?.key ?? own, origin ?? [originX, originY], !!lent);
   }
   /** Its parts from back to front; a weapon in the paw lies under that arm. */
   private stack(dir: Facing) {
@@ -632,8 +643,7 @@ export class FighterRig {
       return;
     }
     this.suffix = suffix;
-    for (const [part, image] of this.images)
-      image.setTexture(rigKey(this.character, this.dir, part, suffix));
+    for (const [part, image] of this.images) this.show(image, this.dir, part);
   }
   /**
    * Pose and draw the fighter standing at (x, y), its feet line's origin.
@@ -701,10 +711,8 @@ export class FighterRig {
       this.stack(dir);
       for (const [part, image] of this.images) {
         const asset = this.layer(dir, part)!;
-        const key = rigKey(this.character, dir, part, this.suffix);
-        // The worn texture's own pivot: a costume's crop can be wider.
-        const [ox, oy] = artOrigins.get(key) ?? [asset.originX, asset.originY];
-        image.setTexture(key).setOrigin(ox, oy).setPosition(asset.x, asset.y);
+        this.show(image, dir, part);
+        image.setPosition(asset.x, asset.y);
       }
     }
     const rigAnchors = rigAnchorsFor(this.character, dir);

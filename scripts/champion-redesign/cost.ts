@@ -6,7 +6,13 @@
 // COST_SKIN=goldmend measures them in that skin, at its last stage.
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import type { Facing } from "../../apps/client/src/animation/controller";
-import { partsFor } from "../../apps/client/src/animation/assets";
+import {
+  partsFor,
+  raisedKey,
+  rigAssets,
+  rigKey,
+  skinSuffix,
+} from "../../apps/client/src/animation/assets";
 import {
   raisedDrawingsOf,
   useRedesign,
@@ -24,6 +30,10 @@ const lookOf = (id: CharacterId) =>
 
 function drawings(id: CharacterId, design: Redesign | null) {
   useRedesign(id, design);
+  // Only what the rig makes: some views show another's picture, mirrored.
+  // (A set of its own: the shared ones outlive the design they were drawn in.)
+  const suffix = skinSuffix(id, lookOf(id)),
+    made = new Set(rigAssets(id, lookOf(id), [...DIRS]).map(({ key }) => key));
   const drawn = DIRS.flatMap((dir) => {
     const render = creatureSvgRenderer(id, dir, "normal", lookOf(id));
     const raised = creatureSvgRenderer(
@@ -36,14 +46,18 @@ function drawings(id: CharacterId, design: Redesign | null) {
     );
     const view = `${X} ${Y} ${W} ${H}`;
     return [
-      ...partsFor(id).map((part) => ({
-        name: `${dir}.${part}`,
-        svg: render(part, view),
-      })),
-      ...raisedDrawingsOf(id, dir).map((arm) => ({
-        name: `${dir}.${arm} raised`,
-        svg: raised(arm, view),
-      })),
+      ...partsFor(id)
+        .filter((part) => made.has(rigKey(id, dir, part, suffix)))
+        .map((part) => ({
+          name: `${dir}.${part}`,
+          svg: render(part, view),
+        })),
+      ...raisedDrawingsOf(id, dir)
+        .filter((arm) => made.has(raisedKey(id, dir, arm, suffix)))
+        .map((arm) => ({
+          name: `${dir}.${arm} raised`,
+          svg: raised(arm, view),
+        })),
     ];
   });
   useRedesign(id, null);
@@ -96,7 +110,7 @@ await withPage({ width: 400, height: 300, scale: 1 }, async (page) => {
           "  " +
             drawn
               .map(({ name }, i) => [name, boxes[i]] as const)
-              .filter(([, box]) => box > 2500)
+              .filter(([, box]) => box > +(process.env.MINBOX ?? 2500))
               .map((entry) => entry.join(" "))
               .join(", "),
         );

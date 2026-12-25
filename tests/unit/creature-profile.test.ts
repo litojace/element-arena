@@ -14,6 +14,7 @@ import {
   rigAnchorsFor,
 } from "../../apps/client/src/animation/assets";
 import { CASTS, drawClassic, drawInUse } from "./classic-cast";
+import { shownParts } from "./shown-parts";
 
 const directions = ["left", "right"] as const;
 // Version 1's own drawings, by the marks they carry; redesign-one-side.test.ts,
@@ -147,7 +148,7 @@ describe.each(CASTS)("every champion's side and back, %s", (_, draw) => {
   });
   it("places side joints symmetrically, with a real neck pivot and no whole-image textures", () => {
     for (const id of FIGHTER_IDS) {
-      const a = rigAssets(id);
+      const a = shownParts(id);
       expect(a.some((v) => v.key.includes("whole"))).toBe(false);
       for (const part of ["tail", "armL", "armR", "legL", "legR"] as const) {
         const l = a.find((v) => v.key === rigKey(id, "left", part))!,

@@ -1,7 +1,7 @@
 import { mixHex } from "../../champion-markings";
 import { definitions, dot, group, line, mirrored, oval, path } from "../kit";
 import type { Redesign, RedesignView } from "../registry";
-import { laidAlong, mirroredLine } from "../back-weapon";
+import { laidAlong } from "../back-weapon";
 import { unframed } from "../frame";
 import { TIDEFIN_WEAPON } from "./back-weapons";
 import { belted, bodyOf, furOf, headOf } from "./base";
@@ -338,14 +338,18 @@ const strap = (k: Kit, t: Tones, dir: RedesignView) =>
     line(STRAP[dir], t.p.accent, 5) +
     (dir === "down" ? buckle(k, t) : "")
   }</g>`;
-/** The blade on the back, in the body's own units, its handle rising. */
-const wornBlade = (k: Kit, t: Tones, dir: RedesignView) => {
-  const art = `<g data-held="1">${blade(k, t)}</g>`,
-    { grip, tip } = TIDEFIN_WEAPON.worn[dir],
-    to = { grip: unframed(grip), tip: unframed(tip) };
-  return dir === "up"
-    ? laidAlong(mirrored(art), mirroredLine(BLADE), to)
-    : laidAlong(art, BLADE, to);
+/**
+ * The blade on the back, in the body's own units, its handle rising. From
+ * behind it is the front's picture mirrored, which the rig then shows for
+ * both (animation/mirrored-art.ts).
+ */
+const wornBlade = (k: Kit, t: Tones, dir: RedesignView): string => {
+  if (dir === "up") return mirrored(wornBlade(k, t, "down"));
+  const { grip, tip } = TIDEFIN_WEAPON.worn[dir];
+  return laidAlong(`<g data-held="1">${blade(k, t)}</g>`, BLADE, {
+    grip: unframed(grip),
+    tip: unframed(tip),
+  });
 };
 
 export const tidefinPolished: Redesign = {

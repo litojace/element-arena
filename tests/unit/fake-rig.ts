@@ -6,6 +6,8 @@ import type {
   AnimationState,
 } from "../../apps/client/src/animation/controller";
 
+import type { SkinLook } from "../../apps/client/src/creature-design";
+
 /**
  * A call a rig made on a graphics object: its name, what it passed and the
  * depth of the layer it drew on.
@@ -41,6 +43,8 @@ function fakeObject(calls?: Drawn[]) {
         if (name === "setAlpha") own.alpha = args[0];
         if (name === "setDepth") own.depth = args[0];
         if (name === "setTexture") own.texture = { key: args[0] };
+        if (name === "setFlipX") own.flipX = args[0];
+        if (name === "setOrigin") [own.originX, own.originY] = args;
         if (name === "setScale")
           [own.scaleX, own.scaleY] = [args[0], args[1] ?? args[0]];
         return object;
@@ -57,14 +61,21 @@ const REST: AnimationPose = {
   dash: false,
   jump: false,
 };
-/** A champion's rig without Phaser, standing at (200, 174). */
-export function fakeRig(id: CharacterId) {
+/**
+ * A champion's rig without Phaser, standing at (200, 174), with the textures
+ * of `skin` loaded too for a pose that wears it.
+ */
+export function fakeRig(id: CharacterId, skin?: SkinLook) {
+  // Made anew: a test changes how a champion is drawn between two rigs.
+  const assets = rigAssets(id, null, ["up", "down", "left", "right"]),
+    worn = skin ? rigAssets(id, skin) : [],
+    loaded = new Set([...assets, ...worn].map(({ key }) => key));
   const images: any[] = [],
     drawn: Drawn[] = [],
     body = fakeObject();
   const scene = {
     time: { now: 0 },
-    textures: { exists: () => true },
+    textures: { exists: (key: string) => loaded.has(key) },
     add: {
       container: () => body,
       graphics: () => fakeObject(drawn),
@@ -75,12 +86,7 @@ export function fakeRig(id: CharacterId) {
       },
     },
   };
-  const rig = new FighterRig(
-    scene as any,
-    id,
-    // Made anew: a test changes how a champion is drawn between two rigs.
-    rigAssets(id, null, ["up", "down", "left", "right"]),
-  );
+  const rig = new FighterRig(scene as any, id, assets);
   return {
     rig,
     /** The depth its body is drawn at: effects under it are behind it. */

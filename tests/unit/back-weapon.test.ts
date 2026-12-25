@@ -85,6 +85,16 @@ describe("Tidefin's weapon on its back", () => {
     }
   });
 
+  it("lies the same way round from in front and behind", () => {
+    for (const on of ["worn", "pole"] as const) {
+      const front = wornWeapon("tidefin", "down", on)!,
+        behind = wornWeapon("tidefin", "up", on)!;
+      expect(behind.grip).toEqual([200 - front.grip[0], front.grip[1]]);
+      expect(behind.tip[0]).toBeCloseTo(200 - front.tip[0]);
+      expect(behind.tip[1]).toBe(front.tip[1]);
+    }
+  });
+
   it("shows its hilt on one side and its tip on the other from the front", () => {
     const { grip, tip } = wornWeapon("tidefin", "down")!;
     // The torso is 128 wide at its armpit: the hilt stands clear of it.

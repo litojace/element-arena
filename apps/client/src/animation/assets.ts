@@ -24,6 +24,13 @@ import {
   redesignPivot,
 } from "../champion-redesign/registry";
 import type { Facing } from "./controller";
+import {
+  isMirrorOf,
+  LENT_LAYERS,
+  MIRROR_OF,
+  mirroredArt,
+  mirroredOrigin,
+} from "./mirrored-art";
 export type Part = CreaturePart;
 export const parts = creatureParts;
 /**
@@ -481,6 +488,7 @@ function makeRigAssets(
   return [
     ...directions.flatMap((dir) =>
       partsFor(id).flatMap((part) => {
+        if (borrows(id, dir, part, look, drawings)) return [];
         const a = asset(id, dir, part, "normal", look, drawings.get(dir)!);
         return [a, ...lumeAssets(a, lastSvg), ...putAwayAssets(a, lastSvg)];
       }),
@@ -492,6 +500,39 @@ function makeRigAssets(
       ),
     ...raisedArmAssets(id, look, directions),
   ];
+}
+/**
+ * Whether a view shows a part as another view's picture mirrored
+ * (mirrored-art.ts), which it then notes down: only a redesigned champion's,
+ * where nothing of a costume is on it and the other view is in the set.
+ */
+function borrows(
+  id: CharacterId,
+  dir: Facing,
+  part: Part,
+  look: SkinLook | null,
+  drawings: ReadonlyMap<Facing, ReturnType<typeof creatureSvgRenderer>>,
+) {
+  const other = MIRROR_OF[dir];
+  if (!other || !LENT_LAYERS.has(part) || !redesignOf(id)) return false;
+  const plain = drawings.get(other)?.(part),
+    own = drawings.get(dir)!(part);
+  if (!plain || WORN.test(own) || !isMirrorOf(own, plain, dir, other))
+    return false;
+  const suffix = skinSuffix(id, look),
+    { box: b, originY } = partLayout(id, part, other, look),
+    { x, y } = partLayout(id, part, dir, look);
+  mirroredArt.set(rigKey(id, dir, part, suffix), {
+    key: rigKey(id, other, part, suffix),
+    width: b[2],
+    height: b[3],
+    originX: mirroredOrigin(b, x * 2 + 100),
+    originY,
+    x,
+    y,
+    flipX: true,
+  });
+  return true;
 }
 /** The texture that shows an arm raised, and how the rig places it. */
 export interface RaisedArt {
@@ -554,11 +595,10 @@ function raisedArmAssets(
       const own = raisedKey(id, dir, arm, suffix);
       if (shared && arm === "armL") {
         const { box: b } = partLayout(id, "armR", dir, look);
-        const pivotX = drawn.x * 2 + 100;
         raisedArt.set(own, {
           key: raisedKey(id, dir, "armR", suffix),
           flipX: true,
-          origin: [(pivotX - (200 - b[0] - b[2])) / b[2], drawn.originY],
+          origin: [mirroredOrigin(b, drawn.x * 2 + 100), drawn.originY],
         });
         return [];
       }
