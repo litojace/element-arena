@@ -1,0 +1,193 @@
+
+== fight: 6 pairs, frames main [705, 751, 840, 622, 773, 770] 2.0 [611, 708, 731, 589, 704, 678]
+BY OWNER
+   27.042 ->  29.500   +2.458  up in 6/6  (program)
+    5.577 ->   6.655   +1.078  up in 6/6  ALL SCRIPT
+    2.398 ->   2.576   +0.178  up in 5/6  the scene's own (shadows, names, camera, rest)
+    1.162 ->   1.505   +0.344  up in 6/6  drawer: writing lists and pictures to the GPU
+    0.638 ->   0.798   +0.160  up in 6/6  fighters' bodies (animation/)
+    0.758 ->   0.754   -0.005  up in 3/6  outside the frame (snapshots, HUD, timers)
+    0.291 ->   0.432   +0.140  up in 6/6  moves' drawing code and the effects engine
+    0.327 ->   0.282   -0.045  up in 0/6  auras and skin effects
+    0.002 ->   0.236   +0.234  up in 6/6  ultimates' drawing code
+    0.168 ->   0.212   +0.045  up in 6/6  (idle)
+    0.060 ->   0.073   +0.014  up in 2/6  garbage collector
+    0.000 ->   0.072   +0.072  up in 6/6  Overgrowth (2.0's files only)
+OWN TIME
+    0.000 ->   0.109   +0.109  up in 6/6  writeQuads graphics-list/vertices.ts
+    0.240 ->   0.135   -0.105  up in 0/6  room graphics-list/vertices.ts
+    0.000 ->   0.082   +0.082  up in 6/6  push graphics-list/command-list.ts
+    0.111 ->   0.187   +0.077  up in 6/6  (anonymous) graphics-list/draw-commands.ts
+    0.000 ->   0.050   +0.050  up in 6/6  writeConvex graphics-list/vertices.ts
+    0.088 ->   0.038   -0.049  up in 0/6  strokePath graphics-list/vertices.ts
+    0.063 ->   0.014   -0.049  up in 0/6  querySelector 
+    0.213 ->   0.253   +0.040  up in 6/6  read viewport-size.ts
+    0.000 ->   0.033   +0.033  up in 6/6  writeMesh graphics-list/stills.ts
+    0.027 ->   0.001   -0.026  up in 0/6  fillStyle phaser.js
+    0.116 ->   0.140   +0.025  up in 6/6  bufferSubData 
+    0.000 ->   0.024   +0.024  up in 6/6  drawnByWebgl graphics-list/webgl-layer.ts
+    0.023 ->   0.001   -0.022  up in 0/6  add graphics-list/path-points.ts
+    0.000 ->   0.021   +0.021  up in 6/6  CommandList graphics-list/command-list.ts
+    0.000 ->   0.020   +0.020  up in 6/6  get numbers graphics-list/command-list.ts
+    0.019 ->   0.000   -0.019  up in 0/6  twinkle skill-fx-light.ts
+    0.018 ->   0.001   -0.018  up in 0/6  clear phaser.js
+    0.115 ->   0.132   +0.017  up in 6/6  render animation/rig.ts
+    0.000 ->   0.015   +0.015  up in 6/6  fillBand graphics-list/vertices.ts
+    0.000 ->   0.014   +0.014  up in 6/6  clump skill-fx/mossloth/moss.ts
+    0.000 ->   0.013   +0.013  up in 6/6  add graphics-list/band-shape.ts
+    0.000 ->   0.013   +0.013  up in 6/6  broadLeaf ultimate-fx/broad-leaf.ts
+    0.255 ->   0.268   +0.013  up in 4/6  update battle/arena-scene.ts
+    0.043 ->   0.030   -0.013  up in 0/6  (anonymous) skins/auras/still-part.ts
+    0.000 ->   0.013   +0.013  up in 6/6  roughStone fx-bits/stone.ts
+    0.013 ->   0.000   -0.013  up in 0/6  drawDecals fx-engine.ts
+    0.005 ->   0.017   +0.013  up in 6/6  convexPath graphics-list/convex-path.ts
+    0.000 ->   0.013   +0.013  up in 6/6  (anonymous) skill-fx/terradon/boulder-swipe.ts
+    0.000 ->   0.012   +0.012  up in 6/6  fillPetals ultimate-fx/petals.ts
+    0.008 ->   0.021   +0.012  up in 6/6  renderGraphics graphics-render.ts
+    0.000 ->   0.012   +0.012  up in 6/6  fillConvex graphics-list/vertices.ts
+    0.012 ->   0.000   -0.012  up in 0/6  (anonymous) skill-fx-signatures.ts
+    0.000 ->   0.012   +0.012  up in 6/6  get followsScreen graphics-list/picture-sheet.ts
+    0.000 ->   0.011   +0.011  up in 6/6  (anonymous) fx-bits/broken-floor.ts
+    0.019 ->   0.008   -0.011  up in 0/6  drawParticles fx-engine.ts
+    0.000 ->   0.011   +0.011  up in 6/6  mothWings ultimate-fx/moth-wings.ts
+    0.000 ->   0.011   +0.011  up in 6/6  stand fx-engine.ts
+    0.000 ->   0.010   +0.010  up in 6/6  heap fx-bits/soil.ts
+    0.131 ->   0.141   +0.010  up in 5/6  scene.sys.sceneUpdate 
+    0.000 ->   0.010   +0.010  up in 6/6  (anonymous) fx-bits/stone.ts
+WITH WHAT IT CALLS
+    4.819 ->   5.901   +1.083  up in 6/6  (root) 
+    4.819 ->   5.901   +1.083  up in 6/6  step phaser.js
+    4.804 ->   5.886   +1.082  up in 6/6  game.loop.callback 
+    3.880 ->   4.913   +1.033  up in 6/6  game.step frame-cap.ts
+    0.000 ->   0.913   +0.913  up in 6/6  w.__push http://localhost:4192/rooms.ts
+    0.000 ->   0.910   +0.910  up in 6/6  send http://localhost:4192/rooms.ts
+    0.000 ->   0.907   +0.907  up in 6/6  fire http://localhost:4192/stubs.ts
+    0.872 ->   0.000   -0.872  up in 0/6  w.__push http://localhost:4191/rooms.ts
+    0.871 ->   0.000   -0.871  up in 0/6  send http://localhost:4191/rooms.ts
+    0.868 ->   0.000   -0.868  up in 0/6  fire http://localhost:4191/stubs.ts
+    0.021 ->   0.878   +0.857  up in 6/6  (anonymous) graphics-render.ts
+    2.571 ->   3.283   +0.712  up in 6/6  update phaser.js
+    2.141 ->   2.637   +0.497  up in 6/6  scene.sys.sceneUpdate 
+    1.993 ->   2.479   +0.486  up in 6/6  update battle/arena-scene.ts
+    0.000 ->   0.316   +0.316  up in 6/6  onUpdate fx-kits.ts
+    1.107 ->   1.415   +0.308  up in 6/6  render phaser.js
+    0.153 ->   0.394   +0.241  up in 6/6  dispatchEvent phaser.js
+    0.113 ->   0.353   +0.239  up in 6/6  (anonymous) skill-effects.ts
+    0.552 ->   0.781   +0.229  up in 6/6  renderGraphics graphics-render.ts
+    0.563 ->   0.785   +0.221  up in 6/6  emit phaser.js
+    0.535 ->   0.728   +0.193  up in 6/6  (anonymous) graphics-list/draw-commands.ts
+    0.047 ->   0.227   +0.180  up in 6/6  drawZone skill-effects.ts
+    0.000 ->   0.132   +0.132  up in 6/6  writeQuads graphics-list/vertices.ts
+    0.000 ->   0.119   +0.119  up in 6/6  strokePaths graphics-list/draw-commands.ts
+    0.526 ->   0.644   +0.118  up in 6/6  render animation/rig.ts
+    0.110 ->   0.000   -0.110  up in 0/6  fillTriangle graphics-list/vertices.ts
+    0.242 ->   0.138   -0.104  up in 0/6  room graphics-list/vertices.ts
+    0.112 ->   0.010   -0.101  up in 0/6  triangle graphics-list/vertices.ts
+    0.000 ->   0.100   +0.100  up in 6/6  fillTriangles graphics-list/vertices.ts
+    0.099 ->   0.000   -0.099  up in 0/6  quad graphics-list/vertices.ts
+    0.000 ->   0.096   +0.096  up in 6/6  fillPaths graphics-list/draw-commands.ts
+    0.086 ->   0.000   -0.086  up in 0/6  onUpdate skill-effects.ts
+    0.000 ->   0.085   +0.085  up in 6/6  push graphics-list/command-list.ts
+    0.000 ->   0.074   +0.074  up in 6/6  fillBand graphics-list/vertices.ts
+    0.185 ->   0.112   -0.074  up in 0/6  strokePath graphics-list/vertices.ts
+    0.070 ->   0.000   -0.070  up in 0/6  (anonymous) skill-fx-signatures.ts
+    0.000 ->   0.068   +0.068  up in 6/6  lure ultimate-fx/radiant-flare.ts
+    0.000 ->   0.067   +0.067  up in 6/6  writeConvex graphics-list/vertices.ts
+    0.000 ->   0.064   +0.064  up in 6/6  (anonymous) skill-fx/terradon/boulder-swipe.ts
+    0.000 ->   0.062   +0.062  up in 6/6  drawGarden ultimate-fx/overgrowth.ts
+
+== still: 6 pairs, frames main [1359, 1384, 1290, 1192, 1329, 1287] 2.0 [1385, 1251, 1195, 1086, 1298, 1411]
+BY OWNER
+   15.202 ->  15.950   +0.747  up in 5/6  (program)
+    2.910 ->   2.881   -0.029  up in 3/6  ALL SCRIPT
+    1.094 ->   1.042   -0.052  up in 2/6  the scene's own (shadows, names, camera, rest)
+    0.700 ->   0.708   +0.009  up in 4/6  drawer: writing lists and pictures to the GPU
+    0.474 ->   0.572   +0.099  up in 6/6  fighters' bodies (animation/)
+    0.398 ->   0.342   -0.056  up in 3/6  (idle)
+    0.347 ->   0.268   -0.079  up in 0/6  auras and skin effects
+    0.279 ->   0.266   -0.013  up in 3/6  outside the frame (snapshots, HUD, timers)
+    0.035 ->   0.024   -0.011  up in 0/6  garbage collector
+    0.016 ->   0.024   +0.008  up in 6/6  moves' drawing code and the effects engine
+    0.000 ->   0.001   +0.001  up in 5/6  ultimates' drawing code
+OWN TIME
+    0.098 ->   0.036   -0.062  up in 0/6  scene.sys.sceneUpdate 
+    0.000 ->   0.042   +0.042  up in 6/6  push graphics-list/command-list.ts
+    0.043 ->   0.003   -0.040  up in 0/6  shapeMatrix graphics-list/draw-commands.ts
+    0.036 ->   0.000   -0.036  up in 0/6  fillTriangle phaser.js
+    0.121 ->   0.157   +0.036  up in 6/6  room graphics-list/vertices.ts
+    0.055 ->   0.021   -0.035  up in 0/6  strokePath graphics-list/vertices.ts
+    0.189 ->   0.157   -0.032  up in 0/6  update battle/arena-scene.ts
+    0.080 ->   0.112   +0.031  up in 6/6  render animation/rig.ts
+    0.038 ->   0.008   -0.031  up in 0/6  querySelector 
+    0.020 ->   0.000   -0.020  up in 0/6  legendaryAura skins/epic-signature-fx.ts
+    0.000 ->   0.017   +0.017  up in 6/6  legendaryGroundAura skins/epic-signature-fx.ts
+    0.016 ->   0.000   -0.016  up in 0/6  fillStyle phaser.js
+    0.017 ->   0.003   -0.014  up in 0/6  drawNebula skins/auras/nebula.ts
+    0.021 ->   0.008   -0.013  up in 0/6  drawSprinkle skins/auras/sprinkle.ts
+    0.013 ->   0.002   -0.011  up in 0/6  (anonymous) graphics-render.ts
+    0.000 ->   0.010   +0.010  up in 6/6  raisedDrawn animation/rig.ts
+    0.038 ->   0.028   -0.010  up in 0/6  (anonymous) skins/auras/still-part.ts
+    0.021 ->   0.011   -0.010  up in 0/6  strip skins/auras/aura-kit.ts
+    0.000 ->   0.009   +0.009  up in 6/6  drawnByWebgl graphics-list/webgl-layer.ts
+    0.009 ->   0.000   -0.009  up in 0/6  clear phaser.js
+    0.017 ->   0.010   -0.007  up in 0/6  cut skins/auras/aura-kit.ts
+    0.000 ->   0.007   +0.007  up in 6/6  CommandList graphics-list/command-list.ts
+    0.042 ->   0.049   +0.007  up in 5/6  set phaser.js
+    0.000 ->   0.006   +0.006  up in 6/6  wears animation/rig.ts
+    0.000 ->   0.006   +0.006  up in 6/6  showArms animation/rig.ts
+    0.000 ->   0.006   +0.006  up in 6/6  get numbers graphics-list/command-list.ts
+    0.013 ->   0.007   -0.006  up in 0/6  strokeGroundRing skins/fx-ground.ts
+    0.004 ->   0.010   +0.006  up in 6/6  roundTable graphics-list/paths.ts
+    0.005 ->   0.000   -0.005  up in 0/6  strokeEllipse graphics-render.ts
+    0.000 ->   0.005   +0.005  up in 6/6  begin graphics-list/path-points.ts
+    0.016 ->   0.020   +0.005  up in 6/6  render phaser.js
+    0.041 ->   0.045   +0.005  up in 5/6  (anonymous) net/snapshot-intake.ts
+    0.000 ->   0.005   +0.005  up in 6/6  groundDrop ground.ts
+    0.000 ->   0.004   +0.004  up in 6/6  add graphics-list/path-points.ts
+    0.037 ->   0.042   +0.004  up in 6/6  layer animation/rig.ts
+    0.017 ->   0.013   -0.004  up in 0/6  linkedList phaser.js
+    0.027 ->   0.023   -0.004  up in 3/6  get phaser.js
+    0.000 ->   0.004   +0.004  up in 6/6  setDepth animation/cast-light-images.ts
+    0.003 ->   0.007   +0.004  up in 6/6  begin fx-engine.ts
+    0.000 ->   0.004   +0.004  up in 6/6  reachLimbs champion-redesign/rig-limbs.ts
+WITH WHAT IT CALLS
+    0.019 ->   0.389   +0.370  up in 6/6  (anonymous) graphics-render.ts
+    0.000 ->   0.293   +0.293  up in 6/6  w.__push http://localhost:4192/rooms.ts
+    0.000 ->   0.292   +0.292  up in 6/6  send http://localhost:4192/rooms.ts
+    0.000 ->   0.290   +0.290  up in 6/6  fire http://localhost:4192/stubs.ts
+    0.288 ->   0.000   -0.288  up in 0/6  w.__push http://localhost:4191/rooms.ts
+    0.287 ->   0.000   -0.287  up in 0/6  send http://localhost:4191/rooms.ts
+    0.286 ->   0.000   -0.286  up in 0/6  fire http://localhost:4191/stubs.ts
+    0.000 ->   0.086   +0.086  up in 6/6  fillTriangles graphics-list/vertices.ts
+    0.346 ->   0.266   -0.080  up in 0/6  drawCollectionAura skins/collection-fx.ts
+    0.342 ->   0.263   -0.079  up in 0/6  drawCollectionAuraBase skins/collection-fx.ts
+    0.389 ->   0.464   +0.075  up in 6/6  render animation/rig.ts
+    0.000 ->   0.066   +0.066  up in 6/6  fillPaths graphics-list/draw-commands.ts
+    0.063 ->   0.000   -0.063  up in 0/6  quad graphics-list/vertices.ts
+    0.117 ->   0.057   -0.061  up in 0/6  strokePath graphics-list/vertices.ts
+    1.520 ->   1.463   -0.058  up in 2/6  scene.sys.sceneUpdate 
+    0.000 ->   0.057   +0.057  up in 6/6  strokePaths graphics-list/draw-commands.ts
+    0.056 ->   0.000   -0.056  up in 0/6  legendaryAura skins/epic-signature-fx.ts
+    0.000 ->   0.050   +0.050  up in 6/6  writeQuads graphics-list/vertices.ts
+    0.000 ->   0.050   +0.050  up in 6/6  legendaryGroundAura skins/epic-signature-fx.ts
+    0.043 ->   0.000   -0.043  up in 0/6  fillTriangle graphics-list/vertices.ts
+    0.000 ->   0.042   +0.042  up in 6/6  push graphics-list/command-list.ts
+    1.558 ->   1.518   -0.040  up in 3/6  update phaser.js
+    0.044 ->   0.004   -0.040  up in 0/6  shapeMatrix graphics-list/draw-commands.ts
+    0.122 ->   0.158   +0.036  up in 6/6  room graphics-list/vertices.ts
+    0.052 ->   0.017   -0.035  up in 0/6  strip skins/auras/aura-kit.ts
+    0.040 ->   0.005   -0.034  up in 0/6  heartbeat pwa.ts
+    0.039 ->   0.005   -0.034  up in 0/6  menuOpen pwa.ts
+    0.052 ->   0.018   -0.034  up in 0/6  triangle graphics-list/vertices.ts
+    0.038 ->   0.008   -0.031  up in 0/6  querySelector 
+    2.297 ->   2.269   -0.028  up in 3/6  game.step frame-cap.ts
+    0.074 ->   0.047   -0.027  up in 0/6  lantern skins/auras/lantern.ts
+    0.071 ->   0.047   -0.024  up in 0/6  drawNebula skins/auras/nebula.ts
+    0.088 ->   0.064   -0.024  up in 0/6  drawLantern skins/auras/lantern.ts
+    0.000 ->   0.022   +0.022  up in 6/6  strokeRing graphics-list/ring.ts
+    0.105 ->   0.085   -0.020  up in 0/6  drawSprinkle skins/auras/sprinkle.ts
+    0.036 ->   0.018   -0.018  up in 0/6  fillTriangle phaser.js
+    2.622 ->   2.604   -0.018  up in 3/6  game.loop.callback 
+    0.353 ->   0.336   -0.017  up in 2/6  (anonymous) graphics-list/draw-commands.ts
+    0.058 ->   0.074   +0.017  up in 5/6  emit phaser.js
+    2.631 ->   2.616   -0.016  up in 3/6  (root) 

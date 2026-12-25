@@ -1,0 +1,73 @@
+effects
+   0.003 ->  0.007  +0.004  up 6/6  engine begin fx-engine.ts
+   0.002 ->  0.003  +0.001  up 5/6  engine end fx-engine.ts
+   0.003 ->  0.000  -0.003  up 0/6  engine clear phaser.js
+   0.002 ->  0.002  -0.000  up 4/6  engine publishStats fx-engine.ts
+   0.002 ->  0.002  -0.000  up 2/6  engine fxFor fx-engine.ts
+   0.001 ->  0.001  +0.000  up 4/6  engine drawParticles fx-engine.ts
+   0.000 ->  0.001  +0.001  up 6/6  engine follow fx-engine.ts
+   0.000 ->  0.001  +0.001  up 5/6  engine (anonymous) battle/stealth.ts
+   0.000 ->  0.001  +0.001  up 6/6  engine swinging fx-engine.ts
+   0.000 ->  0.001  +0.001  up 6/6  engine drawLate fx-engine.ts
+   0.000 ->  0.001  +0.001  up 5/6  drawLetGo ultimate-fx/held.ts
+   0.000 ->  0.001  +0.001  up 4/6  engine (anonymous) fx-engine.ts
+   0.000 ->  0.001  +0.000  up 4/6  engine step fx-engine.ts
+   0.000 ->  0.000  -0.000  up 2/6  engine get lavish fx-engine.ts
+   0.000 ->  0.000  +0.000  up 5/6  engine get numbers graphics-list/command-list.ts
+   0.000 ->  0.000  +0.000  up 5/6  engine get layers fx-engine.ts
+   0.000 ->  0.000  -0.000  up 3/6  engine drawUltimate fx-engine.ts
+   0.000 ->  0.000  -0.000  up 2/6  engine drawDecals fx-engine.ts
+   0.000 ->  0.000  +0.000  up 3/6  engine at fx-engine.ts
+   0.000 ->  0.000  -0.000  up 2/6  engine drawFlash fx-engine.ts
+   0.000 ->  0.000  +0.000  up 5/6  engine countPoints fx-engine.ts
+   0.000 ->  0.000  +0.000  up 3/6  engine drawnPoints graphics-list/drawn-points.ts
+   0.000 ->  0.000  -0.000  up 3/6  engine get phaser.js
+   0.000 ->  0.000  +0.000  up 2/6  engine num fx-engine.ts
+   0.000 ->  0.000  -0.000  up 0/6  engine emptyStats fx-engine.ts
+   0.000 ->  0.000  +0.000  up 1/6  engine end battle/fx-pictures.ts
+   0.000 ->  0.000  +0.000  up 1/6  engine emptyWork fx-engine.ts
+scene
+   0.250 ->  0.000  -0.250  up 0/6  w.__push http://localhost:4191/rooms.ts
+   0.000 ->  0.248  +0.248  up 6/6  w.__push http://localhost:4192/rooms.ts
+   0.193 ->  0.162  -0.032  up 0/6  update itself
+   0.098 ->  0.036  -0.062  up 0/6  scene.sys.sceneUpdate 
+   0.055 ->  0.066  +0.011  up 4/6  frame battle-input-clock.ts
+   0.055 ->  0.057  +0.002  up 5/6  applyBattleQuality battle/arena-scene.ts
+   0.045 ->  0.048  +0.003  up 4/6  updateNameplateHealth player-nameplate.ts
+   0.038 ->  0.041  +0.003  up 2/6  renderer.preRender camera-clear.ts
+   0.025 ->  0.030  +0.005  up 5/6  observe audio.ts
+   0.024 ->  0.022  -0.002  up 2/6  draw battle/moss-ring.ts
+   0.022 ->  0.022  +0.000  up 4/6  updateNameplate player-nameplate.ts
+   0.018 ->  0.020  +0.002  up 3/6  viewportLandscape viewport-size.ts
+   0.014 ->  0.017  +0.003  up 4/6  density battle/arena-scene.ts
+   0.014 ->  0.016  +0.001  up 5/6  step phaser.js
+   0.009 ->  0.012  +0.002  up 5/6  markCovered battle/arena-scene.ts
+   0.010 ->  0.011  +0.001  up 4/6  emit phaser.js
+   0.011 ->  0.010  -0.001  up 3/6  pollPad input/controls.ts
+   0.008 ->  0.009  +0.001  up 5/6  game.loop.callback 
+   0.007 ->  0.009  +0.001  up 5/6  updateBlocks battle/arena-scene.ts
+   0.008 ->  0.008  +0.000  up 3/6  requestFighters battle/arena-scene.ts
+   0.005 ->  0.007  +0.002  up 5/6  update phaser.js
+   0.006 ->  0.007  +0.001  up 5/6  getBoundingClientRect 
+drawer
+   0.121 ->  0.157  +0.036  up 6/6  room graphics-list/vertices.ts
+   0.072 ->  0.076  +0.004  up 3/6  (anonymous) graphics-list/draw-commands.ts
+   0.061 ->  0.061  -0.000  up 3/6  bufferSubData 
+   0.055 ->  0.021  -0.035  up 0/6  strokePath graphics-list/vertices.ts
+   0.041 ->  0.044  +0.003  up 4/6  bindTexture 
+   0.043 ->  0.003  -0.040  up 0/6  shapeMatrix graphics-list/draw-commands.ts
+   0.042 ->  0.039  -0.003  up 3/6  batchSprite phaser.js
+   0.025 ->  0.029  +0.004  up 5/6  set phaser.js
+   0.016 ->  0.020  +0.005  up 6/6  render phaser.js
+   0.016 ->  0.018  +0.001  up 4/6  earcutLinked phaser.js
+   0.015 ->  0.017  +0.002  up 5/6  activeTexture 
+   0.017 ->  0.013  -0.004  up 0/6  linkedList phaser.js
+   0.015 ->  0.015  +0.000  up 3/6  get phaser.js
+   0.013 ->  0.002  -0.011  up 0/6  (anonymous) graphics-render.ts
+   0.009 ->  0.011  +0.002  up 4/6  flush phaser.js
+   0.010 ->  0.008  -0.003  up 1/6  earcut phaser.js
+BY MOVE (outermost file on 2.0, outermost named function's group on main)
+main
+   0.016  [0.014..0.019]  the effects engine and its particles
+2.0
+   0.024  [0.018..0.029]  the effects engine and its particles
