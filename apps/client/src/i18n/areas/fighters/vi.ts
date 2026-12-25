@@ -332,6 +332,25 @@ const lines: Lines<typeof fighters> = {
   "fighters.wardrobe.emptyRaid": "Mua đồ ở Shop hoặc kiếm từ boss raid nha.",
   "fighters.wardrobe.empty": "Mua đồ ở Shop rồi mặc ở đây nha.",
 
+  // What a skin brings of its own (screens/own-scene-slot.ts).
+  "fighters.wardrobe.own": "Đi kèm skin",
+  "fighters.wardrobe.own.note":
+    "Có sẵn của skin. Đeo màn khác thì màn đó chạy thay.",
+  "fighters.wardrobe.own.instead": "Chạy thay cho {own} có sẵn của skin.",
+  "fighters.scene.void-own-entrance": "Ra sân Cổng Hư Không",
+  "fighters.scene.void-own-victory": "Kết màn Đại Kiếm",
+  "fighters.scene.goldmend-own-entrance": "Ra sân Bình Mặt Trăng",
+  "fighters.scene.goldmend-own-victory": "Kết màn Đĩa Vàng",
+  "fighters.scene.stars-stripes-own-victory": "Kết màn Pháo Hoa Sao",
+  "fighters.scene.wa-no-kokoro-own-victory": "Kết màn Hanabi",
+  "fighters.scene.alma-mexicana-own-victory": "Kết màn Papel Picado",
+  "fighters.scene.sky-pirates-own-victory": "Kết màn Thuyền Bay",
+  "fighters.scene.hua-yun-own-victory": "Kết màn Rồng Lụa",
+  "fighters.scene.hon-viet-own-victory": "Kết màn Múa Rối Nước",
+  "fighters.scene.sun-dynasty-own-victory": "Kết màn Mặt Trời Có Cánh",
+  "fighters.scene.nova-vanguard-own-victory": "Kết màn Huy Hiệu Anh Hùng",
+  "fighters.scene.arirang-own-victory": "Kết màn Nút Thắt Lụa",
+
   "fighters.cart.aria.one": "Giỏ: {n} món, {coins} xu",
   "fighters.cart.aria.other": "Giỏ: {n} món, {coins} xu",
   "fighters.cart.title": "Giỏ của bạn",

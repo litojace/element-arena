@@ -3006,3 +3006,24 @@ keep. Drawing the whole fountain again only every 2nd or 3rd frame would save
 a player could see that, so it is not done.
 
 **Not known:** a real phone's GPU, watts or temperature; Safari.
+
+## The court rests behind the results (25 Dec 2026)
+
+The results are a sheet over the whole screen, and a player reads them for as
+long as they like. Behind it the battle went on drawing 60 times a second:
+about 2,300 ms of GPU-process work a second (a **software GPU**, so not a
+phone's figure), for nothing on the glass.
+
+`battle/results-rest.ts` puts the battle's loop to sleep 4 s after the match
+ends, once the sheet covers it, and that work falls to 0. It wakes with the
+next phase: a rematch's first snapshot draws a frame before the browser paints,
+so no old or black court shows. Someone watching sees the court round a small
+card, so there it never sleeps. The results' own animations are CSS and the
+sounds have their own clock.
+
+Change fighter is the rematch itself, so its art loads in the next briefing as
+before: a median of 362 ms with the court awake and 361 ms after a rest, 32
+loads each.
+
+`tests/unit/results-rest.test.ts` and `tests/visual/results-rest.spec.ts` (it
+counts WebGL draws) hold it.
