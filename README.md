@@ -67,7 +67,7 @@ A 70-floor climb for up to 4 players: seven zones, an elite halfway up each, and
 <td valign="top">
 <img src="docs/readme/plaza.webp" alt="The Plaza at midday: a player's Pyranda by the fountain with two other players, each with a title over their name, the player's crowned Quillpup and Juno's Shellkin following them, the corgi and pigeons round the fountain and butterflies by the flowers, and bounce pads, lamp posts, benches, the Plaza map board, the clock with the Map under it, and the Emote, gifts, Album, Dash and Jump buttons.">
 <br><b>The Plaza</b><br>
-A hangout for up to 50 players: bounce pads, a ball pitch, a dash track, a photo spot, emotes, gift boxes and daily quests.
+A hangout for up to 50 players: bounce pads, Orb Ball two against two (bots in football kits fill in for missing friends), a dash track, a photo spot, emotes, gift boxes and daily quests.
 </td>
 <td valign="top">
 <img src="docs/readme/shop.webp" alt="The Shop's Skins tab: Pyranda in the Legendary Cinder Medic skin on a lit stage; in the grid beside it two Mythical skins, Emberkiln (new) and Ashen Warlord, at 750 Void Shards each, then Legendary skins at 5,500 coins each, and a Buy button.">

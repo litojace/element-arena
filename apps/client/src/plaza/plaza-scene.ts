@@ -701,8 +701,11 @@ export function openPlaza(options: PlazaScreenOptions) {
     body: C,
     steps,
     place: (id, at) => net.tracks.get(id)?.at(at),
-    shoot: (way) =>
-      socket.emit("plaza-kick", { dx: way.x, dy: way.y, ...stamp() }),
+    shoot: (way) => {
+      const at = stamp();
+      socket.emit("plaza-kick", { dx: way.x, dy: way.y, ...at });
+      return at.s;
+    },
   });
   /** Your side and the goal you shoot at (plaza-side-mark.ts). */
   const sideMark = new SideMark();

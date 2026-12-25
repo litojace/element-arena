@@ -37,7 +37,8 @@ export function newBallClient(): BallClient {
       view.news(s, steps.now - lag, steps.core, () => undefined),
     walked: (core, body, stick) => view.walked(core, body, stick),
     shift: (dx, dy) => view.shift(dx, dy),
-    kick: (core, body, stick) => view.kick(core, { ...body, stick }, stick),
+    kick: (core, body, stick, tell) =>
+      view.kick(core, { ...body, stick }, stick, tell),
     frame(_me, dt, _now, left) {
       view.frame(dt);
       rest = left;

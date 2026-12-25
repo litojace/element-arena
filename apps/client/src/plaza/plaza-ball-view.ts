@@ -55,6 +55,13 @@ export const BALL_VIEW = {
 /** Another player's place at a moment of the server's clock. */
 export type PlaceAt = (id: number, serverMs: number) => Way | undefined;
 
+/** A shot of yours, on your step clock. */
+interface MyKick extends PitchKick {
+  /** Its number among your inputs (plaza-predict.ts, `send`). */
+  n: number;
+  /** When you took it: `t` moves on while the server hasn't heard of it. */
+  took: number;
+}
 interface Glide {
   x: number;
   y: number;
@@ -64,7 +71,7 @@ export class PlazaBallView {
   /** The match at your own moment (ms on your step clock). */
   private match: PitchMatch = pitchMatch(0);
   private log = new WalkLog();
-  private kicks: PitchKick[] = [];
+  private kicks: MyKick[] = [];
   private kickedAt = -Infinity;
   private offered = false;
   /** Drawn less where it is: what the last news moved, on its way in. */
@@ -91,7 +98,7 @@ export class PlazaBallView {
     this.runTo(t);
     this.log.trim(t - BALL_VIEW.keep);
     const old = t - BALL_VIEW.keep;
-    while (this.kicks.length && this.kicks[0].t < old) this.kicks.shift();
+    while (this.kicks.length && this.kicks[0].took < old) this.kicks.shift();
   }
   /** Your own path was corrected by this much. */
   shift(dx: number, dy: number) {
@@ -155,6 +162,11 @@ export class PlazaBallView {
         place(id, s.now + (t - from)),
       ),
     );
+    // A shot still on its way when this left the server isn't in it, though
+    // its moment has passed there: it goes off as it arrives, so from here.
+    // (Taken for played, it left the ball lying where you shot it from.)
+    const heard = s.ack?.[0] ?? 0;
+    for (const k of this.kicks) if (k.n > heard && k.t < from) k.t = from;
     this.match = m;
     const people = this.people();
     for (const bot of m.bots) bot.aim = botAim(m, bot, people);
@@ -235,20 +247,21 @@ export class PlazaBallView {
   }
   /**
    * Shoot at `t` (your step clock) the way `stick` is pushed (standing: at
-   * the ball). Returns the way to tell the server, or null: too soon after
-   * the last, or the ball isn't near.
+   * the ball), if the ball is near and the last shot long enough ago. `tell`
+   * sends the way to the server and returns the input's number.
    */
-  kick(t: number, body: BallBody, stick: Way): Way | null {
-    if (!this.canKick(body)) return null;
-    if (t - this.kickedAt < PLAZA_KICK.every * 1000) return null;
+  kick(t: number, body: BallBody, stick: Way, tell: (way: Way) => number) {
+    if (!this.canKick(body)) return false;
+    if (t - this.kickedAt < PLAZA_KICK.every * 1000) return false;
     const aim = kickAim(body, stick, this.match.ball),
       r = (n: number) => Math.round(n * 1000) / 1000,
       sent = { x: r(aim.x), y: r(aim.y) },
       len = Math.hypot(sent.x, sent.y);
     this.kickedAt = t;
     // The way it is told to the server, to the last decimal.
-    this.kicks.push({ t, aim: { x: sent.x / len, y: sent.y / len } });
-    return sent;
+    const way = { x: sent.x / len, y: sent.y / len };
+    this.kicks.push({ t, took: t, n: tell(sent), aim: way });
+    return true;
   }
 }
 

@@ -30,6 +30,9 @@ describe("a shot in Orb Ball, seen over a real link", () => {
       expect(r.responseMs).toBeLessThan(34);
       expect(r.gapMean).toBeLessThan(BEFORE[name].gapMean / 5);
       expect(r.gapP95).toBeLessThan(BEFORE[name].gapP95 / 5);
+      // Nor back to your feet for a moment, when a late packet had the server
+      // send news from past your shot without it (200 ms: 189 px).
+      expect(r.gapMax).toBeLessThan(100);
       expect(r.turned).toBeLessThan(2);
       expect(r.scored).toBeGreaterThan(80);
     },

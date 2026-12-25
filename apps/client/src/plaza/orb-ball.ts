@@ -27,8 +27,8 @@ export interface OrbBallScene {
   /** Your step clock: the end of its last whole step, and its time (ms). */
   steps: { readonly core: number; readonly now: number };
   place: PlaceAt;
-  /** Tell the server of a shot that way, stamped now. */
-  shoot(way: Way): void;
+  /** Tell the server of a shot that way, stamped now; its number. */
+  shoot(way: Way): number;
 }
 
 export class OrbBall {
@@ -69,9 +69,8 @@ export class OrbBall {
   kick(stick: Way) {
     if (!this.asked) return;
     this.asked = false;
-    const { body, steps, shoot } = this.scene,
-      way = this.view.kick(steps.core, { ...body, stick }, stick);
-    if (way) shoot(way);
+    const { body, steps, shoot } = this.scene;
+    this.view.kick(steps.core, { ...body, stick }, stick, shoot);
   }
 
   /** A frame of `dt` seconds, `rest` of them past the last whole step. */

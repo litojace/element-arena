@@ -56,12 +56,14 @@ export interface BallClient {
   walked?(core: number, body: PlazaBody, stick: { x: number; y: number }): void;
   /** The walk was corrected. */
   shift?(dx: number, dy: number): void;
-  /** Shoot instead of dashing: the way to send, or null if it can't. */
+  /** Shoot instead of dashing, if it can: `tell` sends the way and returns
+   * the input's number. */
   kick?(
     core: number,
     body: PlazaBody,
     stick: { x: number; y: number },
-  ): { x: number; y: number } | null;
+    tell: (way: { x: number; y: number }) => number,
+  ): boolean;
   /** One frame has stepped you (`me`, as drawn) by `dt` seconds, `rest` of
    * them past the last whole step. */
   frame(me: PlazaBody, dt: number, now: number, rest: number): void;
@@ -386,11 +388,13 @@ export function playBall(o: BallOptions): BallResult {
     const want = decide(t);
     const shot =
       want.dash && ballClient.kick
-        ? ballClient.kick(steps.core, C, want)
-        : undefined;
+        ? ballClient.kick(steps.core, C, want, (way) => {
+            const at = stamp();
+            up.send(t, () => void world.kick("me", way.x, way.y, at));
+            return at.s;
+          })
+        : false;
     if (shot) {
-      const at = stamp();
-      up.send(t, () => void world.kick("me", shot.x, shot.y, at));
       run = { ...run!, until: t + 350 };
     } else if (want.dash && !ballClient.kick) {
       const way = plazaDashWay({ ...C, lastX: want.x, lastY: want.y });
@@ -456,7 +460,13 @@ export function playBall(o: BallOptions): BallResult {
         } else plan = null;
       }
     }
-    if (o.drill === "shots" && waitTo === Infinity && t - kickedAt > 1800) {
+    // (Or the walk round it ended against a mast: another ball.)
+    const stuck = t > waitTo + 15_000;
+    if (stuck) plan = null;
+    if (
+      o.drill === "shots" &&
+      (stuck || (waitTo === Infinity && t - kickedAt > 1800))
+    ) {
       putDown();
       waiting = null;
       waitTo = t + 900;
