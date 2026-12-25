@@ -30,6 +30,10 @@ second and fourth fighter knocked out from the start; the rest is in
 the readers that pair two builds. Times come from a software renderer: compare them only within a
 pair. Counts and areas hold on any machine.
 
+A `shapes` row also holds `shapes` (by caller and kind: how many, their
+triangles, the most in one) and `pictures` (the triangles of all that is not
+a layer of shapes). It stops if its parts don't add up to the whole frame.
+
 In this fight every ultimate is always ready and each fighter casts every two
 seconds, more than people do: what `shapes` says of a skill or of the "ready"
 rings is a heavy moment, not a match's average.
