@@ -208,7 +208,5 @@ tests/unit/story-chapter-7-places.test.ts
 tests/unit/story-comic-painted-size.test.ts
 tests/unit/story-comic-twins.test.ts
 tests/unit/story-one-beat.test.ts
-tests/visual/caption-contrast.ts
-tests/visual/story-captions.spec.ts
 tests/visual/story-comic-over-the-town.spec.ts
 tests/visual/story-one-beat.spec.ts

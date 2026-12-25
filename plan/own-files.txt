@@ -296,10 +296,8 @@ tests/unit/story-lines.test.ts
 tests/unit/story-one-beat.test.ts
 tests/unit/story-trail-coilworks.test.ts
 tests/unit/story-trail-paint.test.ts
-tests/visual/caption-contrast.ts
 tests/visual/comic-reading.ts
 tests/visual/harness/story-keeper-demo.ts
-tests/visual/story-captions.spec.ts
 tests/visual/story-comic-over-the-town.spec.ts
 tests/visual/story-comic-rig-game.spec.ts
 tests/visual/story-one-beat.spec.ts
