@@ -3,16 +3,22 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { openLobby, settle } from "../../tests/visual/helpers";
 import { shopServer } from "../../tests/visual/shop-server";
 test.use({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+for (const pet of (process.env.PETS ?? "").split(","))
 for (const place of ["shop", "wardrobe"])
-  test(place, async ({ page }) => {
-    const pet = "pet-shellkin-nebula";
-    await shopServer(page, { pets: place === "shop" ? { skins: [], active: null } : { pets: { shellkin: { adopted: true, trialUsed: true, powerUntil: null } }, skins: [pet], active: "shellkin", wearing: {} } } as never);
+  test(place + " " + pet, async ({ page }) => {
+    await shopServer(page, { pets: place === "shop" ? { skins: [], active: null } : { pets: { [pet.split("-")[1]!]: { adopted: true, trialUsed: true, powerUntil: null } }, skins: [pet], active: pet.split("-")[1], wearing: {} } } as never);
     await openLobby(page);
     await page.click(`.lobby-rail [data-lobby-action="${place}"]`);
     await page.click(place === "shop" ? '[data-ui-section="pets"]' : '.fit-room [data-ui-mode="pets"]');
-    if (place === "shop") await page.click('[data-pet-species="shellkin"]');
+    if (place === "shop") await page.click(`[data-pet-species="${pet.split("-")[1]}"]`);
     await settle(page);
-    const dir = `${process.env.PETS_OUT}/${place}`; mkdirSync(dir, { recursive: true });
+    // AGAIN=1: picked before, so its parts are painted already.
+    if (process.env.AGAIN && place === "shop") {
+      const tile = (id: string) => page.evaluate((id) => document.querySelector<HTMLElement>(`.pet-grid button[data-pet-skin="${id}"]`)!.click(), id);
+      await tile(pet); await page.waitForTimeout(2500);
+      await tile(`pet-${pet.split("-")[1]}-classic`); await page.waitForTimeout(1500);
+    }
+    const dir = `${process.env.PETS_OUT}/${place}-${pet}`; mkdirSync(dir, { recursive: true });
     const cdp = await page.context().newCDPSession(page);
     let n = 0; const shots: { t: number; data: string }[] = [];
     cdp.on("Page.screencastFrame", (f: any) => { shots.push({ t: f.metadata.timestamp, data: f.data }); void cdp.send("Page.screencastFrameAck", { sessionId: f.sessionId }); });
@@ -35,6 +41,6 @@ for (const place of ["shop", "wardrobe"])
     const log: string[] = await page.evaluate(() => (window as any).__log);
     const at = log.findIndex((l) => l.includes("rigged") && l.includes(pet));
     console.log("LOG", place, "\n" + log.slice(Math.max(0, at - 6), at + 10).join("\n"));
-    console.log("LOG blank frames:", log.filter((l) => l.includes("hidden") && Number(l.split(" ").at(-1)) < 5).length, "of", log.length, "shots", shots.length);
+    console.log("LOG blank frames:", JSON.stringify(log.map((l, i) => [l, i] as const).filter(([l]) => l.includes("hidden") && Number(l.split(" ").at(-1)) < 5).map(([l, i]) => [log[i - 1], l, log[i + 1]])), "of", log.length, "shots", shots.length);
     shots.forEach((s, i) => writeFileSync(`${dir}/${String(i).padStart(3, "0")}-${Math.round((s.t - shots[0]!.t) * 1000)}.png`, Buffer.from(s.data, "base64")));
   });
