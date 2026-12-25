@@ -5,7 +5,7 @@
  * to sell (the server's switch, no store, no price from it) there is no tab.
  *
  * Colors (docs/ui-themes.md): each pack's coins read in gold, as every coin
- * amount does, and its one button is gold and says the store's own price.
+ * amount does, the bonus on top is a chip of its own, and its one button is gold and says the store's own price.
  */
 import { t } from "../i18n";
 import { coinIcon } from "../menu-icons";
@@ -19,18 +19,26 @@ export const sellsCoins = () => coinOffers().length > 0;
 
 function packTile(pack: CoinOffer, canBuy: boolean) {
   const { busy } = coinPacksState();
-  const amount = t("shop.founder.coins", { coins: coins(pack.coins) });
+  // Seen: the base, and the bonus on top as a chip. Heard, on the button:
+  // both and their sum, which is what the purchase brings.
+  const sum = pack.bonus
+    ? t("shop.coins.sum", {
+        base: coins(pack.base),
+        bonus: coins(pack.bonus),
+        total: coins(pack.coins),
+      })
+    : t("shop.founder.coins", { coins: coins(pack.coins) });
   const bonus = pack.bonus
-    ? t("shop.coins.bonus", { coins: coins(pack.bonus) })
+    ? `<span class="coin-pack-bonus">${coinIcon("coin-pack-coin")}<span><i class="coin-pack-plus">+</i>${esc(coins(pack.bonus))}</span></span>`
     : "";
-  return `<li class="coin-pack" data-coin-pack="${esc(pack.productId)}"><span class="coin-pack-art" aria-hidden="true">${packPicture(pack.productId)}</span><b class="coin-pack-amount">${coinIcon("coin-pack-coin")}<span>${esc(coins(pack.coins))}</span></b><small class="coin-pack-bonus">${esc(bonus)}</small>${button(
+  return `<li class="coin-pack" data-coin-pack="${esc(pack.productId)}"><span class="coin-pack-art" aria-hidden="true">${packPicture(pack.productId)}</span><b class="coin-pack-amount" aria-hidden="true">${coinIcon("coin-pack-coin")}<span>${esc(coins(pack.base))}</span></b><span class="coin-pack-extra" aria-hidden="true">${bonus}</span>${button(
     pack.price,
     {
       kind: "primary",
       disabled: !canBuy || !!busy,
       attrs: {
         "data-coins-buy": pack.productId,
-        "aria-label": [amount, bonus, pack.price].filter(Boolean).join(", "),
+        "aria-label": `${sum}, ${pack.price}`,
       },
     },
   )}</li>`;

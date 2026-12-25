@@ -1359,7 +1359,7 @@ export const shop = {
   "shop.coins.tab": "Coins",
   "shop.coins.what":
     "Coins buy skins, effects and pets. Everything they buy can be earned by playing, too.",
-  "shop.coins.bonus": "incl. {coins} bonus",
+  "shop.coins.sum": "{base} coins plus {bonus} bonus, {total} in all",
   "shop.coins.back": "Back",
   "shop.coins.get": "Buy coins",
   "shop.coins.landed": "{coins} coins just landed. Cha-ching!",

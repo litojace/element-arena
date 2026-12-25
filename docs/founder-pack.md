@@ -11,7 +11,7 @@ Android app sell none.
 | Price        | $9.99 USD. The game shows the store's own localized price string.      |
 | Type         | Non-consumable, once per account                                       |
 | Product id   | `com.litojace.elementarena.founder` (the same in both stores)          |
-| Contents     | 6,767 coins, the Founder frame, the Founder aura, the "Founder" title  |
+| Contents     | 6,000 coins, the Founder frame, the Founder aura, the "Founder" title  |
 | Where to buy | The iPhone and iPad app. The Android app, the website and the PWA: no. |
 
 The numbers and ids live in one place, `packages/shared/src/founder-pack.ts`
@@ -29,7 +29,7 @@ title name "Founder". Each piece in the card opens the item preview
    is on and the app has a store: what is inside, a gold **Buy** with the
    store's price, and **Restore Purchases**. Its layout is "A · Spotlight"
    (owner's pick, 15 Dec): your fighter in the Founder frame on the Founder
-   aura with the title's plate, 6,767 coins as one big gold number, the card
+   aura with the title's plate, 6,000 coins as one big gold number, the card
    in the Founder colour, and one slow platinum shine across it as it shows
    (none with Reduce motion); the options and the pictures as built are in
    [founder/card-redesign/](founder/card-redesign/). Guests see why they must save
@@ -97,8 +97,8 @@ title name "Founder". Each piece in the card opens the item preview
    so a server not yet updated still reads it.
 5. **Refunds**: Apple's Server Notifications (`REFUND`, `REVOKE`) and
    Google Play's voided purchases list (read every hour) take the frame, aura
-   and title back, and the coins that purchase was granted (6,767 since
-   2.0; `arena_iap_purchases.coins`) as far as the balance allows; the
+   and title back, and the coins that purchase was granted (6,000 since
+   15 Dec; `arena_iap_purchases.coins`) as far as the balance allows; the
    rest is kept as `clawback_due` on the purchase. Wallets never go below 0.
 6. **Coins from the pack are not "coins earned"**: ledger reason
    `iap-founder` (refunds `iap-founder-refund`). No daily cap or reward
@@ -112,9 +112,7 @@ title name "Founder". Each piece in the card opens the item preview
 Code: `apps/server/src/iap/` (routes, Apple and Google checks, the voided
 list), `apps/client/src/iap/` (the store plugin, the purchase flow, the
 card), `supabase/migrations/20261215120000_founder_pack.sql` and
-`20261215160000_founder_pack_6000_coins.sql` (the grant at 6,000),
-`20261226140000_founder_pack_6767_coins.sql` (the grant at 6,767, and the
-missing 767 once for everyone who owned the pack at 6,000), and
+`20261215160000_founder_pack_6000_coins.sql` (the grant at 6,000), and
 `20261218180000_founder_grant_caller.sql` (the answer to the signed-in
 player). Tests:
 `tests/integration/founder-pack.test.ts` (the database),
@@ -292,10 +290,9 @@ before it is entered.
 
 - **Display Name** (Apple: 2–30 characters): `Founder Pack`
 - **Description** (Apple: up to 45 characters):
-  `6,767 coins, a Founder frame, aura and title` (with 2.0; "6,000" until
-  then)
+  `6,000 coins, a Founder frame, aura and title`
 - **Google title**: `Founder Pack`
-- **Google description**: `Back TussleTails early: 6,767 coins plus the
+- **Google description**: `Back TussleTails early: 6,000 coins plus the
 Founder frame, the Founder aura and the Founder title. One per account.`
 
 **The first real purchase went through** on 24 Dec 2026, 12:52 PM PT, in 1.1
@@ -312,7 +309,7 @@ checked: its log line from the app should say `firstTold: true`.
 
 ## Testing checklist (sandbox)
 
-- [ ] Sandbox purchase on an iPhone build: coins +6,767, frame, aura and
+- [ ] Sandbox purchase on an iPhone build: coins +6,000, frame, aura and
       title owned, ledger `iap-founder`, the transaction finished.
 - [ ] Send the same receipt again: `duplicate: true`, nothing added.
 - [x] Buy again with the same Apple ID while signed in to another game

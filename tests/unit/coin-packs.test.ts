@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   COIN_BASE_RATE,
@@ -16,6 +17,19 @@ describe("the coin packs' base and bonus", () => {
   it("add up to what the pack pays; the smallest has no bonus", () => {
     for (const p of COIN_PACKS) expect(p.base + p.bonus).toBe(p.coins);
     expect(COIN_PACKS[0].bonus).toBe(0);
+  });
+  it("the store's names say the two together, as Apple's own sheet will", () => {
+    // What the server credits is held to the same number, on the database
+    // itself, in tests/integration/coin-packs.test.ts.
+    const drafts = readFileSync("docs/coin-packs-store-drafts.md", "utf8");
+    for (const p of COIN_PACKS) {
+      const row = drafts
+        .split("\n")
+        .find((l) => l.startsWith(`| \`${p.productId}\``));
+      const total = (p.base + p.bonus).toLocaleString("en-US");
+      expect(row).toContain(`| ${total} Coins (`);
+      expect(row).toContain(`| ${total} coins to spend `);
+    }
   });
   it("the base is the smallest pack's rate, on whole dollars", () => {
     COIN_PACKS.forEach((p, i) =>

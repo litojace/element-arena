@@ -1292,7 +1292,7 @@ const lines: Lines<typeof shop> = {
   "shop.coins.tab": "コイン",
   "shop.coins.what":
     "コインでスキン、エフェクト、ペットが買えるよ。どれも、遊んでためたコインでも買えるよ。",
-  "shop.coins.bonus": "うちボーナス{coins}",
+  "shop.coins.sum": "{base}コインに{bonus}コインのおまけ、合計{total}コイン",
   "shop.coins.back": "もどる",
   "shop.coins.get": "コインを買う",
   "shop.coins.landed": "{coins}コインが届いたよ。チャリーン！",

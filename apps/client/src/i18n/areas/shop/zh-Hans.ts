@@ -1204,7 +1204,7 @@ const lines: Lines<typeof shop> = {
   "shop.coins.tab": "金币",
   "shop.coins.what":
     "金币可以购买皮肤、特效和宠物。用玩游戏赚到的金币，也都能买到。",
-  "shop.coins.bonus": "已含赠送 {coins}",
+  "shop.coins.sum": "{base} 金币，另赠 {bonus}，共 {total} 金币",
   "shop.coins.back": "返回",
   "shop.coins.get": "购买金币",
   "shop.coins.landed": "{coins} 金币已到账，叮！",
