@@ -332,8 +332,8 @@ testers on TestFlight, in App Store Connect → the app → **Xcode Cloud** →
 Xcode Cloud numbers its builds itself, so every upload has a higher build
 number without editing the project. The **version** (1.0, 1.1…) is still
 `MARKETING_VERSION` in the project: raise it for each App Store release,
-since the in-app update notice compares it (below). It is 1.1 on
-`main` since 1.0 went on sale (21 Dec 2026): App Store Connect takes no new
+since the in-app update notice compares it (below). It is 1.2 on
+`main` since 1.1 was approved (24 Dec 2026): App Store Connect takes no new
 build for a version that is already out.
 
 ## The update notice
@@ -357,7 +357,8 @@ about new builds.
 
 ## TestFlight and the App Store
 
-**Live since 21 Dec 2026:** version 1.0, built from `1957671`, at
+**Live:** version 1.1 since 24 Dec 2026, built from `cfb6c90` (1.0 since 21 Dec
+2026, from `1957671`), at
 https://apps.apple.com/app/id6834571864 (`APP_STORE_URL` in
 `apps/server/src/app-store.ts`). Players on an iPhone or iPad are sent there
 by the website ([website.md](website.md), "The iPhone and iPad app") and,

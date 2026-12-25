@@ -12,87 +12,96 @@
  * a CSS variable from the data (comic-timing.ts), so CSS plays it, and
  * Reduce motion turns it off in one place.
  */
-import { CHARACTERS } from "@arena/shared";
+import { bubblesLayer } from "./bubbles/panel-bubbles";
+import { faceOf, isFaceless } from "./cast";
 import { t, type MessageKey } from "../../i18n";
 import { panelCaption } from "./comic-caption";
-import { GFX } from "../../hub-art/gfx";
-import { cameraOf } from "./comic-timing";
+import { alphaAt, arrivesAt, cameraOf } from "./comic-timing";
 import { BACKDROPS } from "./backdrops";
-import { LAYER_DEPTH, type LayerName } from "./backdrops/backdrop";
+import {
+  LAYER_DEPTH,
+  type Backdrop,
+  type LayerName,
+} from "./backdrops/backdrop";
 import { layersOf } from "./comic-backdrops";
-import type {
-  ComicActor,
-  ComicBubble,
-  ComicPanel,
-  ComicSound,
-  PanelSpot,
-} from "./comic-types";
+import { castShadow } from "./cast-shadow";
+import type { PaintedPose } from "./comic-actors";
+import { shadeStyle, standOf } from "./figure-shade";
+import { layOver, washOf } from "./figure-wash";
+import { el, fadeStill, placedFigure, restShade } from "./panel-nodes";
+import { isFront, propNodes, puff, type PropPicture } from "./panel-things";
+import type { ComicActor, ComicPanel, ComicSound } from "./comic-types";
 
 /** What a panel needs from the opened comic: each actor's painted pose. */
 export interface PanelCast {
   /** The painted pose for an actor, or undefined if it failed to paint. */
-  pose(actor: ComicActor): HTMLCanvasElement | undefined;
+  pose(actor: ComicActor): PaintedPose | undefined;
   /**
-   * A rock's picture painted in the scenery's look (scenery/props.ts), or
-   * undefined: the art kit's sprite stands instead.
+   * A prop's picture painted in the scenery's look, or undefined: a rock
+   * is the art kit's sprite instead, any other thing is left out.
    */
-  prop?(rock: number): HTMLCanvasElement | undefined;
+  prop?: PropPicture;
 }
 
-/** Rock width in the art kit's units: drawn at 2× (hub-art/gfx.ts). */
-const ROCK_UNITS = 90;
-
-function el<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  className: string,
-  style: Partial<Record<string, string>> = {},
-): HTMLElementTagNameMap[K] {
-  const node = document.createElement(tag);
-  node.className = className;
-  for (const [name, value] of Object.entries(style))
-    if (value !== undefined) node.style.setProperty(name, value);
-  return node;
+/** The wash its live figure has, over an actor's still. */
+function layWash(figure: HTMLCanvasElement, a: ComicActor) {
+  const wash = washOf(a);
+  const sheet = figure.getContext("2d");
+  if (wash && sheet) layOver(sheet, wash);
 }
 
-/** A painted picture placed by its spot: centred at x, standing at bottom. */
-function placed(
-  source: HTMLCanvasElement,
-  className: string,
-  spot: PanelSpot,
-  tilt = 0,
+/** Its shadows on the ground: what goes under every figure (figure-shade.ts). */
+function shadows(
+  a: ComicActor,
+  index: number,
+  cast: PanelCast,
+  panel: ComicPanel,
 ) {
-  // A copy: the same pose may stand in two panels, and a node is in one place.
-  const copy = el("canvas", className, {
-    left: `${spot.x}%`,
-    bottom: `${spot.bottom}%`,
-    height: `${spot.height}%`,
-    "--tilt": `${tilt}deg`,
-  });
-  copy.width = source.width;
-  copy.height = source.height;
-  copy.getContext("2d")?.drawImage(source, 0, 0);
-  copy.setAttribute("aria-hidden", "true");
-  return copy;
+  const { ground, shadows, groundEnds }: Backdrop = BACKDROPS[panel.backdrop];
+  const painted = cast.pose(a);
+  if (!painted) return [];
+  const out: HTMLElement[] = [];
+  if (ground !== "none" && !a.noShadow) {
+    // (A lamp's is its own.)
+    const falls = a.lamp === undefined ? shadows : undefined;
+    const stand = standOf(a, panel.width);
+    const shade = el(
+      "span",
+      "sc-shade",
+      shadeStyle(painted, stand, a.floats ?? 0, { shadows: falls, groundEnds }),
+    );
+    shade.dataset.who = a.who;
+    if (stand.up) shade.dataset.on = a.on;
+    if (stand.onWide) shade.dataset.onWide = String(stand.onWide);
+    // (Its live figure takes it along as it goes: comic-rig-game.ts.)
+    shade.dataset.actor = String(index);
+    restShade(shade, a);
+    out.push(shade);
+  }
+  if (a.lamp !== undefined) out.push(castShadow(painted, a.spot, a.lamp));
+  return out;
 }
 
-function actor(a: ComicActor, cast: PanelCast, ground: boolean) {
+function actor(a: ComicActor, index: number, cast: PanelCast) {
   const painted = cast.pose(a);
   const out: HTMLElement[] = [];
-  // A soft shadow on the ground, centred under the feet (the picture's
-  // foot is at spot.bottom), on every panel that shows the ground.
-  if (ground && !a.noShadow)
-    out.push(
-      el("span", "sc-shade", {
-        left: `${a.spot.x}%`,
-        bottom: `${a.spot.bottom}%`,
-        "--size": `${a.spot.height}%`,
-      }),
-    );
-  out.at(-1)?.setAttribute("data-who", a.who);
   if (painted) {
-    const figure = placed(painted, "sc-actor", a.spot);
+    const figure = placedFigure(painted, "sc-actor", a.spot);
     figure.dataset.who = a.who;
+    figure.dataset.actor = String(index);
+    const face = faceOf(a);
+    if (face) figure.dataset.face = JSON.stringify(face);
+    if (isFaceless(a.who)) figure.dataset.faceless = "";
+    // (Not the real one: a bubble's tail goes to that one first.)
+    if (a.echo || a.copy) figure.dataset.echo = "";
+    if (a.echo) layWash(figure, a);
     figure.dataset.pose = a.pose;
+    if (a.noShadow) figure.dataset.noShadow = String(a.noShadow);
+    if (a.on) figure.dataset.on = a.on;
+    figure.style.opacity = String(alphaAt(a, Infinity));
+    if (a.leaves?.inStills)
+      fadeStill(figure, a.leaves, alphaAt(a, a.leaves.at));
+    figure.classList.toggle("is-silhouette", !!a.silhouette);
     out.push(figure);
   }
   if (a.tag) {
@@ -101,8 +110,7 @@ function actor(a: ComicActor, cast: PanelCast, ground: boolean) {
       // Its top a fixed gap under the feet (story.css), so a mark over a
       // capital (Spanish "TÚ") never meets them.
       "--feet": `${a.spot.bottom}%`,
-      // Once its fighter has walked in.
-      "--at": `${a.walkIn?.ms ?? 0}ms`,
+      "--at": `${arrivesAt(a)}ms`,
     });
     tag.textContent = t("story.comic.you");
     out.push(tag);
@@ -117,60 +125,56 @@ function sound(s: ComicSound) {
     "--tilt": `${s.tilt}deg`,
     "--at": `${s.at ?? 0}ms`,
   });
+  // A translated one may take two lines, marks over its capitals.
+  if (typeof s.text !== "string") node.style.setProperty("--sound-line", "1.4");
   if (s.drift) node.classList.add("is-drift");
+  node.classList.toggle("is-sinking", s.drift === "down");
+  if (s.tinted) node.classList.add("is-tinted");
+  if (s.until !== undefined) {
+    node.classList.add(s.lingers ? "is-lingering" : "is-brief");
+    node.style.setProperty("--until", `${s.until}ms`);
+  }
   node.textContent = typeof s.text === "string" ? s.text : t(s.text.line);
   node.setAttribute("aria-hidden", "true");
   return node;
 }
 
+/** Whoever stands in a layer, or before them all: no shadow over anyone. */
+function castNodes(panel: ComicPanel, cast: PanelCast, layer?: LayerName) {
+  const here = panel.actors.flatMap((a, i) =>
+    a.layer === layer ? [[a, i] as const] : [],
+  );
+  return [
+    ...here.flatMap(([a, i]) => shadows(a, i, cast, panel)),
+    ...here.flatMap(([a, i]) => actor(a, i, cast)),
+  ];
+}
+
 /**
- * A bubble in the area its data gives it (left, right, top), pointing at
- * `to`, its speaker's x in percent of the panel. comic-bubbles.ts fits it
- * to its words once it is on the page.
+ * A backdrop layer's slot, filled once the panel has its size
+ * (comic-stage.ts), with whoever stands in its picture over it.
  */
-function bubble(b: ComicBubble, to: number, index: number, follows: boolean) {
-  const slot = el("div", "sc-bubble-slot", {
-    left: `${b.left}%`,
-    right: `${b.right}%`,
-    top: `${b.top}%`,
+function layer(name: LayerName, panel: ComicPanel, cast: PanelCast) {
+  const slot = el("div", `sc-layer is-${name}`, {
+    "--depth": String(LAYER_DEPTH[name]),
   });
-  const node = el("p", "sc-bubble", {
-    "--at": `${b.at ?? 0}ms`,
-    "--el": `var(--el-${CHARACTERS[b.who].element.toLowerCase()})`,
-  });
-  const who = el("b", "sc-who");
-  who.textContent = CHARACTERS[b.who].name;
-  const words = el("span", "sc-words");
-  words.textContent = t(b.line);
-  node.append(who, words);
-  node.dataset.line = b.line;
-  node.dataset.to = String(to);
-  node.dataset.who = b.who;
-  node.dataset.index = String(index);
-  node.classList.toggle("is-follow", follows);
-  slot.append(node);
+  const people = castNodes(panel, cast, name);
+  if (people.length) {
+    // Laid over the layer's picture when that is known (comic-backdrops.ts fillLayer).
+    const figures = el("div", "sc-figures");
+    figures.append(...people);
+    slot.append(figures);
+  }
   return slot;
 }
-
-/**
- * Where a bubble's tail points: its speaker's x in the panel, or the
- * middle of its area when the speaker isn't in the panel.
- */
-function speakerX(panel: ComicPanel, b: ComicBubble) {
-  const speaker = panel.actors.find((a) => a.who === b.who);
-  return speaker ? speaker.spot.x : (b.left + 100 - b.right) / 2;
-}
-
-/** A backdrop layer's slot, filled once the panel has its size (comic-stage.ts). */
-const layer = (name: LayerName) =>
-  el("div", `sc-layer is-${name}`, { "--depth": String(LAYER_DEPTH[name]) });
 
 /** The panel, built: a figure ready to be shown by the reader. */
 export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   const camera = cameraOf(panel);
-  const { ground } = BACKDROPS[panel.backdrop];
+  const { ground, light, darkSky } = BACKDROPS[panel.backdrop];
   const figure = el("figure", `sc-panel is-${panel.backdrop}`, {
     "--w": String(panel.width),
+    "--el": panel.element && `var(--el-${panel.element})`,
     "--cam-ms": `${camera.ms}ms`,
     "--cam-x0": `${camera.from.x}%`,
     "--cam-y0": `${camera.from.y}%`,
@@ -182,6 +186,9 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   figure.dataset.panel = String(index);
   figure.dataset.backdrop = panel.backdrop;
   figure.classList.toggle("is-scenery", ground === "painted");
+  figure.classList.toggle("is-memory", !!panel.memory);
+  if (light) figure.classList.add(`is-light-${light}`);
+  if (darkSky) figure.classList.add("is-dark-sky");
   const shake = el("div", "sc-shake");
   if (panel.shake) {
     shake.classList.add("is-jolted", `is-${panel.shake.strength}`);
@@ -190,42 +197,24 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   }
   const shot = el("div", "sc-shot");
   const layers = layersOf(panel.backdrop);
-  for (const name of layers) if (name !== "near") shot.append(layer(name));
+  for (const name of layers)
+    if (name !== "near") shot.append(layer(name, panel, cast));
   if (ground === "strip") shot.append(el("div", "sc-ground"));
-  if (panel.hole)
-    shot.append(
-      el("span", "sc-hole", {
-        left: `${panel.hole.x}%`,
-        width: `${panel.hole.width}%`,
-      }),
-    );
-  for (const p of panel.props ?? [])
-    shot.append(
-      placed(
-        cast.prop?.(p.rock) ?? GFX.rock(p.rock, ROCK_UNITS).c,
-        p.soft ? "sc-prop is-soft" : "sc-prop",
-        p.spot,
-        p.tilt,
-      ),
-    );
-  for (const a of panel.actors)
-    shot.append(...actor(a, cast, ground !== "none"));
-  if (layers.includes("near")) shot.append(layer("near"));
+  const props = panel.props ?? [];
+  for (const p of props)
+    if (!isFront(p)) shot.append(...propNodes(p, cast.prop));
+  for (const p of panel.puffs ?? []) if (!p.front) shot.append(puff(p));
+  shot.append(...castNodes(panel, cast));
+  if (layers.includes("near")) shot.append(layer("near", panel, cast));
+  for (const p of props)
+    if (isFront(p)) shot.append(...propNodes(p, cast.prop));
+  for (const p of panel.puffs ?? []) if (p.front) shot.append(puff(p));
+  if (light && light !== "moon") shot.append(el("div", "sc-light"));
   shake.append(shot);
   figure.append(shake);
   // Words never shake: lettered sound, bubbles and caption sit over it.
   for (const s of panel.sounds ?? []) figure.append(sound(s));
-  (panel.bubbles ?? []).forEach((b, i, all) => {
-    // A later bubble from the one who just spoke: no tail, a link back.
-    const follows = i > 0 && all[i - 1].who === b.who;
-    figure.append(bubble(b, speakerX(panel, b), i, follows));
-    if (follows) {
-      const link = el("span", "sc-bubble-link", { "--at": `${b.at ?? 0}ms` });
-      link.dataset.join = `${i - 1},${i}`;
-      link.setAttribute("aria-hidden", "true");
-      figure.append(link);
-    }
-  });
+  figure.append(...bubblesLayer(panel.bubbles));
   const words = panelCaption(panel, (line) => t(line as MessageKey));
   if (words) {
     const caption = el("figcaption", "sc-caption", {
@@ -233,6 +222,12 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
     });
     caption.textContent = words.text;
     caption.dataset.line = words.line;
+    for (const { line, at } of panel.captionThen ?? []) {
+      const then = el("span", "sc-caption-then", { "--at": `${at}ms` });
+      then.textContent = t(line);
+      then.dataset.line = line;
+      caption.append(" ", then);
+    }
     figure.append(caption);
   }
   return figure;

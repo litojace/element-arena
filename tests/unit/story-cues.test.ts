@@ -12,12 +12,14 @@ import type { Fighter } from "../../packages/shared/src/index";
 
 const fighter = (id: string, character: string, hp = 100) =>
   ({ id, character, hp }) as unknown as Fighter;
-/** Just enough of a room: its chapter, who is in it and the line it shows. */
-const room = (phase = 2, players: Fighter[] = []) => {
+/** Just enough of a room: its raiders, its chapter and the line it shows. */
+const room = (phase = 2, raiders: Fighter[] = []) => {
   const raid = { phase, message: "" };
   return {
     raid,
-    ctx: { arena: { raid, players } } as unknown as RaidStoryContext,
+    ctx: {
+      arena: { raid, heroes: () => raiders },
+    } as unknown as RaidStoryContext,
   };
 };
 /** A Shared Meteor that has just formed on somebody. */
@@ -105,6 +107,18 @@ describe("Cragmuff's story cues", () => {
     const cues = cragmuffCues(you.id, allies);
     const { raid, ctx } = room(2, [you, wombolder, terradon]);
     cues.shared!(ctx, meteorOn(wombolder));
+    expect(raid.message).toBe("");
+  });
+
+  it("leaves Wombolder's line out while Wombolder is down", () => {
+    const down = fighter(wombolder.id, "wombolder", 0);
+    const cues = cragmuffCues(you.id, allies);
+    const { raid, ctx } = room(2, [you, terradon, down]);
+    cues.shared!(ctx, meteorOn(terradon));
+    expect(raid.message).toBe(STORY_LINES.meteorShare);
+    raid.message = "";
+    raid.phase = 3;
+    cues.shared!(ctx, meteorOn(you));
     expect(raid.message).toBe("");
   });
 });
