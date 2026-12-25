@@ -142,9 +142,7 @@ The story's sounds are recordings (owner, 21 Dec: "Tiếng cốt truyện trư�
 - **Loading:** none at launch. The screen that plays some asks for them before it shows (`audio.prepareSounds`): a comic its own (`comicRecordings`; it shows once its pictures and its sounds are in, at most 3 seconds after the pictures), a story stage its stars' and a match the knockout finishes its players wear, both behind the loading screen (`matchSounds`). So none loads when it is due, and a player who never opens the story fetches none. Until 22 Dec all 13 were loaded at launch, with the story still off: 151 KB, 2.2 MB decoded at 48 kHz.
 - **One decode at a time,** songs and sounds in one line (`music/decode-line.ts`): iOS's WebKit has crashed decoding several at once.
 - **A missing file:** if a file can't be had, its synthesized recipe plays instead (CI's Chromium, which has no AAC decoder, hears the recipes).
-- **Levels:** each was fitted to the loudest 50 ms of the recipe it replaced, measured through a phone's range as above. Two exceptions:
-  - The hum's recipe sits below what a phone speaker plays, so the hum is fitted on the full range.
-  - The hum and the sour note sit 6 dB under the KRUMP on a phone.
+- **Levels:** each was fitted to the loudest 50 ms of the recipe it replaced, measured through a phone's range as above, but the hum and the sour note: they sit 6 dB under the KRUMP on a phone, far over their recipes, which are below what a phone speaker plays. How to measure, and what an unsettled limiter hides: [story-comics.md](story-comics.md), "A new sound".
 
   `tests/unit/story-sounds.test.ts` holds the measurements.
 

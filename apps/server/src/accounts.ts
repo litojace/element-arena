@@ -1497,7 +1497,7 @@ export function installAccountRoutes(
     }),
   );
   // One item per slot (skin, aura, entrance, frame; victory from migration
-  // 009; knockout from 20261224180000).
+  // 009; knockout from 20261225180000).
   app.post(
     "/api/raids/equip",
     route(false, async (req, res, token, account) => {

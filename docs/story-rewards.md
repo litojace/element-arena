@@ -40,7 +40,7 @@ never sells, so players see it on others and want it:
 
 They are reward-only rows (`journey.ts` `STORY_ITEMS`, `rewardItem`): in
 `arena_shop_items` at price 0, inactive and in no collection (migrations
-`20261221120000_story_items.sql` and `20261224180000_knockout_finishes.sql`), so the Shop never lists them and only
+`20261221120000_story_items.sql` and `20261225180000_knockout_finishes.sql`), so the Shop never lists them and only
 `arena_story_pay` hands them out. The title is a row in `arena_titles`
 (tier rare, source "story" in `title-tier.ts`). The frame's art is drawn by
 `scripts/story-frame-art.mjs` through `scripts/frame-art.mjs`; the
@@ -52,6 +52,34 @@ Legendary entrance: it is the prize for every star of the chapter, the
 hardest thing Story mode asks. Its tier gives it the room of a Legendary
 scene (docs/signature-effects.md); in the Shop, Epic
 entrances cost 1,600 coins and Mythic ones 2,500.
+
+### The chapter stamp
+
+Beating a chapter's Keeper stamps your player card with the Keeper's note
+(DO for chapter 1) in that Keeper's colour. Every star of the chapter
+turns the stamp gold with a star on it, the Keeper's colour kept as a ring
+(the star is there because two Keepers are yellow: gold is never told by
+its colour alone). Friends see it on your card, so it says at a glance how
+far you got, and it can't be bought. It pays no coins, shards or XP.
+
+It is read from what the chapter already paid, so nothing new is stored
+and players who finish before a change keep theirs:
+
+| Stamp         | Comes from the claim                  | Chapter 1     |
+| ------------- | ------------------------------------- | ------------- |
+| Keeper's note | the finale's first clear              | `stage:c1-t8` |
+| Gold and star | the chapter's last (every-star) chest | `chest:c1:24` |
+
+One job a file: which claims make a stamp
+(`packages/shared/src/story/stamps.ts`), how one is drawn
+(`story/chapter-stamp.ts`, `themes/poster/story-stamp.css`, shared with the
+World Notebook), reading them (`story/load-stamps.ts`: nothing is asked
+while story screens are off) and the server's side
+([story-server.md](story-server.md), "Stamps on a card"). A new chapter
+gets its stamp from its own data: its order, its finale and its last chest.
+The card has room for all eight. `tests/visual/story-stamp.spec.ts` holds
+that no portrait frame reaches under chapter 1's stamp, and that every note
+fits its stamp, clear of the star, in the six languages.
 
 ### Is it worth the time?
 

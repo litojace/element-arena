@@ -31,12 +31,36 @@ export interface Beside {
  * it stays clear. A dip in between counts as reaching it, so whoever makes
  * way does so once.
  */
-export function spreadPast(
+export function spreadPast(id: string | null | undefined, place: Beside) {
+  const past = stepsPast(id, place);
+  if (!past.length) return undefined;
+  return {
+    from: Math.min(...past) * SPREAD_STEP,
+    to: (Math.max(...past) + 1) * SPREAD_STEP,
+  };
+}
+
+/** The same for its still version, which holds its moment `at` for all the
+ *  `seconds` it shows (still-piece.ts). */
+export const heldPast = (
+  id: string | null | undefined,
+  place: Beside,
+  { at, seconds }: HeldMoment,
+) =>
+  stepsPast(id, place).includes(Math.round(at / SPREAD_STEP))
+    ? { from: 0, to: seconds }
+    : undefined;
+export interface HeldMoment {
+  at: number;
+  seconds: number;
+}
+
+/** The steps at which it is seen there. */
+const stepsPast = (
   id: string | null | undefined,
   { side, room, low, tall }: Beside,
-) {
-  const rows = EFFECT_SPREADS[id ?? ""]?.[side] ?? [];
-  const past = rows
+) =>
+  (EFFECT_SPREADS[id ?? ""]?.[side] ?? [])
     .filter(
       (_, row) =>
         low < SPREAD_ROWS[row] && (row === 0 || tall > SPREAD_ROWS[row - 1]),
@@ -44,9 +68,3 @@ export function spreadPast(
     .flatMap((steps) =>
       steps.flatMap((reach, step) => (reach > room ? [step] : [])),
     );
-  if (!past.length) return undefined;
-  return {
-    from: Math.min(...past) * SPREAD_STEP,
-    to: (Math.max(...past) + 1) * SPREAD_STEP,
-  };
-}

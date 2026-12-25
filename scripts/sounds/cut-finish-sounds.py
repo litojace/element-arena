@@ -4,7 +4,12 @@ Download those files (unchanged) into one folder and unpack each zip into
 x-<its name> there, then:
 
     python3 scripts/sounds/cut-finish-sounds.py <downloads> <out>"""
-from sound_kit import fade, load, mix, save
+import sys
+
+from sound_cut import Cutter, fade, mix
+
+cut = Cutter(sys.argv[1], sys.argv[2])
+load, save = cut.load, cut.save
 
 # Cragmuff's woolly boulder: a deep, dull thump, the flop of something soft
 # over it, and cloth settling after. No crack or crunch: it is mostly wool.

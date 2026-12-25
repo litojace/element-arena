@@ -119,6 +119,7 @@ import type { AdminPanel, AdminView } from "./admin-panel";
 import "./admin-panel.css";
 import { openProfile, type ProfileScreen } from "./screens/profile";
 import { openFriendCard } from "./screens/friend-card";
+import { loadStamps } from "./story/load-stamps";
 import type { HistoryQuery } from "./screens/match-history";
 import type { ProfileData } from "./screens/profile-view";
 import { openRanks, type RanksScreen } from "./screens/ranks";
@@ -2384,7 +2385,7 @@ export class AccountUI {
   private profileHost?: HTMLElement;
   private profileData: Pick<
     ProfileData,
-    "progress" | "progressProblem" | "raids" | "nameStatus"
+    "progress" | "progressProblem" | "raids" | "nameStatus" | "stamps"
   > = { progress: null, raids: null, nameStatus: null };
   /**
    * The player card and profile: a panel inside the Lobby (HUD → your
@@ -2529,6 +2530,11 @@ export class AccountUI {
     void loadFounder(this.founderDeps()).then(() =>
       this.profileScreen?.refresh(),
     );
+    void loadStamps((path) => this.fetchCopy(path)).then((stamps) => {
+      if (this.account?.id !== accountId) return;
+      this.profileData = { ...this.profileData, stamps };
+      if (stamps.length) this.profileScreen?.refresh();
+    });
     await this.loadProfile(accountId);
   }
   /** The raw answers the card was last drawn from (the same: no redraw). */
@@ -2744,6 +2750,7 @@ export class AccountUI {
           return Promise.reject(new Error(t("welcome.session.friendCard")));
         return this.matchHistory(q);
       },
+      stamps: () => loadStamps((path) => this.fetchCopy(path), person.id),
       back: fromFriends ? () => void this.showFriends() : undefined,
       isFriend: (other) => this.isFriend(other),
       open: (other) => void this.showFriendCard(other, fromFriends),

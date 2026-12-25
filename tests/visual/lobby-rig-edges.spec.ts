@@ -82,8 +82,9 @@ for (let g = 0; g < ENTRANCES.length; g += 3) {
             // The scene's own canvas while one plays: what leaves the
             // fighter's there goes on on it (scene-canvas.spec.ts).
             const c =
-              art.querySelector<HTMLCanvasElement>(".stage-scene") ??
-              art.querySelector("canvas");
+              art.parentElement!.querySelector<HTMLCanvasElement>(
+                ".stage-scene",
+              ) ?? art.querySelector("canvas");
             if (!c?.width || !art.classList.contains("is-ready")) continue;
             const { width: cw, height: ch } = c;
             const d = c.getContext("2d")!.getImageData(0, 0, cw, ch).data;
