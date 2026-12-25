@@ -734,7 +734,8 @@
 :root[data-ui="poster"] .rx-sheet-body {
   flex: 1;
   min-height: 0;
-  overflow-y: auto;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
   /* The panel's own cue says there is more (sheet-scroll.ts). */
   scrollbar-width: none;
   display: flex;
