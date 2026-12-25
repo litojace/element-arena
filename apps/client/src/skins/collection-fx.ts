@@ -149,8 +149,10 @@ function drawRainbowArch(g: G, x: number, y0: number, sc: number, t: number) {
     if (t > ARCH.grow)
       for (let i = 0; i < 5; i++) {
         const a = Math.PI * (1.14 + i * 0.18);
-        const blink = Math.max(0, Math.sin(t * 7 + i * 2.1)) ** 3;
-        if (a > a0 && blink > 0.05) {
+        // It goes out as the loose end comes to it, before the band is a point.
+        const lit = tail > 0 ? smoothstep(0.15, 0.5, a - a0) : 1;
+        const blink = lit * Math.max(0, Math.sin(t * 7 + i * 2.1)) ** 3;
+        if (blink > 0.05) {
           const p = at(a, rOut - bw * (1 + (i % 3) * 2));
           sparkle(g, p.x, p.y, 4.5 * sc, 0xffffff, 0.95 * blink);
         }

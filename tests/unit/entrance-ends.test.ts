@@ -41,6 +41,28 @@ function marksOf(id: string, t: number): Mark[] {
 const across = (pts: Pt[]) =>
   Math.max(...pts.map((p) => p.x)) - Math.min(...pts.map((p) => p.x));
 
+/** Where Rainbow's twinkles still shine at `t`, and its loose end. */
+function twinklesOf(t: number): { tips: Pt[]; band: Pt } {
+  const tips: Pt[] = [];
+  let shown = 0,
+    band: Pt = { x: 0, y: 0 };
+  const g: G = new Proxy({} as never, {
+    get:
+      (_t, name: string) =>
+      (...a: number[]) => {
+        if (name === "fillStyle") shown = a[1];
+        // A twinkle is four triangles; the first two stand on its middle.
+        if (name === "fillTriangle" && shown > 0.1 && a[1] === a[3])
+          tips.push({ x: (a[0] + a[2]) / 2, y: a[1] });
+        const pts = a[0] as unknown as Pt[];
+        if (name === "fillPoints" && pts.length === 82) band = pts[0];
+        return g;
+      },
+  });
+  DRAWN_ENTRANCES["rainbow-entrance"].draw(g, 0, 0, 1, t);
+  return { tips, band };
+}
+
 describe("an entrance's ends, seen large", () => {
   it("Rainbow's loose end narrows to a point as it rolls up", () => {
     const bands = marksOf("rainbow-entrance", 1.7).filter(
@@ -52,6 +74,18 @@ describe("an entrance's ends, seen large", () => {
       expect(pts[0].x).toBeCloseTo(bands[0].pts[0].x, 5);
       expect(pts[0].y).toBeCloseTo(pts[81].y, 5);
     }
+  });
+  it("Rainbow's twinkles go out before its loose end passes them", () => {
+    const steps = Array.from({ length: 41 }, (_, i) => 1.46 + i / 100),
+      seen = steps.flatMap((t) => {
+        const { tips, band } = twinklesOf(t);
+        return tips.map((p) => ({
+          t: t.toFixed(2),
+          away: Math.hypot(p.x - band.x, p.y - band.y),
+        }));
+      });
+    expect(seen.length).toBeGreaterThan(10);
+    expect(seen.filter(({ away }) => away < 14)).toEqual([]);
   });
   it("the paper boat's waves run out to points, with no square ends", () => {
     const open = marksOf("season-tide-entrance", 1.2).filter(
