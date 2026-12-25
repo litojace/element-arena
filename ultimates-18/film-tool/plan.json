@@ -3,236 +3,314 @@
   "id": "thunderstorm",
   "court": "neon-rooftop",
   "at": [
-   680,
-   620
+   1280,
+   480
   ],
-  "gap": 230,
-  "x": 115,
-  "y": -107,
-  "w": 640,
+  "gap": 190,
   "peaks": [
    0.4,
    1.0,
    2.2
   ],
-  "end": 5.0
+  "named": 0.7,
+  "path": [
+   [
+    0,
+    105,
+    -120,
+    456
+   ]
+  ]
  },
  "cindrake": {
   "id": "sunfire-pillar",
-  "court": "sandstorm-canyon",
+  "court": "neon-rooftop",
   "at": [
-   690,
-   450
+   1285,
+   480
   ],
-  "gap": 220,
-  "x": 130,
-  "y": -105,
-  "w": 660,
+  "gap": 170,
   "peaks": [
    0.3,
    0.8,
    1.6
   ],
-  "end": 5.0
+  "named": 0.7,
+  "path": [
+   [
+    0,
+    102,
+    -105,
+    450
+   ]
+  ]
  },
  "tidefin": {
   "id": "riptide-wave",
-  "court": "tide-pools",
+  "court": "classic",
   "at": [
-   560,
-   460
+   175,
+   520
   ],
-  "gap": 240,
-  "x": 170,
-  "y": -10,
-  "w": 760,
+  "gap": 190,
   "peaks": [
-   0.3,
    0.75,
-   1.1
+   1.3,
+   2.0
   ],
-  "end": 3.9
+  "named": 0.7,
+  "path": [
+   [
+    0,
+    137,
+    -25,
+    520
+   ]
+  ],
+  "end": 4.0,
+  "left": 0
  },
  "auralynx": {
   "id": "crystal-cage",
-  "court": "frostbite-lake",
+  "court": "crystal-hollow",
   "at": [
-   800,
-   450
+   1385,
+   350
   ],
   "gap": 110,
-  "x": 0,
-  "y": -40,
-  "w": 560,
   "peaks": [
    0.4,
    1.2,
    2.2
   ],
-  "end": 5.0
+  "named": 0.7,
+  "path": [
+   [
+    0,
+    0,
+    -35,
+    440
+   ]
+  ],
+  "end": 4.9
  },
  "lumoth": {
   "id": "radiant-flare",
-  "court": "tide-pools",
+  "court": "crystal-hollow",
   "at": [
-   570,
-   440
+   140,
+   460
   ],
-  "gap": 230,
-  "x": 185,
-  "y": -50,
-  "w": 600,
+  "gap": 200,
   "peaks": [
    0.5,
    1.5,
    2.6
   ],
-  "end": 4.1,
-  "left": 0
+  "named": 0.7,
+  "path": [
+   [
+    0,
+    148,
+    -30,
+    546
+   ]
+  ],
+  "left": 8,
+  "end": 3.9
  },
  "mystowl": {
   "id": "mind-maze",
-  "court": "crystal-hollow",
+  "court": "tide-pools",
   "at": [
-   650,
-   310
+   130,
+   330
   ],
-  "gap": 220,
-  "x": 165,
-  "y": -50,
-  "w": 540,
+  "gap": 190,
   "peaks": [
    0.4,
-   1.2,
-   2.4
+   0.7,
+   1.2
   ],
-  "end": 2.6
+  "named": 0.7,
+  "path": [
+   [
+    0,
+    115,
+    -55,
+    465
+   ]
+  ],
+  "end": 2.4
  },
  "terradon": {
   "id": "mountain-wake",
-  "court": "sandstorm-canyon",
+  "court": "tide-pools",
   "at": [
-   660,
-   450
+   1285,
+   690
   ],
   "gap": 70,
-  "x": 165,
-  "y": -45,
-  "w": 570,
   "peaks": [
    0.4,
    1.3,
    2.4
   ],
-  "end": 5.6,
-  "left": 0
+  "named": 0.4,
+  "path": [
+   [
+    0,
+    103,
+    -45,
+    462
+   ]
+  ],
+  "stride": 225,
+  "end": 5.7
  },
  "duskveil": {
   "id": "wraith-hunt",
-  "court": "crystal-hollow",
+  "court": "frostbite-lake",
   "at": [
-   640,
-   300
+   140,
+   430
   ],
-  "gap": 200,
-  "x": 105,
-  "y": -45,
-  "w": 430,
+  "gap": 190,
   "peaks": [
    0.4,
    0.8,
    1.8
   ],
+  "named": 0.7,
+  "path": [
+   [
+    0,
+    80,
+    -75,
+    400
+   ]
+  ],
   "end": 4.7
  },
  "coilemur": {
   "id": "electromagnet",
-  "court": "sandstorm-canyon",
+  "court": "frostbite-lake",
   "at": [
-   800,
+   290,
    450
   ],
   "gap": 100,
-  "x": 0,
-  "y": -40,
-  "w": 600,
   "peaks": [
    0.1,
    0.5,
    1.0
   ],
-  "end": 3.4
+  "named": 0.7,
+  "path": [
+   [
+    0,
+    0,
+    -30,
+    535
+   ]
+  ],
+  "end": 3.5
  },
  "pyranda": {
   "id": "chestnut-storm",
-  "court": "sandstorm-canyon",
+  "court": "crystal-hollow",
   "at": [
-   330,
-   290
+   125,
+   165
   ],
   "gap": 300,
-  "x": 420,
-  "y": -10,
-  "w": 1040,
   "peaks": [
    0.4,
    1.2,
    2.2
   ],
-  "end": 3.7,
+  "named": 0.7,
+  "path": [
+   [
+    0,
+    276,
+    227,
+    824
+   ]
+  ],
+  "aim": 45,
   "left": 0
  },
  "glacelle": {
   "id": "whiteout",
-  "court": "frostbite-lake",
+  "court": "crystal-hollow",
   "at": [
-   690,
+   130,
    450
   ],
-  "gap": 230,
-  "x": 185,
-  "y": -30,
-  "w": 640,
+  "gap": 200,
   "peaks": [
    0.4,
    1.2,
    2.4
   ],
-  "end": 4.7
+  "named": 1.0,
+  "path": [
+   [
+    0,
+    145,
+    -25,
+    530
+   ]
+  ],
+  "end": 4.5
  },
  "halcyra": {
   "id": "skyline-lance",
-  "court": "neon-rooftop",
+  "court": "sandstorm-canyon",
   "at": [
-   660,
-   620
+   1225,
+   550
   ],
-  "gap": 260,
-  "x": 180,
-  "y": -6,
-  "w": 640,
+  "gap": 180,
   "peaks": [
    0.5,
    0.75,
    1.0
   ],
-  "end": 2.8
+  "named": 1.0,
+  "path": [
+   [
+    0,
+    132,
+    -45,
+    520
+   ]
+  ],
+  "after": 3.6,
+  "end": 4.4
  },
  "sunbara": {
   "id": "sunlink",
   "court": "tide-pools",
   "at": [
-   660,
-   450
+   135,
+   330
   ],
-  "gap": 260,
-  "x": 130,
-  "y": -45,
-  "w": 460,
+  "gap": 200,
   "peaks": [
    0.1,
    0.6,
    1.4
+  ],
+  "named": 0.3,
+  "path": [
+   [
+    0,
+    80,
+    -45,
+    390
+   ]
   ],
   "end": 5.3
  },
@@ -240,92 +318,124 @@
   "id": "full-moon",
   "court": "crystal-hollow",
   "at": [
-   640,
-   300
+   130,
+   450
   ],
-  "gap": 230,
-  "x": 200,
-  "y": -20,
-  "w": 600,
+  "gap": 200,
   "peaks": [
    0.35,
    0.5,
    1.0
   ],
-  "short": 62,
-  "end": 2.4,
-  "left": 0
+  "named": 0.7,
+  "path": [
+   [
+    0,
+    145,
+    -40,
+    532
+   ]
+  ],
+  "short": 62
  },
  "wombolder": {
   "id": "landslide",
-  "court": "sandstorm-canyon",
+  "court": "frostbite-lake",
   "at": [
-   620,
-   560
+   1190,
+   480
   ],
-  "gap": 260,
-  "x": 175,
-  "y": -20,
-  "w": 700,
+  "gap": 180,
   "peaks": [
    0.25,
    0.6,
    0.9
   ],
-  "end": 3.2
+  "named": 0.7,
+  "path": [
+   [
+    0,
+    150,
+    -40,
+    540
+   ]
+  ],
+  "after": 4.6,
+  "end": 5.0
  },
  "shadopus": {
   "id": "kraken-grasp",
   "court": "frostbite-lake",
   "at": [
-   720,
-   440
+   235,
+   615
   ],
   "gap": 100,
-  "x": 165,
-  "y": -50,
-  "w": 790,
   "peaks": [
-   0.3,
    0.55,
-   0.85
+   0.85,
+   1.1
   ],
-  "end": 2.6
+  "named": 0.7,
+  "path": [
+   [
+    0,
+    145,
+    -50,
+    540
+   ]
+  ]
  },
  "pangrove": {
   "id": "leaf-storm",
-  "court": "tide-pools",
+  "court": "frostbite-lake",
   "at": [
-   800,
-   450
+   335,
+   470
   ],
   "gap": 110,
-  "x": 0,
-  "y": -20,
-  "w": 640,
   "peaks": [
-   0.3,
+   0.4,
    1.2,
-   2.6
+   2.75
   ],
-  "end": 4.7
+  "named": 0.4,
+  "path": [
+   [
+    1.9,
+    15,
+    -30,
+    450
+   ],
+   [
+    2.6,
+    28,
+    -10,
+    715
+   ]
+  ]
  },
  "mossloth": {
   "id": "overgrowth",
-  "court": "tide-pools",
+  "court": "frostbite-lake",
   "at": [
-   540,
+   130,
    450
   ],
-  "gap": 250,
-  "x": 200,
-  "y": -30,
-  "w": 680,
+  "gap": 255,
   "peaks": [
    0.5,
    1.4,
    2.6
   ],
-  "end": 4.6
+  "named": 0.7,
+  "path": [
+   [
+    0,
+    185,
+    -20,
+    622
+   ]
+  ]
  }
 }

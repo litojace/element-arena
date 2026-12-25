@@ -46,8 +46,14 @@ const COURT = process.env.COURT ?? "classic";
 const [hereX, hereY] = (process.env.HERE ?? "370,350").split(",").map(Number);
 const HERE = { x: hereX, y: hereY },
   THERE = { x: hereX + 300, y: hereY };
-/** The part of the court each move is filmed in, by its id: centre from HERE, and width (court px). */
-const FRAMES: Record<string, { x: number; y: number; w: number; at?: [number, number]; gap?: number; short?: number }> = JSON.parse(process.env.FRAMES ?? "{}");
+/**
+ * How each move is filmed, by its id: `at` where the caster stands, the rival
+ * `gap` away at `aim` degrees (0 right, 90 down), and the frame's centre from
+ * the caster and width (court px), or a `path` of them, each with its second
+ * after the press. `short`: aims this much short of the rival. `stride`: how
+ * far the giant walks.
+ */
+const FRAMES: Record<string, { x?: number; y?: number; w?: number; path?: number[][]; at?: [number, number]; gap?: number; aim?: number; short?: number; stride?: number }> = JSON.parse(process.env.FRAMES ?? "{}");
 
 export interface FilmedSkill {
   id: string;
@@ -65,6 +71,11 @@ interface RivalMove {
 }
 /** Seconds between a chain's strikes (Mochi Pound), as a player presses. */
 const CHAIN = 0.5;
+/** The point `far` px from the caster, the way this move is filmed. */
+const toward = (id: string, far: number) => {
+  const turn = ((FRAMES[id]?.aim ?? 0) * Math.PI) / 180;
+  return { x: HERE.x + Math.cos(turn) * far, y: HERE.y + Math.sin(turn) * far };
+};
 /** What the two do during a skill, by the skill's own data. */
 function movesFor(a: Ability): {
   stands?: { x: number; y: number };
@@ -88,7 +99,7 @@ function movesFor(a: Ability): {
       casterFrom: { x: HERE.x + 110, y: HERE.y - 150, for: a.rewind.seconds + 0.1 },
     };
   // In reach, and in time out of it: the wire snaps back.
-  const stands = { x: HERE.x + Math.min(300, FRAMES[a.id]?.gap ?? gapFor(a)), y: HERE.y };
+  const stands = toward(a.id, Math.min(300, FRAMES[a.id]?.gap ?? gapFor(a)));
   if (a.tether?.yank)
     return { stands, moves: [{ at: 1.6, walkTo: { x: HERE.x + 390, y: HERE.y } }] };
   // Off its own double, so both are seen.
@@ -186,10 +197,9 @@ for (const slot of [ULT_SLOT] as (number | "basic")[]) {
   // A move that needs a longer lane has a place of its own.
   const [atX, atY] = FRAMES[ability.id]?.at ?? [hereX, hereY];
   Object.assign(HERE, { x: atX, y: atY });
-  Object.assign(THERE, { x: atX + (FRAMES[ability.id]?.gap ?? 300), y: atY });
+  // Aimed `short` of the rival: a leap lands beside them, both seen.
+  Object.assign(THERE, toward(ability.id, (FRAMES[ability.id]?.gap ?? 300) - (FRAMES[ability.id]?.short ?? 0)));
   const { stands = { ...THERE }, moves, casterTo, casterFrom } = movesFor(ability);
-  // Aimed this much short of the rival: a leap lands beside them, both seen.
-  THERE.x -= FRAMES[ability.id]?.short ?? 0;
   put(me, casterFrom ?? HERE);
   put(rival, stands);
   me.statuses = [];
@@ -216,7 +226,7 @@ for (const slot of [ULT_SLOT] as (number | "basic")[]) {
     linkedTo ||= me.tether?.target ?? "";
     // The mountain strides into the rival, back, and into them again.
     const back = ability.giant && seconds() - pressed > 1.7 && seconds() - pressed < 2.6;
-    if (casterTo) stepTo(me, ability.giant ? { x: HERE.x + (back ? 40 : 240), y: HERE.y } : casterTo);
+    if (casterTo) stepTo(me, ability.giant ? { x: HERE.x + (back ? 40 : (FRAMES[ability.id]?.stride ?? 240)), y: HERE.y } : casterTo);
     const again =
       strikes > 0 &&
       seconds() - pressed >= CHAIN * (ability.strikes!.length - strikes);
@@ -232,7 +242,7 @@ for (const slot of [ULT_SLOT] as (number | "basic")[]) {
     from,
     pressed,
     to: seconds(),
-    ...(() => { const f = FRAMES[ability.id] ?? { x: 130, y: -25, w: 660 }; return { frame: { x: HERE.x + f.x, y: HERE.y + f.y, w: f.w } }; })(),
+    ...(() => { const f = FRAMES[ability.id] ?? {}, path = f.path ?? [[0, f.x ?? 130, f.y ?? -25, f.w ?? 660]]; return { frame: { path: path.map(([t, x, y, w]) => [t, HERE.x + x, HERE.y + y, w]) } }; })(),
   } as FilmedSkill);
 }
 writeFileSync(

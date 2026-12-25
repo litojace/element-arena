@@ -22,7 +22,8 @@
  * INTRO, BEAT and HOLD (seconds: timeline.ts), PROMO_LANG, SEAT, OVERLAY, FULLPAGE,
  * VIEWPORT and SHOTS (below).
  */
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+import { assertNoFontFallback } from "../../tests/visual/font-fallback";
 import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -49,6 +50,16 @@ const VIEW = process.env.VIEW ?? "wide";
 const FPS = Number(process.env.FPS) || 60;
 const SCALE = Number(process.env.SCALE) || 2;
 const WARM = Number(process.env.WARM) || 0;
+/** The second at which the move's name is up: its fonts are checked there. */
+const NAMED = Number(process.env.NAMED) || 0;
+/** The move's name and the plates are drawn in the game's own fonts, or this throws. */
+async function fontsAreOurs(page: Page) {
+  const words = await page.evaluate(() =>
+    [...document.querySelectorAll(".ult-callout")].map((e) => e.textContent).join(" | "),
+  );
+  await assertNoFontFallback(page, "film");
+  console.log(`fonts ours: ${words || "NO NAME ON SCREEN"}`);
+}
 const phone = VIEW === "phone";
 /**
  * The names over the fighters, by seat: a set from names.json picked by the
@@ -104,7 +115,7 @@ const WIDE = `${
 const FILM = `
   #mobile-controls, #abilities, #battle-menu, .ping-badge, #toast,
   #spectate, .rv-foot, .result-actions, .result-coach, .result-chat,
-  .mobile-howto, .brief-keys, #chat-button, #battle-chat,
+  .mobile-howto, .brief-keys, #chat-button, #battle-chat, .enemy-bearing,
   #arena-overlay .sheet-note, #hud { display: none !important; }
 `;
 /** An iPhone Pro Max held sideways (points) and its safe areas. */
@@ -420,7 +431,23 @@ test("pvp round", async ({ browser }) => {
     (window as any).__promo = [];
     (window as any).__watch = plan;
   }, watchIds);
-  await page.evaluate((f) => ((window as any).__frames = f), dump.skills.map((k: any) => ({ to: k.to, ...k.frame })));
+  // Each move's camera: points [seconds after the press, x, y, width] (court
+  // px), eased from one to the next, so a move that grows is met by the frame.
+  await page.evaluate((moves) => {
+    const w = window as any;
+    w.__aimCamera = (t: number) => {
+      const move = moves.find((m: any) => t < m.to) ?? moves.at(-1),
+        path = move.frame.path as number[][],
+        at = t - move.pressed,
+        next = path.findIndex((p) => p[0] > at),
+        b = next < 0 ? path.at(-1)! : path[next],
+        a = next < 1 ? b : path[next - 1],
+        k = a === b ? 0 : (at - a[0]) / (b[0] - a[0]),
+        e = k * k * (3 - 2 * k),
+        mix = (i: number) => a[i] + (b[i] - a[i]) * e;
+      w.__frame = { x: mix(1), y: mix(2), w: mix(3) };
+    };
+  }, dump.skills);
   for (let i = 0; i < snaps.length; i += 500)
     await page.evaluate(
       (part) => {
@@ -431,7 +458,7 @@ test("pvp round", async ({ browser }) => {
   const push = (i: number) =>
     page.evaluate((i) => {
       const w = window as any;
-      w.__frame = w.__frames.find((f: any) => i / 30 < f.to) ?? w.__frames.at(-1);
+      w.__aimCamera(i / 30);
       w.__snap = w.__promo[Math.min(i, w.__promo.length - 1)];
       if (w.__watch)
         w.__promoWatch = w.__watch[Math.min(i, w.__watch.length - 1)];
@@ -532,6 +559,7 @@ test("pvp round", async ({ browser }) => {
         );
       }
       await page.screenshot({ path: join(OUT, `shot-${at}.png`) });
+      if (process.env.FONTS) await fontsAreOurs(page);
       if (process.env.TREE)
         writeFileSync(
           join(OUT, `shot-${at}.txt`),
@@ -635,6 +663,7 @@ test("pvp round", async ({ browser }) => {
       await push(i);
       pushed = i;
     }
+    await page.evaluate((t) => (window as any).__aimCamera(t), from + f / FPS);
     await page.clock.runFor(1000 / FPS);
     views.push(
       await page.evaluate((ms) => {
@@ -652,6 +681,7 @@ test("pvp round", async ({ browser }) => {
     // WARM: seconds played first, unfilmed: the client's clock needs them to
     // catch up with the match after the wait for the court's art.
     if (cameraOnly || f < Math.round(WARM * FPS)) continue;
+    if (f === Math.round(NAMED * FPS)) await fontsAreOurs(page);
     const png = await page.screenshot({ animations: "allow", clip });
     if (!ffmpeg.stdin.write(png))
       await new Promise((r) => ffmpeg.stdin.once("drain", r));
