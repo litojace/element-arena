@@ -21,6 +21,10 @@ import {
   stageRef,
 } from "../../packages/shared/src/story/rewards";
 import { storyStage } from "../../packages/shared/src/story/catalog";
+import {
+  PARTY_WIN,
+  type PartyWinOutcome,
+} from "../../packages/shared/src/party-wins";
 
 const AT = "2026-12-25T20:00:00Z";
 const REF = "results-2-0";
@@ -88,6 +92,10 @@ const ffa = (scores: number[]) =>
 const raidPlay = `s.raid.contributions = { me: { ...(s.raid.contributions?.me ?? {}), damage: 4210, revives: 1, pillars: 2 }, p2: { ...(s.raid.contributions?.p2 ?? {}), damage: 3805, revives: 0, pillars: 1 } };`;
 const raid = (won: boolean) =>
   `${raidPlay} s.phase = "finished"; s.raid.result = "${won ? "victory" : "defeat"}"; s.raid.resultId = "${REF}"; s.raid.rewardStatus = "saved"; s.raid.elapsed = 104; s.raid.revives = 1; s.raid.downs = 2;`;
+
+/** What the win paid with a friend, or why it paid nothing. */
+const withFriend = (outcome: PartyWinOutcome) =>
+  `s.raid.partyWin = { me: { outcome: "${outcome}", coins: ${outcome === "paid" ? PARTY_WIN.coins : 0}, titles: [], items: [] } };`;
 
 const win = (
   before: number,
@@ -236,15 +244,30 @@ export const ENDS: End[] = [
     name: "raid-clear",
     what: "Raid, hạ boss",
     room: { kind: "raid", boss: "grumblecrag" },
-    end: raid(true),
+    end: `${raid(true)} ${withFriend("paid")}`,
     pay: CLIMB,
+  },
+  {
+    name: "raid-guest-friend",
+    what: "Raid, hạ boss, bạn cùng đội là khách",
+    room: { kind: "raid", boss: "grumblecrag" },
+    end: `${raid(true)} ${withFriend("friend-guest")}`,
+    pay: CLIMB,
+  },
+  {
+    name: "raid-solo",
+    what: "Raid, một mình, không có XP: ít đồ nhất",
+    room: { kind: "raid", boss: "grumblecrag" },
+    end: `s.players = s.players.filter((p) => p.id === "me"); ${raid(true)} delete s.raid.contributions.p2; s.activityStatus = "saved"; s.activityEligible = [];`,
+    unsaved: true,
   },
   {
     name: "raid-four",
     what: "Raid, bốn người, hạ boss",
     room: { kind: "raid", boss: "grumblecrag" },
-    end: `const kai = s.players.find((p) => p.id === "p2"); s.players.push({ ...kai, id: "p3", name: "Rae", character: "tidefin" }, { ...kai, id: "p4", name: "Mina", character: "coilemur" }); ${raid(true)} Object.assign(s.raid.contributions, { p3: { damage: 2960, revives: 0, pillars: 1 }, p4: { damage: 2540, revives: 0, pillars: 0 } });`,
-    pay: CLIMB,
+    end: `const kai = s.players.find((p) => p.id === "p2"); s.players.push({ ...kai, id: "p3", name: "Rae", character: "tidefin" }, { ...kai, id: "p4", name: "Mina", character: "coilemur" }); ${raid(true)} Object.assign(s.raid.contributions, { p3: { damage: 2960, revives: 0, pillars: 1 }, p4: { damage: 2540, revives: 0, pillars: 0 } }); ${withFriend("paid")}`,
+    // …and a level: everything a raid can pay at once.
+    pay: { xpBefore: 4060, coins: 0 },
   },
   {
     name: "raid-wipe",
@@ -263,7 +286,7 @@ export const ENDS: End[] = [
     name: "spire-zone",
     what: "Spire, chiếm vùng 1 (tầng 10)",
     room: { kind: "spire", floor: 10 },
-    end: "",
+    end: withFriend("no-friend"),
   },
   {
     name: "story-win",
@@ -532,11 +555,15 @@ const answerReports = (page: Page, end: End) =>
 
 async function finish(page: Page, end: End) {
   if (end.room.kind === "spire") {
-    await page.evaluate((floor) => {
-      const w = window as any;
-      w.__room("spire", { floor, stage: "finished", ceiling: floor });
-      w.__push();
-    }, end.room.floor);
+    await page.evaluate(
+      ({ floor, change }) => {
+        const w = window as any;
+        w.__room("spire", { floor, stage: "finished", ceiling: floor });
+        new Function("s", change)(w.__snap);
+        w.__push();
+      },
+      { floor: end.room.floor, change: end.end },
+    );
     return;
   }
   await page.evaluate(

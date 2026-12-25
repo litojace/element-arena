@@ -18,6 +18,7 @@ import { spireFinishTip, spireZoneName } from "../../spire-words";
 import { raidCast } from "./cast";
 import { momentsOf } from "./moments";
 import { meIn, partyFoot } from "./party";
+import { partyWin } from "./party-win";
 import { coinsProgress, num } from "./progress";
 import type { EndView, Status } from "./view";
 import { clock } from "./words";
@@ -108,6 +109,7 @@ export function spireEnd({ state, myId }: SpireFacts): EndView {
     next = nextClimb(s),
     owed = spireCatchUpPicks(s.zone, next),
     fromFloor = t("results.end.fromFloor", { floor: next }),
+    friends = partyWin(raid, myId),
     { foot, setup, away, size } = partyFoot(state, me, {
       again: t("spire.end.climbAgain"),
       waitingLabel: t("spire.end.waitingLabel"),
@@ -115,6 +117,13 @@ export function spireEnd({ state, myId }: SpireFacts): EndView {
       setup: t("spire.end.setup"),
       setupLabel: t("spire.end.setupLabel"),
     });
+  // One line fits on the screen: the others are in Details.
+  const [note, ...later] = [
+    friends.note,
+    how.note,
+    // Over the button of a team stands who is ready: the floor is a note.
+    foot.ready ? { text: fromFloor } : undefined,
+  ].filter((n) => !!n);
   return {
     ...how,
     mood: won ? "win" : "loss",
@@ -134,6 +143,7 @@ export function spireEnd({ state, myId }: SpireFacts): EndView {
     }),
     rewards: [
       ...(coins ? [coinsProgress(coins, t("spire.end.firstClears"))] : []),
+      ...friends.rewards,
       {
         id: "best",
         label: t("spire.end.best"),
@@ -142,9 +152,8 @@ export function spireEnd({ state, myId }: SpireFacts): EndView {
     ],
     status: away ?? saveStatus(s),
     ...foot,
-    // Over the button of a team stands who is ready: the floor is the note.
     ready: foot.ready ?? fromFloor,
-    note: how.note ?? (foot.ready ? { text: fromFloor } : undefined),
+    note,
     details: {
       facts: [
         {
@@ -159,6 +168,7 @@ export function spireEnd({ state, myId }: SpireFacts): EndView {
       lines: [
         ...(beaten ? [t("spire.end.defeated", { boss: beaten })] : []),
         ...(goOn ? [goOn] : []),
+        ...later.map((n) => n.text),
         ...(size === 1
           ? [
               t("spire.end.again", {

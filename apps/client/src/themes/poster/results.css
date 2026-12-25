@@ -424,6 +424,16 @@
   gap: calc(5 * var(--u));
 }
 
+/* With nothing paid, the words stand together in the middle of their room. */
+:root[data-ui="poster"] .rx-head.is-alone {
+  margin-top: auto;
+}
+:root[data-ui="poster"] .rx-head.is-alone + .rx-paid {
+  flex: none;
+  gap: calc(10 * var(--u));
+  margin: calc(16 * var(--u)) 0 auto;
+}
+
 /* Too many for their room (results-screen.ts, drawWords). */
 :root[data-ui="poster"] .rx .rx-words.is-tight h2 {
   font-size: calc(46 * var(--u));

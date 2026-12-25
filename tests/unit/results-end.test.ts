@@ -16,6 +16,7 @@ import type { EndView } from "../../apps/client/src/results/end/view";
 import { setLocale } from "../../apps/client/src/i18n";
 import { LOCALES } from "../../apps/client/src/i18n/all";
 import type { Snapshot } from "../../packages/shared/src/index";
+import type { PartyWinAward } from "../../packages/shared/src/party-wins";
 import { payoutOf, stageRef } from "../../packages/shared/src/story/rewards";
 import { storyStage } from "../../packages/shared/src/story/catalog";
 import {
@@ -280,6 +281,46 @@ describe("the Spire", () => {
     expect(v.moments).toMatchObject([{ title: "Zone Breaker", note: "Title" }]);
     // "First clears" is said once, under the coins.
     expect(v.rewards[0].label).toBe("First clears");
+  });
+});
+
+describe("a win with friends (docs/party-wins.md)", () => {
+  const award = (outcome: PartyWinAward["outcome"], coins: number) =>
+    ({ outcome, coins, titles: [], items: [] }) satisfies PartyWinAward;
+  const paid = award("paid", 60),
+    told = award("no-friend", 0);
+  it("paid: its own coins, first in the row, and why", () => {
+    const v = raidEnd({
+      state: finishedRaid(true, [10, 10], { partyWin: { me: paid } }),
+      myId: "me",
+    });
+    expect(v.rewards[0]).toMatchObject({
+      id: "coins",
+      gain: "+60",
+      label: "With friends",
+    });
+    expect(v.note?.text).toBe("Your first win with a friend today!");
+  });
+  it("not paid: no coins, and the line says why", () => {
+    const v = raidEnd({
+      state: finishedRaid(true, [10, 10], {
+        partyWin: { me: told, p2: paid },
+      }),
+      myId: "me",
+    });
+    expect(v.rewards.filter((r) => r.id === "coins")).toEqual([]);
+    expect(v.note?.text).toBe(
+      "Add each other as friends to earn 60 coins next time.",
+    );
+  });
+  it("a climb says it too, and keeps its other lines in Details", () => {
+    const s = finishedClimb(true, 6, 6);
+    s.raid!.partyWin = { me: told };
+    const alone = spireEnd({ state: finishedClimb(true, 6, 6), myId: "me" }),
+      v = spireEnd({ state: s, myId: "me" });
+    expect(v.note?.text).toContain("Add each other");
+    expect(alone.note?.text.length).toBeGreaterThan(5);
+    expect(v.details.lines).toContain(alone.note!.text);
   });
 });
 

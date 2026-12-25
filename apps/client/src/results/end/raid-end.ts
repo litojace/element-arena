@@ -7,6 +7,7 @@ import { raidBossTitle } from "../../raid-words";
 import { raidCast } from "./cast";
 import { earned } from "./earned";
 import { meIn, partyFoot } from "./party";
+import { partyWin } from "./party-win";
 import { num } from "./progress";
 import { raidTable, teamDamage } from "./raid-table";
 import { foremost } from "./status";
@@ -43,6 +44,7 @@ export function raidEnd({ state: s, myId, journey }: RaidFacts): EndView {
       saving: s.activityStatus,
       eligible: s.activityEligible?.includes(myId) ?? true,
     }),
+    friends = partyWin(raid, myId),
     { foot, setup, away, size } = partyFoot(s, me, {
       again: t("raid.result.again"),
       waitingLabel: t("raid.result.waitingLabel"),
@@ -69,9 +71,9 @@ export function raidEnd({ state: s, myId, journey }: RaidFacts): EndView {
     ),
     cast: raidCast(s, myId),
     moments: got.moments,
-    rewards: got.rewards,
+    rewards: [...friends.rewards, ...got.rewards],
     status: away ?? foremost(got.status, rewardStatus(raid)),
-    note: won ? undefined : { text: defeatTip(s) },
+    note: won ? friends.note : { text: defeatTip(s) },
     ...foot,
     details: {
       table: raidTable(s, myId),

@@ -23,8 +23,11 @@ export interface Moved {
 }
 export const WHOLE: Moved = { note: false, goals: false };
 
-const head = ({ mode, title, line }: EndView) =>
-  `<header class="rx-head"><p class="rx-mode"><b style="color:var(--mode-${mode.token})">${esc(mode.word)}</b> ${esc(mode.place)}</p><h2 id="rx-title">${esc(title)}</h2>${line ? `<p class="rx-line">${esc(line)}</p>` : ""}</header>`;
+/** Nothing was paid (yet): the head and a line or two are all there is. */
+const paidNothing = (v: EndView) =>
+  !v.story && !v.moments.length && !v.rewards.length;
+const head = (v: EndView) =>
+  `<header class="rx-head${paidNothing(v) ? " is-alone" : ""}"><p class="rx-mode"><b style="color:var(--mode-${v.mode.token})">${esc(v.mode.word)}</b> ${esc(v.mode.place)}</p><h2 id="rx-title">${esc(v.title)}</h2>${v.line ? `<p class="rx-line">${esc(v.line)}</p>` : ""}</header>`;
 const moment = (m: Moment) =>
   `<li>${medal(m)}<b>${esc(m.title)}</b><small>${esc(m.note)}</small></li>`;
 const list = (name: string, items: string[]) =>
