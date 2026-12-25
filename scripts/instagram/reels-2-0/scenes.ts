@@ -49,8 +49,8 @@ const PARTY: Battle["fighters"] = [
 /** Where they stand round the boss as the fight opens (world units from it). */
 const ROUND_IT = [
   [10, 175],
-  [-122, 85],
-  [122, 85],
+  [-102, 85],
+  [102, 85],
   [-75, 195],
 ];
 /** Two beats of the raid song, then a bar: when a shot's blows land (s). */
@@ -64,60 +64,64 @@ type Raid = {
   boss: RaidBossId;
   attacks: BossAttack["kind"][];
   cue: Omit<BossCue, "attacks">;
+  /** World units the picture is high; 600 unless its boss needs more. */
+  high?: number;
 };
 /** The bosses by their players' names; ids are the old ones (raid-roster.ts). */
 const RAIDS: Raid[] = [
   {
     name: "cragmuff",
-    seed: 60,
+    seed: 78,
     boss: "grumblecrag",
     attacks: ["slam", "debris"],
     cue: { stands: [1230, 400], facesUs: true },
   },
   {
     name: "tidelotl",
-    seed: 14,
+    seed: 107,
     boss: "tidewyrm",
     attacks: ["dive"],
     cue: { stands: [800, 380], facesUs: true, travels: true },
   },
   {
     name: "inkpurr",
-    seed: 116,
+    seed: 88,
     boss: "gloomshade",
     attacks: ["pulse"],
     cue: { stands: [800, 400], facesUs: true },
   },
   {
     name: "snoozaku",
-    seed: 36,
+    seed: 16,
     boss: "somnara",
     attacks: ["falling-stars"],
     cue: { stands: [800, 400], facesUs: true },
   },
   {
     name: "prismell",
-    seed: 16,
+    seed: 150,
+
     boss: "prismatail",
     attacks: ["shield"],
-    cue: { stands: [960, 440] },
+    cue: { stands: [1085, 440] },
   },
   {
     name: "storm-twins",
-    seed: 104,
+    seed: 128,
+    high: 690,
     boss: "storm-twins",
     attacks: ["thunderclap"],
     cue: { stands: [800, 400] },
   },
   {
     name: "lumiwick",
-    seed: 15,
+    seed: 105,
     boss: "emberwing",
     attacks: ["ember-rain", "flame-ring"],
     cue: { stands: [1250, 400], facesUs: true },
   },
 ];
-function raidScene({ seed, boss, attacks, cue }: Raid): Scene {
+function raidScene({ seed, boss, attacks, cue, high = 600 }: Raid): Scene {
   const [x, y] = cue.stands;
   return {
     seed,
@@ -142,7 +146,7 @@ function raidScene({ seed, boss, attacks, cue }: Raid): Scene {
     },
     basicsOnly: true,
     leashed: true,
-    camera: { closest: 600, widest: 600, follow: "boss" },
+    camera: { closest: high, widest: high, follow: "boss" },
     ultNames: false,
   };
 }

@@ -160,7 +160,8 @@ export const REELS: Record<string, Reel> = {
           STAY.first + (i + 1) * STAY.each,
         ),
         cut: true,
-        sound: 0,
+        // The twins' warning calls louder than their cymbals.
+        sound: boss === "storm-twins" ? 4 : 0,
       })),
       {
         film: "raid-lumiwick",

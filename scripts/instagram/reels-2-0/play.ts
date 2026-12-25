@@ -3,9 +3,8 @@
  * keeps what it was like to look at. cast.ts picks among many plays.
  */
 import {
-  blankInput,
   packSnapshot,
-  type Input,
+  type WireSnapshot,
 } from "../../../packages/shared/src/index";
 import {
   SEATS,
@@ -65,22 +64,14 @@ export type Play = {
   lands: number | null;
   /** Share of the shot with two fighters lost to the eye. */
   lost: number;
+  /** When its hit, or each blow of its boss, lands (s). */
+  blows: number[];
   /** Every tick, warm-up first: what the client is sent, and who is where. */
-  snaps: unknown[];
+  snaps: WireSnapshot[];
   where: Spot[][];
 };
 
-/** Everybody moves as they would, but only the scene's own cues are cast. */
-function onlyCues(arena: any) {
-  const decide = arena.botInput.bind(arena);
-  arena.botInput = (bot: any, input: Input) => {
-    const { dx, dy, jump } = decide(bot, input);
-    return { ...blankInput(), dx, dy, jump };
-  };
-}
-
-/** `quiet`: for its sound, with nobody's basic attacks and small skills in it. */
-export function play(name: string, seed: number, quiet = false): Play {
+export function play(name: string, seed: number): Play {
   const scene = SCENES[name];
   const battle = () => {
     seedRolls(seed);
@@ -97,9 +88,8 @@ export function play(name: string, seed: number, quiet = false): Play {
       arena,
       new Map((scene.battle.starts ?? []).map((at, i) => [SEATS[i], at])),
     );
-  if (quiet) onlyCues(arena);
   const frames = Math.round(scene.seconds * FPS);
-  const snaps: unknown[] = [],
+  const snaps: WireSnapshot[] = [],
     where: Spot[][] = [],
     struck = new Map<string, number>();
   let damage = 0,
@@ -142,6 +132,9 @@ export function play(name: string, seed: number, quiet = false): Play {
     unseen: +(out / frames).toFixed(2),
     lands,
     lost: +(lost / frames).toFixed(2),
+    blows:
+      scene.boss?.attacks.map(({ lands }) => lands) ??
+      (lands === null ? [] : [lands]),
     snaps,
     where,
   };

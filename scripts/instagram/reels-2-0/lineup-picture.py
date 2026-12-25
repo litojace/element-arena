@@ -51,8 +51,8 @@ def stand(i, k):
     """Where champion `k` of band `i` stands: the middle of its half, or
     further in when its widest pose would come too near the side."""
     champion = PAIRS[i]["champions"][k]
-    # Its whole stop, and the snaps before and after.
-    frames = range(int((i - 0.5) * STOP), int((i + 1.5) * STOP))
+    # Its own stop, and its neighbours', where part of it already shows.
+    frames = range(int((i - 1) * STOP), int((i + 2) * STOP))
     reach = FILMS[champion["id"]].reach
     widest = max(reach[film_frame(champion, i, f)][k] for f in frames)
     return round(max(270, ROOM + widest) if k == 0 else min(810, W - ROOM - widest))

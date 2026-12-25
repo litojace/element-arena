@@ -9,7 +9,7 @@ import type { Input } from "../../../packages/shared/src/index";
 type Spot = [x: number, y: number];
 
 /** World units a fighter may roam from its place. */
-const ROOM = 45;
+const ROOM = 28;
 
 /** `input`, walking back to `place` once `at` is past the leash. */
 export function leashed(

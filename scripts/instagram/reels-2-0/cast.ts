@@ -2,13 +2,14 @@
  * Casts the 2.0 Reels' fights (README.md here): each scene of scenes.ts is
  * played (play.ts) with many bot seeds and scored on what an upright picture
  * shows. The best is dumped to <OUT>/dumps/: every tick's snapshot, which the
- * recorder replays, and the same without small attacks (-quiet), for its sound.
+ * recorder replays, and the same as the Reel hears it (quiet.ts).
  *
  *   npx tsx scripts/instagram/reels-2-0/cast.ts [seeds=60] [scene,scene]
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { play } from "./play";
 import { OUT } from "./plan";
+import { quiet } from "./quiet";
 import { SCENES } from "./scenes";
 
 /** What a point of damage a second adds: some fight, but not a pile-up. */
@@ -56,11 +57,11 @@ for (const name of only) {
     );
   const dump = (suffix: string, what: unknown) =>
     writeFileSync(`${OUT}/dumps/${name}${suffix}.json`, JSON.stringify(what));
-  const { snaps, where } = play(name, kept.seed);
+  const { snaps, where, blows } = play(name, kept.seed);
   dump("", snaps);
   dump("-spots", where);
-  dump("-pick", { battle: scene.battle, take: kept });
-  dump("-quiet", play(name, kept.seed, true).snaps);
+  dump("-pick", { battle: scene.battle, take: kept, blows });
+  dump("-quiet", quiet(snaps, scene));
   console.log(
     `${name}: kept ${JSON.stringify(kept)}, of ${JSON.stringify(takes.slice(1, 4))}`,
   );

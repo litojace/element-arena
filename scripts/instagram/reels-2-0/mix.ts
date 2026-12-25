@@ -4,6 +4,7 @@
  * hits (reels.ts), by ../hits-mix.ts. Writes OUT/sound/<reel>.wav, which
  * edit.ts levels, and lists what sounds when.
  */
+import { readFileSync } from "node:fs";
 import { mixHits, type TimedHit } from "../hits-mix";
 import {
   RATE,
@@ -44,7 +45,19 @@ export function mix(name: string, reel: Reel) {
       frames / FPS,
     );
     const at = start / FPS + loudest(sound, PEAK).at;
-    return [{ what: film, at, sounds: [{ sound, db }] }];
+    const { blows } = JSON.parse(
+      readFileSync(`${OUT}/dumps/${film}-pick.json`, "utf8"),
+    ) as { blows: number[] };
+    // The song steps back for each blow the shot shows.
+    const steps = blows
+      .map((blow) => blow - from / FPS)
+      .filter((blow) => blow >= 0 && blow < frames / FPS)
+      .map((blow) => ({
+        what: `${film}: a blow`,
+        at: start / FPS + blow,
+        sounds: [],
+      }));
+    return [{ what: film, at, soft: true, sounds: [{ sound, db }] }, ...steps];
   });
   const others = reel.hits.map(({ what, shot, at, sounds, soft }) => ({
     what,
