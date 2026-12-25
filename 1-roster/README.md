@@ -7,7 +7,7 @@
 - 10.2 to 12.6 s: a real free-for-all, four bots: Shadopus, Coilemur, Wombolder, Auralynx. "Bring friends. Fight them."
 - 12.6 to 14.8 s: "Play free", App Store or browser.
 
-Names, health bars, damage numbers and combo words are switched off in the fights, so only the art shows; the Full Moon name stays, clear of the fighters.
+Names, health bars, damage numbers and combo words are switched off in the fights, so only the art shows; the Full Moon name stays, clear of both faces (it crosses the tortoise's feet for about 0.1 s as it fades).
 
 `cover.jpg` is the approved set's still, unchanged. `cover-b.jpg` is a frame of this Reel, for people who never saw the old look.
 `strip-1.jpg` to `strip-3.jpg`: a frame every 0.1 s.
