@@ -1199,14 +1199,21 @@ export function openPlaza(options: PlazaScreenOptions) {
     const [a, b] = [...fingers.values()];
     return Math.hypot(a.x - b.x, a.y - b.y);
   };
-  cv.addEventListener("pointerdown", (e) => {
-    if (e.pointerType !== "touch" || !zoomable()) return;
-    fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (fingers.size === 2) {
-      pinchFrom = spread();
-      pinchF = zoomF;
-    }
-  });
+  // Counted on the way down (capture, on the layer): a first finger that
+  // lands on somebody opens their card, and the second one's press closes it
+  // and goes no further (the closer below), so the canvas never hears of it.
+  layer.addEventListener(
+    "pointerdown",
+    (e) => {
+      if (e.target !== cv || e.pointerType !== "touch" || !zoomable()) return;
+      fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (fingers.size === 2) {
+        pinchFrom = spread();
+        pinchF = zoomF;
+      }
+    },
+    true,
+  );
   const pinchMove = (e: PointerEvent) => {
     const f = fingers.get(e.pointerId);
     if (!f) return;
