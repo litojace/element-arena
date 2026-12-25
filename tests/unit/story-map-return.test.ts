@@ -7,7 +7,7 @@ import {
   noteStoryResult,
   SAVE_WAIT_MS,
   whenStorySaveEnds,
-} from "../../apps/client/src/story/story-results";
+} from "../../apps/client/src/story/story-result-store";
 import {
   clearMapOrigin,
   returnToStoryMap,

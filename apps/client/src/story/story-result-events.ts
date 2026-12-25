@@ -7,7 +7,7 @@
  */
 import type { Socket } from "socket.io-client";
 import { state } from "../app/app-state";
-import { noteStoryResult } from "./story-results";
+import { noteStoryResult } from "./story-result-store";
 
 export function listenStoryResults(socket: Socket, redraw: () => void) {
   socket.on("story-result", (data: unknown) => {

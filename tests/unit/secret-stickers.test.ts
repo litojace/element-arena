@@ -99,7 +99,7 @@ describe("what a player has finished", () => {
 
   it("hears a win the server saved, not one it didn't", async () => {
     const { noteStoryResult } =
-      await import("../../apps/client/src/story/story-results");
+      await import("../../apps/client/src/story/story-result-store");
     const won = {
       stageId: STORY_CHAPTERS[0]!.finale,
       encore: false,

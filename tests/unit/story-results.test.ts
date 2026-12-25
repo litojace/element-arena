@@ -29,10 +29,11 @@ vi.mock("../../apps/client/src/overlay", () => ({
 
 const words = () => import("../../apps/client/src/story/story-goal-words");
 const results = () => import("../../apps/client/src/story/story-results");
+const store = () => import("../../apps/client/src/story/story-result-store");
 
 beforeEach(async () => {
   await setLocale("en");
-  (await results()).forgetStoryResult();
+  (await store()).forgetStoryResult();
 });
 
 /** One of every goal kind, as a stage would set it. */
@@ -253,7 +254,7 @@ const SAVED = {
 
 describe("the server's result", () => {
   it("is kept for the room it came in, and only a well-formed one", async () => {
-    const { noteStoryResult, storyResultOf } = await results();
+    const { noteStoryResult, storyResultOf } = await store();
     const state = ROOM({ stageId: "c1-t2", encore: false });
     expect(noteStoryResult("ROOM1", { ...SAVED, stars: "three" })).toBe(false);
     expect(noteStoryResult(undefined, SAVED)).toBe(false);

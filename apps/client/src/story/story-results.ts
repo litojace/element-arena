@@ -16,14 +16,10 @@
 import type { Fighter, Snapshot } from "../../../../packages/shared/src/index";
 import { storyStage } from "../../../../packages/shared/src/story/catalog";
 import { storyLineKey } from "../../../../packages/shared/src/story/lines";
-import {
-  storyResultMessageSchema,
-  type StoryResultMessage,
-} from "../../../../packages/shared/src/story/result";
+import type { StoryResultMessage } from "../../../../packages/shared/src/story/result";
 import type { StoryPayout } from "../../../../packages/shared/src/story/rewards";
 import {
   ALL_STARS,
-  CLEAR_STAR,
   starCount,
 } from "../../../../packages/shared/src/story/star-goals";
 import { cosmeticPicture } from "../cosmetic-picture";
@@ -31,18 +27,16 @@ import { chestArt } from "./chest-art";
 import { animateChestReveal, chestRevealStart } from "./chest-reveal";
 import { t } from "../i18n";
 import { iconLabel } from "../menu-icons";
-import { hasMapOrigin, returnToStoryMap } from "./world/map-return";
 import { setOverlayMarks, setOverlayMarkup } from "../overlay";
 import { reducedMotion } from "../reduced-motion";
 import { confettiMarkup, syncRewardMotion } from "../result-rewards";
-import { seatTeam } from "../room/pick-room-data";
 import { titleColorOf } from "../title-colors";
 import { titleTag } from "../title-tag";
 import { esc, price, shardPrice, tag } from "../ui/components";
 import { lowGraphics } from "../graphics-quality";
-import { noteStageWon } from "./finished-chapters";
 import { keeperHolding } from "./keeper-phase";
-import type { CueId } from "../sfx-recipes";
+import { chime, leaveStage, playAgain } from "./story-result-actions";
+import { heldStars, storyResultOf, storyWon } from "./story-result-store";
 import { goalText } from "./story-goal-words";
 import {
   animateStarReveal,
@@ -52,72 +46,6 @@ import {
 import { storyLine } from "./story-lines";
 import { stageKicker } from "./stage-label";
 
-/* ------------------------------------------------------------ the result */
-
-let latest: { code: string; result: StoryResultMessage } | undefined;
-
-/**
- * The server's `story-result`, checked at the edge and kept for the room
- * it came in (`code`); false when it isn't one.
- */
-export function noteStoryResult(code: string | undefined, data: unknown) {
-  const parsed = storyResultMessageSchema.safeParse(data);
-  if (!parsed.success || !code) {
-    console.warn("story-result: not a story result", {
-      room: code,
-      issues: parsed.error?.issues.map((i) => i.path.join(".")),
-    });
-    return false;
-  }
-  latest = { code, result: parsed.data };
-  if (parsed.data.recorded) noteStageWon(parsed.data.stageId);
-  for (const check of [...saveWaiters]) check();
-  return true;
-}
-
-/** How long Leave waits for a win's save before opening the map anyway. */
-export const SAVE_WAIT_MS = 6000;
-const saveWaiters = new Set<() => void>();
-const saveEnded = (code: string) =>
-  latest?.code === code && latest.result.status !== "saving";
-
-/**
- * Resolves once room `code`'s result is past "saving" (saved, unavailable
- * or lost): true, or false after `timeoutMs` without it. The map reads
- * the player's stars from the server, so it opens after the save.
- */
-export function whenStorySaveEnds(
-  code: string,
-  timeoutMs = SAVE_WAIT_MS,
-): Promise<boolean> {
-  if (saveEnded(code)) return Promise.resolve(true);
-  return new Promise((resolve) => {
-    const done = (ended: boolean) => {
-      clearTimeout(timer);
-      saveWaiters.delete(check);
-      resolve(ended);
-    };
-    const check = () => {
-      if (saveEnded(code)) done(true);
-    };
-    const timer = setTimeout(() => done(false), timeoutMs);
-    saveWaiters.add(check);
-  });
-}
-
-/** This room's saved result, once the server has sent it. */
-export function storyResultOf(state: Snapshot) {
-  return latest &&
-    latest.code === state.code &&
-    latest.result.stageId === state.story?.stageId &&
-    latest.result.encore === state.story.encore
-    ? latest.result
-    : undefined;
-}
-
-/** For tests: forget the kept result. */
-export const forgetStoryResult = () => (latest = undefined);
-
 /* ------------------------------------------------------------ the words */
 
 /** m:ss. */
@@ -125,25 +53,6 @@ const clock = (seconds: number) => {
   const s = Math.max(0, Math.round(seconds));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 };
-
-/**
- * The stars to show: what you hold now (the database's answer), else what
- * this fight earned; a win always earns the first star, even before the
- * server says.
- */
-export function heldStars(
-  won: boolean,
-  result: StoryResultMessage | undefined,
-) {
-  return result?.recorded?.stars ?? result?.stars ?? (won ? CLEAR_STAR : 0);
-}
-
-/** Whether you won: your side's, your own, or the raid's result. */
-export function storyWon(state: Snapshot, me: Fighter) {
-  if (state.raid) return state.raid.result === "victory";
-  if (state.mode === "teams") return state.winnerTeam === seatTeam(state, me);
-  return state.winner === me.id;
-}
 
 /* ------------------------------------------------------------ the sheet */
 
@@ -262,58 +171,6 @@ export function storyResultsMarkup(
   return `<div class="overlay-card action-overlay match-sheet story-sheet is-dark ${won ? "is-victory" : "is-defeat"}">${won && !still ? confettiMarkup() : ""}<span class="eyebrow">${esc(kicker)}</span><h2>${heading}</h2><div class="panel-scroll" tabindex="0" role="region" aria-label="${esc(t("story.result.stars", { n: starCount(held) }))}"><div class="story-body"><div class="story-cols"><div class="story-col">${stars}${goals}</div><div class="story-col">${time}${pay}${save}</div></div></div></div><div class="panel-actions">${actions}</div></div>`;
 }
 
-/** What the sheet's buttons do, handed over once by main.ts. */
-export interface StoryResultsDeps {
-  /**
-   * Out of the room (room/leave.ts; false: to the Lobby, not the Raids
-   * screen). True once out.
-   */
-  leave: (returnToHub?: boolean) => Promise<boolean>;
-  /** Ask for a stage again (story-start.ts). */
-  askStage: (stageId: string, encore: boolean) => Promise<unknown>;
-  /** Play a sound effect (audio.ts cue): a star's ting. */
-  chime: (id: CueId) => void;
-}
-let deps: StoryResultsDeps | undefined;
-export function bindStoryResults(given: StoryResultsDeps) {
-  deps = given;
-}
-
-let starting = false;
-/** Play again: out of this room, then the same stage (and Encore) again. */
-async function playAgain(stageId: string, encore: boolean) {
-  if (starting || !deps) return;
-  starting = true;
-  try {
-    await deps.leave(false);
-    await deps.askStage(stageId, encore);
-  } finally {
-    starting = false;
-  }
-}
-
-let leaving = false;
-/**
- * Leave: out of this room, then back on the map it was started from. A
- * win waits on its sheet ("Saving your stars…") for the save first, so
- * the map shows the stage's new stars and picks the next stop.
- */
-async function leaveStage(code: string, stageId: string, won: boolean) {
-  if (leaving || !deps) return;
-  leaving = true;
-  try {
-    if (won && hasMapOrigin() && !(await whenStorySaveEnds(code)))
-      console.warn("story: the save didn't end before the map opened", {
-        room: code,
-        stage: stageId,
-        waitedMs: SAVE_WAIT_MS,
-      });
-    if (await deps.leave(false)) returnToStoryMap(stageId);
-  } finally {
-    leaving = false;
-  }
-}
-
 /** Draw a finished story room's sheet on the battle overlay. */
 export function renderStoryResults(
   overlay: HTMLElement,
@@ -342,13 +199,12 @@ export function renderStoryResults(
     if (!still) animateChestReveal(overlay, chestRevealStart(plan));
     syncRewardMotion(overlay, key);
   }
-  if (deps)
-    playStarChimes(
-      key,
-      plan,
-      deps.chime,
-      () => !!overlay.querySelector(".story-sheet"),
-    );
+  playStarChimes(
+    key,
+    plan,
+    chime,
+    () => !!overlay.querySelector(".story-sheet"),
+  );
   const again = overlay.querySelector<HTMLButtonElement>("#story-again");
   if (again) again.onclick = () => void playAgain(story.stageId, story.encore);
   const out = overlay.querySelector<HTMLButtonElement>("#story-leave");

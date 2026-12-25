@@ -10,7 +10,7 @@ import { keeperHolding } from "../../story/keeper-phase";
 import { stageKicker } from "../../story/stage-label";
 import { goalText } from "../../story/story-goal-words";
 import { storyLine } from "../../story/story-lines";
-import { heldStars, storyWon } from "../../story/story-results";
+import { heldStars, storyWon } from "../../story/story-result-store";
 import { raidCast, sideCast } from "./cast";
 import { momentsOf } from "./moments";
 import { meIn } from "./party";
