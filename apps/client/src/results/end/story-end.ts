@@ -148,7 +148,6 @@ export function storyEnd({ state: s, myId, result }: StoryFacts): EndView {
     },
     leave: {
       id: "story-leave",
-      icon: "leave",
       label: t("story.result.leave"),
     },
     details: { facts: [], progress: [], lines: [], buttons: [] },

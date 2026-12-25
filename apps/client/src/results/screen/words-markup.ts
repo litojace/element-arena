@@ -48,4 +48,4 @@ export const footMarkup = (
   { leave, main, ready }: EndView,
   withDetails: boolean,
 ) =>
-  `${endButton(leave, "is-leave")}${withDetails ? endButton({ id: DETAILS_BUTTON, icon: "more", label: t("results.end.details") }, "rx-more") : ""}${main ? `<span class="rx-go">${ready ? `<small>${esc(ready)}</small>` : ""}${endButton(main, "is-primary")}</span>` : ""}`;
+  `${endButton(leave, "is-leave")}${withDetails ? endButton({ id: DETAILS_BUTTON, label: t("results.end.details") }, "rx-more") : ""}${main ? `<span class="rx-go">${ready ? `<small>${esc(ready)}</small>` : ""}${endButton(main, "is-primary")}</span>` : ""}`;

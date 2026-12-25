@@ -1,6 +1,6 @@
 /**
  * The words in the room a screen has: nothing is ever cut. Names shrink to
- * their line, the buttons drop their icons, and when a match brings more than
+ * their line, the buttons close up, and when a match brings more than
  * fits, what matters least goes to Details first.
  */
 import type { EndView } from "../end/view";
@@ -23,9 +23,9 @@ function fitNames(words: HTMLElement) {
 
 /** The gold button's slant may stand this far past its box. */
 const SLANT = 2;
-/** Long words need the room: first the small buttons drop their icons, then
- *  the gold one does, in a smaller size. */
-const TIGHTER = ["is-tight", "is-tightest"];
+/** Long words need the room: first the small buttons give up some of theirs,
+ *  then the gold one is smaller; its icon goes last. */
+const TIGHTER = ["is-tight", "is-tightest", "is-bare"];
 export function fitFoot(foot: HTMLElement) {
   foot.classList.remove(...TIGHTER);
   for (const step of TIGHTER) {

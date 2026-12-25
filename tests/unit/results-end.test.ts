@@ -273,12 +273,13 @@ describe("the Spire", () => {
       myId: "me",
     });
     expect(v.title).toBe("Zone 1 conquered!");
-    expect(v.line).toBe("Raid Coliseum is yours.");
-    expect(v.note?.text).toContain("floor 11");
+    expect(v.line).toBe("Raid Coliseum is yours. Zone 2 is open!");
+    expect(v.note).toBeUndefined();
     expect(v.details.lines[0]).toMatch(/^Ascendant .+ defeated\.$/);
-    expect(v.moments).toMatchObject([
-      { title: "Zone Breaker", note: "First clears" },
-    ]);
+    expect(v.details.lines[1]).toContain("floor 11");
+    expect(v.moments).toMatchObject([{ title: "Zone Breaker", note: "Title" }]);
+    // "First clears" is said once, under the coins.
+    expect(v.rewards[0].label).toBe("First clears");
   });
 });
 

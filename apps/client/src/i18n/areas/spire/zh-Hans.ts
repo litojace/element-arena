@@ -213,6 +213,7 @@ const lines: Lines<typeof spire> = {
   "spire.end.firstClears": "首次通关",
   "spire.end.defeated": "{boss} 已被击败。",
   "spire.end.zoneYours": "{zone}归你了。",
+  "spire.end.yoursNextOpen": "{zone}归你了。第 {next} 区已开启！",
   "spire.end.nextZone":
     "第 {zone} 区从第 {floor} 层开启：在尖塔里选它继续往上爬。",
   "spire.end.moreSoon": "更多楼层即将到来。",

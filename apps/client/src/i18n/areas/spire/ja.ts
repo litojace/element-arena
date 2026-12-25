@@ -216,6 +216,7 @@ const lines: Lines<typeof spire> = {
   "spire.end.firstClears": "初回クリア",
   "spire.end.defeated": "{boss}を撃破。",
   "spire.end.zoneYours": "{zone}はあなたのもの。",
+  "spire.end.yoursNextOpen": "{zone}はあなたのもの。ゾーン{next}解放！",
   "spire.end.nextZone":
     "ゾーン{zone}は{floor}階から：Spireで選んで登り続けよう。",
   "spire.end.moreSoon": "新しい階が近日登場。",

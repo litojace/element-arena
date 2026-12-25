@@ -220,6 +220,7 @@ const lines: Lines<typeof spire> = {
   "spire.end.firstClears": "Primera vez",
   "spire.end.defeated": "¡Venciste a {boss}!",
   "spire.end.zoneYours": "Ya dominas {zone}.",
+  "spire.end.yoursNextOpen": "Ya dominas {zone}. ¡Zona {next} abierta!",
   "spire.end.nextZone":
     "La zona {zone} abre en el piso {floor}: elígela en la Spire para seguir subiendo.",
   "spire.end.moreSoon": "Vienen más pisos.",

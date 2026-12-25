@@ -299,13 +299,11 @@ export function pvpEnd(f: PvpFacts): EndView {
     leave: s.vsBot
       ? {
           id: "return",
-          icon: "leave",
           label: t("results.end.menu"),
           aria: t("match.result.backMenu"),
         }
       : {
           id: "return",
-          icon: "leave",
           label: t("results.end.room"),
           aria: t("match.result.backLobby"),
         },

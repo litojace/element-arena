@@ -29,16 +29,19 @@ import {
 } from "../../spire-court-art";
 import { spireCourtView } from "../../spire-court-rig";
 import { WORLD, paintRaidWorld } from "../../world-art";
+import { farTowers } from "./towers/far-towers";
+import { TOWERS_BOX } from "./towers/plan";
 
 type Ctx = CanvasRenderingContext2D;
+type Paint = (c: Ctx) => void;
 /** One layer: its box in the world, and what paints it there. */
 interface Layer {
   x: number;
   y: number;
   width: number;
   height: number;
-  /** Paints in world coordinates. */
-  paint(c: Ctx): void;
+  /** Paints in world coordinates; a promise is of what paints, once loaded. */
+  paint: Paint | Promise<Paint>;
 }
 interface Ground {
   /** The world x under the middle of the picture. */
@@ -122,6 +125,16 @@ function spire(zone: number, floor: number): Ground {
           paintSpireSky(c, theme, floor);
         },
       },
+      {
+        x: MIDDLE + TOWERS_BOX.x,
+        y: TOWERS_BOX.y,
+        width: TOWERS_BOX.w,
+        height: TOWERS_BOX.h,
+        paint: farTowers(theme, floor).then((draw) => (c) => {
+          c.translate(MIDDLE, 0);
+          draw(c);
+        }),
+      },
       { ...FLOOR, paint: (c) => paintSpireFloor(c, theme) },
       {
         ...FLOOR,
@@ -162,7 +175,7 @@ const scaleFor = ({ width, height }: PictureSize) =>
  * The part of a layer the picture shows, on a canvas of its own (a painter
  * may clear, clip or shade over its whole layer), drawn where it belongs.
  */
-function drawLayer(c: Ctx, layer: Layer) {
+function drawLayer(c: Ctx, layer: Layer, paint: Paint) {
   const at = c.getTransform(),
     seen = (from: number, size: number, start: number, end: number) => {
       const a = Math.max(from, start),
@@ -188,13 +201,13 @@ function drawLayer(c: Ctx, layer: Layer) {
   const own = canvas.getContext("2d")!;
   own.scale(at.a, at.d);
   own.translate(-x, -y);
-  layer.paint(own);
+  paint(own);
   c.drawImage(canvas, x, y, canvas.width / at.a, canvas.height / at.d);
   // Its memory goes back now, not when it is collected.
   canvas.width = canvas.height = 0;
 }
 
-/** The ground as a picture; `steps` paints it, a part at a time. */
+/** The ground as a picture; `steps` paints it, a part at a time, in order. */
 export function groundPicture(s: Snapshot, size: PictureSize) {
   const ground = groundOf(s),
     canvas = document.createElement("canvas"),
@@ -210,6 +223,8 @@ export function groundPicture(s: Snapshot, size: PictureSize) {
   c.translate(-ground.x, 0);
   return {
     canvas,
-    steps: ground.layers.map((layer) => () => drawLayer(c, layer)),
+    steps: ground.layers.map(
+      (layer) => async () => drawLayer(c, layer, await layer.paint),
+    ),
   };
 }

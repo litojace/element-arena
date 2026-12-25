@@ -39,7 +39,7 @@ export class ResultsStage {
   private actors = new Map<string, StageActor>();
   private boss?: BossPictures;
   private groundKey = "";
-  private work: (() => void)[] = [];
+  private work: (() => void | Promise<void>)[] = [];
   private working = false;
   private disposed = false;
   private shown = false;
@@ -116,7 +116,9 @@ export class ResultsStage {
     this.working = true;
     this.element.classList.remove("is-asleep");
     while (!this.disposed && !this.ready()) {
-      this.work.shift()?.();
+      // It counts as waiting until it is done (`ready`).
+      await this.work[0]?.();
+      this.work.shift();
       await nextFrame();
     }
     this.working = false;

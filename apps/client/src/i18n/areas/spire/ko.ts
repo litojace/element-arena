@@ -216,6 +216,7 @@ const lines: Lines<typeof spire> = {
   "spire.end.firstClears": "첫 클리어",
   "spire.end.defeated": "{boss} 처치.",
   "spire.end.zoneYours": "{zone}, 이제 내 거예요.",
+  "spire.end.yoursNextOpen": "{zone}, 이제 내 거예요. {next}구역 열림!",
   "spire.end.nextZone":
     "{zone}구역은 {floor}층에서 열려요: Spire에서 골라 계속 올라가요.",
   "spire.end.moreSoon": "새 층이 곧 나와요.",

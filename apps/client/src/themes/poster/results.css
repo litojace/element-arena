@@ -566,7 +566,8 @@
   --own: var(--mode-spire);
 }
 
-/* ---- The way on: there at once, never moving. */
+/* ---- The way on: there at once, never moving. Only the gold button has an
+   icon, on every screen. */
 :root[data-ui="poster"] .rx-foot {
   flex: none;
   display: flex;
@@ -578,10 +579,7 @@
   height: calc(46 * var(--u));
   min-height: calc(46 * var(--u));
 }
-/* (results-screen.ts, fitFoot.) */
-:root[data-ui="poster"] .rx-foot.is-tight > .ui-btn svg {
-  display: none;
-}
+/* (fit-words.ts, fitFoot.) */
 :root[data-ui="poster"] .rx-foot.is-tight > .ui-btn {
   padding-inline: calc(11 * var(--u));
 }
@@ -598,10 +596,13 @@
   height: calc(54 * var(--u));
   font-size: calc(19 * var(--u));
 }
+:root[data-ui="poster"] .rx-foot.is-tightest {
+  gap: calc(7 * var(--u));
+}
 :root[data-ui="poster"] .rx-foot.is-tightest .rx-go .ui-btn {
   font-size: calc(17 * var(--u));
 }
-:root[data-ui="poster"] .rx-foot.is-tightest .rx-go svg {
+:root[data-ui="poster"] .rx-foot.is-bare .rx-go svg {
   display: none;
 }
 :root[data-ui="poster"] .rx-go small {

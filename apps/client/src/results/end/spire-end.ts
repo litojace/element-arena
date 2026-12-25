@@ -36,27 +36,31 @@ function outcome(
 ): Pick<EndView, "title" | "line" | "note"> & {
   /** The zone's boss, when it was beaten. */
   beaten?: string;
+  /** Where to climb from here, for Details. */
+  goOn?: string;
 } {
   const top = SPIRE_FLOORS[s.best],
     floor = SPIRE_FLOORS[s.floor],
     climbed = `${t("spire.end.time")} ${clock(s.climbSeconds)}`;
   // The zone's boss beaten: the zone is conquered (a climb ends there).
   if (won && top?.kind === "boss") {
-    const next = SPIRE_FLOORS[s.best + 1];
+    const next = SPIRE_FLOORS[s.best + 1],
+      open = next && next.floor <= SPIRE_BUILT_TOP ? next : undefined,
+      zone = spireZoneName(zoneOf(top));
     return {
       beaten: ascendantOf(top),
       // No next zone: the summit, and the whole Spire with it.
       title: t(next ? "spire.end.conquered" : "spire.end.summit", {
         zone: top.zone,
       }),
-      line: t("spire.end.zoneYours", { zone: spireZoneName(zoneOf(top)) }),
-      note: {
-        text: !next
-          ? t("spire.end.summitText", { n: zoneOf(top).id })
-          : next.floor <= SPIRE_BUILT_TOP
-            ? t("spire.end.nextZone", { zone: next.zone, floor: next.floor })
-            : t("spire.end.moreSoon"),
-      },
+      line: open
+        ? t("spire.end.yoursNextOpen", { zone, next: open.zone })
+        : t("spire.end.zoneYours", { zone }),
+      goOn: !next
+        ? t("spire.end.summitText", { n: zoneOf(top).id })
+        : open
+          ? t("spire.end.nextZone", { zone: open.zone, floor: open.floor })
+          : t("spire.end.moreSoon"),
     };
   }
   return {
@@ -94,7 +98,7 @@ export function spireEnd({ state, myId }: SpireFacts): EndView {
     throw new Error(`spireEnd: room ${state.code} is not a climb`);
   const me = meIn(state, myId, "spireEnd"),
     won = raid.result === "victory",
-    { beaten, ...how } = outcome(s, won, raid.message),
+    { beaten, goOn, ...how } = outcome(s, won, raid.message),
     claims = s.saves.flatMap((v) =>
       (v.claims ?? []).filter((c) => c.playerId === myId),
     ),
@@ -126,7 +130,7 @@ export function spireEnd({ state, myId }: SpireFacts): EndView {
     moments: momentsOf({
       titles: claims
         .flatMap((c) => c.titles)
-        .map((name) => ({ name, note: t("spire.end.firstClears") })),
+        .map((name) => ({ name, note: t("results.slot.title") })),
     }),
     rewards: [
       ...(coins ? [coinsProgress(coins, t("spire.end.firstClears"))] : []),
@@ -154,6 +158,7 @@ export function spireEnd({ state, myId }: SpireFacts): EndView {
       progress: [],
       lines: [
         ...(beaten ? [t("spire.end.defeated", { boss: beaten })] : []),
+        ...(goOn ? [goOn] : []),
         ...(size === 1
           ? [
               t("spire.end.again", {

@@ -218,6 +218,7 @@ const lines: Lines<typeof spire> = {
   "spire.end.firstClears": "Lần đầu qua",
   "spire.end.defeated": "Đã hạ {boss}.",
   "spire.end.zoneYours": "{zone} là của bạn.",
+  "spire.end.yoursNextOpen": "{zone} là của bạn. Khu {next} đã mở!",
   "spire.end.nextZone":
     "Khu {zone} mở ở tầng {floor}: chọn nó trong Spire để leo tiếp.",
   "spire.end.moreSoon": "Sắp có thêm tầng mới.",

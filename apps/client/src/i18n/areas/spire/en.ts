@@ -269,6 +269,7 @@ export const spire = {
   "spire.end.firstClears": "First clears",
   "spire.end.defeated": "{boss} defeated.",
   "spire.end.zoneYours": "{zone} is yours.",
+  "spire.end.yoursNextOpen": "{zone} is yours. Zone {next} is open!",
   "spire.end.nextZone":
     "Zone {zone} is open from floor {floor}: pick it in the Spire and keep climbing.",
   "spire.end.moreSoon": "More floors are coming.",
