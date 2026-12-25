@@ -55,10 +55,16 @@
    mode screen, Rooms: is-away, lobby-screen.ts LOBBY_HIDERS), and moves
    again from the frame that layer starts to leave. Paused, not stopped:
    it picks up where it was. (In the Plaza the Lobby is not drawn, and in
-   a match it is gone.) */
+   a match it is gone.) A piece a panel hides whole rests too, and moves
+   on in step (is-behind, lobby-dens/behind-panels.ts). */
 :root[data-ui="poster"]
   .lobby-layer.is-away
   .den-plane
+  :is(.den-m, .den-gust, .den-stir),
+:root[data-ui="poster"] .den-plane .den-m.is-behind,
+:root[data-ui="poster"]
+  .den-plane
+  .is-behind
   :is(.den-m, .den-gust, .den-stir) {
   animation-play-state: paused;
 }

@@ -58,6 +58,7 @@ import {
   type LobbyPetHandle,
   type LobbyPetLook,
 } from "./pets/lobby-pet";
+import { restBehindPanels } from "./lobby-dens/behind-panels";
 import type { DenId } from "../../../packages/shared/src/lobby-dens";
 
 /**
@@ -1097,6 +1098,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   // A dialog, a full-screen drawer or a full hub panel covers the Lobby: its
   // animations pause (the fighter's idle and aura) so the screen on top gets
   // the device, and resume when it closes. A sheet leaves the Lobby showing.
+  const denRest = restBehindPanels($("lobby-den"));
   const syncCovered = () => {
     const covered = !!document.querySelector(
       // PLAY's mode screen too: it hides the Lobby, which rests meanwhile
@@ -1115,6 +1117,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     // rest 10 s after every screen and every tap off the stage, which
     // read as broken.
     layer.classList.toggle("is-away", !!document.querySelector(AWAY));
+    // Under a panel, only its pieces that nothing shows of rest.
+    denRest.under(document.querySelectorAll(PANELS));
     layer.classList.toggle(
       "has-panel",
       !!document.querySelector(
@@ -1833,6 +1837,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       reducedMotionQuery.removeEventListener("change", dressStill);
       clearTimeout(armTimer);
       coverWatch.disconnect();
+      denRest.stop();
       watchStar?.disconnect();
       document.removeEventListener("pointerdown", onPartyOutside, true);
       unwatchGlint();
@@ -1862,6 +1867,9 @@ export const LOBBY_HIDERS = [
 const AWAY = LOBBY_HIDERS.map(
   (layer) => `${layer}:not([data-ui-leaving])`,
 ).join(", ");
+/** What may stand over the den, opaque or not (lobby-dens/behind-panels.ts). */
+const PANELS =
+  ".ui-panel:not([data-ui-leaving]), dialog[open]:not([data-ui-leaving])";
 /** The den picker's sheet (lobby-den-picker.ts): no "has-panel" under it. */
 const DEN_PICKER = "den-picker";
 /** Time left as h:mm (whole minutes, rounded up). */

@@ -764,6 +764,82 @@ for (const lang of ["es", "vi"]) {
   });
 }
 
+test("pieces a panel hides whole rest, and move on as if they never had", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await skipTour(page);
+  const errors = await openLobby(page);
+  await expect.poll(() => denMoving(page)).toBeGreaterThan(0);
+  /** When each piece's loop began, on the page's clock; null while paused. */
+  const began = () =>
+    page.evaluate(() =>
+      Array.from(document.querySelectorAll("#lobby-den .den-m")).map((e) => {
+        const a = e.getAnimations()[0];
+        return a?.playState === "running" && a.startTime !== null
+          ? Math.round(Number(a.startTime))
+          : null;
+      }),
+    );
+  await expect.poll(async () => (await began()).includes(null)).toBe(false);
+  const first = await began();
+  for (const [name, opener] of [
+    ["Settings", "#home-settings"],
+    ["Fighters", '.lobby-rail [data-lobby-action="fighters"]'],
+  ] as const) {
+    await page.click(opener);
+    const resting = page.locator("#lobby-den .is-behind");
+    await expect
+      .poll(() => resting.count(), { message: `some rest under ${name}` })
+      .toBeGreaterThan(5);
+    // Wherever its loop takes a resting piece, the panel hides it.
+    const shown = await page.evaluate(() => {
+      const panel = Array.from(
+          document.querySelectorAll(".ui-panel, dialog[open]"),
+        )
+          .map((e) => e.getBoundingClientRect())
+          .sort((a, b) => b.width * b.height - a.width * a.height)[0]!,
+        den = document.getElementById("lobby-den")!.getBoundingClientRect(),
+        out: string[] = [];
+      for (const piece of document.querySelectorAll("#lobby-den .is-behind")) {
+        const loops = piece.getAnimations({ subtree: true }).map((a) => ({
+            a,
+            at: a.currentTime,
+            length: Number(a.effect!.getTiming().duration),
+          })),
+          boxes = [piece, ...piece.querySelectorAll("*")];
+        for (let i = 0; i < 24; i++) {
+          for (const { a, length } of loops) a.currentTime = (i / 24) * length;
+          for (const e of boxes) {
+            const r = e.getBoundingClientRect(),
+              left = Math.max(r.left, den.left, 0),
+              top = Math.max(r.top, den.top, 0),
+              right = Math.min(r.right, den.right, innerWidth),
+              bottom = Math.min(r.bottom, den.bottom, innerHeight);
+            if (
+              left < right &&
+              top < bottom &&
+              (left < panel.left ||
+                top < panel.top ||
+                right > panel.right ||
+                bottom > panel.bottom)
+            )
+              out.push(`${piece.className} at ${i}/24`);
+          }
+        }
+        for (const { a, at } of loops) a.currentTime = at;
+      }
+      return out;
+    });
+    expect(shown, `resting pieces that show round ${name}`).toEqual([]);
+    await page.keyboard.press("Escape");
+    await expect(resting, `all move once ${name} leaves`).toHaveCount(0);
+    // In step: each loop is where it would be had it never stopped.
+    await expect.poll(began).toEqual(first);
+  }
+  expect(errors).toEqual([]);
+});
+
 test("the den moves whenever it can be seen: under every sheet, panel and dialog, as they open and close; it pauses only under a full-screen layer", async ({
   page,
 }) => {
@@ -788,15 +864,17 @@ test("the den moves whenever it can be seen: under every sheet, panel and dialog
       clearInterval(w.__denWatch);
       w.__denSeen = { min: Infinity, reads: 0 };
       w.__denWatch = setInterval(() => {
-        const n = document
-          .getAnimations()
-          .filter(
-            (a) =>
-              a.playState === "running" &&
+        const n = document.getAnimations().filter(
+          (a) =>
+            // (One a panel hides whole may rest: the test after this.)
+            (a.playState === "running" ||
               (
                 (a.effect as KeyframeEffect | null)?.target as Element | null
-              )?.classList.contains("den-m"),
-          ).length;
+              )?.closest(".is-behind")) &&
+            (
+              (a.effect as KeyframeEffect | null)?.target as Element | null
+            )?.classList.contains("den-m"),
+        ).length;
         w.__denSeen.min = Math.min(w.__denSeen.min, n);
         w.__denSeen.reads++;
       }, 50);
@@ -895,7 +973,9 @@ test("the den moves whenever it can be seen: under every sheet, panel and dialog
     await page.waitForTimeout(700);
     const opening = await watched();
     expect(opening.min, `den pieces moving as ${name} opens`).toBe(pieces);
-    await advances(`under ${name}`);
+    // Once the pieces nobody can see have come to rest, the others move on.
+    await page.waitForTimeout(900);
+    if (await running()) await advances(`under ${name}`);
     await watch();
     await page.keyboard.press("Escape");
     await expect(up, `${name} closes`).toHaveCount(0);
