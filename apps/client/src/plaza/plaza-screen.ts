@@ -10,6 +10,7 @@ import { openPlaza } from "./plaza-scene";
 import type { PlazaView } from "./plaza-view";
 import type { Flat } from "../creature-design";
 import type { toast } from "../app/toast";
+import type { WindowBox } from "./plaza-hud-cover";
 import { t } from "../i18n";
 
 /**
@@ -44,6 +45,8 @@ export interface PlazaScreenOptions {
   toast: typeof toast;
   /** Take that toast down now, if it is still the one showing. */
   dismissToast(message: string): void;
+  /** Where the toast up now stands (window px); null: none is. */
+  toastBox(): WindowBox | null;
   /** Whether the Plaza is what the player sees now: not under the
    *  Lobby–Plaza cover, not left for the Lobby (hub.ts). */
   onScreen(): boolean;

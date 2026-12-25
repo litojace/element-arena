@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openPlaza, snap } from "./helpers";
+import { ISLAND, setInsets } from "./ui-measure";
+import { PLAZA_KICK } from "../../packages/shared/src/plaza-ball";
 
 /*
  * Orb Ball on the screen (docs/plaza-net.md): Dash is KICK with the ball at
@@ -45,7 +47,9 @@ test("with the ball at your feet Dash is KICK, and it shoots", async ({
   await expect.poll(() => ballX(page)).toBeGreaterThan(2420);
   await expect(dash).not.toHaveClass(/kick/);
   await expect(dash.locator(".word")).toHaveText("Dash");
-  // By key too.
+  // By key too, once another shot is allowed: a quick run came back within
+  // PLAZA_KICK.every of the first, and that press is no shot.
+  await page.waitForTimeout(PLAZA_KICK.every * 1000 + 100);
   await atTheBall(page);
   await expect(dash).toHaveClass(/kick/);
   await page.locator(".plaza-layer").dispatchEvent("keydown", { key: "Shift" });
@@ -79,21 +83,94 @@ test("three bots in kits, and a mark for your side and goal", async ({
   expect(errors).toEqual([]);
 });
 
-test("GOAL! stands at the goal the ball went into", async ({ page }) => {
-  const errors = await openPlaza(page);
-  // The news comes with the ball already back on the centre spot.
-  const signs = await page.evaluate(() => {
+/** "GOAL!" as you score at the goal `side` attacks from `y` in the pitch's
+ * middle: which goal it is at, and what of the HUD, or the toast that says
+ * you scored, touches its words at any point of their rise. */
+async function goalSign(page: Page, side: 0 | 1, y: number) {
+  await page.evaluate((y) => {
     const w = window as any;
-    return [0, 1].map((side) => {
-      const news = { kind: "goal", id: "someone", name: "Mia", side };
-      w.__sock.fire("plaza-news", news);
-      return w.__plaza.signs().at(-1);
-    });
-  });
-  // Blue (0) attacks the right goal, red the left one.
-  expect(signs).toEqual([
-    { text: "GOAL!", x: 2580, y: 850 },
-    { text: "GOAL!", x: 1980, y: 850 },
-  ]);
+    w.__plazaPosition(2280, y);
+    w.__plaza.place({ x: 2280, y });
+  }, y);
+  // The camera has come to rest on you.
+  await page.waitForTimeout(900);
+  return page.evaluate((side) => {
+    const w = window as any,
+      me = [...w.__plazaWorld.visitors.values()][0].profile.id;
+    w.__sock.fire("plaza-news", { kind: "goal", id: me, name: "Mia", side });
+    const toast = document.querySelector<HTMLElement>("#toast")!,
+      left = toast.offsetLeft - toast.offsetWidth / 2,
+      said = {
+        x0: left,
+        y0: toast.offsetTop,
+        x1: left + toast.offsetWidth,
+        y1: toast.offsetTop + toast.offsetHeight,
+      };
+    const sign = w.__plaza.signs().at(-1),
+      cv = document.querySelector<HTMLCanvasElement>(".plaza-layer canvas")!,
+      g = document.createElement("canvas").getContext("2d")!,
+      Z = w.__plaza.view().z;
+    g.font = `400 72px ${getComputedStyle(document.documentElement).getPropertyValue("--font-display")}`;
+    const m = g.measureText(sign.text),
+      at = sign.screen;
+    const box = {
+      x0: at.x - (m.width / 2) * Z,
+      x1: at.x + (m.width / 2) * Z,
+      y0: at.y - (m.actualBoundingBoxAscent + 50) * Z,
+      y1: at.y,
+    };
+    const cut = [said, ...w.__plaza.hudCovers().rects].filter(
+      (c: any) =>
+        c.x0 < box.x1 && c.x1 > box.x0 && c.y0 < box.y1 && c.y1 > box.y0,
+    );
+    const onScreen =
+      box.x0 >= 0 &&
+      box.y0 >= 0 &&
+      box.x1 <= cv.clientWidth &&
+      box.y1 <= cv.clientHeight;
+    const toasted = toast.classList.contains("show") && toast.offsetWidth > 44;
+    return { text: sign.text, x: sign.x, cut, onScreen, toasted };
+  }, side);
+}
+
+test("GOAL! stands whole at the goal the ball went into", async ({ page }) => {
+  const errors = await openPlaza(page);
+  for (const [width, height] of [
+    [667, 375],
+    [844, 390],
+    [852, 393],
+  ]) {
+    await page.setViewportSize({ width, height });
+    if (width === 852) await setInsets(page, ISLAND);
+    // Low, in the middle and high on the pitch. Blue (0) attacks the right
+    // goal, red the left one.
+    for (const y of [1100, 900, 700])
+      for (const side of [0, 1] as const)
+        expect(
+          await goalSign(page, side, y),
+          `${width}×${height}, side ${side}, you at ${y}`,
+        ).toEqual({
+          text: "GOAL!",
+          x: side === 0 ? 2580 : 1980,
+          cut: [],
+          onScreen: true,
+          toasted: true,
+        });
+  }
   expect(errors).toEqual([]);
+});
+
+test("news of a goal shows no sign to someone away from the pitch", async ({
+  page,
+}) => {
+  await openPlaza(page);
+  const signs = await page.evaluate(() => {
+    const w = window as any,
+      news = { kind: "goal", id: "someone", name: "Mia", side: 0 };
+    w.__plazaPosition(1500, 900);
+    w.__plaza.place({ x: 1500, y: 900 });
+    w.__sock.fire("plaza-news", news);
+    return w.__plaza.signs();
+  });
+  expect(signs).toEqual([]);
 });

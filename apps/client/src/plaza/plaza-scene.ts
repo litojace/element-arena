@@ -59,6 +59,7 @@ import {
   plazaStep,
   plazaStick,
   PLAZA_STEP_MS,
+  inPitch,
   PLAZA_GIFT,
   plazaThanksCoins,
 } from "../../../../packages/shared/src/plaza";
@@ -79,8 +80,20 @@ import {
   PLAZA_TITLE_LIFT,
   type PlazaTitleArt,
 } from "./plaza-title-art";
-import { stepTagAlpha, underCover, watchHudCovers } from "./plaza-hud-cover";
+import {
+  overCanvas,
+  stepTagAlpha,
+  underCover,
+  watchHudCovers,
+} from "./plaza-hud-cover";
 import { createHudFade, screenBox } from "./plaza-hud-fade";
+import {
+  SIGN,
+  WATCHING,
+  goalSignAt,
+  signSize,
+  underScreen,
+} from "./plaza-goal-sign";
 import {
   hubIcon as I,
   hubIconImage as ICON_IMG,
@@ -1114,13 +1127,28 @@ export function openPlaza(options: PlazaScreenOptions) {
       // At the goal it went into: the ball may be back on the centre spot
       // by the time the news comes.
       const mouth = goalMouth(n.side === 0 ? 0 : 1);
-      FX.push({
-        text: t("plaza.fx.goal"),
-        x: mouth.x,
-        y: mouth.y - 50,
-        t: 0,
-        life: 1.5,
-      });
+      // Said first: the sign keeps clear of it.
+      if (n.id === meId) pzToast(t("plaza.toast.goal"));
+      else feed(n.id, t("plaza.feed.goal", { name: who }));
+      if (inPitch(P.x, P.y, WATCHING)) {
+        const text = t("plaza.fx.goal"),
+          size = signSize(ctx, text, canvasDisplay()),
+          inward = n.side === 0 ? -1 : 1,
+          view = viewOf(),
+          said = options.toastBox();
+        if (said)
+          view.covers = [
+            ...view.covers,
+            overCanvas(said, cv.getBoundingClientRect()),
+          ];
+        FX.push({
+          text,
+          ...mouth,
+          screen: goalSignAt(view, mouth, inward, size),
+          t: 0,
+          life: 1.5,
+        });
+      }
       burst(
         mouth.x,
         mouth.y,
@@ -1130,8 +1158,6 @@ export function openPlaza(options: PlazaScreenOptions) {
         n.side === 0 ? "#5ab0ff" : "#ff5d6c",
         1.3,
       );
-      if (n.id === meId) pzToast(t("plaza.toast.goal"));
-      else feed(n.id, t("plaza.feed.goal", { name: who }));
     } else if (n.kind === "lap") {
       const secs = n.ms / 1000,
         best = bestLap(),
@@ -5826,21 +5852,22 @@ export function openPlaza(options: PlazaScreenOptions) {
     for (const f of FX) {
       const k = f.t / f.life;
       if (f.text) {
-        g.font = f.small
-          ? `400 24px ${canvasDisplay()}`
-          : `400 72px ${canvasDisplay()}`;
+        g.font = `400 ${f.small ? 24 : SIGN.font}px ${canvasDisplay()}`;
         g.textAlign = "center";
         g.globalAlpha = 1 - Math.max(0, k - 0.6) / 0.4;
-        g.lineWidth = f.small ? 4 : 7;
-        g.strokeStyle = "#0b1020";
+        g.lineWidth = f.small ? 4 : SIGN.ink;
         g.strokeStyle = "#0b1020";
         g.fillStyle = "#ffd65b";
-        if (f.icon)
-          textWithIcon(g, f.text, f.icon, f.x, f.y - k * 50 - 8, 24, true);
+        // One held on the screen stays there as the camera moves; a photo
+        // has a camera of its own, and shows it over the goal.
+        const at =
+            f.screen && !photo ? underScreen({ cam, Z, NW, NH }, f.screen) : f,
+          y = at.y - k * SIGN.rise;
+        if (f.icon) textWithIcon(g, f.text, f.icon, at.x, y - 8, 24, true);
         else {
           g.lineJoin = "round";
-          g.strokeText(f.text, f.x, f.y - k * 50);
-          g.fillText(f.text, f.x, f.y - k * 50);
+          g.strokeText(f.text, at.x, y);
+          g.fillText(f.text, at.x, y);
         }
         g.globalAlpha = 1;
       } else if (f.heart) {
@@ -7070,9 +7097,14 @@ export function openPlaza(options: PlazaScreenOptions) {
         visibility: document.visibilityState,
       }),
       confetti: () => FX.filter((f) => f.cf).length,
-      /** Words over the ground now ("GOAL!"), and where (tests). */
+      /** Words over the ground now ("GOAL!"), which goal's, and where on
+       * the canvas (CSS px) one held on the screen stands (tests). */
       signs: () =>
-        FX.filter((f) => f.text).map(({ text, x, y }) => ({ text, x, y })),
+        FX.filter((f) => f.text).map(({ text, x, screen }) => ({
+          text,
+          x,
+          screen,
+        })),
       SPOTS,
       /** Fishing's line now: null, "cast", "wait" or "bite" (tests). */
       get fishing() {
