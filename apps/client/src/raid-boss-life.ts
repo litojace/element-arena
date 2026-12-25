@@ -1,5 +1,6 @@
 import { BossPerformance } from "./boss-performance";
 import { BossFacing } from "./boss-facing";
+import { BossHurt } from "./boss-hurt";
 import { aimHeldAfter, bossSkillsOf } from "./boss-skills/switch";
 import type { Fighter, Snapshot } from "@arena/shared";
 
@@ -10,6 +11,7 @@ export class BossLife {
   private run = "";
   private performance = new BossPerformance();
   private facing = new BossFacing();
+  private hits = new BossHurt();
   private serverTime = -1;
   private result: unknown;
   private clock = 0;
@@ -30,6 +32,7 @@ export class BossLife {
       this.run = run;
       this.performance.reset(boss, r.phase);
       this.facing.reset(boss, state.time);
+      this.hits.reset(boss.hp);
       this.elapsed = 0;
       this.lookX = aimX;
       this.lookY = aimY;
@@ -95,6 +98,7 @@ export class BossLife {
       lookX: reduced ? aimX : this.lookX,
       lookY: reduced ? aimY : this.lookY,
       windup,
+      ...this.hits.sample(boss.hp, dt),
       move,
     };
   }

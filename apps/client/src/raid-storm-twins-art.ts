@@ -462,7 +462,6 @@ interface Memory {
   serverTime: number;
   seed: number;
   hp: Map<string, number>;
-  hurtAt: Map<string, number>;
   phase: number;
   roarAt: number;
   deathAt: number;
@@ -499,7 +498,6 @@ export function drawStormTwins(
       serverTime: state.time,
       seed: r.seed,
       hp: new Map(),
-      hurtAt: new Map(),
       phase: r.phase,
       roarAt: -10,
       deathAt: -1,
@@ -527,7 +525,6 @@ export function drawStormTwins(
       cues.push(
         p.hp <= 0 ? "fall" : meta.exposedUntil > state.time ? "core" : "chip",
       );
-      m.hurtAt.set(p.id, t);
     }
     if (old === 0 && p.hp > 0) cues.push("awaken");
     m.hp.set(p.id, p.hp);
@@ -569,7 +566,7 @@ export function drawStormTwins(
       roarAge: t - m.roarAt,
       exposed: exposed && !down,
       stagger: r.staggerUntil > state.time && !down && !dead,
-      hurt: Math.max(0, 1 - (t - (m.hurtAt.get(p.id) ?? -10)) / 0.24),
+      hurt: life.hurt,
       down,
       downAge:
         meta.fallenAt !== undefined

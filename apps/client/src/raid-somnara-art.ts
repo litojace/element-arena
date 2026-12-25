@@ -477,7 +477,6 @@ interface BakuMemory {
   result: unknown;
   clock: number;
   time: number;
-  hurtAt: number;
   roarAt: number;
   nightAt: number;
   nights: number;
@@ -517,7 +516,6 @@ export function drawSomnara(
       result: null,
       clock,
       time: 0,
-      hurtAt: -10,
       roarAt: -10,
       nightAt: -10,
       nights: deckFx.nightmares,
@@ -533,7 +531,6 @@ export function drawSomnara(
     exposed = woken || stagger;
   const cues: RaidBossCue[] = [];
   if (boss.hp < m.hp && boss.hp > 0) {
-    m.hurtAt = m.time;
     cues.push(exposed ? "core" : "chip");
   }
   if (exposed && !m.exposed) cues.push("awaken");
@@ -592,7 +589,7 @@ export function drawSomnara(
     nightmareAge: t - m.nightAt,
     exposed,
     stagger,
-    hurt: Math.max(0, 1 - (t - m.hurtAt) / 0.24),
+    hurt: life.hurt,
     dead,
     deadAge: dead ? (reduced ? 9 : t - deathAt) : 0,
   });

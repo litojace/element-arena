@@ -263,7 +263,7 @@ export function drawPrismatail(
     roarAge: pose.transform > 0 ? (1 - pose.transform) * 1.6 : 99,
     exposed,
     stagger,
-    hurt: pose.hurt,
+    hurt: life.hurt,
     dead: pose.dead,
     deadAge: pose.deathAge,
     walk: pose.dead || exposed || stagger ? 0 : walk,

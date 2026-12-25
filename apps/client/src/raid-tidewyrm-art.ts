@@ -65,7 +65,6 @@ class TideMotion {
   sinking = new Map<number, number>();
   surfacedAt = -10;
   divedAt = -10;
-  hurtAt = -10;
   /** When the last new phase began (its roar). */
   roarAt = -10;
   deathAt = -1;
@@ -1001,7 +1000,6 @@ export function drawTidewyrm(
   }
   if ((r.strands ?? 0) > m.strands) cues.push("crash");
   if (boss.hp < m.hp && boss.hp > 0) {
-    m.hurtAt = m.time;
     cues.push(
       r.exposedUntil > state.time || r.staggerUntil > state.time
         ? "core"
@@ -1111,7 +1109,7 @@ export function drawTidewyrm(
       (i) => !i.sunk && Math.hypot(boss.x - i.x, boss.y - i.y) < i.radius,
     );
   const stagger = r.staggerUntil > state.time;
-  const hurt = Math.max(0, 1 - (t - m.hurtAt) / 0.24);
+  const { hurt } = life;
   const fall = dead ? tidelotlFalls(t - m.deathAt, reduced, still) : undefined;
   // The attack being wound up (its warning) and the last one cast.
   const wind = r.warnings.find(
