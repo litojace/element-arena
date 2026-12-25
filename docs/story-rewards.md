@@ -51,7 +51,7 @@ Rare); only chapter 1 gives an entrance. They wait in the data and the
 database (`STORY_FRAMES` in `journey.ts`, `KEEPER_TITLES` in
 `story/keeper-titles.ts`, migration
 `20261224220000_story_chapter_prizes.sql`), and nothing pays them until a
-chapter's own file names them:
+chapter's own file names them. Chapter 2's does (`chapters/c2.ts`):
 
 | Chapter | Frame              | What it is                                                                  | Title             |
 | ------- | ------------------ | --------------------------------------------------------------------------- | ----------------- |
