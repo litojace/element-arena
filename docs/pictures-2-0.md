@@ -16,7 +16,7 @@ Read on 23 December 2026, from the files and the code that uses them.
 The collecting branch `claude/game-2-0` draws the new cast, so every generator
 uses it with no flag: `CHAMPION_CAST` in `champion-redesign/in-use.ts`, and
 `boss-redesign/in-use.ts` for the bosses. This branch follows it, last merged at
-2da006ea0 (Glacelle's mended fin roots and Cindrake's throat).
+0aaad77ed (Inkpurr's ink spot and Cragmuff's horn tips).
 
 With this branch's own earlier switch, about 90 unit tests were red
 ([the list](#red-unit-tests)); not run again since the merge.
