@@ -3,7 +3,7 @@ import type { Ability } from "@arena/shared";
 import { mixColour } from "../animation/colour-cycle";
 import { smoothstep } from "../animation/fade-curves";
 import { fxFor, type Fx } from "../fx-engine";
-import { TAU, ease, type G, type Shot } from "../fx-kits";
+import { TAU, ease, type FxKit, type G, type Shot } from "../fx-kits";
 import { standHidingNoOne } from "./fighter-spots";
 import { SQ, floorRing, landingOf, type Pt } from "./solids";
 
@@ -186,19 +186,20 @@ function falling(fx: Fx, at: Pt, r: number, color: number, k: number) {
         bottom: c.y + ball,
       }),
     );
-  // The light it drags behind it, falling away to nothing.
-  if (!fx.reduced)
+  // The light it drags behind it, all of it caught up as it lands.
+  const drags = smoothstep(0, 0.4, k) * (1 - smoothstep(0.72, 1, k));
+  if (!fx.reduced && drags > 0)
     for (const [w, long] of [
       [0.9, 1.5],
       [0.55, 2.1],
     ])
-      g.fillStyle(CREAM, 0.16 * k).fillTriangle(
+      g.fillStyle(CREAM, 0.16 * drags).fillTriangle(
         c.x - ball * w,
         c.y,
         c.x + ball * w,
         c.y,
         c.x,
-        c.y - ball * long,
+        c.y - ball * (0.9 + (long - 0.9) * drags),
       );
   moonBall(
     g,
@@ -243,6 +244,28 @@ function milkRing(
   floorRing(g, under, r, width, INK, 0.3 * alpha);
   floorRing(g, at, r, width, mixColour(CREAM, color, 0.25), 0.8 * alpha);
 }
+
+/** The dust Astrabun leaves as it goes to meet the moon: only that, so
+ * nothing stays lying where it was. */
+export const moonLeaves: NonNullable<FxKit["cast"]>[string] = (
+  scene,
+  _a,
+  x,
+  y,
+) =>
+  fxFor(scene).burst({
+    x,
+    y: y + 26,
+    z: 4,
+    count: 6,
+    kind: "smoke",
+    color: [0xf3e8dc, 0xe6d3e6],
+    speed: [30, 90],
+    up: [10, 40],
+    life: [0.3, 0.5],
+    size: [6, 10],
+    drag: 2.6,
+  });
 
 /** It lands, sits a beat, and sinks. */
 const SITS = 1150;
@@ -311,7 +334,10 @@ export function moonLands(
       sink = smoothstep(0.34, 0.86, k),
       // Pressed in by the blow, and back up a little.
       press = 0.5 + 0.09 * Math.sin(Math.min(1, k / 0.16) * Math.PI),
-      sunk = press + (1 - press) * sink;
+      // Into the floor in the first 0.04 s: it never turns flat in one frame.
+      sunk =
+        (press + (1 - press) * sink) *
+        smoothstep(-0.02, 0.04, ((ms - drop) / 1000) * (fx.reduced ? 9 : 1));
     fx.essential(() => {
       // The ground it hit, at its real edge, as the blow lands.
       const lit = 1 - smoothstep(0.04, 0.3, k);
