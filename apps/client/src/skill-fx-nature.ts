@@ -1,8 +1,8 @@
 import type Phaser from "phaser";
 import { type Ability } from "@arena/shared";
 import { fxFor, type Fx } from "./fx-engine";
-import {} from "./animation/fade-curves";
-import { type FxKit, type Shot } from "./fx-kits";
+import { landmark } from "./fx-bits/landmarks";
+import { type Follow, type FxKit, type Shot } from "./fx-kits";
 import { LEAF_STORM } from "./ultimate-fx/leaf-storm";
 /**
  * The Nature kit (Pangrove and Mossloth): leaf scales, a tongue, seedlings,
@@ -54,7 +54,7 @@ const pollen = (fx: Fx, x: number, y: number, n: number, color = LEAF_LIGHT) =>
     size: [1, 1.8],
     drag: 2,
   });
-/** A small puff at the mouth for Mossloth's shots. */
+/** Mossloth spits the garden's seeds: a small puff at its mouth. */
 function spitCast(
   scene: Phaser.Scene,
   _a: Ability,
@@ -63,12 +63,18 @@ function spitCast(
   angle: number,
   color: number,
   shot: Shot,
+  at?: Follow,
 ) {
   const fx = fxFor(scene),
-    mx = x + Math.cos(angle) * 24,
-    my = y - 14 + Math.sin(angle) * 24;
-  pollen(fx, mx, my + 14, 3);
+    mouth = () =>
+      landmark(at, "mossloth", "mouth") ?? {
+        x: x + Math.cos(angle) * 24,
+        y: y - 14 + Math.sin(angle) * 24,
+      },
+    from = mouth();
+  pollen(fx, from.x, from.y + 14, 3);
   shot(140, (k) => {
+    const { x: mx, y: my } = mouth();
     fx.soft(mx, my, 12 * (1 - k * 0.4), LEAF, 0.45 * (1 - k));
     fx.glow(mx, my, 20, color, 0.45 * (1 - k));
   });

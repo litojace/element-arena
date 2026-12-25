@@ -122,7 +122,7 @@ describe("a 2.0 champion's arms in a Plaza emote", () => {
     expect(raised).toEqual([...Array(6).fill(true), false, false, false]);
   });
 
-  it.each(["astrabun", "tidefin", "duskveil"] as const)(
+  it.each(["astrabun", "duskveil"] as const)(
     "%s keeps what it holds in sight, out from behind its head",
     (id) => {
       for (const key of Object.keys(EMOTE_MOVES))
@@ -133,6 +133,19 @@ describe("a 2.0 champion's arms in a Plaza emote", () => {
         }
     },
   );
+
+  it("a champion that wears its weapon on its back moves both paws", () => {
+    const worn = IDS.filter((id) => POLISHED[id]!.backWeapon);
+    expect(worn).toContain("tidefin");
+    for (const id of worn) {
+      expect(plazaProp(id, plazaDesign(id)), id).toBeUndefined();
+      // Two paws up: the right one as high as the left.
+      const highest = (side: Arm) =>
+        Math.max(...play(id, "🔥").map((f) => Math.abs(f[side].rotation)));
+      expect(highest("armR"), id).toBeGreaterThan(1);
+      expect(highest("armR") / highest("armL"), id).toBeCloseTo(1, 1);
+    }
+  });
 
   it("Duskveil's sleeve and the two birds' wings stop beside the head, still waving", () => {
     for (const id of ["duskveil", "mystowl", "halcyra"] as const) {

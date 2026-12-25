@@ -20,7 +20,8 @@ import { fawnFigure, type FawnOrder } from "./fawn-figure";
 import { hiccup } from "./fawn-hiccup";
 import {
   drawKeeper,
-  type KeeperPoses,
+  keeperPieces,
+  type KeeperOrder,
   type KeeperWithFigure,
 } from "./keeper-figure";
 import * as marks from "./marks";
@@ -94,14 +95,8 @@ function champion(
   });
 }
 
-function keeper<K extends KeeperWithFigure>(
-  c: Ctx,
-  id: K,
-  pose: Partial<KeeperPoses[K]>,
-  facing: number,
-  p: KeeperPlace,
-) {
-  withCut(c, p, p.x, p.y, () => drawKeeper(c, id, pose, facing, p));
+function keeper(c: Ctx, order: KeeperOrder, p: KeeperPlace) {
+  withCut(c, p, p.x, p.y, () => drawKeeper(c, order, p));
 }
 
 function fawn(c: Ctx, f: Figure, p: KeeperPlace) {
@@ -120,7 +115,9 @@ export interface StickerArt {
   partsOff?: PartsOff;
   /** Fawnfare, in this pose; its picture comes last. */
   fawn?: FawnOrder;
-  draw(c: Ctx, figures: Figure[]): void;
+  /** The Keeper it shows, in this pose: `draw` puts it where it stands. */
+  keeper?: KeeperOrder;
+  draw(c: Ctx, figures: Figure[], keeperAt: (place: KeeperPlace) => void): void;
 }
 
 /** Tidelotl's tail straight back, hidden by its body: at rest its fin's tip shows beside the gills. */
@@ -129,13 +126,13 @@ const BEHIND_IT = "out";
 export const STICKER_ART: Record<string, StickerArt> = {
   /* ---- Chapter 1: the Stonewool Vale ---- */
   "c1-hmph": {
-    draw(c) {
-      keeper(c, "grumblecrag", { expr: "closed", mouth: "pout" }, 1, {
-        x: 62,
-        y: 254,
-        scale: 1.1,
-        round: true,
-      });
+    keeper: {
+      id: "grumblecrag",
+      pose: { expr: "closed", mouth: "pout" },
+      facing: 1,
+    },
+    draw(c, _, keeperAt) {
+      keeperAt({ x: 62, y: 254, scale: 1.1, round: true });
       marks.steam(c, 188, 194, 22, 0.35);
     },
   },
@@ -175,24 +172,23 @@ export const STICKER_ART: Record<string, StickerArt> = {
     },
   },
   "c2-royal": {
-    draw(c) {
-      keeper(
-        c,
-        "tidewyrm",
-        {
-          expr: "closed",
-          mouth: "grin",
-          legF: "stand",
-          legB: "stand",
-          tail: BEHIND_IT,
-          h: 54,
-          // Chin up, a little to one side.
-          hrot: 0.12,
-          hdy: -10,
-        },
-        0,
-        { x: 126, y: 222, scale: 0.77 },
-      );
+    keeper: {
+      id: "tidewyrm",
+      pose: {
+        expr: "closed",
+        mouth: "grin",
+        legF: "stand",
+        legB: "stand",
+        tail: BEHIND_IT,
+        h: 54,
+        // Chin up, a little to one side.
+        hrot: 0.12,
+        hdy: -10,
+      },
+      facing: 0,
+    },
+    draw(c, _, keeperAt) {
+      keeperAt({ x: 126, y: 222, scale: 0.77 });
       marks.star(c, 196, 62, 20, 0.2);
     },
   },
@@ -205,14 +201,13 @@ export const STICKER_ART: Record<string, StickerArt> = {
     },
   },
   "c2-stay": {
-    draw(c) {
-      keeper(
-        c,
-        "tidewyrm",
-        { expr: "sad", mouth: "frown", droop: 1, tail: BEHIND_IT },
-        0,
-        { x: 128, y: 172, scale: 0.75 },
-      );
+    keeper: {
+      id: "tidewyrm",
+      pose: { expr: "sad", mouth: "frown", droop: 1, tail: BEHIND_IT },
+      facing: 0,
+    },
+    draw(c, _, keeperAt) {
+      keeperAt({ x: 128, y: 172, scale: 0.75 });
       marks.drop(c, 70, 148, 13);
       marks.drop(c, 186, 148, 13);
     },
@@ -226,16 +221,15 @@ export const STICKER_ART: Record<string, StickerArt> = {
     },
   },
   "c3-which": {
-    draw(c) {
-      const pose = { look: "idle", mouth: "grin" } as const;
+    keeper: {
+      id: "gloomshade",
+      pose: { look: "idle", mouth: "grin" },
+      facing: 0,
+    },
+    draw(_c, _, keeperAt) {
       for (const x of [80, 184])
-        keeper(c, "gloomshade", pose, 0, {
-          x,
-          y: 172,
-          scale: 0.72,
-          alpha: 0.8,
-        });
-      keeper(c, "gloomshade", pose, 0, { x: 132, y: 220, scale: 1.12 });
+        keeperAt({ x, y: 172, scale: 0.72, alpha: 0.8 });
+      keeperAt({ x: 132, y: 220, scale: 1.12 });
     },
   },
   "c3-sneaky": {
@@ -256,13 +250,13 @@ export const STICKER_ART: Record<string, StickerArt> = {
 
   /* ---- Chapter 4: the dream ---- */
   "c4-yawn": {
-    draw(c) {
-      keeper(c, "somnara", { expr: "closed", mouth: "open", trunk: "up" }, 0, {
-        x: 126,
-        y: 304,
-        scale: 1.13,
-        bust: 240,
-      });
+    keeper: {
+      id: "somnara",
+      pose: { expr: "closed", mouth: "open", trunk: "up" },
+      facing: 0,
+    },
+    draw(c, _, keeperAt) {
+      keeperAt({ x: 126, y: 304, scale: 1.13, bust: 240 });
       marks.snore(c, 196, 92, 25);
       marks.snore(c, 214, 50, 32);
     },
@@ -320,9 +314,14 @@ export const STICKER_ART: Record<string, StickerArt> = {
         pose.fork = 0.62;
       },
     },
-    draw(c, [fawnfare]) {
+    keeper: {
+      id: "grumblecrag",
+      pose: { expr: "closed", mouth: "flat" },
+      facing: 0,
+    },
+    draw(c, [fawnfare], keeperAt) {
       const cragmuff = () =>
-        keeper(c, "grumblecrag", { expr: "closed", mouth: "flat" }, 0, {
+        keeperAt({
           x: 114,
           y: 208,
           scale: 0.86,
@@ -389,7 +388,11 @@ export async function drawSticker(c: Ctx, id: string) {
   const figures = await championFigures(art.poses ?? []);
   if (art.partsOff) figures.push(await figureWithout(art.partsOff));
   if (art.fawn) figures.push(await fawnFigure(art.fawn));
-  art.draw(c, figures);
+  art.draw(c, figures, (place) => {
+    if (!art.keeper)
+      throw new Error(`sticker-art: "${id}" draws a Keeper it doesn't name`);
+    keeper(c, art.keeper, place);
+  });
 }
 
 /** Every champion a sticker shows: in which ones, and in which moods. */
@@ -420,5 +423,27 @@ export const championDrawings = (): Record<string, string> =>
         .sort()
         .map((m) => `${m}\0${creatureSvgRenderer(id, "down", m)()}\0`)
         .join(""),
+    ]),
+  );
+
+/** Every Keeper a sticker shows, and in which ones. */
+export function keepersShown() {
+  const shown = new Map<KeeperWithFigure, string[]>();
+  for (const [sticker, { keeper }] of Object.entries(STICKER_ART))
+    if (keeper)
+      shown.set(keeper.id, [...(shown.get(keeper.id) ?? []), sticker]);
+  return shown;
+}
+
+/** Where the fight's code puts each of those Keepers' pieces now, in its stickers' poses. */
+export const keeperPlacements = (): Record<string, string> =>
+  Object.fromEntries(
+    [...keepersShown()].map(([id, stickers]) => [
+      id,
+      JSON.stringify(
+        stickers.map((sticker) => keeperPieces(STICKER_ART[sticker]!.keeper!)),
+        // To a thousandth: the page and the test may round the last digit apart.
+        (_, v) => (typeof v === "number" ? Math.round(v * 1000) / 1000 : v),
+      ),
     ]),
   );
