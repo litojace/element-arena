@@ -1974,6 +1974,10 @@ export class FighterRig {
         groundY: ground,
         noGround: pose.skinGround === false,
         scene: this.worn,
+        zoom: () => {
+          const { zoomX, zoomY } = this.scene.cameras.main;
+          return Math.max(zoomX, zoomY);
+        },
         showWearer: (seen) => this.root.setAlpha(this.root.alpha * seen),
       };
       if (held) {
@@ -1985,11 +1989,7 @@ export class FighterRig {
         };
       }
       // A stage places a Mythical's still rings as pictures (rig-rings.ts).
-      fx.rings = this.rings?.sink(
-        fx,
-        Math.max(this.scene.cameras.main.zoomX, this.scene.cameras.main.zoomY),
-        now,
-      );
+      fx.rings = this.rings?.sink(fx, fx.zoom!(), now);
       this.shedding = !!this.runningUp;
       drawSkinFx(fx, art, stage);
       this.shedding = false;

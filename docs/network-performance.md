@@ -3010,11 +3010,21 @@ Not proven yet; the mends above are there to say.
 **What the shapes are** (the seeded 2v2 at Low, four up, one dressed: 13,726
 triangles a frame, 97% of them shapes): the dressed fighter's skin 16% of
 them all, pet 8% and aura 3%; the marks skills leave on the floor 17%; skills,
-swings, warnings and team rings the rest. As pictures
+swings, warnings and team rings the rest. (In this fight every ultimate is
+always ready and everyone casts every two seconds: a heavy moment.) As pictures
 (`fx-floor-marks/pictures.ts`) the marks took 22% off the triangles and
 the bytes sent in a stretch of that fight with more of them (10,740 → 8,400
 triangles, 881 → 689 KB), for one more draw. Their cracks come in four
 patterns then, not a new one each time.
+
+**A Goldmend's rings are no answer to a slow fight.** At rest in a fight on a
+phone its halo takes 64 pieces a ring, not 96, and its two floor rings (and
+the Void Knights') 16 a half, not 32 (`skins/fight-rings.ts`); every piece
+stays wherever they are drawn larger (the camera close, an entrance, a
+victory) and in the menus and the Plaza, which paint them once. That is about
+640 triangles a frame for each Goldmend at Stage III: 5% of the shapes with
+one in the fight, nothing without. So it is no explanation for a slow fight that
+nobody wears one in.
 
 **What the page over the canvas costs** (counted in Chromium's trace on a
 stopped clock, the same seeded 2v2 at Low; software raster at 1×, so counts,

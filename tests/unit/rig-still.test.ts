@@ -62,6 +62,7 @@ function fight(
   const bodies: RigImage[] = [];
   const scene = {
     time: { now: 0 },
+    cameras: { main: { zoomX: 1, zoomY: 1 } },
     textures: { exists: () => true },
     add: {
       container: () => {

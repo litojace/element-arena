@@ -105,6 +105,7 @@ describe("no spark rests on the face of a still fighter", () => {
     const at = sparksOnFace(face, () => {
       const scene = {
         time: { now: 0 },
+        cameras: { main: { zoomX: 1, zoomY: 1 } },
         textures: { exists: () => true },
         add: {
           container: () => new RigImage(),

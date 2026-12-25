@@ -1,6 +1,7 @@
 import type Phaser from "phaser";
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
-import { groundHalfRing } from "./ground-arc";
+import { battleSized } from "./fight-rings";
+import { groundHalfRing, SMALL_GROUND_ARC_SEGMENTS } from "./ground-arc";
 import { ringSize } from "./ring-bake";
 import type { FxContext } from "./skin-fx";
 
@@ -103,6 +104,7 @@ export function groundRing(
       color,
       alpha,
       lineWidth,
+      still && battleSized(ctx) ? SMALL_GROUND_ARC_SEGMENTS : undefined,
     );
     return;
   }

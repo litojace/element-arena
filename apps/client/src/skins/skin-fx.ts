@@ -170,6 +170,8 @@ export interface FxContext {
    * fight). Placing one moves `g` and `under` on to the layers over it.
    */
   rings?: RingSink;
+  /** Canvas pixels to a unit of the world, where a rig draws the frame. */
+  zoom?: () => number;
   /**
    * Where a scene the skin brings of its own is drawn (own-scene.ts), on a
    * stage that plays scenes on a canvas of their own

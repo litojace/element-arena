@@ -1,6 +1,7 @@
 import type Phaser from "phaser";
 import type { CharacterId } from "@arena/shared";
 import { BLADE_LENGTH, crescentBlade } from "./crescent-blade";
+import { battleSized } from "./fight-rings";
 import { fxGroundY, groundFlat, groundRing } from "./fx-ground";
 import {
   GLAZE,
@@ -138,6 +139,12 @@ export const HALO_SCALE = 0.78;
  * the ring's cost is what lags), smooth at 3x zoom.
  */
 export const RING_SEGMENTS = 96;
+/**
+ * At rest in a fight (fight-rings.ts), where they look the same. Not 48:
+ * the near half runs one segment past its seam, and in profile longer
+ * segments covered more of the tail and of a gem (25 Dec 2026).
+ */
+export const FIGHT_RING_SEGMENTS = 64;
 
 /** How far the fleurons' tips reach past the halo's band, in halo units. */
 const TIP_REACH = 16;
@@ -182,6 +189,8 @@ interface HaloFrame {
   /** Seconds of turning, and its alpha. */
   t: number;
   a: number;
+  /** Segments in each of its rings. */
+  segments: number;
 }
 
 /** The halo is never narrower than this, edge-on (kept readable). */
@@ -223,15 +232,14 @@ function haloLight(f: HaloFrame, color: number) {
  * first, together: painted once (ring-bake.ts) or live.
  *
  * Each ring is drawn smooth and unbroken (owner, 15 Dec: ellipse ends
- * looked broken and spliced): RING_SEGMENTS segments; one closed loop when
+ * looked broken and spliced): enough segments (RING_SEGMENTS); one closed loop when
  * it is all on one layer; and, where it passes from one layer to the other,
  * a near-opaque stroke runs one segment on, so the two runs meet with no
  * notch. Rings of one radius share their points and layers (seven rings,
  * four radii).
  */
 function haloBands(f: HaloFrame, color: number, hot: number) {
-  const { sc, r, a } = f;
-  const n = RING_SEGMENTS;
+  const { sc, r, a, segments: n } = f;
   const angle = (i: number) => (i / n) * Math.PI * 2;
   const layers = Array.from({ length: n }, (_, i) => haloLayer(f, angle(i)));
   const ringPts = new Map<number, Pt[]>();
@@ -395,6 +403,7 @@ function haloRing(
         r: 40 * k,
         t: 0,
         a: 1,
+        segments: RING_SEGMENTS,
       };
       haloLight(painted, color);
       haloBands(painted, color, hot);
@@ -444,6 +453,7 @@ function backHalo(
   const sc = ctx.sc * HALO_SCALE;
   const { kx, view } = haloTurn(ctx.angle);
   const { x: cx, y: cy } = haloCentre(ctx, scale);
+  const atRest = alpha === 1 && scale === 1 && spin === 1;
   // Its layers behind the fighter and in front of it (skin-fx.ts), read
   // each time: placing its picture moves the frame on to the layers over it.
   const frame = (): HaloFrame => ({
@@ -457,10 +467,11 @@ function backHalo(
     r: 40 * sc * scale,
     t: (ctx.now / 1000) * spin,
     a: alpha,
+    segments: atRest && battleSized(ctx) ? FIGHT_RING_SEGMENTS : RING_SEGMENTS,
   });
   const f = frame();
   const sink = ctx.rings;
-  if (sink && alpha === 1 && scale === 1 && spin === 1 && haloStands(kx)) {
+  if (sink && atRest && haloStands(kx)) {
     // Its light and its bands, one picture.
     sink.place(haloRing(sink, f, color, hot), cx, cy, 1, "halo");
     // The sink has moved the frame on to the layers over the bands.
