@@ -38,6 +38,8 @@ export type PlayedScene = Pick<
   MythicScene<never>,
   "length" | "still" | "picture" | "reach"
 > & {
+  /** It stands past its wearer's name (`MythicScene.plate`). */
+  overPlate?: boolean;
   draw: (under: G, front: G, t: number, flat: number, plain: boolean) => void;
 };
 const played = <Tone>(scene: MythicScene<Tone>, tone: Tone): PlayedScene => ({
@@ -45,6 +47,7 @@ const played = <Tone>(scene: MythicScene<Tone>, tone: Tone): PlayedScene => ({
   still: scene.still,
   picture: scene.picture,
   reach: scene.reach,
+  overPlate: !!scene.plate,
   draw: (under, front, t, flat, plain) =>
     scene.draw(under, front, 0, 0, 1, t, flat, plain, tone),
 });

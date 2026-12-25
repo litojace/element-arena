@@ -39,7 +39,7 @@ const top = (u: number, wide: number) =>
 
 /** A bank of cloud in porcelain and gold, as painted on a moon jar: round heads
  *  with gold scrolls, over a flat bowed foot. `far`: 0 for the nearest to 1, in
- *  shade. `k`: how far it has risen. */
+ *  shade; past that it is a bank without scrolls. `k`: how far it has risen. */
 export function cloud(
   g: G,
   s: Stage,
@@ -81,6 +81,7 @@ export function cloud(
     true,
   );
   g.lineStyle(2 * s.u, PORCELAIN.gilt).strokePoints(body, true, true);
+  if (far > 1) return;
   const steps = plain ? 11 : 26;
   for (const [i, line] of LINES.entries()) {
     const { r } = HEADS[i],

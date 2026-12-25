@@ -45,6 +45,14 @@ const MOON_SEAMS: Pt[][] = [
     { x: 0.98, y: 0.2 },
   ],
 ];
+/** Banks of cloud to each side, from the nearest to the farthest. None is taller
+ *  than 0.54 of its width: past that its tallest head has no round sides. */
+const BANKS = [
+  { x: 58, y: -6, w: 84, h: 39, far: 0 },
+  { x: 92, y: -20, w: 108, h: 56, far: 0.45 },
+  { x: 104, y: -30, w: 130, h: 67, far: 1 },
+  { x: 84, y: -48, w: 140, h: 70, far: 1.3 },
+];
 /** Cranes: where each ends, and its size. */
 const CRANES = [
   { x: -135, y: -56, k: 0.94 },
@@ -130,7 +138,7 @@ export const MOON_JAR: MythicScene<GoldTone> = {
   length: LENGTH,
   still: 1.65,
   picture: 0.8,
-  reach: { w: 344, h: 144, feet: 0.665 },
+  reach: { w: 348, h: 144, feet: 0.665 },
   seen: jarSeen,
   draw(under, front, x, y, sc, t, flat, plain, tone) {
     const s = stageAt(x, y, sc);
@@ -139,23 +147,10 @@ export const MOON_JAR: MythicScene<GoldTone> = {
       g = faded(under, left);
     if (t < OPENS - 0.02) return;
     const up = easeOut(span(t, OPENS - 0.02, 1.45));
-    moon(
-      faded(g, smoothstep(OPENS - 0.02, OPENS + 0.12, t)),
-      s,
-      up,
-      t,
-      tone,
-      plain,
-    );
-    for (const [i, c] of [
-      { x: 112, y: -36, w: 104, h: 57, far: 1 },
-      { x: 92, y: -20, w: 108, h: 56, far: 0.45 },
-      { x: 58, y: -6, w: 84, h: 39, far: 0 },
-    ].entries())
-      for (const way of [-1, 1]) {
-        const k = easeOut(
-          span(t, OPENS + 0.12 + 0.1 * (2 - i), 1.5 + 0.1 * (2 - i)),
-        );
+    const bank = (i: number) => {
+      const c = BANKS[i],
+        k = easeOut(span(t, OPENS + 0.12 + 0.1 * i, 1.5 + 0.1 * i));
+      for (const way of [-1, 1])
         cloud(
           faded(g, smoothstep(0, 0.4, k)),
           s,
@@ -164,7 +159,18 @@ export const MOON_JAR: MythicScene<GoldTone> = {
           tone,
           plain,
         );
-      }
+    };
+    // The farthest stands behind the moon, the rest before it.
+    bank(3);
+    moon(
+      faded(g, smoothstep(OPENS - 0.02, OPENS + 0.12, t)),
+      s,
+      up,
+      t,
+      tone,
+      plain,
+    );
+    for (const i of [2, 1, 0]) bank(i);
     // The pieces: two or three fold into each crane.
     for (const [i, p] of PIECES.entries()) {
       const c = CRANES[i % CRANES.length],

@@ -5,9 +5,9 @@ import type { G, Pt, Stage } from "../signature/shapes";
 import { STONE } from "./void-stone";
 import type { VoidTone } from "./void-tone";
 
-/** A chain from the gate's shoulder to its stake in the floor. It strains
+/** A chain from the gate's shoulder to its stone. It strains
  *  from 0.42 s and bursts at `burst`, from the middle out. */
-const LINKS = 15;
+const LINKS = 12;
 export function chain(
   g: G,
   s: Stage,
@@ -20,7 +20,7 @@ export function chain(
 ) {
   const pull = span(t, 0.42, burst),
     after = t - burst,
-    n = plain ? 11 : LINKS,
+    n = plain ? 9 : LINKS,
     sag =
       mix(20, 2, easeOut(pull)) +
       1.4 * Math.sin(t * 70) * pull * (after < 0 ? 1 : 0);

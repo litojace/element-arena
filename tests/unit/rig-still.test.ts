@@ -106,6 +106,7 @@ function fight(
           piece: Math.max(0, ...piece.map((l) => l.state.alpha)),
           y: body.y,
           body: body.alpha,
+          plate: rig.plateSeen,
           under: layers[1].state.depth,
           pieceBack: Math.min(...piece.map((l) => l.state.depth)),
         });
@@ -172,6 +173,22 @@ describe("Reduce motion in a fight", () => {
       expect(piece).toBe(1);
       expect(pieceBack).toBeLessThan(under);
     }
+  });
+
+  // The still gate, sword and plate stood behind their wearer's own name.
+  it.each([
+    ["voltkit-stormcrown", { greet: true }, 0],
+    ["voltkit-stormcrown", { victory: true }, 0],
+    ["voltkit-goldmend", { victory: true }, 0],
+    ["voltkit-goldmend", { greet: true }, 1],
+  ] as const)("fades the name for %s's still scene (%o)", (skin, on, least) => {
+    const seen = fight({ skin: { skin, stage: 3 }, ...on })
+      .play(4000)
+      .map((f) => f.plate);
+    expect(Math.min(...seen)).toBe(least);
+    expect(seen.at(-1)).toBe(1);
+    for (let i = 1; i < seen.length; i++)
+      expect(Math.abs(seen[i] - seen[i - 1])).toBeLessThan(0.09);
   });
 
   // The closed jar had Tidefin's gills and Lumoth's feelers beside it.

@@ -10,12 +10,12 @@ import {
 } from "../signature/shapes";
 import { chain } from "./gate-chain";
 import { CURVE, door, HALF } from "./gate-doors";
+import { anchorRing, anchors } from "./gate-stones";
 import type { MythicScene } from "./scene";
 import { mist } from "./void-mist";
 import {
   both,
   chunk,
-  heaved,
   placed,
   rune,
   runes,
@@ -170,8 +170,8 @@ function frame(
 
 /**
  * The Void Knights' entrance: a sealed gate rises behind the knight, its two
- * doors chained shut; the chains strain and burst link by link, the doors
- * swing open on the void and its mist rolls out to both sides. It stands past
+ * doors chained shut to a standing stone on each side; the chains strain and
+ * burst link by link, the stones rock back, the doors swing open on the void and its mist rolls out to both sides. It stands past
  * the wearer's own name, which waits for it (`plate`).
  *
  * Seconds: up by 0.4, its seal lit by 0.7, the chains burst at 0.86, open by
@@ -195,19 +195,7 @@ export const VOID_GATE: MythicScene<VoidTone> = {
       foot = { x: shake, y: FOOT + (1 - up) * 192 },
       at = standing(s, foot),
       pen = aboveFloor(g, s.at({ x: 0, y: FOOT }).y);
-    // The stakes, driven in the floor behind the others' rings.
-    for (const way of [-1, 1]) {
-      const rise =
-        easeOut(span(t, 0.1, 0.34)) * (1 - easeIn(span(t, 2.1, LENGTH)));
-      heaved(
-        g,
-        s,
-        { x: way * 150, y: -31, w: 26, h: 11, way: -way },
-        rise,
-        lit,
-        tone,
-      );
-    }
+    anchors(g, s, t, BURST, lit, tone, plain);
     contactShadow(g, s, { x: -60, y: FOOT, w: 40 }, up);
     contactShadow(g, s, { x: 60, y: FOOT, w: 40 }, up);
     if (open > 0.01) {
@@ -252,7 +240,7 @@ export const VOID_GATE: MythicScene<VoidTone> = {
           faded(g, smoothstep(0.26, 0.36, t)),
           s,
           { x: way * 66, y: -112 },
-          { x: way * 148, y: -38 },
+          anchorRing(way),
           t,
           BURST,
           tone,

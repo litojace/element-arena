@@ -48,6 +48,8 @@ export interface StillPiece {
   lift: number;
   /** It stands behind the fighter's own halo too, never over it. */
   behindHalo?: true;
+  /** It stands past its wearer's name, which makes way for it. */
+  overPlate?: true;
 }
 
 /** The moment held of a piece that names none (s): a burst opened but not
