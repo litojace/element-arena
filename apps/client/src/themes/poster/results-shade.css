@@ -1,8 +1,8 @@
 /* The shade the words of the results stand in, so they need no box (results.css
    has its two colors): the court's light going down, never a dark panel. It
    starts far out on the court and eases in and out, with no edge to see. As
-   dark as the mode's own color needs to read over the palest court
-   (results-contrast.spec.ts). Whoever stands there is drawn over it. */
+   dark as the Spire's violet, the deepest word in it, needs over the palest
+   ground (results-contrast.spec.ts). Whoever stands there is drawn over it. */
 :root[data-ui="poster"] .rx-stage {
   --rx-shade: var(--rx-shade-win);
   /* Where the words begin, and where the fade ends: a little under them. */
@@ -24,15 +24,15 @@
     90deg,
     rgb(var(--rx-shade) / 0) var(--fade-from),
     rgb(var(--rx-shade) / 0.001) calc(var(--fade-from) + 0.1 * var(--fade)),
-    rgb(var(--rx-shade) / 0.016) calc(var(--fade-from) + 0.2 * var(--fade)),
-    rgb(var(--rx-shade) / 0.063) calc(var(--fade-from) + 0.3 * var(--fade)),
-    rgb(var(--rx-shade) / 0.156) calc(var(--fade-from) + 0.4 * var(--fade)),
-    rgb(var(--rx-shade) / 0.293) calc(var(--fade-from) + 0.5 * var(--fade)),
-    rgb(var(--rx-shade) / 0.459) calc(var(--fade-from) + 0.6 * var(--fade)),
-    rgb(var(--rx-shade) / 0.622) calc(var(--fade-from) + 0.7 * var(--fade)),
-    rgb(var(--rx-shade) / 0.75) calc(var(--fade-from) + 0.8 * var(--fade)),
-    rgb(var(--rx-shade) / 0.817) calc(var(--fade-from) + 0.9 * var(--fade)),
-    rgb(var(--rx-shade) / 0.83) var(--fade-to)
+    rgb(var(--rx-shade) / 0.017) calc(var(--fade-from) + 0.2 * var(--fade)),
+    rgb(var(--rx-shade) / 0.068) calc(var(--fade-from) + 0.3 * var(--fade)),
+    rgb(var(--rx-shade) / 0.167) calc(var(--fade-from) + 0.4 * var(--fade)),
+    rgb(var(--rx-shade) / 0.314) calc(var(--fade-from) + 0.5 * var(--fade)),
+    rgb(var(--rx-shade) / 0.492) calc(var(--fade-from) + 0.6 * var(--fade)),
+    rgb(var(--rx-shade) / 0.667) calc(var(--fade-from) + 0.7 * var(--fade)),
+    rgb(var(--rx-shade) / 0.804) calc(var(--fade-from) + 0.8 * var(--fade)),
+    rgb(var(--rx-shade) / 0.876) calc(var(--fade-from) + 0.9 * var(--fade)),
+    rgb(var(--rx-shade) / 0.89) var(--fade-to)
   );
 }
 /* The court out of focus (results/stage/soft-ground.ts), so none of its lines

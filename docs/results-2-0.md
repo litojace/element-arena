@@ -192,10 +192,11 @@ The words stand in shade, not on a black panel (owner, 25 Dec 2026: "phần
 ombre màu đen hơi gắt"; of two directions the owner chose "mẫu B", pictures on
 `claude/results-2-0-pictures`, `shade-1/`). `themes/poster/results-shade.css`:
 
-- One long eased fade, from far out on the court to 0.83 behind the words, in
+- One long eased fade, from far out on the court to 0.89 behind the words, in
   the light of the end: `--rx-shade-win` (a warm brown) or `--rx-shade-loss`
-  (the dusk's indigo), in `results.css`. Lighter than 0.83, the Spire's violet
-  no longer reads (4.43 of 4.5 at 0.78).
+  (the dusk's indigo), in `results.css`. Lighter than that, the Spire's violet
+  doesn't read over the palest skies and courts a climb ends on (at 0.83 a
+  contrast of 3.94, at 0.89 of 4.63; it needs 4.5).
 - Under it the court goes out of focus, so none of its lines cuts a letter: a
   small copy of the stage's still picture (`results/stage/soft-ground.ts`),
   painted once with it behind the loading screen, and again only for another
@@ -208,7 +209,8 @@ ombre màu đen hơi gắt"; of two directions the owner chose "mẫu B", pictur
 It costs 0.32 MB beside the picture's 5.11 MB (852×393, scale 2) and about
 55 to 70 ms on a CPU slowed six times, in the 7 to 13 s the stage takes there.
 `tests/visual/results-shade.spec.ts`; the words' contrast,
-`results-contrast.spec.ts`.
+`results-contrast.spec.ts`, which swaps every court, raid and Spire zone in
+under an end on the screen (`tests/visual/results-grounds.ts`).
 
 ## Nothing made in view, nothing drawn unseen
 
