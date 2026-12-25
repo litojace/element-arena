@@ -1450,6 +1450,23 @@ function flamePath(
   q(0.3, 1.05, 0, 0.55);
   c.closePath();
 }
+/** The lanterns' light of a fire zone, pooled soft and low under the coping
+ *  and round the corner braziers: lit places to read fighters against. */
+function emberPools(c: Ctx, t: SpireZoneTheme) {
+  const e = t.ember;
+  if (!e) return;
+  lights(c, [
+    ...SPIRE_LANTERNS.map(
+      ([lx, ly]): [number, number, number, number, string] => [
+        lx + (lx < 40 ? 40 : lx > W - 40 ? -40 : 0),
+        ly + (ly < 40 ? 46 : ly > H - 40 ? -46 : 0),
+        200,
+        0.32,
+        e.pool,
+      ],
+    ),
+  ]);
+}
 /**
  * A fire zone's paving (decoration: walkable, nothing collides): an
  * ember-gold ring round the rune ring with a flame tongue inlaid along each
@@ -1469,19 +1486,6 @@ function emberInlay(c: Ctx, t: SpireZoneTheme) {
   c.save();
   c.lineJoin = "round";
   reseed(7601);
-  // The lanterns' light, pooled soft and low under the coping and round
-  // the corner braziers: lit places to read fighters against.
-  lights(c, [
-    ...SPIRE_LANTERNS.map(
-      ([lx, ly]): [number, number, number, number, string] => [
-        lx + (lx < 40 ? 40 : lx > W - 40 ? -40 : 0),
-        ly + (ly < 40 ? 46 : ly > H - 40 ? -46 : 0),
-        200,
-        0.32,
-        e.pool,
-      ],
-    ),
-  ]);
   for (let k = 0; k < 8; k++) {
     const a = (k / 8) * Math.PI * 2 + Math.PI / 8,
       r0 = r + 34,
@@ -1877,9 +1881,15 @@ function coping(c: Ctx, t: SpireZoneTheme) {
  * The zone's floor, 1600 × 900 world px (the context is already scaled to
  * the bake density): slabs, the octagon border, the rune ring, the coping
  * and crystal shards in the corners. The number and everything that
- * changes per floor are separate pieces.
+ * changes per floor are separate pieces. Without `runeRing`, neither the ring
+ * nor what runs out from it: for a picture of the floor's far edge alone,
+ * which would cut them (results/stage/ground.ts).
  */
-export function paintSpireFloor(c: Ctx, t: SpireZoneTheme) {
+export function paintSpireFloor(
+  c: Ctx,
+  t: SpireZoneTheme,
+  { runeRing: ringed = true } = {},
+) {
   flagstones(c, t.slab, t.grout, 7300 + t.zone);
   // Inside the octagon the paving runs in rings round the middle.
   c.save();
@@ -1943,14 +1953,17 @@ export function paintSpireFloor(c: Ctx, t: SpireZoneTheme) {
     gEll(c, x, y, 8);
     c.fill();
   }
-  runeRing(c, t);
-  waterways(c, t);
-  inkVeins(c, t);
+  if (ringed) {
+    runeRing(c, t);
+    waterways(c, t);
+    inkVeins(c, t);
+  }
   lanternPools(c, t);
   dreamInlay(c, t);
-  sunInlay(c, t);
-  emberInlay(c, t);
-  stormInlay(c, t);
+  if (ringed) sunInlay(c, t);
+  emberPools(c, t);
+  if (ringed) emberInlay(c, t);
+  if (ringed) stormInlay(c, t);
   // Dust and grit, a few fallen crystal shards near the edges.
   paintKit.pebbles(
     c,

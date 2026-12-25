@@ -147,7 +147,12 @@ function spire(zone: number, floor: number): Ground {
           paintHaze(c, theme, floor);
         },
       },
-      { ...FLOOR, paint: (c) => paintSpireFloor(c, theme) },
+      // The rune ring is nearer than the picture reaches: what runs out from
+      // it (a channel's end, a trace's) would lie there cut from it.
+      {
+        ...FLOOR,
+        paint: (c) => paintSpireFloor(c, theme, { runeRing: false }),
+      },
       {
         ...FLOOR,
         y: -SPIRE_PARAPET_RISE,
