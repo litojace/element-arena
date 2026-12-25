@@ -84,6 +84,15 @@ const captionWords = (page: Page) =>
     return { words, color: [r, g, b] as Rgb, across: innerWidth };
   }, PANEL);
 
+/** The strip of the screen, in whole CSS pixels, that holds every word. */
+function stripOf(words: Word[], across: number) {
+  const x = Math.max(0, Math.floor(Math.min(...words.map((w) => w.x))));
+  const y = Math.max(0, Math.floor(Math.min(...words.map((w) => w.y))));
+  const right = Math.ceil(Math.max(...words.map((w) => w.x + w.width)));
+  const bottom = Math.ceil(Math.max(...words.map((w) => w.y + w.height)));
+  return { x, y, width: Math.min(right, across) - x, height: bottom - y };
+}
+
 /**
  * What is wrong with the caption of the panel being read: a word under
  * CAPTION_CONTRAST, or with something of its own color running through it.
@@ -96,20 +105,21 @@ export async function captionProblems(page: Page, where: string) {
     const hide = await page.addStyleTag({
       content: `.story-comic :is(.sc-caption, .sc-bubble-slot, .sc-sound, .sc-bubble-link) { visibility: hidden !important; }`,
     });
-    const shot = decodePng(await page.screenshot());
+    const strip = stripOf(words, across);
+    const shot = decodePng(await page.screenshot({ clip: strip }));
     await hide.evaluate((s) => (s as Element).remove());
-    const scale = shot.width / across;
+    const scale = shot.width / strip.width;
     const ink = luminance(color);
     for (const w of words) {
       const behind: number[] = [];
       for (
-        let y = Math.floor(w.y * scale);
-        y < Math.ceil((w.y + w.height) * scale);
+        let y = Math.floor((w.y - strip.y) * scale);
+        y < Math.ceil((w.y - strip.y + w.height) * scale);
         y++
       )
         for (
-          let x = Math.floor(w.x * scale);
-          x < Math.ceil((w.x + w.width) * scale);
+          let x = Math.floor((w.x - strip.x) * scale);
+          x < Math.ceil((w.x - strip.x + w.width) * scale);
           x++
         ) {
           const i = (y * shot.width + x) * 4;
