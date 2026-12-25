@@ -110,14 +110,22 @@ export interface Redesign {
   >;
   /**
    * The turn a limb gives for the game's arm pose (rig-limbs.ts). `up` is the
-   * sign that raises it outward in this view.
+   * sign that raises it outward in this view. `raise` is there side on in a
+   * greeting or a victory, whose moves are told from the front: how far the
+   * move lifts this arm (radians; below 0 it is drawn in over the belly).
    */
   limbSwing?: (
     turn: number,
-    pose: { up: 1 | -1; casting: boolean; lateral: boolean },
+    pose: { up: 1 | -1; casting: boolean; lateral: boolean; raise?: number },
   ) => number;
   /** A raised arm: how far its shoulder slides (rig units), and its length. */
   armReach?: { slide: number; length: number };
+  /**
+   * In profile, how far forward and down the near shoulder moves as that arm
+   * strikes (rig units), for one hidden by a ruff or a scarf: the paw comes
+   * out below it.
+   */
+  strikeOut?: readonly [forward: number, down: number];
   /**
    * The design draws its arms a second time for when they are raised
    * (RedesignContext.arms); the rig changes over by the arm's angle.

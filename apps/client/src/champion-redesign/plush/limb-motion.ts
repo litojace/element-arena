@@ -2,7 +2,7 @@ import type { Redesign } from "../registry";
 
 export type Motion = Pick<
   Redesign,
-  "limbSwing" | "armReach" | "tailDrop" | "raisedArms"
+  "limbSwing" | "armReach" | "strikeOut" | "tailDrop" | "raisedArms"
 >;
 
 /** The plush tails are fat and lie on the floor: they swing up from it. */
@@ -14,10 +14,7 @@ export const softly = (turn: number, most: number) =>
   most * Math.tanh(turn / most);
 /** In profile a raised paw reaches forward; higher, the head would hide it. */
 const FORWARD = 0.85;
-/**
- * The same under a head or a ruff that hangs lower: the paw stays in sight on
- * the chest, in the drawing of the resting arm.
- */
+/** The same under a head that hangs lower: the paw stays in sight on the chest. */
 export const LOW_FORWARD = 0.42;
 /** In profile a strike goes toward the target, never back past the body. */
 const inProfile = (turn: number, casting: boolean, most: number) =>
@@ -32,18 +29,24 @@ export const PAWS: Motion = {
   armReach: { slide: 4, length: 1.55 },
   tailDrop: LOW_TAIL,
 };
-/** Paws under a ruff or a scarf that hides the chest's upper half. */
-export const LOW_PAWS: Motion = {
-  ...PAWS,
-  raisedArms: ["down", "up"],
-  limbSwing: (turn, pose) =>
-    pose.lateral
-      ? inProfile(turn, pose.casting, LOW_FORWARD)
-      : PAWS.limbSwing!(turn, pose),
-};
-/** How far a hanging arm swings in profile: on a walk, and toward a target. */
-const STROLL = 0.5,
-  STRIKE = 1.15;
+/** How far a hanging arm swings in profile on a walk. */
+const STROLL = 0.5;
+/** Toward a target: all through a cast at least this far, and at most. */
+const REACH = 0.95,
+  STRIKE = 1.2;
+/**
+ * A hanging paw points at the target from a cast's start to its end. The
+ * game's pose comes back to 0 on the way (a zone's slam, a wind-up): there it
+ * would drop to the hip, where a folded paw was in front all the time.
+ */
+const strike = (turn: number) =>
+  -(REACH + softly(Math.abs(turn), STRIKE - REACH));
+/**
+ * Side on, a move that lifts the arm brings a hanging paw up in front, and one
+ * that draws it in brings it a little way there, before the belly.
+ */
+const acted = (raise: number) =>
+  -softly(Math.abs(raise), raise > 0 ? STRIKE : STROLL);
 /**
  * Arms that hang down at rest. A brace that folded the paws on the belly would
  * cross these low over the feet, so it lifts them out to the sides instead;
@@ -53,20 +56,16 @@ const STROLL = 0.5,
 export const HANGING: Motion = {
   raisedArms: ["down", "left"],
   limbSwing(turn, pose) {
-    const { up, casting, lateral } = pose;
-    if (lateral) return inProfile(turn, casting, casting ? STRIKE : STROLL);
+    const { up, casting, lateral, raise } = pose;
+    if (raise !== undefined) return acted(raise);
+    if (lateral) return casting ? strike(turn) : softly(turn, STROLL);
     return PAWS.limbSwing!(casting ? up * Math.abs(turn) : turn, pose);
   },
   armReach: { slide: 3, length: 1.1 },
   tailDrop: LOW_TAIL,
 };
-/** The same under a ruff or a scarf: in profile the paw stays in sight. */
-export const HANGING_LOW: Motion = {
-  ...HANGING,
-  raisedArms: ["down"],
-  limbSwing: (turn, pose) =>
-    (pose.lateral ? LOW_PAWS : HANGING).limbSwing!(turn, pose),
-};
+/** The same under a ruff or a scarf that hides the shoulder. */
+export const HANGING_UNDER: Motion = { ...HANGING, strikeOut: [7, 4.5] };
 /**
  * One arm hangs, on the viewer's left; the other holds something, and in
  * profile it is the one in front.

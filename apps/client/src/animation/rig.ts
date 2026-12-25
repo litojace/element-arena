@@ -70,13 +70,14 @@ import {
   lightOver,
   midpoint,
 } from "../champion-redesign/cast-light";
-import { redesignOf } from "../champion-redesign/registry";
+import { isLateral, redesignOf } from "../champion-redesign/registry";
 import { closeLids } from "./closed-lids";
 import { headBack } from "../skins/head-seat";
 import {
   settleTail,
   foldWings,
   reachLimbs,
+  strikeOutOf,
   type RaisedArms,
   rootCrest,
   sewOn,
@@ -852,11 +853,15 @@ export class FighterRig {
           armR.rotation = -armL.rotation;
         }
       } else if (this.character === "auralynx") {
+        // Side on, a redesigned champion's near arm reaches by itself
+        // (strikeOutOf): moving its shoulder too would take it off the body,
+        // and paws brought together would pull it back from the target.
+        const reaches = !!redesignOf(this.character) && isLateral(dir);
         if (state === "basic") {
           legR.rotation = punch * 0.8;
-          armR.x += punch * 5;
+          if (!reaches) armR.x += punch * 5;
         }
-        if (skill === 0 || skill === 3) {
+        if ((skill === 0 || skill === 3) && !reaches) {
           armL.x += 5;
           armR.x -= 5;
         }
@@ -1139,6 +1144,7 @@ export class FighterRig {
     if (redesign) {
       swingLimbs(redesign, { armL, armR }, dir, {
         casting: attack,
+        acting: state === "wave" || state === "victory",
         lean: dir === "left" ? -this.root.rotation : this.root.rotation,
         fallen: state === "defeat" ? body.rotation : 0,
       });
@@ -1186,7 +1192,8 @@ export class FighterRig {
       );
       image.rotation = old + delta * blend;
     }
-    if (redesign)
+    if (redesign) {
+      strikeOutOf(redesign, armR, dir);
       this.showArms(
         dir,
         reachLimbs(redesign, { armL, armR }, dir, this.raised, {
@@ -1194,6 +1201,7 @@ export class FighterRig {
           still: prop === undefined ? undefined : "armR",
         }),
       );
+    }
     // ---- Follow-through springs.
     if (!reduced && dt > 0) {
       if (state !== this.lastState) {

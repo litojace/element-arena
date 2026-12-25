@@ -20,7 +20,7 @@ import { ball, blush, bodyCoat, lampLight, underHead, type Kit } from "./soft";
 import { ownArms } from "./own-arms";
 import { ARM_POSES } from "./arm-poses";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
-import { HANGING_LOW } from "./limb-motion";
+import { HANGING_UNDER } from "./limb-motion";
 import { raisedArms } from "./raised-arm";
 
 /**
@@ -304,7 +304,7 @@ const head = (k: Kit, t: Tones, dir: RedesignView) => {
   );
 };
 
-const ARMS = ownArms(ARM_POSES.voltkit, HANGING_LOW, { tail: [106, 157] });
+const ARMS = ownArms(ARM_POSES.voltkit, HANGING_UNDER, { tail: [106, 157] });
 export const voltkitPolished: Redesign = {
   palette: {
     light: "#fff5d2",

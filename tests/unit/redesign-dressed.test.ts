@@ -85,13 +85,15 @@ describe("a redesigned champion in a costume", () => {
     }
   });
 
-  it("wears a belt under the near arm in profile, and none over a costume's", () => {
-    for (const [id, belt] of [
-      ["tidefin", "-sash)"],
-      ["wombolder", "-belt)"],
+  it("wears a belt under the arm that hangs over it, and none over a costume's", () => {
+    for (const [id, belt, front] of [
+      ["tidefin", "-sash)", "scarf"],
+      // Both arms hang over it from the front too.
+      ["wombolder", "-belt)", "body"],
     ] as const) {
       useRedesign(id, POLISHED[id]!);
-      expect(drawn(id, "down")("scarf"), id).toContain(belt);
+      expect(drawn(id, "down")(front), id).toContain(belt);
+      expect(drawn(id, "down", "wayfarer")(front), id).not.toContain(belt);
       expect(drawn(id, "left")("scarf"), id).not.toContain(belt);
       expect(drawn(id, "left")("body"), id).toContain(belt);
       expect(drawn(id, "left", "wayfarer")("body"), id).not.toContain(belt);

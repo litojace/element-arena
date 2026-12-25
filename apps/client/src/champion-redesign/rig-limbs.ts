@@ -16,10 +16,13 @@ export function swingLimbs(
   dir: Facing,
   {
     casting,
+    acting = false,
     lean,
     fallen,
   }: {
     casting: boolean;
+    /** It greets or celebrates (animation/champion-moves.ts). */
+    acting?: boolean;
     /** How far the whole body leans forward in profile (radians). */
     lean: number;
     /** How far a fainting body has tipped over (radians; 0: it stands). */
@@ -28,11 +31,19 @@ export function swingLimbs(
 ) {
   if (!limbSwing) return;
   const lateral = isLateral(dir);
-  armL.rotation = limbSwing(armL.rotation, { up: 1, casting, lateral });
+  const raise = (lifted: number) =>
+    acting && lateral ? { raise: lifted } : undefined;
+  armL.rotation = limbSwing(armL.rotation, {
+    up: 1,
+    casting,
+    lateral,
+    ...raise(armL.rotation),
+  });
   armR.rotation = limbSwing(armR.rotation, {
     up: lateral ? 1 : -1,
     casting,
     lateral,
+    ...raise(-armR.rotation),
   });
   if (lateral && propArm?.sideRange) {
     // The near arm swings back with a positive turn, and the prop in front of
@@ -101,6 +112,31 @@ export function reachLimbs(
       : 1 + (armReach.length - 1) * eased;
   }
   return now;
+}
+
+/** The turn of a hanging arm that strikes: there its shoulder is all the way out. */
+const STRUCK = 0.95;
+/**
+ * The near arm strikes from under a ruff or a scarf in profile: its shoulder,
+ * which the cloth hides, moves with it (Redesign.strikeOut).
+ */
+export function strikeOutOf(
+  { strikeOut }: Redesign,
+  arm: { x: number; y: number; rotation: number },
+  dir: Facing,
+) {
+  if (!strikeOut || !isLateral(dir)) return;
+  const k = Math.min(
+      1,
+      Math.max(
+        0,
+        (Math.abs(arm.rotation) - REACH_FROM) / (STRUCK - REACH_FROM),
+      ),
+    ),
+    eased = k * k * (3 - 2 * k),
+    [forward, down] = strikeOut;
+  arm.x += (dir === "left" ? -1 : 1) * forward * eased;
+  arm.y += down * eased;
 }
 
 /** A crest rooted behind the head stretches only while its roots stay there. */

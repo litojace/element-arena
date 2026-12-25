@@ -30,17 +30,26 @@ const foldedBack = (spine: Spine) => {
 describe("the shape of a resting arm", () => {
   it.each(poses)("%s: in front its line starts under the chin", (_, pose) => {
     // The head covers what is above y 116 (its lower edge, before the limbs' 0.86).
-    const [x, y] = start(armShape(pose.front.spine, false).edge);
+    const [x, y] = start(armShape(pose.front.spine, null).edge);
     expect(y).toBeLessThan(116);
     expect(x).toBeGreaterThan(100);
   });
 
   it.each(poses.filter(([, pose]) => pose.side))(
-    "%s: across the body its line is closed, and what is filled is what is lined",
+    "%s: across the body its shoulder is open, and its lines start from nothing",
     (_, pose) => {
-      const { fill, edge } = armShape(pose.side!.spine, true);
-      expect(edge).toBe(fill);
-      expect(edge.endsWith("Z")).toBe(true);
+      const { fill, edge, crease, opens } = armShape(
+        pose.side!.spine,
+        "across",
+        pose.side!.starts,
+      );
+      // Filled up to the shoulder, lined from further down, on both sides.
+      expect(fill.endsWith("Z")).toBe(true);
+      expect(edge.endsWith("Z")).toBe(false);
+      expect(start(edge)[1]).toBeGreaterThan(start(fill)[1]);
+      // Each line swells from a point, and both have begun below the chin.
+      expect(crease.match(/M/g)).toHaveLength(2);
+      expect(opens).toBeGreaterThan(116);
     },
   );
 
@@ -60,7 +69,7 @@ describe("the shape of a resting arm", () => {
   );
 
   it.each(poses)("%s: in front its crease thins to a point", (_, pose) => {
-    const { crease } = armShape(pose.front.spine, false);
+    const { crease } = armShape(pose.front.spine, null);
     // One filled shape, never strokes of two widths, that ends where it turns.
     expect(crease.match(/M/g)).toHaveLength(1);
     expect(crease.endsWith("Z")).toBe(true);
