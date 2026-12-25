@@ -10,6 +10,7 @@ import {
   skipTour,
   snap,
 } from "./helpers";
+import { ALL_READ, comicsRead } from "./story-comics-read";
 import { expectMarksWhole } from "./marks-cut";
 import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
 import {
@@ -67,7 +68,7 @@ const SAVED = stateOf(
 /** The stop Continue plays next in a state: the stop the map picks. */
 function nextOf(state: typeof STATE) {
   const c1 = state.chapters.find((c) => c.id === "c1")!;
-  const next = nextStop(trailStops(STORY_CHAPTERS[0]!, c1, new Set()));
+  const next = nextStop(trailStops(STORY_CHAPTERS[0]!, c1, ALL_READ));
   return next ? stopId(next) : null;
 }
 const AFTER_WIN = nextOf(SAVED)!;
@@ -75,6 +76,7 @@ const AFTER_WIN = nextOf(SAVED)!;
 /** The Lobby, with a story state to load and a room the stage takes. */
 async function start(page: Page, size: Size) {
   await skipTour(page);
+  await comicsRead(page);
   await page.addInitScript((state) => {
     (window as any).__story = state;
     localStorage.setItem("ea-locale", "en");

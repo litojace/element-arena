@@ -48,11 +48,13 @@ export const storymap = {
   "storymap.nextFinale.soon": "Finale · The Eighth Note · Coming soon",
   "storymap.locked.date": "Out {date}",
   "storymap.locked.update": "This chapter needs the new version",
-  "storymap.offline": "Couldn't load your stars. Showing a fresh map.",
+  "storymap.offline":
+    "Couldn't load your stars. Here's the map without them for now.",
 
   // A chapter's trail: its comic and its stages, in order.
   "storymap.comic": "Comic",
   "storymap.comic.line": "How it all starts. Grab a snack.",
+  "storymap.comic.next": "What happened next. No fighting, just reading.",
   "storymap.comic.read": "Read",
   "storymap.kind.duel": "Duel",
   "storymap.kind.teams": "Team fight",

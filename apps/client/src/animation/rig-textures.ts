@@ -23,7 +23,7 @@ const SVG_BASE64 = "data:image/svg+xml;base64,";
  * Shop, each time a skin was tried on (Nov 2026). Only the opening tag is
  * touched here. Undefined if the part isn't a base64 SVG (Phaser sizes it).
  */
-export function sizedRigSvg(url: string, width: number, height: number) {
+export function sizedRigText(url: string, width: number, height: number) {
   if (!url.startsWith(SVG_BASE64)) return undefined;
   const text = atob(url.slice(SVG_BASE64.length));
   const start = text.indexOf("<svg");
@@ -37,7 +37,12 @@ export function sizedRigSvg(url: string, width: number, height: number) {
   if (!/\sviewBox="/.test(open) && w && h) open += ` viewBox="0  0 ${w} ${h}"`;
   open = open.replace(/\s(?:width|height)="[^"]*"/g, "");
   open += ` width="${width}px" height="${height}px"`;
-  return SVG_BASE64 + btoa(text.slice(0, start) + open + text.slice(end));
+  return text.slice(0, start) + open + text.slice(end);
+}
+/** That drawing, as an image's address. */
+export function sizedRigSvg(url: string, width: number, height: number) {
+  const text = sizedRigText(url, width, height);
+  return text && SVG_BASE64 + btoa(text);
 }
 /** Queue the `assets` not loaded yet, at the scene's texture scale. */
 export function loadRigTextures(scene: Phaser.Scene, assets: RigAsset[]) {
