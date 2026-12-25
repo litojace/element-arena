@@ -169,7 +169,6 @@ import {
   keeperPlateBelow,
   keeperStage,
 } from "../story/keeper-phase";
-import { stageGems } from "../story/stage-gems";
 import { floorPlate } from "../story/floor/floor-words";
 import type { StoryWord } from "../story/floor/story-word";
 import { breakWords, plateFitsBreak, type WordsBox } from "./break-banner";
@@ -2582,13 +2581,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           RUSH.goalRadius,
         );
       });
-      drawLyingGems(
-        g,
-        state.gems,
-        stageGems(state.story?.stageId),
-        _time,
-        reducedMotion,
-      );
+      drawLyingGems(g, state.gems, state.story?.stageId, _time, reducedMotion);
     }
     // Crown Hill: the circle to hold, with each side's progress as an arc.
     kit.drawArcade(g, state, reducedMotion);
@@ -3581,13 +3574,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         drawMossCount(g, counter, stacks);
       }
       if (state.gems && serverPlayer.hp > 0)
-        drawCarriedGems(
-          g,
-          viewer,
-          serverPlayer,
-          counter,
-          stageGems(state.story?.stageId),
-        );
+        drawCarriedGems(g, viewer, serverPlayer, counter, state.story?.stageId);
       let label = this.labels.get(p.id);
       if (!label) {
         label = document.createElement("div");
