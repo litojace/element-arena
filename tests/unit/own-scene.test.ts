@@ -31,11 +31,15 @@ describe("a skin's own scene", () => {
   it("is found for both Mythical collections and the Legendaries' victories", () => {
     expect(scenes.map(({ id }) => id).sort()).toEqual([
       "alma-mexicana-own-victory",
+      "arirang-own-victory",
       "goldmend-own-entrance",
       "goldmend-own-victory",
+      "hon-viet-own-victory",
       "hua-yun-own-victory",
+      "nova-vanguard-own-victory",
       "sky-pirates-own-victory",
       "stars-stripes-own-victory",
+      "sun-dynasty-own-victory",
       "void-own-entrance",
       "void-own-victory",
       "wa-no-kokoro-own-victory",

@@ -1,8 +1,10 @@
+import { collectionScene } from "./scene";
 import type { LegendMoments } from "./moment";
 
 /**
- * Nova Vanguard's landing and victory: light thrown from the suit, and the
- * champion's own motif summoned with it (epic-signature-fx.ts).
+ * Nova Vanguard's landing and victory, the champion's own motif summoned with
+ * both (epic-signature-fx.ts). Landing: light thrown from the suit. Victory:
+ * armour plates lock into a winged crest (legend-victories/hero-crest.ts).
  */
 export const NOVA_VANGUARD: LegendMoments = {
   summonsMotif: true,
@@ -56,30 +58,5 @@ export const NOVA_VANGUARD: LegendMoments = {
       }
     },
   },
-  win: {
-    ms: 0,
-    burst: (ctx, _ground, sig) => {
-      const { sc } = ctx;
-      // Nova victory: a fan of stars rises behind the hero, slowing as it goes.
-      for (let i = 0; i < (ctx.ambient ? 12 : 6); i++) {
-        const a = -Math.PI * (0.15 + (0.7 * i) / 11);
-        ctx.emit({
-          x: ctx.x,
-          y: ctx.headY + 6 * sc,
-          vx: Math.cos(a) * 130,
-          vy: Math.sin(a) * 160,
-          life: 1.1,
-          size: 2.8 * sc,
-          color: 0xfff3c4,
-          to: sig.c,
-          shape: "star",
-          glow: true,
-          behind: true,
-          drag: 2.2,
-          fadeIn: 0.1,
-          grow: 0.5,
-        });
-      }
-    },
-  },
+  win: collectionScene("nova-vanguard"),
 };
