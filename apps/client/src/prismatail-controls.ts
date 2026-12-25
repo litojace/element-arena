@@ -1,3 +1,4 @@
+import { isBossCourt } from "./boss-court";
 import { onPageHide, onVisibilityChange, onWindowBlur } from "./app/lifecycle";
 import type { Snapshot, Fighter } from "@arena/shared";
 import {
@@ -27,8 +28,7 @@ const ICON = {
  * its zone (the wave and elite floors have no mirrors or Glare).
  */
 export const prismCourt = (state: Snapshot) =>
-  state.raid?.boss === "prismatail" &&
-  (!state.raid.spire || state.raid.spire.kind === "boss");
+  state.raid?.boss === "prismatail" && isBossCourt(state.raid);
 let lookingAway = false;
 /** Who can turn which mirror right now: the button's next tap. */
 let inReach: { raider: string; mirror: number } | undefined;

@@ -1,3 +1,4 @@
+import { isBossCourt } from "./boss-court";
 import { healthTrail } from "./raid-health-trail";
 import type { Snapshot } from "@arena/shared";
 import { mirrorTwinFor } from "./ascendant-storm-twins-art";
@@ -23,7 +24,7 @@ let targetId: string | undefined;
 const twinsUp = (state: Snapshot) =>
   state.raid?.boss === "storm-twins" &&
   state.phase === "playing" &&
-  (!state.raid.spire || state.raid.spire.kind === "boss");
+  isBossCourt(state.raid);
 /**
  * The twin to aim at: the one picked with the buttons; during an Ascendant
  * Mirror Charge (no button picked), the twin `myId`'s sign discharges.
