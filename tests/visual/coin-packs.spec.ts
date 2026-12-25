@@ -44,6 +44,10 @@ async function openShop(browser: Browser, o: Opened = {}) {
   );
   if (o.sale === null) await fakeStore(page);
   else await sellCoins(page, o.sale);
+  if (o.sale?.guest)
+    await page.addInitScript(() => {
+      (window as any).__accountPatch = { guest: true };
+    });
   await founderServer(page);
   await shopServer(page, o.shop ?? {});
   const errors = await openLobby(page);
@@ -242,20 +246,81 @@ test("a purchase the server can't take yet is kept, and says it is safe", async 
   await done();
 });
 
-test("a guest sees the packs, can't buy, and is told why", async ({
-  browser,
-}, info) => {
-  const { page, done } = await openCoins(browser, {
-    size: SIZES[0],
-    lang: "vi",
-    sale: { guest: true },
+for (const [lang, size] of [
+  ["vi", SIZES[0]],
+  ["es", SIZES[0]],
+  ["en", SIZES[4]],
+] as const)
+  test(`a guest saves the account first, and comes back (${lang} at ${label(size)})`, async ({
+    browser,
+  }, info) => {
+    const { page, errors, done } = await openCoins(browser, {
+      size,
+      lang,
+      sale: { guest: true },
+    });
+    for (const n of COIN_PACKS.keys())
+      await expect(buy(page, n)).toBeDisabled();
+    const save = packs(page).locator("[data-save-account]");
+    await expect(save).toBeInViewport({ ratio: 1 });
+    expect(
+      await page
+        .locator(".fit-body")
+        .evaluate((e) => e.scrollHeight - e.clientHeight),
+    ).toBeLessThanOrEqual(0);
+    expect(await layoutProblems(page, { phone: size.phone })).toEqual([]);
+    expect(await tileProblems(page)).toEqual([]);
+    await snap(page, info, `coin-packs-guest-${lang}-${label(size)}`);
+    // The player card, its email box ready to type in; closed, the tab again.
+    const card = page.locator(".profile-panel");
+    const email = card.locator("[data-profile-save] input[type=email]");
+    await save.click();
+    await expect(email).toBeFocused();
+    await settle(page);
+    // Its gold button keeps gold on both sides of the word.
+    expect(
+      await card.locator("[data-profile-save] button").evaluate((b) => {
+        const box = b.getBoundingClientRect();
+        const range = document.createRange();
+        range.selectNodeContents(b.querySelector("span")!);
+        const icon = b.querySelector("svg")!.getBoundingClientRect();
+        return Math.min(
+          icon.left - box.left,
+          box.right - range.getBoundingClientRect().right,
+        );
+      }),
+    ).toBeGreaterThanOrEqual(10);
+    await snap(page, info, `coin-packs-save-${lang}-${label(size)}`);
+    await card.locator(".ui-close").click();
+    await expect(packs(page)).toBeVisible();
+    await settle(page);
+    // Gone on to another screen instead: the Shop (kept hidden once closed)
+    // isn't woken, not even under that screen.
+    await save.click();
+    await expect(email).toBeFocused();
+    await page.waitForSelector(".ui-panel-host[data-ui-parked]", {
+      state: "attached",
+    });
+    await page.evaluate(() => {
+      const shop = document.querySelector(".ui-panel-host[data-ui-parked]")!;
+      new MutationObserver(() => ((window as any).__shopWoken = true)).observe(
+        shop,
+        { attributeFilter: ["data-ui-parked"] },
+      );
+    });
+    await page.click('.lobby-rail [data-lobby-action="missions"]');
+    await expect(card).toHaveCount(0);
+    await settle(page);
+    await expect(packs(page)).toBeHidden();
+    expect(await page.evaluate(() => (window as any).__shopWoken)).toBe(
+      undefined,
+    );
+    await expect(
+      page.locator('.lobby-rail [data-lobby-action="missions"]'),
+    ).toHaveAttribute("aria-current", /.+/);
+    expect(errors).toEqual([]);
+    await done();
   });
-  await expect(line(page)).toBeVisible();
-  for (const n of COIN_PACKS.keys()) await expect(buy(page, n)).toBeDisabled();
-  await settle(page);
-  await snap(page, info, "coin-packs-guest-vi-667x375");
-  await done();
-});
 
 for (const [lang, size] of [
   ["en", PHONE],

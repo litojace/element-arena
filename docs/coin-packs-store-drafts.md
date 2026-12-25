@@ -4,6 +4,22 @@
 decides on every line through the coordinating session; the coordinator sets
 the date. How the packs work: [coin-packs.md](coin-packs.md).
 
+## Three questions for the owner
+
+1. **On which day do the new prices start?** Recommended: the day 2.0 comes
+   out, two weeks or more after the notice is mailed. In App Store Connect
+   choose to release 2.0 by hand, so the day is yours and not the review's.
+   Give the day and the notice can go out (section 1).
+2. **Do we put up a Terms page before selling coins?** Recommended: yes, a
+   short one beside the privacy policy, read by a lawyer first. There is none
+   today, and coins that are bought raise questions it should answer: no cash
+   value, refunds, a deleted account (section 6).
+3. **Which countries sell the packs on the first day?** Recommended: every
+   country the game is in except Japan, South Korea and the European Union;
+   add each of those once its rules are checked. The game itself stays there,
+   and its Shop simply has no Coins tab. What we know of those rules comes from
+   search excerpts, not from the official pages (section 7).
+
 ## 1. The notice before the prices go up
 
 ### Where it shows
@@ -344,12 +360,11 @@ read at the source.
 If one of these can't be settled in time, the packs can be left out of that
 country in App Store Connect while the game stays there.
 
-## 8. Questions for the owner
+## 8. Words to approve
 
-1. The date of 2.0's prices, and so of the notice.
-2. The notice's words, and whether the mail alone is enough.
-3. The products' names, the listing line, the reviewer's notes and the
-   privacy and support lines above.
-4. The two lines on refunds and on deleting an account (section 5).
-5. A Terms page: yes or no, and who reads it first (section 6).
-6. Which countries sell the packs on the first day (section 7).
+Besides the three questions at the top, a yes or a change to each of these:
+
+1. The notice's words, and whether the mail alone is enough (section 1).
+2. The products' names, the listing line, the reviewer's notes and the
+   privacy and support lines (sections 2 to 5).
+3. The two lines on refunds and on deleting an account (section 5).

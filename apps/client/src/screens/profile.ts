@@ -56,7 +56,8 @@ export interface ProfileHooks {
   /** Whether a player's card can be opened (a friend), and opening it. */
   isFriend?(id: string): boolean;
   friendCard?(id: string, name: string): void;
-  onClose?(): void;
+  /** `byPlayer`: they dismissed it themselves (ui/hub-panel.ts). */
+  onClose?(byPlayer: boolean): void;
 }
 export interface ProfileScreen {
   refresh(): void;
@@ -382,10 +383,10 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
   const tick = setInterval(render, 30_000);
   panel = openHubPanel(html, {
     host: hooks.host,
-    onClose: () => {
+    onClose: (byPlayer) => {
       closed = true;
       clearInterval(tick);
-      hooks.onClose?.();
+      hooks.onClose?.(byPlayer);
     },
   });
   root().addEventListener("click", onClick);

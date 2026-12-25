@@ -170,6 +170,13 @@
   /* The middle of what is there; from the top once there is too little. */
   margin-block: auto;
 }
+:root[data-ui="poster"] .coin-tab-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 16px;
+}
 :root[data-ui="poster"] .coin-tab-line {
   margin: 0;
   text-align: center;

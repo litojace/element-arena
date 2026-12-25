@@ -136,13 +136,19 @@ apart from everything bought with coins. `coin-tab.ts`, styled in
 - The line over the packs says what coins are for, and that all they buy can be
   earned by playing. (True of what **coins** buy: Mythical skins take Void
   Shards, and the Founder pack's looks come with it alone.) What became of a
-  purchase, or that a guest saves the account first, takes its place.
+  purchase takes its place.
+- **A guest** reads there that the account is saved first, beside the one gold
+  button of the tab, "Save account": it opens the player card on its email box,
+  and closing the card leads back to the tab (going on to another screen
+  doesn't). The prices stay gray, since they can't be pressed yet.
 - A pack the store gives no price for isn't there; with none at all, neither
   is the tab. So the website and Android show nothing.
-- **Six tabs** are more than some rows hold (Spanish and Vietnamese at 667 and
-  812 px, Japanese there too, and all three on a 1024 px tablet). The coin's
-  tab alone gives way there: its word goes out of sight and the coin stays. No
-  letter is squeezed, and its name is still read aloud. Once it is open it
+- **Six tabs** are more than some rows hold: measured on Today, Vietnamese,
+  Spanish and Japanese are 18, 21 and 29 px short at 667 px, and all three are
+  short on a 1024 px tablet. The coin's tab alone gives way there: its word
+  goes out of sight and the coin stays. No letter is squeezed, and its name is
+  still read aloud. English, Chinese and Korean say the word at 667 too, and
+  every language does at 812 and 844 px (without a notch). Once it is open it
   says its word on every screen: the corner beside the tabs gives it the room.
   The corner and the tab carry one name (`shop.coins.tab`; "Nạp xu" in
   Vietnamese, the owner's word).
