@@ -620,7 +620,7 @@ function borrows(
   if (!plain || !isMirrorOf(own, plain, dir, other)) return false;
   if (!tailored && (worn || !holdsMirror(own))) return false;
   const suffix = skinSuffix(id, look),
-    { box: b, originY } = partLayout(id, part, other, look),
+    { box: b } = partLayout(id, part, other, look),
     { x, y } = partLayout(id, part, dir, look),
     ownKey = rigKey(id, dir, part, suffix);
   if (worn) wornLayers.add(ownKey);
@@ -628,8 +628,9 @@ function borrows(
     key: rigKey(id, other, part, suffix),
     width: b[2],
     height: b[3],
+    // Both about this view's own joint: from behind a wing's is lower.
     originX: mirroredOrigin(b, x * 2 + 100),
-    originY,
+    originY: (y * 2 + 130 - b[1]) / b[3],
     x,
     y,
     flipX: true,
