@@ -76,6 +76,8 @@ for (const end of ENDS)
           await resultsProblems(page, {
             inset: screen.inset,
             touch: true,
+            // Safari's bars leave no room for them beside the XP.
+            offers: end.name.startsWith("bot-loss") && screen.height >= 375,
             mayScroll: end.overfull,
           }),
           name,

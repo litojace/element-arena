@@ -8,13 +8,15 @@ export interface ResultsAt {
   inset: Insets;
   /** A finger's 44 px are asked for. */
   touch: boolean;
+  /** Its note has something to press. */
+  offers?: boolean;
   /** More than any stage gives today: its rewards may scroll. */
   mayScroll?: boolean;
 }
 
 /** What is wrong with the results on show; with their Details, if open. */
 export const resultsProblems = (page: Page, at: ResultsAt) =>
-  page.evaluate(({ inset, touch, mayScroll }) => {
+  page.evaluate(({ inset, touch, offers, mayScroll }) => {
     const out: string[] = [],
       sheet = document.querySelector(".rx-sheet"),
       root = document.querySelector<HTMLElement>(".rx")!;
@@ -115,6 +117,9 @@ export const resultsProblems = (page: Page, at: ResultsAt) =>
       return out;
     }
 
+    // What is there to press (practice, an easier bot) is never away in Details.
+    if (offers && !all(".rx-offers button").length)
+      out.push("the note's offers are not on the front");
     const paid = root.querySelector<HTMLElement>(".rx-paid")!;
     const long = paid.classList.contains("is-long");
     if (long && !mayScroll) out.push("the rewards scroll");

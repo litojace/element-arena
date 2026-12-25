@@ -447,6 +447,9 @@
   display: flex;
   gap: 8px;
   margin-top: 6px;
+  /* A finger's 44 px reach this far under a button: counted as its room, or
+     the words seem too many for theirs (fit-words.ts). */
+  padding-bottom: 4px;
 }
 /* What the match paid takes the room it has, evenly. */
 :root[data-ui="poster"] .rx-paid {

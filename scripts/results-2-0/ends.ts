@@ -202,6 +202,16 @@ export const ENDS: End[] = [
     pay: { xpBefore: 5200, coins: 0 },
   },
   {
+    name: "bot-loss-guest",
+    what: "Đánh với bot, thua ba trận liền, không có XP",
+    room: { kind: "pvp", mode: "duel" },
+    end: duel(
+      false,
+      `s.vsBot = "hard"; s.activityStatus = "saved"; s.activityEligible = []; localStorage.setItem("arena-bot-losses", JSON.stringify({ streak: 2 }));`,
+    ),
+    unsaved: true,
+  },
+  {
     name: "teams-win",
     what: "2v2, thắng",
     room: { kind: "pvp", mode: "teams" },

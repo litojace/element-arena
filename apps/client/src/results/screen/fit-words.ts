@@ -36,8 +36,10 @@ export function fitFoot(foot: HTMLElement) {
 
 const paid = (words: HTMLElement) =>
   words.querySelector<HTMLElement>(".rx-paid")!;
+const overflows = (el: HTMLElement) => el.scrollHeight > el.clientHeight + 1;
+/** With nothing paid that part is as tall as its words: the whole is not. */
 const tooMany = (words: HTMLElement) =>
-  paid(words).scrollHeight > paid(words).clientHeight + 1;
+  overflows(paid(words)) || overflows(words);
 
 /**
  * Writes the words, and says what of them went to Details: the note first;
