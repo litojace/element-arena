@@ -156,14 +156,18 @@ export function playBall(o: BallOptions): BallResult {
     frame = 1000 / (o.fps ?? 60),
     count = o.count ?? (o.drill === "shots" ? 100 : 120),
     ballClient = (o.client ?? oldBallClient)();
-  let seed = (o.seed ?? 7) * 7919 + 13;
-  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const stream = (seed: number) => () =>
+      (seed = (seed * 16807) % 2147483647) / 2147483647,
+    random = stream((o.seed ?? 7) * 7919 + 13),
+    // The Plaza's own dice (its townsfolk's day), apart from the shots and
+    // the link: a townsperson more or less changes neither.
+    plazaRandom = stream((o.seed ?? 7) * 104_729 + 17);
   const normal = () =>
     Math.sqrt(-2 * Math.log(random() || 1e-9)) *
     Math.cos(2 * Math.PI * random());
 
   let clock = 0;
-  const world = new PlazaWorld(random, () => T0 + clock);
+  const world = new PlazaWorld(plazaRandom, () => T0 + clock);
   world.join(
     "me",
     "acc",
