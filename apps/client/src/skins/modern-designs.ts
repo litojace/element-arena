@@ -7,7 +7,7 @@ import type { CreaturePart } from "../creature-design";
 import type { ModernTheme } from "./modern-fashion";
 import { drape } from "./drape";
 import { clearOfHead, hatOn, type Hat, type HatOptions } from "./head-fit";
-import { turnedRound } from "./one-side";
+import { FAR_SHOULDER, turnedRound } from "./one-side";
 import { footBehind, slungPole } from "./pole-loop";
 
 /**
@@ -295,13 +295,23 @@ function slungBlade(k: Kit, x0: number, y0: number, x1: number, y1: number) {
   return k.lume("pulse", k.path(edge, "#cfe8ff", k.ink, 1.3), 1, "#cfe8ff") + k.line(`M${at(6, 0)}L${at(len - 1, 0)}`, "#8fb4d8", 1);
 }
 /**
- * Where Tidefin's surfboard has its middle (Stars & Stripes), and the side it
- * leans to: the side away from the tail.
+ * Tidefin's surfboard (Stars & Stripes): its middle, the side it leans to
+ * (away from the tail), how far (degrees) and its layer. A redesigned one has
+ * it strapped across the back, its foot behind the body, its nose out past the
+ * shoulder, under the low gill and over the blade.
  */
 export function surfboardSpot(k: Pick<Kit, "id" | "side" | "back" | "C" | "T">) {
   const s = k.side ? -k.side : turnedRound(k) ? 1 : -1;
-  if (k.back && !turnedRound(k)) return { x: k.C, y: k.T + 4, s };
-  return { x: k.C + s * (k.side ? 34 : 58), y: k.T - 10, s };
+  if (redesignOf(k.id)) return { x: k.C + s * (k.side ? 48 : 42), y: k.T + 8, s, lean: s * 66, part: k.back ? ("scarf" as const) : FAR_SHOULDER, under: false };
+  const at = k.back ? { x: k.C, y: k.T + 4 } : { x: k.C + s * (k.side ? 34 : 58), y: k.T - 10 };
+  return { ...at, s, lean: s * 18, part: k.back ? ("scarf" as const) : ("body" as const), under: !k.back };
+}
+/** The strap a redesigned one wears its surfboard by, over the shoulder it is on. */
+function surfboardStrap(k: Kit, cloth: string) {
+  if (!redesignOf(k.id)) return "";
+  const s = k.side || k.back ? 1 : -1,
+    run = `M${k.C + s * 15} ${k.T - 4}L${k.C - s * 17} ${k.B + 4}`;
+  return `<g data-strap="surfboard">${k.line(run, k.ink, 5.4)}${k.line(run, cloth, 3.6)}</g>`;
 }
 /**
  * Marks a piece carried over the shoulder (`overShoulder`) for
@@ -925,19 +935,19 @@ export const DESIGNS: Partial<Record<ModernTheme, Partial<Record<CharacterId, De
     tidefin(k) {
       const tank = "#ffb347",
         neon = "#ff4fd8";
-      if (k.back) backUnder(k, tank);
+      if (k.back) backUnder(k, tank, surfboardStrap(k, "#2f8fb0"));
       else {
         const c = k.C + k.side * 3;
         k.put("body", torso(k, tank, k.line(`M${k.L} ${k.T + 14}q5 -5 10 0t10 0t10 0t10 0t10 0`, "#ffffff", 1.6) + k.line(`M${k.L} ${k.T + 22}q5 -5 10 0t10 0t10 0t10 0t10 0`, "#2f8fb0", 1.6) +
+          surfboardStrap(k, "#2f8fb0") +
           // A shark-tooth necklace.
           k.line(`M${c - 10} ${k.T}Q${c} ${k.T + 8} ${c + 10} ${k.T}`, "#5a3a22", 0.8) + k.path(`M${c - 2} ${k.T + 4}L${c + 2} ${k.T + 4}L${c} ${k.T + 10}Z`, "#f7f4ee", k.ink, 0.5)));
       }
       // The surfboard behind, its stripe lit, on the side away from the tail.
-      const { x: boardX, y: boardY, s } = surfboardSpot(k);
-      const board = (x: number, y: number) => `<ellipse cx="${x}" cy="${y}" rx="8" ry="30" fill="#f7f4ee" stroke="${k.ink}" stroke-width="1.1" transform="rotate(${s * 18} ${x} ${y})"/>` +
-        k.lume("pulse", `<line x1="${x}" y1="${y - 26}" x2="${x}" y2="${y + 26}" stroke="${neon}" stroke-width="2.2" transform="rotate(${s * 18} ${x} ${y})"/>`, 0, neon);
-      if (k.back) k.put("scarf", board(boardX, boardY));
-      else k.put("body", board(boardX, boardY), true);
+      const { x: boardX, y: boardY, lean, part, under } = surfboardSpot(k);
+      const board = (x: number, y: number) => `<ellipse cx="${x}" cy="${y}" rx="8" ry="30" fill="#f7f4ee" stroke="${k.ink}" stroke-width="1.1" transform="rotate(${lean} ${x} ${y})"/>` +
+        k.lume("pulse", `<line x1="${x}" y1="${y - 26}" x2="${x}" y2="${y + 26}" stroke="${neon}" stroke-width="2.2" transform="rotate(${lean} ${x} ${y})"/>`, 0, neon);
+      k.put(part, board(boardX, boardY), under);
       // Neon shades up on the head.
       if (!k.back) {
         const y = k.ht + 8;

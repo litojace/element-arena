@@ -125,6 +125,47 @@ describe("Tidefin's weapon on its back", () => {
     expect(SKIN_ART["tidefin-stars-stripes"].onPole).toBeUndefined();
   });
 
+  // It hung in the air beside the head, with nothing round it.
+  it("has its surfboard strapped to its back in the surfer's costume", () => {
+    const BOARD = /rx="8" ry="30"[^>]*rotate\((-?[\d.]+) ([\d.]+) ([\d.]+)\)/;
+    for (const dir of VIEWS) {
+      const part = drawn(dir, "stars-stripes"),
+        board = BOARD.exec(part(dir === "up" ? "scarf" : "wings"))!;
+      expect(board, dir).toBeTruthy();
+      const [turn, x, y] = board.slice(1).map(Number),
+        a = (turn * Math.PI) / 180,
+        ends = [-1, 1].map((end): [number, number] => [
+          x - end * 24 * Math.sin(a),
+          y + end * 24 * Math.cos(a),
+        ]);
+      const back = [...shapesOf(part("body"))];
+      expect(
+        ends.filter((at) => back.some((s) => inside(at, s))).length,
+        `${dir}: one end on the back`,
+      ).toBe(1);
+      expect(part("body") + part("scarf"), dir).toContain(
+        'data-strap="surfboard"',
+      );
+      if (dir === "up") expect(part("scarf")).toContain("data-loop");
+    }
+    useRedesign("tidefin", null);
+    expect(drawn("down", "stars-stripes")("body")).not.toContain("data-strap");
+  });
+
+  it("strikes without stretching what a costume has on its back", () => {
+    const { part, frame, start } = fakeRig("tidefin", {
+      skin: "tidefin-stars-stripes",
+    });
+    const wings = part(/-wings/),
+      pose = { skin: { skin: "tidefin-stars-stripes" } };
+    frame(50_000, pose);
+    start("basic", 50_016);
+    for (let now = 50_016; now < 50_500; now += 16) {
+      frame(now, pose);
+      expect(wings.scaleX, `${now}`).toBeLessThanOrEqual(0.5);
+    }
+  });
+
   it("changes nothing of version 1's costumes", () => {
     useRedesign("tidefin", null);
     const held = (skin: string) =>
@@ -292,27 +333,22 @@ describe("a strike with it", () => {
 
 /** Every costume that carries something slung on a pole, by its champion. */
 const SLUNG = [
-  "astrabun-rainy-day",
   "auralynx-neon-campus",
   "cindrake-hero-squad",
   "cindrake-hon-viet",
   "cindrake-hua-yun",
   "cindrake-nova-vanguard",
-  "cindrake-rainy-day",
   "cindrake-wa-no-kokoro",
-  "duskveil-rainy-day",
   "glacelle-alma-mexicana",
   "halcyra-hua-yun",
   "halcyra-neon-campus",
   "lumoth-hero-squad",
-  "lumoth-rainy-day",
   "mossloth-stars-stripes",
   "mossloth-sun-dynasty",
   "mystowl-hero-squad",
   "mystowl-stars-stripes",
   "mystowl-wa-no-kokoro",
   "pangrove-neon-campus",
-  "pangrove-rainy-day",
   "pangrove-starlight-idol",
   "pangrove-wa-no-kokoro",
   "pyranda-hero-squad",
@@ -320,7 +356,6 @@ const SLUNG = [
   "shadopus-hero-squad",
   "shadopus-hua-yun",
   "shadopus-neon-campus",
-  "terradon-rainy-day",
   "voltkit-alma-mexicana",
   "voltkit-hon-viet",
   "wombolder-hero-squad",

@@ -361,6 +361,8 @@ export const tidefinPolished: Redesign = {
     accent: "#27386f",
   },
   ...ownArms(ARM_POSES.tidefin, HANGING),
+  // It has none: what a costume has on its back never stretches as it strikes.
+  wingSpread: 1,
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   backWeapon: TIDEFIN_WEAPON,

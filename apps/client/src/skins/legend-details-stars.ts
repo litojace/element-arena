@@ -1,4 +1,5 @@
 import { turnedRound } from "./one-side";
+import { backLoop } from "./pole-loop";
 import { redesignOf } from "../champion-redesign/registry";
 import { inPawOr, putInPaw, type PropSpot } from "./arm-seat";
 import {
@@ -1040,9 +1041,9 @@ const DETAILS: Details = {
       k.put("flame", arm + xs.map(lens).join("") + studs);
     }
     // The surfboard: drawn where the costume draws it, in its tilt.
-    const { x: bx, y: by, s } = surfboardSpot(k);
+    const { x: bx, y: by, s, lean, part, under } = surfboardSpot(k);
     const board =
-      `<g transform="rotate(${s * 18} ${bx} ${by})">` +
+      `<g transform="rotate(${lean} ${bx} ${by})">` +
       `<ellipse cx="${bx}" cy="${by}" rx="6" ry="27.4" fill="none" stroke="#ff8a3a" stroke-width="1.8"/>` +
       `<ellipse cx="${bx}" cy="${by}" rx="4" ry="24.6" fill="none" stroke="#2f8fb0" stroke-width="1"/>` +
       // A hibiscus off the stringer.
@@ -1068,15 +1069,22 @@ const DETAILS: Details = {
     // The leash, coiled from the tail. On a redesigned one it curls short and
     // outward, clear of the tip of the blade worn there.
     const tail = [
-      bx + Math.sin((-s * 18 * Math.PI) / 180) * 28,
-      by + Math.cos((s * 18 * Math.PI) / 180) * 28,
+      bx + Math.sin((-lean * Math.PI) / 180) * 28,
+      by + Math.cos((lean * Math.PI) / 180) * 28,
     ];
     const coil = redesignOf(k.id)
       ? `q${s * 3} 4 ${s * 6} 1q${s * 3} -3 ${s * 5} 0q${s * 1} 3 ${-s * 2} 3`
       : `q${-s * 4} 4 ${-s * 2} 7q${s * 3} 2 ${s * 1} 5q${-s * 3} 1 ${-s * 1} 4`;
     const leash = k.line(`M${f(tail[0])} ${f(tail[1])}${coil}`, "#2b2f3d", 1);
-    if (k.back) k.put("scarf", board + leash);
-    else k.put("body", board + leash, true);
+    // Its foot lies on a redesigned back, held there by a loop of the strap.
+    const loop = backLoop(
+      k,
+      [bx - Math.sin((lean * Math.PI) / 180) * 17, by + 7],
+      lean,
+      "#2f8fb0",
+      1.7,
+    );
+    k.put(part, board + leash + loop, under);
   },
   // Lady Liberty: lit windows along the crown's band, ridges on its rays and
   // a verdigris edge; the torch gets a gilded flame cage over its fire and a
