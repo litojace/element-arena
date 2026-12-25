@@ -23,3 +23,6 @@ Goldmend victory A (the mended plate) and entrance B (the moon jar). Finished ar
 
 Sheets 5 and 6 are sketches (code: claude/legend-victories-four), High, two winners side by side, pale court (Frostbite
 Lake) and dark court (Neon Rooftop).
+
+Chosen by the owner, 24 Dec ("Hồn Việt B, còn lại A"): the water-puppet pavilion, the winged sun, the winged crest of
+plates and the maedeup knot. Finished art: `../four/`.
