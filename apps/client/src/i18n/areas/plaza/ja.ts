@@ -161,7 +161,7 @@ const lines: Lines<typeof plaza> = {
   "plaza.feed.title": "称号ゲット：{title}",
   "plaza.toast.bookDone": "さかな図鑑コンプリート！称号ゲット：{title}",
   "plaza.fx.goal": "ゴール！",
-  "plaza.toast.goal": "ゴール！決めたね",
+  "plaza.aloud.goal": "ゴール！決めたね",
   "plaza.feed.goal": "{name}がピッチでゴールを決めた",
   "plaza.seconds": "{s}秒",
   "plaza.toast.lapRecord": "新記録：{s}秒！",

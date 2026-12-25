@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openPlaza, snap } from "./helpers";
+import { openPlaza, settle, snap } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
 import { PLAZA_KICK } from "../../packages/shared/src/plaza-ball";
 
@@ -112,8 +112,9 @@ test("four bots in kits, and your goals beside your name", async ({
 });
 
 /** "GOAL!" as you score at the goal `side` attacks from `y` in the pitch's
- * middle: which goal it is at, and what of the HUD, or the toast that says
- * you scored, touches its words at any point of their rise. */
+ * middle: which goal it is at, what of the HUD touches its words at any point
+ * of their rise, and what else tells it: a line for a screen reader, no toast
+ * (it lay over the players and the ball, 25 Dec 2026). */
 async function goalSign(page: Page, side: 0 | 1, y: number) {
   await page.evaluate((y) => {
     const w = window as any;
@@ -126,14 +127,6 @@ async function goalSign(page: Page, side: 0 | 1, y: number) {
     const w = window as any,
       me = [...w.__plazaWorld.visitors.values()][0].profile.id;
     w.__sock.fire("plaza-news", { kind: "goal", id: me, name: "Mia", side });
-    const toast = document.querySelector<HTMLElement>("#toast")!,
-      left = toast.offsetLeft - toast.offsetWidth / 2,
-      said = {
-        x0: left,
-        y0: toast.offsetTop,
-        x1: left + toast.offsetWidth,
-        y1: toast.offsetTop + toast.offsetHeight,
-      };
     const sign = w.__plaza.signs().at(-1),
       cv = document.querySelector<HTMLCanvasElement>(".plaza-layer canvas")!,
       g = document.createElement("canvas").getContext("2d")!,
@@ -151,17 +144,26 @@ async function goalSign(page: Page, side: 0 | 1, y: number) {
       y0: at.y - (m.actualBoundingBoxAscent + 50) * Z,
       y1: at.y + (40 + by.actualBoundingBoxDescent) * Z,
     };
-    const cut = [said, ...w.__plaza.hudCovers().rects].filter(
-      (c: any) =>
-        c.x0 < box.x1 && c.x1 > box.x0 && c.y0 < box.y1 && c.y1 > box.y0,
-    );
+    const cut = w.__plaza
+      .hudCovers()
+      .rects.filter(
+        (c: any) =>
+          c.x0 < box.x1 && c.x1 > box.x0 && c.y0 < box.y1 && c.y1 > box.y0,
+      );
     const onScreen =
       box.x0 >= 0 &&
       box.y0 >= 0 &&
       box.x1 <= cv.clientWidth &&
       box.y1 <= cv.clientHeight;
-    const toasted = toast.classList.contains("show") && toast.offsetWidth > 44;
-    return { text: sign.text, by: sign.by, x: sign.x, cut, onScreen, toasted };
+    return {
+      text: sign.text,
+      by: sign.by,
+      x: sign.x,
+      cut,
+      onScreen,
+      toasted: document.querySelector("#toast")!.classList.contains("show"),
+      aloud: document.querySelector("#pz-aloud")!.textContent,
+    };
   }, side);
 }
 
@@ -187,10 +189,72 @@ test("GOAL! stands whole at the goal the ball went into", async ({ page }) => {
           x: side === 0 ? 2580 : 1980,
           cut: [],
           onScreen: true,
-          toasted: true,
+          toasted: false,
+          aloud: "GOAL! You scored",
         });
   }
   expect(errors).toEqual([]);
+});
+
+test("somebody else's goal is told by the sign alone at the pitch", async ({
+  page,
+}) => {
+  await openPlaza(page);
+  const told = await page.evaluate(() => {
+    const w = window as any;
+    w.__plazaPosition(2280, 900);
+    w.__plaza.place({ x: 2280, y: 900 });
+    w.__sock.fire("plaza-news", {
+      kind: "goal",
+      id: "someone",
+      name: "Mia",
+      side: 0,
+    });
+    return {
+      signs: w.__plaza.signs().map((s: any) => s.by),
+      feed: document.querySelector("#pz-feed")!.textContent,
+      toast: document.querySelector("#toast")!.classList.contains("show"),
+      aloud: document.querySelector("#pz-aloud")!.textContent,
+    };
+  });
+  expect(told).toEqual({
+    signs: ["Mia"],
+    feed: "",
+    toast: false,
+    aloud: "Mia scored a goal on the pitch",
+  });
+});
+
+test("the day's first goal's coins don't cover the match", async ({
+  page,
+}, info) => {
+  await openPlaza(page);
+  // At the pitch under the header; elsewhere in the toast's usual place.
+  for (const [x, y, high] of [
+    [2280, 900, true],
+    [1500, 900, false],
+  ] as const) {
+    await page.evaluate(
+      ([x, y]) => {
+        const w = window as any,
+          before = structuredClone(w.__plaza.progress);
+        w.__plazaPosition(x, y);
+        w.__plaza.place({ x, y });
+        before.quests.goal = { n: 0, done: false };
+        w.__sock.fire("plaza-progress", before);
+        const after = structuredClone(before);
+        after.quests.goal = { n: 1, done: true };
+        w.__sock.fire("plaza-progress", after);
+      },
+      [x, y],
+    );
+    const toast = page.locator("#toast.show");
+    await expect(toast).toHaveText("+15 coins");
+    await settle(page);
+    const box = (await toast.boundingBox())!;
+    await snap(page, info, `orb-ball-coins-${high ? "pitch" : "away"}`);
+    expect(box.y + box.height < 375 / 2 - 40, `at ${x}, ${y}`).toBe(high);
+  }
 });
 
 test("news of a goal shows no sign to someone away from the pitch", async ({

@@ -161,7 +161,7 @@ const lines: Lines<typeof plaza> = {
   "plaza.feed.title": "칭호 획득: {title}",
   "plaza.toast.bookDone": "물고기 도감 완성! 칭호 획득: {title}",
   "plaza.fx.goal": "골!",
-  "plaza.toast.goal": "골! 득점했어요",
+  "plaza.aloud.goal": "골! 득점했어요",
   "plaza.feed.goal": "{name} 님이 경기장에서 골을 넣었어요",
   "plaza.seconds": "{s}초",
   "plaza.toast.lapRecord": "신기록: {s}초!",

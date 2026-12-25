@@ -378,7 +378,12 @@ export function openPlaza(options: PlazaScreenOptions) {
       return true;
     }
   })();
-  const pzToast = (m: string) => options.toast(m);
+  /** On the pitch or watching it: where a goal's sign shows. */
+  const atPitch = () => inPitch(P.x, P.y, WATCHING);
+  /** The Plaza's toast. At the pitch a phone shows it under the header: its
+   * usual place is the pitch's middle, over the players and the ball. */
+  const pzToast = (m: string) =>
+    options.toast(m, undefined, atPitch() ? "top" : undefined);
   /** The map's walk and its "Walking to…" toast (plaza-map-walk.ts). */
   const mapWalk = mapWalkToast({
     toast: pzToast,
@@ -1106,6 +1111,10 @@ export function openPlaza(options: PlazaScreenOptions) {
     setTimeout(() => d.classList.add("out"), 5200);
     setTimeout(() => d.remove(), 6000);
   }
+  /** For a screen reader only: what the picture already says. */
+  const sayAloud = (line: string) => {
+    need("pz-aloud").textContent = line;
+  };
   /** An event's headline for a moment: its name between two glowing orbs,
    * popping in, and its line rising under it (themes/poster/plaza.css). */
   function banner(name: string, sub: string, color: string) {
@@ -1131,10 +1140,14 @@ export function openPlaza(options: PlazaScreenOptions) {
       // At the goal it went into: the ball may be back on the centre spot
       // by the time the news comes.
       const mouth = goalMouth(n.side === 0 ? 0 : 1);
-      // Said first: the sign keeps clear of it.
-      if (n.id === meId) pzToast(t("plaza.toast.goal"));
-      else feed(n.id, t("plaza.feed.goal", { name: who }));
-      if (inPitch(P.x, P.y, WATCHING)) {
+      if (!atPitch()) feed(n.id, t("plaza.feed.goal", { name: who }));
+      else {
+        // The sign says it, and whose it is: no box of words over the match.
+        sayAloud(
+          n.id === meId
+            ? t("plaza.aloud.goal")
+            : t("plaza.feed.goal", { name: bot?.bot ? bot.name : n.name }),
+        );
         const text = t("plaza.fx.goal"),
           // A person's goal says whose it is: they are on no side.
           by = bot?.bot ? undefined : n.name,

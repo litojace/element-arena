@@ -160,7 +160,7 @@ const lines: Lines<typeof plaza> = {
   "plaza.feed.title": "获得称号：{title}",
   "plaza.toast.bookDone": "鱼类图鉴集齐！获得称号：{title}",
   "plaza.fx.goal": "进球！",
-  "plaza.toast.goal": "进球！你得分啦",
+  "plaza.aloud.goal": "进球！你得分啦",
   "plaza.feed.goal": "{name} 在球场进球了",
   "plaza.seconds": "{s} 秒",
   "plaza.toast.lapRecord": "新纪录：{s} 秒！",

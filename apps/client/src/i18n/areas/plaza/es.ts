@@ -161,7 +161,7 @@ const lines: Lines<typeof plaza> = {
   "plaza.feed.title": "Título ganado: {title}",
   "plaza.toast.bookDone": "¡Libro de peces completo! Título ganado: {title}",
   "plaza.fx.goal": "¡GOL!",
-  "plaza.toast.goal": "¡GOOOL! Anotaste",
+  "plaza.aloud.goal": "¡GOOOL! Anotaste",
   "plaza.feed.goal": "{name} metió gol en la cancha",
   "plaza.seconds": "{s} s",
   "plaza.toast.lapRecord": "¡Nuevo récord: {s} s!",
