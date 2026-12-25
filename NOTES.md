@@ -358,3 +358,10 @@ add ours only.
 `lost-lines.py` prints one line, chapter 3's (`story-keeper-page.ts`);
 `silent-reverts.py` prints only lines chapter 6 replaces, and
 `story.goal.feat.gloomshade`, whose newer words are chapter 3's.
+
+**Checked on 5cbcbe990 (25 Dec):** comics 214 pass, 0 fail (141 of chapter 6's
+own with the letters check at 2% narrower and wider, 73 shared); integration,
+typecheck and build pass. The five pages of the calm list were looked at on Low
+graphics and with Reduce motion (`calm/`): the two landed embers are there on
+both canyon pages, and nothing a line speaks of is missing.
+`claude/story-ch6-previously` is merged up: 51a9c2e5d.
