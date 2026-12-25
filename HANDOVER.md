@@ -1,4 +1,4 @@
-# Signature effects: hand-over (25 Dec 2026, 07:05 UTC)
+# Signature effects: hand-over (25 Dec 2026, 08:00 UTC)
 
 For whoever takes this over. LEAD (account 2) gives the CI slots; account 1's
 LEAD merges, from heads named on issue #320. We never merge ourselves.
@@ -7,12 +7,11 @@ LEAD merges, from heads named on issue #320. We never merge ourselves.
 
 | PR | Branch, head | State |
 | --- | --- | --- |
-| #1709 | `claude/slow-skin-tests`, `e0fc50e7f` | green, named on #320, goes in before #1694 |
-| #1694 | `claude/mythic-moments`, `d3ec98ef7` | green, named on #320: a merge commit (it carries #1681, #1688, #1693) |
-| #1698 | `claude/legend-victories-four`, `6574ea103` | full run 51737152310 under way. Green: `ccr/ready_for_review`, name head and run on #320 (merge commit, after #1694), tell LEAD |
-| one-scene | `claude/one-scene`, `743fdc839` or later | PR not open yet: a draft on top of #1698, once its unit suite and page specs pass. **Its slot is given**: start its full run as soon as #1698's run is green, and tell LEAD when it starts |
-| polish | `claude/firebird-chest`, `09c72fea8` | approved pictures; merge one-scene in, then a PR. Takes the slot after one-scene |
-| #1710 | `claude/still-smoke` | to close, with a line to the one-scene PR: its commit is in there |
+| #1709, #1694 | | merged |
+| #1698 | `claude/legend-victories-four`, `6574ea103` | green (run 51737152310), ready, named on #320: a merge commit |
+| #1712 (one-scene) | `claude/one-scene`, main merged in | draft; full run started about 08:00 UTC. Green: `ccr/ready_for_review`, name head and run on #320 (after #1698), tell LEAD. LEAD has approved its pictures, the crowd's burst too |
+| polish | `claude/firebird-chest`, `09c72fea8` | approved pictures; merge one-scene in, then a PR of its own. Takes the slot after #1712 |
+| #1710 | | closed, its commit is in #1712 |
 
 ## What one-scene holds
 
@@ -22,8 +21,9 @@ LEAD merges, from heads named on issue #320. We never merge ourselves.
 4. The Plaza's crowd: own scenes play for you and the nearest five, settled as
    the scene starts (`settleNear` in `plaza/plaza-cosmetics.ts`,
    `tests/unit/plaza-crowd.test.ts`). Twenty winning at once, ms a frame in the
-   browser without a GPU: Legendaries 14 to 28 before, 8.5 to 12 after; Void
-   Knights 13 to 9; Goldmend 30 to 15. Standing 3.3 to 4.6 (Mythicals 6 to 7).
+   browser without a GPU: Legendaries 14 to 28 before, 7.4 to 12.3 after; Void
+   Knights 13 to 9; Goldmend 30 to 14.4 (14 before #1694). The crowd throws a
+   burst instead (`skins/crowd-burst.ts`). Standing 3.3 to 4.6 (Mythicals 6 to 7).
 5. Two Japanese Shop cards.
 
 Pictures for its PR: `one-scene/` on this branch (approved by LEAD).
