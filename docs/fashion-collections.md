@@ -275,26 +275,30 @@ with its own costume and accessories (`modern-designs.ts` for five of them,
 `modern-viet.ts` for the rest), and a body colour of its own (see Body
 colours below).
 
-| Champion  | Skin                | Figure and what glows                                                              |
-| --------- | ------------------- | ---------------------------------------------------------------------------------- |
-| Voltkit   | Đèn Ông Sao         | Trung Thu: áo bà ba, a star lantern on a pole (candle glow)                        |
-| Cindrake  | Thánh Gióng         | Iron armour scales, its flame crest kept, a golden bamboo stalk with lit nodes     |
-| Tidefin   | Hoa Đăng            | Áo dài with carp-scale embroidery, nón lá crowned by a lotus lamp                  |
-| Auralynx  | Võ Sư Vovinam       | Blue võ phục, glowing belt knot and tails, red headband                            |
-| Lumoth    | Đèn Lồng Hội An     | Yellow áo dài with lantern embroidery, a silk lantern on each antenna              |
-| Mystowl   | Liền Chị Quan Họ    | Nón quai thao with shimmering tassels, yếm with gold embroidery, áo tứ thân        |
-| Terradon  | Kim Quy             | Áo dài for men with a Đông Sơn drum sun, khăn đóng, the returned sword glowing     |
-| Duskveil  | Đèn Kéo Quân        | Áo the of dark gauze, a revolving lantern whose panes light in turn                |
-| Coilemur  | Nghệ Nhân Đàn Bầu   | Brown áo the, the monochord on the back with a humming lit string                  |
-| Pyranda   | Hạt Dẻ Phố Cổ       | Khăn mỏ quạ, a shoulder pole with baskets of chestnuts glowing like embers         |
-| Glacelle  | Sương Sa Pa         | Indigo H'Mông blouse with embroidered bands, a silver neck ring that shines        |
-| Halcyra   | Chim Lạc Đông Sơn   | A crown of Lạc-bird feathers lit at the tips, a bronze drum-sun breastplate        |
-| Sunbara   | Xuân Hoa Mai        | Red áo dài with twinkling hoa mai, khăn vấn, the yuzu kept as a Tết quất           |
-| Astrabun  | Thỏ Ngọc Cung Trăng | White áo dài with moon and clouds, a full moon glowing behind the head, a mooncake |
-| Wombolder | Mùa Lúa Chín        | Áo nâu, a gùi of ripe rice whose grains twinkle                                    |
-| Shadopus  | Tướng Hát Bội       | Pheasant plumes, four command flags with lit borders                               |
-| Pangrove  | Đầm Sen Đồng Tháp   | Pink áo bà ba, a lotus leaf worn as a hat with a glowing bud                       |
-| Mossloth  | Ông Đồ              | Black áo the, round spectacles, a calligraphy scroll whose ink glows               |
+| Champion  | Skin                | Figure and what glows                                                                |
+| --------- | ------------------- | ------------------------------------------------------------------------------------ |
+| Voltkit   | Đèn Ông Sao         | Trung Thu: áo bà ba, an Ông Địa mask, a star lantern slung on a rod (living flame)   |
+| Cindrake  | Thánh Gióng         | Iron armour scales, its flame crest kept, a golden bamboo stalk with lit nodes       |
+| Tidefin   | Hoa Đăng            | Silk áo dài with river scales, a lotus collar, a poem hat, a lotus lamp on a palm    |
+| Auralynx  | Võ Sư Vovinam       | Blue võ phục, glowing belt knot and tails, red headband                              |
+| Lumoth    | Đèn Lồng Hội An     | Yellow áo dài with lantern embroidery, a silk lantern on each antenna                |
+| Mystowl   | Liền Chị Quan Họ    | Nón quai thao with shimmering tassels, yếm with gold embroidery, áo tứ thân          |
+| Terradon  | Kim Quy             | Áo dài for men with a Đông Sơn drum sun, khăn đóng, the returned sword glowing       |
+| Duskveil  | Đèn Kéo Quân        | Áo the of dark gauze, a revolving lantern whose panes light in turn                  |
+| Coilemur  | Nghệ Nhân Đàn Bầu   | Brown áo the, the monochord on the back with a humming lit string                    |
+| Pyranda   | Hạt Dẻ Phố Cổ       | Khăn mỏ quạ, a shoulder pole with baskets of chestnuts glowing like embers           |
+| Glacelle  | Sương Sa Pa         | Black H'Mông hemp: cross-stitch, a pleated batik skirt, a turban, silver that shines |
+| Halcyra   | Chim Lạc Đông Sơn   | A crown of Lạc-bird feathers lit at the tips, a bronze drum-sun breastplate          |
+| Sunbara   | Xuân Hoa Mai        | Red áo dài with twinkling hoa mai, khăn vấn, the yuzu kept as a Tết quất             |
+| Astrabun  | Thỏ Ngọc Cung Trăng | White áo dài with moon and clouds, a full moon glowing behind the head, a mooncake   |
+| Wombolder | Mùa Lúa Chín        | Áo nâu, a gùi of ripe rice whose grains twinkle                                      |
+| Shadopus  | Tướng Hát Bội       | Pheasant plumes, four command flags with lit borders                                 |
+| Pangrove  | Đầm Sen Đồng Tháp   | Pink áo bà ba, a lotus leaf worn as a hat with a glowing bud                         |
+| Mossloth  | Ông Đồ              | Black áo the, round spectacles, a calligraphy scroll whose ink glows                 |
+
+Voltkit, Tidefin and Glacelle wear tailored costumes on the 2.0 bodies (see
+Tailoring for the 2.0 bodies below); the rest are still drawn the older way,
+as are those three on a champion in version 1's body.
 
 As a Legendary some champions trade their own prop for one of their story (`modern-viet-legend.ts`): Astrabun's mallet becomes a Trung Thu
 rabbit lantern on a bamboo rod (its head repainted, a lantern drawn over it),
@@ -319,7 +323,7 @@ pieces below). The signature effects (`epic-signature-fx.ts`, table `viet`):
   silver rings, Lạc birds, a hoa mai in bloom, the full moon and jade pestle,
   ripe rice, the general's flags, a lotus pond, a calligraphy stroke).
 - Moving: a trail of petals at the feet; idle, a soft gold glint at the
-  collar and, with the ambient budget, a petal now and then. Names are
+  collar (not on a tailored costume, which has no medallion there) and, with the ambient budget, a petal now and then. Names are
   Vietnamese: the display face loads its Vietnamese letters
   (`barlow-condensed-vietnamese-*.woff2`), and one-line names leave room in
   their clip for marks above and below. Migration
@@ -737,6 +741,85 @@ marks an Epic never has, so its price shows on the fighter itself:
   the pirates' doubloon set with a ruby, Hồn Việt's jade ngọc bội with a
   red knot, Stars & Stripes' star medal on a ribbon; its gem glints.
   `CLASP_SKIP` lists any costume whose own collar piece it would crowd.
+
+## Tailoring for the 2.0 bodies
+
+A tailored costume is drawn on the 2.0 body itself, in the body's own art
+units, so its lines, light and scale are the champion's. The first three are
+Hồn Việt's Voltkit, Tidefin and Glacelle (25 Dec 2026). Start the next one
+from this kit (`apps/client/src/skins/tailored/`), not from zero:
+
+| File                                 | Its job                                                             |
+| ------------------------------------ | ------------------------------------------------------------------- |
+| `types.ts`, `wear.ts`                | What a costume is; putting its pieces on the champion's layers      |
+| `bodice.ts`, `armhole.ts`            | The garment's front or back, and how a sleeve joins it              |
+| `sleeve.ts`                          | A sleeve along the arm's own spine, resting or raised               |
+| `fabric.ts`, `folds.ts`, `pleats.ts` | Silk, cotton and hemp; folds, hems, seams, the head's shade; pleats |
+| `drape.ts`                           | Where a print or a stitch lands on cloth that goes round a body     |
+| `glow.ts`, `ribbon.ts`, `props/`     | What gives light; flying ribbons; hats, lamps, masks and silver     |
+| `costumes/<champion>/`               | One costume: only how it is cut                                     |
+| `preview.ts`, `index.ts`             | Which direction the game wears, and asking for another in a review  |
+
+**Cut**
+
+- **Begin with the real garment.** Look up how it is cut, closed and worn, and
+  what each piece is called, before you draw. The cut is what tells one region
+  from another at phone size; the embroidery only confirms it.
+- **No ink above the armpit.** The outline starts at the armpit, from nothing,
+  and runs round the hem to the other one (`openShoulders`). Above it bodice
+  and sleeve share one plain color (`shoulderCloth`), and only a seam in the
+  cloth's own shade joins them. A line across the shoulder or chest reads as a
+  sleeve laid on top.
+- **A sleeve leaves only the paw** of the champion's own arm (`keep`), or fur
+  shows at the armhole.
+- **A hem is an edge with a thickness** (`hem`): a turned band, lit along its
+  fold, with a thin shade under it. It goes round the body, so it bows down in
+  front, and prints follow it (`drape`).
+- **Front, side and back are one garment.** Draw the three together. The right
+  view is the left one mirrored, so write nothing for it.
+- **What is see-through needs its own ground.** Glacelle's fin melts into the
+  body at its root; over dark cloth the jacket and the far sleeve showed
+  through. A patch of the same ice lies behind it (`nearRoot`).
+
+**Headwear.** Fit it in the side view first ("A hat is worn", below). A brim or
+band crosses the brow above the eyes; big ears come out beside or behind it.
+Put the shade it throws, its strap and its ribbons on the head's own layer,
+and only the hat on `flame`.
+
+**Back pieces.** From behind they lie over the garment and its collar. Show
+what holds them on: a cord, a ribbon or a sash, seen from every side. In
+profile, whatever hangs in front goes behind the near arm: scarf ends drawn
+over it hid the arm that casts.
+
+**Held things**
+
+- Choose the paw the champion does not cast or draw its weapon with.
+- A lamp or a bowl on a palm stays level in every pose: `carries: "armL"`.
+- Something large is easier on the back than in a paw: both arms stay free.
+- Draw a bolder version for a fight (`small`): the same shape and colors, less
+  detail. The Lobby and the Shop keep the whole one.
+
+**What each trick costs.** Measured with six fighters, the CPU slowed 4x. A
+costume may take 194,036 px of texture and half a second more loading than the
+one it replaces.
+
+| Trick                        | Cost, and what to do                                                             |
+| ---------------------------- | -------------------------------------------------------------------------------- |
+| A glowing piece (`lit`)      | One more texture for its part, for each kind and turn: use one kind a part       |
+| Clips, masks and gradients   | Slow to decode: prefer plain shapes, and keep one soft edge where it shows       |
+| A wide piece on a small part | The part's whole texture grows: put it on the head's or the body's               |
+| Another drawing by stage     | Drawn again each time: a costume is the same at all three stages                 |
+| The right view               | Nothing: the rig shows the left's pictures flipped (`animation/mirrored-art.ts`) |
+
+**Checking one**
+
+- `scripts/costumes-2-0/directions.ts`: front, side and back beside the drawing
+  it replaces, at any zoom.
+- `scripts/champion-redesign/cost.ts` (`COST_SKIN`, `COST_TAILORED`): texture
+  area and size of the drawing.
+- `scripts/costumes-2-0/game/`: a real court, the Lobby, and loading time.
+- After any change to a drawing, measure its crops again
+  (`scripts/rig-bounds/`) and commit the result.
 
 ## Legendary headwear and props
 
