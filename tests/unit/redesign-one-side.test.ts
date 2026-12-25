@@ -39,6 +39,11 @@ const FINE: Record<string, [why: string, ...paints: string[]]> = {
     "#ff4fd8",
     "#ffd84a",
   ],
+  "tidefin-hon-viet": [
+    "petals of a collar right round the neck",
+    "#a72458",
+    "#c4527c",
+  ],
   "tidefin-alma-mexicana": [
     EMBROIDERY,
     "#ff3a8a",

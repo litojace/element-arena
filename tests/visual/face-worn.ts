@@ -28,6 +28,7 @@ export const WORN_ON_THE_FACE: Readonly<Record<string, string>> = {
   "sunbara-sky-pirates": "the parrot on its near shoulder leans on the cheek",
   "sunbara-stars-stripes": "star-shaped glasses",
   "sunbara-sun-dynasty": "the headdress's side flaps",
+  "tidefin-hon-viet": "the chin strap of its poem hat",
   "voltkit-neon-campus": "headphones over the ears",
   "voltkit-stars-stripes": "a helmet's headset mic",
   "wombolder-moonlit-tea": "the hairpin's beads hang before its brow",

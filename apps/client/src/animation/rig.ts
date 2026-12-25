@@ -485,14 +485,19 @@ export class FighterRig {
     this.raised = raised;
     for (const arm of ["armL", "armR"] as const) {
       const image = this.images.get(arm)!;
+      const own = rigKey(this.character, dir, arm, this.suffix);
       const art = raised[arm] ? this.raisedArt(dir, arm) : undefined;
-      const key = art?.key ?? rigKey(this.character, dir, arm, this.suffix);
-      const flipX = !!art?.flipX;
+      const lent = art ? undefined : this.lentFor(own);
+      const key = art?.key ?? lent?.key ?? own;
+      const flipX = !!(art?.flipX || lent);
       const shown = image.texture.key;
       if ((shown === key || shown === putAwayKey(key)) && image.flipX === flipX)
         continue;
-      const origin = art?.origin ??
-        artOrigins.get(key) ?? [image.originX, image.originY];
+      const origin =
+        art?.origin ??
+        (lent
+          ? ([lent.originX, lent.originY] as const)
+          : (artOrigins.get(key) ?? ([image.originX, image.originY] as const)));
       showTexture(image, key, origin, flipX);
     }
   }
@@ -522,12 +527,14 @@ export class FighterRig {
     const key = rigKey(this.character, dir, part, this.layersSuffix);
     return this.layers.get(key) ?? mirroredArt.get(key);
   }
+  /** The picture a view borrows for a part it has none of its own for. */
+  private lentFor(own: string) {
+    return this.scene.textures.exists(own) ? undefined : mirroredArt.get(own);
+  }
   /** Show a part as this look draws it in a view, or as that view borrows it. */
   private show(image: Phaser.GameObjects.Image, dir: Facing, part: Part) {
     const own = rigKey(this.character, dir, part, this.suffix);
-    const lent = this.scene.textures.exists(own)
-      ? undefined
-      : mirroredArt.get(own);
+    const lent = this.lentFor(own);
     // The worn texture's own pivot: a costume's crop can be wider.
     const { originX, originY } = lent ?? image,
       origin = lent ? undefined : artOrigins.get(own);
@@ -658,7 +665,10 @@ export class FighterRig {
     const own = rigKey(this.character, this.dir, "body", this.suffix);
     const copy = seatedKey(own);
     const key = seated && this.scene.textures.exists(copy) ? copy : own;
-    if (body.texture.key !== key) body.setTexture(key);
+    if (body.texture.key !== key) {
+      if (key === own) this.show(body, this.dir, "body");
+      else body.setTexture(key);
+    }
     this.tucked = seated;
   }
   /**
@@ -1548,12 +1558,14 @@ export class FighterRig {
     // Underground (Tunnel): only its mound of dirt shows.
     if (pose.mound)
       for (const image of this.images.values()) image.setVisible(false);
-    if (redesign && !this.raised.armR)
+    if (redesign && !this.raised.armR) {
+      const own = rigKey(this.character, dir, "armR", this.suffix);
       this.mallet.show(
-        rigKey(this.character, dir, "armR", this.suffix),
+        this.lentFor(own)?.key ?? own,
         !!pose.swinging,
         dt * 1000,
       );
+    }
     this.syncWash(pose.wash);
     this.syncGlow(now, pose.ambient !== false, reduced);
     this.effects.clear();

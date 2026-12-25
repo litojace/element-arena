@@ -235,10 +235,8 @@ describe("a big prop on arms that hang", () => {
     }
   });
 
-  it.each([
-    ["voltkit", "pole"],
-    ["terradon", "hilt"],
-  ] as const)(
+  // (Voltkit's lantern pole: tailored-props.test.ts.)
+  it.each([["terradon", "hilt"]] as const)(
     "%s's %s over its shoulder is as far out and as high from behind",
     (id, name) => {
       const spot = (dir: View, layer: CreaturePart) => {

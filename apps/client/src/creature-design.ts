@@ -5,6 +5,8 @@ import { onRaisedArm } from "./skins/arm-seat";
 import { onRaisedShoulder } from "./skins/shoulder-seat";
 import { nearEarInFront } from "./skins/ear-and-hat";
 import { sleeveOf } from "./skins/sleeves";
+import { tailoredFor } from "./skins/tailored/preview";
+import { wearTailored } from "./skins/tailored/wear";
 import { underMantle } from "./skins/under-mantle";
 import { headSeat } from "./skins/head-seat";
 import { CHAMPION_LINE_MAX, CHAMPION_OUTLINE, outlined } from "./art-outline";
@@ -230,6 +232,7 @@ export function creatureLayers(
   worn?: SkinLook | null,
   flat: Flat = false,
   arms: ArmPose = "rest",
+  small = false,
 ) {
   const look = lookFor(id, worn);
   const art = look ? SKIN_ART[look.skin] : undefined;
@@ -1205,7 +1208,8 @@ export function creatureLayers(
     replaced: [...(art?.replaces ?? []), ...(art?.replacesRedesigned ?? [])],
     crowned: !!art?.mythic,
     arms,
-    sleeve: sleeveOf(id, art, p),
+    // A tailored costume sews its own.
+    sleeve: tailoredFor(look?.skin) ? null : sleeveOf(id, art, p),
     nearEarInFront: nearEarInFront(id, art),
   });
   if (layers.head) layers.head = settleMouths(layers.head, mood);
@@ -1213,7 +1217,18 @@ export function creatureLayers(
     if (layers[part])
       layers[part] = `<g transform="${proportion(part)}">${layers[part]}</g>`;
   if (art && look)
-    dressLayers(id, dir, look, art, p, prefix, layers, flat, arms === "raised");
+    dressLayers(
+      id,
+      dir,
+      look,
+      art,
+      p,
+      prefix,
+      layers,
+      flat,
+      arms === "raised",
+      small,
+    );
   // Seen from behind, the paw that holds something is on the other side
   // (REAR_ARMS_MIRRORED): both arms, with all they carry, are mirrored.
   if (back && REAR_ARMS_MIRRORED.has(id))
@@ -1247,6 +1262,7 @@ function dressLayers(
   layers: Record<CreaturePart, string>,
   flat: Flat,
   raised: boolean,
+  small: boolean,
 ) {
   if (!raised) underMantle(id, dir, art, layers, prefix);
   // The champion's own pieces a Mythical swaps for its armour. Anatomy that
@@ -1267,7 +1283,9 @@ function dressLayers(
   }
   // A skin that hands its champion something else takes the held piece off
   // (Tidefin's fin-blade, Pyranda's chestnut, Duskveil's lantern body).
-  const off = pieceTakenOff(art, !!redesignOf(id));
+  const off = tailoredFor(look.skin)?.heldOff
+    ? "all"
+    : pieceTakenOff(art, !!redesignOf(id));
   if (off) takeOffHeld(layers, off);
   // A skin's re-forged weapon: Astrabun's mallet handle and head.
   if (art.weapon) reforge(layers, art.weapon);
@@ -1280,12 +1298,20 @@ function dressLayers(
       .filter((s) => stage >= s.stage)
       .map((s) => s.accessory),
   ];
+  const tailored = tailoredFor(look.skin);
+  if (tailored)
+    wearTailored(layers, tailored, {
+      dir,
+      arms: raised ? "raised" : "rest",
+      small,
+      outfit: look.skin,
+    });
   /** How much of a layer is what a skin holds, under a redesigned arm. */
   const inPaw: Partial<Record<CreaturePart, number>> = {};
   const arm = layers.armR;
   let holding = false;
   const earOut = !!layers.ears && !!redesignOf(id)?.earsBehind;
-  for (const a of extras)
+  for (const a of tailored ? [] : extras)
     for (const [own, svg] of accessorySvg(a, id, dir, p, look.skin)) {
       // Headwear rides the head, not an animated crest; a back piece never
       // spins with a ring (skinPieceLayer).
@@ -1366,7 +1392,10 @@ export function creatureSvg(
 ) {
   return creatureSvgRenderer(id, dir, mood, look, flat)(part, viewBox);
 }
-/** Prepare a look once when several cropped textures share the same drawing. */
+/**
+ * Prepare a look once when several cropped textures share the same drawing.
+ * `small`: for a fight's textures (skins/tailored/types.ts, `TailorView`).
+ */
 export function creatureSvgRenderer(
   id: CharacterId,
   dir: Facing,
@@ -1374,6 +1403,7 @@ export function creatureSvgRenderer(
   look?: SkinLook | null,
   flat: Flat = false,
   arms: ArmPose = "rest",
+  small = false,
 ) {
   const { defs, layers: drawn } = creatureLayers(
     id,
@@ -1382,6 +1412,7 @@ export function creatureSvgRenderer(
     look,
     flat,
     arms,
+    small,
   );
   const redesigned = redesignOf(id) !== undefined;
   // Lines at the weight the game draws them (art-outline.ts).
