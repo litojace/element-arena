@@ -17,13 +17,14 @@ import {
   watchFounderPrice,
   type FounderDeps,
 } from "./founder-purchase";
+import type { StoreSection } from "./save-account";
 
 /** Who the purchases are for; none in tests without a store. */
 export interface StoreHooks {
   founder?: FounderDeps;
   coinPacks?: CoinDeps;
-  /** A guest saves their account, and comes back to the Coins tab. */
-  saveAccount?(): void;
+  /** A guest saves their account, and comes back to the tab they were on. */
+  saveAccount?(from: StoreSection): void;
 }
 
 export function openShopStore(hooks: StoreHooks, redraw: () => void) {
@@ -44,7 +45,8 @@ export function openShopStore(hooks: StoreHooks, redraw: () => void) {
       else if (d.founderRestore !== undefined && founder)
         void restoreFounder(founder);
       else if (d.coinsBuy && coinPacks) void buyCoins(coinPacks, d.coinsBuy);
-      else if (d.saveAccount !== undefined) hooks.saveAccount?.();
+      else if (d.saveAccount)
+        hooks.saveAccount?.(d.saveAccount as StoreSection);
       else return false;
       return true;
     },

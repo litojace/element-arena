@@ -19,6 +19,14 @@ the date. How the packs work: [coin-packs.md](coin-packs.md).
    add each of those once its rules are checked. The game itself stays there,
    and its Shop simply has no Coins tab. What we know of those rules comes from
    search excerpts, not from the official pages (section 7).
+   - **How:** the game knows no country; App Store Connect decides, product by
+     product. In each of the five products, under **Availability**, click
+     **Edit** and untick the countries. Apple then gives those players no
+     price, and the game hides what has no price.
+   - **The Founder Pack, 6,000 coins included, already sells for real money**
+     wherever its own Availability allows (planned as the app's: everywhere
+     but China mainland). So the same check covers it: leave it on sale while
+     you check, or untick the same countries there too.
 
 ## 1. The notice before the prices go up
 
@@ -358,7 +366,11 @@ read at the source.
 - **China mainland** stays off, as today (app-store-listing.md, section 9).
 
 If one of these can't be settled in time, the packs can be left out of that
-country in App Store Connect while the game stays there.
+country in App Store Connect while the game stays there: per product, under
+Availability ([Set availability for In-App Purchases](https://developer.apple.com/help/app-store-connect/manage-in-app-purchases/set-availability-for-in-app-purchases/),
+read through a search on 25 Dec 2026, not tried). Apple goes by the country of
+the player's Apple Account, not by where the player is. The server has no
+switch by country: `COIN_PACKS_ENABLED` is on or off for everyone.
 
 ## 8. Words to approve
 

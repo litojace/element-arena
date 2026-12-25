@@ -13,6 +13,7 @@ import { coins } from "../shop-ui";
 import { actions, button, esc } from "../ui/components";
 import { coinOffers, coinPacksState, type CoinOffer } from "./coin-purchase";
 import { packPicture } from "./pack-art";
+import { saveAccountButton } from "./save-account";
 
 /** Is anything sold here? Then the tab, and the ways to it, are there. */
 export const sellsCoins = () => coinOffers().length > 0;
@@ -54,13 +55,7 @@ export function coinTab(fromItem: boolean) {
   const longest = Math.max(...offers.map((p) => p.price.length));
   const news = canBuy ? note : t("shop.coins.guest");
   // A guest's prices can't be pressed: the one thing to press is this.
-  const save = canBuy
-    ? ""
-    : button(t("front.guest.save"), {
-        icon: "save",
-        kind: "primary",
-        attrs: { "data-save-account": true },
-      });
+  const save = canBuy ? "" : saveAccountButton("coins");
   const corner = fromItem
     ? button(t("shop.coins.back"), {
         icon: "back",
