@@ -6,6 +6,7 @@ import { CHAPTER_1_CUES } from "./chapter-1";
 import { COILWORKS_CUES } from "./coilworks";
 import type { CueSpec } from "./cue";
 import { NOTE_CUES } from "./notes";
+import { PROMENADE_CUES } from "./promenade";
 import { SCREEN_CUES } from "./screen";
 import { VALE_CUES } from "./vale";
 
@@ -15,6 +16,7 @@ export const CUE_FILES = [
   NOTE_CUES,
   VALE_CUES,
   CHAPTER_1_CUES,
+  PROMENADE_CUES,
   COILWORKS_CUES,
 ] as const;
 
@@ -23,6 +25,7 @@ const ALL = {
   ...NOTE_CUES,
   ...VALE_CUES,
   ...CHAPTER_1_CUES,
+  ...PROMENADE_CUES,
   ...COILWORKS_CUES,
 } satisfies Record<string, CueSpec>;
 

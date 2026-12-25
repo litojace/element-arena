@@ -2,7 +2,7 @@
 
 Every file here is cut from a recording released under **CC0 1.0** (public domain dedication: <https://creativecommons.org/publicdomain/zero/1.0/>). Nothing here needs attribution in the game or is limited to non-commercial use. Where an author asks for credit as a courtesy, it is noted and given here.
 
-Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapter 1's opening and the stars) or 22 Dec 2026 (chapter 1's panels 4 to 17, chapter 7, and the shared notes). Pages offering several licences, or CC0 together with another licence, were left out.
+Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapter 1's opening and the stars) or 22 Dec 2026 (chapter 1's panels 4 to 17, chapters 5 and 7, and the shared notes). Pages offering several licences, or CC0 together with another licence, were left out.
 
 | File | Plays | Cut from | Author | Source | Licence |
 | --- | --- | --- | --- | --- | --- |
@@ -28,6 +28,24 @@ Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapte
 | `star-fly.m4a` | A star flying into its slot | `swishes/swish-9.wav` (from `swishes.zip`) | artisticdude | <https://opengameart.org/content/swishes-sound-pack> | CC0 |
 | `story-mm.m4a` | The small hum hidden in a panel's corner, chapter 1 to the finale | `ghostly_humming.ogg`, 1.1–2.9 s, run 2.2 times as fast | Nocturnal_Vanguard | <https://opengameart.org/content/ghostly-humming> | CC0 |
 | `story-keeper-note.m4a` | The clean note a Keeper gives back (DO; each chapter tunes it) | `ding.1.ogg` (from `ding_-_starninjas.zip`), sped up to C5, over `ghostly_humming.ogg`, 5.85–7.03 s, stretched and held at C4 | StarNinjas (bell); Nocturnal_Vanguard (voice) | <https://opengameart.org/content/4-metal-dingsrings>, <https://opengameart.org/content/ghostly-humming> | CC0 |
+| `story-shimmer.m4a` | Prismell's light, turned all the way up (chapter 5) | `ding.1.ogg` (from `ding_-_starninjas.zip`), 0.4–1.6 s, run 6 to 9 times as fast and stretched, four over each other, only what is above about 2.4 kHz | StarNinjas | <https://opengameart.org/content/4-metal-dingsrings> | CC0 |
+| `story-shutters.m4a` | Three pictures taken | `photo.ogg`, 0.1–0.34 s, three times | themightyglider (rearranged from a CC0 recording, <https://archive.org/details/CameraShutterSound>) | <https://opengameart.org/content/camera> | CC0 |
+| `story-steps-away.m4a` | Two friends walking home | `OGG/footstep00.ogg` to `footstep04.ogg` (from `RPGsounds_Kenney.zip`), each duller and quieter | Kenney (kenney.nl; credit "not mandatory") | <https://opengameart.org/content/50-rpg-sound-effects> | CC0 |
+| `story-glass-tink.m4a` | A lamp's glass, nearly hit | `sfx100v2_glass_01.ogg` (from `sfx_100_v2.zip`), run 1.25 times as fast | rubberduck | <https://opengameart.org/content/100-cc0-sfx-2> | CC0 |
+| `story-flutter.m4a` | Lumoth's wings | `wings_flap_large.ogg` (from `wings_flap_large.zip`), 0.02–0.42 s, seven times, 2.6 to 2.9 times as fast | AntumDeluge, from a recording by dave.des | <https://opengameart.org/content/large-wings-flap> | CC0 |
+| `story-flap.m4a` | Halcyra landing | `wings_flap_large.ogg` (from `wings_flap_large.zip`), 0.02–0.42 s, twice, 1.25 and 1.4 times as fast | AntumDeluge, from a recording by dave.des | <https://opengameart.org/content/large-wings-flap> | CC0 |
+| `story-frog.m4a` | The lily pond's frog | `croak_03.mp3`, 0.05–0.8 s, twice, without its rumble | EZduzziteh | <https://opengameart.org/content/frog-croaks> | CC0 |
+| `story-sigh.m4a` | Somebody content by the pond | `human_02.ogg` (from `80-CC0-creature-sfx-2.zip`), stretched 1.9 times as long | rubberduck | <https://opengameart.org/content/80-cc0-creture-sfx-2> | CC0 |
+| `story-glass-chime.m4a` | A rainbow turning | `glass_04.ogg` (from `100-CC0-SFX_0.zip`), at three pitches | rubberduck | <https://opengameart.org/content/100-cc0-sfx> | CC0 |
+| `story-crowd-gasp.m4a` | The boulevard seeing Halcyra | `breath_02.ogg` (from `80-CC0-creature-sfx-2.zip`), four over each other, then `oooooooooo.ogg`, 0.1–1.7 s | rubberduck (breaths); Nocturnal_Vanguard (voices) | <https://opengameart.org/content/80-cc0-creture-sfx-2>, <https://opengameart.org/content/oooooooooooooo> | CC0 |
+| `story-sizzle.m4a` | The court cooling down | `steam hisses - Marker #2.wav` (from `steam_hisses.zip`), stretched 1.6 times as long | bart (credit "appreciated") | <https://opengameart.org/content/steam-release-sounds> | CC0 |
+| `story-squeak.m4a` | A cloth on a crystal beak | `squeak toy - squeak2.wav` (from `squeak_toy.zip`), 0.21–0.37 s, twice, over `OGG/cloth2.ogg` (from `RPGsounds_Kenney.zip`) | bart (squeak; credit "appreciated"); Kenney (cloth) | <https://opengameart.org/content/squeak-toy-sounds>, <https://opengameart.org/content/50-rpg-sound-effects> | CC0 |
+| `story-polish.m4a` | Two cloths, out of time, then in time | The same squeak, four times, and four more 3 semitones up | bart (squeak); Kenney (cloth) | <https://opengameart.org/content/squeak-toy-sounds>, <https://opengameart.org/content/50-rpg-sound-effects> | CC0 |
+| `story-shell-hum.m4a` | Prismell, surprised | `ghostly_humming.ogg`, 5.9–6.4 s, 5 and 9 semitones up | Nocturnal_Vanguard | <https://opengameart.org/content/ghostly-humming> | CC0 |
+| `story-glass-rise.m4a` | Prismell rising | `glass_02.ogg` (from `100-CC0-SFX_0.zip`), at four pitches, with one of the shimmer's rings of `ding.1.ogg` (from `ding_-_starninjas.zip`) after it | rubberduck (glass); StarNinjas (ring) | <https://opengameart.org/content/100-cc0-sfx>, <https://opengameart.org/content/4-metal-dingsrings> | CC0 |
+| `story-breath-out.m4a` | A long breath out as the light goes down | `sfx100v2_air_01.ogg` (from `sfx_100_v2.zip`), 0–2.3 s, without its highs | rubberduck | <https://opengameart.org/content/100-cc0-sfx-2> | CC0 |
+| `story-shell-scrape.m4a` | Prismell's shell on the marble | `scrape-1.ogg` (from `scrapes.zip`), 0.1–0.95 s, run 1.1 times as fast | AntumDeluge | <https://opengameart.org/content/scrapes> | CC0 |
+| `story-scuffle.m4a` | Something small, backing off in the dark | `OGG/handleSmallLeather2.ogg`, `cloth3.ogg` and `handleSmallLeather.ogg` (from `RPGsounds_Kenney.zip`), each duller and quieter | Kenney (kenney.nl; credit "not mandatory") | <https://opengameart.org/content/50-rpg-sound-effects> | CC0 |
 | `story-thunder.m4a` | Fizz's thunder: a sharp clap (chapter 7) | `rain-thunder.ogg`, 22.42–24.9 s, without its lowest rumble | WuxiaScrub | <https://opengameart.org/content/rain-long-thunder> | CC0 |
 | `story-grumble.m4a` | Crackle's thunder: a low roll | `sfx100v2_thunder_01.ogg` (from `sfx_100_v2.zip`), 0.55–4.5 s, run 1.25 times as fast | rubberduck | <https://opengameart.org/content/100-cc0-sfx-2> | CC0 |
 | `story-current.m4a` | Current in a wire and a transformer | `machine_02.ogg` (from `sfx_loops.zip`), five turns, without its highs | rubberduck | <https://opengameart.org/content/30-cc0-sfx-loops> | CC0 |
@@ -71,6 +89,6 @@ Two exceptions:
 
 PR #1505 has the numbers.
 
-The cutting scripts are `scripts/sounds/cut-story-sounds.py` (chapter 1's opening and the stars), `cut-chapter-1-sounds.py` (its panels 4 to 17), `cut-coilworks-sounds.py` (chapter 7) and `cut-shared-notes.py` (the notes every chapter tunes); they share their tools in `sound_cut.py`. `scripts/sounds/measure.spec.ts` measures a set and prints each recording's gain.
+The cutting scripts are `scripts/sounds/cut-story-sounds.py` (chapter 1's opening and the stars), `cut-chapter-1-sounds.py` (its panels 4 to 17), `cut-promenade-sounds.py` (chapter 5), `cut-coilworks-sounds.py` (chapter 7) and `cut-shared-notes.py` (the notes every chapter tunes); they share their tools in `sound_cut.py`. `scripts/sounds/measure.spec.ts` measures a set and prints each recording's gain.
 
 The downloads were the files on each page above, unchanged, on the day its licence was read.
