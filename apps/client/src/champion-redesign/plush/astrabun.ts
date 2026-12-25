@@ -10,6 +10,7 @@ import { blush, lampLight, shift, type Kit } from "./soft";
 import { jointsOf, UNDER_SHOULDER } from "./joints";
 import { ONE_HANGS } from "./limb-motion";
 import { ARM_POSES } from "./arm-poses";
+import { freePawOf } from "./arm-rest";
 import { raisedArms } from "./raised-arm";
 
 /**
@@ -239,6 +240,7 @@ export const astrabunPolished: Redesign = {
     side: { tail: [122, 155] },
     backTail: [100, 156],
   }),
+  freePaw: freePawOf(ARM_POSES.astrabun),
   // The paw round the handle.
   castHand: {
     down: { part: "armR", at: [136.2, 151.6] },

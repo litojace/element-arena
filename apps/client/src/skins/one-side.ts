@@ -22,6 +22,11 @@ export const turnOver = (svg: string, middle = 100) =>
  * still back layer: creature-design.ts, skinPieceLayer.)
  */
 export const FAR_SHOULDER = "wings" as const;
+/**
+ * The layer of a thing on a redesigned champion's far hip in profile, put
+ * under the arm there: the paw hangs over it.
+ */
+export const FAR_HIP = "armL" as const;
 
 /**
  * Where a band is knotted at one side of the head: `front` from the head's

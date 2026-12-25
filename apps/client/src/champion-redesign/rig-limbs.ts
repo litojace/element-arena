@@ -63,6 +63,13 @@ export function swingLimbs(
   }
 }
 
+/** How far a paw that holds something up beside the head swings (radians). */
+const HELD_UP_SWING = 0.22;
+/** It keeps what it holds up, whatever the pose does with that arm. */
+export function keepLow(arm: Pick<Limb, "rotation">) {
+  arm.rotation = HELD_UP_SWING * Math.tanh(arm.rotation / HELD_UP_SWING);
+}
+
 /** Where a raised arm begins to reach, and where it reaches fully (radians). */
 const REACH_FROM = 0.4,
   REACH_FULL = 1.5;

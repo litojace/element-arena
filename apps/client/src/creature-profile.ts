@@ -97,16 +97,20 @@ export function profilePartOrder(
   id: CharacterId = "voltkit",
 ): CreaturePart[] {
   const face = profileFaceOrder(id, dir);
-  if (dir !== "up")
+  if (dir !== "up") {
+    // A redesigned champion's far arm holds things up: it is further than all
+    // on its back, but inside a ring round it.
+    const farthest = redesignOf(id) && !SPINNING_WINGS.has(id);
     // A skin's headwear on an animated crest rides the head, over the face.
     // Mystowl's folded wing is its near wing: on its side, over the body.
     return [
+      ...(farthest ? (["armL"] as CreaturePart[]) : []),
       "tail",
       ...(id === "mystowl" ? [] : (["wings"] as CreaturePart[])),
       // A skin's back piece where the wings layer isn't a back layer
       // (BACK_PIECE_LAYER): behind the body, in front of a spinning ring.
       "backpiece",
-      "armL",
+      ...(farthest ? [] : (["armL"] as CreaturePart[])),
       "legL",
       "legR",
       "body",
@@ -116,6 +120,7 @@ export function profilePartOrder(
       "hat",
       "scarf",
     ];
+  }
   const lower: CreaturePart[] = ["legL", "legR", "armL", "armR", "body"];
   // From behind, everything that belongs to the back is nearer the camera
   // than the head, so it is drawn over the head and all on it (owner,

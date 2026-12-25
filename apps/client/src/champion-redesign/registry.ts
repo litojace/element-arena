@@ -92,6 +92,7 @@ export interface Sleeve {
   piping?: string | null;
   cut: "fitted" | "wide";
 }
+type Point = readonly [x: number, y: number];
 /** Where a skin's piece sits on the right arm (skins/arm-seat.ts). */
 export interface ArmSeat {
   /** The paw or wrist it is made for as the arm rests, and as it is raised. */
@@ -198,6 +199,12 @@ export interface Redesign {
    * units: the right arm's, which the left one mirrors.
    */
   armSeat?: Partial<Record<RedesignView, ArmSeat>>;
+  /**
+   * The paw that carries nothing of its own, on the viewer's left from the
+   * front, in the same units: a costume's thing goes in it (skins/free-paw.ts).
+   * In profile it is the far one, where that shows.
+   */
+  freePaw?: { down: Point; left?: Point };
   /** Where a skin's plate goes on the right wrist, in the same units. */
   wrists?: Record<RedesignView, WristSeat>;
   /** Where a skin's shoulder pads sit, at rest and on a raised arm. */
