@@ -32,6 +32,8 @@ const FURROW = 21;
 /** Seconds the furrow lies open, and the wave takes to settle unbroken. */
 const HEALS = 1.3;
 const SETTLES = 0.35;
+/** Seconds its warning takes to go. */
+const UNMARKS = 0.2;
 /** Seconds the wave takes to sink from the blow, once it has broken on someone. */
 const BROKEN = 0.1;
 /** How far the break reaches, unless the move says. */
@@ -85,6 +87,49 @@ function boulder(g: G, p: Pt, r: number, turn: number, alpha = 1) {
   );
 }
 
+/** Spots on the lane from `from`: `d` along it and `o` across it. */
+const laneFrom =
+  (from: Pt, angle: number) =>
+  (d: number, o = 0): Pt => ({
+    x: from.x + Math.cos(angle) * d - Math.sin(angle) * o,
+    y: from.y + Math.sin(angle) * d + Math.cos(angle) * o * SQ,
+  });
+const PALE = mixColour(SAND, 0xffffff, 0.35);
+
+/** The lane it will run, `k` 0 to 1 of the way to going, and where it ends. */
+function laneMark(
+  fx: Fx,
+  from: Pt,
+  angle: number,
+  range: number,
+  k: number,
+  shown: number,
+) {
+  const floor = fx.floorSolid,
+    at = laneFrom(from, angle),
+    end = at(range);
+  fx.essential(() => {
+    floor
+      .fillStyle(SOIL, (0.16 + 0.2 * k) * shown)
+      .fillPoints(
+        [at(0, -LANE), at(range, -LANE), at(range, LANE), at(0, LANE)],
+        true,
+      );
+    for (const [w, c, alpha] of [
+      [5, INK, 0.5],
+      [2.4, PALE, 0.65 + 0.35 * k],
+    ]) {
+      for (const side of [-LANE, LANE]) {
+        const p = at(0, side),
+          q = at(range, side);
+        floor.lineStyle(w, c, alpha * shown).lineBetween(p.x, p.y, q.x, q.y);
+      }
+      // Where it ends: a ring that tightens as the charge gathers.
+      floorRing(floor, end, 26 + (1 - k) * 22, w, c, alpha * shown);
+    }
+  });
+}
+
 export function landslideWindup(
   g: G,
   a: Ability,
@@ -101,40 +146,15 @@ export function landslideWindup(
     cos = Math.cos(angle),
     sin = Math.sin(angle),
     floor = fx.floorSolid,
-    // `d` along the lane and `o` across it.
-    at = (d: number, o = 0): Pt => ({
-      x: x + cos * d - sin * o,
-      y: y + sin * d + cos * o * SQ,
-    }),
-    end = at(a.range),
-    pale = mixColour(SAND, 0xffffff, 0.35),
+    at = laneFrom({ x, y }, angle),
     shown = Math.min(1, k * 8);
-  fx.essential(() => {
-    floor
-      .fillStyle(SOIL, (0.16 + 0.2 * k) * shown)
-      .fillPoints(
-        [at(0, -LANE), at(a.range, -LANE), at(a.range, LANE), at(0, LANE)],
-        true,
-      );
-    for (const [w, c, alpha] of [
-      [5, INK, 0.5],
-      [2.4, pale, 0.65 + 0.35 * k],
-    ]) {
-      for (const side of [-LANE, LANE]) {
-        const p = at(0, side),
-          q = at(a.range, side);
-        floor.lineStyle(w, c, alpha * shown).lineBetween(p.x, p.y, q.x, q.y);
-      }
-      // Where it ends: a ring that tightens as the charge gathers.
-      floorRing(floor, end, 26 + (1 - k) * 22, w, c, alpha * shown);
-    }
-  });
+  laneMark(fx, { x, y }, angle, a.range, k, shown);
   // Arrows running down the lane: the way it will go.
   for (let i = 0; i < 5; i++) {
     const t = ((fx.reduced ? 0 : now / 900) + i / 5) % 1,
       d = (0.08 + 0.9 * t) * a.range;
     floor
-      .lineStyle(5, pale, 0.75 * k * Math.sin(t * Math.PI) ** 0.5)
+      .lineStyle(5, PALE, 0.75 * k * Math.sin(t * Math.PI) ** 0.5)
       .strokePoints([at(d - 14, -14), at(d, 0), at(d - 14, 14)]);
   }
   if (fx.reduced) return;
@@ -317,6 +337,9 @@ export function landslideRuns(
       { head, after: since } = run(t),
       at = { x: x + cos * head, y: y + sin * head + FEET };
     if (charge.hit) brokeAt ??= t;
+    // Its warning goes with a fade once it runs.
+    if (t < UNMARKS)
+      laneMark(fx, { x, y }, angle, a.range, 1, 1 - smoothstep(0, UNMARKS, t));
     const broken = brokeAt === undefined ? 0 : t - brokeAt,
       // The crest rolls back over the end of the furrow.
       buried =
@@ -358,6 +381,16 @@ export function landslideRuns(
     });
   });
 }
+
+/**
+ * What is left of the break at `k` of its time: the crest round it goes
+ * first, then the floor it buried, so the court never shows through inside a
+ * rim that still stands.
+ */
+export const heals = (k: number) => ({
+  rim: 1 - smoothstep(0.66, 0.84, k),
+  buried: 1 - smoothstep(0.8, 1, k),
+});
 
 /** The hit: the wave breaks over the server's whole blast. */
 export function landslideBreaks(
@@ -414,16 +447,17 @@ export function landslideBreaks(
     const t = k * lasts,
       rolled = rolledBy(fx, t),
       left = 1 - smoothstep(0.55, 1, k),
+      { rim, buried } = heals(k),
       spread = crestAt(r, rolled);
     // The floor it buries: dark and torn at its rim, and dry and pale in the
     // middle, where it is spread thin, so Wombolder stands out on it.
     for (const [size, c, alpha] of [
-      [1, DEEP, 0.75],
+      [1, DEEP, 0.9],
       [0.88, SOIL, 0.8],
       [0.76, mixColour(SOIL, DRY, 0.5), 0.85],
       [0.64, DRY, 0.85],
     ])
-      fx.ground.fillStyle(c, alpha * left).fillPoints(
+      fx.ground.fillStyle(c, alpha * buried).fillPoints(
         Array.from({ length: 36 }, (_, i) =>
           onRing(
             x,
@@ -459,7 +493,7 @@ export function landslideBreaks(
             high,
             Math.cos(h.a) * (4 + 14 * (1 - rolled)),
             h.seed,
-            Math.min(1, left * 2),
+            rim,
           ),
       });
     }
