@@ -1,10 +1,10 @@
 /* The story mode's comic (story/comic/comic-screen.ts): a page of panels on
-   halftone paper, read one panel at a time.
+   black, read one panel at a time.
    Colour by the rules (docs/ui-themes.md): the panels and a speaker's name
    tag take the element (--el, the comic's: Earth for chapter 1), bubbles
    are cream with ink words, Next is gold (what to press), Back and Skip are
-   ink blocks (Skip is the comic's own close, not leaving), replies are ink
-   blocks and the picked one turns cream. Words that are only read (the
+   lighter ink blocks with a thin cream edge (Skip is the comic's own close,
+   not leaving), replies are the same blocks and the picked one turns cream. Words that are only read (the
    chapter's name, the caption, "You") stand bare, without an ink box. */
 
 :root[data-ui="poster"] .story-comic {
@@ -16,11 +16,12 @@
   gap: 8px;
   padding: calc(var(--safe-top) + 8px) calc(var(--safe-right) + 14px)
     calc(var(--safe-bottom) + 10px) calc(var(--safe-left) + 14px);
-  background:
-    radial-gradient(circle, rgba(13, 13, 15, 0.14) 1.3px, transparent 1.8px) 0
-      0 / 9px 9px,
-    var(--paper);
-  color: var(--ink);
+  /* Black, so the eye stays on the panels (owner, 25 Dec 2026). The words
+     on it are cream; --sc-edge is the thin line that keeps what is ink (a
+     block, a night panel's frame) from melting into it. */
+  --sc-edge: color-mix(in srgb, var(--paper) 62%, var(--ink));
+  background: var(--ink);
+  color: var(--paper);
   font-family: var(--font-body);
   -webkit-user-select: none;
   user-select: none;
@@ -57,7 +58,7 @@
   font: 400 13px / 1.3 var(--font-display);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ink);
+  color: var(--paper);
   opacity: 0.72;
 }
 :root[data-ui="poster"] .story-comic .sc-title {
@@ -66,7 +67,7 @@
   font: 400 22px / 1.3 var(--font-display);
   letter-spacing: 0.03em;
   text-transform: uppercase;
-  color: var(--ink);
+  color: var(--paper);
 }
 
 /* ── buttons: one height, Back and Next one width ── */
@@ -76,7 +77,7 @@
   font-size: 15px;
   text-transform: uppercase;
   white-space: nowrap;
-  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 0 0 1.5px var(--sc-edge);
 }
 :root[data-ui="poster"] .story-comic .ui-btn.is-primary {
   padding-left: calc(4px + 1.1em);
@@ -101,17 +102,17 @@
 :root[data-ui="poster"] .story-comic .sc-auto[aria-pressed="true"] {
   background: var(--paper);
   color: var(--ink);
-  box-shadow:
-    inset 0 0 0 3px var(--ink),
-    4px 4px 0 rgba(0, 0, 0, 0.35);
+  box-shadow: none;
 }
 
 /* ── the page of panels ── */
 :root[data-ui="poster"] .story-comic .sc-pages {
   display: grid;
   min-height: 0;
-  /* Room for the panels' hard shadow. */
-  padding: 0 5px 5px 0;
+  /* Every panel is fitted to this box (its words, cast and camera). The
+     5 px each way were the hard shadow's on the old cream page: they stay,
+     shared round the panels, so nothing inside one changes size. */
+  padding: 2px 3px 3px 2px;
   cursor: pointer;
 }
 :root[data-ui="poster"] .story-comic .sc-page {
@@ -152,7 +153,10 @@
   min-width: 0;
   overflow: hidden;
   border: 4px solid var(--ink);
-  box-shadow: 5px 5px 0 var(--ink);
+  /* The picture's edge, just inside the ink frame (an outline takes no
+     room): a night panel stands off the black page. */
+  outline: 1.5px solid var(--sc-edge);
+  outline-offset: -4px;
   background:
     radial-gradient(circle, rgba(13, 13, 15, 0.16) 1.4px, transparent 1.9px) 0
       0 / 8px 8px,
@@ -435,9 +439,7 @@
 :root[data-ui="poster"] .story-comic .sc-reply[aria-pressed="true"] {
   background: var(--paper);
   color: var(--ink);
-  box-shadow:
-    inset 0 0 0 3px var(--ink),
-    4px 4px 0 rgba(0, 0, 0, 0.35);
+  box-shadow: none;
 }
 :root[data-ui="poster"] .story-comic .sc-reply[aria-pressed="true"]::before {
   color: var(--ink);
