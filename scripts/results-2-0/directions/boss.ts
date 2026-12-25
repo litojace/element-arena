@@ -1,5 +1,6 @@
 /** A raid's boss, beaten: its battle rig held in its own defeat pose. */
 import type { BossDesigns } from "../../../apps/client/src/boss-redesign/registry";
+// Lent to the page by directions.spec.ts (lendBossDrawing).
 import { drawBoss, seenOn } from "../../boss-redesign/page/guide";
 import { showDesign } from "../../boss-redesign/page/designs";
 

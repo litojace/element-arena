@@ -1,5 +1,5 @@
 /** The new results screen on its courts, in the game's own page, scale 2. */
-import { test } from "@playwright/test";
+import { test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { openHub, skipTour } from "../../../tests/visual/helpers";
@@ -8,6 +8,19 @@ import { NO_INSET, PHONE, SIZE, SMALL, type Look } from "../ends";
 import { VIEWS } from "./views";
 
 const OUT = resolve(process.env.OUT ?? "results-2-0-shots/directions");
+/**
+ * boss.ts borrows two of the raid guide's own functions. They are lent on
+ * the way to the page: the guide's file is fingerprinted with its pictures
+ * (tests/unit/boss-guides.test.ts), so it isn't edited for a mock-up.
+ */
+const lendBossDrawing = (page: Page) =>
+  page.route("**/boss-redesign/page/guide.ts*", async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({
+      response,
+      body: `${await response.text()}\nexport { drawBoss, seenOn };`,
+    });
+  });
 const only = (process.env.SHOTS ?? "").split(",").filter(Boolean);
 /** Seconds into the victory: its best moment (docs/signature-effects.md). */
 const BEST = 1.25;
@@ -51,6 +64,7 @@ for (const shot of SHOTS.filter((s) => !only.length || only.includes(s.name)))
         view = VIEWS.find((v) => v.end === shot.end);
       if (!view) throw new Error(`no view of the end ${shot.end}`);
       await skipTour(page);
+      await lendBossDrawing(page);
       await page.addInitScript(
         (lang) => localStorage.setItem("ea-locale", lang),
         lang,
