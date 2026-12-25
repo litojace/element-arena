@@ -118,7 +118,7 @@ it("pays what packages/shared says, for each pack", async () => {
   );
   // The owner's numbers (25 Dec 2026).
   expect(COIN_PACKS.map((p) => p.coins)).toEqual([
-    1100, 2900, 6000, 12500, 36000,
+    1100, 2900, 6000, 14000, 40000,
   ]);
   for (const [i, pack] of COIN_PACKS.entries()) {
     const before = await balance(ids.ana);
@@ -253,17 +253,19 @@ it("a refund takes the coins back, once", async () => {
 it("a refund of spent coins takes what is left, never below zero, and records the rest", async () => {
   const p = buy(ana, "tx-1", { productId: BIG.productId });
   await credit(p, ids.ana);
-  await spend(ids.ana, 35000);
+  const left = 1000;
+  const spent = BIG.coins - left;
+  await spend(ids.ana, spent);
   // Google's list names the transaction alone.
   expect(await revoke({ store: "apple", transactionId: "tx-1" })).toMatchObject(
-    { takenBack: 1000, clawbackDue: 35000 },
+    { takenBack: left, clawbackDue: spent },
   );
   expect(await balance(ids.ana)).toBe(0);
   await owner();
   const row = await db.query(
     "select coins_taken_back, clawback_due from public.arena_iap_coin_purchases",
   );
-  expect(row.rows).toEqual([{ coins_taken_back: 1000, clawback_due: 35000 }]);
+  expect(row.rows).toEqual([{ coins_taken_back: left, clawback_due: spent }]);
   // With nothing left at all, too.
   const q = buy(ben, "tx-2");
   await credit(q, ids.ben);

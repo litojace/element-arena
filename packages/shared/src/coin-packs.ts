@@ -47,15 +47,15 @@ export const COIN_PACKS: readonly CoinPack[] = [
   },
   {
     productId: "com.litojace.elementarena.coins.4",
-    coins: 12500,
+    coins: 14000,
     base: 11000,
-    bonus: 1500,
+    bonus: 3000,
   },
   {
     productId: "com.litojace.elementarena.coins.5",
-    coins: 36000,
+    coins: 40000,
     base: 27500,
-    bonus: 8500,
+    bonus: 12500,
   },
 ];
 export const isCoinPack = (productId: string) =>

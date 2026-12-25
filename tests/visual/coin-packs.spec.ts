@@ -100,10 +100,10 @@ const tileProblems = (page: Page) =>
 
 for (const lang of ["en", "es", "vi", "zh-Hans", "ja", "ko"] as Locale[])
   // Every size in English and in the two languages with the longest words; the
-  // two tightest rows of tabs in the others.
+  // two tightest rows of tabs and the shortest phone in the others.
   for (const size of ["en", "es", "vi"].includes(lang)
     ? SIZES
-    : [SIZES[0], SIZES[3]])
+    : [SIZES[0], SIZES[3], SIZES[5]])
     test(`the packs in ${lang} at ${label(size)}`, async ({
       browser,
     }, info) => {

@@ -198,8 +198,8 @@ picture, so they hold whichever art is picked.
 | `com.litojace.elementarena.coins.1` |      $1.99 | 1,100 Coins (11)      | 1,100 coins to spend in the in-game Shop. (41)  |
 | `com.litojace.elementarena.coins.2` |      $4.99 | 2,900 Coins (11)      | 2,900 coins to spend in the in-game Shop. (41)  |
 | `com.litojace.elementarena.coins.3` |      $9.99 | 6,000 Coins (11)      | 6,000 coins to spend in the in-game Shop. (41)  |
-| `com.litojace.elementarena.coins.4` |     $19.99 | 12,500 Coins (12)     | 12,500 coins to spend in the in-game Shop. (42) |
-| `com.litojace.elementarena.coins.5` |     $49.99 | 36,000 Coins (12)     | 36,000 coins to spend in the in-game Shop. (42) |
+| `com.litojace.elementarena.coins.4` |     $19.99 | 14,000 Coins (12)     | 14,000 coins to spend in the in-game Shop. (42) |
+| `com.litojace.elementarena.coins.5` |     $49.99 | 40,000 Coins (12)     | 40,000 coins to spend in the in-game Shop. (42) |
 
 ### What the owner does in App Store Connect, when the time comes
 
@@ -253,7 +253,7 @@ Replaces the "In-app purchase" paragraph in section 6:
 ```notes
 In-app purchases:
 1. Founder Pack (Non-Consumable, com.litojace.elementarena.founder), once per account, unchanged since version 1.1.
-2. Five coin packs (Consumable, com.litojace.elementarena.coins.1 to .5): 1,100, 2,900, 6,000, 12,500 and 36,000 in-game coins. They can be bought more than once.
+2. Five coin packs (Consumable, com.litojace.elementarena.coins.1 to .5): 1,100, 2,900, 6,000, 14,000 and 40,000 in-game coins. They can be bought more than once.
 
 To find them: log in with the demo account, then in the Lobby tap Shop, then the last tab, Coins (until it is opened, on a small phone in some languages the tab shows only its coin icon). When an item costs more coins than the player has, a "Buy coins" button leads to the same place.
 

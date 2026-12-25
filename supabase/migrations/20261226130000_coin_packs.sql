@@ -32,8 +32,8 @@ insert into public.arena_iap_coin_packs(product_id, coins) values
   ('com.litojace.elementarena.coins.1', 1100),
   ('com.litojace.elementarena.coins.2', 2900),
   ('com.litojace.elementarena.coins.3', 6000),
-  ('com.litojace.elementarena.coins.4', 12500),
-  ('com.litojace.elementarena.coins.5', 36000)
+  ('com.litojace.elementarena.coins.4', 14000),
+  ('com.litojace.elementarena.coins.5', 40000)
 on conflict (product_id) do update set coins = excluded.coins;
 
 create table if not exists public.arena_iap_coin_purchases (

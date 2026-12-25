@@ -85,17 +85,19 @@ countdown, no first-purchase bonus. `COIN_PACKS` in
 `packages/shared/src/coin-packs.ts`, and the same numbers in the database's
 `arena_iap_coin_packs` (tested against each other):
 
-| Product id                          | US price |   Base |  Bonus |  Coins |
-| ----------------------------------- | -------: | -----: | -----: | -----: |
-| `com.litojace.elementarena.coins.1` |    $1.99 |  1,100 |      – |  1,100 |
-| `com.litojace.elementarena.coins.2` |    $4.99 |  2,750 |   +150 |  2,900 |
-| `com.litojace.elementarena.coins.3` |    $9.99 |  5,500 |   +500 |  6,000 |
-| `com.litojace.elementarena.coins.4` |   $19.99 | 11,000 | +1,500 | 12,500 |
-| `com.litojace.elementarena.coins.5` |   $49.99 | 27,500 | +8,500 | 36,000 |
+| Product id                          | US price |   Base |   Bonus |  Coins | Coins a dollar |
+| ----------------------------------- | -------: | -----: | ------: | -----: | -------------: |
+| `com.litojace.elementarena.coins.1` |    $1.99 |  1,100 |       – |  1,100 |            550 |
+| `com.litojace.elementarena.coins.2` |    $4.99 |  2,750 |    +150 |  2,900 |            580 |
+| `com.litojace.elementarena.coins.3` |    $9.99 |  5,500 |    +500 |  6,000 |            600 |
+| `com.litojace.elementarena.coins.4` |   $19.99 | 11,000 |  +3,000 | 14,000 |            700 |
+| `com.litojace.elementarena.coins.5` |   $49.99 | 27,500 | +12,500 | 40,000 |            800 |
 
 The base is what the same money buys at the smallest pack's rate, 550 coins a
 dollar on whole dollars; the bonus is what the bigger pack adds. It is always
-there, not a sale (`tests/unit/coin-packs.test.ts`).
+there, not a sale (`tests/unit/coin-packs.test.ts`). The owner set the two
+biggest at 700 and 800 coins a dollar on 25 December 2026, up from the 12,500
+and 36,000 coins decided earlier that day. Neither had ever been on sale.
 
 To change what a pack pays, sell a new product id: a purchase on its way then
 still pays what its buyer saw.
