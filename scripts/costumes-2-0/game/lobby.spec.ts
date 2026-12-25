@@ -4,13 +4,13 @@ import { join, resolve } from "node:path";
 import { test } from "@playwright/test";
 import { openLobby, settle, skipTour } from "../../../tests/visual/helpers";
 import { shopServer } from "../../../tests/visual/shop-server";
-import { TRIAL } from "../looks";
+import { COSTUMED } from "../looks";
 import { ask, cropsOf, VERSIONS } from "./versions";
 
 const OUT = resolve(process.env.OUT ?? "costumes-2-0");
 mkdirSync(OUT, { recursive: true });
 
-for (const id of TRIAL)
+for (const id of COSTUMED)
   for (const version of VERSIONS)
     test(`lobby ${id} ${version}`, async ({ browser }) => {
       const crops = await cropsOf(browser, version);

@@ -6,7 +6,7 @@ import { test } from "@playwright/test";
 import { withFight } from "../../champion-redesign/court/arena-page";
 import type { Fight } from "../../champion-redesign/court/fights";
 import { frameCost } from "../../champion-redesign/court/frame-cost";
-import { TRIAL } from "../looks";
+import { COSTUMED } from "../looks";
 import { ask, cropsOf, VERSIONS } from "./versions";
 
 const OUT = resolve(process.env.OUT ?? "costumes-2-0");
@@ -15,7 +15,7 @@ const FPS = 30;
 /** Each view's picture, well inside its second (VIEWS, arena-page.ts). */
 const SHOTS = { front: 24, side: 54, back: 84 };
 /** The player's own fighter keeps its aim; the three turn, to the right of it. */
-const STANDING: Fight["cast"] = ["voltkit", ...TRIAL];
+const STANDING: Fight["cast"] = ["voltkit", ...COSTUMED];
 const worn = (cast: Fight["cast"]) => ({
   name: "hon-viet",
   ids: cast.map((id) => `${id}-hon-viet`),
@@ -79,7 +79,7 @@ for (const court of ["frostbite-lake", "lantern-yard"])
       });
 
 test("cost", async ({ browser }) => {
-  const cast = [...TRIAL, ...TRIAL],
+  const cast = [...COSTUMED, ...COSTUMED],
     rows: object[] = [];
   const crops = Object.fromEntries(
     await Promise.all(
