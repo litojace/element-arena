@@ -88,3 +88,7 @@ In every row: front standing, front steps, side, side steps, back, back steps.
 - `13-other-paw-waves.png`, `14-other-paw-close.png`: the other paw's wave.
   OLD is 9424fab2, NEW the commit after it, both on a local join with
   claude/costumes-2-0-trial (44bb0d2b), never pushed, for Tidefin's lamp.
+- `15-pair-emotes.png`, `17-pair-emotes-close.png`: high five, hug and dance
+  with a partner in the same look, in the live Plaza, the umbrella turned to the
+  outside. `16-pair-emotes-before.png`: "old" is claude/costumes-2-0-trial
+  alone, "new" is f66738c5, which had the umbrella between the two.
