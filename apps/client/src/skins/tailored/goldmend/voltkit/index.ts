@@ -5,6 +5,7 @@ import {
 } from "../../../../champion-redesign/plush/arm-rest";
 import { UNDER_SHOULDER } from "../../../../champion-redesign/plush/joints";
 import { VOLTKIT_TAIL } from "../../../../champion-redesign/plush/voltkit";
+import { dressedChest } from "../../chest";
 import { raisedArm, sleeved, type SleeveCut } from "../../sleeve";
 import type { TailoredCostume, TailoredLayer, TailorView } from "../../types";
 import { mantle } from "../../vestment/mantle";
@@ -72,8 +73,7 @@ export const THUNDERGLAZE: TailoredCostume = {
   whole: true,
   earThrough: true,
   dress(view) {
-    const side = view.dir === "left",
-      back = view.dir === "up";
+    const side = view.dir === "left";
     return {
       ...arms(view),
       ...headgear(view),
@@ -82,12 +82,11 @@ export const THUNDERGLAZE: TailoredCostume = {
       wings: wings(view),
       tail: { over: () => rings(VOLTKIT_TAIL, 2 + view.stage, INK, WARE) },
       backpiece: cope(view),
-      body: { over: robe(view) },
-      // From behind the mantle lies over the cope, with the collar.
-      ...(!back && { shoulder: { over: (k) => mantle(k, view, WARE) } }),
-      scarf: {
-        over: (k) => (back ? mantle(k, view, WARE) : "") + collar(view)(k),
-      },
+      ...dressedChest(view, {
+        garment: robe(view),
+        shoulders: (k) => mantle(k, view, WARE),
+        neck: collar(view),
+      }),
     };
   },
 };

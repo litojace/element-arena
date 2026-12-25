@@ -220,6 +220,15 @@ describe("a rig in a tailored costume", () => {
     expect(views.length).toBeGreaterThanOrEqual(3);
     expect(views).toHaveLength(new Set(views).size);
   });
+  it("draws a Mythical's costume for the stage it is worn at", () => {
+    const skin = "voltkit-stormcrown";
+    const dress = vi.spyOn(tailoredFor(skin)!, "dress");
+    for (const stage of [1, 2, 3])
+      rigAssets("voltkit", { skin, stage }, ["down"], true);
+    const stages = dress.mock.calls.map(([{ stage }]) => stage);
+    dress.mockRestore();
+    expect([...new Set(stages)]).toEqual([1, 2, 3]);
+  });
 });
 
 describe("Tidefin's lamp and blade", () => {

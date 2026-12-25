@@ -2,6 +2,7 @@ import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
 import { armoredArms } from "../../armor/arms";
 import { gorget } from "../../armor/harness";
 import { sabaton } from "../../armor/limbs";
+import { dressedChest } from "../../chest";
 import type { TailoredCostume } from "../../types";
 import { backpiece, tailGuard, wings } from "./back";
 import { boiler, pauldrons } from "./body";
@@ -36,9 +37,11 @@ export const HELLFORGE: TailoredCostume = {
       wings: wings(view),
       tail: tailGuard(view),
       backpiece: { over: backpiece(view) },
-      body: { over: boiler(view) },
-      shoulder: { over: pauldrons(view) },
-      scarf: { over: gorget(view, IRON) },
+      ...dressedChest(view, {
+        garment: boiler(view),
+        shoulders: pauldrons(view),
+        neck: gorget(view, IRON),
+      }),
     };
   },
 };

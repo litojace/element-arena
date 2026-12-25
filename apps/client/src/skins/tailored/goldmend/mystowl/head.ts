@@ -155,6 +155,9 @@ export const headgear = (view: TailorView): TailoredLayers => ({
     ...(view.dir === "up" && { keep: "" }),
     over: (k) => hood(k, view) + crescent(k, view),
   },
-  flame: { keep: "" },
-  ...(view.stage > 1 && { hat: { over: (k) => glory(k, view) } }),
+  // Its diadem is off, and its halo floats where that was.
+  flame: {
+    keep: "",
+    ...(view.stage > 1 && { over: (k) => glory(k, view) }),
+  },
 });

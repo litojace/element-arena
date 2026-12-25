@@ -71,12 +71,12 @@ const diadem = (k: Kit, { dir, stage }: TailorView) => {
 
 const VEIL = {
   /** Behind the head from the front: what shows past the cheeks. */
-  down: "M64 70Q47 88 47 110Q46 122 52 128Q62 126 72 118L128 118Q138 126 148 128Q154 122 153 110Q153 88 136 70Z",
+  down: "M64 70Q50 88 50 108Q49 119 54 125Q63 124 72 117L128 117Q137 124 146 125Q151 119 150 108Q150 88 136 70Z",
   left: "M96 68Q124 68 138 76Q149 92 148 108Q149 120 156 127Q144 132 133 127Q122 131 112 124Q117 108 110 94Q100 80 96 68Z",
   up: "M61 77Q100 64 139 77Q149 92 149 108Q149 120 153 127Q144 133 133 128Q122 135 111 129.6Q100 136 89 129.6Q78 135 67 128Q56 133 47 127Q51 120 51 108Q51 92 61 77Z",
 };
 const VEIL_HEM = {
-  down: "M52 128Q62 126 72 118M128 118Q138 126 148 128",
+  down: "M54 125Q63 124 72 117M128 117Q137 124 146 125",
   left: "M156 127Q144 132 133 127Q122 131 112 124",
   up: "M153 127Q144 133 133 128Q122 135 111 129.6Q100 136 89 129.6Q78 135 67 128Q56 133 47 127",
 };
@@ -193,7 +193,7 @@ const glory = (k: Kit, { dir, stage }: TailorView) => {
           })
           .join("")
       : "";
-  const at = dir === "left" ? "translate(6 0)" : "";
+  const at = dir === "left" ? "translate(-15 0)" : "";
   return group(
     rays +
       halo(h, 3.8) +
@@ -214,10 +214,11 @@ export const headgear = (view: TailorView): TailoredLayers => {
         (dir === "up" ? "" : browShade(dir === "left")) +
         diadem(k, view),
     },
-    // Its goggles are off: the diadem is where they were.
-    flame: { keep: "" },
-    // Over the ears and all else: nothing covers a halo.
-    ...(view.stage > 1 && { hat: { over: (k) => glory(k, view) } }),
+    // Its goggles are off, and its halo floats over where they were.
+    flame: {
+      keep: "",
+      ...(view.stage > 1 && { over: (k) => glory(k, view) }),
+    },
   };
 };
 const browShade = (side: boolean) =>

@@ -12,7 +12,7 @@ import { IRON, MOLTEN } from "./iron";
 const TEETH = 16,
   STEP = (Math.PI * 2) / TEETH,
   MIDDLE: Pt = [100, 82];
-const RADII = { inner: 72.6, seam: 77.2, rim: 82.4, rivet: 85.6, tooth: 91 };
+const RADII = { inner: 69.7, seam: 74.1, rim: 79.1, rivet: 82.2, tooth: 87.4 };
 /** Half a tooth, in steps: at its root and at its tip. */
 const TOOTH = { root: 0.27, tip: 0.2 };
 const [X, Y] = MIDDLE;
@@ -121,7 +121,7 @@ export const hub = (k: Kit) =>
         plate(
           k,
           `spoke${i}`,
-          `M${X - 4} ${Y - 74}H${X + 4}L${X + 5.6} ${Y}H${X - 5.6}Z`,
+          `M${X - 4} ${Y - 70.6}H${X + 4}L${X + 5.6} ${Y}H${X - 5.6}Z`,
           IRON,
           { span: [X - 5, Y - 70, X + 5, Y], rim: 1.1 },
         ),

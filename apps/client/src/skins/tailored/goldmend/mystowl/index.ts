@@ -1,3 +1,4 @@
+import { dressedChest } from "../../chest";
 import type { TailoredCostume } from "../../types";
 import { goldCollar, heartOf, mantle } from "../../vestment/mantle";
 import { pleatedRobe, silkPanel } from "../../vestment/robe";
@@ -21,35 +22,28 @@ export const ORACLE_PORCELAIN: TailoredCostume = {
   whole: true,
   dress(view) {
     const { dir, stage } = view,
-      back = dir === "up";
+      back = dir === "up",
+      side = dir === "left";
     return {
       ...headgear(view),
       wings: wings(view),
-      body: {
-        over: (k) =>
+      ...dressedChest(view, {
+        garment: (k) =>
           pleatedRobe(k, dir, PEARL, WARE.glaze) +
-          silkPanel(
-            k,
-            dir,
-            NIGHT,
-            back
-              ? group(moon(9, 0.25), "translate(0 1)") +
-                  spark(-11, -10, 3) +
-                  spark(11, -10, 3)
-              : "",
-          ),
-      },
-      ...(!back && {
-        shoulder: {
-          over: (k) => mantle(k, view, WARE) + seeingOrb(k, view),
-        },
-      }),
-      scarf: {
-        over: (k) =>
-          (back ? mantle(k, view, WARE) : "") +
+          silkPanel(k, dir, NIGHT, back ? newMoon : "") +
+          // From the front the mantle's points hang behind it.
+          (side ? seeingOrb(k, view) : ""),
+        shoulders: (k) =>
+          mantle(k, view, WARE) + (side ? "" : seeingOrb(k, view)),
+        neck: (k) =>
           goldCollar(k, dir, WARE) +
           (back ? "" : stone(k, "heart", WARE, heartOf(dir), 4 + stage * 0.4)),
-      },
+      }),
     };
   },
 };
+/** On the back's panel: the thin new moon between two stars. */
+const newMoon =
+  group(moon(9, 0.25), "translate(0 1)") +
+  spark(-11, -10, 3) +
+  spark(11, -10, 3);

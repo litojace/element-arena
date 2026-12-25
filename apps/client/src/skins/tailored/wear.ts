@@ -85,9 +85,12 @@ export function wearTailored(
   costume: TailoredCostume,
   wearing: Wearing,
 ) {
-  const turned = wearing.dir === "right";
+  const turned = wearing.dir === "right",
+    // Only a Mythical's costume grows with its Awakening; any other is the
+    // same at every stage, and is not drawn again for one.
+    stage = costume.whole ? wearing.stage : 1;
   for (const [name, { under, over, keep }] of Object.entries(
-    wornIn(costume, wearing),
+    wornIn(costume, { ...wearing, stage }),
   )) {
     const part = name as CreaturePart;
     const matrix = proportion(part);
