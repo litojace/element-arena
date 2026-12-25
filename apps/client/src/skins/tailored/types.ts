@@ -23,6 +23,11 @@ export interface TailoredLayer {
   /** Behind the champion's own part. */
   under?: Piece;
   over?: Piece;
+  /**
+   * What stays of the champion's own part, as a path in the body's art units:
+   * a sleeve leaves only the paw, so no fur shows at its armhole.
+   */
+  keep?: string;
 }
 export type TailoredLayers = Partial<Record<CreaturePart, TailoredLayer>>;
 export interface TailoredCostume {

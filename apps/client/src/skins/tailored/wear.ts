@@ -32,18 +32,24 @@ export function wearTailored(
     arms,
     stage,
   });
-  for (const [name, { under, over }] of Object.entries(dressed)) {
+  for (const [name, { under, over, keep }] of Object.entries(dressed)) {
     const part = name as CreaturePart,
       { s, cx, cy } = proportions[part];
+    const matrix = `matrix(${s} 0 0 ${s} ${+(cx - s * cx).toFixed(3)} ${+(cy - s * cy).toFixed(3)})`;
     const worn = (piece: Piece | undefined, place: string) => {
       if (!piece) return "";
       const k = definitions(`${prefix}-${part}-${place}`),
         art = piece(k);
       if (!art) return "";
-      const matrix = `matrix(${s} 0 0 ${s} ${+(cx - s * cx).toFixed(3)} ${+(cy - s * cy).toFixed(3)})`;
       const own = k.take() + art;
       return `<g class="skin-accessory skin-tailored"><g transform="${matrix}">${turned ? mirrored(own) : own}</g></g>`;
     };
-    layers[part] = worn(under, "u") + layers[part] + worn(over, "o");
+    const kept = () => {
+      if (!keep) return layers[part];
+      const id = `${prefix}-${part}-keep`,
+        turn = turned ? " translate(200 0) scale(-1 1)" : "";
+      return `<clipPath id="${id}"><path d="${keep}" transform="${matrix}${turn}"/></clipPath><g clip-path="url(#${id})">${layers[part]}</g>`;
+    };
+    layers[part] = worn(under, "u") + kept() + worn(over, "o");
   }
 }

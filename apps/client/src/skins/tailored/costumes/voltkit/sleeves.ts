@@ -1,11 +1,12 @@
 import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
 import { fabric } from "../../fabric";
-import { otherArm, raisedArm, sleeve, type SleeveCut } from "../../sleeve";
+import { otherArm, raisedArm, sleeved, type SleeveCut } from "../../sleeve";
 import { type TailoredLayers, type TailorView } from "../../types";
 import { BLUE, GOLD } from "./cloth";
 
 const SLEEVE: SleeveCut = {
   fabric: BLUE,
+  ink: "#583610",
   ease: [2.6, 3, 4.6],
   cuff: {
     fabric: fabric("silk", "#24589c", { light: "#7fb7ea" }),
@@ -14,32 +15,47 @@ const SLEEVE: SleeveCut = {
   },
 };
 const POSE = ARM_POSES.voltkit;
-export const sleeves = ({ dir, arms }: TailorView): TailoredLayers => {
+/** How far back a raised sleeve begins, on a shirt worn shut and worn open. */
+const REACH = {
+  shut: { front: 0, side: 0 },
+  open: { front: -6, side: 8 },
+};
+export const sleeves = (
+  { dir, arms }: TailorView,
+  worn: keyof typeof REACH = "shut",
+): TailoredLayers => {
+  const { front, side } = REACH[worn];
   if (arms === "raised")
     return dir === "left"
       ? {
-          armR: {
-            over: (k) => sleeve(k, "up", raisedArm([105, 126], 38), SLEEVE),
-          },
+          armR: sleeved(
+            "up",
+            raisedArm([105, 126], 38, 1, side),
+            SLEEVE,
+            "raised",
+          ),
         }
       : {
-          armR: { over: (k) => sleeve(k, "up", raisedArm([116, 126]), SLEEVE) },
-          armL: {
-            over: (k) => sleeve(k, "up", raisedArm([84, 126], 0, -1), SLEEVE),
-          },
+          armR: sleeved(
+            "up",
+            raisedArm([116, 126], 0, 1, front),
+            SLEEVE,
+            "raised",
+          ),
+          armL: sleeved(
+            "up",
+            raisedArm([84, 126], 0, -1, front),
+            SLEEVE,
+            "raised",
+          ),
         };
-  if (dir === "left")
-    return {
-      armR: {
-        over: (k) =>
-          sleeve(k, "near", POSE.side, SLEEVE, { outer: 2, inner: 2 }),
-      },
-      armL: { over: (k) => sleeve(k, "far", POSE.far, SLEEVE) },
-    };
-  return {
-    armR: { over: (k) => sleeve(k, "r", POSE.front, SLEEVE, { inner: 3 }) },
-    armL: {
-      over: (k) => sleeve(k, "l", otherArm(POSE.front), SLEEVE, { inner: 3 }),
-    },
-  };
+  return dir === "left"
+    ? {
+        armR: sleeved("near", POSE.side, SLEEVE, "across"),
+        armL: sleeved("far", POSE.far, SLEEVE, "behind"),
+      }
+    : {
+        armR: sleeved("r", POSE.front, SLEEVE, "beside"),
+        armL: sleeved("l", otherArm(POSE.front), SLEEVE, "beside"),
+      };
 };

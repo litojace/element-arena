@@ -5,10 +5,11 @@ import { fabric } from "../../fabric";
 import { lotusLamp } from "../../props/lotus";
 import { hatShade, poemHat, strap, type HatFit } from "../../props/poem-hat";
 import { flying } from "../../ribbon";
-import { otherArm, raisedArm, sleeve, type SleeveCut } from "../../sleeve";
+import { otherArm, raisedArm, sleeved, type SleeveCut } from "../../sleeve";
 import type {
   Piece,
   TailoredCostume,
+  TailoredLayer,
   TailoredLayers,
   TailorView,
 } from "../../types";
@@ -34,6 +35,7 @@ const INK = "#4a1430",
   VIOLET = fabric("silk", "#9a57b8", { light: "#ecc9fa", deep: "#4a1f6e" });
 const SLEEVE: SleeveCut = {
   fabric: BLUE,
+  ink: INK,
   ease: [2.4, 2.4, 3.4],
   cuff: {
     fabric: fabric("silk", GOLD, { light: "#fff0b0", deep: "#8f5b14" }),
@@ -55,27 +57,20 @@ const armsOf = (
   cut: SleeveCut,
   lamp: { x: number; y: number; r: number },
 ): TailoredLayers => {
+  const held = (arm: TailoredLayer): TailoredLayer => ({
+    ...arm,
+    under: (k) => lotusLamp(k, "lamp", lamp),
+  });
   if (dir === "left")
     return {
-      armR: {
-        under: (k) => lotusLamp(k, "lamp", lamp),
-        over: (k) =>
-          sleeve(k, "near", to(POSE.holdSide, 0.7), cut, {
-            outer: 2,
-            inner: 2,
-          }),
-      },
+      armR: held(sleeved("near", to(POSE.holdSide, 0.7), cut, "across")),
     };
-  const free =
-    arms === "raised"
-      ? raisedArm([84, 126], 0, -1)
-      : to(otherArm(POSE.front), 0.68);
   return {
-    armR: {
-      under: (k) => lotusLamp(k, "lamp", lamp),
-      over: (k) => sleeve(k, "r", to(POSE.hold, 0.66), cut, { inner: 3 }),
-    },
-    armL: { over: (k) => sleeve(k, "l", free, cut, { inner: 3 }) },
+    armR: held(sleeved("r", to(POSE.hold, 0.66), cut, "beside")),
+    armL:
+      arms === "raised"
+        ? sleeved("l", raisedArm([84, 126], 0, -1), cut, "raised")
+        : sleeved("l", to(otherArm(POSE.front), 0.68), cut, "beside"),
   };
 };
 

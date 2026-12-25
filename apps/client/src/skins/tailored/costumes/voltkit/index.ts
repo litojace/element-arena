@@ -49,7 +49,7 @@ export const VOLTKIT_B: TailoredCostume = {
     const { dir } = view,
       side = dir === "left";
     return {
-      ...together(sleeves(view), lanternArm(view)),
+      ...together(sleeves(view, "open"), lanternArm(view)),
       ...trousers(side),
       body:
         dir === "up"

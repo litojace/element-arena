@@ -1,8 +1,20 @@
-import { group, mirrored, type Pt } from "../../../../champion-redesign/kit";
+import {
+  group,
+  mirrored,
+  mirroredPath,
+  type Pt,
+} from "../../../../champion-redesign/kit";
 import { neckRing, soulLock } from "../../props/silver";
 import type { Kit, Piece, TailoredCostume, TailorView } from "../../types";
 import { feastCap, turban, type Headdress } from "./headdress";
-import { belt, jacket, skirt, sleeveCap, type SkirtCut } from "./hemp";
+import {
+  belt,
+  jacket,
+  PAST_CUFF,
+  skirt,
+  sleeveCap,
+  type SkirtCut,
+} from "./hemp";
 
 /**
  * Glacelle "Sương Sa Pa": a mountain market in the mist. Indigo hemp, batik,
@@ -23,8 +35,11 @@ const sleevesOf = (dir: TailorView["dir"], flare: number) => {
   return dir === "left"
     ? { armR: { over: set(FIN.near) }, armL: { over: set(FIN.far) } }
     : {
-        armR: { over: cap },
-        armL: { over: (k: Kit) => mirrored(cap(k)) },
+        armR: { keep: PAST_CUFF, over: cap },
+        armL: {
+          keep: mirroredPath(PAST_CUFF),
+          over: (k: Kit) => mirrored(cap(k)),
+        },
       };
 };
 /** Rings round the neck, the longest lowest; the soul lock hangs from that one. */

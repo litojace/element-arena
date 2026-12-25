@@ -9,17 +9,20 @@ import {
 import type { Spine } from "../../champion-redesign/plush/materials";
 import type { RestingArm } from "../../champion-redesign/plush/arm-rest";
 import { clothFill, type Fabric } from "./fabric";
-import { fading, fold } from "./folds";
-import type { Kit } from "./types";
+import { along, armhole, type Sewn, type Sides } from "./armhole";
+import { fading, fold, headShade } from "./folds";
+import type { Kit, TailoredLayer } from "./types";
 
 /**
  * A sleeve sewn to follow an arm's own spine, resting or raised: it bends at
  * the elbow, bunches on the inside of the bend, has a lit and a shaded side,
- * and ends in a cuff with a thickness that throws its shade on the paw. At
- * the shoulder it has no outline: it is sewn to the bodice along a seam.
+ * and ends in a cuff with a thickness that throws its shade on the paw. How
+ * it is sewn to the bodice is its armhole's job (armhole.ts).
  */
 export interface SleeveCut {
   fabric: Fabric;
+  /** The champion's outline, for the lines that run out into the cloth. */
+  ink: string;
   /** How much wider than the arm: at the shoulder, the elbow and the hem. */
   ease: readonly [number, number, number];
   /** The cuff's cloth and how much of the sleeve it takes (0 to 1). */
@@ -51,13 +54,22 @@ const innerSide = (spots: readonly SpinePoint[]): Side => {
   return a.dx * b.dy - a.dy * b.dx > 0 ? 1 : -1;
 };
 
-export function sleeve(
+/** The side that comes over the shoulder: the upper one, or the outer of the bend. */
+const upperSide = (spots: readonly SpinePoint[], sewn: Sewn): Side =>
+  sewn === "beside"
+    ? beside(spots[2], 1)[1] < beside(spots[2], -1)[1]
+      ? 1
+      : -1
+    : innerSide(spots) === 1
+      ? -1
+      : 1;
+
+function sleeve(
   k: Kit,
   name: string,
   arm: Pick<RestingArm, "spine" | "wrist">,
-  { fabric, ease, cuff, worn, bow = 3, crush = 0.75 }: SleeveCut,
-  /** Which sides have no outline by the shoulder, and for how many places. */
-  open: Partial<Record<"outer" | "inner", number>> = {},
+  { fabric, ink, ease, cuff, worn, bow = 3, crush = 0.75 }: SleeveCut,
+  sewn: Sewn,
 ) {
   const [root, elbow, hem] = ease;
   const spots = alongSpine(arm.spine as Spine, PLACES, [0, arm.wrist]).map(
@@ -71,16 +83,11 @@ export function sleeve(
     },
   );
   const inner = innerSide(spots),
-    outer: Side = inner === 1 ? -1 : 1,
+    outer = upperSide(spots, sewn),
     lit = litSide(spots),
-    end = spots[PLACES - 1],
-    first = spots[0];
+    end = spots[PLACES - 1];
   const edge = (way: Side) => spots.map((spot) => beside(spot, way));
   const tip: Pt = [end.x + end.dx * bow, end.y + end.dy * bow];
-  const cap: Pt = [
-    first.x - first.dx * first.half * 2.2,
-    first.y - first.dy * first.half * 2.2,
-  ];
   const p = ([x, y]: Pt) => `${x.toFixed(1)} ${y.toFixed(1)}`;
   /** The open end's near lip: it bows toward the paw. */
   const lip = (from: Pt, to: Pt, at: Pt) => {
@@ -91,20 +98,20 @@ export function sleeve(
     return `Q${p(mid)} ${p(to)}`;
   };
   const down = edge(outer),
-    up = edge(inner).reverse();
-  const shape =
-    smooth(down, false) +
+    lower = edge(outer === 1 ? -1 : 1),
+    up = [...lower].reverse();
+  const { cut, inked, close, seam, creases } = armhole(
+    { upper: down, lower },
+    sewn,
+    fabric,
+    ink,
+  );
+  /** Down the upper side, over the open end and up the lower one. */
+  const round = ({ upper, lower }: Sides) =>
+    smooth(upper, false) +
     lip(down[PLACES - 1], up[0], tip) +
-    smooth(up, false).replace(/^M\S+ [^C]+/, "") +
-    `Q${p(cap)} ${p(down[0])}Z`;
-  const outline =
-    smooth(down.slice(open.outer ?? 0), false) +
-    lip(down[PLACES - 1], up[0], tip) +
-    smooth(up.slice(0, PLACES - (open.inner ?? 0)), false).replace(
-      /^M\S+ [^C]+/,
-      "",
-    );
-  const armhole = `M${p(up[PLACES - 1])}Q${p(cap)} ${p(down[0])}`;
+    along([...lower].reverse());
+  const shape = `${round(cut)}${close}`;
   // Across the middle of the arm, from the lit side to the other.
   const middle = spots[5],
     [ax, ay] = beside(middle, lit),
@@ -128,6 +135,8 @@ export function sleeve(
       crease: 1.5,
     });
   });
+  // The head's shade falls on the shoulder of both, so that they meet in it.
+  const shaded = sewn === "beside" || sewn === "across";
   const shadeEdge = edge(lit === 1 ? -1 : 1);
   let cuffArt = "";
   if (cuff) {
@@ -137,7 +146,7 @@ export function sleeve(
     const band =
       smooth(down.slice(start), false) +
       lip(down[PLACES - 1], up[0], tip) +
-      smooth(up.slice(0, PLACES - start), false).replace(/^M\S+ [^C]+/, "") +
+      along(up.slice(0, PLACES - start)) +
       lip(up[PLACES - 1 - start], down[start], top) +
       "Z";
     const rim = `M${p(up[PLACES - 1 - start])}${lip(up[PLACES - 1 - start], down[start], top)}`;
@@ -158,7 +167,7 @@ export function sleeve(
   }
   // Its shade on the paw keeps inside the paw, which is narrower.
   const paw = { ...end, half: end.half - hem - 0.8 };
-  const [pawA, pawB] = [beside(paw, outer), beside(paw, inner)];
+  const [pawA, pawB] = [beside(paw, outer), beside(paw, outer === 1 ? -1 : 1)];
   const shade = `M${p(pawA)}${lip(pawA, pawB, [tip[0] + end.dx * 1.6, tip[1] + end.dy * 1.6])}`;
   return (
     // The shade the sleeve throws on the paw.
@@ -176,13 +185,37 @@ export function sleeve(
         true,
       ) +
         bends.join("") +
-        line(armhole, fabric.deep, 2.6, 0.6) +
+        seam +
+        (shaded ? headShade(k, fabric) : "") +
         (worn?.(spots) ?? "") +
         cuffArt,
-      { outline },
-    )
+      { outline: round(inked) },
+    ) +
+    creases
   );
 }
+
+/** All that lies past the middle of the forearm: the paw and its wrist. */
+const pawOf = (arm: Pick<RestingArm, "spine" | "wrist">) => {
+  const [{ x, y, dx, dy }] = alongSpine(arm.spine as Spine, 1, [
+    arm.wrist * 0.8,
+    arm.wrist * 0.8,
+  ]);
+  const far = 90;
+  const at = (on: number, out: number) =>
+    `${(x + dx * on - dy * out).toFixed(1)} ${(y + dy * on + dx * out).toFixed(1)}`;
+  return `M${at(0, far)}L${at(far, far)}L${at(far, -far)}L${at(0, -far)}Z`;
+};
+/** An arm in its sleeve, for a costume's layers. */
+export const sleeved = (
+  name: string,
+  arm: Pick<RestingArm, "spine" | "wrist">,
+  cut: SleeveCut,
+  sewn: Sewn,
+): TailoredLayer => ({
+  keep: pawOf(arm),
+  over: (k) => sleeve(k, name, arm, cut, sewn),
+});
 
 /** A raised arm's spine, from the shoulder at (0, 0) down to the wrist. */
 const RAISED: Spine = [
@@ -192,16 +225,28 @@ const RAISED: Spine = [
   [0, 17, 9.4],
   [0, 26, 12],
 ];
-/** That arm where the champion holds it: turned by `turn` degrees at `at`, or mirrored. */
+/**
+ * That arm where the champion holds it: turned by `turn` degrees at `at`, or
+ * mirrored. `reach`: how much further back its sleeve begins, to lie on the
+ * cloth it is sewn to (less than 0: further down the arm, clear of bare fur).
+ */
 export const raisedArm = (
   [x, y]: Pt,
   turn = 0,
   way: Side = 1,
+  reach = 0,
 ): Pick<RestingArm, "spine" | "wrist"> => {
-  const a = (turn * Math.PI) / 180;
+  const a = (turn * Math.PI) / 180,
+    [[, root, wide], , ...rest] = RAISED,
+    from = root - reach;
+  const spine: Spine = [
+    [0, from, wide],
+    [0, (from + rest[0][1]) / 2, 8.6],
+    ...rest,
+  ];
   return {
     wrist: 0.7,
-    spine: RAISED.map(([lx, ly, half]) => [
+    spine: spine.map(([lx, ly, half]) => [
       x + way * (lx * Math.cos(a) - ly * Math.sin(a)),
       y + lx * Math.sin(a) + ly * Math.cos(a),
       half,

@@ -1,9 +1,11 @@
+import { CHAMPION_OUTLINE } from "../../../../art-outline";
 import {
   flat,
   group,
   line,
   path,
   smooth,
+  taper,
   type Pt,
 } from "../../../../champion-redesign/kit";
 import { spiral } from "../../../../champion-redesign/plush/materials";
@@ -430,6 +432,10 @@ const apron = (k: Kit, on: Drape, side: boolean, hem: number) => {
  * at the shoulder, held by a stitched cuff the fin comes out of. It moves with
  * the fin. `full` is how much further it puffs.
  */
+const ARMPIT: Pt = [121, 138.6];
+const INK = "#152c26";
+/** What a sleeve leaves of its fin: all of it past the cuff. */
+export const PAST_CUFF = "M127 60L260 60L260 210L127 210Z";
 export const sleeveCap =
   (full = 0): Piece =>
   (k) => {
@@ -461,32 +467,36 @@ export const sleeveCap =
     ];
     const edge = smooth(cuff, false).replace(/^M\S+ [^C]+/, "");
     const upper = `Q124 ${105.6 - full} ${out - 4} ${109 - full * 0.5}${edge}`;
-    const lower = `Q124 ${153 + full} 118 146`;
-    return k.form(
-      `M116 112${upper}${lower}Q113 130 116 112Z`,
-      clothFill(k, "cap", HEMP, [120, 108, 140, 148]),
-      gathers
-        .map((run, i) =>
-          fold(k, `c${i}`, run, 5, HEMP, { depth: 0.8, crease: 1.4 }),
-        )
-        .join("") +
-        fading(
-          k,
-          "root",
-          [
-            [114, 108],
-            [113, 130],
-            [116, 150],
-          ],
-          -11,
-          HEMP.deep,
-          0.8,
-          true,
-        ) +
-        facing(
-          cuff.map(([x, y]): Pt => [x - 1.6, y]),
-          6,
-        ),
-      { outline: `M121 108.4${upper}${lower.replace("118 146", "121 149")}` },
+    // Up to the armpit, clear of the belt: the bodice goes on from there.
+    const lower = `Q${out - 10} 149 ${ARMPIT[0]} ${ARMPIT[1]}`;
+    return (
+      k.form(
+        `M112 110${upper}${lower}Q115 124 112 110Z`,
+        clothFill(k, "cap", HEMP, [120, 108, 140, 148]),
+        gathers
+          .map((run, i) =>
+            fold(k, `c${i}`, run, 5, HEMP, { depth: 0.8, crease: 1.4 }),
+          )
+          .join("") +
+          fading(
+            k,
+            "root",
+            [
+              [114, 108],
+              [113, 130],
+              [116, 150],
+            ],
+            -11,
+            HEMP.deep,
+            0.8,
+            true,
+          ) +
+          facing(
+            cuff.map(([x, y]): Pt => [x - 1.6, y]),
+            6,
+          ),
+        { outline: `M112 110${upper}${lower}` },
+      ) +
+      flat(taper([ARMPIT, [119.4, 133], [118.2, 128]], CHAMPION_OUTLINE), INK)
     );
   };

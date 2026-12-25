@@ -15,7 +15,7 @@ import type { Kit } from "./types";
 const n = (v: number) => +v.toFixed(2);
 
 /** The curve through a few points, evenly sampled: `count` places on it. */
-function sampled(points: readonly Pt[], count: number): Pt[] {
+export function sampled(points: readonly Pt[], count: number): Pt[] {
   const last = points.length - 1,
     at = (i: number) => points[Math.max(0, Math.min(last, i))];
   return Array.from({ length: count }, (_, i): Pt => {
