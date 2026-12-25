@@ -23,7 +23,7 @@
 > The final sheets of what shipped are in [final/](final/). What follows is
 > the review as the owner saw it, with the three candidates.
 
-The Founder supporter pack ($9.99, once per account: 6,000 coins plus a
+The Founder supporter pack ($9.99, once per account: 6,000 coins, 6,767 since 2.0, plus a
 frame, a title and an aura; owner-approved 15 Dec). These sheets show the
 candidates for the owner to pick from **before** they are built into the
 game. Each frame, title colour and aura comes as a family (A, B or C), but

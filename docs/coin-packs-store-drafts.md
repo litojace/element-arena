@@ -25,7 +25,14 @@ the date. How the packs work: [coin-packs.md](coin-packs.md).
 - Not "prices go up on {DATE}" for everyone: an app still on 1.x keeps the
   old prices until it is updated. Hence "until your game updates".
 
+- The website and the browser game change prices the day 2.0 goes live, so
+  "until your game updates to 2.0" is true for them as well.
+
 ### The words
+
+Every item, rarity and currency word below is the one the Shop shows in that
+language (`fighters.slot.*`, `fighters.rarity.*`, `misc.price.shards`,
+compared on 25 Dec 2026).
 
 `{DATE}` is written out by hand in each language when the date is set.
 Titles are 3 to 60 characters and bodies at most 1,000 (`mail.ts`).
@@ -42,16 +49,16 @@ What stays the same: Common skins, pets, Void Shards and the coins you earn. Eve
 Been eyeing something? Until your game updates to 2.0, you pay the price you see today.
 ```
 
-**Vietnamese (vi)**, title 27 characters, body 392
+**Vietnamese (vi)**, title 29 characters, body 412
 
 ```notice
-Giá Cửa hàng đổi từ bản 2.0
+Giá trong Shop đổi từ bản 2.0
 
-Hội để dành xu ơi! Khi bản 2.0 ra mắt vào {DATE}, phần lớn skin, hào quang, ra sân, kết màn và khung sẽ tốn nhiều xu hơn. Ví dụ, skin Sử thi sẽ từ 3.500 lên 4.000 xu.
+Chào bạn! Khi bản 2.0 ra mắt vào {DATE}, phần lớn skin, hào quang, hiệu ứng ra sân, hiệu ứng kết màn và khung sẽ cần nhiều xu hơn. Ví dụ, một skin Sử thi sẽ từ 3.500 lên 4.000 xu.
 
-Những thứ vẫn y như cũ: skin Thường, thú cưng, Mảnh Hư Không và số xu bạn kiếm được. Đồ bạn đang có vẫn là của bạn.
+Những thứ vẫn giữ nguyên: skin Thường, thú cưng, Mảnh Hư Không và số xu bạn kiếm được. Món nào bạn đang có thì vẫn là của bạn.
 
-Đang để mắt món nào hả? Chừng nào game của bạn chưa lên bản 2.0 thì bạn vẫn trả đúng giá đang thấy hôm nay.
+Bạn đang để mắt tới món nào? Khi game của bạn chưa lên bản 2.0, bạn vẫn mua theo giá đang thấy hôm nay.
 ```
 
 **Spanish (es)**, title 43 characters, body 445
@@ -133,11 +140,33 @@ picture, so they hold whichever art is picked.
    below to each.
 4. Add all five to version 2.0 before submitting it.
 5. The server notification address stays the one the Founder Pack uses.
-6. Ask the coordinator to turn on `COIN_PACKS_ENABLED` before Apple reviews
-   2.0, or the reviewer finds no packs. App 1.x has no code for them and never
-   shows them.
+6. Turn the packs on yourself, on Render, before you press Submit for Review,
+   or the reviewer finds no packs:
+   1. Open dashboard.render.com and click the service **element-arena**.
+   2. Click **Environment** on the left.
+   3. Under Environment Variables click **Edit** (if it shows), then **Add
+      variable**.
+   4. Key: `COIN_PACKS_ENABLED`. Value: `on`.
+   5. In the menu of the save button pick **Save and deploy**. The game
+      server restarts once.
 
-Google Play comes later: the Android app sells nothing yet.
+   Do this only after 2.0's server is live. It is safe before Apple has
+   approved 2.0: apps 1.0 and 1.1 have no code for the packs and the website
+   sells nothing, so nobody but the reviewer and testers sees them. To take
+   them off sale, set the value to `off` the same way: a purchase already
+   paid for is still delivered. (Render's page
+   [Environment Variables](https://render.com/docs/configure-environment-variables),
+   read through a search: a button may be named a little differently.)
+
+7. The Founder Pack gives 6,767 coins from 2.0. Change its description, and
+   send the change with 2.0, not before:
+   `6,767 coins, a Founder frame, aura and title` (44 of 45 characters). Its
+   price, name and product ID stay. Its review screenshot is taken again from
+   the new card.
+
+Google Play comes later: the Android app sells nothing yet. The Founder Pack's
+text there: `Back TussleTails early: 6,767 coins plus the Founder frame, the
+Founder aura and the Founder title. One per account.`
 
 ## 3. App Store listing
 
@@ -161,10 +190,10 @@ Replaces the "In-app purchase" paragraph in section 6:
 
 ```notes
 In-app purchases:
-1. Founder Pack (Non-Consumable, com.litojace.elementarena.founder), once per account, unchanged since version 1.1.
+1. Founder Pack (Non-Consumable, com.litojace.elementarena.founder), once per account. It now gives 6,767 coins (6,000 in version 1.1); its price, frame, aura and title are unchanged.
 2. Five coin packs (Consumable, com.litojace.elementarena.coins.1 to .5): 1,100, 2,900, 6,000, 12,500 and 36,000 in-game coins. They can be bought more than once.
 
-To find them: log in with the demo account, then in the Lobby tap Shop, then the last tab, Coins (on a small phone in some languages the tab shows only its coin icon). When an item costs more coins than the player has, a "Buy coins" button leads to the same place.
+To find them: log in with the demo account, then in the Lobby tap Shop, then the last tab, Coins (until it is opened, on a small phone in some languages the tab shows only its coin icon). When an item costs more coins than the player has, a "Buy coins" button leads to the same place.
 
 - The exact number of coins is shown before the purchase, the bonus included. The bonus is a permanent part of the pack, not a limited offer. Nothing is random.
 - In the sandbox an account is credited for up to 10 packs a day.
@@ -176,6 +205,16 @@ To find them: log in with the demo account, then in the Lobby tap Shop, then the
 ```
 
 To check before it goes out: the path, on the final build.
+
+What the notes state, held against the code on 25 Dec 2026:
+
+| Statement                                 | Where the code says so                                                                                                                                                                                |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A pet never helps against people          | `petAwake` in `apps/server/src/simulation.ts`: no power while any enemy is a person                                                                                                                   |
+| Void Shards can't be bought               | `arena_grant_shards` is the only way to get them: matches, raids, the Spire, mastery, bounties, the Weekend Cup, Golden Hour, the story and gifts in our own mail. No coin or store purchase calls it |
+| Coins never expire                        | No migration takes coins away for time; a balance goes down only for something bought, a refund, or an admin's correction                                                                             |
+| Coins can't be sent, traded or cashed out | No function moves coins from one player to another, and none pays money out                                                                                                                           |
+| Dens are bought with coins                | `arena_buy_den` (`20261205120000_lobby_dens.sql`)                                                                                                                                                     |
 
 ## 4. App Privacy
 
@@ -204,7 +243,7 @@ What is kept about a purchase is the same as for the Founder pack.
 
 > Yes, in the iPhone app (and the Android app once it's out). There are five
 > **coin packs**, which you can buy as often as you like, and the **Founder
-> pack**, a one-time supporter pack with 6,000 coins plus the Founder frame,
+> pack**, a one-time supporter pack with 6,767 coins plus the Founder frame,
 > aura and title, which nothing else gives. Prices are shown in your store's
 > currency. You can also earn coins by playing, and against other players
 > nothing you can buy gives an edge. The website and the browser game sell
@@ -220,13 +259,11 @@ A new question, "I bought coins and they aren't here":
 And "What happens to my coins after a refund?":
 
 > The coins from that pack leave your balance. If you have already spent some
-> of them, your balance stops at zero: it never goes below, and we never take
-> coins you earn by playing afterwards. You can go on playing and buying as
-> usual.
+> of them, coins you earned before the refund can go too, up to the size of
+> the pack. Your balance stops at zero: it never goes below, and we never take
+> coins you earn afterwards. You can go on playing and buying as usual.
 
-(As built: a refund takes up to the pack's coins from the balance of that
-moment, and coins carry no mark of where they came from. So this promises
-nothing about coins earned **before** the refund, only after it.)
+(As built: coins carry no mark of where they came from.)
 
 ### Deleting the account (in the game, English only)
 
@@ -241,10 +278,86 @@ bought a coin pack, one more line, shown the way the Founder pack's is:
 
 These change with 2.0, not before: until then they would be untrue.
 
-## 6. Questions for the owner
+## 6. Terms for coins (legal text, English only)
+
+**We have no Terms page today.** The repo has a privacy policy and a support
+page and no terms, and no note of a license agreement of our own in App Store
+Connect. Apple says its standard license agreement then applies to the app
+([Provide a custom license agreement](https://developer.apple.com/help/app-store-connect/manage-app-information/provide-a-custom-license-agreement)).
+Whether it says anything about a game's own currency is **not checked** (the
+page can't be opened from here). Google Play and the website have no such
+default that we know of.
+
+Proposed: a short Terms page beside the privacy policy, linked from the
+website's footer and the Support page, with at least these lines. A lawyer
+should read them before they go out.
+
+> **Coins and game items.** Coins, Void Shards, skins, pets and other items in
+> TussleTails are licensed to you, not sold: you may use them inside the game,
+> for yourself, for as long as you have your account and the game is running.
+>
+> **No cash value.** They are not money. They can't be exchanged for money,
+> sold, or sent to another player or account.
+>
+> **Bought coins don't expire** while your account exists.
+>
+> **Payments and refunds.** Purchases in the app are charged by Apple or
+> Google, and refunds go through them under their rules. When a purchase is
+> refunded, its coins or items leave your account. If you have spent some of
+> the coins, we take what is left, up to that amount, and your balance never
+> goes below zero.
+>
+> **Deleting your account** deletes its coins and items, bought ones included.
+> They can't be restored or moved to another account, and deleting an account
+> doesn't refund a purchase.
+>
+> **Changes.** We may change prices and add or rebalance items. A price change
+> never takes away something you already have.
+>
+> **Your rights.** Nothing here limits the rights that the law where you live
+> gives you.
+
+One promise is left out on purpose, because only the owner can make it: how
+long before closing the game we would tell players and stop selling coins.
+
+## 7. Markets to check before launch
+
+Open points for the owner, not legal advice. None of the official pages opened
+from this session, so what is below comes from search excerpts and has to be
+read at the source.
+
+- **Japan.** Paid game coins can count as a prepaid payment instrument under
+  the Payment Services Act: an issuer notifies the authorities once unused paid
+  balances pass 10 million yen on 31 March or 30 September. How that applies to
+  a developer outside Japan is the question to ask. A seller's name and address
+  may also have to be shown (the Act on Specified Commercial Transactions; not
+  looked up). Source: the Financial Services Agency's
+  [leaflet for game companies](https://www.fsa.go.jp/en/press_releases/pamphlet/2019game.en.pdf)
+  and [the Act](https://www.japaneselawtranslation.go.jp/en/laws/view/3078/en).
+- **South Korea.** Since 23 October 2025 large overseas game companies must name
+  a local agent. The threshold reported is 1 trillion won of yearly revenue or
+  1,000 downloads a day, so watch the downloads. Rules on refunding paid items
+  (withdrawal within days, unused balances, a closing game) were not confirmed.
+  Source: the
+  [Ministry of Culture, Sports and Tourism](https://www.mcst.go.kr/english/policy/pressView.jsp?pSeq=515).
+- **European Union.** The consumer authorities' principles on in-game
+  currencies (21 March 2025, guidance and not law) ask for an item's price in
+  real money beside its price in coins, and say a buyer keeps the right to
+  withdraw for coins not yet used. Our Shop shows prices in coins only.
+  Enforcement against several large companies was reported in October 2026.
+  Source: the European Commission's
+  [consumer protection pages](https://commission.europa.eu/live-work-travel-eu/consumer-rights-and-complaints/enforcement-consumer-protection/coordinated-actions/social-media-online-games-and-search-engines_en).
+- **China mainland** stays off, as today (app-store-listing.md, section 9).
+
+If one of these can't be settled in time, the packs can be left out of that
+country in App Store Connect while the game stays there.
+
+## 8. Questions for the owner
 
 1. The date of 2.0's prices, and so of the notice.
 2. The notice's words, and whether the mail alone is enough.
 3. The products' names, the listing line, the reviewer's notes and the
    privacy and support lines above.
 4. The two lines on refunds and on deleting an account (section 5).
+5. A Terms page: yes or no, and who reads it first (section 6).
+6. Which countries sell the packs on the first day (section 7).

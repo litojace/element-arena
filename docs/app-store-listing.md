@@ -147,7 +147,7 @@ their 9 elements (`packages/shared/src/index.ts`), best of five
 `SPIRE_FLOORS` (`spire.ts`), eight courts, eight dens, levels 1 to 100 and
 Golden Hour as the README's "What's in the game" states them. Coins could
 not be bought with money when this was written; since 1.1 the Founder Pack
-gives 6,000, so "all for coins you earn by playing" needs new words, with the
+gives coins too, so "all for coins you earn by playing" needs new words, with the
 owner's approval, in the next version. Recheck them before a
 later version's text goes out (CLAUDE.md, "What goes out uses the latest
 information").
@@ -513,7 +513,7 @@ Accounts: guests play without any personal data. An account (email and password,
 
 Safety: chat text is filtered on the server, links and contact details are refused, guests and strangers get quick chat only. Every message and player picture can be reported, and players can block and mute. Reports reach the developer, who acts on them.
 
-In-app purchase: one Non-Consumable, the Founder Pack (product ID com.litojace.elementarena.founder), once per account. It gives 6,000 in-game coins plus three cosmetics only the pack gives: the Founder frame, the Founder aura and the "Founder" title. To find it, log in with the demo account above, then in the Lobby tap Shop > Today: the Founder card is at the top, with "Buy" and "Restore purchases". Guests can't buy: the card asks them to save their account first, so a purchase is never lost. Everything else in the Shop is paid for with in-game coins and Void Shards earned by playing; nothing else is sold for real money.
+In-app purchase: one Non-Consumable, the Founder Pack (product ID com.litojace.elementarena.founder), once per account. It gives 6,767 in-game coins plus three cosmetics only the pack gives: the Founder frame, the Founder aura and the "Founder" title. To find it, log in with the demo account above, then in the Lobby tap Shop > Today: the Founder card is at the top, with "Buy" and "Restore purchases". Guests can't buy: the card asks them to save their account first, so a purchase is never lost. Everything else in the Shop is paid for with in-game coins and Void Shards earned by playing; nothing else is sold for real money.
 
 There are no ads, no loot boxes and no tracking.
 
@@ -553,8 +553,8 @@ the Advertising Identifier (IDFA)?" **No.**
   (games there need a Chinese game licence).
 - **One In-App Purchase: the Founder Pack** (owner, 15 Dec 2026;
   [founder-pack.md](founder-pack.md)). Non-Consumable, product ID
-  `com.litojace.elementarena.founder`, $9.99, once per account: 6,000
-  coins, the Founder frame, the Founder aura and the "Founder" title
+  `com.litojace.elementarena.founder`, $9.99, once per account: 6,767
+  coins (6,000 before 2.0), the Founder frame, the Founder aura and the "Founder" title
   (`packages/shared/src/founder-pack.ts`). Sold in the app
   (Lobby › Shop › Today; the website sells none), with Restore purchases on the same card; guests
   must save their account first. Coins and Void Shards are otherwise
