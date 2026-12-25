@@ -352,10 +352,15 @@ read at the source.
   and [the Act](https://www.japaneselawtranslation.go.jp/en/laws/view/3078/en).
 - **South Korea.** Since 23 October 2025 large overseas game companies must name
   a local agent. The threshold reported is 1 trillion won of yearly revenue or
-  1,000 downloads a day, so watch the downloads. Rules on refunding paid items
-  (withdrawal within days, unused balances, a closing game) were not confirmed.
-  Source: the
-  [Ministry of Culture, Sports and Tourism](https://www.mcst.go.kr/english/policy/pressView.jsp?pSeq=515).
+  1,000 downloads a day, so watch the downloads. That may not be the whole list:
+  law-firm pages speak of three criteria. A further change, passed on 1 October
+  2026, adds duties toward players (preventing harm, handling complaints); law
+  firms give April 2027 as its start, one of them 21 April. Rules on refunding
+  paid items (withdrawal within days, unused balances, a closing game) were not
+  confirmed. Sources: the
+  [Ministry of Culture, Sports and Tourism](https://www.mcst.go.kr/english/policy/pressView.jsp?pSeq=515),
+  [Chambers](https://chambers.com/practice-guides/guides/gaming-law-2026/south-korea/trends-and-developments)
+  and [Yulchon](https://www.yulchon.com/en/resources/publications/newsletter-view/45444/page.do).
 - **European Union.** The consumer authorities' principles on in-game
   currencies (21 March 2025, guidance and not law) ask for an item's price in
   real money beside its price in coins, and say a buyer keeps the right to
