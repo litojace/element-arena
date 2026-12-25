@@ -45,13 +45,14 @@ branch is named (that branch is PR #1675).
     backdrop behind them**, by `story-captions.spec.ts` (contrast needs 4.5;
     the worst, ch4.edge `dont-look-down`, had 1.6). The spec comes with
     chapter 7, so main turns red if a chapter goes in after it without its own
-    mend. Every chapter first merges `claude/story-caption-kit` (61c3d20dd, on
-    #1675: here it is 50db515df; a caption's top, its
-    right side, ink words, a darker memory). Then: chapter 2 a01121ce3,
-    3405a531b, a235b71ce; chapter 3 069110e39; chapter 4 f54a6d519, 370eacfb0,
-    e5ab9edb7; chapter 5 f810a5706; the finale 8298a6333. Mostly the camera or the
+    mend. Every chapter first merges `claude/story-caption-kit` (b412165ab, two
+    commits on #1675: here 50db515df and 9409a3d04; a caption's top, its right
+    side, ink words, a darker memory). Then: chapter 2 a01121ce3,
+    3405a531b, a235b71ce, e7db30969; chapter 3 069110e39, 09204cb2c; chapter 4 f54a6d519, 370eacfb0,
+    e5ab9edb7, 8003512c4; chapter 5 f810a5706; the finale 8298a6333, 5ae98538f. Mostly the camera or the
     caption's place moved. Three have ink words, on a pale sky that no camera
-    makes dark enough (`dont-look-down`, `the-road`, `nobody-left`), and
+    makes dark enough (`dont-look-down`, `the-road`, `nobody-left`: 4.7 to 1 or more at the
+    darkest spot behind them, six languages, both phones and desktop), and
     chapter 2's `previously` is a darker memory. The spec now reads all six
     languages: English and Japanese met the moon in `not-the-mountain` where
     Vietnamese and Spanish passed it.
