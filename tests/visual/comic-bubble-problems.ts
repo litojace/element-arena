@@ -9,7 +9,8 @@ import { HELD } from "./comic-bubble-over";
  * With each name lettered only once in a comic, the tail is what says who
  * speaks (owner, 22 Dec): it must end by its own speaker's head, nearer to
  * it than to anyone else's, or the bubble shows its name again. No bubble,
- * tail or name covers a face.
+ * tail or name covers a face, nor what the page speaks of
+ * (ScenePiece.keepClear: the lantern somebody hung up).
  */
 export function bubbleProblems(page: Page) {
   return page.evaluate((held) => {
@@ -226,6 +227,7 @@ export function bubbleProblems(page: Page) {
           for (let x = r.left + 1; x < r.right; x += 3) points.push({ x, y });
         return points;
       };
+      const spokenOf = panel.querySelectorAll<HTMLElement>("[data-keep-clear]");
       const percent = (share: number) => `${Math.round(share * 100)}%`;
 
       for (const [i, b] of drawn.entries()) {
@@ -282,6 +284,15 @@ export function bubbleProblems(page: Page) {
           if (all > 0.1) problem(`covers ${percent(all)} of ${h.who}'s head`);
           if (b.name && covers(h.face, holds(b.name)) > 0.02)
             problem(`has its name on ${h.who}'s face`);
+        }
+        for (const thing of spokenOf) {
+          const at = inPanel(thing.getBoundingClientRect());
+          const hidden = covers(
+            over(at),
+            (p) => b.paper(p) || (!!b.name && holds(b.name)(p)),
+          );
+          if (hidden > 0.02)
+            problem(`covers ${percent(hidden)} of ${thing.dataset.picture}`);
         }
         for (const [j, other] of drawn.entries()) {
           if (j === i || !other.box) continue;

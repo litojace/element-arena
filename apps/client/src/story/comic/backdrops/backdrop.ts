@@ -51,6 +51,12 @@ export interface ScenePiece extends PictureTiming {
    * scene at every panel size, which a prop (placed by the panel) can't.
    */
   box?: SceneBox;
+  /**
+   * What its pages speak of (the lantern somebody hung up): the bubbles keep
+   * off its box as off a face. Only for a small boxed picture. (A prop's:
+   * PictureProp.keepClear.)
+   */
+  keepClear?: true;
   /** In front of who stands in its layer (ComicActor.layer): the side of the
    *  boat they sit in. */
   front?: true;

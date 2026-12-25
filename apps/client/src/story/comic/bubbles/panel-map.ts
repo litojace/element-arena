@@ -1,7 +1,7 @@
 /**
  * What a panel shows, on a grid of small squares: where each figure's face
- * and body are, the lettered sounds, the caption and the props, and how bad
- * it is to cover each. Read from the panel as it stands once its camera has
+ * and body are, the lettered sounds, the caption, the props and what the page
+ * speaks of, and how bad it is to cover each. Read from the panel as it stands once its camera has
  * come to rest (at-rest.ts).
  */
 import type { FaceSpot } from "../cast/guest";
@@ -27,6 +27,8 @@ const OVER = {
 };
 /** Clear px round lettering. */
 const WORDS_ROOM = 2;
+/** Clear px round a small thing the page speaks of (ScenePiece.keepClear). */
+const KEEP_ROOM = 2;
 /** Clear room round the narrator's band, in its letters' size: nearer, a name
  *  under it reads as one more line of it. */
 const BAND_ROOM = 0.45;
@@ -352,6 +354,8 @@ export function mapPanel(panel: HTMLElement): PanelMap {
     const figure = figureOf(canvas, at, solid, grid);
     if (figure) figures.push(figure);
   });
+  for (const e of all(panel, "[data-keep-clear]"))
+    grid.block(rectOf(e), WEIGHT.face, KEEP_ROOM);
   // Sounds that go again leave room for the words that follow them.
   const lettering =
     ".sc-lettered, .sc-you, .sc-sound:not(.is-drift, .is-brief)";

@@ -521,6 +521,8 @@ export interface PictureProp extends PropPlace, PictureTiming {
   picture: string;
   /** In front of the cast (a bucket hanging near the eye). */
   front?: boolean;
+  /** What the words are about: the bubbles keep off it (ScenePiece.keepClear). */
+  keepClear?: true;
   /** Part of the scenery, its spot in that layer's picture (ComicActor.layer). */
   layer?: SceneryLayer;
   /**

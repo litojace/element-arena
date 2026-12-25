@@ -121,6 +121,7 @@ export function layerPieces(
       img.style.setProperty("--across", `${piece.across}%`);
     img.dataset.picture = piece.picture;
     if (piece.front) img.dataset.front = "";
+    if (piece.keepClear) img.dataset.keepClear = "";
     if (piece.box) Object.assign(img.style, boxStyle(piece.box));
     if (piece.rung) {
       const { at, hook } = piece.rung;

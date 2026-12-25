@@ -455,6 +455,12 @@ caption in all six languages on two phones and a desktop; something painted
 into a backdrop that must stay clear of words goes in
 `tests/visual/painted-landmarks.ts`.
 
+**What the words are about stays in sight.** A small thing a page speaks of
+(the lantern somebody hung up, the cushion on the eighth chair) is marked
+`keepClear`, on its `ScenePiece` or its `PictureProp`: the bubbles then keep
+off it as off a face, in every language, and `story-comics-every.spec.ts`
+fails where one covers it.
+
 `tests/unit/story-comic-moves.test.ts` holds the figures' side,
 `tests/visual/story-comic-timed.spec.ts` the pictures'.
 
