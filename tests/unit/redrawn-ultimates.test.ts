@@ -18,7 +18,7 @@ import {
 import { SQ, type Pt } from "../../apps/client/src/ultimate-fx/solids";
 import { drawLetGo } from "../../apps/client/src/ultimate-fx/held";
 import { solidAt } from "../../apps/client/src/ultimate-fx/sunlink";
-import { SNOW } from "../../apps/client/src/ultimate-fx/whiteout";
+import { SNOW } from "../../apps/client/src/ultimate-fx/storm-shapes";
 
 /*
  * What an ultimate redrawn as a scene (ultimate-fx/) may never lose: the edge
