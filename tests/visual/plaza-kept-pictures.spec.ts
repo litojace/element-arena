@@ -32,6 +32,24 @@ const countDraws = (page: Page) =>
     };
   });
 
+/**
+ * Stand at a place, there as well as on the server that moves you: until you
+ * are, the camera still rests where you were, and looks as if it had come.
+ */
+const standAt = async (page: Page, x: number, y: number) => {
+  await page.evaluate(([x, y]) => (window as any).__plazaPosition(x, y), [
+    x,
+    y,
+  ] as const);
+  await page.waitForFunction(
+    ([x, y]) => {
+      const you = (window as any).__plaza.P;
+      return Math.hypot(you.x - x, you.y - y) < 1;
+    },
+    [x, y] as const,
+  );
+};
+
 /** What was asked for a frame, over the next `frames` drawn. */
 const askedOver = (page: Page, frames: number) =>
   page.evaluate(async (frames) => {
@@ -61,7 +79,7 @@ for (const graphics of ["high", "low"])
     );
     await countDraws(page);
     const errors = await openPlaza(page);
-    await page.evaluate(() => (window as any).__plazaPosition(1350, 1100));
+    await standAt(page, 1350, 1100);
     // The camera comes to rest and stays: the ground is no longer enlarged.
     await expect
       .poll(async () => (await askedOver(page, 5)).ground, { timeout: 60_000 })
@@ -94,7 +112,7 @@ test("the kept ground follows the screen's size and Auto's level, and goes with 
   await page.addInitScript(() => ((window as any).__graphicsAuto = true));
   await countDraws(page);
   await openPlaza(page);
-  await page.evaluate(() => (window as any).__plazaPosition(1350, 1100));
+  await standAt(page, 1350, 1100);
   const rested = () =>
     expect
       .poll(async () => (await askedOver(page, 5)).ground, { timeout: 60_000 })
