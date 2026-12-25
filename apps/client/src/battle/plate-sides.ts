@@ -4,6 +4,9 @@
  * phase: story/keeper-phase.ts, keeperPlateBelow). A plate never crosses its
  * fighter: it fades out on one side and in on the other.
  */
+import type { Snapshot } from "@arena/shared";
+import { keeperPlate, keeperPlateBelow } from "../story/keeper-phase";
+import type { PlateSpot } from "../story/keepers/keeper-view";
 
 /** How long a plate takes to fade out, and to fade back in (ms). */
 const FADE_MS = 140;
@@ -32,5 +35,11 @@ export class PlateSides {
     side.below = !side.below;
     side.leftAt = undefined;
     return { below: side.below, shown: 1 };
+  }
+
+  /** The same, as a Keeper's phase wants it, thinned as much as it asks. */
+  inPhase(state: Snapshot, id: string, now: number, on: PlateSpot) {
+    const side = this.follow(id, keeperPlateBelow(state, id, on), now);
+    return { ...side, shown: side.shown * keeperPlate(state, id, on) };
   }
 }
