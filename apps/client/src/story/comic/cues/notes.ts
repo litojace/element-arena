@@ -68,10 +68,3 @@ export const NOTE_CUES = {
     },
   },
 } satisfies Record<string, CueSpec>;
-
-/**
- * The hums' `volume` on the "In the dark" pages of chapters 5 and 7 (the
- * owner, 22 Dec, from three levels): just under what answers them.
- * Everywhere else a hum stays at its own faint level.
- */
-export const HUM_BEFORE_THE_ANSWER = 2.5;

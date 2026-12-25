@@ -273,7 +273,7 @@ const home: ComicPanel = {
   camera: {
     from: { x: 1, y: -6, zoom: 1.2 },
     // (The moon comes to rest clear of the caption.)
-    to: { x: 4, y: 0, zoom: 1.08 },
+    to: { x: 5, y: -0.8, zoom: 1.1 },
     ms: 3800,
   },
   actors: [
