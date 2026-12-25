@@ -54,3 +54,12 @@ From `claude/game-2-0` at `2da006ea0` (#320, 8063770405); game code identical.
   - The roster square's headline is now on one line, and the grid spans 84–995 px, one left edge with the headline, with 20 px between rows.
   - The raid bosses square's two headline lines now have the feed's spacing.
   - New check, headlineClear: the title and accent of a headline are each drawn alone, and the bake stops if they come within 6 px. Proven: the old square fails with 442 px. Every post passes in every size.
+
+## Set 9 (25 Dec): the Plaza
+
+From `claude/game-2-0` at `646df1ed8` (#320, 8064307236: Tidefin's Plaza paws and Cragmuff from every side); game code identical.
+- Made: the 12 Plaza post (feed, story, square) from screens.spec.ts frame 10 (plaza-frame-10.png). It shows an Orb Shower, 9 champions in default looks, 3 pets, a title over every name, and no coin amount.
+- Crowd change (screens-plaza-crowd.patch): Rin moved left, so with the taller 2.0 bodies its name no longer meets Sunny's and shows. Zap moved right, so the lamp post no longer covers the F of FIRST VICTORY (it did on the posted version too).
+- Frames with passers-by in costumes were left out, since skins are held.
+- Facts from code: PLAZA.capacity 50, ORB_SHOWER every 15 minutes; bounce pads, ball pitch, dash track and photo spot are all in plaza.ts.
+- Checks: font check passed. plaza-marks-3x.png: names, titles, Tidefin's free paws, pets and the lamp posts are all whole.
