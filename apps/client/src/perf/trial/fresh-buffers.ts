@@ -1,5 +1,5 @@
 /**
- * Phaser writes each batch over the start of one vertex buffer, about ninety
+ * Phaser writes each batch over the start of one vertex buffer, some twenty
  * times a frame in a 2v2, while the chip may still be reading the batch
  * before. Some phones' drivers then copy or wait. With this on, each batch
  * gets fresh memory instead: the same picture, another way to send it.
