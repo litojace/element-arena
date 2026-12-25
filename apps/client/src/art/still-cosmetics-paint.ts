@@ -36,10 +36,10 @@ export interface StillWearer {
 }
 
 /** The rig's origin in the art; a rig unit is two art units (rig.ts). */
-const RIG_ART = { x: 100, y: 130 },
+export const RIG_ART = { x: 100, y: 130 },
   RIG_UNIT = 2;
 /** The head top in the art, where skin effects take the head's place. */
-const HEAD_TOP_ART = 55;
+export const HEAD_TOP_ART = 55;
 /**
  * `to` behind a switch, off at first: the steps before the moment held draw
  * nothing. One object all through, because an effect remembers when its

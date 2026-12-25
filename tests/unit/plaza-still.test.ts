@@ -1,11 +1,13 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   cheerWearer,
   drawWornBehind,
+  wearerSeen,
   drawWornFront,
   greetWearer,
   type Wearer,
 } from "../../apps/client/src/plaza/plaza-cosmetics";
+import { PlazaHaloMask } from "../../apps/client/src/plaza/halo-mask";
 import { recorder } from "./fx-recorder";
 
 /**
@@ -69,4 +71,66 @@ describe("Plaza with Reduce motion", () => {
         expect(Math.abs(strength[i] - strength[i - 1])).toBeLessThan(0.09);
     },
   );
+
+  it("shows a skin's own landing and victory too, under the piece worn", () => {
+    for (const [slot, skin, worn] of [
+      ["entrance", "voltkit-hua-yun", undefined],
+      ["entrance", "voltkit-hua-yun", "galaxy-entrance"],
+      ["victory", "voltkit-alma-mexicana", undefined],
+      ["victory", "voltkit-alma-mexicana", "meteor-finale"],
+    ] as const) {
+      const at = (skin: string | null, ms: number) => {
+        const b = wearer({ skin: skin ? { skin, stage: 1 } : null });
+        b[slot] = worn;
+        if (slot === "entrance") greetWearer(b);
+        else cheerWearer(b, 1000);
+        frame(b, 1000);
+        return frame(b, 1000 + ms);
+      };
+      const label = `${skin} with ${worn}`,
+        during = at(skin, 900),
+        after = at(skin, 4000),
+        alone = worn ? at(null, 900).calls.length : 0;
+      expect(during.strength, label).toBe(1);
+      // Its own moment, the piece worn, and its standing effects.
+      expect(during.calls.length, label).toBeGreaterThan(
+        after.calls.length + alone,
+      );
+      expect(after.strength, label).toBe(0);
+    }
+  });
+
+  it("hides a Goldmend in its jar when moving, never when still", () => {
+    const least = (reduced: boolean) => {
+      const b = wearer({ skin: { skin: "voltkit-goldmend", stage: 1 } });
+      greetWearer(b);
+      return Math.min(
+        ...Array.from({ length: 100 }, (_, i) => {
+          const now = 1000 + i * 16;
+          drawWornBehind(recorder().ctx, b, { now, reduced, full: true });
+          return wearerSeen(b);
+        }),
+      );
+    };
+    expect(least(false)).toBe(0);
+    expect(least(true)).toBe(1);
+  });
+
+  it("draws a Mythical's halo over its own still scene", () => {
+    /** How much is painted before the halo's far side, `ms` into a win. */
+    const beforeHalo = (ms: number) => {
+      const b = wearer({ skin: { skin: "voltkit-goldmend", stage: 3 } });
+      cheerWearer(b, 1000);
+      frame(b, 1000);
+      const r = recorder(),
+        painted: number[] = [];
+      const spy = vi
+        .spyOn(PlazaHaloMask.prototype, "drawHalo")
+        .mockImplementation(() => void painted.push(r.calls.length));
+      drawWornBehind(r.ctx, b, { now: 1000 + ms, reduced: true, full: true });
+      spy.mockRestore();
+      return painted[0];
+    };
+    expect(beforeHalo(900)).toBeGreaterThan(beforeHalo(4000) + 50);
+  });
 });

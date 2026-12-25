@@ -102,7 +102,8 @@ comic after the opening one never needs it (`trail-way.ts`).
 
 The game never paints a trail: the world map starts decoding each open
 chapter's pictures as it opens, and a trail shows only once its pictures
-are decoded, fading in (never ink before the painting).
+on the page are decoded too (`trailPicturesReady`), fading in: never ink
+before the painting, never the road before its land.
 
 ## A place that turns with its story
 
