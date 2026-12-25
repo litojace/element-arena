@@ -5,6 +5,7 @@ import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import { MESSAGES } from "../../apps/client/src/i18n/all";
 import { raidBriefingGuide } from "../../apps/client/src/raid-briefing";
 import { stageWin } from "../../apps/client/src/story/stage-win";
+import { storyWordIds } from "../helpers/story-words";
 
 const PREFIX = "story.win.";
 const keepers = STORY_CHAPTERS.flatMap((c) =>
@@ -14,12 +15,7 @@ const keepers = STORY_CHAPTERS.flatMap((c) =>
 describe("what wins a Keeper's stage", () => {
   it("is said for every Keeper of the catalog, in every language", () => {
     for (const [lang, lines] of Object.entries(MESSAGES))
-      expect(
-        Object.keys(lines)
-          .filter((k) => k.startsWith(PREFIX))
-          .map((k) => k.slice(PREFIX.length)),
-        lang,
-      ).toEqual(keepers);
+      expect(storyWordIds(lines, PREFIX).inGame, lang).toEqual(keepers);
   });
 
   it("takes the raid's goal's place in a story room, and there alone", () => {

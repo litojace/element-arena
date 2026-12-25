@@ -586,38 +586,28 @@
 :root[data-ui="poster"] .wm-spread {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* No taller than the page: the comics scroll in their own column
+     (story/world/book-list.ts), the stamp and the chests stay in sight. */
+  grid-template-rows: minmax(0, 1fr);
   gap: 12px;
+  min-height: 0;
 }
 :root[data-ui="poster"] .wm-page-block {
   display: flex;
   flex-direction: column;
   gap: 6px;
   min-width: 0;
+  min-height: 0;
+}
+:root[data-ui="poster"] :is(.wm-comics, .wm-sofar) {
+  /* Every row its full height: a list of limited height squeezes them. */
+  grid-auto-rows: max-content;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
 :root[data-ui="poster"] .wm-stamp-block {
   align-items: flex-start;
-}
-/* The chapter's stamp: its Keeper's note in a ring; gold once the Keeper
-   is beaten (a gold state: the reward). */
-:root[data-ui="poster"] .wm-stamp {
-  display: grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  border: 3px dashed var(--head-dim);
-  color: var(--head-dim);
-  rotate: -8deg;
-}
-:root[data-ui="poster"] .wm-stamp b {
-  padding-top: 0.15em;
-  font: 400 calc(20px * var(--text-scale, 1)) / 1 var(--font-display);
-}
-:root[data-ui="poster"] .wm-stamp.is-got {
-  border: 4px solid var(--ink);
-  background: var(--gold);
-  color: var(--ink);
-  box-shadow: 0 0 0 3px var(--k);
 }
 :root[data-ui="poster"] .wm-chests,
 :root[data-ui="poster"] .wm-comics {
@@ -636,10 +626,18 @@
   min-height: 32px;
   font: 700 calc(12px * var(--text-scale, 1)) / 1.3 var(--font-body);
 }
+/* What a chest pays ends at the column's right edge in every row, its prize
+   beside the coins; a prize too wide for that goes under them. */
 :root[data-ui="poster"] .wm-chest-pay {
-  display: inline-flex;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
+}
+:root[data-ui="poster"] .wm-chests .wm-prizes {
+  flex-basis: auto;
+  justify-content: flex-end;
 }
 :root[data-ui="poster"] .wm-chest-pay .ui-price {
   color: var(--tx-coin);
@@ -687,6 +685,37 @@
     transform: translate(-50%, -28px);
   }
 }
+/* Phones held sideways: the Notebook's four chests whole, with room under
+   them. */
+@media (max-height: 420px) {
+  :root[data-ui="poster"] .wm-chests {
+    gap: 4px;
+  }
+  :root[data-ui="poster"] .wm-chests li {
+    min-height: 24px;
+  }
+  /* Three of the four can hold a prize: its button is the smallest a finger
+     can still tap, and its picture keeps the same air inside it. */
+  :root[data-ui="poster"] .wm-chests .wm-prize.is-item {
+    width: 44px;
+    height: 44px;
+  }
+  :root[data-ui="poster"] .wm-chests .wm-prize .raid-cosmetic-preview {
+    width: 28px;
+    height: 28px;
+  }
+  :root[data-ui="poster"]
+    .wm-chests
+    .wm-prize
+    .raid-cosmetic-preview[data-frame-stars] {
+    width: 23px;
+    height: 23px;
+  }
+  :root[data-ui="poster"] .wm-chests .wm-prize .sticker-pack {
+    width: 36px;
+    height: 36px;
+  }
+}
 /* The smallest phones (667×375): a little less air between a card's parts. */
 @media (max-height: 380px) {
   :root[data-ui="poster"] .wm-card.is-stop {
@@ -703,6 +732,8 @@
   }
   :root[data-ui="poster"] .wm-spread {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    flex: none;
   }
 }
 /* A small phone held sideways: eight name plates don't fit round the
@@ -793,11 +824,7 @@
     font-size: calc(18px * var(--text-scale, 1));
   }
   :root[data-ui="poster"] .wm-stamp {
-    width: 96px;
-    height: 96px;
-  }
-  :root[data-ui="poster"] .wm-stamp b {
-    font-size: calc(30px * var(--text-scale, 1));
+    --stamp: 96px;
   }
 }
 
@@ -873,6 +900,51 @@
 :root[data-ui="poster"] .wm-reward.is-paid .wm-prizes {
   opacity: 0.7;
 }
+/* A stage's first clear: one row under its coins, so every prize shows
+   above PLAY on a phone (the story's last stage gives four). No boxes, as
+   on the result sheet: the title's words on the left, the pictures ending
+   at the coins' right edge, each still 44 px to tap. A
+   star chest's card has the room for its boxes and keeps them. */
+:root[data-ui="poster"] .wm-card.is-stop .wm-prizes {
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0;
+}
+:root[data-ui="poster"] .wm-card.is-stop .wm-prize {
+  padding: 0;
+  background: none;
+  border: 0;
+}
+:root[data-ui="poster"] .wm-card.is-stop .wm-prize.is-title {
+  min-width: 0;
+  margin-right: auto;
+}
+/* Its words, or its first star, start where the label over them does, on
+   two lines too. */
+:root[data-ui="poster"] .wm-card.is-stop .wm-prize.is-title .title-tag {
+  justify-self: start;
+  text-align: left;
+}
+:root[data-ui="poster"]
+  .wm-card.is-stop
+  .wm-prize.is-title
+  .title-tag
+  > i:first-child {
+  margin-left: 0;
+}
+:root[data-ui="poster"] .wm-card.is-stop .wm-prize.is-item {
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+:root[data-ui="poster"] .wm-card.is-stop .wm-prize.is-item:last-child {
+  margin-right: -8px;
+}
+:root[data-ui="poster"] .wm-card.is-stop .wm-prize .raid-cosmetic-preview {
+  width: 28px;
+  height: 28px;
+}
 /* A star chest's card: how many stars to go, then what it holds. */
 :root[data-ui="poster"] .wm-chest-line {
   display: flex;
@@ -885,10 +957,4 @@
 :root[data-ui="poster"] .wm-chest-line svg {
   width: 16px;
   height: 16px;
-}
-:root[data-ui="poster"] .wm-chest-pay {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
 }

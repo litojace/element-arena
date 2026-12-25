@@ -200,8 +200,14 @@ visual jobs that ran to the end, 16 to 19 Dec):
 - **Not to the bit:** `welcome.spec.ts` and `skin-thumbnails.spec.ts` allow
   a level of difference. `rig-svg-size.spec.ts` already draws in memory.
   `boss-rigs.spec.ts` reads one WebGL frame twice, drawn from the same
-  textures. `catalogue-still`, `pets`, `new-collections`, `shop-spotlight`,
+  textures. `catalogue-still`, `new-collections`, `shop-spotlight`,
   `missions` and `lobby-dens` only ask that two pictures differ.
+- **One still picture, read twice, in memory:** `pets.spec.ts` ("the
+  stage's pet stands still", since 22 Dec). On CI's GPU the second read of
+  a pet painted once came back with the same pixels painted and other
+  colours, both tries the same (run 51423979019); it could not be
+  reproduced here, GPU on or off. The test now draws in memory and counts
+  the paintings too.
 
 ## A slow device
 
@@ -244,7 +250,10 @@ Now (`apps/client/src/arena-wait.ts`):
   the floor is cleared (`spire-court.spec.ts`).
 - **Fighter roulette** gives each fighter a new champion each round: its
   rig loads in the break between rounds, and a stand-in is drawn until it
-  has. The break does not wait for it.
+  has. The break does not wait for it. Its skill sounds load then too
+  (`battle/match-recordings.ts`, asked again by every snapshot after the
+  briefing), and so do those of a match come back to or watched mid-fight;
+  until they are in, the synthesized ones play.
 - **A look at the fighters' art** (`rig-health.ts`): a 16 px copy of each
   layer read back, one fighter a frame, 0.7 s and 3 s after a moment that
   can lose a canvas's pixels (the page shown again, a resumed connection,
@@ -273,6 +282,13 @@ and with a pet. While the fight runs it counts:
 
 and all four must be none, in a duel, a 2v2, a free-for-all, a raid
 (Cragmuff, kept in its first chapter), a practice room and a Spire climb.
+
+It also holds the recorded sounds to being there in time
+(`tests/visual/sheets-heard.ts`): when the loading screen lets go, the
+menus', the fight's, the courts' and the match's sheets, the raid boss's and
+every champion's skills (a climb's Echoes too) are decoded, and in the fight
+none is reached for that isn't. A sheet that is late says nothing by itself:
+the old synthesized sound plays in its place.
 On `main` before the change it failed in each PvP mode with the 36
 restyled layers of all-fighter Skins (since removed).
 

@@ -39,6 +39,8 @@ export interface RigFrame {
   bears?: number;
   /** Its eyes closed in sleep (champions and pets). */
   asleep?: boolean;
+  /** Nothing flies off it at random (AnimationPose.noSparks, champions). */
+  noSparks?: boolean;
   /** How far into its panel, ms; none in a still, which shows the end. */
   ms?: number;
 }

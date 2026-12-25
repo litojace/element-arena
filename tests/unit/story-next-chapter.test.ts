@@ -15,6 +15,7 @@ import {
 } from "../../apps/client/src/story/comic/comic-timing";
 import { setOpenChapters } from "../../apps/client/src/story/next-chapter";
 import { chapterTitle } from "../../apps/client/src/story/world/region-words";
+import { WORLD_REGIONS } from "../../apps/client/src/story/world/world-regions";
 
 const page = nextChapterPage(2);
 const [panel] = page.panels;
@@ -35,6 +36,14 @@ describe("a chapter's last page", () => {
     expect(caption()).toContain("Coming soon");
     setOpenChapters([1, 2]);
     expect(caption()).toBe(`Next: Chapter 2 · ${title}`);
+  });
+
+  it("names the finale after the last chapter, never the map's ???", () => {
+    const [last] = nextChapterPage(8).panels;
+    const said = () => panelCaption(last, (line) => line)!.text;
+    expect(said()).toBe("Finale · The Eighth Note · Coming soon");
+    setOpenChapters([7, 8]);
+    expect(said()).toBe("Next: the finale · The Eighth Note");
   });
 
   it("brings its own panel, and takes what the chapter gives it", () => {
@@ -58,15 +67,18 @@ describe("a chapter's last page", () => {
     expect(panelCaption({}, (line) => line)).toBeUndefined();
   });
 
-  it("fits a caption in every language", () => {
+  it("fits a caption and names every region, in every language, out or not", () => {
     for (const { id } of LOCALES) {
       useLanguage(MESSAGES[id]);
-      for (let chapter = 2; chapter <= 8; chapter++) {
-        const { panels } = nextChapterPage(chapter);
-        const { text } = panelCaption(panels[0], (line) => line)!;
-        expect(text.length, `${id} ${text}`).toBeLessThanOrEqual(80);
-        expect(text, id).not.toContain("{");
-      }
+      for (const { order } of WORLD_REGIONS.filter((r) => r.order > 1))
+        for (const open of [[], [order]]) {
+          setOpenChapters(open);
+          const { panels } = nextChapterPage(order);
+          const { text } = panelCaption(panels[0], (line) => line)!;
+          expect(text.length, `${id} ${text}`).toBeLessThanOrEqual(80);
+          expect(text, id).not.toContain("{");
+          expect(text, id).not.toContain("???");
+        }
     }
   });
 });

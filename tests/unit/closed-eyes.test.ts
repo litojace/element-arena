@@ -1,39 +1,36 @@
+import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { describe, expect, it } from "vitest";
-import {
-  eyeSpans,
-  lidLine,
-} from "../../apps/client/src/story/comic/cast/closed-eyes";
+import { rigLooks } from "../../apps/client/src/animation/rig-drawings";
+import { creatureLayers } from "../../apps/client/src/creature-design";
 
-/** A picture from rows of text: "#" painted, "." clear, "o" too faint. */
-const alphaOf = (rows: string[]) => (x: number, y: number) =>
-  ({ "#": 255, o: 40, ".": 0 })[rows[y][x] as "#" | "o" | "."];
+const IDS = Object.keys(CHARACTERS) as CharacterId[];
+/** Every open eye's middle is within this of y = 93 on its head. */
+const EYE = { y: 93, near: 8, rx: 9 };
 
-describe("a sleeper's closed eyes", () => {
-  it("finds each eye by the columns it is painted in", () => {
-    const rows = ["..##....###", ".####...###", "..##....##."];
-    expect(eyeSpans(alphaOf(rows), 11, 3)).toEqual([
-      [1, 5],
-      [8, 11],
-    ]);
-  });
-  it("finds one eye in profile, and none in an empty picture", () => {
-    expect(eyeSpans(alphaOf([".###."]), 5, 1)).toEqual([[1, 4]]);
-    expect(eyeSpans(alphaOf(["....."]), 5, 1)).toEqual([]);
-  });
-  it("takes a faint smudge between two eyes for no eye", () => {
-    expect(eyeSpans(alphaOf(["##oo##"]), 6, 1)).toEqual([
-      [0, 2],
-      [4, 6],
-    ]);
-  });
-});
+/** The see-through ellipses of a drawing: tinted air, not a marking. */
+const sheer = (svg: string) =>
+  [...svg.matchAll(/<ellipse[^>]*>/g)]
+    .map(([tag]) => {
+      const of = (name: string) =>
+        Number(tag.match(new RegExp(` ${name}="([^"]*)"`))?.[1] ?? 1);
+      return { cy: of("cy"), rx: of("rx"), ry: of("ry"), see: of("opacity") };
+    })
+    .filter((d) => d.see < 0.5);
 
-describe("a closed eye's line", () => {
-  const width = 20;
-  it("sags in sleep and arches in a smile, never flat", () => {
-    const asleep = lidLine("asleep", 0, width, 40);
-    const smiling = lidLine("smiling", 0, width, 40);
-    expect(asleep.middle - asleep.ends).toBeGreaterThan(width / 2);
-    expect(smiling.ends - smiling.middle).toBeGreaterThan(width / 2);
+// A shut eye (a blink, a smile) is the head showing where the eye was. A
+// sheer disc behind the eye, wider than it, then shows as a plate of another
+// color on the fur: Voltkit had one, in every look.
+describe("a champion shuts its eyes on its own fur", () => {
+  it.each(IDS)("%s, in every look", (id) => {
+    const looks = rigLooks().filter((l) => l.id === id);
+    const plates = looks.flatMap(({ key, look }) =>
+      (["down", "left"] as const).flatMap((dir) =>
+        sheer(creatureLayers(id, dir, "normal", look).layers.head)
+          .filter((d) => d.rx > EYE.rx + 3 && d.ry > EYE.rx + 3)
+          .filter((d) => Math.abs(d.cy - EYE.y) < EYE.near)
+          .map(() => `${key} ${dir}`),
+      ),
+    );
+    expect(plates).toEqual([]);
   });
 });

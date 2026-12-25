@@ -40,6 +40,7 @@ import { titleColorOf } from "../title-colors";
 import { titleTag } from "../title-tag";
 import { esc, price, shardPrice, tag } from "../ui/components";
 import { lowGraphics } from "../graphics-quality";
+import { noteStageWon } from "./finished-chapters";
 import { keeperHolding } from "./keeper-phase";
 import type { CueId } from "../sfx-recipes";
 import { goalText } from "./story-goal-words";
@@ -69,6 +70,7 @@ export function noteStoryResult(code: string | undefined, data: unknown) {
     return false;
   }
   latest = { code, result: parsed.data };
+  if (parsed.data.recorded) noteStageWon(parsed.data.stageId);
   for (const check of [...saveWaiters]) check();
   return true;
 }
@@ -155,7 +157,10 @@ const STAR =
   '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="story-star-body" d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.4L12 17.4l-5.8 3 1.1-6.4-4.7-4.6 6.5-.9Z"/><ellipse class="story-star-glint" cx="10" cy="9.4" rx="1.7" ry="0.95" transform="rotate(-32 10 9.4)"/></svg>';
 const WON_STAR = STAR.replace("<svg ", '<svg class="story-star-won" ');
 
-/** What one payout gave: amounts, then its titles and items. */
+/**
+ * What one payout gave: its amounts, each title on a line of its own, then
+ * its items' pictures together (story-results.css).
+ */
 function payParts(p: StoryPayout) {
   return [
     p.coins ? price(p.coins) : "",
@@ -163,8 +168,13 @@ function payParts(p: StoryPayout) {
     p.xp
       ? `<span class="story-xp">${esc(t("story.result.xp", { n: p.xp.toLocaleString("en-US") }))}</span>`
       : "",
-    ...p.titles.map((name) => titleTag(name, titleColorOf(name))),
-    ...p.items.map((id) => cosmeticPicture(id)),
+    ...p.titles.map(
+      (name) =>
+        `<span class="story-pay-title">${titleTag(name, titleColorOf(name))}</span>`,
+    ),
+    p.items.length
+      ? `<span class="story-pay-items">${p.items.map((id) => cosmeticPicture(id)).join("")}</span>`
+      : "",
   ].filter(Boolean);
 }
 

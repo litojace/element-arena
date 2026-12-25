@@ -67,6 +67,17 @@ once that PR registers their art in `REWARD_ITEMS`.
    `results/reward-pack.ts`). Equip all wears the frame and the aura
    (`/api/raids/equip`) and the title (`/api/account/title`). A restore or
    a resend the server had already counted shows none.
+   **The store may tell the server first.** Apple's notification and the
+   app's own receipt race, and the notification often wins (the first real
+   purchase, 24 Dec: by 1.6 s). So to the app `duplicate: false` means "new
+   to you", not "granted by this request": the server answers it once per
+   purchase, to its buyer, however the pack was granted
+   (`arena_iap_purchases.told_at`, `arena_iap_founder_tell`, migration
+   `20261224210000_founder_told.sql`). It is kept in the database, so an Ask
+   to Buy approved hours later and a redeploy work too. The grant itself is
+   unchanged. Purchases from before that migration count as told. The
+   `arena-iap` log line has both: `duplicate`, what the grant did, and
+   `firstTold`, what the app heard.
 4. **Once per account and once per transaction**: a resent receipt or a
    restore never pays twice, and a second purchase for an account that
    already owns the pack is recorded but grants nothing.

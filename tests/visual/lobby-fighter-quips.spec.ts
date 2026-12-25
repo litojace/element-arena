@@ -221,9 +221,11 @@ for (const size of [
         else await page.locator(tap).click();
         await expect(page.locator(bubble)).toBeVisible();
         await expect(page.locator(bubble)).toHaveClass(/is-line/);
+        // The last line goes first; this one comes once the fighter has
+        // landed.
+        await expect(page.locator(bubble)).not.toHaveText(last || /^$/);
         const text = (await page.locator(bubble).textContent()) ?? "";
         expect(text.length).toBeGreaterThan(0);
-        expect(text).not.toBe(last);
         last = text;
         seen.add(text);
         if (i === 0)

@@ -27,6 +27,7 @@ import {
   watching,
 } from "../app/app-state";
 import { battleMusic } from "../battle-music";
+import { fighterName } from "./fighter-name";
 import {
   arenaLoading,
   arenaProgress,
@@ -40,6 +41,7 @@ import {
   setSoloBriefing,
   soloBriefing,
 } from "./battle-state";
+import { matchRecordings } from "./match-recordings";
 import { SKILL_ACTIONS } from "../controls";
 import { arenaName } from "../court-names";
 import {
@@ -58,7 +60,8 @@ import {
   savePracticePrefs,
 } from "../practice-panel";
 import { prismCourt } from "../prismatail-controls";
-import { showRewardReveal, takeNewRewards } from "../reward-reveal";
+import { queueRewardReveal, takeNewRewards } from "../reward-reveal";
+import { showPartyPrizes } from "../party/party-prizes";
 import { roundLabel } from "../round-label";
 import { skillName, skillTitle } from "../skill-words";
 import { noUltimateLine, storyNoUltimate } from "../story/story-rules";
@@ -160,6 +163,8 @@ export function renderBattle() {
   if (state) {
     audio.setTheme(battleMusic(state, myId));
     audio.countdown(state.phase, state.remaining);
+    // (In its briefing the loading screen asks, after the songs.)
+    if (state.phase !== "briefing") void matchRecordings(audio, state);
   }
   if (!document.body.classList.contains("battle-active")) {
     document.body.classList.add("battle-active");
@@ -277,7 +282,7 @@ export function renderBattle() {
       '<div class="timer-wrap"><span id="round-label"></span><strong id="timer">03:00</strong><span id="phase-label"></span></div>';
     // Each fighter's name and score (empty where the mode keeps none).
     const fighter = (p: Fighter, i: number) =>
-      `<div class="hud-fighter${i >= split ? " right" : ""}${isTeams() ? ` team-${teamOf(p)}${p.id === myId ? " me" : ""}` : isFfa() && p.id === myId ? " me" : ""}" style="--element:#${CHARACTERS[p.character].color.toString(16)}"><b>${escape(p.name)}</b><strong id="score-${i}"></strong></div>`;
+      `<div class="hud-fighter${i >= split ? " right" : ""}${isTeams() ? ` team-${teamOf(p)}${p.id === myId ? " me" : ""}` : isFfa() && p.id === myId ? " me" : ""}" style="--element:#${CHARACTERS[p.character].color.toString(16)}"><b>${escape(fighterName(p))}</b><strong id="score-${i}"></strong></div>`;
     const fighters = hudOrder.map(fighter);
     // The badge holds each side in a group of the same width, so the clock
     // sits in the middle whatever the names' lengths.
@@ -530,7 +535,7 @@ export function renderBattle() {
           const champion = me.character;
           setTimeout(
             () =>
-              void showRewardReveal(fresh, champion, document.body, (r) =>
+              void queueRewardReveal(fresh, champion, document.body, (r) =>
                 accountsUI().wearLook(r.slot as RaidSlot, r.id),
               ),
             1800,
@@ -546,6 +551,10 @@ export function renderBattle() {
         auto: soloBriefing === state.code,
       },
     );
+    if (state.phase === "finished")
+      showPartyPrizes(state.raid.partyWin?.[myId], me.character, (r) =>
+        accountsUI().wearLook(r.slot as RaidSlot, r.id),
+      );
     // A confirmed solo start: ready on its own once the arena is in.
     if (
       soloBriefing &&

@@ -67,6 +67,7 @@ import type {
   RaidStoryHint,
   RaidStoryPhase,
 } from "./raid-story.js";
+import { FightWork } from "./fight-work.js";
 import { readCallout, withNews, type CalloutRow } from "./raid-news.js";
 import { inVolleyCone } from "../../../packages/shared/src/raid-volley.js";
 import {
@@ -225,6 +226,8 @@ export class RaidArena extends Arena {
   private readonly callout: CalloutRow = {};
   /** Threat: recent damage each raider dealt to the boss (fades in seconds). */
   protected threat = new Map<string, number>();
+  /** Each raider's own work this fight, apart from a stand-in's. */
+  readonly work = new FightWork();
   protected lastTargetId: string | undefined;
   chargeMisses = 0;
   /** This chapter's attack deck (the next cards, top first). */
@@ -322,6 +325,7 @@ export class RaidArena extends Arena {
     r.result = null;
     r.resultId = undefined;
     r.rewardStatus = undefined;
+    r.partyWin = undefined;
     r.elapsed = 0;
     r.partySize = this.partyRule?.people ?? this.players.length;
     r.day = pacificDate();
@@ -382,6 +386,7 @@ export class RaidArena extends Arena {
     r.exposedUntil = 0;
     this.chargeBaits = 0;
     this.threat.clear();
+    this.work.begin(r.contributions);
     this.lastTargetId = undefined;
     this.chargeMisses = 0;
     r.enrage = 0;
@@ -2240,12 +2245,14 @@ export class RaidArena extends Arena {
     this.clearBufferedSkills(id);
     this.bots.set(id, new BotBrain(id, level, (this.raid.seed % 9973) + 1));
     this.raid.standIns = [...(this.raid.standIns ?? []), id];
+    this.work.botTakesOver(id, this.raid.contributions);
     return true;
   }
   release(id: string) {
     if (!this.raid.standIns?.includes(id)) return false;
     this.bots.delete(id);
     this.raid.standIns = this.raid.standIns.filter((q) => q !== id);
+    this.work.raiderReturns(id, this.raid.contributions);
     const p = this.players.find((q) => q.id === id);
     if (p) p.lastInput = blankInput();
     return true;

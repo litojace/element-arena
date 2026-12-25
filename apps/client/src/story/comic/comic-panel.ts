@@ -18,14 +18,17 @@ import { t, type MessageKey } from "../../i18n";
 import { panelCaption } from "./comic-caption";
 import { alphaAt, arrivesAt, cameraOf } from "./comic-timing";
 import { BACKDROPS } from "./backdrops";
-import type { Backdrop } from "./backdrops/backdrop";
-import { LAYER_DEPTH, type LayerName } from "./backdrops/backdrop";
+import {
+  LAYER_DEPTH,
+  type Backdrop,
+  type LayerName,
+} from "./backdrops/backdrop";
 import { layersOf } from "./comic-backdrops";
 import { castShadow } from "./cast-shadow";
 import type { PaintedPose } from "./comic-actors";
+import { shadeStyle, standOf } from "./figure-shade";
 import { layOver, washOf } from "./figure-wash";
 import { blink, leaveAt } from "./panel-blink";
-import { shadeStyle, standOf } from "./figure-shade";
 import {
   el,
   fadeStill,

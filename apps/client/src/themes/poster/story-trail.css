@@ -51,6 +51,17 @@
     max-height: 100%;
   }
 }
+/* On a phone held sideways it is wider than the world map's card, over the
+   trail beside its column, not over a neighbour: the longest goals of any
+   chapter take fewer lines, and none slides under PLAY (264px holds every
+   card at 667px, 272px at 852px). */
+@media (min-width: 601px) and (max-height: 420px) {
+  :root[data-ui="poster"] .wm-body > .wt-view + .wm-card {
+    grid-area: 1 / 1 / auto / -1;
+    justify-self: end;
+    width: clamp(272px, 33vw, 284px);
+  }
+}
 :root[data-ui="poster"] .wm-map.wt-view.is-dragging {
   cursor: grabbing;
 }

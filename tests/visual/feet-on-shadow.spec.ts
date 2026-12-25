@@ -1,7 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import { FIGHTER_IDS } from "../../packages/shared/src/index";
 import { footprint, groundDrop } from "../../apps/client/src/ground";
+import { bodyOnly } from "./body-only";
 import { openLobby, openWardrobe, snap } from "./helpers";
+import { decodePng } from "./png";
 
 /**
  * Every champion's feet stand in the middle of its shadow, and the shadow
@@ -17,7 +19,8 @@ import { openLobby, openWardrobe, snap } from "./helpers";
  *   stage light's rings.
  * A new champion that fails prints the `groundDrop` to set in ground.ts.
  *
- * The rig is found by photographing its canvas alone, on a flat colour.
+ * The rig is found by photographing its canvas alone, on a flat colour, its
+ * body only: a skin's ring on the floor would pass for its feet.
  */
 /** How far (art units) the lowest point may sit from the centre line: idle
  * wiggles (Shadopus's tentacles) move it by about this much. The Lobby's
@@ -34,38 +37,26 @@ const alone = (
   body * { visibility: hidden !important; animation: none !important; }
   ${canvas} { visibility: visible !important; }`;
 
-async function lowestRow(page: Page, shot: Buffer) {
-  return page.evaluate(
-    async ([src, key]) => {
-      const im = new Image();
-      im.src = src;
-      await im.decode();
-      const c = document.createElement("canvas");
-      c.width = im.naturalWidth;
-      c.height = im.naturalHeight;
-      const g = c.getContext("2d", { willReadFrequently: true })!;
-      g.drawImage(im, 0, 0);
-      const d = g.getImageData(0, 0, c.width, c.height).data;
-      for (let row = c.height - 1; row >= 0; row--) {
-        let n = 0;
-        for (let col = 0; col < c.width; col++) {
-          const i = (row * c.width + col) * 4;
-          const diff =
-            Math.abs(d[i] - key[0]) +
-            Math.abs(d[i + 1] - key[1]) +
-            Math.abs(d[i + 2] - key[2]);
-          // Not the key colour, nor the rig's own floor shadow over it
-          // (the Shop's canvas draws one: dark blue at .4, which leaves the
-          // key's green at about nothing and its red and blue high).
-          const shade = d[i + 1] < 14 && d[i] > 140 && d[i + 2] > 150;
-          if (diff > 60 && !shade) n++;
-        }
-        if (n >= 4) return row;
-      }
-      return -1;
-    },
-    [`data:image/png;base64,${shot.toString("base64")}`, [...KEY]] as const,
-  );
+/** The rig's lowest row in the picture, or -1. */
+function lowestRow(shot: Buffer) {
+  const { width, height, data: d } = decodePng(shot);
+  for (let row = height - 1; row >= 0; row--) {
+    let n = 0;
+    for (let col = 0; col < width; col++) {
+      const i = (row * width + col) * 4;
+      const diff =
+        Math.abs(d[i] - KEY[0]) +
+        Math.abs(d[i + 1] - KEY[1]) +
+        Math.abs(d[i + 2] - KEY[2]);
+      // Not the key colour, nor the rig's own floor shadow over it
+      // (the Shop's canvas draws one: dark blue at .4, which leaves the
+      // key's green at about nothing and its red and blue high).
+      const shade = d[i + 1] < 14 && d[i] > 140 && d[i + 2] > 150;
+      if (diff > 60 && !shade) n++;
+    }
+    if (n >= 4) return row;
+  }
+  return -1;
 }
 
 /** The rig's lowest point against the stage's line, in art units (+ is
@@ -95,7 +86,7 @@ async function feetOffset(
     const { writeFileSync } = await import("node:fs");
     writeFileSync(`${process.env.FEET_DUMP}/${dump}.png`, shot);
   }
-  const row = await lowestRow(page, shot);
+  const row = lowestRow(shot);
   expect.soft(row, `${dump}: the rig is drawn`).toBeGreaterThan(0);
   return (top + row + 0.5 - line) / unit;
 }
@@ -129,6 +120,7 @@ test("in the Lobby every shadow lies on the INVITE's line, and every champion's 
   });
   try {
     const page = await context.newPage();
+    await bodyOnly(page);
     // At rest: the rig holds one pose (Settings → Reduce motion).
     await page.emulateMedia({ reducedMotion: "reduce" });
     await openLobby(page);
@@ -218,6 +210,7 @@ test("on the Shop's stage every champion's feet stand on the rings' centre", asy
   });
   try {
     const page = await context.newPage();
+    await bodyOnly(page);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await openLobby(page);
     await openWardrobe(page);
@@ -308,6 +301,7 @@ for (const [w, h] of [
     });
     try {
       const page = await context.newPage();
+      await bodyOnly(page);
       await page.emulateMedia({ reducedMotion: "reduce" });
       await openLobby(page);
       await page.evaluate(

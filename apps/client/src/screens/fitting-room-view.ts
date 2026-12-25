@@ -57,6 +57,7 @@ import {
   COLLECTION_FRAMES,
   CUP_FRAME,
   FOUNDER_ITEMS,
+  PARTY_ITEMS,
   STORY_ITEMS,
   JOURNEY_ITEM_BY_ID,
   REWARD_ITEMS,
@@ -83,13 +84,14 @@ import {
 } from "../fighter-art";
 import { STAGE_FLOOR_Y } from "../ground";
 import { stagePicture } from "../art/stage-picture";
+import { withStillCosmetics } from "../art/still-cosmetics";
 import { lowGraphics } from "../graphics-quality";
 import { creatureSvg, type SkinLook } from "../creature-design";
 import { previewViewBox } from "../shop-preview-layout";
 import { GOLDEN_HOUR } from "../../../../packages/shared/src/golden-hour";
 import { MASTERY_REWARDS } from "../../../../packages/shared/src/accounts";
 import { stageLight } from "../stage-light";
-import { avatarImage, framePortrait } from "../portraits";
+import { avatarImage, frameItemPortrait, framePortrait } from "../portraits";
 import { itemPicture, picksCountdown } from "../shop-ui";
 import { originalThumbnail } from "../skin-thumbnails";
 import { isNewArrival } from "../shop-arrivals";
@@ -309,7 +311,9 @@ export function fitItem(id: string): FitItem | undefined {
             ? t("fighters.item.founderReward")
             : STORY_ITEMS.some((i) => i.id === id)
               ? t("fighters.item.storyReward")
-              : t("fighters.item.journeyReward"),
+              : PARTY_ITEMS.some((i) => i.id === id)
+                ? t("fighters.item.partyReward")
+                : t("fighters.item.journeyReward"),
     };
   }
 }
@@ -689,14 +693,21 @@ export function rarityOf(id: string, stars = 0): RarityName {
 }
 const starsOf = (id: string, d: FitData) =>
   frameStars(id, bossClears(d.progress));
-function pictureOf(id: string, view: FitView, d: FitData, scope: string) {
+function pictureOf(
+  id: string,
+  view: FitView,
+  d: FitData,
+  scope: string,
+  /** What draws a frame: worn, or with its star row (frameItemPortrait). */
+  frame: typeof frameItemPortrait = framePortrait,
+) {
   const skin = CHAMPION_SKIN_BY_ID[id];
   // A frame goes round a portrait: yours, as on the stage and everywhere
   // players see you. (It was an empty ring.)
   if (!skin && fitItem(id)?.slot === "frame")
     // With its tier in the markup, as cosmeticPicture writes it: the edge
     // and halo are right from the first frame, before the preview attaches.
-    return framePortrait(avatarImage(d.avatar), id, starsOf(id, d)).replace(
+    return frame(avatarImage(d.avatar), id, starsOf(id, d)).replace(
       /data-frame-stars="(\d+)"/,
       (all, stars) => `${all} data-tier="${cosmeticTier(id, Number(stars))}"`,
     );
@@ -720,6 +731,8 @@ function stillFighter(
   skin: SkinLook | null,
   action: string,
   scope: string,
+  /** Its Look; none for the champion as it comes. */
+  look: Partial<Record<string, string | null>> = {},
 ) {
   const svg = scopeIds(
     creatureSvg(
@@ -735,9 +748,16 @@ function stillFighter(
     scope,
   );
   if (!lowGraphics()) return svg;
-  return stagePicture(
-    `fit ${champion} ${JSON.stringify(skin ?? null)} ${action}`,
-    svg,
+  return withStillCosmetics(
+    stagePicture(
+      `fit ${champion} ${JSON.stringify(skin ?? null)} ${action}`,
+      svg,
+    ),
+    { champion, skin, aura: look.aura, ultimate: action === "ultimate" },
+    // The piece whose button is pressed, as one still moment of it.
+    (action === "entrance" || action === "victory") && look[action]
+      ? { slot: action, id: look[action] }
+      : undefined,
   );
 }
 const elVar = (c: CharacterId) =>
@@ -760,6 +780,7 @@ function stageMarkup(view: FitView, d: FitData) {
   if (frameView) {
     // A frame is shown large on the portrait it goes around: your avatar,
     // as everyone sees you (identityPortrait), whatever fighter is chosen.
+    // The buttons under it say its stars.
     const boss = rewardBoss(selected.id);
     const mine = frameStars(selected.id, clears);
     const stars = boss
@@ -795,7 +816,13 @@ function stageMarkup(view: FitView, d: FitData) {
     }
   } else {
     const look = outfit.skin;
-    const still = stillFighter(view.champion, look, view.action, "fit-stage");
+    const still = stillFighter(
+      view.champion,
+      look,
+      view.action,
+      "fit-stage",
+      outfit.look,
+    );
     live = `<div class="shop-live-stage fit-live${d.low ? " is-still" : ""}" data-preview-champion="${view.champion}" data-preview-item="${esc(view.selected ?? look?.skin ?? "")}" data-preview-skin="${esc(look?.skin ?? "")}" data-preview-stage="${look?.stage ?? 1}" data-preview-look="${encodeURIComponent(JSON.stringify(outfit.look))}" data-preview-action="${view.action}" role="img" aria-label="${esc(look?.skin ? t("fighters.stage.wearing", { name, skin: nameOf(look.skin) }) : name)}">${stageLight(previewViewBox(view.action), "fit")}<div class="shop-preview-fallback">${still}</div>${d.low ? `<div class="shop-preview-fallback fit-original" hidden>${stillFighter(view.champion, null, view.action, "fit-original")}</div>` : ""}</div>`;
   }
   // Top: the animations that only play on the stage. (No portrait frame
@@ -811,10 +838,42 @@ function stageMarkup(view: FitView, d: FitData) {
     worn === "mythical"
       ? t("fighters.play.ultimateTitle")
       : t("fighters.when.ultimate");
-  const animations =
-    !frameView && !d.low
-      ? `${button(t("fighters.slot.entrance"), { size: "s", icon: "enter", attrs: { "data-fit-play": "entrance", "aria-pressed": String(view.action === "entrance"), title: t("fighters.slot.entrance") } })}${button(t("fighters.slot.victory"), { size: "s", icon: "sparkle", attrs: { "data-fit-play": "victory", "aria-pressed": String(view.action === "victory"), title: t("fighters.slot.victory") } })}${ultimateShown ? button(t("fighters.when.ultimate"), { size: "s", icon: "battle", attrs: { "data-fit-play": "ultimate", "aria-pressed": String(view.action === "ultimate"), title: ultimateTitle } }) : ""}`
-      : "";
+  // Low's still fighter plays only a piece it wears: with none, its button
+  // would change nothing.
+  const playable = (slot: "entrance" | "victory") =>
+    !d.low || !!outfit.look[slot];
+  const play = (
+    action: FitView["action"],
+    icon: "enter" | "sparkle" | "battle",
+    label: string,
+    title = label,
+  ) =>
+    button(label, {
+      size: "s",
+      icon,
+      attrs: {
+        "data-fit-play": action,
+        "aria-pressed": String(view.action === action),
+        title,
+      },
+    });
+  const animations = frameView
+    ? ""
+    : [
+        playable("entrance") &&
+          play("entrance", "enter", t("fighters.slot.entrance")),
+        playable("victory") &&
+          play("victory", "sparkle", t("fighters.slot.victory")),
+        ultimateShown &&
+          play(
+            "ultimate",
+            "battle",
+            t("fighters.when.ultimate"),
+            ultimateTitle,
+          ),
+      ]
+        .filter(Boolean)
+        .join("");
   // Back to what you wear, while something you haven't equipped is on.
   const back = trying(view)
     ? button(t("fighters.yourLook"), {
@@ -918,18 +977,20 @@ export function awakeningNote(id: string, e: Economy | null) {
 /**
  * Mythic Hall's tab: the short word ("Mythic") always, the rest only where
  * there is room. In a language whose short word ends the name ("Salón
- * Mítico"), the start is the part that hides.
+ * Mítico"), the start is the part that hides. One run of text: as two
+ * pieces of the tab, its gap parted names with no space ("신화 의 전당").
  */
 const MYTHIC_HALL = t("fighters.section.mythic");
 const MYTHIC_TAB = (() => {
   const short = t("fighters.section.mythicShort");
+  const name = (words: string) => `<span>${words}</span>`;
   const more = (words: string) =>
     words ? `<span class="fit-tab-more">${esc(words)}</span>` : "";
   if (MYTHIC_HALL.startsWith(short))
-    return `${esc(short)}${more(MYTHIC_HALL.slice(short.length))}`;
+    return name(`${esc(short)}${more(MYTHIC_HALL.slice(short.length))}`);
   if (MYTHIC_HALL.endsWith(short))
-    return `${more(MYTHIC_HALL.slice(0, -short.length))}${esc(short)}`;
-  return esc(MYTHIC_HALL);
+    return name(`${more(MYTHIC_HALL.slice(0, -short.length))}${esc(short)}`);
+  return name(esc(MYTHIC_HALL));
 })();
 /** A cosmetic tier's word (TIER_NAMES), as the rarity tags say it. */
 const tierWord = (tier: keyof typeof TIER_NAMES) =>
@@ -982,7 +1043,17 @@ function headMarkup(view: FitView, d: FitData) {
 
 /* ------------------------------------------------------------- tiles */
 
-function shopTile(id: string, view: FitView, d: FitData) {
+/**
+ * What a Shop tile says in its corner: today's deal, or that it is new.
+ * `inNewRow`: its heading says NEW for it. On a small phone the tag there
+ * covered the fighter's ear and brow (23 Dec 2026).
+ */
+function tileCorner(id: string, d: FitData, inNewRow: boolean) {
+  if (owns(id, d)) return "";
+  if (id === d.economy!.picks.deal) return tag("−20%", "sale");
+  return isNewArrival(id) && !inNewRow ? tag(t("fighters.new"), "new") : "";
+}
+function shopTile(id: string, view: FitView, d: FitData, inNewRow = false) {
   const e = d.economy!;
   const skin = CHAMPION_SKIN_BY_ID[id];
   const item = fitItem(id);
@@ -1017,13 +1088,7 @@ function shopTile(id: string, view: FitView, d: FitData) {
     rarity: rarityOf(id),
     foot,
     footKind,
-    corner: owns(id, d)
-      ? ""
-      : id === e.picks.deal
-        ? tag("−20%", "sale")
-        : isNewArrival(id)
-          ? tag(t("fighters.new"), "new")
-          : "",
+    corner: tileCorner(id, d, inNewRow),
     pressed: view.selected === id,
     attrs: { "data-slot": item.slot },
   });
@@ -1192,7 +1257,7 @@ function todayBody(view: FitView, d: FitData) {
   const arrivals = newInShop(view, d);
   const fresh = arrivals.length
     ? `${section(t("fighters.today.new"), `<small class="ui-note">${esc(arrivalNames(arrivals))}</small>`)}${grid(
-        arrivals.map((id) => shopTile(id, view, d)).join(""),
+        arrivals.map((id) => shopTile(id, view, d, true)).join(""),
         3,
         "fit-picks fit-new",
       )}`
@@ -1711,14 +1776,12 @@ function wardrobeBody(view: FitView, d: FitData) {
     .map((i) => {
       const stars = starsOf(i.id, d);
       const isWorn = worn === i.id;
-      const frame = i.slot === "frame" && rewardBoss(i.id);
       return itemTile({
         id: i.id,
-        art: pictureOf(i.id, view, d, `fit-own-${i.id}`),
+        art: pictureOf(i.id, view, d, `fit-own-${i.id}`, frameItemPortrait),
         name: i.name,
-        sub: frame
-          ? `${"★".repeat(stars)}${"☆".repeat(FRAME_MAX_STARS - stars)} · ${i.source}`
-          : i.source,
+        // A boss frame's stars are on its picture (phones hide this line).
+        sub: i.source,
         rarity: rarityOf(i.id, stars),
         foot: isWorn
           ? `${menuIcon("check")}${t("fighters.state.equipped")}`
