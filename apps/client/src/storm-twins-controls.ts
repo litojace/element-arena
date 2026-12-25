@@ -1,4 +1,4 @@
-import { isBossCourt } from "./boss-court";
+import { isBossCourt } from "./battle/boss-court";
 import { healthTrail } from "./raid-health-trail";
 import type { Snapshot } from "@arena/shared";
 import { mirrorTwinFor } from "./ascendant-storm-twins-art";

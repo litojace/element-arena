@@ -1,4 +1,4 @@
-import { isBossCourt } from "./boss-court";
+import { isBossCourt } from "./battle/boss-court";
 import { onPageHide, onVisibilityChange, onWindowBlur } from "./app/lifecycle";
 import type { Snapshot, Fighter } from "@arena/shared";
 import {

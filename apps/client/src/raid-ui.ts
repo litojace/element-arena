@@ -71,7 +71,7 @@ import {
 } from "./raid-words";
 import { raidGuideBossFor } from "./raid-guide-art";
 import { spireOverlay } from "./spire-ui";
-import { isBossCourt } from "./boss-court";
+import { isBossCourt } from "./battle/boss-court";
 import { drawSpireCourt } from "./spire-battle";
 import { raidBriefingGuide } from "./raid-briefing";
 import { SOLO_NO_REVIVE, soloRevives } from "./raid-solo";

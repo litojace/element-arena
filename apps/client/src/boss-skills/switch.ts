@@ -6,7 +6,7 @@ import type {
   RaidWarning,
 } from "../../../../packages/shared/src/raid";
 import type { RaidBossId } from "../../../../packages/shared/src/raid-roster";
-import { isBossCourt } from "../boss-court";
+import { isBossCourt } from "../battle/boss-court";
 
 /** The bosses whose attacks have been drawn anew. */
 export type RedrawnBoss = Extract<
