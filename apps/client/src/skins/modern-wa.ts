@@ -8,6 +8,7 @@ import {
   DESIGNS,
   backUnder,
   onPole,
+  poleFoot,
   poleSpot,
   overShoulder,
   putUnder,
@@ -17,6 +18,7 @@ import {
   type Kit,
 } from "./modern-designs";
 import { lanternSpot, poleInHand } from "./legend-details";
+import { backLoop } from "./pole-loop";
 import {
   backdropBehindHead,
   browLine,
@@ -539,7 +541,9 @@ export const WA: Record<CharacterId, Design> = {
       k.put(
         "scarf",
         bachi(k.C - 22, k.B + 2, k.C + 18, k.T - 18, 0) +
-          bachi(k.C + 22, k.B + 2, k.C - 18, k.T - 18, 1),
+          bachi(k.C + 22, k.B + 2, k.C - 18, k.T - 18, 1) +
+          // Where they cross.
+          backLoop(k, [k.C, k.B + 2 - 0.55 * (k.B - k.T + 20)], 0, WHITE),
       );
     } else {
       k.put(
@@ -681,18 +685,23 @@ export const WA: Record<CharacterId, Design> = {
         : carp,
     );
     // In the paw, where its fin-blade was (legend-details.ts poleInHand).
-    poleInHand(k, "pinwheel", (px, py) => {
-      const blades = [0, 1, 2, 3, 4, 5]
-        .map((i) => {
-          const a = (i / 6) * Math.PI * 2;
-          return `<path d="M${px} ${py}L${f(px + Math.cos(a) * 12)} ${f(py + Math.sin(a) * 12)}L${f(px + Math.cos(a + 0.6) * 9)} ${f(py + Math.sin(a + 0.6) * 9)}Z" fill="${["#ff5a4a", "#ffd84a", "#4aa0ff"][i % 3]}" stroke="${k.ink}" stroke-width="0.5"/>`;
-        })
-        .join("");
-      return (
-        k.lume("pulse", blades, 3, "#ffd84a") +
-        k.circle(px, py, 2.2, GOLD, k.ink, 0.5)
-      );
-    });
+    poleInHand(
+      k,
+      "pinwheel",
+      (px, py) => {
+        const blades = [0, 1, 2, 3, 4, 5]
+          .map((i) => {
+            const a = (i / 6) * Math.PI * 2;
+            return `<path d="M${px} ${py}L${f(px + Math.cos(a) * 12)} ${f(py + Math.sin(a) * 12)}L${f(px + Math.cos(a + 0.6) * 9)} ${f(py + Math.sin(a + 0.6) * 9)}Z" fill="${["#ff5a4a", "#ffd84a", "#4aa0ff"][i % 3]}" stroke="${k.ink}" stroke-width="0.5"/>`;
+          })
+          .join("");
+        return (
+          k.lume("pulse", blades, 3, "#ffd84a") +
+          k.circle(px, py, 2.2, GOLD, k.ink, 0.5)
+        );
+      },
+      INDIGO,
+    );
   },
   // Maneki Neko, the beckoning lucky cat: a red bib on a bell collar, the
   // big gold bell ringing with light, a gold koban coin on the chest that
@@ -965,37 +974,41 @@ export const WA: Record<CharacterId, Design> = {
           milky(k.T + 12) + eri(k, GOLD, WHITE) + obi(k, "#c8a0f0", VERM),
         ),
       );
-    onPole(k, (px, py) => {
-      const strips = ["#ff6a8a", "#ffd84a", "#6ad0ff", "#7ae07a", "#c890ff"]
-        .map((c, i) => {
-          const sx = px - 10 + i * 5,
-            sy = py + 2 + (i % 2) * 4;
-          return (
-            k.line(`M${sx} ${sy - 2}V${sy}`, "#7a9a5a", 0.5) +
-            k.lume(
-              "chase",
-              k.rect(sx - 1.6, sy, 3.2, 9, 0.4, c, k.ink, 0.4),
-              i,
-              c,
-            )
-          );
-        })
-        .join("");
-      return (
-        k.line(
-          `M${px - 12} ${py}Q${px} ${py - 4} ${px + 12} ${py + 1}`,
-          "#5a9a4a",
-          1.6,
-        ) +
-        k.path(
-          `M${px - 6} ${py - 1}l-3 -5l5 3ZM${px + 6} ${py - 1}l4 -5l-1 6Z`,
-          "#7ac05a",
-          k.ink,
-          0.4,
-        ) +
-        strips
-      );
-    });
+    onPole(
+      k,
+      (px, py) => {
+        const strips = ["#ff6a8a", "#ffd84a", "#6ad0ff", "#7ae07a", "#c890ff"]
+          .map((c, i) => {
+            const sx = px - 10 + i * 5,
+              sy = py + 2 + (i % 2) * 4;
+            return (
+              k.line(`M${sx} ${sy - 2}V${sy}`, "#7a9a5a", 0.5) +
+              k.lume(
+                "chase",
+                k.rect(sx - 1.6, sy, 3.2, 9, 0.4, c, k.ink, 0.4),
+                i,
+                c,
+              )
+            );
+          })
+          .join("");
+        return (
+          k.line(
+            `M${px - 12} ${py}Q${px} ${py - 4} ${px + 12} ${py + 1}`,
+            "#5a9a4a",
+            1.6,
+          ) +
+          k.path(
+            `M${px - 6} ${py - 1}l-3 -5l5 3ZM${px + 6} ${py - 1}l4 -5l-1 6Z`,
+            "#7ac05a",
+            k.ink,
+            0.4,
+          ) +
+          strips
+        );
+      },
+      GOLD,
+    );
     const x = hx(k) + (k.side ? -k.side * 12 : -22),
       y = k.ht + 10;
     k.put(
@@ -1575,7 +1588,13 @@ export const WA: Record<CharacterId, Design> = {
         .join("");
     if (k.back) {
       backUnder(k, top, hak);
-      k.put("scarf", bow(k.C - 16, 1) + arrows(k.C + 12, k.T + 6));
+      const bx = k.C - 16;
+      k.put(
+        "scarf",
+        bow(bx, 1) +
+          backLoop(k, [bx + 7, k.T + 8], 0, hakama) +
+          arrows(k.C + 12, k.T + 6),
+      );
     } else {
       k.put(
         "body",
@@ -1611,7 +1630,12 @@ export const WA: Record<CharacterId, Design> = {
       const bx = k.side
         ? clearOfHead(k, cx(k) - k.side * 20, browLine(k), s, 2)
         : k.L - 12;
-      k.put("body", slungProp("bow", bow(bx, s)), true);
+      // A redesigned one's leans in on the back, its tip clear of the head.
+      const lean = k.side && redesignOf(k.id) ? s * 10 : 0,
+        bent = lean
+          ? `<g transform="rotate(${lean} ${bx} ${k.T - 48})">${bow(bx, s)}</g>`
+          : bow(bx, s);
+      k.put("body", slungProp("bow", bent), true);
     }
   },
   // Yuzu Onsen, a hot-spring soak: a folded towel on the head with a yuzu
@@ -2040,34 +2064,39 @@ export const WA: Record<CharacterId, Design> = {
         ),
       );
     // The parasol: a red canopy, its ribs and a tip, on a pole over the shoulder.
-    onPole(k, (px, py) => {
-      const r = 26;
-      // The pole goes on up to the canopy (onPole ends it at a hung thing).
-      const { s } = poleSpot(k);
-      const [ex, ey] = [px - s * 2, py + 9];
-      const slope = (ex - k.C - s * 12) / (ey - k.B + 6);
-      const neck = redesignOf(k.id)
-        ? k.line(`M${ex} ${ey}L${f(ex - slope * 9)} ${py}`, "#7a5a3a", 2.2)
-        : "";
-      const ribs = [-0.8, -0.4, 0, 0.4, 0.8]
-        .map(
-          (u) =>
-            `M${px} ${py - 6}L${f(px + u * r)} ${f(py + 4 - Math.abs(u) * 2)}`,
-        )
-        .join("");
-      return (
-        neck +
-        k.path(
-          `M${px - r} ${py + 4}Q${px} ${py - 24} ${px + r} ${py + 4}Q${px} ${py} ${px - r} ${py + 4}Z`,
-          "#d8283e",
-          k.ink,
-          0.8,
-        ) +
-        k.lume("pulse", k.line(ribs, "#ffd0a0", 0.6), 2, "#ffd0a0") +
-        k.circle(px, py - 7, 1.6, GOLD, k.ink, 0.4) +
-        blossom(k, px + 8, py - 3, 3, SAKURA, GOLD)
-      );
-    });
+    onPole(
+      k,
+      (px, py) => {
+        const r = 26;
+        // The pole goes on up to the canopy (onPole ends it at a hung thing).
+        const { s } = poleSpot(k);
+        const [ex, ey] = [px - s * 2, py + 9];
+        const [x0, y0] = poleFoot(k);
+        const slope = (ex - x0) / (ey - y0);
+        const neck = redesignOf(k.id)
+          ? k.line(`M${ex} ${ey}L${f(ex - slope * 9)} ${py}`, "#7a5a3a", 2.2)
+          : "";
+        const ribs = [-0.8, -0.4, 0, 0.4, 0.8]
+          .map(
+            (u) =>
+              `M${px} ${py - 6}L${f(px + u * r)} ${f(py + 4 - Math.abs(u) * 2)}`,
+          )
+          .join("");
+        return (
+          neck +
+          k.path(
+            `M${px - r} ${py + 4}Q${px} ${py - 24} ${px + r} ${py + 4}Q${px} ${py} ${px - r} ${py + 4}Z`,
+            "#d8283e",
+            k.ink,
+            0.8,
+          ) +
+          k.lume("pulse", k.line(ribs, "#ffd0a0", 0.6), 2, "#ffd0a0") +
+          k.circle(px, py - 7, 1.6, GOLD, k.ink, 0.4) +
+          blossom(k, px + 8, py - 3, 3, SAKURA, GOLD)
+        );
+      },
+      "#6ab04a",
+    );
     const x = hx(k) + (k.side ? -k.side * 12 : 20),
       y = k.ht + 14;
     k.put(

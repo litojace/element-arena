@@ -1636,22 +1636,26 @@ export const SUN: Record<CharacterId, Design> = {
         "#f7f0dc",
       ) + hatBand(k, y, w, GOLD, 3),
     );
-    onPole(k, (px, py) => {
-      const feathers = Array.from({ length: 7 }, (_, i) => {
-        const a = -70 + i * (140 / 6);
-        return `<path d="M${px} ${py + 8}Q${px - 5} ${py - 4} ${px} ${py - 16}Q${px + 5} ${py - 4} ${px} ${py + 8}Z" transform="rotate(${f(a)} ${px} ${py + 8})" fill="${i % 2 ? "#ffffff" : TURQ}" stroke="${k.ink}" stroke-width="0.7"/>`;
-      }).join("");
-      return (
-        feathers +
-        k.circle(px, py + 8, 3, GOLD, GOLD_D, 0.7) +
-        k.lume(
-          "twinkle",
-          k.path(k.star(px, py + 8, 2, 4, 0.3), "#ffffff", "none", 0),
-          4,
-          GOLD_L,
-        )
-      );
-    });
+    onPole(
+      k,
+      (px, py) => {
+        const feathers = Array.from({ length: 7 }, (_, i) => {
+          const a = -70 + i * (140 / 6);
+          return `<path d="M${px} ${py + 8}Q${px - 5} ${py - 4} ${px} ${py - 16}Q${px + 5} ${py - 4} ${px} ${py + 8}Z" transform="rotate(${f(a)} ${px} ${py + 8})" fill="${i % 2 ? "#ffffff" : TURQ}" stroke="${k.ink}" stroke-width="0.7"/>`;
+        }).join("");
+        return (
+          feathers +
+          k.circle(px, py + 8, 3, GOLD, GOLD_D, 0.7) +
+          k.lume(
+            "twinkle",
+            k.path(k.star(px, py + 8, 2, 4, 0.3), "#ffffff", "none", 0),
+            4,
+            GOLD_L,
+          )
+        );
+      },
+      TURQ,
+    );
   },
 };
 

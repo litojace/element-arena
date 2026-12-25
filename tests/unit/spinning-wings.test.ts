@@ -1,3 +1,4 @@
+import { carriedLayer } from "../../apps/client/src/art/creature-part-order";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
@@ -73,7 +74,9 @@ describe("a champion whose wings spin wears its back pieces still", () => {
   it("gives the still layer only to the champions that need it", () => {
     for (const id of Object.keys(CHARACTERS) as CharacterId[])
       expect(partsFor(id).includes("backpiece"), id).toBe(
-        BACK_PIECE_LAYER.has(id) || !!redesignOf(id)?.backWeapon,
+        BACK_PIECE_LAYER.has(id) ||
+          !!redesignOf(id)?.backWeapon ||
+          carriedLayer(id) === "backpiece",
       );
     for (const id of SPINNING_WINGS)
       expect(BACK_PIECE_LAYER.has(id), id).toBe(true);

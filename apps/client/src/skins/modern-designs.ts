@@ -7,7 +7,9 @@ import type { CreaturePart } from "../creature-design";
 import type { ModernTheme } from "./modern-fashion";
 import { drape } from "./drape";
 import { clearOfHead, hatOn, type Hat, type HatOptions } from "./head-fit";
-import { turnedRound } from "./one-side";
+import { FAR_SHOULDER, slungOn, turnedRound } from "./one-side";
+import { strap } from "./carry-strap";
+import { footBehind, slungPole } from "./pole-loop";
 
 /**
  * Per-champion designs for the modern collections: inside one collection,
@@ -260,7 +262,7 @@ export function overShoulder(k: Pick<Kit, "id" | "side" | "back" | "C">, out: { 
  */
 export function poleSpot(k: Pick<Kit, "id" | "side" | "back" | "C" | "T">) {
   const s = k.side ? -k.side : turnedRound(k) ? -1 : 1;
-  const part = k.back ? ("scarf" as const) : ("body" as const);
+  const part = slungOn(k);
   if (k.back && !turnedRound(k)) return { x: k.C - s * 34, y: k.T - 34, s, part };
   const y = k.T - 46;
   // Its middle 12 past the head: most of an item about 30 wide shows.
@@ -294,13 +296,23 @@ function slungBlade(k: Kit, x0: number, y0: number, x1: number, y1: number) {
   return k.lume("pulse", k.path(edge, "#cfe8ff", k.ink, 1.3), 1, "#cfe8ff") + k.line(`M${at(6, 0)}L${at(len - 1, 0)}`, "#8fb4d8", 1);
 }
 /**
- * Where Tidefin's surfboard has its middle (Stars & Stripes), and the side it
- * leans to: the side away from the tail.
+ * Tidefin's surfboard (Stars & Stripes): its middle, the side it leans to
+ * (away from the tail), how far (degrees) and its layer. A redesigned one has
+ * it strapped across the back, its foot behind the body, its nose out past the
+ * shoulder, under the low gill and over the blade.
  */
 export function surfboardSpot(k: Pick<Kit, "id" | "side" | "back" | "C" | "T">) {
   const s = k.side ? -k.side : turnedRound(k) ? 1 : -1;
-  if (k.back && !turnedRound(k)) return { x: k.C, y: k.T + 4, s };
-  return { x: k.C + s * (k.side ? 34 : 58), y: k.T - 10, s };
+  if (redesignOf(k.id)) return { x: k.C + s * (k.side ? 48 : 42), y: k.T + 8, s, lean: s * 66, part: k.back ? ("scarf" as const) : FAR_SHOULDER, under: false };
+  const at = k.back ? { x: k.C, y: k.T + 4 } : { x: k.C + s * (k.side ? 34 : 58), y: k.T - 10 };
+  return { ...at, s, lean: s * 18, part: k.back ? ("scarf" as const) : ("body" as const), under: !k.back };
+}
+/** The strap a redesigned one wears its surfboard by, over the shoulder it is on. */
+function surfboardStrap(k: Kit, cloth: string) {
+  if (!redesignOf(k.id)) return "";
+  const s = k.side || k.back ? 1 : -1,
+    run = `M${k.C + s * 15} ${k.T - 4}L${k.C - s * 17} ${k.B + 4}`;
+  return strap(k, "surfboard", run, cloth);
 }
 /**
  * Marks a piece carried over the shoulder (`overShoulder`) for
@@ -308,10 +320,21 @@ export function surfboardSpot(k: Pick<Kit, "id" | "side" | "back" | "C" | "T">) 
  * leave enough of it in sight in every view.
  */
 export const slungProp = (name: string, svg: string) => `<g data-prop="${name}">${svg}</g>`;
-/** Something carried on a pole slung across the back, shown above a shoulder. */
-export function onPole(k: Kit, item: (x: number, y: number) => string) {
+/** Where the pole of `onPole` stands: behind the hip, or past its loop. */
+export function poleFoot(k: Pick<Kit, "id" | "side" | "back" | "C" | "T" | "B">): readonly [number, number] {
+  const { x, y, s } = poleSpot(k);
+  return turnedRound(k) ? footBehind(k, [x - s * 2, y + 9]) : [k.C + s * 12, k.B - 6];
+}
+/**
+ * Something carried on a pole slung across the back, shown above a shoulder.
+ * `loop` is the costume's cloth for the loop that holds it on a redesigned
+ * back; null for details of what is on it already, which bring no second pole.
+ */
+export function onPole(k: Kit, item: (x: number, y: number) => string, loop: string | null) {
   const { x, y, s } = poleSpot(k);
   const held = slungProp("pole", item(x, y));
+  if (redesignOf(k.id))
+    return k.put(slungOn(k), (loop ? slungPole(k, poleFoot(k), [x - s * 2, y + 9], { loop }) : "") + held, !k.back && !!loop);
   if (k.back && !turnedRound(k)) k.put("scarf", k.line(`M${k.C + s * 10} ${k.B - 4}L${x} ${y + 8}`, "#7a5a3a", 2.2) + held);
   else k.put(k.back ? "scarf" : "body", k.line(`M${k.C + s * 12} ${k.B - 6}L${x - s * 2} ${y + 9}`, "#7a5a3a", 2.2) + held, !k.back);
 }
@@ -748,7 +771,7 @@ export const DESIGNS: Partial<Record<ModernTheme, Partial<Record<CharacterId, De
       }
       // The star lantern: red cellophane on a frame, a candle glowing inside.
       onPole(k, (x, y) => k.lume("pulse", k.path(k.star(x, y - 4, 16, 5, 0.5), "#e8322a", k.ink, 1.1) + k.path(k.star(x, y - 4, 9, 5, 0.5), "#ffb347", "none"), 0, "#ffb347") +
-        k.line(`M${x - 6} ${y + 10}l-3 9M${x + 6} ${y + 10}l3 9`, "#ffd84a", 1.2));
+        k.line(`M${x - 6} ${y + 10}l-3 9M${x + 6} ${y + 10}l3 9`, "#ffd84a", 1.2), "#e8b83a");
     },
     // Quan họ Kinh Bắc: a flat nón quai thao with a fringe, a yếm and a sash.
     mystowl(k) {
@@ -878,7 +901,7 @@ export const DESIGNS: Partial<Record<ModernTheme, Partial<Record<CharacterId, De
       }
       // The torch, held high (drawn larger than the pole's other loads).
       onPole(k, (x, y) => `<g transform="translate(${x} ${y}) scale(1.4) translate(${-x} ${-y})">` + k.path(`M${x - 5} ${y + 4}H${x + 5}L${x + 3} ${y + 10}H${x - 3}Z`, "#5fae9a") +
-        k.lume("pulse", k.path(`M${x} ${y - 10}Q${x + 7} ${y - 2} ${x + 4} ${y + 4}H${x - 4}Q${x - 7} ${y - 2} ${x} ${y - 10}Z`, "#ffb347", k.ink, 0.7) + k.path(`M${x} ${y - 4}Q${x + 3} ${y} ${x + 2} ${y + 3}H${x - 2}Q${x - 3} ${y} ${x} ${y - 4}Z`, "#fff3a8", "none"), 1, "#ffb347") + "</g>");
+        k.lume("pulse", k.path(`M${x} ${y - 10}Q${x + 7} ${y - 2} ${x + 4} ${y + 4}H${x - 4}Q${x - 7} ${y - 2} ${x} ${y - 10}Z`, "#ffb347", k.ink, 0.7) + k.path(`M${x} ${y - 4}Q${x + 3} ${y} ${x + 2} ${y + 3}H${x - 2}Q${x - 3} ${y} ${x} ${y - 4}Z`, "#fff3a8", "none"), 1, "#ffb347") + "</g>", "#2f6b5c");
       // The crown: a band with seven rays, lit one after another.
       const x = k.hx + k.side * 3,
         y = k.ht + 12;
@@ -913,19 +936,19 @@ export const DESIGNS: Partial<Record<ModernTheme, Partial<Record<CharacterId, De
     tidefin(k) {
       const tank = "#ffb347",
         neon = "#ff4fd8";
-      if (k.back) backUnder(k, tank);
+      if (k.back) backUnder(k, tank, surfboardStrap(k, "#2f8fb0"));
       else {
         const c = k.C + k.side * 3;
         k.put("body", torso(k, tank, k.line(`M${k.L} ${k.T + 14}q5 -5 10 0t10 0t10 0t10 0t10 0`, "#ffffff", 1.6) + k.line(`M${k.L} ${k.T + 22}q5 -5 10 0t10 0t10 0t10 0t10 0`, "#2f8fb0", 1.6) +
+          surfboardStrap(k, "#2f8fb0") +
           // A shark-tooth necklace.
           k.line(`M${c - 10} ${k.T}Q${c} ${k.T + 8} ${c + 10} ${k.T}`, "#5a3a22", 0.8) + k.path(`M${c - 2} ${k.T + 4}L${c + 2} ${k.T + 4}L${c} ${k.T + 10}Z`, "#f7f4ee", k.ink, 0.5)));
       }
       // The surfboard behind, its stripe lit, on the side away from the tail.
-      const { x: boardX, y: boardY, s } = surfboardSpot(k);
-      const board = (x: number, y: number) => `<ellipse cx="${x}" cy="${y}" rx="8" ry="30" fill="#f7f4ee" stroke="${k.ink}" stroke-width="1.1" transform="rotate(${s * 18} ${x} ${y})"/>` +
-        k.lume("pulse", `<line x1="${x}" y1="${y - 26}" x2="${x}" y2="${y + 26}" stroke="${neon}" stroke-width="2.2" transform="rotate(${s * 18} ${x} ${y})"/>`, 0, neon);
-      if (k.back) k.put("scarf", board(boardX, boardY));
-      else k.put("body", board(boardX, boardY), true);
+      const { x: boardX, y: boardY, lean, part, under } = surfboardSpot(k);
+      const board = (x: number, y: number) => `<ellipse cx="${x}" cy="${y}" rx="8" ry="30" fill="#f7f4ee" stroke="${k.ink}" stroke-width="1.1" transform="rotate(${lean} ${x} ${y})"/>` +
+        k.lume("pulse", `<line x1="${x}" y1="${y - 26}" x2="${x}" y2="${y + 26}" stroke="${neon}" stroke-width="2.2" transform="rotate(${lean} ${x} ${y})"/>`, 0, neon);
+      k.put(part, board(boardX, boardY), under);
       // Neon shades up on the head.
       if (!k.back) {
         const y = k.ht + 8;

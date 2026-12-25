@@ -1,3 +1,4 @@
+import { carriedLayer } from "../../apps/client/src/art/creature-part-order";
 import type { CharacterId } from "@arena/shared";
 import { afterEach, describe, expect, it } from "vitest";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
@@ -200,12 +201,15 @@ describe("a big prop on arms that hang", () => {
     useRedesign("lumoth", POLISHED.lumoth!);
     try {
       for (const dir of ["down", "left"] as const) {
-        const body = part("lumoth", dir, "nova-vanguard", "body");
+        const layer = dir === "down" ? carriedLayer("lumoth") : "body",
+          art = part("lumoth", dir, "nova-vanguard", layer);
         expect(part("lumoth", dir, "nova-vanguard", "flame")).not.toContain(
           lamp,
         );
-        expect(body, dir).toContain(lamp);
-        expect(body.indexOf(lamp), dir).toBeLessThan(body.length / 2);
+        expect(art, dir).toContain(lamp);
+        // In profile, on the torso's own layer, it is under the torso.
+        if (layer === "body")
+          expect(art.indexOf(lamp), dir).toBeLessThan(art.length / 2);
       }
       expect(part("lumoth", "up", "nova-vanguard", "scarf")).toContain(lamp);
     } finally {
@@ -222,7 +226,7 @@ describe("a big prop on arms that hang", () => {
         .map(Number);
     useRedesign("auralynx", POLISHED.auralynx!);
     try {
-      const [x, y] = top("down", "body");
+      const [x, y] = top("down", carriedLayer("auralynx"));
       const [bx, by] = top("up", "scarf");
       expect(Math.abs(by! - y!)).toBeLessThan(3);
       expect(bx).toBeCloseTo(200 - x!, 0);
@@ -245,7 +249,7 @@ describe("a big prop on arms that hang", () => {
       };
       useRedesign(id, POLISHED[id]!);
       try {
-        const [x, y] = spot("down", "body");
+        const [x, y] = spot("down", carriedLayer(id));
         const [bx, by] = spot("up", "scarf");
         expect(Math.abs(by! - y!)).toBeLessThan(3);
         expect(Math.abs(bx! - (200 - x!))).toBeLessThan(6);

@@ -103,12 +103,14 @@ export function definitions(prefix: string) {
   let clips = 0,
     tucks = 0;
   const url = (name: string) => `url(#${prefix}-${name})`;
-  /** Art kept inside a path. */
-  const cut = (art: string, d: string) => {
+  /** Art kept inside an SVG shape. */
+  const within = (art: string, shape: string) => {
     const id = `${prefix}-tuck${tucks++}`;
-    defs.add(`<clipPath id="${id}"><path d="${d}"/></clipPath>`);
+    defs.add(`<clipPath id="${id}">${shape}</clipPath>`);
     return `<g clip-path="url(#${id})">${art}</g>`;
   };
+  /** Art kept inside a path. */
+  const cut = (art: string, d: string) => within(art, `<path d="${d}"/>`);
   const stops = (list: readonly (readonly [number, string, number?])[]) =>
     list
       .map(
@@ -177,6 +179,7 @@ export function definitions(prefix: string) {
       return cut(art, `M${left} ${top}H300V${bottom}H${left}Z`);
     },
     cut,
+    within,
     take: () => `<defs>${[...defs].join("")}</defs>`,
   };
 }

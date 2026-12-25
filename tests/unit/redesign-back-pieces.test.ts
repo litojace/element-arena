@@ -80,7 +80,7 @@ describe("the sword on a redesigned Terradon's back", () => {
         stage: 1,
       });
       const blade = [
-        ...`${layers.body}${layers.scarf}`.matchAll(
+        ...`${layers.body}${layers.backpiece}${layers.scarf}`.matchAll(
           /<path [^>]*#cfe8ff[^>]*>/g,
         ),
       ].map(([tag]) => tag);

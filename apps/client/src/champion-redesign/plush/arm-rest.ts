@@ -264,6 +264,11 @@ export function seatsOf(rest: ArmRest) {
     up: { ...holding, raised: holding.rest, turn: 0 },
   };
 }
+/** Where a costume's thing goes in the other paw, the far one in profile. */
+export const freePawOf = (rest: ArmRest): NonNullable<Redesign["freePaw"]> => ({
+  down: framed(...pawOf(armIn(rest, "down", true))),
+  left: rest.far && framed(...pawOf(rest.far)),
+});
 /** Where a skin's plate goes: on the wrist of the right arm, along it. */
 export function wristsOf(rest: ArmRest): Record<RedesignView, WristSeat> {
   const on = (arm: RestingArm): WristSeat => {

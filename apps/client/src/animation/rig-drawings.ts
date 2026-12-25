@@ -1,13 +1,14 @@
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { MOODS, creatureSvgRenderer, type SkinLook } from "../creature-design";
 import { SKIN_ART } from "../skins/skin-art";
-import { raisedArmsOf } from "../champion-redesign/registry";
 import type { Facing } from "./controller";
 import {
   LUME_CUT_CLOSE,
   LUME_CUT_OPEN,
   lumeDrawings,
   partsFor,
+  raisedArmFits,
+  risingArms,
   skinSuffix,
   type Part,
 } from "./assets";
@@ -64,8 +65,8 @@ export interface PartDrawings {
 /**
  * Each part's drawings for a look, in every view: the part, its light
  * layers (lumeDrawings, glow included), for the eyes each expression, and
- * for an arm drawn a second time as it is raised (a redesign's), that too:
- * both share one crop.
+ * for an arm the game draws a second time as it is raised (a redesign's:
+ * risingArms, raisedArmFits), that too: both share one crop.
  */
 export function lookDrawings({ id, look }: RigLook): PartDrawings[] {
   return RIG_DIRS.flatMap((dir) => {
@@ -74,7 +75,7 @@ export function lookDrawings({ id, look }: RigLook): PartDrawings[] {
       dir === "up"
         ? []
         : MOODS.map((mood) => creatureSvgRenderer(id, dir, mood, look));
-    const lifted: Part[] = raisedArmsOf(id, dir);
+    const lifted = risingArms(id, dir);
     const raised = lifted.length
       ? creatureSvgRenderer(id, dir, "normal", look, false, "raised")
       : null;
@@ -89,8 +90,9 @@ export function lookDrawings({ id, look }: RigLook): PartDrawings[] {
       if (part === "eyes")
         for (const render of moods)
           draw.push((viewBox) => render(part, viewBox));
-      if (raised && lifted.includes(part))
-        draw.push((viewBox) => raised(part, viewBox));
+      const arm = lifted.find((a) => a === part);
+      if (raised && arm && raisedArmFits(id, dir, arm, raised(arm)))
+        draw.push((viewBox) => raised(arm, viewBox));
       return { dir, part, draw };
     });
   });

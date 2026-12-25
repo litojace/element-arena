@@ -2,8 +2,10 @@ import { redesignOf } from "../champion-redesign/registry";
 import { holdingPaw } from "./arm-seat";
 import { capeHem, capeInProfile } from "./hero-cape";
 import { addDetails, poleOnBack, putInMalletPaw, type Details } from "./legend-details";
-import { turnedRound } from "./one-side";
+import { slungOn, turnedRound } from "./one-side";
 import type { Kit } from "./modern-designs";
+import { strap } from "./carry-strap";
+import { backLoop, footBehind, slungPole } from "./pole-loop";
 
 /**
  * Epic signature props: every Hero Squad and Neon Campus skin carries one
@@ -39,8 +41,17 @@ interface Grip {
   size?: number;
   strapped?: true;
 }
-function held(k: Kit, draw: (x: number, y: number, f: number) => string, grip?: Grip) {
+/**
+ * A prop no paw holds: from the front a redesigned champion's arm hangs over
+ * it, so it sits this much further out and down to show beside the arm.
+ */
+interface UnderArm {
+  underArm: readonly [out: number, down: number];
+}
+function held(k: Kit, draw: (x: number, y: number, f: number) => string, hold?: Grip | UnderArm) {
   const at = (x: number, y: number, f: number) => sc(x, y, 1.3, draw(x, y, f));
+  const under = hold && "underArm" in hold ? hold.underArm : null;
+  const grip = hold && "underArm" in hold ? undefined : hold;
   const paw = grip && holdingPaw(k);
   if (paw) {
     const { arm, ahead, seat } = paw;
@@ -52,25 +63,33 @@ function held(k: Kit, draw: (x: number, y: number, f: number) => string, grip?: 
   if (k.back && grip && redesignOf(k.id)) return;
   if (k.back) k.put("scarf", at(k.C - k.W - 15, k.T + 14, -1));
   else if (k.side) k.put("body", at(k.C + k.side * (k.W + 4), k.T + 16, k.side));
-  else k.put("body", at(k.C + k.W + 15, k.T + 14, 1));
+  else {
+    const [out, down] = under && redesignOf(k.id) ? under : [0, 0];
+    k.put(under ? slungOn(k) : "body", at(k.C + k.W + 15 + out, k.T + 14 + down, 1));
+  }
 }
 function onBack(k: Kit, draw: (x: number, y: number, v: View) => string, spread = false) {
   if (k.back) k.put("scarf", draw(k.C, k.T + 12, "back"));
   // The chibi head hides the shoulders: from the front and side a piece
   // shows beside the body, below the head, so it is set low and spread.
   // A piece that spreads out beside the body (wings, boosters) is drawn
-  // over its edge, or the arms would hide it; others sit behind.
+  // over its edge (a redesigned champion's arms cross it: slungOn), or the
+  // arms would hide it; others sit behind.
   // In profile it sits out past the line of the back, drawn over the
   // body's edge, or the body and tail would hide it.
   else if (k.side) k.put("body", draw(k.C - k.side * (k.W + 9), k.T + 22, "side"));
-  else k.put("body", draw(k.C, k.T + 14, "front"), !spread);
+  else k.put(spread ? slungOn(k) : "body", draw(k.C, k.T + 14, "front"), !spread);
 }
-function slung(k: Kit, shaft: string, sw: number, head: (x: number, y: number, a: number) => string, over = false) {
+/** `loop`: the costume's cloth, for the loop that holds it on a redesigned back. */
+function slung(k: Kit, shaft: string, sw: number, loop: string, head: (x: number, y: number, a: number) => string, over = false) {
   const s = k.side ? -k.side : 1;
   // A redesigned champion's leans out the same from behind as from the front.
-  const [x0, y0, x, y] = k.back && redesignOf(k.id) ? [k.C - 12, k.B - 6, k.C - 62, k.T - 16] : k.back ? [k.C + s * 10, k.B - 4, k.C - s * 34, k.T - 34] : [k.C + s * 12, k.B - 6, k.C + s * (k.side ? 40 : 62), k.T - 16];
+  const [x0, y0, x, y] = turnedRound(k) ? [...footBehind(k, [k.C - 62, k.T - 16]), k.C - 62, k.T - 16] : k.back ? [k.C + s * 10, k.B - 4, k.C - s * 34, k.T - 34] : [k.C + s * 12, k.B - 6, k.C + s * (k.side ? 40 : 62), k.T - 16];
   const a = (Math.atan2(y - y0, x - x0) * 180) / Math.PI + 90;
-  const svg = k.line(`M${x0} ${y0}L${x} ${y}`, k.ink, sw + 1.6) + k.line(`M${x0} ${y0}L${x} ${y}`, shaft, sw) + head(x, y, a);
+  const pole = redesignOf(k.id)
+    ? slungPole(k, [x0, y0], [x, y], { color: shaft, width: sw, loop })
+    : k.line(`M${x0} ${y0}L${x} ${y}`, k.ink, sw + 1.6) + k.line(`M${x0} ${y0}L${x} ${y}`, shaft, sw);
+  const svg = pole + head(x, y, a);
   if (k.back) k.put("scarf", svg);
   else k.put("body", svg, !over);
 }
@@ -93,7 +112,7 @@ const HERO: Details = {
   // crossguard, a leather-wrapped grip and pommel, and a blade fuller that
   // runs with magma, its edge glowing.
   cindrake(k) {
-    slung(k, "#3a2a24", 3.4, (x, y, a) => `<g transform="rotate(${a} ${x} ${y})">` +
+    slung(k, "#3a2a24", 3.4, "#d8622a", (x, y, a) => `<g transform="rotate(${a} ${x} ${y})">` +
       k.circle(x, y + 13, 2.4, "#6a5a52", k.ink, 0.7) +
       k.rect(x - 1.8, y + 5, 3.6, 7, 1, "#5a3a24", k.ink, 0.6) + k.line(`M${x - 1.8} ${y + 6.5}l3.6 1.4M${x - 1.8} ${y + 8.8}l3.6 1.4`, "#2a1a10", 0.6) +
       k.path(`M${x - 9} ${y + 2}L${x - 7} ${y + 5.4}H${x + 7}L${x + 9} ${y + 2}L${x + 7} ${y + 3}H${x - 7}Z`, "#4a4452", k.ink, 0.9) +
@@ -114,9 +133,9 @@ const HERO: Details = {
       k.path(`M${x - 2.2} ${y + 1}L${x} ${y - 20}L${x + 2.2} ${y + 1}Z`, "#e8b84a", k.ink, 0.9) + k.path(`M${x - off} ${y - 13}l-2.4 2.4l2.2 -0.2Z M${x + off} ${y - 13}l2.4 2.4l-2.2 -0.2Z`, "#c8902a", k.ink, 0.5) +
       k.rect(x - 7, y + 2.4, 14, 3, 1.2, "#c8902a", k.ink, 0.7) + k.circle(x, y + 3.9, 1.7, "#f4f0ff", k.ink, 0.5) +
       k.lume("pulse", k.circle(x - 10, y - 15, 1.6, "#bff6ff", "none", 0) + k.circle(x, y - 20, 1.8, "#bff6ff", "none", 0) + k.circle(x + 10, y - 15, 1.6, "#bff6ff", "none", 0), 3, "#7ff0ff") + `</g>`;
-    const shaft = (d: string) => k.line(d, k.ink, 4) + k.line(d, gold, 2.4);
+    const shaft = (d: string) => k.line(d, gold, 2.4);
     // (`poleOnBack` turns its head from straight down.)
-    if (!poleOnBack(k, "trident", (x, y, turn) => prongs(0.6)(x, y, turn + 180), shaft)) slung(k, gold, 2.4, prongs(2));
+    if (!poleOnBack(k, "trident", (x, y, turn) => prongs(0.6)(x, y, turn + 180), "#1f6f86", shaft)) slung(k, gold, 2.4, "#1f6f86", prongs(2));
   },
   // Prism Fist: a cluster of great prism crystals rising off its back.
   auralynx(k) {
@@ -141,7 +160,7 @@ const HERO: Details = {
   // in a dark iron frame, so it shows on its golden body.
   lumoth(k) {
     const iron = "#2e2a3a";
-    slung(k, iron, 2.4, (x, y) => sc(x, y, 1.3,
+    slung(k, iron, 2.4, "#c8a83a", (x, y) => sc(x, y, 1.3,
       k.line(`M${x} ${y}V${y - 4}`, iron, 1.6) + k.path(`M${x - 9} ${y - 4}H${x + 9}L${x + 6} ${y - 8}H${x - 6}Z`, iron, k.ink, 0.8) +
       k.rect(x - 8, y - 3, 16, 19, 3, "#e8fbff", iron, 1.6) + k.lume("pulse", k.rect(x - 5.5, y - 0.5, 11, 14, 2, "#7ff0ff", "none", 0) + k.path(`M${x} ${y + 1}q4 5 0 10q-4 -5 0 -10Z`, "#ffffff", "none", 0), 3, "#7ff0ff") +
       k.line(`M${x} ${y - 3}V${y + 16}`, iron, 1.2) + k.path(`M${x - 9} ${y + 16}H${x + 9}L${x + 6} ${y + 20}H${x - 6}Z`, iron, k.ink, 0.8)));
@@ -149,7 +168,7 @@ const HERO: Details = {
   // Third Eye: a seer's staff, its head a silver crescent cradling a lit
   // star and an eye-shaped gem, ribbons tied below it.
   mystowl(k) {
-    slung(k, "#3a3070", 2.4, (x, y, a) => `<g transform="rotate(${a} ${x} ${y})">` +
+    slung(k, "#3a3070", 2.4, "#b9a8ff", (x, y, a) => `<g transform="rotate(${a} ${x} ${y})">` +
       k.path(`M${x - 1} ${y + 2}q-6 4 -8 12M${x + 1} ${y + 2}q6 3 7 11`, "none", "#b9a8ff", 1.4) +
       k.rect(x - 2.6, y - 1, 5.2, 4, 1, "#c8ccd6", k.ink, 0.6) +
       k.path(`M${x + 5} ${y - 22}A11 11 0 1 0 ${x + 5} ${y}A8.5 8.5 0 1 1 ${x + 5} ${y - 22}Z`, "#d8dcf0", k.ink, 1) +
@@ -273,7 +292,7 @@ const HERO: Details = {
   // with its worm screw, a hanging hole, a ridged rubber grip and a hazard
   // stripe that glows.
   wombolder(k) {
-    slung(k, "#b8bec8", 4.4, (x, y, a) => `<g transform="rotate(${a} ${x} ${y})">` +
+    slung(k, "#b8bec8", 4.4, "#ffd84a", (x, y, a) => `<g transform="rotate(${a} ${x} ${y})">` +
       k.rect(x - 3.4, y + 10, 6.8, 12, 2, "#e0a020", k.ink, 0.9) + k.line(`M${x - 3.4} ${y + 13}h6.8M${x - 3.4} ${y + 16}h6.8M${x - 3.4} ${y + 19}h6.8`, "#8a5a10", 0.8) +
       k.path(`M${x - 5} ${y + 8}L${x - 11} ${y - 5}L${x - 7} ${y - 17}L${x - 2} ${y - 8}H${x + 2}L${x + 6} ${y - 15}L${x + 11} ${y - 5}L${x + 5} ${y + 8}Z`, "#c8ccd6", k.ink, 1.1) +
       k.rect(x - 3.6, y - 4, 7.2, 5, 1.4, "#8a8f9c", k.ink, 0.6) + k.line(`M${x - 2.4} ${y - 4}v5M${x - 0.8} ${y - 4}v5M${x + 0.8} ${y - 4}v5M${x + 2.4} ${y - 4}v5`, "#4a4f5c", 0.5) +
@@ -284,7 +303,7 @@ const HERO: Details = {
   // pierced round guard, a diamond-wrapped hilt with a capped pommel and
   // a silk cord, its pommel gem glowing.
   shadopus(k) {
-    slung(k, "#1e1e2a", 3, (x, y, a) => `<g transform="rotate(${a} ${x} ${y})">` +
+    slung(k, "#1e1e2a", 3, "#ff4fd8", (x, y, a) => `<g transform="rotate(${a} ${x} ${y})">` +
       k.line(`M${x} ${y + 12}V${y + 20}`, "#c8323a", 0.9) + k.path(`M${x} ${y + 20}l-2 4h4Z`, "#c8323a", k.ink, 0.4) +
       k.rect(x - 1.8, y + 8, 3.6, 3, 0.6, "#c89048", k.ink, 0.5) +
       `<ellipse cx="${x}" cy="${y + 5.6}" rx="6.4" ry="2" fill="#4a4a5a" stroke="${k.ink}" stroke-width=".8"/>` +
@@ -326,7 +345,10 @@ const HERO: Details = {
       k.lume("pulse", k.line(`M${x} ${y}V${y - r + 4}M${x} ${y}L${x + r * 0.5} ${y + r * 0.2}`, "#5fe0ff", 1.8), 3, "#5fe0ff") +
       k.circle(x, y, 1.4, "#a8823a", k.ink, 0.5);
     const pendulum = (x: number, y: number) => k.line(`M${x} ${y}v8`, "#a8823a", 1.2) + k.circle(x, y + 10, 2.6, "#c8a050", k.ink, 0.6);
-    if (turnedRound(k)) k.put("scarf", clock(k.C - k.W - 14, k.T + 6, 14));
+    if (turnedRound(k)) {
+      const x = k.C - k.W - 12, y = k.T + 10;
+      k.put("scarf", strap(k, "clock", `M${x} ${y}Q${k.C + 6} ${y + 18} ${k.C + 36} ${y + 15}`, "#5a6e3a") + clock(x, y, 14));
+    }
     else if (k.back) k.put("scarf", pendulum(k.C, k.T + 30) + clock(k.C, k.T + 14, 15));
     else if (k.side) k.put("body", clock(k.C - k.side * (k.W + 6), k.T + 8, 14), true);
     else k.put("body", clock(k.C + k.W + 14, k.T + 6, 14), true);
@@ -344,7 +366,7 @@ const CAMPUS: Details = {
     }
     // From the front its side pockets show beside the body, lit too.
     if (!k.back && !k.side)
-      k.put("body", [-1, 1].map((s) => k.rect(k.C + s * (k.W + 12) - 5.5, k.T + 2, 11, 24, 3, "#2b2f3d", k.ink, 1.1) +
+      k.put(slungOn(k), [-1, 1].map((s) => k.rect(k.C + s * (k.W + 12) - 5.5, k.T + 2, 11, 24, 3, "#2b2f3d", k.ink, 1.1) +
         k.lume("chase", k.rect(k.C + s * (k.W + 12) - 1.4, k.T + 6, 2.8, 16, 1.2, s > 0 ? "#59f0ff" : "#ff4fd8", "none", 0), s > 0 ? 7 : 6, s > 0 ? "#59f0ff" : "#ff4fd8")).join(""));
     onBack(k, (x, y, v) => {
       const w = v === "side" ? 9 : v === "front" ? k.W + 6 : 17;
@@ -394,7 +416,7 @@ const CAMPUS: Details = {
   // with a stitched border and fringe, the crest's star lit on a shield,
   // and a gilt finial with a tassel.
   auralynx(k) {
-    slung(k, "#8a6a4a", 2.2, (x, y) => {
+    slung(k, "#8a6a4a", 2.2, "#c8323a", (x, y) => {
       const f = k.side ? -k.side : k.back ? -1 : 1;
       return k.path(`M${x} ${y - 2}Q${x + f * 11} ${y - 6} ${x + f * 22} ${y - 2}L${x + f * 18} ${y + 7}L${x + f * 22} ${y + 16}Q${x + f * 12} ${y + 12} ${x} ${y + 16}Z`, "#2f3f8c", k.ink, 1) +
         `<path d="M${x + f * 2} ${y}Q${x + f * 11} ${y - 3.4} ${x + f * 19.5} ${y}L${x + f * 16} ${y + 7}L${x + f * 19.5} ${y + 14}Q${x + f * 12} ${y + 10.4} ${x + f * 2} ${y + 14}Z" fill="none" stroke="#bfe8ff" stroke-width=".6" stroke-dasharray="1.4 1.2"/>` +
@@ -624,7 +646,7 @@ const CAMPUS: Details = {
   // and screwed to a turned wooden handle with brass bands, the lens
   // reflecting a window of light.
   shadopus(k) {
-    slung(k, "#6a4424", 3, (x, y) =>
+    slung(k, "#6a4424", 3, "#c8ac74", (x, y) =>
       k.rect(x - 2.4, y + 1, 4.8, 5, 1, "#c89048", k.ink, 0.6) +
       k.circle(x, y - 7, 12, "#c89048", k.ink, 1.2) + k.circle(x, y - 7, 10.4, "none", "#8a5a2a", 0.8) +
       k.circle(x, y - 7, 9, "#bfe8ff88", k.ink, 0.8) +
@@ -644,6 +666,8 @@ const CAMPUS: Details = {
           k.line(`M${at(0)}L${at(0.22)}`, "#c8323a", 3) +
           k.circle(x1, y1 - 1, 3.4, "#ffffff", k.ink, 0.8) + k.circle(x1 - 1, y1 - 2, 1, "#ffffff", "none", 0);
       }).join("") +
+        // Where they cross.
+        backLoop(k, [x, y - 6.5], 0, "#c8323a") +
         k.lume("pulse", k.circle(x + w, y - 35, 1.6, "#ffd84a", "none", 0) + k.circle(x - w, y - 35, 1.6, "#ffd84a", "none", 0), 3, "#ffd84a");
     });
   },
@@ -657,7 +681,7 @@ const CAMPUS: Details = {
       [[-13, -10], [13, -10], [13, 14], [-13, 14]].map(([dx, dy]) => k.path(`M${x + dx} ${y + dy}l${dx > 0 ? 2 : -2} ${dy > 0 ? 2 : -2}l${dx > 0 ? 1.6 : -1.6} ${dy > 0 ? 3.2 : -3.2}l${dx > 0 ? -2.6 : 2.6} ${dy > 0 ? -1 : 1}Z`, "#ffd84a", k.ink, 0.5)).join("") +
       k.path(`M${x - 4} ${y - 2}A5 5 0 1 0 ${x + 1} ${y + 6}A4 4 0 1 1 ${x - 4} ${y - 2}Z`, "#fff3a8", k.ink, 0.5) +
       k.rect(x + 8, y + 9, 4, 3, 0.6, "#ffffff", k.ink, 0.4) +
-      k.lume("twinkle", k.path(k.star(x + 5, y + 1, 3, 5), "#fff3a8", k.ink, 0.4), 3, "#fff3a8"));
+      k.lume("twinkle", k.path(k.star(x + 5, y + 1, 3, 5), "#fff3a8", k.ink, 0.4), 3, "#fff3a8"), { underArm: [11, 5] });
   },
 };
 

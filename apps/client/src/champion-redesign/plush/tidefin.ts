@@ -211,7 +211,7 @@ const blade = (k: Kit, t: Tones) => {
     ) +
     line("M142 147Q141 122 158 96", "#ffffff", 3, 0.75) +
     line(
-      "M146 134Q154 124 160 108M147 143Q156 135 164 119M147 122Q152 112 161 103",
+      "M146 134Q153.4 124.8 159.0 110.5M147 143Q155.1 135.8 162.4 122.1M147 122Q151.3 113.4 158.6 105.5",
       t.coralDeep,
       2,
       0.55,
@@ -361,6 +361,8 @@ export const tidefinPolished: Redesign = {
     accent: "#27386f",
   },
   ...ownArms(ARM_POSES.tidefin, HANGING),
+  // It has none: what a costume has on its back never stretches as it strikes.
+  wingSpread: 1,
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   backWeapon: TIDEFIN_WEAPON,

@@ -2,14 +2,16 @@ import { backMark } from "../back-mark";
 import { mark } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
 import { definitions, dot, flat, group, line, oval, path } from "../kit";
-import type { Redesign, RedesignView } from "../registry";
+import { earsInProfile } from "../near-ear";
+import type { Layers, Redesign, RedesignView } from "../registry";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
-import { bodyOf, furOf, headOf, napeTicks } from "./base";
+import { bodyOf, furOf, headOf, HEADS, napeTicks } from "./base";
 import { matte, metal, star } from "./materials";
 import { blush, lampLight, shift, type Kit } from "./soft";
 import { jointsOf, UNDER_SHOULDER } from "./joints";
 import { ONE_HANGS } from "./limb-motion";
 import { ARM_POSES } from "./arm-poses";
+import { freePawOf } from "./arm-rest";
 import { raisedArms } from "./raised-arm";
 
 /**
@@ -41,7 +43,12 @@ const FOLDED = {
   inner: "M113.6 62Q113 44 120 29Q124 23 126 27Q126 44 122 63Z",
   tip: "M116.4 26Q121 9 142 9.6Q151 10.8 147 16Q140 24.6 127.6 26Q121 27 116.4 26Z",
 };
-const ears = (k: Kit, t: Tones, dir: RedesignView) => {
+const ears = (
+  k: Kit,
+  t: Tones,
+  dir: RedesignView,
+  inFront: boolean,
+): Layers => {
   const coat = k.linear(
     "ear",
     [0, 4, 0, 66],
@@ -57,13 +64,26 @@ const ears = (k: Kit, t: Tones, dir: RedesignView) => {
       outline: edge,
       kind: "lobe",
     });
-  const pair = (tall: (d: string) => string, folded: (d: string) => string) =>
-    one(tall(TALL.edge), tall(TALL.inner)) +
-    one(folded(FOLDED.edge), folded(FOLDED.inner)) +
-    mark(path(folded(FOLDED.tip), coat), "lobe");
-  if (dir === "left") return pair(shift(11), shift(-1));
-  const both = pair(shift(0), shift(0));
-  return dir === "up" ? group(both, "translate(200 0) scale(-1 1)") : both;
+  const tall = (place: (d: string) => string) =>
+    one(place(TALL.edge), place(TALL.inner));
+  const folded = (place: (d: string) => string) =>
+    one(place(FOLDED.edge), place(FOLDED.inner)) +
+    mark(path(place(FOLDED.tip), coat), "lobe");
+  if (dir === "left") {
+    const place = shift(-1),
+      far = tall(shift(11));
+    return earsInProfile(
+      k,
+      far,
+      { art: folded(place), shape: `<path d="${place(FOLDED.edge)}Z"/>` },
+      HEADS.round,
+      inFront,
+    );
+  }
+  const both = tall(shift(0)) + folded(shift(0));
+  return {
+    earFar: dir === "up" ? group(both, "translate(200 0) scale(-1 1)") : both,
+  };
 };
 
 // ----------------------------------------------------------------------- Head
@@ -239,6 +259,7 @@ export const astrabunPolished: Redesign = {
     side: { tail: [122, 155] },
     backTail: [100, 156],
   }),
+  freePaw: freePawOf(ARM_POSES.astrabun),
   // The paw round the handle.
   castHand: {
     down: { part: "armR", at: [136.2, 151.6] },
@@ -246,7 +267,18 @@ export const astrabunPolished: Redesign = {
     up: { part: "armR", at: [63.8, 151.6] },
   },
   groundDrop: 5.1,
-  draw({ dir, eye, prefix, palette, replaced, skin, arms, sleeve }) {
+  earsBehind: true,
+  draw({
+    dir,
+    eye,
+    prefix,
+    palette,
+    replaced,
+    skin,
+    arms,
+    sleeve,
+    nearEarInFront,
+  }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left";
@@ -274,7 +306,7 @@ export const astrabunPolished: Redesign = {
           side ? 131 : dir === "up" ? 100 : 129,
           side ? 155 : 158,
         ),
-        earFar: ears(k, t, dir),
+        ...ears(k, t, dir, nearEarInFront),
         head: head(k, t, dir),
         eyes:
           dir === "up"

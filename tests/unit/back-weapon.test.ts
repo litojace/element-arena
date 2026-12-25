@@ -10,9 +10,11 @@ import {
   creatureSvgRenderer,
   type CreaturePart,
 } from "../../apps/client/src/creature-design";
+import { profilePartOrder } from "../../apps/client/src/creature-profile";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import { lotusSpot } from "../../apps/client/src/skins/legend-details";
 import { shapesOf } from "../../apps/client/src/skins/svg-points";
+import { inside } from "./inside-shape";
 import { drawClassic } from "./classic-cast";
 import { LANDMARKS } from "../../apps/client/src/fx-bits/landmarks";
 import { fakeRig } from "./fake-rig";
@@ -36,10 +38,44 @@ const drawn = (
   );
   return (name: CreaturePart) => part(name);
 };
+/** The loop drawn on a back: its cloth, and the middle of its two studs. */
+function loopIn(svg: string) {
+  // (Marked, so that they are told from every other shape round it.)
+  const [before, after] = svg.split(/(?=<g data-loop)/),
+    [, cloth] = /fill="(#\w+)"/.exec(after)!,
+    at = [...shapesOf(before)].length,
+    // Its band, the light on it, then the studs.
+    studs = [...shapesOf(before + after)]
+      .slice(at + 2, at + 4)
+      .map(([[x0, y0], [x1, y1]]): [number, number] => [
+        (x0 + x1) / 2,
+        (y0 + y1) / 2,
+      ]);
+  return { cloth, studs };
+}
 beforeEach(() => useRedesign("tidefin", POLISHED.tidefin!));
 afterEach(() => useRedesign("tidefin", null));
 
 describe("Tidefin's weapon on its back", () => {
+  // The ribs were drawn to the blade's very edge, over its dark outline.
+  it("keeps its ribs inside its outline", () => {
+    const svg = drawn("left")("backpiece"),
+      ends = (d: string) =>
+        [...d.matchAll(/ ([\d.]+) ([\d.]+)(?=M|$)/g)].map(
+          ([, x, y]): [number, number] => [+x, +y],
+        ),
+      blade = /d="(M137 149Q[^"]+Z)"/.exec(svg)![1],
+      ribs = ends(/d="(M146 134Q[^"]+)"/.exec(svg)![1]),
+      [edge] = [...shapesOf(`<path d="${blade}"/>`)];
+    expect(ribs).toHaveLength(3);
+    // Half a rib's round end, and half the outline.
+    for (const [x, y] of ribs)
+      for (let turn = 0; turn < 2 * Math.PI; turn += Math.PI / 8)
+        expect(
+          inside([x + 2 * Math.cos(turn), y + 2 * Math.sin(turn)], edge),
+          `the rib that ends at ${x} ${y}`,
+        ).toBe(true);
+  });
   it("is its fin-blade in every view, and its arms hold nothing", () => {
     for (const dir of VIEWS) {
       const part = drawn(dir);
@@ -89,6 +125,47 @@ describe("Tidefin's weapon on its back", () => {
     expect(SKIN_ART["tidefin-stars-stripes"].onPole).toBeUndefined();
   });
 
+  // It hung in the air beside the head, with nothing round it.
+  it("has its surfboard strapped to its back in the surfer's costume", () => {
+    const BOARD = /rx="8" ry="30"[^>]*rotate\((-?[\d.]+) ([\d.]+) ([\d.]+)\)/;
+    for (const dir of VIEWS) {
+      const part = drawn(dir, "stars-stripes"),
+        board = BOARD.exec(part(dir === "up" ? "scarf" : "wings"))!;
+      expect(board, dir).toBeTruthy();
+      const [turn, x, y] = board.slice(1).map(Number),
+        a = (turn * Math.PI) / 180,
+        ends = [-1, 1].map((end): [number, number] => [
+          x - end * 24 * Math.sin(a),
+          y + end * 24 * Math.cos(a),
+        ]);
+      const back = [...shapesOf(part("body"))];
+      expect(
+        ends.filter((at) => back.some((s) => inside(at, s))).length,
+        `${dir}: one end on the back`,
+      ).toBe(1);
+      expect(part("body") + part("scarf"), dir).toContain(
+        'data-strap="surfboard"',
+      );
+      if (dir === "up") expect(part("scarf")).toContain("data-loop");
+    }
+    useRedesign("tidefin", null);
+    expect(drawn("down", "stars-stripes")("body")).not.toContain("data-strap");
+  });
+
+  it("strikes without stretching what a costume has on its back", () => {
+    const { part, frame, start } = fakeRig("tidefin", {
+      skin: "tidefin-stars-stripes",
+    });
+    const wings = part(/-wings/),
+      pose = { skin: { skin: "tidefin-stars-stripes" } };
+    frame(50_000, pose);
+    start("basic", 50_016);
+    for (let now = 50_016; now < 50_500; now += 16) {
+      frame(now, pose);
+      expect(wings.scaleX, `${now}`).toBeLessThanOrEqual(0.5);
+    }
+  });
+
   it("changes nothing of version 1's costumes", () => {
     useRedesign("tidefin", null);
     const held = (skin: string) =>
@@ -99,11 +176,10 @@ describe("Tidefin's weapon on its back", () => {
 
   // The shafts ran to a point below: a trident's cord hung beside its own, and
   // a pinwheel's stick missed the hub.
-  it.each(
-    Object.keys(SKIN_ART).filter(
-      (skin) => skin.startsWith("tidefin-") && SKIN_ART[skin].onPole,
-    ),
-  )("has its head on its pole: %s", (skin) => {
+  const POLES = Object.keys(SKIN_ART).filter(
+    (skin) => skin.startsWith("tidefin-") && SKIN_ART[skin].onPole,
+  );
+  it.each(POLES)("has its head on its pole: %s", (skin) => {
     for (const dir of VIEWS) {
       const line = wornWeapon("tidefin", dir, "pole")!;
       const own = drawn(dir, skin.replace("tidefin-", ""))("backpiece");
@@ -111,6 +187,25 @@ describe("Tidefin's weapon on its back", () => {
         own,
       )!;
       expect([Number(x), Number(y)], dir).toEqual([...line.tip]);
+    }
+  });
+
+  it("lies over a cape from behind, under the tail", () => {
+    const order = profilePartOrder("up", "tidefin"),
+      at = (part: CreaturePart) => order.indexOf(part);
+    expect(at("backpiece")).toBeGreaterThan(at("scarf"));
+    expect(at("tail")).toBeGreaterThan(at("backpiece"));
+  });
+
+  // They floated on the back, and the pinwheel's stick had no outline.
+  it.each(POLES)("has its pole outlined and held by a loop: %s", (skin) => {
+    for (const dir of VIEWS) {
+      const own = drawn(dir, skin.replace("tidefin-", ""))("backpiece");
+      expect(own.includes("data-loop"), dir).toBe(dir === "up");
+      const widths = [
+        ...own.matchAll(/<path d="M[^"]+" fill="none"[^>]*?width="([\d.]+)"/g),
+      ].map(([, width]) => Number(width));
+      expect(Math.max(...widths) - Math.min(...widths), dir).toBeGreaterThan(1);
     }
   });
 
@@ -234,4 +329,82 @@ describe("a strike with it", () => {
       }
     },
   );
+});
+
+/** Every costume that carries something slung on a pole, by its champion. */
+const SLUNG = [
+  "auralynx-neon-campus",
+  "cindrake-hero-squad",
+  "cindrake-hon-viet",
+  "cindrake-hua-yun",
+  "cindrake-nova-vanguard",
+  "cindrake-wa-no-kokoro",
+  "glacelle-alma-mexicana",
+  "halcyra-hua-yun",
+  "halcyra-neon-campus",
+  "lumoth-hero-squad",
+  "mossloth-stars-stripes",
+  "mossloth-sun-dynasty",
+  "mystowl-hero-squad",
+  "mystowl-stars-stripes",
+  "mystowl-wa-no-kokoro",
+  "pangrove-neon-campus",
+  "pangrove-starlight-idol",
+  "pangrove-wa-no-kokoro",
+  "pyranda-hero-squad",
+  "pyranda-hua-yun",
+  "shadopus-hero-squad",
+  "shadopus-hua-yun",
+  "shadopus-neon-campus",
+  "voltkit-alma-mexicana",
+  "voltkit-hon-viet",
+  "wombolder-hero-squad",
+];
+// Poles, sticks and a hammer lay on the back with nothing holding them.
+describe("what the other champions carry slung on their back", () => {
+  /** Wings that beat, which a loop can't hold on to (the rest are shells). */
+  const BEATING: readonly CharacterId[] = [
+    "cindrake",
+    "halcyra",
+    "lumoth",
+    "mystowl",
+    "voltkit",
+  ];
+  /** Plain leather, the same on every costume at first. */
+  const LEATHER = "#b0703c";
+  it.each(SLUNG)("is held by a loop from behind: %s", (skin) => {
+    const id = skin.split("-")[0] as CharacterId;
+    const costume = skin.slice(id.length + 1);
+    const loops = () => {
+      const svg = drawn("up", costume, id)("scarf");
+      return [...svg.matchAll(/data-loop/g)].length;
+    };
+    expect(loops(), "version 1").toBe(0);
+    useRedesign(id, POLISHED[id]!);
+    try {
+      expect(loops(), "2.0").toBe(1);
+      expect(drawn("down", costume, id)("body")).not.toContain("data-loop");
+      const part = drawn("up", costume, id);
+      const { cloth, studs } = loopIn(part("scarf"));
+      expect(cloth).not.toBe(LEATHER);
+      // (A shell, a boulder, moss or leaf scales are the back itself.)
+      const beats = BEATING.includes(id),
+        layer = [...shapesOf(part("wings"))],
+        wings = beats ? layer : [],
+        torso = [...shapesOf(part("body")), ...(beats ? [] : layer)];
+      for (const stud of studs) {
+        const at = stud.map(Math.round).join();
+        expect(
+          torso.some((s) => inside(stud, s)),
+          `${at} on it`,
+        ).toBe(true);
+        expect(
+          wings.some((s) => inside(stud, s)),
+          `${at} on a wing`,
+        ).toBe(false);
+      }
+    } finally {
+      useRedesign(id, null);
+    }
+  });
 });

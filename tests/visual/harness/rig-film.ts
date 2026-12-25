@@ -21,8 +21,9 @@ export interface FilmLook {
   cell: { width: number; height: number };
   scale: number;
   background: string;
-  /** A skin it wears, at its last stage. */
+  /** A skin it wears, at its last stage unless `stage` says another. */
   skin?: string;
+  stage?: 1 | 2 | 3;
   ground: number;
 }
 const POSES = new Set<FilmStep["move"]>(["idle", "walk", "wave", "victory"]);
@@ -38,9 +39,9 @@ export function rigFilm(
   id: CharacterId,
   dirs: (keyof typeof ANGLE)[],
   steps: FilmStep[],
-  { cell, scale, background, ground, skin }: FilmLook,
+  { cell, scale, background, ground, skin, stage = 3 }: FilmLook,
 ) {
-  const worn = skin ? { skin, stage: 3 } : null;
+  const worn = skin ? { skin, stage } : null;
   const rigs: FighterRig[] = [];
   /** Where the fighter stands, and the origin the rig is placed by. */
   const floor = cell.height * 0.9,

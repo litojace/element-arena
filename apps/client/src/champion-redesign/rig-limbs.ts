@@ -63,6 +63,20 @@ export function swingLimbs(
   }
 }
 
+/** How far a paw that holds something up beside the head swings (radians). */
+const HELD_UP_SWING = 0.22;
+/** How far an ear that comes out of a hat leans: its root stays on the skull. */
+const EAR_IN_HAT_SWING = 0.04;
+const within = (most: number, turn: number) => most * Math.tanh(turn / most);
+/** It keeps what it holds up, whatever the pose does with that arm. */
+export function keepLow(arm: Pick<Limb, "rotation">) {
+  arm.rotation = within(HELD_UP_SWING, arm.rotation);
+}
+/** A hat holds the ears that come out of it, before they lean with the head. */
+export function holdInHat(ears: Pick<Limb, "rotation">) {
+  ears.rotation = within(EAR_IN_HAT_SWING, ears.rotation);
+}
+
 /** Where a raised arm begins to reach, and where it reaches fully (radians). */
 const REACH_FROM = 0.4,
   REACH_FULL = 1.5;
@@ -180,6 +194,21 @@ export function strikeOutOf(
     [forward, down] = strikeOut;
   arm.x += (dir === "left" ? -1 : 1) * forward * eased;
   arm.y += down * eased;
+}
+
+/**
+ * What lies on the near shoulder (Redesign.shoulderPiece) goes where the
+ * shoulder goes and gives a little as the arm turns, never swinging with it.
+ */
+export function lieOnShoulder(
+  { shoulderPiece }: Redesign,
+  piece: { x: number; y: number; rotation: number } | undefined,
+  arm: { x: number; y: number; rotation: number },
+) {
+  if (!shoulderPiece || !piece) return;
+  piece.x = arm.x;
+  piece.y = arm.y;
+  piece.rotation = arm.rotation * shoulderPiece.share;
 }
 
 /** A crest rooted behind the head stretches only while its roots stay there. */
