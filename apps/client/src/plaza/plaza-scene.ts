@@ -5038,7 +5038,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   }
   /** Draws a figure part way, put together whole first: the night relight's
    *  stars, and a fighter its entrance closes round. */
-  const partWay = figureStamp();
+  const partWay = figureStamp(kept.drawnBy);
   /** Where the runway's spotlights hang and what they follow: whoever is
    *  on the runway, or two slow idle sweeps of the stage. */
   function spotRig(time: number) {
