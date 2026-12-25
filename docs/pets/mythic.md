@@ -208,6 +208,9 @@ as everything in a panel does there.
 On the stage its aura and its head's sparks fade in over its first 0.25 s
 (`auraLight`): the svg that stands there while its parts are painted has
 neither, and its circle on the floor used to blink on.
+Every ring of an arrival, and Comet King's falling star, comes in over a
+tenth of a second or more and fades out: none switches on or off in one frame
+(`tests/unit/mythic-entrance.test.ts`).
 
 **Room on the stage** (25 Dec). On a phone the pet stands low on its stage,
 its floor just over its power's name: World Seed's tree and Aurora Bloom's

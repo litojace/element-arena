@@ -224,6 +224,9 @@ const tint = (skin: PetSkin, key: "accent" | "trim") => {
   return c;
 };
 
+/** A ring running out from under it: in quickly, then fading as it grows. */
+const ringOut = (u: number) => span(u, 0, 0.15) * (1 - u);
+
 /**
  * Its entrance's sprites `e` s in: `pivot` is its ornament's. At most
  * ENTER_MAX.
@@ -247,8 +250,9 @@ export function entranceSprites(
         const x = px + 34 * (1 - u),
           y = py - 6 - 60 * (1 - u);
         const a = Math.atan2(-60, 34);
-        put("comet", "front", x, y, 3.4, a + Math.PI, 1, c.accent);
-        put("streak", "front", x, y, 18, a, 0.8, "#ffffff");
+        const seen = span(q, 0, 0.1);
+        put("comet", "front", x, y, 3.4, a + Math.PI, seen, c.accent);
+        put("streak", "front", x, y, 18, a, 0.8 * seen, "#ffffff");
       }
       const v = clamp((q - 0.33) / 0.6, 0, 1);
       if (v > 0) {
@@ -259,7 +263,7 @@ export function entranceSprites(
           GROUND - 1,
           12 + 40 * v,
           0.28,
-          0.9 * (1 - v),
+          0.9 * ringOut(v),
           "#ffffff",
         );
         for (let i = 0; i < 5; i++) {
@@ -323,7 +327,7 @@ export function entranceSprites(
           GROUND - 1,
           14 + 34 * u,
           0.28,
-          u > 0 ? 0.9 * (1 - u) : 0,
+          0.9 * ringOut(u),
           tint(skin, "accent"),
         );
       }
@@ -355,7 +359,7 @@ export function entranceSprites(
         GROUND - 1,
         10 + 34 * pop,
         0.3,
-        pop > 0 ? 1 - pop : 0,
+        ringOut(pop),
         c.trim,
       );
       put(
@@ -365,7 +369,7 @@ export function entranceSprites(
         GROUND - 1,
         10 + 34 * pop,
         0.3,
-        pop > 0 ? 1 - pop : 0,
+        ringOut(pop),
         c.trim,
       );
       for (let i = 0; i < 6; i++) {
@@ -387,6 +391,7 @@ export function entranceSprites(
     case "eclipse": {
       // A ring of its light closes in round it, then its moon flares.
       const u = clamp(q / 0.55, 0, 1);
+      const seen = life(q, 0, 0.12, 0.45, 0.6);
       put(
         "ring",
         "back",
@@ -394,10 +399,10 @@ export function entranceSprites(
         52,
         62 - 34 * u,
         1,
-        q < 0.6 ? 0.85 * bump(u * 0.5 + 0.5) + 0.15 : 0,
+        seen * (0.85 * bump(u * 0.5 + 0.5) + 0.15),
         tint(skin, "trim"),
       );
-      put("ring", "back", 50, 52, 70 - 40 * u, 1, q < 0.6 ? 0.5 : 0, c.trim);
+      put("ring", "back", 50, 52, 70 - 40 * u, 1, 0.5 * seen, c.trim);
       const flare = bump((q - 0.5) / 0.4);
       put("glint", "top", px + 2, py, 9 * flare, 0, flare, "#ffffff");
       for (let i = 0; i < 4; i++) {

@@ -14,6 +14,7 @@ import {
   auraLight,
   entrancePose,
   entranceRing,
+  entranceSprites,
   entranceTop,
   withEntrance,
 } from "../../apps/client/src/pets/mythic-entrance";
@@ -189,6 +190,36 @@ describe("a Mythical's entrance", () => {
       expect(at(0.25, auraLight(0.25))).toEqual(at(0.25));
     }
     expect(auraLight(null)).toBe(1);
+  });
+
+  it("its rings fade in and out, never on or off in a frame", () => {
+    for (const skin of mythicals) {
+      let before: number[] = [];
+      for (let e = 0; e <= ENTRANCE_SECONDS + 0.05; e += 1 / 60) {
+        const out: ReturnType<typeof mythicSprites> = [];
+        entranceSprites(
+          skin,
+          skin.mythic!.entrance,
+          e,
+          "front",
+          [50, 30],
+          (kind, layer, x, y, r, a, alpha, color) => {
+            const s = { kind, layer, x, y, r, a, alpha, color };
+            out.push(s);
+            return s;
+          },
+        );
+        const rings = out
+          .filter((s) => s.kind === "ring" || s.kind === "arc")
+          .map((s) => s.alpha);
+        for (let i = 0; i < Math.max(rings.length, before.length); i++)
+          expect(
+            Math.abs((rings[i] ?? 0) - (before[i] ?? 0)),
+            `${skin.id} ring ${i} at ${e.toFixed(2)} s`,
+          ).toBeLessThan(0.2);
+        before = rings;
+      }
+    }
   });
 
   it("plays in the Lobby and on the stage, as its parts take over; never in a fight", () => {
