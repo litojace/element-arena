@@ -11,22 +11,28 @@ export const strap = (k: Pen, thing: string, run: string, cloth: string) =>
   `<g data-strap="${thing}">${k.line(run, k.ink, 5.4)}${k.line(run, cloth, 3.6)}</g>`;
 
 /**
- * The short strap by which a thing hangs from what a redesigned champion wears
- * on its back or round its waist: from the thing to the stud that holds it.
- * Only seen from behind: the body covers it in the other views.
+ * What is tied onto a wing itself, so that it lifts and beats with it: drawn on
+ * the wing's own layer where a back piece has another (skin-piece-layer.ts).
  */
-export function hangingStrap(
-  k: Pen & Pick<Kit, "id" | "back">,
+export const onTheWing = (svg: string) => `<g data-on-wing="1">${svg}</g>`;
+export const isOnTheWing = (svg: string) => svg.includes("data-on-wing");
+
+/** A strap over the foot of a thing at (x, y), studded down on a wing at both ends. */
+export const studdedDown = (
+  k: Pen,
   thing: string,
-  [x0, y0]: Point,
-  [x1, y1]: Point,
+  [x, y]: Point,
   cloth: string,
-) {
-  if (!k.back || !redesignOf(k.id)) return "";
-  // It sags a little, as cloth with a weight on it.
-  const run = `M${x0} ${y0}Q${(x0 + x1) / 2} ${(y0 + y1) / 2 + 2} ${x1} ${y1}`;
-  return strap(k, thing, run, cloth) + k.circle(x1, y1, 1.3, STUD, k.ink, 0.5);
-}
+) =>
+  strap(
+    k,
+    thing,
+    `M${x - 8.5} ${y - 0.5}Q${x} ${y + 2} ${x + 8.5} ${y - 0.5}`,
+    cloth,
+  ) +
+  [-8.5, 8.5]
+    .map((out) => k.circle(x + out, y - 0.5, 1.3, STUD, k.ink, 0.5))
+    .join("");
 
 /**
  * Two straps at the `ends` of a thing's rim that go `up` over the top of what

@@ -274,3 +274,16 @@ describe("a big prop on arms that hang", () => {
     }
   });
 });
+
+it("Terradon's tower shield lies on the forearm that carries it, not beside it", () => {
+  useRedesign("terradon", POLISHED.terradon!);
+  for (const dir of ["down", "up", "left"] as const) {
+    const arm = dir === "up" ? "armL" : "armR";
+    const [, from, to] =
+      /<path d="M([\d.]+) [\d.]+H([\d.]+)V[^"]+" fill="#7a7a6a"/.exec(
+        part("terradon", dir, "nova-vanguard", arm),
+      )!;
+    const [paw] = armSeat("terradon", dir, arm)!.rest;
+    expect(Math.abs((+from + +to) / 2 - paw), dir).toBeLessThan(6);
+  }
+});

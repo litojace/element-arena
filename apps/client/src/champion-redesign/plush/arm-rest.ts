@@ -14,7 +14,7 @@ import type {
 import { armShape, type LineStarts } from "./arm-shape";
 import { UNDER_SHOULDER } from "./joints";
 import type { Spine } from "./materials";
-import { spineSleeve } from "./sleeve";
+import { SEAM, spineSleeve, stitched } from "./sleeve";
 import { bodyCoat, underHead, type Fur, type Kit } from "./soft";
 
 /**
@@ -153,6 +153,12 @@ const pawOut = (spine: Spine, cuff: number): Spine =>
     ({ x, y, half }) => [x, y, half] as const,
   );
 
+/** What a costume puts on an arm: a sleeve, or none out of a garment. */
+export interface ArmDress {
+  sleeve?: Sleeve | null;
+  /** The garment's cloth (RedesignContext.sleeveless). */
+  sleeveless?: string | null;
+}
 /** One arm, its paw closed, with a costume's sleeve on it. */
 export function restingArm(
   k: Kit,
@@ -160,15 +166,16 @@ export function restingArm(
   fur: Fur,
   { spine, wrist, cuff = wrist, claws, smooth, starts }: RestingArm,
   name: string,
-  sleeve?: Sleeve | null,
+  { sleeve, sleeveless }: ArmDress = {},
 ) {
   const lies = dir === "left" && name === "armR" ? "across" : "behind";
   // A sleeve is one with the garment's front, so no fur is between the two.
-  const { fill, edge, crease, opens } = sleeve
+  const { fill, edge, crease, opens, armhole } = sleeve
     ? armShape(pawOut(spine, cuff), "behind")
-    : armShape(spine, lies, starts);
-  // Across the body the arm has no color at its open shoulder: the body's shows.
-  const isOpen = opens !== undefined;
+    : armShape(spine, lies, starts, "paw", !!sleeveless);
+  // Across the bare body the arm has no color at its open shoulder: the body's
+  // shows. Over a garment it has its own, up to the armhole.
+  const isOpen = opens !== undefined && !sleeveless;
   return (
     (claws ? roundClaws(clawsOf(spine, claws.long), fur, claws.tone) : "") +
     k.form(
@@ -185,7 +192,9 @@ export function restingArm(
         ) +
         (smooth
           ? ""
-          : line(toes(spine, [-0.42, 0.42], [-0.6, 8]), fur.ink, 1.7, 0.55)),
+          : line(toes(spine, [-0.42, 0.42], [-0.6, 8]), fur.ink, 1.7, 0.55)) +
+        // Clipped to the arm: half of it shows.
+        (sleeveless && armhole ? stitched(sleeveless, armhole, SEAM * 2) : ""),
       { outline: edge },
     ) +
     (crease ? flat(crease, fur.ink) : "") +

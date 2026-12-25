@@ -188,7 +188,7 @@ export const lumothPolished: Redesign = {
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   groundDrop: 5.1,
-  draw({ dir, eye, prefix, palette, replaced, arms, sleeve }) {
+  draw({ dir, eye, prefix, palette, replaced, arms, sleeve, sleeveless }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
@@ -207,6 +207,7 @@ export const lumothPolished: Redesign = {
           fur: t.fur,
           belly: t.belly,
           sleeve,
+          sleeveless,
           rest: ARM_POSES.lumoth,
           marks: {
             down: bands(100, 13),
@@ -224,6 +225,7 @@ export const lumothPolished: Redesign = {
             fur: t.fur,
             pad: t.belly,
             sleeve,
+            sleeveless,
             tucked: true,
           })),
         tail: "",

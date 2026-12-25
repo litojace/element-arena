@@ -11,6 +11,7 @@ import {
   rigPoint,
   skinSuffix,
 } from "../../../apps/client/src/animation/assets";
+import { emptyArt } from "../../../apps/client/src/animation/empty-art";
 import { mirroredArt } from "../../../apps/client/src/animation/mirrored-art";
 import type { AnimationState } from "../../../apps/client/src/animation/controller";
 import type { Part, SkinLook } from "../../../apps/client/src/creature-design";
@@ -157,7 +158,9 @@ export async function everyMoment(
       const where = (part: Part, [artX, artY]: Point) => {
         const key = rigKey(id, view, part, suffix);
         const joint =
-          assets.find((a) => a.key === key) ?? mirroredArt.get(key)!;
+          assets.find((a) => a.key === key) ??
+          mirroredArt.get(key) ??
+          emptyArt.get(key)!;
         // Facing right is the left drawing mirrored; so is a tail from behind.
         const mirrored = view === "right" || (view === "up" && part === "tail");
         const { x, y } = rigPoint(part, mirrored ? 200 - artX : artX, artY);

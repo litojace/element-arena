@@ -282,6 +282,7 @@ export const astrabunPolished: Redesign = {
     skin,
     arms,
     sleeve,
+    sleeveless,
     nearEarInFront,
   }) {
     const k = definitions(prefix),
@@ -297,6 +298,7 @@ export const astrabunPolished: Redesign = {
       layers: {
         ...bodyOf(k, dir, {
           sleeve,
+          sleeveless,
           rest: ARM_POSES.astrabun,
           fur: t.fur,
           belly: t.white,
@@ -304,7 +306,7 @@ export const astrabunPolished: Redesign = {
           marks: { up: backMark("constellation", stars(t), skin) },
         }),
         ...(arms === "raised" &&
-          raisedArms(k, dir, { fur: t.fur, pad: t.white, sleeve })),
+          raisedArms(k, dir, { fur: t.fur, pad: t.white, sleeve, sleeveless })),
         tail: cotton(
           k,
           t,
