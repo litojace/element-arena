@@ -7,7 +7,7 @@ import {
 import { canvasPng } from "./canvas-png";
 import { decodedPicture } from "./decoded-picture";
 import { paintedPart, type PixelBox } from "./painted-part";
-import { createQuietQueue, type QuietQueue } from "./quiet-queue";
+import { createQuiet, createQuietQueue, type QuietQueue } from "./quiet-queue";
 import {
   paintStillPiece,
   PIECE_BOX,
@@ -68,11 +68,13 @@ interface Made {
 const TRIES = 3;
 const painted = new Map<string, Pictures>();
 let tags = 0;
+/** One for both queues: a swipe to the next fighter makes both wait. */
+const quiet = createQuiet();
 /** What a stage shows now; the loading curtain waits for it. */
-const worn = createQuietQueue();
+const worn = createQuietQueue(quiet);
 /** What a stage may play later (stillScene): the curtain doesn't wait, or a
  *  slow phone would load 1 to 1.7 s longer for a tap nobody has made. */
-const ahead = createQuietQueue();
+const ahead = createQuietQueue(quiet);
 
 const canPaint = () =>
   typeof document !== "undefined" &&

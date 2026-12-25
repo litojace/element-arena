@@ -120,7 +120,11 @@ async function wornAsCurtainLifts(page: Page) {
   });
   await skipTour(page);
   await openLobby(page);
-  return page.evaluate(() => (window as any).__uncovered);
+  // The Lobby can be open a frame or more before the curtain is off it.
+  const uncovered = await page.waitForFunction(
+    () => (window as any).__uncovered,
+  );
+  return uncovered.jsonValue();
 }
 
 test("what you wear is painted before the loading curtain lifts", async ({
@@ -224,6 +228,9 @@ test("swiping through the fighters at Low paints nothing until you stop", async 
   await expect
     .poll(() => layers(page, YOU), { timeout: 20_000 })
     .toEqual(["behind", "fighter", "front"]);
+  // The first fighter's Entrance and Victory may still be being painted ahead:
+  // they wait for the swipes to end too, then what was begun is finished.
+  const begun = await page.locator("image.still-fx:not([href])").count();
   await page.evaluate(() => {
     const made = ((window as any).__made = [] as number[]);
     const toBlob = HTMLCanvasElement.prototype.toBlob;
@@ -252,7 +259,7 @@ test("swiping through the fighters at Low paints nothing until you stop", async 
     );
   // Only a fighter you stopped on: a picture behind it, one in front.
   const stops = swipes.filter((s, i) => (swipes[i + 1] ?? Infinity) - s > 300);
-  expect(made.length).toBeLessThanOrEqual(2 * stops.length);
+  expect(made.length).toBeLessThanOrEqual(2 * stops.length + begun);
   expect(made.filter((at) => at > swipes.at(-1)!).length).toBeGreaterThan(0);
 });
 

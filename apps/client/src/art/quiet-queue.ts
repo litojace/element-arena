@@ -12,6 +12,21 @@ export const QUIET_MS = 350;
 /** The longest a step waits for an idle moment. */
 const IDLE_MS = 500;
 
+/** The player's last pick. Queues that share one wait for the same swipe. */
+export interface Quiet {
+  /** A job was added: the wait starts over. */
+  stir(): void;
+  /** How long it still has to stay quiet, in ms; 0 or less: long enough. */
+  left(): number;
+}
+export function createQuiet(): Quiet {
+  let stirredAt = 0;
+  return {
+    stir: () => void (stirredAt = performance.now()),
+    left: () => stirredAt + QUIET_MS - performance.now(),
+  };
+}
+
 export interface QuietJob {
   /** What it is, for the log if it fails. */
   name: string;
@@ -37,9 +52,8 @@ const whenIdle = () =>
   );
 const sleep = (ms: number) => new Promise<void>((run) => setTimeout(run, ms));
 
-export function createQuietQueue(): QuietQueue {
+export function createQuietQueue(quiet = createQuiet()): QuietQueue {
   const jobs: QuietJob[] = [];
-  let addedAt = 0;
   /** The work under way, if any; `hurry` stops it waiting between steps. */
   let running: Promise<void> | undefined;
   let hurry = false;
@@ -51,8 +65,8 @@ export function createQuietQueue(): QuietQueue {
     return () => void waiting.delete(run);
   };
 
-  const quiet = async () => {
-    const left = () => addedAt + QUIET_MS - performance.now();
+  const quietMoment = async () => {
+    const { left } = quiet;
     do {
       while (left() > 0 && !hurry) await sleep(Math.min(left(), 50));
       if (hurry) return;
@@ -67,12 +81,12 @@ export function createQuietQueue(): QuietQueue {
   };
   const run = async () => {
     for (let job = jobs.shift(); job; job = jobs.shift()) {
-      await quiet();
+      await quietMoment();
       if (!job.wanted()) continue;
       try {
         for (let step = job.steps.next(); !step.done; step = job.steps.next()) {
           await step.value;
-          await quiet();
+          await quietMoment();
         }
       } catch (error) {
         // One job that fails never holds up the rest.
@@ -90,7 +104,7 @@ export function createQuietQueue(): QuietQueue {
   return {
     add(job) {
       jobs.push(job);
-      addedAt = performance.now();
+      quiet.stir();
       void start();
     },
     async finish() {
