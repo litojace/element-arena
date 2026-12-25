@@ -26,12 +26,9 @@ import {
   PLAZA_PITCH,
   PLAZA_SPAWN,
   PLAZA_SQUARE,
-  inPitch,
   onRunway,
   orbHeight,
   orbShower,
-  plazaBallStart,
-  plazaBallStep,
   plazaBody,
   plazaCollide,
   plazaDash,
@@ -50,7 +47,6 @@ import {
   onTrack,
   trackPoint,
   trackPolar,
-  type PlazaBall,
   type PlazaBody,
   type PlazaEmote,
   type PlazaFishNote,
@@ -66,10 +62,18 @@ import {
   type PlazaState,
   type PlazaWalker,
 } from "../../../packages/shared/src/plaza.js";
+import {
+  PitchGame,
+  askKick,
+  ballRulesOf,
+  pitchVisitor,
+  type PitchPlayer,
+  type PitchVisitor,
+} from "./plaza-pitch.js";
 
 /**
- * The new Plaza (hub redesign phase 3): who is where, the pitch bots, the
- * ball, the Orb Shower, lap times and runway cheers. Pure state (no sockets),
+ * The new Plaza (hub redesign phase 3): who is where, the Orb Ball match
+ * (plaza-pitch.ts), the Orb Shower, lap times and runway cheers. Pure state (no sockets),
  * so it can be tested directly; server.ts wires it to connections, and
  * the database records quests (paid in coins) for what `step` reports.
  */
@@ -129,6 +133,8 @@ interface Visitor {
   /** The laps run in a row on the lane (ms each, the newest last), at most
    * PLAZA_LAP_RUN.laps; leaving the lane or a fresh start clears it. */
   run: number[];
+  /** Their side of the Orb Ball match (plaza-pitch.ts). */
+  pitch: PitchVisitor;
   /** Runway: seconds until the next cheer, cheers so far, last runway news. */
   cheerIn: number;
   cheers: number;
@@ -204,7 +210,7 @@ interface PlazaInput {
   /** A trip is the browser's own, with seconds left in `x`: at its moment
    * (plazaTrip), or with `y` set, in the step that starts at its moment
    * (Visitor.tripping). */
-  kind: "stick" | "jump" | "dash" | "trip";
+  kind: "stick" | "jump" | "dash" | "trip" | "kick";
   x: number;
   y: number;
   seq: number;
@@ -234,42 +240,6 @@ export type PlazaLand =
   | { ok: false; error: string; why?: "snap" | "escape" | "bad" };
 /** How much sooner than its own length a fight may end (network, ms). */
 const FIGHT_SLACK_MS = 600;
-/** Where a pitch bot's teammate waits while the other chases the ball. */
-const BOT_SUPPORT = { back: 120, wide: 110, tie: 24 } as const;
-const clampTo = (v: number, lo: number, hi: number) =>
-  Math.max(lo, Math.min(hi, v));
-/** Push bodies that overlap apart, half each, then out of any wall. */
-export function separateBodies(bodies: PlazaBody[]) {
-  const min = PLAZA.radius * 2 + 4;
-  for (let i = 0; i < bodies.length; i++)
-    for (let j = i + 1; j < bodies.length; j++) {
-      const a = bodies[i],
-        b = bodies[j];
-      let dx = b.x - a.x,
-        dy = b.y - a.y,
-        d = Math.hypot(dx, dy);
-      if (d >= min) continue;
-      if (d < 0.01) {
-        // Exactly on top: part them sideways.
-        dx = 1;
-        dy = 0;
-        d = 1;
-      }
-      const push = (min - Math.max(d, 0.01)) / 2;
-      a.x -= (dx / d) * push;
-      a.y -= (dy / d) * push;
-      b.x += (dx / d) * push;
-      b.y += (dy / d) * push;
-      plazaCollide(a);
-      plazaCollide(b);
-    }
-}
-interface Bot {
-  key: string;
-  team: 0 | 1;
-  body: PlazaBody;
-  profile: PlazaProfile;
-}
 /** What a townsperson does all day (the prototype's NPC brains). */
 type FolkAi = "wander" | "runway" | "track" | "dance" | "cafe" | "photo";
 interface Folk {
@@ -305,12 +275,14 @@ interface Folk {
   /** A pair emote a player asked them for: it starts at `at` (ms). */
   asked: { key: string; kind: number; at: number } | null;
 }
+const pitchPlayer = (v: Visitor): PitchPlayer => ({
+  key: v.key,
+  id: v.profile.id,
+  pitch: v.pitch,
+});
 interface Copy {
   id: number;
-  ball: PlazaBall;
-  last: { key?: string };
-  score: [number, number];
-  bots: Bot[];
+  pitch: PitchGame;
   folk: Folk[];
   shower: string | null;
   orbs: Map<number, { id: number; x: number; y: number; at: number }>;
@@ -356,15 +328,6 @@ export type PlazaEvent =
   | { type: "giftGone"; plaza: number; gone: PlazaGiftGone }
   /** A townsperson took a pair emote `key` asked for: tell them. */
   | { type: "pair"; key: string; start: PlazaPairStart };
-
-/** The pitch bots, blue side then red, named as the townsfolk are: a role,
- * not "Blue Bot" or "Red Bot" ("Red Bot scored a goal" read as a test). */
-export const PITCH_BOTS = [
-  ["Striker", "voltkit"],
-  ["Winger", "tidefin"],
-  ["Captain", "cindrake"],
-  ["Playmaker", "duskveil"],
-] as const;
 
 /**
  * Townsfolk: NPCs who keep a quiet Plaza lively, as in the approved
@@ -609,6 +572,8 @@ export class PlazaWorld {
     accountId: string,
     profile: Omit<PlazaProfile, "id" | "bot">,
     now = Date.now(),
+    /** The ball rules their browser says it knows (plaza-ball.ts). */
+    ball?: unknown,
   ) {
     const existing = this.visitors.get(key);
     if (existing) return existing;
@@ -657,6 +622,7 @@ export class PlazaWorld {
       lastTreat: -Infinity,
       lap: new LapTimer(),
       run: [],
+      pitch: pitchVisitor(ballRulesOf(ball)),
       cheerIn: PLAZA_CHEER_SECONDS,
       cheers: 0,
       claps: 0,
@@ -714,29 +680,7 @@ export class PlazaWorld {
     }
     c = {
       id,
-      ball: plazaBallStart(),
-      last: {},
-      score: [0, 0],
-      bots: PITCH_BOTS.map(([name, character], i) => {
-        const team = (i < 2 ? 0 : 1) as 0 | 1,
-          x = team === 0 ? PLAZA_PITCH.x0 + 150 : PLAZA_PITCH.x1 - 150,
-          y = PLAZA_PITCH.y0 + 160 + (i % 2) * 180;
-        return {
-          key: `bot:${id}:${i}`,
-          team,
-          body: plazaBody(x, y),
-          profile: {
-            id: this.nextId++,
-            name,
-            title: null,
-            titleColor: null,
-            level: null,
-            character,
-            skin: null,
-            bot: true,
-          },
-        };
-      }),
+      pitch: new PitchGame(id, now, () => this.nextId++),
       folk: [],
       shower: null,
       orbs: new Map(),
@@ -834,6 +778,10 @@ export class PlazaWorld {
   dash(key: string, dx?: unknown, dy?: unknown, timing?: PlazaTiming) {
     return this.receive(key, { kind: "dash", ...plazaStick(dx, dy) }, timing);
   }
+  /** A KICK, the way the browser shot (`dx`, `dy`), at its moment. */
+  kick(key: string, dx: unknown, dy: unknown, timing?: PlazaTiming) {
+    return this.receive(key, { kind: "kick", ...plazaStick(dx, dy) }, timing);
+  }
   /** The browser tripped you over a hurdle, `left` seconds of stumbling to
    * go, at timing `t` (only timed: the moment matters, and near a hurdle).
    * With `step`, it tripped somewhere in the step that starts at `t`, and
@@ -872,7 +820,7 @@ export class PlazaWorld {
         v.ack = seq;
         v.ackAt = v.t ?? this.movedTo ?? 0;
       }
-      return this.apply(v, m);
+      return this.apply(v, m, v.nextN++, v.t ?? this.movedTo ?? 0);
     }
     // When it reached us, on the step clock.
     const arrived = Math.max(this.realNow(), this.movedTo ?? -Infinity),
@@ -923,6 +871,7 @@ export class PlazaWorld {
     Object.assign(v.body, from.body);
     v.dir = { ...from.dir };
     v.t = from.t;
+    v.pitch.log.cut(from.t);
     v.tripping = from.tripping;
     const again = v.played.filter((p) => p.n > from.n);
     v.played = v.played.filter((p) => p.n <= from.n);
@@ -936,7 +885,13 @@ export class PlazaWorld {
     this.show(v, end);
     return true;
   }
-  private apply(v: Visitor, m: Pick<PlazaInput, "kind" | "x" | "y">) {
+  /** Do what an input says: the `n`th, at `at` on the step clock (ms). */
+  private apply(
+    v: Visitor,
+    m: Pick<PlazaInput, "kind" | "x" | "y">,
+    n: number,
+    at: number,
+  ) {
     if (m.kind === "stick") {
       v.dir = { x: m.x, y: m.y };
       return true;
@@ -947,6 +902,7 @@ export class PlazaWorld {
       v.tripping = m.x;
       return true;
     }
+    if (m.kind === "kick") return askKick(v.pitch, at, n, m);
     return plazaDash(v.body, m, PLAZA_DASH_SLACK);
   }
   /** The body at `end` (the tick's end): `body`, and the part of a step
@@ -957,6 +913,8 @@ export class PlazaWorld {
     const rest = end - (v.t ?? end);
     if (rest > STEP_EPS)
       plazaStep(v.shown, v.dir, Math.min(100, rest) / 1000, this.hurdleOf(v));
+    // (The match is stepped to the tick's end: plaza-pitch.ts.)
+    v.pitch.log.push(end, v.shown, v.dir);
   }
   /** A player whose inputs are timed trips only on a hurdle plainly not
    * jumped; the browser reports its own trips (PLAZA_HURDLE). */
@@ -1037,6 +995,7 @@ export class PlazaWorld {
       );
       if (tripping !== null && !e.tripped) plazaTrip(v.body, tripping);
       v.t! += ms;
+      v.pitch.log.push(v.t!, v.body, v.dir);
     };
     /** Whole steps, as many as end by `when`. */
     const to = (when: number) => {
@@ -1048,7 +1007,7 @@ export class PlazaWorld {
       const gap = m.at - v.t!;
       if (gap > STEP_EPS) move(gap);
       if (gap > -STEP_EPS) v.t = m.at;
-      this.apply(v, m);
+      this.apply(v, m, m.n, v.t!);
       v.played.push(m);
       v.playedN = m.n;
       if (m.seq > v.ack) {
@@ -1110,7 +1069,7 @@ export class PlazaWorld {
     const c = this.copies.get(v.plaza),
       folk = !t && c?.folk.find((f) => f.profile.id === to);
     if (folk) return this.askFolk(v, folk, index, now);
-    if (!t && c?.bots.some((b) => b.profile.id === to))
+    if (!t && c?.pitch.match.bots.some((b) => b.id === to))
       return { ok: false, error: "They're busy with the match." };
     if (!t || t === v || blocked(v.accountId, t.accountId))
       return { ok: false, error: "They can't be asked right now." };
@@ -1602,10 +1561,6 @@ export class PlazaWorld {
   }
   private stepCopy(c: Copy, dt: number, now: number, events: PlazaEvent[]) {
     const players = [...this.visitors.values()].filter((v) => v.plaza === c.id);
-    for (const bot of c.bots) plazaStep(bot.body, this.botStick(c, bot), dt);
-    // Bots never stand inside one another (players still pass through
-    // each other, the Plaza being a place to meet).
-    separateBodies(c.bots.map((b) => b.body));
     this.syncFolk(c, players.length);
     for (const f of c.folk) {
       if (f.emote && now >= f.emoteUntil) {
@@ -1636,29 +1591,21 @@ export class PlazaWorld {
         (f.stuck <= 2.5 &&
           Math.hypot(f.body.x - PLAZA_GATE.x, f.body.y - PLAZA_GATE.y) > 30),
     );
-    const touch = [
-      ...players.map((v) => ({ key: v.key, body: v.body })),
-      ...c.bots.map((b) => ({ key: b.key, body: b.body })),
-    ];
-    const kick = plazaBallStep(c.ball, touch, dt, c.last);
-    if (kick.goal !== undefined) {
-      c.score[kick.goal]++;
-      const scorer =
-        players.find((v) => v.key === kick.scorer) ??
-        c.bots.find((b) => b.key === kick.scorer);
-      if (scorer && "accountId" in scorer)
-        events.push({ type: "goal", key: scorer.key });
-      if (scorer)
-        events.push({
-          type: "news",
-          plaza: c.id,
-          news: {
-            kind: "goal",
-            id: scorer.profile.id,
-            name: scorer.profile.name,
-            side: kick.goal,
-          },
-        });
+    for (const { side, scorer } of c.pitch.step(
+      now,
+      players.map(pitchPlayer),
+    )) {
+      const who =
+        players.find((v) => v.key === scorer) ??
+        c.pitch.match.bots.find((b) => b.key === scorer);
+      if (!who) continue;
+      if ("accountId" in who) events.push({ type: "goal", key: who.key });
+      const { id, name } = who.profile;
+      events.push({
+        type: "news",
+        plaza: c.id,
+        news: { kind: "goal", id, name, side },
+      });
     }
     this.stepOrbs(c, players, now, events);
     this.stepGifts(c, players, now, events);
@@ -1957,67 +1904,6 @@ export class PlazaWorld {
       y: PLAZA_SQUARE.y + Math.sin(a) * PLAZA_SQUARE.ry * r,
     });
   }
-  /** The teammate nearer the ball chases it (a near tie goes to the first,
-   * so they don't swap every step). */
-  private chasesBall(c: Copy, bot: Bot) {
-    const mate = c.bots.find((t) => t.team === bot.team && t !== bot);
-    if (!mate) return true;
-    const d = (b: PlazaBody) => Math.hypot(b.x - c.ball.x, b.y - c.ball.y);
-    const mine = d(bot.body),
-      theirs = d(mate.body);
-    if (Math.abs(mine - theirs) < BOT_SUPPORT.tie)
-      return c.bots.indexOf(bot) < c.bots.indexOf(mate);
-    return mine < theirs;
-  }
-  /** Pitch bots: get behind the ball and push it at the other goal (the prototype's brain). */
-  private botStick(c: Copy, bot: Bot) {
-    const b = bot.body,
-      ball = c.ball,
-      toward = (x: number, y: number) => {
-        const dx = x - b.x,
-          dy = y - b.y,
-          d = Math.hypot(dx, dy);
-        return d < 8 ? { x: 0, y: 0, d } : { x: dx / d, y: dy / d, d };
-      };
-    if (ball.lock > 0 || !inPitch(ball.x, ball.y, 40)) {
-      const home = toward(
-        bot.team === 0 ? PLAZA_PITCH.x0 + 150 : PLAZA_PITCH.x1 - 150,
-        (PLAZA_PITCH.y0 + PLAZA_PITCH.y1) / 2,
-      );
-      return { x: home.x * 0.6, y: home.y * 0.6 };
-    }
-    const goalX = bot.team === 0 ? PLAZA_PITCH.x1 + 30 : PLAZA_PITCH.x0 - 30,
-      goalY = (PLAZA_PITCH.gy0 + PLAZA_PITCH.gy1) / 2,
-      gx = goalX - ball.x,
-      gy = goalY - ball.y,
-      gd = Math.hypot(gx, gy) || 1;
-    // One teammate goes for the ball; the other backs them up behind and
-    // to the side, so two bots never chase the same spot.
-    if (!this.chasesBall(c, bot)) {
-      const mate = c.bots.find((t) => t.team === bot.team && t !== bot)!;
-      const side = mate.body.y > ball.y ? -1 : 1;
-      const spot = toward(
-        clampTo(
-          ball.x - (gx / gd) * BOT_SUPPORT.back,
-          PLAZA_PITCH.x0 + 40,
-          PLAZA_PITCH.x1 - 40,
-        ),
-        clampTo(
-          ball.y + side * BOT_SUPPORT.wide,
-          PLAZA_PITCH.y0 + 40,
-          PLAZA_PITCH.y1 - 40,
-        ),
-      );
-      return spot.d < 20
-        ? { x: 0, y: 0 }
-        : { x: spot.x * 0.7, y: spot.y * 0.7 };
-    }
-    const behind = toward(ball.x - (gx / gd) * 44, ball.y - (gy / gd) * 44);
-    if (behind.d > 28) return { x: behind.x * 0.82, y: behind.y * 0.82 };
-    if (this.random() < 0.036) plazaDash(b);
-    const at = toward(ball.x, ball.y);
-    return { x: at.x, y: at.y };
-  }
   private stepOrbs(
     c: Copy,
     players: Visitor[],
@@ -2119,6 +2005,21 @@ export class PlazaWorld {
       reset: true,
     };
   }
+  /** The ball, and for a browser that knows the match, the match. */
+  private pitchView(me: Visitor, c: Copy): Pick<PlazaState, "ball" | "pitch"> {
+    if (me.pitch.rules < 2) return { ball: c.pitch.ball(false) };
+    const players = [...this.visitors.values()]
+      .filter((v) => v.plaza === me.plaza)
+      .map(pitchPlayer);
+    return {
+      ball: c.pitch.ball(true),
+      pitch: c.pitch.view(
+        me.key,
+        me.t ?? this.movedTo ?? c.pitch.match.t,
+        players,
+      ),
+    };
+  }
   /** What one player sees: nearby bodies in their copy, the ball, new profiles. */
   view(
     key: string,
@@ -2177,7 +2078,8 @@ export class PlazaWorld {
           v.pair && v.emote ? PLAZA_FLAG.pair : 0,
           v === me,
         );
-    for (const b of c.bots) if (see(b.body)) add(b.body, b.profile, 1, 0, true);
+    for (const b of c.pitch.match.bots)
+      if (see(b.body)) add(b.body, b.profile, b.version, 0, true);
     for (const f of c.folk)
       if (see(f.body))
         add(
@@ -2200,20 +2102,8 @@ export class PlazaWorld {
         me: me.profile.id,
         now: this.clock,
         walkers,
-        ...(pitchInView
-          ? {
-              ball: [
-                Math.round(c.ball.x),
-                Math.round(c.ball.y),
-                Math.round(c.ball.z),
-                Math.round(c.ball.vx),
-                Math.round(c.ball.vy),
-                Math.round(c.ball.vz),
-                Math.round(c.ball.lock * 100) / 100,
-              ] as [number, number, number, number, number, number, number],
-            }
-          : {}),
-        score: [...c.score] as [number, number],
+        ...(pitchInView ? this.pitchView(me, c) : {}),
+        score: [...c.pitch.score] as [number, number],
         claps: me.claps,
         ...(me.ack
           ? {

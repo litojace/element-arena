@@ -2152,6 +2152,12 @@ export interface PlazaProfile {
   raid?: Partial<Record<RaidBossId, number>>;
   /** A bot, not a person: a pitch bot or one of the townsfolk (NPCs). */
   bot?: boolean;
+  /**
+   * A pitch bot's football kit: its side (0 blue, 1 red) and shirt number.
+   * Browsers that know it dress the bot (plaza-kits.ts); older ones draw it
+   * in its own look (`skin` stays null).
+   */
+  kit?: { side: 0 | 1; number: number };
   /** Their avatar (avatars.ts), on their player card. */
   avatar?: string | null;
   /**
@@ -2178,6 +2184,9 @@ export interface PlazaState {
   ball?:
     | [number, number, number]
     | [number, number, number, number, number, number, number];
+  /** The match on the pitch, for a browser that runs it on in its own
+   * timeline (it joined with `ball`, plaza-ball.ts); with `ball`. */
+  pitch?: PlazaPitchState;
   score: [number, number];
   /** Runway cheers you've had this visit. */
   claps: number;
@@ -2195,6 +2204,28 @@ export interface PlazaState {
    * it (apps/client/src/plaza/plaza-predict.ts).
    */
   ack?: [number, number];
+}
+/**
+ * The match on the pitch at the snapshot's moment, besides the ball itself
+ * (plaza-pitch.ts, PitchMatch): what the browser needs to run it on.
+ */
+export interface PlazaPitchState {
+  /** The match's moment, less that of your own body in `ack` (ms, ±10). */
+  at: number;
+  /** Your side once you play: 0 blue (attacks right), 1 red. */
+  side: 0 | 1 | null;
+  /** [id, side, waiting at the touchline (1) or playing (0), x, y, its
+   * stick x and y, seconds until it may shoot again]. */
+  bots: [number, 0 | 1, 0 | 1, number, number, number, number, number][];
+  /** The other players at the pitch: [id, side (-1 none yet), ball rules]. */
+  players: [number, 0 | 1 | -1, 1 | 2][];
+  /** Who touched the ball last (0 nobody), who just shot it and for how much
+   * longer they can't touch it (ms). */
+  last: number;
+  shy?: [number, number];
+  /** Until the bots think again (ms), and the shots they have taken. */
+  think: number;
+  shots: number;
 }
 /** Orbs as they appear and go: [id, x, y, appearedAt (server ms)]. */
 export type PlazaOrb = [number, number, number, number];

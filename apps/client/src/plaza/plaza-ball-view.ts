@@ -1,0 +1,270 @@
+/**
+ * The ball as you see it: the match on the pitch (plaza-pitch.ts), run on in
+ * your own timeline.
+ *
+ * Your fighter is a network trip ahead of the server's news, and the ball has
+ * to be where your feet are, not where they were. So the browser runs the
+ * same match the server does: your body step by step as you walk it, the pitch
+ * bots by the thinking they do on the server, the other players on along
+ * their last way. When news comes, it starts again from the server's ball at
+ * the news's moment and plays the time since again, your own steps and shots
+ * included (you wrote them down: `log`, `kicks`). What it finds is where the
+ * server's ball will be once it has all that too, so there is nothing to
+ * ignore for a while after your touch and correct later: only what another
+ * player did meanwhile is news, and that glides in (`vis`).
+ *
+ * (Before, the ball ran in your timeline with nobody but you at it, and after
+ * your touch up to 220 px of disagreement was left alone for the lag and a
+ * quarter of a second more: scripts/perf/plaza-ball-sim.ts measured it.)
+ */
+import {
+  PLAZA_STEP_MS,
+  plazaBallStart,
+  plazaBody,
+  type PlazaBody,
+  type PlazaState,
+} from "../../../../packages/shared/src/plaza";
+import {
+  PLAZA_KICK,
+  kickAim,
+  type BallBody,
+  type PitchSide,
+  type Way,
+} from "../../../../packages/shared/src/plaza-ball";
+import {
+  WalkLog,
+  botAim,
+  pitchMatch,
+  stepPitch,
+  type PitchKick,
+  type PitchMatch,
+  type PitchPerson,
+} from "../../../../packages/shared/src/plaza-pitch";
+
+export const BALL_VIEW = {
+  /** News never replays more than this (ms): past it, a lost stream. */
+  replay: 1000,
+  /** What the news moved glides in with this time constant (s). */
+  ease: 0.09,
+  /** … and past this it is another place altogether: go there (px). */
+  jump: 420,
+  /** Your own steps kept (ms). */
+  keep: 1400,
+} as const;
+
+/** Another player's place at a moment of the server's clock. */
+export type PlaceAt = (id: number, serverMs: number) => Way | undefined;
+
+interface Glide {
+  x: number;
+  y: number;
+}
+
+export class PlazaBallView {
+  /** The match at your own moment (ms on your step clock). */
+  private match: PitchMatch = pitchMatch(0);
+  private log = new WalkLog();
+  private kicks: PitchKick[] = [];
+  private kickedAt = -Infinity;
+  private offered = false;
+  /** Drawn less where it is: what the last news moved, on its way in. */
+  private vis: Glide = { x: 0, y: 0 };
+  private botVis = new Map<number, Glide>();
+  private others: PitchPerson[] = [];
+  private me = 0;
+  /** Whether news of a ball has come, and whether this server plays by
+   * today's rules (an older one: the first kick, and no KICK). */
+  started = false;
+  private modern = false;
+  /** Your side: 0 blue (attacks right), 1 red, null not playing. */
+  side: PitchSide | null = null;
+
+  /** Your body after the step that ended at `t` (your step clock). */
+  walked(t: number, body: PlazaBody, stick: Way) {
+    this.log.push(t, body, stick);
+    if (!this.started) return this.log.trim(t - BALL_VIEW.keep);
+    this.runTo(t);
+    this.log.trim(t - BALL_VIEW.keep);
+    const old = t - BALL_VIEW.keep;
+    while (this.kicks.length && this.kicks[0].t < old) this.kicks.shift();
+  }
+  /** Your own path was corrected by this much. */
+  shift(dx: number, dy: number) {
+    this.log.shift(dx, dy);
+  }
+
+  private runTo(t: number) {
+    const m = this.match,
+      people = this.people();
+    if (t - m.t > BALL_VIEW.replay) m.t = t - PLAZA_STEP_MS;
+    while (t - m.t > 1e-3)
+      stepPitch(m, people, Math.min(PLAZA_STEP_MS, t - m.t));
+  }
+  private people(): PitchPerson[] {
+    if (!this.log.at(0)) return this.others;
+    const mine: PitchPerson = {
+      id: this.me,
+      side: this.side,
+      rules: this.modern ? 2 : 1,
+      at: (t) => this.log.at(t)!,
+      kicks: (from, to) => this.kicks.filter((k) => k.t >= from && k.t < to),
+    };
+    return [mine, ...this.others];
+  }
+
+  /**
+   * News: the server's ball and match at a moment `lagMs` before your clock's
+   * `now`. `place` says where the other players are (the snapshot's moment
+   * and on from it).
+   */
+  news(s: PlazaState, lagMs: number, now: number, place: PlaceAt) {
+    if (!s.ball || s.ball.length < 7) return;
+    const [x, y, z, vx, vy, vz, lock] = s.ball as number[],
+      p = s.pitch,
+      from = now - Math.min(lagMs, BALL_VIEW.replay) + (p?.at ?? 0),
+      was = this.drawn(),
+      wasLocked = this.match.ball.lock > 0,
+      bots = new Map(this.bots().map((b) => [b.id, b]));
+    this.me = s.me;
+    this.modern = !!p;
+    this.side = p?.side ?? null;
+    const m: PitchMatch = {
+      t: from,
+      ball: { x, y, z, vx, vy, vz, lock },
+      bots: (p?.bots ?? []).map(([id, side, out, bx, by, sx, sy, rest]) => ({
+        id,
+        side,
+        out: !!out,
+        body: plazaBody(bx, by),
+        stick: { x: sx, y: sy },
+        aim: { x: 0, y: 0 },
+        rest,
+      })),
+      last: p?.last || null,
+      shy: p?.shy ? { id: p.shy[0], left: p.shy[1] } : null,
+      think: p?.think ?? 0,
+      shots: p?.shots ?? 0,
+    };
+    this.others = (p?.players ?? []).map(([id, side, rules]) =>
+      walkingOn(id, side < 0 ? null : (side as PitchSide), rules, (t) =>
+        place(id, s.now + (t - from)),
+      ),
+    );
+    this.match = m;
+    const people = this.people();
+    for (const bot of m.bots) bot.aim = botAim(m, bot, people);
+    this.runTo(now);
+    // Shown where it was, and gliding on to where it is.
+    const b = this.match.ball,
+      dx = was.x - b.x,
+      dy = was.y - b.y,
+      // Back at the centre after a goal is a jump, as it always was.
+      back = wasLocked && b.lock <= 0 && s.pitch !== undefined && lock <= 0;
+    this.vis =
+      !this.started || Math.hypot(dx, dy) > BALL_VIEW.jump || back
+        ? { x: 0, y: 0 }
+        : { x: dx, y: dy };
+    this.botVis.clear();
+    for (const bot of m.bots) {
+      const w = bots.get(bot.id);
+      if (!w) continue;
+      const gx = w.x - bot.body.x,
+        gy = w.y - bot.body.y;
+      if (Math.hypot(gx, gy) < BALL_VIEW.jump)
+        this.botVis.set(bot.id, { x: gx, y: gy });
+    }
+    this.started = true;
+  }
+
+  /** A frame of `dt` seconds: what the news moved glides in. */
+  frame(dt: number) {
+    const k = Math.exp(-dt / BALL_VIEW.ease);
+    this.vis.x *= k;
+    this.vis.y *= k;
+    for (const g of this.botVis.values()) {
+      g.x *= k;
+      g.y *= k;
+    }
+  }
+
+  /** The ball as drawn, `rest` seconds past your last whole step. */
+  drawn(rest = 0) {
+    const b = this.started ? this.match.ball : plazaBallStart(),
+      on = b.lock > 0 ? 0 : rest;
+    return {
+      x: b.x + this.vis.x + b.vx * on,
+      y: b.y + this.vis.y + b.vy * on,
+      z: b.z,
+      lock: b.lock,
+    };
+  }
+  /** The pitch bots in your timeline, as drawn (none from an older server). */
+  bots(rest = 0) {
+    return this.match.bots.map(({ id, body }) => {
+      const g = this.botVis.get(id);
+      return {
+        id,
+        x: body.x + (g?.x ?? 0) + body.vx * rest,
+        y: body.y + (g?.y ?? 0) + body.vy * rest,
+      };
+    });
+  }
+
+  /** KICK is offered: the ball lies near `body`, and this server knows it. */
+  canKick(body: Pick<BallBody, "x" | "y" | "z">) {
+    const b = this.match.ball;
+    this.offered =
+      this.modern &&
+      b.lock <= 0 &&
+      Math.hypot(b.x - body.x, b.y - body.y) <=
+        (this.offered ? PLAZA_KICK.leave : PLAZA_KICK.reach);
+    return this.offered;
+  }
+  /**
+   * Shoot at `t` (your step clock) the way `stick` is pushed (standing: at
+   * the ball). Returns the way to tell the server, or null: too soon after
+   * the last, or the ball isn't near.
+   */
+  kick(t: number, body: BallBody, stick: Way): Way | null {
+    if (!this.canKick(body)) return null;
+    if (t - this.kickedAt < PLAZA_KICK.every * 1000) return null;
+    const aim = kickAim(body, stick, this.match.ball),
+      r = (n: number) => Math.round(n * 1000) / 1000,
+      sent = { x: r(aim.x), y: r(aim.y) },
+      len = Math.hypot(sent.x, sent.y);
+    this.kickedAt = t;
+    // The way it is told to the server, to the last decimal.
+    this.kicks.push({ t, aim: { x: sent.x / len, y: sent.y / len } });
+    return sent;
+  }
+}
+
+/** Another player, walking on from the news along their last way. */
+function walkingOn(
+  id: number,
+  side: PitchSide | null,
+  rules: 1 | 2,
+  place: (t: number) => Way | undefined,
+): PitchPerson {
+  const step = 50;
+  return {
+    id,
+    side,
+    rules,
+    kicks: () => [],
+    at(t) {
+      const here = place(t) ?? { x: -1e4, y: -1e4 },
+        before = place(t - step) ?? here,
+        vx = ((here.x - before.x) * 1000) / step,
+        vy = ((here.y - before.y) * 1000) / step,
+        speed = Math.hypot(vx, vy);
+      return {
+        ...here,
+        z: 0,
+        speed,
+        dash: speed > 480 ? 0.05 : 0,
+        stick: speed > 20 ? { x: vx / speed, y: vy / speed } : { x: 0, y: 0 },
+      };
+    },
+  };
+}

@@ -39,18 +39,30 @@ import {
   type PlazaBody,
   type PlazaState,
 } from "../../packages/shared/src/plaza.js";
-import { oldBallClient } from "./plaza-ball-clients.js";
+import { newBallClient, oldBallClient } from "./plaza-ball-clients.js";
 
 /** The browser's ball, as the frame loop drives it. */
 export interface BallClient {
-  /** A snapshot came: `lagMs` behind the browser's own timeline. */
-  state(s: PlazaState, lagMs: number, now: number): void;
-  /** One frame has stepped you (`me`, as drawn) by `dt` seconds. */
-  frame(me: PlazaBody, dt: number, now: number): void;
+  /** The ball rules it tells the server it knows, if any. */
+  readonly rules?: number;
+  /** A snapshot came: `lagMs` behind the browser's own timeline, whose
+   * whole steps have reached `core`. */
+  state(s: PlazaState, lagMs: number, now: number, core: number): void;
+  /** A whole step ended at `core`. */
+  walked?(core: number, body: PlazaBody, stick: { x: number; y: number }): void;
+  /** The walk was corrected. */
+  shift?(dx: number, dy: number): void;
+  /** Shoot instead of dashing: the way to send, or null if it can't. */
+  kick?(
+    core: number,
+    body: PlazaBody,
+    stick: { x: number; y: number },
+  ): { x: number; y: number } | null;
+  /** One frame has stepped you (`me`, as drawn) by `dt` seconds, `rest` of
+   * them past the last whole step. */
+  frame(me: PlazaBody, dt: number, now: number, rest: number): void;
   /** Where the ball is drawn. */
   drawn(): { x: number; y: number; z: number };
-  /** The ball's rules this client asks the server for, if any. */
-  readonly rules?: number;
 }
 
 export interface BallOptions {
@@ -76,6 +88,8 @@ export interface BallResult {
   gapMean: number;
   gapP95: number;
   gapMax: number;
+  /** Goals a minute, yours and against you (`play`: the score). */
+  perMinute: [number, number];
   /** How far the drawn kick's heading is from the server's (degrees, mean). */
   turned: number;
   /** … and the server's from where you aimed (degrees, mean; `shots`). */
@@ -103,7 +117,16 @@ class Link<T> {
 
 /** What the drill reaches into the world for: its ball, bots and leads. */
 interface WorldInside {
-  copies: Map<number, { ball: PlazaBall; bots: unknown[] }>;
+  copies: Map<
+    number,
+    {
+      pitch: {
+        match: { ball: PlazaBall; bots: unknown[] };
+        score: [number, number];
+        sideOf(key: string): 0 | 1 | null;
+      };
+    }
+  >;
   visitors: Map<string, { lead: number | null }>;
 }
 
@@ -139,10 +162,12 @@ export function playBall(o: BallOptions): BallResult {
       skin: null,
     },
     T0,
+    ballClient.rules,
   );
   const inside = world as unknown as WorldInside,
-    copy = inside.copies.get(1)!;
-  if (o.drill === "shots") copy.bots.length = 0;
+    pitch = inside.copies.get(1)!.pitch,
+    match = pitch.match;
+  if (o.drill === "shots") match.bots = [];
   const body = world.bodyOf("me")!;
   body.x = PLAZA_PITCH.x0 + 150;
   body.y = GOAL.y;
@@ -164,13 +189,13 @@ export function playBall(o: BallOptions): BallResult {
         continue;
       }
       for (const e of world.step(1 / PLAZA.tick, T0 + nextTick))
-        if (e.type === "goal" && e.key === "me" && copy.ball.x > GOAL.x)
+        if (e.type === "goal" && e.key === "me" && match.ball.x > GOAL.x)
           goals++;
       truth.push({
         t: nextTick,
-        x: copy.ball.x,
-        y: copy.ball.y,
-        lock: copy.ball.lock,
+        x: match.ball.x,
+        y: match.ball.y,
+        lock: match.ball.lock,
       });
       if (++ticks % (PLAZA.tick / PLAZA.send) === 0)
         down.send(nextTick, world.view("me")!.state);
@@ -193,11 +218,11 @@ export function playBall(o: BallOptions): BallResult {
     const w = s.walkers.find((w) => w[0] === s.me)!;
     const l = predict.lag(s.ack, steps.now);
     if (l !== undefined && l < 1500) lag = l;
-    ballClient.state(s, lag, clock);
-    if (!s.ack) return;
+    if (!s.ack) return ballClient.state(s, lag, clock, steps.core);
     acked = true;
     const v = predict.server({ x: w[1], y: w[2] }, s.ack, C);
     if (v.snap) [C.x, C.y] = [v.x, v.y];
+    ballClient.state(s, lag, clock, steps.core);
   };
 
   // --- the player ---
@@ -212,17 +237,40 @@ export function playBall(o: BallOptions): BallResult {
       null;
   const newPlan = () => ({
     side: normal() * (o.sideOff ?? 8),
-    aimY:
-      GOAL.y + (random() - 0.5) * 0.6 * (PLAZA_PITCH.gy1 - PLAZA_PITCH.gy0),
+    aimY: GOAL.y + (random() - 0.5) * 0.6 * (PLAZA_PITCH.gy1 - PLAZA_PITCH.gy0),
     off: (normal() * (o.aimOff ?? 5) * Math.PI) / 180,
   });
   const putDown = () => {
-    Object.assign(copy.ball, plazaBallStart(), {
+    Object.assign(match.ball, plazaBallStart(), {
       x: GOAL.x - 170 - random() * 230,
       y: PLAZA_PITCH.y0 + 110 + random() * 280,
     });
   };
   if (o.drill === "shots") putDown();
+  /** The stick toward somewhere this far off, easing in at the end. */
+  const toward = (x: number, y: number) => {
+    const d = Math.hypot(x, y),
+      k = d < 6 ? 0 : Math.min(1, d / 14) / d;
+    return { x: x * k, y: y * k };
+  };
+  /** … walking round a bot that stands in the way, as anybody does. */
+  const round = (x: number, y: number) => {
+    const go = toward(x, y),
+      d = Math.hypot(x, y) || 1;
+    for (const { body: o } of match.bots as { body: PlazaBody }[]) {
+      const ox = o.x - P.x,
+        oy = o.y - P.y,
+        along = (ox * x + oy * y) / d,
+        across = (ox * y - oy * x) / d;
+      if (along < 0 || along > Math.min(d, 75) || Math.abs(across) > 50)
+        continue;
+      const s = across > 0 ? 1 : -1;
+      return toward(-y * s + x * 0.35, x * s + y * 0.35);
+    }
+    return go;
+  };
+  /** Since when you have been at the ball (ms). */
+  let nearSince = Infinity;
   /** The stick, and whether to dash, from what is drawn. */
   const decide = (t: number) => {
     const still = { x: 0, y: 0, dash: false };
@@ -232,23 +280,68 @@ export function playBall(o: BallOptions): BallResult {
     run = null;
     const b = ballClient.drawn();
     plan ??= newPlan();
+    if (o.drill === "play" && ballClient.kick) {
+      // With a dribble and a KICK nobody lines up behind the ball: run at
+      // it, take it toward the goal, and shoot where nobody stands.
+      const reds = (
+          match.bots as { side: number; out: boolean; body: PlazaBody }[]
+        ).filter((k) => k.side === 1 && !k.out),
+        d = Math.hypot(b.x - P.x, b.y - P.y),
+        far = Math.hypot(GOAL.x - b.x, GOAL.y - b.y),
+        // (To where it is rolling, not where it was.)
+        v = match.ball,
+        lead = Math.min(0.4, d / 400);
+      if (d > 80)
+        return {
+          ...round(b.x + v.vx * lead - P.x, b.y + v.vy * lead - P.y),
+          dash: false,
+        };
+      const pressed = reds.some(
+        (k) => Math.hypot(k.body.x - b.x, k.body.y - b.y) < 70,
+      );
+      /** How much room (px) the ball has that way, to the goal's distance. */
+      const room = (a: number) =>
+        Math.min(
+          60,
+          ...reds.map((k) => {
+            const x = k.body.x - b.x,
+              y = k.body.y - b.y,
+              on = x * Math.cos(a) + y * Math.sin(a);
+            return on < -10 || on > far
+              ? 60
+              : Math.abs(y * Math.cos(a) - x * Math.sin(a));
+          }),
+        );
+      const best = (ways: number[]) =>
+        ways.reduce((p, q) => (room(q) > room(p) + 4 ? q : p));
+      const shot = best(
+          [0, -44, 44].map((y) =>
+            Math.atan2(GOAL.y + y - b.y, GOAL.x + 20 - b.x),
+          ),
+        ),
+        open = room(shot) > 40,
+        /** No gap to shoot through: take it, or boot it, round them. */
+        way = open ? shot : best([0, 0.5, -0.5, 1, -1, 1.4, -1.4]),
+        a = way + plan.off,
+        ready = t - nearSince > (pressed ? 100 : 200);
+      return {
+        x: Math.cos(a),
+        y: Math.sin(a),
+        dash: ready && (open ? far < 330 : pressed && far > 330),
+      };
+    }
     const to = Math.atan2(plan.aimY - b.y, GOAL.x + 20 - b.x),
       dx = b.x - P.x,
       dy = b.y - P.y,
       /** Along and across the line you mean to shoot down. */
       along = dx * Math.cos(to) + dy * Math.sin(to),
       across = -dx * Math.sin(to) + dy * Math.cos(to);
-    const go = (x: number, y: number) => {
-      const d = Math.hypot(x, y);
-      return d < 6
-        ? still
-        : { x: (x / d) * Math.min(1, d / 14), y: (y / d) * Math.min(1, d / 14) };
-    };
     // Lined up behind it (the run-up's own few px off): run at it and dash.
     if (along > 30 && Math.abs(across - plan.side) < 12) {
       const a = to + plan.off,
         stick = { x: Math.cos(a), y: Math.sin(a) };
-      if (along >= 95) return { ...stick, dash: false };
+      if (along >= (ballClient.kick ? 80 : 95))
+        return { ...stick, dash: false };
       run = { stick, to, until: t + 350 };
       return { ...stick, dash: true };
     }
@@ -258,14 +351,14 @@ export function playBall(o: BallOptions): BallResult {
     if (along < 30 && Math.abs(across) < 62) {
       const s = across > 0 ? -1 : 1;
       return {
-        ...go(
+        ...toward(
           -Math.cos(to) * 40 - Math.sin(to) * s * 70,
           -Math.sin(to) * 40 + Math.cos(to) * s * 70,
         ),
         dash: false,
       };
     }
-    return { ...go(bx - P.x, by - P.y), dash: false };
+    return { ...toward(bx - P.x, by - P.y), dash: false };
   };
 
   const seen: { t: number; at: number; x: number; y: number; kick: number }[] =
@@ -287,7 +380,15 @@ export function playBall(o: BallOptions): BallResult {
     last = t;
     steps.frame(t, dt);
     const want = decide(t);
-    if (want.dash) {
+    const shot =
+      want.dash && ballClient.kick
+        ? ballClient.kick(steps.core, C, want)
+        : undefined;
+    if (shot) {
+      const at = stamp();
+      up.send(t, () => void world.kick("me", shot.x, shot.y, at));
+      run = { ...run!, until: t + 350 };
+    } else if (want.dash && !ballClient.kick) {
       const way = plazaDashWay({ ...C, lastX: want.x, lastY: want.y });
       if (plazaDash(C, plazaStick(way.x, way.y))) {
         const at = stamp();
@@ -308,6 +409,7 @@ export function playBall(o: BallOptions): BallResult {
       plazaStep(C, stick, PLAZA_STEP_MS / 1000);
       steps.stepped();
       predict.record(steps.core, C.x, C.y);
+      ballClient.walked?.(steps.core, C, stick);
     }
     steps.ran(dt);
     if (acked) {
@@ -319,26 +421,30 @@ export function playBall(o: BallOptions): BallResult {
         C.y += c.y;
         plazaCollide(C);
         predict.shift(C.x - bx, C.y - by);
+        ballClient.shift?.(C.x - bx, C.y - by);
       }
     }
     Object.assign(P, C);
     if (steps.rest > 0) plazaStep(P, stick, steps.rest);
     const before = ballClient.drawn();
-    ballClient.frame(P, dt, t);
+    ballClient.frame(P, dt, t, steps.rest);
     const b = ballClient.drawn();
 
+    if (Math.hypot(b.x - P.x, b.y - P.y) > 80) nearSince = Infinity;
+    else if (nearSince === Infinity) nearSince = t;
     // --- measures ---
     const reach = PLAZA.radius + 22 + 1.5,
-      touching = Math.hypot(before.x - P.x, before.y - P.y) < reach;
+      touching = Math.hypot(before.x - P.x, before.y - P.y) < reach || !!shot;
     if (touching && !near && !waiting) waiting = { t: t - frame, ...before };
     near = touching;
     if (waiting && Math.hypot(b.x - waiting.x, b.y - waiting.y) > 2) {
       response += t - waiting.t;
       waiting = null;
-      if (t - kickedAt > 1000 && t > waitTo) {
+      const counts = o.drill === "shots" || !ballClient.kick || shot;
+      if (counts && t - kickedAt > 1000 && t > waitTo) {
         kicks++;
         kickedAt = t;
-        aimed.push({ at: t, to: run?.to ?? Math.atan2(sent.y, sent.x) });
+        aimed.push({ at: t, to: run?.to ?? Math.atan2(want.y, want.x) });
         if (o.drill === "shots") {
           // The shot is away: watch it, then put the ball down again.
           plan = null;
@@ -348,6 +454,7 @@ export function playBall(o: BallOptions): BallResult {
     }
     if (o.drill === "shots" && waitTo === Infinity && t - kickedAt > 1800) {
       putDown();
+      waiting = null;
       waitTo = t + 900;
     }
     const lead = inside.visitors.get("me")!.lead;
@@ -413,6 +520,7 @@ export function playBall(o: BallOptions): BallResult {
     gapMean: one(mean(gaps)),
     gapP95: one(gaps[Math.floor(gaps.length * 0.95)] ?? 0),
     gapMax: one(gaps.at(-1) ?? 0),
+    perMinute: [one(goals / (t / 60_000)), one(pitch.score[1] / (t / 60_000))],
     turned: one(mean(turned)),
     offAim: one(mean(offAim)),
   };
@@ -429,18 +537,24 @@ if (process.argv[1]?.endsWith("plaza-ball-sim.ts")) {
   const shots = Number(process.env.SHOTS ?? 200),
     seconds = Number(process.env.SECONDS ?? 180),
     seed = Number(process.env.SEED ?? 7);
-  for (const drill of ["shots", "play"] as const)
-    for (const { name, ...link } of BALL_LINKS)
-      console.log(
-        drill,
-        name,
-        JSON.stringify(
-          playBall({
-            drill,
-            ...link,
-            seed,
-            count: drill === "shots" ? shots : seconds,
-          }),
-        ),
-      );
+  for (const [who, client] of [
+    ["1.1 app", oldBallClient],
+    ["now", newBallClient],
+  ] as const)
+    for (const drill of ["shots", "play"] as const)
+      for (const { name, ...link } of BALL_LINKS)
+        console.log(
+          who.padEnd(8),
+          drill.padEnd(6),
+          name.padEnd(7),
+          JSON.stringify(
+            playBall({
+              drill,
+              client,
+              ...link,
+              seed,
+              count: drill === "shots" ? shots : seconds,
+            }),
+          ),
+        );
 }
