@@ -18,7 +18,12 @@ import type { PreparedLook, ShopPreviewHandle } from "./shop-preview";
 import { rosterStep } from "./lobby-selection";
 import { setHudAttribute, setHudHidden, setHudText } from "./hud-dom";
 import { landing } from "./animation/move-rise";
-import { fighterMoveMs, playedEffect, playedSlot } from "./lobby/fighter-move";
+import {
+  fighterMoveMs,
+  playedEffect,
+  playedScenes,
+  playedSlot,
+} from "./lobby/fighter-move";
 import { mountSpeechBubble } from "./lobby/speech-bubble";
 import { pickQuip, type QuipMove } from "./lobby-quips";
 import { elementIcon } from "./element-icons";
@@ -46,7 +51,7 @@ import { aimDen, denCamera, placeGusts, showDen, stirDen } from "./lobby-dens";
 import { fadeInByFrames } from "./lobby/frame-fade";
 import { mountStageAside } from "./lobby/stage-aside";
 import { mountStillStage, stageIsStill } from "./lobby/still-stage";
-import { heldMoment } from "./skins/still-piece";
+import { STILL_PIECE_S } from "./skins/still-piece";
 import {
   lobbyPetSkin,
   mountLobbyPet,
@@ -902,11 +907,13 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   let champion: CharacterId | undefined;
   /** What it wears: your look, or your leader's while they stand there. */
   let centreWears: RaidLoadout | undefined;
+  let centreSkin: string | undefined;
   const stageAside = mountStageAside(layer);
   const stillStage = mountStillStage();
   /** The middle fighter's still scenes, for its look and the settings now. */
   const dressStill = () => {
-    if (champion) stillStage.dress($("lobby-fighter"), champion, centreWears);
+    if (champion)
+      stillStage.dress($("lobby-fighter"), champion, centreWears, centreSkin);
   };
   reducedMotionQuery.addEventListener("change", dressStill);
   let lastQuip: string | undefined;
@@ -915,17 +922,23 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   /** When the move a tap started ends; a tap before then only talks. */
   let movingUntil = 0;
   let hopTimer: ReturnType<typeof setTimeout> | undefined;
+  /** What the middle fighter plays as it makes this move. */
+  const middleScenes = (move: QuipMove) => {
+    const slot = playedSlot(move);
+    return slot
+      ? playedScenes(slot, playedEffect(move, centreWears), centreSkin)
+      : [];
+  };
   /** A tapped fighter's entrance or victory where nothing moves: its still
    *  version. False when this move brings none. */
   const showStill = (move: QuipMove, now: number) => {
-    const slot = playedSlot(move),
-      effect = playedEffect(move, centreWears);
-    if (!slot || !effect || !stageIsStill()) return false;
-    const held = heldMoment(slot, effect);
-    const plays = stillStage.play(slot, (at) =>
-      stageAside.makeWay(effect, at, held),
-    );
-    if (plays) movingUntil = now + held.seconds * 1000;
+    const slot = playedSlot(move);
+    if (!slot || !stageIsStill()) return false;
+    const plays = stillStage.play(slot, (at) => {
+      for (const { id, held } of middleScenes(move))
+        stageAside.makeWay(id, at, { held });
+    });
+    if (plays) movingUntil = now + STILL_PIECE_S[slot] * 1000;
     return plays;
   };
   /** A tap on your fighter: it moves and says something. */
@@ -959,7 +972,9 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         ends: ms,
         rise: down.rise * (at?.unit ?? 0),
       });
-      if (at) stageAside.makeWay(effect, at);
+      if (at)
+        for (const { id } of middleScenes(quip.move))
+          stageAside.makeWay(id, at, { clock: rig.clock });
       return say();
     }
     say();
@@ -1146,7 +1161,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
    * their skin's flourish (animation/rig.ts), once. Their rig loads after the
    * seat is drawn, so this waits for it (up to 20 s: a slow phone loads three
    * friends at once). Low graphics (still artwork, no rig) and Reduce motion
-   * (a still rig) show the entrance's still version (lobby/still-stage.ts).
+   * (a still rig) show the still version of both (lobby/still-stage.ts).
    * INVITE makes way for either.
    */
   const greetTimers = new Set<ReturnType<typeof setTimeout>>();
@@ -1155,21 +1170,19 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     seat: number,
     inMiddle: boolean,
   ) => {
-    const entrance = m.look?.entrance;
+    const entrance = m.look?.entrance,
+      scenes = playedScenes("entrance", entrance, m.skin?.skin);
     if (stageIsStill()) {
-      if (entrance)
-        stillStage.arrive(
-          inMiddle ? $("lobby-fighter") : $(`lobby-slot-${seat}`),
-          m.character,
-          entrance,
-          gliding,
-          (at) =>
-            stageAside.friendArrives(
-              entrance,
-              at,
-              heldMoment("entrance", entrance),
-            ),
-        );
+      stillStage.arrive(
+        inMiddle ? $("lobby-fighter") : $(`lobby-slot-${seat}`),
+        m.character,
+        { id: entrance, skin: m.skin?.skin },
+        gliding,
+        (at) => {
+          for (const { id, held } of scenes)
+            stageAside.friendArrives(id, at, { held });
+        },
+      );
       return;
     }
     const key = JSON.stringify(m),
@@ -1183,7 +1196,9 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
           : undefined;
       if (live?.play("wave", ARRIVAL_GREET_MS)) {
         const at = live.stagePoint();
-        if (at && entrance) stageAside.friendArrives(entrance, at);
+        if (at)
+          for (const { id } of scenes)
+            stageAside.friendArrives(id, at, { clock: live.clock });
         return;
       }
       if (performance.now() - started > 20_000) return;
@@ -1494,6 +1509,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       const skin = host ? (host.skin ?? null) : wornSkin(view.character);
       const centreLook = host ? host.look : view.look;
       centreWears = centreLook;
+      centreSkin = skin?.skin;
       const look = lookData(centreLook);
       const key = `${host ? `host:${host.name}` : "me"}|${character}|${skin?.skin ?? ""}|${skin?.stage ?? 1}|${look}`;
       // Only your own fighter steps through the roster from here. The

@@ -7,10 +7,9 @@ import {
   RAID_BOSSES,
   type RaidBossId,
 } from "../../../../../packages/shared/src/raid-roster";
+import { elementToken } from "../../ui/element-token";
 import { WORLD_REGIONS } from "./world-regions";
 
-export const elementToken = (element: string) =>
-  `var(--el-${element.toLowerCase()})`;
 export const keeperToken = (keeper: RaidBossId) =>
   elementToken(RAID_BOSSES[keeper].element);
 

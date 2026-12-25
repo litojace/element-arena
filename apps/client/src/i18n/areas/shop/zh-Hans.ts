@@ -65,15 +65,15 @@ const lines: Lines<typeof shop> = {
   "shop.collection.nova-vanguard.skinText":
     "原创英雄战衣和装备、专属特效，以及专属英雄落地和胜利特效",
   "shop.collection.sky-pirates.skinText":
-    "天空海盗船长的三角帽和外套、专属特效、抛锚登场和宝藏胜利",
+    "天空海盗船长的三角帽和外套、专属特效、船锚登场和天空船庆祝",
   "shop.collection.hon-viet.skinText":
-    "身着全套服饰的越南传统形象，带着故事道具、发光刺绣、铜鼓登场和灯笼胜利",
+    "身着全套服饰的越南传统形象，带着故事道具、发光刺绣、铜鼓登场和水上木偶庆祝",
   "shop.collection.hero-squad.skinText":
     "原创英雄战衣，展现专属能力，胸前徽章发光，装备闪闪亮",
   "shop.collection.neon-campus.skinText":
     "专属学校社团，配齐社团装备，还有会发光的小亮点",
   "shop.collection.stars-stripes.skinText":
-    "身着全套服饰的美国风形象，配件发光，星光大道登场和烟花胜利",
+    "身着全套服饰的美国风形象，配件发光，星光大道登场和星星烟花庆祝",
   "shop.collection.starlight-idol.skinText":
     "专属舞台表演，亮片水钻加身，舞台灯光照亮服装，还拖着星光轨迹",
   "shop.collection.rainy-day.skinText":
@@ -81,11 +81,11 @@ const lines: Lines<typeof shop> = {
   "shop.collection.grand-prix.skinText":
     "车队配色赛车服、会亮的号码牌、专属头盔和一道轮胎烟雾",
   "shop.collection.sun-dynasty.skinText":
-    "沙漠宫廷人物，金饰与青金石加身，配件发光，太阳马赛克登场和展翼日出胜利",
+    "沙漠宫廷人物，金饰与青金石加身，配件发光，太阳马赛克登场和展翼太阳庆祝",
   "shop.collection.wa-no-kokoro.skinText":
     "身穿全套服饰的日本传统人物，带着自己故事里的道具，灯笼和刺绣闪闪发光，在灯笼环中登场，用花火庆祝胜利",
   "shop.collection.arirang.skinText":
-    "身穿韩服的韩国传统人物，带着自己故事里的道具，发光的韩服佩饰或灯笼，在褓子拼布上登场，用象帽舞彩带庆祝胜利",
+    "身穿韩服的韩国传统人物，带着自己故事里的道具，发光的韩服佩饰或灯笼，在褓子拼布上登场，用丝绳结庆祝胜利",
   "shop.collection.hua-yun.skinText":
     "身穿全套服饰的中华传统人物，带着自己故事里的道具，发光的中国结或灯笼，剪纸登场，丝绸彩龙庆祝胜利",
   "shop.collection.alma-mexicana.skinText":
@@ -1120,9 +1120,33 @@ const lines: Lines<typeof shop> = {
   "shop.title.twice-mythic": "双重神话",
   "shop.title.founder": "创始元老",
   "shop.title.cragmuff-s-bestie": "Cragmuff 的死党",
+  "shop.title.tidelotl-s-bestie": "Tidelotl 的死党",
+  "shop.title.inkpurr-s-bestie": "Inkpurr 的死党",
+  "shop.title.snoozaku-s-bestie": "Snoozaku 的死党",
+  "shop.title.prismell-s-bestie": "Prismell 的死党",
+  "shop.title.lumiwick-s-bestie": "Lumiwick 的死党",
+  "shop.title.the-twins-bestie": "双子的死党",
   "shop.reward.stonewool-frame": "岩绒头像框",
   "shop.reward.stonewool-frame.text":
     "严丝合缝的石块、蓬松的羊毛卷和三颗琥珀晶石，来自岩绒谷。只有剧情模式才送",
+  "shop.reward.pearlwater-frame": "珍珠浅滩头像框",
+  "shop.reward.pearlwater-frame.text":
+    "海边小茶馆：条纹雨棚、门前木码头，小船停在屋顶上（别问），来自珍珠浅滩。只有剧情模式才送",
+  "shop.reward.inkwell-frame": "墨池头像框",
+  "shop.reward.inkwell-frame.text":
+    "黑漆、一盏亮着的灯笼，和一条不属于你的尾巴，来自墨池花园。只有剧情模式才送",
+  "shop.reward.dozy-heights-frame": "瞌睡高地头像框",
+  "shop.reward.dozy-heights-frame.text":
+    "黄昏的云、八颗睡帽星星，和一弯按了贪睡键的月亮，来自瞌睡高地。只有剧情模式才送",
+  "shop.reward.promenade-frame": "棱镜大道头像框",
+  "shop.reward.promenade-frame.text":
+    "白色大理石、金色灯泡，还有戴着墨镜在顶上散步的 Prismell，来自棱镜大道。只有剧情模式才送",
+  "shop.reward.candlewax-frame": "烛蜡头像框",
+  "shop.reward.candlewax-frame.text":
+    "黑色玄武岩、滴到框外的温热蜡油，和一朵死活不肯灭的小火苗，来自烛蜡峰。只有剧情模式才送",
+  "shop.reward.coilworks-frame": "线圈头像框",
+  "shop.reward.coilworks-frame.text":
+    "铁轨绕满一圈，红色电车停在顶上，一盏蓝灯一盏黄灯，永远谈不拢，来自线圈工坊。只有剧情模式才送",
   "shop.reward.trails-end-entrance": "小径尽头登场",
   "shop.reward.trails-end-entrance.text":
     "一块巨石“咚”地落下，裂开露出一堆蓬松羊毛，溅出琥珀火花。岩绒谷的星星全拿满，一看就懂",

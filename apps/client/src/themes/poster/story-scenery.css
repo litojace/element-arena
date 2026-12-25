@@ -304,11 +304,7 @@
   background: var(--ink);
 }
 :root[data-ui="poster"] .story-comic .is-memory .sc-shake {
-  filter: brightness(var(--dim, 0.66)) saturate(0.7) hue-rotate(8deg);
-}
-/* A pale place (stone in full sun): cream words need it darker. */
-:root[data-ui="poster"] .story-comic .is-memory.is-darker {
-  --dim: 0.54;
+  filter: brightness(0.66) saturate(0.7) hue-rotate(8deg);
 }
 :root[data-ui="poster"]
   .story-comic.is-moving
@@ -330,11 +326,6 @@
   .sc-caption {
   color: var(--paper);
   text-shadow: var(--bare-word-edge);
-}
-/* ... but in ink where its sky is pale (ComicPanel.captionInk). */
-:root[data-ui="poster"] .story-comic .sc-caption.is-ink {
-  color: var(--ink);
-  text-shadow: none;
 }
 
 /* ── things that move on their own (comic-types.ts PictureProp.motion):

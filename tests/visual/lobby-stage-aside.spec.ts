@@ -347,10 +347,36 @@ interface Ink {
   faint: number;
   /** How solid it is. */
   shown: number;
+  /** The game has sent it away (the layer's class). */
+  away: boolean;
+  /** Its fade under way, by the fade's own clock: how long it takes (ms). */
+  fade?: number;
 }
+/** The fade out, in ms (lobby-stage-aside.css). */
+const FADE_OUT = 200;
+/**
+ * Whether an effect's ink lies over something the player still sees in full.
+ * Each sample is one moment of the game: its canvases, the layer's class and
+ * the fade are read in one go, with no frame or timer of the game's between.
+ *
+ * Fine while it fades out, in a fade no longer than the stylesheet's: it
+ * goes in the effect's first moments, as the effect fades in. No clock of
+ * this test's judges it. It used to: ink over a menu more than half
+ * solid counted from 350 ms after the tap. But a sample reads back every
+ * canvas on the stage, and on a slow machine that takes longer than the
+ * frames it reads, so the game's timer and its next frames wait behind it,
+ * and the opacity read here is the last frame's. At an eighth of this
+ * machine's speed the samples came 150 to 900 ms apart and the menu still
+ * read solid 735 ms after the tap, though it had been sent away at the tap
+ * (main red, the issue #1696, 25 Dec 2026).
+ */
+const overSolid = (s: Ink) =>
+  s.ink > 40 &&
+  s.shown > 0.5 &&
+  !(s.away && s.fade !== undefined && s.fade <= FADE_OUT);
 /**
  * While the effect plays, ten times a second: how much of its ink lies over
- * the menu and over INVITE, and how solid each is.
+ * the menu and over INVITE, how solid each is, and whether it was sent away.
  */
 const inkOver = (page: Page) =>
   page.evaluate(async (brush) => {
@@ -406,8 +432,24 @@ const inkOver = (page: Page) =>
           }),
           { ink: 0, faint: 0 },
         );
-    const shown = (selector: string) =>
-        Number(getComputedStyle(document.querySelector(selector)!).opacity),
+    const layer = document.querySelector(".lobby-layer")!,
+      solid = (what: "menu" | "invite", selector: string) => {
+        const el = document.querySelector(selector)!,
+          // Reading the style starts the fade a new class asks for.
+          shown = Number(getComputedStyle(el).opacity);
+        return {
+          shown,
+          away: layer.classList.contains(`is-${what}-aside`),
+          fade: el
+            .getAnimations()
+            .filter(
+              (fade) =>
+                fade instanceof CSSTransition &&
+                fade.transitionProperty === "opacity",
+            )
+            .map((fade) => Number(fade.effect!.getTiming().duration))[0],
+        };
+      },
       seen: { menu: Ink[]; invite: Ink[] } = { menu: [], invite: [] },
       start = performance.now();
     while (performance.now() - start < 3300) {
@@ -421,7 +463,7 @@ const inkOver = (page: Page) =>
           0,
           innerHeight,
         ),
-        shown: shown(".lobby-rail"),
+        ...solid("menu", ".lobby-rail"),
       });
       seen.invite.push({
         ms,
@@ -433,7 +475,7 @@ const inkOver = (page: Page) =>
           word.bottom - brush,
         ).ink,
         faint: inkIn(word.left, () => word.right, slot.top, word.bottom).faint,
-        shown: shown("#lobby-invite"),
+        ...solid("invite", "#lobby-invite"),
       });
       await new Promise((done) => setTimeout(done, 100));
     }
@@ -463,10 +505,7 @@ test("no effect plays over the menu or INVITE while they show", async ({
     });
     await poke(page, move);
     for (const [what, seen] of Object.entries(await inkOver(page))) {
-      // They fade in the effect's first moments, as it fades in.
-      const over = seen.filter(
-          (s) => s.ms > 350 && s.shown > 0.5 && s.ink > 40,
-        ),
+      const over = seen.filter(overSolid),
         went = seen.some((s) => s.shown < 0.5),
         reached = Math.max(...seen.map((s) => s.faint));
       if (ALL)
@@ -475,7 +514,8 @@ test("no effect plays over the menu or INVITE while they show", async ({
         );
       for (const s of over)
         wrong.push(
-          `${id}, ${what}: ${s.ink.toFixed(0)} px at ${s.ms.toFixed(0)} ms`,
+          `${id}, ${what}: ${s.ink.toFixed(0)} px at ${s.ms.toFixed(0)} ms, ` +
+            `${s.shown.toFixed(2)} solid, ${s.away ? "sent away" : "not sent away"}`,
         );
       if (went && reached < 1) wrong.push(`${id}: ${what} went for nothing`);
     }
