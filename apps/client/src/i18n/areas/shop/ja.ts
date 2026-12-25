@@ -67,15 +67,15 @@ const lines: Lines<typeof shop> = {
   "shop.collection.nova-vanguard.skinText":
     "オリジナルのヒーロースーツと装備、専用エフェクト、専用のヒーロー着地と勝利演出",
   "shop.collection.sky-pirates.skinText":
-    "空賊船長の三角帽とコート、専用エフェクト、錨を下ろす登場とお宝の勝利演出",
+    "空賊船長の三角帽とコート、専用エフェクト、錨を下ろす登場と空飛ぶ船の勝利演出",
   "shop.collection.hon-viet.skinText":
-    "ベトナムの伝統を背負った衣装に物語の小道具、光る刺しゅう、銅鼓の登場とランタンの勝利演出",
+    "ベトナムの伝統を背負った衣装に物語の小道具、光る刺しゅう、銅鼓の登場と水上人形劇の勝利演出",
   "shop.collection.hero-squad.skinText":
     "能力が見えるオリジナルのヒーロースーツ、光る胸のエンブレム、光るギア",
   "shop.collection.neon-campus.skinText":
     "自分だけの部活、そのアイテムと光るポイント付き",
   "shop.collection.stars-stripes.skinText":
-    "アメリカらしい衣装に光るパーツ、ウォーク・オブ・フェームの登場と花火の勝利演出",
+    "アメリカらしい衣装に光るパーツ、ウォーク・オブ・フェームの登場と星の花火の勝利演出",
   "shop.collection.starlight-idol.skinText":
     "自分だけのステージ、スパンコールとラインストーン、衣装に映えるステージライトと星の軌跡",
   "shop.collection.rainy-day.skinText":
@@ -83,11 +83,11 @@ const lines: Lines<typeof shop> = {
   "shop.collection.grand-prix.skinText":
     "チームカラーのレーシングスーツ、光るゼッケン、専用ヘッドギアとタイヤスモーク",
   "shop.collection.sun-dynasty.skinText":
-    "金とラピスをまとう砂漠の宮廷の姿、光るパーツ、太陽モザイクの登場と翼の日の出の勝利演出",
+    "金とラピスをまとう砂漠の宮廷の姿、光るパーツ、太陽モザイクの登場と翼ある太陽の勝利演出",
   "shop.collection.wa-no-kokoro.skinText":
-    "物語の小道具を持った和の装いフルセットの姿、光るちょうちんと刺しゅう、ちょうちんの輪の登場と花火の勝利演出",
+    "物語の小道具を持った和の装いフルセットの姿、光るちょうちんと刺しゅう、ちょうちんの輪の登場としだれ花火の勝利演出",
   "shop.collection.arirang.skinText":
-    "物語の小道具を持った韓服姿、光るノリゲやちょうちん、ポジャギの登場とサンモのリボンの勝利演出",
+    "物語の小道具を持った韓服姿、光るノリゲやちょうちん、ポジャギの登場と絹の飾り結びの勝利演出",
   "shop.collection.hua-yun.skinText":
     "物語の小道具を持った中華の装いフルセットの姿、光る中国結びやちょうちん、切り絵の登場と絹の龍の勝利演出",
   "shop.collection.alma-mexicana.skinText":

@@ -46,6 +46,12 @@ export interface ScenePiece extends PictureTiming {
   /** In front of who stands in its layer (ComicActor.layer): the side of the
    *  boat they sit in. */
   front?: true;
+  /**
+   * What its pages speak of (the lantern somebody hung up): the bubbles keep
+   * off its box as off a face. Only for a small boxed picture. (A prop's:
+   * PictureProp.keepClear.)
+   */
+  keepClear?: true;
 }
 
 /** A place in the frame: its left and top, its size, in the frame's units. */
@@ -59,8 +65,7 @@ export interface SceneBox {
 /**
  * The light a place stands in, if not plain day: laid thinly over its cast
  * too, so a figure is lit as its scene is (story-scenery.css). "moon": the
- * scene is painted at night already, so only its cast is dimmed. In "dusk",
- * "dim", "night" and "moon" a caption is cream, not ink.
+ * scene is painted at night already, so only its cast is dimmed.
  */
 export type SceneLight = "late" | "dusk" | "dim" | "night" | "moon";
 
@@ -145,6 +150,7 @@ export interface Backdrop {
   groundEnds?: GroundEnds;
   /** Its shadows. None: no light has a side, and they lie round the feet. */
   shadows?: GroundLight;
-  /** Its sky is too dark for an ink caption: cream, as at night. */
+  /** Changes nothing: every caption is cream. It goes once the chapters that
+   *  still set it are in. */
   darkSky?: boolean;
 }

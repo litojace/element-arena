@@ -391,6 +391,8 @@ export interface PictureProp extends PropPlace, PictureTiming {
   front?: boolean;
   /** Part of the scenery, its spot in that layer's picture (ComicActor.layer). */
   layer?: SceneryLayer;
+  /** What the words are about: the bubbles keep off it (ScenePiece.keepClear). */
+  keepClear?: true;
   /**
    * It moves from `at` ms on, once or a few times, then rests: a dummy
    * wobbles on its post, a pillar shivers when it is struck, a bubble bobs
@@ -524,7 +526,11 @@ export interface ComicPanel {
   actors: ComicActor[];
   sounds?: ComicSound[];
   bubbles?: ComicBubble[];
-  /** A narrator's line along the panel's foot (Oswald in Vietnamese). */
+  /**
+   * A narrator's line: always cream with an ink edge, in the middle of the
+   * panel's top (owner, 25 Dec). The panel leaves it that band: no face, hat,
+   * bubble, name or sound there (tests/visual/story-captions.spec.ts).
+   */
   caption?: MessageKey;
   /**
    * In a caption's place, the chapter that comes next (its number): "Next:

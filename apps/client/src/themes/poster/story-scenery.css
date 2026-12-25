@@ -319,23 +319,6 @@
   .sc-shake {
   animation: sc-fade 600ms ease-in-out both;
 }
-/* The narrator's words on a dark place: cream with the ink edge. */
-:root[data-ui="poster"]
-  .story-comic
-  :is(
-    .is-light-dusk,
-    .is-light-dim,
-    .is-light-night,
-    .is-light-moon,
-    .is-dark-sky,
-    .is-black,
-    .is-memory
-  )
-  .sc-caption {
-  color: var(--paper);
-  text-shadow: var(--bare-word-edge);
-}
-
 /* ── things that move on their own (comic-types.ts PictureProp.motion):
    once or a few times, easing to rest. Still with Reduce motion. ── */
 :root[data-ui="poster"]

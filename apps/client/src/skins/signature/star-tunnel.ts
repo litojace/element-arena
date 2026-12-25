@@ -42,7 +42,8 @@ const GATE: Pt = { x: -8, y: -55 },
   BEND: Pt = { x: -84, y: -66 },
   FAR: Pt = { x: -109, y: -138 };
 const GATE_R = 53,
-  FAR_R = 5;
+  /** It runs out to a point in its star, like a comet's tail. */
+  FAR_R = 0.3;
 /** The gate is turned a little away from us: narrower than it is tall. */
 const SQUEEZE = 0.84,
   TILT = 0.14;
@@ -53,7 +54,7 @@ const centre = (u: number): Pt => ({
   x: (1 - u) ** 2 * GATE.x + 2 * u * (1 - u) * BEND.x + u * u * FAR.x,
   y: (1 - u) ** 2 * GATE.y + 2 * u * (1 - u) * BEND.y + u * u * FAR.y,
 });
-const radiusAt = (u: number) => mix(FAR_R, GATE_R, (1 - u) ** 1.55);
+const radiusAt = (u: number) => mix(FAR_R, GATE_R, (1 - u) ** 1.45);
 /** A point on the gate's oval of radius `r` round `c`, at angle `a`. */
 const onOval = (c: Pt, r: number, a: number): Pt => {
   const px = Math.cos(a) * r * SQUEEZE,
@@ -96,7 +97,7 @@ function floorLight(g: G, s: Stage, light: number, flat: number) {
 
 /** The outside of the tunnel: round, lit along its top, dark underneath. */
 function wall(g: G, s: Stage, near: number, t: number, plain: boolean) {
-  const N = 14,
+  const N = 20,
     us = Array.from({ length: N + 1 }, (_, i) => mix(1, near, i / N)),
     ring = (grow: (u: number) => number) =>
       us.map((u) => edges(u, radiusAt(u) + grow(u)).map(s.at)),
@@ -107,7 +108,7 @@ function wall(g: G, s: Stage, near: number, t: number, plain: boolean) {
           e.map(([p, q]) => ({ x: mix(p.x, q.x, k), y: mix(p.y, q.y, k) }));
       return [...line(a), ...line(b).reverse()];
     };
-  const out = ring((u) => mix(2.6, 1, u));
+  const out = ring((u) => mix(2.6, 0.7, u));
   g.fillStyle(INK, 1).fillPoints(
     [...out.map((e) => e[0]), ...out.map((e) => e[1]).reverse()],
     true,
@@ -124,8 +125,10 @@ function wall(g: G, s: Stage, near: number, t: number, plain: boolean) {
     if (a <= 0) continue;
     const arc = oval(centre(u), radiusAt(u), 16, Math.PI * 0.5, Math.PI * 1.6);
     const at = arc.map(s.at);
-    g.lineStyle(mix(1.6, 6, run) * s.u, WALL_SHADE, 0.7 * a).strokePoints(at);
-    g.lineStyle(mix(1, 3.4, run) * s.u, RINGS[i % 3], a).strokePoints(at);
+    // No thicker than the tail can carry.
+    const w = Math.min(1, radiusAt(u) / 8) * s.u;
+    g.lineStyle(mix(1.6, 6, run) * w, WALL_SHADE, 0.7 * a).strokePoints(at);
+    g.lineStyle(mix(1, 3.4, run) * w, RINGS[i % 3], a).strokePoints(at);
   }
   // Stars on it, streaming the same way.
   if (plain) return;
@@ -138,7 +141,7 @@ function wall(g: G, s: Stage, near: number, t: number, plain: boolean) {
       p = s.at(onOval(centre(u), radiusAt(u) * 0.93, a)),
       q = s.at(onOval(centre(back), radiusAt(back) * 0.93, a));
     g.lineStyle(
-      mix(0.8, 2.4, run) * s.u,
+      Math.min(mix(0.8, 2.4, run), radiusAt(u) * 0.35) * s.u,
       i % 4 ? 0xffffff : RINGS[1],
       Math.min(1, run * 4) * 0.9,
     ).lineBetween(p.x, p.y, q.x, q.y);
@@ -243,8 +246,15 @@ function farStar(g: G, s: Stage, t: number) {
   );
   if (shine <= 0) return;
   const p = s.at(FAR);
-  disc(g.fillStyle(RINGS[0], 0.35 * shine), p.x, p.y, 13 * shine * s.u);
-  cutStar(g, p.x, p.y, 21 * shine * s.u, STAR, shine);
+  // Light with no edge, and a solid star: the tail's tip never shows through.
+  for (let i = 0; i < 5; i++)
+    disc(
+      g.fillStyle(RINGS[0], 0.1 * Math.min(1, shine * 2)),
+      p.x,
+      p.y,
+      (17 - i * 2.8) * shine * s.u,
+    );
+  cutStar(g, p.x, p.y, 21 * shine * s.u, STAR, Math.min(1, shine * 2.5));
 }
 
 export const STAR_TUNNEL: DrawnEntrance = {

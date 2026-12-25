@@ -309,9 +309,9 @@ describe("the sheet", () => {
     const first = html.slice(0, html.indexOf("is-chest"));
     expect(first).toContain(">50<");
     expect(first).not.toContain(">110<");
-    // Drawn closed and open, one over the other.
-    expect(count(/story-chest-closed/g)).toBe(1);
-    expect(count(/story-chest-open/g)).toBe(1);
+    // Drawn ready and open, one over the other.
+    expect(count(/class="chest-art is-ready"/g)).toBe(1);
+    expect(count(/class="chest-art is-open"/g)).toBe(1);
   });
 
   // The title comes by its English name; titleTag reads its tier from that
@@ -379,13 +379,30 @@ describe("the sheet", () => {
     expect(html).not.toContain("story-pay");
   });
 
-  it("keeps Play again gold (the sheet's main action) and Leave red", async () => {
-    const { html } = await markup(SAVED);
-    expect(html).toMatch(
-      /class="primary btn-primary result-again" id="story-again"/,
+  /** The sheet's buttons, first to last: each id and its look. */
+  const buttonsOf = (html: string) =>
+    [...html.matchAll(/<button class="([^"]*)" id="([^"]*)"/g)].map(
+      ([, look, id]) => [id, look],
     );
-    expect(html).toMatch(
-      /class="secondary btn-secondary leave-button" id="story-leave"/,
-    );
+
+  it("goes on after a win: Continue is gold, Play again quiet, no Leave", async () => {
+    // Saving, saved, or not saved at all: a win is never a way out in red.
+    for (const result of [
+      undefined,
+      SAVED,
+      { ...SAVED, status: "unavailable" },
+    ])
+      expect(buttonsOf((await markup(result)).html)).toEqual([
+        ["story-continue", "primary btn-primary"],
+        ["story-again", "secondary btn-secondary result-again"],
+      ]);
+  });
+
+  it("tries again after a loss: Play again is gold, Leave red", async () => {
+    const { html } = await markup({ ...SAVED, status: "lost" }, false);
+    expect(buttonsOf(html)).toEqual([
+      ["story-again", "primary btn-primary result-again"],
+      ["story-leave", "secondary btn-secondary leave-button"],
+    ]);
   });
 });

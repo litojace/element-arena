@@ -357,7 +357,8 @@ database.
   stage's stars now, the ones this fight added and what was paid, or
   `unavailable` when it couldn't be saved. The client checks it against the schema and draws
   the stage's own results (`apps/client/src/story/story-results.ts`): the
-  three goals, the time, the pay, the save line, Play again and Leave.
+  three goals, the time, the pay, the save line, and two buttons: Continue and
+  Play again after a win, Play again and Leave after a loss.
   Play again leaves the room and asks for the stage again: a story room
   refuses a rematch.
 
