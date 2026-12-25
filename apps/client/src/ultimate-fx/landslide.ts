@@ -148,12 +148,13 @@ export function landslideWindup(
     smoothstep(0, 0.7, k),
   );
   fx.trail(`lk${Math.round(x)}`, 0.07, () => {
-    const out = { angle: angle + Math.PI, spread: 0.6 };
-    rocks(fx, x - cos * 14, y - sin * 14, 1, [60, 160], [90, 220], {
+    const out = { angle: angle + Math.PI, spread: 0.6 },
+      heel = { x: x - cos * 14, y: y + FEET - sin * 14 };
+    rocks(fx, heel.x, heel.y, 1, [60, 160], [90, 220], {
       ...out,
       size: [2, 4],
     });
-    dust(fx, x - cos * 14, y - sin * 14, 1, [40, 110], {
+    dust(fx, heel.x, heel.y, 1, [40, 110], {
       ...out,
       size: [8, 13],
     });
@@ -303,8 +304,11 @@ export function landslideRuns(
     back = { angle: angle + Math.PI, spread: 0.9 };
   fx.ultimate(color, 800);
   fx.shake(240, 0.006);
-  rocks(fx, x, y, 12, [100, 280], [160, 420], { ...back, size: [2.5, 6] });
-  dust(fx, x, y, 5, [90, 230], { ...back, size: [11, 19] });
+  rocks(fx, x, y + FEET, 12, [100, 280], [160, 420], {
+    ...back,
+    size: [2.5, 6],
+  });
+  dust(fx, x, y + FEET, 5, [90, 230], { ...back, size: [11, 19] });
   let brokeAt: number | undefined;
   shot(lasts * 1000, (k) => {
     const t = k * lasts,
