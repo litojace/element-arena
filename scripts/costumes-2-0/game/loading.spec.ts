@@ -36,8 +36,8 @@ const paintSix = (page: Page) =>
     const time = { drawn: 0, painted: 0, layers: 0, megapixels: 0 };
     for (const { id, look } of six) {
       let from = performance.now();
-      // Its own list of facings: the game's list would answer from memory.
-      const layers = rigAssets(id, look, ["down", "left", "right", "up"]);
+      // Its own list of facings: the game's would answer from memory. As a fight draws it.
+      const layers = rigAssets(id, look, ["down", "left", "right", "up"], true);
       time.drawn += performance.now() - from;
       from = performance.now();
       for (const { url, width, height } of layers) {

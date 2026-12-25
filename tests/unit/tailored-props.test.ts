@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import type { CharacterId } from "@arena/shared";
-import { rigAssets } from "../../apps/client/src/animation/assets";
+import { fightAssets, rigAssets } from "../../apps/client/src/animation/assets";
 import { creatureSvgRenderer } from "../../apps/client/src/creature-design";
 import {
   heldCandle,
@@ -92,6 +92,14 @@ describe("the star lantern's living flame", () => {
 describe("props in a fight", () => {
   const marks = (svg: string) =>
     svg.match(/<(path|ellipse|circle)\b/g)?.length ?? 0;
+  /** The marks of a front part's texture in a set of a costume's. */
+  const marksOf = (assets: ReturnType<typeof rigAssets>, part: string) => {
+    const texture = assets.find((asset) =>
+      new RegExp(`-down-${part}~[a-z-]+$`).test(asset.key),
+    );
+    expect(texture, `the texture of ${part}`).toBeDefined();
+    return marks(atob(texture!.url.split(",")[1]));
+  };
   it.each([
     ["voltkit", "a", "body"],
     ["voltkit", "b", "armL"],
@@ -114,12 +122,17 @@ describe("props in a fight", () => {
       ),
     );
     expect(small).toBeLessThan(whole);
-    // The rig's own textures are the bold ones.
-    const key = `rig-${id}-down-${part}~${look.skin}`;
-    const texture = rigAssets(id as CharacterId, look, ["down"]).find(
-      (asset) => asset.key === key,
+    // Textures, made anew: whole sets are kept per look, whatever the direction.
+    const textured = (forFight: boolean) =>
+      marksOf(rigAssets(id as CharacterId, look, ["down"], forFight), part);
+    expect(textured(true)).toBe(small);
+    expect(textured(false)).toBe(whole);
+  });
+  it("gives a fight the bold set and the Lobby the whole one", () => {
+    const look = { skin: "tidefin-hon-viet", stage: 1 };
+    previewTailored(look.skin, "b");
+    expect(marksOf(fightAssets("tidefin", look), "armR")).toBeLessThan(
+      marksOf(rigAssets("tidefin", look), "armR"),
     );
-    expect(texture, key).toBeDefined();
-    expect(marks(atob(texture!.url.split(",")[1]))).toBe(small);
   });
 });

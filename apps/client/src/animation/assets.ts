@@ -451,28 +451,37 @@ export function rigAssets(
   id: CharacterId,
   look: SkinLook | null = null,
   directions: readonly Facing[] = DIRS,
+  small = false,
 ): RigAsset[] {
   const name =
     directions === DIRS && typeof WeakRef === "function"
-      ? id + skinSuffix(id, look)
+      ? id + skinSuffix(id, look) + (small ? "~small" : "")
       : undefined;
   const known = name ? sets.get(name)?.deref() : undefined;
   if (known) return known;
-  const made = makeRigAssets(id, look, directions);
+  const made = makeRigAssets(id, look, directions, small);
   if (name) sets.set(name, new WeakRef(made));
   return made;
 }
+/**
+ * The same for a fight, where a fighter is small: a costume's little props are
+ * drawn bolder (skins/tailored/types.ts, `small`). One battle's textures all
+ * come from here, painted ahead or not.
+ */
+export const fightAssets = (id: CharacterId, look: SkinLook | null = null) =>
+  rigAssets(id, look, DIRS, true);
 function makeRigAssets(
   id: CharacterId,
   look: SkinLook | null,
   directions: readonly Facing[],
+  small: boolean,
 ): RigAsset[] {
   // Each normal facing supplies thirteen crops. Building its patterns, masks
   // and Awakening accessories for every crop stalls the animation thread.
   const drawings = new Map(
     directions.map((dir) => [
       dir,
-      creatureSvgRenderer(id, dir, "normal", look, false, "rest", true),
+      creatureSvgRenderer(id, dir, "normal", look, false, "rest", small),
     ]),
   );
   return [
@@ -487,7 +496,7 @@ function makeRigAssets(
       .flatMap((dir) =>
         MOODS.map((mood) => asset(id, dir, "eyes", mood, look)),
       ),
-    ...raisedArmAssets(id, look, directions),
+    ...raisedArmAssets(id, look, directions, small),
   ];
 }
 /** The texture that shows an arm raised, and how the rig places it. */
@@ -526,6 +535,7 @@ function raisedArmAssets(
   id: CharacterId,
   look: SkinLook | null,
   directions: readonly Facing[],
+  small: boolean,
 ): RigAsset[] {
   const suffix = skinSuffix(id, look);
   return directions.flatMap((dir) => {
@@ -538,7 +548,7 @@ function raisedArmAssets(
       look,
       false,
       "raised",
-      true,
+      small,
     );
     const free = arms.flatMap((arm) => {
       const drawn = asset(id, dir, arm, "normal", look, render);

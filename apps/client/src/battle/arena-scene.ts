@@ -51,7 +51,7 @@ import {
   raidAnswer,
 } from "./answer-bearing";
 import { RIG_TIER, petDepth } from "../animation/rig-depth";
-import { rigAssets, skinSuffix } from "../animation/assets";
+import { fightAssets, skinSuffix } from "../animation/assets";
 import { facing } from "../animation/controller";
 import {
   FighterLoading,
@@ -1155,7 +1155,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   private fighters = new FighterLoading<string>({
     build: (name) => {
       const f = this.looks.get(name)!;
-      return rigAssets(f.character, f.look);
+      return fightAssets(f.character, f.look);
     },
     keys: (name, layers) =>
       kit.fighterTextureKeys(this.looks.get(name)!.character, layers),
