@@ -1,3 +1,4 @@
+import { huskQuarter } from "../../apps/client/src/ultimate-fx/burr";
 import { describe, expect, it } from "vitest";
 import { CHARACTERS, ULT_SLOT } from "@arena/shared";
 import { CRYSTAL_CAGE } from "../../apps/client/src/ultimate-fx/crystal-cage";
