@@ -129,8 +129,8 @@ by exactly so much. Empty goal, from all along the pitch's width:
 | Near, with the pull     | 100% | 100% | 87% | 56% | 38% |
 | Half the pitch, no pull | 100% | 100% | 59% | 0%  | 0%  |
 | Half the pitch, with it | 100% | 100% | 82% | 0%  | 0%  |
-| Bots in, under 200 px   | 14%  | 30%  | 11% | 0%  | 0%  |
-| Bots in, 200 to 340 px  | 4%   | 19%  | 0%  | 0%  | 0%  |
+| Bots in, under 200 px   | 16%  | 19%  | 11% | 3%  | 1%  |
+| Bots in, 200 to 340 px  | 5%   | 19%  | 1%  | 0%  | 0%  |
 
 The goal is 130 px wide: from half the pitch its posts are 12 degrees off its
 middle, so 5 degrees off goes in without any help. A pull of 8 degrees, tried
@@ -149,20 +149,20 @@ it into the open and shoots only from near, and one who only keeps it.
 | Aim off by (sd)                          | Four bots, once | Three bots | Now       |
 | ---------------------------------------- | --------------- | ---------- | --------- |
 | Shoots, 5°: a goal of yours every        | 75 s            | 47 s       | 23 s      |
-| Shoots, 10°                              | 72 s            | 67 s       | 32 s      |
-| Shoots, 15°                              | 80 s            | 91 s       | 45 s      |
+| Shoots, 10°                              | 72 s            | 67 s       | 31 s      |
+| Shoots, 15°                              | 80 s            | 91 s       | 47 s      |
 | Careful, 5°                              | not measured    | 162 s      | 23 s      |
-| Careful, 10°                             | not measured    | 125 s      | 32 s      |
-| Careful, 15°                             | not measured    | 188 s      | 46 s      |
-| Bots near the ball, mean (shoots, 10°)   | 1.17            | 0.83       | 0.77      |
-| Two or more there, of the time           | 39%             | 18%        | 12%       |
-| You have the ball, of the time           | 5%              | 17%        | 25%       |
-| … in spells of over 2 s                  | 0.1%            | 2.5%       | 4.0%      |
+| Careful, 10°                             | not measured    | 125 s      | 35 s      |
+| Careful, 15°                             | not measured    | 188 s      | 47 s      |
+| Bots near the ball, mean (shoots, 10°)   | 1.17            | 0.83       | 0.80      |
+| Two or more there, of the time           | 39%             | 18%        | 14%       |
+| You have the ball, of the time           | 5%              | 17%        | 24%       |
+| … in spells of over 2 s                  | 0.1%            | 2.5%       | 3.1%      |
 | … by one who only keeps it, spells > 2 s | not measured    | 20%        | 30%       |
 | The bots' own goals                      | not measured    | 0.5 / min  | 0.2 / min |
 
-A person's shot is what moves the score now. Left alone the bots score about
-10 times in 15 minutes, both sides (5–5).
+A person's shot is what moves the score now. Left alone the bots score
+seven times in 15 minutes (5–2 in the run measured).
 
 ### What it costs
 

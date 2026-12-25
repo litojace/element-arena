@@ -97,7 +97,7 @@ export const PITCH_BOT = {
    * catch it), along its goal line, and to its place while others play. */
   pace: 0.75,
   carry: 0.6,
-  guard: 0.45,
+  guard: 0.42,
   jog: 0.5,
   /** The ball taken off it by the other side: this long out of it (s). */
   beaten: 0.6,
@@ -113,10 +113,11 @@ export const PITCH_BOT = {
   gap: 26,
   /** With the ball this near its own goal line it boots it away (px). */
   clear: 240,
-  /** Keeping goal: how far off the line, and how far either way of the
-   * middle (px). */
-  line: 25,
-  posts: 45,
+  /** Keeping goal: how far off the line (nearer, the crossbar covers an end
+   * of the longest name, "Đội trưởng"), and how far either way of the middle
+   * (px). */
+  line: 36,
+  posts: 50,
   /** A keeper goes out to a ball no person has, this near its goal line. */
   sweep: 150,
   /** Chasing back: how much it runs home against out to the side (px, to

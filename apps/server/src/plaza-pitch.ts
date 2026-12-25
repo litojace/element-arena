@@ -13,6 +13,7 @@ import {
   type Way,
 } from "../../../packages/shared/src/plaza-ball.js";
 import {
+  PITCH_BOT,
   PITCH_NEAR,
   WalkLog,
   pitchMatch,
@@ -83,7 +84,7 @@ const pitchBot = (
     side,
     keeper,
     body: plazaBody(
-      (side === 0 ? x0 : x1) + inward * (keeper ? 50 : 190),
+      (side === 0 ? x0 : x1) + inward * (keeper ? PITCH_BOT.line : 190),
       (y0 + y1) / 2,
     ),
     stick: { x: 0, y: 0 },
