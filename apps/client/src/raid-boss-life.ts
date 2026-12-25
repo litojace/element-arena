@@ -1,10 +1,9 @@
 import { BossPerformance } from "./boss-performance";
 import { BossFacing } from "./boss-facing";
 import { BossHurt } from "./boss-hurt";
+import { BossWindup } from "./boss-windup";
 import { aimHeldAfter, bossSkillsOf } from "./boss-skills/switch";
 import type { Fighter, Snapshot } from "@arena/shared";
-
-const clamp = (n: number) => Math.max(0, Math.min(1, n));
 
 /** Cosmetic posing only. Warning geometry, world positions and clocks stay authoritative. */
 export class BossLife {
@@ -12,6 +11,7 @@ export class BossLife {
   private performance = new BossPerformance();
   private facing = new BossFacing();
   private hits = new BossHurt();
+  private wound = new BossWindup();
   private serverTime = -1;
   private result: unknown;
   private clock = 0;
@@ -52,22 +52,17 @@ export class BossLife {
     const t = reduced ? 0 : this.elapsed;
     const alive = boss.hp > 0 && r.result !== "victory";
     const move = reduced || !alive ? 0 : 1;
-    let windup = 0;
-    if (
+    const acting =
       (state.phase === "playing" || state.phase === "paused") &&
       alive &&
-      r.staggerUntil <= state.time
-    )
-      for (const w of r.warnings) {
-        if ((w.casterId && w.casterId !== boss.id) || w.at < state.time)
-          continue;
-        const start = w.startedAt ?? w.at - 1.5;
-        if (state.time < start) continue;
-        windup = Math.max(
-          windup,
-          clamp((state.time - start) / Math.max(0.01, w.at - start)),
-        );
-      }
+      r.staggerUntil <= state.time;
+    if (reset || !acting) this.wound.reset();
+    let windup = acting
+      ? this.wound.sample(
+          r.warnings.filter((w) => !w.casterId || w.casterId === boss.id),
+          state.time,
+        )
+      : 0;
     if (reduced && windup > 0) windup = 0.65;
     const offset = (r.seed % 17) * 0.21 + (boss.id.charCodeAt(0) % 5) * 0.3;
     const blinkAt = (t + offset) % 4.8;
