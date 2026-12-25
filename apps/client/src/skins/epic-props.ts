@@ -425,6 +425,8 @@ const CAMPUS: Details = {
     // strap, buckled round them and slung over its shoulder.
     const strap = (d: string) => k.line(d, k.ink, 4) + k.line(d, "#8a5a2a", 2.6);
     const slungOver = !!redesignOf(k.id);
+    // From behind it crosses the back, under the wings, to the far shoulder.
+    if (slungOver && k.back) k.put("body", strap(`M${k.C - k.W - 11} ${k.T + 30}L${k.C + k.W - 14} ${k.T + 6}`));
     held(k, (x, y, f) => {
       const book = (bx: number, by: number, w: number, c: string, band: string) =>
         k.rect(bx, by, w, 7.5, 1.4, c, k.ink, 0.9) +
@@ -432,7 +434,7 @@ const CAMPUS: Details = {
         k.line(`M${bx + w - 4} ${by + 2.4}h2.6M${bx + w - 4} ${by + 3.8}h2.6M${bx + w - 4} ${by + 5.2}h2.6`, "#d8ccb0", 0.4) +
         k.line(`M${bx + 2.6} ${by}V${by + 7.5}M${bx + 5} ${by}V${by + 7.5}`, band, 1) +
         k.line(`M${bx + 7.5} ${by + 3.75}h${w - 14}`, "#f2d27a", 1);
-      return (slungOver ? strap(`M${x + 3} ${y - 7}L${x - f * 30} ${y - 22}`) : "") +
+      return (slungOver && !k.back ? strap(`M${x + 3} ${y - 7}L${x - f * 30} ${y - 22}`) : "") +
         book(x - 13, y + 8, 24, "#3a5ab0", "#24387a") + book(x - 11, y + 0.5, 22, "#b8323a", "#7a1c24") + book(x - 12, y - 7, 23, "#2f8a4f", "#1c5a32") +
         k.path(`M${x - 3} ${y - 7}v-1h2.4v6l-1.2 -1.2l-1.2 1.2Z`, "#ffd84a", k.ink, 0.4) +
         k.rect(x + 7.5, y - 5.6, 2.4, 4.4, 0.6, "#f2d27a", k.ink, 0.4) +

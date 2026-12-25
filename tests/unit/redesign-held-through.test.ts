@@ -225,4 +225,15 @@ describe("what hangs at the hip is under the arm that hangs over it", () => {
     );
     expect(seat - x).toBeGreaterThan(15);
   });
+
+  // Its end stuck up over the back of the head, cut off in the air.
+  it("Mystowl's book strap crosses the back, never the head, from behind", () => {
+    polish("mystowl");
+    const STRAP = 'stroke="#8a5a2a"';
+    const back = part("mystowl", "up", "neon-campus", "body");
+    expect(back).toContain(STRAP);
+    // Only the buckled loop round the books is left with them.
+    const books = part("mystowl", "up", "neon-campus", "scarf");
+    expect(books.split(STRAP).length - 1).toBe(1);
+  });
 });
