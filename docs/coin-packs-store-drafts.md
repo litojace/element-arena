@@ -18,6 +18,8 @@ decides on every line through the coordinating session. How the packs work:
    Liechtenstein,** until the law there is checked (section 7: the list and
    the clicks). The game stays in those countries, and its Shop simply has no
    Coins tab.
+   The coordinating session added the United Kingdom to the list the same day:
+   the law there couldn't be settled from what we could read (section 7).
 4. **The Founder pack is off sale in the 27 countries of the European Union**
    since 25 December 2026 (the owner, in App Store Connect: 148 of 175
    countries or regions stay selected). It sells as before everywhere else,
@@ -371,19 +373,19 @@ It is not in the game's build or on the website, and nothing links to it:
 
 ### Where its facts come from
 
-| The page says                                               | Checked in                                                                                    |
-| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| An independent developer in the United States; the email    | `privacy.html`, `support.html`                                                                |
-| At least 13, asked by month and year of birth               | `age-gate.ts` (`MIN_AGE`)                                                                     |
-| A guest account can't be recovered                          | `privacy.html`; `docs/accounts-setup.md`                                                      |
-| Some names are turned down; a picture can be removed        | `name-filter.ts`; `arena_admin_avatar_photo`. There is no way to rename a player              |
-| Coins have no expiry and can't be sent or cashed out        | Section 3's table                                                                             |
-| Guests can't buy; one Founder pack per account              | `docs/coin-packs.md`, `docs/founder-pack.md`                                                  |
-| Bonus coins arrive with the rest, and leave with a refund   | `coin-packs.ts`; `20261226130000_coin_packs.sql`                                              |
-| A refund takes bought coins only; earned are spent first    | `20261226140000_refund_bought_coins.sql`, for the coin packs and the Founder pack             |
-| Chat stops, suspension, deletion                            | `arena_admin_chat_ban`, `arena_admin_set_suspended` (coins stay), `arena_admin_delete_player` |
-| A suspended player can delete the account; it lifts nothing | `server.ts` (`authorize`), in the pull request for suspended players: on main first           |
-| Void Shards are never sold                                  | Section 3's table                                                                             |
+| The page says                                             | Checked in                                                                                    |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| An independent developer in the United States; the email  | `privacy.html`, `support.html`                                                                |
+| At least 13, asked by month and year of birth             | `age-gate.ts` (`MIN_AGE`)                                                                     |
+| A guest account can't be recovered                        | `privacy.html`; `docs/accounts-setup.md`                                                      |
+| Some names are turned down; a picture can be removed      | `name-filter.ts`; `arena_admin_avatar_photo`. There is no way to rename a player              |
+| Coins have no expiry and can't be sent or cashed out      | Section 3's table                                                                             |
+| Guests can't buy; one Founder pack per account            | `docs/coin-packs.md`, `docs/founder-pack.md`                                                  |
+| Bonus coins arrive with the rest, and leave with a refund | `coin-packs.ts`; `20261226130000_coin_packs.sql`                                              |
+| A refund takes bought coins only; earned are spent first  | `20261226140000_refund_bought_coins.sql`, for the coin packs and the Founder pack             |
+| Chat stops, suspension, deletion                          | `arena_admin_chat_ban`, `arena_admin_set_suspended` (coins stay), `arena_admin_delete_player` |
+| A suspended player can delete the account                 | `server.ts` (`authorize`), in the pull request for suspended players: on main first           |
+| Void Shards are never sold                                | Section 3's table                                                                             |
 
 ### New rules, which no page of ours says today
 
@@ -404,23 +406,28 @@ The owner approves these as rules, not only as words:
   law says so. 30 days to appeal by email. An appeal needs the account to still
   be there, so the practice is: suspend first, delete after 30 days
   ([accounts-setup.md](accounts-setup.md)).
-- Closing the game: at least 30 days' notice, and sales stop the day it is
+- Closing the game: at least 60 days' notice, and sales stop the day it is
   announced.
 - "As is", a limit on what we owe, 30 days of trying by email, then California
   law and courts or small claims. No arbitration, and nothing on class actions.
 - In the app, Apple's standard license applies too and goes first.
 
+### Decided by the owner (25 Dec 2026)
+
+- The Agree panel, its words and look, and the license line under the packs and
+  the Founder pack, as in the pictures.
+- **The most we owe a player:** what the player paid in the last 12 months, or
+  50 US dollars, whichever is more.
+- **60 days' notice** before the game closes; coins and packs go off sale the
+  day it is announced.
+
+Still to come: the owner's word on the whole page, on the privacy changes and
+on publishing.
+
 ### Left open on purpose
 
 - **The legal name.** Marked in the draft, filled in only at publishing. No
   name, address or phone number of the owner goes into this repository.
-- **The most we owe a player.** Proposed: what the player paid in the 12 months
-  before, or 50 US dollars, whichever is more.
-- **30 days or more before closing.** Apple's own guide asks a developer who
-  takes an In-App Purchase off sale to announce it and stop promoting it at
-  least 31 days before, so that players can use up consumables
-  ([Set availability for In-App Purchases](https://developer.apple.com/help/app-store-connect/manage-in-app-purchases/set-availability-for-in-app-purchases/)).
-  "At least 30" is what was asked for; 31 or 60 would sit better with Apple.
 - **Copyright.** The paragraph is a fair rule. The protection of section 512 of
   the US copyright law also needs an agent registered with the
   [Copyright Office](https://www.copyright.gov/dmca-directory/), for a fee (6
