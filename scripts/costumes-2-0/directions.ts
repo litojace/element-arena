@@ -1,6 +1,7 @@
 // A costume today beside its tailored directions, front, side and back, drawn
 // by the game's own renderer.
-//   npx tsx scripts/costumes-2-0/directions.ts <out.png> <champion> [a,b] [viewBox] [px per view] [today: 1|0] [arms]
+//   npx tsx scripts/costumes-2-0/directions.ts <out.png> <champion> [a,b] [viewBox] [px per view] [today: 1|0]
+// STAGE=3 a skin at its last stage.
 import type { CharacterId } from "@arena/shared";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import {

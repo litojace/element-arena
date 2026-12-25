@@ -50,9 +50,17 @@ export function drape(rows: readonly DrapeRow[]) {
       const { x, y } = spot(u0 + ((u1 - u0) * i) / (count - 1), v);
       return [x, y];
     });
+  /** Points of a motif drawn round (0, 0), laid on the cloth at (u, v), each where the cloth has it. */
+  const onto = (points: readonly Pt[], u: number, v: number): Pt[] =>
+    points.map(([px, py]): Pt => {
+      const [left, right] = rowAt(v + py);
+      const { x, y } = spot(u + (px * 4) / (Math.PI * (right - left)), v + py);
+      return [x, y];
+    });
   return {
     spot,
     along,
+    onto,
     /** A level line round the cloth. */
     level: (v: number, u0?: number, u1?: number) =>
       smooth(along(v, u0, u1), false),

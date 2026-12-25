@@ -15,8 +15,8 @@ import type { Kit } from "./types";
 /**
  * A sleeve sewn to follow an arm's own spine, resting or raised: it bends at
  * the elbow, bunches on the inside of the bend, has a lit and a shaded side,
- * and ends in a cuff with a thickness that throws its shade on the paw. The
- * shoulder is left open, so it runs into the bodice under a seam.
+ * and ends in a cuff with a thickness that throws its shade on the paw. At
+ * the shoulder it has no outline: it is sewn to the bodice along a seam.
  */
 export interface SleeveCut {
   fabric: Fabric;
@@ -78,8 +78,8 @@ export function sleeve(
   const edge = (way: Side) => spots.map((spot) => beside(spot, way));
   const tip: Pt = [end.x + end.dx * bow, end.y + end.dy * bow];
   const cap: Pt = [
-    first.x - first.dx * first.half * 0.9,
-    first.y - first.dy * first.half * 0.9,
+    first.x - first.dx * first.half * 2.2,
+    first.y - first.dy * first.half * 2.2,
   ];
   const p = ([x, y]: Pt) => `${x.toFixed(1)} ${y.toFixed(1)}`;
   /** The open end's near lip: it bows toward the paw. */
@@ -104,6 +104,7 @@ export function sleeve(
       /^M\S+ [^C]+/,
       "",
     );
+  const armhole = `M${p(up[PLACES - 1])}Q${p(cap)} ${p(down[0])}`;
   // Across the middle of the arm, from the lit side to the other.
   const middle = spots[5],
     [ax, ay] = beside(middle, lit),
@@ -175,6 +176,7 @@ export function sleeve(
         true,
       ) +
         bends.join("") +
+        line(armhole, fabric.deep, 2.6, 0.6) +
         (worn?.(spots) ?? "") +
         cuffArt,
       { outline },

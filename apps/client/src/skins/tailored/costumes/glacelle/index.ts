@@ -1,0 +1,91 @@
+import { group, mirrored, type Pt } from "../../../../champion-redesign/kit";
+import { neckRing, soulLock } from "../../props/silver";
+import type { Kit, Piece, TailoredCostume, TailorView } from "../../types";
+import { feastCap, turban } from "./headdress";
+import { belt, jacket, skirt, sleeveCap, type SkirtCut } from "./hemp";
+
+/**
+ * Glacelle "Sương Sa Pa": a mountain market in the mist. Indigo hemp, batik,
+ * cross-stitch and silver on the sea angel, whose tail comes out under a
+ * pleated skirt and whose fins come out of stitched sleeves.
+ */
+/** How each fin is set from the way it is drawn (champion-redesign/plush/glacelle.ts). */
+const FIN = {
+  near: "translate(-15 2)",
+  far: "translate(-12 -9) rotate(-12 121 134)",
+};
+const sleevesOf = (dir: TailorView["dir"], flare: number) => {
+  const cap = sleeveCap(flare);
+  const set =
+    (transform: string): Piece =>
+    (k) =>
+      group(cap(k), transform);
+  return dir === "left"
+    ? { armR: { over: set(FIN.near) }, armL: { over: set(FIN.far) } }
+    : {
+        armR: { over: cap },
+        armL: { over: (k: Kit) => mirrored(cap(k)) },
+      };
+};
+/** Rings round the neck, the longest lowest; the soul lock hangs from that one. */
+const silver = (dir: TailorView["dir"], rings: number) => (k: Kit) => {
+  const side = dir === "left",
+    [l, r, mid] = side ? [80, 118, 97] : [77, 123, 100];
+  // From behind they lie close together, high on the nape.
+  const drop = dir === "up" ? 1.5 : 4.4;
+  const run = (i: number): Pt[] => [
+    [l - i * 1.2, 109 + i * 2],
+    [l + 8 - i, 120 + i * (drop - 1)],
+    [mid, (dir === "up" ? 120.6 : 123.6) + i * drop],
+    [r - 8 + i, 120 + i * (drop - 1)],
+    [r + i * 1.2, 109 + i * 2],
+  ];
+  const all = Array.from({ length: rings }, (_, i) =>
+    neckRing(run(rings - 1 - i), 3.4 - (rings - 1 - i) * 0.1),
+  ).join("");
+  if (dir === "up") return all;
+  return (
+    all + soulLock(k, [side ? 88 : 100, 129 + rings * 4], rings > 2 ? 1.12 : 1)
+  );
+};
+/** The torso's art units set in the head's, whose parts are drawn larger. */
+const TORSO_ON_HEAD = "matrix(.735 0 0 .735 26.5 37.73)";
+interface Direction {
+  cut: SkirtCut;
+  flare: number;
+  rings: number;
+  head: (dir: TailorView["dir"]) => Piece;
+}
+const costume = ({ cut, flare, rings, head }: Direction): TailoredCostume => ({
+  dress({ dir }) {
+    return {
+      ...sleevesOf(dir, flare),
+      body: {
+        over: (k) =>
+          skirt(dir, cut)(k) +
+          jacket(dir)(k) +
+          belt(dir, dir === "up")(k) +
+          (dir === "up" ? silver(dir, rings)(k) : ""),
+      },
+      // Over the sleeves and under the chin, which hides where the rings close.
+      ...(dir !== "up" && {
+        earFar: { under: (k) => group(silver(dir, rings)(k), TORSO_ON_HEAD) },
+      }),
+      flame: { over: head(dir) },
+    };
+  },
+});
+/** Closer to today's: a short skirt, one heavy ring, the hair wound in indigo. */
+export const GLACELLE_A = costume({
+  cut: { front: [62, 138], side: [66, 133], hem: 164, pleats: 11 },
+  flare: 0,
+  rings: 1,
+  head: turban,
+});
+/** Bolder: feast-day dress. A full bell of pleats, an apron, rings on rings, the tall cap. */
+export const GLACELLE_B = costume({
+  cut: { front: [48, 152], side: [54, 146], hem: 168, pleats: 15, apron: true },
+  flare: 4,
+  rings: 3,
+  head: feastCap,
+});
