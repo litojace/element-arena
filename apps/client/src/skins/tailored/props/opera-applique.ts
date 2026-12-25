@@ -51,7 +51,7 @@ const both = (d: string, color: string, ink: string, width = 1) =>
     .join("");
 
 /** The beast's face about (0, 0), 28 wide and 24 tall with its fur. */
-export const tigerFace = (k: Kit, name: string, color = SATIN.yellow) =>
+export const tigerFace = (k: Kit, name: string, color: string = SATIN.yellow) =>
   path(fur(10.8, 8.6, 3.2), "#fbf7f0", ' stroke="#8f8378" stroke-width=".9"') +
   path(
     "M-2.6 6Q-3.4 10.6 0 11.4Q3.4 10.6 2.6 6Z",
@@ -136,3 +136,46 @@ export const crystal = (x: number, y: number, r = 1.4) =>
     `M${x - r * 0.7} ${y}L${x} ${y - r * 0.7}L${x + r * 0.2} ${y}Z`,
     "#ffffff",
   );
+
+/** One of its tail feathers, on the viewer's right: out, down and curled up. */
+const TAIL_FEATHER = "M1.6 2.6Q3.4 10.4 9 10.6Q13.4 10 12.6 5.8Q11.4 3 9 5";
+/**
+ * A phoenix seen from above, about (0, 0), 28 wide and 28 tall: a long neck
+ * with a crested head turned aside, its wings swept back in long feathers, its
+ * tail curling out to both sides round an eyed plume.
+ */
+export const phoenix = () =>
+  [1, -1]
+    .map((side) =>
+      group(
+        line(TAIL_FEATHER, "#2a1410", 4) +
+          line(TAIL_FEATHER, SATIN.green, 2.6) +
+          line(TAIL_FEATHER, CORD.white, 0.7) +
+          path(
+            "M1.4 -5Q6 -9 12.6 -4.6Q14.4 -2 13.6 1.4Q11.8 0 11 -.4Q11 2 9.6 3.4Q8.2 1.6 7.4 1Q6.8 3 5.4 3.8Q3.4 2 1.6 2Z",
+            SATIN.yellow,
+            ' stroke-width="1.1"',
+          ) +
+          line("M3 -3.4Q7 -5.4 11 -2.4M3 -1Q5.6 -2.2 8 -.4", CORD.red, 1.1),
+        `scale(${side} 1)`,
+      ),
+    )
+    .join("") +
+  path(
+    "M0 1Q3.4 6 2.4 10Q1.6 13 0 13.4Q-1.6 13 -2.4 10Q-3.4 6 0 1Z",
+    SATIN.blue,
+    ' stroke-width="1"',
+  ) +
+  dot(0, 9.6, 1.1, 1.5, SATIN.yellow) +
+  path(
+    "M-1.6 -8Q-2 -13.4 1.4 -13.6Q3.4 -13.2 6 -11.4Q3.4 -10.8 2 -10.2Q1.6 -8 2.6 -4Q3 1 0 4Q-3 1 -2.6 -4Q-2 -6 -1.6 -8Z",
+    SATIN.red,
+    ' stroke-width="1.1"',
+  ) +
+  line(
+    "M0 -13.4Q-2.6 -14.6 -3.4 -13M-1 -12.4Q-3.4 -12.6 -3.8 -10.8",
+    SATIN.yellow,
+    1.2,
+  ) +
+  dot(1.2, -11.8, 0.6, 0.6, CORD.white) +
+  line("M-1.6 -4Q0 -2.8 1.6 -4M-1.6 -1Q0 .2 1.6 -1", SATIN.yellow, 0.9);
