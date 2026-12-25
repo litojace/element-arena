@@ -70,8 +70,8 @@ export const CHAPTER_4_OPENING: Comic = {
           ],
           // Slowly forward, with the airship.
           camera: {
-            from: { x: 0.5, y: 0, zoom: 1.02 },
-            to: { x: -0.5, y: 0, zoom: 1.08 },
+            from: { x: 0.5, y: 2.5, zoom: 1.05 },
+            to: { x: -0.5, y: 3.5, zoom: 1.08 },
             ms: 4000,
           },
           actors: [

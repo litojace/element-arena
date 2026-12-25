@@ -538,11 +538,6 @@ export interface ComicPanel {
    * then (comic-caption.ts, next-chapter.ts).
    */
   nextChapter?: number;
-  /**
-   * Its words keep to the right of this, percent of the panel: past
-   * something they couldn't be read on (a striped balloon).
-   */
-  captionLeft?: number;
   /** When the caption fades in, ms from the panel's start (0: at once). */
   captionAt?: number;
   /** More lines under it, two at most, and when each fades in. */
