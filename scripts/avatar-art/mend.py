@@ -7,7 +7,7 @@ laid over the painting, so the rest keeps its pixels. Points are pixels of the
 import cv2
 import numpy as np
 
-from brush import Color, blur, filled, lay
+from brush import Color, blur, filled, grid, lay
 
 SIDE = 256
 SCALE = 4
@@ -24,6 +24,28 @@ def curve(points, steps: int = 24) -> np.ndarray:
         for a, b, c, d in zip(p, p[1:], p[2:], p[3:])
     ]
     return np.vstack([*parts, p[-2]])
+
+
+def rgb(*color: int) -> np.ndarray:
+    """A color picked in 0 to 255."""
+    return np.array(color) / 255
+
+
+def places() -> tuple[np.ndarray, np.ndarray]:
+    """Every pixel's x and y, in the picture's own pixels."""
+    x, y = grid(BIG)
+    return x / SCALE, y / SCALE
+
+
+def ramp(value: np.ndarray, start: float, end: float) -> np.ndarray:
+    t = np.clip((value - start) / (end - start), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def toned(value: np.ndarray, stops) -> np.ndarray:
+    """A color for each value, between the stops (value, color)."""
+    at = [s[0] for s in stops]
+    return np.stack([np.interp(value, at, [s[1][c] / 255 for s in stops]) for c in range(3)], -1)
 
 
 def shape(*lines, soft: float = 0.35) -> np.ndarray:
@@ -58,6 +80,13 @@ def fur(picture: np.ndarray, where: np.ndarray, flow, seed: int, count: int, *, 
         cv2.fillPoly(lit if rng.random() < 0.5 else deep, [np.round(tuft * SCALE * 16).astype(np.int32)], float(rng.uniform(0.4, 1)), cv2.LINE_AA, 4)
     picture = lay(picture, dark, blur(deep, 1.4) * where * strength)
     return lay(picture, light, blur(lit, 1.4) * where * strength)
+
+
+def without(picture: np.ndarray, spot: np.ndarray, reach: int = 4) -> np.ndarray:
+    """What is round a spot drawn on through it: for a small thing taken off a plain ground."""
+    small = (reduced(picture) * 255).astype(np.uint8)
+    ground = cv2.inpaint(small, (reduced(spot) > 0.02).astype(np.uint8), reach, cv2.INPAINT_TELEA)
+    return lay(picture, enlarged(ground / 255), blur(spot, 0.5 * SCALE))
 
 
 def enlarged(painting: np.ndarray) -> np.ndarray:

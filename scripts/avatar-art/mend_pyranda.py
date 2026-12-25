@@ -5,18 +5,7 @@ import cv2
 import numpy as np
 
 from brush import blur, grid, lay, lighten
-from mend import BIG, SCALE, curve, enlarged, fur, mended, ribbon, shape
-
-
-def ramp(value: np.ndarray, start: float, end: float) -> np.ndarray:
-    t = np.clip((value - start) / (end - start), 0, 1)
-    return t * t * (3 - 2 * t)
-
-
-def toned(value: np.ndarray, stops) -> np.ndarray:
-    """A color for each value, between the stops (value, color)."""
-    at = [s[0] for s in stops]
-    return np.stack([np.interp(value, at, [s[1][c] / 255 for s in stops]) for c in range(3)], -1)
+from mend import BIG, SCALE, curve, enlarged, fur, mended, places, ramp, ribbon, shape, toned
 
 
 def flame(source: np.ndarray, outline: np.ndarray, base, to, size: float, turn: float, fade: float):
@@ -42,8 +31,7 @@ def gilded(picture: np.ndarray, cream: np.ndarray, inside: np.ndarray, stops) ->
 
 def soft(painting: np.ndarray, other) -> np.ndarray:
     big = enlarged(painting)
-    x, y = grid(BIG)
-    x, y = x / SCALE, y / SCALE
+    x, y = places()
     new = big.copy()
 
     # The body under the old collar: cream chest, rust shoulder.
@@ -105,8 +93,7 @@ def soft(painting: np.ndarray, other) -> np.ndarray:
 
 def anime(painting: np.ndarray, other) -> np.ndarray:
     big = enlarged(painting)
-    x, y = grid(BIG)
-    x, y = x / SCALE, y / SCALE
+    x, y = places()
     new = big.copy()
     ink = np.array((48, 14, 20)) / 255
 
