@@ -94,7 +94,7 @@ pictures players upload. The Kids category would forbid all of that.
 Squad up against giant raid bosses, 1v1 your bestie in real-time duels, or battle it out in 2v2 and free-for-all. 18 cute fighters, 9 elements, zero chill.
 ```
 
-### Description (2,232 / 4,000)
+### Description (2,259 / 4,000)
 
 ```description
 Cute fighters. Real-time chaos. Your squad.
@@ -124,7 +124,7 @@ HANG OUT
 - Your party hangs out in the leader's den: eight dens to choose from
 
 DRESS TO IMPRESS
-- Hundreds of skins in five rarities, all for coins you earn by playing
+- Hundreds of skins in five rarities, all for in-game coins or Void Shards you can earn by playing
 - Try anything on for free before you buy it with coins
 - Pets that follow you everywhere: a Sproutling, a Quillpup or a Shellkin
 
@@ -141,15 +141,15 @@ Six languages: English, Vietnamese, Spanish, Simplified Chinese, Japanese and Ko
 Questions or feedback: tussletails.com/support
 ```
 
-Every number checked against `main` on 8 Dec 2026: 18 `FIGHTER_IDS` and
+Every number checked against `main` on 8 Dec 2026, and again on 25 Dec: 18 `FIGHTER_IDS` and
 their 9 elements (`packages/shared/src/index.ts`), best of five
 (`RULES.roundsToWin` 3), seven raid bosses (`raid-roster.ts`), 70
 `SPIRE_FLOORS` (`spire.ts`), eight courts, eight dens, levels 1 to 100 and
-Golden Hour as the README's "What's in the game" states them. Coins could
-not be bought with money when this was written; since 1.1 the Founder Pack
-gives 6,000, so "all for coins you earn by playing" needs new words, with the
-owner's approval, in the next version. Recheck them before a
-later version's text goes out (CLAUDE.md, "What goes out uses the latest
+Golden Hour as the README's "What's in the game" states them. The skins
+line is new in 1.2 (the owner approved it on 25 Dec 2026, PT): since 1.1 the
+Founder Pack sells 6,000 coins, so it no longer says "all for coins you earn
+by playing". Every other line is 1.1's. Recheck them before a later version's
+text goes out (CLAUDE.md, "What goes out uses the latest
 information").
 
 ### Keywords (98 / 100 bytes)
@@ -286,8 +286,13 @@ the mode's pictures, sounds and words out of the app; "a small amount" needs
 
 **The owner approved both texts** on 25 Dec 2026 (PT), as they stand at
 `4f3ade1`: What's New and the notes for the reviewer. They replace the ones
-approved on 24 Dec, from before Orb Ball. A change of meaning in either text
-goes back to the owner first.
+approved on 24 Dec, from before Orb Ball. Later the same day the owner approved
+two more sentences: how the reviewer reaches Orb Ball (the Plaza opens at
+level 4, `feature-unlocks.ts`), and the description's skins line.
+
+**Paste for 1.2:** What's New and the notes from this section, and the
+[description](#description-2259--4000) from section 3, which is whole and up to date.
+A change of meaning in any of them goes back to the owner first.
 
 They say what iPhone and iPad players get since 1.1's build (`cfb6c90`),
 checked against `main` at `cbaf9b8`. **Read both again against the build that
@@ -347,19 +352,40 @@ Left out on purpose:
   raid (#1724); a pinch in the Plaza that starts on somebody (#1711); the
   Galaxy entrance's tail (#1713); marks in the Shop (#1661, #1668).
 
-### Notes for the reviewer, 1.2
+### Notes for the reviewer, 1.2 (3,480 / 4,000)
 
-Paste above the notes in section 6, which still hold (the Founder Pack is
-described there).
+The whole field, ready to paste: what is new in 1.2, then section 6's notes
+word for word, from "TussleTails is a real-time online battle game". They hold
+no login: the demo account's goes in its own fields in App Store Connect.
 
 ```notes
 What changed in version 1.2: a more responsive ball game in the Plaza, small rewards for winning with a friend, new entrance and victory animations for some skins, a Lobby menu that makes room when a fighter's entrance or victory animation plays, still pictures of entrances and victories at the Low graphics setting and with Reduce motion, Plaza controls sized for each iPad, and bug fixes. Accounts, chat, moderation and the in-app purchase work as in version 1.1, and the app collects the same types of data.
 
-To try the ball game (Orb Ball): in the Lobby, tap PLAZA at the top and walk onto the pitch. Bots fill any empty spots, so one person can play. Beside the ball, the Dash button becomes Kick.
+To try the ball game (Orb Ball): log in with the demo account (the Plaza opens at level 4), then in the Lobby tap PLAZA at the top and walk onto the pitch. Bots fill any empty spots, so one person can play. Beside the ball, the Dash button becomes Kick.
 
 To see the rewards for winning with a friend: log in with the demo account, then in the Lobby tap Missions. The first raid or Spire floor won with someone on your friends list pays 60 in-game coins, once a day. Earning it takes two saved accounts that are friends. Raids and the Spire can still be played alone.
 
 The app also contains unfinished code for a future story mode, with the names, short descriptions and artwork of the rewards planned for it. The mode's painted scenes, recorded sounds and dialogue are not in the app. The mode is switched off in this version: players cannot open it or earn its rewards, and turning it on would take a new version of the app.
+
+TussleTails is a real-time online battle game for iPhone and iPad, played in landscape only.
+
+How to try it quickly:
+1. Open the app and confirm a birth month and year (13 or older).
+2. Tap "Play as a guest", or Log in with the demo account above, or Sign in with Apple.
+3. In the Lobby, tap PLAY. "Vs AI" (Easy, Normal or Hard) plays a full match alone against a bot, with no other players needed. Quick Match, 2v2 and Free-for-all fill empty seats with bots if nobody else is searching.
+4. Move with the left joystick; aim and cast with the skill buttons on the right.
+
+Also in the app: Raids and the Spire (co-op against bosses, playable alone), the Plaza (a shared hangout), the Shop (skins and pets for in-game coins and Void Shards), Friends and chat.
+
+Accounts: guests play without any personal data. An account (email and password, or Sign in with Apple) keeps progress across devices and the web version. Account deletion is in Settings > Player card > Delete account and removes the account and its data at once.
+
+Safety: chat text is filtered on the server, links and contact details are refused, guests and strangers get quick chat only. Every message and player picture can be reported, and players can block and mute. Reports reach the developer, who acts on them.
+
+In-app purchase: one Non-Consumable, the Founder Pack (product ID com.litojace.elementarena.founder), once per account. It gives 6,000 in-game coins plus three cosmetics only the pack gives: the Founder frame, the Founder aura and the "Founder" title. To find it, log in with the demo account above, then in the Lobby tap Shop > Today: the Founder card is at the top, with "Buy" and "Restore purchases". Guests can't buy: the card asks them to save their account first, so a purchase is never lost. Everything else in the Shop is paid for with in-game coins and Void Shards earned by playing; nothing else is sold for real money.
+
+There are no ads, no loot boxes and no tracking.
+
+The game needs an internet connection: it talks to our game server for matches.
 ```
 
 How the story mode paragraph was checked, on `main` at `cbaf9b8`: the web
@@ -378,7 +404,8 @@ and its files read.
   is built. A reward's name shows only to a player who owns it, and only
   story stages give them.
 
-Check it again against the build that goes out, with `STORY_MODE_ON` off.
+Checked again on 1.2's commit, `f96f222`, with `STORY_MODE_ON` off: the same.
+If another commit goes out, check it there.
 
 ## 4. Age rating
 
@@ -512,7 +539,8 @@ the reviewer sees Buy.
 ### Notes for the reviewer (2,040 / 4,000)
 
 **The owner approved these notes on 21 Dec 2026** (PT); in 1.1 they go below
-the notes of section 3b. A change of meaning goes back to the owner first.
+the notes of section 3b, and 1.2's block (section 3c) ends with them: change
+both together. A change of meaning goes back to the owner first.
 Keep `FOUNDER_PACK_ENABLED` on ([founder-pack.md](founder-pack.md)) while
 Apple reviews a version, or the reviewer finds no card.
 
