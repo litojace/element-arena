@@ -39,6 +39,11 @@ pixels of the finished picture change, and puts marks only there, clear of
 edges, lines and patches. A mark that a later Awakening stage covers must be
 covered whole (a cape), never cut.
 
+Where the lines of a part leave no room at all in a view (Lumoth's veined
+wings and striped body), marks may cross them on the wings or the tail, and on
+the body only when nothing else is left. A rune has a thin dark edge under its
+light lines (`RUNE_EDGE`), so it reads on a pale belly as on dark fur.
+
 `tests/visual/pattern-marks.spec.ts` looks for every mark in the finished
 pictures at every stage and fails on one that is cut.
 `tests/unit/pattern-marks.test.ts` checks that the data and the skins agree.

@@ -79,6 +79,16 @@ describe("the marks of a skin's print", () => {
       }
   });
 
+  it("have a dark edge if they are runes: thin lines on a pale belly", () => {
+    const rune = marksSvg("runes", [[100, 100, 8, 0]], "#ffd95a");
+    const [edge, line] = [...rune.matchAll(/<path [^>]*>/g)].map(([p]) => p);
+    const width = (path: string) =>
+      Number(/stroke-width="([\d.]+)"/.exec(path)?.[1]);
+    expect(line).toContain("#ffd95a");
+    expect(edge).not.toContain("#ffd95a");
+    expect(width(edge) - width(line)).toBeGreaterThanOrEqual(1.4);
+  });
+
   it("change sides with the picture when it faces right", () => {
     const left = marksOn("voltkit", "voltkit-stormcrown", "left", "body");
     const right = marksOn("voltkit", "voltkit-stormcrown", "right", "body");

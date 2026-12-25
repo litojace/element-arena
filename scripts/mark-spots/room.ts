@@ -31,11 +31,18 @@ const SIDE = BOX[2] * FINE;
  */
 const seenAt = (kind: MarkKind) => (kind === "runes" ? 62 : 34);
 /**
- * Two pixels this far apart within a unit are an edge no mark crosses: a
- * line, a patch. Where that leaves no mark at all (a belly's soft stripes),
- * only the strong ones count.
+ * Two pixels `edges` apart within a unit are an edge no mark crosses: a line,
+ * a patch. Where that leaves no mark at all in a view, only the strong lines
+ * count, and then not even those: first with none on the `body`, whose
+ * stripes are in full sight, then there too.
  */
-const EDGES = [52, 90, 150] as const;
+const TRIES = [
+  { edges: 52, body: true },
+  { edges: 90, body: true },
+  { edges: 150, body: false },
+  { edges: 150, body: true },
+] as const;
+type Try = (typeof TRIES)[number];
 /** Clear room kept between a mark and what cuts it off (units). */
 const CLEAR = 1.8;
 /**
@@ -228,13 +235,18 @@ function largestAt(
 }
 
 /** A skin's marks in one view: part → its marks, four numbers each. */
-async function placeMarks(print: PrintedSkin, view: MarkView, edges: number) {
+async function placeMarks(
+  print: PrintedSkin,
+  view: MarkView,
+  { edges, body }: Try,
+) {
   const rules = markRules(print.kind);
   const random = seeded(`${print.skin} ${view}`);
   const [least, most] = rules.sizes;
   const placed: { x: number; y: number; reach: number }[] = [];
   const out: Partial<Record<CreaturePart, number[]>> = {};
   for (const [part, stages] of await pixelsByPart(print, view, edges)) {
+    if (part === "body" && !body) continue;
     const first = stages[0].shown;
     // At the first stage it shows; later ones may cover it whole.
     const rooms = stages.map(({ shown, hidden }, i) =>
@@ -295,8 +307,8 @@ export async function placeSkin(print: PrintedSkin) {
     Record<MarkView, Awaited<ReturnType<typeof placeMarks>>>
   > = {};
   for (const view of MARK_VIEWS)
-    for (const edges of EDGES) {
-      const marks = await placeMarks(print, view, edges);
+    for (const room of TRIES) {
+      const marks = await placeMarks(print, view, room);
       if (!Object.keys(marks).length) continue;
       views[view] = marks;
       break;
