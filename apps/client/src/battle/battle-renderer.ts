@@ -21,6 +21,7 @@ import {
 } from "./battle-state";
 import { soundedChampions } from "./scene-draw";
 import { matchRecordings } from "./match-recordings";
+import { courtResting } from "./results-rest";
 import { fitDesktopBattleHud } from "../desktop-battle-layout";
 import { capGameFrames, type FrameCap, screenHz } from "../frame-cap";
 import { softwareRendering } from "../gpu-check";
@@ -470,7 +471,8 @@ export function ensureBattleRenderer() {
     fitRenderer,
   );
 }
-/** A hidden battle canvas must not compete with the menu or Shop preview. */
+/** A hidden battle canvas must not compete with the menu or Shop preview,
+ *  nor draw on behind the results (results-rest.ts). */
 export function syncBattleLoop() {
   if (!gameInstance) return;
   const Phaser = Ph;
@@ -503,6 +505,7 @@ export function syncBattleLoop() {
       });
     previous.destroy(true);
     if (previous.isRunning && !previous.loop.running) previous.loop.wake();
-  } else if (gameInstance.isRunning && !gameInstance.loop.running)
+  } else if (courtResting()) gameInstance.loop.sleep();
+  else if (gameInstance.isRunning && !gameInstance.loop.running)
     gameInstance.loop.wake();
 }
