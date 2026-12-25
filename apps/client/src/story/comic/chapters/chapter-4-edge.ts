@@ -117,7 +117,10 @@ export const CHAPTER_4_EDGE: Comic = {
           props: [whirl, ...lost, itsBell],
           caption: "story.ch4.edge.dew",
           captionAt: 200,
-          captionLeft: 22,
+          // Past the tree, on the pale clouds.
+          captionLeft: 27,
+          captionTop: 2,
+          captionInk: true,
           bubbles: [
             {
               who: "dew",

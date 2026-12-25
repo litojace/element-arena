@@ -54,7 +54,7 @@ export const CHAPTER_4_DOME: Comic = {
           camera: {
             from: { x: 38, y: -44, zoom: 2 },
             to: AT_THE_STAND,
-            at: 1700,
+            at: 1300,
             ms: 1500,
           },
           actors: [
@@ -73,7 +73,11 @@ export const CHAPTER_4_DOME: Comic = {
             },
           ],
           caption: "story.ch4.dome.nebulaSlept",
-          captionAt: 200,
+          // Once the camera is back on the dark of the dome, past the
+          // telescope's end.
+          captionAt: 2700,
+          captionLeft: 45,
+          captionTop: 2,
         },
       ],
     },

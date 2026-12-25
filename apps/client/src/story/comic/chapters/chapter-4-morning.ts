@@ -620,8 +620,9 @@ const finishedBoo: ComicPanel = {
   width: 1,
   ms: 4600,
   camera: {
-    from: { x: -8, y: -4, zoom: 1.3 },
-    to: { x: -12, y: -6, zoom: 1.42 },
+    // Down past the bright cloud: the roof's dark behind the words.
+    from: { x: -8, y: -24, zoom: 1.5 },
+    to: { x: -12, y: -25, zoom: 1.6 },
     ms: 4000,
   },
   actors: [
