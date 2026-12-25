@@ -110,6 +110,7 @@ import {
   emotePose,
   restPose,
 } from "./plaza-emote-moves";
+import { turnsOutward } from "./plaza-arms";
 import { gaitPose } from "./plaza-gait";
 import { fitPlazaToScreen } from "./plaza-screen-size";
 import { shownView, stepPlazaView } from "./plaza-view";
@@ -202,6 +203,7 @@ import {
   cheerWearer,
   drawWornBehind,
   drawWornFront,
+  shownFace,
   wearsHalo,
   greetWearer,
 } from "./plaza-cosmetics";
@@ -4439,6 +4441,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     if (!sp) return;
     const move = rigMove(b);
     b.rigged = !!move;
+    b.turned = !!move?.turned;
     const { bob, rot, sq } = bodyPose(b, time);
     b.bob = bob;
     const gait = move ? null : gaitMove(b, time, rot, sq);
@@ -4467,7 +4470,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         : gait && { rig: gait.rig, pose: gait.pose },
       x: b.x + (move ? move.step * b.face : 0),
       feet: b.y - b.z - bob,
-      face: b.face,
+      face: shownFace(b),
       rot,
       sq,
     };
@@ -4606,7 +4609,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       }
     }
     b.rigStep = step; // (tests)
-    return { pose: b.pose, step };
+    return { pose: b.pose, step, turned: turnsOutward(m, rig.low) };
   }
   /**
    * A body walking or standing on its rig this frame (plaza-gait.ts), or

@@ -502,3 +502,32 @@ test("a leaf held up stays beside the head through a wave", async ({
   expect(green, "the leaf's green past the head").toBeGreaterThan(150);
   expect(errors).toEqual([]);
 });
+
+test("a hug turns an umbrella away from the partner, and back after it", async ({
+  page,
+}) => {
+  await page.setViewportSize(PHONE);
+  const errors = await openPlaza(page);
+  await page.evaluate(() => {
+    const { P } = (window as any).__plaza;
+    P.character = "cindrake";
+    P.skin = { skin: "cindrake-rainy-day", stage: 3 };
+  });
+  /** Which way you are drawn, against the way you face. */
+  const drawn = (hugging: boolean) =>
+    page.evaluate((hugging) => {
+      const p = (window as any).__plaza;
+      if (hugging) p.startPair(p.P, "hug");
+      else p.P.pairT = p.P.emoteT = 0;
+      return new Promise((done) =>
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() =>
+            done([p.rigged(p.P), p.P.look.face * p.P.face]),
+          ),
+        ),
+      );
+    }, hugging);
+  await expect.poll(() => drawn(true), { timeout: 60_000 }).toEqual([true, -1]);
+  await expect.poll(() => drawn(false)).toEqual([false, 1]);
+  expect(errors).toEqual([]);
+});

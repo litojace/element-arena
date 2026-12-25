@@ -237,6 +237,11 @@ const freePawUp = ({ keys }: EmoteMove) =>
 const freePawAlone = (move: EmoteMove) =>
   freePawUp(move) && move.keys.every(({ armR = 0 }) => armR > -UP);
 
+/** With a partner the free paw is the near one: whoever holds something up in it
+ *  stands turned for the move, that to the outside and the other paw to them. */
+export const turnsOutward = (move: EmoteMove, low: LowArms) =>
+  !!move.meet && low.armL;
+
 /** An emote's big gestures are the free paw's (armL, plaza-emote-moves.ts).
  *  Where that one holds something up, the other paw makes them, as in battle,
  *  unless it holds something too; the body then leans the other way. */
@@ -245,7 +250,12 @@ export function gestureWithOtherPaw(
   pose: EmotePose,
   { id, low, prop }: { id: CharacterId; low: LowArms; prop?: object },
 ) {
-  if (!low.armL || prop || PLAZA_LIMBS[id]?.held) return pose;
+  if (!low.armL) return pose;
+  if (turnsOutward(move, low))
+    // Still toward the partner, for a body drawn turned.
+    for (const lean of ["x", "tilt", "head", "body"] as const)
+      pose[lean] = -pose[lean];
+  if (prop || PLAZA_LIMBS[id]?.held) return pose;
   const raise = Math.max(pose.armL, -pose.armR);
   pose.armR = -raise;
   if (!freePawUp(move)) return pose;

@@ -11,6 +11,7 @@ import {
   plazaDesign,
   plazaProp,
   rodRaise,
+  turnsOutward,
   wingArms,
   type Arm,
   type ArmPose,
@@ -193,7 +194,7 @@ describe("a 2.0 champion's arms in a Plaza emote", () => {
         expect(tail, key).toBeCloseTo(0.35);
       }
     // One paw waves: the body leans away from it, whichever it is. Moves for
-    // both paws, or toward a partner, keep their lean.
+    // both paws keep their lean.
     const leans = (key: string, low?: typeof UMBRELLA) =>
       poses(key, low).map(({ tilt, head, body }) => [tilt, head, body]);
     for (const key of ["👋", "GG"]) {
@@ -201,7 +202,7 @@ describe("a 2.0 champion's arms in a Plaza emote", () => {
       for (const [i, lean] of leans(key).flat().entries())
         expect(lean, key).toBeCloseTo(-free[i]);
     }
-    for (const key of ["❤️", "🔥", "💃", "👏", "highfive", "hug", "dance"])
+    for (const key of ["❤️", "🔥", "💃", "👏"])
       expect(leans(key), key).toEqual(leans(key, NOTHING_UP));
     // A clap swings both paws down each time: the tail stays out of it.
     for (const { tail } of poses("👏")) expect(tail).toBe(0);
@@ -210,6 +211,25 @@ describe("a 2.0 champion's arms in a Plaza emote", () => {
     // Neither needs the free paw up.
     for (const key of ["😂", "😎"])
       expect(poses(key), key).toEqual(poses(key, NOTHING_UP));
+  });
+
+  // The umbrella's paw is the one by the partner: the high five missed, and
+  // a hug had the umbrella over the partner's face.
+  it("with a partner the umbrella turns outside, the other paw to them", () => {
+    for (const id of KEEPS_DRY)
+      for (const kind of ["highfive", "hug", "dance"]) {
+        const move = EMOTE_MOVES[kind];
+        expect(turnsOutward(move, UMBRELLA)).toBe(true);
+        expect(turnsOutward(move, NOTHING_UP)).toBe(false);
+        const pose = () => emotePose(move, 0.7, 1.3),
+          own = pose(),
+          turned = gestureWithOtherPaw(move, pose(), { id, low: UMBRELLA });
+        // Drawn turned, so what leans to the partner leans the other way.
+        for (const lean of ["x", "tilt", "head", "body"] as const)
+          expect(turned[lean], `${id} ${kind} ${lean}`).toBeCloseTo(-own[lean]);
+      }
+    for (const key of ["👋", "❤️", "💃"])
+      expect(turnsOutward(EMOTE_MOVES[key], UMBRELLA), key).toBe(false);
   });
 
   it("an umbrella swings no further than that on a walk, from every side", () => {
