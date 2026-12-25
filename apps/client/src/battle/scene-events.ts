@@ -105,7 +105,7 @@ export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
     event.kind === "raid-impact" &&
     !deck &&
     // The redrawn attacks break the floor out to their own edge.
-    !(state?.raid && kit.bossSkillsOf(state.raid.boss)) &&
+    !(state?.raid && kit.drawnAnew(state.raid)) &&
     // A mirror turning rings its own chime (raid-prismatail-atrium.ts).
     !kit.isMirrorTurnImpact(state?.raid, event)
   ) {

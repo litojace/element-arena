@@ -1,8 +1,12 @@
 // The one switch for the bosses' new attack effects (Boss skills 2.0). Take a
 // boss out of REDRAWN to bring its version 1 effects back (the ids are the
 // old names: packages/shared/src/raid-roster.ts).
-import type { RaidWarning } from "../../../../packages/shared/src/raid";
+import type {
+  RaidState,
+  RaidWarning,
+} from "../../../../packages/shared/src/raid";
 import type { RaidBossId } from "../../../../packages/shared/src/raid-roster";
+import { isBossCourt } from "../boss-court";
 
 /** The bosses whose attacks have been drawn anew. */
 export type RedrawnBoss = Extract<
@@ -35,6 +39,13 @@ export function useBossSkills(id: RedrawnBoss, on: boolean) {
 /** Whether a boss's attacks are drawn anew. */
 export const bossSkillsOf = (id: RaidBossId): id is RedrawnBoss =>
   active.has(id);
+/**
+ * Whether this fight's attacks are drawn anew: the redrawn ones are drawn from
+ * the boss, so one that a Spire captain borrows keeps its version 1 drawing.
+ * What stands in for a version 1 drawing asks this, never bossSkillsOf alone.
+ */
+export const drawnAnew = (raid: Pick<RaidState, "boss" | "spire">) =>
+  bossSkillsOf(raid.boss) && isBossCourt(raid);
 
 /** An attack that leaves a part of the body out there after it strikes (s). */
 const PART_OUT: Partial<Record<RaidWarning["kind"], number>> = {

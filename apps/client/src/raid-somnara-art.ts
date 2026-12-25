@@ -1,6 +1,6 @@
 import { paintSnoozaku, snoozakuCastsShade } from "./boss-snoozaku-rig";
 import { bossLife } from "./raid-boss-life";
-import { bossSkillsOf } from "./boss-skills/switch";
+import { drawnAnew } from "./boss-skills/switch";
 import type Phaser from "phaser";
 import type { Snapshot } from "@arena/shared";
 import {
@@ -147,9 +147,6 @@ const hushShows = (zone: { startedAt: number; until: number }, time: number) =>
   clamp01((time - zone.startedAt) / 0.2) * clamp01((zone.until - time) / 0.2);
 const easeOut = (v: number) => 1 - Math.pow(1 - clamp01(v), 3);
 
-/** Boss skills 2.0 (boss-skills/snoozaku) draws the attacks. */
-const drawnAnew = () => bossSkillsOf("somnara");
-
 /**
  * The Cloud Deck's live floor and markers as painted pieces
  * (raid-cloud-deck-pieces.ts): rune pads (idle, called, a correct or wrong
@@ -170,7 +167,7 @@ export function drawCloudDeck(
   if (!layers) return;
   const { under: U, over: O, top: T, lines } = layers;
   const low = raidMapLow(),
-    anew = drawnAnew();
+    anew = drawnAnew(state.raid!);
   // Effects begin on the first frame that shows them, and end on their own.
   for (const f of [...deckFx.pads, ...deckFx.night]) f.at ??= clock;
   deckFx.pads = deckFx.pads.filter((f) => clock - f.at! < 1.6);
@@ -458,7 +455,7 @@ export function drawSomnaraWarning(
   if (w.kind === "falling-stars") {
     g.fillStyle(danger, 0.1 + p * 0.2).fillCircle(w.x, w.y, w.radius);
     g.lineStyle(3, edge, 1).strokeCircle(w.x, w.y, w.radius);
-    if (!drawnAnew())
+    if (!drawnAnew(state.raid!))
       star(g, w.x, w.y - 65 * (1 - p), 16, 0xffdf8d, p < 0.5 ? 1 : 0.5);
     return true;
   }

@@ -11,7 +11,7 @@ import {
   type StormPoint,
 } from "../../../packages/shared/src/raid";
 import { drawAscendantStormTwinsWarning } from "./ascendant-storm-twins-art";
-import { bossSkillsOf } from "./boss-skills/switch";
+import { drawnAnew } from "./boss-skills/switch";
 import type { RaidBossCue } from "./raid-boss-motion";
 import type { LayerAt } from "./raid-layers";
 import { fxFor } from "./fx-engine";
@@ -29,8 +29,6 @@ import {
   ringPieces,
 } from "./raid-ring-pieces";
 type G = Phaser.GameObjects.Graphics;
-/** Boss skills 2.0 draw the attacks: the court and the bodies are still these. */
-const anew = () => bossSkillsOf("storm-twins");
 const TAU = Math.PI * 2;
 function bolt(g: G, a: StormPoint, b: StormPoint, color: number, alpha = 1) {
   const dx = b.x - a.x,
@@ -71,7 +69,7 @@ export function drawConductorRing(
     g.lineStyle(2, 0xa3dfff, 0.2).lineBetween(a.x, a.y, b.x, b.y);
   }
   // Chain lightning stays a quick vector bolt.
-  if (r.stormChain && r.stormChain.until > state.time && !anew())
+  if (r.stormChain && r.stormChain.until > state.time && !drawnAnew(r))
     for (let i = 1; i < r.stormChain.points.length; i++)
       bolt(g, r.stormChain.points[i - 1], r.stormChain.points[i], 0xaddfff);
   paintRing(g, state, reduced, clock, posts);
@@ -152,7 +150,7 @@ function paintRing(
         sx: 1.35,
       });
   }
-  for (const [fi, f] of (anew() ? [] : (r.stormFields ?? [])).entries()) {
+  for (const [fi, f] of (drawnAnew(r) ? [] : (r.stormFields ?? [])).entries()) {
     // Drawn at the field's own radius (S.field.radius: the crisp edge at 100).
     const s = f.radius / FIELD.r;
     floor.put(A, "fieldDisc", f.x, f.y, { sx: s });
@@ -177,8 +175,8 @@ function paintRing(
         });
       }
   }
-  if (!anew()) paintPad(floor, A, state, t, reduced);
-  if (r.stormBeam && !anew()) {
+  if (!drawnAnew(r)) paintPad(floor, A, state, t, reduced);
+  if (r.stormBeam && !drawnAnew(r)) {
     const pts = r.stormBeam.points;
     for (let i = 1; i < pts.length; i++) {
       const a = pts[i - 1],
@@ -272,7 +270,7 @@ function paintRing(
       );
     }
   }
-  if (!anew()) paintMarks(g, A, state);
+  if (!drawnAnew(r)) paintMarks(g, A, state);
 }
 /** The polarity pad (+/−), drawn at its exact rim (S.polarity.padRadius). */
 function paintPad(
@@ -362,7 +360,7 @@ export function drawPolarityPieces(
   clock = state.time,
 ) {
   const r = state.raid!;
-  if (anew() || (!r.polarityPad && !r.polarities?.length)) return;
+  if (drawnAnew(r) || (!r.polarityPad && !r.polarities?.length)) return;
   const floor = stageOn(g, "arena-pieces:ring-floor", g.depth - 0.001);
   if (!floor) return;
   const A = ringAtlas(g.scene);
@@ -453,7 +451,8 @@ export function drawStormWarning(g: G, state: Snapshot, w: RaidWarning) {
   if (w.kind === "mirror-charge" || w.kind === "short-circuit")
     // An overload keeps its ring.
     return (
-      (anew() && !w.overload) || drawAscendantStormTwinsWarning(g, state, w)
+      (drawnAnew(state.raid!) && !w.overload) ||
+      drawAscendantStormTwinsWarning(g, state, w)
     );
   return w.kind === "polarity";
 }
