@@ -93,7 +93,7 @@ export const CHAPTER_3_OPENING: Comic = {
           // Down from the moon, over the dark garden, to the boat.
           camera: {
             from: { x: 0, y: 28, zoom: 1.6 },
-            to: { x: 0, y: 0, zoom: 1.03 },
+            to: { x: 0, y: 2, zoom: 1.05 },
             ms: 4000,
           },
           props: [
@@ -174,6 +174,8 @@ export const CHAPTER_3_OPENING: Comic = {
           ],
           caption: "story.ch3.opening.place",
           captionAt: 2000,
+          // Over the cloud.
+          captionTop: 2,
         },
       ],
     },
