@@ -26,6 +26,8 @@ export interface ReplayedFight {
   still?: boolean;
   /** How far apart the pairs start (330: all on screen). */
   apart?: number;
+  /** Knocked out from the start, by place in `heroes`; one a team at most. */
+  down?: number[];
 }
 
 /** Four of them make a 2v2 or a free-for-all, the first two a duel. */
@@ -137,6 +139,7 @@ export async function startFight(page: Page, fight: ReplayedFight) {
         Math.random = () =>
           (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296;
         a.players.forEach((p: any, i: number) => {
+          if (c.down.includes(i)) return void (p.hp = 0);
           p.hp = Math.max(p.hp, 500);
           p.ult = 100;
           if (p.lives) p.lives = 9;
@@ -162,7 +165,12 @@ export async function startFight(page: Page, fight: ReplayedFight) {
         w.__push();
       };
     },
-    { ...fight, apart: fight.apart ?? 330, wears: fight.wears ?? {} },
+    {
+      ...fight,
+      apart: fight.apart ?? 330,
+      wears: fight.wears ?? {},
+      down: fight.down ?? [],
+    },
   );
 }
 

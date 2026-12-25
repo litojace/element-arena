@@ -35,12 +35,13 @@ export const FIGHT: ReplayedFight = {
   wears,
   allWear: env("ALLWEAR", "") === "1",
   apart: Number(env("APART", "330")),
+  down: env("DOWN", "").split(",").filter(Boolean).map(Number),
 };
 
 /** Adds this run's numbers to PACE_OUT, one line of JSON. */
 export function record(numbers: object) {
-  const { mode, court, level } = FIGHT;
-  const line = { tag: TAG, level, mode, court, worn, ...numbers };
+  const { mode, court, level, down } = FIGHT;
+  const line = { tag: TAG, level, mode, court, worn, down, ...numbers };
   if (process.env.PACE_OUT)
     appendFileSync(process.env.PACE_OUT, JSON.stringify(line) + "\n");
   else console.log(JSON.stringify(line));

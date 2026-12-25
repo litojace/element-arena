@@ -18,6 +18,8 @@ export interface FrameCost {
   uploads: number;
   targets: number;
   programs: number;
+  /** Vertices sent to the chip, in KB. */
+  sentKB: number;
   /**
    * By layer ("type|depth|blend mode|texture"): the area filled, in screens
    * (cut at its edges), and triangles.
@@ -140,6 +142,15 @@ function installProbe() {
       return f.apply(this, a);
     };
   };
+  const send = gl.bufferSubData;
+  gl.bufferSubData = function (
+    target: number,
+    at: number,
+    data: ArrayBufferView,
+  ) {
+    if (on) rec.sentKB += data.byteLength / 1024;
+    return send.call(this, target, at, data);
+  };
   count("bindTexture", "binds");
   count("texImage2D", "uploads");
   count("texSubImage2D", "uploads");
@@ -198,7 +209,15 @@ function installProbe() {
         for (const o of s.children.list) wrap(o);
       }
     const top = game.scene.getScene("arena").children.length;
-    rec = { by: {}, draws: 0, binds: 0, uploads: 0, targets: 0, programs: 0 };
+    rec = {
+      by: {},
+      draws: 0,
+      binds: 0,
+      uploads: 0,
+      targets: 0,
+      programs: 0,
+      sentKB: 0,
+    };
     on = true;
     cur = "none";
     for (const P of pipes) P.__from = 0;
