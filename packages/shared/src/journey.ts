@@ -124,6 +124,10 @@ export const SEASON_THEMES = {
     dark: "#25364d",
     entrance: "#9ff3d8",
     entranceCore: "#f2fff9",
+    auraText:
+      "Two little stars sled around you on a snowy trail between the pines",
+    entranceText: "Stars roll down snowy trails and stop at your feet",
+    victoryText: "Stars turn into a fox with a northern-lights tail",
   },
   ember: {
     name: "Ember Festival",
@@ -135,6 +139,9 @@ export const SEASON_THEMES = {
     // peach, then a plain orange, melted into the wood).
     entrance: "#ff6a1f",
     entranceCore: "#ffd23f",
+    auraText: "A paper festival dragon wiggles and dances around you",
+    entranceText: "Falling stars feed a festival bonfire behind you",
+    victoryText: "A firebird rises from the coals and spreads its wings",
   },
   tide: {
     name: "Tidal Voyage",
@@ -143,6 +150,10 @@ export const SEASON_THEMES = {
     dark: "#20354d",
     entrance: "#86deff",
     entranceCore: "#f0fbff",
+    auraText:
+      "You stand on an old sea chart while a tiny ship sails around you",
+    entranceText: "A wave lifts a paper boat up behind you",
+    victoryText: "A whale made of stars leaps right behind you",
   },
   astral: {
     name: "Astral Carnival",
@@ -151,6 +162,9 @@ export const SEASON_THEMES = {
     dark: "#302a50",
     entrance: "#d2b0ff",
     entranceCore: "#fff3fd",
+    auraText: "Your own carousel: three ponies ride up and down around you",
+    entranceText: "A popcorn cart pops you a whole tub of stars",
+    victoryText: "A Ferris wheel lights up beside you, star by star",
   },
 } as const;
 export type SeasonTheme = keyof typeof SEASON_THEMES;
@@ -195,13 +209,13 @@ export const LEVEL_ITEMS: JourneyItem[] = [
     "trailblazer-aura",
     "Trailblazer aura",
     "aura",
-    "Compass sparks orbit your feet",
+    "A little trail loops around you, with pawprints and flags on a rope",
   ),
   rewardItem(
     "meteor-finale",
     "Meteor finale",
     "victory",
-    "Three falling stars burst around your celebration",
+    "Three falling stars hit the floor and shoot up sparks",
   ),
   rewardItem(
     "champion-laurel",
@@ -215,7 +229,7 @@ export const LEVEL_ITEMS: JourneyItem[] = [
     "astral-aura",
     "Astral aura",
     "aura",
-    "Violet diamonds travel along two crossing orbits",
+    "Two brass hoops cross around you, a star riding each, over a turning dial",
     "#d2b0ff",
     "#ffb5da",
   ),
@@ -241,7 +255,7 @@ export const LEVEL_ITEMS: JourneyItem[] = [
     "solar-aura",
     "Solar aura",
     "aura",
-    "A blazing sun ring with turning corona rays and orbiting flares",
+    "A great golden sun turns under your feet while three baby suns ride around it",
     "#ffc85a",
     "#ff8a4c",
   ),
@@ -265,7 +279,7 @@ export const LEVEL_ITEMS: JourneyItem[] = [
     "element-master-frame",
     "Element Master frame",
     "frame",
-    "A prismatic crown set with all eight element gems",
+    "A prismatic crown set with element gems",
     "#fff1c4",
     "#b6a0ff",
   ),
@@ -288,7 +302,7 @@ export const SEASON_ITEMS: JourneyItem[] = (
     `season-${theme}-aura`,
     `${p.name} aura`,
     "aura",
-    "Orbiting diamonds and a two-tone halo",
+    p.auraText,
     p.color,
     p.accent,
   ),
@@ -296,7 +310,7 @@ export const SEASON_ITEMS: JourneyItem[] = (
     `season-${theme}-entrance`,
     `${p.name} entrance`,
     "entrance",
-    "Arrive in a fall of this season’s stars",
+    p.entranceText,
     p.entrance,
     p.accent,
   ),
@@ -304,7 +318,7 @@ export const SEASON_ITEMS: JourneyItem[] = (
     `season-${theme}-victory`,
     `${p.name} finale`,
     "victory",
-    "A constellation of falling stars",
+    p.victoryText,
     p.color,
     p.accent,
   ),
@@ -321,7 +335,7 @@ export const COLLECTION_FRAMES = [
       "void-frame",
       "Void Knight frame",
       "frame",
-      "Black steel, violet runes and crossed swords: collect all sixteen Void Knights",
+      "Black steel, violet runes and crossed swords: collect every Void Knight",
       "#b48cff",
       "#efe6ff",
     ),
@@ -332,7 +346,7 @@ export const COLLECTION_FRAMES = [
       "cyber-frame",
       "Cyber Mecha frame",
       "frame",
-      "Chrome plates, neon circuits and a V-fin: collect all sixteen Cyber Mechas",
+      "Chrome plates, neon circuits and a V-fin: collect every Cyber Mecha",
       "#3ff0ff",
       "#dfe6f0",
     ),
@@ -407,18 +421,41 @@ export const STORY_ENTRANCE = rewardItem(
   "trails-end-entrance",
   "Trail's End entrance",
   "entrance",
-  "A boulder thuds down, bursts into fluffy wool and scatters amber sparks. Every star of Stonewool Vale, and it shows",
+  "A boulder thuds down, cracks open on a heap of fluffy wool and scatters amber sparks. Every star of Stonewool Vale, and it shows",
   "#f6eedb",
   "#ffb43a",
 );
 export const STORY_ITEMS = [STORY_FRAME, STORY_ENTRANCE];
-/** Every reward-only item: the Journey's, the collection frames, the Cup's, the Founder pack's and Story mode's. */
+/**
+ * What only winning with friends gives (docs/party-wins.md): the frame for
+ * wins on 7 different days, the finale for 15. Never sold, Epic
+ * (cosmetic-tier.ts); reward-only rows of arena_shop_items, as Story mode's.
+ */
+export const PARTY_FRAME = rewardItem(
+  "besties-frame",
+  "Besties frame",
+  "frame",
+  "One bracelet, two best friends. Win side by side on 7 different days and it's yours",
+  "#5eead4",
+  "#ff8fa8",
+);
+export const PARTY_FINALE = rewardItem(
+  "high-five-finale",
+  "High Five",
+  "victory",
+  "Two big paws meet right beside you. Win side by side on 15 different days and it's yours",
+  "#ffd65b",
+  "#8fd3ff",
+);
+export const PARTY_ITEMS = [PARTY_FRAME, PARTY_FINALE];
+/** Every reward-only item: the Journey's, the collection frames, the Cup's, the Founder pack's, Story mode's and the ones won with friends. */
 export const REWARD_ITEMS: JourneyItem[] = [
   ...JOURNEY_ITEMS,
   ...COLLECTION_FRAMES,
   CUP_FRAME,
   ...FOUNDER_ITEMS,
   ...STORY_ITEMS,
+  ...PARTY_ITEMS,
 ];
 export const JOURNEY_ITEM_BY_ID: Record<string, JourneyItem> =
   Object.fromEntries(REWARD_ITEMS.map((i) => [i.id, i]));

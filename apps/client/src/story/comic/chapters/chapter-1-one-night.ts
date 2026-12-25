@@ -5,6 +5,7 @@
  * night the ground answers. Then what comes next.
  */
 import type { Comic } from "../comic-types";
+import { nextChapterPage } from "../comic-caption";
 import { noteBack } from "../hum-so-far";
 import { KEEPER_NOTES } from "../cues/notes";
 
@@ -98,8 +99,9 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
             },
             {
               text: "mm~",
-              x: 88,
-              bottom: 34,
+              // Beside the acorn, clear of its face and of the bubble over it.
+              x: 89,
+              bottom: 5,
               tilt: -6,
               size: "soft",
               at: 4600,
@@ -422,19 +424,29 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
           props: [
             {
               picture: "rubble-fall-late",
-              spot: { x: 12, bottom: 18, height: 34 },
-              at: 1130,
+              spot: { x: 12, bottom: -22, height: 34 },
+              until: 1810,
               over: 120,
-              until: 1880,
-              slide: { from: { x: 0, y: -80 }, at: 1130, ms: 640, falls: true },
+              slide: {
+                from: { x: 0, y: -135 },
+                at: 940,
+                ms: 860,
+                falls: true,
+                lands: 14,
+              },
             },
             {
               picture: "rubble-fall-late",
-              spot: { x: 88, bottom: 18, height: 34 },
-              at: 1210,
+              spot: { x: 88, bottom: -22, height: 34 },
+              until: 1890,
               over: 120,
-              until: 1960,
-              slide: { from: { x: 0, y: -80 }, at: 1210, ms: 640, falls: true },
+              slide: {
+                from: { x: 0, y: -135 },
+                at: 1020,
+                ms: 860,
+                falls: true,
+                lands: 14,
+              },
             },
           ],
           actors: [
@@ -567,14 +579,14 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
               who: "wombolder",
               pose: "idle",
               facing: "left",
-              spot: { x: 50, bottom: 15, height: 41 },
+              spot: { x: 52, bottom: 15, height: 41 },
             },
             {
               who: "you",
               pose: "idle",
               tag: true,
               facing: "right",
-              spot: { x: 28, bottom: 15, height: 36 },
+              spot: { x: 22, bottom: 15, height: 36 },
             },
             {
               who: "terradon",
@@ -588,8 +600,8 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
             {
               who: "wombolder",
               line: "story.ch1.goodbye.notOnlyOurs",
-              left: 3,
-              right: 54,
+              left: 12,
+              right: 48,
               top: 7,
               at: 500,
             },
@@ -835,7 +847,8 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
           sounds: [
             {
               text: "hmmm…",
-              x: 26,
+              // Clear of its fleece to the end of the push in.
+              x: 23,
               bottom: 8,
               tilt: -3,
               size: "soft",
@@ -846,32 +859,16 @@ export const CHAPTER_1_ONE_NIGHT: Comic = {
         },
       ],
     },
-    {
-      // What comes next: chapter 2's Keeper, only its shape.
-      id: "next",
-      panels: [
+    // What comes next: chapter 2's Keeper, only its shape.
+    nextChapterPage(2, {
+      element: "water",
+      cues: [{ at: 200, cue: "water", volume: 0.8 }],
+      props: [
         {
-          backdrop: "close",
-          element: "water",
-          width: 1,
-          ms: 2500,
-          cues: [{ at: 200, cue: "water", volume: 0.8 }],
-          camera: {
-            from: { x: 0, y: 0, zoom: 1.02 },
-            to: { x: 0, y: 0, zoom: 1.08 },
-            ms: 2500,
-          },
-          props: [
-            {
-              picture: "tidelotl-shape",
-              spot: { x: 50, bottom: 6, height: 66 },
-            },
-          ],
-          actors: [],
-          caption: "story.ch1.oneNight.next",
-          captionAt: 500,
+          picture: "tidelotl-shape",
+          spot: { x: 50, bottom: 6, height: 66 },
         },
       ],
-    },
+    }),
   ],
 };

@@ -1,9 +1,13 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import ts from "typescript";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { MESSAGES } from "../../apps/client/src/i18n/all";
-import { serverKey, serverText } from "../../apps/client/src/i18n/server-text";
+import {
+  isOperatorText,
+  serverKey,
+  serverText,
+} from "../../apps/client/src/i18n/server-text";
 
 // The server's messages in six languages (i18n/areas/server/, server-text.ts).
 // The server words its replies in English and the app looks each one up by
@@ -138,6 +142,7 @@ const NOT_FOR_PLAYERS: readonly (string | RegExp)[] = [
   "unknown",
   "Apple's answer had no player id.",
   "Raids never enter the PvP match ledger.",
+  "The party's win could not be stored.",
   "Progress took too long",
   // A story stage's room passing a result that isn't a win (story/service.ts),
   // or a room the server can't build (story/story-room.ts, arcade.ts): the
@@ -219,6 +224,32 @@ describe("serverText", () => {
       "Something new from a newer server.",
     );
     expect(serverText(undefined)).toBeUndefined();
+  });
+
+  it("keeps notes for whoever runs the server in the console", () => {
+    const log = vi.spyOn(console, "warn").mockImplementation(() => {});
+    // Every note the server has about its own setup or database…
+    const notes = messages()
+      .map((m) => m.text)
+      .filter((text) =>
+        /database|migration|supabase|server storage|configur/i.test(text),
+      );
+    expect(notes.length).toBeGreaterThan(8);
+    for (const note of notes) {
+      expect(serverText(note), note).toBe(en["server.any.wentWrong"]);
+      expect(log).toHaveBeenLastCalledWith(`[server] ${note}`);
+    }
+    log.mockRestore();
+    // …and none of the game's own lines, in any language, nor a player's
+    // name: toasts pass here too.
+    const caught = Object.entries(MESSAGES).flatMap(([lang, lines]) =>
+      Object.entries(lines as Record<string, string>)
+        .filter(([, line]) => isOperatorText(line))
+        .map(([key]) => `${lang} ${key}`),
+    );
+    expect(isOperatorText("Blocked Database.")).toBe(false);
+    expect(isOperatorText("Revisa la configuración.")).toBe(false);
+    expect(caught).toEqual([]);
   });
 
   it("carries a name or a number into the line", () => {

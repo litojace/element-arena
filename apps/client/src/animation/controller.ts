@@ -60,6 +60,9 @@ export interface AnimationPose {
   skin?: { skin: string; stage?: number } | null;
   /** Extra Mythical ambient particles allowed (at most two living fighters). */
   ambient?: boolean;
+  /** A stage that draws one still frame (Reduce motion in the menus): an
+   *  Entrance or Victory shows at full strength, with no frames to fade in. */
+  oneFrame?: boolean;
   /** Low graphics: entrances and finales without their extras. */
   plain?: boolean;
   hp: number;
@@ -87,6 +90,11 @@ export interface AnimationPose {
    * shadow on a wall (a story comic).
    */
   noEffects?: boolean;
+  /**
+   * Nothing flies off it: no spark, ember or dust, which come at random. A
+   * comic's still that its figure is measured by (comic-actors.ts).
+   */
+  noSparks?: boolean;
   /**
    * Seen close (a story comic): a puff of smoke or dust has a soft edge. At a
    * fight's size a flat disc looks the same, and costs a phone less.

@@ -310,9 +310,9 @@ for (const lang of LANGS)
           const tileBoxes = await tiles.evaluateAll((els) =>
             els.map((t) => {
               const r = t.getBoundingClientRect();
-              const label = t
-                .querySelector(".rw-label")!
-                .getBoundingClientRect();
+              const range = document.createRange();
+              range.selectNodeContents(t.querySelector(".rw-label")!);
+              const words = range.getBoundingClientRect();
               const burst = t
                 .querySelector(".rw-burst")
                 ?.getBoundingClientRect();
@@ -325,7 +325,9 @@ for (const lang of LANGS)
                         burst.left >= r.left - 0.5 &&
                         burst.right <= r.right + 0.5 &&
                         burst.top >= r.top - 0.5,
-                      clear: burst.left >= label.right - 0.5,
+                      // Measured to the words' own end: a label's box can
+                      // run on under the news.
+                      gap: burst.left - words.right,
                     }
                   : null,
                 noteLines: note
@@ -344,8 +346,8 @@ for (const lang of LANGS)
                 .soft(t.burst.inside, `${at}: ${t.id}'s news inside its tile`)
                 .toBe(true);
               expect
-                .soft(t.burst.clear, `${at}: ${t.id}'s news clear of its label`)
-                .toBe(true);
+                .soft(t.burst.gap, `${at}: ${t.id}'s news clear of its label`)
+                .toBeGreaterThanOrEqual(4);
             }
             expect
               .soft(t.noteLines, `${at}: ${t.id}'s note lines`)
@@ -368,6 +370,28 @@ for (const lang of LANGS)
                 across: [".rw-tile", ".rw-levelup", ".recap", ".records"],
               }),
               at,
+            )
+            .toEqual([]);
+          // A heading fits inside its column's padding: at 67.4 px in a 66 px
+          // column RECIBIDO passed or failed by how the browser rounded.
+          expect
+            .soft(
+              await page.locator(".recap thead th").evaluateAll((heads) =>
+                heads.flatMap((th) => {
+                  const words = document.createRange();
+                  words.selectNodeContents(th);
+                  const css = getComputedStyle(th);
+                  const room =
+                    th.getBoundingClientRect().width -
+                    parseFloat(css.paddingLeft) -
+                    parseFloat(css.paddingRight);
+                  const width = words.getBoundingClientRect().width;
+                  return width <= room
+                    ? []
+                    : [`${th.textContent}: ${width} px in ${room} px`];
+                }),
+              ),
+              `${at}: headings inside their columns`,
             )
             .toEqual([]);
           expect.soft(await layout(page, size), at).toEqual([]);

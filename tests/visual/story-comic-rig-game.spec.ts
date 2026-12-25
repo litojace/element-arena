@@ -301,3 +301,98 @@ test("no still is caught in a head tilt", async ({ page }) => {
   });
   expect(soon).toEqual(late);
 });
+
+// The cap on a fast screen's frames (frame-cap.ts) goes by the page's clock,
+// and a sheet of stills is drawn at its poses' own time, some 5.5 s in. On a
+// 120 Hz screen the cap took a sheet for one frame too many: nothing was
+// painted, and the comic opened with nobody in it (24 Dec).
+test("a 120 Hz screen paints the cast, then plays it", async ({ page }) => {
+  await bootRigs(page, COMICS[0]);
+  const seen = await page.evaluate(() => {
+    const { rigGame } = window as unknown as { rigGame: RigGame };
+    const { game } = rigGame as unknown as {
+      game: { step(now: number, delta: number): void };
+    };
+    const refresh = 1000 / 120;
+    // The loop has drawn its frames, the page open a minute: the poses' time
+    // is long past.
+    for (let i = 0; i < 10; i++) game.step(60_000 + i * refresh, refresh);
+    const painted = rigGame.paintStills().size;
+    // On a page just opened, the poses' time is still to come.
+    const host = document.createElement("div");
+    host.style.cssText = "width:400px;height:200px";
+    document.body.append(host);
+    const { performance } = window;
+    const real = performance.now;
+    performance.now = () => 1000;
+    let shown = false;
+    try {
+      rigGame.play(host, [], 1, () => (shown = true));
+      game.step(1000 + 3 * refresh, refresh);
+    } finally {
+      performance.now = real;
+    }
+    rigGame.destroy();
+    return { painted: painted > 0, shown };
+  });
+  expect(seen).toEqual({ painted: true, shown: true });
+});
+
+// One pose that didn't come out used to cost a comic its whole cast, with a
+// line in the log that didn't say on which page (24 Dec).
+test("a cast that comes out empty is painted once more", async ({ page }) => {
+  const said: string[] = [];
+  page.on("console", (m) => {
+    if (m.text().startsWith("comic ")) said.push(`${m.type()} ${m.text()}`);
+  });
+  await page.goto("/");
+  /** Open the comic, its first `empty` paintings coming out blank. */
+  const open = (empty: number) =>
+    page.evaluate(
+      async ({ src, comic, you, empty }) => {
+        const [{ ComicStage }, { ComicRigGame }] = await Promise.all([
+          import(/* @vite-ignore */ `/@fs${src}comic-stage.ts`),
+          import(/* @vite-ignore */ `/@fs${src}comic-rig-game.ts`),
+        ]);
+        const { paintStills } = ComicRigGame.prototype;
+        const read = CanvasRenderingContext2D.prototype.getImageData;
+        let paintings = 0,
+          leftOver = 0;
+        ComicRigGame.prototype.paintStills = function () {
+          leftOver += this.scene.children.list.length;
+          if (++paintings <= empty)
+            CanvasRenderingContext2D.prototype.getImageData = (_x, _y, w, h) =>
+              new ImageData(w, h);
+          try {
+            return paintStills.call(this);
+          } finally {
+            CanvasRenderingContext2D.prototype.getImageData = read;
+          }
+        };
+        try {
+          const stage = await ComicStage.open(comic, you);
+          const cast = comic.pages
+            .flatMap(({ panels }) => panels.flatMap(({ actors }) => actors))
+            .every((a) => stage.still(a)?.canvas.width);
+          stage.close();
+          return { paintings, leftOver, cast };
+        } finally {
+          ComicRigGame.prototype.paintStills = paintStills;
+        }
+      },
+      { src: SRC, comic: COMICS[0], you: YOU, empty },
+    );
+  const first = COMICS[0].pages[0].id;
+  const again = new RegExp(
+    `^warning comic ${COMICS[0].id}: page ${first} didn't paint.*halcyra`,
+  );
+  expect(await open(1)).toEqual({ paintings: 2, leftOver: 0, cast: true });
+  expect(said).toEqual([expect.stringMatching(again)]);
+  // Twice empty: the words stay to be read, and the log has an error.
+  said.length = 0;
+  expect(await open(2)).toEqual({ paintings: 2, leftOver: 0, cast: false });
+  expect(said).toEqual([
+    expect.stringMatching(again),
+    expect.stringMatching(/^error comic .*the cast didn't paint/),
+  ]);
+});

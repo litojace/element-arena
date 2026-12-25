@@ -333,7 +333,8 @@
 .lobby-fighter-art > svg,
 .lobby-fighter-art > canvas,
 .lobby-member-art > svg,
-.lobby-member-art > canvas {
+.lobby-member-art > canvas,
+.stage-scene-place > canvas {
   position: absolute;
   left: -10%;
   top: -13.86%;
@@ -345,7 +346,9 @@
    shop-preview-layout.ts, in the framing's pixels: the frame is 480 by
    500; the rig writes it on its stage as --pad-x, --pad-top and
    --pad-bottom). The box grows by the same share, so the fighter stays
-   where the art stands. */
+   where the art stands. A worn entrance or victory plays on a second canvas
+   (scene-canvas.ts): the same box with the scene's room on each side, in
+   CSS px (--room-left and the rest, written on it). */
 /* That room reaches past the screen's bottom edge on a tablet or desktop
    (33 px at 1280 by 720), and anything that reaches past the Lobby layer
    gives it that much to scroll: bringing a row of an open panel into view
@@ -356,17 +359,46 @@
    are positioned with a z-index already, so nothing else about them
    changes. */
 .lobby-fighter-art,
-.lobby-member-art {
+.lobby-member-art,
+.stage-scene-place {
   contain: layout;
 }
 .lobby-fighter-art > canvas,
-.lobby-member-art > canvas {
-  left: calc(-10% - 120% * var(--pad-x, 0) / 480);
-  top: calc(-13.86% - 123.76% * var(--pad-top, 0) / 500);
-  width: calc(120% * (480 + 2 * var(--pad-x, 0)) / 480) !important;
-  height: calc(
-    123.76% * (500 + var(--pad-top, 0) + var(--pad-bottom, 0)) / 500
+.lobby-member-art > canvas,
+.stage-scene-place > canvas {
+  left: calc(-10% - 120% * var(--pad-x, 0) / 480 - var(--room-left, 0px));
+  top: calc(-13.86% - 123.76% * var(--pad-top, 0) / 500 - var(--room-top, 0px));
+  width: calc(
+    120% * (480 + 2 * var(--pad-x, 0)) / 480 + var(--room-left, 0px) +
+      var(--room-right, 0px)
   ) !important;
+  height: calc(
+    123.76% * (500 + var(--pad-top, 0) + var(--pad-bottom, 0)) / 500 +
+      var(--room-top, 0px) + var(--room-bottom, 0px)
+  ) !important;
+}
+/* Whole CSS pixels: the browser shows a canvas on whole pixels anyway, and a
+   box of 347.7 by 441.1 shown as 348 by 441 stretched the picture by part of
+   a pixel, which softened every line in its middle (shop-preview.ts draws
+   exactly the box's pixels; docs/network-performance.md, section 32). */
+@supports (width: round(1.5px, 1px)) {
+  .lobby-fighter-art > canvas,
+  .lobby-member-art > canvas,
+  .stage-scene-place > canvas {
+    width: calc(
+      round(calc(120% * (480 + 2 * var(--pad-x, 0)) / 480), 1px) +
+        var(--room-left, 0px) + var(--room-right, 0px)
+    ) !important;
+    height: calc(
+      round(
+          calc(
+            123.76% * (500 + var(--pad-top, 0) + var(--pad-bottom, 0)) / 500
+          ),
+          1px
+        ) +
+        var(--room-top, 0px) + var(--room-bottom, 0px)
+    ) !important;
+  }
 }
 /* The live rig (lobby-screen.ts): a canvas over the artwork, in the same box,
    shown once its first pose is drawn. Then it moves on its own, so the CSS
@@ -395,14 +427,57 @@
   opacity: 1;
   z-index: 1;
 }
+/* The scene's canvas (stage-scene/scene-canvas.ts) stands in a box of its
+   own, the size of the fighter's and where it is, but under every fighter in
+   the row and over the floor's shadows. */
+.stage-scene-place {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+}
+.lobby-fighter > .stage-scene-place {
+  inset: 0;
+}
+.lobby-member > .stage-scene-place {
+  left: calc(50% - var(--seat) / 2);
+  bottom: calc(var(--floor) - var(--seat) * 0.0693);
+  width: var(--seat);
+  height: var(--seat);
+}
 /* Its own compositing layer: each frame the browser takes the canvas as it
    is, instead of repainting the Lobby around it (the glow, the podium, the
    still art). On an iPhone the Lobby ran its frames at 27 a second with our
    drawing at 1 ms, and at 59 with this layer (owner, iPhone 17 Pro Max,
    17 Nov 2026; perf-hud.ts measured both). */
 .lobby-fighter-art > canvas,
-.lobby-member-art > canvas {
+.lobby-member-art > canvas,
+.stage-scene-place > canvas {
   will-change: transform;
+}
+/* An entrance or victory where nothing moves (lobby/still-stage.ts): one
+   picture behind the fighter and one before it, each in the art's own box
+   (above), unseen until it plays. Over the floor's shadow, under every name
+   and bubble. */
+.lobby-still-scene {
+  position: absolute;
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.lobby-still-scene.is-front {
+  z-index: 1;
+}
+.lobby-fighter > .lobby-still-scene {
+  left: -10%;
+  top: -13.86%;
+  width: 120%;
+  height: 123.76%;
+}
+.lobby-member > .lobby-still-scene {
+  left: calc(50% - var(--seat) * 0.6);
+  bottom: calc(var(--floor) - var(--seat) * 0.1683);
+  width: calc(var(--seat) * 1.2);
+  height: calc(var(--seat) * 1.2376);
 }
 /* Podiums: a lit disc under your fighter and under every seat, all on the
    same floor line, tinted by the fighter's element (as in the hub redesign
@@ -502,6 +577,10 @@
     0 6px 18px rgba(0, 0, 0, 0.3),
     inset 0 1px 0 rgba(255, 255, 255, 0.12);
   transform: translateX(-50%);
+}
+/* A clause stays whole on a row where it fits (lobby/bubble-phrases.ts). */
+:is(:lang(zh), :lang(ja), :lang(ko)) .lobby-phrase {
+  display: inline-block;
 }
 /* A small phone's stage: a size smaller, still two lines at most. */
 @container (max-width: 320px) {
@@ -927,7 +1006,8 @@
 }
 /* A member reconnecting: their place is kept, drawn faded. */
 .lobby-member.is-away .lobby-member-art,
-.lobby-fighter.is-away .lobby-fighter-art {
+.lobby-fighter.is-away .lobby-fighter-art,
+.is-away > .stage-scene-place {
   opacity: 0.5;
   filter: grayscale(0.6);
 }
@@ -1169,7 +1249,7 @@
 @media (max-height: 500px) {
   .lobby-layer {
     /* 12px under the player card (42px from max(10px, safe area)), clear
-       of a frame's star row hanging below it. */
+       of a frame's foot hanging below it. */
     --lobby-top: calc(var(--hub-card-h) + 22px + var(--hub-drop, 0px));
     /* Wide enough for a small label under each icon ("Missions"): the
        stage beside it had room to spare (owner, 18 Nov). */
@@ -1437,11 +1517,6 @@
 :root body.hub-active #account-profile .account-avatar {
   width: var(--hub-card-art);
   height: var(--hub-card-art);
-}
-/* A boss frame's star row: on the card's bottom edge, under the frame's
-   bottom ornament. */
-body.hub-active #account-profile .portrait-frame .frame-stars {
-  bottom: -20%;
 }
 /* The name has the card's top row to itself (no title under it: owner,
    4 Dec), a size larger than the old card's. */

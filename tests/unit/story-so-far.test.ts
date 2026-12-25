@@ -5,8 +5,10 @@ import { describe, expect, it } from "vitest";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
 import type { StoryChapter } from "../../packages/shared/src/story/types";
 import { MESSAGES } from "../../apps/client/src/i18n/all";
+import { stampMark } from "../../apps/client/src/story/chapter-stamp";
 import { soFar, soFarPage } from "../../apps/client/src/story/world/so-far";
 import type { RegionCard } from "../../apps/client/src/story/world/world-model";
+import { storyWordIds } from "../helpers/story-words";
 
 const PREFIX = "story.sofar.";
 
@@ -44,27 +46,24 @@ describe('the Notebook\'s "So far"', () => {
     expect(soFar([card(1, "open"), card(2, "locked")])).toEqual([]);
   });
 
-  it("draws the chapter's name and its two lines", () => {
+  it("draws the chapter's stamp, its name and its two lines", () => {
     const page = soFarPage(soFar([card(1, "done")]), {
       kick: () => "Chapter 1",
-      color: () => "red",
     });
     expect(page).toContain("Cragmuff was holding the mountain up alone.");
     expect(page.match(/<p>/g)).toHaveLength(2);
+    // The same stamp as on the player card, in its Keeper's colour.
+    expect(page).toContain(stampMark(1, "earned", "wm-stamp"));
   });
 
   it("has two lines of at most 80 characters for a chapter that has any", () => {
-    const chapters = STORY_CHAPTERS.map((c) => c.id);
     for (const [lang, lines] of Object.entries(MESSAGES)) {
       const keys = Object.keys(lines).filter((k) => k.startsWith(PREFIX));
-      const ids = new Set(
-        keys.map((k) => k.slice(PREFIX.length).split(".")[0]),
-      );
-      for (const id of ids) expect(chapters, `${lang} ${id}`).toContain(id);
-      expect(keys.sort(), lang).toEqual(
-        [...ids]
-          .flatMap((id) => [`${PREFIX}${id}.one`, `${PREFIX}${id}.two`])
-          .sort(),
+      const { inGame, early } = storyWordIds(lines, PREFIX);
+      const said = [...inGame, ...early];
+      const ids = new Set(said.map((id) => id.split(".")[0]));
+      expect(said.sort(), lang).toEqual(
+        [...ids].flatMap((id) => [`${id}.one`, `${id}.two`]).sort(),
       );
       for (const key of keys)
         expect(

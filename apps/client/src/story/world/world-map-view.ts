@@ -29,6 +29,7 @@ import { spireLandmarkArt } from "./spire-landmark";
 import { esc } from "../../ui/components";
 import { comicById } from "../comic/comics";
 import { goalText } from "../story-goal-words";
+import { stampMark } from "../chapter-stamp";
 import { stageLabel } from "../stage-label";
 import { stageRuleLines } from "../story-rules";
 import { stageWhy } from "../stage-why";
@@ -42,6 +43,7 @@ import {
   type WorldView,
   startsChapter,
 } from "./world-model";
+import { elementToken, keeperToken, regionColor } from "./region-look";
 import { WORLD_SPIRE, WORLD_START } from "./world-regions";
 import {
   encoreBlock,
@@ -73,9 +75,7 @@ const count = (n: number, of: number) =>
 
 const elementName = (element: string) =>
   t(`fighters.element.${element.toLowerCase()}` as MessageKey);
-const elementToken = (element: string) => `var(--el-${element.toLowerCase()})`;
-const keeperColor = (c: RegionCard) =>
-  c.region.keeper ? RAID_BOSSES[c.region.keeper].color : "var(--ink-3)";
+const keeperColor = (c: RegionCard) => regionColor(c.region.order);
 
 /** A server date ("2026-12-26", US Pacific) as the player's language says a day. */
 function day(date: string) {
@@ -230,7 +230,7 @@ function stopMarkup(
   const label = withEncore(stageLabel(stop.stage.id, false), encore);
   // The Keeper's stop wears its boss's own colour (one thing, one colour:
   // its region's medallion wears it too).
-  const boss = keeper ? `;--k:${RAID_BOSSES[keeper].color}` : "";
+  const boss = keeper ? `;--k:${keeperToken(keeper)}` : "";
   return `<button type="button" class="wm-stop${stop.stage.trail === "side" ? " is-side" : ""}${keeper ? " is-keeper" : ""}${open ? "" : " is-locked"}${cls}" data-wm-stop="${esc(stop.stage.id)}" style="${style}${boss}" aria-pressed="${picked}" aria-label="${esc(label)}"><span class="wm-dot">${face}${open ? "" : lock}</span>${pips(stop.state?.stars ?? 0, encoreMark(encore))}</button>`;
 }
 
@@ -300,7 +300,7 @@ function notebook(
   const page =
     s.kind !== "open"
       ? `<p class="wm-locked-line">${menuIcon("lock")}<span>${esc(t("storymap.book.empty"))}</span></p>`
-      : `<div class="wm-spread"><section class="wm-page-block wm-stamp-block"><span class="wm-sub">${esc(t("storymap.book.stamp"))}</span><span class="wm-stamp${s.state.done ? " is-got" : ""}" style="--k:${keeperColor(picked)}"><b>${esc(noteOf(picked.region.order))}</b></span><p class="wm-line${s.state.done ? "" : " is-dim"}">${esc(t(s.state.done ? "storymap.book.stamp.got" : "storymap.book.stamp.todo"))}</p></section><section class="wm-page-block"><span class="wm-sub">${esc(t("storymap.book.chests"))}</span><ul class="wm-chests">${s.chapter.chests
+      : `<div class="wm-spread"><section class="wm-page-block wm-stamp-block"><span class="wm-sub">${esc(t("storymap.book.stamp"))}</span>${stampMark(picked.region.order, s.state.done ? "gold" : "empty", "wm-stamp")}<p class="wm-line${s.state.done ? "" : " is-dim"}">${esc(t(s.state.done ? "storymap.book.stamp.got" : "storymap.book.stamp.todo"))}</p></section><section class="wm-page-block"><span class="wm-sub">${esc(t("storymap.book.chests"))}</span><ul class="wm-chests">${s.chapter.chests
           .map((chest) => {
             const got = s.state.chests.find(
               (x) => x.stars === chest.stars,
@@ -324,7 +324,6 @@ function notebook(
   if (telling) {
     const page = soFarPage(told, {
       kick: (c) => chapterLine(c.element, c.order),
-      color: keeperColor,
     });
     return `<div class="wm-book" data-wm-place="notebook">${row}<div class="wm-book-page">${page}</div></div>`;
   }
