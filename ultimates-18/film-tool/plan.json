@@ -20,7 +20,8 @@
     -120,
     456
    ]
-  ]
+  ],
+  "left": 10
  },
  "cindrake": {
   "id": "sunfire-pillar",
@@ -67,7 +68,7 @@
     520
    ]
   ],
-  "end": 4.0,
+  "end": 5.3,
   "left": 0
  },
  "auralynx": {
@@ -166,7 +167,8 @@
    ]
   ],
   "stride": 225,
-  "end": 5.7
+  "end": 5.7,
+  "left": 18
  },
  "duskveil": {
   "id": "wraith-hunt",
@@ -190,7 +192,8 @@
     400
    ]
   ],
-  "end": 4.7
+  "end": 4.7,
+  "left": 10
  },
  "coilemur": {
   "id": "electromagnet",
@@ -233,12 +236,12 @@
   "path": [
    [
     0,
-    276,
-    227,
-    824
+    286,
+    207,
+    850
    ]
   ],
-  "aim": 45,
+  "aim": 43,
   "left": 0
  },
  "glacelle": {
@@ -438,6 +441,7 @@
     -20,
     622
    ]
-  ]
+  ],
+  "left": 16
  }
 }

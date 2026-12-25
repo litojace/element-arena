@@ -59,6 +59,14 @@ async function fontsAreOurs(page: Page) {
   );
   await assertNoFontFallback(page, "film");
   console.log(`fonts ours: ${words || "NO NAME ON SCREEN"}`);
+  // Where its bar stands on the page: ultname.py checks no side is cut.
+  const box = await page.evaluate(() => {
+    // The words with their edge, the band behind them and the tag before it.
+    const boxes = [...document.querySelectorAll(".ult-callout, .ult-callout *")].map((e) => e.getBoundingClientRect());
+    const side = (pick: (b: DOMRect) => number, most: (...n: number[]) => number) => most(...boxes.map(pick));
+    return boxes.length && [side((b) => b.left, Math.min), side((b) => b.top, Math.min), side((b) => b.right, Math.max), side((b) => b.bottom, Math.max)].join(" ");
+  });
+  console.log(`name box: ${words} @ ${box}`);
 }
 const phone = VIEW === "phone";
 /**
