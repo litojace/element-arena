@@ -12,7 +12,7 @@ import type { EndView } from "../end/view";
 import { detailsMarkup } from "./details-markup";
 import { pressEndButton } from "./end-actions";
 import { medalMetal } from "./medal";
-import { showStage } from "./stage-keeper";
+import { finishStage, showStage } from "./stage-keeper";
 import { DETAILS_BUTTON, footMarkup, wordsMarkup } from "./words-markup";
 
 /** A beaten raid boss falls on the court first (style.css, raid-victory-reveal). */
@@ -88,7 +88,10 @@ function toggleDetails(root: HTMLElement, on: boolean) {
 
 function listen(root: HTMLElement) {
   // A tap finishes the show; it still presses what it lands on.
-  root.addEventListener("pointerdown", () => root.classList.add("is-shown"));
+  root.addEventListener("pointerdown", () => {
+    root.classList.add("is-shown");
+    finishStage();
+  });
   root.addEventListener("click", (event) => {
     const button = (event.target as Element).closest("button");
     if (!button || button.disabled) return;

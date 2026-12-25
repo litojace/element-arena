@@ -42,6 +42,23 @@ function candidates(s: Snapshot, myId: string) {
     ? s.players
     : s.players.filter((p) => seatTeam(s, p) === seatTeam(s, me));
 }
+/**
+ * Who celebrates first, alone (stage.ts): you, or a side's first when none of
+ * it is you. In a free-for-all whoever wins it does, so it may be anyone.
+ */
+function mayLead(s: Snapshot, myId: string, here: Snapshot["players"]) {
+  if (s.mode === "ffa" && !s.raid) return () => true;
+  const sideOf = (p: (typeof here)[number]) => (s.raid ? 0 : seatTeam(s, p));
+  return (p: (typeof here)[number]) => {
+    const side = here.filter((other) => sideOf(other) === sideOf(p));
+    return p === (side.find((other) => other.id === myId) ?? side[0]);
+  };
+}
+/** Its look for a win pose alone: its victory scene played in the fight. */
+const withoutScene = (look: RaidLoadout): RaidLoadout => ({
+  ...look,
+  victory: undefined,
+});
 function groundName(s: Snapshot) {
   const climb = s.raid?.spire;
   if (climb) return `spire ${climb.zone ?? ""} ${climb.floor} ${climb.kind}`;
@@ -50,14 +67,19 @@ function groundName(s: Snapshot) {
 
 export function stagePlan(s: Snapshot, myId: string, dress: Dress): StagePlan {
   const here = candidates(s, myId),
+    leads = mayLead(s, myId, here),
     { raid } = s;
   return {
-    actors: here.map((p) => ({
-      id: p.id,
-      name: p.name,
-      champion: p.character,
-      ...dress(p),
-    })),
+    actors: here.map((p) => {
+      const { skin, look } = dress(p);
+      return {
+        id: p.id,
+        name: p.name,
+        champion: p.character,
+        skin,
+        look: leads(p) ? look : withoutScene(look),
+      };
+    }),
     kind: s.mode === "ffa" && !raid ? "podium" : "side",
     together:
       raid || s.mode === "ffa" ? here.length : s.mode === "teams" ? 2 : 1,

@@ -24,8 +24,8 @@ const HELD = { win: "victory", loss: "beaten", fine: undefined } as const;
 const FACE: Record<Mood, Face> = { win: "happy", loss: "hurt", fine: "normal" };
 const MOODS = ["win", "loss", "fine"] as const;
 
-/** Its still on Low: with its aura, and its victory's own still moment. */
-function still({ champion, skin, look }: Actor, mood: Mood) {
+/** Its still on Low: with its aura, and its victory's `scene` as a moment. */
+function still({ champion, skin, look }: Actor, mood: Mood, scene = true) {
   const svg = withSoftGround(
     creatureSvg(
       champion,
@@ -40,7 +40,7 @@ function still({ champion, skin, look }: Actor, mood: Mood) {
   return withStillCosmetics(
     stagePicture(`end ${mood} ${champion} ${JSON.stringify(skin)}`, svg),
     { champion, skin, aura: look.aura },
-    mood === "win" && look.victory
+    scene && mood === "win" && look.victory
       ? { slot: "victory", id: look.victory }
       : undefined,
   );
@@ -63,13 +63,17 @@ export function sceneSize(actor: Actor, room: number) {
   return scene ? (AIR * room * width) / (scene.reach.w * scale) : Infinity;
 }
 
+/** A held scene gives way to the bare pose through this fade, in ms. */
+const FADE_MS = 500;
+
 export class StageActor {
   readonly element = document.createElement("figure");
   /** Two actors with one key look the same. */
   readonly key: string;
   private readonly art: HTMLElement;
   private rig?: ShopPreviewHandle;
-  private stills?: Record<Mood, string>;
+  private stills?: Record<Mood | "won", string>;
+  private mood: Mood = "fine";
   private waiting?: ReturnType<typeof setTimeout>;
   /** What it plays once it is made, when the match ended first. */
   private missed?: () => void;
@@ -88,10 +92,13 @@ export class StageActor {
     this.missed = undefined;
   }
   private makeStills() {
-    this.stills = Object.fromEntries(
-      MOODS.map((m) => [m, still(this.actor, m)]),
-    ) as Record<Mood, string>;
-    this.art.innerHTML = this.stills.fine;
+    this.stills = {
+      ...(Object.fromEntries(
+        MOODS.map((m) => [m, still(this.actor, m)]),
+      ) as Record<Mood, string>),
+      won: still(this.actor, "win", false),
+    };
+    this.art.innerHTML = this.stills[this.mood];
   }
   /** Drawn, or as good as it gets here: a rig that can't draw is a still. */
   ready() {
@@ -112,27 +119,73 @@ export class StageActor {
    * What the match left it with, `after` ms from now (a boss is still
    * falling). A victory scene plays once, as wide as `room` lets it; then
    * its winner steps up to full size, unless the scene stays, as a still.
+   * With `over`, that is called instead as the scene's time is up.
    */
-  play(mood: Mood, { after = 0, room = Infinity } = {}) {
+  play(
+    mood: Mood,
+    {
+      after = 0,
+      room = Infinity,
+      over,
+    }: { after?: number; room?: number; over?: () => void } = {},
+  ) {
     clearTimeout(this.waiting);
+    this.mood = mood;
     this.element.dataset.mood = mood;
     const scene = mood === "win" ? sceneOf(this.actor) : undefined;
     this.fit(
       scene ? sceneSize(this.actor, room) / this.element.offsetWidth : 1,
     );
-    if (this.stills) {
-      this.art.innerHTML = this.stills[mood];
-      return;
-    }
     this.rig?.suspend(false);
     const start = () => {
+      if (this.stills) this.art.innerHTML = this.stills[mood];
       this.rig?.hold(HELD[mood]);
-      if (scene && !reducedMotion())
-        this.waiting = setTimeout(() => this.fit(1), scene.length * 1000);
+      if (scene && (over || !this.isStill()))
+        this.waiting = setTimeout(
+          over ?? (() => this.fit(1)),
+          scene.length * 1000,
+        );
     };
-    if (!this.rig) this.missed = start;
+    if (!this.rig && !this.stills) this.missed = start;
     else if (after) this.waiting = setTimeout(start, after);
     else start();
+  }
+  /** It owns a victory scene, which needs room of its own. */
+  hasScene() {
+    return !!sceneOf(this.actor);
+  }
+  /** Low and Reduce motion hold the scene as one still moment. */
+  isStill() {
+    return !!this.stills || reducedMotion();
+  }
+  /** Its scene is over: `move` takes it to its place, at full size there. */
+  stepTo(move: () => void) {
+    clearTimeout(this.waiting);
+    const { element } = this,
+      from = [element.offsetLeft, element.offsetTop],
+      { transform } = getComputedStyle(element);
+    move();
+    this.fit(1);
+    const x = from[0] - element.offsetLeft,
+      y = from[1] - element.offsetTop;
+    element.animate(
+      {
+        transform: [`translate(${x}px, ${y}px) ${transform}`, "none"],
+        easing: "ease-in-out",
+      },
+      FADE_MS,
+    );
+  }
+  /** The scene goes before its time, or was a still: `move` while unseen. */
+  fadeTo(move: () => void) {
+    clearTimeout(this.waiting);
+    this.element.animate({ opacity: [1, 0, 0, 1] }, FADE_MS);
+    this.waiting = setTimeout(() => {
+      if (this.stills) this.art.innerHTML = this.stills.won;
+      this.rig?.hold(undefined);
+      move();
+      this.fit(1);
+    }, FADE_MS / 2);
   }
   private fit(share: number) {
     this.element.style.setProperty("--fit", share < 1 ? share.toFixed(3) : "");

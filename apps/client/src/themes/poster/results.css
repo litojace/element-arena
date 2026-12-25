@@ -115,7 +115,8 @@
 :root[data-ui="poster"] [data-count="2"]:not(.has-boss) > .rx-actor {
   --size: calc(200 * var(--u));
 }
-:root[data-ui="poster"] [data-count="1"]:not(.has-boss) {
+/* Large ones stand higher: two leave room for the mark under your feet. */
+:root[data-ui="poster"] :is([data-count="1"], [data-count="2"]):not(.has-boss) {
   --floor: 14%;
 }
 /* Where it stands: one soft shadow, the same light as the court's. */
@@ -152,6 +153,22 @@
   display: block;
 }
 
+/* A group's winner plays its victory scene alone, in the middle of the floor;
+   then the others (and the podium) come in and it steps to its place
+   (results/stage/stage.ts). */
+:root[data-ui="poster"] .rx-scene > :is(.rx-actor:not(.is-soloist), .rx-podium),
+:root[data-ui="poster"] .rx-actor figcaption {
+  transition: opacity 0.4s;
+}
+:root[data-ui="poster"] .is-solo > :is(.rx-actor:not(.is-soloist), .rx-podium),
+:root[data-ui="poster"] .is-solo > .rx-actor figcaption {
+  opacity: 0;
+}
+:root[data-ui="poster"] .is-solo > .rx-actor.is-soloist {
+  --lift: 0px;
+  left: calc(50% - var(--size) / 2);
+}
+
 /* ---- Free-for-all: a podium on the court, the fourth beside it. */
 :root[data-ui="poster"] .rx-podium:empty {
   display: none;
@@ -163,6 +180,8 @@
   bottom: 9%;
   display: flex;
   align-items: flex-end;
+  /* Its steps' own order stays inside: whoever stands on one is in front. */
+  isolation: isolate;
 }
 :root[data-ui="poster"] .rx-podium::after {
   content: "";

@@ -45,6 +45,9 @@ export function showStage(
   stage?.show(cast, into, after);
 }
 
+/** A tap on the results: whoever celebrates alone joins the others. */
+export const finishStage = () => stage?.finish();
+
 onStateChange((s) => {
   if (!s) {
     stage?.dispose();

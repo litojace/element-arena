@@ -43,6 +43,8 @@ export class ResultsStage {
   private working = false;
   private disposed = false;
   private shown = false;
+  /** Who has the stage alone, until its victory scene is over. */
+  private soloist?: StageActor;
 
   constructor() {
     this.element.className = "rx-stage is-waiting";
@@ -145,9 +147,36 @@ export class ResultsStage {
     for (const [id, a] of this.actors) a.element.hidden = !here.has(id);
     this.scene.style.setProperty("--n", String(members.length));
     this.scene.dataset.count = String(members.length);
+    this.setSoloist(members);
     members.forEach((m, i) => this.stand(m, i, cast, after));
     this.drawPodium(cast);
     if (cast.kind === "side" && cast.boss) this.boss?.show(cast.boss.beaten);
+  }
+  /** In a group, a winner's scene plays first with nobody in its way. */
+  private setSoloist(members: CastMember[]) {
+    const first = members[0],
+      lead = first && this.actors.get(first.id),
+      alone = members.length > 1 && first.mood === "win" && lead?.hasScene();
+    this.soloist = alone ? lead : undefined;
+    this.markSolo();
+  }
+  private markSolo() {
+    this.scene.classList.toggle("is-solo", !!this.soloist);
+    for (const a of this.actors.values())
+      a.element.classList.toggle("is-soloist", a === this.soloist);
+  }
+  /** The scene is over: the others come in and its winner joins them. */
+  private gather(early = false) {
+    const lead = this.soloist;
+    if (!lead) return;
+    this.soloist = undefined;
+    const move = () => this.markSolo();
+    if (early || lead.isStill()) lead.fadeTo(move);
+    else lead.stepTo(move);
+  }
+  /** A tap: everyone in their place now. */
+  finish() {
+    this.gather(true);
   }
   private stand(m: CastMember, i: number, cast: Cast, after: number) {
     const a = this.actors.get(m.id);
@@ -160,8 +189,12 @@ export class ResultsStage {
     else delete element.dataset.place;
     a.play(m.mood, {
       after,
-      // Alone, you are as large as your whole victory scene fits.
-      room: members.length === 1 ? this.scene.clientWidth : undefined,
+      // Alone, a winner is as large as its whole victory scene fits.
+      room:
+        members.length === 1 || a === this.soloist
+          ? this.scene.clientWidth
+          : undefined,
+      over: a === this.soloist ? () => this.gather() : undefined,
     });
   }
   private drawPodium(cast: Cast) {
@@ -179,6 +212,8 @@ export class ResultsStage {
   hide() {
     if (!this.shown) return;
     this.shown = false;
+    this.soloist = undefined;
+    this.markSolo();
     for (const a of this.actors.values()) a.sleep();
     this.element.classList.add("is-waiting", "is-asleep");
     document.body.append(this.element);
