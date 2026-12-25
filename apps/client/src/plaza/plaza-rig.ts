@@ -38,10 +38,13 @@ import { frontPartOrder } from "../art/creature-part-order";
 import { profilePartOrder, REAR_ARMS_MIRRORED } from "../creature-profile";
 import {
   EMOTE_MOODS,
+  emotePose,
   type EmoteJoint,
+  type EmoteMove,
   type EmotePose,
 } from "./plaza-emote-moves";
 import {
+  gestureWithOtherPaw,
   isArm,
   plazaArms,
   plazaDesign,
@@ -49,6 +52,7 @@ import {
   wingArms,
   type Arm,
 } from "./plaza-arms";
+import { isHeldUp } from "../skins/free-paw";
 import { PLAZA_SPRITE_TALL } from "./plaza-cosmetics";
 import { handOver, load, spriteScale, spritesFlatOnly } from "./plaza-sprite";
 import type { PlazaView } from "./plaza-view";
@@ -120,6 +124,8 @@ export interface PlazaRig {
   mirrorArms: boolean;
   /** Which arms have a raised drawing, once painted. */
   raisedDrawn: Record<"armL" | "armR", boolean>;
+  /** Which paws hold a costume's thing up, once its parts are drawn. */
+  low: Record<Arm, boolean>;
   /** Bitmaps to free when dropped. */
   dropped?: boolean;
   /** An emote waits on it: its parts are painted first. */
@@ -300,6 +306,7 @@ export function plazaRig(
     prop: plazaProp(id, redesign),
     redesign,
     raisedDrawn: { armL: false, armR: false },
+    low: { armL: false, armR: false },
     mirrorArms: view === "up" && REAR_ARMS_MIRRORED.has(id),
     urgent: soon,
   };
@@ -401,7 +408,11 @@ export function plazaRig(
                 if (mood === "normal") put(d, im);
               },
             });
-        else jobs.push({ svg: svgOf(part, "normal", box), w: bw, h: bh, put });
+        else {
+          const svg = svgOf(part, "normal", box);
+          if (arm && isHeldUp(svg)) rig.low[arm] = true;
+          jobs.push({ svg, w: bw, h: bh, put });
+        }
         if (raisedSvg && isArm(part) && rising.includes(part)) {
           const svg = raisedSvg(part, box.join(" "));
           if (raisedArmFits(id, view, part, svg))
@@ -556,6 +567,16 @@ export function plazaRigsRunning(on: boolean) {
     }
 }
 
+/** `emotePose` as this rig's paws can play it. */
+export const rigEmote = (
+  rig: PlazaRig,
+  move: EmoteMove,
+  age: number,
+  left: number,
+  calm?: boolean,
+  out?: EmotePose,
+) => gestureWithOtherPaw(emotePose(move, age, left, calm, rig.prop, out), rig);
+
 /** Art units → px from the feet, unmirrored (`s` and `top` as in
  *  `drawPlazaRig`). */
 export function rigScale(s: number, top: number) {
@@ -613,6 +634,7 @@ export function drawPlazaRig(
       redesign: rig.redesign,
       drawn: rig.raisedDrawn,
       holds: !!rig.prop,
+      low: rig.low,
       mirrored: rig.mirrorArms,
     },
     pose,

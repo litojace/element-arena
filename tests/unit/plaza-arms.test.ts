@@ -5,6 +5,7 @@ import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
 import {
   freePaw,
+  gestureWithOtherPaw,
   isArm,
   plazaArms,
   plazaDesign,
@@ -23,14 +24,27 @@ import {
 import { frontOrder } from "../../apps/client/src/plaza/plaza-rig";
 import { gaitPose } from "../../apps/client/src/plaza/plaza-gait";
 import { rodHand } from "../../apps/client/src/plaza/plaza-rod-hand";
+import { RAIN } from "../../apps/client/src/skins/modern-rain";
 import type { PlazaView } from "../../apps/client/src/plaza/plaza-view";
 
 // A 2.0 champion's arms are short and its head is wide: turned by the emote's
 // pose alone, the waving paw stayed behind the head for the whole wave.
 const IDS = Object.keys(POLISHED) as CharacterId[];
 const STEP = 1 / 60;
+/** Champions that hold something up in Rainy Day. */
+const KEEPS_DRY = (Object.keys(RAIN) as CharacterId[]).filter((id) =>
+  ["umbrella", "leaf", "toadstool"].includes(RAIN[id].keep),
+);
+const NOTHING_UP = { armL: false, armR: false };
+/** What an umbrella in the free paw does to a rig. */
+const UMBRELLA = { armL: true, armR: false };
 /** A move's arms, frame by frame, as a fighter that plays it for `seconds`. */
-function play(id: CharacterId, key: string, view: PlazaView = "down") {
+function play(
+  id: CharacterId,
+  key: string,
+  view: PlazaView = "down",
+  low = NOTHING_UP,
+) {
   const redesign = plazaDesign(id),
     prop = plazaProp(id, redesign),
     rising = risingArms(id, view),
@@ -41,6 +55,7 @@ function play(id: CharacterId, key: string, view: PlazaView = "down") {
     redesign,
     drawn: { armL: rising.includes("armL"), armR: rising.includes("armR") },
     holds: !!prop,
+    low,
     mirrored: false,
   };
   const frames: Record<Arm, ArmPose>[] = [];
@@ -48,7 +63,10 @@ function play(id: CharacterId, key: string, view: PlazaView = "down") {
     frames.push(
       plazaArms(
         of,
-        emotePose(EMOTE_MOVES[key], age, seconds - age, false, prop, pose),
+        gestureWithOtherPaw(
+          emotePose(EMOTE_MOVES[key], age, seconds - age, false, prop, pose),
+          { low, prop },
+        ),
       ),
     );
   return frames;
@@ -134,6 +152,57 @@ describe("a 2.0 champion's arms in a Plaza emote", () => {
     },
   );
 
+  // It turned with the wave, over behind the head and out the other side.
+  it.each(IDS)("%s keeps an umbrella up in every emote", (id) => {
+    for (const key of Object.keys(EMOTE_MOVES))
+      for (const { armL } of play(id, key, "down", UMBRELLA)) {
+        expect(armL.raised, key).toBe(false);
+        expect(Math.abs(armL.rotation), key).toBeLessThan(0.25);
+      }
+  });
+
+  it("the other paw waves for the one with the umbrella, if it is free", () => {
+    const wave = (id: CharacterId, low: typeof UMBRELLA) =>
+      play(id, "👋", "down", low).map((f) => f.armR.rotation);
+    for (const id of KEEPS_DRY) {
+      const highest = -Math.min(...wave(id, UMBRELLA));
+      if (plazaProp(id, plazaDesign(id)))
+        expect(wave(id, UMBRELLA), id).toEqual(wave(id, NOTHING_UP));
+      // (Duskveil's other paw is on its lantern's pole.)
+      else if (id !== "duskveil") expect(highest, id).toBeGreaterThan(0.6);
+    }
+  });
+
+  it("an umbrella swings no further than that on a walk, from every side", () => {
+    for (const id of IDS)
+      for (const view of ["down", "left", "up"] as const)
+        for (const arm of ["armL", "armR"] as const)
+          for (let time = 0; time < 1; time += STEP) {
+            const pose = gaitPose({
+              time,
+              phase: 0,
+              walk: 1,
+              ground: 1,
+              view,
+              id,
+            });
+            const arms = plazaArms(
+              {
+                view,
+                redesign: plazaDesign(id),
+                drawn: { armL: true, armR: true },
+                holds: false,
+                low: { ...NOTHING_UP, [arm]: true },
+                mirrored: false,
+              },
+              pose,
+            );
+            expect(Math.abs(arms[arm].rotation), `${id} ${view}`).toBeLessThan(
+              0.22,
+            );
+          }
+  });
+
   it("a champion that wears its weapon on its back moves both paws", () => {
     const worn = IDS.filter((id) => POLISHED[id]!.backWeapon);
     expect(worn).toContain("tidefin");
@@ -199,6 +268,16 @@ describe("a 2.0 champion's arms in a Plaza emote", () => {
       expect(hand.y, id).toBeGreaterThan(8);
       expect(hand.y, id).toBeLessThan(26);
       expect(pose.armL, id).toBe(rodRaise(id));
+    }
+  });
+
+  it("starts the rod in the paw where an umbrella keeps it low", () => {
+    for (const id of KEEPS_DRY) {
+      const up = rodHand(id)!,
+        low = rodHand(id, UMBRELLA)!;
+      expect(low.y, id).toBeLessThan(up.y - 2);
+      expect(low.x, id).toBeGreaterThan(8);
+      expect(low.y, id).toBeGreaterThan(4);
     }
   });
 

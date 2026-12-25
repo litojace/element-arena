@@ -11,6 +11,7 @@ import { propArmOf } from "../animation/rig";
 import { PAWS, softly } from "../champion-redesign/plush/limb-motion";
 import { redesignOf, type Redesign } from "../champion-redesign/registry";
 import {
+  keepLow,
   RAISED_AT,
   reachLimbs,
   swingLimbs,
@@ -147,6 +148,7 @@ export function plazaProp(id: CharacterId, redesign?: Redesign) {
   );
 }
 
+export type LowArms = Readonly<Record<Arm, boolean>>;
 export interface ArmsOf {
   view: PlazaView;
   redesign?: Redesign;
@@ -154,6 +156,9 @@ export interface ArmsOf {
   drawn: RaisedArms;
   /** Its right paw holds something: that arm never reaches. */
   holds: boolean;
+  /** The arms whose paw holds a costume's thing up (an umbrella:
+   *  skins/free-paw.ts), which would tip over behind the head. */
+  low?: LowArms;
   /** Seen from behind with its arms drawn mirrored (REAR_ARMS_MIRRORED). */
   mirrored: boolean;
 }
@@ -216,10 +221,21 @@ function meetRestingPaw(redesign: Redesign, arm: ArmPose, up: 1 | -1) {
   arm.scaleY = 1 + (length - 1) * left;
 }
 
+/** An emote's big gestures are the free paw's (armL, plaza-emote-moves.ts).
+ *  Where that one holds something up, the other paw makes them, as in battle,
+ *  unless it has a prop of its own to hold. */
+export function gestureWithOtherPaw(
+  pose: EmotePose,
+  { low, prop }: { low: LowArms; prop?: object },
+) {
+  if (low.armL && !prop) pose.armR = -Math.max(pose.armL, -pose.armR);
+  return pose;
+}
+
 /** Both arms of `pose`. The pose keeps which are raised (`pose.raised`), so
  *  an arm that hovers where the drawings change over doesn't flicker. */
 export function plazaArms(
-  { view, redesign, drawn, holds, mirrored }: ArmsOf,
+  { view, redesign, drawn, holds, low, mirrored }: ArmsOf,
   pose: EmotePose,
 ): Record<Arm, ArmPose> {
   // The battle works a side view out facing right, then mirrors it; the
@@ -234,6 +250,8 @@ export function plazaArms(
       lean: -pose.tilt,
       fallen: 0,
     });
+    if (low?.armL) keepLow(armL);
+    if (low?.armR) keepLow(armR);
     pose.raised = reachLimbs(redesign, arms, view, pose.raised ?? NONE, {
       drawn,
       still: holds ? "armR" : undefined,

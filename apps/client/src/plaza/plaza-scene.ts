@@ -102,6 +102,7 @@ import {
   plazaRig,
   plazaRigsRunning,
   plazaRigsWait,
+  rigEmote,
 } from "./plaza-rig";
 import {
   EMOTE_MOVES,
@@ -4581,7 +4582,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       age = PLAZA.emoteSeconds - b.emoteT;
       left = b.emoteT;
     } else return null;
-    b.pose = emotePose(m, age, left, reduced, rig.prop, b.pose);
+    b.pose = rigEmote(rig, m, age, left, reduced, b.pose);
     let step = 0;
     if (m.meet && (b.pairT as number) > 0) {
       // The partner: the nearest body playing the same pair emote.
@@ -5858,7 +5859,8 @@ export function openPlaza(options: PlazaScreenOptions) {
         d.draw = () => plazaHaloMask.drawPet(g, b, (to) => drawPet(b, to));
     }
     for (const i of sorted) i.draw();
-    if (!photo) fishing.drawRod(g, P);
+    if (!photo && fishing.active)
+      fishing.drawRod(g, P, plazaRig(P.character, P.skin).low);
     BUTTER.forEach((b) => GFX.butterfly(g, time + b.ph, b.x, b.y, b.c, 1.3));
     if (!low) drawDragonflies(g, time);
     if (!low) drawFalling(g, time, vx0, vy0, vx1, vy1);
@@ -6994,7 +6996,7 @@ export function openPlaza(options: PlazaScreenOptions) {
           drawPlazaRig(
             g,
             rig,
-            emotePose(m, age, total - age, calm, rig.prop),
+            rigEmote(rig, m, age, total - age, calm),
             cw * i + cw / 2,
             ch - 8,
             s,
@@ -7073,7 +7075,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         c.height = cv.height;
         const g = canvas2d(c, "a rig cost probe"),
           s = PLAZA_SPRITE_PX,
-          pose = emotePose(EMOTE_MOVES["💃"], 0.6, 1, false, b.rig.prop),
+          pose = rigEmote(b.rig, EMOTE_MOVES["💃"], 0.6, 1),
           at = (i: number) => [
             40 + ((i * 53) % (c.width - 80)),
             120 + ((i * 31) % (c.height - 140)),

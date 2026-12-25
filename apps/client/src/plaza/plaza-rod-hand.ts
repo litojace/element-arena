@@ -7,7 +7,13 @@
 import type { CharacterId } from "@arena/shared";
 import { risingArms } from "../animation/assets";
 import { redesignOf } from "../champion-redesign/registry";
-import { freePaw, plazaArms, plazaDesign, rodRaise } from "./plaza-arms";
+import {
+  freePaw,
+  plazaArms,
+  plazaDesign,
+  rodRaise,
+  type LowArms,
+} from "./plaza-arms";
 import {
   knownCharacter,
   PLAZA_SPRITE_PX,
@@ -22,8 +28,9 @@ export function holdRod(id: CharacterId, pose: EmotePose) {
 }
 
 /** Where that paw is: how far out toward the water and up from the feet
- *  (Plaza px). Null for a champion that holds the rod the old way. */
-export function rodHand(character: string) {
+ *  (Plaza px). Null for a champion that holds the rod the old way. `low`: the
+ *  paws that hold a costume's thing up, which stay down with the rod too. */
+export function rodHand(character: string, low?: LowArms) {
   const id = knownCharacter(character),
     redesign = id && plazaDesign(id);
   if (!id || !redesign) return null;
@@ -35,6 +42,7 @@ export function rodHand(character: string) {
       redesign,
       drawn: { armL: risingArms(id, "down").includes("armL"), armR: false },
       holds: false,
+      low,
       mirrored: false,
     },
     pose,

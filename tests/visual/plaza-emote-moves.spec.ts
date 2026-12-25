@@ -463,3 +463,42 @@ test("Reduce motion: a calmer emote, feet on the ground", async ({
     .toBe(0);
   expect(errors).toEqual([]);
 });
+
+// A paw that holds an umbrella or a leaf up (skins/free-paw.ts) keeps it
+// beside the head: it turned with the wave, over behind the head.
+test("a leaf held up stays beside the head through a wave", async ({
+  page,
+}) => {
+  await page.setViewportSize(PHONE);
+  const errors = await openPlaza(page);
+  const strip = () =>
+    page.evaluate(() =>
+      (window as any).__plaza.rigStrip("terradon", "👋", [0.75], 2, false, {
+        skin: "terradon-rainy-day",
+        stage: 3,
+      }),
+    );
+  await expect.poll(strip, { timeout: 60_000 }).not.toBeNull();
+  const green = await page.evaluate(
+    async (url) => {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      const c = document.createElement("canvas");
+      c.width = image.width;
+      c.height = image.height;
+      const g = c.getContext("2d")!;
+      g.drawImage(image, 0, 0);
+      // Past the head, on the umbrella paw's side.
+      const x = Math.round(c.width * 0.74);
+      const { data } = g.getImageData(x, 0, c.width - x, c.height);
+      let n = 0;
+      for (let i = 0; i < data.length; i += 4)
+        if (data[i + 1] > data[i] + 50 && data[i + 1] > data[i + 2] + 50) n++;
+      return n;
+    },
+    await strip(),
+  );
+  expect(green, "the leaf's green past the head").toBeGreaterThan(150);
+  expect(errors).toEqual([]);
+});
