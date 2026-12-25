@@ -59,6 +59,13 @@ every level, on dark and light and in the places a frame is worn, with
   stage.
 - **Everything is held by something:** root a part under the ring, deep enough
   that its sway never bares its end.
+- **Nothing shows inside the ring but what is meant to:** a frame is also shown
+  with no portrait in it (a prize card, a Raid Hall reward), where a root that
+  counts on the portrait to hide it is in plain sight. Draw a part that comes
+  from behind the portrait through `pastPortrait` (`scripts/frame-portrait.mjs`,
+  for these and the story frames), which cuts it at the portrait's edge.
+  `tests/visual/frame-insides.spec.ts` measures every ring and names the few
+  that draw something whole in there.
 - **A star only adds.** When the ring changes at three stars, keep something of
   the old one (Prismell's glass petals stay round the pearl), or the new level
   reads as a loss.
