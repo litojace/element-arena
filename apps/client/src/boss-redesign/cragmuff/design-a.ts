@@ -1,4 +1,5 @@
 // Direction A: today's ram, on today's skeleton, brought up to its painting.
+import { storyPieces } from "./story-pieces";
 import { shippedPage } from "../kit/shipped";
 import { DEG, vec } from "../kit/view";
 import { buildOf } from "./build";
@@ -79,12 +80,17 @@ export const CRAGMUFF_A: CragmuffDesign = {
   name: "a",
   build: buildOf(MEASURES, vec(0, 128, 88), vec(0, 102, -98)),
   pieces: (look) =>
-    cragmuffPieces(
-      look === "ascendant" ? { ...MEASURES, materials: ASCENDANT } : MEASURES,
-      look,
-    ),
+    look === "story"
+      ? storyPieces(cragmuffPieces(MEASURES))
+      : cragmuffPieces(
+          look === "ascendant"
+            ? { ...MEASURES, materials: ASCENDANT }
+            : MEASURES,
+          look,
+        ),
   pictures: {
     raid: shippedPage("cragmuff-a-raid"),
     ascendant: shippedPage("cragmuff-a-ascendant"),
+    story: shippedPage("cragmuff-a-story"),
   },
 };

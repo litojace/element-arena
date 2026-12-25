@@ -40,6 +40,17 @@ function attempt(scene: Phaser.Scene, key: string, url: string, tried: number) {
     }
   });
 }
+/** The picture `key` before any scene is there for it; none if it doesn't come. */
+export async function pictureNow(key: string, url: string) {
+  try {
+    return await decoded(url);
+  } catch (error) {
+    console.warn(
+      `boss page "${key}": ${url} not loaded ahead, its scene asks again: ${error}`,
+    );
+    return undefined;
+  }
+}
 /** Decoded off the main thread, so the frame it lands in only uploads it. */
 async function decoded(url: string) {
   const image = new Image();

@@ -566,9 +566,13 @@ for (const [mode, repaired] of [
       if (mode === "duel") await ownStickers(page);
       const errors = await openHub(page);
       await openMatch(page, mode);
-      // From launch to the room, every tap had its recording.
+      // From launch to the room, every tap had its recording. (The boss's
+      // own come in behind the loading screen.)
       const before = await sheetsHeard(page);
-      expect(before.missing.filter((name) => name !== RAID_BOSS)).toEqual([]);
+      const bosses = BOSS_HEARD[mode] ?? [];
+      expect(before.missing.filter((name) => !bosses.includes(name))).toEqual(
+        [],
+      );
       await loaded(page, mode);
       // Everyone's effects have been played once, a boss's and a bot's
       // opponents and a climb's Echoes among them: five moves each, of some
@@ -585,7 +589,7 @@ for (const [mode, repaired] of [
           "fight",
           "courts",
           "match",
-          ...(BOSS_HEARD[mode] ?? []),
+          ...bosses,
           ...(await champions(page)),
         ]),
         "recordings not ready when the loading screen lets go",

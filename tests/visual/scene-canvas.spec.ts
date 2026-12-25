@@ -78,9 +78,7 @@ const watch = (page: Page, move: string, ms: number) =>
   page.evaluate(
     async ([stage, move, ms]) => {
       const host = document.querySelector<HTMLElement>(stage)!,
-        fighter = host.querySelector<HTMLCanvasElement>(
-          ":scope > canvas:not(.stage-scene)",
-        )!,
+        fighter = host.querySelector<HTMLCanvasElement>(":scope > canvas")!,
         dpr = devicePixelRatio,
         frames: Frame[] = [];
       const opaque = (data: Uint8ClampedArray, over: number, step = 1) => {
@@ -106,9 +104,10 @@ const watch = (page: Page, move: string, ms: number) =>
       };
       const read = () => {
         const box = fighter.getBoundingClientRect(),
-          scene = host.querySelector<HTMLCanvasElement>(
-            ":scope > .stage-scene",
-          );
+          scene =
+            host.parentElement!.querySelector<HTMLCanvasElement>(
+              ".stage-scene",
+            );
         frames.push({
           state: host.dataset.rigState ?? "",
           fighter: [
@@ -182,8 +181,14 @@ test("no scene's canvas is left with Reduce motion on, or by a fighter who leave
 }) => {
   const { context, page, errors } = await open(browser, DEVICES[1], WORN);
   const scene = page.locator(".stage-scene");
+  // After an arrow the stage keeps its ready mark while the next fighter is
+  // posed, and refuses a move until then: ask until it takes it.
   const play = () =>
-    page.evaluate(() => (window as any).__lobbyPreview.play("wave", 6000));
+    expect
+      .poll(() =>
+        page.evaluate(() => (window as any).__lobbyPreview.play("wave", 6000)),
+      )
+      .toBe(true);
   await play();
   await expect(scene).toHaveCount(1);
   // The arrows: another fighter, standing.
@@ -230,10 +235,9 @@ test("what a scene throws in front of the fighter goes on past the fighter's can
     for (let i = 0; i < 5; i++)
       await new Promise((done) => requestAnimationFrame(done));
     const host = document.querySelector(stage)!,
-      scene = host.querySelector<HTMLCanvasElement>(":scope > .stage-scene")!,
-      fighter = host.querySelector<HTMLCanvasElement>(
-        ":scope > canvas:not(.stage-scene)",
-      )!,
+      scene =
+        host.parentElement!.querySelector<HTMLCanvasElement>(".stage-scene")!,
+      fighter = host.querySelector<HTMLCanvasElement>(":scope > canvas")!,
       f = fighter.getBoundingClientRect(),
       dpr = devicePixelRatio,
       left = Math.round(f.left * dpr),
@@ -306,7 +310,7 @@ for (const d of DEVICES)
           ...document.querySelectorAll<HTMLCanvasElement>(".stage-scene"),
         ];
         for (const c of document.querySelectorAll<HTMLCanvasElement>(
-          ".lobby-party .is-ready > canvas:not(.stage-scene)",
+          ".lobby-party .is-ready > canvas",
         )) {
           if (w.__drawnOn(c) < least)
             w.__scenes.blank.push(
@@ -316,8 +320,9 @@ for (const d of DEVICES)
         w.__scenes.most = Math.max(w.__scenes.most, scenes.length);
         for (const c of scenes) {
           const box = c.getBoundingClientRect(),
-            fighter =
-              c.parentElement!.querySelector<HTMLElement>(":scope > canvas")!,
+            fighter = c
+              .closest("figure")!
+              .querySelector<HTMLElement>(".is-ready > canvas")!,
             own = fighter.getBoundingClientRect(),
             // The row scales its stages while it makes room for a friend.
             scale = own.width / parseFloat(getComputedStyle(fighter).width),
@@ -381,7 +386,7 @@ for (const d of DEVICES)
         look: { entrance: "borealis-entrance" },
       },
     ];
-    const scenes = page.locator(".lobby-member-art > .stage-scene"),
+    const scenes = page.locator(".lobby-member .stage-scene"),
       /** A scene is on now: what follows happens in the middle of it. */
       midScene = () =>
         expect(page.locator(".stage-scene").first()).toBeAttached(),
@@ -417,3 +422,66 @@ for (const d of DEVICES)
     expect(errors).toEqual([]);
     await context.close();
   });
+
+test("in a party, a friend's scene lies under every fighter in the row", async ({
+  browser,
+}) => {
+  const { context, page, errors } = await open(browser, DEVICES[0], WORN);
+  await page.evaluate(
+    (me) =>
+      (window as any).__sock.fire("party", {
+        code: "PARTYE",
+        leader: me,
+        members: [
+          { id: me, name: "tester", character: "voltkit" },
+          {
+            id: "33333333-3333-4333-8333-333333333333",
+            name: "Pal",
+            character: "tidefin",
+            look: { entrance: "borealis-entrance" },
+          },
+          {
+            id: "66666666-6666-4666-8666-666666666666",
+            name: "Bo",
+            character: "lumoth",
+          },
+        ],
+      }),
+    "11111111-1111-4111-8111-111111111111",
+  );
+  await expect(page.locator(".lobby-member .stage-scene")).toBeAttached({
+    timeout: 40_000,
+  });
+  // What the player sees at each fighter's middle, the scene's own aside:
+  // the page's stack there, topmost first, once taps go through to it.
+  const stacks = await page.evaluate(() => {
+    const style = document.createElement("style");
+    style.textContent =
+      ".lobby-party canvas { pointer-events: auto !important }";
+    document.head.append(style);
+    const scene = document
+      .querySelector(".stage-scene")!
+      .getBoundingClientRect();
+    return [
+      ...document.querySelectorAll(".lobby-party .is-ready > canvas"),
+    ].map((fighter) => {
+      const b = fighter.getBoundingClientRect(),
+        x = b.left + b.width / 2,
+        y = b.top + b.height / 2,
+        stack = document.elementsFromPoint(x, y);
+      return {
+        fighter: stack.indexOf(fighter),
+        scene: stack.findIndex((e) => e.matches(".stage-scene")),
+        reached: x > scene.left && x < scene.right,
+      };
+    });
+  });
+  const covered = stacks.filter((s) => s.reached);
+  expect(covered.length).toBeGreaterThan(1);
+  for (const { fighter, scene } of covered) {
+    expect(fighter).toBeGreaterThanOrEqual(0);
+    expect(scene).toBeGreaterThan(fighter);
+  }
+  expect(errors).toEqual([]);
+  await context.close();
+});

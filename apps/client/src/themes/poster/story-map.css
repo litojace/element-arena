@@ -210,10 +210,29 @@
   background: var(--paper);
   color: var(--ink);
 }
-:root[data-ui="poster"] .wm-region:focus-visible,
-:root[data-ui="poster"] .wm-stop:focus-visible {
+:root[data-ui="poster"] .wm-region:focus-visible {
   outline: 3px solid var(--gold);
   outline-offset: 2px;
+}
+/* A stop's focus is a ring round its round marker, not a box round its
+   touch target. */
+:root[data-ui="poster"] .wm-stop:focus-visible {
+  outline: none;
+}
+:root[data-ui="poster"] .wm-stop:focus-visible .wm-dot {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+/* The picked stop's own cream ring is 7 px wide: the gold one goes round it. */
+:root[data-ui="poster"] .wm-stop.is-picked:focus-visible .wm-dot {
+  outline-offset: 7px;
+}
+/* Its stars step down clear of each ring that grows round it. */
+:root[data-ui="poster"] .wm-stop:focus-visible .wm-pips {
+  translate: 0 5px;
+}
+:root[data-ui="poster"] .wm-stop.is-picked .wm-pips {
+  translate: 0 9px;
 }
 
 /* Stars: a gold star (won) or an ink one with a cream edge (not yet). */
@@ -590,28 +609,6 @@
 :root[data-ui="poster"] .wm-stamp-block {
   align-items: flex-start;
 }
-/* The chapter's stamp: its Keeper's note in a ring; gold once the Keeper
-   is beaten (a gold state: the reward). */
-:root[data-ui="poster"] .wm-stamp {
-  display: grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  border: 3px dashed var(--head-dim);
-  color: var(--head-dim);
-  rotate: -8deg;
-}
-:root[data-ui="poster"] .wm-stamp b {
-  padding-top: 0.15em;
-  font: 400 calc(20px * var(--text-scale, 1)) / 1 var(--font-display);
-}
-:root[data-ui="poster"] .wm-stamp.is-got {
-  border: 4px solid var(--ink);
-  background: var(--gold);
-  color: var(--ink);
-  box-shadow: 0 0 0 3px var(--k);
-}
 :root[data-ui="poster"] .wm-chests,
 :root[data-ui="poster"] .wm-comics {
   display: grid;
@@ -827,11 +824,7 @@
     font-size: calc(18px * var(--text-scale, 1));
   }
   :root[data-ui="poster"] .wm-stamp {
-    width: 96px;
-    height: 96px;
-  }
-  :root[data-ui="poster"] .wm-stamp b {
-    font-size: calc(30px * var(--text-scale, 1));
+    --stamp: 96px;
   }
 }
 
