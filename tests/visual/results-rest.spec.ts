@@ -18,12 +18,16 @@ const draws = (page: Page) =>
     await new Promise((r) => setTimeout(r, 1000));
     return w.__glDraws - from;
   });
+/** The match's next snapshot; what the court drew before the browser paints. */
 const push = (page: Page, over: object) =>
-  page.evaluate((over) => {
-    const w = window as any;
+  page.evaluate(async (over) => {
+    const w = window as any,
+      from = w.__glDraws;
     delete w.__snap.practice;
     Object.assign(w.__snap, over);
     w.__push();
+    await Promise.resolve();
+    return w.__glDraws - from;
   }, over);
 
 test("the court rests behind the results and wakes for the rematch", async ({
@@ -76,7 +80,8 @@ test("the court rests behind the results and wakes for the rematch", async ({
     .poll(() => draws(page), { timeout: 20_000, message: "resting" })
     .toBe(0);
 
-  await push(page, { phase: "playing", winner: null });
+  const first = await push(page, { phase: "playing", winner: null });
+  expect(first, "a fresh court before the results are gone").toBeGreaterThan(0);
   await expect
     .poll(() => draws(page), { timeout: 20_000, message: "awake again" })
     .toBeGreaterThan(0);

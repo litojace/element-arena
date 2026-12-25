@@ -8,8 +8,10 @@ import { onPageShow, onShown } from "../app/lifecycle";
  * as long as the player likes, and the battle went on drawing behind it 60
  * times a second, unseen.
  *
- * The match is over, so nothing is played, sent or heard from there. The
- * court is kept (a rematch draws on), and wakes with the next phase.
+ * Nothing the results show or play comes from the court's frames: their
+ * animations are CSS, the sounds have their own clock, the room is the
+ * server's. The court is kept, and wakes with the next phase. A fighter
+ * picked meanwhile loads from there on, behind the loading screen.
  */
 /** From the match's end until the court rests (ms): past the results' own
  *  entrance, and a raid victory's look at the fallen boss (2.8 s, style.css). */
@@ -51,7 +53,9 @@ export function bindResultsRest(sync: () => void) {
       clearTimeout(timer);
       if (!resting) return;
       resting = false;
-      sync();
+      // Waking draws a frame at once: after everybody has this snapshot,
+      // and before the browser paints.
+      queueMicrotask(sync);
     }),
     // Back from the background the court wakes to mend its canvas
     // (renderer-lifecycle.ts): let it, then rest again.

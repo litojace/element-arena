@@ -49,14 +49,18 @@ describe("the court behind the results", () => {
     expect(sync).toHaveBeenCalledTimes(1);
   });
 
-  it("wakes in the same step as the rematch, or the way out", () => {
+  it("wakes for the rematch, or the way out, before anything is painted", async () => {
     for (const next of [snap("briefing"), undefined]) {
       finish();
       vi.advanceTimersByTime(REST_AFTER_MS);
       sync.mockClear();
-      sync.mockImplementationOnce(() => expect(courtResting()).toBe(false));
+      const seen: unknown[] = [];
+      sync.mockImplementationOnce(() => seen.push(courtResting()));
       setState(next);
-      expect(sync).toHaveBeenCalledTimes(1);
+      // (Not while the snapshot is still being handed round.)
+      expect(sync).not.toHaveBeenCalled();
+      await Promise.resolve();
+      expect(seen).toEqual([false]);
       vi.advanceTimersByTime(REST_AFTER_MS * 3);
       expect(courtResting()).toBe(false);
     }
