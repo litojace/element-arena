@@ -27,6 +27,9 @@ import { drawTeu } from "./teu-puppet";
  * from 1.6.
  */
 const LENGTH = 2;
+/** How far to each side the puppet and the lotus are: past the winner's ring,
+ *  and short of a neighbour's own. */
+const SIDE = 64;
 const TILE = { ink: 0x4a1410, base: 0xc9432c, lit: 0xf07a4a, shade: 0x8c2420 };
 const WOOD = { ink: 0x3a160c, base: 0xa3341f, lit: 0xd9603a };
 const GOLD = { ink: 0x6a3606, base: 0xf0b63a, lit: 0xffe89a };
@@ -42,7 +45,7 @@ interface Roof {
   eaves: number;
 }
 const ROOFS: Roof[] = [
-  { top: -90, foot: -73, ridge: 34, eaves: 78 },
+  { top: -90, foot: -73, ridge: 34, eaves: 72 },
   { top: -108, foot: -93, ridge: 16, eaves: 35 },
 ];
 
@@ -193,6 +196,12 @@ function pond(g: G, s: Stage, t: number, on: number, plain: boolean) {
       limb(at, (k) => (0.8 + wide * Math.sin(Math.PI * k) ** 0.4) * s.u, 30);
   g.fillStyle(WATER.deep, 0.95).fillPoints(band(11.4), true);
   g.fillStyle(WATER.base).fillPoints(band(9.6), true);
+  // It widens at its ends, round the puppet and the lotus.
+  for (const x of [-SIDE, SIDE]) {
+    const c = s.at({ x, y: -2 });
+    g.fillStyle(WATER.deep, 0.95).fillEllipse(c.x, c.y, 31 * s.u, 11 * s.u, 26);
+    g.fillStyle(WATER.base).fillEllipse(c.x, c.y, 28.6 * s.u, 9 * s.u, 26);
+  }
   // The lanterns' light on it, broken by the ripples.
   if (!plain)
     for (const x of [-43, 43])
@@ -213,8 +222,8 @@ function pond(g: G, s: Stage, t: number, on: number, plain: boolean) {
   for (const [x, y, wide, late] of [
     [-54, -16, 13, 0],
     [54, -16, 13, 0.3],
-    [66, -3, 13, 0.6],
-    [-66, -4, 12, 0.15],
+    [SIDE, -2, 13, 0.6],
+    [-SIDE, -3, 12, 0.15],
   ]) {
     const k = (t * 0.9 + late) % 1,
       c = s.at({ x, y });
@@ -227,11 +236,26 @@ function pond(g: G, s: Stage, t: number, on: number, plain: boolean) {
     );
   }
 }
+/** The water's edge in front of the puppet: it stands in the pond. */
+function ripple(g: G, s: Stage, t: number) {
+  const on = span(t, 0.5, 0.7),
+    c = s.at({ x: SIDE, y: -3 }),
+    wide = (20 + 1.2 * Math.sin(t * 6)) * s.u,
+    lip = Array.from({ length: 13 }, (_, i) => {
+      const a = (Math.PI * i) / 12;
+      return {
+        x: c.x + (Math.cos(a) * wide) / 2,
+        y: c.y + Math.sin(a) * 2.6 * s.u,
+      };
+    });
+  g.fillStyle(WATER.base, on).fillPoints(lip, true);
+  g.lineStyle(1.3 * s.u, WATER.lit, 0.9 * on).strokePoints(lip);
+}
 /** A lotus on its leaf, at the pond's left. */
 function lotus(g: G, s: Stage, t: number) {
   const up = pop(span(t, 0.4, 0.68));
   if (up <= 0) return;
-  const c = s.at({ x: -66, y: -4 });
+  const c = s.at({ x: -SIDE, y: -4 });
   g.fillStyle(0x1d3a1c).fillEllipse(
     c.x,
     c.y,
@@ -246,7 +270,7 @@ function lotus(g: G, s: Stage, t: number) {
     5.6 * up * s.u,
     22,
   );
-  const o = s.at({ x: -66, y: -5 });
+  const o = s.at({ x: -SIDE, y: -5 });
   for (const [a, l] of [
     [-1.1, 12],
     [1.1, 12],
@@ -282,6 +306,7 @@ export const WATER_PAVILION: DrawnVictory = {
       lantern(house, s, { x: way * 43, y: -71 + dy }, t, on);
     for (const r of ROOFS) roof(house, s, r, dy, plain);
     lotus(g, s, t);
-    drawTeu(outOfWater(-3), s, { x: 66, y: -3 }, t, 0.56);
+    drawTeu(outOfWater(-3), s, { x: SIDE, y: -3 }, t, 0.48);
+    ripple(g, s, t);
   },
 };
