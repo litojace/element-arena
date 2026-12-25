@@ -171,8 +171,15 @@ export function mountTrail(
     root.classList.toggle("can-right", next.includes("r"));
   };
 
+  /** The stop picked now, read when asked: the player may pick another. */
+  const picked = () =>
+    ids.indexOf(
+      root
+        .querySelector("[data-wm-stop].is-picked")
+        ?.getAttribute("data-wm-stop") ?? "",
+    );
   const scene: ArrivalScene | null = news
-    ? { root, layout, ids, news, tokenTo, pan, height: () => height }
+    ? { root, layout, ids, news, tokenTo, picked, pan, height: () => height }
     : null;
   if (scene) stageBefore(scene);
 

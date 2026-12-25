@@ -34,6 +34,30 @@ const message = (run: StoryRun): StoryResultMessage => ({
   ...(run.recorded ? { recorded: run.recorded } : {}),
 });
 
+/** Tell the player's game where its stage's result stands; saved, its wallet too. */
+function tellResult(run: StoryRun, tell: StoryFinishDeps["tell"]) {
+  const { accountId } = run.start;
+  tell(accountId, "story-result", message(run));
+  if (run.status !== "saved") return;
+  tell(accountId, "account-changed");
+  tell(accountId, "economy-changed");
+}
+
+/**
+ * The player is back in a room whose stage ended while they were away (a
+ * call as they won): the result was sent to nobody then, and their game
+ * said "saving your stars" until they left. Nothing for a stage still
+ * fought, or for any other room.
+ */
+export function tellStoryResultAgain(
+  arena: Arena,
+  tell: StoryFinishDeps["tell"],
+) {
+  const run = storyRunOf(arena);
+  if (run && run.status !== "fighting" && run.status !== "won")
+    tellResult(run, tell);
+}
+
 /**
  * Handle a story room's end; false for any other room (the caller saves
  * those its own way). A story room never files a match, so it pays no
@@ -45,13 +69,13 @@ export function finishStoryStage(arena: Arena, deps: StoryFinishDeps) {
   const { accountId } = run.start;
   if (run.status === "lost" && !run.told) {
     run.told = true;
-    deps.tell(accountId, "story-result", message(run));
+    tellResult(run, deps.tell);
   }
   if (run.status !== "won") return true;
   run.status = "saving";
   // The stars this fight earned, at once: the results show them while the
   // database saves (the next message says what it saved).
-  deps.tell(accountId, "story-result", message(run));
+  tellResult(run, deps.tell);
   void deps.story
     .recordStage({
       accountId,
@@ -65,9 +89,7 @@ export function finishStoryStage(arena: Arena, deps: StoryFinishDeps) {
       run.recorded = recorded;
       run.status = "saved";
       run.told = true;
-      deps.tell(accountId, "story-result", message(run));
-      deps.tell(accountId, "account-changed");
-      deps.tell(accountId, "economy-changed");
+      tellResult(run, deps.tell);
       deps.broadcast(arena);
     })
     .catch((error: unknown) => {
@@ -83,7 +105,7 @@ export function finishStoryStage(arena: Arena, deps: StoryFinishDeps) {
           : {}),
       });
       run.told = true;
-      deps.tell(accountId, "story-result", message(run));
+      tellResult(run, deps.tell);
       deps.broadcast(arena);
     });
   return true;
