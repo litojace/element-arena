@@ -1,4 +1,5 @@
 import type Phaser from "phaser";
+import type { TrialRound } from "./asked";
 
 /** A scene object, as far as a switch looks at it. */
 export interface Drawn {
@@ -14,7 +15,7 @@ export interface TrialSwitch {
   /** Court objects left undrawn. */
   hides?: (object: Drawn) => boolean;
   /** Page elements over the canvas left undrawn (battle-trial.ts, PAGE_RULES). */
-  page?: "names" | "all";
+  page?: "all" | "plates" | "sweeps" | "names";
   /** Canvas pixels per CSS pixel. */
   density?: number;
   freshBuffers?: boolean;
@@ -25,8 +26,12 @@ const LIGHT = new Set(["fx-glow", "fx-vignette"]);
 
 /** The likeliest first: a short match may not reach the last. */
 export const TRIAL_SWITCHES: readonly TrialSwitch[] = [
-  { id: "buffers", label: "fresh vertex buffers", freshBuffers: true },
   { id: "page", label: "no page over canvas", page: "all" },
+  // A plate's glow is drawn off-screen and blurred anew in every frame.
+  { id: "plates", label: "no glow on name plates", page: "plates" },
+  // A cooling button paints the touch controls again at every tick.
+  { id: "sweeps", label: "no cooldown sweeps", page: "sweeps" },
+  { id: "buffers", label: "fresh vertex buffers", freshBuffers: true },
   { id: "density", label: "density 1", density: 1 },
   { id: "fighters", label: "no fighters, pets", hides: isFighter },
   {
@@ -48,6 +53,15 @@ export const TRIAL_SWITCHES: readonly TrialSwitch[] = [
   },
   { id: "empty", label: "nothing on the canvas", hides: () => true },
 ];
+
+/** What the owner's Moto left in question on 25 Dec 2026: few, so that each
+ * comes round about three times in a match. */
+const FEW = new Set(["page", "plates", "sweeps", "lines"]);
+
+export const switchesFor = (round: TrialRound) =>
+  round === "all"
+    ? TRIAL_SWITCHES
+    : TRIAL_SWITCHES.filter((s) => FEW.has(s.id));
 
 function isFighter(o: Drawn) {
   return o.type === "Container" || !!o.texture?.key.startsWith("pet-art-");

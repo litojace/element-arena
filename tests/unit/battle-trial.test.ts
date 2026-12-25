@@ -7,6 +7,7 @@ import {
 } from "../../apps/client/src/perf/trial/schedule";
 import {
   leaveOut,
+  switchesFor,
   TRIAL_SWITCHES,
 } from "../../apps/client/src/perf/trial/switches";
 import { trialTable } from "../../apps/client/src/perf/trial/table";
@@ -29,12 +30,30 @@ const turnSeconds = (TRIAL.settleMs + TRIAL.stretchMs) / 1000;
 
 describe("the battle trial (?perf=1&try=1)", () => {
   it("is only on when the address asks for both", () => {
-    expect(trialAsked("?perf=1&try=1")).toBe(true);
-    expect(trialAsked("?try=1&lang=vi&perf=1")).toBe(true);
-    expect(trialAsked("?perf=1")).toBe(false);
-    expect(trialAsked("?try=1")).toBe(false);
-    expect(trialAsked("?perf=1&try=10")).toBe(false);
-    expect(trialAsked("")).toBe(false);
+    expect(trialAsked("?perf=1&try=1")).toBe("few");
+    expect(trialAsked("?try=1&lang=vi&perf=1")).toBe("few");
+    expect(trialAsked("?perf=1&try=all")).toBe("all");
+    expect(trialAsked("?perf=1")).toBeUndefined();
+    expect(trialAsked("?try=1")).toBeUndefined();
+    expect(trialAsked("?perf=1&try=10")).toBeUndefined();
+    expect(trialAsked("")).toBeUndefined();
+  });
+
+  it("the short round comes to each part three times in 75 seconds", () => {
+    const run = new TrialSchedule(switchesFor("few").map((s) => s.id));
+    play(run, 75.5, () => 20);
+    for (const v of run.verdicts()) expect(v.gains, v.id).toHaveLength(3);
+    expect(run.verdicts()).toHaveLength(switchesFor("few").length);
+    expect(switchesFor("all")).toBe(TRIAL_SWITCHES);
+  });
+
+  it("says how far apart the normal stretches were", () => {
+    const run = new TrialSchedule(["a"]);
+    const now = play(run, turnSeconds * 1.5, () => 25);
+    play(run, turnSeconds * 3, () => 20, { from: now });
+    expect(trialTable(run, "about")).toMatch(
+      /normal, 4 standing .*\(40\.0 to 50\.0, 2×\)/,
+    );
   });
 
   it("puts a normal stretch between any two switches", () => {
@@ -139,5 +158,10 @@ describe("the battle trial (?perf=1&try=1)", () => {
     for (const { label } of TRIAL_SWITCHES) expect(table).toContain(label);
     expect(table).toContain("not reached");
     expect(table).toMatch(/normal, 4 standing/);
+    const few = trialTable(
+      new TrialSchedule(switchesFor("few").map((s) => s.id)),
+      "about",
+    );
+    expect(few).not.toContain("density 1");
   });
 });

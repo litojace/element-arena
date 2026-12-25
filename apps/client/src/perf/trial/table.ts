@@ -33,12 +33,13 @@ export function trialTable(run: TrialSchedule, about: string) {
     about,
     `${"".padEnd(WIDE)}  fps stut  work | normal beside it | gain`,
   ];
-  for (const { standing, times, pace } of run.byStanding())
+  for (const { standing, pace, each } of run.byStanding())
     lines.push(
-      `${`normal, ${standing} standing`.padEnd(WIDE)}${columns(pace)}   (${times}×)`,
+      `${`normal, ${standing} standing`.padEnd(WIDE)}${columns(pace)}   (${each[0]!.toFixed(1)} to ${each.at(-1)!.toFixed(1)}, ${each.length}×)`,
     );
   const verdicts = new Map(run.verdicts().map((v) => [v.id, v]));
   for (const { id, label } of TRIAL_SWITCHES) {
+    if (!run.ids.includes(id)) continue;
     const v = verdicts.get(id);
     if (!v) {
       lines.push(`${label.padEnd(WIDE)}  not reached`);

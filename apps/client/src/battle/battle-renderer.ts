@@ -28,7 +28,7 @@ import { capGameFrames, type FrameCap, screenHz } from "../frame-cap";
 import { softwareRendering } from "../gpu-check";
 import { graphicsSetting } from "../graphics-quality";
 import { nativeDeviceInfo, nativePlatform } from "../native";
-import { trialAsked } from "../perf/trial/asked";
+import { trialAsked, type TrialRound } from "../perf/trial/asked";
 import { kit, loadPhaser, phaser } from "../phaser-runtime";
 import { memoryShortInBattle, rendererDensity } from "../render-budget";
 import type Phaser from "phaser";
@@ -477,23 +477,28 @@ export function ensureBattleRenderer() {
     () => !$("battle").hidden,
     fitRenderer,
   );
-  if (trialAsked()) void startTrial(gameInstance);
+  const round = trialAsked();
+  if (round) void startTrial(gameInstance, round);
 }
 /** `?perf=1&try=1`: switch parts of the drawing off in turn (perf/trial). */
-async function startTrial(game: Phaser.Game) {
+async function startTrial(game: Phaser.Game, round: TrialRound) {
   const { tryBattle } = await import("../perf/trial/battle-trial");
   if (game !== gameInstance) return;
-  tryBattle(game, {
-    state: () => state,
-    work: () => frameWork ?? 0,
-    holdDensity: (density) => {
-      heldDensity = density;
-      fitRenderer();
+  tryBattle(
+    game,
+    {
+      state: () => state,
+      work: () => frameWork ?? 0,
+      holdDensity: (density) => {
+        heldDensity = density;
+        fitRenderer();
+      },
+      holdLevel: () => battleQuality.pause(),
+      about: () =>
+        `${BUILD} · ${battleQuality.current()} ${renderScale()}× · ${$("game").clientWidth}×${$("game").clientHeight}@${window.devicePixelRatio.toFixed(2)} · ${screenHz(battleFrames) ?? "?"} Hz`,
     },
-    holdLevel: () => battleQuality.pause(),
-    about: () =>
-      `${BUILD} · ${battleQuality.current()} ${renderScale()}× · ${$("game").clientWidth}×${$("game").clientHeight}@${window.devicePixelRatio.toFixed(2)} · ${screenHz(battleFrames) ?? "?"} Hz`,
-  });
+    round,
+  );
 }
 /** A hidden battle canvas must not compete with the menu or Shop preview,
  *  nor draw on behind the results (results-rest.ts). */

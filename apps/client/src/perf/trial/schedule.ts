@@ -53,7 +53,7 @@ export class TrialSchedule {
   private gaps: number[] = [];
   private works: number[] = [];
 
-  constructor(private readonly ids: readonly string[]) {}
+  constructor(readonly ids: readonly string[]) {}
 
   /** What is off now. Every second round goes backwards, so that nothing is
    * always measured late in a match. */
@@ -139,14 +139,24 @@ export class TrialSchedule {
     });
   }
 
-  /** The normal stretches by how many were standing, most first. */
-  byStanding(): { standing: number; times: number; pace: Pace }[] {
+  /** The normal stretches by how many were standing, most first, with the
+   * slowest and the fastest: a gain within that spread may be chance. */
+  byStanding(): {
+    standing: number;
+    pace: Pace;
+    /** Frames a second of each, slowest first. */
+    each: number[];
+  }[] {
     const normal = this.stretches.filter((s) => s.off === undefined);
     return [...new Set(normal.map((s) => s.standing))]
       .sort((a, b) => b - a)
       .map((standing) => {
         const of = normal.filter((s) => s.standing === standing);
-        return { standing, times: of.length, pace: meanPace(of) };
+        return {
+          standing,
+          pace: meanPace(of),
+          each: of.map((s) => s.fps).sort((a, b) => a - b),
+        };
       });
   }
 }

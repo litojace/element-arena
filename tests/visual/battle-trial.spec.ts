@@ -64,11 +64,16 @@ test("a trial switches things off, gives them back, and ends in a table", async 
   const names = page.locator(".battle-nameplate").first(),
     hud = page.locator("#hud"),
     label = page.getByText(/^test: /);
-  // Turns of three seconds: normal, buffers, normal, the page.
+  // Turns of three seconds: normal, then the page.
   for (let s = 0; s < 14 && !(await label.textContent())!.includes("page"); s++)
     await stepFight(page, TICKS_A_SECOND);
   await expect(label).toHaveText("test: no page over canvas");
   await expect(hud).toHaveCSS("opacity", "0");
+  // The read-outs would be page over the canvas too, in every stretch.
+  const readOuts = page.locator(".perf-overlay, .perf-hud");
+  await expect(readOuts).toHaveCount(2);
+  for (const readOut of await readOuts.all())
+    await expect(readOut).toBeHidden();
   // Unseen, but still under the thumb.
   const joystick = (await page.locator(".joystick").boundingBox())!;
   expect(
@@ -82,10 +87,15 @@ test("a trial switches things off, gives them back, and ends in a table", async 
   await expect(label).toHaveText("test: normal");
   await expect(hud).toHaveCSS("opacity", "1");
   await expect(names).toBeVisible();
+  // Next, the plates without their glow, still there to read.
+  await stepFight(page, 3 * TICKS_A_SECOND);
+  await expect(label).toHaveText("test: no glow on name plates");
+  await expect(names).toHaveCSS("filter", "none");
+  await expect(names).toBeVisible();
 
   await finish(page);
   const table = page.locator(".trial-table");
-  await expect(table).toContainText("fresh vertex buffers");
+  await expect(table).toContainText("no glow on name plates");
   await expect(table).toContainText("not reached");
   await snap(page, info, "battle-trial-table");
   const box = (await table.boundingBox())!;

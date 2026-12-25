@@ -2963,13 +2963,44 @@ few seconds, more than people do.)
 **Which of these the phone is slow at, only the phone can say:** open the
 game with `?perf=1&try=1` and play a match against bots
 (`apps/client/src/perf/trial/`). Every three seconds it leaves one thing
-undrawn (the names, everything of the page over the canvas, glows, rings and
-auras, fighters, particles, the court, or all of it), or draws at density 1,
-or sends its vertices another way, with a normal stretch before and after
-each. When the match ends a table says what each was worth against the
-normal stretches beside it; a second match adds to it. Gains that differ much
-from one time to the next are chance. It sends no match report, saves
-nothing and leaves Auto's level alone. A round takes a minute.
+out, with a normal stretch before and after each: everything of the page over
+the canvas, the name plates' glow, the cooldown sweeps, or rings and auras,
+each three times in 75 seconds. `try=all` takes in the rest as well (the
+names, glows, fighters, particles, the court, all of it, density 1, another
+way to send the vertices), once in 75 seconds. When the match ends a table
+says what each was worth against the normal stretches beside it, and how far
+apart the normal ones were: a gain within that spread may be chance. A second
+match adds to it. The two read-outs `?perf=1` shows stay hidden while it
+measures, being page over the canvas themselves. It sends no match report,
+saves nothing and leaves Auto's level alone.
+
+**The first table (25 Dec 2026, 015fdad, one 2v2 at Low, most parts tried
+once):** without the page over the canvas 60.0 fps, without rings, auras and
+shapes 59.9, with nothing on the canvas 59.2, without the plates 58.4,
+without glows and smoke 58.3. The fourteen normal stretches averaged 49.9,
+but the averages beside single tries ran from 44.3 to 57.9. So the page's
++15.6 owes much to a slow stretch next to it, and one table can't rank the
+five. Density 1, no court, no fighters and no particles showed no gain.
+
+**What the page over the canvas costs** (counted in Chromium's trace on a
+stopped clock, the same seeded 2v2 at Low; software raster at 1×, so counts,
+not times):
+
+- **A name plate is a render pass of its own in every frame.** It moves by
+  `will-change: transform` and has a `filter: drop-shadow`, so the compositor
+  draws it off-screen, blurs it and lays it on, 60 times a second, though
+  only its place changes. Passes a frame = 1 for the page + 1 for the
+  joystick (see-through, with a moving knob on a layer of its own) + 1 while
+  the ultimate is ready + 1 for each plate in view: 7 in a 2v2 with everyone
+  in view, 1 with nothing over the canvas.
+- **With the filter on the plate's children instead, the plates' passes are
+  gone** and the browser keeps the blurred picture. At 2.81× no pixel of the
+  plates differs by more than 7 of 255, and none by more than 4 outside a
+  team match.
+- **A cooling button repaints the touch layer at every tick:** 30 times a
+  second while the basic attack recharges. That layer is 935×301 of the
+  page's 965×434, at the phone's full 2.81×.
+- The score badge, arrows and read-outs add no pass.
 
 What it looked like in the rows, all on Auto: 58.8 fps in the first 15 s
 (duel, Low), about 54 once Auto had climbed to Medium; 53 → 48 in the next
