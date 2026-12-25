@@ -16,7 +16,11 @@ import {
   type Layers,
   type Redesign,
 } from "../../apps/client/src/champion-redesign/registry";
-import { definitions } from "../../apps/client/src/champion-redesign/kit";
+import {
+  alongSpine,
+  definitions,
+  ribbon,
+} from "../../apps/client/src/champion-redesign/kit";
 import {
   restingArm,
   wristOf,
@@ -24,8 +28,12 @@ import {
 } from "../../apps/client/src/champion-redesign/plush/arm-rest";
 import { furOf } from "../../apps/client/src/champion-redesign/plush/base";
 
-/** An arm from its shoulder to its paw, drawn as on the viewer's right. */
-export type Bend = Pick<RestingArm, "spine" | "wrist">;
+/**
+ * An arm from its shoulder to its paw, drawn as on the viewer's right. The
+ * game hangs it from under the torso; from `over` on (0 the shoulder, 1 the
+ * paw's end; clear of the body's side) it comes round in front of the chest.
+ */
+export type Bend = Pick<RestingArm, "spine" | "wrist"> & { over: number };
 /** An arm up in the air: how far it turns up from hanging down (degrees), and its length. */
 export type Raise = { up: number; length: number };
 /** Which arms are posed, by the side of the picture they are on. */
@@ -33,8 +41,8 @@ export type BentArms = Partial<Record<"left" | "right", Bend | Raise>>;
 type ArmLayer = "armL" | "armR";
 type View = "down" | "up";
 
-const mirrored = ({ spine, wrist }: Bend): Bend => ({
-  wrist,
+const mirrored = ({ spine, ...rest }: Bend): Bend => ({
+  ...rest,
   spine: spine.map(([x, y, half]) => [200 - x, y, half] as const),
 });
 
@@ -48,27 +56,59 @@ export function armLayer(
   return (side === "left") === turned ? "armR" : "armL";
 }
 
-/** The shoulder a raised arm turns on, and its palm below it (raised-arm.ts). */
-const SHOULDER = { x: 116, y: 126 };
+/** The palm of a raised arm, below its shoulder (raised-arm.ts). */
 const PALM = 25.4;
-/** A raised shoulder slides out from behind the head, as in the rig (limb-motion.ts, armReach). */
-const SLIDE = 6;
 const isRaise = (arm: Bend | Raise): arm is Raise => "up" in arm;
 /** Whether a champion has arms to raise: wings, sleeves and tentacles don't. */
 export const canRaise = (id: CharacterId) =>
   !!redesignOf(id)?.raisedArms?.length;
 
+/** How far in towards the neck a raised shoulder sits, so that the head and the torso hide its root. */
+const TUCKED_IN = 3;
+/** The shoulder a champion's raised arm turns on. */
+function shoulderOf(id: CharacterId) {
+  const joint = redesignOf(id)?.pivots?.down?.armR;
+  if (!joint)
+    throw new Error(`store art: ${id} has no shoulder to raise an arm on`);
+  return { x: joint[0], y: joint[1] };
+}
+
 /** Where the paw is, in the finished picture's art units. */
-export function pawOf(arm: Bend | Raise, side: "left" | "right") {
-  const a = isRaise(arm) ? (arm.up * Math.PI) / 180 : 0;
-  const [x, y] = isRaise(arm)
-    ? [
-        SHOULDER.x + SLIDE + PALM * arm.length * Math.sin(a),
-        SHOULDER.y + PALM * arm.length * Math.cos(a),
-      ]
-    : arm.spine[arm.spine.length - 1];
+export function pawOf(
+  id: CharacterId,
+  arm: Bend | Raise,
+  side: "left" | "right",
+) {
+  let [x, y]: readonly number[] = [0, 0];
+  if (isRaise(arm)) {
+    const shoulder = shoulderOf(id);
+    const a = (arm.up * Math.PI) / 180;
+    x = shoulder.x - TUCKED_IN + PALM * arm.length * Math.sin(a);
+    y = shoulder.y + PALM * arm.length * Math.cos(a);
+  } else [x, y] = arm.spine[arm.spine.length - 1];
   const [px, py] = proportioned("armR", side === "left" ? 200 - x : x, y);
   return { x: px, y: py };
+}
+
+/** Room round that part for its line and what it wears. */
+const EDGE = 4;
+/** That part of an arm: from where it comes round the body's side to the paw. */
+function beforeChest(
+  k: ReturnType<typeof definitions>,
+  art: string,
+  { spine, over }: Bend,
+) {
+  const part = alongSpine(spine, 13, [over, 1]).map(
+    ({ x, y, half }) => [x, y, half + EDGE] as const,
+  );
+  const tip = alongSpine(spine, 1, [1, 1])[0];
+  // On past the paw's round end, which the arm's own outline closes.
+  const past = [
+    tip.x + tip.dx * (tip.half + EDGE),
+    tip.y + tip.dy * (tip.half + EDGE),
+    tip.half + EDGE,
+  ] as const;
+  return k.cut(art, ribbon([...part, past]));
 }
 
 /** What an arm wears at its wrist: one group placed there, drawn last (Cindrake's bracer). */
@@ -94,8 +134,9 @@ function raise(
   if (!art || !canRaise(id))
     throw new Error(`store art: ${id} has no raised arm to draw (${layer})`);
   const side = layer === "armR" ? 1 : -1;
-  const x = 100 + side * (SHOULDER.x - 100);
-  return `<g transform="translate(${x + side * SLIDE} ${SHOULDER.y}) rotate(${-side * up}) scale(1 ${length}) translate(${-x} ${-SHOULDER.y})">${art}</g>`;
+  const { x: joint, y } = shoulderOf(id);
+  const x = 100 + side * (joint - 100);
+  return `<g transform="translate(${x - side * TUCKED_IN} ${y}) rotate(${-side * up}) scale(1 ${length}) translate(${-x} ${-y})">${art}</g>`;
 }
 
 /** The same design with those arms posed. */
@@ -128,9 +169,20 @@ function bent(
         }
         // A layer the game turns over is drawn on its other side.
         const bend = layer === "armL" ? mirrored(asRight) : asRight;
-        drawn[layer] =
-          restingArm(k, furOf(ctx.palette, 0.3), bend, side, ctx.sleeve) +
-          wornAt(layers[layer] ?? "", bend);
+        const art =
+          restingArm(
+            k,
+            view,
+            furOf(ctx.palette, 0.3),
+            bend,
+            layer,
+            ctx.sleeve,
+          ) + wornAt(layers[layer] ?? "", bend);
+        drawn[layer] = art;
+        // From behind, the body hides what is before the chest.
+        if (view === "down")
+          drawn.body =
+            (drawn.body ?? layers.body ?? "") + beforeChest(k, art, bend);
       }
       return {
         layers: { ...layers, ...drawn },

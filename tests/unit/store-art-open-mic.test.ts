@@ -9,11 +9,17 @@ import {
 } from "../../scripts/store-art/bent-arms";
 import { FORMATS } from "../../scripts/store-art/formats";
 import { openMicNight } from "../../scripts/store-art/v8/index";
+import { groupSpan } from "../../scripts/store-art/v8/perform";
+import { NEW_CAST } from "../../scripts/store-art/v9/new-cast";
 import { singing } from "../../scripts/store-art/v9/song";
 
 // The App Store's key art, "Open-mic night" (docs/store/creative-assets.md):
 // v8 with version 1's champions, v9 with the 2.0 ones.
 const PLACEMENTS = FORMATS.filter((f) => f.name !== "universal");
+
+/** Anywhere will do: only the poses are read. */
+const SPOT = { x: 0, y: 0, h: 100 };
+const SPOTS = { left: SPOT, middle: SPOT, right: SPOT };
 
 /** Every picture in the art: its name, its SVG, and where it is (px). */
 const pictures = (html: string) =>
@@ -72,6 +78,7 @@ describe("the open-mic night store art", () => {
         [132, 110, 7],
       ],
       wrist: 0.7,
+      over: 0.5,
     };
     for (const id of FIGHTER_IDS.filter(canRaise))
       for (const view of ["down", "up"] as const)
@@ -81,6 +88,21 @@ describe("the open-mic night store art", () => {
           );
           expect(xmlFault(svg), `${id} ${view} ${skin?.skin ?? ""}`).toBe("");
         }
+  });
+
+  // The game hangs the 2.0 arms from under the torso, which hid the paw that
+  // holds a microphone before the chest.
+  it("brings a bent arm's paw in front of the chest, and only there", () => {
+    const { arms } = NEW_CAST.singers(SPOTS)[0].fig;
+    const torso = (view: "down" | "up", bent: boolean) => {
+      const draw = () =>
+        creatureSvg("tidefin", view, undefined, undefined, "happy");
+      const svg = bent ? withBentArms("tidefin", arms!, view, draw) : draw();
+      const { start, end } = groupSpan(svg, "fighter-torso");
+      return svg.slice(start, end).length;
+    };
+    expect(torso("down", true)).toBeGreaterThan(torso("down", false));
+    expect(torso("up", true)).toBe(torso("up", false));
   });
 
   it("says which face it found no mouth on", () => {

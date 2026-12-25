@@ -39,13 +39,15 @@ light, played by the 2.0 champions. **v8 stays what the store shows for
   `v8/classic-cast.ts` for version 1's, `v9/new-cast.ts` for the 2.0 ones.
   A later redrawing of the champions gets a cast, not a copy of the scene.
 - **The arms are the game's own**, posed for the song (`bent-arms.ts`): bent
-  along another spine, or the game's raised arm turned up. A paw closes on
+  along another spine, or the game's raised arm turned up. They hang from
+  under the torso as in the game; a bent arm comes round in front of the
+  chest from its elbow on. A paw closes on
   its microphone (`v9/grip.ts`), and Cindrake's stand runs from the floor
   through its paw to its mouth.
 - **The mouths** open where each 2.0 face has its own (`v9/song.ts`); the
   generator stops with the champion's name if a face changes.
 - **What changed besides the champions:** the microphones are drawn in more
-  detail; Tidefin's blade rests in its other paw; Voltkit's free paw is
+  detail; Tidefin's blade is on its back; Voltkit's free paw is
   on the side away from its cable; two music notes and the sparks moved
   clear of the new ears; the soft light round the glow sticks and lamps
   no longer ends in a straight line.

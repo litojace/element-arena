@@ -21,16 +21,19 @@ import { lipOf, singing } from "./song";
 /** A microphone held up from the chest: the elbow out, the paw before the collar. */
 const TO_THE_MOUTH: Bend = {
   spine: [
-    [116, 123, 7],
-    [129, 128, 7],
-    [138, 137, 6.6],
-    [127, 143.5, 7],
-    [112, 140, 7],
+    [112, 119.6, 6.4],
+    [124.5, 123, 7.4],
+    [135.6, 132, 7],
+    [135.6, 142, 6.8],
+    [126, 146.6, 6.8],
+    [118, 145.4, 7],
+    [111.4, 143.6, 7],
   ],
   wrist: 0.7,
+  over: 0.36,
 };
 /** A paw flung up, out past the cheek. */
-const PUNCH: Raise = { up: 128, length: 1.35 };
+const PUNCH: Raise = { up: 122, length: 1.45 };
 /** A fan's paw with a glow stick. */
 const CHEER: Raise = { up: 140, length: 1.35 };
 /** Where a fan without paws holds its own. */
@@ -38,13 +41,16 @@ const STICK_AT = (side: number): Point => ({ x: 100 + side * 46, y: 108 });
 /** Round the pole of a stand that is tipped towards the singer. */
 const ROUND_THE_POLE: Bend = {
   spine: [
-    [117, 122, 6.8],
-    [132, 126, 7.2],
-    [144, 135, 7],
-    [139, 145, 7],
-    [127, 146, 7.4],
+    [112, 119.6, 6.4],
+    [125, 123, 7.4],
+    [136, 131.5, 7],
+    [137.4, 141, 6.8],
+    [133, 148.4, 6.8],
+    [127.5, 149.2, 7.1],
+    [122, 149, 7.2],
   ],
-  wrist: 0.7,
+  wrist: 0.64,
+  over: 0.36,
 };
 
 /** Just under an open mouth, a little to one side: the song goes in, the mouth still shows. */
@@ -53,10 +59,10 @@ const under = (lip: Point, dx: number, dy: number): Point => ({
   y: lip.y + dy,
 });
 
-/** Tidefin sings with its eyes on us, its blade at rest in the other paw. */
+/** Tidefin sings with its eyes on us, its blade on its back. */
 function tidefin(spot: Spot): Singer {
   const head = 6;
-  const paw = pawOf(TO_THE_MOUTH, "left");
+  const paw = pawOf("tidefin", TO_THE_MOUTH, "left");
   const ball = under(lipOf("tidefin", head), 1, 4.5);
   return {
     id: "tidefin",
@@ -79,7 +85,7 @@ function tidefin(spot: Spot): Singer {
 /** Voltkit throws its head back: a microphone at its mouth, a fist in the air. */
 function voltkit(spot: Spot): Singer {
   const head = 9;
-  const paw = pawOf(TO_THE_MOUTH, "right");
+  const paw = pawOf("voltkit", TO_THE_MOUTH, "right");
   const ball = under(lipOf("voltkit", head), 2, 4);
   return {
     id: "voltkit",
@@ -107,7 +113,7 @@ function voltkit(spot: Spot): Singer {
  */
 function cindrake(spot: Spot): Singer {
   const head = -9;
-  const paw = pawOf(ROUND_THE_POLE, "left");
+  const paw = pawOf("cindrake", ROUND_THE_POLE, "left");
   const ball = under(lipOf("cindrake", head), -5, 3.5);
   const slope = (paw.x - ball.x) / (paw.y - ball.y);
   const floor = 176;
@@ -163,7 +169,8 @@ export const NEW_CAST: Cast = {
   soles: (id: CharacterId) => (PLACED_BY - groundEllipse(id).cy) / boxHeight,
   stickArm(id, side, skin) {
     const arm = side < 0 ? "left" : "right";
-    if (canRaise(id)) return { arms: { [arm]: CHEER }, paw: pawOf(CHEER, arm) };
+    if (canRaise(id))
+      return { arms: { [arm]: CHEER }, paw: pawOf(id, CHEER, arm) };
     // A wing, a fin or a sleeve goes up as it is drawn.
     const layer = armLayer(id, "up", arm);
     const { turn, paw } = reach(id, layer, "up", STICK_AT(side), skin);
