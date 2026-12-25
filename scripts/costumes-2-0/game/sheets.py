@@ -1,4 +1,5 @@
-"""Lays the court and Lobby pictures out side by side: today, A and B.
+"""Lays the court and Lobby pictures out side by side: before, A, B and the picks,
+whichever were taken.
 
     python3 scripts/costumes-2-0/game/sheets.py <pictures folder> <out folder>
 """
@@ -8,7 +9,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-VERSIONS = [("today", "Today"), ("a", "Direction A"), ("b", "Direction B")]
+VERSIONS = {"today": "Before", "a": "Direction A", "b": "Direction B", "pick": "New"}
 VIEWS = ["front", "side", "back"]
 CHAMPIONS = ["voltkit", "tidefin", "glacelle"]
 # Where the three stand in each court's screenshot, right of the player.
@@ -40,7 +41,15 @@ def grid(rows, cell, columns):
     return sheet
 
 
-def court_sheet(source, court, setting, zoom):
+def taken(source):
+    """The versions the folder holds pictures of, in order."""
+    found = [v for v in VERSIONS.items() if any(source.glob(f"lobby-*-{v[0]}.png"))]
+    if not found:
+        raise SystemExit(f"sheets.py: no lobby-*.png pictures in {source}")
+    return found
+
+
+def court_sheet(source, court, setting, zoom, versions):
     box = COURTS[court]
     size = ((box[2] - box[0]) * zoom, (box[3] - box[1]) * zoom)
     rows = [
@@ -54,12 +63,12 @@ def court_sheet(source, court, setting, zoom):
             )
             for view in VIEWS
         ]
-        for version, name in VERSIONS
+        for version, name in versions
     ]
     return grid(rows, size, len(VIEWS))
 
 
-def lobby_sheet(source):
+def lobby_sheet(source, versions):
     size = (LOBBY_STAGE[2] - LOBBY_STAGE[0], LOBBY_STAGE[3] - LOBBY_STAGE[1])
     rows = [
         [
@@ -69,19 +78,20 @@ def lobby_sheet(source):
                 .convert("RGB")
                 .crop(LOBBY_STAGE),
             )
-            for version, name in VERSIONS
+            for version, name in versions
         ]
         for champion in CHAMPIONS
     ]
-    return grid(rows, size, len(VERSIONS))
+    return grid(rows, size, len(versions))
 
 
 def main(source, out):
     out.mkdir(parents=True, exist_ok=True)
+    versions = taken(source)
     for court in COURTS:
         for setting in SETTINGS:
-            court_sheet(source, court, setting, 2).save(out / f"court-{court}-{setting}.png")
-    lobby_sheet(source).save(out / "lobby.png")
+            court_sheet(source, court, setting, 2, versions).save(out / f"court-{court}-{setting}.png")
+    lobby_sheet(source, versions).save(out / "lobby.png")
 
 
 if __name__ == "__main__":
