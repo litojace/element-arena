@@ -9,3 +9,6 @@ fight: exit 0 20:38
 pace: exit 0 20:43
 match: exit 0 20:50
 why: exit 0 21:36
+stickers: exit 0 21:52
+tidelotl: exit 0 22:02
+raids: exit 0 22:03
