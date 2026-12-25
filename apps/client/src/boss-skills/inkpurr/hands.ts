@@ -51,7 +51,7 @@ function mitt(
 ) {
   if (alpha > 0.01)
     stage.put(`mitt-${picture}`, tile.x, tile.y + DOWN, 0, {
-      scale: ((stage.low ? 0.6 : 0.8) + 0.08 * hash(tile.seed)) * wide,
+      scale: ((stage.low ? 0.6 : 0.77) + 0.08 * hash(tile.seed)) * wide,
       tall,
       flip: hash(tile.seed + 1) > 0.5,
       alpha,
