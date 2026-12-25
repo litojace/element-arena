@@ -1,0 +1,95 @@
+diff --git a/apps/client/src/battle/arena-scene.ts b/apps/client/src/battle/arena-scene.ts
+index eb610221..17741070 100644
+--- a/apps/client/src/battle/arena-scene.ts
++++ b/apps/client/src/battle/arena-scene.ts
+@@ -44,6 +44,7 @@ import {
+ } from "../../../../packages/shared/src/world-art";
+ import { AllyBearings } from "../ally-bearings";
+ import { fighterName } from "./fighter-name";
++import { firstGoodbye } from "./first-goodbye";
+ import {
+   ANSWER_REACH,
+   AnswerBearing,
+@@ -1564,6 +1565,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
+   create() {
+     battleLoadMarks.create ||= performance.now();
+     setScene(this);
++    firstGoodbye(this);
+     kit
+       .fxFor(this)
+       .setFighters(
+diff --git a/docs/network-performance.md b/docs/network-performance.md
+index c3e02242..c0f7f78d 100644
+--- a/docs/network-performance.md
++++ b/docs/network-performance.md
+@@ -2654,8 +2654,10 @@ so only the share saved carries over to a phone), two runs each:
+ 
+ Whiteout's drifts and ice flowers (`ultimate-fx/storm-pictures.ts`, 25 Dec 2026) are the second. They are pictures only while they stand: on High they
+ grow, and on both levels the drifts melt, as drawings. A first trial on Low
+-wrote 289 triangles for them where 2,474 were, 0.55 ms of script less a frame
+-over a fight. On a phone's High the sheet is 1,024 × 402 pixels, 1.6 MB.
++wrote 289 triangles for them where 2,474 were. As finished they save no time
++that can be measured in the cloud container: eight pairs of a 24 s fight on Low
++came out 0.03 ms a frame apart, four each way, with 7% fewer vertices. On a
++phone's High the sheet is 1,024 × 402 pixels, 1.6 MB.
+ `tests/visual/picture-sheet.spec.ts` holds each picture to its drawing.
+ 
+ The drawing methods are replaced for the whole page, but the menus' stages (the
+@@ -2667,6 +2669,31 @@ right until the first match and wrong after it.
+ renderer replaces, and `tests/visual/stages-after-match.spec.ts` compares every
+ worn piece on those stages before and after a match.
+ 
++### 36. One long frame as a clone ends (25 Dec 2026)
++
++In a replayed fight of Voltkit, Cindrake, Tidefin and Lumoth, one frame was
++long in every replay, 5.8 s in, on main and on 2.0. It drew no more than the
++frames beside it. It was the first to destroy a container: the rig of Tidefin's
++copy, as the copy ended.
++
++A destroyed container sets its matrix's numbers to `null`. V8 had compiled the
++drawing code on the promise that a matrix always has them, so it threw away the
++compiled code of some 130 functions (`--js-flags=--trace-deopt`: "dependent
++field type changed", "dependent prototype chain changed") and drew that frame
++and the next without it. It happens once a page, to whoever's first match has a
++copy that ends or a fighter who leaves.
++
++`battle/first-goodbye.ts` destroys one container as the battle is made, behind
++the loading screen, so the code is compiled knowing both.
++Six pairs of replays on Low, page's own work in that frame, 2.0 without and with
++it, in the cloud container (no graphics card; the frames beside it take
++11.4 ms):
++
++| Pair    | 1    | 2    | 3    | 4    | 5    | 6    | Median |
++| ------- | ---- | ---- | ---- | ---- | ---- | ---- | ------ |
++| Without | 19.0 | 22.3 | 16.6 | 24.5 | 16.9 | 23.9 | 20.7   |
++| With    | 14.2 | 18.7 | 12.4 | 12.7 | 12.8 | 15.5 | 13.5   |
++
+ ## Historical results (0.5 CPU / 512 MB, 15 snapshots a second)
+ 
+ All measurements were taken on one Linux container (Intel Xeon 2.8 GHz). The
+diff --git a/tests/visual/match-nothing-loads.spec.ts b/tests/visual/match-nothing-loads.spec.ts
+index df5070e2..50827398 100644
+--- a/tests/visual/match-nothing-loads.spec.ts
++++ b/tests/visual/match-nothing-loads.spec.ts
+@@ -847,3 +847,21 @@ test("a browser with no AAC decoder gets silence, whoever wrapped it first", asy
+   });
+   expect(seconds).toEqual([1, 1]);
+ });
++
++test("the first container to go, goes before the fight", async ({ page }) => {
++  // The first one a page destroys has the browser compile the drawing again
++  // (battle/first-goodbye.ts): never in a fight, as a clone ends.
++  await exposeBattleGame(
++    page,
++    "__battle",
++    `{ const c = Phaser.GameObjects.Container.prototype, gone = c.preDestroy;
++       window.__gone = 0;
++       c.preDestroy = function () { window.__gone++; return gone.call(this); }; }`,
++  );
++  await openHub(page);
++  await openMatch(page, "duel", true);
++  expect(
++    await page.evaluate(() => (window as any).__gone),
++    "containers destroyed by the time the fight shows",
++  ).toBeGreaterThan(0);
++});
