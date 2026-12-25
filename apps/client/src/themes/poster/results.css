@@ -494,10 +494,17 @@
   text-transform: uppercase;
   white-space: nowrap;
 }
+:root[data-ui="poster"] .rx-moments b:last-child {
+  grid-row: 1 / 3;
+  align-self: center;
+}
 :root[data-ui="poster"] .rx-moments small {
   align-self: start;
   font-size: calc(12 * var(--u));
   font-weight: 600;
+}
+:root[data-ui="poster"] .rx-moments small.is-coins {
+  color: var(--tx-coin);
 }
 
 /* ---- The rewards. */

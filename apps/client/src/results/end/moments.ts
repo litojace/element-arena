@@ -74,6 +74,7 @@ function levelMoment(a: XpAward): Weighed[] {
       title: t("results.levelup.title", { level: a.after }),
       // The coins, unless the level brought something rarer.
       note: gains[1] ?? gains[0],
+      inCoins: gains.length === 1,
     },
   ];
 }
@@ -110,6 +111,7 @@ function rankMoment(r: Rating): Weighed[] {
         note: tier.coins
           ? t("results.coins.gain", { n: tier.coins })
           : t("results.rank.burst.newTier"),
+        inCoins: !!tier.coins,
       },
     ];
   return now.tier === was.tier && now.step > was.step
@@ -143,6 +145,7 @@ function masteryMoment(m: MasteryFact): Weighed[] {
           mark: { icon: "user" },
           title: `${m.fighter}: ${masteryTierName(tier.name)}`,
           note: `+${masteryPay(tier.name)}`,
+          inCoins: true,
         },
       ]
     : [];

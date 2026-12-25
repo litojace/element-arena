@@ -16,7 +16,14 @@ import { raidCast, sideCast } from "./cast";
 import { momentsOf } from "./moments";
 import { meIn } from "./party";
 import { coinsProgress, num } from "./progress";
-import type { EndView, Note, Progress, Status, StoryPart } from "./view";
+import type {
+  EndButton,
+  EndView,
+  Note,
+  Progress,
+  Status,
+  StoryPart,
+} from "./view";
 import { clock } from "./words";
 
 export interface StoryFacts {
@@ -85,8 +92,13 @@ function storyPart(
   };
 }
 
-/** Whether a win's stars are kept. */
-function saveStatus(result: StoryResultMessage | undefined): Status {
+/** Whether a win's stars are kept. A chest opens only once they are, so with
+ *  one on show nothing more is said. */
+function saveStatus(
+  result: StoryResultMessage | undefined,
+  chests: number,
+): Status | undefined {
+  if (chests) return undefined;
   if (result?.status === "saved")
     return { tone: "saved", text: t("story.result.saved") };
   return result?.status === "unavailable"
@@ -106,6 +118,30 @@ const castOf = (s: Snapshot, me: Fighter, won: boolean) =>
   s.raid
     ? raidCast(s, me.id)
     : sideCast(s, seatTeam(s, me), me.id, won ? "win" : "loss");
+
+/**
+ * Won, the way on is the road: Continue opens the map on its next stop, and
+ * the same stage again comes second. Lost, trying again is what to do.
+ */
+function buttonsOf(won: boolean): Pick<EndView, "main" | "second" | "leave"> {
+  const again: EndButton = {
+    id: "story-again",
+    label: t("story.result.again"),
+  };
+  return won
+    ? {
+        main: {
+          id: "story-continue",
+          icon: "enter",
+          label: t("storymap.continue"),
+        },
+        second: again,
+      }
+    : {
+        main: { ...again, icon: "again" },
+        leave: { id: "story-leave", label: t("story.result.leave") },
+      };
+}
 
 export function storyEnd({ state: s, myId, result }: StoryFacts): EndView {
   const story = s.story;
@@ -140,17 +176,9 @@ export function storyEnd({ state: s, myId, result }: StoryFacts): EndView {
         })),
     }),
     rewards: firstClear(paid),
-    status: won ? saveStatus(result) : undefined,
+    status: won ? saveStatus(result, paidFor(paid, "chest").length) : undefined,
     note: noteOf(s, won),
-    main: {
-      id: "story-again",
-      icon: "again",
-      label: t("story.result.again"),
-    },
-    leave: {
-      id: "story-leave",
-      label: t("story.result.leave"),
-    },
+    ...buttonsOf(won),
     details: { facts: [], progress: [], lines: [], buttons: [] },
   };
 }

@@ -161,7 +161,7 @@ describe("medals", () => {
       { title: "Flare II!", mark: { text: "II" } },
     ]);
     expect(rank({ previousRank: "Spark I" })).toMatchObject([
-      { title: "Flare III!", note: "+150 coins" },
+      { title: "Flare III!", note: "+150 coins", inCoins: true },
     ]);
     expect(rank({ previousRank: "Unranked", placementLeft: 0 })).toMatchObject([
       { note: "Ranked!" },
@@ -189,5 +189,12 @@ describe("medals", () => {
       "achievement",
     ]);
     expect(all[1]).toMatchObject({ title: "Level 3!", mark: { text: "3" } });
+  });
+  it("a coin amount wears the coins' gold, words don't", () => {
+    const level = (before: number, after: number) =>
+      momentsOf({ award: { ...award, before, after } })[0];
+    // Level 16 brings coins alone; level 3 opens something.
+    expect(level(15, 16)).toMatchObject({ inCoins: true });
+    expect(level(1, 3)).toMatchObject({ inCoins: false });
   });
 });

@@ -52,6 +52,8 @@ export interface Moment {
   mark: { text: string } | { icon: IconName };
   title: string;
   note: string;
+  /** The note is a coin amount: it wears the coins' gold. */
+  inCoins?: boolean;
 }
 
 export interface EndButton {
@@ -172,6 +174,9 @@ export interface EndView {
   ready?: string;
   /** None for somebody watching: they can only leave. */
   main?: EndButton;
-  leave: EndButton;
+  /** Another thing to do, as large as the way out: plain. */
+  second?: EndButton;
+  /** The way out, in red. None where the main button is the way on. */
+  leave?: EndButton;
   details: Details;
 }

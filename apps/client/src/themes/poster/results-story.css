@@ -134,7 +134,7 @@
 :root[data-ui="poster"] .rx-chest {
   display: grid;
   grid-template-columns: calc(46 * var(--u)) minmax(0, 1fr);
-  gap: calc(3 * var(--u)) calc(10 * var(--u));
+  gap: calc(6 * var(--u)) calc(10 * var(--u));
   align-items: center;
   font-size: calc(13 * var(--u));
 }

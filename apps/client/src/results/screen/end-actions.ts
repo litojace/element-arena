@@ -68,6 +68,8 @@ const ACTIONS: Record<string, (value: string) => void> = {
   "coach-easier": (level) => void instead(`bot-${level}` as LobbyMode),
   "share-result": () => void share(),
   "story-again": stageAgain,
+  // Both open the map; a win's waits for its stars to be saved.
+  "story-continue": stageLeft,
   "story-leave": stageLeft,
   "watch-stop": () => void stopWatching(),
 };

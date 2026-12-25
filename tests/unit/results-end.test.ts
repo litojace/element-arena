@@ -8,6 +8,7 @@ import {
 } from "../../apps/client/src/results/end/pvp-end";
 import { raidEnd } from "../../apps/client/src/results/end/raid-end";
 import { spireEnd } from "../../apps/client/src/results/end/spire-end";
+import { wordsMarkup } from "../../apps/client/src/results/screen/words-markup";
 import { storyEnd } from "../../apps/client/src/results/end/story-end";
 import { watchEnd } from "../../apps/client/src/results/end/watch-end";
 import { goneAtTheEnd } from "../../apps/client/src/results/end/left-early";
@@ -178,7 +179,7 @@ describe("a match", () => {
       record: { status: "pending" },
     });
     expect(v.status?.tone).toBe("busy");
-    expect([v.main?.id, v.leave.id]).toEqual(["rematch", "return"]);
+    expect([v.main?.id, v.leave?.id]).toEqual(["rematch", "return"]);
     expect(v.ready).toBe("0/2 ready");
   });
   it("three losses to a bot offer practice and an easier one", () => {
@@ -194,7 +195,7 @@ describe("a match", () => {
     expect(pvp(easy, { botLosses: 3 }).note?.offers).toHaveLength(1);
     // A bot room has nobody to wait for, and no lobby.
     expect(pvp(s).ready).toBeUndefined();
-    expect(pvp(s).leave.label).toBe("Menu");
+    expect(pvp(s).leave?.label).toBe("Menu");
   });
   it("names the room when you are not in it", () => {
     expect(() =>
@@ -339,7 +340,6 @@ describe("a story stage", () => {
       mood: "win",
       title: "Stage cleared!",
       line: "Time 1:23",
-      status: { tone: "saved" },
     });
     expect(v.story!.goals.map((g) => [g.lit, g.isNew])).toEqual([
       [true, false],
@@ -370,7 +370,22 @@ describe("a story stage", () => {
     });
     expect(v).toMatchObject({ mood: "loss", status: undefined, rewards: [] });
     expect(v.story!.goals.some((g) => g.lit)).toBe(false);
-    expect(v.main?.id).toBe("story-again");
+    expect([v.main?.id, v.second?.id, v.leave?.id]).toEqual([
+      "story-again",
+      undefined,
+      "story-leave",
+    ]);
+  });
+  it("won: gold goes on along the road, the same stage comes second", () => {
+    const v = storyEnd({
+      state: inStory(finishedMatch("duel", [2, 0])),
+      myId: "me",
+    });
+    expect([v.main?.id, v.second?.id, v.leave?.id]).toEqual([
+      "story-continue",
+      "story-again",
+      undefined,
+    ]);
   });
 });
 
@@ -439,4 +454,53 @@ it("every end is whole in every language: no key, no gap left in a line", async 
         /[{}]|undefined|NaN|<|&\w+;|^[a-z]+\.[a-zA-Z.]+$/,
       );
   }
+});
+
+describe("the words", () => {
+  const won = (chest: boolean) => {
+    const result = told(1, 1),
+      { recorded } = result;
+    return storyEnd({
+      state: inStory(finishedMatch("duel", [2, 0])),
+      myId: "me",
+      result: {
+        ...result,
+        recorded: {
+          ...recorded,
+          paid: recorded.paid.filter(
+            (p) => chest || !p.ref.startsWith("chest:"),
+          ),
+        },
+      },
+    });
+  };
+  it("a chest opened says the stars are kept: nothing else does", () => {
+    expect(won(true).status).toBeUndefined();
+    expect(won(false).status).toMatchObject({ tone: "saved" });
+  });
+  it("no last word stands on a line of its own", () => {
+    const v = won(false);
+    expect(
+      wordsMarkup({
+        ...v,
+        status: { tone: "plain", text: "Not this time, friend." },
+        note: { text: "Try it again" },
+      }),
+    ).toMatch(/this time,\u00a0friend\.[^]*Try it\u00a0again/);
+  });
+  it("a medal's note goes when a reward says the same", () => {
+    const v = won(false),
+      medal = {
+        id: "title:x",
+        color: "red",
+        mark: { text: "1" },
+        title: "Bestie",
+      },
+      small = (note: string) =>
+        wordsMarkup({ ...v, moments: [{ ...medal, note }] }).includes(
+          `Bestie</b><small>${note}</small>`,
+        );
+    expect(small("A title")).toBe(true);
+    expect(small(v.rewards[0].label)).toBe(false);
+  });
 });

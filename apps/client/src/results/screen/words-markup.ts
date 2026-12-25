@@ -35,27 +35,33 @@ function lineMarkup({ line, story }: EndView, moved: Moved) {
 }
 const head = (v: EndView, moved: Moved) =>
   `<header class="rx-head${paidNothing(v) ? " is-alone" : ""}"><p class="rx-mode"><b style="color:var(--mode-${v.mode.token})">${esc(v.mode.word)}</b> ${esc(v.mode.place)}</p><h2 id="rx-title">${esc(v.title)}</h2>${lineMarkup(v, moved)}</header>`;
-const moment = (m: Moment) =>
-  `<li>${medal(m)}<b>${esc(m.title)}</b><small>${esc(m.note)}</small></li>`;
+/** A medal and its words; its note, unless a reward below says the same. */
+const moment = (rewards: EndView["rewards"]) => (m: Moment) =>
+  `<li>${medal(m)}<b>${esc(m.title)}</b>${rewards.some((r) => r.label === m.note) ? "" : `<small${m.inCoins ? ' class="is-coins"' : ""}>${esc(m.note)}</small>`}</li>`;
 const list = (name: string, items: string[]) =>
   items.length
     ? `<ul class="${name}" data-count="${items.length}">${items.join("")}</ul>`
     : "";
+/** Its last two words together: none stands on a line of its own. */
+const lastTogether = (text: string) => text.replace(/ (\S+)$/, "\u00a0$1");
 const status = (s: Status | undefined) =>
-  s ? `<p class="rx-status is-${s.tone}" role="status">${esc(s.text)}</p>` : "";
+  s
+    ? `<p class="rx-status is-${s.tone}" role="status">${esc(lastTogether(s.text))}</p>`
+    : "";
 /** What comes next: here, or in Details when the words are too many. */
 export const noteMarkup = (n: Note | undefined) =>
   n
-    ? `<div class="rx-note"><p>${esc(n.text)}</p>${n.offers ? `<div class="rx-offers">${n.offers.map((b) => endButton(b)).join("")}</div>` : ""}</div>`
+    ? `<div class="rx-note"><p>${esc(lastTogether(n.text))}</p>${n.offers ? `<div class="rx-offers">${n.offers.map((b) => endButton(b)).join("")}</div>` : ""}</div>`
     : "";
 
 /** Everything above the buttons. */
 export const wordsMarkup = (v: EndView, moved: Moved = WHOLE) =>
-  `${head(v, moved)}<div class="rx-paid">${v.story && !moved.goals ? goalsMarkup(v.story) : ""}${list("rx-moments", v.moments.slice(0, MOMENTS_SHOWN).map(moment))}${list("rx-rewards", v.rewards.map(reward))}${v.story ? prizesMarkup(v.story) : ""}${status(v.status)}${moved.note ? "" : noteMarkup(v.note)}</div>`;
+  `${head(v, moved)}<div class="rx-paid">${v.story && !moved.goals ? goalsMarkup(v.story) : ""}${list("rx-moments", v.moments.slice(0, MOMENTS_SHOWN).map(moment(v.rewards)))}${list("rx-rewards", v.rewards.map(reward))}${v.story ? prizesMarkup(v.story) : ""}${status(v.status)}${moved.note ? "" : noteMarkup(v.note)}</div>`;
 
-/** Leave, Details where there are any, and the one gold button. */
+/** Leave or a second thing to do, Details where there are any, and the one
+ *  gold button. */
 export const footMarkup = (
-  { leave, main, ready }: EndView,
+  { leave, second, main, ready }: EndView,
   withDetails: boolean,
 ) =>
-  `${endButton(leave, "is-leave")}${withDetails ? endButton({ id: DETAILS_BUTTON, label: t("results.end.details") }, "rx-more") : ""}${main ? `<span class="rx-go">${ready ? `<small>${esc(ready)}</small>` : ""}${endButton(main, "is-primary")}</span>` : ""}`;
+  `${leave ? endButton(leave, "is-leave") : ""}${second ? endButton(second) : ""}${withDetails ? endButton({ id: DETAILS_BUTTON, label: t("results.end.details") }, "rx-more") : ""}${main ? `<span class="rx-go">${ready ? `<small>${esc(ready)}</small>` : ""}${endButton(main, "is-primary")}</span>` : ""}`;
