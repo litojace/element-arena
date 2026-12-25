@@ -57,7 +57,7 @@ export const CHAPTER_6_OPENING: Comic = {
           // From the village up its slope to the one small light over it.
           camera: {
             from: { x: 0, y: -8, zoom: 1.4 },
-            to: { x: 0, y: 6, zoom: 1.14 },
+            to: { x: 0, y: 1.5, zoom: 1.14 },
             ms: 4600,
           },
           actors: [
@@ -100,8 +100,8 @@ export const CHAPTER_6_OPENING: Comic = {
           width: 1,
           ms: 4200,
           camera: {
-            from: { x: 0, y: -7.5, zoom: 1.15 },
-            to: { x: -7, y: -12, zoom: 1.24 },
+            from: { x: 0, y: -6, zoom: 1.15 },
+            to: { x: -7, y: -7, zoom: 1.24 },
             ms: 4200,
           },
           actors: [
