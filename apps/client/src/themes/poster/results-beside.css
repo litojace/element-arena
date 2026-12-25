@@ -10,6 +10,10 @@
       max(var(--safe-right), var(--edge)) - 14px
   );
 }
+/* Details stands beside it too, its own edge at the drawer's. */
+:root[data-ui="poster"] body.chat-open .rx .rx-sheet {
+  max-width: calc(100vw - var(--chat-w) - var(--safe-left));
+}
 /* On a small phone the rewards close up before they run past their room. */
 :root[data-ui="poster"] body.chat-open .rx-rewards {
   justify-content: space-between;

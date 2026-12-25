@@ -9,7 +9,7 @@ import {
   playOut,
   settled,
 } from "../../scripts/results-2-0/ends";
-import { snap } from "./helpers";
+import { settle, snap } from "./helpers";
 import { ISLAND } from "./ui-measure";
 
 const SIZES = [
@@ -94,6 +94,41 @@ for (const size of SIZES)
     await expect
       .poll(async () => (await pieces(page)).map((p) => Math.round(p.left)))
       .toEqual(before.map((p) => Math.round(p.left)));
+    await page.context().close();
+  });
+
+for (const size of SIZES)
+  test(`Details beside the chat at ${size.width}x${size.height}`, async ({
+    browser,
+  }, info) => {
+    const page = await ended(browser, "duel-level-up", size),
+      sheet = page.locator(".rx-sheet");
+    await page.locator(".rx-foot .rx-more").click();
+    await expect(sheet).toBeVisible();
+    await page.locator("#chat-button").click();
+    await settle(page);
+    const drawer = (await page.locator(".chat-drawer").boundingBox())!,
+      words = sheet.locator("h2, h3, th, td, p, b, small, button");
+    const covered = () =>
+      words.evaluateAll(
+        (all, edge) =>
+          all
+            .filter(
+              (el) => el.getClientRects().length && el.textContent?.trim(),
+            )
+            .filter((el) => {
+              const { left, right } = el.getBoundingClientRect();
+              return left < edge + 4 || right > innerWidth;
+            })
+            .map((el) => el.textContent),
+        drawer.x + drawer.width,
+      );
+    await expect.poll(covered).toEqual([]);
+    // Its own edge too: none of the panel lies under the drawer.
+    expect((await sheet.boundingBox())!.x).toBeGreaterThanOrEqual(
+      drawer.x + drawer.width - 1,
+    );
+    await snap(page, info, `results-details-chat-${size.width}`);
     await page.context().close();
   });
 
