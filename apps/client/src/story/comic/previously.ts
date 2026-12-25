@@ -31,6 +31,8 @@ export interface Recap {
   cue?: ComicCue;
   /** Which panel of the page, if it has more than one. */
   panel?: number;
+  /** Its place is pale all over: a darker still, so its lines can be read. */
+  darker?: true;
 }
 
 const MS = 3000;
@@ -76,13 +78,13 @@ function atRest(prop: ComicProp): ComicProp {
 }
 
 /** `panel` as it ended: no words, no lettering, no sound, nothing moving. */
-function memoryOf(panel: ComicPanel): ComicPanel {
+function memoryOf(panel: ComicPanel, darker?: true): ComicPanel {
   const { backdrop, element } = panel;
   const { to } = cameraOf(panel);
   return {
     backdrop,
     element,
-    memory: true,
+    memory: darker ? "darker" : true,
     width: 1,
     ms: MS,
     camera: { from: to, to, ms: MS },
@@ -107,7 +109,7 @@ export function previously(
     id: "previously",
     panels: [
       {
-        ...memoryOf(panel),
+        ...memoryOf(panel, recap.darker),
         caption: recap.caption,
         captionAt: CAPTION_AT,
         captionThen: recap.then?.map((line, i) => ({
