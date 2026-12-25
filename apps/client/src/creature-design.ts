@@ -17,7 +17,7 @@ import {
 import { styleHalcyraBeak } from "./skins/halcyra-beaks";
 import { FACE, FRAME } from "./art/creature-scale";
 import { fightingEye, fightingLight, focusBrow } from "./art/focus-brow";
-import { reforge, takeOffHeld } from "./art/held-piece";
+import { pieceTakenOff, reforge, takeOffHeld } from "./art/held-piece";
 import { layPattern } from "./art/pattern-over";
 import {
   creaturePalette,
@@ -1318,8 +1318,7 @@ function dressLayers(
   }
   // A skin that hands its champion something else takes the held piece off
   // (Tidefin's fin-blade, Pyranda's chestnut, Duskveil's lantern body).
-  const covered = redesignOf(id) && art.weapon?.covered,
-    off = art.heldOff ? "all" : covered;
+  const off = pieceTakenOff(art, !!redesignOf(id));
   if (off) takeOffHeld(layers, off);
   // A skin's re-forged weapon: Astrabun's mallet handle and head.
   if (art.weapon) reforge(layers, art.weapon);

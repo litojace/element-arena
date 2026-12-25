@@ -10,6 +10,7 @@ import {
   creatureSvgRenderer,
   type CreaturePart,
 } from "../../apps/client/src/creature-design";
+import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import { lotusSpot } from "../../apps/client/src/skins/legend-details";
 import { shapesOf } from "../../apps/client/src/skins/svg-points";
 import { drawClassic } from "./classic-cast";
@@ -63,6 +64,7 @@ describe("Tidefin's weapon on its back", () => {
     ["sky-pirates", "#dfe6ee", "the cutlass"],
     ["hua-yun", "#2a6ad0", "the dragon-boat paddle's eye"],
     ["wa-no-kokoro", "#ff5a4a", "the pinwheel"],
+    ["hero-squad", "#c8902a", "the trident"],
   ] as const;
   it.each(RE_FORGED)(
     "is a costume's own in its place: %s (%s)",
@@ -76,6 +78,24 @@ describe("Tidefin's weapon on its back", () => {
       }
     },
   );
+
+  // Its surfboard is no weapon: its paw struck with nothing in it.
+  it("is still its fin-blade in the surfer's costume", () => {
+    for (const dir of VIEWS) {
+      const part = drawn(dir, "stars-stripes");
+      expect(part("backpiece"), dir).toContain('data-held="1"');
+      expect(part("body"), dir).toContain('data-held="1"');
+    }
+    expect(SKIN_ART["tidefin-stars-stripes"].onPole).toBeUndefined();
+  });
+
+  it("changes nothing of version 1's costumes", () => {
+    useRedesign("tidefin", null);
+    const held = (skin: string) =>
+      ARMS.some((arm) => drawn("down", skin)(arm).includes('data-held="1"'));
+    expect(held("hero-squad")).toBe(true);
+    expect(held("stars-stripes")).toBe(false);
+  });
 
   it("lies the same way round facing left and right", () => {
     for (const on of ["worn", "pole"] as const) {

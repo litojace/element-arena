@@ -1,4 +1,5 @@
 import type { CreaturePart } from "../creature-design";
+import type { SkinArt } from "../skins/skin-art";
 
 /**
  * A held piece in a champion's art, as its drawing marks it: all of it, or
@@ -14,6 +15,16 @@ const HEADED = /<g data-held="head">/;
 export const holdsMallet = (arm: string) => HEADED.test(arm);
 /** That drawing with the mallet put away: the arm alone, sleeve and all. */
 export const withoutHeld = (arm: string) => arm.replace(HELD.all, "");
+/** What a skin takes off of it, from a redesigned champion or today's. */
+export const pieceTakenOff = (
+  { heldOff, heldOffRedesigned = heldOff, weapon }: SkinArt,
+  redesigned: boolean,
+): keyof typeof HELD | undefined =>
+  (redesigned ? heldOffRedesigned : heldOff)
+    ? "all"
+    : redesigned
+      ? weapon?.covered
+      : undefined;
 /** The layers without it, for a skin that hands its champion something else. */
 export function takeOffHeld<Part extends string>(
   layers: Record<Part, string>,

@@ -189,6 +189,34 @@ const TIDEFIN_HELD = {
   // On the picture's left, past the body's outline, under the gills.
   up: { paw: [76, 155], top: [46, 110] },
 } as const;
+type StickDraw = (d: string) => string;
+type HeadDraw = (x: number, y: number, turn: number) => string;
+/**
+ * Something on a pole that a redesigned Tidefin wears slung on its back, its
+ * head up beside the tail; whether it does (today's has it elsewhere). `item`
+ * and `stick` as for `poleInHand`.
+ */
+export function poleOnBack(
+  k: Kit,
+  name: string,
+  item: HeadDraw,
+  stick: StickDraw,
+) {
+  const slung = wornWeapon("tidefin", viewOf(k), "pole");
+  if (!slung) return false;
+  const {
+    grip: [gx, gy],
+    tip: [x, y],
+  } = slung;
+  // It runs on past the grip as far again, down behind the other hip.
+  const turn = (Math.atan2(y - gy, x - gx) * 180) / Math.PI - 90;
+  k.put(
+    BACK_WEAPON_LAYER,
+    stick(`M${2 * gx - x} ${2 * gy - y}L${x} ${y + 6}`) +
+      slungProp(name, item(x, y, turn)),
+  );
+  return true;
+}
 /**
  * Something on a short stick in Tidefin's right paw, where its fin-blade is
  * (take the blade off with SkinArt.heldOff): its gills reach the picture's
@@ -199,34 +227,19 @@ const TIDEFIN_HELD = {
  * it, on the arm part, so it moves with the paw. The group carries
  * `data-grip`, the grip in its own units, which
  * tests/visual/prop-visibility.spec.ts checks lies inside the paw. A redesigned
- * Tidefin wears it slung on its back, its head up beside the tail.
+ * Tidefin wears it on its back (`poleOnBack`).
  */
 export function poleInHand(
   k: Kit,
   name: string,
   /** `turn`: the way the stick points, in degrees from straight down. */
-  item: (x: number, y: number, turn: number) => string,
+  item: HeadDraw,
   /** The stick's own drawing along `d` (a wooden stick by default). */
-  stick: (d: string) => string = (d) => k.line(d, "#7a5a3a", 2.2),
+  stick: StickDraw = (d) => k.line(d, "#7a5a3a", 2.2),
 ) {
-  const view = viewOf(k);
-  const slung = wornWeapon("tidefin", view, "pole");
-  if (slung) {
-    const {
-      grip: [gx, gy],
-      tip: [x, y],
-    } = slung;
-    // It runs on past the grip as far again, down behind the other hip.
-    const turn = (Math.atan2(y - gy, x - gx) * 180) / Math.PI - 90;
-    k.put(
-      BACK_WEAPON_LAYER,
-      stick(`M${2 * gx - x} ${2 * gy - y}L${x} ${y + 6}`) +
-        slungProp(name, item(x, y, turn)),
-    );
-    return;
-  }
+  if (poleOnBack(k, name, item, stick)) return;
   const own = (x: number) => (k.back ? 200 - x : x);
-  const { paw, top } = TIDEFIN_HELD[view];
+  const { paw, top } = TIDEFIN_HELD[viewOf(k)];
   const [gx, gy, x, y] = [own(paw[0]), paw[1], own(top[0]), top[1]];
   // The stick runs on through the fist a little, so its butt shows below.
   const len = Math.hypot(gx - x, gy - y);

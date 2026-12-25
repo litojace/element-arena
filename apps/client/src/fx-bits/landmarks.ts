@@ -31,12 +31,7 @@ type Part = Parameters<NonNullable<Follow["part"]>>[0];
 type Landmark = readonly [part: Part, x: number, y: number, views?: PartViews];
 
 /** The end of a weapon worn on the back, as its costumes have it. */
-function weaponTip(
-  id: CharacterId,
-  { worn, pole }: BackWeapon,
-  /** The costumes with nothing there. */
-  none: readonly string[],
-) {
+function weaponTip(id: CharacterId, { worn, pole }: BackWeapon) {
   const at = (lines: BackWeapon["worn"], end: keyof WeaponLine) => ({
     front: unframed(lines.down[end]),
     side: unframed(lines.left[end]),
@@ -46,10 +41,9 @@ function weaponTip(
   const poles = Object.keys(SKIN_ART).filter(
     (skin) => skin.startsWith(`${id}-`) && SKIN_ART[skin].onPole,
   );
-  const skins = Object.fromEntries([
-    ...poles.map((skin) => [skin, at(pole, "tip")] as const),
-    ...none.map((skin) => [skin, at(worn, "grip")] as const),
-  ]);
+  const skins = Object.fromEntries(
+    poles.map((skin) => [skin, at(pole, "tip")] as const),
+  );
   return [BACK_WEAPON_LAYER, ...front, { ...views, skins }] as const;
 }
 
@@ -68,10 +62,9 @@ export const LANDMARKS = {
   tidefin: {
     /**
      * The far end of the blade in its paw (the rig answers for one worn on the
-     * back as if it were drawn), or of the pole a costume has there; the paw,
-     * in a costume that takes it off.
+     * back as if it were drawn), or of the pole a costume has there.
      */
-    blade: weaponTip("tidefin", TIDEFIN_WEAPON, ["tidefin-stars-stripes"]),
+    blade: weaponTip("tidefin", TIDEFIN_WEAPON),
     /** The roots of the gills, and between them, where the siphon goes in. */
     gillL: ["ears", 63, 89, { side: [122, 89], back: [63, 89] }],
     gillR: ["ears", 137, 89, { side: [122, 89], back: [137, 89] }],

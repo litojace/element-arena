@@ -197,6 +197,8 @@ export interface SkinArt {
    * art), so the skin's own design hands it something else in its place.
    */
   heldOff?: boolean;
+  /** The same for a redesigned champion, where it does otherwise. */
+  heldOffRedesigned?: boolean;
   /** What it has there instead is on a pole (poleInHand), its head up. */
   onPole?: boolean;
   /**

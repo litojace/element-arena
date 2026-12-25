@@ -154,9 +154,9 @@ export async function everyMoment(
       const rig = new FighterRig(scene, id, assets);
       const images = (rig as unknown as { images: Map<Part, Image> }).images;
       const where = (part: Part, [artX, artY]: Point) => {
-        const joint = assets.find(
-          (a) => a.key === rigKey(id, view, part, suffix),
-        )!;
+        const key = rigKey(id, view, part, suffix);
+        const joint =
+          assets.find((a) => a.key === key) ?? mirroredArt.get(key)!;
         // Facing right is the left drawing mirrored; so is a tail from behind.
         const mirrored = view === "right" || (view === "up" && part === "tail");
         const { x, y } = rigPoint(part, mirrored ? 200 - artX : artX, artY);
