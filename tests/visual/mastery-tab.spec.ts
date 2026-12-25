@@ -90,6 +90,13 @@ for (const size of SIZES)
         );
         await fits("open");
         expect(await ringsOnNames(page)).toEqual([]);
+        // An iPad and a desktop show all eighteen at once.
+        if (!size.phone)
+          expect(
+            await panel
+              .locator("[data-profile-main]")
+              .evaluate((e) => e.scrollHeight - e.clientHeight),
+          ).toBeLessThanOrEqual(1);
         // Every row's road opens in sight: the first, and the last one.
         for (const id of ["cindrake", "wombolder"]) {
           await tile(panel, id).click();

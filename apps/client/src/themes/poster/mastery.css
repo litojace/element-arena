@@ -246,7 +246,7 @@
   gap: 6px 4px;
 }
 :root[data-ui="poster"] .ms-tile {
-  --stand: 100px;
+  --stand: 92px;
   --badge: 24px;
   width: 100%;
   height: 100%;
@@ -321,7 +321,7 @@
     --stand: 144px;
   }
   :root[data-ui="poster"] .ms-tile {
-    --stand: 122px;
+    --stand: 114px;
   }
 }
 
@@ -344,7 +344,7 @@
     --badge: 26px;
   }
   :root[data-ui="poster"] .ms-tile {
-    --stand: 84px;
+    --stand: 79px;
     padding-inline: 1px;
   }
   :root[data-ui="poster"] .ms-name {
