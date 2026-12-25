@@ -12,7 +12,7 @@ export const SCENES: Record<string, Scene> = {
   // Reel 1's opening: a bunny with a mallet drops a moon on a tortoise.
   "roster-duel": {
     // In most others a pond splashes the tanuki across the court: a pop.
-    seed: 156,
+    seed: 42,
     battle: {
       kind: "pvp",
       mode: "duel",
@@ -32,7 +32,11 @@ export const SCENES: Record<string, Scene> = {
     seconds: 3.2,
     roam: 90,
     warm: 75,
-    cues: [[0, "me", ULT_SLOT]],
+    // The tortoise answers at once: its Aftershock shakes the ground.
+    cues: [
+      [0, "me", ULT_SLOT],
+      [1.2, "p2", 2],
+    ],
     basicsOnly: true,
     opens: { steps: 1, fire: 0 },
     lands: { ability: "full-moon", from: 0.35, to: 0.8 },
@@ -42,7 +46,7 @@ export const SCENES: Record<string, Scene> = {
   // Its last shot: three friends, every one easy to tell, and an octopus calls
   // up its kraken round them. Easy bots: four, or Hard ones, are a white heap.
   "roster-brawl": {
-    seed: 8,
+    seed: 34,
     battle: {
       kind: "pvp",
       mode: "ffa",
@@ -63,7 +67,11 @@ export const SCENES: Record<string, Scene> = {
     seconds: 2.6,
     roam: 60,
     warm: 50,
-    cues: [[-0.2, "me", ULT_SLOT]],
+    // The sun has the last word, on the third beat.
+    cues: [
+      [-0.2, "me", ULT_SLOT],
+      [1.2, "p2", 2],
+    ],
     lands: { ability: "kraken-grasp", from: 0.2, to: 0.7 },
     camera: { closest: 420, widest: 600 },
     ultNames: false,

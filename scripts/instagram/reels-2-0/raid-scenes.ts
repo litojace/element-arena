@@ -99,19 +99,21 @@ const RAIDS: Raid[] = [
       [0, 150],
       [-88, 318],
       [142, 312],
-      [78, 190],
+      [158, 75],
     ],
     waits: true,
     // One blow, as its wide-eyed look after the stars ends.
     volleys: [BLOW + 0.58],
-    leaves: { p2: 0.55, p3: 1.3 },
+    leaves: { p2: 0.7, p3: 1.3, p4: 0.95 },
   },
   {
     name: "prismell",
-    seed: 85,
+    seed: 21,
     boss: "prismatail",
     attacks: ["shield"],
     cue: { stands: [1120, 440] },
+    // It has no wind-up to look at: the party fills the wait.
+    volleys: [0.25, BLOW + 0.4],
     // Clear of its long tail.
     party: [
       [20, 150],
@@ -204,7 +206,7 @@ const COVER: Scene = {
       [-62, 112],
     ],
   }),
-  seconds: 1.4,
+  seconds: 2.4,
   volleys: [],
   roam: 0,
   opens: { steps: 60, fire: 60 },

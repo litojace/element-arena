@@ -98,10 +98,10 @@ picture, so its shot stands further back, with two friends on the ring.
 
 The cover is its own shot, `raid-cover`: the ram's stomp with the four friends
 standing between the slabs, which the game draws see-through over whoever is
-under one. Its frame is 1.27 s in, with the Reel's first line over it:
+under one. Its frame is 1.67 s in, once no speck of earth lies on a friend, with the Reel's first line over it:
 
 ```bash
-ffmpeg -ss 1.2667 -i reels-2-0/raw/raid-cover.mp4 -i reels-2-0/words/2-raid-bosses-line-0.png -filter_complex "[0][1]overlay=format=yuv444" -frames:v 1 -q:v 2 cover-b.jpg
+ffmpeg -ss 1.6667 -i reels-2-0/raw/raid-cover.mp4 -i reels-2-0/words/2-raid-bosses-line-0.png -filter_complex "[0][1]overlay=format=yuv444" -frames:v 1 -q:v 2 cover-b.jpg
 ```
 
 ## Reels 3, 5 and 6
