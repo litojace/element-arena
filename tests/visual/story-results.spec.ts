@@ -2,6 +2,8 @@ import { expect, test, type Page } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
 import es from "../../apps/client/src/i18n/areas/story/es";
 import vi from "../../apps/client/src/i18n/areas/story/vi";
+import esMap from "../../apps/client/src/i18n/areas/storymap/es";
+import viMap from "../../apps/client/src/i18n/areas/storymap/vi";
 import type { RaidBossId } from "../../packages/shared/src/raid-roster";
 import {
   STORY_CHAPTERS,
@@ -30,8 +32,9 @@ import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
  * A story stage's own results (story/story-results.ts), in place of a
  * match's: the stage, how it went, its three star goals with the met ones
  * lit and NEW on those this fight added, the time, what the first clear
- * paid, whether the stars are saved, and Play again (gold) beside Leave
- * (red). Started through the dev way in (story-stage-dev.ts); the
+ * paid, whether the stars are saved, and its two buttons: Continue (gold)
+ * and Play again after a win, Play again (gold) and Leave (red) after a
+ * loss. Started through the dev way in (story-stage-dev.ts); the
  * harness's rooms stand in for the stage's, and the server's
  * `story-result` is fired as the server sends it (story-finish.ts).
  */
@@ -43,7 +46,7 @@ const SIZES = [
 ];
 
 /** The sheet's words, by language, from the game's own. */
-const WORDS = { es, vi };
+const WORDS = { es: { ...es, ...esMap }, vi: { ...vi, ...viMap } };
 
 /** The room `mode`, entered as the story stage `stageId`. */
 async function openStage(
@@ -107,8 +110,8 @@ const read = (page: Page) =>
     const text = (s: string) =>
       sheet.querySelector<HTMLElement>(s)?.textContent?.trim() ?? "";
     const r = (el: Element) => el.getBoundingClientRect();
-    const again = sheet.querySelector("#story-again")!;
-    const out = sheet.querySelector("#story-leave")!;
+    const main = sheet.querySelector(".result-actions .btn-primary")!;
+    const other = sheet.querySelector(".result-actions .btn-secondary")!;
     return {
       kicker: text(".eyebrow"),
       heading: text("h2"),
@@ -128,21 +131,25 @@ const read = (page: Page) =>
       ),
       save: text(".story-save"),
       pay: text(".story-pay"),
-      // Gold each side of Play again's icon and words (its block is drawn
+      // Gold each side of the main button's icon and words (its block is drawn
       // 4 px in from the left and 8 px from the right: kit.css), in em.
       goldRoom: (() => {
         const words = new Range();
-        words.selectNodeContents(again);
+        words.selectNodeContents(main);
         const w = words.getBoundingClientRect();
-        const em = parseFloat(getComputedStyle(again).fontSize);
+        const em = parseFloat(getComputedStyle(main).fontSize);
         return Math.min(
-          (w.left - r(again).left - 4) / em,
-          (r(again).right - 8 - w.right) / em,
+          (w.left - r(main).left - 4) / em,
+          (r(main).right - 8 - w.right) / em,
         );
       })(),
       sameSize:
-        Math.abs(r(again).height - r(out).height) < 1 &&
-        Math.abs(r(again).width - r(out).width) < 2,
+        Math.abs(r(main).height - r(other).height) < 1 &&
+        Math.abs(r(main).width - r(other).width) < 2,
+      buttons: Array.from(
+        sheet.querySelectorAll(".result-actions button"),
+        (b) => [b.id, b.textContent!.trim()],
+      ),
       matchSheet: !!document.querySelector("#arena-overlay #rematch"),
     };
   });
@@ -170,6 +177,9 @@ async function fillOf(page: Page, selector: string) {
     return Array.from(c.getImageData(0, 0, 1, 1).data.slice(0, 3));
   }, shot.toString("base64"));
 }
+
+const isGold = ([r, g, b]: number[]) => r! > 200 && g! > 160 && b! < 140;
+const isRed = ([r, g, b]: number[]) => r! > 170 && g! < 120 && b! < 140;
 
 const T2_PAY = payoutOf(
   stageRef("c1-t2"),
@@ -221,16 +231,14 @@ for (const lang of ["es", "vi"] as const)
       expect(look.kicker).toMatch(/1/);
       expect(look.pay).toContain(T2_PAY.coins.toLocaleString("en-US"));
       await snap(page, info, `story-results-won-${lang}-${size.name}`);
-      // The sheet is ink, won or lost (is-dark): Play again is the gold
-      // block, as on a loss's sheet; Leave is red; one size.
-      const [ar, ag, ab] = await fillOf(page, "#story-again");
-      expect(ar).toBeGreaterThan(200);
-      expect(ag).toBeGreaterThan(160);
-      expect(ab).toBeLessThan(140);
-      const [lr, lg, lb] = await fillOf(page, "#story-leave");
-      expect(lr).toBeGreaterThan(170);
-      expect(lg).toBeLessThan(120);
-      expect(lb).toBeLessThan(140);
+      // The way on is gold, Play again beside it in cream; nothing is red.
+      expect(look.buttons).toEqual([
+        ["story-continue", WORDS[lang]["storymap.continue"]],
+        ["story-again", WORDS[lang]["story.result.again"]],
+      ]);
+      expect(isGold(await fillOf(page, "#story-continue"))).toBe(true);
+      const again = await fillOf(page, "#story-again");
+      expect(isGold(again) || isRed(again)).toBe(false);
       expect(look.sameSize).toBe(true);
       expect(look.goldRoom).toBeGreaterThanOrEqual(1.05);
       // The goals read on the ink sheet (WCAG AA for their size), met and
@@ -367,6 +375,15 @@ for (const lang of ["es", "vi"] as const)
     expect(look.lit).toEqual([false, false, false]);
     expect(look.pay).toBe("");
     expect(await layoutProblems(page, { phone: true })).toEqual([]);
+    // Tried again in gold, or left in red (the sheet is ink, as a win's is).
+    expect(look.buttons).toEqual([
+      ["story-again", WORDS[lang]["story.result.again"]],
+      ["story-leave", WORDS[lang]["story.result.leave"]],
+    ]);
+    expect(isGold(await fillOf(page, "#story-again"))).toBe(true);
+    expect(isRed(await fillOf(page, "#story-leave"))).toBe(true);
+    expect(look.sameSize).toBe(true);
+    expect(look.goldRoom).toBeGreaterThanOrEqual(1.05);
     await expectNoFontFallback(page, `story results lost ${lang}`);
     await expectMarksWhole(page, `story results lost ${lang}`);
     await snap(page, info, `story-results-lost-${lang}-${size.name}`);
@@ -428,7 +445,7 @@ test("no toast lies on a stage's results", async ({ browser }, info) => {
   expect(await page.evaluate(() => (window as any).__saidOverSheet)).toEqual(
     [],
   );
-  await page.locator("#story-leave").click();
+  await page.locator("#story-continue").click();
   const toast = page.locator("#toast");
   await expect(toast).toHaveClass(/\bshow\b/);
   await expect(toast).toContainText(`Cindrake ${need}/${need}`);
