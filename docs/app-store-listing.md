@@ -337,20 +337,21 @@ What changed in version 1.2: small rewards for winning with a friend, a Lobby me
 
 To see the rewards for winning with a friend: log in with the demo account, then in the Lobby tap Missions. The first raid or Spire floor won with someone on your friends list pays 60 in-game coins, once a day. Earning it takes two saved accounts that are friends. Raids and the Spire can still be played alone.
 
-The app also contains unfinished code for a future story mode, with the names, short descriptions and artwork of a few rewards planned for it. The mode's painted scenes, recorded sounds and dialogue are not in the app. The mode is switched off in this version: players cannot open it or earn its rewards, and turning it on would take a new version of the app.
+The app also contains unfinished code for a future story mode, with the names, short descriptions and artwork of the rewards planned for it. The mode's painted scenes, recorded sounds and dialogue are not in the app. The mode is switched off in this version: players cannot open it or earn its rewards, and turning it on would take a new version of the app.
 ```
 
-How the story mode paragraph was checked, on `main` at `73bd433`: the web
+How the story mode paragraph was checked, on `main` at `3f5eb64`: the web
 part of the app was built as Xcode Cloud builds it (`vite build --mode ios`)
 and its files read.
 
 - **Left out** by `build-tools/story-cut.ts`: every story picture, recorded
   sound and line of dialogue; none is in the build.
-- **Still in:** about 66 KB of the mode's code, of 11.8 MB of scripts (35 KB
+- **Still in:** about 67 KB of the mode's code, of 11.8 MB of scripts (35 KB
   on 22 Dec; chapter 1's comic came since), its styles, and the names, short
-  descriptions and artwork of its rewards (the Stonewool frame, the Trail's
-  End entrance, a title, the sticker packs). So 1.1's "a small amount of
-  unfinished code" no longer says enough.
+  descriptions and artwork of its rewards: 20 of them, seven frames (#1670),
+  seven titles, the Trail's End entrance and five sticker packs (names only:
+  their pictures are left out). So 1.1's "a small amount of unfinished code"
+  no longer says enough.
 - **Closed:** every way in asks `STORY_MODE_ON`, which is fixed when the app
   is built. A reward's name shows only to a player who owns it, and only
   story stages give them.
