@@ -11,6 +11,7 @@ import {
   rigPoint,
   skinSuffix,
 } from "../../../apps/client/src/animation/assets";
+import { mirroredArt } from "../../../apps/client/src/animation/mirrored-art";
 import type { AnimationState } from "../../../apps/client/src/animation/controller";
 import type { Part, SkinLook } from "../../../apps/client/src/creature-design";
 import { ANGLE } from "./champion-moves";
