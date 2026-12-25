@@ -63,15 +63,31 @@ function rareSleeve(
   );
 }
 
+/** The collection of the garment worn, if it is one of modern-fashion.ts. */
+const themeOf = (art: SkinArt | undefined) =>
+  art?.accessories
+    ?.find((a) => a.startsWith("modern-"))
+    ?.slice("modern-".length) as ModernTheme | undefined;
+
+/** The cloth a redesigned champion's bare arms come out of, if any. */
+export function sleevelessCloth(
+  id: CharacterId,
+  art: SkinArt | undefined,
+  palette: Palette,
+): string | null {
+  const theme = themeOf(art);
+  if (!redesignOf(id) || !theme || armholeOf(theme, id) !== "bare") return null;
+  return outfitCloth(theme, id, palette)?.cloth ?? null;
+}
+
 export function sleeveOf(
   id: CharacterId,
   art: SkinArt | undefined,
   palette: Palette,
 ): Sleeve | null {
   if (!redesignOf(id)) return null;
-  const worn = art?.accessories?.find((a) => a.startsWith("modern-"));
-  if (!worn) return rareSleeve(id, art, palette);
-  const theme = worn.slice("modern-".length) as ModernTheme;
+  const theme = themeOf(art);
+  if (!theme) return rareSleeve(id, art, palette);
   const armhole = armholeOf(theme, id);
   if (armhole === "bare") return null;
   const front = outfitCloth(theme, id, palette);

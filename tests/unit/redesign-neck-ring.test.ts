@@ -3,7 +3,10 @@ import { afterEach, describe, expect, it } from "vitest";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
-import { creatureSvgRenderer } from "../../apps/client/src/creature-design";
+import {
+  creatureLayers,
+  creatureSvgRenderer,
+} from "../../apps/client/src/creature-design";
 import { neckRing } from "../../apps/client/src/skins/neck-ring";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import { drawClassic } from "./classic-cast";
@@ -52,6 +55,31 @@ describe("a collar goes round a redesigned neck", () => {
         expect(Math.hypot(bx - x, bottom - top), dir).toBeGreaterThan(4);
       }
     }
+  });
+
+  it.each(IDS)("%s: Sun Dynasty's bead collar ends on its chest", (id) => {
+    useRedesign(id, POLISHED[id]!);
+    const { body } = creatureLayers(id, "left", "normal", {
+      skin: `${id}-sun-dynasty`,
+    }).layers;
+    // From the nape round the front of the neck: where that edge ends.
+    const edge =
+      /d="M[\d.]+ [\d.]+Q[\d.]+ [\d.]+ ([\d.]+) [\d.]+L[\d.]+ [\d.]+Q[^L]+Z"[^>]*stroke-width="0.8"/g;
+    const front = Math.min(...[...body!.matchAll(edge)].map(([, x]) => +x));
+    const [chest] = neckRing(id, "left").at(0, 1);
+    expect(front).toBeGreaterThanOrEqual(chest);
+  });
+
+  it.each([
+    ["glacelle", "tulle frill", /<path d="M([\d.]+)[^>]*stroke="#9fc4e0"/g],
+    ["halcyra", "boa", /<circle cx="([\d.]+)"[^>]*stroke="#d8c8e0"/g],
+  ] as const)("%s: Starlight Idol's %s ends on its chest", (id, _, piece) => {
+    useRedesign(id, POLISHED[id]!);
+    const { body } = creatureLayers(id, "left", "normal", {
+      skin: `${id}-starlight-idol`,
+    }).layers;
+    const front = Math.min(...[...body!.matchAll(piece)].map(([, x]) => +x));
+    expect(front).toBeGreaterThanOrEqual(neckRing(id, "left").at(0, 1)[0]);
   });
 
   it("is mirrored in the other profile", () => {

@@ -91,7 +91,8 @@ function slung(k: Kit, shaft: string, sw: number, loop: string, head: (x: number
     : k.line(`M${x0} ${y0}L${x} ${y}`, k.ink, sw + 1.6) + k.line(`M${x0} ${y0}L${x} ${y}`, shaft, sw);
   const svg = pole + head(x, y, a);
   if (k.back) k.put("scarf", svg);
-  else k.put("body", svg, !over);
+  // Behind the body on a redesigned one, whose arms or wings hang over it.
+  else k.put("body", svg, !over || !!redesignOf(k.id));
 }
 /** A lightning bolt, point down, about 30 tall. */
 const boltD = (x: number, y: number) => poly([[x + 3, y - 15], [x - 7, y + 1], [x - 1, y + 1], [x - 4, y + 15], [x + 7, y - 3], [x + 1, y - 3], [x + 5, y - 15]]);

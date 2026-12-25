@@ -11,6 +11,7 @@ import {
 } from "./modern-designs";
 import { lanternSpot, malletHead } from "./legend-details";
 import { redesignOf } from "../champion-redesign/registry";
+import { neckRing } from "./neck-ring";
 import { fullHeadwear, type FullHeadwear } from "./full-headwear";
 import {
   bandFront,
@@ -62,6 +63,14 @@ const sunDisc = (k: Kit, x: number, y: number, r: number, core = GOLD_L) =>
 // ---- The broad collar every figure wears.
 type Rows = [string, string, string];
 /**
+ * Where the collar's lower edge ends at the chest in profile: on a redesigned
+ * body's own outline (neck-ring.ts), or it stuck out past the throat.
+ */
+const chestEnd = (k: Kit): readonly [x: number, y: number] =>
+  redesignOf(k.id)
+    ? neckRing(k.id, k.side < 0 ? "left" : "right").at(0, 0.6)
+    : [cx(k) + k.side * (k.W - 1), k.T + 6];
+/**
  * The broad bead collar: a crescent round the neck in three rows, a fringe of
  * drops along its edge, every other drop lit in a run (lume chase). From
  * behind: its band over the shoulders and the gold counterweight that hangs
@@ -102,22 +111,22 @@ function collar(k: Kit, rows: Rows, drops = TURQ) {
     // In profile the collar's near half wraps from the nape to the chest.
     const s = k.side;
     const back = c - s * (k.W - 2),
-      front = c + s * (k.W - 1);
-    const outer = `M${back} ${k.T - 2}Q${c + s * 2} ${k.T + 16} ${front} ${k.T + 6}`;
+      [front, chest] = chestEnd(k);
+    const outer = `M${back} ${k.T - 2}Q${c + s * 2} ${k.T + 16} ${front} ${chest}`;
     const shape = k.path(
-      `${outer}L${front - s * 2} ${k.T - 1}Q${c} ${k.T + 6} ${back + s * 2} ${k.T - 5}Z`,
+      `${outer}L${front - s * 2} ${chest - 7}Q${c} ${k.T + 6} ${back + s * 2} ${k.T - 5}Z`,
       rows[0],
       k.ink,
       0.8,
     );
     const mid =
       k.line(
-        `M${back + s} ${k.T - 2}Q${c + s * 2} ${k.T + 11} ${front - s} ${k.T + 3}`,
+        `M${back + s} ${k.T - 2}Q${c + s * 2} ${k.T + 11} ${front - s} ${chest - 3}`,
         rows[1],
         1.5,
       ) +
       k.line(
-        `M${back + s * 2} ${k.T - 3.6}Q${c + s} ${k.T + 6} ${front - s * 2} ${k.T}`,
+        `M${back + s * 2} ${k.T - 3.6}Q${c + s} ${k.T + 6} ${front - s * 2} ${chest - 6}`,
         rows[2],
         1.2,
       );
@@ -131,7 +140,7 @@ function collar(k: Kit, rows: Rows, drops = TURQ) {
           y = f(
             (1 - u) * (1 - u) * (k.T - 2) +
               2 * u * (1 - u) * (k.T + 16) +
-              u * u * (k.T + 6),
+              u * u * chest,
           );
         const drop = k.path(
           `M${x - 1.6} ${y}Q${x} ${y + 5} ${x + 1.6} ${y}Z`,

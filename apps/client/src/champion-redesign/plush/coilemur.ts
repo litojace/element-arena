@@ -398,7 +398,10 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
     ) => {
       const { x, y, angle } = wristOf(arm);
       return (
-        restingArm(k, dir, fur, arm, name, sleeve) + cuff(t, x, y, 7.4, angle)
+        restingArm(k, dir, fur, arm, name, {
+          sleeve,
+          sleeveless: ctx.sleeveless,
+        }) + cuff(t, x, y, 7.4, angle)
       );
     };
     let layers: Layers;
@@ -466,6 +469,7 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
           fur,
           pad: BLUSH,
           sleeve,
+          sleeveless: ctx.sleeveless,
           worn: cuff(t, 0, RAISED_WRIST - 5, 7.6, 0),
         }),
       );

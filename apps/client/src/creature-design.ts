@@ -2,7 +2,7 @@ import { underEarLayer } from "./skins/band-round-ear";
 import { onRaisedArm } from "./skins/arm-seat";
 import { onRaisedShoulder } from "./skins/shoulder-seat";
 import { nearEarInFront } from "./skins/ear-and-hat";
-import { sleeveOf } from "./skins/sleeves";
+import { sleeveOf, sleevelessCloth } from "./skins/sleeves";
 import { underMantle } from "./skins/under-mantle";
 import { headSeat } from "./skins/head-seat";
 import { CHAMPION_LINE_MAX, CHAMPION_OUTLINE, outlined } from "./art-outline";
@@ -1215,6 +1215,7 @@ export function creatureLayers(
     crowned: !!art?.mythic,
     arms,
     sleeve: sleeveOf(id, art, p),
+    sleeveless: sleevelessCloth(id, art, p),
     nearEarInFront: nearEarInFront(id, art),
   });
   for (const part of creatureParts)

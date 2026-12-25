@@ -20,11 +20,13 @@ import type {
   Redesign,
   RedesignContext,
   RedesignView,
+  Sleeve,
 } from "../registry";
 import { furOf, headOf, HEADS } from "./base";
 import { blush, lampLight, underHead, type Kit } from "./soft";
 import { jointsOf } from "./joints";
 import { FLIPPERS } from "./limb-motion";
+import { stitched } from "./sleeve";
 
 /**
  * Glacelle, polished: the sea angel with a warm heart. The ice it is made of
@@ -242,8 +244,12 @@ const finRoot = (k: Kit, t: Tones, name: string) =>
   );
 /** A fin on the viewer's right: warm at its edge, gone at its root. */
 const fin = (k: Kit, t: Tones, name: string) =>
+  finFan(k, t, name, `${FIN}L119 141V128Z`) +
+  FIN_ROOT.map((end) => flat(taper(end, CHAMPION_OUTLINE), t.p.dark)).join("");
+/** Its fan, closed at the root as `shape` has it, with no line there. */
+const finFan = (k: Kit, t: Tones, name: string, shape: string) =>
   k.form(
-    `${FIN}L119 141V128Z`,
+    shape,
     k.linear(
       name,
       [...ALONG_FIN],
@@ -265,11 +271,37 @@ const fin = (k: Kit, t: Tones, name: string) =>
       // Open at the root, where it grows out of the body.
       outline: FIN,
     },
+  );
+/** Where a fin comes out of a garment: from its lower line up to its upper. */
+const FIN_HOLE = "M127 145.6Q122.6 133 127.6 120.4";
+const FIN_OUT = `${FIN}${FIN_HOLE.replace("M", "L")}Z`;
+/**
+ * A fin out of a garment that has no sleeve for it: it ends at the armhole in
+ * a seam, as solid there as the ice it is of. Melting into the body it laid
+ * a pale film and two loose lines on the cloth.
+ */
+const wornFin = (k: Kit, t: Tones, name: string, { front }: Sleeve) =>
+  path(
+    FIN_OUT,
+    k.linear(
+      `${name}Root`,
+      [...ALONG_FIN],
+      [
+        [0, t.fur.coat],
+        [0.2, t.fur.coat],
+        [0.4, t.fur.coat, 0],
+      ],
+    ),
+    ' stroke="none"',
   ) +
-  FIN_ROOT.map((end) => flat(taper(end, CHAMPION_OUTLINE), t.p.dark)).join("");
+  finFan(k, t, name, FIN_OUT) +
+  stitched(front, FIN_HOLE);
 /** A fin whose root is at the body's edge: all but the near one in profile. */
-const edgeFin = (k: Kit, t: Tones, name: string) =>
-  finRoot(k, t, name) + fin(k, t, name);
+const edgeFin = (k: Kit, t: Tones, name: string, sleeve: Sleeve | null) =>
+  sleeve ? wornFin(k, t, name, sleeve) : finRoot(k, t, name) + fin(k, t, name);
+/** The near one in profile, over the body. */
+const nearFin = (k: Kit, t: Tones, sleeve: Sleeve | null) =>
+  sleeve ? wornFin(k, t, "near", sleeve) : fin(k, t, "near");
 
 export const glacellePolished: Redesign = {
   palette: {
@@ -293,7 +325,7 @@ export const glacellePolished: Redesign = {
   groundDrop: 12.4,
   earsBehind: true,
   draw(ctx) {
-    const { dir, eye, prefix, replaced } = ctx;
+    const { dir, eye, prefix, replaced, sleeve } = ctx;
     const k = definitions(prefix),
       t = tonesOf(ctx),
       side = dir === "left",
@@ -306,11 +338,14 @@ export const glacellePolished: Redesign = {
         tail: "",
         body: body(k, t, dir, ctx.skin),
         armL: side
-          ? group(edgeFin(k, t, "far"), "translate(-12 -9) rotate(-12 121 134)")
-          : mirrored(edgeFin(k, t, "finL")),
+          ? group(
+              edgeFin(k, t, "far", sleeve),
+              "translate(-12 -9) rotate(-12 121 134)",
+            )
+          : mirrored(edgeFin(k, t, "finL", sleeve)),
         armR: side
-          ? group(fin(k, t, "near"), "translate(-15 2)")
-          : edgeFin(k, t, "finR"),
+          ? group(nearFin(k, t, sleeve), "translate(-15 2)")
+          : edgeFin(k, t, "finR", sleeve),
         wings: inTheAir(
           flake(side ? 46 : 40, side ? 134 : 98, 7) +
             flake(163, 84, 6) +
