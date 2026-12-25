@@ -1,6 +1,6 @@
 import { smoothstep } from "../../../animation/fade-curves";
 import { easeOut, hash, mix, span } from "../../fx-timing";
-import { faded } from "../../signature/pens";
+import { faded, heldOn } from "../../signature/pens";
 import {
   contactShadow,
   curveAt,
@@ -13,7 +13,7 @@ import {
   type Pt,
   type Stage,
 } from "../../signature/shapes";
-import { bands, lipAndFoot, PIECES, SEAMS } from "../moon-jar";
+import { bands, lipAndFoot, onJar, PIECES, SEAMS } from "../moon-jar";
 import {
   cameIn,
   drawShard,
@@ -82,10 +82,11 @@ export function closing(
       );
     }
   if (whole <= 0) return;
-  const gold = faded(front, whole);
+  const gold = faded(front, whole),
+    glaze = heldOn(gold, onJar(s));
+  if (!plain) bands(glaze, s, span(t, 0.58, 0.76), tone);
+  goldSeams(glaze, s, SEAMS, easeOut(span(t, 0.48, 0.78)), glow, tone, 0.72);
   lipAndFoot(gold, s, tone);
-  goldSeams(gold, s, SEAMS, easeOut(span(t, 0.48, 0.78)), glow, tone, 0.72);
-  if (!plain) bands(gold, s, span(t, 0.58, 0.76), tone);
 }
 
 /** A branch of gold along `line`, `grown` of the way, `wide` at its root. */

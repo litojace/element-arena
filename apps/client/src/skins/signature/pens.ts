@@ -1,8 +1,9 @@
-import { above, TAU, type G, type Pt } from "./shapes";
+import { above, ribbon, TAU, type G, type Pt } from "./shapes";
 
 /**
  * Pens that change everything drawn with them, so a drawing needn't know it
  * is on its way out: one hides what is under the floor, one lets it fade.
+ * Another keeps a line inside the thing it is painted on.
  * They answer the calls the signature drawings make; any other call throws.
  */
 type Calls = Pick<
@@ -128,3 +129,32 @@ export function faded(g: G, share: number): G {
   };
   return pen as unknown as G;
 }
+
+/**
+ * Strokes that stay on what they are painted on: `hold` takes a point (on the
+ * screen) and gives it back, moved to the thing's edge if it is past it. A
+ * stroke that would run past is filled as a ribbon whose own edge stops there,
+ * so its end follows the outline instead of standing out over it with two
+ * square corners.
+ */
+export function heldOn(g: G, hold: (p: Pt) => Pt): G {
+  let pen = { wide: 0, tone: 0, alpha: 0 };
+  const held: Record<"lineStyle" | "strokePoints", (...a: never[]) => unknown> =
+    {
+      lineStyle: (wide: number, tone: number, alpha = 1) => {
+        pen = { wide, tone, alpha };
+        return held;
+      },
+      strokePoints: (pts: Pt[]) => {
+        const { wide, tone, alpha } = pen,
+          edge = ribbon(pts, () => wide / 2),
+          kept = edge.map(hold);
+        if (kept.every((p, i) => near(p, edge[i])))
+          g.lineStyle(wide, tone, alpha).strokePoints(pts);
+        else g.fillStyle(tone, alpha).fillPoints(kept, true);
+        return held;
+      },
+    };
+  return held as unknown as G;
+}
+const near = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, a.y - b.y) < 0.01;

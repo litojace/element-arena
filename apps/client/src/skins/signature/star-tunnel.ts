@@ -8,6 +8,7 @@ import {
   stageAt,
   TAU,
   type G,
+  tapered,
   type Pt,
   type Stage,
 } from "./shapes";
@@ -193,17 +194,25 @@ function gate(g: G, s: Stage, near: number, t: number) {
     r = radiusAt(near),
     k = Math.sqrt(r / GATE_R),
     hoop = (dr: number, n = 32, from = 0, to = TAU) =>
-      oval(c, r * 0.96 + dr * k, n, from, to).map(s.at);
-  g.lineStyle(11.5 * k * s.u, GOLD.ink, 1).strokePoints(hoop(0), true);
-  g.lineStyle(7.6 * k * s.u, GOLD.base, 1).strokePoints(hoop(0), true);
+      oval(c, r * 0.96 + dr * k, n, from, to).map(s.at),
+    /** All the way round: closed by the pen, so its first point comes once. */
+    whole = (dr: number) => hoop(dr).slice(1);
+  g.lineStyle(11.5 * k * s.u, GOLD.ink, 1).strokePoints(whole(0), true, true);
+  g.lineStyle(7.6 * k * s.u, GOLD.base, 1).strokePoints(whole(0), true, true);
   // The inner lip is in shade above and catches the tunnel's light below.
-  g.lineStyle(2.4 * k * s.u, GOLD.shade, 1).strokePoints(hoop(-2.6), true);
-  // The outer edge: light from above on the top, shade under it.
-  g.lineStyle(2.2 * k * s.u, GOLD.shade, 1).strokePoints(
-    hoop(2.6, 14, 0.1 * Math.PI, 0.95 * Math.PI),
+  g.lineStyle(2.4 * k * s.u, GOLD.shade, 1).strokePoints(
+    whole(-2.6),
+    true,
+    true,
   );
-  g.lineStyle(2 * k * s.u, GOLD.lit, 1).strokePoints(
-    hoop(1.9, 16, 1.02 * Math.PI, 1.86 * Math.PI),
+  // The outer edge: light from above on the top, shade under it.
+  g.fillStyle(GOLD.shade, 1).fillPoints(
+    tapered(hoop(2.6, 14, 0.1 * Math.PI, 0.95 * Math.PI), 2.2 * k * s.u),
+    true,
+  );
+  g.fillStyle(GOLD.lit, 1).fillPoints(
+    tapered(hoop(1.9, 16, 1.02 * Math.PI, 1.86 * Math.PI), 2 * k * s.u),
+    true,
   );
   for (let i = 0; i < 9; i++) {
     const p = s.at(onOval(c, r * 0.96, (i / 9) * TAU - Math.PI / 2)),

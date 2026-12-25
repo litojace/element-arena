@@ -1,9 +1,10 @@
 import { smoothstep } from "../../animation/fade-curves";
 import { easeOut, hash, mix, span } from "../fx-timing";
-import { faded } from "../signature/pens";
+import { faded, heldOn } from "../signature/pens";
 import {
   contactShadow,
   softPool,
+  solidShape,
   stageAt,
   type G,
   type Pt,
@@ -85,7 +86,43 @@ export const SEAMS = [
   ...ROWS.slice(0, -1).flatMap(({ cuts }, r) => cuts.map((u) => upright(r, u))),
 ];
 
-const FOOT = level(0, -1, 1);
+/** Its gilt foot: round the bottom of the belly, both edges bowed toward us
+ *  as the jar is seen from a little above. */
+const FOOT_TALL = 2.9;
+const FOOT = [
+  [FOOT_TALL, 1.8],
+  [0, 2.4],
+].flatMap(([v, bow], i) => {
+  const edge = Array.from({ length: 11 }, (_, j) => {
+    const u = j / 5 - 1;
+    return { x: u * halfAt(v), y: -v + bow * (1 - u * u) };
+  });
+  return i ? edge.reverse() : edge;
+});
+/** Its two sides as its pieces draw them, from the floor up. */
+const SIDES = [-1, 1].map((way) =>
+  ROWS.slice(0, -1).flatMap((_, r) => upright(r, way)),
+);
+/** How far out the side `way` (0 left, 1 right) is at height `v`. */
+function sideAt(way: 0 | 1, v: number): number {
+  const line = SIDES[way],
+    i = line.findIndex((p) => -p.y >= v);
+  if (i < 1) return line.at(i)!.x;
+  const a = line[i - 1],
+    b = line[i];
+  return mix(a.x, b.x, (v + a.y) / (a.y - b.y || 1));
+}
+/** A point on the screen, kept on the jar: between its two sides. */
+export const onJar =
+  (s: Stage) =>
+  (p: Pt): Pt => {
+    const v = Math.min(TALL, Math.max(0, (s.floor - p.y) / s.u)),
+      x = (p.x - s.x) / s.u;
+    return s.at({
+      x: Math.max(sideAt(0, v), Math.min(sideAt(1, v), x)),
+      y: -v,
+    });
+  };
 
 const LENGTH = 1.6;
 /** Its last piece is in at `SHUT` and it breaks open at `OPENS`: the champion
@@ -134,10 +171,9 @@ function pieces(g: G, s: Stage, t: number, plain: boolean) {
     );
   }
 }
-/** Its open mouth, a gilded lip with the light inside, and its gilt foot. */
+/** Its gilt foot, and its open mouth: a gilded lip with the light inside. */
 export function lipAndFoot(g: G, s: Stage, tone: GoldTone) {
-  g.lineStyle(5 * s.u, PORCELAIN.giltDark).strokePoints(FOOT.map(s.at));
-  g.lineStyle(3 * s.u, PORCELAIN.gilt).strokePoints(FOOT.map(s.at));
+  solidShape(g, FOOT.map(s.at), PORCELAIN.gilt, PORCELAIN.giltDark, 1.1 * s.u);
   const c = s.at({ x: 0, y: -TALL }),
     oval = (color: number, w: number, h: number, dy = 0, a = 1) =>
       g
@@ -157,7 +193,7 @@ export function bands(g: G, s: Stage, a: number, tone: GoldTone) {
     g.lineStyle(wide * s.u, tone.light, a).strokePoints(
       Array.from({ length: 11 }, (_, i) => {
         const u = i / 5 - 1;
-        return s.at({ x: u * halfAt(v) * 0.97, y: -v + 5 * (1 - u * u) });
+        return s.at({ x: u * halfAt(v), y: -v + 5 * (1 - u * u) });
       }),
     );
 }
@@ -198,9 +234,10 @@ export const MOON_JAR: MythicScene<GoldTone> = {
     );
     pieces(front, s, t, plain);
     if (whole <= 0) return;
-    const gold = faded(front, whole);
+    const gold = faded(front, whole),
+      glaze = heldOn(gold, onJar(s));
+    if (!plain) bands(glaze, s, span(t, 0.45, 0.6), tone);
+    goldSeams(glaze, s, SEAMS, easeOut(span(t, 0.36, 0.62)), glow, tone, 0.72);
     lipAndFoot(gold, s, tone);
-    goldSeams(gold, s, SEAMS, easeOut(span(t, 0.36, 0.62)), glow, tone, 0.72);
-    if (!plain) bands(gold, s, span(t, 0.45, 0.6), tone);
   },
 };
