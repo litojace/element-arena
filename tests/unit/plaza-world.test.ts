@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
-  PITCH_BOTS,
   PLAZA_RETURN_MS,
   PlazaWorld,
   TOWNSFOLK,
   townsfolkFor,
 } from "../../apps/server/src/plaza";
+import { PITCH_BOTS } from "../../apps/server/src/plaza-pitch";
 import { CHAMPION_SKIN_BY_ID } from "../../packages/shared/src/shop";
 import { FIGHTER_IDS } from "../../packages/shared/src/index";
 import {
@@ -54,8 +54,8 @@ describe("the Plaza world", () => {
     const c = (world as any).copies.get(1);
     const where = () => [
       ...c.folk.map((f: any) => [f.body.x, f.body.y]),
-      ...c.bots.map((b: any) => [b.body.x, b.body.y]),
-      [c.ball.x, c.ball.y],
+      ...c.pitch.match.bots.map((b: any) => [b.body.x, b.body.y]),
+      [c.pitch.match.ball.x, c.pitch.match.ball.y],
     ];
     const left = where();
     world.leave("s1", now);
@@ -128,7 +128,7 @@ describe("the Plaza world", () => {
     ).toBe(undefined);
   });
 
-  it("spawns players by the fountain, one body per account, with four pitch bots per copy", () => {
+  it("spawns players by the fountain, one body per account, with three pitch bots per copy", () => {
     const world = new PlazaWorld(() => 0.5);
     const a = world.join("s1", "acc-1", profile("Ann"), QUIET);
     expect(a.plaza).toBe(1);
@@ -144,16 +144,16 @@ describe("the Plaza world", () => {
       view.state.walkers.filter((w) => !(w[5] & PLAZA_FLAG.bot)),
     ).toHaveLength(1);
     const pitchBot = (p: { name: string }) =>
-      PITCH_BOTS.some(([name]) => name === p.name);
+      PITCH_BOTS.some(({ name }) => name === p.name);
     expect(view.profiles.filter(pitchBot)).toHaveLength(0);
     expect(view.state.ball).toBeUndefined();
     place(world, "s2", PLAZA_PITCH.x0 - 60, 900);
     const near = world.view("s2")!;
-    expect(near.profiles.filter((p) => p.bot && pitchBot(p))).toHaveLength(4);
+    expect(near.profiles.filter((p) => p.bot && pitchBot(p))).toHaveLength(3);
     // NPC names, as the townsfolk have (they were "Blue Bot" and "Red Bot",
     // so the news read "Red Bot scored a goal"), each its own.
-    expect(PITCH_BOTS.some(([name]) => /bot/i.test(name))).toBe(false);
-    expect(new Set(PITCH_BOTS.map(([name]) => name)).size).toBe(4);
+    expect(PITCH_BOTS.some(({ name }) => /bot/i.test(name))).toBe(false);
+    expect(new Set(PITCH_BOTS.map(({ name }) => name)).size).toBe(3);
     expect(near.state.ball).toBeDefined();
     // Profiles are sent once.
     expect(world.view("s2")!.profiles).toEqual([]);
@@ -441,7 +441,7 @@ describe("the Plaza world", () => {
   it("keeps the pitch bots out of one another while they play (owner, 7 Nov 2026)", () => {
     const world = new PlazaWorld(() => 0.5);
     world.join("s1", "acc-1", profile("Ann"), QUIET);
-    const copy = (world as any).copies.get(1);
+    const copy = (world as any).copies.get(1).pitch.match;
     const bots = copy.bots.map((b: any) => b.body);
     let closest = Infinity,
       travelled = 0,
@@ -466,13 +466,10 @@ describe("the Plaza world", () => {
   });
 
   it("lets a player score with a dash into the ball and names them", () => {
-    const world = new PlazaWorld(() => 0.99); // bots never dash
+    const world = new PlazaWorld(() => 0.99);
     world.join("s1", "acc-1", profile("Ann"), QUIET);
-    // Send the bots off the pitch so only Ann touches the ball.
-    for (const bot of (world as any).copies.get(1).bots) {
-      bot.body.x = 100;
-      bot.body.y = 1500;
-    }
+    // No bots, so only Ann touches the ball.
+    (world as any).copies.get(1).pitch.match.bots = [];
     const cx = (PLAZA_PITCH.x0 + PLAZA_PITCH.x1) / 2,
       cy = (PLAZA_PITCH.y0 + PLAZA_PITCH.y1) / 2;
     place(world, "s1", cx - 38, cy);

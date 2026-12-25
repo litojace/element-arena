@@ -190,6 +190,7 @@ import { escapeAim } from "../touch-escape-aim";
 import { drawTargetReticle, type Targetable } from "../target-lock";
 import { skillInSlot } from "./owned-moves";
 import { drawCarriedGems, drawLyingGems } from "./rush-gems";
+import { shownObjects } from "./shown-objects";
 import { hiddenFrom, linkedPair, type Viewer } from "./stealth";
 import { teamColor } from "./team-colors";
 import { RaidPingBadges } from "./raid-ping-badges";
@@ -1322,7 +1323,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
             glow: fx.stats.glowCover,
             soft: fx.stats.softCover,
             particles: fx.stats.particles,
-            objects: this.children.length,
+            shown: shownObjects(this.children.list, this.cameras.main),
             ...(raid
               ? { phase: raid.phase, attacks: raidAttackKey(raid.warnings) }
               : {}),

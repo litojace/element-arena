@@ -42,7 +42,7 @@ entrance, finale or frame already shows.
 | Astral          | Level 45    | Legendary | A star-gazer's brass sphere: two crossing hoops, a star riding each, over a turning dial           | `astral.ts`        |
 | Solar           | Level 80    | Mythical  | A great sun of beaten gold, three baby suns riding round it                                        | `solar.ts`         |
 | Aurora Trails   | Season      | Epic      | A snowy trail between pines, two little stars each on a sled, across from each other               | `season-aurora.ts` |
-| Ember Festival  | Season      | Epic      | A paper festival dragon that wiggles as it dances                                                  | `season-ember.ts`  |
+| Ember Festival  | Season      | Epic      | A paper festival dragon asleep in a ring round you, chin on its tail, a warm light wandering in it | `season-ember.ts`  |
 | Tidal Voyage    | Season      | Epic      | An old sea chart with curled ends, a tiny ship sailing its dotted course                           | `season-tide.ts`   |
 | Astral Carnival | Season      | Epic      | A carousel, three ponies riding up and down on golden poles                                        | `season-astral.ts` |
 
@@ -63,7 +63,8 @@ Lobby, the Wardrobe, the Shop and its cards.
 - **Never a warning.** No red light lies on the floor, and violet only as part
   of a thing you can name (Nebula's clouds), never as a ring or a patch of its
   own. No ring pulses, nothing closes in. All turn at one slow speed
-  (`aura-turn.ts`).
+  (`aura-turn.ts`); a thing that lies still all the way round (the sleeping
+  dragon) has its light go round at that speed instead.
 - **On the floor, round the body.** What lies on the floor follows how flat the
   floor is drawn (`flat`: 0.2 in the menus, 18/48 on the Plaza, 0.42 on a card,
   0.65 in a match), and must look right on all of them. What goes round is

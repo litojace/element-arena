@@ -32,13 +32,14 @@ export function mythicScene(
 /** A scene in its champion's own colours. */
 export type PlayedScene = Pick<
   MythicScene<never>,
-  "length" | "still" | "reach"
+  "length" | "still" | "picture" | "reach"
 > & {
   draw: (under: G, front: G, t: number, flat: number, plain: boolean) => void;
 };
 const played = <Tone>(scene: MythicScene<Tone>, tone: Tone): PlayedScene => ({
   length: scene.length,
   still: scene.still,
+  picture: scene.picture,
   reach: scene.reach,
   draw: (under, front, t, flat, plain) =>
     scene.draw(under, front, 0, 0, 1, t, flat, plain, tone),

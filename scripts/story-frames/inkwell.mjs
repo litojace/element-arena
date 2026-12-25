@@ -14,6 +14,7 @@ import {
   pt,
   svg,
 } from "./kit.mjs";
+import { pastPortrait } from "../frame-portrait.mjs";
 
 /** Lacquer, Inkpurr's violet (RAID_BOSSES.gloomshade.color), gold, paper. */
 const C = {
@@ -31,8 +32,9 @@ const C = {
 };
 
 /**
- * The tail: out from behind the portrait (drawn over anything inside
- * r = 50), thick along the ring's foot, thin where it curls out.
+ * The tail: out from behind the portrait (cut at its edge, for the places
+ * that show the frame without one), thick along the ring's foot, thin
+ * where it curls out.
  */
 function tail() {
   const spine = [];
@@ -58,27 +60,28 @@ function tail() {
     const s = spine.slice(from, to);
     return `M${P(...s.map(({ a, r, w }) => pt(r + w, a)), ...s.map(({ a, r, w }) => pt(r - w, a)).reverse())}Z`;
   };
-  return (
+  return pastPortrait(
+    "tail",
     inked(`M${P(...out, tip, ...inside)}Z`, C.tail, 2.4) +
-    `<path d='M${P(...out, ...[...shade].reverse())}Z' fill='${C.tailDeep}' opacity='.65'/>` +
-    // Rings on the tail, and its pale tip.
-    [15, 25, 35, 45]
-      .map((i) => `<path d='${band(i, i + 4)}' fill='${C.tailDeep}'/>`)
-      .join("") +
-    `<path d='M${P(
-      ...spine.slice(51).map(({ a, r, w }) => pt(r + w, a)),
-      tip,
-      ...spine
-        .slice(51)
-        .map(({ a, r, w }) => pt(r - w, a))
-        .reverse(),
-    )}Z' fill='${C.tailLit}'/>` +
-    line(
-      `M${P(...spine.slice(13, 46).map(({ a, r, w }) => pt(r - w * 0.45, a)))}`,
-      C.tailLit,
-      1.1,
-      "opacity='.8'",
-    )
+      `<path d='M${P(...out, ...[...shade].reverse())}Z' fill='${C.tailDeep}' opacity='.65'/>` +
+      // Rings on the tail, and its pale tip.
+      [15, 25, 35, 45]
+        .map((i) => `<path d='${band(i, i + 4)}' fill='${C.tailDeep}'/>`)
+        .join("") +
+      `<path d='M${P(
+        ...spine.slice(51).map(({ a, r, w }) => pt(r + w, a)),
+        tip,
+        ...spine
+          .slice(51)
+          .map(({ a, r, w }) => pt(r - w, a))
+          .reverse(),
+      )}Z' fill='${C.tailLit}'/>` +
+      line(
+        `M${P(...spine.slice(13, 46).map(({ a, r, w }) => pt(r - w * 0.45, a)))}`,
+        C.tailLit,
+        1.1,
+        "opacity='.8'",
+      ),
   );
 }
 
