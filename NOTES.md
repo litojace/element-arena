@@ -370,3 +370,11 @@ The Keeper, map, results, why-you-fight, so-far, encore, lights-on and
 place-to-land specs on the same head: 444 pass, 0 fail. The LEAD agrees
 (25 Dec): chapter 7's sounds go in as their own pull request before chapter 6;
 the LEAD says when they are on main.
+
+## Pyranda down from its cheer (25 Dec), new head 93413800e
+
+`ch6.canyon`, very-brave: the cheer's hops last two seconds and the page held
+2.2 s with Pyranda still in the air. The cheer starts at 0.3 s and the page is
+2.5 s. `story-comic-feet-down.spec.ts` (58e1acac0, comes with chapter 2) was
+red on that page before and passes on all of chapter 6. The branch
+`claude/story-ch6-previously` is merged up: a16faeb0a.
