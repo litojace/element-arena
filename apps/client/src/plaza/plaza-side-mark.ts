@@ -11,6 +11,7 @@ import { PLAZA_PITCH } from "../../../../packages/shared/src/plaza";
 import type { PitchSide } from "../../../../packages/shared/src/plaza-ball";
 import { GFX, type Sprite } from "../hub-art/gfx";
 import { KIT_CLOTH, KIT_INK, KIT_WHITE } from "../skins/football-kit";
+import { inSeen, REACH, type SeenBox } from "./plaza-in-view";
 
 /** The arrows come and go over this long (s). */
 const FADE = 0.3;
@@ -69,11 +70,13 @@ export class SideMark {
   private seen = 0;
   private at: number | null = null;
 
-  /** The arrows into the goal `side` attacks; `time` in seconds. */
+  /** The arrows into the goal `side` attacks, where `view` shows them;
+   *  `time` in seconds. */
   drawArrows(
     g: CanvasRenderingContext2D,
     side: PitchSide | null,
     time: number,
+    view: SeenBox,
   ) {
     const dt = this.at === null ? 0 : Math.max(0, time - this.at);
     this.at = time;
@@ -83,10 +86,13 @@ export class SideMark {
     this.seen = Math.min(1, Math.max(0, this.seen + (mine ? dt : -dt) / FADE));
     if (this.seen <= 0 || this.side === null) return;
     const right = this.side === 0,
-      P = PLAZA_PITCH;
+      P = PLAZA_PITCH,
+      x = right ? P.x1 - 92 : P.x0 + 92,
+      y = (P.gy0 + P.gy1) / 2;
+    if (!inSeen(view, x, y, REACH.sideArrows)) return;
     g.save();
     g.globalAlpha = 0.8 * this.seen;
-    g.translate(right ? P.x1 - 92 : P.x0 + 92, (P.gy0 + P.gy1) / 2);
+    g.translate(x, y);
     if (!right) g.scale(-1, 1);
     GFX.blit(g, arrowsArt(), 0, 0);
     g.restore();

@@ -5151,7 +5151,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     // Where a click sent you, on the ground under everyone.
     if (!photo) {
       drawClickMark(g, time);
-      sideMark.drawArrows(g, orbBall.side, time);
+      sideMark.drawArrows(g, orbBall.side, time, seen);
     }
     // pad glow, runway spotlight
     PADS.forEach(([x, y]) => {
