@@ -19,6 +19,7 @@ Reel is the middle of a sideways screen filmed 1920 pixels high.
 | `record.spec.ts`                | films them (`SCENES=a,b`, `STILLS=6` for a few frames) |
 | `lineup-layout.ts`, `lineup.ts` | films all 18 champions on the game's rig               |
 | `lineup-picture.py`             | one element at a time, snapping on the song's beat     |
+| `lineup_shadow.py`              | the one soft shadow under each, by the game's sizes    |
 | `beats.ts`                      | a song's beats in the Reel's frames                    |
 | `words.ts`, `draw.ts`           | the lines, bands and end card, and their pictures      |
 | `reels.ts`                      | the Reels as data: shots, lines, song, end card        |
@@ -32,8 +33,8 @@ Reel is the middle of a sideways screen filmed 1920 pixels high.
 ## Reel 1
 
 The moon lands on a beat (`MOON` in `reels.ts`), and every cut and snap after
-it falls on one. The fights show no names, health bars or numbers (`words` in
-`openFight`); an ultimate's name stays only where it is clear of every face
+it falls on one. The fights show only their art: no names, health bars,
+numbers, rings, combo targets or status dots (`../launch-reel/bare-fight.ts`); an ultimate's name stays only where it is clear of every face
 (`ultNames` in `scenes.ts`). To choose another take, drop the scene's `seed`
 and give `cast.ts` a number of seeds to try.
 

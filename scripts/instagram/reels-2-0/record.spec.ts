@@ -44,7 +44,7 @@ for (const name of process.env.SCENES?.split(",") ?? Object.keys(SCENES))
       page: PAGE,
       seen: PART.width,
       out: OUT,
-      words: false,
+      bare: true,
       ultNames: scene.ultNames,
     });
     try {

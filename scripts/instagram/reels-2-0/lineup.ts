@@ -11,6 +11,15 @@ import type {
   FilmLook,
   FilmStep,
 } from "../../../tests/visual/harness/rig-film";
+import {
+  SHADOW_ALPHA,
+  shadowShade,
+} from "../../../apps/client/src/battle/fighter-shadow";
+import {
+  MENU_GROUND_FLAT,
+  groundDrop,
+  menuFootprint,
+} from "../../../apps/client/src/ground";
 import { filmRig } from "../../champion-redesign/film-rig";
 import { withHarness } from "../../champion-redesign/harness";
 import { beatFrames } from "./beats";
@@ -81,8 +90,21 @@ writeFileSync(
     cell: { ...CELL, feet: CELL.height * CELL.feet },
     pairs: ELEMENTS.map((element) => ({
       element,
-      champions: championsOf(element).map((id) => ({ id, rests: AT_REST[id] })),
+      champions: championsOf(element).map((id) => ({
+        id,
+        rests: AT_REST[id],
+        // Its ground, as every front view has it (ground.ts), in pixels.
+        drop: (groundDrop(id) / 2) * SCALE,
+        shadow: menuFootprint(id) * SCALE,
+      })),
     })),
+    // A shadow's height over its width, and how dark it is from its middle
+    // to its rim.
+    flat: MENU_GROUND_FLAT,
+    shade: Array.from(
+      { length: 65 },
+      (_, i) => SHADOW_ALPHA * shadowShade(i / 64),
+    ),
     // Frames each band stays, on the song's beats (not whole).
     stop: STOP_BEATS * beatFrames("pvp-alt"),
     filmed: Math.round(total * FPS),

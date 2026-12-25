@@ -65,7 +65,10 @@ export async function show(page: Page, i: number) {
  * film stops rather than film a game it failed to patch (as
  * scripts/pvp-video). The game itself is unchanged.
  */
-type Patches = Record<string, [from: string, to: string, what: string][]>;
+export type Patches = Record<
+  string,
+  [from: string, to: string, what: string][]
+>;
 const PATCHES: Patches = {
   // The director (director.ts) steers the game camera while
   // window.__previewCam is set: its zoom times z, centred on x, y.
@@ -102,12 +105,16 @@ const PATCHES: Patches = {
  * Installs the film's patches (PATCHES) before the page loads the client,
  * and plays the seat (window.__previewSeat) unless SEAT_PREDICT=1 (to
  * measure the client's own prediction, measure.ts). `more`: another film's
- * own patches, by file (scripts/instagram/launch-reel).
+ * own patches, by file (scripts/instagram/launch-reel), after these.
  */
-export async function steerCamera(page: Page, more: Patches = {}) {
+export async function steerCamera(page: Page, ...more: Patches[]) {
   if (!process.env.SEAT_PREDICT)
     await page.addInitScript(() => ((window as any).__previewSeat = true));
-  for (const [file, edits] of Object.entries({ ...PATCHES, ...more }))
+  const all: Patches = {};
+  for (const patches of [PATCHES, ...more])
+    for (const [file, edits] of Object.entries(patches))
+      all[file] = [...(all[file] ?? []), ...edits];
+  for (const [file, edits] of Object.entries(all))
     await page.route(
       new RegExp(`/apps/client/src/${file.replace(/[./]/g, "\\$&")}(?:\\?|$)`),
       async (route) => {

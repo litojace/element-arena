@@ -12,13 +12,16 @@ import subprocess
 import sys
 from functools import lru_cache
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image
+
+from lineup_shadow import Shadows
 
 OUT = os.environ.get("REEL_OUT", "reels-2-0")
 W, H = 1080, 1920
 plan = json.load(open(f"{OUT}/lineup/plan.json"))
 FPS, BAND, CELL, PAIRS, STOP = (plan[k] for k in ("fps", "band", "cell", "pairs", "stop"))
 FRAMES = round(STOP * len(PAIRS))
+SHADOWS = Shadows(OUT, plan)
 STILLS = [int(s) for s in sys.argv[1].split(",")] if len(sys.argv) > 1 else None
 # A snap starts this many frames before the beat, and rests this many after.
 BEFORE, AFTER = 4, 4
@@ -43,16 +46,6 @@ def ease(t):
 @lru_cache(maxsize=None)
 def words(name):
     return Image.open(f"{OUT}/words/{name}.png").convert("RGBA").crop((0, 0, W, BAND["height"]))
-
-
-def shadow():
-    """The contact shadow under a champion."""
-    im = Image.new("RGBA", (560, 140), (0, 0, 0, 0))
-    ImageDraw.Draw(im).ellipse((80, 34, 480, 106), fill=(20, 14, 10, 105))
-    return im.filter(ImageFilter.GaussianBlur(8))
-
-
-SHADOW = shadow()
 
 
 def over(im, figure, x, y):
@@ -86,8 +79,10 @@ def draw(f):
             t = min(max(0, t), plan["filmed"] - 1)
             figure = Image.open(f"{OUT}/lineup/{champion['id']}-{t:04d}.png").convert("RGBA")
             middle = k * 540 + 270
-            over(im, SHADOW, middle - SHADOW.width // 2, feet - SHADOW.height // 2)
-            over(im, figure, middle - CELL["width"] // 2, round(feet - CELL["feet"]))
+            shadow = SHADOWS.under(champion, t, feet)
+            if shadow:
+                over(im, shadow, middle - shadow.width // 2, feet - shadow.height // 2)
+            over(im, figure, middle - CELL["width"] // 2, round(feet - CELL["feet"] - champion["drop"]))
         away = abs(i - at)
         if away < NAMES:
             over(im, faded(words(f"names-{pair['element']}"), 1 - away / NAMES), 0, tops[i])

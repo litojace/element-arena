@@ -5,7 +5,7 @@
  * its champions stand on and where their names start (both from its top).
  * The Reel's line sits on the band's empty top, above the champions.
  */
-export const BAND = { height: 1080, rests: 290, floor: 950, names: 962 };
+export const BAND = { height: 1080, rests: 290, floor: 938, names: 966 };
 /** One champion's film, and where its feet stand in it (rig-film.ts: 0.9). */
 export const CELL = { width: 900, height: 1100, feet: 0.9 };
 /** The fighter's scale in it. */
