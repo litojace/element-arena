@@ -1321,6 +1321,7 @@ const lines: Lines<typeof shop> = {
     "Cảm ơn bạn đã ủng hộ game từ sớm nha. Quà của bạn đây!",
   // Coin packs (iap/coin-purchase.ts, docs/coin-packs.md).
   "shop.coins.title": "Gói xu",
+  "shop.coins.get": "Mua xu",
   "shop.coins.landed": "{coins} xu vừa về ví. Ting ting!",
   "shop.coins.guest": "Lưu tài khoản trước đã, để xu không bao giờ bị mất.",
   "shop.coins.pending": "Đang chờ duyệt. Duyệt xong là xu về ngay đây.",

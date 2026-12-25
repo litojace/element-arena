@@ -1,0 +1,93 @@
+/* The coin packs on the Shop's Today tab (iap/coin-shelf.ts,
+   docs/coin-packs.md, "The screen").
+
+   Colour (docs/ui-themes.md, "Colour that means something"):
+   - the coins a pack gives read in gold, as every coin amount does, and its
+     one button, the store's own price, is the kit's gold primary;
+   - the tiles share one calm ink, so the pictures carry the color. */
+:root[data-ui="poster"] .coin-shelf {
+  margin: 0 0 14px;
+  /* Brought into view from "Buy coins": clear of the tabs' line. */
+  scroll-margin-top: 4px;
+}
+:root[data-ui="poster"] .coin-shelf-title {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: var(--fs-h3);
+  font-weight: 400;
+  line-height: 1.25;
+  text-transform: uppercase;
+  color: var(--paper);
+}
+:root[data-ui="poster"] .coin-shelf-note {
+  margin: 0 0 8px;
+  color: var(--paper);
+}
+/* Three small ones, then the two big ones on wider tiles. */
+:root[data-ui="poster"] .coin-packs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:root[data-ui="poster"] .coin-pack {
+  display: grid;
+  flex: 1 1 30%;
+  grid-template-rows: auto auto auto;
+  justify-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 8px 6px 6px;
+  background: linear-gradient(var(--ink-3), var(--ink-2));
+}
+:root[data-ui="poster"] .coin-pack:nth-child(n + 4) {
+  flex-basis: 40%;
+}
+:root[data-ui="poster"] .coin-pack-art {
+  display: block;
+  width: min(100%, 104px);
+  aspect-ratio: 6 / 5;
+}
+:root[data-ui="poster"] .coin-pack:nth-child(n + 4) .coin-pack-art {
+  width: min(100%, 132px);
+}
+:root[data-ui="poster"] .coin-pack-art > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+:root[data-ui="poster"] .coin-pack-amount {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-display);
+  font-size: calc(var(--fs-h3) * 1.1);
+  font-weight: 400;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold);
+}
+:root[data-ui="poster"] .coin-pack-coin {
+  flex: none;
+  width: 0.95em;
+  height: 0.95em;
+}
+:root[data-ui="poster"] .coin-pack .ui-btn {
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  white-space: nowrap;
+}
+@media (min-height: 501px) {
+  :root[data-ui="poster"] .coin-pack {
+    padding: 14px 12px 12px;
+  }
+  :root[data-ui="poster"] .coin-pack-art {
+    width: min(100%, 150px);
+  }
+  :root[data-ui="poster"] .coin-pack:nth-child(n + 4) .coin-pack-art {
+    width: min(100%, 190px);
+  }
+}

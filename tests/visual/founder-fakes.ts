@@ -5,6 +5,7 @@ import { FOUNDER_PACK } from "../../packages/shared/src/founder-pack";
 // shared by the specs that buy it: the phone's store (window.__storeFake,
 // which founder-purchase.ts uses in place of the plugin) and what
 // GET /api/founder answers (window.__founder, harness/fake-api.ts).
+// The coin packs' (docs/coin-packs.md) are in coin-fakes.ts, over these.
 
 /** The phone's store, as founder-purchase.ts sees it. No price: it fails,
  *  until the page's window.__storePrice is set. */

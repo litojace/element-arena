@@ -1226,7 +1226,15 @@ export function openFittingRoom(
       return;
     } else if (d.fitSave !== undefined) return void work(t, save);
     else if (d.fitMissions !== undefined) return hooks.missions();
-    else if (d.fitShardsHelp !== undefined) {
+    else if (d.fitCoinPacks !== undefined) {
+      // From a price you can't pay yet to the packs (iap/coin-shelf.ts).
+      setMode("shop");
+      view.section = "today";
+      view.cart = false;
+      render(true);
+      q("[data-coin-shelf]")?.scrollIntoView({ block: "start" });
+      return;
+    } else if (d.fitShardsHelp !== undefined) {
       // How to earn Void Shards (shardsGuide): a dialog, so Mythic Hall
       // keeps one line (owner, 1 Dec). Its action: play the fighter shown.
       const e = data().economy;

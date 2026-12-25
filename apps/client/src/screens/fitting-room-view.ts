@@ -127,6 +127,7 @@ import {
   type RarityName,
 } from "../ui/components";
 import { t, translated } from "../i18n";
+import { coinShelf, shortActions } from "../iap/coin-shelf";
 import { founderCard, founderRestoreRow } from "../iap/founder-card";
 import { fitPlacesMarkup } from "./fit-places";
 
@@ -1275,7 +1276,7 @@ function todayBody(view: FitView, d: FitData) {
     : "";
   // The Founder pack (iap/founder-card.ts): only where it is on sale, its
   // Restore row alone while the store gives no price.
-  return `${founderCard(view.champion)}${featured}${fresh}${daily}${bundles.length ? `${section(t("fighters.today.bundles"), `<small class="ui-note">${t("fighters.today.bundlesNote")}</small>`)}${bundles.map(({ b }) => bundleRow(b.id, view, d)).join("")}` : ""}${earn}${founderRestoreRow()}`;
+  return `${founderCard(view.champion)}${featured}${coinShelf()}${fresh}${daily}${bundles.length ? `${section(t("fighters.today.bundles"), `<small class="ui-note">${t("fighters.today.bundlesNote")}</small>`)}${bundles.map(({ b }) => bundleRow(b.id, view, d)).join("")}` : ""}${earn}${founderRestoreRow()}`;
 }
 /** What a set holds, in a few words. */
 export function setNote(id: string) {
@@ -1940,15 +1941,7 @@ function cartFoot(view: FitView, d: FitData) {
   });
   return actionBar(
     `${art}${footText(t(count === 1 ? "fighters.cart.items.one" : "fighters.cart.items.other", { n: count }), note, top)}${status}`,
-    bill.short
-      ? actions(
-          button(t("fighters.earn"), {
-            icon: "missions",
-            attrs: { "data-fit-missions": true },
-          }),
-          buy,
-        )
-      : actions(buy),
+    bill.short ? shortActions(t("fighters.earn"), buy) : actions(buy),
   );
 }
 function itemFoot(view: FitView, d: FitData) {
@@ -2064,15 +2057,7 @@ function buyActions(id: string, p: NonNullable<ReturnType<typeof purchase>>) {
       title: p.short ? t("fighters.needCoins", { n: n(p.short) }) : undefined,
     },
   });
-  return p.short
-    ? actions(
-        button(t("fighters.earn"), {
-          icon: "missions",
-          attrs: { "data-fit-missions": true },
-        }),
-        buy,
-      )
-    : actions(buy);
+  return p.short ? shortActions(t("fighters.earn"), buy) : actions(buy);
 }
 function wardrobeFoot(view: FitView, d: FitData) {
   const changes = pendingChanges(view, d);

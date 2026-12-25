@@ -508,6 +508,24 @@ window.fetch = async (input, init) => {
         { status: 200, headers },
       );
     }
+    // The coin packs (window.__coinPacks: what GET /api/coin-packs answers; a
+    // receipt sent to its /apple or /google gets window.__coinReply, a
+    // CoinCredit). Without it the route is missing, as before the packs.
+    const coinPacks = (window as any).__coinPacks as unknown;
+    if (coinPacks && url.pathname === "/api/coin-packs")
+      return new Response(JSON.stringify(coinPacks), { status: 200, headers });
+    if (coinPacks && /^\/api\/coin-packs\/(apple|google)$/.test(url.pathname)) {
+      const reply = (window as any).__coinReply as {
+        status: number;
+        body: { outcome?: string; coins?: number };
+      };
+      if (reply.body.outcome === "credited" && (window as any).__shop)
+        (window as any).__shop.balance += reply.body.coins ?? 0;
+      return new Response(JSON.stringify(reply.body), {
+        status: reply.status,
+        headers,
+      });
+    }
     // The daily gift (window.__gift: the calendar as /api/gift gives it; a
     // claim takes today's and answers with window.__giftGiven). Without
     // __gift the routes are missing, as on a server before its migration.

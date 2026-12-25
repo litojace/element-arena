@@ -1202,6 +1202,7 @@ const lines: Lines<typeof shop> = {
   "shop.founder.thanks": "谢谢你这么早就来支持游戏。奖励请收好！",
   // Coin packs (iap/coin-purchase.ts, docs/coin-packs.md).
   "shop.coins.title": "金币包",
+  "shop.coins.get": "购买金币",
   "shop.coins.landed": "{coins} 金币已到账，叮！",
   "shop.coins.guest": "先保存你的账号，金币就永远不会丢。",
   "shop.coins.pending": "等待批准中。批准后金币会自动到账。",

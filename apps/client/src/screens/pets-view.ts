@@ -53,6 +53,7 @@ import {
   rarityTag,
   tag,
 } from "../ui/components";
+import { shortActions } from "../iap/coin-shelf";
 import { retryButton } from "../ui/retry-button";
 import { menuIcon } from "../menu-icons";
 import { t, translated } from "../i18n";
@@ -475,15 +476,7 @@ export function petsFoot(
     });
     return actionBar(
       `${art}${footText(petSkinName(skin), c.unlimited ? t("progress.pets.testing") : c.short ? need : t("progress.pets.skinForGood", { pet: esc(info.name) }), top)}${status}`,
-      c.short
-        ? actions(
-            button(t("progress.pets.earnCoins"), {
-              icon: "missions",
-              attrs: { "data-fit-missions": true },
-            }),
-            buy,
-          )
-        : actions(buy),
+      c.short ? shortActions(t("progress.pets.earnCoins"), buy) : actions(buy),
     );
   }
   // Not adopted yet: the power panel above wakes it (its free day or a
