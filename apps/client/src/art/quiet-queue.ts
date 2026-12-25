@@ -53,14 +53,17 @@ export function createQuietQueue(): QuietQueue {
 
   const quiet = async () => {
     const left = () => addedAt + QUIET_MS - performance.now();
-    while (left() > 0 && !hurry) await sleep(Math.min(left(), 50));
-    if (hurry) return;
-    // A page still starting up may not be idle for seconds: `finish` ends
-    // this wait too.
-    await new Promise<void>((go) => {
-      const takeBack = onHurry(go);
-      void whenIdle().then(() => (takeBack(), go()));
-    });
+    do {
+      while (left() > 0 && !hurry) await sleep(Math.min(left(), 50));
+      if (hurry) return;
+      // A page still starting up may not be idle for seconds: `finish` ends
+      // this wait too.
+      await new Promise<void>((go) => {
+        const takeBack = onHurry(go);
+        void whenIdle().then(() => (takeBack(), go()));
+      });
+      // (A swipe may have come during that wait: then it waits again.)
+    } while (left() > 0 && !hurry);
   };
   const run = async () => {
     for (let job = jobs.shift(); job; job = jobs.shift()) {

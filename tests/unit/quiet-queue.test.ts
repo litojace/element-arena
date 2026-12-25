@@ -58,6 +58,26 @@ it("stops between two steps when the next swipe comes", async () => {
   expect(log).toEqual(["a1", "a2", "b1", "b2"]);
 });
 
+it("waits again when a swipe comes while it waits for an idle moment", async () => {
+  // A slow phone is idle only now and then: here never, so each wait takes
+  // the queue's own longest.
+  vi.stubGlobal(
+    "requestIdleCallback",
+    (run: () => void, { timeout }: { timeout: number }) =>
+      setTimeout(run, timeout),
+  );
+  const log: string[] = [],
+    queue = createQuietQueue();
+  queue.add(job("a", log, undefined, 1));
+  await vi.advanceTimersByTimeAsync(QUIET_MS + 400);
+  queue.add(job("b", log, undefined, 1));
+  // The idle moment asked for before the swipe comes 100 ms after it.
+  await vi.advanceTimersByTimeAsync(QUIET_MS - 50);
+  expect(log).toEqual([]);
+  await vi.advanceTimersByTimeAsync(5_000);
+  expect(log).toEqual(["a1", "b1"]);
+});
+
 it("finish() does everything at once, behind the loading curtain", async () => {
   const log: string[] = [],
     queue = createQuietQueue();
