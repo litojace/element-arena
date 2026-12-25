@@ -91,8 +91,12 @@ export interface ArmSeat {
   raised: readonly [number, number];
   /** How far a raised piece is turned back, to stand upright (degrees). */
   turn: number;
-  /** It hangs over the resting arm; otherwise the paw closes over it. */
-  over?: true;
+}
+/** Where a plate goes round the right wrist, and its turn from an arm that hangs. */
+export interface WristSeat {
+  at: readonly [number, number];
+  /** Degrees. */
+  turn: number;
 }
 /** The outer top of the right shoulder, and how far the arm slopes there. */
 export interface ShoulderSeat {
@@ -181,6 +185,8 @@ export interface Redesign {
    * units: the right arm's, which the left one mirrors.
    */
   armSeat?: Partial<Record<RedesignView, ArmSeat>>;
+  /** Where a skin's plate goes on the right wrist, in the same units. */
+  wrists?: Record<RedesignView, WristSeat>;
   /** Where a skin's shoulder pads sit, at rest and on a raised arm. */
   shoulders?: Partial<
     Record<RedesignView, Record<"rest" | "raised", ShoulderSeat>>

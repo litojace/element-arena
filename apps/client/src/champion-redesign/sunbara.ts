@@ -11,7 +11,7 @@ import {
 } from "./kit";
 import { jointsOf } from "./plush/joints";
 import { LOW_FORWARD, softly } from "./plush/limb-motion";
-import { raisedArms } from "./plush/raised-arm";
+import { IN_PAWS, raisedArms } from "./plush/raised-arm";
 import type {
   Layers,
   Redesign,
@@ -356,6 +356,11 @@ export const sunbaraRedesign: Redesign = {
     lateral ? softly(turn, LOW_FORWARD) : turn,
   armReach: { slide: 5, length: 1.35 },
   raisedArms: ["down", "left", "up"],
+  // Its paws, folded on the belly.
+  armSeat: {
+    down: { ...IN_PAWS.down!, rest: [118, 155] },
+    left: { ...IN_PAWS.left!, rest: [85, 156] },
+  },
   // Clear of the fringe, which lies over the face.
   lowBrow: 2.8,
   // The rig's joints, on the shoulders and hips of this body.

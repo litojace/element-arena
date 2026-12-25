@@ -1,5 +1,6 @@
 import type { CharacterId } from "@arena/shared";
 import { antennaRoots } from "./antenna-hang";
+import { holdingPaw } from "./arm-seat";
 import { tiedRound } from "./head-stretch";
 import { sideKnot, turnedRound } from "./one-side";
 import {
@@ -1182,12 +1183,18 @@ export const HAN: Record<CharacterId, Design> = {
           k.line(`M${gx} ${gy - 8}V${gy + 7}`, "#c8d8a0", 0.8),
       );
       // The red gloves over the paws.
-      k.put(
-        "body",
-        (k.side ? [cx(k) + k.side * 14] : [k.L - 4, k.R + 4])
-          .map((x) => k.circle(x, k.B - 2, 5, RED, k.ink, 0.7))
-          .join(""),
-      );
+      const paw = holdingPaw(k);
+      if (paw) {
+        const [x, y] = paw.seat.rest;
+        k.put("armR", k.circle(x, y, 7.5, RED, k.ink, 0.9));
+        if (!k.side) k.put("armL", k.circle(200 - x, y, 7.5, RED, k.ink, 0.9));
+      } else
+        k.put(
+          "body",
+          (k.side ? [cx(k) + k.side * 14] : [k.L - 4, k.R + 4])
+            .map((x) => k.circle(x, k.B - 2, 5, RED, k.ink, 0.7))
+            .join(""),
+        );
     }
     const x = hx(k),
       y = k.ht + 14,

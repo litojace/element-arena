@@ -1,5 +1,11 @@
 import type { Redesign } from "../registry";
-import { castHandsOf, seatsOf, shouldersOf, type ArmRest } from "./arm-rest";
+import {
+  castHandsOf,
+  seatsOf,
+  shouldersOf,
+  wristsOf,
+  type ArmRest,
+} from "./arm-rest";
 import { jointsOf, type Roots } from "./joints";
 import type { Motion } from "./limb-motion";
 
@@ -23,6 +29,7 @@ export const ownArms = (
     },
   }),
   armSeat: seatsOf(rest),
+  wrists: wristsOf(rest),
   shoulders: shouldersOf(rest),
   castHand: castHandsOf(rest),
 });

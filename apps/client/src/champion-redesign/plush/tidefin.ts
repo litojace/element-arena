@@ -8,6 +8,7 @@ import { jointsOf } from "./joints";
 import { ONE_HANGS } from "./limb-motion";
 import { ARM_POSES } from "./arm-poses";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
+import { wristsOf } from "./arm-rest";
 import { raisedArms } from "./raised-arm";
 
 /**
@@ -338,6 +339,7 @@ export const tidefinPolished: Redesign = {
   // gill and the tail's fin.
   poleTop: { down: [174, 137], left: [45, 136], up: [20, 128] },
   polePaw: { left: [84.5, 150.5], up: [67, 153.5] },
+  wrists: wristsOf(ARM_POSES.tidefin),
   lowLid: 3,
   pivots: jointsOf(),
   castHand: {

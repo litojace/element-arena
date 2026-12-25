@@ -1333,6 +1333,8 @@ function dressLayers(
       .filter((s) => stage >= s.stage)
       .map((s) => s.accessory),
   ];
+  /** How much of a layer is what a skin holds, under a redesigned arm. */
+  const inPaw: Partial<Record<CreaturePart, number>> = {};
   for (const a of extras)
     for (const [own, svg] of accessorySvg(a, id, dir, p, look.skin)) {
       // Headwear rides the head, not an animated crest; a back piece never
@@ -1342,7 +1344,18 @@ function dressLayers(
       const under = svg.startsWith(UNDER);
       const piece = under ? svg.slice(UNDER.length) : svg;
       const g = `<g class="skin-accessory skin-${a}">${raised ? (onRaisedShoulder(id, dir, part, piece) ?? onRaisedArm(id, dir, part, piece)) : piece}</g>`;
-      layers[part] = under && !raised ? g + layers[part] : layers[part] + g;
+      if (!under || raised) layers[part] += g;
+      else {
+        // What a paw closes over keeps its order: a costume's thing, then the
+        // finer pieces on it. Elsewhere the next piece goes under the last.
+        const held =
+          redesignOf(id) && (part === "armL" || part === "armR")
+            ? (inPaw[part] ?? 0)
+            : 0;
+        layers[part] =
+          layers[part].slice(0, held) + g + layers[part].slice(held);
+        inPaw[part] = held + g.length;
+      }
     }
   if (art.mythic)
     for (const [own, svg] of awakeningSvg(art.mythic, stage, id, dir, p)) {

@@ -1,6 +1,6 @@
 import { turnedRound } from "./one-side";
 import { redesignOf } from "../champion-redesign/registry";
-import { inPawOr, putInPaw } from "./arm-seat";
+import { inPawOr, putInPaw, type PropSpot } from "./arm-seat";
 import {
   legendDetails,
   malletHead,
@@ -753,9 +753,9 @@ const DETAILS: Details = {
     // The football, tucked at the right side.
     const c = k.C + k.side * 3;
     const side = onRight(k, 15);
-    const at = inPawOr(
+    const at = inPawOr<PropSpot | null>(
       k,
-      [6, 0],
+      [9, 0],
       side === null
         ? null
         : {
@@ -765,7 +765,7 @@ const DETAILS: Details = {
           },
     );
     if (!at) return;
-    const { part, x: fx, y: fy } = at,
+    const { part, x: fx, y: fy, paw } = at,
       rot = k.back ? 30 : k.side ? k.side * -20 : -30;
     const ball =
       `<g transform="rotate(${rot} ${fx} ${fy})">` +
@@ -781,7 +781,7 @@ const DETAILS: Details = {
         .join("") +
       k.line(`M${fx - 4} ${fy + 2}q4 1.6 8 0`, "#b06a3a", 0.8) +
       "</g>";
-    k.put(part, ball);
+    k.put(part, ball, !!paw);
   },
   // Space Ranger: mission-star caps on the headset's cups in chrome rings,
   // banded antenna, a mic boom with a lit tip; twin rocket tanks on the back
@@ -1224,7 +1224,7 @@ const DETAILS: Details = {
     k.put("flame", hat.wrap(cap + pin));
     const glass = milkshakeSpot(k);
     if (!glass) return;
-    const { part, x: mx, y: my } = glass;
+    const { part, x: mx, y: my, paw } = glass;
     k.put(
       part,
       [0.25, 0.55, 0.85]
@@ -1240,6 +1240,7 @@ const DETAILS: Details = {
           .line(`M${mx - 3.4} ${my + 1.6}l1 6`, "#ffffff", 0.9)
           .replace("/>", ' opacity=".8"/>') +
         glint(k, mx + 3.6, my + 1.4, 1.8, 3),
+      !!paw,
     );
   },
   // Aurora Alaska: the hood's ruff gets its tufts and a beaded band, the hood

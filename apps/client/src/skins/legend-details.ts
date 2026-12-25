@@ -114,7 +114,31 @@ export function bladeLine(k: { back: boolean; side: number }) {
     const { hilt, tip } = redesignOf("tidefin")?.sideBlade ?? TODAYS_BLADE;
     return { hx: m(hilt[0]), hy: hilt[1], tx: m(tip[0]), ty: tip[1] };
   }
-  return { hx: 134, hy: 153, tx: 151, ty: 92 };
+  return redesignOf("tidefin")
+    ? { hx: 137.8, hy: 151.4, tx: 153.6, ty: 94 }
+    : { hx: 134, hy: 153, tx: 151, ty: 92 };
+}
+/**
+ * A sword along that line. A redesigned Tidefin closes its fist over the grip:
+ * put it `under` the arm. The guard sits on top of the fist, and the grip runs
+ * on to `butt`, out below it.
+ */
+export function swordInHand(k: { back: boolean; side: number }) {
+  const { hx, hy, tx, ty } = bladeLine(k);
+  const under = !!redesignOf("tidefin"),
+    long = Math.hypot(tx - hx, ty - hy),
+    ux = (tx - hx) / long,
+    uy = (ty - hy) / long,
+    up = under ? 3 : 0;
+  return {
+    under,
+    len: long - up,
+    /** How far below its hilt a sword's grip ends, `today` on today's body. */
+    butt: (today: number) => (under ? today - 9 : today),
+    /** A point along the blade (t from the hilt) and across it (w). */
+    P: (t: number, w = 0) =>
+      `${(hx + ux * (t + up) - uy * w).toFixed(1)} ${(hy + uy * (t + up) + ux * w).toFixed(1)}`,
+  };
 }
 /**
  * What a skin puts where the fin-blade was is not seen from behind today; a

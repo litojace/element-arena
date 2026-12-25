@@ -1,3 +1,4 @@
+import { buttBelow, castingPaw } from "./arm-seat";
 import type { CharacterId } from "@arena/shared";
 import { DESIGNS, backUnder, hatShape, headStrap, onPole, torso, type Design, type Kit } from "./modern-designs";
 import { redesignOf } from "../champion-redesign/registry";
@@ -93,8 +94,10 @@ export const CAMPUS: Partial<Record<CharacterId, Design>> = {
     // and a wide smile; facing us from the front and in profile, its back
     // (plain gold) from behind.
     // In profile it is held lower, at the chest, clear of the face.
-    const mx = k.back ? k.L - 12 : k.side ? k.C + k.side * 28 : k.R + 14,
-      my = k.side ? k.T + 6 : k.T - 20;
+    // A redesigned one holds it up in its paw, before the shoulder.
+    const paw = castingPaw(k);
+    const mx = paw ? paw.at[0] + paw.ahead * (k.side ? 16 : 9) : k.back ? k.L - 12 : k.side ? k.C + k.side * 28 : k.R + 14,
+      my = paw ? paw.at[1] - 19 : k.side ? k.T + 6 : k.T - 20;
     const face = k.back
       ? k.path(`M${mx - 12} ${my - 9}Q${mx} ${my - 15} ${mx + 12} ${my - 9}Q${mx + 13} ${my + 6} ${mx} ${my + 12}Q${mx - 13} ${my + 6} ${mx - 12} ${my - 9}Z`, "#b8862a")
       : k.path(`M${mx - 12} ${my - 9}Q${mx} ${my - 15} ${mx + 12} ${my - 9}Q${mx + 13} ${my + 6} ${mx} ${my + 12}Q${mx - 13} ${my + 6} ${mx - 12} ${my - 9}Z`, "#fff6e0") +
@@ -107,7 +110,12 @@ export const CAMPUS: Partial<Record<CharacterId, Design>> = {
     const bulbs = [0, 1, 2].map((i) => k.lume("chase", k.circle(mx + (k.back ? 4 : -4) + (i - 1) * 5, my + 16 + i * 4, 1.6, "#fff3a8", "none", 0), 2 + i, "#fff3a8")).join("");
     // Drawn half again as large, so it reads at play size.
     const big = (svg: string) => `<g transform="translate(${mx} ${my}) scale(1.5) translate(${-mx} ${-my})">${svg}</g>`;
-    k.put("flame", big(stick + face + rim + bulbs));
+    if (paw) {
+      const shown = `<g transform="translate(${mx} ${my}) scale(1.25) translate(${-mx} ${-my})">${face + rim + bulbs}</g>`;
+      const foot = buttBelow(paw.at, [mx, my], 11);
+      k.put(paw.arm, k.line(`M${foot.join(" ")}L${mx} ${my}`, k.ink, 4.6) + k.line(`M${foot.join(" ")}L${mx} ${my}`, gold, 3), true);
+      k.put(paw.arm, shown, k.back);
+    } else k.put("flame", big(stick + face + rim + bulbs));
   },
   // Robotics Club: overalls with a tool belt, a robot badge whose eyes
   // blink, and an antenna headband with a light on top.
