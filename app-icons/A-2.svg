@@ -67,13 +67,17 @@
     <g data-face="" filter="url(#lift)">
       <!-- Mirrored to face Pyranda: translate(2x + width). -->
       <g transform="translate(1968 0) scale(-1 1)">
+        <!-- The fin's fill fades toward the body: solid ice behind it, so no ground shows through. -->
+        <svg x="284" y="-82" width="1360" height="1360" viewBox="0 -12 200 200" overflow="visible">
+          <path transform="matrix(0.86 0 0 0.86 14 24.08)" fill="#c3eeff" d="M127.6 120.4Q141 106.6 156 110Q172 114 170 127Q168 134 163 135Q165 143 156 145Q153 152 143 150Q134 149.6 127 145.6L119 141V128Z"/>
+        </svg>
         <svg data-fighter="glacelle" x="284" y="-82" width="1360" height="1360" viewBox="0 -12 200 200" overflow="visible"></svg>
       </g>
     </g>
   </g>
 
   <g data-flakes="">
-    <path d="M640 150L640.0 96.0M619.6 108.3L640.0 123.0L660.4 108.3M640 150L686.8 123.0M666.0 111.5L663.4 136.5L686.3 146.8M640 150L686.8 177.0M686.3 153.2L663.4 163.5L666.0 188.5M640 150L640.0 204.0M660.4 191.7L640.0 177.0L619.6 191.7M640 150L593.2 177.0M614.0 188.5L616.6 163.5L593.7 153.2M640 150L593.2 123.0M593.7 146.8L616.6 136.5L614.0 111.5" fill="none" stroke="#fff" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M640 150L640.0 94.0M625.4 107.6L640.0 122.0L654.6 107.6M640 150L688.5 122.0M669.4 116.2L664.2 136.0L684.0 141.5M640 150L688.5 178.0M684.0 158.5L664.2 164.0L669.4 183.8M640 150L640.0 206.0M654.6 192.4L640.0 178.0L625.4 192.4M640 150L591.5 178.0M610.6 183.8L615.8 164.0L596.0 158.5M640 150L591.5 122.0M596.0 141.5L615.8 136.0L610.6 116.2" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
 
   <g id="bolt" fill="none" stroke-linejoin="miter" stroke-miterlimit="10">
