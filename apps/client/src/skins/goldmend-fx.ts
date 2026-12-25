@@ -3,7 +3,6 @@ import type { CharacterId } from "@arena/shared";
 import { BLADE_LENGTH, crescentBlade } from "./crescent-blade";
 import { fxGroundY, groundFlat, groundRing } from "./fx-ground";
 import {
-  ELEMENT_LIGHT,
   GLAZE,
   GOLDMEND_LOOK,
   STRIKE_OF,
@@ -13,6 +12,12 @@ import { ringSize, type RingSink } from "./ring-bake";
 import { SEAL_ACROSS, SEAL_BELOW_HEAD_TOP } from "./seal-place";
 import type { FxContext } from "./skin-fx";
 import { span } from "./fx-timing";
+import { goldTone } from "./mythic-moments";
+import { MENDED_PLATE } from "./mythic-moments/mended-plate";
+import { MOON_JAR } from "./mythic-moments/moon-jar";
+import type { GoldTone } from "./mythic-moments/porcelain";
+import { playScene } from "./mythic-moments/scene";
+import { wearerKey } from "./fx-wearer";
 
 /**
  * The Goldmend Mythicals' effects (proposal, draft 4), drawn like the Void
@@ -35,19 +40,20 @@ import { span } from "./fx-timing";
  *    and loop, in front of the fighter when they face away (`backHalo`).
  *  - At rest: motes of the element's light rise off the cracks (Stage I
  *    and up), a gold ring turns on the floor (Stage II and up).
- *  - Entrance (every stage): porcelain shards fly in and fit onto the body,
- *    the seams flash with a shock ring on the floor, and the halo blooms
- *    behind the back (staying there at Stage III).
- *  - Victory (every stage): the halo flares behind the back, spinning up
- *    with rays and a column of light; gold flakes fall behind the fighter.
- *    The fighter stays solid.
+ *  - Entrance (every stage): the pieces of a moon jar close round the
+ *    fighter, gold mends them and it breaks open (mythic-moments/
+ *    moon-jar.ts); the halo blooms behind the back (staying there at Stage
+ *    III).
+ *  - Victory (every stage): a great plate comes together behind the fighter
+ *    and gold mends it (mythic-moments/mended-plate.ts); the halo flares in
+ *    front of it, spinning up. The fighter stays solid.
  *  - Ultimate (Stage III): a flash of the element on the floor and its
  *    strike: Electric six thick bolts in two waves, Earth porcelain
  *    monoliths rising in a ring, Shadow a crescent blade sweeping round
  *    under an eclipse.
  */
-const ENTRANCE_MS = 1200,
-  VICTORY_MS = 1500,
+const ENTRANCE_MS = MOON_JAR.length * 1000,
+  VICTORY_MS = MENDED_PLATE.length * 1000,
   ULTIMATE_MS = 1000;
 const MOMENTS = new WeakMap<
   object,
@@ -81,35 +87,6 @@ const onGround = (ctx: FxContext, a: number, r: number) => ({
   y: fxGroundY(ctx) + Math.sin(a) * r * groundFlat(ctx),
   front: Math.sin(a) > 0,
 });
-
-/**
- * Porcelain shards, each a white piece with a gold edge and a lit crack,
- * all drawn together so each style is set once (fewer calls on a phone).
- * Each shard: [x, y, angle].
- */
-function shards(
-  g: Phaser.GameObjects.Graphics,
-  list: [number, number, number][],
-  s: number,
-  color: number,
-  alpha: number,
-) {
-  const pieces = list.map(([x, y, a]) => {
-    const p = (r: number, t: number) => ({
-      x: x + Math.cos(a + t) * r * s,
-      y: y + Math.sin(a + t) * r * s,
-    });
-    return { x, y, pts: [p(1.6, 0), p(1.1, 1.9), p(1.3, 3.3), p(0.9, 4.6)] };
-  });
-  g.fillStyle(color, 0.3 * alpha);
-  for (const q of pieces) g.fillCircle(q.x, q.y, 2.2 * s);
-  g.fillStyle(WHITE, alpha);
-  for (const q of pieces) g.fillPoints(q.pts, true);
-  g.lineStyle(0.7 * s, GILT, alpha);
-  for (const q of pieces) g.strokePoints(q.pts, true);
-  g.lineStyle(0.6 * s, color, alpha);
-  for (const q of pieces) g.lineBetween(q.pts[0].x, q.pts[0].y, q.x, q.y);
-}
 
 type Pt = { x: number; y: number };
 /** Which way the fighter faces, for what of the halo is nearer the camera. */
@@ -528,126 +505,33 @@ function idle(ctx: FxContext, color: number, hot: number, stage: number) {
   }
 }
 
-function entrance(
-  ctx: FxContext,
-  k: number,
-  color: number,
-  hot: number,
-  stage: number,
-) {
-  const { x, y, sc, under } = ctx;
-  // 0–0.55: eight porcelain shards fly in and fit onto the body (behind it).
-  const fly = span(k, 0, 0.55);
-  if (fly < 1)
-    shards(
-      under,
-      Array.from({ length: 8 }, (_, i) => {
-        const a = (i / 8) * Math.PI * 2 + 0.3;
-        const r = (1 - ease(fly)) * 70 * sc + 10 * sc;
-        return [
-          x + Math.cos(a) * r,
-          y - 16 * sc + Math.sin(a) * r * 0.8,
-          a + fly * 5,
-        ];
-      }),
-      5 * sc,
-      color,
-      0.5 + 0.5 * fly,
-    );
-  // 0.5–0.8: the seams flash, and one shock ring runs across the floor.
-  const flash = bump(k, 0.5, 0.8);
-  if (flash > 0) {
-    under
-      .fillStyle(color, 0.4 * flash)
-      .fillEllipse(x, y - 14 * sc, 76 * sc, 82 * sc);
-    under
-      .fillStyle(hot, 0.35 * flash)
-      .fillEllipse(x, y - 14 * sc, 42 * sc, 48 * sc);
-  }
-  if (k >= 0.5 && k - (ctx.dt * 1000) / ENTRANCE_MS < 0.5)
-    ctx.emit({
-      x,
-      y: fxGroundY(ctx),
-      vx: 0,
-      vy: 0,
-      life: 0.6,
-      size: 14 * sc,
-      color,
-      shape: "shock",
-    });
-  // 0.6–1: the halo blooms behind the back (Stage III keeps it after).
-  const bloom = span(k, 0.6, 0.9);
+function entrance(ctx: FxContext, k: number, tone: GoldTone, stage: number) {
+  // The halo blooms behind the back as the jar comes together.
+  const bloom = span(k, 0.36, 0.62);
   if (bloom > 0)
     backHalo(
       ctx,
-      color,
-      hot,
-      stage >= 3 ? 1 : 1 - span(k, 0.9, 1),
-      0.5 + 0.5 * ease(bloom),
+      tone.light,
+      tone.hot,
+      stage >= 3 ? 1 : 1 - span(k, 0.85, 1),
+      0.4 + 0.6 * ease(bloom) + 0.16 * bump(k, 0.5, 0.9),
       3 - 2 * bloom,
     );
-  if (ctx.ambient && k > 0.5 && k < 0.6 && ctx.chance(50, ctx.dt))
-    ctx.emit({
-      x: x + (Math.random() - 0.5) * 40 * sc,
-      y: y - 16 * sc,
-      vx: (Math.random() - 0.5) * 120,
-      vy: -60 - Math.random() * 80,
-      life: 0.7,
-      size: 2 * sc,
-      color: hot,
-      shape: "star",
-      drag: 2,
-      behind: true,
-    });
+  playScene(ctx, MOON_JAR, k, tone);
 }
 
-function victory(ctx: FxContext, k: number, color: number, hot: number) {
-  const { x, y, sc, under } = ctx;
-  // The halo behind the back flares: bigger, spinning up, with rays.
-  const flare = bump(k, 0.05, 0.85);
-  const { x: cx, y: cy } = haloCentre(ctx, 1 + 0.18 * flare);
-  if (flare > 0) {
-    // A column of light behind the fighter.
-    under
-      .fillStyle(color, 0.22 * flare)
-      .fillRect(x - 16 * sc, cy - 90 * sc, 32 * sc, 90 * sc + (y - cy));
-    under
-      .fillStyle(hot, 0.2 * flare)
-      .fillRect(x - 6 * sc, cy - 90 * sc, 12 * sc, 90 * sc + (y - cy));
-    const rays = Array.from({ length: 12 }, (_, i) => {
-      const a = (i / 12) * Math.PI * 2 + k * 2;
-      // Round the ring, at its size (HALO_SCALE).
-      const r0 = 46 * sc * HALO_SCALE,
-        r1 = (r0 + (18 + (i % 2) * 14) * sc * HALO_SCALE) * (0.7 + 0.3 * flare);
-      return [
-        cx + Math.cos(a) * r0,
-        cy + Math.sin(a) * r0,
-        cx + Math.cos(a) * r1,
-        cy + Math.sin(a) * r1,
-      ];
-    });
-    under.lineStyle(3.4 * sc, color, 0.55 * flare);
-    for (const [x0, y0, x1, y1] of rays) under.lineBetween(x0, y0, x1, y1);
-    under.lineStyle(1.2 * sc, hot, 0.95 * flare);
-    for (const [x0, y0, x1, y1] of rays) under.lineBetween(x0, y0, x1, y1);
-  }
-  backHalo(ctx, color, hot, flare > 0 ? 1 : 0, 1 + 0.18 * flare, 1 + 5 * flare);
-  // Gold flakes fall behind the fighter (budgeted).
-  if (ctx.ambient && k > 0.25 && k < 0.85 && ctx.chance(26, ctx.dt))
-    ctx.emit({
-      x: x + (Math.random() - 0.5) * 70 * sc,
-      y: y - 76 * sc,
-      vx: (Math.random() - 0.5) * 10,
-      vy: 30 + Math.random() * 20,
-      life: 1.2,
-      size: 2.2 * sc,
-      color: Math.random() < 0.6 ? GILT : hot,
-      shape: "confetti",
-      spin: 6,
-      sway: 4,
-      behind: true,
-      fadeIn: 0.15,
-    });
+function victory(ctx: FxContext, k: number, tone: GoldTone, stage: number) {
+  playScene(ctx, MENDED_PLATE, k, tone);
+  // The halo flares over it: bigger, spinning up.
+  const flare = bump(k, 0.12, 0.85);
+  backHalo(
+    ctx,
+    tone.light,
+    tone.hot,
+    stage >= 3 ? 1 : Math.min(1, flare * 3),
+    1 + 0.18 * flare,
+    1 + 5 * flare,
+  );
 }
 
 /** A thick jagged bolt from the sky to (x, y1). */
@@ -867,11 +751,11 @@ function ultimate(
 export function drawGoldmendFx(ctx: FxContext, id: CharacterId, stage: number) {
   const look = GOLDMEND_LOOK[id];
   if (!look) return;
-  const { light, hot: hotHex } = ELEMENT_LIGHT[look.element];
-  const color = hex(light),
-    hot = hex(hotHex);
-  let m = MOMENTS.get(ctx.g);
-  if (!m) MOMENTS.set(ctx.g, (m = {}));
+  const tone = goldTone(look),
+    { light: color, hot } = tone;
+  const wearer = wearerKey(ctx);
+  let m = MOMENTS.get(wearer);
+  if (!m) MOMENTS.set(wearer, (m = {}));
   if (ctx.greeting) m.entrance = ctx.now;
   if (ctx.celebrating) m.victory = ctx.now;
   if (ctx.ultimate && stage >= 3) m.ultimate = ctx.now;
@@ -889,7 +773,7 @@ export function drawGoldmendFx(ctx: FxContext, id: CharacterId, stage: number) {
   // The halo behind the back: always at Stage III, unless a moment is
   // drawing it its own way this frame.
   if (stage >= 3 && !playing(e) && !playing(v)) backHalo(ctx, color, hot, 1);
-  if (playing(e)) entrance(ctx, e, color, hot, stage);
-  if (playing(v)) victory(ctx, v, color, hot);
+  if (playing(e)) entrance(ctx, e, tone, stage);
+  if (playing(v)) victory(ctx, v, tone, stage);
   if (playing(u)) ultimate(ctx, u, STRIKE_OF[look.element], color, hot);
 }

@@ -39,6 +39,7 @@ export const storymap = {
   "storymap.continue": "Continue",
   "storymap.stages": "Stages",
   "storymap.done": "Chapter cleared. Go hunt the stars you missed.",
+  "storymap.doneAll": "Chapter cleared, every star yours. Legend behavior.",
   "storymap.locked.after": "Clear chapter {n} to open it",
   "storymap.locked.soon": "Coming soon",
   // A comic's last page: the chapter that comes next.
@@ -93,12 +94,15 @@ export const storymap = {
 
   "storymap.chest.label": "Star chest at {n} stars",
   "storymap.chest.opened": "Star chest at {n} stars, opened",
+  "storymap.chest.ready": "Star chest at {n} stars, ready to open",
   "storymap.chest.count": "{n}/{of}",
   "storymap.chest.title": "{n}-star chest",
   "storymap.chest.toGo": "Stars to go: {n}",
+  "storymap.chest.next":
+    "It's yours! Clear any stage here to pop it open. Encores don't count.",
   "storymap.chest.got": "Opened. It's all yours.",
   "storymap.chest.holds": "Inside",
-  "storymap.chest.opening": "Chest opened · {n} stars",
+  "storymap.chest.opening": "Chest opened\n{n}\u00a0stars",
   "storymap.prize.see": "See {name}",
   "storymap.prize.how": "How to get it",
   "storymap.prize.howStage": "Clear {stage} for the first time",

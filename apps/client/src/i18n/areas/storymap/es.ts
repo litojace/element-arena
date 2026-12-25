@@ -34,6 +34,7 @@ const lines: Lines<typeof storymap> = {
   "storymap.continue": "Seguir",
   "storymap.stages": "Etapas",
   "storymap.done": "Capítulo superado. Ve por las estrellas que te faltan.",
+  "storymap.doneAll": "Capítulo superado y con todas las estrellas. Qué nivel.",
   "storymap.locked.after": "Supera el capítulo {n} para abrirlo",
   "storymap.locked.soon": "Muy pronto",
   // A comic's last page: the chapter that comes next.
@@ -84,12 +85,16 @@ const lines: Lines<typeof storymap> = {
 
   "storymap.chest.label": "Cofre de estrellas a las {n} estrellas",
   "storymap.chest.opened": "Cofre de estrellas a las {n} estrellas, abierto",
+  "storymap.chest.ready":
+    "Cofre de estrellas a las {n} estrellas, listo para abrir",
   "storymap.chest.count": "{n}/{of}",
   "storymap.chest.title": "Cofre de {n} estrellas",
   "storymap.chest.toGo": "Estrellas que faltan: {n}",
+  "storymap.chest.next":
+    "¡Ya es tuyo! Supera cualquier etapa de aquí y se abre. Los Encores no cuentan.",
   "storymap.chest.got": "Abierto. Todo tuyo.",
   "storymap.chest.holds": "Dentro",
-  "storymap.chest.opening": "Cofre abierto · {n} estrellas",
+  "storymap.chest.opening": "Cofre abierto\n{n}\u00a0estrellas",
   "storymap.prize.see": "Ver {name}",
   "storymap.prize.how": "Cómo conseguirlo",
   "storymap.prize.howStage": "Supera {stage} por primera vez",

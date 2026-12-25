@@ -66,15 +66,15 @@ const lines: Lines<typeof shop> = {
   "shop.collection.nova-vanguard.skinText":
     "오리지널 히어로 슈트와 장비, 전용 이펙트, 전용 히어로 착지와 피날레",
   "shop.collection.sky-pirates.skinText":
-    "하늘 해적 선장 삼각모와 코트, 전용 이펙트, 닻 내리는 등장과 보물 피날레",
+    "하늘 해적 선장 삼각모와 코트, 전용 이펙트, 닻 내리는 등장과 하늘 해적선 피날레",
   "shop.collection.hon-viet.skinText":
-    "베트남 전통을 담은 의상과 이야기 소품, 빛나는 자수, 청동북 등장과 등불 피날레",
+    "베트남 전통을 담은 의상과 이야기 소품, 빛나는 자수, 청동북 등장과 수상 인형극 피날레",
   "shop.collection.hero-squad.skinText":
     "능력이 보이는 오리지널 히어로 슈트, 빛나는 가슴 엠블럼, 빛나는 장비",
   "shop.collection.neon-campus.skinText":
     "캐릭터마다 다른 동아리, 동아리 소품과 빛나는 포인트",
   "shop.collection.stars-stripes.skinText":
-    "미국 감성 의상에 빛나는 디테일, 명예의 거리 등장과 불꽃놀이 피날레",
+    "미국 감성 의상에 빛나는 디테일, 명예의 거리 등장과 별 불꽃놀이 피날레",
   "shop.collection.starlight-idol.skinText":
     "캐릭터마다 다른 무대, 시퀸과 큐빅, 의상에 어울리는 무대 조명과 별 궤적",
   "shop.collection.rainy-day.skinText":
@@ -82,11 +82,11 @@ const lines: Lines<typeof shop> = {
   "shop.collection.grand-prix.skinText":
     "팀 컬러 레이싱 슈트, 빛나는 레이스 번호, 전용 헤드기어와 타이어 연기",
   "shop.collection.sun-dynasty.skinText":
-    "금과 청금석으로 꾸민 사막 궁정 차림, 빛나는 디테일, 태양 모자이크 등장과 날개 달린 일출 피날레",
+    "금과 청금석으로 꾸민 사막 궁정 차림, 빛나는 디테일, 태양 모자이크 등장과 날개 달린 태양 피날레",
   "shop.collection.wa-no-kokoro.skinText":
-    "이야기 속 소품을 든 일본 전통 풀코스튬 캐릭터, 빛나는 등불과 자수, 등불 고리 착지와 불꽃놀이 피날레",
+    "이야기 속 소품을 든 일본 전통 풀코스튬 캐릭터, 빛나는 등불과 자수, 등불 고리 착지와 버들 불꽃놀이 피날레",
   "shop.collection.arirang.skinText":
-    "이야기 속 소품을 든 한복 차림의 한국 전통 캐릭터, 빛나는 노리개나 청사초롱, 보자기 착지와 상모 리본 피날레",
+    "이야기 속 소품을 든 한복 차림의 한국 전통 캐릭터, 빛나는 노리개나 청사초롱, 보자기 착지와 비단 매듭 피날레",
   "shop.collection.hua-yun.skinText":
     "이야기 속 소품을 든 중국 전통 풀코스튬 캐릭터, 빛나는 중국 매듭이나 등불, 전지 공예 착지와 비단 용 피날레",
   "shop.collection.alma-mexicana.skinText":
@@ -1186,9 +1186,33 @@ const lines: Lines<typeof shop> = {
   "shop.title.twice-mythic": "더블 신화",
   "shop.title.founder": "창립 멤버",
   "shop.title.cragmuff-s-bestie": "Cragmuff의 베프",
+  "shop.title.tidelotl-s-bestie": "Tidelotl의 베프",
+  "shop.title.inkpurr-s-bestie": "Inkpurr의 베프",
+  "shop.title.snoozaku-s-bestie": "Snoozaku의 베프",
+  "shop.title.prismell-s-bestie": "Prismell의 베프",
+  "shop.title.lumiwick-s-bestie": "Lumiwick의 베프",
+  "shop.title.the-twins-bestie": "쌍둥이의 베프",
   "shop.reward.stonewool-frame": "돌양털 프레임",
   "shop.reward.stonewool-frame.text":
     "꼭 맞게 쌓은 돌, 복슬복슬한 양털 뭉치, 호박 결정 세 개. 돌양털 골짜기에서 왔어요. 스토리 모드에서만 받을 수 있어요",
+  "shop.reward.pearlwater-frame": "진주물 프레임",
+  "shop.reward.pearlwater-frame.text":
+    "바닷가 찻집. 줄무늬 차양, 문 앞엔 나무 부두, 지붕 위엔 주차된 쪽배 (묻지 마세요). 진주물 여울에서 왔어요. 스토리 모드에서만 받을 수 있어요",
+  "shop.reward.inkwell-frame": "잉크병 프레임",
+  "shop.reward.inkwell-frame.text":
+    "검은 옻칠, 불 켜진 등불 하나, 그리고 내 것이 아닌 꼬리. 잉크병 정원에서 왔어요. 스토리 모드에서만 받을 수 있어요",
+  "shop.reward.dozy-heights-frame": "꾸벅꾸벅 프레임",
+  "shop.reward.dozy-heights-frame.text":
+    "노을 구름, 잠모자 별 여덟 개, 알람 미룬 달님. 꾸벅꾸벅 고원에서 왔어요. 스토리 모드에서만 받을 수 있어요",
+  "shop.reward.promenade-frame": "프리즘 산책로 프레임",
+  "shop.reward.promenade-frame.text":
+    "하얀 대리석, 금빛 전구, 꼭대기에서 선글라스 끼고 산책 중인 Prismell. 프리즘 산책로에서 왔어요. 스토리 모드에서만 받을 수 있어요",
+  "shop.reward.candlewax-frame": "촛농 프레임",
+  "shop.reward.candlewax-frame.text":
+    "검은 현무암, 테두리 밖으로 뚝뚝 흐르는 따끈한 촛농, 절대 안 꺼지는 작은 불꽃. 촛농 봉우리에서 왔어요. 스토리 모드에서만 받을 수 있어요",
+  "shop.reward.coilworks-frame": "코일 프레임",
+  "shop.reward.coilworks-frame.text":
+    "한 바퀴 빙 두른 선로, 꼭대기엔 빨간 트램, 절대 의견이 안 맞는 파란 가로등과 노란 가로등. 코일 공방에서 왔어요. 스토리 모드에서만 받을 수 있어요",
   "shop.reward.trails-end-entrance": "오솔길 끝 등장",
   "shop.reward.trails-end-entrance.text":
     "바위가 쿵 떨어져 쩍 갈라지면 복슬복슬한 양털이 가득, 호박빛 불꽃이 흩어져요. 돌양털 골짜기의 별을 전부 모은 증거",

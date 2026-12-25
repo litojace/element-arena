@@ -2,6 +2,7 @@ import type Phaser from "phaser";
 import type { DrawCommands } from "./draw-commands";
 import { MOST_SCALE } from "./paths";
 import type { ShapePipeline } from "./vertices";
+import { drawnByWebgl } from "./webgl-layer";
 
 /**
  * Still drawings: what stands on the court without changing (a hedge, a wall
@@ -39,15 +40,13 @@ export function setStillCutter(lib: typeof Phaser, draw?: DrawCommands) {
   };
 }
 
-/** Phaser.WEBGL: Phaser itself loads later (phaser-runtime.ts). */
-const WEBGL = 2;
 /**
  * A layer's list, to write the commands that are ours and not Phaser's into;
  * nothing where Phaser's own renderer will read it (its Canvas one, or
  * another version's).
  */
 export function ownList(g: Phaser.GameObjects.Graphics): number[] | undefined {
-  if (!cutter || g.scene.sys.game.renderer.type !== WEBGL) return undefined;
+  if (!cutter || !drawnByWebgl(g)) return undefined;
   return (g as unknown as { commandBuffer: number[] }).commandBuffer;
 }
 

@@ -42,9 +42,29 @@ They are reward-only rows (`journey.ts` `STORY_ITEMS`, `rewardItem`): in
 `20261221120000_story_items.sql`), so the Shop never lists them and only
 `arena_story_pay` hands them out. The title is a row in `arena_titles`
 (tier rare, source "story" in `title-tier.ts`). The frame's art is drawn by
-`scripts/story-frame-art.mjs` through `scripts/frame-art.mjs`; the
+`scripts/story-frames/stonewool.mjs` through `scripts/frame-art.mjs`; the
 entrance is `trails-end-entrance`, drawn in `skins/signature/trails-end.ts`
 (solid, inked wool, never soft smoke; docs/signature-effects.md).
+
+Chapters 2 to 7 each give a frame (12 stars, Epic) and a title (Keeper,
+Rare); only chapter 1 gives an entrance. They wait in the data and the
+database (`STORY_FRAMES` in `journey.ts`, `KEEPER_TITLES` in
+`story/keeper-titles.ts`, migration
+`20261224220000_story_chapter_prizes.sql`), and nothing pays them until a
+chapter's own file names them:
+
+| Chapter | Frame              | What it is                                                                  | Title             |
+| ------- | ------------------ | --------------------------------------------------------------------------- | ----------------- |
+| 2       | Pearlwater frame   | The dock's tea house: striped awning, mint boards, a rowboat on the roof    | Tidelotl's Bestie |
+| 3       | Inkwell frame      | Black lacquer and gold, a crescent tail, a copy peeking over, a lit lantern | Inkpurr's Bestie  |
+| 4       | Dozy Heights frame | Dusk cloud, eight nightcap stars, a gilded crescent asleep on top           | Snoozaku's Bestie |
+| 5       | Promenade frame    | Marble edged in gold, bulbs, Prismell out for a stroll in sunglasses        | Prismell's Bestie |
+| 6       | Candlewax frame    | Black basalt split by embers, wax hanging past the rim, a leaning flame     | Lumiwick's Bestie |
+| 7       | Coilworks frame    | A loop of tram track, the red tram on it, a blue lamp and a yellow one      | The Twins' Bestie |
+
+A new chapter's frame is one file in `scripts/story-frames/` and one entry
+in its `index.mjs`, then
+`node scripts/frame-art.mjs && npx prettier --write apps/client/src/collection-frames.css`.
 
 The entrance was planned as Epic and ships Legendary, the game's first
 Legendary entrance: it is the prize for every star of the chapter, the
@@ -101,13 +121,35 @@ for coins that stay on that account.
 
 - **On the trail** (`story/world/chest-bar.ts`): a bar in the sky, fixed
   while the trail pans, filling with the chapter's stars, with a chest at
-  each step. A chest to win is gold (a prize, rule 2); an opened one is
-  cream with a check. Tapping one shows its card beside the trail: the
+  each step ("The chests", below). Tapping one shows its card beside the trail: the
   stars still to go and what it holds.
 - **On a stage's card** (`story/world/reward-view.ts`): the coins, shards
   and XP of the first clear, then each title and item as a button. Tapping
   it opens the item preview with how to get it ("only in Story mode").
-- **On the result screen** (`story/chest-reveal.ts`): a chest the win
-  opened gets its own card after the stars: it fades up, the closed chest
-  fades into the open one, and what it held comes in one by one. Reduce
-  motion or low graphics show it open at once.
+- **On the result screen** (`story/chest/chest-reveal.ts`): a chest the win
+  opened gets its own card after the stars: it fades up with the chest
+  ready, its glow and rays grow as it lifts, it opens (no tap), and what it
+  held comes in one by one. Reduce motion or low graphics show it open at
+  once.
+
+## The chests
+
+Four drawings (`story/chest/`), the owner's pick of two directions (22
+Dec), the same wherever a chest shows. `chest-tiers.ts` is the data,
+`chest-draw.ts` the parts, `chest-art.ts` puts them together, and
+`themes/poster/story-chests.css` has the shadow and the glow.
+
+- **Which one:** by the chest's place in its chapter, the last always the
+  grandest. Each has its own shape and material, so none is told apart by
+  size or color alone: a plain wooden box in iron; dark oak under a round
+  lid in brass; faceted gold with a gem; the element's enamel in gold with
+  a crest.
+- **The chapter's color** is on the gem, the enamel and the crest, from its
+  element's token (`--el-*`). A new chapter gets its chests from its data.
+- **Closed:** still to win, a step calmer. **Ready:** the lid ajar on its
+  light, rays over it, a slow glow and a small lift (still with Reduce
+  motion or low graphics). **Open:** the lid back, a check.
+- **Ready on the trail** is a chest whose stars are in but that isn't paid,
+  such as one added after the player passed its step. The database pays it
+  with the next stage won in the chapter; an Encore pays nothing, and the
+  chest's card says both.

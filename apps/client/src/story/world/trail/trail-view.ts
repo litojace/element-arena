@@ -82,9 +82,11 @@ export function trailMarkup(p: TrailParts) {
       ),
     )
     .join("");
+  // Decoded by now (trail-pictures.ts). "async" would still let the view show
+  // some frames before its painting: stops and a road on black.
   const picture = (cls: string, url: string | undefined) =>
     url
-      ? `<img class="${cls}" src="${url}" alt="" decoding="async" draggable="false">`
+      ? `<img class="${cls}" src="${url}" alt="" decoding="sync" draggable="false">`
       : "";
   const style = [
     `--trail-w:${Math.round(layout.width * 1000) / 1000}`,

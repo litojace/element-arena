@@ -2262,14 +2262,16 @@ main, which paints none, and no task over 50 ms after stopping
 
 **The Wardrobe at Low** plays the Entrance, Victory and Ultimate as a still
 moment: a second pair of pictures under and over the worn one
-(`art/still-piece-paint.ts`). A piece's button shows only while that piece is
-worn; there is nothing else for it to change. Pictures are cut to the part
+(`art/still-piece-paint.ts`). An Entrance's or a Victory's button shows only
+while one is worn or the skin brings its own (a Legendary's landing or scene,
+`skins/still-skin-piece.ts`): there is nothing else for it to change. Pictures are cut to the part
 painted (`art/painted-part.ts`).
 
 **A tap in the Lobby, at Low and with Reduce motion** (24 Dec) plays the
 fighter's Entrance or Victory as the same still picture, behind it and in
 front (`lobby/still-stage.ts`, `stillScene`): in over 350 ms, out over
-450 ms, the times of a fight's. No live rig starts and nothing is drawn per
+450 ms, the times of a fight's. What a Legendary skin brings itself is in the same
+picture, under the worn piece, or alone. No live rig starts and nothing is drawn per
 frame. A friend who joins shows theirs, one after another when several join.
 Your own two are painted ahead in a queue of their own: the loading curtain
 doesn't wait for them, which held it 1.0 to 1.7 s longer. With the CPU slowed
@@ -2517,7 +2519,8 @@ fighter's own met the pixel budget (`PREVIEW_PIXEL_BUDGET`).
 need, that no scene ever touches. The scene is drawn on a second one behind
 it (`stage-scene/scene-canvas.ts`), only while it plays:
 
-- The rig draws the entrance or victory it wears on two layers of their own
+- The rig draws the entrance or victory it wears, and the one its skin brings
+  (since 25 Dec, `skins/own-scene.ts`), on two layers of their own
   (`FighterRig.worn`): behind the fighter, and in front of it. The one behind
   goes to the scene's canvas. The one in front stays on the fighter's, over
   the fighter; what of it reaches past the fighter's canvas goes on on the
@@ -2572,7 +2575,8 @@ scene gets softer, never the fighter. Not measured on a real iPad or in Safari.
 
 Tests: `tests/visual/scene-canvas.spec.ts` (every frame of a scene on an iPad
 and an iPhone; friends joining and leaving while three play; what crosses the
-fighter's canvas edge), `lobby-rig-edges.spec.ts` (every entrance, none cut),
+fighter's canvas edge), `lobby-own-scenes.spec.ts` (what skins bring),
+`lobby-rig-edges.spec.ts` (every entrance, none cut),
 `tests/unit/stage-room.test.ts` and `lobby-pad.test.ts`.
 
 ### 35. What a drawn shape costs the processor (22 Dec 2026)
@@ -2600,6 +2604,15 @@ line would grow with them).
 
 It draws the plain way where Phaser's own renderer reads the list (its
 Canvas renderer, or another version of Phaser).
+
+The drawing methods are replaced for the whole page, but the menus' stages (the
+Lobby's, the Shop's, a fighter's page) are games of their own on Phaser's Canvas
+renderer, which can't read our commands: a layer not drawn by WebGL gets
+Phaser's own methods (`graphics-list/webgl-layer.ts`). Without that, a stage was
+right until the first match and wrong after it.
+`tests/unit/graphics-canvas-games.test.ts` asks for a call of every method the
+renderer replaces, and `tests/visual/stages-after-match.spec.ts` compares every
+worn piece on those stages before and after a match.
 
 ## Historical results (0.5 CPU / 512 MB, 15 snapshots a second)
 
@@ -2832,3 +2845,33 @@ Measured in Chromium 141:
 It matters most for the story's comics, which decode all their pictures as
 they open, up to 145 MB for one still to come. Not checked: a real Android
 phone, and Safari.
+
+## A part kept its whole sheet (24 Dec 2026)
+
+A pet's parts are cut out of one sheet a view (`pets/pet-paint.ts`), about
+98% of it empty: up to 9.6 MB on a 3× phone, five or more sheets a pet. The
+sheet was emptied after the cut, yet its pixels could stay: a browser may
+keep a canvas's drawing as a note and draw it only when somebody uses the
+canvas, and the note holds what it draws from. Most of a pet's views are
+never shown, so their parts held their sheets until the page closed.
+
+`finishDrawing` (`pets/finish-drawing.ts`) draws each part once into a canvas of
+one pixel, which makes the browser finish it, before the sheet goes. Nothing
+is read back. Use it wherever a picture that is kept is drawn from one that
+is let go.
+
+Twelve pets painted at 3.2 px a unit, their parts 11 MB in all, memory of all
+the browser's processes:
+
+| Chromium with its test experiments | before → after painting |
+| ---------------------------------- | ----------------------- |
+| without `finishDrawing`            | 617 → 1,112 MB          |
+| with it                            | 522 → 548 MB            |
+
+Only Chromium with Google's test experiments on kept the sheets
+(`--disable-field-trial-config`, which Playwright passes, turns them off, and
+then nothing stayed). Chrome tries such experiments on some of its players;
+which of them have this one, and what Safari does, is not known. So this
+guards against it, and is not proof that phones lost this memory.
+`tests/visual/pet-sheets-let-go.spec.ts` holds it, in a browser of its own
+with the experiments on.
