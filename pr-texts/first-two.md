@@ -14,9 +14,9 @@ A new kind of cosmetic, won in Story mode: knock an opponent out and about a sec
 - **Lighter** on Low graphics and with Reduce motion.
 - **The slot:** `knockout`, equipped and previewed in the Wardrobe and on the prize card, sent to everyone in the match.
 - **The Notebook's last star chest:** with two prizes in it, that row wrapped off the page on a 667×375 phone. The chests' column now takes room the stamp's didn't need; a new test holds it at 23 of 24 stars on three phones ([picture](https://github.com/litojace/element-arena/blob/claude/knockout-finishes-pictures/notebook/chests-23-stars-667x375.png)).
-- **Sounds:** recordings with their licenses in `sounds/CREDITS.md`. A match loads the ones its players wear behind its loading screen, since main stopped loading recordings at launch (#1576); `match-nothing-loads` now checks it.
+- **Sounds:** recordings, cut with main's `sound_cut.py`, with their licenses in `sounds/CREDITS.md`. A match loads the ones its players wear behind its loading screen, since main stopped loading recordings at launch (#1576); `match-nothing-loads` now checks it.
 
-## While Apple reviews 1.1
+## Apps 1.0 and 1.1
 
 **Apps 1.0 and 1.1 (build 584) keep working:** the server only adds one optional field, `knockout`, to a player's look, which both ignore. Nothing here touches the Founder card, its API or purchases.
 
@@ -25,7 +25,7 @@ A new kind of cosmetic, won in Story mode: knock an opponent out and about a sec
 
 ## Migration
 
-`20261224180000_knockout_finishes.sql`, run twice on an empty database without harm. It sorts after main's newest (20261223150000, #1623); the names of those still ahead of it (#1552, #1554, #1670) are checked again just before the merge. #1623 redefines nothing it changes. It adds one nullable column, one allowed slot name and two inactive, free rows, and replaces two functions (`arena_equip_raid_slot`, `arena_raid_progress`) with the new slot in.
+`20261225180000_knockout_finishes.sql`, run twice on an empty database without harm. It sorts after main's newest (20261224210000); the names of those still ahead of it are checked again just before the merge. No other migration since redefines what it changes. It adds one nullable column, one allowed slot name and two inactive, free rows, and replaces two functions (`arena_equip_raid_slot`, `arena_raid_progress`) with the new slot in.
 
 ## Design check
 
@@ -38,8 +38,9 @@ A new kind of cosmetic, won in Story mode: knock an opponent out and about a sec
 
 ## Checks
 
-- **Unit and integration,** on main 03c08c7c with #1623 merged in (head bd1787f4): 10,369 passed, 1 skipped.
-- **Visual, locally, before #1623 came in** (not run again since): 30 spec files, 680 tests passed. On main 7843e678: the finishes, `effect-budget`, `match-nothing-loads`, the map, the Notebook, Shop previews and the Lobby. On main 470464ea, one merge earlier: the Wardrobe, Reveal, stickers, round ends and the other story screens.
+- **Unit and integration,** with main 2a6f4beb (chapter 1's comics) merged in, head 3f680c13: 10,793 passed, 1 skipped.
+- **Visual, locally, on that head:** 12 spec files, 160 passed: the finishes and their sounds, `effect-budget`, `match-nothing-loads`, the Wardrobe, Shop previews, prize cards, the map, the trail and the Notebook.
+- **Earlier, on main 470464ea or 7843e678** (not run again since): 18 more spec files, 520 passed: the Reveal, stickers, round ends, the Lobby and the other story screens.
 - **Volumes:** at least 4 dB under every new knockout sound from #1595; `finish-sounds` holds at least 3 dB.
 - **On the new fight shadow (#1616):** filmed again and looked at up close, full show and small version.
 - **The story trail** was painted again: the pictures are identical, only the fingerprint moved.

@@ -19,7 +19,7 @@ The finishes of chapters 3 to 7, on the slot from the PR before this one. The ow
 - **Since the approval,** one small repair: a moon's shading no longer spills into its hollow, which showed as specks on dark. In a fight it looks the same (`moon-before-after.png`).
 - **Sounds:** recordings with their licenses in `sounds/CREDITS.md`.
 
-## While Apple reviews 1.1
+## Apps 1.0 and 1.1
 
 **Apps 1.0 and 1.1 (build 584) keep working:** this adds five inactive rows and changes no table, function or message; the server sends nothing it didn't send after the PR before this one, whose old-app tests cover it. Nothing here touches the Founder card, its API or purchases.
 
@@ -29,7 +29,7 @@ When the bosses' new look is approved, three small drawings that live in the fin
 
 ## Migration
 
-`20261224190000_five_knockout_finishes.sql` adds the five rows, inactive at price 0. A file of its own, because the first two finishes' migration will have run by then. Run twice on an empty database without harm.
+`20261225190000_five_knockout_finishes.sql` adds the five rows, inactive at price 0. A file of its own, because the first two finishes' migration will have run by then. Run twice on an empty database without harm.
 
 ## Design check
 
@@ -42,8 +42,10 @@ When the bosses' new look is approved, three small drawings that live in the fin
 
 ## Checks
 
-- **Unit and integration,** on main 03c08c7c with the first two merged in (head 6a9a5567): 10,429 passed, 1 skipped.
-- **Visual, locally,** before the last two merges (head 90f53155, main 470464ea): 14 spec files, 144 passed, none failed. They cover the finishes and their sounds, `match-nothing-loads`, `effect-budget`, round ends, the Wardrobe, prize cards, the Reveal, Low graphics.
+- **Unit and integration,** with main 2a6f4beb and the first two merged in, head 834e11f3: 10,853 passed, 1 skipped.
+- **Visual, locally, on that head:** 7 spec files, 87 passed: the finishes and their sounds, `match-nothing-loads`, `effect-budget`, the Wardrobe, prize cards.
+- **Earlier, on main 470464ea** (not run again since): 7 more spec files, 57 passed: round ends, the pause after a knockout, the Reveal, still pictures, Low graphics.
+- **Nap Time** was filmed again after main's rig learned to sleep for the comics: unchanged.
 - **On the new fight shadow (#1616):** all seven filmed again and looked at up close, full show and small version.
 
 **Lane: FULL** (a migration, the battle, shared rules, more than 25 files): merges on a green whole run with no main-red issue open. Then watch main and the migration's run.
