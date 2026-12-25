@@ -10,6 +10,7 @@ import { mixColour } from "../animation/colour-cycle";
 import { drawLegendProp } from "./legend-props";
 import { beginMoment, drawMoments, legendMoments } from "./legend-moments";
 import { faceBox, faceGuard, HEAD_RADIUS } from "./face-guard";
+import { wearerKey } from "./fx-wearer";
 
 /**
  * Signature effects for the Legendary skins: each Nova Vanguard suit and
@@ -3138,11 +3139,11 @@ export function drawEpicSignature(ctx: FxContext, skin: string) {
   // The motif answers the ultimate, and comes out once the ultimate's own
   // flash has passed, so it is seen. Nova also shows it on landing and win.
   if (ctx.ultimate) {
-    FLOURISHES.set(ctx.g, ctx.now + ULT_MOTIF_DELAY_MS);
-    ULT_SUMMONED.add(ctx.g);
+    FLOURISHES.set(wearerKey(ctx), ctx.now + ULT_MOTIF_DELAY_MS);
+    ULT_SUMMONED.add(wearerKey(ctx));
   } else if (ctx.greeting || ctx.celebrating) {
-    ULT_SUMMONED.delete(ctx.g);
-    if (moments?.summonsMotif) FLOURISHES.set(ctx.g, ctx.now);
+    ULT_SUMMONED.delete(wearerKey(ctx));
+    if (moments?.summonsMotif) FLOURISHES.set(wearerKey(ctx), ctx.now);
   }
   if (moments) beginMoment(ctx, moments, ground, sig);
   if (ctx.ultimate) {
@@ -3168,7 +3169,7 @@ export function drawEpicSignature(ctx: FxContext, skin: string) {
     ctx.emit({ x: ctx.x, y: ground, vx: 0, vy: 0, life: 0.6, size: 10 * sc, color: sig.c, shape: "shock" });
   }
   const frame = signatureFrame(ctx, sig, ground);
-  const since = ctx.now - (FLOURISHES.get(ctx.g) ?? -Infinity);
+  const since = ctx.now - (FLOURISHES.get(wearerKey(ctx)) ?? -Infinity);
   const summoned = since >= 0 && since < FLOURISH_MS;
   // While the motif is out the aura steps back to its pool and rim, so the
   // ultimate's frames cost no more than before.
@@ -3191,7 +3192,7 @@ export function drawEpicSignature(ctx: FxContext, skin: string) {
     const k = since / FLOURISH_MS;
     const a = Math.min(1, k / 0.1, (1 - k) / 0.2);
     frame.boost =
-      ULT_SUMMONED.has(ctx.g) && ctx.ambient
+      ULT_SUMMONED.has(wearerKey(ctx)) && ctx.ambient
         ? ultBoost(since) * (1 - 0.15 * Math.max(0, (k - 0.8) / 0.2))
         : k < 0.16
           ? 0.6 + 0.4 * easeOutBack(k / 0.16)

@@ -86,6 +86,9 @@ export function stepParticle(p: FxParticle & { age: number }, dt: number) {
   p.vy += (FX_GRAVITY[p.shape] ?? 0) * dt;
 }
 export interface FxContext {
+  /** What this wearer is known by from frame to frame (fx-wearer.ts). Unset:
+   *  `g`, where a frame never leaves it (the Plaza, a still picture). */
+  wearer?: object;
   /** Exact animated joint position of final accessory art coordinates. */
   mount?: (
     part: CreaturePart,
@@ -160,6 +163,15 @@ export interface FxContext {
    * fight). Placing one moves `g` and `under` on to the layers over it.
    */
   rings?: RingSink;
+  /**
+   * Where a scene the skin brings of its own is drawn (own-scene.ts), on a
+   * stage that plays scenes on a canvas of their own
+   * (stage-scene/scene-canvas.ts). Unset: `under` and `g`.
+   */
+  scene?: {
+    behind: Phaser.GameObjects.Graphics;
+    front: Phaser.GameObjects.Graphics;
+  };
   /**
    * Draw nothing on the ground: no ring, no rune circle's ticks (a story
    * comic, where a ring at the fight's perspective sat too wide on the

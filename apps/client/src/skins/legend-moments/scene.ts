@@ -9,7 +9,7 @@ export function collectionScene(collection: LegendVictory) {
     ms: scene.length * 1000,
     draw: ({ ctx, under, x, ground }, k) =>
       scene.draw(
-        under,
+        ctx.scene?.behind ?? under,
         x,
         ground - WORLD_ART.fighterFeet * ctx.sc,
         ctx.sc,

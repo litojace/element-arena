@@ -2519,7 +2519,8 @@ fighter's own met the pixel budget (`PREVIEW_PIXEL_BUDGET`).
 need, that no scene ever touches. The scene is drawn on a second one behind
 it (`stage-scene/scene-canvas.ts`), only while it plays:
 
-- The rig draws the entrance or victory it wears on two layers of their own
+- The rig draws the entrance or victory it wears, and the one its skin brings
+  (since 25 Dec, `skins/own-scene.ts`), on two layers of their own
   (`FighterRig.worn`): behind the fighter, and in front of it. The one behind
   goes to the scene's canvas. The one in front stays on the fighter's, over
   the fighter; what of it reaches past the fighter's canvas goes on on the
@@ -2574,7 +2575,8 @@ scene gets softer, never the fighter. Not measured on a real iPad or in Safari.
 
 Tests: `tests/visual/scene-canvas.spec.ts` (every frame of a scene on an iPad
 and an iPhone; friends joining and leaving while three play; what crosses the
-fighter's canvas edge), `lobby-rig-edges.spec.ts` (every entrance, none cut),
+fighter's canvas edge), `lobby-own-scenes.spec.ts` (what skins bring),
+`lobby-rig-edges.spec.ts` (every entrance, none cut),
 `tests/unit/stage-room.test.ts` and `lobby-pad.test.ts`.
 
 ### 35. What a drawn shape costs the processor (22 Dec 2026)

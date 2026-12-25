@@ -169,8 +169,24 @@ menu goes only for a move your own tap started.
 At Low and with Reduce motion the scene is its still version
 (`lobby/still-stage.ts`), and they make way all the while it shows, if the
 one moment it holds reaches them.
+They come back by the stage's own clock, which runs behind the wall's on a
+phone too slow for it, so never under a scene still being drawn.
 A brush against INVITE's word, light on the floor under it, or a touch no
 longer than the fade out is no reason to go: it would only blink.
+
+A scene a skin brings of its own (a Mythical's entrance and victory, a
+Legendary collection's victory) is treated as a worn one on every stage:
+`skins/own-scene.ts` gives its length, its still moment and its `reach`. By
+those it plays on the Lobby's scene canvas, zooms the Shop's and the
+Wardrobe's stage out, and is in the table below. A new one gets all three by
+being listed in `LEGEND_VICTORIES` or `mythicScene`
+(`tests/unit/own-scene.test.ts`, `tests/visual/lobby-own-scenes.spec.ts`).
+Until 25 Dec they were drawn on the fighter's canvas, which cut the sky ship
+and the silk dragon at both sides.
+
+An effect that plays over many frames remembers its start by
+`wearerKey(ctx)` (`skins/fx-wearer.ts`), never by the layer it draws on: a
+Mythical's ring pictures move a stage's frame on to other layers.
 
 How far each scene reaches, to each side, at three heights, every tenth of a
 second, is measured from the drawings, so no frame reads the canvas or the

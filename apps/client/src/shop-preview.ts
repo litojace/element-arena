@@ -87,6 +87,10 @@ export interface ShopPreviewHandle {
    * units is there (px), measured now; undefined before the rig is drawn.
    */
   stagePoint(): { x: number; y: number; unit: number } | undefined;
+  /** The time everything on this stage plays by, in ms (frame-time.ts): it
+   *  falls behind the wall's clock where frames are few, and starts anew with
+   *  another look. */
+  clock(): number;
   /** Frame measurements for the frame-rate line (perf-hud.ts). */
   perf(): PreviewPerfStats & {
     /** Why it shows still artwork ("" while it draws). */
@@ -275,8 +279,9 @@ export function mountShopPreview(
   let sideRoom = Infinity;
   /** The zoom that keeps a drawn scene's width on the stage (Rainbow's
    *  arch on a phone; stageSideZoom). */
-  const sideZoom = () => stageSideZoom(sideRoom, sceneRoom(action, look).half);
-  const sceneTop = () => sceneRoom(action, look).top;
+  const room = () => sceneRoom(action, look, worn?.skin);
+  const sideZoom = () => stageSideZoom(sideRoom, room().half);
+  const sceneTop = () => room().top;
   const camera = () =>
     selection
       ? { zoom: previewZoom(action), centerY: framing.cameraY }
@@ -881,7 +886,8 @@ export function mountShopPreview(
         cached.delete(key);
       }
     }
-    /** The rig's layers for the entrance and the victory it wears. */
+    /** The rig's layers for the entrance and the victory it wears or its
+     *  skin brings. */
     private wornLayers(): FighterRig["worn"] {
       if (!lobby) return undefined;
       this.wornScene ??= new SceneCanvas(
@@ -894,7 +900,7 @@ export function mountShopPreview(
     /** Show what this frame drew of them, on their own canvas. */
     private showWornScene() {
       if (!this.wornScene || !lobby || !shown || !rig) return;
-      const playing = rig.playing(look);
+      const playing = rig.playing(look, worn?.skin);
       this.wornScene.show(
         {
           ...shown,
@@ -904,7 +910,7 @@ export function mountShopPreview(
           held: lobby.held,
           scene: lobbyPad(playing, lobby.moves),
         },
-        !paused && !!(playing.entrance || playing.victory),
+        !paused && !!(playing.entrance || playing.victory || playing.own),
       );
     }
     endWornScene() {
@@ -1175,6 +1181,7 @@ export function mountShopPreview(
           unit: framing.scale * px,
         };
       },
+      clock: () => clock,
       perf() {
         measure ??= new PreviewPerf();
         const canvas = game?.canvas;
