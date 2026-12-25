@@ -137,8 +137,9 @@ describe("alternate app icons", () => {
     // scripts/generate-icons.mjs lays ice under it.
     const folder = `${catalog}AppIcon.appiconset/`;
     for (const file of ["AppIcon-512@2x.png", "AppIcon-dark.png"]) {
-      const [red] = pngPixel(folder + file, 660, 890);
+      const [red, , , alpha = 255] = pngPixel(folder + file, 660, 890);
       expect(red, file).toBeGreaterThan(238);
+      expect(alpha, file).toBe(255); // the dark icon has no backdrop
     }
   });
 
