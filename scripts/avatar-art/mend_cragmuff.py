@@ -1,29 +1,42 @@
-"""Cragmuff's avatar: cream wool for the gray stone, and a white forelock."""
+"""Cragmuff's avatars: cream wool for the gray stone, and a white forelock."""
 import numpy as np
 
 from brush import blur, lay
-from mend import SCALE, curve, enlarged, mended, places, ramp, rgb, ribbon, shape, toned
+from mend import BIG, SCALE, curve, difference, enlarged, mended, ramp, rgb, ribbon, shape, toned
 
-WOOL = [(0.12, (84, 56, 42)), (0.3, (150, 112, 80)), (0.46, (206, 174, 132)), (0.6, (238, 216, 180)), (0.76, (252, 240, 216)), (0.95, (255, 253, 246))]
-# Each lock: its root's two sides, its tip and how it bends, back ones first.
+WOOL = [(0.1, (52, 28, 22)), (0.2, (104, 72, 54)), (0.32, (150, 112, 80)), (0.46, (206, 174, 132)), (0.6, (238, 216, 180)), (0.76, (252, 240, 216)), (0.95, (255, 253, 246))]
+# The forelock, as on the 2.0 body: plump locks fanning out from one crown.
+# Each is its root from the crown, its way (degrees from straight down, right is
+# more), its length, its width and the side its tip curls away from; back ones first.
 LOCKS = [
-    ((38, 56), (64, 44), (25, 88), (25, 66)), ((58, 44), (82, 56), (95, 88), (93, 68)), ((42, 52), (66, 46), (38, 101), (34, 76)),
-    ((56, 46), (80, 54), (76, 98), (81, 76)), ((46, 48), (74, 50), (57, 104), (57, 78)),
+    ((0, 2), 172, 25, 18, -1), ((-2, 1), -122, 28, 18, -1), ((2, 1), 118, 29, 18, 1), ((-2, -2), -68, 33, 19, -1),
+    ((2, -2), 70, 35, 19, 1), ((-3, -5), -31, 40, 20, -1), ((3, -5), 34, 41, 20, 1), ((0, -9), 3, 46, 20, -1),
 ]
 
 
-def forelock(picture: np.ndarray) -> np.ndarray:
-    x, y = places()
-    for left, right, tip, bend in LOCKS:
-        left, right, tip, bend = (np.array(p, float) for p in (left, right, tip, bend))
-        side = (right - left) * 0.5
-        lock = shape(curve([left, bend - side * 0.95, tip * 0.8 + bend * 0.2 - side * 0.62, tip]), curve([tip, tip * 0.8 + bend * 0.2 + side * 0.62, bend + side * 1.0, right]), curve([right, (left + right) / 2 - (0, 8), left]), soft=0.35)
-        picture = lay(picture, rgb(112, 78, 62), blur(np.roll(lock, (2 * SCALE, SCALE), (0, 1)), 1.8 * SCALE) * 0.5)
-        spine = curve([(left + right) / 2, bend, tip])
-        near = np.min([np.hypot(x - a, y - b) for a, b in spine[::4]], 0) / np.linalg.norm(side)
-        shade = toned(near * 0.6 + ramp(y, 50, 108) * 0.5 + (x - spine[:, 0].mean()) * 0.012, [(0, (255, 255, 252)), (0.4, (253, 248, 238)), (0.8, (238, 222, 198)), (1.2, (198, 168, 138))])
-        picture = lay(picture, shade, lock)
-        picture = lay(picture, rgb(196, 168, 140), ribbon(spine[len(spine) // 4 :] + side * 0.22, (0.3, 1.0, 0.3), 0.4) * 0.6)
+def forelock(picture: np.ndarray, crown, size: float, *, ink=None, line: float = 0) -> np.ndarray:
+    """White locks from one crown, each over the last, their tips curling."""
+    deep = np.arange(BIG[0])[:, None] / SCALE * np.ones(BIG)
+    for root, way, long, wide, turn in LOCKS:
+        root = np.array(crown, float) + np.array(root, float) * size
+        ahead = np.array([np.sin(np.radians(way)), np.cos(np.radians(way))]) * long * size
+        across = np.array([ahead[1], -ahead[0]]) / (long * size) * wide * size * turn
+        tip = root + ahead - across * 0.42
+        back = curve([root + across * 0.2, root + ahead * 0.35 + across * 0.52, root + ahead * 0.74 + across * 0.44, root + ahead * 0.98 + across * 0.02, tip])
+        belly = curve([root - across * 0.2, root + ahead * 0.32 - across * 0.46, root + ahead * 0.62 - across * 0.42, root + ahead * 0.84 - across * 0.24, tip])
+        lock = shape(back, belly[::-1], soft=0.35)
+        under = lock * (1 - np.roll(lock, -int(4.4 * size * SCALE), 0))
+        picture = lay(picture, rgb(92, 60, 48), blur(np.roll(lock, 2 * SCALE, 0), 1.6 * SCALE) * (0.4 if line else 1.0))
+        if line:
+            picture = lay(picture, ink, np.maximum.reduce([ribbon(back, (2 * line, 2 * line), 0.3), ribbon(belly, (2 * line, 2 * line), 0.3)]))
+            picture = lay(picture, rgb(255, 253, 247), shape(back, belly[::-1], soft=0.2))
+            picture = lay(picture, rgb(214, 192, 166), under)
+        else:
+            picture = lay(picture, toned(deep - (root[1] + tip[1]) / 2, [(-14, (255, 254, 250)), (2, (250, 245, 234)), (18, (232, 219, 200))]), lock)
+            picture = lay(picture, rgb(184, 156, 128), blur(under, 0.9 * SCALE) * lock)
+        for part, bold in ((0.34, 0.55), (0.66, 0.5)):
+            crease = (back * part + belly * (1 - part))[len(back) // 4 : -len(back) // 5]
+            picture = lay(picture, rgb(176, 148, 122), ribbon(crease, (0.2, 1.1, 0.2), 0.35) * bold)
     return picture
 
 
@@ -38,6 +51,20 @@ def soft(painting: np.ndarray, other) -> np.ndarray:
     curls = shape([(24, 90), (30, 70), (42, 44), (76, 38), (70, 56), (74, 74), (96, 72), (118, 74), (117, 80), (112, 92), (104, 95), (95, 93), (88, 86), (78, 82), (62, 92), (48, 96), (40, 104), (33, 118), (26, 104)], soft=0.8)
     hollow = shape(curve([(143, 90), (134, 72), (146, 66), (160, 72), (167, 88), (166, 106), (156, 117), (147, 110), (145, 96)]), soft=0.8)
     new = lay(big, toned(big.mean(2), WOOL), np.maximum.reduce([fleece, curls, hollow * 0.8]) * gray)
-    new = forelock(new)
-    changed = np.abs(new - big).max(2)
-    return mended(painting, new, blur(np.clip(changed * 40, 0, 1), 0.4 * SCALE))
+    new = forelock(new, (60, 58), 0.96)
+    return mended(painting, new, difference(big, new))
+
+
+def anime(painting: np.ndarray, other) -> np.ndarray:
+    big = enlarged(painting)
+    flat = blur(big.max(2) - big.min(2), 0.8 * SCALE)
+    gray = 1 - ramp(flat, 0.28, 0.5)
+    fleece = shape(
+        [(0, 0), (104, 4), (74, 34), (60, 70), (64, 116), (92, 140)], curve([(111, 148), (121, 160), (142, 171), (158, 184), (168, 203), (171, 210)]),
+        [(186, 207), (199, 207), (214, 230), (220, 256), (0, 256)], soft=0.6,
+    )
+    curls = shape([(178, 88), (180, 72), (196, 68), (199, 50), (214, 50), (229, 66), (229, 90), (218, 98), (204, 90), (190, 84)], soft=0.6)
+    hollow = shape(curve([(118, 70), (106, 78), (102, 95), (108, 110), (122, 112), (131, 104), (120, 96), (114, 84), (118, 70)]), soft=0.6)
+    new = lay(big, toned(big.mean(2), WOOL), np.maximum.reduce([fleece, curls, hollow]) * gray)
+    new = forelock(new, (206, 61), 0.8, ink=rgb(52, 20, 14), line=1.3)
+    return mended(painting, new, difference(big, new))

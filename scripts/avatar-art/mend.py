@@ -103,6 +103,11 @@ def ground(picture: np.ndarray, seen: np.ndarray, spread: float) -> np.ndarray:
     return lay(wide, near, ramp(sure, 0.04, 0.3))
 
 
+def difference(before: np.ndarray, after: np.ndarray) -> np.ndarray:
+    """Where a mend painted at all, to leave every other pixel as it was."""
+    return blur(np.clip(np.abs(after - before).max(2) * 40, 0, 1), 0.4 * SCALE)
+
+
 def enlarged(painting: np.ndarray) -> np.ndarray:
     return cv2.resize(painting.astype(np.float32), BIG, interpolation=cv2.INTER_CUBIC).clip(0, 1)
 

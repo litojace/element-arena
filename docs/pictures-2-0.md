@@ -113,10 +113,11 @@ its pixels. `mend.py` holds the shared brushes, and each character has its own
 `mend_<id>.py`. Always start from the paintings before any mend (as of
 eb50c623), never from a mended one.
 
-- In the library, approved by the LEAD on 25 December: 1, 3, 8, 10, 12, 14, 27,
-  29, 34, 36, 38 and 40.
-- Waiting for the LEAD's yes: 53, 55, 62, 64 and 66, and one trial each of 5, 9,
-  15 and 19 (`avatars/mends/` on the sheets branch).
+All 25 are in the library, on the LEAD's word of 25 December: 1, 3, 5, 8, 9, 10,
+12, 14, 15, 19, 27, 29, 31, 34, 35, 36, 38, 40, 41, 45, 53, 55, 62, 64 and 66.
+Before and after: `avatars/mends/` on the sheets branch. Wombolder's 15 and 41
+keep their strap and plate; only the gem became the stone with a leaf. If 9 and
+35 should keep their dark ears after all, only the bulb goes.
 
 Mystowl 6, 32 and 58 stay as they are.
 
