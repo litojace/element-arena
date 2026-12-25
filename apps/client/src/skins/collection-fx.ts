@@ -242,28 +242,12 @@ export function drawCollectionEntrance(under: G, id: string, x: number, y: numbe
   return true;
 }
 /**
- * Victory finales (t seconds in): each a signature scene, all of it drawn on
+ * Draw a victory finale, `t` seconds in: a signature scene, all of it on
  * `under`, behind the champion, so it never covers its face. False if the id
- * is unknown. `_front`, `_emit` and `_chance` are accepted for the call shape
- * the other effects share, and never used. `flat`: how flat the ground is
- * seen, where the caller knows it. `plain`: Low graphics (the scene without
- * its extras).
+ * is unknown. `flat`: how flat the ground is seen, where the caller knows it.
+ * `plain`: Low graphics (the scene without its extras).
  */
-export function drawCollectionVictory(
-  _front: G,
-  under: G,
-  _emit: Emit,
-  _chance: (rate: number, dt: number) => boolean,
-  id: string,
-  x: number,
-  y: number,
-  sc: number,
-  t: number,
-  _dt: number,
-  _first: boolean,
-  flat?: number,
-  plain = false,
-) {
+export function drawCollectionVictory(under: G, id: string, x: number, y: number, sc: number, t: number, flat?: number, plain = false) {
   const scene = SIGNATURE_VICTORIES[id];
   if (!scene) return false;
   if (t >= 0 && t <= scene.length) scene.draw(under, x, y, sc, t, flat, plain);

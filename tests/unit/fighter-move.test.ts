@@ -19,20 +19,7 @@ function stillSeen(move: "wave" | "victory", id: string, t: number) {
   const r = recorder(FADED),
     g = r.g as never;
   if (move === "wave") drawCollectionEntrance(g, id, 0, 0, 1, t, g);
-  else
-    drawCollectionVictory(
-      g,
-      g,
-      () => {},
-      () => false,
-      id,
-      0,
-      0,
-      1,
-      t,
-      1 / 60,
-      false,
-    );
+  else drawCollectionVictory(g, id, 0, 0, 1, t);
   const { minX, maxX } = r.bounds();
   return Math.max(0, maxX - minX);
 }

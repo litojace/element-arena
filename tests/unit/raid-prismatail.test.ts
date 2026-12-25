@@ -885,19 +885,5 @@ it("renders every Prismatail appearance reward, with animated aura/victory geome
   expect(emit).not.toHaveBeenCalled();
   // It is all drawn, over the greeting (signature/prism-fan.ts).
   expect(drawCollectionEntrance(g, "sunburst", 0, 0, 1, 0.6)).toBe(true);
-  expect(
-    drawCollectionVictory(
-      g,
-      g,
-      emit,
-      () => false,
-      "rainbow-fan",
-      0,
-      0,
-      1,
-      1,
-      0.016,
-      false,
-    ),
-  ).toBe(true);
+  expect(drawCollectionVictory(g, "rainbow-fan", 0, 0, 1, 1)).toBe(true);
 });

@@ -2029,17 +2029,12 @@ export class FighterRig {
       );
     if (state === "victory" && pose.look?.victory && !pose.noEffects)
       drawCollectionVictory(
-        front,
         behind,
-        (p) => this.emit(p),
-        (rate, d) => this.chance(rate, d),
         pose.look.victory,
         x,
         floor,
         sc,
         t,
-        dt,
-        this.fxState !== "victory",
         this.groundFlat,
         pose.plain,
       );

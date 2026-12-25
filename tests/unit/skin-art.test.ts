@@ -362,22 +362,9 @@ describe("collection pieces", () => {
         expect(emitted.length + own.calls.length).toBeGreaterThan(0);
       }
       if (item.slot === "victory")
-        expect(
-          drawCollectionVictory(
-            g,
-            g,
-            emit,
-            () => true,
-            item.id,
-            0,
-            0,
-            1,
-            0.5,
-            0.016,
-            true,
-          ),
-          item.id,
-        ).toBe(true);
+        expect(drawCollectionVictory(g, item.id, 0, 0, 1, 0.5), item.id).toBe(
+          true,
+        );
       if (item.slot === "frame")
         expect(css, item.id).toContain(`[data-raid-cosmetic~="${item.id}"]`);
       if (item.slot !== "frame")
@@ -408,22 +395,7 @@ describe("raid cosmetics", () => {
         expect(emitted, r.id).toEqual([]);
       }
       if (r.slot === "victory")
-        expect(
-          drawCollectionVictory(
-            g,
-            g,
-            emit,
-            () => true,
-            r.id,
-            0,
-            0,
-            1,
-            1,
-            0.2,
-            true,
-          ),
-          r.id,
-        ).toBe(true);
+        expect(drawCollectionVictory(g, r.id, 0, 0, 1, 1), r.id).toBe(true);
       // Boss frames draw a ring of their own SVG pictures at every star level
       // (scripts/boss-frames/; the files: scripts/frame-files.mjs).
       if (r.slot === "frame") {

@@ -135,35 +135,10 @@ function stillEntrance(id: string): StillPiece {
 
 function stillVictory(id: string): StillPiece {
   const at = heldAt("victory", id);
-  const play = (
-    under: G,
-    front: G,
-    t: number,
-    dt: number,
-    emit: (p: FxParticle) => void,
-    view: StillView = {},
-  ) =>
-    drawCollectionVictory(
-      front,
-      under,
-      emit,
-      (rate, d) => Math.random() < rate * d,
-      id,
-      0,
-      0,
-      1,
-      t,
-      dt,
-      dt > 0 && t === 0,
-      view.flat,
-      view.plain,
-    );
-  const shed = shedUntil(at, (t, emit) => play(NONE, NONE, t, STEP_S, emit));
   return {
     lift: victoryLift(id, at),
-    draw(under, front, view) {
-      play(under, front, at, 0, () => {}, view);
-      drawShed(shed, under, front);
+    draw(under, _front, { flat, plain }) {
+      drawCollectionVictory(under, id, 0, 0, 1, at, flat, plain);
     },
   };
 }

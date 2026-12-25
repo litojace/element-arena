@@ -125,20 +125,7 @@ function play(slot: EffectSlot, id: string) {
       g = r.g as never;
     if (t < seconds) {
       if (slot === "entrance") drawCollectionEntrance(g, id, 0, 0, scale, t, g);
-      else
-        drawCollectionVictory(
-          g,
-          g,
-          emit,
-          (rate, dt) => Math.random() < rate * dt,
-          id,
-          0,
-          0,
-          scale,
-          t,
-          FRAME,
-          frame === 0,
-        );
+      else drawCollectionVictory(g, id, 0, 0, scale, t);
     }
     for (const p of particles) stepParticle(p, FRAME);
     particles = particles.filter((p) => p.age < p.life);
