@@ -32,22 +32,25 @@ const framesDrawn = (page: Page, n: number) =>
     while (drawn() < until) await new Promise(requestAnimationFrame);
   }, n);
 
-/** Wait until the camera has caught up with you: a body out of sight takes
- *  its skin's trail with it, and after a jump that is you. */
-const cameraThere = async (page: Page) => {
+/** Wait until the camera has come to rest with `at` and you in it: a body
+ *  out of sight takes its skin's trail with it, and after a jump that is
+ *  you. (Both: a snapshot sent before the jump can put you back for a
+ *  moment, in the old view.) */
+const cameraThere = async (page: Page, at: { x: number; y: number }) => {
   const look = () =>
-    page.evaluate(() => {
+    page.evaluate((at) => {
       const p = (window as any).__plaza,
         { x0, y0, x1, y1 } = p.view(),
-        { x, y } = p.P;
+        shows = ({ x, y }: { x: number; y: number }) =>
+          x > x0 && x < x1 && y > y0 && y < y1;
       return {
-        at: `${Math.round(x0)},${Math.round(y0)}`,
-        onYou: x > x0 && x < x1 && y > y0 && y < y1,
+        corner: `${Math.round(x0)},${Math.round(y0)}`,
+        there: shows(at) && shows(p.P),
       };
-    });
+    }, at);
   for (let last = "", now = await look(); ; now = await look()) {
-    if (now.onYou && now.at === last) return;
-    last = now.at;
+    if (now.there && now.corner === last) return;
+    last = now.corner;
     await framesDrawn(page, 3);
   }
 };
@@ -150,7 +153,7 @@ test("nothing far off the screen is drawn, and nothing seen is missing", async (
   ];
   for (const at of spots) {
     await stand(page, at);
-    await cameraThere(page);
+    await cameraThere(page, at);
     const seen = await page.evaluate(() => {
       const p = (window as any).__plaza,
         v = p.view(),
