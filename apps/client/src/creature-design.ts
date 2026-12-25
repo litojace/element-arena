@@ -15,7 +15,7 @@ import {
   REAR_ARMS_MIRRORED,
 } from "./creature-profile";
 import { styleHalcyraBeak } from "./skins/halcyra-beaks";
-import { PROPORTIONS, proportioned } from "./art/creature-scale";
+import { PROPORTIONS, proportion, proportioned } from "./art/creature-scale";
 import { fightingEye, fightingLight, focusBrow } from "./art/focus-brow";
 import { pieceTakenOff, reforge, takeOffHeld } from "./art/held-piece";
 import { layPattern } from "./art/pattern-over";
@@ -1244,11 +1244,8 @@ export function creatureLayers(
     sleeve: sleeveOf(id, art, p),
   });
   for (const part of creatureParts)
-    if (layers[part]) {
-      const { s, cx, cy } = PROPORTIONS[part];
-      layers[part] =
-        `<g transform="matrix(${s} 0 0 ${s} ${+(cx - s * cx).toFixed(3)} ${+(cy - s * cy).toFixed(3)})">${layers[part]}</g>`;
-    }
+    if (layers[part])
+      layers[part] = `<g transform="${proportion(part)}">${layers[part]}</g>`;
   if (art && look)
     dressLayers(id, dir, look, art, p, prefix, layers, flat, arms === "raised");
   // Seen from behind, the paw that holds something is on the other side

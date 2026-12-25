@@ -1,5 +1,4 @@
 import type { CharacterId } from "@arena/shared";
-import { apartFromClothes } from "../champion-redesign/over-clothes";
 import { redesignOf } from "../champion-redesign/registry";
 import type { Facing } from "../animation/controller";
 import type { CreaturePart } from "../creature-design";
@@ -27,9 +26,6 @@ export function underMantle(
   const box = cutBox(fashionCut(id, dir, "astral-court")),
     { path } = mantleShape(box, dir),
     clip = `${prefix}-under-mantle`;
-  // The piece on its shoulder lies over the mantle, whole.
-  const { pieces } = apartFromClothes(layers.shoulder);
-  if (pieces) layers.shoulder = pieces;
   for (const part of ["armL", "armR"] as const)
     if (layers[part])
       layers[part] =

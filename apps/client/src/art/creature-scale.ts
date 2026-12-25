@@ -28,6 +28,11 @@ export const PROPORTIONS: Record<CreaturePart, typeof FACE> = {
   flame: FACE,
   hat: FACE,
 };
+/** The same as an SVG transform. */
+export function proportion(part: CreaturePart) {
+  const { s, cx, cy } = PROPORTIONS[part];
+  return `matrix(${s} 0 0 ${s} ${+(cx - s * cx).toFixed(3)} ${+(cy - s * cy).toFixed(3)})`;
+}
 /** Where a point of part `part` lands once its proportion transform is applied. */
 export function proportioned(part: CreaturePart, x: number, y: number) {
   const { s, cx, cy } = PROPORTIONS[part];

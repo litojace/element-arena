@@ -1,3 +1,4 @@
+import { proportion } from "../art/creature-scale";
 import type { Layers } from "./registry";
 
 /**
@@ -8,14 +9,10 @@ import type { Layers } from "./registry";
 export const OVER_CLOTHES = 'data-over="clothes"';
 const PIECES = new RegExp(`<g ${OVER_CLOTHES}>.*?</g>`, "gs");
 
-/** A layer's drawing without those pieces, and the pieces. */
-export const apartFromClothes = (svg: string) => ({
-  rest: svg.replace(PIECES, ""),
-  pieces: (svg.match(PIECES) ?? []).join(""),
-});
-
-/** Those pieces back on top of the body, once the costume is on. */
+/** Those pieces back on top of the body, at its scale, once the costume is on. */
 export function liftOverClothes(layers: Layers) {
-  const { rest, pieces } = apartFromClothes(layers.body ?? "");
-  if (pieces) layers.body = rest + pieces;
+  const body = layers.body ?? "",
+    pieces = body.match(PIECES);
+  if (pieces)
+    layers.body = `${body.replace(PIECES, "")}<g transform="${proportion("body")}">${pieces.join("")}</g>`;
 }
