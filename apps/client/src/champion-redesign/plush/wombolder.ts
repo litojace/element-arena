@@ -267,7 +267,7 @@ const pebble = (k: Kit, t: Tones, x: number) =>
 const belt = (k: Kit, t: Tones, side: boolean) => {
   const [from, to, hip, buckle] = side
       ? [76, 127, 115, 78]
-      : [71, 129, 127, 100],
+      : [71, 129, 114, 96],
     mid = (from + to) / 2;
   // Seen from the side, the buckle in front is narrow.
   const half = side ? 3 : 5;
@@ -341,7 +341,7 @@ export const wombolderPolished: Redesign = {
             rest: ARM_POSES.wombolder,
           }),
           back ? "" : belt(k, t, side),
-          { dir, replaced },
+          { dir, replaced, armsHang: true },
         ),
         ...(arms === "raised" &&
           raisedArms(k, dir, {

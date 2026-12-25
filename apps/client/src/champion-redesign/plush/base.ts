@@ -125,7 +125,7 @@ export interface BodyDesign {
   /** Held in the hand on the viewer's right; the arm reaches out for it (ArmRest.hold). */
   held?: Held;
   /** Worn on the arms, over them. */
-  onArm?: Partial<Record<"left" | "right" | "side", string>>;
+  onArm?: Partial<Record<"left" | "right" | "side" | "far", string>>;
   /** A costume's sleeves, under what is worn on the arms. */
   sleeve?: Sleeve | null;
   /** How its arms rest; left out, they lie folded on the belly. */
@@ -192,7 +192,9 @@ export function bodyOf(
         dot(80, 149, 16, 22, belly, 0.95) + (marks.left ?? "") + shade,
       ),
       ...(rest?.far && {
-        armL: restingArm(k, dir, limbs, rest.far, "armL", sleeve),
+        armL:
+          restingArm(k, dir, limbs, rest.far, "armL", sleeve) +
+          (onArm.far ?? ""),
       }),
       armR: inHand + limb(arm.side, "armR") + (onArm.side ?? ""),
     };
@@ -212,15 +214,20 @@ export function bodyOf(
 }
 
 /**
- * That body with a belt on. In profile the near arm hangs over the belt, so it
- * goes with the body there; a costume that takes the scarf off takes it too.
+ * That body with a belt on. An arm that hangs over the belt has it go with the
+ * body: always in profile, and from the front where both arms hang. A costume
+ * that takes the scarf off takes it too.
  */
 export const belted = (
   body: Layers,
   belt: string,
-  { dir, replaced }: Pick<RedesignContext, "dir" | "replaced">,
+  {
+    dir,
+    replaced,
+    armsHang = false,
+  }: Pick<RedesignContext, "dir" | "replaced"> & { armsHang?: boolean },
 ): Layers =>
-  dir === "left"
+  dir === "left" || armsHang
     ? { ...body, body: body.body + (replaced.includes("scarf") ? "" : belt) }
     : { ...body, scarf: belt };
 
