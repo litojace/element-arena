@@ -323,8 +323,9 @@ export const NIGHT: ComicPage[] = [
         backdrop: "shallows-idol-note",
         width: 1,
         ms: 4600,
+        // From as near as keeps the moon out on the widest phone.
         camera: {
-          from: { x: 0, y: 0, zoom: 1.02 },
+          from: { x: 0, y: 0, zoom: 1.06 },
           to: { x: 0, y: 0, zoom: 1.08 },
           ms: 2000,
         },
