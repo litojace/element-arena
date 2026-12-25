@@ -16,6 +16,9 @@ import { bar, faceOf, mark, toward } from "./critter";
 import { posed } from "./posed";
 import { bead } from "./round";
 import { standAt, type Corner3 } from "./solid";
+import { drawEmberDraftA } from "./ember-draft-a";
+import { drawEmberDraftB } from "./ember-draft-b";
+import { drawEmberDraftC } from "./ember-draft-c";
 
 /**
  * Ember Festival (Epic, a season's): a paper festival dragon dances round the
@@ -164,7 +167,15 @@ function shades(s: AuraStage, head: Pt, k: number, body: Link[]) {
   strip(s.back, edge(-1), edge(1), SHADE, 0.24);
 }
 
+/** Draft only: which direction to draw instead, for the pictures. */
+const DRAFTS = { a: drawEmberDraftA, b: drawEmberDraftB, c: drawEmberDraftC };
+const picked = () =>
+  (globalThis as { emberDraft?: keyof typeof DRAFTS }).emberDraft ??
+  (import.meta.env?.VITE_EMBER_DRAFT as keyof typeof DRAFTS | undefined);
+
 export function drawSeasonEmber(s: AuraStage) {
+  const draft = picked();
+  if (draft) return DRAFTS[draft](s);
   const a = turnAt(s) + 1.2,
     body = links(s, a),
     k = mix(0.78, 0.9, (nearness(a) + 1) / 2),
