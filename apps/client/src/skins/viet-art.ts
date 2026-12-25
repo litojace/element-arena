@@ -17,7 +17,7 @@ import "./modern-viet-legend";
  * becomes a rabbit lantern, Sunbara's yuzu a crown of hoa mai, Tidefin holds
  * a lotus lamp, Terradon's shell turns to Kim Quy's gold. Glowing pieces
  * light up in play (lume layers), and the signature effects add the drum
- * landing, the lantern victory, a motif per champion and a petal trail
+ * landing, the water-puppet victory, a motif per champion and a petal trail
  * (epic-signature-fx.ts).
  */
 export const VIET_ART: Record<string, SkinArt> = Object.fromEntries(
