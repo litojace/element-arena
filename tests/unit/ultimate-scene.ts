@@ -1,3 +1,5 @@
+import type Phaser from "phaser";
+import { fxFor } from "../../apps/client/src/fx-engine";
 import {
   COMMAND,
   numbersAfter,
@@ -13,15 +15,27 @@ export function deep(overrides: Record<string | symbol, unknown> = {}): any {
     apply: () => deep(),
   });
 }
-interface Counter {
+export interface Counter {
   duration: number;
   onUpdate: (t: { getValue(): number }) => void;
   onComplete: () => void;
 }
 /** The moments of a tween that are drawn: its start, middle and end. */
 const THROUGH = [0, 0.5, 1];
-function runThrough(cfg: Counter, moments = THROUGH) {
-  for (const v of moments) cfg.onUpdate({ getValue: () => v });
+/**
+ * Runs a tween through at once. Each moment is a frame of its own, so what
+ * was drawn before it began is missed from there on (drawn-memory.ts).
+ */
+export function runThrough(
+  scene: Phaser.Scene,
+  cfg: Counter,
+  moments = THROUGH,
+) {
+  const fx = fxFor(scene);
+  for (const v of moments) {
+    fx.time += 16;
+    cfg.onUpdate({ getValue: () => v });
+  }
   cfg.onComplete();
 }
 /**
@@ -113,14 +127,14 @@ export function fakeScene({
     tweens: {
       addCounter: (cfg: Counter) => {
         if (held) waiting.push(cfg);
-        else runThrough(cfg, moments);
+        else runThrough(scene, cfg, moments);
       },
     },
   });
   /** Runs what is held, and what that starts. */
   const runHeld = () => {
     for (let next = waiting.shift(); next; next = waiting.shift())
-      runThrough(next);
+      runThrough(scene, next);
   };
   /** The next frame, `ms` on: everything held is drawn once, or is over. */
   const spent = new Map<Counter, number>();

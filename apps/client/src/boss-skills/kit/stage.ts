@@ -57,15 +57,18 @@ export const BODY_GROUND: Partial<Record<RedrawnBoss, number>> = {
   "storm-twins": 13,
   gloomshade: 12,
 };
-/** Of two pictures at one depth, the later lies on top: this much, each. */
-const LATER = 1e-9;
 /**
- * The same for what lies under the rest: all of them together stay less than
- * one LATER, so none passes a piece at its place. Never a step back from it: a
- * thing just past a block's front edge is only a hair over the block
- * (fx.standDepth), and a step back would hide it.
+ * Of two pictures at one depth, the later lies on top: this much, each. All of
+ * a frame's together stay within 1e-9, how far apart the engine lays the rows
+ * just past a block's front edge (fx.standDepth), so a nearer row stays on top.
  */
-const LATER_UNDER = 1e-12;
+const LATER = 1e-12;
+/**
+ * What is not `under` lies this far over what is: more steps than a frame has
+ * pictures. What is under never steps back instead: just past a front edge it
+ * is only a hair over the block, which would hide it.
+ */
+const OVER_UNDER = 500 * LATER;
 /** How much of a picture stays where a raider stands behind it. */
 const SEE_THROUGH = 0.34;
 /** How far down the screen the words under the boss's bar reach, of its height. */
@@ -271,7 +274,7 @@ export class Stage {
       alpha: (o.alpha ?? 1) * seen * this.show,
       tint: o.tint,
       // The scene sorts equal depths by how they last lay, not by this order.
-      depth: depth + (o.under ? LATER_UNDER : LATER) * ++this.placed.count,
+      depth: depth + (o.under ? 0 : OVER_UNDER) + LATER * ++this.placed.count,
     });
   }
 }

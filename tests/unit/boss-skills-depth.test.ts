@@ -3,7 +3,7 @@
 // (boss-skills/kit/stage.ts).
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
-import { Fx } from "../../apps/client/src/fx-engine";
+import { Fx, STAND_STEP } from "../../apps/client/src/fx-engine";
 import {
   BODY_GROUND,
   RIG_OVER,
@@ -114,6 +114,24 @@ describe("just past a block's front edge", () => {
       // Of two under pieces, too, the later lies on top.
       expect(last, `at ${y}`).toBeGreaterThan(first);
     }
+  });
+  it("a nearer row lies over a farther one, whichever was drawn first", () => {
+    // Rows raised past one edge are this far apart (fx-engine.ts, standDepth).
+    const ROW = 1e-9,
+      crowd = 400;
+    const depths = pictured(false, {}, (stage) => {
+      Object.assign(stage.fx, {
+        standDepth: (ground: number) =>
+          depthAt(EDGE) + 1e-6 + Math.round(ground / STAND_STEP) * ROW,
+      });
+      stage.put("fang-0", 1065, EDGE + STAND_STEP, 0);
+      stage.put("billow-0", 1065, EDGE + STAND_STEP, 0, { under: true });
+      for (let i = 0; i < crowd; i++) stage.put("fang-0", 1065, EDGE, 0);
+    }).map((p) => p.depth);
+    const [near, under, ...far] = depths;
+    expect(far).toHaveLength(crowd);
+    expect(near).toBeGreaterThan(under);
+    expect(under).toBeGreaterThan(Math.max(...far));
   });
   it("and behind the edge it stays behind the block", () => {
     for (const depth of laid(EDGE - 1))

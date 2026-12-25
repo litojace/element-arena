@@ -32,12 +32,18 @@ const CARD = CREATURE_VIEWBOX.split(" ").map(Number);
 const FRAME = fighterFrame(["down", "left", "right", "up"]);
 export const SPRITE_W = FRAME[2];
 export const SPRITE_H = FRAME[3];
-/** An art picture's URL (its SVG in CARD) redrawn in the sprite's FRAME. */
+/** The shadow a fighter's picture carries (creature-design.ts). */
+const ART_SHADOW = /<ellipse class="fighter-shadow"[^>]*\/>/;
+/** An art picture's URL (its SVG in CARD) redrawn in the sprite's FRAME,
+ *  without the shadow: the Plaza casts it (plaza-ground-marks.ts), and a
+ *  second one rose with each jump and left its spot in a pair emote. */
 export function inSpriteFrame(url: string) {
   const comma = url.indexOf(",");
   const head = url.slice(0, comma + 1),
     body = url.slice(comma + 1);
-  const svg = head.includes(";base64,") ? atob(body) : decodeURIComponent(body);
+  const svg = (
+    head.includes(";base64,") ? atob(body) : decodeURIComponent(body)
+  ).replace(ART_SHADOW, "");
   const card = `viewBox="${CREATURE_VIEWBOX}"`;
   const framed = svg.includes(card)
     ? svg.replace(card, `viewBox="${frameViewBox(FRAME)}"`)

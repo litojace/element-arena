@@ -142,6 +142,9 @@ export interface Wearer {
   vx?: number;
   vy?: number;
   face?: number;
+  /** Drawn mirrored this frame (a pair emote with an umbrella:
+   *  plaza-arms.ts `turnsOutward`). */
+  turned?: boolean;
   dash?: number;
   stun?: number;
   /** How far the walk lifts the picture this frame (px). */
@@ -167,6 +170,9 @@ export interface Wearer {
   /** The Aura slot. */
   aura?: string | null;
 }
+/** The way a body is drawn facing this frame: 1 right, -1 left (as its art). */
+export const shownFace = (b: Pick<Wearer, "face" | "turned">) =>
+  (b.face ?? -1) * (b.turned ? -1 : 1);
 export interface WornOptions {
   /** ms */
   now: number;
@@ -329,7 +335,7 @@ function artPoint(b: Wearer, ax: number, ay: number) {
   const k = PLAZA_SPRITE_PX / ART_W,
     ky = (PLAZA_SPRITE_PX * PLAZA_SPRITE_TALL) / ART_H;
   return {
-    x: b.x + (ax - ART_W / 2) * k * ((b.face ?? -1) > 0 ? -1 : 1),
+    x: b.x + (ax - ART_W / 2) * k * (shownFace(b) > 0 ? -1 : 1),
     y: feet - PLAZA_SPRITE_PX * PLAZA_SPRITE_TOP + ay * ky,
   };
 }
@@ -380,7 +386,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
     if (t > PLAZA_VICTORY_S) s.cheerAt = null;
   }
   // The view drawn, not the step's heading (plaza-view.ts).
-  const angle = plazaFxAngle(b.shown ?? b.view ?? "down", b.face ?? -1);
+  const angle = plazaFxAngle(b.shown ?? b.view ?? "down", shownFace(b));
   const drawSkin = (
     art: SkinArt,
     now: number,
@@ -427,7 +433,7 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
     );
   if (art) {
     if (o.reduced) {
-      const facing = `${b.shown ?? b.view ?? "down"}${(b.face ?? -1) > 0}`;
+      const facing = `${b.shown ?? b.view ?? "down"}${shownFace(b) > 0}`;
       const look = `${b.character}:${b.skin?.skin}:${b.skin?.stage ?? 1}`;
       s.particles = heldShed(
         `${look}:${facing}:${!!o.full && !o.low}`,

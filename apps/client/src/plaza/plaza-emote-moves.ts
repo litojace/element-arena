@@ -90,6 +90,9 @@ export interface EmoteMove {
   /** Pair emotes: step toward the partner until the two are this far
    *  apart, centre to centre (Plaza px), at most PAIR_STEP each. */
   meet?: number;
+  /** The two free paws touch at this moment (seconds): the pair comes as near
+   *  as their own arms need (plaza-clap.ts), `meet` where a paw is full. */
+  clapAt?: number;
 }
 
 /** The moods the Plaza bakes eyes for (plaza-rig.ts). */
@@ -293,27 +296,28 @@ export const EMOTE_MOVES: Record<string, EmoteMove> = {
   },
 
   /* ---------- pair emotes (PLAZA_PAIR.playSeconds, 2 s) ---------- */
-  // High five: step in, wind the free paw back, slap high with a hop, then
-  // a happy bounce.
+  // High five: step in, wind the free paw back, slap at arm's length with a
+  // hop (raised higher, a 2.0 paw is beside its own head), then a happy bounce.
   highfive: {
     loop: 0,
     mood: "happy",
-    meet: 62,
+    meet: 54,
+    clapAt: 0.6,
     keys: [
       { t: 0, armL: 0.6, tilt: 0.06 },
-      { t: 0.35, armL: 1.2, armR: -0.3, tilt: 0.12, sq: 0.08, sink: 1 },
+      { t: 0.35, armL: 1.2, armR: -0.3, tilt: 0.06, sq: 0.08, sink: 1 },
       {
         t: 0.6,
-        armL: 2.55,
+        armL: 1.7,
         armR: 0.3,
-        tilt: -0.2,
+        tilt: 0.12,
         y: -12,
         sq: -0.06,
         liftL: 3,
         legL: 0.3,
         flap: 0.18,
       },
-      { t: 0.85, armL: 2.4, armR: 0.1, tilt: -0.1, y: -4 },
+      { t: 0.85, armL: 1.6, armR: 0.1, tilt: 0.06, y: -4 },
       { t: 1.1, armL: 1.4, armR: -0.8, sq: 0.05, liftR: 3, legR: -0.25 },
       { t: 1.35, armL: 2.2, armR: -1.6, y: -6, sq: -0.04 },
       { t: 1.7, armL: 0.6, armR: -0.3 },
