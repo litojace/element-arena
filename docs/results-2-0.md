@@ -1,0 +1,153 @@
+# Results 2.0: the end of every match
+
+The win and lose screens drawn again (owner, 25 Dec 2026), for version 2.0.
+Direction A, on the court, with a podium for a free-for-all (owner, 25 Dec
+2026: "Mẫu A có bục"). Mock-ups: `scripts/results-2-0/directions/`.
+Pictures of every end as it was: `scripts/results-2-0/today.spec.ts`.
+
+## The ends
+
+| End                    | Kinds                                                                 |
+| ---------------------- | --------------------------------------------------------------------- |
+| 1v1                    | win, loss, with a level, with a rank, still saving, the opponent left |
+| Against a bot          | win, loss, three losses in a row, played by a guest                   |
+| 2v2                    | win, loss                                                             |
+| Free-for-all, Roulette | first, any other place                                                |
+| Weekly arcade          | as a 1v1, a 2v2 or a bot match, with the arcade's own note            |
+| Boss raid              | clear, wipe, one to four raiders                                      |
+| The Spire              | the climb ends, a floor cleared, a zone conquered, the summit         |
+| Story                  | a stage won, a stage lost, a Keeper's stage                           |
+| Watching               | a match, a raid                                                       |
+
+Solo test has no results.
+
+## Where each thing goes
+
+Every reward, note and button of the screens before. A row is ticked only
+once it is built and seen in a picture. **Front** is the screen itself,
+**Details** the sheet one tap away.
+
+The places on the front: the mode line, the title, the line under it, the
+cast on the court, the medals (two at most, the biggest first), the rewards
+row, the status under it (saving, not saved), the note (what to reach next,
+a tip or an offer) and the foot (leave, Details, the main button with who is
+ready).
+
+### Matches (1v1, bots, 2v2, free-for-all, Roulette, arcade)
+
+| Built | Today                                                               | Goes to                                               |
+| ----- | ------------------------------------------------------------------- | ----------------------------------------------------- |
+| ☐     | The mode and the court ("1v1 · Bamboo Dojo")                        | mode line; Roulette and the arcade say their own name |
+| ☐     | "Victory!" / "Good fight"                                           | title                                                 |
+| ☐     | Free-for-all: who won                                               | your place is the title, the winner the line          |
+| ☐     | The score, your side first                                          | line                                                  |
+| ☐     | (new) The opponent left                                             | line                                                  |
+| ☐     | Your fighter's portrait, hopping                                    | your fighter on the court, in its own victory         |
+| ☐     | Standings: places and round wins                                    | podium; round wins in Details                         |
+| ☐     | Level up: its coins, title or cosmetic, what it opened              | medal; the whole list in Details                      |
+| ☐     | XP gained, level, bar, "Max level"                                  | rewards                                               |
+| ☐     | Where the XP came from                                              | Details                                               |
+| ☐     | Rank: change, name, bar                                             | rewards                                               |
+| ☐     | Rank: the rating's number, placement matches left                   | rewards (placement), Details (the number)             |
+| ☐     | Rank: the next rank, "the highest rank"                             | note                                                  |
+| ☐     | Rank up, a new tier and its coins, the first rank, the shield held  | medal (and no toast saying it again)                  |
+| ☐     | Season: tier, XP to the next, bar                                   | Details                                               |
+| ☐     | A new season tier                                                   | medal                                                 |
+| ☐     | Mastery: tier, matches, the next one's coins, Easy bots don't count | Details                                               |
+| ☐     | A new mastery tier and its coins                                    | medal                                                 |
+| ☐     | Coins                                                               | rewards                                               |
+| ☐     | "Updating your XP…", "no XP this time", "couldn't save"             | status                                                |
+| ☐     | The daily gift: tomorrow's, or today's still waiting                | note when nothing is nearer; always in Details        |
+| ☐     | Dealt, taken, KOs, combos, MVP                                      | Details                                               |
+| ☐     | Your record against each opponent, wins together                    | Details                                               |
+| ☐     | Saving, not saved, not confirmed records                            | Details                                               |
+| ☐     | Rating in the records line when it has no tile                      | rewards (the rating always has its place there)       |
+| ☐     | Add friend, for each stranger                                       | Details                                               |
+| ☐     | Achievements (a toast)                                              | medal; Details                                        |
+| ☐     | The arcade doesn't move your rank                                   | Details                                               |
+| ☐     | Three losses in a row: practice, an easier bot                      | note, with its two buttons                            |
+| ☐     | "0/2 ready for a rematch"                                           | over the main button                                  |
+| ☐     | Rematch / Play again / Waiting                                      | main button                                           |
+| ☐     | Change fighter (bots)                                               | Details                                               |
+| ☐     | Share result                                                        | Details                                               |
+| ☐     | Back to menu / Return to lobby                                      | leave                                                 |
+| ☐     | A cosmetic won: the reveal over the screen                          | unchanged                                             |
+
+### Boss raids
+
+| Built | Today                                                           | Goes to                             |
+| ----- | --------------------------------------------------------------- | ----------------------------------- |
+| ☐     | "Boss raid"                                                     | mode line, with how many raiders    |
+| ☐     | The boss defeated / still standing                              | title                               |
+| ☐     | The boss's picture                                              | the boss itself, beaten or standing |
+| ☐     | Clear time / survived                                           | line                                |
+| ☐     | Revives, downs                                                  | Details                             |
+| ☐     | The table: damage, share, revives, the boss's chore, best marks | Details                             |
+| ☐     | Each raider's role, "left", "stand-in"                          | Details                             |
+| ☐     | What the chore column counts                                    | Details                             |
+| ☐     | Saved, saving, not saved                                        | status                              |
+| ☐     | XP, where it came from, level up                                | rewards, Details, medal             |
+| ☐     | Win with a friend: coins, or why none (on main)                 | rewards when paid; else the note    |
+| ☐     | A loss's tip                                                    | note                                |
+| ☐     | Somebody disconnected                                           | status                              |
+| ☐     | "2/4 ready"                                                     | over the main button                |
+| ☐     | Run again / Waiting                                             | main button                         |
+| ☐     | Change setup                                                    | Details                             |
+| ☐     | Exit                                                            | leave                               |
+
+### The Spire
+
+| Built | Today                                                   | Goes to                       |
+| ----- | ------------------------------------------------------- | ----------------------------- |
+| ☐     | The floor                                               | mode line                     |
+| ☐     | Summit, conquered, cleared, held                        | title                         |
+| ☐     | Boss defeated, the zone yours, the next zone            | line and note                 |
+| ☐     | Best floor                                              | rewards                       |
+| ☐     | Checkpoint, climb time, downs                           | Details                       |
+| ☐     | First clears: coins, titles                             | rewards; a title is a medal   |
+| ☐     | Blessings held                                          | Details                       |
+| ☐     | Saving, saved, some not saved                           | status                        |
+| ☐     | The tip under a climb that ended                        | note                          |
+| ☐     | "A new climb from floor 1", blessings owed, who's ready | over the main button; Details |
+| ☐     | Climb again / Waiting, Change setup, Return to menu     | main, Details, leave          |
+
+### Story
+
+| Built | Today                                                 | Goes to             |
+| ----- | ----------------------------------------------------- | ------------------- |
+| ☐     | Chapter and stage, Encore                             | mode line           |
+| ☐     | Stage cleared / Not this time / the Keeper's own line | title               |
+| ☐     | Three stars, lit one by one                           | over the rewards    |
+| ☐     | The three goals, met, NEW                             | beside the stars    |
+| ☐     | Time                                                  | line                |
+| ☐     | First clear: coins, shards, XP, titles, items         | rewards             |
+| ☐     | A star chest opening, and what was in it              | a moment of its own |
+| ☐     | Saving, saved, not saved                              | status              |
+| ☐     | "Nothing's lost"                                      | note                |
+| ☐     | Play again, Leave (back to the map after the save)    | main, leave         |
+
+### Watching
+
+| Built | Today                          | Goes to         |
+| ----- | ------------------------------ | --------------- |
+| ☐     | "Watching" and the room's code | mode line       |
+| ☐     | Who won                        | title           |
+| ☐     | Raid: names, time, revives     | the cast, line  |
+| ☐     | Standings, the table           | podium, Details |
+| ☐     | Stop watching                  | leave           |
+
+## The rules it is built by
+
+- One data shape for every end (`apps/client/src/results/end/`): each kind
+  of match says what happened, one screen draws it and never asks which
+  mode it is.
+- The buttons are there at once. The show never holds them up, and a tap
+  finishes it.
+- Nothing is fetched or painted in view: the court's picture and the cast
+  are made behind the loading screen
+  ([match-preload.md](match-preload.md)).
+- Low and Reduce motion keep the champion, its victory and the court,
+  lighter or still.
+- The match report and what the server sends are unchanged: "the opponent
+  left" is read from the first finished snapshot (a duel waits, paused,
+  while somebody is away, so a match that ends with them away was given up).

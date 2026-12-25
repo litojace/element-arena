@@ -53,7 +53,9 @@ export interface End {
     | { kind: "pvp"; mode: "duel" | "teams" | "ffa" }
     | { kind: "raid"; boss: string }
     | { kind: "spire"; floor: number }
-    | { kind: "story"; stage: string; mode: "ffa" | "duel" };
+    | { kind: "story"; stage: string; mode: "ffa" | "duel" }
+    /** A story chapter's Keeper stage: the server's own raid room. */
+    | { kind: "keeper"; stage: string };
   /** Run on the harness's snapshot `s`, as the match ends. */
   end: string;
   pay?: Pay;
@@ -65,6 +67,8 @@ export interface End {
   watched?: boolean;
   /** Stop before the server has saved it. */
   unsaved?: boolean;
+  /** Played by a guest account. */
+  guest?: boolean;
 }
 
 const STATS =
@@ -95,6 +99,10 @@ const win = (
 const T2_PAY = payoutOf(
   stageRef("c1-t2"),
   storyStage("c1-t2")!.stage.firstClear,
+);
+const KEEPER_PAY = payoutOf(
+  stageRef("c1-t8"),
+  storyStage("c1-t8")!.stage.firstClear,
 );
 const told = (won: boolean, stars: number, added: number, paid: unknown[]) => ({
   stageId: "c1-t2",
@@ -199,6 +207,21 @@ export const ENDS: End[] = [
     pay: { xpBefore: 5200, coins: 14 },
   },
   {
+    name: "roulette-second",
+    what: "Roulette, hạng nhì",
+    room: { kind: "pvp", mode: "ffa" },
+    end: `s.mutators = ["random"]; ${ffa([2, 1, 3, 0])}`,
+    pay: { xpBefore: 5200, coins: 20 },
+  },
+  {
+    name: "guest-win",
+    what: "Khách chơi thử, thắng bot",
+    room: { kind: "pvp", mode: "duel" },
+    end: duel(true, `s.vsBot = "easy";`),
+    pay: { xpBefore: 5200, coins: 0 },
+    guest: true,
+  },
+  {
     name: "raid-clear",
     what: "Raid, hạ boss",
     room: { kind: "raid", boss: "grumblecrag" },
@@ -246,6 +269,13 @@ export const ENDS: End[] = [
     story: told(false, 0, 0, []),
   },
   {
+    name: "keeper-win",
+    what: "Story, qua màn Keeper chương 1",
+    room: { kind: "keeper", stage: "c1-t8" },
+    end: `s.phase = "finished"; s.raid.result = "victory"; s.raid.elapsed = 104;`,
+    story: { ...told(true, 0b111, 0b111, [KEEPER_PAY]), stageId: "c1-t8" },
+  },
+  {
     name: "watch-duel",
     what: "Người xem, 1v1",
     room: { kind: "pvp", mode: "duel" },
@@ -280,8 +310,9 @@ async function account(page: Page, end: End) {
   const pay = end.pay ?? { xpBefore: 5200, coins: 0 };
   const ref = `${end.room.kind === "raid" ? "raid" : "match"}:${REF}`;
   await page.addInitScript(
-    ({ journey, pay, rating }) => {
+    ({ journey, pay, rating, guest }) => {
       const w = window as any;
+      if (guest) w.__accountPatch = { guest };
       w.__economyPatch = {
         journey: { ...journey, xp: pay.xpBefore, recent: [] },
         balance: 1200,
@@ -300,7 +331,12 @@ async function account(page: Page, end: End) {
         "99",
       );
     },
-    { journey: journey(ref, pay), pay, rating: end.rating },
+    {
+      journey: journey(ref, pay),
+      pay,
+      rating: end.rating,
+      guest: end.guest ?? false,
+    },
   );
 }
 
@@ -316,6 +352,7 @@ export async function playOut(page: Page, end: End, look: Look = PHONE) {
   await setInsets(page, look.inset);
   const room = end.room;
   if (room.kind === "story") await openStory(page, room.stage, room.mode);
+  else if (room.kind === "keeper") await openKeeper(page);
   else {
     await page.evaluate((room) => {
       const w = window as any;
@@ -329,6 +366,7 @@ export async function playOut(page: Page, end: End, look: Look = PHONE) {
     else await createRoom(page);
   }
   await pushUntilBattle(page);
+  if (room.kind === "keeper") await holdKeeper(page, room.stage);
   await setInsets(page, look.inset);
   await answerReports(page, end);
   await finish(page, end);
@@ -381,6 +419,28 @@ async function openStory(page: Page, stageId: string, mode: string) {
     .toBe(true);
   await page.evaluate((id) => (window as any).__storyStage.start(id), stageId);
 }
+
+/** A Keeper's raid, opened as any raid is (story-keeper-phase.spec.ts). */
+async function openKeeper(page: Page) {
+  await page.evaluate(() =>
+    (window as any).__room("raid", { boss: "grumblecrag" }),
+  );
+  await openPlayPanel(page);
+  await createRoom(page);
+}
+
+/** The Keeper's story room in that raid's place, at its phase. */
+const holdKeeper = (page: Page, stageId: string) =>
+  page.evaluate(async (stageId) => {
+    const w = window as any;
+    const { createStoryKeeperDemo } = await import("/story-keeper-demo.ts");
+    const keeper = createStoryKeeperDemo(
+      (w.__raidArena?.serial ?? 0) + 1000,
+      stageId,
+    );
+    keeper.snapshot();
+    keeper.hold();
+  }, stageId);
 
 /** The server's answer to the match report: saved, records and rating. */
 const answerReports = (page: Page, end: End) =>
