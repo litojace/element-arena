@@ -37,6 +37,7 @@ import {
   resetCoinPacks,
   type CoinDeps,
 } from "./iap/coin-purchase";
+import { agreeToTerms, askTermsStanding } from "./legal/terms-agreement";
 import { celebrateFounder } from "./iap/founder-celebration";
 import type {
   FitMode,
@@ -725,6 +726,7 @@ export class AccountUI {
               this.loadAvatar(version),
               this.loadDens(version),
               this.loadBlocked(version),
+              askTermsStanding(account.id, (path) => this.api(path)),
             ];
         // Bought but not yet granted (the app closed, no network): sent
         // again now, never in the way of signing in.
@@ -1289,6 +1291,11 @@ export class AccountUI {
     }
     this.confirmedGuestLogout = false;
     await this.signOutHere();
+  }
+  /** The front door's Terms panel: your yes, kept with the account. */
+  async agreeToTerms() {
+    if (this.account)
+      await agreeToTerms(this.account.id, (path, body) => this.api(path, body));
   }
   /** Your avatar in your frame, as the header shows it (title screen). */
   identityPicture() {

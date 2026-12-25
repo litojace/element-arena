@@ -46,6 +46,8 @@ export type GateStatus =
   | "loading"
   | "title"
   | "connecting"
+  /** Its card is filled by screens/terms-gate.ts. */
+  | "terms"
   | "signed-out"
   | "error"
   | "unavailable"

@@ -1,6 +1,7 @@
 // Canned answers for the account REST API (see apps/server/src/accounts.ts).
 import { rankAt } from "../../../packages/shared/src/accounts";
 import { MYTHIC_SHARDS } from "../../../packages/shared/src/shop";
+import { termsAnswer } from "./terms-fake";
 const U = "11111111-1111-4111-8111-111111111111";
 const today = new Date().toISOString().slice(0, 10);
 const title = (n: number, name: string, color: string) => ({
@@ -301,6 +302,7 @@ window.fetch = async (input, init) => {
     // How the Lobby tour ended, kept with the account (migration
     // 20261121090000): window.__tour is what the account has; each ending
     // the client sends is pushed to window.__tourEnds.
+    if (url.pathname === "/api/account/terms") return termsAnswer(init);
     if (url.pathname === "/api/account/tour") {
       const f = window as unknown as {
         __tour?: string | null;

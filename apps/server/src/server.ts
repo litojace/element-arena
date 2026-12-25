@@ -1,4 +1,5 @@
 import { petLoadoutOf } from "../../../packages/shared/src/pets.js";
+import { TERMS_VERSION } from "../../../packages/shared/src/terms.js";
 import { FighterAppearance, PortraitChoice } from "./fighter-appearance.js";
 import { ServerDiagnostics } from "./diagnostics.js";
 import { PresenceHistory } from "./presence-history.js";
@@ -136,6 +137,7 @@ import { COIN_PACKS_API } from "../../../packages/shared/src/coin-packs.js";
 import { FOUNDER_API } from "./iap/founder-routes.js";
 import { iapBodies } from "./iap/route-kit.js";
 import { installIapRoutes, type IapOptions } from "./iap/routes.js";
+import { installTermsRoutes } from "./legal/terms-routes.js";
 import { installMailRoutes } from "./mail/routes.js";
 import { storyConfig, type StoryConfig } from "./story/config.js";
 import { installStoryRoutes } from "./story/routes.js";
@@ -230,6 +232,8 @@ export function createArenaServer(
     accounts?: AccountProvider;
     /** The stores' checks and the purchases' records (tests pass fakes). */
     iap?: IapOptions;
+    /** The Terms in force (terms.ts), for tests to set. */
+    termsVersion?: string | null;
     /** Collect tick/broadcast/CPU/memory/byte measurements (see diagnostics.ts). */
     diagnostics?: boolean;
     /**
@@ -1406,6 +1410,8 @@ export function createArenaServer(
     connectionLog,
     options.autoTick !== false,
   );
+  const { termsVersion = TERMS_VERSION } = options;
+  installTermsRoutes(app, accounts, termsVersion);
   // System mail (mail/routes.ts): open games hear that mail came.
   installMailRoutes(app, accounts, {
     notify(target) {
