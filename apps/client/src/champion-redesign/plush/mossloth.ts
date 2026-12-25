@@ -285,17 +285,18 @@ const arm = (
     dir === "left"
       ? SIDE.fill
       : `${edge}${name === "armL" ? mirroredPath(SHOULDER) : SHOULDER}`,
-    bodyCoat(k, t.fur, dir),
-    underHead(k, t.fur.deep) +
+    dir === "left" ? "none" : bodyCoat(k, t.fur, dir),
+    (dir === "left" ? "" : underHead(k, t.fur.deep)) +
       armLight(
         k,
         name,
         t.fur,
         [
-          [0, 128],
+          [0, dir === "left" ? 133 : 128],
           [0, 170],
         ],
         t.fur.mid,
+        dir === "left" ? 0.3 : 0.5,
       ) +
       shag(t, strokes),
     { outline: edge },

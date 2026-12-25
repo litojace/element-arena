@@ -428,7 +428,12 @@ const pyrandaIn = (b: Build): Redesign => ({
     if (ctx.arms === "raised")
       Object.assign(
         layers,
-        raisedArms(k, dir, { fur: sock, pad: t.belly, sleeve: ctx.sleeve }),
+        raisedArms(k, dir, {
+          fur: sock,
+          pad: t.belly,
+          sleeve: ctx.sleeve,
+          lined: true,
+        }),
       );
     return { layers, defs: k.take() };
   },

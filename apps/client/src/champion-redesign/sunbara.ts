@@ -493,6 +493,7 @@ export const sunbaraRedesign: Redesign = {
       Object.assign(
         layers,
         raisedArms(k, dir, {
+          lined: true,
           fur: { lit: t.p.mid, coat: t.p.mid, mid: t.coat, ink: t.p.dark },
           pad: t.snout,
           sleeve,
