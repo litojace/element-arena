@@ -17,7 +17,8 @@
  * Cheap: one canvas the size of the pet, about nine images a frame, drawn
  * only while the Lobby shows (it rests under a screen, as the fighter's rig
  * does). With Reduce motion, at Low graphics, or before its parts are
- * painted, it is one still picture, drawn once.
+ * painted, it is one still picture, drawn once; it fades in, and at Low a
+ * Mythical's rises as it does.
  */
 import { PET_FX_FRAME, petFrameVars } from "./pet-frame";
 import type { PetSkin } from "../../../../packages/shared/src/pets";
@@ -44,7 +45,11 @@ import { mythicSprites, type MythicSprite } from "./mythic-fx";
 import { drawWithMythic, standAt } from "./mythic-fx-canvas";
 import { drawStillPet } from "./mythic-still";
 import { drawRigParts } from "./rig-canvas";
-import { withEntrance, type WholePose } from "./mythic-entrance";
+import {
+  withEntrance,
+  withEntranceTop,
+  type WholePose,
+} from "./mythic-entrance";
 import { reducedMotion, reducedMotionQuery } from "../reduced-motion";
 import { FrameCap } from "../frame-cap";
 import { lowGraphics } from "../graphics-quality";
@@ -201,7 +206,7 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
       c.scale(anim.face * pose.sx, pose.sy);
       // Where it stands, not its box's middle, on its spot (petStandX).
       c.translate(-50 - petStandX(skin, anim.view), -92);
-      const m = anim.matrices(mats);
+      const m = withEntranceTop(anim.matrices(mats), skin, anim.view, entering);
       // A Mythical's aura and head sprites round its parts (mythic-fx.ts).
       const a = anim;
       mythicSprites(
@@ -344,6 +349,10 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
     anim.reset(false, "front");
     canvas = document.createElement("canvas");
     canvas.className = "lobby-pet";
+    // At Low its parts never move: a Mythical arrives as one picture
+    // (themes/poster/lobby-pet.css).
+    if (next.mythic && lowGraphics() && !reducedMotion())
+      canvas.classList.add("arrives-light");
     petFrameVars(canvas);
     // Its shadow: the Lobby's ink, the shape every place draws
     // (pets/lobby-pet-shadow.ts).

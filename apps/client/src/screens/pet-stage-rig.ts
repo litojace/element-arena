@@ -36,6 +36,7 @@ import { drawRigParts } from "../pets/rig-canvas";
 import {
   ENTRANCE_SECONDS,
   withEntrance,
+  withEntranceTop,
   type WholePose,
 } from "../pets/mythic-entrance";
 import {
@@ -255,7 +256,12 @@ export function createPetStageRig(env: StageEnv) {
     g.scale(anim!.face * pose.sx * q.sx, pose.sy * q.sy);
     // Where it stands, not its box's middle, on the ring (petStandX).
     g.translate(-50 - petStandX(skin!, anim!.view), -92);
-    const m = anim!.matrices(mats);
+    const m = withEntranceTop(
+      anim!.matrices(mats),
+      skin!,
+      anim!.view,
+      entering,
+    );
     // A Mythical's aura and head sprites round its parts (mythic-fx.ts).
     mythicSprites(
       skin!,

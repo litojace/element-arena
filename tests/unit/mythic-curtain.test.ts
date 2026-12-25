@@ -12,9 +12,14 @@ import {
 import {
   CURTAIN_RAYS,
   mythicSprites,
+  type MythicSprite,
 } from "../../apps/client/src/pets/mythic-fx";
-import { entranceSprites } from "../../apps/client/src/pets/mythic-entrance";
-import { hex, light, unlight } from "../../apps/client/src/pets/pet-colour";
+import {
+  dark,
+  hex,
+  light,
+  unlight,
+} from "../../apps/client/src/pets/pet-colour";
 
 // Aurora Bloom's curtain of light (docs/pets/mythic.md): a light tint of its
 // accent, which alone fades into a light backdrop, over an edge in its accent.
@@ -169,23 +174,24 @@ describe("Aurora Bloom's curtain of light", () => {
       expect(Math.abs(rayLight(u + 0.01) - rayLight(u))).toBeLessThan(0.03);
   });
 
-  it("is one curtain: its aura and its entrance draw it in the same light", () => {
-    const aura = mythicSprites(
+  it("arrives in the skin's own green over a deeper violet, both off the floor", () => {
+    const rise: MythicSprite[] = [];
+    mythicSprites(
       aurora,
       1,
-      { view: "front", moving: false },
-      [],
-    ).find((s) => s.kind === "ray");
-    const rise: { kind: string; color: string }[] = [];
-    entranceSprites(
-      aurora,
-      aurora.mythic!.entrance,
-      0.4,
-      [50, 30],
-      (kind, _l, _x, _y, _r, _a, _al, color) => rise.push({ kind, color }),
+      { view: "front", moving: false, entranceT: 0.6 },
+      rise,
     );
-    const entranceRay = rise.find((s) => s.kind === "ray");
-    expect(aura?.color).toBe(curtainLight(aurora));
-    expect(entranceRay?.color).toBe(curtainLight(aurora));
+    const curtains = rise.filter((s) => s.kind === "sweep");
+    expect(curtains.map((s) => s.color)).toEqual([
+      dark(aurora.colors.body2!, 0.3),
+      aurora.colors.accent,
+    ]);
+    // Behind it, on the floor whatever its pose, taller than the pet.
+    for (const s of curtains) {
+      expect(s.layer).toBe("back");
+      expect(s.space).toBe("ground");
+      expect(s.y - s.r).toBeLessThan(0);
+    }
   });
 });

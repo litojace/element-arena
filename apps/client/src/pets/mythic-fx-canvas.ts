@@ -10,6 +10,7 @@ import { CURTAIN_RAYS, SIGIL_ASPECT, type MythicSprite } from "./mythic-fx";
 import { curtainEdge } from "./mythic-curtain";
 import { ORBIT_GLINT, ORBIT_PENS } from "./mythic/nebula-rings";
 import { RING_NEAR_REACH, RING_OVERLAP } from "./mythic/kit";
+import { drawSweep, drawWarp } from "./mythic/arrival-light";
 import { dark, hex, light } from "./pet-colour";
 
 /** A four-point star (a glint, a spark). */
@@ -403,6 +404,12 @@ function sprite(g: CanvasRenderingContext2D, s: MythicSprite, t: number) {
     case "sigil":
       sigil(g, s);
       break;
+    case "sweep":
+      drawSweep(g, s, t);
+      break;
+    case "warp":
+      drawWarp(g, s);
+      break;
     case "ring":
     case "arc": {
       // A ring of water or light (`a` its height to its width; an arc one
@@ -414,7 +421,7 @@ function sprite(g: CanvasRenderingContext2D, s: MythicSprite, t: number) {
       g.lineCap = "butt";
       if (!half || s.layer === "back") {
         g.beginPath();
-        g.ellipse(s.x, s.y, s.r, s.r * s.a, 0, 0, TAU);
+        g.ellipse(s.x, s.y, s.r, s.r * s.a, s.tilt ?? 0, 0, TAU);
         g.globalAlpha = s.alpha * 0.28;
         g.lineWidth = 3.6;
         g.stroke();

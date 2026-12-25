@@ -15,9 +15,12 @@ import type {
   PetMythicEntrance,
   PetSkin,
 } from "../../../../packages/shared/src/pets";
+import type { PetView } from "./pet-art";
 import type { MythicSprite, MythicSpriteKind } from "./mythic-fx";
-import { light } from "./pet-colour";
-import { curtainLight } from "./mythic-curtain";
+import { easeIn, easeOut, life, mix, pop, span } from "../skins/fx-timing";
+import { ringOrbit } from "./mythic/nebula-rings";
+import { dark, light } from "./pet-colour";
+import { scaledAbout, topPivot, type Mat, type PetBone } from "./pet-rig";
 
 /** How long an entrance lasts (s). */
 export const ENTRANCE_SECONDS = 1.4;
@@ -54,9 +57,15 @@ export function entrancePose(ent: PetMythicEntrance, e: number): WholePose {
       };
     }
     case "aurora-rise": {
-      // It rises on its light, unfurling tall.
-      const up = bump(q);
-      return { lift: 9 * up, tilt: 0, sx: 1 - 0.05 * up, sy: 1 + 0.1 * up };
+      // Down small over its bud, then up tall as the flower opens.
+      const wait = bump(q / 0.42),
+        up = bump((q - BLOOM_OPENS) / 0.62);
+      return {
+        lift: 9 * up,
+        tilt: 0,
+        sx: 1 + 0.05 * wait - 0.05 * up,
+        sy: 1 - 0.07 * wait + 0.09 * up,
+      };
     }
     case "tide-rise": {
       // It dips into a ripple and rises out of it.
@@ -91,19 +100,78 @@ export function entrancePose(ent: PetMythicEntrance, e: number): WholePose {
       };
     }
     case "warp": {
-      // Stretched wide by the warp, snapping back with a wobble.
-      const pull = bump(q / 0.45),
-        wob = Math.sin(clamp((q - 0.35) / 0.65, 0, 1) * Math.PI * 3);
-      const fade = 1 - clamp((q - 0.35) / 0.65, 0, 1);
+      // Far off in the warp, then out of it: a little too big, settling.
+      const far = life(q, 0, 0.14, 0.24, RING_SNAPS),
+        out = bump((q - RING_SNAPS + 0.04) / 0.34);
       return {
         lift: 0,
         tilt: 0,
-        sx: 1 + 0.28 * pull + 0.06 * wob * fade,
-        sy: 1 - 0.14 * pull - 0.04 * wob * fade,
+        sx: 1 - 0.27 * far + 0.09 * out,
+        sy: 1 - 0.27 * far + 0.07 * out,
       };
     }
   }
 }
+
+/** When (0–1 of the entrance) Aurora Bloom's bud starts to open. */
+const BLOOM_OPENS = 0.32;
+/** When Nebula Shell's ring snaps round it. */
+const RING_SNAPS = 0.46;
+
+/**
+ * Its ornament's size as it arrives, about where it grows: Aurora Bloom's
+ * flower folds into a bud, then opens, a little too wide at first.
+ */
+export function entranceTop(
+  ent: PetMythicEntrance | undefined,
+  e: number | null,
+): { sx: number; sy: number } {
+  if (ent !== "aurora-rise" || e === null) return TOP_REST;
+  const q = clamp(e / ENTRANCE_SECONDS, 0, 1);
+  const open =
+    q < BLOOM_OPENS
+      ? 1 - easeOut(span(q, 0, 0.15))
+      : pop(span(q, BLOOM_OPENS, BLOOM_OPENS + 0.26));
+  const wide = 0.2 * bump((q - BLOOM_OPENS - 0.06) / 0.4);
+  return {
+    sx: mix(0.3, 1, open) + wide,
+    sy: mix(0.86, 1, open) + 0.3 * wide,
+  };
+}
+const TOP_REST = { sx: 1, sy: 1 };
+
+/** The rig's bones this frame with its ornament at that size, in place. */
+export function withEntranceTop(
+  bones: Partial<Record<PetBone, Mat>>,
+  skin: PetSkin,
+  view: PetView,
+  e: number | null,
+) {
+  const size = entranceTop(skin.mythic?.entrance, e);
+  if (size !== TOP_REST && bones.accTop)
+    bones.accTop = scaledAbout(
+      bones.accTop,
+      topPivot(skin, view, [50, 30]),
+      size,
+    );
+  return bones;
+}
+
+/**
+ * Its ring as it arrives, `reach` its size to its own: Nebula Shell's is
+ * away while it comes, then closes in from wide and snaps round it.
+ */
+export function entranceRing(
+  ent: PetMythicEntrance,
+  e: number | null,
+): { reach: number; alpha: number } {
+  if (ent !== "warp" || e === null) return RING_REST;
+  const q = clamp(e / ENTRANCE_SECONDS, 0, 1);
+  if (q < 0.12) return { reach: 1, alpha: 1 - q / 0.12 };
+  const close = span(q, RING_SNAPS - 0.12, RING_SNAPS + 0.04);
+  return { reach: mix(1.7, 1, easeIn(close)), alpha: clamp(close / 0.7, 0, 1) };
+}
+const RING_REST = { reach: 1, alpha: 1 };
 
 /** A whole-pet pose with its entrance's laid over it (`out`, reused). */
 export function withEntrance(
@@ -134,7 +202,7 @@ type Put = (
   a: number,
   alpha: number,
   color: string,
-) => void;
+) => MythicSprite;
 
 /** A light tint of a skin's colour, made once per skin and colour. */
 const tints = new Map<string, string>();
@@ -153,6 +221,7 @@ export function entranceSprites(
   skin: PetSkin,
   ent: PetMythicEntrance,
   e: number,
+  view: PetView,
   [px, py]: readonly [number, number],
   put: Put,
 ) {
@@ -199,27 +268,32 @@ export function entranceSprites(
       break;
     }
     case "aurora-rise": {
-      // Its curtain sweeps up from the ground in one bright pass; motes
-      // rise round it.
-      put(
-        "ray",
-        "back",
-        50,
-        GROUND - 46 * q,
-        1,
-        0,
-        3 * bump(q),
-        curtainLight(skin),
-      );
+      // Two curtains of its light sweep up from the floor behind it, the
+      // far one its violet, and lift away as they fade; motes rise in them.
+      const height = 122 * easeOut(span(q, 0.04, 0.46));
+      const away = 20 * easeIn(span(q, 0.62, 1));
+      for (const [color, turn, tall, strong] of [
+        [dark(c.body2 ?? c.trim, 0.3), 2.2, 1, 0.95],
+        [c.accent, 0, 0.88, 1],
+      ] as const)
+        put(
+          "sweep",
+          "back",
+          50,
+          GROUND - 2 - away,
+          height * tall,
+          turn,
+          strong * life(q, 0.04, 0.2, 0.6, 1),
+          color,
+        ).space = "ground";
       for (let i = 0; i < 6; i++) {
-        const s = i / 6;
-        const u = clamp((q - s * 0.4) / 0.6, 0, 1);
+        const u = span(q, 0.2 + 0.05 * i, 0.72 + 0.05 * i);
         put(
           "mote",
-          i % 2 ? "front" : "back",
-          50 + (i - 2.5) * 13,
-          GROUND - 4 - 60 * u,
-          2.4,
+          "back",
+          50 + (i - 2.5) * 17,
+          GROUND - 8 - 66 * u,
+          2.2,
           0,
           bump(u),
           i % 2 ? c.trim : tint(skin, "accent"),
@@ -331,36 +405,32 @@ export function entranceSprites(
       break;
     }
     case "warp": {
-      // Warp lines rush in from both sides; stars glint as it snaps back.
-      const u = clamp(q / 0.45, 0, 1);
-      for (let i = 0; i < 6; i++) {
-        const side = i % 2 ? 1 : -1;
-        const y = 40 + (i >> 1) * 16;
-        const len = 22 * (1 - u);
-        const x = 50 + side * (12 + 60 * (1 - u));
-        put(
-          "streak",
-          "front",
-          x,
-          y,
-          len,
-          side > 0 ? 0 : Math.PI,
-          u < 1 ? 0.85 : 0,
-          i % 3 ? "#ffffff" : tint(skin, "trim"),
+      // Long streaks rush in from all round and shorten into it.
+      const rush = span(q, 0.02, RING_SNAPS + 0.04);
+      for (const [color, turn] of [
+        [c.accent, 0.1],
+        [c.body2 ?? c.trim, 0.31],
+      ] as const)
+        put("warp", "back", 50, 56, 86, turn, 1, color).sx = rush;
+      // One pulse runs out from its ring as it snaps shut, on both sides
+      // of it as the ring is: its near half under its head.
+      const ring = ringOrbit(view),
+        pulse = span(q, RING_SNAPS + 0.04, 0.94);
+      for (const layer of ["back", "front"] as const) {
+        const half = put(
+          "orbit",
+          layer,
+          ring.cx,
+          ring.cy,
+          ring.rx * mix(1, 1.5, easeOut(pulse)),
+          ring.ry / ring.rx,
+          pulse > 0 ? 0.8 * (1 - pulse) ** 1.3 : 0,
+          c.accent,
         );
+        half.tilt = ring.tilt;
+        half.bone = "body";
+        if (layer === "front") half.after = "body";
       }
-      const g = bump((q - 0.4) / 0.5);
-      for (let i = 0; i < 3; i++)
-        put(
-          "glint",
-          "front",
-          30 + i * 20,
-          30 + (i % 2) * 14,
-          3 * g,
-          0,
-          g,
-          "#ffffff",
-        );
       break;
     }
   }

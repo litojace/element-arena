@@ -29,7 +29,11 @@ import {
   signatureSprites,
   type PetSignature,
 } from "./mythic-signature";
-import { ENTRANCE_SECONDS, entranceSprites } from "./mythic-entrance";
+import {
+  ENTRANCE_SECONDS,
+  entranceRing,
+  entranceSprites,
+} from "./mythic-entrance";
 
 export type MythicSpriteKind =
   | "streak"
@@ -62,7 +66,16 @@ export type MythicSpriteKind =
    * woven inside and a band of gems turning (`a` its turn; seen at
    * SIGIL_ASPECT, height to width).
    */
-  | "sigil";
+  | "sigil"
+  /**
+   * The light two of them arrive in (mythic/arrival-light.ts), never in a
+   * match: Aurora Bloom's curtain sweeping up from the floor (`r` its
+   * height, `a` its folds' turn) and the streaks Nebula Shell comes out of
+   * (`r` how far out they start, `sx` how far through their rush in they
+   * are, `a` the first one's angle).
+   */
+  | "sweep"
+  | "warp";
 export interface MythicSprite {
   kind: MythicSpriteKind;
   layer: "back" | "front" | "top";
@@ -197,6 +210,8 @@ export function spriteOver(
     case "orbit":
     case "ray":
     case "sigil":
+    case "sweep":
+    case "warp":
       return false;
     case "fish":
       return fishOver(b, s.x, s.y, s.r);
@@ -663,6 +678,8 @@ export function mythicSprites(
       // canvases, `o.orbit`): glowing, its far half and glow behind the
       // shell, its near half just after it (under its head).
       const ring = ringOrbit(o.view);
+      // As it arrives it is away, then snaps round it (mythic-entrance.ts).
+      const snap = entranceRing(m.entrance, o.entranceT ?? null);
       if (o.orbit)
         for (const near of [false, true]) {
           const s = put(
@@ -670,9 +687,9 @@ export function mythicSprites(
             near ? "front" : "back",
             ring.cx,
             ring.cy,
-            ring.rx,
+            ring.rx * snap.reach,
             ring.ry / ring.rx,
-            1,
+            snap.alpha,
             c.accent,
           );
           s.tilt = ring.tilt;
@@ -698,12 +715,12 @@ export function mythicSprites(
         const s = put(
           "planet",
           front ? "front" : "back",
-          x,
-          y,
+          ring.cx + (x - ring.cx) * snap.reach,
+          ring.cy + (y - ring.cy) * snap.reach,
           lerp(i ? 1.75 : 2.1, i ? 2.15 : 2.6, u),
           // The first wears a little ring of its own.
           i ? 0 : 1,
-          1,
+          snap.alpha,
           depth >= 0 ? light(base, 0.12 * depth) : dark(base, 0.22 * -depth),
         );
         s.depth = depth;
@@ -742,7 +759,7 @@ export function mythicSprites(
   // ---- its entrance ----
   const e = o.entranceT;
   if (e != null && e >= 0 && e < ENTRANCE_SECONDS)
-    entranceSprites(skin, m.entrance, e, [px, py], put);
+    entranceSprites(skin, m.entrance, e, o.view, [px, py], put);
 
   // ---- never over its face: what comes near it fades, on every layer
   // (one moving from behind to in front changes nothing as it does).

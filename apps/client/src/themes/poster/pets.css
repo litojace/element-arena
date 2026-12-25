@@ -106,6 +106,18 @@
   :root[data-ui="poster"] .pet-stage-power {
     bottom: 8px;
   }
+  /* The pet stands low, its widest magic circle just clear of those words,
+     as large as leaves room over it for the highest any pet reaches there:
+     World Seed's tree as it springs up, 1.4 of its box over its floor (it
+     was cut flat by the stage's edge, 25 Dec;
+     tests/visual/pet-stage-room.spec.ts). */
+  :root[data-ui="poster"] .pet-stage-show {
+    place-items: end center;
+  }
+  :root[data-ui="poster"] .pet-stage-pet {
+    width: min(78%, (100cqh - 46px) * 0.68, 280px);
+    margin: 0 0 2px;
+  }
 }
 
 /* ── the three pets ── */

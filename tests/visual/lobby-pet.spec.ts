@@ -441,6 +441,62 @@ for (const how of ["reduced", "low"] as const)
     }
   });
 
+// What a player owns never disappears on a weak phone, it gets lighter
+// (owner, 22 Dec 2026): at Low, where no part moves, a Mythical still
+// arrives, one finished picture rising as it fades in; with Reduce motion it
+// only fades. Both by the compositor alone: opacity and translate.
+for (const { how, pet, moves } of [
+  { how: "low", pet: "pet-shellkin-nebula", moves: ["opacity", "translate"] },
+  { how: "low", pet: "pet-quillpup-classic", moves: ["opacity"] },
+  { how: "reduced", pet: "pet-shellkin-nebula", moves: ["fade"] },
+] as const)
+  test(`${pet} comes in by ${moves.join(" and ")} with ${how === "low" ? "Low graphics" : "Reduce motion"}`, async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      viewport: { width: 844, height: 390 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    try {
+      const page = await context.newPage();
+      await page.addInitScript((low) => {
+        if (low) localStorage.setItem("ea-graphics", "low");
+        const seen = new Set<string>();
+        (window as any).__petMoves = seen;
+        const note = (e: Event) => {
+          if (!(e.target as Element).matches?.(".lobby-pet")) return;
+          seen.add(
+            e instanceof TransitionEvent
+              ? e.propertyName
+              : (e as AnimationEvent).animationName.replace("lobby-pet-", ""),
+          );
+        };
+        addEventListener("transitionrun", note, true);
+        addEventListener("animationstart", note, true);
+      }, how === "low");
+      if (how === "reduced") await askReducedMotion(page, true).catch(() => {});
+      await shopServer(page, taking(pet));
+      const errors = await openLobby(page);
+      const shown = page.locator("#lobby-fighter > .lobby-pet");
+      await expect(shown).toHaveClass(/is-ready/, { timeout: 20_000 });
+      await settle(page);
+      await expect(shown).toHaveCSS("opacity", "1");
+      expect(
+        await shown.evaluate((el) => {
+          const { translate } = getComputedStyle(el);
+          return /[1-9]/.test(translate) ? translate : "at rest";
+        }),
+      ).toBe("at rest");
+      expect(
+        await page.evaluate(() => [...(window as any).__petMoves].sort()),
+      ).toEqual(moves);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+
 // Taps on the Lobby after Settings has been open (owner, 8 Dec: "pet bị
 // chớp chớp theo tap"). Settings gave its Graphics click to everything
 // carrying data-graphics, the Lobby's layer too: each tap then chose a

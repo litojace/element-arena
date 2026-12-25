@@ -13,6 +13,7 @@ import {
   type MythicSprite,
 } from "../../apps/client/src/pets/mythic-fx";
 import { ENTRANCE_SECONDS } from "../../apps/client/src/pets/mythic-entrance";
+import { SWEEP_HALF } from "../../apps/client/src/pets/mythic/arrival-light";
 import { ringPoint } from "../../apps/client/src/pets/mythic/nebula-rings";
 import { VOID_MOON } from "../../apps/client/src/pets/mythic/void-mane";
 
@@ -29,6 +30,29 @@ function reach(s: MythicSprite) {
     case "ray":
       // Its rays from 12 to 88 across, rising up to 19 over its hem (+4).
       return { x0: 10, x1: 90, y0: s.y - 25, y1: s.y + 6 };
+    case "sweep":
+      // Its hem waves 4.5 either way (mythic/arrival-light.ts).
+      return {
+        x0: s.x - SWEEP_HALF,
+        x1: s.x + SWEEP_HALF,
+        y0: s.y - s.r - 5,
+        y1: s.y + 5,
+      };
+    case "warp":
+      // Its longest streaks start 1.18 of its reach out, less below.
+      return {
+        x0: s.x - 1.18 * s.r,
+        x1: s.x + 1.18 * s.r,
+        y0: s.y - 1.18 * s.r,
+        y1: s.y + 0.5 * s.r,
+      };
+    case "orbit":
+      return {
+        x0: s.x - s.r - 4,
+        x1: s.x + s.r + 4,
+        y0: s.y - s.r * (s.a + Math.sin(s.tilt ?? 0)) - 4,
+        y1: s.y + s.r * (s.a + Math.sin(s.tilt ?? 0)) + 4,
+      };
     case "sigil":
       return {
         x0: s.x - s.r - 2,

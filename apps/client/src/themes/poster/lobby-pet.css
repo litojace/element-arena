@@ -40,8 +40,31 @@
 :root[data-ui="poster"] .lobby-layer .lobby-pet.is-ready {
   opacity: 1;
 }
-:root[data-ui="poster"]:where([data-motion="reduced"]) .lobby-layer .lobby-pet {
-  transition: none;
+/* At Low graphics a Mythical still arrives (what a player owns never
+   disappears on a weak phone, it gets lighter; owner, 22 Dec 2026): its
+   finished picture rises onto the floor as it fades in, moved on the layer
+   it already has, so nothing is painted again (lobby-pet-rig.ts sets the
+   class). */
+:root[data-ui="poster"] .lobby-layer .lobby-pet.arrives-light {
+  translate: 0 7%;
+  transition:
+    opacity 0.4s ease-out,
+    translate 0.45s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+:root[data-ui="poster"] .lobby-layer .lobby-pet.arrives-light.is-ready {
+  translate: 0 0;
+}
+/* With Reduce motion every pet only fades in: by an animation, since that
+   switch stops every transition (style.css). */
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  .lobby-layer
+  .lobby-pet.is-ready {
+  animation: lobby-pet-fade 0.3s ease-out;
+}
+@keyframes lobby-pet-fade {
+  from {
+    opacity: 0;
+  }
 }
 
 /* Its shadow: the Lobby's ink, as its fighter's (--lobby-shadow-ink,
