@@ -224,6 +224,7 @@ import { canvasBody, canvasDisplay } from "../canvas-fonts";
 import { canvas2d } from "../app/canvas2d";
 import type { PlazaScreenOptions } from "./plaza-screen";
 import { paintGround, paintedMap } from "./plaza-painted";
+import { StillGround } from "./still-ground";
 import {
   BOARD,
   CAFE,
@@ -420,6 +421,8 @@ export function openPlaza(options: PlazaScreenOptions) {
 
   /* ---------- background prerender ---------- */
   const bg = document.createElement("canvas");
+  /** …and as last drawn, while the camera rests. */
+  const stillGround = new StillGround();
   /** Cancels the hidden Plaza's pending ground release (hide/show). */
   let idleRelease: (() => void) | undefined;
   const requestIdle = (run: () => void) => {
@@ -5401,8 +5404,8 @@ export function openPlaza(options: PlazaScreenOptions) {
         by0 = Math.max(-GM, vy0),
         bx1 = Math.min(W + GM, vx1),
         by1 = Math.min(H + GM, vy1);
-      if (bx1 > bx0 && by1 > by0)
-        g.drawImage(
+      const ground = (to: CanvasRenderingContext2D) =>
+        to.drawImage(
           bg,
           bx0 + GM,
           by0 + GM,
@@ -5413,6 +5416,9 @@ export function openPlaza(options: PlazaScreenOptions) {
           bx1 - bx0,
           by1 - by0,
         );
+      if (bx1 > bx0 && by1 > by0)
+        if (photo) ground(g);
+        else stillGround.draw(g, ground);
       drawFieldLife(g, time, reduced, vx0, vy1, vx1);
     }
     // Where a click sent you, on the ground under everyone.
@@ -6673,6 +6679,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       keys.clear();
       probe?.pause();
       layer.style.display = "none";
+      stillGround.release();
       // Where memory is short (an iPhone), the painted ground (a 3300 × 2300
       // canvas, 30 MB, with the world around the Plaza) is painted again on return instead of kept behind
       // the Lobby.
