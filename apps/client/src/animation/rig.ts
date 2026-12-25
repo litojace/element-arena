@@ -83,6 +83,7 @@ import {
   paletteFor,
   type SkinLook,
 } from "../creature-design";
+import { fadeWhole } from "./whole-fade";
 import { rigGroundDrop } from "../ground";
 import {
   castingHand,
@@ -442,6 +443,7 @@ export class FighterRig {
         ?.key.slice(body.length) ?? "";
     for (const a of assets) this.layers.set(a.key, a);
     this.root = scene.add.container(0, 0);
+    fadeWhole(scene, this.root);
     this.twins = new TwinOrder(this.root);
     this.effects = battleCurves(scene.add.graphics());
     this.under = battleCurves(scene.add.graphics());
