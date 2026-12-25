@@ -40,7 +40,7 @@ export function setPerfSource(
 
 /**
  * A walkable scene's lines (the Plaza): the frames it drew, its
- * canvas, and Auto's measuring ("auto 57 fps", "slow 1/3" while it counts
+ * canvas, how long our own code held the page's thread for one, and Auto's measuring ("auto 57 fps", "slow 1/3" while it counts
  * slow windows towards Low; "auto off" when High or Low was picked, or once
  * the scene is Low).
  */
@@ -53,7 +53,11 @@ export function sceneLines(
   const auto = probe
     ? `auto ${probe.lastFps ? `${Math.round(probe.lastFps)} fps` : "measuring"}${probe.slow ? `, slow ${probe.slow}/${AUTO_SLOW_WINDOWS}` : ""}`
     : "auto off";
-  return `${name} ${drawn.stats().fps} fps · ${canvas.width}x${canvas.height}\n${auto}`;
+  const { fps, stepMs, stepP95Ms } = drawn.stats();
+  return (
+    `${name} ${fps} fps · ${canvas.width}x${canvas.height}\n` +
+    `our code ${stepMs} ms a frame (p95 ${stepP95Ms})\n${auto}`
+  );
 }
 
 /** Show or hide the table to match the saved setting. */
@@ -80,14 +84,15 @@ function openPerfHud() {
     page.frame(now);
     frame = requestAnimationFrame(tick);
   });
-  // How busy the main thread is (Chrome only): our code or the GPU?
+  // The frames of 50 ms and more (Chrome only): our code or the GPU?
   const busy = watchMainBusy();
   const ios = isIOSDevice();
   // (Low read each time: Settings or Auto can change it while it shows.)
   const device = () =>
     `dpr ${devicePixelRatio} ${screen.width}x${screen.height}${ios ? (largeIPad(ios) ? " iPad-L" : " iOS") : ""}${lowGraphics() ? " Low" : ""}`;
   const show = () => {
-    const lines = [`page ${page.stats().screenHz || "?"} Hz`];
+    const { screenHz, gapP95Ms } = page.stats();
+    const lines = [`page ${screenHz || "?"} Hz · frames p95 ${gapP95Ms} ms`];
     for (const source of sources.values()) {
       try {
         const extra = source();

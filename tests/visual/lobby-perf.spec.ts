@@ -53,12 +53,14 @@ test("five taps on Graphics show the frame-rate table over every screen", async 
   // The page's frame rate; the Lobby fighter's frames, our own drawing time
   // and its canvas; the device. (A screen this machine draws too slowly to
   // judge reads "?".)
-  await expect(text).toContainText(/^page (\d+|\?) Hz\nfighter \d+ fps/);
+  await expect(text).toContainText(
+    /^page (\d+|\?) Hz · frames p95 [\d.]+ ms\nfighter \d+ fps/,
+  );
   await expect(text).toContainText(/ours [\d.]+ ms \(max [\d.]+\)/);
   await expect(text).toContainText(/canvas \d+x\d+ @[\d.]+x tex/);
   await expect(text).toContainText(/dpr \d/);
-  // How busy the main thread is (Chrome's long animation frames).
-  await expect(text).toContainText(/main \d+% busy \(js \d+%, render \d+%\)/);
+  // The frames of 50 ms and more (Chrome's long animation frames).
+  await expect(text).toContainText(/long frames \d+% \(js \d+%, render \d+%\)/);
   // Beside the rail, on the screen, clear of PLAY; touches go through it
   // but for its ×.
   const screen = { x: 0, y: 0, width: 844, height: 390 };
@@ -79,7 +81,7 @@ test("five taps on Graphics show the frame-rate table over every screen", async 
   await expect(page.locator(".fit-room")).toBeVisible();
   await expect(line).toBeVisible();
   await expect(text).toContainText(
-    /^page (\d+|\?) Hz\nmain \d+% busy[^\n]*\ndpr/,
+    /^page (\d+|\?) Hz · frames p95 [\d.]+ ms\nlong frames \d+%[^\n]*\ndpr/,
   );
   await page.locator(".fit-room .ui-close").first().click();
   // (A closed Shop stays in the page, hidden, for its next open: ui/hub-panel.ts park.)
@@ -90,7 +92,7 @@ test("five taps on Graphics show the frame-rate table over every screen", async 
   await expect(page.locator(".plaza-layer #pz-cv")).toBeVisible();
   await expect(line).toBeVisible();
   await expect(text).toContainText(
-    /^page (\d+|\?) Hz\nplaza \d+ fps · \d+x\d+\nauto (measuring|\d+ fps|off)/,
+    /^page (\d+|\?) Hz · frames p95 [\d.]+ ms\nplaza \d+ fps · \d+x\d+\nour code [\d.]+ ms a frame \(p95 [\d.]+\)\nauto (measuring|\d+ fps|off)/,
   );
   await snap(page, info, "perf-hud-plaza");
   await page.click('#hub-scenes [data-hub-scene="lobby"]');
