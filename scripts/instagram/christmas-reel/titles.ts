@@ -1,7 +1,7 @@
 /** The words at the end, in the game's own heading font, inside Instagram's
  *  clear area (nothing above 250 px or below 1580 px). */
 import antonVi from "../../../apps/client/src/themes/poster/fonts/anton-vietnamese-400-normal.woff2?url";
-import { canvas, ease, picture, snowOn, W, type G } from "./kit";
+import { canvas, ease, snowOn, W, type G } from "./kit";
 import { MARK, TITLE } from "./story";
 
 const anton = "/assets/fonts/anton-latin-400-normal.woff2";
@@ -9,9 +9,10 @@ const WORDS = "MERRY CHRISTMAS";
 const MARK_WORDS = ["TUSSLE", "TAILS"] as const;
 const S = 2;
 /** The words' line. */
-const LINE_Y = 368;
-/** The wordmark under it, clear of the star at rest. */
-const MARK_Y = 387;
+const LINE_Y = 362;
+/** The wordmark under it, clear of the star at rest: its line and size. */
+const MARK_Y = 436;
+const MARK_SIZE = 52;
 
 export async function loadFonts() {
   const faces = [
@@ -41,89 +42,96 @@ function mustDraw(family: string, text: string) {
     throw new Error(`${family} does not draw: ${lost.join(" ")}`);
 }
 
-function paintWords() {
-  const ink = canvas(W * S, 260 * S);
-  const g = ink.g;
-  g.scale(S, S);
-  g.font = "400 122px Anton";
-  g.textAlign = "center";
-  g.textBaseline = "alphabetic";
-  g.letterSpacing = "3px";
-  const wide = g.measureText(WORDS).width;
-  if (wide > W - 168) throw new Error(`"${WORDS}" is ${wide} px wide`);
-  const f = g.createLinearGradient(0, 60, 0, 190);
-  f.addColorStop(0, "#fff8e6");
-  f.addColorStop(1, "#ffe2b0");
-  g.fillStyle = f;
-  g.fillText(WORDS, W / 2, 186);
-  const caps = snowOn(ink.c, 24, { gap: 30, salt: 8, above: 7 });
-  const all = canvas(W * S, 260 * S);
-  const a = all.g;
-  a.scale(S, S);
-  a.font = g.font;
-  a.textAlign = "center";
-  a.letterSpacing = "3px";
-  // A warm glow, then a firm brown foot to stand out from the night.
+/** Some words of one colour, lighter at the top. */
+type Run = { text: string; top: string; foot: string };
+/** The heading's size: the brown edge and the glow are drawn for it. */
+const SIZE = 122;
+
+/**
+ * One line of the heading's letters, on the film's width: a warm glow, a firm
+ * brown foot and edge to stand out from the night, the words, and `snow` on
+ * them. `line` is the letters' foot in the picture.
+ */
+function lettering(
+  runs: Run[],
+  size: number,
+  o: { height: number; line: number; snow?: number },
+) {
+  const k = size / SIZE;
+  const { height, line } = o;
+  const layer = () => {
+    const { c, g } = canvas(W * S, height * S);
+    g.scale(S, S);
+    g.font = `400 ${size}px Anton`;
+    g.letterSpacing = `${3 * k}px`;
+    return { c, g };
+  };
+  const ink = layer();
+  const wide = runs.map((r) => ink.g.measureText(r.text).width);
+  const all = wide.reduce((a, b) => a + b, 0);
+  const words = runs.map((r) => r.text).join("");
+  if (all > W - 168) throw new Error(`"${words}" is ${all} px wide`);
+  let from = (W - all) / 2;
+  const placed = runs.map((r, i) => {
+    const x = from;
+    from += wide[i];
+    return { ...r, x };
+  });
+  for (const r of placed) {
+    const f = ink.g.createLinearGradient(0, line - 126 * k, 0, line + 4 * k);
+    f.addColorStop(0, r.top);
+    f.addColorStop(1, r.foot);
+    ink.g.fillStyle = f;
+    ink.g.fillText(r.text, r.x, line);
+  }
+  const out = layer();
+  const a = out.g;
   a.save();
   a.shadowColor = "rgba(255,180,92,.85)";
-  a.shadowBlur = 40 * S;
+  a.shadowBlur = 40 * k * S;
   a.fillStyle = "#7a3b1c";
-  a.fillText(WORDS, W / 2, 192);
+  for (const r of placed) a.fillText(r.text, r.x, line + 6 * k);
   a.restore();
   a.lineJoin = "round";
   a.strokeStyle = "#6a3018";
-  a.lineWidth = 7;
-  a.strokeText(WORDS, W / 2, 190);
-  a.drawImage(ink.c, 0, 0, W, 260);
-  a.drawImage(caps, 0, 0, W, 260);
-  return all.c;
-}
-async function paintMark() {
-  const icon = await picture("/icons/arena-192.png");
-  const w = 300,
-    h = 76;
-  const { c, g } = canvas(w * S, h * S);
-  g.scale(S, S);
-  const plate = (dx: number, dy: number, fill: string) => {
-    g.beginPath();
-    g.moveTo(18 + dx, 5 + dy);
-    g.lineTo(w - 12 + dx, 5 + dy);
-    g.lineTo(w - 24 + dx, h - 11 + dy);
-    g.lineTo(6 + dx, h - 11 + dy);
-    g.closePath();
-    g.fillStyle = fill;
-    g.fill();
-  };
-  plate(6, 6, "rgba(10,10,30,.55)");
-  plate(0, 0, "#17131c");
-  g.fillStyle = "#fff";
-  g.fillRect(25, 12, 46, 46);
-  g.drawImage(icon, 27, 14, 42, 42);
-  g.font = "400 36px Anton";
-  g.textBaseline = "alphabetic";
-  g.letterSpacing = "0.6px";
-  g.fillStyle = "#fff";
-  g.fillText(MARK_WORDS[0], 84, 50);
-  const x = 84 + g.measureText(MARK_WORDS[0]).width;
-  g.fillStyle = "#ffcf52";
-  g.fillText(MARK_WORDS[1], x, 50);
-  return { c, w, h };
+  a.lineWidth = 7 * k;
+  for (const r of placed) a.strokeText(r.text, r.x, line + 4 * k);
+  a.drawImage(ink.c, 0, 0, W, height);
+  if (o.snow) {
+    const caps = snowOn(ink.c, o.snow, { gap: 30, salt: 8, above: 7 });
+    a.drawImage(caps, 0, 0, W, height);
+  }
+  return (g: G, foot: number) => g.drawImage(out.c, 0, foot - line, W, height);
 }
 
+const CREAM = { top: "#fff8e6", foot: "#ffe2b0" };
+const GOLD = { top: "#ffdc70", foot: "#ffc33c" };
+
 /** (The fonts are loaded first: loadFonts.) */
-export async function makeTitles() {
-  const words = paintWords();
-  const mark = await paintMark();
+export function makeTitles() {
+  const heading = lettering([{ text: WORDS, ...CREAM }], SIZE, {
+    height: 260,
+    line: 186,
+    snow: 24,
+  });
+  const mark = lettering(
+    [
+      { text: MARK_WORDS[0], ...CREAM },
+      { text: MARK_WORDS[1], ...GOLD },
+    ],
+    MARK_SIZE,
+    { height: 120, line: 80 },
+  );
   return (g: G, t: number) => {
     const a = ease(t, TITLE, TITLE + 0.6);
     if (a) {
       g.globalAlpha = a;
-      g.drawImage(words, 0, LINE_Y - 186 - 14 * (1 - a), W, 260);
+      heading(g, LINE_Y - 14 * (1 - a));
     }
     const b = ease(t, MARK, MARK + 0.4);
     if (b) {
       g.globalAlpha = b;
-      g.drawImage(mark.c, (W - mark.w) / 2, MARK_Y, mark.w, mark.h);
+      mark(g, MARK_Y);
     }
     g.globalAlpha = 1;
   };

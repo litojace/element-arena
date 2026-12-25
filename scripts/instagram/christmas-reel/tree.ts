@@ -312,6 +312,10 @@ function drift(g: G, on: number) {
   g.fill();
   g.filter = "none";
 }
+/** The star's rays: the three on top stop short of the wordmark. */
+const RAYS = { up: 80, long: 150, short: 105 };
+const rayLength = (i: number) =>
+  i < 2 || i === 9 ? RAYS.up : i % 2 ? RAYS.short : RAYS.long;
 /** Soft long rays that turn very slowly. */
 function rays(g: G, x: number, y: number, on: number, t: number) {
   g.save();
@@ -319,7 +323,7 @@ function rays(g: G, x: number, y: number, on: number, t: number) {
   g.rotate((t - STAR) * 0.05);
   g.globalCompositeOperation = "lighter";
   for (let i = 0; i < 10; i++) {
-    const len = (i % 2 ? 105 : 150) * on;
+    const len = rayLength(i) * on;
     const f = g.createLinearGradient(0, 0, 0, -len);
     f.addColorStop(0, `rgba(255,220,140,${0.3 * on})`);
     f.addColorStop(1, "rgba(255,220,140,0)");
