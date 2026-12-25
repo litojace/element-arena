@@ -794,7 +794,7 @@ export const underDress =
             [100, 146],
             [140, 146],
           ],
-          14,
+          -14,
           PEARL.deep,
           0.75,
           true,

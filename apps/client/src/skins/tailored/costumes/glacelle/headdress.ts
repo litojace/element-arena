@@ -236,19 +236,24 @@ const stiffCap = (dir: TailorView["dir"]) => (k: Kit) => {
           0.62,
           true,
         ) +
-        fading(
-          k,
-          "wlit",
-          [
-            [l + 13, 40],
-            [l + 10, 60],
-            [l + 10, 82],
-          ],
-          9,
-          HEMP.light,
-          0.42,
-          true,
-        ),
+        // The light on its near side fades both ways: felt has no hard gloss.
+        [8, -8]
+          .map((width) =>
+            fading(
+              k,
+              `wlit${width > 0 ? "l" : "r"}`,
+              [
+                [l + 17, 40],
+                [l + 14, 60],
+                [l + 14, 82],
+              ],
+              width,
+              HEMP.light,
+              0.42,
+              true,
+            ),
+          )
+          .join(""),
     ) +
     coinRow(beads, 2.5) +
     coins(
