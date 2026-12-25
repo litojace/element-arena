@@ -172,6 +172,15 @@
   /* The Lobby bobs a still up and down, off the ground it stands on here. */
   animation: none;
 }
+/* A live victory scene has a canvas of its own (stage-scene/scene-canvas.ts),
+   in a box the size of the fighter's, behind it: without a size that box is
+   0 by 0 and the scene is a flat line. */
+:root[data-ui="poster"] .rx-actor > .stage-scene-place {
+  inset: 0;
+}
+:root[data-ui="poster"] .rx-actor > .lobby-fighter-art {
+  z-index: 1;
+}
 /* A still's victory scene reaches past its fighter's box. */
 :root[data-ui="poster"] .rx-actor.is-still svg {
   overflow: visible;

@@ -2230,6 +2230,8 @@
   "results-stage.spec.ts › a still winner keeps its whole scene, then its aura (calm)": 35.0,
   "results-stage.spec.ts › a still winner keeps its whole scene, then its aura (low)": 39.6,
   "results-stage.spec.ts › a tap brings the others in at once": 37.2,
+  "results-stage.spec.ts › duel-win: a live victory scene stands around its winner, behind it": 40,
+  "results-stage.spec.ts › raid-four: a live victory scene stands around its winner, behind it": 40,
   "results-stage.spec.ts › raid-four: you celebrate alone, then your side comes in": 43.0,
   "results-stage.spec.ts › teams-win: you celebrate alone, then your side comes in": 36.8,
   "results-stage.spec.ts › without a scene of your own, everyone is there from the start": 32,

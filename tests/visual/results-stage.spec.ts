@@ -66,6 +66,35 @@ test("without a scene of your own, everyone is there from the start", async ({
   expect(Math.min(...(await others(page)))).toBe(1);
 });
 
+// Its box had no size here (only the Lobby's fighters gave it one): every
+// scene was a flat line at the top of its fighter, or not to be seen.
+for (const name of ["duel-win", "raid-four"])
+  test(`${name}: a live victory scene stands around its winner, behind it`, async ({
+    page,
+  }) => {
+    await playOut(page, end(name), { ...PHONE, victory: "meteor-finale" });
+    const place = page.locator(".rx-actor > .stage-scene-place");
+    await expect(place).toBeVisible();
+    const { scene, box, fighter, over } = await place.evaluate((el) => {
+      const actor = el.parentElement!,
+        size = (e: Element) => {
+          const { width, height } = e.getBoundingClientRect();
+          return { width, height };
+        },
+        z = (e: Element) => Number(getComputedStyle(e).zIndex);
+      return {
+        scene: size(el.querySelector("canvas")!),
+        box: size(el),
+        fighter: size(actor),
+        over: z(actor.querySelector(".lobby-fighter-art")!) > z(el),
+      };
+    });
+    expect(box).toEqual(fighter);
+    expect(scene.height).toBeGreaterThan(fighter.height);
+    expect(scene.width).toBeGreaterThan(fighter.width);
+    expect(over).toBe(true);
+  });
+
 // What a player owns never disappears (CLAUDE.md, "Cosmetics show at every
 // graphics level"): stills stand there on Low and with Reduce motion. Their
 // scene was cut at the edges of its box, and the aura of a winner stepping
