@@ -27,6 +27,7 @@ import { menuIcon } from "../../menu-icons";
 import { RAID_SPLASH } from "../../raid-splash-art";
 import { spireLandmarkArt } from "./spire-landmark";
 import { esc } from "../../ui/components";
+import { elementToken } from "../../ui/element-token";
 import { comicById } from "../comic/comics";
 import { goalText } from "../story-goal-words";
 import { stampMark } from "../chapter-stamp";
@@ -44,7 +45,7 @@ import {
   type WorldView,
   startsChapter,
 } from "./world-model";
-import { elementToken, keeperToken, regionColor } from "./region-look";
+import { keeperToken, regionColor } from "./region-look";
 import { WORLD_SPIRE, WORLD_START } from "./world-regions";
 import {
   encoreBlock,
