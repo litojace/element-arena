@@ -153,7 +153,7 @@ function poseDesign(design: string) {
 }
 
 /** The boss on an empty board, and where its weak points are on it. */
-async function drawBoss(boss: keyof BossDesigns, cue: object = {}) {
+export async function drawBoss(boss: keyof BossDesigns, cue: object = {}) {
   const { seats, show } = POSED[boss];
   let scene!: Phaser.Scene, paint: (() => void) | undefined;
   await new Promise<void>((ready) => {
@@ -225,7 +225,7 @@ function onlyTheBoss(scene: Phaser.Scene) {
 }
 
 /** The box round what is seen on a board. */
-function seenOn(board: HTMLCanvasElement) {
+export function seenOn(board: HTMLCanvasElement) {
   const { width, height } = board,
     { data } = context(board).getImageData(0, 0, width, height);
   let [x0, y0, x1, y1] = [width, height, -1, -1];

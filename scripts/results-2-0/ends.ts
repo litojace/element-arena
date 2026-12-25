@@ -12,7 +12,7 @@ import {
   pushUntilBattle,
   skipTour,
 } from "../../tests/visual/helpers";
-import { ISLAND, setInsets } from "../../tests/visual/ui-measure";
+import { ISLAND, setInsets, type Insets } from "../../tests/visual/ui-measure";
 import { payoutOf, stageRef } from "../../packages/shared/src/story/rewards";
 import { storyStage } from "../../packages/shared/src/story/catalog";
 
@@ -79,11 +79,16 @@ const raidPlay = `s.raid.contributions = { me: { ...(s.raid.contributions?.me ??
 const raid = (won: boolean) =>
   `${raidPlay} s.phase = "finished"; s.raid.result = "${won ? "victory" : "defeat"}"; s.raid.resultId = "${REF}"; s.raid.rewardStatus = "saved"; s.raid.elapsed = 104; s.raid.revives = 1; s.raid.downs = 2;`;
 
-const win = (before: number, after: number, next: object) => ({
+const win = (
+  before: number,
+  after: number,
+  next: object,
+  rank = "Flare III",
+) => ({
   rating: after,
   before,
   matches: 21,
-  rank: "Flare III",
+  rank,
   previousRank: "Flare III",
   next,
 });
@@ -125,6 +130,14 @@ export const ENDS: End[] = [
     end: duel(true),
     pay: { xpBefore: 4060, coins: 95 },
     rating: win(1112, 1126, { name: "Flare II", at: 1140 }),
+  },
+  {
+    name: "duel-busy",
+    what: "1v1, thắng, lên cấp và thăng hạng",
+    room: { kind: "pvp", mode: "duel" },
+    end: duel(true),
+    pay: { xpBefore: 4060, coins: 95 },
+    rating: win(1132, 1146, { name: "Flare I", at: 1175 }, "Flare II"),
   },
   {
     name: "duel-saving",
@@ -193,6 +206,13 @@ export const ENDS: End[] = [
     pay: CLIMB,
   },
   {
+    name: "raid-four",
+    what: "Raid, bốn người, hạ boss",
+    room: { kind: "raid", boss: "grumblecrag" },
+    end: `const kai = s.players.find((p) => p.id === "p2"); s.players.push({ ...kai, id: "p3", name: "Rae", character: "tidefin" }, { ...kai, id: "p4", name: "Mina", character: "coilemur" }); ${raid(true)} Object.assign(s.raid.contributions, { p3: { damage: 2960, revives: 0, pillars: 1 }, p4: { damage: 2540, revives: 0, pillars: 0 } });`,
+    pay: CLIMB,
+  },
+  {
     name: "raid-wipe",
     what: "Raid, thua boss",
     room: { kind: "raid", boss: "grumblecrag" },
@@ -244,6 +264,16 @@ export const ENDS: End[] = [
 ];
 
 export const SIZE = { width: 852, height: 393 };
+/** The phone it is seen on: its safe areas and its language. */
+export interface Look {
+  inset: Insets;
+  lang: "en" | "vi" | "es";
+}
+/** An iPhone with the Dynamic Island, SIZE wide. */
+export const PHONE: Look = { inset: ISLAND, lang: "en" };
+/** A small phone (667×375) has no notch. */
+export const SMALL = { width: 667, height: 375 };
+export const NO_INSET: Insets = { left: 0, right: 0, bottom: 0, top: 0 };
 
 /** The account before the match, and what it holds once saved. */
 async function account(page: Page, end: End) {
@@ -275,11 +305,15 @@ async function account(page: Page, end: End) {
 }
 
 /** Opens the client and plays `end` out, up to its results on the screen. */
-export async function playOut(page: Page, end: End) {
+export async function playOut(page: Page, end: End, look: Look = PHONE) {
   await skipTour(page);
   await account(page, end);
+  await page.addInitScript(
+    (lang) => localStorage.setItem("ea-locale", lang),
+    look.lang,
+  );
   const errors = await openHub(page);
-  await setInsets(page, ISLAND);
+  await setInsets(page, look.inset);
   const room = end.room;
   if (room.kind === "story") await openStory(page, room.stage, room.mode);
   else {
@@ -295,7 +329,7 @@ export async function playOut(page: Page, end: End) {
     else await createRoom(page);
   }
   await pushUntilBattle(page);
-  await setInsets(page, ISLAND);
+  await setInsets(page, look.inset);
   await answerReports(page, end);
   await finish(page, end);
   await saved(page, end);

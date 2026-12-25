@@ -1,9 +1,11 @@
 /**
- * The five ends the owner compares, as the one shape every kind of match
+ * The ends the owner looks at, as the one shape every kind of match
  * would hand the new results screen: a result, what it paid, the way on.
  * A direction draws these slots and never asks which mode it is. The numbers
  * are those the harness's match really ended with (ends.ts).
  */
+import type { Ground } from "./ground";
+
 export type Mood = "win" | "loss" | "fine";
 export interface Actor {
   champion: string;
@@ -21,6 +23,34 @@ export interface Reward {
   label: string;
   /** Where you stand now, 0 to 1. */
   bar?: { from: number; to: number };
+}
+/** A big moment: its medal, its word, what came with it. */
+export interface Moment {
+  /** A colour token, or a rank's own colour (accounts.ts RANKS). */
+  color: string;
+  mark: string;
+  title: string;
+  note: string;
+}
+/** Everything else a match tells, one tap away. */
+export interface Details {
+  title: string;
+  /** The recap: a head, then a row for each fighter. */
+  table: {
+    head: string[];
+    rows: { name: string; you?: boolean; cells: number[] }[];
+  };
+  tiles: {
+    icon: string;
+    color: string;
+    label: string;
+    value: string;
+    gain: string;
+    note: string;
+    bar: { from: number; to: number };
+  }[];
+  lines: string[];
+  buttons: { icon: string; label: string }[];
 }
 export interface View {
   /** The end it is drawn from (ends.ts). */
@@ -41,15 +71,13 @@ export interface View {
   next?: string;
   main: { label: string; icon: string; note?: string };
   leave: string;
-  /** The court's picture: how far in, and which point of it is centred. */
-  court: {
-    zoom: number;
-    x: number;
-    y: number;
-    /** A box (CSS px) where the match's fighters stand, and how far to its
-     *  left the bare floor that covers them lies. */
-    cover?: { x: number; y: number; w: number; h: number; from: number };
-  };
+  ground: Ground;
+  /** Seconds into the victory the picture is taken at, if not the best moment of
+   *  the scene you own: a team is shown with its feet back on the floor. */
+  at?: number;
+  /** What only a few matches bring, the biggest first: two at most. */
+  moments?: Moment[];
+  details?: Details;
 }
 
 const YOU: Actor = {
@@ -58,11 +86,13 @@ const YOU: Actor = {
   mood: "win",
   you: true,
 };
-const DOJO: View["court"] = {
-  zoom: 1.76,
-  x: 0,
-  y: 0,
-  cover: { x: 392, y: 146, w: 72, h: 88, from: 74 },
+const KAI: Actor = { champion: "cindrake", name: "Kai", mood: "loss" };
+const DOJO: Ground = { kind: "court", id: "classic", foot: 0.5, x: 640 };
+const DUEL = {
+  mode: { token: "--mode-duel", word: "1v1 Duel", place: "Bamboo Dojo" },
+  main: { label: "Rematch", icon: "again", note: "0/2 ready" },
+  leave: "Lobby",
+  ground: DOJO,
 };
 const xp: Reward = {
   kind: "xp",
@@ -75,59 +105,102 @@ const coins = (n: number): Reward => ({
   gain: `+${n}`,
   label: "Coins",
 });
+const rank = (
+  gain: string,
+  label: string,
+  from: number,
+  to: number,
+): Reward => ({ kind: "rank", gain, label, bar: { from, to } });
 
 export const VIEWS: View[] = [
   {
+    ...DUEL,
     end: "duel-win",
     what: "1v1, thắng",
-    mode: { token: "--mode-duel", word: "1v1 Duel", place: "Bamboo Dojo" },
     mood: "win",
     title: "Victory!",
     line: "3 – 1 against Kai",
-    actors: [
-      { ...YOU, victory: "twin-spark" },
-      { champion: "cindrake", name: "Kai", mood: "loss" },
-    ],
-    rewards: [
-      coins(45),
-      xp,
-      {
-        kind: "rank",
-        gain: "+14",
-        label: "Flare III",
-        bar: { from: 0.53, to: 0.77 },
-      },
-    ],
+    actors: [{ ...YOU, victory: "twin-spark" }, KAI],
+    rewards: [coins(45), xp, rank("+14", "Flare III", 0.2, 0.6)],
     next: "Flare II in 14 points",
-    main: { label: "Rematch", icon: "again", note: "0/2 ready" },
-    leave: "Lobby",
-    court: DOJO,
   },
   {
+    ...DUEL,
     end: "duel-loss",
     what: "1v1, thua",
-    mode: { token: "--mode-duel", word: "1v1 Duel", place: "Bamboo Dojo" },
     mood: "loss",
     title: "Good fight!",
     line: "1 – 3 against Kai",
-    actors: [
-      { ...YOU, mood: "loss" },
-      { champion: "cindrake", name: "Kai", mood: "win" },
-    ],
-    rewards: [
-      coins(10),
-      xp,
+    actors: [{ ...YOU, mood: "loss" }, KAI],
+    rewards: [coins(10), xp, rank("−12", "Flare III", 0.6, 0.26)],
+    next: "Flare II is 26 points away",
+  },
+  {
+    ...DUEL,
+    end: "duel-busy",
+    what: "1v1, thắng, lên cấp và thăng hạng",
+    mood: "win",
+    title: "Victory!",
+    line: "3 – 1 against Kai",
+    actors: [{ ...YOU, victory: "season-ember-victory" }, KAI],
+    moments: [
       {
-        kind: "rank",
-        gain: "−12",
-        label: "Flare III",
-        bar: { from: 0.77, to: 0.57 },
+        color: "#ff8a4c",
+        mark: "II",
+        title: "Flare II!",
+        note: "Rank up",
+      },
+      {
+        color: "var(--tx-time)",
+        mark: "16",
+        title: "Level 16!",
+        note: "+30 coins",
       },
     ],
-    next: "Flare II is 26 points away",
-    main: { label: "Rematch", icon: "again", note: "0/2 ready" },
-    leave: "Lobby",
-    court: DOJO,
+    rewards: [
+      coins(95),
+      { ...xp, label: "Lv 16", bar: { from: 0, to: 185 / 475 } },
+      rank("+14", "Flare II", 0, 0.17),
+    ],
+    next: "Flare I in 29 points",
+    details: {
+      title: "Details",
+      table: {
+        head: ["Dealt", "Taken", "KOs", "Combos"],
+        rows: [
+          { name: "tester", you: true, cells: [1480, 975, 3, 4] },
+          { name: "Kai", cells: [830, 1210, 1, 1] },
+        ],
+      },
+      tiles: [
+        {
+          icon: "star",
+          color: "var(--r-epic)",
+          label: "Season",
+          value: "Tier 2",
+          gain: "+250",
+          note: "300 / 800 to tier 3",
+          bar: { from: 50 / 800, to: 300 / 800 },
+        },
+        {
+          icon: "user",
+          color: "#d69a6a",
+          label: "Mastery",
+          value: "Bronze",
+          gain: "+1",
+          note: "Voltkit 12 · Silver at 15: 100 coins",
+          bar: { from: 6 / 10, to: 7 / 10 },
+        },
+      ],
+      lines: [
+        "XP: Match 75 · Missions 50 · Spark 125",
+        "You vs Kai: 4–3 all time",
+      ],
+      buttons: [
+        { icon: "friends", label: "Add friend" },
+        { icon: "share", label: "Share result" },
+      ],
+    },
   },
   {
     end: "ffa-third",
@@ -139,32 +212,42 @@ export const VIEWS: View[] = [
     actors: [
       { ...YOU, mood: "fine", place: 3 },
       { champion: "tidefin", name: "Rae", mood: "win", place: 1 },
-      { champion: "cindrake", name: "Kai", mood: "fine", place: 2 },
+      { ...KAI, mood: "fine", place: 2 },
       { champion: "auralynx", name: "Mina", mood: "loss", place: 4 },
     ],
     rewards: [xp],
     next: "Just 1 round behind Kai",
     main: { label: "Rematch", icon: "again", note: "0/4 ready" },
     leave: "Lobby",
-    court: DOJO,
+    ground: DOJO,
   },
   {
-    end: "raid-clear",
-    what: "Raid, hạ boss",
-    mode: { token: "--mode-raids", word: "Boss raid", place: "2 raiders" },
+    end: "raid-four",
+    what: "Raid, bốn người, hạ boss",
+    mode: { token: "--mode-raids", word: "Boss raid", place: "4 raiders" },
     mood: "win",
     title: "Cragmuff defeated!",
-    line: "1:44 together · 8,015 damage",
-    actors: [YOU, { champion: "cindrake", name: "Kai", mood: "win" }],
+    line: "1:44 together · 13,515 damage",
+    actors: [
+      { ...KAI, mood: "win" },
+      YOU,
+      { champion: "tidefin", name: "Rae", mood: "win" },
+      { champion: "coilemur", name: "Mina", mood: "win" },
+    ],
     boss: "grumblecrag",
+    at: 2.8,
     rewards: [
       // Main's party reward (PARTY_WIN), not on claude/game-2-0 yet.
-      { kind: "coins", gain: "+60", label: "First win with a friend today!" },
+      {
+        kind: "coins",
+        gain: "+60",
+        label: "Your first win with a friend today!",
+      },
       xp,
     ],
-    main: { label: "Run again", icon: "again", note: "0/2 ready" },
+    main: { label: "Run again", icon: "again", note: "0/4 ready" },
     leave: "Menu",
-    court: { zoom: 1.45, x: 0.35, y: 0 },
+    ground: { kind: "raid", id: "raid-coliseum", foot: 0.5, x: 620 },
   },
   {
     end: "spire-fall",
@@ -181,6 +264,6 @@ export const VIEWS: View[] = [
     next: "Clear floor 4 for a new best",
     main: { label: "Climb again", icon: "again", note: "From floor 1" },
     leave: "Menu",
-    court: { zoom: 1.2, x: 0.3, y: 0.3 },
+    ground: { kind: "spire", id: "1", floor: 4, foot: 0.55, x: 640 },
   },
 ];

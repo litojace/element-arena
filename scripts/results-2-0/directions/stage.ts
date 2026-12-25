@@ -1,8 +1,7 @@
 /**
- * Runs in the harness's page: draws one end's View as direction A or B over
- * the finished match, with the game's own live rigs (the Lobby's stage) and
- * the scenes they own. A mock-up for the owner to choose from, not the
- * screen itself.
+ * Runs in the harness's page: draws one end's View on its own court, with
+ * the game's own live rigs (the Lobby's stage) and the scenes they own. A
+ * mock-up for the owner to choose from, not the screen itself.
  */
 import {
   mountShopPreview,
@@ -14,15 +13,15 @@ import {
   type Move,
 } from "../../../apps/client/src/animation/champion-moves";
 import { menuIcon, coinIcon } from "../../../apps/client/src/menu-icons";
-import { raidGuideBossFor } from "../../../apps/client/src/raid-guide-art";
-import type { CharacterId } from "@arena/shared";
-import Phaser from "phaser";
-import { creatureSvg } from "../../../apps/client/src/creature-design";
-import { installGraphicsRenderer } from "../../../apps/client/src/graphics-render";
-import type { Actor, Reward, View } from "./views";
+import { SELECTION_PREVIEW } from "../../../apps/client/src/shop-preview-layout";
+import { SIGNATURE_VICTORIES } from "../../../apps/client/src/skins/signature";
+import { beatenBoss } from "./boss";
+import { detailsSheet } from "./details";
+import { paintGround } from "./ground";
+import { medal } from "./medal";
+import type { Actor, Moment, Reward, View } from "./views";
+import { inLanguage, type Lang, type Shared } from "./words";
 import "./directions.css";
-
-export type Direction = "a" | "b";
 
 /** Beaten but fine: head sunk, ears down, arms hanging, a slow breath. */
 const slump: Move = (s) => {
@@ -37,9 +36,11 @@ const slump: Move = (s) => {
   s.squash(1 + 0.03 * down, 1 - 0.05 * down);
 };
 
-const figure = (a: Actor, slot: string) => {
+/** Your mark, over your head where others stand with you. */
+const mark = (you: string) => `<figcaption>${you}</figcaption>`;
+const figure = (a: Actor, slot: string, you = "") => {
   const look = a.victory ? { victory: a.victory } : {};
-  return `<figure class="rx-actor ${slot} is-${a.mood}${a.you ? " is-you" : ""}" data-mood="${a.mood}"${a.place ? ` data-place="${a.place}"` : ""}><div class="lobby-fighter-art fighter-rig-stage" aria-label="${a.name}" data-preview-champion="${a.champion}" data-preview-item="${a.champion}" data-preview-look="${encodeURIComponent(JSON.stringify(look))}" data-preview-action="idle" data-preview-moves></div></figure>`;
+  return `<figure class="rx-actor ${slot} is-${a.mood}${a.you ? " is-you" : ""}" data-mood="${a.mood}"${a.place ? ` data-place="${a.place}"` : ""}><div class="lobby-fighter-art fighter-rig-stage" aria-label="${a.name}" data-preview-champion="${a.champion}" data-preview-item="${a.champion}" data-preview-look="${encodeURIComponent(JSON.stringify(look))}" data-preview-action="idle" data-preview-moves></div>${a.you && you ? mark(you) : ""}</figure>`;
 };
 const REWARD_ICON: Record<Reward["kind"], string> = {
   coins: coinIcon("rx-coin"),
@@ -52,42 +53,34 @@ const reward = (r: Reward) =>
 const button = (cls: string, icon: string, label: string) =>
   `<button type="button" class="ui-btn ${cls}">${menuIcon(icon as never)}<span>${label}</span></button>`;
 
-/** A step of the podium: a stone block, lit from above. */
-const step = (a: Actor) =>
-  `<span class="rx-step is-${a.place}${a.you ? " is-you" : ""}"><i>${a.place}</i><small>${a.you ? "You" : a.name}</small></span>`;
-/** Free-for-all's own part in A: everybody's place, drawn small. */
-const placeRow = (actors: Actor[]) =>
-  `<ol class="rx-places">${byPlace(actors)
-    .map(
-      (a) =>
-        `<li class="${a.you ? "is-you" : ""}"><b>${a.place}</b>${creatureSvg(a.champion as CharacterId)}<span>${a.you ? "You" : a.name}</span></li>`,
-    )
-    .join("")}</ol>`;
-const byPlace = (actors: Actor[]) =>
-  [...actors].sort((a, b) => a.place! - b.place!);
+/** A step of the podium: a stone block, lit from above; yours is cream. */
+const step = (a: Actor, you: string) =>
+  `<span class="rx-step is-${a.place}${a.you ? " is-you" : ""}"><i>${a.place}</i><small>${a.you ? you : a.name}</small></span>`;
+const moment = (m: Moment) =>
+  `<li>${medal(m.color, m.mark)}<b>${m.title}</b><small>${m.note}</small></li>`;
 
-function markup(view: View, direction: Direction) {
-  const you = view.actors.find((a) => a.you)!,
-    others = view.actors.filter((a) => !a.you),
-    places = view.actors.some((a) => a.place);
-  // The row of places says who won, so it takes the line's place.
-  const own = direction === "a" && places ? placeRow(view.actors) : "";
-  const head = `<header class="rx-head"><p class="rx-mode"><b style="color:var(${view.mode.token})">${view.mode.word}</b> ${view.mode.place}</p><h2>${view.title}</h2>${own ? "" : `<p class="rx-line">${view.line}</p>`}</header>`;
+/** Who stands on the court: a podium, a raid's team, or you alone. */
+function cast({ actors, boss }: View, you: string) {
+  if (actors.some((a) => a.place)) {
+    const at = (n: number) => actors.find((a) => a.place === n)!;
+    return `<div class="rx-podium">${[2, 1, 3].map((n) => step(at(n), you)).join("")}</div>${actors.map((a) => figure(a, "", you)).join("")}<small class="rx-fourth">4 · ${at(4).name}</small>`;
+  }
+  if (boss)
+    return `<span class="rx-boss-shade"></span>${actors.map((a, i) => figure(a, `is-raider-${i + 1}`, you)).join("")}`;
+  return figure(
+    actors.find((a) => a.you)!,
+    "is-hero",
+  );
+}
+function markup(view: View, { you, details }: Shared) {
+  const head = `<header class="rx-head"><p class="rx-mode"><b style="color:var(${view.mode.token})">${view.mode.word}</b> ${view.mode.place}</p><h2>${view.title}</h2><p class="rx-line">${view.line}</p></header>`;
+  const moments = view.moments
+    ? `<ul class="rx-moments">${view.moments.map(moment).join("")}</ul>`
+    : "";
   const rewards = `<ul class="rx-rewards">${view.rewards.map(reward).join("")}</ul>`;
   const next = view.next ? `<p class="rx-next">${view.next}</p>` : "";
-  const foot = `<footer class="rx-foot">${button("is-leave", "leave", view.leave)}${button("rx-more", "more", "Details")}<span class="rx-go">${button("is-primary", view.main.icon, view.main.label)}${view.main.note ? `<small>${view.main.note}</small>` : ""}</span></footer>`;
-  const boss = view.boss
-    ? `<svg class="rx-boss" viewBox="-65 -65 130 115">${raidGuideBossFor(view.boss)}</svg>`
-    : "";
-  const stand =
-    direction === "b"
-      ? places
-        ? `<div class="rx-podium">${[2, 1, 3].map((n) => step(view.actors.find((a) => a.place === n)!)).join("")}</div>`
-        : `<div class="rx-dais"></div>`
-      : "";
-  // A shows you, and a raid's team; B shows everybody who fought.
-  const cast = direction === "b" || view.boss ? others : [];
-  return `<div class="rx-scene${places ? " has-places" : ""}" aria-hidden="true">${boss}${stand}${cast.map((a, i) => figure(a, `is-other-${i + 1}`)).join("")}${figure(you, "is-hero")}</div><div class="rx-shade"></div><div class="rx-body">${head}${own}${rewards}${next}${foot}</div>`;
+  const foot = `<footer class="rx-foot">${button("is-leave", "leave", view.leave)}${button("rx-more", "more", details)}<span class="rx-go">${button("is-primary", view.main.icon, view.main.label)}${view.main.note ? `<small>${view.main.note}</small>` : ""}</span></footer>`;
+  return `<div class="rx-shade"></div><div class="rx-scene${view.actors.length > 2 ? " is-group" : ""}" aria-hidden="true">${cast(view, you)}</div><button type="button" class="rx-chat" aria-label="Chat">${menuIcon("chat")}</button><div class="rx-body">${head}${moments}${rewards}${next}${foot}</div>`;
 }
 
 /** The largest size, up to the stylesheet's, at which the title fits. */
@@ -100,6 +93,24 @@ function fitTitle(root: HTMLElement) {
   if (wide > room)
     title.style.fontSize = `${Math.floor((size * room) / wide)}px`;
 }
+/**
+ * You as large as your whole victory scene fits left of the words: a scene
+ * states its reach (skins/signature), in the stage's units, and its last
+ * glow needs a little air past it.
+ */
+const AIR = 0.93;
+function fitScene(root: HTMLElement, view: View) {
+  const hero = root.querySelector<HTMLElement>(".is-hero"),
+    owned = view.actors.find((a) => a.you)?.victory;
+  if (!hero || !owned) return;
+  const scene = SIGNATURE_VICTORIES[owned];
+  if (!scene) throw new Error(`no victory scene called ${owned}`);
+  const room = root.querySelector(".rx-scene")!.clientWidth,
+    { width, scale } = SELECTION_PREVIEW,
+    size = (AIR * room * width) / (scene.reach.w * scale),
+    most = parseFloat(getComputedStyle(hero).width);
+  hero.style.setProperty("--size", `${Math.min(size, most)}px`);
+}
 
 const frame = () => new Promise((r) => requestAnimationFrame(r));
 /** Waits for `ready`, or says what never came. */
@@ -111,43 +122,50 @@ async function until(what: string, ready: () => boolean) {
   }
 }
 
-/** Draws `view` and stops `at` seconds into every fighter's move. */
-export async function show(
-  view: View,
-  direction: Direction,
-  court: string,
-  at: number,
-) {
+export interface Shot {
+  view: View;
+  lang: Lang;
+  /** With the Details sheet open. */
+  details?: boolean;
+  /** Seconds into every fighter's move at which it stops. */
+  at: number;
+}
+export async function show({ view: told, lang, details, at }: Shot) {
   document.querySelector(".rx")?.remove();
-  // After a match, a canvas stage misreads the battle renderer's ellipses
-  // (reported to the lead on 25 Dec 2026): Phaser's own calls, back on.
-  installGraphicsRenderer(Phaser, false);
-  const root = document.createElement("section");
-  root.className = `rx is-${direction} is-${view.mood}`;
+  const [view, shared] = inLanguage(told, lang),
+    root = document.createElement("section");
+  root.className = `rx is-${view.mood}`;
   root.dataset.end = view.end;
-  root.style.setProperty("--court", `url("${court}")`);
-  root.style.setProperty("--court-zoom", String(view.court.zoom));
-  root.style.setProperty("--court-x", `${view.court.x * 100}%`);
-  root.style.setProperty("--court-y", `${view.court.y * 100}%`);
-  root.innerHTML = markup(view, direction);
+  root.innerHTML = markup(view, shared);
+  root.prepend(paintGround(view.ground, devicePixelRatio));
   document.body.append(root);
+  if (view.boss)
+    root.querySelector(".rx-boss-shade")!.after(await beatenBoss(view.boss));
   await document.fonts.ready;
   fitTitle(root);
+  fitScene(root, view);
   for (const a of view.actors)
     if (a.mood === "loss") VICTORIES[a.champion as never] = slump as never;
   await Promise.all(
-    [...root.querySelectorAll<HTMLElement>(".rx-actor")].map(async (el) => {
-      const rig: ShopPreviewHandle = mountShopPreview(el, "lobby");
-      const stage = el.querySelector<HTMLElement>(".fighter-rig-stage")!;
-      const name = stage.dataset.previewChampion;
-      if (el.dataset.mood !== "fine")
-        await until(`${name} never moved (${rig.perf().failed})`, () =>
-          rig.play("victory", 60_000),
-        );
-      const clock = () => Number(stage.dataset.animationTime ?? 0),
-        from = clock();
-      await until(`${name} stood still`, () => clock() >= from + at * 1000);
-      rig.suspend(true);
-    }),
+    [...root.querySelectorAll<HTMLElement>(".rx-actor")].map((el) =>
+      play(el, at),
+    ),
   );
+  if (!details) return;
+  if (!view.details) throw new Error(`${view.end} has no details to show`);
+  root.insertAdjacentHTML("beforeend", detailsSheet(view.details, shared.you));
+}
+/** Plays a fighter's move up to `at` seconds and holds it there. */
+async function play(el: HTMLElement, at: number) {
+  const rig: ShopPreviewHandle = mountShopPreview(el, "lobby"),
+    stage = el.querySelector<HTMLElement>(".fighter-rig-stage")!,
+    name = stage.dataset.previewChampion;
+  if (el.dataset.mood !== "fine")
+    await until(`${name} never moved (${rig.perf().failed})`, () =>
+      rig.play("victory", 60_000),
+    );
+  const clock = () => Number(stage.dataset.animationTime ?? 0),
+    from = clock();
+  await until(`${name} stood still`, () => clock() >= from + at * 1000);
+  rig.suspend(true);
 }
