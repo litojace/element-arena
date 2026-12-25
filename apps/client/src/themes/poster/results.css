@@ -2,6 +2,20 @@
    it, and the words beside them. One set of slots for every kind of match.
    Sizes go by --u, one CSS px on a phone and more on a larger screen, so the
    picture keeps its shape. */
+/* The whole screen, past the notch: what holds the results in a battle
+   (match-overlays.ts, raid-match-end.ts, story-match-end.ts mark it). Its
+   own box in a touch battle ends at the safe areas (style.css). */
+:root[data-ui="poster"]
+  body.battle-active
+  #arena-overlay#arena-overlay.is-results:not(:empty) {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  pointer-events: auto;
+}
 :root[data-ui="poster"] .rx {
   position: absolute;
   inset: 0;
@@ -298,10 +312,13 @@
   text-shadow: var(--bare-word-edge);
 }
 :root[data-ui="poster"] .rx-beside {
+  /* In the middle of the fourth's quarter; a long name grows to the left,
+     under the steps, never to the right, under the words' buttons. */
   position: absolute;
-  left: calc(100% + 100% / 6);
+  right: calc(-100% / 3);
   bottom: calc(-24 * var(--u));
-  transform: translateX(-50%);
+  min-width: calc(100% / 3);
+  text-align: center;
   font-size: calc(12 * var(--u));
   font-weight: 700;
   text-shadow: var(--bare-word-edge);
@@ -392,6 +409,14 @@
 :root[data-ui="poster"]:lang(vi) .rx .rx-head h2 {
   padding-top: 0.2em;
 }
+/* A mark under a capital (Ạ), and letters that fill their whole square:
+   clear of the line below. */
+:root[data-ui="poster"]:is(:lang(vi), :lang(zh), :lang(ja), :lang(ko))
+  .rx
+  .rx-head
+  h2 {
+  padding-bottom: 0.06em;
+}
 :root[data-ui="poster"] :is(.rx-line, .rx-status, .rx-note > p) {
   line-height: 1.4;
   font-size: calc(14 * var(--u));
@@ -405,10 +430,14 @@
 :root[data-ui="poster"] .rx-paid .rx-status {
   font-size: calc(13 * var(--u));
 }
-:root[data-ui="poster"] .rx-status.is-saved {
+:root[data-ui="poster"] .rx-status i {
+  font-style: normal;
+  font-weight: 800;
+}
+:root[data-ui="poster"] .rx-status.is-saved i {
   color: var(--tx-ok);
 }
-:root[data-ui="poster"] .rx-status.is-error {
+:root[data-ui="poster"] .rx-status.is-error i {
   color: var(--tx-hot);
 }
 :root[data-ui="poster"] .rx-note p {
@@ -427,12 +456,15 @@
   flex-direction: column;
   justify-content: space-evenly;
   gap: calc(5 * var(--u));
+  /* On a tall screen the words stay one group in the middle of their room. */
+  max-height: calc(270 * var(--u));
+  margin-bottom: auto;
 }
-
-/* With nothing paid, the words stand together in the middle of their room. */
-:root[data-ui="poster"] .rx-head.is-alone {
+:root[data-ui="poster"] .rx-head {
   margin-top: auto;
 }
+
+/* With nothing paid, they stand closer. */
 :root[data-ui="poster"] .rx-head.is-alone + .rx-paid {
   flex: none;
   gap: calc(10 * var(--u));
@@ -451,6 +483,15 @@
 }
 :root[data-ui="poster"] .rx-words.is-tight .rx-goals li {
   min-height: calc(23 * var(--u));
+}
+/* Still too many: what a chest gave stands on one row with it. */
+:root[data-ui="poster"] .rx-words.is-tightest .rx-chest {
+  display: flex;
+}
+:root[data-ui="poster"] .rx-words.is-tightest .rx-chest-art {
+  flex: none;
+  width: calc(35 * var(--u));
+  height: calc(30 * var(--u));
 }
 :root[data-ui="poster"] .rx-paid.is-long {
   justify-content: flex-start;
@@ -549,6 +590,12 @@
   height: calc(var(--icon, 22) * var(--u));
   color: inherit;
 }
+/* A square on its corner reaches as far as the round icons beside it. */
+:root[data-ui="poster"] .rx-icon .ui-shard {
+  margin: calc(var(--icon, 22) * 0.13 * var(--u));
+  width: calc(var(--icon, 22) * 0.64 * var(--u));
+  height: calc(var(--icon, 22) * 0.64 * var(--u));
+}
 :root[data-ui="poster"] .rx-reward b {
   font: 400 calc(var(--word) * var(--u)) / 1.1 var(--font-display);
   white-space: nowrap;
@@ -613,9 +660,13 @@
   flex: none;
   height: calc(46 * var(--u));
   min-height: calc(46 * var(--u));
+  font-size: calc(15 * var(--u));
+}
+:root[data-ui="poster"] .rx-foot .ui-btn:not(.is-primary) {
+  padding-inline: calc(14 * var(--u));
 }
 /* (fit-words.ts, fitFoot.) */
-:root[data-ui="poster"] .rx-foot.is-tight > .ui-btn {
+:root[data-ui="poster"] .rx-foot.is-tight > .ui-btn:not(.is-primary) {
   padding-inline: calc(11 * var(--u));
 }
 :root[data-ui="poster"] .rx-foot .rx-more {
@@ -630,6 +681,10 @@
 :root[data-ui="poster"] .rx-go .ui-btn {
   height: calc(54 * var(--u));
   font-size: calc(19 * var(--u));
+}
+:root[data-ui="poster"] .rx-go .ui-btn svg {
+  width: calc(18 * var(--u));
+  height: calc(18 * var(--u));
 }
 :root[data-ui="poster"] .rx-foot.is-tightest {
   gap: calc(7 * var(--u));
@@ -668,7 +723,10 @@
 }
 :root[data-ui="poster"] .rx .rx-sheet .ui-panel-head {
   flex: none;
-  padding-right: max(var(--safe-right), var(--edge));
+}
+/* Its × keeps clear of the notch (it has a place of its own in the head). */
+:root[data-ui="poster"] .rx .rx-sheet .ui-close {
+  right: max(var(--safe-right), var(--close-gap));
 }
 :root[data-ui="poster"] .rx-sheet-body {
   flex: 1;
@@ -705,6 +763,8 @@
 }
 :root[data-ui="poster"] .rx-table tbody th {
   text-align: left;
+  /* The longest name takes a second line, never the numbers' room. */
+  overflow-wrap: anywhere;
   font-size: calc(14 * var(--u));
 }
 :root[data-ui="poster"] .rx-table th small {
@@ -803,6 +863,7 @@
 }
 :root[data-ui="poster"] .rx-sheet-foot .ui-btn {
   min-height: max(44px, calc(42 * var(--u)));
+  font-size: calc(14 * var(--u));
 }
 
 @media (max-width: 700px) {

@@ -212,8 +212,8 @@ const lines: Lines<typeof spire> = {
   "spire.end.saving": "Đang lưu các tầng của bạn…",
   "spire.end.saveFailed":
     "Một số tầng chưa lưu được. Kỷ lục leo Spire của bạn chưa được cập nhật.",
-  "spire.end.saved.one": "✓ Đã lưu {n} tầng vào tài khoản.",
-  "spire.end.saved.other": "✓ Đã lưu {n} tầng vào tài khoản.",
+  "spire.end.saved.one": "Đã lưu {n} tầng vào tài khoản.",
+  "spire.end.saved.other": "Đã lưu {n} tầng vào tài khoản.",
   "spire.end.firstClears": "Lần đầu qua",
   "spire.end.defeated": "Đã hạ {boss}.",
   "spire.end.zoneYours": "{zone} là của bạn.",

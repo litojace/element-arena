@@ -169,6 +169,7 @@ const lines: Lines<typeof results> = {
   "results.end.placement.other": "Còn {n} trận nữa là có hạng đầu tiên",
   "results.end.achievement": "Thành tích",
   "results.end.details": "Chi tiết",
+  "results.end.close": "Đóng",
   "results.end.room": "Phòng chờ",
   "results.end.menu": "Về menu",
   "results.end.waiting": "Đang chờ…",

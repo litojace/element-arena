@@ -172,6 +172,7 @@ const lines: Lines<typeof results> = {
   "results.end.placement.other": "A {n} partidas de tu primer rango",
   "results.end.achievement": "Logro",
   "results.end.details": "Detalles",
+  "results.end.close": "Cerrar",
   "results.end.room": "A la sala",
   "results.end.menu": "Al menú",
   "results.end.waiting": "Esperando…",

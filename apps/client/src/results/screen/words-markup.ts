@@ -5,7 +5,7 @@
  */
 import { t } from "../../i18n";
 import { esc } from "../../ui/components";
-import type { EndView, Moment, Note, Status } from "../end/view";
+import type { EndView, Moment, Note, Status, StatusTone } from "../end/view";
 import { endButton } from "./button-markup";
 import { medal } from "./medal";
 import { reward } from "./progress-markup";
@@ -44,10 +44,13 @@ const list = (name: string, items: string[]) =>
     : "";
 /** Its last two words together: none stands on a line of its own. */
 const lastTogether = (text: string) => text.replace(/ (\S+)$/, "\u00a0$1");
-const status = (s: Status | undefined) =>
-  s
-    ? `<p class="rx-status is-${s.tone}" role="status">${esc(lastTogether(s.text))}</p>`
-    : "";
+/** The words are cream whatever they say: the sign before them has the color. */
+const SIGN: Partial<Record<StatusTone, string>> = { saved: "✓", error: "!" };
+const status = (s: Status | undefined) => {
+  if (!s) return "";
+  const sign = SIGN[s.tone];
+  return `<p class="rx-status is-${s.tone}" role="status">${sign ? `<i aria-hidden="true">${sign}</i> ` : ""}${esc(lastTogether(s.text))}</p>`;
+};
 /** What comes next: here, or in Details when the words are too many. */
 export const noteMarkup = (n: Note | undefined) =>
   n

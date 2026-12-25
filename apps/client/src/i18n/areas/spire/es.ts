@@ -214,8 +214,8 @@ const lines: Lines<typeof spire> = {
   "spire.end.saving": "Guardando tus pisos…",
   "spire.end.saveFailed":
     "Algunos pisos no se pudieron guardar. Tus récords de escalada no se actualizaron.",
-  "spire.end.saved.one": "✓ {n} piso guardado en tu cuenta.",
-  "spire.end.saved.other": "✓ {n} pisos guardados en tu cuenta.",
+  "spire.end.saved.one": "{n} piso guardado en tu cuenta.",
+  "spire.end.saved.other": "{n} pisos guardados en tu cuenta.",
   "spire.end.firstClears": "Primera vez",
   "spire.end.defeated": "¡Venciste a {boss}!",
   "spire.end.zoneYours": "Ya dominas {zone}.",

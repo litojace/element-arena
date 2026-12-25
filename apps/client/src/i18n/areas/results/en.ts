@@ -174,6 +174,7 @@ export const results = {
   "results.end.placement.other": "{n} more matches to your first rank",
   "results.end.achievement": "Achievement",
   "results.end.details": "Details",
+  "results.end.close": "Close",
   "results.end.room": "Room",
   "results.end.menu": "Menu",
   "results.end.waiting": "Waiting…",

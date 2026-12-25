@@ -263,8 +263,8 @@ export const spire = {
   "spire.end.saving": "Saving your floors…",
   "spire.end.saveFailed":
     "Some floors couldn't be saved, so your climb records didn't update.",
-  "spire.end.saved.one": "✓ {n} floor saved to your account.",
-  "spire.end.saved.other": "✓ {n} floors saved to your account.",
+  "spire.end.saved.one": "{n} floor saved to your account.",
+  "spire.end.saved.other": "{n} floors saved to your account.",
   "spire.end.firstClears": "First clears",
   "spire.end.defeated": "{boss} defeated.",
   "spire.end.zoneYours": "{zone} is yours.",

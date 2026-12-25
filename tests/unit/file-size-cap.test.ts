@@ -31,7 +31,7 @@ const CAPS: Record<string, number> = {
  * (section 6, "Where new code goes"). This count may only fall: lower it
  * when a file moves into a folder or goes.
  */
-const FLAT_CLIENT_FILES = 314;
+const FLAT_CLIENT_FILES = 313;
 
 /** A new file stays under this, unless it is art (below). */
 const NEW_FILE_LINES = 1_500;

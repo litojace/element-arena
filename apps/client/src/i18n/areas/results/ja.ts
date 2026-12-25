@@ -166,6 +166,7 @@ const lines: Lines<typeof results> = {
   "results.end.placement.other": "あと{n}戦で初めてのランクが決まる",
   "results.end.achievement": "実績",
   "results.end.details": "詳細",
+  "results.end.close": "閉じる",
   "results.end.room": "部屋へ",
   "results.end.menu": "メニューへ",
   "results.end.waiting": "待機中…",

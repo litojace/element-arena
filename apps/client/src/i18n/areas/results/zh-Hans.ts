@@ -163,6 +163,7 @@ const lines: Lines<typeof results> = {
   "results.end.placement.other": "再打 {n} 场就能拿到首个段位",
   "results.end.achievement": "成就",
   "results.end.details": "详情",
+  "results.end.close": "关闭",
   "results.end.room": "回房间",
   "results.end.menu": "回菜单",
   "results.end.waiting": "等待中…",

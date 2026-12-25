@@ -210,8 +210,8 @@ const lines: Lines<typeof spire> = {
   "spire.end.saving": "층 저장 중…",
   "spire.end.saveFailed":
     "일부 층을 저장하지 못했어요. 등반 기록이 업데이트되지 않았어요.",
-  "spire.end.saved.one": "✓ {n}층을 계정에 저장했어요.",
-  "spire.end.saved.other": "✓ {n}개 층을 계정에 저장했어요.",
+  "spire.end.saved.one": "{n}층을 계정에 저장했어요.",
+  "spire.end.saved.other": "{n}개 층을 계정에 저장했어요.",
   "spire.end.firstClears": "첫 클리어",
   "spire.end.defeated": "{boss} 처치.",
   "spire.end.zoneYours": "{zone}, 이제 내 거예요.",

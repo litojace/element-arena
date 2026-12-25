@@ -98,7 +98,8 @@
   border-radius: 50%;
 }
 :root[data-ui="poster"] .story-stars-glow {
-  inset: calc(-8 * var(--u)) calc(-14 * var(--u));
+  /* Up to the screen's edge, never past it. */
+  inset: calc(-8 * var(--u)) calc(-1 * var(--edge));
   z-index: -1;
   background: radial-gradient(
     closest-side,
@@ -114,6 +115,11 @@
     color-mix(in srgb, var(--star) 26%, transparent),
     transparent
   );
+}
+
+/* Read in Details, they have had their show: no light reaches past it. */
+:root[data-ui="poster"] .rx-sheet :is(.story-stars-glow, .story-goal-glow) {
+  display: none;
 }
 
 /* ---- What it gave besides. */
@@ -171,6 +177,14 @@
   align-items: center;
   gap: calc(4 * var(--u)) calc(12 * var(--u));
   font-weight: 700;
+}
+/* As large as the words beside it, on every screen. */
+:root[data-ui="poster"] .rx-chest .ui-price {
+  font-size: calc(15 * var(--u));
+}
+:root[data-ui="poster"] .rx-chest .ui-price :is(svg, .ui-shard) {
+  width: calc(14 * var(--u));
+  height: calc(14 * var(--u));
 }
 :root[data-ui="poster"] .rx-chest-xp {
   color: var(--tx-time);

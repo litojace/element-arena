@@ -41,8 +41,9 @@ const tooMany = (words: HTMLElement) =>
 
 /**
  * Writes the words, and says what of them went to Details: the note first;
- * then all are smaller; then a story's goals are their stars alone. More
- * than that (no stage today gives it) scrolls.
+ * then all are smaller; then a story's goals are their stars alone; then a
+ * chest closes up. More than that (no stage today gives it) scrolls. A note with something to
+ * press (practice, an easier bot) is no use unseen: all are smaller first.
  */
 export function fitWords(
   words: HTMLElement,
@@ -55,16 +56,18 @@ export function fitWords(
       write(moved);
       fitNames(words);
     },
+    noteAway = () => view.note && put({ ...moved, note: true }),
+    smaller = () => {
+      words.classList.add("is-tight");
+      fitNames(words);
+    },
     steps = [
-      () => view.note && put({ ...moved, note: true }),
-      () => {
-        words.classList.add("is-tight");
-        fitNames(words);
-      },
+      ...(view.note?.offers ? [smaller, noteAway] : [noteAway, smaller]),
       () => view.story && put({ ...moved, goals: true }),
+      () => view.story?.chests.length && words.classList.add("is-tightest"),
       () => paid(words).classList.add("is-long"),
     ];
-  words.classList.remove("is-tight");
+  words.classList.remove("is-tight", "is-tightest");
   put(moved);
   // The same words in another room are not written again.
   paid(words).classList.remove("is-long");

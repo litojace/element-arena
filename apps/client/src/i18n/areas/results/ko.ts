@@ -169,6 +169,7 @@ const lines: Lines<typeof results> = {
   "results.end.placement.other": "{n}판만 더 하면 첫 랭크!",
   "results.end.achievement": "업적",
   "results.end.details": "자세히",
+  "results.end.close": "닫기",
   "results.end.room": "방으로",
   "results.end.menu": "메뉴로",
   "results.end.waiting": "기다리는 중…",

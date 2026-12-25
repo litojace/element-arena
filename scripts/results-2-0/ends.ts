@@ -32,6 +32,8 @@ const REF = "results-2-0";
 export interface Pay {
   xpBefore: number;
   coins: number;
+  /** The season's XP with it; no tier is reached without. */
+  seasonXp?: number;
 }
 const journey = (ref: string, pay: Pay) => ({
   xp: pay.xpBefore + 250,
@@ -43,7 +45,7 @@ const journey = (ref: string, pay: Pay) => ({
   ],
   season: {
     id: "2026-12",
-    xp: 1900,
+    xp: pay.seasonXp ?? 1900,
     week: "2026-W52",
     goals: {},
     completed: [],
@@ -68,6 +70,8 @@ export interface End {
     | { kind: "keeper"; stage: string };
   /** Run on the harness's snapshot `s`, as the match ends. */
   end: string;
+  /** More than any stage gives today: on a phone its rewards scroll. */
+  overfull?: boolean;
   pay?: Pay;
   /** The match report's rating, for a rated match. */
   rating?: object;
@@ -351,6 +355,7 @@ export const ENDS: End[] = [
     room: { kind: "story", stage: "c1-t2", mode: "ffa" },
     end: `s.phase = "finished"; s.winner = "me";`,
     story: told(true, 0b111, 0b111, [FULLEST_PAY, CHEST_PAY]),
+    overfull: true,
   },
   {
     name: "watch-duel",

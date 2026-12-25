@@ -210,8 +210,8 @@ const lines: Lines<typeof spire> = {
   "spire.end.saving": "フロアを保存中…",
   "spire.end.saveFailed":
     "一部の階を保存できなかったよ。挑戦記録は更新されていません。",
-  "spire.end.saved.one": "✓ {n}階ぶんをアカウントに保存したよ。",
-  "spire.end.saved.other": "✓ {n}階ぶんをアカウントに保存したよ。",
+  "spire.end.saved.one": "{n}階ぶんをアカウントに保存したよ。",
+  "spire.end.saved.other": "{n}階ぶんをアカウントに保存したよ。",
   "spire.end.firstClears": "初回クリア",
   "spire.end.defeated": "{boss}を撃破。",
   "spire.end.zoneYours": "{zone}はあなたのもの。",
