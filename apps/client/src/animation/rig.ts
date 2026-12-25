@@ -24,6 +24,7 @@ import {
   MIN_WIDTH,
   SETTLED,
   VICTORIES,
+  ease,
   keepHeadRigid,
   type MoveAccent,
   type MoveStage,
@@ -39,6 +40,7 @@ import { loadRigTextures, showTexture, sizeByResolution } from "./rig-textures";
 import { HeldMallet } from "./held-mallet";
 import { drawnOnCanvas, RigRings } from "./rig-rings";
 import {
+  headKey,
   moodKey,
   raisedArt,
   wornLayers,
@@ -137,6 +139,8 @@ const FEET = WORLD_ART.fighterFeet;
 const HEAD_TOP_ART = 55;
 /** How high a floating champion (HOVERING) hovers, rig units, at rest. */
 const HOVER_LIFT = 6;
+/** When a held move is back on the ground (AnimationPose.landed), seconds. */
+const TOUCHDOWN = [1.9, 2.4] as const;
 /** How much higher Auralynx floats as it meditates, idle, rig units. */
 const MEDITATE_LIFT = 5;
 /** A floating champion's slow bob about its hover, rig units. */
@@ -693,11 +697,14 @@ export class FighterRig {
     const eyesKey = moodKey(this.character, dir, mood, this.suffix);
     if (eyes.texture.key !== eyesKey && this.scene.textures.exists(eyesKey))
       eyes.setTexture(eyesKey);
+    const face = headKey(this.character, dir, mood, this.suffix);
+    if (head.texture.key !== face && this.scene.textures.exists(face))
+      head.setTexture(face);
     if (now >= this.blinkAt) {
       this.blinkUntil = now + 125;
       this.blinkAt = now + 3000 + Math.random() * 4000;
     }
-    const canBlink = mood === "normal" || mood === "focus";
+    const canBlink = mood === "normal" || mood === "focus" || mood === "beaten";
     eyes.setScale(
       0.5,
       canBlink && (state === "blink" || now < this.blinkUntil) ? 0.055 : 0.5,
@@ -719,7 +726,8 @@ export class FighterRig {
     }
     // Floating champions hover: a steady lift and a slow bob. The lift is
     // part of the head at rest too (headPointAtRest), the bob is not.
-    this.restLift = floats && !reduced && state !== "defeat" ? HOVER_LIFT : 0;
+    const hovers = floats && !reduced && !pose.landed;
+    this.restLift = hovers && state !== "defeat" ? HOVER_LIFT : 0;
     if (this.restLift) offsetY -= this.restLift + hoverBob(this.character, now);
     if (moving && !reduced) {
       const stride =
@@ -889,7 +897,7 @@ export class FighterRig {
         if (pose.charging || (attack && skill === 3))
           offsetY -= 3 + Math.sin(now / 550) * 2;
         // Meditative float after standing still for a moment.
-        if (state === "idle" && t > 1.2) {
+        if (hovers && state === "idle" && t > 1.2) {
           const settle = Math.min(1, (t - 1.2) / 0.6);
           this.restLift += settle * MEDITATE_LIFT;
           offsetY -= settle * (MEDITATE_LIFT + Math.sin(now / 600) * 2);
@@ -1009,6 +1017,9 @@ export class FighterRig {
       const at = reduced ? SETTLED : t;
       const before =
         this.moveState === state && this.moveT <= at ? this.moveT : -1;
+      // Where a flier has landed, a move that ends in the air comes down.
+      const [from, to] = TOUCHDOWN,
+        aloft = pose.landed ? 1 - ease(at, from, to) : 1;
       const stage: MoveStage = {
         t: at,
         calm: reduced,
@@ -1029,7 +1040,7 @@ export class FighterRig {
         },
         move: (dx, dy) => {
           offsetX += dx;
-          offsetY += dy;
+          offsetY += Math.min(0, dy) * aloft + Math.max(0, dy);
         },
         squash: (x, y) => {
           sx *= x;

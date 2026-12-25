@@ -1,3 +1,4 @@
+import { smiling } from "../../art/mouths";
 import { mixHex } from "../../champion-markings";
 import {
   alongSpine,
@@ -242,11 +243,15 @@ const ear = (
       ));
 /** Its open, delighted mouth. */
 const laugh = (x: number, y: number, half: number) =>
-  path(
-    `M${x - half} ${y}Q${x} ${y + 1.6} ${x + half} ${y}Q${x + half * 0.9} ${y + 9.4} ${x} ${y + 9.6}Q${x - half * 0.9} ${y + 9.4} ${x - half} ${y}Z`,
+  smiling(
+    path(
+      `M${x - half} ${y}Q${x} ${y + 1.6} ${x + half} ${y}Q${x + half * 0.9} ${y + 9.4} ${x} ${y + 9.6}Q${x - half * 0.9} ${y + 9.4} ${x - half} ${y}Z`,
+      "#4a1b1f",
+      ' stroke-width="1.6"',
+    ) + dot(x, y + 6.8, half * 0.6, 2.4, "#ff7d9c"),
+    [x, y + 3, half],
     "#4a1b1f",
-    ' stroke-width="1.6"',
-  ) + dot(x, y + 6.8, half * 0.6, 2.4, "#ff7d9c");
+  );
 const head = (k: Kit, t: Tones, dir: RedesignView) => {
   if (dir === "up")
     return headOf(

@@ -1,3 +1,4 @@
+import { smiling } from "../../art/mouths";
 import { mark } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
 import {
@@ -255,10 +256,14 @@ const head = (k: Kit, t: Tones, dir: RedesignView) => {
           "M62 89Q66 92 70 92.6M138 89Q134 92 130 92.6",
           "M60 101Q100 88.8 140 101",
         )) +
-    line(
-      side ? "M62 110.6Q69 116 77 109.6" : "M91 110Q99 117 109 108.4",
+    smiling(
+      line(
+        side ? "M62 110.6Q69 116 77 109.6" : "M91 110Q99 117 109 108.4",
+        t.p.dark,
+        2.5,
+      ),
+      [side ? 69.4 : 100, 112, 8.6],
       t.p.dark,
-      2.5,
     )
   );
 };

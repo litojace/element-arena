@@ -6,10 +6,10 @@
 import { withStillCosmetics } from "../../art/still-cosmetics";
 import { stagePicture } from "../../art/stage-picture";
 import { creatureSvg, type Mood as Face } from "../../creature-design";
-import { liftedViewBox, stageLift, withSoftGround } from "../../fighter-art";
+import { liftedViewBox, stageLift } from "../../fighter-art";
 import { previewLook, RIG_FRAME } from "../../fighter-selection";
 import { lowGraphics } from "../../graphics-quality";
-import { LOBBY_FLOOR_Y } from "../../ground";
+import { LOBBY_FLOOR_Y, lobbyGround } from "../../ground";
 import { reducedMotion } from "../../reduced-motion";
 import { mountShopPreview, type ShopPreviewHandle } from "../../shop-preview";
 import { SELECTION_PREVIEW } from "../../shop-preview-layout";
@@ -21,22 +21,24 @@ import type { Actor } from "../screen/stage-plan";
 
 /** What each mood does, live and as a still. */
 const HELD = { win: "victory", loss: "beaten", fine: undefined } as const;
-const FACE: Record<Mood, Face> = { win: "happy", loss: "hurt", fine: "normal" };
+const FACE: Record<Mood, Face> = {
+  win: "happy",
+  loss: "beaten",
+  fine: "normal",
+};
 const MOODS = ["win", "loss", "fine"] as const;
 
 /** Its still on Low: with its aura, and its victory's `scene` as a moment. */
 function still({ champion, skin, look }: Actor, mood: Mood, scene = true) {
-  const svg = withSoftGround(
-    creatureSvg(
-      champion,
-      "down",
-      undefined,
-      liftedViewBox(RIG_FRAME, stageLift(champion, LOBBY_FLOOR_Y)),
-      FACE[mood],
-      skin,
-    ),
+  const svg = creatureSvg(
     champion,
-  );
+    "down",
+    undefined,
+    liftedViewBox(RIG_FRAME, stageLift(champion, LOBBY_FLOOR_Y)),
+    FACE[mood],
+    skin,
+    // The stage's own shadow lies there (standOnGround).
+  ).replace(/<ellipse class="fighter-shadow"[^>]*\/>/, "");
   return withStillCosmetics(
     stagePicture(`end ${mood} ${champion} ${JSON.stringify(skin)}`, svg),
     { champion, skin, aura: look.aura },
@@ -63,6 +65,14 @@ export function sceneSize(actor: Actor, room: number) {
   return scene ? (AIR * room * width) / (scene.reach.w * scale) : Infinity;
 }
 
+/** One ground point for the feet, the shadow and the aura: the Lobby's. */
+function standOnGround(element: HTMLElement, { champion }: Actor) {
+  const { line, wide, deep } = lobbyGround(champion);
+  element.style.setProperty("--ground", line.toFixed(4));
+  element.style.setProperty("--shade-wide", wide.toFixed(4));
+  element.style.setProperty("--shade-deep", deep.toFixed(4));
+}
+
 /** A held scene gives way to the bare pose through this fade, in ms. */
 const FADE_MS = 500;
 
@@ -82,12 +92,16 @@ export class StageActor {
     this.key = JSON.stringify([actor, lowGraphics()]);
     this.element.className = "rx-actor";
     this.element.innerHTML = markup(actor);
+    standOnGround(this.element, actor);
     this.art = this.element.querySelector<HTMLElement>(".fighter-rig-stage")!;
   }
   /** Starts making it; its element has to be on the page, at its size. */
   prepare() {
     if (lowGraphics()) this.makeStills();
-    else this.rig ??= mountShopPreview(this.element, "lobby");
+    else
+      this.rig ??= mountShopPreview(this.element, "lobby", {
+        ending: true,
+      });
     this.missed?.();
     this.missed = undefined;
   }

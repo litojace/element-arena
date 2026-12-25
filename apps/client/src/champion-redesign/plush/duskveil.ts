@@ -1,3 +1,4 @@
+import { smiling } from "../../art/mouths";
 import { backMark } from "../back-mark";
 import { mark } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
@@ -107,10 +108,14 @@ const hood = (k: Kit, t: Tones, dir: RedesignView, skin: string | null) => {
     (back
       ? backMark("moon", moonPatch(t), skin)
       : opening(k, t, side ? [78, 94, 21, 23] : [100, 94, 29, 23]) +
-        line(
-          side ? "M66 108Q69 111 73.4 109" : "M95 108.6Q100 112.6 105 108.6",
+        smiling(
+          line(
+            side ? "M66 108Q69 111 73.4 109" : "M95 108.6Q100 112.6 105 108.6",
+            t.p.glow,
+            2.2,
+          ),
+          [side ? 69.6 : 100, 109, 6.4],
           t.p.glow,
-          2.2,
         ) +
         star(side ? 114 : 125, side ? 62 : 60, 5.4, t.thread))
   );

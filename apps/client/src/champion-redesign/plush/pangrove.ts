@@ -1,3 +1,4 @@
+import { smiling } from "../../art/mouths";
 import { mark } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
 import {
@@ -263,14 +264,22 @@ const head = (k: Kit, t: Tones, dir: RedesignView) => {
         ),
     ) +
     glossyNose(k, side ? [50, 100, 6, 5] : [100, 103, 7, 4.8], nose) +
-    (side
-      ? line("M55 109.4Q61 113.6 68 110", t.p.dark, 2.2)
-      : path(
-          "M96.6 113.4Q100 120.4 103.4 113.4Z",
-          "#ff7f9c",
-          ' stroke-width="1.6"',
-        ) +
-        line("M93 111.4Q96.6 115 100 112.4Q103.4 115 107 111.4", t.p.dark, 2.2))
+    smiling(
+      side
+        ? line("M55 109.4Q61 113.6 68 110", t.p.dark, 2.2)
+        : path(
+            "M96.6 113.4Q100 120.4 103.4 113.4Z",
+            "#ff7f9c",
+            ' stroke-width="1.6"',
+          ) +
+            line(
+              "M93 111.4Q96.6 115 100 112.4Q103.4 115 107 111.4",
+              t.p.dark,
+              2.2,
+            ),
+      [side ? 61 : 100, 112, 7],
+      t.p.dark,
+    )
   );
 };
 const sprout = (t: Tones, x: number) => {

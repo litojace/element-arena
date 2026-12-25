@@ -1,3 +1,4 @@
+import { smiling } from "../../art/mouths";
 import { backMark } from "../back-mark";
 import { mark } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
@@ -202,7 +203,11 @@ const brow = (t: Tones, x: number, tilt: number) =>
     0.5,
   );
 const smile = (t: Tones, x: number, half: number) =>
-  line(`M${x - half} 107.4Q${x} 113.6 ${x + half} 107.4`, t.p.dark, 2.3);
+  smiling(
+    line(`M${x - half} 107.4Q${x} 113.6 ${x + half} 107.4`, t.p.dark, 2.3),
+    [x, 109, half],
+    t.p.dark,
+  );
 const head = (k: Kit, t: Tones, dir: RedesignView) => {
   if (dir === "up")
     return headOf(

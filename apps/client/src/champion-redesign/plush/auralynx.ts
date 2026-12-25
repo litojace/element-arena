@@ -1,3 +1,4 @@
+import { smiling } from "../../art/mouths";
 import { mixHex } from "../../champion-markings";
 import { HEAD_MARK } from "../../art/head-mark";
 import { definitions, dot, flat, group, line, mirrored, ribbon } from "../kit";
@@ -94,10 +95,14 @@ const face = (t: Tones, x: number, tip = x) =>
     `M${tip - 3.8} 101Q${tip} 99 ${tip + 3.8} 101Q${tip + 2.4} 104.6 ${tip} 105Q${tip - 2.4} 104.6 ${tip - 3.8} 101Z`,
     "#ff8fb4",
   ) +
-  line(
-    `M${x - 5.6} 107.6Q${x - 2.8} 111 ${x} 107.8Q${x + 2.8} 111 ${x + 5.6} 107.6`,
+  smiling(
+    line(
+      `M${x - 5.6} 107.6Q${x - 2.8} 111 ${x} 107.8Q${x + 2.8} 111 ${x + 5.6} 107.6`,
+      t.p.dark,
+      2,
+    ),
+    [x, 109, 6],
     t.p.dark,
-    2,
   );
 /** Two brush strokes each side of the brow gem. */
 const brow = (t: Tones, x: number, out: number) =>

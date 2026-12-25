@@ -1,3 +1,4 @@
+import { smiling } from "../../art/mouths";
 import { mixHex } from "../../champion-markings";
 import { definitions, dot, group, line, mirrored, oval, path } from "../kit";
 import type { Redesign, RedesignView } from "../registry";
@@ -257,7 +258,11 @@ const tail = (k: Kit, t: Tones) => {
   );
 };
 const smile = (t: Tones, x: number, half: number) =>
-  line(`M${x - half} 106Q${x} 115.6 ${x + half} 106`, t.p.dark, 2.3);
+  smiling(
+    line(`M${x - half} 106Q${x} 115.6 ${x + half} 106`, t.p.dark, 2.3),
+    [x, 108.6, half * 0.8],
+    t.p.dark,
+  );
 const freckles = (t: Tones, x: number, out: number) =>
   [
     [0, 0, 2.4],

@@ -1,3 +1,4 @@
+import { smiling } from "../art/mouths";
 import { mixHex } from "../champion-markings";
 import {
   airLight,
@@ -232,10 +233,14 @@ function headFront(k: Kit, t: Tones) {
     ) +
     ticks(t, "M80 70l1 5M91 67l.5 5M109 67l-.5 5M120 70l-1 5") +
     line("M88.5 96q3.4 .5 4 4M111.5 96q-3.4 .5 -4 4", t.p.dark, 2.7) +
-    line(
-      "M100 105.5V113M88 112.5Q94 118.6 100 113.4Q106 118.6 112 112.5",
+    smiling(
+      line(
+        "M100 105.5V113M88 112.5Q94 118.6 100 113.4Q106 118.6 112 112.5",
+        t.p.dark,
+        2.1,
+      ),
+      [100, 113, 9],
       t.p.dark,
-      2.1,
     )
   );
 }

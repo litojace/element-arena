@@ -1,3 +1,4 @@
+import { smiling } from "../../art/mouths";
 import { backMark } from "../back-mark";
 import { mixHex } from "../../champion-markings";
 import {
@@ -101,7 +102,15 @@ const head = (k: Kit, t: Tones, dir: RedesignView, skin: string | null) => {
         ),
     ) +
     (side ? frost(112, 104) : frost(68, 114) + frost(132, 114)) +
-    line(`M${smile - 5} 107.4Q${smile} 112.6 ${smile + 5} 107.4`, t.p.dark, 2.2)
+    smiling(
+      line(
+        `M${smile - 5} 107.4Q${smile} 112.6 ${smile + 5} 107.4`,
+        t.p.dark,
+        2.2,
+      ),
+      [smile, 108.6, 6.4],
+      t.p.dark,
+    )
   );
 };
 /** A cap of fresh snow. */

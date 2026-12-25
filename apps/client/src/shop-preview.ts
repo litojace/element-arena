@@ -6,7 +6,12 @@ import {
   CHAMPION_SKIN_BY_ID,
   LOOK_ITEM_BY_ID,
 } from "../../../packages/shared/src/shop";
-import { rigAssets, skinSuffix, type RigAsset } from "./animation/assets";
+import {
+  beatenAssets,
+  rigAssets,
+  skinSuffix,
+  type RigAsset,
+} from "./animation/assets";
 import { FighterRig } from "./animation/rig";
 import { loadRigTextures, setRigTextureScale } from "./animation/rig-textures";
 import { keepRigPartsAsPixels, type RigPixels } from "./animation/rig-raster";
@@ -149,6 +154,9 @@ function shownBox(element: HTMLElement | undefined) {
 export function mountShopPreview(
   initialPanel: HTMLElement,
   placement: PreviewPlacement = "shop",
+  /** `ending`: the results' stage. A floating champion stands on the ground,
+   *  and a beaten one has its face ready. */
+  { ending = false }: { ending?: boolean } = {},
 ): ShopPreviewHandle {
   let selection = placement !== "shop";
   let framing: Framing = framingFor(placement);
@@ -396,7 +404,10 @@ export function mountShopPreview(
     const key = id + skinSuffix(id, skin);
     const found = cached.get(key);
     cached.delete(key);
-    const value = found ?? rigAssets(id, skin, ["down"]);
+    const value = found ?? [
+      ...rigAssets(id, skin, ["down"]),
+      ...(ending ? beatenAssets(id, skin, "down") : []),
+    ];
     cached.set(key, value);
     return value;
   };
@@ -983,6 +994,7 @@ export function mountShopPreview(
         skin: original ? null : worn,
         look: original ? {} : look,
         ambient: true,
+        landed: ending,
         greet: action === "entrance" && t < 3.5,
         victory: action === "victory" && t < 3.5,
         oneFrame: paused,

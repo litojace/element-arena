@@ -1,3 +1,4 @@
+import { smiling } from "../../art/mouths";
 import { backMark } from "../back-mark";
 import { mixHex } from "../../champion-markings";
 import {
@@ -249,11 +250,15 @@ const tail = (k: Kit, t: Tones, back: boolean) => {
 };
 /** A crooked little smile with one fang. */
 const smirk = (t: Tones, x: number) =>
-  path(
-    `M${x - 4.4} 109.4L${x - 2.8} 114L${x - 0.6} 109.8Z`,
-    "#ffffff",
-    ' stroke-width="1.1"',
-  ) + line(`M${x - 8} 107.6Q${x} 112.8 ${x + 8} 106.4`, t.p.dark, 2.2);
+  smiling(
+    path(
+      `M${x - 4.4} 109.4L${x - 2.8} 114L${x - 0.6} 109.8Z`,
+      "#ffffff",
+      ' stroke-width="1.1"',
+    ) + line(`M${x - 8} 107.6Q${x} 112.8 ${x + 8} 106.4`, t.p.dark, 2.2),
+    [x, 109, 8],
+    t.p.dark,
+  );
 const nostril = (t: Tones, x: number) => dot(x, 102, 1.5, 1.2, t.p.dark, 0.7);
 const head = (k: Kit, t: Tones, dir: RedesignView) => {
   const firelight = lampLight(k, "firelight", t.p.glow, [100, 56, 34], 0.75);

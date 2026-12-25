@@ -74,6 +74,17 @@ export function moodKey(id: CharacterId, dir: Facing, mood: Mood, suffix = "") {
     ? rigKey(id, dir, "eyes", suffix)
     : `${rigKey(id, dir, "eyes")}-${mood}${suffix}`;
 }
+/** The head with its mouth for a mood (art/mouths.ts): only a beaten one has
+ *  a drawing of its own. */
+export const headKey = (
+  id: CharacterId,
+  dir: Facing,
+  mood: Mood,
+  suffix = "",
+) =>
+  mood === "beaten"
+    ? `${rigKey(id, dir, "head")}-${mood}${suffix}`
+    : rigKey(id, dir, "head", suffix);
 /** The texture of a redesigned champion's arm drawn to be raised. */
 export const raisedKey = (
   id: CharacterId,
@@ -232,7 +243,9 @@ function asset(
   const key =
     part === "eyes"
       ? moodKey(id, dir, mood, suffix)
-      : rigKey(id, dir, part, suffix);
+      : part === "head"
+        ? headKey(id, dir, mood, suffix)
+        : rigKey(id, dir, part, suffix);
   artWidths.set(key, b[2]);
   artOrigins.set(key, [originX, originY]);
   const svg = render(part, b.join(" "));
@@ -489,6 +502,17 @@ function makeRigAssets(
       ),
     ...raisedArmAssets(id, look, directions),
   ];
+}
+/** The face of a champion that has just lost: only the results' stage asks. */
+export function beatenAssets(
+  id: CharacterId,
+  look: SkinLook | null,
+  dir: Facing,
+): RigAsset[] {
+  const render = creatureSvgRenderer(id, dir, "beaten", look);
+  return (["head", "eyes"] as const).map((part) =>
+    asset(id, dir, part, "beaten", look, render),
+  );
 }
 /** The texture that shows an arm raised, and how the rig places it. */
 export interface RaisedArt {

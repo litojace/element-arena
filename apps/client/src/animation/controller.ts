@@ -85,6 +85,9 @@ export interface AnimationPose {
    * comic's painted road (skin-fx.ts, FxContext.noGround). Unset elsewhere.
    */
   skinGround?: boolean;
+  /** A floating champion stands on the ground (the results' stage, where it
+   *  shares a line with fighters who stand), as Reduce motion shows it. */
+  landed?: boolean;
   /** Round intro (countdown): each fighter greets with its own wave. */
   greet?: boolean;
   /** Shell Up: pulled into the shell, so only the shell shows. */

@@ -1,3 +1,4 @@
+import { smiling } from "../../art/mouths";
 import { mark } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
 import { HEAD_MARK } from "../../art/head-mark";
@@ -240,16 +241,20 @@ const grin = (t: Tones, x: number, y: number, tip = x) =>
     t.p.dark,
   ) +
   dot(tip - 1.2, y - 6, 1.4, 0.8, "#ffffff", 0.75) +
-  path(
-    `M${x + 1} ${y + 3.2}L${x + 8.6} ${y + 1.6}Q${x + 11.4} ${y + 8.6} ${x + 7} ${y + 10}Q${x + 2.4} ${y + 10.6} ${x + 1} ${y + 3.2}Z`,
-    TONGUE,
-    ' stroke-width="1.5"',
-  ) +
-  line(`M${x + 5} ${y + 3.4}l.8 3`, "#d9507a", 1.2, 0.8) +
-  line(
-    `M${x - 9} ${y + 0.4}Q${x - 1} ${y + 5.4} ${x + 11} ${y}`,
+  smiling(
+    path(
+      `M${x + 1} ${y + 3.2}L${x + 8.6} ${y + 1.6}Q${x + 11.4} ${y + 8.6} ${x + 7} ${y + 10}Q${x + 2.4} ${y + 10.6} ${x + 1} ${y + 3.2}Z`,
+      TONGUE,
+      ' stroke-width="1.5"',
+    ) +
+      line(`M${x + 5} ${y + 3.4}l.8 3`, "#d9507a", 1.2, 0.8) +
+      line(
+        `M${x - 9} ${y + 0.4}Q${x - 1} ${y + 5.4} ${x + 11} ${y}`,
+        t.p.dark,
+        2.1,
+      ),
+    [x, y + 2.6, 8],
     t.p.dark,
-    2.1,
   );
 /** One tuft that never lies flat. */
 const quiff = (t: Tones, x: number, y: number, tilt = 0) =>

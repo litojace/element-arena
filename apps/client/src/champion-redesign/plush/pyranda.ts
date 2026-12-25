@@ -1,3 +1,4 @@
+import { smiling } from "../../art/mouths";
 import { markGroup } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
 import { HEAD_MARK } from "../../art/head-mark";
@@ -219,7 +220,11 @@ const nose = (t: Tones, x: number, y: number) =>
     t.p.dark,
   ) + dot(x - 1, y - 1, 1.3, 0.7, "#ffffff", 0.7);
 const mouth = (t: Tones, x: number, y: number) =>
-  line(`M${x - 6} ${y + 1}q2.4 -2.6 4.6 0q2 2.4 4 0q2 -2.4 4 0`, t.p.dark, 2);
+  smiling(
+    line(`M${x - 6} ${y + 1}q2.4 -2.6 4.6 0q2 2.4 4 0q2 -2.4 4 0`, t.p.dark, 2),
+    [x, y + 0.6, 7],
+    t.p.dark,
+  );
 
 const headFront = (k: Kit, t: Tones, b: Build) => {
   const { y, rx, ry } = b.muzzle;
