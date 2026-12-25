@@ -17,6 +17,15 @@ const RED = "#d8323a",
 
 /** The hat's SVG in the creature's own picture units (CREATURE_VIEWBOX). */
 export function santaHat(id: CharacterId, dir: Facing, flop = 1): string {
+  return santaHatFit(id, dir, flop).svg;
+}
+
+/** The hat and the height of its brim (for what pokes out above it). */
+export function santaHatFit(
+  id: CharacterId,
+  dir: Facing,
+  flop = 1,
+): { svg: string; brimY: number } {
   const k = {
     id,
     side: dir === "left" ? -1 : dir === "right" ? 1 : 0,
@@ -36,7 +45,7 @@ export function santaHat(id: CharacterId, dir: Facing, flop = 1): string {
     `C${tipX - flop * 10} ${tipY - 10} ${b} ${hat.top - 2} ${b} ${hat.top + 12}Z`;
   const fold = `M${hat.x - flop * 4} ${hat.top - 2}C${hat.x + flop * 8} ${hat.top - 8} ${tipX - flop * 8} ${hat.top - 6} ${tipX - flop * 3} ${tipY - 4}`;
   const band = hat.band(-2.5, 4.5);
-  return (
+  const svg =
     `<g class="santa-hat">` +
     `<path d="${tip}" fill="${RED}" stroke="${INK}" stroke-width="1.7" stroke-linejoin="round"/>` +
     `<path d="${hat.crown}" fill="${RED}" stroke="${INK}" stroke-width="1.7" stroke-linejoin="round"/>` +
@@ -47,6 +56,6 @@ export function santaHat(id: CharacterId, dir: Facing, flop = 1): string {
     `<path d="${hat.ring(1)}" fill="none" stroke="${FUR_D}" stroke-width="1.2" stroke-linecap="round"/>` +
     `<circle cx="${tipX}" cy="${tipY + 1}" r="5.2" fill="${FUR}" stroke="${INK}" stroke-width="1.6"/>` +
     `<circle cx="${tipX - 1.6}" cy="${tipY - 0.6}" r="1.6" fill="#fff"/>` +
-    `</g>`
-  );
+    `</g>`;
+  return { svg, brimY: hat.y };
 }

@@ -169,6 +169,15 @@ insights and scheduling.
 
 ## Reels first (owner, 21 Dec)
 
+**Every new post is a Reel first** (owner, 25 Dec: "t nghĩ là từ giờ ưu tiên
+làm reel để thu hút ng mới"). Read from the account on 25 Dec 2026: our 6
+Reels reached 66 to 159 accounts each (mean 113), our 17 pictures and
+carousels 4 to 20 (mean 9). So a new post is a Reel, its still is the cover
+and the story; a still or carousel alone only with a reason (a how-to people
+save, a bug notice). Make each Reel for someone who has never seen the game:
+the first second shows the best moment moving, it reads without sound, what
+the game is shows within 3 s, and it ends on "Play free".
+
 Reels reach far more people than pictures: on 21 Dec the four Reels had
 133–175 views each (reach 112–159), the 18 picture and carousel posts
 5–48 (reach 3–20), from each post's insights. So the plan from 28 Dec is
@@ -223,9 +232,17 @@ run. Each is drawn the game's way, not a contact sheet:
   checked by the no-fallback check before the file is written;
 - kind to people who don't celebrate, no jokes about religion.
 
-Christmas 2026 (post 32): `npx tsx scripts/instagram/holiday/christmas.ts`
-(`PW_CHROMIUM` set to the container's Chromium) writes
-`apps/site/social/32-christmas-feed.jpg` and `32-christmas-story.jpg`.
+Christmas 2026 (Reel 32 and the afternoon's story): the scene is painted in
+the visual harness's page from the game's own art: the Plaza's painted houses
+graded to night (`plaza/painted`), the Plaza's pine painter made big
+(`plaza/paint/greenery.ts`), the champions' drawings with their hats.
+
+- `npx playwright test --config scripts/instagram/holiday/playwright.config.ts`
+  writes `apps/site/social/32-christmas-story.jpg` (also the Reel's cover);
+  with `REEL=1` it also writes the Reel's frames (10 s at 30 fps, the
+  `.christmas-frames` folder next to it).
+- `MUSIC_SONG=lobby MUSIC_SECONDS=12` for music.spec.ts, then
+  `python3 scripts/instagram/holiday/encode-reel.py <frames> <mp4>`.
 
 ## The posts
 
