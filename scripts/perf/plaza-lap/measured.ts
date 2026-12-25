@@ -11,6 +11,9 @@ const GRAPHICS = process.env.GRAPHICS ?? "high";
 const SLOW = Number(process.env.SLOW ?? 1);
 /** 1 for the page's thread, so this machine's software GPU keeps up. */
 const DPR = Number(process.env.DPR ?? 1);
+/** Seconds in the Plaza before it is slowed and measured: 5 is somebody just
+ *  arrived, 90 somebody for whom everything ahead is painted. */
+const WARM = Number(process.env.WARM ?? 5);
 const TIME_OF_DAY = { day: 0.42, night: 0.95 } as const;
 
 export interface Measured {
@@ -43,7 +46,7 @@ export async function measured(browser: Browser, m: Measured) {
     setInterval(() => w.__plaza.setTod(tod), 2000);
   }, TIME_OF_DAY[m.time]);
   await m.setUp(page);
-  await page.waitForTimeout(5000);
+  await page.waitForTimeout(WARM * 1000);
   const cdp = await context.newCDPSession(page);
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: SLOW });
   await browser.startTracing(page, {
@@ -68,6 +71,7 @@ export async function measured(browser: Browser, m: Measured) {
       time: m.time,
       graphics: GRAPHICS,
       slow: SLOW,
+      warm: WARM,
       dpr: DPR,
       place,
       ...work,

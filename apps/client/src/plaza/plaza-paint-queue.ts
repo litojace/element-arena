@@ -42,8 +42,9 @@ const PATIENCE_MS: Record<Lane, number | undefined> = {
   near: 120,
   ahead: undefined,
 };
-/** What one taken moment may use, and the least of a found one. */
-const FORCED_MS = 8,
+/** The most one moment may use, and the least (ms). The browser offers up to
+ *  50 at a time; all of it, and a step that runs over, is a missed frame. */
+const MOST_MS = 8,
   LEAST_MS = 3;
 /** Work ahead starts a step only with this much of a moment left. */
 const AHEAD_LEAST_MS = 4;
@@ -70,7 +71,7 @@ export const waitForQuiet: WaitForQuiet = (run, patience) => {
       const start = performance.now();
       run({
         forced: false,
-        left: () => Math.max(0, FORCED_MS - (performance.now() - start)),
+        left: () => Math.max(0, MOST_MS - (performance.now() - start)),
       });
     },
     patience === undefined ? AHEAD_PAUSE_MS : PAUSE_MS,
@@ -164,8 +165,8 @@ export class PaintQueue<Owner extends object> {
   private async paint(moment: QuietMoment) {
     const start = performance.now(),
       budget = moment.forced
-        ? FORCED_MS
-        : Math.max(LEAST_MS, moment.left() - 1);
+        ? MOST_MS
+        : Math.min(MOST_MS, Math.max(LEAST_MS, moment.left() - 1));
     do {
       const j = this.first();
       if (!j || this.stopped) return;

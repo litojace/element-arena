@@ -13,6 +13,7 @@ PLACES=lane-06,pitch $run places.spec   # standing: draws by who asks, GPU time
 
 - `TIMERS=on,unwritten,off`, `TIMES=day,night`, `GRAPHICS=low`.
 - `WITHOUT=,drawFountain,drawPond` (places) leaves out all a function draws.
+- `WARM=90`: seconds in the Plaza first (5: just arrived).
 - `OUT=<file>` appends each result as a line of JSON; `TRACE=<file>` keeps
   the browser's trace of the last run.
 - Places are named `lap/stretch`: stretch 0 starts at the start line (the
