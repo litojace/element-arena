@@ -1,5 +1,5 @@
 import { paintPrismell, prismellCastsShade } from "./boss-prismell-rig";
-import { bossSkillsOf } from "./boss-skills/switch";
+import { drawnAnew } from "./boss-skills/switch";
 import { notePrismell } from "./prismell-attack-fx";
 import { paintBossAura } from "./boss-spell-art";
 import { bossLife } from "./raid-boss-life";
@@ -31,8 +31,6 @@ export function drawSunAtrium(
 ) {
   paintAtriumRig(g, state, reduced, at, clock);
 }
-/** Boss skills 2.0 (boss-skills/prismell) draws the attacks. */
-const drawnAnew = () => bossSkillsOf("prismatail");
 
 export function drawPrismatailWarning(
   g: G,
@@ -132,7 +130,7 @@ export function drawPrismatailWarning(
     return true;
   }
   if (w.kind === "eclipse" || w.kind === "umbral-prism")
-    return drawAscendantPrismellWarning(g, state, w, drawnAnew());
+    return drawAscendantPrismellWarning(g, state, w, drawnAnew(state.raid!));
   return w.kind === "light-relay";
 }
 /**
