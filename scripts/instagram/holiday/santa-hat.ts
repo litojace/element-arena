@@ -25,7 +25,7 @@ export function santaHatFit(
   id: CharacterId,
   dir: Facing,
   flop = 1,
-): { svg: string; brimY: number } {
+): { svg: string; brimY: number; shapes: string[] } {
   const k = {
     id,
     side: dir === "left" ? -1 : dir === "right" ? 1 : 0,
@@ -57,5 +57,5 @@ export function santaHatFit(
     `<circle cx="${tipX}" cy="${tipY + 1}" r="5.2" fill="${FUR}" stroke="${INK}" stroke-width="1.6"/>` +
     `<circle cx="${tipX - 1.6}" cy="${tipY - 0.6}" r="1.6" fill="#fff"/>` +
     `</g>`;
-  return { svg, brimY: hat.y };
+  return { svg, brimY: hat.y, shapes: [hat.crown, tip, band] };
 }

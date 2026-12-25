@@ -345,13 +345,15 @@ async function champion(
     const right = rows
       .map(([, r], i) => `${r + pad},${head.top + i * HEAD_ROW_STEP}`)
       .reverse();
+    // Only where the hat is and the skull isn't: the copy's edges lie on
+    // the hat's own outline, so no seam shows anywhere on the head.
     const skull = `M${left.join("L")}L${right.join("L")}Z`;
-    const cut = hat.brimY - 1;
+    const hatArea = hat.shapes.map((d) => `<path d="${d}" fill="#fff" stroke="#fff" stroke-width="2.4"/>`).join("");
     extra = hat.svg;
     if (o.poke !== false)
       extra +=
-        `<defs><clipPath id="poke-${id}-${dir}"><path clip-rule="evenodd" d="M-60 -80H260V${cut}H-60Z M${rows[0][0] - pad} ${head.top - 30}H${rows[0][1] + pad}V${head.top}Z ${skull}"/></clipPath></defs>` +
-        `<g clip-path="url(#poke-${id}-${dir})">${inner}</g>`;
+        `<defs><mask id="poke-${id}-${dir}" maskUnits="userSpaceOnUse" x="-60" y="-80" width="320" height="300">${hatArea}<path d="${skull}" fill="#000"/><rect x="-60" y="${head.top - 40}" width="320" height="40" fill="#000" opacity="0"/></mask></defs>` +
+        `<g mask="url(#poke-${id}-${dir})">${inner}</g>`;
   }
   svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${CREATURE_VIEWBOX}" width="${size * 2}" height="${size * 2.02}" overflow="visible">${inner}${extra}</svg>`;
   const i = await img(
