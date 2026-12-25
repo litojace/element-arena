@@ -1,7 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
 import es from "../../apps/client/src/i18n/areas/story/es";
-import vi from "../../apps/client/src/i18n/areas/story/vi";
 import type { RaidBossId } from "../../packages/shared/src/raid-roster";
 import { storyStage } from "../../packages/shared/src/story/catalog";
 import { payoutOf, stageRef } from "../../packages/shared/src/story/rewards";
@@ -15,32 +14,24 @@ import {
   snap,
 } from "./helpers";
 import { expectMarksWhole } from "./marks-cut";
-import { FOUR_PRIZES } from "./story-four-prizes";
-import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
+import { resultsProblems } from "./results-check";
+import { NO_INSET } from "../../scripts/results-2-0/ends";
 
 /*
- * A story stage's own results (story/story-results.ts), in place of a
- * match's: the stage, how it went, its three star goals with the met ones
- * lit and NEW on those this fight added, the time, what the first clear
- * paid, whether the stars are saved, and Play again (gold) beside Leave
- * (red). Started through the dev way in (story-stage-dev.ts); the
- * harness's rooms stand in for the stage's, and the server's
- * `story-result` is fired as the server sends it (story-finish.ts).
+ * What a story stage adds to its results (results/end/story-end.ts,
+ * results/screen/story-show.ts): its three star goals, the met ones lit and
+ * NEW on those this fight added, what the first clear paid, whether the
+ * stars are saved, and the show of the stars and the chests. How they stand
+ * at each size and in each language: results-fit.spec.ts. Started through
+ * the dev way in (story-stage-dev.ts); the harness's rooms stand in for the
+ * stage's, and the server's `story-result` is fired as the server sends it
+ * (story-finish.ts).
  */
-const SIZES = [
-  { name: "667x375", width: 667, height: 375, phone: true },
-  { name: "844x390", width: 844, height: 390, phone: true },
-  { name: "852x393", width: 852, height: 393, phone: true, island: true },
-  { name: "desktop", width: 1440, height: 900, phone: false },
-];
-
-/** The sheet's words, by language, from the game's own. */
-const WORDS = { es, vi };
+const SMALL = { width: 667, height: 375 };
 
 /** The room `mode`, entered as the story stage `stageId`. */
 async function openStage(
   page: Page,
-  size: (typeof SIZES)[number],
   lang: Locale,
   stageId: string,
   mode: "ffa" | "duel",
@@ -75,7 +66,6 @@ async function openStage(
   );
   expect(reply).toMatchObject({ ok: true });
   await pushUntilBattle(page);
-  if (size.island) await setInsets(page, ISLAND);
   return errors;
 }
 
@@ -90,281 +80,92 @@ const push = (page: Page, change: string) =>
 const tell = (page: Page, result: unknown) =>
   page.evaluate((r) => (window as any).__sock.fire("story-result", r), result);
 
-/** What the sheet shows, read once. */
+/** What the results say of the stage, read once. */
 const read = (page: Page) =>
   page.evaluate(() => {
-    const sheet = document.querySelector<HTMLElement>(
-      "#arena-overlay .story-sheet",
-    )!;
-    const text = (s: string) =>
-      sheet.querySelector<HTMLElement>(s)?.textContent?.trim() ?? "";
-    const r = (el: Element) => el.getBoundingClientRect();
-    const again = sheet.querySelector("#story-again")!;
-    const out = sheet.querySelector("#story-leave")!;
+    const root = document.querySelector<HTMLElement>("#arena-overlay .rx")!,
+      all = (s: string) => Array.from(root.querySelectorAll<HTMLElement>(s)),
+      // (Not innerText: the title is set in capitals.)
+      text = (s: string) =>
+        (all(s)[0]?.textContent ?? "").replace(/\u00a0/g, " ").trim(),
+      goals = all(".rx-goals > li:not(.story-stars-glow)");
     return {
-      kicker: text(".eyebrow"),
       heading: text("h2"),
-      lit: Array.from(sheet.querySelectorAll(".story-stars i")).map((i) =>
-        i.classList.contains("is-lit"),
-      ),
-      met: Array.from(sheet.querySelectorAll(".story-goals li")).map((li) =>
-        li.classList.contains("is-met"),
-      ),
-      goals: Array.from(sheet.querySelectorAll(".story-goal-words")).map(
-        (g) => g.textContent ?? "",
-      ),
-      fresh: sheet.querySelectorAll(".story-goals .ui-tag.is-new").length,
-      // Each goal's star: a small mark at the start of its row.
-      goalStars: Array.from(sheet.querySelectorAll(".story-goal-star")).map(
-        (e) => Math.round(r(e).width),
-      ),
-      save: text(".story-save"),
-      pay: text(".story-pay"),
-      // Gold each side of Play again's icon and words (its block is drawn
-      // 4 px in from the left and 8 px from the right: kit.css), in em.
-      goldRoom: (() => {
-        const words = new Range();
-        words.selectNodeContents(again);
-        const w = words.getBoundingClientRect();
-        const em = parseFloat(getComputedStyle(again).fontSize);
-        return Math.min(
-          (w.left - r(again).left - 4) / em,
-          (r(again).right - 8 - w.right) / em,
-        );
-      })(),
-      sameSize:
-        Math.abs(r(again).height - r(out).height) < 1 &&
-        Math.abs(r(again).width - r(out).width) < 2,
-      matchSheet: !!document.querySelector("#arena-overlay #rematch"),
+      goals: goals.map((g) => g.innerText),
+      met: goals.map((g) => g.classList.contains("is-met")),
+      fresh: all(".rx-goals .ui-tag.is-new").length,
+      status: text(".rx-status"),
+      coins: text(".rx-reward.is-coins b"),
     };
   });
-
-/**
- * The colour on screen just inside a button's top edge, in its middle (the
- * block behind its words: a gold button's is a slanted block of its own).
- */
-async function fillOf(page: Page, selector: string) {
-  const b = (await page.locator(selector).boundingBox())!;
-  const shot = await page.screenshot({
-    clip: {
-      x: Math.round(b.x + b.width / 2),
-      y: Math.round(b.y + 5),
-      width: 1,
-      height: 1,
-    },
-  });
-  return page.evaluate(async (data) => {
-    const img = new Image();
-    img.src = `data:image/png;base64,${data}`;
-    await img.decode();
-    const c = document.createElement("canvas").getContext("2d")!;
-    c.drawImage(img, 0, 0);
-    return Array.from(c.getImageData(0, 0, 1, 1).data.slice(0, 3));
-  }, shot.toString("base64"));
-}
+/** Every part of the show at its end. */
+const showOver = (page: Page) =>
+  expect
+    .poll(
+      () =>
+        page.evaluate(() =>
+          document
+            .querySelector(".rx-words")!
+            .getAnimations({ subtree: true })
+            .every((a) => a.playState === "finished"),
+        ),
+      { timeout: 10_000 },
+    )
+    .toBe(true);
+/** The clear and "every round": two stars, both new, and the first clear's pay. */
+const TWO_STARS = {
+  stageId: "c1-t2",
+  encore: false,
+  status: "saved",
+  stars: 0b011,
+  seconds: 83,
+};
 
 const T2_PAY = payoutOf(
   stageRef("c1-t2"),
   storyStage("c1-t2")!.stage.firstClear,
 );
 
-for (const lang of ["es", "vi"] as const)
-  for (const size of SIZES)
-    test(`a won stage's results (${lang} at ${size.name})`, async ({
-      browser,
-    }, info) => {
-      const page = await browser.newPage({
-        viewport: { width: size.width, height: size.height },
-      });
-      const errors = await openStage(page, size, lang, "c1-t2", "ffa");
-      await push(page, `s.phase = "finished"; s.winner = "me";`);
-      const overlay = page.locator("#arena-overlay");
-      await expect(overlay).toHaveClass(/\bis-sheet\b/);
-      await expect(overlay.locator(".story-sheet")).toHaveClass(
-        /\bis-victory\b/,
-      );
-      // Before the server's answer: the goals, unlit, and the stars saving.
-      let look = await read(page);
-      expect(look.heading).toBe(WORDS[lang]["story.result.cleared"]);
-      expect(look.save).toBe(WORDS[lang]["story.result.saving"]);
-      expect(look.matchSheet).toBe(false);
-      expect(look.goals).toHaveLength(3);
-      expect(look.goals[1]).toBe(WORDS[lang]["story.goal.everyRound"]);
-      // A win always earns the first star: lit before the server says.
-      expect(look.lit).toEqual([true, false, false]);
-      // Saved: the clear and "every round" (the second star, new), the pay.
-      await tell(page, {
-        stageId: "c1-t2",
-        encore: false,
-        status: "saved",
-        stars: 0b011,
-        seconds: 83,
-        recorded: { stars: 0b011, added: 0b011, encore: false, paid: [T2_PAY] },
-      });
-      await expect(overlay.locator(".story-save")).toHaveText(
-        WORDS[lang]["story.result.saved"],
-      );
-      await settle(page);
-      look = await read(page);
-      expect(look.lit).toEqual([true, true, false]);
-      for (const w of look.goalStars) expect(w).toBeLessThanOrEqual(30);
-      expect(look.met).toEqual([true, true, false]);
-      expect(look.fresh).toBe(2);
-      expect(look.kicker).toMatch(/1/);
-      expect(look.pay).toContain(T2_PAY.coins.toLocaleString("en-US"));
-      await snap(page, info, `story-results-won-${lang}-${size.name}`);
-      // The sheet is ink, won or lost (is-dark): Play again is the gold
-      // block, as on a loss's sheet; Leave is red; one size.
-      const [ar, ag, ab] = await fillOf(page, "#story-again");
-      expect(ar).toBeGreaterThan(200);
-      expect(ag).toBeGreaterThan(160);
-      expect(ab).toBeLessThan(140);
-      const [lr, lg, lb] = await fillOf(page, "#story-leave");
-      expect(lr).toBeGreaterThan(170);
-      expect(lg).toBeLessThan(120);
-      expect(lb).toBeLessThan(140);
-      expect(look.sameSize).toBe(true);
-      expect(look.goldRoom).toBeGreaterThanOrEqual(1.05);
-      // The goals read on the ink sheet (WCAG AA for their size), met and
-      // not; the stars won come in on their own beat, 150 ms apart.
-      const board = await page.evaluate(() => {
-        const rgb = (css: string) => {
-          const c = document.createElement("canvas").getContext("2d")!;
-          c.fillStyle = css;
-          c.fillRect(0, 0, 1, 1);
-          return Array.from(c.getImageData(0, 0, 1, 1).data.slice(0, 3));
-        };
-        const lum = ([r, g, b]: number[]) => {
-          const f = (v: number) => {
-            const s = v / 255;
-            return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-          };
-          return 0.2126 * f(r!) + 0.7152 * f(g!) + 0.0722 * f(b!);
-        };
-        const sheet = document.querySelector(".story-sheet")!;
-        const bg = rgb(getComputedStyle(sheet).backgroundColor);
-        return {
-          contrast: Array.from(
-            sheet.querySelectorAll(
-              ":scope > h2, .story-goal-words, .story-time, .story-save, .story-note",
-            ),
-          ).map((w) => {
-            const a = lum(rgb(getComputedStyle(w).color)),
-              b = lum(bg);
-            return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-          }),
-          delays: Array.from(
-            sheet.querySelectorAll(".story-stars .is-lit"),
-          ).map(
-            (s) =>
-              s
-                .querySelector(".story-star-won")!
-                .getAnimations()[0]
-                ?.effect?.getTiming().delay,
-          ),
-        };
-      });
-      for (const c of board.contrast) expect(c).toBeGreaterThanOrEqual(4.5);
-      // The first star 500 ms in, the next one beat (400 ms) later, each
-      // timed from when it first showed (star-reveal.ts, STAR_REVEAL).
-      expect(board.delays).toEqual([500, 900]);
-      expect(
-        await layoutProblems(page, {
-          phone: size.phone,
-          inset: size.island ? ISLAND : undefined,
-        }),
-      ).toEqual([]);
-      await expectNoFontFallback(page, `story results ${lang} ${size.name}`);
-      await expectMarksWhole(page, `story results ${lang} ${size.name}`);
-      await snap(page, info, `story-results-won-${lang}-${size.name}`);
-      expect(errors).toEqual([]);
-      await page.close();
-    });
+const twoStars = () => ({
+  ...TWO_STARS,
+  recorded: { stars: 0b011, added: 0b011, encore: false, paid: [T2_PAY] },
+});
 
-/** The title has a line of its own, the pictures one row together under it. */
-for (const lang of ["en", "es", "vi"] as const)
-  for (const size of SIZES)
-    test(`four prizes on the results (${lang} at ${size.name})`, async ({
-      browser,
-    }, info) => {
-      const page = await browser.newPage({
-        viewport: { width: size.width, height: size.height },
-      });
-      const errors = await openStage(page, size, lang, "c1-t2", "ffa");
-      await push(page, `s.phase = "finished"; s.winner = "me";`);
-      await tell(page, {
-        stageId: "c1-t2",
-        encore: false,
-        status: "saved",
-        stars: 0b111,
-        seconds: 61,
-        recorded: {
-          stars: 0b111,
-          added: 0b111,
-          encore: false,
-          paid: [payoutOf(stageRef("c1-t2"), FOUR_PRIZES)],
-        },
-      });
-      const pay = page.locator("#arena-overlay .story-pay-row");
-      await expect(pay).toBeVisible();
-      await settle(page);
-      const at = await pay.evaluate((row) => {
-        const box = (e: Element) => e.getBoundingClientRect();
-        const pictures = [...row.querySelectorAll("[data-cosmetic]")].map(box);
-        const title = box(row.querySelector(".title-tag")!);
-        return {
-          pictures: pictures.length,
-          rows: new Set(pictures.map((p) => Math.round(p.top + p.height / 2)))
-            .size,
-          underTitle: pictures.every((p) => p.top >= title.bottom),
-          underCoins: title.top >= box(row.querySelector(".ui-price")!).bottom,
-        };
-      });
-      expect(at).toEqual({
-        pictures: 3,
-        rows: 1,
-        underTitle: true,
-        underCoins: true,
-      });
-      expect(
-        await layoutProblems(page, {
-          phone: size.phone,
-          inset: size.island ? ISLAND : undefined,
-        }),
-      ).toEqual([]);
-      await snap(page, info, `story-results-prizes-${lang}-${size.name}`);
-      expect(errors).toEqual([]);
-      await page.close();
-    });
-
-for (const lang of ["es", "vi"] as const)
-  test(`a lost stage's results (${lang})`, async ({ browser }, info) => {
-    const size = SIZES[0]!;
-    const page = await browser.newPage({
-      viewport: { width: size.width, height: size.height },
-    });
-    const errors = await openStage(page, size, lang, "c1-t1", "duel");
-    await push(page, `s.phase = "finished"; s.winner = "p2";`);
-    await tell(page, {
-      stageId: "c1-t1",
-      encore: false,
-      status: "lost",
-      stars: 0,
-      seconds: 64,
-    });
-    const overlay = page.locator("#arena-overlay .story-sheet");
-    await expect(overlay).toHaveClass(/\bis-defeat\b/);
-    const look = await read(page);
-    expect(look.heading).toBe(WORDS[lang]["story.result.lost"]);
-    expect(look.lit).toEqual([false, false, false]);
-    expect(look.pay).toBe("");
-    expect(await layoutProblems(page, { phone: true })).toEqual([]);
-    await expectNoFontFallback(page, `story results lost ${lang}`);
-    await expectMarksWhole(page, `story results lost ${lang}`);
-    await snap(page, info, `story-results-lost-${lang}-${size.name}`);
-    expect(errors).toEqual([]);
-    await page.close();
-  });
+test("a won stage says its goals, then what the server saved", async ({
+  browser,
+}, info) => {
+  const page = await browser.newPage({ viewport: SMALL });
+  const errors = await openStage(page, "es", "c1-t2", "ffa");
+  await push(page, `s.phase = "finished"; s.winner = "me";`);
+  await expect(page.locator("#arena-overlay .rx.is-win")).toBeVisible();
+  // A win always earns the first star: lit before the server says.
+  let now = await read(page);
+  expect(now.heading).toBe(es["story.result.cleared"]);
+  expect(now.goals).toHaveLength(3);
+  expect(now.goals[1]).toBe(es["story.goal.everyRound"]);
+  expect(now.met).toEqual([true, false, false]);
+  expect(now.status).toBe(es["story.result.saving"]);
+  await tell(page, twoStars());
+  await expect(page.locator(".rx-status.is-saved")).toBeVisible();
+  now = await read(page);
+  expect(now.met).toEqual([true, true, false]);
+  expect(now.fresh).toBe(2);
+  expect(now.coins).toBe(`+${T2_PAY.coins.toLocaleString("en-US")}`);
+  // The stars won come in one after the other: 500 ms in, then a beat
+  // (400 ms) later, each from when it first showed (star-reveal.ts).
+  const delays = await page
+    .locator(".rx-goals .is-met .story-star-won")
+    .evaluateAll((stars) =>
+      stars.map((s) => s.getAnimations()[0]?.effect?.getTiming().delay),
+    );
+  expect(delays).toHaveLength(2);
+  expect(delays[1]).toBe(900);
+  // The first showed with the win: its run has gone on since.
+  expect(delays[0]).toBeLessThanOrEqual(500);
+  await snap(page, info, "story-results-won-es-667x375");
+  expect(errors).toEqual([]);
+  await page.close();
+});
 
 /**
  * The longest goals chapters 2–7 ask for (story-goal-words.ts), three at a
@@ -401,10 +202,8 @@ for (const lang of ["es", "vi"] as const)
   test(`the longest goals read in full on a small phone (${lang})`, async ({
     browser,
   }, info) => {
-    const page = await browser.newPage({
-      viewport: { width: 667, height: 375 },
-    });
-    await openStage(page, SIZES[0]!, lang, "c1-t2", "ffa");
+    const page = await browser.newPage({ viewport: SMALL });
+    await openStage(page, lang, "c1-t2", "ffa");
     await push(page, `s.phase = "finished"; s.winner = "me";`);
     for (const [i, { raid, goals }] of LONG_GOALS.entries()) {
       await page.evaluate(
@@ -415,7 +214,7 @@ for (const lang of ["es", "vi"] as const)
         },
         { goals, raid },
       );
-      // The server's word draws the sheet again; every goal met and new,
+      // The server's word draws the words again; every goal met and new,
       // so each row carries its NEW tag too, its widest.
       await tell(page, {
         stageId: "c1-t2",
@@ -426,8 +225,30 @@ for (const lang of ["es", "vi"] as const)
         recorded: { stars: 0b111, added: 0b111, encore: false, paid: [T2_PAY] },
       });
       await settle(page);
+      const name = `story-results-goals-${lang}-${raid}`,
+        whole = async (what: string) => {
+          expect(
+            await resultsProblems(page, { inset: NO_INSET, touch: true }),
+            what,
+          ).toEqual([]);
+          await expectNoFontFallback(page, what);
+          await expectMarksWhole(page, what);
+          await snap(page, info, what);
+        };
+      await whole(name);
+      // Too long for the front: their stars stay, the words are in Details.
+      const away = await page.locator(".rx-goals.is-stars").count();
+      if (away) {
+        await page.locator("#result-details").click();
+        await settle(page);
+        await whole(`${name}-details`);
+      }
       const rows = await page.evaluate(() =>
-        Array.from(document.querySelectorAll(".story-goal-words")).map((w) => {
+        Array.from(
+          document.querySelectorAll(
+            ".rx-goals:not(.is-stars) .story-goal-words",
+          ),
+        ).map((w) => {
           const lines = new Range();
           lines.selectNodeContents(w);
           const tops = new Set(
@@ -443,35 +264,24 @@ for (const lang of ["es", "vi"] as const)
         if (i) expect(row.top - rows[i - 1]!.bottom).toBeGreaterThanOrEqual(4);
       for (const { text, lines } of rows) {
         expect(text).not.toMatch(/story\.goal|\{/);
-        expect(lines, `${lang}: "${text}"`).toBeLessThanOrEqual(2);
+        expect(lines, `${lang}: "${text}"`).toBeLessThanOrEqual(away ? 3 : 2);
       }
-      const name = `story-results-goals-${lang}-${raid}`;
-      expect(await layoutProblems(page, { phone: true }), name).toEqual([]);
-      await expectNoFontFallback(page, name);
-      await expectMarksWhole(page, name);
-      await snap(page, info, name);
+      if (away) await page.locator(".rx-sheet [data-ui-close]").click();
     }
     await page.close();
   });
 
 test("Reduce motion shows the stars won at once", async ({ browser }) => {
-  const page = await browser.newPage({ viewport: { width: 667, height: 375 } });
+  const page = await browser.newPage({ viewport: SMALL });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await openStage(page, SIZES[0]!, "es", "c1-t2", "ffa");
+  await openStage(page, "es", "c1-t2", "ffa");
   await push(page, `s.phase = "finished"; s.winner = "me";`);
-  await tell(page, {
-    stageId: "c1-t2",
-    encore: false,
-    status: "saved",
-    stars: 0b011,
-    seconds: 83,
-    recorded: { stars: 0b011, added: 0b011, encore: false, paid: [T2_PAY] },
-  });
-  await expect(page.locator(".story-stars .is-lit")).toHaveCount(2);
+  await tell(page, twoStars());
+  await expect(page.locator(".rx-goals .is-met")).toHaveCount(2);
   // At once: nothing animates, every star won is fully shown, no ring.
   expect(
     await page.evaluate(() =>
-      Array.from(document.querySelectorAll(".story-stars .is-lit")).map((s) => [
+      Array.from(document.querySelectorAll(".rx-goals .is-met")).map((s) => [
         s.getAnimations({ subtree: true }).length,
         getComputedStyle(s).opacity,
         getComputedStyle(s.querySelector(".story-star-ring")!).opacity,
@@ -487,12 +297,13 @@ test("Reduce motion shows the stars won at once", async ({ browser }) => {
 test("all three stars come in one by one and end lit, with the row's glow", async ({
   browser,
 }, info) => {
-  const page = await browser.newPage({ viewport: { width: 667, height: 375 } });
-  await openStage(page, SIZES[0]!, "vi", "c1-t2", "ffa");
+  const page = await browser.newPage({ viewport: SMALL });
+  await openStage(page, "vi", "c1-t2", "ffa");
   await push(page, `s.phase = "finished"; s.winner = "me";`);
   // Nothing is fetched while the stars come in: their sounds were fetched
-  // and decoded behind the stage's loading screen (matchSounds), their art is the sheet's own.
-  await expect(page.locator("#arena-overlay .story-sheet")).toHaveCount(1);
+  // and decoded behind the stage's loading screen (matchSounds), their art is the
+  // screen's own.
+  await expect(page.locator("#arena-overlay .rx")).toHaveCount(1);
   // (The page's own icon, which the browser fetches when it is idle, is
   // the tab's, not the reveal's.)
   const icon = await page.evaluate(
@@ -510,23 +321,12 @@ test("all three stars come in one by one and end lit, with the row's glow", asyn
     seconds: 61,
     recorded: { stars: 0b111, added: 0b111, encore: false, paid: [T2_PAY] },
   });
-  const sheet = page.locator("#arena-overlay .story-sheet");
-  await expect(sheet.locator(".story-stars .is-lit")).toHaveCount(3);
+  const sheet = page.locator("#arena-overlay .rx");
+  await expect(sheet.locator(".rx-goals .is-met")).toHaveCount(3);
   await expect(sheet.locator(".story-stars-glow")).toHaveCount(1);
   // The reveal runs to its end: every star shown, every ring and light
   // gone again, three goals met.
-  await expect
-    .poll(
-      () =>
-        page.evaluate(() =>
-          document
-            .querySelector(".story-sheet")!
-            .getAnimations({ subtree: true })
-            .every((a) => a.playState === "finished"),
-        ),
-      { timeout: 10_000 },
-    )
-    .toBe(true);
+  await showOver(page);
   expect(
     await page.evaluate(() => {
       const op = (s: string) =>
@@ -534,10 +334,10 @@ test("all three stars come in one by one and end lit, with the row's glow", asyn
           (e) => getComputedStyle(e).opacity,
         );
       return {
-        stars: op(".story-stars .is-lit .story-star-won"),
+        stars: op(".rx-goals .is-met .story-star-won"),
         rings: op(".story-star-ring"),
         lights: op(".story-goal-glow, .story-stars-glow"),
-        met: document.querySelectorAll(".story-goals .is-met").length,
+        met: document.querySelectorAll(".rx-goals .is-met").length,
       };
     }),
   ).toEqual({
@@ -555,8 +355,8 @@ test("all three stars come in one by one and end lit, with the row's glow", asyn
 test("Play again asks for the same stage, after leaving its room", async ({
   browser,
 }) => {
-  const page = await browser.newPage({ viewport: { width: 844, height: 390 } });
-  await openStage(page, SIZES[1]!, "es", "c1-t2", "ffa");
+  const page = await browser.newPage({ viewport: SMALL });
+  await openStage(page, "es", "c1-t2", "ffa");
   await push(page, `s.phase = "finished"; s.winner = "me";`);
   await page.evaluate(() => {
     const w = window as any;
@@ -590,70 +390,63 @@ test("Play again asks for the same stage, after leaving its room", async ({
 // A star chest this win opened gets its own card and beat after the stars
 // (chest-reveal.ts; docs/story-rewards.md): its card fades up, the closed
 // chest fades into the open one, its prizes come in; nothing blinks, and
-// at the end only the open chest shows. Checked at each size, in the two
-// longest languages' widths.
-for (const size of SIZES)
-  test(`a chest opened by the win gets its own beat (vi at ${size.name})`, async ({
-    browser,
-  }, info) => {
-    const page = await browser.newPage({
-      viewport: { width: size.width, height: size.height },
-    });
-    const errors = await openStage(page, size, "vi", "c1-t2", "ffa");
-    await push(page, `s.phase = "finished"; s.winner = "me";`);
-    const chest = payoutOf("chest:c1:6", { coins: 60, shards: 10 });
-    await tell(page, {
-      stageId: "c1-t2",
-      encore: false,
-      status: "saved",
+// at the end only the open chest shows.
+test("a chest opened by the win gets its own beat", async ({
+  browser,
+}, info) => {
+  const page = await browser.newPage({ viewport: SMALL });
+  const errors = await openStage(page, "vi", "c1-t2", "ffa");
+  await push(page, `s.phase = "finished"; s.winner = "me";`);
+  const chest = payoutOf("chest:c1:6", { coins: 60, shards: 10 });
+  await tell(page, {
+    stageId: "c1-t2",
+    encore: false,
+    status: "saved",
+    stars: 0b111,
+    seconds: 61,
+    recorded: {
       stars: 0b111,
-      seconds: 61,
-      recorded: {
-        stars: 0b111,
-        added: 0b111,
-        encore: false,
-        paid: [T2_PAY, chest],
-      },
-    });
-    const card = page.locator("#arena-overlay .story-pay.is-chest");
-    await expect(card).toHaveCount(1);
-    // Its beat comes after all three stars' glow: every fade timed later.
-    const timing = await card.evaluate((c) =>
-      c
-        .getAnimations({ subtree: true })
-        .map((a) => Number(a.effect?.getTiming().delay ?? 0)),
-    );
-    expect(timing.length).toBeGreaterThanOrEqual(4);
-    expect(Math.min(...timing)).toBeGreaterThan(1500);
-    await expect
-      .poll(
-        () =>
-          page.evaluate(() =>
-            document
-              .querySelector(".story-sheet")!
-              .getAnimations({ subtree: true })
-              .every((a) => a.playState === "finished"),
-          ),
-        { timeout: 10_000 },
-      )
-      .toBe(true);
-    expect(
-      await card.evaluate((c) => ({
-        card: getComputedStyle(c).opacity,
-        closed: getComputedStyle(c.querySelector(".story-chest-closed")!)
-          .opacity,
-        open: getComputedStyle(c.querySelector(".story-chest-open")!).opacity,
-      })),
-    ).toEqual({ card: "1", closed: "0", open: "1" });
-    expect(
-      await layoutProblems(page, {
-        phone: size.phone,
-        inset: size.island ? ISLAND : undefined,
-      }),
-    ).toEqual([]);
-    await expectNoFontFallback(page, `story chest vi ${size.name}`);
-    await expectMarksWhole(page, `story chest vi ${size.name}`);
-    await snap(page, info, `story-results-chest-vi-${size.name}`);
-    expect(errors).toEqual([]);
-    await page.close();
+      added: 0b111,
+      encore: false,
+      paid: [T2_PAY, chest],
+    },
   });
+  const card = page.locator("#arena-overlay .rx-chest");
+  await expect(card).toHaveCount(1);
+  // Its beat comes after all three stars' glow: every fade timed later.
+  const timing = await card.evaluate((c) =>
+    c
+      .getAnimations({ subtree: true })
+      .map((a) => Number(a.effect?.getTiming().delay ?? 0)),
+  );
+  expect(timing.length).toBeGreaterThanOrEqual(4);
+  expect(Math.min(...timing)).toBeGreaterThan(1500);
+  await showOver(page);
+  expect(
+    await card.evaluate((c) => ({
+      card: getComputedStyle(c).opacity,
+      closed: getComputedStyle(c.querySelector(".story-chest-closed")!).opacity,
+      open: getComputedStyle(c.querySelector(".story-chest-open")!).opacity,
+    })),
+  ).toEqual({ card: "1", closed: "0", open: "1" });
+  await snap(page, info, "story-results-chest-vi-667x375");
+  expect(errors).toEqual([]);
+  await page.close();
+});
+
+/** A tap shows the rest of the show at once, and it stays shown. */
+test("a tap finishes the stars and the chest", async ({ browser }) => {
+  const page = await browser.newPage({ viewport: SMALL });
+  await openStage(page, "vi", "c1-t2", "ffa");
+  await push(page, `s.phase = "finished"; s.winner = "me";`);
+  await tell(page, twoStars());
+  const lit = page.locator(".rx-goals .is-met");
+  await expect(lit).toHaveCount(2);
+  await page.locator(".rx-head h2").click();
+  expect(
+    await page
+      .locator(".rx-goals .is-met .story-star-won")
+      .evaluateAll((stars) => stars.map((s) => getComputedStyle(s).opacity)),
+  ).toEqual(["1", "1"]);
+  await page.close();
+});

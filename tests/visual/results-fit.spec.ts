@@ -65,6 +65,8 @@ for (const end of ENDS)
       }),
       page = await context.newPage(),
       errors = await playOut(page, end, { inset: NO_INSET, lang: "en" });
+    // Only a tap or a turned phone ends the show early.
+    await expect(page.locator(".rx")).not.toHaveClass(/\bis-shown\b/);
     await settled(page);
     // Each language's fonts are there before its words are fitted, as in the
     // game, which starts in its language.

@@ -79,20 +79,30 @@ function drawWords(words: HTMLElement) {
   if (view.story) playStory(words, key, view.story, open.wait);
 }
 
-function draw(root: HTMLElement) {
+/** The buttons; Details only when there is something in it. */
+function drawFoot(foot: HTMLElement) {
   if (!open) return;
-  const { view, key, details } = open,
-    part = (name: string) => root.querySelector<HTMLElement>(`.${name}`)!;
-  drawWords(part("rx-words"));
-  const foot = part("rx-foot");
+  const { view, key, moved } = open;
   if (
     setOverlayMarkup(
       foot,
-      footMarkup(view, hasDetails(view, open.moved)),
+      footMarkup(view, hasDetails(view, moved)),
       `${key}:foot`,
     )
   )
     fitFoot(foot);
+}
+
+function draw(root: HTMLElement) {
+  if (!open) return;
+  const { view, key, details } = open,
+    part = (name: string) => root.querySelector<HTMLElement>(`.${name}`)!,
+    foot = part("rx-foot");
+  // The buttons first: the words are fitted to the room they leave. Then
+  // again, for what the words had to send to Details.
+  drawFoot(foot);
+  drawWords(part("rx-words"));
+  drawFoot(foot);
   const sheet = part("rx-details"),
     written = setOverlayMarkup(
       sheet,

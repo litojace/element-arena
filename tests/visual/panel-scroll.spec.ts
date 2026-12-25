@@ -474,10 +474,15 @@ for (const size of SIZES) {
         });
         w.__push();
       });
-      await expect(page.locator(".action-overlay h2")).toBeVisible();
+      await expect(page.locator(".rx h2")).toBeVisible();
       await settle(page);
       report["match results"] = await scrollSweep(page, "#arena-overlay");
       print(size.name, "match results", report["match results"]);
+      await page.click("#result-details");
+      await expect(page.locator(".rx-sheet")).toBeVisible();
+      await settle(page);
+      report["match details"] = await scrollSweep(page, ".rx-sheet");
+      print(size.name, "match details", report["match details"]);
       expect(
         failing(report),
         "panels that can't be scrolled to the end",

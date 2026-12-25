@@ -117,6 +117,10 @@
   );
 }
 
+/* Details has room between one goal of two lines and the next. */
+:root[data-ui="poster"] .rx-sheet .rx-goals {
+  gap: calc(8 * var(--u));
+}
 /* Read in Details, they have had their show: no light reaches past it. */
 :root[data-ui="poster"] .rx-sheet :is(.story-stars-glow, .story-goal-glow) {
   display: none;

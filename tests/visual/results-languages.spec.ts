@@ -12,11 +12,11 @@ import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 import { expectMarksWhole } from "./marks-cut";
 
 // After a match, in every language (apps/client/src/i18n/areas/results/,
-// docs/localization.md): the result sheet's reward tiles, the recap and
-// records, the reward reveal, the daily gift and the first match's coach
-// hold in Vietnamese, Spanish, Chinese, Japanese and Korean what their own
-// specs hold in English (result-rewards, reward-reveal, daily-gift,
-// battle-coach), on the smallest phone held sideways, with the Dynamic
+// docs/localization.md): the reward reveal, the daily gift and the first
+// match's coach hold in Vietnamese, Spanish, Chinese, Japanese and Korean
+// what their own specs hold in English (reward-reveal, daily-gift,
+// battle-coach; the results themselves: results-fit.spec.ts), on the
+// smallest phone held sideways, with the Dynamic
 // Island, and on a desktop: every word whole, nothing over another, inside
 // the safe area, buttons side by side one size.
 //
@@ -141,270 +141,23 @@ const layout = (page: Page, size: Size) =>
     phone: size.phone,
   });
 
-// ---------------------------------------------------------------- results
-
-const AT = "2026-11-26T20:00:00Z";
-/** The match `ref` gave 250 XP, from level 1 to 3 (result-rewards.spec). */
-const journey = (ref: string) => ({
-  xp: 260,
-  recent: [
-    { ref, amount: 75, source: "match", at: AT },
-    { ref: "2026-11-26:1", amount: 50, source: "mission", at: AT },
-    { ref: `match:${ref}`, amount: 75, source: "spark", at: AT },
-    { ref: "mission:2026-11-26:1", amount: 50, source: "spark", at: AT },
-  ],
-  season: {
-    id: "2026-11",
-    xp: 900,
-    week: "2026-W48",
-    goals: {},
-    completed: [],
-    tiers: 30,
-    tierXp: 800,
-    itemTiers: [5, 12, 20, 30],
-  },
-  spark: { day: "2026-11-26", used: 125, limit: 500 },
-  unlocked: [],
-});
-async function beforeResult(page: Page) {
-  await page.addInitScript(
-    ({ journey }) => {
-      const w = window as any;
-      w.__economyPatch = {
-        journey: { ...journey, xp: 10, recent: [] },
-        balance: 120,
-      };
-      w.__after = { journey, balance: 215 };
-      w.__progress = {
-        matches: 5,
-        wins: 3,
-        fighters: { voltkit: { matches: 5, wins: 3 } },
-        achievements: [],
-        season: { id: "2026-11", matches: 5, wins: 3 },
-      };
-      localStorage.setItem(
-        "arena-unlocks:11111111-1111-4111-8111-111111111111",
-        "9",
-      );
-    },
-    { journey: journey("match:rw-lang") },
-  );
-}
-/**
- * The rating news: on a phone a new tier (Spark I to Flare III, the longest
- * news), on a desktop a step up (Spark III to Spark II).
- */
-const RATING = {
-  newTier: {
-    rating: 1110,
-    before: 1090,
-    matches: 9,
-    rank: "Flare III",
-    previousRank: "Spark I",
-    next: { name: "Flare II", at: 1140 },
-  },
-  rankUp: {
-    rating: 1040,
-    before: 1012,
-    matches: 9,
-    rank: "Spark II",
-    previousRank: "Spark III",
-    next: { name: "Spark I", at: 1070 },
-  },
-};
-/** A rated duel just won; then the server saved it. */
-async function finishAndSave(page: Page, rating: object) {
-  await page.evaluate(() => (window as any).__room("practice"));
-  await startPractice(page);
-  await pushUntilBattle(page);
-  await page.evaluate((rating) => {
-    const w = window as any;
-    const reply = w.__reply;
-    w.__reply = (ev: string, data: unknown) =>
-      ev === "match-report"
-        ? {
-            ok: true,
-            report: {
-              confirmed: true,
-              records: [{ id: "kai-id", name: "Kai", wins: 2, losses: 1 }],
-              achievements: [],
-              rating,
-            },
-          }
-        : reply(ev, data);
-    delete w.__snap.practice;
-    const rival = w.__snap.players.find((p: any) => p.id !== "me");
-    rival.name = "Kai";
-    Object.assign(w.__snap, {
-      phase: "finished",
-      matchId: "rw-lang",
-      winner: "me",
-      vsBot: null,
-      activityStatus: "saved",
-      scores: { me: 3, [rival.id]: 1 },
-    });
-    w.__push();
-  }, rating);
-  await expect(page.locator(".action-overlay h2")).toBeVisible();
-  await page.evaluate(() => {
-    const w = window as any;
-    w.__economyPatch = w.__after;
-    w.__sock.fire("economy-changed");
-  });
-  await expect(page.locator('.rw-tile[data-rw="xp"]')).toBeVisible();
-  await page.evaluate(() => (window as any).__push());
-  await expect(page.locator(".rw-tile")).toHaveCount(5);
-  // The celebration run to its end; the rank's toast (main.ts) would cover
-  // the tiles in the pictures.
-  await finishMotion(page);
-  await page.evaluate(() =>
-    document.getElementById("toast")?.classList.remove("show"),
-  );
-}
+// ----------------------------------------------------------- reward reveal
 
 for (const lang of LANGS)
   for (const device of DEVICES)
-    test(`results in ${lang} fit on a ${device.name}`, async ({
+    test(`the reward reveal in ${lang} fits on a ${device.name}`, async ({
       browser,
     }, info) => {
       test.setTimeout(90_000);
       const m = MESSAGES[lang];
-      const phone = device.name === "phone";
       const { context, page, errors } = await open(
         browser,
         lang,
         device.sizes[0],
-        beforeResult,
+        async () => {},
       );
       try {
-        await finishAndSave(page, phone ? RATING.newTier : RATING.rankUp);
-        const tiles = page.locator(".rw-tile");
-        await expect(tiles.nth(0).locator(".rw-label")).toHaveText(
-          m["results.xp.label"],
-        );
-        await expect(tiles.nth(0).locator(".rw-burst")).toHaveText(
-          m["results.xp.burst"],
-        );
-        await expect(tiles.nth(1).locator(".rw-burst")).toHaveText(
-          m[phone ? "results.rank.burst.newTier" : "results.rank.burst.up"],
-        );
-        await expect(tiles.nth(2).locator(".rw-burst")).toHaveText(
-          m["results.season.burst"],
-        );
-        await expect(tiles.nth(3).locator(".rw-burst")).toHaveText(
-          m["results.mastery.tier.Bronze"],
-        );
-        await expect(tiles.nth(4).locator(".rw-note")).toHaveText(
-          m["results.coins.note"],
-        );
-        await expect(page.locator(".recap thead th").nth(1)).toHaveText(
-          m["results.recap.dealt"],
-        );
-        for (const size of device.sizes) {
-          await turnTo(page, size);
-          const scroll = page.locator("#arena-overlay .panel-scroll");
-          await scroll.evaluate((el) => (el.scrollTop = 0));
-          // Each tile's words whole; its news (LEVEL UP) inside the tile
-          // and clear of its label; its note in at most two lines.
-          await settle(page);
-          const tileBoxes = await tiles.evaluateAll((els) =>
-            els.map((t) => {
-              const r = t.getBoundingClientRect();
-              const range = document.createRange();
-              range.selectNodeContents(t.querySelector(".rw-label")!);
-              const words = range.getBoundingClientRect();
-              const burst = t
-                .querySelector(".rw-burst")
-                ?.getBoundingClientRect();
-              const note = t.querySelector<HTMLElement>(".rw-note");
-              return {
-                id: (t as HTMLElement).dataset.rw,
-                burst: burst
-                  ? {
-                      inside:
-                        burst.left >= r.left - 0.5 &&
-                        burst.right <= r.right + 0.5 &&
-                        burst.top >= r.top - 0.5,
-                      // Measured to the words' own end: a label's box can
-                      // run on under the news.
-                      gap: burst.left - words.right,
-                    }
-                  : null,
-                noteLines: note
-                  ? Math.round(
-                      note.getBoundingClientRect().height /
-                        parseFloat(getComputedStyle(note).lineHeight),
-                    )
-                  : 0,
-              };
-            }),
-          );
-          const at = label(size);
-          for (const t of tileBoxes) {
-            if (t.burst) {
-              expect
-                .soft(t.burst.inside, `${at}: ${t.id}'s news inside its tile`)
-                .toBe(true);
-              expect
-                .soft(t.burst.gap, `${at}: ${t.id}'s news clear of its label`)
-                .toBeGreaterThanOrEqual(4);
-            }
-            expect
-              .soft(t.noteLines, `${at}: ${t.id}'s note lines`)
-              .toBeLessThanOrEqual(2);
-          }
-          expect
-            .soft(
-              await problems(page, size, {
-                whole: [
-                  ".rw-label",
-                  ".rw-value",
-                  ".rw-note",
-                  ".rw-burst",
-                  ".rw-levelup",
-                  ".recap th",
-                  ".records",
-                  ".records > span",
-                ],
-                boxes: [],
-                across: [".rw-tile", ".rw-levelup", ".recap", ".records"],
-              }),
-              at,
-            )
-            .toEqual([]);
-          // A heading fits inside its column's padding: at 67.4 px in a 66 px
-          // column RECIBIDO passed or failed by how the browser rounded.
-          expect
-            .soft(
-              await page.locator(".recap thead th").evaluateAll((heads) =>
-                heads.flatMap((th) => {
-                  const words = document.createRange();
-                  words.selectNodeContents(th);
-                  const css = getComputedStyle(th);
-                  const room =
-                    th.getBoundingClientRect().width -
-                    parseFloat(css.paddingLeft) -
-                    parseFloat(css.paddingRight);
-                  const width = words.getBoundingClientRect().width;
-                  return width <= room
-                    ? []
-                    : [`${th.textContent}: ${width} px in ${room} px`];
-                }),
-              ),
-              `${at}: headings inside their columns`,
-            )
-            .toEqual([]);
-          expect.soft(await layout(page, size), at).toEqual([]);
-          await expectMarksWhole(page, `results-${lang}-sheet-${at}`);
-          await snap(page, info, `results-${lang}-sheet-${at}`);
-          // The recap and records, scrolled to on a phone.
-          await scroll.evaluate((el) => (el.scrollTop = el.scrollHeight));
-          await expectMarksWhole(page, `results-${lang}-recap-${at}`);
-          await snap(page, info, `results-${lang}-recap-${at}`);
-        }
-
-        // The reward reveal over it: an appearance with Equip now, then a
-        // title.
+        // An appearance with Equip now, then a title.
         const path = new URL(
           "../../apps/client/src/reward-reveal.ts",
           import.meta.url,
@@ -499,101 +252,6 @@ for (const lang of LANGS)
         await context.close();
       }
     });
-
-/**
- * The sheet's main button on a finished match: the block's room left and
- * right of its icon and words (the block is drawn behind, inset, ::before),
- * the room rule 5 asks for (1.1em, CLAUDE.md), and how near the row of
- * buttons comes to the screen's edge.
- */
-const mainButtonRoom = (page: Page) =>
-  page.evaluate(() => {
-    const row = document.querySelector("#arena-overlay .result-actions")!;
-    const button = row.querySelector("#rematch")!;
-    const box = button.getBoundingClientRect();
-    const block = getComputedStyle(button, "::before");
-    const parts = [...button.querySelectorAll("svg, span")].map((e) =>
-      e.getBoundingClientRect(),
-    );
-    const buttons = [...row.children].map((e) => e.getBoundingClientRect());
-    return {
-      left:
-        Math.min(...parts.map((r) => r.left)) -
-        (box.left + parseFloat(block.left)),
-      right:
-        box.right -
-        parseFloat(block.right) -
-        Math.max(...parts.map((r) => r.right)),
-      asked: 1.1 * parseFloat(getComputedStyle(button).fontSize),
-      edge: Math.min(
-        ...buttons.map((r) => Math.min(r.left, innerWidth - r.right)),
-      ),
-    };
-  });
-
-// Spanish "JUGAR OTRA VEZ" had 8 px of its block on the left and 3 on the
-// right, and its row ran into the sheet's 16 px margin on the smallest phone.
-for (const lang of ["en", ...LANGS] as Locale[])
-  test(`the results' main button has room round its label in ${lang}`, async ({
-    browser,
-  }, info) => {
-    const { context, page, errors } = await open(
-      browser,
-      lang,
-      PHONE[0],
-      beforeResult,
-    );
-    try {
-      await finishAndSave(page, RATING.newTier);
-      for (const end of ["people-won", "bot-won", "bot-lost"] as const) {
-        await page.evaluate((end) => {
-          const w = window as any;
-          const rival = w.__snap.players.find((p: any) => p.id !== "me");
-          w.__snap.vsBot = end === "people-won" ? null : "hard";
-          w.__snap.winner = end === "bot-lost" ? rival.id : "me";
-          w.__push();
-        }, end);
-        const sheet = page.locator("#arena-overlay .match-sheet");
-        await expect(sheet).toHaveClass(
-          end === "bot-lost" ? /is-defeat/ : /is-victory/,
-        );
-        // Another fighter only against a bot, someone to add only against
-        // people (the fake's stranger stays in the room, so it goes here).
-        await expect(page.locator("#change-fighter")).toHaveCount(
-          end === "people-won" ? 0 : 1,
-        );
-        if (end !== "people-won")
-          await sheet
-            .locator("[data-add-friend]")
-            .evaluateAll((buttons) => buttons.forEach((b) => b.remove()));
-        for (const [width, height] of [
-          [667, 375],
-          [844, 390],
-        ]) {
-          await turnTo(page, { width, height, phone: true, island: false });
-          await settle(page);
-          const at = `${lang}, ${end} at ${width}x${height}`;
-          const room = await mainButtonRoom(page);
-          expect(
-            Math.min(room.left, room.right),
-            `${at}: room beside the label`,
-          ).toBeGreaterThan(room.asked - 0.6);
-          expect(
-            Math.abs(room.left - room.right),
-            `${at}: label off the block's middle`,
-          ).toBeLessThanOrEqual(1);
-          expect(
-            room.edge,
-            `${at}: row to the screen's edge`,
-          ).toBeGreaterThanOrEqual(16);
-          await snap(page, info, `result-button-${lang}-${end}-${width}`);
-        }
-      }
-      expect(errors).toEqual([]);
-    } finally {
-      await context.close();
-    }
-  });
 
 // ------------------------------------------------------------- daily gift
 

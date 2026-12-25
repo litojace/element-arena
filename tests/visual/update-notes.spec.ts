@@ -242,12 +242,12 @@ for (const size of SIZES)
       expect(roundBreak.shown, roundBreak.log.join(" / ")).toEqual(["toast"]);
       expect(roundBreak.out).toEqual([]);
 
-      // The results: every button of the sheet clear.
+      // The results: every button clear.
       await push(
         page,
         `s.phase = "finished"; s.winner = "me"; s.matchId = "m1"; s.scores = { me: 3, p2: 1 };`,
       );
-      await expect(overlay).toHaveClass(/\bis-sheet\b/);
+      await expect(overlay.locator(".rx")).toBeVisible();
       const results = await aToast(page, SHEET_CONTROLS);
       await snap(page, info, `update-notes-results-${label(size)}`);
       expect(results.shown, results.log.join(" / ")).toEqual(["toast"]);

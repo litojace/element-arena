@@ -42,10 +42,10 @@ const tooMany = (words: HTMLElement) =>
   overflows(paid(words)) || overflows(words);
 
 /**
- * Writes the words, and says what of them went to Details: the note first;
- * then all are smaller; then a story's goals are their stars alone; then a
- * chest closes up. More than that (no stage today gives it) scrolls. A note with something to
- * press (practice, an easier bot) is no use unseen: all are smaller first.
+ * Writes the words, and says what of them went to Details: first all are
+ * smaller; then the note goes and they are large again; then smaller too;
+ * then a story's goals are their stars alone; then a chest closes up. More
+ * than that (no stage today gives it) scrolls.
  */
 export function fitWords(
   words: HTMLElement,
@@ -58,13 +58,19 @@ export function fitWords(
       write(moved);
       fitNames(words);
     },
-    noteAway = () => view.note && put({ ...moved, note: true }),
     smaller = () => {
       words.classList.add("is-tight");
       fitNames(words);
     },
+    noteAway = () => {
+      if (!view.note) return;
+      words.classList.remove("is-tight");
+      put({ ...moved, note: true });
+    },
     steps = [
-      ...(view.note?.offers ? [smaller, noteAway] : [noteAway, smaller]),
+      smaller,
+      noteAway,
+      smaller,
       () => view.story && put({ ...moved, goals: true }),
       () => view.story?.chests.length && words.classList.add("is-tightest"),
       () => paid(words).classList.add("is-long"),

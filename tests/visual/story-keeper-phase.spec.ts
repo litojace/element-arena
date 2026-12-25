@@ -444,16 +444,16 @@ for (const lang of ["es", "vi"] as const)
             page.evaluate(
               () =>
                 document
-                  .querySelector<HTMLElement>("#arena-overlay h2")
-                  ?.textContent?.trim() ?? "",
+                  .querySelector<HTMLElement>("#arena-overlay .rx-note p")
+                  ?.textContent?.replace(/\u00a0/g, " ") ?? "",
             ),
           )
           .toBe(SITS[lang]);
-        // The story's sheet, not the raid's results card.
-        await expect(page.locator("#arena-overlay .story-sheet")).toHaveCount(
-          1,
-        );
-        await expect(page.locator("#arena-overlay .rc-card")).toHaveCount(0);
+        // The story's end, not the raid's.
+        await expect(
+          page.locator("#arena-overlay .rx #story-again"),
+        ).toHaveCount(1);
+        await expect(page.locator("#raid-retry")).toHaveCount(0);
         await expectMarksWhole(page, `story-keeper-end-${lang}-${size.name}`);
         await snap(page, info, `story-keeper-end-${lang}-${size.name}`);
         // Then saved, as the server says it (story-finish.ts): the stars
@@ -476,10 +476,10 @@ for (const lang of ["es", "vi"] as const)
           T8_PAY,
         );
         await expect(
-          page.locator("#arena-overlay .story-sheet .story-stars .is-lit"),
+          page.locator("#arena-overlay .rx-goals .is-met"),
         ).toHaveCount(2);
         await expect(
-          page.locator("#arena-overlay .story-sheet .story-save.is-saved"),
+          page.locator("#arena-overlay .rx-status.is-saved"),
         ).toHaveCount(1);
         await expectMarksWhole(page, `story-keeper-saved-${lang}-${size.name}`);
         await snap(page, info, `story-keeper-saved-${lang}-${size.name}`);

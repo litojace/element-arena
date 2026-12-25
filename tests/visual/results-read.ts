@@ -48,6 +48,11 @@ export async function expectResultsFit(
   await expect(front(page).locator("h2")).toHaveText(title);
   // The words come in one after the other.
   await page.waitForTimeout(800);
-  expect(await resultsProblems(page, { inset, touch }), title).toEqual([]);
+  // A phone's browser with all its bars: there the rewards scroll.
+  const mayScroll = page.viewportSize()!.height < 320;
+  expect(
+    await resultsProblems(page, { inset, touch, mayScroll }),
+    title,
+  ).toEqual([]);
   await expect(page.locator("#raid-retry")).toBeInViewport({ ratio: 1 });
 }

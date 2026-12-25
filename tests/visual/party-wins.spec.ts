@@ -1,6 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
-import { PARTY_WIN_OUTCOMES } from "../../packages/shared/src/party-wins";
+import {
+  PARTY_WIN_OUTCOMES,
+  type PartyWinOutcome,
+} from "../../packages/shared/src/party-wins";
 import {
   createRoom,
   openHub,
@@ -54,6 +57,20 @@ const cut = (page: Page, root: string) =>
         .map((e) => e.textContent!.trim()),
     root,
   );
+
+/** The results say what a win with friends paid, or why it paid nothing. */
+async function expectSaid(page: Page, lang: Locale, outcome: PartyWinOutcome) {
+  const said = MESSAGES[lang][`party.note.${outcome}`].replace("{n}", "60"),
+    note = page.locator("#arena-overlay .rx-note p");
+  // In sight without scrolling (its last two words never part).
+  await expect
+    .poll(async () => (await note.innerText()).replace(/\u00a0/g, " "))
+    .toBe(said);
+  await expect(note).toBeInViewport({ ratio: 1 });
+  await expect(
+    page.locator("#arena-overlay .rx-reward.is-coins", { hasText: "60" }),
+  ).toHaveCount(outcome === "paid" ? 1 : 0);
+}
 
 const DAY = new Intl.DateTimeFormat("en-CA", {
   timeZone: "America/Los_Angeles",
@@ -211,24 +228,12 @@ for (const lang of LANGS)
           },
           { outcome, prizes },
         );
-      const line = page.locator(".rc-card.is-results .party-note");
       for (const outcome of PARTY_WIN_OUTCOMES) {
         await answer(outcome);
-        await expect(line).toHaveText(
-          new RegExp(
-            MESSAGES[lang][`party.note.${outcome}`]
-              .replace("{n}", "60")
-              .replace(/[.?!()]/g, "\\$&"),
-          ),
-        );
-        await expect(line.locator(".ui-price")).toHaveCount(
-          outcome === "paid" ? 1 : 0,
-        );
+        await expectSaid(page, lang, outcome);
         await settle(page);
-        // On top of the results: read without scrolling, on any phone.
-        await expect(line).toBeInViewport({ ratio: 1 });
-        expect(await cut(page, ".party-note"), outcome).toEqual([]);
-        await expectMarksWhole(page, ".party-note");
+        expect(await cut(page, ".rx-note, .rx-reward"), outcome).toEqual([]);
+        await expectMarksWhole(page, `party note ${lang} ${outcome}`);
         await snap(page, info, `party-note-${lang}-${outcome}`);
       }
       // A title unlocked with the win turns over on its own card.
@@ -264,7 +269,6 @@ for (const lang of ["en", "es", "vi"] as Locale[])
       );
       await openPlayPanel(page);
       await createRoom(page);
-      const line = page.locator(".rc-card.is-results .party-note");
       for (const outcome of ["paid", "no-friend"] as const) {
         await page.evaluate((outcome) => {
           const w = window as any;
@@ -281,13 +285,10 @@ for (const lang of ["en", "es", "vi"] as Locale[])
           );
           w.__push();
         }, outcome);
-        await expect(line).toContainText(
-          MESSAGES[lang][`party.note.${outcome}`].split("{n}")[0].trim(),
-        );
+        await expectSaid(page, lang, outcome);
         await settle(page);
-        await expect(line).toBeInViewport({ ratio: 1 });
-        expect(await cut(page, ".party-note"), outcome).toEqual([]);
-        await expectMarksWhole(page, ".party-note");
+        expect(await cut(page, ".rx-note, .rx-reward"), outcome).toEqual([]);
+        await expectMarksWhole(page, `climb's party note ${lang} ${outcome}`);
         await snap(page, info, `party-note-spire-${lang}-${outcome}`);
       }
       expect(errors).toEqual([]);

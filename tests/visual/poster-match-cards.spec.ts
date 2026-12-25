@@ -12,12 +12,11 @@ import { ISLAND, setInsets } from "./ui-measure";
 /*
  * The match's boxed cards in Poster (themes/poster/screens.css, "The
  * match's boxed cards"): a pause ("Opponent disconnected"), and in practice
- * a round's break and the result, which stay a card over the arena rather
- * than a whole-screen sheet. They were the old look's dark card, 20 px
+ * a round's break, which stay a card over the arena rather than a
+ * whole-screen sheet. They were the old look's dark card, 20 px
  * round, with a mixed-case title (owner, 4 Dec 2026: "update lại mấy panel
  * giữa trận đi chưa match thiết kế poster mới kìa còn bo tròn góc"). Now
- * square with a hard shadow, the title Anton capitals, and the result's
- * recap an ink table with its own hard shadow.
+ * square with a hard shadow, the title Anton capitals.
  */
 const SIZES = [
   { name: "667x375", width: 667, height: 375 },
@@ -37,8 +36,6 @@ const CARDS: [string, Record<string, unknown>][] = [
       remaining: 4,
     },
   ],
-  ["won", { phase: "finished", winner: "me", winnerTeam: 0 }],
-  ["lost", { phase: "finished", winner: "bot", winnerTeam: 1 }],
 ];
 
 const look = (page: Page) =>
@@ -54,7 +51,6 @@ const look = (page: Page) =>
       .trim()
       .split(",")[0]!
       .replace(/["']/g, "");
-    const recap = card.querySelector<HTMLElement>("table.recap");
     const r = card.getBoundingClientRect();
     return {
       radius: cs.borderTopLeftRadius,
@@ -63,13 +59,6 @@ const look = (page: Page) =>
         upper: getComputedStyle(h2).textTransform,
         display: getComputedStyle(h2).fontFamily.includes(display),
         cut: h2.scrollWidth > h2.clientWidth + 1,
-      },
-      recap: recap && {
-        radius: getComputedStyle(recap).borderTopLeftRadius,
-        shadow: getComputedStyle(recap).boxShadow,
-        digits: getComputedStyle(
-          recap.querySelector("td")!,
-        ).fontFamily.includes(display),
       },
       buttons: Array.from(card.querySelectorAll<HTMLElement>("button"))
         .filter((b) => b.getBoundingClientRect().height > 0)
@@ -130,14 +119,6 @@ for (const size of SIZES)
           display: true,
           cut: false,
         });
-        if (name === "won" || name === "lost") {
-          expect(seen.recap, where).toMatchObject({
-            radius: "0px",
-            digits: true,
-          });
-          expect(seen.recap!.shadow, where).not.toBe("none");
-          expect(seen.buttons.length, where).toBeGreaterThan(0);
-        }
         for (const b of seen.buttons) {
           expect(b.h, `${b.label}: ${where}`).toBeGreaterThanOrEqual(44);
           expect(b.cut, `${b.label}: ${where}`).toBe(false);

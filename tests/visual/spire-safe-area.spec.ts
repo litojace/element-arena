@@ -10,6 +10,7 @@ import {
   openRaidHall,
   leaveRaids,
 } from "./helpers";
+import { expectResultsFit } from "./results-read";
 import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
 
 // The Spire on iPhone and iPad first (App Store launch): every surface —
@@ -237,8 +238,8 @@ async function cardFits(
   action: string,
 ) {
   await settle(page);
-  // The briefing and results take the whole screen (match-sheet.css, like
-  // the PvP Reveal): then what they hold, title, content and foot, keeps
+  // The briefing takes the whole screen (match-sheet.css, like the PvP
+  // Reveal): then what they hold, title, content and foot, keeps
   // to the safe area and clear of the chat buttons.
   const sheet = await page
     .locator("#arena-overlay")
@@ -410,10 +411,7 @@ for (const s of SIZES)
         w.__room("spire", { floor: 10, stage: "finished" });
         w.__push();
       });
-      await expect(page.locator(".rc-card.is-results h2")).toHaveText(
-        "Zone 1 conquered!",
-      );
-      await cardFits(page, s, ".rc-card.is-results", "#raid-retry");
+      await expectResultsFit(page, "Zone 1 conquered!", s.inset);
       await snap(page, info, `spire-safe-results-${s.name}`);
       expect(errors).toEqual([]);
     } finally {
@@ -546,10 +544,7 @@ for (const s of SIZES)
         w.__room("spire", { floor: 20, stage: "finished" });
         w.__push();
       });
-      await expect(page.locator(".rc-card.is-results h2")).toHaveText(
-        "Zone 2 conquered!",
-      );
-      await cardFits(page, s, ".rc-card.is-results", "#raid-retry");
+      await expectResultsFit(page, "Zone 2 conquered!", s.inset);
       await snap(page, info, `spire-z2-safe-results-${s.name}`);
       expect(errors).toEqual([]);
     } finally {
@@ -680,10 +675,7 @@ for (const s of SIZES)
         w.__room("spire", { floor: 30, stage: "finished" });
         w.__push();
       });
-      await expect(page.locator(".rc-card.is-results h2")).toHaveText(
-        "Zone 3 conquered!",
-      );
-      await cardFits(page, s, ".rc-card.is-results", "#raid-retry");
+      await expectResultsFit(page, "Zone 3 conquered!", s.inset);
       await snap(page, info, `spire-z3-safe-results-${s.name}`);
       expect(errors).toEqual([]);
     } finally {
@@ -813,10 +805,7 @@ for (const s of SIZES)
         w.__room("spire", { floor: 40, stage: "finished" });
         w.__push();
       });
-      await expect(page.locator(".rc-card.is-results h2")).toHaveText(
-        "Zone 4 conquered!",
-      );
-      await cardFits(page, s, ".rc-card.is-results", "#raid-retry");
+      await expectResultsFit(page, "Zone 4 conquered!", s.inset);
       await snap(page, info, `spire-z4-safe-results-${s.name}`);
       expect(errors).toEqual([]);
     } finally {
@@ -1010,10 +999,7 @@ for (const s of ZONE5_SIZES)
         w.__room("spire", { floor: 50, stage: "finished" });
         w.__push();
       });
-      await expect(page.locator(".rc-card.is-results h2")).toHaveText(
-        "Zone 5 conquered!",
-      );
-      await cardFits(page, s, ".rc-card.is-results", "#raid-retry");
+      await expectResultsFit(page, "Zone 5 conquered!", s.inset);
       await snap(page, info, `spire-z5-safe-results-${s.name}`);
       expect(errors).toEqual([]);
     } finally {
@@ -1155,10 +1141,7 @@ for (const s of ZONE5_SIZES)
         w.__room("spire", { floor: 60, stage: "finished" });
         w.__push();
       });
-      await expect(page.locator(".rc-card.is-results h2")).toHaveText(
-        "Zone 6 conquered!",
-      );
-      await cardFits(page, s, ".rc-card.is-results", "#raid-retry");
+      await expectResultsFit(page, "Zone 6 conquered!", s.inset);
       await snap(page, info, `spire-z6-safe-results-${s.name}`);
       expect(errors).toEqual([]);
     } finally {
@@ -1328,13 +1311,11 @@ for (const s of ZONE5_SIZES)
         w.__room("spire", { floor: 70, stage: "finished" });
         w.__push();
       });
-      await expect(page.locator(".rc-card.is-results h2")).toHaveText(
+      await expectResultsFit(
+        page,
         "Zone 7 conquered — the Spire is yours!",
+        s.inset,
       );
-      await expect(
-        page.locator(".rc-card.is-results .spire-conquered"),
-      ).toContainText("all 7 zones of the Spire conquered");
-      await cardFits(page, s, ".rc-card.is-results", "#raid-retry");
       await snap(page, info, `spire-z7-safe-results-${s.name}`);
       expect(errors).toEqual([]);
     } finally {
