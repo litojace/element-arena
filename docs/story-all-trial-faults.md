@@ -41,21 +41,16 @@ branch is named (that branch is PR #1675).
     `account-wiring.ts`.
 13. FIXED (161d3eda5). **A trail could open on black under its stops**: 5 of 21
     openings here on a busy machine, 0 of 21 after. `trail-view.ts`.
-14. FIXED here, one commit per chapter. **15 captions were too close to the
-    backdrop behind them**, by `story-captions.spec.ts` (contrast needs 4.5;
-    the worst, ch4.edge `dont-look-down`, had 1.6). The spec comes with
-    chapter 7, so main turns red if a chapter goes in after it without its own
-    mend. Every chapter first merges `claude/story-caption-kit` (b412165ab, two
-    commits on #1675: here 50db515df and 9409a3d04; a caption's top, its right
-    side, ink words, a darker memory). Then: chapter 2 a01121ce3,
-    3405a531b, a235b71ce, e7db30969; chapter 3 069110e39, 09204cb2c; chapter 4 f54a6d519, 370eacfb0,
-    e5ab9edb7, 8003512c4; chapter 5 f810a5706; the finale 8298a6333, 5ae98538f. Mostly the camera or the
-    caption's place moved. Three have ink words, on a pale sky that no camera
-    makes dark enough (`dont-look-down`, `the-road`, `nobody-left`: 4.7 to 1 or more at the
-    darkest spot behind them, six languages, both phones and desktop), and
-    chapter 2's `previously` is a darker memory. The spec now reads all six
-    languages: English and Japanese met the moon in `not-the-mountain` where
-    Vietnamese and Spanish passed it.
+14. FIXED here, not handed out yet (the owner looks first). **Captions had
+    three styles and some lay on a moon, an idol, a hat.** The owner settled
+    it on 25 Dec: cream with an ink edge, in the middle of the top, always,
+    and the panel makes room. One place now styles them (`story.css`),
+    bubbles and names stay out of their row (`bubbles/panel-map.ts`), and
+    `story-captions.spec.ts` fails on anything in their band. 993d8ac7e and
+    what follows it replace every earlier caption commit named here before
+    (a01121ce3 to 8298a6333, and `claude/story-caption-kit` b412165ab).
+    `Backdrop.darkSky` does nothing any more: it goes once every chapter is
+    in.
 15. FIXED here. **`arena-scene.ts` is over its size cap with every branch in.**
     #1700 moves the court's blocks out and lowers the cap by as much, so the
     story takes out 23 lines of its own: 30752e94b (chapter 2, the gems) and
