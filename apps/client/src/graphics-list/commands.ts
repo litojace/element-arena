@@ -76,7 +76,7 @@ const EACH: Readonly<Record<number, number>> = {
 
 /** How many numbers follow the command at `i` of a list; nothing for one it doesn't know. */
 export function numbersAfter(
-  commands: readonly number[],
+  commands: ArrayLike<number>,
   i: number,
 ): number | undefined {
   const fixed = FOLLOWED_BY[commands[i]],

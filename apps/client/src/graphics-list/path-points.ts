@@ -36,7 +36,7 @@ export class PathPoints {
     this.used = at + STRIDE;
   }
   /** One path through `count` points, whose x and y are in `list` from `at`. */
-  through(list: readonly number[], at: number, count: number, width: number) {
+  through(list: ArrayLike<number>, at: number, count: number, width: number) {
     this.clear();
     this.starts[0] = 0;
     this.paths = 1;

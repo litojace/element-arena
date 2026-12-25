@@ -470,7 +470,7 @@ const ink = <T>(page: Page, body: string) =>
       const fx = await import(`/@fs${root}/apps/client/src/raid-inkpurr-fx.ts`);
       const engine = await import(`/@fs${root}/apps/client/src/fx-engine.ts`);
       const count = (colour: number) =>
-        row.g.commandBuffer.filter((v: number) => v === colour).length;
+        [...row.g.commandBuffer].filter((v: number) => v === colour).length;
       const frame = (t: number, reduced = false) =>
         r.frame(1, t, reduced, ["gloomshade"]);
       const warn = (w: any, reduced = false) =>
@@ -612,7 +612,7 @@ test("a raider's curse follows the fighter as drawn, not the server's last posit
     const drawn = { x: hero.x + 200, y: hero.y + 30 };
     /** Whether the buffer holds the first stack pip's centre at (x, y). */
     const pipAt = (x, y) => {
-      const b = row.g.commandBuffer;
+      const b = [...row.g.commandBuffer];
       for (let i = 0; i + 1 < b.length; i++)
         if (Math.abs(b[i] - x) < 0.01 && Math.abs(b[i + 1] - y) < 0.01) return true;
       return false;

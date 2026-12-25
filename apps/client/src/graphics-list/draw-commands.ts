@@ -20,7 +20,7 @@ import {
 type Matrix = Phaser.GameObjects.Components.TransformMatrix;
 /** Writes a layer's list of commands into a pipeline's vertices. */
 export type DrawCommands = (
-  commands: number[],
+  commands: ArrayLike<number>,
   pipeline: ShapePipeline,
   /** From the layer's own space to the screen. */
   calcMatrix: Matrix,

@@ -227,7 +227,7 @@ export const TRIANGLE = 7;
  */
 export function fillTriangles(
   pipeline: ShapePipeline,
-  commands: readonly number[],
+  commands: ArrayLike<number>,
   from: number,
   count: number,
   { a, b, c, d, e, f }: Matrix,

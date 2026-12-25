@@ -1,4 +1,5 @@
 import { arcSegments } from "./arc-segments";
+import type { LayerList } from "./command-list";
 import { COMMAND } from "./commands";
 
 /**
@@ -41,7 +42,7 @@ export const ellipsePoints = (width: number, height: number) =>
  * Phaser writes a command for each: a list that is read faster too.
  */
 export function pointsPath(
-  buffer: number[],
+  buffer: LayerList,
   command: typeof COMMAND.FILL_POINTS | typeof COMMAND.STROKE_POINTS,
   points: readonly { x: number; y: number }[],
   closeShape = false,

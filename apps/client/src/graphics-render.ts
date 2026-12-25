@@ -30,7 +30,8 @@
  * - what stands still is cut into triangles once (graphics-list/stills.ts);
  * - fillPoints and strokePoints write one command with all their points
  *   (graphics-list/paths.ts);
- * - a layer's list holds numbers only (arcCall).
+ * - a layer's list holds numbers only (arcCall), and one that is cleared
+ *   keeps its room (graphics-list/command-list.ts).
  *
  * Everything else (commands, styles, transforms, gradients, the order of
  * drawing) is Phaser's own code, copied from 3.90.0. `installGraphicsRenderer`
@@ -39,6 +40,11 @@
  * another version, on purpose).
  */
 import type Phaser from "phaser";
+import {
+  CommandList,
+  numbersOf,
+  type LayerList,
+} from "./graphics-list/command-list";
 import { COMMAND } from "./graphics-list/commands";
 import {
   commandDrawer,
@@ -65,9 +71,8 @@ export function renderGraphics(
   camera: Phaser.Cameras.Scene2D.Camera,
   parentMatrix?: Matrix,
 ) {
-  const commands = (src as unknown as { commandBuffer: number[] })
-    .commandBuffer;
-  if (commands.length === 0) return;
+  const list = listOf(src);
+  if (list.length === 0) return;
   camera.addToRenderList(src);
   const pipeline = renderer.pipelines.set(
     (src as unknown as { pipeline: Phaser.Renderer.WebGL.WebGLPipeline })
@@ -80,7 +85,7 @@ export function renderGraphics(
     camera,
     parentMatrix as Matrix,
   ).calc;
-  drawCommands(commands, pipeline, calcMatrix, camera.alpha * src.alpha);
+  drawCommands(numbersOf(list), pipeline, calcMatrix, camera.alpha * src.alpha);
   renderer.pipelines.postBatch(src);
 }
 
@@ -99,7 +104,7 @@ type SliceArc =
     : never;
 type Layer = Phaser.GameObjects.Graphics;
 const listOf = (g: Layer) =>
-  (g as unknown as { commandBuffer: number[] }).commandBuffer;
+  (g as unknown as { commandBuffer: LayerList }).commandBuffer;
 /** Phaser's ellipse calls: each `command` of ours is the ellipse, no path. */
 const ellipseCall = (command: number) =>
   function (
@@ -159,7 +164,18 @@ function sliceCall(this: Layer, x: number, y: number, ...arc: SliceArc) {
   listOf(this).push(COMMAND.CLOSE_PATH);
   return this;
 }
+/**
+ * Phaser's clear. A layer that is cleared is drawn again, most of them every
+ * frame: from its first clear on, its list keeps its room.
+ */
+function clearCall(this: Layer) {
+  const layer = this as unknown as { commandBuffer: LayerList };
+  if (!(layer.commandBuffer instanceof CommandList))
+    layer.commandBuffer = new CommandList();
+  return originals!.clear.call(this);
+}
 const replacements: Record<string, Function> = {
+  clear: clearCall,
   renderWebGL: renderGraphics,
   arc: arcCall,
   slice: sliceCall,
