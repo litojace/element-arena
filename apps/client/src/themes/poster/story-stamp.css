@@ -1,0 +1,100 @@
+/* A chapter's stamp (story/chapter-stamp.ts): its Keeper's note in a ring,
+   the same on the World Notebook and the player card. Not earned: a dashed
+   ring. Earned: its Keeper's element's colour (--k). Gold: the reward state,
+   with the Keeper's colour round it. Full: gold with a star, a second sign
+   beside the colour (two Keepers are yellow). Sized by --stamp. */
+:root[data-ui="poster"] .story-stamp {
+  --stamp: 64px;
+  --stamp-edge: 4px;
+  --stamp-ring: 3px;
+  /* The note's size, as a share of the stamp. */
+  --stamp-note: 0.3125;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--stamp);
+  height: var(--stamp);
+  border-radius: 50%;
+  border: 3px dashed var(--head-dim);
+  color: var(--head-dim);
+  rotate: -8deg;
+}
+:root[data-ui="poster"] .story-stamp b {
+  padding-top: 0.15em;
+  font: 400 calc(var(--stamp) * var(--stamp-note) * var(--text-scale, 1)) / 1
+    var(--font-display);
+}
+:root[data-ui="poster"] .story-stamp:is(.is-earned, .is-gold) {
+  border: var(--stamp-edge) solid var(--ink);
+  background: var(--k);
+  color: var(--ink);
+}
+:root[data-ui="poster"] .story-stamp.is-gold {
+  background: var(--gold);
+  box-shadow: 0 0 0 var(--stamp-ring) var(--k);
+}
+:root[data-ui="poster"] .story-stamp-star {
+  position: absolute;
+  /* At the top, clear of a square frame's corner under the stamp. */
+  right: -30%;
+  top: -20%;
+  width: 52%;
+  height: 52%;
+  rotate: 8deg;
+  fill: var(--gold);
+  stroke: var(--ink);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+/* On the player card: down its top corners, clear of the avatar's frame
+   (chapters 1 to 4 on the left, 5 to 8 on the right). They are read, not
+   pressed. */
+:root[data-ui="poster"] .pf-stamps {
+  position: absolute;
+  inset: 12px 12px auto;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: repeat(4, auto);
+  grid-auto-flow: column;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+/* Its tooltip, where there is a mouse. */
+:root[data-ui="poster"] .pf-stamps > li {
+  pointer-events: auto;
+}
+:root[data-ui="poster"] .pf-stamps .story-stamp {
+  --stamp: 48px;
+  --stamp-edge: 3px;
+  --stamp-note: 0.4;
+}
+/* The ring inside the edge here: every stamp one size, clear of the frame. */
+:root[data-ui="poster"] .pf-stamps .story-stamp.is-gold {
+  box-shadow: inset 0 0 0 var(--stamp-ring) var(--k);
+}
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .pf-stamps {
+    inset: 3px 4px auto;
+    gap: 9px;
+  }
+  :root[data-ui="poster"] .pf-stamps .story-stamp {
+    --stamp: 26px;
+    --stamp-note: 0.42;
+    --stamp-edge: 2px;
+    --stamp-ring: 2px;
+  }
+}
+/* Its note a little lower, clear of the star. */
+:root[data-ui="poster"] .pf-stamps .story-stamp.is-full b {
+  padding-top: 0.28em;
+}
+/* Two full-width characters keep inside the edge at the card's size. */
+:root[data-ui="poster"] .pf-stamps .story-stamp.is-wide {
+  --stamp-note: 0.34;
+}

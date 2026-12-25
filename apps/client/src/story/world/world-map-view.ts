@@ -20,10 +20,7 @@ import {
   CHARACTERS,
   type CharacterId,
 } from "../../../../../packages/shared/src/index";
-import {
-  RAID_BOSSES,
-  type RaidBossId,
-} from "../../../../../packages/shared/src/raid-roster";
+import { RAID_BOSSES } from "../../../../../packages/shared/src/raid-roster";
 import { fighterAvatar } from "../../fighter-art";
 import { locale, t, type MessageKey } from "../../i18n";
 import { menuIcon } from "../../menu-icons";
@@ -32,6 +29,7 @@ import { spireLandmarkArt } from "./spire-landmark";
 import { esc } from "../../ui/components";
 import { comicById } from "../comic/comics";
 import { goalText } from "../story-goal-words";
+import { stampMark } from "../chapter-stamp";
 import { stageLabel } from "../stage-label";
 import { stageRuleLines } from "../story-rules";
 import { stageWhy } from "../stage-why";
@@ -44,6 +42,7 @@ import {
   type TrailStop,
   type WorldView,
 } from "./world-model";
+import { elementToken, keeperToken, regionColor } from "./region-look";
 import { WORLD_SPIRE, WORLD_START } from "./world-regions";
 import {
   encoreBlock,
@@ -75,12 +74,7 @@ const count = (n: number, of: number) =>
 
 const elementName = (element: string) =>
   t(`fighters.element.${element.toLowerCase()}` as MessageKey);
-const elementToken = (element: string) => `var(--el-${element.toLowerCase()})`;
-/** A Keeper's note and its ring: its element's colour, as everywhere else. */
-const keeperToken = (keeper: RaidBossId) =>
-  elementToken(RAID_BOSSES[keeper].element);
-const keeperColor = (c: RegionCard) =>
-  c.region.keeper ? keeperToken(c.region.keeper) : "var(--ink-3)";
+const keeperColor = (c: RegionCard) => regionColor(c.region.order);
 
 /** A server date ("2026-12-26", US Pacific) as the player's language says a day. */
 function day(date: string) {
@@ -298,7 +292,7 @@ function notebook(
   const page =
     s.kind !== "open"
       ? `<p class="wm-locked-line">${menuIcon("lock")}<span>${esc(t("storymap.book.empty"))}</span></p>`
-      : `<div class="wm-spread"><section class="wm-page-block wm-stamp-block"><span class="wm-sub">${esc(t("storymap.book.stamp"))}</span><span class="wm-stamp${s.state.done ? " is-got" : ""}" style="--k:${keeperColor(picked)}"><b>${esc(noteOf(picked.region.order))}</b></span><p class="wm-line${s.state.done ? "" : " is-dim"}">${esc(t(s.state.done ? "storymap.book.stamp.got" : "storymap.book.stamp.todo"))}</p></section><section class="wm-page-block"><span class="wm-sub">${esc(t("storymap.book.chests"))}</span><ul class="wm-chests">${s.chapter.chests
+      : `<div class="wm-spread"><section class="wm-page-block wm-stamp-block"><span class="wm-sub">${esc(t("storymap.book.stamp"))}</span>${stampMark(picked.region.order, s.state.done ? "gold" : "empty", "wm-stamp")}<p class="wm-line${s.state.done ? "" : " is-dim"}">${esc(t(s.state.done ? "storymap.book.stamp.got" : "storymap.book.stamp.todo"))}</p></section><section class="wm-page-block"><span class="wm-sub">${esc(t("storymap.book.chests"))}</span><ul class="wm-chests">${s.chapter.chests
           .map((chest) => {
             const got = s.state.chests.find(
               (x) => x.stars === chest.stars,
@@ -322,7 +316,6 @@ function notebook(
   if (telling) {
     const page = soFarPage(told, {
       kick: (c) => chapterLine(c.element, c.order),
-      color: keeperColor,
     });
     return `<div class="wm-book" data-wm-place="notebook">${row}<div class="wm-book-page">${page}</div></div>`;
   }
