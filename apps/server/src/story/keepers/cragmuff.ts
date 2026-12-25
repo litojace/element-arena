@@ -213,11 +213,12 @@ export const nudgeLine = (tries: number) =>
  * The line on the first Shared Meteor of each raid chapter that has one,
  * in order (03-chapter-1.md, "T8": the meteor comes back, and the allies
  * make room a little more each time). Cragmuff's first chapter has none
- * (`raidPattern`), so the first line is chapter 2's, on Terradon.
+ * (`raidPattern`), so the first line is chapter 2's, on Terradon. An ally who
+ * is down says nothing: its line is left out, never said by nobody.
  */
-export const METEOR_LINES: readonly string[] = [
-  STORY_LINES.meteorShare,
-  STORY_LINES.meteorSquish,
+const METEOR_LINES: readonly { by: Fighter["character"]; line: string }[] = [
+  { by: "terradon", line: STORY_LINES.meteorShare },
+  { by: "wombolder", line: STORY_LINES.meteorSquish },
 ];
 /** Who the stage's first Shared Meteor marks, while you watch. */
 const FIRST_METEOR_ON = "terradon";
@@ -240,27 +241,26 @@ export function cragmuffCues(
   /** A Shared Meteor has marked Terradon, and its line is said. */
   let marked = false;
   const lined = new Set<number>();
-  /** Terradon, if it is an ally here and on its feet. */
-  const terradon = (among: readonly Fighter[]) =>
-    among.find(
-      (p) =>
-        allies.includes(p.id) && p.character === FIRST_METEOR_ON && p.hp > 0,
-    );
+  /** The ally who is this champion, if it is on its feet. */
+  const standing = (among: readonly Fighter[], who: Fighter["character"]) =>
+    among.find((p) => allies.includes(p.id) && p.character === who && p.hp > 0);
   return {
     target(_ctx, kind, alive) {
       if (kind !== "share" || marked) return undefined;
-      return terradon(alive);
+      return standing(alive, FIRST_METEOR_ON);
     },
     shared(ctx, w) {
       const chapter = ctx.arena.raid.phase;
+      const raiders = ctx.arena.heroes();
       if (!marked) {
-        const on = terradon(ctx.arena.players);
+        const on = standing(raiders, FIRST_METEOR_ON);
         if (!on || on.id !== w.targetId) return;
         marked = true;
       } else if (lined.has(chapter)) return;
-      const line = METEOR_LINES[lined.size];
+      const said = METEOR_LINES[lined.size];
       lined.add(chapter);
-      if (line) ctx.arena.raid.message = line;
+      if (said && standing(raiders, said.by))
+        ctx.arena.raid.message = said.line;
     },
   };
 }

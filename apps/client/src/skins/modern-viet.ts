@@ -2,6 +2,7 @@ import type { CharacterId } from "@arena/shared";
 import {
   DESIGNS,
   aoDaiBack,
+  aoDaiPanel,
   backUnder,
   onPole,
   overShoulder,
@@ -71,18 +72,9 @@ export const LOTUS_LEAF_HAT: HatOptions = {
 const collar = (k: Kit, c: number, silk: string) =>
   k.rect(c - 8, k.T - 4, 16, 6, 2, silk, k.ink, 0.9) +
   k.line(`M${c - 7} ${k.T - 2.6}H${c + 7}`, GOLD, 0.8);
-/** The long front panel (vạt) of an áo dài, falling past the waist. */
+/** An áo dài's long panel in front, under the art's own body. */
 const panel = (k: Kit, c: number, silk: string, extra = "") =>
-  k.put(
-    "body",
-    k.path(
-      `M${c - 8} ${k.B - 6}L${c + 8} ${k.B - 6}L${c + 7} ${k.B + 16}Q${c} ${k.B + 19} ${c - 7} ${k.B + 16}Z`,
-      silk,
-      k.ink,
-      0.9,
-    ) + extra,
-    true,
-  );
+  k.put("body", aoDaiPanel(k, c, silk, extra), true);
 /** The side closure from the collar to the arm, with gold buttons. */
 const closure = (k: Kit, c: number) =>
   k.line(
