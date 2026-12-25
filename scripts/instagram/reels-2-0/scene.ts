@@ -2,13 +2,19 @@
 import type { Battle, Cue } from "../../app-store/preview/battle-sim";
 import type { BossCue } from "./boss";
 
+/**
+ * The fewest frames a fight is played before its film: in the first 28 the
+ * client still shows the court it opened on, not the fight.
+ */
+export const WARM_UP = 40;
+
 export type Scene = {
   /** The bots' seed, once a take is chosen by eye; cast.ts tries many without. */
   seed?: number;
   battle: Battle;
   /** Seconds filmed after the warm-up. */
   seconds: number;
-  /** Frames of play before filming (the art loads, the bots close in). */
+  /** Frames of play before filming, WARM_UP or more (the bots close in). */
   warm: number;
   /** A cue below 0 s falls in the warm-up: a slow skill lands in the picture. */
   cues: [seconds: number, seat: string, slot: number, at?: Cue["at"]][];

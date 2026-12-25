@@ -44,7 +44,7 @@ def place(f):
 def film_frame(champion, i, f):
     """The frame of its film a champion of band `i` is on, on frame `f`."""
     t = round(champion["rests"] + f - i * STOP)
-    return min(max(0, t), plan["filmed"] - 1)
+    return min(max(0, t), champion["filmed"] - 1)
 
 
 def stand(i, k):
@@ -98,6 +98,8 @@ def draw(f):
         feet = tops[i] + BAND["floor"]
         for k, champion in enumerate(pair["champions"]):
             film, t = FILMS[champion["id"]], film_frame(champion, i, f)
+            if not film.whole(t):
+                sys.exit(f"lineup-picture: {champion['id']} is see-through on frame {f} (its film's {t})")
             middle = STANDS[i % len(PAIRS)][k]
             under = shadow(film, t, feet, plan)
             if under:

@@ -261,7 +261,7 @@ function moveScene(
       starts,
     },
     seconds,
-    warm: 20,
+    warm: 50,
     // Once its move is done they move about; they fight from the first frame.
     opens: { steps: blow + 0.2, fire: 0 },
     charges,

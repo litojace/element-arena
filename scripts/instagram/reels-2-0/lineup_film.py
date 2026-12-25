@@ -9,9 +9,13 @@ from PIL import Image
 SOLID, ACROSS, TALL = 0.6, 30, 10
 
 
+# A champion shown less than this is see-through.
+WHOLE = 0.9
+
+
 class Film:
     def __init__(self, out, plan, champion):
-        self.files = [f"{out}/lineup/{champion['id']}-{t:04d}.png" for t in range(plan["filmed"])]
+        self.files = [f"{out}/lineup/{champion['id']}-{t:04d}.png" for t in range(champion["filmed"])]
         self.ground = plan["cell"]["feet"] + champion["drop"]
         self.half = champion["shadow"]
         lifts, self.shown, self.reach = [], [], []
@@ -27,6 +31,9 @@ class Film:
     def frame(self, t):
         with Image.open(self.files[t]) as im:
             return im.convert("RGBA")
+
+    def whole(self, t):
+        return self.shown[t] >= WHOLE
 
     def standing(self, alpha):
         """How high its feet are (None when it can't be seen), and how much of

@@ -17,7 +17,7 @@ import { FPS } from "../../app-store/preview/film";
 import { bossOnCue, seedRolls } from "./boss";
 import { inPicture, track } from "./camera";
 import { steady } from "./footwork";
-import type { Scene } from "./scene";
+import { WARM_UP, type Scene } from "./scene";
 import { SCENES } from "./scenes";
 import { BOSS_SIDE, mayStepTo, wellSeen } from "./standing";
 import { turnsOf, type Turns } from "./turns";
@@ -77,6 +77,10 @@ export type Play = {
 
 export function play(name: string, seed: number): Play {
   const scene = SCENES[name];
+  if (scene.warm < WARM_UP)
+    throw new Error(
+      `${name}: ${scene.warm} frames of warm-up, under ${WARM_UP}: its film would open on another court`,
+    );
   const battle = () => {
     seedRolls(seed);
     return buildBattle(scene.battle, seed, SERIAL);

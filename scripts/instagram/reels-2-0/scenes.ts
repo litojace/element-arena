@@ -11,19 +11,22 @@ import type { Scene } from "./scene";
 export const SCENES: Record<string, Scene> = {
   // Reel 1's opening: a bunny with a mallet drops a moon on a tortoise.
   "roster-duel": {
+    // In most others a pond splashes the tanuki across the court: a pop.
+    seed: 156,
     battle: {
       kind: "pvp",
       mode: "duel",
-      arena: "classic",
+      arena: "tide-pools",
       fighters: [
         ["moonpie_", "astrabun"],
         ["tofu_tank", "terradon"],
       ],
       floors: [0.4, 0.4],
       starts: [
-        // Clear floor between them: the court's middle block stops the crash.
-        [950, 580],
-        [950, 370],
+        // Clear floor all round: a court's block would stop the crash, and
+        // stand in front of the moon.
+        [800, 600],
+        [800, 390],
       ],
     },
     seconds: 3.2,
@@ -39,10 +42,11 @@ export const SCENES: Record<string, Scene> = {
   // Its last shot: three friends, every one easy to tell, and an octopus calls
   // up its kraken round them. Easy bots: four, or Hard ones, are a white heap.
   "roster-brawl": {
+    seed: 8,
     battle: {
       kind: "pvp",
       mode: "ffa",
-      arena: "classic",
+      arena: "sandstorm-canyon",
       level: "easy",
       fighters: [
         ["inkling", "shadopus"],
@@ -51,14 +55,14 @@ export const SCENES: Record<string, Scene> = {
       ],
       floors: [0.5, 0.4, 0.4],
       starts: [
-        [800, 560],
-        [730, 450],
-        [870, 450],
+        [800, 600],
+        [720, 500],
+        [880, 500],
       ],
     },
     seconds: 2.6,
-    roam: 90,
-    warm: 20,
+    roam: 60,
+    warm: 50,
     cues: [[-0.2, "me", ULT_SLOT]],
     lands: { ability: "kraken-grasp", from: 0.2, to: 0.7 },
     camera: { closest: 420, widest: 600 },

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FPS } from "../../scripts/instagram/reels-2-0/plan";
+import { WARM_UP } from "../../scripts/instagram/reels-2-0/scene";
 import { REELS } from "../../scripts/instagram/reels-2-0/reels";
 import { SCENES } from "../../scripts/instagram/reels-2-0/scenes";
 import {
@@ -52,4 +53,11 @@ it("films each fight for as long as its Reel shows it", () => {
           Math.round(SCENES[film].seconds * FPS),
           film,
         ).toBeGreaterThanOrEqual(from + frames);
+});
+
+describe("the 2.0 Reels' fights", () => {
+  it("are played long enough before their film for the client to show them", () => {
+    for (const [name, { warm }] of Object.entries(SCENES))
+      expect(warm, name).toBeGreaterThanOrEqual(WARM_UP);
+  });
 });

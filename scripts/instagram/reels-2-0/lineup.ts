@@ -45,8 +45,8 @@ const AT_REST: Record<CharacterId, number> = {
   wombolder: 36, // digs, then hops
   lumoth: 45, // opens all four wings
   sunbara: 28, // leans and offers a hug
-  duskveil: 62, // comes back from nowhere with a boo
-  shadopus: 49, // blinks back into the air
+  duskveil: 92, // its arms up from its boo, back from nowhere
+  shadopus: 49, // back from its blink, tilts its head
   mystowl: 38, // spreads its night-sky wings
   astrabun: 44, // the highest of its moon hops
   auralynx: 36, // opens its eyes from its trance
@@ -57,6 +57,22 @@ const STEPS: FilmStep[] = [
   { move: "idle", seconds: 0.5 },
   { move: "victory", seconds: 3 },
 ];
+/**
+ * What the two who vanish in their win do instead, or for longer: they are
+ * whole from the first pixel seen of them to the last (lineup-picture.py
+ * refuses a faint one).
+ */
+const OWN_STEPS: Partial<Record<CharacterId, FilmStep[]>> = {
+  duskveil: [
+    { move: "idle", seconds: 0.5 },
+    { move: "victory", seconds: 4.5 },
+  ],
+  shadopus: [
+    { move: "wave", seconds: 2 },
+    { move: "idle", seconds: 1.5 },
+  ],
+};
+const stepsOf = (id: CharacterId) => OWN_STEPS[id] ?? STEPS;
 const LOOK: FilmLook = {
   cell: CELL,
   scale: SCALE,
@@ -78,13 +94,19 @@ await withHarness(async () => {
       ids
         .slice(i, i + AT_ONCE)
         .map((id) =>
-          filmRig(`${OUT}/lineup/${id}`, "polished", id, ["down"], STEPS, LOOK),
+          filmRig(
+            `${OUT}/lineup/${id}`,
+            "polished",
+            id,
+            ["down"],
+            stepsOf(id),
+            LOOK,
+          ),
         ),
     );
 });
 if (!existsSync(`${OUT}/lineup/${ids[0]}-0000.png`))
   throw new Error(`lineup: nothing was filmed in ${OUT}/lineup`);
-const total = STEPS.reduce((sum, s) => sum + s.seconds, 0);
 writeFileSync(
   `${OUT}/lineup/plan.json`,
   JSON.stringify({
@@ -96,6 +118,9 @@ writeFileSync(
       champions: championsOf(element).map((id) => ({
         id,
         rests: AT_REST[id],
+        filmed: Math.round(
+          stepsOf(id).reduce((sum, s) => sum + s.seconds, 0) * FPS,
+        ),
         // Its ground, as every front view has it (ground.ts), in pixels.
         drop: (groundDrop(id) / 2) * SCALE,
         shadow: menuFootprint(id) * SCALE,
@@ -115,6 +140,5 @@ writeFileSync(
     ),
     // Frames each band stays, on the song's beats (not whole).
     stop: STOP_BEATS * beatFrames("pvp-alt"),
-    filmed: Math.round(total * FPS),
   }),
 );

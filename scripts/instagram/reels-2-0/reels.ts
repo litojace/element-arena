@@ -45,10 +45,10 @@ export const REELS: Record<string, Reel> = {
       PLAY_FREE,
     ],
     shots: [
-      // From frame 8 of its film: the moon is already on its way down.
+      // Its moon lands on frame 11 of its film, and BLOW into the Reel.
       {
         film: "roster-duel",
-        from: 8 / FPS,
+        from: (11 - BLOW) / FPS,
         seconds: until(6),
         sound: 0,
       },
@@ -56,7 +56,7 @@ export const REELS: Record<string, Reel> = {
       {
         film: "roster-brawl",
         from: 0,
-        seconds: beats(6 + PARADE, 12 + PARADE),
+        seconds: beats(6 + PARADE, 10 + PARADE),
         cut: true,
         sound: 0,
       },
