@@ -26,6 +26,7 @@
 // left and right edges of a feed post; a story keeps its words out of the
 // top 260 px and bottom 330 px, where Instagram draws its own bars.
 import { chromium } from "@playwright/test";
+import { execFileSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
@@ -578,7 +579,10 @@ li.ult b { color: var(--el); } li.ult span { color: #fff; }`;
   // (each move with its button) never shrinks it.
   const hero =
     size === "story"
-      ? `.hero { inset: auto; right: 10px; top: 330px; width: 600px; height: 600px; }`
+      ? // Below the label and beside the name, for every champion (LEAD,
+        // 23 Dec: Pyranda's ear covered the label); heroClearOfLabels()
+        // fails the bake if any of its pixels still meet one.
+        `.hero { inset: auto; right: 10px; top: ${LAUNCH ? 500 : 330}px; width: ${LAUNCH ? 520 : 600}px; height: ${LAUNCH ? 520 : 600}px; }`
       : `.hero { inset: auto; right: 10px; top: ${LAUNCH ? 226 : 150}px; width: ${LAUNCH ? 510 : 560}px; height: ${LAUNCH ? 510 : 560}px; }`;
   return (
     back +
@@ -1287,6 +1291,45 @@ async function avatar(page) {
   );
 }
 
+/** Room kept between a champion and any label, px (LEAD, 23 Dec). */
+const LABEL_GAP = 16;
+/**
+ * A champion's drawing, glow included, never meets a label: the page drawn
+ * with the drawing alone on nothing, and every painted pixel (alpha over 8)
+ * looked for inside each label's box (the eyebrow chip, the name plate with
+ * its shadow, each tag), grown by LABEL_GAP. Throws naming what it meets.
+ */
+async function heroClearOfLabels(page, name) {
+  if (!(await page.$(".hero"))) return;
+  const boxes = await page.$$eval(".chip, .plate, .tag", (els) =>
+    els.map((el) => {
+      const r = el.getBoundingClientRect();
+      return { what: el.className, x0: r.left, y0: r.top, x1: r.right, y1: r.bottom };
+    }),
+  );
+  const hide = await page.addStyleTag({
+    content: `body * { visibility: hidden !important; } .hero { visibility: visible !important; } html, body, .page { background: transparent !important; }`,
+  });
+  const shot = path.join(TMP, "hero.png");
+  await page.screenshot({ path: shot, omitBackground: true });
+  await hide.evaluate((el) => el.remove());
+  const met = execFileSync("python3", ["-c", `
+import json, sys
+import numpy as np
+from PIL import Image
+a = np.asarray(Image.open(sys.argv[1]))[..., 3] > 8
+g = ${LABEL_GAP}
+out = []
+for b in json.loads(sys.argv[2]):
+    y0, y1 = max(0, int(b["y0"] - g)), int(b["y1"] + g)
+    x0, x1 = max(0, int(b["x0"] - g)), int(b["x1"] + g)
+    n = int(a[y0:y1, x0:x1].sum())
+    if n: out.append(f'{b["what"]} ({n} px)')
+print("; ".join(out))`, shot, JSON.stringify(boxes)], { encoding: "utf8" }).trim();
+  if (met)
+    throw new Error(`${name}: the champion meets a label (within ${LABEL_GAP} px): ${met}`);
+}
+
 async function shoot(page, html, [w, h], file, type = "jpeg") {
   const sheet = path.join(TMP, "page.html");
   writeFileSync(sheet, `<!doctype html><meta charset="utf-8">${html}`);
@@ -1297,6 +1340,7 @@ async function shoot(page, html, [w, h], file, type = "jpeg") {
   // 20-heritage post drew Đ, ồ, ộ in another face, 8 Dec): the bake stops
   // here rather than write the picture (tests/visual/font-fallback.ts).
   await assertNoFontFallback(page, path.relative(ROOT, file));
+  await heroClearOfLabels(page, path.relative(ROOT, file));
   await page.screenshot({
     path: file,
     type,

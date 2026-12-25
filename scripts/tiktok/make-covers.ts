@@ -87,6 +87,48 @@ print(int(np.nonzero(mid.any(axis=1))[0].max()))`, shot], { encoding: "utf8" }),
   );
 }
 
+/** Room kept between a figure and any words, px (as make-posts.mjs). */
+const LABEL_GAP = 16;
+/**
+ * No figure's painted pixels (glow included, alpha over 8) come within
+ * LABEL_GAP of the cover's words: the rarity and kicker chips, the hook's
+ * lines (their text, not the whole block), the punchline, each name tag.
+ */
+async function figuresClearOfWords(page: Page, name: string) {
+  // A string, so the bundler adds no helpers the page lacks (__name).
+  const boxes = (await page.evaluate(`(() => {
+    const out = [];
+    const add = (what, r) => out.push({ what, x0: r.left, y0: r.top, x1: r.right, y1: r.bottom });
+    document.querySelectorAll(".rarity, .kicker, .punch, .tags li").forEach((el) =>
+      add(el.className || el.tagName, el.getBoundingClientRect()));
+    document.querySelectorAll("h1").forEach((h) => {
+      const range = document.createRange();
+      range.selectNodeContents(h);
+      for (const r of range.getClientRects()) add("hook", r);
+    });
+    return out;
+  })()`)) as { what: string; x0: number; y0: number; x1: number; y1: number }[];
+  const hide = await page.addStyleTag({
+    content: `body * { visibility: hidden !important; } .fig { visibility: visible !important; } html, body, .page { background: transparent !important; }`,
+  });
+  const shot = path.join(TMP, "figs.png");
+  await page.screenshot({ path: shot, omitBackground: true });
+  await hide.evaluate((el) => el.remove());
+  const met = execFileSync("python3", ["-c", `
+import json, sys
+import numpy as np
+from PIL import Image
+a = np.asarray(Image.open(sys.argv[1]))[..., 3] > 8
+g = ${LABEL_GAP}
+out = []
+for b in json.loads(sys.argv[2]):
+    n = int(a[max(0, int(b["y0"] - g)):int(b["y1"] + g), max(0, int(b["x0"] - g)):int(b["x1"] + g)].sum())
+    if n: out.append(f'{b["what"]} ({n} px)')
+print("; ".join(out))`, shot, JSON.stringify(boxes)], { encoding: "utf8" }).trim();
+  if (!boxes.length) throw new Error(`${name}: found no words to keep clear of`);
+  if (met) throw new Error(`${name}: a figure meets the words (within ${LABEL_GAP} px): ${met}`);
+}
+
 /** Draws one cover and writes it, or throws saying what is wrong. */
 async function makeCover(page: Page, cover: Cover) {
   const b = cover.backdrop;
@@ -104,6 +146,7 @@ async function makeCover(page: Page, cover: Cover) {
       content: `.spot::after { bottom: ${COVER.height - (await feet) - 52}px; }`,
     });
   }
+  await figuresClearOfWords(page, cover.file);
   const past = outsideKeep(cover.file, await keptBoxes(page));
   if (past.length) throw new Error(past.join("\n"));
   await assertNoFontFallback(page, `docs/tiktok/${cover.file}.jpg`);
