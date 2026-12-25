@@ -92,3 +92,8 @@ In every row: front standing, front steps, side, side steps, back, back steps.
   with a partner in the same look, in the live Plaza, the umbrella turned to the
   outside. `16-pair-emotes-before.png`: "old" is claude/costumes-2-0-trial
   alone, "new" is f66738c5, which had the umbrella between the two.
+- `18-high-five-clap-close.png`: the high five at the clap (0.6 s), the eight
+  looks and a mixed pair both ways round. `19-mixed-pair-close.png`: high five
+  and hug of an umbrella holder with somebody holding nothing.
+  `20-pair-emotes-again.png`: every pair emote after the change.
+  `21-high-five-empty-paws.png`: the clap of champions that hold nothing up.
