@@ -352,5 +352,6 @@ const lines: Lines<typeof server> = {
     "テスト購入は1日10パックまで。この購入は無事だよ。太平洋時間の深夜0時以降にゲームを開くと届くよ。",
   "server.founder.otherAccount":
     "このストアアカウントは別のゲームアカウントでパックを購入済みだよ。パックはそっちにあるから、そのアカウントでログインして「購入を復元」をタップしてね。",
+  "server.terms.changed": "利用規約が変わったよ。もう一度試してね。",
 };
 export default lines;

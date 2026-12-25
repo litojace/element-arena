@@ -319,5 +319,6 @@ const lines: Lines<typeof server> = {
     "测试购买每天最多 10 个礼包。这一笔很安全：太平洋时间午夜之后再次打开游戏时就会到账。",
   "server.founder.otherAccount":
     "此商店账号已为另一个游戏账号买过礼包，礼包在那个账号里。请登录那个账号，再点“恢复购买”。",
+  "server.terms.changed": "条款有更新，请再试一次。",
 };
 export default lines;

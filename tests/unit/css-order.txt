@@ -49,3 +49,4 @@ practice-panel.css
 ui/phone-fit.css
 settings-screen.css
 result-extras.css
+screens/terms-gate.css

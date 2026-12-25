@@ -369,5 +369,6 @@ const lines: Lines<typeof server> = {
     "Las compras de prueba llegan hasta 10 packs al día. Esta está a salvo: llegará la próxima vez que abras el juego después de la medianoche del Pacífico.",
   "server.founder.otherAccount":
     "Esta cuenta de la tienda ya compró el pack para otra cuenta del juego, así que está allí. Inicia sesión en esa cuenta y toca Restaurar compras.",
+  "server.terms.changed": "Los términos cambiaron. Inténtalo de nuevo.",
 };
 export default lines;

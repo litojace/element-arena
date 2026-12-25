@@ -336,5 +336,6 @@ const lines: Lines<typeof server> = {
     "Mua thử chỉ được 10 gói mỗi ngày. Gói này vẫn an toàn: xu sẽ về khi bạn mở game sau nửa đêm giờ Thái Bình Dương.",
   "server.founder.otherAccount":
     "Tài khoản cửa hàng này đã mua gói cho một tài khoản game khác, nên gói nằm ở đó. Đăng nhập tài khoản đó rồi bấm Khôi phục giao dịch nha.",
+  "server.terms.changed": "Điều khoản vừa thay đổi. Thử lại nhé.",
 };
 export default lines;
