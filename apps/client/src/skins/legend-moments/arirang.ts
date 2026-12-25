@@ -1,11 +1,12 @@
+import { collectionScene } from "./scene";
 import type { LegendMoments } from "./moment";
-import { dot, curve, easeOutBack, OBANG } from "../legend-shapes";
+import { easeOutBack, OBANG } from "../legend-shapes";
 import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
 
 /**
  * Arirang's landing and victory. Landing: a bojagi (patchwork wrapping
- * cloth) unfolds on the ground. Victory: white sangmo ribbons whirl behind,
- * with confetti in the five colours.
+ * cloth) unfolds on the ground. Victory: silk cords tie a great maedeup
+ * knot behind the champion (legend-victories/maedeup.ts).
  */
 export const ARIRANG: LegendMoments = {
   land: {
@@ -67,44 +68,5 @@ export const ARIRANG: LegendMoments = {
         .strokePoints([P(0, 0), P(1, 0), P(1, 1), P(0, 1)], true);
     },
   },
-  win: {
-    ms: 1900,
-    draw: (f, k) => {
-      // Three white sangmo ribbons whirl up behind in widening loops.
-      const s = f.ctx.sc * 1.35;
-      const a = k < 0.8 ? Math.min(1, k / 0.1) : (1 - k) / 0.2;
-      const n = 3;
-      for (let i = 0; i < n; i++) {
-        const cx = f.x + (i - 1) * 26 * s,
-          cy = f.headY - (10 + (i % 2) * 12) * s - k * 10 * s,
-          a0 = k * 14 + i * 2;
-        f.under.lineStyle(2.4 * s, 0xffffff, 0.95 * a).strokePoints(
-          curve(12, (u) => {
-            const ang = a0 - u * 4.6;
-            const rr = (6 + 14 * Math.min(1, k / 0.4)) * s * (0.3 + 0.7 * u);
-            return {
-              x: cx + Math.cos(ang) * rr,
-              y: cy + Math.sin(ang) * rr * 0.4,
-            };
-          }),
-        );
-        dot(f.under, cx, cy, 2 * s, OBANG[i], a);
-      }
-      if (f.ctx.chance(f.ctx.ambient ? 12 : 5, f.ctx.dt) && k < 0.7)
-        f.ctx.emit({
-          x: f.x + (Math.random() - 0.5) * 60 * s,
-          y: f.headY - 30 * s,
-          vx: (Math.random() - 0.5) * 20,
-          vy: 20,
-          life: 1.3,
-          size: 2 * f.ctx.sc,
-          color: OBANG[Math.floor(Math.random() * 3)],
-          shape: "confetti",
-          spin: 6,
-          behind: true,
-          drag: 1,
-          fadeIn: 0.1,
-        });
-    },
-  },
+  win: collectionScene("arirang"),
 };

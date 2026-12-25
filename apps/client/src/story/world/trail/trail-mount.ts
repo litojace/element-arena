@@ -20,7 +20,7 @@ import {
   TRAIL_SHOWN,
 } from "./trail-layout";
 import { trailPan, type TrailPan } from "./trail-pan";
-import { loadTrailPictures } from "./trail-pictures";
+import { trailPicturesReady } from "./trail-pictures";
 import { readSeen, trailNews, trailNow, writeSeen } from "./trail-seen";
 import { TRAIL_RATES } from "./trail-view";
 import { wayLayout } from "./trail-way";
@@ -63,7 +63,7 @@ export function mountTrail(
   writeSeen(o.chapter, now);
   const tokenTo = o.token ? o.stops.indexOf(o.token) : -1;
 
-  const pictures = loadTrailPictures(o.chapter);
+  const pictures = trailPicturesReady(root, o.chapter);
   let settle!: () => void;
   const settled = new Promise<void>((r) => (settle = r)).then(() => {
     root.dataset.settled = "";
