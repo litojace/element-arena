@@ -63,6 +63,17 @@ title name "Founder". Each piece in the card opens the item preview
    `results/reward-pack.ts`). Equip all wears the frame and the aura
    (`/api/raids/equip`) and the title (`/api/account/title`). A restore or
    a resend the server had already counted shows none.
+   **The store may tell the server first.** Apple's notification and the
+   app's own receipt race, and the notification often wins (the first real
+   purchase, 24 Dec: by 1.6 s). So to the app `duplicate: false` means "new
+   to you", not "granted by this request": the server answers it once per
+   purchase, to its buyer, however the pack was granted
+   (`arena_iap_purchases.told_at`, `arena_iap_founder_tell`, migration
+   `20261224210000_founder_told.sql`). It is kept in the database, so an Ask
+   to Buy approved hours later and a redeploy work too. The grant itself is
+   unchanged. Purchases from before that migration count as told. The
+   `arena-iap` log line has both: `duplicate`, what the grant did, and
+   `firstTold`, what the app heard.
 4. **Once per account and once per transaction**: a resent receipt or a
    restore never pays twice, and a second purchase for an account that
    already owns the pack is recorded but grants nothing.
@@ -290,6 +301,11 @@ environment `Production`, twice: first from Apple's notification
 (`duplicate: false`, the grant), then two seconds later the app's own receipt
 (`duplicate: true`, the expected second copy, which grants nothing). So both
 ways in work with real receipts, and `APPLE_APP_APPLE_ID` is right.
+
+It also showed a fault: with the notification first, the buyer got everything
+but no thank-you. The server mends it since 24 Dec, 4:46 PM PT (#1687; "The
+store may tell the server first", above). A real purchase since then is not
+checked: its log line from the app should say `firstTold: true`.
 
 ## Testing checklist (sandbox)
 
