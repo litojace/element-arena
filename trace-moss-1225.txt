@@ -1,0 +1,20 @@
+now -> two, low mossloth, frames [939, 965, 927] [777, 907, 791]
+WHOLE THREADS (wall ms a frame)
+    18.66 ->   21.43   +2.77  Renderer CrRendererMain
+    13.13 ->   14.53   +1.40  GPU Process CrGpuMain
+     2.00 ->    2.40   +0.40  Renderer pool
+     2.05 ->    2.27   +0.23  GPU Process VizCompositorThread
+     0.78 ->    0.88   +0.10  Renderer Compositor
+     0.16 ->    0.18   +0.02  GPU Process Chrome_ChildIOThread
+     0.09 ->    0.10   +0.01  Renderer Chrome_ChildIOThread
+     0.05 ->    0.05   +0.00  Browser Gamepad polling thread
+     0.02 ->    0.03   +0.00  Browser pool
+JOBS, their own: wall, (processor), times a frame
+    13.05 ->   14.44   +1.39  (1.25 -> 1.28)  2.0 -> 2.3  GPU Process CrGpuMain | CommandBufferService:PutChanged
+    13.07 ->   14.28   +1.21  (0.07 -> 0.08)  0.8 -> 0.8  Renderer CrRendererMain | CommandBufferProxyImpl::WaitForGetOffset
+     2.38 ->    3.30   +0.93  (2.37 -> 3.30)  6.4 -> 6.9  Renderer CrRendererMain | FunctionCall
+     1.04 ->    1.31   +0.27  (1.05 -> 1.32)  1.2 -> 1.2  Renderer CrRendererMain | UpdateLayoutTree
+     0.58 ->    0.78   +0.20  (0.56 -> 0.75)  2.2 -> 2.9  Renderer pool | ThreadPool_RunTask
+     1.31 ->    1.49   +0.18  (1.27 -> 1.46)  1.0 -> 1.2  Renderer pool | DisplayItemList::Raster
+     1.64 ->    1.79   +0.15  (1.64 -> 1.78)  23.0 -> 25.6  GPU Process VizCompositorThread | SoftwareRenderer::DoDrawQuad
+     0.70 ->    0.86   +0.15  (0.70 -> 0.85)  13.3 -> 14.8  Renderer CrRendererMain | BlinkScheduler_PerformMicrotaskCheckpoint
