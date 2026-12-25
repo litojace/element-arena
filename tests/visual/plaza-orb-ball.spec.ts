@@ -14,7 +14,7 @@ async function atTheBall(page: Page, ahead = 45) {
     const w = window as any,
       match = [...w.__plazaWorld.copies.values()][0].pitch.match,
       at = { x: 2250, y: 900 };
-    for (const b of match.bots) b.out = true;
+    match.bots = [];
     Object.assign(match.ball, { x: at.x + ahead, y: at.y });
     Object.assign(match.ball, { z: 0, vx: 0, vy: 0, vz: 0, lock: 0 });
     w.__plazaPosition(at.x, at.y);

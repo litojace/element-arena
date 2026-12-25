@@ -84,17 +84,15 @@ test("the ball you run into moves at once, ahead of you, on an 80 ms network", a
               d = Math.hypot(P.x - ball.x, P.y - ball.y);
             step = Math.max(step, Math.hypot(P.x - last.x, P.y - last.y));
             last = { x: P.x, y: P.y };
-            if (touchFrame < 0 && d < 43) {
+            const moved = Math.hypot(ball.x - start.x, ball.y - start.y) > 1;
+            // Contact is exact (BALL_CONTACT, 40 px): a frame drawn at it,
+            // or the frame the ball has already left with.
+            if (touchFrame < 0 && (d <= 40 || moved)) {
               touchAt = t;
               touchFrame = frame;
             }
             if (touchFrame >= 0) gap = Math.min(gap, d);
-            if (
-              touchFrame >= 0 &&
-              // Contact is exact (40 px): the ball leaves with the step that
-              // touched it, however short that step's share of the frame.
-              Math.hypot(ball.x - start.x, ball.y - start.y) > 1
-            )
+            if (moved)
               return done({
                 frames: frame - touchFrame,
                 ms: t - touchAt,
