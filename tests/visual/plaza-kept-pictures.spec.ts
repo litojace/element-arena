@@ -66,7 +66,11 @@ for (const graphics of ["high", "low"])
     await expect
       .poll(async () => (await askedOver(page, 5)).ground, { timeout: 60_000 })
       .toBe(0);
-    const still = await askedOver(page, 10);
+    // One shrunk picture is made a frame, so a page that draws few frames is
+    // still at it when the camera rests: it has these many frames, not a time.
+    let still = await askedOver(page, 10);
+    for (let seen = 10; still.shrunk >= 20 && seen < 120; seen += 10)
+      still = await askedOver(page, 10);
     expect(still.ground).toBe(0);
     // Pictures left to the browser to shrink: the few that may be painted
     // again (hurdles, the board, shadows), not each tree and bird (60 to 75
