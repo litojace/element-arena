@@ -1,4 +1,4 @@
-import { bossSkillsOf } from "./boss-skills/switch";
+import { drawnAnew } from "./boss-skills/switch";
 import { FACING } from "./boss-tidelotl";
 import { paintTidelotl } from "./boss-tidelotl-rig";
 import { bossRedesignOf } from "./boss-redesign/registry";
@@ -206,7 +206,7 @@ export function drawLagoon(
     // Rolling swell rows across the flood (the same 180 px drift as before).
     // Drawn anew its little waves are scattered (boss-skills/tidelotl/tide.ts).
     const off = (m * t * 50) % 180;
-    for (let j = 0; j < 7 && !drawnAnew(); j++)
+    for (let j = 0; j < 7 && !drawnAnew(state.raid!); j++)
       L.put("swell", 60 + off - 90, 70 + j * 116 - 24, { a: 0.7 * rise });
   }
   // Before it comes the floor is already wet, and wetter by the moment: wall to
@@ -518,7 +518,7 @@ export function drawTidewyrmWarning(
     return true;
   }
   if (w.kind === "undertow") {
-    if (!drawnAnew())
+    if (!drawnAnew(state.raid!))
       whirlpool(g, w.x, w.y, w.radius, 0.35 + progress * 0.5, t, reduced);
     g.lineStyle(4, DANGER, 1).strokeCircle(w.x, w.y, w.radius);
     g.lineStyle(5, 0xffd1d6, 0.95)
@@ -754,8 +754,6 @@ function drawPops(g: G, mem: { pops: Pop[] }, t: number) {
   }
 }
 
-/** Boss skills 2.0 draws the water itself; Reduce motion keeps this one. */
-const drawnAnew = () => bossSkillsOf("tidewyrm");
 /** How wet the floor is while High Tide is on its way (0, dry, to 1). */
 function tideSeeps(warnings: readonly RaidWarning[], time: number) {
   const w = warnings.find((w) => w.kind === "hightide");
@@ -769,7 +767,7 @@ function tideSeeps(warnings: readonly RaidWarning[], time: number) {
 export function drawTideAttacks(g: G, state: Snapshot, reduced: boolean) {
   const r = state.raid!;
   const t = state.time;
-  const anew = drawnAnew();
+  const anew = drawnAnew(state.raid!);
   for (const wave of r.waves ?? []) {
     if (wave.gaps) {
       drawBreakerWall(g, wave, t, reduced, !anew);
@@ -1056,7 +1054,7 @@ export function drawTidewyrm(
     }
     // The crown of water thrown up as it surfaces (half a second).
     const ca = t - m!.surfacedAt;
-    if (ca >= 0 && ca < 0.55 && !reduced && !bossSkillsOf("tidewyrm")) {
+    if (ca >= 0 && ca < 0.55 && !reduced && !drawnAnew(r)) {
       const u = ca / 0.55,
         grow = Math.sin(Math.min(1, u * 1.4) * Math.PI * 0.5),
         fade = 1 - u * u;

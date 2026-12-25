@@ -65,6 +65,7 @@ import {
   traitText,
 } from "./raid-words";
 import { spireOverlay } from "./spire-ui";
+import { isBossCourt } from "./battle/boss-court";
 import { drawSpireCourt } from "./spire-battle";
 import { raidBriefingGuide } from "./raid-briefing";
 import { SOLO_NO_REVIVE, soloRevives } from "./raid-solo";
@@ -419,7 +420,7 @@ export function drawRaidArena(
   if (r.spire) drawSpireCourt(g, state, reduced);
   // (The Spire's wave and elite floors in a raid's zone: its own court; the
   // raid's arena and its boss's body are the boss floor's.)
-  const bossCourt = !r.spire || r.spire.kind === "boss";
+  const bossCourt = isBossCourt(r);
   // The Conductor Ring is floor 70's; floor 65's captain borrows only
   // Polarity: its pad and marks on the Spire's court.
   if (r.boss === "storm-twins")
@@ -430,11 +431,10 @@ export function drawRaidArena(
   if (r.boss === "prismatail" && bossCourt)
     drawSunAtrium(g, state, reduced, at, clock);
   // (The Spire's wave and elite floors in Snoozaku's zone: its court, no deck.)
-  if (dream && (!r.spire || r.spire.kind === "boss"))
-    drawCloudDeck(g, state, reduced, clock);
+  if (dream && bossCourt) drawCloudDeck(g, state, reduced, clock);
   if (tide) drawLagoon(g, state, reduced, clock);
   // (The Spire's wave and elite floors in Inkpurr's zone: its court, no yard.)
-  if (gloom && (!r.spire || r.spire.kind === "boss"))
+  if (gloom && bossCourt)
     drawLanternYard(g, state, reduced, at, clock, layers?.drawnAt);
   for (const w of r.warnings) {
     if (r.boss === "storm-twins" && drawStormWarning(g, state, w)) continue;
