@@ -2962,25 +2962,51 @@ few seconds, more than people do.)
 
 **Which of these the phone is slow at, only the phone can say:** open the
 game with `?perf=1&try=1` and play a match against bots
-(`apps/client/src/perf/trial/`). Every three seconds it leaves one thing
-out, with a normal stretch before and after each: everything of the page over
-the canvas, the name plates' glow, the cooldown sweeps, or rings and auras,
-each three times in 75 seconds. `try=all` takes in the rest as well (the
-names, glows, fighters, particles, the court, all of it, density 1, another
-way to send the vertices), once in 75 seconds. When the match ends a table
-says what each was worth against the normal stretches beside it, and how far
-apart the normal ones were: a gain within that spread may be chance. A second
-match adds to it. The two read-outs `?perf=1` shows stay hidden while it
-measures, being page over the canvas themselves. It sends no match report,
-saves nothing and leaves Auto's level alone.
+(`apps/client/src/perf/trial/`). Every three seconds it draws one thing
+another way, with a normal stretch before and after each: three mends that
+look the same (fresh vertex buffers, the floor marks as pictures, the name
+plates' glow kept), each alone, the first two together and all three; and, to
+compare, everything of the page over the canvas left out. Each comes round
+twice in 75 seconds. `try=all` adds whole parts left out (the cooldown
+sweeps, names, glows, fighters, particles, the court, all of it) and density
 
-**The first table (25 Dec 2026, 015fdad, one 2v2 at Low, most parts tried
-once):** without the page over the canvas 60.0 fps, without rings, auras and
-shapes 59.9, with nothing on the canvas 59.2, without the plates 58.4,
-without glows and smoke 58.3. The fourteen normal stretches averaged 49.9,
-but the averages beside single tries ran from 44.3 to 57.9. So the page's
-+15.6 owes much to a slow stretch next to it, and one table can't rank the
-five. Density 1, no court, no fighters and no particles showed no gain.
+1. When the match ends a table says what each was worth against the normal
+   stretches beside it, and how far apart the normal ones were: a gain within
+   that spread may be chance. A second match adds to it. The two read-outs
+   `?perf=1` shows stay hidden while it measures, being page over the canvas
+   themselves. It sends no match report, saves nothing and leaves Auto's level
+   alone.
+
+**What the owner's Moto said (25 Dec 2026, 015fdad, 2v2s at Low, several
+matches added up).** The normal stretches ran at 50.8 fps with four standing,
+46.9 with three and 49.3 with two.
+
+| Left out or changed  | fps  | Beside it | Gain                  | Times |
+| -------------------- | ---- | --------- | --------------------- | ----- |
+| Everything on canvas | 59.5 | 48.6      | +11.0 (+5.5 to +14.8) | 4     |
+| Rings, auras, shapes | 58.6 | 48.0      | +10.6 (+8.8 to +13.3) | 4     |
+| The page over canvas | 59.5 | 49.6      | +9.9 (+6.1 to +15.6)  | 5     |
+| Fresh vertex buffers | 57.2 | 50.4      | +6.7 (−4.0 to +14.6)  | 5     |
+| Names, health bars   | 53.2 | 48.5      | +4.7 (−2.2 to +9.7)   | 4     |
+| Glow, smoke, dimming | 49.3 | 49.3      | 0.0 (−6.0 to +3.9)    | 4     |
+| Fighters, pets       | 49.4 | 49.9      | −0.5 (−14.4 to +13.3) | 4     |
+| Particles            | 45.6 | 47.8      | −2.2 (−6.8 to +7.9)   | 4     |
+| The court picture    | 47.5 | 50.0      | −2.5 (−9.9 to +1.2)   | 4     |
+| Density 1            | 44.7 | 50.7      | −6.1 (−13.2 to +6.5)  | 5     |
+
+Only the first three gained every time, and they stand at the screen's 60, so
+which is worth most can't be told. Filling the canvas is not what this phone
+is slow at. What is left: the shapes' geometry and the page over the canvas.
+Not proven yet; the mends above are there to say.
+
+**What the shapes are** (the seeded 2v2 at Low, four up, one dressed: 13,726
+triangles a frame, 97% of them shapes): the dressed fighter's skin 16% of
+them all, pet 8% and aura 3%; the marks skills leave on the floor 17%; skills,
+swings, warnings and team rings the rest. As pictures
+(`battle/floor-mark-pictures.ts`) the marks took 22% off the triangles and
+the bytes sent in a stretch of that fight with more of them (10,740 → 8,400
+triangles, 881 → 689 KB), for one more draw. Their cracks come in four
+patterns then, not a new one each time.
 
 **What the page over the canvas costs** (counted in Chromium's trace on a
 stopped clock, the same seeded 2v2 at Low; software raster at 1×, so counts,
@@ -2994,7 +3020,8 @@ not times):
   the ultimate is ready + 1 for each plate in view: 7 in a 2v2 with everyone
   in view, 1 with nothing over the canvas.
 - **With the filter on the plate's children instead, the plates' passes are
-  gone** and the browser keeps the blurred picture. At 2.81× no pixel of the
+  gone** (the trial's "name plates' glow kept") and the browser keeps the
+  blurred picture. At 2.81× no pixel of the
   plates differs by more than 7 of 255, and none by more than 4 outside a
   team match.
 - **A cooling button repaints the touch layer at every tick:** 30 times a

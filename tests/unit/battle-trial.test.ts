@@ -8,7 +8,6 @@ import {
 import {
   leaveOut,
   switchesFor,
-  TRIAL_SWITCHES,
 } from "../../apps/client/src/perf/trial/switches";
 import { trialTable } from "../../apps/client/src/perf/trial/table";
 
@@ -39,12 +38,13 @@ describe("the battle trial (?perf=1&try=1)", () => {
     expect(trialAsked("")).toBeUndefined();
   });
 
-  it("the short round comes to each part three times in 75 seconds", () => {
+  it("the short round comes to each mend twice in 75 seconds", () => {
     const run = new TrialSchedule(switchesFor("few").map((s) => s.id));
     play(run, 75.5, () => 20);
-    for (const v of run.verdicts()) expect(v.gains, v.id).toHaveLength(3);
+    for (const v of run.verdicts()) expect(v.gains, v.id).toHaveLength(2);
     expect(run.verdicts()).toHaveLength(switchesFor("few").length);
-    expect(switchesFor("all")).toBe(TRIAL_SWITCHES);
+    for (const mend of switchesFor("few"))
+      expect(switchesFor("all")).toContain(mend);
   });
 
   it("says how far apart the normal stretches were", () => {
@@ -99,7 +99,7 @@ describe("the battle trial (?perf=1&try=1)", () => {
     const court = { type: "Image", depth: -10, visible: true },
       ring = { type: "Graphics", depth: 0.3, visible: true },
       pooled = { type: "Graphics", depth: 0.3, visible: false };
-    const lines = TRIAL_SWITCHES.find((s) => s.id === "lines")!;
+    const lines = switchesFor("all").find((s) => s.id === "lines")!;
     const putBack = leaveOut([court, ring, pooled], lines.hides);
     expect([court, ring, pooled].map((o) => o.visible)).toEqual([
       true,
@@ -152,10 +152,10 @@ describe("the battle trial (?perf=1&try=1)", () => {
   });
 
   it("the table names every switch, reached or not", () => {
-    const run = new TrialSchedule(TRIAL_SWITCHES.map((s) => s.id));
+    const run = new TrialSchedule(switchesFor("all").map((s) => s.id));
     play(run, turnSeconds * 5.5, () => 20);
     const table = trialTable(run, "about");
-    for (const { label } of TRIAL_SWITCHES) expect(table).toContain(label);
+    for (const { label } of switchesFor("all")) expect(table).toContain(label);
     expect(table).toContain("not reached");
     expect(table).toMatch(/normal, 4 standing/);
     const few = trialTable(

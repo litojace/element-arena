@@ -47,6 +47,19 @@ const finish = async (page: Page) => {
   });
   await stepFight(page, 2);
 };
+/** How the marks this fight's skills left on the floor are drawn now. */
+const floorMarks = (page: Page) =>
+  page.evaluate(() => {
+    const marks = (
+      (window as any).__battle.scene.scenes[0].children.list as any[]
+    ).filter((o) => o.depth === -5);
+    return {
+      lines: marks.some((o) => o.commandBuffer?.length),
+      pictures: marks.some(
+        (o) => o.texture?.key === "fx-floor-marks" && o.visible,
+      ),
+    };
+  });
 const reports = (page: Page) =>
   page.evaluate(
     () =>
@@ -87,15 +100,20 @@ test("a trial switches things off, gives them back, and ends in a table", async 
   await expect(label).toHaveText("test: normal");
   await expect(hud).toHaveCSS("opacity", "1");
   await expect(names).toBeVisible();
-  // Next, the plates without their glow, still there to read.
+  const glow = await names.evaluate((e) => getComputedStyle(e).filter);
+  expect(glow).toContain("drop-shadow");
+  expect(await floorMarks(page)).toEqual({ lines: true, pictures: false });
+  // Next, every mend: the plates' words wear the glow, not the plate that
+  // moves, and the marks on the floor are pictures.
   await stepFight(page, 3 * TICKS_A_SECOND);
-  await expect(label).toHaveText("test: no glow on name plates");
+  await expect(label).toHaveText("test: all three mends");
   await expect(names).toHaveCSS("filter", "none");
-  await expect(names).toBeVisible();
+  await expect(names.locator(".player-name")).toHaveCSS("filter", glow);
+  expect(await floorMarks(page)).toEqual({ lines: false, pictures: true });
 
   await finish(page);
   const table = page.locator(".trial-table");
-  await expect(table).toContainText("no glow on name plates");
+  await expect(table).toContainText("all three mends");
   await expect(table).toContainText("not reached");
   await snap(page, info, "battle-trial-table");
   const box = (await table.boundingBox())!;

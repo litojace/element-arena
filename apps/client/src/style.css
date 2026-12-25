@@ -2366,7 +2366,8 @@ body.battle-still .spectator {
   line-height: 1.35;
   max-width: 220px;
   white-space: nowrap;
-  filter: drop-shadow(0 2px 2px #080f24);
+  --plate-shade: drop-shadow(0 2px 2px #080f24);
+  filter: var(--plate-shade);
 }
 .battle-nameplate {
   left: 0;
@@ -3142,7 +3143,7 @@ dialog.has-dialog-tabs {
   }
 }
 .player-nameplate.team-enemy {
-  filter: drop-shadow(0 0 3px #ff5d6c) drop-shadow(0 2px 2px #080f24);
+  --plate-shade: drop-shadow(0 0 3px #ff5d6c) drop-shadow(0 2px 2px #080f24);
 }
 .spectate-banner[hidden] {
   display: none;

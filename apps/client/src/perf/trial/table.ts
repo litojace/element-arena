@@ -1,6 +1,6 @@
 import { locale } from "../../i18n";
 import type { Pace, TrialSchedule } from "./schedule";
-import { TRIAL_SWITCHES } from "./switches";
+import { switchesFor } from "./switches";
 
 /** The read-outs' look (perf-overlay.ts), over everything. */
 const PANEL: Partial<CSSStyleDeclaration> = {
@@ -38,7 +38,7 @@ export function trialTable(run: TrialSchedule, about: string) {
       `${`normal, ${standing} standing`.padEnd(WIDE)}${columns(pace)}   (${each[0]!.toFixed(1)} to ${each.at(-1)!.toFixed(1)}, ${each.length}×)`,
     );
   const verdicts = new Map(run.verdicts().map((v) => [v.id, v]));
-  for (const { id, label } of TRIAL_SWITCHES) {
+  for (const { id, label } of switchesFor("all")) {
     if (!run.ids.includes(id)) continue;
     const v = verdicts.get(id);
     if (!v) {

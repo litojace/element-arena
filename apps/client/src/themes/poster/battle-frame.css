@@ -122,10 +122,12 @@
    outline and white ring. Other modes keep style.css's bars: yours and
    allies' green, rivals' red. */
 :root[data-ui="poster"] .player-nameplate.team-blue {
-  filter: drop-shadow(0 0 3px var(--team-blue)) drop-shadow(0 2px 2px #080f24);
+  --plate-shade: drop-shadow(0 0 3px var(--team-blue))
+    drop-shadow(0 2px 2px #080f24);
 }
 :root[data-ui="poster"] .player-nameplate.team-red {
-  filter: drop-shadow(0 0 3px var(--team-red)) drop-shadow(0 2px 2px #080f24);
+  --plate-shade: drop-shadow(0 0 3px var(--team-red))
+    drop-shadow(0 2px 2px #080f24);
 }
 :root[data-ui="poster"] .battle-nameplate .fighter-health[data-side="0"] {
   --health-color: var(--team-blue);

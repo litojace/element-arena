@@ -1,6 +1,7 @@
 import type Phaser from "phaser";
 import type { Snapshot } from "../../../../../packages/shared/src/index";
 import type { TrialRound } from "./asked";
+import { drawMarksAsPictures } from "../../battle/floor-marks";
 import { freshBuffers } from "./fresh-buffers";
 import { TrialSchedule } from "./schedule";
 import {
@@ -34,6 +35,7 @@ export interface TrialBattle {
 const PAGE_RULES = `
 body[data-trial] :is(.perf-overlay, .perf-hud) { display: none !important; }
 #battle[data-trial="plates"] .battle-nameplate { filter: none !important; }
+#battle[data-trial="plates"] .battle-nameplate > * { filter: var(--plate-shade) !important; }
 #battle[data-trial="sweeps"] .touch-buttons button { --cooldown: 0% !important; }
 #battle[data-trial="sweeps"] .touch-buttons .touch-cooldown { visibility: hidden !important; }
 #battle[data-trial="names"] .battle-nameplate { visibility: hidden !important; }
@@ -61,12 +63,15 @@ export function tryBattle(
   rules.textContent = PAGE_RULES;
   document.head.append(rules);
 
+  // Painted now, not in the first stretch that draws them.
+  drawMarksAsPictures(false);
   let now: TrialSwitch | undefined,
     told = false;
   const use = (next: TrialSwitch | undefined) => {
     if (next === now) return;
     if (next?.density !== now?.density) battle.holdDensity(next?.density);
     fresh(!!next?.freshBuffers);
+    drawMarksAsPictures(!!next?.markPictures);
     if (next?.page) page.dataset.trial = next.page;
     else delete page.dataset.trial;
     now = next;
