@@ -15,7 +15,7 @@ const url = (name: string) => {
 };
 
 /** Where it stands: the basin's middle and its width on the film. */
-export const FOUNTAIN = { x: 540, y: 1235, w: 720 };
+export const FOUNTAIN = { x: 540, y: 1240, w: 580 };
 /** The water's surface in the basin, for who stands in it. */
 export const WATER_Y = FOUNTAIN.y - 6;
 

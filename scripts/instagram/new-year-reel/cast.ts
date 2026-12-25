@@ -56,7 +56,7 @@ export interface Actor {
 }
 
 /** Where the rocket stands, and where it is once it has gone up. */
-export const ROCKET = { x: 690, foot: 1530 };
+export const ROCKET = { x: 700, foot: 1555 };
 export const BURST_AT = { x: 560, y: 430 };
 /** The rocket's climb, 0 on the ground to 1 at the burst. */
 export const climb = (t: number) => ease(t, LAUNCH, BURST);
@@ -96,7 +96,7 @@ export function auralynx(t: number): Actor {
   return {
     id: "auralynx",
     view: "down",
-    at: { x: 330, y: 1575, size: 330 },
+    at: { x: 360, y: 1580, size: 330 },
     pose: p,
   };
 }
@@ -137,7 +137,7 @@ export function cindrake(t: number): Actor {
   const p = filmPose();
   // The tail sweeps back and down onto the fuse's end, and away.
   const swing = bump(t, FUSE - 0.35, FUSE + 0.35);
-  p.tail = 0.05 * Math.sin(t * 3) - 0.55 * swing;
+  p.tail = 0.05 * Math.sin(t * 3) + 0.9 * swing;
   p.head = -0.08 * swing;
   // Waiting for it: bouncing on its feet; at the launch it covers its eyes,
   // then cheers at the burst.
@@ -155,7 +155,7 @@ export function cindrake(t: number): Actor {
   return {
     id: "cindrake",
     view: "left",
-    at: { x: 860, y: 1560, size: 330, flip: true },
+    at: { x: 880, y: 1575, size: 330, flip: true },
     pose: p,
   };
 }
@@ -170,24 +170,27 @@ export function mystowl(t: number): Actor {
   p.wings = 0.15 * joy * Math.sin(t * 14);
   breathe(p, t, 2.2);
   p.mood = joy > 0.3 || t > TITLE ? "happy" : blinking(t, [0.4, 3.6, 9.4]) ? "happy" : "normal";
-  return { id: "mystowl", view: "down", at: { x: 190, y: 1300, size: 268 }, pose: p };
+  return { id: "mystowl", view: "down", at: { x: 150, y: 1240, size: 262 }, pose: p };
 }
 /** How far the party horn is unrolled, 0 to 1. */
 export const horn = (t: number) =>
   spring(t, BURST + 0.05, 0.3) * (1 - ease(t, BURST + 1.6, BURST + 1.9)) +
   0.0 * arc(t, 0, 1);
 
-/** Tidefin in the fountain's basin, bobbing; it splashes at the burst. */
+/** Tidefin beside the fountain's rim, on the ground: at the burst it
+ *  slaps the water with a paw and splashes it up. */
 export function tidefin(t: number): Actor {
   const p = filmPose();
-  p.y = 2.5 * Math.sin(t * 2) - 14 * arc(t, BURST + 0.05, BURST + 0.6);
+  const slap = bump(t, BURST + 0.25, BURST + 0.6);
+  // Its paw on the water's side (screen left) up and over the rim.
+  p.armL = 1.4 * ease(t, BURST, BURST + 0.25) * (1 - ease(t, BURST + 0.7, BURST + 1.1)) + 0.5 * slap;
   const joy = cheer(t);
-  p.armL = 1.8 * joy;
-  p.armR = -1.6 * joy;
+  p.armR = -1.8 * joy;
   p.ears = 0.08 * Math.sin(t * 5);
+  hop(p, t, [BURST + 0.75], 6, 0.36);
   breathe(p, t, 3.1);
   p.mood = joy > 0.2 || t > TITLE ? "happy" : "normal";
-  return { id: "tidefin", view: "down", at: { x: 430, y: 1290, size: 230 }, pose: p };
+  return { id: "tidefin", view: "down", at: { x: 935, y: 1250, size: 240 }, pose: p };
 }
 /** The splash, 0 to 1 over its life. */
 export const splash = (t: number) => (t - BURST - 0.45) / 0.9;
@@ -202,5 +205,5 @@ export function coilemur(t: number): Actor {
   hop(p, t, [...POPS.map((q) => q + 0.12), BURST + 0.2, BURST + 0.75], 7, 0.38);
   breathe(p, t, 4.2);
   p.mood = joy > 0.2 || t > TITLE ? "happy" : "normal";
-  return { id: "coilemur", view: "left", at: { x: 900, y: 1305, size: 268 }, pose: p };
+  return { id: "coilemur", view: "left", at: { x: 548, y: 1600, size: 262 }, pose: p };
 }

@@ -120,6 +120,9 @@ export async function makeFilm() {
     return pointOn(r, part as never, q.x, q.y, a.pose, a.at);
   };
 
+  // The fuse's end lies exactly where Cindrake's tail tip lands at FUSE.
+  const fuseEnd = spot(cindrake(FUSE), "tail", 1, 0.1);
+
   function frame(t: number) {
     const au = auralynx(t);
     const paw = spot(au, "armL", 0.5, 0.92);
@@ -151,22 +154,6 @@ export async function makeFilm() {
     // The fountain, Tidefin in its water, the tiers.
     fountain.back(g);
     fountain.tiers(g, sky, "255,220,150");
-    g.save();
-    g.beginPath();
-    g.rect(0, 0, W, WATER_Y + 4);
-    g.clip();
-    put(g, ti);
-    g.restore();
-    // The water's edge round Tidefin, and the sheen.
-    g.save();
-    g.translate(ti.at.x, WATER_Y + 2);
-    g.scale(1, 0.22);
-    g.strokeStyle = "rgba(220,240,255,.75)";
-    g.lineWidth = 6;
-    g.beginPath();
-    g.arc(0, 0, ti.at.size * 0.3, 0, Math.PI * 2);
-    g.stroke();
-    g.restore();
     fountain.water(g, sky, "255,220,150");
 
     // Everyone on the snow, in one light.
@@ -176,19 +163,22 @@ export async function makeFilm() {
     look(c, t);
     friendShadow(c, my);
     put(c, my);
-    friendShadow(c, co);
-    put(c, co);
+    friendShadow(c, ti);
+    put(c, ti);
     // The rocket on the snow until it goes.
     const burnt = clamp01((t - FUSE) / (LAUNCH - FUSE));
     if (t < LAUNCH) {
       roundShadow(c, ROCKET.x, ROCKET.foot, 26);
       rocket(c, ROCKET.x, ROCKET.foot, t, false);
     }
-    fuse(c, ROCKET.x, ROCKET.foot, t < FUSE ? 0 : burnt, t);
+    fuse(c, ROCKET.x, ROCKET.foot, t < FUSE ? 0 : burnt, t, fuseEnd);
     friendShadow(c, ci);
     put(c, ci);
+
     friendShadow(c, au);
     put(c, au);
+    friendShadow(c, co);
+    put(c, co);
     friendShadow(c, lu, { wide: 0.18 });
 
     shape.g.globalCompositeOperation = "copy";
@@ -202,6 +192,16 @@ export async function makeFilm() {
     c.globalCompositeOperation = "multiply";
     c.fillStyle = light;
     c.fillRect(0, 0, W, H);
+    // The burst's gold on whoever faces it, from where it hangs in the sky.
+    const big = burstLight(BURSTS[3], t);
+    if (big > 0) {
+      const warm = c.createRadialGradient(BURST_AT.x, BURST_AT.y, 200, BURST_AT.x, BURST_AT.y, 1300);
+      warm.addColorStop(0, `rgba(255,214,140,${0.32 * big})`);
+      warm.addColorStop(1, "rgba(255,214,140,0)");
+      c.globalCompositeOperation = "lighter";
+      c.fillStyle = warm;
+      c.fillRect(0, 0, W, H);
+    }
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.globalCompositeOperation = "destination-in";
     c.drawImage(shape.c, 0, 0);
@@ -217,9 +217,8 @@ export async function makeFilm() {
     // The fuse's end where Cindrake's tail lands; the horn at the owl's beak.
     const beak = spot(my, "head", 0.5, 0.62);
     partyHorn(g, beak.x + 6, beak.y, horn(t), 1);
-    splash(g, ti.at.x, WATER_Y, splashAt(t));
+    splash(g, FOUNTAIN.x + FOUNTAIN.w * 0.4, WATER_Y + 20, splashAt(t));
     void FUSE_END;
-    void FOUNTAIN;
 
     g.setTransform(1, 0, 0, 1, 0, 0);
     titles(g, t);

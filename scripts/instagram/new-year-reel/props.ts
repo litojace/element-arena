@@ -82,9 +82,16 @@ export function rocket(g: G, x: number, foot: number, t: number, flying: boolean
 /** Where the fuse's end lies, from the rocket's foot. */
 export const FUSE_END = { dx: -62, dy: 4 };
 /** The fuse, from its end on the snow to the rocket; `burnt` 0 to 1. */
-export function fuse(g: G, x: number, foot: number, burnt: number, t: number) {
-  const ax = x + FUSE_END.dx,
-    ay = foot + FUSE_END.dy;
+export function fuse(
+  g: G,
+  x: number,
+  foot: number,
+  burnt: number,
+  t: number,
+  end = { x: x + FUSE_END.dx, y: foot + FUSE_END.dy },
+) {
+  const ax = end.x,
+    ay = end.y;
   const bx = x - 6,
     by = foot - 18;
   const at = (k: number) => [
