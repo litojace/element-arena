@@ -9,6 +9,7 @@ import type { Locale } from "../../apps/client/src/i18n/all";
 import { askReducedMotion, openLobby, settle, skipTour, snap } from "./helpers";
 import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
 import { expectMarksWhole } from "./marks-cut";
+import { measure } from "./word-contrast";
 
 // The story comic (story/comic/), behind the story flag: opened the way the
 // development build opens it (story-dev.ts), as the harness's fighter.
@@ -778,6 +779,51 @@ test("motion: the newest panel plays the live rigs; Auto turns panels; Reduce mo
       return document.querySelectorAll(".story-comic").length;
     });
     expect(gone).toBe(0);
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
+
+test("the page is black, its words read and its panels keep an edge", async ({
+  browser,
+}, info) => {
+  const { context, page, errors } = await openComic(browser, "vi", {
+    ...PHONE,
+    phone: true,
+  });
+  try {
+    await showWholePage(page);
+    const look = await page.locator(".story-comic").evaluate((comic) => {
+      const paint = document.createElement("canvas").getContext("2d")!;
+      const brightness = (css: string) => {
+        paint.clearRect(0, 0, 1, 1);
+        paint.fillStyle = css;
+        paint.fillRect(0, 0, 1, 1);
+        const [r, g, b] = paint.getImageData(0, 0, 1, 1).data;
+        return Math.max(r, g, b);
+      };
+      const ground = getComputedStyle(comic);
+      const panel = getComputedStyle(
+        comic.querySelector(".sc-page.is-current .sc-panel.is-shown")!,
+      );
+      return {
+        ground: brightness(ground.backgroundColor),
+        pattern: ground.backgroundImage,
+        edge: brightness(panel.outlineColor),
+        edgeStyle: panel.outlineStyle,
+        edgeWidth: parseFloat(panel.outlineWidth),
+      };
+    });
+    expect(look.ground, "the page's brightest channel").toBeLessThan(24);
+    expect(look.pattern, "no dots on the page").toBe("none");
+    // A night panel's ink frame would melt into the page without it.
+    expect(look.edgeStyle).toBe("solid");
+    expect(look.edgeWidth).toBeGreaterThanOrEqual(1);
+    expect(look.edge, "the panel's edge").toBeGreaterThan(120);
+    // The chapter, the title, Auto, Skip and Next, from the page's pixels.
+    expect(await measure(page, "story comic")).toEqual([]);
+    await snap(page, info, "story-comic-black-page");
     expect(errors).toEqual([]);
   } finally {
     await context.close();
