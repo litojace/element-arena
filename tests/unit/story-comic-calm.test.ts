@@ -38,10 +38,6 @@ describe("a comic in the calmer settings", () => {
       "ch1.goAway/alone: rubble-fall-day",
       "ch1.oneNight/slipped: rubble-fall-late",
       "ch1.oneNight/slipped: rubble-fall-late",
-      // Three pairs on their way into Flash's basket, which is full of them.
-      "ch5.dusk/bedtime: worn-glasses-coral-front",
-      "ch5.dusk/bedtime: worn-glasses-mint-front",
-      "ch5.dusk/bedtime: worn-glasses-lilac-front",
     ]);
   });
 

@@ -426,7 +426,7 @@ const note: ComicPanel = {
   width: 1,
   ms: 7800,
   camera: {
-    from: { x: 0, y: -4, zoom: 1.12 },
+    from: { x: 0, y: -2, zoom: 1.1 },
     to: { x: 0, y: 0, zoom: 1.02 },
     ms: 6400,
   },
