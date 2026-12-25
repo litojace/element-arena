@@ -325,7 +325,17 @@ export const wombolderPolished: Redesign = {
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   groundDrop: 4.9,
-  draw({ dir, eye, prefix, palette, replaced, skin, arms, sleeve }) {
+  draw({
+    dir,
+    eye,
+    prefix,
+    palette,
+    replaced,
+    skin,
+    arms,
+    sleeve,
+    sleeveless,
+  }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
@@ -336,6 +346,7 @@ export const wombolderPolished: Redesign = {
         ...belted(
           bodyOf(k, dir, {
             sleeve,
+            sleeveless,
             fur: t.fur,
             belly: t.belly,
             rest: ARM_POSES.wombolder,
@@ -348,6 +359,7 @@ export const wombolderPolished: Redesign = {
             fur: t.fur,
             pad: t.belly,
             sleeve,
+            sleeveless,
             under: roundClaws(RAISED_NAILS, t.fur, "horn"),
           })),
         wings: boulder(k, t, dir, skin),

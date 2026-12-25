@@ -136,7 +136,11 @@ it("a near sleeve's seam goes round its whole shoulder, for when it swings", () 
 
 describe("Glacelle's fins out of a garment", () => {
   const INK = "#1f5480";
-  const fins = (dir: RedesignView, sleeve: Sleeve | null) => {
+  const fins = (
+    dir: RedesignView,
+    sleeve: Sleeve | null,
+    sleeveless: string | null = null,
+  ) => {
     const { layers } = glacellePolished.draw({
       id: "glacelle",
       dir,
@@ -148,6 +152,7 @@ describe("Glacelle's fins out of a garment", () => {
       leftNear: false,
       nearEarInFront: false,
       sleeve,
+      sleeveless,
       eye: () => "",
     } as unknown as Parameters<typeof glacellePolished.draw>[0]);
     return `${layers.armL}${layers.armR}`;
@@ -160,6 +165,7 @@ describe("Glacelle's fins out of a garment", () => {
     (dir) => {
       expect(melts(fins(dir, null)), "they melt into the bare body").toBe(true);
       expect(melts(fins(dir, SLEEVE))).toBe(false);
+      expect(melts(fins(dir, null, "#294553"))).toBe(false);
     },
   );
 });
@@ -167,6 +173,24 @@ describe("Glacelle's fins out of a garment", () => {
 describe.each([
   ["terradon-neon-campus", "a basketball jersey"],
   ["coilemur-alma-mexicana", "a wrestler's suit"],
+  ["cindrake-volcano-forge", "a smith's apron"],
+  ["auralynx-stained-glass", "a tabard of glass"],
+  ["voltkit-wayfarer", "a field jacket"],
+  ["cindrake-wayfarer", "a field jacket"],
+  ["auralynx-wayfarer", "a field jacket"],
+  ["lumoth-wayfarer", "a field jacket"],
+  ["terradon-wayfarer", "a field jacket"],
+  ["coilemur-wayfarer", "a field jacket"],
+  ["wombolder-wayfarer", "a field jacket"],
+  ["pangrove-wayfarer", "a field jacket"],
+  ["voltkit-abyssal-expedition", "a diving suit"],
+  ["cindrake-abyssal-expedition", "a diving suit"],
+  ["auralynx-abyssal-expedition", "a diving suit"],
+  ["lumoth-abyssal-expedition", "a diving suit"],
+  ["terradon-abyssal-expedition", "a diving suit"],
+  ["coilemur-abyssal-expedition", "a diving suit"],
+  ["wombolder-abyssal-expedition", "a diving suit"],
+  ["pangrove-abyssal-expedition", "a diving suit"],
 ] as const)("a bare arm out of %s, %s", (skin) => {
   const id = skin.split("-")[0] as CharacterId;
   afterEach(() => useRedesign(id, null));

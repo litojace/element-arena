@@ -70,6 +70,18 @@ describe("a collar goes round a redesigned neck", () => {
     expect(front).toBeGreaterThanOrEqual(chest);
   });
 
+  it("Sunbara's Astral Court mantle ends near its back in profile", () => {
+    useRedesign("sunbara", POLISHED.sunbara!);
+    const { body } = creatureLayers("sunbara", "left", "normal", {
+      skin: "sunbara-astral-court",
+    }).layers;
+    const [, mantle] = /<path d="([^"]+)" fill="#2a3170"/.exec(body!)!;
+    const back = Math.max(
+      ...[...mantle.matchAll(/([\d.]+) [\d.]+/g)].map(([, x]) => +x),
+    );
+    expect(back).toBeLessThan(neckRing("sunbara", "left").at(1, 1)[0] + 14);
+  });
+
   it.each([
     ["glacelle", "tulle frill", /<path d="M([\d.]+)[^>]*stroke="#9fc4e0"/g],
     ["halcyra", "boa", /<circle cx="([\d.]+)"[^>]*stroke="#d8c8e0"/g],

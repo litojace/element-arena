@@ -370,7 +370,7 @@ export const tidefinPolished: Redesign = {
   crestStretch: 1.06,
   lowLid: 3,
   groundDrop: 5.2,
-  draw({ dir, eye, prefix, palette, replaced, arms, sleeve }) {
+  draw({ dir, eye, prefix, palette, replaced, arms, sleeve, sleeveless }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
@@ -385,6 +385,7 @@ export const tidefinPolished: Redesign = {
             fur: t.fur,
             belly: t.belly,
             sleeve,
+            sleeveless,
             rest: ARM_POSES.tidefin,
             slung: strap(k, t, dir),
             marks: {
@@ -402,7 +403,7 @@ export const tidefinPolished: Redesign = {
           { dir, replaced, armsHang: true },
         ),
         ...(arms === "raised" &&
-          raisedArms(k, dir, { fur: t.fur, pad: t.belly, sleeve })),
+          raisedArms(k, dir, { fur: t.fur, pad: t.belly, sleeve, sleeveless })),
         backpiece: wornBlade(k, t, dir),
         tail: group(tail(k, t), "translate(9.6 15.6) scale(.9)"),
         earFar: side ? topGill(k, t, 128, "n") : pair(allGills),

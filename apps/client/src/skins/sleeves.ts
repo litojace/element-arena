@@ -1,11 +1,13 @@
 import type { CharacterId } from "@arena/shared";
+import type { FashionCollection } from "../../../../packages/shared/src/shop";
 import type { Palette } from "../creature-palette";
 import { redesignOf, type Sleeve } from "../champion-redesign/registry";
-import { armholeOf } from "./armholes";
+import { APRON_CLOTH, armholeOf } from "./armholes";
+import { SUIT_CLOTH } from "./dive-suit";
 import { mixHex } from "../champion-markings";
 import { outfitCloth, type ModernTheme } from "./modern-fashion";
 import { luminance } from "./eye-depth";
-import { rareCloth, type RareCollection } from "./rare-fashion";
+import { jacketCloth, rareCloth, type RareCollection } from "./rare-fashion";
 import type { SkinArt } from "./skin-art";
 
 /**
@@ -69,14 +71,21 @@ const themeOf = (art: SkinArt | undefined) =>
     ?.find((a) => a.startsWith("modern-"))
     ?.slice("modern-".length) as ModernTheme | undefined;
 
+const wears = (art: SkinArt | undefined, collection: FashionCollection) =>
+  !!art?.accessories?.includes(`fashion-${collection}`);
+
 /** The cloth a redesigned champion's bare arms come out of, if any. */
 export function sleevelessCloth(
   id: CharacterId,
   art: SkinArt | undefined,
   palette: Palette,
 ): string | null {
+  if (!redesignOf(id)) return null;
+  if (wears(art, "abyssal-expedition")) return SUIT_CLOTH;
+  if (wears(art, "wayfarer")) return jacketCloth(id);
+  if (art?.accessories?.includes("apron")) return APRON_CLOTH;
   const theme = themeOf(art);
-  if (!redesignOf(id) || !theme || armholeOf(theme, id) !== "bare") return null;
+  if (!theme || armholeOf(theme, id) !== "bare") return null;
   return outfitCloth(theme, id, palette)?.cloth ?? null;
 }
 

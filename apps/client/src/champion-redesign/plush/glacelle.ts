@@ -20,7 +20,6 @@ import type {
   Redesign,
   RedesignContext,
   RedesignView,
-  Sleeve,
 } from "../registry";
 import { furOf, headOf, HEADS } from "./base";
 import { blush, lampLight, underHead, type Kit } from "./soft";
@@ -280,7 +279,7 @@ const FIN_OUT = `${FIN}${FIN_HOLE.replace("M", "L")}Z`;
  * a seam, as solid there as the ice it is of. Melting into the body it laid
  * a pale film and two loose lines on the cloth.
  */
-const wornFin = (k: Kit, t: Tones, name: string, { front }: Sleeve) =>
+const wornFin = (k: Kit, t: Tones, name: string, cloth: string) =>
   path(
     FIN_OUT,
     k.linear(
@@ -295,13 +294,13 @@ const wornFin = (k: Kit, t: Tones, name: string, { front }: Sleeve) =>
     ' stroke="none"',
   ) +
   finFan(k, t, name, FIN_OUT) +
-  stitched(front, FIN_HOLE);
+  stitched(cloth, FIN_HOLE);
 /** A fin whose root is at the body's edge: all but the near one in profile. */
-const edgeFin = (k: Kit, t: Tones, name: string, sleeve: Sleeve | null) =>
-  sleeve ? wornFin(k, t, name, sleeve) : finRoot(k, t, name) + fin(k, t, name);
+const edgeFin = (k: Kit, t: Tones, name: string, cloth: string | null) =>
+  cloth ? wornFin(k, t, name, cloth) : finRoot(k, t, name) + fin(k, t, name);
 /** The near one in profile, over the body. */
-const nearFin = (k: Kit, t: Tones, sleeve: Sleeve | null) =>
-  sleeve ? wornFin(k, t, "near", sleeve) : fin(k, t, "near");
+const nearFin = (k: Kit, t: Tones, cloth: string | null) =>
+  cloth ? wornFin(k, t, "near", cloth) : fin(k, t, "near");
 
 export const glacellePolished: Redesign = {
   palette: {
@@ -325,11 +324,13 @@ export const glacellePolished: Redesign = {
   groundDrop: 12.4,
   earsBehind: true,
   draw(ctx) {
-    const { dir, eye, prefix, replaced, sleeve } = ctx;
+    const { dir, eye, prefix, replaced, sleeve, sleeveless } = ctx;
     const k = definitions(prefix),
       t = tonesOf(ctx),
       side = dir === "left",
       back = dir === "up";
+    /** What its fins come out of: they wear no sleeve. */
+    const cloth = sleeve?.front ?? sleeveless;
     const look = (x: number) => eye(x, RING, 9.4, 11.4);
     return {
       layers: {
@@ -339,13 +340,13 @@ export const glacellePolished: Redesign = {
         body: body(k, t, dir, ctx.skin),
         armL: side
           ? group(
-              edgeFin(k, t, "far", sleeve),
+              edgeFin(k, t, "far", cloth),
               "translate(-12 -9) rotate(-12 121 134)",
             )
-          : mirrored(edgeFin(k, t, "finL", sleeve)),
+          : mirrored(edgeFin(k, t, "finL", cloth)),
         armR: side
-          ? group(nearFin(k, t, sleeve), "translate(-15 2)")
-          : edgeFin(k, t, "finR", sleeve),
+          ? group(nearFin(k, t, cloth), "translate(-15 2)")
+          : edgeFin(k, t, "finR", cloth),
         wings: inTheAir(
           flake(side ? 46 : 40, side ? 134 : 98, 7) +
             flake(163, 84, 6) +

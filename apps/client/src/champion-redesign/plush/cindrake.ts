@@ -387,7 +387,17 @@ export const cindrakePolished: Redesign = {
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   groundDrop: 4.2,
-  draw({ dir, eye, prefix, palette, replaced, arms, sleeve, skin }) {
+  draw({
+    dir,
+    eye,
+    prefix,
+    palette,
+    replaced,
+    arms,
+    sleeve,
+    sleeveless,
+    skin,
+  }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       back = dir === "up",
@@ -406,6 +416,7 @@ export const cindrakePolished: Redesign = {
           fur: t.fur,
           belly: t.belly,
           sleeve,
+          sleeveless,
           rest: ARM_POSES.cindrake,
           torso: NECKED,
           marks: {
@@ -425,6 +436,7 @@ export const cindrakePolished: Redesign = {
             fur: t.fur,
             pad: t.belly,
             sleeve,
+            sleeveless,
             worn: back ? "" : bracer(k, t, 0, RAISED_WRIST, 0),
           })),
         tail: tail(k, t, back),
