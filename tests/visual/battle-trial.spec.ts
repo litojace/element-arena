@@ -100,20 +100,25 @@ test("a trial switches things off, gives them back, and ends in a table", async 
   await expect(label).toHaveText("test: normal");
   await expect(hud).toHaveCSS("opacity", "1");
   await expect(names).toBeVisible();
-  const glow = await names.evaluate((e) => getComputedStyle(e).filter);
+  const words = names.locator(".player-name"),
+    glow = await words.evaluate((e) => getComputedStyle(e).filter);
   expect(glow).toContain("drop-shadow");
-  expect(await floorMarks(page)).toEqual({ lines: true, pictures: false });
-  // Next, every mend: the plates' words wear the glow, not the plate that
-  // moves, and the marks on the floor are pictures.
-  await stepFight(page, 3 * TICKS_A_SECOND);
-  await expect(label).toHaveText("test: all three mends");
   await expect(names).toHaveCSS("filter", "none");
-  await expect(names.locator(".player-name")).toHaveCSS("filter", glow);
+  expect(await floorMarks(page)).toEqual({ lines: true, pictures: false });
+  // Next, the canvas's mends: the marks on the floor are pictures.
+  await stepFight(page, 3 * TICKS_A_SECOND);
+  await expect(label).toHaveText("test: fresh buffers + marks");
   expect(await floorMarks(page)).toEqual({ lines: false, pictures: true });
+  // Then the plates as they were: the glow on the plate that moves.
+  await stepFight(page, 6 * TICKS_A_SECOND);
+  await expect(label).toHaveText("test: plates blurred as before");
+  await expect(names).toHaveCSS("filter", glow);
+  await expect(words).toHaveCSS("filter", "none");
+  expect(await floorMarks(page)).toEqual({ lines: true, pictures: false });
 
   await finish(page);
   const table = page.locator(".trial-table");
-  await expect(table).toContainText("all three mends");
+  await expect(table).toContainText("plates blurred as before");
   await expect(table).toContainText("not reached");
   await snap(page, info, "battle-trial-table");
   const box = (await table.boundingBox())!;

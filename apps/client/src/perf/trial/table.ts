@@ -27,6 +27,10 @@ function gained(gains: readonly number[]) {
   return `${signed(mean)} (${signed(Math.min(...gains))} to ${signed(Math.max(...gains))}, ${gains.length}×)`;
 }
 
+/** At this pace the screen holds the frames back, not the phone: rows here
+ * can't be ranked against each other. */
+const AT_THE_CAP = 59;
+
 /** The whole table as text: one line a switch, the normal pace beside it. */
 export function trialTable(run: TrialSchedule, about: string) {
   const lines = [
@@ -46,7 +50,7 @@ export function trialTable(run: TrialSchedule, about: string) {
       continue;
     }
     lines.push(
-      `${label.padEnd(WIDE)}${columns(v.off)} |${columns(v.normal)} | ${gained(v.gains)}`,
+      `${label.padEnd(WIDE)}${columns(v.off)} |${columns(v.normal)} | ${gained(v.gains)}${v.off.fps >= AT_THE_CAP ? " at the cap" : ""}`,
     );
   }
   return lines.join("\n");

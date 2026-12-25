@@ -38,9 +38,9 @@ describe("the battle trial (?perf=1&try=1)", () => {
     expect(trialAsked("")).toBeUndefined();
   });
 
-  it("the short round comes to each mend twice in 75 seconds", () => {
+  it("the short round comes to each mend twice in a minute", () => {
     const run = new TrialSchedule(switchesFor("few").map((s) => s.id));
-    play(run, 75.5, () => 20);
+    play(run, 2 * 5 * 2 * turnSeconds + turnSeconds, () => 20);
     for (const v of run.verdicts()) expect(v.gains, v.id).toHaveLength(2);
     expect(run.verdicts()).toHaveLength(switchesFor("few").length);
     for (const mend of switchesFor("few"))
@@ -54,6 +54,17 @@ describe("the battle trial (?perf=1&try=1)", () => {
     expect(trialTable(run, "about")).toMatch(
       /normal, 4 standing .*\(40\.0 to 50\.0, 2×\)/,
     );
+  });
+
+  it("marks a row the screen holds at its cap", () => {
+    const run = new TrialSchedule(["page", "buffers"]);
+    play(run, turnSeconds * 5.5, (off) => (off === "page" ? 1000 / 60 : 20));
+    const row = (label: string) =>
+      trialTable(run, "about")
+        .split("\n")
+        .find((l) => l.startsWith(label));
+    expect(row("no page over canvas")).toMatch(/at the cap$/);
+    expect(row("fresh vertex buffers")).toMatch(/\(once\)$/);
   });
 
   it("puts a normal stretch between any two switches", () => {

@@ -34,8 +34,8 @@ export interface TrialBattle {
  * the read-outs lie over the canvas too, and write twice a second. */
 const PAGE_RULES = `
 body[data-trial] :is(.perf-overlay, .perf-hud) { display: none !important; }
-#battle[data-trial="plates"] .battle-nameplate { filter: none !important; }
-#battle[data-trial="plates"] .battle-nameplate > * { filter: var(--plate-shade) !important; }
+#battle[data-trial="blurred"] .battle-nameplate { filter: var(--plate-shade) !important; }
+#battle[data-trial="blurred"] .battle-nameplate > * { filter: none !important; }
 #battle[data-trial="sweeps"] .touch-buttons button { --cooldown: 0% !important; }
 #battle[data-trial="sweeps"] .touch-buttons .touch-cooldown { visibility: hidden !important; }
 #battle[data-trial="names"] .battle-nameplate { visibility: hidden !important; }

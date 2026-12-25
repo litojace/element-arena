@@ -2963,19 +2963,19 @@ few seconds, more than people do.)
 **Which of these the phone is slow at, only the phone can say:** open the
 game with `?perf=1&try=1` and play a match against bots
 (`apps/client/src/perf/trial/`). Every three seconds it draws one thing
-another way, with a normal stretch before and after each: three mends that
-look the same (fresh vertex buffers, the floor marks as pictures, the name
-plates' glow kept), each alone, the first two together and all three; and, to
-compare, everything of the page over the canvas left out. Each comes round
-twice in 75 seconds. `try=all` adds whole parts left out (the cooldown
-sweeps, names, glows, fighters, particles, the court, all of it) and density
-
-1. When the match ends a table says what each was worth against the normal
-   stretches beside it, and how far apart the normal ones were: a gain within
-   that spread may be chance. A second match adds to it. The two read-outs
-   `?perf=1` shows stay hidden while it measures, being page over the canvas
-   themselves. It sends no match report, saves nothing and leaves Auto's level
-   alone.
+another way, with a normal stretch before and after each: two mends that look
+the same (fresh vertex buffers, the floor marks as pictures), each alone and
+together; the name plates blurred as they were before ("A name plate's shade is
+its words'", below); and everything of the page over the canvas left out. Each
+comes round twice in a minute. `try=all` adds density 1 and whole parts left
+out: the cooldown sweeps, names, glows, fighters, particles, the court, all of
+it. When the match ends a table says what each was worth against the normal
+stretches beside it, and how far apart the normal ones were: a gain within that
+spread may be chance. A row "at the cap" (59 fps and more) is held back by the
+screen, so two of them can't be ranked. A second match adds to the first. The
+two read-outs `?perf=1` shows stay hidden while it measures, being page over
+the canvas themselves. It sends no match report, saves nothing and leaves
+Auto's level alone.
 
 **What the owner's Moto said (25 Dec 2026, 015fdad, 2v2s at Low, several
 matches added up).** The normal stretches ran at 50.8 fps with four standing,
@@ -3012,18 +3012,10 @@ patterns then, not a new one each time.
 stopped clock, the same seeded 2v2 at Low; software raster at 1×, so counts,
 not times):
 
-- **A name plate is a render pass of its own in every frame.** It moves by
-  `will-change: transform` and has a `filter: drop-shadow`, so the compositor
-  draws it off-screen, blurs it and lays it on, 60 times a second, though
-  only its place changes. Passes a frame = 1 for the page + 1 for the
-  joystick (see-through, with a moving knob on a layer of its own) + 1 while
-  the ultimate is ready + 1 for each plate in view: 7 in a 2v2 with everyone
-  in view, 1 with nothing over the canvas.
-- **With the filter on the plate's children instead, the plates' passes are
-  gone** (the trial's "name plates' glow kept") and the browser keeps the
-  blurred picture. At 2.81× no pixel of the
-  plates differs by more than 7 of 255, and none by more than 4 outside a
-  team match.
+- **Render passes:** 1 for the page, 1 for the joystick (see-through, with a
+  moving knob on a layer of its own), 1 while your ultimate is ready, and,
+  until they were mended (below), 1 for each name plate in view: 7 in a 2v2
+  with everyone in view.
 - **A cooling button repaints the touch layer at every tick:** 30 times a
   second while the basic attack recharges. That layer is 935×301 of the
   page's 965×434, at the phone's full 2.81×.

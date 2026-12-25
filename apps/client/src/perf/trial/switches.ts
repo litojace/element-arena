@@ -16,7 +16,7 @@ export interface TrialSwitch {
   hides?: (object: Drawn) => boolean;
   /** Page elements over the canvas drawn another way, or not (battle-trial.ts,
    * PAGE_RULES). */
-  page?: "all" | "plates" | "sweeps" | "names";
+  page?: "all" | "blurred" | "sweeps" | "names";
   /** Canvas pixels per CSS pixel. */
   density?: number;
   freshBuffers?: boolean;
@@ -27,27 +27,20 @@ export interface TrialSwitch {
 /** Glows, smoke and an ultimate's dimming (fx-engine.ts). */
 const LIGHT = new Set(["fx-glow", "fx-vignette"]);
 
-/** Mends that look the same, alone and together, against the whole page gone:
- * what the owner's Moto left in question on 25 Dec 2026. */
+/** Mends that look the same, alone and together, against the whole page over
+ * the canvas gone: what the owner's Moto left in question on 25 Dec 2026. */
 const MENDS: readonly TrialSwitch[] = [
   { id: "page", label: "no page over canvas", page: "all" },
-  {
-    id: "mends",
-    label: "all three mends",
-    freshBuffers: true,
-    markPictures: true,
-    page: "plates",
-  },
-  // A plate's glow is drawn off-screen and blurred anew in every frame.
-  { id: "plates", label: "name plates' glow kept", page: "plates" },
-  { id: "buffers", label: "fresh vertex buffers", freshBuffers: true },
-  { id: "marks", label: "floor marks as pictures", markPictures: true },
   {
     id: "canvas",
     label: "fresh buffers + marks",
     freshBuffers: true,
     markPictures: true,
   },
+  // As they were before 25 Dec 2026: each plate a render pass in every frame.
+  { id: "blurred", label: "plates blurred as before", page: "blurred" },
+  { id: "buffers", label: "fresh vertex buffers", freshBuffers: true },
+  { id: "marks", label: "floor marks as pictures", markPictures: true },
 ];
 /** Whole parts of the battle left out. */
 const PARTS: readonly TrialSwitch[] = [
