@@ -29,6 +29,7 @@ export interface Meter {
 export interface Progress {
   /** Its picture goes by this too. */
   id: "coins" | "xp" | "rank" | "season" | "mastery" | "shards" | "best";
+  /** What it is; empty where the gain says it all ("+100 XP"). */
   label: string;
   /** Where you stand now ("Lv 18", "Flare III"). */
   name?: string;

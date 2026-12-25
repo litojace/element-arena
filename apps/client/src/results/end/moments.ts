@@ -13,7 +13,7 @@ import {
   type Rating,
 } from "../../../../../packages/shared/src/accounts";
 import type { XpAward } from "./xp-award";
-import { milestoneWords } from "../../cosmetic-names";
+import { milestoneWords, titleName } from "../../cosmetic-names";
 import { unlockName, unlocksBetween } from "../../feature-unlocks";
 import { t } from "../../i18n";
 import {
@@ -62,6 +62,16 @@ export function levelUpGains(a: XpAward) {
       : []),
   ];
 }
+/** A level-up in one line, for Details; none without one. */
+export const levelUpLines = (a: XpAward | null) =>
+  a && a.after > a.before
+    ? [
+        [
+          t("results.levelup.title", { level: a.after }),
+          ...levelUpGains(a),
+        ].join(" · "),
+      ]
+    : [];
 function levelMoment(a: XpAward): Weighed[] {
   if (a.after <= a.before) return [];
   const gains = levelUpGains(a);
@@ -158,7 +168,7 @@ export interface MomentFacts {
   mastery?: MasteryFact;
   /** Names of the achievements this match finished. */
   achievements?: readonly string[];
-  /** Titles it gave, and what for. */
+  /** Titles it gave, by the server's names, and what for. */
   titles?: readonly { name: string; note: string }[];
 }
 export function momentsOf(f: MomentFacts): Moment[] {
@@ -173,7 +183,7 @@ export function momentsOf(f: MomentFacts): Moment[] {
       id: `title:${name}`,
       color: "var(--tx-coin)",
       mark: { icon: "leaderboard" },
-      title: name,
+      title: titleName(name),
       note,
     })),
     ...(f.achievements ?? []).map((name): Weighed => ({

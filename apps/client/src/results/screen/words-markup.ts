@@ -23,9 +23,11 @@ export interface Moved {
 }
 export const WHOLE: Moved = { note: false, goals: false };
 
-/** Nothing was paid (yet): the head and a line or two are all there is. */
-const paidNothing = (v: EndView) =>
-  !v.story && !v.moments.length && !v.rewards.length;
+/** Nothing was paid and nothing is on its way (somebody watching): the head
+ *  and a line or two are all there is. While it saves, the head stands where
+ *  it will once the rewards are here. */
+const standsAlone = (v: EndView) =>
+  !v.story && !v.moments.length && !v.rewards.length && !v.status;
 /** The line; a story's stars beside it, once their words are in Details. */
 function lineMarkup({ line, story }: EndView, moved: Moved) {
   const words = line ? `<p class="rx-line">${esc(line)}</p>` : "";
@@ -34,7 +36,7 @@ function lineMarkup({ line, story }: EndView, moved: Moved) {
     : words;
 }
 const head = (v: EndView, moved: Moved) =>
-  `<header class="rx-head${paidNothing(v) ? " is-alone" : ""}"><p class="rx-mode"><b style="color:var(--mode-${v.mode.token})">${esc(v.mode.word)}</b> ${esc(v.mode.place)}</p><h2 id="rx-title">${esc(v.title)}</h2>${lineMarkup(v, moved)}</header>`;
+  `<header class="rx-head${standsAlone(v) ? " is-alone" : ""}"><p class="rx-mode"><b style="color:var(--mode-${v.mode.token})">${esc(v.mode.word)}</b> ${esc(v.mode.place)}</p><h2 id="rx-title">${esc(v.title)}</h2>${lineMarkup(v, moved)}</header>`;
 /** A medal and its words; its note, unless a reward below says the same. */
 const moment = (rewards: EndView["rewards"]) => (m: Moment) =>
   `<li>${medal(m)}<b>${esc(m.title)}</b>${rewards.some((r) => r.label === m.note) ? "" : `<small${m.inCoins ? ' class="is-coins"' : ""}>${esc(m.note)}</small>`}</li>`;

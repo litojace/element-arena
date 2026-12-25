@@ -192,7 +192,7 @@ export function renderRaidUI(
   }
   // A story Keeper's own end.
   if (state.phase === "finished" && state.story)
-    return renderStoryEnd(overlay, state, me.id);
+    return renderStoryEnd(overlay, state, me.id, journey);
   if (state.phase === "finished")
     return renderRaidEnd(overlay, state, me.id, journey);
   overlay.style.pointerEvents = "auto";

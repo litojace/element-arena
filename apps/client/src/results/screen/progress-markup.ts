@@ -22,9 +22,14 @@ const bar = (m: Meter | undefined, falls = false) =>
 /** Its own color, where it has one (a rank's, a mastery tier's). */
 const own = (p: Progress) => (p.color ? ` style="--own:${esc(p.color)}"` : "");
 
+const under = (p: Progress) => {
+  const words = (p.gain && p.name) || p.label;
+  return words ? `<small>${esc(words)}</small>` : "";
+};
+
 /** The rewards row: what you got, large, and where that puts you. */
 export const reward = (p: Progress) =>
-  `<li class="rx-reward is-${p.id}${p.falls ? " is-down" : ""}"${own(p)}>${icon(p)}<b>${esc(p.gain ?? p.name ?? "")}</b><small>${esc((p.gain && p.name) || p.label)}</small>${bar(p.meter, p.falls)}</li>`;
+  `<li class="rx-reward is-${p.id}${p.falls ? " is-down" : ""}"${own(p)}>${icon(p)}<b>${esc(p.gain ?? p.name ?? "")}</b>${under(p)}${bar(p.meter, p.falls)}</li>`;
 
 /** Details: the same bar with its name, its count and what comes next. */
 export const slowProgress = (p: Progress) =>

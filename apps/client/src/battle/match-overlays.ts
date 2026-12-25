@@ -75,7 +75,8 @@ let $!: Deps["$"],
   renderWatchOverlay!: Deps["renderWatchOverlay"],
   teamUpNote!: Deps["teamUpNote"],
   partyRulesNote!: Deps["partyRulesNote"],
-  renderPvpSpectator!: Deps["renderPvpSpectator"];
+  renderPvpSpectator!: Deps["renderPvpSpectator"],
+  accountsUI!: Deps["accountsUI"];
 export function bindMatchOverlays(deps: Deps, redraw: () => void) {
   renderBattle = redraw;
   bindMatchEnd(deps);
@@ -98,6 +99,7 @@ export function bindMatchOverlays(deps: Deps, redraw: () => void) {
     teamUpNote,
     partyRulesNote,
     renderPvpSpectator,
+    accountsUI,
   } = deps);
 }
 
@@ -165,7 +167,7 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
   } else if (state.phase === "finished" && state.story && player) {
     // A story stage's own end.
     setHudHidden($("spectate"), true);
-    renderStoryEnd(overlay, state, myId);
+    renderStoryEnd(overlay, state, myId, accountsUI().economy?.journey);
   } else if (state.phase === "finished") {
     setHudHidden($("spectate"), true);
     renderMatchEnd(overlay, state, me);

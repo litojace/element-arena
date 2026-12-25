@@ -18,14 +18,14 @@ import { resultsProblems } from "./results-check";
 import { detailsText } from "./results-read";
 
 const endOf = (name: string) => ENDS.find((e) => e.name === name)!;
-async function ended(browser: Browser, end: End) {
+async function ended(browser: Browser, end: End, lang: "en" | "vi" = "en") {
   const context = await browser.newContext({
       viewport: SMALL,
       isMobile: true,
       hasTouch: true,
     }),
     page = await context.newPage(),
-    errors = await playOut(page, end, { inset: NO_INSET, lang: "en" });
+    errors = await playOut(page, end, { inset: NO_INSET, lang });
   await expect(page.locator("#arena-overlay .rx")).toBeVisible();
   return { context, page, errors };
 }
@@ -64,6 +64,36 @@ test("the words on the saving are cream, and a sign says how it went", async ({
   expect(errors).toEqual([]);
   await context.close();
 });
+
+// The rewards come into room that is held for them: the title, the score and
+// the buttons don't move under a thumb already on its way.
+for (const lang of ["en", "vi"] as const)
+  test(`what stands while it saves stays there once saved (${lang})`, async ({
+    browser,
+  }) => {
+    const { context, page } = await ended(browser, endOf("duel-saving"), lang);
+    await expect(page.locator(".rx-status.is-busy")).toBeVisible();
+    await settled(page);
+    const places = () =>
+        page
+          .locator(".rx-mode, #rx-title, .rx-line, .rx-foot button")
+          .evaluateAll((all) =>
+            all.map((el) => Math.round(el.getBoundingClientRect().top)),
+          ),
+      before = await places();
+    expect(before.length).toBeGreaterThanOrEqual(5);
+    await page.evaluate(() => {
+      const w = window as any;
+      w.__snap.activityStatus = "saved";
+      w.__economyPatch = w.__after;
+      w.__sock.fire("economy-changed");
+      w.__push();
+    });
+    await expect(page.locator(".rx-reward.is-xp")).toBeVisible();
+    await settled(page);
+    expect(await places()).toEqual(before);
+    await context.close();
+  });
 
 // The server saved the match, but its "economy-changed" never reached this
 // game (an iPhone that went to the background just then and came back on a

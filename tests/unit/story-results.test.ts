@@ -307,7 +307,7 @@ describe("the end of a stage", () => {
     expect(view.rewards.map((r) => [r.id, r.gain])).toEqual([
       ["coins", `+${T2_PAY.coins}`],
       ["shards", `+${T2_PAY.shards}`],
-      ["xp", `+${T2_PAY.xp}`],
+      ["xp", `+${T2_PAY.xp} XP`],
     ]);
   });
 

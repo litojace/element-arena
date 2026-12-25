@@ -7,7 +7,7 @@ import type { Rating } from "../../../../../packages/shared/src/accounts";
 import type { Journey } from "../../../../../packages/shared/src/journey";
 import { xpAward } from "./xp-award";
 import { t } from "../../i18n";
-import { levelUpGains, momentsOf } from "./moments";
+import { levelUpLines, momentsOf } from "./moments";
 import {
   coinsProgress,
   masteryProgress,
@@ -70,14 +70,7 @@ export function earned(f: EarnedFacts): Earned {
         : []),
     ],
     lines: [
-      ...(award && award.after > award.before
-        ? [
-            [
-              t("results.levelup.title", { level: award.after }),
-              ...levelUpGains(award),
-            ].join(" · "),
-          ]
-        : []),
+      ...levelUpLines(award),
       // How far into the level, or that it is the last one.
       ...(xp?.count ? [`${xp.name} · ${xp.count}`] : []),
       ...(sources ? [t("results.end.xpFrom", { list: sources })] : []),

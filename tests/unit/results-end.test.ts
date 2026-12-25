@@ -14,13 +14,17 @@ import { watchEnd } from "../../apps/client/src/results/end/watch-end";
 import { goneAtTheEnd } from "../../apps/client/src/results/end/left-early";
 import { foremost } from "../../apps/client/src/results/end/status";
 import type { EndView } from "../../apps/client/src/results/end/view";
+import { titleName } from "../../apps/client/src/cosmetic-names";
 import { setLocale } from "../../apps/client/src/i18n";
 import { LOCALES, MESSAGES } from "../../apps/client/src/i18n/all";
 import type { Snapshot } from "../../packages/shared/src/index";
 import type { PartyWinAward } from "../../packages/shared/src/party-wins";
 import { payoutOf, stageRef } from "../../packages/shared/src/story/rewards";
-import { SPIRE_FLOORS } from "../../packages/shared/src/spire";
-import { storyStage } from "../../packages/shared/src/story/catalog";
+import { SPIRE_FLOORS, SPIRE_REWARDS } from "../../packages/shared/src/spire";
+import {
+  STORY_CHAPTERS,
+  storyStage,
+} from "../../packages/shared/src/story/catalog";
 import {
   finishedClimb,
   finishedMatch,
@@ -403,6 +407,80 @@ describe("a story stage", () => {
     expect(v.story!.chests.map((c) => c.stars)).toEqual([6]);
     expect(v.rewards[0].id).toBe("coins");
   });
+  it("its XP stands with your level, as after any match; alone until then", () => {
+    const end = (journey?: never) =>
+        storyEnd({
+          state: inStory(finishedMatch("duel", [2, 0])),
+          myId: "me",
+          result: told(0b011, 0b010),
+          journey,
+        }),
+      paid = {
+        xp: 5300,
+        recent: [
+          {
+            ref: "stage:c1-t2",
+            amount: 100,
+            source: "story",
+            at: "2026-12-25T20:00:00Z",
+          },
+        ],
+      } as never,
+      xpOf = (v: EndView) => v.rewards.find((p) => p.id === "xp");
+    expect(xpOf(end(paid))).toMatchObject({
+      gain: "+100 XP",
+      name: "Lv 18",
+      meter: { wraps: false },
+    });
+    expect(xpOf(end())).toEqual({ id: "xp", gain: "+100 XP", label: "" });
+    expect(wordsMarkup(end())).toContain("<b>+100 XP</b></li>");
+  });
+  it("a level its first clear reached is in Details, never over the goals", () => {
+    const v = storyEnd({
+      state: inStory(finishedMatch("duel", [2, 0])),
+      myId: "me",
+      result: told(0b001, 0b001),
+      journey: {
+        xp: 4160,
+        recent: [
+          {
+            ref: "stage:c1-t2",
+            amount: 100,
+            source: "story",
+            at: "2026-12-25T20:00:00Z",
+          },
+        ],
+      } as never,
+    });
+    expect(v.moments).toEqual([]);
+    expect(v.rewards.find((p) => p.id === "xp")).toMatchObject({
+      name: "Lv 16",
+      meter: { wraps: true },
+    });
+    expect(v.details.lines).toHaveLength(1);
+    expect(v.details.lines[0]).toMatch(/^Level 16.* · \+30 coins/);
+  });
+  it("a stage won again brings no XP of its first clear", () => {
+    const again = told(0b111, 0b100);
+    again.recorded.paid = [];
+    const v = storyEnd({
+      state: inStory(finishedMatch("duel", [2, 0])),
+      myId: "me",
+      result: again,
+      journey: {
+        xp: 4200,
+        recent: [
+          {
+            ref: "stage:c1-t2",
+            amount: 100,
+            source: "story",
+            at: "2026-12-25T20:00:00Z",
+          },
+        ],
+      } as never,
+    });
+    expect([v.rewards, v.moments]).toEqual([[], []]);
+  });
   it("a Keeper's own line is the note, under the stage's title", () => {
     const s = inStory(finishedRaid(true, [10]));
     Object.assign(s.raid!, {
@@ -440,6 +518,63 @@ describe("a story stage", () => {
       "story-again",
       undefined,
     ]);
+  });
+});
+
+// Every title a climb or a story stage gives, by the name the Wardrobe has
+// for it: a zone's medal once read "Earthshaker of the Spire" in Vietnamese.
+describe("a title won", () => {
+  const spire = SPIRE_REWARDS.filter((r) => r.kind === "title"),
+    stages = STORY_CHAPTERS.flatMap((c) => c.stages).filter(
+      (s) => s.firstClear.titles?.length,
+    ),
+    chests = STORY_CHAPTERS.flatMap((c) => c.chests);
+  it.each(LOCALES)("is said in the player's language ($id)", async ({ id }) => {
+    await setLocale(id);
+    const said: [title: string, name: string][] = [];
+    for (const { floor, item } of spire) {
+      const v = spireEnd({
+        state: finishedClimb(true, floor, floor, [
+          {
+            floor,
+            status: "saved",
+            claims: [{ playerId: "me", coins: 0, titles: [item] }],
+          },
+        ]),
+        myId: "me",
+      });
+      said.push([v.moments[0].title, item]);
+    }
+    for (const { id: stageId, firstClear } of stages) {
+      const v = storyEnd({
+        state: inStory(finishedMatch("duel", [2, 0])),
+        myId: "me",
+        result: {
+          ...told(1, 1),
+          recorded: {
+            stars: 1,
+            added: 1,
+            encore: false,
+            paid: [
+              payoutOf(stageRef(stageId), firstClear),
+              ...chests.map((c) => payoutOf(`chest:c1:${c.stars}`, c.reward)),
+            ],
+          },
+        },
+      });
+      const won = firstClear.titles!.map((title) => title.id);
+      won.forEach((name, i) => said.push([v.moments[i].title, name]));
+      v.story!.chests.forEach((c, i) =>
+        (chests[i].reward.titles ?? []).forEach((title, at) =>
+          said.push([c.titles[at], title.id]),
+        ),
+      );
+    }
+    expect(said.length).toBeGreaterThan(spire.length);
+    for (const [title, name] of said) {
+      expect(title).toBe(titleName(name));
+      if (id !== "en") expect(title, `${id}: ${name}`).not.toBe(name);
+    }
   });
 });
 
