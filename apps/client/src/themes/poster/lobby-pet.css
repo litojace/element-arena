@@ -90,10 +90,19 @@
   top: calc(var(--pet-floor) + var(--u) * var(--pet-shadow-y));
   transform: translateY(-50%);
   scale: var(--pet-shade, 1);
-  opacity: var(--pet-shade, 1);
+  opacity: 0;
+  /* On a layer of its own from the start: put on one only for its fade, the
+     Lobby round it was painted again twice (docs/pets/mythic.md). */
+  will-change: opacity;
   border-radius: 50%;
   background: var(--lobby-shadow-ink);
   pointer-events: none;
+}
+/* It comes in with its pet. By an animation: a transition would drag behind
+   every hop. */
+:root[data-ui="poster"] .lobby-layer .lobby-pet-shadow.is-ready {
+  opacity: var(--pet-shade, 1);
+  animation: lobby-pet-fade 0.3s ease-out;
 }
 
 /* A friend's pet stands beside them the same way: its host lies over the

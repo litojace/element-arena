@@ -446,9 +446,13 @@ for (const how of ["reduced", "low"] as const)
 // arrives, one finished picture rising as it fades in; with Reduce motion it
 // only fades. Both by the compositor alone: opacity and translate.
 for (const { how, pet, moves } of [
-  { how: "low", pet: "pet-shellkin-nebula", moves: ["opacity", "translate"] },
-  { how: "low", pet: "pet-quillpup-classic", moves: ["opacity"] },
-  { how: "reduced", pet: "pet-shellkin-nebula", moves: ["fade"] },
+  {
+    how: "low",
+    pet: "pet-shellkin-nebula",
+    moves: ["opacity", "shadow", "translate"],
+  },
+  { how: "low", pet: "pet-quillpup-classic", moves: ["opacity", "shadow"] },
+  { how: "reduced", pet: "pet-shellkin-nebula", moves: ["fade", "shadow"] },
 ] as const)
   test(`${pet} comes in by ${moves.join(" and ")} with ${how === "low" ? "Low graphics" : "Reduce motion"}`, async ({
     browser,
@@ -465,7 +469,9 @@ for (const { how, pet, moves } of [
         const seen = new Set<string>();
         (window as any).__petMoves = seen;
         const note = (e: Event) => {
-          if (!(e.target as Element).matches?.(".lobby-pet")) return;
+          const el = e.target as Element;
+          if (el.matches?.(".lobby-pet-shadow")) seen.add("shadow");
+          if (!el.matches?.(".lobby-pet")) return;
           seen.add(
             e instanceof TransitionEvent
               ? e.propertyName

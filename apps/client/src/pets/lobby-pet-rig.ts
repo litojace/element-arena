@@ -380,6 +380,11 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
     return petPaintRes(px / FRAME.size);
   }
   let paintedRes: PetPaintRes = PET_PAINT_RES[0];
+  /** It has a picture: it fades in, its shadow with it. */
+  function fadeIn() {
+    canvas?.classList.add("is-ready");
+    shadow?.show();
+  }
   /** Its still picture and its parts, `res` px a unit. */
   function paintAt(next: PetSkin, res: PetPaintRes) {
     paintedRes = res;
@@ -392,14 +397,15 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
     void paintPet(next, "front", res).then((c) => {
       if (skin !== next || !c || paintedRes !== res) return;
       still = c;
-      canvas?.classList.add("is-ready");
+      fadeIn();
       draw();
     });
     if (moving())
       void paintPetParts(next, res, true).then((p) => {
         if (skin !== next || !p || paintedRes !== res) return;
         parts = p;
-        canvas?.classList.add("is-ready", "is-rigged");
+        fadeIn();
+        canvas?.classList.add("is-rigged");
         // A Mythical arrives as its parts take over (once a showing: not
         // again when painted finer).
         if (next.mythic && enteredAt < 0) enteredAt = clock;

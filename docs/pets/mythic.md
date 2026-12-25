@@ -179,25 +179,44 @@ parts paint a moment after the picture.
 | Skin | Entrance | What it does (1.4 s) |
 | --- | --- | --- |
 | Comet King | `starfall` | a shooting star falls onto its head: a squash, a ring of starlight on the ground, sparks, a hop |
-| Aurora Bloom | `aurora-rise` | its curtain sweeps up from the ground in one bright pass and motes rise as it rises tall |
+| Aurora Bloom | `aurora-rise` | its flower folds into a bud; a wide curtain of green and violet light sweeps up from the floor behind it, and the flower opens wide as it rises, motes rising round it |
 | Ancient Leviathan | `tide-rise` | it dips into a ripple and rises out of it, bubbles coming up |
 | World Seed | `sprout-up` | a seed glints on the ground; it squashes small and springs up tall as a ring bursts round its feet and sparkles sprout |
 | Void Howler | `eclipse` | a ring of its light closes in round it, then its moon flares |
-| Nebula Shell | `warp` | warp lines rush in from both sides, it stretches wide and snaps back, stars glint |
+| Nebula Shell | `warp` | it comes out of a warp: long streaks rush in from all round, shortening into it; it pops out and its ring closes round it with one pulse |
 
 Each is its whole-pet pose (`entrancePose`, laid over a trick's by
 `withEntrance`) and at most `ENTER_MAX` (10) sprites (`entranceSprites`,
 drawn with its aura). `tests/unit/mythic-entrance.test.ts` checks that each
 Mythical has its own, that it starts and ends at rest and stays near its
-size, the budget, and that only the Lobby and the stage play it.
+size, the budget, and that only the Lobby and the stage play it. The two
+bigger ones' light is `pets/mythic/arrival-light.ts` (25 Dec: at 60 px in
+the Lobby the first Aurora Bloom and Nebula Shell could hardly be seen).
+
+**Lighter, never missing** (owner, 22 Dec: what a player owns never
+disappears). In the Lobby at Low, where no part moves, a Mythical arrives
+as its one finished picture, rising a little as it fades in
+(`.arrives-light`, `themes/poster/lobby-pet.css`): opacity and `translate`
+only. Measured at Low with the CPU slowed 4× (16 runs of a second each, the
+middle one): 58 frames, as with the plain fade before; about 9 ms more work
+on the page's thread and 16 ms more drawing, spread over 0.45 s. With
+Reduce motion it only fades in. Every pet's shadow comes in with it, on a
+layer of its own: without one, its fade had the Lobby round it painted again
+(50 ms more). On the Shop's and My Pets' stage at Low the pet stands still,
+as everything in a panel does there.
+
+**Room on the stage** (25 Dec). On a phone the pet stands low on its stage,
+its floor just over its power's name: World Seed's tree and Aurora Bloom's
+crystal were cut flat by the stage's top edge as they sprang up.
+`tests/visual/pet-stage-room.spec.ts` holds every Mythical at least 4 px
+inside it through its arrival and its hello, its hover at its highest.
 
 Pictures: [each picked on the Shop's stage](mythic/entrance/shop.webp),
 8 frames 0.3 s apart: its entrance, then its signature. In the Lobby from
 the moment its parts take over, at [667×375](mythic/entrance/lobby-667.webp)
 and [844×390](mythic/entrance/lobby-844.webp) (frames at about 0, 0.4, 0.8,
 1.1, 1.3, 1.6, 1.9 and 2.2 s: the page copies the pet's canvas as the Lobby
-starts, `scripts/pets/places.spec.ts` "arrive"). On the Lobby's light wall,
-Aurora Bloom's curtain is faint; its rise reads.
+starts, `scripts/pets/places.spec.ts` "arrive").
 
 ## Cost
 

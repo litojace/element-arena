@@ -47,9 +47,16 @@ async function measure(page: Page) {
       "base64",
     );
   const on = await shot();
-  await hide(".lobby-pet-shadow", true);
+  // Unseen, not hidden: hidden, it would give up its layer, and what is
+  // drawn over that layer (the name plate) smooths its edges a hair apart.
+  const clear = (opacity: string) =>
+    page.evaluate((opacity) => {
+      document.querySelector<HTMLElement>(".lobby-pet-shadow")!.style.opacity =
+        opacity;
+    }, opacity);
+  await clear("0");
   const off = await shot();
-  await hide(".lobby-pet-shadow", false);
+  await clear("");
   await hide(moving, false);
   const drawn: Drawn | null = await page.evaluate(
     async ([on, off, around]) => {

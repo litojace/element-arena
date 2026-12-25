@@ -2,7 +2,7 @@
  * The light two Mythicals arrive in (pets/mythic-entrance.ts), on a canvas in
  * the art's units (mythic-fx-canvas.ts): Aurora Bloom's curtain sweeping up
  * from the floor (`sweep`) and the warp Nebula Shell comes out of (`warp`).
- * Small paths filled with gradients made once a colour, never a picture.
+ * Filled with gradients made once a colour.
  */
 import { easeIn, mix, span } from "../../skins/fx-timing";
 import type { MythicSprite } from "../mythic-fx";
@@ -37,8 +37,27 @@ function gradientBook(
 
 /** Half the curtain's width (art units): wider than its pet's box. */
 export const SWEEP_HALF = 62;
-/** The strips it is drawn in, side by side: one cloth, its folds light. */
-const SWEEP_STRIPS = 56;
+/**
+ * The cloth it is woven on, a strip a pixel, and drawn from scaled up: side
+ * by side at full size, soft strips show a hairline at every seam and steps
+ * along the hem (25 Dec).
+ */
+const CLOTH_W = 96;
+const CLOTH_H = 128;
+/** Room for the hem's wave, above and below its line (art units). */
+const HEM_ROOM = 5;
+let cloth: CanvasRenderingContext2D | null = null;
+function emptyCloth() {
+  if (!cloth) {
+    const c = document.createElement("canvas");
+    c.width = CLOTH_W;
+    c.height = CLOTH_H;
+    cloth = c.getContext("2d");
+  }
+  cloth?.setTransform(1, 0, 0, 1, 0, 0);
+  cloth?.clearRect(0, 0, CLOTH_W, CLOTH_H);
+  return cloth;
+}
 /** Its light from the hem (0) up to nothing (1): a bright hem, a long fade. */
 const sweepLight = gradientBook(
   [0, 0],
@@ -62,29 +81,37 @@ export function drawSweep(
   s: MythicSprite,
   t: number,
 ) {
-  g.fillStyle = sweepLight(g, s.color);
-  const w = (2 * SWEEP_HALF) / SWEEP_STRIPS;
-  for (let i = 0; i < SWEEP_STRIPS; i++) {
-    const u0 = (2 * i) / SWEEP_STRIPS - 1,
-      u1 = (2 * (i + 1)) / SWEEP_STRIPS - 1,
-      u = (u0 + u1) / 2;
+  const c = emptyCloth();
+  if (!c) return;
+  c.fillStyle = sweepLight(c, s.color);
+  // Cloth pixels an art unit, up and down.
+  const tall = s.r + 2 * HEM_ROOM,
+    k = CLOTH_H / tall;
+  for (let i = 0; i < CLOTH_W; i++) {
+    const u = (2 * i + 1) / CLOTH_W - 1;
     const fold = 0.8 + 0.2 * Math.sin(u * 11 + s.a * 2 + t * 1.6);
-    const y0 = hem(u0, s, t),
-      y1 = hem(u1, s, t);
-    g.globalAlpha = s.alpha * fold * (1 - u * u) ** 0.55;
-    g.save();
-    // A strip of the cloth: 1 wide and 1 tall, its foot along the hem.
-    g.transform(
-      w,
-      y1 - y0,
+    // Soft down both its sides, no straight edge.
+    c.globalAlpha =
+      fold * Math.sin(span(Math.abs(u), 1, 0.6) * (Math.PI / 2)) ** 2;
+    // A strip of the cloth: 1 wide and 1 tall, its foot on the hem.
+    c.setTransform(
+      1,
       0,
-      s.r * (0.84 + 0.16 * Math.sin(u * 7 + s.a)),
-      s.x + u0 * SWEEP_HALF,
-      s.y + y0,
+      0,
+      k * s.r * (0.84 + 0.16 * Math.sin(u * 7 + s.a)),
+      i,
+      k * (s.r + HEM_ROOM + hem(u, s, t)),
     );
-    g.fillRect(0, -1, 1, 1);
-    g.restore();
+    c.fillRect(0, -1, 1, 1);
   }
+  g.globalAlpha = s.alpha;
+  g.drawImage(
+    c.canvas,
+    s.x - SWEEP_HALF,
+    s.y - s.r - HEM_ROOM,
+    2 * SWEEP_HALF,
+    tall,
+  );
 }
 
 /* ---------------------------------------------------- Nebula Shell's warp */

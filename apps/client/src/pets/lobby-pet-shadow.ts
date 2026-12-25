@@ -21,7 +21,7 @@ export function lobbyPetShadowVars(skin: PetSkin, view: PetView) {
   };
 }
 
-/** Its element, and the two things that change it: a turn and a hop. */
+/** Its element, shown with its pet, and the two things that change it: a turn and a hop. */
 export function createLobbyPetShadow(skin: PetSkin) {
   const el = document.createElement("span");
   el.className = "lobby-pet-shadow";
@@ -36,6 +36,10 @@ export function createLobbyPetShadow(skin: PetSkin) {
       view = next;
       for (const [k, v] of Object.entries(lobbyPetShadowVars(skin, next)))
         el.style.setProperty(k, v);
+    },
+    /** Its pet is drawn: it comes in with it, never waiting on an empty floor. */
+    show() {
+      el.classList.add("is-ready");
     },
     /** Smaller and fainter as its pet rises (pet-gait.ts petShade). */
     setShade(v: number) {
