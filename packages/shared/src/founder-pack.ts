@@ -88,7 +88,11 @@ export const googleReceiptSchema = z
 export const founderGrantSchema = z
   .object({
     owned: z.boolean(),
-    /** This receipt was already counted (a resend, a restore). */
+    /**
+     * The buyer's app was told of this purchase before (a resend, a
+     * restore). False once per purchase, even when a store notification had
+     * granted it first: the app then thanks its player.
+     */
     duplicate: z.boolean(),
     /** Coins after the grant. */
     balance: z.number().int().nonnegative(),
