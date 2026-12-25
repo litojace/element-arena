@@ -244,8 +244,10 @@ function wake(fx: Fx, l: Lane, z: Zone, front: number) {
       age = dry((d0 + d1) / 2),
       wet = wetAt(age);
     if (wet <= 0.02 || !laneInView(fx.scene, l, d0, d1)) continue;
-    const half = wetHalf(l, age, hash(i * 1.3 + z.id));
-    wetSides(g, l, sheet, d0, d1, half, dry);
+    const half = wetHalf(l, age, hash(i * 1.3 + z.id)),
+      // Its sides run on from one step to the next.
+      side = (d: number, n: number) => wetHalf(l, dry(d), hash(n * 1.3 + z.id));
+    wetSides(g, l, sheet, d0, d1, [side(d0, i), side(d1, i + 1)], dry);
     if (fx.reduced) continue;
     const lace: Lace = fx.lavish
       ? { cells: 5, step, width: 3 * (1 - 0.6 * age), seed: z.id }
