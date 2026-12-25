@@ -105,7 +105,9 @@ const KEEPERS: readonly ComicActor[] = [
   beyond("cragmuff", 33.4, 42),
   // (Low enough that its Zs stay under the caption on the smallest phone.)
   beyond("snoozaku", 65.6, 39.2, { pose: "sit", facing: "left" }),
-  floats("lumiwick", { x: 80.4, bottom: 67, height: 15 }, { layer: "far" }),
+  // (In the sky between Snoozaku's nightcap and Inkpurr: farther right, the
+  // edge of the smallest phone cut it in half.)
+  floats("lumiwick", { x: 72, bottom: 65, height: 15 }),
   // (Clear of Snoozaku's nightcap from every camera: it looked like its own.)
   floats("inkpurr", { x: 77, bottom: 63, height: 14 }),
   // The string of lights hangs between them (Crackle's end clear of
@@ -126,15 +128,15 @@ const FRIENDS: readonly ComicActor[] = [
   round("duskveil", 4.8, "far", "right"),
   round("pangrove", 8.5, "far", "right"),
   round("astrabun", 14.8, "far", "right"),
-  round("mystowl", 21.2, "far", "right"),
-  round("shadopus", 27.6, "far", "right"),
-  round("lumoth", 33.7, "far", "right"),
+  round("mystowl", 20.1, "far", "right"),
+  round("shadopus", 28.4, "far", "right"),
+  round("lumoth", 34.5, "far", "right"),
   round("halcyra", 5.4, "near", "right"),
   round("tidefin", 11.6, "near", "right"),
   round("coilemur", 18, "near", "right"),
-  round("pyranda", 24.4, "near", "right"),
-  round("cindrake", 30.8, "near", "right"),
-  round("auralynx", 36.6, "near", "right"),
+  round("pyranda", 26.4, "near", "right"),
+  round("cindrake", 31.9, "near", "right"),
+  round("auralynx", 37.2, "near", "right"),
   // … and the right. (Nobody close behind the bench: its bubbles need the air.)
   round("wombolder", 57, "near", "left"),
   round("voltkit", 61.8, "near", "left"),
@@ -209,9 +211,11 @@ const eightJets: ComicPanel = {
     { at: 0, cue: "fountain" },
     { at: 300, cue: "eighthNote", volume: 0.3 },
   ],
+  // (It rests with whole faces at both edges: on the smallest phone and on a
+  // desktop, Pyranda and Tidelotl are the last ones in.)
   camera: {
     from: { x: 7, y: -4, zoom: 1.14 },
-    to: { x: -5.5, y: -4, zoom: 1.14 },
+    to: { x: -3.5, y: -1.5, zoom: 1.07 },
     ms: 7000,
   },
   caption: "story.finale.eightJets",
@@ -267,9 +271,9 @@ const mosslothSays = (
 const howBig: ComicPanel = {
   // Fizz, from over the lamps: and that is a question for another day.
   ...SCENE,
-  // (Without the two whom this picture's edges would cut in half.)
+  // (Without those whom this picture's edges would cut in half.)
   actors: EVERYBODY.filter(
-    ({ who }) => who !== "lumiwick" && who !== "shadopus",
+    ({ who }) => !["lumiwick", "shadopus", "pyranda", "cindrake"].includes(who),
   ),
   ms: 3600,
   cues: [{ at: 0, cue: "fountain", volume: 0.6 }],
