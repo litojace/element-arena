@@ -309,16 +309,20 @@ describe("the raised ultimates draw the true edge", () => {
       const holes = drawn.ellipses.filter(
         ([, , w, h]) => w > 1 && Math.abs(w / h - 2.7 / 1.2) < 1e-6,
       );
-      for (const [x, y, w] of holes) {
+      for (const [x, y, w, h] of holes) {
         if (w > 20) open++;
         else closing++;
+        const rim = Array.from({ length: 12 }, (_, i) => ({
+          x: x + (Math.cos((i / 6) * Math.PI) * w) / 2,
+          y: y + (Math.sin((i / 6) * Math.PI) * h) / 2,
+        }));
         expect(
-          drawn.outlines.some((ink) => holds(ink, x, y)),
+          drawn.outlines.some((ink) => rim.every((p) => holds(ink, p.x, p.y))),
           `${when}: a hole ${w} wide at ${x}, ${y}`,
         ).toBe(true);
       }
     };
-    for (const angle of [0, 2.2])
+    for (const angle of [0, 1.57, 2.2, -1.57])
       for (let k = 0; k <= 1; k += 0.005) {
         const up = fakeScene({ held: true }),
           through = fakeScene({ moments: [k] }),

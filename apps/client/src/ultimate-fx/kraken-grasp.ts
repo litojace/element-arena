@@ -40,15 +40,17 @@ const UP = 0.14,
   DRAINS = 0.92;
 
 const spreadOf = (a: Ability) => Math.min(Math.PI, Math.acos(a.arc ?? 0));
-/** How much ink an arm has round its root, at least. */
-const IN_INK = 16;
+/** How much ink an arm has round its root: its hole at its widest. */
+const IN_INK = 24;
+/** How far round the arms come up: the ink's tips are too thin for a hole. */
+const ACROSS = 0.84;
 /** Where the arms come up: out of the ink all across it, out by its shore. */
 function roots(a: Ability, x: number, y: number, angle: number) {
   const half = spreadOf(a),
     ink = spillOf(a, x, y, angle, 1);
   return Array.from({ length: ARMS }, (_, i) => {
-    const ang = angle - half + (2 * half * (i + 0.5)) / ARMS,
-      // Near its tips the ink lies further out, and is thin.
+    const ang = angle + half * ACROSS * ((2 * i + 1) / ARMS - 1),
+      // Towards its tips the ink lies further out.
       { from, to } = inkSpan(ink, ang) ?? { from: 0, to: a.range },
       edge = Math.min(IN_INK, (to - from) / 2),
       far = a.range * (0.7 + hash(i * 9) * 0.18),
