@@ -9,4 +9,5 @@ In a real match, from claude/mythic-moments (which holds claude/ship-and-dragon)
 - `4-all-void-knights.webp`: all 18 knights with the greatsword and with the gate.
 - `6-new-bodies.webp`: all six on the 2.0 champions (origin/claude/game-2-0 merged in locally, not pushed).
 - `7-jar-all-18.webp`: the moon jar at 0.05 s steps on all 18, today's bodies and the 2.0 ones.
+- `8-jar-strip.webp`: Tidefin, Lumoth, Voltkit and Astrabun, 0.25 to 0.75 s, both bodies.
 - `before-after.mp4`: all six, main on the left and the new art on the right, 30 frames a second at real speed.
