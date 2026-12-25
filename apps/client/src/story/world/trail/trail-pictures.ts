@@ -44,7 +44,7 @@ function decode(url: string) {
     const img = new Image();
     img.decoding = "async";
     img.src = url;
-    job = img.decode();
+    job = pictureReady(img);
     // A failed load (offline) is asked again the next time it is wanted.
     job.catch(() => decoded.delete(url));
     decoded.set(url, job);
