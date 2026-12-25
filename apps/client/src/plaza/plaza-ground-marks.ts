@@ -53,15 +53,15 @@ export interface OffGround {
 }
 const STANDING: OffGround = { aside: 0, hop: 0 };
 /**
- * The shadow from its middle to its edge: as dark under the soles as the two
- * it replaces were together, the ground's own darkness round them, then soft
- * to nothing, so it reads as the body's and not as a disc.
+ * The shadow from its middle to its edge: as dark out past the soles as the
+ * two it replaces were together under them, so a fighter stands at a glance
+ * at a phone's size, then soft to nothing, so it reads as the body's and not
+ * as a disc.
  */
 const SHADE = [
   [0, 0.46],
-  [0.35, 0.44],
-  [0.6, PLAZA_SHADOW_ALPHA],
-  [0.82, 0.1],
+  [0.6, 0.44],
+  [0.8, 0.24],
   [1, 0],
 ] as const;
 const shades = new WeakMap<CanvasRenderingContext2D, CanvasGradient>();
