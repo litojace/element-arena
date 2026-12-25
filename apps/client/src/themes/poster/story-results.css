@@ -222,7 +222,7 @@
   mask-image: var(--sev-sign);
 }
 
-/* Play again and Leave: one size, the wider label's (CLAUDE.md, rule 5). */
+/* The sheet's two buttons: one size, the wider label's (CLAUDE.md, rule 5). */
 :root[data-ui="poster"]
   #arena-overlay#arena-overlay.is-sheet
   .story-sheet
@@ -233,13 +233,13 @@
   margin-inline: auto;
 }
 
-/* Play again's room round its label is the kit's (kit.css, .is-primary:
+/* The gold button's room round its label is the kit's (kit.css, .is-primary:
    1.1em of gold each side); the overlay's own padding took it back. */
 :root[data-ui="poster"]
   #arena-overlay#arena-overlay.is-sheet
   .story-sheet
   .result-actions
-  #story-again {
+  .btn-primary {
   padding-inline: calc(4px + 1.1em) calc(8px + 1.1em);
 }
 
