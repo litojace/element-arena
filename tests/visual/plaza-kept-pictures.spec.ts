@@ -1,0 +1,179 @@
+import { expect, test, type Page } from "@playwright/test";
+import { openPlaza } from "./helpers";
+
+/*
+ * What the Plaza keeps instead of drawing afresh 60 times a second (a phone
+ * ran hot there, 24 Dec; docs/network-performance.md, "Heat"): the enlarged
+ * ground while the camera rests (still-ground.ts), and the shrunk pictures
+ * Chromium would blend again for every draw (kept-shrinks.ts). Each is
+ * counted, so the work can't creep back, and compared with what it replaces.
+ */
+const PLAZA = "/apps/client/src/plaza";
+const root = process.cwd();
+
+/** Count, by frame, what the live canvas asks of the browser. */
+const countDraws = (page: Page) =>
+  page.addInitScript(() => {
+    const w = window as any,
+      proto = CanvasRenderingContext2D.prototype as any,
+      real = proto.drawImage;
+    w.__asked = { ground: 0, shrunk: 0 };
+    proto.drawImage = function (...a: any[]) {
+      if (this.canvas.id === "pz-cv") {
+        const m = this.getTransform(),
+          [from, to] =
+            a.length === 9 ? [a[3], a[7]] : [a[0].width, a[3] ?? a[0].width],
+          scale = (Math.hypot(m.a, m.b) * to) / from;
+        if (a[0].width >= 3000) w.__asked.ground++;
+        else if (scale < 0.7 && this.imageSmoothingQuality !== "low")
+          w.__asked.shrunk++;
+      }
+      return real.apply(this, a);
+    };
+  });
+
+/** What was asked for a frame, over the next `frames` drawn. */
+const askedOver = (page: Page, frames: number) =>
+  page.evaluate(async (frames) => {
+    const w = window as any,
+      drawn = () => w.__plaza.health().frames.drawn[0] as number;
+    const from = drawn();
+    w.__asked = { ground: 0, shrunk: 0 };
+    while (drawn() < from + frames)
+      await new Promise((r) => requestAnimationFrame(r));
+    const n = drawn() - from;
+    return { ground: w.__asked.ground / n, shrunk: w.__asked.shrunk / n };
+  }, frames);
+
+for (const graphics of ["high", "low"])
+  test(`standing still at ${graphics}, the Plaza draws from what it kept`, async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      viewport: { width: 844, height: 390 },
+      deviceScaleFactor: 2,
+      hasTouch: true,
+    });
+    const page = await context.newPage();
+    await page.addInitScript(
+      (g) => localStorage.setItem("ea-graphics", g),
+      graphics,
+    );
+    await countDraws(page);
+    const errors = await openPlaza(page);
+    await page.evaluate(() => (window as any).__plazaPosition(1350, 1100));
+    // The camera comes to rest and stays: the ground is no longer enlarged.
+    await expect
+      .poll(async () => (await askedOver(page, 5)).ground, { timeout: 60_000 })
+      .toBe(0);
+    const still = await askedOver(page, 10);
+    expect(still.ground).toBe(0);
+    // Pictures left to the browser to shrink: the few that may be painted
+    // again (hurdles, the board, shadows), not each tree and bird (60 to 75
+    // a frame at Low before).
+    expect(still.shrunk).toBeLessThan(20);
+    // Walking, the ground moves with you in every frame.
+    await page.keyboard.down("a");
+    await expect
+      .poll(async () => (await askedOver(page, 5)).ground, { timeout: 60_000 })
+      .toBe(1);
+    await page.keyboard.up("a");
+    expect(errors).toEqual([]);
+    await context.close();
+  });
+
+test("the kept pictures look as the browser's own", async ({ page }) => {
+  await openPlaza(page);
+  const seen = await page.evaluate(
+    async ([root, dir]) => {
+      const load = (f: string) => import(`/@fs${root}${dir}/${f}`);
+      const { KeptShrinks, drawFromKept } = await load("kept-shrinks.ts"),
+        { StillGround, RESTING_FRAMES } = await load("still-ground.ts");
+      const W = 1200,
+        H = 500;
+      const canvas = (w: number, h: number) => {
+        const c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        return c.getContext("2d")!;
+      };
+      /** A busy drawing with outlines, clear parts and half-clear ones. */
+      const drawing = (w: number, h: number, marks: number) => {
+        const g = canvas(w, h);
+        g.strokeStyle = "#0b1020";
+        g.lineWidth = 3;
+        for (let k = 0; k < marks; k++) {
+          g.fillStyle = `hsla(${k * 50} 80% ${30 + (k % 40)}% / ${k % 3 ? 1 : 0.6})`;
+          g.beginPath();
+          g.ellipse((k * 331) % w, (k * 173) % h, 14, 6, k, 0, 7);
+          g.fill();
+          g.stroke();
+        }
+        return g.canvas;
+      };
+      const apart = (
+        a: CanvasRenderingContext2D,
+        b: CanvasRenderingContext2D,
+      ) => {
+        const [p, q] = [a, b].map((g) => g.getImageData(0, 0, W, H).data);
+        let max = 0,
+          sum = 0;
+        for (let i = 0; i < p.length; i++) {
+          const d = Math.abs(p[i] - q[i]);
+          max = Math.max(max, d);
+          sum += d;
+        }
+        return { max, mean: sum / p.length };
+      };
+      const grass = (g: CanvasRenderingContext2D) => {
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.fillStyle = "#4a7a3a";
+        g.fillRect(0, 0, W, H);
+        g.imageSmoothingQuality = "high";
+      };
+      const sprites = Array.from({ length: 12 }, (_, i) =>
+        drawing([72, 126, 180][i % 3], [144, 60, 164][i % 3], 24),
+      );
+      const shrunk: Record<string, { max: number; mean: number }> = {};
+      for (const scale of [0.67, 0.56, 0.5, 0.43, 0.34, 0.27]) {
+        const [own, ours] = [canvas(W, H), canvas(W, H)];
+        drawFromKept(ours, new KeptShrinks(), () => true);
+        for (const g of [own, ours]) {
+          grass(g);
+          sprites.forEach((s, i) =>
+            g.drawImage(
+              s,
+              10.3 + (i % 6) * 190,
+              12.7 + Math.floor(i / 6) * 220,
+              s.width * scale,
+              s.height * scale,
+            ),
+          );
+        }
+        shrunk[scale] = apart(own, ours);
+      }
+      const land = drawing(2000, 1200, 6000),
+        [own, ours] = [canvas(W, H), canvas(W, H)],
+        paint = (g: CanvasRenderingContext2D) => g.drawImage(land, 0, 0),
+        still = new StillGround();
+      for (const [g, frames] of [
+        [own, 1],
+        [ours, RESTING_FRAMES + 3],
+      ] as const)
+        for (let i = 0; i < frames; i++) {
+          grass(g);
+          g.setTransform(1.6, 0, 0, 1.6, -333.37, -100.81);
+          if (g === own) paint(g);
+          else still.draw(g, paint);
+        }
+      return { shrunk, ground: apart(own, ours) };
+    },
+    [root, PLAZA] as const,
+  );
+  console.log(JSON.stringify(seen));
+  expect(seen.ground.max).toBeLessThanOrEqual(2);
+  for (const [scale, { max, mean }] of Object.entries(seen.shrunk)) {
+    expect(max, `the furthest pixel at x${scale}`).toBeLessThanOrEqual(40);
+    expect(mean, `on average at x${scale}`).toBeLessThan(0.06);
+  }
+});
