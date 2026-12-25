@@ -1,0 +1,49 @@
+import type { Facing } from "../../animation/controller";
+import { definitions, mirrored } from "../../champion-redesign/kit";
+import type { ArmPose } from "../../champion-redesign/registry";
+import type { CreaturePart } from "../../creature-design";
+import type { Piece, TailoredCostume } from "./types";
+
+interface Wearing {
+  dir: Facing;
+  arms: ArmPose;
+  stage: number;
+  /** Prefix for every id the costume defines. */
+  prefix: string;
+  /** How each part is scaled into the finished picture (creature-design.ts). */
+  proportions: Record<CreaturePart, { s: number; cx: number; cy: number }>;
+}
+
+/**
+ * Puts a tailored costume on a champion's finished layers. Each part keeps its
+ * own gradients beside its art, because the rig paints every part as a picture
+ * of its own; and it takes the part's proportions, because a costume is drawn
+ * in the body's art units.
+ */
+export function wearTailored(
+  layers: Record<CreaturePart, string>,
+  costume: TailoredCostume,
+  { dir, arms, stage, prefix, proportions }: Wearing,
+) {
+  const turned = dir === "right";
+  const dressed = costume.dress({
+    dir: turned ? "left" : dir,
+    turned,
+    arms,
+    stage,
+  });
+  for (const [name, { under, over }] of Object.entries(dressed)) {
+    const part = name as CreaturePart,
+      { s, cx, cy } = proportions[part];
+    const worn = (piece: Piece | undefined, place: string) => {
+      if (!piece) return "";
+      const k = definitions(`${prefix}-${part}-${place}`),
+        art = piece(k);
+      if (!art) return "";
+      const matrix = `matrix(${s} 0 0 ${s} ${+(cx - s * cx).toFixed(3)} ${+(cy - s * cy).toFixed(3)})`;
+      const own = k.take() + art;
+      return `<g class="skin-accessory skin-tailored"><g transform="${matrix}">${turned ? mirrored(own) : own}</g></g>`;
+    };
+    layers[part] = worn(under, "u") + layers[part] + worn(over, "o");
+  }
+}

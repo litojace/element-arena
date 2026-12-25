@@ -2,6 +2,8 @@ import { underEarLayer } from "./skins/band-round-ear";
 import { onRaisedArm } from "./skins/arm-seat";
 import { onRaisedShoulder } from "./skins/shoulder-seat";
 import { sleeveOf } from "./skins/sleeves";
+import { tailoredDirection, tailoredFor } from "./skins/tailored/preview";
+import { wearTailored } from "./skins/tailored/wear";
 import { headSeat } from "./skins/head-seat";
 import { CHAMPION_LINE_MAX, CHAMPION_OUTLINE, outlined } from "./art-outline";
 import {
@@ -1253,7 +1255,8 @@ export function creatureLayers(
     replaced: [...(art?.replaces ?? []), ...(art?.replacesRedesigned ?? [])],
     crowned: !!art?.mythic,
     arms,
-    sleeve: sleeveOf(id, art, p),
+    // A tailored costume sews its own.
+    sleeve: tailoredFor(look?.skin) ? null : sleeveOf(id, art, p),
   });
   for (const part of creatureParts)
     if (layers[part]) {
@@ -1316,7 +1319,8 @@ function dressLayers(
   // A skin that hands its champion something else takes the held piece off
   // (Tidefin's fin-blade, Pyranda's chestnut, Duskveil's lantern body).
   const covered = redesignOf(id) && art.weapon?.covered,
-    off = art.heldOff ? "all" : covered;
+    off =
+      art.heldOff || tailoredFor(look.skin)?.heldOff ? "all" : covered;
   if (off) takeOffHeld(layers, off);
   // A skin's re-forged weapon: Astrabun's mallet handle and head.
   if (art.weapon)
@@ -1333,7 +1337,16 @@ function dressLayers(
       .filter((s) => stage >= s.stage)
       .map((s) => s.accessory),
   ];
-  for (const a of extras)
+  const tailored = tailoredFor(look.skin);
+  if (tailored)
+    wearTailored(layers, tailored, {
+      dir,
+      arms: raised ? "raised" : "rest",
+      stage,
+      prefix: `${prefix}-t${tailoredDirection(look.skin)}`,
+      proportions: PROPORTIONS,
+    });
+  for (const a of tailored ? [] : extras)
     for (const [own, svg] of accessorySvg(a, id, dir, p, look.skin)) {
       // Headwear rides the head, not an animated crest; a back piece never
       // spins with a ring (skinPieceLayer).

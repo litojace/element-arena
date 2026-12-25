@@ -1,0 +1,32 @@
+import type { CreaturePart } from "../../creature-design";
+import type { ArmPose, RedesignView } from "../../champion-redesign/registry";
+import type { Kit } from "../../champion-redesign/plush/soft";
+
+/**
+ * A tailored costume: a garment drawn on the 2.0 body itself, in the body's
+ * own art units (before the chibi proportions), so its lines, its light and
+ * its scale are the champion's own. The kit beside this file holds what every
+ * garment is made of; a costume (costumes/) only says how it is cut.
+ */
+export type { Kit };
+export interface TailorView {
+  /** Right views are the left drawing mirrored. */
+  dir: RedesignView;
+  /** This is the mirrored one: lettering has to be turned back. */
+  turned: boolean;
+  arms: ArmPose;
+  stage: number;
+}
+/** Draws one piece; its gradients and clips go in the kit it is handed. */
+export type Piece = (k: Kit) => string;
+export interface TailoredLayer {
+  /** Behind the champion's own part. */
+  under?: Piece;
+  over?: Piece;
+}
+export type TailoredLayers = Partial<Record<CreaturePart, TailoredLayer>>;
+export interface TailoredCostume {
+  /** Takes off what the champion itself holds (SkinArt.heldOff). */
+  heldOff?: boolean;
+  dress: (view: TailorView) => TailoredLayers;
+}
