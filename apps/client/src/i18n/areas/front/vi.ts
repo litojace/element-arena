@@ -29,6 +29,11 @@ const lines: Lines<typeof front> = {
   "front.connectingPlaza": "Đang kết nối tới Elemental Plaza…",
   "front.error": "Không tải được hồ sơ của bạn. Kiểm tra mạng rồi thử lại nha.",
   "front.retry": "Thử lại",
+  "front.suspended.title": "Tài khoản này đang bị khoá",
+  "front.suspended.text":
+    "Bạn không chơi bằng tài khoản này được. Bạn vẫn có thể xoá nó cùng mọi thứ trong đó.",
+  "front.suspended.stays":
+    "Xoá không gỡ được lệnh khoá: tài khoản mới dùng cùng email hoặc đăng nhập Apple cũng sẽ bị khoá ngay từ đầu.",
   "front.unavailable": "Đăng nhập đang tạm nghỉ. Lát nữa thử lại nha.",
   "front.invite":
     "Bạn được mời vào phòng {room}. Đăng nhập hoặc tạo tài khoản để vào nha.",

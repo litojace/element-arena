@@ -34,6 +34,11 @@ export const front = {
   "front.error":
     "We couldn't load your profile. Check your connection and try again.",
   "front.retry": "Try again",
+  "front.suspended.title": "This account is suspended",
+  "front.suspended.text":
+    "You can't play with it. You can still delete it, with everything on it.",
+  "front.suspended.stays":
+    "Deleting it doesn't lift the suspension: a new account with the same email or Apple sign-in starts suspended too.",
   "front.unavailable": "Sign-in isn't available right now. Try again in a bit.",
   "front.invite":
     "You're invited to room {room}! Log in or create an account to hop in.",

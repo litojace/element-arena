@@ -31,6 +31,11 @@ const lines: Lines<typeof front> = {
   "front.error":
     "No pudimos cargar tu perfil. Revisa tu conexión e inténtalo otra vez.",
   "front.retry": "Reintentar",
+  "front.suspended.title": "Esta cuenta está suspendida",
+  "front.suspended.text":
+    "No puedes jugar con ella. Aún puedes borrarla, con todo lo que tiene.",
+  "front.suspended.stays":
+    "Borrarla no quita la suspensión: una cuenta nueva con el mismo correo o inicio de sesión de Apple también empieza suspendida.",
   "front.unavailable":
     "Iniciar sesión no está disponible ahora. Inténtalo más tarde.",
   "front.invite":
