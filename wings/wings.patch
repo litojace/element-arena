@@ -12,7 +12,7 @@ index 975e84c6..6ffa2960 100644
        addPrepaintedLayers(this, this.fighters.assetsFor(name));
      const names = this.fighters.toRequest(looks);
 diff --git a/apps/client/src/graphics-list/picture-sheet.ts b/apps/client/src/graphics-list/picture-sheet.ts
-index e9314e64..2712f3c9 100644
+index e9314e64..0956738e 100644
 --- a/apps/client/src/graphics-list/picture-sheet.ts
 +++ b/apps/client/src/graphics-list/picture-sheet.ts
 @@ -12,8 +12,10 @@ import { OWN_COLOURS, keepStill, ownList, type Still } from "./stills";
@@ -28,43 +28,92 @@ index e9314e64..2712f3c9 100644
    /** Corners of the outline it is laid as: more for a large round one. */
    sides?: number;
  }
-@@ -47,7 +49,11 @@ interface Placed {
+@@ -47,8 +49,15 @@ interface Placed {
   * another. For a drawing of a few large shapes a still drawing is the lighter.
   */
  export class PictureSheet<Name extends string> {
 -  private sheet?: { canvas: HTMLCanvasElement; placed: Map<Name, Placed> };
+-  private readonly laid = new WeakMap<Textures, Map<Name, Still>>();
 +  private sheet?: {
 +    canvas: HTMLCanvasElement;
 +    placed: Map<Name, Placed>;
 +    screen: number;
 +  };
-   private readonly laid = new WeakMap<Textures, Map<Name, Still>>();
++  private readonly laid = new WeakMap<
++    Textures,
++    { stills: Map<Name, Still>; screen: number }
++  >();
  
    /** `key`: its texture's name, its own. */
-@@ -77,11 +83,14 @@ export class PictureSheet<Name extends string> {
+   constructor(
+@@ -72,31 +81,57 @@ export class PictureSheet<Name extends string> {
+       drawInPlace(g, x, y, wider, higher, picture.draw);
+       return;
+     }
+-    const still = this.addTo(g.scene.textures).get(name)!;
++    const still = this.addTo(g.scene.textures).stills.get(name)!;
+     list.push(COMMAND.STILL, still.id, x, y, wider, higher, 1, OWN_COLOURS);
    }
  
-   /** Its pictures in a game's textures: added to them the first time. The
+-  /** Its pictures in a game's textures: added to them the first time. The
 -   * sheet is painted once, however many games there are. */
 -  addTo(textures: Textures) {
-+   * sheet is painted once, however many games there are, and again only for
-+   * a screen that shows another number of pixels a world unit (`screen`). */
-+  addTo(textures: Textures, screen = DENSITY) {
-     let laid = this.laid.get(textures);
-     if (!laid) {
+-    let laid = this.laid.get(textures);
+-    if (!laid) {
 -      const { canvas, placed } = (this.sheet ??= this.paint());
-+      if (!this.sheet || (this.sheet.screen !== screen && this.followsScreen))
-+        this.sheet = { ...this.paint(screen), screen };
-+      const { canvas, placed } = this.sheet;
-       addCanvasTexture(textures, this.key, canvas);
-       const texture = textures.get(this.key).source[0].glTexture!;
-       laid = new Map(
-@@ -95,8 +104,12 @@ export class PictureSheet<Name extends string> {
+-      addCanvasTexture(textures, this.key, canvas);
+-      const texture = textures.get(this.key).source[0].glTexture!;
+-      laid = new Map(
+-        [...placed].map(([name, place]) => [
+-          name,
+-          keepStill({ ...meshOn(canvas, place), texture }),
+-        ]),
+-      );
+-      this.laid.set(textures, laid);
+-    }
++  /** Whether its "screen" pictures are as sharp as this layer's camera shows
++   * them now: a closer one than they were painted for would stretch them. */
++  sharpOn(g: G) {
++    // Where it is drawn live (`put`) it is always sharp.
++    if (!ownList(g)) return true;
++    const { textures, cameras } = g.scene;
++    return this.addTo(textures).screen >= cameras.main.zoom;
++  }
++
++  /** Its pictures in a game's textures: added to them the first time, and
++   * again for a screen that shows more pixels a world unit (`screen`) than
++   * they were painted for. Painted once, however many games there are. */
++  addTo(textures: Textures, screen?: number) {
++    const before = this.laid.get(textures);
++    if (before && !(this.followsScreen && (screen ?? 0) > before.screen))
++      return before;
++    const { canvas, placed, ...painted } = this.painted(screen ?? DENSITY),
++      // The ones before stay: a frame still to be drawn may hold them.
++      key = before ? `${this.key}@${painted.screen}` : this.key;
++    addCanvasTexture(textures, key, canvas);
++    const texture = textures.get(key).source[0].glTexture!,
++      laid = {
++        screen: painted.screen,
++        stills: new Map(
++          [...placed].map(([name, place]) => [
++            name,
++            keepStill({ ...meshOn(canvas, place), texture }),
++          ]),
++        ),
++      };
++    this.laid.set(textures, laid);
      return laid;
    }
  
 -  private paint() {
 -    const placed = this.place(),
++  /** The sheet, painted for a screen: the last one, if it was for the same. */
++  private painted(screen: number) {
++    if (!this.sheet || (this.followsScreen && this.sheet.screen !== screen))
++      this.sheet = { ...this.paint(screen), screen };
++    return this.sheet;
++  }
++
 +  private get followsScreen() {
 +    return [...this.pictures.values()].some((p) => p.density === "screen");
 +  }
@@ -74,7 +123,7 @@ index e9314e64..2712f3c9 100644
        canvas = document.createElement("canvas"),
        ctx = canvas.getContext("2d");
      if (!ctx)
-@@ -112,9 +125,11 @@ export class PictureSheet<Name extends string> {
+@@ -112,9 +147,11 @@ export class PictureSheet<Name extends string> {
    }
  
    /** Where each goes: in rows, the highest first. */
@@ -376,10 +425,10 @@ index 62038c9e..61183a8d 100644
      for (let i = 0; i < 9; i++) {
 diff --git a/apps/client/src/ultimate-fx/wing-pictures.ts b/apps/client/src/ultimate-fx/wing-pictures.ts
 new file mode 100644
-index 00000000..fd40134c
+index 00000000..8952df24
 --- /dev/null
 +++ b/apps/client/src/ultimate-fx/wing-pictures.ts
-@@ -0,0 +1,111 @@
+@@ -0,0 +1,112 @@
 +import { CHARACTERS } from "@arena/shared";
 +import type { G } from "../fx-kits";
 +import { PictureSheet, type Picture } from "../graphics-list/picture-sheet";
@@ -481,7 +530,8 @@ index 00000000..fd40134c
 +) {
 +  if (alpha <= 0 || open <= 0) return;
 +  const picture = turn ? undefined : pictureFor(span, open, look, alpha, flat);
-+  if (!picture) {
++  // Practice's closer camera would stretch them.
++  if (!picture || !wingPictures.sharpOn(g)) {
 +    drawWings(g, x, y, span, open, look, alpha, flat, turn);
 +    return;
 +  }
@@ -492,10 +542,10 @@ index 00000000..fd40134c
 +  });
 +}
 diff --git a/tests/unit/picture-sheet.test.ts b/tests/unit/picture-sheet.test.ts
-index d0114bb1..9a2a57f0 100644
+index d0114bb1..3c1e257c 100644
 --- a/tests/unit/picture-sheet.test.ts
 +++ b/tests/unit/picture-sheet.test.ts
-@@ -169,15 +169,46 @@ it("is painted once, and has a texture of its own in every battle", () => {
+@@ -169,15 +169,61 @@ it("is painted once, and has a texture of its own in every battle", () => {
  });
  
  it("comes into a battle with its champion, before any cast", () => {
@@ -536,7 +586,22 @@ index d0114bb1..9a2a57f0 100644
 +  expect(pixels(phone)).toBeCloseTo(1.5, 3);
 +  sheet.addTo(large, 2.75);
 +  expect(pixels(large)).toBeCloseTo(2.75, 3);
++  const at = (textures: any, zoom: number) => {
++    const g = layer(textures);
++    g.scene.cameras = { main: { zoom } };
++    return sheet.sharpOn(g);
++  };
++  expect([at(phone, 1.5), at(phone, 1.6), at(large, 2.7)]).toEqual([
++    true,
++    false,
++    true,
++  ]);
 +  const times = draw.mock.calls.length;
++  sheet.addTo(phone, 1);
++  expect(phone.list.size, "never again for a smaller one").toBe(1);
++  sheet.addTo(phone, 2.75);
++  expect(at(phone, 2.7), "added again, sharper").toBe(true);
++  expect([...phone.list.keys()]).toEqual(["screen", "screen@2.75"]);
 +  sheet.addTo(game(), 2.75);
 +  expect(draw, "painted again for the same screen").toHaveBeenCalledTimes(
 +    times,
@@ -548,10 +613,10 @@ index d0114bb1..9a2a57f0 100644
      g = layer(game(), false);
 diff --git a/tests/unit/wing-pictures.test.ts b/tests/unit/wing-pictures.test.ts
 new file mode 100644
-index 00000000..ea54be4d
+index 00000000..ca26b547
 --- /dev/null
 +++ b/tests/unit/wing-pictures.test.ts
-@@ -0,0 +1,70 @@
+@@ -0,0 +1,78 @@
 +import { beforeEach, expect, it, vi } from "vitest";
 +
 +const drawWings = vi.hoisted(() => vi.fn());
@@ -575,6 +640,7 @@ index 00000000..ea54be4d
 +  FLARE = flareLook(COLOR),
 +  MOTH = mothLook(COLOR),
 +  g = {} as never;
++const sharp = vi.spyOn(wingPictures, "sharpOn").mockReturnValue(true);
 +const put = vi.spyOn(wingPictures, "put").mockImplementation(() => {});
 +beforeEach(() => {
 +  put.mockClear();
@@ -614,6 +680,13 @@ index 00000000..ea54be4d
 +  mothWings(g, 0, 0, 139.5, 1, FLARE, 1, SQ); // not the burst's own strength
 +  expect(put).not.toHaveBeenCalled();
 +  expect(drawWings).toHaveBeenCalledTimes(6);
++});
++
++it("draws them for a camera closer than they were painted for", () => {
++  sharp.mockReturnValueOnce(false);
++  mothWings(g, 0, 0, 60, 1, FLARE, 1);
++  expect(put).not.toHaveBeenCalled();
++  expect(drawWings).toHaveBeenCalledTimes(1);
 +});
 +
 +it("puts nothing for wings that are not there", () => {
