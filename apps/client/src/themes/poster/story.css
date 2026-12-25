@@ -423,16 +423,19 @@
 }
 
 /* ── bare words on the panel ──
-   The caption is the narrator, over the light sky at the panel's top: ink
-   words, no box (a light scene's bare recipe). "You" stands on the dark
-   ground under your fighter: cream with the ink edge. */
+   The caption is the narrator: cream words with an ink edge all round, no
+   box, in the middle of the panel's top, on every scene alike (owner, 25
+   Dec: "lời dẫn luôn là chữ trắng viền đen, canh giữa phía trên khung").
+   The edge is what they are read on, so it is the same whatever is behind.
+   "You" stands on the ground under your fighter, in cream too. */
 :root[data-ui="poster"] .story-comic :is(.sc-caption, .sc-you) {
   position: absolute;
   pointer-events: none;
 }
 :root[data-ui="poster"] .story-comic .sc-caption {
   inset: 5% 4% auto;
-  color: var(--ink);
+  color: var(--paper);
+  text-shadow: var(--bare-word-rim);
   font: 400 17px / 1.35 var(--font-display);
   letter-spacing: 0.03em;
   text-align: center;
@@ -571,6 +574,7 @@
   }
   :root[data-ui="poster"] .story-comic .sc-caption {
     font-size: 24px;
+    text-shadow: var(--bare-word-halo);
   }
   :root[data-ui="poster"] .story-comic .sc-you {
     font-size: 16px;

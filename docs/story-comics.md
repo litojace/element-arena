@@ -64,8 +64,7 @@ parts (`vale-props.ts`, `vale-land.ts`, `vale-sky.ts`) by importing them.
 Changing one of those shared files changes every place that imports it, and
 the trails: they must all be painted again, so add a new function to a file
 of your own rather than an option to a shared one. `burst`, `close`
-and `black` (`backdrops/plain.ts`) are no place: any comic can use them, and
-`black` has a cream caption.
+and `black` (`backdrops/plain.ts`) are no place: any comic can use them.
 
 ## "Previously"
 
@@ -288,7 +287,6 @@ same for a champion whose own look holds something, which would lie over it.
 - **`puffs`**: a puff of steam or dust that swells, drifts and fades.
 - **A near piece** of a backdrop stands over the cast: a well's rim they
   lean on, a door they are seen through.
-- **`light: "dim"`** on a backdrop makes the caption cream.
 - **`element`** on a panel gives it another chapter's colour (the card that
   says what comes next).
 - **"You"** is any champion in any skin: never its `wave` or `victory`, which
@@ -305,6 +303,30 @@ same for a champion whose own look holds something, which would lie over it.
   yourself.
 - **"You" with its name** stands at `bottom: 13` or higher, and needs room
   under its feet where the camera comes to rest (`story-comic-cast.test.ts`).
+
+## What must stay readable
+
+**The narrator's caption** (owner, 25 Dec: "lời dẫn luôn là chữ trắng viền
+đen, canh giữa phía trên khung") is cream with an even ink edge, in the
+middle of the panel's top, on every page of every chapter; only a photo's
+words are in ink, on its white margin. The caption never moves: the panel
+arranges itself round it. Leave it a clear band at the top, as high as its
+lines in the language that takes most, plus a quarter of a line under them.
+Sky, a wall or a roof may be behind the words; a face, ears, a hat, a bubble,
+a name, a lettered sound, the moon, an idol or a telescope may not, neither
+settled nor while the camera moves in. To make room, move the camera (a few
+percent lower, or past the thing), a prop or a bubble, and keep every rule
+about figures. Bubbles and name tags stay out by themselves
+(`bubbles/panel-map.ts`). `tests/visual/story-captions.spec.ts` checks every
+caption in all six languages on two phones and a desktop; something painted
+into a backdrop that must stay clear of words goes in
+`tests/visual/painted-landmarks.ts`.
+
+**What the words are about stays in sight.** A small thing a page speaks of
+(the lantern somebody hung up, the cushion on the eighth chair) is marked
+`keepClear`, on its `ScenePiece` or its `PictureProp`: the bubbles then keep
+off it as off a face, in every language, and `story-comics-every.spec.ts`
+fails where one covers it.
 
 ## Shadows
 
