@@ -6502,6 +6502,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         }
       }
     }
+    kept.nextFrame(performance.now());
     drawFrame();
   }
   /** The Plaza as it stands now, but for what an open panel hides. */
