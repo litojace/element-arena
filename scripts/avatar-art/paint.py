@@ -1,307 +1,279 @@
 #!/usr/bin/env python3
 """
-Paint library avatars from the game's own drawings: a champion cut out by
-scripts/avatar-art/cut.ts, lit and set on the avatar's background. For the
-avatars whose painting no longer matches a redrawn champion.
+Paint library avatars from the game's own drawings: a champion cut out part by
+part (scripts/avatar-art/cut.ts), each part lit as a round form, before a scene
+(scripts/avatar-art/scenes.py). For the avatars whose painting no longer
+matches a redrawn champion.
 
 Usage: python3 scripts/avatar-art/paint.py <cutouts> <out> [<avatar number> ...]
 Then:  python3 scripts/import-avatars.py <out> --check
 
-Every avatar is a row of AVATARS; places are in pixels of its cutout or, for
-the background, of the 768 px picture. Needs numpy, Pillow and
-opencv-python-headless.
+Every avatar is a row of AVATARS. Places on a champion are pixels of its
+cutout; places in a scene are pixels of the 768 px picture. Needs numpy, Pillow
+and opencv-python-headless.
 """
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Callable
 
 import cv2
 import numpy as np
 from PIL import Image
 
-SIZE = 768
-LIGHT = np.array((-0.53, -0.85))  # from the upper left, like the library's
-Color = tuple[float, float, float]
-Spot = tuple[float, float, float]  # x, y, radius
+import scenes
+from brush import SIZE, Color, blur, disc, filled, grid, lay
+
+Layer = tuple[str, np.ndarray, np.ndarray]  # the rig part, its color, its alpha
+LIGHT = np.array((-0.38, -0.74, 0.55))  # from above, a little to the left
+FLAT = ("eyes", "flame")  # parts with no form of their own, or that shine
 
 
 @dataclass(frozen=True)
 class Body:
-    """What painting one champion needs to know of its cutout."""
+    """What painting one champion needs to know of it."""
 
     ink: Color  # its outline's color
+    flesh: Color  # what is behind its see-through parts
     shade: Color  # what a turned-away side is multiplied by
-    chin: tuple[float, float, float, float]  # the head's lower edge: x, y, half width, rise
 
 
 @dataclass(frozen=True)
 class Avatar:
     champion: str
-    middle: Color  # the background, in the middle and at the edge
-    edge: Color
+    scene: Callable[[], np.ndarray]  # what is behind it
     scale: float  # picture pixels per cutout pixel
+    middle: float  # the cutout's x that goes to the picture's middle
     top: float  # where the cutout's top edge goes
     tilt: float = 0  # degrees, to the viewer's left
+    rim: Color = (1, 1, 1)  # the light behind it, on its right edge
     outline: int = 0  # extra outline: the anime sets' bold line
-    shading: float = 0.4
-    mood: str = ""  # the cutout's mood, if not the champion's own face
-    smile: Spot | None = None  # an open mouth here, in the cutout
-    gem: Spot | None = None  # shine for the jewel here
-    flakes: tuple[Spot, ...] = ()
-    sparkles: tuple[Spot, ...] = ()
-    water: float | None = None  # the water's height, with fruit adrift
-    fruit: tuple[Spot, ...] = ()
+    face: Callable[[list[Layer], Body], list[Layer]] | None = None
+    front: Callable[[np.ndarray], np.ndarray] | None = None  # what is before it
 
 
-BODIES = {
-    "cindrake": Body(
-        ink=(0.33, 0.12, 0.08), shade=(0.90, 0.58, 0.50), chin=(201, 437, 150, 40)
-    ),
-    "glacelle": Body(
-        ink=(0.07, 0.20, 0.42),
-        shade=(0.66, 0.78, 0.96),
-        chin=(190, 361, 152, 52),
-    ),
-    "sunbara": Body(
-        ink=(0.33, 0.16, 0.07), shade=(0.92, 0.70, 0.56), chin=(188, 430, 150, 40)
-    ),
-}
-FLAKES = ((74, 400, 30), (694, 372, 30))
-AVATARS = {
-    11: Avatar(
-        "glacelle", (0.58, 0.76, 0.98), (0.27, 0.47, 0.84), 1.45, 52, flakes=FLAKES,
-        shading=0.55, gem=(190, 432, 30),
-    ),
-    37: Avatar(
-        "glacelle", (0.50, 0.78, 1.0), (0.14, 0.42, 0.86), 1.45, 52, flakes=FLAKES,
-        outline=4, smile=(190, 313, 25), gem=(190, 432, 30),
-    ),
-    13: Avatar(
-        "sunbara", (0.99, 0.88, 0.78), (0.88, 0.62, 0.56), 1.62, -26, tilt=4, shading=0.55,
-    ),
-    39: Avatar(
-        "sunbara", (1.0, 0.87, 0.68), (0.98, 0.66, 0.45), 1.55, -4, tilt=-8, outline=4,
-        mood="happy",
-    ),
-    54: Avatar(
-        "cindrake", (0.84, 0.25, 0.09), (0.46, 0.03, 0.08), 1.5, 22, outline=2,
-        mood="focus",
-    ),
-    65: Avatar(
-        "sunbara", (1.0, 0.86, 0.36), (0.93, 0.60, 0.06), 1.42, 6, tilt=5, outline=2,
-        water=648, sparkles=((150, 300, 20), (650, 380, 18), (585, 130, 14)),
-        fruit=((150, 636, 36), (352, 706, 44), (622, 640, 38)),
-    ),
-}
+# --- Faces the rig hasn't got ---------------------------------------------
 
 
-def blur(a: np.ndarray, sigma: float) -> np.ndarray:
-    return cv2.GaussianBlur(a.astype(np.float32), (0, 0), sigma)
+def on_part(layers: list[Layer], part: str, change) -> list[Layer]:
+    return [(n, *change(c, a)) if n == part else (n, c, a) for n, c, a in layers]
 
 
-def lay(picture: np.ndarray, color, mask: np.ndarray) -> np.ndarray:
-    return picture * (1 - mask[..., None]) + np.asarray(color) * mask[..., None]
+def wiped(color: np.ndarray, x: float, y: float, rx: float, ry: float) -> np.ndarray:
+    """The skin without what is drawn on it there."""
+    gx, gy = grid(color.shape[:2])
+    spot = (np.hypot((gx - x) / rx, (gy - y) / ry) < 1).astype(np.uint8)
+    skin = cv2.inpaint((color * 255).astype(np.uint8), spot, 5, cv2.INPAINT_TELEA)
+    return lay(color, skin.astype(np.float32) / 255, blur(spot, 1.2))
 
 
-def grid(shape: tuple[int, int]) -> tuple[np.ndarray, np.ndarray]:
-    y, x = np.mgrid[: shape[0], : shape[1]]
-    return x.astype(np.float32), y.astype(np.float32)
-
-
-def disc(shape: tuple[int, int], spot: Spot, soft: float = 1.0) -> np.ndarray:
-    x, y = grid(shape)
-    return np.clip((spot[2] - np.hypot(x - spot[0], y - spot[1])) / soft + 0.5, 0, 1)
-
-
-def filled(shape: tuple[int, int], points: np.ndarray) -> np.ndarray:
-    """A smooth-edged shape, drawn at four times its size."""
+def stroke(shape: tuple[int, int], points, width: float) -> np.ndarray:
+    """A round-ended line through the points of a curve."""
     big = np.zeros((shape[0] * 4, shape[1] * 4), np.uint8)
-    cv2.fillPoly(big, [np.round(points * 4).astype(np.int32)], 255)
+    line = np.round(np.array(points) * 4).astype(np.int32)
+    cv2.polylines(big, [line], False, 255, round(width * 4), cv2.LINE_AA)
+    for end in (line[0], line[-1]):
+        cv2.circle(big, tuple(int(v) for v in end), round(width * 2), 255, -1)
     return cv2.resize(big, shape[::-1], interpolation=cv2.INTER_AREA) / 255
 
 
-def background(avatar: Avatar) -> np.ndarray:
-    x, y = grid((SIZE, SIZE))
-    far = np.clip(np.hypot(x / SIZE - 0.5, y / SIZE - 0.42) / 0.62, 0, 1)[..., None]
-    base = np.array(avatar.middle) * (1 - far) + np.array(avatar.edge) * far
-    noise = np.random.default_rng(4).normal(size=(6, 6)).astype(np.float32)
-    cloud = blur(cv2.resize(noise, (SIZE, SIZE), interpolation=cv2.INTER_CUBIC), 30)
-    return np.clip(base + 0.03 * cloud[..., None], 0, 1)
+def curve(a, b, c, steps: int = 30) -> np.ndarray:
+    """From a to c, pulled toward b."""
+    t = np.linspace(0, 1, steps)[:, None]
+    a, b, c = (np.array(p, float) for p in (a, b, c))
+    return a * (1 - t) ** 2 + 2 * b * t * (1 - t) + c * t**2
 
 
-def cutout(path: Path) -> tuple[np.ndarray, np.ndarray]:
-    """The champion alone: color and alpha, without the glow round it."""
-    art = np.asarray(Image.open(path).convert("RGBA")).astype(np.float32) / 255
-    alpha = art[..., 3]
-    # A glow is never more than half there; a see-through fin is more.
-    solid = (alpha > 0.55).astype(np.uint8)
-    _, labels, stats, _ = cv2.connectedComponentsWithStats(solid)
-    main = (labels == 1 + np.argmax(stats[1:, 4])).astype(np.uint8)
-    inner = cv2.erode(main, np.ones((5, 5), np.uint8)) > 0
-    near = cv2.dilate(main, np.ones((5, 5), np.uint8)) > 0
-    # The rim's soft pixels fade from the glow's strength, not from nothing.
-    rim = np.clip((alpha - 0.5) * 2, 0, 1)
-    return art[..., :3], np.where(inner, alpha, np.where(near, rim, 0))
+def laughing(layers: list[Layer], body: Body) -> list[Layer]:
+    """Glacelle's closed smile opened wide (its cheering pose leans 8 degrees)."""
+
+    def mouth(color, alpha):
+        shape = color.shape[:2]
+        color = wiped(color, 174, 316, 30, 16)
+        turn = cv2.getRotationMatrix2D((174, 312), -8, 1)
+        bowl = np.concatenate([curve((143, 304), (174, 312), (205, 304)), curve((205, 304), (204, 346), (174, 347)), curve((174, 347), (144, 346), (143, 304))])
+        bowl = bowl @ turn[:, :2].T + turn[:, 2]
+        middle = bowl.mean(0)
+        inside = filled(shape, middle + (bowl - middle) * 0.82)
+        color = lay(color, body.ink, filled(shape, bowl))
+        color = lay(color, (0.52, 0.12, 0.24), inside)
+        return lay(color, (1.0, 0.52, 0.56), disc(shape, (172, 348, 17)) * inside), alpha
+
+    return on_part(layers, "head", mouth)
 
 
-def open_smile(color: np.ndarray, spot: Spot, ink: Color) -> np.ndarray:
-    """A happy open mouth over the closed one, in the anime sets' way."""
-    cx, cy, r = spot
-    x, y = grid(color.shape[:2])
-    far = np.hypot((x - cx) / (r * 1.45), (y - cy) / (r * 0.95))
-    patch = np.clip((1 - far) * 5, 0, 1)
-    skin = color[int(cy - r * 1.1), int(cx)]
-    color = lay(color, skin, patch)
-    t = np.linspace(0, np.pi, 40)
-    lip = np.linspace(1, -1, 40)
-    bowl = np.stack([cx + r * np.cos(t), cy - r * 0.35 + r * 1.25 * np.sin(t) ** 0.8], 1)
-    top = np.stack([cx - r * lip, cy - r * 0.35 + r * 0.22 * np.sin(np.pi * np.abs(lip))], 1)
-    shape = np.concatenate([bowl, top])
-    mouth = filled(color.shape[:2], shape)
-    middle = shape.mean(0)
-    inside = filled(color.shape[:2], middle + (shape - middle) * 0.80)
-    color = lay(color, ink, mouth)
-    color = lay(color, (0.50, 0.12, 0.24), inside)
-    tongue = disc(color.shape[:2], (cx, cy + r * 0.95, r * 0.62))
-    return lay(color, (0.97, 0.50, 0.55), tongue * inside)
+def scheming(layers: list[Layer], body: Body) -> list[Layer]:
+    """Cindrake's low brows, half-shut eyes and a grin up on one side."""
+
+    def eyes(color, alpha):
+        shape = alpha.shape
+        # Its thin brows go; heavy ones lie on the eyes, low toward the nose.
+        gx, gy = grid(shape)
+        alpha = alpha * np.clip((gy - 279) / 2, 0, 1)
+        for side in (-1, 1):
+            at = lambda x, y: (201 + side * x, y)
+            lid = [at(16, 252), at(16, 319), at(70, 304), at(128, 286), at(128, 252)]
+            alpha = alpha * (1 - filled(shape, np.array(lid, float)))
+            brow = np.concatenate([
+                curve(at(24, 312), at(74, 296), at(126, 268)),
+                curve(at(126, 268), at(74, 268), at(30, 287)),
+                curve(at(30, 287), at(16, 297), at(24, 312)),
+            ])
+            mark = filled(shape, brow)
+            color = lay(color, (0.20, 0.07, 0.08), mark)
+            alpha = np.maximum(alpha, mark)
+        return color, alpha
+
+    def mouth(color, alpha):
+        shape = alpha.shape
+        color = wiped(color, 201, 371, 56, 20)
+        grin = curve((158, 362), (202, 394), (235, 359))
+        color = lay(color, body.ink, stroke(shape, grin, 6))
+        color = lay(color, body.ink, stroke(shape, curve((228, 353), (238, 355), (242, 364)), 5))
+        fang = np.array([(177, 373), (196, 377), (186, 393)], float)
+        color = lay(color, body.ink, filled(shape, fang.mean(0) + (fang - fang.mean(0)) * 1.5))
+        return lay(color, (1, 1, 1), filled(shape, fang)), alpha
+
+    return on_part(on_part(layers, "eyes", eyes), "head", mouth)
 
 
-def chin_edge(x: np.ndarray, chin: tuple[float, float, float, float]) -> np.ndarray:
-    """How low the head reaches at each x."""
-    cx, cy, half, rise = chin
-    return cy - rise * (1 - np.sqrt(np.clip(1 - ((x - cx) / half) ** 2, 0, 1)))
+# --- The library's avatars -------------------------------------------------
+
+BODIES = {
+    "cindrake": Body(ink=(0.33, 0.12, 0.08), flesh=(0.95, 0.42, 0.22), shade=(0.66, 0.24, 0.26)),
+    "glacelle": Body(ink=(0.10, 0.29, 0.48), flesh=(0.74, 0.92, 1.0), shade=(0.40, 0.56, 0.90)),
+    "sunbara": Body(ink=(0.38, 0.20, 0.09), flesh=(0.97, 0.80, 0.56), shade=(0.78, 0.46, 0.34)),
+}
+AVATARS = {
+    11: Avatar(
+        "glacelle", scenes.snowfall, 1.62, 176, 30, tilt=3, rim=(0.86, 0.96, 1.0),
+    ),
+    37: Avatar(
+        "glacelle", scenes.ice_burst, 1.56, 186, 40, rim=(1, 1, 1), outline=3,
+        face=laughing,
+    ),
+    13: Avatar(
+        "sunbara", scenes.sunrise, 1.60, 190, 22, tilt=-7, rim=(1.0, 0.95, 0.72),
+    ),
+    39: Avatar(
+        "sunbara", scenes.petals, 1.52, 214, 34, rim=(1.0, 0.97, 0.80), outline=3,
+    ),
+    54: Avatar(
+        "cindrake", scenes.embers, 1.60, 203, 26, tilt=-5, rim=(1.0, 0.74, 0.28),
+        outline=2, face=scheming,
+    ),
+    65: Avatar(
+        "sunbara", scenes.bathhouse, 1.36, 188, 20, tilt=4, rim=(1.0, 0.94, 0.66),
+        front=scenes.bathwater,
+    ),
+}
+
+# --- Painting --------------------------------------------------------------
 
 
-def jewel(color: np.ndarray, spot: Spot) -> np.ndarray:
-    """Volume and a shine for the jewel: only where its own color is."""
-    cx, cy, r = spot
-    x, y = grid(color.shape[:2])
-    warm = np.clip((color[..., 0] - color[..., 2] - 0.30) / 0.15, 0, 1)
-    near = warm * (np.hypot(x - cx, y - cy) < r * 1.3)
-    low = np.clip((y - cy + (x - cx) * 0.4) / r * 0.8, 0, 1)
-    color = lay(color, (0.86, 0.26, 0.10), near * low * 0.75)
-    color = lay(color, (1.0, 0.80, 0.42), near * disc(near.shape, (cx - r * 0.3, cy - r * 0.2, r * 0.6), r * 0.7) * 0.7)
-    shine = ((x - cx + r * 0.42) / (r * 0.24)) ** 2 + ((y - cy + r * 0.36) / (r * 0.16)) ** 2
-    return lay(color, (1, 1, 1), np.clip((1 - shine) * 3, 0, 1) * 0.95)
+def cutout(folder: Path) -> list[Layer]:
+    """The champion's rig parts, back to front."""
+    files = sorted(folder.glob("*.png"))
+    if not files:
+        raise SystemExit(f"no parts in {folder}: run cut.ts first")
+    layers = []
+    for file in files:
+        art = np.asarray(Image.open(file).convert("RGBA")).astype(np.float32) / 255
+        layers.append((file.stem.split("-", 1)[1], art[..., :3], art[..., 3]))
+    return layers
 
 
-def chin_shadow(alpha: np.ndarray, chin: tuple[float, float, float, float]) -> np.ndarray:
-    """What the head throws on the body under it."""
-    cx, _, half, _ = chin
-    x, y = grid(alpha.shape)
-    edge = chin_edge(x, chin)
-    below = np.clip((y - edge) / 2, 0, 1) * np.clip(1 - (y - edge) / 26, 0, 1)
-    return blur(below * (np.abs(x - cx) < half), 1.5)
-
-
-def lit(color: np.ndarray, alpha: np.ndarray, body: Body, avatar: Avatar) -> np.ndarray:
-    """The flat drawing as a round form under one light."""
-    inside = cv2.distanceTransform((alpha > 0.6).astype(np.uint8), cv2.DIST_L2, 5)
-    reach = 0.16 * alpha.shape[0]
-    round_ = np.sqrt(np.clip(1 - (1 - np.minimum(inside / reach, 1)) ** 2, 0, 1))
-    dy, dx = np.gradient(blur(round_, alpha.shape[0] * 0.012) * reach)
-    facing = np.clip(-(dx * LIGHT[0] + dy * LIGHT[1]) / 1.2, -1, 1)
-    light, dark = np.clip(facing, 0, 1), np.clip(-facing, 0, 1)
-    shade = 1 - np.array(body.shade)
-    color = color * (1 - avatar.shading * dark[..., None] * shade)
-    color = color * (1 - 0.5 * chin_shadow(alpha, body.chin)[..., None] * shade)
-    # Light on the forms, not on the ink: an outline stays dark all round.
-    light = light * np.clip((color.mean(2) - 0.3) / 0.25, 0, 1)
-    return 1 - (1 - color) * (1 - 0.2 * light[..., None])
+def solid(color: np.ndarray, mask: np.ndarray, form: np.ndarray, flesh: Color) -> tuple[np.ndarray, np.ndarray]:
+    """The see-through places of its form (not of a glow) made whole: flesh behind them."""
+    whole = cv2.morphologyEx((form > 0.12).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8))
+    inner = blur(cv2.erode(whole, np.ones((9, 9), np.uint8)), 1.5)
+    behind = lay(np.broadcast_to(flesh, color.shape), color, mask)
+    return lay(color, behind, inner), np.maximum(mask, inner)
 
 
 def placed(art: np.ndarray, avatar: Avatar) -> np.ndarray:
     """Cutout pixels moved to the picture: scaled, tilted round its middle."""
-    h, w = art.shape[:2]
-    turn = cv2.getRotationMatrix2D((w / 2, h * 0.55), avatar.tilt, avatar.scale)
-    turn[0, 2] += SIZE / 2 - w / 2
+    h = art.shape[0]
+    turn = cv2.getRotationMatrix2D((avatar.middle, h * 0.55), avatar.tilt, avatar.scale)
+    turn[0, 2] += SIZE / 2 - avatar.middle
     turn[1, 2] += avatar.top + h * 0.55 * (avatar.scale - 1)
     return cv2.warpAffine(art.astype(np.float32), turn, (SIZE, SIZE), flags=cv2.INTER_CUBIC)
 
 
-def flake(picture: np.ndarray, spot: Spot) -> np.ndarray:
-    mask = np.zeros((SIZE, SIZE), np.float32)
-    for turn in (90, 150, 210):
-        arm = np.array((np.cos(np.radians(turn)), np.sin(np.radians(turn)))) * spot[2]
-        ends = [(int(spot[0] + s * arm[0]), int(spot[1] + s * arm[1])) for s in (-1, 1)]
-        cv2.line(mask, *ends, 1.0, 7, cv2.LINE_AA)
-    return lay(picture, (1, 1, 1), mask * 0.95)
+def moved(mask: np.ndarray, dx: float, dy: float) -> np.ndarray:
+    return cv2.warpAffine(mask.astype(np.float32), np.float32([[1, 0, dx], [0, 1, dy]]), mask.shape[::-1])
 
 
-def sparkle(picture: np.ndarray, spot: Spot) -> np.ndarray:
-    turn = np.radians(np.arange(8) * 45)
-    reach = np.where(np.arange(8) % 2, spot[2] * 0.26, spot[2])
-    points = np.stack([spot[0] + reach * np.sin(turn), spot[1] - reach * np.cos(turn)], 1)
-    return lay(picture, (1, 1, 0.94), filled((SIZE, SIZE), points) * 0.95)
+def round_form(color: np.ndarray, alpha: np.ndarray, body: Body) -> np.ndarray:
+    """One part as a round form under the light: its lit top, its shaded side."""
+    deep = cv2.distanceTransform((alpha > 0.12).astype(np.uint8), cv2.DIST_L2, 5)
+    reach = max(8.0, float(deep.max()) * 0.95)
+    height = np.sqrt(np.clip(1 - (1 - np.minimum(deep / reach, 1)) ** 2, 0, 1)) * reach
+    dy, dx = np.gradient(blur(height, max(3.0, reach * 0.10)))
+    facing = (-dx * LIGHT[0] - dy * LIGHT[1] + LIGHT[2]) / np.sqrt(dx**2 + dy**2 + 1)
+    dark = np.clip((0.52 - facing) / 0.85, 0, 1)[..., None]
+    color = color * (1 - 0.62 * dark * (1 - np.array(body.shade)))
+    # Light on the form, not on the ink: an outline stays dark all round.
+    skin = np.clip((color.mean(2) - 0.35) / 0.25, 0, 1)
+    glow = np.clip((facing - 0.72) / 0.28, 0, 1) ** 1.5 * skin
+    return 1 - (1 - color) * (1 - 0.30 * glow[..., None])
 
 
-def yuzu(picture: np.ndarray, spot: Spot) -> np.ndarray:
-    """A fruit adrift: its lower third under the water."""
-    cx, cy, r = spot
-    x, y = grid((SIZE, SIZE))
-    above = np.clip((cy + r * 0.45 + 3 * np.sin(x / 9) - y) / 1.5, 0, 1)
-    ink = (0.50, 0.24, 0.03)
-    for grow in (1.5, 1.95):
-        ring = np.abs(np.hypot((x - cx) / (r * grow), (y - cy - r * 0.45) / (r * grow * 0.28)) - 1)
-        picture = lay(picture, (1, 0.96, 0.72), np.clip(1 - ring * r / 3.5, 0, 1) * 0.8 * (y > cy))
-    picture = lay(picture, ink, disc((SIZE, SIZE), spot) * above)
-    skin = disc((SIZE, SIZE), (cx, cy, r - 4)) * above
-    picture = lay(picture, (1.0, 0.62, 0.08), skin)
-    picture = lay(picture, (1.0, 0.86, 0.30), skin * disc((SIZE, SIZE), (cx - r * 0.25, cy - r * 0.3, r * 0.65), r * 0.8))
-    picture = lay(picture, (1, 1, 1), disc((SIZE, SIZE), (cx - r * 0.42, cy - r * 0.45, r * 0.13), 2) * 0.9)
-    t = np.linspace(0, np.pi, 24)
-    along = np.concatenate([t, t[::-1]]) / np.pi
-    wide = np.concatenate([np.sin(t), -np.sin(t)]) * r * 0.24
-    leaf = np.stack([cx + along * r * 0.95 + wide * 0.45, cy - r * 0.92 - along * r * 0.5 + wide], 1)
-    middle = leaf.mean(0)
-    picture = lay(picture, (0.16, 0.30, 0.08), filled((SIZE, SIZE), middle + (leaf - middle) * 1.22))
-    return lay(picture, (0.45, 0.74, 0.22), filled((SIZE, SIZE), leaf))
+def figure(avatar: Avatar, layers: list[Layer], body: Body) -> tuple[np.ndarray, np.ndarray]:
+    """The whole champion, each part lit and shading the parts behind it."""
+    color = np.zeros((SIZE, SIZE, 3), np.float32)
+    mask, form = np.zeros((SIZE, SIZE), np.float32), np.zeros((SIZE, SIZE), np.float32)
+    for part, art, alpha in layers:
+        flat = part in FLAT
+        over = placed(alpha, avatar).clip(0, 1)
+        own = placed(art * alpha[..., None], avatar) / np.maximum(over, 1e-3)[..., None]
+        own = own.clip(0, 1)
+        if not flat:
+            own = round_form(own, over, body)
+            form = np.maximum(form, over)
+            fall = blur(moved(over, 5, 20), 11)[..., None] * (1 - np.array(body.shade))
+            color = color * (1 - 0.75 * fall)
+        whole = over + mask * (1 - over)
+        color = (own * over[..., None] + color * (mask * (1 - over))[..., None]) / np.maximum(whole, 1e-3)[..., None]
+        mask = whole
+    return solid(color, mask, form, body.flesh)
 
 
-def bath(picture: np.ndarray, level: float, body: np.ndarray) -> np.ndarray:
-    """Warm water over the body, which shows through, with a bright waterline."""
-    x, y = grid((SIZE, SIZE))
-    edge = level + 5 * np.sin(x / 41) + 3 * np.sin(x / 17 + 1)
-    under = np.clip((y - edge) / 1.5, 0, 1)
-    deep = np.clip((y - edge) / (SIZE - level), 0, 1)[..., None]
-    water = np.array((1.0, 0.80, 0.34)) * (1 - deep) + np.array((0.90, 0.54, 0.08)) * deep
-    picture = lay(picture, water, under * (0.82 - 0.34 * body))
-    crest = np.clip(1 - np.abs(y - edge) / 3.5, 0, 1)
-    for drop, gain in ((44, 0.35), (92, 0.28), (146, 0.22)):
-        wave = level + drop + 4 * np.sin(x / 33 + drop)
-        crest = np.maximum(crest, gain * np.clip(1 - np.abs(y - wave) / 3, 0, 1) * (np.sin(x / 47 + drop) > -0.1))
-    return lay(picture, (1, 0.98, 0.84), blur(crest, 0.8) * 0.85)
+def finished(color: np.ndarray, mask: np.ndarray, avatar: Avatar, body: Body) -> np.ndarray:
+    """The champion as one: darker low down, a soft light along its right edge."""
+    _, y = grid(mask.shape)
+    low = np.clip((y / SIZE - 0.52) / 0.48, 0, 1)[..., None]
+    color = color * (1 - 0.24 * low * (1 - np.array(body.shade)))
+    there = (mask > 0.6).astype(np.uint8)
+    inside = cv2.erode(there, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (19, 19))).astype(np.float32)
+    edge = blur(inside * (1 - moved(inside, -13, 5)), 3.5) * blur(inside, 1.5)
+    return 1 - (1 - color) * (1 - 0.62 * edge[..., None] * np.array(avatar.rim))
 
 
-def paint(avatar: Avatar, cutouts: Path) -> Image.Image:
+def paint(number: int, cutouts: Path) -> Image.Image:
+    avatar = AVATARS[number]
     body = BODIES[avatar.champion]
-    name = "-".join(filter(None, (avatar.champion, avatar.mood)))
-    color, alpha = cutout(cutouts / f"{name}.png")
-    if avatar.smile:
-        color = open_smile(color, avatar.smile, body.ink)
-    color = lit(color, alpha, body, avatar)
-    if avatar.gem:
-        color = jewel(color, avatar.gem)
-    laid = placed(color * alpha[..., None], avatar).clip(0, 1)
-    mask = placed(alpha, avatar).clip(0, 1)
+    layers = cutout(cutouts / str(number))
+    if avatar.face:
+        layers = avatar.face(layers, body)
+    color, mask = figure(avatar, layers, body)
+    color = finished(color, mask, avatar, body)
 
-    picture = background(avatar)
-    picture = 1 - (1 - picture) * (1 - 0.3 * blur(mask, 26)[..., None])
+    picture = avatar.scene()
+    # Light round it, so it stands clear of the scene.
+    picture = 1 - (1 - picture) * (1 - 0.35 * blur(mask, 30)[..., None] * np.array(avatar.rim))
     if avatar.outline:
         round_ = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * avatar.outline + 1,) * 2)
-        picture = lay(picture, body.ink, blur(cv2.dilate(mask, round_), 0.8))
-    picture = picture * (1 - mask[..., None]) + laid
-    if avatar.water is not None:
-        picture = bath(picture, avatar.water, mask)
-    for draw, spots in ((flake, avatar.flakes), (sparkle, avatar.sparkles), (yuzu, avatar.fruit)):
-        for spot in spots:
-            picture = draw(picture, spot)
+        grown = cv2.dilate((mask > 0.75).astype(np.float32), round_)
+        picture = lay(picture, body.ink, blur(grown, 0.9))
+    picture = lay(picture, color, mask)
+    if avatar.front:
+        picture = avatar.front(picture)
     gray = picture.mean(2, keepdims=True)
-    picture = np.clip(gray + (picture - gray) * 1.15, 0, 1)
+    picture = np.clip(gray + (picture - gray) * 1.12, 0, 1)
     # A round picture on nothing, as the library's are.
     circle = disc((SIZE, SIZE), (SIZE / 2 - 0.5, SIZE / 2 - 0.5, SIZE / 2 - 1), 1.5)
-    rgba = np.dstack([picture, circle])
-    return Image.fromarray((rgba * 255).round().astype(np.uint8), "RGBA")
+    return Image.fromarray((np.dstack([picture, circle]) * 255).round().astype(np.uint8), "RGBA")
 
 
 def main() -> None:
@@ -315,7 +287,7 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     for n in numbers:
         file = out / f"ea-avatar-{n:03d}.png"
-        paint(AVATARS[n], cutouts).save(file)
+        paint(n, cutouts).save(file)
         print(file)
 
 

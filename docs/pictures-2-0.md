@@ -81,16 +81,18 @@ and 44 px on a desktop):
 | Fine, 62                        | The other 39 champions | Same creature, marks and colors                                                         |
 |                                 | All 23 bosses          | Same creature, marks and colors                                                         |
 
-The five to redo are done, on this branch only. They are painted from the
-game's own drawing, not in ChatGPT: `scripts/avatar-art/cut.ts` cuts the
-champion out of the rig and `scripts/avatar-art/paint.py` lights it and sets
-the avatar's own background, mood and props. The other 72 stay.
-Painted again from the final drawings and compared (23 December): the three
-Sunbaras are the same file, byte for byte; the two Glacelles differ only in the
-tail's outline at the bottom edge, by about a pixel. All five stay.
+**Decided by the LEAD, 25 December:** the 62 stay. The nine with one part changed
+stay for 2.0 too, on the list to be painted later with the loading scenes. Six
+are replaced: the five, and 54.
 
-Avatar 54 has a recipe in `paint.py` too; its picture goes into the library once
-the LEAD says yes to the sheet.
+The six are painted from the game's own drawing, not in ChatGPT, each in its own
+pose and scene: `scripts/avatar-art/cut.ts` cuts the champion out of the rig
+part by part, `paint.py` lights each part and `scenes.py` paints what is behind
+it. The library still has the first, flatter versions of the five, and 54 as
+today, until the LEAD says yes to the new ones.
+
+**Ragged rims:** all 25 avatars of the third set (53 to 77) have a rough, uneven
+edge inside the file, on main too.
 
 - **Sign-up pictures:** looked at beside the 2.0 bodies: the same creatures,
   marks and colors, already round and cute. One small difference: Tidefin's
