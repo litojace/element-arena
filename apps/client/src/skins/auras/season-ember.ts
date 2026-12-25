@@ -76,6 +76,7 @@ export function drawSeasonEmber(s: AuraStage) {
   nearBody(s.front, s);
   lightInside(s);
   tailTuft(s.front, s);
-  sleepingHead(s.front, chin, 0.5 + 0.5 * swing(s, BREATH));
+  const breath = 0.5 + 0.5 * swing(s, BREATH);
+  sleepingHead(s.front, s, { x: chin.x, y: chin.y - breath });
   if (s.lavish && !s.reduced) spark(s, chin);
 }

@@ -1,28 +1,22 @@
-import {
-  drawsTriangles,
-  put,
-  shape,
-  type Corner,
-  type G,
-  type Pt,
-} from "./aura-kit";
+import { drawsTriangles, put, shape, type Corner, type Pt } from "./aura-kit";
 import { bar } from "./critter";
 import { deg } from "./dragon-body";
 import { CREAM, CREST, PAPER } from "./dragon-paper";
 import { bead } from "./round";
+import { stillThing } from "./still-part";
 
 /** How large it is drawn. */
 const HEAD = 1.2;
 /** The paper dragon's head, laid on its own tail, asleep: the middle of its
- *  skull at `p`, lifted a little by each `breath` in. */
-export function sleepingHead(g: G, p: Pt, breath: number) {
+ *  skull at the place it is given. */
+export const sleepingHead = stillThing((g, p) => {
   const few = drawsTriangles(g);
   const at = (x: number, y: number): Pt => ({
       x: p.x + x * HEAD,
-      y: p.y + y * HEAD - breath,
+      y: p.y + y * HEAD,
     }),
     poly = (corners: Corner[], color: number) =>
-      shape(g, put({ x: p.x, y: p.y - breath }, corners, HEAD), color),
+      shape(g, put(p, corners, HEAD), color),
     /** Paper points round it, longest behind. */
     mane = (grow: number, long: number, color: number, turn = 0) => {
       const N = few ? 7 : 13;
@@ -100,4 +94,4 @@ export function sleepingHead(g: G, p: Pt, breath: number) {
   ];
   for (let i = 1; i < 5; i++)
     bar(g, smile[i - 1], smile[i], [0.45, 0.45], PAPER.ink, 0.2);
-}
+});
