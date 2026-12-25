@@ -84,6 +84,9 @@ export async function fadedFigures(
           true,
         );
       });
+      // Its effects (wisps, floor rings) keep a strength of their own.
+      for (const o of rigs[0].root.scene.children.list)
+        if (o instanceof Phaser.GameObjects.Graphics) o.setVisible(false);
       game.step(NOW, 0);
       const sheet = document.createElement("canvas");
       Object.assign(sheet, { width: WIDTH, height: HEIGHT });

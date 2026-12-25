@@ -26,6 +26,10 @@ type RenderTargetClass = new (
   depthBuffer: boolean,
 ) => RenderTarget;
 
+/** Phaser's ids of the two ways a figure's pictures are drawn. */
+const NORMAL = 0,
+  ADD = 1;
+
 /** White at a strength, as Phaser packs a tint. */
 const thinned = (alpha: number) =>
   ((Math.round(alpha * 255) << 24) | 0xffffff) >>> 0;
@@ -72,11 +76,18 @@ export class FadeSheet {
     // Phaser's own resizing would make it as tall as the screen.
     (this.target as { autoResize: boolean }).autoResize = true;
     renderer.on("resize", (width: number, height: number) =>
-      this.target.resize(width, sheetHeight(height)),
+      this.resize(width, sheetHeight(height)),
     );
     renderer.on("render", (scene: Phaser.Scene, camera: Camera) =>
       this.fill(scene, camera),
     );
+  }
+
+  private resize(width: number, height: number) {
+    this.target.resize(width, height);
+    // Phaser asks a sheet it throws away for a depth buffer, which this one
+    // never had: not an error for the next to look for one to find.
+    this.renderer.gl.getError();
   }
 
   /** `draw` draws the figure whole, where it stands. */
@@ -142,6 +153,14 @@ export class FadeSheet {
         boxes.push({ root, ...screenBox(root, camera, this.renderer) });
     if (!boxes.length) return;
     this.places = packed(boxes, this.target);
+    // A close-up, or a crowd: as tall as the screen, from here on.
+    if (
+      this.places.size < boxes.length &&
+      this.target.height < this.renderer.height
+    ) {
+      this.resize(this.target.width, this.renderer.height);
+      this.places = packed(boxes, this.target);
+    }
     if (!this.places.size) return;
     const { renderer, target } = this,
       { matrix } = camera as unknown as { matrix: Matrix },
@@ -149,6 +168,7 @@ export class FadeSheet {
     this.letGo();
     target.bind(true);
     renderer.setProjectionMatrix(target.width, target.height);
+    const back = this.lightsApart();
     for (const [root, { x, y, atX, atY }] of this.places) {
       // By whole pixels, so that it is the picture the screen would show.
       matrix.e = e + atX - x;
@@ -157,11 +177,30 @@ export class FadeSheet {
     }
     matrix.e = e;
     matrix.f = f;
+    back();
     target.unbind(true);
-    renderer.setBlendMode(0);
     renderer.resetProjectionMatrix();
     renderer.resetViewport();
     renderer.resetScissor();
+  }
+
+  /**
+   * On the sheet a light (a costume's glow, drawn to add to what is behind
+   * it) leaves its color and covers nothing, so that it still adds to the
+   * court when the sheet is laid there. Phaser's own way reckons with a full
+   * screen behind it. Answers how to go back to that.
+   */
+  private lightsApart() {
+    const { renderer } = this,
+      { gl } = renderer,
+      add = (renderer.blendModes as { func: number[] }[])[ADD],
+      { func } = add;
+    renderer.setBlendMode(NORMAL);
+    add.func = [gl.ONE, gl.ONE, gl.ZERO, gl.ONE];
+    return () => {
+      renderer.setBlendMode(NORMAL);
+      add.func = func;
+    };
   }
 
   /** Not read from any more: a sheet can't be drawn on while it is. */
@@ -180,5 +219,5 @@ export class FadeSheet {
   }
 }
 
-/** Half the screen: room for six fighters or more, side by side. */
+/** Half the screen: room for a fight's fighters, side by side. */
 const sheetHeight = (screen: number) => Math.ceil(screen / 2);

@@ -2,24 +2,44 @@ import { expect, test, type Page } from "@playwright/test";
 import { showAskedCast } from "./cast";
 import type { Figure } from "./harness/faded-figures";
 
-/**
- * A figure is some twenty pictures one over another. At half strength it is
- * one thin picture of itself: no leg shows through the body, no flag through
- * the helmet (owner's LEAD, 25 Dec). So every pixel is the whole figure's
- * mixed with the floor's, and nothing else. (Not Duskveil: the wisps round it
- * are an effect, which keeps its own strength.)
- */
 /** On the screen's left edge, whatever the camera's zoom. */
 const EDGE = -1;
-const FIGURES: Record<string, Figure[]> = {
-  "Shadopus alone": [{ id: "shadopus", x: 400, y: 260 }],
-  "Mossloth to the side": [{ id: "mossloth", x: 400, y: 260, angle: Math.PI }],
-  "three at three strengths": [
-    { id: "mystowl", x: 260, y: 260 },
-    { id: "tidefin", x: 400, y: 260 },
-    { id: "cindrake", x: 540, y: 260 },
-  ],
-  "one half off the screen": [{ id: "lumoth", x: EDGE, y: 260 }],
+/** A figure taller than half the screen. */
+const CLOSE_UP = 2.6;
+/** Its lights add to what is behind them (a canvas can only cover it). */
+const LIT = "a costume with lights on";
+const FIGURES: Record<string, { figures: Figure[]; zooms: number[] }> = {
+  "Shadopus alone": {
+    figures: [{ id: "shadopus", x: 400, y: 260 }],
+    zooms: [1, 1.5, CLOSE_UP],
+  },
+  "Mossloth to the side": {
+    figures: [{ id: "mossloth", x: 400, y: 260, angle: Math.PI }],
+    zooms: [1, 1.5, CLOSE_UP],
+  },
+  "three at three strengths": {
+    figures: [
+      { id: "duskveil", x: 260, y: 260 },
+      { id: "tidefin", x: 400, y: 260 },
+      { id: "cindrake", x: 540, y: 260 },
+    ],
+    zooms: [1, 1.5],
+  },
+  "one half off the screen": {
+    figures: [{ id: "lumoth", x: EDGE, y: 260 }],
+    zooms: [1, 1.5, CLOSE_UP],
+  },
+  [LIT]: {
+    figures: [
+      {
+        id: "shadopus",
+        skin: { skin: "shadopus-nova-vanguard", stage: 3 },
+        x: 400,
+        y: 260,
+      },
+    ],
+    zooms: [1, 1.5],
+  },
 };
 const STRENGTHS = [0.5, 0.3, 0.8];
 const FLOOR = 0x5b8a52;
@@ -35,9 +55,15 @@ async function open(page: Page) {
   await showAskedCast(page);
 }
 
+/**
+ * A figure is some twenty pictures one over another. At half strength it is
+ * one thin picture of itself: no leg shows through the body, no flag through
+ * the helmet (owner's LEAD, 25 Dec). So every pixel is the whole figure's
+ * mixed with the floor's, and nothing else.
+ */
 for (const canvas of [false, true])
-  for (const [name, figures] of Object.entries(FIGURES))
-    for (const zoom of [1, 1.5])
+  for (const [name, { figures, zooms }] of Object.entries(FIGURES))
+    for (const zoom of canvas && name === LIT ? [] : zooms)
       test(`${name} fades as one picture, ${canvas ? "canvas" : "WebGL"}, zoom ${zoom}`, async ({
         page,
       }) => {
@@ -77,7 +103,8 @@ for (const canvas of [false, true])
                   ),
                 );
               worst = Math.max(worst, off);
-              if (off > 4) wrong++;
+              // (Eight-bit rounding, twice, and a light as bright as can be.)
+              if (off > 6) wrong++;
             }
             const error = stage.glError();
             stage.destroy();

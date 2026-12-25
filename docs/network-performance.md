@@ -2993,3 +2993,32 @@ Who it helps: of the 116 match reports kept since 1 Dec, 115 ran at 55 fps or
 more, their steps on time (median `sendGapP95` 38 ms). The one slow match
 (25.6 fps) had 88 ms. Not checked: a real slow phone, and Safari, whose
 timers may wait differently.
+
+## A figure fades as one picture (25 Dec 2026, version 2.0)
+
+A fighter is some twenty pictures one over another in a Phaser container, and
+Phaser gives the container's alpha to each: at half strength (stealth as you
+and your allies see it, a fighter down, Shadopus's and Duskveil's entrance and
+victory) the shell showed through the belly and the flag through the hat. Now
+a figure whose alpha is under 1 is drawn whole on a sheet, and the sheet laid
+on the court at that alpha (`animation/whole-fade.ts`).
+
+- **A fight** has one sheet for all its figures (`animation/fade-sheet.ts`),
+  as wide as the screen and half as tall, made with the first fighter behind
+  the loading screen. It is filled once a frame, before anything is drawn on
+  the screen, so a phone's graphics card doesn't leave the screen's picture
+  halfway. With nobody fading it isn't touched.
+- **A stage's canvas** draws its figure on a sheet of its own size, let go once
+  the figure is whole again.
+- **Effects keep their own strength:** Duskveil's wisps, a skin's floor rings.
+
+Measured in a 2v2 with two in stealth and one down (844×390 at 2×, the cloud
+container's Chromium, CPU 4× slower, ten rounds each way in turn, medians):
+
+| Graphics | frame, before / now | drawing it, before / now | draws, before / now |
+| -------- | ------------------- | ------------------------ | ------------------- |
+| Low      | 30.3 / 30.2 ms      | 1.95 / 2.23 ms           | 4 / 5               |
+| High     | 54.5 / 54.7 ms      | 2.24 / 2.70 ms           | 4 / 5               |
+
+Not checked: a real phone. `tests/visual/whole-fade.spec.ts` holds the look:
+every pixel is the whole figure's mixed with the floor's.
