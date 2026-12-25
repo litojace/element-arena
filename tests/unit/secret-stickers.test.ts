@@ -229,8 +229,10 @@ describe("the stickers", () => {
 
 describe("the pack as a prize", () => {
   const paid = async () => {
-    const { storyResultsMarkup } =
-      await import("../../apps/client/src/story/story-results");
+    const { storyEnd } =
+        await import("../../apps/client/src/results/end/story-end"),
+      { wordsMarkup } =
+        await import("../../apps/client/src/results/screen/words-markup");
     const state = {
       code: "ROOM1",
       phase: "finished",
@@ -238,10 +240,10 @@ describe("the pack as a prize", () => {
       players: [{ id: "me" }],
       story: { stageId: "c1-t1", encore: false, goals: [] },
     };
-    return storyResultsMarkup(
-      state as never,
-      { id: "me" } as never,
-      {
+    const view = storyEnd({
+      state: state as never,
+      myId: "me",
+      result: {
         stageId: "c1-t1",
         encore: false,
         status: "saved",
@@ -263,8 +265,8 @@ describe("the pack as a prize", () => {
           ],
         },
       },
-      true,
-    );
+    });
+    return wordsMarkup(view);
   };
   const shows = async () => ({
     picture: cosmeticPicture(FINALE.item),

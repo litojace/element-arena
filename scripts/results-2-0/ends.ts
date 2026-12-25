@@ -13,7 +13,13 @@ import {
   skipTour,
 } from "../../tests/visual/helpers";
 import { ISLAND, setInsets, type Insets } from "../../tests/visual/ui-measure";
-import { payoutOf, stageRef } from "../../packages/shared/src/story/rewards";
+import { FOUR_PRIZES } from "../../tests/visual/story-four-prizes";
+import { STORY_FRAME } from "../../packages/shared/src/journey";
+import {
+  chestRef,
+  payoutOf,
+  stageRef,
+} from "../../packages/shared/src/story/rewards";
 import { storyStage } from "../../packages/shared/src/story/catalog";
 
 const AT = "2026-12-25T20:00:00Z";
@@ -104,6 +110,11 @@ const KEEPER_PAY = payoutOf(
   stageRef("c1-t8"),
   storyStage("c1-t8")!.stage.firstClear,
 );
+const FULLEST_PAY = payoutOf(stageRef("c1-t2"), FOUR_PRIZES);
+const CHEST_PAY = payoutOf(chestRef("c1", 6), {
+  coins: 60,
+  items: [{ id: STORY_FRAME.id, since: 1 }],
+});
 const told = (won: boolean, stars: number, added: number, paid: unknown[]) => ({
   stageId: "c1-t2",
   encore: false,
@@ -274,6 +285,23 @@ export const ENDS: End[] = [
     room: { kind: "keeper", stage: "c1-t8" },
     end: `s.phase = "finished"; s.raid.result = "victory"; s.raid.elapsed = 104;`,
     story: { ...told(true, 0b111, 0b111, [KEEPER_PAY]), stageId: "c1-t8" },
+  },
+  {
+    name: "keeper-chest",
+    what: "Story, Keeper chương 1 và một rương",
+    room: { kind: "keeper", stage: "c1-t8" },
+    end: `s.phase = "finished"; s.raid.result = "victory"; s.raid.elapsed = 104;`,
+    story: {
+      ...told(true, 0b111, 0b111, [KEEPER_PAY, CHEST_PAY]),
+      stageId: "c1-t8",
+    },
+  },
+  {
+    name: "story-chest",
+    what: "Story, thưởng nhiều nhất: danh hiệu, ba món đồ và một rương",
+    room: { kind: "story", stage: "c1-t2", mode: "ffa" },
+    end: `s.phase = "finished"; s.winner = "me";`,
+    story: told(true, 0b111, 0b111, [FULLEST_PAY, CHEST_PAY]),
   },
   {
     name: "watch-duel",

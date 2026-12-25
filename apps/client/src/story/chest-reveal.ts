@@ -39,47 +39,45 @@ const FADE_UP: Keyframe[] = [
 const FADE_IN: Keyframe[] = [{ opacity: 0 }, { opacity: 1 }];
 const FADE_OUT: Keyframe[] = [{ opacity: 1 }, { opacity: 0 }];
 
-/** Play each `.story-pay.is-chest` in `root`, from `start` ms on. */
+/** Play each `.rx-chest` in `root`, from `start` ms on (or that long ago). */
 export function animateChestReveal(root: ParentNode, start: number) {
-  root
-    .querySelectorAll<HTMLElement>(".story-pay.is-chest")
-    .forEach((card, i) => {
-      const at = start + i * CHEST_REVEAL.every;
-      const ease = "cubic-bezier(.2,.7,.3,1)";
-      card.animate(FADE_UP, {
-        duration: CHEST_REVEAL.card,
-        delay: at,
-        easing: ease,
-        fill: "backwards",
-      });
-      const opens = at + CHEST_REVEAL.openAt;
-      const closed = card.querySelector<SVGElement>(".story-chest-closed");
-      const open = card.querySelector<SVGElement>(".story-chest-open");
-      // The closed chest shows until its lid fades open (at rest, in CSS,
-      // only the open one shows: the still sheet's).
-      closed?.animate(FADE_OUT, {
-        duration: CHEST_REVEAL.open,
-        delay: opens,
-        fill: "backwards",
-      });
-      open?.animate(FADE_IN, {
-        duration: CHEST_REVEAL.open,
-        delay: opens,
-        fill: "backwards",
-      });
-      card
-        .querySelectorAll<HTMLElement>(".story-pay-row > *")
-        .forEach((prize, n) =>
-          prize.animate(FADE_UP, {
-            duration: CHEST_REVEAL.prize,
-            delay:
-              opens +
-              CHEST_REVEAL.open +
-              CHEST_REVEAL.prizeAt +
-              n * CHEST_REVEAL.prizeEvery,
-            easing: ease,
-            fill: "backwards",
-          }),
-        );
+  root.querySelectorAll<HTMLElement>(".rx-chest").forEach((card, i) => {
+    const at = start + i * CHEST_REVEAL.every;
+    const ease = "cubic-bezier(.2,.7,.3,1)";
+    card.animate(FADE_UP, {
+      duration: CHEST_REVEAL.card,
+      delay: at,
+      easing: ease,
+      fill: "backwards",
     });
+    const opens = at + CHEST_REVEAL.openAt;
+    const closed = card.querySelector<SVGElement>(".story-chest-closed");
+    const open = card.querySelector<SVGElement>(".story-chest-open");
+    // The closed chest shows until its lid fades open (at rest, in CSS,
+    // only the open one shows: the still sheet's).
+    closed?.animate(FADE_OUT, {
+      duration: CHEST_REVEAL.open,
+      delay: opens,
+      fill: "backwards",
+    });
+    open?.animate(FADE_IN, {
+      duration: CHEST_REVEAL.open,
+      delay: opens,
+      fill: "backwards",
+    });
+    card
+      .querySelectorAll<HTMLElement>(".rx-chest-prizes > *")
+      .forEach((prize, n) =>
+        prize.animate(FADE_UP, {
+          duration: CHEST_REVEAL.prize,
+          delay:
+            opens +
+            CHEST_REVEAL.open +
+            CHEST_REVEAL.prizeAt +
+            n * CHEST_REVEAL.prizeEvery,
+          easing: ease,
+          fill: "backwards",
+        }),
+      );
+  });
 }

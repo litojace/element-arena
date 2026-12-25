@@ -347,7 +347,7 @@ from `arena_profiles`, so deleting an account removes them.
   lost at once; a win's stars at once (`saving`), then, once saved, the
   stage's stars now, the ones this fight added and what was paid, or
   `unavailable` when it couldn't be saved. The client checks it against the schema and draws
-  the stage's own results (`apps/client/src/story/story-results.ts`): the
+  the stage's own results (`apps/client/src/results/end/story-end.ts`): the
   three goals, the time, the pay, the save line, Play again and Leave.
   Play again leaves the room and asks for the stage again: a story room
   refuses a rematch.

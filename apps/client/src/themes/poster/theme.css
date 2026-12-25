@@ -39,6 +39,7 @@
 @import "./notices.css";
 @import "./results-level.css";
 @import "./results.css";
+@import "./results-story.css";
 @import "./battle-frame.css";
 @import "./battle-hud.css";
 @import "./help-pictures.css";
@@ -67,7 +68,6 @@
 @import "./story-scenery.css";
 @import "./story-battle.css";
 @import "./story-opening.css";
-@import "./story-results.css";
 @import "./story-map.css";
 @import "./story-encore.css";
 @import "./story-stars.css";

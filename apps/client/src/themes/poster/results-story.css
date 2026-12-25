@@ -1,0 +1,174 @@
+/* What a story stage adds to its results (results/screen/story-markup.ts):
+   its goals with their stars, the first clear's pictures and the star chests.
+   A star won is --star, with an ink edge and a cream glint; one not won is a
+   dim outline. NEW is the game's one "new" tag. */
+:root[data-ui="poster"] .rx-goals {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: calc(3 * var(--u));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:root[data-ui="poster"] .rx-goals li:not(.story-stars-glow) {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(9 * var(--u));
+  min-height: calc(28 * var(--u));
+  font-size: calc(14 * var(--u));
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ui-dim);
+  text-shadow: var(--bare-word-edge);
+}
+:root[data-ui="poster"] .rx-goals li.is-met {
+  color: var(--paper);
+  font-weight: 700;
+}
+:root[data-ui="poster"] .rx-goals.is-stars {
+  display: flex;
+  gap: calc(8 * var(--u));
+}
+:root[data-ui="poster"] .rx-goals.is-stars .story-goal-words {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+:root[data-ui="poster"] .rx-goals.is-stars .ui-tag {
+  display: none;
+}
+:root[data-ui="poster"] .rx-goals .ui-tag {
+  flex: none;
+  text-shadow: none;
+}
+:root[data-ui="poster"] .story-goal-star {
+  position: relative;
+  flex: none;
+  width: calc(27 * var(--u));
+  height: calc(27 * var(--u));
+}
+:root[data-ui="poster"] .story-goal-star svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  stroke-linejoin: round;
+}
+:root[data-ui="poster"] .story-star-body {
+  fill: none;
+  stroke: currentColor;
+  stroke-opacity: 0.6;
+  stroke-width: 1.2;
+}
+:root[data-ui="poster"] .story-star-glint {
+  display: none;
+}
+:root[data-ui="poster"] .story-star-won .story-star-body {
+  fill: var(--star);
+  stroke: var(--ink);
+  stroke-opacity: 1;
+}
+:root[data-ui="poster"] .story-star-won .story-star-glint {
+  display: inline;
+  fill: var(--paper);
+  opacity: 0.9;
+}
+/* The reveal's own lights (story/star-reveal.ts), clear at rest. */
+:root[data-ui="poster"]
+  :is(.story-star-ring, .story-stars-glow, .story-goal-glow) {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+:root[data-ui="poster"] .story-star-ring {
+  inset: calc(-4 * var(--u));
+  border: 2px solid var(--star);
+  border-radius: 50%;
+}
+:root[data-ui="poster"] .story-stars-glow {
+  inset: calc(-8 * var(--u)) calc(-14 * var(--u));
+  z-index: -1;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--star) 38%, transparent),
+    transparent
+  );
+}
+:root[data-ui="poster"] .story-goal-glow {
+  inset: 0 calc(-6 * var(--u));
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--star) 26%, transparent),
+    transparent
+  );
+}
+
+/* ---- What it gave besides. */
+:root[data-ui="poster"] .rx-items {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(8 * var(--u));
+}
+:root[data-ui="poster"] .rx-items .raid-cosmetic-preview {
+  position: relative;
+  width: calc(36 * var(--u));
+  height: calc(36 * var(--u));
+}
+:root[data-ui="poster"] .rx-chests {
+  display: grid;
+  gap: calc(6 * var(--u));
+}
+:root[data-ui="poster"] .rx-chest {
+  display: grid;
+  grid-template-columns: calc(46 * var(--u)) minmax(0, 1fr);
+  gap: calc(3 * var(--u)) calc(10 * var(--u));
+  align-items: center;
+  font-size: calc(13 * var(--u));
+}
+/* A frame's crown stands past its box: smaller, clear of the line above. */
+:root[data-ui="poster"] .rx-chest .rx-items .raid-cosmetic-preview {
+  width: calc(22 * var(--u));
+  height: calc(22 * var(--u));
+}
+:root[data-ui="poster"] .rx-chest b {
+  text-shadow: var(--bare-word-edge);
+}
+:root[data-ui="poster"] .rx-chest-art {
+  position: relative;
+  grid-row: 1 / 3;
+  height: calc(40 * var(--u));
+  /* Its ink edge is lost on a dark ground: a faint cream rim. */
+  filter: drop-shadow(
+    0 0 1px color-mix(in srgb, var(--paper) 55%, transparent)
+  );
+}
+:root[data-ui="poster"] .rx-chest-art .wt-chest-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+:root[data-ui="poster"] .story-chest-closed {
+  opacity: 0;
+}
+:root[data-ui="poster"] .rx-chest-prizes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(4 * var(--u)) calc(12 * var(--u));
+  font-weight: 700;
+}
+:root[data-ui="poster"] .rx-chest-xp {
+  color: var(--tx-time);
+}
+/* More than the room (fit-words.ts): the chest is what to see first. */
+:root[data-ui="poster"] .rx-paid.is-long .rx-chests {
+  order: -1;
+}

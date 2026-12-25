@@ -59,7 +59,8 @@
     rgba(20, 18, 48, 0.66)
   );
 }
-/* The words' side is in shade, so they need no box. */
+/* The words' side is in shade, so they need no box: dark enough that a pale
+   court's lines don't run through a word. */
 :root[data-ui="poster"] .rx-shade {
   position: absolute;
   inset: 0;
@@ -67,9 +68,10 @@
   background: linear-gradient(
     90deg,
     transparent calc(100% - var(--words) - var(--safe-right) - 120 * var(--u)),
-    rgba(13, 13, 15, 0.86)
-      calc(100% - var(--words) - var(--safe-right) + 6 * var(--u)),
-    rgba(13, 13, 15, 0.94)
+    rgba(13, 13, 15, 0.6)
+      calc(100% - var(--words) - var(--safe-right) - 60 * var(--u)),
+    rgba(13, 13, 15, 0.96)
+      calc(100% - var(--words) - var(--safe-right) - 6 * var(--u))
   );
 }
 /* All that is drawn stays left of the words. */
@@ -82,6 +84,18 @@
   right: calc(
     var(--words) + max(var(--safe-right), var(--edge)) + 14 * var(--u)
   );
+}
+/* Details opens over the words and a little of the court: whoever stands
+   there steps in from its edge, whole. */
+:root[data-ui="poster"] .rx .rx-scene {
+  transform-origin: 0 calc(100% - var(--floor));
+  transition: transform 0.24s ease-out;
+}
+:root[data-ui="poster"] .rx.has-details .rx-scene {
+  transform: scale(0.88);
+}
+:root[data-ui="poster"]:where([data-motion="reduced"]) .rx .rx-scene {
+  transition: none;
 }
 /* Several stand clear of the phone's island; one scene may reach under it. */
 :root[data-ui="poster"] .rx-scene:not([data-count="1"]) {
@@ -288,27 +302,18 @@
 }
 
 /* ---- A raid: the boss behind its team. */
-:root[data-ui="poster"] :is(.rx-boss, .rx-boss-shade) {
+:root[data-ui="poster"] .rx-boss {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-}
-:root[data-ui="poster"] .rx-boss {
-  bottom: calc(var(--floor) + 78 * var(--u));
+  /* The picture ends under its own shadow (scripts/boss-redesign/end-floor.ts). */
+  bottom: calc(var(--floor) + 68 * var(--u));
   /* Cragmuff beaten is 185 px tall; the others by the same scale. */
   width: calc(var(--wide, 0) * 0.384 * var(--u));
   max-width: 100%;
 }
 :root[data-ui="poster"] .rx-boss[hidden] {
   display: none;
-}
-:root[data-ui="poster"] .rx-boss-shade {
-  width: 68%;
-  height: calc(35 * var(--u));
-  bottom: calc(var(--floor) + 66 * var(--u));
-  border-radius: 50%;
-  background: rgba(8, 6, 12, 0.4);
-  filter: blur(3px);
 }
 
 /* ---- The words. */
@@ -396,8 +401,31 @@
   gap: calc(5 * var(--u));
 }
 
+/* Too many for their room (results-screen.ts, drawWords). */
+:root[data-ui="poster"] .rx .rx-words.is-tight h2 {
+  font-size: calc(46 * var(--u));
+}
+:root[data-ui="poster"] .rx-words.is-tight .rx-paid {
+  gap: calc(3 * var(--u));
+}
+:root[data-ui="poster"] .rx-words.is-tight .rx-moments {
+  --medal: 38;
+}
+:root[data-ui="poster"] .rx-words.is-tight .rx-goals li {
+  min-height: calc(23 * var(--u));
+}
+:root[data-ui="poster"] .rx-paid.is-long {
+  justify-content: flex-start;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+:root[data-ui="poster"] .rx-paid.is-long > * {
+  flex: none;
+}
+
 /* ---- The big moments. */
 :root[data-ui="poster"] .rx-moments {
+  --medal: 52;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: calc(12 * var(--u));
@@ -405,7 +433,7 @@
 :root[data-ui="poster"] .rx-moments li {
   min-width: 0;
   display: grid;
-  grid-template-columns: calc(52 * var(--u)) minmax(0, 1fr);
+  grid-template-columns: calc(var(--medal) * var(--u)) minmax(0, 1fr);
   column-gap: calc(9 * var(--u));
   align-items: center;
   text-shadow: var(--bare-word-edge);
@@ -415,7 +443,7 @@
 }
 :root[data-ui="poster"] .rx-medal {
   grid-row: 1 / 3;
-  width: calc(52 * var(--u));
+  width: calc(var(--medal) * var(--u));
 }
 :root[data-ui="poster"] .rx-medal text {
   text-shadow: none;
@@ -704,8 +732,12 @@
 :root[data-ui="poster"] .rx-sheet p {
   margin: 0;
 }
+/* What you have, then what comes next: each whole, on one row or two. */
 :root[data-ui="poster"] .rx-slow p {
   grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: calc(8 * var(--u));
   margin-top: calc(4 * var(--u));
   font-size: calc(11 * var(--u));
 }
@@ -714,6 +746,7 @@
 }
 :root[data-ui="poster"] .rx-sheet-foot {
   flex: none;
+  margin-top: auto;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(calc(100 * var(--u)), 1fr));
   gap: calc(8 * var(--u));

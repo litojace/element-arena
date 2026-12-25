@@ -35,10 +35,11 @@ const lines: Lines<typeof results> = {
 
   "results.season.label": "シーズン",
   "results.season.tier": "ティア{n}",
+  "results.season.tierOf": "ティア{n}/{total}",
   "results.season.of": "/ {total}",
   "results.season.bar": "シーズンティア {n} / {total}",
   "results.season.done": "全ティア制覇！",
-  "results.season.toNext": "ティア{next}まで {into} / {per}",
+  "results.season.toNext": "ティア{next}まで {into}/{per}",
   "results.season.burst": "アップ!",
 
   "results.mastery.label": "熟練度",

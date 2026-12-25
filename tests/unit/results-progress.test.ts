@@ -105,8 +105,8 @@ it("season: the tier, and what is left to the next", () => {
   const season = seasonProgress(journey, award);
   // 650 before, 900 after: tier 0 to tier 1.
   expect(season).toMatchObject({
-    name: "Tier 1",
-    note: "100 / 800 to tier 2",
+    name: "Tier 1/30",
+    note: "100/800 to tier 2",
     meter: { from: 650 / 800, to: 100 / 800, wraps: true },
   });
   const done = {

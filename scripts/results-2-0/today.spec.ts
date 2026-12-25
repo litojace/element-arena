@@ -49,7 +49,14 @@ for (const end of ENDS.filter((e) => !only.length || only.includes(e.name)))
       const errors = await playOut(page, asked, look);
       await settled(page, AT);
       await page.screenshot({ path: `${OUT}/${end.name}${suffix}.png` });
-      await page.locator("#result-details").tap();
+      const more = page.locator("#result-details");
+      if (!(await more.count())) {
+        console.log(
+          `${end.name}: no Details, errors ${errors.join() || "none"}`,
+        );
+        return;
+      }
+      await more.tap();
       await page.locator(".rx-sheet").waitFor();
       const under = await page
         .locator(".rx-sheet-body")

@@ -8,7 +8,8 @@ import type { Cell, EndTable, EndView, TableRow } from "../end/view";
 import { num } from "../end/progress";
 import { endButton } from "./button-markup";
 import { slowProgress } from "./progress-markup";
-import { MOMENTS_SHOWN, noteMarkup } from "./words-markup";
+import { goalsMarkup } from "./story-markup";
+import { MOMENTS_SHOWN, WHOLE, noteMarkup, type Moved } from "./words-markup";
 
 const cell = (c: Cell) =>
   `<td${c.best ? ' class="is-best"' : ""}>${num(c.value)}${c.share === undefined ? "" : `<small>${c.share}%</small>`}</td>`;
@@ -23,8 +24,16 @@ const moreMoments = (v: EndView) =>
     .slice(MOMENTS_SHOWN)
     .map((m) => [m.title, m.note].filter(Boolean).join(" · "));
 
-/** `withNote`: the front had no room for what comes next. */
-export function detailsMarkup(v: EndView, withNote = false) {
+/** Whether there is anything to read there. */
+export const hasDetails = (v: EndView, moved: Moved = WHOLE) =>
+  moved.note ||
+  moved.goals ||
+  !!v.details.table ||
+  [moreMoments(v), v.details.facts, v.details.progress].some((l) => l.length) ||
+  [v.details.lines, v.details.buttons].some((l) => l.length);
+
+/** With what the front had no room for. */
+export function detailsMarkup(v: EndView, moved: Moved = WHOLE) {
   const d = v.details,
     title = t("results.end.details"),
     facts = d.facts
@@ -33,5 +42,5 @@ export function detailsMarkup(v: EndView, withNote = false) {
     lines = [...moreMoments(v), ...d.lines]
       .map((l) => `<p>${esc(l)}</p>`)
       .join("");
-  return `<section class="ui-panel ui-sheet rx-sheet" role="dialog" aria-label="${esc(title)}">${panelHead(title)}<div class="rx-sheet-body panel-scroll" tabindex="0" role="region" aria-label="${esc(title)}">${withNote ? noteMarkup(v.note) : ""}${d.table ? table(d.table) : ""}${facts ? `<dl class="rx-facts">${facts}</dl>` : ""}${d.progress.length ? `<ul class="rx-slows">${d.progress.map(slowProgress).join("")}</ul>` : ""}${lines ? `<div class="rx-lines">${lines}</div>` : ""}</div>${d.buttons.length ? `<footer class="rx-sheet-foot">${d.buttons.map((b) => endButton(b)).join("")}</footer>` : ""}</section>`;
+  return `<section class="ui-panel ui-sheet rx-sheet" role="dialog" aria-label="${esc(title)}">${panelHead(title)}<div class="rx-sheet-body panel-scroll" tabindex="0" role="region" aria-label="${esc(title)}">${moved.goals && v.story ? goalsMarkup(v.story) : ""}${moved.note ? noteMarkup(v.note) : ""}${d.table ? table(d.table) : ""}${facts ? `<dl class="rx-facts">${facts}</dl>` : ""}${d.progress.length ? `<ul class="rx-slows">${d.progress.map(slowProgress).join("")}</ul>` : ""}${lines ? `<div class="rx-lines">${lines}</div>` : ""}</div>${d.buttons.length ? `<footer class="rx-sheet-foot">${d.buttons.map((b) => endButton(b)).join("")}</footer>` : ""}</section>`;
 }

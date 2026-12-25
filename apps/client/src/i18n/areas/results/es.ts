@@ -37,10 +37,11 @@ const lines: Lines<typeof results> = {
 
   "results.season.label": "Temporada",
   "results.season.tier": "Tier {n}",
+  "results.season.tierOf": "Tier {n}/{total}",
   "results.season.of": "de {total}",
   "results.season.bar": "Tier de temporada {n} de {total}",
   "results.season.done": "¡Todos los tiers listos!",
-  "results.season.toNext": "{into} / {per} para el tier {next}",
+  "results.season.toNext": "{into}/{per} para el tier {next}",
   "results.season.burst": "¡Subes!",
 
   "results.mastery.label": "Maestría",

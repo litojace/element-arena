@@ -1,5 +1,5 @@
 /**
- * A story stage's stars coming in on its results (story-results.ts; the
+ * A story stage's stars coming in on its results (results/screen/story-show.ts; the
  * owner, 20 Dec 2026: "Ok làm hiệu ứng sao đi"). The three empty slots
  * show first; then each star won pops into its slot, one beat apart so
  * the player can count them, with a sparkle ring that fades; the goal it
@@ -79,12 +79,19 @@ export interface StarRevealPlan {
   sounds: StarSound[];
 }
 
-/** The reveal for the stars `bits` holds (none for a loss's 0). */
-export function starRevealPlan(bits: number, still: boolean): StarRevealPlan {
+/**
+ * The reveal for the stars `bits` holds (none for a loss's 0), once the
+ * results show (`wait`, ms).
+ */
+export function starRevealPlan(
+  bits: number,
+  still: boolean,
+  wait = 0,
+): StarRevealPlan {
   const won = [0, 1, 2].filter((i) => (bits >> i) & 1);
   const beats = won.map((star, n) => ({
     star,
-    at: still ? 0 : STAR_REVEAL.firstAt + n * STAR_REVEAL.every,
+    at: still ? 0 : wait + STAR_REVEAL.firstAt + n * STAR_REVEAL.every,
     chime: STAR_CHIMES[n]!,
   }));
   const last = beats[beats.length - 1];
@@ -150,20 +157,23 @@ export const REVEAL_RUNS = {
   words: { keyframes: WORDS_UP, duration: STAR_REVEAL.pop, easing: "linear" },
 } satisfies Record<string, RevealRun>;
 
-/** What the reveal moves, by role, inside the results sheet. */
-const SLOT = (i: number) => `.story-stars [data-star="${i}"]`;
-const STAR = (i: number) => `${SLOT(i)} .story-star-won`;
-const RING = (i: number) => `${SLOT(i)} .story-star-ring`;
-const GOAL_STAR = (i: number) => `[data-goal="${i}"] .story-star-won`;
+/** What the reveal moves, by role, in the results' words. */
+const STAR = (i: number) => `[data-goal="${i}"] .story-star-won`;
+const RING = (i: number) => `[data-goal="${i}"] .story-star-ring`;
 const GOAL_WORDS = (i: number) => `[data-goal="${i}"] .story-goal-words`;
 const GOAL_LIGHT = (i: number) => `[data-goal="${i}"] .story-goal-glow`;
 const ALL = ".story-stars-glow";
 
 /**
- * Start the reveal's animations on a freshly drawn sheet. Drawn again,
- * the caller carries each part on from where it was (syncRewardMotion).
+ * Start the reveal's animations on freshly written words. Written again,
+ * each part goes on from where it was: `ago` says how long ago (ms) it first
+ * showed.
  */
-export function animateStarReveal(root: ParentNode, plan: StarRevealPlan) {
+export function animateStarReveal(
+  root: ParentNode,
+  plan: StarRevealPlan,
+  ago: (part: number | "all") => number = () => 0,
+) {
   const run = (selector: string, r: RevealRun, delay: number) =>
     root.querySelector<HTMLElement>(selector)?.animate(r.keyframes, {
       duration: r.duration,
@@ -172,14 +182,15 @@ export function animateStarReveal(root: ParentNode, plan: StarRevealPlan) {
       fill: "both",
     });
   if (!plan.sparkle) return;
-  for (const { star, at } of plan.beats) {
+  for (const { star, at: beat } of plan.beats) {
+    const at = beat - ago(star);
     run(STAR(star), REVEAL_RUNS.star, at);
-    run(GOAL_STAR(star), REVEAL_RUNS.star, at);
     run(RING(star), REVEAL_RUNS.ring, at);
     run(GOAL_LIGHT(star), REVEAL_RUNS.goal, at);
     run(GOAL_WORDS(star), REVEAL_RUNS.words, at);
   }
-  if (plan.allAt !== undefined) run(ALL, REVEAL_RUNS.all, plan.allAt);
+  if (plan.allAt !== undefined)
+    run(ALL, REVEAL_RUNS.all, plan.allAt - ago("all"));
 }
 
 /** The sounds already played or on their way, by sheet, and their timers. */

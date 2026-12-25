@@ -246,7 +246,7 @@ function matchWarm(s: Snapshot) {
   const recorded = matchRecordings(audio, s);
   if (!scene.petsReady() || !scene.effectsReady(s)) return false;
   // The court and the fighters the match ends on (results/screen/).
-  if (myId) prepareStage(s, myId);
+  prepareStage(s, myId);
   if (!stageReady()) return false;
   // Comic stickers: anyone in the match may send one (docs/story-stickers.md).
   if (storyScreensAllowed() && !scene.stickers.warm()) return false;

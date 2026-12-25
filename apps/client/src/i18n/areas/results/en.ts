@@ -38,10 +38,11 @@ export const results = {
 
   "results.season.label": "Season",
   "results.season.tier": "Tier {n}",
+  "results.season.tierOf": "Tier {n}/{total}",
   "results.season.of": "of {total}",
   "results.season.bar": "Season tier {n} of {total}",
   "results.season.done": "Every tier cleared!",
-  "results.season.toNext": "{into} / {per} to tier {next}",
+  "results.season.toNext": "{into}/{per} to tier {next}",
   "results.season.burst": "Tier up!",
 
   "results.mastery.label": "Mastery",

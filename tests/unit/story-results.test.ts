@@ -1,8 +1,8 @@
-// A story stage's own results (story/story-results.ts) and its star goals
-// in words (story/story-goal-words.ts): every goal kind has its line in
-// every language; the server's `story-result` is checked at the edge and
-// kept for its own room; the sheet lights the stars you hold, marks the
-// new ones, sums what was paid and says whether the stars are saved.
+// A story stage's end (results/end/story-end.ts) and its star goals in words
+// (story/story-goal-words.ts): every goal kind has its line in every
+// language; the server's `story-result` is checked at the edge and kept for
+// its own room; the screen lights the stars you hold, marks the new ones,
+// says what was paid and whether the stars are saved.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Fighter, Snapshot } from "../../packages/shared/src/index";
 import { STORY_CHAPTERS } from "../../packages/shared/src/story/catalog";
@@ -15,7 +15,6 @@ import { setLocale, t } from "../../apps/client/src/i18n";
 import { LOCALES } from "../../apps/client/src/i18n/all";
 import { esc } from "../../apps/client/src/ui/components";
 import { titleName } from "../../apps/client/src/cosmetic-names";
-import { titleTier } from "../../packages/shared/src/title-tier";
 import { C1_KEEPER_TITLE } from "../../packages/shared/src/story/chapters/c1";
 
 vi.mock("../../apps/client/src/room/leave", () => ({ leave: vi.fn() }));
@@ -28,7 +27,6 @@ vi.mock("../../apps/client/src/overlay", () => ({
 }));
 
 const words = () => import("../../apps/client/src/story/story-goal-words");
-const results = () => import("../../apps/client/src/story/story-results");
 const store = () => import("../../apps/client/src/story/story-result-store");
 
 beforeEach(async () => {
@@ -269,101 +267,106 @@ describe("the server's result", () => {
   });
 });
 
-describe("the sheet", () => {
-  const markup = async (result?: unknown, won = true) => {
-    const { storyResultsMarkup } = await results();
-    const state = ROOM({ stageId: "c1-t2", encore: false });
-    if (!won) state.winner = "p2";
-    const html = storyResultsMarkup(state, ME, result as never, true);
-    const count = (re: RegExp) => (html.match(re) ?? []).length;
-    return { html, count };
+describe("the end of a stage", () => {
+  const drawn = async (result?: unknown, won = true) => {
+    const { storyEnd } =
+        await import("../../apps/client/src/results/end/story-end"),
+      { wordsMarkup } =
+        await import("../../apps/client/src/results/screen/words-markup"),
+      state = {
+        ...ROOM({ stageId: "c1-t2", encore: false }),
+        winner: won ? "me" : "p2",
+        players: [ME, { id: "p2", team: 1 }],
+      } as unknown as Snapshot,
+      view = storyEnd({ state, myId: "me", result: result as never }),
+      html = wordsMarkup(view);
+    return {
+      view,
+      html,
+      count: (re: RegExp) => (html.match(re) ?? []).length,
+    };
   };
+  const paid = (...payouts: unknown[]) => ({
+    ...SAVED,
+    recorded: { ...SAVED.recorded, paid: payouts },
+  });
 
   it("lights the stars you now hold and marks this fight's new one", async () => {
-    const { html, count } = await markup(SAVED);
-    expect(count(/<i class="is-lit/g)).toBe(3);
-    expect(count(/is-new/g)).toBe(2); // the star and its goal's tag
+    const { html, count, view } = await drawn(SAVED);
     expect(count(/<li class="is-met"/g)).toBe(3);
+    expect(count(/class="story-star-won"/g)).toBe(3);
+    expect(count(/ui-tag is-new/g)).toBe(1);
+    expect(html).toContain(esc(t("story.result.stars", { n: 3 })));
     expect(html).toContain(t("story.result.saved"));
-    expect(html).toContain(t("story.result.firstClear"));
-    expect(html).toContain(T2_PAY.coins.toLocaleString("en-US"));
     expect(html).toContain(t("story.result.cleared"));
     expect(html).toContain(
       t("story.result.kicker", { chapter: 1, stage: "Stage 2" }),
     );
+    expect(view.rewards.map((r) => [r.id, r.gain])).toEqual([
+      ["coins", `+${T2_PAY.coins}`],
+      ["shards", `+${T2_PAY.shards}`],
+      ["xp", `+${T2_PAY.xp}`],
+    ]);
   });
 
-  it("gives a chest this win opened its own card, after the first clear", async () => {
-    const chest = {
-      ...payoutOf("chest:c1:6", { coins: 60, shards: 10 }),
-    };
-    const { html, count } = await markup({
-      ...SAVED,
-      recorded: { ...SAVED.recorded, paid: [T2_PAY, chest] },
-    });
-    expect(count(/class="story-pay"/g)).toBe(1);
-    expect(count(/class="story-pay is-chest"/g)).toBe(1);
-    expect(html.indexOf(t("story.result.firstClear"))).toBeLessThan(
-      html.indexOf(t("storymap.chest.opening", { n: 6 })),
-    );
-    // The chest's coins on its own card, not summed into the first clear.
-    const first = html.slice(0, html.indexOf("is-chest"));
-    expect(first).toContain(">50<");
-    expect(first).not.toContain(">110<");
+  it("gives a chest this win opened its own row, after the first clear", async () => {
+    const chest = payoutOf("chest:c1:6", { coins: 60, shards: 10 });
+    const { html, count, view } = await drawn(paid(T2_PAY, chest));
+    expect(count(/class="rx-chest"/g)).toBe(1);
+    expect(html).toContain(t("storymap.chest.opening", { n: 6 }));
+    // The chest's coins in its own row, not summed into the first clear.
+    expect(view.rewards[0]!.gain).toBe(`+${T2_PAY.coins}`);
+    expect(html.slice(html.indexOf('class="rx-chest"'))).toContain(">60<");
     // Drawn closed and open, one over the other.
     expect(count(/story-chest-closed/g)).toBe(1);
     expect(count(/story-chest-open/g)).toBe(1);
   });
 
-  // The title comes by its English name; titleTag reads its tier from that
-  // name and puts it in the player's language itself. Translated first,
-  // the tier was lost outside English (and the name translated twice).
-  it("shows a title won in the player's language, at its own tier", async () => {
+  it("names a title won in the player's language", async () => {
     await setLocale("vi");
-    const keeper = payoutOf("stage:c1-t8", {
-      titles: [{ id: C1_KEEPER_TITLE, since: 1 }],
-    });
-    const { html } = await markup({
-      ...SAVED,
-      recorded: { ...SAVED.recorded, paid: [keeper] },
-    });
-    expect(html).toContain(`data-tier="${titleTier(C1_KEEPER_TITLE)}"`);
-    expect(titleTier(C1_KEEPER_TITLE)).toBe("rare");
-    expect(html).toContain(esc(titleName(C1_KEEPER_TITLE)));
+    const titles = [{ id: C1_KEEPER_TITLE, since: 1 }];
+    const { html } = await drawn(
+      paid(
+        payoutOf("stage:c1-t8", { titles }),
+        payoutOf("chest:c1:6", { titles }),
+      ),
+    );
     expect(titleName(C1_KEEPER_TITLE)).not.toBe(C1_KEEPER_TITLE);
+    expect(html.split(esc(titleName(C1_KEEPER_TITLE)))).toHaveLength(3);
+    expect(html).not.toContain(C1_KEEPER_TITLE);
   });
 
   it("says the stars are saving until the server answers, the first one lit", async () => {
     // A win always earns the first star: it shows before the server says.
-    const { html, count } = await markup(undefined);
-    expect(count(/<i class="is-lit/g)).toBe(1);
+    const { html, count, view } = await drawn(undefined);
+    expect(count(/class="story-star-won"/g)).toBe(1);
     expect(html).toContain(t("story.result.saving"));
-    expect(html).not.toContain(t("story.result.firstClear"));
+    expect(view.rewards).toEqual([]);
   });
 
   it("lights this fight's stars while they save, with nothing new yet", async () => {
-    const { html, count } = await markup({
+    const { html, count } = await drawn({
       ...SAVED,
       status: "saving",
       recorded: undefined,
     });
-    expect(count(/<i class="is-lit/g)).toBe(2);
+    expect(count(/class="story-star-won"/g)).toBe(2);
     expect(count(/is-new/g)).toBe(0);
     expect(html).toContain(t("story.result.saving"));
   });
 
   it("says when they couldn't be saved", async () => {
-    const { html } = await markup({
+    const { html } = await drawn({
       ...SAVED,
       status: "unavailable",
       recorded: undefined,
     });
-    expect(html).toContain('class="story-save is-error"');
+    expect(html).toContain("rx-status is-error");
     expect(html).toContain(esc(t("story.result.unavailable")));
   });
 
-  it("after a loss: its own heading, a note, no pay, on the defeat sheet", async () => {
-    const { html, count } = await markup(
+  it("after a loss: its own heading, a note, no pay", async () => {
+    const { html, count, view } = await drawn(
       {
         stageId: "c1-t2",
         encore: false,
@@ -373,20 +376,21 @@ describe("the sheet", () => {
       },
       false,
     );
-    expect(html).toContain("is-defeat");
+    expect(view.mood).toBe("loss");
+    expect(view.status).toBeUndefined();
     expect(html).toContain(t("story.result.lost"));
     expect(html).toContain(esc(t("story.result.lostNote")));
-    expect(count(/<i class="is-lit/g)).toBe(0);
-    expect(html).not.toContain("story-pay");
+    expect(count(/class="story-star-won"/g)).toBe(0);
+    expect(count(/rx-reward |rx-chest/g)).toBe(0);
   });
 
-  it("keeps Play again gold (the sheet's main action) and Leave red", async () => {
-    const { html } = await markup(SAVED);
-    expect(html).toMatch(
-      /class="primary btn-primary result-again" id="story-again"/,
-    );
-    expect(html).toMatch(
-      /class="secondary btn-secondary leave-button" id="story-leave"/,
-    );
+  it("keeps Play again gold (the main action) and Leave red", async () => {
+    const { footMarkup } =
+        await import("../../apps/client/src/results/screen/words-markup"),
+      foot = footMarkup((await drawn(SAVED)).view, false),
+      button = (id: string) =>
+        foot.match(new RegExp(`<button[^>]*id="${id}"[^>]*>`))?.[0] ?? "";
+    expect(button("story-again")).toContain("is-primary");
+    expect(button("story-leave")).toContain("is-leave");
   });
 });

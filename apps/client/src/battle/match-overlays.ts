@@ -30,7 +30,7 @@ import {
 } from "../overlay";
 import { fighterRole } from "../skill-words";
 import { elementName } from "../ui/components";
-import { renderStoryResults } from "../story/story-results";
+import { renderStoryEnd } from "./story-match-end";
 import { stageRuleLines } from "../story/story-rules";
 import { briefingKicker } from "../story/stage-label";
 import { stageStars } from "../story/stage-stars";
@@ -132,7 +132,7 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
     !!state.practice &&
     state.phase === "playing" &&
     arenaLoading(state);
-  const finished = player && state.phase === "finished" && !state.practice;
+  const finished = state.phase === "finished" && !state.practice;
   // Every mark at once (overlay.ts): what a raid left on the overlay goes.
   setOverlayMarks(overlay, {
     "is-reveal": player && state.phase === "briefing" && !state.practice,
@@ -141,9 +141,7 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
     // as the Reveal and the countdown do (match-sheet.css): the match opens
     // and ends in the same style (owner, 22 Nov 2026).
     "is-break": player && state.phase === "intermission" && !state.practice,
-    // (A story stage's and a watcher's still are the sheet they were.)
-    "is-sheet": finished && !!state.story,
-    "is-results": finished && !state.story,
+    "is-results": finished,
     "is-practice-loading": practiceLoading,
   });
   if (!myId && watching) {
@@ -165,9 +163,9 @@ export function renderMatchOverlay(me: Fighter, key: string, seconds: number) {
     renderPvpSpectator();
     overlay.style.pointerEvents = "none";
   } else if (state.phase === "finished" && state.story && player) {
-    // A story stage's own results (story/story-results.ts).
+    // A story stage's own end.
     setHudHidden($("spectate"), true);
-    renderStoryResults(overlay, state, me);
+    renderStoryEnd(overlay, state, myId);
   } else if (state.phase === "finished") {
     setHudHidden($("spectate"), true);
     renderMatchEnd(overlay, state, me);

@@ -537,7 +537,7 @@ const sessionDeps = {
 export type SessionDeps = typeof sessionDeps;
 bindIdentity(sessionDeps);
 bindLeave(sessionDeps);
-// A story stage's results (story/story-results.ts): its buttons and the
+// A story stage's results (story/story-result-actions.ts): its buttons and the
 // server's result for it.
 bindStoryResults({
   leave,

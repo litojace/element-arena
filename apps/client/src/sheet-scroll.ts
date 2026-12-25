@@ -12,7 +12,7 @@
 import { watchScrollEdges } from "./ui/scroll-edges";
 
 const MIDDLE =
-  ".rc-card > .rc-body, .overlay-card > .panel-scroll, .rx-sheet-body";
+  ".rc-card > .rc-body, .overlay-card > .panel-scroll, .rx-sheet-body, .rx:not(.has-details) .rx-paid.is-long";
 const SHEETS = ["is-sheet", "is-results"];
 
 let watched: HTMLElement | null = null;

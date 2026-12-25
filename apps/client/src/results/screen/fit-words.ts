@@ -1,0 +1,74 @@
+/**
+ * The words in the room a screen has: nothing is ever cut. Names shrink to
+ * their line, the buttons drop their icons, and when a match brings more than
+ * fits, what matters least goes to Details first.
+ */
+import type { EndView } from "../end/view";
+import { WHOLE, type Moved } from "./words-markup";
+
+/** The title and the medals' names, each on its one line: at the largest
+ *  size, up to the stylesheet's, at which it fits. */
+function fitNames(words: HTMLElement) {
+  for (const name of Array.from(
+    words.querySelectorAll<HTMLElement>("h2, .rx-moments b"),
+  )) {
+    name.style.fontSize = "";
+    const room = name.clientWidth,
+      wide = name.scrollWidth,
+      size = parseFloat(getComputedStyle(name).fontSize);
+    if (wide > room)
+      name.style.fontSize = `${Math.floor((size * room) / wide)}px`;
+  }
+}
+
+/** The gold button's slant may stand this far past its box. */
+const SLANT = 2;
+/** Long words need the room: first the small buttons drop their icons, then
+ *  the gold one does, in a smaller size. */
+const TIGHTER = ["is-tight", "is-tightest"];
+export function fitFoot(foot: HTMLElement) {
+  foot.classList.remove(...TIGHTER);
+  for (const step of TIGHTER) {
+    if (foot.scrollWidth <= foot.clientWidth + SLANT) return;
+    foot.classList.add(step);
+  }
+}
+
+const paid = (words: HTMLElement) =>
+  words.querySelector<HTMLElement>(".rx-paid")!;
+const tooMany = (words: HTMLElement) =>
+  paid(words).scrollHeight > paid(words).clientHeight + 1;
+
+/**
+ * Writes the words, and says what of them went to Details: the note first;
+ * then all are smaller; then a story's goals are their stars alone. More
+ * than that (no stage today gives it) scrolls.
+ */
+export function fitWords(
+  words: HTMLElement,
+  view: EndView,
+  write: (moved: Moved) => void,
+): Moved {
+  let moved = WHOLE;
+  const put = (now: Moved) => {
+      moved = now;
+      write(moved);
+      fitNames(words);
+    },
+    steps = [
+      () => view.note && put({ ...moved, note: true }),
+      () => {
+        words.classList.add("is-tight");
+        fitNames(words);
+      },
+      () => view.story && put({ ...moved, goals: true }),
+      () => paid(words).classList.add("is-long"),
+    ];
+  words.classList.remove("is-tight");
+  put(moved);
+  for (const step of steps) {
+    if (!tooMany(words)) break;
+    step();
+  }
+  return moved;
+}

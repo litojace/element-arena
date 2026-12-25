@@ -9,11 +9,20 @@ import { setOverlayMarkup } from "../../overlay";
 import { reducedMotion } from "../../reduced-motion";
 import { watchSheetScroll } from "../../sheet-scroll";
 import type { EndView } from "../end/view";
-import { detailsMarkup } from "./details-markup";
+import { detailsMarkup, hasDetails } from "./details-markup";
 import { pressEndButton } from "./end-actions";
+import { fitFoot, fitWords } from "./fit-words";
 import { medalMetal } from "./medal";
+import { finishStory, playStory } from "./story-show";
 import { finishStage, showStage } from "./stage-keeper";
-import { DETAILS_BUTTON, footMarkup, wordsMarkup } from "./words-markup";
+import { endOnWholeRow } from "./whole-rows";
+import {
+  DETAILS_BUTTON,
+  WHOLE,
+  footMarkup,
+  wordsMarkup,
+  type Moved,
+} from "./words-markup";
 
 /** A beaten raid boss falls on the court first (style.css, raid-victory-reveal). */
 const FALL_MS = 2400;
@@ -28,9 +37,11 @@ let open:
       key: string;
       view: EndView;
       details: boolean;
-      /** The words last fitted, and whether their note went to Details. */
+      /** The words last fitted, and what of them went to Details. */
       words?: string;
-      noteMoved?: boolean;
+      moved: Moved;
+      /** How long nothing shows yet (ms): a boss is falling. */
+      wait: number;
     }
   | undefined;
 const seen = new Set<string>();
@@ -38,31 +49,6 @@ const seen = new Set<string>();
 const shell = (key: string, { mood }: EndView) =>
   `<section class="rx is-${mood}" role="dialog" aria-labelledby="rx-title" data-end="${key}">${medalMetal}<div class="rx-body"><div class="rx-words"></div><footer class="rx-foot"></footer></div><div class="rx-details"></div></section>`;
 
-/** The title and the medals' names, each on its one line: at the largest
- *  size, up to the stylesheet's, at which it fits. */
-function fitNames(words: HTMLElement) {
-  for (const name of Array.from(
-    words.querySelectorAll<HTMLElement>("h2, .rx-moments b"),
-  )) {
-    const room = name.clientWidth,
-      wide = name.scrollWidth,
-      size = parseFloat(getComputedStyle(name).fontSize);
-    if (wide > room)
-      name.style.fontSize = `${Math.floor((size * room) / wide)}px`;
-  }
-}
-/** The gold button's slant may stand this far past its box. */
-const SLANT = 2;
-/** Long words need the room: first the small buttons drop their icons, then
- *  the gold one does, in a smaller size. */
-const TIGHTER = ["is-tight", "is-tightest"];
-function fitFoot(foot: HTMLElement) {
-  foot.classList.remove(...TIGHTER);
-  for (const step of TIGHTER) {
-    if (foot.scrollWidth <= foot.clientWidth + SLANT) return;
-    foot.classList.add(step);
-  }
-}
 /** What came in before stays as it is when something else does. */
 function settleSeen(words: HTMLElement) {
   for (const item of Array.from(
@@ -74,25 +60,18 @@ function settleSeen(words: HTMLElement) {
   }
 }
 
-const overflows = (element: HTMLElement) =>
-  element.scrollHeight > element.clientHeight + 1;
-
-/** The words, whole: when they are too many, the note is read in Details. */
+/** The words, whole: what has no room is read in Details. */
 function drawWords(words: HTMLElement) {
   if (!open) return;
   const { view, key } = open,
     whole = wordsMarkup(view);
   if (open.words === whole) return;
   open.words = whole;
-  const write = (markup: string) => {
-    setOverlayMarkup(words, markup, `${key}:words`);
-    fitNames(words);
-  };
-  write(whole);
-  open.noteMoved =
-    !!view.note && overflows(words.querySelector<HTMLElement>(".rx-paid")!);
-  if (open.noteMoved) write(wordsMarkup(view, false));
+  open.moved = fitWords(words, view, (moved) =>
+    setOverlayMarkup(words, wordsMarkup(view, moved), `${key}:words`),
+  );
   settleSeen(words);
+  if (view.story) playStory(words, key, view.story, open.wait);
 }
 
 function draw(root: HTMLElement) {
@@ -101,12 +80,22 @@ function draw(root: HTMLElement) {
     part = (name: string) => root.querySelector<HTMLElement>(`.${name}`)!;
   drawWords(part("rx-words"));
   const foot = part("rx-foot");
-  if (setOverlayMarkup(foot, footMarkup(view), `${key}:foot`)) fitFoot(foot);
-  setOverlayMarkup(
-    part("rx-details"),
-    details ? detailsMarkup(view, open.noteMoved) : "",
-    `${key}:details`,
-  );
+  if (
+    setOverlayMarkup(
+      foot,
+      footMarkup(view, hasDetails(view, open.moved)),
+      `${key}:foot`,
+    )
+  )
+    fitFoot(foot);
+  const sheet = part("rx-details"),
+    written = setOverlayMarkup(
+      sheet,
+      details ? detailsMarkup(view, open.moved) : "",
+      `${key}:details`,
+    ),
+    list = sheet.querySelector<HTMLElement>(".rx-sheet-body");
+  if (written && list) endOnWholeRow(list);
   root.classList.toggle("has-details", details);
   watchSheetScroll(root.parentElement!);
 }
@@ -123,6 +112,7 @@ function listen(root: HTMLElement) {
   root.addEventListener("pointerdown", () => {
     root.classList.add("is-shown");
     finishStage();
+    finishStory(root.querySelector<HTMLElement>(".rx-words")!);
   });
   root.addEventListener("click", (event) => {
     const button = (event.target as Element).closest("button");
@@ -146,7 +136,7 @@ export function showResults(
 ) {
   if (open?.key !== key) {
     seen.clear();
-    open = { key, view, details: false };
+    open = { key, view, details: false, moved: WHOLE, wait: waitFor(overlay) };
   } else open.view = view;
   overlay.style.pointerEvents = "auto";
   const fresh = setOverlayMarkup(overlay, shell(key, view)),
@@ -154,9 +144,8 @@ export function showResults(
   if (fresh) {
     open.words = undefined;
     listen(root);
-    const wait = waitFor(overlay);
-    root.style.setProperty("--wait", `${wait}ms`);
-    showStage(state, myId, view.cast, root, wait);
+    root.style.setProperty("--wait", `${open.wait}ms`);
+    showStage(state, myId, view.cast, root, open.wait);
   }
   draw(root);
 }

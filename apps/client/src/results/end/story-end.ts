@@ -4,13 +4,14 @@ import { storyStage } from "../../../../../packages/shared/src/story/catalog";
 import { storyLineKey } from "../../../../../packages/shared/src/story/lines";
 import type { StoryResultMessage } from "../../../../../packages/shared/src/story/result";
 import type { StoryPayout } from "../../../../../packages/shared/src/story/rewards";
+import { titleName } from "../../cosmetic-names";
 import { t } from "../../i18n";
 import { seatTeam } from "../../room/pick-room-data";
 import { keeperHolding } from "../../story/keeper-phase";
 import { stageKicker } from "../../story/stage-label";
 import { goalText } from "../../story/story-goal-words";
 import { storyLine } from "../../story/story-lines";
-import { heldStars, storyWon } from "../../story/story-result-store";
+import { heldStars, stageWon } from "../../story/story-result-store";
 import { raidCast, sideCast } from "./cast";
 import { momentsOf } from "./moments";
 import { meIn } from "./party";
@@ -21,7 +22,7 @@ import { clock } from "./words";
 export interface StoryFacts {
   state: Snapshot;
   myId: string;
-  /** What the server saved, once it has said (story-results.ts). */
+  /** What the server saved, once it has said (story-result-store.ts). */
   result?: StoryResultMessage;
 }
 
@@ -53,7 +54,7 @@ function firstClear(paid: readonly StoryPayout[]): Progress[] {
           {
             id: "xp" as const,
             label: t("results.xp.label"),
-            gain: t("results.xp.gain", { n: num(xp) }),
+            gain: `+${num(xp)}`,
           },
         ]
       : []),
@@ -79,6 +80,7 @@ function storyPart(
     chests: paidFor(paid, "chest").map((p) => ({
       stars: chestStars(p.ref),
       paid: p,
+      titles: p.titles.map(titleName),
     })),
   };
 }
@@ -108,7 +110,7 @@ export function storyEnd({ state: s, myId, result }: StoryFacts): EndView {
   const story = s.story;
   if (!story) throw new Error(`storyEnd: room ${s.code} is not a story stage`);
   const me = meIn(s, myId, "storyEnd"),
-    won = result ? result.status !== "lost" : storyWon(s, me),
+    won = stageWon(s, me, result),
     paid = result?.recorded?.paid ?? [];
   return {
     mood: won ? "win" : "loss",
@@ -131,7 +133,10 @@ export function storyEnd({ state: s, myId, result }: StoryFacts): EndView {
     moments: momentsOf({
       titles: paidFor(paid, "stage")
         .flatMap((p) => p.titles)
-        .map((name) => ({ name, note: t("story.result.firstClear") })),
+        .map((name) => ({
+          name: titleName(name),
+          note: t("story.result.firstClear"),
+        })),
     }),
     rewards: firstClear(paid),
     status: won ? saveStatus(result) : undefined,

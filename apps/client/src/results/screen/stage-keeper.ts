@@ -58,5 +58,5 @@ onStateChange((s) => {
   // Another match is on: off the overlay before that is written again.
   if (s.phase !== "finished") stage?.hide();
   // Between rounds: Roulette's new fighters, and whoever joined mid-match.
-  if (myId && s.phase === "countdown") prepareStage(s, myId);
+  if (s.phase === "countdown") prepareStage(s, myId);
 });

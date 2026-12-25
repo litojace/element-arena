@@ -4,6 +4,8 @@ import { t } from "../../i18n";
 import type { LobbyMode } from "../../lobby-screen";
 import { stopWatching } from "../../party/party";
 import { shareResult } from "../../share-card";
+import { leaveStage, playAgain } from "../../story/story-result-actions";
+import { stageWon, storyResultOf } from "../../story/story-result-store";
 import type { BattleHudDeps } from "../../main";
 
 type Deps = Pick<
@@ -34,6 +36,25 @@ async function share() {
 const askAgain = () => void deps.request("rematch");
 const toLobby = () => void deps.request("lobby");
 const exit = () => void deps.leave();
+/** The story stage that just ended, with whether it is won. */
+function endedStage() {
+  const me = state?.players.find((p) => p.id === myId);
+  if (!state?.story || !me)
+    throw new Error(`results: room ${state?.code} has no story stage of yours`);
+  return {
+    ...state.story,
+    room: state.code,
+    won: stageWon(state, me, storyResultOf(state)),
+  };
+}
+function stageAgain() {
+  const { stageId, encore } = endedStage();
+  void playAgain(stageId, encore);
+}
+function stageLeft() {
+  const { room, stageId, won } = endedStage();
+  void leaveStage(room, stageId, won);
+}
 
 const ACTIONS: Record<string, (value: string) => void> = {
   rematch: askAgain,
@@ -46,6 +67,8 @@ const ACTIONS: Record<string, (value: string) => void> = {
   "coach-practice": () => void instead("practice"),
   "coach-easier": (level) => void instead(`bot-${level}` as LobbyMode),
   "share-result": () => void share(),
+  "story-again": stageAgain,
+  "story-leave": stageLeft,
   "watch-stop": () => void stopWatching(),
 };
 const ADD_FRIEND = "add-friend-";

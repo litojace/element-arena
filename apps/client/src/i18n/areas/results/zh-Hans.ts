@@ -35,10 +35,11 @@ const lines: Lines<typeof results> = {
 
   "results.season.label": "赛季",
   "results.season.tier": "第 {n} 阶",
+  "results.season.tierOf": "第 {n}/{total} 阶",
   "results.season.of": "共 {total} 阶",
   "results.season.bar": "赛季第 {n} 阶，共 {total} 阶",
   "results.season.done": "所有阶都通关啦！",
-  "results.season.toNext": "{into} / {per}，冲第 {next} 阶",
+  "results.season.toNext": "{into}/{per}，冲第 {next} 阶",
   "results.season.burst": "升阶啦！",
 
   "results.mastery.label": "熟练度",

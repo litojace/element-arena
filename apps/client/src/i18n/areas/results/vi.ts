@@ -36,10 +36,11 @@ const lines: Lines<typeof results> = {
 
   "results.season.label": "Mùa giải",
   "results.season.tier": "Bậc {n}",
+  "results.season.tierOf": "Bậc {n}/{total}",
   "results.season.of": "/ {total}",
   "results.season.bar": "Bậc mùa giải {n} / {total}",
   "results.season.done": "Đủ hết bậc rồi!",
-  "results.season.toNext": "{into} / {per} tới bậc {next}",
+  "results.season.toNext": "{into}/{per} tới bậc {next}",
   "results.season.burst": "Lên bậc!",
 
   "results.mastery.label": "Thông thạo",

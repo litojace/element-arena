@@ -9,11 +9,19 @@ import type { EndView, Moment, Note, Status } from "../end/view";
 import { endButton } from "./button-markup";
 import { medal } from "./medal";
 import { reward } from "./progress-markup";
+import { goalsMarkup, prizesMarkup } from "./story-markup";
 
 /** Details names the rest (details-markup.ts). */
 export const MOMENTS_SHOWN = 2;
 /** The one button of the screen that is no action of the match's. */
 export const DETAILS_BUTTON = "result-details";
+
+/** What went to Details for want of room: the note, a story's goals in words. */
+export interface Moved {
+  note: boolean;
+  goals: boolean;
+}
+export const WHOLE: Moved = { note: false, goals: false };
 
 const head = ({ mode, title, line }: EndView) =>
   `<header class="rx-head"><p class="rx-mode"><b style="color:var(--mode-${mode.token})">${esc(mode.word)}</b> ${esc(mode.place)}</p><h2 id="rx-title">${esc(title)}</h2>${line ? `<p class="rx-line">${esc(line)}</p>` : ""}</header>`;
@@ -32,9 +40,12 @@ export const noteMarkup = (n: Note | undefined) =>
     : "";
 
 /** Everything above the buttons. */
-export const wordsMarkup = (v: EndView, withNote = true) =>
-  `${head(v)}<div class="rx-paid">${list("rx-moments", v.moments.slice(0, MOMENTS_SHOWN).map(moment))}${list("rx-rewards", v.rewards.map(reward))}${status(v.status)}${withNote ? noteMarkup(v.note) : ""}</div>`;
+export const wordsMarkup = (v: EndView, moved: Moved = WHOLE) =>
+  `${head(v)}<div class="rx-paid">${v.story ? goalsMarkup(v.story, moved.goals) : ""}${list("rx-moments", v.moments.slice(0, MOMENTS_SHOWN).map(moment))}${list("rx-rewards", v.rewards.map(reward))}${v.story ? prizesMarkup(v.story) : ""}${status(v.status)}${moved.note ? "" : noteMarkup(v.note)}</div>`;
 
-/** Leave, Details, and the one gold button. */
-export const footMarkup = ({ leave, main, ready }: EndView) =>
-  `${endButton(leave, "is-leave")}${endButton({ id: DETAILS_BUTTON, icon: "more", label: t("results.end.details") }, "rx-more")}${main ? `<span class="rx-go">${ready ? `<small>${esc(ready)}</small>` : ""}${endButton(main, "is-primary")}</span>` : ""}`;
+/** Leave, Details where there are any, and the one gold button. */
+export const footMarkup = (
+  { leave, main, ready }: EndView,
+  withDetails: boolean,
+) =>
+  `${endButton(leave, "is-leave")}${withDetails ? endButton({ id: DETAILS_BUTTON, icon: "more", label: t("results.end.details") }, "rx-more") : ""}${main ? `<span class="rx-go">${ready ? `<small>${esc(ready)}</small>` : ""}${endButton(main, "is-primary")}</span>` : ""}`;

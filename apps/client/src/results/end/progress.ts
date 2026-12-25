@@ -144,8 +144,7 @@ export function seasonProgress(j: Journey, a: XpAward): Progress {
   return {
     id: "season",
     label: t("results.season.label"),
-    name: t("results.season.tier", { n: tier }),
-    count: t("results.season.of", { total: tiers }),
+    name: t("results.season.tierOf", { n: tier, total: tiers }),
     gain: `+${num(a.gained)}`,
     meter: {
       from: into(was),

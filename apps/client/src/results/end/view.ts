@@ -98,8 +98,8 @@ export interface StoryPart {
   goals: StarGoal[];
   /** Cosmetics the first clear gave (their ids). */
   items: readonly string[];
-  /** Star chests this fight opened, and what was in each. */
-  chests: { stars: number; paid: StoryPayout }[];
+  /** Star chests this fight opened, what was in each, and its titles' names. */
+  chests: { stars: number; paid: StoryPayout; titles: string[] }[];
 }
 
 export type StatusTone = "busy" | "saved" | "error" | "plain";

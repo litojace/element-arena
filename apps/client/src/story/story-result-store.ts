@@ -88,8 +88,14 @@ export function heldStars(
   return result?.recorded?.stars ?? result?.stars ?? (won ? CLEAR_STAR : 0);
 }
 
+/** Whether the stage is won: by the server, once it has said. */
+export const stageWon = (
+  state: Snapshot,
+  me: Fighter,
+  result: StoryResultMessage | undefined,
+) => (result ? result.status !== "lost" : storyWon(state, me));
 /** Whether you won: your side's, your own, or the raid's result. */
-export function storyWon(state: Snapshot, me: Fighter) {
+function storyWon(state: Snapshot, me: Fighter) {
   if (state.raid) return state.raid.result === "victory";
   if (state.mode === "teams") return state.winnerTeam === seatTeam(state, me);
   return state.winner === me.id;

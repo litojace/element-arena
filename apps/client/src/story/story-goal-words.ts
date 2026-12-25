@@ -1,7 +1,7 @@
 /**
  * A story stage's star goals in the player's language (packages/shared/
  * src/story/star-goals.ts, StarGoal): one line each, for the stage's
- * results (story-results.ts) and, later, its card. Every kind has its
+ * results (results/end/story-end.ts) and, later, its card. Every kind has its
  * line: the switch is exhaustive, so a new kind fails to compile here. A
  * goal about the stage's Keeper or its captain's borrowed move reads which
  * one it is from the stage.

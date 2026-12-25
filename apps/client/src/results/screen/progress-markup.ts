@@ -28,4 +28,4 @@ export const reward = (p: Progress) =>
 
 /** Details: the same bar with its name, its count and what comes next. */
 export const slowProgress = (p: Progress) =>
-  `<li class="rx-slow is-${p.id}"${own(p)}>${icon(p)}<small>${esc(p.label)}</small><b>${esc(p.name ?? "")}</b><i>${esc(p.gain ?? "")}</i>${bar(p.meter, p.falls)}<p>${esc([p.count, p.note].filter(Boolean).join(" · "))}</p></li>`;
+  `<li class="rx-slow is-${p.id}"${own(p)}>${icon(p)}<small>${esc(p.label)}</small><b>${esc(p.name ?? "")}</b><i>${esc(p.gain ?? "")}</i>${bar(p.meter, p.falls)}<p>${[p.count, p.note].map((words) => (words ? `<span>${esc(words)}</span>` : "")).join("")}</p></li>`;

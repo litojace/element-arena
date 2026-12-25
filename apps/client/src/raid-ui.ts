@@ -37,7 +37,7 @@ import { watchCallout } from "./battle/callout-cover";
 import { sharePipsLit } from "./story/keeper-phase";
 import { storyFloorCard } from "./story/story-floor-card";
 import { renderRaidEnd } from "./battle/raid-match-end";
-import { renderStoryResults } from "./story/story-results";
+import { renderStoryEnd } from "./battle/story-match-end";
 import { briefingKicker } from "./story/stage-label";
 import { stageWhy } from "./story/stage-why";
 import { stageWin } from "./story/stage-win";
@@ -189,9 +189,9 @@ export function renderRaidUI(
     if (me.hp <= 0) setHudMarkup(banner, downedCard(state, me.id));
     return;
   }
-  // A story Keeper's own results (story/story-results.ts).
+  // A story Keeper's own end.
   if (state.phase === "finished" && state.story)
-    return renderStoryResults(overlay, state, me);
+    return renderStoryEnd(overlay, state, me.id);
   if (state.phase === "finished")
     return renderRaidEnd(overlay, state, me.id, journey);
   overlay.style.pointerEvents = "auto";

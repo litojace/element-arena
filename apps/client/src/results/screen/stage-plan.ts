@@ -34,11 +34,14 @@ export type Dress = (
   p: Snapshot["players"][number],
 ) => Pick<Actor, "skin" | "look">;
 
+/** Everyone for themselves, on the podium; a story stage is yours to win. */
+const isPodium = (s: Snapshot) => s.mode === "ffa" && !s.raid && !s.story;
+
 /** Everyone who may stand there: your side, or all while nobody's is yours. */
 function candidates(s: Snapshot, myId: string) {
   if (s.raid) return s.players.filter((p) => isRaider(p) && !p.out);
   const me = s.players.find((p) => p.id === myId);
-  return s.mode === "ffa" || !me
+  return isPodium(s) || !me
     ? s.players
     : s.players.filter((p) => seatTeam(s, p) === seatTeam(s, me));
 }
@@ -47,7 +50,7 @@ function candidates(s: Snapshot, myId: string) {
  * it is you. In a free-for-all whoever wins it does, so it may be anyone.
  */
 function mayLead(s: Snapshot, myId: string, here: Snapshot["players"]) {
-  if (s.mode === "ffa" && !s.raid) return () => true;
+  if (isPodium(s)) return () => true;
   const sideOf = (p: (typeof here)[number]) => (s.raid ? 0 : seatTeam(s, p));
   return (p: (typeof here)[number]) => {
     const side = here.filter((other) => sideOf(other) === sideOf(p));
@@ -68,6 +71,7 @@ function groundName(s: Snapshot) {
 export function stagePlan(s: Snapshot, myId: string, dress: Dress): StagePlan {
   const here = candidates(s, myId),
     leads = mayLead(s, myId, here),
+    podium = isPodium(s),
     { raid } = s;
   return {
     actors: here.map((p) => {
@@ -80,9 +84,8 @@ export function stagePlan(s: Snapshot, myId: string, dress: Dress): StagePlan {
         look: leads(p) ? look : withoutScene(look),
       };
     }),
-    kind: s.mode === "ffa" && !raid ? "podium" : "side",
-    together:
-      raid || s.mode === "ffa" ? here.length : s.mode === "teams" ? 2 : 1,
+    kind: podium ? "podium" : "side",
+    together: raid || podium ? here.length : s.mode === "teams" ? 2 : 1,
     boss:
       raid && !raid.spire ? { id: raid.boss, gilded: raid.gilded } : undefined,
     ground: groundName(s),
