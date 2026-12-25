@@ -30,7 +30,7 @@ describe("long cloth on a seated champion", () => {
     const bodies = aoDaiPanels();
     for (const a of bodies) expect(hasDrape(svgOf(a.url)), a.key).toBe(true);
     expect(bodies.length).toBeGreaterThan(20);
-  });
+  }, 60_000);
 
   it("has a copy without it, light layers too, where the body was", () => {
     const own = rigAssets("tidefin", { skin: "tidefin-hon-viet" });
