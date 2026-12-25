@@ -96,7 +96,7 @@ a body in two tones (`SUN_TINTS` and `LEGEND_SECOND`, every body at least
 (`modern-sun.ts`: the court's broad bead collar, a pectoral of its trade,
 headwear of its rank) edged in gold with a sun clasp, and a signature table
 (`epic-signature-fx.ts`, `sun`): a motif per champion summoned by the
-ultimate, a gold-sand trail, a sun-mosaic landing and a winged-sunrise
+ultimate, a gold-sand trail, a sun-mosaic landing and a winged-sun
 victory, inside the same drawing budget. The Moon Vizier's lantern becomes
 a brass lamp, the Spice Healer's chestnut a pomegranate and the Lotus
 Sceptre's mallet a gold sceptre crowned with a sun.
