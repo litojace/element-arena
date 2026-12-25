@@ -38,3 +38,15 @@ the armpit and thins out, and no ink crosses the shoulder or the chest.
   moments of the lights' round. The lantern's star, the lamp, the hat's bridge
   and verse and the soul lock's stone breathe; the scales ripple; gold stars,
   the sash's fringe and silver coins twinkle. All fade; none blinks.
+
+## Round 2: refit to the new shoulders and arms
+
+- `round-2/owner-sheet.png`: the sheet to pick from. Each champion today, A
+  and B, front, side and back at stage 3, and the same in a real fight at
+  phone size.
+- `round-2/zoom-body-<champion>.png`, `zoom-hat-<champion>.png`: shoulders,
+  sleeve ends, collar, hems and hat, enlarged; A above B.
+- `round-2/motion-<champion>-<direction>.png`: at rest, walking, waving,
+  ultimate, hit and celebrating.
+- `round-2/court-<court>-<setting>.png`, `lobby.png`: as in round 1c.
+- These replace the earlier rounds.
