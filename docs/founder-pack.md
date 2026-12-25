@@ -334,7 +334,9 @@ checked: its log line from the app should say `firstTold: true`.
 - [ ] Refund in the sandbox: the `REFUND` notification takes the pack back.
 - [ ] TestFlight against the production server: the purchase arrives
       (this is App Review's path).
-- [ ] A guest sees "Save your account first" and no Buy.
+- [ ] A guest sees "Save your account first" and a Save account button in
+      Buy's place; it opens the player card, and closing that leads back to
+      the Shop's Today tab (from 2.0).
 - [ ] Ask to Buy (pending): the card says it is waiting; it arrives once
       approved. How the plugin reports a pending iPhone purchase is chưa kiểm.
 

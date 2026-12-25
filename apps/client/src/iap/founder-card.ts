@@ -33,6 +33,7 @@ import { titleColorOf } from "../title-colors";
 import { titleTag } from "../title-tag";
 import { founderOffer, founderState } from "./founder-purchase";
 import { founderPieceDrawn, type FounderPiece } from "./founder-preview";
+import { saveAccountButton } from "./save-account";
 
 /** A piece's name, as the list and its preview button say it. */
 function pieceName(which: FounderPiece) {
@@ -107,7 +108,8 @@ function noteLine() {
     : "";
 }
 
-/** Buy (or "Yours!", or why a guest can't yet) and Restore Purchases. */
+/** Buy (or "Yours!", or why a guest can't yet and the way to), and Restore
+ * Purchases. */
 function actions() {
   const s = founderState();
   const { owned, canBuy } = s.status!;
@@ -125,11 +127,15 @@ function actions() {
             attrs: { "data-founder-buy": true },
           },
         )
+      : saveAccountButton("today");
+  const why =
+    owned || canBuy
+      ? ""
       : `<p class="ui-note founder-guest">${esc(t("shop.founder.guest"))}</p>`;
   // Restore Purchases is for a pack bought but not here; once it is yours,
   // "Yours!" says it all (one button fewer).
   const restore = owned ? "" : restoreButton();
-  return `<div class="founder-actions">${restore}${buy}</div>`;
+  return `<div class="founder-actions">${why}${restore}${buy}</div>`;
 }
 
 export function founderCard(champion: CharacterId) {

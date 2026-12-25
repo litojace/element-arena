@@ -1,7 +1,9 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { Locale } from "../../apps/client/src/i18n/all";
+import { sellCoins } from "./coin-fakes";
 import { openLobby, settle, snap } from "./helpers";
 import { fakeStore, founderServer } from "./founder-fakes";
+import { guestAccount, savesAndComesBack } from "./guest-saves";
 import { expectMarksWhole } from "./marks-cut";
 import { shopServer } from "./shop-server";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
@@ -315,20 +317,23 @@ test("no card while the server's switch is off, or without a store", async ({
 });
 
 for (const [lang, size] of [
-  ["en", SIZES[0]],
-  ["vi", SIZES[1]],
+  ["vi", SIZES[0]],
+  ["es", SIZES[0]],
+  ["en", SIZES[1]],
+  ["en", SIZES[3]],
 ] as const)
-  test(`a guest sees why they can't buy yet, and Restore (${lang} at ${label(size)})`, async ({
+  test(`a guest sees why they can't buy yet, a way to save the account, and Restore (${lang} at ${label(size)})`, async ({
     browser,
   }, info) => {
     const context = await browser.newContext({
       viewport: { width: size.width, height: size.height },
-      isMobile: true,
-      hasTouch: true,
+      isMobile: size.phone,
+      hasTouch: size.phone,
     });
     try {
       const page = await context.newPage();
-      await fakeStore(page);
+      // With the coin packs on sale too, so there is another tab to miss.
+      await sellCoins(page, { guest: true });
       await page.addInitScript(() => {
         (window as any).__founder = {
           enabled: true,
@@ -337,15 +342,21 @@ for (const [lang, size] of [
           accountToken: null,
         };
       });
+      await guestAccount(page);
       await openShop(page, size, lang);
       const card = page.locator(".founder-card");
       await expect(card.locator(".founder-guest")).toBeVisible();
       await expect(card.locator("[data-founder-buy]")).toHaveCount(0);
       await expect(card.locator("[data-founder-restore]")).toBeVisible();
-      await card.scrollIntoViewIfNeeded();
+      const save = card.locator("[data-save-account]");
+      await save.scrollIntoViewIfNeeded();
       await settle(page);
-      expect(await layoutProblems(page, { phone: true })).toEqual([]);
+      expect(await layoutProblems(page, { phone: size.phone })).toEqual([]);
       await snap(page, info, `founder-${lang}-guest-${label(size)}`);
+      await savesAndComesBack(page, save, card);
+      await expect(
+        page.locator('.fit-room [data-ui-section="today"]'),
+      ).toHaveAttribute("aria-selected", "true");
     } finally {
       await context.close();
     }

@@ -2189,8 +2189,8 @@ export class AccountUI {
         this.hooks.notify(message, kind),
       founder: this.founderDeps(),
       coinPacks: this.coinDeps(),
-      saveAccount: () =>
-        void this.saveAccount(() => void this.showShop("coins")),
+      saveAccount: (from: ShopSection) =>
+        void this.saveAccount(() => void this.showShop(from)),
     };
   }
   /** Coin packs, bought as this player (iap/coin-purchase.ts). */
