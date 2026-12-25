@@ -38,12 +38,15 @@ const LEG = 64;
 /** How far behind Coilemur it stands: past where a pull stops. */
 const BACK = 45;
 /** How much of its bend stays under the floor. */
-const BEDDED = 9;
+export const BEDDED = 9;
 const TALL = LEG + SPAN + THICK / 2;
 const BEND = Math.PI * SPAN;
 const LONG = LEG * 2 + BEND;
 /** Where its bare steel tips start, along it. */
 const TIP = 25 / LONG;
+
+/** How far its ink goes round it. */
+const RIM = 2.5;
 
 /** Its middle line, red tip (0) to blue tip (1), foot at (0, 0), and which way is out. */
 function along(u: number): { p: Pt; out: Pt } {
@@ -60,15 +63,58 @@ function along(u: number): { p: Pt; out: Pt } {
   };
 }
 
-/** Where a spot on it shows: `sunk` world units down, cut off at the floor. */
+/** How far round the floor's cut across it comes, seen from the camera: at
+ * most, and for each unit of its half width. */
+const CUT_DEEP = 6,
+  CUT_ROUND = 0.42;
+/** How deep in the floor's plane the cut across it is at `x`, `sunk` world
+ * units down and `ink` wider all round: round under each leg, and under the
+ * bend once that is all that is left in the floor. */
+function cutAt(x: number, sunk: number, ink = 0) {
+  // How far over the middle of the bend the floor is.
+  const over = SPAN + THICK / 2 - sunk,
+    half = THICK / 2,
+    to =
+      over <= 0
+        ? SPAN + half
+        : Math.sqrt(Math.max(0, (SPAN + half) ** 2 - over ** 2)),
+    from =
+      over <= 0
+        ? SPAN - half
+        : Math.sqrt(Math.max(0, (SPAN - half) ** 2 - over ** 2)),
+    // One cut under the bend, or one under each leg.
+    middle = from > 0 ? (from + to) / 2 : 0,
+    wide = from > 0 ? (to - from) / 2 : to,
+    share = wide > 0 ? (Math.abs(x) - middle) / (wide + ink) : 1;
+  return (
+    (Math.min(CUT_DEEP, wide * CUT_ROUND) + ink) *
+    Math.sqrt(Math.max(0, 1 - share ** 2))
+  );
+}
+
+/** A spot on it, `sunk` world units down, and how far under the floor's cut
+ * it is: above it, less than nothing. `ink` goes past the cut and the tips. */
+function sunkSpot(sunk: number, u: number, off: number, ink: number) {
+  const { p, out } = along(u),
+    x = p.x + out.x * off,
+    floor = cutAt(x, sunk, ink),
+    past = u <= 0 || u >= 1 ? ink : 0,
+    y = p.y + out.y * off + sunk - past;
+  return { x, y: Math.min(floor, y), under: y - floor };
+}
+/** Where a spot on it shows, cut off at the floor. */
 const spot = (at: Pt, sunk: number, u: number, off: number): Pt => {
-  const { p, out } = along(u);
-  return {
-    x: at.x + p.x + out.x * off,
-    y: at.y + Math.min(0, p.y + out.y * off + sunk),
-  };
+  const { x, y } = sunkSpot(sunk, u, off, 0);
+  return { x: at.x + x, y: at.y + y };
 };
-/** A strip of it between two places along it and two depths across it. */
+
+/** Points along each end the floor cuts. */
+const CUT_STEPS = 6;
+/**
+ * A strip of it between two places along it and two depths across it, `ink`
+ * past the floor's cut. Only what stands out of the floor is drawn, and each
+ * leg the floor cuts ends on the cut itself.
+ */
 function strip(
   g: G,
   at: Pt,
@@ -76,26 +122,68 @@ function strip(
   [u0, u1]: readonly [number, number],
   [o0, o1]: readonly [number, number],
   color: number,
-  alpha = 1,
+  ink = 0,
 ) {
   const n = Math.max(1, Math.ceil((u1 - u0) * 30)),
-    line = (off: number) =>
-      Array.from({ length: n + 1 }, (_, i) =>
-        spot(at, sunk, u0 + ((u1 - u0) * i) / n, off),
-      );
-  g.fillStyle(color, alpha).fillPoints(
-    [...line(o0), ...line(o1).reverse()],
-    true,
-  );
+    us = Array.from({ length: n + 1 }, (_, i) => u0 + ((u1 - u0) * i) / n),
+    stands = (u: number) =>
+      Math.min(
+        sunkSpot(sunk, u, o0, ink).under,
+        sunkSpot(sunk, u, o1, ink).under,
+      ) < 0,
+    // Where it goes into the floor, between a place out of it and one in it.
+    enters = (out: number, under: number) => {
+      for (let i = 0; i < 8; i++) {
+        const mid = (out + under) / 2;
+        if (stands(mid)) out = mid;
+        else under = mid;
+      }
+      return out;
+    },
+    show = (x: number, y: number): Pt => ({ x: at.x + x, y: at.y + y }),
+    side = (run: number[], off: number) =>
+      run.map((u) => {
+        const { x, y } = sunkSpot(sunk, u, off, ink);
+        return show(x, y);
+      }),
+    // Along the cut from one depth to the other.
+    cut = (u: number, a: number, b: number) => {
+      const from = sunkSpot(sunk, u, a, ink).x,
+        to = sunkSpot(sunk, u, b, ink).x;
+      return Array.from({ length: CUT_STEPS - 1 }, (_, i) => {
+        const x = from + ((to - from) * (i + 1)) / CUT_STEPS;
+        return show(x, cutAt(x, sunk, ink));
+      });
+    };
+  g.fillStyle(color, 1);
+  for (let i = 0; i <= n; i++) {
+    if (!stands(us[i])) continue;
+    const first = i;
+    while (i < n && stands(us[i + 1])) i++;
+    const cutFirst = first > 0,
+      cutLast = i < n,
+      run = us.slice(first, i + 1);
+    if (cutFirst) run.unshift(enters(us[first], us[first - 1]));
+    if (cutLast) run.push(enters(us[i], us[i + 1]));
+    g.fillPoints(
+      [
+        ...side(run, o0),
+        ...(cutLast ? cut(run[run.length - 1], o0, o1) : []),
+        ...side(run, o1).reverse(),
+        ...(cutFirst ? cut(run[0], o1, o0) : []),
+      ],
+      true,
+    );
+  }
 }
 
-function horseshoe(g: G, at: Pt, sunk: number, accent: number) {
+export function horseshoe(g: G, at: Pt, sunk: number, accent: number) {
   const half = THICK / 2,
     back = { x: at.x + 7, y: at.y };
   if (sunk >= TALL) return;
   // Its far side, turned from the light, then its own ink.
-  strip(g, back, sunk, [0, 1], [-half - 2.5, half + 2.5], INK);
-  strip(g, at, sunk - 2.5, [0, 1], [-half - 2.5, half + 2.5], INK);
+  strip(g, back, sunk, [0, 1], [-half - RIM, half + RIM], INK, RIM);
+  strip(g, at, sunk, [0, 1], [-half - RIM, half + RIM], INK, RIM);
   for (const [span, color] of [
     [[0, 0.5], mixColour(RED, accent, 0.04)],
     [[0.5, 1], mixColour(BLUE, accent, 0.04)],

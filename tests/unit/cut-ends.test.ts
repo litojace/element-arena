@@ -1,4 +1,8 @@
 import { describe, expect, it } from "vitest";
+import {
+  BEDDED,
+  horseshoe,
+} from "../../apps/client/src/ultimate-fx/electromagnet";
 import { krakenArm } from "../../apps/client/src/ultimate-fx/kraken-arm";
 import { heals } from "../../apps/client/src/ultimate-fx/landslide";
 import {
@@ -10,6 +14,32 @@ import { fakeScene } from "./ultimate-scene";
 
 type Pt = { x: number; y: number };
 const lowest = (outline: Pt[]) => Math.max(...outline.map((p) => p.y));
+const RED = 0xe0403f,
+  INK = 0x1f1a33;
+
+/** What the magnet draws `sunk` down, each shape with its colour. */
+function magnet(sunk: number) {
+  const { graphics, outlines, paints } = fakeScene(),
+    g = graphics(),
+    colours: number[] = [],
+    fillPoints = g.fillPoints;
+  horseshoe(
+    new Proxy(g, {
+      get: (_t, key) =>
+        key === "fillPoints"
+          ? (...a: unknown[]) => {
+              colours.push(paints.at(-1)!);
+              return fillPoints(...a);
+            }
+          : g[key],
+    }),
+    { x: 500, y: 400 },
+    sunk,
+    RED,
+  );
+  return (colour: number) => outlines.filter((_, i) => colours[i] === colour);
+}
+
 /** Where a solid of an ultimate is cut, the cut has a shape and its ink. */
 describe("cut ends", () => {
   it("round a kraken's arm off where it comes through the floor", () => {
@@ -30,6 +60,23 @@ describe("cut ends", () => {
     // Round: only its middle is that low, not a side of it.
     const low = ink.filter((p) => p.y > foot - 1).map((p) => p.x);
     expect(Math.max(...low) - Math.min(...low)).toBeLessThan(16);
+  });
+
+  it("round the magnet off at the floor, inside its ink", () => {
+    for (const sunk of [BEDDED, 60, 100]) {
+      const shapes = magnet(sunk),
+        red = lowest(shapes(RED).flat());
+      expect(red, `${sunk} down`).toBeGreaterThan(402);
+      expect(lowest(shapes(INK).flat()), `${sunk} down`).toBeGreaterThan(
+        red + 1.5,
+      );
+    }
+  });
+
+  it("cut the magnet's legs one by one: nothing lies between them", () => {
+    // The gap is 73 wide, less the ink and the far side of a leg.
+    for (const { x, y } of magnet(100)(INK).flat())
+      expect(Math.abs(x - 500), `at ${x}, ${y}`).toBeGreaterThan(26);
   });
 
   it("close a wall that stops toward the camera with its end face", () => {
