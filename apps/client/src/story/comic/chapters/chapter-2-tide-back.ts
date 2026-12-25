@@ -5,6 +5,7 @@
 import { fartherBack, ROW } from "../backdrops/shallows-ground";
 import type { ComicActor, ComicPage } from "../comic-types";
 import { ORDER_ON_CHEST } from "./chapter-2";
+import { growingUp, liftedBy, type GrowingIce } from "./chapter-2-lift";
 import { rideDown, type RidePoint } from "./chapter-2-ride";
 import { fallingSplash } from "./chapter-2-splash";
 
@@ -28,7 +29,7 @@ const HOORAY: ComicActor["holds"] = [
  *  way there, from the crest on. On its belly it lies lower than it stands. */
 const IN_THE_WATER = { x: 90, bottom: 6 };
 const RAMP: RidePoint[] = [
-  { x: 73.5, bottom: 23 },
+  { x: 74.6, bottom: 22.1 },
   { x: 75.5, bottom: 21.3 },
   { x: 77.6, bottom: 19.3 },
   { x: 79, bottom: 17.8 },
@@ -38,6 +39,15 @@ const RAMP: RidePoint[] = [
   { x: 87, bottom: 7.4 },
   IN_THE_WATER,
 ];
+/** The small slide as it grows (13), and where Tidelotl stands as it does: on
+ *  the sand in the friends' row, then on the ice's crest. */
+const RAMP_GROWS: GrowingIce = {
+  foot: { x: 79, bottom: 7.9 },
+  from: 0.05,
+  at: 550,
+  ms: 700,
+};
+const LIFTED = { x: RAMP[0].x, stands: ROW.island, onIce: 23.5 };
 
 export const TIDE_BACK: ComicPage[] = [
   {
@@ -444,8 +454,9 @@ export const TIDE_BACK: ComicPage[] = [
           {
             picture: "shallows-ramp",
             spot: { x: 79, bottom: 4, height: 28 },
-            at: 550,
-            over: 700,
+            at: RAMP_GROWS.at,
+            over: 200,
+            grow: growingUp(RAMP_GROWS),
           },
           {
             // It floats on its belly: the water comes up its front, there
@@ -511,10 +522,13 @@ export const TIDE_BACK: ComicPage[] = [
             facing: "right",
             mood: "happy",
             light: 0.9,
-            begins: { x: -20, up: 13 },
-            // Up onto the crest, then down.
+            begins: {
+              x: LIFTED.x - IN_THE_WATER.x,
+              up: LIFTED.stands - IN_THE_WATER.bottom,
+            },
+            // The ice comes up under its feet and lifts it, then down it goes.
             legs: [
-              { at: 1300, ms: 350, to: { x: -16.5, up: 17 }, leap: 5 },
+              ...liftedBy(RAMP_GROWS, LIFTED, IN_THE_WATER),
               ...rideDown(RAMP, { at: 1650, ms: 700, pace: "faster" }),
             ],
             beats: [{ at: 1650, pose: "dash" }],
@@ -527,7 +541,7 @@ export const TIDE_BACK: ComicPage[] = [
         ],
         sounds: [
           {
-            // Over the slide's far end: clear of the king hopping up it.
+            // Over the slide's far end: clear of the king it lifts.
             text: "krik",
             x: 83,
             bottom: 58,
@@ -549,9 +563,9 @@ export const TIDE_BACK: ComicPage[] = [
           {
             who: "tidelotl",
             line: "story.ch2.tide.oneMoreGo",
-            left: 50,
-            right: 3,
-            top: 35,
+            left: 46,
+            right: 12,
+            top: 33,
             at: 3100,
           },
         ],

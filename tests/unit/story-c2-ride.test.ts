@@ -74,11 +74,15 @@ describe("chapter 2's rides down the ice", () => {
       const panel = panelOf(comic, page);
       const rider = panel.actors.find((a) => a.who === who)!;
       const edge = edgeOf(panel, picture);
+      const { grow } = panel.props!.find(
+        (p) => "picture" in p && p.picture === picture,
+      )!;
+      const whole = grow ? grow.at + grow.ms : -1;
       let seen = 0;
       for (let ms = 0; ms <= arrivesAt(rider); ms += 1000 / 30) {
         const way = wayAt(rider, ms);
-        // (A hop up onto the crest is no ride.)
-        if (way.going?.leap) continue;
+        // (Lifted by the ice as it grows is no ride: story-c2-lift.test.ts.)
+        if (ms <= whole) continue;
         const x = rider.spot.x + way.x;
         const i = edge.findIndex(
           (p, n) => n > 0 && x >= edge[n - 1].x && x < p.x,

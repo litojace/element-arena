@@ -48,7 +48,8 @@ export interface PoseOrder {
   mood?: Mood;
   /** Its eyes closed in sleep at the panel's end (ComicActor.asleep). */
   asleep?: boolean;
-  /** Its feet are on a floor we see (a villager's: cast/foot-shades.ts). */
+  /** Its feet are on a floor we see (a guest's: cast/foot-shades.ts, and a
+   *  Keeper's own shadow). */
   onFloor?: boolean;
 }
 

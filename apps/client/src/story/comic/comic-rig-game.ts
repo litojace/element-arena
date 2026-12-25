@@ -488,6 +488,7 @@ export class ComicRigGame {
           bears: f.bears,
           asleep: f.asleep,
           aloft: f.aloft,
+          ownShade: f.ownShade,
         },
         x,
         y,
