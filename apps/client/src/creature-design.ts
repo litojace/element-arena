@@ -2,6 +2,7 @@ import { underEarLayer } from "./skins/band-round-ear";
 import { onRaisedArm } from "./skins/arm-seat";
 import { onRaisedShoulder } from "./skins/shoulder-seat";
 import { sleeveOf } from "./skins/sleeves";
+import { underMantle } from "./skins/under-mantle";
 import { headSeat } from "./skins/head-seat";
 import { CHAMPION_LINE_MAX, CHAMPION_OUTLINE, outlined } from "./art-outline";
 import {
@@ -16,7 +17,7 @@ import {
 import { styleHalcyraBeak } from "./skins/halcyra-beaks";
 import { FACE, FRAME } from "./art/creature-scale";
 import { fightingEye, fightingLight, focusBrow } from "./art/focus-brow";
-import { takeOffHeld } from "./art/held-piece";
+import { pieceTakenOff, reforge, takeOffHeld } from "./art/held-piece";
 import { layPattern } from "./art/pattern-over";
 import {
   creaturePalette,
@@ -41,6 +42,7 @@ import { mark, markGroup } from "./art/marks";
 import { SKIN_ART, accessorySvg, type SkinArt } from "./skins/skin-art";
 import { redesignOf, type ArmPose } from "./champion-redesign/registry";
 import { layRedesign } from "./champion-redesign/draw";
+import { liftOverClothes } from "./champion-redesign/over-clothes";
 import { usedDefs } from "./champion-redesign/used-defs";
 /**
  * Original TussleTails creatures, authored as separately animated layers for the
@@ -1297,6 +1299,7 @@ function dressLayers(
   flat: Flat,
   raised: boolean,
 ) {
+  if (!raised) underMantle(id, dir, art, layers, prefix);
   // The champion's own pieces a Mythical swaps for its armour. Anatomy that
   // shares a layer with a swappable piece (Halcyra's beak, on the head-top
   // layer with its forehead gem and visor) is marked data-keep, the
@@ -1315,15 +1318,10 @@ function dressLayers(
   }
   // A skin that hands its champion something else takes the held piece off
   // (Tidefin's fin-blade, Pyranda's chestnut, Duskveil's lantern body).
-  const covered = redesignOf(id) && art.weapon?.covered,
-    off = art.heldOff ? "all" : covered;
+  const off = pieceTakenOff(art, !!redesignOf(id));
   if (off) takeOffHeld(layers, off);
   // A skin's re-forged weapon: Astrabun's mallet handle and head.
-  if (art.weapon)
-    for (const part of ["armR", "armL"] as const)
-      layers[part] = layers[part]
-        .replaceAll('fill="#b37a45"', `fill="${art.weapon.handle}"`)
-        .replaceAll('fill="#d29a5c"', `fill="${art.weapon.head}"`);
+  if (art.weapon) reforge(layers, art.weapon);
   if (art.pattern && !flat && !art.pattern.overCostume)
     layPattern(id, layers, art.pattern, look, prefix, dir);
   const stage = look.stage ?? 1;
@@ -1333,6 +1331,8 @@ function dressLayers(
       .filter((s) => stage >= s.stage)
       .map((s) => s.accessory),
   ];
+  /** How much of a layer is what a skin holds, under a redesigned arm. */
+  const inPaw: Partial<Record<CreaturePart, number>> = {};
   for (const a of extras)
     for (const [own, svg] of accessorySvg(a, id, dir, p, look.skin)) {
       // Headwear rides the head, not an animated crest; a back piece never
@@ -1342,7 +1342,18 @@ function dressLayers(
       const under = svg.startsWith(UNDER);
       const piece = under ? svg.slice(UNDER.length) : svg;
       const g = `<g class="skin-accessory skin-${a}">${raised ? (onRaisedShoulder(id, dir, part, piece) ?? onRaisedArm(id, dir, part, piece)) : piece}</g>`;
-      layers[part] = under && !raised ? g + layers[part] : layers[part] + g;
+      if (!under || raised) layers[part] += g;
+      else {
+        // What a paw closes over keeps its order: a costume's thing, then the
+        // finer pieces on it. Elsewhere the next piece goes under the last.
+        const held =
+          redesignOf(id) && (part === "armL" || part === "armR")
+            ? (inPaw[part] ?? 0)
+            : 0;
+        layers[part] =
+          layers[part].slice(0, held) + g + layers[part].slice(held);
+        inPaw[part] = held + g.length;
+      }
     }
   if (art.mythic)
     for (const [own, svg] of awakeningSvg(art.mythic, stage, id, dir, p)) {
@@ -1374,6 +1385,7 @@ function dressLayers(
   if (art.pattern && !flat && art.pattern.overCostume)
     layPattern(id, layers, art.pattern, look, prefix, dir);
   for (const [part, keep] of kept) layers[part] += keep;
+  liftOverClothes(layers);
   // Halcyra's beak, made for the skin's figure (skins/halcyra-beaks.ts).
   if (id === "halcyra")
     layers.flame = styleHalcyraBeak(

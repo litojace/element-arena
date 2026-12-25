@@ -54,6 +54,7 @@ import { markSpireSeen, spireSeenKeys } from "./spire-nudge";
 import { iconLabel } from "./menu-icons";
 import { coinChip, coins } from "./shop-ui";
 import { openMissions, type MissionsScreen } from "./screens/missions";
+import { loadPartyProgress, partyProgressOf } from "./party/party-progress";
 import {
   BOUNTY,
   MYTHIC_SHARDS,
@@ -118,6 +119,7 @@ import type { AdminPanel, AdminView } from "./admin-panel";
 import "./admin-panel.css";
 import { openProfile, type ProfileScreen } from "./screens/profile";
 import { openFriendCard } from "./screens/friend-card";
+import { loadStamps } from "./story/load-stamps";
 import type { HistoryQuery } from "./screens/match-history";
 import type { ProfileData } from "./screens/profile-view";
 import { openRanks, type RanksScreen } from "./screens/ranks";
@@ -132,6 +134,9 @@ import type { FriendsData, FriendsRoom } from "./screens/friends-view";
 import { authLine } from "./auth/auth-problem";
 import { ApiProblem, problemLine } from "./net/api-problem";
 import { askApi } from "./net/api-request";
+import type { NewItems } from "./new-marks/new-items";
+import { denItem, itemPlace, titleItem } from "./new-marks/item-place";
+import { hasWayMark, showWayMark } from "./new-marks/live-marks";
 import { ServerCopies } from "./server-copies";
 import { featureLocked } from "./feature-unlocks";
 import { curtainWaitsFor } from "./startup-curtain";
@@ -278,6 +283,8 @@ type Hooks = {
   notify: (message: string, kind?: "ok" | "warn" | "error") => void;
   /** Something was bought in the Shop, the Den or the pets' plans. */
   bought?: () => void;
+  /** The NEW marks (app/new-marks-wiring.ts); none in tests. */
+  newItems?: Pick<NewItems, "ids" | "looked" | "reload">;
   /** Running announcements from the admins, fetched at sign-in (announcements.ts). */
   announce?: (list: unknown) => void;
   onChange: () => void;
@@ -286,6 +293,8 @@ type Hooks = {
   onToken: (token: string) => void;
   beforeSignOut: () => Promise<void>;
   selectedCharacter?: () => CharacterId;
+  /** Open a fighter's page (the Lobby's Fighters screen). */
+  fighterPage?: (id: CharacterId) => void;
   /** Report another player's own picture (asks first; main.ts). */
   reportPhoto?: (photo: string, name: string) => Promise<void>;
   /** Make a fighter your Lobby fighter. */
@@ -955,9 +964,14 @@ export class AccountUI {
     }
   }
   async api(path: string, body?: unknown): Promise<unknown> {
-    await this.syncSharedSession();
     // Something changes on the server: every copy may be old now.
-    if (body !== undefined) this.forgetCopies();
+    return this.ask(path, body, body !== undefined);
+  }
+  /** Ask the server as this player. `changes`: what the screens keep may be
+   * old after it (api()); without it their copies stay. */
+  async ask(path: string, body?: unknown, changes = false): Promise<unknown> {
+    await this.syncSharedSession();
+    if (changes) this.forgetCopies();
     return askApi(path, this.session?.access_token, body);
   }
   /**
@@ -1047,6 +1061,7 @@ export class AccountUI {
    * moves the stage.
    */
   async chooseDen(den: DenId) {
+    this.hooks.newItems?.looked([denItem(den)]);
     const account = this.account?.id;
     const ask = ++this.denAsked;
     if (this.dens && this.dens.den !== den) {
@@ -1086,6 +1101,8 @@ export class AccountUI {
     };
     const dens = denStateOf(result);
     if (this.account?.id !== account) return dens;
+    // Bought from its own tile: they have looked at it.
+    this.hooks.newItems?.looked([denItem(den)], true);
     this.dens = dens;
     this.denSaved = dens.den;
     if (this.economy && typeof result.balance === "number")
@@ -1243,10 +1260,12 @@ export class AccountUI {
     // The player card: picture, name, level and the bar to the next one. No
     // title (owner, 4 Dec): the Profile and the Plaza show it, and the name
     // has the room.
+    const marked = hasWayMark(document.getElementById("account-profile"));
     root.innerHTML = this.account
       ? `<button class="quiet coin-button" id="account-coins" aria-label="${this.economy?.unlimitedCoins ? t("welcome.nav.shopUnlimited") : this.economy ? t("welcome.nav.shopCoins", { coins: coins(this.economy.balance) }) : t("welcome.nav.shopYour")}">${coinChip(this.economy?.balance, "", this.economy?.unlimitedCoins, true)}</button><button class="quiet" id="account-profile"><span class="account-avatar" data-champion="${this.hooks.selectedCharacter?.() ?? "voltkit"}" aria-hidden="true"></span><span class="account-name">${escape(this.account.displayName)}</span>${this.economy?.journey ? `<small class="nav-level">${t("welcome.nav.level", { level: playerLevel(this.economy.journey.xp).level })}</small><span class="nav-xp" aria-hidden="true"><i style="width:${Math.round(playerLevel(this.economy.journey.xp).percent)}%"></i></span>` : ""}</button>${this.account.isAdmin ? `<button class="quiet" id="account-admin" aria-label="Admin" title="Admin">${iconLabel("admin", "Admin")}</button>` : ""}<button class="quiet" id="account-logout" aria-label="${t("welcome.nav.logout")}" title="${t("welcome.nav.logout")}">${iconLabel("leave", t("welcome.nav.logout"))}</button>`
       : `<button class="quiet" id="account-login">${iconLabel("enter", t("welcome.auth.login"))}</button><button class="secondary" id="account-signup">${iconLabel("add-friend", t("welcome.nav.signup"))}</button>`;
     this.syncAvatar();
+    this.markNewTitles(marked);
     if (this.account) {
       // A second tap on the card or the coins closes the screen it opened,
       // as the rail's icons and the den icon close theirs. The coins close
@@ -1267,6 +1286,38 @@ export class AccountUI {
       element("account-login").onclick = () => this.showAuth("login");
       element("account-signup").onclick = () => this.showAuth("signup");
     }
+  }
+  /** The player card's quiet mark: a title not looked at yet. `still`: the
+   * card had it before it was drawn again. */
+  private markNewTitles(still = false) {
+    const card = document.getElementById("account-profile");
+    const ids = [...(this.hooks.newItems?.ids() ?? [])];
+    if (card)
+      showWayMark(
+        card,
+        ids.some((id) => itemPlace(id)?.picker === "titles"),
+        still,
+      );
+  }
+  /** New titles this copy of the account was asked again for. */
+  private titlesAskedFor = new Set<string>();
+  /** The NEW titles changed: the card, and the Profile if it is open. A
+   * title this copy of the account doesn't have yet is asked for, once. */
+  refreshNewTitles() {
+    this.markNewTitles();
+    this.profileScreen?.refresh();
+    if (!this.account) return;
+    const known = new Set(this.account.ownedTitles.map((x) => titleItem(x.id)));
+    const missing = [...(this.hooks.newItems?.ids() ?? [])].filter(
+      (id) =>
+        itemPlace(id)?.picker === "titles" &&
+        !known.has(id) &&
+        !this.titlesAskedFor.has(id),
+    );
+    if (!missing.length) return;
+    for (const id of missing) this.titlesAskedFor.add(id);
+    // Offline: the title is there at the next sign-in or refresh.
+    void this.refresh().catch(() => {});
   }
   /**
    * Log out on this device (the header's button, the title screen's Switch
@@ -1884,6 +1935,7 @@ export class AccountUI {
     const ask = ++this.economyAsk;
     // A match, a raid or a purchase changed records, ranks and raids too.
     this.forgetCopies();
+    void this.hooks.newItems?.reload();
     try {
       const economy = (await this.fetchCopy("/api/economy")) as Economy;
       if (version !== this.generation || ask !== this.economyAsk) return;
@@ -1940,6 +1992,7 @@ export class AccountUI {
       progress?: RaidProgress;
     };
     if (this.account?.id !== account) return;
+    this.hooks.newItems?.looked([item], true);
     this.raidLook = result.progress
       ? raidLookOf(result.progress)
       : ({ ...(this.raidLook ?? {}), [slot]: item } as RaidLoadout);
@@ -1957,6 +2010,10 @@ export class AccountUI {
   /** The Shop: Today, Skins, the Mythic Hall and Collections. */
   async showShop(section?: ShopSection, champion?: CharacterId) {
     return this.showFittingRoom("shop", section, champion);
+  }
+  /** The NEW marks changed: an open Shop or Wardrobe shows them. */
+  refreshFittingRoom() {
+    this.fittingRoom?.refresh();
   }
   /** Close the fitting room (another screen is opening). */
   closeFittingRoom() {
@@ -2018,6 +2075,7 @@ export class AccountUI {
     const request = ++this.fitRequest;
     const accountId = this.account?.id;
     const shown = [this.economy, this.fitProgress, this.fitLoading];
+    void this.hooks.newItems?.reload();
     const [economy, raids, pets] = await Promise.allSettled([
       this.fetchCopy("/api/economy"),
       this.fetchCopy("/api/raids"),
@@ -2104,7 +2162,10 @@ export class AccountUI {
         petsAt: this.petsAt,
         petsLoading: !this.pets && !this.petsProblem,
         petsProblem: this.petsProblem,
+        fresh: this.hooks.newItems?.ids(),
       }),
+      looked: (items: string[], sure?: boolean) =>
+        this.hooks.newItems?.looked(items, sure),
       pets: async (
         action: "try" | "rent" | "skin" | "choose",
         body: Record<string, string | null>,
@@ -2117,6 +2178,8 @@ export class AccountUI {
         same();
         this.pets = petStateOf(result.pets);
         this.petsAt = Date.now();
+        // A pet adopted, or a skin bought: in the Wardrobe now.
+        if (action !== "choose") void this.hooks.newItems?.reload();
         // Coins spent on a plan or a skin.
         if (this.economy)
           this.economy = { ...this.economy, balance: this.pets.balance };
@@ -2134,6 +2197,7 @@ export class AccountUI {
         same();
         this.economy = result.economy;
         this.hooks.bought?.();
+        void this.hooks.newItems?.reload();
         changed();
       },
       equipSkin: async (
@@ -2210,6 +2274,7 @@ export class AccountUI {
     const title = find();
     if (!title) throw new Error(`wear title: "${name}" is not on the account`);
     await this.api("/api/account/title", { titleId: title.id });
+    this.hooks.newItems?.looked([titleItem(title.id)], true);
     await this.refresh();
   }
   /** The open Journey panel, if any (UI remodel step 4). */
@@ -2257,6 +2322,7 @@ export class AccountUI {
               slot: item.slot,
               item: item.id,
             })) as { progress: RaidProgress };
+            this.hooks.newItems?.looked([item.id], true);
             this.raidLook = raidLookOf(result.progress);
             this.raidClears = bossClears(result.progress);
             this.syncAvatar();
@@ -2338,8 +2404,11 @@ export class AccountUI {
           problem: this.missionsProblem,
           loading: this.missionsLoading,
           gift: this.hooks.giftState?.() ?? null,
+          party: partyProgressOf(this.account?.id),
         }),
         openGift: () => this.hooks.openGift?.(),
+        openRaids: () =>
+          void this.showRaids(undefined, undefined, undefined, "party"),
         change: async (slot) => {
           if (this.account?.id !== accountId)
             throw new Error(t("welcome.session.missions"));
@@ -2361,6 +2430,9 @@ export class AccountUI {
       });
     }
     const screen = this.missionsScreen;
+    void loadPartyProgress(accountId, () =>
+      this.fetchCopy("/api/party-wins"),
+    ).then((loaded) => loaded && screen.isOpen && screen.refresh());
     const shown = this.economy;
     try {
       const economy = (await this.fetchCopy("/api/economy")) as Economy;
@@ -2387,7 +2459,7 @@ export class AccountUI {
   private profileHost?: HTMLElement;
   private profileData: Pick<
     ProfileData,
-    "progress" | "progressProblem" | "raids" | "nameStatus"
+    "progress" | "progressProblem" | "raids" | "nameStatus" | "stamps"
   > = { progress: null, raids: null, nameStatus: null };
   /**
    * The player card and profile: a panel inside the Lobby (HUD → your
@@ -2427,9 +2499,11 @@ export class AccountUI {
             avatar: this.avatar,
             canUsePhoto: this.canUsePhoto(),
             look: this.raidLook,
+            looks: this.economy?.looks,
             clears: this.raidClears,
             journey: this.economy?.journey,
             canDelete: !a.isAdmin,
+            fresh: this.hooks.newItems?.ids(),
           };
         },
         photo: async (file) => {
@@ -2442,6 +2516,7 @@ export class AccountUI {
             throw new Error(t("welcome.session.card"));
           await this.chooseAvatar(id);
         },
+        looked: (titleId) => this.hooks.newItems?.looked([titleItem(titleId)]),
         equip: async (titleId) => {
           if (this.account?.id !== accountId)
             throw new Error(t("welcome.session.card"));
@@ -2518,6 +2593,8 @@ export class AccountUI {
           void this.showRaids(boss, boss ? "rewards" : undefined),
         history: (q) => this.matchHistory(q),
         playBot: this.hooks.playBot,
+        // The Fighters screen is the Lobby's: no way to it from the Plaza.
+        fighterPage: host ? undefined : this.hooks.fighterPage,
         isFriend: (id) => this.isFriend(id),
         friendCard: (id) => void this.showFriendCard(id, false),
         onClose: () => (this.profileScreen = undefined),
@@ -2532,6 +2609,11 @@ export class AccountUI {
     void loadFounder(this.founderDeps()).then(() =>
       this.profileScreen?.refresh(),
     );
+    void loadStamps((path) => this.fetchCopy(path)).then((stamps) => {
+      if (this.account?.id !== accountId) return;
+      this.profileData = { ...this.profileData, stamps };
+      if (stamps.length) this.profileScreen?.refresh();
+    });
     await this.loadProfile(accountId);
   }
   /** The raw answers the card was last drawn from (the same: no redraw). */
@@ -2747,6 +2829,7 @@ export class AccountUI {
           return Promise.reject(new Error(t("welcome.session.friendCard")));
         return this.matchHistory(q);
       },
+      stamps: () => loadStamps((path) => this.fetchCopy(path), person.id),
       back: fromFriends ? () => void this.showFriends() : undefined,
       isFriend: (other) => this.isFriend(other),
       open: (other) => void this.showFriendCard(other, fromFriends),

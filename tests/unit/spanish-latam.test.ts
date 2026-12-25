@@ -17,7 +17,7 @@ const NOUNS = new Set(
     "amistad android bajíos bombardeos buscanúcleos césped ciudad correos deseos " +
     "dieciséis dificultad edad gravedad " +
     "huésped ipad libertad lealtad majestad mitad pared piedad polaroid " +
-    "raid soledad tempestad trofeos usted vacíos verdad voluntad void"
+    "raid soledad tempestad terquedad trofeos usted vacíos verdad voluntad void"
   ).split(" "),
 );
 /** Orders that end like a quality ("velocidad"). */

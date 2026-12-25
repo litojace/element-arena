@@ -23,6 +23,15 @@ export const creatureParts: CreaturePart[] = [
   "hat",
 ];
 
+/** The same where the arms hang from under the torso (Redesign.armsUnder). */
+const ARMS_UNDER: CreaturePart[] = creatureParts.flatMap((part) =>
+  part === "body"
+    ? (["armL", "armR", "body"] as const)
+    : part === "armL" || part === "armR"
+      ? []
+      : [part],
+);
+
 /**
  * The parts from back to front as the front view draws them. Mystowl's wings
  * are its arms, folded at its sides, so its back piece (a cape's torn corners,
@@ -30,7 +39,9 @@ export const creatureParts: CreaturePart[] = [
  * ring that spins. On redesigned bodies only: today's look stays as it is.
  */
 export function frontPartOrder(id: CharacterId): CreaturePart[] {
-  if (id !== "mystowl" || !redesignOf(id)) return creatureParts;
+  const design = redesignOf(id);
+  if (design?.armsUnder === true) return ARMS_UNDER;
+  if (id !== "mystowl" || !design) return creatureParts;
   return [
     "tail",
     "backpiece",

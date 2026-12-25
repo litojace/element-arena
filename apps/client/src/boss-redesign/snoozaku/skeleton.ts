@@ -12,6 +12,7 @@ import {
   TRUNK_TIP,
 } from "../../boss-snoozaku-art";
 import type { Phase, SnoozakuPose, SnoozakuTrunk } from "../../boss-snoozaku";
+import type { Grows } from "../../boss-lent-parts";
 import { scaled, type Affine } from "../kit/affine";
 import type { SnoozakuTemper } from "./temper";
 
@@ -58,6 +59,8 @@ export interface SnoozakuBuild {
   cap: SnoozakuCap[];
   /** Where the trunk grows out of the face, on the head: an attack draws one. */
   trunkAt: Pt[];
+  /** What that trunk is like on this body; unset, as on today's. */
+  trunkGrows?: Grows;
   /** The trunk's tip and the eyes, on the head (none from behind; a redesign's tip is where its breath comes out past the head). */
   tip(view: number, trunk: SnoozakuTrunk): Pt | null;
   /** From behind, its notes and bubbles pass behind it. */

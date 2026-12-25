@@ -15,7 +15,7 @@ import {
 import { leaf } from "../plants";
 import type { Redesign, RedesignView } from "../registry";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
-import { bodyOf, furOf, glossyNose, headOf, napeTicks } from "./base";
+import { belted, bodyOf, furOf, glossyNose, headOf, napeTicks } from "./base";
 import { moss } from "./garden";
 import { matte, metal, spiral } from "./materials";
 import { blush, type Kit } from "./soft";
@@ -266,9 +266,11 @@ const pebble = (k: Kit, t: Tones, x: number) =>
 /** A leather belt with a brass buckle and a pouch of pebbles on the hip. */
 const belt = (k: Kit, t: Tones, side: boolean) => {
   const [from, to, hip, buckle] = side
-      ? [76, 127, 92, 80]
-      : [71, 129, 127, 100],
+      ? [76, 127, 115, 78]
+      : [71, 129, 114, 96],
     mid = (from + to) / 2;
+  // Seen from the side, the buckle in front is narrow.
+  const half = side ? 3 : 5;
   const stones = [
     [-4, -7, 4.6],
     [4.4, -7.6, 4],
@@ -284,11 +286,11 @@ const belt = (k: Kit, t: Tones, side: boolean) => {
       ' stroke-width="1.9"',
     ) +
     path(
-      `M${buckle - 5} ${side ? 153 : 157}h10v8.4h-10Z`,
+      `M${buckle - half} ${side ? 153 : 157}h${half * 2}v8.4h${-half * 2}Z`,
       metal(
         k,
         "buckle",
-        [buckle - 5, 154, buckle + 5, 166],
+        [buckle - half, 154, buckle + half, 166],
         "#e7b553",
         t.p.dark,
       ),
@@ -331,12 +333,16 @@ export const wombolderPolished: Redesign = {
     const look = (x: number) => eye(x, palette.glow, 6.6, 9);
     return {
       layers: {
-        ...bodyOf(k, dir, {
-          sleeve,
-          fur: t.fur,
-          belly: t.belly,
-          rest: ARM_POSES.wombolder,
-        }),
+        ...belted(
+          bodyOf(k, dir, {
+            sleeve,
+            fur: t.fur,
+            belly: t.belly,
+            rest: ARM_POSES.wombolder,
+          }),
+          back ? "" : belt(k, t, side),
+          { dir, replaced, armsHang: true },
+        ),
         ...(arms === "raised" &&
           raisedArms(k, dir, {
             fur: t.fur,
@@ -361,7 +367,6 @@ export const wombolderPolished: Redesign = {
         flame: replaced.includes("flame")
           ? ""
           : onItsSide(pebble(k, t, side ? 104 : 112), dir),
-        scarf: back ? "" : belt(k, t, side),
       },
       defs: k.take(),
     };

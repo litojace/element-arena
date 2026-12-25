@@ -37,6 +37,7 @@ export const HUA_ART: Record<string, SkinArt> = Object.fromEntries(
       ...(id === "duskveil" || id === "pyranda" || id === "tidefin"
         ? { heldOff: true }
         : {}),
+      ...(id === "tidefin" ? { onPole: true } : {}),
       // The Tuer Ye's mallet is a clay-red pestle with a gold head.
       ...(id === "astrabun"
         ? { weapon: { handle: "#c8402e", head: "#f2c14e" } }

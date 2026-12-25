@@ -1011,7 +1011,7 @@ const lines: Lines<typeof shop> = {
     "한밤의 인디고와 플래티넘, 하트를 품은 쐐기돌 보석. 이 게임을 함께 만들어 준 증표예요",
   "shop.reward.founder-aura": "창립 오라",
   "shop.reward.founder-aura.text":
-    "작은 보석 여덟 개가 왕관처럼 빙글빙글 돌아요. 하트를 품은 쐐기돌 보석과 플래티넘 브릴리언트가 번갈아 반짝여요. 응원해 준 당신은 주인공이에요",
+    "작은 돌 아치들이 당신을 빙 둘러요. 쐐기돌마다 하트가 쏙. 등불이 아치 사이를 산책하며 하트를 하나씩 켜요. 이 게임, 당신과 함께 지었어요",
 
   "shop.arcade.crown-chase": "왕관 쟁탈전",
   "shop.arcade.meteor-mayhem": "메테오 대소동",
@@ -1192,6 +1192,18 @@ const lines: Lines<typeof shop> = {
   "shop.reward.trails-end-entrance": "오솔길 끝 등장",
   "shop.reward.trails-end-entrance.text":
     "바위가 쿵 떨어져 쩍 갈라지면 복슬복슬한 양털이 가득, 호박빛 불꽃이 흩어져요. 돌양털 골짜기의 별을 전부 모은 증거",
+  // Won with friends (docs/party-wins.md).
+  "shop.reward.besties-frame": "단짝 프레임",
+  "shop.reward.besties-frame.text":
+    "팔찌 하나, 단짝 둘. 서로 다른 7일에 친구와 이기면 받아요",
+  "shop.reward.high-five-finale": "하이파이브",
+  "shop.reward.high-five-finale.text":
+    "바로 옆에서 큼직한 두 발이 짝! 서로 다른 15일에 친구와 이기면 받아요",
+  "shop.title.better-together": "함께라서 좋아",
+  "shop.title.squad-goals": "최강 친구들",
+  "shop.title.partners-in-climb": "등반 파트너",
+  "shop.title.dream-team": "드림팀",
+  "shop.title.inseparable": "찰떡궁합",
   "shop.title.weekend-champion": "주말 챔피언",
   "shop.title.newbie": "뉴비",
   "shop.title.pupil": "견습생",

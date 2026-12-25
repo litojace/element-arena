@@ -8,6 +8,7 @@ import {
   CARD_FLAT,
   drawAura,
   EARNED_AURAS,
+  PACK_AURAS,
   SHOP_AURAS,
 } from "../../apps/client/src/skins/auras";
 import { AURA_ROOM, type G } from "../../apps/client/src/skins/auras/aura-kit";
@@ -20,7 +21,6 @@ import {
   besideFaces,
   drawnBy,
   FLOORS,
-  founderDrawnBy,
   HEADS,
   hidesFeet,
   layer,
@@ -72,13 +72,10 @@ it("every aura the Shop sells has its own drawing", () => {
 
 it("no two auras share a silhouette, on any floor", () => {
   for (const flat of FLOORS) {
-    const seen = [
-      ...IDS.map((id) => ({
-        id,
-        cells: silhouette(drawnBy(id, { flat, t: 1200 })),
-      })),
-      { id: "founder", cells: silhouette(founderDrawnBy({ flat, t: 1200 })) },
-    ];
+    const seen = IDS.map((id) => ({
+      id,
+      cells: silhouette(drawnBy(id, { flat, t: 1200 })),
+    }));
     seen.forEach((a, i) => {
       expect(a.cells.size, `${a.id} is there`).toBeGreaterThan(30);
       for (const b of seen.slice(i + 1))
@@ -142,7 +139,7 @@ it.each(IDS.filter((id) => ![...LIGHT, ...RUNS_BEHIND].includes(id)))(
   60_000,
 );
 
-it.each(Object.keys(EARNED_AURAS))(
+it.each(Object.keys({ ...EARNED_AURAS, ...PACK_AURAS }))(
   "nothing of %s stands beside a face, all round",
   (id) => {
     const beside = new Set<string>();

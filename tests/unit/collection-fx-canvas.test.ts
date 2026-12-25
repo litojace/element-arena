@@ -14,7 +14,6 @@ it("draws Look effects only with calls the thumbnail canvas has", () => {
   const fx = [
     "apps/client/src/skins/collection-fx.ts",
     "apps/client/src/skins/raid-entrance-fx.ts",
-    "apps/client/src/skins/founder-aura-fx.ts",
     ...readdirSync(SCENES).map((f) => `${SCENES}/${f}`),
   ]
     .map((f) => readFileSync(f, "utf8"))

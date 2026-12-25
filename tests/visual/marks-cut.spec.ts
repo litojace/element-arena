@@ -91,6 +91,29 @@ test("the marks check passes the Lobby and finds a note cut under its heading, u
   }
 });
 
+// A list with the same cut note twice: in sight, and under its fold. Outside
+// the list, where the second would be, something draws exactly while the
+// check has the boxes lifted, as a butterfly over the Plaza's grass did under
+// the Wardrobe (24 Dec).
+test("the marks check judges a note in its list's sight, not one scrolled out of it", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 667, height: 375 });
+  await page.setContent(`<style>
+      body { margin: 0; background: #f6ead2; color: #111 }
+      .list { height: 100px; overflow-y: auto }
+      small { display: block; margin-top: 40px; overflow: hidden; white-space: nowrap; font: 700 20px/0.8 sans-serif }
+      .far { margin-top: 120px }
+      i { position: fixed; left: 0; top: 101px; width: 300px; height: 200px; background: #111; opacity: 0 }
+      body:has([data-marks-lift]) i { opacity: 1 }
+      :root[data-marks-clear] i { opacity: 0 !important }
+    </style>
+    <div class="list"><small class="near">Ế Ắ Ố</small><small class="far">Ế Ắ Ố</small></div><i></i>`);
+  const { found } = await marksCut(page);
+  expect(found, found.join("; ")).toHaveLength(1);
+  expect(found[0]).toContain("small.near");
+});
+
 // A tiny line loses one mark, on a phone and on a plain screen: "ĐANG CHỌN
 // CHẾ ĐỘ" in the Lobby's status card read "CHÊ" (23 Dec). The acute stands
 // on the circumflex still showing under the cut, which is the box's own
@@ -120,6 +143,17 @@ for (const scale of [1, 2, 3])
         document.body.append(card);
       });
       await settle(page);
+      // The page refuses to decode one more picture, as Chromium does when
+      // it holds many (png.ts): the check doesn't ask it to.
+      await page.evaluate(() => {
+        HTMLImageElement.prototype.decode = () =>
+          Promise.reject(
+            new DOMException(
+              "The source image cannot be decoded.",
+              "EncodingError",
+            ),
+          );
+      });
       const { found } = await marksCut(page);
       expect(
         found.filter((f) => f.startsWith("small.marks-")),

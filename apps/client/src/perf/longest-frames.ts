@@ -5,8 +5,8 @@
  * The report counted freezes but not their cause (22 Dec 2026: on the
  * owner's Moto the first match of every session froze once, for over
  * 250 ms, and later ones never did). Three cases look alike there and need
- * different fixes: our script held the page, the browser's style and layout
- * did, or the page was free and the graphics side was busy. Only a frame
+ * different fixes: our script held the page, the browser's own work did, or
+ * the page waited for the graphics side (`blocked` near 0). Only a frame
  * over LONG_FRAME costs anything here.
  */
 import type { NearMoment } from "./fight-moments";
@@ -40,12 +40,18 @@ export interface LongestFrame {
   /** Our own step in it, game logic and draw calls (ms). */
   work?: number;
   /**
-   * How long the page's main thread was in long animation frames meanwhile
-   * (ms), and how much of that was script and how much style, layout and
-   * paint. A long frame with little of it was waiting on the graphics side.
+   * How much of it the browser's long animation frames covered (ms), and
+   * how much of that was script and how much style, layout and paint. Not a
+   * busy main thread: such an entry stays open until its frame is drawn, so
+   * `main` also counts waiting (22 Dec 2026: 579 ms with the page idle).
    * Only from browsers that tell (Chrome, the Android app).
    */
   main?: number;
+  /**
+   * How long the main thread was held past 50 ms in those entries: near 0
+   * in a long frame, the page was waiting (the compositor or the GPU).
+   */
+  blocked?: number;
   script?: number;
   render?: number;
   /** What started its longest script. */
@@ -66,19 +72,23 @@ export function frameSplit(
   entries: readonly LongFrame[],
   from: number,
   to: number,
-): Required<Pick<LongestFrame, "main" | "script" | "render">> & {
+): Required<Pick<LongestFrame, "main" | "blocked" | "script" | "render">> & {
   by?: ScriptKind;
 } {
   const within = (start: number, end: number) =>
     Math.max(0, Math.min(end, to) - Math.max(start, from));
   let main = 0,
+    blocked = 0,
     script = 0,
     render = 0,
     longest = 0,
     by: ScriptKind | undefined;
   for (const f of entries) {
     const end = f.startTime + f.duration;
-    main += within(f.startTime, end);
+    const inside = within(f.startTime, end);
+    main += inside;
+    // The browser doesn't say when in the entry it was held.
+    blocked += Math.min(inside, f.blockingDuration);
     if (f.styleAndLayoutStart > 0) render += within(f.styleAndLayoutStart, end);
     for (const s of f.scripts) {
       const ms = within(s.startTime, s.startTime + s.duration);
@@ -89,7 +99,7 @@ export function frameSplit(
       }
     }
   }
-  return { main, script, render, by };
+  return { main, blocked, script, render, by };
 }
 
 export class LongestFrames {
@@ -134,6 +144,7 @@ export class LongestFrames {
         ...(split
           ? {
               main: Math.round(split.main),
+              blocked: Math.round(split.blocked),
               script: Math.round(split.script),
               render: Math.round(split.render),
               ...(split.by ? { by: split.by } : {}),

@@ -715,15 +715,36 @@ export function drawFxParticle(
   return false;
 }
 
+/** How dark a puff is in its middle. */
+const PUFF_ALPHA = 0.35;
+/** A soft puff's discs, one in the other: together as dark as a flat one. */
+const SOFT_PUFF = { discs: 7, widest: 1.45, fadeIn: 0.15 };
+
+/** A puff with no edge, coming in as gently as it goes. */
+function softPuff(
+  g: Phaser.GameObjects.Graphics,
+  p: FxParticle & { age: number },
+  r: number,
+  fade: number,
+) {
+  const { discs, widest, fadeIn } = SOFT_PUFF;
+  const alpha = PUFF_ALPHA * fade * Math.min(1, p.age / fadeIn);
+  g.fillStyle(p.color, 1 - (1 - alpha) ** (1 / discs));
+  for (let i = 1; i <= discs; i++)
+    g.fillCircle(p.x, p.y, (r * widest * i) / discs);
+}
+
 /**
  * Draw any particle: the skin shapes above plus the rig's own (dot, bubble,
  * puff, pebble, spark, star). Shared by the rig and the Shop/Wardrobe live
- * thumbnails so both show exactly the same effect.
+ * thumbnails so both show exactly the same effect. `softPuffs`: seen close
+ * (AnimationPose.softPuffs).
  */
 export function drawAnyParticle(
   g: Phaser.GameObjects.Graphics,
   particle: FxParticle & { age: number },
   linearFade: number,
+  softPuffs = false,
 ) {
   // Over-life shaping: size, colour ramp, a fade-in, an eased fade-out and
   // a sway. Plain particles pass straight through.
@@ -755,9 +776,11 @@ export function drawAnyParticle(
     g.fillStyle(p.color, 0.85 * fade).fillCircle(p.x, p.y, s);
   else if (p.shape === "bubble")
     g.lineStyle(1.2, p.color, 0.8 * fade).strokeCircle(p.x, p.y, s);
-  else if (p.shape === "puff")
-    g.fillStyle(p.color, 0.35 * fade).fillCircle(p.x, p.y, s * (1 + p.age * 2));
-  else if (p.shape === "pebble")
+  else if (p.shape === "puff") {
+    const r = s * (1 + p.age * 2);
+    if (softPuffs) softPuff(g, p, r, fade);
+    else g.fillStyle(p.color, PUFF_ALPHA * fade).fillCircle(p.x, p.y, r);
+  } else if (p.shape === "pebble")
     g.fillStyle(p.color, fade)
       .fillTriangle(p.x - s, p.y, p.x, p.y - s * 0.8, p.x + s, p.y)
       .fillTriangle(p.x - s, p.y, p.x, p.y + s * 0.7, p.x + s, p.y);

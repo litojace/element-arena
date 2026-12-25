@@ -1,0 +1,56 @@
+{
+  "story-rumble": {
+    "phone": -14.7,
+    "full": -16.6,
+    "recipePhone": -39.7,
+    "recipeFull": -41.3
+  },
+  "story-whistle": {
+    "phone": -13.2,
+    "full": -14.4,
+    "recipePhone": -40.8,
+    "recipeFull": -41.7
+  },
+  "story-crystal-chime": {
+    "phone": -15.3,
+    "full": -18.4,
+    "recipePhone": -42.7,
+    "recipeFull": -43.3
+  },
+  "story-snort": {
+    "phone": -16.5,
+    "full": -17.9,
+    "recipePhone": -34.4,
+    "recipeFull": -35.8
+  },
+  "story-settle": {
+    "phone": -17.8,
+    "full": -19.6,
+    "recipePhone": -42,
+    "recipeFull": -43.2
+  },
+  "story-pebbles": {
+    "phone": -24.6,
+    "full": -25.9,
+    "recipePhone": -43.1,
+    "recipeFull": -44.7
+  },
+  "story-bonk": {
+    "phone": -22.6,
+    "full": -17.8,
+    "recipePhone": -31.3,
+    "recipeFull": -35
+  },
+  "story-water": {
+    "phone": -19.7,
+    "full": -20.9,
+    "recipePhone": -41.1,
+    "recipeFull": -42.4
+  },
+  "story-bubble": {
+    "phone": -14,
+    "full": -16.3,
+    "recipePhone": -39.4,
+    "recipeFull": -42.6
+  }
+}

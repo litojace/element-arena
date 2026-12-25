@@ -1,4 +1,10 @@
-import { inPawOr } from "./arm-seat";
+import {
+  buttBelow,
+  hipLayer,
+  holdingPaw,
+  inPawOr,
+  type PropSpot,
+} from "./arm-seat";
 import { tiedRound } from "./head-stretch";
 import type { CharacterId } from "@arena/shared";
 import {
@@ -23,12 +29,23 @@ const GOLD = "#f2c14e",
   SHIRT = "#f4ecd8";
 const cx = (k: Kit) => k.C + k.side * 3;
 /**
+ * The grappling hook on Coilemur's belt: at the hip, and on a redesigned one
+ * clear of the arm that hangs there, on the belly side in front and behind it
+ * in profile.
+ */
+export const hookSpot = (k: Kit): readonly [number, number] => {
+  const paw = k.back ? null : holdingPaw(k);
+  if (paw) return [paw.seat.rest[0] - paw.ahead * 20, k.B - 4];
+  const hip = k.back ? k.L - 8 : k.side ? k.C - k.side * 9 : k.R + 8;
+  return [hip, k.B - 4];
+};
+/**
  * The top of the lookout's lantern pole (Lumoth): out at its left side, clear
  * of the face and wings; ahead in profile. From behind it is the nearest
  * piece (`scarf`) on today's body, and in the far paw on a redesigned one.
  */
-export const lookoutLantern = (k: Kit) =>
-  inPawOr(k, [5, -22], {
+export const lookoutLantern = (k: Kit): PropSpot =>
+  inPawOr<PropSpot>(k, k.side ? [22, -20] : [28, -25], {
     part: k.back ? "scarf" : "flame",
     x: k.back ? k.L - 16 : k.side ? k.C + k.side * 26 : k.R + 16,
     y: k.B - 18,
@@ -961,7 +978,7 @@ export const PIRATES: Partial<Record<CharacterId, Design>> = {
     // On the scarf layer: it rides the torso (swaying a touch, never with
     // the living flame) and is drawn over the arms, so it shows in profile.
     k.put(
-      "scarf",
+      hipLayer(k, "scarf"),
       k.line(`M${lx} ${ly - 16}V${ly - 10}`, "#3a2a1c", 1.4) +
         k.path(
           `M${lx - 6} ${ly - 9}L${lx} ${ly - 14}L${lx + 6} ${ly - 9}Z`,
@@ -1159,16 +1176,17 @@ export const PIRATES: Partial<Record<CharacterId, Design>> = {
     // The lookout holds its lantern out on a short pole at its left side,
     // clear of the face and wings: the viewer's right from the front, left
     // from behind, held out ahead in profile.
-    const { part, x: px, y: py } = lookoutLantern(k);
+    const { part, x: px, y: py, paw } = lookoutLantern(k);
+    // Out of a redesigned paw, its butt below the fist.
+    const foot = paw
+      ? buttBelow(paw, [px, py - 8], 11)
+      : [px - (k.side ? k.side * 18 : k.back ? -10 : 10), py + 22];
     k.put(
       part,
-      k.line(
-        `M${px - (k.side ? k.side * 18 : k.back ? -10 : 10)} ${py + 22}L${px} ${py - 8}`,
-        "#7a5a3a",
-        2.4,
-      ) +
+      k.line(`M${foot.join(" ")}L${px} ${py - 8}`, "#7a5a3a", 2.4) +
         k.line(`M${px} ${py - 8}V${py - 2}`, "#3a2a1c", 1.2) +
         `<g transform="translate(${px} ${py - 2}) scale(1.3) translate(${-px} ${-(py - 2)})">${lantern(px, py - 2)}</g>`,
+      !!paw,
     );
     // The watch cap: a knit dome with stripes, a turned-up cuff and a pom.
     const x = k.hx + k.side * 2,
@@ -1347,6 +1365,7 @@ export const PIRATES: Partial<Record<CharacterId, Design>> = {
     const blue = "#2f5d8c",
       rope = "#c8a26a",
       lamp = "#ffcf5a";
+    const [hx, hy] = hookSpot(k);
     const ropeLine = (x0: number, y0: number, x1: number, y1: number) =>
       k.line(`M${x0} ${y0}L${x1} ${y1}`, "#8a6a3a", 6) +
       k.line(`M${x0} ${y0}L${x1} ${y1}`, rope, 4.4) +
@@ -1382,7 +1401,10 @@ export const PIRATES: Partial<Record<CharacterId, Design>> = {
       k.put(
         "body",
         torso(k, "#f4ecd8", stripes) +
-          profile(k, k.C, ropeLine(k.C - 10, k.T, k.C + 12, k.B - 8)),
+          // Side on, the rope comes round to the hip that the hook hangs at.
+          (holdingPaw(k)
+            ? ropeLine(k.C + k.side * 10, k.T, hx, hy - 11)
+            : profile(k, k.C, ropeLine(k.C - 10, k.T, k.C + 12, k.B - 8))),
       );
     else
       k.put(
@@ -1391,10 +1413,8 @@ export const PIRATES: Partial<Record<CharacterId, Design>> = {
           ropeLine(k.L + 2, k.T - 1, k.R - 4, k.B - 6),
       );
     // The grappling hook at its left hip.
-    const hx = k.back ? k.L - 8 : k.side ? k.C - k.side * 9 : k.R + 8,
-      hy = k.B - 4;
     k.put(
-      "flame",
+      hipLayer(k, "flame"),
       k.line(`M${hx} ${hy - 12}V${hy + 4}`, "#7a7f8a", 2) +
         k.lume(
           "twinkle",
