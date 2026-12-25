@@ -429,8 +429,16 @@ The owner approves these as rules, not only as words:
 - **60 days' notice** before the game closes; coins and packs go off sale the
   day it is announced.
 
-Still to come: the owner's word on the whole page, on the privacy changes and
-on publishing.
+- **The words of both pages** ("Duyệt và giữ ở Anh"): the Terms, second draft,
+  and every changed line of the privacy page, the one on guest accounts
+  included. Any change of meaning from now on goes back to the owner first;
+  `tests/unit/legal-drafts.test.ts` holds the approved words and fails on any
+  change.
+- **The Founder pack stays on sale in the United Kingdom.** The coin packs start
+  without it (section 7).
+
+**Publishing is not approved yet.** It happens on the day 2.0 comes out: the
+owner is asked again then, and the legal name is filled in at that moment.
 
 ### Left open on purpose
 
@@ -450,7 +458,8 @@ Business and Professions Code (AB 2426).
 
 On 2.0's branch, so that all of it goes up in the merge of 2.0, never before.
 
-1. Fill in what is open. Take out the draft notice, the questions,
+1. Fill in the legal name, and put the fingerprint the test then prints in
+   `tests/unit/legal-drafts.test.ts`. Take out the draft notice, the questions,
    `data-legal-draft` and the `noindex` line, and write the date.
 2. Move it to `apps/client/public/terms.html`. Add `terms` to `PAGES` and to
    the link rule in `apps/site/tools/legal-pages.mjs`, run it, and add the page
@@ -458,6 +467,9 @@ On 2.0's branch, so that all of it goes up in the merge of 2.0, never before.
 3. Link it from the footers of the website, the Privacy page and the Support
    page, and beside the privacy policy in the game.
 4. Publish the privacy page's new words with it (section 4): the same date.
+   Its first lines get the legal name too ("TussleTails is run by {NAME}, an
+   independent developer in the United States"): a new line, which the owner
+   sees and approves that day.
 5. Set `TERMS_VERSION` in `packages/shared/src/terms.ts` to that date. From
    that deploy on, the 2.0 app and the browser game ask, and the links show.
    `tests/unit/legal-drafts.test.ts` fails if only one of the two is done.
@@ -524,8 +536,8 @@ read at the source.
   did we find anything from the Competition and Markets Authority on in-game
   currency as such; the older
   [principles for online and app-based games](https://www.gov.uk/government/publications/principles-for-online-and-app-based-games)
-  (2014) ask for clear prices. The Founder pack is on sale there today, which
-  this doesn't change: the same question for a lawyer.
+  (2014) ask for clear prices. The Founder pack stays on sale there (the owner,
+  25 Dec 2026): the same question for a lawyer.
 - **Switzerland: on sale.** Swiss law has no general right to cancel an online
   purchase
   ([the government's page for small businesses](https://www.kmu.admin.ch/en/what-is-a-cancellation-right),

@@ -15,3 +15,24 @@ export function legalDraftsIn(folder) {
       readFileSync(path.join(folder, file), "utf8").includes(DRAFT_MARK),
   );
 }
+
+/**
+ * A legal page's own words, in one line: without its markup, the draft notice
+ * and the questions at the end, which go when it is published. So the words
+ * can be held to what the owner approved, before and after publishing.
+ */
+export function legalWords(html) {
+  const main = /<main[\s\S]*<\/main\s*>/.exec(html)?.[0];
+  if (!main) throw new Error("legalWords: the page has no <main>");
+  return main
+    .replace(/<section id="questions"[\s\S]*?<\/section\s*>/, "")
+    .replace(
+      /<p class="callout">\s*<strong>This is a draft[\s\S]*?<\/p\s*>/,
+      "",
+    )
+    .replace(/<svg[\s\S]*?<\/svg\s*>/g, "")
+    .replace(/<\/?(?:a|b|em|i|mark|span|strong)(?:\s[^>]*)?>/g, "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}

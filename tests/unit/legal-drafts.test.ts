@@ -1,9 +1,14 @@
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { licenseLine, termsUrl } from "../../apps/client/src/legal/terms-page";
 import { TERMS_VERSION } from "../../packages/shared/src/terms";
-import { DRAFT_MARK, legalDraftsIn } from "../../scripts/legal-drafts.mjs";
+import {
+  DRAFT_MARK,
+  legalDraftsIn,
+  legalWords,
+} from "../../scripts/legal-drafts.mjs";
 
 // Legal pages the owner and a lawyer haven't approved yet live in
 // apps/client/legal-drafts/, which nothing serves. The game's build copies
@@ -24,6 +29,42 @@ describe("the Terms page and the game", () => {
     if (TERMS_VERSION) expect(TERMS_VERSION).toMatch(/^\d{4}-\d\d-\d\d$/);
     expect(termsUrl() !== null).toBe(published);
     expect(licenseLine().includes("<a ")).toBe(published);
+  });
+});
+
+// The words the owner approved on 25 Dec 2026, as a fingerprint
+// (docs/coin-packs-store-drafts.md, section 6). A page moves from the drafts
+// to `published` with the same words.
+const APPROVED = [
+  { draft: "terms.html", published: "terms.html", words: "b14dca71a6e89f86" },
+  {
+    draft: "privacy-2-0.html",
+    published: "privacy.html",
+    words: "bb76a27deda44492",
+  },
+];
+
+describe("the words the owner approved", () => {
+  it.each(APPROVED)("$draft still says them", ({ draft, published, words }) => {
+    const waiting = path.join(DRAFTS, draft);
+    const file = existsSync(waiting)
+      ? waiting
+      : path.join(ROOT, "apps/client/public", published);
+    const now = createHash("sha256")
+      .update(legalWords(readFileSync(file, "utf8")))
+      .digest("hex")
+      .slice(0, 16);
+    expect(
+      now,
+      `${path.relative(ROOT, file)} changed. Any change of meaning goes to the owner first; then put the new fingerprint (${now}) here`,
+    ).toBe(words);
+  });
+
+  it("are read without the page's markup, notice and questions", () => {
+    const page = `<main id="main"><p class="callout"><strong>This is a draft.</strong> No.</p>
+      <p>You must be <mark>at least</mark> 13.</p>
+      <section id="questions"><p>Why?</p></section ></main >`;
+    expect(legalWords(page)).toBe("You must be at least 13.");
   });
 });
 
