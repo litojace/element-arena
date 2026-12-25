@@ -83,6 +83,8 @@ export interface BallOptions {
   seed?: number;
   /** A person's hand: degrees the aim is off, px the run-up is off (sd). */
   aimOff?: number;
+  /** … or off by exactly this, one way or the other (degrees). */
+  aimError?: number;
   sideOff?: number;
 }
 export interface BallResult {
@@ -100,6 +102,8 @@ export interface BallResult {
   turned: number;
   /** … and the server's from where you aimed (degrees, mean; `shots`). */
   offAim: number;
+  /** Each kick: how far off the goal, and whether it went in. */
+  taken: { far: number; in: boolean }[];
 }
 
 /** An ordered link (as over a WebSocket): never overtakes. */
@@ -181,6 +185,7 @@ export function playBall(o: BallOptions): BallResult {
   /** The server's ball at each of its ticks, on its own clock (ms). */
   const truth: { t: number; x: number; y: number; lock: number }[] = [];
   let goals = 0;
+  const taken: BallResult["taken"] = [];
   const up = new Link<() => void>(() => oneWay + random() * jitter),
     down = new Link<PlazaState>(() => oneWay + random() * jitter);
   let nextTick = 0,
@@ -195,8 +200,10 @@ export function playBall(o: BallOptions): BallResult {
         continue;
       }
       for (const e of world.step(1 / PLAZA.tick, T0 + nextTick))
-        if (e.type === "goal" && e.key === "me" && match.ball.x > GOAL.x)
+        if (e.type === "goal" && e.key === "me" && match.ball.x > GOAL.x) {
           goals++;
+          if (taken.length && t < kickedAt + 2000) taken.at(-1)!.in = true;
+        }
       truth.push({
         t: nextTick,
         x: match.ball.x,
@@ -244,7 +251,12 @@ export function playBall(o: BallOptions): BallResult {
   const newPlan = () => ({
     side: normal() * (o.sideOff ?? 8),
     aimY: GOAL.y + (random() - 0.5) * 0.6 * (PLAZA_PITCH.gy1 - PLAZA_PITCH.gy0),
-    off: (normal() * (o.aimOff ?? 5) * Math.PI) / 180,
+    off:
+      ((o.aimError === undefined
+        ? normal() * (o.aimOff ?? 5)
+        : o.aimError * (random() < 0.5 ? -1 : 1)) *
+        Math.PI) /
+      180,
   });
   const putDown = () => {
     Object.assign(match.ball, plazaBallStart(), {
@@ -452,6 +464,7 @@ export function playBall(o: BallOptions): BallResult {
       if (counts && t - kickedAt > 1000 && t > waitTo) {
         kicks++;
         kickedAt = t;
+        taken.push({ far: Math.hypot(GOAL.x - b.x, GOAL.y - b.y), in: false });
         aimed.push({ at: t, to: run?.to ?? Math.atan2(want.y, want.x) });
         if (o.drill === "shots") {
           // The shot is away: watch it, then put the ball down again.
@@ -537,6 +550,7 @@ export function playBall(o: BallOptions): BallResult {
     perMinute: [one(goals / (t / 60_000)), one(pitch.score[1] / (t / 60_000))],
     turned: one(mean(turned)),
     offAim: one(mean(offAim)),
+    taken,
   };
 }
 

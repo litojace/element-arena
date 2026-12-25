@@ -87,6 +87,9 @@ export interface PitchGoal {
   scorer: number | null;
 }
 
+/** Tuned for a contest (scripts/perf/plaza-goal-rates.ts, five-minute
+ * matches of one person and a bot against two): an aim 5 degrees off wins
+ * about 6-3, one 15 degrees off 3-4. */
 export const PITCH_BOT = {
   /** How often a bot thinks (ms). */
   think: 50,
@@ -94,24 +97,24 @@ export const PITCH_BOT = {
    * can catch it), and along its goal line. */
   pace: 0.82,
   carry: 0.6,
-  guard: 0.4,
+  guard: 0.6,
   jog: 0.5,
   easy: 0.45,
   /** The ball taken off it by the other side: this long out of it (s). */
-  beaten: 1,
+  beaten: 0.4,
   /** Its shot: speed (px/s), from how far of the goal, how often (s), and
    * how far off it can go (degrees either way). */
   kick: 600,
   range: 260,
-  every: 1.8,
+  every: 1.2,
   miss: 13,
   /** With the ball this near its own goal line it boots it away (px). */
   clear: 240,
   /** Keeping goal while its teammate goes for the ball: how far off the
    * line, and how far either way of the middle (px). */
-  line: 34,
-  upfield: 240,
-  posts: 24,
+  line: 50,
+  upfield: 120,
+  posts: 45,
   /** Chasing back: how much it runs home against out to the side (px, to
    * 70 to the side). */
   chase: 190,

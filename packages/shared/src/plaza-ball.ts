@@ -53,8 +53,11 @@ export const PLAZA_KICK = {
    * again (s): a shot back past your own feet isn't stopped by them. */
   shy: 0.25,
   /** A shot aimed beside the goal you attack is turned to its mouth by at
-   * most this much (degrees), and this far inside the posts (px). */
-  pull: 8,
+   * most this much (degrees), and this far inside the posts (px). Light:
+   * from half the pitch a shot 10 degrees off the goal's middle goes in 82
+   * times in 100 (59 without), one 15 degrees off never. At 8 it went in 82
+   * times too (scripts/perf/plaza-goal-rates.ts). */
+  pull: 3,
   inside: 14,
   /** Running through the ball in a dash: this much of the way is where you
    * aim, the rest where the ball lay from you. */

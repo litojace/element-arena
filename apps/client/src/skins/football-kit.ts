@@ -34,8 +34,6 @@ export const KIT_WHITE: Cloth = {
 };
 const NAVY: Cloth = { light: "#3b4568", mid: "#232a45", dark: "#141829" };
 export const KIT_INK = "#1a1a2b";
-let DESIGN: "a" | "b" = (globalThis as any).__kitDesign ?? "a";
-export const setDesign = (d: "a" | "b") => (DESIGN = d);
 
 /** What a champion's own body shapes are filled with (version 1, then 2.0). */
 const BODY_FILL = /fill="url\(#[\w-]+-(?:body|arm[LRN]?|stub\d+)\)"/;
@@ -133,29 +131,23 @@ function sew(
   );
 }
 
-/** The two sides' patterns: shapes tell them apart where colour doesn't. */
+/** The two sides' patterns, so shapes tell them apart where colour doesn't.
+ * Blue: upright stripes. Red: hoops. A plain field behind the number. */
 function shirtPrint(side: 0 | 1, x: number, back: boolean) {
-  if (DESIGN === "a")
-    // Blue: upright stripes. Red: hoops. A plain field behind the number.
-    return side === 0
-      ? [-22, -11, 0, 11, 22]
-          .filter((dx) => !back || Math.abs(dx) > 12)
-          .map((dx) => rect(x + dx - 2.6, 90, 5.2, 80, KIT_WHITE.mid))
-          .join("")
-      : [117, 129, 141]
-          .map((y) =>
-            back
-              ? rect(x - 40, y, 27, 5.6, KIT_WHITE.mid) +
-                rect(x + 13, y, 27, 5.6, KIT_WHITE.mid)
-              : rect(x - 50, y, 100, 5.6, KIT_WHITE.mid),
-          )
-          .join("");
-  // Blue: one band across the chest. Red: a sash from the shoulder.
-  if (back) return "";
-  return side === 0
-    ? rect(x - 50, 127, 100, 9, KIT_WHITE.mid) +
-        rect(x - 50, 138, 100, 2, KIT_WHITE.mid)
-    : `<path d="M${x - 34} 104L${x - 22} 104L${x + 34} 150L${x + 34} 164Z" fill="${KIT_WHITE.mid}"/>`;
+  const white = (x: number, y: number, w: number, h: number) =>
+    rect(x, y, w, h, KIT_WHITE.mid);
+  if (side === 0)
+    return [-22, -11, 0, 11, 22]
+      .filter((dx) => !back || Math.abs(dx) > 12)
+      .map((dx) => white(x + dx - 2.6, 90, 5.2, 80))
+      .join("");
+  return [117, 129, 141]
+    .map((y) =>
+      back
+        ? white(x - 40, y, 27, 5.6) + white(x + 13, y, 27, 5.6)
+        : white(x - 50, y, 100, 5.6),
+    )
+    .join("");
 }
 
 /** Dress a drawn champion: its own neck cloth, belt and blade come off. */
@@ -169,15 +161,7 @@ export function wearFootballKit(
     // A right view is the left drawing mirrored, and so is what is sewn on it.
     face = dir === "left" || dir === "right" ? -1 : 0;
   const cloth = KIT_CLOTH[kit.side];
-  const shorts =
-    DESIGN === "a"
-      ? kit.side === 0
-        ? cloth
-        : KIT_WHITE
-      : kit.side === 0
-        ? KIT_WHITE
-        : NAVY;
-  const socks = DESIGN === "a" ? cloth : kit.side === 0 ? cloth : cloth;
+  const shorts = kit.side === 0 ? cloth : KIT_WHITE;
   layers.scarf = "";
   for (const part of Object.keys(layers) as CreaturePart[])
     layers[part] = layers[part].replace(HELD, "").replace(BLADE_GUARD, "");
@@ -250,7 +234,7 @@ export function wearFootballKit(
     dress(
       part,
       (s) =>
-        sew(`${id}-${part}-sock`, s, "M40 160H160V168H40Z", socks, "", 0.4) +
+        sew(`${id}-${part}-sock`, s, "M40 160H160V168H40Z", cloth, "", 0.4) +
         sew(
           `${id}-${part}-boot`,
           s,
