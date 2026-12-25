@@ -84,7 +84,7 @@ import {
 } from "../fighter-art";
 import { STAGE_FLOOR_Y } from "../ground";
 import { stagePicture } from "../art/stage-picture";
-import { withStillCosmetics } from "../art/still-cosmetics";
+import { bringsAny, withStillCosmetics } from "../art/still-cosmetics";
 import { lowGraphics } from "../graphics-quality";
 import { creatureSvg, type SkinLook } from "../creature-design";
 import { previewViewBox } from "../shop-preview-layout";
@@ -755,8 +755,8 @@ function stillFighter(
     ),
     { champion, skin, aura: look.aura, ultimate: action === "ultimate" },
     // The piece whose button is pressed, as one still moment of it.
-    (action === "entrance" || action === "victory") && look[action]
-      ? { slot: action, id: look[action] }
+    action === "entrance" || action === "victory"
+      ? { slot: action, id: look[action], skin: skin?.skin }
       : undefined,
   );
 }
@@ -838,10 +838,11 @@ function stageMarkup(view: FitView, d: FitData) {
     worn === "mythical"
       ? t("fighters.play.ultimateTitle")
       : t("fighters.when.ultimate");
-  // Low's still fighter plays only a piece it wears: with none, its button
-  // would change nothing.
+  // Low's still fighter plays only what it wears or its skin brings: with
+  // neither, the button would change nothing.
   const playable = (slot: "entrance" | "victory") =>
-    !d.low || !!outfit.look[slot];
+    !d.low ||
+    bringsAny({ slot, id: outfit.look[slot], skin: outfit.skin?.skin });
   const play = (
     action: FitView["action"],
     icon: "enter" | "sparkle" | "battle",

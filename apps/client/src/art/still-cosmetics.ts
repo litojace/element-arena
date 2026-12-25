@@ -11,8 +11,9 @@ import { createQuietQueue, type QuietQueue } from "./quiet-queue";
 import {
   paintStillPiece,
   PIECE_BOX,
-  type WornPiece,
+  type PlayedPiece,
 } from "./still-piece-paint";
+import { playedPieces, stillSkinPiece } from "../skins/still-skin-piece";
 
 /**
  * Low's stages (the Lobby and its seats, the roster, the Wardrobe, the pick
@@ -86,11 +87,11 @@ const canPaint = () =>
 export function withStillCosmetics(
   svg: string,
   wearer: StillWearer,
-  piece?: WornPiece,
+  piece?: PlayedPiece,
 ): string {
   // Outside in: the piece's scene behind, and its sparks before, all it wears.
   const pairs = [
-    ...(piece ? [piecePair(piece, wearer)] : []),
+    ...(piece && bringsAny(piece) ? [piecePair(piece, wearer)] : []),
     ...(hasStillCosmetics(wearer) ? [wornPair(wearer)] : []),
   ];
   if (!pairs.length || !canPaint()) return svg;
@@ -119,14 +120,14 @@ export interface StillScene {
 /**
  * `piece` on `champion`'s ground, in a stage's own `viewBox`. Painted like
  * any look, in a quiet moment once the markup is on the page. Undefined
- * where the page can't paint.
+ * where the page can't paint, or `piece` brings nothing.
  */
 export function stillScene(
-  piece: WornPiece,
+  piece: PlayedPiece,
   champion: StillWearer["champion"],
   viewBox: string,
 ): StillScene | undefined {
-  if (!canPaint()) return undefined;
+  if (!canPaint() || !bringsAny(piece)) return undefined;
   const pair = piecePair(piece, { champion });
   const pictures = picturesOf(pair, ahead);
   const side = (at: Side) =>
@@ -150,9 +151,17 @@ const wornPair = (wearer: StillWearer): Pair => ({
   box: boxOf(wearer),
   draw: (behind, front) => paintStillCosmetics(behind, front, wearer),
 });
+/** Whether there is anything to show. */
+export const bringsAny = ({ slot, id, skin }: PlayedPiece) =>
+  playedPieces(slot, skin, id).length > 0;
 /** The Entrance or Victory it plays, on that champion's ground. */
-const piecePair = (piece: WornPiece, { champion }: StillWearer): Pair => ({
-  key: JSON.stringify([champion, piece.slot, piece.id]),
+const piecePair = (piece: PlayedPiece, { champion }: StillWearer): Pair => ({
+  key: JSON.stringify([
+    champion,
+    piece.slot,
+    piece.id ?? null,
+    stillSkinPiece(piece.slot, piece.skin) ? piece.skin : null,
+  ]),
   box: PIECE_BOX,
   *draw(behind, front) {
     paintStillPiece(behind, front, piece, champion);
