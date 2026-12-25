@@ -278,7 +278,9 @@ const POSTS = [
     name: "plaza",
     kind: "shot",
     el: EL.shadow,
-    art: ui("plaza/12.png"),
+    // 2.0: frame 10, every player in a default look (skins are held), the
+    // whole crowd and every name in sight (25 Dec run on game-2-0 646df1ed8).
+    art: ui(`plaza/${LAUNCH ? "10" : "12"}.png`),
     eyebrow: `The Plaza · up to ${PLAZA.capacity} players`,
     title: "Hang out between fights.",
     line: `Bounce pads, a ball pitch, a dash track, a photo spot, and an Orb Shower every ${ORB_SHOWER.everyMs / 60_000} minutes.`,
@@ -354,6 +356,9 @@ p { margin: 0; font: 600 34px/1.3 Archivo; color: var(--ink); text-wrap: pretty;
 .play { align-self: flex-start; background: var(--ink); padding: 18px 40px; transform: skewX(-10deg); box-shadow: 12px 10px 0 var(--hot); }
 .play span { display: block; transform: skewX(10deg); font: 400 46px/1 Anton; text-transform: uppercase; letter-spacing: .02em; color: #ffd65b; white-space: nowrap; }
 /* PLAY's word is gold for every fighter, as the game's PLAY (#673). */
+${LAUNCH ? `/* 2.0: every headline of two or more lines gets the roster feed's spacing
+   (LEAD, 25 Dec: HANG OUT almost touched BETWEEN FIGHTS.). */
+h1 { line-height: 1.12; }` : ""}
 ${LAUNCH ? `/* 2.0: PLAY is a gold block on every post (gold is what to press, --gold),
    ink words, with 1.1em of gold either side of them (CLAUDE.md rule 5). */
 .play, .words .play { background: #ffd65b !important; padding: 18px 52px; }
@@ -1333,37 +1338,67 @@ print("; ".join(out))`, shot, JSON.stringify(boxes)], { encoding: "utf8" }).trim
     throw new Error(`${name}: the champion meets a label (within ${LABEL_GAP} px): ${met}`);
 }
 
-/** Room between a headline's two parts (title and accent), px. */
+/** Room between any two lines of a headline, px. */
 const HEADLINE_GAP = 6;
 /**
- * A headline's title and its accent (h1 and h1 em, which may sit on two
- * lines) never touch: each drawn alone on nothing, and the title's ink
- * grown by HEADLINE_GAP must not meet the accent's (LEAD, 25 Dec: the Q's
- * tail of SAME SQUAD ran into NEW GLOW-UP on the square roster).
+ * No two lines of a headline (h1, its accent included) touch: each word is
+ * wrapped in a span, the words are grouped by the line they sit on, each
+ * line is drawn alone on nothing, and the ink of every line grown by
+ * HEADLINE_GAP must not meet the next line's (LEAD, 25 Dec: the Q's tail of
+ * SAME SQUAD ran into NEW GLOW-UP; HANG OUT almost touched BETWEEN FIGHTS.).
  */
 async function headlineClear(page, name) {
-  if (!(await page.$("h1 em"))) return;
-  const only = async (css, file) => {
+  if (!(await page.$("h1"))) return;
+  // A string, so no bundler helper is needed in the page.
+  const lines = await page.evaluate(`(() => {
+    const h = document.querySelector("h1");
+    const walk = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walk.nextNode()) nodes.push(walk.currentNode);
+    for (const n of nodes) {
+      const parts = n.textContent.split(/(\\s+)/);
+      const frag = document.createDocumentFragment();
+      for (const p of parts) {
+        if (!p) continue;
+        if (/^\\s+$/.test(p)) frag.append(p);
+        else { const s = document.createElement("span"); s.className = "hl-word"; s.textContent = p; frag.append(s); }
+      }
+      n.replaceWith(frag);
+    }
+    const tops = [];
+    for (const w of h.querySelectorAll(".hl-word")) {
+      const t = Math.round(w.getBoundingClientRect().top);
+      let i = tops.findIndex((x) => Math.abs(x - t) < 8);
+      if (i < 0) { tops.push(t); i = tops.length - 1; }
+      w.dataset.line = String(i);
+    }
+    return tops.length;
+  })()`);
+  if (lines < 2) return;
+  const shots = [];
+  for (let i = 0; i < lines; i++) {
     const tag = await page.addStyleTag({
-      content: `body * { visibility: hidden !important; } html, body, .page { background: transparent !important; } h1, h1 * { visibility: visible !important; text-shadow: none !important; } ${css}`,
+      content: `body * { visibility: hidden !important; } html, body, .page { background: transparent !important; } h1 .hl-word[data-line="${i}"] { visibility: visible !important; text-shadow: none !important; }`,
     });
+    const file = path.join(TMP, `line${i}.png`);
     await page.screenshot({ path: file, omitBackground: true });
     await tag.evaluate((el) => el.remove());
-  };
-  const title = path.join(TMP, "title.png"), accent = path.join(TMP, "accent.png");
-  await only("h1 em { visibility: hidden !important; }", title);
-  await only("h1 { color: transparent !important; } h1 em { color: #000 !important; }", accent);
+    shots.push(file);
+  }
   const met = execFileSync("python3", ["-c", `
 import sys
 import numpy as np
 from PIL import Image, ImageFilter
-t = Image.open(sys.argv[1]).getchannel("A").point(lambda v: 255 if v > 24 else 0)
-a = np.asarray(Image.open(sys.argv[2]).getchannel("A")) > 24
 g = ${HEADLINE_GAP}
-grown = np.asarray(t.filter(ImageFilter.MaxFilter(2 * g + 1))) > 0
-print(int((grown & a).sum()))`, title, accent], { encoding: "utf8" }).trim();
-  if (Number(met))
-    throw new Error(`${name}: the headline's title and accent touch (within ${HEADLINE_GAP} px, ${met} px)`);
+ink = [Image.open(f).getchannel("A").point(lambda v: 255 if v > 24 else 0) for f in sys.argv[1:]]
+out = []
+for i in range(len(ink) - 1):
+    grown = np.asarray(ink[i].filter(ImageFilter.MaxFilter(2 * g + 1))) > 0
+    n = int((grown & (np.asarray(ink[i + 1]) > 0)).sum())
+    if n: out.append(f"lines {i + 1} and {i + 2} ({n} px)")
+print("; ".join(out))`, ...shots], { encoding: "utf8" }).trim();
+  if (met)
+    throw new Error(`${name}: headline lines touch (within ${HEADLINE_GAP} px): ${met}`);
 }
 
 async function shoot(page, html, [w, h], file, type = "jpeg") {
