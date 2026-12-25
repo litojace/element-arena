@@ -1,4 +1,5 @@
 import { mixHex } from "../../champion-markings";
+import type { PartViews } from "../../animation/part-point";
 import { alongSpine, flat, line, type Pt } from "../kit";
 import type {
   ArmSeat,
@@ -187,6 +188,45 @@ const pawOf = ({ spine }: RestingArm) => {
 };
 /** The palm of a raised arm, as it is drawn (raised-arm.ts). */
 const PALM = { down: [113.8, 156], left: [90, 151] } as const;
+/** A paw in the art of each view and of a raised arm (animation/part-point.ts). */
+export type PawSpot = readonly [
+  part: "armL" | "armR",
+  x: number,
+  y: number,
+  views: PartViews,
+];
+const across = ([x, y]: readonly [number, number]) => [f(200 - x), y] as const;
+/**
+ * Where the paws of a champion with these arms are, for what leaves them (its
+ * moves: fx-bits/landmarks.ts). One that holds something has no raised drawing,
+ * and its arms are drawn mirrored from behind (REAR_ARMS_MIRRORED).
+ */
+export function pawSpots(rest: ArmRest): { left: PawSpot; right: PawSpot } {
+  const right = pawOf(rest.hold ?? rest.front),
+    left = across(pawOf(rest.left ?? rest.front)),
+    near = rest.holdSide ?? rest.side,
+    behind = rest.hold ? across : (at: typeof right) => at;
+  return {
+    left: [
+      "armL",
+      ...left,
+      {
+        side: rest.far && pawOf(rest.far),
+        back: behind(left),
+        raised: across(PALM.down),
+      },
+    ],
+    right: [
+      "armR",
+      ...right,
+      {
+        side: near && pawOf(near),
+        back: behind(right),
+        ...(!rest.hold && { raised: PALM.down, sideRaised: PALM.left }),
+      },
+    ],
+  };
+}
 /** Where the skins' small held things go, at rest and on a raised palm. */
 export function seatsOf(rest: ArmRest) {
   const seat = (arm: RestingArm, raised: ArmSeat["raised"], turn: number) => ({

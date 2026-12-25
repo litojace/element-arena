@@ -1,5 +1,7 @@
 import type { CharacterId } from "@arena/shared";
 import type { PartViews } from "../animation/part-point";
+import { ARM_POSES } from "../champion-redesign/plush/arm-poses";
+import { pawSpots } from "../champion-redesign/plush/arm-rest";
 import type { Follow } from "../fx-kits";
 import type { Pt } from "../ultimate-fx/lightning";
 
@@ -14,25 +16,23 @@ import type { Pt } from "../ultimate-fx/lightning";
  * The numbers are the art's own units, before its proportions: a place read
  * off a finished picture first has `proportioned` undone.
  * tests/visual/landmarks.spec.ts holds every one to its champion's drawing.
+ * Paws are read off the arms as they are drawn (arm-poses.ts), so a new pose
+ * takes its moves along.
  */
 type Part = Parameters<NonNullable<Follow["part"]>>[0];
 type Landmark = readonly [part: Part, x: number, y: number, views?: PartViews];
 
+const PAWS = {
+  voltkit: pawSpots(ARM_POSES.voltkit),
+  auralynx: pawSpots(ARM_POSES.auralynx),
+  astrabun: pawSpots(ARM_POSES.astrabun),
+};
+
 export const LANDMARKS = {
   voltkit: {
     tail: ["tail", 164, 92, { side: [164, 92], back: [36, 92] }],
-    pawL: [
-      "armL",
-      59,
-      152,
-      { side: [61, 148], back: [59, 152], raised: [85, 156] },
-    ],
-    pawR: [
-      "armR",
-      141,
-      152,
-      { side: [95, 149], back: [141, 152], raised: [115, 156] },
-    ],
+    pawL: PAWS.voltkit.left,
+    pawR: PAWS.voltkit.right,
   },
   tidefin: {
     /** The tip of the coral blade; the paw, in a costume that takes it off. */
@@ -62,12 +62,7 @@ export const LANDMARKS = {
     fin: ["armR", 168, 124, { side: [153, 126], back: [168, 124] }],
   },
   auralynx: {
-    paw: [
-      "armR",
-      156,
-      141,
-      { side: [75, 143], back: [156, 141], raised: [115, 156] },
-    ],
+    paw: PAWS.auralynx.right,
   },
   mystowl: {
     /** The jewel on its forehead, its third eye. */
@@ -76,15 +71,10 @@ export const LANDMARKS = {
     belly: ["body", 100, 142],
   },
   astrabun: {
-    // From the side the far paw is behind the belly.
-    pawL: [
-      "armL",
-      73,
-      155,
-      { side: [100, 150], back: [128, 155], raised: [84, 154] },
-    ],
+    // From the side the far paw is behind the belly, and not drawn.
+    pawL: PAWS.astrabun.left,
     /** The paw round its little mallet. */
-    pawR: ["armR", 141, 150, { side: [84, 150], back: [59, 150] }],
+    pawR: PAWS.astrabun.right,
   },
   // Its snout is long: seen from the side, the mouth is at the tip of it, or
   // on the edge of its jaw for what leaves it downward.
