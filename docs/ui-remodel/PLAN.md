@@ -1205,7 +1205,7 @@ see below). Not verified: a real phone, and Safari's engine.
   bot match. Already red: Leave room / raid / match in Settings, Exit test
   mode, Leave practice, Stop watching on a watched match. Return to lobby
   after a match with players stays as it is (it keeps you in the room).
-  `rooms.spec.ts` and `mobile-results.spec.ts` check the colours.
+  `rooms.spec.ts` and `leave-red.spec.ts` check the colours.
 - The server now logs the reason when an account request fails with an
   unexpected error (`[api] GET /path failed: …`). Before, a player saw
   only "Account service failed" or "Invalid request." and the logs said

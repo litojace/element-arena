@@ -28,11 +28,16 @@ import {
   footprint,
   footprintScale,
   LOBBY_FLOOR_Y,
+  lobbyGround,
   STAGE_FLOOR_Y,
   groundDrop,
   menuFootprint,
   menuFootprintScale,
 } from "../../apps/client/src/ground";
+import {
+  SELECTION_PREVIEW,
+  stageGroundPoint,
+} from "../../apps/client/src/shop-preview-layout";
 import { PLAZA_AURA_FLAT } from "../../apps/client/src/plaza/plaza-cosmetics";
 import { mainSourceText } from "./source-files";
 
@@ -158,6 +163,25 @@ describe("the ground a champion stands on", () => {
     // The Lobby's floor is the same for every fighter: no per-fighter shift.
     for (const css of ["lobby.css", "themes/poster/lobby-party.css"])
       expect(read(css)).not.toContain("--ground-shift");
+  });
+  it("gives the results' stage the aura's own ground point and the shadow round it", () => {
+    // owner, 25 Dec: on the podium the shadow, the feet and the aura each had
+    // a middle of their own. The Lobby's box shows 202 art units from y -12.
+    for (const id of FIGHTER_IDS) {
+      const { line, wide, deep } = lobbyGround(id),
+        aura = stageGroundPoint(
+          SELECTION_PREVIEW,
+          id,
+          stageLift(id, LOBBY_FLOOR_Y),
+          true,
+        );
+      expect(line * 202 - 12, id).toBeCloseTo(aura.y / 2 - 40, 2);
+      expect((wide * 202) / 2, id).toBeCloseTo(menuShadow(id).rx, 6);
+      expect((deep * 202) / 2, id).toBeCloseTo(menuShadow(id).ry, 6);
+    }
+    const css = read("themes/poster/results.css");
+    expect(css).toContain("transform-origin: 50% calc(var(--ground) * 100%)");
+    expect(css).not.toMatch(/88%;|\* 0\.12\)/);
   });
   it("is one shadow under the feet on the stage art: no spots beside it", () => {
     for (const id of FIGHTER_IDS) {

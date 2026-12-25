@@ -10,6 +10,7 @@
  * (tests/unit/startup-bundle.test.ts, scripts/verify-pwa.mjs).
  */
 export { battleCurves } from "./battle-curves";
+export { ResultsStage } from "./results/stage/stage";
 export { generateGraphicsTexture } from "./graphics-bake";
 export { queueBossSkillSheet } from "./boss-skills/kit/sheets";
 export { prepareBossSkills } from "./boss-skills/draw";

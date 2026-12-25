@@ -16,6 +16,7 @@ import type Phaser from "phaser";
 import type { SceneLayers } from "../stage-scene/scene-canvas";
 import type { PlayedLook } from "../shop-preview-layout";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
+import { beatenMove } from "./beaten-move";
 import { expressionFor, squashFor } from "./expression";
 import {
   ENTRANCES,
@@ -23,6 +24,7 @@ import {
   MIN_WIDTH,
   SETTLED,
   VICTORIES,
+  ease,
   keepHeadRigid,
   type MoveAccent,
   type MoveStage,
@@ -54,6 +56,7 @@ import {
 import { HeldMallet } from "./held-mallet";
 import { drawnOnCanvas, RigRings } from "./rig-rings";
 import {
+  headKey,
   moodKey,
   raisedArt,
   wornLayers,
@@ -173,6 +176,10 @@ const CREST_ROOT: Partial<Record<CharacterId, number>> = {
 const HEAD_TOP_ART = 55;
 /** How high a floating champion (HOVERING) hovers, rig units, at rest. */
 const HOVER_LIFT = 6;
+/** How much lower Duskveil's wisps circle while it is beaten, rig units. */
+const BEATEN_WISP_DROP = 9;
+/** When a held move is back on the ground (AnimationPose.landed), seconds. */
+const TOUCHDOWN = [1.9, 2.4] as const;
 /** How much higher Auralynx floats as it meditates, idle, rig units. */
 const MEDITATE_LIFT = 5;
 /** How many ms a floating champion's bob takes for one radian. */
@@ -294,6 +301,8 @@ export class FighterRig {
   private images = new Map<Part, Phaser.GameObjects.Image>();
   private effects: Phaser.GameObjects.Graphics;
   private dir: Facing = "down";
+  /** The chin lies over the scarf (frontPartOrder). */
+  private chinOver = false;
   private previousRotations = new Map<Part, number>();
   private carriedRotation = 0;
   /** How far a raised arm is turned to start from its resting paw. */
@@ -332,6 +341,14 @@ export class FighterRig {
   /** How far off the ground its move has it this frame, rig units, a
    *  floating champion's steady hover left out. */
   lift = 0;
+  /** How far aside its move has it this frame, rig units. */
+  aside = 0;
+  /**
+   * On the results' stage a move that goes aside takes the ground under it
+   * along: here the skin's effects, floor rings among them, and the caller's
+   * shadow and aura (by `aside`). Elsewhere they stay where it stands.
+   */
+  groundFollows = false;
   private lastProgress = 0;
   /** The champion's own move last frame, and how far into it (seconds). */
   private moveState: AnimationState = "idle";
@@ -538,7 +555,7 @@ export class FighterRig {
   private stack(dir: Facing) {
     const order = (
       dir === "down"
-        ? frontPartOrder(this.character)
+        ? frontPartOrder(this.character, this.chinOver ? "beaten" : "normal")
         : profilePartOrder(dir, this.character)
     ).filter((part) => this.images.has(part));
     if (this.weapon.inPaw) moveUnder(order, BACK_WEAPON_LAYER, "armR");
@@ -751,15 +768,19 @@ export class FighterRig {
     const speed = CHARACTERS[this.character].speed;
     const state = this.controller.update(pose, now, speed * 0.65);
     const dir = facing(pose.angle);
-    if (dir !== this.dir) {
+    const turned = dir !== this.dir,
+      chinOver = state === "beaten";
+    if (turned || chinOver !== this.chinOver) {
       this.dir = dir;
+      this.chinOver = chinOver;
       this.stack(dir);
+    }
+    if (turned)
       for (const [part, image] of this.images) {
         const asset = this.layer(dir, part)!;
         this.show(image, dir, part);
         image.setPosition(asset.x, asset.y);
       }
-    }
     const rigAnchors = rigAnchorsFor(this.character, dir);
     const t = (now - this.controller.started) / 1000;
     const seated = this.seatDepth(state === "sit", t, now, reduced);
@@ -854,11 +875,14 @@ export class FighterRig {
     const eyesKey = moodKey(this.character, dir, mood, this.suffix);
     if (eyes.texture.key !== eyesKey && this.scene.textures.exists(eyesKey))
       eyes.setTexture(eyesKey);
+    const face = headKey(this.character, dir, mood, this.suffix);
+    if (head.texture.key !== face && this.scene.textures.exists(face))
+      head.setTexture(face);
     if (now >= this.blinkAt) {
       this.blinkUntil = now + 125;
       this.blinkAt = nextBlink(now);
     }
-    const canBlink = mood === "normal" || mood === "focus";
+    const canBlink = mood === "normal" || mood === "focus" || mood === "beaten";
     eyes.setScale(
       0.5,
       pose.asleep || (canBlink && (state === "blink" || now < this.blinkUntil))
@@ -883,7 +907,9 @@ export class FighterRig {
     // Floating champions hover: a steady lift and a slow bob. The lift is
     // part of the head at rest too (headPointAtRest), the bob is not.
     this.restLift =
-      !reduced && hoversIn(this.character, state) ? HOVER_LIFT : 0;
+      !reduced && !pose.landed && hoversIn(this.character, state)
+        ? HOVER_LIFT
+        : 0;
     if (this.restLift) offsetY -= this.restLift + hoverBob(this.character, now);
     if (moving && !reduced) {
       const stride =
@@ -1059,7 +1085,7 @@ export class FighterRig {
         if (pose.charging || (attack && skill === 3))
           offsetY -= 3 + Math.sin(now / 550) * 2;
         // Meditative float after standing still for a moment.
-        if (state === "idle" && t > 1.2) {
+        if (!pose.landed && state === "idle" && t > 1.2) {
           const settle = Math.min(1, (t - 1.2) / 0.6);
           this.restLift += settle * MEDITATE_LIFT;
           offsetY -= settle * (MEDITATE_LIFT + Math.sin(now / 600) * 2);
@@ -1173,12 +1199,17 @@ export class FighterRig {
           : ENTRANCES[this.character]
         : state === "victory" && pose.look?.victory !== "rockslide-flex"
           ? VICTORIES[this.character]
-          : undefined;
+          : state === "beaten"
+            ? beatenMove
+            : undefined;
     const accents: [MoveAccent, number][] = [];
     if (ownMove || seated) {
       const at = reduced ? SETTLED : t;
       const before =
         this.moveState === state && this.moveT <= at ? this.moveT : -1;
+      // Where a flier has landed, a move that ends in the air comes down.
+      const [from, to] = TOUCHDOWN,
+        aloft = pose.landed ? 1 - ease(at, from, to) : 1;
       const stage: MoveStage = {
         t: at,
         calm: reduced,
@@ -1199,7 +1230,7 @@ export class FighterRig {
         },
         move: (dx, dy) => {
           offsetX += dx;
-          offsetY += dy;
+          offsetY += Math.min(0, dy) * aloft + Math.max(0, dy);
         },
         squash: (x, y) => {
           sx *= x;
@@ -1465,6 +1496,7 @@ export class FighterRig {
       sy = 1;
     }
     this.lift = Math.max(0, -offsetY - this.restLift);
+    this.aside = offsetX;
     // ---- Root: squash/stretch about the feet, and the pose offsets.
     const scaleX = this.baseX * sx,
       scaleY = this.baseY * sy;
@@ -2103,7 +2135,7 @@ export class FighterRig {
         halo: this.halo,
         emit: (p) => this.emit(p),
         chance: (rate, d) => this.chance(rate, d),
-        x,
+        x: this.groundFollows ? x + this.aside * sc : x,
         y,
         headX: top.x,
         headY: top.y,
@@ -2118,6 +2150,7 @@ export class FighterRig {
         dashing: state === "dash",
         hurt: state === "hurt",
         defeated: state === "defeat",
+        chinDown: state === "beaten",
         greeting: state === "wave" && this.fxState !== "wave",
         celebrating: state === "victory" && this.fxState !== "victory",
         knockedOut: state === "defeat" && this.fxState !== "defeat",
@@ -2242,11 +2275,13 @@ export class FighterRig {
       );
     }
     // ---- Duskveil's wisps orbit; dizzy stars circle a fainted head.
-    if (this.character === "duskveil" && state !== "defeat")
+    if (this.character === "duskveil" && state !== "defeat") {
+      // A beaten head hangs: they circle under its chin, off its mouth.
+      const low = state === "beaten" ? BEATEN_WISP_DROP * ease(t, 0, 0.5) : 0;
       for (let i = 0; i < 2; i++) {
         const a = now / 700 + i * Math.PI;
         const wx = x + Math.cos(a) * 30 * sc,
-          wy = y - 12 * sc + Math.sin(a) * 10 * sc;
+          wy = y - (12 - low) * sc + Math.sin(a) * 10 * sc;
         // The near half of the circle passes in front, the far half behind.
         const near = Math.sin(a),
           layer = near > 0 ? g : under,
@@ -2256,6 +2291,7 @@ export class FighterRig {
           .fillStyle(glow ?? 0x7dffe1, 0.85 * (0.8 + 0.2 * near))
           .fillCircle(wx, wy, 1.8 * sc * d);
       }
+    }
     if (state === "defeat") {
       const top = at("head", 100, 46);
       for (let i = 0; i < 3; i++) {

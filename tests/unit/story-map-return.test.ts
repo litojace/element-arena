@@ -7,7 +7,7 @@ import {
   noteStoryResult,
   SAVE_WAIT_MS,
   whenStorySaveEnds,
-} from "../../apps/client/src/story/story-results";
+} from "../../apps/client/src/story/story-result-store";
 import {
   clearMapOrigin,
   returnToStoryMap,
@@ -65,7 +65,7 @@ describe("back to the map from a stage's results", () => {
 });
 
 // Leave waits for a win's save before the map reads the stars
-// (story-results.ts whenStorySaveEnds).
+// (story-result-store.ts whenStorySaveEnds).
 describe("waiting for a win's save before the map", () => {
   const result = (status: "saving" | "saved" | "lost") => ({
     stageId: "c1-t4",

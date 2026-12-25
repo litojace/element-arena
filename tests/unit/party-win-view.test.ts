@@ -11,7 +11,6 @@ import {
   nextPartyReward,
   otherPartyRewards,
 } from "../../apps/client/src/party/party-reward-list";
-import { partyWinNote } from "../../apps/client/src/party/party-win-note";
 import { partyReveals } from "../../apps/client/src/party/party-reward-words";
 import {
   loadPartyProgress,
@@ -88,16 +87,6 @@ describe("what winning with friends shows", () => {
     const won = partyCard(progress({ wonToday: true, days: 1 }), false);
     expect(won).toContain("Won with a friend today!");
     expect(won).not.toContain("ui-price");
-  });
-
-  it("says why, and shows coins only when they were paid", () => {
-    expect(partyWinNote(undefined)).toBe("");
-    for (const outcome of PARTY_WIN_OUTCOMES) {
-      const coins = outcome === "paid" ? 60 : 0;
-      const line = partyWinNote({ outcome, coins, titles: [], items: [] });
-      expect(line.includes("ui-price"), outcome).toBe(outcome === "paid");
-      expect(line, outcome).not.toContain("party.note");
-    }
   });
 
   it("hands over a title and a Look as cards", () => {

@@ -4,7 +4,7 @@
  * of each language.
  */
 export const party = {
-  // The results of a raid or a climb with friends (party/party-win-note.ts).
+  // The results of a raid or a climb with friends (results/end/party-win.ts).
   "party.note.paid": "Your first win with a friend today!",
   "party.note.already":
     "Another win with a friend! Today's {n} coins are already yours, and more wait tomorrow.",

@@ -124,37 +124,6 @@ body.battle-raid
   justify-content: space-between;
 }
 
-/* Results. */
-.spire-summary {
-  grid-template-columns: minmax(0, 1fr) !important;
-}
-.spire-summary .rc-stats {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-.spire-rewards {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: 10px;
-  padding: 8px 12px;
-  border-radius: 12px;
-  border: 1px solid #a78bff55;
-  background: #a78bff1a;
-}
-.spire-rewards .ui-tag svg {
-  width: 12px;
-  height: 12px;
-  margin-right: 4px;
-}
-.spire-held {
-  display: flex;
-  gap: 8px;
-  align-items: baseline;
-  margin: 10px 0 0;
-  color: #d6def0;
-}
-
 /* Phones sideways and short screens. */
 @media (max-height: 500px), (max-width: 700px) {
   .raid-rite-copy small.spire-blessing-tag {
@@ -162,9 +131,6 @@ body.battle-raid
   }
   .spire-waves li {
     padding: 3px 8px;
-  }
-  .spire-summary .rc-stats {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -183,7 +149,7 @@ body.battle-raid
    The blessings do the same in screens/raid-rites.css. */
 body:has(.battle-chat:not([hidden]), #chat-button:not([hidden]))
   #arena-overlay
-  .rc-card:has(.spire-briefing, .spire-summary) {
+  .rc-card:has(.spire-briefing) {
   width: min(
     1040px,
     calc(100% - 2 * (max(16px, var(--safe-left, 0px) + 12px) + 52px))

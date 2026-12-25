@@ -18,6 +18,7 @@ export type AnimationState =
   | "hurt"
   | "defeat"
   | "victory"
+  | "beaten"
   | "wave"
   | "sit";
 const priority: Record<AnimationState, number> = {
@@ -28,6 +29,7 @@ const priority: Record<AnimationState, number> = {
   sit: 5,
   wave: 10,
   victory: 15,
+  beaten: 15,
   basic: 50,
   skill0: 55,
   skill1: 55,
@@ -85,6 +87,9 @@ export interface AnimationPose {
    * comic's painted road (skin-fx.ts, FxContext.noGround). Unset elsewhere.
    */
   skinGround?: boolean;
+  /** A floating champion stands on the ground (the results' stage, where it
+   *  shares a line with fighters who stand), as Reduce motion shows it. */
+  landed?: boolean;
   /**
    * Only the champion and what it wears, none of its skin's effects: a
    * shadow on a wall (a story comic).
