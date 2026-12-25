@@ -59,6 +59,13 @@ export const BODY_GROUND: Partial<Record<RedrawnBoss, number>> = {
 };
 /** Of two pictures at one depth, the later lies on top: this much, each. */
 const LATER = 1e-9;
+/**
+ * The same for what lies under the rest: all of them together stay less than
+ * one LATER, so none passes a piece at its place. Never a step back from it: a
+ * thing just past a block's front edge is only a hair over the block
+ * (fx.standDepth), and a step back would hide it.
+ */
+const LATER_UNDER = 1e-12;
 /** How much of a picture stays where a raider stands behind it. */
 const SEE_THROUGH = 0.34;
 /** How far down the screen the words under the boss's bar reach, of its height. */
@@ -229,7 +236,7 @@ export class Stage {
       p = this.at.transformPoint(x, y - up) as { x: number; y: number },
       scale = (o.scale ?? 1) / density,
       tall = scale * (o.tall ?? 1);
-    const stands = this.fx.standDepth(y) - (o.under ? TICK : 0),
+    const stands = this.fx.standDepth(y),
       depth =
         o.depth ??
         (o.body === "over"
@@ -264,7 +271,7 @@ export class Stage {
       alpha: (o.alpha ?? 1) * seen * this.show,
       tint: o.tint,
       // The scene sorts equal depths by how they last lay, not by this order.
-      depth: depth + LATER * ++this.placed.count,
+      depth: depth + (o.under ? LATER_UNDER : LATER) * ++this.placed.count,
     });
   }
 }

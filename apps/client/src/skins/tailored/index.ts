@@ -1,0 +1,9 @@
+import { offerTailored } from "./preview";
+import { GLACELLE } from "./costumes/glacelle";
+import { TIDEFIN } from "./costumes/tidefin";
+import { VOLTKIT } from "./costumes/voltkit";
+
+/** The costumes drawn this way so far (owner's pick, 25 Dec 2026). */
+offerTailored("voltkit-hon-viet", VOLTKIT);
+offerTailored("tidefin-hon-viet", TIDEFIN);
+offerTailored("glacelle-hon-viet", GLACELLE);

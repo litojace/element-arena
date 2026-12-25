@@ -6,7 +6,7 @@ import { afterEach, expect, it, vi } from "vitest";
 // CPU, 15 Dec 2026): they are built in the painting pass, after its delay.
 const built: string[] = [];
 vi.mock("../../apps/client/src/animation/assets", () => ({
-  rigAssets: (character: string) => {
+  fightAssets: (character: string) => {
     built.push(character);
     return [];
   },
