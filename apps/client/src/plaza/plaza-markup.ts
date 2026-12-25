@@ -3,6 +3,7 @@
  * the HUD, the emote wheel and the panels over the scene, built once
  * when the module loads, as it was inside plaza-scene.ts.
  */
+import { KICK_BALL } from "./kick-button";
 import { PLAZA_EMOTES } from "../../../../packages/shared/src/plaza";
 import { CHAT_EMOTES } from "../../../../packages/shared/src/chat";
 import type { Sticker } from "../../../../packages/shared/src/stickers";
@@ -49,7 +50,7 @@ export const PLAZA_HTML = `<div class="pz" id="pz">
     </div>
     <div class="pz-actions">
       <button type="button" class="pz-act pz-interact" id="pz-interact" hidden></button>
-      <button type="button" class="pz-act" id="pz-dash">${t("plaza.dash")}<small>Shift</small></button>
+      <button type="button" class="pz-act" id="pz-dash">${KICK_BALL}<span class="word">${t("plaza.dash")}</span><small>Shift</small></button>
       <button type="button" class="pz-act big" id="pz-jump">${t("plaza.jump")}<small>Space</small></button>
     </div>
     <div class="pz-photo" id="pz-photo" role="dialog" aria-modal="true" aria-label="${t("plaza.photo.aria")}" hidden></div>
