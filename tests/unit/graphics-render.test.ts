@@ -85,6 +85,11 @@ const { ellipsePoints, MOST_SCALE } =
   await import("../../apps/client/src/graphics-list/paths");
 const Phaser = (await import("phaser")).default as any;
 
+/** An empty layer of a battle: WebGL draws it. */
+const battleLayer = () => ({
+  commandBuffer: [] as number[],
+  scene: { sys: { game: { renderer: { type: 2 } } } },
+});
 const pts = (xy: number[][]) => xy.map(([x, y]) => ({ x, y }));
 describe("the Graphics renderer copied from Phaser", () => {
   it("is installed only on the Phaser version it was copied from", () => {
@@ -482,7 +487,7 @@ describe("rendering", () => {
     ] as const)
       for (const more of [[], [true], [false, true], [true, true, 2]]) {
         const a = { commandBuffer: [] as number[], ...theirs(name) },
-          b = { commandBuffer: [] as number[] };
+          b = battleLayer();
         a[name](points, ...more);
         expect(ours.call(b, points, ...more)).toBe(b);
         expect(b.commandBuffer).toEqual(a.commandBuffer);
@@ -515,7 +520,7 @@ describe("rendering", () => {
 
   it("fills an ellipse as one command, with the corners of Phaser's path", () => {
     installGraphicsRenderer(Phaser);
-    const g = { commandBuffer: [] as number[] };
+    const g = battleLayer();
     Phaser.GameObjects.Graphics.prototype.fillEllipse.call(
       g,
       10,
