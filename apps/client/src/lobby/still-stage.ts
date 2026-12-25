@@ -1,7 +1,7 @@
 import type { CharacterId } from "@arena/shared";
 import type { RaidLoadout } from "../../../../packages/shared/src/raid";
 import { stillScene } from "../art/still-cosmetics";
-import { originOf, RIG_UNIT, type WornPiece } from "../art/still-piece-paint";
+import { originOf, RIG_UNIT, type PlayedPiece } from "../art/still-piece-paint";
 import { liftedViewBox, stageLift } from "../fighter-art";
 import { RIG_FRAME } from "../fighter-selection";
 import { lowGraphics } from "../graphics-quality";
@@ -41,19 +41,24 @@ export interface StillStage {
    * tap waits for it. Nothing on a stage that moves; no work when nothing
    * changed.
    */
-  dress(figure: HTMLElement, champion: CharacterId, look?: RaidLoadout): void;
+  dress(
+    figure: HTMLElement,
+    champion: CharacterId,
+    look?: RaidLoadout,
+    skin?: string,
+  ): void;
   /**
    * The dressed fighter plays its piece. False when it has none, or the
    * stage is taken. `started`: called as it fades in, with where it stands.
    */
   play(slot: PieceSlot, started: (at: StagePoint) => void): boolean;
-  /** Someone in `figure` arrives with this entrance, after whoever is before
-   *  them and once `settled`: the row is still making room for them.
+  /** Someone in `figure` arrives in this entrance and skin, after whoever is
+   *  before them and once `settled`: the row is still making room for them.
    *  `started`: as for `play`. */
   arrive(
     figure: HTMLElement,
     champion: CharacterId,
-    entrance: string,
+    wears: Omit<PlayedPiece, "slot">,
     settled: Promise<unknown>,
     started: (at: StagePoint) => void,
   ): void;
@@ -93,7 +98,7 @@ function pointOf(svg: SVGSVGElement, champion: CharacterId): StagePoint {
 function mountScene(
   figure: HTMLElement,
   champion: CharacterId,
-  piece: WornPiece,
+  piece: PlayedPiece,
 ): Scene | undefined {
   const scene = stillScene(
     piece,
@@ -109,7 +114,7 @@ function mountScene(
     after.insertAdjacentHTML("afterend", markup);
     const svg = after.nextElementSibling as SVGSVGElement;
     svg.classList.add("lobby-still-scene", `is-${side}`);
-    svg.dataset.piece = piece.id;
+    svg.dataset.piece = (piece.id ?? piece.skin)!;
     return svg;
   };
   const sides = [
@@ -164,20 +169,20 @@ export function mountStillStage(): StillStage {
     return last;
   };
   const undress = () => {
-    for (const scene of Object.values(ready)) scene.remove();
+    for (const scene of Object.values(ready)) scene?.remove();
     ready = {};
   };
   return {
-    dress(figure, champion, look) {
+    dress(figure, champion, look, skin) {
       const still = stageIsStill(),
-        key = `${still} ${champion} ${look?.entrance} ${look?.victory}`;
+        key = `${still} ${champion} ${look?.entrance} ${look?.victory} ${skin}`;
       if (key === dressed) return;
       dressed = key;
       undress();
       if (!still) return;
       for (const slot of ["entrance", "victory"] as const) {
-        const id = look?.[slot];
-        if (id) ready[slot] = mountScene(figure, champion, { slot, id });
+        const piece = { slot, id: look?.[slot], skin };
+        ready[slot] = mountScene(figure, champion, piece);
       }
     },
     play(slot, started) {
@@ -186,8 +191,11 @@ export function mountStillStage(): StillStage {
       void line(scene, started);
       return true;
     },
-    arrive(figure, champion, id, settled, started) {
-      const scene = mountScene(figure, champion, { slot: "entrance", id });
+    arrive(figure, champion, wears, settled, started) {
+      const scene = mountScene(figure, champion, {
+        slot: "entrance",
+        ...wears,
+      });
       if (!scene) return;
       arriving.add(scene);
       last = last.then(() => settled).then(() => {});

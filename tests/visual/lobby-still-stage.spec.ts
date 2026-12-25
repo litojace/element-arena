@@ -1,12 +1,19 @@
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
+import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
+import { stillSkinPiece } from "../../apps/client/src/skins/still-skin-piece";
 import { wornEffects } from "../../scripts/effect-spread/measure";
 import { openLobby } from "./helpers";
+import { shopServer } from "./shop-server";
 
 const ROOT = resolve(fileURLToPath(new URL("../..", import.meta.url)));
 const ME = "11111111-1111-4111-8111-111111111111";
 const WIDE = "borealis-entrance";
+/** Voltkit in every Legendary collection. */
+const LEGENDARIES = CHAMPION_SKINS.filter(
+  ({ id, rarity }) => rarity === "legendary" && id.startsWith("voltkit-"),
+).map(({ id }) => id);
 
 /**
  * What a player owns never disappears (owner, 22 Dec 2026): on the Lobby's
@@ -229,6 +236,42 @@ for (const how of ["low", "reduced"] as const) {
   });
 }
 
+test("a Legendary skin's own landing shows with no Entrance worn, yours and a friend's", async ({
+  page,
+}) => {
+  const mine = "voltkit-stars-stripes",
+    theirs = "tidefin-wa-no-kokoro";
+  await page.addInitScript(() => localStorage.setItem("ea-graphics", "low"));
+  await shopServer(page, {
+    owned: [mine],
+    looks: { voltkit: { skin: mine, stage: 1 } },
+  });
+  const errors = await openLobby(page);
+  await watch(page);
+  await painted(page);
+  await tapForEntrance(page);
+  await expect.poll(async () => showing(mine)(await seen(page))).toBe(true);
+  const pal = friend(3, "tidefin", "");
+  await join(page, [
+    { ...pal, look: {}, skin: { skin: theirs, stage: 1 } },
+    { ...friend(7, "lumoth", ""), look: {} },
+  ]);
+  await expect
+    .poll(async () => showing(theirs)(await seen(page)), { timeout: 20_000 })
+    .toBe(true);
+  await expect(page.locator(".lobby-slot-wrap .lobby-still-scene")).toHaveCount(
+    0,
+    { timeout: 10_000 },
+  );
+  // One fade each, and nothing for the friend in no skin.
+  const { scenes } = await fades(page);
+  expect(scenes.map(({ piece, from, to }) => ({ piece, from, to }))).toEqual([
+    { piece: mine, from: 0, to: 0 },
+    { piece: theirs, from: 0, to: 0 },
+  ]);
+  expect(errors).toEqual([]);
+});
+
 test("a friend who joins under a screen shows theirs once it closes", async ({
   page,
 }) => {
@@ -258,9 +301,13 @@ test("no still entrance or victory lies over the fighter's face", async ({
   );
   await page.goto("/still-stage-page");
   await page.evaluate("window.__name = (f) => f");
-  const pieces = (["entrance", "victory"] as const).flatMap((slot) =>
-    wornEffects(slot).map((id) => ({ slot, id })),
-  );
+  const pieces = (["entrance", "victory"] as const).flatMap((slot) => [
+    ...wornEffects(slot).map((id) => ({ slot, id })),
+    // One of each collection: what its skins bring themselves.
+    ...LEGENDARIES.flatMap((skin) =>
+      stillSkinPiece(slot, skin) ? [{ slot, skin }] : [],
+    ),
+  ]);
   const found = await page.evaluate(
     async ([root, pieces]) => {
       const { paintStillPiece, PIECE_BOX } = await import(
@@ -284,7 +331,7 @@ test("no still entrance or victory lies over the fighter's face", async ({
           front = canvas();
         paintStillPiece(behind, front, piece, "voltkit");
         return {
-          id: piece.id,
+          id: piece.id ?? `${piece.skin} (${piece.slot})`,
           drawn: ink(behind, [0, 0, w, h]) + ink(front, [0, 0, w, h]),
           before: ink(front, [0, 0, w, h]),
           // The eyes, cheeks and mouth in the art.
