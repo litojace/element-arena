@@ -19,15 +19,14 @@
 // - the iPhone launch screen: the icon's fighters, whole and facing each
 //   other, on the app's background colour #0b1020 (capacitor.config.ts),
 // - the PWA icons in apps/client/public/icons. Android may crop the maskable
-//   one to a circle of 80% of its width, so there the [data-face] groups
-//   shrink toward the centre and the circle shows the faces, not just eyes,
+//   one to a circle of 80% of its width, so there the [data-shrink] groups
+//   shrink toward the centre until the circle holds eyes, mouths and burst,
 // - the Android app's launcher icons (docs/android-app.md) in each density:
 //   the adaptive icon's foreground, full bleed, with the faces shrunk
-//   further so Android's 66 dp circle of its 108 dp layer shows them whole
-//   (the background, values/ic_launcher_background.xml, is the app's
-//   colour), its monochrome layer for themed icons (Android 13: the same
-//   drawing without #backdrop, as a stencil), and the legacy square and round icons for Android 7; and its
-//   launch pictures, the fighters as on iPhone.
+//   further, to Android's 66 dp circle of its 108 dp layer (the background, values/ic_launcher_background.xml, is the app's colour), its
+//   monochrome layer for themed icons (Android 13: the one-color
+//   app-icon-stencil.svg), and the legacy square and round icons for
+//   Android 7; and its launch pictures, the fighters as on iPhone.
 //
 // Each empty <svg data-fighter="..."> in the icon is filled with that
 // fighter's portrait.svg, so the icon follows any redraw of the fighters.
@@ -40,10 +39,17 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { deflateSync, crc32 } from "node:zlib";
 
 /**
- * How much the faces and clash shrink in the maskable icon, about the clash
- * point: both 2.0 faces, about 1,600 wide side by side, fit the 80% circle.
+ * How far app-icon.svg's eyes, noses, mouths and burst reach from the clash
+ * point. An icon cut to a circle shrinks the faces only as much as it takes
+ * to keep these in the circle (owner, 25 Dec); ears, fins and tails run off.
  */
-const MASKABLE_FACE_SCALE = 0.49;
+const FACE_REACH = 580;
+/** The maskable icon's safe circle: 80% of its width. */
+const MASKABLE_FACE_SCALE = (0.8 * 512) / FACE_REACH;
+/** The legacy round icon: the whole circle, less a little air. */
+const ROUND_FACE_SCALE = (0.96 * 512) / FACE_REACH;
+/** Android's adaptive icon: the 66 dp circle that always shows of its 108. */
+const ADAPTIVE_FACE_SCALE = ((66 / 108) * 512) / FACE_REACH;
 const CLASH = [512, 520];
 /**
  * The alternate app icons players can pick in Settings, as [asset catalog
@@ -69,12 +75,6 @@ const ANDROID_DENSITIES = [
   ["xxhdpi", 3],
   ["xxxhdpi", 4],
 ];
-/**
- * How much the faces and clash shrink in the Android adaptive icon: its
- * 108 dp layer shows only a 72 dp square (66 dp for sure, as a circle), so
- * the faces shrink further than the maskable icon's to stay whole.
- */
-const ADAPTIVE_FACE_SCALE = 0.37;
 /**
  * What a fighter's portrait has that an icon leaves out, by its paths' start:
  * the snowflakes on Glacelle's cheeks read as stains at home-screen size.
@@ -144,26 +144,21 @@ const svg = main.svg;
 const fighters = main.names;
 const [cx, cy] = CLASH;
 /**
- * The icon with its faces, clash and snowflake shrunk toward the clash point
- * by `scale` (the clash shrinks with the faces, so it doesn't cover their
- * inner eyes); the backdrop stays full size.
+ * `icon` with what it marks data-shrink (the faces, the clash, the snowflake)
+ * shrunk toward the clash point by `scale`; the backdrop stays full size.
  */
-function facesShrunk(scale) {
-  const shrink = `transform="translate(${cx} ${cy}) scale(${scale}) translate(${-cx} ${-cy})"`;
-  const faces = swap(
-    svg,
-    '<g data-face="" ',
-    `<g data-face="" ${shrink} `,
-    fighters.length,
+const facesShrunk = (icon, scale) =>
+  icon.replaceAll(
+    'data-shrink=""',
+    `data-shrink="" transform="translate(${cx} ${cy}) scale(${scale}) translate(${-cx} ${-cy})"`,
   );
-  return ["clash", "flakes"].reduce(
-    (icon, id) => swap(icon, `<g id="${id}">`, `<g id="${id}" ${shrink}>`),
-    faces,
-  );
-}
-const maskable = facesShrunk(MASKABLE_FACE_SCALE);
-const adaptive = facesShrunk(ADAPTIVE_FACE_SCALE);
-const monochrome = darken(adaptive, "app-icon.svg");
+const maskable = facesShrunk(svg, MASKABLE_FACE_SCALE);
+const round = facesShrunk(svg, ROUND_FACE_SCALE);
+const adaptive = facesShrunk(svg, ADAPTIVE_FACE_SCALE);
+const stencil = facesShrunk(
+  readFileSync(new URL("./app-icon-stencil.svg", import.meta.url), "utf8"),
+  ADAPTIVE_FACE_SCALE,
+);
 const dark = darken(svg, "app-icon.svg");
 
 // The launch screen: the fighters whole, side by side, the later ones
@@ -236,8 +231,7 @@ const page = await browser.newPage();
 /**
  * Draws `art` at `size` px, centred on a `canvas` px square (or a `canvas`
  * by `height` px picture). `format` is "rgb" (on `background`), "rgba" (on
- * transparency), "gray-alpha" (on transparency, as luminance) or "stencil"
- * (white, as opaque as the drawing is light: Android tints it). `circle`
+ * transparency) or "gray-alpha" (on transparency, as luminance). `circle`
  * keeps only the circle the canvas's width fits (a round launcher icon).
  */
 async function render(
@@ -251,7 +245,7 @@ async function render(
     circle = false,
   } = {},
 ) {
-  const channels = { "gray-alpha": 2, stencil: 2, rgb: 3, rgba: 4 }[format];
+  const channels = { "gray-alpha": 2, rgb: 3, rgba: 4 }[format];
   const base64 = await page.evaluate(
     async ({
       art,
@@ -289,14 +283,12 @@ async function render(
       const rgba = context.getImageData(0, 0, canvas, height).data;
       const out = new Uint8Array((rgba.length / 4) * channels);
       for (let i = 0, j = 0; i < rgba.length; i += 4, j += channels) {
-        if (channels === 2) {
+        if (format === "gray-alpha") {
           // Rec. 709 luma, as the eye weighs red, green and blue.
-          const luma =
-            0.2126 * rgba[i] + 0.7152 * rgba[i + 1] + 0.0722 * rgba[i + 2];
-          const alpha = rgba[i + 3];
-          out[j] = format === "stencil" ? 255 : Math.round(luma);
-          out[j + 1] =
-            format === "stencil" ? Math.round((luma * alpha) / 255) : alpha;
+          out[j] = Math.round(
+            0.2126 * rgba[i] + 0.7152 * rgba[i + 1] + 0.0722 * rgba[i + 2],
+          );
+          out[j + 1] = rgba[i + 3];
         } else {
           out[j] = rgba[i];
           out[j + 1] = rgba[i + 1];
@@ -360,7 +352,7 @@ async function writeAndroid() {
     writeFileSync(folder + "ic_launcher.png", await render(svg, legacy));
     writeFileSync(
       folder + "ic_launcher_round.png",
-      await render(maskable, legacy, { format: "rgba", circle: true }),
+      await render(round, legacy, { format: "rgba", circle: true }),
     );
     writeFileSync(
       folder + "ic_launcher_foreground.png",
@@ -368,7 +360,7 @@ async function writeAndroid() {
     );
     writeFileSync(
       folder + "ic_launcher_monochrome.png",
-      await render(monochrome, layer, { format: "stencil" }),
+      await render(stencil, layer, { format: "gray-alpha" }),
     );
   }
   // The launch pictures, in the sizes Capacitor's template ships.

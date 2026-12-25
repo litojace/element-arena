@@ -213,9 +213,13 @@ the website). It ships with 2.0 only: main and `release/ios-1.1` keep today's.
 
 - **iPhone:** default, dark and tinted. Only the background goes dark: the burst
   and the bolt stay bright (owner, 25 December).
-- **Android:** new shrink factors, as the 2.0 heads are wider: both faces are
-  whole in the adaptive icon's circle and in the maskable one. New: a monochrome
-  layer for Android 13's themed icons.
+- **Android and the maskable icon** keep A's composition: big faces at the
+  burst, running off the sides. They shrink only until A's eyes, noses, mouths
+  and burst fit the smallest circle (66 dp; 80% for the maskable). Past the
+  mask the figures are whole, so nothing is cut when the layers move.
+- **Themed icon (Android 13):** a stencil of its own,
+  `scripts/app-icon-stencil.svg`: one color, no shades, so it reads dark on
+  light and light on dark.
 - **The other three icons in Settings** follow the portraits with the same
   layouts; the snowflakes on Glacelle's cheeks are left out of all icons.
 - **Emails** show `arena-192.png` from the live game, so they follow by

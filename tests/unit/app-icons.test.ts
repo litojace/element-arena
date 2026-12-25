@@ -157,6 +157,18 @@ describe("alternate app icons", () => {
     }
   });
 
+  it("Android's themed icon is a stencil: solid white or a hole", () => {
+    const file =
+      "apps/client/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_monochrome.png";
+    const solid = [255, 255];
+    expect(pngPixel(file, 216, 219), "the burst").toEqual(solid);
+    expect(pngPixel(file, 130, 262), "Pyranda's chin").toEqual(solid);
+    // The background, and an eye: a shaded picture turned into a negative on
+    // a light theme.
+    expect(pngPixel(file, 20, 20)[1], "the background").toBe(0);
+    expect(pngPixel(file, 148, 244)[1], "Pyranda's eye").toBe(0);
+  });
+
   it("every choice has a Settings thumbnail", () => {
     for (const { set } of APP_ICONS) {
       const file = `apps/client/public${appIconThumbnail(set)}`;

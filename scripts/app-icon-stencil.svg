@@ -1,0 +1,65 @@
+<!--
+  The app icon (app-icon.svg) as a stencil, for Android 13's themed icons: one
+  color, no shades, so it reads the same dark on light and light on dark.
+  White is what Android tints; everything else is a hole.
+
+  The outlines are the two champions' own (their portraits' heads, ears, eyes
+  and mouths) at app-icon.svg's places; the burst is smaller and its rays
+  thicker, so it stays clear of the faces. Lines and gaps are at least 1 dp wide
+  once shrunk. `node scripts/generate-icons.mjs` renders it; the elements
+  marked data-shrink shrink about the clash point as app-icon.svg's do.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <polyline id="bolt-line" points="560,-40 500,210 560,240 488,520 540,550 470,800 530,830 470,1064" fill="none" stroke-linejoin="miter" stroke-miterlimit="10"/>
+    <polygon id="burst" points="644,546 570,559 576,616 526,589 486,652 473,578 416,584 443,534 380,494 454,481 448,424 498,451 538,388 551,462 608,456 581,506"/>
+    <path id="head" d="M100 54Q125 54 136 70Q143 80 143 92Q143 108 129 117Q117 124 100 124Q83 124 71 117Q57 108 57 92Q57 80 64 70Q75 54 100 54Z"/>
+    <path id="ear" d="M118 68Q123 38 143 29Q153 24.6 155 45Q154 66 138 80L124 88L112 84Z"/>
+    <path id="horn" d="M69 72Q61 48 65 27Q66 22 70 26Q83 42 88 60Z"/>
+    <g id="eye">
+      <ellipse cx="121" cy="94" rx="12.2" ry="13.6"/>
+      <circle cx="117.4" cy="88.6" r="5.2" fill="#fff"/>
+    </g>
+    <!-- Clear space round the bolt and the burst. -->
+    <mask id="clear" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+      <rect width="1024" height="1024" fill="#fff"/>
+      <use href="#bolt-line" stroke="#000" stroke-width="56"/>
+      <g data-shrink=""><use href="#burst" stroke="#000" stroke-width="56" stroke-linejoin="round"/></g>
+    </mask>
+    <mask id="burst-clear" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+      <rect width="1024" height="1024" fill="#fff"/>
+      <g data-shrink=""><use href="#burst" stroke="#000" stroke-width="56" stroke-linejoin="round"/></g>
+    </mask>
+    <mask id="pyranda" maskUnits="userSpaceOnUse" x="40" y="10" width="120" height="125">
+      <g fill="#fff"><use href="#ear"/><use href="#ear" transform="translate(200 0) scale(-1 1)"/><use href="#head"/></g>
+      <path id="ear-inside" d="M127 66Q131 46 143 39Q147.6 36.6 148 49Q146 62 135 73Z"/>
+      <use href="#ear-inside" transform="translate(200 0) scale(-1 1)"/>
+      <ellipse rx="8" ry="3.8" transform="translate(119 71.5) rotate(14)"/>
+      <ellipse rx="8" ry="3.8" transform="translate(81 71.5) rotate(-14)"/>
+      <use href="#eye"/>
+      <use href="#eye" x="-42"/>
+      <path d="M95 101.4Q100 98.8 105 101.4Q104.4 106 100 107.4Q95.6 106 95 101.4Z"/>
+      <path d="M92 114.2q4 -4.4 8 0q4 4.4 8 0" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round"/>
+    </mask>
+    <mask id="glacelle" maskUnits="userSpaceOnUse" x="40" y="10" width="120" height="125">
+      <g fill="#fff"><use href="#horn"/><use href="#horn" transform="translate(200 0) scale(-1 1)"/><use href="#head"/></g>
+      <path id="horn-shine" d="M70.6 36Q70 46 75.4 58" fill="none" stroke="#000" stroke-width="3.4" stroke-linecap="round"/>
+      <use href="#horn-shine" transform="translate(200 0) scale(-1 1)"/>
+      <path d="M83 61Q83 54 91 53.5Q95 48.6 102 50Q110 48.6 112 54Q118 55 117 60.6Q115 65 111 61.6Q108 68 104 63Q99 60.4 96 65Q92 67 90.4 62Q86 65 83 61Z" fill="#fff" stroke="#000" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M83 61Q83 54 91 53.5Q95 48.6 102 50Q110 48.6 112 54Q118 55 117 60.6Q115 65 111 61.6Q108 68 104 63Q99 60.4 96 65Q92 67 90.4 62Q86 65 83 61Z" fill="#fff"/>
+      <use href="#eye" transform="translate(200 0) scale(-1 1)"/>
+      <use href="#eye" transform="translate(242 0) scale(-1 1)"/>
+      <path d="M95.4 107Q100 113.4 104.6 107" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round"/>
+    </mask>
+  </defs>
+  <g fill="#fff">
+    <use href="#bolt-line" stroke="#fff" stroke-width="22" mask="url(#burst-clear)"/>
+    <g data-shrink=""><use href="#burst"/></g>
+    <g mask="url(#clear)">
+      <g data-shrink="">
+        <g transform="translate(-691.6 -91.5) scale(7.476)"><rect x="40" y="10" width="120" height="125" mask="url(#pyranda)"/></g>
+        <g transform="translate(1799.6 -136.8) scale(-7.956 7.956)"><rect x="40" y="10" width="120" height="125" mask="url(#glacelle)"/></g>
+      </g>
+    </g>
+  </g>
+</svg>
