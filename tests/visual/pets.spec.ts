@@ -339,6 +339,78 @@ test("the stage's pet fidgets once at a time, never for ever", async ({
   }
 });
 
+// The svg's idle move used to play while its parts were painted: a flier sank
+// to the floor and hopped up again as they took over (Chromium drops its
+// `translate` under the move's `transform`), and a Mythical's colours turned
+// and snapped back. An ordinary flier too; and a pet whose parts fail to
+// paint keeps its idle.
+for (const skin of ["pet-sproutling-worldseed", "pet-sproutling-mint"])
+  for (const painted of [true, false])
+    test(`${skin} stands still until its parts take over${painted ? "" : ", and fidgets if they never do"}`, async ({
+      browser,
+    }) => {
+      const context = await browser.newContext({
+        viewport: { width: 844, height: 390 },
+      });
+      try {
+        const page = await context.newPage();
+        await shopServer(page, { pets: { skins: [], active: null } });
+        await openPets(page);
+        await page.click('[data-pet-species="quillpup"]');
+        // Painted a second late, or never; what the stage shows each frame
+        // until then, and whether its pet fidgets.
+        await page.evaluate((painted) => {
+          const decode = HTMLImageElement.prototype.decode;
+          HTMLImageElement.prototype.decode = async function () {
+            await new Promise((done) => setTimeout(done, 1000));
+            if (!painted)
+              throw new DOMException("not painted", "EncodingError");
+            return decode.call(this);
+          };
+          const seen = ((window as unknown as { __idle: string[] }).__idle =
+            [] as string[]);
+          const look = () => {
+            const pet = document.querySelector(".pet-stage-show .pet-art");
+            seen.push(
+              [
+                pet?.getAttribute("data-pet-skin"),
+                pet?.classList.contains("is-rigged") ? "rigged" : "svg",
+                pet?.classList.contains("is-fidget") ? "fidget" : "rest",
+              ].join(" "),
+            );
+            requestAnimationFrame(look);
+          };
+          requestAnimationFrame(look);
+        }, painted);
+        await page.evaluate((id) => {
+          document
+            .querySelector<HTMLElement>('[data-pet-species="sproutling"]')!
+            .click();
+          document
+            .querySelector<HTMLElement>(
+              `.pet-grid button[data-pet-skin="${id}"]`,
+            )!
+            .click();
+        }, skin);
+        const seen = () =>
+          page.evaluate(
+            () => (window as unknown as { __idle: string[] }).__idle,
+          );
+        const last = `${skin} ${painted ? "rigged" : "svg"} fidget`;
+        await expect
+          .poll(async () => (await seen()).includes(last), { timeout: 30000 })
+          .toBe(true);
+        const frames = await seen();
+        const waited = frames
+          .slice(0, frames.indexOf(last))
+          .filter((f) => f.startsWith(skin));
+        expect(waited.length).toBeGreaterThan(5);
+        expect(waited.filter((f) => f.endsWith(" fidget")).length).toBe(0);
+      } finally {
+        await context.close();
+      }
+    });
+
 /**
  * The stage's canvas, read: the lowest row its pet's solid pixels reach
  * (its feet, in the box's 100 units: the ground is at 92), and a hash of

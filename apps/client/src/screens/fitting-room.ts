@@ -474,6 +474,7 @@ export function openFittingRoom(
             ".pet-stage-show .pet-art.is-live",
           ) ?? null),
     still: () => document.hidden || reducedMotion() || low,
+    painting: () => petRig.painting,
     setTimeout: (run, ms) => window.setTimeout(run, ms),
     clearTimeout: (handle) => window.clearTimeout(handle as number),
     frame: (run) => requestAnimationFrame(() => run()),
@@ -489,11 +490,11 @@ export function openFittingRoom(
           ) ?? null),
     still: () => reducedMotion() || low,
   };
-  const petRig = createPetStageRig(petStage);
+  const petRig = createPetStageRig(petStage, () => fidget.painted());
   const petStill = createPetStageStill(petStage);
   function afterRender() {
-    fidget.sync();
     petRig.sync();
+    fidget.sync();
     petStill.sync();
     markSeen();
     syncRail();
