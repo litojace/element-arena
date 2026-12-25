@@ -233,6 +233,32 @@ export const ENDS: End[] = [
     pay: { xpBefore: 5200, coins: 20 },
   },
   {
+    name: "arcade-win",
+    what: "Đấu tuần (arcade), thắng",
+    room: { kind: "pvp", mode: "duel" },
+    end: duel(
+      true,
+      `s.arena = "conductor-ring"; s.arcade = { id: "crown-chase", week: "2026-12-21" };`,
+    ),
+    pay: { xpBefore: 5200, coins: 20 },
+  },
+  {
+    name: "duel-placement",
+    what: "1v1, thắng, còn hai trận định hạng",
+    room: { kind: "pvp", mode: "duel" },
+    end: duel(true),
+    pay: { xpBefore: 5200, coins: 45 },
+    rating: {
+      rating: 1012,
+      before: 992,
+      matches: 3,
+      rank: "Unranked",
+      previousRank: "Unranked",
+      placementLeft: 2,
+      next: { name: "Spark II", at: 1035 },
+    },
+  },
+  {
     name: "guest-win",
     what: "Khách chơi thử, thắng bot",
     room: { kind: "pvp", mode: "duel" },

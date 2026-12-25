@@ -15,6 +15,7 @@ import {
 } from "../../arena-courts";
 import {
   RAID_BOSS_ARENA,
+  isIllustratedRaidFloor,
   paintIllustratedRaidFloor,
   type IllustratedRaidFloor,
 } from "../../raid-arena-art";
@@ -146,12 +147,16 @@ function spire(zone: number, floor: number): Ground {
   };
 }
 
-/** Where `s` is fought; a climb's boss floor is its raid's own court. */
-function groundOf(s: Snapshot): Ground {
+/**
+ * Where `s` is fought. A climb's boss floor is its raid's own court, and so
+ * is the weekly arcade's or a story stage's match on a raid's arena.
+ */
+export function groundOf(s: Pick<Snapshot, "arena" | "raid">): Ground {
   const climb = spireCourtView(s.raid);
   if (climb && climb.kind !== "boss") return spire(climb.zone, climb.floor);
   if (s.raid) return raid(RAID_BOSS_ARENA[s.raid.boss]);
   const id = s.arena ?? "classic";
+  if (isIllustratedRaidFloor(id)) return raid(id);
   if (!isCourt(id)) throw new Error(`results: no court picture for "${id}"`);
   return court(id);
 }
