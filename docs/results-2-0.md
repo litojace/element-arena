@@ -133,6 +133,26 @@ ready).
 | ☑     | "Nothing's lost"                                                            | note                      |
 | ☑     | Won: Continue (the map after the save), Play again. Lost: Play again, Leave | main, second; main, leave |
 
+#### A row for friendships (not built yet)
+
+The friendships a won stage raised (PR #1552, `friend-ups.ts`) will be the
+last line of what was paid: in `prizesMarkup` (`screen/story-markup.ts`),
+after the star chests and before "Stars saved.", from a list of its own in
+`StoryPart` (`end/view.ts`) that `end/story-end.ts` fills from the server's
+payout. Only a story stage pays them, so no other match has the row.
+
+- **One row, 22 px at most,** its champions side by side: face, name, hearts,
+  shards. Measured on 25 Dec 2026 at 667×375 in Vietnamese and Spanish: a
+  Keeper's stage with its title and a star chest open has room for it, once
+  the words close up (`fit-words.ts`, `is-tightest`).
+- A Keeper's win can raise two at once (chapter 1: Wombolder and Terradon),
+  and a third by the champion it was won with: past two, faces and hearts
+  only, their names in Details.
+- That is all the room there is: no heading of its own, and never a line for
+  each champion. With a title, items and a chest at once the words already
+  scroll in Vietnamese (`story-chest` in `ends.ts`), and the row would add to
+  that in both languages.
+
 ### Watching
 
 | Built | Today                          | Goes to         |
@@ -165,6 +185,32 @@ ready).
   edge and would cut a channel or a trace into a stray piece
   (`paintSpireFloor` without its `runeRing`).
 - A title is always read through `titleName`, as in the Wardrobe.
+
+## The shade behind the words
+
+The words stand in shade, not on a black panel (owner, 25 Dec 2026: "phần
+ombre màu đen hơi gắt"; of two directions the owner chose "mẫu B", pictures on
+`claude/results-2-0-pictures`, `shade-1/`). `themes/poster/results-shade.css`:
+
+- One long eased fade, from far out on the court to 0.89 behind the words, in
+  the light of the end: `--rx-shade-win` (a warm brown) or `--rx-shade-loss`
+  (the dusk's indigo), in `results.css`. Lighter than that, the Spire's violet
+  doesn't read over the palest skies and courts a climb ends on (at 0.83 a
+  contrast of 3.94, at 0.89 of 4.63; it needs 4.5).
+- Under it the court goes out of focus, so none of its lines cuts a letter: a
+  small copy of the stage's still picture (`results/stage/soft-ground.ts`),
+  painted once with it behind the loading screen, and again only for another
+  screen size. Never a `backdrop-filter` or a filter on anything live.
+- Its faint fixed grain, half a color level once shaded, breaks up the steps a
+  slow fade shows on a dark court.
+- Whoever stands there, the podium and the names are drawn over the shade. Low
+  and Reduce motion have the same one.
+
+It costs 0.32 MB beside the picture's 5.11 MB (852×393, scale 2) and about
+55 to 70 ms on a CPU slowed six times, in the 7 to 13 s the stage takes there.
+`tests/visual/results-shade.spec.ts`; the words' contrast,
+`results-contrast.spec.ts`, which swaps every court, raid and Spire zone in
+under an end on the screen (`tests/visual/results-grounds.ts`).
 
 ## Nothing made in view, nothing drawn unseen
 
