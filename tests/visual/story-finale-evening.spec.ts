@@ -8,10 +8,10 @@ import { label, openComic, showWholePage, type Size } from "./comic-reading";
 // be cut in half by them (LEAD, 25 Dec: "a champion's half face isn't" fine);
 // a big Keeper leaning in from the side is.
 const BIG = ["prismell", "cragmuff", "snoozaku", "tidelotl"];
-/** How much of a figure's width has to be in for its face to be whole
- *  (a tail or an ear may be out), and how little of it nobody sees. */
-const WHOLE = 0.75;
-const UNSEEN = 0.05;
+/** How much of a figure's width counts as all of it, and as none (a tail
+ *  trimmed by a few pixels is a cut too: LEAD, 25 Dec). */
+const WHOLE = 0.98;
+const UNSEEN = 0.02;
 
 const SIZES: Size[] = [
   { width: 667, height: 375, phone: true },
