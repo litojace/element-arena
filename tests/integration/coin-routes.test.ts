@@ -17,6 +17,7 @@ import {
 } from "../../apps/server/src/iap/google-receipts";
 import { takeBackVoided } from "../../apps/server/src/iap/google-voided";
 import type { VerifiedPurchase } from "../../apps/server/src/iap/purchase";
+import type { Refunded } from "../../apps/server/src/iap/refund";
 import type { IapOptions } from "../../apps/server/src/iap/routes";
 import {
   COIN_PACKS,
@@ -56,7 +57,10 @@ let server: ReturnType<typeof createArenaServer>,
   answer: () => Promise<CoinsCredited>,
   bought: VerifiedPurchase,
   notice: AppleNotice,
-  on: boolean;
+  on: boolean,
+  refunded: Refunded,
+  founderRefunded: Refunded,
+  logs: Record<string, unknown>[];
 
 const coinStore: CoinStore = {
   async credit(p, caller) {
@@ -65,7 +69,7 @@ const coinStore: CoinStore = {
   },
   async revoke(p) {
     asked.push(["revoke", p.transactionId, "productId" in p]);
-    return { found: true, duplicate: false, takenBack: 0, clawbackDue: 0 };
+    return refunded;
   },
   async restore(p) {
     asked.push(["restore", p.transactionId]);
@@ -82,7 +86,7 @@ const founderStore: FounderStore = {
   tell: async () => true,
   async revoke() {
     asked.push(["founder-revoke"]);
-    return { found: false };
+    return founderRefunded;
   },
   noticeSeen: async () => true,
 };
@@ -90,7 +94,7 @@ async function start(over: Partial<IapOptions> = {}) {
   server = createArenaServer({
     accounts: accounts.provider,
     autoTick: false,
-    connectionLog: () => {},
+    connectionLog: (_event, details) => logs.push(details),
     iap: {
       store: founderStore,
       coinStore,
@@ -115,6 +119,9 @@ beforeEach(async () => {
   accounts = fakeAccounts();
   asked = [];
   on = true;
+  logs = [];
+  refunded = { found: true, duplicate: false, takenBack: 0, clawbackDue: 0 };
+  founderRefunded = { found: false };
   bought = purchase();
   notice = { id: "n-1", kind: "TEST", purchase: null, act: null };
   answer = async () => ({
@@ -261,6 +268,22 @@ it("Apple's notifications: each about its own product, credit, refund and revers
   expect(await about("restore", founder)).toEqual([]);
   // Never creditable: answered 200, or Apple sends it for days.
   expect(await about("grant", purchase({ token: null }))).toEqual([]);
+});
+
+it("logs a refund the coin ledger couldn't answer for, of either product", async () => {
+  const lineOf = async (of: VerifiedPurchase) => {
+    logs = [];
+    notice = { id: "n", kind: "REFUND", purchase: of, act: "revoke" };
+    await notify();
+    return logs.find((d) => String(d.step).endsWith("revoke"));
+  };
+  const founder = purchase({ productId: FOUNDER_PACK.productId });
+  expect(await lineOf(bought)).not.toHaveProperty("ledgerOff");
+  refunded = founderRefunded = { ...refunded, ledgerOff: true };
+  // With the store's transaction to look it up by, and no player.
+  const line = { ledgerOff: true, transactionId: "3000000001" };
+  expect(await lineOf(bought)).toMatchObject(line);
+  expect(await lineOf(founder)).toMatchObject(line);
 });
 
 it("Apple's receipts: each product under its own type, its quantity, what each notice asks", async () => {

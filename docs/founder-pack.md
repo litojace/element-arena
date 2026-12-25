@@ -98,7 +98,8 @@ title name "Founder". Each piece in the card opens the item preview
 5. **Refunds**: Apple's Server Notifications (`REFUND`, `REVOKE`) and
    Google Play's voided purchases list (read every hour) take the frame, aura
    and title back, and the coins that purchase was granted (6,000 since
-   15 Dec; `arena_iap_purchases.coins`) as far as the balance allows; the
+   15 Dec; `arena_iap_purchases.coins`), but only bought coins that are still
+   there, never earned ones ([coin-packs.md](coin-packs.md), "Refunds"); the
    rest is kept as `clawback_due` on the purchase. Wallets never go below 0.
 6. **Coins from the pack are not "coins earned"**: ledger reason
    `iap-founder` (refunds `iap-founder-refund`). No daily cap or reward

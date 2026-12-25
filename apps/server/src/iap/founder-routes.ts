@@ -19,6 +19,7 @@ import {
   signedIn,
   type IapLog,
 } from "./route-kit.js";
+import { refundDetails } from "./refund.js";
 
 /**
  * The Founder pack's API (docs/founder-pack.md):
@@ -194,8 +195,7 @@ export function installFounderRoutes(
           step: "revoke",
           kind: notice.kind,
           found: r.found,
-          duplicate: !!r.duplicate,
-          clawbackDue: r.clawbackDue ?? 0,
+          ...refundDetails(r, notice.purchase),
         });
       } else if (
         notice.act === "grant" &&

@@ -5,6 +5,7 @@ import {
 } from "../../../../packages/shared/src/coin-packs.js";
 import { iapDatabase } from "./database.js";
 import type { StoreRevocation, VerifiedPurchase } from "./purchase.js";
+import { refundedSchema, type Refunded } from "./refund.js";
 
 /** The database's answer: a credit, or a sandbox purchase past the day's
  * limit (SANDBOX_PACKS_A_DAY), which it didn't record. */
@@ -13,13 +14,6 @@ const creditedSchema = z.union([
   coinCreditSchema,
   z.object({ outcome: z.literal("limit") }),
 ]);
-const revokedSchema = z.object({
-  found: z.boolean(),
-  duplicate: z.boolean().optional(),
-  takenBack: z.number().int().optional(),
-  clawbackDue: z.number().int().optional(),
-});
-export type CoinsRevoked = z.infer<typeof revokedSchema>;
 const restoredSchema = z.object({
   restored: z.boolean(),
   coins: z.number().int(),
@@ -44,7 +38,7 @@ export interface CoinStore {
    * The store gave the money back. Given the whole purchase, one that was
    * never credited is kept as refunded, so its receipt pays nothing later.
    */
-  revoke(refunded: VerifiedPurchase | StoreRevocation): Promise<CoinsRevoked>;
+  revoke(refunded: VerifiedPurchase | StoreRevocation): Promise<Refunded>;
   /** Apple reversed a refund: the purchase counts again. */
   restore(purchase: VerifiedPurchase): Promise<CoinsRestored>;
 }
@@ -71,7 +65,7 @@ export function supabaseCoinStore(): CoinStore | undefined {
         }),
       ),
     revoke: async (refunded) =>
-      revokedSchema.parse(
+      refundedSchema.parse(
         await rpc("arena_iap_coins_revoke", {
           p:
             "productId" in refunded

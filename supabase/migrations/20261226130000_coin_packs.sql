@@ -17,9 +17,8 @@
 --   signature first (apps/server/src/iap/).
 --
 -- Ledger reasons start with iap-, so no reward count or economy review reads
--- them as coins earned. Bought coins never expire. A refund takes back what
--- the balance allows; the rest is recorded as clawback_due, and nothing
--- collects it.
+-- them as coins earned. Bought coins never expire. Refunds, of these and of
+-- the Founder pack: 20261226140000_refund_bought_coins.sql.
 --
 -- The stores' sandbox (TestFlight, App Review) sells for free: at most 10
 -- packs an account a Pacific day are credited there. Production: no limit.
@@ -65,21 +64,13 @@ alter table public.arena_iap_coin_purchases enable row level security;
 revoke all on public.arena_iap_coin_packs, public.arena_iap_coin_purchases
   from public, anon, authenticated;
 
--- Move coins for a purchase, on the record. Down only as far as the balance
--- goes. Returns what moved. The caller holds the player's profile row.
-create or replace function public.arena_iap_coins_move(p_player uuid, p_amount integer, p_reason text, p_ref text)
-returns integer language plpgsql security definer set search_path = public as $$
-declare bal integer; moved integer = p_amount;
+-- Pay coins for a purchase, on the record, once per reason and ref.
+create or replace function public.arena_iap_coins_pay(p_player uuid, p_amount integer, p_reason text, p_ref text)
+returns void language plpgsql security definer set search_path = public as $$
 begin
-  if p_amount < 0 then
-    select balance into bal from arena_wallets where player_id = p_player for update;
-    moved = -least(coalesce(bal, 0), -p_amount);
-  end if;
-  if moved = 0 then return 0; end if;
-  if not public.arena_grant(p_player, moved, p_reason, p_ref, public.arena_today()) then
+  if not public.arena_grant(p_player, p_amount, p_reason, p_ref, public.arena_today()) then
     raise exception 'Coin purchase % already has %', p_ref, p_reason;
   end if;
-  return moved;
 end; $$;
 
 -- Credit a verified purchase to the owner of its account token, once per
@@ -116,7 +107,7 @@ begin
       (p->>'purchasedAt')::timestamptz, p->>'receipt')
   on conflict do nothing;
   if found then
-    perform public.arena_iap_coins_move(pid, each * n, 'iap-coins', st || ':' || tx);
+    perform public.arena_iap_coins_pay(pid, each * n, 'iap-coins', st || ':' || tx);
   end if;
   select * into pur from arena_iap_coin_purchases where store = st and transaction_id = tx for update;
   if pur.revoked_at is null and pur.told_at is null and caller = pur.player_id then
@@ -129,50 +120,6 @@ begin
       when pur.revoked_at is not null then 'refunded' else 'credited' end,
     'coins', case when caller is not null and caller is distinct from pur.player_id then 0 else pur.coins end,
     'first', told, 'balance', coalesce(bal, 0));
-end; $$;
-
--- The store refunded a purchase: take its coins back as far as the balance
--- allows. One that was never credited is kept as refunded, so its receipt
--- pays nothing later (needs p's purchase: Apple's notices carry it; Google's
--- list doesn't, and Google is asked again at every receipt).
--- p: as arena_iap_coins_credit, or store and transactionId alone.
--- Returns found, duplicate, takenBack, clawbackDue.
-create or replace function public.arena_iap_coins_revoke(p jsonb) returns jsonb
-language plpgsql security definer set search_path = public as $$
-declare pur arena_iap_coin_purchases; pid uuid; take integer = 0; ref text;
-  st text = p->>'store'; tx text = p->>'transactionId';
-begin
-  select player_id into pid from arena_iap_coin_purchases where store = st and transaction_id = tx;
-  if not found and p->>'productId' is not null then
-    select player_id into pid from arena_iap_accounts where account_token = (p->>'token')::uuid;
-  end if;
-  -- The same order of locks as the credit: the player, then the purchase.
-  perform 1 from arena_profiles where id = pid for update;
-  if p->>'productId' is not null then
-    insert into arena_iap_coin_purchases(store, transaction_id, player_id, product_id, quantity,
-        coins, environment, purchased_at, receipt, revoked_at, refunds)
-    values (st, tx, pid, p->>'productId', (p->>'quantity')::integer, 0, p->>'environment',
-        (p->>'purchasedAt')::timestamptz, p->>'receipt', now(), 1)
-    on conflict do nothing;
-    if found then
-      return jsonb_build_object('found', true, 'duplicate', false, 'takenBack', 0, 'clawbackDue', 0);
-    end if;
-  end if;
-  select * into pur from arena_iap_coin_purchases where store = st and transaction_id = tx for update;
-  if not found then return jsonb_build_object('found', false); end if;
-  if pur.revoked_at is not null then
-    return jsonb_build_object('found', true, 'duplicate', true,
-      'takenBack', pur.coins_taken_back, 'clawbackDue', pur.clawback_due);
-  end if;
-  ref = st || ':' || tx || ':' || (pur.refunds + 1);
-  if pur.player_id is not null then
-    take = -public.arena_iap_coins_move(pur.player_id, -pur.coins, 'iap-coins-refund', ref);
-  end if;
-  update arena_iap_coin_purchases set revoked_at = now(), refunds = refunds + 1,
-      coins_taken_back = take, clawback_due = coins - take
-   where store = st and transaction_id = tx;
-  return jsonb_build_object('found', true, 'duplicate', false,
-    'takenBack', take, 'clawbackDue', pur.coins - take);
 end; $$;
 
 -- Apple reversed a refund: the purchase counts again. Gives back what the
@@ -196,7 +143,7 @@ begin
     give = total;
   end if;
   if pur.player_id is not null and give > 0 then
-    perform public.arena_iap_coins_move(pur.player_id, give, 'iap-coins-restored',
+    perform public.arena_iap_coins_pay(pur.player_id, give, 'iap-coins-restored',
       st || ':' || tx || ':' || pur.refunds);
   end if;
   update arena_iap_coin_purchases set revoked_at = null, coins = total,
@@ -205,13 +152,11 @@ begin
   return jsonb_build_object('restored', true, 'coins', give);
 end; $$;
 
-revoke all on function public.arena_iap_coins_move(uuid, integer, text, text)
+revoke all on function public.arena_iap_coins_pay(uuid, integer, text, text)
   from public, anon, authenticated, service_role;
 revoke all on function public.arena_iap_coins_credit(jsonb) from public, anon, authenticated;
-revoke all on function public.arena_iap_coins_revoke(jsonb) from public, anon, authenticated;
 revoke all on function public.arena_iap_coins_restore(jsonb) from public, anon, authenticated;
 grant execute on function public.arena_iap_coins_credit(jsonb) to service_role;
-grant execute on function public.arena_iap_coins_revoke(jsonb) to service_role;
 grant execute on function public.arena_iap_coins_restore(jsonb) to service_role;
 
 commit;

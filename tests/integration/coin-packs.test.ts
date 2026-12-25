@@ -354,6 +354,6 @@ it("is for the server only, and safe to run again", async () => {
   }
   // Coins move only through a purchase.
   await expect(
-    one("select public.arena_iap_coins_move($1, 5, 'x', 'y') r", [ids.ana]),
+    one("select public.arena_iap_coins_pay($1, 5, 'x', 'y') r", [ids.ana]),
   ).rejects.toThrow(/permission denied/);
 });

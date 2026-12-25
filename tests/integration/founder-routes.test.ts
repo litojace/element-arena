@@ -2,10 +2,7 @@ import { generateKeyPairSync } from "node:crypto";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createArenaServer } from "../../apps/server/src/server";
 import type { IapOptions } from "../../apps/server/src/iap/routes";
-import type {
-  FounderStore,
-  RevokeResult,
-} from "../../apps/server/src/iap/founder-store";
+import type { FounderStore } from "../../apps/server/src/iap/founder-store";
 import { appleReceipts } from "../../apps/server/src/iap/apple-receipts";
 import {
   googleReceipts,
@@ -16,6 +13,7 @@ import type {
   StoreReceipt,
 } from "../../apps/client/src/iap/store-plugin";
 import { takeBackVoided } from "../../apps/server/src/iap/google-voided";
+import type { Refunded } from "../../apps/server/src/iap/refund";
 import type { VerifiedPurchase } from "../../apps/server/src/iap/purchase";
 import { ReceiptRefused } from "../../apps/server/src/iap/purchase";
 import {
@@ -80,7 +78,7 @@ function memoryStore() {
       t.told = true;
       return true;
     },
-    async revoke(r): Promise<RevokeResult> {
+    async revoke(r): Promise<Refunded> {
       const t = tx.get(`${r.store}:${r.transactionId}`);
       if (!t) return { found: false };
       if (t.revoked) return { found: true, duplicate: true };

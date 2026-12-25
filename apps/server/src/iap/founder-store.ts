@@ -2,6 +2,7 @@ import { z } from "zod";
 import { founderGrantSchema } from "../../../../packages/shared/src/founder-pack.js";
 import { iapDatabase } from "./database.js";
 import type { StoreRevocation, VerifiedPurchase } from "./purchase.js";
+import { refundedSchema, type Refunded } from "./refund.js";
 
 /**
  * What the grant answers (migration 20261218180000): the reply a player
@@ -34,7 +35,7 @@ export interface FounderStore {
    * (migration 20261224210000). Grants nothing.
    */
   tell(purchase: VerifiedPurchase, playerId: string): Promise<boolean>;
-  revoke(r: StoreRevocation): Promise<RevokeResult>;
+  revoke(r: StoreRevocation): Promise<Refunded>;
   /** Keep a store notification; true the first time it is seen. */
   noticeSeen(n: {
     store: "apple" | "google";
@@ -42,12 +43,6 @@ export interface FounderStore {
     kind: string;
     transactionId: string | null;
   }): Promise<boolean>;
-}
-export interface RevokeResult {
-  found: boolean;
-  duplicate?: boolean;
-  takenBack?: number;
-  clawbackDue?: number;
 }
 
 export function supabaseFounderStore(): FounderStore | undefined {
@@ -83,9 +78,11 @@ export function supabaseFounderStore(): FounderStore | undefined {
         },
       })) === true,
     revoke: async (r) =>
-      (await rpc("arena_iap_founder_revoke", {
-        p: { store: r.store, transactionId: r.transactionId },
-      })) as RevokeResult,
+      refundedSchema.parse(
+        await rpc("arena_iap_founder_revoke", {
+          p: { store: r.store, transactionId: r.transactionId },
+        }),
+      ),
     noticeSeen: async (n) =>
       (await rpc("arena_iap_notification_seen", { p: n })) === true,
   };

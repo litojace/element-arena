@@ -130,8 +130,22 @@ expire. Ledger reasons are `iap-coins`, `iap-coins-refund` and
 ### Refunds
 
 - `REFUND` / `REVOKE` (and Google's voided purchases, read every hour) take
-  back what the balance allows. A wallet never goes below zero; the rest is
-  kept as `clawback_due`.
+  back **bought coins only**, up to the size of the pack. Coins earned by
+  playing always stay. A wallet never goes below zero; the rest is kept as
+  `clawback_due`. The Founder pack's 6,000 coins follow the same rule.
+- **Bought or earned** is read from `arena_coin_ledger` at the moment of the
+  refund (`arena_bought_coins`, migration `20261226140000`), line by line, with
+  earned coins spent first. Reasons that start with `iap-` are bought; every
+  other coin is earned, an administrator's included. Nothing is marked in the
+  wallet and nothing is shown to the player.
+- **The coin ledger is never pruned.** A missing line makes the two impossible
+  to tell apart for its player. No job cleans it today;
+  `tests/integration/bought-coins.test.ts` fails on a migration that would.
+- If a player's ledger doesn't add up to the balance, the balance alone decides
+  (earned coins may go too) and the server's `arena-iap` line says
+  `ledgerOff: true` with the store's transaction id. Look that purchase up in
+  `arena_iap_coin_purchases` or `arena_iap_purchases`, and mend the balance or
+  the ledger.
 - **Nothing collects what is owed.** Coins earned after it are never taken for
   it, and a later pack isn't either: its button names the coins it pays, and a
   buyer gets exactly those. It is on record if somebody ever makes a habit of it.

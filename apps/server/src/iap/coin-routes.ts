@@ -22,6 +22,7 @@ import {
   signedIn,
   type IapLog,
 } from "./route-kit.js";
+import { refundDetails } from "./refund.js";
 
 /**
  * The coin packs' API (docs/coin-packs.md):
@@ -157,8 +158,7 @@ export function installCoinRoutes(
           store: "apple",
           step: "coins-revoke",
           kind,
-          duplicate: !!r.duplicate,
-          clawbackDue: r.clawbackDue ?? 0,
+          ...refundDetails(r, purchase),
         });
       } else if (act === "restore") {
         const r = await need(store).restore(purchase);

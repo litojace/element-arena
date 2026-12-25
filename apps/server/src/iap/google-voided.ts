@@ -1,11 +1,10 @@
 import type { GoogleReceipts } from "./google-receipts.js";
 import type { StoreRevocation } from "./purchase.js";
+import { refundDetails, type Refunded } from "./refund.js";
 
 /** The records a refund may be in: the list doesn't say which product. */
 export interface TakesBack {
-  revoke(
-    r: StoreRevocation,
-  ): Promise<{ found: boolean; duplicate?: boolean; clawbackDue?: number }>;
+  revoke(r: StoreRevocation): Promise<Refunded>;
 }
 
 /**
@@ -35,7 +34,7 @@ export async function takeBackVoided(
         store: "google",
         step: "revoke",
         kind: "voided",
-        clawbackDue: r.clawbackDue ?? 0,
+        ...refundDetails(r, v),
       });
       break;
     }
