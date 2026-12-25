@@ -9,7 +9,6 @@ import {
 import type { Spine } from "../../../../champion-redesign/plush/materials";
 import { lames, type Lame } from "../../armor/limbs";
 import { nicks, plate, rivets, rune } from "../../armor/steel";
-import { lit } from "../../glow";
 import type { Kit, TailoredLayers, TailorView } from "../../types";
 import { flame, IRON, MOLTEN } from "./iron";
 
@@ -78,7 +77,7 @@ const melt = (k: Kit, side: boolean, stage: number) => {
       ),
       ' stroke-width="1.8"',
     ) +
-    lit(flat(runs, MOLTEN, 0.35), IRON.rune) +
+    flat(runs, MOLTEN, 0.35) +
     line(
       GLEAMS[side ? "side" : "front"].slice(0, stage).join(""),
       "#fffbe6",

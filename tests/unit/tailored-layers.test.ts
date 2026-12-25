@@ -59,4 +59,20 @@ describe.each(skins)("%s", (skin) => {
         }
       }
   });
+
+  // Each is one more layer, laid on with another blend than the part under it:
+  // six Void Knights with every rune alight tripled a fight's draw calls.
+  it("lights at most three parts in any view", () => {
+    const id = wearing(skin);
+    for (const stage of SKIN_STAGES)
+      for (const dir of VIEWS) {
+        const { layers } = creatureLayers(id, dir, "normal", { skin, stage });
+        const alight = Object.keys(layers).filter((part) =>
+          /class="lume"/.test(layers[part as CreaturePart]),
+        );
+        expect(alight.length, `stage ${stage}, ${dir}: ${alight}`).toBeLessThan(
+          4,
+        );
+      }
+  });
 });

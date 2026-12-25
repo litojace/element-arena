@@ -1,3 +1,4 @@
+import { lit } from "../../glow";
 import { group, line } from "../../../../champion-redesign/kit";
 import { heldUp } from "../../../free-paw";
 import { opening, plate, rivets } from "../../armor/steel";
@@ -26,7 +27,7 @@ const haft = (k: Kit, top: number) =>
 /** The blade and its guard, standing on (0, 0). */
 const head = (k: Kit) =>
   plate(k, "blade", BLADE, STORM, { span: [-13, -110, 13, -66], rim: 1.5 }) +
-  opening(k, "bolt", STORM, EDGE_LIGHT, [1, -80, 24]) +
+  lit(opening(k, "bolt", STORM, EDGE_LIGHT, [1, -80, 24]), STORM.rune) +
   plate(k, "guard", GUARD, STORM, { span: [-14, -58, 14, -48], rim: 1.1 }) +
   rivets(STORM, [[0, -49.6]], 1.6);
 

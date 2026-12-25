@@ -1,3 +1,4 @@
+import { lit } from "../../glow";
 import {
   dot,
   flat,
@@ -26,7 +27,7 @@ const FRAME = "M-17 14V-4Q-15 -15 0 -15Q15 -15 17 -4V14Z",
     "M-11 10.6Q-13 3 -8 -2Q-7 2 -4.6 2.6Q-5 -5 1 -9Q1 -3 4.6 -.6Q7 -2 7.6 -5Q12.6 3 10.6 10.6Z";
 const door = (k: Kit) =>
   plate(k, "frame", FRAME, IRON, { span: [-14, -12, 14, 12], rim: 1.6 }) +
-  opening(k, "mouth", IRON, MOUTH, [0, 9, 20]) +
+  lit(opening(k, "mouth", IRON, MOUTH, [0, 9, 20]), IRON.rune) +
   flat(FLAMES, "#fff0b8", 0.85) +
   line("M-5.6 -10V11M0 -11V11M5.6 -10V11", INK_BAR, 3.2) +
   line("M-6.2 -9V10M-.6 -10V10M5 -9V10", IRON.light, 0.9, 0.8) +

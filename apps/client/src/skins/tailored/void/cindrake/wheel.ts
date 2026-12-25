@@ -1,6 +1,5 @@
 import { group, line, path, type Pt } from "../../../../champion-redesign/kit";
 import { plate, rivets, rune } from "../../armor/steel";
-import { lit } from "../../glow";
 import type { Kit, TailorView } from "../../types";
 import { IRON, MOLTEN } from "./iron";
 
@@ -58,12 +57,9 @@ const faceOn = (k: Kit) =>
     span: [X - 72, Y - 72, X + 72, Y + 72],
     rim: 1.6,
   }) +
-  lit(
-    line(ring(RADII.seam), "#1a0708", 4.4) +
-      line(ring(RADII.seam), IRON.rune, 2.6) +
-      line(ring(RADII.seam), IRON.hot, 1.1),
-    IRON.rune,
-  ) +
+  line(ring(RADII.seam), "#1a0708", 4.4) +
+  line(ring(RADII.seam), IRON.rune, 2.6) +
+  line(ring(RADII.seam), IRON.hot, 1.1) +
   rivets(
     IRON,
     each((a) => at(RADII.rivet, a)),
@@ -93,20 +89,17 @@ const edgeOn = (k: Kit) => {
       span: [122, 120, 130, 130],
       rim: 1.1,
     }) +
-    lit(
-      path(
-        `M${from + 2} ${top}H${to - 2}V${foot}H${from + 2}Z`,
-        k.linear(
-          "gap",
-          [from, 0, to, 0],
-          [
-            [0, MOLTEN],
-            [0.4, "#fff0b8"],
-            [1, IRON.rune],
-          ],
-        ),
+    path(
+      `M${from + 2} ${top}H${to - 2}V${foot}H${from + 2}Z`,
+      k.linear(
+        "gap",
+        [from, 0, to, 0],
+        [
+          [0, MOLTEN],
+          [0.4, "#fff0b8"],
+          [1, IRON.rune],
+        ],
       ),
-      IRON.rune,
     ) +
     teeth.join("")
   );

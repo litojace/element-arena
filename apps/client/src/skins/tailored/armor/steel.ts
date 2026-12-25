@@ -1,6 +1,5 @@
 import { mixHex } from "../../../champion-markings";
 import { dot, flat, line, type Pt } from "../../../champion-redesign/kit";
-import { lit } from "../glow";
 import type { Kit } from "../types";
 
 /**
@@ -99,10 +98,16 @@ export const rivets = (s: Steel, at: readonly Pt[], r = 1.5) =>
     .join("");
 /** Short bright nicks where a plate has been struck. */
 export const nicks = (s: Steel, d: string) => line(d, s.edge, 1.1, 0.75);
-/** A line of rune light cut in the steel: its halo, its light, its core. */
+/**
+ * A line of rune light cut in the steel: its halo, its light, its core. It is
+ * painted hot but doesn't pulse: every living light (glow.ts) is a layer of its
+ * own that breaks the rig's batch, so a costume keeps them for its heart and
+ * its weapon.
+ */
 export const rune = (s: Steel, d: string, width = 1.4) =>
   line(d, "#05060b", width + 2.6) +
-  lit(line(d, s.rune, width + 0.9) + line(d, s.hot, width * 0.6), s.rune);
+  line(d, s.rune, width + 0.9) +
+  line(d, s.hot, width * 0.6);
 /** An opening in the steel with the light behind it. */
 export const opening = (
   k: Kit,
@@ -112,19 +117,16 @@ export const opening = (
   [x, y, r]: readonly [number, number, number],
 ) =>
   line(d, "#05060b", 3.4) +
-  lit(
-    flat(
-      d,
-      k.radial(
-        name,
-        [x, y, r],
-        [
-          [0, "#ffffff"],
-          [0.35, s.hot],
-          [0.8, s.rune],
-          [1, mixHex(s.rune, s.deep, 0.35)],
-        ],
-      ),
+  flat(
+    d,
+    k.radial(
+      name,
+      [x, y, r],
+      [
+        [0, "#ffffff"],
+        [0.35, s.hot],
+        [0.8, s.rune],
+        [1, mixHex(s.rune, s.deep, 0.35)],
+      ],
     ),
-    s.rune,
   );

@@ -8,7 +8,6 @@ import {
 } from "../../../../champion-redesign/kit";
 import { clothFill } from "../../fabric";
 import { fold } from "../../folds";
-import { lit } from "../../glow";
 import { VOLTKIT_TAIL } from "../../../../champion-redesign/plush/voltkit";
 import type { Spine } from "../../../../champion-redesign/plush/materials";
 import { lames, type Lame } from "../../armor/limbs";
@@ -66,13 +65,10 @@ export const cape =
           .join(""),
       ) +
       (dir === "up"
-        ? lit(
-            flat(
-              "M104.6 128L89 149.6H97L93.4 163L110 142.6H101.4L108 128Z",
-              STORM.rune,
-              0.95,
-            ),
+        ? flat(
+            "M104.6 128L89 149.6H97L93.4 163L110 142.6H101.4L108 128Z",
             STORM.rune,
+            0.95,
           )
         : "")
     );
@@ -120,10 +116,7 @@ const stormWing = (k: Kit, name: string) =>
         [1, STORM.rune],
       ],
     ),
-    lit(
-      line(VEIN, STORM.rune, 3.6, 0.8) + line(VEIN, STORM.hot, 1.5),
-      STORM.rune,
-    ),
+    line(VEIN, STORM.rune, 3.6, 0.8) + line(VEIN, STORM.hot, 1.5),
   ) +
   BONES.map((spine, i) =>
     plate(k, `${name}b${i}`, ribbon(spine), STORM, {
