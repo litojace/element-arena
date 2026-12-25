@@ -205,6 +205,28 @@ approved with. Reel 29 was cut to the Lobby's song before 22 Dec (Arena
 Stance): post the approved file, or take that song from the commit before
 the change; a new render would play another song.
 
+## Holiday posts (owner, 25 Dec)
+
+"làm 1 post tối nay merry christmas đi, rồi các ngày holiday lớn nữa": a
+picture for each big holiday, its evening at 5:40 PM PT, its story in the same
+run. Each is drawn the game's way, not a contact sheet:
+
+- the champions are the game's own drawings (`creatureSvg`, at the game's
+  line weight), today's looks unless a newer version is live;
+- anything worn for the day (a Santa hat) is fitted with the head-fit kit
+  (`skins/head-fit.ts`) in each champion's view, and is never a Shop item or
+  an event: the picture and caption promise nothing to get;
+- the scenery follows docs/scenery-style.md: a thin warm pen, one main light,
+  shade, snow or weather lying on things, feet on the ground with contact
+  shadows;
+- the words are the greeting and the small wordmark, in the theme's fonts,
+  checked by the no-fallback check before the file is written;
+- kind to people who don't celebrate, no jokes about religion.
+
+Christmas 2026 (post 32): `npx tsx scripts/instagram/holiday/christmas.ts`
+(`PW_CHROMIUM` set to the container's Chromium) writes
+`apps/site/social/32-christmas-feed.jpg` and `32-christmas-story.jpg`.
+
 ## The posts
 
 Their captions are in `scripts/instagram/plan.json`, which is what goes out
