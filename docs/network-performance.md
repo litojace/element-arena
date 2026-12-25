@@ -2863,7 +2863,7 @@ fighter wears Borealis, Goldmend and a Comet King Quillpup. One run a case.
 | ------------ | ------------------------ | --------------- | --------------- | ------------ |
 | Duel         | 48 → 53                  | 10,025 → 9,982  | 1.98 → 2.03     | 3.6 → 2.9    |
 | 2v2          | 85 → 90                  | 14,280 → 13,733 | 2.53 → 2.50     | 4.9 → 3.8    |
-| Free-for-all | 90 → 96                  | 13,892 → 13,462 | 2.47 → 2.54     | 4.7 → 3.5    |
+| Free-for-all | 90 → 96                  | 13,892 → 13,462 | 2.47 → 2.54     | 4.7 → 3.6    |
 
 - **No case got dearer.** At Medium and High (duel, 2v2) draws differ by
   about one at most, triangles fell 15–21% and filled area stayed within 3%.
