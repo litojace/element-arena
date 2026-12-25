@@ -7,13 +7,11 @@ LEAD merges, from heads named on issue #320. We never merge ourselves.
 
 | PR | Branch, head | State |
 | --- | --- | --- |
-| #1709, #1694, #1698 | | merged |
-| #1712 (one-scene) | `claude/one-scene`, `0b5f5a7d2` | draft; full run 51763063123. Green: `ccr/ready_for_review`, name head and run on #320, tell LEAD. A red "ms a panel" in `story-comic-bubbles` is a slow runner (#1717 mends that test), not ours |
-| #1719 (website loops) | `claude/site-skin-clips`, `538406479` | FAST; LEAD has approved it: name the head on #320 when verify and visual-touched are green |
-| skin rarity word | `claude/skin-rarity-word` | FAST; name on #320 when verify is green |
-| polish | `claude/firebird-chest`, `d42897ec7` | one-scene and main merged in, all tests pass. Opens as its own PR in the slot right after #1712 merges |
+| #1709, #1694, #1698, #1719, #1722, #1712 | | merged |
+| #1748 (polish) | `claude/firebird-chest`, `8e95fe477` | FAST; name the head on #320 when verify and the local reruns are green |
+| victory parameters (clean-up) | `claude/victory-parameters`, `10660e702` | on the polish; tests pass, no conflict with `claude/mythic-scenes`. Opens once #1748 is on main |
 
-## What one-scene holds
+## What one-scene (#1712) holds
 
 1. Only the scene worn plays; the skin's own stays out (`skins/own-scene.ts`).
 2. The Wardrobe names and pictures a skin's own scene.
@@ -61,14 +59,6 @@ fighters side by side stand about 157 units apart.
 
 ## Left after those
 
-- Website skin videos: under way on `claude/site-skin-clips`, 42 Legendary
-  loops (Nova Vanguard and Sky Pirates on 18 champions, one figure of six other
-  sets). The Mythical loops play the ultimate, so the four scenes above are in
-  none of them: a redraw needs no new video. Recorded from main
-  (`scripts/site-clips/skins.spec.ts`, `apps/site/tools/make-skin-clips.py`,
-  docs/website.md). Nothing of 2.0.
-- A pure clean-up PR: the unused parameters of `drawCollectionVictory` and
-  `hasOwnFinale` in `collection-fx.ts` (about 14 call sites).
 - The pets' entrances, filmed for LEAD.
 - Ideas kept: the polish branch's treasure chest and lantern dragon, for a later
   shared victory.
