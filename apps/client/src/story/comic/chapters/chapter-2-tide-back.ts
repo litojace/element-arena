@@ -167,11 +167,12 @@ export const TIDE_BACK: ComicPage[] = [
           { at: 5000, cue: "lap" },
         ],
         camera: {
-          // Up to the brighter sky, for the narrator's ink.
-          from: { x: 0, y: -3, zoom: 1.08 },
-          to: { x: 0, y: -6, zoom: 1.14 },
+          // Sky enough over the idol for the narrator's ink.
+          from: { x: 0, y: -2, zoom: 1.05 },
+          to: { x: 0, y: -3, zoom: 1.1 },
           ms: 5700,
         },
+        captionTop: 2,
         actors: [
           {
             who: "tidelotl",
