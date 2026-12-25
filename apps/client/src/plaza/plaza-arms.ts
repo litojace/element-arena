@@ -11,12 +11,13 @@ import { propArmOf } from "../animation/rig";
 import { PAWS, softly } from "../champion-redesign/plush/limb-motion";
 import { redesignOf, type Redesign } from "../champion-redesign/registry";
 import {
+  keepLow,
   RAISED_AT,
   reachLimbs,
   swingLimbs,
   type RaisedArms,
 } from "../champion-redesign/rig-limbs";
-import type { EmotePose } from "./plaza-emote-moves";
+import type { EmoteMove, EmotePose } from "./plaza-emote-moves";
 import type { PlazaView } from "./plaza-view";
 
 export type Arm = "armL" | "armR";
@@ -147,6 +148,7 @@ export function plazaProp(id: CharacterId, redesign?: Redesign) {
   );
 }
 
+export type LowArms = Readonly<Record<Arm, boolean>>;
 export interface ArmsOf {
   view: PlazaView;
   redesign?: Redesign;
@@ -154,6 +156,9 @@ export interface ArmsOf {
   drawn: RaisedArms;
   /** Its right paw holds something: that arm never reaches. */
   holds: boolean;
+  /** The arms whose paw holds a costume's thing up (an umbrella:
+   *  skins/free-paw.ts), which would tip over behind the head. */
+  low?: LowArms;
   /** Seen from behind with its arms drawn mirrored (REAR_ARMS_MIRRORED). */
   mirrored: boolean;
 }
@@ -216,10 +221,71 @@ function meetRestingPaw(redesign: Redesign, arm: ArmPose, up: 1 | -1) {
   arm.scaleY = 1 + (length - 1) * left;
 }
 
+/** The other paw's share of the free paw's raise: out past the cheek, below the
+ *  gills, ears and hair that a full raise ends up behind. */
+const OTHER_PAW_RAISE = 0.65;
+/** By this raise (radians) a paw is up. */
+const UP = 0.4;
+/** A tail lies on the other paw's side: it drops this far (radians) out from
+ *  behind the raised paw, and swishes this share of its own swing there. */
+const TAIL_DROP = 0.35,
+  TAIL_SWISH = 0.3;
+/** Whether the free paw stays up through a move (not so in a clap). */
+const freePawUp = ({ keys }: EmoteMove) =>
+  keys.every(({ armL = 0 }) => armL >= UP);
+/** Whether it is up alone (a wave, a fist pump): the body leans away from it. */
+const freePawAlone = (move: EmoteMove) =>
+  freePawUp(move) && move.keys.every(({ armR = 0 }) => armR > -UP);
+
+/** With a partner the free paw is the near one: whoever holds something up in it
+ *  stands turned for the move, that to the outside and the other paw to them. */
+export const turnsOutward = (move: EmoteMove, low: LowArms) =>
+  !!move.meet && low.armL;
+
+/** Whether a champion's right paw holds something of its own: a prop, or
+ *  Duskveil's lantern pole. */
+export const otherPawHolds = ({
+  id,
+  prop,
+}: {
+  id: CharacterId;
+  prop?: object;
+}) => !!(prop || PLAZA_LIMBS[id]?.held);
+
+/** An emote's big gestures are the free paw's (armL, plaza-emote-moves.ts).
+ *  Where that one holds something up, the other paw makes them, as in battle,
+ *  unless it holds something too; the body then leans the other way. */
+export function gestureWithOtherPaw(
+  move: EmoteMove,
+  pose: EmotePose,
+  { id, low, prop }: { id: CharacterId; low: LowArms; prop?: object },
+) {
+  if (!low.armL) return pose;
+  if (turnsOutward(move, low))
+    // Still toward the partner, for a body drawn turned.
+    for (const lean of ["x", "tilt", "head", "body"] as const)
+      pose[lean] = -pose[lean];
+  if (otherPawHolds({ id, prop })) return pose;
+  const raise = Math.max(pose.armL, -pose.armR);
+  pose.armR = -raise;
+  if (!freePawUp(move)) return pose;
+  // (It eases in and out with the move.)
+  const up = Math.min(1, Math.max(0, pose.armL / UP)),
+    mix = (own: number, taken: number) => own + (taken - own) * up;
+  // (A high five is out at the side as it is.)
+  if (move.clapAt === undefined)
+    pose.armR = -mix(raise, raise * OTHER_PAW_RAISE);
+  pose.tail = mix(pose.tail, TAIL_DROP + pose.tail * TAIL_SWISH);
+  if (freePawAlone(move))
+    for (const lean of ["tilt", "head", "body"] as const)
+      pose[lean] = mix(pose[lean], -pose[lean]);
+  return pose;
+}
+
 /** Both arms of `pose`. The pose keeps which are raised (`pose.raised`), so
  *  an arm that hovers where the drawings change over doesn't flicker. */
 export function plazaArms(
-  { view, redesign, drawn, holds, mirrored }: ArmsOf,
+  { view, redesign, drawn, holds, low, mirrored }: ArmsOf,
   pose: EmotePose,
 ): Record<Arm, ArmPose> {
   // The battle works a side view out facing right, then mirrors it; the
@@ -234,6 +300,8 @@ export function plazaArms(
       lean: -pose.tilt,
       fallen: 0,
     });
+    if (low?.armL) keepLow(armL);
+    if (low?.armR) keepLow(armR);
     pose.raised = reachLimbs(redesign, arms, view, pose.raised ?? NONE, {
       drawn,
       still: holds ? "armR" : undefined,

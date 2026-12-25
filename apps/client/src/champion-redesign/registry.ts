@@ -75,6 +75,8 @@ export interface RedesignContext {
   arms: ArmPose;
   /** What the costume worn puts on the arms (skins/sleeves.ts). */
   sleeve: Sleeve | null;
+  /** The cloth its bare arms come out of: a jersey's. Null on the bare body. */
+  sleeveless: string | null;
 }
 /**
  * A costume's sleeve: its cloth, its cuff's color (none where the champion's

@@ -82,10 +82,16 @@ export function rareCloth(collection: RareCollection, id: CharacterId) {
   return null;
 }
 
+/** Wayfarer's field jacket: short, and without sleeves. */
+export const jacketCloth = (id: CharacterId) => (isBulky(id) ? "#55704f" : "#5f7a52");
+
+/** Half its width in profile at most: a barrel is widest at the hips, not the shoulders. */
+const MANTLE_IN_PROFILE = 36;
 /** The Astral Court's shoulder mantle on a torso this wide. */
 export function mantleShape(torso: ReturnType<typeof cutBox>, dir: Facing) {
   const C = 100 + (dir === "left" ? -7 : dir === "right" ? 7 : 0) + (torso.x0 + torso.x1) / 2,
-    half = (torso.x1 - torso.x0) / 2 + 9,
+    past = (torso.x1 - torso.x0) / 2 + 9,
+    half = dir === "left" || dir === "right" ? Math.min(past, MANTLE_IN_PROFILE) : past,
     top = torso.y0 - 3;
   // The scalloped hem, from right to left.
   const hem = Array.from({ length: 6 }, (_, i) => {
@@ -129,7 +135,6 @@ export function rareFashion(
     clothW = Math.max(R, bx + whole.x1) + 2 - clothL;
   // On a robe down to the feet its embroidery goes lower, clear of the paws.
   const low = back ? 0 : Math.min(hem, EMBROIDERY_DROP);
-  const bulky = isBulky(id);
   const robe = rareCloth(collection, id);
   const ink = p.dark;
   const out: RarePiece[] = [];
@@ -161,17 +166,24 @@ export function rareFashion(
   const clipId = `rare-${collection}-${id}-${dir}`;
   const { line: open, seam } = garmentLine(id, dir, cut, robe ? "sewn" : "bare");
   const onCut = (svg: string) => svg.replace("<path", `<path transform="translate(${bx} 0)"`);
-  const torso = (svg: string) =>
+  // A garment shorter than the cut ends at `hemY`: on a redesigned body its line
+  // stops there too, instead of going on across the belly.
+  const torso = (svg: string, hemY?: number) => {
+    const short = hemY !== undefined && !!redesignOf(id);
+    const outline = onCut(path(open, "none", ink, 1.2));
     put(
       "body",
       `<defs><clipPath id="${clipId}"><path d="${cut}" transform="translate(${bx} 0)"/></clipPath></defs><g clip-path="url(#${clipId})">${svg}</g>` +
         onCut(seamed(seam)) +
-        onCut(path(open, "none", ink, 1.2)),
+        (short
+          ? `<defs><clipPath id="${clipId}-hem"><path d="M0 0H200V${hemY}H0Z"/></clipPath></defs><g clip-path="url(#${clipId}-hem)">${outline}</g>`
+          : outline),
     );
+  };
 
   switch (collection) {
     case "wayfarer": {
-      const jacket = bulky ? "#55704f" : "#5f7a52",
+      const jacket = jacketCloth(id),
         leather = "#7a4e2c",
         bedroll = "#b8533a",
         stripe = "#f0d9a8",
@@ -192,6 +204,7 @@ export function rareFashion(
                 rect(R - 12, T + 7, 8, 6, 1, "#6c8a5e", ink, 0.7) +
                 line(`M${L + 3} ${T + 1}L${R - 4} ${hemY - 2}`, leather, 3.4) +
                 line(`M${L + 3} ${T + 1}L${R - 4} ${hemY - 2}`, "#a3714a", 1)),
+        hemY + 2,
       );
       // The trail pack: a bedroll across the shoulders shows either side of
       // the head from the front; from behind the whole pack covers the back.
@@ -212,12 +225,12 @@ export function rareFashion(
         );
       } else if (side) {
         // Pack on the back, bedroll on top of it; the jacket hides its front.
-        // Against a wide body's fur, its strap over the shoulder.
+        // Against a wide body's fur, its strap over the shoulder and back under the arm.
         const snug = redesignOf(id)?.girth ? PACK_IN : 0;
         const px = C - side * (W + 6 - snug);
         put("body", rect(px - 8, T - 2, 16, B - T - 6, 5, "#8a6038") + roll(px - 9, px + 9, T - 7) + rect(px - side * 2 - 3, T + 8, 6, 9, 2, "#7a5530"), true);
         if (snug) {
-          const strap = `M${C - side * (W - 9)} ${T + 9}Q${C - side * 14} ${T - 3} ${C + side * 6} ${T + 5}Q${C + side * 15} ${T + 14} ${C + side * 13} ${T + 25}`;
+          const strap = `M${C - side * (W - 9)} ${T + 9}Q${C - side * 14} ${T - 3} ${C + side * 6} ${T + 5}Q${C + side * 17} ${T + 18} ${C - side * 2} ${T + 32}`;
           put("body", line(strap, ink, 5.4) + line(strap, leather, 3.4) + line(strap, "#a3714a", 1));
         }
       } else {

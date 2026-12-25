@@ -255,7 +255,17 @@ export const auralynxPolished: Redesign = {
   longCut: PLUSH_ROBE,
   groundDrop: 5.1,
   earsBehind: true,
-  draw({ dir, eye, prefix, palette, replaced, arms, sleeve, nearEarInFront }) {
+  draw({
+    dir,
+    eye,
+    prefix,
+    palette,
+    replaced,
+    arms,
+    sleeve,
+    sleeveless,
+    nearEarInFront,
+  }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
@@ -267,6 +277,7 @@ export const auralynxPolished: Redesign = {
       fur: t.fur,
       belly: t.white,
       sleeve,
+      sleeveless,
       rest: ARM_POSES.auralynx,
       onArm: {
         left: mirrored(cuff),
@@ -291,6 +302,7 @@ export const auralynxPolished: Redesign = {
             fur: t.fur,
             pad: t.white,
             sleeve,
+            sleeveless,
             worn: gauntlet(t, [0, 13], 0),
             tucked: true,
           })),

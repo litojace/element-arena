@@ -136,6 +136,8 @@ export interface BodyDesign {
   onShoulders?: string;
   /** A costume's sleeves, under what is worn on the arms. */
   sleeve?: Sleeve | null;
+  /** Bare arms out of a garment of this cloth (RedesignContext.sleeveless). */
+  sleeveless?: string | null;
   /** How its arms rest; left out, they lie folded on the belly. */
   rest?: ArmRest;
 }
@@ -155,6 +157,7 @@ export function bodyOf(
     underArm = {},
     onShoulders = "",
     sleeve,
+    sleeveless,
     rest,
   }: BodyDesign,
 ): Layers {
@@ -180,7 +183,8 @@ export function bodyOf(
   /** One arm with its sleeve: in its own pose, or folded along `edge`. */
   const limb = (edge: string, name: "armL" | "armR") => {
     const own = pose(name);
-    if (own) return restingArm(k, dir, limbs, own, name, sleeve);
+    if (own)
+      return restingArm(k, dir, limbs, own, name, { sleeve, sleeveless });
     const bare = folded(edge);
     return sleeve
       ? restingSleeves(k, dir, sleeve, { [name]: bare })[name]!
@@ -205,7 +209,7 @@ export function bodyOf(
       ),
       ...(rest?.far && {
         armL:
-          restingArm(k, dir, limbs, rest.far, "armL", sleeve) +
+          restingArm(k, dir, limbs, rest.far, "armL", { sleeve, sleeveless }) +
           (onArm.far ?? ""),
       }),
       armR:

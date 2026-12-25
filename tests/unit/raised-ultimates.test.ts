@@ -13,6 +13,13 @@ import {
   playImpact,
 } from "../../apps/client/src/skill-effects";
 import { fxFor } from "../../apps/client/src/fx-engine";
+import { shotOn } from "../../apps/client/src/fx-kits";
+import { HEDGE } from "../../apps/client/src/ultimate-fx/garden-pictures";
+import {
+  HEDGE_FROM,
+  clumpSize,
+  turfOut,
+} from "../../apps/client/src/ultimate-fx/overgrowth";
 import { inkOutline } from "../../apps/client/src/ultimate-fx/ink-pool";
 import { pieceAt } from "../../apps/client/src/ultimate-fx/crystal-cage";
 import { keepsDown } from "../../apps/client/src/ultimate-fx/kraken-grasp";
@@ -27,7 +34,17 @@ import {
 } from "../../apps/client/src/ultimate-fx/wraith-bow";
 import { deep, fakeScene } from "./ultimate-scene";
 
+const INKY = 0x7b5be0;
 const ultimate = (id: CharacterId) => CHARACTERS[id].skills[ULT_SLOT];
+/** Whether (x, y) is inside a closed outline. */
+const holds = (outline: { x: number; y: number }[], x: number, y: number) =>
+  outline.reduce((inside, p, i) => {
+    const q = outline[(i || outline.length) - 1]!;
+    return p.y > y !== q.y > y &&
+      x < ((q.x - p.x) * (y - p.y)) / (q.y - p.y) + p.x
+      ? !inside
+      : inside;
+  }, false);
 /** A zone of `ability` as the server makes one, `radius` wide. */
 const zoneOf = (ability: Ability, radius: number, life: number): Zone => ({
   id: 1,
@@ -280,6 +297,56 @@ describe("the raised ultimates draw the true edge", () => {
     expect(moved).toEqual([...moved].sort((p, q) => p - q));
   });
 
+  it("shadopus: no arm's hole lies on the bare floor, from first to last", () => {
+    const ability = ultimate("shadopus"),
+      // The middle: ink that has run all the way out is placed, not redrawn.
+      at = { x: 0, y: 0 };
+    let open = 0,
+      closing = 0;
+    const check = (when: string, drawn: ReturnType<typeof fakeScene>) => {
+      // An arm's hole lies this much wider than deep, and nothing else does.
+      // Under a unit wide there is nothing to see.
+      const holes = drawn.ellipses.filter(
+        ([, , w, h]) => w > 1 && Math.abs(w / h - 2.7 / 1.2) < 1e-6,
+      );
+      for (const [x, y, w, h] of holes) {
+        if (w > 20) open++;
+        else closing++;
+        const rim = Array.from({ length: 12 }, (_, i) => ({
+          x: x + (Math.cos((i / 6) * Math.PI) * w) / 2,
+          y: y + (Math.sin((i / 6) * Math.PI) * h) / 2,
+        }));
+        expect(
+          drawn.outlines.some((ink) => rim.every((p) => holds(ink, p.x, p.y))),
+          `${when}: a hole ${w} wide at ${x}, ${y}`,
+        ).toBe(true);
+      }
+    };
+    for (const angle of [0, 1.57, 2.2, -1.57])
+      for (let k = 0; k <= 1; k += 0.005) {
+        const up = fakeScene({ held: true }),
+          through = fakeScene({ moments: [k] }),
+          when = `aimed ${angle}, ${k.toFixed(3)} through`;
+        const { x, y } = at,
+          aim = [x + Math.cos(angle), y + Math.sin(angle)] as const;
+        drawWindup(up.graphics(), ability, x, y, angle, ...aim, INKY, k, 9);
+        check(`${when} its wind-up`, up);
+        playCast(through.scene, ability, x, y, angle, INKY, false, () => at);
+        check(`${when} its grasp`, through);
+      }
+    // They shrink away with it, not all at once.
+    expect(open).toBeGreaterThan(100);
+    expect(closing).toBeGreaterThan(20);
+  });
+
+  it("mossloth: the turf is out to the hedge before the hedge rises", () => {
+    for (const n of [HEDGE.lush, HEDGE.sparse]) {
+      const foot = 1 - clumpSize(1, n) * 1.05;
+      expect(turfOut(HEDGE_FROM), `${n} clumps`).toBeGreaterThan(foot);
+    }
+    expect(turfOut(1)).toBe(1);
+  });
+
   for (const wide of [190, 250])
     it(`tidefin: both sides of a lane ${2 * wide} wide`, () => {
       const ability = { ...ultimate("tidefin"), radius: wide },
@@ -361,33 +428,53 @@ describe("the raised ultimates draw the true edge", () => {
 });
 
 describe("what is remembered of a zone", () => {
-  it("finishes once, in the first frame it is not drawn", () => {
-    const watches: ((t: { getValue(): number }) => void)[] = [],
+  it("hands over to what it leaves in the first frame without it", () => {
+    const hears = new Map<string, ((time: number) => void)[]>(),
+      tweens: { onStart(): void }[] = [],
+      moving = {
+        processing: false,
+        addCounter: (t: (typeof tweens)[number]) => tweens.push(t),
+      },
       scene = deep({
-        tweens: {
-          addCounter: (c: { onUpdate: (typeof watches)[number] }) =>
-            watches.push(c.onUpdate),
+        tweens: moving,
+        events: {
+          on: (name: string, hear: (time: number) => void, of: unknown) =>
+            hears.set(name, [...(hears.get(name) ?? []), hear.bind(of)]),
+          once: () => undefined,
+          off: () => undefined,
         },
-      }),
-      frame = () => watches.forEach((w) => w({ getValue: () => 0.5 }));
+      });
+    fxFor(scene);
     let begun = 0,
-      gone = 0;
+      now = 0,
+      shown: string[] = [];
     const memory = drawnMemory(
       (z: { id: number }) => String(z.id),
       () => ++begun,
-      () => gone++,
+      () => shotOn(scene)(100, () => shown.push("left")),
     );
-    for (let i = 0; i < 5; i++) {
-      memory.of(scene, { id: 7 });
-      frame();
-    }
-    expect([begun, gone]).toEqual([1, 0]);
-    frame();
-    expect(gone).toBe(1);
-    frame();
-    expect(gone).toBe(1);
+    /** One frame in Phaser's order: the tweens, the scene, what waited. */
+    const frame = (lasts: boolean) => {
+      now += 16;
+      shown = [];
+      const emit = (name: string) => hears.get(name)?.forEach((h) => h(now));
+      emit("preupdate");
+      moving.processing = true;
+      // Not cached: one begun by another starts in this very frame.
+      for (let i = 0; i < tweens.length; i++) tweens[i]!.onStart();
+      moving.processing = false;
+      if (lasts) {
+        memory.of(scene, { id: 7 });
+        shown.push("zone");
+      }
+      emit("postupdate");
+      return shown;
+    };
+    for (let i = 0; i < 5; i++) expect(frame(true)).toEqual(["zone"]);
+    for (let i = 0; i < 3; i++) expect(frame(false)).toEqual(["left"]);
+    expect(begun).toBe(1);
     // The next match counts its zones from the start again.
-    memory.of(scene, { id: 7 });
+    frame(true);
     expect(begun).toBe(2);
   });
 });
