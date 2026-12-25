@@ -284,9 +284,11 @@ function land(scene: Phaser.Scene, z: Zone) {
       gone = 1 - smoothstep(seconds - 0.35, seconds, t);
     fx.essential(() => {
       // The mark's own colour goes as the fire runs out over it.
-      fx.floorSolid
-        .fillStyle(color, MARKED * (1 - smoothstep(0, 0.2, t)))
-        .fillEllipse(x, y, r * 2, r * 2 * SQ, 40);
+      const marked = MARKED * (1 - smoothstep(0, 0.2, t));
+      if (marked > 0)
+        fx.floorSolid
+          .fillStyle(color, marked)
+          .fillEllipse(x, y, r * 2, r * 2 * SQ, 40);
       floorEdge(
         fx,
         x,

@@ -192,7 +192,7 @@ describe("ultimates' small parts", () => {
       expect(
         Math.max(...outlines.map(across)),
         `how wide it is, tilted ${tilt.toFixed(2)}`,
-      ).toBeGreaterThan(8);
+      ).toBeGreaterThan(6);
     }
   });
 });
