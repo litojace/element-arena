@@ -43,3 +43,10 @@ From `claude/game-2-0` at `add1887e3` (#320, 8062781752 and 8063075038).
 - Made: the 06 Pyranda, 14 Terradon and 15 Sunbara spotlights and the 31 raid bosses, in feed, story and square (contact-sheet-7.jpg).
 - Waits: the roster, which shows Glacelle and Cindrake (they wait for account 1's next small head), and the TikTok cover 3 (skins wait for a second word).
 - Checks: font check and label clearance passed on every picture. The clearance check now also keeps the champion 16 px from each move row; the feed figure went from 510 to 480 px for it (Pyranda's floor shadow came within 16 px of the first row). The widened-viewBox count finds nothing outside the frame for any of the 18, in three views. final-checks/*-tops-4x.png and boss-tiles-4x.png are whole.
+
+## Set 8 (25 Dec): Glacelle and Cindrake released
+
+From `claude/game-2-0` at `2da006ea0` (#320, 8063770405); game code identical.
+- Made: the 03 roster and the 06/14/15 spotlights, in feed, story and square (contact-sheet-8.jpg).
+- Not redone: the 31 raid bosses, since Inkpurr and Cragmuff's side view are on hold.
+- Checks: font check and label clearance passed. Widened-viewBox count: nothing outside the frame for all 18 champions in three views. roster-tiles-3x.png is whole. glacelle-whole-4x and cindrake-whole-4x are whole in three views. Cindrake's flame tip in side view is closed but sits a quarter of a unit inside the frame (cindrake-side-flame-tip-8x.png): whole, with no air.
