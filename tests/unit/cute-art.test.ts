@@ -80,7 +80,8 @@ describe("cute proportions", () => {
       const assets = rigAssets(id);
       // 13 complete parts in 4 facings + 12 face expressions; no flattened
       // frames. Champions with an animated crest add a hat layer, those
-      // whose own wings aren't a back layer a back piece layer (4 more each),
+      // whose own wings aren't a back layer a back piece layer, one with
+      // something on its shoulder a layer for that (4 more each),
       // and arms with a raised drawing have it beside the resting one. An arm
       // that holds a mallet is there again without it (held-mallet.test.ts),
       // and a layer that is another view's mirrored has no texture of its own
@@ -103,7 +104,8 @@ describe("cute proportions", () => {
       expect(partsFor(id).length).toBe(
         13 +
           +ANIMATED_CRESTS.has(id) +
-          +(BACK_PIECE_LAYER.has(id) || !!redesignOf(id)?.backWeapon),
+          +(BACK_PIECE_LAYER.has(id) || !!redesignOf(id)?.backWeapon) +
+          +!!redesignOf(id)?.shoulderPiece,
       );
       for (const a of assets) {
         expect(a.width, a.key).toBeGreaterThan(0);

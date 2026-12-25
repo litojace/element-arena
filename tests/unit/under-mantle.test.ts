@@ -55,10 +55,14 @@ describe("an arm in the Astral Court", () => {
     },
   );
   it("wears a stone of its own on the mantle, not half under it", () => {
-    const svg = arm("astral-court", "left", "rest", "terradon");
-    expect(svg).toContain("under-mantle");
+    // On a layer of its own (shoulder-piece.test.ts), over the arm that is cut.
+    expect(arm("astral-court", "left", "rest", "terradon")).toContain(
+      "under-mantle",
+    );
+    const look = { skin: "terradon-astral-court" };
+    const svg = creatureSvgRenderer("terradon", "left", "normal", look)();
     expect(svg.indexOf(OVER_CLOTHES)).toBeGreaterThan(
-      closing(svg, svg.indexOf('<g clip-path="url(#')),
+      closing(svg, svg.search(/<g clip-path="url\(#[^)]*-armR\)/)),
     );
   });
 });
