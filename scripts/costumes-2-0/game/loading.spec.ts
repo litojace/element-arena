@@ -13,8 +13,14 @@ import { ask, cropsOf, VERSIONS } from "./versions";
 const OUT = resolve(process.env.OUT ?? "costumes-2-0");
 /** The CPU as it is, and slowed as a cheap phone's. */
 const SLOWED = [1, 4];
-/** Six rigs that share no texture: the three costumes at two stages. */
-const SIX = tailoredLooks([1, 3]).map(({ id, look }) => ({ id, look }));
+/**
+ * Six rigs that share no texture, the three costumes at two stages, in an
+ * order where no two neighbors share a drawing either (tailored/wear.ts keeps
+ * the last outfit), as six different costumes would load.
+ */
+const SIX = [1, 3].flatMap((stage) =>
+  tailoredLooks([stage]).map(({ id, look }) => ({ id, look })),
+);
 
 /** One texture's way to the screen: its SVG sized, decoded, painted (ms). */
 export interface Layer {
@@ -80,8 +86,29 @@ const paintSix = (page: Page) =>
     }
     return { drawn, layers };
   }, SIX);
+interface Made {
+  drawn: number;
+  layers: Layer[];
+}
+/**
+ * Each layer's quickest time over the rounds: one busy moment of the machine
+ * is a second or more, far past what is measured here.
+ */
+const quickest = (rounds: Made[]): Made => {
+  const least = (value: (made: Made) => number) =>
+    Math.min(...rounds.map(value));
+  return {
+    drawn: least(({ drawn }) => drawn),
+    layers: rounds[0]!.layers.map((layer, i) => ({
+      ...layer,
+      sized: least(({ layers }) => layers[i]!.sized),
+      decoded: least(({ layers }) => layers[i]!.decoded),
+      painted: least(({ layers }) => layers[i]!.painted),
+    })),
+  };
+};
 /** What they add up to, the lights apart from the parts. */
-const summed = ({ drawn, layers }: { drawn: number; layers: Layer[] }) => {
+const summed = ({ drawn, layers }: Made) => {
   const of = (some: Layer[]) => {
     const add = (value: (layer: Layer) => number) =>
       Math.round(some.reduce((total, layer) => total + value(layer), 0));
@@ -106,7 +133,7 @@ const summed = ({ drawn, layers }: { drawn: number; layers: Layer[] }) => {
 
 test("loading", async ({ browser }) => {
   mkdirSync(OUT, { recursive: true });
-  const rows: object[] = [];
+  const rows: (Made & { version: Version; round: number; rate: number })[] = [];
   const crops = Object.fromEntries(
     await Promise.all(
       VERSIONS.map(async (v) => [v, await cropsOf(browser, v)] as const),
@@ -146,5 +173,19 @@ test("loading", async ({ browser }) => {
           );
         },
         { crops: crops[version], prepare: (page) => ask(page, version) },
+      );
+  for (const rate of SLOWED)
+    for (const version of VERSIONS)
+      console.log(
+        "quickest",
+        JSON.stringify({
+          version,
+          rate,
+          ...summed(
+            quickest(
+              rows.filter((r) => r.version === version && r.rate === rate),
+            ),
+          ),
+        }),
       );
 });

@@ -27,8 +27,9 @@ import {
 import type { Facing } from "./controller";
 import { onlyLit, withoutDefs } from "./light-copies";
 import {
+  holdsMirror,
   isMirrorOf,
-  LENT_LAYERS,
+  mayBorrow,
   MIRROR_OF,
   mirroredArt,
   mirroredOrigin,
@@ -543,7 +544,8 @@ function makeRigAssets(
 /**
  * Whether a view shows a part as another view's picture mirrored
  * (mirrored-art.ts), which it then notes down: only a redesigned champion's,
- * where nothing of a costume is on it and the other view is in the set.
+ * where nothing of a costume is on it (or the costume is tailored, and
+ * mirrored with it) and the other view is in the set.
  */
 function borrows(
   id: CharacterId,
@@ -552,16 +554,21 @@ function borrows(
   look: SkinLook | null,
   drawings: ReadonlyMap<Facing, ReturnType<typeof creatureSvgRenderer>>,
 ) {
-  const other = MIRROR_OF[dir];
-  if (!other || !LENT_LAYERS.has(part) || !redesignOf(id)) return false;
-  const plain = drawings.get(other)?.(part),
-    own = drawings.get(dir)!(part);
-  if (!plain || WORN.test(own) || !isMirrorOf(own, plain, dir, other))
+  const other = MIRROR_OF[dir],
+    tailored = !!tailoredFor(look?.skin);
+  if (!other || !mayBorrow(dir, part, tailored) || !redesignOf(id))
     return false;
+  const plain = drawings.get(other)?.(part),
+    own = drawings.get(dir)!(part),
+    worn = WORN.test(own);
+  if (!plain || !isMirrorOf(own, plain, dir, other)) return false;
+  if (!tailored && (worn || !holdsMirror(own))) return false;
   const suffix = skinSuffix(id, look),
     { box: b, originY } = partLayout(id, part, other, look),
-    { x, y } = partLayout(id, part, dir, look);
-  mirroredArt.set(rigKey(id, dir, part, suffix), {
+    { x, y } = partLayout(id, part, dir, look),
+    ownKey = rigKey(id, dir, part, suffix);
+  if (worn) wornLayers.add(ownKey);
+  mirroredArt.set(ownKey, {
     key: rigKey(id, other, part, suffix),
     width: b[2],
     height: b[3],
@@ -603,7 +610,8 @@ export const risingArms = (id: CharacterId, dir: Facing) =>
  * skin puts on an arm goes up with it (skins/arm-seat.ts); a champion that
  * doesn't say where keeps the resting drawing that piece was fitted to. From the front and
  * the back the left arm is the right one mirrored, so they share a texture; in
- * profile only the near arm is raised.
+ * profile only the near arm is raised, and in a tailored costume the right
+ * view's is the left one's mirrored.
  */
 function raisedArmAssets(
   id: CharacterId,
@@ -613,7 +621,10 @@ function raisedArmAssets(
 ): RigAsset[] {
   const suffix = skinSuffix(id, look);
   // An arm that carries something level never rises (carryLevel, rig-limbs.ts).
-  const level = tailoredFor(look?.skin)?.carries;
+  const tailored = tailoredFor(look?.skin),
+    level = tailored?.carries;
+  /** The near arm's drawing from the left, for the right view to borrow. */
+  let fromLeft: { whole: string; originY: number } | undefined;
   return directions.flatMap((dir) => {
     const arms = risingArms(id, dir).filter((arm) => arm !== level);
     if (!arms.length) return [];
@@ -629,12 +640,14 @@ function raisedArmAssets(
     const free = arms.flatMap((arm) => {
       const drawn = asset(id, dir, arm, "normal", look, render);
       const worn = WORN.test(lastSvg);
-      return raisedArmFits(id, dir, arm, lastSvg) ? [{ arm, drawn, worn }] : [];
+      return raisedArmFits(id, dir, arm, lastSvg)
+        ? [{ arm, drawn, worn, whole: render(arm) }]
+        : [];
     });
     // Neither carries anything of its own: one drawing serves both.
     const shared =
       free.some(({ arm }) => arm === "armR") && !free.some((a) => a.worn);
-    return free.flatMap(({ arm, drawn }) => {
+    return free.flatMap(({ arm, drawn, whole }) => {
       const own = raisedKey(id, dir, arm, suffix);
       if (shared && arm === "armL") {
         const { box: b } = partLayout(id, "armR", dir, look);
@@ -645,6 +658,21 @@ function raisedArmAssets(
         });
         return [];
       }
+      if (
+        dir === "right" &&
+        fromLeft &&
+        isMirrorOf(whole, fromLeft.whole, "right", "left")
+      ) {
+        const { box: b } = partLayout(id, arm, "left", look);
+        raisedArt.set(own, {
+          key: raisedKey(id, "left", arm, suffix),
+          flipX: true,
+          origin: [mirroredOrigin(b, drawn.x * 2 + 100), fromLeft.originY],
+        });
+        return [];
+      }
+      if (dir === "left" && tailored)
+        fromLeft = { whole, originY: drawn.originY };
       const origin = [drawn.originX, drawn.originY] as const;
       artWidths.set(own, drawn.width);
       artOrigins.set(own, origin);
