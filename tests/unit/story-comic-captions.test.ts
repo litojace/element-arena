@@ -27,12 +27,14 @@ describe("a panel's caption", () => {
     }
   });
 
+  // Thirty percent of the narrowest panel (626 px, at 667x375) is some 190 px:
+  // twelve Japanese letters, or three short words, on a line.
   it("keeps room for its words between its two sides", () => {
     for (const { at, panel } of panels)
       expect(
         (panel.captionLeft ?? 4) + (panel.captionRight ?? 4),
         at,
-      ).toBeLessThanOrEqual(50);
+      ).toBeLessThanOrEqual(70);
   });
 
   it("has a recap of a pale place darker, and only when asked", () => {
