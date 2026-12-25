@@ -157,8 +157,6 @@ export const CHAPTER_2_ICE = chapter2("ice", { after: "c2-t4" }, [
         ],
         caption: "story.ch2.ice.theWayDown",
         captionAt: 1900,
-        // Over the clouds.
-        captionTop: 2,
       },
     ],
   },

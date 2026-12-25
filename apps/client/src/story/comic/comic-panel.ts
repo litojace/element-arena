@@ -311,7 +311,6 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   figure.dataset.backdrop = panel.backdrop;
   figure.classList.toggle("is-scenery", ground === "painted");
   figure.classList.toggle("is-memory", !!panel.memory);
-  figure.classList.toggle("is-darker", panel.memory === "darker");
   figure.classList.toggle("is-photo", !!panel.photo);
   if (light) figure.classList.add(`is-light-${light}`);
   if (darkSky) figure.classList.add("is-dark-sky");
@@ -340,10 +339,7 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
     if (isFront(p)) shot.append(...propNodes(p, cast.prop));
   for (const p of panel.puffs ?? []) if (p.front) shot.append(puff(p));
   if (light && !LIGHTS_CAST.has(light)) shot.append(el("div", "sc-light"));
-  if (place.lamp) {
-    figure.classList.add("is-dark");
-    shot.append(lampNode(place, place.lamp));
-  }
+  if (place.lamp) shot.append(lampNode(place, place.lamp));
   shake.append(shot);
   figure.append(shake);
   if (panel.engulf)
@@ -363,13 +359,7 @@ export function buildPanel(panel: ComicPanel, cast: PanelCast, index: number) {
   if (words) {
     const caption = el("figcaption", "sc-caption", {
       "--at": `${panel.captionAt ?? 0}ms`,
-      ...(panel.captionLeft && { "--left": `${panel.captionLeft}%` }),
-      ...(panel.captionRight && { "--right": `${panel.captionRight}%` }),
-      ...(panel.captionTop !== undefined && {
-        "--top": `${panel.captionTop}%`,
-      }),
     });
-    if (panel.captionInk) caption.classList.add("is-ink");
     caption.textContent = words.text;
     caption.dataset.line = words.line;
     for (const { line, at } of panel.captionThen ?? []) {

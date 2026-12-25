@@ -226,7 +226,7 @@ export const CHAPTER_3_SHADOW: Comic = {
           width: 1,
           ms: 6000,
           camera: {
-            // (The moon's glow stays over the narrator's words.)
+            // (Low: the moon stays over the picture, clear of the words.)
             from: { x: 15, y: -13.5, zoom: 1.31 },
             to: { x: 15, y: -14.5, zoom: 1.33 },
             ms: 5000,
@@ -277,7 +277,6 @@ export const CHAPTER_3_SHADOW: Comic = {
           ],
           caption: "story.ch3.shadow.allAlong",
           captionAt: 4400,
-          captionTop: 2.5,
         },
       ],
     },

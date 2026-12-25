@@ -344,11 +344,7 @@
   background: var(--ink);
 }
 :root[data-ui="poster"] .story-comic .is-memory .sc-shake {
-  filter: brightness(var(--dim, 0.66)) saturate(0.7) hue-rotate(8deg);
-}
-/* A pale place (stone in full sun): cream words need it darker. */
-:root[data-ui="poster"] .story-comic .is-memory.is-darker {
-  --dim: 0.54;
+  filter: brightness(0.66) saturate(0.7) hue-rotate(8deg);
 }
 :root[data-ui="poster"]
   .story-comic.is-moving
@@ -356,29 +352,6 @@
   .sc-shake {
   animation: sc-fade 600ms ease-in-out both;
 }
-/* The narrator's words on a dark place: cream with the ink edge. */
-:root[data-ui="poster"]
-  .story-comic
-  :is(
-    .is-light-dusk,
-    .is-light-dim,
-    .is-light-night,
-    .is-light-moon,
-    .is-light-lanterns,
-    .is-dark-sky,
-    .is-black,
-    .is-memory
-  )
-  .sc-caption {
-  color: var(--paper);
-  text-shadow: var(--bare-word-edge);
-}
-/* ... but in ink where its sky is pale (ComicPanel.captionInk). */
-:root[data-ui="poster"] .story-comic .sc-caption.is-ink {
-  color: var(--ink);
-  text-shadow: none;
-}
-
 /* ── things that move on their own (comic-types.ts PictureProp.motion):
    once or a few times, easing to rest. Still with Reduce motion. ── */
 :root[data-ui="poster"]

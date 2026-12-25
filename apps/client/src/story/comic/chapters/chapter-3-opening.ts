@@ -81,6 +81,7 @@ export const CHAPTER_3_OPENING: Comic = {
     previously(CHAPTER_2_ENDING, "went-dark", {
       caption: "story.ch3.previously",
       then: ["story.ch3.before.rowed"],
+      backdrop: "shallows-idol-top-moonless",
     }),
     {
       // Panel 1 · establishing · high angle, down to the boat · 6 s.
@@ -93,7 +94,7 @@ export const CHAPTER_3_OPENING: Comic = {
           // Down from the moon, over the dark garden, to the boat.
           camera: {
             from: { x: 0, y: 28, zoom: 1.6 },
-            to: { x: 0, y: 2, zoom: 1.05 },
+            to: { x: 0, y: 1.5, zoom: 1.03 },
             ms: 4000,
           },
           props: [
@@ -174,8 +175,6 @@ export const CHAPTER_3_OPENING: Comic = {
           ],
           caption: "story.ch3.opening.place",
           captionAt: 2000,
-          // Over the cloud.
-          captionTop: 2,
         },
       ],
     },

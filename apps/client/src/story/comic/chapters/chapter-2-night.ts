@@ -264,9 +264,9 @@ export const NIGHT: ComicPage[] = [
           { at: 1900, cue: "cork" },
         ],
         camera: {
-          from: { x: -2, y: 5, zoom: 1.12 },
-          // (No nearer: the statue's gills stay clear of the words.)
-          to: { x: 4, y: 0, zoom: 1.2 },
+          // (The idol ends up right of the narrator's words.)
+          from: { x: 11, y: -2, zoom: 1.23 },
+          to: { x: 15, y: -5, zoom: 1.32 },
           ms: 1700,
         },
         actors: [

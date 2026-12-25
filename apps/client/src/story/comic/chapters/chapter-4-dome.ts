@@ -33,6 +33,8 @@ const looking: ComicActor = {
 };
 const atTheTelescope = { backdrop: "heights-observatory", width: 1 } as const;
 const AT_THE_STAND = { x: 1, y: 0, zoom: 1.06 };
+/** Nearer, the telescope coming in from the left, under the narrator's words. */
+const AT_THE_EYE = { x: -21.5, y: 19, zoom: 1.44 };
 
 export const CHAPTER_4_DOME: Comic = {
   id: "ch4.dome",
@@ -53,8 +55,8 @@ export const CHAPTER_4_DOME: Comic = {
           cues: [{ at: 1900, cue: "creak", volume: 0.7 }],
           camera: {
             from: { x: 38, y: -44, zoom: 2 },
-            to: AT_THE_STAND,
-            at: 1300,
+            to: AT_THE_EYE,
+            at: 1700,
             ms: 1500,
           },
           actors: [
@@ -73,11 +75,7 @@ export const CHAPTER_4_DOME: Comic = {
             },
           ],
           caption: "story.ch4.dome.nebulaSlept",
-          // Once the camera is back on the dark of the dome, past the
-          // telescope's end.
-          captionAt: 2700,
-          captionLeft: 45,
-          captionTop: 2,
+          captionAt: 200,
         },
       ],
     },

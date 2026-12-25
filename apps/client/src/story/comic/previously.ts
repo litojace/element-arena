@@ -41,8 +41,8 @@ export interface Recap {
   without?: string;
   /** Where it looks, if its lines would lie on something where it ended. */
   camera?: CameraShot;
-  /** Its place is pale all over: a darker still, so its lines can be read. */
-  darker?: true;
+  /** The same place with another sky, if its lines would lie on the moon. */
+  backdrop?: ComicPanel["backdrop"];
 }
 
 const MS = 3000;
@@ -114,19 +114,15 @@ function atRest(prop: ComicProp, written: boolean): ComicProp {
 /** `panel` as it ended: nothing said, no lettering, no sound, nothing moving. */
 function memoryOf(
   panel: ComicPanel,
-  {
-    written,
-    without,
-    camera,
-    darker,
-  }: Pick<Recap, "written" | "without" | "camera" | "darker">,
+  recap: Pick<Recap, "written" | "without" | "camera" | "backdrop">,
 ): ComicPanel {
-  const { backdrop, element } = panel;
+  const { written, without, camera, backdrop = panel.backdrop } = recap;
+  const { element } = panel;
   const to = camera ?? cameraOf(panel).to;
   return {
     backdrop,
     element,
-    memory: darker ? "darker" : true,
+    memory: true,
     width: 1,
     ms: MS,
     camera: { from: to, to, ms: MS },

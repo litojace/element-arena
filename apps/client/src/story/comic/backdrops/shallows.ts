@@ -354,6 +354,15 @@ export const SHALLOWS_BACKDROPS = {
     groundEnds: ENDS.landing,
   },
   // The view east while its lanterns still burn; and as they go out.
+  // (A recap's: turned past the moon, where its lines are.)
+  "shallows-idol-top-moonless": {
+    ...place(
+      [{ picture: "shallows-night", across: 100 }],
+      "shallows-idol-top",
+      FLOOR.idolTop,
+    ),
+    light: "moon",
+  },
   "shallows-idol-top-lit": {
     ...place([...NIGHT, ...lanternsLit()], "shallows-idol-top", FLOOR.idolTop),
     light: "moon",

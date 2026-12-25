@@ -162,11 +162,6 @@ export const CHAPTER_3_YAWN: Comic = {
           element: "psychic",
           width: 1,
           ms: 5800,
-          camera: {
-            from: { x: 0, y: 1, zoom: 1.02 },
-            to: { x: 0, y: 2, zoom: 1.04 },
-            ms: 3600,
-          },
           props: [
             {
               picture: "gardens-yawn",
@@ -240,8 +235,6 @@ export const CHAPTER_3_YAWN: Comic = {
           ],
           caption: "story.ch3.yawn.sentence",
           captionAt: 4000,
-          // Over the bank of cloud.
-          captionTop: 0.5,
         },
       ],
     },

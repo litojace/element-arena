@@ -167,16 +167,10 @@ export const TIDE_BACK: ComicPage[] = [
           { at: 5000, cue: "lap" },
         ],
         camera: {
-          // Sky enough over the idol for the narrator's ink.
-          from: { x: 0, y: -2, zoom: 1.05 },
-          to: { x: 0, y: -3, zoom: 1.1 },
-          ms: 5700,
+          from: { x: 0, y: 0, zoom: 1.02 },
+          to: { x: 0, y: 0, zoom: 1.02 },
+          ms: 1000,
         },
-        // Beside the idol, where the sky is pink enough for ink: over it, the
-        // violet left the words 4.0 to 1.
-        captionLeft: 68,
-        captionRight: 1,
-        captionTop: 11,
         actors: [
           {
             who: "tidelotl",
@@ -229,7 +223,6 @@ export const TIDE_BACK: ComicPage[] = [
         ],
         caption: "story.ch2.tide.nobodyLeft",
         captionAt: 5700,
-        captionInk: true,
       },
     ],
   },

@@ -428,8 +428,7 @@ const note: ComicPanel = {
   camera: {
     from: { x: 0, y: -4, zoom: 1.12 },
     to: { x: 0, y: 0, zoom: 1.02 },
-    // (At rest as the words come: the arch goes by behind them till then.)
-    ms: 3800,
+    ms: 6400,
   },
   cues: [
     { at: 700, cue: "keeperNote", semitones: KEEPER_NOTES.sol },

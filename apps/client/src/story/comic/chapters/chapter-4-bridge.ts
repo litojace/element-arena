@@ -115,8 +115,6 @@ export const CHAPTER_4_BRIDGE: Comic = {
           ],
           caption: "story.ch4.bridge.lastBridge",
           captionAt: 100,
-          // Short of the moon's glow.
-          captionRight: 20,
           bubbles: [
             {
               who: "mystowl",
