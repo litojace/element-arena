@@ -35,7 +35,7 @@ for (const id of Object.keys(CHARACTERS).sort())
         const { rigLooks } = await import(
           `/@fs${root}/apps/client/src/animation/rig-drawings.ts`
         );
-        const { lumeDrawings, rigAssets } = await import(
+        const { rigAssets } = await import(
           `/@fs${root}/apps/client/src/animation/assets.ts`
         );
         const S = 2;
@@ -52,21 +52,16 @@ for (const id of Object.keys(CHARACTERS).sort())
           return g.getImageData(0, 0, w, h).data;
         };
         const out: string[] = [];
-        for (const look of rigLooks().filter((l: any) => l.id === id)) {
-          const assets = rigAssets(look.id, look.look) as any[];
-          for (const a of assets) {
+        for (const look of rigLooks().filter((l: any) => l.id === id))
+          for (const a of rigAssets(look.id, look.look) as any[]) {
             if (!a.key.includes("~lume-")) continue;
             const W = Math.ceil(a.width * S),
               H = Math.ceil(a.height * S);
             const layer = svgOf(a.url);
             // This layer's pieces, then the part's of every layer, solid,
-            // without glow or cut: from the part's whole drawing, as the
-            // layer's texture leaves the other layers' pieces out.
-            const [partKey] = a.key.split("~lume-");
-            const part = svgOf(assets.find((b) => b.key === partKey).url);
-            const own = lumeDrawings(part)
-              .find((d: any) => partKey + d.layer.key === a.key)
-              .svg.replace(/<g mask="url\(#lume-cut\)">/, "<g>")
+            // without glow or cut.
+            const own = layer
+              .replace(/<g mask="url\(#lume-cut\)">/, "<g>")
               .replace(/<g filter="url\(#lume-glow\)">/, "<g>");
             const pieces = own.replaceAll(
               'class="lume"',
@@ -111,7 +106,6 @@ for (const id of Object.keys(CHARACTERS).sort())
             if (washed > 8 && washed / inside > 0.02)
               out.push(`${a.key}: ${washed} of ${inside} piece pixels lit`);
           }
-        }
         return out;
       },
       { root: ROOT, id },

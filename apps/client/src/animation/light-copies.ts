@@ -3,9 +3,11 @@
  * pieces"). The layer holds the drawing three times: to light its pieces, to
  * dim the light on the part, and to cut the pieces out. Only the second shows
  * the whole part, and only the first has to define what they all name, so the
- * others leave out what is never seen. The light looks the same
- * (scripts/costumes-2-0/light-copies.ts compares every skin's), is half as much
- * text, and loads a little sooner (light-loading.ts: about 7% over twelve skins).
+ * others leave out what is never seen. The light looks the same: at most a
+ * clipped edge rounds a little differently
+ * (scripts/costumes-2-0/light-copies.ts compares every skin's lights). The
+ * picture is half as much to read, and reading is most of what a light costs a
+ * match's loading.
  */
 const TAG = /<(\/?)([A-Za-z]+)\b[^>]*?(\/?)>/g;
 /** What other shapes name (gradients, clips): never seen by itself. */
@@ -62,14 +64,6 @@ export function onlyLit(art: string, mark: string): string {
   }
   return out;
 }
-
-/**
- * A shape the layer's style hides, as large as the picture (`box`: its x, y,
- * width and height). A browser rounds the edge of a clip by how far the drawing
- * inside a filter reaches, hidden shapes too: beside `onlyLit`'s pieces this
- * one reaches as far as the shapes left out, or the edge shifts.
- */
-export const hiddenReach = (box: string) => `<rect ${box}/>`;
 
 /** The drawing without its `<defs>`, for a copy whose names an earlier copy defines. */
 export const withoutDefs = (art: string) =>

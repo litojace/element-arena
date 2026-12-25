@@ -811,6 +811,10 @@ one it replaces.
 | Another drawing by stage     | Drawn again each time: a costume is the same at all three stages                 |
 | The right view               | Nothing: the rig shows the left's pictures flipped (`animation/mirrored-art.ts`) |
 
+Only these costumes' glow layers leave out what is never seen
+(`animation/light-copies.ts`). Every skin's was tried (25 Dec 2026, c71cc224)
+and taken back: only 7% less time to load the lights, about 24 ms a skin.
+
 **Checking one**
 
 - `scripts/costumes-2-0/directions.ts`: front, side and back beside the drawing
