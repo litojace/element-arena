@@ -113,7 +113,7 @@ import {
 } from "./plaza-emote-moves";
 import { gaitPose } from "./plaza-gait";
 import { fitPlazaToScreen } from "./plaza-screen-size";
-import { shownView, stepPlazaView } from "./plaza-view";
+import { drawnFace, shownView, stepPlazaView } from "./plaza-view";
 import type { PlazaView } from "./plaza-view";
 import type { PlazaRig } from "./plaza-rig";
 import type { Drawable } from "./plaza-depth";
@@ -4381,9 +4381,10 @@ export function openPlaza(options: PlazaScreenOptions) {
     // near half in front (plaza-cosmetics.ts).
     const worn = { now: time * 1000, reduced, low, full: fullFx.has(b) };
     drawWornBehind(g, b, worn);
+    const face = drawnFace(b.shown, b.face, !!b.img?.look[1]?.kit);
     for (const tr of b.trail) {
       g.globalAlpha = 0.32 * (1 - tr.t / 0.3);
-      drawSprite(g, sp, tr.x, tr.y - tr.z, s, b.face, 0, 0);
+      drawSprite(g, sp, tr.x, tr.y - tr.z, s, face, 0, 0);
     }
     g.globalAlpha = 1;
     // The body itself, kept for whatever draws it again this frame (the
@@ -4398,7 +4399,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         : gait && { rig: gait.rig, pose: gait.pose },
       x: b.x + (move ? move.step * b.face : 0),
       feet: b.y - b.z - bob,
-      face: b.face,
+      face,
       rot,
       sq,
       seen: wearerSeen(b),

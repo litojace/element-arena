@@ -85,6 +85,19 @@ export function shownView(
 }
 
 /**
+ * Which way a fighter is drawn: art faces left (-1) and is mirrored to face
+ * right (1). A back is the same either way, so one with a number on it is
+ * never mirrored: the number would read backwards.
+ */
+export function drawnFace(
+  shown: PlazaView | undefined,
+  face: number,
+  numbered: boolean,
+) {
+  return numbered && shown === "up" ? -1 : face;
+}
+
+/**
  * The facing angle a fighter's skin effects take in the Plaza (the battle
  * rig's convention: x across the screen, y toward the camera): the view the
  * Plaza draws, so effects agree with the art. A side view looks the way its
