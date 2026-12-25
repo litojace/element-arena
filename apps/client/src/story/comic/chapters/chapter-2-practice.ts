@@ -71,9 +71,11 @@ export const CHAPTER_2_PRACTICE = chapter2("practice", { before: "c2-t8" }, [
           { at: SLIDE.at, cue: "slide" },
         ],
         camera: {
-          from: { x: 10, y: 0, zoom: 1.2 },
-          to: { x: -10, y: 0, zoom: 1.2 },
-          ms: 5000,
+          // It goes with them, not before: nobody is left at its side.
+          from: { x: 4, y: -4, zoom: 1.08 },
+          to: { x: -4, y: -4, zoom: 1.08 },
+          ms: SLIDE.ms + 300,
+          at: SLIDE.at,
         },
         actors: [
           {
@@ -128,6 +130,8 @@ export const CHAPTER_2_PRACTICE = chapter2("practice", { before: "c2-t8" }, [
         caption: "story.ch2.practice.iceRoad",
         captionAt: 1800,
         captionInk: true,
+        // The pale sky, short of the idol.
+        captionRight: 46,
       },
     ],
   },
