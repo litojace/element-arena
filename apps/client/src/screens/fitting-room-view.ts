@@ -12,6 +12,7 @@
  * purchase or an equip is what the screen shows afterwards.
  */
 import { raidRewardDescription, raidRewardName } from "../raid-words";
+import { ownSceneIn, ownSceneNote } from "./own-scene-slot";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import {
   AWAKENING,
@@ -86,7 +87,7 @@ import {
 } from "../fighter-art";
 import { STAGE_FLOOR_Y } from "../ground";
 import { stagePicture } from "../art/stage-picture";
-import { withStillCosmetics } from "../art/still-cosmetics";
+import { bringsAny, withStillCosmetics } from "../art/still-cosmetics";
 import { lowGraphics } from "../graphics-quality";
 import { creatureSvg, type SkinLook } from "../creature-design";
 import { previewViewBox } from "../shop-preview-layout";
@@ -769,8 +770,8 @@ function stillFighter(
     ),
     { champion, skin, aura: look.aura, ultimate: action === "ultimate" },
     // The piece whose button is pressed, as one still moment of it.
-    (action === "entrance" || action === "victory") && look[action]
-      ? { slot: action, id: look[action] }
+    action === "entrance" || action === "victory"
+      ? { slot: action, id: look[action], skin: skin?.skin }
       : undefined,
   );
 }
@@ -852,10 +853,11 @@ function stageMarkup(view: FitView, d: FitData) {
     worn === "mythical"
       ? t("fighters.play.ultimateTitle")
       : t("fighters.when.ultimate");
-  // Low's still fighter plays only a piece it wears: with none, its button
-  // would change nothing.
+  // Low's still fighter plays only what it wears or its skin brings: with
+  // neither, the button would change nothing.
   const playable = (slot: "entrance" | "victory") =>
-    !d.low || !!outfit.look[slot];
+    !d.low ||
+    bringsAny({ slot, id: outfit.look[slot], skin: outfit.skin?.skin });
   const play = (
     action: FitView["action"],
     icon: "enter" | "sparkle" | "battle",
@@ -1749,12 +1751,16 @@ function collectionsBody(view: FitView, d: FitData) {
 
 function wardrobeBody(view: FitView, d: FitData) {
   const e = d.economy!;
+  const skin = shownIn("champion", view, d);
   const slotList = wardrobeSlots(e);
   const slots = `<div class="fit-slots" style="--fit-slot-count:${slotList.length}" role="tablist" aria-label="${t("fighters.wardrobe.slots")}">${slotList
     .map(([slot, label]) => {
       const id = shownIn(slot, view, d);
       const on = slot === view.slot;
-      return `<button type="button" class="fit-slot" role="tab" aria-selected="${on}" tabindex="${on ? 0 : -1}" data-fit-slot="${slot}"${slot in view.tryOn && id !== wornIn(slot, view, d) ? ' data-changed="true"' : ""}><span class="fit-slot-art">${id ? pictureOf(id, view, d, `fit-slot-${slot}`) : slot === "champion" ? originalThumbnail(view.champion) : "<i>—</i>"}</span><small>${esc(label)}</small><b class="${id ? "" : "is-none"}"${id ? ` data-rarity="${rarityOf(id, starsOf(id, d))}"` : ""}>${esc(id ? nameOf(id) : slot === "champion" ? t("fighters.wardrobe.original") : t("fighters.wardrobe.none"))}</b></button>`;
+      // Empty, a slot plays what the skin brings of its own.
+      const own = id ? undefined : ownSceneIn(slot, skin);
+      const rarity = id ? rarityOf(id, starsOf(id, d)) : own?.rarity;
+      return `<button type="button" class="fit-slot" role="tab" aria-selected="${on}" tabindex="${on ? 0 : -1}" data-fit-slot="${slot}"${slot in view.tryOn && id !== wornIn(slot, view, d) ? ' data-changed="true"' : ""}><span class="fit-slot-art">${id ? pictureOf(id, view, d, `fit-slot-${slot}`) : slot === "champion" ? originalThumbnail(view.champion) : (own?.picture ?? "<i>—</i>")}</span><small>${esc(label)}</small><b class="${rarity ? "" : "is-none"}"${rarity ? ` data-rarity="${rarity}"` : ""}>${esc(id ? nameOf(id) : slot === "champion" ? t("fighters.wardrobe.original") : (own?.name ?? t("fighters.wardrobe.none")))}</b></button>`;
     })
     .join("")}</div>`;
   const items = ownedFor(view.slot, view.champion, e, d.progress);
@@ -1763,6 +1769,9 @@ function wardrobeBody(view: FitView, d: FitData) {
   const tried =
     view.slot in view.tryOn ? (view.tryOn[view.slot] ?? null) : undefined;
   const fighter = CHARACTERS[view.champion].name;
+  const own = ownSceneIn(view.slot, skin);
+  const ownsOwn = !!own && owns(skin!, d);
+  const equipped = `${menuIcon("check")}${t("fighters.state.equipped")}`;
   const plain =
     view.slot === "champion"
       ? itemTile({
@@ -1770,20 +1779,17 @@ function wardrobeBody(view: FitView, d: FitData) {
           art: originalThumbnail(view.champion),
           name: t("fighters.look.original"),
           sub: t("fighters.wardrobe.always"),
-          foot: worn
-            ? t("fighters.look.owned")
-            : `${menuIcon("check")}${t("fighters.state.equipped")}`,
+          foot: worn ? t("fighters.look.owned") : equipped,
           footKind: "ok",
           pressed: tried === null,
         })
       : itemTile({
           id: "none",
-          art: `<i class="fit-none" aria-hidden="true">—</i>`,
-          name: t(`fighters.slot.none.${view.slot as WornSlot}`),
-          sub: t("fighters.wardrobe.takeItOff"),
-          foot: worn
-            ? ""
-            : `${menuIcon("check")}${t("fighters.state.equipped")}`,
+          art: own?.picture ?? `<i class="fit-none" aria-hidden="true">—</i>`,
+          name: own?.name ?? t(`fighters.slot.none.${view.slot as WornSlot}`),
+          sub: t(own ? "fighters.wardrobe.own" : "fighters.wardrobe.takeItOff"),
+          rarity: own?.rarity,
+          foot: !worn ? equipped : ownsOwn ? t("fighters.look.owned") : "",
           footKind: "ok",
           pressed: tried === null,
         });
@@ -1798,9 +1804,7 @@ function wardrobeBody(view: FitView, d: FitData) {
         // A boss frame's stars are on its picture (phones hide this line).
         sub: i.source,
         rarity: rarityOf(i.id, stars),
-        foot: isWorn
-          ? `${menuIcon("check")}${t("fighters.state.equipped")}`
-          : t("fighters.look.owned"),
+        foot: isWorn ? equipped : t("fighters.look.owned"),
         footKind: "ok",
         pressed: tried === i.id,
         attrs: { "data-slot": i.slot },
@@ -1834,7 +1838,7 @@ function wardrobeBody(view: FitView, d: FitData) {
     view.slot === "champion"
       ? t("fighters.wardrobe.skins", { fighter })
       : SLOT_NAME[view.slot];
-  return `${fighterRow(view, d, t("fighters.fighter"))}${slots}${section(heading, `<small class="ui-note">${t("fighters.wardrobe.owned", { n: items.length + (view.slot === "champion" ? 1 : 0) })}</small>`)}${grid(plain + tiles + moreTile)}${!items.length ? `<p class="ui-note fit-empty-note">${view.slot === "knockout" ? t("fighters.wardrobe.emptyStory") : view.slot === "frame" || view.slot === "aura" ? t("fighters.wardrobe.emptyRaid") : t("fighters.wardrobe.empty")}</p>` : ""}`;
+  return `${fighterRow(view, d, t("fighters.fighter"))}${slots}${section(heading, `<small class="ui-note">${t("fighters.wardrobe.owned", { n: items.length + (view.slot === "champion" || ownsOwn ? 1 : 0) })}</small>`)}${own ? ownSceneNote(own, !!shownIn(view.slot, view, d)) : ""}${grid(plain + tiles + moreTile)}${!items.length ? `<p class="ui-note fit-empty-note">${view.slot === "knockout" ? t("fighters.wardrobe.emptyStory") : view.slot === "frame" || view.slot === "aura" ? t("fighters.wardrobe.emptyRaid") : t("fighters.wardrobe.empty")}</p>` : ""}`;
 }
 
 /* -------------------------------------------------------- action bar */
@@ -2098,11 +2102,12 @@ function wardrobeFoot(view: FitView, d: FitData) {
   const list = changes
     .map((c) => {
       const label = SLOT_NAME[c.slot];
-      const none =
+      // Nothing worn is what the skin of then, or of now, brings of its own.
+      const none = (skin: string | null) =>
         c.slot === "champion"
           ? t("fighters.wardrobe.original")
-          : t("fighters.wardrobe.none");
-      const to = c.to ? nameOf(c.to) : none;
+          : (ownSceneIn(c.slot, skin)?.name ?? t("fighters.wardrobe.none"));
+      const to = c.to ? nameOf(c.to) : none(shownIn("champion", view, d));
       if (c.from === c.to && c.stage)
         return t("fighters.change.stage", {
           slot: label,
@@ -2110,7 +2115,7 @@ function wardrobeFoot(view: FitView, d: FitData) {
         });
       return t("fighters.change.to", {
         slot: label,
-        from: c.from ? nameOf(c.from) : none,
+        from: c.from ? nameOf(c.from) : none(wornIn("champion", view, d)),
         to,
       });
     })
