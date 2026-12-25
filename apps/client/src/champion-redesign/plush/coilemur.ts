@@ -29,6 +29,7 @@ import {
   stub,
   underHead,
   TODAY_FIGURE,
+  torsoOver,
   type Figure,
   type Fur,
   type Kit,
@@ -424,9 +425,11 @@ const coilemurIn = (b: Build, top: number): Redesign => ({
         tail: magnet(k, t, b.tail.front, b.tail.turns, back),
         legL: stub(k, fur, 100 - foot.out, foot.half),
         legR: stub(k, fur, 100 + foot.out, foot.half),
-        body: k.form(
-          figure.body.front,
-          bodyCoat(k, fur, dir),
+        body: torsoOver(
+          k,
+          dir,
+          fur,
+          figure.body,
           (back ? backTicks(fur.deep) : dot(100, 150, 21, 21, t.cream, 0.95)) +
             underHead(k, fur.deep),
         ),

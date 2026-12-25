@@ -6,7 +6,7 @@ import {
   wristsOf,
   type ArmRest,
 } from "./arm-rest";
-import { jointsOf, type Roots } from "./joints";
+import { jointsOf, UNDER_SHOULDER, type Roots } from "./joints";
 import type { Motion } from "./limb-motion";
 
 /**
@@ -21,7 +21,9 @@ export const ownArms = (
   roots: Roots = {},
 ): Partial<Redesign> => ({
   ...motion,
+  armsUnder: true,
   pivots: jointsOf({
+    arm: UNDER_SHOULDER,
     ...roots,
     side: {
       ...roots.side,

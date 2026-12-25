@@ -2,10 +2,10 @@ import type { CharacterId } from "@arena/shared";
 import type { PartViews } from "../animation/part-point";
 import {
   BACK_WEAPON_LAYER,
-  unframed,
   type BackWeapon,
   type WeaponLine,
 } from "../champion-redesign/back-weapon";
+import { unframed } from "../champion-redesign/frame";
 import { TIDEFIN_WEAPON } from "../champion-redesign/plush/back-weapons";
 import { SKIN_ART } from "../skins/skin-art";
 import { ARM_POSES } from "../champion-redesign/plush/arm-poses";

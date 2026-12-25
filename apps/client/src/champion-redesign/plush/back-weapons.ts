@@ -7,9 +7,9 @@ import type { BackWeapon } from "../back-weapon";
  */
 export const TIDEFIN_WEAPON: BackWeapon = {
   worn: {
-    down: { grip: [143.8, 124.9], tip: [59.8, 173.3] },
-    left: { grip: [123.9, 119.3], tip: [161, 173.4] },
-    up: { grip: [56.2, 124.9], tip: [140.2, 173.3] },
+    down: { grip: [133.5, 128.1], tip: [40.9, 156.5] },
+    left: { grip: [109.7, 125.1], tip: [179.7, 170.5] },
+    up: { grip: [66.5, 128.1], tip: [159.1, 156.5] },
   },
   // The head of a pole shows between the low gill and the tail.
   pole: {

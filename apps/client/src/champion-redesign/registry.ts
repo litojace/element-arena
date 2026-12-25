@@ -187,6 +187,8 @@ export interface Redesign {
   propHead?: Record<RedesignView, readonly [number, number]>;
   /** The other end of it: the foot of its handle. */
   propFoot?: Record<RedesignView, readonly [number, number]>;
+  /** Its arms hang from under its torso, from the front as from behind. */
+  armsUnder?: boolean;
   /** A weapon on its back, which its paw takes for a strike. */
   backWeapon?: BackWeapon;
   /**

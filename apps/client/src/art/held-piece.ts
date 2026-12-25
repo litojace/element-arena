@@ -1,3 +1,5 @@
+import type { CreaturePart } from "../creature-design";
+
 /**
  * A held piece in a champion's art, as its drawing marks it: all of it, or
  * the head of one drawn in two (champion-redesign/plush/base.ts, Held).
@@ -19,4 +21,15 @@ export function takeOffHeld<Part extends string>(
 ) {
   for (const part of Object.keys(layers) as Part[])
     layers[part] = layers[part].replace(HELD[piece], "");
+}
+
+/** A skin's re-forged weapon: Astrabun's mallet handle and head. */
+export function reforge(
+  layers: Record<CreaturePart, string>,
+  { handle, head }: { handle: string; head: string },
+) {
+  for (const part of ["armR", "armL"] as const)
+    layers[part] = layers[part]
+      .replaceAll('fill="#b37a45"', `fill="${handle}"`)
+      .replaceAll('fill="#d29a5c"', `fill="${head}"`);
 }

@@ -2,6 +2,7 @@ import { mixHex } from "../../champion-markings";
 import type { Palette } from "../../creature-palette";
 import { dot, flat, group, line } from "../kit";
 import { sided } from "../limbs";
+import { OVER_CLOTHES } from "../over-clothes";
 import type {
   Layers,
   RedesignContext,
@@ -17,6 +18,7 @@ import {
   sheen,
   stub,
   TODAY_FIGURE,
+  torsoOver,
   underHead,
   type Figure,
   type Fur,
@@ -122,10 +124,14 @@ export interface BodyDesign {
   torso?: Figure["body"];
   /** Drawn on the coat, inside its edge: from the front, side and back. */
   marks?: Partial<Record<RedesignView, string>>;
+  /** Slung across the torso: over its coat and shade, under the arms. */
+  slung?: string;
   /** Held in the hand on the viewer's right; the arm reaches out for it (ArmRest.hold). */
   held?: Held;
   /** Worn on the arms, over them. */
   onArm?: Partial<Record<"left" | "right" | "side" | "far", string>>;
+  /** Grown on both shoulders, over the arms and what it wears (not in profile). */
+  onShoulders?: string;
   /** A costume's sleeves, under what is worn on the arms. */
   sleeve?: Sleeve | null;
   /** How its arms rest; left out, they lie folded on the belly. */
@@ -141,8 +147,10 @@ export function bodyOf(
     belly,
     torso: body = TODAY_FIGURE.body,
     marks = {},
+    slung = "",
     held,
     onArm = {},
+    onShoulders = "",
     sleeve,
     rest,
   }: BodyDesign,
@@ -190,7 +198,7 @@ export function bodyOf(
       body: k.form(
         body.side,
         bodyCoat(k, fur, dir),
-        dot(80, 149, 16, 22, belly, 0.95) + (marks.left ?? "") + shade,
+        dot(80, 149, 16, 22, belly, 0.95) + (marks.left ?? "") + shade + slung,
       ),
       ...(rest?.far && {
         armL:
@@ -199,16 +207,20 @@ export function bodyOf(
       }),
       armR: inHand + limb(arm.side, "armR") + (onArm.side ?? ""),
     };
+  const onFront =
+    (dir === "up"
+      ? (marks.up ?? backTicks(fur.deep))
+      : dot(100, 151, 22, 21, belly, 0.95) + (marks.down ?? "")) +
+    shade +
+    slung;
   return {
     legL: stub(k, limbs, 100 - foot.out, foot.half),
     legR: stub(k, limbs, 100 + foot.out, foot.half),
-    body: k.form(
-      body.front,
-      bodyCoat(k, fur, dir),
-      (dir === "up"
-        ? (marks.up ?? backTicks(fur.deep))
-        : dot(100, 151, 22, 21, belly, 0.95) + (marks.down ?? "")) + shade,
-    ),
+    body:
+      (rest
+        ? torsoOver(k, dir, fur, body, onFront)
+        : k.form(body.front, bodyCoat(k, fur, dir), onFront)) +
+      (onShoulders && `<g ${OVER_CLOTHES}>${onShoulders}</g>`),
     armL: limb(sided(-1)(arm.front), "armL") + (onArm.left ?? ""),
     armR: inHand + limb(arm.front, "armR") + (onArm.right ?? ""),
   };

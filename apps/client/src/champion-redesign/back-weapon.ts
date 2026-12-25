@@ -29,6 +29,13 @@ export interface BackWeapon {
 /** The layer it is drawn on. */
 export const BACK_WEAPON_LAYER = "backpiece" as const;
 
+const across = ([x, y]: Point) => [200 - x, y] as const;
+/** The same on the other side of the picture. */
+export const mirroredLine = ({ grip, tip }: WeaponLine): WeaponLine => ({
+  grip: across(grip),
+  tip: across(tip),
+});
+
 /** Where a champion's weapon lies on its back in this view, if it wears one. */
 export function wornWeapon(
   id: CharacterId,
@@ -37,8 +44,7 @@ export function wornWeapon(
 ): WeaponLine | undefined {
   const line = redesignOf(id)?.backWeapon?.[on][dir === "right" ? "left" : dir];
   if (!line || dir !== "right") return line;
-  const across = ([x, y]: Point) => [200 - x, y] as const;
-  return { grip: across(line.grip), tip: across(line.tip) };
+  return mirroredLine(line);
 }
 
 const along = ({ grip, tip }: WeaponLine) => ({
@@ -53,9 +59,3 @@ export function laidAlong(art: string, drawn: WeaponLine, to: WeaponLine) {
     `translate(${to.grip.join(" ")}) rotate(${(now.turn - was.turn).toFixed(1)}) scale(${(now.length / was.length).toFixed(3)}) translate(${drawn.grip.map((v) => -v).join(" ")})`,
   );
 }
-
-/** The game draws the parts of a body at this size about its feet (FRAME). */
-const FRAMED = 0.86;
-/** A point of the finished picture in the body's own art units. */
-export const unframed = ([x, y]: Point) =>
-  [100 + (x - 100) / FRAMED, 172 - (172 - y) / FRAMED] as const;

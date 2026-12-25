@@ -1,6 +1,7 @@
 import { CHAMPION_OUTLINE } from "../../art-outline";
 import { dot, flat, group, line, swelling, type Pt } from "../kit";
 import type { Layers, Redesign, RedesignView, Sleeve } from "../registry";
+import { UNDER_SHOULDER } from "./joints";
 import { raisedSleeve } from "./sleeve";
 import type { Fur, Kit } from "./soft";
 
@@ -99,7 +100,7 @@ export function raisedArms(
     worn = "",
     sleeve,
     under = "",
-    shoulder = { front: [116, 126], side: [105, 126] },
+    shoulder = { front: UNDER_SHOULDER, side: [105, 126] },
     size = 1,
     lined = false,
     tucked = false,

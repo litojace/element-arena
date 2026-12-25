@@ -1,7 +1,8 @@
 import { mixHex } from "../../champion-markings";
 import { definitions, dot, group, line, mirrored, oval, path } from "../kit";
 import type { Redesign, RedesignView } from "../registry";
-import { laidAlong, unframed } from "../back-weapon";
+import { laidAlong, mirroredLine } from "../back-weapon";
+import { unframed } from "../frame";
 import { TIDEFIN_WEAPON } from "./back-weapons";
 import { belted, bodyOf, furOf, headOf } from "./base";
 import { matte, metal } from "./materials";
@@ -318,13 +319,33 @@ const head = (k: Kit, t: Tones, dir: RedesignView) => {
 
 /** The blade as it is drawn: from the middle of its grip to its tip. */
 const BLADE = { grip: [142, 165], tip: [162, 90] } as const;
-/** The blade on the back, in the body's own units. */
+/** The strap that carries it, across the torso and under the arms. */
+const STRAP = {
+  down: "M126 112Q104 136 66 150",
+  left: "M100 108Q93 131 68 144",
+  up: "M74 108Q100 134 138 150",
+} satisfies Record<RedesignView, string>;
+const buckle = (k: Kit, t: Tones) =>
+  path(
+    "M94.7 131.3L102.2 126.6L107.3 134.7L99.8 139.4Z",
+    metal(k, "buckle", [95, 128, 107, 138], "#f3c15a", t.p.dark),
+    ' stroke-width="1.8"',
+  ) + line("M99.7 131L102.3 135", t.p.dark, 1.8);
+/** It goes with the blade when a skin takes that off. */
+const strap = (k: Kit, t: Tones, dir: RedesignView) =>
+  `<g data-held="1">${
+    line(STRAP[dir], t.p.dark, 8.6) +
+    line(STRAP[dir], t.p.accent, 5) +
+    (dir === "down" ? buckle(k, t) : "")
+  }</g>`;
+/** The blade on the back, in the body's own units; its fins hang down. */
 const wornBlade = (k: Kit, t: Tones, dir: RedesignView) => {
-  const { grip, tip } = TIDEFIN_WEAPON.worn[dir];
-  return laidAlong(`<g data-held="1">${blade(k, t)}</g>`, BLADE, {
-    grip: unframed(grip),
-    tip: unframed(tip),
-  });
+  const art = `<g data-held="1">${blade(k, t)}</g>`,
+    { grip, tip } = TIDEFIN_WEAPON.worn[dir],
+    to = { grip: unframed(grip), tip: unframed(tip) };
+  return dir === "down"
+    ? laidAlong(mirrored(art), mirroredLine(BLADE), to)
+    : laidAlong(art, BLADE, to);
 };
 
 export const tidefinPolished: Redesign = {
@@ -359,6 +380,7 @@ export const tidefinPolished: Redesign = {
             belly: t.belly,
             sleeve,
             rest: ARM_POSES.tidefin,
+            slung: strap(k, t, dir),
             marks: {
               up: [
                 [100, 126, 3],

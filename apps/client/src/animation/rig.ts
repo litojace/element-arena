@@ -91,6 +91,7 @@ import { headBack } from "../skins/head-seat";
 import {
   settleTail,
   foldWings,
+  meetRestingPaw,
   reachLimbs,
   strikeOutOf,
   type RaisedArms,
@@ -238,6 +239,8 @@ export class FighterRig {
   private dir: Facing = "down";
   private previousRotations = new Map<Part, number>();
   private carriedRotation = 0;
+  /** How far a raised arm is turned to start from its resting paw. */
+  private met = new Map<Part, number>();
   private lastRender = 0;
   private blinkAt = 0;
   private blinkUntil = 0;
@@ -582,7 +585,9 @@ export class FighterRig {
     for (const [part, image] of this.images)
       this.previousRotations.set(
         part,
-        image.rotation - (part === "body" ? 0 : this.carriedRotation),
+        image.rotation -
+          (part === "body" ? 0 : this.carriedRotation) -
+          (this.met.get(part) ?? 0),
       );
     this.wear(pose.skin);
     const dt = this.lastRender
@@ -1223,6 +1228,14 @@ export class FighterRig {
           still: prop === undefined ? undefined : "armR",
         }),
       );
+      this.met.clear();
+      if (dir === "down")
+        for (const [name, arm, out] of [
+          ["armL", armL, -1],
+          ["armR", armR, 1],
+        ] as const)
+          if (this.raised[name])
+            this.met.set(name, meetRestingPaw(redesign, arm, out, 0.5));
     }
     // ---- Follow-through springs.
     if (!reduced && dt > 0) {

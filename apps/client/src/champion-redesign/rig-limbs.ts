@@ -1,4 +1,5 @@
 import type { Facing } from "../animation/controller";
+import { unframed } from "./frame";
 import { isLateral, type Redesign } from "./registry";
 
 /** What the rig's image of an arm lets a pose change. */
@@ -112,6 +113,48 @@ export function reachLimbs(
       : 1 + (armReach.length - 1) * eased;
   }
   return now;
+}
+
+/** By this turn the raised drawing is wholly itself. */
+const RAISED_FULLY = 1.5;
+/**
+ * The raised drawing hangs straight down from the shoulder, and a paw at rest
+ * hangs out to the side: without this it would jump in behind the belly as the
+ * drawings change over (from the front, where the torso covers the arms'
+ * roots). It starts where the resting paw was and straightens as it rises.
+ * `out` is the arm's side, 1 for armR. Answers how far this turned it.
+ */
+export function meetRestingPaw(
+  { armsUnder, armSeat, pivots }: Redesign,
+  arm: Limb,
+  out: 1 | -1,
+  /** The size the arm is drawn at. */
+  size: number,
+): number {
+  const seat = armSeat?.down,
+    shoulder = pivots?.down?.armR;
+  if (!armsUnder || !seat || !shoulder) return 0;
+  const [rest, raised] = [seat.rest, seat.raised].map((at) => {
+    const [x, y] = unframed(at);
+    return [x - shoulder[0], y - shoulder[1]] as const;
+  });
+  const left =
+    1 -
+    Math.min(
+      1,
+      Math.max(
+        0,
+        (-out * arm.rotation - RAISED_AT) / (RAISED_FULLY - RAISED_AT),
+      ),
+    );
+  const turn =
+    -out *
+    (Math.atan2(rest[0], rest[1]) - Math.atan2(raised[0], raised[1])) *
+    left;
+  arm.rotation += turn;
+  const met = (size * Math.hypot(...rest)) / Math.hypot(...raised);
+  arm.scaleY += (met - arm.scaleY) * left;
+  return turn;
 }
 
 /** The turn of a hanging arm that strikes: there its shoulder is all the way out. */

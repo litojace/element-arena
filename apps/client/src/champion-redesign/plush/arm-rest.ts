@@ -1,5 +1,6 @@
 import { mixHex } from "../../champion-markings";
 import type { PartViews } from "../../animation/part-point";
+import { framed } from "../frame";
 import { alongSpine, flat, line, type Pt } from "../kit";
 import type {
   ArmSeat,
@@ -11,6 +12,7 @@ import type {
   WristSeat,
 } from "../registry";
 import { armShape, type LineStarts } from "./arm-shape";
+import { UNDER_SHOULDER } from "./joints";
 import type { Spine } from "./materials";
 import { spineSleeve } from "./sleeve";
 import { bodyCoat, underHead, type Fur, type Kit } from "./soft";
@@ -77,6 +79,16 @@ const toes = (
         `${f(x - dy * a * half + dx * along)} ${f(y + dx * a * half + dy * along)}`;
       return `M${at(from)}L${at(from + long)}`;
     })
+    .join("");
+};
+
+/** Its claws, each out of the round end of the paw where that one lies. */
+const clawsOf = (spine: Spine, long: number) => {
+  const { half } = alongSpine(spine, 1, [1, 1])[0];
+  return [-0.68, 0, 0.68]
+    .map((a) =>
+      toes(spine, [a], [0.82 * half * Math.sqrt(1 - a * a) - 1.4, long]),
+    )
     .join("");
 };
 
@@ -148,7 +160,7 @@ export function restingArm(
   name: string,
   sleeve?: Sleeve | null,
 ) {
-  const across = dir !== "left" ? null : name === "armL" ? "behind" : "across";
+  const across = dir === "left" && name === "armR" ? "across" : "behind";
   // A sleeve is one with the garment's front, so no fur is between the two.
   const { fill, edge, crease, opens } = sleeve
     ? armShape(pawOut(spine, cuff), "behind")
@@ -156,13 +168,7 @@ export function restingArm(
   // Across the body the arm has no color at its open shoulder: the body's shows.
   const isOpen = opens !== undefined;
   return (
-    (claws
-      ? roundClaws(
-          toes(spine, [-0.68, 0, 0.68], [2, claws.long]),
-          fur,
-          claws.tone,
-        )
-      : "") +
+    (claws ? roundClaws(clawsOf(spine, claws.long), fur, claws.tone) : "") +
     k.form(
       fill,
       isOpen ? "none" : bodyCoat(k, fur, dir),
@@ -191,16 +197,15 @@ export function wristOf({ spine, wrist }: RestingArm) {
   return { x, y, angle: (Math.atan2(dy, dx) * 180) / Math.PI - 90 };
 }
 
-/** The game draws a champion's limbs at this size about its feet (FRAME). */
-const FRAMED = 0.86;
-export const framed = (x: number, y: number) =>
-  [f(100 + (x - 100) * FRAMED), f(172 + (y - 172) * FRAMED)] as const;
 const pawOf = ({ spine }: RestingArm) => {
   const [{ x, y }] = alongSpine(spine, 1, [0.92, 0.92]);
   return [f(x), f(y)] as const;
 };
 /** The palm of a raised arm, as it is drawn (raised-arm.ts). */
-const PALM = { down: [113.8, 156], left: [90, 151] } as const;
+const PALM = {
+  down: framed(UNDER_SHOULDER[0], UNDER_SHOULDER[1] + 27.4),
+  left: [90, 151],
+} as const;
 /** A paw in the art of each view and of a raised arm (animation/part-point.ts). */
 export type PawSpot = readonly [
   part: "armL" | "armR",
@@ -270,7 +275,10 @@ export function wristsOf(rest: ArmRest): Record<RedesignView, WristSeat> {
 }
 /** The outer top of a raised arm's shoulder, as it is drawn (raised-arm.ts). */
 const RAISED_SHOULDER = {
-  down: { at: framed(124, 128), turn: 80 },
+  down: {
+    at: framed(UNDER_SHOULDER[0] + 8, UNDER_SHOULDER[1] + 2),
+    turn: 80,
+  },
   left: { at: framed(110, 130), turn: 110 },
 } as const;
 /**

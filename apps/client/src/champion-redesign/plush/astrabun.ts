@@ -7,7 +7,7 @@ import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
 import { bodyOf, furOf, headOf, napeTicks } from "./base";
 import { matte, metal, star } from "./materials";
 import { blush, lampLight, shift, type Kit } from "./soft";
-import { jointsOf } from "./joints";
+import { jointsOf, UNDER_SHOULDER } from "./joints";
 import { ONE_HANGS } from "./limb-motion";
 import { ARM_POSES } from "./arm-poses";
 import { raisedArms } from "./raised-arm";
@@ -221,6 +221,7 @@ export const astrabunPolished: Redesign = {
     accent: "#8a5cff",
   },
   ...ONE_HANGS,
+  armsUnder: true,
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   propArm: {
@@ -230,17 +231,19 @@ export const astrabunPolished: Redesign = {
     sideRange: [0.08, 0.24],
     sideStrike: 0.09,
   },
-  propHead: { down: [151, 111], left: [32, 132], up: [151, 111] },
-  propFoot: { down: [133.5, 168], left: [92.5, 155.7], up: [133.5, 168] },
+  propHead: { down: [151, 111], left: [44.5, 138.9], up: [151, 111] },
+  propFoot: { down: [128.8, 166.3], left: [107.1, 156.2], up: [128.8, 166.3] },
   pivots: jointsOf({
+    arm: UNDER_SHOULDER,
     tail: [118, 156],
     side: { tail: [122, 155] },
     backTail: [100, 156],
   }),
+  // The paw round the handle.
   castHand: {
-    down: { part: "armR", at: [144, 148] },
-    left: { part: "armR", at: [82, 147] },
-    up: { part: "armR", at: [56, 148] },
+    down: { part: "armR", at: [136.2, 151.6] },
+    left: { part: "armR", at: [97.6, 148.4] },
+    up: { part: "armR", at: [63.8, 151.6] },
   },
   groundDrop: 5.1,
   draw({ dir, eye, prefix, palette, replaced, skin, arms, sleeve }) {
@@ -250,8 +253,8 @@ export const astrabunPolished: Redesign = {
     const held = {
       ...mallet(k, t),
       transform: side
-        ? "rotate(-75 82 147) translate(-66 -4)"
-        : "rotate(9 141 153) translate(2 13) scale(.96)",
+        ? "rotate(-6 97.6 148.4) translate(16.4 1.6) rotate(-75 82 147) translate(-66 -4)"
+        : "rotate(4.8 159.3 101.1) rotate(9 141 153) translate(2 13) scale(.96)",
     };
     return {
       layers: {

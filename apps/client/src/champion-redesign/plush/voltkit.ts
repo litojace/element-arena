@@ -197,7 +197,7 @@ const neck = (k: Kit, t: Tones) =>
     "M94 108H114.6Q114.4 112 115.4 114.6L119 118V122L98 126L94 124Z",
     bodyCoat(k, t.fur, "left"),
     underHead(k, t.fur.deep),
-    { outline: "" },
+    { outline: "M114.6 106Q114.4 112 115.6 114.8L119.4 119" },
   );
 /** The kerchief, folded, with a brass bolt pinned on it. */
 const kerchief = (k: Kit, t: Tones, dir: RedesignView) => {
