@@ -1,25 +1,24 @@
 /* ==========================================================================
-   Every mode opens and ends in one style (owner, 22 Nov 2026): the PvP
-   Reveal's. The raid and Spire briefings ("I'm ready"), the break between
-   PvP rounds (with its rites) and the results of PvP, raids and the Spire
-   take the whole screen, edge to edge past the notch, like the Reveal, the
-   countdown and the rites screen:
+   Every mode opens in one style (owner, 22 Nov 2026): the PvP Reveal's. The
+   raid and Spire briefings ("I'm ready") and the break between PvP rounds
+   (with its rites) take the whole screen, edge to edge past the notch, like
+   the Reveal, the countdown and the rites screen. (The results have a screen
+   of their own: themes/poster/results.css.)
 
    - the Reveal's navy, a gold kicker and a big condensed title, centred;
    - the content in the middle, scrolling on its own when it is long;
    - a foot along the bottom over a hairline: what happens next on the
      left, the buttons on the right.
 
-   main.ts marks the overlay .is-break (between rounds) and .is-sheet (the
-   results); raid-ui.ts marks it .is-sheet for the briefing and results,
-   with the same markup step (a :has() rule could apply a frame late in
-   Safari: style.css, the Reveal). The rules repeat #arena-overlay to win
-   over the cards' own (raid-cards.css, style.css) without !important. No
-   backdrop blur: older phones pay for it per pixel (CLAUDE.md).
+   match-overlays.ts marks the overlay .is-break (between rounds) and
+   raid-ui.ts marks it .is-sheet (a briefing), with the same markup step (a
+   :has() rule could apply a frame late in Safari: style.css, the Reveal).
+   The rules repeat #arena-overlay to win over the cards' own
+   (raid-cards.css, style.css) without !important. No backdrop blur: older
+   phones pay for it per pixel (CLAUDE.md).
    ========================================================================== */
 
-body.battle-active
-  #arena-overlay#arena-overlay:is(.is-sheet, .is-results):not(:empty) {
+body.battle-active #arena-overlay#arena-overlay.is-sheet:not(:empty) {
   position: fixed;
   inset: 0;
   z-index: 80;
@@ -31,12 +30,10 @@ body.battle-active
   container-type: size;
 }
 
-/* ---- The sheet: raid and Spire cards, and the PvP results card ---- */
+/* ---- The sheet: a raid's or the Spire's briefing ---- */
 /* (body.battle-active: over the Spire's narrower card when a chat button
    shows, spire-battle.css; the sheet keeps its own room for it, below.) */
-body.battle-active
-  #arena-overlay#arena-overlay.is-sheet
-  > :is(.rc-card, .overlay-card) {
+body.battle-active #arena-overlay#arena-overlay.is-sheet > .rc-card {
   --sheet-t: max(14px, var(--safe-top, 0px));
   --sheet-r: max(32px, var(--safe-right, 0px));
   --sheet-b: max(10px, var(--safe-bottom, 0px));
@@ -64,45 +61,22 @@ body.battle-active
      pops in from smaller showed the arena round its edges. */
   animation: rites-in 220ms ease-out both;
 }
-/* The Reveal's navy and its two soft lights. The results: green for a
-   win, red for a loss (owner, 22 Nov 2026), in the light, the kicker and
-   a glow on the title (below). Over the battle theme's panel tint (ui/aero.css,
-   two ids in its :is()): hence the long selector, as on the Reveal. */
+/* The Reveal's navy and its two soft lights, over the battle theme's panel
+   tint (ui/aero.css, two ids in its :is()): hence the long selector, as on
+   the Reveal. */
 :root
   body.battle-active
   #battle
   #arena-overlay#arena-overlay.is-sheet
-  > :is(.rc-card, .overlay-card) {
+  > .rc-card {
   background:
     radial-gradient(50% 80% at 18% 55%, #2c5fd84d, transparent 70%),
     radial-gradient(50% 80% at 82% 55%, #cf304d40, transparent 70%),
     linear-gradient(180deg, #121b38, #0a1024);
 }
-:root
-  body.battle-active
-  #battle
-  #arena-overlay#arena-overlay.is-sheet
-  > :is(.rc-card, .overlay-card).is-victory {
-  background:
-    radial-gradient(70% 60% at 50% 0%, #3ddc8452, transparent 72%),
-    radial-gradient(50% 80% at 18% 60%, #2c5fd833, transparent 70%),
-    linear-gradient(180deg, #10213a, #0a1024);
-}
-:root
-  body.battle-active
-  #battle
-  #arena-overlay#arena-overlay.is-sheet
-  > :is(.rc-card, .overlay-card).is-defeat {
-  background:
-    radial-gradient(70% 60% at 50% 0%, #ff4d6047, transparent 72%),
-    radial-gradient(50% 80% at 82% 60%, #cf304d2e, transparent 70%),
-    linear-gradient(180deg, #1c1430, #0d0a1c);
-}
 /* A chat button in the top-left corner (raid-cards.css says which): the
    sheet keeps its column free on both sides, so the title stays centred. */
-body.touch-mode.chat-corner
-  #arena-overlay#arena-overlay.is-sheet
-  > :is(.rc-card, .overlay-card) {
+body.touch-mode.chat-corner #arena-overlay#arena-overlay.is-sheet > .rc-card {
   --sheet-l: max(68px, calc(var(--safe-left, 0px) + 56px));
   --sheet-r: max(68px, calc(var(--safe-right, 0px) + 56px));
   margin-left: 0;
@@ -181,21 +155,12 @@ body.battle-active:is(
 }
 
 /* The heading: the Reveal's gold kicker and big title, centred. */
-#arena-overlay#arena-overlay.is-sheet .rc-head,
-#arena-overlay#arena-overlay.is-sheet > .overlay-card > :is(.eyebrow, h2) {
+#arena-overlay#arena-overlay.is-sheet .rc-head {
   justify-items: center;
   padding: 0;
   text-align: center;
 }
-/* PvP's card has four rows (kicker, title, details, foot). As specific as
-   the sheet's own rule above, and after it: with the sheet's three rows
-   the title fell into the stretching row and shrank to 0 px whenever the
-   details were taller than the screen, drawing over them (22 Nov 2026). */
-body.battle-active #arena-overlay#arena-overlay.is-sheet > .overlay-card {
-  grid-template-rows: max-content max-content minmax(0, 1fr) max-content;
-}
-#arena-overlay#arena-overlay.is-sheet
-  :is(.rc-head .ui-kicker, .overlay-card > .eyebrow) {
+#arena-overlay#arena-overlay.is-sheet .rc-head .ui-kicker {
   display: flex;
   justify-content: center;
   margin: 0;
@@ -204,8 +169,7 @@ body.battle-active #arena-overlay#arena-overlay.is-sheet > .overlay-card {
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
-#arena-overlay#arena-overlay.is-sheet
-  :is(.rc-head .ui-title, .overlay-card > h2) {
+#arena-overlay#arena-overlay.is-sheet .rc-head .ui-title {
   margin: 2px 0 10px;
   color: #fff;
   font: 800 calc(38px * var(--text-scale, 1)) / 1 var(--font-display);
@@ -214,8 +178,7 @@ body.battle-active #arena-overlay#arena-overlay.is-sheet > .overlay-card {
 }
 
 /* The middle: one centred column that scrolls by itself. */
-#arena-overlay#arena-overlay.is-sheet
-  :is(.rc-body, .overlay-card > .panel-scroll) {
+#arena-overlay#arena-overlay.is-sheet .rc-body {
   width: min(1040px, 100%);
   min-height: 0;
   margin: 0 auto;
@@ -224,27 +187,18 @@ body.battle-active #arena-overlay#arena-overlay.is-sheet > .overlay-card {
   overscroll-behavior: contain;
   touch-action: pan-y;
 }
-#arena-overlay#arena-overlay.is-sheet .rc-card.is-results .rc-body,
-#arena-overlay#arena-overlay.is-sheet > .overlay-card > .panel-scroll {
-  width: min(880px, 100%);
-}
-/* The briefing and results sit in the middle of the screen, as the
-   Reveal's cards do; when they are longer than it, they start at the top
-   and scroll (auto margins, unlike centring, never push the top out of
+/* The briefing sits in the middle of the screen, as the
+   Reveal's cards do; when it is longer than the screen, it starts at the
+   top and scrolls (auto margins, unlike centring, never push the top out of
    reach). */
-#arena-overlay#arena-overlay.is-sheet
-  :is(.rc-card > .rc-body, .overlay-card > .panel-scroll) {
+#arena-overlay#arena-overlay.is-sheet .rc-card > .rc-body {
   display: flex;
   flex-direction: column;
 }
-#arena-overlay#arena-overlay.is-sheet
-  :is(.rc-card > .rc-body, .overlay-card > .panel-scroll)
-  > :first-child {
+#arena-overlay#arena-overlay.is-sheet .rc-card > .rc-body > :first-child {
   margin-top: auto;
 }
-#arena-overlay#arena-overlay.is-sheet
-  :is(.rc-card > .rc-body, .overlay-card > .panel-scroll)
-  > :last-child {
+#arena-overlay#arena-overlay.is-sheet .rc-card > .rc-body > :last-child {
   margin-bottom: auto;
 }
 /* When the middle scrolls, its edge fades where more is hidden past it
@@ -265,15 +219,8 @@ body.battle-active[data-battle-overlay="sheet"] #toast#toast.show {
   transform: translate(-50%, 0);
 }
 
-/* PvP's results are laid out centred (the score, the recap table). */
-#arena-overlay#arena-overlay.is-sheet > .overlay-card > .panel-scroll {
-  gap: 8px;
-  text-align: center;
-}
-
 /* The foot: the Reveal's, over a hairline. */
-#arena-overlay#arena-overlay.is-sheet
-  :is(.rc-foot, .overlay-card > .panel-actions) {
+#arena-overlay#arena-overlay.is-sheet .rc-foot {
   display: flex;
   align-items: center;
   gap: 16px;
@@ -284,7 +231,7 @@ body.battle-active[data-battle-overlay="sheet"] #toast#toast.show {
   border-top: 1px solid #ffffff1f;
   background: none;
 }
-#arena-overlay#arena-overlay.is-sheet :is(.rc-meta, .sheet-note) {
+#arena-overlay#arena-overlay.is-sheet .rc-meta {
   flex: 1;
   min-width: 0;
   margin: 0;
@@ -292,17 +239,7 @@ body.battle-active[data-battle-overlay="sheet"] #toast#toast.show {
   font-size: calc(13px * var(--text-scale, 1));
   text-align: left;
 }
-#arena-overlay#arena-overlay.is-sheet
-  .overlay-card
-  > .panel-actions
-  .result-actions {
-  flex: none;
-  flex-wrap: nowrap;
-  justify-content: flex-end;
-  margin: 0;
-}
-#arena-overlay#arena-overlay.is-sheet .rc-foot .ui-btn,
-#arena-overlay#arena-overlay.is-sheet .panel-actions button {
+#arena-overlay#arena-overlay.is-sheet .rc-foot .ui-btn {
   min-height: 48px;
 }
 /* "I\'m ready" alone: the Reveal\'s wide button. */
@@ -312,36 +249,32 @@ body.battle-active[data-battle-overlay="sheet"] #toast#toast.show {
 
 /* A phone held sideways (the Reveal's own steps). */
 @container (max-height: 460px) {
-  #arena-overlay#arena-overlay.is-sheet > :is(.rc-card, .overlay-card) {
+  #arena-overlay#arena-overlay.is-sheet > .rc-card {
     --sheet-t: max(8px, var(--safe-top, 0px));
     --sheet-r: max(16px, var(--safe-right, 0px));
     --sheet-b: max(8px, var(--safe-bottom, 0px));
     --sheet-l: max(16px, var(--safe-left, 0px));
   }
-  #arena-overlay#arena-overlay.is-sheet
-    :is(.rc-head .ui-kicker, .overlay-card > .eyebrow) {
+  #arena-overlay#arena-overlay.is-sheet .rc-head .ui-kicker {
     display: flex;
     font-size: calc(10px * var(--text-scale, 1));
   }
-  #arena-overlay#arena-overlay.is-sheet
-    :is(.rc-head .ui-title, .overlay-card > h2) {
+  #arena-overlay#arena-overlay.is-sheet .rc-head .ui-title {
     margin: 2px 0 6px;
     font-size: calc(24px * var(--text-scale, 1));
   }
-  #arena-overlay#arena-overlay.is-sheet
-    :is(.rc-foot, .overlay-card > .panel-actions) {
+  #arena-overlay#arena-overlay.is-sheet .rc-foot {
     padding-top: 6px;
   }
   /* Wide enough for two lines: beside four buttons at 852 x 393 "0/2
      ready for a rematch" took three, and the taller foot left the table
      one row (audit B20). */
-  #arena-overlay#arena-overlay.is-sheet :is(.rc-meta, .sheet-note) {
+  #arena-overlay#arena-overlay.is-sheet .rc-meta {
     min-width: 9em;
     font-size: calc(12px * var(--text-scale, 1));
     line-height: 1.35;
   }
-  #arena-overlay#arena-overlay.is-sheet .rc-foot .ui-btn,
-  #arena-overlay#arena-overlay.is-sheet .panel-actions button {
+  #arena-overlay#arena-overlay.is-sheet .rc-foot .ui-btn {
     min-height: 44px;
   }
   #arena-overlay#arena-overlay.is-sheet .rc-card.is-briefing .rc-foot {
@@ -349,328 +282,11 @@ body.battle-active[data-battle-overlay="sheet"] #toast#toast.show {
   }
 }
 @container (max-width: 700px) {
-  #arena-overlay#arena-overlay.is-sheet :is(.rc-meta, .sheet-note) {
+  #arena-overlay#arena-overlay.is-sheet .rc-meta {
     display: none;
   }
-  #arena-overlay#arena-overlay.is-sheet
-    :is(.rc-foot, .overlay-card > .panel-actions) {
+  #arena-overlay#arena-overlay.is-sheet .rc-foot {
     justify-content: center;
-  }
-}
-
-/* ---- PvP results: the recap is a scoreboard card ---- */
-/* The same card as a raid's Team contributions (screens/raid-cards.css,
-   .rc-score): a row per fighter on its own plate, yours with the gold edge,
-   headers in small capitals over right-aligned display figures. It was a
-   bare 520 px table of 13 px text, lost in the middle of a desktop screen.
-   Static styles only: nothing here moves, blurs or casts a shadow. */
-#arena-overlay#arena-overlay.is-sheet .overlay-card .result-score {
-  max-width: 680px;
-  font-size: calc(16px * var(--text-scale, 1));
-}
-#arena-overlay#arena-overlay.is-sheet .overlay-card .result-score b {
-  font-size: calc(44px * var(--text-scale, 1));
-}
-#arena-overlay#arena-overlay.is-sheet .overlay-card .recap {
-  width: min(680px, 100%);
-  margin: 12px auto 8px;
-  padding: 4px 12px 7px;
-  table-layout: fixed;
-  border-collapse: separate;
-  border-spacing: 0 5px;
-  border: 1px solid var(--ui-line);
-  border-radius: var(--rad-lg);
-  background: var(--fill-card);
-  font-size: calc(14px * var(--text-scale, 1));
-  text-align: left;
-}
-#arena-overlay#arena-overlay.is-sheet .overlay-card .recap thead th {
-  padding: 6px 10px 0;
-  font-size: var(--fs-micro);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  text-align: right;
-  color: var(--ui-faint);
-  white-space: nowrap;
-}
-#arena-overlay#arena-overlay.is-sheet
-  .overlay-card
-  .recap
-  thead
-  th:nth-child(n + 2) {
-  width: 88px;
-}
-#arena-overlay#arena-overlay.is-sheet .overlay-card .recap tbody tr {
-  border-top: 0;
-  background: none;
-}
-#arena-overlay#arena-overlay.is-sheet .overlay-card .recap tbody :is(th, td) {
-  padding: 8px 10px;
-  vertical-align: middle;
-  background: var(--fill-card-hi);
-  border-block: 1px solid var(--ui-line);
-}
-/* A real cell (it was a flex box inside one), so its plate is the row's
-   height: the dot and the name sit on one middle line. */
-#arena-overlay#arena-overlay.is-sheet .overlay-card .recap tbody th {
-  display: table-cell;
-  border-left: 1px solid var(--ui-line);
-  border-radius: var(--rad-md) 0 0 var(--rad-md);
-  white-space: nowrap;
-  /* (A general `.recap th` rule sets headers and names alike to 11 px.) */
-  font-size: calc(15px * var(--text-scale, 1));
-}
-#arena-overlay#arena-overlay.is-sheet .overlay-card .recap tbody th > i {
-  display: inline-block;
-  margin-right: 10px;
-  vertical-align: middle;
-}
-/* The name gives way before its tags do: with a 20-character name the
-   "you" and MVP tags were pushed out of the cell (teams, 667 px). A grid:
-   the name's column may shrink to nothing, the tags' columns never do,
-   and the fighter's name takes the line under them. */
-#arena-overlay#arena-overlay.is-sheet .overlay-card .recap tbody th > span {
-  display: inline-grid;
-  grid-template-columns: minmax(0, auto) auto auto;
-  align-items: baseline;
-  max-width: calc(100% - 22px);
-  vertical-align: middle;
-  overflow: visible;
-}
-#arena-overlay#arena-overlay.is-sheet .overlay-card .recap tbody th > span > b {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-#arena-overlay#arena-overlay.is-sheet
-  .overlay-card
-  .recap
-  tbody
-  th
-  > span
-  > small.who {
-  grid-column: 1 / -1;
-}
-#arena-overlay#arena-overlay.is-sheet .overlay-card .recap tbody td {
-  text-align: right;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: calc(20px * var(--text-scale, 1));
-  line-height: 1.1;
-  color: var(--ui-text);
-}
-#arena-overlay#arena-overlay.is-sheet .overlay-card .recap tbody td:last-child {
-  border-right: 1px solid var(--ui-line);
-  border-radius: 0 var(--rad-md) var(--rad-md) 0;
-}
-#arena-overlay#arena-overlay.is-sheet
-  .overlay-card
-  .recap
-  tbody
-  tr.me
-  :is(th, td) {
-  background: color-mix(in srgb, var(--ui-accent) 8%, var(--ui-bg-2));
-  border-color: color-mix(in srgb, var(--ui-accent) 35%, transparent);
-}
-#arena-overlay#arena-overlay.is-sheet .overlay-card .recap tbody tr.me th {
-  box-shadow: inset 3px 0 0 var(--ui-accent);
-}
-/* Teams: the first rival's plate has a brighter top edge. */
-#arena-overlay#arena-overlay.is-sheet
-  .overlay-card
-  .recap
-  tbody
-  tr.split
-  :is(th, td) {
-  border-top-color: #ffffff59;
-}
-/* Teams: each plate carries its team's colour on its left edge, as the
-   room's team headings do (Poster's --team-blue and --team-red),
-   so who played on which side reads at a glance. Yours keeps the gold
-   edge. The teammate is the row after yours on the same side; the rivals
-   are the split row and the rows after it (only teams have a split). */
-#arena-overlay#arena-overlay.is-sheet .overlay-card .recap tbody {
-  --team-0: var(--team-blue);
-  --team-1: var(--team-red);
-}
-#arena-overlay#arena-overlay.is-sheet
-  .overlay-card
-  .recap
-  tbody
-  :is(tr.me.side-0 + tr.side-0, tr.split.side-0, tr.split ~ tr.side-0)
-  th {
-  box-shadow: inset 3px 0 0 var(--team-0);
-}
-#arena-overlay#arena-overlay.is-sheet
-  .overlay-card
-  .recap
-  tbody
-  :is(tr.me.side-1 + tr.side-1, tr.split.side-1, tr.split ~ tr.side-1)
-  th {
-  box-shadow: inset 3px 0 0 var(--team-1);
-}
-/* ---- PvP results: a free-for-all's places ---- */
-/* The places over the recap, in a card of the same kind: a plate per
-   fighter, yours with the gold edge, a medal for the top three, the name
-   left-aligned and round wins in display figures. They were a bare list of
-   centred names where a long name hid your "you" (match-recap.ts,
-   standingsMarkup). Static styles only. A spectator's card (no sheet)
-   keeps the plain list, without the heading. */
-.standings-card > .standings-head {
-  display: none;
-}
-#arena-overlay#arena-overlay.is-sheet .overlay-card .standings-card {
-  width: min(680px, 100%);
-  margin: 4px auto 0;
-  padding: 2px 12px 7px;
-  text-align: left;
-}
-#arena-overlay#arena-overlay.is-sheet .overlay-card .standings-head {
-  display: flex;
-  justify-content: space-between;
-  margin: 0;
-  padding: 6px 10px 5px;
-  font-size: var(--fs-micro);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ui-faint);
-}
-#arena-overlay#arena-overlay.is-sheet .overlay-card .standings {
-  width: 100%;
-  margin: 0;
-  gap: 5px;
-}
-#arena-overlay#arena-overlay.is-sheet .overlay-card .standings li {
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 12px;
-  padding: 7px 14px 7px 8px;
-  outline: 0;
-  font-size: calc(15px * var(--text-scale, 1));
-}
-#arena-overlay#arena-overlay.is-sheet .overlay-card .standings li.me {
-  border-color: color-mix(in srgb, var(--ui-accent) 35%, transparent);
-}
-/* The place: a medal, gold, silver and bronze for the top three. */
-#arena-overlay#arena-overlay.is-sheet .overlay-card .standings li > span {
-  min-width: 46px;
-  padding: 2px 0;
-  background: #ffffff12;
-  color: var(--ui-dim);
-  font-family: var(--font-display);
-  font-size: calc(15px * var(--text-scale, 1));
-  line-height: 1.25;
-  text-align: center;
-}
-#arena-overlay#arena-overlay.is-sheet
-  .overlay-card
-  .standings
-  li.place-1
-  > span {
-  background: #ffd166;
-  color: #2b1d00;
-}
-#arena-overlay#arena-overlay.is-sheet
-  .overlay-card
-  .standings
-  li.place-2
-  > span {
-  background: #d3dcea;
-  color: #1a2232;
-}
-#arena-overlay#arena-overlay.is-sheet
-  .overlay-card
-  .standings
-  li.place-3
-  > span {
-  background: #e3a673;
-  color: #2b1406;
-}
-/* The name gives way before "you" does (as in the recap's plates). */
-#arena-overlay#arena-overlay.is-sheet .overlay-card .standings li > b {
-  display: grid;
-  grid-template-columns: minmax(0, auto) auto;
-  justify-content: start;
-  align-items: baseline;
-  gap: 8px;
-  min-width: 0;
-  overflow: visible;
-  color: var(--ui-text);
-  font-weight: 700;
-}
-#arena-overlay#arena-overlay.is-sheet .overlay-card .standings li > b > bdi {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-#arena-overlay#arena-overlay.is-sheet .overlay-card .standings li > em {
-  font-family: var(--font-display);
-  font-style: normal;
-  font-size: calc(22px * var(--text-scale, 1));
-  font-variant-numeric: tabular-nums;
-  line-height: 1.1;
-  color: var(--ui-text);
-}
-
-/* A phone held sideways: tighter plates, so four fighters and the buttons
-   still fit without scrolling. */
-@container (max-height: 460px) {
-  #arena-overlay#arena-overlay.is-sheet .overlay-card .result-score {
-    font-size: calc(14px * var(--text-scale, 1));
-  }
-  #arena-overlay#arena-overlay.is-sheet .overlay-card .result-score b {
-    font-size: calc(32px * var(--text-scale, 1));
-  }
-  #arena-overlay#arena-overlay.is-sheet .overlay-card .recap {
-    margin: 6px auto 4px;
-    padding: 2px 8px 4px;
-    border-spacing: 0 3px;
-    font-size: calc(13px * var(--text-scale, 1));
-  }
-  #arena-overlay#arena-overlay.is-sheet .overlay-card .recap thead th {
-    padding: 3px 8px 0;
-  }
-  #arena-overlay#arena-overlay.is-sheet
-    .overlay-card
-    .recap
-    thead
-    th:nth-child(n + 2) {
-    /* Room for the longest heading, Spanish RECIBIDO (62 px). */
-    width: 74px;
-    padding-left: 0;
-  }
-  #arena-overlay#arena-overlay.is-sheet .overlay-card .recap tbody :is(th, td) {
-    padding: 4px 8px;
-  }
-  #arena-overlay#arena-overlay.is-sheet .overlay-card .recap tbody td {
-    font-size: calc(16px * var(--text-scale, 1));
-  }
-  #arena-overlay#arena-overlay.is-sheet .overlay-card .recap tbody th {
-    font-size: calc(13px * var(--text-scale, 1));
-  }
-  #arena-overlay#arena-overlay.is-sheet .overlay-card .standings-card {
-    margin-top: 0;
-    padding: 0 8px 4px;
-  }
-  #arena-overlay#arena-overlay.is-sheet .overlay-card .standings-head {
-    padding: 3px 8px 3px;
-  }
-  #arena-overlay#arena-overlay.is-sheet .overlay-card .standings {
-    gap: 3px;
-  }
-  #arena-overlay#arena-overlay.is-sheet .overlay-card .standings li {
-    gap: 10px;
-    padding: 3px 10px 3px 6px;
-    font-size: calc(13px * var(--text-scale, 1));
-  }
-  #arena-overlay#arena-overlay.is-sheet .overlay-card .standings li > span {
-    min-width: 38px;
-    font-size: calc(13px * var(--text-scale, 1));
-  }
-  #arena-overlay#arena-overlay.is-sheet .overlay-card .standings li > em {
-    font-size: calc(17px * var(--text-scale, 1));
   }
 }
 
@@ -798,56 +414,16 @@ body.battle-active.knockout-end .touch-pad {
 :where(:root[data-motion="reduced"])
   body.battle-active
   #arena-overlay#arena-overlay.is-sheet
-  > :is(.rc-card, .overlay-card),
+  > .rc-card,
 :where(:root[data-motion="reduced"])
   #arena-overlay#arena-overlay.is-break
   > .overlay-card.round-break {
   animation: none;
 }
 
-/* ---- Win green, loss red (owner, 22 Nov 2026) ---- */
-#arena-overlay#arena-overlay.is-sheet .is-defeat .rc-head .ui-title,
-#arena-overlay#arena-overlay.is-sheet .overlay-card.is-defeat > h2 {
-  text-shadow:
-    0 0 24px #ff4d6066,
-    0 2px 0 #3a0b14;
-}
-#arena-overlay#arena-overlay.is-sheet .is-victory .rc-foot,
-#arena-overlay#arena-overlay.is-sheet
-  .overlay-card.is-victory
-  > .panel-actions {
-  border-top-color: #3ddc8459;
-}
-#arena-overlay#arena-overlay.is-sheet .is-defeat .rc-foot,
-#arena-overlay#arena-overlay.is-sheet .overlay-card.is-defeat > .panel-actions {
-  border-top-color: #ff4d604d;
-}
-
-/* ---- Every result button keeps its icon, as PvP's do ---- */
+/* ---- Every button keeps its icon ---- */
 /* raid-cards.css hides them on short phones to fit three 104 px buttons
    in the old card; the sheet has the room. */
-#arena-overlay#arena-overlay.is-sheet .rc-card.is-results .rc-foot {
-  --act-w: 168px;
-}
 #arena-overlay#arena-overlay.is-sheet .rc-foot .ui-btn > svg {
   display: block;
-}
-@container (max-width: 700px) {
-  #arena-overlay#arena-overlay.is-sheet .rc-card.is-results .rc-foot {
-    --act-w: 160px;
-  }
-}
-/* With the icons the three buttons need their width: where the note
-   beside them would wrap to a narrow column, it takes its own line above
-   them, centred, and the buttons stay together. */
-@container (max-width: 960px) {
-  #arena-overlay#arena-overlay.is-sheet .rc-card.is-results .rc-foot {
-    flex-wrap: wrap;
-    justify-content: center;
-    row-gap: 6px;
-  }
-  #arena-overlay#arena-overlay.is-sheet .rc-card.is-results .rc-meta {
-    flex-basis: 100%;
-    text-align: center;
-  }
 }

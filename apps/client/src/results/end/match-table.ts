@@ -1,7 +1,7 @@
 /** The Details table of a match between fighters: who did what. */
 import type { Fighter, Snapshot } from "@arena/shared";
 import { t } from "../../i18n";
-import { mvpOf } from "../../match-recap";
+import { mvpOf } from "./match-record";
 import { seatTeam } from "../../room/pick-room-data";
 import { rowOf } from "./table-row";
 import type { EndTable } from "./view";

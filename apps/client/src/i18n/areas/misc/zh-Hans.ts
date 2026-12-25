@@ -144,13 +144,6 @@ const lines: Lines<typeof misc> = {
   "misc.appIcon.failed": "应用图标没换成：{reason}。",
   "misc.appIcon.tryAgain": "再试一次",
 
-  "misc.xp.aria": "获得的经验",
-  "misc.xp.run": "本次 {n}",
-  "misc.xp.firstWin": "首胜奖励 {n}",
-  "misc.xp.missions": "每日任务 {n}",
-  "misc.xp.spark": "每日火花奖励 {n}",
-  "misc.xp.levelUp": "升级 · {before} → {after}",
-
   "misc.news.event": "活动",
   "misc.news.warning": "注意",
   "misc.news.info": "公告",

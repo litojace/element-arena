@@ -3,7 +3,6 @@ import type { Lines } from "../../define";
 import type { results } from "./en";
 
 const lines: Lines<typeof results> = {
-  "results.rewards.aria": "この試合で獲得したもの",
   "results.pending.noXp": "XPなし · 20秒以上しっかりプレイするともらえるよ。",
   "results.pending.unavailable": "XPを保存できなかったよ。通信を確認してね。",
   "results.pending.updating": "XPを更新中…",
@@ -19,16 +18,13 @@ const lines: Lines<typeof results> = {
   "results.xp.max": "レベルMAX",
   "results.xp.gain": "+{n} XP",
   "results.xp.bar": "レベル{level}、次のレベルまで{percent}%",
-  "results.xp.burst": "レベルUP!",
 
   "results.rank.label": "ランク",
-  "results.rank.labelPlacement": "ランク決定戦 残り{n}",
   "results.rank.bar": "レート{rating}、{at}で{next}",
   "results.rank.barTop": "レート{rating}",
   "results.rank.shieldHeld": "シールドが守ってくれた",
   "results.rank.next": "{at}で{next}",
   "results.rank.top": "最高ランク",
-  "results.rank.burst.shield": "ガード!",
   "results.rank.burst.ranked": "初ランク!",
   "results.rank.burst.newTier": "大昇格!",
   "results.rank.burst.up": "昇格!",
@@ -36,11 +32,9 @@ const lines: Lines<typeof results> = {
   "results.season.label": "シーズン",
   "results.season.tier": "ティア{n}",
   "results.season.tierOf": "ティア{n}/{total}",
-  "results.season.of": "/ {total}",
   "results.season.bar": "シーズンティア {n} / {total}",
   "results.season.done": "全ティア制覇！",
   "results.season.toNext": "ティア{next}まで {into}/{per}",
-  "results.season.burst": "アップ!",
 
   "results.mastery.label": "熟練度",
   "results.mastery.tier.Bronze": "ブロンズ",
@@ -57,7 +51,6 @@ const lines: Lines<typeof results> = {
     "{easy}ボットは熟練度に入らないよ：{normal}か{hard}でどうぞ",
 
   "results.coins.label": "コイン",
-  "results.coins.note": "お財布にイン！",
   "results.coins": "{n}コイン",
   "results.coins.gain": "+{n}コイン",
 
@@ -109,18 +102,9 @@ const lines: Lines<typeof results> = {
   "results.records.together.one": "{name}と：一緒に{n}試合",
   "results.records.together.other": "{name}と：一緒に{n}試合",
   "results.records.vs": "自分 vs {name}：通算 {score}",
-  "results.records.rating": "レート {rating}",
-  "results.records.placementLeft": "ランク決定戦 残り{n}",
   "results.records.addFriend": "{name}をフレンドに追加",
   "results.records.unconfirmed": "全員のゲームに保存されたらカウントされるよ。",
-  "results.standings.place.1": "1位",
-  "results.standings.place.2": "2位",
-  "results.standings.place.3": "3位",
-  "results.standings.place.4": "4位",
-  "results.standings.place.n": "{n}位",
-  "results.standings.place": "順位",
   "results.standings.wins": "ラウンド勝利",
-  "results.standings.aria": "ラウンド勝利数の順位",
 
   "results.coach.goal.one": "このラウンドを取れば勝利だよ！",
   "results.coach.goal.other": "{n}ラウンド取れば勝利だよ！",

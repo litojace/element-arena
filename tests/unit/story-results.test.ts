@@ -268,6 +268,8 @@ describe("the server's result", () => {
 });
 
 describe("the end of a stage", () => {
+  // The screen keeps a line's last two words together (words-markup.ts).
+  const plain = (text: string) => text.replaceAll("\u00a0", " ");
   const drawn = async (result?: unknown, won = true) => {
     const { storyEnd } =
         await import("../../apps/client/src/results/end/story-end"),
@@ -279,7 +281,7 @@ describe("the end of a stage", () => {
         players: [ME, { id: "p2", team: 1 }],
       } as unknown as Snapshot,
       view = storyEnd({ state, myId: "me", result: result as never }),
-      html = wordsMarkup(view);
+      html = plain(wordsMarkup(view));
     return {
       view,
       html,
@@ -296,9 +298,9 @@ describe("the end of a stage", () => {
     expect(count(/<li class="is-met"/g)).toBe(3);
     expect(count(/class="story-star-won"/g)).toBe(3);
     expect(count(/ui-tag is-new/g)).toBe(1);
-    expect(html).toContain(esc(t("story.result.stars", { n: 3 })));
-    expect(html).toContain(t("story.result.saved"));
-    expect(html).toContain(t("story.result.cleared"));
+    expect(html).toContain(plain(esc(t("story.result.stars", { n: 3 }))));
+    expect(html).toContain(plain(t("story.result.saved")));
+    expect(html).toContain(plain(t("story.result.cleared")));
     expect(html).toContain(
       t("story.result.kicker", { chapter: 1, stage: "Stage 2" }),
     );
@@ -340,7 +342,7 @@ describe("the end of a stage", () => {
     // A win always earns the first star: it shows before the server says.
     const { html, count, view } = await drawn(undefined);
     expect(count(/class="story-star-won"/g)).toBe(1);
-    expect(html).toContain(t("story.result.saving"));
+    expect(html).toContain(plain(t("story.result.saving")));
     expect(view.rewards).toEqual([]);
   });
 
@@ -352,7 +354,7 @@ describe("the end of a stage", () => {
     });
     expect(count(/class="story-star-won"/g)).toBe(2);
     expect(count(/is-new/g)).toBe(0);
-    expect(html).toContain(t("story.result.saving"));
+    expect(html).toContain(plain(t("story.result.saving")));
   });
 
   it("says when they couldn't be saved", async () => {
@@ -362,7 +364,7 @@ describe("the end of a stage", () => {
       recorded: undefined,
     });
     expect(html).toContain("rx-status is-error");
-    expect(html).toContain(esc(t("story.result.unavailable")));
+    expect(html).toContain(plain(esc(t("story.result.unavailable"))));
   });
 
   it("after a loss: its own heading, a note, no pay", async () => {
@@ -378,19 +380,28 @@ describe("the end of a stage", () => {
     );
     expect(view.mood).toBe("loss");
     expect(view.status).toBeUndefined();
-    expect(html).toContain(t("story.result.lost"));
-    expect(html).toContain(esc(t("story.result.lostNote")));
+    expect(html).toContain(plain(t("story.result.lost")));
+    expect(html).toContain(plain(esc(t("story.result.lostNote"))));
     expect(count(/class="story-star-won"/g)).toBe(0);
     expect(count(/rx-reward |rx-chest/g)).toBe(0);
   });
 
-  it("keeps Play again gold (the main action) and Leave red", async () => {
+  it("a win goes on along the road; a loss is tried again or left", async () => {
     const { footMarkup } =
-        await import("../../apps/client/src/results/screen/words-markup"),
-      foot = footMarkup((await drawn(SAVED)).view, false),
-      button = (id: string) =>
+      await import("../../apps/client/src/results/screen/words-markup");
+    const buttons = async (won: boolean) => {
+      const { view } = await drawn(won ? SAVED : undefined, won),
+        foot = footMarkup(view, false);
+      return (id: string) =>
         foot.match(new RegExp(`<button[^>]*id="${id}"[^>]*>`))?.[0] ?? "";
-    expect(button("story-again")).toContain("is-primary");
-    expect(button("story-leave")).toContain("is-leave");
+    };
+    const won = await buttons(true);
+    expect(won("story-continue")).toContain("is-primary");
+    expect(won("story-again")).not.toMatch(/^$|is-primary|is-leave/);
+    expect(won("story-leave")).toBe("");
+    const lost = await buttons(false);
+    expect(lost("story-continue")).toBe("");
+    expect(lost("story-again")).toContain("is-primary");
+    expect(lost("story-leave")).toContain("is-leave");
   });
 });

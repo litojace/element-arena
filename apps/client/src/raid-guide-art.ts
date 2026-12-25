@@ -2,7 +2,6 @@ import type { CharacterId } from "@arena/shared";
 import { EMBERWING } from "../../../packages/shared/src/raid-emberwing";
 import type { RaidBossId } from "../../../packages/shared/src/raid-roster";
 import { raidGuideSprite } from "./raid-guide-sprites";
-import { raidCrest } from "./raid-crests";
 import { fighterArt, scopeIds } from "./fighter-art";
 import { t } from "./i18n";
 
@@ -16,31 +15,6 @@ export function raidGuideTidewyrm(exposed = false) {
 }
 export function raidGuideGloomshade(exposed = false, shadow = true) {
   return raidGuideSprite("gloomshade", exposed, shadow);
-}
-/** The boss's miniature for lobbies and results. */
-export function raidGuideBossFor(boss: string, exposed = false) {
-  return boss === "storm-twins"
-    ? raidCrest("storm-twins")
-        .replace(/<svg[^>]*>/, '<g transform="translate(-45 -50) scale(.9)">')
-        .replace("</svg>", "</g>")
-    : boss === "emberwing"
-      ? raidCrest("emberwing")
-          .replace(/<svg[^>]*>/, '<g transform="translate(-45 -50) scale(.9)">')
-          .replace("</svg>", "</g>")
-      : boss === "prismatail"
-        ? raidCrest("prismatail")
-            .replace(
-              /<svg[^>]*>/,
-              '<g transform="translate(-45 -50) scale(.9)">',
-            )
-            .replace("</svg>", "</g>")
-        : boss === "somnara"
-          ? raidGuideSprite("somnara", exposed)
-          : boss === "tidewyrm"
-            ? raidGuideTidewyrm(exposed)
-            : boss === "gloomshade"
-              ? raidGuideGloomshade(exposed)
-              : raidGuideBoss(exposed);
 }
 export function raidGuideScene(
   kind:

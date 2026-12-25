@@ -3,7 +3,6 @@ import type { Lines } from "../../define";
 import type { results } from "./en";
 
 const lines: Lines<typeof results> = {
-  "results.rewards.aria": "Trận này bạn nhận được gì",
   "results.pending.noXp":
     "Chưa có XP · chơi thật sự ít nhất 20 giây mới được tính nha.",
   "results.pending.unavailable": "Chưa lưu được XP. Kiểm tra mạng nha.",
@@ -20,16 +19,13 @@ const lines: Lines<typeof results> = {
   "results.xp.max": "Cấp tối đa",
   "results.xp.gain": "+{n} XP",
   "results.xp.bar": "Cấp {level}, đi được {percent}% tới cấp tiếp theo",
-  "results.xp.burst": "Lên cấp!",
 
   "results.rank.label": "Hạng",
-  "results.rank.labelPlacement": "Hạng · {n} trận định hạng",
   "results.rank.bar": "{rating} điểm, {next} ở mốc {at}",
   "results.rank.barTop": "{rating} điểm",
   "results.rank.shieldHeld": "Khiên đã đỡ giúp bạn",
   "results.rank.next": "{next} ở mốc {at}",
   "results.rank.top": "Hạng cao nhất rồi",
-  "results.rank.burst.shield": "Khiên đỡ!",
   "results.rank.burst.ranked": "Có hạng rồi!",
   "results.rank.burst.newTier": "Lên bậc mới!",
   "results.rank.burst.up": "Thăng hạng!",
@@ -37,11 +33,9 @@ const lines: Lines<typeof results> = {
   "results.season.label": "Mùa giải",
   "results.season.tier": "Bậc {n}",
   "results.season.tierOf": "Bậc {n}/{total}",
-  "results.season.of": "/ {total}",
   "results.season.bar": "Bậc mùa giải {n} / {total}",
   "results.season.done": "Đủ hết bậc rồi!",
   "results.season.toNext": "{into}/{per} tới bậc {next}",
-  "results.season.burst": "Lên bậc!",
 
   "results.mastery.label": "Thông thạo",
   "results.mastery.tier.Bronze": "Đồng",
@@ -58,7 +52,6 @@ const lines: Lines<typeof results> = {
     "Bot {easy} không tính Thông thạo: thử {normal} hoặc {hard} nha",
 
   "results.coins.label": "Xu",
-  "results.coins.note": "Vào ví rồi nha",
   "results.coins": "{n} xu",
   "results.coins.gain": "+{n} xu",
 
@@ -110,19 +103,10 @@ const lines: Lines<typeof results> = {
   "results.records.together.one": "Cùng {name}: chung {n} trận",
   "results.records.together.other": "Cùng {name}: chung {n} trận",
   "results.records.vs": "Bạn vs {name}: tổng {score}",
-  "results.records.rating": "Điểm {rating}",
-  "results.records.placementLeft": "còn {n} trận định hạng",
   "results.records.addFriend": "Kết bạn với {name}",
   "results.records.unconfirmed":
     "Sẽ được tính khi game của mọi người lưu xong.",
-  "results.standings.place.1": "Hạng 1",
-  "results.standings.place.2": "Hạng 2",
-  "results.standings.place.3": "Hạng 3",
-  "results.standings.place.4": "Hạng 4",
-  "results.standings.place.n": "Hạng {n}",
-  "results.standings.place": "Hạng",
   "results.standings.wins": "Hiệp thắng",
-  "results.standings.aria": "Xếp hạng theo số hiệp thắng",
 
   "results.coach.goal.one": "Thắng hiệp này là ẵm trận luôn!",
   "results.coach.goal.other": "Thắng {n} hiệp là ẵm trận luôn!",

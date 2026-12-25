@@ -1,6 +1,0 @@
-/* Landscape phones: the header menu, sized like a mobile game's panel
-   (desktop sizes stay as they are). Loaded after style.css. The profile
-   moved into the Lobby in step 7 (screens/profile.css). */
-@media (orientation: landscape) and (max-height: 520px) {
-  /* ---- Header menu (gear) ---- */
-}

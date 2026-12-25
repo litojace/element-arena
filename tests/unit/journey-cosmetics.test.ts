@@ -17,7 +17,6 @@ import {
 } from "../../packages/shared/src/cosmetic-tier";
 import { framePortrait } from "../../apps/client/src/portraits";
 import { mainSourceText } from "./source-files";
-import { levelBar, resultXp } from "../../apps/client/src/adventure-ui";
 import {
   journeyMarkup,
   journeyView,
@@ -293,35 +292,6 @@ it("lists every Lv 55–100 reward in the Journey's Levels tab and names them on
     );
   expect(html.match(/class="journey-prize[ "]/g)).toHaveLength(cards);
   expect(html.match(/✓ Earned/g)).toHaveLength(cards);
-  expect(levelBar(journeyAt(levelThreshold(96)))).toContain(
-    "Next milestone · Level 100 · Element Master + Element Master frame",
-  );
-  expect(levelBar(journeyAt(levelThreshold(52)))).toContain(
-    "Next milestone · Level 55 · Prism frame",
-  );
-  expect(levelBar(journeyAt(levelThreshold(66)))).toContain(
-    "Next milestone · Level 70 · 1,500 coins",
-  );
-  const at = "2026-12-01T00:00:00Z";
-  const card = resultXp(
-    journeyAt(levelThreshold(55) + 10, [
-      { ref: "match:x", source: "match", amount: 75, at },
-    ]),
-    "match:x",
-    "saved",
-  );
-  expect(card).toContain("LEVEL UP · 54 → 55");
-  expect(card).toContain("+100 coins · Prism frame");
-  // Reaching Lv 70: its 1,500 come in the level-up's coins, listed once.
-  const seventy = resultXp(
-    journeyAt(levelThreshold(70) + 10, [
-      { ref: "match:y", source: "match", amount: 75, at },
-    ]),
-    "match:y",
-    "saved",
-  );
-  expect(seventy).toContain("+1600 coins");
-  expect(seventy).not.toContain("1,500 coins");
 });
 
 it("shows owned Journey rewards in the Wardrobe, for every fighter", () => {

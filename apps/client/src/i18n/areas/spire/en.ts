@@ -30,7 +30,6 @@ export const spire = {
   "spire.floorTitle": "Floor {floor} · {name}",
   "spire.solo": "Solo",
   "spire.climbers": "{n} climbers",
-  "spire.coins": "coins",
   "spire.listSep": ", ",
 
   // The tile in the Raid Hub's boss list.
@@ -283,11 +282,9 @@ export const spire = {
   "spire.end.again": "A new climb from floor {floor} · {owed}",
   "spire.end.owed": "{n} blessings to pick first",
   "spire.end.noBlessings": "no blessings",
-  "spire.end.ready": "{ready}/{total} ready · everyone confirms to climb again",
   "spire.end.menu": "Return to menu",
   "spire.end.setup": "Change setup",
   "spire.end.setupLabel": "Change champion",
-  "spire.end.waiting": "Waiting…",
   "spire.end.waitingLabel": "Waiting for the team",
   "spire.end.climbAgain": "Climb again",
 

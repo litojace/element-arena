@@ -103,7 +103,7 @@ Migration `20261127090000_rank_road.sql`:
 
 Code: `packages/shared/src/accounts.ts` (`RANK_TIERS`, `rankAt`),
 `apps/client/src/rank-chip.ts`, `apps/client/src/screens/ranks-view.ts`,
-`apps/client/src/result-rewards.ts`. Tests:
+`apps/client/src/results/end/progress.ts`, `results/end/moments.ts`. Tests:
 `tests/integration/rank-road.test.ts`, `tests/integration/ratings.test.ts`,
 `tests/unit/rank-chip.test.ts`, `tests/unit/ranks.test.ts`,
 `tests/visual/rank-road.spec.ts`.

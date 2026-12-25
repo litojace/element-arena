@@ -4,7 +4,7 @@ import {
   type Snapshot,
 } from "../../../packages/shared/src/index";
 import { fighterTextureData } from "./fighter-art";
-import { mvpOf } from "./match-recap";
+import { mvpOf } from "./results/end/match-record";
 import { SHARE_SITE, shareLink, shownSite } from "./share-link";
 import { locale, t } from "./i18n";
 

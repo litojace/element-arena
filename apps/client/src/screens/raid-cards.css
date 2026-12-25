@@ -1,8 +1,8 @@
 /* ==========================================================================
-   The raid briefing and results (UI remodel step 5, docs/ui-remodel/
+   The raid briefing (UI remodel step 5, docs/ui-remodel/
    PLAN.md): the hub's shared panel, tags and buttons over the arena.
-   Markup: raid-ui.ts (renderRaidUI), raid-briefing.ts (the three steps)
-   and raid-presentation.ts (the scoreboard). Their content and timing are
+   Markup: raid-ui.ts (renderRaidUI), raid-briefing.ts (the three steps).
+   Their content and timing are
    the match's own; only the frame and its pieces changed. The rites,
    countdown and pause keep the match's card (the match HUD is out of scope).
    ========================================================================== */
@@ -23,12 +23,8 @@
   overflow: hidden;
   text-align: left;
 }
-#arena-overlay > .rc-card.is-results {
-  width: min(880px, 100%);
-}
 /* Phones: a chat button in the top-left corner (the battle's quick chat
-   in the briefing, the room's chat on the results; main.ts sets
-   chat-corner) used to sit over the card's title and first step. The card
+   in the briefing; main.ts sets chat-corner) used to sit over the card's title and first step. The card
    starts 8px right of it: the buttons' right edge is at most
    max(16px, safe-left + 12px) + 44px, the card's own edge at safe-left +
    12px (the overlay's inset and padding, style.css). */
@@ -186,226 +182,6 @@ body.touch-mode.chat-corner #arena-overlay > .rc-card {
   margin: 6px 0 0;
 }
 
-/* -------------------------------------------------------- results */
-.rc-summary {
-  display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
-  gap: var(--sp-3);
-  align-items: center;
-}
-.rc-art svg {
-  display: block;
-  width: 96px;
-  height: 80px;
-}
-.rc-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--sp-2);
-}
-.rc-stat {
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-  padding: 10px 8px;
-  border-radius: var(--rad-md);
-  border: 1px solid var(--ui-line);
-  background: var(--fill-card);
-}
-.rc-stat b {
-  font-size: calc(28px * var(--text-scale, 1));
-  line-height: 1;
-  color: var(--ui-accent);
-}
-.rc-stat small {
-  color: var(--ui-dim);
-  font-size: var(--fs-micro);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-/* The scoreboard: you first with a gold edge, each column's best in gold. */
-.rc-contrib {
-  display: grid;
-  gap: 6px;
-  padding: 12px;
-  border-radius: var(--rad-lg);
-  border: 1px solid var(--ui-line);
-  background: var(--fill-card);
-}
-.rc-contrib-top {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-}
-.rc-score {
-  width: 100%;
-  table-layout: fixed;
-  border-collapse: separate;
-  border-spacing: 0 5px;
-  margin: -5px 0 0;
-}
-.rc-score thead th {
-  padding: 4px 10px 0;
-  font-size: var(--fs-micro);
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  text-align: right;
-  color: var(--ui-faint);
-  white-space: nowrap;
-}
-.rc-score thead th:first-child {
-  text-align: left;
-}
-/* The stat columns fit their longest header ("Relights", "Braziers": eight
-   capitals, nowrap). Narrower, the header ran past the card and the results
-   could be dragged sideways on a phone (owner's screenshot, 24 Nov 2026). */
-.rc-score thead th:nth-child(n + 2) {
-  padding-left: 0;
-  letter-spacing: 0.06em;
-}
-.rc-score thead th:nth-child(2) {
-  width: 104px;
-}
-.rc-score thead th:nth-child(n + 3) {
-  width: 88px;
-}
-.rc-score tbody :is(th, td) {
-  padding: 8px 10px;
-  vertical-align: middle;
-  background: var(--fill-card-hi);
-  border-block: 1px solid var(--ui-line);
-}
-.rc-score tbody th {
-  text-align: left;
-  font-weight: 400;
-  border-left: 1px solid var(--ui-line);
-  border-radius: var(--rad-md) 0 0 var(--rad-md);
-}
-.rc-score tbody td:last-child {
-  border-right: 1px solid var(--ui-line);
-  border-radius: 0 var(--rad-md) var(--rad-md) 0;
-}
-.rc-score tbody .is-me :is(th, td) {
-  background: color-mix(in srgb, var(--ui-accent) 8%, var(--ui-bg-2));
-  border-color: color-mix(in srgb, var(--ui-accent) 35%, transparent);
-}
-.rc-score tbody .is-me th {
-  box-shadow: inset 3px 0 0 var(--ui-accent);
-}
-.rc-score tbody .is-out :is(.rc-portrait, .rc-name) {
-  opacity: 0.6;
-}
-.rc-score td {
-  text-align: right;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: calc(20px * var(--text-scale, 1));
-  color: var(--ui-text);
-}
-.rc-score td.is-zero {
-  color: var(--ui-faint);
-}
-.rc-score td.is-best {
-  color: var(--ui-accent);
-}
-.rc-player {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-/* Room for boss-frame rings and their star row (the avatar itself is the
-   shared .raid-score-avatar portrait, which wears frames and colours). */
-.rc-portrait {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 54px;
-  height: 48px;
-}
-.rc-id {
-  display: grid;
-  min-width: 0;
-}
-.rc-name {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-}
-.rc-name b {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.rc-sub {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-}
-.rc-champ {
-  color: var(--ui-dim);
-  font-size: var(--fs-small);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.rc-roles {
-  display: flex;
-  gap: 4px;
-}
-.rc-role {
-  font-style: normal;
-}
-.rc-role svg {
-  width: 11px;
-  height: 11px;
-}
-.rc-share {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 4px;
-  margin-top: 2px;
-}
-.rc-share small {
-  font-size: var(--fs-micro);
-  color: var(--ui-dim);
-}
-.rc-share-bar {
-  width: 48px;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--fill-well);
-  overflow: hidden;
-}
-.rc-share-bar i {
-  display: block;
-  height: 100%;
-  background: var(--ui-accent);
-}
-.rc-save {
-  padding: 8px 12px;
-  background: var(--fill-card);
-  color: var(--ui-dim);
-  font-size: var(--fs-small);
-}
-.rc-save.is-saved {
-  color: var(--ui-ok);
-  border-color: color-mix(in srgb, var(--ui-ok) 35%, transparent);
-}
-.rc-save.is-error {
-  color: #ffb4bc;
-  border-color: color-mix(in srgb, var(--ui-danger) 33.3%, transparent);
-}
-.rc-tip {
-  color: var(--ui-dim);
-  font-size: var(--fs-small);
-}
-
 /* ------------------------------------------------- phones, sideways */
 @media (max-height: 500px) {
   .rc-head {
@@ -446,45 +222,6 @@ body.touch-mode.chat-corner #arena-overlay > .rc-card {
   }
   .rc-steps .rc-step-cue {
     padding-top: 4px;
-  }
-  .rc-summary {
-    grid-template-columns: 64px minmax(0, 1fr);
-    gap: var(--sp-2);
-  }
-  .rc-art svg {
-    width: 64px;
-    height: 54px;
-  }
-  .rc-stat {
-    padding: 4px;
-  }
-  .rc-stat b {
-    font-size: calc(20px * var(--text-scale, 1));
-  }
-  .rc-contrib {
-    padding: 8px;
-  }
-  .rc-score thead th:nth-child(2) {
-    width: 84px;
-  }
-  .rc-score thead th:nth-child(n + 3) {
-    width: 76px;
-  }
-  .rc-score thead th {
-    padding-right: 8px;
-  }
-  .rc-score tbody :is(th, td) {
-    padding: 4px 8px;
-  }
-  .rc-score td {
-    font-size: calc(16px * var(--text-scale, 1));
-  }
-  .rc-portrait {
-    width: 42px;
-    height: 40px;
-  }
-  .rc-roles {
-    display: none;
   }
   /* Three 104 px buttons: the labels need the room their icons took. */
   .rc-foot .ui-btn > svg {

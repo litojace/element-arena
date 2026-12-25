@@ -3,7 +3,6 @@ import type { Lines } from "../../define";
 import type { results } from "./en";
 
 const lines: Lines<typeof results> = {
-  "results.rewards.aria": "本场收获",
   "results.pending.noXp": "没拿到 XP · 至少认真对战 20 秒才算哦。",
   "results.pending.unavailable": "XP 没存上。检查一下网络吧。",
   "results.pending.updating": "XP 更新中…",
@@ -19,16 +18,13 @@ const lines: Lines<typeof results> = {
   "results.xp.max": "满级",
   "results.xp.gain": "+{n} XP",
   "results.xp.bar": "{level} 级，离下一级已走完 {percent}%",
-  "results.xp.burst": "升级啦！",
 
   "results.rank.label": "段位",
-  "results.rank.labelPlacement": "段位 · 还剩 {n} 场定级",
   "results.rank.bar": "积分 {rating}，{at} 分升 {next}",
   "results.rank.barTop": "积分 {rating}",
   "results.rank.shieldHeld": "护盾帮你挡住啦",
   "results.rank.next": "{at} 分升 {next}",
   "results.rank.top": "已是最高段位",
-  "results.rank.burst.shield": "护盾生效",
   "results.rank.burst.ranked": "定级完成！",
   "results.rank.burst.newTier": "晋级大段！",
   "results.rank.burst.up": "升段啦！",
@@ -36,11 +32,9 @@ const lines: Lines<typeof results> = {
   "results.season.label": "赛季",
   "results.season.tier": "第 {n} 阶",
   "results.season.tierOf": "第 {n}/{total} 阶",
-  "results.season.of": "共 {total} 阶",
   "results.season.bar": "赛季第 {n} 阶，共 {total} 阶",
   "results.season.done": "所有阶都通关啦！",
   "results.season.toNext": "{into}/{per}，冲第 {next} 阶",
-  "results.season.burst": "升阶啦！",
 
   "results.mastery.label": "熟练度",
   "results.mastery.tier.Bronze": "青铜",
@@ -56,7 +50,6 @@ const lines: Lines<typeof results> = {
   "results.mastery.easy": "{easy}人机不计入熟练度：试试{normal}或{hard}吧",
 
   "results.coins.label": "金币",
-  "results.coins.note": "已到账～",
   "results.coins": "{n} 金币",
   "results.coins.gain": "+{n} 金币",
 
@@ -106,18 +99,9 @@ const lines: Lines<typeof results> = {
   "results.records.together.one": "和 {name}：并肩 {n} 场",
   "results.records.together.other": "和 {name}：并肩 {n} 场",
   "results.records.vs": "你 vs {name}：历史 {score}",
-  "results.records.rating": "积分 {rating}",
-  "results.records.placementLeft": "还剩 {n} 场定级",
   "results.records.addFriend": "加 {name} 为好友",
   "results.records.unconfirmed": "等所有人的游戏都保存后才算哦。",
-  "results.standings.place.1": "第1名",
-  "results.standings.place.2": "第2名",
-  "results.standings.place.3": "第3名",
-  "results.standings.place.4": "第4名",
-  "results.standings.place.n": "第{n}名",
-  "results.standings.place": "名次",
   "results.standings.wins": "胜局",
-  "results.standings.aria": "按胜局排名",
 
   "results.coach.goal.one": "赢下这一局就拿下对战啦！",
   "results.coach.goal.other": "赢 {n} 局就拿下对战啦！",

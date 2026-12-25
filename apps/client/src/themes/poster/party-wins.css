@@ -1,5 +1,5 @@
 /* Winning with friends (docs/party-wins.md): the card on Missions
-   (party/party-card.ts) and the results' line (party/party-win-note.ts).
+   (party/party-card.ts) and the results' line (results/end/party-win.ts).
 
    The card is a Poster row like the daily gift's above it: ink, square, its
    left edge gold for the coins it pays, green once today's win is in. Its

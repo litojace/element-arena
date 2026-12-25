@@ -8,11 +8,7 @@ import {
 } from "../../apps/server/src/match-summary";
 import { PGlite } from "@electric-sql/pglite";
 import { BotBrain } from "../../apps/server/src/bot";
-import {
-  recapMarkup,
-  recordsMarkup,
-  mvpOf,
-} from "../../apps/client/src/match-recap";
+import { matchTable } from "../../apps/client/src/results/end/match-table";
 import { CHARACTERS } from "../../packages/shared/src/index";
 import { masteryTier, nextMastery } from "../../packages/shared/src/accounts";
 
@@ -132,25 +128,14 @@ it("hands a finished match only to the accounts that played it", () => {
   expect(expired.forPlayer("m2", "acc-1")).toBeUndefined();
 });
 
-it("shows a recap with you first, an MVP and your head-to-head record", () => {
+it("a match's table: you first, and the MVP is who did the most damage", () => {
   const { a } = finished();
   a.tick();
-  const html = recapMarkup(a.snapshot(), "p2");
-  expect(html.indexOf("Ben")).toBeLessThan(html.indexOf("Ana"));
-  expect(mvpOf(a.players).id).toBe("p1");
-  expect(html).toContain('class="mvp"');
-  expect(
-    recordsMarkup({
-      status: "done",
-      reply: {
-        confirmed: true,
-        records: [{ id: "x", name: "Ana", wins: 3, losses: 1 }],
-        achievements: [],
-      },
-    }),
-  ).toContain("3–1");
-  expect(recordsMarkup({ status: "pending" })).toContain("Saving");
-  expect(recordsMarkup(undefined)).toBe("");
+  const { rows } = matchTable(a.snapshot(), "p2");
+  expect(rows.map((r) => [r.name, r.tags])).toEqual([
+    ["Ben", []],
+    ["Ana", ["MVP"]],
+  ]);
 });
 
 it("ranks fighter mastery by matches played", () => {

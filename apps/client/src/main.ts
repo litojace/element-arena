@@ -199,7 +199,6 @@ import "./quick-match";
 import "./bot-ladder";
 import { createCoach } from "./battle-coach";
 import { playerLevel } from "../../../packages/shared/src/journey";
-import "./adventure-ui";
 // Its styles load here, as they always did (the room's fighter picker
 // moved to room/room-view.ts, step D2).
 import "./screens/roster";
@@ -217,7 +216,6 @@ import {
 import { captureInvite } from "./invite";
 import { lockScrollWhileOpen } from "./scroll-lock";
 import { watchMenuMotion } from "./menu-motion";
-import "./result-rewards";
 import "./ui/components";
 import {
   partyRoomSchema,

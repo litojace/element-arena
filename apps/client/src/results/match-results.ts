@@ -8,7 +8,7 @@ import type {
   Snapshot,
 } from "../../../../packages/shared/src/index";
 import type { RaidSlot } from "../../../../packages/shared/src/raid";
-import { xpAward } from "../adventure-ui";
+import { xpAward } from "./end/xp-award";
 import {
   myId,
   setFriendIds,
@@ -20,7 +20,7 @@ import { renderBattle } from "../battle/battle-hud";
 import { nextResultSerial, resultSerial } from "../battle/battle-state";
 import { setMastery } from "../fighter-selection";
 import { t } from "../i18n";
-import type { RecordState } from "../match-recap";
+import type { RecordState } from "./end/match-record";
 import { problemLine } from "../net/api-problem";
 import { rankChip, rankChipKey, rankNews } from "../rank-chip";
 import { showRewardReveal } from "../reward-reveal";
@@ -63,7 +63,7 @@ export function bindMatchResults(deps: Deps) {
 
 /**
  * Your coins as a match began, to show what it paid on the result sheet
- * (result-rewards.ts): the balance moves once the server has saved the
+ * (results/end/earned.ts): the balance moves once the server has saved the
  * match, its missions and any level it reached.
  */
 let coinsAtStart: { key: string; balance: number } | undefined;
@@ -261,7 +261,7 @@ export async function reportMatch(matchId: string, attempt = 0) {
       !(before?.status === "done" && before.reply.confirmed)
     ) {
       // Your records now have this match: the result's mastery tile shows
-      // once they are read again (result-rewards.ts).
+      // once they are read again (results/end/pvp-end.ts).
       masteryWaits = matchId;
       loadMastery(true);
     }

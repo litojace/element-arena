@@ -10,7 +10,7 @@ import {
   xpSources,
 } from "../../apps/client/src/results/end/progress";
 import { momentsOf } from "../../apps/client/src/results/end/moments";
-import { xpAward } from "../../apps/client/src/adventure-ui";
+import { xpAward } from "../../apps/client/src/results/end/xp-award";
 import { rankColor, type Rating } from "../../packages/shared/src/accounts";
 import { levelThreshold } from "../../packages/shared/src/journey";
 import { paidJourney } from "../helpers/finished-rooms";

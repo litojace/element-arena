@@ -15,7 +15,6 @@ import {
   SEASON_THEMES,
 } from "../../packages/shared/src/journey";
 import { arcadeWeek, ARCADE_IDS } from "../../packages/shared/src/arcade";
-import { resultXp } from "../../apps/client/src/adventure-ui";
 import {
   arcadeNow,
   defaultPick,
@@ -174,7 +173,6 @@ it("renders unavailable storage honestly and offers every new mode", () => {
   expect(journeyHtml("season", { balance: 0, owned: [] })).toContain(
     "Your levels and season got lost on the way.",
   );
-  expect(resultXp(undefined, "x")).toBe("");
 });
 it("shows the Daily Spark and a 30-tier season when the server sends them", () => {
   const journey = {
@@ -211,140 +209,6 @@ it("shows the Daily Spark and a 30-tier season when the server sends them", () =
   const levels = journeyHtml("levels", e);
   expect(levels).toContain("100 coins from level 50 to 100");
   expect(levels).not.toMatch(/NaN|undefined/);
-});
-it("shows mission XP, level-ups and the actual coin reward together on the result card", () => {
-  const j = {
-    xp: 125,
-    recent: [
-      {
-        ref: "match:test",
-        source: "match",
-        amount: 75,
-        at: "2026-10-20T00:00:00Z",
-      },
-      {
-        ref: "2026-10-20:0",
-        source: "mission",
-        amount: 50,
-        at: "2026-10-20T00:00:00Z",
-      },
-    ],
-    season: {
-      id: "2026-10",
-      xp: 125,
-      week: "2026-10-19",
-      goals: {},
-      completed: [],
-    },
-    unlocked: [],
-  };
-  // A new player's first win: the First Win XP tops them up to level 2
-  // (migration 20261126120000), its own line beside the match's.
-  const firstWin = resultXp(
-    {
-      ...j,
-      xp: 200,
-      recent: [
-        {
-          ref: "match:w",
-          amount: 25,
-          source: "match",
-          at: "2026-11-26T01:00:00Z",
-        },
-        {
-          ref: "match:w",
-          amount: 75,
-          source: "first-win",
-          at: "2026-11-26T01:00:00Z",
-        },
-        {
-          ref: "match:match:w",
-          amount: 25,
-          source: "spark",
-          at: "2026-11-26T01:00:00Z",
-        },
-        {
-          ref: "first-win:match:w",
-          amount: 75,
-          source: "spark",
-          at: "2026-11-26T01:00:00Z",
-        },
-      ],
-    },
-    "match:w",
-    "saved",
-  );
-  expect(firstWin).toContain("+200 XP");
-  expect(firstWin).toContain("25 from this run");
-  expect(firstWin).toContain("75 First Win bonus");
-  expect(firstWin).toContain("100 Daily Spark bonus");
-  expect(firstWin).toContain("LEVEL UP · 1 → 2");
-  // Won in under 20 seconds: no XP for the match, the First Win alone.
-  const quick = resultXp(
-    {
-      ...j,
-      xp: 200,
-      recent: [
-        {
-          ref: "match:q",
-          amount: 100,
-          source: "first-win",
-          at: "2026-11-26T01:00:00Z",
-        },
-        {
-          ref: "first-win:match:q",
-          amount: 100,
-          source: "spark",
-          at: "2026-11-26T01:00:00Z",
-        },
-      ],
-    },
-    "match:q",
-    "saved",
-  );
-  expect(quick).toContain("+200 XP");
-  expect(quick).toContain("100 First Win bonus");
-  expect(quick).not.toContain("from this run");
-  expect(quick).toContain("LEVEL UP · 1 → 2");
-  const html = resultXp(j, "match:test", "saved");
-  expect(html).toContain("+125 XP");
-  expect(html).toContain("LEVEL UP · 1 → 2");
-  expect(html).toContain("+30 coins");
-  expect(html).toContain("50 from daily missions");
-  const spark = resultXp(
-    {
-      ...j,
-      xp: 250,
-      recent: [
-        ...j.recent,
-        {
-          ref: "match:match:test",
-          source: "spark",
-          amount: 75,
-          at: "2026-10-20T00:00:00Z",
-        },
-        {
-          ref: "mission:2026-10-20:0",
-          source: "spark",
-          amount: 50,
-          at: "2026-10-20T00:00:00Z",
-        },
-      ],
-    },
-    "match:test",
-    "saved",
-  );
-  expect(spark).toContain("+250 XP");
-  expect(spark).toContain(
-    "75 from this run · 50 from daily missions · 125 Daily Spark bonus",
-  );
-  expect(spark).toContain("LEVEL UP · 1 → 3");
-  expect(spark).toContain("+60 coins");
-  expect(resultXp(j, "unknown", "saved")).toContain("Updating your XP");
-  expect(resultXp(j, "unknown", "saved", false)).toContain("No XP this time");
-  expect(resultXp(j, "unknown", "unavailable")).toContain(
-    "Couldn't save your XP",
-  );
 });
 describe("the Journey panel's rewards", () => {
   const season = (xp: number) => ({

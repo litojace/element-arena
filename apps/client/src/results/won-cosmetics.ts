@@ -9,7 +9,7 @@ import {
   seasonRules,
   type Journey,
 } from "../../../../packages/shared/src/journey";
-import type { XpAward } from "../adventure-ui";
+import type { XpAward } from "./end/xp-award";
 import { rewardName } from "../cosmetic-names";
 import { t } from "../i18n";
 import type { RevealItem } from "../reward-reveal";

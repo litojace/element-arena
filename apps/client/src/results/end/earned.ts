@@ -5,7 +5,7 @@
  */
 import type { Rating } from "../../../../../packages/shared/src/accounts";
 import type { Journey } from "../../../../../packages/shared/src/journey";
-import { xpAward } from "../../adventure-ui";
+import { xpAward } from "./xp-award";
 import { t } from "../../i18n";
 import { levelUpGains, momentsOf } from "./moments";
 import {

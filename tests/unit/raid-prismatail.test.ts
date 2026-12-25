@@ -27,11 +27,7 @@ import {
   ritesFor,
   type RaidAttack,
 } from "../../packages/shared/src/raid";
-import {
-  raidCue,
-  featureLabel,
-  raidContributions,
-} from "../../apps/client/src/raid-presentation";
+import { raidCue, featureLabel } from "../../apps/client/src/raid-presentation";
 import {
   drawPrismatail,
   drawPrismatailWarning,
@@ -595,7 +591,6 @@ describe("Prismatail attack fairness and champion tricks", () => {
     run(a, 2.2);
     expect(packSnapshot(a.snapshot()).raid!.mirrors).toHaveLength(4);
     expect(featureLabel("prismatail")).toBe("Relays");
-    expect(raidContributions(a.snapshot())).toContain("Relays");
     expect(raidCue(a.snapshot(), "p0")).toContain("Split Light");
     const g: any = new Proxy(
       {},

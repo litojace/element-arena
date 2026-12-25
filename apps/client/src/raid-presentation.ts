@@ -1,8 +1,7 @@
-import { framedAvatar } from "./portraits";
 import { ascendantPrismellCue } from "./ascendant-prismell-art";
 import { ascendantLumiwickCue } from "./ascendant-lumiwick-art";
 import { ascendantStormTwinsCue } from "./ascendant-storm-twins-art";
-import { CHARACTERS, meters, type Snapshot } from "@arena/shared";
+import { meters, type Snapshot } from "@arena/shared";
 import { t } from "./i18n";
 import {
   raidBossTitle,
@@ -20,7 +19,6 @@ import {
   type RaidContribution,
   type RaidProgress,
   type RaidReward,
-  isRaider,
 } from "../../../packages/shared/src/raid";
 const escape = (s: string) =>
   s.replace(
@@ -453,88 +451,6 @@ export function raidRoles(
 }
 /** What the boss-feature column counts (pillars baited, strands …). */
 export const featureLabel = (boss: RaidBossId) => t(`raid.feature.${boss}`);
-/** The boss-feature column's full name, for its header tooltip. */
-const featureTitle = (boss: RaidBossId) => t(`raid.feature.title.${boss}`);
-/** Small stroke icons for each stat's award chip. */
-const STAT_ICONS: Record<RaidStat, string> = {
-  damage:
-    '<path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/>',
-  revives: '<path d="M12 5v14M5 12h14"/>',
-  pillars:
-    '<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9Z"/>',
-};
-const statIcon = (stat: RaidStat) =>
-  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${STAT_ICONS[stat]}</svg>`;
-const number = (n: number) => Math.round(n).toLocaleString("en-US");
-/**
- * The post-raid scoreboard: you first, then the party in join order. With a
- * team, each column's leader is lit gold and damage shows its share of the
- * team's total; solo runs skip both (they would always be "best").
- */
-export function raidContributions(state: Snapshot, myId?: string) {
-  const r = state.raid!;
-  const roles = raidRoles(r.contributions ?? {}, r.boss);
-  const raiders = state.players
-    .filter((p) => isRaider(p))
-    .map((p, i) => ({
-      p,
-      i,
-      stats: r.contributions?.[p.id] ?? { damage: 0, revives: 0, pillars: 0 },
-    }))
-    .sort(
-      (a, b) => Number(b.p.id === myId) - Number(a.p.id === myId) || a.i - b.i,
-    );
-  const team = raiders.length > 1;
-  // Compare what is shown (damage is fractional), so ties light together.
-  const top = (stat: RaidStat) =>
-    Math.max(0, ...raiders.map((x) => Math.round(x.stats[stat])));
-  const lead = {
-    damage: top("damage"),
-    revives: top("revives"),
-    pillars: top("pillars"),
-  };
-  const total = raiders.reduce((sum, x) => sum + x.stats.damage, 0);
-  const cell = (stat: RaidStat, raw: number, extra = "") => {
-    const value = Math.round(raw);
-    const best = team && value > 0 && value === lead[stat];
-    const cls = [best ? "is-best" : "", value > 0 ? "" : "is-zero"]
-      .filter(Boolean)
-      .join(" ");
-    return `<td${cls ? ` class="${cls}"` : ""} data-stat="${stat}">${number(value)}${best ? `<span class="sr-only"> ${escape(t("raid.score.best"))}</span>` : ""}${extra}</td>`;
-  };
-  const rows = raiders
-    .map(({ p, stats }) => {
-      const share =
-        team && total > 0 ? Math.round((stats.damage / total) * 100) : -1;
-      const notes = [
-        CHARACTERS[p.character].name,
-        p.out ? t("raid.score.left") : "",
-        r.standIns?.includes(p.id) ? t("raid.score.standIn") : "",
-      ]
-        .filter(Boolean)
-        .join(" · ");
-      const chips = (roles[p.id] ?? [])
-        .map(
-          (role) =>
-            `<em class="ui-tag rc-role" data-stat="${role.stat}">${statIcon(role.stat)}${escape(role.label)}</em>`,
-        )
-        .join("");
-      return `<tr class="rc-score-row${p.id === myId ? " is-me" : ""}${p.out ? " is-out" : ""}"><th scope="row"><div class="rc-player"><span class="rc-portrait"><span class="raid-score-avatar" aria-hidden="true">${framedAvatar(p, "raid-result-" + p.id)}</span></span><span class="rc-id"><span class="rc-name" title="${escape(p.name)}"><b>${escape(p.name)}</b>${p.id === myId ? `<small class="ui-tag is-mark rc-you">${escape(t("raid.score.you"))}</small>` : ""}</span><span class="rc-sub"><small class="rc-champ" title="${escape(notes)}">${escape(notes)}</small>${chips ? `<span class="rc-roles">${chips}</span>` : ""}</span></span></div></th>${cell(
-        "damage",
-        stats.damage,
-        share >= 0
-          ? `<span class="rc-share" title="${escape(t("raid.score.share", { n: share }))}"><span class="rc-share-bar" aria-hidden="true"><i style="width:${share}%"></i></span><small>${share}%</small></span>`
-          : "",
-      )}${cell("revives", stats.revives)}${cell("pillars", stats.pillars)}</tr>`;
-    })
-    .join("");
-  const meta = team
-    ? t("raid.score.team", { n: raiders.length, damage: number(total) })
-    : t("raid.score.solo", { damage: number(total) });
-  const title = escape(t("raid.score.title"));
-  return `<section class="rc-contrib" aria-label="${title}"><div class="rc-contrib-top"><h3 class="ui-h">${title}</h3><span class="ui-note">${escape(meta)}</span></div><table class="rc-score"><thead><tr><th scope="col">${escape(t("raid.score.raider"))}</th><th scope="col" title="${escape(t("raid.score.damageTitle"))}">${escape(t("raid.score.damage"))}</th><th scope="col">${escape(t("raid.score.revives"))}</th><th scope="col" title="${escape(featureTitle(r.boss))}">${escape(featureLabel(r.boss))}</th></tr></thead><tbody>${rows}</tbody></table><p class="ui-note rc-score-note">${escape(t(`raid.feature.note.${r.boss}`))}</p></section>`;
-}
-
 export interface RaidGoal {
   id: string;
   reward: RaidReward;

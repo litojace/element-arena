@@ -21,7 +21,7 @@ import {
   RANKS,
   type Rating,
 } from "../../../../../packages/shared/src/accounts";
-import type { XpAward } from "../../adventure-ui";
+import type { XpAward } from "./xp-award";
 import { t, translated } from "../../i18n";
 import type { Progress } from "./view";
 import { count } from "./words";

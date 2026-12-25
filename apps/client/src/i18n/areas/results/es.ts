@@ -3,7 +3,6 @@ import type { Lines } from "../../define";
 import type { results } from "./en";
 
 const lines: Lines<typeof results> = {
-  "results.rewards.aria": "Lo que ganaste en esta partida",
   "results.pending.noXp":
     "Sin XP · juega activamente al menos 20 segundos para que cuente.",
   "results.pending.unavailable":
@@ -21,16 +20,13 @@ const lines: Lines<typeof results> = {
   "results.xp.max": "Nivel máximo",
   "results.xp.gain": "+{n} XP",
   "results.xp.bar": "Nivel {level}, {percent}% hacia el siguiente",
-  "results.xp.burst": "¡Nuevo nivel!",
 
   "results.rank.label": "Rango",
-  "results.rank.labelPlacement": "Rango · {n} por clasificar",
   "results.rank.bar": "{rating} puntos, {next} en {at}",
   "results.rank.barTop": "{rating} puntos",
   "results.rank.shieldHeld": "Tu escudo aguantó",
   "results.rank.next": "{next} en {at}",
   "results.rank.top": "El rango más alto",
-  "results.rank.burst.shield": "¡Escudo!",
   "results.rank.burst.ranked": "¡Con rango!",
   "results.rank.burst.newTier": "¡Subes!",
   "results.rank.burst.up": "¡Ascenso!",
@@ -38,11 +34,9 @@ const lines: Lines<typeof results> = {
   "results.season.label": "Temporada",
   "results.season.tier": "Tier {n}",
   "results.season.tierOf": "Tier {n}/{total}",
-  "results.season.of": "de {total}",
   "results.season.bar": "Tier de temporada {n} de {total}",
   "results.season.done": "¡Todos los tiers listos!",
   "results.season.toNext": "{into}/{per} para el tier {next}",
-  "results.season.burst": "¡Subes!",
 
   "results.mastery.label": "Maestría",
   "results.mastery.tier.Bronze": "Bronce",
@@ -59,7 +53,6 @@ const lines: Lines<typeof results> = {
     "Los bots en {easy} no cuentan para la maestría: prueba {normal} o {hard}",
 
   "results.coins.label": "Monedas",
-  "results.coins.note": "Directo a tu billetera",
   "results.coins": "{n} monedas",
   "results.coins.gain": "+{n} monedas",
 
@@ -111,19 +104,10 @@ const lines: Lines<typeof results> = {
   "results.records.together.one": "Con {name}: {n} partida juntos",
   "results.records.together.other": "Con {name}: {n} partidas juntos",
   "results.records.vs": "Tú vs {name}: {score} en total",
-  "results.records.rating": "{rating} puntos",
-  "results.records.placementLeft": "faltan {n} de clasificación",
   "results.records.addFriend": "Agregar a {name} como amigo",
   "results.records.unconfirmed":
     "Cuenta cuando el juego de todos lo haya guardado.",
-  "results.standings.place.1": "1.º",
-  "results.standings.place.2": "2.º",
-  "results.standings.place.3": "3.º",
-  "results.standings.place.4": "4.º",
-  "results.standings.place.n": "{n}.º",
-  "results.standings.place": "Lugar",
   "results.standings.wins": "Rondas ganadas",
-  "results.standings.aria": "Lugares por rondas ganadas",
 
   "results.coach.goal.one": "¡Gana esta ronda y la partida es tuya!",
   "results.coach.goal.other": "¡Gana {n} rondas y la partida es tuya!",

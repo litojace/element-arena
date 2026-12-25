@@ -3187,48 +3187,6 @@ body::before {
   z-index: 1000;
   pointer-events: none;
 }
-/* Result card: centred scoreline and stats. */
-.result-score {
-  /* name | score – score | name, with equal name columns so the dash is
-     always dead centre whatever the names are. */
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 2.2ch auto 2.2ch minmax(0, 1fr);
-  align-items: center;
-  column-gap: 14px;
-  margin: 8px auto 0;
-  max-width: 520px;
-  color: var(--muted);
-  font-size: calc(14px * var(--text-scale, 1));
-  letter-spacing: 0.04em;
-}
-.result-score b {
-  font-size: calc(34px * var(--text-scale, 1));
-  font-weight: 800;
-  line-height: 1;
-  color: #fff;
-  font-variant-numeric: tabular-nums;
-}
-.result-score b:nth-of-type(1) {
-  text-align: right;
-}
-.result-score b:nth-of-type(2) {
-  text-align: left;
-}
-.result-score i {
-  font-style: normal;
-  color: #ffffff55;
-  font-size: calc(22px * var(--text-scale, 1));
-}
-.result-score span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  text-align: left;
-}
-.result-score span:first-child {
-  text-align: right;
-}
 /* 2v2 columns: identical row heights for players and open seats. */
 @media (min-width: 701px) {
   body:not(.battle-active) main {
@@ -3757,146 +3715,6 @@ html.scroll-locked {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
-.recap {
-  width: min(520px, 100%);
-  margin: 16px auto 10px;
-  border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
-  font-size: calc(13px * var(--text-scale, 1));
-}
-.recap thead th {
-  font-size: calc(9px * var(--text-scale, 1));
-  letter-spacing: 1px;
-  color: var(--muted);
-  font-weight: 600;
-  padding: 0 6px 6px;
-  text-align: center;
-}
-.recap tbody th {
-  text-align: left;
-  font-weight: 400;
-  padding: 6px 8px 6px 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-.recap tbody th > i {
-  flex: none;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-}
-.recap tbody th > span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.recap tbody th small {
-  margin-left: 6px;
-  color: var(--muted);
-  font-size: calc(10px * var(--text-scale, 1));
-}
-.recap tbody th small.who {
-  display: block;
-  margin: 1px 0 0;
-}
-.recap td {
-  text-align: center;
-  padding: 6px;
-  color: #e5efda;
-  font-weight: 700;
-}
-.recap tbody tr {
-  border-top: 1px solid #ffffff14;
-}
-.recap tbody th b {
-  color: var(--text);
-  font-weight: 700;
-}
-.recap tbody tr.split {
-  border-top: 2px solid #ffffff33;
-}
-.recap tbody tr.me {
-  background: #ffffff0d;
-}
-.recap .mvp {
-  margin-left: 6px;
-  padding: 1px 5px;
-  border-radius: 4px;
-  background: #ffd166;
-  color: #1b2340;
-  font-size: calc(9px * var(--text-scale, 1));
-  font-style: normal;
-  font-weight: 800;
-  letter-spacing: 0.5px;
-}
-.records {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px 16px;
-  margin: 0 auto 16px;
-  font-size: calc(13px * var(--text-scale, 1));
-}
-.records b {
-  color: #fff;
-  font-variant-numeric: tabular-nums;
-}
-.records .muted,
-.records.muted {
-  color: var(--muted);
-  font-size: calc(12px * var(--text-scale, 1));
-}
-@media (max-height: 500px) {
-  .recap {
-    margin: 4px auto 2px;
-    font-size: calc(12px * var(--text-scale, 1));
-  }
-  .recap thead th {
-    padding-bottom: 2px;
-  }
-  .recap tbody th,
-  .recap td {
-    padding-top: 2px;
-    padding-bottom: 2px;
-  }
-  .recap tbody th small.who {
-    display: none;
-  }
-  .records {
-    margin-bottom: 6px;
-    font-size: calc(12px * var(--text-scale, 1));
-  }
-  .battle-active.touch-mode .overlay-card:has(.recap) .eyebrow {
-    display: none;
-  }
-  .battle-active.touch-mode .overlay-card:has(.recap) h2 {
-    font-size: calc(22px * var(--text-scale, 1));
-    margin: 0 0 2px;
-  }
-  .battle-active.touch-mode .overlay-card:has(.recap) .result-score b {
-    font-size: calc(26px * var(--text-scale, 1));
-  }
-}
-@container (max-height: 470px) {
-  .recap {
-    margin: 6px auto 4px;
-    font-size: calc(12px * var(--text-scale, 1));
-  }
-  .recap tbody th,
-  .recap td {
-    padding-top: 3px;
-    padding-bottom: 3px;
-  }
-  .recap tbody th small.who {
-    display: none;
-  }
-  .records {
-    margin-bottom: 8px;
-  }
-}
 /* ---- Small shared text ---- */
 .muted {
   color: var(--muted);
@@ -3919,50 +3737,6 @@ html.scroll-locked {
 /* ---- Party rules (lobby) ---- */
 .party-note {
   font-size: calc(13px * var(--text-scale, 1));
-}
-/* Free-for-all standings on the result card. */
-.standings {
-  list-style: none;
-  margin: 8px auto 0;
-  padding: 0;
-  width: min(360px, 100%);
-  display: grid;
-  gap: 4px;
-}
-.standings li {
-  display: grid;
-  grid-template-columns: 3ch minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px;
-  padding: 4px 10px;
-  border-radius: 8px;
-  font-size: calc(14px * var(--text-scale, 1));
-}
-.standings li:first-child {
-  background: #ffd16622;
-}
-.standings li.me {
-  outline: 1px solid #ffffff33;
-}
-.standings li span {
-  color: var(--muted);
-  font-size: calc(12px * var(--text-scale, 1));
-}
-.standings li b {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.standings li small {
-  color: var(--muted);
-  font-weight: 400;
-  font-size: calc(11px * var(--text-scale, 1));
-}
-.standings li em {
-  font-style: normal;
-  font-weight: 800;
-  font-size: calc(20px * var(--text-scale, 1));
-  font-variant-numeric: tabular-nums;
 }
 /* Free-for-all briefing: three or four smaller fighters in a row. */
 .briefing-versus.ffa {
@@ -3993,23 +3767,6 @@ html.scroll-locked {
     width: 44px;
     height: 45px;
     grid-row: auto;
-  }
-}
-/* Fighter mastery badge on roster cards. */
-.result-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 14px;
-}
-.result-actions button,
-.overlay-card .result-actions button {
-  margin: 0;
-}
-@media (max-height: 500px) {
-  .result-actions {
-    margin-top: 6px;
   }
 }
 /* Watching a room: no ability bar or touch controls, just the match. */
@@ -4054,12 +3811,6 @@ body.spectating #spectate:not(.pvp-spectator) {
 button.small {
   padding: 6px 10px;
   font-size: calc(12px * var(--text-scale, 1));
-}
-.records .add-friend {
-  margin: 0;
-}
-.overlay-card .records .add-friend {
-  margin: 0;
 }
 /* EX skills: the ultimate button shows when an EX is affordable; armed
    skills glow until used. */
@@ -4404,24 +4155,6 @@ button.small {
 }
 .rite-head .rite-tier {
   white-space: normal;
-}
-/* ---- Rating change on match results ---- */
-.records .rating-change b {
-  color: #fff;
-}
-.records .rating-change em {
-  font-style: normal;
-  font-weight: 800;
-}
-.records .rating-change em.up {
-  color: #7dffb0;
-}
-.records .rating-change em.down {
-  color: #ff8a9a;
-}
-.records .rating-change i {
-  font-style: normal;
-  font-weight: 700;
 }
 
 /* Keep menu actions easy to recognize without relying on icon fonts. */
@@ -5721,11 +5454,7 @@ body.battle-raid:not(.touch-mode) #battle {
   height: 44px;
 }
 .raid-cosmetic-preview[data-cosmetic="mountain-aura"],
-:is(
-  .raid-party-avatar,
-  .raid-score-avatar,
-  .player-avatar
-)[data-raid-cosmetic~="mountain-aura"] {
+:is(.raid-party-avatar, .player-avatar)[data-raid-cosmetic~="mountain-aura"] {
   border-radius: 50%;
   box-shadow:
     inset 0 0 0 2px #ffda8299,
@@ -5819,13 +5548,6 @@ body.lobby-active::before {
 /* Post-raid scoreboard: one card per raider, you first and lit gold, each
    column's leader in gold, damage with its share of the team's total. */
 /* You: a warm card with a gold edge, like a "this is you" row. */
-/* Room for boss-frame rings (inset -20%). */
-.raid-score-avatar,
-.raid-score-avatar > svg {
-  display: block;
-  width: 38px;
-  height: 38px;
-}
 /* Champion, then award chips beside it; chips wrap below when narrow. */
 .raid-next-reward > span {
   font-size: calc(9px * var(--text-scale, 1));
@@ -5862,14 +5584,6 @@ body.lobby-active::before {
   margin: 0;
 }
 /* One quiet bar under the scoreboard: saved state left, retry count right. */
-/* Defeat tips and the disconnected-teammate note. */
-@media (max-width: 600px) {
-  .raid-score-avatar,
-  .raid-score-avatar > svg {
-    width: 30px;
-    height: 30px;
-  }
-}
 /* Put the outcome beside its next action on wide screens; stack on phones. */
 /* One stat strip: big numbers over small caps labels, split by hairlines. */
 
@@ -6410,7 +6124,7 @@ button.small .button-icon {
 
 /* Frames: portrait borders in lobbies and results. */
 .raid-cosmetic-preview[data-cosmetic$="-frame"],
-:is(.raid-party-avatar, .raid-score-avatar, .player-avatar):is(
+:is(.raid-party-avatar, .player-avatar):is(
   [data-raid-cosmetic~="candy-frame"],
   [data-raid-cosmetic~="galaxy-frame"],
   [data-raid-cosmetic~="retro-frame"],
@@ -6422,22 +6136,14 @@ button.small .button-icon {
   border-radius: 50%;
 }
 .raid-cosmetic-preview[data-cosmetic="candy-frame"],
-:is(
-  .raid-party-avatar,
-  .raid-score-avatar,
-  .player-avatar
-)[data-raid-cosmetic~="candy-frame"] {
+:is(.raid-party-avatar, .player-avatar)[data-raid-cosmetic~="candy-frame"] {
   box-shadow:
     0 0 0 4px #d9a066,
     0 0 0 6px #fff0f8,
     0 0 0 7px #ff6fa8;
 }
 .raid-cosmetic-preview[data-cosmetic="galaxy-frame"],
-:is(
-  .raid-party-avatar,
-  .raid-score-avatar,
-  .player-avatar
-)[data-raid-cosmetic~="galaxy-frame"] {
+:is(.raid-party-avatar, .player-avatar)[data-raid-cosmetic~="galaxy-frame"] {
   box-shadow:
     0 0 0 3px #4a3a9a,
     0 0 10px 4px #c86bff66;
@@ -6445,7 +6151,6 @@ button.small .button-icon {
 .raid-cosmetic-preview[data-cosmetic="galaxy-frame"]::after,
 :is(
     .raid-party-avatar,
-    .raid-score-avatar,
     .player-avatar
   )[data-raid-cosmetic~="galaxy-frame"]::after {
   content: "";
@@ -6462,11 +6167,7 @@ button.small .button-icon {
   transform: rotate(-20deg) scaleY(1);
 }
 .raid-cosmetic-preview[data-cosmetic="retro-frame"],
-:is(
-  .raid-party-avatar,
-  .raid-score-avatar,
-  .player-avatar
-)[data-raid-cosmetic~="retro-frame"] {
+:is(.raid-party-avatar, .player-avatar)[data-raid-cosmetic~="retro-frame"] {
   border-radius: 4px !important;
   box-shadow:
     0 0 0 3px #3a3a44,
@@ -6474,11 +6175,7 @@ button.small .button-icon {
     0 6px 0 3px #3a3a44;
 }
 .raid-cosmetic-preview[data-cosmetic="festival-frame"],
-:is(
-  .raid-party-avatar,
-  .raid-score-avatar,
-  .player-avatar
-)[data-raid-cosmetic~="festival-frame"] {
+:is(.raid-party-avatar, .player-avatar)[data-raid-cosmetic~="festival-frame"] {
   box-shadow:
     0 0 0 3px #d8262a,
     0 0 0 5px var(--accent);
@@ -6486,7 +6183,6 @@ button.small .button-icon {
 .raid-cosmetic-preview[data-cosmetic="festival-frame"]::after,
 :is(
     .raid-party-avatar,
-    .raid-score-avatar,
     .player-avatar
   )[data-raid-cosmetic~="festival-frame"]::after {
   content: "";
@@ -6500,11 +6196,7 @@ button.small .button-icon {
   border-radius: 0 0 2px 2px;
 }
 .raid-cosmetic-preview[data-cosmetic="garden-frame"],
-:is(
-  .raid-party-avatar,
-  .raid-score-avatar,
-  .player-avatar
-)[data-raid-cosmetic~="garden-frame"] {
+:is(.raid-party-avatar, .player-avatar)[data-raid-cosmetic~="garden-frame"] {
   box-shadow:
     0 0 0 3px #4a8a2a,
     0 0 0 5px #8fd66a88;
@@ -6512,7 +6204,6 @@ button.small .button-icon {
 .raid-cosmetic-preview[data-cosmetic="garden-frame"]::after,
 :is(
     .raid-party-avatar,
-    .raid-score-avatar,
     .player-avatar
   )[data-raid-cosmetic~="garden-frame"]::after {
   content: "";
@@ -6527,11 +6218,7 @@ button.small .button-icon {
   transform: rotate(-20deg);
 }
 .raid-cosmetic-preview[data-cosmetic="winter-frame"],
-:is(
-  .raid-party-avatar,
-  .raid-score-avatar,
-  .player-avatar
-)[data-raid-cosmetic~="winter-frame"] {
+:is(.raid-party-avatar, .player-avatar)[data-raid-cosmetic~="winter-frame"] {
   box-shadow:
     0 0 0 3px #e6f6ff,
     0 0 0 5px #7fd0ff,
@@ -6540,7 +6227,6 @@ button.small .button-icon {
 .raid-cosmetic-preview[data-cosmetic="winter-frame"]::after,
 :is(
     .raid-party-avatar,
-    .raid-score-avatar,
     .player-avatar
   )[data-raid-cosmetic~="winter-frame"]::after {
   content: "";
@@ -7476,13 +7162,6 @@ dialog {
   font-family: var(--display);
 }
 
-/* Stats: big numbers in the display face, labels in sentence case. */
-.recap th {
-  letter-spacing: 0.2px;
-  text-transform: none;
-  font-size: calc(11px * var(--text-scale, 1));
-}
-
 /* Password field's show/hide button: round, inside the round field. */
 .password-toggle,
 .password-field button {
@@ -8039,14 +7718,6 @@ dialog.framed-dialog > .dialog-toolbar > .dialog-tabs {
   padding-top: 12px;
   border-top: 1px solid #8baee526;
 }
-#arena-overlay .panel-actions .result-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin: 0;
-}
 #arena-overlay .panel-actions button {
   min-height: 44px;
   width: auto;
@@ -8414,11 +8085,7 @@ dialog.framed-dialog > .dialog-content:focus-visible {
 
 /* Player journey cosmetics: shared by reward previews, avatars and battle portraits. */
 .raid-cosmetic-preview[data-cosmetic="wayfarer-frame"],
-:is(
-  .raid-party-avatar,
-  .raid-score-avatar,
-  .player-avatar
-)[data-raid-cosmetic~="wayfarer-frame"] {
+:is(.raid-party-avatar, .player-avatar)[data-raid-cosmetic~="wayfarer-frame"] {
   border-radius: 22%;
   box-shadow:
     inset 0 0 0 2px #9ff3d8,
@@ -8426,11 +8093,7 @@ dialog.framed-dialog > .dialog-content:focus-visible {
   background: linear-gradient(140deg, #9ff3d844, #ffd99111);
 }
 .raid-cosmetic-preview[data-cosmetic="champion-laurel"],
-:is(
-  .raid-party-avatar,
-  .raid-score-avatar,
-  .player-avatar
-)[data-raid-cosmetic~="champion-laurel"] {
+:is(.raid-party-avatar, .player-avatar)[data-raid-cosmetic~="champion-laurel"] {
   border-radius: 22%;
   box-shadow:
     inset 0 0 0 2px #ffd991,
@@ -8440,7 +8103,6 @@ dialog.framed-dialog > .dialog-content:focus-visible {
 .raid-cosmetic-preview[data-cosmetic="trailblazer-aura"],
 :is(
   .raid-party-avatar,
-  .raid-score-avatar,
   .player-avatar
 )[data-raid-cosmetic~="trailblazer-aura"] {
   border-radius: 50%;
@@ -8448,11 +8110,7 @@ dialog.framed-dialog > .dialog-content:focus-visible {
   box-shadow: 0 0 14px #ffd99144;
 }
 .raid-cosmetic-preview[data-cosmetic="astral-aura"],
-:is(
-  .raid-party-avatar,
-  .raid-score-avatar,
-  .player-avatar
-)[data-raid-cosmetic~="astral-aura"] {
+:is(.raid-party-avatar, .player-avatar)[data-raid-cosmetic~="astral-aura"] {
   border-radius: 50%;
   background: radial-gradient(ellipse at 50% 80%, #d2b0ff55, transparent 65%);
   box-shadow: 0 0 14px #ffb5da44;
@@ -8460,7 +8118,6 @@ dialog.framed-dialog > .dialog-content:focus-visible {
 .raid-cosmetic-preview[data-cosmetic="season-aurora-frame"],
 :is(
   .raid-party-avatar,
-  .raid-score-avatar,
   .player-avatar
 )[data-raid-cosmetic~="season-aurora-frame"] {
   border-radius: 22%;
@@ -8472,7 +8129,6 @@ dialog.framed-dialog > .dialog-content:focus-visible {
 .raid-cosmetic-preview[data-cosmetic="season-aurora-aura"],
 :is(
   .raid-party-avatar,
-  .raid-score-avatar,
   .player-avatar
 )[data-raid-cosmetic~="season-aurora-aura"] {
   border-radius: 50%;
@@ -8482,7 +8138,6 @@ dialog.framed-dialog > .dialog-content:focus-visible {
 .raid-cosmetic-preview[data-cosmetic="season-ember-frame"],
 :is(
   .raid-party-avatar,
-  .raid-score-avatar,
   .player-avatar
 )[data-raid-cosmetic~="season-ember-frame"] {
   border-radius: 22%;
@@ -8494,7 +8149,6 @@ dialog.framed-dialog > .dialog-content:focus-visible {
 .raid-cosmetic-preview[data-cosmetic="season-ember-aura"],
 :is(
   .raid-party-avatar,
-  .raid-score-avatar,
   .player-avatar
 )[data-raid-cosmetic~="season-ember-aura"] {
   border-radius: 50%;
@@ -8504,7 +8158,6 @@ dialog.framed-dialog > .dialog-content:focus-visible {
 .raid-cosmetic-preview[data-cosmetic="season-tide-frame"],
 :is(
   .raid-party-avatar,
-  .raid-score-avatar,
   .player-avatar
 )[data-raid-cosmetic~="season-tide-frame"] {
   border-radius: 22%;
@@ -8516,7 +8169,6 @@ dialog.framed-dialog > .dialog-content:focus-visible {
 .raid-cosmetic-preview[data-cosmetic="season-tide-aura"],
 :is(
   .raid-party-avatar,
-  .raid-score-avatar,
   .player-avatar
 )[data-raid-cosmetic~="season-tide-aura"] {
   border-radius: 50%;
@@ -8526,7 +8178,6 @@ dialog.framed-dialog > .dialog-content:focus-visible {
 .raid-cosmetic-preview[data-cosmetic="season-astral-frame"],
 :is(
   .raid-party-avatar,
-  .raid-score-avatar,
   .player-avatar
 )[data-raid-cosmetic~="season-astral-frame"] {
   border-radius: 22%;
@@ -8538,7 +8189,6 @@ dialog.framed-dialog > .dialog-content:focus-visible {
 .raid-cosmetic-preview[data-cosmetic="season-astral-aura"],
 :is(
   .raid-party-avatar,
-  .raid-score-avatar,
   .player-avatar
 )[data-raid-cosmetic~="season-astral-aura"] {
   border-radius: 50%;
@@ -8556,182 +8206,6 @@ dialog.framed-dialog > .dialog-content:focus-visible {
   color: #b2f4df;
   font-size: calc(10px * var(--text-scale, 1));
   white-space: nowrap;
-}
-.journey-level {
-  display: grid;
-  grid-template-columns: 62px minmax(0, 1fr);
-  gap: 14px;
-  align-items: center;
-  min-width: 0;
-  border: 1px solid #9ff3d844;
-  border-radius: 16px;
-  padding: 15px;
-  background: linear-gradient(115deg, #24445366, #162941);
-}
-.journey-level-badge {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 64px;
-  border: 1px solid #b8f5dd77;
-  border-radius: 14px;
-  background: #9ff3d811;
-  color: #bbffe8;
-}
-.journey-level-badge small {
-  font-size: calc(9px * var(--text-scale, 1));
-  letter-spacing: 0.15em;
-}
-.journey-level-badge b {
-  font: 700 calc(30px * var(--text-scale, 1))/1 var(--font-display);
-}
-.journey-level-line {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 7px;
-}
-.journey-level-line small {
-  white-space: nowrap;
-  color: #afc8d5;
-  font-size: calc(11px * var(--text-scale, 1));
-}
-.journey-level progress {
-  display: block;
-  width: 100%;
-  height: 8px;
-  accent-color: #9ff3d8;
-  margin: 6px 0;
-}
-.journey-level > div > small {
-  display: block;
-  font-size: calc(11px * var(--text-scale, 1));
-  color: #b5c9d5;
-}
-.journey-level.is-compact {
-  grid-template-columns: 38px minmax(0, 1fr);
-  gap: 10px;
-  padding: 0;
-  border: 0;
-  background: none;
-}
-.journey-level.is-compact .journey-level-badge {
-  min-height: 42px;
-  border-radius: 10px;
-}
-.journey-level.is-compact .journey-level-badge b {
-  font-size: calc(21px * var(--text-scale, 1));
-}
-.journey-level.is-compact .journey-level-badge small {
-  font-size: calc(7px * var(--text-scale, 1));
-}
-.journey-level.is-compact .journey-level-line b {
-  font-size: calc(12px * var(--text-scale, 1));
-}
-/* Daily Spark: the first 500 XP each day count double. */
-.journey-level-line small,
-.journey-xp-breakdown {
-  font-variant-numeric: tabular-nums;
-}
-.journey-result-xp {
-  margin: 16px 0;
-  padding: 14px;
-  border: 1px solid #9ff3d855;
-  border-radius: 14px;
-  background: #7ee8c30b;
-}
-.journey-result-xp > strong {
-  display: block;
-  color: #a8efd8;
-  font: 700 calc(22px * var(--text-scale, 1))/1 var(--font-display);
-  margin-bottom: 12px;
-  animation: xp-arrive 0.35s ease-out;
-}
-.journey-result-xp progress::-webkit-progress-value {
-  transition: width 0.6s ease;
-}
-.journey-xp-pending {
-  font-size: calc(11px * var(--text-scale, 1));
-  color: #a8bbd3;
-}
-.arcade-rating-note {
-  font-size: calc(12px * var(--text-scale, 1));
-  line-height: 1.7;
-  color: #c9b5e2;
-}
-@keyframes xp-arrive {
-  from {
-    opacity: 0.2;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-@media (orientation: landscape) and (max-height: 500px) {
-  .journey-level {
-    padding: 10px;
-    gap: 10px;
-    grid-template-columns: 46px minmax(0, 1fr);
-  }
-  .journey-level-badge {
-    min-height: 47px;
-  }
-  .journey-level-badge b {
-    font-size: calc(24px * var(--text-scale, 1));
-  }
-  .journey-result-xp {
-    padding: 10px;
-    margin: 10px 0;
-  }
-}
-@media (orientation: portrait) and (max-width: 650px) {
-  .journey-level-line {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .journey-level.is-compact .journey-level-line {
-    flex-direction: row;
-  }
-}
-:where(:root[data-motion="reduced"]) .journey-result-xp > strong {
-  animation: none;
-}
-:where(:root[data-motion="reduced"])
-  .journey-result-xp
-  progress::-webkit-progress-value {
-  transition: none;
-}
-/* The player level bar (match results and the profile). */
-.journey-level progress {
-  appearance: none;
-  -webkit-appearance: none;
-  overflow: hidden;
-  border: 0;
-}
-.journey-level-up {
-  padding: 10px 12px;
-  border: 1px solid #ffe09b66;
-  border-radius: 10px;
-  background: #ffe09b0a;
-  color: #ffe09b;
-  font: 700 calc(17px * var(--text-scale, 1))/1.3 var(--font-display);
-}
-.journey-level-up small {
-  display: block;
-  margin-top: 5px;
-  font: 400 calc(10px * var(--text-scale, 1))/1.5 var(--font-body);
-  color: #dce8e0;
-}
-.journey-xp-breakdown {
-  display: block;
-  color: #a9c6ce;
-  font-size: calc(10px * var(--text-scale, 1));
-  margin: -5px 0 10px;
 }
 
 /* Shared presentation components. Legacy selectors remain on every control. */

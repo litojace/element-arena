@@ -21,11 +21,8 @@ import {
   type DreamRune,
 } from "../../packages/shared/src/raid";
 import { dreamRuneKey } from "../../apps/client/src/somnara-controls";
-import {
-  raidCue,
-  featureLabel,
-  raidContributions,
-} from "../../apps/client/src/raid-presentation";
+import { raidCue, featureLabel } from "../../apps/client/src/raid-presentation";
+import { raidTable } from "../../apps/client/src/results/end/raid-table";
 const setup = (
   chars: CharacterId[] = ["voltkit"],
   peril = 1,
@@ -460,9 +457,9 @@ describe("Somnara's attacks, controls and progression", () => {
     const snapshot = { ...a.snapshot(), raidDream: a.dreamFor("p0") };
     expect(raidCue(snapshot, "p0")).toContain("Dreamer");
     expect(featureLabel("somnara")).toBe("Runes");
-    const html = raidContributions(snapshot);
-    expect(html).toContain("Correct runes");
-    expect(html).not.toContain("Pillars credit");
+    const { head, note } = raidTable(snapshot, "p0");
+    expect(head[2]).toEqual({ label: "Runes", title: "Correct runes" });
+    expect(note).not.toContain("illar");
     addStacks(a, "p0");
     expect(raidCue(a.snapshot(), "p0")).toContain("Asleep");
   });

@@ -12,7 +12,7 @@ import {
   rankNamed,
   type Rating,
 } from "../../../../../packages/shared/src/accounts";
-import type { XpAward } from "../../adventure-ui";
+import type { XpAward } from "./xp-award";
 import { milestoneWords } from "../../cosmetic-names";
 import { unlockName, unlocksBetween } from "../../feature-unlocks";
 import { t } from "../../i18n";

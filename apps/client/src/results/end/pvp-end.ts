@@ -13,7 +13,7 @@ import { arcadeName } from "../../cosmetic-names";
 import { arenaName } from "../../court-names";
 import { t, type MessageKey } from "../../i18n";
 import { serverText } from "../../i18n/server-text";
-import type { RecordState } from "../../match-recap";
+import type { RecordState } from "./match-record";
 import { seatTeam } from "../../room/pick-room-data";
 import { podiumCast, sideCast, standings } from "./cast";
 import { earned } from "./earned";

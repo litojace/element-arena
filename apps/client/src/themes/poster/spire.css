@@ -23,19 +23,19 @@
 /* The lead and the rules sit straight on the sheet: ink, as its title. */
 :root[data-ui="poster"]
   #arena-overlay.is-sheet
-  .rc-card:not(.is-defeat)
+  .rc-card
   :is(.spire-lead, .spire-rules li) {
   color: var(--ink);
 }
 :root[data-ui="poster"]
   #arena-overlay.is-sheet
-  .rc-card:not(.is-defeat)
+  .rc-card
   :is(.spire-rules svg, .spire-plan-line) {
   color: var(--ink);
 }
 :root[data-ui="poster"]
   #arena-overlay.is-sheet
-  .rc-card:not(.is-defeat)
+  .rc-card
   .spire-briefing
   > .ui-kicker {
   color: var(--ink);
@@ -57,36 +57,7 @@
   .rc-foot {
   justify-content: center;
 }
-/* Results: the first-clear coins and blessings as an ink strip. */
-:root[data-ui="poster"] #arena-overlay .spire-rewards {
-  border: 0;
-  border-left: 4px solid var(--el);
-  border-radius: 0;
-  background: var(--ink-1);
-}
-/* Its coin count is white on the ink (it was the dim grey of the price
-   text, unreadable). */
-:root[data-ui="poster"] #arena-overlay .spire-rewards .ui-price {
-  color: var(--paper);
-}
-/* "Blessings" and what they are, on a results sheet in the element colour:
-   ink (the kicker's gold and the old pale text vanished on it). */
-:root[data-ui="poster"]
-  #arena-overlay.is-sheet
-  .rc-card:not(.is-defeat)
-  :is(.spire-held, .spire-held > .ui-kicker) {
-  color: var(--ink);
-}
-/* A conquered zone's trophy: ink too, beside its words (it was cream). */
-:root[data-ui="poster"] #arena-overlay .spire-conquered {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-:root[data-ui="poster"] #arena-overlay .spire-conquered > svg {
-  flex: none;
-  color: var(--ink);
-}
+/* How many of a blessing you would hold: ink, square. */
 :root[data-ui="poster"] #arena-overlay .spire-stack {
   border-radius: 0;
   background: var(--ink-3);
