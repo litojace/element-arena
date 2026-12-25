@@ -31,6 +31,13 @@
   display: flex;
   gap: calc(8 * var(--u));
 }
+/* The stars alone stand beside the time (words-markup.ts, lineMarkup). */
+:root[data-ui="poster"] .rx-under {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 calc(14 * var(--u));
+}
 :root[data-ui="poster"] .rx-goals.is-stars .story-goal-words {
   position: absolute;
   width: 1px;

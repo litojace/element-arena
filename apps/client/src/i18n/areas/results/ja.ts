@@ -178,6 +178,8 @@ const lines: Lines<typeof results> = {
   "results.end.behind.other": "{name}まであと{n}ラウンド",
   "results.end.rankIn.one": "あと{n}で{next}",
   "results.end.rankIn.other": "あと{n}で{next}",
+  "results.end.placement.one": "あと{n}戦で初めてのランクが決まる",
+  "results.end.placement.other": "あと{n}戦で初めてのランクが決まる",
   "results.end.achievement": "実績",
   "results.end.details": "詳細",
   "results.end.room": "部屋へ",

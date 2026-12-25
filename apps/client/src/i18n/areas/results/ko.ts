@@ -181,6 +181,8 @@ const lines: Lines<typeof results> = {
   "results.end.behind.other": "{name} 님과 {n}라운드 차이",
   "results.end.rankIn.one": "{next}까지 {n}점",
   "results.end.rankIn.other": "{next}까지 {n}점",
+  "results.end.placement.one": "{n}판만 더 하면 첫 랭크!",
+  "results.end.placement.other": "{n}판만 더 하면 첫 랭크!",
   "results.end.achievement": "업적",
   "results.end.details": "자세히",
   "results.end.room": "방으로",

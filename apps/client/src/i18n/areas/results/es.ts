@@ -184,6 +184,8 @@ const lines: Lines<typeof results> = {
   "results.end.behind.other": "A {n} rondas de {name}",
   "results.end.rankIn.one": "A {n} punto de {next}",
   "results.end.rankIn.other": "A {n} puntos de {next}",
+  "results.end.placement.one": "A {n} partida de tu primer rango",
+  "results.end.placement.other": "A {n} partidas de tu primer rango",
   "results.end.achievement": "Logro",
   "results.end.details": "Detalles",
   "results.end.room": "A la sala",

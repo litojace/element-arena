@@ -186,6 +186,8 @@ export const results = {
   "results.end.behind.other": "{n} rounds behind {name}",
   "results.end.rankIn.one": "{next} in {n} point",
   "results.end.rankIn.other": "{next} in {n} points",
+  "results.end.placement.one": "{n} more match to your first rank",
+  "results.end.placement.other": "{n} more matches to your first rank",
   "results.end.achievement": "Achievement",
   "results.end.details": "Details",
   "results.end.room": "Room",

@@ -163,6 +163,10 @@ describe("a match", () => {
     expect(v.note?.text).toBe("Flare II in 14 points");
     expect(v.status).toBeUndefined();
     expect(v.details.lines).toContain("XP: Match 75 · Missions 50 · Spark 125");
+    // The medal has room for one gain: Details names them all.
+    expect(v.details.lines[0]).toMatch(
+      /^Level 3! · \+60 coins · .*Boss Raids, Daily Missions$/,
+    );
     expect(v.details.buttons.map((b) => b.id)).toEqual([
       "add-friend-p2",
       "share-result",
@@ -344,6 +348,20 @@ describe("a story stage", () => {
     ]);
     expect(v.story!.chests.map((c) => c.stars)).toEqual([6]);
     expect(v.rewards[0].id).toBe("coins");
+  });
+  it("a Keeper's own line is the note, under the stage's title", () => {
+    const s = inStory(finishedRaid(true, [10]));
+    Object.assign(s.raid!, {
+      message: "Cragmuff sits down.",
+      story: { holding: true },
+    });
+    expect(
+      storyEnd({ state: s, myId: "me", result: told(1, 1) }),
+    ).toMatchObject({
+      title: "Stage cleared!",
+      line: "Time 1:23",
+      note: { text: "Cragmuff sits down." },
+    });
   });
   it("lost: nothing's lost, and no saving to wait for", () => {
     const v = storyEnd({

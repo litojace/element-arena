@@ -24,6 +24,7 @@ import {
 import type { XpAward } from "../../adventure-ui";
 import { t, translated } from "../../i18n";
 import type { Progress } from "./view";
+import { count } from "./words";
 
 export const num = (n: number) => n.toLocaleString("en-US");
 /** "+14", "−12" (a true minus). */
@@ -89,6 +90,9 @@ function rankShare(rating: number) {
     ? 1
     : share((rating - rank.min) / (ceiling - rank.min));
 }
+/** What comes next before the first rank. */
+export const placementNote = (left: number) =>
+  count("results.end.placement", left);
 /** Your rank after a rated match; null while it isn't one. */
 export function rankProgress(r: Rating): Progress | null {
   if (r.before === undefined) return null;
@@ -97,10 +101,9 @@ export function rankProgress(r: Rating): Progress | null {
   const to = rankShare(r.rating);
   return {
     id: "rank",
-    label: r.placementLeft
-      ? t("results.rank.labelPlacement", { n: r.placementLeft })
-      : t("results.rank.label"),
-    name: r.rank,
+    label: t("results.rank.label"),
+    // Before the first rank there is none to name.
+    name: r.placementLeft ? undefined : r.rank,
     count: num(r.rating),
     gain: signed(r.rating - r.before),
     meter: {
@@ -118,9 +121,11 @@ export function rankProgress(r: Rating): Progress | null {
     // The shield that held this loss says so; else what comes next.
     note: r.shielded
       ? t("results.rank.shieldHeld")
-      : r.next
-        ? t("results.rank.next", { next: r.next.name, at: num(r.next.at) })
-        : t("results.rank.top"),
+      : r.placementLeft
+        ? placementNote(r.placementLeft)
+        : r.next
+          ? t("results.rank.next", { next: r.next.name, at: num(r.next.at) })
+          : t("results.rank.top"),
     color: r.placementLeft ? undefined : rankColor(r.rank),
     falls: r.rating < r.before,
   };

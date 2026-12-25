@@ -175,6 +175,8 @@ const lines: Lines<typeof results> = {
   "results.end.behind.other": "落后 {name} {n} 局",
   "results.end.rankIn.one": "再得 {n} 分升 {next}",
   "results.end.rankIn.other": "再得 {n} 分升 {next}",
+  "results.end.placement.one": "再打 {n} 场就能拿到首个段位",
+  "results.end.placement.other": "再打 {n} 场就能拿到首个段位",
   "results.end.achievement": "成就",
   "results.end.details": "详情",
   "results.end.room": "回房间",

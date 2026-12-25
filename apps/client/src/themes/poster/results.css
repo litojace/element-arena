@@ -451,6 +451,8 @@
   justify-content: flex-start;
   overflow-y: auto;
   scrollbar-width: none;
+  /* Its edge cuts what scrolls, never the first thing's own top. */
+  padding-top: calc(5 * var(--u));
 }
 :root[data-ui="poster"] .rx-paid.is-long > * {
   flex: none;

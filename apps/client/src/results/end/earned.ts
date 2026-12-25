@@ -7,7 +7,7 @@ import type { Rating } from "../../../../../packages/shared/src/accounts";
 import type { Journey } from "../../../../../packages/shared/src/journey";
 import { xpAward } from "../../adventure-ui";
 import { t } from "../../i18n";
-import { momentsOf } from "./moments";
+import { levelUpGains, momentsOf } from "./moments";
 import {
   coinsProgress,
   masteryProgress,
@@ -69,8 +69,18 @@ export function earned(f: EarnedFacts): Earned {
         : []),
     ],
     lines: [
+      ...(award && award.after > award.before
+        ? [
+            [
+              t("results.levelup.title", { level: award.after }),
+              ...levelUpGains(award),
+            ].join(" · "),
+          ]
+        : []),
       ...(sources ? [t("results.end.xpFrom", { list: sources })] : []),
-      ...(rank ? [[rank.name, rank.count, rank.note].join(" · ")] : []),
+      ...(rank
+        ? [[rank.name ?? rank.label, rank.count, rank.note].join(" · ")]
+        : []),
     ],
     status: award || !journey || !f.ref ? undefined : waiting(f),
   };

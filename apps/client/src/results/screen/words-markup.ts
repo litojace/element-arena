@@ -26,8 +26,15 @@ export const WHOLE: Moved = { note: false, goals: false };
 /** Nothing was paid (yet): the head and a line or two are all there is. */
 const paidNothing = (v: EndView) =>
   !v.story && !v.moments.length && !v.rewards.length;
-const head = (v: EndView) =>
-  `<header class="rx-head${paidNothing(v) ? " is-alone" : ""}"><p class="rx-mode"><b style="color:var(--mode-${v.mode.token})">${esc(v.mode.word)}</b> ${esc(v.mode.place)}</p><h2 id="rx-title">${esc(v.title)}</h2>${v.line ? `<p class="rx-line">${esc(v.line)}</p>` : ""}</header>`;
+/** The line; a story's stars beside it, once their words are in Details. */
+function lineMarkup({ line, story }: EndView, moved: Moved) {
+  const words = line ? `<p class="rx-line">${esc(line)}</p>` : "";
+  return story && moved.goals
+    ? `<div class="rx-under">${words}${goalsMarkup(story, true)}</div>`
+    : words;
+}
+const head = (v: EndView, moved: Moved) =>
+  `<header class="rx-head${paidNothing(v) ? " is-alone" : ""}"><p class="rx-mode"><b style="color:var(--mode-${v.mode.token})">${esc(v.mode.word)}</b> ${esc(v.mode.place)}</p><h2 id="rx-title">${esc(v.title)}</h2>${lineMarkup(v, moved)}</header>`;
 const moment = (m: Moment) =>
   `<li>${medal(m)}<b>${esc(m.title)}</b><small>${esc(m.note)}</small></li>`;
 const list = (name: string, items: string[]) =>
@@ -44,7 +51,7 @@ export const noteMarkup = (n: Note | undefined) =>
 
 /** Everything above the buttons. */
 export const wordsMarkup = (v: EndView, moved: Moved = WHOLE) =>
-  `${head(v)}<div class="rx-paid">${v.story ? goalsMarkup(v.story, moved.goals) : ""}${list("rx-moments", v.moments.slice(0, MOMENTS_SHOWN).map(moment))}${list("rx-rewards", v.rewards.map(reward))}${v.story ? prizesMarkup(v.story) : ""}${status(v.status)}${moved.note ? "" : noteMarkup(v.note)}</div>`;
+  `${head(v, moved)}<div class="rx-paid">${v.story && !moved.goals ? goalsMarkup(v.story) : ""}${list("rx-moments", v.moments.slice(0, MOMENTS_SHOWN).map(moment))}${list("rx-rewards", v.rewards.map(reward))}${v.story ? prizesMarkup(v.story) : ""}${status(v.status)}${moved.note ? "" : noteMarkup(v.note)}</div>`;
 
 /** Leave, Details where there are any, and the one gold button. */
 export const footMarkup = (

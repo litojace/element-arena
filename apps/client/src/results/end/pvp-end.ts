@@ -18,6 +18,7 @@ import { seatTeam } from "../../room/pick-room-data";
 import { podiumCast, sideCast, standings } from "./cast";
 import { earned } from "./earned";
 import { meIn } from "./party";
+import { placementNote } from "./progress";
 import { foremost } from "./status";
 import { count } from "./words";
 import { matchTable } from "./match-table";
@@ -155,9 +156,10 @@ function coach(f: PvpFacts, me: Fighter, mood: Mood): Note | undefined {
     ],
   };
 }
-/** The next rank, or the top one. */
+/** The next rank, the first one while placing, or the top one. */
 function rankAhead(r: Rating | undefined): Note | undefined {
   if (r?.before === undefined) return;
+  if (r.placementLeft) return { text: placementNote(r.placementLeft) };
   if (!r.next) return { text: t("results.rank.top") };
   return {
     text: count("results.end.rankIn", r.next.at - r.rating, {

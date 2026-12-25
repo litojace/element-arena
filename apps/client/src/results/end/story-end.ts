@@ -16,7 +16,7 @@ import { raidCast, sideCast } from "./cast";
 import { momentsOf } from "./moments";
 import { meIn } from "./party";
 import { coinsProgress, num } from "./progress";
-import type { EndView, Progress, Status, StoryPart } from "./view";
+import type { EndView, Note, Progress, Status, StoryPart } from "./view";
 import { clock } from "./words";
 
 export interface StoryFacts {
@@ -94,12 +94,13 @@ function saveStatus(result: StoryResultMessage | undefined): Status {
     : { tone: "busy", text: t("story.result.saving") };
 }
 
-/** A Keeper's phase ends on its own line ("Cragmuff sits down."). */
-function titleOf(s: Snapshot, won: boolean) {
+/** Lost: nothing is. Won: a Keeper's own line ("Cragmuff sits down."). */
+function noteOf(s: Snapshot, won: boolean): Note | undefined {
+  if (!won) return { text: t("story.result.lostNote") };
   const said = s.raid?.message ?? "";
-  if (won && keeperHolding(s.raid) && storyLineKey(said))
-    return storyLine(said);
-  return t(won ? "story.result.cleared" : "story.result.lost");
+  return keeperHolding(s.raid) && storyLineKey(said)
+    ? { text: storyLine(said) }
+    : undefined;
 }
 const castOf = (s: Snapshot, me: Fighter, won: boolean) =>
   s.raid
@@ -119,7 +120,7 @@ export function storyEnd({ state: s, myId, result }: StoryFacts): EndView {
       word: stageKicker(story.stageId, story.encore),
       place: "",
     },
-    title: titleOf(s, won),
+    title: t(won ? "story.result.cleared" : "story.result.lost"),
     line: t("story.result.time", {
       time: clock(result?.seconds ?? s.raid?.elapsed ?? s.time),
     }),
@@ -140,7 +141,7 @@ export function storyEnd({ state: s, myId, result }: StoryFacts): EndView {
     }),
     rewards: firstClear(paid),
     status: won ? saveStatus(result) : undefined,
-    note: won ? undefined : { text: t("story.result.lostNote") },
+    note: noteOf(s, won),
     main: {
       id: "story-again",
       icon: "again",

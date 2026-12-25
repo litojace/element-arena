@@ -87,7 +87,9 @@ describe("rank", () => {
     const placing = rankProgress(
       flare({ rank: "Unranked", placementLeft: 2 }),
     )!;
-    expect(placing.label).toBe("Rank · 2 placement left");
+    expect(placing.label).toBe("Rank");
+    expect(placing.note).toBe("2 more matches to your first rank");
+    expect(placing.name).toBeUndefined();
     expect(placing.color).toBeUndefined();
     expect(rankProgress(flare({ shielded: true }))!.note).toBe(
       "Your shield held",

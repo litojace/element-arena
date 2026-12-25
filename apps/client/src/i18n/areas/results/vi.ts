@@ -181,6 +181,8 @@ const lines: Lines<typeof results> = {
   "results.end.behind.other": "Kém {name} {n} hiệp",
   "results.end.rankIn.one": "Còn {n} điểm nữa là lên {next}",
   "results.end.rankIn.other": "Còn {n} điểm nữa là lên {next}",
+  "results.end.placement.one": "Còn {n} trận nữa là có hạng đầu tiên",
+  "results.end.placement.other": "Còn {n} trận nữa là có hạng đầu tiên",
   "results.end.achievement": "Thành tích",
   "results.end.details": "Chi tiết",
   "results.end.room": "Phòng chờ",

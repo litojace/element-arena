@@ -114,18 +114,19 @@ ready).
 
 ### Story
 
-| Built | Today                                                 | Goes to             |
-| ----- | ----------------------------------------------------- | ------------------- |
-| ☐     | Chapter and stage, Encore                             | mode line           |
-| ☐     | Stage cleared / Not this time / the Keeper's own line | title               |
-| ☐     | Three stars, lit one by one                           | over the rewards    |
-| ☐     | The three goals, met, NEW                             | beside the stars    |
-| ☐     | Time                                                  | line                |
-| ☐     | First clear: coins, shards, XP, titles, items         | rewards             |
-| ☐     | A star chest opening, and what was in it              | a moment of its own |
-| ☐     | Saving, saved, not saved                              | status              |
-| ☐     | "Nothing's lost"                                      | note                |
-| ☐     | Play again, Leave (back to the map after the save)    | main, leave         |
+| Built | Today                                              | Goes to             |
+| ----- | -------------------------------------------------- | ------------------- |
+| ☐     | Chapter and stage, Encore                          | mode line           |
+| ☐     | Stage cleared / Not this time                      | title               |
+| ☐     | The Keeper's own line                              | note                |
+| ☐     | Three stars, lit one by one                        | over the rewards    |
+| ☐     | The three goals, met, NEW                          | beside the stars    |
+| ☐     | Time                                               | line                |
+| ☐     | First clear: coins, shards, XP, titles, items      | rewards             |
+| ☐     | A star chest opening, and what was in it           | a moment of its own |
+| ☐     | Saving, saved, not saved                           | status              |
+| ☐     | "Nothing's lost"                                   | note                |
+| ☐     | Play again, Leave (back to the map after the save) | main, leave         |
 
 ### Watching
 
