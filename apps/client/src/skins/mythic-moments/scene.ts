@@ -13,6 +13,9 @@ export interface MythicScene<Tone> {
   length: number;
   /** The moment Reduce motion holds. */
   still: number;
+  /** The moment its picture in the Wardrobe shows, where the still one
+   *  leaves its fighter uncovered. */
+  picture?: number;
   /** The room it takes round the fighter, in effect units. */
   reach: DrawnVictory["reach"];
   /** How much of the champion shows at `t`, for a scene that closes round it.

@@ -26,6 +26,7 @@ import {
   stageSideZoom,
 } from "../shop-preview-layout";
 import { sceneRoom } from "../skins/collection-fx";
+import { ownScene } from "../skins/own-scene";
 import {
   cartArt,
   cartBill,
@@ -584,7 +585,13 @@ export function openFittingRoom(
       view.tryOn[view.slot] = null;
       if (view.selected && fitItem(view.selected)?.slot === view.slot)
         view.selected = null;
-      view.action = "idle";
+      // What the skin brings of its own plays then: it is shown as it is.
+      const { slot } = view;
+      view.action =
+        (slot === "entrance" || slot === "victory") &&
+        ownScene(slot, stageOutfit(view, data()).skin?.skin)
+          ? slot
+          : "idle";
       return;
     }
     const set = BUNDLE_BY_ID[id];

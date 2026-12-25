@@ -184,6 +184,12 @@ Only a crowd on the Plaza differs: where a victory worn is too far off to be
 drawn, the skin's own plays. Until 25 Dec both played, and Goldmend's jar
 covered the flower it stood in.
 
+The Wardrobe says which one plays (`screens/own-scene-slot.ts`): with a skin
+that brings its own, the "none" choice of that slot is that scene, named
+(`fighters.scene.*`, six languages) and pictured (`art/scene-picture.ts`), and
+plays on the stage when picked; a piece picked instead says whose place it
+takes. A new scene needs its name there.
+
 A scene a skin brings of its own (a Mythical's entrance and victory, a
 Legendary collection's victory) is treated as a worn one on every stage:
 `skins/own-scene.ts` gives its length, its still moment and its `reach`. By

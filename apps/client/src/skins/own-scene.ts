@@ -1,4 +1,8 @@
-import { LEGEND_VICTORIES, skinVictory } from "./legend-victories";
+import {
+  LEGEND_VICTORIES,
+  skinVictory,
+  type LegendVictory,
+} from "./legend-victories";
 import { mythicScene, type PlayedScene } from "./mythic-moments";
 import { SKIN_ART } from "./skin-art";
 import type { PieceSlot } from "./still-piece";
@@ -16,10 +20,12 @@ import type { PieceSlot } from "./still-piece";
  * whole. Everything that draws or makes room for a scene asks here, but for
  * the moving effects, which are told as they begin (`FxContext.sceneWorn`).
  */
+/** A scene's name in the code: one for all the skins that share it, in
+ *  whatever colours (effect-spreads.ts, and its words in the Wardrobe). */
+export type OwnSceneId =
+  `${"goldmend" | "void"}-own-${PieceSlot}` | `${LegendVictory}-own-victory`;
 export interface OwnScene extends PlayedScene {
-  /** Its name in the table of spreads (effect-spreads.ts): one for all the
-   *  skins that share the scene, in whatever colours. */
-  id: string;
+  id: OwnSceneId;
 }
 
 export function ownScene(
@@ -46,4 +52,14 @@ export function ownScene(
     draw: (under, _front, t, flat, plain) =>
       draw(under, 0, 0, 1, t, flat, plain),
   };
+}
+
+/** One skin's scene as an item's id, for its picture (cosmetic-fx-preview.ts). */
+export const ownSceneKey = (slot: PieceSlot, skin: string) =>
+  `own-${slot}:${skin}`;
+/** The scene such an id names, and its slot; undefined for an item's id. */
+export function ownSceneOfKey(key: string) {
+  const [, slot, skin] = /^own-(entrance|victory):(.+)$/.exec(key) ?? [];
+  const own = slot ? ownScene(slot as PieceSlot, skin) : undefined;
+  return own && { kind: slot as PieceSlot, own };
 }

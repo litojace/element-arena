@@ -15,6 +15,7 @@ import {
   type FxContext,
 } from "../../apps/client/src/skins/skin-fx";
 import { playedPieces } from "../../apps/client/src/skins/still-skin-piece";
+import { STORY_ENTRANCE } from "../../packages/shared/src/journey";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import { recorder } from "./fx-recorder";
 
@@ -100,6 +101,20 @@ describe("one big scene at a time", () => {
       ]);
     },
   );
+
+  // Bought, earned in raids, in the story or in a season: all count the same.
+  it.each([
+    ["entrance", "voltkit-goldmend", "garden-entrance"],
+    ["entrance", "voltkit-stormcrown", STORY_ENTRANCE.id],
+    ["victory", "voltkit-sky-pirates", "winter-victory"],
+    ["victory", "voltkit-goldmend", "rockslide-flex"],
+    ["victory", "voltkit-hon-viet", "season-ember-victory"],
+  ] as const)("%s: %s makes way for %s", (slot, skin, worn) => {
+    expect(ownScene(slot, skin)).toBeDefined();
+    expect(ownScene(slot, skin, worn)).toBeUndefined();
+    expect(playedPieces(slot, skin, worn)).toHaveLength(1);
+    expect(playedScenes(slot, worn, skin).map(({ id }) => id)).toEqual([worn]);
+  });
 
   it("decides each slot for itself", () => {
     const skin = "voltkit-goldmend";

@@ -328,6 +328,25 @@ const lines: Lines<typeof fighters> = {
   "fighters.wardrobe.emptyRaid": "상점에서 사거나 레이드 보스에게서 얻어요.",
   "fighters.wardrobe.empty": "상점에서 사면 여기서 입을 수 있어요.",
 
+  // What a skin brings of its own (screens/own-scene-slot.ts).
+  "fighters.wardrobe.own": "스킨에 포함",
+  "fighters.wardrobe.own.note":
+    "스킨에 포함된 연출이에요. 다른 걸 고르면 그게 대신 나와요.",
+  "fighters.wardrobe.own.instead": "스킨에 포함된 {own} 대신 나와요.",
+  "fighters.scene.void-own-entrance": "공허의 문 등장",
+  "fighters.scene.void-own-victory": "대검 피날레",
+  "fighters.scene.goldmend-own-entrance": "달항아리 등장",
+  "fighters.scene.goldmend-own-victory": "금빛 접시 피날레",
+  "fighters.scene.stars-stripes-own-victory": "별 불꽃놀이 피날레",
+  "fighters.scene.wa-no-kokoro-own-victory": "버들 불꽃 피날레",
+  "fighters.scene.alma-mexicana-own-victory": "파펠 피카도 피날레",
+  "fighters.scene.sky-pirates-own-victory": "하늘 배 피날레",
+  "fighters.scene.hua-yun-own-victory": "비단 용 피날레",
+  "fighters.scene.hon-viet-own-victory": "수상 인형극 피날레",
+  "fighters.scene.sun-dynasty-own-victory": "날개 태양 피날레",
+  "fighters.scene.nova-vanguard-own-victory": "히어로 문장 피날레",
+  "fighters.scene.arirang-own-victory": "비단 매듭 피날레",
+
   "fighters.cart.aria.one": "장바구니: {n}개, {coins}코인",
   "fighters.cart.aria.other": "장바구니: {n}개, {coins}코인",
   "fighters.cart.title": "장바구니",
