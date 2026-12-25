@@ -1,5 +1,6 @@
 // What an attack draws in front of its boss is in front of the boss's body,
-// wherever the boss has floated to (boss-skills/kit/stage.ts).
+// wherever the boss has floated to, and in front of a block it has passed
+// (boss-skills/kit/stage.ts).
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { Fx } from "../../apps/client/src/fx-engine";
@@ -12,12 +13,9 @@ import { drawTrunk } from "../../apps/client/src/boss-skills/snoozaku/trunk";
 import { depthAt, pictured } from "./boss-skills-stage";
 
 const SRC = "apps/client/src";
-/** Where the engine lays what stands at `ground`, on a court with no blocks. */
-const standDepth = (ground: number): number =>
-  Fx.prototype.standDepth.call(
-    { depthOf: depthAt, edges: [] } as never,
-    ground,
-  );
+/** Where the engine lays what stands at `ground`, past blocks' front edges. */
+const standDepth = (ground: number, edges: number[] = []): number =>
+  Fx.prototype.standDepth.call({ depthOf: depthAt, edges } as never, ground);
 /** Checks a stage at every height its boss may float at, half a px apart. */
 function floating(check: (stage: Stage, body: number, at: string) => void) {
   for (let y = 440; y <= 472; y += 0.5)
@@ -88,5 +86,37 @@ describe("in front of the boss", () => {
       drawTrunk(stage, lane, 0.8, 0.2);
       expect(standDepth(stand.mock.calls[0][0]), at).toBeGreaterThan(body);
     });
+  });
+});
+
+describe("just past a block's front edge", () => {
+  const EDGE = 660;
+  /** The depths of a piece under another, drawn first and drawn last. */
+  const laid = (y: number) =>
+    pictured(false, {}, (stage) => {
+      Object.assign(stage.fx, {
+        standDepth: (ground: number) => standDepth(ground, [EDGE]),
+      });
+      stage.put("billow-0", 1065, y, 0, { under: true });
+      stage.put("block-0", 1065, y, 0);
+      stage.put("billow-0", 1065, y, 0, { under: true });
+    }).map((p) => p.depth);
+
+  it("an under piece lies over the block and its cracks, still under the rest", () => {
+    // The cracks of a pillar lie a tick over it (raid-grumble-pillars-rig.ts).
+    const cracks = depthAt(EDGE) + 1e-6;
+    for (let y = EDGE; y <= EDGE + 48; y++) {
+      const [first, over, last] = laid(y);
+      for (const under of [first, last]) {
+        expect(under, `at ${y}`).toBeGreaterThan(cracks);
+        expect(under, `at ${y}`).toBeLessThan(over);
+      }
+      // Of two under pieces, too, the later lies on top.
+      expect(last, `at ${y}`).toBeGreaterThan(first);
+    }
+  });
+  it("and behind the edge it stays behind the block", () => {
+    for (const depth of laid(EDGE - 1))
+      expect(depth).toBeLessThan(depthAt(EDGE));
   });
 });
