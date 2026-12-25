@@ -111,6 +111,7 @@ import {
   restPose,
 } from "./plaza-emote-moves";
 import { turnsOutward } from "./plaza-arms";
+import { pairMeet } from "./plaza-clap";
 import { gaitPose } from "./plaza-gait";
 import { fitPlazaToScreen } from "./plaza-screen-size";
 import { shownView, stepPlazaView } from "./plaza-view";
@@ -4601,9 +4602,10 @@ export function openPlaza(options: PlazaScreenOptions) {
       const o = b.partner;
       if (o) {
         const gap = Math.abs(o.x - b.x),
+          meet = pairMeet(m, rig, o.rig),
           k = Math.min(1, age / 0.35, left / 0.4);
         step =
-          Math.min(PAIR_STEP, Math.max(0, (gap - m.meet) / 2)) *
+          Math.min(PAIR_STEP, Math.max(0, (gap - meet) / 2)) *
           Math.max(0, k) *
           (reduced ? 0.5 : 1);
       }

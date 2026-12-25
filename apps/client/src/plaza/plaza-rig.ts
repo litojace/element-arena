@@ -582,6 +582,20 @@ export const rigEmote = (
     rig,
   );
 
+/** Both arms of `pose` as this rig draws them. */
+export const rigArms = (rig: PlazaRig, pose: EmotePose) =>
+  plazaArms(
+    {
+      view: rig.view,
+      redesign: rig.redesign,
+      drawn: rig.raisedDrawn,
+      holds: !!rig.prop,
+      low: rig.low,
+      mirrored: rig.mirrorArms,
+    },
+    pose,
+  );
+
 /** Art units → px from the feet, unmirrored (`s` and `top` as in
  *  `drawPlazaRig`). */
 export function rigScale(s: number, top: number) {
@@ -596,6 +610,13 @@ export function rigScale(s: number, top: number) {
     ty: (ay: number) => (ay - ground) * Ay,
   };
 }
+
+/** The height (px from the feet) a fighter leans about: between head and hips,
+ *  as champion-moves' `tilt` (a rig unit is half an art unit). */
+export const leanAbout = ({
+  A,
+  ty,
+}: Pick<ReturnType<typeof rigScale>, "A" | "ty">) => ty(130) - 44 * A;
 
 /**
  * Draw `rig` in `pose` with its feet at (x, feet): `s` Plaza px for the
@@ -624,26 +645,16 @@ export function drawPlazaRig(
   g.beginPath();
   g.ellipse(tx(sh.cx), ty(sh.cy), sh.rx * A, sh.ry * Ay, 0, 0, 7);
   g.fill();
-  // The whole fighter: shift, then lean about its middle (between head and
-  // hips, as champion-moves' `tilt`), then squash about the feet.
+  // The whole fighter: shift, then lean about its middle, then squash about
+  // the feet.
   g.translate(pose.x * R, pose.y * R);
   if (pose.tilt) {
-    const mid = ty(130) - 22 * R;
+    const mid = leanAbout({ A, ty });
     g.translate(0, mid);
     g.rotate(pose.tilt);
     g.translate(0, -mid);
   }
-  const arms = plazaArms(
-    {
-      view: rig.view,
-      redesign: rig.redesign,
-      drawn: rig.raisedDrawn,
-      holds: !!rig.prop,
-      low: rig.low,
-      mirrored: rig.mirrorArms,
-    },
-    pose,
-  );
+  const arms = rigArms(rig, pose);
   for (const p of rig.parts) {
     const arm = p.arm ? arms[p.arm] : null,
       art = (arm?.raised && p.raised) || p;

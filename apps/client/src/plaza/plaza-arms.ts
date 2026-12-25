@@ -242,6 +242,16 @@ const freePawAlone = (move: EmoteMove) =>
 export const turnsOutward = (move: EmoteMove, low: LowArms) =>
   !!move.meet && low.armL;
 
+/** Whether a champion's right paw holds something of its own: a prop, or
+ *  Duskveil's lantern pole. */
+export const otherPawHolds = ({
+  id,
+  prop,
+}: {
+  id: CharacterId;
+  prop?: object;
+}) => !!(prop || PLAZA_LIMBS[id]?.held);
+
 /** An emote's big gestures are the free paw's (armL, plaza-emote-moves.ts).
  *  Where that one holds something up, the other paw makes them, as in battle,
  *  unless it holds something too; the body then leans the other way. */
@@ -255,14 +265,16 @@ export function gestureWithOtherPaw(
     // Still toward the partner, for a body drawn turned.
     for (const lean of ["x", "tilt", "head", "body"] as const)
       pose[lean] = -pose[lean];
-  if (prop || PLAZA_LIMBS[id]?.held) return pose;
+  if (otherPawHolds({ id, prop })) return pose;
   const raise = Math.max(pose.armL, -pose.armR);
   pose.armR = -raise;
   if (!freePawUp(move)) return pose;
   // (It eases in and out with the move.)
   const up = Math.min(1, Math.max(0, pose.armL / UP)),
     mix = (own: number, taken: number) => own + (taken - own) * up;
-  pose.armR = -mix(raise, raise * OTHER_PAW_RAISE);
+  // (A high five is out at the side as it is.)
+  if (move.clapAt === undefined)
+    pose.armR = -mix(raise, raise * OTHER_PAW_RAISE);
   pose.tail = mix(pose.tail, TAIL_DROP + pose.tail * TAIL_SWISH);
   if (freePawAlone(move))
     for (const lean of ["tilt", "head", "body"] as const)

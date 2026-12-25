@@ -531,3 +531,69 @@ test("a hug turns an umbrella away from the partner, and back after it", async (
   await expect.poll(() => drawn(false)).toEqual([false, 1]);
   expect(errors).toEqual([]);
 });
+
+test("a high five brings a pair as near as their drawn paws reach", async ({
+  page,
+}) => {
+  await page.setViewportSize(PHONE);
+  const errors = await openPlaza(page);
+  const src = `/@fs${process.cwd()}/apps/client/src/plaza/`;
+  // An empty paw, and the other one of a fighter with an umbrella up.
+  for (const [id, skin, arm] of [
+    ["voltkit", null, "armL"],
+    ["pangrove", "pangrove-rainy-day", "armR"],
+  ] as const) {
+    await page.evaluate(
+      ([id, skin]) => {
+        const p = (window as any).__plaza;
+        p.P.character = id;
+        p.P.skin = skin && { skin, stage: 3 };
+      },
+      [id, skin] as const,
+    );
+    const apart = () =>
+      page.evaluate(
+        async ([src, id, skin, arm]) => {
+          const p = (window as any).__plaza,
+            { pairMeet } = await import(`${src}plaza-clap.ts`),
+            { drawPlazaRig, rigEmote } = await import(`${src}plaza-rig.ts`),
+            { EMOTE_MOVES } = await import(`${src}plaza-emote-moves.ts`),
+            { PLAZA_SPRITE_PX: s, PLAZA_SPRITE_TOP: top } = await import(
+              `${src}plaza-cosmetics.ts`
+            );
+          p.startPair(p.P, "highfive");
+          await new Promise(requestAnimationFrame);
+          const rig = p.P.rig,
+            move = EMOTE_MOVES.highfive;
+          if (!p.rigged(p.P) || rig.id !== id || !rig.low.armL !== !skin)
+            return "not drawn yet";
+          // That arm alone, at the clap.
+          const k = 4,
+            c = document.createElement("canvas");
+          c.width = c.height = s * 2 * k;
+          const g = c.getContext("2d", { willReadFrequently: true })!;
+          g.scale(k, k);
+          const only = {
+            ...rig,
+            shadow: { ...rig.shadow, rx: 0, ry: 0 },
+            parts: rig.parts.filter((part: any) => part.arm === arm),
+          };
+          const pose = rigEmote(rig, move, move.clapAt, 2 - move.clapAt);
+          drawPlazaRig(g, only, pose, s, s * 1.5, s, top, -1);
+          const { data, width } = g.getImageData(0, 0, c.width, c.height);
+          let out = 0;
+          for (let i = 3; i < data.length; i += 4)
+            if (data[i] > 128) {
+              const x = (((i - 3) / 4) % width) / k - s;
+              out = Math.max(out, arm === "armL" ? -x : x);
+            }
+          // Pressed together a little; never short of each other.
+          const press = out - pairMeet(move, rig, rig) / 2;
+          return press > -0.5 && press < 3 ? "touching" : `press: ${press} px`;
+        },
+        [src, id, skin, arm] as const,
+      );
+    await expect.poll(apart, { timeout: 60_000 }).toBe("touching");
+  }
+  expect(errors).toEqual([]);
+});
