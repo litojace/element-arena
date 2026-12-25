@@ -51,6 +51,11 @@ export const dot = (
  */
 export const airLight = (x: number, y: number, r: number, fill: string) =>
   `<circle data-light="1" cx="${f(x)}" cy="${f(y)}" r="${r}" fill="${fill}" stroke="none"/>`;
+/**
+ * Small things that float round the body (a snowflake): no part of its
+ * shape, so no print or seam is laid on them (art/pattern-over.ts).
+ */
+export const inTheAir = (svg: string) => `<g data-air="1">${svg}</g>`;
 export const line = (d: string, color: string, width = 2, opacity = 1) =>
   `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"${opacity < 1 ? ` opacity="${opacity}"` : ""}/>`;
 export const group = (art: string, transform: string) =>

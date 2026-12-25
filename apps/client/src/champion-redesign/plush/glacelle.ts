@@ -6,6 +6,7 @@ import {
   dot,
   flat,
   group,
+  inTheAir,
   line,
   mirrored,
   onItsSide,
@@ -261,11 +262,12 @@ export const glacellePolished: Redesign = {
         armR: side
           ? group(fin(k, t, "near"), "translate(-15 2)")
           : fin(k, t, "finR"),
-        wings:
+        wings: inTheAir(
           flake(side ? 46 : 40, side ? 134 : 98, 7) +
-          flake(163, 84, 6) +
-          flake(158, 160, 5) +
-          flake(46, 158, 5),
+            flake(163, 84, 6) +
+            flake(158, 160, 5) +
+            flake(46, 158, 5),
+        ),
         earFar: side
           ? group(horn(k, t, "hornN"), "translate(14 1)") +
             group(horn(k, t, "hornF"), "translate(190 1) scale(-1 1)")
