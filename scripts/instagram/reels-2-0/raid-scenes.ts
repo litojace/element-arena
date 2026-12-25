@@ -20,12 +20,17 @@ const ROUND_IT = [
   [102, 85],
   [-78, 158],
 ];
-/** How far over its boss's feet the picture's middle is (world units). */
-const ABOVE = 40;
-const BELOW = 70;
+/** How far below its boss's feet the picture's middle is (world units). */
+const MIDDLE = -40;
+/** One that dives comes up among its party, further down. */
+const DIVES = 70;
 /** Two beats of the raid song, then a bar: when a shot's blows land (s). */
 const BLOW = (2 * beatFrames("raid")) / FPS;
 const NEXT_BLOW = (6 * beatFrames("raid")) / FPS;
+
+/** The party strikes as the shot opens and after each blow, in one volley. */
+const VOLLEYS = [0, BLOW + 0.4];
+const LONG_VOLLEYS = [0, BLOW + 0.6, NEXT_BLOW + 0.4];
 
 type Raid = {
   name: string;
@@ -36,11 +41,18 @@ type Raid = {
   cue: Omit<BossCue, "attacks">;
   /** World units the picture is high; 600 unless its boss needs more. */
   high?: number;
+  /** How far below its boss the picture's middle is, if not MIDDLE. */
+  middle?: number;
   /** Where the party stands from its boss, if not ROUND_IT. */
   party?: typeof ROUND_IT;
   /** Its blow falls on the first hero, who steps out of it this way (from the
    * boss). */
   dodge?: [x: number, y: number];
+  /** When the party strikes (s), if not VOLLEYS. */
+  volleys?: number[];
+  leaves?: Scene["leaves"];
+  /** They stand where they start till a warning moves them. */
+  waits?: true;
 };
 /** The bosses by their players' names; ids are the old ones (raid-roster.ts). */
 const RAIDS: Raid[] = [
@@ -68,17 +80,31 @@ const RAIDS: Raid[] = [
   },
   {
     name: "inkpurr",
-    seed: 41,
+    seed: 9,
     boss: "gloomshade",
     attacks: ["pulse"],
     cue: { stands: [800, 400], facesUs: true },
   },
   {
     name: "snoozaku",
-    seed: 70,
+    seed: 42,
     boss: "somnara",
     attacks: ["falling-stars"],
     cue: { stands: [800, 400], facesUs: true },
+    // Its stars fall in a ring round the first hero, two of them on friends
+    // in front, who run; the last one sees it late.
+    high: 760,
+    middle: 125,
+    party: [
+      [0, 150],
+      [-88, 318],
+      [142, 312],
+      [78, 190],
+    ],
+    waits: true,
+    // One blow, as its wide-eyed look after the stars ends.
+    volleys: [BLOW + 0.58],
+    leaves: { p2: 0.55, p3: 1.3 },
   },
   {
     name: "prismell",
@@ -118,6 +144,10 @@ function raidScene({
   high = 600,
   party = ROUND_IT,
   dodge,
+  volleys,
+  leaves,
+  waits,
+  middle = cue.travels ? DIVES : MIDDLE,
 }: Raid): Scene {
   const [x, y] = cue.stands;
   return {
@@ -142,6 +172,9 @@ function raidScene({
       })),
     },
     basicsOnly: true,
+    volleys: volleys ?? (attacks.length > 1 ? LONG_VOLLEYS : VOLLEYS),
+    leaves,
+    ...(waits && { opens: { steps: 60, fire: 0 } }),
     ...(dodge && {
       opens: { steps: 0.1, fire: -1 },
       homes: { me: [x + dodge[0], y + dodge[1]] },
@@ -150,8 +183,7 @@ function raidScene({
     camera: {
       closest: high,
       widest: high,
-      // One that dives comes up among its party, further down.
-      over: [x, y + (cue.travels ? BELOW : -ABOVE)],
+      over: [x, y + middle],
     },
     ultNames: false,
   };
@@ -173,6 +205,7 @@ const COVER: Scene = {
     ],
   }),
   seconds: 1.4,
+  volleys: [],
   roam: 0,
   opens: { steps: 60, fire: 60 },
 };

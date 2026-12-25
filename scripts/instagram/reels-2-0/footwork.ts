@@ -51,12 +51,23 @@ const stepped = (at: At, [x, y]: Spot): At => ({
 const turnedBy = (a: number, b: number) =>
   Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
 
+/** What a tick brings a fighter besides its bot's input. */
+export type News = {
+  /** Ticks to its next cue, if it has one. */
+  cueIn?: number;
+  /** It keeps its blows for later. */
+  holds?: boolean;
+  /** The middle of a warning circle it stands in, and has noticed. */
+  marked?: At;
+};
+
 /** One fighter's footwork: what it does with each tick's input of its bot. */
 export class Footwork {
   private stance: Stance;
   private way: Spot = [0, 0];
   /** Where its step ends, till it has. */
   heads?: At;
+  private leaving = false;
   private aim?: number;
   private turned = -LOOK;
 
@@ -69,11 +80,12 @@ export class Footwork {
     this.stance = { part: "stand", since: opens.steps - STEP.stand };
   }
 
-  /** `cueIn`: ticks to its next cue, if it has one. */
-  move(input: Input, at: At, tick: number, cueIn = Infinity): Input {
+  move(input: Input, at: At, tick: number, news: News = {}): Input {
+    const { cueIn = Infinity, holds, marked } = news;
     const poised = cueIn > 0 && cueIn <= POISED;
     const { part, since } = this.stance;
-    if (tick - since >= STEP[part]) {
+    if (marked) this.leave(marked, at, tick);
+    else if (tick - since >= STEP[part]) {
       if (part !== "stand") this.go(NEXT[part], tick);
       // No step that a cue would cut short.
       else if (cueIn <= 0 || cueIn > POISED + STEP.walk + STEP.ready) {
@@ -87,7 +99,10 @@ export class Footwork {
     }
     const walks = this.stance.part === "walk";
     const fights =
-      this.stance.part === "stand" && !poised && tick >= this.opens.fire;
+      this.stance.part === "stand" &&
+      !poised &&
+      !holds &&
+      tick >= this.opens.fire;
     return {
       ...input,
       ...this.steadyAim(input, at, tick),
@@ -100,8 +115,25 @@ export class Footwork {
     };
   }
 
+  /** Walks out of a mark by one straight way, till nothing marks it. */
+  private leave(mark: At, at: At, tick: number) {
+    if (!this.leaving) {
+      const out = Math.atan2(at.y - mark.y, at.x - mark.x);
+      const ways = WAYS.map((off): Spot => [
+        Math.cos(out + off),
+        Math.sin(out + off),
+      ]);
+      this.way = ways.find((way) => this.free(stepped(at, way))) ?? ways[0];
+      this.heads = stepped(at, this.way);
+    }
+    // Each tick anew: its walk ends one tick past the mark's rim.
+    this.go("walk", tick - STEP.walk + 1);
+    this.leaving = true;
+  }
+
   private go(part: Stance["part"], tick: number) {
     this.stance = { part, since: tick };
+    this.leaving = false;
     if (part === "stand") this.heads = undefined;
   }
 
@@ -153,7 +185,7 @@ export function steady(
   free: Free,
   places: Map<string, Spot>,
   opens: { steps: number; fire: number },
-  now: () => { tick: number; cueIn: (seat: string) => number | undefined },
+  now: () => { tick: number; news: (seat: string) => News },
 ) {
   const decide = arena.botInput.bind(arena);
   const taken = (seat: string) =>
@@ -169,8 +201,8 @@ export function steady(
     ]),
   );
   arena.botInput = (bot: any, input: Input) => {
-    const { tick, cueIn } = now();
+    const { tick, news } = now();
     const decided = decide(bot, input);
-    return feet.get(bot.id)?.move(decided, bot, tick, cueIn(bot.id)) ?? decided;
+    return feet.get(bot.id)?.move(decided, bot, tick, news(bot.id)) ?? decided;
   };
 }

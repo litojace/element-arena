@@ -16,7 +16,9 @@ import type { Shot } from "../../app-store/preview/director";
 import { FPS } from "../../app-store/preview/film";
 import { bossOnCue, seedRolls } from "./boss";
 import { inPicture, track } from "./camera";
+import { twitches } from "./faces";
 import { steady } from "./footwork";
+import { markOver } from "./marks";
 import { WARM_UP, type Scene } from "./scene";
 import { SCENES } from "./scenes";
 import { BOSS_SIDE, mayStepTo, wellSeen } from "./standing";
@@ -24,6 +26,8 @@ import { turnsOf, type Turns } from "./turns";
 
 /** Event ids well above any the harness's client has seen. */
 const SERIAL = 100_000;
+/** How long a volley's swings are let off (s). */
+const VOLLEY = 0.2;
 /** A cooldown (s) no scene is long enough to see the end of. */
 const NOT_YET = 60;
 
@@ -70,6 +74,8 @@ export type Play = {
   lost: number;
   /** When its hit, or each blow of its boss, lands (s). */
   blows: number[];
+  /** Faces its boss held too shortly to be read (faces.ts). */
+  twitches: number;
   /** How each fighter turns; a boss is a script's, not its own. */
   turns: Map<string, Turns>;
   /** Every tick, warm-up first: what the client is sent, and who is where. */
@@ -111,11 +117,19 @@ export function play(name: string, seed: number): Play {
       },
       () => ({
         tick: frame + scene.warm,
-        cueIn: (seat) =>
-          scene.cues
+        news: (seat) => ({
+          cueIn: scene.cues
             .filter((cue) => cue[1] === seat)
             .map(([at]) => Math.round(at * FPS) - frame)
             .find((left) => left > 0),
+          holds: scene.volleys?.every(
+            (at) => frame < at * FPS || frame > (at + VOLLEY) * FPS,
+          ),
+          marked:
+            scene.leaves && seat in scene.leaves
+              ? markOver(arena, seat, scene.leaves[seat])
+              : undefined,
+        }),
       }),
     );
   const frames = Math.round(scene.seconds * FPS);
@@ -169,6 +183,7 @@ export function play(name: string, seed: number): Play {
     blows:
       scene.boss?.attacks.map(({ lands }) => lands) ??
       [scene.blow ?? lands ?? []].flat(),
+    twitches: twitches(snaps, scene.warm),
     turns: turnsOf(snaps, scene.warm, (id) => SEATS.includes(id)),
     snaps,
     where,

@@ -59,7 +59,7 @@ describe("a filmed fighter's footwork", () => {
   it("holds its swing before its own cue, which would fall away", () => {
     const feet = new Footwork(PLACE, everywhere, OPENS);
     const at = { x: 100, y: 100 };
-    expect(feet.move(shuffle(0), at, 0, 5)).toMatchObject({
+    expect(feet.move(shuffle(0), at, 0, { cueIn: 5 })).toMatchObject({
       basic: false,
       skill: -1,
     });

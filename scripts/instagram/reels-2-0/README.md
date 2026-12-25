@@ -20,6 +20,8 @@ Reel is the middle of a sideways screen filmed 1920 pixels high.
 | `footwork.ts`                                       | how the filmed fighters move: they stand and face, and take a clear step now and then |
 | `standing.ts`                                       | where one may stand: in sight, clear of the others, their blows and fire              |
 | `turns.ts`                                          | counts how often each one turns; `cast.ts` refuses a fight that is not calm           |
+| `faces.ts`                                          | counts the faces a boss holds too shortly to be read                                  |
+| `marks.ts`                                          | the warning circles a fighter stands in, and walks out of                             |
 | `cast.ts`                                           | plays each fight: its `seed`, or the best of many                                     |
 | `camera.ts`                                         | the upright picture's camera, for the film and for the casting                        |
 | `record.spec.ts`                                    | films them (`SCENES=a,b`, `STILLS=6` for a few frames)                                |
@@ -53,6 +55,8 @@ that a hit's push makes is not counted.
 
 No step ends on a friend's way to its foe, whose blows would cover it, in a
 burning pool, or where a boss that dives comes up (`standing.ts`).
+Where a scene says so (`leaves`), one that stands in a warning circle sees it
+after a moment and walks out; one that sees it late is caught.
 Nobody may stand behind one of the court's blocks from its foe: shots and blows
 stop at it.
 
@@ -85,6 +89,12 @@ seven raid bosses, one attack each, two for the first and the last. The boss
 stands where `raid-scenes.ts` puts it and attacks only on cue, so each blow
 falls two beats after its cut. Prismell's is its light shield bursting: the
 script answers the relay at once, as if the party had carried the light over.
+
+A boss pulls a hurt face for 0.17 s at each blow, so blows one by one make its
+face twitch. The party strikes in volleys instead (`volleys`), with a rest
+between, and `cast.ts` keeps no fight whose boss holds more than two faces for
+under 0.2 s (`faces.ts`). Snoozaku's stars fall in a ring wider than the usual
+picture, so its shot stands further back, with two friends on the ring.
 
 The cover is its own shot, `raid-cover`: the ram's stomp with the four friends
 standing between the slabs, which the game draws see-through over whoever is

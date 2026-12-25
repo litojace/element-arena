@@ -7,6 +7,7 @@
  *   npx tsx scripts/instagram/reels-2-0/cast.ts [seeds=60] [scene,scene]
  */
 import { mkdirSync, writeFileSync } from "node:fs";
+import { FACES } from "./faces";
 import { play } from "./play";
 import { OUT } from "./plan";
 import { quiet } from "./quiet";
@@ -20,18 +21,28 @@ const FIGHT = 0.3;
 const WINS = 4;
 /**
  * Score lost for a whole shot with one fighter out of good sight, for one with
- * two lost to the eye, when the scene's own hit misses its time, and for each
- * fighter that turns too much: neither of the last two is ever kept.
+ * two lost to the eye, when the scene's own hit misses its time, for each
+ * fighter that turns too much, and for a boss whose face twitches: none of the
+ * last three is ever kept.
  */
-const COSTS = { unseen: 500, lost: 600, missed: 10_000, jerky: 10_000 };
+const COSTS = {
+  unseen: 500,
+  lost: 600,
+  missed: 10_000,
+  jerky: 10_000,
+  twitchy: 10_000,
+};
 
 type Take = { seed: number; score: number; damage: number } & Pick<
   ReturnType<typeof play>,
-  "hurt" | "unseen" | "lands" | "lost"
+  "hurt" | "unseen" | "lands" | "lost" | "twitches"
 > & { /** Fighters that do not turn calmly (turns.ts). */ jerky: number };
 
 function take(name: string, seed: number): Take {
-  const { damage, hurt, unseen, lands, lost, turns } = play(name, seed);
+  const { damage, hurt, unseen, lands, lost, turns, twitches } = play(
+    name,
+    seed,
+  );
   const jerky = [...turns.values()].filter((t) => !calm(t)).length;
   const { seconds, lands: own, hero } = SCENES[name];
   const score =
@@ -39,6 +50,7 @@ function take(name: string, seed: number): Take {
     COSTS.unseen * unseen -
     COSTS.lost * lost -
     COSTS.jerky * jerky -
+    (twitches > FACES.twitches ? COSTS.twitchy : 0) -
     (own && lands === null ? COSTS.missed : 0);
   return {
     seed,
@@ -49,6 +61,7 @@ function take(name: string, seed: number): Take {
     unseen,
     lands,
     lost,
+    twitches,
   };
 }
 
@@ -74,6 +87,10 @@ for (const name of only) {
   if (kept.jerky)
     throw new Error(
       `${name}: ${kept.jerky} fighters turn too much in the calmest of ${takes.length} fights: ${JSON.stringify([...play(name, kept.seed).turns])}`,
+    );
+  if (kept.twitches > FACES.twitches)
+    throw new Error(
+      `${name}: its boss's face twitches ${kept.twitches} times in the calmest of ${takes.length} fights`,
     );
   const dump = (suffix: string, what: unknown) =>
     writeFileSync(`${OUT}/dumps/${name}${suffix}.json`, JSON.stringify(what));
