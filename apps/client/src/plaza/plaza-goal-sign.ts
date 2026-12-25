@@ -41,8 +41,8 @@ const ROW = 24;
 /** Room kept between the sign and a HUD box. */
 const GAP = COVER_MARGIN + 2;
 /** How much farther from the goal the sign may stand to hide nobody (screen
- *  px): about its own width, so it is still that goal's. */
-const ASIDE = 150;
+ *  px): a little over its own width, so it is still on that goal's side. */
+const ASIDE = 180;
 
 /** Where somebody standing at (x, y) in the world is on the screen, their
  *  name included. */

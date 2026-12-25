@@ -186,7 +186,9 @@ The sign stands at the goal the ball went into, on the pitch's side of its
 mouth. When it is scored, `plaza-goal-sign.ts` finds the nearest place to that
 where no HUD box, nor a toast up at the time, touches the words at any point of
 their rise, always under the top row; with the goal off the screen,
-that is the edge on its side. It is worked out once, from the boxes the name
+that is the edge on its side. The keeper always stands there, and often the
+scorer: the sign steps aside for them, by at most 180 px of the screen more
+than it needs for the HUD. It is worked out once, from the boxes the name
 tags already use, and kept in screen pixels while it shows. News of a goal
 reaches everyone in the Plaza: only those within 200 px of the pitch see the
 sign. There it is all that tells a goal: no toast and no news line stand over
