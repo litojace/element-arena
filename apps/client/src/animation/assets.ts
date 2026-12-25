@@ -25,7 +25,7 @@ import {
   redesignPivot,
 } from "../champion-redesign/registry";
 import type { Facing } from "./controller";
-import { onlyLit, withoutDefs } from "./light-copies";
+import { hiddenReach, onlyLit, withoutDefs } from "./light-copies";
 import {
   holdsMirror,
   isMirrorOf,
@@ -280,6 +280,11 @@ export interface LumeLayer {
 export const lumeLayers = new Map<string, LumeLayer[]>();
 const LUME =
   /<g class="lume" data-lume="(pulse|blink|chase|twinkle)" data-i="(\d+)"/g;
+/** A view box as a filter's, a mask's or a rectangle's place and size. */
+function boxOf(viewBox: string) {
+  const [x, y, w, h] = viewBox.trim().split(/[\s,]+/);
+  return `x="${x}" y="${y}" width="${w}" height="${h}"`;
+}
 /**
  * The glow's region is the whole picture (userSpaceOnUse), never a share of
  * the glowing piece's own box: a flat piece (a halo's ellipse, a few units
@@ -305,8 +310,7 @@ const LUME =
  * chase of tiles, Glacelle's Hua Yun bib) never light each other white.
  */
 export function lumeStyle(viewBox: string) {
-  const [x, y, w, h] = viewBox.trim().split(/[\s,]+/);
-  const box = `x="${x}" y="${y}" width="${w}" height="${h}"`;
+  const box = boxOf(viewBox);
   return (
     `<defs><filter id="lume-glow" filterUnits="userSpaceOnUse" ${box}><feGaussianBlur in="SourceGraphic" stdDeviation="2.6" result="b"/>` +
     `<feMerge result="m"><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="b"/></feMerge>` +
@@ -345,12 +349,11 @@ const CUT_STYLE =
  * without what it never shows (light-copies.ts).
  */
 function lumeCut(svg: string, viewBox: string, lean: boolean) {
-  const [x, y, w, h] = viewBox.trim().split(/[\s,]+/);
-  const box = `x="${x}" y="${y}" width="${w}" height="${h}"`;
+  const box = boxOf(viewBox);
   const open = svg.indexOf(">", svg.indexOf("<svg")) + 1;
   const drawn = svg.slice(open, svg.lastIndexOf("</svg>"));
   const art = lean ? withoutDefs(drawn) : drawn;
-  const pieces = lean ? onlyLit(art, 'class="lume"') : art;
+  const pieces = lean ? hiddenReach(box) + onlyLit(art, 'class="lume"') : art;
   const grey = LIGHT_ON_OWN_PART.toFixed(3);
   // Flat colour, the alpha raised so a faint piece is still cut whole, the
   // edge softened a little (a hard cut stair-steps on a texture drawn one
@@ -388,7 +391,7 @@ function lumeLayerSvg(
   return (
     marked.slice(0, open) +
     lumeStyle(viewBox) +
-    `<g mask="url(#lume-cut)"><g filter="url(#lume-glow)">${lean ? onlyLit(art, "lume-on") : art}</g></g>` +
+    `<g mask="url(#lume-cut)"><g filter="url(#lume-glow)">${lean ? hiddenReach(boxOf(viewBox)) + onlyLit(art, "lume-on") : art}</g></g>` +
     cut +
     marked.slice(close)
   );
@@ -427,16 +430,12 @@ export function lumeDrawings(
     return { layer, svg: lumeLayerSvg(marked, viewBox, cut, lean) };
   });
 }
-/** What wear.ts marks a tailored costume's pieces with. */
-const TAILORED = "skin-tailored";
-/** A part's light layers as textures; a tailored costume's, which draws more, lean. */
+/** A part's light layers as textures, lean. */
 function lumeAssets(base: RigAsset, svg: string): RigAsset[] {
-  const drawn = lumeDrawings(svg, svg.includes(TAILORED)).map(
-    ({ layer, svg }) => ({
-      layer: { ...layer, key: base.key + layer.key },
-      svg,
-    }),
-  );
+  const drawn = lumeDrawings(svg, true).map(({ layer, svg }) => ({
+    layer: { ...layer, key: base.key + layer.key },
+    svg,
+  }));
   if (!drawn.length) return [];
   lumeLayers.set(
     base.key,
