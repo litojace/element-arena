@@ -59,7 +59,9 @@ const early = (page: Page) =>
 test("asked once after sign-in, and a yes opens the Lobby", async ({
   page,
 }, info) => {
-  await open(page, { agreed: null, slow: 1200 });
+  // Longer than the profile itself waits for its extras (accounts.ts,
+  // PROFILE_EXTRAS_MS, 4 s): only the Terms hold the Lobby back by then.
+  await open(page, { agreed: null, slow: 4300 });
   await expect(panel(page)).toBeVisible({ timeout: 30_000 });
   // The loading screen lifts for it: the panel needs the player.
   await expect(page.locator("#server-startup")).toHaveCount(0);
@@ -70,6 +72,12 @@ test("asked once after sign-in, and a yes opens the Lobby", async ({
   await page.locator("[data-terms-agree]").click();
   await expect(lobby(page)).toBeVisible({ timeout: 30_000 });
   expect(await yes(page)).toEqual([{ version: VERSION }]);
+  await expect(panel(page)).toHaveCount(0);
+});
+
+test("a late word that nothing is due opens the Lobby", async ({ page }) => {
+  await open(page, { agreed: VERSION, slow: 4300 });
+  await expect(lobby(page)).toBeVisible({ timeout: 30_000 });
   await expect(panel(page)).toHaveCount(0);
 });
 
