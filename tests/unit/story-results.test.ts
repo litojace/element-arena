@@ -309,9 +309,9 @@ describe("the sheet", () => {
     const first = html.slice(0, html.indexOf("is-chest"));
     expect(first).toContain(">50<");
     expect(first).not.toContain(">110<");
-    // Drawn closed and open, one over the other.
-    expect(count(/story-chest-closed/g)).toBe(1);
-    expect(count(/story-chest-open/g)).toBe(1);
+    // Drawn ready and open, one over the other.
+    expect(count(/class="chest-art is-ready"/g)).toBe(1);
+    expect(count(/class="chest-art is-open"/g)).toBe(1);
   });
 
   // The title comes by its English name; titleTag reads its tier from that

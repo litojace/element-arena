@@ -327,12 +327,16 @@
   :root[data-ui="poster"] .story-sheet .story-goals li {
     min-height: 40px;
   }
+  :root[data-ui="poster"] .story-sheet .story-pay > .story-chest {
+    width: 66px;
+    height: 60px;
+  }
 }
 
 /* A star chest this win opened (story-results.ts, chest-reveal.ts): its
-   own card under the first clear, the chest (closed and open drawn one
-   over the other; at rest only the open one shows), its stars and what it
-   held. Gold while closed, cream once open (chest-art.ts). */
+   own card under the first clear, the chest (story-chests.css; ready
+   and open drawn one over the other; at rest only the open one shows), its
+   stars and what it held. */
 :root[data-ui="poster"] .story-sheet .story-pays {
   display: grid;
   gap: 8px;
@@ -355,15 +359,19 @@
 :root[data-ui="poster"] .story-sheet .story-chest {
   position: relative;
   grid-row: span 2;
-  width: 40px;
-  height: 35px;
+  width: 52px;
+  height: 47px;
+  /* Room above for the crest of the grandest one, lifted. */
+  margin: 4px 2px 0;
 }
-:root[data-ui="poster"] .story-sheet .story-chest .wt-chest-art {
+/* Two lines, as its string breaks: what happened, then its stars. */
+:root[data-ui="poster"] .story-sheet .story-pay.is-chest .story-pay-head {
+  white-space: pre-line;
+}
+:root[data-ui="poster"] .story-sheet .story-chest > .chest-art {
   position: absolute;
   inset: 0;
   width: 100%;
-  height: 100%;
-  margin: 0;
 }
 :root[data-ui="poster"] .story-sheet .story-chest {
   /* Its ink edge is lost on the ink sheet: a faint cream rim instead. */
@@ -371,7 +379,7 @@
     0 0 1px color-mix(in srgb, var(--paper) 55%, transparent)
   );
 }
-:root[data-ui="poster"] .story-sheet .story-chest-closed {
+:root[data-ui="poster"] .story-sheet .story-chest > .is-ready {
   opacity: 0;
 }
 :root[data-ui="poster"] .story-sheet .story-pay.is-chest .story-pay-row {
