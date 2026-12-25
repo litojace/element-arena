@@ -1,5 +1,8 @@
 # Rare and Epic fashion collections
 
+> Prices here are the ones the items were designed at, which apps 1.x still
+> show and pay. Since 2.0 they cost more: [coin-packs.md](coin-packs.md).
+
 Six collections add 108 champion skins: three Rare and three Epic for each of the
 18 champions. Each champion now has 14 skins (3 Common, 5 Rare, 5 Epic and
 1 Mythical). Common and Mythical designs and ownership are unchanged.

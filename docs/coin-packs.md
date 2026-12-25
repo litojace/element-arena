@@ -80,6 +80,13 @@ still pays what its buyer saw.
    or `refunded`. Google Play purchases are consumed by the server after the
    credit. Anything else stays unfinished and is sent again at the next start.
 
+In the app (`apps/client/src/iap/`): `store-plugin.ts` talks to the store,
+`store-server.ts` sends a receipt, `coin-purchase.ts` holds the state and the
+order above, `shop-store.ts` joins it to the Shop. A 202 (Ask to Buy, a payment
+still clearing) says "waiting"; any error says the purchase is safe and keeps
+it. `accounts.ts` sends what is left at each sign-in and forgets the last
+player's state at sign-out.
+
 Guests save their account first (they get no token). Bought coins never
 expire. Ledger reasons are `iap-coins`, `iap-coins-refund` and
 `iap-coins-restored`: economy reviews leave out every reason that starts with
@@ -105,6 +112,30 @@ product.
 `COIN_PACKS_ENABLED=on` on the Render web service puts them on sale. It is off
 by default and apart from the Founder pack's. Purchases already paid for are
 credited while it is off.
+
+### The screen
+
+`coin-shelf.ts`, styled in `themes/poster/coin-shelf.css`:
+
+- On the Shop's **Today** tab, under the Founder pack and the deal of the day.
+- Five tiles, three small and two wide: the picture, the coins, and one gold
+  button with **the store's own price**, written as the store writes it. No
+  price in the client, no "best value", no countdown.
+- A pack the store gives no price for isn't there; with none at all, neither
+  is the shelf. So the website and Android show nothing.
+- The line under the heading (what became of a purchase, or that a guest saves
+  the account first) stays in sight while the packs scroll.
+- **Too few coins:** the bar of an item, the cart and a pet's skin offers "Buy
+  coins" beside "Earn coins", in the place of the Buy that can't be pressed.
+  It opens the shelf. Without packs on sale the bar is as it was.
+
+`tests/visual/coin-packs.spec.ts` holds all of it, in six languages.
+
+### The pictures
+
+`pack-art/`: `kit.ts` (the pen, the light, the coins) and `containers.ts` (one
+drawing a pack, smallest first). The owner picks the direction; until then the
+first one stands in.
 
 ### Known limits
 

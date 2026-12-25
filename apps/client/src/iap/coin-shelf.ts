@@ -6,6 +6,7 @@
  * Colours (docs/ui-themes.md): each pack's coins read in gold, as every coin
  * amount does, and its one button is gold and says the store's own price.
  */
+import { COIN_PACKS } from "../../../../packages/shared/src/coin-packs";
 import { t } from "../i18n";
 import { coinIcon } from "../menu-icons";
 import { coins } from "../shop-ui";
@@ -13,10 +14,16 @@ import { actions, button, esc } from "../ui/components";
 import { coinOffers, coinPacksState, type CoinOffer } from "./coin-purchase";
 import { packPicture } from "./pack-art";
 
+/** The two biggest take the wider tiles, whichever packs the store prices. */
+const WIDE = new Set(COIN_PACKS.slice(-2).map((p) => p.productId));
+/** Past this many characters ("Rp 329.000,00") a price takes smaller type. */
+const LONG_PRICE = 9;
+
 function packTile(pack: CoinOffer, canBuy: boolean) {
   const { busy } = coinPacksState();
   const amount = t("shop.founder.coins", { coins: coins(pack.coins) });
-  return `<li class="coin-pack" data-coin-pack="${esc(pack.productId)}"><span class="coin-pack-art" aria-hidden="true">${packPicture(pack.productId)}</span><b class="coin-pack-amount">${coinIcon("coin-pack-coin")}<span>${esc(coins(pack.coins))}</span></b>${button(
+  const size = `${WIDE.has(pack.productId) ? " is-wide" : ""}${pack.price.length > LONG_PRICE ? " is-long-price" : ""}`;
+  return `<li class="coin-pack${size}" data-coin-pack="${esc(pack.productId)}"><span class="coin-pack-art" aria-hidden="true">${packPicture(pack.productId)}</span><b class="coin-pack-amount">${coinIcon("coin-pack-coin")}<span>${esc(coins(pack.coins))}</span></b>${button(
     pack.price,
     {
       kind: "primary",
