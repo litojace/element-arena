@@ -45,7 +45,8 @@ branch is named (that branch is PR #1675).
     backdrop behind them**, by `story-captions.spec.ts` (contrast needs 4.5;
     the worst, ch4.edge `dont-look-down`, had 1.6). The spec comes with
     chapter 7, so main turns red if a chapter goes in after it without its own
-    mend. Every chapter needs 50db515df first (the kit: a caption's top, its
+    mend. Every chapter first merges `claude/story-caption-kit` (61c3d20dd, on
+    #1675: here it is 50db515df; a caption's top, its
     right side, ink words, a darker memory). Then: chapter 2 a01121ce3,
     3405a531b, a235b71ce; chapter 3 069110e39; chapter 4 f54a6d519, 370eacfb0,
     e5ab9edb7; chapter 5 f810a5706; the finale 8298a6333. Mostly the camera or the
