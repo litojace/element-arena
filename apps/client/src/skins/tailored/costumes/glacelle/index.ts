@@ -1,7 +1,7 @@
 import { group, mirrored, type Pt } from "../../../../champion-redesign/kit";
 import { neckRing, soulLock } from "../../props/silver";
 import type { Kit, Piece, TailoredCostume, TailorView } from "../../types";
-import { feastCap, turban } from "./headdress";
+import { feastCap, turban, type Headdress } from "./headdress";
 import { belt, jacket, skirt, sleeveCap, type SkirtCut } from "./hemp";
 
 /**
@@ -54,10 +54,11 @@ interface Direction {
   cut: SkirtCut;
   flare: number;
   rings: number;
-  head: (dir: TailorView["dir"]) => Piece;
+  head: Headdress;
 }
 const costume = ({ cut, flare, rings, head }: Direction): TailoredCostume => ({
   dress({ dir }) {
+    const worn = head(dir);
     return {
       ...sleevesOf(dir, flare),
       body: {
@@ -67,11 +68,14 @@ const costume = ({ cut, flare, rings, head }: Direction): TailoredCostume => ({
           belt(dir, dir === "up")(k) +
           (dir === "up" ? silver(dir, rings)(k) : ""),
       },
-      // Over the sleeves and under the chin, which hides where the rings close.
-      ...(dir !== "up" && {
-        earFar: { under: (k) => group(silver(dir, rings)(k), TORSO_ON_HEAD) },
-      }),
-      flame: { over: head(dir) },
+      flame: worn.flame,
+      // The rings lie over the sleeves, and the chin hides where they close.
+      head: {
+        ...worn.head,
+        ...(dir !== "up" && {
+          under: (k: Kit) => group(silver(dir, rings)(k), TORSO_ON_HEAD),
+        }),
+      },
     };
   },
 });

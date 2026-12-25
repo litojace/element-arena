@@ -113,8 +113,8 @@ export const lotusCollar = (k: Kit, dir: TailorView["dir"]) => {
       .slice(1, -1)
       .map(([x, y]) => dot(x, y, 1.3, 1.3, "#fffaf0"))
       .join("") +
-    // A knot of gold at each end of the band.
-    [band[0], band[band.length - 1]]
+    // A knot of gold on each shoulder: from the side, only the near one.
+    (side ? [band[4]] : [band[0], band[8]])
       .map(
         ([x, y]) =>
           dot(x, y, 4.2, 4.2, GOLD_DEEP) +

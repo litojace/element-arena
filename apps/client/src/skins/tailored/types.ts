@@ -26,6 +26,12 @@ export interface TailoredLayer {
 }
 export type TailoredLayers = Partial<Record<CreaturePart, TailoredLayer>>;
 export interface TailoredCostume {
+  /**
+   * Where its lamp's candle burns, on the body and in the picture's own units
+   * (as the rig's mounts take them), for the living flame the rig draws over
+   * it (legend-props.ts). None: only the drawn one burns.
+   */
+  candle?: (dir: "down" | "left") => { x: number; y: number };
   /** Takes off what the champion itself holds (SkinArt.heldOff). */
   heldOff?: boolean;
   dress: (view: TailorView) => TailoredLayers;

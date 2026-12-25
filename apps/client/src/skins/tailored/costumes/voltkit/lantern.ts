@@ -45,28 +45,32 @@ const carried =
       bambooRod(grip, star, 4) + starLantern(k, "star", { x, y, r, facing })
     }</g>`;
   };
+/** Where the slung lantern's candle burns in the picture (creature-design.ts, FRAME). */
+export const slungCandle = (dir: "down" | "left") => {
+  const { x, y } = POLE[dir].lantern;
+  return { x: 100 + (x - 100) * 0.86, y: 172 + (y - 172) * 0.86 };
+};
+/**
+ * In profile the far arm would swing the star up behind the head in a cast:
+ * the rod is stuck through the sash instead, and goes with the body.
+ */
+export const tuckedLantern = carried({
+  paw: [71, 151],
+  star: [-54, -20],
+  r: 24,
+  facing: 0.92,
+});
 /** How far a raised arm is turned back (IN_PAWS, raised-arm.ts). */
 const RAISED_TURN = 95;
+/** From the front and from behind: in the paw. */
 export const lanternArm = ({ dir, arms }: TailorView): TailoredLayers => {
-  if (dir === "left")
-    return {
-      armL: {
-        under: carried({
-          paw: [71, 151],
-          star: [-54, -20],
-          r: 24,
-          facing: 0.92,
-        }),
-      },
-    };
+  if (dir === "left") return {};
   const way = dir === "up" ? 1 : -1,
-    name = dir === "up" ? "armR" : "armL";
-  const raised = arms === "raised";
-  const paw: Pt = raised ? [100 + way * 16, 151] : [100 + way * 32, 151];
+    raised = arms === "raised";
   return {
-    [name]: {
+    [dir === "up" ? "armR" : "armL"]: {
       under: carried({
-        paw,
+        paw: [100 + way * (raised ? 16 : 32), 151],
         star: [way * 48, -50],
         r: 25,
         turn: raised ? way * RAISED_TURN : 0,

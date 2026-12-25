@@ -3,7 +3,7 @@ import { drape } from "../../drape";
 import { clothFill } from "../../fabric";
 import { fading, fold } from "../../folds";
 import { coin, pompom, SILVER, SILVER_DARK } from "../../props/silver";
-import type { Kit, TailorView } from "../../types";
+import type { Kit, Piece, TailoredLayers, TailorView } from "../../types";
 import { HEMP, STITCH, stitchedBand } from "./hemp";
 
 /**
@@ -52,8 +52,27 @@ const turn = (
     ) + line(smooth(middle, false), HEMP.light, 1.2, 0.6),
   );
 };
+/** The end of the strip, from behind: tucked in and left to hang. */
+const stripEnd: Piece = (k) =>
+  k.form(
+    "M119 64Q129 70 131.4 82Q132 94 128 105L118.6 102.6Q121 92 119 83Q117 74 111.6 70Z",
+    clothFill(k, "end", HEMP, [116, 72, 133, 78]),
+    fold(
+      k,
+      "e0",
+      [
+        [117, 68],
+        [125, 82],
+        [123.4, 104],
+      ],
+      5,
+      HEMP,
+    ) +
+      line("M118 99L129.6 101.6", STITCH.red, 3) +
+      line("M118.6 96.4L130.2 99M117.6 101.6L129 104.2", STITCH.yellow, 1),
+  );
 /** Wound low in crossing turns, the last one stitched, coins along the brow. */
-export const turban = (dir: TailorView["dir"]) => (k: Kit) => {
+const wound = (dir: TailorView["dir"]) => (k: Kit) => {
   const side = dir === "left",
     [l, r] = edgesOf(side),
     mid = (l + r) / 2;
@@ -130,28 +149,7 @@ export const turban = (dir: TailorView["dir"]) => (k: Kit) => {
         ),
     ) +
     (dir === "up"
-      ? // The end of the strip, tucked in and left to hang.
-        k.form(
-          "M119 64Q129 70 131.4 82Q132 94 128 105L118.6 102.6Q121 92 119 83Q117 74 111.6 70Z",
-          clothFill(k, "end", HEMP, [116, 72, 133, 78]),
-          fold(
-            k,
-            "e0",
-            [
-              [117, 68],
-              [125, 82],
-              [123.4, 104],
-            ],
-            5,
-            HEMP,
-          ) +
-            line("M118 99L129.6 101.6", STITCH.red, 3) +
-            line(
-              "M118.6 96.4L130.2 99M117.6 101.6L129 104.2",
-              STITCH.yellow,
-              1,
-            ),
-        )
+      ? ""
       : coins(
           on.along(78, side ? -0.8 : -0.72, side ? 0.5 : 0.72, side ? 6 : 7),
           2.5,
@@ -159,8 +157,23 @@ export const turban = (dir: TailorView["dir"]) => (k: Kit) => {
   );
 };
 
+/** Wool balls on a silver chain, hung from the cap at each temple. */
+const templeWool =
+  (dir: TailorView["dir"]): Piece =>
+  (k) => {
+    const strand = (x: number, way: 1 | -1, name: string) =>
+      line(`M${x} 76Q${x + way * 4} 90 ${x + way * 2} 106`, SILVER_DARK, 2.4) +
+      `<path d="M${x} 76Q${x + way * 4} 90 ${x + way * 2} 106" fill="none" stroke="${SILVER}" stroke-width="1.3" stroke-dasharray="1.6 1.2"/>` +
+      pompom(k, `${name}1`, [x + way * 2.6, 86], 4.4, YELLOW) +
+      pompom(k, `${name}2`, [x + way * 3.4, 95.6], 4.4, GREEN) +
+      pompom(k, `${name}3`, [x + way * 2, 107], 6, RED);
+    const [l, r] = edgesOf(false);
+    return dir === "left"
+      ? strand(118, 1, "s")
+      : strand(l - 1, -1, "l") + strand(r + 1, 1, "r");
+  };
 /** A stiff round cap set low between the horns: two stitched rounds, coins, wool at the temples. */
-export const feastCap = (dir: TailorView["dir"]) => (k: Kit) => {
+const stiffCap = (dir: TailorView["dir"]) => (k: Kit) => {
   const side = dir === "left",
     [l, r] = edgesOf(side),
     mid = (l + r) / 2;
@@ -171,16 +184,7 @@ export const feastCap = (dir: TailorView["dir"]) => (k: Kit) => {
   ]);
   const wall = on.band(44, 78);
   const beads = on.along(44.6, -0.92, 0.92, 9);
-  const strand = (x: number, way: 1 | -1, name: string) =>
-    line(`M${x} 76Q${x + way * 4} 90 ${x + way * 2} 106`, SILVER_DARK, 2.4) +
-    `<path d="M${x} 76Q${x + way * 4} 90 ${x + way * 2} 106" fill="none" stroke="${SILVER}" stroke-width="1.3" stroke-dasharray="1.6 1.2"/>` +
-    pompom(k, `${name}1`, [x + way * 2.6, 86], 4.4, YELLOW) +
-    pompom(k, `${name}2`, [x + way * 3.4, 95.6], 4.4, GREEN) +
-    pompom(k, `${name}3`, [x + way * 2, 107], 6, RED);
   return (
-    (side
-      ? strand(118, 1, "s")
-      : strand(l - 1, -1, "l") + strand(r + 1, 1, "r")) +
     // Its flat top, seen just over the front edge, and the wool ball on it.
     k.form(
       `M${l + 9} 43Q${mid} 25 ${r - 9} 43Q${mid} 47 ${l + 9} 43Z`,
@@ -250,3 +254,16 @@ export const feastCap = (dir: TailorView["dir"]) => (k: Kit) => {
     )
   );
 };
+
+/** A headdress: what sits on the crest, and what hangs from it on the head. */
+export type Headdress = (
+  dir: TailorView["dir"],
+) => Pick<TailoredLayers, "head" | "flame">;
+export const turban: Headdress = (dir) => ({
+  ...(dir === "up" && { head: { over: stripEnd } }),
+  flame: { over: wound(dir) },
+});
+export const feastCap: Headdress = (dir) => ({
+  head: { over: templeWool(dir) },
+  flame: { over: stiffCap(dir) },
+});

@@ -7,7 +7,7 @@ import { hatShade, poemHat, strap, type HatFit } from "../../props/poem-hat";
 import { flying } from "../../ribbon";
 import { otherArm, raisedArm, sleeve, type SleeveCut } from "../../sleeve";
 import type {
-  Kit,
+  Piece,
   TailoredCostume,
   TailoredLayers,
   TailorView,
@@ -111,15 +111,20 @@ const JAW: Pt[] = [
   [97, 123.6],
   [108, 122.4],
 ];
-const hat = (dir: TailorView["dir"]) => (k: Kit) => {
-  const run = STRAP[dir];
-  return (
-    hatShade(k, HAT[dir], INK) +
-    (run ? strap(run, INK, 2.4) : "") +
-    (dir === "left" ? line(smooth(JAW, false), INK, 2.1) : "") +
-    poemHat(k, dir, HAT[dir])
-  );
-};
+/** What the hat does to the head under it: its shade, its strap, its ribbons. */
+const underHat =
+  (dir: TailorView["dir"], ribbons: boolean): Piece =>
+  (k) => {
+    const run = STRAP[dir];
+    return (
+      hatShade(k, HAT[dir], INK) +
+      (ribbons ? (RIBBONS[dir] ?? []) : [])
+        .map((points, i) => flying(k, `tail${i}`, points, [4, 9], VIOLET))
+        .join("") +
+      (run ? strap(run, INK, 2.4) : "") +
+      (dir === "left" ? line(smooth(JAW, false), INK, 2.1) : "")
+    );
+  };
 
 const legsAt = (dir: TailorView["dir"]) =>
   dir === "left" ? [88, 112] : [83, 117];
@@ -191,12 +196,8 @@ const costume = ({
         over: (k) => underDress(side)(k) + dress(dir, { cut, flowerAt })(k),
       },
       ...(collar && { scarf: { over: (k) => lotusCollar(k, dir) } }),
-      flame: {
-        over: (k) =>
-          (ribbons ? (RIBBONS[dir] ?? []) : [])
-            .map((run, i) => flying(k, `tail${i}`, run, [4, 9], VIOLET))
-            .join("") + hat(dir)(k),
-      },
+      head: { over: underHat(dir, ribbons) },
+      flame: { over: (k) => poemHat(k, dir, HAT[dir]) },
     };
   },
 });

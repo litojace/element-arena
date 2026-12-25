@@ -6,7 +6,7 @@ import { sleeves } from "./sleeves";
 import { mask } from "./headgear";
 import { OPEN, openPanel } from "./open-shirt";
 import { sash } from "./sash";
-import { slung, lanternArm } from "./lantern";
+import { slung, slungCandle, lanternArm, tuckedLantern } from "./lantern";
 import { fanAt } from "./palm-fan";
 
 /**
@@ -18,6 +18,7 @@ import { fanAt } from "./palm-fan";
 
 /** Closer to today's: buttoned shirt, checked scarf, the lantern slung behind. */
 export const VOLTKIT_A: TailoredCostume = {
+  candle: slungCandle,
   dress(view) {
     const { dir } = view;
     return {
@@ -58,7 +59,8 @@ export const VOLTKIT_B: TailoredCostume = {
             }
           : {
               under: (k) =>
-                (side ? fanAt(128, 140, 46)(k) : "") + behindFlap(k, side),
+                (side ? fanAt(128, 140, 46)(k) + tuckedLantern(k) : "") +
+                behindFlap(k, side),
               over: (k) =>
                 sash(k, dir) +
                 (side ? OPEN.side : OPEN.front).map(openPanel(k)).join(""),
