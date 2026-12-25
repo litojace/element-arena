@@ -3,6 +3,30 @@
 Written 24 December against main `7843e678f`, the comic branch `1953775d4`
 and the trial `b02addad7`. Nothing here starts before the LEAD calls it.
 
+## 25 December: main with chapter 1 (`2a6f4bebb`) is in the comic branch
+
+- `claude/story-chapter-5-comic` holds it from `fd8514888` on. 30 files
+  conflicted: 18 of chapter 5's, settled as below; 12 of others', taken from
+  main whole (`c1-*.ts`, `arena-scene.ts`, `localization.md`,
+  `network-performance.md`, `story-stages.test.ts`, `rig-restart.test.ts`,
+  `story-keeper-phase.spec.ts`). Chapters 2 to 4's lines in those 12 come back
+  with their own pull requests.
+- **A branch cut from main cannot compile yet** (tried): chapter 5 needs files
+  of chapters 2 to 4 (`night.ts`, `gardens-build.ts`, `plaza-view.ts`, their
+  stages, lines and Keepers), and its trail needs the shared `land.ts`,
+  `lands.ts` and `vale/`. So the pull request's branch is cut once those three
+  are on main.
+- **For the tools, BASE stays `3f67cdf9d`** (the merge base before this
+  merge): counted from the new merge base, chapter 5's older commits would not
+  be seen as its own.
+- **The trail's branch keeps no main.** It is only a store for the trail's
+  final files, `055a91439`; the joined story `006283445` holds the same files,
+  byte for byte. `story-side-cards.spec.ts` goes with it: its helper
+  `story-trails-open.ts` comes with chapter 4.
+- **Chapter 7's caption test** (`story-captions.spec.ts`) comes later: run it
+  over chapter 5 before the pull request. Its one find, `ch5.dusk` page
+  `note`, is mended.
+
 ## The trap, checked
 
 Joining `claude/story-chapter-5-comic` into chapters 1 to 4 (the trial's
@@ -97,8 +121,10 @@ Not picked: the two 120 Hz commits. Main is merged only after #1656.
    `silent-reverts.py` over the shared files; read each line they print.
 3. The same key or line twice: typecheck, and look at the diff of `en.ts`.
 4. `story-scenery` and `story-trail-paint` tests; paint only what they name.
-5. The whole unit suite. Today's nine known red tests wait for chapters 2 to
-   4 (words, painted trails, the calm lists): green or explained.
+5. The whole unit suite. Without chapters 2 to 4, 15 tests in 8 files are red
+   (their words, stages, stickers, calm lists and trails, and chapter 5's own
+   trail). All 15 are green on the joined story `006283445` with this branch
+   merged in.
 6. Every page, six languages at 667x375; 852x393 and desktop on the final
    head.
 7. `node scripts/merge-lane.mjs`, then ask for a slot.
