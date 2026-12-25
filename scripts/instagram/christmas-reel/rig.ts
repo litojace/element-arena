@@ -103,16 +103,23 @@ async function paint(svg: string, w: number, h: number) {
 
 /** The soft pink on a front view's cheeks (creature-design.ts, `blush`). */
 const BLUSH = /<ellipse[^>]*fill="#ff8fb0" opacity="\.5"[^>]*\/>/g;
-/** A front view's head with its blush kept on the face: the game's ellipses
- *  run a little past the cheeks, which shows at a film's size. */
+/** The dark cheek stripes some front views have (Pyranda's). */
+const STRIPES = /<path[^>]*stroke-width="4"[^>]*opacity="0\.5"[^>]*\/>/g;
+/** A front view's head with its blush and cheek stripes kept on the face: the
+ *  game's run a little past the jaw, which shows at a film's size. The stripes
+ *  keep the head's own scale; the blush sits in the box's plain units, a touch
+ *  smaller and further in than the game's. */
 async function paintHead(svg: string, w: number, h: number) {
-  const pink = svg.match(BLUSH);
-  if (!pink) return paint(svg, w, h);
-  const c = await paint(svg.replace(BLUSH, ""), w, h);
+  const pink = svg.match(BLUSH) ?? [];
+  const stripes = svg.match(STRIPES) ?? [];
+  if (!pink.length && !stripes.length) return paint(svg, w, h);
+  const c = await paint(svg.replace(BLUSH, "").replace(STRIPES, ""), w, h);
   const open = svg.slice(0, svg.indexOf(">") + 1);
+  const scale = svg.match(/<g transform="matrix[^>]*>/)?.[0] ?? "<g>";
+  const marks = `${open}${scale}${stripes.join("")}</g>${pink.join("")}</svg>`;
   const g = c.getContext("2d")!;
   g.globalCompositeOperation = "source-atop";
-  g.drawImage(await paint(`${open}${pink.join("")}</svg>`, w, h), 0, 0);
+  g.drawImage(await paint(marks, w, h), 0, 0);
   return c;
 }
 

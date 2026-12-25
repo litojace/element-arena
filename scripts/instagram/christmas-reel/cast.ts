@@ -146,7 +146,7 @@ export function glacelle(t: number): Actor {
     ease(t, STAR + 0.1, STAR + 0.3);
   p.wings += Math.sin(t * 17) * 0.3 * cheer;
   hop(p, t, [LIGHTS + 0.57, LIGHTS + 1.09, STAR + 0.12], 11, 0.46);
-  // The flake on its nose: a small start, then a smile.
+  // As the camera comes home: a small start, then a smile.
   p.x -= 1.6 * bump(t, HOME - 0.18, HOME + 0.1);
   p.tilt = -0.05 * bump(t, HOME - 0.18, HOME + 0.22);
   p.mood =
@@ -162,8 +162,6 @@ export function glacelle(t: number): Actor {
     pose: p,
   };
 }
-/** Where Glacelle's nose is, in its art's units (side view). */
-export const GLACELLE_NOSE = { x: 51, y: 97 };
 
 /** How far Astrabun is down in its box: 1 hidden but for its ears. */
 export function astrabun(t: number): Actor {

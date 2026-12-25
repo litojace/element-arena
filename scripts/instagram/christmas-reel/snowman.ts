@@ -4,7 +4,7 @@
  * slides, drops run and the puddle spreads. `cross` is how angry it looks,
  * `look` where its eyes point (-1 left).
  */
-import { clamp01, ellipse, lerp, type G } from "./kit";
+import { canvas, clamp01, ellipse, lerp, type G } from "./kit";
 
 export interface SnowmanMood {
   melt: number;
@@ -61,43 +61,64 @@ function twig(g: G, x: number, y: number, a: number, len: number) {
   }
   g.restore();
 }
-/** Where the bottom has begun to run: soft lumps lying round its foot. */
-function slump(g: G, x: number, foot: number, rx: number, m: number) {
-  // They swell out from under it: flat and narrow at first.
-  const out = clamp01(m * 1.8),
+/** The skirt's own picture: its box round the foot, and its sharpness. */
+const SKIRT = { left: 100, up: 40, w: 200, h: 70, sharp: 3 };
+let skirt: ReturnType<typeof canvas> | undefined;
+/**
+ * Where the bottom has begun to run: soft lumps lying round its foot, over
+ * the body (`rx`, `ry`). They are drawn apart and fade in as one piece, and
+ * their outline is cut away inside the body: no line shows between them.
+ */
+function slump(
+  g: G,
+  x: number,
+  foot: number,
+  rx: number,
+  ry: number,
+  m: number,
+) {
+  const out = lerp(0.4, 1, clamp01(m * 1.8)),
     w = rx * lerp(0.6, 1.04, out),
     n = 7;
-  g.save();
-  const f = g.createLinearGradient(0, foot - 22 * m, 0, foot + 7);
-  f.addColorStop(0, "#e6edfa");
-  f.addColorStop(0.5, "#dde6f7");
-  f.addColorStop(1, "#b4c4e4");
-  // One outline round them all, then their snow over it.
-  for (const [grow, fill] of [
-    [2, LINE],
-    [0, f],
-  ] as const) {
-    g.save();
-    // The outline stops where the lumps melt into the body above them.
-    if (grow) {
-      g.beginPath();
-      g.rect(x - 200, foot - 7, 400, 60);
-      g.clip();
-    }
+  const { left, up, sharp } = SKIRT;
+  skirt ??= canvas(SKIRT.w * sharp, SKIRT.h * sharp);
+  const s = skirt.g;
+  s.setTransform(1, 0, 0, 1, 0, 0);
+  s.clearRect(0, 0, skirt.c.width, skirt.c.height);
+  // Its origin is the middle of the foot.
+  s.setTransform(sharp, 0, 0, sharp, left * sharp, up * sharp);
+  const lumps = (grow: number, fill: string | CanvasGradient) => {
     for (let i = 0; i < n; i++) {
       const u = (2 * i) / (n - 1) - 1;
       const r = (15 + 5 * (i % 2)) * lerp(0.6, 1, m);
       ellipse(
-        g,
-        x + u * (w - r),
-        foot - 3 + 5 * (1 - u * u),
-        r * 1.25 + grow * out,
-        (r * 0.62 + grow) * out,
+        s,
+        u * (w - r),
+        -3 + 5 * (1 - u * u),
+        r * 1.25 + grow,
+        r * 0.62 * out + grow,
         fill,
       );
     }
-    g.restore();
-  }
+  };
+  // One outline round them all; above it they melt into the body.
+  s.save();
+  s.beginPath();
+  s.rect(-left, -7, SKIRT.w, SKIRT.h);
+  s.clip();
+  lumps(2, LINE);
+  s.restore();
+  s.globalCompositeOperation = "destination-out";
+  ellipse(s, 0, 3 - ry, rx + 1.1, ry + 1.1, "#000");
+  s.globalCompositeOperation = "source-over";
+  const f = s.createLinearGradient(0, -22 * m, 0, 7);
+  f.addColorStop(0, "#e6edfa");
+  f.addColorStop(0.5, "#dde6f7");
+  f.addColorStop(1, "#b4c4e4");
+  lumps(0, f);
+  g.save();
+  g.globalAlpha *= clamp01(m * 6);
+  g.drawImage(skirt.c, x - left, foot - up, SKIRT.w, SKIRT.h);
   g.restore();
 }
 /** A drop of water, its tip up. */
@@ -144,7 +165,7 @@ export function drawSnowman(g: G, x0: number, foot: number, s: SnowmanMood) {
   const armY = by - ry * 0.32;
   twig(g, x + rx * 0.82, armY, lerp(-0.85, 0.95, m), 52);
   ball(g, x, by, rx, ry);
-  if (m > 0) slump(g, x, foot, rx, m);
+  if (m > 0) slump(g, x, foot, rx, ry, m);
   // Coal buttons.
   for (const k of [-0.36, 0.06, 0.46]) {
     const bx = x - 7,

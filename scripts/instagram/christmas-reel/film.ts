@@ -6,7 +6,6 @@ import {
   BALL_R,
   ballX,
   flameSize,
-  GLACELLE_NOSE,
   glacelle,
   lit,
   loadCast,
@@ -63,6 +62,8 @@ const ASTRABUN_BOX: Box = {
   dy: 24,
   paper: BLUE,
 };
+/** The snowflake on its front, there from the first frame. */
+const BOX_FLAKE = { x: 255, y: 1374, r: 17 };
 /** Its lid, flat on the snow in front of it. */
 const LID: Box = { ...ASTRABUN_BOX, x: 176, foot: 1482, w: 188, h: 27 };
 const GREEN_GIFT: Box = {
@@ -151,19 +152,10 @@ function zeds(g: G, t: number) {
   }
 }
 
-/** A six-armed flake. */
-function flake(
-  g: G,
-  x: number,
-  y: number,
-  r: number,
-  turn: number,
-  alpha: number,
-) {
+/** A six-armed flake, the blue gift's own mark. */
+function flake(g: G, x: number, y: number, r: number) {
   g.save();
   g.translate(x, y);
-  g.rotate(turn);
-  g.globalAlpha = alpha;
   g.lineCap = "round";
   for (const [w, c] of [
     [r * 0.42, "rgba(70,120,190,.75)"],
@@ -285,6 +277,7 @@ export async function makeFilm() {
     put(c, as);
     c.restore();
     boxSides(c, ASTRABUN_BOX);
+    flake(c, BOX_FLAKE.x, BOX_FLAKE.y, BOX_FLAKE.r);
     gift(c, LID, false);
     c.save();
     c.translate(SNOWMAN.x, SNOWMAN.foot);
@@ -332,19 +325,6 @@ export async function makeFilm() {
     glow(g, tip.x, tip.y - 70 * fire, 210 * fire, "255,140,50", 0.26 * fire);
     flame(g, tip.x, tip.y + 4, fire, 30, t);
     puff(g, tip.x + 16, tip.y - 12, (t - TURN + 0.1) / 1.1);
-
-    // The flake that finds Glacelle's nose as the camera comes home.
-    const nose = spot(gl, "head", GLACELLE_NOSE);
-    const down = clamp01((t - (HOME - 2)) / 2);
-    if (t > HOME - 2)
-      flake(
-        g,
-        nose.x + 27 + (1 - down) * 70 + Math.sin(down * 9) * 26 * (1 - down),
-        nose.y - 22 - (1 - down) * 330,
-        17,
-        (1 - down) * 4,
-        ease(t, HOME - 2, HOME - 1.6),
-      );
 
     const head = (
       a: Actor,
