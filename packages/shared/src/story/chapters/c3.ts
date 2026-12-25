@@ -8,9 +8,8 @@
  * A draft until chapter 3 ships (types.ts: a row an app already draws
  * changes only under a new id).
  *
- * Still to come, each with the change that makes the prize: the Keeper's
- * title, the Inkwell frame (12 stars), the comic stickers (6) and the
- * knockout finish (24).
+ * Still to come, with the change that makes it: the knockout finish (24
+ * stars).
  */
 import { KEEPER_KNOCKOUT, STORY_FRAMES } from "../../journey.js";
 import { stickerPackOf } from "../../stickers.js";

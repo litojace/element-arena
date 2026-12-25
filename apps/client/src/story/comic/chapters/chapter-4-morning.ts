@@ -532,6 +532,7 @@ const theNote: ComicPanel = {
       pose: "idle",
       layer: "mid",
       on: "the field, far off",
+      onDeep: true,
       spot: { x: 58.8, bottom: 32.6, height: 7 },
     },
     {
@@ -540,6 +541,7 @@ const theNote: ComicPanel = {
       pose: "idle",
       layer: "mid",
       on: "the port, far off",
+      onDeep: true,
       spot: { x: 48.4, bottom: 33, height: 7 },
     },
     {
