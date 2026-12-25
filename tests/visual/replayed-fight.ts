@@ -193,6 +193,15 @@ export async function settleFight(page: Page) {
     await page.waitForTimeout(700);
   }
   await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 500);
+  // Stopping it can put the page's time back by as much, and the game draws
+  // nothing until time has passed where it was.
+  await page.clock.runFor(600);
+  const drawn = () =>
+    page.evaluate(() => (window as any).__battle.loop.frame as number);
+  const before = await drawn();
+  await page.clock.runFor(100);
+  if ((await drawn()) === before)
+    throw new Error("settleFight: the fight stands still once the clock stops");
   // Whatever loading took, the picture's chance starts from the same place.
   await page.evaluate(() => (window as any).__reseed(77));
 }
