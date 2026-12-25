@@ -335,8 +335,8 @@ export const CHAPTER_1_OPENING: Comic = {
             {
               who: "wombolder",
               line: "story.ch1.opening.premise",
-              left: 3,
-              right: 52,
+              left: 20,
+              right: 42,
               top: 7,
               at: 300,
             },

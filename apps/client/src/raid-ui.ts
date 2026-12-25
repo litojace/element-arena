@@ -35,6 +35,7 @@ import "./screens/raid-cards.css";
 import "./screens/raid-rites.css";
 import { paintRaidParty } from "./raid-party";
 import { raidContributions } from "./raid-presentation";
+import { partyWinNote } from "./party/party-win-note";
 import { paintRaidHud, raidHudView } from "./raid-hud";
 import { watchCallout } from "./battle/callout-cover";
 import { keeperHolding, sharePipsLit } from "./story/keeper-phase";
@@ -298,7 +299,9 @@ export function renderRaidUI(
         : r.rewardStatus === "saved"
           ? t(`raid.result.savedStats.${r.boss}`)
           : "";
-    body = `<div class="rc-summary"><span class="rc-art" aria-hidden="true"><svg viewBox="-65 -65 130 115">${raidGuideBossFor(r.boss)}</svg></span><div class="rc-stats"><span class="rc-stat"><b class="ui-num">${time(r.elapsed)}</b><small>${escape(r.result === "victory" ? t("raid.result.clearTime") : t("raid.result.survived"))}</small></span><span class="rc-stat"><b class="ui-num">${r.revives}</b><small>${escape(t("raid.result.revives"))}</small></span><span class="rc-stat"><b class="ui-num">${r.downs}</b><small>${escape(t("raid.result.downs"))}</small></span></div></div>${raidContributions(state, me.id)}${saved ? `<p class="rc-save${r.rewardStatus === "saved" ? " is-saved" : r.rewardStatus === "unavailable" ? " is-error" : ""}" role="status">${escape(saved)}</p>` : ""}${r.result === "victory" ? "" : `<p class="rc-tip">${escape(defeatTip(state))}</p>`}${!heroes.every((p) => p.connected) ? `<p class="rc-tip">${escape(t("raid.result.disconnected"))}</p>` : ""}`;
+    // What the win paid with friends comes first: under the scoreboard it
+    // waited below a phone's fold.
+    body = `${partyWinNote(r.partyWin?.[me.id])}<div class="rc-summary"><span class="rc-art" aria-hidden="true"><svg viewBox="-65 -65 130 115">${raidGuideBossFor(r.boss)}</svg></span><div class="rc-stats"><span class="rc-stat"><b class="ui-num">${time(r.elapsed)}</b><small>${escape(r.result === "victory" ? t("raid.result.clearTime") : t("raid.result.survived"))}</small></span><span class="rc-stat"><b class="ui-num">${r.revives}</b><small>${escape(t("raid.result.revives"))}</small></span><span class="rc-stat"><b class="ui-num">${r.downs}</b><small>${escape(t("raid.result.downs"))}</small></span></div></div>${raidContributions(state, me.id)}${saved ? `<p class="rc-save${r.rewardStatus === "saved" ? " is-saved" : r.rewardStatus === "unavailable" ? " is-error" : ""}" role="status">${escape(saved)}</p>` : ""}${r.result === "victory" ? "" : `<p class="rc-tip">${escape(defeatTip(state))}</p>`}${!heroes.every((p) => p.connected) ? `<p class="rc-tip">${escape(t("raid.result.disconnected"))}</p>` : ""}`;
   }
   if (state.phase === "finished" && !spire)
     body += resultXp(
@@ -805,36 +808,12 @@ export function drawRaidArena(
     }
   if (r.closingRadius)
     g.lineStyle(6, 0xef6e7e, 0.7).strokeCircle(800, 450, r.closingRadius);
-  // Team signals over raiders' heads.
+  // "Stack on me": a ring on the ground, here. (Each signal's badge is over
+  // the raider's name plate: battle/raid-ping-badges.ts.)
   for (const ping of r.pings ?? []) {
+    if (ping.kind !== "stack" || ping.until <= state.time) continue;
     const p = state.players.find((q) => q.id === ping.playerId);
-    if (!p || ping.until <= state.time) continue;
-    const y = p.y - 112,
-      bob = reduced ? 0 : Math.sin(state.time * 6) * 3;
-    const color =
-      ping.kind === "stack"
-        ? 0xffd65b
-        : ping.kind === "revive"
-          ? 0x7dffb0
-          : 0xffa94d;
-    g.fillStyle(0x0c1b32, 0.92).fillCircle(p.x, y + bob, 18);
-    g.lineStyle(3, color, 1).strokeCircle(p.x, y + bob, 18);
-    if (ping.kind === "stack") {
-      g.lineStyle(3, color, 1)
-        .lineBetween(p.x, y + bob - 9, p.x, y + bob + 4)
-        .lineBetween(p.x - 6, y + bob - 2, p.x, y + bob + 4)
-        .lineBetween(p.x + 6, y + bob - 2, p.x, y + bob + 4)
-        .lineBetween(p.x - 9, y + bob + 9, p.x + 9, y + bob + 9);
-      // A ring on the ground: "here".
-      g.lineStyle(2, color, 0.7).strokeEllipse(p.x, p.y + 14, 90, 34);
-    } else if (ping.kind === "revive")
-      g.lineStyle(4, color, 1)
-        .lineBetween(p.x - 8, y + bob, p.x + 8, y + bob)
-        .lineBetween(p.x, y + bob - 8, p.x, y + bob + 8);
-    else {
-      g.lineStyle(2.5, color, 1).strokeCircle(p.x, y + bob, 8);
-      g.fillStyle(color, 1).fillCircle(p.x, y + bob, 3);
-    }
+    if (p) g.lineStyle(2, 0xffd65b, 0.7).strokeEllipse(p.x, p.y + 14, 90, 34);
   }
   // Single-bodied bosses draw on the boss layer; the twins and Gloomshade's
   // copies each get a layer of their own (their memory stays keyed on g).

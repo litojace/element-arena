@@ -227,6 +227,19 @@
 :root[data-ui="poster"] .story-comic .sc-timed.is-falling {
   --slide-ease: cubic-bezier(0.55, 0, 0.95, 0.55);
 }
+/* What falls past the ground is gone into its dust (`lands`). */
+:root[data-ui="poster"] .story-comic .sc-lands {
+  --into-dust: linear-gradient(
+    to top,
+    transparent var(--ground),
+    #000 calc(var(--ground) + 4%)
+  );
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  -webkit-mask-image: var(--into-dust);
+  mask-image: var(--into-dust);
+}
 :root[data-ui="poster"] .story-comic .sc-timed.is-growing {
   transform-origin: var(--grow-about);
   --does-grow: sc-grow-in var(--grow-ms) cubic-bezier(0.25, 0.6, 0.35, 1)
@@ -244,6 +257,19 @@
   .sc-timed.is-always {
   --fade: calc(var(--over, 600ms) * 1.6);
   animation: var(--does-come, none), var(--does-go, none);
+}
+/* A figure that leaves, where the cast are stills (Low graphics): there till
+   then (panel-nodes.ts fadeStill). A live one's rig fades by itself. */
+:root[data-ui="poster"]
+  .story-comic
+  .sc-panel.is-playing:not(.is-rigged)
+  .is-leaving {
+  animation: sc-leave-still var(--over) linear var(--go) both;
+}
+@keyframes sc-leave-still {
+  from {
+    opacity: var(--there);
+  }
 }
 @keyframes sc-fade-out {
   to {

@@ -192,13 +192,34 @@ for (const size of SIZES)
             ),
         ).toEqual(["c4", "c3", "c2", "c1"].slice(-done));
         await expect(page.locator("[data-sofar] p")).toHaveCount(done * 2);
-        // One note, one colour: the list's is the row's.
+        // One note, one colour: its Keeper's element's, in the row and the list.
+        const elements = await page.evaluate(() =>
+          [
+            "earth",
+            "water",
+            "shadow",
+            "psychic",
+            "light",
+            "fire",
+            "electric",
+          ].map((element) => {
+            const probe = document.createElement("i");
+            probe.style.background = `var(--el-${element})`;
+            document.querySelector(".wm-chips")!.append(probe);
+            const { backgroundColor } = getComputedStyle(probe);
+            probe.remove();
+            return backgroundColor;
+          }),
+        );
         const fills = (notes: string) =>
           page
             .locator(notes)
             .evaluateAll((all) =>
               all.map((e) => getComputedStyle(e).backgroundColor),
             );
+        expect((await fills(".wm-chips [data-wm-region]")).slice(0, 7)).toEqual(
+          elements,
+        );
         expect(await fills(".wm-sofar .wm-stamp")).toEqual(
           (await fills(".wm-chips [data-wm-region]")).slice(0, done).reverse(),
         );

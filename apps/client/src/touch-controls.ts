@@ -550,6 +550,14 @@ export class TouchControls {
       "--combat-gutter",
       layout.width + 12 + growth.inset + "px",
     );
+    // How far Dash, the outermost button up there, reaches from the pad's
+    // right side: a raid's quick chat ends short of it (poster/stickers.css).
+    const dash = layout.targets.find((target) => target.action === "dash");
+    if (dash)
+      document.body.style.setProperty(
+        "--dash-reach",
+        layout.width - (dash.x - dash.size / 2) + "px",
+      );
     const bands = stadiumBands(viewport.height);
     document.body.classList.toggle("compact-landscape", layout.compact);
     if (layout.compact)

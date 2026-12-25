@@ -1,9 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
-import type { Locale } from "../../apps/client/src/i18n/all";
-import { storyC1 } from "../../apps/client/src/i18n/areas/story/c1-en";
-import esWords from "../../apps/client/src/i18n/areas/story/c1-es";
-import viWords from "../../apps/client/src/i18n/areas/story/c1-vi";
+import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import { storyStage } from "../../packages/shared/src/story/catalog";
+import { STORY_LINES } from "../../packages/shared/src/story/lines";
 import { payoutOf, stageRef } from "../../packages/shared/src/story/rewards";
 import { snap } from "./helpers";
 import { expectNoFontFallback } from "./font-fallback";
@@ -25,18 +23,14 @@ import {
  */
 /** Where you stand, out of the circle: the court's south-east. */
 const AWAY = { x: 1250, y: 700 };
-/** The bar's title while it holds, by language. */
-const HOLDING = { en: "HOLDING", es: "SOSTENIENDO", vi: "ĐANG GẮNG ĐỠ" };
-/** The story's own words, by language: a new wording needs no change here. */
-const WORDS = { en: storyC1, es: esWords, vi: viWords };
 /**
- * What each language's bar and callout read: the allies' nudge after one go
- * without you (Terradon), then after two (Wombolder).
+ * What a language's bar and callout read, from the chapter's own words: the
+ * allies' nudge after one go without you, then after two.
  */
-const wordsFor = (lang: keyof typeof WORDS) => ({
-  holding: HOLDING[lang],
-  again: WORDS[lang]["story.line.roomForOne"],
-  againTwice: WORDS[lang]["story.line.comingOrWhat"],
+const reading = (lang: Locale) => ({
+  holding: MESSAGES[lang]["story.keeper.holding"].replace("{title} · ", ""),
+  again: MESSAGES[lang]["story.line.roomForOne"],
+  againTwice: MESSAGES[lang]["story.line.comingOrWhat"],
 });
 
 /** Into the phase, then `goes` landings without you, the next circle up with both allies in it. */
@@ -142,8 +136,8 @@ for (const lang of ["es", "vi"] as const)
         // One go without you: no arrow yet (the allies look at you).
         await toGoes(page, 1);
         let r = await reads(page);
-        expect(r.title).toContain(wordsFor(lang).holding);
-        expect(r.cue).toBe(wordsFor(lang).again);
+        expect(r.title).toContain(reading(lang).holding);
+        expect(r.cue).toBe(reading(lang).again);
         expect(r.arrow?.shown ?? false).toBe(false);
         await snap(page, info, `story-keeper-1-${lang}-${size.name}`);
         // Two goes: the green arrow points at the circle, on every screen.
@@ -152,7 +146,7 @@ for (const lang of ["es", "vi"] as const)
           .poll(async () => (await reads(page)).arrow?.opacity ?? 0)
           .toBe(1);
         r = await reads(page);
-        expect(r.cue).toBe(wordsFor(lang).againTwice);
+        expect(r.cue).toBe(reading(lang).againTwice);
         expect(r.arrow).toMatchObject({
           shown: true,
           color: "rgb(62, 224, 122)",
@@ -408,10 +402,10 @@ for (const lang of ["es", "vi"] as const)
 
 // The allies' title and their lines on cue, in your language (story/
 // story-names.ts, story-lines.ts): "Ally" over their names, and Wombolder's
-// "That pillar's mine!" in the callout row for a few seconds.
-const ALLY: Record<string, { title: string; line: string }> = {
-  es: { title: "Aliado", line: "Wombolder: ¡Ese pilar es mío!" },
-  vi: { title: "Đồng minh", line: "Wombolder: Cây cột đó để tui!" },
+// "Pillar! Mine!" in the callout row for a few seconds.
+const ALLY = {
+  es: { title: "Aliado", line: MESSAGES.es["story.line.wombolderRams"] },
+  vi: { title: "Đồng minh", line: MESSAGES.vi["story.line.wombolderRams"] },
 };
 /**
  * Waits until the name plates stand still: moved fighters take the camera
@@ -470,16 +464,16 @@ for (const lang of ["es", "vi"] as const)
         // The three a step apart (at the start they stand close, and their
         // plates overlap as any close fighters' do, with or without a
         // title: LEAD's review, 19 Dec), below the lower pillars.
-        await page.evaluate(() => {
+        await page.evaluate((line) => {
           const k = (window as any).__keeper;
-          k.arena.raid.message = "Wombolder: That pillar's mine!";
+          k.arena.raid.message = line;
           k.step(0.2);
           const [me, a, b] = k.arena.heroes();
           Object.assign(me, { x: 620, y: 720, vx: 0, vy: 0 });
           Object.assign(a, { x: 780, y: 560, vx: 0, vy: 0 });
           Object.assign(b, { x: 940, y: 720, vx: 0, vy: 0 });
           k.snapshot();
-        });
+        }, STORY_LINES.wombolderRams);
         await platesStill(page);
         // No plate touches another, or a touch control.
         expect(
@@ -553,10 +547,6 @@ for (const lang of ["es", "vi"] as const)
 
 // Wombolder sits down in the circle: "Scoot over.", in your language, in
 // the callout row (story-lines.ts; the server says it once).
-const SCOOT: Record<string, string> = {
-  es: "Wombolder: Hazme un lugarcito.",
-  vi: "Wombolder: Xích qua một chút nha bác.",
-};
 for (const lang of ["es", "vi"] as const)
   for (const size of SIZES)
     test(`Wombolder's "Scoot over." (${lang} at ${size.name})`, async ({
@@ -572,18 +562,17 @@ for (const lang of ["es", "vi"] as const)
         const page = await context.newPage();
         const errors = await openKeeper(page, size, lang);
         await page.evaluate(() => (window as any).__keeper.hold());
-        await page.evaluate((at) => {
-          const k = (window as any).__keeper;
-          for (
-            let i = 0;
-            i < 900 && k.arena.raid.message !== "Wombolder: Scoot over.";
-            i++
-          )
-            k.step(1 / 30, at);
-        }, AWAY);
+        await page.evaluate(
+          ([at, line]) => {
+            const k = (window as any).__keeper;
+            for (let i = 0; i < 900 && k.arena.raid.message !== line; i++)
+              k.step(1 / 30, at);
+          },
+          [AWAY, STORY_LINES.scootOver] as const,
+        );
         await page.waitForTimeout(400);
         const r = await reads(page);
-        expect(r.cue).toBe(SCOOT[lang]);
+        expect(r.cue).toBe(MESSAGES[lang]["story.line.scootOver"]);
         expect(r.cueCut).toBe(false);
         await expectMarksWhole(page, `story-keeper-scoot-${lang}-${size.name}`);
         await snap(page, info, `story-keeper-scoot-${lang}-${size.name}`);

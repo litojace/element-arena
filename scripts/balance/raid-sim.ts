@@ -10,6 +10,10 @@
  *   reactions  reaction delays in seconds: the bots see each warning as it
  *              was this long ago (0.35 s typical, 0.15 s near-perfect)
  *
+ * RAID_SIM_LEVEL=human plays the raiders as another bot: easy, normal, hard
+ * (the default: a raid's stand-in), human or expert (the balance-only bots).
+ * RAID_SIM_PER_EXTRA=<boss>:850,… tries another health per extra raider
+ * (a boss's regular form) without touching the game's number.
  * RAID_SIM_POWER=1.2 makes the raiders hit that much harder (blessings).
  * RAID_SIM_JSON=<file> also writes every run as JSON. RAID_SIM_SEED changes
  * the base seed (runs are repeatable for the same seed and code).
@@ -40,6 +44,11 @@ import {
 } from "../../packages/shared/src/raid.ts";
 import { createRaidArena } from "../../apps/server/src/raid-bosses.ts";
 import type { RaidArena } from "../../apps/server/src/raid.ts";
+import {
+  BALANCE_PROFILES,
+  FILL_BOT_LEVEL,
+  type BotDifficulty,
+} from "../../apps/server/src/bot.ts";
 
 const [
   runsArg = "12",
@@ -53,6 +62,21 @@ const POWER = +(process.env.RAID_SIM_POWER ?? 1);
 const SIZES = sizeArg.split(",").map(Number);
 const REACTIONS = reactionArg.split(",").map(Number);
 const RUNS = +runsArg;
+const LEVEL = process.env.RAID_SIM_LEVEL ?? FILL_BOT_LEVEL;
+if (!(LEVEL in BALANCE_PROFILES))
+  throw new Error(`RAID_SIM_LEVEL: no bot level "${LEVEL}"`);
+/** Health per extra raider to try instead of the game's, by boss. */
+const PER_EXTRA = new Map(
+  (process.env.RAID_SIM_PER_EXTRA ?? "")
+    .split(",")
+    .filter(Boolean)
+    .map((pair): [string, number] => {
+      const [boss, health] = pair.split(":");
+      if (!(boss in RAID_BOSSES) || !Number.isFinite(+health))
+        throw new Error(`RAID_SIM_PER_EXTRA: cannot read "${pair}"`);
+      return [boss, +health];
+    }),
+);
 const BASE_SEED = +(process.env.RAID_SIM_SEED ?? 1);
 const DT = 1 / 30;
 
@@ -136,6 +160,15 @@ function play(
   }
   const [boss, variant] = bossKey.split(":") as [RaidBossId, RaidVariant?];
   const a = createRaidArena(`SIM${seed}`, boss, { variant });
+  const perExtra = variant ? undefined : PER_EXTRA.get(boss);
+  if (perExtra !== undefined) {
+    const own = a as unknown as { def(): { health: object } };
+    const def = own.def();
+    own.def = () => ({
+      ...def,
+      health: { ...def.health, perExtraPlayer: perExtra },
+    });
+  }
   if (POWER !== 1) {
     const hit = a.damage.bind(a);
     a.damage = (target, amount, owner, ability) =>
@@ -144,7 +177,8 @@ function play(
   team.forEach((c, i) => a.add("b" + i, "Bot " + i, c));
   a.configure(3);
   a.start();
-  for (const p of a.heroes()) a.standIn(p.id);
+  // The balance-only levels are not a stand-in's in the game, only here.
+  for (const p of a.heroes()) a.standIn(p.id, LEVEL as BotDifficulty);
   // Rites as a real party would have them: everyone takes their first offers.
   (a as unknown as { offerRaidRites(): void }).offerRaidRites();
   for (const id of Object.keys(a.raid.offers))
@@ -249,7 +283,7 @@ const pc = (x: number) => `${(100 * x).toFixed(0)}%`;
 const all: Run[] = [];
 const started = Date.now();
 console.log(
-  `raid-sim: ${RUNS} runs per cell, seed ${BASE_SEED}, bosses ${BOSSES.join(",")}, sizes ${SIZES.join(",")}, reactions ${REACTIONS.join(",")}`,
+  `raid-sim: ${LEVEL} bots, ${RUNS} runs per cell, seed ${BASE_SEED}, bosses ${BOSSES.join(",")}, sizes ${SIZES.join(",")}, reactions ${REACTIONS.join(",")}`,
 );
 console.log(
   [

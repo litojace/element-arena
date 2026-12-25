@@ -14,6 +14,7 @@ import {
   NO_STORY_PROGRESS,
 } from "../../packages/shared/src/story/progress";
 import { STORY_CONTENT } from "../../packages/shared/src/story/releases";
+import { storyWordIds } from "../helpers/story-words";
 
 const PREFIX = "story.name.";
 const stages = STORY_CHAPTERS.flatMap((c) => c.stages.map((s) => s.id));
@@ -23,13 +24,9 @@ describe("a briefing's first line", () => {
 
   it("names every stage of the catalog, in every language", () => {
     for (const [lang, lines] of Object.entries(MESSAGES))
-      expect(
-        Object.keys(lines)
-          .filter((k) => k.startsWith(PREFIX))
-          .map((k) => k.slice(PREFIX.length))
-          .sort(),
-        lang,
-      ).toEqual([...stages].sort());
+      expect(storyWordIds(lines, PREFIX).inGame.sort(), lang).toEqual(
+        [...stages].sort(),
+      );
   });
 
   it("says the chapter, the stage and its name, Encore or not", () => {
