@@ -358,6 +358,7 @@ describe("the longest frames in the report", () => {
               ms: 412,
               work: 390,
               main: 405,
+              blocked: 355,
               script: 398,
               render: 5,
               by,

@@ -1,3 +1,4 @@
+import type { BackWeapon } from "./back-weapon";
 import type { CharacterId } from "@arena/shared";
 import type { Facing } from "../animation/controller";
 import type { CreaturePart, Mood } from "../creature-design";
@@ -78,7 +79,14 @@ export interface RedesignContext {
  * own bracelet closes it), how it is cut.
  */
 export interface Sleeve {
+  /** The garment's front: the sleeve's color at the shoulder. */
+  front: string;
+  /** Its own farther down: a dark one is lighter there, so it reads. */
   cloth: string;
+  /** Its garment has a seam at the armhole: what is on its front ends there. */
+  seam?: boolean;
+  /** The champion's line, for where the sleeve's thins to nothing. */
+  ink: string;
   trim: string | null;
   /** A line of trim round the whole cloth, where no cuff closes it. */
   piping?: string | null;
@@ -179,15 +187,10 @@ export interface Redesign {
   propHead?: Record<RedesignView, readonly [number, number]>;
   /** The other end of it: the foot of its handle. */
   propFoot?: Record<RedesignView, readonly [number, number]>;
-  /** The blade in its near paw in profile, facing left: a skin's own replaces it. */
-  sideBlade?: {
-    hilt: readonly [number, number];
-    tip: readonly [number, number];
-  };
-  /** Where the top of what it holds on a stick shows clear of its own parts. */
-  poleTop?: Partial<Record<RedesignView, readonly [number, number]>>;
-  /** The paw that stick is held in, where it is not today's. */
-  polePaw?: Partial<Record<RedesignView, readonly [number, number]>>;
+  /** Its arms come out from under its torso: from behind only, or in front too. */
+  armsUnder?: true | "behind";
+  /** A weapon on its back, which its paw takes for a strike. */
+  backWeapon?: BackWeapon;
   /**
    * Where the skins' cuffs or small held things go, in the finished picture's
    * units: the right arm's, which the left one mirrors.

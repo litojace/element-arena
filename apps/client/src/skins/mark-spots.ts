@@ -53,11 +53,13 @@ export const MARK_VIEWS: readonly MarkView[] = ["down", "left", "up"];
  * Whether a part has marks at all. A leg is mostly toes. The arms of a
  * champion that raises one end in paws, are thin and drawn twice, with no
  * room for a whole mark in both; a wing, a sleeve or a tentacle in an arm's
- * place can carry some.
+ * place can carry some. A cotton puff for a tail stays plain.
  */
+const PUFF_TAILS: ReadonlySet<CharacterId> = new Set(["astrabun"]);
 export const takesMarks = (id: CharacterId, part: CreaturePart) =>
   part !== "legL" &&
   part !== "legR" &&
+  !(part === "tail" && redesignOf(id) && PUFF_TAILS.has(id)) &&
   !((part === "armL" || part === "armR") && redesignOf(id)?.raisedArms?.length);
 
 /** From behind these layers are turned over whole (creature-design.ts). */

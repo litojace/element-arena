@@ -2,10 +2,13 @@ import type { CharacterId } from "@arena/shared";
 import type { CreaturePart } from "../creature-design";
 import type { Facing } from "../animation/controller";
 import type { Palette } from "./skin-art";
+import { armholeOf } from "./armholes";
 import { fashionCut } from "./fashion-fits";
+import { garmentLine, seamed } from "./garment-line";
 import { cutBox, UNDER } from "./rare-fashion";
+import { drape } from "./drape";
 import { isLong } from "./long-garments";
-import { DESIGNS, aoDaiBack, tailorBack, type Kit } from "./modern-designs";
+import { DESIGNS, aoDaiBack, aoDaiPanel, tailorBack, type Kit } from "./modern-designs";
 import { VANGUARD_LOOK } from "./modern-vanguard";
 import { GOLDMEND_LOOK, ELEMENT_LIGHT, GLAZE } from "./goldmend-look";
 import "./modern-viet";
@@ -261,24 +264,36 @@ export function modernOutfit(
   const clipId = `modern-${theme}-${id}-${dir}`;
   const trim = legendTrim(theme, id);
   const onCut = (svg: string) => svg.replace("<path", `<path transform="translate(${bx} 0)"`);
+  /** The line round a cut, open where this outfit's sleeves come out from under it. */
+  const lineRound = (d: string) => {
+    const sewnFrom = back ? outfitCloth(theme, id, p)?.cloth : kit.cloth;
+    return garmentLine(id, dir, d, sewnFrom ? armholeOf(theme, id) : "bare");
+  };
   // Clipped to the garment, so only the inner half of each stroke shows.
-  const edge = trim
-    ? onCut(path(cut, "none", trim.bevel, 5)) +
-      (trim.glow ? lume("pulse", onCut(path(cut, "none", trim.band, 3.2)), 1, trim.band) : onCut(path(cut, "none", trim.band, 3.2)))
+  const edgeOn = (edgeLine: string) => trim
+    ? onCut(path(edgeLine, "none", trim.bevel, 5)) +
+      (trim.glow ? lume("pulse", onCut(path(edgeLine, "none", trim.band, 3.2)), 1, trim.band) : onCut(path(edgeLine, "none", trim.band, 3.2)))
     : epic
       ? // Epic: topstitching in the cloth's own light, inside a shaded edge.
-        onCut(`<path d="${cut}" fill="none" stroke="#000000" stroke-opacity=".22" stroke-width="5"/>`) +
-        onCut(`<path d="${cut}" fill="none" stroke="#ffffff" stroke-opacity=".5" stroke-width="3" stroke-dasharray="1.8 1.5"/>`)
+        onCut(`<path d="${edgeLine}" fill="none" stroke="#000000" stroke-opacity=".22" stroke-width="5"/>`) +
+        onCut(`<path d="${edgeLine}" fill="none" stroke="#ffffff" stroke-opacity=".5" stroke-width="3" stroke-dasharray="1.8 1.5"/>`)
       : "";
-  const garment = (svg: string) =>
-    `<defs><clipPath id="${clipId}"><path d="${cut}" transform="translate(${bx} 0)"/></clipPath></defs><g clip-path="url(#${clipId})">${svg}${edge}</g>` +
-    onCut(path(cut, "none", ink, 1.2));
+  /** A cut in one cloth and its ink, open at the armholes a sleeve comes out of. */
+  const cutOf = (d: string, fill: string) => {
+    const { line: open, seam } = lineRound(d);
+    return open === d ? path(d, fill) : path(d, fill, "none") + seamed(seam) + path(open, "none");
+  };
+  const garment = (svg: string) => {
+    const { line: open, seam } = lineRound(cut);
+    return `<defs><clipPath id="${clipId}"><path d="${cut}" transform="translate(${bx} 0)"/></clipPath></defs><g clip-path="url(#${clipId})">${svg}${edgeOn(open)}</g>` +
+      onCut(seamed(seam)) + onCut(path(open, "none", ink, 1.2));
+  };
   const hx = head.cx,
     ht = Math.max(head.top, 16);
   const ox = side * 4;
   // A champion's own design in this collection, where one is drawn.
   const design = DESIGNS[theme]?.[id];
-  const kit: Kit = { id, side, back, hx, ht, C, T, B, hem, W, L, R, ink, put, path, line, circle, rect, lume, garment, star, epic };
+  const kit: Kit = { id, side, back, hx, ht, C, T, B, hem, W, L, R, ink, put, path, line, circle, rect, lume, garment, cutOf, star, epic };
   if (design) {
     design(kit);
     seen?.(kit);
@@ -432,13 +447,12 @@ export function modernOutfit(
       if (back) {
         // Cut like the front, with the back panel (vạt sau) and its lotus.
         aoDaiBack(kit, silk);
-        put("body", rect(C - 7, T - 3, 14, 5, 1.5, silk) + lume("pulse", lotus(C, B + 9, 4.2), 0, gold));
+        put("body", rect(C - 7, T - 3, 14, 5, 1.5, silk) + drape(lume("pulse", lotus(C, B + 9, 4.2), 0, gold)));
       } else {
         const fx = C + ox;
         put("body",
           // The front panel (vạt trước) falls past the waist.
-          path(`M${fx - 8} ${B - 6}L${fx + 8} ${B - 6}L${fx + 7} ${B + 16}Q${fx} ${B + 19} ${fx - 7} ${B + 16}Z`, silk, ink, 0.9) +
-            lume("pulse", lotus(fx, B + 9, 4.2), 1, gold), true);
+          aoDaiPanel(kit, fx, silk, lume("pulse", lotus(fx, B + 9, 4.2), 1, gold)), true);
         put("body", garment(
           rect(L - 2, T - 2, R - L + 4, B - T + 6, 0, silk, "none") +
             // The side closure from the collar to the arm, with gold buttons.

@@ -1,4 +1,13 @@
-import { dot, flat, line, type definitions } from "../kit";
+import { CHAMPION_OUTLINE } from "../../art-outline";
+import {
+  dot,
+  flat,
+  line,
+  mirroredPath,
+  swelling,
+  type definitions,
+  type Pt,
+} from "../kit";
 import type { RedesignView } from "../registry";
 
 /**
@@ -58,6 +67,43 @@ export const ball = (
 export const bodyCoat = (k: Kit, fur: Fur, dir: RedesignView) =>
   ball(k, "body", fur, [100, 152, dir === "left" ? 36 : 38]);
 
+/** The line down one side of the neck, to where the shoulder comes out. */
+const NECKLINE = "M116 88Q113.5 106 117.6 114.6L119.6 116";
+/**
+ * What of the torso's outline shows from the front where the arms hang from
+ * under it: round the belly from armpit to armpit, and there each end thins
+ * to nothing, so no line parts the shoulder from the neck. A neck has its two
+ * lines, down to the shoulders.
+ */
+function openTorso({ front }: Figure["body"]) {
+  const armpit: readonly Pt[] = [
+    [127.9, 130.6],
+    [127.4, 129],
+    [126, 126],
+    [124.2, 123.2],
+    [122.4, 121],
+  ];
+  return {
+    edge:
+      "M127.4 129Q132 141 128 154Q122 168 100 168Q78 168 72 154Q68 141 72.6 129" +
+      (front === NECKED.front ? NECKLINE + mirroredPath(NECKLINE) : ""),
+    ends: [armpit, armpit.map(([x, y]): Pt => [200 - x, y])],
+  };
+}
+/** A torso from the front or from behind, its arms coming out from under it. */
+export function torsoOver(
+  k: Kit,
+  dir: RedesignView,
+  fur: Fur,
+  body: Figure["body"],
+  inner: string,
+) {
+  const { edge, ends } = openTorso(body);
+  return (
+    k.form(body.front, bodyCoat(k, fur, dir), inner, { outline: edge }) +
+    ends.map((end) => flat(swelling(end, CHAMPION_OUTLINE), fur.ink)).join("")
+  );
+}
 /**
  * The same body with a short, thick neck up behind the head: hardly seen at
  * rest, it fills what a move opens between the two. One outline, so no line

@@ -27,6 +27,8 @@ const HANG: readonly CharacterId[] = [
   "voltkit",
   "lumoth",
   "auralynx",
+  // Its blade is on its back (back-weapon.test.ts).
+  "tidefin",
 ];
 
 afterEach(() => {
@@ -108,10 +110,7 @@ describe("a redesigned champion's arm in profile", () => {
     return arms.armR.rotation;
   };
   const TURNS = [-2, -0.7, 0, 0.7, 2];
-  const PROPS = [
-    ["astrabun", astrabunPolished],
-    ["tidefin", tidefinPolished],
-  ] as const;
+  const PROPS = [["astrabun", astrabunPolished]] as const;
 
   it.each(PROPS)(
     "%s: strikes with the prop raised, however far it leans",
@@ -170,6 +169,17 @@ it("Sunbara's paw is never raised out of sight under its chin in profile", () =>
       expect(
         Math.abs(swing(turn, { up: 1, casting, lateral: true })),
       ).toBeLessThan(0.45);
+});
+
+it("Pyranda's paw stays in sight in a side-on cheer, and strikes as far as ever", () => {
+  const swing = POLISHED.pyranda!.limbSwing!;
+  for (const turn of [-2, -1, 1, 2]) {
+    const pose = { up: 1, lateral: true } as const;
+    expect(Math.abs(swing(turn, { ...pose, casting: false }))).toBeLessThan(
+      0.45,
+    );
+    expect(swing(turn, { ...pose, casting: true })).toBeLessThan(-0.6);
+  }
 });
 
 describe("Tidefin's gills", () => {

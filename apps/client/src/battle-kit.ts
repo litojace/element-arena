@@ -11,6 +11,9 @@
  */
 export { battleCurves } from "./battle-curves";
 export { generateGraphicsTexture } from "./graphics-bake";
+export { queueBossSkillSheet } from "./boss-skills/kit/sheets";
+export { prepareBossSkills } from "./boss-skills/draw";
+export { bossSkillsOf } from "./boss-skills/switch";
 export { queueBossSpellArt } from "./boss-spell-flipbook";
 export { queueBossArt, retainBossArt } from "./boss-painted-rig";
 export { addBattleText } from "./battle-text";
@@ -68,6 +71,7 @@ export {
 export { drawLetGo } from "./ultimate-fx/held";
 export { drawLasting } from "./skill-fx";
 export { addPictures } from "./skill-fx/champion-pictures";
+export { addCastLights } from "./animation/cast-light-images";
 export { noteFlight, noteUnseenFlight } from "./fx-bits/flight";
 export { holdPin } from "./skill-fx/halcyra/pinning-quill";
 export { holdSunlink } from "./ultimate-fx/sunlink";

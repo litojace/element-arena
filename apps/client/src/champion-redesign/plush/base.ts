@@ -2,6 +2,7 @@ import { mixHex } from "../../champion-markings";
 import type { Palette } from "../../creature-palette";
 import { dot, flat, group, line } from "../kit";
 import { sided } from "../limbs";
+import { OVER_CLOTHES } from "../over-clothes";
 import type {
   Layers,
   RedesignContext,
@@ -17,6 +18,7 @@ import {
   sheen,
   stub,
   TODAY_FIGURE,
+  torsoOver,
   underHead,
   type Figure,
   type Fur,
@@ -122,10 +124,16 @@ export interface BodyDesign {
   torso?: Figure["body"];
   /** Drawn on the coat, inside its edge: from the front, side and back. */
   marks?: Partial<Record<RedesignView, string>>;
+  /** Slung across the torso: over its coat and shade, under the arms. */
+  slung?: string;
   /** Held in the hand on the viewer's right; the arm reaches out for it (ArmRest.hold). */
   held?: Held;
   /** Worn on the arms, over them. */
   onArm?: Partial<Record<"left" | "right" | "side" | "far", string>>;
+  /** Under the arms: claws of its own that grow from their ends. */
+  underArm?: Partial<Record<"left" | "right" | "side", string>>;
+  /** Grown on both shoulders, over the arms and what it wears (not in profile). */
+  onShoulders?: string;
   /** A costume's sleeves, under what is worn on the arms. */
   sleeve?: Sleeve | null;
   /** How its arms rest; left out, they lie folded on the belly. */
@@ -141,8 +149,11 @@ export function bodyOf(
     belly,
     torso: body = TODAY_FIGURE.body,
     marks = {},
+    slung = "",
     held,
     onArm = {},
+    underArm = {},
+    onShoulders = "",
     sleeve,
     rest,
   }: BodyDesign,
@@ -169,9 +180,11 @@ export function bodyOf(
   /** One arm with its sleeve: in its own pose, or folded along `edge`. */
   const limb = (edge: string, name: "armL" | "armR") => {
     const own = pose(name);
-    return own
-      ? restingArm(k, dir, limbs, own, name, sleeve)
-      : folded(edge) + (sleeves[name] ?? "");
+    if (own) return restingArm(k, dir, limbs, own, name, sleeve);
+    const bare = folded(edge);
+    return sleeve
+      ? restingSleeves(k, dir, sleeve, { [name]: bare })[name]!
+      : bare;
   };
   const inHand = held
     ? group(
@@ -181,7 +194,6 @@ export function bodyOf(
       )
     : "";
   const shade = underHead(k, fur.deep);
-  const sleeves: Layers = sleeve ? restingSleeves(k, dir, sleeve) : {};
   if (dir === "left")
     return {
       legL: stub(k, limbs, 100 - foot.out + 5, foot.half),
@@ -189,27 +201,42 @@ export function bodyOf(
       body: k.form(
         body.side,
         bodyCoat(k, fur, dir),
-        dot(80, 149, 16, 22, belly, 0.95) + (marks.left ?? "") + shade,
+        dot(80, 149, 16, 22, belly, 0.95) + (marks.left ?? "") + shade + slung,
       ),
       ...(rest?.far && {
         armL:
           restingArm(k, dir, limbs, rest.far, "armL", sleeve) +
           (onArm.far ?? ""),
       }),
-      armR: inHand + limb(arm.side, "armR") + (onArm.side ?? ""),
+      armR:
+        inHand +
+        (underArm.side ?? "") +
+        limb(arm.side, "armR") +
+        (onArm.side ?? ""),
     };
+  const onFront =
+    (dir === "up"
+      ? (marks.up ?? backTicks(fur.deep))
+      : dot(100, 151, 22, 21, belly, 0.95) + (marks.down ?? "")) +
+    shade +
+    slung;
   return {
     legL: stub(k, limbs, 100 - foot.out, foot.half),
     legR: stub(k, limbs, 100 + foot.out, foot.half),
-    body: k.form(
-      body.front,
-      bodyCoat(k, fur, dir),
-      (dir === "up"
-        ? (marks.up ?? backTicks(fur.deep))
-        : dot(100, 151, 22, 21, belly, 0.95) + (marks.down ?? "")) + shade,
-    ),
-    armL: limb(sided(-1)(arm.front), "armL") + (onArm.left ?? ""),
-    armR: inHand + limb(arm.front, "armR") + (onArm.right ?? ""),
+    body:
+      (rest
+        ? torsoOver(k, dir, fur, body, onFront)
+        : k.form(body.front, bodyCoat(k, fur, dir), onFront)) +
+      (onShoulders && `<g ${OVER_CLOTHES}>${onShoulders}</g>`),
+    armL:
+      (underArm.left ?? "") +
+      limb(sided(-1)(arm.front), "armL") +
+      (onArm.left ?? ""),
+    armR:
+      inHand +
+      (underArm.right ?? "") +
+      limb(arm.front, "armR") +
+      (onArm.right ?? ""),
   };
 }
 

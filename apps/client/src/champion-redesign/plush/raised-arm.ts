@@ -1,6 +1,7 @@
 import { CHAMPION_OUTLINE } from "../../art-outline";
 import { dot, flat, group, line, swelling, type Pt } from "../kit";
 import type { Layers, Redesign, RedesignView, Sleeve } from "../registry";
+import { UNDER_SHOULDER } from "./joints";
 import { raisedSleeve } from "./sleeve";
 import type { Fur, Kit } from "./soft";
 
@@ -63,6 +64,8 @@ export const IN_PAWS: NonNullable<Redesign["armSeat"]> = {
 
 interface RaisedArm {
   fur: Pick<Fur, "lit" | "coat" | "mid" | "ink">;
+  /** The body's coat, for an arm that darkens to its paw: its shoulder's. */
+  root?: string;
   /** The soft pad in the palm. */
   pad: string;
   /** Worn or grown on the arm, in its own space: the shoulder at (0, 0). */
@@ -79,8 +82,8 @@ interface RaisedArm {
   /** How big, beside the shared build's. */
   size?: number;
   /**
-   * Its shoulder has a line in profile too: Sunbara's and Pyranda's, whose
-   * arms the owner approved as they are.
+   * Its shoulder has a line in profile too: Sunbara's, whose arms the owner
+   * approved as they are.
    */
   lined?: boolean;
   /** It strikes out from under a ruff or a scarf (Redesign.strikeOut). */
@@ -95,11 +98,12 @@ export function raisedArms(
   dir: RedesignView,
   {
     fur,
+    root = fur.coat,
     pad,
     worn = "",
     sleeve,
     under = "",
-    shoulder = { front: [116, 126], side: [105, 126] },
+    shoulder = { front: UNDER_SHOULDER, side: [105, 126] },
     size = 1,
     lined = false,
     tucked = false,
@@ -111,12 +115,13 @@ export function raisedArms(
     [0, -8, 0, 36],
     isOpen
       ? [
-          [0.1, fur.coat, 0],
-          [0.45, fur.coat, 1],
+          [0.1, root, 0],
+          [0.45, root, 1],
+          ...(root === fur.coat ? [] : ([[0.62, fur.coat, 1]] as const)),
           [1, fur.lit, 1],
         ]
       : [
-          [0, fur.mid],
+          [0, root === fur.coat ? fur.mid : root],
           [0.55, fur.coat],
           [1, fur.lit],
         ],
@@ -129,15 +134,17 @@ export function raisedArms(
         dot(-6.6, 19.6, 1.9, 2.1, pad, 0.95) +
         dot(6.6, 19.6, 1.9, 2.1, pad, 0.95);
   const across = tucked ? TUCKED : OPEN;
+  // Under a sleeve there is only the paw: no fur shows at the shoulder.
+  const shape = sleeve ? OPEN.edge : EDGE;
   const arm =
     under +
     k.form(
-      `${EDGE}Z`,
+      `${shape}Z`,
       coat,
       palm + line("M-5 31.4V28.6M5 31.4V28.6", fur.ink, 1.7, 0.55),
-      { outline: isOpen ? across.edge : EDGE },
+      { outline: isOpen && !sleeve ? across.edge : shape },
     ) +
-    (isOpen
+    (isOpen && !sleeve
       ? across.swells
           .map((run) => flat(swelling(run, CHAMPION_OUTLINE), fur.ink))
           .join("")

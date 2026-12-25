@@ -511,12 +511,13 @@ what was on screen. Each report now also carries:
 - `longFrames` (22 Dec 2026): the three longest frames over 50 ms, longest
   first. `at` is the second of live play each ended at, `ms` its length,
   `work` our own step in it. Where the browser tells (Chrome and the
-  Android app, `perf/longest-frames.ts`), `main` is how long the page's main
-  thread was busy meanwhile, `script` and `render` (style, layout, paint)
-  how much of that was which, and `by` what started its longest script
-  (`user-callback` is our drawing loop or a timer, `module-script` is code
-  loading). A long frame with a small `main` was waiting on the graphics
-  side.
+  Android app, `perf/longest-frames.ts`), `main` is how much of it the browser's
+  long animation frames covered, waiting included (section 33), `blocked`
+  how long the main thread was really held past 50 ms in them, `script` and
+  `render` (style, layout, paint) how much was which, and `by` what started
+  its longest script (`user-callback` is our drawing loop or a timer,
+  `module-script` is code loading). A long frame with `blocked` near 0 was
+  waiting on the graphics side. Rows before `blocked` came can't say.
 - `near` (22 Dec 2026): the seconds of live play, and the frames that missed
   30 fps (`slow`), within 250 ms of a skill of yours going off or landing
   (`skill`; basics are not counted), of a hit on you (`hit`, which wins
@@ -2277,6 +2278,19 @@ moment: a second pair of pictures under and over the worn one
 worn; there is nothing else for it to change. Pictures are cut to the part
 painted (`art/painted-part.ts`).
 
+**A tap in the Lobby, at Low and with Reduce motion** (24 Dec) plays the
+fighter's Entrance or Victory as the same still picture, behind it and in
+front (`lobby/still-stage.ts`, `stillScene`): in over 350 ms, out over
+450 ms, the times of a fight's. No live rig starts and nothing is drawn per
+frame. A friend who joins shows theirs, one after another when several join.
+Your own two are painted ahead in a queue of their own: the loading curtain
+doesn't wait for them, which held it 1.0 to 1.7 s longer. With the CPU slowed
+6 times, the widest pair (Skyfall, Eclipse), three rounds: painted 1.9 to
+3.2 s after a swipe, in steps of 83 ms at most, the swipe's slowest frame as
+without them (450 to 600 ms either way), and no task over 50 ms after a tap.
+Not measured on a real phone. `tests/visual/lobby-still-stage.spec.ts` also
+checks that no piece lies over a face.
+
 **Reduce motion.** The rig and the Plaza used to stop before their effects.
 Now nothing moves, and everything shows:
 
@@ -2414,6 +2428,94 @@ grows, the way back from a match, the Shop, the Wardrobe and the Fighters page),
 `shop-preview-layout.test.ts` and `render-budget.test.ts`. The measuring
 scripts and the pictures: branch `data/lobby-sharp` (never merged).
 
+### 33. The owner's Moto: what is known, and where it stopped (22 Dec 2026)
+
+A Moto G Stylus 2025 (the Android app, 965×434 at 2.81, 60 Hz) felt "giật
+lag": a light jerking when casting and when being hit. After the camera push
+(#1542) and the taunt prediction (#1543) the owner played four matches on
+build 4925826 and felt no change ("vẫn giật lag như cũ"). Broad tuning for
+this phone stopped there. This is the state of it.
+
+**`main` in a report's `longFrames` is not a busy main thread.** Chrome's
+long-animation-frame entry stays open until the frame is drawn. Tested in
+Chromium with the page idle and only the compositor busy: one entry of
+579 ms, `blockingDuration` 0, no script. So `main` near the whole frame with
+`script` 0 fits a page that waited. `blocked` was added to tell that from
+browser work that is not script (this section's matches have none). `by` can name a script that took under half a
+millisecond of the frame.
+
+**The freeze in the first second.**
+
+| Match (since the app opened) | Freeze | Began, after live play | Our work |
+| ---------------------------- | ------ | ---------------------- | -------- |
+| duel, 1st                    | 364 ms | 0.04 s                 | 4 ms     |
+| duel, 2nd                    | 83 ms  | 0.02 s                 | 2 ms     |
+| raid, 3rd                    | 144 ms | 0.06 s                 | 5 ms     |
+| duel, 1st of another launch  | 598 ms | 0.10 s                 | 5 ms     |
+
+- It is always in the first frames of live play, longest in the first match
+  after the app opens, and the same build froze again on its next launch.
+- Not our script, and not the game's drawing: in a duel replayed in its real
+  order (Low), the fight's start linked no WebGL program, drew with no new
+  pair of program and blend mode, uploaded no texture over 4,096 px and
+  resized no canvas.
+- What does change is the page. The countdown leaves, the browser cuts its
+  layers anew (`#hud`'s from 965×434 to 188×220, and one more for the menu
+  bar), and it paints again what the countdown had held still.
+- **Why it paints so much: the enemy arrow.** The arrow circling your
+  fighter shows on the first live frames and moves every frame. It had no
+  layer of its own, so the browser drew it into the layer of whatever lay
+  over it (the score badge, or the menu button with an opponent standing
+  still) and painted that again at each move.
+- **Most likely cause of the freeze:** the page waits while the browser's
+  compositor or the GPU works through that first repaint after the app
+  opened. Not proven: the cloud container has no GPU compositing, so the
+  freeze itself never showed there.
+
+**The change: on Android each arrow is a layer of its own**, the raid's
+toward an ally and toward an attack's answer too (`match-badge.css`,
+`.arrow-layers`; `arena-scene.ts` marks the frame). Paint tasks a second in
+the same replay (two runs each, software raster):
+
+| Layer of its own                 | Fight's start | Two seconds in |
+| -------------------------------- | ------------- | -------------- |
+| none                             | 50, 51        | 19, 23         |
+| **the enemy arrow**              | **16, 16**    | **3, 3**       |
+| none, opponent standing          | 52            | 5              |
+| the enemy arrow, opponent stands | 15, 16        | 2, 3           |
+
+In a raid with all three arrows on the move: 179 paint tasks in three
+seconds without the layers, **7** with them (one run each).
+
+`#hud` on a layer of its own did as well with an opponent who moved, but
+not with one who stood still (52), and it moved the badge's words by part
+of a pixel. The menu button's or the countdown's own layer did nothing.
+With the arrows' layers boxes stay the same and no pixel changes that an
+eye could see (`tests/visual/arrow-layer.spec.ts`: 2 levels of 255 in an
+arrow's glow; at 3× a dozen edge pixels of two icons, up to 23). A duel's
+page has as many layers as before. iPhone is left alone: it is smooth, and
+no iPhone browser runs here to check it on. Whether the freeze goes, only
+the phone can say.
+
+**Slow frames near hits and skills: cause not known.** Frames over 34 ms, in
+the three duels together: 1.03 a second near a hit on you, 0.86 near your
+own skill, 0.36 near neither. Our work was 4–7 ms in the slowest frames, so
+it isn't game logic or building the draw calls.
+
+- Near a skill the page paints about twice as much (50 tasks a second
+  against 25; four casts, so a rough number): the touch buttons repaint
+  while they cool down.
+- Near a hit it paints no more than elsewhere. The GPU cost of the effects
+  is what is left; it was not measured.
+- Hit corrections don't explain it (the coordinator's count): over 7 days about 20 a minute in this
+  phone's duels and 31 in iPhone duels, whose jank averages 0.000.
+
+- Two hits of the last match (`farHits`: Pyranda against Lumoth, Sandstorm
+  Canyon) left the fighter 65 and 66 px from the push the phone had worked
+  out. Not looked into.
+
+The scripts: branch `data/start-freeze` (data only, never merged).
+
 ### 34. A worn scene plays on its own canvas in the Lobby (23 Dec 2026)
 
 After section 32 a fighter wearing a wide entrance or victory still stood
@@ -2435,6 +2537,10 @@ it (`stage-scene/scene-canvas.ts`), only while it plays:
 - The scene's canvas covers what the scene reaches (`lobbyPad`) and the
   screen shows (`stage-room.ts`), and is let go when the last ink is gone.
 - A scene is drawn as finely as it was (`sceneDensityFor`).
+- The scene's canvas stands in a box of its own beside the fighter's
+  (`.stage-scene-place`), under every fighter in a party's row. Inside the
+  fighter's box it lay as high as the fighter, so a friend who joined in a
+  wide entrance hid whoever stood before them (found and mended 24 Dec).
 
 One thing looks different: an Aura, and a Mythical's rings, now lie over the
 part of the scene behind the fighter, where that part used to cover them.
@@ -2529,6 +2635,15 @@ so only the share saved carries over to a phone), two runs each:
 | ----- | ----------- | ----------------------- | ----- | ---------------------------------- |
 | Low   | 9           | 21.3                    | 15.9  | 15,200 → 7,100                     |
 | High  | 22          | 47.4                    | 37.6  | 20,300 → 10,600                    |
+
+The drawing methods are replaced for the whole page, but the menus' stages (the
+Lobby's, the Shop's, a fighter's page) are games of their own on Phaser's Canvas
+renderer, which can't read our commands: a layer not drawn by WebGL gets
+Phaser's own methods (`graphics-list/webgl-layer.ts`). Without that, a stage was
+right until the first match and wrong after it.
+`tests/unit/graphics-canvas-games.test.ts` asks for a call of every method the
+renderer replaces, and `tests/visual/stages-after-match.spec.ts` compares every
+worn piece on those stages before and after a match.
 
 ## Historical results (0.5 CPU / 512 MB, 15 snapshots a second)
 

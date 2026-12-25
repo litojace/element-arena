@@ -106,6 +106,11 @@ function phasersOwn(name: string) {
   )(COMMAND);
 }
 
+/** An empty layer of a battle: WebGL draws it. */
+const battleLayer = () => ({
+  commandBuffer: [] as number[],
+  scene: { sys: { game: { renderer: { type: 2 } } } },
+});
 const pts = (xy: number[][]) => xy.map(([x, y]) => ({ x, y }));
 describe("the Graphics renderer copied from Phaser", () => {
   it("is installed only on the Phaser version it was copied from", () => {
@@ -485,7 +490,7 @@ describe("rendering", () => {
     ] as const)
       for (const more of [[], [true], [false, true], [true, true, 2]]) {
         const a = { commandBuffer: [] as number[], ...phasersOwn(name) },
-          b = { commandBuffer: [] as number[] };
+          b = battleLayer();
         a[name](points, ...more);
         expect(ours.call(b, points, ...more)).toBe(b);
         expect(b.commandBuffer).toEqual(a.commandBuffer);
@@ -503,7 +508,7 @@ describe("rendering", () => {
     ] as const)
       for (const more of [[], [true], [false, 0.02], [true, 0.5]]) {
         const a = { commandBuffer: [] as unknown[], ...phasersOwn(name) },
-          b = { commandBuffer: [] as unknown[] };
+          b = battleLayer();
         a[name](1, 2, 30, 0.5, 2.5, ...more);
         expect(ours.call(b, 1, 2, 30, 0.5, 2.5, ...more)).toBe(b);
         expect(b.commandBuffer).toEqual(a.commandBuffer.map(Number));
@@ -537,7 +542,7 @@ describe("rendering", () => {
 
   it("fills an ellipse as one command, with the corners of Phaser's path", () => {
     installGraphicsRenderer(Phaser);
-    const g = { commandBuffer: [] as number[] };
+    const g = battleLayer();
     Phaser.GameObjects.Graphics.prototype.fillEllipse.call(
       g,
       10,
@@ -568,7 +573,8 @@ describe("rendering", () => {
 
   it("strokes an ellipse as a ring that meets itself, as wide as asked", () => {
     installGraphicsRenderer(Phaser);
-    const g = { commandBuffer: [COMMAND.LINE_STYLE, 6, 0xffffff, 1] };
+    const g = battleLayer();
+    g.commandBuffer.push(COMMAND.LINE_STYLE, 6, 0xffffff, 1);
     Phaser.GameObjects.Graphics.prototype.strokeEllipse.call(
       g,
       10,
@@ -619,7 +625,7 @@ describe("rendering", () => {
     installGraphicsRenderer(Phaser);
     /** Triangles of a circle asked for with 32 points, `scale` px to a unit. */
     const triangles = (radius: number, scale: number) => {
-      const g = { commandBuffer: [] as number[] },
+      const g = battleLayer(),
         drawn = phaserPipeline();
       Phaser.GameObjects.Graphics.prototype.fillEllipse.call(
         g,

@@ -348,6 +348,7 @@ export const sunbaraRedesign: Redesign = {
     accent: "#ffb52e",
   },
   garmentCut: SUNBARA_CUT,
+  armsUnder: "behind",
   longCut: SUNBARA_ROBE,
   girth: SUNBARA_GIRTH,
   groundDrop: 4.9,
@@ -486,14 +487,8 @@ export const sunbaraRedesign: Redesign = {
               .join(""),
       };
     }
-    if (sleeve) {
-      const { armL, armR } = sunbaraSleeves(k, dir, sleeve);
-      layers = {
-        ...layers,
-        armL: layers.armL + armL,
-        armR: layers.armR + armR,
-      };
-    }
+    if (sleeve)
+      layers = { ...layers, ...sunbaraSleeves(k, dir, sleeve, layers) };
     if (ctx.arms === "raised")
       Object.assign(
         layers,

@@ -32,6 +32,10 @@ the new Sunbara and Pyranda, both locked.
   `champion-redesign/plush/materials.ts`.
 - **Limits:** 48 game units wide, texture area under today's heaviest (Lumoth,
   144,851), SVG no more than about twice today's, and the skins to refit counted.
+  A layer behind the body that is another view's mirrored (right and left, and a
+  weapon on the back also behind and front) shares its texture by itself
+  (`animation/mirrored-art.ts`), so draw it once and mirror all of it.
+  `tests/unit/redesign-texture-area.test.ts` holds the area.
 
 ## One idea, in the body
 
@@ -199,6 +203,12 @@ Every skin of all 18 is worn on the new body, so each part says where it goes:
   to where only the feet show (`plush/garment-cut.ts`). A short top may show the belly.
 - **Sleeves** belong to the arm. A plush paw takes them from `sleeve` in `draw`; an arm of
   its own shape (Sunbara, Shadopus, Mossloth, Duskveil) has a `*-dress.ts` with its cuts.
+- **A sleeve and its garment are one** (`plush/sleeve.ts`, the "hem" end in `plush/arm-shape.ts`):
+  no ink across the shoulder and none inside the chest. The outer line runs from the neck into
+  the sleeve; the inner one starts at the armpit and thins out. A real seam is a thin line in
+  darker cloth at the armhole (`Sleeve.seam`), and none on a Hồn Việt shirt, cut in one piece.
+  Where a costume has a mantle on the shoulders, the hanging arm comes out from under it
+  (`skins/under-mantle.ts`).
 - **Headwear** is measured: `fullHeadwear` for helmets and hoods, wrapped in all four
   views, `tiedRound` for bands, `haloHeight` for halos. A halo rings a sprout or a hood's
   tip whole, drawn over it.

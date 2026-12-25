@@ -1,5 +1,5 @@
 import type { CharacterId } from "@arena/shared";
-import { framed } from "../champion-redesign/plush/arm-rest";
+import { framed } from "../champion-redesign/frame";
 import type { Facing } from "../animation/controller";
 import type { CreaturePart } from "../creature-design";
 import {

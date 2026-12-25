@@ -1,4 +1,5 @@
 import { backMark } from "../back-mark";
+import { CHAMPION_LINE_MAX } from "../../art-outline";
 import { mixHex } from "../../champion-markings";
 import {
   alongSpine,
@@ -120,26 +121,79 @@ const horn = (
     ) + line(place("M143 56Q146 48 151 47"), "#fff2d0", 2.2, 0.7),
   );
 };
-/** A stubby drake wing: rock along its arm, ember skin between. */
+/**
+ * A small drake wing: gold skin between fingers of dark rock, a claw at its
+ * wrist. As orange as the body, it was lost behind it (the owner, 25 Dec).
+ */
 const wing = (k: Kit, t: Tones) => {
-  const d =
-    "M122 126Q137 111 156 107Q163 107 162 113Q167 125 158 135Q151 131 146 140Q139 137 133 145Q128 141 123 138Q119 132 122 126Z";
-  return k.form(
-    d,
-    k.linear(
-      "wing",
-      [124, 140, 164, 104],
-      [
-        [0, mixHex(t.ember, t.p.dark, 0.35)],
-        [0.6, t.ember],
-        [1, t.p.glow],
-      ],
-    ),
-    line("M118 131Q136 113 160 109", t.rock, 10) +
-      line("M124 123Q139 112 156 107.6", t.rockLit, 2.6) +
-      line("M142 117Q149 126 158 135M135 121Q142 131 146 140", t.rock, 3),
-    { kind: "lobe" },
+  const crease = mixHex(t.ember, t.p.dark, 0.4);
+  return (
+    k.form(
+      "M122 126Q137 111 156 107Q163 107 162 113Q167 125 158 135Q151 131 146 140Q139 137 133 145Q128 141 123 138Q119 132 122 126Z",
+      k.linear(
+        "wing",
+        [124, 142, 162, 106],
+        [
+          [0, mixHex(t.ember, t.p.glow, 0.2)],
+          [0.45, mixHex(t.ember, t.p.glow, 0.6)],
+          [1, mixHex(t.p.glow, "#fff3c4", 0.35)],
+        ],
+      ),
+      WING_FINGERS.map((finger) => flat(ribbon(finger), t.rock)).join("") +
+        line(
+          "M150 114Q157 119 160 126M126 128Q131 135 133 142",
+          crease,
+          1.6,
+          0.45,
+        ),
+      { kind: "lobe" },
+    ) +
+    path("M154 106.4Q153 99 158.4 95.4Q159 101 162.4 106.4Z", "#fff0c0") +
+    k.form(
+      ribbon(WING_BONE),
+      k.linear(
+        "wingBone",
+        [120, 120, 160, 106],
+        [
+          [0, t.rock],
+          [0.5, t.rockLit],
+          [1, t.rock],
+        ],
+      ),
+      line("M128 119.6Q140 110.6 154 106.8", "#ffffff", 1.5, 0.35),
+    )
   );
+};
+const WING_FINGERS: readonly Spine[] = [
+  [
+    [139, 118, 2],
+    [148, 124, 1.7],
+    [157.6, 134.6, 0.6],
+  ],
+  [
+    [131, 122, 2],
+    [139, 129, 1.7],
+    [146, 139.6, 0.6],
+  ],
+];
+const WING_BONE: Spine = [
+  [121, 130, 3.4],
+  [132, 118.6, 3.3],
+  [145, 110.4, 3],
+  [158, 107.4, 2.7],
+  [161, 108, 1.8],
+];
+/** From the front between cheek and cuff, short of the tail's flame. */
+const WING_AT: Record<RedesignView, { place: string; size: number }> = {
+  down: { place: "translate(136 124.5) rotate(-16)", size: 0.6 },
+  left: { place: "translate(125 126) rotate(-4)", size: 0.74 },
+  up: { place: "translate(122 130) rotate(-24)", size: 0.85 },
+};
+/** The wing in its place, its lines as heavy as the body's though it is small. */
+const placedWing = (k: Kit, t: Tones, dir: RedesignView) => {
+  const { place, size } = WING_AT[dir],
+    pen = Math.min(CHAMPION_LINE_MAX, 2.1 / size).toFixed(2);
+  return `<g transform="${place} scale(${size}) translate(-122 -130)" stroke-width="${pen}">${wing(k, t)}</g>`;
 };
 /**
  * Rounded plates from its nape down its back, each with fire showing under
@@ -309,7 +363,7 @@ export const cindrakePolished: Redesign = {
     accent: "#4b2620",
   },
   ...ownArms(ARM_POSES.cindrake, HANGING),
-  tailLift: 0.12,
+  tailLift: 0.065,
   wingSpread: 1.06,
   crestForward: 13,
   garmentCut: PLUSH_CUT,
@@ -327,11 +381,7 @@ export const cindrakePolished: Redesign = {
     };
     const wornOn = (left: boolean) =>
       worn(armIn(ARM_POSES.cindrake, dir, left));
-    // Raised beside the head, as today's are.
-    const wings = group(
-      wing(k, t),
-      "rotate(-24 122 130) translate(18.3 19.5) scale(.85)",
-    );
+    const wings = placedWing(k, t, dir);
     return {
       layers: {
         ...bodyOf(k, dir, {

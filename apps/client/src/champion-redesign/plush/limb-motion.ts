@@ -95,6 +95,14 @@ export const ONE_HANGS: Motion = {
   limbSwing: (turn, pose) =>
     (pose.lateral || pose.up < 0 ? PAWS : HANGING).limbSwing!(turn, pose),
 };
+/** Paws under a head that sinks onto the chest in a cheer (LOW_FORWARD). */
+export const LOW_PAWS: Motion = {
+  ...PAWS,
+  limbSwing: (turn, pose) =>
+    pose.lateral && !pose.casting
+      ? softly(turn, LOW_FORWARD)
+      : PAWS.limbSwing!(turn, pose),
+};
 /** Folded wings: in profile a strike spreads them back, where paws reach. */
 export const WINGS: Motion = {
   ...PAWS,

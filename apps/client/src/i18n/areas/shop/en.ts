@@ -1277,6 +1277,18 @@ export const shop = {
   "shop.reward.trails-end-entrance": "Trail's End entrance",
   "shop.reward.trails-end-entrance.text":
     "A boulder thuds down, cracks open on a heap of fluffy wool and scatters amber sparks. Every star of Stonewool Vale, and it shows",
+  // Won with friends (docs/party-wins.md).
+  "shop.reward.besties-frame": "Besties frame",
+  "shop.reward.besties-frame.text":
+    "One bracelet, two best friends. Win side by side on 7 different days and it's yours",
+  "shop.reward.high-five-finale": "High Five",
+  "shop.reward.high-five-finale.text":
+    "Two big paws meet right beside you. Win side by side on 15 different days and it's yours",
+  "shop.title.better-together": "Better Together",
+  "shop.title.squad-goals": "Squad Goals",
+  "shop.title.partners-in-climb": "Partners in Climb",
+  "shop.title.dream-team": "Dream Team",
+  "shop.title.inseparable": "Inseparable",
   "shop.title.weekend-champion": "Weekend Champion",
   "shop.title.newbie": "Newbie",
   "shop.title.pupil": "Pupil",

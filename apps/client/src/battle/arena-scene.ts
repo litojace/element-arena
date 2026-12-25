@@ -1217,12 +1217,13 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   /**
    * Puts the art of this snapshot's fighters that is still missing in the
    * loader's queue; false when there is none to load. What is painted ahead
-   * is added at once: their layers (fighter-prepaint.ts), and the pictures
-   * their moves put (skill-fx/champion-pictures.ts).
+   * is added at once: their layers (fighter-prepaint.ts), the pictures their
+   * moves put (skill-fx/champion-pictures.ts) and the light at their hands.
    */
   private queueFighters(s: Snapshot) {
     const looks = this.sceneLooks(s);
     kit.addPictures(this.textures, soundedChampions(s));
+    kit.addCastLights(this.textures, sceneLooks(s));
     for (const name of looks)
       addPrepaintedLayers(this, this.fighters.assetsFor(name));
     const names = this.fighters.toRequest(looks);
@@ -1536,6 +1537,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       kit.queueBossArt(this, state.raid.boss);
       kit.queueBossPage(this, state.raid.boss, kit.bossLookOf(state.raid));
       kit.queueBossSpellArt(this);
+      kit.queueBossSkillSheet(this, state.raid.boss, battleQuality.current());
     }
     // Only the fighters in this room: the rest load if they ever appear.
     // Each in the look it wears: a Shop skin's layers load here, behind the
@@ -1612,10 +1614,16 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     this.enemyBearingArrow = this.enemyBearing.querySelector("span")!;
     this.enemyBearingName = this.enemyBearing.querySelector("strong")!;
     $("game").parentElement!.append(this.enemyBearing);
+    // On Android every arrow in it is a layer of its own (match-badge.css).
+    $("game").parentElement!.classList.toggle(
+      "arrow-layers",
+      deviceKind().os === "android",
+    );
     this.cameras.main.setBackgroundColor("#142746");
     // Effect sprites are painted now, not when they first appear mid-fight
     // (the first hit, the first skill, the first pillar to crumble).
-    kit.fxFor(this);
+    const effects = kit.fxFor(this);
+    if (state?.raid) kit.prepareBossSkills(effects, state.raid.boss);
     kit.prepareSurfaceTextures(this);
     // The floor picture: showArena has the room's court painted across
     // frames (once per arena, at floorBake's density, court-paint/) and

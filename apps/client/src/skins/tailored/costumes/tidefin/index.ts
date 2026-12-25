@@ -63,10 +63,11 @@ const armsOf = (
   });
   if (dir === "left")
     return {
-      armR: held(sleeved("near", to(POSE.holdSide, 0.7), cut, "across")),
+      armR: sleeved("near", to(POSE.side, 0.68), cut, "across"),
+      armL: held(sleeved("far", to(POSE.far, 0.68), cut, "behind")),
     };
   return {
-    armR: held(sleeved("r", to(POSE.hold, 0.66), cut, "beside")),
+    armR: held(sleeved("r", to(POSE.front, 0.68), cut, "beside")),
     armL:
       arms === "raised"
         ? sleeved("l", raisedArm([84, 126], 0, -1), cut, "raised")
@@ -171,7 +172,6 @@ const costume = ({
   ribbons,
   flowerAt,
 }: Direction): TailoredCostume => ({
-  heldOff: true,
   dress(view) {
     const { dir } = view,
       side = dir === "left",

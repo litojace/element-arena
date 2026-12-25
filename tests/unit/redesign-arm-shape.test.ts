@@ -28,12 +28,19 @@ const foldedBack = (spine: Spine) => {
 };
 
 describe("the shape of a resting arm", () => {
-  it.each(poses)("%s: in front its line starts under the chin", (_, pose) => {
-    // The head covers what is above y 116 (its lower edge, before the limbs' 0.86).
-    const [x, y] = start(armShape(pose.front.spine, null).edge);
-    expect(y).toBeLessThan(116);
-    expect(x).toBeGreaterThan(100);
-  });
+  it.each(poses)(
+    "%s: in front it is one closed ribbon, its root under the torso",
+    (_, pose) => {
+      const { fill, edge, crease } = armShape(pose.front.spine, "behind");
+      expect(edge).toBe(fill);
+      expect(fill.endsWith("Z")).toBe(true);
+      expect(crease).toBe("");
+      // The torso's line begins at the armpit, 128 wide, 129 down (soft.ts).
+      const [x, y, half] = pose.front.spine[0];
+      expect(x).toBeLessThan(128 - half / 2);
+      expect(y).toBeLessThan(129);
+    },
+  );
 
   it.each(poses.filter(([, pose]) => pose.side))(
     "%s: across the body its shoulder is open, and its lines start from nothing",
@@ -58,24 +65,19 @@ describe("the shape of a resting arm", () => {
     (_, pose) => expect(foldedBack(pose.side!.spine)).toBeLessThan(0.3),
   );
 
-  it.each(["tidefin", "astrabun"] as const)(
-    "%s: the arm that holds reaches forward in profile, its paw in front",
+  it.each(["astrabun"] as const)(
+    "%s: the arm that holds hangs like the other in profile, its paw under its elbow",
     (id) => {
       const pose: ArmRest = ARM_POSES[id];
-      const [x] = pose.holdSide!.spine.at(-1)!;
-      expect(x).toBeLessThan(pose.holdSide!.spine[0][0] - 20);
+      const [[rootX, rootY], ...rest] = pose.holdSide!.spine,
+        [x, y] = rest.at(-1)!;
+      expect(Math.abs(x - rootX)).toBeLessThan(14);
+      expect(y - rootY).toBeGreaterThan(28);
       expect(foldedBack(pose.holdSide!.spine)).toBeLessThan(0.3);
     },
   );
 
-  it.each(poses)("%s: in front its crease thins to a point", (_, pose) => {
-    const { crease } = armShape(pose.front.spine, null);
-    // One filled shape, never strokes of two widths, that ends where it turns.
-    expect(crease.match(/M/g)).toHaveLength(1);
-    expect(crease.endsWith("Z")).toBe(true);
-  });
-
-  it.each(["tidefin", "astrabun"] as const)(
+  it.each(["astrabun"] as const)(
     "%s: the arm that holds is as thick as the free one",
     (id) => {
       const pose: ArmRest = ARM_POSES[id];

@@ -271,42 +271,4 @@ describe("a big prop on arms that hang", () => {
       useRedesign("terradon", null);
     }
   });
-
-  /** What Tidefin holds where its fin-blade was. */
-  const RE_FORGED = [
-    ["nova-vanguard", "#7fe9ff"],
-    ["sky-pirates", "#dfe6ee"],
-    ["hua-yun", "#2a6ad0"],
-    ["hon-viet", "#ffd84a"],
-  ] as const;
-  it.each(RE_FORGED)(
-    "Tidefin's %s: what replaces its fin-blade is seen from behind",
-    (skin, own) => {
-      const arms = () =>
-        (["armL", "armR"] as const).some((arm) =>
-          part("tidefin", "up", skin, arm).includes(own),
-        );
-      expect(arms(), "today").toBe(false);
-      useRedesign("tidefin", POLISHED.tidefin!);
-      try {
-        expect(arms()).toBe(true);
-      } finally {
-        useRedesign("tidefin", null);
-      }
-    },
-  );
-
-  it("Tidefin's dragon-boat paddle has its blade up in every view", () => {
-    useRedesign("tidefin", POLISHED.tidefin!);
-    try {
-      for (const dir of ["down", "left", "up"] as const) {
-        const eye = /cx="[\d.]+" cy="([\d.]+)"[^>]*fill="#2a6ad0"/.exec(
-          part("tidefin", dir, "hua-yun", "armR"),
-        );
-        expect(Number(eye?.[1]), dir).toBeLessThan(150);
-      }
-    } finally {
-      useRedesign("tidefin", null);
-    }
-  });
 });

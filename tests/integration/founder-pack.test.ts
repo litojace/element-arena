@@ -18,6 +18,8 @@ const ids = {
   eli: "00000000-0000-4000-8000-00000000f0f1",
   fay: "00000000-0000-4000-8000-00000000f0f2",
   gus: "00000000-0000-4000-8000-00000000f0f3",
+  hal: "00000000-0000-4000-8000-00000000f0f4",
+  ivy: "00000000-0000-4000-8000-00000000f0f5",
 };
 async function as(id: string) {
   await db.exec(
@@ -55,6 +57,10 @@ const grant = (
       receipt: "signed.jws.payload",
       ...extra,
     },
+  ]);
+const tell = (tx: string, player: string, store = "apple") =>
+  one<boolean>("select public.arena_iap_founder_tell($1::jsonb) r", [
+    { store, transactionId: tx, player },
   ]);
 const revoke = (tx: string, store = "apple") =>
   one<{
@@ -316,6 +322,47 @@ it("a refund takes back what that purchase was granted, not today's amount", asy
   expect(await balance(ids.dana)).toBe(1000);
 });
 
+// Migration 20261224210000: Apple's notification can grant before the app's
+// own receipt arrives, and the app must still hear once that it is new.
+it("tells a purchase's buyer once, whoever granted it, and nobody else", async () => {
+  // A store notification grants: no caller.
+  await grant(await tokenOf(ids.hal), "tx-hal-1");
+  expect(await tell("tx-hal-1", ids.fay)).toBe(false);
+  expect(await tell("tx-hal-1", ids.hal, "google")).toBe(false);
+  expect(await tell("tx-hal-1", ids.hal)).toBe(true);
+  expect(await tell("tx-hal-1", ids.hal)).toBe(false);
+  expect(await tell("tx-nobody", ids.hal)).toBe(false);
+  // A second purchase that granted nothing is no news.
+  await grant(await tokenOf(ids.hal), "tx-hal-2");
+  expect(await tell("tx-hal-2", ids.hal)).toBe(false);
+  expect(await balance(ids.hal)).toBe(6000);
+});
+
+it("has nothing to tell of a refunded purchase", async () => {
+  await grant(await tokenOf(ids.ivy), "tx-ivy-1");
+  await revoke("tx-ivy-1");
+  expect(await tell("tx-ivy-1", ids.ivy)).toBe(false);
+});
+
+it("purchases from before the migration count as told; running it again leaves new ones untold", async () => {
+  const sql = await readFile(
+    "supabase/migrations/20261224210000_founder_told.sql",
+    "utf8",
+  );
+  await owner();
+  // As it was before the migration, with the purchase already there.
+  await db.exec("alter table public.arena_iap_purchases drop column told_at");
+  await grant(await tokenOf(ids.ivy), "tx-ivy-old");
+  await owner();
+  await db.exec(sql);
+  expect(await tell("tx-ivy-old", ids.ivy)).toBe(false);
+  await revoke("tx-ivy-old");
+  await grant(await tokenOf(ids.ivy), "tx-ivy-new");
+  await owner();
+  await db.exec(sql);
+  expect(await tell("tx-ivy-new", ids.ivy)).toBe(true);
+});
+
 it("an unknown transaction's refund is a no-op", async () => {
   expect(await revoke("tx-nobody")).toEqual({ found: false });
 });
@@ -336,6 +383,9 @@ it("is for the server only, never a player", async () => {
   ).rejects.toThrow(/permission denied/);
   await expect(
     db.query("select public.arena_iap_founder_grant('{}'::jsonb)"),
+  ).rejects.toThrow(/permission denied/);
+  await expect(
+    db.query("select public.arena_iap_founder_tell('{}'::jsonb)"),
   ).rejects.toThrow(/permission denied/);
   await expect(
     db.query("select * from public.arena_iap_purchases"),

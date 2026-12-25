@@ -2,11 +2,6 @@ import type { CreaturePart } from "../creature-design";
 import type { RaisedArms } from "./rig-limbs";
 import type { CastHand, Redesign, RedesignView } from "./registry";
 
-/** What it draws with: a rig's effects, or a test's record of them. */
-interface Brush {
-  fillStyle(color: number, alpha: number): Brush;
-  fillCircle(x: number, y: number, radius: number): Brush;
-}
 type Point = readonly [x: number, y: number];
 
 /** The near paw of the soft build at rest. */
@@ -66,90 +61,100 @@ export function lightOver(
   return Math.min(1, Math.max(0, (Math.abs(off) - out) / COMING_OUT));
 }
 
-/** The light falls off in steps this wide (game units), too fine to see. */
-const STEP = 0.75;
 /** How far it reaches, of the move's radius. */
 const REACH = 1.7;
-/** How solid its edge is, and its middle once every step is laid on it. */
-const EDGE = 0.015,
-  MIDDLE = 0.96;
-/** The same over the paw it comes from: the paw's outline reads through it. */
-const MIDDLE_OVER = 0.36;
-/** From this step in, the light turns from the champion's color to white. */
+/**
+ * It is laid down in this many ever smaller discs, too fine to see: the outer
+ * ones almost nothing, together as solid as its middle.
+ */
+const DISCS = 24;
+/** How much its outermost disc counts for, of its innermost. */
+const EDGE = 0.1;
+/** From this disc in, the light turns from the champion's color to white. */
 const PALE_FROM = 0.2;
 
-/** A color on its way to white (0 to 1). */
-const paler = (color: number, t: number) =>
-  [16, 8, 0].reduce((sum, shift) => {
-    const part = (color >> shift) & 0xff;
-    return sum | (Math.round(part + (0xff - part) * t) << shift);
-  }, 0);
+/** Which of a cast's lights: they differ in how solid they are. */
+export type CastLightKind = "round" | "behind" | "over";
+/** How solid each light's middle is, once every disc is laid on it. */
+const MIDDLE: Record<CastLightKind, number> = {
+  /** Glowing round the body from behind, with the hand before it. */
+  round: 0.92,
+  /** At a hand that is itself behind the body. */
+  behind: 0.97,
+  /** Over the paw it comes from: the paw's outline reads through it. */
+  over: 0.41,
+};
+
+type Rgb = readonly [red: number, green: number, blue: number];
+const channels = (color: number): Rgb => [
+  (color >> 16) & 0xff,
+  (color >> 8) & 0xff,
+  color & 0xff,
+];
 
 /**
- * A cast is starting: one soft light in the champion's color at its hand,
- * in place of the pale ring and glyph in front of it. It says the same to an
- * opponent (`radius`: the bigger the move, the bigger the light), and only
- * fades in and out (`lit`, 0..1), with no pulse to calm.
+ * What a light shows at `out` of the way from its middle (0) to its edge (1):
+ * its discs there laid over each other.
  */
-export function drawCastLight(
-  g: Brush,
-  [x, y]: Point,
-  {
-    color,
-    radius,
-    lit,
-    middle = MIDDLE,
-  }: { color: number; radius: number; lit: number; middle?: number },
-) {
-  const reach = radius * REACH * (0.7 + 0.3 * lit),
-    steps = Math.ceil(reach / STEP),
-    // Laid over each other, this many of these make the middle's solidity.
-    dense = 2 * (1 - (1 - middle) ** (1 / steps)),
-    edge = Math.min(EDGE, dense);
-  for (let step = 0; step < steps; step++) {
-    const inward = step / (steps - 1),
-      pale = Math.max(0, (inward - PALE_FROM) / (1 - PALE_FROM));
-    g.fillStyle(
-      paler(color, pale),
-      (edge + (dense - edge) * inward) * lit,
-    ).fillCircle(x, y, reach * (1 - step / steps));
+export function castLightShade(
+  color: number,
+  kind: CastLightKind,
+  out: number,
+): { rgb: Rgb; alpha: number } {
+  const own = channels(color),
+    // What the discs count for on average: together they make the middle.
+    average = (EDGE + 1) / 2;
+  let alpha = 0,
+    sum = [0, 0, 0];
+  for (let disc = 0; disc < DISCS * (1 - out); disc++) {
+    const inward = disc / (DISCS - 1),
+      pale = Math.max(0, (inward - PALE_FROM) / (1 - PALE_FROM)),
+      // The last one it reaches counts for as much of it as is there.
+      share = Math.min(1, DISCS * (1 - out) - disc),
+      counts = ((EDGE + (1 - EDGE) * inward) / average) * share,
+      a = 1 - (1 - MIDDLE[kind]) ** (counts / DISCS);
+    sum = sum.map(
+      (was, i) => was * (1 - a) + (own[i]! + (255 - own[i]!) * pale) * a,
+    );
+    alpha += a * (1 - alpha);
   }
+  const [r, g, b] = alpha ? sum.map((part) => part / alpha) : own;
+  return { rgb: [r!, g!, b!], alpha };
 }
 
 /** Over the body, a light reaches no further than a basic attack's: it marks
  * the hand and leaves the costume in sight. */
 const AT_HAND = 6;
-/** Behind the body, how much wider the move's own light glows round it, and
- * how strong it is. */
-const ROUND_BODY = 1.7,
-  ROUND_BODY_LIT = 0.75;
+/** Behind the body, how much wider the move's own light glows round it. */
+const ROUND_BODY = 1.57;
+
+/** One of a cast's lights this frame: how far it reaches, how lit it is. */
+export interface CastLight {
+  kind: CastLightKind;
+  reach: number;
+  lit: number;
+}
 
 /**
- * A cast's light on the layers before and behind the body, `over` of it
- * before (`lightOver`). The bigger the move, the wider it glows from behind.
+ * A cast is starting: one soft light in the champion's color at its hand,
+ * in place of the pale ring and glyph in front of it. It says the same to an
+ * opponent (`radius`: the bigger the move, the wider it glows from behind the
+ * body), and only fades in and out (`lit`, 0..1), with no pulse to calm.
+ * `over` of it is before the body (`lightOver`).
  */
-export function drawHandLight(
-  before: Brush,
-  behind: Brush,
-  hand: Point,
+export function handLights(
   over: number,
-  light: { color: number; radius: number; lit: number; unit: number },
-) {
-  const { color, lit, unit } = light,
-    radius = light.radius * unit;
-  if (over > 0) {
-    drawCastLight(behind, hand, {
-      color,
-      radius: radius * ROUND_BODY,
-      lit: lit * over * ROUND_BODY_LIT,
-    });
-    drawCastLight(before, hand, {
-      color,
-      radius: Math.min(radius, AT_HAND * unit),
-      lit: lit * over,
-      middle: MIDDLE_OVER,
-    });
-  }
-  if (over < 1)
-    drawCastLight(behind, hand, { color, radius, lit: lit * (1 - over) });
+  { radius, lit, unit }: { radius: number; lit: number; unit: number },
+): CastLight[] {
+  const light = (kind: CastLightKind, wide: number, lit: number) => ({
+    kind,
+    // It swells a little as it lights.
+    reach: wide * unit * REACH * (0.7 + 0.3 * lit),
+    lit,
+  });
+  return [
+    light("round", radius * ROUND_BODY, lit * over),
+    light("over", Math.min(radius, AT_HAND), lit * over),
+    light("behind", radius, lit * (1 - over)),
+  ].filter(({ lit }) => lit > 0);
 }

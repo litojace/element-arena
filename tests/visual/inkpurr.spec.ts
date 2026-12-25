@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openBossReview } from "./boss-review-page";
+import { drawAttacksAnew } from "./boss-attacks";
 import { CLASSIC } from "./cast";
 
 // Inkpurr (Gloomshade's look) is drawn by boss-inkpurr-rig.ts: every piece is
@@ -363,6 +364,7 @@ test("its snuff reaches a tendril to the lantern and its lunge leaves an ink str
   page,
 }) => {
   const errors = await openBossReview(page);
+  await drawAttacksAnew(page, "gloomshade", false);
   const look = (o: {
     warnings: string;
     from: number;
@@ -521,6 +523,7 @@ test("its grasping hands rise from every dark tile and grab when they land", asy
   page,
 }) => {
   const errors = await openBossReview(page);
+  await drawAttacksAnew(page, "gloomshade", false);
   const out = await ink<any>(
     page,
     INK_SETUP +
@@ -555,6 +558,7 @@ test("the curse beams from every body's gem alike, an ink ghost comes down, and 
   page,
 }) => {
   const errors = await openBossReview(page);
+  await drawAttacksAnew(page, "gloomshade", false);
   const out = await ink<any>(
     page,
     INK_SETUP +
@@ -631,6 +635,7 @@ test("the pulse rolls out from the real one only once the game shows it; the cop
   page,
 }) => {
   const errors = await openBossReview(page);
+  await drawAttacksAnew(page, "gloomshade", false);
   const out = await ink<any>(
     page,
     INK_SETUP +
@@ -667,6 +672,7 @@ test("a split throws glossy blobs to every spot, and every body pops up alike as
   page,
 }) => {
   const errors = await openBossReview(page);
+  await drawAttacksAnew(page, "gloomshade", false);
   const out = await ink<any>(
     page,
     INK_SETUP +
@@ -706,6 +712,7 @@ test("found: the copies vanish in gold bursts; a copy popped by a hit only puffs
   page,
 }) => {
   const errors = await openBossReview(page);
+  await drawAttacksAnew(page, "gloomshade", false);
   const out = await ink<any>(
     page,
     INK_SETUP +
@@ -735,6 +742,7 @@ test("its effects thin out on Low graphics and hold still with reduced motion", 
   page,
 }) => {
   const errors = await openBossReview(page);
+  await drawAttacksAnew(page, "gloomshade", false);
   const out = await ink<any>(
     page,
     INK_SETUP +

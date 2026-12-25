@@ -26,7 +26,7 @@ import { vanguardOutfit } from "./vanguard-equipment";
 import { FASHION_ART } from "./fashion-art";
 import { fashionOutfit, type FashionAccessory } from "./fashion-outfits";
 import type { FashionCollection } from "../../../../packages/shared/src/shop";
-import type { CharacterId } from "@arena/shared";
+import { CHARACTERS, type CharacterId } from "@arena/shared";
 import type { CreaturePart } from "../creature-design";
 import type { Facing } from "../animation/controller";
 import { mechaSvg, type MechaPiece } from "./mecha-art";
@@ -197,6 +197,10 @@ export interface SkinArt {
    * art), so the skin's own design hands it something else in its place.
    */
   heldOff?: boolean;
+  /** The same for a redesigned champion, where it does otherwise. */
+  heldOffRedesigned?: boolean;
+  /** What it has there instead is on a pole (poleInHand), its head up. */
+  onPole?: boolean;
   /**
    * Draws a see-through champion solid. Glacelle's sea-angel body is a little
    * translucent by design: on its own pale colours that reads as ice, but
@@ -3022,7 +3026,9 @@ function newAccessorySvg(
         );
       const lens = (x: number) =>
         `<ellipse cx="${x}" cy="${y}" rx="11" ry="8"/>`;
-      const holes = side ? lens(near + side * 8) : lens(cx - apart) + lens(cx + apart);
+      const holes = side
+        ? lens(near + side * 8)
+        : lens(cx - apart) + lens(cx + apart);
       const shape = side
         ? `M${near - side * 10} ${y - 4}Q${near + side * 8} ${y - 18} ${near + side * 26} ${y - 8}Q${near + side * 28} ${y + 8} ${near + side * 10} ${y + 12}Q${near - side * 4} ${y + 10} ${near - side * 10} ${y - 4}Z`
         : `M${cx} ${y - 6}Q${cx - 18} ${y - 18} ${cx - 38} ${y - 10}Q${cx - 44} ${y + 8} ${cx - 22} ${y + 13}Q${cx - 8} ${y + 12} ${cx} ${y + 4}Q${cx + 8} ${y + 12} ${cx + 22} ${y + 13}Q${cx + 44} ${y + 8} ${cx + 38} ${y - 10}Q${cx + 18} ${y - 18} ${cx} ${y - 6}Z`;
@@ -3085,6 +3091,11 @@ export function wornArt(
     ? SKIN_ART[look.skin]
     : undefined;
 }
+/** What a champion's moves are drawn in: its skin's skill colour, or its own. */
+export const moveColor = (
+  champion: CharacterId,
+  look?: { skin: string } | null,
+) => wornArt(champion, look)?.skill ?? CHARACTERS[champion].color;
 /** The skill colour a fighter's skin gives its moves (Epic and up), if any. */
 export function fighterSkillColor(p: {
   character: string;

@@ -52,6 +52,9 @@ describe("the marks of a skin's print", () => {
   it("stay off feet and off arms that end in paws", () => {
     expect(takesMarks("voltkit", "armR")).toBe(false);
     expect(takesMarks("astrabun", "armR")).toBe(false);
+    // A cotton puff is all fluff: a rune on it reads as a button.
+    expect(takesMarks("astrabun", "tail")).toBe(false);
+    expect(takesMarks("voltkit", "tail")).toBe(true);
     expect(takesMarks("duskveil", "armR")).toBe(true);
     for (const id of champions)
       expect([takesMarks(id, "legL"), takesMarks(id, "legR")]).toEqual([

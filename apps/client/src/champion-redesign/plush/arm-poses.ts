@@ -1,8 +1,71 @@
 import type { ArmRest, RestingArm } from "./arm-rest";
+import type { LineStarts } from "./arm-shape";
+import type { Spine } from "./materials";
 
 /** Short digging claws, round at the end: dark horn, and pale. */
 const HORN: RestingArm["claws"] = { long: 3, tone: "horn" },
   IVORY: RestingArm["claws"] = { long: 3.4, tone: "ivory" };
+
+type Shift = readonly [x: number, y: number];
+/** What is a champion's own in an arm that hangs: never its shoulder. */
+interface Own {
+  /** How thick its arms are, beside the shared build's. */
+  build?: number;
+  /** How far its elbow, its paw and the paw's end lie from the shared arm's. */
+  elbow?: Shift;
+  paw?: Shift;
+  tip?: Shift;
+  /** How round its paw is, beside the arm. */
+  fist?: number;
+}
+/** That arm, thicker about the shoulder it hangs from. */
+const hung =
+  (shared: Spine, wider: number) =>
+  ({
+    build = 1,
+    elbow = [0, 0],
+    paw = [0, 0],
+    tip = paw,
+    fist = 1,
+  }: Own = {}): Spine => {
+    const own: readonly Shift[] = [[0, 0], [0, 0], elbow, paw, tip];
+    return shared.map(
+      ([x, y, half], i) =>
+        [
+          +(x + wider * (build - 1) + own[i][0]).toFixed(1),
+          +(y + own[i][1]).toFixed(1),
+          +(half * build * (i > 2 ? fist : 1)).toFixed(2),
+        ] as const,
+    );
+  };
+/**
+ * The shoulder all of them share (the owner, 25 Dec): at the very top of the
+ * torso, and from the front and from behind under it, so shoulder and neck are
+ * one form. The arm falls straight from there, on the viewer's right.
+ */
+const atSide = hung(
+  [
+    [112, 119.6, 6.4],
+    [124, 123.2, 7.4],
+    [133.4, 133, 7],
+    [136, 144.4, 7.3],
+    [134.6, 152, 7],
+  ],
+  3,
+);
+/** The near arm in profile, facing left, over the body. */
+const inProfile = hung(
+  [
+    [104.6, 115, 7],
+    [107, 124, 7.4],
+    [106.4, 134.6, 7],
+    [101.6, 144, 7.5],
+    [97.6, 150, 6.8],
+  ],
+  0,
+);
+/** How far down it its lines begin: high, just below the head. */
+const STARTS: LineStarts = [0.32, 0.24];
 
 /**
  * How each champion rests its arms, its own way (the owner, 23 Dec: too many
@@ -14,23 +77,12 @@ export const ARM_POSES = {
   // Both arms down but never quite still: elbows a little out, ready to run.
   voltkit: {
     front: {
-      spine: [
-        [116, 123, 7],
-        [127.6, 129, 7],
-        [134.4, 138.4, 6.5],
-        [134.6, 147.6, 7.4],
-        [131, 154, 6.4],
-      ],
+      spine: atSide({ elbow: [0.8, 0], paw: [0.6, 0], tip: [-1, 0] }),
       wrist: 0.62,
     },
     side: {
-      spine: [
-        [106.4, 118, 7.3],
-        [111.6, 128, 7.2],
-        [111, 138.4, 6.8],
-        [105, 146.6, 7.5],
-        [99.6, 151, 6.6],
-      ],
+      spine: inProfile({ elbow: [1, 0], paw: [1, 0.6] }),
+      starts: STARTS,
       wrist: 0.64,
     },
     far: {
@@ -47,35 +99,23 @@ export const ARM_POSES = {
   // Loose round fists by its hips, one shoulder a touch lower.
   cindrake: {
     front: {
-      spine: [
-        [116, 122, 6.8],
-        [126.4, 129, 7.1],
-        [131.4, 139.6, 6.6],
-        [132, 148.4, 7.6],
-        [129.4, 154.6, 7.2],
-      ],
+      spine: atSide({ paw: [-0.6, 0.6], fist: 1.05 }),
       wrist: 0.64,
       cuff: 0.46,
     },
     left: {
-      spine: [
-        [116, 123.6, 6.8],
-        [126.6, 131, 7.1],
-        [130.6, 141.4, 6.6],
-        [130, 150.2, 7.6],
-        [127, 156, 7.2],
-      ],
+      spine: atSide({
+        elbow: [0, 1],
+        paw: [-1.4, 2],
+        tip: [-2.4, 2.4],
+        fist: 1.05,
+      }),
       wrist: 0.64,
       cuff: 0.46,
     },
     side: {
-      spine: [
-        [106, 119, 7.4],
-        [110.6, 129, 7.1],
-        [110, 139.4, 6.6],
-        [105, 148, 7.6],
-        [100.6, 153.4, 7.2],
-      ],
+      spine: inProfile({ paw: [1, 1.6], fist: 1.03 }),
+      starts: STARTS,
       wrist: 0.62,
       cuff: 0.44,
     },
@@ -94,24 +134,23 @@ export const ARM_POSES = {
   // Heavy arms hang to the ground, claws and all.
   terradon: {
     front: {
-      spine: [
-        [115, 124, 9],
-        [129, 131, 9.6],
-        [136.6, 142.6, 9.4],
-        [138.4, 153, 10.6],
-        [136.6, 160.4, 8.2],
-      ],
+      spine: atSide({
+        build: 1.35,
+        elbow: [0, 1.4],
+        paw: [0.6, 3.6],
+        tip: [0, 4.4],
+      }),
       wrist: 0.6,
       claws: HORN,
     },
     side: {
-      spine: [
-        [105.6, 124, 9],
-        [103.2, 135, 9.6],
-        [98, 144.8, 9.2],
-        [91.4, 153.6, 10.6],
-        [88.8, 160, 8.2],
-      ],
+      spine: inProfile({
+        build: 1.32,
+        elbow: [-1, 1],
+        paw: [-3, 3.4],
+        tip: [-4, 4.4],
+      }),
+      starts: STARTS,
       wrist: 0.6,
       claws: HORN,
     },
@@ -127,26 +166,53 @@ export const ARM_POSES = {
       claws: HORN,
     },
   },
-  // Shy: both arms hang close, the paws by its thighs.
-  lumoth: {
+  // Long arms that hang all the way down, only the hooks on the floor.
+  mossloth: {
     front: {
       spine: [
-        [115.6, 123, 7],
-        [125.6, 131, 7],
-        [130.4, 139.6, 6.6],
-        [131, 146.6, 6.9],
-        [129, 151.6, 6],
+        [112, 119.6, 6.4],
+        [123, 123.6, 7.8],
+        [130.4, 134, 8.2],
+        [133, 147, 8.7],
+        [133, 159.4, 8.5],
       ],
-      wrist: 0.62,
+      wrist: 0.8,
+      smooth: true,
     },
     side: {
       spine: [
-        [105, 121, 7.2],
-        [108.4, 131, 7.2],
-        [107, 141, 6.6],
-        [102.4, 150, 6.9],
-        [98.6, 156, 6],
+        [104.6, 115, 7.4],
+        [106.4, 125, 8.2],
+        [102.6, 138, 8.5],
+        [96.4, 150, 9],
+        [92, 159.6, 8.6],
       ],
+      starts: STARTS,
+      wrist: 0.8,
+      smooth: true,
+    },
+  },
+  // Shy: both arms hang close, the paws by its thighs.
+  lumoth: {
+    front: {
+      spine: atSide({
+        build: 0.98,
+        elbow: [-1.6, 0],
+        paw: [-3.4, 0],
+        tip: [-4.6, -0.6],
+        fist: 0.94,
+      }),
+      wrist: 0.62,
+    },
+    side: {
+      spine: inProfile({
+        build: 0.98,
+        elbow: [0, 1],
+        paw: [0.4, 3],
+        tip: [0.6, 4],
+        fist: 0.92,
+      }),
+      starts: STARTS,
       wrist: 0.62,
     },
     far: {
@@ -164,33 +230,27 @@ export const ARM_POSES = {
   // One arm dangles straight, the other a little bent; the coils have slid down.
   coilemur: {
     front: {
-      spine: [
-        [115.6, 123, 7],
-        [126.4, 130, 7],
-        [132.4, 140, 6.5],
-        [135.4, 150.4, 7],
-        [135.6, 157.4, 6],
-      ],
+      spine: atSide({
+        build: 0.98,
+        elbow: [-0.4, 1.6],
+        paw: [0, 5],
+        tip: [1, 5.4],
+        fist: 0.95,
+      }),
       wrist: 0.62,
     },
     left: {
-      spine: [
-        [116, 123, 7],
-        [127.4, 130, 7],
-        [133, 139.4, 6.5],
-        [131, 148.6, 7],
-        [127, 154.6, 6.2],
-      ],
+      spine: atSide({
+        build: 0.98,
+        paw: [-2, 1],
+        tip: [-4.6, 1.4],
+        fist: 0.96,
+      }),
       wrist: 0.62,
     },
     side: {
-      spine: [
-        [105, 119, 7.4],
-        [107.4, 130, 7.2],
-        [106.6, 141, 6.7],
-        [103.2, 150.4, 7.2],
-        [100.4, 157, 6.2],
-      ],
+      spine: inProfile({ elbow: [0, 2], paw: [1, 5], tip: [2, 6], fist: 0.94 }),
+      starts: STARTS,
       wrist: 0.62,
     },
     far: {
@@ -207,24 +267,24 @@ export const ARM_POSES = {
   // A digger's heavy arms, close down its sides, clear of its belt and pouch.
   wombolder: {
     front: {
-      spine: [
-        [115, 124.6, 9],
-        [127.4, 131.4, 9.6],
-        [134.4, 142, 9.8],
-        [136, 153, 10.8],
-        [134, 160.8, 8.6],
-      ],
+      spine: atSide({
+        build: 1.35,
+        elbow: [-1.4, 1.4],
+        paw: [-1.6, 3.8],
+        tip: [-2.4, 4.6],
+        fist: 1.03,
+      }),
       wrist: 0.6,
       claws: HORN,
     },
     side: {
-      spine: [
-        [106, 117, 9.4],
-        [108.6, 128, 9.8],
-        [105.6, 139, 9.2],
-        [99.6, 149.6, 10],
-        [96.4, 157, 8.4],
-      ],
+      spine: inProfile({
+        build: 1.32,
+        elbow: [-0.6, 1],
+        paw: [-2, 2.6],
+        tip: [-1.6, 3.6],
+      }),
+      starts: STARTS,
       wrist: 0.6,
       claws: HORN,
     },
@@ -243,24 +303,24 @@ export const ARM_POSES = {
   // Both arms down, the paws turned in, its long claws a little curved.
   pangrove: {
     front: {
-      spine: [
-        [115, 123, 7.4],
-        [126.6, 130.6, 7.5],
-        [132.4, 141, 7],
-        [131.4, 151, 7.2],
-        [128.2, 157.6, 6.4],
-      ],
+      spine: atSide({
+        build: 1.04,
+        elbow: [-1, 1.6],
+        paw: [-3.6, 5],
+        tip: [-5.4, 5.6],
+        fist: 0.97,
+      }),
       wrist: 0.66,
       claws: IVORY,
     },
     side: {
-      spine: [
-        [106, 118, 7.4],
-        [109.6, 128.4, 7.4],
-        [108, 139.4, 7],
-        [102.4, 148.8, 7.2],
-        [97.6, 154.8, 6.4],
-      ],
+      spine: inProfile({
+        elbow: [0.6, 1.6],
+        paw: [0.6, 4.6],
+        tip: [0, 5],
+        fist: 0.95,
+      }),
+      starts: STARTS,
       wrist: 0.66,
       claws: IVORY,
     },
@@ -279,91 +339,60 @@ export const ARM_POSES = {
   // The other paw holds its blade: this one hangs easy, a little out.
   tidefin: {
     front: {
-      spine: [
-        [116, 123, 7.2],
-        [128, 130, 7.2],
-        [136, 140, 6.8],
-        [138, 149, 7.8],
-        [135, 156, 6.4],
-      ],
+      spine: atSide({
+        elbow: [0.6, 0.6],
+        paw: [1.4, 2],
+        tip: [0.4, 2.6],
+        fist: 1.03,
+      }),
       wrist: 0.62,
     },
-    hold: {
-      spine: [
-        [115.6, 123, 7.2],
-        [126.6, 128.4, 7.2],
-        [132.6, 138.4, 6.9],
-        [138, 147, 7.2],
-        [146, 148.6, 7],
-      ],
-      wrist: 0.62,
+    side: {
+      spine: inProfile({ elbow: [0.6, 1], paw: [-0.6, 2], tip: [-1.6, 1.4] }),
+      starts: STARTS,
+      wrist: 0.64,
     },
-    holdSide: {
+    far: {
       spine: [
-        [106, 117, 7.3],
-        [110, 126.6, 7.3],
-        [106, 137, 7],
-        [96.4, 143.4, 6.9],
-        [86, 146, 7.4],
-        [81, 146.8, 6.6],
+        [88, 124, 7],
+        [79, 131.6, 7],
+        [74.6, 140.4, 6.4],
+        [71.4, 148, 7.4],
+        [70, 153.4, 6.2],
       ],
-      wrist: 0.66,
+      wrist: 0.64,
     },
   },
   // The other holds its mallet: this one hangs close, the paw at its thigh.
   astrabun: {
     front: {
-      spine: [
-        [115, 123, 7],
-        [124, 131, 7],
-        [128, 142, 6.6],
-        [128, 151, 7.6],
-        [125, 158, 6.2],
-      ],
+      spine: atSide({
+        elbow: [-2, 1],
+        paw: [-3.6, 3.4],
+        tip: [-5, 4.4],
+        fist: 1.02,
+      }),
       wrist: 0.62,
     },
     hold: {
-      spine: [
-        [115.6, 123, 7.2],
-        [126.6, 128.4, 7.2],
-        [132.6, 138.4, 6.9],
-        [138, 147, 7.2],
-        [146, 148.6, 7],
-      ],
+      spine: atSide({ elbow: [0, 1.4], paw: [0.4, 4], tip: [1, 3.6] }),
       wrist: 0.62,
     },
     holdSide: {
-      spine: [
-        [106, 117, 7.3],
-        [110, 126.6, 7.3],
-        [106, 137, 7],
-        [95, 142.8, 6.9],
-        [82, 144.8, 7.4],
-        [77, 145.6, 6.6],
-      ],
+      spine: inProfile({ elbow: [0.6, 1], paw: [-0.6, 2], tip: [-1.6, 1.4] }),
+      starts: STARTS,
       wrist: 0.66,
     },
   },
   // A monk at ease: both arms hang, its crystals on the wrists.
   auralynx: {
     front: {
-      spine: [
-        [116, 123, 7],
-        [128, 130.6, 7.2],
-        [135, 141, 6.9],
-        [136.4, 151, 7.4],
-        [134, 158, 6.4],
-      ],
+      spine: atSide({ elbow: [0.4, 1.4], paw: [0.4, 5], tip: [-0.4, 5.6] }),
       wrist: 0.58,
     },
     side: {
-      spine: [
-        [105.4, 121, 7.4],
-        [109.6, 131, 7.4],
-        [108, 141.4, 6.9],
-        [102, 150.4, 7.4],
-        [97.4, 156.4, 6.4],
-      ],
+      spine: inProfile({ elbow: [1, 2], paw: [1, 5.6], tip: [0.6, 6.2] }),
+      starts: STARTS,
       wrist: 0.62,
     },
     far: {

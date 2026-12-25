@@ -99,7 +99,7 @@ export function drawRaidBoss(
     shade: { y: 51, w: 202, h: 61, alpha: 0.33 },
     x: boss.x + recoil + Math.sin(pose.time * 17) * pose.crash * 5 * motion,
     y: boss.y,
-    angle: boss.angle,
+    angle: life.angle,
     time: pose.time,
     breath: life.breath,
     phase: r.phase,

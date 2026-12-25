@@ -41,8 +41,6 @@ const pawAt = (arm: string) => arm.search(/fill="url\(#[^"]*-new-/);
 /** What only the held thing's drawing has in it, by champion and skin. */
 const HELD = [
   ["voltkit", "hua-yun", "#c8a05a", "the firecrackers' stick"],
-  ["tidefin", "nova-vanguard", "#7fe9ff", "the Riptide blade"],
-  ["tidefin", "sky-pirates", "#dfe6ee", "the cutlass"],
   ["lumoth", "sky-pirates", "#7a5a3a", "the lantern's pole"],
   ["lumoth", "sky-pirates", "#5a3a1a", "the moth on the lantern"],
   ["lumoth", "neon-campus", "#8ab4d8", "the camera"],
@@ -96,7 +94,7 @@ describe("a held thing goes through the fist", () => {
       "down",
       /<ellipse cx="([\d.]+)"[^>]*#8a4a24/,
       0,
-      14,
+      8,
     ],
     [
       "wombolder",
@@ -116,6 +114,45 @@ describe("a held thing goes through the fist", () => {
       expect(Math.abs(from + half - paw!)).toBeGreaterThanOrEqual(past);
     },
   );
+
+  it("Wombolder's fist is round the football, not beside it", () => {
+    polish("wombolder");
+    for (const dir of ["down", "left"] as const) {
+      const ball = /<ellipse cx="([\d.]+)"[^>]*#8a4a24/.exec(
+          part("wombolder", dir, "stars-stripes", "armR"),
+        ),
+        [paw] = armSeat("wombolder", dir, "armR")!.rest;
+      expect(Math.abs(Number(ball?.[1]) - paw!), dir).toBeLessThanOrEqual(10);
+    }
+  });
+
+  it("Lumoth's lantern pole shows between the fist and the lantern", () => {
+    polish("lumoth");
+    const pole = /M[\d.]+ [\d.]+L([\d.]+) [\d.]+"[^>]*#7a5a3a/.exec(
+        part("lumoth", "down", "sky-pirates", "armR"),
+      ),
+      [paw] = armSeat("lumoth", "down", "armR")!.rest;
+    /** Half a paw, and half the lantern that hangs from the pole's tip. */
+    const covered = 6 + 10.4;
+    expect(Number(pole?.[1]) - paw! - covered).toBeGreaterThanOrEqual(8);
+  });
+
+  it("Coilemur's grappling hook hangs from its rope, side on too", () => {
+    polish("coilemur");
+    for (const dir of ["down", "left", "right"] as const) {
+      const body = part("coilemur", dir, "sky-pirates", "body");
+      const rope = /M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)"[^>]*#8a6a3a/.exec(
+          body,
+        ),
+        ring = /<circle cx="([\d.]+)" cy="([\d.]+)" r="2\.4"[^>]*#7a7f8a/.exec(
+          body,
+        );
+      const [x0, y0, x1, y1] = rope!.slice(1).map(Number) as number[],
+        [x, y] = ring!.slice(1).map(Number) as number[];
+      const t = Math.min(1, (y! - y0!) / (y1! - y0!));
+      expect(Math.abs(x0! + t * (x1! - x0!) - x!), dir).toBeLessThan(5);
+    }
+  });
 
   it("Sunbara's rubber gloves have fingers and cover the paws", () => {
     polish("sunbara");
