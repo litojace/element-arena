@@ -32,6 +32,8 @@ export interface FigureLook {
   /** The sprite's sway and squash (a rig poses its own parts). */
   rot: number;
   sq: number;
+  /** How much of it shows, 0 to 1 (plaza-cosmetics.ts `wearerSeen`). */
+  seen: number;
 }
 
 /** Draw a body as `look` has it, at the context's alpha. */
@@ -81,6 +83,7 @@ export function figureStamp() {
   let q: CanvasRenderingContext2D | null = null;
   /** Stamp `look` into `g` at `alpha` (g's transform: world to pixels). */
   function stamp(g: CanvasRenderingContext2D, look: FigureLook, alpha: number) {
+    if (look.seen <= 0) return;
     const m = g.getTransform();
     // The figure's box in the world, from the feet: the sprite's frame,
     // mirrored either way, with room for a pose.
@@ -129,7 +132,7 @@ export function figureStamp() {
     drawFigure(q, look);
     g.save();
     g.setTransform(1, 0, 0, 1, 0, 0);
-    g.globalAlpha = alpha;
+    g.globalAlpha = alpha * look.seen;
     g.drawImage(scratch, 0, 0, w, h, ix, iy, w, h);
     g.restore();
   }

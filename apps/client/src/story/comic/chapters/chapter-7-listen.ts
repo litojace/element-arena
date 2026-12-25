@@ -25,7 +25,7 @@ export const CHAPTER_7_LISTEN: Comic = {
           shake: { at: 500, strength: "light" },
           camera: {
             from: { x: 0, y: 0, zoom: 1.1 },
-            to: { x: -4, y: 10, zoom: 1.24 },
+            to: { x: -4, y: 11.5, zoom: 1.24 },
             at: 900,
             ms: 1300,
           },

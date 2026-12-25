@@ -22,6 +22,10 @@ const TAP_REST = 700;
  *  it (rig units): not a brush, nor light on the floor at its foot. */
 const BRUSH = 4;
 
+/** The longest it waits for an effect on a slow stage, in times of the
+ *  effect's own length: a stage that stands still never keeps it away. */
+const SLOWEST = 2;
+
 /** Where the fighter stands on the screen, and a rig unit's size there (px). */
 export interface StagePoint {
   x: number;
@@ -29,19 +33,30 @@ export interface StagePoint {
   unit: number;
 }
 
+/** How the effect shows. */
+export interface Showing {
+  /** Its still version, which shows one moment of it. */
+  held?: HeldMoment;
+  /**
+   * The clock of the stage that plays it, in ms. On a phone too slow for the
+   * stage it runs behind the wall's (frame-time.ts), and what makes way comes
+   * back by it, once the effect has cleared. Unset: the wall's.
+   */
+  clock?: () => number;
+}
+
 export interface StageAside {
   /** The fighter in the middle was tapped (it may only talk). */
   tapped(): void;
-  /** After that tap, it plays this entrance or victory, at `at`; `held`: its
-   *  still version, which shows one moment of it. */
+  /** After that tap, it plays this entrance or victory, at `at`. */
   makeWay(
     id: string | null | undefined,
     at: StagePoint,
-    held?: HeldMoment,
+    showing?: Showing,
   ): void;
   /** A friend at `at` arrives with this entrance: INVITE, in the row beside
    *  them, makes way. The menu stays: you did nothing to send it off. */
-  friendArrives(id: string, at: StagePoint, held?: HeldMoment): void;
+  friendArrives(id: string, at: StagePoint, showing?: Showing): void;
   /** Bring everything back, and leave it for the rest of this effect. */
   back(): void;
   destroy(): void;
@@ -63,6 +78,19 @@ interface Neighbour {
 const isBrief = ({ from, to }: { from: number; to: number }) =>
   Math.round((to - from) * 1000) <= FADE_OUT;
 
+/** How long an effect that starts now still needs the place it takes for its
+ *  first `ms` by its stage's `clock`. */
+function placeNeeded(ms: number, clock: () => number) {
+  const began = clock(),
+    latest = performance.now() + ms * SLOWEST;
+  return () => {
+    const played = clock() - began;
+    // Its stage began anew, with another fighter: the effect is gone.
+    if (played < 0) return 0;
+    return Math.min(ms - played, latest - performance.now());
+  };
+}
+
 /** One neighbour's comings and goings. */
 function mountNeighbour(
   layer: HTMLElement,
@@ -73,10 +101,12 @@ function mountNeighbour(
     returning: ReturnType<typeof setTimeout> | undefined;
   /** When the last effect that reaches it started (ms). */
   let started = 0;
-  /** When it goes and comes back (ms). Two friends' entrances can overlap: it
-   *  goes for the first and comes back after the last. */
+  /** When it goes (ms), and how long each effect still needs its place (ms).
+   *  Two friends' entrances can overlap: it goes for the first and comes back
+   *  after the last. */
   let goes = Infinity,
-    comes = 0;
+    needs: (() => number)[] = [];
+  const needed = () => Math.max(0, ...needs.map((left) => left()));
 
   const away = () => layer.classList.add(className);
   const back = () => {
@@ -84,13 +114,16 @@ function mountNeighbour(
     clearTimeout(returning);
     leaving = returning = undefined;
     goes = Infinity;
-    comes = 0;
+    needs = [];
     layer.classList.remove(className);
   };
-  /** The effect has cleared it; someone still tapping keeps it away. */
+  /** Back once every effect has cleared it; someone still tapping keeps it
+   *  away. */
   const cleared = () => {
-    const rest = lastTap() + TAP_REST - performance.now();
-    if (lastTap() > started && rest > 0) returning = setTimeout(cleared, rest);
+    const rest =
+        lastTap() > started ? lastTap() + TAP_REST - performance.now() : 0,
+      wait = Math.max(needed(), rest);
+    if (wait > 0) returning = setTimeout(cleared, wait);
     else back();
   };
   // A touch where it is brings it back; the same touch goes on to the button
@@ -104,7 +137,11 @@ function mountNeighbour(
   addEventListener("resize", back);
 
   return {
-    makeWay(id: string | null | undefined, at: StagePoint, held?: HeldMoment) {
+    makeWay(
+      id: string | null | undefined,
+      at: StagePoint,
+      { held, clock = () => performance.now() }: Showing = {},
+    ) {
       // Someone going through it by keyboard keeps it.
       if (el.querySelector(":focus-visible")) return;
       const place = beside(at),
@@ -115,9 +152,9 @@ function mountNeighbour(
       clearTimeout(returning);
       started = performance.now();
       goes = Math.min(goes, started + past.from * 1000 - FADE_OUT);
-      comes = Math.max(comes, started + past.to * 1000);
+      needs.push(placeNeeded(past.to * 1000, clock));
       leaving = setTimeout(away, Math.max(0, goes - started));
-      returning = setTimeout(cleared, comes - started);
+      returning = setTimeout(cleared, needed());
     },
     back,
     destroy() {
@@ -191,7 +228,8 @@ export function mountStageAside(layer: HTMLElement): StageAside {
     all = [mount(leftMenu(layer)), invite];
   return {
     tapped: () => void (lastTap = performance.now()),
-    makeWay: (id, at, held) => all.forEach((one) => one.makeWay(id, at, held)),
+    makeWay: (id, at, showing) =>
+      all.forEach((one) => one.makeWay(id, at, showing)),
     friendArrives: invite.makeWay,
     back: () => all.forEach((one) => one.back()),
     destroy: () => all.forEach((one) => one.destroy()),

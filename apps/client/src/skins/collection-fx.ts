@@ -1,3 +1,4 @@
+import { ownScene } from "./own-scene";
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
 import type Phaser from "phaser";
 import { clamp01, easeOut, pop } from "./fx-timing";
@@ -194,19 +195,19 @@ export const victoryStill = (id: string): number | undefined => SIGNATURE_VICTOR
 /** How high a finale raises the winner's feet at `t`, in effect units. */
 export const victoryLift = (id: string, t: number): number => SIGNATURE_VICTORIES[id]?.lift?.(t) ?? 0;
 /**
- * The room the scene a look plays as `action` takes round the fighter, in
- * entrance units: `half` its width to either side, `top` over the rig's
+ * The room what a look and its skin play as `action` takes round the fighter,
+ * in entrance units: `half` its width to either side, `top` over the rig's
  * centre. A stage smaller than that zooms out. 0 for what fits the usual
  * frame.
  */
-export function sceneRoom(action: string, look: { entrance?: string | null; victory?: string | null }) {
-  const reach =
-    action === "entrance"
-      ? DRAWN_ENTRANCES[look.entrance ?? ""]?.reach
-      : action === "victory"
-        ? SIGNATURE_VICTORIES[look.victory ?? ""]?.reach
-        : undefined;
-  return { half: (reach?.w ?? 0) / 2, top: (reach?.h ?? 0) * (reach?.feet ?? 0) };
+export function sceneRoom(action: string, look: { entrance?: string | null; victory?: string | null }, skin?: string | null) {
+  if (action !== "entrance" && action !== "victory") return { half: 0, top: 0 };
+  const worn = action === "entrance" ? DRAWN_ENTRANCES[look.entrance ?? ""] : SIGNATURE_VICTORIES[look.victory ?? ""],
+    reaches = [worn, ownScene(action, skin)].flatMap((scene) => (scene ? [scene.reach] : []));
+  return {
+    half: Math.max(0, ...reaches.map(({ w }) => w / 2)),
+    top: Math.max(0, ...reaches.map(({ h, feet }) => h * feet)),
+  };
 }
 /** Whether a finale is a scene of its own, without the shared sparkles. */
 export const hasOwnFinale = (id: string | undefined | null) => !!id && id in SIGNATURE_VICTORIES;

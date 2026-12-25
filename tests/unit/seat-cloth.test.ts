@@ -16,21 +16,25 @@ import {
   seatedKey,
 } from "../../apps/client/src/animation/seat-cloth";
 import { hasDrape } from "../../apps/client/src/skins/drape";
-import type { CharacterId } from "../../packages/shared/src/index";
+import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 
 vi.mock("phaser", () => ({ default: {} }));
 
 const svgOf = (url: string) => atob(url.split(",")[1]);
-const looks = CHAMPION_SKINS.map((s) => ({ who: s.champion, skin: s.id }));
+const champions = Object.keys(CHARACTERS) as CharacterId[];
+const WEAR_AO_DAI: CharacterId[] = ["astrabun", "lumoth", "sunbara", "tidefin"];
 /** An áo dài's panel, wherever a costume draws one: 22 units past the waist. */
 const PANEL = /M(-?[\d.]+) (-?[\d.]+)L(-?[\d.]+) \2L(-?[\d.]+) (-?[\d.]+)Q/g;
 
 describe("long cloth on a seated champion", () => {
-  it("is marked in every costume that hangs an áo dài's panel", () => {
+  // A test for each champion: drawing every costume in one took 7.5 of its
+  // 10 s on a slow runner (25 Dec).
+  it.each(champions)("is marked wherever %s hangs an áo dài's panel", (who) => {
     let panels = 0;
-    for (const { who, skin } of looks) {
-      const bodies = rigAssets(who, { skin }).filter((a) =>
+    for (const skin of CHAMPION_SKINS) {
+      if (skin.champion !== who) continue;
+      const bodies = rigAssets(who, { skin: skin.id }).filter((a) =>
         a.key.includes("-body"),
       );
       for (const a of bodies) {
@@ -43,7 +47,8 @@ describe("long cloth on a seated champion", () => {
         expect(hasDrape(svg), a.key).toBe(true);
       }
     }
-    expect(panels).toBeGreaterThan(20);
+    // The pattern finds them where costumes are known to hang them.
+    if (WEAR_AO_DAI.includes(who)) expect(panels).toBeGreaterThan(5);
   });
 
   it("has a copy without it, light layers too, where the body was", () => {

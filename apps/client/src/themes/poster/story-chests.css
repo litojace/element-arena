@@ -1,0 +1,75 @@
+/*
+ * A story star chest (story/chest/chest-art.ts), wherever it shows: on the
+ * trail's bar (story-trail.css, .wt-chests) and on the result screen
+ * (story-results.css, .story-chest). The place sizes .chest-art; this file
+ * is the chest's own: its shadow, how calm a closed one is, and a ready
+ * one's glow.
+ *
+ * Colour (docs/ui-themes.md): wood, iron, brass and gold are what a chest
+ * is made of, a prize's own colours (rule 2). The gem, the enamel and the
+ * crest are the chapter's element (--chest-el, an --el-* token). A state
+ * never rests on colour alone: shut; ajar on its light with rays; its lid
+ * thrown back with a check.
+ */
+:root[data-ui="poster"] .chest-art {
+  position: relative;
+  display: block;
+  width: 44px;
+  aspect-ratio: 44 / 40;
+}
+:root[data-ui="poster"] .chest-art > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* The shadow where it stands: it stays down when a ready chest lifts. */
+:root[data-ui="poster"] .chest-art::before {
+  content: "";
+  position: absolute;
+  left: 9%;
+  right: 3%;
+  top: 83%;
+  height: 16%;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 42%, transparent);
+}
+/* Still to win: a step calmer than a ready one, its gold still gold and
+   its gem still in color, for this is what the stars are for. */
+:root[data-ui="poster"] .chest-art.is-closed > .chest-body {
+  filter: saturate(0.92) brightness(0.95);
+}
+/* Ready: light round it and a small lift, both slow fades (--glow is how
+   much shows at the low end). At rest, and with Reduce motion or Low
+   graphics, it stands lifted in its full glow. */
+:root[data-ui="poster"] .chest-art.is-ready > .chest-shine {
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--gold) 80%, #fff) 0%,
+    color-mix(in srgb, var(--gold) 52%, transparent) 55%,
+    transparent 100%
+  );
+  /* SHINE_BOX (chest-art.ts), in the chest's own box. */
+  inset: -15% auto auto -9.1%;
+  width: 118.2%;
+}
+:root[data-ui="poster"] .chest-art.is-ready > .chest-body {
+  transform: translateY(-1.5px);
+}
+@keyframes chest-glow {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes chest-lift {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-2px);
+  }
+}

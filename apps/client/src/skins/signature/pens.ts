@@ -16,8 +16,16 @@ type Calls = Pick<
 >;
 
 /** Draws only what is above the level line at `floor` on the screen. */
-export function aboveFloor(g: G, floor: number): G {
-  const under = (pts: Pt[]) => pts.some((p) => p.y > floor),
+export const aboveFloor = (g: G, floor: number): G => levelCut(g, floor, 1);
+/** Draws only what is below the level line at `top` on the screen. */
+export const belowTop = (g: G, top: number): G => levelCut(g, top, -1);
+
+const flipped = (pts: Pt[]) => pts.map((p) => ({ x: p.x, y: -p.y }));
+/** Draws one side of a level line: `way` 1 what is above it, -1 below. */
+function levelCut(g: G, line: number, way: 1 | -1): G {
+  const past = (p: Pt) => p.y * way > line * way,
+    cut = (pts: Pt[]) =>
+      way > 0 ? above(pts, line) : flipped(above(flipped(pts), -line)),
     pen: Record<keyof Calls, (...args: never[]) => unknown> = {
       fillStyle: (tone: number, alpha?: number) => {
         g.fillStyle(tone, alpha);
@@ -28,16 +36,16 @@ export function aboveFloor(g: G, floor: number): G {
         return pen;
       },
       fillPoints: (pts: Pt[]) => {
-        const seen = under(pts) ? above(pts, floor) : pts;
+        const seen = pts.some(past) ? cut(pts) : pts;
         if (seen.length > 2) g.fillPoints(seen, true);
         return pen;
       },
       strokePoints: (pts: Pt[], close = false, end = close) => {
-        const seen = !under(pts)
+        const seen = !pts.some(past)
           ? pts
           : close
-            ? above(pts, floor)
-            : pts.filter((p) => p.y <= floor);
+            ? cut(pts)
+            : pts.filter((p) => !past(p));
         if (seen.length > 1) g.strokePoints(seen, close, end);
         return pen;
       },
@@ -62,7 +70,7 @@ export function aboveFloor(g: G, floor: number): G {
         h: number,
         corners = 24,
       ) => {
-        if (y + h / 2 <= floor) {
+        if (!past({ x, y: y + (way * h) / 2 })) {
           g.fillEllipse(x, y, w, h, corners);
           return pen;
         }

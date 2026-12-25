@@ -55,7 +55,7 @@ export const CHAPTER_7_OPENING: Comic = {
           ],
           camera: {
             from: { x: 0, y: 0, zoom: 1.02 },
-            to: { x: -4, y: 9, zoom: 1.22 },
+            to: { x: -4, y: 10.8, zoom: 1.22 },
             ms: 5000,
           },
           actors: [...overTheTown("hurt")],
@@ -79,8 +79,8 @@ export const CHAPTER_7_OPENING: Comic = {
           ],
           shake: { at: 1600, strength: "light" },
           camera: {
-            from: { x: -4, y: 9, zoom: 1.22 },
-            to: { x: -6, y: 13, zoom: 1.4 },
+            from: { x: -4, y: 10.8, zoom: 1.22 },
+            to: { x: -6, y: 16.5, zoom: 1.4 },
             ms: 3800,
           },
           actors: [...overTheTown("hurt")],
