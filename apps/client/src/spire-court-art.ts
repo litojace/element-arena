@@ -1450,11 +1450,28 @@ function flamePath(
   q(0.3, 1.05, 0, 0.55);
   c.closePath();
 }
-/** The lanterns' light of a fire zone, pooled soft and low under the coping
- *  and round the corner braziers: lit places to read fighters against. */
-function emberPools(c: Ctx, t: SpireZoneTheme) {
+/**
+ * A fire zone's paving (decoration: walkable, nothing collides): an
+ * ember-gold ring round the rune ring with a flame tongue inlaid along each
+ * spoke (a dark seat, the gold, a warm red heart), small gold diamonds
+ * between them, a bronze brazier of glowing coals in each corner beyond the
+ * octagon and the paper lanterns' warm light pooled under the coping. Flat
+ * and calm: never a ring or a cue.
+ * Without `inlaid`, its lanterns' light alone.
+ */
+function emberInlay(c: Ctx, t: SpireZoneTheme, inlaid: boolean) {
   const e = t.ember;
   if (!e) return;
+  const { x, y, r } = SPIRE_RING;
+  const at = (a: number, rr: number): [number, number] => [
+    x + Math.cos(a) * rr,
+    y + Math.sin(a) * rr * K,
+  ];
+  c.save();
+  c.lineJoin = "round";
+  reseed(7601);
+  // The lanterns' light, pooled soft and low under the coping and round
+  // the corner braziers: lit places to read fighters against.
   lights(c, [
     ...SPIRE_LANTERNS.map(
       ([lx, ly]): [number, number, number, number, string] => [
@@ -1466,26 +1483,10 @@ function emberPools(c: Ctx, t: SpireZoneTheme) {
       ],
     ),
   ]);
-}
-/**
- * A fire zone's paving (decoration: walkable, nothing collides): an
- * ember-gold ring round the rune ring with a flame tongue inlaid along each
- * spoke (a dark seat, the gold, a warm red heart), small gold diamonds
- * between them, a bronze brazier of glowing coals in each corner beyond the
- * octagon and the paper lanterns' warm light pooled under the coping. Flat
- * and calm: never a ring or a cue.
- */
-function emberInlay(c: Ctx, t: SpireZoneTheme) {
-  const e = t.ember;
-  if (!e) return;
-  const { x, y, r } = SPIRE_RING;
-  const at = (a: number, rr: number): [number, number] => [
-    x + Math.cos(a) * rr,
-    y + Math.sin(a) * rr * K,
-  ];
-  c.save();
-  c.lineJoin = "round";
-  reseed(7601);
+  if (!inlaid) {
+    c.restore();
+    return;
+  }
   for (let k = 0; k < 8; k++) {
     const a = (k / 8) * Math.PI * 2 + Math.PI / 8,
       r0 = r + 34,
@@ -1961,8 +1962,7 @@ export function paintSpireFloor(
   lanternPools(c, t);
   dreamInlay(c, t);
   if (ringed) sunInlay(c, t);
-  emberPools(c, t);
-  if (ringed) emberInlay(c, t);
+  emberInlay(c, t, ringed);
   if (ringed) stormInlay(c, t);
   // Dust and grit, a few fallen crystal shards near the edges.
   paintKit.pebbles(

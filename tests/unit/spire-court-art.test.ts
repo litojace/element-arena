@@ -162,6 +162,33 @@ describe("spireZoneTheme", () => {
     paintDreamSummitGrade(recordingContext(log));
     expect(fingerprint(log)).toBe("43802:9663b940");
   });
+  // A results picture shows the floor's far edge: the ends of a water channel
+  // and of a copper trace were cut there into a stray bar and rings.
+  it("the results' floor has no inlay the picture would cut", () => {
+    const floor = (zone: number, runeRing: boolean) => {
+      const log: string[] = [],
+        undo = installRecordingDocument(log);
+      try {
+        paintSpireFloor(recordingContext(log), spireZoneTheme(zone), {
+          runeRing,
+        });
+      } finally {
+        undo();
+      }
+      return log.join("\n");
+    };
+    const ember = spireZoneTheme(6).ember!;
+    for (const [zone, ink] of [
+      [2, spireZoneTheme(2).sea!.shallow],
+      [6, ember.coal[1]],
+      [7, spireZoneTheme(7).storm!.copper[0]],
+    ] as const) {
+      expect(floor(zone, true)).toContain(ink);
+      expect(floor(zone, false), `zone ${zone}`).not.toContain(ink);
+    }
+    // The lanterns' light stays on the floor.
+    expect(floor(6, false)).toContain(ember.pool);
+  });
   it("zone 3 is dark slate with candle-pale crystal, ink veins and lanterns, at night", () => {
     const one = spireZoneTheme(1),
       two = spireZoneTheme(2),
