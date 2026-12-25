@@ -180,11 +180,13 @@ describe("spireZoneTheme", () => {
     const ember = spireZoneTheme(6).ember!;
     for (const [zone, ink] of [
       [2, spireZoneTheme(2).sea!.shallow],
-      [6, ember.coal[1]],
+      [6, ember.gold],
       [7, spireZoneTheme(7).storm!.copper[0]],
     ] as const) {
-      expect(floor(zone, true)).toContain(ink);
-      expect(floor(zone, false), `zone ${zone}`).not.toContain(ink);
+      // (Its metal is on the coping too, which stays.)
+      const strokes = (runeRing: boolean) =>
+        floor(zone, runeRing).split(ink).length - 1;
+      expect(strokes(false), `zone ${zone}`).toBeLessThan(strokes(true) / 2);
     }
     // The lanterns' light stays on the floor.
     expect(floor(6, false)).toContain(ember.pool);
