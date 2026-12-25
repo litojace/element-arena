@@ -125,11 +125,12 @@ export const CHAPTER_6_CANYON: Comic = {
         {
           backdrop: "sandstorm",
           width: 1,
-          ms: 2200,
+          // Its cheer hops for two seconds: down, and still, before the page is.
+          ms: 2500,
           camera: {
             from: { x: -14, y: -5, zoom: 1.34 },
             to: { x: -14, y: -7, zoom: 1.4 },
-            ms: 2200,
+            ms: 2500,
           },
           actors: [
             {
@@ -137,13 +138,13 @@ export const CHAPTER_6_CANYON: Comic = {
               pose: "idle",
               facing: "left",
               mood: "happy",
-              holds: [{ at: 500, pose: "victory" }],
+              holds: [{ at: 300, pose: "victory" }],
               // Down from its jump: measured in the air, it stood under the line.
               at: 2.2,
               spot: { x: 61, bottom: 13, height: 42 },
             },
           ],
-          cues: [{ at: 500, cue: "pyrandaSqueak", semitones: 5 }],
+          cues: [{ at: 300, cue: "pyrandaSqueak", semitones: 5 }],
           bubbles: [
             {
               who: "pyranda",
