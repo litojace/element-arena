@@ -26,6 +26,8 @@ export interface ReplayedFight {
   still?: boolean;
   /** How far apart the pairs start (330: all on screen). */
   apart?: number;
+  /** The room says these bots are at the other end. */
+  vsBot?: "easy" | "normal" | "hard";
   /** Knocked out from the start, by place in `heroes`; one a team at most. */
   down?: number[];
 }
@@ -161,7 +163,9 @@ export async function startFight(page: Page, fight: ReplayedFight) {
         });
         a.tick();
         Math.random = visual;
-        w.__snap = structuredClone(m.packSnapshot(a.snapshot()));
+        w.__snap = structuredClone(
+          m.packSnapshot({ ...a.snapshot(), vsBot: c.vsBot ?? null }),
+        );
         w.__push();
       };
     },

@@ -2886,8 +2886,36 @@ What the phone's own reports add (`arena_perf_reports`): in the slow frames
 our work was no longer than in the others, and on 21 Dec it held 83 fps at
 High where on 24 Dec it could not hold 60 at Low, which fills far fewer
 pixels. So the graphics side was slower whatever was drawn. The phone was
-already hot from the Plaza when these three began, which fits. That heat is
-the whole of it is **not proven**: a match on the phone when cool would tell.
+already hot from the Plaza when these three began.
+
+**Heat is not the whole of it.** An hour later (1cd886b, 25 Dec, straight
+into 2v2s with Hard bots, no Plaza) the first 15 s already ran at 47.6 fps,
+the two matches at 51.3 and 55.6 fps with 12% stutter, and the second one's
+last seconds were back at 59.9 with none: heat does not mend itself in a
+match, a lighter court does. This phone has no older match of four in the
+reports, so four fighters may always have been too much for it. The same
+seeded 2v2 at Low, everyone standing and one a side down:
+
+| Low, one dressed | Draws | Triangles | Filled, screens | Vertices sent, KB |
+| ---------------- | ----- | --------- | --------------- | ----------------- |
+| Duel             | 53    | 10,010    | 1.98            | 821               |
+| 2v2, four up     | 90    | 13,726    | 2.40            | 1,126             |
+| 2v2, two down    | 85    | 10,890    | 2.01            | 893               |
+
+Of the 0.39 screens between the last two, 0.30 are an ultimate's dimming and
+wash, two fills of the whole view. (In this fight somebody casts one every
+few seconds, more than people do.)
+
+**Which of these the phone is slow at, only the phone can say:** open the
+game with `?perf=1&try=1` and play a match against bots
+(`apps/client/src/perf/trial/`). Every three seconds it leaves one thing
+undrawn (the names, everything of the page over the canvas, glows, rings and
+auras, fighters, particles, the court, or all of it), or draws at density 1,
+or sends its vertices another way, with a normal stretch before and after
+each. When the match ends a table says what each was worth against the
+normal stretches beside it; a second match adds to it. Gains that differ much
+from one time to the next are chance. It sends no match report, saves
+nothing and leaves Auto's level alone. A round takes a minute.
 
 What it looked like in the rows, all on Auto: 58.8 fps in the first 15 s
 (duel, Low), about 54 once Auto had climbed to Medium; 53 → 48 in the next

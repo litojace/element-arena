@@ -23,6 +23,8 @@ python3 scripts/perf/battle-pace/read-pace.py out.jsonl layers 20
 ```
 
 `LEVEL` low, medium or high; `MODE` duel, teams or ffa; `WORN` none, aura,
-skin, pet or all; the rest is in `settings.ts`. `TAG` is `old` or `new` for
+skin, pet or all; `DOWN=1,3` has the
+second and fourth fighter knocked out from the start; the rest is in
+`settings.ts`. `TAG` is `old` or `new` for
 the readers that pair two builds. Times come from a software renderer: compare them only within a
 pair. Counts and areas hold on any machine.
