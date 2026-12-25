@@ -20,3 +20,14 @@ the armpit and thins out, and no ink crosses the shoulder or the chest.
 - `round-1b/shoulders-before-after.png`: round 1 above, now below, each
   champion's Direction A then B.
 - The other sheets are named as in round 1 and replace them.
+
+## Round 1c: small props, the rod, Medium and Reduce motion
+
+- `round-1c/low-before-after.png`: Low graphics, before | after, Voltkit and
+  Tidefin, Direction A above B. In a fight the lantern, the lamp and the mask
+  are drawn bolder; the Lobby and the Shop show them whole.
+- `round-1c/voltkit-ultimate-a-then-b.png`: the ultimate from the front, the
+  side and behind. A's rod is tied on with a ribbon; B's is in the paw, and
+  from the side and behind it is stuck through the sash.
+- `round-1c/court-<court>-<setting>.png`: High, Medium, Low, Reduce motion.
+- The other sheets are named as in round 1 and replace 1 and 1b.
