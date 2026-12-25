@@ -14,12 +14,12 @@ import {
   type Pose,
 } from "./champion-figure";
 import { HUM } from "../../fawnfare/dress";
+import { drawHuggingForeleg } from "./cragmuff-hug";
 import { STICKER_MARGIN, STICKER_SIZE } from "./die-cut";
 import { fawnFigure, type FawnOrder } from "./fawn-figure";
 import { hiccup } from "./fawn-hiccup";
 import {
   drawKeeper,
-  drawKeeperPiece,
   type KeeperPoses,
   type KeeperWithFigure,
 } from "./keeper-figure";
@@ -48,6 +48,8 @@ interface KeeperPlace extends Cut {
   x: number;
   y: number;
   scale: number;
+  /** A Keeper's pieces left out (a leg the sticker draws bent). */
+  without?: RegExp;
 }
 
 /** Draw with `cut`, turning about (x, y). */
@@ -99,9 +101,7 @@ function keeper<K extends KeeperWithFigure>(
   facing: number,
   p: KeeperPlace,
 ) {
-  withCut(c, p, p.x, p.y, () =>
-    drawKeeper(c, id, pose, facing, p.x, p.y, p.scale),
-  );
+  withCut(c, p, p.x, p.y, () => drawKeeper(c, id, pose, facing, p));
 }
 
 function fawn(c: Ctx, f: Figure, p: KeeperPlace) {
@@ -327,16 +327,20 @@ export const STICKER_ART: Record<string, StickerArt> = {
           y: 208,
           scale: 0.86,
           round: true,
+          without: /^leg/,
         });
       cragmuff();
-      fawn(c, fawnfare, { x: 174, y: 264, scale: 1.1, round: true });
-      withCut(c, { round: true }, 0, 0, () =>
-        drawKeeperPiece(c, "grumblecrag", "leg_0_0", 72, 192, -1.14, 1),
-      );
+      fawn(c, fawnfare, { x: 170, y: 257.5, scale: 1.1, round: true });
+      drawHuggingForeleg(c, {
+        shoulder: { x: 81, y: 182 },
+        elbow: { x: 97, y: 205 },
+        paw: { x: 135, y: 221 },
+        toes: 0.04,
+      });
       // His wool again, over the top of that foreleg.
       c.save();
       c.beginPath();
-      c.ellipse(60, 172, 24, 26, 0, 0, Math.PI * 2);
+      c.ellipse(80, 185, 23, 14, 0, 0, Math.PI * 2);
       c.clip();
       cragmuff();
       c.restore();

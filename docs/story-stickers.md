@@ -150,4 +150,5 @@ and looks:
 | `mystowl`   | `c4-surprise`           |
 
 Five show Keepers (`c1-hmph`, `c2-royal`, `c2-stay`, `c3-which`, `c4-yawn`) and
-the finale's four Fawnfare (Cragmuff hugs it in `finale-hug`).
+the finale's four Fawnfare (Cragmuff hugs it in `finale-hug`,
+with a bent foreleg of its own: `cragmuff-hug.ts`).

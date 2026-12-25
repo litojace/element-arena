@@ -268,49 +268,31 @@ function atlasOf(keeper: KeeperWithFigure) {
  * Draw a Keeper on `ctx` with its floor point at (x, y), `scale` canvas
  * pixels a rig unit. `facing`: 0 towards us, then eighths of a turn. It is
  * one picture: with `ctx` at half strength, no piece shows through another.
+ * `without` names pieces to leave out.
  */
 export function drawKeeper<K extends KeeperWithFigure>(
   ctx: CanvasRenderingContext2D,
   keeper: K,
   pose: Partial<KeeperPoses[K]>,
   facing: number,
-  x: number,
-  y: number,
-  scale: number,
+  {
+    x,
+    y,
+    scale,
+    without,
+  }: { x: number; y: number; scale: number; without?: RegExp },
 ) {
   const figure = document.createElement("canvas");
   figure.width = ctx.canvas.width;
   figure.height = ctx.canvas.height;
   const c = canvas2d(figure, `keeper-figure: ${keeper}`);
   c.setTransform(ctx.getTransform());
-  drawPieces(c, atlasOf(keeper), keeperPieces(keeper, pose, facing), {
-    x,
-    y,
-    scale,
-  });
+  const pieces = keeperPieces(keeper, pose, facing).filter(
+    ({ piece }) => !without?.test(piece),
+  );
+  drawPieces(c, atlasOf(keeper), pieces, { x, y, scale });
   ctx.save();
   ctx.resetTransform();
   ctx.drawImage(figure, 0, 0);
   ctx.restore();
-}
-
-/**
- * One piece of a Keeper by itself (a foreleg round a friend), its joint at
- * (x, y), turned by `rot`.
- */
-export function drawKeeperPiece(
-  ctx: CanvasRenderingContext2D,
-  keeper: KeeperWithFigure,
-  piece: string,
-  x: number,
-  y: number,
-  rot: number,
-  scale: number,
-) {
-  drawPieces(
-    ctx,
-    atlasOf(keeper),
-    [{ piece, x: 0, y: 0, rot, sx: 1, sy: 1, alpha: 1 }],
-    { x, y, scale },
-  );
 }
