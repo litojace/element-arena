@@ -342,6 +342,7 @@ export const HUA: Record<CharacterId, Design> = {
         ) +
         k.path(`M${px - 9} ${py + 4}q4 -6 9 -2q5 -4 9 2`, "none", RED, 1.6) +
         glint(k, px - 2, py - 3, 1.6, 4),
+      RED,
     );
     k.put(
       "flame",
@@ -880,6 +881,7 @@ export const HUA: Record<CharacterId, Design> = {
               ),
           )
           .join(""),
+      RED,
     );
     const x = hx(k),
       y = k.ht + 14,
@@ -986,6 +988,7 @@ export const HUA: Record<CharacterId, Design> = {
           "#ff8a7a",
         ) +
         k.circle(px, py - 3, 1.4, INK, "none", 0),
+      RED,
     );
     k.put("flame", band(k, k.ht + 22, 26, RED, 5));
   },
@@ -1171,7 +1174,7 @@ export const HUA: Record<CharacterId, Design> = {
           ? k.line(`M${k.C - 20} ${k.B}L${k.C + 18} ${k.T - 14}`, k.ink, 5.6)
           : "") +
           k.line(`M${k.C - 20} ${k.B}L${k.C + 18} ${k.T - 14}`, "#3a2a22", 4) +
-          backLoop(k, [k.C + 2, k.T + 9], 37) +
+          backLoop(k, [k.C + 2, k.T + 9], 37, WHITE) +
           k.line(`M${k.C + 12} ${k.T - 8}l6 4`, GOLD, 2) +
           k.lume(
             "pulse",

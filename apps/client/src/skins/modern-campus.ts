@@ -177,7 +177,7 @@ export const CAMPUS: Partial<Record<CharacterId, Design>> = {
     }
     // The quiver over a shoulder, with three lit arrow tips.
     onPole(k, (x, y) => k.rect(x - 5, y + 2, 10, 20, 3, "#7a4a24", k.ink, 0.8) +
-      [-3, 0, 3].map((dx, i) => k.line(`M${x + dx} ${y + 4}V${y - 6}`, "#d9c08a", 1.2) + k.lume("chase", k.path(`M${x + dx} ${y - 11}l2 5h-4Z`, "#7ff3ff", k.ink, 0.4), i, "#7ff3ff")).join(""));
+      [-3, 0, 3].map((dx, i) => k.line(`M${x + dx} ${y + 4}V${y - 6}`, "#d9c08a", 1.2) + k.lume("chase", k.path(`M${x + dx} ${y - 11}l2 5h-4Z`, "#7ff3ff", k.ink, 0.4), i, "#7ff3ff")).join(""), "#2f6fb8");
     k.put("flame", band(k, k.ht + 20, k.side ? 42 : 48, "#2f6fb8", 5));
   },
   // Astronomy Club: a navy pinafore with constellation pins that light in

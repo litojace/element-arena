@@ -14,6 +14,7 @@ import { profilePartOrder } from "../../apps/client/src/creature-profile";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import { lotusSpot } from "../../apps/client/src/skins/legend-details";
 import { shapesOf } from "../../apps/client/src/skins/svg-points";
+import { inside } from "./inside-shape";
 import { drawClassic } from "./classic-cast";
 import { LANDMARKS } from "../../apps/client/src/fx-bits/landmarks";
 import { fakeRig } from "./fake-rig";
@@ -37,6 +38,21 @@ const drawn = (
   );
   return (name: CreaturePart) => part(name);
 };
+/** The loop drawn on a back: its cloth, and the middle of its two studs. */
+function loopIn(svg: string) {
+  // (Marked, so that they are told from every other shape round it.)
+  const [before, after] = svg.split(/(?=<g data-loop)/),
+    [, cloth] = /fill="(#\w+)"/.exec(after)!,
+    at = [...shapesOf(before)].length,
+    // Its band, the light on it, then the studs.
+    studs = [...shapesOf(before + after)]
+      .slice(at + 2, at + 4)
+      .map(([[x0, y0], [x1, y1]]): [number, number] => [
+        (x0 + x1) / 2,
+        (y0 + y1) / 2,
+      ]);
+  return { cloth, studs };
+}
 beforeEach(() => useRedesign("tidefin", POLISHED.tidefin!));
 afterEach(() => useRedesign("tidefin", null));
 
@@ -257,6 +273,7 @@ describe("a strike with it", () => {
 
 /** Every costume that carries something slung on a pole, by its champion. */
 const SLUNG = [
+  "astrabun-rainy-day",
   "auralynx-neon-campus",
   "cindrake-hero-squad",
   "cindrake-hon-viet",
@@ -264,6 +281,7 @@ const SLUNG = [
   "cindrake-nova-vanguard",
   "cindrake-rainy-day",
   "cindrake-wa-no-kokoro",
+  "duskveil-rainy-day",
   "glacelle-alma-mexicana",
   "halcyra-hua-yun",
   "halcyra-neon-campus",
@@ -275,6 +293,7 @@ const SLUNG = [
   "mystowl-stars-stripes",
   "mystowl-wa-no-kokoro",
   "pangrove-neon-campus",
+  "pangrove-rainy-day",
   "pangrove-starlight-idol",
   "pangrove-wa-no-kokoro",
   "pyranda-hero-squad",
@@ -282,12 +301,23 @@ const SLUNG = [
   "shadopus-hero-squad",
   "shadopus-hua-yun",
   "shadopus-neon-campus",
+  "terradon-rainy-day",
   "voltkit-alma-mexicana",
   "voltkit-hon-viet",
   "wombolder-hero-squad",
 ];
 // Poles, sticks and a hammer lay on the back with nothing holding them.
 describe("what the other champions carry slung on their back", () => {
+  /** Wings that beat, which a loop can't hold on to (the rest are shells). */
+  const BEATING: readonly CharacterId[] = [
+    "cindrake",
+    "halcyra",
+    "lumoth",
+    "mystowl",
+    "voltkit",
+  ];
+  /** Plain leather, the same on every costume at first. */
+  const LEATHER = "#b0703c";
   it.each(SLUNG)("is held by a loop from behind: %s", (skin) => {
     const id = skin.split("-")[0] as CharacterId;
     const costume = skin.slice(id.length + 1);
@@ -300,6 +330,25 @@ describe("what the other champions carry slung on their back", () => {
     try {
       expect(loops(), "2.0").toBe(1);
       expect(drawn("down", costume, id)("body")).not.toContain("data-loop");
+      const part = drawn("up", costume, id);
+      const { cloth, studs } = loopIn(part("scarf"));
+      expect(cloth).not.toBe(LEATHER);
+      // (A shell, a boulder, moss or leaf scales are the back itself.)
+      const beats = BEATING.includes(id),
+        layer = [...shapesOf(part("wings"))],
+        wings = beats ? layer : [],
+        torso = [...shapesOf(part("body")), ...(beats ? [] : layer)];
+      for (const stud of studs) {
+        const at = stud.map(Math.round).join();
+        expect(
+          torso.some((s) => inside(stud, s)),
+          `${at} on it`,
+        ).toBe(true);
+        expect(
+          wings.some((s) => inside(stud, s)),
+          `${at} on a wing`,
+        ).toBe(false);
+      }
     } finally {
       useRedesign(id, null);
     }

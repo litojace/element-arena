@@ -312,48 +312,52 @@ export const MEX: Record<CharacterId, Design> = {
             k.circle(cx(k) + 4, k.T + 3, 1, WHITE, "none", 0),
         ),
       );
-    onPole(k, (px, py) => {
-      const arms = [0, 1, 2, 3]
-        .map((i) => {
-          const a = (i / 4) * Math.PI * 2;
-          return (
-            k.line(
-              `M${px} ${py}L${f(px + Math.cos(a) * 9)} ${f(py + Math.sin(a) * 9)}`,
-              WOOD,
-              1.2,
-            ) +
-            k.rect(
-              px + Math.cos(a) * 9 - 2,
-              py + Math.sin(a) * 9 - 2,
-              4,
-              4,
-              1,
-              FIESTA[i],
-              k.ink,
-              0.3,
-            ) +
-            k.lume(
-              "chase",
-              k.path(
-                k.star(
-                  px + Math.cos(a + 0.4) * 12,
-                  py + Math.sin(a + 0.4) * 12,
-                  2.4,
-                  4,
-                  0.3,
+    onPole(
+      k,
+      (px, py) => {
+        const arms = [0, 1, 2, 3]
+          .map((i) => {
+            const a = (i / 4) * Math.PI * 2;
+            return (
+              k.line(
+                `M${px} ${py}L${f(px + Math.cos(a) * 9)} ${f(py + Math.sin(a) * 9)}`,
+                WOOD,
+                1.2,
+              ) +
+              k.rect(
+                px + Math.cos(a) * 9 - 2,
+                py + Math.sin(a) * 9 - 2,
+                4,
+                4,
+                1,
+                FIESTA[i],
+                k.ink,
+                0.3,
+              ) +
+              k.lume(
+                "chase",
+                k.path(
+                  k.star(
+                    px + Math.cos(a + 0.4) * 12,
+                    py + Math.sin(a + 0.4) * 12,
+                    2.4,
+                    4,
+                    0.3,
+                  ),
+                  "#fff36a",
+                  "none",
+                  0,
                 ),
+                i,
                 "#fff36a",
-                "none",
-                0,
-              ),
-              i,
-              "#fff36a",
-            )
-          );
-        })
-        .join("");
-      return arms + k.circle(px, py, 2, GOLD, k.ink, 0.4);
-    });
+              )
+            );
+          })
+          .join("");
+        return arms + k.circle(px, py, 2, GOLD, k.ink, 0.4);
+      },
+      RED,
+    );
     const x = hx(k),
       y = k.ht + 20,
       w = k.side ? 32 : 38;
@@ -969,23 +973,26 @@ export const MEX: Record<CharacterId, Design> = {
               .join(""),
         ),
       );
-    onPole(k, (px, py) =>
-      ["#ff5a8a", "#ffd84a", "#7ae07a", "#9a6aff"]
-        .map((c, i) => {
-          const a = -0.6 + i * 0.4,
-            x = px + Math.sin(a) * 10,
-            y = py - Math.cos(a) * 4;
-          return (
-            k.line(`M${px} ${py + 10}L${f(x)} ${f(y + 4)}`, "#e8d0a0", 1) +
-            k.lume(
-              "chase",
-              k.rect(x - 3, y - 8, 6, 11, 2.4, c, k.ink, 0.4),
-              i,
-              c,
-            )
-          );
-        })
-        .join(""),
+    onPole(
+      k,
+      (px, py) =>
+        ["#ff5a8a", "#ffd84a", "#7ae07a", "#9a6aff"]
+          .map((c, i) => {
+            const a = -0.6 + i * 0.4,
+              x = px + Math.sin(a) * 10,
+              y = py - Math.cos(a) * 4;
+            return (
+              k.line(`M${px} ${py + 10}L${f(x)} ${f(y + 4)}`, "#e8d0a0", 1) +
+              k.lume(
+                "chase",
+                k.rect(x - 3, y - 8, 6, 11, 2.4, c, k.ink, 0.4),
+                i,
+                c,
+              )
+            );
+          })
+          .join(""),
+      TEAL,
     );
     const x = hx(k),
       y = k.ht + 14,

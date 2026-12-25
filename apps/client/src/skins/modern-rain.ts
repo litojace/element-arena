@@ -75,8 +75,8 @@ const hx = (k: Kit) => k.hx + k.side * 2;
  * from (costume-fit.spec.ts); the pole ends under the middle of what it
  * holds.
  */
-function held(k: Kit, item: (x: number, y: number) => string, drips: (x: number, y: number) => string) {
-  if (redesignOf(k.id)) return overShoulderInRain(k, item);
+function held(k: Kit, trim: string, item: (x: number, y: number) => string, drips: (x: number, y: number) => string) {
+  if (redesignOf(k.id)) return overShoulderInRain(k, trim, item);
   const whole = (x: number, y: number) => item(x, y + 14) + drips(x, y + 14);
   const s = k.side ? -k.side : 1;
   if (k.back) {
@@ -99,19 +99,24 @@ function held(k: Kit, item: (x: number, y: number) => string, drips: (x: number,
  * picture's middle at most: a canopy stays inside the frame
  * (picture-frame.spec.ts), on a wide hood too.
  */
-const LEAN = { turn: 48, rim: 98, shaft: 72, clear: 19, out: 70 };
+const LEAN = { turn: 48, rim: 98, shaft: 82, clear: 19, out: 70 };
+/** Between big wings it leans further, for its loop to reach the coat. */
+const PAST_WINGS: Partial<Record<CharacterId, Partial<typeof LEAN>>> = {
+  lumoth: { turn: 57 },
+};
 /**
  * A redesigned champion rests it on a shoulder, leaning out: its shaft down
  * the back and what it holds beside the head at one height in every view,
  * clear of a crest or horns. From the front it is on the side away from the
  * tail and what a paw holds: its right, the far shoulder in our profiles.
  */
-function overShoulderInRain(k: Kit, item: (x: number, y: number) => string) {
+function overShoulderInRain(k: Kit, trim: string, item: (x: number, y: number) => string) {
+  const { turn, rim: y, shaft, clear: gap, out } = { ...LEAN, ...PAST_WINGS[k.id] };
   const s = k.side ? -k.side : k.back ? 1 : -1;
-  const y = LEAN.rim,
-    clear = clearOfHead(k, k.C + s * 40, y, s, LEAN.clear),
-    x = k.C + s * Math.min(s * (clear - k.C), LEAN.out);
-  const svg = `<g transform="rotate(${s * LEAN.turn} ${r1(x)} ${r1(y)})">${k.line(`M${r1(x)} ${r1(y - 8)}V${r1(y + LEAN.shaft)}`, k.ink, 3.8)}${k.line(`M${r1(x)} ${r1(y - 8)}V${r1(y + LEAN.shaft)}`, "#7a5a3a", 2.2)}${k.back ? poleLoop(k, [x, y + LEAN.shaft - 8], 0) : ""}${item(r1(x), r1(y))}</g>`;
+  const clear = clearOfHead(k, k.C + s * 40, y, s, gap),
+    x = k.C + s * Math.min(s * (clear - k.C), out),
+    run = `M${r1(x)} ${r1(y - 8)}V${r1(y + shaft)}`;
+  const svg = `<g transform="rotate(${s * turn} ${r1(x)} ${r1(y)})">${k.line(run, k.ink, 3.8)}${k.line(run, "#7a5a3a", 2.2)}${item(r1(x), r1(y))}${k.back ? poleLoop(k, [x, y + shaft - 8], 0, trim) : ""}</g>`;
   if (k.back) k.put("scarf", svg);
   else k.put(k.side ? FAR_SHOULDER : "body", svg, true);
 }
@@ -238,16 +243,17 @@ function design(id: CharacterId): Design {
         // Resting on the shoulder, its canopy behind the head.
         held(
           k,
+          trim,
           (px, py) => canopy(k, px, py, redesignOf(id) ? 27 : 32, coat, second),
           (px, py) => drop(k, px - 34, py + 8) + drop(k, px + 30, py + 10, 0.8),
         );
         break;
       case "leaf":
-        held(k, (px, py) => leaf(k, px - 4, py, 30), (px, py) => leafDrop(k, px - 4, py, 30));
+        held(k, trim, (px, py) => leaf(k, px - 4, py, 30), (px, py) => leafDrop(k, px - 4, py, 30));
         break;
       case "toadstool":
         // A toadstool for an umbrella: a red cap with white spots.
-        held(k, (px, rim) => {
+        held(k, trim, (px, rim) => {
           const py = rim - 14;
           return `<g transform="translate(${px} ${rim}) scale(${redesignOf(id) ? 1.15 : 1.4}) translate(${-px} ${-(py + 12)})">` +
             k.path(`M${px - 25} ${py + 12}Q${px - 24} ${py - 12} ${px} ${py - 13}Q${px + 24} ${py - 12} ${px + 25} ${py + 12}Q${px} ${py + 6} ${px - 25} ${py + 12}Z`, "#d8342c") +

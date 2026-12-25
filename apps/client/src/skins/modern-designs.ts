@@ -8,7 +8,7 @@ import type { ModernTheme } from "./modern-fashion";
 import { drape } from "./drape";
 import { clearOfHead, hatOn, type Hat, type HatOptions } from "./head-fit";
 import { turnedRound } from "./one-side";
-import { slungPole } from "./pole-loop";
+import { footBehind, slungPole } from "./pole-loop";
 
 /**
  * Per-champion designs for the modern collections: inside one collection,
@@ -309,16 +309,21 @@ export function surfboardSpot(k: Pick<Kit, "id" | "side" | "back" | "C" | "T">) 
  * leave enough of it in sight in every view.
  */
 export const slungProp = (name: string, svg: string) => `<g data-prop="${name}">${svg}</g>`;
+/** Where the pole of `onPole` stands: behind the hip, or past its loop. */
+export function poleFoot(k: Pick<Kit, "id" | "side" | "back" | "C" | "T" | "B">): readonly [number, number] {
+  const { x, y, s } = poleSpot(k);
+  return turnedRound(k) ? footBehind(k, [x - s * 2, y + 9]) : [k.C + s * 12, k.B - 6];
+}
 /**
  * Something carried on a pole slung across the back, shown above a shoulder.
- * `more`: details of what is on it already, which on a redesigned champion
- * bring no second pole.
+ * `loop` is the costume's cloth for the loop that holds it on a redesigned
+ * back; null for details of what is on it already, which bring no second pole.
  */
-export function onPole(k: Kit, item: (x: number, y: number) => string, more = false) {
+export function onPole(k: Kit, item: (x: number, y: number) => string, loop: string | null) {
   const { x, y, s } = poleSpot(k);
   const held = slungProp("pole", item(x, y));
   if (redesignOf(k.id))
-    return k.put(k.back ? "scarf" : "body", (more ? "" : slungPole(k, [k.C + s * 12, k.B - 6], [x - s * 2, y + 9])) + held, !k.back && !more);
+    return k.put(k.back ? "scarf" : "body", (loop ? slungPole(k, poleFoot(k), [x - s * 2, y + 9], { loop }) : "") + held, !k.back && !!loop);
   if (k.back && !turnedRound(k)) k.put("scarf", k.line(`M${k.C + s * 10} ${k.B - 4}L${x} ${y + 8}`, "#7a5a3a", 2.2) + held);
   else k.put(k.back ? "scarf" : "body", k.line(`M${k.C + s * 12} ${k.B - 6}L${x - s * 2} ${y + 9}`, "#7a5a3a", 2.2) + held, !k.back);
 }
@@ -755,7 +760,7 @@ export const DESIGNS: Partial<Record<ModernTheme, Partial<Record<CharacterId, De
       }
       // The star lantern: red cellophane on a frame, a candle glowing inside.
       onPole(k, (x, y) => k.lume("pulse", k.path(k.star(x, y - 4, 16, 5, 0.5), "#e8322a", k.ink, 1.1) + k.path(k.star(x, y - 4, 9, 5, 0.5), "#ffb347", "none"), 0, "#ffb347") +
-        k.line(`M${x - 6} ${y + 10}l-3 9M${x + 6} ${y + 10}l3 9`, "#ffd84a", 1.2));
+        k.line(`M${x - 6} ${y + 10}l-3 9M${x + 6} ${y + 10}l3 9`, "#ffd84a", 1.2), "#e8b83a");
     },
     // Quan họ Kinh Bắc: a flat nón quai thao with a fringe, a yếm and a sash.
     mystowl(k) {
@@ -885,7 +890,7 @@ export const DESIGNS: Partial<Record<ModernTheme, Partial<Record<CharacterId, De
       }
       // The torch, held high (drawn larger than the pole's other loads).
       onPole(k, (x, y) => `<g transform="translate(${x} ${y}) scale(1.4) translate(${-x} ${-y})">` + k.path(`M${x - 5} ${y + 4}H${x + 5}L${x + 3} ${y + 10}H${x - 3}Z`, "#5fae9a") +
-        k.lume("pulse", k.path(`M${x} ${y - 10}Q${x + 7} ${y - 2} ${x + 4} ${y + 4}H${x - 4}Q${x - 7} ${y - 2} ${x} ${y - 10}Z`, "#ffb347", k.ink, 0.7) + k.path(`M${x} ${y - 4}Q${x + 3} ${y} ${x + 2} ${y + 3}H${x - 2}Q${x - 3} ${y} ${x} ${y - 4}Z`, "#fff3a8", "none"), 1, "#ffb347") + "</g>");
+        k.lume("pulse", k.path(`M${x} ${y - 10}Q${x + 7} ${y - 2} ${x + 4} ${y + 4}H${x - 4}Q${x - 7} ${y - 2} ${x} ${y - 10}Z`, "#ffb347", k.ink, 0.7) + k.path(`M${x} ${y - 4}Q${x + 3} ${y} ${x + 2} ${y + 3}H${x - 2}Q${x - 3} ${y} ${x} ${y - 4}Z`, "#fff3a8", "none"), 1, "#ffb347") + "</g>", "#2f6b5c");
       // The crown: a band with seven rays, lit one after another.
       const x = k.hx + k.side * 3,
         y = k.ht + 12;

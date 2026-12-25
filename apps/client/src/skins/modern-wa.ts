@@ -8,6 +8,7 @@ import {
   DESIGNS,
   backUnder,
   onPole,
+  poleFoot,
   poleSpot,
   overShoulder,
   putUnder,
@@ -542,7 +543,7 @@ export const WA: Record<CharacterId, Design> = {
         bachi(k.C - 22, k.B + 2, k.C + 18, k.T - 18, 0) +
           bachi(k.C + 22, k.B + 2, k.C - 18, k.T - 18, 1) +
           // Where they cross.
-          backLoop(k, [k.C, k.B + 2 - 0.55 * (k.B - k.T + 20)], 0),
+          backLoop(k, [k.C, k.B + 2 - 0.55 * (k.B - k.T + 20)], 0, WHITE),
       );
     } else {
       k.put(
@@ -973,37 +974,41 @@ export const WA: Record<CharacterId, Design> = {
           milky(k.T + 12) + eri(k, GOLD, WHITE) + obi(k, "#c8a0f0", VERM),
         ),
       );
-    onPole(k, (px, py) => {
-      const strips = ["#ff6a8a", "#ffd84a", "#6ad0ff", "#7ae07a", "#c890ff"]
-        .map((c, i) => {
-          const sx = px - 10 + i * 5,
-            sy = py + 2 + (i % 2) * 4;
-          return (
-            k.line(`M${sx} ${sy - 2}V${sy}`, "#7a9a5a", 0.5) +
-            k.lume(
-              "chase",
-              k.rect(sx - 1.6, sy, 3.2, 9, 0.4, c, k.ink, 0.4),
-              i,
-              c,
-            )
-          );
-        })
-        .join("");
-      return (
-        k.line(
-          `M${px - 12} ${py}Q${px} ${py - 4} ${px + 12} ${py + 1}`,
-          "#5a9a4a",
-          1.6,
-        ) +
-        k.path(
-          `M${px - 6} ${py - 1}l-3 -5l5 3ZM${px + 6} ${py - 1}l4 -5l-1 6Z`,
-          "#7ac05a",
-          k.ink,
-          0.4,
-        ) +
-        strips
-      );
-    });
+    onPole(
+      k,
+      (px, py) => {
+        const strips = ["#ff6a8a", "#ffd84a", "#6ad0ff", "#7ae07a", "#c890ff"]
+          .map((c, i) => {
+            const sx = px - 10 + i * 5,
+              sy = py + 2 + (i % 2) * 4;
+            return (
+              k.line(`M${sx} ${sy - 2}V${sy}`, "#7a9a5a", 0.5) +
+              k.lume(
+                "chase",
+                k.rect(sx - 1.6, sy, 3.2, 9, 0.4, c, k.ink, 0.4),
+                i,
+                c,
+              )
+            );
+          })
+          .join("");
+        return (
+          k.line(
+            `M${px - 12} ${py}Q${px} ${py - 4} ${px + 12} ${py + 1}`,
+            "#5a9a4a",
+            1.6,
+          ) +
+          k.path(
+            `M${px - 6} ${py - 1}l-3 -5l5 3ZM${px + 6} ${py - 1}l4 -5l-1 6Z`,
+            "#7ac05a",
+            k.ink,
+            0.4,
+          ) +
+          strips
+        );
+      },
+      GOLD,
+    );
     const x = hx(k) + (k.side ? -k.side * 12 : -22),
       y = k.ht + 10;
     k.put(
@@ -2048,34 +2053,39 @@ export const WA: Record<CharacterId, Design> = {
         ),
       );
     // The parasol: a red canopy, its ribs and a tip, on a pole over the shoulder.
-    onPole(k, (px, py) => {
-      const r = 26;
-      // The pole goes on up to the canopy (onPole ends it at a hung thing).
-      const { s } = poleSpot(k);
-      const [ex, ey] = [px - s * 2, py + 9];
-      const slope = (ex - k.C - s * 12) / (ey - k.B + 6);
-      const neck = redesignOf(k.id)
-        ? k.line(`M${ex} ${ey}L${f(ex - slope * 9)} ${py}`, "#7a5a3a", 2.2)
-        : "";
-      const ribs = [-0.8, -0.4, 0, 0.4, 0.8]
-        .map(
-          (u) =>
-            `M${px} ${py - 6}L${f(px + u * r)} ${f(py + 4 - Math.abs(u) * 2)}`,
-        )
-        .join("");
-      return (
-        neck +
-        k.path(
-          `M${px - r} ${py + 4}Q${px} ${py - 24} ${px + r} ${py + 4}Q${px} ${py} ${px - r} ${py + 4}Z`,
-          "#d8283e",
-          k.ink,
-          0.8,
-        ) +
-        k.lume("pulse", k.line(ribs, "#ffd0a0", 0.6), 2, "#ffd0a0") +
-        k.circle(px, py - 7, 1.6, GOLD, k.ink, 0.4) +
-        blossom(k, px + 8, py - 3, 3, SAKURA, GOLD)
-      );
-    });
+    onPole(
+      k,
+      (px, py) => {
+        const r = 26;
+        // The pole goes on up to the canopy (onPole ends it at a hung thing).
+        const { s } = poleSpot(k);
+        const [ex, ey] = [px - s * 2, py + 9];
+        const [x0, y0] = poleFoot(k);
+        const slope = (ex - x0) / (ey - y0);
+        const neck = redesignOf(k.id)
+          ? k.line(`M${ex} ${ey}L${f(ex - slope * 9)} ${py}`, "#7a5a3a", 2.2)
+          : "";
+        const ribs = [-0.8, -0.4, 0, 0.4, 0.8]
+          .map(
+            (u) =>
+              `M${px} ${py - 6}L${f(px + u * r)} ${f(py + 4 - Math.abs(u) * 2)}`,
+          )
+          .join("");
+        return (
+          neck +
+          k.path(
+            `M${px - r} ${py + 4}Q${px} ${py - 24} ${px + r} ${py + 4}Q${px} ${py} ${px - r} ${py + 4}Z`,
+            "#d8283e",
+            k.ink,
+            0.8,
+          ) +
+          k.lume("pulse", k.line(ribs, "#ffd0a0", 0.6), 2, "#ffd0a0") +
+          k.circle(px, py - 7, 1.6, GOLD, k.ink, 0.4) +
+          blossom(k, px + 8, py - 3, 3, SAKURA, GOLD)
+        );
+      },
+      "#6ab04a",
+    );
     const x = hx(k) + (k.side ? -k.side * 12 : 20),
       y = k.ht + 14;
     k.put(

@@ -528,7 +528,8 @@ const VANGUARD_DESIGNS_NEW: Record<CharacterId, Design> = {
     if (k.back)
       k.put(
         "scarf",
-        hammer(k.C + 30, k.T - 4, 36) + backLoop(k, [k.C + 15, k.T + 17], 36),
+        hammer(k.C + (redesignOf(k.id) ? 23 : 30), k.T - 4, 36) +
+          backLoop(k, [k.C + 8, k.T + 17], 36, "#aab2c0"),
       );
     else
       k.put(

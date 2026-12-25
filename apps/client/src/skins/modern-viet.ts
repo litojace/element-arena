@@ -136,32 +136,41 @@ export const VIET: Partial<Record<CharacterId, Design>> = {
           ),
       );
     }
-    onPole(k, (x, y) => {
-      const nodes = [0, 1, 2]
-        .map((i) =>
-          k.lume(
-            "chase",
-            k.line(`M${x - 3} ${y + 4 + i * 9}h6`, "#fff3a8", 1.6),
-            i,
-            "#ffe08a",
-          ),
-        )
-        .join("");
-      return (
-        k.line(`M${x} ${y - 14}V${y + 30}`, "#e6c84a", 5.4) +
-        nodes +
-        [0, 1, 2]
-          .map((i) => k.line(`M${x - 3} ${y - 8 + i * 9}h6`, "#a8902a", 0.6))
-          .join("") +
-        k.path(
-          `M${x} ${y - 14}q8 -8 14 -5q-6 6 -14 5Z`,
-          "#7ab84a",
-          k.ink,
-          0.6,
-        ) +
-        k.path(`M${x} ${y - 12}q-8 -6 -12 -2q6 4 12 2Z`, "#7ab84a", k.ink, 0.6)
-      );
-    });
+    onPole(
+      k,
+      (x, y) => {
+        const nodes = [0, 1, 2]
+          .map((i) =>
+            k.lume(
+              "chase",
+              k.line(`M${x - 3} ${y + 4 + i * 9}h6`, "#fff3a8", 1.6),
+              i,
+              "#ffe08a",
+            ),
+          )
+          .join("");
+        return (
+          k.line(`M${x} ${y - 14}V${y + 30}`, "#e6c84a", 5.4) +
+          nodes +
+          [0, 1, 2]
+            .map((i) => k.line(`M${x - 3} ${y - 8 + i * 9}h6`, "#a8902a", 0.6))
+            .join("") +
+          k.path(
+            `M${x} ${y - 14}q8 -8 14 -5q-6 6 -14 5Z`,
+            "#7ab84a",
+            k.ink,
+            0.6,
+          ) +
+          k.path(
+            `M${x} ${y - 12}q-8 -6 -12 -2q6 4 12 2Z`,
+            "#7ab84a",
+            k.ink,
+            0.6,
+          )
+        );
+      },
+      "#c8323a",
+    );
   },
   // Vovinam fighter: a blue võ phục with a yellow belt whose knot and tails
   // glow, and a red headband.
