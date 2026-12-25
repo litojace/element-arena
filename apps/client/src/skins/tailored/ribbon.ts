@@ -4,11 +4,11 @@ import { fold } from "./folds";
 import type { Kit } from "./types";
 
 /**
- * A flat silk ribbon that flies from a knot: it widens along its run, turns
+ * A flat silk ribbon from a knot: it widens along its run, turns
  * once, and is cut to a swallowtail.
  */
 const NOTCH = 4.4;
-export function flying(
+export function silkRibbon(
   k: Kit,
   name: string,
   run: readonly Pt[],

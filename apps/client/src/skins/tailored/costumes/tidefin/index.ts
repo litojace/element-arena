@@ -11,7 +11,7 @@ import { heldUp } from "../../../free-paw";
 import { fabric } from "../../fabric";
 import { lotusLamp } from "../../props/lotus";
 import { hatShade, poemHat, strap, type HatFit } from "../../props/poem-hat";
-import { flying } from "../../ribbon";
+import { silkRibbon } from "../../ribbon";
 import { otherArm, raisedArm, sleeved, type SleeveCut } from "../../sleeve";
 import type {
   Piece,
@@ -23,7 +23,6 @@ import {
   BLUE,
   dress,
   type DressCut,
-  FLOWING,
   GOLD,
   INK,
   panelBehind,
@@ -33,6 +32,7 @@ import {
   VIOLET,
 } from "./ao-dai";
 import { bladeStrap } from "./blade-strap";
+import { HANGING } from "./hanging-cut";
 import { lotusCollar } from "./lotus-collar";
 
 /**
@@ -141,7 +141,7 @@ const underHat =
     return (
       hatShade(k, HAT[dir], INK) +
       (ribbons ? (RIBBONS[dir] ?? []) : [])
-        .map((points, i) => flying(k, `tail${i}`, points, [4, 9], VIOLET))
+        .map((points, i) => silkRibbon(k, `tail${i}`, points, [4, 9], VIOLET))
         .join("") +
       (run ? strap(run, INK, 2.4) : "") +
       (dir === "left" ? line(smooth(JAW, false), INK, 2.1) : "")
@@ -150,35 +150,35 @@ const underHat =
 
 const legsAt = (dir: TailorView["dir"]) =>
   dir === "left" ? [88, 112] : [83, 117];
-/** Long silk ribbons from the hat's strap, tied behind and left to fly. */
+/** Long silk ribbons from the hat's strap, tied behind and hanging by their weight. */
 const RIBBONS: Partial<Record<TailorView["dir"], readonly (readonly Pt[])[]>> =
   {
     left: [
       [
         [140, 74],
-        [151, 84],
-        [150, 97],
-        [161, 107],
+        [147, 87],
+        [147.6, 101],
+        [150, 115],
       ],
       [
         [140, 74],
-        [146, 88],
-        [142, 101],
-        [149, 114],
+        [141.6, 88],
+        [140, 104],
+        [141, 121],
       ],
     ],
     up: [
       [
         [98, 78],
-        [90, 91],
-        [94, 104],
-        [84, 117],
+        [93, 91],
+        [93.6, 104],
+        [91, 118],
       ],
       [
         [102, 78],
-        [111, 92],
-        [106, 106],
-        [115, 121],
+        [107, 92],
+        [106.4, 107],
+        [109, 122],
       ],
     ],
   };
@@ -233,9 +233,9 @@ export const TIDEFIN_A = costume({
   collar: false,
   ribbons: false,
 });
-/** Bolder: wide court sleeves, panels on the wind, a lotus round the shoulders. */
+/** Bolder: wide court sleeves, heavy silk, a lotus round the shoulders. */
 export const TIDEFIN_B = costume({
-  cut: FLOWING,
+  cut: HANGING,
   sleeve: { ...SLEEVE, ease: [2.4, 4.2, 7.6], bow: 4 },
   lamp: 1.1,
   collar: true,
