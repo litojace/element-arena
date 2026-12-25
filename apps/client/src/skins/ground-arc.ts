@@ -19,8 +19,14 @@ export interface Pt {
   y: number;
 }
 
-/** The fewest segments a half gets, whatever the caller asked. */
+/** The fewest segments a half gets, unless the caller names a lower floor. */
 export const GROUND_ARC_MIN_SEGMENTS = 24;
+/**
+ * Enough for a half of a ring up to 70 units wide: what strokeEllipse gives
+ * a ring of any size (graphics-list/paths.ts). At 12 corners show on Medium
+ * and High.
+ */
+export const SMALL_GROUND_ARC_SEGMENTS = 16;
 
 /**
  * Points along half of the ellipse centred on (x, y): the near half (angles
@@ -33,8 +39,9 @@ export function groundHalfRing(
   ry: number,
   near: boolean,
   segments = GROUND_ARC_MIN_SEGMENTS,
+  fewest = GROUND_ARC_MIN_SEGMENTS,
 ): Pt[] {
-  const n = Math.max(GROUND_ARC_MIN_SEGMENTS, Math.ceil(segments));
+  const n = Math.max(fewest, Math.ceil(segments));
   const start = near ? 0 : Math.PI;
   const step = Math.PI / n;
   /** The short tangent piece at each end: a fifth of a segment's height. */

@@ -7,6 +7,7 @@ import { rigAssets } from "../../apps/client/src/animation/assets";
 import type { AnimationPose } from "../../apps/client/src/animation/controller";
 import type { FxContext } from "../../apps/client/src/skins/skin-fx";
 import { fxGroundY } from "../../apps/client/src/skins/fx-ground";
+import { SMALL_GROUND_ARC_SEGMENTS } from "../../apps/client/src/skins/ground-arc";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import { rigGroundDrop } from "../../apps/client/src/ground";
 import { fakeChildren } from "./fake-children";
@@ -108,7 +109,7 @@ const anything = (): any => {
  * Each Graphics knows its layer, so a test can tell the far half behind the
  * fighter from the near half in front. */
 const ellipses: number[] = [];
-const halves: { y: number; layer: number }[] = [];
+const halves: { y: number; layer: number; lines: number }[] = [];
 let layers = 0;
 function graphics(): any {
   const layer = layers++;
@@ -119,8 +120,13 @@ function graphics(): any {
         k === "strokeEllipse"
           ? (_x: number, y: number) => (ellipses.push(y), g)
           : k === "moveTo"
-            ? (_x: number, y: number) => (halves.push({ y, layer }), g)
-            : () => g,
+            ? (_x: number, y: number) => (
+                halves.push({ y, layer, lines: 0 }),
+                g
+              )
+            : k === "lineTo"
+              ? () => (halves.length && halves.at(-1)!.lines++, g)
+              : () => g,
     },
   );
   return g;
@@ -326,6 +332,24 @@ describe("a fighter's floor effects stay on its shadow while it jumps", () => {
     const drawn = halves.splice(0);
     expect(drawn.length).toBeGreaterThanOrEqual(4);
     for (const { y } of drawn) expect(y).toBeCloseTo(shadowY(id), 6);
+  });
+
+  it("the ultimate-ready ring is drawn with few lines: it is small, and there all the time", () => {
+    const rig = rigFor("voltkit", null);
+    for (let at = BREATH_UP - 300; at <= BREATH_UP; at += 50)
+      rig.render(
+        basePose(null, { ultReady: true }),
+        X,
+        Y,
+        at,
+        1,
+        false,
+        shadowY("voltkit"),
+      );
+    expect(halves.length).toBeGreaterThanOrEqual(4);
+    // Its pieces, and the short one at each end that closes the sides.
+    for (const { lines } of halves.splice(0))
+      expect(lines).toBe(SMALL_GROUND_ARC_SEGMENTS + 2);
   });
 
   it("the ultimate-ready ring lies on the ground: its far half behind the fighter, its near half in front", () => {

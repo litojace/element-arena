@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   GROUND_ARC_MIN_SEGMENTS,
+  SMALL_GROUND_ARC_SEGMENTS,
   groundHalfRing,
 } from "../../apps/client/src/skins/ground-arc";
 import { BATTLE_SHADOW_FLAT } from "../../apps/client/src/battle/fighter-shadow";
@@ -42,6 +43,26 @@ describe("groundHalfRing", () => {
       // The near half bends down from the sides, the far half up.
       expect(near[1].y).toBeGreaterThan(40);
       expect(far[1].y).toBeLessThan(40);
+    });
+
+    it(`cuts a small ring in fewer pieces, closed at the sides all the same (flat ${flat})`, () => {
+      const few = SMALL_GROUND_ARC_SEGMENTS,
+        // The ultimate-ready ring at its widest (animation/rig.ts).
+        half = (front: boolean) =>
+          groundHalfRing(100, 40, 35, 35 * flat, front, few, few);
+      for (const pts of [half(true), half(false)]) {
+        expect(pts).toHaveLength(few + 3);
+        expect(pts[1].x).toBe(pts[0].x);
+        expect(pts.at(-2)!.x).toBe(pts.at(-1)!.x);
+        for (let i = 1; i < pts.length; i++) {
+          // How far the middle of a piece lies from the ellipse, on a big
+          // phone's canvas (1.45 pixels a unit): under half a pixel.
+          const x = (pts[i].x + pts[i - 1].x) / 2 - 100,
+            y = ((pts[i].y + pts[i - 1].y) / 2 - 40) / flat;
+          expect((35 - Math.hypot(x, y)) * 1.45).toBeLessThan(0.5);
+        }
+      }
+      expect(half(true)[0]).toEqual(half(false).at(-1));
     });
 
     it(`keeps the bend round: no segment turns more than a few degrees (flat ${flat})`, () => {

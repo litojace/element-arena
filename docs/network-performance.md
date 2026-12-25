@@ -2960,6 +2960,14 @@ Of the 0.39 screens between four up and two down, 0.30 are an ultimate's dimming
 wash, two fills of the whole view. (In this fight somebody casts one every
 few seconds, more than people do.)
 
+**The "ultimate ready" rings are cut in 16 pieces a half, not 32 (25 Dec
+2026).** Two rings 44 to 70 units wide under each fighter whose ultimate is
+ready took 404 triangles a fighter; they take 212, and look the same at 4x on
+Low, Medium and High (at 12 pieces corners show). `strokeEllipse` has always
+drawn a ring of any size with 32 pieces in all. Other rings drawn through
+`strokeGroundRing` keep their 32 a half, `groundHalfRing`'s other callers at
+least 24.
+
 **Which of these the phone is slow at, only the phone can say:** open the
 game with `?perf=1&try=1` and play a match against bots
 (`apps/client/src/perf/trial/`). Every three seconds it draws one thing

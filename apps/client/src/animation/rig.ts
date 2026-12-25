@@ -82,6 +82,7 @@ import {
 } from "../skins/still-skin";
 import { faceOf, type Box } from "../skins/face-guard";
 import { strokeGroundRing } from "../skins/fx-ground";
+import { SMALL_GROUND_ARC_SEGMENTS } from "../skins/ground-arc";
 import { pileHeight } from "../skins/signature/rockslide";
 import { riseThenThin } from "./fade-curves";
 import {
@@ -1642,6 +1643,7 @@ export class FighterRig {
       color,
       (reduced ? 0.5 : 0.55 * riseThenThin(pulse)) * lit,
       2.5,
+      SMALL_GROUND_ARC_SEGMENTS,
     );
     strokeGroundRing(
       g,
@@ -1653,6 +1655,7 @@ export class FighterRig {
       0xffffff,
       0.35 * lit,
       1.5,
+      SMALL_GROUND_ARC_SEGMENTS,
     );
   }
 

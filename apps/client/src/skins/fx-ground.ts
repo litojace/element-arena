@@ -48,6 +48,7 @@ export const groundFlat = (ctx: FxContext) => ctx.flat ?? WORLD_ART.groundY;
  * so its far arc is occluded. Near half in front (`g`), far half behind
  * (`under`), closed up at the sides. The fighter's own floor rings (the
  * ultimate-ready ring, animation/rig.ts) lie on the ground the same way.
+ * `pieces`: how many lines draw each half.
  */
 export function strokeGroundRing(
   g: Phaser.GameObjects.Graphics,
@@ -59,11 +60,12 @@ export function strokeGroundRing(
   color: number,
   alpha: number,
   lineWidth: number,
+  pieces = 32,
 ) {
   for (const near of [true, false]) {
     const layer = near ? g : under;
     layer.lineStyle(lineWidth, color, alpha).beginPath();
-    groundHalfRing(x, cy, rx, ry, near, 32).forEach((p, i) =>
+    groundHalfRing(x, cy, rx, ry, near, pieces, pieces).forEach((p, i) =>
       i ? layer.lineTo(p.x, p.y) : layer.moveTo(p.x, p.y),
     );
     layer.strokePath();
