@@ -133,6 +133,8 @@ export const BUILD: SnoozakuBuild = {
     };
   }),
   trunkAt: VIEWS.map((_, view) => trunkRoot(view)),
+  // Thin and low enough that both eyes stay clear of it.
+  trunkGrows: { root: 20, tip: 15, lower: 29, furry: true },
   tip: (view, trunk) => TIPS[view][trunk],
   breathBehind: true,
   eyes: VIEWS.map((_, view) => eyesAt(view)),

@@ -7,6 +7,7 @@ import {
   createRoom,
   exposeBattleGame,
 } from "./helpers";
+import { drawAttacksAnew } from "./boss-attacks";
 import { openBossReview } from "./boss-review-page";
 import { CLASSIC } from "./cast";
 
@@ -674,6 +675,7 @@ test.describe("face", () => {
 async function lagoon(page: Page) {
   await exposeBattleGame(page, "__mapGame");
   const errors = await openHub(page);
+  await drawAttacksAnew(page, "tidewyrm", false);
   page.on("console", (m) => {
     if (m.type() === "error") errors.push(m.text());
   });

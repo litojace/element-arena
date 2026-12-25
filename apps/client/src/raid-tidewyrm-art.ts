@@ -1,3 +1,5 @@
+import { bossSkillsOf } from "./boss-skills/switch";
+import { FACING } from "./boss-tidelotl";
 import { paintTidelotl } from "./boss-tidelotl-rig";
 import { bossRedesignOf } from "./boss-redesign/registry";
 import { fxFor } from "./fx-engine";
@@ -89,6 +91,8 @@ class TideMotion {
 }
 const motions = new WeakMap<G, TideMotion>();
 
+/** Of its drawn views (FACING), its side; every later one shows its back. */
+const SIDE_VIEW = 2;
 const progressOf = (w: RaidWarning, now: number) =>
   w.startedAt === undefined
     ? 1
@@ -148,6 +152,20 @@ const lagoonMemory = new WeakMap<
   { seed: number; islands: IslandMemory[] }
 >();
 const ease = (p: number) => p * p * (3 - 2 * p);
+/** Beaten, it is gone this long after (s); held still, it is whole at first. */
+const FALL_SECONDS = 2.2,
+  HELD_SECONDS = 0.6;
+/**
+ * Tidelotl `age` seconds after it is beaten: how far it has sunk, or, for the
+ * redesign with Reduce motion (`still`), how much of it is still seen where it
+ * lies. Version 1's held still is gone at once.
+ */
+export function tidelotlFalls(age: number, reduced: boolean, still: boolean) {
+  const part = (from: number) =>
+    Math.max(0, Math.min(1, (age - from) / (FALL_SECONDS - from)));
+  if (still) return { sink: 0, seen: 1 - ease(part(HELD_SECONDS)) };
+  return { sink: reduced ? 1 : part(0), seen: undefined };
+}
 
 /**
  * The floor features: islands (dry, cracked, sinking, sunk, gone, rising) and
@@ -181,14 +199,20 @@ export function drawLagoon(
   if (flooded) {
     // Water over the whole floor; islands stay dry above it.
     // A clearly visible tint: the flood piece three times over.
-    L.put("flood", FLOOD.x, FLOOD.y, { a: Math.max(0.3, rise) });
+    // The first of them was there already (tideSeeps).
+    L.put("flood", FLOOD.x, FLOOD.y);
     L.put("flood", FLOOD.x, FLOOD.y, { a: rise });
     L.put("flood", FLOOD.x, FLOOD.y, { a: 0.8 * rise });
     // Rolling swell rows across the flood (the same 180 px drift as before).
+    // Drawn anew its little waves are scattered (boss-skills/tidelotl/tide.ts).
     const off = (m * t * 50) % 180;
-    for (let j = 0; j < 7; j++)
+    for (let j = 0; j < 7 && !drawnAnew(); j++)
       L.put("swell", 60 + off - 90, 70 + j * 116 - 24, { a: 0.7 * rise });
   }
+  // Before it comes the floor is already wet, and wetter by the moment: wall to
+  // wall round the dry islands, so it is plain that all of it will hurt.
+  const seeps = tideSeeps(r.warnings, t);
+  if (seeps) L.put("flood", FLOOD.x, FLOOD.y, { a: seeps });
   const N = lagoonName;
   for (const [i, isl] of islands.entries()) {
     const { x, y } = isl;
@@ -494,7 +518,8 @@ export function drawTidewyrmWarning(
     return true;
   }
   if (w.kind === "undertow") {
-    whirlpool(g, w.x, w.y, w.radius, 0.35 + progress * 0.5, t, reduced);
+    if (!drawnAnew())
+      whirlpool(g, w.x, w.y, w.radius, 0.35 + progress * 0.5, t, reduced);
     g.lineStyle(4, DANGER, 1).strokeCircle(w.x, w.y, w.radius);
     g.lineStyle(5, 0xffd1d6, 0.95)
       .beginPath()
@@ -729,15 +754,28 @@ function drawPops(g: G, mem: { pops: Pop[] }, t: number) {
   }
 }
 
+/** Boss skills 2.0 draws the water itself; Reduce motion keeps this one. */
+const drawnAnew = () => bossSkillsOf("tidewyrm");
+/** How wet the floor is while High Tide is on its way (0, dry, to 1). */
+function tideSeeps(warnings: readonly RaidWarning[], time: number) {
+  const w = warnings.find((w) => w.kind === "hightide");
+  if (!w) return 0;
+  const u = progressOf(w, time);
+  // Plain to see within a fifth of a second or so, then deeper to the end.
+  return Math.min(1, u / 0.12) * (0.55 + 0.45 * u);
+}
+
 /** Live attacks: waves, bubbles, the whirlpool and prisons. */
 export function drawTideAttacks(g: G, state: Snapshot, reduced: boolean) {
   const r = state.raid!;
   const t = state.time;
+  const anew = drawnAnew();
   for (const wave of r.waves ?? []) {
     if (wave.gaps) {
-      drawBreakerWall(g, wave, t, reduced);
+      drawBreakerWall(g, wave, t, reduced, !anew);
       continue;
     }
+    if (anew) continue;
     const horizontal = wave.axis === "x";
     const h = wave.width;
     const crest = wave.high ? 0xffffff : 0xe6fbff;
@@ -827,7 +865,7 @@ export function drawTideAttacks(g: G, state: Snapshot, reduced: boolean) {
   const nowPrisons = new Map(
     (r.prisons ?? []).map((q) => [q.playerId, { x: q.x, y: q.y - 12 }]),
   );
-  if (state.phase === "playing") {
+  if (state.phase === "playing" && !anew) {
     for (const [id, b] of mem.bubbles)
       if (!nowBubbles.has(id))
         popBubble(g, mem, b.x, b.y, TIDEWYRM.bubbles.radius, t, reduced);
@@ -836,14 +874,23 @@ export function drawTideAttacks(g: G, state: Snapshot, reduced: boolean) {
   }
   mem.bubbles = nowBubbles;
   mem.prisons = nowPrisons;
-  for (const b of r.bubbles ?? []) {
+  for (const b of anew ? [] : (r.bubbles ?? [])) {
     // the hit radius (20) holds; the soap film wobbles round it
     const wob = reduced ? 0 : Math.sin(t * 6 + b.id) * 0.06;
     soapBubble(g, b.x, b.y, TIDEWYRM.bubbles.radius, wob);
   }
   drawPops(g, mem, t);
   if (r.undertow && r.undertow.until > t) {
-    whirlpool(g, r.undertow.x, r.undertow.y, r.undertow.radius, 1, t, reduced);
+    if (!anew)
+      whirlpool(
+        g,
+        r.undertow.x,
+        r.undertow.y,
+        r.undertow.radius,
+        1,
+        t,
+        reduced,
+      );
     g.lineStyle(4, DANGER, 1).strokeCircle(
       r.undertow.x,
       r.undertow.y,
@@ -855,14 +902,15 @@ export function drawTideAttacks(g: G, state: Snapshot, reduced: boolean) {
       total = Math.max(0.01, prison.until - prison.startedAt);
     const wobble = reduced ? 0 : Math.sin(t * 7) * 3;
     // the painted big bubble round the raider
-    soapBubble(
-      g,
-      prison.x,
-      prison.y - 12,
-      46 + wobble,
-      reduced ? 0 : Math.sin(t * 5) * 0.04,
-      true,
-    );
+    if (!anew)
+      soapBubble(
+        g,
+        prison.x,
+        prison.y - 12,
+        46 + wobble,
+        reduced ? 0 : Math.sin(t * 5) * 0.04,
+        true,
+      );
     // Pips for teammate hits, and a bar for the mash (solo) and time left.
     for (let i = 0; i < TIDEWYRM.prison.hits; i++)
       g.fillStyle(i < prison.hits ? 0xffd65b : 0x0c1b32, 1).fillCircle(
@@ -1008,7 +1056,7 @@ export function drawTidewyrm(
     }
     // The crown of water thrown up as it surfaces (half a second).
     const ca = t - m!.surfacedAt;
-    if (ca >= 0 && ca < 0.55 && !reduced) {
+    if (ca >= 0 && ca < 0.55 && !reduced && !bossSkillsOf("tidewyrm")) {
       const u = ca / 0.55,
         grow = Math.sin(Math.min(1, u * 1.4) * Math.PI * 0.5),
         fade = 1 - u * u;
@@ -1066,7 +1114,7 @@ export function drawTidewyrm(
     );
   const stagger = r.staggerUntil > state.time;
   const hurt = Math.max(0, 1 - (t - m.hurtAt) / 0.24);
-  const sink = dead ? (reduced ? 1 : Math.min(1, (t - m.deathAt) / 2.2)) : 0;
+  const fall = dead ? tidelotlFalls(t - m.deathAt, reduced, still) : undefined;
   // The attack being wound up (its warning) and the last one cast.
   const wind = r.warnings.find(
     (w) =>
@@ -1079,7 +1127,7 @@ export function drawTidewyrm(
   const head = paintTidelotl(g, {
     x: boss.x + Math.sin(hurt * Math.PI * 3) * hurt * 6 * motion,
     y: boss.y + 12,
-    angle: boss.angle,
+    angle: life.angle,
     clock: t,
     phase: r.phase,
     reduced,
@@ -1094,8 +1142,9 @@ export function drawTidewyrm(
     dead,
     rise: still ? 1 : rise,
     dive: r.submerged && !still ? diving : 0,
-    seen: still ? ease(r.submerged ? 1 - diving : rise) : undefined,
-    deathSink: sink,
+    seen:
+      fall?.seen ?? (still ? ease(r.submerged ? 1 - diving : rise) : undefined),
+    deathSink: fall?.sink ?? 0,
     roarAge: t - m.roarAt,
     look: r.variant === "ascendant" ? "ascendant" : "raid",
     // Water everywhere but the islands' sand.
@@ -1103,7 +1152,11 @@ export function drawTidewyrm(
       !islands.some((i) => Math.hypot(x - i.x, y - i.y) < i.radius),
   });
   if (head) {
-    noteTidelotl(g.scene, { mouth: head.mouth, head: head.head });
+    noteTidelotl(g.scene, {
+      mouth: head.mouth,
+      head: head.head,
+      away: FACING[head.facing].v > SIDE_VIEW,
+    });
     // Ascendant Tidelotl's own aura: abyssal light and rising motes.
     if (r.variant === "ascendant" && !dead)
       paintAscendantTideAura(g, boss.x, boss.y, head.top, t, r.phase, reduced);
@@ -1128,7 +1181,7 @@ export function drawTidewyrm(
     if (dead)
       for (let i = 0; i < 4; i++) {
         const p = reduced ? i / 4 : (t * 0.6 + i / 4) % 1;
-        g.lineStyle(2, PEARL_GLOW, 1 - p).strokeCircle(
+        g.lineStyle(2, PEARL_GLOW, (1 - p) * (fall?.seen ?? 1)).strokeCircle(
           head.pearl.x + i * 8 - 12,
           boss.y + 20 - p * 70,
           4 + p * 6,
