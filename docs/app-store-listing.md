@@ -285,10 +285,8 @@ the mode's pictures, sounds and words out of the app; "a small amount" needs
 ## 3c. Version 1.2 (texts approved 24 Dec 2026)
 
 **The owner approved both texts** on 24 Dec 2026 (PT): What's New and the
-notes for the reviewer. One phrase of the notes changed after that and waits
-for the owner's yes: "a few rewards planned for it" became "the rewards
-planned for it", since #1670 made them 20. A change of meaning in either text
-goes back to the owner first.
+notes for the reviewer. A change of meaning in either text goes back to the
+owner first.
 
 They say what iPhone and iPad players get since 1.1's build (`cfb6c90`),
 checked against `main` at `73bd433`. **Read both again against the build that
@@ -335,7 +333,8 @@ marks in the Shop (#1661, #1668).
 
 ### Notes for the reviewer, 1.2
 
-Paste above the notes in section 6, which still hold (the Founder Pack is described there).
+Paste above the notes in section 6, which still hold (the Founder Pack is
+described there).
 
 ```notes
 What changed in version 1.2: small rewards for winning with a friend, a Lobby menu that makes room when a fighter's entrance or victory animation plays, still pictures of those animations at the Low graphics setting and with Reduce motion, Plaza controls sized for each iPad, and bug fixes. Accounts, chat, moderation and the in-app purchase work as in version 1.1, and the app collects the same types of data.
