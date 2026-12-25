@@ -67,8 +67,20 @@ export const ball = (
 export const bodyCoat = (k: Kit, fur: Fur, dir: RedesignView) =>
   ball(k, "body", fur, [100, 152, dir === "left" ? 36 : 38]);
 
-/** The line down one side of the neck, to where the shoulder comes out. */
-const NECKLINE = "M116 88Q113.5 106 117.6 114.6L119.6 116";
+/**
+ * The line down one side of the neck, and its end, which thins to nothing
+ * behind the chin, before the shoulder: a raised arm bares it.
+ */
+const NECKLINE = "M116 88Q114.25 100.6 115.73 108.6";
+const NECKLINE_END: readonly Pt[] = [
+  [115.5, 107.4],
+  [116.5, 111.8],
+  [117.1, 113.4],
+  [117.8, 114.8],
+  [118.9, 115.7],
+];
+const otherSide = (points: readonly Pt[]) =>
+  points.map(([x, y]): Pt => [200 - x, y]);
 /**
  * What of the torso's outline shows from the front where the arms hang from
  * under it: round the belly from armpit to armpit, and there each end thins
@@ -83,11 +95,15 @@ function openTorso({ front }: Figure["body"]) {
     [124.2, 123.2],
     [122.4, 121],
   ];
+  const necked = front === NECKED.front;
   return {
     edge:
       "M127.4 129Q132 141 128 154Q122 168 100 168Q78 168 72 154Q68 141 72.6 129" +
-      (front === NECKED.front ? NECKLINE + mirroredPath(NECKLINE) : ""),
-    ends: [armpit, armpit.map(([x, y]): Pt => [200 - x, y])],
+      (necked ? NECKLINE + mirroredPath(NECKLINE) : ""),
+    ends: [armpit, ...(necked ? [NECKLINE_END] : [])].flatMap((end) => [
+      end,
+      otherSide(end),
+    ]),
   };
 }
 /** A torso from the front or from behind, its arms coming out from under it. */
