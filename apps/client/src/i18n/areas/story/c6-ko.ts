@@ -37,7 +37,7 @@ const lines: Lines<typeof storyC6> = {
   "story.ch6.before.yourFace":
     "아, 나랑 똑같이 생긴 에코도 만났어요. 뽁 터졌고요. 괜찮아요.",
   "story.ch6.before.askIt":
-    "Prismell이 그랬어요. 저 위에서 다 내려다보는 이에게 물어보라고.",
+    "Prismell이 저 위에서 다 내려다보는 이에게 물어보랬어요.",
   "story.ch6.opening.place":
     "촛농 봉우리. 집집마다 화덕이 식었어요. 저 위에서 뭔가가 웃고 있어요.",
   "story.ch6.opening.oneQuestion":

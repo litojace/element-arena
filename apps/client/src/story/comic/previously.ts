@@ -6,6 +6,7 @@
  */
 import type { MessageKey } from "../../i18n";
 import type {
+  CameraShot,
   Comic,
   ComicActor,
   ComicPage,
@@ -38,6 +39,8 @@ export interface Recap {
   written?: true;
   /** A picture of the panel that would hang under the caption: left out. */
   without?: string;
+  /** Where it looks, if its lines would lie on something where it ended. */
+  camera?: CameraShot;
 }
 
 const MS = 3000;
@@ -109,10 +112,10 @@ function atRest(prop: ComicProp, written: boolean): ComicProp {
 /** `panel` as it ended: nothing said, no lettering, no sound, nothing moving. */
 function memoryOf(
   panel: ComicPanel,
-  { written, without }: Pick<Recap, "written" | "without">,
+  { written, without, camera }: Pick<Recap, "written" | "without" | "camera">,
 ): ComicPanel {
   const { backdrop, element } = panel;
-  const { to } = cameraOf(panel);
+  const to = camera ?? cameraOf(panel).to;
   return {
     backdrop,
     element,
