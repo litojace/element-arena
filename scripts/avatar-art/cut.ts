@@ -4,7 +4,7 @@
  * pixels an art unit. scripts/avatar-art/paint.py makes the avatars of them.
  *
  *   npx vite --config tests/visual/vite.config.ts --port 4291 --strictPort
- *   npx tsx scripts/avatar-art/cut.ts <folder> glacelle sunbara sunbara:happy
+ *   npx tsx scripts/avatar-art/cut.ts <folder> glacelle sunbara sunbara:happy cindrake:focus
  *
  * A champion's name alone wears its own face; ":<mood>" one of the rig's
  * moods (creature-design.ts), saved as <champion>-<mood>.png.

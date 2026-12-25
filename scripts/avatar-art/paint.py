@@ -54,6 +54,9 @@ class Avatar:
 
 
 BODIES = {
+    "cindrake": Body(
+        ink=(0.33, 0.12, 0.08), shade=(0.90, 0.58, 0.50), chin=(201, 437, 150, 40)
+    ),
     "glacelle": Body(
         ink=(0.07, 0.20, 0.42),
         shade=(0.66, 0.78, 0.96),
@@ -79,6 +82,10 @@ AVATARS = {
     39: Avatar(
         "sunbara", (1.0, 0.87, 0.68), (0.98, 0.66, 0.45), 1.55, -4, tilt=-8, outline=4,
         mood="happy",
+    ),
+    54: Avatar(
+        "cindrake", (0.84, 0.25, 0.09), (0.46, 0.03, 0.08), 1.5, 22, outline=2,
+        mood="focus",
     ),
     65: Avatar(
         "sunbara", (1.0, 0.86, 0.36), (0.93, 0.60, 0.06), 1.42, 6, tilt=5, outline=2,

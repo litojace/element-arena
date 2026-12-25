@@ -89,6 +89,9 @@ Painted again from the final drawings and compared (23 December): the three
 Sunbaras are the same file, byte for byte; the two Glacelles differ only in the
 tail's outline at the bottom edge, by about a pixel. All five stay.
 
+Avatar 54 has a recipe in `paint.py` too; its picture goes into the library once
+the LEAD says yes to the sheet.
+
 - **Sign-up pictures:** looked at beside the 2.0 bodies: the same creatures,
   marks and colors, already round and cute. One small difference: Tidefin's
   headband has a gem, 2.0's a shell.
