@@ -18,7 +18,7 @@
  */
 import type Phaser from "phaser";
 import type { CharacterId } from "@arena/shared";
-import { rigAssets, skinSuffix, type RigAsset } from "./animation/assets";
+import { fightAssets, skinSuffix, type RigAsset } from "./animation/assets";
 import type { SkinLook } from "./creature-design";
 import { addCanvasTexture } from "./canvas-texture";
 import { idle, sizedSvg } from "./svg-raster";
@@ -134,9 +134,7 @@ async function paintAll() {
         // Still wanted after the wait? (The plan may have changed.)
         if (!paused && [...wanted.values()].includes(unbuilt)) {
           const { character, look } = unbuilt.fighter;
-          unbuilt.layers = look
-            ? rigAssets(character, look)
-            : rigAssets(character);
+          unbuilt.layers = fightAssets(character, look);
           dropUnwanted();
         }
         continue;

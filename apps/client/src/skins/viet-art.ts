@@ -8,11 +8,14 @@ import { VIET_TINTS } from "./collection-colours";
 // Registers the Hồn Việt designs, which modernReplaces looks up.
 import "./modern-viet";
 import "./modern-viet-legend";
+// Registers the costumes cut for the 2.0 bodies, worn in place of those.
+import "./tailored";
 
 /**
  * Hồn Việt (Legendary): each champion wears a body colour chosen
  * for its figure (collection-colours.ts); its costume and
- * accessories carry the theme (modern-designs.ts, modern-viet.ts), with the
+ * accessories carry the theme (modern-designs.ts, modern-viet.ts; Voltkit,
+ * Tidefin and Glacelle in tailored/), with the
  * Legendary prop swaps (modern-viet-legend.ts): Astrabun's mallet
  * becomes a rabbit lantern, Sunbara's yuzu a crown of hoa mai, Tidefin holds
  * a lotus lamp, Terradon's shell turns to Kim Quy's gold. Glowing pieces
