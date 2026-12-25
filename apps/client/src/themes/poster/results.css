@@ -353,7 +353,7 @@
 :root[data-ui="poster"] .rx-words {
   flex: 1;
   /* Who is ready stands over the gold button. */
-  margin-bottom: calc(16 * var(--u));
+  margin-bottom: calc(20 * var(--u));
   min-height: 0;
   display: flex;
   flex-direction: column;
