@@ -81,7 +81,27 @@ and 44 px on a desktop):
 | Fine, 62                        | The other 39 champions | Same creature, marks and colors                                                         |
 |                                 | All 23 bosses          | Same creature, marks and colors                                                         |
 
-**Decided by the LEAD, 25 December:** the 62 stay. The nine with one part changed
+**Looked at again, 25 December, beside the final bodies' front, side and back:**
+the table above was too kind. In the first two sets (001 to 052) 22 avatars of
+11 characters contradict their body, the eight of the table's second row among
+them (`avatars/contradict-2-0.png` on the sheets branch); the LEAD decides which
+are mended. The third set was not looked at again.
+
+| Avatars            | They show                                            | 2.0 has                                              |
+| ------------------ | ---------------------------------------------------- | ---------------------------------------------------- |
+| 10, 36 (Pyranda)   | A studded collar; a cream tail tip                   | A thin plain bag strap; a gold tail tip with a flame |
+| 3, 29 (Tidefin)    | A gem on the headband                                | A shell                                              |
+| 14, 40 (Astrabun)  | A dark crescent                                      | A gold one                                           |
+| 1, 27 (Voltkit)    | A triangle pendant                                   | A bolt                                               |
+| 8, 34 (Duskveil)   | A diamond on the collar                              | A moon                                               |
+| 12, 38 (Halcyra)   | No monocle                                           | A monocle                                            |
+| 5, 31 (Lumoth)     | Thin antennae with yellow ends                       | Green feathers and a white tuft                      |
+| 9, 35 (Coilemur)   | Dark ears, a hanging bulb, dark striped arms         | Light ears, no bulb, light arms with two cuffs       |
+| 15, 41 (Wombolder) | A green gem, a gray strap, a shoulder plate          | A stone with a leaf, no strap or plate               |
+| 19, 45 (Cragmuff)  | Gray stone wool                                      | Cream wool and a white forelock                      |
+| 6, 32 (Mystowl)    | A dark spiky crest, a dark beak and back of the head | Pale pink feathers, a cyan beak and crescent         |
+
+**Decided by the LEAD earlier that day:** the 62 stay. The nine with one part changed
 stay for 2.0 too, on the list to be painted later with the loading scenes. Six
 are replaced: the five, and 54.
 
