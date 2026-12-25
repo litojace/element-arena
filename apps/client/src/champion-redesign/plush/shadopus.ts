@@ -318,7 +318,6 @@ export const shadopusPolished: Redesign = {
   ...FLIPPERS,
   lowBrow: 3.2,
   garmentCut: PLUSH_CUT,
-  armsUnder: "behind",
   longCut: PLUSH_ROBE,
   pivots: jointsOf({
     arm: [115, 125],
@@ -348,10 +347,10 @@ export const shadopusPolished: Redesign = {
     const arm = (name: "armL" | "armR", spine: Spine, out: 1 | -1) => {
       const bare = tentacle(k, t, name, spine, out);
       if (!sleeve) return bare;
-      const across = !side ? null : name === "armL" ? "behind" : "across";
+      const lies = !side ? "grown" : name === "armL" ? "behind" : "across";
       return (
         pastHem(k, bare, spine) +
-        spineSleeve(k, sleeve, spine, `${name}Sleeve`, { across })
+        spineSleeve(k, sleeve, spine, `${name}Sleeve`, { lies })
       );
     };
     return {

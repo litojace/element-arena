@@ -5,17 +5,19 @@ import {
   ribbon,
   smooth,
   swelling,
-  taper,
   type Pt,
 } from "../kit";
 import type { Spine } from "./materials";
 
 /**
  * The outline of an arm along its spine, and how it leaves the body. An arm at
- * the body's side (from the front and from behind) grows out of the shoulder:
- * its upper line comes from under the chin, its lower one from the armpit, and
- * between the two there is no line. An arm across the body (in profile) is open
- * at the shoulder: two lines that start on the body, below the head.
+ * the body's side (from the front and from behind) is drawn under the torso,
+ * whole: the torso hides its root (the owner, 25 Dec). An arm across the body
+ * (in profile) is open at the shoulder: two lines that start on the body, below
+ * the head. A sleeve on a limb that lies over the body from the front as well
+ * (Shadopus's tentacles) grows out of the garment: its upper line comes from
+ * under the chin, its lower one from the armpit, and between the two there is
+ * no line.
  */
 export interface ArmShape {
   /**
@@ -104,14 +106,12 @@ const ARMHOLE: Record<"bow" | "top", Pt> = {
 };
 const at = ([x, y]: Pt) => `${+x.toFixed(2)} ${+y.toFixed(2)}`;
 
-/** An arm at the body's side, on the viewer's right. */
-function grown(spine: Spine, end: ArmEnd): ArmShape {
+/** A sleeve that grows out of the garment, on the viewer's right. */
+function grown(spine: Spine): ArmShape {
   const [root, bend, ...rest] = spine;
   const half = (i: 0 | 1 | 2) => (root[i] + bend[i]) / 2;
   const body: Spine = [root, [half(0), half(1), half(2)], bend, ...rest];
-  const [upper, lower] = edges(
-    end === "paw" ? [...body, ...ending(spine, 1)] : body,
-  );
+  const [upper] = edges(body);
   // The lower edge, fine enough to find where it leaves the body.
   const under = alongSpine(spine, 41).map(
     ({ x, y, half: wide, dx, dy }): Pt => [x - dy * wide, y + dx * wide],
@@ -123,20 +123,9 @@ function grown(spine: Spine, end: ArmEnd): ArmShape {
     ),
   );
   const foot = under[start];
-  /** What of the lower edge is past the crease's foot; a hem ends on it. */
-  const free =
-    end === "hem"
-      ? under.filter((_, i) => i > start && (i - start) % 4 === 0)
-      : lower.filter((_, i) => {
-          const along = i < 2 ? i / 2 : i - 1;
-          return along > ((start + 2) / 40) * (spine.length - 1);
-        });
-  const outer = [NECK, ...upper.slice(1)];
-  const inner = [...free.reverse(), foot],
-    edge =
-      end === "paw"
-        ? smooth([...outer, ...inner], false)
-        : hemmed(outer, inner);
+  /** What of the lower edge is past the crease's foot; the hem ends on it. */
+  const free = under.filter((_, i) => i > start && (i - start) % 4 === 0);
+  const edge = hemmed([NECK, ...upper.slice(1)], [...free.reverse(), foot]);
   /** Back up the crease from its foot. */
   const inward: Pt[] = [foot];
   for (let i = start - 1, run = 0; i >= 0 && run < CREASE.runs; i--) {
@@ -146,12 +135,6 @@ function grown(spine: Spine, end: ArmEnd): ArmShape {
     );
     inward.push(under[i]);
   }
-  if (end === "paw")
-    return {
-      fill: `${edge}L112 ${root[1] + 7}L110 113Z`,
-      edge,
-      crease: inward.length > 1 ? taper(inward, CHAMPION_OUTLINE) : "",
-    };
   const up = `Q${at(ARMHOLE.bow)} ${at(ARMHOLE.top)}`;
   return {
     fill: `${edge}${up}Z`,
@@ -164,7 +147,7 @@ function grown(spine: Spine, end: ArmEnd): ArmShape {
 
 /** How far along the arm each of its lines has its full weight. */
 export type LineStarts = readonly [front: number, back: number];
-export const LINE_STARTS: LineStarts = [0.36, 0.3];
+const LINE_STARTS: LineStarts = [0.36, 0.3];
 /** Steps an arm across the body is drawn in, and how long a line swells. */
 const STEPS = 24,
   SWELLS = 9;
@@ -244,18 +227,17 @@ function open(spine: Spine, [front, back]: LineStarts, end: ArmEnd): ArmShape {
 
 const mirroredSpine = (spine: Spine): Spine =>
   spine.map(([x, y, half]) => [200 - x, y, half] as const);
-/**
- * The shape of an arm at either side of the body, across it, or behind it (the
- * far one in profile: the body hides its root).
- */
+/** Where an arm lies: over the body, under it, or a sleeve grown out of it. */
+export type ArmLies = "across" | "behind" | "grown";
+/** The shape of an arm that lies so. */
 export function armShape(
   spine: Spine,
-  across: "across" | "behind" | null,
+  lies: ArmLies,
   starts = LINE_STARTS,
   end: ArmEnd = "paw",
 ): ArmShape {
-  if (across === "across") return open(spine, starts, end);
-  if (across === "behind") {
+  if (lies === "across") return open(spine, starts, end);
+  if (lies === "behind") {
     const [down, up] = edges(spine);
     const d =
       end === "paw"
@@ -263,15 +245,12 @@ export function armShape(
         : `${hemmed(down, [...up].reverse())}Z`;
     return { fill: d, edge: d, crease: "" };
   }
-  if (spine[0][0] >= 100) return grown(spine, end);
-  const { fill, edge, crease, ends, armhole } = grown(
-    mirroredSpine(spine),
-    end,
-  );
+  if (spine[0][0] >= 100) return grown(spine);
+  const { fill, edge, crease, ends, armhole } = grown(mirroredSpine(spine));
   return {
     fill: mirroredPath(fill),
     edge: mirroredPath(edge),
-    crease: mirroredPath(crease),
+    crease,
     ends: ends?.map((run) => run.map(([x, y]): Pt => [200 - x, y])),
     armhole: armhole && mirroredPath(armhole),
   };

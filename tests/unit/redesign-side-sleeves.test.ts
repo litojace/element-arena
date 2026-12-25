@@ -46,9 +46,12 @@ const SEWN: Record<string, (k: Kit, dir: RedesignView, s: Sleeve) => void> = {
   "on a spine": (k, dir, s) =>
     dir === "left"
       ? spineSleeve(k, s, ARM_POSES.voltkit.side.spine, "arm", {
-          across: "across",
+          lies: "across",
+          starts: ARM_POSES.voltkit.side.starts,
         })
-      : spineSleeve(k, s, ARM_POSES.voltkit.front.spine, "arm"),
+      : spineSleeve(k, s, ARM_POSES.voltkit.front.spine, "arm", {
+          lies: "grown",
+        }),
   "on folded arms": (k, dir, s) => restingSleeves(k, dir, s, { armR: "" }),
   "on Mossloth": (k, dir, s) => mosslothSleeves(k, dir, s, { armR: "" }),
   "on Sunbara": (k, dir, s) => sunbaraSleeves(k, dir, s, { armR: "" }),

@@ -12,7 +12,7 @@ import {
   type SpinePoint,
 } from "../kit";
 import type { Layers, RedesignView, Sleeve } from "../registry";
-import { armShape, LINE_STARTS, type LineStarts } from "./arm-shape";
+import { armShape, type ArmLies, type LineStarts } from "./arm-shape";
 import type { Spine } from "./materials";
 import type { Kit } from "./soft";
 
@@ -293,9 +293,10 @@ function eased(
 }
 /** How an arm lies, for its sleeve: as armShape is asked for the arm itself. */
 interface SleevedArm {
-  across?: Parameters<typeof armShape>[1];
+  lies?: ArmLies;
   /** Where its cuff closes (0 the shoulder, 1 the paw's end). */
   cuff?: number;
+  /** Where the bare arm's lines start, along the arm. */
   starts?: LineStarts;
 }
 /** A sleeve on an arm that has a spine, down to its cuff. */
@@ -305,9 +306,9 @@ export function spineSleeve(
   arm: Spine,
   name: string,
   {
-    across = null,
+    lies = "behind",
     cuff = SPINE_WRIST / (arm.length - 1),
-    starts: [front, back] = LINE_STARTS,
+    starts,
   }: SleevedArm = {},
 ) {
   const spots = eased(arm, cuff, SPINE_EASE[sleeve.cut]),
@@ -316,8 +317,8 @@ export function spineSleeve(
   // Its lines start where the bare arm's do: it is the shorter by its cuff.
   const { fill, edge, ends, armhole } = armShape(
     spots,
-    across,
-    [front / cuff, back / cuff],
+    lies,
+    starts && [starts[0] / cuff, starts[1] / cuff],
     "hem",
   );
   return sewn(

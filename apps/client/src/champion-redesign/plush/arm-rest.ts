@@ -160,11 +160,11 @@ export function restingArm(
   name: string,
   sleeve?: Sleeve | null,
 ) {
-  const across = dir === "left" && name === "armR" ? "across" : "behind";
+  const lies = dir === "left" && name === "armR" ? "across" : "behind";
   // A sleeve is one with the garment's front, so no fur is between the two.
   const { fill, edge, crease, opens } = sleeve
     ? armShape(pawOut(spine, cuff), "behind")
-    : armShape(spine, across, starts);
+    : armShape(spine, lies, starts);
   // Across the body the arm has no color at its open shoulder: the body's shows.
   const isOpen = opens !== undefined;
   return (
@@ -186,7 +186,7 @@ export function restingArm(
     ) +
     (crease ? flat(crease, fur.ink) : "") +
     (sleeve
-      ? spineSleeve(k, sleeve, spine, `${name}Sleeve`, { across, cuff, starts })
+      ? spineSleeve(k, sleeve, spine, `${name}Sleeve`, { lies, cuff, starts })
       : "")
   );
 }

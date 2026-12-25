@@ -46,6 +46,15 @@ describe("Tidefin's weapon on its back", () => {
     }
   });
 
+  it("hangs by a strap across its torso, which goes where the blade goes", () => {
+    for (const dir of VIEWS) {
+      expect(drawn(dir)("body"), dir).toContain('data-held="1"');
+      expect(drawn(dir, "nova-vanguard")("body"), dir).not.toContain(
+        'data-held="1"',
+      );
+    }
+  });
+
   /** What only the drawing of a costume's own weapon has in it. */
   const RE_FORGED = [
     ["nova-vanguard", "#7fe9ff", "the Riptide blade"],
