@@ -69,7 +69,7 @@ export interface Actor {
  * crouch before, a stretch in the air, a squash on landing: the feet leave
  * and meet the ground, never slide.
  */
-function hop(
+export function hop(
   p: FilmPose,
   t: number,
   starts: number[],
@@ -93,13 +93,13 @@ function hop(
   }
 }
 /** Standing and breathing. */
-function breathe(p: FilmPose, t: number, phase: number, size = 0.014) {
+export function breathe(p: FilmPose, t: number, phase: number, size = 0.014) {
   const b = Math.sin(t * 2.6 + phase) * size;
   p.sx *= 1 + b * 0.6;
   p.sy *= 1 - b;
 }
 /** A blink: the eyes shut for a tenth of a second at each moment. */
-const blinking = (t: number, at: number[]) =>
+export const blinking = (t: number, at: number[]) =>
   at.some((a) => t >= a && t < a + 0.12);
 
 export function voltkit(t: number): Actor {

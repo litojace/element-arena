@@ -14,7 +14,7 @@ const LINE_Y = 362;
 const MARK_Y = 436;
 const MARK_SIZE = 52;
 
-export async function loadFonts() {
+export async function loadFonts(words: string = WORDS) {
   const faces = [
     new FontFace("Anton", `url(${anton})`),
     new FontFace("Anton", `url(${antonVi})`, {
@@ -22,7 +22,7 @@ export async function loadFonts() {
     }),
   ];
   for (const f of faces) document.fonts.add(await f.load());
-  mustDraw("Anton", [WORDS, ...MARK_WORDS, "Z"].join(""));
+  mustDraw("Anton", [words, ...MARK_WORDS, "Z"].join(""));
 }
 /**
  * No font fallback, for words on a canvas (tests/visual/font-fallback.ts
@@ -107,12 +107,18 @@ function lettering(
 const CREAM = { top: "#fff8e6", foot: "#ffe2b0" };
 const GOLD = { top: "#ffdc70", foot: "#ffc33c" };
 
-/** (The fonts are loaded first: loadFonts.) */
-export function makeTitles() {
-  const heading = lettering([{ text: WORDS, ...CREAM }], SIZE, {
+/** (The fonts are loaded first: loadFonts.) Another film passes its own
+ *  words and moments (the New Year film: new-year-reel/). */
+export function makeTitles(
+  o: { words?: string; title?: number; mark?: number; snow?: number } = {},
+) {
+  const words = o.words ?? WORDS,
+    at = o.title ?? TITLE,
+    markAt = o.mark ?? MARK;
+  const heading = lettering([{ text: words, ...CREAM }], SIZE, {
     height: 260,
     line: 186,
-    snow: 24,
+    snow: o.snow ?? 24,
   });
   const mark = lettering(
     [
@@ -123,12 +129,12 @@ export function makeTitles() {
     { height: 120, line: 80 },
   );
   return (g: G, t: number) => {
-    const a = ease(t, TITLE, TITLE + 0.6);
+    const a = ease(t, at, at + 0.6);
     if (a) {
       g.globalAlpha = a;
       heading(g, LINE_Y - 14 * (1 - a));
     }
-    const b = ease(t, MARK, MARK + 0.4);
+    const b = ease(t, markAt, markAt + 0.4);
     if (b) {
       g.globalAlpha = b;
       mark(g, MARK_Y);

@@ -1,0 +1,206 @@
+/**
+ * Who does what in the New Year film, and when: each friend is a pose at
+ * time `t` over the game's rig (../christmas-reel/rig.ts), in the Plaza's
+ * emote channels (arms up: armL + and armR − from the front; y up when
+ * negative, in hundredths of the friend's size).
+ *
+ * The joke: a moth to a flame. Lumoth can't stop circling Auralynx's
+ * sparkler, chases the rocket up when it goes, and comes back.
+ */
+import type { CharacterId } from "../../../packages/shared/src/index";
+import type { Mood } from "../../../apps/client/src/creature-design";
+import { arc, bump, ease, lerp, spring } from "../christmas-reel/kit";
+import {
+  filmPose,
+  filmRig,
+  type FilmPose,
+  type FilmRig,
+  type Stand,
+  type View,
+} from "../christmas-reel/rig";
+import { blinking, breathe, hop } from "../christmas-reel/cast";
+import { partyHat, type PAPERS } from "./party-hat";
+import { BURST, FUSE, LAUNCH, POPS, RETURN, TITLE } from "./story";
+
+const MOODS: Mood[] = ["normal", "happy", "hurt", "focus"];
+const HATS: Partial<Record<CharacterId, keyof typeof PAPERS>> = {
+  auralynx: "pink",
+  mystowl: "gold",
+  coilemur: "blue",
+};
+export const CAST: [CharacterId, View][] = [
+  ["auralynx", "down"],
+  ["lumoth", "down"],
+  ["cindrake", "left"],
+  ["mystowl", "down"],
+  ["tidefin", "down"],
+  ["coilemur", "left"],
+];
+export async function loadCast() {
+  const rigs = new Map<string, FilmRig>();
+  await Promise.all(
+    CAST.map(async ([id, view]) => {
+      const paper = HATS[id];
+      const hat = paper ? partyHat(id, view, paper) : undefined;
+      rigs.set(`${id}:${view}`, await filmRig(id, view, MOODS, hat));
+    }),
+  );
+  return (id: CharacterId, view: View) => rigs.get(`${id}:${view}`)!;
+}
+
+export interface Actor {
+  id: CharacterId;
+  view: View;
+  at: Stand;
+  pose: FilmPose;
+}
+
+/** Where the rocket stands, and where it is once it has gone up. */
+export const ROCKET = { x: 690, foot: 1530 };
+export const BURST_AT = { x: 560, y: 430 };
+/** The rocket's climb, 0 on the ground to 1 at the burst. */
+export const climb = (t: number) => ease(t, LAUNCH, BURST);
+export function rocketAt(t: number) {
+  const k = climb(t);
+  // It leaves slowly, then flies, curving a little toward the fountain.
+  const q = k * k;
+  return {
+    x: lerp(ROCKET.x, BURST_AT.x, q) + 12 * Math.sin(k * 5),
+    y: lerp(ROCKET.foot - 70, BURST_AT.y, q),
+    gone: t >= BURST,
+  };
+}
+
+/** Everyone's small cheer at each pop over the roofs, and the big one. */
+const cheer = (t: number) =>
+  Math.max(
+    ...POPS.map((p) => 0.35 * bump(t, p + 0.05, p + 0.6)),
+    ease(t, BURST + 0.05, BURST + 0.3),
+  );
+
+export function auralynx(t: number): Actor {
+  const p = filmPose();
+  // The sparkler held up and out in one paw, all through.
+  p.armL = 1.75 + 0.06 * Math.sin(t * 3);
+  // When Lumoth flies off after the rocket: the other paw reaches after it.
+  const reach =
+    ease(t, LAUNCH + 0.35, LAUNCH + 0.7) * (1 - ease(t, BURST, BURST + 0.35));
+  p.armR = -1.7 * reach;
+  p.head = -0.06 * reach + 0.04 * Math.sin(t * 1.7);
+  const joy = cheer(t);
+  p.armR -= 1.2 * joy * (1 - reach);
+  hop(p, t, [BURST + 0.08, BURST + 0.62], 7, 0.4);
+  breathe(p, t, 0.4);
+  p.mood =
+    reach > 0.3 ? "hurt" : joy > 0.2 || t > TITLE ? "happy" : blinking(t, [1.2, 5.2]) ? "happy" : "normal";
+  return {
+    id: "auralynx",
+    view: "down",
+    at: { x: 330, y: 1575, size: 330 },
+    pose: p,
+  };
+}
+
+/** Lumoth: round and round the sparkler, after the rocket, and back. */
+export function lumoth(t: number, sparkler: { x: number; y: number }): Actor {
+  const p = filmPose();
+  const size = 250;
+  const ground = 1505;
+  // Its loop round the sparkler: a lazy figure of eight, eyes on the light.
+  // Out on the sparkler's far side, never across Auralynx's face.
+  const orbit = {
+    x: sparkler.x - 95 + 60 * Math.cos(t * 2.1),
+    y: sparkler.y - 55 + 30 * Math.sin(t * 4.2),
+  };
+  const r = rocketAt(t);
+  const chase = ease(t, LAUNCH + 0.15, LAUNCH + 0.9);
+  const back = ease(t, RETURN, RETURN + 1.1);
+  const highUp = { x: BURST_AT.x + 140, y: 900 };
+  const follow = t < BURST ? { x: r.x + 60, y: Math.max(r.y + 120, 820) } : highUp;
+  const k = chase * (1 - back);
+  const x = lerp(orbit.x, follow.x, k),
+    y = lerp(orbit.y, follow.y, k);
+  // Its feet's height above the ground, in its own units (the rig's y).
+  p.y = -((ground - y - size * 0.55) / size) * 100;
+  p.wings = Math.sin(t * (16 + 10 * k)) * (0.18 + 0.12 * k);
+  p.tilt = 0.06 * Math.sin(t * 2.1) + 0.1 * k * Math.sign(follow.x - orbit.x);
+  p.head = 0.05 * Math.sin(t * 2.1 + 1);
+  p.armL = 0.6 + 0.3 * k;
+  p.armR = -0.6 - 0.3 * k;
+  breathe(p, t, 2, 0.01);
+  p.mood = k > 0.4 && t < BURST + 0.6 ? "focus" : t > BURST ? "happy" : "normal";
+  return { id: "lumoth", view: "down", at: { x, y: ground, size }, pose: p };
+}
+
+/** Cindrake swings its burning tail onto the fuse, then can't watch. */
+export function cindrake(t: number): Actor {
+  const p = filmPose();
+  // The tail sweeps back and down onto the fuse's end, and away.
+  const swing = bump(t, FUSE - 0.35, FUSE + 0.35);
+  p.tail = 0.05 * Math.sin(t * 3) - 0.55 * swing;
+  p.head = -0.08 * swing;
+  // Waiting for it: bouncing on its feet; at the launch it covers its eyes,
+  // then cheers at the burst.
+  const wait = ease(t, FUSE + 0.4, FUSE + 0.6) * (1 - ease(t, LAUNCH, LAUNCH + 0.2));
+  hop(p, t, [FUSE + 0.55, FUSE + 0.95, FUSE + 1.35], 5, 0.32);
+  const cover = ease(t, LAUNCH - 0.05, LAUNCH + 0.15) * (1 - ease(t, BURST - 0.3, BURST));
+  p.armL = 2.3 * cover;
+  p.armR = 2.1 * cover;
+  const joy = cheer(t) * (1 - cover);
+  p.armL += 2.0 * joy;
+  p.armR += 1.8 * joy;
+  hop(p, t, [BURST + 0.1, BURST + 0.6, BURST + 1.1], 9, 0.4);
+  breathe(p, t, 1.1);
+  p.mood = cover > 0.5 ? "hurt" : joy > 0.2 || t > TITLE ? "happy" : wait > 0.5 ? "focus" : "normal";
+  return {
+    id: "cindrake",
+    view: "left",
+    at: { x: 860, y: 1560, size: 330, flip: true },
+    pose: p,
+  };
+}
+
+/** Mystowl, a night owl: up past midnight, a party horn at the burst. */
+export function mystowl(t: number): Actor {
+  const p = filmPose();
+  const joy = cheer(t);
+  p.armL = 1.6 * joy;
+  p.armR = -1.4 * joy;
+  hop(p, t, [BURST + 0.15], 6, 0.36);
+  p.wings = 0.15 * joy * Math.sin(t * 14);
+  breathe(p, t, 2.2);
+  p.mood = joy > 0.3 || t > TITLE ? "happy" : blinking(t, [0.4, 3.6, 9.4]) ? "happy" : "normal";
+  return { id: "mystowl", view: "down", at: { x: 190, y: 1300, size: 268 }, pose: p };
+}
+/** How far the party horn is unrolled, 0 to 1. */
+export const horn = (t: number) =>
+  spring(t, BURST + 0.05, 0.3) * (1 - ease(t, BURST + 1.6, BURST + 1.9)) +
+  0.0 * arc(t, 0, 1);
+
+/** Tidefin in the fountain's basin, bobbing; it splashes at the burst. */
+export function tidefin(t: number): Actor {
+  const p = filmPose();
+  p.y = 2.5 * Math.sin(t * 2) - 14 * arc(t, BURST + 0.05, BURST + 0.6);
+  const joy = cheer(t);
+  p.armL = 1.8 * joy;
+  p.armR = -1.6 * joy;
+  p.ears = 0.08 * Math.sin(t * 5);
+  breathe(p, t, 3.1);
+  p.mood = joy > 0.2 || t > TITLE ? "happy" : "normal";
+  return { id: "tidefin", view: "down", at: { x: 430, y: 1290, size: 230 }, pose: p };
+}
+/** The splash, 0 to 1 over its life. */
+export const splash = (t: number) => (t - BURST - 0.45) / 0.9;
+
+/** Coilemur on the right, cheering every pop. */
+export function coilemur(t: number): Actor {
+  const p = filmPose();
+  const joy = cheer(t);
+  p.armL = 2.0 * joy;
+  p.armR = 1.8 * joy;
+  p.tail = 0.08 * Math.sin(t * 2.4) + 0.1 * joy;
+  hop(p, t, [...POPS.map((q) => q + 0.12), BURST + 0.2, BURST + 0.75], 7, 0.38);
+  breathe(p, t, 4.2);
+  p.mood = joy > 0.2 || t > TITLE ? "happy" : "normal";
+  return { id: "coilemur", view: "left", at: { x: 900, y: 1305, size: 268 }, pose: p };
+}
