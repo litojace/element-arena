@@ -7,6 +7,7 @@ import {
   pickRoomMode,
   snap,
 } from "./helpers";
+import { AVATARS } from "../../packages/shared/src/avatars";
 import { layoutProblems } from "./ui-measure";
 
 // Avatars (docs/hidden-picks.md, "Avatars"): who a player is, wherever they
@@ -267,4 +268,37 @@ test("a tap on another player's picture in a room reports it, after asking", asy
     .poll(() => page.evaluate(() => (window as any).__photoReports))
     .toEqual([{ photo: PHOTO }]);
   expect(errors).toEqual([]);
+});
+
+// The third style was cut small and off center, so a dark crescent showed
+// between the picture and the player's ring or frame, on the badge, the card
+// and in rooms (25 Dec). scripts/avatar-art/recenter.py fills the circle.
+test("every library avatar fills its circle", async ({ page }) => {
+  await openLobby(page);
+  const ids = AVATARS.map((a) => a.id);
+  const short = await page.evaluate(async (all) => {
+    const NEAR = 4; // px of a 256 px picture that may be clear at the edge
+    const found: string[] = [];
+    for (const id of all) {
+      const img = new Image();
+      img.src = `/assets/avatars/${id}.webp`;
+      await img.decode();
+      const canvas = new OffscreenCanvas(img.width, img.height);
+      const ctx = canvas.getContext("2d")!;
+      ctx.drawImage(img, 0, 0);
+      const { data } = ctx.getImageData(0, 0, img.width, img.height);
+      const middle = (img.width - 1) / 2;
+      const reach = img.width / 2 - NEAR;
+      for (let turn = 0; turn < 360; turn += 2) {
+        const angle = (turn * Math.PI) / 180;
+        const x = Math.round(middle + reach * Math.cos(angle));
+        const y = Math.round(middle + reach * Math.sin(angle));
+        if (data[(y * img.width + x) * 4 + 3] > 127) continue;
+        found.push(`${id} at ${turn}°`);
+        break;
+      }
+    }
+    return found;
+  }, ids);
+  expect(short).toEqual([]);
 });

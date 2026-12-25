@@ -88,11 +88,14 @@ are replaced: the five, and 54.
 The six are painted from the game's own drawing, not in ChatGPT, each in its own
 pose and scene: `scripts/avatar-art/cut.ts` cuts the champion out of the rig
 part by part, `paint.py` lights each part and `scenes.py` paints what is behind
-it. The library still has the first, flatter versions of the five, and 54 as
-today, until the LEAD says yes to the new ones.
+it. All six are in the library. 11 and 37 are made once more after Glacelle's
+mend.
 
-**Ragged rims:** all 25 avatars of the third set (53 to 77) have a rough, uneven
-edge inside the file, on main too.
+**The third set fills its circle:** 53 to 77 were cut small and off center (up
+to 12 px clear of 128), so a dark crescent showed beside the picture on the
+badge, the player card and in rooms. `scripts/avatar-art/recenter.py` moved and
+enlarged the other 23, for 2.0 only; `avatars.spec.ts` ("every library avatar
+fills its circle") fails on the old ones.
 
 - **Sign-up pictures:** looked at beside the 2.0 bodies: the same creatures,
   marks and colors, already round and cute. One small difference: Tidefin's
