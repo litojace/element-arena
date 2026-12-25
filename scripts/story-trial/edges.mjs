@@ -41,7 +41,7 @@ async function until(wanted, ms = 180_000) {
         ".rc-card.is-briefing .btn-primary, .rc-card.is-briefing .is-primary, .rc-card.is-briefing button.primary",
       );
     else if (s.on === "battle") await click("#instructions-ready");
-    else if (s.on === "results") await click("#story-leave");
+    else if (s.on === "results") await click("#story-continue, #story-leave");
     else if (s.on === "dialog") {
       if (
         !(await click(
@@ -148,7 +148,7 @@ await check(
 );
 
 // 6. An Encore of the first stage.
-await click("#story-leave");
+await click("#story-continue, #story-leave");
 await until((s) => s.on === "trail" && s.settled);
 await click('[data-wm-stop="c1-t1"]');
 await wait(1200);
@@ -178,7 +178,7 @@ await check(
   after.coins === before.coins,
   { coins: after.coins - before.coins },
 );
-await click("#story-leave");
+await click("#story-continue, #story-leave");
 
 // 7. A phone without storage of its own: another device goes on where the account is.
 await until((s) => s.on === "trail" && s.settled);

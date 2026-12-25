@@ -24,7 +24,7 @@ async function step(s) {
   else if (s.on === "opening") await click(".story-opening button");
   else if (s.on === "briefing") await click(".rc-card.is-briefing .is-primary");
   else if (s.on === "battle") await click("#instructions-ready");
-  else if (s.on === "results") await click("#story-leave");
+  else if (s.on === "results") await click("#story-continue, #story-leave");
   else if (s.on === "dialog") await T.page.keyboard.press("Escape");
   await wait(700);
 }

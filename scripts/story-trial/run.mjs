@@ -188,7 +188,7 @@ for (;;) {
     });
     before = now;
     done.stages.push(stage);
-    await click("#story-leave");
+    await click("#story-continue, #story-leave");
     await wait(2500);
     continue;
   }

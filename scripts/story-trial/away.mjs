@@ -49,7 +49,7 @@ async function until(wanted, ms = 240_000) {
         ".rc-card.is-briefing .btn-primary, .rc-card.is-briefing .is-primary, .rc-card.is-briefing button.primary",
       );
     else if (s.on === "battle") await click("#instructions-ready");
-    else if (s.on === "results") await click("#story-leave");
+    else if (s.on === "results") await click("#story-continue, #story-leave");
     else if (s.on === "dialog") {
       if (
         !(await click("dialog[open] .ui-btn.is-primary, dialog[open] button"))
@@ -168,7 +168,7 @@ for (const stage of STAGES) {
       ),
       text: s.text ?? s.card,
     });
-    if (s.on === "results") await click("#story-leave");
+    if (s.on === "results") await click("#story-continue, #story-leave");
   }
   // The other side falls while the player is away: a room that waits for
   // them is still on, one that fights on without them is won, and paid once.
@@ -200,7 +200,7 @@ for (const stage of STAGES) {
     text: s.text,
     rooms: (await rooms()).length,
   });
-  await click("#story-leave");
+  await click("#story-continue, #story-leave");
 }
 await wait(SEAT_MS + 15_000);
 note("END", { faults: T.faults, rooms: (await rooms()).length });
