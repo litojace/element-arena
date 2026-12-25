@@ -100,7 +100,7 @@ function keeper<K extends KeeperWithFigure>(
   p: KeeperPlace,
 ) {
   withCut(c, p, p.x, p.y, () =>
-    drawKeeper(c, id, pose, facing, p.x, p.y, p.scale, p.alpha),
+    drawKeeper(c, id, pose, facing, p.x, p.y, p.scale),
   );
 }
 
@@ -123,14 +123,17 @@ export interface StickerArt {
   draw(c: Ctx, figures: Figure[]): void;
 }
 
+/** Tidelotl's tail straight back, hidden by its body: at rest its fin's tip shows beside the gills. */
+const BEHIND_IT = "out";
+
 export const STICKER_ART: Record<string, StickerArt> = {
   /* ---- Chapter 1: the Stonewool Vale ---- */
   "c1-hmph": {
     draw(c) {
       keeper(c, "grumblecrag", { expr: "closed", mouth: "pout" }, 1, {
-        x: 52,
-        y: 280,
-        scale: 1.26,
+        x: 62,
+        y: 254,
+        scale: 1.1,
         round: true,
       });
       marks.steam(c, 188, 194, 22, 0.35);
@@ -181,6 +184,7 @@ export const STICKER_ART: Record<string, StickerArt> = {
           mouth: "grin",
           legF: "stand",
           legB: "stand",
+          tail: BEHIND_IT,
           h: 54,
           // Chin up, a little to one side.
           hrot: 0.12,
@@ -202,13 +206,15 @@ export const STICKER_ART: Record<string, StickerArt> = {
   },
   "c2-stay": {
     draw(c) {
-      keeper(c, "tidewyrm", { expr: "sad", mouth: "frown", droop: 1 }, 0, {
-        x: 128,
-        y: 206,
-        scale: 0.8,
-      });
-      marks.drop(c, 70, 182, 13);
-      marks.drop(c, 186, 182, 13);
+      keeper(
+        c,
+        "tidewyrm",
+        { expr: "sad", mouth: "frown", droop: 1, tail: BEHIND_IT },
+        0,
+        { x: 128, y: 172, scale: 0.75 },
+      );
+      marks.drop(c, 70, 148, 13);
+      marks.drop(c, 186, 148, 13);
     },
   },
 
@@ -315,18 +321,26 @@ export const STICKER_ART: Record<string, StickerArt> = {
       },
     },
     draw(c, [fawnfare]) {
-      const wool = { expr: "closed", mouth: "smile" };
-      keeper(c, "grumblecrag", wool, 0, {
-        x: 104,
-        y: 224,
-        scale: 1.04,
-        round: true,
-      });
+      const cragmuff = () =>
+        keeper(c, "grumblecrag", { expr: "closed", mouth: "flat" }, 0, {
+          x: 114,
+          y: 208,
+          scale: 0.86,
+          round: true,
+        });
+      cragmuff();
       fawn(c, fawnfare, { x: 174, y: 264, scale: 1.1, round: true });
       withCut(c, { round: true }, 0, 0, () =>
-        drawKeeperPiece(c, "grumblecrag", "leg_0_0", 88, 210, -1.32, 1.2),
+        drawKeeperPiece(c, "grumblecrag", "leg_0_0", 72, 192, -1.14, 1),
       );
-      marks.heart(c, 208, 54, 22, 0.15);
+      // His wool again, over the top of that foreleg.
+      c.save();
+      c.beginPath();
+      c.ellipse(60, 172, 24, 26, 0, 0, Math.PI * 2);
+      c.clip();
+      cragmuff();
+      c.restore();
+      marks.heart(c, 214, 48, 21, 0.15);
     },
   },
   "finale-hic": {

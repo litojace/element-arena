@@ -124,8 +124,11 @@ npx playwright test --config scripts/sticker-paint/playwright.config.ts
 
 `tests/unit/stickers.test.ts` fails when the pictures are older than the
 drawings. Look at a new one at 3× and at 44 px on a court's floor.
-A Keeper comes from `keeper-figure.ts`, Fawnfare from `fawn-figure.ts`. No
-hash follows their own art: paint again when it changes.
+A Keeper comes from `keeper-figure.ts`: its 2.0 design
+(`boss-redesign/in-use.ts`), placed by the fight's own code. Fawnfare comes
+from `fawn-figure.ts`. No hash follows their own art: paint again when it
+changes. `tests/unit/sticker-keepers.test.ts` fails when a pose places a piece
+its design doesn't have.
 
 ## When a champion is redrawn
 
@@ -147,4 +150,4 @@ and looks:
 | `mystowl`   | `c4-surprise`           |
 
 Five show Keepers (`c1-hmph`, `c2-royal`, `c2-stay`, `c3-which`, `c4-yawn`) and
-the finale's four Fawnfare.
+the finale's four Fawnfare (Cragmuff hugs it in `finale-hug`).
