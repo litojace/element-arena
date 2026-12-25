@@ -22,12 +22,19 @@ file, and "Use header asset in search results" stays unticked. The
 screenshots are unchanged
 ([app-store-screenshots.md](../app-store-screenshots.md)).
 
-## v9: the same night with the 2.0 champions (waits for the owner)
+## v9: the same night with the 2.0 champions (approved, for 2.0)
 
 The owner, 24 Dec: "giữ cảnh sân khấu hát, thay tướng mới vào" (keep the
 theatre, put the new champions in). v9 is v8's scene, jokes, framing and
 light, played by the 2.0 champions. **v8 stays what the store shows for
-1.1;** v9 is for 2.0 and nothing is uploaded until the owner approves it.
+1.1;** v9 is for 2.0.
+
+**Approved by the owner on 25 Dec** (passed on by the coordinating session):
+the two files below, as on `claude/store-art-2-0-pictures` at ab30ebd93
+(sha256 01e13216… header, 4445400a… search). The owner uploads them, and only
+with 2.0. The scene stays exactly as it is. Before 2.0 ships, both are drawn
+once more from the final champions and compared with the approved files; if
+anything visible differs, they go back to the owner, old beside new.
 
 | File                                                               | Where it goes        |
 | ------------------------------------------------------------------ | -------------------- |
