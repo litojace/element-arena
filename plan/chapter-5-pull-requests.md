@@ -26,6 +26,8 @@ and the trial `b02addad7`. Nothing here starts before the LEAD calls it.
 - **Chapter 7's caption test** (`story-captions.spec.ts`) comes later: run it
   over chapter 5 before the pull request. Its one find, `ch5.dusk` page
   `note`, is mended.
+- **Sounds:** one pull request for chapters 5 and 7, on chapter 7's branch
+  (LEAD, 25 December). None from here; leave the files out once it is on main.
 
 ## The trap, checked
 
@@ -71,7 +73,7 @@ to `art/glare-eye.ts`); `plaza.inputs.json` is a hash that painting writes.
 ## Order
 
 1. #1656 and chapters 1 to 4, with their trails, are on main. The LEAD writes.
-2. Sounds, then backdrops, each with the shared files of chapters 2 to 4 on
+2. Backdrops (the sounds go in with chapter 7's), with the shared files of chapters 2 to 4 on
    main.
 3. Stages and trail in one pull request.
    - The stages' files are the same on both branches.
@@ -127,4 +129,9 @@ Not picked: the two 120 Hz commits. Main is merged only after #1656.
    merged in.
 6. Every page, six languages at 667x375; 852x393 and desktop on the final
    head.
-7. `node scripts/merge-lane.mjs`, then ask for a slot.
+7. `story-comic-rig-game.spec.ts -g "ch2.pearls stand"`, ten times: it failed
+   3 times in 6 on `8828968dd` and never in 13 on the joined story (LEAD, 25
+   December: leave it, run it again on the PR's branch).
+8. Send the LEAD `comic/after-main/` (the two pages changed after the comic
+   was accepted) with the trail's pictures.
+9. `node scripts/merge-lane.mjs`, then ask for a slot.
