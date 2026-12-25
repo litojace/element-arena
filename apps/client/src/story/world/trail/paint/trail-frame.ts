@@ -1,6 +1,7 @@
 /**
  * A chapter's trail as its painters see it (docs/story-trail.md): every
- * stop the chapter has, in trail order, and the layout the game uses
+ * stop with a scene (its opening comic and its stages; trail-way.ts), in
+ * trail order, and the layout the game uses
  * (trail-layout.ts), in painting units: 900 to the trail's height, as the
  * comic's frame (story/comic/scenery/vale-frame.ts), saved at 0.8 (720 px
  * tall, a den's own scale).
@@ -9,6 +10,7 @@ import type { StoryChapterState } from "../../../../../../../packages/shared/src
 import type { StoryChapter } from "../../../../../../../packages/shared/src/story/types";
 import { stopId, trailStops } from "../../world-model";
 import { TRAIL_SHOWN, trailLayout, type TrailLayout } from "../trail-layout";
+import { isPainted } from "../trail-way";
 
 /** Painting units to the trail's height. */
 export const TRAIL_H = 900;
@@ -22,7 +24,7 @@ export const TRAIL_HORIZON = 0.34;
 
 export interface TrailFrame {
   chapter: string;
-  /** Every stop's id, in trail order. */
+  /** Every painted stop's id, in trail order (trail-way.ts). */
   ids: readonly string[];
   layout: TrailLayout;
   /** The ground picture's width in painting units. */
@@ -37,7 +39,8 @@ export function trailFrame(chapter: StoryChapter): TrailFrame {
   const every = {
     stages: chapter.stages.map((s) => ({ id: s.id })),
   } as unknown as StoryChapterState;
-  const ids = trailStops(chapter, every, new Set()).map(stopId);
+  const stops = trailStops(chapter, every, new Set());
+  const ids = stops.filter((_, i) => isPainted(stops, i)).map(stopId);
   const layout = trailLayout(ids.length);
   return {
     chapter: chapter.id,

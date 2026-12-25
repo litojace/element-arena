@@ -7,6 +7,7 @@ import {
   createRoom,
   exposeBattleGame,
 } from "./helpers";
+import { drawAttacksAnew } from "./boss-attacks";
 import { piecesOf } from "./boss-pieces";
 import { CLASSIC } from "./cast";
 
@@ -188,6 +189,9 @@ test("Snoozaku's attacks have their poses: lullaby, trunk slam, bubbles, stars, 
   try {
     const page = await context.newPage();
     const errors = await raid(page);
+    // Version 1's attacks leave the body whole: the new Trunk Slam draws the
+    // trunk itself, over the rig's.
+    await drawAttacksAnew(page, "somnara", false);
     await face(page, Math.PI / 4);
     await run(page, 0.4);
     let peak = 0;

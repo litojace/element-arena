@@ -23,6 +23,7 @@ import { button, esc, panelHead } from "../ui/components";
 import { playerCard, profileTiles, type ProfileData } from "./profile-view";
 import { historyMarkup, type HistoryState } from "./match-history-view";
 import { historyController, type HistoryQuery } from "./match-history";
+import type { ChapterStamp } from "../../../../packages/shared/src/story/stamps";
 import { t } from "../i18n";
 import "./profile.css";
 import "./match-history.css";
@@ -53,6 +54,7 @@ const countedOnly = (fighters: Progress["fighters"]): Progress["fighters"] =>
 export function friendCardData(
   f: FriendCardPerson,
   h: HistoryState,
+  stamps?: ChapterStamp[],
 ): ProfileData {
   const clears = Object.values(f.raidClears ?? {}).reduce((a, b) => a + b, 0);
   const progress: Progress | null = h.totals
@@ -78,6 +80,7 @@ export function friendCardData(
     clears: f.raidClears as Partial<Record<RaidBossId, number>> | undefined,
     progress,
     raids: { clears, totalClears: clears } as unknown as RaidProgress,
+    stamps,
     nameStatus: null,
     canDelete: false,
   };
@@ -86,9 +89,14 @@ export function friendCardData(
 export function friendCardMarkup(
   f: FriendCardPerson,
   h: HistoryState,
-  o: { back: boolean; canOpen?: (id: string) => boolean; now?: number },
+  o: {
+    back: boolean;
+    canOpen?: (id: string) => boolean;
+    now?: number;
+    stamps?: ChapterStamp[];
+  },
 ) {
-  const d = friendCardData(f, h);
+  const d = friendCardData(f, h, o.stamps);
   const tiles = `<div class="pf-tiles">${profileTiles(
     h.totals ? d.progress : null,
     d.raids,
@@ -115,6 +123,8 @@ export function friendCardMarkup(
 export interface FriendCardHooks {
   person: FriendCardPerson;
   history(q: HistoryQuery & { player: string }): Promise<MatchHistory>;
+  /** Their story stamps (story/load-stamps.ts): none when they can't be read. */
+  stamps?(): Promise<ChapterStamp[]>;
   /** Back to Friends (no button when it didn't open from there). */
   back?(): void;
   /** Another friend's card, from a match board. */
@@ -132,6 +142,7 @@ export function openFriendCard(hooks: FriendCardHooks): FriendCardScreen {
   let template: HTMLElement;
   let panel: HubPanel | undefined;
   let closed = false;
+  let stamps: ChapterStamp[] = [];
   const history = historyController(
     (q) => hooks.history({ ...q, player: person.id }),
     () => render(),
@@ -143,6 +154,7 @@ export function openFriendCard(hooks: FriendCardHooks): FriendCardScreen {
   const markup = () =>
     friendCardMarkup(person, history.state, {
       back: !!hooks.back,
+      stamps,
       canOpen: hooks.open
         ? (id) => id !== person.id && !!hooks.isFriend?.(id)
         : undefined,
@@ -172,6 +184,11 @@ export function openFriendCard(hooks: FriendCardHooks): FriendCardScreen {
     }
   });
   history.ensure();
+  void hooks.stamps?.().then((read) => {
+    if (!read.length) return;
+    stamps = read;
+    render();
+  });
   return {
     close: () => panel?.close(),
     get isOpen() {

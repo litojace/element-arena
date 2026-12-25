@@ -22,7 +22,7 @@ export interface ShippedPage {
     | "emberwing"
     | "storm-twins";
   design: string;
-  look?: "raid" | "ascendant";
+  look?: "raid" | "ascendant" | "story";
   folder:
     | "cragmuff"
     | "tidelotl"
@@ -45,6 +45,13 @@ export const SHIPPED: ShippedPage[] = [
     boss: "grumblecrag",
     design: "a",
     look: "ascendant",
+    folder: "cragmuff",
+  },
+  {
+    page: "cragmuff-a-story",
+    boss: "grumblecrag",
+    design: "a",
+    look: "story",
     folder: "cragmuff",
   },
   {

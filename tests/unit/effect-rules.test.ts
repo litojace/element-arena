@@ -22,6 +22,9 @@ const FILES = [
       // the bosses' attack effects keep to the same rule
       /-attack-fx\.ts$/.test(f),
   ),
+  ...readdirSync(join(SRC, "boss-skills"), { recursive: true })
+    .map((f) => `boss-skills/${String(f)}`)
+    .filter((f) => f.endsWith(".ts")),
   // the ultimates redrawn as scenes of their own, a file each
   ...readdirSync(join(SRC, "ultimate-fx")).map((f) => `ultimate-fx/${f}`),
   // the pieces skills and ultimates share
@@ -37,6 +40,7 @@ const OWN_OBJECTS =
 it("finds the skill effect files", () => {
   expect(FILES.length).toBeGreaterThanOrEqual(11);
   expect(FILES).toContain("prismell-attack-fx.ts");
+  expect(FILES).toContain("boss-skills/cragmuff/slam.ts");
   expect(FILES).toContain("ultimate-fx/radiant-flare.ts");
   expect(FILES).toContain("fx-bits/light.ts");
   expect(FILES).toContain("skill-fx/voltkit/index.ts");

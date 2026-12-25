@@ -45,7 +45,11 @@ function stage(entrance: string) {
   const burst = () =>
     ((rig as any).particles as { held?: boolean }[]).filter((p) => p.held)
       .length;
-  return { rig, play, burst, rewind: () => (now = 0) };
+  /** Time that passes with the rig not drawn. */
+  const wait = (ms: number) => void (now += ms);
+  /** Whether its eyes are shut in the frame drawn last. */
+  const blinking = () => (rig as any).images.get("eyes").scaleY < 0.1;
+  return { rig, play, burst, wait, blinking, rewind: () => (now = 0) };
 }
 
 /** The one entrance that still bursts into particles: the others are drawn. */
@@ -85,5 +89,20 @@ describe("a replayed entrance bursts again", () => {
     s.play(200);
     s.rig.restart();
     expect((s.rig as any).particles).toHaveLength(0);
+  });
+});
+
+describe("a rig made ahead of being shown", () => {
+  it("opens with its eyes open, however long it waited, and still blinks", () => {
+    const s = stage("");
+    s.wait(20_000);
+    s.play(16, false);
+    expect(s.blinking()).toBe(false);
+    let blinked = false;
+    for (let ms = 0; ms < 8000; ms += 16) {
+      s.play(16, false);
+      blinked ||= s.blinking();
+    }
+    expect(blinked).toBe(true);
   });
 });

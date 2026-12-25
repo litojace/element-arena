@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openBossReview } from "./boss-review-page";
+import { drawAttacksAnew } from "./boss-attacks";
 import { CLASSIC } from "./cast";
 
 // Lumiwick (Emberwing's id): a sky-lantern spirit painted once into one
@@ -327,6 +328,7 @@ test("each attack lands with Lumiwick's own effects, never the shared flipbook",
   page,
 }) => {
   const errors = await openBossReview(page);
+  await drawAttacksAnew(page, "emberwing", false);
   /** Run one attack: its warning for `dur` seconds, then its cast; collect what the floor effects drew. */
   const attack = (kind: string, dur: number, extra = "") =>
     page.evaluate(

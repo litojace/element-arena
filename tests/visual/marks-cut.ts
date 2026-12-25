@@ -3,6 +3,8 @@ import { expectClearance } from "./clearance";
 import { expectNoFontFallback } from "./font-fallback";
 import { panelMarkRoom } from "./panel-mark-room";
 import { STRIP_HEIGHT, marksClip } from "./marks-clip";
+import { judgeMarks, type JudgedStrip } from "./marks-judge";
+import { decodePng } from "./png";
 
 /**
  * Vietnamese marks cut off by their box (owner, 4 Dec 2026: "CHẶNG KẾ TIẾP"
@@ -25,7 +27,8 @@ import { STRIP_HEIGHT, marksClip } from "./marks-clip";
  * screenshots a screen, however many boxes (CI's renderer is slow), each
  * clipped to the one rectangle round every strip and the pixels judged
  * next to it (`marksClip`): the rest of the screen is never looked at, so
- * it isn't encoded, sent or decoded. Returns "box: words" for each cut,
+ * it isn't encoded, sent or decoded. The pixels are
+ * judged in Node (marks-judge.ts). Returns "box: words" for each cut,
  * and the pictures it judged.
  */
 export async function marksCut(
@@ -125,13 +128,7 @@ export async function marksCut(
         a = a.parentElement;
       }
     }
-    const out: {
-      x: number;
-      y: number;
-      w: number;
-      box: [number, number, number, number];
-      words: string;
-    }[] = [];
+    const out: JudgedStrip[] = [];
     for (const b of boxes) {
       const r = b.getBoundingClientRect();
       const x = Math.max(0, Math.round(r.left));
@@ -160,9 +157,7 @@ export async function marksCut(
       ${clear}, ${clear} *, ${clear}::before, ${clear}::after, ${clear} *::before, ${clear} *::after { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; }`,
   });
   const shot = async () =>
-    (await page.screenshot({ animations: "disabled", clip })).toString(
-      "base64",
-    );
+    decodePng(await page.screenshot({ animations: "disabled", clip }));
   const lift = (on: boolean) =>
     page.evaluate((on) => {
       for (const e of document.querySelectorAll<HTMLElement>(
@@ -186,184 +181,11 @@ export async function marksCut(
       .forEach((e) => delete e.dataset.marksBox),
   );
   await style.evaluate((e) => e.remove());
-  return page.evaluate(
-    async ({ shots, strips, clip, strip }) => {
-      const pixels = async (src: string) => {
-        const img = new Image();
-        img.src = `data:image/png;base64,${src}`;
-        await img.decode();
-        const c = document.createElement("canvas");
-        c.width = img.width;
-        c.height = img.height;
-        const g = c.getContext("2d")!;
-        g.drawImage(img, 0, 0);
-        return {
-          canvas: c,
-          data: g.getImageData(0, 0, c.width, c.height).data,
-          w: c.width,
-          h: c.height,
-          scale: img.width / clip.width,
-        };
-      };
-      const [cut, inked, inkedAgain, cleared, cutAgain] = await Promise.all(
-        shots.map(pixels),
-      );
-      // How far apart two pixels are, in their furthest channel.
-      const gap = (
-        p: Uint8ClampedArray,
-        q: Uint8ClampedArray,
-        i: number,
-        j = i,
-      ) =>
-        Math.max(
-          Math.abs(p[i] - q[j]),
-          Math.abs(p[i + 1] - q[j + 1]),
-          Math.abs(p[i + 2] - q[j + 2]),
-        );
-      // Pixels apart by more than a quarter of the scale in some channel
-      // (smoothing alone moves a pixel by less).
-      const apart = (
-        p: Uint8ClampedArray,
-        q: Uint8ClampedArray,
-        i: number,
-        j = i,
-      ) => gap(p, q, i, j) > 64;
-      // Apart by half the scale: solid ink, not an edge's smoothing. It
-      // weighs two: at 10 px on a plain screen the whole acute of Ế is one
-      // solid pixel ("CHẾ" read "CHÊ" in the Lobby's status card, 23 Dec).
-      const SOLID = 128;
-      const k = cut.scale;
-      // Screen pixels (at its scale) to the clipped pictures' index, or -1
-      // outside them.
-      const [ox, oy] = [Math.round(clip.x * k), Math.round(clip.y * k)];
-      const at = (x: number, y: number) => {
-        const [cx, cy] = [x - ox, y - oy];
-        if (cx < 0 || cy < 0 || cx >= cut.w || cy >= cut.h) return -1;
-        return (cy * cut.w + cx) * 4;
-      };
-      const found: string[] = [];
-      const seen: string[] = [];
-      // A box's own words, shown all along (ink that clearing the words
-      // takes away), inside another lifted box: that box's.
-      const shown = (i: number) => apart(cut.data, cleared.data, i);
-      const inOther = (x: number, y: number, own: number) =>
-        strips.some(
-          (o, j) =>
-            j !== own &&
-            x >= o.box[0] * k &&
-            x < o.box[2] * k &&
-            y >= o.box[1] * k &&
-            y < o.box[3] * k,
-        );
-      // Two px (at the screen's scale) around a pixel.
-      const reach = Math.max(1, Math.round(2 * k));
-      const nearOthersInk = (x: number, y: number, own: number) => {
-        for (let dy = -reach; dy <= reach; dy++)
-          for (let dx = -reach; dx <= reach; dx++) {
-            const [nx, ny] = [x + dx, y + dy];
-            const j = at(nx, ny);
-            if (j < 0) continue;
-            if (shown(j) && inOther(nx, ny, own)) return true;
-          }
-        return false;
-      };
-      // The box's own words are no neighbour's: Ế's acute, cut off, stands
-      // on the circumflex that still shows just under the cut.
-      const ownWords = (x: number, y: number, own: number) => {
-        const [left, top, right, bottom] = strips[own].box;
-        return (
-          x >= Math.floor(left * k) &&
-          x < right * k &&
-          y >= Math.floor(top * k) &&
-          y < bottom * k &&
-          shown(at(x, y))
-        );
-      };
-      // On the edge of ink that is there with the cut on: a pixel whose
-      // neighbour, one screen pixel away, is another colour. The strip is
-      // outside the box, so with the cut on none of the box's own words
-      // are in it: that ink is a neighbour's. CI's Chromium can draw one
-      // letter of a neighbour one screen pixel aside once the box below it
-      // is lifted (the Á of the missions card's heading, over its note:
-      // #1050), which changes only pixels on that letter's edge. A mark
-      // the cut took shows over what was flat, or on its own letter
-      // (ownWords).
-      const onEdge = (x: number, y: number, own: number) => {
-        const i = at(x, y);
-        for (let dy = -1; dy <= 1; dy++)
-          for (let dx = -1; dx <= 1; dx++) {
-            const [nx, ny] = [x + dx, y + dy];
-            const j = at(nx, ny);
-            if (j < 0 || ownWords(nx, ny, own)) continue;
-            if (apart(cut.data, cut.data.subarray(j, j + 4), i, 0)) return true;
-          }
-        return false;
-      };
-      for (const [own, s] of strips.entries()) {
-        let moving = false;
-        let ink = 0;
-        const [x0, x1] = [Math.round(s.x * k), Math.round((s.x + s.w) * k)];
-        const [y0, y1] = [
-          Math.round(Math.max(0, s.y) * k),
-          Math.round((s.y + strip) * k),
-        ];
-        for (let y = y0; y < y1; y++)
-          for (let x = x0; x < x1; x++) {
-            const i = at(x, y);
-            if (
-              apart(cut.data, cutAgain.data, i) ||
-              apart(inked.data, inkedAgain.data, i)
-            )
-              moving = true;
-            // Shown once the cut lifts, gone again once the words clear:
-            // words' ink the cut took. A neighbour's words, there all
-            // along, don't count, nor their edges: CI's Chromium smooths a
-            // lifted box's letters a little differently, so the edge of
-            // the name over the Lobby mode's hint moved into its strip.
-            // Nor the edge of any ink there with the cut on (onEdge).
-            if (
-              apart(cut.data, inked.data, i) &&
-              !apart(cut.data, cleared.data, i) &&
-              !nearOthersInk(x, y, own) &&
-              !onEdge(x, y, own)
-            )
-              ink += gap(cut.data, inked.data, i) > SOLID ? 2 : 1;
-          }
-        if (moving || ink < 2 * k * k) continue;
-        found.push(`${s.words} (ink ${ink} over ${s.w}x${strip})`);
-        seen.push(
-          [cut, inked, cleared]
-            .map(({ canvas }) => {
-              // The box and the strip over it, to look at in a log.
-              const out = document.createElement("canvas");
-              out.width = Math.min(x1 - x0 + 8, 400);
-              out.height = y1 - y0 + 40;
-              out
-                .getContext("2d")!
-                .drawImage(
-                  canvas,
-                  x0 - 4 - ox,
-                  y0 - 4 - oy,
-                  out.width,
-                  out.height,
-                  0,
-                  0,
-                  out.width,
-                  out.height,
-                );
-              return out.toDataURL();
-            })
-            .join(" "),
-        );
-      }
-      return { found, seen };
-    },
-    {
-      shots: [cut, inked, inkedAgain, cleared, cutAgain],
-      strips,
-      clip,
-      strip: STRIP_HEIGHT,
-    },
+  return judgeMarks(
+    { cut, inked, inkedAgain, cleared, cutAgain },
+    strips,
+    clip,
+    STRIP_HEIGHT,
   );
 }
 

@@ -143,6 +143,17 @@ for (const scale of [1, 2, 3])
         document.body.append(card);
       });
       await settle(page);
+      // The page refuses to decode one more picture, as Chromium does when
+      // it holds many (png.ts): the check doesn't ask it to.
+      await page.evaluate(() => {
+        HTMLImageElement.prototype.decode = () =>
+          Promise.reject(
+            new DOMException(
+              "The source image cannot be decoded.",
+              "EncodingError",
+            ),
+          );
+      });
       const { found } = await marksCut(page);
       expect(
         found.filter((f) => f.startsWith("small.marks-")),

@@ -1276,6 +1276,18 @@ const lines: Lines<typeof shop> = {
   "shop.reward.trails-end-entrance": "Entrada Fin del Sendero",
   "shop.reward.trails-end-entrance.text":
     "Una roca cae de golpe, se abre llena de lana esponjosa y suelta chispas de ámbar. Todas las estrellas del Valle Lanapiedra, y se nota",
+  // Won with friends (docs/party-wins.md).
+  "shop.reward.besties-frame": "Marco Mejores Amigos",
+  "shop.reward.besties-frame.text":
+    "Una pulsera, dos mejores amigos. Gana con un amigo en 7 días distintos y es tuyo",
+  "shop.reward.high-five-finale": "Choca Esos Cinco",
+  "shop.reward.high-five-finale.text":
+    "Dos patotas chocan justo a tu lado. Gana con un amigo en 15 días distintos y es tuyo",
+  "shop.title.better-together": "Mejor Juntos",
+  "shop.title.squad-goals": "Equipazo",
+  "shop.title.partners-in-climb": "Compas de Escalada",
+  "shop.title.dream-team": "Equipo de Ensueño",
+  "shop.title.inseparable": "Inseparables",
   "shop.title.weekend-champion": "Campeón del Finde",
   "shop.title.newbie": "Novato",
   "shop.title.pupil": "Aprendiz",

@@ -6,8 +6,9 @@ import { armholeOf } from "./armholes";
 import { fashionCut } from "./fashion-fits";
 import { garmentLine, seamed } from "./garment-line";
 import { cutBox, UNDER } from "./rare-fashion";
+import { drape } from "./drape";
 import { isLong } from "./long-garments";
-import { DESIGNS, aoDaiBack, tailorBack, type Kit } from "./modern-designs";
+import { DESIGNS, aoDaiBack, aoDaiPanel, tailorBack, type Kit } from "./modern-designs";
 import { VANGUARD_LOOK } from "./modern-vanguard";
 import { GOLDMEND_LOOK, ELEMENT_LIGHT, GLAZE } from "./goldmend-look";
 import "./modern-viet";
@@ -446,13 +447,12 @@ export function modernOutfit(
       if (back) {
         // Cut like the front, with the back panel (vạt sau) and its lotus.
         aoDaiBack(kit, silk);
-        put("body", rect(C - 7, T - 3, 14, 5, 1.5, silk) + lume("pulse", lotus(C, B + 9, 4.2), 0, gold));
+        put("body", rect(C - 7, T - 3, 14, 5, 1.5, silk) + drape(lume("pulse", lotus(C, B + 9, 4.2), 0, gold)));
       } else {
         const fx = C + ox;
         put("body",
           // The front panel (vạt trước) falls past the waist.
-          path(`M${fx - 8} ${B - 6}L${fx + 8} ${B - 6}L${fx + 7} ${B + 16}Q${fx} ${B + 19} ${fx - 7} ${B + 16}Z`, silk, ink, 0.9) +
-            lume("pulse", lotus(fx, B + 9, 4.2), 1, gold), true);
+          aoDaiPanel(kit, fx, silk, lume("pulse", lotus(fx, B + 9, 4.2), 1, gold)), true);
         put("body", garment(
           rect(L - 2, T - 2, R - L + 4, B - T + 6, 0, silk, "none") +
             // The side closure from the collar to the arm, with gold buttons.
