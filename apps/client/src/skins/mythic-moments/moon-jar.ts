@@ -171,6 +171,8 @@ function bands(g: G, s: Stage, a: number, tone: GoldTone) {
 export const MOON_JAR: MythicScene<GoldTone> = {
   length: LENGTH,
   still: 0.95,
+  // Whole, its gold run through every crack.
+  picture: 0.6,
   reach: { w: 168, h: 132, feet: 0.71 },
   seen,
   draw(under, front, x, y, sc, t, flat, plain, tone) {
