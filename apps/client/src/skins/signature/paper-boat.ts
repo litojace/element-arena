@@ -12,6 +12,7 @@ import {
   stageAt,
   TAU,
   type G,
+  tapered,
   type Pt,
   type Stage,
 } from "./shapes";
@@ -104,8 +105,9 @@ function sea(
       });
     }),
     body = (sink: number) => [...top(sink), ...foot];
-  // Its edge only along the top: below, it runs into the water on the floor.
-  g.lineStyle(6.4 * s.u, SEA.ink, a).strokePoints(top(0.02));
+  // Its edge only along the top, run out to a point at each end: below, it
+  // runs into the water on the floor.
+  g.fillStyle(SEA.ink, a).fillPoints(tapered(top(0.02), 6.4 * s.u), true);
   g.fillStyle(near ? SEA.mid : SEA.deep, a).fillPoints(body(0), true);
   const steps = plain ? 3 : 6;
   for (let i = 0; i < steps; i++) {
@@ -130,10 +132,17 @@ function sea(
             y: y - surface(x0 + dx, t + 0.4, high) * (1 - depth) + 2,
           }),
         );
-      g.lineStyle(1.7 * s.u, SEA.glass, 0.65 * a).strokePoints(line);
+      g.fillStyle(SEA.glass, 0.65 * a).fillPoints(
+        tapered(line, 1.9 * s.u, 0.33),
+        true,
+      );
     }
-  g.lineStyle(3.6 * s.u, SEA.foam, a).strokePoints(top(0.02));
-  if (near) g.lineStyle(1.4 * s.u, SEA.lit, 0.8 * a).strokePoints(top(0.13));
+  g.fillStyle(SEA.foam, a).fillPoints(tapered(top(0.02), 3.6 * s.u), true);
+  if (near)
+    g.fillStyle(SEA.lit, 0.8 * a).fillPoints(
+      tapered(top(0.13), 1.4 * s.u),
+      true,
+    );
 }
 
 /**
@@ -285,7 +294,7 @@ function wash(g: G, s: Stage, t: number, flat: number, plain: boolean) {
   g.fillStyle(SEA.foam, 0.95 * a).fillPoints(edge(1), true);
   g.fillStyle(SEA.lit, a).fillPoints(edge(0.95), true);
   g.fillStyle(SEA.mid, 0.75 * a).fillPoints(edge(0.86), true);
-  g.lineStyle(1.6 * s.u, SEA.foam, 0.55 * a).strokePoints(edge(0.72), true);
+  g.lineStyle(1.6 * s.u, SEA.foam, 0.55 * a).strokePoints(edge(0.72), true, true);
 }
 
 export const PAPER_BOAT: DrawnEntrance = {

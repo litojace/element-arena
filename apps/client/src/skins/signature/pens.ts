@@ -1,4 +1,4 @@
-import { above, TAU, type G, type Pt } from "./shapes";
+import { above, ribbon, TAU, type G, type Pt } from "./shapes";
 
 /**
  * Pens that change everything drawn with them, so a drawing needn't know it
@@ -132,41 +132,29 @@ export function faded(g: G, share: number): G {
 
 /**
  * Strokes that stay on what they are painted on: `hold` takes a point (on the
- * screen) and gives it back, moved to the thing's edge if it is past it. Each
- * stroke is filled as a ribbon whose own edge stops there, so its end follows
- * the outline instead of standing out over it with two square corners.
+ * screen) and gives it back, moved to the thing's edge if it is past it. A
+ * stroke that would run past is filled as a ribbon whose own edge stops there,
+ * so its end follows the outline instead of standing out over it with two
+ * square corners.
  */
 export function heldOn(g: G, hold: (p: Pt) => Pt): G {
-  let half = 0,
-    pen: { tone: number; alpha: number } = { tone: 0, alpha: 0 };
+  let pen = { wide: 0, tone: 0, alpha: 0 };
   const held: Record<"lineStyle" | "strokePoints", (...a: never[]) => unknown> =
     {
       lineStyle: (wide: number, tone: number, alpha = 1) => {
-        half = wide / 2;
-        pen = { tone, alpha };
+        pen = { wide, tone, alpha };
         return held;
       },
       strokePoints: (pts: Pt[]) => {
-        g.fillStyle(pen.tone, pen.alpha).fillPoints(
-          ribbon(pts, half).map(hold),
-          true,
-        );
+        const { wide, tone, alpha } = pen,
+          edge = ribbon(pts, () => wide / 2),
+          kept = edge.map(hold);
+        if (kept.every((p, i) => near(p, edge[i])))
+          g.lineStyle(wide, tone, alpha).strokePoints(pts);
+        else g.fillStyle(tone, alpha).fillPoints(kept, true);
         return held;
       },
     };
   return held as unknown as G;
 }
-/** The outline of a line `half` wide to each side. */
-function ribbon(pts: Pt[], half: number): Pt[] {
-  const side = (way: number) =>
-    pts.map((p, i) => {
-      const a = pts[Math.max(0, i - 1)],
-        b = pts[Math.min(pts.length - 1, i + 1)],
-        l = Math.hypot(b.x - a.x, b.y - a.y) || 1;
-      return {
-        x: p.x + ((b.y - a.y) / l) * half * way,
-        y: p.y - ((b.x - a.x) / l) * half * way,
-      };
-    });
-  return [...side(1), ...side(-1).reverse()];
-}
+const near = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, a.y - b.y) < 0.01;

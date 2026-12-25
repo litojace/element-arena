@@ -88,9 +88,9 @@ const SEAMS = [
 
 /** Its gilt foot: round the bottom of the belly, both edges bowed toward us
  *  as the jar is seen from a little above. */
-const FOOT_TALL = 4;
+const FOOT_TALL = 2.9;
 const FOOT = [
-  [FOOT_TALL, 1.6],
+  [FOOT_TALL, 1.8],
   [0, 2.4],
 ].flatMap(([v, bow], i) => {
   const edge = Array.from({ length: 11 }, (_, j) => {
