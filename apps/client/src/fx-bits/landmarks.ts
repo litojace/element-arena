@@ -96,6 +96,10 @@ export const LANDMARKS = {
     snout: ["head", 100, 112, { side: [57, 107] }],
     jaw: ["head", 100, 112, { side: [59, 113] }],
   },
+  mossloth: {
+    /** From behind, what it spits comes up over the top of its head. */
+    mouth: ["head", 100, 114, { side: [62, 113], back: [100, 58] }],
+  },
   duskveil: { lantern: ["tail", 180, 118] },
   shadopus: { siphon: ["head", 100, 112], hips: ["body", 100, 150] },
   coilemur: { tail: ["tail", 160, 124, { side: [160, 124], back: [40, 124] }] },
