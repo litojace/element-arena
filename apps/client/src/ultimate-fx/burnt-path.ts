@@ -162,7 +162,14 @@ function drawBurn(fx: Fx, burn: Burn, alpha: number, hot: number) {
 }
 
 /** The way it came: burns of their own sizes, each going out in its place. */
-export function burntPath(fx: Fx, path: BurntSpot[], r: number, seed: number) {
+export function burntPath(
+  fx: Fx,
+  path: BurntSpot[],
+  r: number,
+  seed: number,
+  /** How much of it still shows. */
+  left = 1,
+) {
   for (const p of path) {
     const old = fx.time - p.at;
     // Laid out once, when it is first burnt.
@@ -171,7 +178,7 @@ export function burntPath(fx: Fx, path: BurntSpot[], r: number, seed: number) {
       drawBurn(
         fx,
         burn,
-        1 - smoothstep(burn.leaves - 700, burn.leaves, old),
+        left * (1 - smoothstep(burn.leaves - 700, burn.leaves, old)),
         1 - smoothstep(0, GLOWS, old),
       );
   }
