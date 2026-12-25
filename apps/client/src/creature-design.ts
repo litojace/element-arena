@@ -1,3 +1,5 @@
+import { drawMoodEye } from "./art/mood-eye";
+import { settleMouths } from "./art/mouths";
 import { underEarLayer } from "./skins/band-round-ear";
 import { onRaisedArm } from "./skins/arm-seat";
 import { onRaisedShoulder } from "./skins/shoulder-seat";
@@ -178,7 +180,16 @@ export const HOVERING: readonly CharacterId[] = [
   "glacelle",
 ];
 /** Facial expressions the rig swaps in (the eyes layer only). */
-export type Mood = "normal" | "happy" | "hurt" | "dizzy" | "focus";
+export type Mood =
+  | "normal"
+  | "happy"
+  | "hurt"
+  | "dizzy"
+  | "focus"
+  /** Lost, tired and fine: lids that droop outward and a pout (mouths.ts).
+   *  Only the results' stage shows it, so no fight carries its textures. */
+  | "beaten";
+/** The moods every rig has eyes for. */
 export const MOODS: Mood[] = ["happy", "hurt", "dizzy", "focus"];
 /** A Shop skin worn by a champion, at its Awakening stage (Mythicals). */
 export interface SkinLook {
@@ -303,36 +314,13 @@ export function creatureLayers(
    * so their eye always looks toward -x.
    */
   const toNose = (x: number) => (profile ? -1 : x < 100 ? 1 : -1);
-  /**
-   * Expression shapes drawn in place of an eye: happy arcs, squeezed
-   * chevrons, dizzy spirals. `inward` points the chevron towards the nose.
-   */
-  const moodEye = (x: number, w: number, h: number, ink = INK) => {
-    const y = 93;
-    const s = ` stroke="${ink}" stroke-width="4.2" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
-    if (mood === "happy")
-      return `<path d="M${x - w * 0.95} ${y + 3}Q${x} ${y - h * 1.05} ${x + w * 0.95} ${y + 3}"${s}/>`;
-    if (mood === "hurt") {
-      const k = toNose(x);
-      return `<path d="M${x - k * w * 0.75} ${y - h * 0.6}L${x + k * w * 0.6} ${y}L${x - k * w * 0.75} ${y + h * 0.6}"${s}/>`;
-    }
-    if (mood === "dizzy") {
-      // A spiral of half-turns that each grow a little, always turning one way.
-      const r = Math.max(w, h) * 0.95;
-      const pts = [0.08, -0.26, 0.46, -0.7, 0.95].map((f) => x + f * r);
-      let d = `M${pts[0].toFixed(1)} ${y}`;
-      for (let i = 1; i < pts.length; i++) {
-        const rad = Math.abs(pts[i] - pts[i - 1]) / 2;
-        d += `A${rad.toFixed(1)} ${rad.toFixed(1)} 0 0 1 ${pts[i].toFixed(1)} ${y}`;
-      }
-      return `<path d="${d}"${s.replace("4.2", "3.4")}/>`;
-    }
-    return "";
-  };
   /** A determined brow over an eye (the "focus" expression). */
   const browed = { redesign: redesignOf(id) };
   const brow = (x: number, w: number, h: number, ink = INK) =>
     focusBrow({ x, w, h, toNose: toNose(x) }, ink, browed);
+  /** The shape a mood draws in place of an eye (art/mood-eye.ts). */
+  const moodEye = (x: number, w: number, h: number, ink = INK) =>
+    drawMoodEye(mood, { x, w, h, toNose: toNose(x) }, ink, browed);
   // Big glossy chibi eye: dark iris, element-coloured ring, two catchlights.
   // Each champion draws it in its own shape (EYE_STYLE) so faces read apart.
   const style = EYE_STYLE[id] ?? "round";
@@ -476,11 +464,14 @@ export function creatureLayers(
     const w = w0 * 1.3,
       h = h0 * 1.22,
       y = 93;
-    if (mood !== "normal" && mood !== "focus") return moodEye(x, w, h);
+    if (mood !== "normal" && mood !== "focus" && mood !== "beaten")
+      return moodEye(x, w, h);
     const open = styledEye(x, y, w, h, ring);
     const lit = finish(x, y, w, h, style, irisColour(ring));
     if (mood === "normal") return open + lit;
-    const place = { x, y, w, h, toNose: toNose(x), style };
+    // A fight's lid comes down toward the nose, a beaten one away from it.
+    const to = mood === "beaten" ? -toNose(x) : toNose(x),
+      place = { x, y, w, h, toNose: to, style };
     return fightingEye(open, lit, place, INK, browed);
   };
   const frontEyes = (ring = p.glow, w = 9, h = 11) =>
@@ -1221,6 +1212,7 @@ export function creatureLayers(
     sleeve: tailoredFor(look?.skin) ? null : sleeveOf(id, art, p),
     nearEarInFront: nearEarInFront(id, art),
   });
+  if (layers.head) layers.head = settleMouths(layers.head, mood);
   for (const part of creatureParts)
     if (layers[part])
       layers[part] = `<g transform="${proportion(part)}">${layers[part]}</g>`;
@@ -1439,7 +1431,9 @@ export function creatureSvgRenderer(
     "flame",
     "hat",
   ];
-  const order = dir === "down" ? [] : profilePartOrder(dir, id);
+  const front = dir === "down" ? frontPartOrder(id, mood) : [],
+    frontFace = front.indexOf("earFar"),
+    order = dir === "down" ? [] : profilePartOrder(dir, id);
   // A part listed after the head (Terradon's shell from behind) draws over it.
   const firstFace = order.findIndex((p) => FACE_PARTS.includes(p));
   const lastFace =
@@ -1448,15 +1442,17 @@ export function creatureSvgRenderer(
     [...order].reverse().findIndex((p) => FACE_PARTS.includes(p));
   const lowerParts: CreaturePart[] =
     dir === "down"
-      ? frontPartOrder(id).slice(0, creatureParts.indexOf("earFar"))
+      ? front.slice(0, frontFace)
       : order.slice(0, firstFace).filter((p) => p !== "scarf");
   const faceParts: CreaturePart[] | null =
     dir === "down" ? null : order.slice(firstFace, lastFace + 1);
   // Parts drawn over the face, in the order's own order (from behind, the
   // back pieces, the scarf and the tail: profilePartOrder); from the front,
-  // the scarf alone.
+  // the scarf alone, unless the head lies over it.
   const topParts: CreaturePart[] =
-    dir === "down" ? ["scarf"] : order.slice(lastFace + 1);
+    dir === "down"
+      ? front.slice(frontFace).filter((p) => p === "scarf")
+      : order.slice(lastFace + 1);
   const group = (p: CreaturePart) =>
     `<g class="fighter-${p === "body" ? "torso" : p}">${layers[p]}</g>`;
   const ground = groundEllipse(id);

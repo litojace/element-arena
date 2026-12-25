@@ -7,18 +7,18 @@ import {
   snap,
 } from "./helpers";
 
-// On a phone, a chat button sits in the screen's top-left corner while the
-// raid's cards are up: the battle's quick chat over the briefing, the room's
-// chat over the results. Both cards used to start under it (the title and
-// the first step hidden); now they start to its right (raid-cards.css,
+// On a phone, the battle's quick chat sits in the screen's top-left corner
+// while a raid's briefing is up. The card used to start under it (the title
+// and the first step hidden); now it starts to its right (raid-cards.css,
 // chat-corner in main.ts), with or without a notch on that side. Since the
-// cards take the whole screen (match-sheet.css, 22 Nov 2026), their
-// content (the steps or the scoreboard, and the foot) keeps that column.
+// card takes the whole screen (match-sheet.css, 22 Nov 2026), its content
+// (the steps and the foot) keeps that column. The results' chat:
+// results-beside.spec.ts.
 for (const phone of [
   { name: "plain", insets: null },
   { name: "island", insets: { left: 59, right: 16, bottom: 21, top: 0 } },
 ])
-  test(`the raid cards keep clear of the chat button (${phone.name})`, async ({
+  test(`the raid briefing keeps clear of the chat button (${phone.name})`, async ({
     browser,
   }, info) => {
     test.setTimeout(120_000);
@@ -48,10 +48,7 @@ for (const phone of [
       await openPlayPanel(page);
       await createRoom(page);
       await pushUntilBattle(page);
-      for (const [phase, button] of [
-        ["briefing", "#battle-chat"],
-        ["finished", "#chat-button"],
-      ]) {
+      for (const [phase, button] of [["briefing", "#battle-chat"]]) {
         await page.evaluate((phase) => {
           const w = window as any;
           w.__snap.phase = phase;
@@ -87,8 +84,8 @@ for (const phone of [
     }
   });
 
-// Over the whole-screen briefing and results the chat buttons read on the
-// card and sit on top of it: on a desktop the sheet used to cover them
+// Over the whole-screen briefing the chat button reads on the card and sits
+// on top of it: on a desktop the sheet used to cover them
 // (#battle is no stacking context there, as it is on a phone). The old look
 // draws the room banner's bare gold icon, no disc (match-sheet.css; owner,
 // 24 Nov 2026); on Poster's element-colour sheet a gold icon vanished, so
@@ -99,7 +96,7 @@ for (const device of [
   { name: "phone", width: 667, height: 375, touch: true },
   { name: "desktop", width: 1280, height: 720, touch: false },
 ])
-  test(`the chat buttons over the raid cards read on the card, on top (${device.name})`, async ({
+  test(`the chat button over the raid briefing reads on the card, on top (${device.name})`, async ({
     browser,
   }, info) => {
     test.setTimeout(120_000);
@@ -118,10 +115,7 @@ for (const device of [
       await openPlayPanel(page);
       await createRoom(page);
       await pushUntilBattle(page);
-      for (const [phase, button] of [
-        ["briefing", "#battle-chat"],
-        ["finished", "#chat-button"],
-      ]) {
+      for (const [phase, button] of [["briefing", "#battle-chat"]]) {
         await page.evaluate((phase) => {
           const w = window as any;
           w.__snap.phase = phase;

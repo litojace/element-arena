@@ -323,27 +323,28 @@ for (const size of SIZES)
         w.__snap.phase = "finished";
         w.__push();
       });
-      await expect(page.locator(".rc-card.is-results .rc-body")).toBeVisible();
+      await page.locator("#result-details").click();
+      await expect(page.locator(".rx-sheet")).toBeVisible();
       await page.waitForTimeout(800);
-      results.results = await swipe(page, ".rc-card.is-results .rc-body > *");
-      cuts.results = await clipped(page, ".rc-card");
+      results.results = await swipe(page, ".rx-sheet-body > *");
+      cuts.results = await clipped(page, ".rx-sheet");
       // A touch battle locks zoom (touch-action: none, zoom-guard.ts); the
-      // briefing and results cards keep panning, every part of them.
-      for (const card of ["is-briefing", "is-results"]) {
-        if (card === "is-briefing")
+      // briefing and the results' Details keep panning, every part of them.
+      for (const card of [".rx-sheet", ".rc-card.is-briefing"]) {
+        if (card !== ".rx-sheet")
           await page.evaluate(() => {
             const w = window as any;
             w.__snap.phase = "briefing";
             w.__push();
           });
-        await expect(page.locator(`.rc-card.${card}`)).toBeVisible();
+        await expect(page.locator(card)).toBeVisible();
         expect(
           await page.evaluate(() =>
             document.documentElement.classList.contains("zoom-locked"),
           ),
         ).toBe(true);
         const blocked = await page
-          .locator(`.rc-card.${card}`)
+          .locator(card)
           .evaluate((c) =>
             [c, ...c.querySelectorAll("*")]
               .filter((e) => getComputedStyle(e).touchAction === "none")
@@ -353,12 +354,6 @@ for (const size of SIZES)
               ),
           );
         expect(blocked, `${card}: parts a finger can't pan`).toEqual([]);
-        if (card === "is-briefing")
-          await page.evaluate(() => {
-            const w = window as any;
-            w.__snap.phase = "finished";
-            w.__push();
-          });
       }
       // Back from the raid: the room and the boss list scroll again.
       await page.evaluate(() => {

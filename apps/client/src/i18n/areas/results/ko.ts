@@ -3,7 +3,6 @@ import type { Lines } from "../../define";
 import type { results } from "./en";
 
 const lines: Lines<typeof results> = {
-  "results.rewards.aria": "이번 매치에서 받은 것",
   "results.pending.noXp":
     "XP 없음 · 20초 이상 제대로 플레이해야 받을 수 있어요.",
   "results.pending.unavailable":
@@ -21,27 +20,23 @@ const lines: Lines<typeof results> = {
   "results.xp.max": "만렙",
   "results.xp.gain": "+{n} XP",
   "results.xp.bar": "레벨 {level}, 다음 레벨까지 {percent}%",
-  "results.xp.burst": "레벨 업!",
 
   "results.rank.label": "랭크",
-  "results.rank.labelPlacement": "랭크 · 배치 {n}판 남음",
   "results.rank.bar": "점수 {rating}, {at}점에 {next}",
   "results.rank.barTop": "점수 {rating}",
   "results.rank.shieldHeld": "보호막이 지켜 줬어요",
   "results.rank.next": "{at}점에 {next}",
   "results.rank.top": "최고 랭크",
-  "results.rank.burst.shield": "보호막 발동",
   "results.rank.burst.ranked": "배치 완료!",
   "results.rank.burst.newTier": "새 티어!",
   "results.rank.burst.up": "랭크 업!",
 
   "results.season.label": "시즌",
   "results.season.tier": "티어 {n}",
-  "results.season.of": "/ {total}",
+  "results.season.tierOf": "티어 {n}/{total}",
   "results.season.bar": "시즌 티어 {n} / {total}",
   "results.season.done": "모든 티어 달성!",
-  "results.season.toNext": "티어 {next}까지 {into} / {per}",
-  "results.season.burst": "티어 업!",
+  "results.season.toNext": "티어 {next}까지 {into}/{per}",
 
   "results.mastery.label": "숙련도",
   "results.mastery.tier.Bronze": "브론즈",
@@ -58,7 +53,6 @@ const lines: Lines<typeof results> = {
     "{easy} 봇은 숙련도에 안 들어가요: {normal}이나 {hard}으로 도전!",
 
   "results.coins.label": "코인",
-  "results.coins.note": "지갑에 쏙!",
   "results.coins": "{n}코인",
   "results.coins.gain": "+{n}코인",
 
@@ -110,18 +104,9 @@ const lines: Lines<typeof results> = {
   "results.records.together.one": "{name} 님과 함께: {n}매치",
   "results.records.together.other": "{name} 님과 함께: {n}매치",
   "results.records.vs": "나 vs {name}: 통산 {score}",
-  "results.records.rating": "점수 {rating}",
-  "results.records.placementLeft": "배치 {n}판 남음",
   "results.records.addFriend": "{name} 님을 친구로 추가",
   "results.records.unconfirmed": "모두의 게임에 저장되면 반영돼요.",
-  "results.standings.place.1": "1위",
-  "results.standings.place.2": "2위",
-  "results.standings.place.3": "3위",
-  "results.standings.place.4": "4위",
-  "results.standings.place.n": "{n}위",
-  "results.standings.place": "순위",
   "results.standings.wins": "라운드 승",
-  "results.standings.aria": "라운드 승리 순위",
 
   "results.coach.goal.one": "이번 라운드만 이기면 매치 승리예요!",
   "results.coach.goal.other": "{n}라운드를 이기면 매치 승리예요!",
@@ -161,5 +146,41 @@ const lines: Lines<typeof results> = {
   "results.gift.rule":
     "하루 빠져도 연속 기록은 이어져요. 이틀 빠지면 처음부터예요.",
   "results.gift.offline": "서버에 연결할 수 없어요. 다시 시도해 주세요.",
+
+  // The end of a match (results/end/, docs/results-2-0.md).
+  "results.end.win": "승리!",
+  "results.end.loss": "멋진 승부!",
+  "results.end.place.1": "1위!",
+  "results.end.place.2": "2위",
+  "results.end.place.3": "3위",
+  "results.end.place.4": "4위",
+  "results.end.score": "{name} 상대로 {a} – {b}",
+  "results.end.left": "{name} 님이 매치를 나갔어요",
+  "results.end.leftAll": "다른 사람이 모두 나갔어요",
+  "results.end.ffa.you.one": "{n}라운드 승리로 우승!",
+  "results.end.ffa.you.other": "{n}라운드 승리로 우승!",
+  "results.end.ffa.winner.one": "{name} 님이 {n}라운드 승리로 우승",
+  "results.end.ffa.winner.other": "{name} 님이 {n}라운드 승리로 우승",
+  "results.end.behind.one": "{name} 님과 단 {n}라운드 차이",
+  "results.end.behind.other": "{name} 님과 {n}라운드 차이",
+  "results.end.rankIn.one": "{next}까지 {n}점",
+  "results.end.rankIn.other": "{next}까지 {n}점",
+  "results.end.placement.one": "{n}판만 더 하면 첫 랭크!",
+  "results.end.placement.other": "{n}판만 더 하면 첫 랭크!",
+  "results.end.achievement": "업적",
+  "results.end.details": "자세히",
+  "results.end.close": "닫기",
+  "results.end.room": "방으로",
+  "results.end.menu": "메뉴로",
+  "results.end.waiting": "기다리는 중…",
+  "results.end.ready": "{n}/{total} 준비",
+  "results.end.fromFloor": "{floor}층부터",
+  "results.end.raid.cleared.solo": "{time} 만에 클리어 · 피해 {damage}",
+  "results.end.raid.survived.solo": "{time} 버텼어요 · 피해 {damage}",
+  "results.end.raid.cleared.team": "다 함께 {time} 만에 클리어 · 피해 {damage}",
+  "results.end.raid.survived.team": "다 함께 {time} 버텼어요 · 피해 {damage}",
+  "results.end.raiders.one": "솔로",
+  "results.end.raiders.other": "{n}명",
+  "results.end.xpFrom": "XP: {list}",
 };
 export default lines;

@@ -157,13 +157,6 @@ const lines: Lines<typeof misc> = {
   "misc.appIcon.failed": "Biểu tượng app chưa đổi được: {reason}.",
   "misc.appIcon.tryAgain": "thử lại nha",
 
-  "misc.xp.aria": "Kinh nghiệm nhận được",
-  "misc.xp.run": "{n} từ lượt này",
-  "misc.xp.firstWin": "{n} thưởng Thắng đầu tiên",
-  "misc.xp.missions": "{n} từ nhiệm vụ hằng ngày",
-  "misc.xp.spark": "{n} thưởng Tia lửa mỗi ngày",
-  "misc.xp.levelUp": "LÊN CẤP · {before} → {after}",
-
   "misc.news.event": "Sự kiện",
   "misc.news.warning": "Lưu ý",
   "misc.news.info": "Thông báo",
