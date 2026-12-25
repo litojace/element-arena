@@ -129,7 +129,7 @@ describe("the Founder pack's thank-you", () => {
 
 // One store account, two game accounts (TestFlight, 18 Dec): the store
 // hands back a purchase made for another game account, and the server
-// answers 409 with what to do (iap/routes.ts), already in the player's
+// answers 409 with what to do (iap/founder-routes.ts), already in the player's
 // language (accounts.ts api, serverText). Nothing came to this account, so
 // no "unlocked, coins just landed", no thank-you and no reload: the card
 // shows the server's words. The store transaction is still finished. Apps

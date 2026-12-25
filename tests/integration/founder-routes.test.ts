@@ -1,7 +1,7 @@
 import { generateKeyPairSync } from "node:crypto";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createArenaServer } from "../../apps/server/src/server";
-import type { FounderOptions } from "../../apps/server/src/iap/routes";
+import type { IapOptions } from "../../apps/server/src/iap/routes";
 import type {
   FounderStore,
   RevokeResult,
@@ -123,13 +123,13 @@ let server: ReturnType<typeof createArenaServer>,
   logs: [string, Record<string, unknown>][],
   on: boolean,
   appleAnswer: (jws: string) => Promise<VerifiedPurchase>,
-  founder: FounderOptions;
-async function start(options: FounderOptions) {
+  founder: IapOptions;
+async function start(options: IapOptions) {
   server = createArenaServer({
     accounts: accounts.provider,
     autoTick: false,
     connectionLog: (event, details) => logs.push([event, details]),
-    founder: options,
+    iap: options,
   });
   await new Promise<void>((resolve) =>
     server.http.listen(0, "127.0.0.1", resolve),

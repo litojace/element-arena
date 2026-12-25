@@ -1,7 +1,6 @@
-import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { founderGrantSchema } from "../../../../packages/shared/src/founder-pack.js";
-import { rpcError } from "../accounts.js";
+import { iapDatabase } from "./database.js";
 import type { StoreRevocation, VerifiedPurchase } from "./purchase.js";
 
 /**
@@ -52,17 +51,8 @@ export interface RevokeResult {
 }
 
 export function supabaseFounderStore(): FounderStore | undefined {
-  const url = process.env.SUPABASE_URL,
-    key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) return undefined;
-  const db = createClient(url, key, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-  const rpc = async (name: string, args: Record<string, unknown>) => {
-    const result = await db.rpc(name, args);
-    if (result.error) throw rpcError(name, result.error, result.status);
-    return result.data as unknown;
-  };
+  const rpc = iapDatabase();
+  if (!rpc) return undefined;
   return {
     accountToken: async (playerId) =>
       String(await rpc("arena_iap_account_token", { p_player: playerId })),
