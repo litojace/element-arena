@@ -15,7 +15,7 @@ import {
   REAR_ARMS_MIRRORED,
 } from "./creature-profile";
 import { styleHalcyraBeak } from "./skins/halcyra-beaks";
-import { FACE, FRAME } from "./art/creature-scale";
+import { PROPORTIONS, proportioned } from "./art/creature-scale";
 import { fightingEye, fightingLight, focusBrow } from "./art/focus-brow";
 import { pieceTakenOff, reforge, takeOffHeld } from "./art/held-piece";
 import { layPattern } from "./art/pattern-over";
@@ -114,28 +114,7 @@ export function skinPieceLayer(
   return own;
 }
 export { creatureParts, frontPartOrder };
-export const PROPORTIONS: Record<CreaturePart, typeof FACE> = {
-  tail: FRAME,
-  wings: FRAME,
-  backpiece: FRAME,
-  legL: FRAME,
-  legR: FRAME,
-  body: FRAME,
-  armL: FRAME,
-  armR: FRAME,
-  head: FACE,
-  earFar: FACE,
-  ears: FACE,
-  eyes: FACE,
-  scarf: FRAME,
-  flame: FACE,
-  hat: FACE,
-};
-/** Where a point of part `part` lands once its proportion transform is applied. */
-export function proportioned(part: CreaturePart, x: number, y: number) {
-  const { s, cx, cy } = PROPORTIONS[part];
-  return [cx + (x - cx) * s, cy + (y - cy) * s];
-}
+export { PROPORTIONS, proportioned };
 /**
  * A champion's ground ellipse in art units (ground.ts): centred under the
  * body at its ground point, as wide and as flat as every view outside
