@@ -5,12 +5,14 @@ import { drawCarriedGems } from "../../apps/client/src/battle/rush-gems";
 import {
   hiddenFrom,
   linkedPair,
+  rayEnd,
   type Viewer,
 } from "../../apps/client/src/battle/stealth";
 
 const fighter = (id: string, x: number, stealth = false) =>
   ({
     id,
+    character: "voltkit",
     x,
     y: 0,
     hp: 100,
@@ -47,15 +49,36 @@ describe("a fighter in stealth on screen", () => {
         g = {
           fillStyle: () => g,
           fillPoints: (points: { x: number }[]) => (at.push(points[0].x), g),
+          lineStyle: () => g,
+          strokePoints: () => g,
         };
-      drawCarriedGems(g as unknown as Phaser.GameObjects.Graphics, me, [
+      drawCarriedGems(
+        g as unknown as Phaser.GameObjects.Graphics,
+        me,
         { ...p, gems: 2 },
-      ]);
+        { x: 0, feetY: 0 },
+      );
       return at.length;
     };
     expect(over(fighter("foe", 0))).toBe(2);
     expect(over(fighter("foe", 0, true))).toBe(0);
     expect(over(fighter("ally", 0, true))).toBe(2);
+  });
+
+  it("has no healing ray drawn to it on its enemies' screens", () => {
+    const at = new Map([
+        ["foe2", { x: 80, y: 0 }],
+        ["ally", { x: 60, y: 0 }],
+      ]),
+      from = { x: 0, y: -4 },
+      end = (caster: Fighter, target: Fighter) =>
+        rayEnd(me, caster, from, target, at);
+    expect(end(fighter("foe", 0), fighter("foe2", 80))).toEqual(at.get("foe2"));
+    expect(end(fighter("foe", 0), fighter("foe2", 80, true))).toBeUndefined();
+    expect(end(fighter("me", 0), fighter("ally", 60, true))).toEqual(
+      at.get("ally"),
+    );
+    expect(end(fighter("foe", 0), fighter("foe", 0))).toEqual(from);
   });
 
   it("links only two living partners near each other", () => {

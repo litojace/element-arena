@@ -14,8 +14,10 @@ const [, Y, W, H] = CREATURE_VIEWBOX.split(" ").map(Number);
 const SCALE = 2;
 /** The muzzle and mouth lie below this row in every champion (art units). */
 const LOWER_FACE = 104;
-/** The head's own outline, left out all round (art units). */
-const EDGE = 3;
+/** The head's own outline, left out all round, and the eyes' (art units):
+ * a piece on an eye's rim shows, one on the chin's edge hardly does. */
+const HEAD_EDGE = 3,
+  EYE_EDGE = 1;
 /** How far a pixel's three colors must move together to count as covered. */
 const CHANGED = 90;
 const PX_W = W * SCALE,
@@ -47,14 +49,10 @@ async function pixels(svg: string, css = "") {
   return pen.getImageData(0, 0, PX_W, PX_H).data;
 }
 
-/** Where the bare champion's muzzle (1) and eyes (2) are, clear of edges. */
-async function faceOf(id: CharacterId, view: Facing) {
-  const draw = creatureSvgRenderer(id, view, "normal", null);
-  const head = await pixels(draw("head", CREATURE_VIEWBOX)),
-    eyes = await pixels(draw("eyes", CREATURE_VIEWBOX));
-  const reach = EDGE * SCALE,
-    slant = Math.floor(reach * Math.SQRT1_2);
-  const around = [
+/** A pixel and those `reach` away from it, all of which must be solid. */
+function ring(reach: number) {
+  const slant = Math.floor(reach * Math.SQRT1_2);
+  return [
     [0, 0],
     [reach, 0],
     [-reach, 0],
@@ -63,13 +61,23 @@ async function faceOf(id: CharacterId, view: Facing) {
     [slant, slant],
     [-slant, slant],
   ];
+}
+/** Where the bare champion's muzzle (1) and eyes (2) are, clear of edges. */
+async function faceOf(id: CharacterId, view: Facing) {
+  const draw = creatureSvgRenderer(id, view, "normal", null);
+  const head = await pixels(draw("head", CREATURE_VIEWBOX)),
+    eyes = await pixels(draw("eyes", CREATURE_VIEWBOX));
+  const reach = HEAD_EDGE * SCALE;
+  const ofHead = ring(reach),
+    ofEyes = ring(EYE_EDGE * SCALE);
   const face = new Uint8Array(PX_W * PX_H);
   for (let y = reach; y < PX_H - reach; y++)
     for (let x = reach; x < PX_W - reach; x++) {
-      const solid = (data: Uint8ClampedArray) =>
+      const solid = (data: Uint8ClampedArray, around: number[][]) =>
         around.every(([u, v]) => data[((y + v) * PX_W + x + u) * 4 + 3] > 200);
-      if (y >= (LOWER_FACE - Y) * SCALE && solid(head)) face[y * PX_W + x] = 1;
-      else if (solid(eyes)) face[y * PX_W + x] = 2;
+      if (y >= (LOWER_FACE - Y) * SCALE && solid(head, ofHead))
+        face[y * PX_W + x] = 1;
+      else if (solid(eyes, ofEyes)) face[y * PX_W + x] = 2;
     }
   return face;
 }

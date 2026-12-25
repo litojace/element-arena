@@ -40,7 +40,7 @@ const POSTURE: Record<number, { head: number; full: number; pant: number }> = {
 
 function settle(P: CragmuffPose, c: CragmuffCue) {
   // The roar's first half brings the new chapter's look in.
-  P.turned = smooth(0, 0.45, 1 - c.transform);
+  P.turned = c.reduced ? 1 : smooth(0, 0.45, 1 - c.transform);
   P.stir = c.dead || c.reduced || !c.lavish ? 0 : 1;
   P.surge = c.transform;
   if (c.dead) return;

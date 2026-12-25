@@ -11,7 +11,7 @@
  * when it has not been drawn for a while.
  */
 import type Phaser from "phaser";
-import { noteBossAnchors } from "./boss-anchors/boss-anchors";
+import { amid, noteBossAnchors } from "./boss-anchors/boss-anchors";
 import { addCanvasTexture } from "./canvas-texture";
 import { fxFor } from "./fx-engine";
 import { keepPrepainted, takePrepainted } from "./boss-prepaint";
@@ -35,6 +35,7 @@ import type { Shown } from "./boss-redesign/inkpurr/runs";
 import { InkTrail } from "./boss-redesign/inkpurr/trail";
 import { withCells, type Splits } from "./boss-redesign/kit/split";
 import { bossRedesignOf } from "./boss-redesign/registry";
+import { standIn } from "./boss-redesign/stand-in/silhouette";
 
 export interface InkpurrLook extends Omit<InkCue, "clock"> {
   /** The floor under the body. */
@@ -256,13 +257,26 @@ export function paintInkpurr(
   const head = at(placed.head),
     moon = at(placed.moon),
     paw = at(placed.paw);
+  const gem = placed.gem ?? placed.past?.gem,
+    mouth = placed.mouth ?? placed.past?.mouth,
+    gaze = amid(placed.eyes) ?? gem;
+  if (build)
+    standIn(rig.root, sheet, {
+      boss: "gloomshade",
+      x: o.x,
+      y: o.y,
+      core: core,
+      facing: turn.facing,
+    });
   noteBossAnchors(
     scene,
     "gloomshade",
     {
       head,
       core,
-      mouth: placed.mouth && at(placed.mouth),
+      mouth: mouth && at(mouth),
+      gaze: gaze && at(gaze),
+      gem: gem && at(gem),
       feet: placed.paws.map(at),
       tail: moon,
       facing: turn.facing,
@@ -274,8 +288,8 @@ export function paintInkpurr(
     core,
     moon,
     paw,
-    // its brow gem (the head, in the views that hide the face)
-    gem: at(placed.gem ?? placed.head),
+    // its brow gem (today's: the head, in the views that hide the face)
+    gem: at(gem ?? placed.head),
     images,
   };
 }

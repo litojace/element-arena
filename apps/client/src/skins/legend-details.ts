@@ -1,4 +1,10 @@
 import type { CharacterId } from "@arena/shared";
+import type { Facing } from "../animation/controller";
+import {
+  BACK_WEAPON_LAYER,
+  laidAlong,
+  wornWeapon,
+} from "../champion-redesign/back-weapon";
 import { redesignOf } from "../champion-redesign/registry";
 import { DESIGNS, slungProp, type Design, type Kit } from "./modern-designs";
 import type { ModernTheme } from "./modern-fashion";
@@ -101,40 +107,72 @@ export const putInMalletPaw = (
 export function lanternSpot(k: { side: number }) {
   return { x: k.side > 0 ? 31.5 : 168.5, y: 126 };
 }
-/** Today's in profile, facing left. */
-const TODAYS_BLADE = { hilt: [93, 152], tip: [101, 106] } as const;
+const viewOf = (k: { back: boolean; side: number }): Facing =>
+  k.back ? "up" : k.side < 0 ? "left" : k.side > 0 ? "right" : "down";
 /**
- * Tidefin's fin-blade, held point-up in the right hand: its hilt and tip on
- * the arm part (front, and profile drawn for the left-facing view and
+ * Today's Tidefin's fin-blade, held point-up in the right hand: its hilt and
+ * tip on the arm part (front, and profile drawn for the left-facing view and
  * mirrored for the right). From behind: `bladeUnseen`.
  */
 export function bladeLine(k: { back: boolean; side: number }) {
-  if (k.side) {
-    const m = (x: number) => (k.side < 0 ? x : 200 - x);
-    const { hilt, tip } = redesignOf("tidefin")?.sideBlade ?? TODAYS_BLADE;
-    return { hx: m(hilt[0]), hy: hilt[1], tx: m(tip[0]), ty: tip[1] };
-  }
-  return { hx: 134, hy: 153, tx: 151, ty: 92 };
+  const m = (x: number) => (k.side < 0 ? x : 200 - x);
+  return k.side
+    ? { hx: m(93), hy: 152, tx: m(101), ty: 106 }
+    : { hx: 134, hy: 153, tx: 151, ty: 92 };
 }
 /**
- * What a skin puts where the fin-blade was is not seen from behind today; a
- * redesigned Tidefin holds it past its side, so it shows there too (the arm
- * part is mirrored from behind, so its front line serves both).
+ * A sword in the fin-blade's place: along that line in the paw, or on the back
+ * of a redesigned Tidefin, which wears it there. There the guard sits further
+ * up, and the grip runs on to `butt`, long enough for a fist to close round.
+ */
+export function swordInHand(k: Pick<Kit, "back" | "side" | "put">) {
+  const worn = wornWeapon("tidefin", viewOf(k));
+  const { hx, hy, tx, ty } = bladeLine(worn ? { back: false, side: 0 } : k);
+  const long = Math.hypot(tx - hx, ty - hy),
+    ux = (tx - hx) / long,
+    uy = (ty - hy) / long,
+    up = worn ? 3 : 0;
+  return {
+    /** In the paw, or along its back where it wears its blade. */
+    put: (sword: string) =>
+      worn
+        ? k.put(
+            BACK_WEAPON_LAYER,
+            laidAlong(
+              sword,
+              { grip: [hx - ux * 6, hy - uy * 6], tip: [tx, ty] },
+              worn,
+            ),
+          )
+        : k.put("armR", sword),
+    len: long - up,
+    /** How far below its hilt a sword's grip ends, `today` on today's body. */
+    butt: (today: number) => (worn ? today - 9 : today),
+    /** A point along the blade (t from the hilt) and across it (w). */
+    P: (t: number, w = 0) =>
+      `${(hx + ux * (t + up) - uy * w).toFixed(1)} ${(hy + uy * (t + up) + ux * w).toFixed(1)}`,
+  };
+}
+/**
+ * What a skin puts where the fin-blade was is not seen from behind today; on a
+ * redesigned Tidefin's back it is.
  */
 export const bladeUnseen = (k: { back: boolean }) =>
-  k.back && !redesignOf("tidefin");
+  k.back && !wornWeapon("tidefin", "up");
 /**
- * Where Hoa Đăng's lotus lamp opens: the fin-blade's tip in each view
- * (measured; not seen from behind).
+ * Where Hoa Đăng's lotus lamp opens, and on which part: the fin-blade's tip in
+ * each view (measured; not seen from behind).
  */
 export function lotusSpot(k: { back: boolean; side: number }) {
-  if (!k.side) return { x: 150, y: 128 };
-  if (redesignOf("tidefin")?.sideBlade) {
-    // Its candle stays under the chin of the bigger head.
-    const { tx, ty } = bladeLine(k);
-    return { x: tx + k.side * 4, y: ty + 11 };
+  // Worn on the back, the blade hangs down: the lamp sits on its hilt.
+  const worn = wornWeapon("tidefin", viewOf(k));
+  if (worn) {
+    const { grip, tip } = worn,
+      out = Math.sign(grip[0] - tip[0]) * 9;
+    return { x: grip[0] + out, y: grip[1] - 3, part: BACK_WEAPON_LAYER };
   }
-  return { x: k.side < 0 ? 116 : 84, y: 130 };
+  const x = !k.side ? 150 : k.side < 0 ? 116 : 84;
+  return { x, y: k.side ? 130 : 128, part: "armR" } as const;
 }
 /**
  * Tidefin's right paw in the finished picture (the arm part's lowest shape,
@@ -151,13 +189,33 @@ const TIDEFIN_HELD = {
   // On the picture's left, past the body's outline, under the gills.
   up: { paw: [76, 155], top: [46, 110] },
 } as const;
-/** The same spot on a redesigned Tidefin, if it moved: right mirrors left. */
-function redesignedSpot(
-  view: keyof typeof TIDEFIN_HELD,
-  spot: "polePaw" | "poleTop",
-): readonly [number, number] | undefined {
-  const own = redesignOf("tidefin")?.[spot]?.[view === "right" ? "left" : view];
-  return own && view === "right" ? [200 - own[0], own[1]] : own;
+type StickDraw = (d: string) => string;
+type HeadDraw = (x: number, y: number, turn: number) => string;
+/**
+ * Something on a pole that a redesigned Tidefin wears slung on its back, its
+ * head up beside the tail; whether it does (today's has it elsewhere). `item`
+ * and `stick` as for `poleInHand`.
+ */
+export function poleOnBack(
+  k: Kit,
+  name: string,
+  item: HeadDraw,
+  stick: StickDraw,
+) {
+  const slung = wornWeapon("tidefin", viewOf(k), "pole");
+  if (!slung) return false;
+  const {
+    grip: [gx, gy],
+    tip: [x, y],
+  } = slung;
+  // It runs on past the grip as far again, down behind the other hip.
+  const turn = (Math.atan2(y - gy, x - gx) * 180) / Math.PI - 90;
+  k.put(
+    BACK_WEAPON_LAYER,
+    stick(`M${2 * gx - x} ${2 * gy - y}L${x} ${y}`) +
+      slungProp(name, item(x, y, turn)),
+  );
+  return true;
 }
 /**
  * Something on a short stick in Tidefin's right paw, where its fin-blade is
@@ -168,26 +226,20 @@ function redesignedSpot(
  * showing just below the fist, and `item(x, y)` at its top as onPole draws
  * it, on the arm part, so it moves with the paw. The group carries
  * `data-grip`, the grip in its own units, which
- * tests/visual/prop-visibility.spec.ts checks lies inside the paw.
+ * tests/visual/prop-visibility.spec.ts checks lies inside the paw. A redesigned
+ * Tidefin wears it on its back (`poleOnBack`).
  */
 export function poleInHand(
   k: Kit,
   name: string,
   /** `turn`: the way the stick points, in degrees from straight down. */
-  item: (x: number, y: number, turn: number) => string,
+  item: HeadDraw,
   /** The stick's own drawing along `d` (a wooden stick by default). */
-  stick: (d: string) => string = (d) => k.line(d, "#7a5a3a", 2.2),
+  stick: StickDraw = (d) => k.line(d, "#7a5a3a", 2.2),
 ) {
-  const view = k.back
-    ? "up"
-    : k.side < 0
-      ? "left"
-      : k.side > 0
-        ? "right"
-        : "down";
+  if (poleOnBack(k, name, item, stick)) return;
   const own = (x: number) => (k.back ? 200 - x : x);
-  const paw = redesignedSpot(view, "polePaw") ?? TIDEFIN_HELD[view].paw,
-    top = redesignedSpot(view, "poleTop") ?? TIDEFIN_HELD[view].top;
+  const { paw, top } = TIDEFIN_HELD[viewOf(k)];
   const [gx, gy, x, y] = [own(paw[0]), paw[1], own(top[0]), top[1]];
   // The stick runs on through the fist a little, so its butt shows below.
   const len = Math.hypot(gx - x, gy - y);

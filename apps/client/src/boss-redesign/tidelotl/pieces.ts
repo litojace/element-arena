@@ -194,7 +194,7 @@ export function tidelotlPiecesOf(look: LotlLook): PieceSpec[] {
   // On the sand it casts a shade; in the water, the water darkens under it.
   return [
     ...pieces,
-    softOval("shadow", "#021e28", 120, 48, 0.8, 0.7),
+    softOval("shadow", "#021e28", 126, 60, 0.8, 0.7, 0.45),
     softOval("deep", "#052f43", 120, 48, 0.8, 0.95),
     ...water(),
   ];

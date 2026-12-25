@@ -19,6 +19,8 @@ export interface Strip {
   /** How long a triggered state lasts (ms). */
   ms?: number;
 }
+/** Moves the rig holds from a pose flag, not from a trigger. */
+const HELD_MOVES = new Set<AnimationState>(["wave", "victory", "sit"]);
 export const ANGLE = {
   down: Math.PI / 2,
   right: 0,
@@ -117,7 +119,7 @@ export function championMoves(
       for (const c of cells) {
         const rig = c.rig!;
         rig.controller.reset();
-        if (c.strip.move !== "wave" && c.strip.move !== "victory")
+        if (!HELD_MOVES.has(c.strip.move))
           rig.trigger(c.strip.move, start, c.strip.ms ?? 700);
         const end = start + c.t * 1000;
         for (let now = start; ; now = Math.min(end, now + 1000 / 60)) {
@@ -132,6 +134,7 @@ export function championMoves(
               skin: c.strip.skin ?? null,
               greet: c.strip.move === "wave",
               victory: c.strip.move === "victory",
+              sit: c.strip.move === "sit",
             },
             c.x,
             c.y,

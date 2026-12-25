@@ -308,10 +308,11 @@ Three checks run in CI with the visual suite, and two numbers come back
 from players' phones:
 
 - **Effect budget** (`tests/visual/effect-budget.spec.ts`): every champion
-  casts its four skills and its ultimate at a still training dummy, with
-  `Math.random` seeded, and its heaviest frame is judged by the effects
-  engine's own counts (`FxFrameStats`): glow cover, smoke cover and live
-  particles. The limits are about twice the heaviest kit seen (glow 0.30
+  casts its three skills, holds its basic attack and casts its ultimate at a
+  still training dummy, with `Math.random` seeded, and its heaviest frame is
+  judged by the effects engine's own counts (`FxFrameStats`): glow cover,
+  smoke cover, live particles and the points of the shapes drawn (next item).
+  A cast whose effects were never seen fails too. The limits are about twice the heaviest kit seen (glow 0.30
   screens, smoke 0.52, particles 218), because which frame a run catches
   moves a peak by up to about 40%. `EFFECT_BUDGET_MEASURE=1` prints every
   champion's numbers. A second check, for free-for-all, has the four
@@ -321,6 +322,17 @@ from players' phones:
   limits: glow 2.6 screens and smoke 2.9 (about twice the 1.23 and 1.15
   seen), particles 700, the engine's hard cap (583 seen at most). When a
   kit measures heavier than one of the four, it takes its place.
+- **Drawn shapes** (same spec): effects drawn as solid shapes add no glow,
+  so the counts above don't see them. `FxFrameStats.points` adds up the
+  points of every shape on the effect layers, with a circle's or arc's steps
+  as the game's own renderer cuts them (`graphics-list/drawn-points.ts`); it
+  is counted only when a test or the perf overlay reads it. Limits: 40,000
+  for one kit (about twice the heaviest, Mossloth's ultimate, 19,514),
+  11,000 for one basic attack or skill (Pyranda's heaviest, 5,299) and
+  100,000 for four kits at once. The four most drawn kits (Mossloth,
+  Tidefin, Pyranda, Glacelle) have a free-for-all check of their own. To
+  lighten a move, give small shapes fewer points first: Wing Dust's
+  moths, under 30 px wide, went from 7,067 to 3,778 with no change to see.
 - **A real match** (`tests/visual/match-flow-budget.spec.ts`, at High and at
   Low): dressed fighters from the first snapshot, the briefing, then the
   fight. No fighter art may load mid-fight (512 textures before and after),
@@ -499,12 +511,13 @@ what was on screen. Each report now also carries:
 - `longFrames` (22 Dec 2026): the three longest frames over 50 ms, longest
   first. `at` is the second of live play each ended at, `ms` its length,
   `work` our own step in it. Where the browser tells (Chrome and the
-  Android app, `perf/longest-frames.ts`), `main` is how long the page's main
-  thread was busy meanwhile, `script` and `render` (style, layout, paint)
-  how much of that was which, and `by` what started its longest script
-  (`user-callback` is our drawing loop or a timer, `module-script` is code
-  loading). A long frame with a small `main` was waiting on the graphics
-  side.
+  Android app, `perf/longest-frames.ts`), `main` is how much of it the browser's
+  long animation frames covered, waiting included (section 33), `blocked`
+  how long the main thread was really held past 50 ms in them, `script` and
+  `render` (style, layout, paint) how much was which, and `by` what started
+  its longest script (`user-callback` is our drawing loop or a timer,
+  `module-script` is code loading). A long frame with `blocked` near 0 was
+  waiting on the graphics side. Rows before `blocked` came can't say.
 - `near` (22 Dec 2026): the seconds of live play, and the frames that missed
   30 fps (`slow`), within 250 ms of a skill of yours going off or landing
   (`skill`; basics are not counted), of a hit on you (`hit`, which wins
@@ -2210,6 +2223,118 @@ let go, the Plaza's wait for a settled zoom), `tests/unit/rig-rings.test.ts`
 (a rig's tiers: a halo's picture over the halo's layer and under the
 pet's, a side's pictures in the order they were placed).
 
+### 31. What each graphics level keeps (22 Dec 2026)
+
+The owner's rules (CLAUDE.md, "Cosmetics show at every graphics level"):
+what a player owns never disappears; Low cuts sharpness and decorative
+particles first, then background scenery, then other players' cosmetics, and
+your own last; Reduce motion is a still moment that fades, not nothing; High
+and Medium are designed first; warnings and High's smoothness keep their
+limits.
+
+**Low in the menus.** The Lobby, its seats, the Fighters page, the Wardrobe
+and the pick room mount no live rig at Low (it is a Phaser game drawing
+every frame), and the rig is what drew the Aura and the skin's effects. So a
+player at Low saw neither anywhere outside a fight. Now the still fighter
+wears them (`art/still-cosmetics.ts`):
+
+- `art/still-cosmetics-paint.ts` runs the game's own drawing
+  (`drawCollectionAura`, `drawSkinFx`) once, at one moment
+  (`STILL_AT_MS`), on two canvases through `canvasGraphics`: what is behind
+  the fighter and what is in front.
+- They become two pictures in the fighter's own `<svg>` box, on its ground
+  point, so every stage places them right with no CSS of its own. The stage
+  picture (`art/stage-picture.ts`) stays between them.
+- One pair per look (champion, skin, stage, Aura), kept for the visit and
+  shared by every screen (`STILL_BOX`). A side with nothing on it makes no
+  picture.
+- What the first screen shows is painted behind the loading curtain
+  (`stillCosmeticsReady` in `startup-curtain.ts`, within its usual cap). It
+  starts as soon as the curtain sees the Lobby drawn, waits for no idle
+  moment, encodes at once (`art/canvas-png.ts`: `toBlob` took 1 to 3.5 s a
+  picture during a slowed start) and decodes both pictures at the same time.
+- The pictures are PNG, which every iOS the app runs on (15.0 and up)
+  decodes. When the browser still fails to make or show one, the look is
+  painted again, three times in all; after that the next stage to draw it
+  starts over.
+- Any other look waits until the player has stopped on it
+  (`art/quiet-queue.ts`: 350 ms after the last pick, then one step at a time
+  while the browser is idle), then fades in. A fighter swiped past is never
+  painted, and a swipe during the painting puts the rest off.
+- Going to Low with the Lobby open draws its stills again with them; a rig
+  that comes back hides them (`style.css`, `image.still-fx`).
+
+Cost: nothing per frame. Once per new look, four steps, with the CPU slowed
+6 times: usually 4 to 19 ms each, 44 ms at worst (the first Goldmend III
+painted; three looks, five times each). They used to be up to 133 ms
+together, right after the tap. Ten swipes through the Lobby's fighters at
+that speed, three runs: longest task 54 to 65 ms, against 56 to 81 ms on
+main, which paints none, and no task over 50 ms after stopping
+(`scripts/cosmetic-levels/swipe-cost.spec.ts`). Not measured on a real phone.
+
+**The Wardrobe at Low** plays the Entrance, Victory and Ultimate as a still
+moment: a second pair of pictures under and over the worn one
+(`art/still-piece-paint.ts`). A piece's button shows only while that piece is
+worn; there is nothing else for it to change. Pictures are cut to the part
+painted (`art/painted-part.ts`).
+
+**A tap in the Lobby, at Low and with Reduce motion** (24 Dec) plays the
+fighter's Entrance or Victory as the same still picture, behind it and in
+front (`lobby/still-stage.ts`, `stillScene`): in over 350 ms, out over
+450 ms, the times of a fight's. No live rig starts and nothing is drawn per
+frame. A friend who joins shows theirs, one after another when several join.
+Your own two are painted ahead in a queue of their own: the loading curtain
+doesn't wait for them, which held it 1.0 to 1.7 s longer. With the CPU slowed
+6 times, the widest pair (Skyfall, Eclipse), three rounds: painted 1.9 to
+3.2 s after a swipe, in steps of 83 ms at most, the swipe's slowest frame as
+without them (450 to 600 ms either way), and no task over 50 ms after a tap.
+Not measured on a real phone. `tests/visual/lobby-still-stage.spec.ts` also
+checks that no piece lies over a face.
+
+**Reduce motion.** The rig and the Plaza used to stop before their effects.
+Now nothing moves, and everything shows:
+
+- An Entrance or Victory is one picture of its own drawing, at the moment the
+  piece names (`still`) or, for a burst of sparks, a set one
+  (`skins/still-piece.ts`). It is drawn once, then only placed and faded: in
+  over 350 ms, out over 450 ms (`animation/still-moment.ts`,
+  `plaza/plaza-still.ts`).
+- A skin's effects are held at `STILL_AT_MS` (`skins/still-skin.ts`). What a
+  skin sheds is run up once per look and facing, then kept, so Stage I
+  Mythicals, whose effects are only that, show them too. Held,
+  nothing rests on the face: a scan line lies on the chest, and a spark over
+  the eyes or mouth goes behind the head (`restOffFace`).
+- A Mythical pet's aura is held the same way (`pets/mythic-still.ts`), and at
+  Low too, outside a fight.
+
+**Low in a fight: yours last** (`battle/own-first.ts`). Low has room for no
+one's skin light or small effects (`mythicAmbient` 0), nor for a pet's glow
+and aura. Now you keep your own at every level; the others' go first, as on
+Medium, where there is room for one. Measured at Low with every fighter in
+Goldmend III and a Comet King pet, three rounds each: 26.7 to 28.0 ms between
+frames in a duel, 55.0 to 57.1 ms with four players, on the container's
+software renderer (`PERF_QUALITY=low PERF_SKIN=goldmend
+PERF_PET=pet-quillpup-cometking`, `battle-performance.spec.ts`). A player who
+wears neither pays nothing.
+
+**Auto says so.** When Auto lowers the level by itself, one line tells the
+player (`battle/lowered-notice.ts`, `plaza/auto-low.ts`; in the Plaza under the
+header, clear of your fighter): a fight's at its next break, never over live
+play, and not if the level has gone back up by then; the Plaza's at once. How Auto
+chooses is unchanged. Settings' notes for Auto, Low and Reduce motion say what
+stays; phones have no room for them and don't show them.
+
+`tests/visual/still-cosmetics.spec.ts` checks that you and a friend wear
+them at Low, also when graphics drop while the Lobby is open, that yours are
+there when the curtain lifts, also on a phone too busy to be idle or slow
+to decode, that a swipe paints nothing until it stops, and that no skin's
+effects, ultimate, Aura, Entrance or Victory reaches the picture's edge.
+Reduce motion: `tests/unit/still-piece.test.ts`, `rig-still.test.ts`,
+`plaza-still.test.ts`, `mythic-still.test.ts`. A fight at Low:
+`tests/visual/own-cosmetics-low.spec.ts`, `own-first.test.ts`; Auto's line:
+`auto-lowered.test.ts`. Pictures of every screen at every level:
+`scripts/cosmetic-levels/`.
+
 ### 32. A stage's champion at the screen's own pixels (22 Dec 2026)
 
 The owner, on an iPad Pro 13": the Lobby's champion is drawn less sharp than
@@ -2233,6 +2358,12 @@ the other:
 **Now** (`shop-preview.ts`; the Lobby, the Shop, the Wardrobe, the Fighters
 page, the pick room):
 
+- A stage is measured as it is laid out, never as it is seen on the way: the
+  Lobby's row slides its stages down from their old size when a friend joins,
+  and a champion measured then kept a canvas 10 to 40% too large for as long
+  as the party stood (fixed 23 Dec). A resize empties the canvas after the
+  frame's drawing, so it is drawn again in that same frame; until then a
+  champion was gone for one frame each time a friend joined or left.
 - `previewCanvas` gives the canvas exactly the pixels of the box it shows in,
   and that box is whole CSS pixels (`round()` in the stylesheets).
 - `previewTextureScale` paints parts as fine as they are drawn, in quarter
@@ -2296,6 +2427,223 @@ grows, the way back from a match, the Shop, the Wardrobe and the Fighters page),
 `tests/unit/rig-raster.test.ts`, `shop-preview.test.ts`,
 `shop-preview-layout.test.ts` and `render-budget.test.ts`. The measuring
 scripts and the pictures: branch `data/lobby-sharp` (never merged).
+
+### 33. The owner's Moto: what is known, and where it stopped (22 Dec 2026)
+
+A Moto G Stylus 2025 (the Android app, 965×434 at 2.81, 60 Hz) felt "giật
+lag": a light jerking when casting and when being hit. After the camera push
+(#1542) and the taunt prediction (#1543) the owner played four matches on
+build 4925826 and felt no change ("vẫn giật lag như cũ"). Broad tuning for
+this phone stopped there. This is the state of it.
+
+**`main` in a report's `longFrames` is not a busy main thread.** Chrome's
+long-animation-frame entry stays open until the frame is drawn. Tested in
+Chromium with the page idle and only the compositor busy: one entry of
+579 ms, `blockingDuration` 0, no script. So `main` near the whole frame with
+`script` 0 fits a page that waited. `blocked` was added to tell that from
+browser work that is not script (this section's matches have none). `by` can name a script that took under half a
+millisecond of the frame.
+
+**The freeze in the first second.**
+
+| Match (since the app opened) | Freeze | Began, after live play | Our work |
+| ---------------------------- | ------ | ---------------------- | -------- |
+| duel, 1st                    | 364 ms | 0.04 s                 | 4 ms     |
+| duel, 2nd                    | 83 ms  | 0.02 s                 | 2 ms     |
+| raid, 3rd                    | 144 ms | 0.06 s                 | 5 ms     |
+| duel, 1st of another launch  | 598 ms | 0.10 s                 | 5 ms     |
+
+- It is always in the first frames of live play, longest in the first match
+  after the app opens, and the same build froze again on its next launch.
+- Not our script, and not the game's drawing: in a duel replayed in its real
+  order (Low), the fight's start linked no WebGL program, drew with no new
+  pair of program and blend mode, uploaded no texture over 4,096 px and
+  resized no canvas.
+- What does change is the page. The countdown leaves, the browser cuts its
+  layers anew (`#hud`'s from 965×434 to 188×220, and one more for the menu
+  bar), and it paints again what the countdown had held still.
+- **Why it paints so much: the enemy arrow.** The arrow circling your
+  fighter shows on the first live frames and moves every frame. It had no
+  layer of its own, so the browser drew it into the layer of whatever lay
+  over it (the score badge, or the menu button with an opponent standing
+  still) and painted that again at each move.
+- **Most likely cause of the freeze:** the page waits while the browser's
+  compositor or the GPU works through that first repaint after the app
+  opened. Not proven: the cloud container has no GPU compositing, so the
+  freeze itself never showed there.
+
+**The change: on Android each arrow is a layer of its own**, the raid's
+toward an ally and toward an attack's answer too (`match-badge.css`,
+`.arrow-layers`; `arena-scene.ts` marks the frame). Paint tasks a second in
+the same replay (two runs each, software raster):
+
+| Layer of its own                 | Fight's start | Two seconds in |
+| -------------------------------- | ------------- | -------------- |
+| none                             | 50, 51        | 19, 23         |
+| **the enemy arrow**              | **16, 16**    | **3, 3**       |
+| none, opponent standing          | 52            | 5              |
+| the enemy arrow, opponent stands | 15, 16        | 2, 3           |
+
+In a raid with all three arrows on the move: 179 paint tasks in three
+seconds without the layers, **7** with them (one run each).
+
+`#hud` on a layer of its own did as well with an opponent who moved, but
+not with one who stood still (52), and it moved the badge's words by part
+of a pixel. The menu button's or the countdown's own layer did nothing.
+With the arrows' layers boxes stay the same and no pixel changes that an
+eye could see (`tests/visual/arrow-layer.spec.ts`: 2 levels of 255 in an
+arrow's glow; at 3× a dozen edge pixels of two icons, up to 23). A duel's
+page has as many layers as before. iPhone is left alone: it is smooth, and
+no iPhone browser runs here to check it on. Whether the freeze goes, only
+the phone can say.
+
+**Slow frames near hits and skills: cause not known.** Frames over 34 ms, in
+the three duels together: 1.03 a second near a hit on you, 0.86 near your
+own skill, 0.36 near neither. Our work was 4–7 ms in the slowest frames, so
+it isn't game logic or building the draw calls.
+
+- Near a skill the page paints about twice as much (50 tasks a second
+  against 25; four casts, so a rough number): the touch buttons repaint
+  while they cool down.
+- Near a hit it paints no more than elsewhere. The GPU cost of the effects
+  is what is left; it was not measured.
+- Hit corrections don't explain it (the coordinator's count): over 7 days about 20 a minute in this
+  phone's duels and 31 in iPhone duels, whose jank averages 0.000.
+
+- Two hits of the last match (`farHits`: Pyranda against Lumoth, Sandstorm
+  Canyon) left the fighter 65 and 66 px from the push the phone had worked
+  out. Not looked into.
+
+The scripts: branch `data/start-freeze` (data only, never merged).
+
+### 34. A worn scene plays on its own canvas in the Lobby (23 Dec 2026)
+
+After section 32 a fighter wearing a wide entrance or victory still stood
+soft on iPads: 0.63 canvas pixels a screen pixel in Skyfall or Nova on a 13"
+one, 0.75 on an 11" one, and 0.73 to 0.93 in many more once every scene grew
+its own (#1611). The Lobby's canvas held the fighter and the room its scene
+needs, for as long as the piece was worn, and a canvas two to three times the
+fighter's own met the pixel budget (`PREVIEW_PIXEL_BUDGET`).
+
+**Now** the fighter keeps a canvas of its own size, with the room its moves
+need, that no scene ever touches. The scene is drawn on a second one behind
+it (`stage-scene/scene-canvas.ts`), only while it plays:
+
+- The rig draws the entrance or victory it wears on two layers of their own
+  (`FighterRig.worn`): behind the fighter, and in front of it. The one behind
+  goes to the scene's canvas. The one in front stays on the fighter's, over
+  the fighter; what of it reaches past the fighter's canvas goes on on the
+  scene's, where no fighter stands.
+- The scene's canvas covers what the scene reaches (`lobbyPad`) and the
+  screen shows (`stage-room.ts`), and is let go when the last ink is gone.
+- A scene is drawn as finely as it was (`sceneDensityFor`).
+- The scene's canvas stands in a box of its own beside the fighter's
+  (`.stage-scene-place`), under every fighter in a party's row. Inside the
+  fighter's box it lay as high as the fighter, so a friend who joined in a
+  wide entrance hid whoever stood before them (found and mended 24 Dec).
+
+One thing looks different: an Aura, and a Mythical's rings, now lie over the
+part of the scene behind the fighter, where that part used to cover them.
+
+**Tried first: growing the fighter's canvas while the scene plays**, at the
+fighter's sharpness. Nothing could be seen of the switch, but the whole scene
+was then drawn that finely too: 92 ms a frame against 56 in Nova on a 13"
+iPad, 139 against 67 in Supernova.
+
+**What a frame costs** (CPU of the page's and the drawing process, medians of
+three runs of 6 s, software raster, the den and the pet hidden: compare the
+columns, not with a phone; runs differ by a tenth to a quarter), and the
+canvas pixels held, in millions (4 MB each). Before → now:
+
+| Device            | Worn      | Standing, ms | Scene, ms | Standing, M px | Scene, M px |
+| ----------------- | --------- | ------------ | --------- | -------------- | ----------- |
+| iPad Pro 13"      | Nova      | 39 → 44      | 55 → 78   | 4.5 → 4.2      | 4.5 → 6.5   |
+| iPad Pro 13"      | Flurry    | 37 → 48      | 48 → 81   | 4.5 → 4.2      | 4.5 → 8.2   |
+| iPad Pro 13"      | Supernova | 38 → 52      | 68 → 102  | 4.5 → 4.2      | 4.5 → 6.5   |
+| iPad Pro 13"      | Balloon   | 37 → 45      | 49 → 72   | 4.5 → 4.2      | 4.5 → 8.3   |
+| iPad 11"          | Nova      | 32 → 31      | 45 → 58   | 4.5 → 3.0      | 4.5 → 5.5   |
+| iPad 11"          | Flurry    | 37 → 33      | 48 → 60   | 4.5 → 3.0      | 4.5 → 6.9   |
+| iPad 11"          | Supernova | 32 → 34      | 61 → 75   | 4.5 → 3.0      | 4.5 → 5.4   |
+| iPad 11"          | Balloon   | 42 → 30      | 56 → 55   | 4.5 → 3.0      | 4.5 → 7.2   |
+| iPhone 17 Pro Max | Nova      | 27 → 19      | 40 → 38   | 4.5 → 2.1      | 4.5 → 5.7   |
+| iPhone 17 Pro Max | Flurry    | 25 → 22      | 37 → 37   | 3.4 → 2.1      | 3.4 → 5.1   |
+| iPhone 17 Pro Max | Supernova | 26 → 21      | 56 → 60   | 4.5 → 2.1      | 4.5 → 5.6   |
+| iPhone 17 Pro Max | Balloon   | 27 → 23      | 37 → 43   | 3.4 → 2.1      | 3.4 → 5.0   |
+| iPhone 16         | Nova      | 23 → 18      | 34 → 39   | 4.0 → 1.4      | 4.0 → 4.5   |
+| iPhone 16         | Flurry    | 18 → 21      | 26 → 29   | 2.3 → 1.4      | 2.3 → 3.4   |
+| iPhone 16         | Supernova | 23 → 19      | 47 → 50   | 4.1 → 1.4      | 4.1 → 4.6   |
+| iPhone 16         | Balloon   | 20 → 18      | 26 → 28   | 2.3 → 1.4      | 2.3 → 3.3   |
+
+Standing, an iPhone holds about half the canvas it did and works no harder. A
+13" iPad works 15 to 40% harder: that is the sharpness, on the same canvas as
+a fighter who wears nothing. During a scene, for the two or three seconds it
+plays, iPhones cost about what they did (6% less to 17% more), an 11" iPad up
+to 30% more and a 13" one 41 to 71% more, with up to 15 MB more held.
+`sceneDensityFor` is the number to lower if a tablet ever stutters there: the
+scene gets softer, never the fighter. Not measured on a real iPad or in Safari.
+
+Tests: `tests/visual/scene-canvas.spec.ts` (every frame of a scene on an iPad
+and an iPhone; friends joining and leaving while three play; what crosses the
+fighter's canvas edge), `lobby-rig-edges.spec.ts` (every entrance, none cut),
+`tests/unit/stage-room.test.ts` and `lobby-pad.test.ts`.
+
+### 35. What a drawn shape costs the processor (22 Dec 2026)
+
+Skill effects are Phaser Graphics: lists of commands that `graphics-render.ts`
+turns into triangles every frame. With a big ultimate on the court that is most of
+a busy frame: working out points, asking whether a path is convex, cutting it
+into triangles, and writing each triangle through a chain of calls. Three
+things make it cheap without any change to an effect's code:
+
+- **Vertices go straight into the buffer** (`graphics-list/vertices.ts`): the
+  same ones Phaser writes, to the byte (`tests/unit/graphics-vertices.test.ts`
+  holds the two together).
+- **A filled ellipse or circle is one command**, not a path of points.
+- **Convex or not** is answered without angles, and a dot up to 3 pixels of
+  radius is an octagon.
+
+An effect's code can choose three more:
+
+- **What stands still: `StillDrawings`** (`graphics-list/still-drawings.ts`). A thing that
+  looks the same frame after frame (a hedge, a drift, a scorch mark) is cut
+  once and then only put in place: `stills.put(g, name, x, y, alpha, draw)`.
+  The name must say everything its look depends on but its place and alpha.
+  Things that change size are drawn once too, with `wider` and `higher`, if
+  they have no lines (a line would grow with them).
+- **What is long between two edges: `BandShape`** (`graphics-list/band-shape.ts`). A
+  ribbon, a tongue of fire, a vine, a band of light: `begin()`, `add()` a
+  station at a time, `fill(g)`. As a path it isn't convex, and has to be cut
+  into triangles anew each frame.
+
+- **What is many small shapes: `PictureSheet`**
+  (`graphics-list/picture-sheet.ts`, 24 Dec 2026). A still drawing saves the
+  cutting, but the graphics card still paints every triangle: its edges, and
+  what lies hidden under another. A picture sheet paints such drawings on one
+  texture, once, and puts each as one flat shape close round it. It pays for
+  a thing of many overlapping pieces that doesn't change, fade or take
+  another colour; for a few large shapes a still drawing is the lighter.
+
+All three draw the plain way where Phaser's own renderer reads the list (its
+Canvas renderer, or another version of Phaser).
+
+Mossloth's garden (`ultimate-fx/garden-pictures.ts`: bed, hedge, flower heads)
+is the first on a sheet. Milliseconds a frame takes with the garden in full
+growth, painted by the processor in the cloud container (no graphics card,
+so only the share saved carries over to a phone), two runs each:
+
+| Level | Court alone | With the garden, before | After | Triangles' corners, before → after |
+| ----- | ----------- | ----------------------- | ----- | ---------------------------------- |
+| Low   | 9           | 21.3                    | 15.9  | 15,200 → 7,100                     |
+| High  | 22          | 47.4                    | 37.6  | 20,300 → 10,600                    |
+
+The drawing methods are replaced for the whole page, but the menus' stages (the
+Lobby's, the Shop's, a fighter's page) are games of their own on Phaser's Canvas
+renderer, which can't read our commands: a layer not drawn by WebGL gets
+Phaser's own methods (`graphics-list/webgl-layer.ts`). Without that, a stage was
+right until the first match and wrong after it.
+`tests/unit/graphics-canvas-games.test.ts` asks for a call of every method the
+renderer replaces, and `tests/visual/stages-after-match.spec.ts` compares every
+worn piece on those stages before and after a match.
 
 ## Historical results (0.5 CPU / 512 MB, 15 snapshots a second)
 
@@ -2472,3 +2820,154 @@ frame time), and account 1's finding that the 2× sprites'
 `imageSmoothingQuality = "high"` draws are about 70% of Plaza script time;
 the script cost is roughly 0.2 ms a visitor unthrottled, and that is the
 first place to look to go past 50.
+
+## A fight on tape: comparing two builds' frames (24 Dec 2026)
+
+`PERF_GPU=1` of `tests/visual/battle-performance.spec.ts` plays one fight in
+real time to compare two checkouts: `PERF_QUALITY=low|high`, `PERF_SECONDS=12`,
+and `PERF_SQUAD` with four champions' ids (`mossloth,terradon,tidefin,auralynx`;
+`heavy` as before). CI doesn't set it: its profiles are unchanged.
+
+Since 24 Dec the fight is worked out before its clock starts, and each frame
+first takes the snapshots due by then, as a page takes what a server of its
+own has sent. Before, a timer in the page worked the fight out as it went.
+Painting on the CPU keeps that page busy all the time, so the timer waited:
+in 27 to 45% of the frames the fight was more than 0.2 s behind the clock, at
+worst 2.5 s, and then it rushed. Two builds froze at different moments, so
+they never drew the same fight. The check that the sample follows the
+server's clock compares only the sample's two ends, and mostly passed; a
+second one now asks it of every frame (`worstBehindMs`). The first check and
+its limit are as they were.
+
+It was found by a contradiction: main 7f3184f59 against the redrawn moves
+(c33b068ae), Auralynx, Mystowl, Glacelle and Tidefin at High. Live, 17 to 23%
+more time between frames; the same fight stepped frame by frame on both
+sides, 6% less paint. With each frame taking what is due, the live fight and
+one stepped at the live frames' own times draw the same vertices, second by
+second. The rounds of every way of playing it, the discarded ones too, are in
+`effect-cost/raw/` on the branch `claude/skills-upgrade-a-pictures`.
+
+A build can weigh less than another at 30 frames a second and more at 12:
+effects made of many short strokes and glows thin out when frames get long,
+and drawn shapes do not. So compare at the frame rate the fight really has.
+
+The match also opens in its countdown now, and waits for the effects'
+rehearsal, so that both builds start the fight as a player's phone does. The
+server's own work is left out of the frames: no player's page does it.
+
+### The redrawn moves against 1.1: the verdict (24 Dec 2026)
+
+Main c05b28971 (what 1.1 players have) against the 18 champions' redrawn moves
+with every saving that changes no picture. Three squads of four dear kits,
+every ultimate cast as soon as it is charged, six rounds of each, all on the
+clock. **These are not a phone's milliseconds**: a cloud container, 4 cores of
+an Intel Xeon at 2.3 GHz, Chromium painting on the CPU. Read the change, not
+the size. Median frame, mean change and its 95% range:
+
+|                              | Low                        | High                      |
+| ---------------------------- | -------------------------- | ------------------------- |
+| Time between frames          | +5.8%, +2.4 ms [−0.2, 5.1] | +3.1%, +2.4 ms [0.5, 4.4] |
+| The browser's work, all told | +2.2 ms [−0.2, 4.5]        | +0.5 ms [−1.7, 2.4]       |
+| Our script                   | +21%, +1.0 ms [0.7, 1.3]   | +17%, +1.0 ms [0.8, 1.2]  |
+| Our script, 95th percentile  | +22%, +1.8 ms [1.2, 2.4]   | +20%, +2.0 ms [1.6, 2.5]  |
+
+The aim was +5% at Low and +10% at High. The time between frames is there
+at High and at the line, within the error, at Low. The script is not, and was
+accepted: players' phones report 3 to 4 ms of it at the median (Android, 8–24
+Dec), so it is about 1 ms of a 16.7 ms frame.
+
+- **What the moves cost** is edges: more, smaller shapes. They cover about
+  the same pixels as before (−9 to +8%), in fewer draws at Low. Painting on a
+  CPU charges for edges; a graphics chip should charge little, but no phone
+  has been measured.
+- **What saved the most** was not in the moves. An ultimate's dim and its wash
+  of colour were two layers over the whole view; `screen-veil.ts` lays them as
+  one, with no pixel more than 2 steps of 255 away. A frame that shows it takes
+  19.5 → 13.7 ms at Low and 49 → 34.5 ms at High here. **Count the layers over
+  the whole view first**: they are the dearest thing a frame paints.
+- **Six kits of 18** are over their share of the limit at Low by themselves
+  (Mossloth, Tidefin, Terradon, Lumoth, Auralynx, Pangrove), one at High
+  (Mossloth). All 18 together paint about as much as before.
+- **Trimming the moves' art** at Low was tried in ten places and turned down:
+  0.04 to 0.25 ms each, and three looked worse. The first thing to switch off
+  if phones fall short at Low is the dim and wash itself (about 2 ms more a
+  frame here): `Fx.drawUltimate`.
+
+The table was measured before Overgrowth's garden stood as pictures
+(section 35). That takes about half of what the garden adds to a frame, 5 of
+12 ms at Low and 10 of 25 at High here, and no squad has been timed with it.
+
+Every round, the tools and the pictures: `effect-cost/` on the branch
+`claude/skills-upgrade-a-pictures` (`GAINS.md`, `ART-CUTS.md`).
+
+**The slow frames** (script over 16.7 ms; 7 of 4,847 frames at Low and 15 of
+2,659 at High, nearly all in the squad of Voltkit, Cindrake, Tidefin and
+Lumoth) are the opening rush, not one move. All but one of that squad's came in
+its first 3.6 seconds, when four fighters cast everything they have at once: at its fullest
+second a frame of 2.0 (stepped frame by frame) draws 126 thousand vertices at High (main 73), a second
+later 46. A processor profile shows no build, load or first paint in them, and
+rehearsing every move twice behind the loading screen changed nothing. The
+largest part is Riptide, about 40 of the 126 (its foam lip 17); its discs
+already have as few corners as still look round. So fewer slow frames would
+take less foam, not a cache.
+
+### Checking it on real phones, in a few minutes
+
+One Android and one iPhone, on the version that has the redrawn moves.
+
+1. Turn the read-out on: tap the title **Graphics** in Settings five times
+   within 3 seconds ("Frame rate read-out on"). In a browser, `?perf=1` in the
+   address does it too.
+2. Settings → Graphics: **Auto**. PLAY → **Free-for-all**, as **Voltkit**. Bots
+   fill the empty seats. Stay near the others and cast the ultimate each time
+   it is ready.
+3. Take a screenshot while ultimates are on screen, and one near the end.
+4. The same again with Graphics on **Low**.
+
+The read-out's first line is the last second: `58 fps p95 21ms stut 0%`.
+`p95`: 95 frames of 100 were shorter than this. `stut`: the share of the time
+spent in frames that missed 30 a second. The second line starts with the
+level Auto has picked. A 90 Hz screen that misses frames is held to an even
+45 fps on purpose (`frame-cap.ts`): that is fine.
+
+|      | Fine                              | Too slow                          |
+| ---- | --------------------------------- | --------------------------------- |
+| Auto | 45 fps or more, `stut` under 5%   | Auto falls to Low and stays there |
+| Low  | 45 fps or more, `p95` under 33 ms | `stut` 5% or more in both matches |
+
+Low too slow: look at the match's own report, saved as it ends (section 10),
+before changing anything. `workP95` under 16.7 ms with long frames means the
+graphics chip can't keep up: switch the dim and wash off at Low first.
+`workP95` over 16.7 ms means our script: that switch won't help. Play one
+match on 1.1 on the same phone if there is doubt: what it does there is what
+2.0 is held to.
+
+## Steps go out on time on a busy page (23 Dec 2026)
+
+Your steps go out on a timer (`battle-input-clock.ts`). When every frame
+fills the page, Chromium draws first and runs the timer late, about once in
+two frames, and a wake sends three steps at most. So steps came in bunches,
+and under about 15 fps some were never sent: the server holds your fighter
+still on a tick with no input, so it ran slower than its speed. Now each
+frame of a fight also asks the clock (`frame()`), before it draws. The
+deadlines are the same, so nobody gets a step early or an extra one, and the
+server's queue and limits don't change.
+
+A duel on Low, 852×393, in the cloud container's Chromium (CPU renderer), 8 s
+each; "busy" is a page that works that long every frame. Two runs each:
+
+|                | fps before / after | steps a second, before | after      | longest 5% of gaps, before | after       |
+| -------------- | ------------------ | ---------------------- | ---------- | -------------------------- | ----------- |
+| CPU 4× slower  | 28, 27 / 28, 27    | 29.9, 30.0             | 29.9, 29.9 | 86, 90 ms                  | 50, 48 ms   |
+| CPU 8× slower  | 20, 16 / 22, 21    | 30.6, 25.8             | 29.9, 30.1 | 109, 150 ms                | 63, 62 ms   |
+| CPU 12× slower | 14, 9 / 11, 15     | 21.2, 13.0             | 29.7, 30.0 | 145, 282 ms                | 117, 79 ms  |
+| Busy 60 ms     | 12, 12 / 12, 12    | 16.2, 15.5             | 30.1, 30.0 | 172, 173 ms                | 86, 86 ms   |
+| Busy 120 ms    | 7, 7 / 7, 7        | 7.1, 6.9               | 30.0, 30.3 | 293, 293 ms                | 142, 143 ms |
+
+`battle-frame-time.spec.ts` holds this: at five frames a second every frame
+sends a step. Without `frame()`, 6 to 10 of its 12 frames send none (8 runs).
+
+Who it helps: of the 116 match reports kept since 1 Dec, 115 ran at 55 fps or
+more, their steps on time (median `sendGapP95` 38 ms). The one slow match
+(25.6 fps) had 88 ms. Not checked: a real slow phone, and Safari, whose
+timers may wait differently.

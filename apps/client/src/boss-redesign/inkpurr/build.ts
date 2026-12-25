@@ -2,6 +2,7 @@
 // in each drawn view.
 import type { InkBuild, InkPaw, InkSide } from "./skeleton";
 import { VIEWS, add, vec } from "../kit/view";
+import { comesOut } from "../kit/edge";
 import { middleOf, rim, underside } from "../kit/mass";
 import { beadsFrom } from "./boil";
 import { eyesAt, gemAt, mouthAt } from "./face";
@@ -75,6 +76,13 @@ export function buildOf(d: Measures): InkBuild {
     eyes: [0, 1, 2].map((v) => eyesAt(d.face, v)),
     gem: [0, 1, 2].map((v) => gemAt(d.face, v)),
     mouth: [0, 1, 2].map((v) => mouthAt(d.face, v)),
+    past: VIEWS.map((V, v) => {
+      if (v < 3) return undefined;
+      const edge = rim(d.body, V),
+        x = V.at(vec(0, 0, d.face.radius)).x,
+        from = (y: number) => comesOut(edge, { x, y }, v);
+      return { gem: from(d.face.gem), mouth: from(d.face.mouth) };
+    }),
     joints: SIDES.map((side) => ({
       key: `ear${side}`,
       piece: (v: number) => `ear_${v}_${side}`,

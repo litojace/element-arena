@@ -6,23 +6,27 @@ import { paintFur } from "../kit/fur";
 import { paintSolid } from "../kit/solid";
 import { VIEWS, add, vec, type Vec } from "../kit/view";
 import type { Box } from "./body";
-import { LEG_FUR, furOf } from "./coat";
+import { LEG_FUR, LEG_WOOL, furOf } from "./coat";
 import type { Materials } from "./palette";
-import { LIMB } from "./shape";
+import { FAR_LIMB, LIMB } from "./shape";
 
-export const LEG_BOX: Box = [-38, -34, 38, 60];
-/** Where it melts into the body. */
-export const HIP = { x: 0, y: -22, r: 19, core: 0.6 };
+export const LEG_BOX: Box = [-38, -74, 38, 60];
+/** Where its long wool grows: below the elbow, down to the foot. */
+const WOOL_BOX: Box = [-38, -3, 38, 26];
+/** Where it melts into its root, outline and all: whole from the elbow down. */
+export const HIP = { x: 0, y: -46, r: 63, core: 0.5 };
 /** The nails, round the front of the foot (degrees from straight ahead). */
 const NAILS = [-51, -17, 17, 51].map((deg) => (deg * Math.PI) / 180);
 
 export function paintLeg(ctx: Ctx, view: number, far: boolean, m: Materials) {
   const V = VIEWS[view],
+    limb = far ? FAR_LIMB : LIMB,
     coat = furOf(m, {
       shaded: (p) => smooth(-24, -46, p.y) * 0.45 + (far ? 0.8 : 0.1),
     });
-  paintSolid(ctx, LIMB, V, coat);
-  paintFur(ctx, LIMB, V, coat, LEG_FUR, LEG_BOX);
+  paintSolid(ctx, limb, V, coat);
+  paintFur(ctx, limb, V, coat, LEG_FUR, LEG_BOX);
+  paintFur(ctx, limb, V, coat, LEG_WOOL, WOOL_BOX);
   paintNails(ctx, view, vec(0, -39, 4), far, m);
 }
 /** The four nails round the front of a foot whose middle is at `foot`. */

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import {
   creatureLayers,
@@ -8,15 +8,21 @@ import { PYRANDA_SWEAT_SKINS } from "../../apps/client/src/skins/pyranda-sweat";
 import { pyrandaMarks } from "../../apps/client/src/champion-markings";
 import { creaturePalette } from "../../apps/client/src/creature-palette";
 import { withoutMarks } from "../../scripts/skins/head-shape-measure";
+import { drawClassic, drawInUse } from "./classic-cast";
 
 // Owner, 8 Dec: the sweat drop was hidden by the ear, the side view needed
 // one too, and each skin turns it into something of its own, finished by
 // its rarity.
 const SKINS = CHAMPION_SKINS.filter((s) => s.champion === "pyranda");
 const look = (skin: string) => ({ skin }) as never;
-const DROP_FILL = 'fill="#bfeaff"';
 
-describe("Pyranda's sweat drop", () => {
+describe.each([
+  ["2.0", drawInUse, 'fill="#c4ecff"'],
+  ["version 1", drawClassic, 'fill="#bfeaff"'],
+] as const)("Pyranda's sweat drop, %s", (_, draw, DROP_FILL) => {
+  beforeAll(() => draw());
+  afterAll(drawInUse);
+
   it("draws over the ears in front, so the ear never covers it", () => {
     // The ears tuck behind the head (the far ears' layer, drawn first); the
     // drop rides the head (owner, 9 Dec: in the ears' layer it swung off the
@@ -26,7 +32,7 @@ describe("Pyranda's sweat drop", () => {
     expect(layers.earFar).not.toContain(DROP_FILL);
     expect(layers.ears).not.toContain(DROP_FILL);
     expect(withoutMarks(layers.head)).not.toContain(DROP_FILL);
-    expect(withoutMarks(layers.head)).toContain("<ellipse");
+    expect(withoutMarks(layers.head)).toMatch(/<(ellipse|path)/);
   });
 
   it("shows on its left temple: in the left view, not the right", () => {

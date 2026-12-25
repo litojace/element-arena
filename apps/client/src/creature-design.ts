@@ -2,6 +2,7 @@ import { underEarLayer } from "./skins/band-round-ear";
 import { onRaisedArm } from "./skins/arm-seat";
 import { onRaisedShoulder } from "./skins/shoulder-seat";
 import { sleeveOf } from "./skins/sleeves";
+import { underMantle } from "./skins/under-mantle";
 import { headSeat } from "./skins/head-seat";
 import { CHAMPION_LINE_MAX, CHAMPION_OUTLINE, outlined } from "./art-outline";
 import {
@@ -16,7 +17,7 @@ import {
 import { styleHalcyraBeak } from "./skins/halcyra-beaks";
 import { FACE, FRAME } from "./art/creature-scale";
 import { fightingEye, fightingLight, focusBrow } from "./art/focus-brow";
-import { takeOffHeld } from "./art/held-piece";
+import { pieceTakenOff, reforge, takeOffHeld } from "./art/held-piece";
 import { layPattern } from "./art/pattern-over";
 import {
   creaturePalette,
@@ -34,11 +35,14 @@ import { eyeDepthFor, irisColour, irisDepthSvg } from "./skins/eye-depth";
 import { goldmendStageSvg } from "./skins/modern-goldmend";
 import { wearGoldmendAngel } from "./skins/goldmend-angel";
 import { goldmendHead } from "./skins/goldmend-heads";
+import { creatureParts, frontPartOrder } from "./art/creature-part-order";
 import { UNDER } from "./skins/rare-fashion";
+import { HEAD_MARK } from "./art/head-mark";
 import { mark, markGroup } from "./art/marks";
 import { SKIN_ART, accessorySvg, type SkinArt } from "./skins/skin-art";
 import { redesignOf, type ArmPose } from "./champion-redesign/registry";
 import { layRedesign } from "./champion-redesign/draw";
+import { liftOverClothes } from "./champion-redesign/over-clothes";
 import { usedDefs } from "./champion-redesign/used-defs";
 /**
  * Original TussleTails creatures, authored as separately animated layers for the
@@ -109,30 +113,7 @@ export function skinPieceLayer(
   if (own === "wings" && BACK_PIECE_LAYER.has(id)) return "backpiece";
   return own;
 }
-/**
- * Marks a piece drawn in the head's layer that is no part of the head's
- * outline (Pyranda's sweat drop): the head-outline measure leaves it out
- * (scripts/skins/head-shape-measure.ts).
- */
-export const HEAD_MARK = 'data-head-mark="1"';
-export const creatureParts: CreaturePart[] = [
-  "tail",
-  "wings",
-  "backpiece",
-  "legL",
-  "legR",
-  "body",
-  "armL",
-  "armR",
-  // Drawn behind the head in front too: ears that tuck behind it (Pyranda).
-  "earFar",
-  "head",
-  "ears",
-  "eyes",
-  "scarf",
-  "flame",
-  "hat",
-];
+export { creatureParts, frontPartOrder };
 export const PROPORTIONS: Record<CreaturePart, typeof FACE> = {
   tail: FRAME,
   wings: FRAME,
@@ -601,6 +582,11 @@ export function creatureLayers(
             : soft(
                 `${e(68, 108, 8, 4.5, blushColor)}${e(132, 108, 8, 4.5, blushColor)}`,
               );
+  /**
+   * Whose version 1 drawing to write: nobody's when the champion has its 2.0
+   * body (layRedesign, below), which would only throw it away.
+   */
+  const classic = redesignOf(id) ? null : id;
   const layers: Record<CreaturePart, string> = {
     tail: "",
     wings: "",
@@ -662,7 +648,7 @@ export function creatureLayers(
   };
   // Per-creature anatomy (evolved forms). Each block only replaces the parts
   // that make the creature distinct.
-  if (id === "voltkit") {
+  if (classic === "voltkit") {
     // Storm glider: big tufted ears, flight goggles, dark glider stripe and
     // eye rings, a storm-blue kerchief, circuit-lit membranes and a bolt tail.
     // Round glider ears (tilted out) with a cyan inner glow.
@@ -671,7 +657,7 @@ export function creatureLayers(
       return `<ellipse cx="${x(40)}" cy="58" rx="19" ry="20" fill="${body}" transform="rotate(${dir * 18} ${x(40)} 58)"/><ellipse cx="${x(40)}" cy="60" rx="11" ry="12" fill="${p.light}" stroke="none" transform="rotate(${dir * 18} ${x(40)} 60)"/><ellipse cx="${x(40)}" cy="62" rx="5" ry="6" fill="${p.glow}" stroke="none" opacity=".45"/>`;
     };
     layers.ears = ear(-1) + ear(1);
-    layers.head = `${e(100, 88, 41, 33, face)}${e(79, 93, 17, 17, p.dark).replace("/>", ' opacity=".22" stroke="none"/>')}${e(121, 93, 17, 17, p.dark).replace("/>", ' opacity=".22" stroke="none"/>')}${path("M64 98Q100 128 136 98Q128 119 100 121Q72 119 64 98Z", p.light, ' stroke="none"')}${path("M96 70Q100 66 104 70L102 86Q100 88 98 86Z", p.dark, ' stroke="none" opacity=".75"')}${highlight(68, 76, 18)}${mouth}`;
+    layers.head = `${e(100, 88, 41, 33, face)}${path("M64 98Q100 128 136 98Q128 119 100 121Q72 119 64 98Z", p.light, ' stroke="none"')}${path("M96 70Q100 66 104 70L102 86Q100 88 98 86Z", p.dark, ' stroke="none" opacity=".75"')}${highlight(68, 76, 18)}${mouth}`;
     // Goggles pushed up on the forehead.
     layers.flame = `${path("M60 72Q100 54 140 72L138 79Q100 62 62 79Z", p.accent)}${e(84, 66, 11, 9, p.accent)}${e(116, 66, 11, 9, p.accent)}${e(84, 66, 7.5, 6, jewel)}${e(116, 66, 7.5, 6, jewel)}${line("M80 63Q83 61 86 62M112 63Q115 61 118 62", "#ffffff", 2, 0.9)}`;
     layers.eyes = frontEyes(p.accent);
@@ -680,7 +666,7 @@ export function creatureLayers(
     layers.body = `${e(100, 138, 29, 28)}${e(100, 143, 17, 19, pearl)}${highlight(80, 124, 16)}`;
     layers.scarf = `${path("M72 118Q100 128 128 118L127 126Q100 136 73 126Z", p.accent)}${path("M100 128L92 142L100 139L108 142Z", p.accent)}${path("M100 125L97 131H101L99 136", "none", ` stroke="${p.glow}" stroke-width="2" stroke-linecap="round"`)}`;
   }
-  if (id === "cindrake") {
+  if (classic === "cindrake") {
     // Magma drake: curled horns, a tall three-tongue crest, sprouted
     // ember wings, a plated belly with lava seams, a bracer and a fire-tipped tail.
     const horn = (dir: number) => {
@@ -697,7 +683,7 @@ export function creatureLayers(
     layers.armL = `${hand(67)}${path("M57 144H77V150H57Z", p.accent)}<circle cx="67" cy="147" r="2.2" fill="${p.glow}" stroke="none"/>`;
     layers.tail = `${tailPath("M124 152Q164 162 178 138Q184 120 170 108Q166 126 154 134Q140 142 122 140Z", body)}${tailPath("M170 108Q156 96 164 80Q168 92 174 92Q174 80 182 72Q186 92 180 106Z", jewel)}${tailPath("M171 104Q166 96 170 88Q174 96 177 98Z", "#fff3b8", ' stroke="none"')}<circle cx="${tailX(152)}" cy="138" r="4" fill="${shine}" stroke="none"/>`;
   }
-  if (id === "tidefin") {
+  if (classic === "tidefin") {
     // Tide corsair: long feathered gill fronds, a bandana with streaming
     // tails and a shell knot, a coral fin-blade, a sash and a spotted fin tail.
     const frond = (x: number, y: number, dx: number) =>
@@ -720,7 +706,7 @@ export function creatureLayers(
     // Marked as held, so a skin can hand it something else (SkinArt.heldOff).
     layers.armR = `<g data-held="1">${blade(131)}</g>${hand(131)}`;
   }
-  if (id === "auralynx") {
+  if (classic === "auralynx") {
     // Ascendant lynx monk: tall ears with crystal tips, a forehead gem, a
     // beaded mane, crystal gauntlets and a halo of orbiting shards.
     const ear = (dir: number) => {
@@ -751,7 +737,7 @@ export function creatureLayers(
     layers.wings = `<ellipse cx="100" cy="115" rx="74" ry="46" fill="none" stroke="${p.glow}" stroke-width="1.4" stroke-dasharray="3 7" opacity=".45"/>${shard(-2.6, 74, 9)}${shard(-0.5, 74, 7)}${shard(0.9, 74, 8)}${shard(2.4, 74, 6)}`;
     layers.tail = `${tailPath("M124 148Q144 152 148 138Q140 132 124 140Z", body)}${tailPath("M140 134Q148 134 148 140Q146 146 140 146Z", p.accent, ' stroke="none"')}`;
   }
-  if (id === "lumoth") {
+  if (classic === "lumoth") {
     // Luna moth: feathered antennae, four-lobed wings with eye-spots and
     // glitter, a cloud ruff and a fluffy forelock.
     // The stalks start under the head, toward the ears' joint, and tuck
@@ -786,7 +772,7 @@ export function creatureLayers(
     layers.scarf = `${path("M64 130Q68 116 80 124Q84 112 94 120Q100 108 106 120Q116 112 120 124Q132 116 136 130Q122 146 100 144Q78 146 64 130Z", p.accent)}${line("M80 132Q90 136 100 134Q110 136 120 132", "#dff7ee", 2, 0.9)}`;
     layers.body = `${e(100, 138, 29, 28)}${e(100, 143, 17, 19, pearl)}${line("M84 150Q100 156 116 150M86 160Q100 165 114 160", p.mid, 2, 0.7)}`;
   }
-  if (id === "mystowl") {
+  if (classic === "mystowl") {
     // Astral owl: starred horn tufts, a heart-shaped facial disc, a radiant
     // third eye under a crescent, and a star-lined cloak of wings.
     const tuft = (dir: number) => {
@@ -815,7 +801,7 @@ export function creatureLayers(
     );
     layers.tail = `${tailPath("M118 156Q136 176 156 166Q148 160 152 152Q140 158 132 150Q130 156 120 150Z", body)}${tailPath("M140 160L146 164", "none", ` stroke="${p.light}" stroke-width="2"`)}`;
   }
-  if (id === "terradon") {
+  if (classic === "terradon") {
     // Young tortoise boy with a champion-like oval face, sprout, mossy shell,
     // and short, sturdy limbs.
     const flower = (x: number, y: number, c = "#ffb3d1", r = 3.4) =>
@@ -840,7 +826,7 @@ export function creatureLayers(
     layers.armR = arm(126);
     layers.tail = `${tailPath("M128 152Q142 156 152 164Q142 168 126 160Z", body)}`;
   }
-  if (id === "duskveil") {
+  if (classic === "duskveil") {
     // Lantern wraith: a tall tattered hood with a star stitch, a void face,
     // a crescent clasp, a ragged robe and a lantern swinging from a crook.
     const hood =
@@ -867,7 +853,7 @@ export function creatureLayers(
     // Lantern on a crook, hanging from its tip; the rig swings this layer.
     layers.tail = `${mark(tailPath("M126 150Q150 148 156 120Q160 98 172 92Q180 92 180 100", "none", ` stroke="${p.dark}" stroke-width="4" stroke-linecap="round"`), "seam")}${line(`M${tailX(180)} 100V106`, p.dark, 2)}<circle cx="${tailX(180)}" cy="118" r="17" fill="${shine}" stroke="none"/><g data-held="1">${path(`M${tailX(173)} 108H${tailX(187)}L${tailX(185)} 128H${tailX(175)}Z`, p.accent)}${e(tailX(180), 118, 4.5, 7, p.glow)}${e(tailX(180), 120, 2, 3.5, "#ffffff")}${line(`M${tailX(172)} 107H${tailX(188)}M${tailX(174)} 129H${tailX(186)}`, p.dark, 3)}</g>`;
   }
-  if (id === "coilemur") {
+  if (classic === "coilemur") {
     // Ring-tailed lemur: pointed ears, a white face mask with dark eye patches,
     // a copper-banded electromagnet tail, coil bracers and a horseshoe-magnet clip.
     const ear = (dir: number) => {
@@ -890,7 +876,7 @@ export function creatureLayers(
     layers.legL = paw(80, 160, 14);
     layers.legR = paw(120, 160, 14);
   }
-  if (id === "pyranda") {
+  if (classic === "pyranda") {
     const marks = pyrandaMarks(p);
     // Red panda, the "fire fox": white-rimmed ears, white brow spots, tear
     // marks, dark legs and belly, a fluffy tail with a flame tip, and a
@@ -930,7 +916,7 @@ export function creatureLayers(
       })
       .join("")}`;
   }
-  if (id === "glacelle") {
+  if (classic === "glacelle") {
     // Sea angel: a translucent floating body with a glowing orange heart, two
     // frosted wing-flaps, little ice horns and drifting snow crystals. A skin
     // in dark colours or armour draws it solid (SkinArt.solid).
@@ -966,7 +952,7 @@ export function creatureLayers(
       ' opacity=".9" stroke="none"',
     );
   }
-  if (id === "halcyra") {
+  if (classic === "halcyra") {
     // Kingfisher marksman: a swept crest, a long crystal beak, white cheek
     // flashes, an orange chest, feathered wing-arms, small orange feet and a
     // focusing visor ring over one eye.
@@ -996,7 +982,7 @@ export function creatureLayers(
       body,
     );
   }
-  if (id === "sunbara") {
+  if (classic === "sunbara") {
     // Capybara on a sunny day: a broad boxy muzzle, tiny ears, blissful closed
     // eyes, a glowing yuzu with a leaf and sun rays, and a striped bath towel.
     layers.ears = `${e(66, 64, 9, 8)}${e(66, 65, 4.5, 4, p.dark, ' opacity=".55" stroke="none"')}${e(134, 64, 9, 8)}${e(134, 65, 4.5, 4, p.dark, ' opacity=".55" stroke="none"')}`;
@@ -1024,7 +1010,7 @@ export function creatureLayers(
     layers.armL = hand(65);
     layers.armR = hand(135);
   }
-  if (id === "astrabun") {
+  if (classic === "astrabun") {
     // Moon rabbit: tall ears (one folded at the tip), a crescent-moon mark,
     // star pupils, a cotton tail and a wooden mochi mallet with a gold band.
     layers.ears = `${mark(path("M78 64Q64 30 72 8Q84 4 88 30Q90 50 90 62Z", body), "lobe")}${path("M80 58Q72 34 76 16Q82 16 84 34Q86 48 86 58Z", "#ffc6e3", ' stroke="none"')}${mark(path("M110 62Q110 40 118 22Q124 12 134 14Q132 24 126 22Q124 34 124 64Z", body), "lobe")}${path("M114 58Q114 42 120 28L122 58Z", "#ffc6e3", ' stroke="none"')}${mark(path("M118 22Q128 6 146 8Q140 18 128 22Z", body), "lobe")}`;
@@ -1040,7 +1026,7 @@ export function creatureLayers(
     layers.legL = paw(82, 160, 15);
     layers.legR = paw(118, 160, 15);
   }
-  if (id === "wombolder") {
+  if (classic === "wombolder") {
     // Wombat: a wide, squat body, small round ears, a big broad nose, the
     // boulder-hard rump plate it blocks with (on its back), mossy patches,
     // digging claws and a pebble pouch.
@@ -1058,7 +1044,7 @@ export function creatureLayers(
     layers.legL = paw(80, 164, 16);
     layers.legR = paw(120, 164, 16);
   }
-  if (id === "shadopus") {
+  if (classic === "shadopus") {
     // Midnight octopus: a tall mantle with glowing spots, a bandit ink mask
     // over glowing eyes, curling tentacle arms and legs with suckers. (Two
     // ink drips on the floor beside it read as dots beside its shadow, and
@@ -1077,7 +1063,7 @@ export function creatureLayers(
     const curl = "M118 140Q160 150 168 116Q172 96 156 92";
     layers.tail = `${line(curl, p.dark, 15)}${line(curl, body, 11.5)}<circle cx="156" cy="92" r="5.6" fill="${body}"/>`;
   }
-  if (id === "pangrove") {
+  if (classic === "pangrove") {
     // Pangolin: a coat of living leaf scales (cap, back mantle and a long
     // curling tail), a pointed snout with a sap-gold nose, small round ears,
     // big digging claws, and a sprout growing from the crown.
@@ -1156,7 +1142,7 @@ export function creatureLayers(
     layers.legL = paw(81, 162, 14);
     layers.legR = paw(119, 162, 14);
   }
-  if (id === "mossloth") {
+  if (classic === "mossloth") {
     // Three-toed sloth: shaggy sandy fur, a pale face disc with dark eye
     // stripes, a little moss garden on its back and crown (with flowers and a
     // sprout), long arms ending in three hooked claws.
@@ -1228,7 +1214,7 @@ export function creatureLayers(
     layers.legL = paw(82, 162, 13);
     layers.legR = paw(118, 162, 13);
   }
-  if (dir === "down" && id !== "duskveil" && id !== "shadopus")
+  if (dir === "down" && classic !== "duskveil" && classic !== "shadopus")
     layers.head += blush;
   // Pyranda's nervous sweat drop (or its skin's glyph: pyranda-sweat.ts), on
   // its left temple below the ear. In the head's layer, over the ears that
@@ -1236,10 +1222,10 @@ export function creatureLayers(
   // temple while the ears sway (owner, 9 Dec: in the ears' layer it swung
   // off the head with them). Marked as no part of the head's outline, which
   // headwear is fitted to (head-shape.ts): it pokes past the head's edge.
-  if (dir === "down" && id === "pyranda")
+  if (dir === "down" && classic === "pyranda")
     layers.head += `<g ${HEAD_MARK}>${pyrandaSweat(142, 82, p, look?.skin)}</g>`;
-  if (dir === "left" || dir === "right" || dir === "up") {
-    const painted = creatureProfile(id, dir, {
+  if (classic && dir !== "down") {
+    const painted = creatureProfile(classic, dir, {
       palette: p,
       prefix,
       mood,
@@ -1253,7 +1239,7 @@ export function creatureLayers(
     Object.assign(layers, painted.layers);
     defs += painted.defs;
   }
-  // Demo: a redesigned body in place of the champion's own (none by default).
+  // The 2.0 body in place of version 1's (champion-redesign/in-use.ts).
   defs += layRedesign(layers, id, dir, {
     palette: p,
     prefix,
@@ -1263,6 +1249,7 @@ export function creatureLayers(
     lidded: (open, x, w, h, glow) =>
       fightingLight(open, { x, y: 93, w, h, toNose: toNose(x) }, glow),
     feeling: moodEye,
+    glint: (x, y, w, h, own) => ownGlint(own) + finish(x, y, w, h, "glow"),
     solid: !!art?.solid,
     skin: look?.skin ?? null,
     replaced: [...(art?.replaces ?? []), ...(art?.replacesRedesigned ?? [])],
@@ -1312,6 +1299,7 @@ function dressLayers(
   flat: Flat,
   raised: boolean,
 ) {
+  if (!raised) underMantle(id, dir, art, layers, prefix);
   // The champion's own pieces a Mythical swaps for its armour. Anatomy that
   // shares a layer with a swappable piece (Halcyra's beak, on the head-top
   // layer with its forehead gem and visor) is marked data-keep, the
@@ -1330,15 +1318,10 @@ function dressLayers(
   }
   // A skin that hands its champion something else takes the held piece off
   // (Tidefin's fin-blade, Pyranda's chestnut, Duskveil's lantern body).
-  const covered = redesignOf(id) && art.weapon?.covered,
-    off = art.heldOff ? "all" : covered;
+  const off = pieceTakenOff(art, !!redesignOf(id));
   if (off) takeOffHeld(layers, off);
   // A skin's re-forged weapon: Astrabun's mallet handle and head.
-  if (art.weapon)
-    for (const part of ["armR", "armL"] as const)
-      layers[part] = layers[part]
-        .replaceAll('fill="#b37a45"', `fill="${art.weapon.handle}"`)
-        .replaceAll('fill="#d29a5c"', `fill="${art.weapon.head}"`);
+  if (art.weapon) reforge(layers, art.weapon);
   if (art.pattern && !flat && !art.pattern.overCostume)
     layPattern(id, layers, art.pattern, look, prefix, dir);
   const stage = look.stage ?? 1;
@@ -1348,6 +1331,8 @@ function dressLayers(
       .filter((s) => stage >= s.stage)
       .map((s) => s.accessory),
   ];
+  /** How much of a layer is what a skin holds, under a redesigned arm. */
+  const inPaw: Partial<Record<CreaturePart, number>> = {};
   for (const a of extras)
     for (const [own, svg] of accessorySvg(a, id, dir, p, look.skin)) {
       // Headwear rides the head, not an animated crest; a back piece never
@@ -1357,12 +1342,25 @@ function dressLayers(
       const under = svg.startsWith(UNDER);
       const piece = under ? svg.slice(UNDER.length) : svg;
       const g = `<g class="skin-accessory skin-${a}">${raised ? (onRaisedShoulder(id, dir, part, piece) ?? onRaisedArm(id, dir, part, piece)) : piece}</g>`;
-      layers[part] = under && !raised ? g + layers[part] : layers[part] + g;
+      if (!under || raised) layers[part] += g;
+      else {
+        // What a paw closes over keeps its order: a costume's thing, then the
+        // finer pieces on it. Elsewhere the next piece goes under the last.
+        const held =
+          redesignOf(id) && (part === "armL" || part === "armR")
+            ? (inPaw[part] ?? 0)
+            : 0;
+        layers[part] =
+          layers[part].slice(0, held) + g + layers[part].slice(held);
+        inPaw[part] = held + g.length;
+      }
     }
   if (art.mythic)
     for (const [own, svg] of awakeningSvg(art.mythic, stage, id, dir, p)) {
       const part = skinPieceLayer(id, own, own === "flame" ? "" : svg);
-      layers[part] += `<g class="skin-awakening">${svg}</g>`;
+      const under = svg.startsWith(UNDER);
+      const g = `<g class="skin-awakening">${under ? svg.slice(UNDER.length) : svg}</g>`;
+      layers[part] = under ? g + layers[part] : layers[part] + g;
     }
   if (art.goldmend) {
     const seat = headSeat(id, dir);
@@ -1387,6 +1385,7 @@ function dressLayers(
   if (art.pattern && !flat && art.pattern.overCostume)
     layPattern(id, layers, art.pattern, look, prefix, dir);
   for (const [part, keep] of kept) layers[part] += keep;
+  liftOverClothes(layers);
   // Halcyra's beak, made for the skin's figure (skins/halcyra-beaks.ts).
   if (id === "halcyra")
     layers.flame = styleHalcyraBeak(
@@ -1449,7 +1448,7 @@ export function creatureSvgRenderer(
     [...order].reverse().findIndex((p) => FACE_PARTS.includes(p));
   const lowerParts: CreaturePart[] =
     dir === "down"
-      ? ["tail", "wings", "backpiece", "legL", "legR", "body", "armL", "armR"]
+      ? frontPartOrder(id).slice(0, creatureParts.indexOf("earFar"))
       : order.slice(0, firstFace).filter((p) => p !== "scarf");
   const faceParts: CreaturePart[] | null =
     dir === "down" ? null : order.slice(firstFace, lastFace + 1);

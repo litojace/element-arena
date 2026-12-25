@@ -2,9 +2,11 @@
 // when it attacks.
 import type { Ctx } from "../kit/brush";
 import { bow, drawMouth, type MouthShape } from "../kit/mouth";
+import { rim } from "../kit/mass";
+import { vec, type Pt } from "../kit/view";
 import type { Materials } from "./palette";
 import { onHead } from "./place";
-import { MOUTH } from "./shape";
+import { HEAD, HEAD_VIEWS, MOUTH } from "./shape";
 
 export const MOUTHS = {
   smile: { half: 1, line: () => 0, dimple: 1 },
@@ -53,3 +55,19 @@ export const paintMouth = (
     MOUTHS[name],
     m,
   );
+
+/**
+ * Where its breath gathers and leaves: the middle of the round mouth it blows
+ * with. From behind, where the head hides it, the edge of the head it would
+ * come out past.
+ */
+export function blowsFrom(view: number): Pt {
+  const { line, gape } = MOUTHS.o,
+    seen = onHead(view, 0, MOUTH.y(0) + line(0) - gape(0) / 2);
+  if (seen.facing > 0) return { x: seen.x, y: seen.y };
+  const ahead = HEAD_VIEWS[view].at(vec(0, 0, 1)),
+    along = (p: Pt) => p.x * ahead.x + p.y * ahead.y;
+  return rim(HEAD, HEAD_VIEWS[view]).reduce((a, b) =>
+    along(b) > along(a) ? b : a,
+  );
+}

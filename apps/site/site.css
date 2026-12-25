@@ -113,6 +113,8 @@
      page's content starts and ends on each side. */
   --edge-l: max(var(--gutter), env(safe-area-inset-left, 0px));
   --edge-r: max(var(--gutter), env(safe-area-inset-right, 0px));
+  /* The hero gallery's steps, from the window's right edge. */
+  --steps-r: max(12px, env(safe-area-inset-right, 0px));
   /* backdrop.css: where the glyphs' margin ends, clear of the column. */
   --drift-edge: calc(var(--gutter) - 16px);
   /* How wide the hero's words run, and where they end: the ink behind them
@@ -861,9 +863,8 @@ body::before {
   :root {
     --words-w: min(58vw, 560px);
   }
-  /* What's new on one row, left of the gallery's controls. */
+  /* What's new on one row. */
   .hero > .new {
-    max-width: calc(100% - 260px);
     flex-wrap: nowrap;
   }
   .hero-in {
@@ -890,7 +891,6 @@ body::before {
   .new {
     gap: 5px;
   }
-  /* 7 px: with 9, Vietnamese's strip ran under the gallery's pause button. */
   .new-list a,
   .new-list span {
     padding: 0 7px;
@@ -907,9 +907,40 @@ body::before {
     font-size: 1.15rem;
   }
 }
+/* Here the strip is beside the gallery's buttons (narrower, it is above
+   them), so it ends before them: the pause and the steps are 204 px wide
+   together, and 10 px is air. A tag too long for the room takes a second
+   line in its own box, whatever the language. */
+@media (min-width: 760px) and (max-height: 500px) and (orientation: landscape) {
+  .hero > .new {
+    box-sizing: border-box;
+    max-width: calc(100% - var(--steps-r) - 214px);
+  }
+  .new-list a,
+  .new-list span {
+    line-height: 1.3;
+    text-align: center;
+    text-wrap: balance;
+    white-space: normal;
+  }
+}
 @media (min-width: 600px) and (max-width: 759px) and (max-height: 500px) and (orientation: landscape) {
   .lede {
     display: none;
+  }
+}
+/* A short one (360 px tall): the words closer and the title small, so the strip stays clear
+   above the gallery's buttons. */
+@media (min-width: 600px) and (max-width: 759px) and (max-height: 370px) and (orientation: landscape) {
+  .hero {
+    row-gap: 6px;
+    padding-top: calc(var(--bar-h) + env(safe-area-inset-top, 0px) + 4px);
+  }
+  .hero-in {
+    gap: 6px;
+  }
+  .hero h1 {
+    font-size: 2rem;
   }
 }
 
@@ -1007,11 +1038,8 @@ body::before {
 /* A wide window: the steps on the page's right edge, as Play now in the
    bar above them (a phone keeps them in its corner, beside What's new). */
 @media (min-width: 1000px) {
-  .hero-nav {
-    right: var(--edge-r);
-  }
-  .hero-art > .motion {
-    right: calc(var(--edge-r) + 160px);
+  :root {
+    --steps-r: var(--edge-r);
   }
 }
 @keyframes hero-drift {
@@ -1034,7 +1062,7 @@ body::before {
   z-index: 3;
   /* Small, in the bottom corner beside the steps (owner's pick, demo A). */
   left: auto;
-  right: calc(max(12px, env(safe-area-inset-right, 0px)) + 160px);
+  right: calc(var(--steps-r) + 160px);
   bottom: 12px;
   box-shadow: inset 0 0 0 1px var(--line-2);
 }
@@ -1042,7 +1070,7 @@ body::before {
 .hero-nav {
   position: absolute;
   z-index: 3;
-  right: max(12px, env(safe-area-inset-right, 0px));
+  right: var(--steps-r);
   bottom: 12px;
   display: flex;
   align-items: stretch;
@@ -3574,10 +3602,13 @@ a.btn-play:focus-visible::before {
   text-transform: uppercase;
   color: var(--dim);
 }
+/* A name wider than its panel wraps (Japanese has no spaces to break at:
+   スパークダート ran past the edge at 667 px). */
 .move-name {
   margin: 0;
   font-size: 1.9rem;
   line-height: 1;
+  overflow-wrap: anywhere;
 }
 .move-desc {
   color: var(--paper);

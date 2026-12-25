@@ -89,6 +89,23 @@
     height: max(100%, 44px);
     transform: translate(-50%, -50%);
   }
+  /* The reset form's Back to log in sits right above the privacy link: Back's
+     hit area grows up, the link's down, so neither takes the other's taps.
+     (By its id: the list above holds ids, which outweigh a class.)
+     Checked by tests/visual/login-errors.spec.ts. */
+  :root body .auth-back {
+    position: relative;
+  }
+  :root body .auth-back::after {
+    content: "";
+    position: absolute;
+    inset: -8px -8px -2px;
+  }
+  :root body #auth-switch + .auth-legal a::after {
+    top: -2px;
+    height: 44px;
+    transform: translateX(-50%);
+  }
   /* .ui-btn's own hit area is 44 tall but only as wide as the button; these
      square ones are narrower than a finger. */
   /* The scene tabs are narrower than a finger on the smallest phones. */
@@ -191,8 +208,7 @@
       .lobby-card-kicker,
       .recap thead th,
       .home-play-drawer .room-note,
-      .roster-combo-tag,
-      .pf-mastery-chip .ui-ring b
+      .roster-combo-tag
     ) {
     font-size: var(--fs-micro);
   }

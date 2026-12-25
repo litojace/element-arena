@@ -36,9 +36,7 @@ const sizeOf = (of: ReturnType<typeof frame>) =>
 describe("Prismell's redesign", () => {
   afterEach(() => useBossRedesign("prismatail", null));
 
-  it("is off until it is chosen", () => {
-    expect(bossRedesignOf("prismatail")).toBeUndefined();
-    useBossRedesign("prismatail", PRISMELL_A);
+  it("is what the game draws Prismell in", () => {
     expect(bossRedesignOf("prismatail")).toBe(PRISMELL_A);
   });
 
@@ -140,6 +138,20 @@ describe("Prismell's tells", () => {
     expect(shut).not.toContain("shield");
     expect(open).toContain("heart_open");
     expect(open).not.toContain("heart_shut");
+  });
+
+  it("keeps the ring round its shut shell off its face", () => {
+    for (const facing of [0, 1, 2, 3, 4, 5, 6, 7]) {
+      const { images, ringZ, mirrored, view } = frame({ phase: 3 }, facing);
+      const z = (key: string) => images.find((p) => p.key === key)!.z;
+      const where = `view ${view}${mirrored ? " mirrored" : ""}`;
+      expect(ringZ, where).toBeGreaterThan(z("shell"));
+      expect(ringZ, where).toBeGreaterThan(z("heart"));
+      // From the front its neck and head are nearer than the shell.
+      if (view < 3)
+        for (const key of ["neck", "head", "eyes", "mouth", "ant0", "ant1"])
+          expect(ringZ, `${key}, ${where}`).toBeLessThan(z(key));
+    }
   });
 
   it("lays its crest down while it glares, for the rays to show", () => {

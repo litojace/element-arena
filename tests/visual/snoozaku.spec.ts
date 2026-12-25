@@ -7,6 +7,9 @@ import {
   createRoom,
   exposeBattleGame,
 } from "./helpers";
+import { drawAttacksAnew } from "./boss-attacks";
+import { piecesOf } from "./boss-pieces";
+import { CLASSIC } from "./cast";
 
 // Snoozaku, the dream-eating baku (the "somnara" raid), in the real raid
 // scene on the Cloud Deck: its atlas is painted once when the scene starts,
@@ -64,9 +67,10 @@ const hold = (page: Page) =>
     for (let i = 0; i < 4; i++)
       await new Promise((r) => requestAnimationFrame(r));
   });
+const ATLAS = CLASSIC ? "snoozaku-atlas" : "snoozaku-atlas-a";
 /** The baku's rig this frame: facing, view, expression, visible images, atlas size. */
 const rig = (page: Page) =>
-  page.evaluate(() => {
+  page.evaluate((atlas) => {
     const scenes = (window as any).__battle.scene.getScenes(true);
     const list = scenes.flatMap((s: any) => s.children.list);
     const root = list.find((o: any) => o.name === "snoozaku-boss");
@@ -74,8 +78,8 @@ const rig = (page: Page) =>
       .flatMap((c: any) => c.list ?? [])
       .filter((o: any) => o.visible && o.alpha > 0.01);
     const tex = scenes
-      .map((s: any) => s.textures.get("snoozaku-atlas"))
-      .find((t: any) => t && t.key === "snoozaku-atlas");
+      .map((s: any) => s.textures.get(atlas))
+      .find((t: any) => t && t.key === atlas);
     const src = tex?.getSourceImage();
     return {
       visible: !!root?.visible,
@@ -87,7 +91,7 @@ const rig = (page: Page) =>
       atlasBytes: src ? src.width * src.height * 4 : 0,
       root: root ? { x: root.x, y: root.y, s: root.scaleX } : null,
     };
-  });
+  }, ATLAS);
 /** Turn the boss to face a raider placed at `angle` (screen radians). */
 const face = (page: Page, angle: number) =>
   page.evaluate((angle) => {
@@ -147,7 +151,8 @@ test("Snoozaku stands in eight facings from one atlas, a few images each", async
       seen.push(r.facing);
       expect(r.visible).toBe(true);
       // standing: legs, body, head, mouth, trunk, eyes, cap, wisps (+ glows): about 20 at most
-      expect(r.images).toBeLessThanOrEqual(20);
+      expect(piecesOf(r.frames)).toBeLessThanOrEqual(20);
+      expect(r.images).toBeLessThanOrEqual(CLASSIC ? 20 : 26);
       const face0 = r.frames.some((f: string) => f.startsWith("eyes_"));
       expect(face0).toBe(r.view <= 2);
       expect(r.frames.some((f: string) => f.startsWith("mouth_"))).toBe(
@@ -184,6 +189,9 @@ test("Snoozaku's attacks have their poses: lullaby, trunk slam, bubbles, stars, 
   try {
     const page = await context.newPage();
     const errors = await raid(page);
+    // Version 1's attacks leave the body whole: the new Trunk Slam draws the
+    // trunk itself, over the rig's.
+    await drawAttacksAnew(page, "somnara", false);
     await face(page, Math.PI / 4);
     await run(page, 0.4);
     let peak = 0;
@@ -235,8 +243,9 @@ test("Snoozaku's attacks have their poses: lullaby, trunk slam, bubbles, stars, 
     expect(wind.frames.some((f: string) => /^trunk_\d_up$/.test(f))).toBe(true);
     await run(page, 0.45);
     const slam = await pose("trunk-slam");
+    // (2.0 leaves out the trunk where its head hides all of it: from behind)
     expect(slam.frames.some((f: string) => /^trunk_\d_slam$/.test(f))).toBe(
-      true,
+      CLASSIC || slam.view <= 2,
     );
     expect(slam.expr).toBe("wide");
     await run(page, 2);
@@ -297,10 +306,15 @@ test("Snoozaku's attacks have their poses: lullaby, trunk slam, bubbles, stars, 
     });
     await run(page, 2.2);
     const p3 = await pose("phase3");
-    expect(p3.frames.some((f: string) => /^over_\d_3$/.test(f))).toBe(true);
-    expect(p3.frames.filter((f: string) => f.startsWith("wisp_")).length).toBe(
-      5,
-    );
+    // (2.0: its wisps are storm clouds, its fur bristles, its face is furious)
+    const having = (re: RegExp) =>
+      p3.frames.filter((f: string) => re.test(f)).length;
+    expect(having(CLASSIC ? /^over_\d_3$/ : /^stars_\d_3$/)).toBe(1);
+    expect(having(CLASSIC ? /^wisp_/ : /^storm_/)).toBe(5);
+    if (!CLASSIC) {
+      expect(having(/^bristle_\d_3$/)).toBe(1);
+      expect(having(/^eyes_\d_(furious|closed)$/)).toBe(1); // (a blink)
+    }
     // defeat: it curls up asleep
     await page.evaluate(() => {
       const a = (window as any).__combat.arena,

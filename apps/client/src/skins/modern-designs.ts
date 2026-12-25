@@ -5,6 +5,7 @@ import type { CharacterId } from "@arena/shared";
 import { redesignOf } from "../champion-redesign/registry";
 import type { CreaturePart } from "../creature-design";
 import type { ModernTheme } from "./modern-fashion";
+import { drape } from "./drape";
 import { clearOfHead, hatOn, type Hat, type HatOptions } from "./head-fit";
 import { turnedRound } from "./one-side";
 
@@ -36,6 +37,8 @@ export interface Kit {
   rect: (x: number, y: number, w: number, h: number, r: number, fill: string, stroke?: string, sw?: number) => string;
   lume: (kind: "pulse" | "blink" | "chase" | "twinkle", svg: string, i?: number, color?: string) => string;
   garment: (svg: string) => string;
+  /** A cut in one cloth and its ink, open at the armholes a sleeve comes out of. */
+  cutOf: (cut: string, cloth: string) => string;
   star: (x: number, y: number, r: number, n: number, inner?: number) => string;
   /** An Epic collection's costume: tailored cloth (see `tailorFront`). */
   epic?: boolean;
@@ -176,7 +179,7 @@ export function tailorBack(k: Kit, svg: string) {
 const backShape = (k: Kit, color: string, extra = "", hem = 2) =>
   k.epic
       ? // Tailored: sloped shoulders, a hem that curves and a collar.
-        k.path(epicBackCut(k, hem), color) +
+        k.cutOf(epicBackCut(k, hem), color) +
           `<path d="M${k.C - k.W * 0.5} ${k.T - 2}Q${k.C} ${k.T - 6} ${k.C + k.W * 0.5} ${k.T - 2}L${k.C + k.W * 0.42} ${k.T + 3}Q${k.C} ${k.T + 0.5} ${k.C - k.W * 0.42} ${k.T + 3}Z" fill="${color}" stroke="${k.ink}" stroke-width=".9" stroke-linejoin="round"/>` +
           `<path d="M${k.C - k.W * 0.5} ${k.T - 2}Q${k.C} ${k.T - 6} ${k.C + k.W * 0.5} ${k.T - 2}L${k.C + k.W * 0.42} ${k.T + 3}Q${k.C} ${k.T + 0.5} ${k.C - k.W * 0.42} ${k.T + 3}Z" fill="#000000" fill-opacity="${opacity(shadeOf(k, color).collar)}" stroke="none"/>` +
           sewnOnEpicBack(k, hem, extra)
@@ -211,15 +214,18 @@ export const putUnder = (k: Kit, svg: string) => {
   if (k.epic) k.backTailored = true;
   k.put("body", k.epic ? tailorBack(k, svg) : svg);
 };
+/**
+ * An áo dài's long panel (vạt), falling past the waist from `c`, in front
+ * or behind, with what is embroidered on it.
+ */
+export const aoDaiPanel = (k: Pick<Kit, "path" | "B" | "ink">, c: number, silk: string, extra = "") =>
+  drape(k.path(`M${c - 8} ${k.B - 6}L${c + 8} ${k.B - 6}L${c + 7} ${k.B + 16}Q${c} ${k.B + 19} ${c - 7} ${k.B + 16}Z`, silk, k.ink, 0.9) + extra);
 /** An áo dài's back: the top cut from the champion's back pattern, as its
  * front is, and the back panel (vạt sau) falling past the waist behind it,
  * the twin of the front panel. */
 export const aoDaiBack = (k: Kit, silk: string, extra = "") =>
   putUnder(k, (k.hem ? "" : aoDaiPanel(k, k.C, silk)) +
     k.garment(k.rect(k.L - 3, k.T - 3, k.R - k.L + 6, k.B + k.hem - k.T + 8, 0, silk, "none") + aoDaiSlits(k) + extra));
-/** A panel that falls past the hips of a short top, in front or behind. */
-export const aoDaiPanel = (k: Kit, c: number, silk: string) =>
-  k.path(`M${c - 8} ${k.B - 6}L${c + 8} ${k.B - 6}L${c + 7} ${k.B + 16}Q${c} ${k.B + 19} ${c - 7} ${k.B + 16}Z`, silk, k.ink, 0.9);
 /** Cut to the feet, its panels are the garment itself, open up both sides. */
 const aoDaiSlits = (k: Kit) =>
   k.hem
@@ -233,7 +239,7 @@ const aoDaiSlits = (k: Kit) =>
  * `low` on the panel.
  */
 export function aoDaiFront(k: Kit, c: number, silk: string, top: string, low = "") {
-  if (!k.hem) k.put("body", aoDaiPanel(k, c, silk) + low, true);
+  if (!k.hem) k.put("body", aoDaiPanel(k, c, silk, low), true);
   return torso(k, silk, top + (k.hem ? aoDaiSlits(k) + low : ""));
 }
 /**
@@ -272,6 +278,20 @@ export function swordHiltSpot(k: Pick<Kit, "id" | "side" | "back" | "C" | "T">) 
   if (k.back && !turnedRound(k)) return { x: k.C - 20, y: k.T - 20, s };
   const y = k.T - 28;
   return { x: overShoulder(k, { side: 30, front: 54 }, s, y - 6, 4), y, s };
+}
+/** The lit blade of a sword slung across the back, from its tip to its guard;
+ * on a redesigned body it is a blade with an edge and an outline. */
+function slungBlade(k: Kit, x0: number, y0: number, x1: number, y1: number) {
+  if (!redesignOf(k.id)) {
+    const [from, to] = [`${x0} ${y0}`, `${x1} ${y1}`];
+    return k.lume("pulse", k.line(k.back ? `M${from}L${to}` : `M${to}L${from}`, "#cfe8ff", 2.6), 1, "#cfe8ff");
+  }
+  const len = Math.hypot(x1 - x0, y1 - y0),
+    [ux, uy] = [(x1 - x0) / len, (y1 - y0) / len];
+  // A point `along` the blade from its tip and `off` its middle.
+  const at = (along: number, off: number) => `${+(x0 + ux * along - uy * off).toFixed(2)} ${+(y0 + uy * along + ux * off).toFixed(2)}`;
+  const edge = `M${at(0, 0)}L${at(6, 2.6)}L${at(len, 2.6)}L${at(len, -2.6)}L${at(6, -2.6)}Z`;
+  return k.lume("pulse", k.path(edge, "#cfe8ff", k.ink, 1.3), 1, "#cfe8ff") + k.line(`M${at(6, 0)}L${at(len - 1, 0)}`, "#8fb4d8", 1);
 }
 /**
  * Where Tidefin's surfboard has its middle (Stars & Stripes), and the side it
@@ -772,10 +792,12 @@ export const DESIGNS: Partial<Record<ModernTheme, Partial<Record<CharacterId, De
       // The sword across the back: hilt over the left shoulder (clear of the
       // shell's crystal on the right), its blade lit.
       const { x: hx0, y: hy0, s } = swordHiltSpot(k);
+      // On a redesigned body it runs on down to the shoulder, or to the shell.
+      const reach = !redesignOf(k.id) ? 1 : k.side ? 2.2 : 3;
       const hilt = (x: number, y: number) => k.line(`M${x} ${y}L${x + s * 7} ${y - 12}`, "#5a3a22", 3.2) + k.line(`M${x - 5} ${y + 2}L${x + 5} ${y - 2}`, gold, 2.2);
-      if (k.back) k.put("scarf", k.lume("pulse", k.line(`M${k.C - s * 14} ${k.B}L${hx0} ${hy0}`, "#cfe8ff", 2.6), 1, "#cfe8ff") + slungProp("hilt", hilt(hx0, hy0)));
+      if (k.back) k.put("scarf", slungBlade(k, k.C - s * 14, k.B, hx0, hy0) + slungProp("hilt", hilt(hx0, hy0)));
       // Hilt and a hand's width of blade show past the side of the head.
-      else k.put("body", k.lume("pulse", k.line(`M${hx0} ${hy0}L${hx0 - s * 9} ${hy0 + 16}`, "#cfe8ff", 2.6), 1, "#cfe8ff") + slungProp("hilt", hilt(hx0, hy0)), true);
+      else k.put("body", slungBlade(k, hx0 - s * 9 * reach, hy0 + 16 * reach, hx0, hy0) + slungProp("hilt", hilt(hx0, hy0)), true);
       // Khăn đóng: a round wrapped turban worn on the skull (head-fit.ts
       // hatOn, so it sits on the head's own outline in every view), its
       // folds in bands round it.

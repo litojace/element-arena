@@ -22,6 +22,8 @@ export interface LumiPoints {
   /** In the boss layer's coordinates. */
   hem: { x: number; y: number };
   eyes: { x: number; y: number }[];
+  /** Where its look leaves from, if it is known (`BossAnchors.gaze`). */
+  gaze?: { x: number; y: number };
   flame: number;
   lit: number;
 }
@@ -29,6 +31,7 @@ const points = new WeakMap<Phaser.Scene, LumiPoints>();
 /** The rig's latest hem and eyes (raid-emberwing-art.ts records them each frame). */
 export const noteLumiwick = (scene: Phaser.Scene, p: LumiPoints) =>
   points.set(scene, p);
+export const lumiwickPoints = (scene: Phaser.Scene) => points.get(scene);
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const HOT = 0xffd36a,
   WARM = 0xff8a3a,
@@ -54,17 +57,8 @@ export function drawLumiwickAttacks(
     lit(x, y, rad, c, a, floor);
   };
   const hem = p.hem;
-  const eye = p.eyes.length
-    ? {
-        x: p.eyes.reduce((s, e) => s + e.x, 0) / p.eyes.length,
-        y: p.eyes.reduce((s, e) => s + e.y, 0) / p.eyes.length,
-      }
-    : { x: hem.x, y: hem.y - 90 };
-  // its own light: the open hem glows, and throws a warm pool on the floor
-  if (p.lit > 0.05 && p.flame > 0.05) {
-    glow(hem.x, hem.y + 8, (low ? 22 : 28) + r.phase * 4, WARM, 0.45 * p.lit);
-    glow(boss.x, boss.y + 4, 60 + r.phase * 6, WARM, 0.22 * p.lit, true);
-  }
+  const eye = p.gaze ?? { x: hem.x, y: hem.y - 90 };
+  drawLanternLight(scene, glow, state, boss, low);
   // windups: the hem flares as each warning fills (a warning: full size on Low)
   for (const w of r.warnings) {
     if (w.casterId && w.casterId !== boss.id) continue;
@@ -74,24 +68,7 @@ export function drawLumiwickAttacks(
     if (k <= 0 || k > 1) continue;
     if (w.kind === "flame-ring" || w.kind === "dive-bomb")
       glow(hem.x, hem.y + 6, 24 + k * 36, HOT, 0.25 + k * 0.5);
-    if (w.kind === "ember-rain" && k > 0.55)
-      // the fountain: sparks flung up out of the hem
-      fx.trail(`lumi-rain-${w.id}`, 0.06, () =>
-        fx.burst({
-          x: hem.x,
-          y: hem.y,
-          z: 0,
-          count: low ? 3 : 6,
-          kind: "ember",
-          color: [HOT, WARM, 0xfff0b0],
-          speed: [40, 140],
-          up: [260, 420],
-          life: [0.7, 1.1],
-          size: [2, 3.5],
-          grav: 520,
-          drag: 0.6,
-        }),
-      );
+    if (w.kind === "ember-rain" && k > 0.55) rainFountain(fx, w.id, hem, low);
     if (w.kind === "heat-mark" && k < 0.18) {
       // the glare: a hot line from its eyes to the branded raider
       const a = 1 - k / 0.18;
@@ -172,6 +149,107 @@ export function drawLumiwickAttacks(
     );
 }
 
+/** Its own light: the open hem glows, and throws a warm pool on the floor. */
+function drawLanternLight(
+  scene: Phaser.Scene,
+  glow: Glow,
+  state: Snapshot,
+  boss: Fighter,
+  low: boolean,
+  /** Its light on the floor under it, as well as its own. */
+  pools = true,
+) {
+  const p = points.get(scene),
+    phase = state.raid?.phase ?? 1;
+  if (!p || p.lit <= 0.05 || p.flame <= 0.05) return;
+  glow(p.hem.x, p.hem.y + 8, (low ? 22 : 28) + phase * 4, WARM, 0.45 * p.lit);
+  if (pools) glow(boss.x, boss.y + 4, 60 + phase * 6, WARM, 0.22 * p.lit, true);
+}
+/** Ember Rain's fountain: sparks flung up out of the hem. */
+function rainFountain(
+  fx: Fx,
+  id: number,
+  hem: { x: number; y: number },
+  low: boolean,
+) {
+  fx.trail(`lumi-rain-${id}`, 0.06, () =>
+    fx.burst({
+      x: hem.x,
+      y: hem.y,
+      z: 0,
+      count: low ? 3 : 6,
+      kind: "ember",
+      color: [HOT, WARM, 0xfff0b0],
+      speed: [40, 140],
+      up: [260, 420],
+      life: [0.7, 1.1],
+      size: [2, 3.5],
+      grav: 520,
+      drag: 0.6,
+    }),
+  );
+}
+/**
+ * Ember Rain lands: a bright ring out to the circle's edge, and sparks (the
+ * coal and the burn it leaves are the terrace's, sky-terrace/ember-rain.ts).
+ */
+function rainImpact(
+  fx: Fx,
+  glow: Glow,
+  c: BossCast,
+  key: string,
+  low: boolean,
+) {
+  const u = c.age / 0.55,
+    R = 8 + (c.radius * 1.3 - 8) * Math.sqrt(u);
+  fx.floor
+    .lineStyle(6 * (1 - u) + 1, 0xffbe5a, 0.8 * (1 - u))
+    .strokeEllipse(c.x, c.y, R * 2, R * 1.8);
+  if (!low && c.age < 0.22)
+    glow(c.x, c.y, 50 * (1 + u), HOT, 0.8 * (1 - c.age / 0.22), true);
+  once(fx, key, () => {
+    fx.burst({
+      x: c.x,
+      y: c.y,
+      z: 2,
+      count: low ? 4 : 9,
+      kind: "ember",
+      color: [HOT, WARM, 0xfff0b0],
+      speed: [90, 240],
+      up: [120, 260],
+      life: [0.45, 0.8],
+      size: [2, 3.5],
+      grav: 520,
+    });
+  });
+}
+/**
+ * What stays as it is when Lumiwick's other attacks are drawn anew
+ * (boss-skills/lumiwick/): its own light, and Ember Rain.
+ */
+export function drawLumiwickKept(
+  scene: Phaser.Scene,
+  fx: Fx,
+  glow: Glow,
+  state: Snapshot,
+  boss: Fighter,
+  casts: BossCast[],
+  low: boolean,
+) {
+  const p = points.get(scene);
+  if (!p) return;
+  drawLanternLight(scene, glow, state, boss, low, !low);
+  for (const w of state.raid?.warnings ?? []) {
+    const start = w.startedAt ?? w.at - 1.5,
+      k = (state.time - start) / Math.max(0.01, w.at - start);
+    if (w.kind === "ember-rain" && k > 0.55 && k <= 1)
+      rainFountain(fx, w.id, p.hem, low);
+  }
+  for (const c of casts)
+    if (c.kind === "ember-rain" && c.age < 0.55)
+      rainImpact(fx, glow, c, `lumi-${c.kind}-${c.id}`, low);
+}
+
 // ════════════════ where each attack lands (ported from the approved demo) ════════════════
 // The Sky Terrace already draws what stays on the floor (braziers, burning
 // patches, the dive lane, the flame ring's band and the flames riding it);
@@ -182,7 +260,7 @@ const TAU = Math.PI * 2;
 const once = (fx: Fx, key: string, fn: () => void) => fx.trail(key, 1e6, fn);
 /** Seven-segment digits for the Heat Mark countdown (no text objects). */
 const SEGS: Record<number, string> = { 1: "bc", 2: "abged", 3: "abgcd" };
-function digit(
+export function digit(
   g: Phaser.GameObjects.Graphics,
   n: number,
   x: number,
@@ -262,31 +340,8 @@ export function drawLumiwickFloor(
   for (const c of casts) {
     const key = `lumi-${c.kind}-${c.id}`;
     if (c.kind === "ember-rain" && c.age < 0.55) {
-      // impact: a bright ring out to the circle's edge, sparks (the coal and
-      // the burn it leaves are the terrace's, sky-terrace/ember-rain.ts)
       saw("rain-impact");
-      const u = c.age / 0.55,
-        R = 8 + (c.radius * 1.3 - 8) * Math.sqrt(u);
-      fx.floor
-        .lineStyle(6 * (1 - u) + 1, 0xffbe5a, 0.8 * (1 - u))
-        .strokeEllipse(c.x, c.y, R * 2, R * 1.8);
-      if (!low && c.age < 0.22)
-        glow(c.x, c.y, 50 * (1 + u), HOT, 0.8 * (1 - c.age / 0.22), true);
-      once(fx, key, () => {
-        fx.burst({
-          x: c.x,
-          y: c.y,
-          z: 2,
-          count: low ? 4 : 9,
-          kind: "ember",
-          color: [HOT, WARM, 0xfff0b0],
-          speed: [90, 240],
-          up: [120, 260],
-          life: [0.45, 0.8],
-          size: [2, 3.5],
-          grav: 520,
-        });
-      });
+      rainImpact(fx, glow, c, key, low);
     } else if (c.kind === "heat-mark" && c.age < 0.9) {
       // a pillar of fire on the branded raider, and a pink shockwave
       saw("pillar");

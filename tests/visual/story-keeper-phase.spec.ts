@@ -1,8 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
-import type { Locale } from "../../apps/client/src/i18n/all";
+import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import { storyStage } from "../../packages/shared/src/story/catalog";
+import { STORY_LINES } from "../../packages/shared/src/story/lines";
 import { payoutOf, stageRef } from "../../packages/shared/src/story/rewards";
 import {
+  allowBrowse,
   createRoom,
   exposeBattleGame,
   openHub,
@@ -31,30 +33,14 @@ const SIZES = [
 /** Where you stand, out of the circle: the court's south-east. */
 const AWAY = { x: 1250, y: 700 };
 /**
- * What each language's bar and callout read (i18n/areas/story): the
- * allies' nudge after one go without you (Terradon), then after two
- * (Wombolder).
+ * What a language's bar and callout read, from the chapter's own words: the
+ * allies' nudge after one go without you, then after two.
  */
-const READS: Record<
-  string,
-  { holding: string; again: string; againTwice: string }
-> = {
-  es: {
-    holding: "AGUANTANDO",
-    again: "Terradon: …Cabe uno más.",
-    againTwice: "Wombolder: ¿Vienes o qué?",
-  },
-  vi: {
-    holding: "ĐANG GỒNG",
-    again: "Terradon: …Còn chỗ cho một đứa nữa nè.",
-    againTwice: "Wombolder: Bạn có vô hông dị?",
-  },
-  en: {
-    holding: "HOLDING",
-    again: "Terradon: …Room for one more.",
-    againTwice: "Wombolder: You coming or what?",
-  },
-};
+const reading = (lang: Locale) => ({
+  holding: MESSAGES[lang]["story.keeper.holding"].replace("{title} · ", ""),
+  again: MESSAGES[lang]["story.line.roomForOne"],
+  againTwice: MESSAGES[lang]["story.line.comingOrWhat"],
+});
 
 /** The raid scene, then the Keeper's story room in its place. */
 async function openKeeper(
@@ -65,15 +51,10 @@ async function openKeeper(
   await page.addInitScript((id) => localStorage.setItem("ea-locale", id), lang);
   await exposeBattleGame(page, "__keeperGame");
   const errors = await openHub(page);
-  await page.evaluate(() => {
-    const w = window as any;
-    w.__room("raid", { boss: "grumblecrag" });
-    // The harness starts the raid already in play, where the server
-    // refuses the Lobby fighter the client sends on entering ("browse").
-    const reply = w.__reply;
-    w.__reply = (ev: string, data: unknown) =>
-      ev === "browse" ? { ok: true } : reply(ev, data);
-  });
+  await page.evaluate(() =>
+    (window as any).__room("raid", { boss: "grumblecrag" }),
+  );
+  await allowBrowse(page);
   await openPlayPanel(page);
   await createRoom(page);
   await pushUntilBattle(page);
@@ -244,8 +225,8 @@ for (const lang of ["es", "vi"] as const)
         // One go without you: no arrow yet (the allies look at you).
         await toGoes(page, 1);
         let r = await reads(page);
-        expect(r.title).toContain(READS[lang].holding);
-        expect(r.cue).toBe(READS[lang].again);
+        expect(r.title).toContain(reading(lang).holding);
+        expect(r.cue).toBe(reading(lang).again);
         expect(r.arrow?.shown ?? false).toBe(false);
         await snap(page, info, `story-keeper-1-${lang}-${size.name}`);
         // Two goes: the green arrow points at the circle, on every screen.
@@ -254,7 +235,7 @@ for (const lang of ["es", "vi"] as const)
           .poll(async () => (await reads(page)).arrow?.opacity ?? 0)
           .toBe(1);
         r = await reads(page);
-        expect(r.cue).toBe(READS[lang].againTwice);
+        expect(r.cue).toBe(reading(lang).againTwice);
         expect(r.arrow).toMatchObject({
           shown: true,
           color: "rgb(62, 224, 122)",
@@ -296,6 +277,78 @@ for (const lang of ["es", "vi"] as const)
         await context.close();
       }
     });
+
+/** The count a phase of chapters 2–7 keeps (phase-goes.ts), as its bar shows it. */
+function countBar(page: Page) {
+  return page.evaluate(() => {
+    const bar = document.querySelector<HTMLElement>(".raid-boss-health")!;
+    const fill = bar.querySelector<HTMLElement>(".raid-boss-fill")!;
+    const label = bar.querySelector<HTMLElement>(".raid-boss-pct")!;
+    const box = bar.getBoundingClientRect(),
+      words = document.createRange();
+    words.selectNodeContents(label);
+    const text = words.getBoundingClientRect();
+    return {
+      label: label.textContent,
+      says: bar.getAttribute("aria-valuetext"),
+      filled: fill.getBoundingClientRect().width / bar.clientWidth,
+      color: getComputedStyle(fill).backgroundColor,
+      marks: bar.querySelectorAll(".raid-health-mark").length,
+      stagger:
+        !!document.querySelector<HTMLElement>(".raid-stagger")?.offsetHeight,
+      inside: text.left >= box.left && text.right <= box.right,
+      offCentre: Math.abs(
+        (text.top + text.bottom) / 2 - (box.top + box.bottom) / 2,
+      ),
+    };
+  });
+}
+
+for (const size of SIZES)
+  test(`a phase that counts fills the bar with its count (vi at ${size.name})`, async ({
+    browser,
+  }, info) => {
+    test.setTimeout(240_000);
+    const context = await browser.newContext({
+      viewport: { width: size.width, height: size.height },
+      isMobile: size.phone,
+      hasTouch: size.phone,
+    });
+    try {
+      const page = await context.newPage();
+      const errors = await openKeeper(page, size, "vi");
+      await toGoes(page, 0);
+      for (const done of [0, 4, 9]) {
+        await page.evaluate((done) => {
+          const k = (window as any).__keeper;
+          Object.assign(k.arena.raid.story, { done, of: 9 });
+          k.snapshot();
+        }, done);
+        await expect
+          .poll(async () => (await countBar(page)).filled)
+          .toBeCloseTo(done / 9, 1);
+        const bar = await countBar(page);
+        expect(bar).toMatchObject({
+          label: `${done}/9`,
+          says: `${done}/9`,
+          color: "rgb(62, 224, 122)",
+          marks: 0,
+          stagger: false,
+          inside: true,
+        });
+        expect(bar.offCentre).toBeLessThanOrEqual(2);
+        const name = `story-keeper-count-${done}-${size.name}`;
+        await expectMarksWhole(page, name);
+        await snap(page, info, name);
+      }
+      await expectNoFontFallback(page, `story-keeper-count-${size.name}`, {
+        root: "#raid-hud",
+      });
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
 
 // The landing's dust, with and without Reduce motion (no shake; the dust a
 // still frame that fades): a landing without you, so the fight goes on.
@@ -439,9 +492,9 @@ for (const lang of ["es", "vi"] as const)
 // The allies' title and their lines on cue, in your language (story/
 // story-names.ts, story-lines.ts): "Ally" over their names, and Wombolder's
 // "Pillar! Mine!" in the callout row for a few seconds.
-const ALLY: Record<string, { title: string; line: string }> = {
-  es: { title: "Aliado", line: "Wombolder: ¡Pilar! ¡Mío!" },
-  vi: { title: "Đồng minh", line: "Wombolder: Cột! Của tui!" },
+const ALLY = {
+  es: { title: "Aliado", line: MESSAGES.es["story.line.wombolderRams"] },
+  vi: { title: "Đồng minh", line: MESSAGES.vi["story.line.wombolderRams"] },
 };
 /**
  * Waits until the name plates stand still: moved fighters take the camera
@@ -500,16 +553,16 @@ for (const lang of ["es", "vi"] as const)
         // The three a step apart (at the start they stand close, and their
         // plates overlap as any close fighters' do, with or without a
         // title: LEAD's review, 19 Dec), below the lower pillars.
-        await page.evaluate(() => {
+        await page.evaluate((line) => {
           const k = (window as any).__keeper;
-          k.arena.raid.message = "Wombolder: Pillar! Mine!";
+          k.arena.raid.message = line;
           k.step(0.2);
           const [me, a, b] = k.arena.heroes();
           Object.assign(me, { x: 620, y: 720, vx: 0, vy: 0 });
           Object.assign(a, { x: 780, y: 560, vx: 0, vy: 0 });
           Object.assign(b, { x: 940, y: 720, vx: 0, vy: 0 });
           k.snapshot();
-        });
+        }, STORY_LINES.wombolderRams);
         await platesStill(page);
         // No plate touches another, or a touch control.
         expect(
@@ -583,10 +636,6 @@ for (const lang of ["es", "vi"] as const)
 
 // Wombolder sits down in the circle: "Scoot over.", in your language, in
 // the callout row (story-lines.ts; the server says it once).
-const SCOOT: Record<string, string> = {
-  es: "Wombolder: Hazme sitio.",
-  vi: "Wombolder: Xích qua chút coi.",
-};
 for (const lang of ["es", "vi"] as const)
   for (const size of SIZES)
     test(`Wombolder's "Scoot over." (${lang} at ${size.name})`, async ({
@@ -602,18 +651,17 @@ for (const lang of ["es", "vi"] as const)
         const page = await context.newPage();
         const errors = await openKeeper(page, size, lang);
         await page.evaluate(() => (window as any).__keeper.hold());
-        await page.evaluate((at) => {
-          const k = (window as any).__keeper;
-          for (
-            let i = 0;
-            i < 900 && k.arena.raid.message !== "Wombolder: Scoot over.";
-            i++
-          )
-            k.step(1 / 30, at);
-        }, AWAY);
+        await page.evaluate(
+          ([at, line]) => {
+            const k = (window as any).__keeper;
+            for (let i = 0; i < 900 && k.arena.raid.message !== line; i++)
+              k.step(1 / 30, at);
+          },
+          [AWAY, STORY_LINES.scootOver] as const,
+        );
         await page.waitForTimeout(400);
         const r = await reads(page);
-        expect(r.cue).toBe(SCOOT[lang]);
+        expect(r.cue).toBe(MESSAGES[lang]["story.line.scootOver"]);
         expect(r.cueCut).toBe(false);
         await expectMarksWhole(page, `story-keeper-scoot-${lang}-${size.name}`);
         await snap(page, info, `story-keeper-scoot-${lang}-${size.name}`);

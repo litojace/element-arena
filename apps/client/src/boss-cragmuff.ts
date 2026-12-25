@@ -9,7 +9,12 @@
  * all four), the fleece, the horns behind, the head, the eyes, the mouth and
  * the horns in front. Phases 2–3 add one picture of cracks and crystals.
  */
-import { BOSS_SCALE, FACING, paintCragmuffPicture } from "./boss-cragmuff-art";
+import {
+  BOSS_SCALE,
+  FACING,
+  paintCragmuffPicture,
+  type CragmuffLookId,
+} from "./boss-cragmuff-art";
 import { risen } from "./boss-redesign/kit/riser";
 import {
   TODAY,
@@ -17,12 +22,13 @@ import {
   type CragmuffBuild,
 } from "./boss-redesign/cragmuff/skeleton";
 
+export type { CragmuffLookId };
 export type Phase = 1 | 2 | 3;
-/** The raid's Cragmuff, or its evolved form (the Spire's Ascendant Cragmuff). */
-export type CragmuffLookId = "raid" | "ascendant";
 export const CRAGMUFF_SCALE: number = BOSS_SCALE;
 /** The floor under the boss, below its position (the old rig's feet). */
 export const CRAGMUFF_FEET = 51;
+/** How far up a leg goes, drawn up into the wool (CragmuffPose `tuckF`, `tuckB`). */
+const TUCK = 8;
 
 /** What the battle tells the rig each frame (all cosmetic, from the snapshot). */
 export interface CragmuffCue {
@@ -74,6 +80,12 @@ export interface CragmuffPose {
   head: number;
   foldF: number;
   foldB: number;
+  /**
+   * The front and back legs drawn up into the wool: 1 lying down, only the
+   * hooves showing; below 0 pushed out of it, straight.
+   */
+  tuckF: number;
+  tuckB: number;
   leg: Legs;
   lift: Legs;
   glow: number;
@@ -113,6 +125,8 @@ export function cragmuffPose(c: CragmuffCue): CragmuffPose {
     head: 0.025 * Math.sin(t * 2.1 + 0.4) * live,
     foldF: 0,
     foldB: 0,
+    tuckF: 0,
+    tuckB: 0,
     leg: legs(),
     lift: legs(),
     glow: 0,
@@ -403,18 +417,25 @@ export function cragmuffPlacements(
   Mb = mul(Mb, mul(T(piv.x, piv.y), mul(R(ang), T(-piv.x, -piv.y))));
   Mb = mul(Mb, S(P.sx, P.sy));
   const body = mul(root, Mb);
-  const hooves: Pt[] = [];
+  const hooves: Pt[] = [],
+    hoofOf: Partial<Record<keyof Legs, Pt>> = {};
+  const stands = (leg: keyof Legs, at: Pt) => {
+    hooves.push(at);
+    hoofOf[leg] = at;
+  };
   // legs behind the body; standing still, one picture for all four
   const still =
     (Object.keys(P.leg) as (keyof Legs)[]).every(
       (k) => Math.abs(P.leg[k]) < 0.02 && P.lift[k] < 0.02,
     ) &&
     P.foldF < 0.02 &&
-    P.foldB < 0.02;
+    P.foldB < 0.02 &&
+    !P.tuckF &&
+    !P.tuckB;
   if (!rearOn && still) {
     out.push(place("legs", `legs4_${v}`, body));
     for (const k of ["FL", "FR", "BL", "BR"] as const)
-      hooves.push(ap(body, A[k].x, A[k].y + legLength));
+      stands(k, ap(body, A[k].x, A[k].y + legLength));
   } else if (!rearOn) {
     const order = (["FL", "FR", "BL", "BR"] as const)
       .slice()
@@ -441,10 +462,13 @@ export function cragmuffPlacements(
         (isF ? P.lift[k] * 0.5 * ps : 0);
       const m = mul(
         root,
-        mul(T(hip.x, hip.y), mul(R(rot), S(1, 1 - 0.62 * fold))),
+        mul(
+          T(hip.x, hip.y - TUCK * (isF ? P.tuckF : P.tuckB)),
+          mul(R(rot), S(1, 1 - 0.62 * fold)),
+        ),
       );
       out.push(place("leg" + k, `leg_${v}_${farK}`, m));
-      hooves.push(ap(m, 0, legLength));
+      stands(k, ap(m, 0, legLength));
     }
   }
   // the loose pieces trail behind the pose, each on its own joint
@@ -480,7 +504,7 @@ export function cragmuffPlacements(
     out.push(place("cored", `cored_${v}`, body, P.dim));
   if (rearOn)
     for (const k of ["BL", "BR"] as const)
-      hooves.push(ap(body, A[k].x, A[k].y + legLength));
+      stands(k, ap(body, A[k].x, A[k].y + legLength));
   if (phase >= 2 || ascendant) {
     // cracks and crystals in one picture; rearing, it rides up with the chest
     // (Ascendant: magma veins from chapter 1)
@@ -653,6 +677,9 @@ export function cragmuffPlacements(
         glow: r.glow,
       });
     }
+  const past = build.shine?.[v],
+    from = rearOn ? past?.reared : past?.stood,
+    shine = from && ap(body, from.x, from.y);
   const eyes = v <= 2 ? build.eyes[v].map((e) => ap(head, e.x, e.y)) : [];
   if (!core) core = ap(body, A.body.x, A.body.y);
   return {
@@ -661,7 +688,14 @@ export function cragmuffPlacements(
     head: hc,
     eyes,
     core,
+    /** From behind, where the light of its core comes out past it. */
+    shine,
+    horns: hornPts,
     hooves,
+    /** Its two front hooves, its left then its right, held up or not. */
+    fists: rearOn
+      ? build.fists?.[v].map((p) => ap(body, p.x, p.y))
+      : [hoofOf.FL!, hoofOf.FR!],
     view: v as number,
     mirrored: F.m as boolean,
   };

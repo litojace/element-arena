@@ -54,16 +54,11 @@ function inkFrame(
 }
 
 describe("the bosses' redesign", () => {
-  afterEach(() => useBossRedesign("gloomshade", null));
+  afterEach(() => useBossRedesign("gloomshade", INKPURR_A));
 
-  it("is off: every boss is drawn as today until a design is chosen", () => {
-    expect(bossRedesignOf("grumblecrag")).toBeUndefined();
-    expect(bossRedesignOf("gloomshade")).toBeUndefined();
-    useBossRedesign("gloomshade", INKPURR_A);
+  it("is what the game draws Cragmuff and Inkpurr in", () => {
+    expect(bossRedesignOf("grumblecrag")).toBe(CRAGMUFF_A);
     expect(bossRedesignOf("gloomshade")).toBe(INKPURR_A);
-    expect(bossRedesignOf("grumblecrag")).toBeUndefined();
-    useBossRedesign("gloomshade", null);
-    expect(bossRedesignOf("gloomshade")).toBeUndefined();
   });
 
   it("paints every piece Inkpurr moves with, in every chapter", () => {

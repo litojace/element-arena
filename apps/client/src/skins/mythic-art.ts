@@ -4,6 +4,8 @@ import type { Facing } from "../animation/controller";
 import { redesignOf } from "../champion-redesign/registry";
 import type { CreaturePart } from "../creature-design";
 import { profileFaceOrder } from "../creature-profile";
+import { neckRing, type NeckRing } from "./neck-ring";
+import { UNDER } from "./rare-fashion";
 import { type Mythic, type Palette } from "./skin-art";
 
 /**
@@ -44,6 +46,10 @@ export interface VoidKnight {
   hornAt?: [number, number];
   /** How much higher crown and horns sit on a redesigned head: off its eyes. */
   newLift?: number;
+  /** Its cape hangs behind its own wings, from the front and the side. */
+  newCapeUnderWings?: true;
+  /** Its horns higher still, off the eyes and the lashes. */
+  newHornLift?: number;
   /** The gorget's top edge (final art units). */
   neck?: number;
   /** The cape's hem; false for no cape. */
@@ -87,6 +93,7 @@ export const VOID_KNIGHTS: Record<Mythic, VoidKnight> = {
     champion: "lumoth",
     rune: "#ffd95a",
     hot: "#fff7cc",
+    newCapeUnderWings: true,
     crest: "blades",
     band: [17, 12],
     cape: 156,
@@ -109,6 +116,7 @@ export const VOID_KNIGHTS: Record<Mythic, VoidKnight> = {
     horns: "ram",
     hornAt: [34, 30],
     newLift: 4,
+    newHornLift: 8,
     cape: false,
     extra: "shell-spikes",
   },
@@ -204,6 +212,7 @@ export const VOID_KNIGHTS: Record<Mythic, VoidKnight> = {
     band: [22, 10],
     horns: "ram",
     hornAt: [34, 30],
+    newHornLift: 17,
     cape: 158,
   },
 };
@@ -253,8 +262,16 @@ export function awakeningSvg(
       horns(v, headSeat(champion, dir)) +
       faceExtra(v, headSeat(champion, dir)),
   );
-  add("scarf", gorget(v));
-  if (stage >= 2) add("wings", cape(v) + shellSpikes(v));
+  add("scarf", pauldrons(v) + (v.lowHead ? "" : gorget(v)));
+  if (v.lowHead) {
+    const ring = neckRing(champion, dir);
+    add(ring.part, gorgetRound(v, ring));
+  }
+  if (stage >= 2) {
+    // Behind the champion's own wings but from behind.
+    const under = v.lowHead && !v.back && v.k.newCapeUnderWings ? UNDER : "";
+    add("wings", under + cape(v) + shellSpikes(v));
+  }
   // The fan is worn on the back: behind the body and head from the front and
   // the side, the nearest piece from behind, over the back, the shoulders and
   // the head (CLAUDE.md, "Layer each piece by where it really is").
@@ -556,7 +573,7 @@ function horns(v: View, h: { cx: number; top: number }) {
   return [-1, 1]
     .map((s) => {
       const bx = h.cx + side * 4 + s * hx * sx,
-        by = h.top + hy - liftOf(v);
+        by = h.top + hy - liftOf(v) - (v.lowHead ? (k.newHornLift ?? 0) : 0);
       const X = (d: number) => bx + s * d * sx;
       if (k.horns === "ram")
         // Curling back and down beside the head.
@@ -644,9 +661,9 @@ const P = (v: View, d: number) => 100 + v.side * 5 + d * (v.side ? 0.72 : 1);
 
 /** How much lower it sits under a redesigned head, clear of the chin. */
 const UNDER_CHIN = 5;
-/** A plate gorget under the chin; stage II adds spiked pauldrons. */
-function gorget(v: View) {
-  const { k, stage, side, back, lowHead } = v;
+/** Stage II's spiked pauldrons. */
+function pauldrons(v: View) {
+  const { k, stage, side, lowHead } = v;
   const y = (k.neck ?? 124) + (lowHead ? UNDER_CHIN : 0);
   let out = "";
   if (stage >= 2)
@@ -673,7 +690,25 @@ function gorget(v: View) {
         ) +
         `<circle cx="${n(X(2))}" cy="${n(y + 5)}" r="2" fill="${k.rune}" stroke="${INK}" stroke-width=".8"/>`;
     }
-  out += shape(
+  return out;
+}
+/** A redesigned champion's plate gorget, round its neck. */
+function gorgetRound({ k, back }: View, ring: NeckRing) {
+  const [x, y] = ring.at(ring.clasp, 0.9);
+  return (
+    `<g data-neck-ring="1">` +
+    shape(ring.band) +
+    line(ring.along(0.2), EDGE, 0.9, 0.6) +
+    rune(ring.along(0.6), k, 0.9) +
+    (back ? "" : gem(x, y, 3.4, k)) +
+    "</g>"
+  );
+}
+/** Today's plate gorget under the chin. */
+function gorget(v: View) {
+  const { k, side, back } = v;
+  const y = k.neck ?? 124;
+  let out = shape(
     `M${pt(P(v, -28), y)}Q${pt(P(v, 0), y + 11)} ${pt(P(v, 28), y)}L${pt(P(v, 26), y + 9)}Q${pt(P(v, 0), y + 21)} ${pt(P(v, -26), y + 9)}Z`,
   );
   out += line(

@@ -5,7 +5,14 @@ import {
   isResultTheme,
   type MusicTheme,
 } from "./music-files";
-import type { GameEvent } from "@arena/shared";
+import {
+  CHARACTERS,
+  type CharacterId,
+  type GameEvent,
+  type Snapshot,
+} from "@arena/shared";
+import type { RaidBossId } from "../../../packages/shared/src/raid";
+import type { CastAction } from "./cast-prediction";
 import {
   onPageHide,
   onPageShow,
@@ -23,8 +30,21 @@ import {
 } from "./sounds/sound-files";
 import type { CueId } from "./sfx-recipes";
 import {
+  SkillAudio,
+  type ClipCall,
+  type ClipVoice,
+} from "./skill-audio/skill-audio";
+import { skillSound } from "./sfx-recipes";
+import { GameAudio, type RecordedSound } from "./game-audio/game-audio";
+import { DUCKS, MixBus, type Lane } from "./game-audio/mix-bus";
+import type { MenuSoundId } from "./game-audio/menu-sounds";
+import { HazardAudio } from "./game-audio/hazard-audio";
+import { MatchAudio } from "./game-audio/match-audio";
+import { RaidAudio } from "./game-audio/raid-audio";
+import {
   cueCall,
   eventSound,
+  type SoundPriority,
   ownCastCall,
   type SoundCall,
   type SoundView,
@@ -86,9 +106,33 @@ function limiter(ctx: AudioContext, threshold: number) {
   node.connect(ctx.destination);
   return node;
 }
-/** Sounds at once: yours always up to the first, others' up to the second. */
+/** The ratio a call plays at: its own pitch, and a little chance on top. */
+export const callPitch = (call: Pick<SoundCall, "pitch" | "vary">) =>
+  (call.pitch ?? 1) * (call.vary ? 0.97 + Math.random() * 0.06 : 1);
+/** How long a sound cut short takes to fall silent (s): no click. */
+const CUT_FADE = 0.05;
+/** A way into `bus` that falls silent at `at`. */
+export function cutShort(ctx: BaseAudioContext, bus: AudioNode, at: number) {
+  const gate = ctx.createGain();
+  gate.gain.setValueAtTime(1, at);
+  gate.gain.linearRampToValueAtTime(0, at + CUT_FADE);
+  gate.connect(bus);
+  return gate;
+}
+/**
+ * Sounds at once. What you must hear (a hit on you, a boss's warning)
+ * starts up to the first; yours up to the second; others' skills up to the
+ * third, so an ultimate's strikes aren't lost in basic attacks; the rest of
+ * others' up to the last.
+ */
+const SFX_VOICES_MUST = 18;
 const SFX_VOICES = 14;
+const SFX_VOICES_SKILLS = 12;
 const SFX_VOICES_OTHERS = 9;
+/** What must be heard is never held down; a skill says its own lane. */
+const laneOf = (call: { priority: SoundPriority; lane?: Lane }): Lane =>
+  call.lane ?? (call.priority === 3 ? "alerts" : "small");
+
 export class AudioManager {
   private lastRaidSound = new Map<string, number>();
   context?: AudioContext;
@@ -108,6 +152,23 @@ export class AudioManager {
   tracks = new MusicLibrary();
   /** The recorded sound effects (the story's), as screens ask for them. */
   sounds = new SoundLibrary();
+  /** The champions' recorded skill sounds, a match's at a time. */
+  skills = new SkillAudio({
+    effects: () => this.audible(),
+    playClip: (call) => this.playClip(call),
+  });
+  /** The game's other recorded sounds: the fight's, the menus', a boss's. */
+  game = new GameAudio((call) => this.playClip(call));
+  /** A raid's boss and party, heard from its snapshots. */
+  private raid = new RaidAudio(this.game, (left) => {
+    this.duck("warning");
+    this.duck("untilBlow", left);
+  });
+  /**
+   * What else is heard from the snapshots: the court's hazards before they
+   * strike, and a match's own moments.
+   */
+  private moments = [new HazardAudio(this.game), new MatchAudio(this.game)];
   /** Those asked for so far (prepareSounds). */
   private wantedSounds = new Set<SoundId>();
   private theme: MusicTheme = "lobby";
@@ -148,17 +209,32 @@ export class AudioManager {
    */
   private warm() {
     const ctx = this.context;
-    if (this.music <= 0) return;
+    if (this.music <= 0) {
+      void this.warmGame();
+      return;
+    }
     if (!ctx) {
       for (const theme of warmOrder())
         void this.tracks.fetch(theme).catch(() => {});
       return;
     }
-    void this.tracks.load(ctx, "lobby").then(() => {
-      // (A Lobby's song that failed is asked for again by begin.)
-      for (const theme of warmOrder())
-        if (theme !== "lobby") void this.tracks.load(ctx, theme);
-    });
+    // The fight's and the menus' sounds come after the Lobby's song, before
+    // the others.
+    void this.tracks
+      .load(ctx, "lobby")
+      .then(() => this.warmGame())
+      .then(() => {
+        // (A Lobby's song that failed is asked for again by begin.)
+        for (const theme of warmOrder())
+          if (theme !== "lobby") void this.tracks.warm(ctx, theme);
+      });
+  }
+  /**
+   * Fetch and decode the fight's and the menus' recorded sounds (once), and
+   * the raid boss's while it is wanted, unless the effects are off.
+   */
+  private async warmGame() {
+    if (this.context && this.effects > 0) await this.game.again(this.context);
   }
   /**
    * Fetch and decode the recorded sounds a screen is about to play, before
@@ -204,6 +280,33 @@ export class AudioManager {
   /** No song is downloading or decoding (a match starts only then). */
   get idle() {
     return this.music <= 0 || !this.context || !this.tracks.busy;
+  }
+  /**
+   * Fetch and decode the skill sounds of a match's champions (and let the
+   * last match's go). Only once no song is decoding: one decode at a time.
+   */
+  prepareSkills(champions: readonly CharacterId[]) {
+    if (this.context && this.effects > 0 && this.idle && !this.game.loading)
+      void this.skills.sheets.want(this.context, champions);
+  }
+  /**
+   * Fetch and decode the raid boss's sounds, with the fight's own if they
+   * are not there yet (and let another boss's go). Before the skills: one
+   * decode at a time.
+   */
+  prepareBoss(boss?: RaidBossId) {
+    if (this.context && this.effects > 0 && this.idle)
+      void this.game.want(this.context, boss);
+  }
+  /** Those are decoded, or not coming (effects off, no audio yet). */
+  bossPrepared(boss?: RaidBossId) {
+    if (this.effects <= 0 || !this.context) return true;
+    return this.game.settled(boss);
+  }
+  /** Those are decoded, or not coming (effects off, no audio yet). */
+  skillsPrepared(champions: readonly CharacterId[]) {
+    if (this.effects <= 0 || !this.context) return true;
+    return this.skills.sheets.settled(champions);
   }
   // Courts have no background sound (owner, 10 Dec: "bỏ hết mấy cái tiếng
   // đó đi. Xoá luôn đừng bao giờ thêm lại nếu có design sân mới"): a match
@@ -268,7 +371,14 @@ export class AudioManager {
     if (this.theme === theme) return;
     // Back in the hub: songs that failed to load may be tried again (never
     // in a fight: nothing is fetched there).
-    if (theme === "lobby") this.tracks.retryFailed();
+    if (theme === "lobby") {
+      this.tracks.retryFailed();
+      this.skills.quiet();
+      this.raid.quiet();
+      for (const heard of this.moments) heard.quiet();
+      // The last boss's sounds go.
+      if (this.context && this.effects > 0) void this.game.want(this.context);
+    }
     if (isResultTheme(theme) && isPvpSong(this.theme)) this.pvpEnded = true;
     this.theme = theme;
     this.begin();
@@ -446,8 +556,12 @@ export class AudioManager {
   private rebuild() {
     const old = this.context;
     clearTimeout(this.aliveCheck);
+    this.skills.quiet();
+    this.raid.quiet();
+    for (const heard of this.moments) heard.quiet();
     this.context = undefined;
     this.musicBus = this.sceneBus = this.scoreBus = this.sfxBus = undefined;
+    this.mix = undefined;
     this.cued = undefined;
     this.recording = undefined;
     this.noise = undefined;
@@ -531,6 +645,8 @@ export class AudioManager {
   }
   /** Sound effects: one bus on the effects volume, with a limiter. */
   private sfxBus?: GainNode;
+  /** Its lanes, and who holds whom down in them. */
+  private mix?: MixBus;
   private sfxVoices = 0;
   private sfxLast = new Map<string, number>();
   private effectsBus() {
@@ -541,31 +657,31 @@ export class AudioManager {
       this.sfxBus.gain.value = this.effects * SFX_GAIN;
       // Many sounds at once (a free-for-all) stay clear of clipping.
       this.sfxBus.connect(limiter(ctx, -10) ?? ctx.destination);
+      this.mix = new MixBus(ctx, this.sfxBus);
     }
-    return this.sfxBus;
+    return this.mix;
   }
   /**
    * Play one sound effect (battle-sounds.ts decides which, how loud,
-   * where): `sound`'s recording when it is decoded (sounds/sound-files.ts), else
-   * the call's synthesized recipe.
+   * where): the call's recordings when they are decoded (game-audio/), or
+   * `sound`'s (sounds/sound-files.ts), else its synthesized recipe.
    */
   sfx(call: SoundCall | null, sound?: SoundId) {
-    const ctx = this.context;
-    if (!call || !ctx || ctx.state !== "running") return;
-    if (this.effects <= 0 || document.hidden) return;
-    const t = ctx.currentTime;
-    if (t - (this.sfxLast.get(call.key) ?? -10) < call.gap) return;
-    // Past a few at once, other players' sounds give way to yours.
-    if (
-      this.sfxVoices >= (call.priority === 2 ? SFX_VOICES : SFX_VOICES_OTHERS)
-    )
-      return;
-    const bus = this.effectsBus();
-    if (!bus) return;
-    this.sfxLast.set(call.key, t);
+    if (call?.recorded && this.recorded(call, call.recorded)) return;
+    const on = call && this.admit(call);
+    if (!on) return;
+    const { ctx } = on,
+      lane = on.mix.lane(laneOf(call)),
+      t = ctx.currentTime;
+    const bus = call.cut ? cutShort(ctx, lane, t + call.cut) : lane;
     const recording = sound && this.sounds.ready(sound);
     if (recording) {
-      this.playSound(ctx, bus, recording, SOUND_FILES[sound!].gain, call, t);
+      this.startClip(ctx, bus, {
+        buffer: recording,
+        gain: SOUND_FILES[sound!].gain * call.volume,
+        rate: callPitch(call),
+        pan: call.pan,
+      });
       return;
     }
     const end = playRecipe(
@@ -577,29 +693,93 @@ export class AudioManager {
       {
         volume: call.volume,
         pan: call.pan,
-        pitch: call.vary ? 0.97 + Math.random() * 0.06 : 1,
+        pitch: callPitch(call),
       },
       () => this.sfxVoices--,
     );
     if (end) this.sfxVoices++;
   }
-  /** A recording on the effects bus, `call`'s volume and pan of its level. */
-  private playSound(
+  /** A call's recordings, together. False: they are not decoded. */
+  private recorded(
+    call: SoundCall,
+    { sounds, volume }: NonNullable<SoundCall["recorded"]>,
+  ) {
+    if (!sounds.every((sound) => this.game.has(sound))) return false;
+    if (sounds[0].part === "taken") this.duck("taken");
+    sounds.forEach((sound, i) =>
+      this.game.play(sound, {
+        // The first says how often; the others go with it.
+        key: i ? `${call.key}:${sound.part}` : call.key,
+        gap: call.gap,
+        priority: call.priority,
+        pan: call.pan,
+        volume,
+      }),
+    );
+    return true;
+  }
+  /** A sound of the screens outside a fight; quiet while it isn't decoded. */
+  menu(part: MenuSoundId) {
+    const sound: RecordedSound = { sheet: "menus", part };
+    this.game.play(sound, {
+      key: `menu:${part}`,
+      gap: 0.3,
+      priority: 2,
+      pan: 0,
+      volume: 1,
+    });
+  }
+  /** The running context and the effects bus, unless effects are silent. */
+  private audible() {
+    const ctx = this.context;
+    if (!ctx || ctx.state !== "running") return undefined;
+    if (this.effects <= 0 || document.hidden) return undefined;
+    const mix = this.effectsBus();
+    return mix && { ctx, mix, lane: (name: Lane) => mix.lane(name) };
+  }
+  /**
+   * May this sound start now? Not within its key's gap, and past a few at
+   * once other players' sounds give way to yours.
+   */
+  private admit(
+    call: Pick<SoundCall, "key" | "gap" | "priority">,
+    others = SFX_VOICES_OTHERS,
+  ) {
+    const on = this.audible();
+    if (!on) return undefined;
+    const t = on.ctx.currentTime;
+    if (t - (this.sfxLast.get(call.key) ?? -10) < call.gap) return undefined;
+    const most =
+      call.priority === 3
+        ? SFX_VOICES_MUST
+        : call.priority === 2
+          ? SFX_VOICES
+          : others;
+    if (this.sfxVoices >= most) return undefined;
+    this.sfxLast.set(call.key, t);
+    return on;
+  }
+  /** A stretch of a recording as an effect (skill-audio/skill-audio.ts). */
+  private playClip(call: ClipCall) {
+    const on = this.admit(
+      call,
+      call.basic ? SFX_VOICES_OTHERS : SFX_VOICES_SKILLS,
+    );
+    return on && this.startClip(on.ctx, on.mix.lane(laneOf(call)), call);
+  }
+  private startClip(
     ctx: AudioContext,
     bus: AudioNode,
-    buffer: AudioBuffer,
-    gain: number,
-    call: SoundCall,
-    t: number,
-  ) {
+    clip: Pick<ClipCall, "buffer" | "span" | "gain" | "rate" | "pan" | "tail">,
+  ): ClipVoice {
     const source = ctx.createBufferSource(),
       level = ctx.createGain(),
       pan = ctx.createStereoPanner?.();
-    source.buffer = buffer;
-    if (call.vary) source.playbackRate.value = 0.97 + Math.random() * 0.06;
-    level.gain.value = gain * call.volume;
+    source.buffer = clip.buffer;
+    if (clip.rate !== 1) source.playbackRate.value = clip.rate;
+    level.gain.value = clip.gain;
     if (pan) {
-      pan.pan.value = call.pan;
+      pan.pan.value = clip.pan;
       source.connect(level).connect(pan).connect(bus);
     } else source.connect(level).connect(bus);
     this.sfxVoices++;
@@ -609,7 +789,28 @@ export class AudioManager {
       level.disconnect();
       pan?.disconnect();
     };
-    source.start(t + 0.005);
+    const soon = ctx.currentTime + 0.005;
+    if (clip.span) source.start(soon, clip.span.at, clip.span.length);
+    else source.start(soon);
+    if (clip.tail) {
+      const gone = soon + clip.tail.keep + clip.tail.fade;
+      level.gain.setValueAtTime(clip.gain, soon + clip.tail.keep);
+      level.gain.linearRampToValueAtTime(0, gone);
+      source.stop(gone);
+    }
+    let gain = clip.gain;
+    return {
+      fade: (seconds, to = 0) => {
+        const t = ctx.currentTime;
+        level.gain.setValueAtTime(gain, t);
+        gain = clip.gain * to;
+        level.gain.linearRampToValueAtTime(gain, t + seconds);
+      },
+    };
+  }
+  /** Hold the sounds under this one down while it says its piece. */
+  duck(why: keyof typeof DUCKS, atMost?: number) {
+    if (this.audible()) this.mix?.duck(DUCKS[why], atMost);
   }
   /** A sound that is not a skill or a hit (dash, ult ready, a button). */
   cue(id: CueId) {
@@ -617,11 +818,42 @@ export class AudioManager {
   }
   /** Your own cast, on the key press. */
   cast(abilityId: string, me: string) {
-    this.sfx(ownCastCall(abilityId, me));
+    if (!this.skills.press(abilityId, me, "cast"))
+      this.sfx(ownCastCall(abilityId, me));
+  }
+  /**
+   * Your own skill that winds up, on the key press. (Synthesized, it is
+   * heard when the wind-up ends: battle-sounds.ts.)
+   */
+  windUp(abilityId: string, me: string) {
+    this.skills.press(abilityId, me, "windUp");
+  }
+  /** The server refused this predicted press (cast-prediction.ts). */
+  refused(action: CastAction, character: CharacterId) {
+    if (action === "dash") return;
+    const c = CHARACTERS[character];
+    this.skills.refused(
+      action === "charge"
+        ? undefined
+        : action === "basic"
+          ? c.basic.id
+          : c.skills[Number(action.slice(-1))].id,
+    );
   }
   /** A battle event's sound (cast, hit, knockout, orb, hazard...). */
   event(event: GameEvent, view: SoundView) {
-    this.sfx(eventSound(event, view));
+    if (
+      event.kind === "cast" &&
+      skillSound(event.abilityId)?.slot === "ultimate"
+    )
+      this.duck("ultimate");
+    if (!this.skills.takes(event)) this.sfx(eventSound(event, view));
+  }
+  /** A room's snapshot: the skills under way in it, and its raid. */
+  observe(snapshot: Snapshot, me: string | null | undefined) {
+    this.skills.observe(snapshot, me);
+    this.raid.observe(snapshot, me);
+    for (const heard of this.moments) heard.observe(snapshot, me);
   }
   private countdownSecond = 0;
   /** A tick on each second of the countdown, and "Fight" when it ends. */
@@ -637,42 +869,32 @@ export class AudioManager {
   }
   /** Original low, filtered rock/roar cues routed through the effects volume. */
   playRaid(kind: import("./raid-boss-motion").RaidBossCue) {
+    // Your own hit says the boss is hurt (docs/audio/game-sounds.md).
+    if (this.raid.recorded || kind === "chip" || kind === "core") return;
     const ctx = this.context;
     if (!ctx || ctx.state !== "running" || this.effects <= 0 || document.hidden)
       return;
     const t = ctx.currentTime;
-    const frequent = kind === "chip" || kind === "core";
-    if (
-      t - (this.lastRaidSound.get(kind) ?? -10) <
-      (frequent ? 0.12 : kind === "step" ? 0.2 : 0.5)
-    )
-      return;
+    const gap = kind === "step" ? 0.2 : 0.5;
+    if (t - (this.lastRaidSound.get(kind) ?? -10) < gap) return;
     this.lastRaidSound.set(kind, t);
     // start pitch, end pitch, duration, filter, gain, rock texture.
-    const profiles: Record<import("./raid-boss-motion").RaidBossCue, number[]> =
-      {
-        roar: [88, 27, 0.65, 380, 0.16, 0.06],
-        step: [60, 25, 0.17, 200, 0.08, 0.03],
-        slam: [76, 20, 0.5, 420, 0.2, 0.14],
-        crash: [110, 25, 0.65, 900, 0.18, 0.16],
-        awaken: [115, 32, 0.95, 480, 0.17, 0.08],
-        fall: [65, 18, 0.95, 300, 0.17, 0.13],
-        charge: [45, 145, 1.35, 650, 0.11, 0.07],
-        debris: [280, 110, 0.65, 1700, 0.08, 0.09],
-        "debris-hit": [95, 35, 0.3, 1100, 0.12, 0.12],
-        core: [420, 180, 0.18, 1400, 0.08, 0.015],
-        chip: [150, 60, 0.13, 1200, 0.07, 0.07],
-      };
+    const profiles: Record<typeof kind, number[]> = {
+      roar: [88, 27, 0.65, 380, 0.16, 0.06],
+      step: [60, 25, 0.17, 200, 0.08, 0.03],
+      slam: [76, 20, 0.5, 420, 0.2, 0.14],
+      crash: [110, 25, 0.65, 900, 0.18, 0.16],
+      awaken: [115, 32, 0.95, 480, 0.17, 0.08],
+      fall: [65, 18, 0.95, 300, 0.17, 0.13],
+      charge: [45, 145, 1.35, 650, 0.11, 0.07],
+      debris: [280, 110, 0.65, 1700, 0.08, 0.09],
+      "debris-hit": [95, 35, 0.3, 1100, 0.12, 0.12],
+    };
     const [start, end, duration, cutoff, volume, texture] = profiles[kind];
     const osc = ctx.createOscillator(),
       filter = ctx.createBiquadFilter(),
       gain = ctx.createGain();
-    osc.type =
-      kind === "roar" || kind === "awaken"
-        ? "sawtooth"
-        : kind === "core"
-          ? "sine"
-          : "triangle";
+    osc.type = kind === "roar" || kind === "awaken" ? "sawtooth" : "triangle";
     osc.frequency.setValueAtTime(start, t);
     osc.frequency.exponentialRampToValueAtTime(end, t + duration);
     filter.type = "lowpass";
@@ -684,7 +906,9 @@ export class AudioManager {
     gain.gain.setValueAtTime(0.001, t);
     gain.gain.linearRampToValueAtTime(volume * RAID_CUE, t + 0.025);
     gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
-    const bus = this.effectsBus()!;
+    // A roar or a charge is the warning of a boss not recorded yet.
+    const warns = kind === "roar" || kind === "charge";
+    const bus = this.effectsBus()!.lane(warns ? "alerts" : "small");
     osc.connect(filter).connect(gain).connect(bus);
     osc.start(t);
     osc.stop(t + duration + 0.02);
@@ -726,6 +950,7 @@ export class AudioManager {
       }
     } else {
       void this.loadSounds();
+      void this.warmGame();
       if (this.sfxBus && this.context)
         this.sfxBus.gain.setTargetAtTime(
           value * SFX_GAIN,

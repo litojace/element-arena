@@ -65,9 +65,7 @@ const within = (edge: { x: number; y: number }[], x: number, y: number) =>
 describe("Tidelotl's redesign", () => {
   afterEach(() => useBossRedesign("tidewyrm", null));
 
-  it("is off until it is chosen", () => {
-    expect(bossRedesignOf("tidewyrm")).toBeUndefined();
-    useBossRedesign("tidewyrm", TIDELOTL_A);
+  it("is what the game draws Tidelotl in", () => {
     expect(bossRedesignOf("tidewyrm")).toBe(TIDELOTL_A);
   });
 

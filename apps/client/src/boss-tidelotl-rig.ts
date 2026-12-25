@@ -46,7 +46,12 @@ import {
 } from "./boss-redesign/kit/page";
 import { withCells, type Splits } from "./boss-redesign/kit/split";
 import { bossRedesignOf } from "./boss-redesign/registry";
-import { cropAt } from "./boss-redesign/tidelotl/waterline";
+import { standIn } from "./boss-redesign/stand-in/silhouette";
+import {
+  dip,
+  lightThrough,
+  throughWater,
+} from "./boss-redesign/tidelotl/waterline";
 
 const MAIN = "lotl-main",
   SKIN = "lotl-skin";
@@ -607,7 +612,7 @@ export function paintTidelotl(g: Phaser.GameObjects.Graphics, o: TidelotlLook) {
   };
   const seen = new Set<string>();
   let order = 0;
-  for (const p of withCells(all, sheet.splits)) {
+  for (const p of throughWater(withCells(all, sheet.splits))) {
     const found = sheet.find(p.piece);
     if (!found) continue;
     const { key, slot } = found;
@@ -636,7 +641,7 @@ export function paintTidelotl(g: Phaser.GameObjects.Graphics, o: TidelotlLook) {
           : through(tintOf(p.piece), p.shade),
       );
     if (build) {
-      cropAt(img, p.cut);
+      dip(img, p);
       continue;
     }
     // in the water: keep only what is above the depth where the water turns opaque
@@ -653,6 +658,7 @@ export function paintTidelotl(g: Phaser.GameObjects.Graphics, o: TidelotlLook) {
     if (!seen.has(key)) img.setVisible(false);
   if (!inOrder(rig.actor.list as Sorted[])) rig.actor.sort("vz");
   const pearl = { x: o.x + layout.pearl.x, y: o.y + layout.pearl.y };
+  const lit = (at: { y: number }) => (build ? lightThrough(P, at.y) : 1);
   // the pearl's glow and, in the last phase, the top gills' (the effects engine's light)
   if (!o.dead && P.h > -40 && (layout.pearlVisible || P.exposed > 0.05))
     fx.glow(
@@ -661,10 +667,17 @@ export function paintTidelotl(g: Phaser.GameObjects.Graphics, o: TidelotlLook) {
       (16 + P.exposed * 12) * LOTL_SCALE,
       0xc8fffa,
       (0.25 + 0.35 * P.pearl + 0.1 * (phase - 1)) *
-        (layout.pearlVisible ? 1 : 0.5),
+        (layout.pearlVisible ? 1 : 0.5) *
+        lit(layout.pearl),
     );
   if (phase >= 3 && !o.dead && P.h > -30)
-    fx.glow(o.x + layout.gillTip.x, o.y + layout.gillTip.y, 14, 0xff78b8, 0.45);
+    fx.glow(
+      o.x + layout.gillTip.x,
+      o.y + layout.gillTip.y,
+      14,
+      0xff78b8,
+      0.45 * lit(layout.gillTip),
+    );
   // the open weak point's ring, as every boss shows it
   rig.front.clear();
   if (P.exposed > 0.02 && !o.dead) {
@@ -674,6 +687,15 @@ export function paintTidelotl(g: Phaser.GameObjects.Graphics, o: TidelotlLook) {
   const at = (p: { x: number; y: number }) => ({ x: o.x + p.x, y: o.y + p.y });
   const head = at(layout.head),
     mouth = at(layout.mouth);
+  if (build)
+    standIn(rig.root, designPage(look)!.key, {
+      boss: "tidewyrm",
+      x: o.x,
+      y: o.y,
+      core: pearl,
+      facing: Math.round(facing) % 8,
+      alpha: P.alpha,
+    });
   noteBossAnchors(scene, "tidewyrm", {
     head,
     core: pearl,
@@ -685,6 +707,8 @@ export function paintTidelotl(g: Phaser.GameObjects.Graphics, o: TidelotlLook) {
     top: at(layout.top),
     pearl,
     mouth,
+    /** Which of its eight facings it is drawn in (FACING, boss-tidelotl.ts). */
+    facing: shown,
   };
 }
 

@@ -9,16 +9,22 @@
  * being written in packages/shared by another step (step 3). When they
  * land, the parts both sides need move there and this file imports them.
  */
-import type { CharacterId } from "@arena/shared";
 import type { AnimationState } from "../../animation/controller";
 import type { Mood } from "../../creature-design";
 import type { MessageKey } from "../../i18n";
 import type { ComicBackdrop } from "./backdrops";
+import type { LayerName } from "./backdrops/backdrop";
+import type { ComicSpeaker } from "./cast";
 import type { ComicCue } from "./cues";
+import type { CueTuning } from "./cues/cue";
 import type { BackgroundTheme } from "../../music-files";
+import type { PictureTiming } from "./timed-picture";
 
-/** Who stands in a panel: a champion, or "you" (your champion, your skin). */
-export type ComicCast = CharacterId | "you";
+/**
+ * Who stands in a panel: a champion or a guest (cast/), or "you" (your
+ * champion, your skin).
+ */
+export type ComicCast = ComicSpeaker | "you";
 
 /** Where a thing sits in its panel, in percent of the panel's box. */
 export interface PanelSpot {
@@ -28,7 +34,80 @@ export interface PanelSpot {
   bottom: number;
   /** Height, of the panel's height. */
   height: number;
+  /**
+   * How wide it is drawn, in percent of the panel's width, if not as wide
+   * as its picture's shape makes it: a thing held between two figures
+   * reaches both at every panel shape (the Storm Twins' ribbon).
+   */
+  width?: number;
+  /**
+   * How far in from each end of `width` it stops, in percent of the panel's
+   * height: with `width` the distance between the two that hold it, how far
+   * their arms reach toward each other (spot-width.ts).
+   */
+  inset?: number;
 }
+
+/** Which way a figure looks (ComicActor.facing). */
+export type Facing = "down" | "left" | "right" | "up";
+
+/**
+ * A stretch a figure goes while its panel plays, from wherever it was. It
+ * stays where the last one takes it.
+ */
+export interface ActorLeg {
+  /** When it sets off and how long it takes, ms from the panel's start. */
+  at: number;
+  ms: number;
+  /** Where it gets to, from its spot, in percent of the panel (`up`: off
+   *  the ground, its shadow staying on it). */
+  to: { x?: number; up?: number };
+  /** How it goes; none: in the pose it holds (it floats, it slides). */
+  gait?: "walk" | "run";
+  /** How high it leaps on the way, in percent of the panel. */
+  leap?: number;
+}
+
+/** A painted picture a figure has with it (cast/thing-in-hand.ts). */
+export interface ThingInHand {
+  picture: string;
+  /** Its middle, from where the figure's rig stands (a champion's chest, 22
+   *  over its feet; a villager's feet) as it faces right, and its width, in
+   *  rig units: a champion is about 85 tall. */
+  x: number;
+  up: number;
+  width: number;
+  /** Degrees. */
+  tilt?: number;
+  /** Under its near arm, over its body (one with no arm: behind it). */
+  tucked?: boolean;
+  /** It takes the hands of who has it: what a champion's own look holds is
+   *  put away meanwhile, or that would lie over it. Not "you" (your skin). */
+  fillsHands?: true;
+}
+
+/** Why a figure has no shadow on the ground under it. */
+export type NoShadow =
+  /** Its feet are out of the frame. */
+  | "cut off"
+  /** Up in the air, no ground under it in the picture. */
+  | "in the air"
+  | "in the water"
+  /** In or behind a thing that hides its feet: a boat, a sill, a hammock. */
+  | "behind a thing"
+  /** Inside a dream's bubble, or a vision. */
+  | "in a dream"
+  /** It hangs from something, or holds on up a wall. */
+  | "hanging"
+  /** A shadow lies flat, and what it stands on tips. */
+  | "the ground tips"
+  /** The backdrop or a prop paints its shadow already. */
+  | "painted"
+  /** So much light that nothing has one (chapter 5's Atrium, all white). */
+  | "all light";
+
+/** A backdrop layer someone can stand in (ComicActor.layer). */
+export type SceneryLayer = Extract<LayerName, "mid" | "near">;
 
 export interface ComicActor {
   who: ComicCast;
@@ -37,10 +116,43 @@ export interface ComicActor {
   at?: number;
   /** Which way it looks: at the camera ("down"), to a side, or away ("up":
    *  seen from behind, over its shoulder). */
-  facing?: "down" | "left" | "right" | "up";
+  facing?: Facing;
+  /** It turns, each from `at` ms on. The still looks the last way. */
+  turns?: { at: number; facing: Facing }[];
   /** Terradon pulled into its shell: only the shell shows (a boulder). */
   shell?: boolean;
+  /**
+   * Without the piece it holds or the light round it: Duskveil while its
+   * lantern hangs on a post. A champion in its own look, never "you" (whose
+   * skin may hold anything).
+   */
+  emptyHands?: true;
+  /**
+   * How brightly its own lights burn (Cragmuff's horns), from 0, gone out,
+   * to 1, blazing; 0.5 is its everyday look. Only guests with lights.
+   */
+  light?: number;
+  /**
+   * One arm holds on to something at its right on screen (1) or its left
+   * (-1), whichever way it faces: a Storm Twin its end of their ribbon.
+   */
+  grips?: 1 | -1;
+  /** What it holds or has under its arm. */
+  has?: ThingInHand;
   spot: PanelSpot;
+  /**
+   * Asleep on its feet, its eyes closed; nodding off in the panel, from `at`
+   * ms on. Champions and pets (cast/closed-eyes.ts).
+   */
+  asleep?: true | { at: number };
+  /**
+   * It belongs to the scenery: it stands in this layer's picture, its spot
+   * in percent of that picture (its first one), so it keeps its place in
+   * the scene (on a street, on a crate) at every panel shape and moves
+   * with it. It keeps its still pose and only breathes: someone far off,
+   * or asleep on their feet.
+   */
+  layer?: SceneryLayer;
   /** The small tag under "you" ("You"), so a player finds themselves. */
   tag?: boolean;
   /**
@@ -52,37 +164,137 @@ export interface ComicActor {
    */
   beats?: { at: number; pose: AnimationState }[];
   /**
+   * The pose it holds instead from `at` ms on (it sits down, it stands up
+   * and waves): only moves the rig holds (comic-actors.ts HELD). The still
+   * shows the last.
+   */
+  holds?: { at: number; pose: AnimationState }[];
+  /**
    * Its face, if not the one its pose brings (the rig's Mood), and how it
    * changes in the panel: each from `at` ms on. The still shows the last.
    */
   mood?: Mood;
   moods?: { at: number; mood: Mood }[];
-  /** No long morning shadow on the ground (a close-up, a figure cut off). */
-  noShadow?: boolean;
+  /**
+   * What grows on its head leans `lean` radians (over 0: to the viewer's
+   * right), and tugs further that way at each of `tugs` ms (Pangrove's
+   * sprout, pointing). Champions only.
+   */
+  crest?: { lean: number; tugs?: number[] };
+  /**
+   * It bears something up: its forehead to the ground, straining, shaking
+   * with what shakes under it (Cragmuff). It looks up at each of `lifts`,
+   * for that long, and goes back down. Only guests drawn for it.
+   */
+  bears?: { lifts?: { at: number; ms: number }[] };
+  /**
+   * What it is up on, or that it is in the air, if its feet are meant to be
+   * off the floor's line: "the step", "the bench", "the air". Everyone else
+   * in a row stands on one line (tests/visual/comic-feet.ts).
+   */
+  on?: string;
+  /**
+   * How wide the top of that thing is, in the figure's heights, if it is
+   * narrower than the figure (a post): the shadow stays on it.
+   */
+  onWide?: number;
+  /** Why no shadow lies under it: everyone else has one (figure-shade.ts). */
+  noShadow?: NoShadow | true;
+  /**
+   * A lamp behind it, `lamp` percent across the panel: the figure throws its
+   * own shape along the ground, away from it (cast-shadow.ts). Only for one
+   * that stays where it stands.
+   */
+  lamp?: number;
+  /**
+   * It floats this high over the ground (percent of the panel) at its spot:
+   * its shadow lies that far under it, smaller and paler.
+   */
+  floats?: number;
   walkIn?: { from: number; ms: number };
   rise?: { at: number; ms: number };
+  /**
+   * It goes about the panel: off its spot to begin with, if `begins` says
+   * so, then each leg in turn (it leaps in; it walks off and comes back).
+   * With Reduce motion it stands at its spot throughout.
+   */
+  begins?: { x?: number; up?: number };
+  legs?: ActorLeg[];
+  /** It fades in, or away, at `at` for `ms`. A still has it if it stays. */
+  comes?: { at: number; ms: number };
+  /**
+   * `inStills`: a line speaks of it while it is there, so on Low graphics,
+   * where the cast are stills, its still is there too until it leaves. Only
+   * for one that stands at its spot till then.
+   */
+  leaves?: { at: number; ms: number; inStills?: boolean };
+  /**
+   * An Echo: see-through, as one figure, in the violet it has in a fight
+   * (figure-wash.ts). "dense": less see-through, before a wall whose lines
+   * would cross its face.
+   */
+  echo?: boolean | "dense";
+  /**
+   * Somebody's copy of it that is no Echo (Inkpurr's, chapter 3):
+   * see-through, in its own colours.
+   */
+  copy?: boolean;
+  /** Only its shape, dark: a shadow on a wall that moves by itself. */
+  silhouette?: boolean;
+  /** Without its skin's smoke and sparks: on a white page they read as dirt. */
+  noEffects?: boolean;
 }
 
+/**
+ * How a line is said, shown by its bubble (bubbles/voices.ts): plain speech,
+ * a shout's burst, a whisper's broken line, a small voice (shy, shaky, a
+ * sigh) in a thinner one, or a Keeper's double line.
+ */
+export type BubbleVoice = "speech" | "shout" | "whisper" | "small" | "grand";
+
+/** A side of the panel. */
+export type PanelEdge = "top" | "bottom" | "left" | "right";
+
 export interface ComicBubble {
-  /** Who speaks: its name tag takes that champion's element colour. */
-  who: CharacterId;
+  /** Who speaks. */
+  who: ComicSpeaker;
+  /**
+   * Which of the panel's actors it is, by its place in their list, where
+   * several are the same one (Inkpurr's copies, a word each). Without it
+   * the real one speaks, not an Echo of them.
+   */
+  from?: number;
+  /** Who says it with them, in one breath: the bubble has a tail to each. */
+  with?: ComicSpeaker;
   /** The line, in every language (i18n areas: story, or quips for a † line). */
   line: MessageKey;
+  /** How it is said. Without it: speech, or grand for a Keeper. */
+  voice?: BubbleVoice;
   /**
-   * The area it may take: left and right edges and top, in percent of the
-   * panel. The bubble is as wide as its words within it, near its speaker,
-   * its tail pointing at the speaker (comic-bubbles.ts).
+   * Its speaker is outside the panel, past this edge: its tail leaves by it.
+   * (Without it, someone who isn't in the panel is past the nearer side.)
+   */
+  offstage?: PanelEdge;
+  /**
+   * About where it goes: left and right edges and top, in percent of the
+   * panel. A wish, not a box: the bubble is shaped round its words and
+   * placed near here where it covers no face, its tail at its speaker
+   * (bubbles/placement.ts). One speaker's second in a row is joined to the
+   * first wherever that is.
    */
   left: number;
   right: number;
   top: number;
   /** When it pops in, ms from the panel's start (with motion). */
   at?: number;
+  /** When it goes again, ms, while its panel plays on. */
+  until?: number;
 }
 
 /**
  * Lettered sound: the same letters in every language (03-chapter-1.md),
  * or `{ line }` for the few written in each (a sung note's name, a sign).
+ * A long one breaks where its line has a "\n", centred.
  */
 export interface ComicSound {
   text: string | { line: MessageKey };
@@ -95,17 +307,75 @@ export interface ComicSound {
   size: "loud" | "soft";
   /** When it lands, ms from the panel's start. */
   at?: number;
-  /** It drifts up and fades after landing (a hum, a snore), once. */
-  drift?: boolean;
+  /** In the scene's element colour (a sleeper's lilac Zs); else cream. */
+  tinted?: boolean;
+  /** It drifts up and fades after landing (a hum, a snore), once; or down,
+   *  smaller and smaller (a hum into a well). */
+  drift?: boolean | "down";
+  /** When it fades out, ms from the panel's start (a stamp, gone before the words). */
+  until?: number;
+  /** At `until` it only dims, and trembles there: a word that never finishes. */
+  lingers?: boolean;
 }
 
-export interface ComicProp {
-  /** A rock from the Plaza's art kit (hub-art/gfx.ts), by its seed. */
-  rock: number;
+interface PropPlace {
   spot: PanelSpot;
   tilt?: number;
   /** Out of focus, behind a close-up. */
   soft?: boolean;
+}
+
+/** A rock from the Plaza's art kit (hub-art/gfx.ts), by its seed. */
+export interface RockProp extends PropPlace {
+  rock: number;
+}
+
+/** A thing painted as a picture of its own (scenery/painted/<picture>.webp). */
+export interface PictureProp extends PropPlace, PictureTiming {
+  picture: string;
+  /** In front of the cast (a bucket hanging near the eye). */
+  front?: boolean;
+  /**
+   * It moves from `at` ms on, once or a few times, then rests: a dummy
+   * wobbles on its post, a pillar shivers when it is struck, a bubble bobs
+   * on the water, a bucket swings on its rope, pebbles hop on ground that
+   * hums, a column tips over to its `tilt` (story-scenery.css).
+   */
+  motion?: {
+    kind: "wobble" | "shiver" | "bob" | "swing" | "hop" | "tip";
+    at: number;
+  };
+  /**
+   * Words lettered on it in the player's language (a scroll): the box they
+   * fill, in percent of the picture, and when they fade in.
+   */
+  words?: {
+    line: MessageKey;
+    at: number;
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+  };
+}
+
+export type ComicProp = RockProp | PictureProp;
+
+/** A soft puff of steam or dust, there and gone. */
+export interface ComicPuff {
+  of: "steam" | "dust";
+  /** Its middle, percent of the panel's width; its foot, of its height. */
+  x: number;
+  bottom: number;
+  /** Its height at its fullest, percent of the panel's. */
+  size: number;
+  /** When it starts and how long it lives, ms. */
+  at: number;
+  ms: number;
+  /** How far it blows sideways, in percent of its own width (left: under 0). */
+  blow?: number;
+  /** In front of the cast. */
+  front?: boolean;
 }
 
 /** Where the camera looks: a pan in percent of the panel, and a zoom. */
@@ -118,20 +388,33 @@ export interface CameraShot {
 export interface ComicPanel {
   /** What is drawn behind its cast (backdrops/), tinted by the comic's element. */
   backdrop: ComicBackdrop;
+  /** The element that tints it instead (the card for the next chapter). */
+  element?: string;
   /**
    * The camera's slow move while the panel plays: from one shot to another
    * over `ms` (a push in, a drift). The farther layers of the backdrop move
    * less (parallax). Still with Reduce motion.
    */
   camera?: { from: CameraShot; to: CameraShot; ms: number };
+  /**
+   * A still of a panel read before (previously.ts): cooler and a little
+   * darker than it was, fading in, its figures standing as they ended.
+   */
+  memory?: boolean;
   /** How long its motion plays, ms; then it waits for a tap. */
   ms: number;
   /**
    * Its sound cues (cues/), each at `at` ms, `volume` of its own
-   * (a faint snore). The screen adds a swish as it comes in and a pop per
-   * bubble.
+   * (a faint snore), or tuned (comic-sounds.ts). `ofMotion`: the sound of
+   * something on its way (oars), silent when Reduce motion shows it there
+   * already. The screen adds a swish as it comes in and a pop per bubble.
    */
-  cues?: { at: number; cue: ComicCue; volume?: number }[];
+  cues?: ({
+    at: number;
+    cue: ComicCue;
+    volume?: number;
+    ofMotion?: true;
+  } & CueTuning)[];
   /**
    * A jolt of the camera (never the words) when something lands. `fly`:
    * the near layer is thrown past the camera with it (the burst's clods of
@@ -140,16 +423,23 @@ export interface ComicPanel {
   shake?: { at: number; strength: "light" | "strong"; fly?: boolean };
   /** Its share of the page's width (CSS fr). */
   width: number;
-  /** A hole in the ground (where Wombolder burst out), centred at x. */
-  hole?: { x: number; width: number };
   props?: ComicProp[];
+  puffs?: ComicPuff[];
   actors: ComicActor[];
   sounds?: ComicSound[];
   bubbles?: ComicBubble[];
   /** A narrator's line along the panel's foot (Oswald in Vietnamese). */
   caption?: MessageKey;
+  /**
+   * In a caption's place, the chapter that comes next (its number): "Next:
+   * Chapter 3 · …" once the player can open it, "… · Coming soon" until
+   * then (comic-caption.ts, next-chapter.ts).
+   */
+  nextChapter?: number;
   /** When the caption fades in, ms from the panel's start (0: at once). */
   captionAt?: number;
+  /** More lines under it, two at most, and when each fades in. */
+  captionThen?: readonly { line: MessageKey; at: number }[];
 }
 
 export interface ComicReply {

@@ -39,6 +39,8 @@ export interface TwinBuild {
   ): { placements: FacePlacement[]; view: FaceView };
   behind(stage: TwinStage): void;
   over(stage: TwinStage): void;
+  /** How low in its bell its core is, of its size: today's when left out. */
+  core?: number;
   /** How it shows its anger. */
   temper?: TwinTemper;
   /** Their page has their shade on the floor: today's oval is left out. */

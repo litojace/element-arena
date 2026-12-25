@@ -17,7 +17,6 @@ export const WORN_ON_THE_FACE: Readonly<Record<string, string>> = {
     "the pauldrons' spikes pass before the tips of the cheek fur",
   "cindrake-starlight-idol": "a headset mic",
   "coilemur-alma-mexicana": "the scarf that hangs from its crown",
-  "duskveil-neon-campus": "a theater mask held up beside the face",
   "glacelle-stars-stripes": "the shawl that hangs from its head",
   "halcyra-hero-squad": "a targeting eyepiece",
   "mossloth-hon-viet": "round glasses on a cord",
@@ -27,8 +26,10 @@ export const WORN_ON_THE_FACE: Readonly<Record<string, string>> = {
   "shadopus-grand-prix": "a headset mic",
   "shadopus-masquerade": "a masquerade mask, its holes round the eyes",
   "sunbara-sky-pirates": "the parrot on its near shoulder leans on the cheek",
+  "sunbara-stars-stripes": "star-shaped glasses",
   "sunbara-sun-dynasty": "the headdress's side flaps",
   "voltkit-neon-campus": "headphones over the ears",
   "voltkit-stars-stripes": "a helmet's headset mic",
+  "wombolder-moonlit-tea": "the hairpin's beads hang before its brow",
   "wombolder-stars-stripes": "the neck cloth of its cap",
 };

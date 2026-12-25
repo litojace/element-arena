@@ -57,14 +57,15 @@ export async function signUp(db: PGlite, { id, name }: Player) {
   await db.exec("reset role");
 }
 
-const duel = (winner: Player, loser: Player): MatchSummary => ({
+/** A match the first player won: a duel, or free-for-all for three or more. */
+export const matchSummary = (players: Player[]): MatchSummary => ({
   v: 1,
-  mode: "duel",
+  mode: players.length > 2 ? "ffa" : "duel",
   arena: "classic",
   bot: null,
   winnerTeam: 0,
   rounds: [0, 0, 0],
-  players: [winner, loser].map((p, team) => ({
+  players: players.map((p, team) => ({
     account: p.id,
     name: p.name,
     character: team ? "tidefin" : "voltkit",
@@ -138,7 +139,7 @@ export async function leaveTrail(
     asServer(db, "select public.arena_report_match_for($1,$2,$3::jsonb)", [
       by.id,
       match,
-      JSON.stringify(duel(player, witness)),
+      JSON.stringify(matchSummary([player, witness])),
     ]);
   for (const match of trail.matches)
     for (const by of [player, witness]) await report(by, match);

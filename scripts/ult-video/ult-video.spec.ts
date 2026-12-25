@@ -31,8 +31,8 @@
  * CHAMPIONS=cindrake:goldmend films one in a skin, at its last stage. The
  * skin is the end of its Shop id (cindrake-goldmend), not its art's name.
  *
- * REDESIGN=polished (direction A) or sketch films the demo's redesigned
- * champions (apps/client/src/champion-redesign) in place of the game's own.
+ * REDESIGN=classic films version 1's champions, sketch the first 2.0 sketches,
+ * in place of the game's own (apps/client/src/champion-redesign).
  */
 import { test } from "@playwright/test";
 import { execFileSync } from "node:child_process";
@@ -107,7 +107,8 @@ test("ultimate clips", async ({ browser }) => {
   });
   await page.addInitScript(
     ([graphics, reduced, redesign]) => {
-      (window as any).__redesign = redesign;
+      // Unnamed, the game's own: null would ask the harness for version 1.
+      if (redesign) (window as any).__redesign = redesign;
       try {
         localStorage.setItem("ea-graphics", graphics as string);
         if (reduced) localStorage.setItem("ea-reduce-motion", "on");

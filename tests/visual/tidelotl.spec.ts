@@ -7,34 +7,18 @@ import {
   createRoom,
   exposeBattleGame,
 } from "./helpers";
+import { drawAttacksAnew } from "./boss-attacks";
+import { openBossReview } from "./boss-review-page";
+import { CLASSIC } from "./cast";
 
 // Tidewyrm is drawn as Tidelotl, the axolotl (boss-tidelotl.ts,
-// boss-tidelotl-rig.ts): its pieces are painted once into two atlases when
-// the battle loads (main, and a skin atlas whose colours follow the phase)
-// and posed every frame, cut at the waterline.
-async function review(page: Page, requests: string[] = []) {
-  const errors: string[] = [];
-  page.on("pageerror", (e) => errors.push(e.message));
-  page.on("console", (m) => {
-    if (m.type() === "error") errors.push(m.text());
-  });
-  page.on("request", (r) => requests.push(r.url()));
-  await page.route("**/boss-review-page", (r) =>
-    r.fulfill({
-      contentType: "text/html",
-      body: '<body style="margin:0"></body>',
-    }),
-  );
-  await page.goto("/boss-review-page");
-  await page.evaluate(async () => {
-    const { reviewBosses } = await import("/boss-review.ts");
-    const w = window as any;
-    w.__bossReview = reviewBosses(true);
-    await w.__bossReview.loaded;
-    w.__bossReview.game.loop.sleep();
-  });
-  return errors;
-}
+// boss-tidelotl-rig.ts) and posed every frame, cut at the waterline. In 2.0
+// (boss-redesign/tidelotl/) its pieces ship on one painted page; version 1
+// paints them into two atlases when the battle loads (main, and a skin atlas
+// whose colours follow the phase).
+const PAGES = CLASSIC ? ["lotl-main", "lotl-skin"] : ["lotl-main-a"];
+/** Its eyes: one picture of both in 2.0. */
+const EYES = CLASSIC ? ["eyen", "eyef"] : ["eyes"];
 /** Set Tidewyrm's state and draw it for `frames` frames from `clock`. */
 const draw = (
   page: Page,
@@ -85,7 +69,7 @@ const rig = (page: Page) =>
       root = scene.children.list.find(
         (o: any) => o.name === "vector-boss-tidewyrm",
       );
-    const { tidelotlAtlasBytes, tidelotlSkinPhase } = await import(
+    const { tidelotlSkinPhase } = await import(
       "/@fs" +
         (window as any).__lotlRoot +
         "/apps/client/src/boss-tidelotl-rig.ts"
@@ -100,7 +84,17 @@ const rig = (page: Page) =>
           frame: o.frame.name,
           cropped: o.isCropped,
           texture: o.texture.key,
+          tint: o.tintTopLeft,
+          // which way what hangs down in its picture points now (above 0: down)
+          hangs: Math.cos(o.rotation) * o.scaleY,
+          // where its lower end is, from side to side (a leg's foot)
+          foot:
+            o.x -
+            Math.sin(o.rotation) * (1 - o.originY) * o.frame.height * o.scaleY,
         };
+    const textures = r.game.textures
+      .getTextureKeys()
+      .filter((k: string) => k.startsWith("lotl-") || k.startsWith("vtide-"));
     return {
       visible: !!root?.visible,
       facing: root?.getData("facing"),
@@ -108,18 +102,58 @@ const rig = (page: Page) =>
         root?.list.find((o: any) => o.name === "vector-boss-front")
           ?.commandBuffer.length ?? -1,
       parts,
-      textures: r.game.textures
-        .getTextureKeys()
-        .filter((k: string) => k.startsWith("lotl-") || k.startsWith("vtide-")),
-      bytes: tidelotlAtlasBytes ? tidelotlAtlasBytes(scene) : -1,
+      textures: textures.sort(),
+      bytes: textures
+        .map((k: string) => r.game.textures.get(k).source[0])
+        .reduce((sum: number, t: any) => sum + t.width * t.height * 4, 0),
       skinPhase: tidelotlSkinPhase ? tidelotlSkinPhase(scene) : -1,
     };
   });
 const ids = (parts: Record<string, any>, re: RegExp) =>
   Object.keys(parts).filter((id) => re.test(id));
+/** Is this piece cut at the waterline? A large one lies in several cells (`head~1`). */
+const cut = (parts: Record<string, any>, id: string) =>
+  Object.entries(parts).some(
+    ([k, p]) => k.replace(/~\d+$/, "") === id && p.cropped,
+  );
+/** Out on the sand: its legs splayed, its tail flopped down. */
+function expectSprawled(parts: Record<string, any>) {
+  if (CLASSIC) {
+    expect(parts.legFL.frame).toMatch(/_F_splay$/);
+    expect(parts.tail.frame).toMatch(/_flop$/);
+    return;
+  }
+  // Turned at their joints in 2.0. Side-on, its feet reach well past its hips,
+  // forward in front and back behind (standing, 8 between them); its tail's leaf lies lower than its root.
+  const reach = (k: string) => parts[k].foot - parts[k].x;
+  for (const side of ["L", "R"])
+    expect(
+      Math.abs(reach(`legF${side}`) - reach(`legB${side}`)),
+      `its ${side} feet`,
+    ).toBeGreaterThan(16);
+  expect(parts.leaf.y).toBeGreaterThan(parts.tail.y);
+}
+interface Placed {
+  x: number;
+  y: number;
+  /** Its rotation and scales. */
+  r: number;
+  sx: number;
+  sy: number;
+}
+/** Where an image's origin lies on the head's own picture, from the head's. */
+function onHead(head: Placed, { x, y }: Placed) {
+  const dx = x - head.x,
+    dy = y - head.y,
+    [sin, cos] = [Math.sin(head.r), Math.cos(head.r)];
+  return {
+    x: (dx * cos + dy * sin) / head.sx,
+    y: (dy * cos - dx * sin) / head.sy,
+  };
+}
 /** The water's images round it (boss-tidelotl.ts and the rig's sea). */
 const WATER_PARTS =
-  /^(deep|veil[bh]|f[lc][bh]\d+|r[gr]\d+[bf]|tc[BFf]\d+|pf\d+|fk\d+|wake)$/;
+  /^(deep|veil[bh]|f[lc][bh]\d+|r[gr]\d+[bf]|tc[BFf]\d+|pf\d+|fk\d+|wake)(~\d+)?$/;
 /** Optional screenshots for review (TIDELOTL_SHOTS=<folder>). */
 async function shot(page: Page, name: string) {
   const dir = process.env.TIDELOTL_SHOTS;
@@ -141,29 +175,36 @@ test("Tidelotl is drawn from the battle's own state, in eight facings, from atla
   page,
 }) => {
   const requests: string[] = [];
-  const errors = await review(page, requests);
+  const errors = await openBossReview(page, requests);
   await draw(page, { clock: 0, angle: Math.PI / 2, frames: 3 });
   const front = await rig(page);
   expect(front.visible).toBe(true);
-  // the two atlases exist (painted when the battle loaded), nothing downloaded, within 8 MB
-  expect(front.textures.sort()).toEqual(["lotl-main", "lotl-skin"]);
+  // its pages exist before the first frame, within 8 MB
+  expect(front.textures).toEqual(PAGES);
   expect(front.bytes).toBeGreaterThan(2 * 1024 * 1024);
   expect(front.bytes).toBeLessThanOrEqual(8 * 1024 * 1024);
+  // nothing downloaded but the page it ships on
   expect(
-    requests.filter((u) => /(tidelotl|tidewyrm)[^/]*\.(webp|png)/.test(u)),
-  ).toEqual([]);
+    requests.flatMap(
+      (u) => u.match(/(tidelotl|tidewyrm)[^/?]*\.(webp|png)$/)?.[0] ?? [],
+    ),
+  ).toEqual(CLASSIC ? [] : ["tidelotl-a-raid.webp"]);
   // one whole axolotl: body, head, face, pearl, six gill fronds, a tail
-  for (const k of ["body", "head", "eyen", "eyef", "mouth", "pearl", "tail"])
+  for (const k of ["body", "head", ...EYES, "mouth", "pearl", "tail"])
     expect(front.parts[k], k).toBeTruthy();
   expect(ids(front.parts, /^gill[LR]\d$/)).toHaveLength(6);
   expect(front.facing).toBe(0);
   expect(front.parts.head.frame).toBe("head_0");
-  // under the image budget: the axolotl itself, and the water round it
-  const wetIds = ids(front.parts, WATER_PARTS);
+  // under the image budget: the axolotl itself, and the water round it (2.0
+  // draws one ripple in three slim cells, so it counts by the piece here, and
+  // all its images together against version 1's 34 + 44)
+  const wetIds = ids(front.parts, WATER_PARTS),
+    wetPieces = new Set(wetIds.map((k) => k.replace(/~\d+$/, "")));
   expect(Object.keys(front.parts).length - wetIds.length).toBeLessThanOrEqual(
     34,
   );
-  expect(wetIds.length).toBeLessThanOrEqual(44);
+  expect(wetPieces.size).toBeLessThanOrEqual(44);
+  expect(Object.keys(front.parts).length).toBeLessThanOrEqual(34 + 44);
   await shot(page, "front");
 
   // eight facings, one per 45°: 0 towards the camera, 2 screen right, 4 away
@@ -184,9 +225,11 @@ test("Tidelotl is drawn from the battle's own state, in eight facings, from atla
     }
     if (i === 6) expect(v.parts.head.x).toBeLessThan(v.parts.body.x);
     if (i === 4) {
-      // from behind: no face, no pearl, the back's own tail drawing
+      // from behind: no face, no pearl, and its tail nearer than its body
       expect(ids(v.parts, /^(eye|mouth|pearl)/)).toEqual([]);
-      expect(v.parts.tail.frame).toBe("tail_4_restB");
+      const back = Object.keys(v.parts);
+      expect(back.indexOf("tail")).toBeGreaterThan(back.indexOf("body"));
+      if (CLASSIC) expect(v.parts.tail.frame).toBe("tail_4_restB");
     }
   }
   expect(seen).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
@@ -202,7 +245,7 @@ test("Tidelotl is drawn from the battle's own state, in eight facings, from atla
 test("each attack winds up its own way, the Undertow spins smoothly, and diving hides it", async ({
   page,
 }) => {
-  const errors = await review(page);
+  const errors = await openBossReview(page);
   const warn = (kind: string, at = 31) =>
     `row.state.raid.warnings = [{ id: ${kind.length}, kind: "${kind}", startedAt: 29, at: ${at}, x: boss.x, y: boss.y, tx: boss.x + 1, ty: boss.y, radius: 75, casterId: boss.id }]`;
   await draw(page, { clock: 0, angle: Math.PI / 2, frames: 3 });
@@ -214,7 +257,11 @@ test("each attack winds up its own way, the Undertow spins smoothly, and diving 
   await draw(page, { clock: 30.9, frames: 1, setup: warn("hightide") });
   const tide = await rig(page);
   expect(tide.parts.mouth.frame).toBe("mouth_0_open");
-  expect(tide.parts.legFL.frame).toBe("leg_0_L_F_up");
+  if (CLASSIC) expect(tide.parts.legFL.frame).toBe("leg_0_L_F_up");
+  // one drawing of a leg in 2.0, turned at the hip: both point up
+  else
+    for (const k of ["legFL", "legFR"])
+      expect(tide.parts[k].hangs, k).toBeLessThan(0);
   expect(tide.parts.head.y).toBeLessThan(idle.parts.head.y - 10);
   await shot(page, "hightide-windup");
   // the Undertow: it spins, crossfading the facing it leaves into the next
@@ -262,7 +309,7 @@ test("each attack winds up its own way, the Undertow spins smoothly, and diving 
   const sinking = await rig(page);
   expect(sinking.visible).toBe(true);
   expect(sinking.parts.head.y).toBeGreaterThan(afloat.parts.head.y + 20);
-  expect(sinking.parts.head.cropped).toBe(true);
+  expect(cut(sinking.parts, "head")).toBe(true);
   expect(sinking.parts.veilh).toBeTruthy();
   await shot(page, "diving");
   await draw(page, { clock: 40.2, frames: 10 });
@@ -283,7 +330,7 @@ test("each attack winds up its own way, the Undertow spins smoothly, and diving 
 test("stranded it lies belly-flat, dizzy, pearl open; the phase deepens its skin; defeated it sinks", async ({
   page,
 }) => {
-  const errors = await review(page);
+  const errors = await openBossReview(page);
   await draw(page, { clock: 0, angle: 0, frames: 20 });
   const floating = await rig(page);
   expect(floating.ring).toBe(0);
@@ -296,15 +343,15 @@ test("stranded it lies belly-flat, dizzy, pearl open; the phase deepens its skin
   // out on the sand: nothing cut, legs splayed, tail flopped, dizzy eyes, the weak point open
   expect(Object.values(flat.parts).some((p: any) => p.cropped)).toBe(false);
   expect(ids(flat.parts, WATER_PARTS)).toEqual([]);
-  expect(flat.parts.legFL.frame).toMatch(/_F_splay$/);
-  expect(flat.parts.tail.frame).toMatch(/_flop$/);
-  expect(flat.parts.eyen.frame).toMatch(/_dizzy$/);
+  expectSprawled(flat.parts);
+  expect(flat.parts[EYES[0]].frame).toMatch(/_dizzy$/);
   expect(flat.ring).toBeGreaterThan(0);
   // lower than standing on the sand would be
   expect(flat.parts.head.y).toBeGreaterThan(floating.parts.head.y - 10);
   await shot(page, "stranded");
 
-  // a new phase repaints the skin atlas in place (a few ms a frame), no new texture
+  // a new phase deepens its skin on the page it has, no new texture: version 1
+  // repaints the skin atlas in place (a few ms a frame), 2.0 tints it
   await draw(page, {
     phase: 3,
     clock: 2,
@@ -313,10 +360,17 @@ test("stranded it lies belly-flat, dizzy, pearl open; the phase deepens its skin
     setup: "row.state.raid.exposedUntil = 0; row.state.raid.islands = []",
   });
   const deep = await rig(page);
-  expect(deep.skinPhase).toBe(3);
-  expect(deep.textures.sort()).toEqual(["lotl-main", "lotl-skin"]);
-  expect(deep.parts.gillL0.frame).toMatch(/_1$/);
-  expect(deep.parts.swirl2).toBeTruthy();
+  expect(deep.textures).toEqual(PAGES);
+  if (CLASSIC) {
+    expect(deep.skinPhase).toBe(3);
+    expect(deep.parts.gillL0.frame).toMatch(/_1$/);
+    expect(deep.parts.swirl2).toBeTruthy();
+  } else {
+    expect(deep.parts.body.tint).not.toBe(floating.parts.body.tint);
+    expect(deep.parts.gillL0.frame).toMatch(/_hot$/);
+    expect(deep.parts.head.frame).toMatch(/^lit_/);
+    expect(ids(deep.parts, /^spout\d$/).length).toBeGreaterThan(0);
+  }
   await shot(page, "phase3");
 
   await draw(page, {
@@ -334,11 +388,13 @@ test("stranded it lies belly-flat, dizzy, pearl open; the phase deepens its skin
 test("it sits in the water: a waterline round its body, foam, ripples, a wake; Low thins it, reduced motion stills it", async ({
   page,
 }) => {
-  const errors = await review(page);
+  const errors = await openBossReview(page);
   const water = (parts: Record<string, any>) => ({
     veils: ids(parts, /^veil[bh]$/).length,
     foam: ids(parts, /^f[lc][bh]\d+$/).length,
-    rings: ids(parts, /^r[gr]\d+[bf]$/).length,
+    // A ring fainter than this is gone to the eye: 2.0 leaves it out.
+    rings: ids(parts, /^r[gr]\d+[bf]$/).filter((k) => parts[k].alpha >= 0.05)
+      .length,
     still: ids(parts, /^rr\d+[bf]$/).length,
     trail: ids(parts, /^pf\d+$/).length,
     wake: !!parts.wake,
@@ -361,7 +417,7 @@ test("it sits in the water: a waterline round its body, foam, ripples, a wake; L
     expect(w.rings, `view ${i}`).toBeGreaterThanOrEqual(2);
     expect(w.wake, `view ${i}`).toBe(false);
     // cut under the water, not drawn whole on top of it
-    expect(v.parts.head.cropped || v.parts.body.cropped, `view ${i}`).toBe(
+    expect(cut(v.parts, "head") || cut(v.parts, "body"), `view ${i}`).toBe(
       true,
     );
     // the waterline wraps the body: its foam spans the body's width, and the
@@ -380,17 +436,20 @@ test("it sits in the water: a waterline round its body, foam, ripples, a wake; L
   // swimming: a wake opens behind it, a trail of foam is left on the water,
   // and rings come more often
   await draw(page, { clock: 30, angle: 0, frames: 4 });
-  await draw(page, {
-    clock: 30.2,
-    angle: 0,
-    frames: 50,
-    each: "boss.x += 5",
-  });
+  const swimFrom = (clock: number, frames: number) =>
+    draw(page, { clock, angle: 0, frames, each: "boss.x += 5" });
+  await swimFrom(30.2, 50);
   const swim = await rig(page);
   const sw = water(swim.parts);
   expect(sw.wake).toBe(true);
   expect(sw.trail).toBeGreaterThanOrEqual(4);
-  expect(sw.rings).toBeGreaterThanOrEqual(6);
+  // (three at once, a back and a front half each, at their most over a second)
+  let rings = sw.rings;
+  for (let n = 0; n < 10; n++) {
+    await swimFrom(32.7 + n * 0.1, 2);
+    rings = Math.max(rings, water((await rig(page)).parts).rings);
+  }
+  expect(rings).toBeGreaterThanOrEqual(6);
   // the trail stays where it was left: behind it (it swims to the right)
   for (const k of ids(swim.parts, /^pf\d+$/))
     expect(swim.parts[k].x, k).toBeLessThan(0);
@@ -448,9 +507,11 @@ test.describe("face", () => {
   test("eyes, mouth and pearl stay locked to the head in every facing and state", async ({
     page,
   }) => {
-    const errors = await review(page);
+    const errors = await openBossReview(page);
     // every face image is painted at its place inside a head-sized piece, so it
-    // is aligned exactly when it shares the head image's transform
+    // is aligned exactly when it shares the head image's transform; 2.0's pearl
+    // is a small piece of its own, with one seat on the head in each view
+    const seats = new Map<string, { x: number; y: number }>();
     const check = async (label: string) => {
       const v = await page.evaluate(() => {
         const r = (window as any).__bossReview,
@@ -477,12 +538,16 @@ test.describe("face", () => {
       for (const prefix of ["", "b:"]) {
         const head = v[prefix + "head"];
         if (!head) continue;
-        for (const k of ["eyen", "eyef", "mouth", "pearl"]) {
+        for (const k of [...EYES, "mouth", "pearl"]) {
           const f = v[prefix + k];
           if (!f) continue;
           const at = `${label} ${prefix}${k} (${f.frame})`;
-          expect(f.x, at).toBeCloseTo(head.x, 3);
-          expect(f.y, at).toBeCloseTo(head.y, 3);
+          const seated = !CLASSIC && k === "pearl",
+            on = onHead(head, f),
+            seat = seated ? (seats.get(f.frame) ?? on) : { x: 0, y: 0 };
+          seats.set(f.frame, seat);
+          expect(on.x, at).toBeCloseTo(seat.x, 3);
+          expect(on.y, at).toBeCloseTo(seat.y, 3);
           // the same matrix as the head (the front view's far eye: mirrored about the centre line)
           const m = (o: any) => [
             o.sx * Math.cos(o.r),
@@ -610,6 +675,7 @@ test.describe("face", () => {
 async function lagoon(page: Page) {
   await exposeBattleGame(page, "__mapGame");
   const errors = await openHub(page);
+  await drawAttacksAnew(page, "tidewyrm", false);
   page.on("console", (m) => {
     if (m.type() === "error") errors.push(m.text());
   });

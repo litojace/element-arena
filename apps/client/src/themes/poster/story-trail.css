@@ -48,6 +48,18 @@
     /* As tall as what it holds, PLAY under the rewards: over the trail an
        empty band reads as a hole in the card. */
     align-self: start;
+    max-height: 100%;
+  }
+}
+/* On a phone held sideways it is wider than the world map's card, over the
+   trail beside its column, not over a neighbour: the longest goals of any
+   chapter take fewer lines, and none slides under PLAY (264px holds every
+   card at 667px, 272px at 852px). */
+@media (min-width: 601px) and (max-height: 420px) {
+  :root[data-ui="poster"] .wm-body > .wt-view + .wm-card {
+    grid-area: 1 / 1 / auto / -1;
+    justify-self: end;
+    width: clamp(272px, 33vw, 284px);
   }
 }
 :root[data-ui="poster"] .wm-map.wt-view.is-dragging {
@@ -208,6 +220,23 @@
 }
 :root[data-ui="poster"] .wt-view .wm-dot b {
   font-size: calc(var(--dot) * 0.4 * var(--text-scale, 1));
+}
+/* A comic on the way between two scenes (trail-way.ts): a small book, its
+   touch target still 44px and more. */
+:root[data-ui="poster"] .wt-view .wm-stop.is-way:not(.is-next) {
+  --dot: clamp(34px, calc(var(--trail-h) * 0.078), 62px);
+  min-width: 44px;
+}
+:root[data-ui="poster"] .wt-view .wm-stop.is-way .wm-dot {
+  border-width: 3px;
+}
+/* A comic's book, as big in its dot as a stage's number; none behind a lock. */
+:root[data-ui="poster"] .wt-view .wm-stop.is-comic .wm-dot > svg {
+  width: 48%;
+  height: 48%;
+}
+:root[data-ui="poster"] .wt-view .wm-stop.is-comic.is-locked .wm-dot > svg {
+  opacity: 0;
 }
 /* A soft shadow on the ground under each stop. */
 :root[data-ui="poster"] .wt-view .wm-stop::before {

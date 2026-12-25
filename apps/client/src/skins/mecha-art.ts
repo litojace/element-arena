@@ -3,6 +3,7 @@ import type { CharacterId } from "@arena/shared";
 import type { Facing } from "../animation/controller";
 import type { CreaturePart } from "../creature-design";
 import { profileFaceOrder } from "../creature-profile";
+import { neckRing, type NeckRing } from "./neck-ring";
 import { redesignOf } from "../champion-redesign/registry";
 import { type Palette } from "./skin-art";
 
@@ -92,8 +93,11 @@ export function mechaSvg(
         order.indexOf("flame") < order.indexOf("head");
       return [[behind ? "head" : "flame", helm(spec, seat, side, back, c, p)]];
     }
-    case "mecha-core":
-      return [["scarf", core(neck, side, back, c, p)]];
+    case "mecha-core": {
+      if (!redesigned) return [["scarf", core(neck, side, back, c, p)]];
+      const ring = neckRing(id, dir);
+      return [[ring.part, coreRound(ring, back, c, p)]];
+    }
     case "mecha-pack":
       return [["wings", pack(side, back, c, p, neck, redesigned)]];
   }
@@ -229,13 +233,29 @@ function core(y: number, side: number, back: boolean, c: string, p: Palette) {
   );
   if (back)
     return out + neon(`M${pt(P(side, -8), y + 13)}H${n(P(side, 8))}`, c, 1);
-  // The core: a ringed light on the chest.
-  const x = side ? P(side, side * 15) : 100,
-    cy = y + (side ? 13 : 16);
-  out += `<circle cx="${n(x)}" cy="${n(cy)}" r="7.5" fill="${p.mid}" stroke="${INK}" stroke-width="1.4"/>`;
-  out += `<circle cx="${n(x)}" cy="${n(cy)}" r="9" fill="${c}" opacity=".25" stroke="none"/>`;
-  out += `<circle cx="${n(x)}" cy="${n(cy)}" r="4.4" fill="${c}" stroke="${INK}" stroke-width="1"/><circle cx="${n(x)}" cy="${n(cy)}" r="2" fill="#ffffff" stroke="none"/>`;
-  return out;
+  return (
+    out + coreLight(side ? P(side, side * 15) : 100, y + (side ? 13 : 16), c, p)
+  );
+}
+/** The core: a ringed light on the chest. */
+const coreLight = (x: number, cy: number, c: string, p: Palette) =>
+  `<circle cx="${n(x)}" cy="${n(cy)}" r="7.5" fill="${p.mid}" stroke="${INK}" stroke-width="1.4"/>` +
+  `<circle cx="${n(x)}" cy="${n(cy)}" r="9" fill="${c}" opacity=".25" stroke="none"/>` +
+  `<circle cx="${n(x)}" cy="${n(cy)}" r="4.4" fill="${c}" stroke="${INK}" stroke-width="1"/><circle cx="${n(x)}" cy="${n(cy)}" r="2" fill="#ffffff" stroke="none"/>`;
+/** A redesigned champion's collar, round its neck. */
+function coreRound(ring: NeckRing, back: boolean, c: string, p: Palette) {
+  const [x, y] = ring.at(ring.clasp, 0.9);
+  const seams = [0.14, 0.28, 0.42, 0.58, 0.72, 0.86].map(
+    (t) => `M${pt(...ring.at(t, 0.1))}L${pt(...ring.at(t, 0.9))}`,
+  );
+  return (
+    `<g data-neck-ring="1">` +
+    shape(ring.band, CHROME) +
+    line(seams.join(""), DARK, 1, 0.55) +
+    line(ring.along(0.2), "#ffffff", 0.9, 0.7) +
+    (back ? "" : coreLight(x, y, c, p)) +
+    "</g>"
+  );
 }
 
 /** Two thrusters behind the shoulders; from behind, the whole pack. */

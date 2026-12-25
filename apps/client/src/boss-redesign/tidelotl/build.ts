@@ -6,8 +6,9 @@ import { DEG, VIEWS, add, vec, type Pt, type Vec } from "../kit/view";
 import { frondTip } from "./gill";
 import { GILLS } from "./gills";
 import { LEG, legPiece } from "./legs";
+import { blowsFrom } from "./mouth";
 import { onHead, pearlLie } from "./place";
-import { HEAD_VIEWS, JOINTS, MOUTH, PEARL } from "./shape";
+import { HEAD_VIEWS, JOINTS, PEARL } from "./shape";
 import {
   legDepth,
   type LotlBuild,
@@ -195,7 +196,7 @@ export const BUILD: LotlBuild = {
       { ball } = pearlLie(view);
     return { x: x + ball.x, y: y + ball.y, seen: view < 3 };
   }),
-  mouth: VIEWS.map((_, view) => onHead(view, 0, MOUTH.y(0))),
+  mouth: VIEWS.map((_, view) => blowsFrom(view)),
   gillTip,
   ownGold: true,
   temper: TEMPER,

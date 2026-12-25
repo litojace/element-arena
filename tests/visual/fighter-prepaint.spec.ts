@@ -1,4 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
+import { rigAssets } from "../../apps/client/src/animation/assets";
+import type { CharacterId } from "../../packages/shared/src/index";
 import { openHub, openPlayPanel, createRoom } from "./helpers";
 
 // In the menus and in a room, the fighters' rig layers are rasterized ahead
@@ -58,11 +60,17 @@ async function prepaintModule(page: Page) {
 const base = (keys: string[], id: string) =>
   keys.filter((k) => k.startsWith(`rig-${id}-`) && !k.includes("~")).length;
 
+/**
+ * A fighter's own layers: 64 of version 1's; a 2.0 champion has its arms drawn
+ * raised as well, and shares the pictures that are another view's mirrored.
+ */
+const layersOf = (id: CharacterId) => rigAssets(id).length;
+
 /** Push snapshots until every layer of these fighters is painted. */
 async function untilPainted(
   page: Page,
   held: () => Promise<string[]>,
-  ids: string[],
+  ids: CharacterId[],
 ) {
   await expect
     .poll(
@@ -73,7 +81,7 @@ async function untilPainted(
       },
       { timeout: 90_000, intervals: [500] },
     )
-    .toEqual(ids.map(() => 64));
+    .toEqual(ids.map(layersOf));
 }
 
 async function battle(page: Page, n: number) {
@@ -132,16 +140,19 @@ test("the room rasterizes the fighters it may see ahead; the briefing loads the 
   // Only the hidden pick's layers were queued for the loader (at the
   // briefing); yours is a painted canvas.
   const theirs = (keys: string[]) =>
-    keys.length >= 64 && keys.every((k) => k.startsWith("rig-cindrake-"));
+    keys.length === layersOf("cindrake") &&
+    keys.every((k) => k.startsWith("rig-cindrake-"));
   expect(theirs(first.queued)).toBe(true);
-  expect(first.created.rig).toBeGreaterThanOrEqual(128);
+  expect(first.created.rig).toBeGreaterThanOrEqual(
+    layersOf("voltkit") + layersOf("cindrake"),
+  );
   expect(first.created.canvas).toBe(first.created.rig - first.queued.length);
 
   // Back in the room: your canvases serve the next battle, nothing of yours
   // is repainted.
   await backToRoom(page);
   const kept = await held();
-  expect(base(kept, "voltkit")).toBe(64);
+  expect(base(kept, "voltkit")).toBe(layersOf("voltkit"));
   expect(base(kept, "cindrake")).toBe(0);
   const second = await battle(page, 2);
   expect(theirs(second.queued)).toBe(true);

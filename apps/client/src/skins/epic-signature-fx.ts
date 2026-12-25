@@ -8,7 +8,7 @@ import { auraTurn } from "./aura-turn";
 import { fadeInOut, riseThenThin, smoothstep } from "../animation/fade-curves";
 import { mixColour } from "../animation/colour-cycle";
 import { drawLegendProp } from "./legend-props";
-import { faceBox, faceGuard } from "./face-guard";
+import { faceBox, faceGuard, HEAD_RADIUS } from "./face-guard";
 
 /**
  * Signature effects for the Legendary skins: each Nova Vanguard suit and
@@ -3075,7 +3075,7 @@ const ULT_SUMMONED = new WeakSet<object>();
 /**
  * An ultimate's motif swells to 1.5× (its peak held to 250 ms)
  * so it reads at battle size, then eases back to its size by 650 ms. Only
- * with the ambient budget (not on Low), like every flourish.
+ * with the ambient budget (on Low, only yours), like every flourish.
  */
 export function ultBoost(ms: number) {
   if (ms < 120) return Math.min(1.5, 0.6 + 0.9 * easeOutBack(ms / 120));
@@ -3575,7 +3575,7 @@ export function drawEpicSignature(ctx: FxContext, skin: string) {
     ctx.emit({ x: ctx.x, y: ground, vx: 0, vy: 0, life: 0.6, size: 10 * sc, color: sig.c, shape: "shock" });
   }
   const { tall, body, chest } = signatureBody(ctx, ground);
-  const headR = tall * 0.28;
+  const headR = tall * HEAD_RADIUS;
   const frame: Frame = {
     ctx,
     g: ctx.g,
@@ -3604,7 +3604,11 @@ export function drawEpicSignature(ctx: FxContext, skin: string) {
   const summoned = since >= 0 && since < FLOURISH_MS;
   // While the motif is out the aura steps back to its pool and rim, so the
   // ultimate's frames cost no more than before.
-  legendaryAura(frame, heritage?.mark ?? (pirate ? "sky-pirates" : vn ? "hon-viet" : us ? "stars-stripes" : sunCourt ? "sun-dynasty" : "nova-vanguard"), summoned ? "rim" : ctx.ambient ? "full" : "compact");
+  // (A story comic draws no skin on the ground: FxContext.noGround.)
+  const auraMode = summoned ? "rim" : ctx.ambient ? "full" : "compact";
+  if (!ctx.noGround)
+    legendaryGroundAura(frame, heritage?.mark ?? (pirate ? "sky-pirates" : vn ? "hon-viet" : us ? "stars-stripes" : sunCourt ? "sun-dynasty" : "nova-vanguard"), auraMode);
+  if (auraMode === "full") legendaryBodyLight(frame);
   if (heritage) heritage.suit(frame);
   else if (pirate) pirateSuit(frame);
   else if (vn) vietSuit(frame);
@@ -3691,13 +3695,17 @@ const markPts = (x: number, y: number, r: number, n: number, inner: number, rot:
  * turn at every aura's speed (aura-turn.ts). */
 const LEGEND_COMET_MS = 2200;
 
-function legendaryAura(f: Frame, collection: string | Heritage["mark"], mode: "rim" | "compact" | "full") {
+/** The aura's breath, one for its ground and its light. */
+const auraBreath = (f: Frame) => wave(f.t / 2400);
+
+/** The aura's half on the ground: the pool, the rim, its comets and marks. */
+function legendaryGroundAura(f: Frame, collection: string | Heritage["mark"], mode: "rim" | "compact" | "full") {
   const full = mode === "full";
   const { s, t } = f;
   const flat = f.ctx.flat ?? WORLD_ART.groundY;
   const rx = 25 * s,
     ry = rx * flat;
-  const breathe = wave(t / 2400);
+  const breathe = auraBreath(f);
   // The pool of light, and the gold rim (its near half over the feet).
   // An ink edge under the
   // gold rim, so it stays apart from a warm champion's own ring (Voltkit,
@@ -3733,6 +3741,12 @@ function legendaryAura(f: Frame, collection: string | Heritage["mark"], mode: "r
       f.under.fillPoints(markPts(f.x + Math.cos(a) * rx, f.ground + Math.sin(a) * ry, 3.4 * s, mark.n, mark.inner, rot * 2), true);
     }
   });
+}
+
+/** The aura's half round the body: a light behind it, a glint each side. */
+function legendaryBodyLight(f: Frame) {
+  const { s, t } = f;
+  const breathe = auraBreath(f);
   // A soft light behind the shoulders.
   f.under.fillStyle(f.c, 0.07 + 0.05 * breathe).fillCircle(f.x, f.chest, f.headR * 1.7);
   // Two glints rise either side of the body, fading in and out.

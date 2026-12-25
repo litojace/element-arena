@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { FIGHTER_IDS, type CharacterId } from "@arena/shared";
-import { VISUAL_CAST } from "./cast";
+import { CLASSIC } from "./cast";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import { partLayout, partsFor } from "../../apps/client/src/animation/assets";
 import {
@@ -333,7 +333,7 @@ for (const id of TUCKED)
 // champion-animation.spec.ts, 23 Dec 2026: 0.22 rad and 1.06x for Astrabun,
 // Voltkit and Tidefin, 0.09 rad for the rest). Not Tidefin: the scallops of
 // its gills count as gaps (see the top of this file); looked at by eye.
-if (VISUAL_CAST)
+if (!CLASSIC)
   test("every redesigned champion's ears stay joined to the head", async ({
     page,
   }) => {

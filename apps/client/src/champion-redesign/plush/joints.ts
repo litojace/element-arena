@@ -23,6 +23,13 @@ export interface Roots {
 const mirror = ([x, y]: Point): [number, number] => [200 - x, y];
 const at = ([x, y]: Point): [number, number] => [x, y];
 
+/**
+ * From the front and from behind, where an arm that hangs from under the torso
+ * comes out from under it (Redesign.armsUnder): it turns about this point, and
+ * its raised drawing starts there.
+ */
+export const UNDER_SHOULDER: Point = [121, 124];
+
 /** The rig's joints for a champion of direction A; unnamed ones are the shared figure's. */
 export function jointsOf({
   arm = [116, 126],

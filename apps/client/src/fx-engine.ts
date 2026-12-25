@@ -1,9 +1,15 @@
+import { drawnPoints } from "./graphics-list/drawn-points";
 import { battleCurves } from "./battle-curves";
 import { drawToken, type TokenShape } from "./battle/fx-tokens";
 import { addCanvasTexture } from "./canvas-texture";
 import { pushCamera, type PushOptions } from "./battle/camera-push";
+import { FxPictures, type PicturePlace } from "./battle/fx-pictures";
+import { whereSeen } from "./battle/stealth";
 import { reducedMotion } from "./reduced-motion";
+import { ScreenVeil, makeVeil } from "./screen-veil";
 import { smoothstep } from "./animation/fade-curves";
+import { WORLD_ART } from "../../../packages/shared/src/world-art";
+import type { Drawn, Follow, PartPoint } from "./fx-kits";
 import type Phaser from "phaser";
 // Phaser constants as literals, so this module loads without Phaser (tests).
 const ADD = 1; // ADD
@@ -138,17 +144,7 @@ function makeTextures(scene: Phaser.Scene) {
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
   addCanvasTexture(scene.textures, "fx-glow", canvas);
-  // Screen vignette for ultimates: clear centre, dark edges.
-  const v = document.createElement("canvas");
-  v.width = v.height = 256;
-  const vc = v.getContext("2d")!;
-  const vg = vc.createRadialGradient(128, 128, 60, 128, 128, 182);
-  vg.addColorStop(0, "rgba(0,0,0,0)");
-  vg.addColorStop(0.55, "rgba(0,0,0,0.35)");
-  vg.addColorStop(1, "rgba(0,0,0,1)");
-  vc.fillStyle = vg;
-  vc.fillRect(0, 0, 256, 256);
-  addCanvasTexture(scene.textures, "fx-vignette", v);
+  makeVeil(scene);
 }
 
 /**
@@ -166,16 +162,19 @@ export interface FxFrameStats {
   essentialCover: number;
   /** Soft normal-blend sprites' area (smoke, flame bodies), in screens. */
   softCover: number;
+  /** Painted pictures' area (rock, water: fx-pictures.ts), in screens. */
+  pictureCover: number;
   /** Radius factor the glow budget applied to decorative glows (1: none). */
   shrink: number;
 }
-const emptyStats = (): FxFrameStats => ({
+const emptyWork = (): FxFrameStats => ({
   glows: 0,
   softs: 0,
   particles: 0,
   glowCover: 0,
   essentialCover: 0,
   softCover: 0,
+  pictureCover: 0,
   shrink: 1,
 });
 /** Longest motion integration step (s); expiry uses the full elapsed time. */
@@ -195,6 +194,11 @@ type Band = {
   glowDepth: number;
   softDepth: number;
 };
+
+/** Things standing this close together (ground px) share one layer. */
+export const STAND_STEP = 16;
+/** Most layers of standing things in a frame. Past it they share the last. */
+const MAX_STANDS = 28;
 
 export class Fx {
   readonly scene: Phaser.Scene;
@@ -224,12 +228,23 @@ export class Fx {
   readonly floor: Phaser.GameObjects.Graphics;
   /** Normal-blend layer on the floor, under the light (contrast for bolts). */
   readonly floorSolid: Phaser.GameObjects.Graphics;
+  /**
+   * Normal-blend layer for solid ground laid over the court (a moon to stand
+   * on, a torn-up field): the fighters' own shadows and rings, and every
+   * warning on the floor, are drawn on top of it.
+   */
+  readonly ground: Phaser.GameObjects.Graphics;
   private readonly glows: Phaser.GameObjects.Image[] = [];
   private readonly floorGlows: Phaser.GameObjects.Image[] = [];
   private usedFloor = 0;
+  /** Layers for things standing among the fighters (see stand). */
+  private readonly stands: Phaser.GameObjects.Graphics[];
+  /** This frame's, by the step of ground they stand on. */
+  private readonly standing = new Map<number, Phaser.GameObjects.Graphics>();
   /** Soft normal-blend sprites: flame bodies, smoke, dust. */
   private readonly softs: Phaser.GameObjects.Image[] = [];
   private usedSoft = 0;
+  private readonly pictures: FxPictures;
   private readonly particles: Particle[] = [];
   private readonly decals: Decal[] = [];
   private readonly lastEmit = new Map<string | number, number>();
@@ -254,8 +269,8 @@ export class Fx {
    */
   glowBudget = Infinity;
   /** The last finished frame's work: what the GPU had to fill (fxStats). */
-  readonly stats: FxFrameStats = emptyStats();
-  private work = emptyStats();
+  readonly stats = emptyWork();
+  private work = emptyWork();
   /** Decorative glow area this frame at full size (world px²). */
   private decorArea = 0;
   /** This frame's decorative glow sprites, sized at the frame's end. */
@@ -264,8 +279,7 @@ export class Fx {
   /** Radius factor the budget gave decorative glows last frame. */
   private shrink = 1;
   private essentialDepth = 0;
-  private vignette?: Phaser.GameObjects.Image;
-  private wash?: Phaser.GameObjects.Image;
+  private veil?: ScreenVeil;
   private ult = { start: 0, until: 0, color: 0xffffff, dark: false };
   private flashFill?: Phaser.GameObjects.Rectangle;
   private flashing = { start: 0, until: 0, color: 0xffffff, alpha: 0 };
@@ -277,12 +291,18 @@ export class Fx {
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
+    this.pictures = new FxPictures(scene);
     makeTextures(scene);
     this.decalLayer = battleCurves(scene.add.graphics()).setDepth(-5);
     this.floor = battleCurves(scene.add.graphics())
       .setDepth(0.3)
       .setBlendMode(ADD);
     this.floorSolid = battleCurves(scene.add.graphics()).setDepth(0.28);
+    this.ground = battleCurves(scene.add.graphics()).setDepth(-4);
+    // All of them now, behind the loading screen: none is made in the fight.
+    this.stands = Array.from({ length: MAX_STANDS }, () =>
+      battleCurves(scene.add.graphics()),
+    );
     this.top = {
       solid: battleCurves(scene.add.graphics()).setDepth(3.6),
       sparks: battleCurves(scene.add.graphics())
@@ -297,6 +317,15 @@ export class Fx {
     ev.on(PRE_UPDATE, this.begin, this);
     ev.on(POST_UPDATE, this.end, this);
     ev.once(SHUTDOWN, this.destroy, this);
+  }
+
+  /**
+   * Points of the shapes drawn this frame. Counting walks every layer's
+   * commands, so it is asked for by name: whoever copies `stats` each frame
+   * (the frame-time tests) must not pay for it, or time it.
+   */
+  countPoints(): number {
+    return this.layers.reduce((sum, layer) => sum + drawnPoints(layer), 0);
   }
 
   /**
@@ -323,15 +352,23 @@ export class Fx {
       this.frame > 0 && Number.isFinite(gap) && gap > 0 ? gap / 1000 : 0;
     this.time = time;
     this.frame++;
+    this.late = [];
     this.used = 0;
     this.usedFloor = 0;
     this.usedSoft = 0;
-    this.work = emptyStats();
+    this.pictures.begin();
+    this.work = emptyWork();
     this.decorArea = 0;
     this.decor.length = 0;
     this.floor.clear();
     if (this.frame <= FX_WARM_FRAMES) this.prewarm();
     this.floorSolid.clear();
+    this.ground.clear();
+    for (const layer of this.stands) layer.clear();
+    this.standing.clear();
+    // Where everyone shown stood last frame, before the scene moves them: that
+    // is where one who hides now was last seen, asked about before or not.
+    for (const id of this.drawnAt.keys()) this.follow(id)();
     this.current = this.top;
     for (const band of [this.top, ...this.bands.values()]) {
       band.g.clear();
@@ -347,6 +384,65 @@ export class Fx {
   setOccluders(edges: readonly number[], depthOf?: (y: number) => number) {
     if (depthOf) this.depthOf = depthOf;
     this.edges = [...new Set(edges)].sort((a, b) => a - b);
+  }
+
+  /** Where each fighter is drawn, by id: the scene's own map, read live. */
+  private drawnAt: ReadonlyMap<string, Drawn> = new Map();
+  /** Who this screen must not show: enemies in stealth, read live. */
+  private hidden: ReadonlySet<string> = new Set();
+  private partPoint: PartPoint = () => undefined;
+  private follows = new Map<string, Follow>();
+  setFighters(
+    drawnAt: ReadonlyMap<string, Drawn>,
+    partPoint: PartPoint = () => undefined,
+    hidden: ReadonlySet<string> = new Set(),
+  ) {
+    this.drawnAt = drawnAt;
+    this.hidden = hidden;
+    this.partPoint = partPoint;
+  }
+  /**
+   * A fighter for an effect to stay with, by id (a shot's or zone's owner).
+   * One this screen hides is where it was last seen (battle/stealth.ts): dough
+   * stuck to an enemy who slips into stealth stays behind and tells nobody the
+   * way.
+   */
+  follow(id: string): Follow {
+    let follow = this.follows.get(id);
+    if (!follow) {
+      const where = whereSeen(
+        () => this.hidden.has(id),
+        () => this.drawnAt.get(id),
+      );
+      follow = Object.assign(where, {
+        id,
+        part: ((part, ax, ay, views) =>
+          this.hidden.has(id)
+            ? undefined
+            : this.partPoint(id, part, ax, ay, views)) as Follow["part"],
+        looks: () =>
+          this.hidden.has(id) ? undefined : this.drawnAt.get(id)?.looks,
+        swings: () => void this.swungAt.set(id, this.frame),
+      });
+      this.follows.set(id, follow);
+    }
+    return follow;
+  }
+  /** The frame each fighter's mallet was last drawn swinging, by id. */
+  private swungAt = new Map<string, number>();
+  /**
+   * Whether a move swings this fighter's mallet now: this frame or, since
+   * fighters are posed before the effects draw, the one before.
+   */
+  swinging(id: string) {
+    return this.frame - (this.swungAt.get(id) ?? -Infinity) <= 1;
+  }
+  /**
+   * So that what an effect stands up can keep clear of them (see stand). Only
+   * those this screen shows: snow parting round nobody gives away who hides.
+   */
+  *fighters() {
+    for (const [id, at] of this.drawnAt) if (!this.hidden.has(id)) yield at;
   }
 
   /**
@@ -383,7 +479,60 @@ export class Fx {
     this.current = band;
   }
 
+  /**
+   * The normal-blend layer for something that stands on the ground at `y`,
+   * where its foot meets the floor (a wall, a rock, a hedge): over the
+   * fighters behind it, under the ones in front, and behind a stone block it
+   * stands behind. Things within a step of each other share a layer, so draw
+   * the furthest (lowest y) first.
+   */
+  stand(y: number): Phaser.GameObjects.Graphics {
+    const step = Math.round(y / STAND_STEP);
+    const drawn = this.standing.get(step);
+    if (drawn) return drawn;
+    const full = this.standing.size >= MAX_STANDS,
+      n = full ? MAX_STANDS - 1 : this.standing.size,
+      layer = this.stands[n];
+    this.standing.set(step, layer);
+    return full ? layer : layer.setDepth(this.standDepth(y));
+  }
+
+  /** The depth of something that stands on the ground at `y` (see stand). */
+  standDepth(y: number): number {
+    // A fighter sorts by its middle, `fighterFeet` above its own ground. In
+    // front of a block's front edge is in front of the block all the same.
+    const step = Math.round(y / STAND_STEP),
+      depth = this.depthOf(step * STAND_STEP - WORLD_ART.fighterFeet),
+      passed = this.edges.filter((edge) => edge <= y);
+    return passed.length
+      ? Math.max(depth, this.depthOf(passed[passed.length - 1]) + 1e-6)
+      : depth;
+  }
+
+  /** What waits for this frame's fighters to be moved; none between frames. */
+  private late: (() => void)[] | undefined;
+  /**
+   * Draw once the scene has moved the fighters this frame. Effects are drawn
+   * before that, so where a fighter stands, how it is posed and which way it
+   * looks are a frame old: too old for what must meet the body of one who is
+   * hauled fast (a tongue in its mouth). Between frames it draws at once.
+   *
+   * Not the first thing to reach for: a frame late is unseen on nearly every
+   * effect. Only for one that visibly parts from a body it must touch.
+   */
+  afterFighters(draw: () => void) {
+    if (this.late) this.late.push(draw);
+    else draw();
+  }
+  private drawLate() {
+    const late = this.late ?? [];
+    this.late = undefined;
+    this.at(null);
+    for (const draw of late) draw();
+  }
+
   private end() {
+    this.drawLate();
     // Births/trails follow wall time, so lifetimes must too. Phaser clamps
     // delta to 16.7 ms during warm-up/blur and replaces >200 ms stalls with
     // an older delta: using it lets particles pile up even at Low. Only
@@ -400,7 +549,21 @@ export class Fx {
       this.floorGlows[i].setVisible(false);
     for (let i = this.usedSoft; i < this.softs.length; i++)
       this.softs[i].setVisible(false);
+    this.pictures.end();
     this.publishStats(this.elapsed);
+  }
+
+  /** Every layer effects are drawn on. */
+  private get layers(): Phaser.GameObjects.Graphics[] {
+    return [
+      ...[this.decalLayer, this.ground, this.floor, this.floorSolid],
+      ...[this.top, ...this.bands.values()].flatMap((band) => [
+        band.g,
+        band.solid,
+        band.sparks,
+      ]),
+      ...this.stands,
+    ];
   }
 
   /** Areas so far are world px²: turn them into screens, and set the
@@ -414,6 +577,7 @@ export class Fx {
       w = this.work;
     w.essentialCover *= toScreens;
     w.softCover *= toScreens;
+    w.pictureCover = this.pictures.area * toScreens;
     w.particles = this.particles.length;
     // Fit this frame's decorative glows into what the budget leaves after
     // the essential ones (at least a quarter of it), like a compressor: at
@@ -462,23 +626,18 @@ export class Fx {
     const ev = this.scene.events;
     ev.off(PRE_UPDATE, this.begin, this);
     ev.off(POST_UPDATE, this.end, this);
-    for (const band of [this.top, ...this.bands.values()]) {
-      band.g.destroy();
-      band.solid.destroy();
-      band.sparks.destroy();
-    }
+    // What still waited has no scene to be drawn in, nor has what asks later.
+    this.late = [];
     for (const o of [
-      this.decalLayer,
-      this.floor,
-      this.floorSolid,
-      ...(this.vignette ? [this.vignette] : []),
-      ...(this.wash ? [this.wash] : []),
+      ...this.layers,
+      ...(this.veil ? [this.veil] : []),
       ...(this.flashFill ? [this.flashFill] : []),
       ...this.glows,
       ...this.floorGlows,
       ...this.softs,
     ])
       o.destroy();
+    this.pictures.destroy();
     instances.delete(this.scene);
   }
 
@@ -543,6 +702,21 @@ export class Fx {
       .setScale((radius * 2) / 128, ((radius * 2) / 128) * stretchY)
       .setTint(color)
       .setAlpha(Math.min(1, alpha));
+  }
+
+  /** Makes the pictures a fight will need, behind the loading screen. */
+  preparePictures(count: number) {
+    this.pictures.prepare(count);
+  }
+
+  /** A painted picture (sculpted rock, water) this frame. */
+  picture(place: PicturePlace) {
+    this.pictures.draw(place);
+  }
+
+  /** The depth of a fighter at `y`: it sorts by its middle. */
+  depthAt(y: number) {
+    return this.depthOf(y);
   }
 
   // ─────────────── Particles ───────────────
@@ -997,36 +1171,9 @@ export class Fx {
   private drawUltimate() {
     const { start, until, color, dark } = this.ult,
       k = (this.time - start) / Math.max(1, until - start);
-    if (k < 0 || k >= 1) {
-      this.vignette?.setVisible(false);
-      this.wash?.setVisible(false);
-      return;
-    }
-    const cam = this.scene.cameras.main,
-      z = cam.zoom || 1;
-    if (!this.vignette) {
-      this.vignette = this.scene.add
-        .image(0, 0, "fx-vignette")
-        .setScrollFactor(0)
-        .setDepth(4.9);
-      this.wash = this.scene.add
-        .image(0, 0, "fx-glow")
-        .setScrollFactor(0)
-        .setDepth(4.95)
-        .setBlendMode(ADD);
-    }
-    // Rise fast, hold, ease out.
-    const env = k < 0.12 ? k / 0.12 : k < 0.5 ? 1 : 1 - (k - 0.5) / 0.5;
-    this.vignette
-      .setVisible(true)
-      .setPosition(cam.width / 2, cam.height / 2)
-      .setScale((cam.width / z / 256) * 1.15, (cam.height / z / 256) * 1.15)
-      .setAlpha((dark ? 0.75 : 0.5) * env);
-    this.wash!.setVisible(!dark)
-      .setPosition(cam.width / 2, cam.height / 2)
-      .setScale((cam.width / z / 128) * 1.3, (cam.height / z / 128) * 1.3)
-      .setTint(color)
-      .setAlpha(0.22 * env * (1 - k));
+    if (k < 0 || k >= 1) return this.veil?.hide();
+    this.veil ??= new ScreenVeil(this.scene);
+    this.veil.show(k, color, dark);
   }
 
   /**

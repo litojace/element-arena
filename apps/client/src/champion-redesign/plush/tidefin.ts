@@ -1,13 +1,17 @@
 import { mixHex } from "../../champion-markings";
 import { definitions, dot, group, line, mirrored, oval, path } from "../kit";
 import type { Redesign, RedesignView } from "../registry";
-import { bodyOf, furOf, headOf } from "./base";
+import { laidAlong } from "../back-weapon";
+import { unframed } from "../frame";
+import { TIDEFIN_WEAPON } from "./back-weapons";
+import { belted, bodyOf, furOf, headOf } from "./base";
 import { matte, metal } from "./materials";
 import { blush, lampLight, type Kit } from "./soft";
-import { jointsOf } from "./joints";
-import { ONE_HANGS } from "./limb-motion";
+import { HANGING } from "./limb-motion";
 import { ARM_POSES } from "./arm-poses";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
+import { castHandsWithWeapon } from "./arm-rest";
+import { ownArms } from "./own-arms";
 import { raisedArms } from "./raised-arm";
 
 /**
@@ -182,11 +186,17 @@ const sash = (k: Kit, t: Tones, dir: RedesignView) => {
     )
   );
 };
-/** The coral fin-blade: a ribbed fin set in a shell-gold guard. */
+/** The coral fin-blade: a ribbed fin set in a shell-gold guard, on a grip. */
 const blade = (k: Kit, t: Tones) => {
   const d =
     "M137 149Q133 124 146 104Q152 95 162 90Q163 102 160 108Q168 112 164 119Q168 126 160 130Q158 142 149 151Z";
+  const grip =
+    line("M142 153V170", t.p.dark, 7.6) +
+    line("M142 153V169", t.p.accent, 4.4) +
+    dot(142, 171, 3.4, 3.2, t.p.dark) +
+    dot(142, 171, 2.2, 2, "#f3c15a");
   return (
+    grip +
     path(
       d,
       k.linear(
@@ -307,6 +317,41 @@ const head = (k: Kit, t: Tones, dir: RedesignView) => {
   );
 };
 
+/** The blade as it is drawn: from the middle of its grip to its tip. */
+const BLADE = { grip: [142, 165], tip: [162, 90] } as const;
+/** The strap that carries it, across the torso and under the arms. */
+const STRAP = {
+  down: "M126 112Q104 136 66 150",
+  left: "M100 108Q93 131 68 144",
+  up: "M74 108Q100 134 138 150",
+} satisfies Record<RedesignView, string>;
+const buckle = (k: Kit, t: Tones) =>
+  path(
+    "M94.7 131.3L102.2 126.6L107.3 134.7L99.8 139.4Z",
+    metal(k, "buckle", [95, 128, 107, 138], "#f3c15a", t.p.dark),
+    ' stroke-width="1.8"',
+  ) + line("M99.7 131L102.3 135", t.p.dark, 1.8);
+/** It goes with the blade when a skin takes that off. */
+const strap = (k: Kit, t: Tones, dir: RedesignView) =>
+  `<g data-held="1">${
+    line(STRAP[dir], t.p.dark, 8.6) +
+    line(STRAP[dir], t.p.accent, 5) +
+    (dir === "down" ? buckle(k, t) : "")
+  }</g>`;
+/**
+ * The blade on the back, in the body's own units, its handle rising. From
+ * behind it is the front's picture mirrored, which the rig then shows for
+ * both (animation/mirrored-art.ts).
+ */
+const wornBlade = (k: Kit, t: Tones, dir: RedesignView): string => {
+  if (dir === "up") return mirrored(wornBlade(k, t, "down"));
+  const { grip, tip } = TIDEFIN_WEAPON.worn[dir];
+  return laidAlong(`<g data-held="1">${blade(k, t)}</g>`, BLADE, {
+    grip: unframed(grip),
+    tip: unframed(tip),
+  });
+};
+
 export const tidefinPolished: Redesign = {
   palette: {
     light: "#dcfbff",
@@ -315,66 +360,49 @@ export const tidefinPolished: Redesign = {
     glow: "#ff86b0",
     accent: "#27386f",
   },
-  ...ONE_HANGS,
+  ...ownArms(ARM_POSES.tidefin, HANGING),
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
-  propArm: {
-    front: 0.15,
-    side: 0,
-    swing: 0.5,
-    sideRange: [0.08, 0.3],
-    sideStrike: 0.14,
-  },
+  backWeapon: TIDEFIN_WEAPON,
+  castHand: castHandsWithWeapon(ARM_POSES.tidefin),
   crestStretch: 1.06,
-  // Held out in front, its tip under the chin.
-  sideBlade: { hilt: [84.5, 150.5], tip: [44, 124] },
-  // Under the low gill; in front of the chin; from behind, between the low
-  // gill and the tail's fin.
-  poleTop: { down: [174, 137], left: [45, 136], up: [20, 128] },
-  polePaw: { left: [84.5, 150.5], up: [67, 153.5] },
   lowLid: 3,
-  pivots: jointsOf(),
-  castHand: {
-    down: { part: "armR", at: [140, 148] },
-    left: { part: "armR", at: [80, 148] },
-    up: { part: "armR", at: [60, 148] },
-  },
   groundDrop: 5.2,
   draw({ dir, eye, prefix, palette, replaced, arms, sleeve }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
       back = dir === "up";
-    const held = {
-      art: blade(k, t),
-      transform: side ? "rotate(-74 82 147) translate(-61 -3)" : undefined,
-    };
     const pair = (gills: typeof topGill) =>
       gills(k, t, 138, "r") + mirrored(gills(k, t, 138, "l"));
     const look = (x: number) => eye(x, "#7cf6ff", 9, 10.6);
     return {
       layers: {
-        ...bodyOf(k, dir, {
-          fur: t.fur,
-          belly: t.belly,
-          sleeve,
-          rest: ARM_POSES.tidefin,
-          held,
-          marks: {
-            up: [
-              [100, 126, 3],
-              [90, 134, 2.4],
-              [110, 134, 2.4],
-              [100, 141, 2.6],
-            ]
-              .map(([x, y, r]) => dot(x, y, r, r, t.p.light, 0.85))
-              .join(""),
-          },
-        }),
+        ...belted(
+          bodyOf(k, dir, {
+            fur: t.fur,
+            belly: t.belly,
+            sleeve,
+            rest: ARM_POSES.tidefin,
+            slung: strap(k, t, dir),
+            marks: {
+              up: [
+                [100, 126, 3],
+                [90, 134, 2.4],
+                [110, 134, 2.4],
+                [100, 141, 2.6],
+              ]
+                .map(([x, y, r]) => dot(x, y, r, r, t.p.light, 0.85))
+                .join(""),
+            },
+          }),
+          sash(k, t, dir),
+          { dir, replaced, armsHang: true },
+        ),
         ...(arms === "raised" &&
           raisedArms(k, dir, { fur: t.fur, pad: t.belly, sleeve })),
+        backpiece: wornBlade(k, t, dir),
         tail: group(tail(k, t), "translate(9.6 15.6) scale(.9)"),
-        scarf: sash(k, t, dir),
         earFar: side ? topGill(k, t, 128, "n") : pair(allGills),
         ears: side ? group(lowGills(k, t, 128, "n"), "translate(2 1)") : "",
         head: head(k, t, dir),

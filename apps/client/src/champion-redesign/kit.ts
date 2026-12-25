@@ -51,6 +51,11 @@ export const dot = (
  */
 export const airLight = (x: number, y: number, r: number, fill: string) =>
   `<circle data-light="1" cx="${f(x)}" cy="${f(y)}" r="${r}" fill="${fill}" stroke="none"/>`;
+/**
+ * Small things that float round the body (a snowflake): no part of its
+ * shape, so no print or seam is laid on them (art/pattern-over.ts).
+ */
+export const inTheAir = (svg: string) => `<g data-air="1">${svg}</g>`;
 export const line = (d: string, color: string, width = 2, opacity = 1) =>
   `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"${opacity < 1 ? ` opacity="${opacity}"` : ""}/>`;
 export const group = (art: string, transform: string) =>
@@ -233,6 +238,30 @@ export function ribbonEdge(spine: Spine, [left, right] = [1, 1]) {
   const sides = ribbonSides(spine);
   return smooth(sides.slice(left, sides.length - right), false);
 }
+
+/** A line `width` thick at its first point that thins to nothing at its last. */
+export const taper = (points: readonly Pt[], width: number) =>
+  ribbon(
+    points.map(([x, y], i) => [
+      x,
+      y,
+      (width / 2) * (1 - i / (points.length - 1)),
+    ]),
+  );
+
+/**
+ * The same with a soft end, where a line starts on open fur: full from its
+ * second point, then thinner and thinner to a fine, round one. Its first point
+ * lies hidden in the line it grows out of.
+ */
+export const swelling = (points: readonly Pt[], width: number) =>
+  ribbon(
+    points.map(([x, y], i) => {
+      const gone = Math.max(0, i - 1) / (points.length - 2);
+      const full = i ? 0.16 + 0.84 * (1 - gone ** 1.4) : 0.4;
+      return [x, y, (width / 2) * full];
+    }),
+  );
 
 /** One place on a spine: where it is, how wide, which way it runs. */
 export interface SpinePoint {

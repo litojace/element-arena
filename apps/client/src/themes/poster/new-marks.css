@@ -1,0 +1,168 @@
+/* The NEW marks (docs/new-marks.md): "New" on a thing's own tile until it is
+   tapped, in the news violet every "New" wears (state.css), and the news
+   square (badges.css) on the way to it: the Lobby rail's Wardrobe, the player
+   card, the den icon, a tab, a slot, a fighter's face, a pet's card, the
+   chat's sticker chip.
+
+   They fade in with the indicators' own fade and fade out where they stand:
+   a mark that goes stays in the markup, unseen. Opacity only, so it is the
+   same still fade with Reduce motion. */
+:root[data-ui="poster"] :is(.item-new, .way-new) {
+  /* Important, or Reduce motion's rule for everything (style.css) blinks
+     them off. */
+  transition:
+    opacity 0.2s ease-out,
+    visibility 0.2s !important;
+  pointer-events: none;
+}
+:root[data-ui="poster"] .item-new {
+  animation: indicator-in 0.16s ease-out;
+}
+:root[data-ui="poster"] :is(.item-new, .way-new).is-gone {
+  opacity: 0;
+  visibility: hidden;
+}
+/* Its control was drawn again under it: no second fade in. */
+:root[data-ui="poster"] :is(.item-new, .way-new).is-still,
+:root[data-ui="poster"] .way-new.is-still::after {
+  animation: none;
+}
+/* The ping calls you from the Lobby; inside a screen, where one tap redraws
+   many marks, they only stand there. */
+:root[data-ui="poster"]
+  :is(.fit-room, .profile-panel, .chat-drawer)
+  .way-new::after {
+  content: none;
+}
+
+/* "New" on the thing itself: always flush in its tile's top right corner,
+   inside the frame. */
+:root[data-ui="poster"]
+  :is(.ui-tile, .pet-card, .den-tile, [data-sticker])
+  > .item-new {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: auto;
+  z-index: 1;
+}
+:root[data-ui="poster"] .den-tile {
+  position: relative;
+}
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .item-new.ui-tag {
+    height: 14px;
+    padding: 0 4px;
+    /* 10 px is the floor for any text on a phone (phone-fit.spec.ts). */
+    font-size: calc(10px * var(--text-scale, 1));
+    letter-spacing: 0.02em;
+  }
+}
+/* A title's chip is one line of words: it ends in the same corner, with
+   room of its own that stays when it goes, so no chip moves. */
+:root[data-ui="poster"] .pf-title-chip > .item-new {
+  flex: none;
+  align-self: flex-start;
+  margin: 0 -14px 0 8px;
+}
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .pf-title-chip > .item-new {
+    margin-right: -10px;
+  }
+}
+
+/* The way there: clear of the picture and the words. A slot and a pet's
+   card have a free corner. */
+:root[data-ui="poster"] .fit-room :is(.fit-slot, .fit-fighter, .pet-card) {
+  position: relative;
+}
+:root[data-ui="poster"] .fit-room .way-new {
+  top: 5px;
+  right: 5px;
+  left: auto;
+}
+/* A fighter's face is round in a square button: a smaller mark, in the
+   corner its circle leaves free. */
+:root[data-ui="poster"] .fit-room .fit-fighter > .way-new {
+  top: 3px;
+  right: 2px;
+  width: 10px;
+  min-width: 10px;
+  height: 10px;
+}
+:root[data-ui="poster"] .fit-room .fit-fighter > .way-new::before {
+  width: 7px;
+  height: 7px;
+}
+/* The fighters' row on a phone: a marked face past its end (row-edges.ts). */
+:root[data-ui="poster"] .fit-room .new-row {
+  position: relative;
+  min-width: 0;
+}
+:root[data-ui="poster"] .fit-room .row-edge-new {
+  top: calc(50% - 7px);
+  /* In the panel's own margin, off the faces. */
+  right: -8px;
+}
+:root[data-ui="poster"] .fit-room .row-edge-new.is-left {
+  right: auto;
+  left: -8px;
+}
+/* A tab's stands after its word, and keeps its room when it goes, so the
+   tabs don't move under the finger. */
+:root[data-ui="poster"] .fit-room .fit-modes > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+:root[data-ui="poster"] .fit-room .fit-modes .way-new {
+  position: static;
+  flex: none;
+}
+:root[data-ui="poster"] .profile-panel .ui-tabs .way-new {
+  position: static;
+  display: inline-grid;
+  /* The tab's own gap parts it from the word. */
+  margin: 0 2px 0 -2px;
+  width: 12px;
+  min-width: 12px;
+  height: 12px;
+}
+/* Vietnamese fills this row on a 667 px phone: the mark pushed the last tab
+   8 px out. The letters close up to make its room, as on a fighter's tabs
+   (vietnamese.css). */
+@media (max-height: 500px) and (max-width: 700px) {
+  :root[data-ui="poster"]:lang(vi) .profile-panel .ui-tabs > button {
+    letter-spacing: 0;
+  }
+}
+/* Over the Plaza, the Wardrobe tab's icon carries it, as on the rail. */
+:root[data-ui="poster"] .fit-room .fit-place-icon {
+  position: relative;
+  display: block;
+  line-height: 0;
+}
+/* On the hanger, past its hook: the icon stays whole. */
+:root[data-ui="poster"] .fit-room .fit-place-icon > .way-new,
+:root[data-ui="poster"] .lobby-rail .lobby-badge.way-new {
+  top: -7px;
+  right: auto;
+  left: calc(100% + 1px);
+}
+/* The Lobby's top bar: the player card's corner, and the den icon's. */
+:root[data-ui="poster"] #account-profile {
+  position: relative;
+}
+:root[data-ui="poster"] #account-profile > .way-new {
+  top: -5px;
+  right: -5px;
+  left: auto;
+}
+:root[data-ui="poster"] .hub-den {
+  position: relative;
+}
+:root[data-ui="poster"] .hub-den > .way-new {
+  top: -4px;
+  right: 2px;
+  left: auto;
+}

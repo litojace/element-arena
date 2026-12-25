@@ -53,11 +53,20 @@ import {
   rarityTag,
   tag,
 } from "../ui/components";
+import { retryButton } from "../ui/retry-button";
 import { menuIcon } from "../menu-icons";
 import { t, translated } from "../i18n";
 import { petSkinName, petSkinText } from "../cosmetic-names";
+import {
+  holdsNew,
+  itemMark,
+  newFirst,
+  quietMark,
+  type NewMarks,
+} from "../new-marks/marks";
+import type { ItemPlace } from "../new-marks/item-place";
 
-export interface PetsData {
+export interface PetsData extends NewMarks {
   /** The player's pets (null: not loaded, or the database has no pets yet). */
   pets?: PetState | null;
   /** When `pets` arrived (this device's clock), to run its timers on. */
@@ -250,7 +259,12 @@ export function petStageMarkup(view: PetsView, d: PetsData) {
 
 /* ---------------------------------------------------------------- body */
 
-function speciesCard(species: PetSpecies, view: PetsView, d: PetsData) {
+function speciesCard(
+  species: PetSpecies,
+  view: PetsView,
+  d: PetsData,
+  place: PetsPlace,
+) {
   const info = PETS[species];
   const power = powerName(info.power);
   const owned = d.pets?.pets[species];
@@ -274,7 +288,18 @@ function speciesCard(species: PetSpecies, view: PetsView, d: PetsData) {
   const selected = petSpeciesOf(view, d) === species;
   const out = d.pets?.active === species;
   const skin = PET_SKIN_BY_ID[petWorn(species, d)];
-  return `<button type="button" class="pet-card" style="--pet-power:${PET_POWER_CSS[info.power]}" aria-pressed="${selected}" data-pet-species="${species}" aria-label="${esc(t(out ? "progress.pets.card.labelOut" : "progress.pets.card.label", { pet: info.name, power, status: said }))}"><span class="pet-card-art">${petPicture(skin, `card-${species}`)}</span><b class="pet-card-name">${esc(info.name)}</b><small class="pet-card-power">${esc(power)}</small><span class="pet-card-line">${status}${out ? tag(t("progress.pets.out"), "ok") : ""}</span></button>`;
+  // The card is the pet's own tile: "New" until it is tapped; then a quiet
+  // mark while one of its skins is still new. The Shop marks neither.
+  const under = (p: ItemPlace) => p.picker === "pets" && p.species === species;
+  const mine = place === "mine";
+  const isNew = mine && holdsNew(d, under);
+  const petNew = !!d.fresh?.has(classicPetSkin(species));
+  const mark = !mine
+    ? ""
+    : petNew
+      ? itemMark(d, classicPetSkin(species))
+      : quietMark(d, under);
+  return `<button type="button" class="pet-card" style="--pet-power:${PET_POWER_CSS[info.power]}" aria-pressed="${selected}" data-pet-species="${species}" aria-label="${esc(t(out ? "progress.pets.card.labelOut" : "progress.pets.card.label", { pet: info.name, power, status: said }) + (isNew ? `, ${t("fighters.new")}` : ""))}">${mark}<span class="pet-card-art">${petPicture(skin, `card-${species}`)}</span><b class="pet-card-name">${esc(info.name)}</b><small class="pet-card-power">${esc(power)}</small><span class="pet-card-line">${status}${out ? tag(t("progress.pets.out"), "ok") : ""}</span></button>`;
 }
 
 /** Where pets are shown: the Shop's Pets tab, or My Pets. */
@@ -337,13 +362,20 @@ function powerPanel(species: PetSpecies, d: PetsData, place: PetsPlace) {
   return `<section class="pet-power" style="--pet-power:${PET_POWER_CSS[info.power]}" aria-label="${esc(t("progress.pets.powerLabel", { pet: info.name }))}">${head}<div class="pet-plans${trial ? " has-trial" : ""}" role="group" aria-label="${group}">${trial}${plans}</div><p class="ui-note pet-fair">${menuIcon("info")}${esc(translated("progress.pets.fair", `${PET_FAIR_NOTE} Your pet stays yours even when its power naps; skins are yours for good.`))}</p></section>`;
 }
 
-function skinTile(skin: PetSkin, view: PetsView, d: PetsData) {
+function skinTile(
+  skin: PetSkin,
+  view: PetsView,
+  d: PetsData,
+  place: PetsPlace,
+) {
   const owns = ownsPetSkin(skin.id, d);
   const worn = petWorn(skin.species, d) === skin.id;
   const following = d.pets?.active === skin.species;
   const cost = costOf(skin);
   return itemTile({
     id: skin.id,
+    // The free Classic is the pet itself: its card has the mark.
+    corner: place === "mine" && cost ? itemMark(d, skin.id) : "",
     art: petPicture(skin, `tile-${skin.id}`),
     name: petSkinName(skin),
     sub: cost ? `${PETS[skin.species].name}` : t("progress.pets.free"),
@@ -400,7 +432,14 @@ function mineBody(view: PetsView, d: PetsData) {
     ? `<button type="button" class="pet-card pet-card-more" data-fit-more="pets"><span class="pet-card-art">${menuIcon("shop")}</span><b class="pet-card-name">${t("progress.pets.morePets")}</b><span class="pet-card-line"><span class="pet-card-status">${t("progress.pets.morePetsSub", { n: others })}</span></span></button>`
     : "";
   const all = skinsOf(species);
-  const owned = all.filter((s) => ownsPetSkin(s.id, d));
+  const classic = classicPetSkin(species);
+  const owned = [
+    PET_SKIN_BY_ID[classic],
+    ...newFirst(
+      all.filter((s) => s.id !== classic && ownsPetSkin(s.id, d)),
+      d,
+    ),
+  ];
   const missing = all.length - owned.length;
   const moreTile = missing
     ? shopLink(
@@ -410,7 +449,7 @@ function mineBody(view: PetsView, d: PetsData) {
         `pets:${species}`,
       )
     : "";
-  return `<div class="pet-cards${adoptCard ? " has-more" : ""}" role="group" aria-label="${t("progress.pets.mine")}">${mine.map((s) => speciesCard(s, v, d)).join("")}${adoptCard}</div>${powerPanel(species, d, "mine")}<h3 class="pet-skins-head"><span>${t("progress.pets.skins", { pet: esc(PETS[species].name) })}</span><small class="ui-note">${t("progress.pets.ownedCount", { have: owned.length, total: all.length })}</small></h3><div class="ui-grid fit-grid pet-grid" style="--cols:4">${owned.map((s) => skinTile(s, v, d)).join("")}${moreTile}</div>`;
+  return `<div class="pet-cards${adoptCard ? " has-more" : ""}" role="group" aria-label="${t("progress.pets.mine")}">${mine.map((s) => speciesCard(s, v, d, "mine")).join("")}${adoptCard}</div>${powerPanel(species, d, "mine")}<h3 class="pet-skins-head"><span>${t("progress.pets.skins", { pet: esc(PETS[species].name) })}</span><small class="ui-note">${t("progress.pets.ownedCount", { have: owned.length, total: all.length })}</small></h3><div class="ui-grid fit-grid pet-grid" style="--cols:4">${owned.map((s) => skinTile(s, v, d, "mine")).join("")}${moreTile}</div>`;
 }
 
 export function petsBody(
@@ -424,17 +463,13 @@ export function petsBody(
       : emptyState(
           t("progress.pets.unavailable.title"),
           d.problem || t("progress.pets.unavailable.text"),
-          button(t("progress.pets.retry"), {
-            icon: "again",
-            size: "s",
-            attrs: { "data-fit-retry": true },
-          }),
+          retryButton("data-fit-retry"),
         );
   if (place === "mine") return mineBody(view, d);
   const species = petSpeciesOf(view, d);
   const skins = skinsOf(species);
   const have = skins.filter((s) => ownsPetSkin(s.id, d)).length;
-  return `<div class="pet-cards" role="group" aria-label="${t("progress.pets.group")}">${PET_SPECIES_IDS.map((s) => speciesCard(s, view, d)).join("")}</div>${powerPanel(species, d, "shop")}<h3 class="pet-skins-head"><span>${t("progress.pets.skins", { pet: esc(PETS[species].name) })}</span><small class="ui-note">${t("progress.pets.ownedCount", { have, total: skins.length })}</small></h3><div class="ui-grid fit-grid pet-grid" style="--cols:4">${skins.map((s) => skinTile(s, view, d)).join("")}</div>`;
+  return `<div class="pet-cards" role="group" aria-label="${t("progress.pets.group")}">${PET_SPECIES_IDS.map((s) => speciesCard(s, view, d, "shop")).join("")}</div>${powerPanel(species, d, "shop")}<h3 class="pet-skins-head"><span>${t("progress.pets.skins", { pet: esc(PETS[species].name) })}</span><small class="ui-note">${t("progress.pets.ownedCount", { have, total: skins.length })}</small></h3><div class="ui-grid fit-grid pet-grid" style="--cols:4">${skins.map((s) => skinTile(s, view, d, "shop")).join("")}</div>`;
 }
 
 /* ---------------------------------------------------------------- foot */

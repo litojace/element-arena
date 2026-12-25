@@ -1,6 +1,7 @@
 import {
   basicInterval,
   CHARACTERS,
+  type Snapshot,
   EX,
   type Fighter,
   kitOf,
@@ -10,6 +11,7 @@ import {
   skillReady,
   ULT_SLOT,
 } from "../../../../packages/shared/src/index";
+import { stageKicker } from "../story/stage-label";
 import {
   bossClears,
   type RaidSlot,
@@ -25,6 +27,7 @@ import {
   watching,
 } from "../app/app-state";
 import { battleMusic } from "../battle-music";
+import { fighterName } from "./fighter-name";
 import {
   arenaLoading,
   arenaProgress,
@@ -38,6 +41,7 @@ import {
   setSoloBriefing,
   soloBriefing,
 } from "./battle-state";
+import { matchRecordings } from "./match-recordings";
 import { SKILL_ACTIONS } from "../controls";
 import { arenaName } from "../court-names";
 import {
@@ -56,13 +60,15 @@ import {
   savePracticePrefs,
 } from "../practice-panel";
 import { prismCourt } from "../prismatail-controls";
-import { showRewardReveal, takeNewRewards } from "../reward-reveal";
+import { queueRewardReveal, takeNewRewards } from "../reward-reveal";
+import { showPartyPrizes } from "../party/party-prizes";
 import { roundLabel } from "../round-label";
 import { skillName, skillTitle } from "../skill-words";
-import { storyNoUltimate } from "../story/story-rules";
+import { noUltimateLine, storyNoUltimate } from "../story/story-rules";
 import type { BattleHudDeps as Deps } from "../main";
 import { bindKnockoutPause, knockoutPaused } from "./knockout-pause";
 import { bindMatchOverlays, renderMatchOverlay } from "./match-overlays";
+import { sayReady, syncOpening } from "./say-ready";
 
 /*
  * The battle's HUD (docs/code-health-plan.md, step C5): renderBattle, which
@@ -134,6 +140,15 @@ export function bindBattleHud(deps: Deps) {
   bindKnockoutPause(renderBattle);
 }
 
+/** The desktop footer: where this is, and what kind of match. */
+function whereLine(s: Snapshot) {
+  if (s.story) return stageKicker(s.story.stageId, s.story.encore);
+  if (s.raid?.spire)
+    return `${HUD.spire} · ${t("match.hud.floor", { n: s.raid.spire.floor })}`;
+  const where = s.raid ? HUD.raid : arenaName(s.arena);
+  return `${where} · ${s.practice ? HUD.practiceKind : s.raid ? HUD.boss : HUD.online}`;
+}
+
 /** Last known "ultimate ready" state, for the ready sound. */
 let ultWasReady = false;
 /** Solo test mode's last hit and damage per second. */
@@ -148,6 +163,8 @@ export function renderBattle() {
   if (state) {
     audio.setTheme(battleMusic(state, myId));
     audio.countdown(state.phase, state.remaining);
+    // (In its briefing the loading screen asks, after the songs.)
+    if (state.phase !== "briefing") void matchRecordings(audio, state);
   }
   if (!document.body.classList.contains("battle-active")) {
     document.body.classList.add("battle-active");
@@ -163,6 +180,7 @@ export function renderBattle() {
     state?.players.find((p) => p.id === myId) ??
     (watching && state?.code === watching ? state.players[0] : undefined);
   if (!state || !me) return;
+  syncOpening();
   syncCoach();
   markMatchStart();
   setHudStyle(
@@ -194,7 +212,7 @@ export function renderBattle() {
       ? [me, ...state.players.filter((p) => p !== me)]
       : state.raid?.spire
         ? // A climb's Echoes come and go: the names are the climbers'.
-          state.players.filter((p) => !p.echo)
+          state.players.filter((p) => !p.echo && !p.body)
         : state.players;
   // One score badge (names, rounds, the clock) for PvP and Practice alike:
   // health is over each fighter, and no one sees an opponent's ultimate
@@ -264,7 +282,7 @@ export function renderBattle() {
       '<div class="timer-wrap"><span id="round-label"></span><strong id="timer">03:00</strong><span id="phase-label"></span></div>';
     // Each fighter's name and score (empty where the mode keeps none).
     const fighter = (p: Fighter, i: number) =>
-      `<div class="hud-fighter${i >= split ? " right" : ""}${isTeams() ? ` team-${teamOf(p)}${p.id === myId ? " me" : ""}` : isFfa() && p.id === myId ? " me" : ""}" style="--element:#${CHARACTERS[p.character].color.toString(16)}"><b>${escape(p.name)}</b><strong id="score-${i}"></strong></div>`;
+      `<div class="hud-fighter${i >= split ? " right" : ""}${isTeams() ? ` team-${teamOf(p)}${p.id === myId ? " me" : ""}` : isFfa() && p.id === myId ? " me" : ""}" style="--element:#${CHARACTERS[p.character].color.toString(16)}"><b>${escape(fighterName(p))}</b><strong id="score-${i}"></strong></div>`;
     const fighters = hudOrder.map(fighter);
     // The badge holds each side in a group of the same width, so the clock
     // sits in the middle whatever the names' lengths.
@@ -326,10 +344,7 @@ export function renderBattle() {
           roundsNeeded(state.mutators, state.introRounds),
         ),
   );
-  setHudText(
-    $("network"),
-    `${state.raid?.spire ? HUD.spire : state.raid ? HUD.raid : arenaName(state.arena)} · ${state.practice ? HUD.practiceKind : state.raid?.spire ? t("match.hud.floor", { n: state.raid.spire.floor }) : state.raid ? HUD.boss : HUD.online}`,
-  );
+  setHudText($("network"), whereLine(state));
   const seconds = Math.ceil(state.remaining);
   setHudText(
     $("timer"),
@@ -432,7 +447,7 @@ export function renderBattle() {
           $(`ability-${i}`),
           "title",
           noUlt
-            ? `${hudTitle(a)} · ${t("story.rule.noUltimate")}`
+            ? `${hudTitle(a)} · ${noUltimateLine(state)}`
             : ready
               ? hudTitle(a)
               : `${hudTitle(a)} ${HUD.exTitle}`,
@@ -441,7 +456,7 @@ export function renderBattle() {
           setHudAttribute(
             $(`ability-${i}`),
             "aria-label",
-            `${hudTitle(a)} · ${t("story.rule.noUltimate")}`,
+            `${hudTitle(a)} · ${noUltimateLine(state)}`,
           );
         return;
       }
@@ -520,7 +535,7 @@ export function renderBattle() {
           const champion = me.character;
           setTimeout(
             () =>
-              void showRewardReveal(fresh, champion, document.body, (r) =>
+              void queueRewardReveal(fresh, champion, document.body, (r) =>
                 accountsUI().wearLook(r.slot as RaidSlot, r.id),
               ),
             1800,
@@ -536,6 +551,10 @@ export function renderBattle() {
         auto: soloBriefing === state.code,
       },
     );
+    if (state.phase === "finished")
+      showPartyPrizes(state.raid.partyWin?.[myId], me.character, (r) =>
+        accountsUI().wearLook(r.slot as RaidSlot, r.id),
+      );
     // A confirmed solo start: ready on its own once the arena is in.
     if (
       soloBriefing &&
@@ -544,8 +563,7 @@ export function renderBattle() {
       !arenaLoading(state)
     ) {
       setSoloBriefing("");
-      if (!state.instructionsReady.includes(myId))
-        void request("instructions-ready");
+      if (!state.instructionsReady.includes(myId)) void sayReady();
     } else if (soloBriefing && soloBriefing !== state.code) setSoloBriefing("");
     const raidHud = document.getElementById("raid-hud");
     if (raidHud && raidHud !== measuredRaidHud) {
