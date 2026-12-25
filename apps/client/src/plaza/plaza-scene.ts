@@ -6262,6 +6262,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         }
       }
     }
+    kept.nextFrame(performance.now());
     ctx.setTransform(PS, 0, 0, PS, 0, 0);
     ctx.imageSmoothingQuality = "high";
     // A hooked fish's fight: its close-up comes in over the Plaza, then

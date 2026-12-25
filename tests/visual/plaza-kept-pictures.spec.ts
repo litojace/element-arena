@@ -84,7 +84,11 @@ for (const graphics of ["high", "low"])
     await expect
       .poll(async () => (await askedOver(page, 5)).ground, { timeout: 60_000 })
       .toBe(0);
-    const still = await askedOver(page, 10);
+    // One shrunk picture is made a frame, so a page that draws few frames is
+    // still at it when the camera rests: it has these many frames, not a time.
+    let still = await askedOver(page, 10);
+    for (let seen = 10; still.shrunk >= 20 && seen < 120; seen += 10)
+      still = await askedOver(page, 10);
     expect(still.ground).toBe(0);
     // Pictures left to the browser to shrink: the few that may be painted
     // again (hurdles, the board, shadows), not each tree and bird (60 to 75
@@ -236,24 +240,34 @@ test("the kept pictures look as the browser's own", async ({ page }) => {
       const sprites = Array.from({ length: 12 }, (_, i) =>
         drawing([72, 126, 180][i % 3], [144, 60, 164][i % 3], 24),
       );
-      const shrunk: Record<string, { max: number; mean: number }> = {};
-      for (const scale of [0.67, 0.56, 0.5, 0.43, 0.34, 0.27]) {
-        const [own, ours] = [canvas(W, H), canvas(W, H)];
-        drawFromKept(ours, new KeptShrinks(), () => true);
-        for (const g of [own, ours]) {
-          grass(g);
-          sprites.forEach((s, i) =>
-            g.drawImage(
-              s,
-              10.3 + (i % 6) * 190,
-              12.7 + Math.floor(i / 6) * 220,
-              s.width * scale,
-              s.height * scale,
-            ),
-          );
+      /** At each scale, from copies made for `madeAt` times that. */
+      const comparedAt = (madeAt: number) => {
+        const shrunk: Record<string, { max: number; mean: number }> = {};
+        for (const scale of [0.67, 0.56, 0.5, 0.43, 0.34, 0.27]) {
+          const [own, ours] = [canvas(W, H), canvas(W, H)],
+            kept = new KeptShrinks();
+          drawFromKept(ours, kept, () => true);
+          // (One is made a frame.)
+          for (const s of sprites) {
+            kept.nextFrame(0);
+            kept.at(s, scale * madeAt);
+          }
+          for (const g of [own, ours]) {
+            grass(g);
+            sprites.forEach((s, i) =>
+              g.drawImage(
+                s,
+                10.3 + (i % 6) * 190,
+                12.7 + Math.floor(i / 6) * 220,
+                s.width * scale,
+                s.height * scale,
+              ),
+            );
+          }
+          shrunk[scale] = apart(own, ours);
         }
-        shrunk[scale] = apart(own, ours);
-      }
+        return shrunk;
+      };
       const land = drawing(2000, 1200, 6000),
         [own, ours] = [canvas(W, H), canvas(W, H)],
         paint = (g: CanvasRenderingContext2D) => g.drawImage(land, 0, 0),
@@ -268,7 +282,11 @@ test("the kept pictures look as the browser's own", async ({ page }) => {
           if (g === own) paint(g);
           else still.draw(g, paint);
         }
-      return { shrunk, ground: apart(own, ours) };
+      return {
+        shrunk: comparedAt(1),
+        moving: [comparedAt(0.88), comparedAt(1.14)],
+        ground: apart(own, ours),
+      };
     },
     [root, PLAZA] as const,
   );
@@ -278,4 +296,10 @@ test("the kept pictures look as the browser's own", async ({ page }) => {
     expect(max, `the furthest pixel at x${scale}`).toBeLessThanOrEqual(40);
     expect(mean, `on average at x${scale}`).toBeLessThan(0.06);
   }
+  // While a body moves: a copy made for a size near by.
+  for (const near of seen.moving)
+    for (const [scale, { max, mean }] of Object.entries(near)) {
+      expect(max, `moving, the furthest at x${scale}`).toBeLessThanOrEqual(45);
+      expect(mean, `moving, on average at x${scale}`).toBeLessThan(0.12);
+    }
 });
