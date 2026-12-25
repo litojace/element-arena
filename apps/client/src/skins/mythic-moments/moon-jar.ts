@@ -85,7 +85,7 @@ function moon(
           plain ? 30 : 48,
         );
   oval(1, PORCELAIN.giltDark);
-  oval(0.965, PORCELAIN.gilt);
+  if (!plain) oval(0.965, PORCELAIN.gilt);
   oval(0.9, MOON.face);
   oval(0.76, MOON.lit, 0.55, -5, -6);
   // Its seas.

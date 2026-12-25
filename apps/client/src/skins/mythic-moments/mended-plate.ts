@@ -1,5 +1,5 @@
 import { smoothstep } from "../../animation/fade-curves";
-import { easeOut, hash, mix, pop, span } from "../fx-timing";
+import { easeOut, hash, lerpColor, mix, pop, span } from "../fx-timing";
 import { aboveFloor, faded } from "../signature/pens";
 import {
   contactShadow,
@@ -91,8 +91,10 @@ function petal(
     ],
     shade = 0.75 * smoothstep(-70, 100, deg);
   g.lineStyle(5 * s.u, PORCELAIN.giltDark).strokePoints(shape, true, true);
-  g.fillStyle(PORCELAIN.white).fillPoints(shape, true);
-  g.fillStyle(PORCELAIN.shade, shade).fillPoints(shape, true);
+  g.fillStyle(lerpColor(PORCELAIN.white, PORCELAIN.shade, shade)).fillPoints(
+    shape,
+    true,
+  );
   // The side away from the light, and the painted tip.
   g.fillStyle(PORCELAIN.shade, 0.8).fillPoints(
     [
