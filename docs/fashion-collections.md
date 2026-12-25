@@ -95,7 +95,7 @@ champion itself; the tier shows at the feet (the aura below).
   later. With the ambient budget, a few motes drift off (Nova's rise and
   slow; the pirates' gold dust settles).
 - **A Legendary aura at rest**, so the tier reads from across the court
-  and a 5,500-coin skin never looks like a 3,500 Epic (`legendaryAura` in
+  and a 5,500-coin skin never looks like a 3,500 Epic (`legendaryGroundAura` in
   `epic-signature-fx.ts`). On every graphics level: a pool of the skin's
   light under the feet, a rim in Legendary gold (`TIER_COLORS.legendary`)
   and a comet of light running round it. With the ambient budget: a second

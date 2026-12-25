@@ -3172,7 +3172,11 @@ export function drawEpicSignature(ctx: FxContext, skin: string) {
   const summoned = since >= 0 && since < FLOURISH_MS;
   // While the motif is out the aura steps back to its pool and rim, so the
   // ultimate's frames cost no more than before.
-  legendaryAura(frame, heritage?.mark ?? (pirate ? "sky-pirates" : vn ? "hon-viet" : us ? "stars-stripes" : sunCourt ? "sun-dynasty" : "nova-vanguard"), summoned ? "rim" : ctx.ambient ? "full" : "compact");
+  // (A story comic draws no skin on the ground: FxContext.noGround.)
+  const auraMode = summoned ? "rim" : ctx.ambient ? "full" : "compact";
+  if (!ctx.noGround)
+    legendaryGroundAura(frame, heritage?.mark ?? (pirate ? "sky-pirates" : vn ? "hon-viet" : us ? "stars-stripes" : sunCourt ? "sun-dynasty" : "nova-vanguard"), auraMode);
+  if (auraMode === "full") legendaryBodyLight(frame);
   if (heritage) heritage.suit(frame);
   else if (pirate) pirateSuit(frame);
   else if (vn) vietSuit(frame);
@@ -3255,13 +3259,17 @@ const markPts = (x: number, y: number, r: number, n: number, inner: number, rot:
  * turn at every aura's speed (aura-turn.ts). */
 const LEGEND_COMET_MS = 2200;
 
-function legendaryAura(f: Frame, collection: string | Heritage["mark"], mode: "rim" | "compact" | "full") {
+/** The aura's breath, one for its ground and its light. */
+const auraBreath = (f: Frame) => wave(f.t / 2400);
+
+/** The aura's half on the ground: the pool, the rim, its comets and marks. */
+function legendaryGroundAura(f: Frame, collection: string | Heritage["mark"], mode: "rim" | "compact" | "full") {
   const full = mode === "full";
   const { s, t } = f;
   const flat = f.ctx.flat ?? WORLD_ART.groundY;
   const rx = 25 * s,
     ry = rx * flat;
-  const breathe = wave(t / 2400);
+  const breathe = auraBreath(f);
   // The pool of light, and the gold rim (its near half over the feet).
   // An ink edge under the
   // gold rim, so it stays apart from a warm champion's own ring (Voltkit,
@@ -3297,6 +3305,12 @@ function legendaryAura(f: Frame, collection: string | Heritage["mark"], mode: "r
       f.under.fillPoints(markPts(f.x + Math.cos(a) * rx, f.ground + Math.sin(a) * ry, 3.4 * s, mark.n, mark.inner, rot * 2), true);
     }
   });
+}
+
+/** The aura's half round the body: a light behind it, a glint each side. */
+function legendaryBodyLight(f: Frame) {
+  const { s, t } = f;
+  const breathe = auraBreath(f);
   // A soft light behind the shoulders.
   f.under.fillStyle(f.c, 0.07 + 0.05 * breathe).fillCircle(f.x, f.chest, f.headR * 1.7);
   // Two glints rise either side of the body, fading in and out.
