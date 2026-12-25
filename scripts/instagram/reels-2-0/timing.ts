@@ -1,6 +1,6 @@
 /** When each shot of a 2.0 Reel shows, in the Reel's frames (reels.ts). */
 import { FPS } from "./plan";
-import type { Reel } from "./reels";
+import type { Reel } from "./reel";
 
 /** Crossfade into a shot, in frames, inside both shots' lengths. */
 export const FADE_FRAMES = 6;

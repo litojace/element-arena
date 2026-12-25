@@ -36,6 +36,11 @@ export const BARE_FIGHT: Patches = {
     ],
     ["0.8 : 0.55) * shown", "0.8 : 0.55) * 0", "the ring round the feet"],
     [
+      "g.lineStyle(4, teamColor(team), 0.35)",
+      "g.lineStyle(4, teamColor(team), 0)",
+      "the line between two teammates",
+    ],
+    [
       "if (markLit > 0 && markShown)",
       "if (false)",
       "the target of a combo's mark",

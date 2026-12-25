@@ -4,60 +4,12 @@
  * edit.ts and sound.spec.ts.
  */
 import { token } from "../../tiktok/tokens";
-import { beatFrames, songFrom, type Song } from "./beats";
-import type { MomentName } from "./game-sound";
+import { beatFrames, songFrom } from "./beats";
+import { CHAMPION_REELS } from "./champion-reels";
 import { STOP_BEATS } from "./lineup-layout";
 import { FPS } from "./plan";
-import { ELEMENTS, EVERY_ELEMENT, type Line } from "./words";
-
-export type Reel = {
-  /** The song, and how many seconds into it the Reel starts. */
-  song: { track: Song; from: number };
-  /**
-   * The few game sounds that no fight makes, each on frame `at` of its shot
-   * (-1: the end card), its loudest moment against the song's level (dB).
-   */
-  hits: {
-    what: string;
-    shot: number;
-    at: number;
-    sounds: Partial<Record<MomentName, number>>;
-    /** Small enough that the song stays as it is under it. */
-    soft?: true;
-  }[];
-  /** Each shot's film (OUT/raw/<film>.mp4), and the part of it that shows. */
-  shots: {
-    film: string;
-    from: number;
-    seconds: number;
-    cut?: boolean;
-    /** Its fight is heard, its loudest moment at this level (as `hits`). */
-    sound?: number;
-  }[];
-  /** The lines, each over the shots `on` (first and last, from 0). */
-  lines: (Line & {
-    on: [first: number, last: number];
-    /** Its film draws it, behind its figures (lineup-picture.py). */
-    behind?: true;
-  })[];
-  /** `cut`: it starts where the last shot's picture already is, no crossfade. */
-  end: { colour: string; seconds: number; cut?: boolean };
-};
-
-/**
- * A Reel opens on a blow, `BLOW` frames in, on its song's downbeat; its cuts
- * fall on beats counted from there.
- */
-const BLOW = 9;
-const cutsOn = (song: Song) => {
-  const onBeat = (n: number) => Math.round(BLOW + n * beatFrames(song));
-  return {
-    /** Seconds to beat `n`. */
-    until: (n: number) => onBeat(n) / FPS,
-    /** Seconds between two beats. */
-    beats: (from: number, to: number) => (onBeat(to) - onBeat(from)) / FPS,
-  };
-};
+import { BLOW, PLAY_FREE, cutsOn, type Reel } from "./reel";
+import { ELEMENTS, EVERY_ELEMENT } from "./words";
 
 /** Reel 1: two beats an element. */
 const { until, beats } = cutsOn("pvp-alt");
@@ -90,12 +42,7 @@ export const REELS: Record<string, Reel> = {
         sounds: { whoosh: -5 },
         soft: true,
       },
-      {
-        what: "Play free",
-        shot: -1,
-        at: 0,
-        sounds: { go: 0, knockout: -2 },
-      },
+      PLAY_FREE,
     ],
     shots: [
       // From frame 8 of its film: the moon is already on its way down.
@@ -137,14 +84,7 @@ export const REELS: Record<string, Reel> = {
   "2-raid-bosses": {
     // Bar 20 is where the song breaks loose: the ram lands on it.
     song: { track: "raid", from: songFrom("raid", 20 * 4, BLOW) },
-    hits: [
-      {
-        what: "Play free",
-        shot: -1,
-        at: 0,
-        sounds: { go: 0, knockout: -2 },
-      },
-    ],
+    hits: [PLAY_FREE],
     shots: [
       {
         film: "raid-cragmuff",
@@ -190,4 +130,5 @@ export const REELS: Record<string, Reel> = {
     ],
     end: { colour: token("--mode-raids"), seconds: 2.2, cut: true },
   },
+  ...CHAMPION_REELS,
 };

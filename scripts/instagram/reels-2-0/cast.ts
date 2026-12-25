@@ -11,29 +11,33 @@ import { play } from "./play";
 import { OUT } from "./plan";
 import { quiet } from "./quiet";
 import { SCENES } from "./scenes";
+import { calm } from "./turns";
 
 /** What a point of damage a second adds: some fight, but not a pile-up. */
 const FIGHT = 0.3;
 /**
  * Score lost for a whole shot with one fighter out of good sight, for one with
- * two lost to the eye, and when the scene's own hit misses its time.
+ * two lost to the eye, when the scene's own hit misses its time, and for each
+ * fighter that turns too much: neither of the last two is ever kept.
  */
-const COSTS = { unseen: 500, lost: 600, missed: 10_000 };
+const COSTS = { unseen: 500, lost: 600, missed: 10_000, jerky: 10_000 };
 
 type Take = { seed: number; score: number; damage: number } & Pick<
   ReturnType<typeof play>,
   "unseen" | "lands" | "lost"
->;
+> & { /** Fighters that do not turn calmly (turns.ts). */ jerky: number };
 
 function take(name: string, seed: number): Take {
-  const { damage, unseen, lands, lost } = play(name, seed);
+  const { damage, unseen, lands, lost, turns } = play(name, seed);
+  const jerky = [...turns.values()].filter((t) => !calm(t)).length;
   const { seconds, lands: own } = SCENES[name];
   const score =
     (FIGHT * damage) / seconds -
     COSTS.unseen * unseen -
     COSTS.lost * lost -
+    COSTS.jerky * jerky -
     (own && lands === null ? COSTS.missed : 0);
-  return { seed, score: Math.round(score), damage, unseen, lands, lost };
+  return { seed, jerky, score: Math.round(score), damage, unseen, lands, lost };
 }
 
 const seeds = Number(process.argv[2]) || 60;
@@ -54,6 +58,10 @@ for (const name of only) {
   if (scene.lands && kept.lands === null)
     throw new Error(
       `${name}: ${scene.lands.ability} never lands in its time in ${takes.length} fights`,
+    );
+  if (kept.jerky)
+    throw new Error(
+      `${name}: ${kept.jerky} fighters turn too much in the calmest of ${takes.length} fights: ${JSON.stringify([...play(name, kept.seed).turns])}`,
     );
   const dump = (suffix: string, what: unknown) =>
     writeFileSync(`${OUT}/dumps/${name}${suffix}.json`, JSON.stringify(what));

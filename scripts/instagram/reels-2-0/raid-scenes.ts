@@ -15,11 +15,16 @@ const PARTY: Battle["fighters"] = [
 ];
 /** Where they stand round the boss as the fight opens (world units from it). */
 const ROUND_IT = [
-  [10, 175],
+  [10, 150],
   [-102, 85],
   [102, 85],
-  [-75, 195],
+  [-78, 158],
 ];
+/** How far over its boss's feet the picture's middle is (world units). */
+const ABOVE = 40;
+const BELOW = 70;
+/** Where the hero it comes up under steps out to, from its home. */
+const ASIDE = [70, 240];
 /** Two beats of the raid song, then a bar: when a shot's blows land (s). */
 const BLOW = (2 * beatFrames("raid")) / FPS;
 const NEXT_BLOW = (6 * beatFrames("raid")) / FPS;
@@ -27,7 +32,7 @@ const NEXT_BLOW = (6 * beatFrames("raid")) / FPS;
 type Raid = {
   name: string;
   /** The take chosen by eye. */
-  seed: number;
+  seed?: number;
   boss: RaidBossId;
   attacks: BossAttack["kind"][];
   cue: Omit<BossCue, "attacks">;
@@ -38,42 +43,36 @@ type Raid = {
 const RAIDS: Raid[] = [
   {
     name: "cragmuff",
-    seed: 78,
     boss: "grumblecrag",
     attacks: ["slam", "debris"],
     cue: { stands: [1230, 400], facesUs: true },
   },
   {
     name: "tidelotl",
-    seed: 107,
     boss: "tidewyrm",
     attacks: ["dive"],
     cue: { stands: [800, 380], facesUs: true, travels: true },
   },
   {
     name: "inkpurr",
-    seed: 88,
     boss: "gloomshade",
     attacks: ["pulse"],
     cue: { stands: [800, 400], facesUs: true },
   },
   {
     name: "snoozaku",
-    seed: 16,
     boss: "somnara",
     attacks: ["falling-stars"],
     cue: { stands: [800, 400], facesUs: true },
   },
   {
     name: "prismell",
-    seed: 176,
     boss: "prismatail",
     attacks: ["shield"],
     cue: { stands: [1120, 440] },
   },
   {
     name: "storm-twins",
-    seed: 128,
     high: 690,
     boss: "storm-twins",
     attacks: ["thunderclap"],
@@ -81,7 +80,6 @@ const RAIDS: Raid[] = [
   },
   {
     name: "lumiwick",
-    seed: 105,
     boss: "emberwing",
     attacks: ["ember-rain", "flame-ring"],
     cue: { stands: [1250, 400], facesUs: true },
@@ -111,8 +109,18 @@ function raidScene({ seed, boss, attacks, cue, high = 600 }: Raid): Scene {
       })),
     },
     basicsOnly: true,
-    leash: 28,
-    camera: { closest: high, widest: high, follow: "boss" },
+    // One that dives marks the hero below it, who then steps out of its way.
+    ...(cue.travels && {
+      opens: { steps: 0.1, fire: -1 },
+      homes: { me: [x + ASIDE[0], y + ASIDE[1]] },
+    }),
+    roam: 90,
+    camera: {
+      closest: high,
+      widest: high,
+      // One that dives comes up among its party, further down.
+      over: [x, y + (cue.travels ? BELOW : -ABOVE)],
+    },
     ultNames: false,
   };
 }

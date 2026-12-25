@@ -14,7 +14,7 @@ import {
   type Sound,
 } from "../launch-reel/pcm";
 import { FPS, OUT } from "./plan";
-import type { Reel } from "./reels";
+import type { Reel } from "./reel";
 import { SCENES } from "./scenes";
 import { cutsOf, framesOf } from "./timing";
 

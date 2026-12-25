@@ -13,11 +13,26 @@ import type { Scene } from "./scene";
 const ROOM = { side: 70, top: 230, bottom: 150 };
 
 /** Each frame's camera; `z` counts from the scene's widest view. */
-export const track = (
-  { closest, widest, follow }: Scene["camera"],
-  where: Spot[][],
+export const track = (camera: Scene["camera"], where: Spot[][]): Shot[] =>
+  camera.over
+    ? pushIn(camera.over, camera, where.length)
+    : party(camera, where);
+
+/** Still over one spot, slowly closing in all the while. */
+const pushIn = (
+  [x, y]: [x: number, y: number],
+  { closest, widest }: Scene["camera"],
+  frames: number,
 ): Shot[] =>
-  direct(follow ? where.map((now) => now.filter((s) => s.boss)) : where, {
+  Array.from({ length: frames }, (_, f) => ({
+    x,
+    y,
+    z: 1 + ((widest / closest - 1) * f) / Math.max(1, frames - 1),
+  }));
+
+/** Follows the whole party. */
+const party = ({ closest, widest }: Scene["camera"], where: Spot[][]): Shot[] =>
+  direct(where, {
     view: { width: (widest * PART.width) / PART.height, height: widest },
     maxZoom: widest / closest,
     wholeParty: true,

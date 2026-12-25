@@ -4,7 +4,7 @@
  * move is the one thing to look at.
  */
 import { ULT_SLOT } from "../../../packages/shared/src/index";
-import type { Battle } from "../../app-store/preview/battle-sim";
+import type { Battle, Cue } from "../../app-store/preview/battle-sim";
 import type { Scene } from "./scene";
 
 type Place = [x: number, y: number];
@@ -16,180 +16,244 @@ type Move = {
   /** Which skill, and when it is cast (s into the shot). */
   slot: number;
   cast: number;
+  /** When it is at its best in the picture (s). */
+  blow: number;
+  at?: Cue["at"];
   lands?: Scene["lands"];
   /** Where each fighter starts, the champion first. */
   starts: Place[];
-  camera: Scene["camera"];
+  /** The spot of the court the picture stays over. */
+  over: Place;
+  /** World units the picture is high, as it opens and at the end. */
+  high: [first: number, last: number];
+  /** Seconds filmed. */
+  seconds: number;
+  /** How far each may roam (footwork.ts). */
+  roam: number;
+  /** It walks into its foes. */
+  charges?: true;
 };
 type Champion = {
-  mode: Battle["mode"];
+  /** Each fighter's side: the champion's is 0. */
+  sides: number[];
   arena: string;
   fighters: Battle["fighters"];
-  /** Seconds each shot is filmed. */
-  seconds: number;
   moves: Move[];
 };
 
 const CHAMPIONS: Champion[] = [
   // Reel 3: the shy red panda with the loud chestnuts.
   {
-    mode: "ffa",
+    sides: [0, 1, 1],
     arena: "tide-pools",
     fighters: [
       ["marron", "pyranda"],
       ["zappy_z", "voltkit"],
       ["lullabye", "duskveil"],
     ],
-    seconds: 4.6,
     moves: [
+      // Two of them hide behind a stone frog. It lobs over it.
       {
         film: "pyranda-mortar",
         slot: 0,
-        cast: 0.1,
-        lands: { ability: "chestnut-mortar", from: 0.6, to: 1.1 },
+        cast: 0.35,
+        blow: 1.0,
+        seconds: 5.4,
+        lands: { ability: "chestnut-mortar", from: 0.9, to: 1.2 },
         starts: [
-          [800, 610],
-          [740, 400],
-          [860, 400],
+          [800, 780],
+          [765, 600],
+          [850, 590],
         ],
-        camera: { closest: 430, widest: 620 },
+        over: [805, 660],
+        high: [470, 430],
+        roam: 90,
       },
+      // Their shots burn up in it.
       {
         film: "pyranda-curtain",
         slot: 2,
-        cast: 0.5,
-        lands: { ability: "ember-curtain", from: 0.5, to: 1.6 },
+        cast: 0.9,
+        blow: 0.9,
+        seconds: 4.8,
         starts: [
-          [800, 600],
-          [730, 380],
-          [870, 380],
+          [800, 590],
+          [770, 400],
+          [835, 390],
         ],
-        camera: { closest: 430, widest: 620 },
+        over: [800, 456],
+        high: [520, 490],
+        roam: 90,
       },
+      // Its chestnuts walk away from it, up the picture.
       {
         film: "pyranda-storm",
         slot: ULT_SLOT,
-        cast: -0.1,
-        lands: { ability: "chestnut-storm", from: 0.6, to: 1.2 },
+        cast: 0.1,
+        blow: 1.03,
+        seconds: 4.7,
+        lands: { ability: "chestnut-storm", from: 0.8, to: 1.3 },
         starts: [
           [800, 640],
-          [770, 380],
-          [850, 300],
+          [800, 500],
+          [805, 400],
         ],
-        camera: { closest: 480, widest: 700 },
+        over: [800, 480],
+        high: [600, 550],
+        roam: 90,
       },
     ],
   },
   // Reel 5: the sleepy tortoise who should have been left to nap.
   {
-    mode: "ffa",
+    sides: [0, 1, 1],
     arena: "frostbite-lake",
     fighters: [
       ["tofu_tank", "terradon"],
       ["cocoa_", "pyranda"],
       ["lullabye", "duskveil"],
     ],
-    seconds: 4.4,
     moves: [
+      // Up through both of them, off the top rock and back.
       {
         film: "terradon-ricochet",
         slot: 0,
-        cast: 0.45,
-        lands: { ability: "shell-ricochet", from: 0.5, to: 1.1 },
+        cast: 0.8,
+        blow: 0.87,
+        seconds: 5.1,
+        lands: { ability: "shell-ricochet", from: 0.85, to: 1.3 },
         starts: [
-          [780, 560],
-          [820, 400],
-          [860, 320],
+          [800, 590],
+          [800, 460],
+          [810, 360],
         ],
-        camera: { closest: 480, widest: 700 },
+        over: [800, 440],
+        high: [580, 540],
+        roam: 90,
       },
       {
         film: "terradon-nap",
         slot: 1,
-        cast: 0.4,
+        cast: 0.9,
+        blow: 0.9,
+        seconds: 4.3,
         starts: [
-          [800, 470],
-          [730, 400],
-          [870, 400],
+          [800, 480],
+          [750, 370],
+          [855, 375],
         ],
-        camera: { closest: 380, widest: 560 },
+        over: [800, 410],
+        high: [430, 390],
+        roam: 90,
       },
       {
         film: "terradon-mountain",
         slot: ULT_SLOT,
-        cast: 0.4,
-        lands: { ability: "mountain-wake", from: 0.6, to: 1.6 },
+        cast: 0.9,
+        blow: 0.9,
+        seconds: 5.6,
+        lands: { ability: "mountain-wake", from: 1.0, to: 3 },
         starts: [
-          [800, 540],
-          [730, 400],
-          [870, 400],
+          [800, 510],
+          [748, 420],
+          [855, 420],
         ],
-        camera: { closest: 480, widest: 700 },
+        over: [800, 462],
+        high: [480, 430],
+        roam: 90,
+        charges: true,
       },
     ],
   },
   // Reel 6: the capybara everybody wants on their team.
   {
-    mode: "teams",
+    sides: [0, 1, 0, 1],
     arena: "crystal-hollow",
     fighters: [
       ["biscuit", "sunbara"],
-      ["pebble", "wombolder"],
       ["zappy_z", "voltkit"],
-      ["lullabye", "duskveil"],
+      ["bubbles", "tidefin"],
+      ["snowdrop", "glacelle"],
     ],
-    seconds: 4.6,
     moves: [
       {
         film: "sunbara-daybreak",
         slot: 2,
-        cast: 0.5,
-        lands: { ability: "daybreak", from: 0.4, to: 1.2 },
+        cast: 0.9,
+        blow: 0.9,
+        seconds: 5.3,
+        lands: { ability: "daybreak", from: 0.85, to: 1.2 },
         starts: [
-          [780, 520],
-          [860, 560],
-          [760, 400],
-          [860, 400],
+          [800, 640],
+          [765, 560],
+          [800, 735],
+          [845, 565],
         ],
-        camera: { closest: 420, widest: 600 },
+        over: [800, 620],
+        high: [540, 490],
+        roam: 90,
       },
       {
         film: "sunbara-spring",
         slot: 1,
-        cast: 0.5,
+        cast: 0.75,
+        blow: 1.0,
+        seconds: 5.4,
+        at: "friend",
         starts: [
-          [780, 600],
-          [830, 470],
-          [760, 360],
-          [880, 360],
+          [800, 730],
+          [750, 545],
+          [800, 640],
+          [850, 545],
         ],
-        camera: { closest: 450, widest: 640 },
+        over: [800, 600],
+        high: [500, 460],
+        roam: 90,
       },
       {
         film: "sunbara-sunlink",
         slot: ULT_SLOT,
-        cast: 0.5,
+        cast: 0.9,
+        blow: 0.9,
+        seconds: 5.7,
+        at: "friend",
         starts: [
-          [780, 620],
-          [830, 470],
-          [760, 360],
-          [880, 360],
+          [800, 730],
+          [745, 540],
+          [800, 598],
+          [855, 540],
         ],
-        camera: { closest: 450, widest: 640 },
+        over: [800, 590],
+        high: [490, 450],
+        roam: 90,
       },
     ],
   },
 ];
 
 function moveScene(
-  { mode, arena, fighters, seconds }: Champion,
-  { seed, slot, cast, lands, starts, camera }: Move,
+  { sides, arena, fighters }: Champion,
+  {
+    seed,
+    slot,
+    cast,
+    blow,
+    seconds,
+    at,
+    lands,
+    starts,
+    over,
+    high,
+    roam,
+    charges,
+  }: Move,
 ): Scene {
   return {
     seed,
     battle: {
       kind: "pvp",
-      mode,
+      mode: "teams",
+      sides,
       arena,
       level: "normal",
       fighters,
@@ -198,12 +262,15 @@ function moveScene(
     },
     seconds,
     warm: 20,
-    cues: [[cast, "me", slot]],
+    // Once its move is done they move about; they fight from the first frame.
+    opens: { steps: blow + 0.2, fire: 0 },
+    charges,
+    cues: [[cast, "me", slot, at]],
     lands,
+    blow,
     basicsOnly: true,
-    // Far enough to dodge and to close in, never out of the picture.
-    leash: 80,
-    camera,
+    roam,
+    camera: { widest: high[0], closest: high[1], over },
     ultNames: false,
   };
 }

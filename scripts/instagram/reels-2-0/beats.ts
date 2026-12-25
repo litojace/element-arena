@@ -6,6 +6,9 @@ export const SONGS = {
   "pvp-alt": { bpm: 146, first: 0 },
   // Measured: its onsets fall on 140 a minute from its first sample.
   raid: { bpm: 140, first: 0 },
+  // Measured too; its bars open on its second beat, as its first strong hit
+  // does (9.0 s: docs/music.md, the story's cue).
+  pvp: { bpm: 140, first: 60 / 140 },
 } as const;
 export type Song = keyof typeof SONGS;
 

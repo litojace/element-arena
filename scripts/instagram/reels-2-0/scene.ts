@@ -1,5 +1,5 @@
 /** What one fight of a 2.0 Reel is (README.md here): the data of scenes.ts. */
-import type { Battle } from "../../app-store/preview/battle-sim";
+import type { Battle, Cue } from "../../app-store/preview/battle-sim";
 import type { BossCue } from "./boss";
 
 export type Scene = {
@@ -11,21 +11,30 @@ export type Scene = {
   /** Frames of play before filming (the art loads, the bots close in). */
   warm: number;
   /** A cue below 0 s falls in the warm-up: a slow skill lands in the picture. */
-  cues: [seconds: number, seat: string, slot: number][];
+  cues: [seconds: number, seat: string, slot: number, at?: Cue["at"]][];
   /** A raid boss's attacks in the shot (boss.ts). */
   boss?: BossCue;
-  /** World units a fighter may roam from where it starts (leash.ts). */
-  leash?: number;
+  /** World units a fighter may roam from where it starts (footwork.ts). */
+  roam?: number;
+  /** Till then (s) they all stand where they start, and hold their fire. */
+  opens?: { steps: number; fire: number };
+  /** The place a seat walks to as soon as it may step, if not its start. */
+  homes?: Record<string, [x: number, y: number]>;
+  /** The one who leads the shot may walk into its foes. */
+  charges?: true;
   /** The fighters only use their basic attack: the boss's own art leads. */
   basicsOnly?: true;
   /** A fighter's hit the shot is about, and when it must land (s). */
   lands?: { ability: string; from: number; to: number };
+  /** When its big moment is in the picture (s): a Reel puts it on a beat. */
+  blow?: number;
   /** The world height the picture shows, at the closest and the widest. */
   camera: {
     closest: number;
     widest: number;
-    /** Whom it keeps in the middle (default the whole party). */
-    follow?: "boss";
+    /** Still over this spot of the court, slowly closing in; without one it
+     * follows the whole party. */
+    over?: [x: number, y: number];
   };
   /** Whether ultimates' names show: only where they stand clear of every face. */
   ultNames: boolean;
