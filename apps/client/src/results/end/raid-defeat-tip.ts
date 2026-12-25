@@ -1,7 +1,7 @@
 import type { Snapshot } from "@arena/shared";
-import type { RaidAttack } from "../../../packages/shared/src/raid";
-import { t } from "./i18n";
-import { attackName, attackTip } from "./raid-words";
+import type { RaidAttack } from "../../../../../packages/shared/src/raid";
+import { t } from "../../i18n";
+import { attackName, attackTip } from "../../raid-words";
 
 /** Why the run was lost, from what downed people most. */
 export function defeatTip(state: Snapshot) {

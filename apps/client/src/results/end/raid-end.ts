@@ -2,7 +2,7 @@
 import type { Snapshot } from "@arena/shared";
 import type { Journey } from "../../../../../packages/shared/src/journey";
 import { t } from "../../i18n";
-import { defeatTip } from "../../raid-defeat-tip";
+import { defeatTip } from "./raid-defeat-tip";
 import { raidBossTitle } from "../../raid-words";
 import { raidCast } from "./cast";
 import { earned } from "./earned";
