@@ -89,11 +89,14 @@ export async function openComic(
     musicOff = false,
     before,
     saved = {},
+    inLobby,
   }: {
     musicOff?: boolean;
     before?: () => void;
     /** The phone's saved settings (localStorage) as the game starts. */
     saved?: Readonly<Record<string, string>>;
+    /** Done in the Lobby, right before the comic opens. */
+    inLobby?: (page: Page) => Promise<unknown>;
   } = {},
 ) {
   const context = await browser.newContext({
@@ -114,6 +117,7 @@ export async function openComic(
   }, saved);
   const errors = await openLobby(page);
   if (size.inset) await setInsets(page, size.inset);
+  await inLobby?.(page);
   await openOver(page, comic);
   return { context, page, errors };
 }
