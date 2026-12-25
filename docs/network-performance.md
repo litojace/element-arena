@@ -2650,33 +2650,40 @@ Measured with `scripts/perf/plaza-lap` (its README), the CPU slowed 4 times,
 High, 832×384, the page's thread in ms a frame. Ratios only: this machine's
 GPU is a software one.
 
-| Where (day, everything painted) | Mean |  p95 | Tasks over 50 ms | Longest |
-| ------------------------------- | ---: | ---: | ---------------: | ------: |
-| The top, before                 | 24.2 | 31.4 |               12 |  147 ms |
-| The top, after                  | 22.2 | 28.5 |                9 |   68 ms |
-| The right side, before          | 29.2 | 41.8 |               10 |  176 ms |
-| The right side, after           | 24.3 | 33.3 |                3 |   61 ms |
-| The bottom, before              | 20.5 | 30.4 |                2 |   61 ms |
-| The bottom, after               | 17.9 | 27.4 |                2 |   52 ms |
-| The left side, before           | 19.4 | 26.4 |                5 |  105 ms |
-| The left side, after            | 16.2 | 23.1 |                0 |       – |
-| Whole lap, before               | 22.8 | 31.8 |               29 |  176 ms |
-| Whole lap, after                | 19.8 | 27.7 |               14 |   68 ms |
-| Whole lap at night, before      | 24.5 | 32.9 |               10 |  145 ms |
-| Whole lap at night, after       | 19.8 | 26.3 |                1 |   50 ms |
-| The ball pitch, before          | 11.2 | 19.5 |                6 |  176 ms |
-| The ball pitch, after           |  7.9 | 14.4 |                0 |       – |
+| Where (everything ahead painted) | Mean |  p95 | Tasks over 50 ms | Longest |
+| -------------------------------- | ---: | ---: | ---------------: | ------: |
+| The top, day, before             | 28.6 | 39.4 |               10 |  143 ms |
+| The top, day, after              | 25.6 | 32.9 |                3 |   57 ms |
+| The right side, day, before      | 33.0 | 41.9 |                9 |   90 ms |
+| The right side, day, after       | 28.8 | 38.8 |                4 |   71 ms |
+| The bottom, day, before          | 26.9 | 38.7 |                8 |  103 ms |
+| The bottom, day, after           | 21.0 | 29.8 |                0 |       – |
+| The left side, day, before       | 23.1 | 29.7 |                4 |  127 ms |
+| The left side, day, after        | 19.5 | 30.1 |                4 |   66 ms |
+| Whole lap, day, before           | 27.6 | 37.1 |               31 |  143 ms |
+| Whole lap, day, after            | 23.5 | 32.6 |               11 |   71 ms |
+| Whole lap, night, before         | 31.4 | 42.6 |               66 |  181 ms |
+| Whole lap, night, after          | 24.8 | 33.2 |               23 |   92 ms |
+| The ball pitch, day, before      | 16.2 | 25.9 |                8 |  219 ms |
+| The ball pitch, day, after       | 10.8 | 16.9 |                6 |  301 ms |
+| The ball pitch, night, before    | 18.1 | 29.3 |                9 |   79 ms |
+| The ball pitch, night, after     | 15.1 | 25.5 |                9 |  452 ms |
 
-(Four laps by day, two at night, one run at the pitch, by day; p95 is the
-places' own, averaged. Runs differ by about 10%. The pitch at night did not
-change: 12.8 and 12.7 ms, four long tasks each.)
+(Before is main with the kept ground and pictures of "Heat", c0e862758. Two
+runs of two laps, day and night, turn about, and two at the pitch; p95 is the
+places' own, averaged. The same code differs by about 10% from run to run,
+the pitch by more.)
 
 Just arrived, while the Plaza's people are still being painted, the mean is
-the same as before (24.1 and 23.6 ms: the painting takes what the culling
-gave back), but tasks over 50 ms fall from 42 to 11 in four laps.
+the same as before (24.1 and 23.6 ms on e1f8c426: the painting takes what the
+culling gave back), but tasks over 50 ms fall from 42 to 11 in four laps.
+
+**Memory:** bitmaps held after standing still where you arrive settle at 46 MB,
+from 32 (High, a pixel ratio of 2.81).
 
 **What is left.** One hitch of 160–300 ms once a visit, before and after
-alike, is Chrome's own full garbage collection. The right side stays the
+alike, is Chrome's own full garbage collection. The night pitch keeps its
+long tasks. The right side stays the
 dearest: the fountain's falls and rings are about 3 ms of script a frame at
 this slowdown, and a quarter of the GPU's time there.
 
