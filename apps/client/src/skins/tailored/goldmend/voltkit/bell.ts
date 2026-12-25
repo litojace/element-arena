@@ -65,11 +65,11 @@ const yoke = (k: Kit, lean: number, stage: number) =>
   goldwork(k, "knob", "M-5 22Q0 18.6 5 22L4 30Q0 32.6 -4 30Z", [-4, 20, 4, 30]);
 
 const HELD = {
-  down: { at: "translate(65 151)", lean: -50, staff: 45 },
-  up: { at: "translate(135 151)", lean: 50, staff: 45 },
-  left: { at: "translate(71 152)", lean: -74, staff: 40 },
+  down: { at: "translate(65 151)", lean: -50, staff: 43 },
+  up: { at: "translate(135 151)", lean: 50, staff: 43 },
+  left: { at: "translate(71 152)", lean: -90, staff: 31.5 },
 } as const;
-const SIZE = [0.98, 1.06, 1.16] as const;
+const SIZE = [0.98, 1.04, 1.1] as const;
 /** How much of the lean the yoke keeps; it stands up on its staff. */
 const UPRIGHT = 0.4;
 export const thunderBell =

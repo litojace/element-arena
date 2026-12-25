@@ -63,11 +63,11 @@ const haft = (top: number) =>
 
 /** How it leans out of the paw, how long it is and how large at each stage. */
 const HELD = {
-  down: { at: "translate(65 151) rotate(-45)", haft: 62 },
-  up: { at: "translate(135 151) rotate(45)", haft: 62 },
+  down: { at: "translate(65 151) rotate(-45)", haft: 58 },
+  up: { at: "translate(135 151) rotate(45)", haft: 58 },
   left: { at: "translate(73 152) rotate(-58)", haft: 48 },
 } as const;
-const SIZE = [0.86, 0.95, 1.04] as const;
+const SIZE = [0.86, 0.94, 1] as const;
 export const hammer =
   ({ dir, stage }: TailorView) =>
   (k: Kit) => {

@@ -168,7 +168,7 @@ const veil = (k: Kit, { dir, stage }: TailorView) => {
 /** Its halo, from Stage II, over the tips of its ears and its bolt. */
 const HALO: Record<2 | 3, Halo> = {
   2: { x: 100, y: 21, rx: 24, ry: 5.6, light: WARE.light, ink: INK },
-  3: { x: 100, y: 20.6, rx: 32, ry: 5.4, light: WARE.light, ink: INK },
+  3: { x: 100, y: 22.2, rx: 32, ry: 5.4, light: WARE.light, ink: INK },
 };
 const glory = (k: Kit, { dir, stage }: TailorView) => {
   if (stage < 2) return "";
@@ -189,7 +189,7 @@ const glory = (k: Kit, { dir, stage }: TailorView) => {
             return goldBolt(
               k,
               `ray${i}`,
-              `translate(${x} ${y + 1}) rotate(${t * 34}) scale(.46 ${0.38 - Math.abs(t) * 0.08})`,
+              `translate(${x} ${y + 1}) rotate(${t * 34}) scale(.46 ${0.3 - Math.abs(t) * 0.05})`,
             );
           })
           .join("")
