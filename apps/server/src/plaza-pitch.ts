@@ -351,6 +351,7 @@ export class PitchGame {
  * (PlazaWorld.rewind) asks for the same shot (`n`) again: once is enough.
  */
 export function askKick(v: PitchVisitor, t: number, n: number, aim: Way) {
+  if (v.rules < 2) return false;
   if (n <= v.kickedN || v.kicks.some((k) => k.n === n)) return false;
   if (t < v.kickFrom - PLAZA_KICK.everySlack * 1000) return false;
   const len = Math.hypot(aim.x, aim.y);

@@ -51,7 +51,7 @@ const SPOT = { x: 2080, y: 800 };
 async function standOnOpenGround(page: Page) {
   await page.evaluate((spot) => {
     const w = window as any;
-    const c = [...w.__plazaWorld.copies.values()][0];
+    const c = [...w.__plazaWorld.copies.values()][0].pitch.match;
     c.bots.splice(0);
     Object.assign(c.ball, { x: 2500, y: 1100, vx: 0, vy: 0, vz: 0, lock: 0 });
     w.__plazaPosition(spot.x, spot.y);

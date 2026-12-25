@@ -2080,41 +2080,6 @@ export function plazaBallRoll(ball: PlazaBall, dt: number): 0 | 1 | undefined {
   }
   return undefined;
 }
-/**
- * Advance the ball one step, as the 1.0 and 1.1 apps do. `bodies` touch it
- * (with their key) where they stand at the step's end; returns the side that
- * scored and who touched it last.
- */
-export function plazaBallStep<K>(
-  ball: PlazaBall,
-  bodies: Iterable<{ key: K; body: PlazaBody }>,
-  dt: number,
-  last: { key?: K },
-): { goal?: 0 | 1; scorer?: K } {
-  dt = Math.min(Math.max(dt, 0), 0.1);
-  if (ball.lock <= 0)
-    for (const { key, body: b } of bodies) {
-      if (b.z > 30) continue;
-      const dx = ball.x - b.x,
-        dy = ball.y - b.y,
-        d = Math.hypot(dx, dy),
-        m = PLAZA_BALL.radius + PLAZA.radius;
-      if (d < m && d > 0) {
-        const nx = dx / d,
-          ny = dy / d;
-        ball.x = b.x + nx * m;
-        ball.y = b.y + ny * m;
-        plazaBallBump(ball, b, nx, ny);
-        last.key = key;
-      }
-    }
-  const goal = plazaBallRoll(ball, dt);
-  if (goal === undefined) return {};
-  const scorer = last.key;
-  last.key = undefined;
-  return { goal, scorer };
-}
-
 /* ---------- what the server sends ---------- */
 /** Body flags in a snapshot. */
 export const PLAZA_FLAG = {

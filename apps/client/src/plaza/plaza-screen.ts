@@ -5,6 +5,7 @@ import type {
 import type { Socket } from "socket.io-client";
 import type { CharacterId, Reply } from "@arena/shared";
 import type { PlazaProgress } from "../../../../packages/shared/src/plaza";
+import { PLAZA_BALL_RULES } from "../../../../packages/shared/src/plaza-ball";
 import { openPlaza } from "./plaza-scene";
 import type { PlazaView } from "./plaza-view";
 import type { Flat } from "../creature-design";
@@ -148,7 +149,8 @@ export function openPlazaScreen(options: PlazaScreenOptions): PlazaScreen {
   const join = () =>
     options.socket.emit(
       "plaza-join",
-      { character },
+      // (The ball rules this build plays by: plaza-ball.ts.)
+      { character, ball: PLAZA_BALL_RULES },
       (reply: Reply | undefined) => {
         if (!reply?.ok) {
           options.toast(reply?.error ?? t("plaza.busy"));

@@ -177,7 +177,9 @@ import { mapFrac, mapPinsHtml, paintPlazaMap } from "./plaza-map";
 import { PlazaPrediction } from "./plaza-predict";
 import type { PlazaVerdict, Point } from "./plaza-predict";
 import { PlazaStepClock } from "./plaza-step-clock";
-import { BallPrediction, ServerClock, SnapTrack } from "./plaza-net";
+import { ServerClock, SnapTrack } from "./plaza-net";
+import { OrbBall } from "./orb-ball";
+import { kickButton } from "./kick-button";
 import {
   PlazaGifts,
   drawConfetti,
@@ -658,6 +660,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     if (!r?.snap) return;
     corrected += Math.hypot(r.x - C.x, r.y - C.y);
     predict.shift(r.x - C.x, r.y - C.y);
+    orbBall.shift(r.x - C.x, r.y - C.y);
     C.x = r.x;
     C.y = r.y;
   };
@@ -668,9 +671,6 @@ export function openPlaza(options: PlazaScreenOptions) {
     x: number;
     y: number;
     z: number;
-    tx: number | null;
-    ty: number | null;
-    tz: number;
     r: number;
     spin: number;
     lock: number;
@@ -678,26 +678,30 @@ export function openPlaza(options: PlazaScreenOptions) {
     x: (PITCH.x0 + PITCH.x1) / 2,
     y: (PITCH.y0 + PITCH.y1) / 2,
     z: 0,
-    tx: null,
-    ty: null,
-    tz: 0,
     r: 22,
     spin: 0,
     lock: 0,
   };
-  /** Smooth others and a ball you can kick at once (plaza-net.ts). */
+  /** Smooth others (plaza-net.ts). */
   const net: {
     clock: ServerClock;
     tracks: Map<number, SnapTrack>;
-    ball: BallPrediction | null;
     lag: number;
   } = {
     clock: new ServerClock(),
     tracks: new Map(),
-    ball: null,
     /** The last network lag measured (ms): a phone's usual until then. */
     lag: 150,
   };
+  /** The ball you can kick at once, in your own timeline (orb-ball.ts). */
+  const orbBall = new OrbBall({
+    ball,
+    body: C,
+    steps,
+    place: (id, at) => net.tracks.get(id)?.at(at),
+    shoot: (way) =>
+      socket.emit("plaza-kick", { dx: way.x, dy: way.y, ...stamp() }),
+  });
   let score = [0, 0];
   const FX: PlazaFx[] = [];
   /** The fishing line's run (rod tip to bobber), and how far east of the
@@ -1373,6 +1377,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     jump();
     screen.focus({ preventScroll: true });
   });
+  const kickFace = kickButton(need("pz-dash"));
   onPress(need("pz-dash"), () => {
     start();
     dash();
@@ -1886,7 +1891,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   /** Start what was asked for, at the step the frame has reached. */
   function startAsked() {
     if (asked.jump && plazaJump(C)) socket.emit("plaza-jump", stamp());
-    if (asked.dash) {
+    if (asked.dash && !orbBall.askKick()) {
       // Send the way you dash (the server's last stick can be a step old),
       // and dash the way you send: to the last decimal the server's way.
       const way = plazaDashWay(C);
@@ -3097,35 +3102,6 @@ export function openPlaza(options: PlazaScreenOptions) {
       }
     claps = s.claps;
     lapState = s.lap ?? null;
-    if (s.ball && s.ball.length >= 7) {
-      // Velocity and the post-goal wait too: run it in your timeline.
-      const [x, y, z, vx, vy, vz, lock] = s.ball as [
-        number,
-        number,
-        number,
-        number,
-        number,
-        number,
-        number,
-      ];
-      const srvBall = { x, y, z, vx, vy, vz, lock };
-      if (!net.ball) net.ball = new BallPrediction(srvBall);
-      net.ball.server(srvBall, net.lag, performance.now());
-      ball.tx = x;
-      ball.ty = y;
-      ball.tz = z;
-    } else if (s.ball) {
-      if (
-        ball.tx == null ||
-        Math.hypot(s.ball[0] - ball.x, s.ball[1] - ball.y) > 300
-      ) {
-        ball.x = s.ball[0];
-        ball.y = s.ball[1];
-      }
-      ball.tx = s.ball[0];
-      ball.ty = s.ball[1];
-      ball.tz = s.ball[2];
-    }
     const seen = new Set();
     for (const [id, x, y, z, face, flags, emoteIdx, speed] of s.walkers) {
       if (id === s.me) {
@@ -3200,6 +3176,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         others.delete(id);
         net.tracks.delete(id);
       }
+    orbBall.news(s, net.lag);
   }
   let lapState: PlazaState["lap"] | null = null,
     lapShown: { t: number; until: number } | null = null,
@@ -6183,6 +6160,7 @@ export function openPlaza(options: PlazaScreenOptions) {
           steps.stepped();
           // The path the server's snapshots are compared with, step by step.
           predict.record(steps.core, C.x, C.y);
+          orbBall.walked(stick);
           if (e.bounced !== undefined) ev2.bounced = e.bounced;
           if (e.landed) ev2.landed = true;
           if (e.tripped) {
@@ -6218,6 +6196,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         target = null;
         dir = { x: 0, y: 0 };
       }
+      orbBall.kick(dir);
       // While an arrival is due, nothing else goes out (inputDir sends what
       // you press, stamped for that moment).
       if (!arrive && sendInput(dir, now)) scheduleArrival();
@@ -6266,6 +6245,7 @@ export function openPlaza(options: PlazaScreenOptions) {
           C.y += c.y;
           plazaCollide(C);
           predict.shift(C.x - bx, C.y - by);
+          orbBall.shift(C.x - bx, C.y - by);
           corrected += Math.hypot(C.x - bx, C.y - by);
         }
       } else if (srv && !predict.awaitingFirst(steps.core)) {
@@ -6289,23 +6269,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       predict.record(steps.core, C.x, C.y);
       // You as drawn: stepped that far, and the part of a step to now.
       showBody();
-      // The ball you run into (plaza-net.ts) meets you as drawn, through
-      // the time the frame took: a long frame in steps of the server's
-      // length, along the way you came (unless you were put somewhere
-      // else: a correction's jump doesn't sweep the pitch).
-      if (net.ball) {
-        const n = Math.max(1, Math.ceil(moveDt / 0.05 - 1e-9)),
-          came = Math.hypot(P.x - ox, P.y - oy),
-          walked = came <= PLAZA.dashSpeed * moveDt * 1.5 + 10;
-        for (let i = 1; i <= n; i++) {
-          const k = i / n,
-            at =
-              i === n || !walked
-                ? P
-                : { ...P, x: ox + (P.x - ox) * k, y: oy + (P.y - oy) * k };
-          net.ball.step(at, moveDt / n, performance.now());
-        }
-      }
+      orbBall.frame(moveDt, steps.rest);
       P.sp = P.speed;
       P.buff = P.boost;
       if (P.dash > 0 && Math.random() < 0.8)
@@ -6319,8 +6283,10 @@ export function openPlaza(options: PlazaScreenOptions) {
       for (const b of others.values()) {
         const px = b.x,
           py = b.y;
-        const at =
-          seenT !== null && net.tracks.get(b.id)?.at(seenT - seenDelay);
+        const onPitch = orbBall.botAt(b.id),
+          at = onPitch
+            ? { ...onPitch, z: 0 }
+            : seenT !== null && net.tracks.get(b.id)?.at(seenT - seenDelay);
         if (at) {
           b.x = at.x;
           b.y = at.y;
@@ -6385,25 +6351,6 @@ export function openPlaza(options: PlazaScreenOptions) {
           );
           break;
         }
-      if (net.ball) {
-        // Your kicks move it at once; the server's ball keeps it honest.
-        const ox2 = ball.x,
-          oy2 = ball.y;
-        // (Stepped with you above.)
-        const nb = net.ball.ball,
-          vis = net.ball.vis;
-        ball.x = nb.x + vis.x;
-        ball.y = nb.y + vis.y;
-        ball.z = nb.z;
-        ball.spin += Math.hypot(ball.x - ox2, ball.y - oy2) / ball.r;
-      } else if (ball.tx != null) {
-        const ox2 = ball.x,
-          oy2 = ball.y;
-        ball.x += (ball.tx - ball.x) * Math.min(1, k * 1.4);
-        ball.y += ((ball.ty as number) - ball.y) * Math.min(1, k * 1.4);
-        ball.z += (ball.tz - ball.z) * Math.min(1, k * 1.6);
-        ball.spin += Math.hypot(ball.x - ox2, ball.y - oy2) / ball.r;
-      }
       updateRun();
       updateRunway();
       updateEvent();
@@ -6446,6 +6393,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         ib.dataset.id = "";
       }
       const dcd = need("pz-dash");
+      kickFace.set(orbBall.canKick);
       dcd.classList.toggle("cd", P.dashCd > 0);
       const cd = String(
         Math.round(Math.max(0, (1 - P.dashCd / DASH_EVERY) * 100)),

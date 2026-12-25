@@ -45,9 +45,13 @@ import { newBallClient, oldBallClient } from "./plaza-ball-clients.js";
 export interface BallClient {
   /** The ball rules it tells the server it knows, if any. */
   readonly rules?: number;
-  /** A snapshot came: `lagMs` behind the browser's own timeline, whose
-   * whole steps have reached `core`. */
-  state(s: PlazaState, lagMs: number, now: number, core: number): void;
+  /** A snapshot came: `lagMs` behind the browser's own timeline, `steps`. */
+  state(
+    s: PlazaState,
+    lagMs: number,
+    now: number,
+    steps: { core: number; now: number },
+  ): void;
   /** A whole step ended at `core`. */
   walked?(core: number, body: PlazaBody, stick: { x: number; y: number }): void;
   /** The walk was corrected. */
@@ -218,11 +222,11 @@ export function playBall(o: BallOptions): BallResult {
     const w = s.walkers.find((w) => w[0] === s.me)!;
     const l = predict.lag(s.ack, steps.now);
     if (l !== undefined && l < 1500) lag = l;
-    if (!s.ack) return ballClient.state(s, lag, clock, steps.core);
+    if (!s.ack) return ballClient.state(s, lag, clock, steps);
     acked = true;
     const v = predict.server({ x: w[1], y: w[2] }, s.ack, C);
     if (v.snap) [C.x, C.y] = [v.x, v.y];
-    ballClient.state(s, lag, clock, steps.core);
+    ballClient.state(s, lag, clock, steps);
   };
 
   // --- the player ---

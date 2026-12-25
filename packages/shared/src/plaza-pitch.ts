@@ -136,6 +136,8 @@ export const PITCH_BENCH = {
 /** A person this far outside the pitch can't touch the ball (px). */
 export const PITCH_NEAR = 60;
 
+/** Further than this in one step is no walk or dash (px). */
+const WALK_JUMP = 60;
 /**
  * Where a player's body went, step by step: the match asks where it was at
  * any moment. The server writes the path it played your inputs along, the
@@ -146,6 +148,10 @@ export class WalkLog {
   /** A step ended at `t` (ms) with the body here, the stick pushed so. */
   push(t: number, b: Omit<BallBody, "stick">, stick: Way) {
     this.cut(t - 1e-6);
+    // Put somewhere else (a teleport, a lost stream): no walk led there.
+    const from = this.steps[this.steps.length - 1];
+    if (from && Math.hypot(b.x - from.x, b.y - from.y) > WALK_JUMP)
+      this.steps = [];
     this.steps.push({
       t,
       x: b.x,

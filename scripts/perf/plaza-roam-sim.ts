@@ -220,9 +220,11 @@ export function roam(o: RoamOptions = {}): RoamResult {
     sb.y = (OPEN.y0 + OPEN.y1) / 2;
     // The pitch bots would only chase the ball around you.
     const c = (
-      world as unknown as { copies: Map<number, { bots: unknown[] }> }
+      world as unknown as {
+        copies: Map<number, { pitch: { match: { bots: unknown[] } } }>;
+      }
     ).copies.get(1);
-    if (c) c.bots.length = 0;
+    if (c) c.pitch.match.bots = [];
   }
   const P = plazaBody(sb.x, sb.y);
   const up = new Link<Up>(),

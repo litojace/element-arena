@@ -1,0 +1,30 @@
+/* Orb Ball's touches on the Plaza's HUD (plaza/kick-button.ts). */
+
+/* Dash is KICK with the ball at your feet: gold, what to press, with a ball
+   over the word, so it reads without its colour too. */
+:root[data-ui="poster"] .pz-kick-ball {
+  display: none;
+}
+:root[data-ui="poster"] .plaza-layer #pz-dash.kick {
+  background: var(--gold);
+  border-color: var(--ink);
+  color: var(--ink);
+  box-shadow: 0 5px 0 var(--ink);
+}
+:root[data-ui="poster"] .plaza-layer #pz-dash.kick small {
+  color: inherit;
+}
+:root[data-ui="poster"] .plaza-layer #pz-dash.kick .pz-kick-ball {
+  display: block;
+  width: 1.7em;
+  height: 1.7em;
+  margin-bottom: 0.15em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+:root[data-ui="poster"] .plaza-layer #pz-dash.kick .pz-kick-ball path {
+  fill: currentColor;
+}

@@ -13,7 +13,8 @@ import {
   playOfDayHeading,
   playOfDayMode,
 } from "../../packages/shared/src/play-of-day";
-import { PITCH_BOTS, TOWNSFOLK } from "../../apps/server/src/plaza";
+import { TOWNSFOLK } from "../../apps/server/src/plaza";
+import { PITCH_BOTS } from "../../apps/server/src/plaza-pitch";
 import { FOLK_KEYS } from "../../apps/client/src/plaza/plaza-words";
 
 // The Plaza in six languages (i18n/areas/plaza/). Its quests, spots,
@@ -85,7 +86,7 @@ describe("plaza lines follow the shared data", () => {
   it("names every townsperson and pitch bot by the server's English", () => {
     const names = new Set([
       ...TOWNSFOLK.map((f) => f.name),
-      ...PITCH_BOTS.map(([name]) => name),
+      ...PITCH_BOTS.map(({ name }) => name),
     ]);
     expect([...names].sort()).toEqual(Object.keys(FOLK_KEYS).sort());
     for (const name of names)

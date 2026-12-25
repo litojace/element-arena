@@ -49,7 +49,7 @@ test("the ball you run into moves at once, ahead of you, on an 80 ms network", a
   for (let i = 0; runs.length < 4 && i < 10; i++) {
     await page.evaluate(() => {
       const w = window as any;
-      const c = [...w.__plazaWorld.copies.values()][0];
+      const c = [...w.__plazaWorld.copies.values()][0].pitch.match;
       w.__bots ??= c.bots.splice(0);
       Object.assign(c.ball, {
         x: 2280,

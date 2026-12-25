@@ -113,15 +113,15 @@ export class PlazaBallView {
   }
 
   /**
-   * News: the server's ball and match at a moment `lagMs` before your clock's
-   * `now`. `place` says where the other players are (the snapshot's moment
-   * and on from it).
+   * News: the server's ball and match, with you in it where you were at
+   * `mine` on your clock, run on to `now` (your last whole step). `place`
+   * says where the other players are (the snapshot's moment and on from it).
    */
-  news(s: PlazaState, lagMs: number, now: number, place: PlaceAt) {
+  news(s: PlazaState, mine: number, now: number, place: PlaceAt) {
     if (!s.ball || s.ball.length < 7) return;
     const [x, y, z, vx, vy, vz, lock] = s.ball as number[],
       p = s.pitch,
-      from = now - Math.min(lagMs, BALL_VIEW.replay) + (p?.at ?? 0),
+      from = Math.max(mine, now - BALL_VIEW.replay) + (p?.at ?? 0),
       was = this.drawn(),
       wasLocked = this.match.ball.lock > 0,
       bots = new Map(this.bots().map((b) => [b.id, b]));
@@ -174,6 +174,14 @@ export class PlazaBallView {
         this.botVis.set(bot.id, { x: gx, y: gy });
     }
     this.started = true;
+  }
+
+  /** You are nowhere near the pitch: no news of it comes, nothing to run. */
+  away() {
+    this.started = false;
+    this.modern = false;
+    this.side = null;
+    this.match.bots = [];
   }
 
   /** A frame of `dt` seconds: what the news moved glides in. */

@@ -1,10 +1,11 @@
 /** The browser's balls plaza-ball-sim.ts can play with. */
-import { BallPrediction } from "../../apps/client/src/plaza/plaza-net.js";
+import { BallPrediction } from "../../tests/fixtures/plaza-ball-app-1-1.js";
 import { plazaBallStart } from "../../packages/shared/src/plaza.js";
 import { PLAZA_BALL_RULES } from "../../packages/shared/src/plaza-ball.js";
 import { PlazaBallView } from "../../apps/client/src/plaza/plaza-ball-view.js";
 import type { BallClient } from "./plaza-ball-sim.js";
 
+/** The 1.0 and 1.1 apps, as they shipped. */
 export function oldBallClient(): BallClient {
   let p: BallPrediction | null = null;
   return {
@@ -32,7 +33,8 @@ export function newBallClient(): BallClient {
   let rest = 0;
   return {
     rules: PLAZA_BALL_RULES,
-    state: (s, lag, _now, core) => view.news(s, lag, core, () => undefined),
+    state: (s, lag, _now, steps) =>
+      view.news(s, steps.now - lag, steps.core, () => undefined),
     walked: (core, body, stick) => view.walked(core, body, stick),
     shift: (dx, dy) => view.shift(dx, dy),
     kick: (core, body, stick) => view.kick(core, { ...body, stick }, stick),
