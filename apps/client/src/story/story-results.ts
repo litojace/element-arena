@@ -26,9 +26,10 @@ import {
   CLEAR_STAR,
   starCount,
 } from "../../../../packages/shared/src/story/star-goals";
+import type { StoryChapter } from "../../../../packages/shared/src/story/types";
 import { cosmeticPicture } from "../cosmetic-picture";
-import { chestArt } from "./chest-art";
-import { animateChestReveal, chestRevealStart } from "./chest-reveal";
+import { chestArt, type ChestState } from "./chest/chest-art";
+import { animateChestReveal, chestRevealStart } from "./chest/chest-reveal";
 import { t } from "../i18n";
 import { iconLabel } from "../menu-icons";
 import { hasMapOrigin, returnToStoryMap } from "./world/map-return";
@@ -183,10 +184,10 @@ const chestStars = (ref: string) => Number(ref.split(":")[2]);
 
 /**
  * What this win paid: the first clear, then each star chest it opened on
- * its own card (its moment: chest-reveal.ts), the chest drawn closed and
+ * its own card (its moment: chest-reveal.ts), the chest drawn ready and
  * open, one over the other.
  */
-function payMarkup(paid: readonly StoryPayout[]) {
+function payMarkup(paid: readonly StoryPayout[], chapter?: StoryChapter) {
   const first = paid.filter((p) => p.ref.startsWith("stage:"));
   const firstParts = first.flatMap(payParts);
   const head = firstParts.length
@@ -194,10 +195,12 @@ function payMarkup(paid: readonly StoryPayout[]) {
     : "";
   const chests = paid
     .filter((p) => p.ref.startsWith("chest:"))
-    .map(
-      (p) =>
-        `<section class="story-pay is-chest"><span class="story-chest">${chestArt(false, " story-chest-closed")}${chestArt(true, " story-chest-open")}</span><h3 class="story-pay-head">${esc(t("storymap.chest.opening", { n: chestStars(p.ref) }))}</h3><p class="story-pay-row">${payParts(p).join("")}</p></section>`,
-    )
+    .map((p) => {
+      const stars = chestStars(p.ref);
+      const art = (state: ChestState) =>
+        chapter ? chestArt({ chapter, stars, state, place: "result" }) : "";
+      return `<section class="story-pay is-chest"><span class="story-chest">${art("ready")}${art("open")}</span><h3 class="story-pay-head">${esc(t("storymap.chest.opening", { n: stars }))}</h3><p class="story-pay-row">${payParts(p).join("")}</p></section>`;
+    })
     .join("");
   return head || chests ? `<div class="story-pays">${head}${chests}</div>` : "";
 }
@@ -262,7 +265,7 @@ export function storyResultsMarkup(
       : result?.status === "unavailable"
         ? `<p class="story-save is-error" role="status">${esc(t("story.result.unavailable"))}</p>`
         : `<p class="story-save" role="status">${esc(t("story.result.saving"))}</p>`;
-  const pay = payMarkup(result?.recorded?.paid ?? []);
+  const pay = payMarkup(result?.recorded?.paid ?? [], found?.chapter);
   const actions = `<div class="result-actions"><button class="primary btn-primary result-again" id="story-again">${iconLabel("again", t("story.result.again"))}</button><button class="secondary btn-secondary leave-button" id="story-leave">${iconLabel("leave", t("story.result.leave"))}</button></div>`;
   return `<div class="overlay-card action-overlay match-sheet story-sheet is-dark ${won ? "is-victory" : "is-defeat"}">${won && !still ? confettiMarkup() : ""}<span class="eyebrow">${esc(kicker)}</span><h2>${heading}</h2><div class="panel-scroll" tabindex="0" role="region" aria-label="${esc(t("story.result.stars", { n: starCount(held) }))}"><div class="story-body"><div class="story-cols"><div class="story-col">${stars}${goals}${save}</div><div class="story-col">${time}${pay}${note}</div></div></div></div><div class="panel-actions">${actions}</div></div>`;
 }
