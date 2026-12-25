@@ -172,7 +172,11 @@ export const TIDE_BACK: ComicPage[] = [
           to: { x: 0, y: -3, zoom: 1.1 },
           ms: 5700,
         },
-        captionTop: 2,
+        // Beside the idol, where the sky is pink enough for ink: over it, the
+        // violet left the words 4.0 to 1.
+        captionLeft: 68,
+        captionRight: 1,
+        captionTop: 11,
         actors: [
           {
             who: "tidelotl",

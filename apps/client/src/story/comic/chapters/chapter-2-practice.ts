@@ -130,8 +130,9 @@ export const CHAPTER_2_PRACTICE = chapter2("practice", { before: "c2-t8" }, [
         caption: "story.ch2.practice.iceRoad",
         captionAt: 1800,
         captionInk: true,
-        // The pale sky, short of the idol.
+        // The pale sky under the violet, short of the idol.
         captionRight: 46,
+        captionTop: 8,
       },
     ],
   },

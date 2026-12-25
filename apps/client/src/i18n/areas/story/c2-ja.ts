@@ -140,8 +140,9 @@ const lines: Lines<typeof storyC2> = {
   "story.ch2.tide.sendAway":
     "だから、先に追い出すの。そしたら、もう誰にも置いていかれない。",
   "story.ch2.tide.soDoWe": "潮は戻ってくる。みんなも、戻ってくるよ。",
+  // (\u200b: where its last clause may break, in a narrow place.)
   "story.ch2.tide.nobodyLeft":
-    "誰も帰らなかった。水はゆっくり戻ってきた。おうかがいを立てるみたいに。",
+    "誰も帰らなかった。水はゆっくり戻ってきた。おうかがいを立てる\u200bみたいに。",
   "story.ch2.tide.stillWobbling":
     "いまは誰も手合わせをしておらぬ。なのに、朕の海はまだ揺れている。",
   "story.ch2.tide.sorry":
