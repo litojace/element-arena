@@ -280,6 +280,51 @@ the mode's pictures, sounds and words out of the app; "a small amount" needs
 **OWNER:** the demo account's login goes only in App Store Connect (section
 6), never here.
 
+## 3c. Version 1.2 (draft: the owner hasn't approved it)
+
+What iPhone and iPad players get since 1.1's build (`cfb6c90`), checked
+against `main` at `73bd433`. Paste nothing until the owner has approved it,
+and check it again against the build that goes out.
+
+### What's New, 1.2
+
+```whatsnew
+Bring a friend! Winning together finally pays.
+
+New:
+- Better together: win a raid or clear a Spire floor with a friend, and your first win together each day pays 60 coins. Keep going for titles, the Besties frame and the High Five victory finale. Only friends can earn those.
+- Main character moment: tap your fighter in the Lobby, and the menu steps aside when a big entrance or victory needs the room.
+- Playing on Low graphics or with Reduce motion? The Lobby now shows a picture of your entrance or victory instead of nothing.
+- Comfier Plaza on iPad: the stick and buttons now fit your iPad's size.
+
+Fixed:
+- After a match, entrances, victories and auras could look very wrong in the Lobby, the Wardrobe and on a fighter's page. That giant pink block? Gone.
+- A friend's big entrance no longer hides the fighters next to them.
+- Tap your fighter for a victory in the Lobby, and it now plays to the very end.
+- On the picture you share after a match, nobody's ear covers the YOU tag anymore.
+- Fewer false "Connection lost" messages when you open the game.
+
+See you on the court!
+```
+
+Where each line comes from:
+
+| Line                | Change                                                                                                    |
+| ------------------- | --------------------------------------------------------------------------------------------------------- |
+| Better together     | #1623: `packages/shared/src/party-wins.ts`, `PARTY_WIN.coins` 60, once a Pacific day; both must take part |
+| The menu makes way  | #1660: `lobby/stage-aside.ts`, only for a scene that reaches the menu or INVITE                           |
+| Low, Reduce motion  | #1664: `lobby/still-stage.ts`                                                                             |
+| Plaza on iPad       | #1659: `plaza/plaza-screen-size.ts`; smaller controls on every iPad but the 13-inch                       |
+| Wrong after a match | #1697: `graphics-list/webgl-layer.ts`; 1.1 has the fault, the pink block was Twin Spark's victory         |
+| A friend's entrance | #1664: `stage-scene/scene-canvas.ts`, the scene lies under everyone in the row                            |
+| Plays to the end    | #1660: a tapped scene was cut before its own fade                                                         |
+| The YOU tag         | #1671: `share-card.ts`                                                                                    |
+| Connection lost     | #1678: `app/account-wiring.ts`, one cause of it at a start, so "fewer", not "no more"                     |
+
+Left out on purpose: story mode (off), what only Android gets (#1621), the
+Founder Pack's thank-you (#1687, mended on the server for 1.1 too), and small
+marks in the Shop (#1661, #1668).
+
 ## 4. Age rating
 
 Apple's questionnaire (the version with 4+, 9+, 13+, 16+ and 18+), answered
