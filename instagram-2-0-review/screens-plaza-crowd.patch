@@ -1,0 +1,33 @@
+diff --git a/scripts/instagram/screens.spec.ts b/scripts/instagram/screens.spec.ts
+index 84708c46e..d9a80f330 100644
+--- a/scripts/instagram/screens.spec.ts
++++ b/scripts/instagram/screens.spec.ts
+@@ -53,11 +53,14 @@ const CROWD: [
+ ][] = [
+   // Titles over the names, every tier (#650; the game's own titles and
+   // colours, as tests/visual/plaza-title-crowd.ts), and one with none.
+-  ["Rin", "tidefin", 7, 1160, 990, "Master Angler", "#5fb3ff"],
++  // Rin further left and Zap a little right (25 Dec, 2.0 run): with the
++  // taller 2.0 bodies Rin's name met Sunny's and did not show, and a lamp
++  // post covered the F of Zap's FIRST VICTORY.
++  ["Rin", "tidefin", 7, 1050, 990, "Master Angler", "#5fb3ff"],
+   ["Sunny", "halcyra", 31, 1275, 1045, "Mountain Conqueror", "#ffcf66"],
+   ["Kai", "voltkit", 12, 1450, 1045, "Tempest", "#50dbe9"],
+   ["Moss", "cindrake", 18, 1555, 1035, "Echo Breaker", "#b79cff"],
+-  ["Zap", "lumoth", 9, 1560, 1130, "First Victory", "#9ee6a8"],
++  ["Zap", "lumoth", 9, 1600, 1130, "First Victory", "#9ee6a8"],
+   ["Hoot", "glacelle", 24, 1350, 1230, "Legend", "#ffe08a"],
+   ["Ink", "shadopus", 15, 1480, 1240, null, null],
+ ];
+@@ -197,6 +200,11 @@ const SCREENS: Screen[] = [
+     // varies (the crowd catches some): pick the frame by eye.
+     at: () => Math.ceil(Date.now() / 900_000) * 900_000 + 20_000,
+     async open(page) {
++      // Blaze plays Pyranda, so its card wears Pyranda's avatar, not the
++      // default (Voltkit): LEAD, 25 Dec.
++      await page.addInitScript(() => {
++        (window as unknown as { __avatar: string }).__avatar = "ea-avatar-062";
++      });
+       await openPlaza(page);
+       await phone(page);
+       await crowd(page);

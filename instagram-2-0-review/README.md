@@ -63,3 +63,12 @@ From `claude/game-2-0` at `646df1ed8` (#320, 8064307236: Tidefin's Plaza paws an
 - Frames with passers-by in costumes were left out, since skins are held.
 - Facts from code: PLAZA.capacity 50, ORB_SHOWER every 15 minutes; bounce pads, ball pitch, dash track and photo spot are all in plaza.ts.
 - Checks: font check passed. plaza-marks-3x.png: names, titles, Tidefin's free paws, pets and the lamp posts are all whole.
+
+## Set 10 (25 Dec): Inkpurr mended, Plaza notes
+
+From `claude/game-2-0` at `0aaad77ed` (#320, 8064328171); game code identical.
+- 31 raid bosses in all three sizes: Inkpurr's pale ellipse is now a small dark drop shrinking away (final-checks/inkpurr-puddle-4x-mended.png). boss-tiles-4x.png is whole.
+- 12 Plaza from frame 05 (plaza-frame-05.png). Blaze's card wears Pyranda's avatar (ea-avatar-062) to match the fighter played.
+  - The avatar library has no 2.0 redraw: these are painted portraits. claude/pictures-2-0 only refits 29 of them to their circle, with the same art (Pyranda's studded strap of the old look).
+- Every two-line headline in 2.0 mode now has line-height 1.12. headlineClear now checks any two neighbouring lines: each word is grouped by its line and each line drawn alone. Proven: at 0.92 the Plaza square fails (250 px). Every post passes in every size.
+- contact-sheet-10.jpg: Plaza and raid bosses in feed, story and square, plus Inkpurr's puddle at 4x.

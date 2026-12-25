@@ -1,5 +1,5 @@
 diff --git a/scripts/instagram/make-posts.mjs b/scripts/instagram/make-posts.mjs
-index 7b1ae2120..fee3db111 100644
+index 7b1ae2120..951bf26a5 100644
 --- a/scripts/instagram/make-posts.mjs
 +++ b/scripts/instagram/make-posts.mjs
 @@ -26,6 +26,7 @@
@@ -37,7 +37,18 @@ index 7b1ae2120..fee3db111 100644
  
  const SIZES = {
    feed: [1080, 1350],
-@@ -289,11 +296,41 @@ const POSTS = [
+@@ -271,7 +278,9 @@ const POSTS = [
+     name: "plaza",
+     kind: "shot",
+     el: EL.shadow,
+-    art: ui("plaza/12.png"),
++    // 2.0: frame 10, every player in a default look (skins are held), the
++    // whole crowd and every name in sight (25 Dec run on game-2-0 646df1ed8).
++    art: ui(`plaza/${LAUNCH ? "10" : "12"}.png`),
+     eyebrow: `The Plaza · up to ${PLAZA.capacity} players`,
+     title: "Hang out between fights.",
+     line: `Bounce pads, a ball pitch, a dash track, a photo spot, and an Orb Shower every ${ORB_SHOWER.everyMs / 60_000} minutes.`,
+@@ -289,11 +298,41 @@ const POSTS = [
    },
  ];
  
@@ -80,7 +91,7 @@ index 7b1ae2120..fee3db111 100644
  /** Where to play: the Lobby's PLAY, an ink block with the red bar under it. */
  const PLAY = `<div class="play"><span>Play free · link in bio</span></div>`;
  
-@@ -310,12 +347,17 @@ html, body { margin: 0; overflow: hidden; background: var(--ink); color: var(--i
+@@ -310,12 +349,20 @@ html, body { margin: 0; overflow: hidden; background: var(--ink); color: var(--i
  .logo span { display: flex; align-items: center; gap: 16px; transform: skewX(10deg); font: 400 44px/1 Anton; text-transform: uppercase; letter-spacing: .02em; color: #fff; }
  .logo img { width: 60px; height: 60px; border: 3px solid #fff; }
  .logo b { font-weight: 400; color: #ffd65b; margin-left: -16px; }
@@ -91,6 +102,9 @@ index 7b1ae2120..fee3db111 100644
  .play { align-self: flex-start; background: var(--ink); padding: 18px 40px; transform: skewX(-10deg); box-shadow: 12px 10px 0 var(--hot); }
  .play span { display: block; transform: skewX(10deg); font: 400 46px/1 Anton; text-transform: uppercase; letter-spacing: .02em; color: #ffd65b; white-space: nowrap; }
  /* PLAY's word is gold for every fighter, as the game's PLAY (#673). */
++${LAUNCH ? `/* 2.0: every headline of two or more lines gets the roster feed's spacing
++   (LEAD, 25 Dec: HANG OUT almost touched BETWEEN FIGHTS.). */
++h1 { line-height: 1.12; }` : ""}
 +${LAUNCH ? `/* 2.0: PLAY is a gold block on every post (gold is what to press, --gold),
 +   ink words, with 1.1em of gold either side of them (CLAUDE.md rule 5). */
 +.play, .words .play { background: #ffd65b !important; padding: 18px 52px; }
@@ -98,7 +112,7 @@ index 7b1ae2120..fee3db111 100644
  /* A word huge and outlined behind the picture, as the Lobby's fighter name. */
  .big { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-7deg); font: 400 var(--big, 420px)/.8 Anton; text-transform: uppercase; white-space: nowrap; color: rgba(255,255,255,.42); -webkit-text-stroke: 4px rgba(13,13,15,.55); }
  /* A white clipping: the Lobby's cards. */
-@@ -330,7 +372,7 @@ const SAFE = {
+@@ -330,7 +377,7 @@ const SAFE = {
  };
  /** Smaller type for the square, where the words have less room. */
  const SQUARE = `h1 { font-size: 96px; } p { font-size: 28px; } .chip { font-size: 23px; }
@@ -107,7 +121,7 @@ index 7b1ae2120..fee3db111 100644
  
  /**
   * The page as a column inside the safe area: the words on top, the picture
-@@ -409,7 +451,7 @@ const drawing = (id) =>
+@@ -409,7 +456,7 @@ const drawing = (id) =>
  function rosterPost(post, size) {
    const small = size === "square";
    const story = size === "story";
@@ -116,7 +130,7 @@ index 7b1ae2120..fee3db111 100644
    // Two per element, in the game's element order (as the Fighters screen).
    const order = Object.keys(EL);
    const cells = Object.keys(CHARACTERS)
-@@ -437,7 +479,11 @@ function rosterPost(post, size) {
+@@ -437,7 +484,11 @@ function rosterPost(post, size) {
  h1 { color: #fff; } h1 em { font-style: normal; color: var(--el); }
  p { color: #d8d8de; }
  .play { background: var(--el); } .play span { color: var(--ink); }
@@ -129,7 +143,7 @@ index 7b1ae2120..fee3db111 100644
  figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
  .tile { display: block; width: ${cell}px; height: ${cell}px; background: radial-gradient(circle, rgba(0,0,0,.16) 1.6px, transparent 2.2px) 0 0 / 10px 10px, var(--tile); border: 3px solid #fff; box-shadow: 6px 6px 0 rgba(255,255,255,.12); }
  .tile img { width: 100%; height: 100%; object-fit: contain; }
-@@ -448,6 +494,47 @@ figcaption small { display: block; margin-top: 4px; font: 800 ${small ? 13 : 16}
+@@ -448,6 +499,47 @@ figcaption small { display: block; margin-top: 4px; font: 800 ${small ? 13 : 16}
    );
  }
  
@@ -177,7 +191,7 @@ index 7b1ae2120..fee3db111 100644
  /** A champion as the Lobby shows one: its name huge behind it, its kit below. */
  function championPost(post, size) {
    const c = champ(post.champion);
-@@ -495,8 +582,11 @@ li.ult b { color: var(--el); } li.ult span { color: #fff; }`;
+@@ -495,8 +587,11 @@ li.ult b { color: var(--el); } li.ult span { color: #fff; }`;
    // (each move with its button) never shrinks it.
    const hero =
      size === "story"
@@ -191,7 +205,7 @@ index 7b1ae2120..fee3db111 100644
    return (
      back +
      flow(size, head, ``, `<ul>${moves}</ul>`, css + hero) +
-@@ -1185,6 +1275,7 @@ const LAYOUTS = {
+@@ -1185,6 +1280,7 @@ const LAYOUTS = {
    art: artPost,
    shot: shotPost,
    roster: rosterPost,
@@ -199,7 +213,7 @@ index 7b1ae2120..fee3db111 100644
    champion: championPost,
    skins: skinsPost,
    report: reportPost,
-@@ -1203,6 +1294,78 @@ async function avatar(page) {
+@@ -1203,6 +1299,108 @@ async function avatar(page) {
    );
  }
  
@@ -242,43 +256,73 @@ index 7b1ae2120..fee3db111 100644
 +    throw new Error(`${name}: the champion meets a label (within ${LABEL_GAP} px): ${met}`);
 +}
 +
-+/** Room between a headline's two parts (title and accent), px. */
++/** Room between any two lines of a headline, px. */
 +const HEADLINE_GAP = 6;
 +/**
-+ * A headline's title and its accent (h1 and h1 em, which may sit on two
-+ * lines) never touch: each drawn alone on nothing, and the title's ink
-+ * grown by HEADLINE_GAP must not meet the accent's (LEAD, 25 Dec: the Q's
-+ * tail of SAME SQUAD ran into NEW GLOW-UP on the square roster).
++ * No two lines of a headline (h1, its accent included) touch: each word is
++ * wrapped in a span, the words are grouped by the line they sit on, each
++ * line is drawn alone on nothing, and the ink of every line grown by
++ * HEADLINE_GAP must not meet the next line's (LEAD, 25 Dec: the Q's tail of
++ * SAME SQUAD ran into NEW GLOW-UP; HANG OUT almost touched BETWEEN FIGHTS.).
 + */
 +async function headlineClear(page, name) {
-+  if (!(await page.$("h1 em"))) return;
-+  const only = async (css, file) => {
++  if (!(await page.$("h1"))) return;
++  // A string, so no bundler helper is needed in the page.
++  const lines = await page.evaluate(`(() => {
++    const h = document.querySelector("h1");
++    const walk = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
++    const nodes = [];
++    while (walk.nextNode()) nodes.push(walk.currentNode);
++    for (const n of nodes) {
++      const parts = n.textContent.split(/(\\s+)/);
++      const frag = document.createDocumentFragment();
++      for (const p of parts) {
++        if (!p) continue;
++        if (/^\\s+$/.test(p)) frag.append(p);
++        else { const s = document.createElement("span"); s.className = "hl-word"; s.textContent = p; frag.append(s); }
++      }
++      n.replaceWith(frag);
++    }
++    const tops = [];
++    for (const w of h.querySelectorAll(".hl-word")) {
++      const t = Math.round(w.getBoundingClientRect().top);
++      let i = tops.findIndex((x) => Math.abs(x - t) < 8);
++      if (i < 0) { tops.push(t); i = tops.length - 1; }
++      w.dataset.line = String(i);
++    }
++    return tops.length;
++  })()`);
++  if (lines < 2) return;
++  const shots = [];
++  for (let i = 0; i < lines; i++) {
 +    const tag = await page.addStyleTag({
-+      content: `body * { visibility: hidden !important; } html, body, .page { background: transparent !important; } h1, h1 * { visibility: visible !important; text-shadow: none !important; } ${css}`,
++      content: `body * { visibility: hidden !important; } html, body, .page { background: transparent !important; } h1 .hl-word[data-line="${i}"] { visibility: visible !important; text-shadow: none !important; }`,
 +    });
++    const file = path.join(TMP, `line${i}.png`);
 +    await page.screenshot({ path: file, omitBackground: true });
 +    await tag.evaluate((el) => el.remove());
-+  };
-+  const title = path.join(TMP, "title.png"), accent = path.join(TMP, "accent.png");
-+  await only("h1 em { visibility: hidden !important; }", title);
-+  await only("h1 { color: transparent !important; } h1 em { color: #000 !important; }", accent);
++    shots.push(file);
++  }
 +  const met = execFileSync("python3", ["-c", `
 +import sys
 +import numpy as np
 +from PIL import Image, ImageFilter
-+t = Image.open(sys.argv[1]).getchannel("A").point(lambda v: 255 if v > 24 else 0)
-+a = np.asarray(Image.open(sys.argv[2]).getchannel("A")) > 24
 +g = ${HEADLINE_GAP}
-+grown = np.asarray(t.filter(ImageFilter.MaxFilter(2 * g + 1))) > 0
-+print(int((grown & a).sum()))`, title, accent], { encoding: "utf8" }).trim();
-+  if (Number(met))
-+    throw new Error(`${name}: the headline's title and accent touch (within ${HEADLINE_GAP} px, ${met} px)`);
++ink = [Image.open(f).getchannel("A").point(lambda v: 255 if v > 24 else 0) for f in sys.argv[1:]]
++out = []
++for i in range(len(ink) - 1):
++    grown = np.asarray(ink[i].filter(ImageFilter.MaxFilter(2 * g + 1))) > 0
++    n = int((grown & (np.asarray(ink[i + 1]) > 0)).sum())
++    if n: out.append(f"lines {i + 1} and {i + 2} ({n} px)")
++print("; ".join(out))`, ...shots], { encoding: "utf8" }).trim();
++  if (met)
++    throw new Error(`${name}: headline lines touch (within ${HEADLINE_GAP} px): ${met}`);
 +}
 +
  async function shoot(page, html, [w, h], file, type = "jpeg") {
    const sheet = path.join(TMP, "page.html");
    writeFileSync(sheet, `<!doctype html><meta charset="utf-8">${html}`);
-@@ -1213,6 +1376,8 @@ async function shoot(page, html, [w, h], file, type = "jpeg") {
+@@ -1213,6 +1411,8 @@ async function shoot(page, html, [w, h], file, type = "jpeg") {
    // 20-heritage post drew Đ, ồ, ộ in another face, 8 Dec): the bake stops
    // here rather than write the picture (tests/visual/font-fallback.ts).
    await assertNoFontFallback(page, path.relative(ROOT, file));
