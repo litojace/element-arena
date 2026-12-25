@@ -33,6 +33,24 @@ const ARMS_UNDER: CreaturePart[] = creatureParts.flatMap((part) =>
       : [part],
 );
 
+/** Whether, in front, its arms come out from under the torso. Mystowl's are its
+ * wings. */
+const armsUnderTorso = (id: CharacterId) =>
+  redesignOf(id)?.armsUnder === true || (id === "mystowl" && !!redesignOf(id));
+
+/**
+ * The layer of what is carried on the back, as the front view draws it: behind
+ * the arms, as well as the torso. Version 1's arms lie over the torso, so the
+ * torso's layer does for them; on a redesigned one it crossed an arm held out.
+ * A weapon worn on the back leaves its layer for the paw, so nothing shares it.
+ */
+export const carriedLayer = (id: CharacterId): CreaturePart =>
+  !armsUnderTorso(id)
+    ? "body"
+    : redesignOf(id)?.backWeapon
+      ? "wings"
+      : "backpiece";
+
 /**
  * The parts from back to front as the front view draws them. Mystowl's wings
  * are its arms, folded at its sides, so its back piece (a cape's torn corners,

@@ -1,3 +1,4 @@
+import { carriedLayer } from "../art/creature-part-order";
 import { holdsMallet, withoutHeld } from "../art/held-piece";
 import { armSeat } from "../skins/arm-seat";
 import { isHeldUp } from "../skins/free-paw";
@@ -39,7 +40,8 @@ export const parts = creatureParts;
  * The parts a champion's rig draws: the hat layer only exists for the
  * champions whose crest animates on its own (ANIMATED_CRESTS), the back
  * piece layer only for those whose own wings aren't a back layer
- * (BACK_PIECE_LAYER) or who wear a weapon there (Redesign.backWeapon), and the
+ * (BACK_PIECE_LAYER), who wear a weapon there (Redesign.backWeapon) or whose
+ * skins carry things there, behind the arms (carriedLayer), and the
  * shoulder's for those with something on it (Redesign.shoulderPiece), so the
  * rest load no extra textures.
  */
@@ -49,7 +51,8 @@ export const partsFor = (id: CharacterId): Part[] =>
       (p !== "hat" || ANIMATED_CRESTS.has(id)) &&
       (p !== "backpiece" ||
         BACK_PIECE_LAYER.has(id) ||
-        !!redesignOf(id)?.backWeapon) &&
+        !!redesignOf(id)?.backWeapon ||
+        carriedLayer(id) === "backpiece") &&
       (p !== "shoulder" || !!redesignOf(id)?.shoulderPiece),
   );
 export interface RigAsset {

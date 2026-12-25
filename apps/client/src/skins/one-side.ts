@@ -1,4 +1,6 @@
 import type { CharacterId } from "@arena/shared";
+import type { CreaturePart } from "../creature-design";
+import { carriedLayer } from "../art/creature-part-order";
 import { redesignOf } from "../champion-redesign/registry";
 
 /**
@@ -22,6 +24,19 @@ export const turnOver = (svg: string, middle = 100) =>
  * still back layer: creature-design.ts, skinPieceLayer.)
  */
 export const FAR_SHOULDER = "wings" as const;
+/**
+ * The layer of what is slung on the back, in this view: for what is drawn
+ * over the thing itself. (The thing, put under the torso, goes there by
+ * itself: creature-design.ts, skinPieceLayer.)
+ */
+export function slungOn(k: {
+  id: CharacterId;
+  back: boolean;
+  side: number;
+}): CreaturePart {
+  if (k.back) return "scarf";
+  return k.side ? "body" : carriedLayer(k.id);
+}
 /**
  * The layer of a thing on a redesigned champion's far hip in profile, put
  * under the arm there: the paw hangs over it.

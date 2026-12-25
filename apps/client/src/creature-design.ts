@@ -37,6 +37,11 @@ import { goldmendStageSvg } from "./skins/modern-goldmend";
 import { wearGoldmendAngel } from "./skins/goldmend-angel";
 import { goldmendHead } from "./skins/goldmend-heads";
 import { creatureParts, frontPartOrder } from "./art/creature-part-order";
+import {
+  ANIMATED_CRESTS,
+  BACK_PIECE_LAYER,
+  skinPieceLayer,
+} from "./art/skin-piece-layer";
 import { UNDER } from "./skins/rare-fashion";
 import { HEAD_MARK } from "./art/head-mark";
 import { mark, markGroup } from "./art/marks";
@@ -83,43 +88,10 @@ export type CreaturePart =
    * the body, still, moving with the torso.
    */
   | "backpiece";
-/**
- * Champions whose head-top piece animates on its own in the rig. A skin's
- * pieces on that layer go on the "hat" layer instead, which follows the head
- * rigidly, so only the crest itself flickers, sways or rocks.
- */
-export const ANIMATED_CRESTS = new Set<CharacterId>([
-  "cindrake",
-  "terradon",
-  "sunbara",
-]);
 // Champions whose "wings" layer is a spinning ring (creature-profile.ts,
 // where the layer order that depends on it lives).
 export { SPINNING_WINGS };
-/**
- * Champions whose own "wings" layer is not a back layer, so a skin's back
- * pieces (a cape, a pack, a fan of swords) go on "backpiece", still and
- * behind the body from the front and the side: a ring that spins
- * (SPINNING_WINGS), or Mystowl's folded near wing, which its profile draws
- * over the body (creature-profile.ts), so a pack on it showed over the chest.
- */
-export const BACK_PIECE_LAYER = new Set<CharacterId>([
-  ...SPINNING_WINGS,
-  "mystowl",
-]);
-/** The layer a skin's piece drawn for `own` goes on, for this champion. */
-export function skinPieceLayer(
-  id: CharacterId,
-  own: CreaturePart,
-  svg = "",
-): CreaturePart {
-  // Headwear rides the head, not an animated crest; a piece that is the
-  // crest itself (a flame a design redraws) is marked data-crest.
-  if (own === "flame" && ANIMATED_CRESTS.has(id) && !svg.includes("data-crest"))
-    return "hat";
-  if (own === "wings" && BACK_PIECE_LAYER.has(id)) return "backpiece";
-  return own;
-}
+export { ANIMATED_CRESTS, BACK_PIECE_LAYER, skinPieceLayer };
 export { creatureParts, frontPartOrder };
 export { PROPORTIONS, proportioned };
 /**
@@ -1329,7 +1301,7 @@ function dressLayers(
         id,
         dir,
         a,
-        skinPieceLayer(id, own, svg),
+        skinPieceLayer(id, own, svg, dir),
         svg,
         earOut,
       );
@@ -1354,7 +1326,7 @@ function dressLayers(
   if (holding) underWhatIsHeld(id, dir, layers, arm, raised);
   if (art.mythic)
     for (const [own, svg] of awakeningSvg(art.mythic, stage, id, dir, p)) {
-      const part = skinPieceLayer(id, own, own === "flame" ? "" : svg);
+      const part = skinPieceLayer(id, own, own === "flame" ? "" : svg, dir);
       const under = svg.startsWith(UNDER);
       const g = `<g class="skin-awakening">${under ? svg.slice(UNDER.length) : svg}</g>`;
       layers[part] = under ? g + layers[part] : layers[part] + g;

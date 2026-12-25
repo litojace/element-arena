@@ -1,7 +1,15 @@
 import { afterEach, describe, expect, it } from "vitest";
+import { FIGHTER_IDS } from "@arena/shared";
+import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
-import { creatureLayers } from "../../apps/client/src/creature-design";
+import {
+  creatureLayers,
+  frontPartOrder,
+  skinPieceLayer,
+} from "../../apps/client/src/creature-design";
+import { drape } from "../../apps/client/src/skins/drape";
+import { UNDER } from "../../apps/client/src/skins/rare-fashion";
 import { drawClassic } from "./classic-cast";
 
 drawClassic();
@@ -17,14 +25,14 @@ const CARRIED = [
 type Champion = (typeof CARRIED)[number][0];
 /** Where a champion stands. */
 const FLOOR = 172;
+/** What a skin carries (`slungProp`). */
+const CARRIED_THING = /data-prop="([^"]+)"/g;
+/** Worn in front, over the body. */
+const IN_THE_SASH = ["lumoth-wa-no-kokoro: uchiwa"];
 /** Where the shell on its moss ends in profile, facing left. */
 const SHELL_ENDS = 146;
 const VIEWS = ["down", "left", "up"] as const;
-afterEach(() =>
-  [...CARRIED.map(([id]) => id), "pangrove" as const].forEach((id) =>
-    useRedesign(id, null),
-  ),
-);
+afterEach(() => FIGHTER_IDS.forEach((id) => useRedesign(id, null)));
 
 const drawn = (id: Champion, collection: string, dir: (typeof VIEWS)[number]) =>
   Object.values(
@@ -63,6 +71,34 @@ describe("what a costume carries on its back or at its hip", () => {
         .map(Number);
     expect(roller).toBeGreaterThan(SHELL_ENDS);
     expect(ties(svg)).toBeGreaterThan(0);
+  });
+
+  // A redesigned one's arms come out from under the torso, so what lay on the
+  // torso's layer crossed a sleeve held out, which version 1's never did.
+  it("is behind the arms from the front, on every champion", () => {
+    FIGHTER_IDS.forEach((id) => useRedesign(id, POLISHED[id]!));
+    const over = CHAMPION_SKINS.flatMap(({ id, champion }) => {
+      const { layers } = creatureLayers(champion, "down", "normal", {
+          skin: id,
+        }),
+        order = frontPartOrder(champion),
+        // Mystowl's wings are its arms.
+        arm = order.indexOf(champion === "mystowl" ? "wings" : "armL");
+      return order
+        .slice(arm + 1, order.indexOf("body") + 1)
+        .flatMap((part) => [...layers[part].matchAll(CARRIED_THING)])
+        .map(([, thing]) => `${id}: ${thing}`)
+        .filter((worn) => !IN_THE_SASH.includes(worn));
+    });
+    expect([...new Set(over)]).toEqual([]);
+  });
+
+  it("leaves a hem before the legs", () => {
+    useRedesign("coilemur", POLISHED.coilemur!);
+    const layerOf = (svg: string) =>
+      skinPieceLayer("coilemur", "body", UNDER + svg, "down");
+    expect(layerOf(drape("<path/>"))).toBe("body");
+    expect(layerOf("<path/>")).toBe("backpiece");
   });
 
   it("ties Pangrove's paper lantern round its tail", () => {

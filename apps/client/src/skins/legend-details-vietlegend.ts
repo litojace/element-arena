@@ -1,5 +1,6 @@
 import { hatOn, onWrapBand, wrapBandLine, wrapBandPath, type HatOptions } from "./head-fit";
 import { KHAN_DONG, poleSpot, slungProp, swordHiltSpot, type Kit } from "./modern-designs";
+import { slungOn } from "./one-side";
 import { tiedRound } from "./head-stretch";
 import { redesignOf } from "../champion-redesign/registry";
 import { antennaLanterns } from "./antenna-hang";
@@ -295,7 +296,7 @@ const DETAILS: Details = {
     const px = hx0 + s * 7,
       py = hy0 - 12;
     const wraps = [0.25, 0.5, 0.75].map((u) => k.line(`M${f(hx0 + s * 7 * u - 1.8)} ${f(hy0 - 12 * u - 0.6)}l3.6 1.2`, GOLD, 0.7)).join("");
-    k.put(k.back ? "scarf" : "body", wraps +
+    k.put(slungOn(k), wraps +
       // Guard with cloud-curled ends.
       k.circle(hx0 - 5.4, hy0 + 2.2, 1.6, GOLD, GOLD_DARK, 0.5) + k.circle(hx0 + 5.4, hy0 - 2.2, 1.6, GOLD, GOLD_DARK, 0.5) +
       k.circle(px, py, 2.6, GOLD, GOLD_DARK, 0.6) + k.lume("twinkle", k.circle(px, py, 1.3, "#5fd89a", "none", 0), 3, "#c8ffe0") +
@@ -389,7 +390,7 @@ const DETAILS: Details = {
       const [px, py] = along(0.06);
       return shows(px, py) ? k.circle(px, py, 2, "#3a1a0c", GOLD, 0.6) : "";
     })();
-    k.put(k.back ? "scarf" : "body", lacquer + inlay + strings + slungProp("dan-bau", rod + gourd) + peg);
+    k.put(slungOn(k), lacquer + inlay + strings + slungProp("dan-bau", rod + gourd) + peg);
   },
 
   // Hạt dẻ seller: the khăn mỏ quạ's folds and the knot at the nape; woven
@@ -637,7 +638,7 @@ const DETAILS: Details = {
       [-6, -2, 2, 6].map((dx) => k.line(`M${gx + dx} ${gy + 1}L${gx + dx * 0.72} ${gy + 19}`, "#d8b878", 0.7)).join("");
     const panicle = (px: number, py: number, d: number) => k.path(`M${px} ${py}q${d * 4} -2 ${d * 6} 4`, "none", "#c8a83a", 1) +
       [0.3, 0.6, 0.9].map((u) => `<ellipse cx="${f(px + d * 6 * u)}" cy="${f(py + 4 * u * u - 1)}" rx="1.1" ry="0.7" fill="#f2c84a" stroke="#a8823a" stroke-width="0.3"/>`).join("");
-    k.put(k.back ? "scarf" : "body", weave + k.rect(gx - 11.6, gy - 1.4, 23.2, 3.2, 1, "#6a4a24", k.ink, 0.6) +
+    k.put(slungOn(k), weave + k.rect(gx - 11.6, gy - 1.4, 23.2, 3.2, 1, "#6a4a24", k.ink, 0.6) +
       panicle(gx - 12, gy - 18, -1) + panicle(gx + 12, gy - 18, 1) + panicle(gx - 4, gy - 18, -1) + panicle(gx + 4, gy - 18, 1));
   },
 
@@ -730,7 +731,7 @@ const DETAILS: Details = {
     const cord = k.path(`M${x - 8} ${y - 2}L${x} ${y - 9}L${x + 8} ${y - 2}`, "none", "#c8202e", 0.7) + mossCord(k, [x, y - 9], "#c8202e");
     const brush = k.back ? "" : k.line(`M${x + s * 10} ${y + 28}L${x + s * 16} ${y + 6}`, "#c8a060", 1.6) + k.line(`M${x + s * 10} ${y + 28}L${x + s * 16} ${y + 6}`, "#8a6a3a", 0.4) +
       k.path(`M${x + s * 16 - 1} ${y + 6}l${s * 1.6} -6l${s * 0.6} 6Z`, "#1a1a22", k.ink, 0.4) + k.line(`M${x + s * 15.4} ${y + 7}h${s * 1.6}`, GOLD, 0.8);
-    k.put(k.back ? "scarf" : "body", cord + silk + seal + knobs + brush);
+    k.put(slungOn(k), cord + silk + seal + knobs + brush);
     // The spectacles in tortoiseshell (đồi mồi) with gold hinges, and the
     // silk cord old scholars hang them by.
     if (k.back) return;

@@ -7,7 +7,7 @@ import type { CreaturePart } from "../creature-design";
 import type { ModernTheme } from "./modern-fashion";
 import { drape } from "./drape";
 import { clearOfHead, hatOn, type Hat, type HatOptions } from "./head-fit";
-import { FAR_SHOULDER, turnedRound } from "./one-side";
+import { FAR_SHOULDER, slungOn, turnedRound } from "./one-side";
 import { strap } from "./carry-strap";
 import { footBehind, slungPole } from "./pole-loop";
 
@@ -262,7 +262,7 @@ export function overShoulder(k: Pick<Kit, "id" | "side" | "back" | "C">, out: { 
  */
 export function poleSpot(k: Pick<Kit, "id" | "side" | "back" | "C" | "T">) {
   const s = k.side ? -k.side : turnedRound(k) ? -1 : 1;
-  const part = k.back ? ("scarf" as const) : ("body" as const);
+  const part = slungOn(k);
   if (k.back && !turnedRound(k)) return { x: k.C - s * 34, y: k.T - 34, s, part };
   const y = k.T - 46;
   // Its middle 12 past the head: most of an item about 30 wide shows.
@@ -334,7 +334,7 @@ export function onPole(k: Kit, item: (x: number, y: number) => string, loop: str
   const { x, y, s } = poleSpot(k);
   const held = slungProp("pole", item(x, y));
   if (redesignOf(k.id))
-    return k.put(k.back ? "scarf" : "body", (loop ? slungPole(k, poleFoot(k), [x - s * 2, y + 9], { loop }) : "") + held, !k.back && !!loop);
+    return k.put(slungOn(k), (loop ? slungPole(k, poleFoot(k), [x - s * 2, y + 9], { loop }) : "") + held, !k.back && !!loop);
   if (k.back && !turnedRound(k)) k.put("scarf", k.line(`M${k.C + s * 10} ${k.B - 4}L${x} ${y + 8}`, "#7a5a3a", 2.2) + held);
   else k.put(k.back ? "scarf" : "body", k.line(`M${k.C + s * 12} ${k.B - 6}L${x - s * 2} ${y + 9}`, "#7a5a3a", 2.2) + held, !k.back);
 }
