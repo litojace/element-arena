@@ -2917,7 +2917,8 @@ five times each, by day: 383 → 277 a frame at High, 164 → 106 at Low; at nig
 384 → 270 and 161 → 104. The page's own drawing takes a little longer for the
 asking: 3.3 → 4.1 ms at High, 1.6 → 1.9 ms at Low
 (`docs/perf/heat/under-the-shop.txt`). Past the panel the pixels are the same
-to the bit, compared at 70 spots at both levels, by day and at night. While
+to the bit, compared at 70 spots at both levels, by day and at night (but for
+the Dash Track's running clock, which moves on between any two drawings). While
 the panel opens or closes the Plaza is drawn whole, and what a smaller panel
 or a turned phone uncovers is drawn before the browser paints
 (`tests/visual/plaza-under-panel.spec.ts`).
