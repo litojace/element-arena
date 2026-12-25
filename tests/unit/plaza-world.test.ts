@@ -127,7 +127,7 @@ describe("the Plaza world", () => {
     ).toBe(undefined);
   });
 
-  it("spawns players by the fountain, one body per account, with three pitch bots per copy", () => {
+  it("spawns players by the fountain, one body per account, with four pitch bots per copy", () => {
     const world = new PlazaWorld(() => 0.5);
     const a = world.join("s1", "acc-1", profile("Ann"), QUIET);
     expect(a.plaza).toBe(1);
@@ -148,11 +148,11 @@ describe("the Plaza world", () => {
     expect(view.state.ball).toBeUndefined();
     place(world, "s2", PLAZA_PITCH.x0 - 60, 900);
     const near = world.view("s2")!;
-    expect(near.profiles.filter((p) => p.bot && pitchBot(p))).toHaveLength(3);
+    expect(near.profiles.filter((p) => p.bot && pitchBot(p))).toHaveLength(4);
     // NPC names, as the townsfolk have (they were "Blue Bot" and "Red Bot",
     // so the news read "Red Bot scored a goal"), each its own.
     expect(PITCH_BOTS.some(({ name }) => /bot/i.test(name))).toBe(false);
-    expect(new Set(PITCH_BOTS.map(({ name }) => name)).size).toBe(3);
+    expect(new Set(PITCH_BOTS.map(({ name }) => name)).size).toBe(4);
     expect(near.state.ball).toBeDefined();
     // Profiles are sent once.
     expect(world.view("s2")!.profiles).toEqual([]);

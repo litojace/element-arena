@@ -2225,13 +2225,19 @@ export interface PlazaState {
 export interface PlazaPitchState {
   /** The match's moment, less that of your own body in `ack` (ms, ±10). */
   at: number;
-  /** Your side once you play: 0 blue (attacks right), 1 red. */
-  side: 0 | 1 | null;
-  /** [id, side, waiting at the touchline (1) or playing (0), x, y, its
-   * stick x and y, seconds until it may shoot again]. */
-  bots: [number, 0 | 1, 0 | 1, number, number, number, number, number][];
-  /** The other players at the pitch: [id, side (-1 none yet), ball rules]. */
-  players: [number, 0 | 1 | -1, 1 | 2][];
+  /** Always null now, and the same in `bots` and `players` below: people had
+   * a side, and bots a bench, for a day (25 Dec 2026), and a page left open
+   * since then still reads them. */
+  side: null;
+  /** Goals you have scored this visit. */
+  goals: number;
+  /** [id, side (0 blue, attacks right; 1 red), 0 (1: benched, which only a
+   * server from that day says), x, y, its stick x and y, seconds until it may
+   * shoot again, keeps its goal (1)]. */
+  bots: [number, 0 | 1, 0 | 1, number, number, number, number, number, 0 | 1][];
+  /** The other players at the pitch: [id, -1, ball rules, their goals this
+   * visit]. */
+  players: [number, -1, 1 | 2, number][];
   /** Who touched the ball last (0 nobody), who just shot it and for how much
    * longer they can't touch it (ms). */
   last: number;
