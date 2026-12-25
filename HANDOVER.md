@@ -1,4 +1,4 @@
-# Signature effects: hand-over (25 Dec 2026, 08:00 UTC)
+# Signature effects: hand-over (25 Dec 2026, 10:35 UTC)
 
 For whoever takes this over. LEAD (account 2) gives the CI slots; account 1's
 LEAD merges, from heads named on issue #320. We never merge ourselves.
@@ -7,11 +7,11 @@ LEAD merges, from heads named on issue #320. We never merge ourselves.
 
 | PR | Branch, head | State |
 | --- | --- | --- |
-| #1709, #1694 | | merged |
-| #1698 | `claude/legend-victories-four`, `6574ea103` | green (run 51737152310), ready, named on #320: a merge commit |
-| #1712 (one-scene) | `claude/one-scene`, main merged in | draft; full run started about 08:00 UTC. Green: `ccr/ready_for_review`, name head and run on #320 (after #1698), tell LEAD. LEAD has approved its pictures, the crowd's burst too |
-| polish | `claude/firebird-chest`, `09c72fea8` | approved pictures; merge one-scene in, then a PR of its own. Takes the slot after #1712 |
-| #1710 | | closed, its commit is in #1712 |
+| #1709, #1694, #1698 | | merged |
+| #1712 (one-scene) | `claude/one-scene`, `0b5f5a7d2` | draft; full run 51763063123. Green: `ccr/ready_for_review`, name head and run on #320, tell LEAD. A red "ms a panel" in `story-comic-bubbles` is a slow runner (#1717 mends that test), not ours |
+| #1719 (website loops) | `claude/site-skin-clips`, `538406479` | FAST; LEAD has approved it: name the head on #320 when verify and visual-touched are green |
+| skin rarity word | `claude/skin-rarity-word` | FAST; name on #320 when verify is green |
+| polish | `claude/firebird-chest`, `d42897ec7` | one-scene and main merged in, all tests pass. Opens as its own PR in the slot right after #1712 merges |
 
 ## What one-scene holds
 
