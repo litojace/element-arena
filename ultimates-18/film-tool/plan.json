@@ -288,7 +288,8 @@
    ]
   ],
   "after": 3.6,
-  "end": 4.4
+  "end": 4.4,
+  "left": 10
  },
  "sunbara": {
   "id": "sunlink",
@@ -384,7 +385,8 @@
     -50,
     540
    ]
-  ]
+  ],
+  "left": 10
  },
  "pangrove": {
   "id": "leaf-storm",
