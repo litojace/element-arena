@@ -98,7 +98,7 @@ function held(k: Kit, item: (x: number, y: number) => string, drips: (x: number,
  * picture-frame.spec.ts, on a wide hood too), and how far its shaft runs on
  * below the fist.
  */
-const HELD_AT = { rim: 98, clear: 19, out: 70, butt: 9 };
+const HELD_AT = { rim: 98, clear: 19, out: 68, butt: 9 };
 /**
  * A redesigned champion holds it in its free paw, leaning out: what it holds
  * is beside the head at one height in every view, clear of a crest or horns.

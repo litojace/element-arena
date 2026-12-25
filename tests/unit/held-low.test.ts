@@ -1,8 +1,12 @@
 import type { CharacterId } from "@arena/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { raisedArmFits } from "../../apps/client/src/animation/assets";
+import { lookDrawings } from "../../apps/client/src/animation/rig-drawings";
 import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
-import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
+import {
+  raisedArmsOf,
+  useRedesign,
+} from "../../apps/client/src/champion-redesign/registry";
 import {
   creatureSvgRenderer,
   type CreaturePart,
@@ -75,6 +79,17 @@ describe("an umbrella, a leaf or a toadstool on a stick", () => {
       expect(raisedArmFits(id, dir, arm, drawn(id, dir, arm))).toBe(false);
     }
     expect(raisedArmFits(id, "down", "armR", "")).toBe(true);
+  });
+
+  // The unused drawing, its umbrella swung to the floor, widened the crop
+  // and the frame every fighter in the Plaza is painted in.
+  it.each(IDS)("%s: no raised drawing of it is measured", (id) => {
+    const drawings = (skin?: string) =>
+      lookDrawings({ key: id, id, look: skin ? { skin } : null }).find(
+        ({ dir, part }) => dir === "down" && part === "armL",
+      )!.draw.length;
+    expect(drawings(`${id}-rainy-day`)).toBe(1);
+    if (raisedArmsOf(id, "down").includes("armL")) expect(drawings()).toBe(2);
   });
 });
 

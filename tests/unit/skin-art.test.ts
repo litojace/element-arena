@@ -17,6 +17,7 @@ import {
 import { PYRANDA_BASE } from "../../apps/client/src/champion-markings";
 import {
   artOrigins,
+  holdsUp,
   putAwayKey,
   rigAssets,
   skinSuffix,
@@ -349,12 +350,20 @@ describe("champion skin art", () => {
         const parts = worn.filter((a) => bare.has(drawn(a)));
         for (const a of worn.filter((a) => !parts.includes(a)))
           expect(drawn(a), a.key).toMatch(/-(down|up)-armL-raised$/);
-        expect(parts.length, `${s.id} stage ${stage}`).toBe(own.length);
+        // An arm that holds a costume's thing up stays low, so it has no
+        // raised drawing (held-low.test.ts).
+        const low = new Set(
+          worn
+            .filter((a) => holdsUp.has(a.key))
+            .map((a) => `${drawn(a)}-raised`),
+        );
+        const shared = own.filter((a) => !low.has(drawn(a)));
+        expect(parts.length, `${s.id} stage ${stage}`).toBe(shared.length);
         parts.forEach((a, i) => {
           const where = `${a.key} stage ${stage}`;
-          expect(drawn(a), where).toBe(drawn(own[i]));
-          expect([a.x, a.y], where).toEqual([own[i].x, own[i].y]);
-          expect(jointInArt(a), where).toEqual(jointInArt(own[i]));
+          expect(drawn(a), where).toBe(drawn(shared[i]));
+          expect([a.x, a.y], where).toEqual([shared[i].x, shared[i].y]);
+          expect(jointInArt(a), where).toEqual(jointInArt(shared[i]));
         });
         expect(new Set(skinned.map((a) => a.key)).size).toBe(skinned.length);
         expect(skinned.every((a) => a.key.includes(`~${s.id}`))).toBe(true);
