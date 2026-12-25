@@ -2820,6 +2820,32 @@ more, their steps on time (median `sendGapP95` 38 ms). The one slow match
 (25.6 fps) had 88 ms. Not checked: a real slow phone, and Safari, whose
 timers may wait differently.
 
+## A refused decode is not a missing picture (24 Dec 2026)
+
+`img.decode()` readies a painted picture before it shows. Chromium before
+version 150 (May 2026) refuses it, with "EncodingError: The source image
+cannot be decoded", once a page is decoding more than it may hold: 128 MB on
+Android, 256 MB on a desktop with 4 GB of memory or more
+(`cc/tiles/image_decode_cache_utils.cc`; Chromium's change cb0c0d8 stopped
+it). The picture has loaded and still draws. So the client asks through
+`pictureReady` (`art/picture-ready.ts`), which fails only for a picture that
+can't be shown, and `tests/unit/picture-ready.test.ts` fails on a bare
+`decode()`.
+
+Measured in Chromium 141:
+
+- **Which pictures:** with the limit full, 200 of 200 PNGs were refused and
+  drew right all the same; 0 of 400 SVG drawings were. Files that decode only
+  SVG (pets, rigs, stage pictures) keep their own `decode()`.
+- **In play:** the Lobby and chapter 1's opening ask for 392 decodes, about
+  100 MB in all but not at once: none refused.
+- **With the limit kept full:** 320 were refused. The comic's panels lost
+  every backdrop, and the Lobby fell back to its ink den.
+
+It matters most for the story's comics, which decode all their pictures as
+they open, up to 145 MB for one still to come. Not checked: a real Android
+phone, and Safari.
+
 ## A part kept its whole sheet (24 Dec 2026)
 
 A pet's parts are cut out of one sheet a view (`pets/pet-paint.ts`), about
@@ -2849,3 +2875,57 @@ which of them have this one, and what Safari does, is not known. So this
 guards against it, and is not proof that phones lost this memory.
 `tests/visual/pet-sheets-let-go.spec.ts` holds it, in a browser of its own
 with the experiments on.
+
+## Heat: what a resting screen costs (25 Dec 2026)
+
+A fast phone ran hot with the game open and dropped a few frames in the
+Plaza, though its match held 59.5 fps. Heat is the total work a second, on
+every thread and the GPU, so a frame rate that holds says nothing of it.
+`scripts/perf/heat/` measures it for each screen a player rests on (its
+README says how, and how far to trust it).
+
+Work of the GPU process for each frame drawn, on a **software GPU: ratios
+only**, not a phone's milliseconds; one run each, 832×384 at 2.81, before the
+mends below:
+
+| Screen (High unless said)  | whole process | its main thread alone |
+| -------------------------- | ------------- | --------------------- |
+| Lobby, club den            | 42            | 2                     |
+| Lobby, a Mythical worn     | 89            | 7                     |
+| Lobby, three friends       | 57            | 3                     |
+| Fighters, over the Lobby   | 25            | 1                     |
+| Settings, over the Lobby   | 28            | 1                     |
+| Duel                       | 124           | 15                    |
+| Plaza, day, standing still | 665           | 47                    |
+| Plaza, night               | 1,025         | 63                    |
+| Plaza, day, Low            | 214           | 32                    |
+
+The Plaza is the hot screen, and standing still cost as much as walking.
+
+**The ground, enlarged 60 times a second** (`plaza/still-ground.ts`). One
+picture, a pixel to a world unit, drawn over the whole screen with "high"
+smoothing. While the camera rests its pixels are kept on a canvas the
+screen's size and copied. Taking turns in one page, three times each:
+759 → 569 a frame. The kept pixels are at most 1 level in 255 away.
+
+**Shrunk pictures, blended again for every draw** (`plaza/kept-shrinks.ts`).
+With "high" smoothing Chromium draws a picture under about 0.7 of its size
+from smaller copies (mipmaps). A canvas or ImageBitmap brings none, so it
+makes them for every draw, each in a render pass of its own: 60 to 75 a frame
+in the Plaza at Low (its canvas is half as dense), 120 to 140 in a crowd at
+High. The blend is made once and kept, up to 24 MB. Taking turns: 220 → 163 a
+frame at Low, 601 → 420 in a crowd at High; the main thread about a third
+less in both. A picture that may be painted again is never kept
+(`still-pictures.ts`). Chromium only: another engine blends its own way.
+
+When the room is full of pictures in use, the rest draw themselves as before, so
+a crowd too big for it never makes one twice. All of it goes when the page is
+hidden or you leave the Plaza (`plaza/kept-pictures.ts`).
+
+`tests/visual/plaza-kept-pictures.spec.ts` counts both and compares the pixels.
+
+**Tried, and no gain:** the fountain's glints as one path instead of one
+dashed stroke a stream; pictures held in CPU memory or as ImageBitmaps (their
+smaller copies were made again all the same).
+
+**Not known:** a real phone's GPU, watts or temperature; Safari.

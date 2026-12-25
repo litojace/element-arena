@@ -225,6 +225,7 @@ import { canvasBody, canvasDisplay } from "../canvas-fonts";
 import { canvas2d } from "../app/canvas2d";
 import type { PlazaScreenOptions } from "./plaza-screen";
 import { paintGround, paintedMap } from "./plaza-painted";
+import { keepPictures } from "./kept-pictures";
 import {
   BOARD,
   CAFE,
@@ -371,6 +372,7 @@ export function openPlaza(options: PlazaScreenOptions) {
 
   const cv = need<HTMLCanvasElement>("pz-cv"),
     ctx = canvas2d(cv, "the Plaza");
+  const kept = keepPictures(ctx);
   // What of the HUD covers the canvas, for the name tags under it.
   const hudCovers = watchHudCovers(cv, layer);
   const viewOf = () => ({ cam, Z, NW, NH, covers: hudCovers.rects() });
@@ -5036,7 +5038,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   }
   /** Draws a figure part way, put together whole first: the night relight's
    *  stars, and a fighter its entrance closes round. */
-  const partWay = figureStamp();
+  const partWay = figureStamp(kept.drawnBy);
   /** Where the runway's spotlights hang and what they follow: whoever is
    *  on the runway, or two slow idle sweeps of the stage. */
   function spotRig(time: number) {
@@ -5412,8 +5414,8 @@ export function openPlaza(options: PlazaScreenOptions) {
         by0 = Math.max(-GM, vy0),
         bx1 = Math.min(W + GM, vx1),
         by1 = Math.min(H + GM, vy1);
-      if (bx1 > bx0 && by1 > by0)
-        g.drawImage(
+      const ground = (to: CanvasRenderingContext2D) =>
+        to.drawImage(
           bg,
           bx0 + GM,
           by0 + GM,
@@ -5424,6 +5426,9 @@ export function openPlaza(options: PlazaScreenOptions) {
           bx1 - bx0,
           by1 - by0,
         );
+      if (bx1 > bx0 && by1 > by0)
+        if (photo) ground(g);
+        else kept.ground.draw(g, ground);
       drawFieldLife(g, time, reduced, vx0, vy1, vx1);
     }
     // Where a click sent you, on the ground under everyone.
@@ -6684,6 +6689,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       keys.clear();
       probe?.pause();
       layer.style.display = "none";
+      kept.release();
       // Where memory is short (an iPhone), the painted ground (a 3300 × 2300
       // canvas, 30 MB, with the world around the Plaza) is painted again on return instead of kept behind
       // the Lobby.
@@ -6782,6 +6788,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       stopBlur();
       removeEventListener("orientationchange", joyReset);
       stopHidden();
+      kept.stop();
       hideAlbum();
       album.close();
       busyWatch.disconnect();
