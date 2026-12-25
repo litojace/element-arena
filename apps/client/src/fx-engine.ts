@@ -8,6 +8,7 @@ import { whereSeen } from "./battle/stealth";
 import { reducedMotion } from "./reduced-motion";
 import { ScreenVeil, makeVeil } from "./screen-veil";
 import { smoothstep } from "./animation/fade-curves";
+import { RULES } from "@arena/shared";
 import { WORLD_ART } from "../../../packages/shared/src/world-art";
 import type { Drawn, Follow, PartPoint } from "./fx-kits";
 import type Phaser from "phaser";
@@ -197,8 +198,27 @@ type Band = {
 
 /** Things standing this close together (ground px) share one layer. */
 export const STAND_STEP = 16;
-/** Most layers of standing things in a frame. Past it they share the last. */
-const MAX_STANDS = 28;
+/**
+ * What keeps things raised past one block's front edge in their own order: so
+ * little a step that a whole court of them stays within a tick (1e-6).
+ */
+const RAISED_STEP = 1e-9;
+/**
+ * How far past the court's top and bottom (ground px) things may stand: the
+ * widest ultimate, begun at its very edge.
+ */
+const STAND_PAST = 256;
+/** Every row of ground things can stand on, and so a layer, a step apart. */
+const STAND_ROWS = {
+  first: Math.round(-STAND_PAST / STAND_STEP),
+  last: Math.round((RULES.height + STAND_PAST) / STAND_STEP),
+};
+/** The row something at ground `y` stands on; past the last, it shares it. */
+const standRow = (y: number) =>
+  Math.min(
+    STAND_ROWS.last,
+    Math.max(STAND_ROWS.first, Math.round(y / STAND_STEP)),
+  );
 
 export class Fx {
   readonly scene: Phaser.Scene;
@@ -237,10 +257,10 @@ export class Fx {
   private readonly glows: Phaser.GameObjects.Image[] = [];
   private readonly floorGlows: Phaser.GameObjects.Image[] = [];
   private usedFloor = 0;
-  /** Layers for things standing among the fighters (see stand). */
+  /** Layers for things standing among the fighters, one a row (see stand). */
   private readonly stands: Phaser.GameObjects.Graphics[];
-  /** This frame's, by the step of ground they stand on. */
-  private readonly standing = new Map<number, Phaser.GameObjects.Graphics>();
+  /** Those drawn on this frame. */
+  private readonly standing = new Set<Phaser.GameObjects.Graphics>();
   /** Soft normal-blend sprites: flame bodies, smoke, dust. */
   private readonly softs: Phaser.GameObjects.Image[] = [];
   private usedSoft = 0;
@@ -300,8 +320,9 @@ export class Fx {
     this.floorSolid = battleCurves(scene.add.graphics()).setDepth(0.28);
     this.ground = battleCurves(scene.add.graphics()).setDepth(-4);
     // All of them now, behind the loading screen: none is made in the fight.
-    this.stands = Array.from({ length: MAX_STANDS }, () =>
-      battleCurves(scene.add.graphics()),
+    this.stands = Array.from(
+      { length: STAND_ROWS.last - STAND_ROWS.first + 1 },
+      () => battleCurves(scene.add.graphics()),
     );
     this.top = {
       solid: battleCurves(scene.add.graphics()).setDepth(3.6),
@@ -364,7 +385,7 @@ export class Fx {
     if (this.frame <= FX_WARM_FRAMES) this.prewarm();
     this.floorSolid.clear();
     this.ground.clear();
-    for (const layer of this.stands) layer.clear();
+    for (const layer of this.standing) layer.clear();
     this.standing.clear();
     // Where everyone shown stood last frame, before the scene moves them: that
     // is where one who hides now was last seen, asked about before or not.
@@ -487,14 +508,10 @@ export class Fx {
    * the furthest (lowest y) first.
    */
   stand(y: number): Phaser.GameObjects.Graphics {
-    const step = Math.round(y / STAND_STEP);
-    const drawn = this.standing.get(step);
-    if (drawn) return drawn;
-    const full = this.standing.size >= MAX_STANDS,
-      n = full ? MAX_STANDS - 1 : this.standing.size,
-      layer = this.stands[n];
-    this.standing.set(step, layer);
-    return full ? layer : layer.setDepth(this.standDepth(y));
+    const layer = this.stands[standRow(y) - STAND_ROWS.first];
+    if (this.standing.has(layer)) return layer;
+    this.standing.add(layer);
+    return layer.setDepth(this.standDepth(y));
   }
 
   /** The depth of something that stands on the ground at `y` (see stand). */
@@ -504,8 +521,13 @@ export class Fx {
     const step = Math.round(y / STAND_STEP),
       depth = this.depthOf(step * STAND_STEP - WORLD_ART.fighterFeet),
       passed = this.edges.filter((edge) => edge <= y);
+    // Raised past the same block they keep their own order: two of one depth
+    // are drawn as they were first asked for, a hedge's edge over its leaves.
     return passed.length
-      ? Math.max(depth, this.depthOf(passed[passed.length - 1]) + 1e-6)
+      ? Math.max(
+          depth,
+          this.depthOf(passed[passed.length - 1]) + 1e-6 + step * RAISED_STEP,
+        )
       : depth;
   }
 
