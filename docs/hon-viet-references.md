@@ -76,3 +76,58 @@ Sources: [giáp nam and giáp nữ](https://disanketnoi.vn/bo-suu-tap/hoa-tiet-t
   Đông Sơn bronze (the drum's star and rings) on the hat and the chest.
 
 Source: [Thánh Gióng](https://vi.wikipedia.org/wiki/Th%C3%A1nh_Gi%C3%B3ng).
+
+## Lumoth: đèn lồng Hội An
+
+- **The lantern**: old bamboo, soaked and split thin, stands in **upright
+  ribs**; in a Chinese or Japanese lantern the ribs lie in rings. Silk is
+  stretched and glued over them. Traditional shapes include round, garlic (củ
+  tỏi), bánh ú, diamond (quả trám), cylinder, papaya and flying saucer. We use
+  two: a round red one and an amber garlic one.
+- **Khăn vành (khăn vành dây)**, the formal turban of Huế women: a cloth about
+  30 cm wide folded to some 6 cm and wound outward from the brow, crossed in
+  the letter nhân (人), until it stands round the head like a large disk. Counts
+  differ by source: 4 to 5 turns for most women, 10 or more for ladies of the
+  court, 30 at most. We draw 5.
+- Our choice: gold, as the skin has had. The court's own was dark blue; gold
+  was for the greatest occasions.
+- Our choice: the turned wooden caps and the tassel are drawn from the lanterns
+  as sold; no source we read describes them.
+
+Sources: [Báo Văn Hóa](https://baovanhoa.vn/khi-den-long-hoi-an-thay-ao.html),
+[Hội An Heritage](https://hoianheritage.net/vi/trao-doi-chuyen-nganh/chuyen-de-nghien-cuu-trao-doi/den-long-trong-tet-trung-thu-o-hoi-an-1168.html),
+[Sông Hương on the turbans of Huế](http://www.tapchisonghuong.com.vn/tin-tuc/p2/c15/n2588/Bui-to-cu-kieu-va-vanh-khan-van-ngay-xua-cua-cac-cu-o-Hue.html),
+[Khăn vấn](https://en.wikipedia.org/wiki/Kh%C4%83n_v%E1%BA%A5n).
+
+## Duskveil: đèn kéo quân
+
+- **The lantern**: a frame with paper sides, round or many-sided, a candle
+  inside. The warm air rises through a slanted paper fan at the top of an
+  upright axle and turns it; paper figures on the axle go round and throw their
+  shadows on the sides like an army on parade, which gave it its name.
+- The figures are soldiers, scenes of work, or the four sacred animals. We draw
+  horsemen with lances.
+- Our choice: six sides, a red frame, a swept roof open at the top, gold paper
+  trim and two tassels.
+- **Khăn đóng**, worn with the áo the: the man's wound turban, its turns crossed
+  in the letter nhân over the brow. We wind it round the hood, in black silk.
+
+Sources: [VnExpress, the makers](https://vnexpress.net/nghe-nhan-lam-den-keo-quan-3281089.html),
+[VOV](https://vov.vn/di-san/chiec-den-keo-quan-luu-giu-tuoi-tho-moi-dip-trung-thu-434368.vov),
+[how it turns](https://longdenviet.com/blog/cach-lam-den-keo-quan).
+
+## Astrabun: Thỏ Ngọc cung trăng
+
+- **The rabbit lantern (đèn con thỏ)**: one of the old Mid-Autumn shapes, with
+  the star and the carp. A frame of bent bamboo (wire in places), paper, crêpe
+  paper or cloth glued on, colored cellophane from the 1940s. Trịnh Bách and the
+  makers of Báo Đáp began their revival of the old lanterns with it.
+- **The moon** with the banyan (cây đa) that Cuội sits under.
+- Our choice: the rabbit's pose, its painted face, the paper fringe, the bamboo
+  rod, and the hairpin (a gold crescent with jade).
+
+Sources: [Nhân Dân](https://nhandan.vn/tim-lai-anh-den-trung-thu-xua-post619021.html),
+[Tiền Phong](https://tienphong.vn/khoi-phuc-den-trung-thu-chuan-viet-post1466050.tpo).
+
+These three were read through search excerpts: the sites are closed to the
+session that drew them. Compare the drawings with photos before they ship.
