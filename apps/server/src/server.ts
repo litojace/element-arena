@@ -132,6 +132,7 @@ import {
   type OnlinePlayer,
 } from "../../../packages/shared/src/accounts.js";
 import { TickClock } from "./tick-clock.js";
+import { COIN_PACKS_API } from "../../../packages/shared/src/coin-packs.js";
 import { FOUNDER_API } from "./iap/founder-routes.js";
 import { iapBodies } from "./iap/route-kit.js";
 import { installIapRoutes, type IapOptions } from "./iap/routes.js";
@@ -412,7 +413,7 @@ export function createArenaServer(
   const refusedLogins = new WindowLimits(20, 60000);
   app.use("/api", apiCors(clientOrigins()));
   app.use("/api", apiClock());
-  app.use(FOUNDER_API, iapBodies());
+  app.use([FOUNDER_API, COIN_PACKS_API], iapBodies());
   app.use(express.json({ limit: "4kb" }));
   const http = createServer(app);
   const io = new Server(http, {

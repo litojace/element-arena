@@ -46,3 +46,73 @@ When few players are left on 1.x (`arena_buy_item` calls in the server's log
 and the App Store's version share), one migration makes `arena_buy_item` refuse
 with "Update the game to shop", and a later change drops it,
 `SHOP_PRICES_1X` and the `price` optional in `shopBuySchema`.
+
+## The packs
+
+Five consumables, bought as often as a player likes. No random boxes, no
+countdown, no first-purchase bonus. `COIN_PACKS` in
+`packages/shared/src/coin-packs.ts`, and the same numbers in the database's
+`arena_iap_coin_packs` (tested against each other):
+
+| Product id                          |  Coins |
+| ----------------------------------- | -----: |
+| `com.litojace.elementarena.coins.1` |  1,100 |
+| `com.litojace.elementarena.coins.2` |  2,900 |
+| `com.litojace.elementarena.coins.3` |  6,000 |
+| `com.litojace.elementarena.coins.4` | 12,500 |
+| `com.litojace.elementarena.coins.5` | 33,000 |
+
+To change what a pack pays, sell a new product id: a purchase on its way then
+still pays what its buyer saw.
+
+### How a purchase is credited
+
+1. The app asks `GET /api/coin-packs`: on sale or not, what each pack pays,
+   and the account token (the same one the Founder pack uses). Apps 1.x never
+   ask, so they never show a pack.
+2. The store sells. The purchase carries the account token.
+3. The app sends the receipt to `POST /api/coin-packs/apple` (or `/google`).
+   The server checks it with the store, and `arena_iap_coins_credit` pays the
+   token's owner once per store transaction, whatever its quantity. Apple's
+   notification (`ONE_TIME_CHARGE`) does the same when the app closed first.
+4. A 200 means dealt with, and only then does the app finish the transaction:
+   `credited`, `other` (the coins went to the game account that bought them)
+   or `refunded`. Google Play purchases are consumed by the server after the
+   credit. Anything else stays unfinished and is sent again at the next start.
+
+Guests save their account first (they get no token). Bought coins never
+expire. Ledger reasons are `iap-coins`, `iap-coins-refund` and
+`iap-coins-restored`: economy reviews leave out every reason that starts with
+`iap-`.
+
+### Refunds
+
+- `REFUND` / `REVOKE` (and Google's voided purchases, read every hour) take
+  back what the balance allows. A wallet never goes below zero; the rest is
+  kept as `clawback_due`. Nothing collects it.
+- A refund that arrives before the credit is remembered, so the receipt pays
+  nothing later.
+- `REFUND_REVERSED` gives back what the refund took and clears the rest.
+- `CONSUMPTION_REQUEST` is only logged: answering it needs the player's
+  consent to share their usage with Apple.
+
+All of Apple's notifications come to the one address App Store Connect has for
+the app, `/api/founder/apple/notifications`; the server sends each to its own
+product.
+
+### The switch
+
+`COIN_PACKS_ENABLED=on` on the Render web service puts them on sale. It is off
+by default and apart from the Founder pack's. Purchases already paid for are
+credited while it is off.
+
+### Known limits
+
+- TestFlight and App Review buy in Apple's sandbox against the production
+  server, as for the Founder pack: those coins are free and real in the game.
+  They are marked `Sandbox` in `arena_iap_coin_purchases`.
+- An account deleted between paying and the credit has no token any more: the
+  receipt is refused and stays unfinished. The player asks the store for a
+  refund.
+- Multi-quantity purchases stay off in Play Console: Google's list of refunds
+  leaves out partly refunded ones.

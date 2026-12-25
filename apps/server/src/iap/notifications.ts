@@ -38,10 +38,7 @@ export function installAppleNotifications(
         store: "apple",
         id: notice.id,
         kind: notice.kind,
-        transactionId:
-          notice.purchase?.transactionId ??
-          notice.revocation?.transactionId ??
-          null,
+        transactionId: notice.purchase?.transactionId ?? null,
       });
       res.sendStatus(200);
     } catch (error) {

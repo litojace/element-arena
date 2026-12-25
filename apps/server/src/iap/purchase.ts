@@ -10,6 +10,8 @@ export interface VerifiedPurchase {
   transactionId: string;
   originalTransactionId: string | null;
   productId: string;
+  /** How many were bought in this one transaction (coin packs; else 1). */
+  quantity: number;
   /** The account token the purchase carries (arena_iap_accounts), if any. */
   token: string | null;
   environment: "Production" | "Sandbox";

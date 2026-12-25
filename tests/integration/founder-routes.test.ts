@@ -107,6 +107,7 @@ const purchase = (over: Partial<VerifiedPurchase> = {}): VerifiedPurchase => ({
   transactionId: "2000000001",
   originalTransactionId: "2000000001",
   productId: FOUNDER_PACK.productId,
+  quantity: 1,
   token: null,
   environment: "Sandbox",
   purchasedAt: "2026-12-15T10:00:00.000Z",
@@ -153,7 +154,7 @@ beforeEach(async () => {
         id: "n-1",
         kind: "REFUND",
         purchase: purchase(),
-        revocation: { store: "apple", transactionId: "2000000001" },
+        act: "revoke",
       }),
     },
     google: null,
@@ -394,7 +395,7 @@ async function buyer() {
     id: "n-buy",
     kind: "ONE_TIME_CHARGE",
     purchase: bought,
-    revocation: null,
+    act: "grant",
   });
   return {
     token,
@@ -600,8 +601,8 @@ it("Google: checks the token with Play, grants, acknowledges; pending waits; unk
   });
   expect(unknown.status).toBe(400);
   // Refunds: Play's voided list takes it back once.
-  expect(await takeBackVoided(google, mem.store, () => {})).toBe(1);
-  expect(await takeBackVoided(google, mem.store, () => {})).toBe(0);
+  expect(await takeBackVoided(google, [mem.store], () => {})).toBe(1);
+  expect(await takeBackVoided(google, [mem.store], () => {})).toBe(0);
   expect(mem.coins.get(account.id)).toBe(0);
 });
 

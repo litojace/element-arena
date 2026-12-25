@@ -1,8 +1,12 @@
 import type { Express } from "express";
 import type { AccountProvider } from "../accounts.js";
 import { appleReceipts, type AppleReceipts } from "./apple-receipts.js";
+import { isCoinPack } from "../../../../packages/shared/src/coin-packs.js";
+import { installCoinRoutes } from "./coin-routes.js";
+import { supabaseCoinStore, type CoinStore } from "./coin-store.js";
 import {
   appleIapConfig,
+  coinPacksEnabled,
   founderPackEnabled,
   googleIapConfig,
 } from "./config.js";
@@ -21,6 +25,8 @@ export interface IapOptions {
   apple?: AppleReceipts | null;
   google?: GoogleReceipts | null;
   enabled?: () => boolean;
+  coinStore?: CoinStore | null;
+  coinPacksEnabled?: () => boolean;
 }
 
 export function installIapRoutes(
@@ -32,6 +38,8 @@ export function installIapRoutes(
 ) {
   const store =
     options.store === undefined ? supabaseFounderStore() : options.store;
+  const coinStore =
+    options.coinStore === undefined ? supabaseCoinStore() : options.coinStore;
   const apple =
     options.apple === undefined
       ? fromSettings("apple", log, () => {
@@ -58,9 +66,33 @@ export function installIapRoutes(
     },
     log,
   );
-  installAppleNotifications(app, apple, store, founder.appleNotice, log);
+  const coins = installCoinRoutes(
+    app,
+    provider,
+    {
+      store: coinStore,
+      apple,
+      google,
+      enabled: options.coinPacksEnabled ?? (() => coinPacksEnabled()),
+      accountToken: store?.accountToken,
+    },
+    log,
+  );
+  installAppleNotifications(
+    app,
+    apple,
+    store,
+    (notice) =>
+      isCoinPack(notice.purchase?.productId ?? "")
+        ? coins.appleNotice(notice)
+        : founder.appleNotice(notice),
+    log,
+  );
 
+  const records = [store, coinStore].filter((s) => !!s);
   const voided =
-    watch && google && store ? watchVoidedPurchases(google, store, log) : null;
+    watch && google && records.length
+      ? watchVoidedPurchases(google, records, log)
+      : null;
   return { stop: () => voided?.stop() };
 }

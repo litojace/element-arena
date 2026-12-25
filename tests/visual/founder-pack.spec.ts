@@ -440,7 +440,7 @@ test("no price from the store: an owner still sees the pack is theirs", async ({
 
 // One store account, two game accounts (TestFlight, 18 Dec): the store hands
 // back a purchase made for another game account, and the server answers 409
-// in English (iap/routes.ts), shown in the player's language. The card tells
+// in English (iap/founder-routes.ts), shown in the player's language. The card tells
 // the player where the pack is, never "unlocked"; no thank-you, Buy and
 // Restore stay.
 for (const [lang, size, words] of [

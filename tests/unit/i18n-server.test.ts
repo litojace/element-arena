@@ -154,8 +154,9 @@ const NOT_FOR_PLAYERS: readonly (string | RegExp)[] = [
   // Purchases (iap/): the stores' answers, for the log only (a 500 to players).
   "APPLE_APP_APPLE_ID is needed for Production receipts",
   /^Google token: /,
-  /^Play (purchase|acknowledge|voided purchases): HTTP /,
+  /^Play (7|purchase|voided purchases): HTTP /,
   // Only an app out of step with the server sends these.
+  "That isn't a coin pack.",
   "Instructions are not awaiting confirmation.",
 ];
 const exempt = (text: string) =>

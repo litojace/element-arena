@@ -3,12 +3,9 @@ import {
   SignedDataVerifier,
   VerificationException,
 } from "@apple/app-store-server-library";
+import { isCoinPack } from "../../../../packages/shared/src/coin-packs.js";
 import type { AppleIapConfig } from "./config.js";
-import {
-  ReceiptRefused,
-  type StoreRevocation,
-  type VerifiedPurchase,
-} from "./purchase.js";
+import { ReceiptRefused, type VerifiedPurchase } from "./purchase.js";
 
 /**
  * App Store receipts (docs/iap-research.md §2): StoreKit 2 signed
@@ -23,14 +20,25 @@ export interface AppleReceipts {
 export interface AppleNotice {
   id: string;
   kind: string;
-  /** A purchase to grant (ONE_TIME_CHARGE: the app was closed before it sent it). */
+  /** The purchase it is about, if any. */
   purchase: VerifiedPurchase | null;
-  /** A purchase to take back (REFUND, REVOKE). */
-  revocation: StoreRevocation | null;
+  /** What it asks us to do with the purchase; null: only log it. */
+  act: AppleAct | null;
 }
+export type AppleAct = "grant" | "revoke" | "restore";
 
-/** Notifications that take a purchase back. */
-const TAKES_BACK = new Set(["REFUND", "REVOKE"]);
+const ACTS: Readonly<Record<string, AppleAct>> = {
+  /** Bought; the app may have closed before it sent the receipt. */
+  ONE_TIME_CHARGE: "grant",
+  REFUND: "revoke",
+  REVOKE: "revoke",
+  /** Apple took a refund back: the player paid after all. */
+  REFUND_REVERSED: "restore",
+};
+
+/** The type each product has in App Store Connect. */
+const typeOf = (productId: string) =>
+  isCoinPack(productId) ? "Consumable" : "Non-Consumable";
 
 /**
  * The environment a signed payload claims, read before it is checked, only
@@ -86,13 +94,14 @@ export function appleReceipts(cfg: AppleIapConfig): AppleReceipts {
       .catch(refused);
     if (!tx.transactionId || !tx.productId || !tx.purchaseDate)
       throw new ReceiptRefused("transaction without id, product or date");
-    if (tx.type !== "Non-Consumable")
+    if (tx.type !== typeOf(tx.productId))
       throw new ReceiptRefused(`type ${tx.type ?? "missing"}`);
     return {
       store: "apple",
       transactionId: tx.transactionId,
       originalTransactionId: tx.originalTransactionId ?? null,
       productId: tx.productId,
+      quantity: tx.quantity ?? 1,
       token: tx.appAccountToken ?? null,
       environment: tx.environment === "Production" ? "Production" : "Sandbox",
       purchasedAt: new Date(tx.purchaseDate).toISOString(),
@@ -115,11 +124,8 @@ export function appleReceipts(cfg: AppleIapConfig): AppleReceipts {
       return {
         id,
         kind,
-        purchase: kind === "ONE_TIME_CHARGE" ? purchase : null,
-        revocation:
-          TAKES_BACK.has(kind) && purchase
-            ? { store: "apple", transactionId: purchase.transactionId }
-            : null,
+        purchase,
+        act: (purchase && ACTS[kind]) || null,
       };
     },
   };

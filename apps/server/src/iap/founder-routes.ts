@@ -187,8 +187,8 @@ export function installFounderRoutes(
   return {
     /** One of Apple's notifications about the pack (notifications.ts). */
     async appleNotice(notice: AppleNotice) {
-      if (notice.revocation) {
-        const r = await need(store).revoke(notice.revocation);
+      if (notice.act === "revoke" && notice.purchase) {
+        const r = await need(store).revoke(notice.purchase);
         log("arena-iap", {
           store: "apple",
           step: "revoke",
@@ -197,7 +197,10 @@ export function installFounderRoutes(
           duplicate: !!r.duplicate,
           clawbackDue: r.clawbackDue ?? 0,
         });
-      } else if (notice.purchase?.productId === FOUNDER_PACK.productId)
+      } else if (
+        notice.act === "grant" &&
+        notice.purchase?.productId === FOUNDER_PACK.productId
+      )
         await grantNoticed(grant(notice.purchase, "notification", null), log);
       else
         log("arena-iap", { store: "apple", step: "notice", kind: notice.kind });
