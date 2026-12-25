@@ -118,7 +118,7 @@ export function voltkit(t: number): Actor {
   return {
     id: "voltkit",
     view: "left",
-    at: { x: 166, y: 1290, size: 292 },
+    at: { x: 178, y: 1262, size: 292 },
     pose: p,
   };
 }
@@ -145,7 +145,7 @@ export function glacelle(t: number): Actor {
   return {
     id: "glacelle",
     view: "left",
-    at: { x: 122, y: 1572, size: 325, flip: true },
+    at: { x: 150, y: 1542, size: 325, flip: true },
     pose: p,
   };
 }
@@ -175,19 +175,19 @@ export function astrabun(t: number): Actor {
   return {
     id: "astrabun",
     view: "down",
-    at: { x: 322, y: 1441, size: 292 },
+    at: { x: 326, y: 1421, size: 292 },
     pose: p,
   };
 }
 
 /** Where Wombolder walks and the ball rolls: it stops short of Pyranda, whose
  *  wave needs the room. */
-export const BALL_FROM = 524;
+export const BALL_FROM = 473;
 const pushed = (t: number) => 15 * ease(t, -0.6, 1.25);
 const wombolderX = (t: number) =>
-  BALL_FROM - 144 + pushed(t) + 20 * ease(t, 4, 6.4);
-export const BALL_R = 73;
-export const BALL_FOOT = 1592;
+  BALL_FROM - 133 + pushed(t) + 20 * ease(t, 4, 6.4);
+export const BALL_R = 62;
+export const BALL_FOOT = 1560;
 export const ballX = (t: number) =>
   BALL_FROM + pushed(t) + 22 * (1 - (1 - ease(t, 1.1, 3.4)) ** 1.4);
 export function wombolder(t: number): Actor {
@@ -222,12 +222,12 @@ export function wombolder(t: number): Actor {
   return {
     id: "wombolder",
     view: "left",
-    at: { x: wombolderX(t), y: 1584, size: 305, flip: true },
+    at: { x: wombolderX(t), y: 1552, size: 305, flip: true },
     pose: p,
   };
 }
 
-/** Asleep through all of it, sat on the red present (champion-sits.ts). */
+/** Asleep through all of it, sat on the green present (champion-sits.ts). */
 export function sunbara(t: number): Actor {
   const breath = Math.sin(t * 1.9);
   const p = filmPose({ legL: 1.15, legR: -1.15, armL: 0.15, armR: -0.15 });
@@ -258,7 +258,7 @@ export function flameSize(t: number) {
 const WAVE_HEIGHT = 0.78;
 export function pyranda(t: number): Actor {
   const front = t >= TURN;
-  const at = { x: 724, y: 1566, size: 356 };
+  const at = { x: 668, y: 1534, size: 356 };
   let p = filmPose();
   if (!front) {
     p.head = 0.1;

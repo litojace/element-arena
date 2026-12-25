@@ -36,59 +36,60 @@ import {
 import {
   BLUE,
   boxInside,
-  boxShadow,
   boxSides,
   flame,
   gift,
   GOLD,
-  lid,
+  GREEN,
   puff,
-  RED,
   snowball,
   VIOLET,
   type Box,
 } from "./props";
 import { drawFilmRig, pointOn } from "./rig";
+import { boxShadow, friendShadow, roundShadow, shadowOnBox } from "./shadows";
 import { drawSnowman } from "./snowman";
 import { BACK, HOME, LEAN, LIGHTS, LIT, THERE, TURN } from "./story";
 import { loadFonts, makeTitles } from "./titles";
 import { cord, makeTree } from "./tree";
 
-const SNOWMAN = { x: 958, foot: 1528 };
+const SNOWMAN = { x: 890, foot: 1500, size: 0.9 };
 const ASTRABUN_BOX: Box = {
-  x: 222,
-  foot: 1450,
+  x: 226,
+  foot: 1430,
   w: 180,
   h: 122,
   dx: 36,
   dy: 24,
   paper: BLUE,
 };
-const RED_GIFT: Box = {
+/** Its lid, flat on the snow in front of it. */
+const LID: Box = { ...ASTRABUN_BOX, x: 176, foot: 1482, w: 188, h: 27 };
+const GREEN_GIFT: Box = {
   x: 700,
   foot: 1330,
   w: 150,
   h: 98,
   dx: 40,
   dy: 28,
-  paper: RED,
+  paper: GREEN,
 };
 const GOLD_GIFT: Box = {
-  x: 432,
-  foot: 1338,
-  w: 74,
-  h: 62,
-  dx: 20,
-  dy: 15,
+  x: 444,
+  foot: 1340,
+  w: 66,
+  h: 56,
+  dx: 18,
+  dy: 13,
   paper: GOLD,
 };
 const VIOLET_GIFT: Box = {
-  x: 590,
-  foot: 1346,
-  w: 66,
-  h: 50,
-  dx: 18,
-  dy: 13,
+  x: 908,
+  foot: 1300,
+  w: 62,
+  h: 48,
+  dx: 17,
+  dy: 12,
   paper: VIOLET,
 };
 
@@ -100,7 +101,7 @@ const SHOTS: { t: number; x: number; y: number; zoom: number }[] = [
   { t: LEAN, x: 540, y: 965, zoom: 1.01 },
   { t: THERE, x: 835, y: 1400, zoom: 1.98 },
   { t: BACK, x: 845, y: 1408, zoom: 2.12 },
-  { t: HOME, x: 540, y: 960, zoom: 1 },
+  { t: HOME, x: 540, y: 1068, zoom: 1.13 },
 ];
 function camera(t: number) {
   let i = 0;
@@ -129,28 +130,6 @@ function look(g: G, t: number) {
     W / 2 - c.x * c.zoom,
     H / 2 - c.y * c.zoom,
   );
-}
-
-/** A shadow on the snow: dark where the thing stands, gone at its rim. */
-function soft(g: G, x: number, y: number, rx: number, dark: number) {
-  g.save();
-  g.translate(x, y);
-  g.scale(1, 0.24);
-  const f = g.createRadialGradient(0, 0, 0, 0, 0, rx);
-  f.addColorStop(0, `rgba(46,58,116,${dark})`);
-  f.addColorStop(0.5, `rgba(52,64,124,${dark * 0.66})`);
-  f.addColorStop(1, "rgba(58,72,134,0)");
-  ellipse(g, 0, 0, rx, rx, f);
-  g.restore();
-}
-/** A friend's shadow on the snow: smaller and fainter as it leaves it. */
-function shadow(g: G, a: Actor, wide = 0.27) {
-  const up = clamp01((-a.pose.y * a.at.size) / 100 / 70);
-  const k = 1 - 0.45 * up;
-  const x = a.at.x + (a.at.flip ? -1 : 1) * a.pose.x * (a.at.size / 100);
-  const rx = a.at.size * wide * k;
-  // The art's soles end a little above its foot line: the dark sits there.
-  soft(g, x, a.at.y - a.at.size * 0.024, rx * 1.2, 0.72 * k);
 }
 
 /** The sleeper's z's: each rises, sways and fades. */
@@ -291,11 +270,11 @@ export async function makeFilm() {
     look(c, t);
     gift(c, GOLD_GIFT);
     gift(c, VIOLET_GIFT);
-    shadow(c, v);
+    friendShadow(c, v);
     put(c, v);
     cord(c, spot(v, "tail", PLUG), t);
-    gift(c, RED_GIFT, false);
-    ellipse(c, su.at.x, su.at.y + 1, 58, 10, "rgba(80,8,24,.42)");
+    gift(c, GREEN_GIFT, false);
+    shadowOnBox(c, GREEN_GIFT, su.at.x, su.at.y - 5, 78);
     put(c, su);
     boxShadow(c, ASTRABUN_BOX);
     boxInside(c, ASTRABUN_BOX);
@@ -306,17 +285,21 @@ export async function makeFilm() {
     put(c, as);
     c.restore();
     boxSides(c, ASTRABUN_BOX);
-    lid(c, 262, 1494, 176, BLUE);
-    soft(c, SNOWMAN.x + 4, SNOWMAN.foot - 3, 112, 0.7);
-    drawSnowman(c, SNOWMAN.x, SNOWMAN.foot, snowmanAt(t));
-    shadow(c, gl, 0.15);
+    gift(c, LID, false);
+    c.save();
+    c.translate(SNOWMAN.x, SNOWMAN.foot);
+    c.scale(SNOWMAN.size, SNOWMAN.size);
+    roundShadow(c, 4, -3, 112);
+    drawSnowman(c, 0, 0, snowmanAt(t));
+    c.restore();
+    friendShadow(c, gl, 0.15);
     put(c, gl);
-    shadow(c, py);
+    friendShadow(c, py);
     put(c, py);
     const bx = ballX(t);
-    soft(c, bx + 4, BALL_FOOT - 3, BALL_R * 1.2, 0.75);
+    roundShadow(c, bx, BALL_FOOT - 1, BALL_R * 1.2);
     snowball(c, bx, BALL_FOOT, BALL_R, (bx - BALL_FROM) / BALL_R);
-    shadow(c, wo);
+    friendShadow(c, wo, 0.35, -0.07);
     put(c, wo);
 
     shape.g.globalCompositeOperation = "copy";
@@ -356,9 +339,9 @@ export async function makeFilm() {
     if (t > HOME - 2)
       flake(
         g,
-        nose.x + (1 - down) * 70 + Math.sin(down * 9) * 26 * (1 - down),
-        nose.y - (1 - down) * 330,
-        13,
+        nose.x + 27 + (1 - down) * 70 + Math.sin(down * 9) * 26 * (1 - down),
+        nose.y - 22 - (1 - down) * 330,
+        17,
         (1 - down) * 4,
         ease(t, HOME - 2, HOME - 1.6),
       );
@@ -379,7 +362,7 @@ export async function makeFilm() {
       head(wo, 165, 110),
       head(su, 130, 90),
       head(py, 185, 125),
-      [SNOWMAN.x, 1375, 95],
+      [SNOWMAN.x, SNOWMAN.foot - 140, 90],
     ]);
 
     g.setTransform(1, 0, 0, 1, 0, 0);

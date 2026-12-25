@@ -9,9 +9,9 @@ const WORDS = "MERRY CHRISTMAS";
 const MARK_WORDS = ["TUSSLE", "TAILS"] as const;
 const S = 2;
 /** The words' line. */
-const LINE_Y = 374;
-/** The wordmark under it, clear of the star (its top is at 492). */
-const MARK_Y = 394;
+const LINE_Y = 368;
+/** The wordmark under it, clear of the star at rest. */
+const MARK_Y = 387;
 
 export async function loadFonts() {
   const faces = [

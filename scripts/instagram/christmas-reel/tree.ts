@@ -15,6 +15,7 @@ import {
   putStill,
   snowOn,
   spring,
+  STILL,
   still,
   type G,
 } from "./kit";
@@ -24,9 +25,9 @@ const X = 540;
 const FOOT = 1316;
 /** The Plaza's pine is 108 wide and 1.55 as tall. */
 const PINE = 108;
-const GROW = 4.55;
+const GROW = 3.55;
 const TOP = FOOT - (PINE * 1.55 + 2) * GROW;
-const BOTTOM = 1196;
+const BOTTOM = 1222;
 export const STAR_AT = { x: X, y: TOP - 4 };
 
 /** Half the tree's width at a height, inside its boughs' tips. */
@@ -44,14 +45,14 @@ interface Bulb {
 }
 /** The string: rows that sag across the front, each joined to the next
  *  behind the tree, from the bottom left up. */
-const ROWS = 9;
+const ROWS = 8;
 function rowPoint(row: number, u: number) {
   const t = row / (ROWS - 1);
-  const y = lerp(BOTTOM - 34, TOP + 74, t ** 0.94);
+  const y = lerp(BOTTOM - 28, TOP + 60, t ** 0.94);
   const w = half(y) * 0.95;
   // Every row climbs to the right: the string winds one way round.
-  const climb = lerp(30, 12, t) * (u - 0.5);
-  const sag = lerp(34, 12, t) * (1 - (2 * u - 1) ** 2);
+  const climb = lerp(24, 10, t) * (u - 0.5);
+  const sag = lerp(27, 10, t) * (1 - (2 * u - 1) ** 2);
   return { x: X - w + 2 * w * u, y: y + sag - climb };
 }
 const BULBS: Bulb[] = [];
@@ -60,7 +61,7 @@ const BULBS: Bulb[] = [];
   for (let r = 0; r < ROWS; r++) {
     const a = rowPoint(r, 0),
       b = rowPoint(r, 1);
-    const n = Math.max(3, Math.round((b.x - a.x) / 37));
+    const n = Math.max(3, Math.round((b.x - a.x) / 32));
     for (let i = 0; i <= n; i++)
       all.push({ ...rowPoint(r, i / n), warm: hash(all.length, 31) });
   }
@@ -90,7 +91,7 @@ for (let r = 0; r < ROWS - 1; r++) {
     BAUBLES.push({
       x: lerp(a.x, b.x, 0.5) + (hash(r * 9 + i, 41) - 0.5) * 12,
       y: lerp(a.y, b.y, 0.52),
-      r: lerp(14.5, 9.5, r / ROWS),
+      r: lerp(12.5, 8.5, r / ROWS),
       red: (i + r) % 2 === 0,
     });
   }
@@ -151,10 +152,9 @@ function paintTree() {
     };
     pine(g as never, PINE, 40);
   });
-  const caps = snowOn(bare, 30, { gap: 14, salt: 3, above: 4 });
-  return still((g) => {
-    putStill(g, bare);
-    // Snow in the tree's own folds: on the outer boughs, along each tier.
+  const caps = snowOn(bare, 24, { gap: 12, salt: 3, above: 4 });
+  // Snow in the tree's own folds: on the outer boughs, along each tier.
+  const snow = still((g) => {
     g.save();
     g.translate(X, FOOT);
     g.scale(GROW, GROW);
@@ -175,7 +175,9 @@ function paintTree() {
     });
     g.restore();
     putStill(g, caps);
-    // The string itself.
+  });
+  // The string itself, and all that hangs on it.
+  const trim = still((g) => {
     g.strokeStyle = "rgba(26,44,34,.75)";
     g.lineWidth = 2;
     for (let r = 0; r < ROWS; r++) {
@@ -192,10 +194,12 @@ function paintTree() {
       ellipse(g, b.x, b.y, 4, 5, "#8d7a5c");
     }
   });
+  return { boughs: bare, snow, trim };
 }
 
-/** `art` in a light: multiplied by `tint`, keeping its own shape. */
-function graded(art: HTMLCanvasElement, tint: string) {
+/** `art` in a light: multiplied by `tint`, keeping its own shape, and warmed
+ *  round each bulb (`warm` 0 to 1, `reach` px). */
+function graded(art: HTMLCanvasElement, tint: string, warm = 0, reach = 46) {
   const { c, g } = canvas(art.width, art.height);
   g.drawImage(art, 0, 0);
   g.globalCompositeOperation = "multiply";
@@ -203,29 +207,32 @@ function graded(art: HTMLCanvasElement, tint: string) {
   g.fillRect(0, 0, c.width, c.height);
   g.globalCompositeOperation = "destination-in";
   g.drawImage(art, 0, 0);
+  if (!warm) return c;
+  g.globalCompositeOperation = "source-atop";
+  g.scale(STILL, STILL);
+  for (const b of BULBS) {
+    const f = g.createRadialGradient(b.x, b.y, 0, b.x, b.y, reach);
+    f.addColorStop(0, `rgba(255,206,112,${warm})`);
+    f.addColorStop(0.4, `rgba(255,190,92,${warm * 0.38})`);
+    f.addColorStop(1, "rgba(255,180,80,0)");
+    g.fillStyle = f;
+    g.fillRect(b.x - reach, b.y - reach, reach * 2, reach * 2);
+  }
   return c;
 }
 
 export function makeTree() {
-  const art = paintTree();
-  const dark = graded(art, "#66749f");
-  // Lit by its own bulbs: warm close to each, deep green between.
-  const lit = graded(art, "#d9cdb0");
-  {
-    const g = lit.getContext("2d")!;
-    g.save();
-    g.scale(2, 2);
-    g.globalCompositeOperation = "source-atop";
-    for (const b of BULBS) {
-      const f = g.createRadialGradient(b.x, b.y, 0, b.x, b.y, 46);
-      f.addColorStop(0, "rgba(255,206,112,.62)");
-      f.addColorStop(0.4, "rgba(255,190,92,.24)");
-      f.addColorStop(1, "rgba(255,180,80,0)");
-      g.fillStyle = f;
-      g.fillRect(b.x - 46, b.y - 46, 92, 92);
-    }
-    g.restore();
-  }
+  const { boughs, snow, trim } = paintTree();
+  const stack = (...layers: HTMLCanvasElement[]) =>
+    still((g) => layers.forEach((c) => putStill(g, c)));
+  const dark = graded(stack(boughs, snow, trim), "#66749f");
+  // Lit by its own bulbs: the needles stay green and the snow white, each
+  // warm only close to a bulb.
+  const lit = stack(
+    graded(boughs, "#d3dcc0", 0.5, 38),
+    graded(snow, "#fbf4ec", 0.42, 20),
+    graded(trim, "#f0e6d4", 0.2, 30),
+  );
   const climbing = canvas(lit.width, lit.height);
 
   return {
@@ -286,14 +293,14 @@ export function makeTree() {
 function drift(g: G, on: number) {
   g.save();
   g.filter = "blur(9px)";
-  ellipse(g, X, FOOT + 2, 165, 17, "rgba(66,80,138,.4)");
+  ellipse(g, X, FOOT + 2, 140, 15, "rgba(66,80,138,.4)");
   g.restore();
   const y = FOOT + 9;
   const f = g.createLinearGradient(0, y - 20, 0, y + 6);
   const mix = (a: number[], b: number[]) =>
     `rgb(${a.map((v, i) => Math.round(lerp(v, b[i], on))).join(",")})`;
   f.addColorStop(0, mix([150, 162, 212], [247, 238, 222]));
-  f.addColorStop(1, mix([128, 138, 190], [214, 206, 208]));
+  f.addColorStop(1, mix([128, 138, 190], [232, 222, 214]));
   g.fillStyle = f;
   g.beginPath();
   g.moveTo(X - 62, y + 5);
@@ -301,7 +308,9 @@ function drift(g: G, on: number) {
   g.bezierCurveTo(X, y - 11, X + 10, y - 19, X + 25, y - 16);
   g.bezierCurveTo(X + 38, y - 11, X + 46, y - 3, X + 64, y + 5);
   g.quadraticCurveTo(X, y + 13, X - 62, y + 5);
+  g.filter = "blur(1.5px)";
   g.fill();
+  g.filter = "none";
 }
 /** Soft long rays that turn very slowly. */
 function rays(g: G, x: number, y: number, on: number, t: number) {

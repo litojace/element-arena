@@ -59,6 +59,44 @@ function twig(g: G, x: number, y: number, a: number, len: number) {
   }
   g.restore();
 }
+/** Where the bottom has begun to run: soft lumps lying round its foot. */
+function slump(g: G, x: number, foot: number, rx: number, m: number) {
+  const w = rx * 1.04,
+    n = 7;
+  g.save();
+  g.globalAlpha = clamp01(m * 2);
+  const f = g.createLinearGradient(0, foot - 22 * m, 0, foot + 7);
+  f.addColorStop(0, "#e6edfa");
+  f.addColorStop(0.5, "#dde6f7");
+  f.addColorStop(1, "#b4c4e4");
+  // One outline round them all, then their snow over it.
+  for (const [grow, fill] of [
+    [2, LINE],
+    [0, f],
+  ] as const) {
+    g.save();
+    // The outline stops where the lumps melt into the body above them.
+    if (grow) {
+      g.beginPath();
+      g.rect(x - 200, foot - 7, 400, 60);
+      g.clip();
+    }
+    for (let i = 0; i < n; i++) {
+      const u = (2 * i) / (n - 1) - 1;
+      const r = (15 + 5 * (i % 2)) * lerp(0.6, 1, m);
+      ellipse(
+        g,
+        x + u * (w - r),
+        foot - 3 + 5 * (1 - u * u),
+        r * 1.25 + grow,
+        r * 0.62 + grow,
+        fill,
+      );
+    }
+    g.restore();
+  }
+  g.restore();
+}
 /** A drop of water, its tip up. */
 function drop(g: G, x: number, y: number, r: number, alpha: number) {
   g.save();
@@ -90,6 +128,7 @@ export function drawSnowman(g: G, x0: number, foot: number, s: SnowmanMood) {
     ellipse(g, x0 + 2, foot - 2, w, h, "#7fa6d8");
     ellipse(g, x0 + 2, foot - 4, w - 5, h - 3.5, "#a8cdf0");
     ellipse(g, x0 - w * 0.42, foot + 2, w * 0.24, 2.6, "rgba(255,255,255,.8)");
+    ellipse(g, x0 + 2, foot + 2, 74 + 14 * m, 11, "rgba(58,84,146,.45)");
     g.restore();
   }
   const rx = lerp(69, 80, m),
@@ -102,27 +141,7 @@ export function drawSnowman(g: G, x0: number, foot: number, s: SnowmanMood) {
   const armY = by - ry * 0.32;
   twig(g, x + rx * 0.82, armY, lerp(-0.85, 0.95, m), 52);
   ball(g, x, by, rx, ry);
-  // The slumped skirt where the bottom has begun to run.
-  if (m > 0.05) {
-    g.save();
-    g.globalAlpha = clamp01(m * 2);
-    g.fillStyle = "#dfe8f8";
-    g.beginPath();
-    const w = rx * 1.06;
-    g.moveTo(x - w, foot - 1);
-    for (let i = 0; i <= 8; i++) {
-      const px = x - w + (2 * w * i) / 8;
-      g.quadraticCurveTo(
-        px - w / 8,
-        foot - (i % 2 ? 26 : 18) * m,
-        px,
-        foot - (i % 2 ? 4 : 9) * m,
-      );
-    }
-    g.quadraticCurveTo(x, foot + 9, x - w, foot - 1);
-    g.fill();
-    g.restore();
-  }
+  if (m > 0.05) slump(g, x, foot, rx, m);
   // Coal buttons.
   for (const k of [-0.36, 0.06, 0.46]) {
     const bx = x - 7,

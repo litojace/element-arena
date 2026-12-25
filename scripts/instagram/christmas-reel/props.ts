@@ -1,6 +1,7 @@
 /** The things round the tree: presents, Astrabun's box, the big snowball,
  *  the tail's flame. All drawn with form: light from above left. */
 import { clamp01, ellipse, lerp, type G } from "./kit";
+import { boxShadow } from "./shadows";
 
 interface Paper {
   lit: string;
@@ -12,15 +13,15 @@ interface Paper {
   band: string;
   bandDeep: string;
 }
-export const RED: Paper = {
-  lit: "#f2525a",
-  mid: "#d62f3a",
-  deep: "#a81e30",
-  side: "#8b1729",
-  top: "#f37a78",
-  line: "#5a1020",
-  band: "#ffd76a",
-  bandDeep: "#cf962d",
+export const GREEN: Paper = {
+  lit: "#5cb877",
+  mid: "#3f9a5a",
+  deep: "#2a7443",
+  side: "#1f5a34",
+  top: "#84cf98",
+  line: "#113a22",
+  band: "#fff3c4",
+  bandDeep: "#d3bb80",
 };
 export const BLUE: Paper = {
   lit: "#62b4ff",
@@ -69,20 +70,6 @@ const poly = (g: G, ...p: [number, number][]) => {
   for (const q of p) g.lineTo(...q);
   g.closePath();
 };
-export function boxShadow(g: G, b: Box) {
-  g.save();
-  g.filter = "blur(7px)";
-  poly(
-    g,
-    [b.x - 6, b.foot + 5],
-    [b.x + b.w + 6, b.foot + 7],
-    [b.x + b.w + b.dx + 34, b.foot - b.dy + 6],
-    [b.x + b.w * 0.6, b.foot - b.dy],
-  );
-  g.fillStyle = "rgba(62,76,138,.42)";
-  g.fill();
-  g.restore();
-}
 export function boxSides(g: G, b: Box) {
   const { x, foot, w, h, dx, dy, paper: p } = b;
   const top = foot - h;
@@ -238,45 +225,6 @@ export function boxInside(g: G, b: Box) {
   g.lineJoin = "round";
   g.stroke();
 }
-/** The box's lid, lying tipped against its front corner in the snow. */
-export function lid(g: G, x: number, foot: number, w: number, p: Paper) {
-  g.save();
-  g.filter = "blur(6px)";
-  ellipse(g, x + 8, foot + 2, w * 0.56, 11, "rgba(62,76,138,.42)");
-  g.filter = "none";
-  g.translate(x, foot);
-  g.rotate(-0.2);
-  const h = 26,
-    d = 30;
-  g.strokeStyle = p.line;
-  g.lineWidth = 2.4;
-  g.lineJoin = "round";
-  poly(
-    g,
-    [-w / 2, -h],
-    [-w / 2 + 26, -h - d],
-    [w / 2 + 14, -h - d],
-    [w / 2, -h],
-  );
-  g.fillStyle = p.top;
-  g.fill();
-  g.stroke();
-  const f = g.createLinearGradient(0, -h, 0, 0);
-  f.addColorStop(0, p.lit);
-  f.addColorStop(1, p.deep);
-  g.beginPath();
-  g.rect(-w / 2, -h, w, h);
-  g.fillStyle = f;
-  g.fill();
-  g.stroke();
-  const bw = w * 0.06;
-  g.fillStyle = p.band;
-  g.fillRect(-bw, -h, bw * 2, h);
-  poly(g, [-bw, -h], [-bw + 20, -h - d], [bw + 20, -h - d], [bw, -h]);
-  g.fill();
-  g.restore();
-}
-
 /** The big snowball, turned by `roll` radians: its dents go round with it. */
 export function snowball(
   g: G,
