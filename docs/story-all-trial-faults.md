@@ -39,6 +39,8 @@ branch is named (that branch is PR #1675).
     **"Connection lost" for a second as the game opens**: the client connected
     twice, and Socket.IO closes a connection that asks to join again.
     `account-wiring.ts`.
+13. FIXED (161d3eda5). **A trail could open on black under its stops**: 5 of 21
+    openings here on a busy machine, 0 of 21 after. `trail-view.ts`.
 
 ### Closing the app in a stage
 
@@ -61,9 +63,14 @@ Songs and comics are not given back while the game is open: +180 MB over three
 chapters here. An iPhone closes a page that takes too much; how much is too
 much was not measured.
 
-Known gap, not a fault: the 24-star prize is still coins in chapters 2 to 7 (its
-knockout finish is #1667). The packs of chapters 5, 6 and 7 are in (#1669), each
-in its chapter's 6-star chest.
+Every prize is in: the packs of chapters 5, 6 and 7 (#1669), each in its
+6-star chest, and the seven Keepers' knockout finishes (#1667 and
+`claude/knockout-finishes-five`), each in its 24-star chest, chapter 1's
+beside its entrance.
+
+LEFT, for whoever merges last: with every part in, `battle/arena-scene.ts` has
+3,780 lines, over its cap of 3,760 (`file-size-cap.test.ts`; no branch is over
+it alone). Left red here.
 
 ## Chapter 2
 
@@ -87,11 +94,10 @@ jumped between dusk and bedtime, and planters half over the trail.
 
 ## Chapter 6
 
-1. LEFT. `chapter-6-opening.ts` lacks its second "Previously" page (Prismell),
-   which its own comment promises once chapter 5's comics are there. They are:
-   `previously(...)`, as chapter 7's opening does. Its three lines
-   (`story.ch6.previously`, `before.yourFace`, `before.askIt`) are written in
-   every language and unused.
+1. FIXED on `claude/story-ch6-previously` (cdfdd92eb, which holds
+   `claude/story-chapter-6` at e5fb9f000): the opening's second "Previously"
+   page. It needs chapter 5's comics, so it goes in after them. Read whole in
+   the eight settings.
 2. FIXED on `claude/story-chapter-6` (46690a949): a speech tail, the embers and
    steps that stayed on for a calm page, two Spanish words, and "hah-hah-hah"
    and "pff" over faces.
