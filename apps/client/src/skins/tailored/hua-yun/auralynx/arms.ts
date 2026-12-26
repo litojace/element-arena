@@ -34,22 +34,28 @@ const HELD = {
     wrist: [69.8, 135],
   },
 } as const;
+/** Its outer sticks lie over the wrist. */
 const fan = (view: TailorView): TailoredLayers =>
-  onStick(view, HELD, PAW, (k, { foot }) =>
-    slungProp(
-      "taiji-fan",
-      foldingFan(k, {
-        rivet: foot,
-        reach: 34,
-        ...(view.armsDir !== "up"
-          ? { from: -184, to: -72 }
-          : { from: -108, to: 4 }),
-        silk: RED,
-        edge: GOLD,
-        stick: BAMBOO,
-        ink: INK,
-      }),
-    ),
+  onStick(
+    view,
+    HELD,
+    PAW,
+    (k, { foot }) =>
+      slungProp(
+        "taiji-fan",
+        foldingFan(k, {
+          rivet: foot,
+          reach: 34,
+          ...(view.armsDir !== "up"
+            ? { from: -184, to: -72 }
+            : { from: -108, to: 4 }),
+          silk: RED,
+          edge: GOLD,
+          stick: BAMBOO,
+          ink: INK,
+        }),
+      ),
+    true,
   );
 export const arms = (view: TailorView): TailoredLayers =>
   holding(sleeves(view), fan(view));

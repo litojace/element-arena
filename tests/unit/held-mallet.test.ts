@@ -42,7 +42,7 @@ describe("the arm drawn without its mallet", () => {
       ]),
     );
 
-  it.each([undefined, "full-moon"])(
+  it.each([undefined, "mochi-maker"])(
     "is there from every side, in %s",
     (collection) => {
       const art = drawn(collection);
@@ -63,6 +63,7 @@ describe("the arm drawn without its mallet", () => {
 
   it.each([
     "goldmend",
+    "full-moon",
     "stars-stripes",
     "hon-viet",
     "alma-mexicana",

@@ -71,7 +71,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.hon-viet.skinText":
     "Một hình tượng văn hóa Việt trong trang phục đầy đủ, đạo cụ kể chuyện, hoa văn phát sáng, màn trống đồng ra sân và múa rối nước ăn mừng",
   "shop.collection.hero-squad.skinText":
-    "Bộ đồ siêu anh hùng nguyên bản khoe sức mạnh riêng, huy hiệu ngực phát sáng và đồ nghề lấp lánh",
+    "Bộ đồ siêu anh hùng nguyên bản với đồ nghề hợp sức mạnh riêng, một đốm sáng nhỏ trên trang phục và vệt sao lấp lánh",
   "shop.collection.neon-campus.skinText":
     "Một câu lạc bộ trường riêng, đủ đồ nghề và có món phát sáng xịn xò",
   "shop.collection.stars-stripes.skinText":

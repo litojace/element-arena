@@ -66,7 +66,9 @@ export const armoredArms = (
   };
   return {
     // The free hand wears the same glove, closed along its own arm.
-    [free.part]: armored(free, fistAt(free.arm.spine)),
+    ...(free && {
+      [free.part]: armored(free, fistAt(free.arm.spine)),
+    }),
     ...(holding && {
       [holding.part]: {
         // Both gloves are one size: the arm's own.
