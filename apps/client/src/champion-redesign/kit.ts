@@ -12,10 +12,13 @@ const f = (v: number) => +v.toFixed(2);
 /** An outlined shape (the renderer's own outline), or a bare one. */
 export const path = (d: string, fill: string, extra = "") =>
   `<path d="${d}" fill="${fill}"${extra}/>`;
-/** An outline with no fill; `kind` names it for the skins that restyle it. */
-export const edged = (d: string, kind?: MarkKind) => {
+/**
+ * An outline with no fill; `kind` names it for the skins that restyle it, and
+ * `at` is what they go by where the outline itself doesn't say it.
+ */
+export const edged = (d: string, kind?: MarkKind, at?: readonly number[]) => {
   const edge = `<path d="${d}" fill="none"/>`;
-  return kind ? mark(edge, kind) : edge;
+  return kind ? mark(edge, kind, at) : edge;
 };
 /** A shape with no outline. */
 export const flat = (d: string, fill: string, opacity = 1) =>
@@ -157,11 +160,17 @@ export function definitions(prefix: string) {
         outline = d,
         extra = "",
         kind,
-      }: { outline?: string; extra?: string; kind?: MarkKind } = {},
+        at,
+      }: {
+        outline?: string;
+        extra?: string;
+        kind?: MarkKind;
+        at?: readonly number[];
+      } = {},
     ) {
       const id = `${prefix}-clip${clips++}`;
       defs.add(`<clipPath id="${id}"><path d="${d}"/></clipPath>`);
-      return `<path d="${d}" fill="${fill}" stroke="none"${extra}/><g clip-path="url(#${id})" stroke="none">${inner}</g>${outline ? edged(outline, kind) : ""}`;
+      return `<path d="${d}" fill="${fill}" stroke="none"${extra}/><g clip-path="url(#${id})" stroke="none">${inner}</g>${outline ? edged(outline, kind, at) : ""}`;
     },
     /**
      * Art that runs on under another part, stopped a few units inside what

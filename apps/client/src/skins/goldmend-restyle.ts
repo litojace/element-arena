@@ -75,6 +75,12 @@ const over = (m: Marked, art: string, kind: RestyleKind) => {
   return m.svg + tag(kind, t ? `<g transform="${t}">${art}</g>` : art);
 };
 const boxOfShape = (m: Marked) => boxOf(svgPoints(m.svg));
+/** The same of what shows of it, where the drawing says so (`mark`'s `at`). */
+const boxShown = (m: Marked) => {
+  if (m.at?.length !== 4) return boxOfShape(m);
+  const [x, y, w, h] = m.at as [number, number, number, number];
+  return { x0: x - w / 2, y0: y - h / 2, x1: x + w / 2, y1: y + h / 2 };
+};
 
 /** A gold rim along each lobe's outline: a wing's edge, a shell's or stone's rim. */
 const gildLobes: Restyle = (layer, c) =>
@@ -241,7 +247,7 @@ const centred =
   (layer, c) => {
     const lobe = findMarks(layer, "lobe")[0];
     if (!lobe || c.stage < 3) return layer;
-    const b = boxOfShape(lobe);
+    const b = boxShown(lobe);
     const w = b.x1 - b.x0,
       h = b.y1 - b.y0;
     const squash = c.k.side ? 0.62 : 1;

@@ -26,6 +26,16 @@ describe("Skyline Lance", () => {
     expect(thrown(from, far, 0, 0, true).flown, "less motion").toBe(1);
   });
 
+  it("goes into the floor only once its point is there, never cut before", () => {
+    for (let t = 0; t <= 0.3; t += FRAME / 4) {
+      const { tip, back, sunk } = thrown(from, far, 0, t, false),
+        // Where its point is, whole.
+        point = tip.y + back.y * sunk;
+      if (sunk > 0.5) expect(far.y - point, `at ${t}`).toBeLessThan(1.5);
+    }
+    expect(thrown(from, far, 0, 0.3, false).sunk).toBeGreaterThan(10);
+  });
+
   it("leaves the whole lane it warned of to fade: no cut end", () => {
     const longest = (made: ReturnType<typeof fakeScene>) =>
         Math.max(

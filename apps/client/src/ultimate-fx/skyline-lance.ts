@@ -1,5 +1,5 @@
 import type Phaser from "phaser";
-import type { Ability } from "@arena/shared";
+import { RULES, type Ability } from "@arena/shared";
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
 import { mixColour } from "../animation/colour-cycle";
 import { smoothstep } from "../animation/fade-curves";
@@ -40,13 +40,19 @@ const AHEAD = 92,
  */
 const FLIES = 0.034,
   THROWN = 0.031;
-/** Seconds to drop its point from where it flew to the floor. */
-const DROPS = 0.05;
+/** Seconds until it leans in the floor, and until its point has got there:
+ * whole until then, it goes in only after. */
+const DROPS = 0.1,
+  TOUCHES = 0.05;
+/** How far past where the server stopped it its point goes, at least. */
+const PAST = 14;
 const STANDS = 0.55;
 const GONE = 1.15;
 
 /* The lance, back from its tip at 0 (world units, at its plain width). */
 const POINT = 48;
+/** How long the shaft's own two ends are drawn out. */
+const SPIKE = 12;
 const LONG = 158;
 /** Where the air it tore begins behind its tip: hidden under its feathers. */
 const TORN = 84;
@@ -85,17 +91,22 @@ function lance(g: G, p: Pose, color: number) {
     fade = p.alpha * (1 - p.loose);
   // The shaft, from its tail to the collar.
   if (fade > 0) {
-    // Its ink goes round its two ends as well.
-    const bar = (o0: number, o1: number, c: number, inset: number) =>
-      tail - from > inset * 2 &&
-      g
-        .fillStyle(c, fade)
-        .fillPoints([
-          at(from + inset, o0),
-          at(from + inset, o1),
-          at(tail - inset, o1),
-          at(tail - inset, o0),
-        ]);
+    // Its ink goes round its two ends as well, each drawn out to a point: until
+    // the crystal and the feathers are there, they are all there is to see.
+    const bar = (o0: number, o1: number, c: number, inset: number) => {
+      const point = Math.min(SPIKE, (tail - from) / 2) - inset;
+      if (point <= 0) return;
+      const front = from + inset,
+        back = tail - inset;
+      g.fillStyle(c, fade).fillPoints([
+        at(front, 0),
+        at(front + point, o0),
+        at(back - point, o0),
+        at(back, 0),
+        at(back - point, o1),
+        at(front + point, o1),
+      ]);
+    };
     bar(-4.6, 4.6, INK, 0);
     bar(-3, 3, color, 1.6);
     bar(0.4 * lit, 2.6 * lit, PALE, 1.6);
@@ -319,7 +330,9 @@ export function thrown(
       x: axis.x - axis.y * shiver,
       y: axis.y + axis.x * shiver - rise * lean,
     },
-    sunk = DEEP * lean,
+    down = flown < 1 ? 0 : reduced ? 1 : smoothstep(0, TOUCHES, stood),
+    sunk =
+      DEEP * (reduced ? 1 : smoothstep(TOUCHES, TOUCHES + DROPS / 2, stood)),
     // It flies as high as it was held, then its point drops to the floor.
     high = foot.y - LIFT - FEET + 5,
     // What shows of it ends at the floor: its point is `sunk` past there.
@@ -328,7 +341,7 @@ export function thrown(
       y:
         hand.y +
         (high - hand.y) * flown +
-        (foot.y - high) * lean -
+        (foot.y - high) * down -
         back.y * sunk,
     };
   return { tip, back, sunk, flown, stood };
@@ -370,6 +383,23 @@ function wake(
   slip(r * 0.42 * (1 - k * 0.6), PALE, 0.6);
 }
 
+/**
+ * How far past `end`, where its edge touched theirs, its point has to go to be
+ * in whoever stopped it: at the hit it is seen in them, not short of them.
+ */
+function pastEnd(fx: Fx, end: Pt, way: Pt, radius: number) {
+  const touches = radius + RULES.radius * 1.5;
+  let past = PAST;
+  for (const at of fx.fighters()) {
+    const x = at.x - end.x,
+      y = at.y - end.y,
+      ahead = x * way.x + y * way.y,
+      aside = Math.abs(x * way.y - y * way.x);
+    if (ahead < touches && aside < touches) past = Math.max(past, ahead);
+  }
+  return past;
+}
+
 export function skylineLance(
   scene: Phaser.Scene,
   a: Ability,
@@ -388,7 +418,8 @@ export function skylineLance(
     from = { x, y: y - LIFT },
     end = { x: tx, y: ty - LIFT },
     // It drives into the floor just past where it was stopped.
-    foot = { x: tx + cos * 14, y: ty + sin * 14 + FEET - 5 },
+    past = pastEnd(fx, { x: tx, y: ty }, { x: cos, y: sin }, a.radius),
+    foot = { x: tx + cos * past, y: ty + sin * past + FEET - 5 },
     lasts = fx.reduced ? 0.7 : GONE;
   fx.ultimate(color, 900);
   fx.shake(260, 0.007);
@@ -443,13 +474,15 @@ export function skylineLance(
       color,
     );
     // The floor breaks as its point gets there, not while it is over it.
-    if (stood < DROPS / 2 && !fx.reduced) return;
+    if (stood < TOUCHES && !fx.reduced) return;
     if (!landed) {
       landed = true;
       strikes(fx, foot, dir, color);
     }
     // Its hole, and its shade lying along the floor behind it.
-    const shade = 1 - smoothstep(STANDS, lasts, t);
+    const shade =
+      (fx.reduced ? 1 : smoothstep(0, 0.06, stood - TOUCHES)) *
+      (1 - smoothstep(STANDS, lasts, t));
     footShade(fx, foot.x, foot.y, 22, shade);
     leaf(
       fx.floorSolid,
