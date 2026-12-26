@@ -1,4 +1,4 @@
-import { collectionScene } from "./scene";
+import { collectionArrival, collectionScene } from "./scene";
 import type { LegendMoments } from "./moment";
 import { TAU, easeOutBack, SAND, SUN_GOLD, SUN_LAPIS } from "../legend-shapes";
 import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
@@ -67,5 +67,6 @@ export const SUN_DYNASTY: LegendMoments = {
         .strokeEllipse(f.x, f.ground, r * 1.2, r * 1.2 * flat);
     },
   },
+  arrive: collectionArrival("sun-dynasty"),
   win: collectionScene("sun-dynasty"),
 };

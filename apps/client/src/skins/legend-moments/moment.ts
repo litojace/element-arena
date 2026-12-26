@@ -20,7 +20,11 @@ export interface Moment {
   draw?: (f: Frame, k: number) => void;
 }
 export interface LegendMoments {
+  /** Its mark on the ground at the feet: where its big entrance is out, or
+   *  its collection has none. */
   land: Moment;
+  /** Its entrance, a scene of its own (legend-entrances/). */
+  arrive?: Moment;
   win: Moment;
   /** The champion's own motif comes out with both (epic-signature-fx.ts). */
   summonsMotif?: true;

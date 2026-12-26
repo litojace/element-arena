@@ -15,10 +15,12 @@ import {
 import type { DrawnVictory } from "../signature/victory";
 import { bodyGlow, catchFlare, lightAt, type PearlLight } from "./dragon-glow";
 import { dragonHead } from "./dragon-head";
+import { dragonLegs } from "./dragon-legs";
 
 /**
  * Hua Yun's victory: a silk dance dragon chases its pearl round the winner,
- * up at one side, over their head and down the other, and turns to face it. Then
+ * up at one side, over their head in two humps and down the other, and turns
+ * to face it. Then
  * it catches it: the pearl drops into its jaws, and its light runs down the
  * whole dragon, from the throat to the tail, each fin standing up in gold as
  * it passes (dragon-glow.ts).
@@ -40,25 +42,28 @@ const RED = { ink: 0x4a0b16, base: 0xe02f3f, shade: 0xa51729 };
 const FLAME = 0xff7a26;
 const PEARL = { ink: 0x8a5a86, base: 0xfff3f6, shade: 0xe9c3dd };
 
-/** The way it takes, tail end first: up at one side, over the winner's head
- *  under the bar, and down the other side, clear of the winner's own ring. */
+/** The way it takes, tail end first: up at one side, over in two humps as a
+ *  dance dragon on its poles, the higher one over the winner's head under the
+ *  bar, and down the other side. Its body runs through them, so the humps
+ *  travel along it as it goes. */
 const WAY: Pt[] = [
-  { x: -58, y: -50 },
-  { x: -68, y: -35 },
-  { x: -92, y: -37 },
-  { x: -100, y: -58 },
-  { x: -80, y: -74 },
-  { x: -44, y: -78 },
-  { x: 0, y: -78.5 },
-  { x: 44, y: -78 },
-  { x: 88, y: -73 },
-  { x: 106, y: -56 },
+  { x: -112, y: -34 },
+  { x: -118, y: -56 },
+  { x: -100, y: -77 },
+  { x: -76, y: -70 },
+  { x: -54, y: -50 },
+  { x: -30, y: -62 },
+  { x: 0, y: -80 },
+  { x: 30, y: -66 },
+  { x: 52, y: -53 },
+  { x: 78, y: -70 },
+  { x: 104, y: -62 },
   { x: 88, y: -39 },
 ];
 /** `dance`: how much stronger than at rest its ripple runs. */
 const line = (from: number, to: number, t: number, dance: number) =>
-  Array.from({ length: 24 }, (_, i) => {
-    const k = from + ((to - from) * i) / 23,
+  Array.from({ length: 38 }, (_, i) => {
+    const k = from + ((to - from) * i) / 37,
       p = curveAt(WAY, k);
     return {
       x: p.x + 2.2 * Math.cos(t * 5 - k * 12),
@@ -146,6 +151,7 @@ function body(
     wide = (k: number) =>
       (12 * Math.min(1, 0.25 + k * 3.4) + 2.6 * light.glow(k)) * s.u,
     n = plain ? 28 : 44;
+  dragonLegs(g, s, at, wide, t);
   fins(g, s, at, wide, t, light, plain);
   // The tail's plume.
   const tail = at[0],
@@ -289,7 +295,7 @@ function headOf(g: G, s: Stage, path: Pt[], t: number, plain: boolean) {
       turned,
     ),
     // Its horns pass under the winner's bar; past it, it comes nearer.
-    mix(1.04, 1.18, turned),
+    mix(1, 1.18, turned),
     {
       gape: gapeAt(t),
       t,

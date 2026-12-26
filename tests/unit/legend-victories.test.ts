@@ -86,10 +86,10 @@ describe("Legendary skins' victories", () => {
     const { draw, still } = LEGEND_VICTORIES["stars-stripes"];
     const { g, reach } = outlineRecorder(FAINTEST);
     draw(g as never, 0, 0, 1, still, WORLD_ART.groundY);
-    // The lower points of the two small ones, under everything else, reach
-    // as far on both sides (it was 73 and 66).
-    const { left, right } = reach(4, 14);
-    expect(left).toBeGreaterThan(70);
+    // The two small ones, outermost and well over the stripes, reach as far
+    // on both sides (it was 73 and 66).
+    const { left, right } = reach(-79, -59);
+    expect(left).toBeGreaterThan(125);
     expect(Math.abs(left - right)).toBeLessThan(2);
   });
 

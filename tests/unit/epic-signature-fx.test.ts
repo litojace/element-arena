@@ -57,6 +57,12 @@ function frame(
   } as FxContext;
   return { ctx, commands, emit };
 }
+/** As it lands or wins. A collection with an entrance of its own lands with its
+ *  mark at the feet only where that is out (legend-moments/). */
+const told = (moment: "greeting" | "celebrating"): Partial<FxContext> => ({
+  [moment]: true,
+  ...(moment === "greeting" && { sceneOut: "worn" as const }),
+});
 const finite = (commands: unknown[][]) =>
   commands.every((c) =>
     c
@@ -229,7 +235,7 @@ describe("Legendary signature effects", () => {
         ["greeting", 1100, "shock"],
         ["celebrating", SKY_SHIP.length * 1000, undefined],
       ] as const) {
-        const f = frame(1000, false, Math.PI / 2, { [moment]: true });
+        const f = frame(1000, false, Math.PI / 2, told(moment));
         drawSkinFx(f.ctx, art, 1);
         const idle = frame(1000, false);
         drawSkinFx(idle.ctx, art, 1);
@@ -526,7 +532,7 @@ describe("Legendary signature effects", () => {
         ["greeting", 1300],
         ["celebrating", 1900],
       ] as const) {
-        const f = frame(1000, false, Math.PI / 2, { [moment]: true });
+        const f = frame(1000, false, Math.PI / 2, told(moment));
         drawSkinFx(f.ctx, art, 1);
         // Landing throws gold sand behind the feet; neither moment brings
         // Nova's column of light.
@@ -561,7 +567,7 @@ describe("Legendary signature effects", () => {
         ["greeting", 1200],
         ["celebrating", 1800],
       ] as const) {
-        const f = frame(1000, false, Math.PI / 2, { [moment]: true });
+        const f = frame(1000, false, Math.PI / 2, told(moment));
         drawSkinFx(f.ctx, art, 1);
         // The landing throws petals off the drum, behind the champion.
         if (moment === "greeting") {

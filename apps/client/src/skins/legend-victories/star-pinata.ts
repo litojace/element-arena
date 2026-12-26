@@ -155,12 +155,12 @@ function sweet(g: G, p: Pt, r: number, turn: number, i: number, a: number) {
 
 /** What was in it: thrown up and out, down to the floor, a hop, and at rest. */
 function fallen(at: Pt, i: number, way: number, k: number): Pt {
-  const out = mix(-44, 44, hash(i * 3.3 + way)),
-    ground = mix(-4, 6, hash(i + 5)),
+  const out = mix(-50, 50, hash(i * 3.3 + way)),
+    ground = mix(-6, 3, hash(i + 5)),
     up = 10 + 26 * hash(i * 2.1),
-    lands = 0.4 + 0.2 * hash(i + 8),
+    lands = 0.3 + 0.16 * hash(i + 8),
     fall = Math.min(1, k / lands),
-    hop = k > lands ? Math.max(0, Math.sin(Math.PI * span(k, lands, 0.86))) : 0,
+    hop = k > lands ? Math.max(0, Math.sin(Math.PI * span(k, lands, 0.68))) : 0,
     // Never out past its pole's side, nor up to the winner's bar.
     x = at.x + out * easeOut(Math.min(1, k * 1.9));
   return {
@@ -212,7 +212,7 @@ function spill(g: G, s: Stage, at: Pt, way: -1 | 1, k: number, plain: boolean) {
     sweet(
       g,
       s.at(fallen(at, i, way, k)),
-      (2.9 + 0.9 * hash(i + 14)) * s.u,
+      (3.9 + 1.2 * hash(i + 14)) * s.u,
       i * 2 + 9 * Math.min(0.62, k),
       i,
       a,

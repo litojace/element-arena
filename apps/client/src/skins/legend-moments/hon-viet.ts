@@ -1,4 +1,4 @@
-import { collectionScene } from "./scene";
+import { collectionArrival, collectionScene } from "./scene";
 import type { LegendMoments } from "./moment";
 import { easeOutBack, drumSun } from "../legend-shapes";
 
@@ -52,5 +52,6 @@ export const HON_VIET: LegendMoments = {
       drumSun(f.under, f.x, f.ground, r * 0.45, 0xffd84a, a, 0.32);
     },
   },
+  arrive: collectionArrival("hon-viet"),
   win: collectionScene("hon-viet"),
 };

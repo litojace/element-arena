@@ -38,7 +38,7 @@ const SAKURA = { ink: 0x8a2f55, base: 0xffb3cb, heart: 0xe8527f };
 
 /** Where it opens, and how far each way its branches are thrown. */
 const HEART: Pt = { x: 0, y: -78 };
-const WIDE = 122,
+const WIDE = 128,
   LIFT = 33;
 
 /** One branch, `q` (0 to 1) along: out in an arch, over, and down. */
@@ -48,7 +48,8 @@ function branch(i: number, n: number) {
     // Every third is thrown shorter: an inner tier.
     tier = i % 3 === 1 ? 0.72 : 1,
     far = WIDE * tier * (0.9 + 0.1 * hash(i)),
-    lift = LIFT * (0.8 + 0.2 * tier) * Math.sqrt(1 - 0.7 * v * v),
+    // Highest in the middle: the crown is a dome, not a flat top.
+    lift = LIFT * (0.8 + 0.2 * tier) * (1 - 0.74 * Math.abs(v) ** 1.4),
     drop = -HEART.y - 5 - 24 * hash(i * 1.7 + 3);
   return (q: number): Pt => ({
     x: HEART.x + v * far * (1 - (1 - q) ** 2.4),

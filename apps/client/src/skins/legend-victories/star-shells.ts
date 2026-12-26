@@ -21,7 +21,7 @@ import { fireStripes } from "./fire-stripes";
  * Stars & Stripes' victory: shells that open as five-pointed stars at the
  * winner's sides, under the name and the health bar, and weep gold: a red one
  * at the left, a blue one at the right, then a small white one past each. Then
- * the stripes: five trails of fire, red and white, fly in behind the winner
+ * they draw up and aside, and the stripes come: five trails of fire, red and white, fly in behind the winner
  * from one side to the other and wave there like a flag (fire-stripes.ts).
  *
  * Seconds: the stars open at 0.3, 0.44, 0.6 and 0.74, the stripes fly in
@@ -36,6 +36,8 @@ const WHITE: EmberTone = { ink: 0x3a3550, base: 0xfff3dc, lit: 0xffffff };
 
 interface Shell {
   at: Pt;
+  /** Where it makes way to as the stripes come, and how large it is there. */
+  aside: Pt & { size: number };
   opens: number;
   /** From its middle to a point. */
   r: number;
@@ -48,6 +50,7 @@ interface Shell {
 const SHELLS: Shell[] = [
   {
     at: { x: -72, y: -68 },
+    aside: { x: -84, y: -79, size: 0.8 },
     opens: 0.3,
     r: 36,
     tone: RED,
@@ -56,6 +59,7 @@ const SHELLS: Shell[] = [
   },
   {
     at: { x: 72, y: -68 },
+    aside: { x: 84, y: -79, size: 0.8 },
     opens: 0.44,
     r: 36,
     tone: BLUE,
@@ -64,6 +68,7 @@ const SHELLS: Shell[] = [
   },
   {
     at: { x: -116, y: -34 },
+    aside: { x: -124, y: -86, size: 0.72 },
     opens: 0.6,
     r: 21,
     tone: WHITE,
@@ -72,6 +77,7 @@ const SHELLS: Shell[] = [
   },
   {
     at: { x: 116, y: -33 },
+    aside: { x: 124, y: -86, size: 0.72 },
     opens: 0.74,
     r: 21,
     tone: WHITE,
@@ -82,6 +88,17 @@ const SHELLS: Shell[] = [
 /** How long a shell climbs, and how long it burns. */
 const CLIMB = 0.28,
   BURN = 1.75;
+
+/** When the stars make way for the stripes. */
+const ASIDE = [0.88, 1.3] as const;
+function madeWay(o: Shell, t: number): Shell {
+  const k = smoothstep(...ASIDE, t);
+  return {
+    ...o,
+    at: { x: mix(o.at.x, o.aside.x, k), y: mix(o.at.y, o.aside.y, k) },
+    r: o.r * mix(1, o.aside.size, k),
+  };
+}
 
 /** The corners of a five-pointed star of radius 1, point up. */
 const CORNERS: Pt[] = Array.from({ length: 10 }, (_, i) => {
@@ -131,7 +148,7 @@ function burst(g: G, s: Stage, o: Shell, k: number, plain: boolean) {
         const from = rim[c],
           // Down to the floor at most.
           long = Math.min(
-            o.r * (0.75 + 0.45 * hash(i + o.at.x)) * shed,
+            o.r * (0.75 + 0.45 * hash(i + o.opens * 90)) * shed,
             -3 - from.y,
           ),
           out = CORNERS[c].x * o.r * 0.3 * shed;
@@ -206,7 +223,7 @@ export const STAR_SHELLS: DrawnVictory = {
     for (const o of SHELLS) {
       climb(under, s, o, t, plain);
       const k = span(t, o.opens, o.opens + BURN);
-      if (k > 0 && k < 1) burst(under, s, o, k, plain);
+      if (k > 0 && k < 1) burst(under, s, madeWay(o, t), k, plain);
       flash(under, s, o, t);
     }
   },

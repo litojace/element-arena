@@ -27,17 +27,20 @@ const ink = ({ length, draw }: (typeof scenes)[number]["scene"]) => {
 };
 
 describe("a skin's own scene", () => {
-  it("is found for both Mythical collections and the Legendaries' victories", () => {
+  it("is found for both Mythical collections and the Legendaries", () => {
     expect(scenes.map(({ id }) => id).sort()).toEqual([
       "alma-mexicana-own-victory",
       "arirang-own-victory",
       "goldmend-own-entrance",
       "goldmend-own-victory",
+      "hon-viet-own-entrance",
       "hon-viet-own-victory",
       "hua-yun-own-victory",
       "nova-vanguard-own-victory",
+      "sky-pirates-own-entrance",
       "sky-pirates-own-victory",
       "stars-stripes-own-victory",
+      "sun-dynasty-own-entrance",
       "sun-dynasty-own-victory",
       "void-own-entrance",
       "void-own-victory",
@@ -75,7 +78,10 @@ describe("a skin's own scene", () => {
     });
     // Only while it plays, and only from the skin that brings it.
     expect(sceneRoom("idle", {}, skin)).toEqual({ half: 0, top: 0 });
-    expect(sceneRoom("entrance", {}, skin)).toEqual({ half: 0, top: 0 });
+    expect(sceneRoom("entrance", {}, "voltkit-arirang")).toEqual({
+      half: 0,
+      top: 0,
+    });
     expect(sceneRoom("victory", {}, "voltkit-nobody").half).toBe(0);
   });
 

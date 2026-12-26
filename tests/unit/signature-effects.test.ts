@@ -3,7 +3,9 @@ import {
   drawCollectionVictory,
   playCollectionEntrance,
 } from "../../apps/client/src/skins/collection-fx";
+import { LEGEND_ENTRANCES } from "../../apps/client/src/skins/legend-entrances";
 import { LEGEND_VICTORIES } from "../../apps/client/src/skins/legend-victories";
+import type { DrawnEntrance } from "../../apps/client/src/skins/raid-entrance-fx";
 import { mythicScene } from "../../apps/client/src/skins/mythic-moments";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import {
@@ -39,24 +41,31 @@ interface Scene {
 /** How far a court's floor tilts: what the battle's rig draws them at. */
 const COURT_FLAT = WORLD_ART.groundY;
 const asG = (r: ReturnType<typeof recorder>) => r.g as unknown as Graphics;
-const entrances: Scene[] = Object.entries(SIGNATURE_ENTRANCES).map(
-  ([id, d]) => ({
-    id,
-    length: d.length,
-    still: d.still,
-    at: (t, plain) => {
-      const under = recorder(),
-        front = recorder();
-      d.draw(asG(under), 0, 0, 1, t, asG(front), COURT_FLAT, plain);
-      return { under, front };
-    },
-    corners: (t, plain) => {
-      const { g, corners } = cornerCounter();
-      d.draw(g as Graphics, 0, 0, 1, t, g as Graphics, COURT_FLAT, plain);
-      return corners();
-    },
-  }),
-);
+/** A Legendary skin's own arrival, told apart from its victory. */
+const arrival = (collection: string) => `${collection}-arrival`;
+/** The entrances sold on their own, and those a Legendary skin brings. */
+const ENTRANCES: Record<string, DrawnEntrance> = {
+  ...SIGNATURE_ENTRANCES,
+  ...Object.fromEntries(
+    Object.entries(LEGEND_ENTRANCES).map(([id, d]) => [arrival(id), d]),
+  ),
+};
+const entrances: Scene[] = Object.entries(ENTRANCES).map(([id, d]) => ({
+  id,
+  length: d.length,
+  still: d.still,
+  at: (t, plain) => {
+    const under = recorder(),
+      front = recorder();
+    d.draw(asG(under), 0, 0, 1, t, asG(front), COURT_FLAT, plain);
+    return { under, front };
+  },
+  corners: (t, plain) => {
+    const { g, corners } = cornerCounter();
+    d.draw(g as Graphics, 0, 0, 1, t, g as Graphics, COURT_FLAT, plain);
+    return corners();
+  },
+}));
 /** The victories sold on their own, and those a Legendary skin brings. */
 const VICTORIES = { ...SIGNATURE_VICTORIES, ...LEGEND_VICTORIES };
 const victories: Scene[] = Object.entries(VICTORIES).map(([id, d]) => ({
@@ -106,7 +115,7 @@ const KINDS = {
 };
 const ALL = Object.values(KINDS).flat();
 const tierOf = (id: string) =>
-  id in LEGEND_VICTORIES
+  id in LEGEND_VICTORIES || id.endsWith("-arrival")
     ? "legendary"
     : Object.keys(MYTHICALS).some((m) => id.startsWith(m))
       ? "mythic"
@@ -239,7 +248,7 @@ describe("signature effects", () => {
   );
 
   it("play no particles: the shared bursts and flourishes are not theirs", () => {
-    for (const { id } of entrances) {
+    for (const id of Object.keys(SIGNATURE_ENTRANCES)) {
       const emitted: unknown[] = [];
       expect(playCollectionEntrance((p) => emitted.push(p), id, 0, 0, 1)).toBe(
         true,
@@ -285,14 +294,12 @@ describe("signature effects", () => {
   it.each(["entrance", "victory"] as const)(
     "a Mythical's %s is grander than every Legendary's",
     (slot) => {
-      const worn = Object.entries(SIGNATURE_ENTRANCES).map(
-          ([id, { length, draw }]) => ({
-            id,
-            length,
-            draw: (g: Graphics, t: number) =>
-              draw(g, 0, 0, 1, t, g, COURT_FLAT, false),
-          }),
-        ),
+      const worn = Object.entries(ENTRANCES).map(([id, { length, draw }]) => ({
+          id,
+          length,
+          draw: (g: Graphics, t: number) =>
+            draw(g, 0, 0, 1, t, g, COURT_FLAT, false),
+        })),
         won = Object.entries(VICTORIES).map(([id, { length, draw }]) => ({
           id,
           length,

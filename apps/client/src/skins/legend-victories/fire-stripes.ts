@@ -18,9 +18,9 @@ const WHITE = { ink: 0x6b5a86, base: 0xfff3dc, lit: 0xffffff };
 const HEAD = { ink: 0x6b3a08, lit: 0xfffbe6, shade: 0xffc64f };
 const STRIPES = 5;
 /** From end to end, the top stripe's height, the step from one to the next. */
-const FROM = -118,
-  TO = 122,
-  TOP = -67,
+const FROM = -140,
+  TO = 136,
+  TOP = -64,
   STEP = 11.6,
   WIDE = 9;
 const FLIES = [0.95, 1.4] as const,
@@ -37,8 +37,9 @@ function at(i: number, q: number, t: number): Pt {
       TOP +
       i * STEP +
       // It climbs a little toward its free end, as a flag in the wind.
-      -7 * q +
-      7.5 * free * Math.sin(q * 8.2 - t * 6.4 + i * 0.12),
+      -5 * q +
+      // One broad ripple, all five together.
+      10 * free * Math.sin(q * 8.6 - t * 7 + i * 0.08),
   };
 }
 

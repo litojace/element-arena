@@ -18,7 +18,7 @@ import type { DrawnVictory } from "./victory";
  * Eclipse finale (level 85): a great sun comes up behind the winner, and the
  * moon slides across it. The sunlight on the floor narrows to crescents, as
  * it does under a tree in a real eclipse, and goes out; the corona opens in
- * long silk streamers to both sides over a sunset all round the horizon, as
+ * long silk streamers to both sides, a thin sunset far behind them, as
  * totality has, and the last bead of sun sits on the rim like a diamond on a
  * ring. Then the moon slides on and the light comes back.
  *
@@ -45,7 +45,7 @@ const MOON = {
 const CORONA = { edge: 0x3d4384, far: 0x93a4f0, mid: 0xffdf9c, near: 0xfffdf2 };
 const DUSK = 0x1a1f45;
 const NIGHTFALL = 0x10132f;
-const HORIZON = { far: 0xc2456e, near: 0xffa24a };
+const HORIZON = { rose: 0xc98299, gold: 0xe0b685 };
 
 /** The sun's middle and how big it is; the moon hides just all of it. */
 const AT: Pt = { x: 0, y: -60 };
@@ -265,18 +265,27 @@ function nightfall(g: G, s: Stage, dark: number, a: number, steps: number) {
     g.fillEllipse(c.x, c.y, 372 * k * s.u, 176 * k * s.u, 30);
   }
 }
-/** Sunset all round the horizon while the sun is hidden overhead. */
+/**
+ * Sunset far behind it, all round the horizon, while the sun is hidden
+ * overhead: thin broken bands well up behind the winner, never on the floor
+ * at their feet, where a warm patch would read as a warning.
+ */
+const SUNSET = [
+  { x: -104, y: -30, w: 122, h: 9 },
+  { x: 108, y: -31, w: 116, h: 9 },
+  { x: -84, y: -21, w: 74, h: 5 },
+  { x: 90, y: -22, w: 82, h: 5 },
+  { x: -136, y: -39, w: 56, h: 5 },
+  { x: 140, y: -40, w: 48, h: 4.4 },
+];
 function horizon(g: G, s: Stage, dark: number, a: number, steps: number) {
   if (dark <= 0 || a <= 0) return;
-  const c = s.at({ x: 0, y: -5 });
-  for (const [tone, w, h, alpha] of [
-    [HORIZON.far, 356, 62, 0.5],
-    [HORIZON.near, 330, 30, 0.6],
-  ] as const) {
-    g.fillStyle(tone, (alpha * a * dark) / steps);
-    for (let i = 0; i < steps; i++) {
-      const k = 1 - i / (steps + 1);
-      g.fillEllipse(c.x, c.y, w * mix(0.6, 1, k) * s.u, h * k * s.u, 26);
+  for (const [i, band] of SUNSET.entries()) {
+    const c = s.at(band);
+    g.fillStyle(i % 2 ? HORIZON.gold : HORIZON.rose, (0.62 * a * dark) / steps);
+    for (let j = 0; j < steps; j++) {
+      const k = 1 - j / (steps + 1);
+      g.fillEllipse(c.x, c.y, band.w * k * s.u, band.h * k * s.u, 18);
     }
   }
 }

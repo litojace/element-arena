@@ -1,0 +1,286 @@
+import { smoothstep } from "../../animation/fade-curves";
+import { easeOut, life, mix, pop, span } from "../fx-timing";
+import type { DrawnEntrance } from "../raid-entrance-fx";
+import { faded } from "../signature/pens";
+import {
+  arc,
+  contactShadow,
+  cutStar,
+  disc,
+  roundOff,
+  softPool,
+  solidShape,
+  stageAt,
+  TAU,
+  turned,
+  type G,
+  type Pt,
+  type Stage,
+} from "../signature/shapes";
+import { drawCloudShot } from "./cloud-smoke";
+import { drawTreasure } from "./treasure-heap";
+
+/**
+ * Sky Pirates' entrance: the ship's great cannon rolls up beside the captain,
+ * its fuse burns down, and it fires a bank of cloud with the crew's gold in
+ * it. The cloud thins, and there is the treasure, their flag on top.
+ *
+ * Seconds: the cannon stands by 0.36, fires at 0.62, the gold is down by 1.2,
+ * the flag up at 1.35, the cloud gone by 1.6; all of it fades from 2.1.
+ */
+const LENGTH = 2.5;
+const FIRES = 0.62;
+const BRASS = {
+  ink: 0x4a2608,
+  base: 0xd99a35,
+  lit: 0xffe39a,
+  shade: 0x9c6420,
+};
+const WOOD = { ink: 0x2c1509, base: 0xa8482c, lit: 0xd97b4a, shade: 0x74301e };
+const IRON = 0x3d3a4c;
+/** Where the barrel is hung, and how it is aimed (radians, up). */
+const PIVOT = { x: -92, y: -46 },
+  AIM = -0.42;
+/** How far along the barrel its mouth is. */
+const BARREL = 66;
+
+const mouthAt = (dx: number): Pt => ({
+  x: PIVOT.x + dx + Math.cos(AIM) * BARREL,
+  y: PIVOT.y + Math.sin(AIM) * BARREL,
+});
+
+function wheel(g: G, s: Stage, c: Pt, r: number, turn: number, far: boolean) {
+  const p = s.at(c),
+    rim = (k: number) => arc(p, r * k * s.u, r * k * s.u, 0, TAU, 26);
+  g.lineStyle(8.4 * s.u, WOOD.ink).strokePoints(rim(0.86), true, true);
+  g.lineStyle(5.4 * s.u, far ? WOOD.shade : WOOD.base).strokePoints(
+    rim(0.86),
+    true,
+    true,
+  );
+  if (!far)
+    g.lineStyle(1.5 * s.u, WOOD.lit).strokePoints(
+      arc(p, r * 0.92 * s.u, r * 0.92 * s.u, Math.PI * 1.05, Math.PI * 1.7, 9),
+    );
+  for (let i = 0; i < 8; i++) {
+    const a = turn + (i / 8) * TAU,
+      end = {
+        x: p.x + Math.cos(a) * r * 0.78 * s.u,
+        y: p.y + Math.sin(a) * r * 0.78 * s.u,
+      };
+    g.lineStyle(4.6 * s.u, WOOD.ink).strokePoints([p, end]);
+    g.lineStyle(2.4 * s.u, far ? WOOD.shade : WOOD.lit).strokePoints([p, end]);
+  }
+  disc(g.fillStyle(BRASS.ink), p.x, p.y, 6.6 * s.u);
+  disc(g.fillStyle(BRASS.base), p.x, p.y, 5.2 * s.u);
+  disc(g.fillStyle(BRASS.lit), p.x - 1.2 * s.u, p.y - 1.4 * s.u, 2 * s.u);
+}
+
+/** The barrel, breech to mouth, in its own space: x along it, y across. */
+function barrel(g: G, s: Stage, c: Pt, hot: number, plain: boolean) {
+  const p = turned(s.at(c), AIM, s.u),
+    half = (x: number) => mix(20, 13.5, (x + 34) / 88),
+    band = (x0: number, x1: number, more: number) =>
+      solidShape(
+        g,
+        [
+          p(x0, -half(x0) - more),
+          p(x1, -half(x1) - more),
+          p(x1, half(x1) + more),
+          p(x0, half(x0) + more),
+        ],
+        BRASS.lit,
+        BRASS.ink,
+        1.4 * s.u,
+      );
+  // The knob at the breech.
+  const knob = p(-46, 0);
+  disc(g.fillStyle(BRASS.ink), knob.x, knob.y, 7.6 * s.u);
+  disc(g.fillStyle(BRASS.base), knob.x, knob.y, 6 * s.u);
+  const tube = [
+    p(-40, -12),
+    p(-34, -20),
+    p(54, -13.5),
+    p(58, -18),
+    p(66, -18),
+    p(66, 18),
+    p(58, 18),
+    p(54, 13.5),
+    p(-34, 20),
+    p(-40, 12),
+  ];
+  solidShape(g, tube, BRASS.base, BRASS.ink, 2 * s.u);
+  g.fillStyle(BRASS.shade).fillPoints(
+    [
+      p(-39, 7),
+      p(-34, 8),
+      p(64, 7),
+      p(64, 17),
+      p(58, 17),
+      p(54, 13),
+      p(-34, 19),
+      p(-39, 12),
+    ],
+    true,
+  );
+  g.fillStyle(BRASS.lit).fillPoints(
+    [p(-34, -16.6), p(54, -10.8), p(54, -7), p(-34, -10)],
+    true,
+  );
+  band(-30, -23, 1.6);
+  band(14, 20, 1.6);
+  band(57, 66, 4);
+  // The mouth, a little toward us.
+  const m = p(66, 0),
+    mouth = (rx: number, ry: number) =>
+      Array.from({ length: 20 }, (_, i) => {
+        const a = (i / 20) * TAU;
+        return p(66 + Math.cos(a) * rx, Math.sin(a) * ry);
+      });
+  solidShape(g, mouth(7, 18), BRASS.base, BRASS.ink, 1.6 * s.u);
+  g.fillStyle(0x1b0f14).fillPoints(mouth(4.8, 12.6), true);
+  if (hot > 0) {
+    g.fillStyle(0xff8a3c, 0.9 * hot).fillPoints(mouth(4.4, 11.6), true);
+    disc(g.fillStyle(0xffe7a8, 0.8 * hot), m.x, m.y, 5 * s.u);
+  }
+  if (plain) return;
+  // The crew's star on its side.
+  const star = Array.from({ length: 10 }, (_, i) => {
+    const a = -Math.PI / 2 + (i / 10) * TAU,
+      r = i % 2 ? 4.4 : 10;
+    return p(-5 + Math.cos(a) * r, Math.sin(a) * r);
+  });
+  solidShape(g, star, 0xd8384e, BRASS.ink, 1.2 * s.u);
+}
+
+/** The carriage: two stepped cheeks of painted wood. */
+function carriage(g: G, s: Stage, dx: number) {
+  const p = (x: number, y: number) => s.at({ x: x + dx, y });
+  solidShape(
+    g,
+    roundOff(
+      [
+        p(-140, -14),
+        p(-138, -26),
+        p(-122, -28),
+        p(-119, -36),
+        p(-104, -38),
+        p(-100, -48),
+        p(-82, -48),
+        p(-70, -30),
+        p(-58, -24),
+        p(-56, -12),
+      ],
+      2,
+    ),
+    WOOD.base,
+    WOOD.ink,
+    1.8 * s.u,
+  );
+  g.lineStyle(2 * s.u, WOOD.lit).strokePoints([
+    p(-137, -23),
+    p(-121, -25),
+    p(-117, -33),
+    p(-103, -35),
+  ]);
+  for (const x of [-128, -112, -66]) {
+    const q = p(x, -19);
+    disc(g.fillStyle(IRON), q.x, q.y, 2.4 * s.u);
+  }
+}
+
+/** The fuse at the breech, a spark running down it. */
+function fuse(g: G, s: Stage, dx: number, t: number) {
+  const left = 1 - span(t, 0.16, FIRES);
+  if (left <= 0) return;
+  const p = turned(s.at({ x: PIVOT.x + dx, y: PIVOT.y }), AIM, s.u),
+    line = Array.from({ length: 7 }, (_, i) => {
+      const k = (i / 6) * left;
+      return p(-27 - 4 * k, -20 - 14 * k + 3 * Math.sin(k * 6));
+    }),
+    tip = line[6];
+  g.lineStyle(3.4 * s.u, WOOD.ink).strokePoints(line);
+  g.lineStyle(1.7 * s.u, 0xf4e6c8).strokePoints(line);
+  const r = (7 + 1.6 * Math.sin(t * 44)) * smoothstep(0.1, 0.2, t);
+  g.fillStyle(0xffa63c, 0.3);
+  disc(g, tip.x, tip.y, r * 1.5 * s.u);
+  cutStar(
+    g,
+    tip.x,
+    tip.y,
+    r * 1.3 * s.u,
+    { ink: 0xc2541a, lit: 0xfffbe0, shade: 0xffc53a },
+    1,
+  );
+}
+
+/** The flash at the mouth: a burst of points, there and gone. */
+function flash(g: G, s: Stage, t: number) {
+  const k = span(t, FIRES - 0.03, FIRES + 0.24),
+    a = Math.sin(Math.PI * k ** 0.55);
+  if (a <= 0.01) return;
+  const c = mouthAt(0),
+    burst = (r: number) =>
+      Array.from({ length: 22 }, (_, i) => {
+        const at = AIM + (i / 22) * TAU,
+          // Longest the way it fires.
+          d =
+            r *
+            mix(0.5, 1, k) *
+            (i % 2 ? 0.52 : 1) *
+            (0.75 + 0.6 * Math.max(0, Math.cos(at - AIM)));
+        return s.at({
+          x: c.x + 8 + Math.cos(at) * d,
+          y: Math.max(-112, c.y + Math.sin(at) * d),
+        });
+      });
+  g.fillStyle(0xf0642e, 0.9 * a).fillPoints(burst(40), true);
+  g.fillStyle(0xffc53a, a).fillPoints(burst(30), true);
+  g.fillStyle(0xfffbe0, a).fillPoints(burst(18), true);
+}
+
+export const SKY_CANNON: DrawnEntrance = {
+  length: LENGTH,
+  still: 1.55,
+  reach: { w: 292, h: 142, feet: 0.68 },
+  draw(under, x, y, sc, t, _front, flat = 0.42, plain = false) {
+    if (t <= 0 || t >= LENGTH) return;
+    const s = stageAt(x, y, sc),
+      stay = 1 - smoothstep(2.1, LENGTH, t),
+      g = faded(under, stay),
+      gun = faded(g, smoothstep(0, 0.14, t)),
+      // It rolls up, and the shot kicks it back, to creep forward again.
+      roll = -4 * (1 - easeOut(span(t, 0, 0.36))) * 8,
+      kick =
+        -13 * life(t, FIRES, FIRES + 0.05, FIRES + 0.09, FIRES + 0.5) +
+        0.8 * Math.sin(t * 60) * life(t, 0.4, 0.55, 0.58, FIRES),
+      dx = Math.max(2, roll + kick + 12),
+      spin = dx / 24,
+      since = t - FIRES,
+      hop = 5 * pop(life(t, FIRES, FIRES + 0.05, FIRES + 0.07, FIRES + 0.2)),
+      lifted: Stage = { ...s, at: (p) => s.at({ x: p.x, y: p.y - hop }) };
+    softPool(
+      g,
+      s,
+      { x: 84, y: 4, w: 104, flat },
+      0xffc53a,
+      0.55 * smoothstep(1, 1.4, t),
+      plain ? 4 : 9,
+    );
+    contactShadow(gun, s, { x: -90 + dx, y: 2, w: 64 }, 0.8);
+    drawTreasure(g, s, mouthAt(12), since, 0.73, plain);
+    drawCloudShot(g, s, mouthAt(12), since, 1.05, plain);
+    wheel(gun, lifted, { x: -74 + dx, y: -24 }, 21, spin, true);
+    carriage(gun, lifted, dx);
+    barrel(
+      gun,
+      lifted,
+      { x: PIVOT.x + dx, y: PIVOT.y },
+      life(t, FIRES, FIRES + 0.03, FIRES + 0.2, FIRES + 0.7),
+      plain,
+    );
+    fuse(gun, lifted, dx, t);
+    wheel(gun, lifted, { x: -98 + dx, y: -21 }, 23, spin, false);
+    flash(g, s, t);
+  },
+};
