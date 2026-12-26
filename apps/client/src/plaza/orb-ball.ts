@@ -9,6 +9,7 @@ import type {
   PlazaState,
 } from "../../../../packages/shared/src/plaza";
 import type { Way } from "../../../../packages/shared/src/plaza-ball";
+import type { BallMoment } from "../game-audio/pitch-tracker";
 import { PlazaBallView, type PlaceAt } from "./plaza-ball-view";
 
 /** The ball as the scene draws it. */
@@ -29,6 +30,8 @@ export interface OrbBallScene {
   place: PlaceAt;
   /** Tell the server of a shot that way, stamped now; its number. */
   shoot(way: Way): number;
+  /** The ball a frame on (`dt` seconds), to be heard; null: none near. */
+  hear(ball: BallMoment | null, dt: number): void;
 }
 
 /** A press this soon after Dash became KICK (ms), as the ball rolls in
@@ -94,6 +97,7 @@ export class OrbBall {
 
   /** A frame of `dt` seconds, `rest` of them past the last whole step. */
   frame(dt: number, rest: number) {
+    this.scene.hear(this.view.moment(), dt);
     if (!this.view.started) return;
     this.view.frame(dt);
     const { ball } = this.scene,
@@ -107,8 +111,8 @@ export class OrbBall {
   }
   /** Where a pitch bot is drawn: in your timeline, as the ball is. Anyone
    * else (and any bot of an older server): undefined. */
-  botAt(id: number): Way | undefined {
-    return this.bots.get(id);
+  botAt(id: number | undefined): Way | undefined {
+    return id === undefined ? undefined : this.bots.get(id);
   }
   /** Goals this visit of someone at the pitch (0: none, or not there). */
   goalsOf(id: number | null | undefined) {

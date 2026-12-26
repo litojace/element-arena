@@ -343,7 +343,11 @@ from players' phones:
   gaps over 2 s are left out), so the slowest phones report too.
 - **`?perf=1`** shows the same numbers over the battle (last second's fps,
   slowest frames, stutter, level and density, glow, smoke and particles),
-  for a player to screenshot.
+  for a player to screenshot. A second table, over every screen
+  (`perf-hud.ts`; also five taps on Settings → Graphics), shows in the Plaza
+  how the frame rate held over the stay, its first minute against its last
+  (`stay 14 min: 60 → 47 fps`, `perf/stay-pace.ts`): a browser tells no
+  temperature, but a phone that heats up slows down. Shown only, never sent.
 
 The Plaza's wishing-fountain fireworks (20 Nov 2026) were taken out with
 the wishing fountain on 23 Nov 2026. Their own drawing had stayed small
@@ -2551,6 +2555,16 @@ it (`stage-scene/scene-canvas.ts`), only while it plays:
   scene's, where no fighter stands.
 - The scene's canvas covers what the scene reaches (`lobbyPad`) and the
   screen shows (`stage-room.ts`), and is let go when the last ink is gone.
+  While a skin's own scene plays, for which the Lobby's camera steps back, it
+  reaches at least 32 px past the screen (26 Dec). It is measured before the
+  camera moves on for the same frame, so the strip that came into view was
+  missing from it, and a Void Knight's rift was cut flat for one frame.
+  Timed with that room and without, turn about, 12 taps each, CPU slowed
+  four times: 50.9 → 50.9 ms a frame for the greatsword on an iPhone SE's
+  screen and 114.1 → 119.0 on an iPhone 17 Pro Max's; 51.9 → 52.7 and
+  128.5 → 131.3 for the gate. A worn scene moves no camera and gets none: it
+  would only pay for it, and where the two canvases meet fell between
+  pixels, a shade darker.
 - A scene is drawn as finely as it was (`sceneDensityFor`).
 - The scene's canvas stands in a box of its own beside the fighter's
   (`.stage-scene-place`), under every fighter in a party's row. Inside the
@@ -2600,7 +2614,7 @@ scene gets softer, never the fighter. Not measured on a real iPad or in Safari.
 Tests: `tests/visual/scene-canvas.spec.ts` (every frame of a scene on an iPad
 and an iPhone; friends joining and leaving while three play; what crosses the
 fighter's canvas edge), `lobby-own-scenes.spec.ts` (what skins bring),
-`lobby-rig-edges.spec.ts` (every entrance, none cut),
+`lobby-rig-edges.spec.ts` (every entrance and your fighter's moves, none cut),
 `tests/unit/stage-room.test.ts` and `lobby-pad.test.ts`.
 
 ### 35. What a drawn shape costs the processor (22 Dec 2026)
@@ -3146,6 +3160,30 @@ with plain smoothing: they are soft, so it doesn't show. Taking turns, three
 times each, at High: 767 → 510 a frame standing still at night. Walking is not
 measured; Low has no light map. `tests/unit/night-light.test.ts` counts the
 paintings.
+
+**The Plaza under its open Shop** (`plaza/under-panel.ts`,
+`plaza/skip-hidden.ts`). The Shop's panel is opaque and covers three quarters
+of a phone, and the Plaza went on drawing whole behind it. While the panel
+rests there, each picture and shape that would land wholly under it is left
+out, and what covers all of it (the ground, the night) is drawn only in the
+four pieces round it. The strips that show keep their full rate. Taking turns,
+five times each, by day: 383 → 277 a frame at High, 164 → 106 at Low; at night
+384 → 270 and 161 → 104. The page's own drawing takes a little longer for the
+asking: 3.3 → 4.1 ms at High, 1.6 → 1.9 ms at Low
+(`docs/perf/heat/under-the-shop.txt`). With the Shop closed no cost could be
+measured, and it opens as fast as before. Past the panel the pixels are the
+same to the bit, compared at 70 spots at both levels, by day and at night (but
+for the Dash Track's running clock, which moves on between any two drawings).
+While the panel opens or closes the Plaza is drawn whole, and what a smaller
+panel or a turned phone uncovers is drawn before the browser paints
+(`tests/visual/plaza-under-panel.spec.ts`).
+
+Tried first, and worse: one clip round the panel cost the GPU more than no clip
+(406 → 589 at High). Drawing the whole scene in four clipped strips cost it
+less (389 → 226), but ran the scene's code four times (2.9 → 8.1 ms a frame),
+which an older phone can't spare; choosing what each strip draws by where
+things stand lost the stage's speakers and the pads' beams, which reach
+further than their places say.
 
 **Tried, and no gain:** the fountain's strokes joined (its glints, splash
 rings, coins and swell lines, each kind as one path or all of them: within the

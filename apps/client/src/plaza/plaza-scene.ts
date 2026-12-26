@@ -16,6 +16,7 @@ import { CHAT_EMOTES } from "../../../../packages/shared/src/chat";
 import type { ChatQuick } from "../../../../packages/shared/src/chat";
 import type { Reply } from "@arena/shared";
 import { photoIdOf } from "../../../../packages/shared/src/avatars";
+import { PLAZA_PHOTO_SHOT } from "../../../../packages/shared/src/plaza-photo";
 import { avatarSrc } from "../portraits";
 import { iconLabel } from "../menu-icons";
 import { titleTag } from "../title-tag";
@@ -137,7 +138,7 @@ import {
 } from "./plaza-emote-moves";
 import { gaitPose } from "./plaza-gait";
 import { fitPlazaToScreen } from "./plaza-screen-size";
-import { drawnFace, shownView, stepPlazaView } from "./plaza-view";
+import { drawnFace, shownView, stepBotView, stepPlazaView } from "./plaza-view";
 import type { PlazaView } from "./plaza-view";
 import type { PlazaRig } from "./plaza-rig";
 import type { Drawable } from "./plaza-depth";
@@ -187,6 +188,7 @@ import { FrameCap } from "../frame-cap";
 import { LowPace } from "./plaza-low-pace";
 import { PreviewPerf } from "../preview-perf";
 import { sceneLines, setPerfSource } from "../perf-hud";
+import { StayPace } from "../perf/stay-pace";
 import { depthSort, slices, spot } from "./plaza-depth";
 import {
   PET_MEET,
@@ -256,6 +258,8 @@ import { canvas2d } from "../app/canvas2d";
 import type { PlazaScreenOptions } from "./plaza-screen";
 import { paintGround, paintedMap } from "./plaza-painted";
 import { keepPictures } from "./kept-pictures";
+import { UnderPanel } from "./under-panel";
+import { drawVignette } from "./vignette";
 import {
   BOARD,
   CAFE,
@@ -408,6 +412,7 @@ export function openPlaza(options: PlazaScreenOptions) {
   const cv = need<HTMLCanvasElement>("pz-cv"),
     ctx = canvas2d(cv, "the Plaza");
   const kept = keepPictures(ctx, nightLight);
+  const under = new UnderPanel(layer, cv, () => redraw());
   // What of the HUD covers the canvas, for the name tags under it.
   const hudCovers = watchHudCovers(cv, layer);
   const viewOf = () => ({ cam, Z, NW, NH, covers: hudCovers.rects() });
@@ -739,6 +744,13 @@ export function openPlaza(options: PlazaScreenOptions) {
       socket.emit("plaza-kick", { dx: way.x, dy: way.y, ...at });
       return at.s;
     },
+    hear: (moment, dt) =>
+      options.pitch?.observe(options.onScreen() ? moment : null, dt, {
+        x: P.x,
+        y: P.y,
+        me: meId,
+        isBot: (id) => !!profiles.get(id)?.bot,
+      }),
   });
   let score = [0, 0];
   const FX: PlazaFx[] = [];
@@ -1143,6 +1155,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       const mouth = goalMouth(n.side === 0 ? 0 : 1);
       if (!atPitch()) feed(n.id, t("plaza.feed.goal", { name: who }));
       else {
+        if (options.onScreen()) options.pitch?.goal(mouth, P);
         // The sign says it, and whose it is: no box of words over the match.
         sayAloud(
           n.id === meId
@@ -2498,14 +2511,9 @@ export function openPlaza(options: PlazaScreenOptions) {
   /** Once per device, with boxes to toss: what they are for. */
   const hint = giftHint(
     (cb) => readyWaiters.push(cb),
-    () => {
-      feed(
-        null,
-        `${I("gift")} ${t("plaza.gift.hintFeed", { title: `<b>${t("plaza.gift.hintTitle")}</b>` })}`,
-      );
-      // Phones show no feed.
-      pzToast(t("plaza.gift.hintToast"));
-    },
+    // The toast alone: phones show no feed, and where one shows, a line there
+    // said the same words beside the toast, over it on an open fold.
+    () => pzToast(t("plaza.gift.hintToast")),
     () => options.onScreen(),
   );
   function tossGift() {
@@ -2646,15 +2654,13 @@ export function openPlaza(options: PlazaScreenOptions) {
     need("pz").append(fl);
     setTimeout(() => fl.remove(), 600);
     const o = document.createElement("canvas"),
-      w = 640,
-      h = 420;
+      { w, h, zoom: z, up } = PLAZA_PHOTO_SHOT;
     o.width = w;
     o.height = h;
-    const g = canvas2d(o, "a Plaza photo"),
-      z = 1.15;
+    const g = canvas2d(o, "a Plaza photo");
     g.translate(w / 2, h / 2);
     g.scale(z, z);
-    g.translate(-P.x, -(P.y - 50));
+    g.translate(-P.x, -(P.y - up));
     drawWorld(g, T, true);
     const people = [...others.values()]
       .filter(
@@ -3236,7 +3242,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       b.tx = x;
       b.ty = y;
       b.tz = z;
-      b.face = face;
+      if (!orbBall.botAt(id)) b.face = face;
       b.flags = flags;
       b.sp = speed;
       b.dash = flags & PLAZA_FLAG.dash ? 1 : 0;
@@ -5651,8 +5657,10 @@ export function openPlaza(options: PlazaScreenOptions) {
         const at =
             f.screen && !photo ? underScreen({ cam, Z, NW, NH }, f.screen) : f,
           y = at.y - k * SIGN.rise;
-        if (f.icon) textWithIcon(g, f.text, f.icon, at.x, y - 8, 24, true);
-        else {
+        if (f.icon) {
+          if (inSeen(seen, at.x, y, REACH.iconWords))
+            textWithIcon(g, f.text, f.icon, at.x, y - 8, 24, true);
+        } else {
           g.lineJoin = "round";
           g.strokeText(f.text, at.x, y);
           g.fillText(f.text, at.x, y);
@@ -5666,6 +5674,8 @@ export function openPlaza(options: PlazaScreenOptions) {
             ((f.ty as number) - f.y) * k -
             Math.sin(k * Math.PI) * 120 -
             60;
+        // (Still flying to where you stood, after you have left.)
+        if (!inSeen(seen, x, y, REACH.heart)) continue;
         g.globalAlpha = 1 - k * 0.5;
         g.fillStyle = "#ff6fae";
         {
@@ -5815,10 +5825,11 @@ export function openPlaza(options: PlazaScreenOptions) {
   const cap = new FrameCap();
   const lowPace = new LowPace((t) => cap.draw(t)); // Low: as fast as it holds
   // The frame-rate read-out's lines while the Plaza shows (perf-hud.ts).
-  const drawn = new PreviewPerf();
+  const drawn = new PreviewPerf(),
+    stay = new StayPace();
   setPerfSource("plaza", () =>
     running
-      ? sceneLines("plaza", drawn, cv, probe) +
+      ? `${sceneLines("plaza", drawn, cv, probe)}\n${stay.line()}` +
         (low ? `\n${lowPace.describe()}` : "")
       : undefined,
   );
@@ -5853,9 +5864,11 @@ export function openPlaza(options: PlazaScreenOptions) {
       readyWaiters = [];
       for (const w of waiting) w();
     }
-    if (low ? !lowPace.draw(now, covered() || document.hidden) : !cap.draw(now))
-      return;
+    const paused = covered() || document.hidden,
+      due = low ? lowPace.draw(now, paused) : cap.draw(now);
+    if (!due && !under.uncovers(covered())) return;
     reach("drawn");
+    stay.frame(now, paused);
     if (probe) {
       if (covered() || document.hidden) probe.pause();
       else {
@@ -6099,7 +6112,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         if ((b.pairT as number) > 0) (b as { pairT: number }).pairT -= dt;
         // Face, back or side by how they move; a high five, a hug and a
         // dance keep the front their animation was made for.
-        b.view = stepPlazaView(
+        b.view = (orbBall.botAt(b.id) ? stepBotView : stepPlazaView)(
           b,
           dt,
           (b.pairT as number) > 0 ||
@@ -6220,6 +6233,17 @@ export function openPlaza(options: PlazaScreenOptions) {
       }
     }
     kept.nextFrame(performance.now());
+    drawFrame();
+  }
+  /** The Plaza as it stands now, but for what an open panel hides. */
+  function drawFrame() {
+    under.draw(ctx, covered(), drawView);
+  }
+  /** Drawn at once, between frames: the canvas or what covers it changed. */
+  function redraw() {
+    if (running && !frozen) drawFrame();
+  }
+  function drawView() {
     ctx.setTransform(PS, 0, 0, PS, 0, 0);
     ctx.imageSmoothingQuality = "high";
     // A hooked fish's fight: its close-up comes in over the Plaza, then
@@ -6237,18 +6261,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     ctx.translate(-cam.x, -cam.y);
     drawWorld(ctx, T);
     ctx.restore();
-    const vg = ctx.createRadialGradient(
-      NW / 2,
-      NH / 2,
-      NH * 0.45,
-      NW / 2,
-      NH / 2,
-      NH * 0.95,
-    );
-    vg.addColorStop(0, "rgba(0,0,0,0)");
-    vg.addColorStop(1, "rgba(5,10,25,.35)");
-    ctx.fillStyle = vg;
-    ctx.fillRect(0, 0, NW, NH);
+    drawVignette(ctx, NW, NH);
     if (fv)
       fightView.draw(
         ctx,
@@ -6285,7 +6298,11 @@ export function openPlaza(options: PlazaScreenOptions) {
     renderQuests();
     sized = true;
   }
-  const ro = new ResizeObserver(resize);
+  const ro = new ResizeObserver(() => {
+    resize();
+    // Setting its size cleared the canvas: drawn again before it is seen.
+    if (ready) redraw();
+  });
   ro.observe(layer);
   resize();
   prep();
@@ -6522,6 +6539,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       removeEventListener("orientationchange", joyReset);
       stopHidden();
       kept.stop();
+      under.stop();
       hideAlbum();
       album.close();
       busyWatch.disconnect();
@@ -6900,6 +6918,8 @@ export function openPlaza(options: PlazaScreenOptions) {
         visibility: document.visibilityState,
       }),
       confetti: () => FX.filter((f) => f.cf).length,
+      /** Hearts flying to the runway's star now (tests). */
+      hearts: () => FX.filter((f) => f.heart).length,
       /** Words over the ground now ("GOAL!"), which goal's, and where on
        * the canvas (CSS px) one held on the screen stands (tests). */
       signs: () =>
