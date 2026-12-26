@@ -9,8 +9,8 @@
  * the Plaza draws of it (plaza-view.ts), frame by frame.
  */
 import {
-  stepPlazaView,
-  type PlazaViewState,
+  stepBotView,
+  type BotViewState,
 } from "../../apps/client/src/plaza/plaza-view.js";
 import { PLAZA } from "../../packages/shared/src/plaza.js";
 import { PITCH_BOT } from "../../packages/shared/src/plaza-pitch.js";
@@ -34,13 +34,20 @@ const JERK = {
 class BotWatch {
   private path: { t: number; vx: number; vy: number }[] = [];
   private at: { x: number; y: number } | null = null;
-  private view: PlazaViewState = {};
+  private view: BotViewState = { face: 1 };
   private look = "";
   private lookSince = 0;
   private turned = -Infinity;
-  readonly count = { turns: 0, shakes: 0, jolts: 0, slides: 0, flips: 0 };
+  readonly count = {
+    turns: 0,
+    shakes: 0,
+    jolts: 0,
+    slides: 0,
+    looks: 0,
+    flips: 0,
+  };
 
-  frame(t: number, dt: number, x: number, y: number, face: number) {
+  frame(t: number, dt: number, x: number, y: number) {
     const was = this.at;
     this.at = { x, y };
     // (Back home after a goal is no walk.)
@@ -73,9 +80,10 @@ class BotWatch {
     // The picture: its view, and mirrored or not.
     this.view.vx = v.vx;
     this.view.vy = v.vy;
-    const view = stepPlazaView(this.view, dt),
-      look = view === "up" ? view : `${view} ${face}`;
+    const view = stepBotView(this.view, dt),
+      look = view === "up" ? view : `${view} ${this.view.face}`;
     if (look === this.look) return;
+    if (this.look) n.looks++;
     if (this.look && t - this.lookSince < JERK.within) n.flips++;
     this.look = look;
     this.lookSince = t;
@@ -97,6 +105,7 @@ export function botJerks(
     shakes: 0,
     jolts: 0,
     slides: 0,
+    looks: 0,
     flips: 0,
   };
   let bots = 0;
@@ -125,18 +134,14 @@ export function botJerks(
 
 /** Each bot watched as the browser draws it. */
 function watching(watches: Map<number, BotWatch>): BallWatcher {
-  const faces = new Map<number, number>();
   let t = 0;
   return {
-    state(s) {
-      for (const w of s.walkers) faces.set(w[0], w[4]);
-    },
     frame(dt, bots) {
       t += dt;
       for (const { id, x, y } of bots) {
         let w = watches.get(id);
         if (!w) watches.set(id, (w = new BotWatch()));
-        w.frame(t, dt, x, y, faces.get(id) ?? 1);
+        w.frame(t, dt, x, y);
       }
     },
   };

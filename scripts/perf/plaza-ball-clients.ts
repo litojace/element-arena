@@ -1,9 +1,6 @@
 /** The browser's balls plaza-ball-sim.ts can play with. */
 import { BallPrediction } from "../../tests/fixtures/plaza-ball-app-1-1.js";
-import {
-  plazaBallStart,
-  type PlazaState,
-} from "../../packages/shared/src/plaza.js";
+import { plazaBallStart } from "../../packages/shared/src/plaza.js";
 import { PLAZA_BALL_RULES } from "../../packages/shared/src/plaza-ball.js";
 import { PlazaBallView } from "../../apps/client/src/plaza/plaza-ball-view.js";
 import { SnapTrack } from "../../apps/client/src/plaza/plaza-net.js";
@@ -33,7 +30,6 @@ export function oldBallClient(): BallClient {
 
 /** What may look on at today's browser as it draws. */
 export interface BallWatcher {
-  state?(s: PlazaState): void;
   /** A frame of `dt` seconds drawn, with the bots where it draws them. */
   frame?(dt: number, bots: ReturnType<PlazaBallView["bots"]>): void;
 }
@@ -51,7 +47,6 @@ export function newBallClient(watcher: BallWatcher = {}): BallClient {
         if (!track) tracks.set(id, (track = new SnapTrack()));
         track.push(s.now, x, y, z);
       }
-      watcher.state?.(s);
       view.news(s, steps.now - lag, steps.core, (id, t) =>
         tracks.get(id)?.at(t),
       );

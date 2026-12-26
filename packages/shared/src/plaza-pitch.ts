@@ -120,7 +120,7 @@ export const PITCH_BOT = {
    * of the longest name, "Đội trưởng"), and how far either way of the middle
    * (px). */
   line: 36,
-  posts: 50,
+  posts: 47,
   /** A keeper goes out to a ball no person has, this near its goal line. */
   sweep: 150,
   /** Chasing back: how much it runs home against out to the side (px, to
@@ -141,7 +141,7 @@ export const PITCH_BOT = {
  * they scored once in over two minutes. (By their rest, not by another
  * `clear`: an app without this rule is told of it, and guesses right.)
  */
-export const ALONE = { band: 10, wait: 0.2 } as const;
+export const ALONE = { band: 40, wait: 0.5 } as const;
 /**
  * The shot count (PitchMatch.shots) is where the bots' misses come from. The
  * server draws where it starts for each kick-off, below `down` or from there
@@ -183,7 +183,7 @@ export const PITCH_YOURS = {
  */
 export const PITCH_WEIGHT = {
   /** How much of full speed it can gain, lose or turn round in a second. */
-  turn: 3,
+  turn: 2.4,
   /** It slows down over the last so many px to a spot. */
   arrive: 45,
   /** Standing at its place it stays until that is this far off (px), and a
@@ -196,11 +196,15 @@ export const PITCH_WEIGHT = {
   over: 40,
   /** It reads a rolling ball: goes for where it will be in so long (s), a
    * keeper in so long. */
-  reads: 0,
-  keeperReads: 0.12,
+  reads: 0.3,
+  keeperReads: 0.22,
   /** It looks another way once it goes over so much of full speed across. */
   face: 0.2,
 } as const;
+/** No thinking before the next news (ms): bots that think by other rules than
+ * the browser's own (an older server's, or an older browser's) are walked on
+ * the way they go, not guessed wrong. */
+export const PITCH_HOLD = 1000;
 /** What a bot is at. The two it does to one side or the other are two jobs
  * each: it keeps its side as it keeps its job. */
 export const PITCH_JOB = {

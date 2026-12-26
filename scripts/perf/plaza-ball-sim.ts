@@ -367,7 +367,9 @@ export function playBall(o: BallOptions): BallResult {
   /** The stick, and whether to dash, from what is drawn. */
   const decide = (t: number) => {
     const still = { x: 0, y: 0, dash: false };
-    if (t < waitTo || watches) return still;
+    if (t < waitTo) return still;
+    // (Somebody looking on has walked there: the server knows their clock.)
+    if (watches) return t < waitTo + 100 ? { ...still, x: -1 } : still;
     // On the way in: a person holds the stick through the ball.
     if (run && t < run.until) return { ...run.stick, dash: false };
     run = null;

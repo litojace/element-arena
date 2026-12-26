@@ -3,6 +3,7 @@ import { PlazaWorld } from "../../apps/server/src/plaza";
 import type { PitchGame } from "../../apps/server/src/plaza-pitch";
 import { PlazaBallView } from "../../apps/client/src/plaza/plaza-ball-view";
 import { OrbBall } from "../../apps/client/src/plaza/orb-ball";
+import { PLAZA_BALL_RULES } from "../../packages/shared/src/plaza-ball";
 import {
   PLAZA_PITCH,
   plazaBallStart,
@@ -52,7 +53,7 @@ describe("the bots, run on by the browser", () => {
     const offs: number[] = [],
       // Several matches: each has its own dice, and one says little.
       matches = [11, 12, 13, 14, 15].map((seed) => plaza(seed));
-    for (const p of matches) p.join("ann", ASIDE.x, ASIDE.y, 2);
+    for (const p of matches) p.join("ann", ASIDE.x, ASIDE.y, PLAZA_BALL_RULES);
     for (let round = 0; round < 1000; round++) {
       const p = matches[round % matches.length];
       for (let i = 0; i < 7; i++) p.tick();
@@ -81,7 +82,7 @@ describe("the bots, run on by the browser", () => {
 
   it("never jump on your screen when news is lost or late", () => {
     const p = plaza();
-    p.join("ann", ASIDE.x, ASIDE.y, 2);
+    p.join("ann", ASIDE.x, ASIDE.y, PLAZA_BALL_RULES);
     const view = new PlazaBallView(),
       FRAME = 10,
       me = plazaBody(ASIDE.x, ASIDE.y),
@@ -116,7 +117,7 @@ describe("an old and a new app on one pitch", () => {
   /** Both on the pitch with the ball in front of `who`. */
   const ready = () => {
     const p = plaza();
-    p.join("new", 2200, 800, 2);
+    p.join("new", 2200, 800, PLAZA_BALL_RULES);
     p.join("old", 2200, 1000);
     for (let i = 0; i < 4; i++) p.tick();
     const near = (key: string) => {
@@ -158,7 +159,7 @@ describe("a press of the button as the ball comes by", () => {
   /** You run right; the ball is `dx` ahead of you, KICK shown for `ms`. */
   const press = (dx: number, ms: number) => {
     const p = plaza();
-    p.join("ann", 2200, 900, 2);
+    p.join("ann", 2200, 900, PLAZA_BALL_RULES);
     p.tick();
     p.match().bots.forEach((b) => {
       Object.assign(b.body, { x: 2500, y: 1190 });
@@ -185,8 +186,8 @@ describe("a press of the button as the ball comes by", () => {
 describe("goals this visit", () => {
   it("are shown for you and your friend, and gone when the pitch is out of sight", () => {
     const p = plaza();
-    p.join("ann", 2200, 800, 2);
-    p.join("ben", 2200, 1000, 2);
+    p.join("ann", 2200, 800, PLAZA_BALL_RULES);
+    p.join("ben", 2200, 1000, PLAZA_BALL_RULES);
     p.tick();
     const view = new PlazaBallView(),
       s = p.state("ann"),
@@ -204,7 +205,7 @@ describe("goals this visit", () => {
 describe("a server not yet replaced", () => {
   it("benches a bot and counts no goals: the bot stays out of the game", () => {
     const p = plaza();
-    p.join("ann", 2200, 800, 2);
+    p.join("ann", 2200, 800, PLAZA_BALL_RULES);
     p.tick();
     const view = new PlazaBallView(),
       s = p.state("ann"),

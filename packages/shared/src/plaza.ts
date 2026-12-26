@@ -2247,7 +2247,8 @@ export interface PlazaPitchState {
    * longer they can't touch it (ms). */
   last: number;
   shy?: [number, number];
-  /** Until the bots think again (ms), and the shots they have taken. */
+  /** Until the bots think again (ms; for a browser that knows an older way
+   * of thinking: until they shoot), and the shots they have taken. */
   think: number;
   shots: number;
 }

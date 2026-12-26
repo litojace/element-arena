@@ -137,7 +137,7 @@ import {
 } from "./plaza-emote-moves";
 import { gaitPose } from "./plaza-gait";
 import { fitPlazaToScreen } from "./plaza-screen-size";
-import { drawnFace, shownView, stepPlazaView } from "./plaza-view";
+import { drawnFace, shownView, stepBotView, stepPlazaView } from "./plaza-view";
 import type { PlazaView } from "./plaza-view";
 import type { PlazaRig } from "./plaza-rig";
 import type { Drawable } from "./plaza-depth";
@@ -3239,7 +3239,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       b.tx = x;
       b.ty = y;
       b.tz = z;
-      b.face = face;
+      if (!orbBall.botAt(id)) b.face = face;
       b.flags = flags;
       b.sp = speed;
       b.dash = flags & PLAZA_FLAG.dash ? 1 : 0;
@@ -6103,7 +6103,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         if ((b.pairT as number) > 0) (b as { pairT: number }).pairT -= dt;
         // Face, back or side by how they move; a high five, a hug and a
         // dance keep the front their animation was made for.
-        b.view = stepPlazaView(
+        b.view = (orbBall.botAt(b.id) ? stepBotView : stepPlazaView)(
           b,
           dt,
           (b.pairT as number) > 0 ||
