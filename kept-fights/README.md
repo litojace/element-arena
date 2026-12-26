@@ -14,8 +14,8 @@ done
 cp $PICTURES/kept-fights/cragmuff/*.m4a reels-2-0/sound/
 ```
 
-The other folders work the same way. `5-terradon/` holds the fights and sound of
-`../5-terradon-4/`.
+The other folders work the same way. `5-terradon/` and `3-pyranda/`
+hold the fights and sound of `../5-terradon-4/` and `../3-pyranda-3/`.
 
 `cragmuff/` is the fight of the approved film and of its cover. `1-roster/` holds
 the two fights agreed for Reel 1's final film (seeds 42 and 34, each with an
