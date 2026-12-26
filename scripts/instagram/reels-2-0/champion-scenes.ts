@@ -83,7 +83,7 @@ const CHAMPIONS: Champion[] = [
       // Their shots burn up in it.
       {
         film: "pyranda-curtain",
-        seed: 51,
+        seed: 244,
         slot: 2,
         cast: 0.9,
         blow: 0.9,

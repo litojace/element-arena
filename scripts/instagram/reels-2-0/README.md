@@ -107,6 +107,12 @@ under one. Its frame is 1.67 s in, once no speck of earth lies on a friend, with
 ffmpeg -ss 1.6667 -i reels-2-0/raw/raid-cover.mp4 -i reels-2-0/words/2-raid-bosses-line-0.png -filter_complex "[0][1]overlay=format=yuv444" -frames:v 1 -q:v 2 cover-b.jpg
 ```
 
+A champion Reel's cover is a frame of its own ultimate, enlarged (Pyranda's):
+
+```bash
+ffmpeg -ss 1.30 -i reels-2-0/raw/pyranda-storm.mp4 -i reels-2-0/words/3-pyranda-line-0.png -filter_complex "[0]crop=900:1600:50:120,scale=1080:1920:flags=lanczos[a];[a][1]overlay=format=yuv444" -frames:v 1 -q:v 2 cover-b.jpg
+```
+
 ## Reels 3, 5 and 6
 
 One champion each, three moves (`champion-scenes.ts`), the camera still over
