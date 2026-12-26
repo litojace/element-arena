@@ -7,6 +7,7 @@
 import { ULT_SLOT } from "../../../packages/shared/src/index";
 import type { Scene } from "./scene";
 import { scripted, type Fight } from "./scripted";
+import { TERRADON_FIGHTS } from "./terradon-fights";
 
 const FIGHTS: Record<string, Fight> = {
   // Three chase the shy one, from three sides. It turns round and lets the
@@ -65,6 +66,7 @@ const FIGHTS: Record<string, Fight> = {
       },
     ],
   },
+  ...TERRADON_FIGHTS,
 };
 
 /** By film. */

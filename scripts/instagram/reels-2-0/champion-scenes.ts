@@ -12,8 +12,6 @@ type Place = [x: number, y: number];
 type Move = {
   /** The film's name. */
   film: string;
-  /** Its own court, where the champion's does not suit it. */
-  arena?: string;
   /** The take: nobody cut off at an edge or under the words, and the champion
    * comes off well. */
   seed?: number;
@@ -40,8 +38,6 @@ type Move = {
   fire?: number;
   /** When they start to move about (s): once its move is done if left out. */
   steps?: number;
-  /** It walks into its foes. */
-  charges?: true;
 };
 type Champion = {
   /** Each fighter's side: the champion's is 0. */
@@ -123,75 +119,6 @@ const CHAMPIONS: Champion[] = [
       },
     ],
   },
-  // Reel 5: the sleepy tortoise who should have been left to nap.
-  {
-    sides: [0, 1, 1],
-    arena: "frostbite-lake",
-    fighters: [
-      ["tofu_tank", "terradon"],
-      ["cocoa_", "pyranda"],
-      ["lullabye", "duskveil"],
-    ],
-    moves: [
-      // Down through both of them, off the bottom rock and back to the top one.
-      {
-        film: "terradon-ricochet",
-        // Its rocks stand closer together: the picture can be nearer.
-        arena: "crystal-hollow",
-        seed: 73,
-        slot: 0,
-        cast: 0.8,
-        blow: 0.87,
-        seconds: 4.6,
-        lands: { ability: "shell-ricochet", from: 0.8, to: 1.3 },
-        starts: [
-          [478, 285],
-          [466, 380],
-          [494, 440],
-        ],
-        over: [483, 378],
-        high: [640, 610],
-        roam: 90,
-        steps: 2,
-      },
-      // A nap under a rock; waking up throws both of them right out.
-      {
-        film: "terradon-nap",
-        seed: 50,
-        slot: 1,
-        cast: 0.9,
-        blow: 0.9,
-        seconds: 4.6,
-        starts: [
-          [1000, 382],
-          [955, 480],
-          [1048, 478],
-        ],
-        over: [1000, 415],
-        high: [560, 520],
-        roam: 90,
-      },
-      {
-        film: "terradon-mountain",
-        seed: 25,
-        slot: ULT_SLOT,
-        cast: 0.9,
-        blow: 0.9,
-        seconds: 4.8,
-        lands: { ability: "mountain-wake", from: 1.0, to: 3 },
-        starts: [
-          [300, 350],
-          [260, 440],
-          [345, 440],
-        ],
-        over: [312, 408],
-        high: [660, 610],
-        roam: 90,
-        fire: 1.6,
-        charges: true,
-      },
-    ],
-  },
   // Reel 6: the capybara everybody wants on their team.
   {
     sides: [0, 1, 0, 1],
@@ -262,9 +189,8 @@ const CHAMPIONS: Champion[] = [
 ];
 
 function moveScene(
-  { sides, arena: home, fighters }: Champion,
+  { sides, arena, fighters }: Champion,
   {
-    arena = home,
     seed,
     slot,
     cast,
@@ -279,7 +205,6 @@ function moveScene(
     roam,
     fire = 0,
     steps = blow + 0.2,
-    charges,
   }: Move,
 ): Scene {
   return {
@@ -297,7 +222,6 @@ function moveScene(
     seconds,
     warm: 50,
     opens: { steps, fire },
-    charges,
     cues: [[cast, "me", slot, at]],
     leaves,
     lands,

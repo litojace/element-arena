@@ -98,7 +98,7 @@ function outOfTheWay(players: any[], me: any, end: At) {
 /** Whether a step may end there: near its place, clear of all, well seen. */
 export function mayStepTo(
   arena: any,
-  { battle, boss, camera, charges, hero, roam = Infinity }: Scene,
+  { battle, boss, camera, hero, roam = Infinity }: Scene,
   seat: string,
   end: At,
   taken: At[],
@@ -108,7 +108,6 @@ export function mayStepTo(
     (p: any) =>
       p.id === seat ||
       p.hp <= 0 ||
-      (charges && seat === "me") ||
       Math.hypot(p.x - end.x, p.y - end.y) >
         (p.raidBoss ? APART.boss : APART.fighter),
   );

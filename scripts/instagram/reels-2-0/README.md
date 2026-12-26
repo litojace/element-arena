@@ -24,7 +24,7 @@ Reel is the middle of a sideways screen filmed 1920 pixels high.
 | `skirmish.ts`                                         | how a fighter fights on between its acts: it fires, strafes and runs                    |
 | `busy.ts`                                             | how much of a fight one idles, and the party goes without a basic                       |
 | `pace.ts`                                             | the time between a boss fight's big moments, and the camera's moves                     |
-| `scripted.ts`, `raid-fights.ts`, `champion-fights.ts` | the scripted fights, as data                                                            |
+| `scripted.ts`, `raid-fights.ts`, `champion-fights.ts` | the scripted fights, as data; Terradon's are in `terradon-fights.ts`                    |
 | `trials.ts`                                           | one shot alone with its sound, to be judged before its Reel is filmed                   |
 | `marks.ts`                                            | the warning circles a fighter stands in, and walks out of                               |
 | `lull.ts`                                             | how long a fight goes quiet, and one fighter only stands there                          |
@@ -218,7 +218,16 @@ ffmpeg -ss 1.30 -i reels-2-0/raw/pyranda-storm.mp4 -i reels-2-0/words/3-pyranda-
 
 One champion each, three moves (`champion-scenes.ts`), the camera still over
 the spot so that no effect is cut at the frame's edge. Each move is cast on
-cue; `blow` is when its best moment shows, two beats after the cut.
+cue; `blow` is when its best moment shows, and each move's `lead` says how many
+beats after the cut that is (`champion-reels.ts`).
+
+Reel 5 is scripted instead (`terradon-fights.ts`), and 3 and 6 are to follow
+it. Each move is one small story: the foes close in or keep their distance,
+the move lands on all three, and Terradon looks at us. The game throws a foe in
+one tick, so one that lands outside the picture seems to vanish: place the foes
+so that each throw ends in sight (`tests/unit/reels-2-0-terradon.test.ts`).
+
+What follows is about the unscripted ones.
 
 The champion stands above its foes in the picture, so it looks at us: from
 below, a Reel about it would show only its back. `cast.ts` keeps the fight it
@@ -238,10 +247,6 @@ And it refuses one where somebody else stands over the champion's face for more
 than 0.3 s in all (`behindSomebody` in `standing.ts`): start them further
 apart. What the champion's own wall or curtain hides is not measured, so look
 for it in the frames.
-
-A champion whose court doesn't suit one move can have that move elsewhere
-(`arena` on the move): Terradon's ricochet needs rocks close enough together
-for the picture to stay near.
 
 The strongest move opens the Reel. A move with little after it gets fewer
 beats (`champion-reels.ts`) rather than a tail of small shots.

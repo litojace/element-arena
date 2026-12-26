@@ -36,8 +36,6 @@ export type Scene = {
   /** By seat: the seconds it takes to see a warning circle round it and walk
    * out; the others stay where they are (marks.ts). */
   leaves?: Record<string, number>;
-  /** The one who leads the shot may walk into its foes. */
-  charges?: true;
   /** The fighters only use their basic attack: the boss's own art leads. */
   basicsOnly?: true;
   /** A real fight: everybody is at it all the time (busy.ts), and all of it is
