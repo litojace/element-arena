@@ -130,13 +130,12 @@ const hood = (k: Kit, t: Tones, dir: RedesignView, skin: string | null) => {
         star(side ? 114 : 125, side ? 62 : 60, 5.4, t.thread))
   );
 };
+/** The moon on the back of the hood. */
+export const DUSKVEIL_MOON =
+  "M104 68Q86 72 86 88Q88 105 106 106Q115 105 120 97Q106 99 101 88Q98 77 104 68Z";
 /** A crescent moon and two stars, sewn on the back of the hood. */
 const moonPatch = (t: Tones) =>
-  path(
-    "M104 68Q86 72 86 88Q88 105 106 106Q115 105 120 97Q106 99 101 88Q98 77 104 68Z",
-    t.thread,
-    ' stroke-width="1.8"',
-  ) +
+  path(DUSKVEIL_MOON, t.thread, ' stroke-width="1.8"') +
   line("M100 75Q92 80 92.4 89Q94 98 103 101", t.p.mid, 1.5, 0.9).replace(
     "/>",
     ' stroke-dasharray="3 3"/>',

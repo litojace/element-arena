@@ -10,6 +10,7 @@ import { clothFill } from "../../fabric";
 import { fading, headShade } from "../../folds";
 import type { Kit, TailoredCostume } from "../../types";
 import { PUMPKIN } from "./cloth";
+import { hoodBands } from "./hood-bands";
 
 const { ink, rind, leaf } = PUMPKIN;
 /** Each rib of the rind from the neck to the foot: how far out it swells. */
@@ -98,10 +99,13 @@ const collar = (k: Kit, dir: RedesignView) =>
  * collar of its leaves. Its own lantern stays in its hand.
  */
 export const PUMPKIN_LANTERN: TailoredCostume = {
+  // The old stripes ran over its eyes: the hood is banded here instead.
+  whole: true,
   takesOff: ["scarf"],
   dress: ({ dir }) => ({
     body: {
       over: (k) => `<g stroke="${ink}">${tunic(k, dir) + collar(k, dir)}</g>`,
     },
+    head: { over: (k) => hoodBands(k, dir) },
   }),
 };

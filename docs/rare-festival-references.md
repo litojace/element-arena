@@ -12,7 +12,7 @@ knowledge, and none copies a brand, a film or another game.
 | Auralynx, Jade Temple     | Crossed vest, wound sash with two tassels          | Belongs to no real temple or order                  |
 | Coilemur, Firecracker     | Brocade vest, string of firecrackers               | Plain flowers in the silk, no writing, none lit     |
 | Duskveil, Paper Lantern   | Long robe, knot and tassel                         | Crimson hem with two gold threads                   |
-| Duskveil, Pumpkin Lantern | Tunic ribbed like a pumpkin, collar of vine leaves | No carved face: its own lantern gives the light     |
+| Duskveil, Pumpkin Lantern | Tunic ribbed like a pumpkin, collar of vine leaves | No carved face; the hood keeps its orange bands     |
 | Halcyra, Fletcher         | Laced jerkin, archer's cap with one feather        | Tan felt, to stand apart from its green             |
 | Lumoth, Paper Lantern     | Dress on bamboo hoops, tassel                      | The hoops stand for a lantern's ribs                |
 | Mystowl, Scholar          | Open gown, mortarboard                             | Plum bands, belonging to no real university         |
