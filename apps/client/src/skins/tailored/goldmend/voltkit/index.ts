@@ -10,7 +10,7 @@ import { slipper } from "../../vestment/slipper";
 import { thunderBell } from "./bell";
 import { headgear } from "./head";
 import { collar, cloak, robe, wings } from "./vestment";
-import { INK, IVORY, STORM_SILK, WARE } from "./ware";
+import { INK, IVORY, STORM_SILK, WARE, MITT } from "./ware";
 
 /** Wide silk sleeves, the storm showing at the hem. */
 const SLEEVE: SleeveCut = {
@@ -40,6 +40,7 @@ export const THUNDERGLAZE: TailoredCostume = {
         poses: ARM_POSES.voltkit,
         sleeve: SLEEVE,
         thing: thunderBell(view),
+        mitt: MITT,
       }),
       ...headgear(view),
       legL: { over: (k) => slipper(k, "shoe", side ? 88 : 83, WARE) },

@@ -46,7 +46,8 @@ import { drawClassic } from "./classic-cast";
 // The game draws the 2.0 champions; these tests put them beside version 1's.
 drawClassic();
 
-/** The skins that hand Pyranda something in place of its chestnut. */
+/** The skins that hand Pyranda something in place of its chestnut. (Emberkiln
+ * is a tailored costume: redrawn-mythicals.test.ts looks at what it holds.) */
 const PAW_ITEMS = [
   "nova-vanguard",
   "sky-pirates",
@@ -55,7 +56,6 @@ const PAW_ITEMS = [
   "wa-no-kokoro",
   "hua-yun",
   "alma-mexicana",
-  "goldmend",
 ].map((name) => `pyranda-${name}`);
 const FRONT = { side: 0, back: false };
 const polish = (id: CharacterId) => useRedesign(id, POLISHED[id]!);

@@ -110,6 +110,27 @@ const strand = (x: number, out: number) =>
     ],
     2,
   );
+/** Beads looped over the veil behind, from the band. */
+const swag = (from: Pt, to: Pt, drop: number, count: number) => {
+  const along = (t: number): Pt => [
+    +(from[0] + (to[0] - from[0]) * t).toFixed(1),
+    +(from[1] + (to[1] - from[1]) * t + drop * 4 * t * (1 - t)).toFixed(1),
+  ];
+  return (
+    goldLine(
+      `M${from.join(" ")}Q${(from[0] + to[0]) / 2} ${(from[1] + to[1]) / 2 + drop * 2} ${to.join(" ")}`,
+      1.4,
+    ) +
+    beads(
+      Array.from({ length: count }, (_, i) => along((i + 1) / (count + 1))),
+      1.9,
+    )
+  );
+};
+const swags = (side: boolean) =>
+  side
+    ? swag([112, 70], [141, 84], 11, 5)
+    : swag([62, 80], [100, 71], 12, 5) + swag([100, 71], [138, 80], 12, 5);
 const kokoshnik = (k: Kit, { dir, stage }: TailorView) => {
   const cut = dir === "left" ? "left" : "round",
     side = cut === "left";
@@ -136,6 +157,7 @@ const kokoshnik = (k: Kit, { dir, stage }: TailorView) => {
             ? "translate(74 52) scale(.66 .92)"
             : `translate(100 50.6) scale(${0.86 + stage * 0.03})`,
         )) +
+    (dir === "down" ? "" : swags(side)) +
     beads(
       side
         ? [

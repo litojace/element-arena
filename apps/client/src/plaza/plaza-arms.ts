@@ -319,8 +319,8 @@ export function plazaArms(
       lean: -pose.tilt,
       fallen: 0,
     });
-    if (low?.armL) keepLow(armL);
-    if (low?.armR) keepLow(armR);
+    if (low?.armL) keepLow(armL, view);
+    if (low?.armR) keepLow(armR, view);
     pose.raised = reachLimbs(redesign, arms, view, pose.raised ?? NONE, {
       drawn,
       still: holds ? "armR" : undefined,

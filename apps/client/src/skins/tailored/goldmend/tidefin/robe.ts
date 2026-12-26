@@ -6,6 +6,7 @@ import type { Kit, Piece, TailorView } from "../../types";
 import { goldCollar, heartOf } from "../../vestment/mantle";
 import { gloss, goldLine, tile } from "../../vestment/porcelain";
 import { pleatedRobe } from "../../vestment/robe";
+import { belt, nearFin } from "./hips";
 import { scallop } from "./scallop";
 import { FOAM, SEA, pearl, WARE } from "./ware";
 
@@ -82,7 +83,9 @@ export const gown =
           ) +
           line(EDGE[cut], "#ffffff", 5) +
           goldLine(EDGE[cut], 2.2),
-      })
+      }) +
+      (dir === "left" ? nearFin(k) : "") +
+      belt(k, dir)
     );
   };
 
@@ -188,11 +191,11 @@ const train = (k: Kit, dir: TailorView["dir"]) => {
 const birthShell = (k: Kit, dir: TailorView["dir"]) =>
   dir === "left"
     ? group(
-        scallop(k, "birth", { tall: 116, wide: 92, ribs: 9, spread: 92 }),
+        scallop(k, "birth", { tall: 113, wide: 90, ribs: 9, spread: 92 }),
         "translate(126 146) rotate(26) scale(.5 1)",
       )
     : group(
-        scallop(k, "birth", { tall: 128, wide: 100, ribs: 11, spread: 96 }),
+        scallop(k, "birth", { tall: 124, wide: 97, ribs: 11, spread: 96 }),
         "translate(100 146)",
       );
 export const back =
