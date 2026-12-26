@@ -275,7 +275,7 @@ describe("as an ultimate lands, breaks and goes", () => {
       }
   });
 
-  it("sink the crest of Wombolder's slide solid, never see-through", () => {
+  it("settle the crest of Wombolder's slide solid, then fade it", () => {
     const { scene } = fakeScene(),
       a = ultimate("wombolder"),
       heap = vi.mocked(soil.heap),
@@ -290,14 +290,12 @@ describe("as an ultimate lands, breaks and goes", () => {
       sinks = crest(0.75);
     for (const [i, h] of sinks.entries()) {
       expect(h.alpha).toBe(1);
-      expect(h.high).toBeLessThan(whole[i]!.high * 0.5);
-      expect(h.wide).toBeLessThan(whole[i]!.wide);
+      expect(h.high).toBeLessThan(whole[i]!.high * 0.7);
+      // Never narrower: a ring of specks was what was left of it.
+      expect(h.wide).toBeCloseTo(whole[i]!.wide);
     }
-    // And no wide flat ones are left to go in one frame.
-    const drawn = Array.from({ length: 60 }, (_, i) =>
-      crest(0.6 + i / 200).filter((h) => h.high >= 1.5),
-    ).filter((all) => all.length > 0);
-    for (const h of drawn.at(-1)!) expect(h.wide).toBeLessThan(18);
+    // And none is left to go in one frame.
+    for (const h of crest(0.98)) expect(h.alpha).toBeLessThan(0.05);
     // Nor do they start as wide flat ones.
     for (const h of crest(0)) expect(h.wide).toBeLessThan(10);
   });

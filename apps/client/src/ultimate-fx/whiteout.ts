@@ -11,6 +11,7 @@ import { warnedAt } from "./floor-edge";
 import { hold, type Moment } from "./held";
 import { keepFew } from "./keep-few";
 import { laidOver } from "./laid-over";
+import { settling } from "./settling";
 import { SQ, floorRing, landingOf, leaf, onRing, type Pt } from "./solids";
 import {
   DRIFT_SIZES,
@@ -43,9 +44,15 @@ const MELTS = 0.8;
 const stills = new StillDrawings<string>(100);
 const HERE: Pt = { x: 0, y: 0 };
 
-/** How big a thing standing on the edge is by now, 0 to 1, and how strong. */
+/**
+ * How big a thing standing on the edge has grown, 0 to 1, how much wider and
+ * higher that is than whole, and as it melts, the share of its height it keeps
+ * and how strong it is (settling.ts).
+ */
 interface Grown {
   share: number;
+  wider: number;
+  height: number;
   alpha: number;
 }
 /** One of them: its drawing, and its picture (storm-pictures.ts). */
@@ -57,20 +64,21 @@ interface Standing {
 /**
  * A drift or a flower as big as it has grown. Once it stands as it will it is
  * a picture. One that grows is drawn anew, but on Low stretched; one that
- * fades is drawn, since a picture would not fade shape by shape as it does.
+ * melts is flattened, never narrower, and drawn, since a picture would not
+ * fade shape by shape as it does.
  */
 function standAt(
   fx: Fx,
   { name, draw, put }: Standing,
   foot: Pt,
-  { share, alpha }: Grown,
-  wider: number,
+  { share, wider, height, alpha }: Grown,
 ) {
   const g = fx.stand(foot.y);
   if (share <= 0.02 || alpha <= 0) return;
-  if (fx.lavish && (share !== 1 || alpha !== 1))
-    return draw(g, foot, share, alpha);
-  if (alpha === 1 && stormPictures.fits(g)) return put(g, foot, share);
+  if (height === 1 && alpha === 1) {
+    if (fx.lavish && share !== 1) return draw(g, foot, share, alpha);
+    if (stormPictures.fits(g)) return put(g, foot, share);
+  }
   stills.put(
     g,
     name,
@@ -78,7 +86,7 @@ function standAt(
     foot.y,
     alpha,
     (g, alpha) => draw(g, HERE, 1, alpha),
-    { wider, higher: share },
+    { wider, higher: share * height },
   );
 }
 
@@ -362,12 +370,6 @@ interface Storm {
   frozen: number;
   left: number;
 }
-/**
- * How solid what stands there is with `left` of it: it melts down solid, or
- * what lies under and behind it would show through, and only the last of it
- * fades, or it would end as specks.
- */
-const solidity = (left: number) => smoothstep(0, 0.35, left);
 /** One thing on the edge or at the middle: where it is from there. */
 interface Thing {
   off: Pt;
@@ -404,14 +406,8 @@ function layOut({ id, radius: r, color }: Zone, lavish: boolean): Thing[] {
     things.push({
       off: onRing(0, 0, r * (0.93 + 0.04 * hash(i * 3)), a),
       draw: (fx, foot, { piled, left }) => {
-        const share = piled * left;
-        standAt(
-          fx,
-          thing,
-          foot,
-          { share, alpha: solidity(left) },
-          spread(share),
-        );
+        const wider = spread(piled);
+        standAt(fx, thing, foot, { share: piled, wider, ...settling(left) });
       },
     });
   });
@@ -432,9 +428,11 @@ function layOut({ id, radius: r, color }: Zone, lavish: boolean): Thing[] {
     things.push({
       off,
       draw: (fx, foot, storm) => {
-        const share = grown(storm) * storm.left,
-          alpha = solidity(storm.left);
-        standAt(fx, thing, foot, { share, alpha }, share);
+        const share = grown(storm);
+        standAt(fx, thing, foot, {
+          ...{ share, wider: share },
+          ...settling(storm.left),
+        });
       },
     });
   };

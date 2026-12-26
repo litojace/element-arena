@@ -109,8 +109,8 @@ describe("cut ends", () => {
   it("keep the landslide's floor buried for as long as its rim stands", () => {
     for (let k = 0; k <= 1; k += 0.02) {
       const { rim, buried } = heals(k);
-      if (rim > 0.1) expect(buried, `at ${k}`).toBeGreaterThan(0.95);
+      expect(buried, `at ${k}`).toBeGreaterThanOrEqual(rim);
     }
-    expect(heals(1)).toEqual({ rim: 0, buried: 0 });
+    expect(heals(1)).toMatchObject({ rim: 0, buried: 0 });
   });
 });

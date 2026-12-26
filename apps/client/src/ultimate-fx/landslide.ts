@@ -23,6 +23,7 @@ import { clamp01, pop } from "../skins/fx-timing";
 import { chargeArrows, chargeLane } from "./charge-lane";
 import { standHidingNoOne } from "./fighter-spots";
 import { SQ, floorRing, footShade, onRing, type Pt } from "./solids";
+import { settling } from "./settling";
 import { comesIn } from "./still-fade";
 
 /**
@@ -63,9 +64,9 @@ const shownAt = (fx: Fx, t: number) => (fx.reduced ? comesIn(t) : 1);
 /** How far out that is, over a blast of `r`. */
 const crestAt = (r: number, rolled: number) => r * (0.2 + 0.74 * rolled);
 
-/** The width of a heap, `up` 0 to 1 of its height: as it rises out of the
- * ground or sinks into it, it is narrow too, and nothing at the last. */
-const narrowed = (up: number) => clamp01(up * 1.8);
+/** The width of a heap, `risen` 0 to 1 of its height out of the ground: narrow
+ * at first. It leaves another way (settling.ts). */
+const narrowed = (risen: number) => clamp01(risen * 1.8);
 
 /** A boulder, turned by `turn` as it rolls; the light stays where it is. */
 function boulder(g: G, p: Pt, r: number, turn: number, alpha = 1) {
@@ -153,7 +154,8 @@ export function landslideWindup(
 
 /**
  * The wave Wombolder shoves, round the front of whoever runs at `at`:
- * `grown` 0 to 1 of its size, `up` 1 rearing to 0 sunk back.
+ * `grown` 0 to 1 of its size, `risen` 0 to 1 out of the ground, and `left` 1
+ * to 0 as it settles and goes.
  */
 function wave(
   fx: Fx,
@@ -161,9 +163,12 @@ function wave(
   angle: number,
   grown: number,
   now: number,
-  up: number,
+  risen: number,
+  left = 1,
 ) {
-  if (grown <= 0.02 || up <= 0.02) return;
+  const { height, alpha } = settling(left),
+    up = risen * height;
+  if (grown <= 0.02 || risen <= 0.02 || alpha <= 0) return;
   const cos = Math.cos(angle),
     n = fx.lavish ? 7 : 5,
     size = 0.45 + 0.55 * grown,
@@ -178,7 +183,15 @@ function wave(
     things.push({
       y: foot.y,
       draw: (g) =>
-        heap(g, foot, 60 * size * narrowed(up), h, cos * 14 * size, i * 5),
+        heap(
+          g,
+          foot,
+          60 * size * narrowed(risen),
+          h,
+          cos * 14 * size,
+          i * 5,
+          alpha,
+        ),
     });
   }
   const stones = fx.lavish ? 5 : 3;
@@ -189,7 +202,7 @@ function wave(
       t = hash(i * 7 + 2) * 1.4 - 0.7,
       over = Math.sin(run * Math.PI),
       foot = onRing(at.x, at.y, 38 + 22 * run * size, angle + t),
-      r = (6 + 5 * hash(i * 3)) * size * (0.4 + 0.6 * over) * up;
+      r = (6 + 5 * hash(i * 3)) * size * (0.4 + 0.6 * over) * risen;
     things.push({
       y: foot.y + 4,
       draw: (g) =>
@@ -198,12 +211,12 @@ function wave(
           { x: foot.x, y: foot.y - over * 44 * size * up },
           r,
           (now / 130 + i) * (cos < 0 ? -1 : 1),
-          Math.min(1, over * 3),
+          Math.min(1, over * 3) * alpha,
         ),
     });
   }
   things.sort((p, q) => p.y - q.y);
-  footShade(fx, at.x + cos * 26, at.y + 2, 84 * size, 0.8 * up);
+  footShade(fx, at.x + cos * 26, at.y + 2, 84 * size, 0.8 * risen * alpha);
   for (const { y, draw } of things) draw(fx.stand(y));
 }
 
@@ -342,10 +355,10 @@ export function landslideRuns(
       heading,
       0.5 + 0.5 * smoothstep(0, 0.6, head / a.range),
       fx.reduced ? 0 : t * 1000,
-      shownAt(fx, t) *
-        (brokeAt === undefined
-          ? 1 - smoothstep(0, SETTLES, since)
-          : 1 - smoothstep(0, BROKEN, broken)),
+      shownAt(fx, t),
+      brokeAt === undefined
+        ? 1 - smoothstep(0, SETTLES, since)
+        : 1 - smoothstep(0, BROKEN, broken),
     );
     if (since > 0 || fx.reduced) return;
     fx.trail(`ls${charge.born}`, 0.03, () => {
@@ -365,14 +378,14 @@ export function landslideRuns(
 }
 
 /**
- * What is left of the break at `k` of its time: the crest round it sinks
- * first, solid to the last, then the floor it buried goes, so the court never
- * shows through inside a rim that still stands.
+ * What is left of the break at `k` of its time: the crest round it settles and
+ * goes (`rim`, how solid it is, and `height`), the floor it buried never before
+ * it, so the court doesn't show through inside a rim that still stands.
  */
-export const heals = (k: number) => ({
-  rim: 1 - smoothstep(0.55, 0.84, k),
-  buried: 1 - smoothstep(0.8, 1, k),
-});
+export const heals = (k: number) => {
+  const { height, alpha } = settling(1 - smoothstep(0.55, 1, k));
+  return { rim: alpha, height, buried: 1 - smoothstep(0.85, 1, k) };
+};
 
 /** The hit: the wave breaks over the server's whole blast. */
 export function landslideBreaks(
@@ -430,7 +443,7 @@ export function landslideBreaks(
       rolled = rolledBy(fx, t),
       shown = shownAt(fx, t),
       left = shown * (1 - smoothstep(0.55, 1, k)),
-      { rim, buried } = heals(k),
+      { rim, height, buried } = heals(k),
       spread = crestAt(r, rolled);
     // The floor it buries: dark and torn at its rim, and dry and pale in the
     // middle, where it is spread thin, so Wombolder stands out on it.
@@ -462,20 +475,21 @@ export function landslideBreaks(
       // Seen end on at the sides: narrow there, so none lies past the edge.
       const broad = 0.45 + 0.55 * Math.abs(Math.sin(h.a)),
         foot = onRing(x, y, spread * (0.85 + 0.15 * broad), h.a),
-        // Rears as it starts, breaks lower as it widens, then sinks.
-        up = (fx.reduced ? 1 : pop(smoothstep(-0.01, 0.1, t))) * rim,
-        high = (15 + 30 * (1 - rolled) * (0.7 + 0.6 * ahead(h.a))) * up;
+        // Rears as it starts, breaks lower as it widens, then settles.
+        risen = fx.reduced ? 1 : pop(smoothstep(-0.01, 0.1, t)),
+        high =
+          (15 + 30 * (1 - rolled) * (0.7 + 0.6 * ahead(h.a))) * risen * height;
       things.push({
         y: foot.y,
         draw: (g) =>
           heap(
             g,
             foot,
-            h.w * broad * (0.35 + 0.65 * (spread / r)) * narrowed(up),
+            h.w * broad * (0.35 + 0.65 * (spread / r)) * narrowed(risen),
             high,
             Math.cos(h.a) * (4 + 14 * (1 - rolled)),
             h.seed,
-            shown,
+            shown * rim,
           ),
       });
     }
