@@ -16,7 +16,7 @@ const CREAM = fabric("cotton", "#fcf2da", {
     deep: "#c0a072",
   }),
   GILL = fabric("cotton", "#dcbf92", { light: "#fff1d4", deep: "#8a6238" }),
-  HONEY = fabric("cotton", "#d08a34", { light: "#ffd98a", deep: "#7a4416" });
+  RED = fabric("cotton", "#d8302a", { light: "#ff9a7a", deep: "#7a1418" });
 const SMOCK = cutTo({ hem: 158, wide: [37, 36] });
 const { front, side } = ARM_POSES.wombolder;
 const sleeves = pairOfSleeves(
@@ -89,7 +89,7 @@ const WARTS: Record<RedesignView, Toadstool["warts"]> = {
 const hat = (k: Kit, dir: RedesignView) =>
   toadstool(k, dir, {
     head: "wombolder",
-    cap: HONEY,
+    cap: RED,
     brow: 65,
     nape: 70,
     top: 29,
@@ -98,7 +98,7 @@ const hat = (k: Kit, dir: RedesignView) =>
   });
 
 /**
- * Wombolder "Mushroom Hollow": a cream smock pleated like gills under the honey
+ * Wombolder "Mushroom Hollow": a cream smock pleated like gills under the red
  * cap of the toadstool it dozed beneath.
  */
 export const WOMBOLDER: TailoredCostume = {

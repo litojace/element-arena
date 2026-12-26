@@ -1,4 +1,11 @@
-import { dot, line, smooth, type Pt } from "../../../champion-redesign/kit";
+import {
+  dot,
+  flat,
+  line,
+  path,
+  smooth,
+  type Pt,
+} from "../../../champion-redesign/kit";
 import type { RedesignView } from "../../../champion-redesign/registry";
 import { garment, sideOf } from "../alma-mexicana/garment";
 import { clothFill, fabric } from "../fabric";
@@ -152,9 +159,23 @@ const hat = (k: Kit, dir: RedesignView) => {
         line(round(5), FELT.deep, 9.6) +
         line(round(5), PLUM.base, 7) +
         line(round(6.8), PLUM.light, 1.1, 0.7),
-    )
+    ) +
+    (dir === "up"
+      ? ""
+      : buckle(
+          dir === "left" ? m - half * 0.5 : m,
+          y + (dir === "left" ? 0 : 1),
+        ))
   }</g>`;
 };
+const buckle = (x: number, y: number) =>
+  path(
+    `M${x - 5.4} ${y - 9.6}H${x + 5.4}V${y + 0.6}H${x - 5.4}Z`,
+    LIME,
+    ` stroke="${INK}" stroke-width="1.7" stroke-linejoin="round"`,
+  ) +
+  flat(`M${x - 2.4} ${y - 6.8}H${x + 2.4}V${y - 2.2}H${x - 2.4}Z`, FELT.deep);
+
 /**
  * Mystowl "Witch's Familiar": a short plum cloak lined in potion green, and its
  * witch's second-best hat.

@@ -25,7 +25,7 @@ export interface Toadstool {
 }
 const wart = (x: number, y: number, r: number, cap: Fabric) =>
   dot(x, y + 1.3, r + 0.7, r * 0.9 + 0.7, cap.deep, 0.65) +
-  dot(x, y, r, r * 0.88, "#fff3d6") +
+  dot(x, y, r, r * 0.88, "#fff8ea") +
   flat(
     `M${x - r * 0.8} ${y + r * 0.2}Q${x} ${y + r * 1.4} ${x + r * 0.8} ${y + r * 0.2}Q${x} ${y + r * 0.7} ${x - r * 0.8} ${y + r * 0.2}Z`,
     "#dcc4a4",

@@ -59,6 +59,11 @@ export const airLight = (x: number, y: number, r: number, fill: string) =>
  * shape, so no print or seam is laid on them (art/pattern-over.ts).
  */
 export const inTheAir = (svg: string) => `<g data-air="1">${svg}</g>`;
+/**
+ * Cloth a champion wears on its fur (Shadopus's blindfold): a print is on the
+ * fur, so it goes round this (art/cloth-cut.ts).
+ */
+export const wornCloth = (svg: string) => `<g data-cloth="1">${svg}</g>`;
 export const line = (d: string, color: string, width = 2, opacity = 1) =>
   `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"${opacity < 1 ? ` opacity="${opacity}"` : ""}/>`;
 export const group = (art: string, transform: string) =>

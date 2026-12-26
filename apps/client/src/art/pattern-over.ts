@@ -12,7 +12,9 @@ import {
 import { turnOver } from "../skins/one-side";
 import { tailoredFor } from "../skins/tailored/preview";
 import { faceCut } from "./face";
+import { clothCut } from "./cloth-cut";
 import { costumeCut } from "./costume-cut";
+import { withoutHeld } from "./held-piece";
 import { isLinePrint, withLines } from "../skins/line-prints";
 import { crackShare, partCracks } from "../skins/goldmend-cracks";
 import { marksOn, takesMarks, turnedWhole } from "../skins/mark-spots";
@@ -195,9 +197,16 @@ export function layPattern(
         ? `${faceMask}<g mask="url(#${prefix}-m-face)">${art}</g>`
         : art;
     const trimId = `${prefix}-m-trim-${part}`;
-    const trim = pattern.overCostume ? costumeCut(trimId, layers[part]) : "";
+    // A print is on a redesigned champion's fur: not on what it holds, nor on
+    // the cloth it wears.
+    const onFur = !!redesignOf(id) && !share;
+    const trim = pattern.overCostume
+      ? costumeCut(trimId, layers[part])
+      : onFur
+        ? clothCut(trimId, layers[part])
+        : "";
     layers[part] += overShape(
-      layers[part],
+      onFur ? withoutHeld(layers[part]) : layers[part],
       `${prefix}-m-${part}`,
       trim ? `${trim}<g mask="url(#${trimId})">${face}</g>` : face,
       opacity,

@@ -10,6 +10,7 @@ import {
   oval,
   path,
   ribbon,
+  wornCloth,
 } from "../kit";
 import type { Redesign, RedesignContext, RedesignView } from "../registry";
 import { PLUSH_CUT, PLUSH_ROBE } from "./garment-cut";
@@ -146,35 +147,39 @@ const rings = (
 ) => places.map(([x, y, r]) => ring(t, x, y, r)).join("");
 /** The cloth mask: a band with folds and a stitched hem. */
 const mask = (k: Kit, t: Tones, d: string, folds: string, hem: string) =>
-  path(
-    d,
-    k.linear(
-      "mask",
-      [0, 80, 0, 106],
-      [
-        [0, t.clothLit],
-        [0.4, t.cloth],
-        [1, t.cloth],
-      ],
-    ),
-    ' stroke-width="1.8"',
-  ) +
-  line(folds, t.clothLit, 2.2, 0.9) +
-  line(hem, t.stitch, 1.5, 0.75).replace(
-    "<path ",
-    '<path stroke-dasharray="4 3.6" ',
+  wornCloth(
+    path(
+      d,
+      k.linear(
+        "mask",
+        [0, 80, 0, 106],
+        [
+          [0, t.clothLit],
+          [0.4, t.cloth],
+          [1, t.cloth],
+        ],
+      ),
+      ' stroke-width="1.8"',
+    ) +
+      line(folds, t.clothLit, 2.2, 0.9) +
+      line(hem, t.stitch, 1.5, 0.75).replace(
+        "<path ",
+        '<path stroke-dasharray="4 3.6" ',
+      ),
   );
 /** The knot with its two loose ends, blown to the viewer's left. */
 const knot = (t: Tones, x: number, y: number) =>
-  path(
-    `M${x + 4} ${y - 1}Q${x - 6} ${y - 12} ${x - 15} ${y - 10}Q${x - 12} ${y - 5} ${x - 15} ${y}Q${x - 6} ${y - 1} ${x + 4} ${y + 2}Z`,
-    t.clothLit,
-    ' stroke-width="1.8"',
-  ) +
-  path(
-    `M${x + 4} ${y}Q${x - 6} ${y + 3} ${x - 12} ${y + 13}Q${x - 6} ${y + 11} ${x - 2} ${y + 15}Q${x + 1} ${y + 7} ${x + 5} ${y + 3}Z`,
-    t.cloth,
-    ' stroke-width="1.8"',
+  wornCloth(
+    path(
+      `M${x + 4} ${y - 1}Q${x - 6} ${y - 12} ${x - 15} ${y - 10}Q${x - 12} ${y - 5} ${x - 15} ${y}Q${x - 6} ${y - 1} ${x + 4} ${y + 2}Z`,
+      t.clothLit,
+      ' stroke-width="1.8"',
+    ) +
+      path(
+        `M${x + 4} ${y}Q${x - 6} ${y + 3} ${x - 12} ${y + 13}Q${x - 6} ${y + 11} ${x - 2} ${y + 15}Q${x + 1} ${y + 7} ${x + 5} ${y + 3}Z`,
+        t.cloth,
+        ' stroke-width="1.8"',
+      ),
   );
 const head = (k: Kit, t: Tones, dir: RedesignView) => {
   if (dir === "up")
@@ -202,7 +207,7 @@ const head = (k: Kit, t: Tones, dir: RedesignView) => {
       ) +
       // Tied at the side its ends blow out of in front.
       mirroredPathArt(knot(t, 60, 96)) +
-      oval(134.5, 97, 7.4, 7, t.clothLit, ' stroke-width="1.8"') +
+      wornCloth(oval(134.5, 97, 7.4, 7, t.clothLit, ' stroke-width="1.8"')) +
       line("M130.6 95Q134.4 92.6 138 95.4", t.stitch, 1.6, 0.9)
     );
   const side = dir === "left";

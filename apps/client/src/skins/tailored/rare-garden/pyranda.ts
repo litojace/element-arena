@@ -8,14 +8,11 @@ import { cutTo } from "../nova-vanguard/kit/cuts";
 import { openVest } from "../stars-stripes/props/open-vest";
 import { FRONT } from "../nova-vanguard/kit/cuts";
 import type { Kit, TailoredCostume } from "../types";
-import { chestnutHusk } from "./kit/chestnut-husk";
+import { acornCap } from "./kit/acorn-cap";
 
 const INK = "#2e1608";
 const WOOL = fabric("cotton", "#f3dfb6", { light: "#fffbec", deep: "#b0834c" }),
-  HUSK = fabric("cotton", "#b9ad45", { light: "#ecdf8a", deep: "#67601f" }),
-  VELVET = fabric("cotton", "#f0cf9a", { light: "#fff0d0", deep: "#a8743c" });
-/** The same brown as its buttons. */
-const EDGE = "#8a4a22";
+  CUP = fabric("cotton", "#8f5a2a", { light: "#dba160", deep: "#4a260e" });
 const CUT = cutTo({ hem: 151, wide: [33, 32] });
 
 /** Knitted ribs down the wool. */
@@ -49,7 +46,7 @@ const waistcoat = (k: Kit, dir: RedesignView) => {
       cloth: WOOL,
       hem: 151,
       gap: [0.22, 0.02],
-      edge: EDGE,
+      edge: CUP.base,
       sewnOn: () => ribs(on),
     }) +
     [130, 139, 147]
@@ -60,7 +57,7 @@ const waistcoat = (k: Kit, dir: RedesignView) => {
 
 /**
  * Pyranda "Chestnut Grove": a ribbed wool waistcoat for an autumn morning, a
- * row of small chestnuts for buttons, and half a chestnut's husk for a cap.
+ * row of small chestnuts for buttons, and an acorn's cup for a cap.
  */
 export const PYRANDA: TailoredCostume = {
   earThrough: true,
@@ -69,10 +66,9 @@ export const PYRANDA: TailoredCostume = {
     flame: {
       keep: "",
       over: (k) =>
-        chestnutHusk(k, dir, {
+        acornCap(k, dir, {
           head: "pyranda",
-          husk: HUSK,
-          lining: VELVET,
+          cloth: CUP,
           ink: INK,
           brow: 65,
           nape: 71,
