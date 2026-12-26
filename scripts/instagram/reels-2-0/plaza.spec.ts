@@ -42,7 +42,15 @@ for (const name of process.env.SCENES?.split(",") ?? Object.keys(PLAZA_SCENES))
         await page.evaluate((t) => ((window as any).__filmT = t), f / FPS);
         return frame(page, f / FPS, 1 / FPS);
       };
+      const told = (on: boolean) =>
+        page.evaluate((on) => ((window as any).__quiet = !on), on);
+      await told(false);
       for (let f = -Math.round(scene.warm * FPS); f < 0; f++) {
+        // An Orb Ball take is held as it is laid until 0.1 s before the
+        // film, so the picture has settled on it: the page glides the ball
+        // and the bots to where they are told to be.
+        if (scene.ball && f <= -3) await layTheBall(page, scene);
+        if (f === -3) await told(true);
         await live(f);
         await step(page);
       }
@@ -65,11 +73,11 @@ for (const name of process.env.SCENES?.split(",") ?? Object.keys(PLAZA_SCENES))
       );
       console.log(`${name}: ${frames} frames`);
       // What the game would have played, for orb-sound (pitch-offline.ts).
-      const told = await page.evaluate(() => (window as any).__told ?? []);
-      if (told.length) {
+      const calls = await page.evaluate(() => (window as any).__told ?? []);
+      if (calls.length) {
         mkdirSync(`${OUT}/sound`, { recursive: true });
-        writeFileSync(`${OUT}/sound/${name}-told.json`, JSON.stringify(told));
-        console.log(`${name}: ${told.length} sound calls kept`);
+        writeFileSync(`${OUT}/sound/${name}-told.json`, JSON.stringify(calls));
+        console.log(`${name}: ${calls.length} sound calls kept`);
       }
     } finally {
       await context.close();

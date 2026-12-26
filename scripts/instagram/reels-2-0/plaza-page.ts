@@ -44,6 +44,12 @@ const FILMED: Patches = {
       "(window.__plazaNow?.(b.id) || net.tracks.get(b.id)?.at(seenT - seenDelay))",
       "our champions, drawn now",
     ],
+    // ...and looking the way they go now, not a network trip ago.
+    [
+      "drawnFace(b.shown, b.face,",
+      "drawnFace(b.shown, window.__plazaFace?.(b.id) ?? b.face,",
+      "the side our champions look to",
+    ],
     // The GOAL! sign keeps to the screen free of HUD. The film's screen is
     // the page's middle (PART) with no HUD but Instagram's own top row.
     [
@@ -356,7 +362,7 @@ export async function keepWhatIsHeard(page: Page) {
     const w = window as any;
     w.__told = [];
     w.__tell = (fn: string, ...args: unknown[]) => {
-      if (w.__filmT === undefined) return;
+      if (w.__filmT === undefined || w.__quiet) return;
       const look = w.__plazaLook ?? [0, 0];
       const [copy] = w.__plazaWorld.copies.values();
       const match = copy.pitch?.match ?? copy;
@@ -389,7 +395,9 @@ export async function keepThemNow(page: Page, people: { id: string }[]) {
       const w = window as any,
         world = w.__plazaWorld;
       const byId = new Map<number, string>();
-      const drawn = new Map<number, { x: number; y: number }>();
+      const drawn = new Map<number, { x: number; y: number }>(),
+        faces = new Map<number, number>();
+      w.__plazaFace = (id: number) => faces.get(id);
       /** The most one tick can end behind (px): a tick at Boba speed. */
       const SLIP = 16;
       for (const key of keys) byId.set(world.profileOf(key).id, key);
@@ -409,6 +417,7 @@ export async function keepThemNow(page: Page, people: { id: string }[]) {
             Math.hypot(body.x - was.x, body.y - was.y) < SLIP;
         const at = back ? was : { x: body.x, y: body.y };
         drawn.set(id, at);
+        faces.set(id, body.face);
         return { ...at, z: body.z };
       };
     },

@@ -16,9 +16,9 @@ const AWAY: Place[] = [
 export const SHOWER_SCENES: Record<string, PlazaScene> = {
   "shower-sloth": {
     seconds: 8.8,
-    warm: 0.4,
+    warm: 1.3,
     tod: 0.42,
-    seed: 3,
+    seed: 1,
     now: true,
     bubbles: true,
     // It begins 1.1 s into the shot, then one more every 0.35 s.
@@ -34,7 +34,7 @@ export const SHOWER_SCENES: Record<string, PlazaScene> = {
       [1440, 1106],
       [1318, 1181],
       [1212, 1040],
-      [1490, 1036],
+      AWAY[1],
       AWAY[0],
       SLOTH,
       ...Array.from({ length: 12 }, (_, i) => AWAY[i % 2]),
@@ -52,7 +52,7 @@ export const SHOWER_SCENES: Record<string, PlazaScene> = {
       {
         id: "left",
         character: "voltkit",
-        from: [1216, 1082],
+        from: [1246, 1080],
         deeds: [
           { at: 1.7, orbs: { x: [1190, 1280], y: [1000, 1140] } },
           { at: 5.5, walk: [1288, 1092] },
@@ -61,7 +61,7 @@ export const SHOWER_SCENES: Record<string, PlazaScene> = {
       {
         id: "right",
         character: "cindrake",
-        from: [1486, 1072],
+        from: [1456, 1072],
         deeds: [
           { at: 2, orbs: { x: [1420, 1510], y: [1000, 1140] } },
           { at: 5.6, walk: [1414, 1092] },

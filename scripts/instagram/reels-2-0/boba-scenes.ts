@@ -21,7 +21,7 @@ export const BOBA_SCENES: Record<string, PlazaScene> = {
   // on the first hurdle and stands there while Astrabun runs away.
   "boba-start": {
     seconds: 4.4,
-    warm: 0.3,
+    warm: 1.3,
     tod: 0.42,
     seed: 3,
     now: true,

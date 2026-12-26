@@ -12,7 +12,7 @@ export const ORB_SCENES: Record<string, PlazaScene> = {
   // the keeper. 16 of 22 nudges.
   "orb-in": {
     seconds: 4.5,
-    warm: 0.1,
+    warm: 2,
     tod: 0.42,
     seed: 3,
     pitch: true,
@@ -50,7 +50,7 @@ export const ORB_SCENES: Record<string, PlazaScene> = {
   // board counts the first take's goal.
   "orb-back": {
     seconds: 4.05,
-    warm: 0.1,
+    warm: 2,
     tod: 0.42,
     seed: 3,
     pitch: true,
