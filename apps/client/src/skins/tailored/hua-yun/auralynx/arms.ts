@@ -26,24 +26,24 @@ const HELD = {
     foot: [57, 156],
     paw: [54.8, 150.4],
     wrist: [61, 140],
-    back: 1,
   },
   left: {
     top: [40, 130],
     foot: [57, 158],
     paw: [54.8, 152.4],
     wrist: [64, 140],
-    back: 1,
   },
 } as const;
-const fan = ({ armsDir }: TailorView): TailoredLayers =>
-  onStick(armsDir, HELD, PAW, (k, { foot, back }) =>
+const fan = (view: TailorView): TailoredLayers =>
+  onStick(view, HELD, PAW, (k, { foot }) =>
     slungProp(
       "taiji-fan",
       foldingFan(k, {
         rivet: foot,
         reach: 34,
-        ...(back > 0 ? { from: -184, to: -72 } : { from: -108, to: 4 }),
+        ...(view.armsDir !== "up"
+          ? { from: -184, to: -72 }
+          : { from: -108, to: 4 }),
         silk: RED,
         edge: GOLD,
         stick: BAMBOO,

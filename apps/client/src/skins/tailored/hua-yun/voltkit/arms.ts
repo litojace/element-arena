@@ -26,26 +26,24 @@ const HELD = {
     foot: [61, 163],
     paw: [54.8, 150.4],
     wrist: [61, 140],
-    back: 1,
   },
   left: {
     top: [37, 115],
     foot: [61, 165],
     paw: [54.8, 152.4],
     wrist: [64, 140],
-    back: 1,
   },
 } as const;
 /** The string hangs from the stick's tip, clear of the paw. */
-const string = ({ armsDir, small }: TailorView): TailoredLayers =>
-  onStick(armsDir, HELD, PAW, (k, { top, foot }) =>
+const string = (view: TailorView): TailoredLayers =>
+  onStick(view, HELD, PAW, (k, { top, foot }) =>
     slungProp(
       "firecrackers",
       stick(top, foot, { ink: INK, joints: 3 }) +
         firecrackers(k, {
           from: top,
           ink: INK,
-          ...(small
+          ...(view.small
             ? { rows: 3, step: 11, long: 13, wide: 7 }
             : { rows: 5, step: 7.2 }),
         }),

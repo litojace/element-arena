@@ -26,18 +26,16 @@ const HELD = {
     foot: [62, 167],
     paw: [54.6, 152],
     wrist: [61, 140],
-    back: 1,
   },
   left: {
     top: [30, 133],
     foot: [64, 167],
     paw: [52.6, 155],
     wrist: [64, 140],
-    back: 1,
   },
 } as const;
-const pearl = ({ armsDir }: TailorView): TailoredLayers =>
-  onStick(armsDir, HELD, PAW, (k, { top, foot }) =>
+const pearl = (view: TailorView): TailoredLayers =>
+  onStick(view, HELD, PAW, (k, { top, foot }) =>
     slungProp(
       "pearl",
       stick(top, foot, { ink: INK, wide: 3.4, tones: ["#c8372a", "#ff9c78"] }) +

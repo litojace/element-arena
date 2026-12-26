@@ -6,7 +6,7 @@ import {
 } from "../../../../champion-redesign/kit";
 import { slungProp } from "../../../modern-designs";
 import { heldUp } from "../../../free-paw";
-import { closedOn, type ClosedPaw } from "../../closed-paw";
+import { closedOn, type ClosedPaw, type HandOf } from "../../closed-paw";
 import type { Kit, Piece, TailoredLayers, TailorView } from "../../types";
 import { wraithCrook, wraithSleeves } from "../../wraith";
 import { oilLamp } from "../props/oil-lamp";
@@ -48,20 +48,21 @@ const FAR: Puppet = {
   wrist: [67, 151],
 };
 const over = ([x, y]: Pt): Pt => [200 - x, y];
-const heldPuppet = (p: Puppet, back: 1 | -1) => {
+const heldPuppet = (p: Puppet, dir: HandOf["dir"]) => {
+  // It faces the way the hand is held out.
+  const way = dir === "up" ? -1 : 1;
   const paw: ClosedPaw = {
     fur: PAW,
     at: p.paw,
-    lean: back * -24,
-    back,
+    lean: way * -24,
     wrist: p.wrist,
     size: 0.9,
   };
-  return closedOn(paw, (k) =>
+  return closedOn({ dir, arm: dir === "up" ? "armR" : "armL" }, paw, (k) =>
     heldUp(
       slungProp(
         "shadow-puppet",
-        shadowPuppet(k, { neck: p.neck, grip: p.grip, ink: INK, way: back }),
+        shadowPuppet(k, { neck: p.neck, grip: p.grip, ink: INK, way }),
       ),
     ),
   );
@@ -99,14 +100,17 @@ export const arms = (view: TailorView): TailoredLayers => {
             paw: over(FRONT.paw),
             wrist: over(FRONT.wrist),
           },
-          -1,
+          "up",
         ),
         armR?.over,
       ),
     };
   return {
     armR: { ...armR, keep: HAND.right },
-    armL: underSleeve(heldPuppet(FRONT, 1), armL?.over),
+    armL: underSleeve(heldPuppet(FRONT, "down"), armL?.over),
   };
 };
-export const farArm: Piece = underSleeve(heldPuppet(FAR, 1), farSleeve).over;
+export const farArm: Piece = underSleeve(
+  heldPuppet(FAR, "left"),
+  farSleeve,
+).over;

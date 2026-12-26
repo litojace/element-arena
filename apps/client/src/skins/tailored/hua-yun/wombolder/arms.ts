@@ -3,7 +3,7 @@ import { slungProp } from "../../../modern-designs";
 import { holding } from "../../holding";
 import { sleevesPawOut } from "../../paw-out";
 import type { TailoredLayers, TailorView } from "../../types";
-import { onOpenPalm } from "../open-palm";
+import { onOpenPalm } from "../../open-palm";
 import { cujuBall } from "../props/cuju-ball";
 import { BLACK, GOLD, INK, MAGENTA, PAW } from "./cloth";
 
@@ -20,13 +20,13 @@ const sleeves = sleevesPawOut(
   { front, side, long: 0.62 },
 );
 const HELD = {
-  down: { palm: [48, 153], wrist: [61, 141], from: 1 },
-  left: { palm: [48, 154], wrist: [64, 141], from: 1 },
+  down: { palm: [48, 153], wrist: [61, 141] },
+  left: { palm: [48, 154], wrist: [64, 141] },
 } as const;
 export const arms = (view: TailorView): TailoredLayers =>
   holding(
     sleeves(view),
-    onOpenPalm(view.armsDir, HELD, PAW, (k, [x, y]) =>
+    onOpenPalm(view, HELD, { fur: PAW }, (k, [x, y]) =>
       slungProp(
         "cuju",
         cujuBall(k, { at: [x, y - 10.4], size: 1.2, ink: INK }),

@@ -26,14 +26,12 @@ const HELD = {
     foot: [64, 164],
     paw: [54, 151],
     wrist: [61, 139],
-    back: 1,
   },
   left: {
     top: [28, 122],
     foot: [64, 166],
     paw: [54.4, 154],
     wrist: [64, 140],
-    back: 1,
   },
 } as const;
 export const arms = (view: TailorView): TailoredLayers => {
@@ -42,7 +40,7 @@ export const arms = (view: TailorView): TailoredLayers => {
   const { armL } = bareArm({ ...view, dir: armsDir });
   return holding(
     { armL },
-    onStick(armsDir, HELD, PAW, (k, { top, foot }) =>
+    onStick(view, HELD, PAW, (k, { top, foot }) =>
       slungProp("paddle", dragonPaddle(k, { top, foot, ink: INK })),
     ),
   );
