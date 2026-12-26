@@ -1,4 +1,3 @@
-import { ALMA_MEXICANA } from "./alma-mexicana";
 import { COILEMUR } from "./costumes/coilemur";
 import { MOSSLOTH } from "./costumes/mossloth";
 import { WOMBOLDER } from "./costumes/wombolder";
@@ -16,7 +15,6 @@ export const WAITING: Readonly<Record<string, TailoredCostume>> = {
   "wombolder-hon-viet": WOMBOLDER,
   "mossloth-hon-viet": MOSSLOTH,
   ...WA_NO_KOKORO,
-  ...ALMA_MEXICANA,
 };
 
 /** For a review and the tests: puts them on, as the game will. */
