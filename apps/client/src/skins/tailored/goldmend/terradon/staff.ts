@@ -35,12 +35,13 @@ const bowl = (k: Kit) =>
   }) + goldwork(k, "lip", "M-15 -9.6H15V-5.4H-15Z", [-14, -10, 14, -5]);
 const SIZE = [0.92, 1.02, 1.12] as const;
 const HELD = {
-  down: { at: [61, 153], lean: -50 },
-  up: { at: [139, 153], lean: 50 },
-  left: { at: [70, 154], lean: -62 },
+  down: { at: [61, 153], lean: -50, size: 1 },
+  up: { at: [139, 153], lean: 50, size: 1 },
+  // Low before it, so the crown stays clear of the chin at any sway.
+  left: { at: [68, 157], lean: -95, size: 0.8 },
 } as const;
 export const firstPine = ({ dir, stage }: TailorView): Held => {
-  const { at, lean } = HELD[dir];
+  const { at, lean, size } = HELD[dir];
   return {
     at,
     lean,
@@ -51,7 +52,7 @@ export const firstPine = ({ dir, stage }: TailorView): Held => {
         livingLight(group(sun(k), "translate(2 -30)"), "#ffe07a") +
           group(pine(k, "first"), "translate(0 -9) scale(1.05)") +
           bowl(k),
-        `translate(0 -32) rotate(${-lean}) scale(${SIZE[stage - 1]})`,
+        `translate(0 -32) rotate(${-lean}) scale(${+(SIZE[stage - 1] * size).toFixed(3)})`,
       ),
   };
 };
