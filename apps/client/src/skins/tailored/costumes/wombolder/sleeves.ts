@@ -14,7 +14,7 @@ const SLEEVE: SleeveCut = {
 const ROLLED = 0.5;
 const { front, side, far } = ARM_POSES.wombolder;
 export const sleeves = pairOfSleeves(SLEEVE, {
-  front: endingAt(front, ROLLED),
-  near: endingAt(side, ROLLED),
+  front: endingAt(front, 0.44),
+  near: endingAt(side, 0.45),
   far: endingAt(far, ROLLED),
 });

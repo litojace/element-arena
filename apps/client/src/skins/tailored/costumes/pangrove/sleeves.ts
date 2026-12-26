@@ -1,5 +1,5 @@
 import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
-import { pairOfSleeves } from "../../pair-of-sleeves";
+import { endingAt, pairOfSleeves } from "../../pair-of-sleeves";
 import type { SleeveCut } from "../../sleeve";
 import { INK, PINK } from "./cloth";
 
@@ -11,4 +11,8 @@ const SLEEVE: SleeveCut = {
   cuff: { fabric: PINK, share: 0.12, line: PINK.light },
 };
 const { front, side, far } = ARM_POSES.pangrove;
-export const sleeves = pairOfSleeves(SLEEVE, { front, near: side, far });
+export const sleeves = pairOfSleeves(SLEEVE, {
+  front: endingAt(front, 0.62),
+  near: endingAt(side, 0.64),
+  far,
+});

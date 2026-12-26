@@ -46,10 +46,10 @@ const AT_NECK: Record<"front" | "near", Spine> = {
   ],
   near: [
     [104.6, 115, 7],
-    [105, 126, 7.4],
-    [96, 136, 7],
-    [80, 138, 6.4],
-    [66, 137, 6],
+    [105, 123, 7.4],
+    [99.4, 131, 7],
+    [90, 135, 6.4],
+    [79, 135.4, 6],
   ],
 };
 /** The playing arm, over the torso and the instrument. */
@@ -76,10 +76,10 @@ interface Fist {
 }
 const FISTS: Record<"strum" | "neck" | "nearNeck" | "rearNeck", Fist> = {
   strum: { at: [90, 148], wrist: [79, 146], lean: 24 },
-  neck: { at: [146, 126], wrist: [142.4, 134], lean: 68 },
-  nearNeck: { at: [63, 138], wrist: [75, 138], lean: -72 },
+  neck: { at: [144.4, 128.4], wrist: [141, 135.8], lean: 68 },
+  nearNeck: { at: [77, 134.2], wrist: [87, 135.4], lean: -72 },
   // As if its arm came from above (fromBelow).
-  rearNeck: { at: [54, 126], wrist: [57.6, 118], lean: 68 },
+  rearNeck: { at: [55.6, 128.4], wrist: [59, 121], lean: 68 },
 };
 
 /** A fist is drawn with its arm above it; this one's arm comes from below. */

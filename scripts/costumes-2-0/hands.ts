@@ -1,5 +1,5 @@
 // The hands of any costumes, close up, front, side and back: how large each is
-// beside the other, its thumb, its wrist, and what it covers of what it holds.
+// beside the other, its wrist, and what it covers of what it holds.
 //   npx tsx scripts/costumes-2-0/hands.ts <out.png> <skin,skin…>
 // VIEWBOX=<x y w h> another part of the picture, PX=<px> a view's width,
 // COLUMNS=<n> costumes side by side, STAGE=<1-3> a Mythical's stage,

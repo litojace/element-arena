@@ -12,10 +12,10 @@ const PLACE: Record<
   BambooPlace & Pick<ClosedPaw, "wrist" | "forearm">
 > = {
   down: {
-    foot: [62, 157],
-    top: [12, 68],
+    foot: [64.1, 154.5],
+    top: [14.1, 65.5],
     half: 5,
-    wrist: [66, 143],
+    wrist: [67.1, 141.6],
     forearm: "M46 100L93 147H20V100Z",
   },
   left: {
@@ -26,11 +26,11 @@ const PLACE: Record<
     forearm: "M20 105L104 149H20Z",
   },
   up: {
-    foot: [138, 157],
-    top: [188, 68],
+    foot: [135.9, 154.5],
+    top: [185.9, 65.5],
     half: 5,
     // It shows no bracer from behind: the whole forearm comes with the hand.
-    wrist: [128.6, 128],
+    wrist: [127.5, 126.6],
   },
 };
 /** The paw that holds it, and where it closes, up from the culm's foot. */

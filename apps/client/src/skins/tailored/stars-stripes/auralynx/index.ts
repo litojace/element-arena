@@ -9,7 +9,7 @@ import { sewn, type Drape } from "../../drape";
 import { clothFill } from "../../fabric";
 import { seam } from "../../folds";
 import { holding } from "../../holding";
-import { endingAt, pairOfSleeves } from "../../pair-of-sleeves";
+import { sleevesPawOut } from "../../paw-out";
 import { trousersOf } from "../../trousers";
 import type { Kit, Piece, TailoredCostume, TailorView } from "../../types";
 import { seat } from "../props/seat";
@@ -17,9 +17,9 @@ import { CREAM, GOLD, INK, NIGHT, PAW, PLUM, RED } from "./cloth";
 import { saxophone } from "./saxophone";
 
 const LONG = 0.7;
-const { front, side, far } = ARM_POSES.auralynx;
+const { front, side } = ARM_POSES.auralynx;
 /** Shirt sleeves held up by red garters. */
-const sleeves = pairOfSleeves(
+const sleeves = sleevesPawOut(
   {
     fabric: CREAM,
     ink: INK,
@@ -32,11 +32,7 @@ const sleeves = pairOfSleeves(
       return line(d, RED.deep, 5) + line(d, RED.base, 3.2);
     },
   },
-  {
-    front: endingAt(front, LONG),
-    near: endingAt(side, LONG),
-    far: endingAt(far, LONG),
-  },
+  { front, side, long: LONG },
 );
 /** The waistcoat's low opening on the shirt, and the chain of its watch. */
 const opening = (k: Kit, on: Drape, dir: RedesignView) => {
@@ -138,13 +134,18 @@ const HAT: StrawHat = {
 };
 /** At its side, the horn's body in the fist. */
 const HORN: Record<RedesignView, HeldStick> = {
-  down: { foot: [58, 168], top: [43, 118], at: [53.4, 150], wrist: [62, 139] },
-  left: { foot: [64, 166], top: [49, 118], at: [59, 149], wrist: [71, 138] },
+  down: {
+    foot: [63.5, 164],
+    top: [48.5, 114],
+    at: [58.9, 146],
+    wrist: [68.5, 135],
+  },
+  left: { foot: [64, 163], top: [49, 115], at: [59, 146], wrist: [70.8, 135] },
   up: {
-    foot: [142, 168],
-    top: [157, 118],
-    at: [146.6, 150],
-    wrist: [138, 139],
+    foot: [136.5, 164],
+    top: [151.5, 114],
+    at: [141.1, 146],
+    wrist: [131.5, 135],
   },
 };
 const horn = (view: TailorView) =>

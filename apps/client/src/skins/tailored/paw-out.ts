@@ -15,6 +15,8 @@ interface Arms {
   front: SleevedArm;
   side: SleevedArm;
   long: number;
+  /** The near one's in profile, if it ends elsewhere. */
+  longNear?: number;
   /** The one held out, on the viewer's right; and the far one in profile. */
   out: Record<"front" | "side", SleevedArm>;
 }
@@ -43,10 +45,10 @@ export const HELD_OUT: Arms["out"] = {
 /** A garment's sleeves with that arm held out. */
 export const sleevesPawOut = (
   cut: SleeveCut,
-  { front, side, long, out = HELD_OUT }: ArmsOut,
+  { front, side, long, longNear = long, out = HELD_OUT }: ArmsOut,
 ) => {
   const resting = endingAt(front, long),
-    near = endingAt(side, long);
+    near = endingAt(side, longNear);
   const facing = pairOfSleeves(cut, {
       front: resting,
       left: out.front,

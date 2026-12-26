@@ -15,7 +15,7 @@ const SLEEVE: SleeveCut = {
 const LONG = 0.76;
 const { front, side, far } = ARM_POSES.terradon;
 export const sleeves = pairOfSleeves(SLEEVE, {
-  front: endingAt(front, LONG),
-  near: endingAt(side, LONG),
+  front: endingAt(front, 0.65),
+  near: endingAt(side, 0.69),
   far: endingAt(far, LONG),
 });

@@ -143,13 +143,17 @@ over it hid the arm that casts.
   turn one over with its `lean` (`tests/unit/tailored-hands.test.ts` looks at every
   costume, at rest and raised).
 
-- `lean` points to the thumb's end of the fist, where a blade, a brush or a fan comes
-  out. What hangs down from the fist keeps the paw's lean upright and is drawn
+- **No paw has a thumb**, open or closed, from any side (owner, 26 Dec 2026: "Thôi bỏ
+  ngón cái"). The kit draws none: never add one in a costume.
+- `lean` points to the first finger's end of the fist, where a blade, a brush or a fan
+  comes out. What hangs down from the fist keeps the paw's lean upright and is drawn
   hanging. A cord or a basket's handle is held with the knuckles up:
-  `lean: hangingFrom({ dir, arm })`, and the thumb then closes on it.
+  `lean: hangingFrom({ dir, arm })`.
 - **The hand is as large as the other one** (owner, 26 Dec 2026: "Bàn tay cầm nắm vật
   còn hơi nhỏ so với bàn tay bên tay còn lại"). The kit draws every fist, hooked paw
-  and open palm 1.16 times as wide as the champion's own free paw (`hand-size.ts`).
+  and open palm a little wider than the champion's own free paw (`fistOverPaw` in
+  `hand-size.ts`): 1.16 times for an ordinary paw, falling to 1.04 for a paw that is
+  large already (Terradon, Wombolder, Mossloth), which would read as a boxing glove.
   A costume gives no size. If the hand then hides a guard, a knot or a tassel, move
   the grip along the thing; the thing keeps its size.
 - **The hand carries on from the forearm** (`hand-shape.ts`): `wrist` is where the
@@ -158,12 +162,19 @@ over it hid the arm that casts.
   `raisedWrist(whose, at)`. `tests/unit/tailored-hand-size.test.ts` measures the size
   and the turn in every costume; a wrist that bends more where nobody sees it is
   listed there with its reason.
+- **An arm that holds is as long as the champion's own** (owner, 26 Dec 2026): along its
+  bend, from the shoulder to the middle of the paw, 1.1 times at most, in every view; in
+  profile it is held against the arm from the front (`own-arm.ts`). To bring a hand
+  in, bend the elbow and move the paw up and toward the body, the thing with it: hold
+  it out on `sleevesPawOut` (its `HELD_OUT` arm), or end that sleeve earlier. Never
+  stretch the arm to clear a cheek: lean the thing out or make it a little smaller. An
+  open palm is at about the middle of the belly, never by the feet. The same test
+  prints every arm that is over.
 - On something straight (`gripOn(foot, tip, part)`) the paw gets its place and its
   lean from the thing itself, a part of the way up from its foot. A short sleeve
   leaves a bare `forearm` of the champion's own; a handle that goes up behind the
   cuff is `behindCuff`.
 - A bowl, a doll or a tray stands on the open palm (`onOpenPalm`), not beside a fist.
-  With the palm up the thumb is on the far side: it shows only from behind.
 - A lamp or a bowl on a palm stays level in every pose: wrap it in `heldUp`
   (`skins/free-paw.ts`), which keeps that paw low.
 - Name it with `slungProp`: `prop-visibility.spec.ts` then checks that the

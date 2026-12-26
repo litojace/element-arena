@@ -6,13 +6,23 @@ import {
   type Pt,
 } from "../../apps/client/src/champion-redesign/kit";
 import { isHeldUp } from "../../apps/client/src/skins/free-paw";
-import type { handShape } from "../../apps/client/src/skins/tailored/hand-shape";
+import type {
+  handShape,
+  palmShape,
+} from "../../apps/client/src/skins/tailored/hand-shape";
 import {
+  DRAWN_WIDE,
+  fistOverPaw,
   freePawWide,
   handSize,
   type Wearer,
 } from "../../apps/client/src/skins/tailored/hand-size";
 import "../../apps/client/src/skins/tailored/index";
+import {
+  armLength,
+  MOST_REACH,
+  ownArmLength,
+} from "../../apps/client/src/skins/tailored/own-arm";
 import {
   tailoredFor,
   tailoredSkins,
@@ -30,6 +40,7 @@ type Drawn<F extends (...asked: never[]) => unknown> = Parameters<F>[];
 /** Every hand a costume draws from its wrist, and every sleeve. */
 const drawn = vi.hoisted(() => ({
   hands: [] as Drawn<typeof handShape>,
+  palms: [] as Drawn<typeof palmShape>,
   sleeves: [] as Drawn<typeof sleeved>,
 }));
 vi.mock("../../apps/client/src/skins/tailored/hand-shape", async (original) => {
@@ -42,6 +53,10 @@ vi.mock("../../apps/client/src/skins/tailored/hand-shape", async (original) => {
     handShape: (...asked: Parameters<typeof real.handShape>) => {
       drawn.hands.push(asked);
       return real.handShape(...asked);
+    },
+    palmShape: (...asked: Parameters<typeof real.palmShape>) => {
+      drawn.palms.push(asked);
+      return real.palmShape(...asked);
     },
   };
 });
@@ -59,7 +74,7 @@ vi.mock("../../apps/client/src/skins/tailored/sleeve", async (original) => {
   };
 });
 beforeEach(() => {
-  drawn.hands.length = drawn.sleeves.length = 0;
+  drawn.hands.length = drawn.palms.length = drawn.sleeves.length = 0;
 });
 afterAll(() => vi.restoreAllMocks());
 
@@ -70,8 +85,8 @@ const COSTUMES = [
 interface Arm {
   where: string;
   wearer: Wearer;
-  svg: string;
   hands: Drawn<typeof handShape>;
+  palms: Drawn<typeof palmShape>;
   sleeves: Drawn<typeof sleeved>;
 }
 /** Every arm of every costume the game shows, in each view, at rest and raised. */
@@ -94,23 +109,23 @@ function* everyArm(): Generator<Arm> {
         for (const part of ["armL", "armR"] as const) {
           const layer: TailoredLayer | undefined = layers[part];
           if (!layer) continue;
-          drawn.hands.length = 0;
+          drawn.hands.length = drawn.palms.length = 0;
           const svg = [layer.under, layer.over]
             .map((piece) => piece?.({ ...definitions(part), wearer }) ?? "")
             .join("");
           // A paw that holds something up is never raised (assets.ts).
           if (arms === "raised" && isHeldUp(svg)) continue;
           const where = `${skin} ${dir} ${arms} ${part}`;
-          yield { where, wearer, svg, hands: [...drawn.hands], sleeves };
+          yield {
+            where,
+            wearer,
+            hands: [...drawn.hands],
+            palms: [...drawn.palms],
+            sleeves,
+          };
         }
       }
 }
-/** The open palm's wrist, the first line of its path (open-palm.ts `hand`). */
-const PALM =
-  /d="M([\d.-]+) [\d.-]+L([\d.-]+) [\d.-]+Q[^"]*"[^>]*url\(#[^)]*palm/g;
-/** How wide its wrist is drawn for a hand 16 wide. */
-const PALM_WRIST = 12.2 / 16;
-
 it("measures a champion's own paw, and names one that has none", () => {
   expect(freePawWide({ id: "terradon", arms: "rest" })).toBeGreaterThan(
     freePawWide({ id: "lumoth", arms: "rest" }),
@@ -120,19 +135,27 @@ it("measures a champion's own paw, and names one that has none", () => {
   );
 });
 
+it("closes a large paw to its own size, any other a little wider", () => {
+  const share = (id: CharacterId) =>
+    fistOverPaw(freePawWide({ id, arms: "rest" }));
+  for (const id of ["terradon", "wombolder", "mossloth"] as const)
+    expect(share(id), id).toBeCloseTo(1.04);
+  for (const id of ["lumoth", "voltkit", "coilemur"] as const)
+    expect(share(id), id).toBeCloseTo(1.16);
+});
+
 it("gives every fist, hooked paw and open palm the size of the other paw", () => {
   const seen = { fists: 0, palms: 0 };
-  for (const { where, wearer, svg, hands } of everyArm()) {
-    const palms = [...svg.matchAll(PALM)].map(
-      ([, from, to]) => Math.abs(Number(to) - Number(from)) / PALM_WRIST,
-    );
+  for (const { where, wearer, hands, palms } of everyArm()) {
+    if (!hands.length && !palms.length) continue;
+    const free = freePawWide(wearer),
+      share = fistOverPaw(free);
     seen.fists += hands.length;
     seen.palms += palms.length;
-    for (const wide of [...hands.map(([, , half]) => half * 2), ...palms]) {
-      const ratio = wide / freePawWide(wearer);
-      expect(ratio, where).toBeGreaterThanOrEqual(1.12);
-      expect(ratio, where).toBeLessThanOrEqual(1.18);
-    }
+    for (const [, , half] of hands)
+      expect((half * 2) / free, where).toBeCloseTo(share, 1);
+    for (const [, , size] of palms)
+      expect((size * DRAWN_WIDE) / free, where).toBeCloseTo(share, 1);
   }
   expect(seen.fists).toBeGreaterThan(100);
   expect(seen.palms).toBeGreaterThan(20);
@@ -140,8 +163,16 @@ it("gives every fist, hooked paw and open palm the size of the other paw", () =>
 
 /** As far as a wrist bends to the side before it looks out of joint. */
 const MOST_BENT = 36;
+/** Drawn upside down, so that its arm comes from below (played.ts): not as asked. */
+const FROM_BELOW = Object.fromEntries(
+  ["coilemur", "pangrove", "voltkit"].map((id) => [
+    `${id}-starlight-idol up`,
+    "the fist on the instrument's neck is turned over after it is drawn",
+  ]),
+);
 /** Wrists that bend further, where nobody sees the bend. */
 const BENT_UNSEEN: Record<string, string> = {
+  ...FROM_BELOW,
   "sunbara-goldmend": "arms folded on the belly, the wrist under the sleeve",
   "pyranda-goldmend": "arms folded on the belly, the wrist under the cape",
   "cindrake-hon-viet left":
@@ -171,6 +202,7 @@ const bendOf = (
   return Math.abs(((turn + 540) % 360) - 180);
 };
 it("carries every hand on from its forearm", () => {
+  const over: string[] = [];
   let measured = 0;
   for (const { where, hands, sleeves } of everyArm())
     for (const hand of hands) {
@@ -179,7 +211,58 @@ it("carries every hand on from its forearm", () => {
       if (Object.keys(BENT_UNSEEN).some((known) => where.startsWith(known)))
         continue;
       measured++;
-      expect(bend, where).toBeLessThanOrEqual(MOST_BENT);
+      if (bend > MOST_BENT) over.push(`${where}: ${bend.toFixed(0)}`);
     }
+  expect(over).toEqual([]);
   expect(measured).toBeGreaterThan(80);
+});
+
+/** Arms that reach further than they may, where it has to be. */
+const FAR_REACH: Record<string, string> = {
+  "mossloth-hon-viet down raised": "it has no raised drawing: never shown",
+  "mossloth-hon-viet up raised": "it has no raised drawing: never shown",
+  "mossloth-wa-no-kokoro down raised": "it has no raised drawing: never shown",
+  "mossloth-wa-no-kokoro up raised": "it has no raised drawing: never shown",
+  ...FROM_BELOW,
+};
+/** From the shoulder along the sleeve, then on to the middle of the hand. */
+const reachOf = (wrist: Pt, middle: Pt, sleeves: Arm["sleeves"]) => {
+  const [nearest] = sleeves
+    .map(([, arm]) => {
+      const end = alongSpine(arm.spine, 2, [0, arm.wrist]).at(-1)!;
+      return {
+        arm,
+        end,
+        away: Math.hypot(end.x - wrist[0], end.y - wrist[1]),
+      };
+    })
+    .sort((a, b) => a.away - b.away);
+  if (!nearest || nearest.away > 16) return undefined;
+  const { arm, end } = nearest;
+  return (
+    armLength(arm.spine, arm.wrist) +
+    Math.hypot(middle[0] - end.x, middle[1] - end.y)
+  );
+};
+it("holds nothing further out than the champion's own arm reaches", () => {
+  const over: string[] = [];
+  let measured = 0;
+  for (const { where, wearer, hands, palms, sleeves } of everyArm()) {
+    const own = ownArmLength(wearer.id);
+    if (!own) continue;
+    for (const [wrist, middle] of [...hands, ...palms]) {
+      const reach = reachOf(wrist, middle, sleeves);
+      if (reach === undefined) continue;
+      measured++;
+      const share = reach / own;
+      if (
+        share > MOST_REACH &&
+        !Object.keys(FAR_REACH).some((known) => where.startsWith(known))
+      )
+        over.push(`${where}: ${share.toFixed(2)}`);
+    }
+  }
+  // Every arm that is over, so that a new set can mend its own.
+  expect(over).toEqual([]);
+  expect(measured).toBeGreaterThan(250);
 });

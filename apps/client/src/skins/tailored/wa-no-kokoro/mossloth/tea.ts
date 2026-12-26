@@ -45,20 +45,26 @@ export const OUT: Record<"front" | "side", SleevedArm> = {
     wrist: 1,
   },
 };
-const sleeves = sleevesPawOut(SLEEVE, { front, side, long: 0.76, out: OUT });
+const sleeves = sleevesPawOut(SLEEVE, {
+  front,
+  side,
+  long: 0.54,
+  longNear: 0.61,
+  out: OUT,
+});
 
 interface Held {
   whisk: { foot: Pt; tip: Pt; wrist: Pt };
 }
 const HELD: Record<RedesignView, Held> = {
   down: {
-    whisk: { foot: [137, 171], tip: [161, 133], wrist: [135, 145] },
+    whisk: { foot: [132.2, 154.8], tip: [156.2, 116.8], wrist: [133.1, 133.4] },
   },
   left: {
-    whisk: { foot: [101, 170], tip: [66, 133], wrist: [98, 148] },
+    whisk: { foot: [105.4, 160.4], tip: [70.4, 123.4], wrist: [101.8, 141] },
   },
   up: {
-    whisk: { foot: [63, 171], tip: [39, 133], wrist: [65, 145] },
+    whisk: { foot: [67.8, 154.8], tip: [43.8, 116.8], wrist: [66.9, 133.4] },
   },
 };
 /** The bowl stands on the open palm of the other. */

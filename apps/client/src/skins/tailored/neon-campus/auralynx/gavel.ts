@@ -49,13 +49,23 @@ const gavel = (k: Kit, long: number) => {
   );
 };
 const HELD: Record<RedesignView, HeldStick> = {
-  down: { foot: [58, 168], top: [44, 125], at: [53.6, 151], wrist: [62, 140] },
-  left: { foot: [63, 167], top: [47, 125], at: [57.6, 150], wrist: [70, 139] },
+  down: {
+    foot: [63.5, 163],
+    top: [49.5, 120],
+    at: [59.1, 146],
+    wrist: [68.5, 135],
+  },
+  left: {
+    foot: [63.8, 163],
+    top: [47.8, 121],
+    at: [58.4, 146],
+    wrist: [70.8, 135],
+  },
   up: {
-    foot: [142, 168],
-    top: [156, 125],
-    at: [146.4, 151],
-    wrist: [138, 140],
+    foot: [136.5, 163],
+    top: [150.5, 120],
+    at: [140.9, 146],
+    wrist: [131.5, 135],
   },
 };
 export const heldGavel = stickInPaw("gavel", PAW, gavel, HELD);

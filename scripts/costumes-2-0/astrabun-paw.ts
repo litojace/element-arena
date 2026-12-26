@@ -1,6 +1,6 @@
 // A proposal, not in the game: Astrabun's default look with its paw closed on
 // the mallet, beside the one it has. From the front its paw lies flat over the
-// handle, fingers down. For the owner to decide (docs/hands-2-0/).
+// handle, fingers down. For the owner to decide (branch claude/hands-2-0-pictures).
 //   npx tsx scripts/costumes-2-0/astrabun-paw.ts <out.png>
 import { frontPartOrder } from "../../apps/client/src/art/creature-part-order";
 import {

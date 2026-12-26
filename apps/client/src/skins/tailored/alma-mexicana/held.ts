@@ -58,9 +58,24 @@ const drawnAs =
 /** A stick in the fist, both its ends past it, clear of the cheek. */
 export type HeldStick = Stick & Grip;
 export const ASIDE: Record<RedesignView, HeldStick> = {
-  down: { foot: [59.6, 164], top: [24, 76], at: [54, 150], wrist: [63, 139] },
-  left: { foot: [66, 160], top: [14, 82], at: [58, 148], wrist: [70, 138] },
-  up: { foot: [140.4, 164], top: [176, 76], at: [146, 150], wrist: [137, 139] },
+  down: {
+    foot: [66.6, 158.3],
+    top: [31, 70.3],
+    at: [61, 144.3],
+    wrist: [68.5, 135],
+  },
+  left: {
+    foot: [67.6, 156.8],
+    top: [15.6, 78.8],
+    at: [59.6, 144.8],
+    wrist: [70.8, 135],
+  },
+  up: {
+    foot: [133.4, 158.3],
+    top: [169, 70.3],
+    at: [139, 144.3],
+    wrist: [131.5, 135],
+  },
 };
 export const stickInPaw =
   (

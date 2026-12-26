@@ -25,8 +25,8 @@ const SLEEVE: SleeveCut = {
 const LONG = 0.76;
 const { front, side, far } = ARM_POSES.terradon;
 const sleeves = pairOfSleeves(SLEEVE, {
-  front: endingAt(front, LONG),
-  near: endingAt(side, LONG),
+  front: endingAt(front, 0.65),
+  near: endingAt(side, 0.7),
   far: endingAt(far, LONG),
 });
 
@@ -88,11 +88,11 @@ interface Held {
 }
 const FAN = { below: 9, above: 37 };
 const FRONT: Record<TailorView["arms"], Held> = {
-    rest: { grip: [142, 155], points: -52, wrist: [136.6, 145] },
+    rest: { grip: [140.6, 148.4], points: -52, wrist: [136, 139.4] },
     raised: { grip: [119, 152], points: -6, wrist: [119, 138] },
   },
   PROFILE: Record<TailorView["arms"], Held> = {
-    rest: { grip: [90.4, 155], points: 212, wrist: [97, 146] },
+    rest: { grip: [92.2, 152.5], points: 212, wrist: [98.3, 144] },
     raised: { grip: [92, 154], points: 137, wrist: [97, 138] },
   };
 const fanIn = (whose: HandOf, { grip: [x, y], points, wrist }: Held) => {

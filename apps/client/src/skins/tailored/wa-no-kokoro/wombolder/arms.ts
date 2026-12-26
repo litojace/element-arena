@@ -27,7 +27,7 @@ const SLEEVE: SleeveCut = {
 };
 const sleeves = pairOfSleeves(SLEEVE, {
   front: HELD_OUT.front,
-  near: endingAt(ARM_POSES.wombolder.side, 0.6),
+  near: endingAt(ARM_POSES.wombolder.side, 0.58),
   far: HELD_OUT.side,
 });
 /** The doll stands on the open palm. */
@@ -68,12 +68,12 @@ interface Brush {
 }
 /** From the front, on the viewer's right. A raised arm is drawn hanging. */
 const BRUSH: Record<TailorView["arms"], Brush> = {
-  rest: { at: [147, 153], lean: 18, wrist: [139, 140] },
+  rest: { at: [141, 146.4], lean: 18, wrist: [132, 134] },
   raised: { at: [118, 152], lean: 96, wrist: [118, 137] },
 };
 /** In profile it points at the eye it has painted, and ahead in a strike. */
 const NEAR_BRUSH: Record<TailorView["arms"], Brush> = {
-  rest: { at: [96, 156], lean: -46, wrist: [101, 138] },
+  rest: { at: [96.9, 154.4], lean: -46, wrist: [101.5, 137] },
   raised: { at: [94, 156], lean: -140, wrist: [97, 141] },
 };
 const brush = ({ dir, arms }: TailorView): TailoredLayers => {

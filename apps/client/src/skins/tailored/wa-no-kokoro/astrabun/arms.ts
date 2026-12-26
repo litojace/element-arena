@@ -25,7 +25,8 @@ const { hold, holdSide } = ARM_POSES.astrabun;
 const sleeves = sleevesPawOut(SLEEVE, {
   front: hold!,
   side: holdSide!,
-  long: 0.66,
+  long: 0.55,
+  longNear: 0.66,
 });
 /** The stand rests on the open palm. */
 const STAND: Record<"down" | "left", OnPalm> = {
@@ -51,9 +52,9 @@ export const arms = (view: TailorView): TailoredLayers => {
         fur: PAW,
         ink: INK,
         wood: { base: "#b98a4c", ink: "#3b2412" },
-        at: [133.4, 158],
+        at: [137.4, 148],
         lean: 21,
-        wrist: [135.4, 144],
+        wrist: [135.4, 136.6],
         handle: [
           [142, 137],
           [131.4, 164.8],

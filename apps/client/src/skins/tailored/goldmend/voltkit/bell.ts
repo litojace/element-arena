@@ -66,8 +66,8 @@ const yoke = (k: Kit, lean: number, stage: number, out: 1 | -1) =>
   goldwork(k, "knob", "M-5 22Q0 18.6 5 22L4 30Q0 32.6 -4 30Z", [-4, 20, 4, 30]);
 
 const HELD = {
-  down: { at: [65, 151], lean: -58, staff: 36.8 },
-  up: { at: [135, 151], lean: 58, staff: 36.8 },
+  down: { at: [62.6, 146], lean: -58, staff: 36.8 },
+  up: { at: [137.4, 146], lean: 58, staff: 36.8 },
   left: { at: [71, 152], lean: -90, staff: 31.5 },
 } as const;
 const SIZE = [0.98, 1.04, 1.1] as const;

@@ -27,18 +27,33 @@ interface Held {
 const TALL = 23;
 const HELD: Record<RedesignView, Held> = {
   down: {
-    brush: { foot: [141, 169], tip: [175, 93], grip: 0.13, wrist: [135, 143] },
+    brush: {
+      foot: [131, 161.8],
+      tip: [170.5, 88.8],
+      grip: 0.235,
+      wrist: [133.3, 131.4],
+    },
     word: { from: [54, 152], tall: TALL },
     wrist: [57, 133],
   },
   left: {
     // In its claws, near the end: there it stays held as the arm swings out.
-    brush: { foot: [103, 170.5], tip: [44, 114], grip: 0.1, wrist: [99, 146] },
+    brush: {
+      foot: [107.5, 159],
+      tip: [45, 108],
+      grip: 0.1,
+      wrist: [103.4, 137.7],
+    },
     word: { from: [58, 152], tall: TALL, seen: 0.72 },
     wrist: [61, 133],
   },
   up: {
-    brush: { foot: [59, 169], tip: [25, 93], grip: 0.13, wrist: [65, 143] },
+    brush: {
+      foot: [69, 161.8],
+      tip: [29.5, 88.8],
+      grip: 0.235,
+      wrist: [66.7, 131.4],
+    },
     word: { from: [146, 152], tall: TALL, back: true },
     wrist: [143, 133],
   },

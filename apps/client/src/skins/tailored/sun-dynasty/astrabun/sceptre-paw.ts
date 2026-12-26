@@ -27,19 +27,27 @@ const HELD: Record<RedesignView, Held> = {
   // Its arm is mirrored from behind.
   up: FRONT,
 };
+/** At rest it is held a little higher from the front than the mallet hung. */
+const LIFTED: Held = {
+  foot: [129.4, 165.4],
+  head: [162.4, 101.4],
+  grip: 0.28,
+  wrist: [135.1, 137.5],
+};
+const REST: typeof HELD = { ...HELD, down: LIFTED, up: LIFTED };
 /** The paw closed on it at rest, under the cuff; a raised arm swings it. */
 export const sceptreInPaw = (
   { dir, arms }: TailorView,
   sleeves: TailoredLayers,
 ): TailoredLayers => {
-  const { foot, head, grip, wrist } = HELD[dir],
+  const raised = arms === "raised",
+    { foot, head, grip, wrist } = (raised ? HELD : REST)[dir],
     sceptre = (k: Kit) =>
       slungProp(
         "lotus-sceptre",
         lotusSceptre(k, { foot, head, size: 1.06 }, LOTUS, INK),
       );
-  if (arms === "raised")
-    return { ...sleeves, armR: { ...sleeves.armR, under: sceptre } };
+  if (raised) return { ...sleeves, armR: { ...sleeves.armR, under: sceptre } };
   return holding(sleeves, {
     armR: closedOn(
       { dir, arm: "armR" },

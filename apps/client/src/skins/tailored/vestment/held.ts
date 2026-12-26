@@ -13,7 +13,7 @@ import { goldRod, type Porcelain } from "./porcelain";
 
 /**
  * What a Goldmend carries, by the paw that closes on it: `draw` has the middle
- * of the grip at (0, 0) and the haft upright, its thumb's end up.
+ * of the grip at (0, 0) and the haft upright, its first finger's end up.
  */
 export interface Held {
   at: Pt;

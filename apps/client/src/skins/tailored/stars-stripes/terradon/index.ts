@@ -94,11 +94,17 @@ const keys = () =>
   group(key(SILVER, -1), "translate(-5.6 13) rotate(16)") +
   group(key(BRASS, 1), "translate(6 12.4) rotate(-15)") +
   group(key(BRASS, 1), "translate(.4 15)");
-const carried = hungFromPaw("keys", PAW, keys, {
-  down: { at: [59.9, 142.4], wrist: [67.9, 130.4] },
-  left: { at: [62.4, 142.7], wrist: [73.4, 130.7] },
-  up: { at: [140.1, 142.4], wrist: [132.1, 130.4] },
-});
+/** The ring hangs from the fingers, its round seen under them. */
+const carried = hungFromPaw(
+  "keys",
+  PAW,
+  () => group(keys(), "translate(0 3)"),
+  {
+    down: { at: [59.9, 142.4], wrist: [67.9, 130.4] },
+    left: { at: [62.4, 142.7], wrist: [73.4, 130.7] },
+    up: { at: [140.1, 142.4], wrist: [132.1, 130.4] },
+  },
+);
 
 /** A star of our own: six points, a ball on each, a ring round a paw print. */
 const badge = (() => {

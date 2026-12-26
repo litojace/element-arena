@@ -160,13 +160,17 @@ describe("an open palm", () => {
     ];
     return { arm, over: layer.over!(kitOf("palm")) };
   };
-  it("shows its thumb only from behind, and stays in one arm", () => {
-    expect(drawn("down", "down").over).toMatch(/<held\/><\/g>$/);
-    expect(drawn("left", "left").over).toMatch(/<held\/><\/g>$/);
-    expect(drawn("up", "up").over).not.toMatch(/<held\/><\/g>$/);
+  it("has no thumb in any view, and stays in one arm", () => {
+    // What it holds is drawn last: nothing of the paw lies over it.
+    for (const [dir, armsDir] of [
+      ["down", "down"],
+      ["left", "left"],
+      ["up", "up"],
+      // Arms turned over from behind are drawn as from the front.
+      ["up", "down"],
+    ] as const)
+      expect(drawn(dir, armsDir).over).toMatch(/<held\/><\/g>$/);
     expect(drawn("up", "up").arm).toBe("armR");
-    // Arms turned over from behind are drawn as from the front.
-    expect(drawn("up", "down").over).not.toMatch(/<held\/><\/g>$/);
     expect(drawn("up", "down").arm).toBe("armL");
   });
 });

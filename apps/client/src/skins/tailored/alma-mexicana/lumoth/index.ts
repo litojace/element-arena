@@ -10,7 +10,7 @@ import type { RedesignView } from "../../../../champion-redesign/registry";
 import { clothFill, fabric } from "../../fabric";
 import { fold, headShade } from "../../folds";
 import { holding } from "../../holding";
-import { endingAt, pairOfSleeves } from "../../pair-of-sleeves";
+import { sleevesPawOut } from "../../paw-out";
 import { trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume } from "../../types";
 import { garment, GOWN, sideOf, type Side } from "../garment";
@@ -29,19 +29,15 @@ const BLACK = fabric("cotton", "#33242e", {
   CREAM = fabric("cotton", "#fff1d8", { light: "#ffffff", deep: "#c29a90" }),
   FLAME = fabric("cotton", ORANGE, { light: "#ffd08a", deep: RUST });
 
-const { front, side, far } = ARM_POSES.lumoth;
-const sleeves = pairOfSleeves(
+const { front, side } = ARM_POSES.lumoth;
+const sleeves = sleevesPawOut(
   {
     fabric: CREAM,
     ink: INK,
     ease: [2.6, 3, 3.6],
     cuff: { fabric: FLAME, share: 0.16, line: NIGHT },
   },
-  {
-    front: endingAt(front, 0.74),
-    near: endingAt(side, 0.74),
-    far: endingAt(far, 0.72),
-  },
+  { front, side, long: 0.74 },
 );
 /** The quechquémitl: a cape of two cloths joined, one point before and one behind. */
 const CAPE: Record<Side, { shape: string; edge: readonly Pt[] }> = {

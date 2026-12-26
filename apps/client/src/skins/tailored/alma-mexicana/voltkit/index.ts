@@ -14,7 +14,7 @@ import type { Drape } from "../../drape";
 import { fabric } from "../../fabric";
 import { seam } from "../../folds";
 import { holding } from "../../holding";
-import { endingAt, pairOfSleeves } from "../../pair-of-sleeves";
+import { sleevesPawOut } from "../../paw-out";
 import { seatOf, trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume } from "../../types";
 import { downAt, garment, SHIRT } from "../garment";
@@ -150,8 +150,8 @@ const rocket = stickInPaw("rocket", PAW, (k, long) => {
     line(`M-3.4 ${top - 21}L-.4 ${top - 30}`, "#fff6c4", 1.6)
   );
 });
-const { front, side, far } = ARM_POSES.voltkit;
-const sleeves = pairOfSleeves(
+const { front, side } = ARM_POSES.voltkit;
+const sleeves = sleevesPawOut(
   {
     fabric: BLUE,
     ink: INK,
@@ -159,11 +159,7 @@ const sleeves = pairOfSleeves(
     // Turned up at the wrist, as for work.
     cuff: { fabric: CREAM, share: 0.16, line: BLUE.deep },
   },
-  {
-    front: endingAt(front, 0.68),
-    near: endingAt(side, 0.68),
-    far: endingAt(far, 0.66),
-  },
+  { front, side, long: 0.68 },
 );
 
 /**

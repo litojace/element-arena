@@ -8,7 +8,7 @@ import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
 import { fabric } from "../../fabric";
 import { holding } from "../../holding";
 import { onOpenPalm, type OnPalm } from "../../open-palm";
-import { endingAt, pairOfSleeves, RAISED } from "../../pair-of-sleeves";
+import { sleevesPawOut } from "../../paw-out";
 import { lotusLamp } from "../../props/lotus";
 import { hatShade, poemHat, strap, type HatFit } from "../../props/poem-hat";
 import { flying } from "../../ribbon";
@@ -54,21 +54,16 @@ const SLEEVE: SleeveCut = {
 const PAW = { lit: "#d8d6c4", mid: "#c6c0b2", deep: "#a98a92", ink: INK };
 /** Longer than the arms' own cuff lines. */
 const LONG = 0.68;
-const { front, side, far } = ARM_POSES.tidefin;
-const sleeves = pairOfSleeves(SLEEVE, {
-  front: endingAt(front, LONG),
-  near: endingAt(side, LONG),
-  far: endingAt(far, LONG),
-  raised: { front: RAISED.front, near: endingAt(RAISED.near, 0.7) },
-});
+const { front, side } = ARM_POSES.tidefin;
+const sleeves = sleevesPawOut(SLEEVE, { front, side, long: LONG });
 
 /**
  * The lamp, in the paw that never draws the blade: its leaf lies in the palm.
  * Held up, so that paw never rises and the lamp stays level.
  */
 const LAMP: Record<"down" | "left", OnPalm> = {
-  down: { palm: [48, 154], wrist: [64, 142] },
-  left: { palm: [54, 153], wrist: [74, 142] },
+  down: { palm: [55.3, 145], wrist: [68.5, 135] },
+  left: { palm: [57.6, 146], wrist: [70.8, 135] },
 };
 /** The lamp's half width, and from its middle down to under its leaf. */
 const LAMP_R = 18.7,

@@ -68,9 +68,9 @@ const PLACE: Record<
   RedesignView,
   { at: [number, number]; wrist: [number, number]; wide: number }
 > = {
-  down: { at: [50, 146], wrist: [62, 136], wide: 0.94 },
-  left: { at: [57, 146], wrist: [68, 136], wide: 0.72 },
-  up: { at: [150, 146], wrist: [138, 136], wide: 0.94 },
+  down: { at: [55.5, 143.4], wrist: [68, 134.4], wide: 0.94 },
+  left: { at: [60, 144.4], wrist: [70.8, 134.6], wide: 0.72 },
+  up: { at: [144.5, 143.4], wrist: [132, 134.4], wide: 0.94 },
 };
 /** On a paw that hangs before the rig lifts it. */
 const RAISED: typeof PLACE = {

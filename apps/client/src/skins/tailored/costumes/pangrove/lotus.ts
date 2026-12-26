@@ -92,9 +92,9 @@ interface Picked {
   lean: number;
 }
 const REST: Picked = {
-  foot: [134.4, 162.6],
-  tip: [167, 110],
-  at: [138.6, 152.6],
+  foot: [134.3, 159.7],
+  tip: [166.9, 107.1],
+  at: [138.5, 149.7],
   lean: 24,
 };
 /** A raised arm is drawn hanging: held level there it stands up beside it. */
@@ -105,7 +105,12 @@ const RAISED: Picked = {
   lean: 86,
 };
 const PROFILE: Record<TailorView["arms"], Picked> = {
-  rest: { foot: [106, 160], tip: [38, 134], at: [95.4, 156], lean: -69 },
+  rest: {
+    foot: [106.5, 158.9],
+    tip: [38.5, 132.9],
+    at: [95.9, 154.9],
+    lean: -69,
+  },
   raised: { foot: [97, 140], tip: [74, 199], at: [92, 153], lean: -159 },
 };
 const SIZE = 1.05;

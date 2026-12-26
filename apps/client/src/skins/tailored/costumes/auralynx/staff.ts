@@ -19,7 +19,7 @@ interface Held {
 }
 /** The staff it trains with, its foot on the floor beside it. */
 const REST: Record<"front" | "side", Held> = {
-  front: { foot: [132.6, 177], tip: [180.6, 64], grip: 0.23 },
+  front: { foot: [132.6, 177], tip: [180.6, 64], grip: 0.265 },
   side: { foot: [146, 166], tip: [30, 128], grip: 0.36 },
 };
 /**

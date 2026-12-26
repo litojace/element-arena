@@ -28,8 +28,8 @@ const DRAWN = { sickle, sheaf };
  */
 const FRONT: Record<TailorView["arms"], Record<Tool, Held>> = {
   rest: {
-    sickle: { at: [140.6, 155], size: 1.06, turn: 32 },
-    sheaf: { at: [58, 153], size: 1.02, turn: -14 },
+    sickle: { at: [138, 149.3], size: 1.06, turn: 32 },
+    sheaf: { at: [60.1, 148.8], size: 1.02, turn: -14 },
   },
   raised: {
     sickle: { at: [118, 152], size: 1.12, turn: 96 },
@@ -42,7 +42,7 @@ const FRONT: Record<TailorView["arms"], Record<Tool, Held>> = {
  * it reaches ahead and hooks down, as it reaps, clear of the snout.
  */
 const NEAR: Record<TailorView["arms"], Held & { over: boolean }> = {
-  rest: { at: [95, 159], size: 1, turn: -104, over: false },
+  rest: { at: [96.4, 154.6], size: 1, turn: -104, over: false },
   raised: { at: [92, 159], size: 1.06, turn: -152, over: true },
 };
 const FAR: Held = { at: [62, 151], size: 0.94, turn: -12 };
