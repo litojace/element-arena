@@ -650,16 +650,17 @@ passed through and every blast played on the body.
 World px a drawn frame, steady snapshots (up to 45 ms late: the same slide,
 16 to 33 ms later):
 
-| Push               | Frames a second | Before    | Now                            |
-| ------------------ | --------------- | --------- | ------------------------------ |
-| Daybreak, 80       | 30              | 61 19     | 42 27 11 0                     |
-|                    | 60              | 27 40 13  | 23 18 16 12 7 4 0              |
-| Shell Up, 300      | 30              | 210 90    | 103 83 59 38 17 1              |
-|                    | 60              | 60 153 86 | 56 47 45 39 31 28 22 16 11 6 1 |
-| Into the edge, 140 | 60              | 28 72 40  | 34 28 25 20 15 11 6 2          |
-| Tide Needle, 20    | 60              | 7 10 3    | 6 5 4 3 2 1                    |
-| Magnet Lash, 296   | 60              | 67 151 79 | 55 46 44 38 31 27 22 16 11 5 1 |
-| Live Wire, 210     | 60              | 58 101 52 | 38 36 32 25 22 18 12 9 4       |
+| Push                | Frames a second | Before     | Now                            |
+| ------------------- | --------------- | ---------- | ------------------------------ |
+| Daybreak, 80        | 30              | 61 19      | 42 27 11 0                     |
+|                     | 60              | 27 40 13   | 23 18 16 12 7 4 0              |
+| Shell Up, 300       | 30              | 210 90     | 103 83 59 38 17 1              |
+|                     | 60              | 60 153 86  | 56 47 45 39 31 28 22 16 11 6 1 |
+| Into the edge, 140  | 60              | 28 72 40   | 34 28 25 20 15 11 6 2          |
+| Tide Needle, 20     | 60              | 7 10 3     | 6 5 4 3 2 1                    |
+| Magnet Lash, 296    | 60              | 67 151 79  | 55 46 44 38 31 27 22 16 11 5 1 |
+| Live Wire, 210      | 60              | 58 101 52  | 38 36 32 25 22 18 12 9 4       |
+| Kraken's throw, 360 | 60              | 72 184 105 | 67 60 50 47 40 31 27 20 12 7 1 |
 
 A 120 Hz screen shows the 60 row: a fight draws 60 frames a second at most.
 Measured and filmed with `scripts/push-clip`; held by
