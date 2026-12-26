@@ -12,7 +12,7 @@ import { join, resolve } from "node:path";
 import { test } from "@playwright/test";
 import { showAskedCast } from "../../../tests/visual/cast";
 import { withFight } from "../../champion-redesign/court/arena-page";
-import { COSTUMED } from "../champions";
+import { COLLECTION, COSTUMED, costumeOf } from "../champions";
 import { onFixedClock } from "./fixed-clock";
 import { ask, cropsOf } from "./versions";
 
@@ -43,7 +43,7 @@ for (const id of COSTUMED)
           // Shows what the page was asked for.
           await import("/redesign.ts" as string);
           const { fadedFigures } = await import("/faded-figures.ts" as string);
-          const skin = { skin: `${id}-hon-viet`, stage: 3 };
+          const skin = { skin: costumeOf(id), stage: 3 };
           const stage = await fadedFigures(
             strengths.map((_, i) => ({ id, skin, x: 200 + i * 200, y: 260 })),
             { floor },
@@ -63,7 +63,7 @@ for (const id of COSTUMED)
         mode: "duel",
         court: "lantern-yard",
         cast: [id, "voltkit"],
-        skins: { name: "hon-viet", ids: [`${id}-hon-viet`] },
+        skins: { name: COLLECTION, ids: [costumeOf(id)] },
         standing: { x: 700, y: 640 },
       },
       "polished",

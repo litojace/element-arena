@@ -3,8 +3,8 @@
 Both Mythical sets, the Void Knight and Goldmend, are drawn again on the 2.0
 bodies (owner, 25 Dec 2026), champion by champion. Ids, names, prices, colors
 and the three Awakening stages stay as they are. The kit they are cut from is
-[fashion-collections.md](fashion-collections.md), "Tailoring for the 2.0
-bodies"; what an angel must keep is in [goldmend.md](goldmend.md).
+[costume-tailoring.md](costume-tailoring.md); what an angel must keep is in
+[goldmend.md](goldmend.md).
 
 - **Void Knight:** dark plate, worn edges, rivets and one rune light in the
   skin's color (`skins/tailored/armor/`).

@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { PLAZA, PLAZA_EMOTES } from "../../../packages/shared/src/plaza";
 import { openPlaza } from "../../../tests/visual/helpers";
-import { COSTUMED } from "../champions";
+import { COSTUMED, costumeOf } from "../champions";
 import { ask, cropsOf, VERSIONS } from "./versions";
 
 const OUT = resolve(process.env.OUT ?? "costumes-2-0");
@@ -69,7 +69,7 @@ async function join3(page: Page) {
           name: id,
           level: 7,
           character: id,
-          skin: { skin: `${id}-hon-viet`, stage: 3 },
+          skin: { skin: costumeOf(id), stage: 3 },
         });
         Object.assign(w.__plazaWorld.bodyOf(`trial-${id}`), {
           x: at.x + (i - 1) * apart,
