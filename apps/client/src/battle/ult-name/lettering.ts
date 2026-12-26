@@ -19,9 +19,6 @@ export const NAME_MAX_WIDTH = 400;
 /** The ink's edge outside the letters, and how deep their side goes. */
 const EDGE_PX = 4.5;
 const DEPTH_PX = 4;
-/** The title's tilt once landed (degrees): level, over a level plate. */
-const TITLE_TILT_DEG = 0;
-const RISE = Math.sin((Math.abs(TITLE_TILT_DEG) * Math.PI) / 180);
 /** ult-callout.css: the letters' spacing and the space's. */
 const LETTER_SPACING_PX = 1;
 const WORD_SPACING_PX = -5;
@@ -43,7 +40,7 @@ export interface NameMetrics {
   /** The letters' own top and foot, marks included. */
   top: number;
   bottom: number;
-  /** The whole title's height: ink, side and its rise. */
+  /** The whole title's height: ink and side. */
   height: number;
 }
 
@@ -79,7 +76,7 @@ export function measureName(name: string): NameMetrics {
     text,
     fontPx,
     ...m,
-    height: m.bottom - m.top + 2 * EDGE_PX + DEPTH_PX + m.width * RISE,
+    height: m.bottom - m.top + 2 * EDGE_PX + DEPTH_PX,
   };
 }
 
@@ -145,7 +142,6 @@ export function buildName(
   const title = document.createElement("div");
   title.className = "ult-callout-title";
   const middle = (m.top + m.bottom + DEPTH_PX) / 2;
-  title.style.rotate = `${TITLE_TILT_DEG}deg`;
   title.style.left = `${n(-m.width / 2)}px`;
   title.style.top = `${n(-line / 2 - middle)}px`;
   title.style.width = `${n(m.width)}px`;

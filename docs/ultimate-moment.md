@@ -78,8 +78,9 @@ system for all 18 (`battle/ult-name/`), with no strip behind it:
   `ULT_TOUCH` gives each champion its own: no two share an ornament. Two
   moves of one element may share its cut (`CUTS`). A new champion is a new
   touch and one line there.
-- **Level** (`TITLE_TILT_DEG`), over a level name and health bar, with the
-  letters slanted: it comes in tilted and settles as it lands.
+- **Level**, over a level name and health bar, with the letters slanted (the
+  owner chose it over a 3° tilt, 26 Dec 2026): it comes in tilted and settles
+  as it lands.
 - **Its colours** (`palette.ts`): light, foot and side from the move's one
   colour. Dull and dark colours are lifted, pale ones held down.
 - **Dense scripts** (Chinese, Japanese, Korean) are never slanted, the cut is
