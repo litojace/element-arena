@@ -1,9 +1,9 @@
 import { hash, type G } from "../../fx-kits";
-import { onRing } from "../../ultimate-fx/solids";
-import type { MarkLook } from "../mark";
+import { onRing, type Pt } from "../../ultimate-fx/solids";
+import type { MarkLook, MarkView } from "../mark";
 import { WAYS, lay, softPatch, torn } from "../shapes";
 
-const EARTH = 0x2a2014,
+const EARTH = 0x33230f,
   MOSS = 0x4c7238,
   SUNLIT = 0x86ab55;
 
@@ -29,18 +29,39 @@ function crumbs(g: G, r: number, seed: number, alpha: number) {
       );
 }
 
+/** One hole something grew out of: `r` px of turned earth, moss left on it. */
+function hole(g: G, at: Pt, r: number, way: number, m: MarkView) {
+  const size = Math.round(r);
+  lay(g, `earth:${size}:${way}`, at, m.alpha, (g, a) => {
+    softPatch(g, r, way * 79, EARTH, 0.5, a);
+    // Dug up in its middle.
+    g.fillStyle(EARTH, 0.4 * a).fillPoints(torn(r * 0.55, way * 31, 0.6), true);
+  });
+  if (!m.plain)
+    lay(g, `moss:${size}:${way}`, at, m.alpha, (g, a) =>
+      crumbs(g, r, way * 83, a),
+    );
+}
+
+/** Wider than this it was a whole bed: it leaves holes here and there (px). */
+const BED = 80;
+const HOLES = 8;
+/** Where a bed's holes are, spread over it, and how wide each. */
+const holesOf = ({ x, y, r, seed }: MarkView) =>
+  Array.from({ length: HOLES }, (_, i) => {
+    const wide = r * (0.13 + 0.07 * hash(seed + i * 3)),
+      out = (r - wide) * Math.sqrt((i + 0.6) / HOLES);
+    return { at: onRing(x, y, out, seed + i * 2.4), wide };
+  });
+
 /** Something grew here and is gone: turned earth, with moss left on it. */
 export const MOSSY: MarkLook = {
   life: 2.8,
-  paint(g, { x, y, r, seed, alpha, plain }) {
-    const way = seed % WAYS,
-      size = Math.round(r);
-    lay(g, `earth:${size}:${way}`, { x, y }, alpha, (g, a) =>
-      softPatch(g, r, way * 79, EARTH, 0.5, a),
-    );
-    if (!plain)
-      lay(g, `moss:${size}:${way}`, { x, y }, alpha, (g, a) =>
-        crumbs(g, r, way * 83, a),
-      );
+  paint(g, m) {
+    if (m.r <= BED) return hole(g, m, m.r, m.seed % WAYS, m);
+    // On Low every other one.
+    holesOf(m).forEach(({ at, wide }, i) => {
+      if (!m.plain || i % 2) hole(g, at, wide, (m.seed + i) % WAYS, m);
+    });
   },
 };

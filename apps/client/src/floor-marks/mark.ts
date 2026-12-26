@@ -19,6 +19,9 @@ export interface Mark {
   /** A strip instead of a round: which way it runs from (x, y), and how far. */
   angle?: number;
   long?: number;
+  /** A cone instead: from (x, y) along `angle`, this far to either side
+   * (radians), `r` out. */
+  spread?: number;
 }
 
 /** A mark as its look paints it, this frame. */
@@ -29,6 +32,7 @@ export interface MarkView {
   color: number;
   angle: number;
   long: number;
+  spread: number;
   /** Tells it from its neighbours: 0, 1, 2 … in the order they came. */
   seed: number;
   /** Seconds since it struck. */
@@ -48,3 +52,28 @@ export interface MarkLook {
   /** Paints it into the floor's layer. It leaves no fill or line style behind. */
   paint(g: G, m: MarkView): void;
 }
+
+/** How a mark stands this moment, by whoever keeps its clock. */
+export interface Standing {
+  seed: number;
+  age: number;
+  /** All of its life (s). */
+  life: number;
+  alpha: number;
+  plain: boolean;
+}
+/** `mark` as its look is to paint it. */
+export const viewOf = (
+  { x, y, r, color = 0xffffff, angle = 0, long = 0, spread = 0 }: Mark,
+  { life, ...now }: Standing,
+): MarkView => ({
+  x,
+  y,
+  r,
+  color,
+  angle,
+  long,
+  spread,
+  ...now,
+  k: Math.min(1, now.age / life),
+});

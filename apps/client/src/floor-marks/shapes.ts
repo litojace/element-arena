@@ -72,20 +72,38 @@ const RINGS = [
 ] as const;
 const AROUND = 28;
 const band = new BandShape();
+/** One point every way round (0, 0), the first again at the end. */
+const allRound = (point: (a: number) => Pt) =>
+  Array.from({ length: AROUND + 1 }, (_, i) =>
+    point(((i % AROUND) / AROUND) * TAU),
+  );
+
 /** A patch with no edge to it: nothing where it ends, `dark` in its middle. */
-export function softPatch(
+export const softPatch = (
   g: G,
   r: number,
   seed: number,
   color: number,
   dark: number,
   alpha: number,
+) =>
+  softFill(
+    g,
+    allRound((a) => onRing(0, 0, r * reachAt(a, seed, 0.42), a)),
+    color,
+    dark,
+    alpha,
+  );
+
+/** The outline `out` (`allRound`) filled as `softPatch` is. */
+export function softFill(
+  g: G,
+  out: Pt[],
+  color: number,
+  dark: number,
+  alpha: number,
 ) {
-  const out = Array.from({ length: AROUND + 1 }, (_, i) => {
-      const a = ((i % AROUND) / AROUND) * TAU;
-      return onRing(0, 0, r * reachAt(a, seed, 0.42), a);
-    }),
-    at = (share: number) => share * dark * alpha;
+  const at = (share: number) => share * dark * alpha;
   RINGS.slice(1).forEach(([inner, share], n) => {
     const [outer, outerShare] = RINGS[n];
     band.begin();
@@ -110,6 +128,40 @@ export function softPatch(
     out.slice(0, AROUND).map((p) => ({ x: p.x * middle, y: p.y * middle })),
     true,
   );
+}
+
+/** A cone on the floor, from its tip. */
+export interface Cone {
+  x: number;
+  y: number;
+  /** How far out it reaches, which way, and how far to either side. */
+  r: number;
+  angle: number;
+  spread: number;
+}
+/** The middle of a cone: as much of it before as behind. */
+export function middleOfCone({ x, y, r, angle, spread }: Cone): Pt {
+  const out = (2 / 3) * r * (Math.sin(spread) / spread);
+  return { x: x + Math.cos(angle) * out, y: y + Math.sin(angle) * out };
+}
+/** A torn outline inside a cone, round the cone's own middle. */
+export function tornCone(cone: Cone, seed: number, rough = 0.3): Pt[] {
+  const { x, y, r, angle, spread } = cone,
+    middle = middleOfCone(cone),
+    out = Math.hypot(middle.x - x, middle.y - y),
+    side = out * Math.sin(spread),
+    // From the middle to the cone's nearest edge that way.
+    edge = (off: number) =>
+      Math.min(
+        Math.sqrt(r ** 2 - (out * Math.sin(off)) ** 2) - out * Math.cos(off),
+        ...[Math.sin(off - spread), -Math.sin(off + spread)]
+          .filter((nears) => nears > 1e-6)
+          .map((nears) => side / nears),
+      );
+  return allRound((a) => {
+    const far = edge(a - angle) * reachAt(a, seed, rough);
+    return { x: Math.cos(a) * far, y: Math.sin(a) * far };
+  });
 }
 
 /** Spilt matter: a body with bays and tongues, and a few drops beside it. */

@@ -4,8 +4,8 @@ import type { MarkLook, MarkView } from "../mark";
 import { WAYS, lay, softPatch, splash } from "../shapes";
 
 /** Wet boards and wet stone are the same floor, only darker. */
-const WET = 0x0c1522,
-  SKY = 0xeaf7ff;
+export const WET = 0x0c1522;
+const SKY = 0xeaf7ff;
 /** How much of its width it has lost when it is dry. */
 const DRAWS_IN = 0.16;
 

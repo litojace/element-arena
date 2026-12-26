@@ -3,6 +3,7 @@ import type { Ability } from "@arena/shared";
 import { mixColour } from "../animation/colour-cycle";
 import { smoothstep } from "../animation/fade-curves";
 import { fxFor, type Fx } from "../fx-engine";
+import { CRACKED } from "../floor-marks/looks/stone";
 import { TAU, ease, type FxKit, type G, type Shot } from "../fx-kits";
 import { standHidingNoOne } from "./fighter-spots";
 import { SQ, floorRing, landingOf, type Pt } from "./solids";
@@ -275,6 +276,8 @@ export const moonLeaves: NonNullable<FxKit["cast"]>[string] = (
 
 /** It lands, sits a beat, and sinks; with Reduce motion it fades instead. */
 const SITS = 1150;
+/** How long the floor it broke is seen: under the moon, and a while on (s). */
+const BROKEN = 3.4;
 /** With no wind-up (Harvest Moon) it still comes down, this quickly (ms). */
 const DROP = 100;
 export function moonLands(
@@ -290,6 +293,7 @@ export function moonLands(
     at = { x, y };
   fx.ultimate(color, 850);
   fx.shake(320, 0.01);
+  fx.mark({ look: CRACKED, x, y, r, life: BROKEN });
   // Moon dust thrown out along its edge, and flecks of its crust.
   for (let i = 0; i < 14; i++) {
     const aa = (i * TAU) / 14,

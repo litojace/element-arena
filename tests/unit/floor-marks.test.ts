@@ -11,7 +11,9 @@ import {
   longCrack,
   broken,
   forks,
+  middleOfCone,
   torn,
+  tornCone,
 } from "../../apps/client/src/floor-marks/shapes";
 import { SQ } from "../../apps/client/src/ultimate-fx/solids";
 
@@ -104,5 +106,20 @@ describe("the shapes of marks stay inside the hit", () => {
         for (const p of line)
           expect(Math.abs(p.y) / SQ).toBeLessThanOrEqual(r + ROUNDING);
     }
+  });
+
+  it.each([0.3, 0.8, 1.2])("in a cone %f rad to either side", (spread) => {
+    const cone = { x: 40, y: -20, r: 270, angle: 2.2, spread },
+      middle = middleOfCone(cone);
+    for (const seed of [0, 59, 122])
+      for (const p of tornCone(cone, seed)) {
+        const dx = middle.x + p.x - cone.x,
+          dy = middle.y + p.y - cone.y,
+          off = Math.atan2(dy, dx) - cone.angle;
+        expect(Math.hypot(dx, dy)).toBeLessThanOrEqual(cone.r + ROUNDING);
+        expect(Math.cos(off)).toBeGreaterThanOrEqual(
+          Math.cos(spread) - ROUNDING,
+        );
+      }
   });
 });
