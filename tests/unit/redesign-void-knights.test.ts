@@ -42,8 +42,11 @@ describe("a redesigned champion as a Void Knight", () => {
       expect(creatureSvgRenderer("halcyra", dir)("flame")).toMatch(gem);
       const crowned = drawn("halcyra", "halcyra-starfletch", dir, 1)("flame");
       expect(crowned).not.toMatch(gem);
-      // The lens stays.
-      expect(crowned).toContain('r="17.4"');
+      // The lens gives way too: her own is cut away, and Nightfeather's Star
+      // Scope is over the same eye.
+      const [own, worn] = crowned.split("skin-tailored");
+      expect(own).toContain("flame-keep");
+      expect(worn).toContain(`translate(${dir === "left" ? 79 : 121} 93)`);
     }
   });
 

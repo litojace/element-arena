@@ -6,10 +6,11 @@ import {
   type RaidWarning,
 } from "../../../../../packages/shared/src/raid";
 import type { Landing } from "../kit/landings";
-import { clamp, easeOut, hash, mix, smooth, TAU } from "../kit/motion";
+import { clamp, easeOut, mix, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import { type Throw, thrownRound } from "../kit/thrown";
 import { drawFlame, drawScraps } from "./lantern";
+import { lanternRing } from "./lantern-fire";
 import { LANTERN } from "./palette";
 
 export const SNAP_LIFE = 1.1;
@@ -19,11 +20,15 @@ const SWELLS = 1.6;
 const BOWL = 34;
 /** How far the wick sags in its middle (px). */
 const SAG = 16;
-/** How many flames the backdraft throws up, out of all the bowls together. */
-const TONGUES = 8;
+/** The backdraft: how far apart its flames rise, and how tall they are (px),
+ * and where three bowls share what two throw up. */
+const BACKDRAFT = {
+  grand: { apart: 50, tall: 82, shared: 44 },
+  light: { apart: 90, tall: 32, shared: 21 },
+};
 /** And how many scraps of paper fly, out of all of them together. */
 const SCRAPS = { high: 28, low: 12 };
-/** Three bowls share what two throw up, and give no light of their own. */
+/** More bowls than this share their fire, and give no light of their own. */
 const PAIR = 2;
 interface Point {
   x: number;
@@ -136,19 +141,15 @@ function drawBackdraft(
   seed: number,
 ) {
   const high = smooth(age / 0.07) * (1 - smooth((age - 0.14) / 0.36)),
-    r = radius * mix(0.2, 0.62, easeOut(clamp(age / 0.3)));
+    { apart, tall, shared } = stage.grand ? BACKDRAFT.grand : BACKDRAFT.light;
   if (high < 0.02) return;
-  const tongues = Math.round(TONGUES / bowls),
-    share = Math.sqrt(Math.min(1, PAIR / bowls));
-  for (let i = 0; i < tongues; i++) {
-    const a = ((i + 0.4 * hash(seed + i)) / tongues) * TAU;
-    drawFlame(stage, x + Math.cos(a) * r, y + Math.sin(a) * r * 0.8, 0, {
-      size: (1.55 + 0.8 * hash(seed + i * 3)) * high * share,
-      lean: Math.cos(a) * 0.55,
-      seed: seed + i,
-    });
-  }
-  if (bowls <= PAIR)
+  lanternRing(stage, {
+    ...{ x, y, seed, apart, high },
+    // Open as far as its fire goes at once, where nothing may move.
+    r: radius * mix(0.2, 0.75, stage.calm ? 1 : easeOut(clamp(age / 0.3))),
+    tall: bowls > PAIR ? shared : tall,
+  });
+  if (stage.grand && bowls <= PAIR)
     stage.glow(
       x,
       y,
@@ -183,14 +184,13 @@ export function drawSnap(stage: Stage, hit: Landing<{ scraps: Throw[] }>) {
         scale: 1 + 0.35 * easeOut(torn),
         alpha: 1 - torn,
       });
-    if (stage.grand)
-      drawBackdraft(
-        stage,
-        b,
-        { radius: c.radius, bowls: bound.length },
-        age,
-        c.id + i * 20,
-      );
+    drawBackdraft(
+      stage,
+      b,
+      { radius: c.radius, bowls: bound.length },
+      age,
+      c.id + i * 20,
+    );
   }
   kept.scraps ??= bound.flatMap((b, i) =>
     thrownRound(

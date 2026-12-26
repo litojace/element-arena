@@ -1168,6 +1168,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   /** Loads whichever of this snapshot's fighters are still missing. */
   private requestFighters(s: Snapshot) {
     if (this.fightersReady(s) || !this.queueFighters(s)) return;
+    kit.prepareFightFire(kit.fxFor(this), s, battleQuality.current());
     // Files added mid-load join the running load, whoever started it (a
     // skin, boss art), and settle with its COMPLETE (listener in preload).
     if (!this.load.isLoading()) this.load.start();
@@ -1468,6 +1469,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   }
   preload() {
     battleLoadMarks.preload ||= performance.now();
+    kit.queueFireSheets(this);
     if (state?.raid) {
       kit.queueBossArt(this, state.raid.boss);
       kit.queueBossPage(this, state.raid.boss, kit.bossLookOf(state.raid));
@@ -1560,6 +1562,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     // (the first hit, the first skill, the first pillar to crumble).
     const effects = kit.fxFor(this);
     if (state?.raid) kit.prepareBossSkills(effects, state.raid.boss);
+    if (state) kit.prepareFightFire(effects, state, battleQuality.current());
     kit.prepareSurfaceTextures(this);
     // The floor picture: showArena has the room's court painted across
     // frames (once per arena, at floorBake's density, court-paint/) and

@@ -729,6 +729,11 @@ export class Fx {
     this.pictures.draw(place);
   }
 
+  /** How many pictures this frame has so far: later ones lie on top. */
+  get picturesPlaced() {
+    return this.pictures.used;
+  }
+
   /** The depth of a fighter at `y`: it sorts by its middle. */
   depthAt(y: number) {
     return this.depthOf(y);

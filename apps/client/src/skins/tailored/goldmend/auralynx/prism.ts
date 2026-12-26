@@ -1,7 +1,7 @@
 import { dot, flat, group, line } from "../../../../champion-redesign/kit";
-import { heldUp } from "../../../free-paw";
 import { livingLight } from "../../glow";
 import type { Kit, TailorView } from "../../types";
+import { haft, type Held } from "../../vestment/held";
 import { goldRod, goldwork } from "../../vestment/porcelain";
 import { stone } from "../../vestment/stone";
 import { SPECTRUM } from "./glass";
@@ -56,29 +56,26 @@ const prism = (k: Kit, stage: number, ray: boolean) =>
   stone(k, "point", WARE, [0, -26], 3.4 + stage * 0.5) +
   goldwork(k, "socket", "M-6 11H6L4 19H-4Z", [-5, 11, 5, 19]);
 const HELD = {
-  down: { at: "translate(64 153)", lean: -66, staff: 34 },
-  up: { at: "translate(136 153)", lean: 66, staff: 34 },
-  left: { at: "translate(71 154)", lean: -86, staff: 33 },
+  down: { at: [64, 153], lean: -66, staff: 34 },
+  up: { at: [136, 153], lean: 66, staff: 34 },
+  left: { at: [71, 154], lean: -86, staff: 33 },
 } as const;
 /** How much of the lean the arch keeps: it stands up on its staff. */
 const UPRIGHT = 0.12;
 const SIZE = [0.84, 0.92, 1] as const;
-export const firstPrism =
-  ({ dir, stage }: TailorView) =>
-  (k: Kit) => {
-    const { at, lean, staff } = HELD[dir],
-      size = SIZE[stage - 1]!,
-      // The colors come out on the side away from the face.
-      out = dir === "up" ? -1 : 1;
-    return heldUp(
+export const firstPrism = ({ dir, stage }: TailorView): Held => {
+  const { at, lean, staff } = HELD[dir],
+    size = SIZE[stage - 1]!,
+    // The colors come out on the side away from the face.
+    out = dir === "up" ? -1 : 1;
+  return {
+    at,
+    lean,
+    draw: (k) =>
+      haft({ ink: INK, ware: WARE, above: staff }) +
       group(
-        goldRod(`M0 15V${-staff}`, INK, 5) +
-          line("M-3 -9L3 -12M-3 -4L3 -7M-3 1L3 -2M-3 6L3 3", WARE.pool, 1.6) +
-          group(
-            prism(k, stage, dir !== "left"),
-            `translate(0 ${-staff}) rotate(${-lean * (1 - UPRIGHT)}) scale(${size * out} ${size}) translate(0 -17)`,
-          ),
-        `${at} rotate(${lean})`,
+        prism(k, stage, dir !== "left"),
+        `translate(0 ${-staff}) rotate(${-lean * (1 - UPRIGHT)}) scale(${size * out} ${size}) translate(0 -17)`,
       ),
-    );
   };
+};

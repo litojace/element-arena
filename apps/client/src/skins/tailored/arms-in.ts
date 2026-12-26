@@ -4,6 +4,7 @@ import {
   type RestingArm,
 } from "../../champion-redesign/plush/arm-rest";
 import { UNDER_SHOULDER } from "../../champion-redesign/plush/joints";
+import type { FoldedArms } from "./folded-arms";
 import type { Sewn } from "./armhole";
 import { raisedArm } from "./sleeve";
 import type { TailorView } from "./types";
@@ -17,18 +18,28 @@ export interface PlacedArm {
   sewn: Sewn;
 }
 /**
- * The arms of a champion whose arms hang under its body, at rest and raised.
+ * The arms of a champion, at rest and raised: hanging under its body, or
+ * folded over it (folded-arms.ts).
  * `holding` is the one it casts less with (skins/free-paw.ts): the viewer's
  * left from the front, the far one in profile, where a raised near arm is
  * drawn alone.
  */
 export function armsIn(
   { armsDir: dir, arms }: TailorView,
-  poses: ArmRest,
+  poses: ArmRest | FoldedArms,
 ): { free: PlacedArm; holding?: PlacedArm } {
-  const isRaised = arms === "raised";
+  const isRaised = arms === "raised",
+    { front, side, reach, size } =
+      "raised" in poses
+        ? { size: 1, ...poses.raised, reach: 0 }
+        : {
+            front: UNDER_SHOULDER,
+            side: [105, 126] as const,
+            reach: 4,
+            size: 1,
+          };
   if (dir === "left") {
-    const near = isRaised ? raisedArm([105, 126], 38) : armIn(poses, dir);
+    const near = isRaised ? raisedArm(side, 38, 1, 0, size) : armIn(poses, dir);
     return {
       free: { part: "armR", name: "near", arm: near, sewn: "across" },
       ...(!isRaised &&
@@ -38,12 +49,7 @@ export function armsIn(
     };
   }
   const raised = (way: 1 | -1) =>
-    raisedArm(
-      [100 + way * (UNDER_SHOULDER[0] - 100), UNDER_SHOULDER[1]],
-      0,
-      way,
-      4,
-    );
+    raisedArm([100 + way * (front[0] - 100), front[1]], 0, way, reach, size);
   const right: PlacedArm = {
       part: "armR",
       name: "r",

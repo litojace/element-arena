@@ -13,8 +13,13 @@ import {
   CHAMPION_SKIN_BY_ID,
   CHAMPION_SKINS,
   LOOK_ITEMS,
+  lookPrice,
 } from "../../packages/shared/src/shop";
 import { STICKER_PACKS } from "../../packages/shared/src/stickers";
+import {
+  SHOP_PRICES,
+  SHOP_PRICES_1X,
+} from "../../packages/shared/src/shop-prices";
 
 it("shop pieces follow their rarity, and pricier sets rank higher", () => {
   expect(cosmeticTier("candy-colours")).toBe("common");
@@ -27,7 +32,10 @@ it("shop pieces follow their rarity, and pricier sets rank higher", () => {
     for (const a of pieces)
       for (const b of pieces)
         if (tierRank(cosmeticTier(a.id)) > tierRank(cosmeticTier(b.id)))
-          expect(a.price, `${a.id} vs ${b.id}`).toBeGreaterThan(b.price);
+          for (const list of [SHOP_PRICES, SHOP_PRICES_1X])
+            expect(lookPrice(a, list), `${a.id} vs ${b.id}`).toBeGreaterThan(
+              lookPrice(b, list),
+            );
   }
 });
 

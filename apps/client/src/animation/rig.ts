@@ -1430,8 +1430,8 @@ export class FighterRig {
         lean: dir === "left" ? -this.root.rotation : this.root.rotation,
         fallen: state === "defeat" ? body.rotation : 0,
       });
-      if (this.holdsUp(dir, "armL")) keepLow(armL);
-      if (this.holdsUp(dir, "armR")) keepLow(armR);
+      if (this.holdsUp(dir, "armL")) keepLow(armL, dir);
+      if (this.holdsUp(dir, "armR")) keepLow(armR, dir);
       rootCrest(redesign, ears, 0.5);
       foldWings(redesign, wings, 0.5);
       const lid = moodKey(this.character, dir, "happy", this.suffix);

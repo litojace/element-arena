@@ -2,6 +2,7 @@ import { dot, flat, group, line } from "../../../../champion-redesign/kit";
 import { fabric } from "../../fabric";
 import type { Kit } from "../../types";
 import type { Porcelain } from "../../vestment/porcelain";
+import type { Mitt } from "../../vestment/held";
 
 /** Lumen Relic: white ware under a leaf-green glaze, lit warm from inside. */
 export const WARE: Porcelain = {
@@ -12,6 +13,10 @@ export const WARE: Porcelain = {
   light: "#fff3b0",
 };
 export const INK = "#1f4a3e";
+/** Its paw in this skin (goldmend-art.ts), for the one that holds. */
+export const MITT: Mitt = {
+  fur: { lit: "#f7fefa", mid: "#dbfbec", deep: "#aad1c2", ink: "#1d5a49" },
+};
 export const WAX = fabric("silk", "#fff6df", {
     light: "#ffffff",
     deep: "#c7a86e",

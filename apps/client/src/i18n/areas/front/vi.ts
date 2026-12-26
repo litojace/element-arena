@@ -29,6 +29,13 @@ const lines: Lines<typeof front> = {
   "front.connectingPlaza": "Đang kết nối tới Elemental Plaza…",
   "front.error": "Không tải được hồ sơ của bạn. Kiểm tra mạng rồi thử lại nha.",
   "front.retry": "Thử lại",
+  "front.terms.name": "Điều khoản sử dụng",
+  "front.terms.title": "Một chuyện nhỏ thôi",
+  "front.terms.accept":
+    "Bấm Đồng ý là bạn chấp nhận Điều khoản sử dụng: cách chơi đẹp, tài khoản và số xu của bạn.",
+  "front.terms.minors":
+    "Chưa đủ 18 tuổi? Chỉ chơi và mua khi cha mẹ hoặc người giám hộ cho phép. Hãy đọc cùng nhau.",
+  "front.terms.agree": "Đồng ý",
   "front.unavailable": "Đăng nhập đang tạm nghỉ. Lát nữa thử lại nha.",
   "front.invite":
     "Bạn được mời vào phòng {room}. Đăng nhập hoặc tạo tài khoản để vào nha.",

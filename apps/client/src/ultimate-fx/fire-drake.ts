@@ -1,7 +1,7 @@
 import { BandShape } from "../graphics-list/band-shape";
 import type { G } from "../fx-kits";
 import { smoothstep } from "../animation/fade-curves";
-import { FIRE } from "./flames";
+import { FIRE } from "../fire/tones";
 
 /**
  * The drake of fire that winds up round Sunfire Pillar as it lands: a long
@@ -159,13 +159,18 @@ export function fireDrake(
       stripe.fill(g);
     }
   };
+  // One flank all the way round. What only one half shows (the shade behind;
+  // the mane, the lit back, belly and plates in front) dies away to nothing at
+  // each turn, so no line is seen where one half goes on as the other.
+  const turned = (j: Joint) =>
+    smoothstep(0, 0.6, half === "before" ? j.front : -j.front);
   // Its mane: flames along the back, swept toward the tail.
   for (let i = all.length - 2; i > 1 && half === "before"; i -= 2) {
-    const j = all[i];
-    if (!mine(j) || j.half < 3) continue;
+    const j = all[i],
+      rise = j.half * 1.15 * size * turned(j);
+    if (rise < 1 || j.half < 3) continue;
     const root = side(j, j.half * 0.8),
       fore = side(all[i - 1], j.half * 0.8),
-      rise = j.half * 1.15 * size,
       tip = {
         x: root.x - j.nx * rise * 1.1 - j.ny * rise,
         y: root.y - j.ny * rise * 1.1 + j.nx * rise,
@@ -187,10 +192,6 @@ export function fireDrake(
       tip.y,
     );
   }
-  // One flank all the way round. What only one half shows (the shade behind,
-  // the lit back and belly in front) runs out in a point at each turn.
-  const turned = (j: Joint) =>
-    smoothstep(0, 0.4, half === "before" ? j.front : -j.front);
   // Still coming out of the lava, it is round where it leaves it.
   const last = all[all.length - 1];
   if (head < LONG && lies(all[Math.max(0, all.length - 2)], last))
@@ -210,20 +211,29 @@ export function fireDrake(
     strip(FIRE.body, 0.82, 0.1, 0, turned);
     strip(FIRE.pale, -0.42, -0.94, 0, turned);
     // Plates across its belly and back.
-    g.lineStyle(1.4 * size, FIRE.ink, 0.5 * alpha);
     for (let i = 2; i < all.length; i += 2) {
-      const j = all[i];
-      if (!mine(j) || j.half < 3) continue;
+      const j = all[i],
+        shown = turned(j);
+      if (shown <= 0 || j.half < 3) continue;
+      g.lineStyle(1.4 * size, FIRE.ink, 0.5 * alpha * shown);
       const a = side(j, j.half),
         b = side(j, -j.half);
       g.lineBetween(a.x, a.y, b.x, b.y);
     }
   }
-  if (all.length > 2 && mine(all[0])) drakeHead(g, all[0], size, alpha);
+  // Behind the column its horns would stick out past it, on no head.
+  if (all.length > 2 && mine(all[0]))
+    drakeHead(g, all[0], size, alpha, half === "before");
 }
 
 /** Its head along the way it flies: jaws, a brow, swept horns, an eye. */
-function drakeHead(g: G, j: Joint, size: number, alpha: number) {
+function drakeHead(
+  g: G,
+  j: Joint,
+  size: number,
+  alpha: number,
+  horned: boolean,
+) {
   const s = (j.nx >= 0 ? 1 : -1) * size * 1.25,
     // Nose along the flight, `up` always the sky's side.
     at = (u: number, v: number) => ({
@@ -237,16 +247,17 @@ function drakeHead(g: G, j: Joint, size: number, alpha: number) {
       g.fillStyle(color, alpha).fillPoints(out, true);
     };
   // Horns, swept back.
-  solid(
-    [
-      [2, 9],
-      [-9, 14],
-      [-25, 20],
-      [-12, 8],
-      [-3, 5],
-    ],
-    FIRE.pale,
-  );
+  if (horned)
+    solid(
+      [
+        [2, 9],
+        [-9, 14],
+        [-25, 20],
+        [-12, 8],
+        [-3, 5],
+      ],
+      FIRE.pale,
+    );
   // Lower jaw, open.
   solid(
     [

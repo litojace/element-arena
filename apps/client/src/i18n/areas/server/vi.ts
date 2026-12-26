@@ -285,6 +285,7 @@ const lines: Lines<typeof server> = {
   "server.db.blockMany": "Bạn đã chặn 500 người rồi. Bỏ chặn bớt trước nha.",
   "server.db.owned": "Bạn có món này rồi",
   "server.db.notForSale": "Món đó không bán",
+  "server.db.priceChanged": "Giá vừa đổi rồi. Xem lại trước khi mua nha.",
   "server.db.skinNotForSale": "Skin đó không bán",
   "server.db.skinOther": "Skin đó của tướng khác",
   "server.db.skinNotOwned": "Bạn chưa có skin đó",
@@ -331,7 +332,10 @@ const lines: Lines<typeof server> = {
   "server.founder.notLinked": "Giao dịch này chưa gắn với tài khoản nào.",
   "server.founder.notSetUp": "Máy chủ này chưa bật mua hàng.",
   "server.founder.refused": "Không kiểm tra được giao dịch này với cửa hàng.",
+  "server.coins.testLimit":
+    "Mua thử chỉ được 10 gói mỗi ngày. Gói này vẫn an toàn: xu sẽ về khi bạn mở game sau nửa đêm giờ Thái Bình Dương.",
   "server.founder.otherAccount":
     "Tài khoản cửa hàng này đã mua gói cho một tài khoản game khác, nên gói nằm ở đó. Đăng nhập tài khoản đó rồi bấm Khôi phục giao dịch nha.",
+  "server.terms.changed": "Điều khoản vừa thay đổi. Thử lại nhé.",
 };
 export default lines;

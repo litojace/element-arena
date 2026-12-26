@@ -1,6 +1,6 @@
 import { flat, group, line } from "../../../../champion-redesign/kit";
-import { heldUp } from "../../../free-paw";
-import type { Kit, Piece, TailorView } from "../../types";
+import type { Kit, TailorView } from "../../types";
+import type { Held } from "../../vestment/held";
 import { gloss, goldLine, goldwork, tile } from "../../vestment/porcelain";
 import { pearl, WARE } from "./ware";
 
@@ -78,17 +78,27 @@ const conch = (k: Kit, stage: number) =>
   ) +
   (stage < 2 ? "" : pearl(k, "tip", 19, -38, 2 + stage * 0.4));
 
-/** Its arms are drawn as from the front from behind too (TailorView.armsDir). */
+/**
+ * Where the paw has its handle, in the ewer's own drawing, and in the picture.
+ * Its arms are drawn as from the front from behind too (TailorView.armsDir).
+ */
+const HANDLE = [24.8, 3] as const;
 const HELD = {
-  down: { at: "translate(41 143)" },
-  left: { at: "translate(49 149)" },
+  down: { at: [65.5, 146], size: [1, 1.06, 1.12] },
+  left: { at: [68, 151], size: [0.76, 0.8, 0.84] },
 } as const;
-const SIZE = { down: [1, 1.08, 1.16], left: [0.76, 0.8, 0.84] } as const;
-export const ewer =
-  ({ armsDir, stage }: TailorView): Piece =>
-  (k) => {
-    const view = armsDir === "left" ? "left" : "down",
-      { at } = HELD[view],
-      size = SIZE[view][stage - 1];
-    return heldUp(group(water(k) + conch(k, stage), `${at} scale(${size})`));
+/** How the handle runs there. */
+const LEAN = 6;
+export const ewer = ({ armsDir, stage }: TailorView): Held => {
+  const { at, size } = HELD[armsDir === "left" ? "left" : "down"],
+    [x, y] = HANDLE;
+  return {
+    at,
+    lean: LEAN,
+    draw: (k) =>
+      group(
+        water(k) + conch(k, stage),
+        `rotate(${-LEAN}) scale(${size[stage - 1]}) translate(${-x} ${-y})`,
+      ),
   };
+};

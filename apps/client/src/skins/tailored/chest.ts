@@ -1,3 +1,4 @@
+import { group } from "../../champion-redesign/kit";
 import type {
   Kit,
   Piece,
@@ -24,6 +25,16 @@ interface Chest {
   /** The front's drawing turned round from behind (pair.ts): one texture for
    * both, so the collar is not drawn on it. */
   backTurned?: boolean;
+  /** Its arms lie over the torso (folded-arms.ts), so from the front what is on
+   * its shoulders needs a layer over them (TailoredCostume.onShoulders). */
+  armsOver?: boolean;
+  /** Its wings are its arms (Halcyra): from behind the wings' layer is theirs,
+   * so what is slung on the back lies over it, on one picture with the collar
+   * and over that too. Its cloak goes on the garment. */
+  ownWings?: boolean;
+  /** How far under the kit's place its collar and what is on its shoulders sit
+   * in profile, for a jaw that hangs low there. */
+  lower?: number;
 }
 /**
  * What the torso wears, in as few pictures as the view allows: each is one
@@ -42,6 +53,9 @@ export const dressedChest = (
     backOn = "backpiece",
     wingless,
     backTurned,
+    armsOver,
+    ownWings,
+    lower = 0,
   }: Chest,
 ): TailoredLayers => {
   const hung: TailoredLayers = !back
@@ -49,12 +63,22 @@ export const dressedChest = (
     : backOn === "wings"
       ? { wings: { under: back } }
       : { backpiece: { over: back } };
+  const collared: Piece = (k) => {
+    const art = shoulders(k) + neck(k);
+    return dir === "left" && lower ? group(art, `translate(0 ${lower})`) : art;
+  };
   if (dir === "down")
     return {
-      body: { over: (k) => garment(k) + shoulders(k) + neck(k) },
+      ...(armsOver
+        ? { body: { over: garment }, shoulder: { over: collared } }
+        : { body: { over: (k: Kit) => garment(k) + collared(k) } }),
       ...hung,
     };
-  const collared: Piece = (k) => shoulders(k) + neck(k);
+  if (dir === "up" && back && ownWings)
+    return {
+      body: { over: garment },
+      scarf: { over: (k: Kit) => collared(k) + back(k) },
+    };
   const alone = backOn === "backpiece" || wingless;
   if (dir === "up" && back && alone && !backTurned)
     return {

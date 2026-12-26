@@ -58,22 +58,21 @@ test("the match's effects are rehearsed behind the loading screen, and leave not
         noise,
       };
     };
-    const watch = setInterval(() => {
-      const scene = w.__battle?.scene.getScene("arena"),
-        rehearsal = scene?.rehearsal;
-      if (!rehearsal || rehearsal.watched) return;
-      clearInterval(watch);
-      rehearsal.watched = true;
-      const step = rehearsal.step;
-      rehearsal.step = function (...frame: unknown[]) {
-        const before: Record<string, number> = holds(scene);
-        step.apply(this, frame);
-        const after: Record<string, number> = holds(scene);
-        w.__left.push(
-          Object.keys(after).filter((what) => after[what] !== before[what]),
-        );
-      };
-    }, 1);
+    // On the class, before there is a match: a timer waiting for its rehearsal
+    // may get no turn until that is over.
+    const { EffectRehearsal } = await import(
+        `/@fs${root}/apps/client/src/rehearsal/effect-rehearsal.ts`
+      ),
+      { step } = EffectRehearsal.prototype;
+    EffectRehearsal.prototype.step = function (...frame: unknown[]) {
+      const scene = w.__battle.scene.getScene("arena"),
+        before: Record<string, number> = holds(scene);
+      step.apply(this, frame);
+      const after: Record<string, number> = holds(scene);
+      w.__left.push(
+        Object.keys(after).filter((what) => after[what] !== before[what]),
+      );
+    };
   }, process.cwd());
   await openPlayPanel(page);
   await createRoom(page);
@@ -108,34 +107,38 @@ test("the rehearsal stops with the match when its player leaves while it loads",
   page,
 }) => {
   const errors = await briefing(page);
+  // Out of the room in the first frame that leaves a move half played. On the
+  // class, before there is a match: a timer waiting for its rehearsal may get
+  // no turn until that is over.
+  await page.evaluate(async (root) => {
+    const w = window as any,
+      { EffectRehearsal } = await import(
+        `/@fs${root}/apps/client/src/rehearsal/effect-rehearsal.ts`
+      );
+    // One frame of a move each time, or a fast machine plays all the rest
+    // while its player is on the way out.
+    EffectRehearsal.prototype.step = function () {
+      this.on ??= this.next();
+      if (!this.on) return;
+      this.frames++;
+      if (this.on.steps.next().done) this.finish(this.on.name);
+      if (w.__rehearsal || !this.on) return;
+      Object.assign(w, { __rehearsal: this, __stand: this.on.stand });
+      w.__sock.fire("room-kicked");
+    };
+  }, process.cwd());
   await openPlayPanel(page);
   await createRoom(page);
-  // Out of the room at the first frame that finds a move half played.
-  await page.evaluate(
-    () =>
-      new Promise<void>((left) => {
-        const w = window as any,
-          news = setInterval(() => w.__push(), 300),
-          watch = setInterval(() => {
-            const { rehearsal } = w.__battle?.scene.getScene("arena") ?? {};
-            if (!rehearsal) return;
-            // The smallest slice a frame, however slow this machine's are:
-            // it must still have most to play when its player is out.
-            const step = rehearsal.constructor.prototype.step;
-            rehearsal.step = () => step.call(rehearsal, 0);
-            if (!rehearsal.on) return;
-            clearInterval(watch);
-            clearInterval(news);
-            Object.assign(w, {
-              __rehearsal: rehearsal,
-              __stand: rehearsal.on.stand,
-              __at: rehearsal.frames,
-            });
-            w.__sock.fire("room-kicked");
-            left();
-          }, 1);
-      }),
-  );
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          (window as any).__push();
+          return !!(window as any).__rehearsal;
+        }),
+      { timeout: 80_000, intervals: [300] },
+    )
+    .toBe(true);
   await expect(page.locator("#battle")).toBeHidden();
   const rehearsal = () =>
     page.evaluate(() => {

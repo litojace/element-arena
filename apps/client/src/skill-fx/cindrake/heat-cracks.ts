@@ -5,12 +5,8 @@ import { fxFor, type Fx } from "../../fx-engine";
 import { hash, shotOn, type G } from "../../fx-kits";
 import { PLATE, platesNear, type Plate } from "../../fx-bits/broken-floor";
 import { drawnMemory } from "../../ultimate-fx/drawn-memory";
-import {
-  fireTones,
-  flameTongue,
-  flare,
-  type FireTones,
-} from "../../ultimate-fx/flames";
+import { fireTones, type FireTones } from "../../fire/tones";
+import { flameTongue, flare } from "../../ultimate-fx/flames";
 import { edgeLeft, floorEdge } from "../../ultimate-fx/floor-edge";
 import type { Pt } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
@@ -234,7 +230,7 @@ function spits(fx: Fx, z: Zone, beat: number, turn: number, tones: FireTones) {
       (26 + 18 * hash(i * 3 + turn)) * tall,
       fx.reduced ? i : beat * 12 + i * 2,
       alpha,
-      { tones },
+      { tones, seed: i },
     );
 }
 
@@ -255,7 +251,7 @@ const splitFloors = drawnMemory<Zone, Split>(
   (scene, z, split) =>
     shotOn(scene)(SETTLES, (k) => {
       const fx = fxFor(scene),
-        tones = fireTones(z.color),
+        tones = fireTones(z.color, "molten"),
         heat = edgeLeft((k * SETTLES) / 1000);
       leftBehind(fx, split, z.radius, tones);
       cracks(
@@ -273,7 +269,7 @@ const splitFloors = drawnMemory<Zone, Split>(
 function burning(g: G, z: Zone, progress: number) {
   const fx = fxFor(g.scene),
     a = z.ability,
-    tones = fireTones(z.color),
+    tones = fireTones(z.color, "molten"),
     every = a.tickInterval ?? 0.4,
     age = progress * (a.duration || 2.5),
     since = age - (a.tickDelay ?? 0.2),
@@ -325,5 +321,5 @@ const splits = (scene: Phaser.Scene, _a: unknown, x: number, y: number) => {
 export const heatCracks: MoveFx = {
   cast: splits,
   zone: burning,
-  hit: scorched(2),
+  hit: scorched(2, "molten"),
 };
