@@ -2,6 +2,7 @@
 // of the collection COLLECTION=<id> (Hồn Việt otherwise);
 // and which skins a court, the Lobby and the cost tests put on.
 import type { CharacterId } from "@arena/shared";
+import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import { GROUPS, type Group } from "./groups";
 
 export const COSTUMED = (
@@ -9,7 +10,10 @@ export const COSTUMED = (
 ).split(",") as CharacterId[];
 export const COLLECTION = process.env.COLLECTION ?? "hon-viet";
 /** A champion's skin in that collection. */
-export const costumeOf = (id: CharacterId) => `${id}-${COLLECTION}`;
+export const costumeOf = (id: CharacterId) =>
+  CHAMPION_SKINS.find(
+    ({ champion, collection }) => champion === id && collection === COLLECTION,
+  )?.id ?? `${id}-${COLLECTION}`;
 export const COSTUMES = COSTUMED.map(costumeOf);
 
 const { GROUP: group, SKIN: only } = process.env;
