@@ -11,6 +11,9 @@ interface Chest {
   /** Its layer. Not every rig draws a back piece (partsFor,
    * animation/assets.ts): on the others it lies under what is on the wings'. */
   backOn?: "backpiece" | "wings";
+  /** The front's drawing turned round from behind (pair.ts): one texture for
+   * both, so the collar is not drawn on it. */
+  backTurned?: boolean;
 }
 /**
  * What the torso wears, in as few pictures as the view allows: each is one
@@ -21,7 +24,7 @@ interface Chest {
  */
 export const dressedChest = (
   { dir }: TailorView,
-  { garment, shoulders, neck, back, backOn = "backpiece" }: Chest,
+  { garment, shoulders, neck, back, backOn = "backpiece", backTurned }: Chest,
 ): TailoredLayers => {
   const hung: TailoredLayers = !back
     ? {}
@@ -34,7 +37,7 @@ export const dressedChest = (
       ...hung,
     };
   const collared: Piece = (k) => shoulders(k) + neck(k);
-  if (dir === "up" && back && backOn === "backpiece")
+  if (dir === "up" && back && backOn === "backpiece" && !backTurned)
     return {
       body: { over: garment },
       backpiece: { over: (k) => back(k) + collared(k) },
