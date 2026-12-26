@@ -101,12 +101,6 @@ function meltedFloor(
         tone: mixColour(COLD, FIRE.deep, hot),
         alpha: 1,
       },
-      {
-        share: 0.66,
-        bay: 0.24,
-        tone: mixColour(COLD, LAVA, hot),
-        alpha: 1,
-      },
     ],
     shore = ({ share, bay }: Pool, i: number, inward = 1) =>
       round(
@@ -115,6 +109,14 @@ function meltedFloor(
         r * share * inward * (1 - bay * hash(seed + (i % SHORE) * 3.1)),
         (i / SHORE) * TAU,
       );
+  // Cold, it would be the tone it lies on, and only show as a step in the fade.
+  if (hot > 0)
+    pools.push({
+      share: 0.66,
+      bay: 0.24,
+      tone: mixColour(COLD, LAVA, hot),
+      alpha: 1,
+    });
   if (hot > 0.3)
     pools.push({
       share: 0.42,

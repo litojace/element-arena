@@ -115,6 +115,15 @@ describe("the crust on a floor of lava", () => {
     expect(plates(0)).toEqual([]);
   });
 
+  it("leaves a cold floor with no shape on another of its own tone", () => {
+    const { g, shapes } = paper();
+    lavaFloor({ floorSolid: g, lavish: true } as any, 0, 0, 90, 0, 0.5, 3, {
+      crust: 0,
+    });
+    // Its crusted shore and the floor inside it.
+    expect(shapes).toHaveLength(2);
+  });
+
   it("is the dark floor's own tone before it is seen through", () => {
     const tones = new Set(plates(0.05).map((p) => p.color));
     // Plate, its shade and the floor: one tone.
