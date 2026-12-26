@@ -1,3 +1,4 @@
+import type { CharacterId } from "@arena/shared";
 import type { Facing } from "../animation/controller";
 import type { CreaturePart } from "../creature-design";
 
@@ -35,10 +36,14 @@ export const KIT_WHITE: Cloth = {
 const NAVY: Cloth = { light: "#3b4568", mid: "#232a45", dark: "#141829" };
 export const KIT_INK = "#1a1a2b";
 
-/** What a champion's own body shapes are filled with (version 1, then 2.0;
- *  2.0's Duskveil is a robe with its sleeves). */
+/** What a champion's own body shapes are filled with (version 1, then 2.0:
+ *  Duskveil is a robe with its sleeves, Sunbara a coat of fur on its feet,
+ *  Glacelle all ice; its fins stay bare, as every wing does). */
 const BODY_FILL =
-  /fill="url\(#[\w-]+-(?:body|arm[LRN]?|stub\d+|robe|sleeve[LRN]?)\)"/;
+  /fill="url\(#[\w-]+-(?:body|arm[LRN]?|stub\d+|robe|sleeve[LRN]?|coat|foot|ice)\)"/;
+/** Arms that curl up past any cuff: a sleeve would cut across their tips, so
+ *  the shirt has none. */
+const SLEEVELESS: ReadonlySet<CharacterId> = new Set(["shadopus"]);
 /** What a champion holds, marked in its art: a bot plays with empty hands. */
 const HELD = /<g data-held="[^"]*">[\s\S]*?<\/g>/g;
 /** The guard of Tidefin's blade lies over its paw, outside that mark. */
@@ -156,6 +161,7 @@ function shirtPrint(side: 0 | 1, x: number, back: boolean) {
 export function wearFootballKit(
   layers: Layers,
   kit: FootballKit,
+  champion: CharacterId,
   dir: Facing,
   prefix: string,
 ) {
@@ -165,8 +171,10 @@ export function wearFootballKit(
   const cloth = KIT_CLOTH[kit.side];
   const shorts = kit.side === 0 ? cloth : KIT_WHITE;
   layers.scarf = "";
+  // (Duskveil's lantern hangs from its tail: that is no hand.)
   for (const part of Object.keys(layers) as CreaturePart[])
-    layers[part] = layers[part].replace(HELD, "").replace(BLADE_GUARD, "");
+    if (part !== "tail")
+      layers[part] = layers[part].replace(HELD, "").replace(BLADE_GUARD, "");
   const dress = (part: CreaturePart, svg: (shapes: string) => string) => {
     const { shapes, moves } = bodyShapes(layers[part]);
     if (!shapes) return;
@@ -219,7 +227,9 @@ export function wearFootballKit(
           ))
     );
   });
-  for (const part of ["armL", "armR"] as const)
+  for (const part of SLEEVELESS.has(champion)
+    ? []
+    : (["armL", "armR"] as const))
     dress(part, (s) => {
       const CUFF = 137;
       return sew(

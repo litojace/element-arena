@@ -1,5 +1,9 @@
+import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { describe, expect, it } from "vitest";
-import { creatureSvg } from "../../apps/client/src/creature-design";
+import {
+  creatureLayers,
+  creatureSvg,
+} from "../../apps/client/src/creature-design";
 import { kitLook } from "../../apps/client/src/skins/football-kit";
 
 /*
@@ -7,9 +11,7 @@ import { kitLook } from "../../apps/client/src/skins/football-kit";
  * champion's own body, so whoever plays is dressed whole from every side.
  */
 describe("football kits", () => {
-  const dressed = (
-    ["voltkit", "cindrake", "tidefin", "duskveil"] as const
-  ).flatMap((id) =>
+  const dressed = (Object.keys(CHARACTERS) as CharacterId[]).flatMap((id) =>
     ([0, 1] as const).flatMap((side) =>
       (["down", "left", "right", "up"] as const).map((view) => ({
         id,
@@ -24,16 +26,32 @@ describe("football kits", () => {
     ),
   );
 
-  it("dresses each bot's champion in every view, with ids of its own", () => {
+  it("dresses every champion in every view, with ids of its own", () => {
     for (const { id, side, view, svg, bare } of dressed) {
       const at = `${id} ${side} ${view}`;
       expect(svg.length, at).toBeGreaterThan(bare.length + 500);
+      expect(svg, `${at}: a shirt`).toContain("-kit-shirt-cut");
+      expect(svg, `${at}: shorts`).toContain("-kit-shorts-cut");
       const ids = [...svg.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
       expect(new Set(ids).size, at).toBe(ids.length);
       // Everything it points at is there: a missing clip hides a shirt.
       for (const [, ref] of svg.matchAll(/url\(#([^)]+)\)/g))
         expect(ids, `${at}: ${ref}`).toContain(ref);
     }
+  });
+
+  const worn = (id: CharacterId, side: 0 | 1 = 0) =>
+    creatureLayers(id, "down", "normal", {
+      skin: "",
+      kit: { side, number: 7 },
+    }).layers;
+  it("cuts no sleeve across arms that curl up past it", () => {
+    expect(worn("shadopus").armL).not.toContain("-kit-");
+    expect(worn("voltkit").armL).toContain("-kit-");
+  });
+  it("empties the hands, and leaves the lantern on Duskveil's tail", () => {
+    expect(worn("duskveil").tail).toContain("data-held");
+    expect(worn("astrabun").armR).not.toContain("data-held");
   });
 
   it("uses no mask: Safari's flat fallback draws none", () => {
