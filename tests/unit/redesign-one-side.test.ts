@@ -157,6 +157,9 @@ const FINE: Record<string, [why: string, ...paints: string[]]> = {
   "cindrake-neon-campus": [FOLDS, "#93a6b8"],
   "lumoth-neon-campus": [FOLDS, "#17473a"],
   "astrabun-neon-campus": [FOLDS, "#151a48"],
+  "sunbara-snow-day": [FOLDS, "#754a26"],
+  "wombolder-snowplough": [FOLDS, "#3a4d64"],
+  "mossloth-cozy-knit": [FOLDS, "#bf9f74"],
   "mossloth-sky-pirates": [MOSS, "#ffffff"],
   "mossloth-sun-dynasty": [MOSS, "#ffffff"],
 };

@@ -27,3 +27,7 @@ const TAILORED = new Set(tailoredSkins());
 /** Whether a skin of any rarity wears a tailored costume, which draws all it
  * carries itself: none of the props of the drawing before it is left. */
 export const isTailored = (skin: string) => TAILORED.has(skin);
+/** Whether a Terradon skin takes the stones off its shoulders: a whole
+ * costume has shoulders of its own, and a round fleece lies over them. */
+export const coversStones = (skin: string) =>
+  isRedrawn(skin) || skin === "terradon-snowball";

@@ -53,6 +53,8 @@ const ONE_SIDED: Partial<Record<CharacterId, readonly string[]>> = {
 const WORN_ONE_SIDED: Readonly<Record<string, readonly string[]>> = {
   // The wind chime hangs from one corner of the roof only.
   "pangrove-arirang": ["flame"],
+  // Its own lens, on its left eye only.
+  "halcyra-winter-plume": ["flame"],
   // The satba goes round one thigh only.
   "wombolder-arirang": ["legL", "legR"],
 };
