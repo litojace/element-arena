@@ -5,7 +5,6 @@
  */
 import { PIECES, type PieceId } from "../pieces";
 import { asNight } from "./brush";
-import { PLAZA_POND, WOODS_LAKE } from "./far-side";
 import { NEAR, canvas, paintFar } from "./pictures";
 
 /** WebP quality: soft textures and thin warm lines, no visible loss. */
@@ -30,9 +29,9 @@ function webp(cv: HTMLCanvasElement, k = 1) {
 }
 
 /** Every picture by its name, as base64 WebP. */
-export function paintAll(plan: string): Record<string, string> {
+export function paintAll(): Record<string, string> {
   const out: Record<string, string> = {};
-  const far = paintFar(plan === "woods" ? WOODS_LAKE : PLAZA_POND);
+  const far = paintFar();
   for (const [name, cv] of Object.entries(far))
     out[name] = webp(cv, name.startsWith("sky") ? 0.5 : 1);
   for (const id of Object.keys(PIECES) as PieceId[]) {
