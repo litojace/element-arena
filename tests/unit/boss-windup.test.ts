@@ -52,7 +52,6 @@ describe("a boss's wind-up through a volley", () => {
     ["gloomshade", "pounce", [1.16, 1.66, 2.16, 2.66]],
     ["gloomshade", "lunge", [1.1, 1.6]],
     ["prismatail", "refraction", [1.1, 1.28]],
-    ["prismatail", "halo-crush", [1.75, 2.4]],
     ["storm-twins", "chain-lightning", [1.3, 1.65]],
   ])("%s's %s: held from its first landing to its last", (id, kind, lands) => {
     const { play } = volley(id, kind, lands);

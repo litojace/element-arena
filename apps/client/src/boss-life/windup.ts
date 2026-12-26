@@ -2,7 +2,7 @@ import type { RaidWarning } from "../../../../packages/shared/src/raid";
 
 /**
  * The most time between two landings of one volley, in seconds: embers land
- * 0.18 apart, blocks 0.36 to 0.45, geysers and pounces 0.5, halos 0.65. A blow
+ * 0.18 apart, blocks 0.36 to 0.45, geysers and pounces 0.5, a twin slam 0.6. A blow
  * that comes later (a second wave, 2.3) has a wind-up of its own.
  */
 const VOLLEY_GAP = 0.7;
