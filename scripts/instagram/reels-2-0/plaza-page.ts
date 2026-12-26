@@ -4,13 +4,13 @@
  */
 import { expect, type Browser, type Page } from "@playwright/test";
 import { fileURLToPath } from "node:url";
-import { ORB_SHOWER } from "../../../packages/shared/src/plaza";
+import { ORB_SHOWER, PLAZA_SQUARE } from "../../../packages/shared/src/plaza";
 import { openPlaza } from "../../../tests/visual/helpers";
 import { freezeClock } from "../../app-store/preview/film";
 import { steerCamera, type Patches } from "../../app-store/preview/battles";
 import { player } from "../../app-store/scenes";
 import { PAGE, PART } from "./plan";
-import type { PlazaScene, Visitor } from "./plaza-scene";
+import type { Place, PlazaScene, Visitor } from "./plaza-scene";
 
 /** As near as the game's own zoom goes (plazaZoomRange), for the page's size. */
 const NEAREST = 99;
@@ -179,13 +179,22 @@ export async function openThePlaza(browser: Browser, scene: PlazaScene) {
   return { page, context };
 }
 
+/** The two draws that drop an orb there (apps/server/src/plaza.ts). */
+function orbChances([x, y]: Place) {
+  const dx = (x - PLAZA_SQUARE.x) / PLAZA_SQUARE.rx / 1.1,
+    dy = (y - PLAZA_SQUARE.y) / PLAZA_SQUARE.ry / 1.1,
+    r = (Math.hypot(dx, dy) - 0.3) / 0.75;
+  if (r < 0 || r >= 1) throw new Error(`no orb falls at ${x}, ${y}`);
+  return [(Math.atan2(dy, dx) / (Math.PI * 2) + 1) % 1, r];
+}
+
 /** Puts the shot's people in, once the clock stands still, and nobody else. */
 export async function gather(page: Page, scene: PlazaScene) {
   const [x, y] =
     "over" in scene.look ? scene.look.over : scene.look.watchedFrom;
   const watch = [x - ASIDE, y];
   await page.evaluate(
-    ({ people, watch, tod, ball, pitch, you, bubbles }) => {
+    ({ people, watch, tod, ball, pitch, you, bubbles, chances }) => {
       const w = window as any,
         world = w.__plazaWorld;
       w.__plaza.setTod(tod);
@@ -210,6 +219,10 @@ export async function gather(page: Page, scene: PlazaScene) {
         );
         Object.assign(world.bodyOf(id), { x: from[0], y: from[1] });
       }
+      if (chances.length) {
+        const any = world.random;
+        world.random = () => chances.shift() ?? any();
+      }
       w.__plazaBubbles = !!bubbles;
       w.__plazaYou = you ? world.profileOf(you).id : null;
       // The Plaza would send its own townsfolk in, in outfits.
@@ -230,6 +243,7 @@ export async function gather(page: Page, scene: PlazaScene) {
       pitch: scene.pitch,
       you: scene.you,
       bubbles: scene.bubbles,
+      chances: (scene.orbs ?? []).flatMap(orbChances),
     },
   );
 }
