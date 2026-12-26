@@ -80,6 +80,12 @@ export interface TailoredCostume {
    */
   takesOff?: readonly CreaturePart[];
   /**
+   * In profile it covers the mark that only one side of the champion has
+   * (Pyranda's sweat drop, on its left temple). That is left out, and one
+   * picture serves both sides (animation/mirrored-art.ts).
+   */
+  sidesAlike?: boolean;
+  /**
    * Lays something on the shoulders, over the arms and under the head, from the
    * front and the side (from behind it goes on the body's layer). The rig
    * gives only the champions that need it that layer (animation/assets.ts

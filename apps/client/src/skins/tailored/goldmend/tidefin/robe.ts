@@ -192,11 +192,11 @@ const train = (k: Kit, dir: TailorView["dir"]) => {
 const birthShell = (k: Kit, dir: TailorView["dir"]) =>
   dir === "left"
     ? group(
-        scallop(k, "birth", { tall: 116, wide: 92, ribs: 9, spread: 92 }),
+        scallop(k, "birth", { tall: 113, wide: 90, ribs: 9, spread: 92 }),
         "translate(126 146) rotate(26) scale(.5 1)",
       )
     : group(
-        scallop(k, "birth", { tall: 128, wide: 100, ribs: 11, spread: 96 }),
+        scallop(k, "birth", { tall: 124, wide: 97, ribs: 11, spread: 96 }),
         "translate(100 146)",
       );
 export const back =

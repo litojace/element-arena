@@ -56,9 +56,9 @@ const banner = (k: Kit, name: string) =>
   );
 const spear = (k: Kit, name: string) =>
   banner(k, name) +
-  line("M116 136L160 -14", INK, 8) +
-  line("M116 136L160 -14", BASALT.base, 4.8) +
-  line("M115 136L159 -14", BASALT.light, 1.3, 0.85) +
+  line("M117.6 130.6L160 -14", INK, 8) +
+  line("M117.6 130.6L160 -14", BASALT.base, 4.8) +
+  line("M116.6 130.6L159 -14", BASALT.light, 1.3, 0.85) +
   plate(k, `${name}s`, "M153 -12L161 -36L168 -8L160 -12Z", BASALT, {
     span: [154, -30, 167, -10],
     rim: 1.2,

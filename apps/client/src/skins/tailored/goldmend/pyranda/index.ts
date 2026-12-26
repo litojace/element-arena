@@ -32,6 +32,7 @@ export const EMBERKILN: TailoredCostume = {
   whole: true,
   headdress: true,
   earThrough: true,
+  sidesAlike: true,
   heldOff: true,
   onShoulders: true,
   dress(view) {
