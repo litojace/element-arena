@@ -1,6 +1,6 @@
 import type { Pt } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
-import { closedOn, gripOf } from "../../closed-paw";
+import { closedOn, gripOf, raisedWrist } from "../../closed-paw";
 import { leafHat, lotusStem, type LeafHat } from "../../props/lotus-pond";
 import type { TailoredLayers, TailorView } from "../../types";
 import { PAW } from "./cloth";
@@ -92,9 +92,9 @@ interface Picked {
   lean: number;
 }
 const REST: Picked = {
-  foot: [134.4, 162.6],
-  tip: [167, 110],
-  at: [138.6, 152.6],
+  foot: [134.3, 159.7],
+  tip: [166.9, 107.1],
+  at: [138.5, 149.7],
   lean: 24,
 };
 /** A raised arm is drawn hanging: held level there it stands up beside it. */
@@ -105,7 +105,12 @@ const RAISED: Picked = {
   lean: 86,
 };
 const PROFILE: Record<TailorView["arms"], Picked> = {
-  rest: { foot: [106, 160], tip: [38, 134], at: [95.4, 156], lean: -69 },
+  rest: {
+    foot: [109.6, 153.7],
+    tip: [41.6, 127.7],
+    at: [99, 149.7],
+    lean: -69,
+  },
   raised: { foot: [97, 140], tip: [74, 199], at: [92, 153], lean: -159 },
 };
 const SIZE = 1.05;
@@ -128,9 +133,8 @@ export const flower = ({ dir, arms }: TailorView): TailoredLayers => {
         at,
         lean,
         wrist: raised
-          ? [at[0], at[1] - 14]
+          ? raisedWrist({ dir, arm }, at)
           : [at[0] - knuckles * 3, at[1] - 12],
-        size: raised ? 1.3 : 1,
       },
       (k) => lotusStem(k, foot, tip, SIZE),
     ),

@@ -47,8 +47,8 @@ const sleeves = pairOfSleeves(
     },
   },
   {
-    front: endingAt(front, SHORT),
-    left: endingAt(left, SHORT),
+    front: endingAt(front, 0.36),
+    left: endingAt(left, 0.36),
     near: endingAt(side, SHORT),
     far: endingAt(far, SHORT),
     raised: {
@@ -102,9 +102,9 @@ const PAW = {
 };
 const held = stickInPaw("brush", PAW, brush, {
   // Its sleeves are short: the arm shows up to them.
-  down: { ...ASIDE.down, wrist: [66, 127] },
-  left: { ...ASIDE.left, wrist: [75, 129] },
-  up: { ...ASIDE.up, wrist: [134, 127] },
+  down: { ...ASIDE.down, wrist: [71.8, 124.2] },
+  left: { ...ASIDE.left, wrist: [75.8, 126] },
+  up: { ...ASIDE.up, wrist: [128, 124.2] },
 });
 
 /**

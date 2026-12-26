@@ -25,13 +25,13 @@ const SLEEVE: SleeveCut = {
 const LONG = 0.68;
 const { front, hold, holdSide } = ARM_POSES.astrabun;
 const sleeves = pairOfSleeves(SLEEVE, {
-  front: endingAt(hold!, LONG),
+  front: endingAt(hold!, 0.54),
   left: endingAt(front, LONG),
   near: endingAt(holdSide!, LONG),
 });
 /** The great fan, in the paw that held the mallet. */
 const FAN: Record<"down" | "left", Omit<PeonyFan, "ink">> = {
-  down: { at: [142.6, 160], lean: 36, open: 140, r: 38 },
+  down: { at: [139.2, 149.2], lean: 36, open: 140, r: 38 },
   left: { at: [95, 150], lean: -76, open: 132, r: 37 },
 };
 const peonies = (dir: keyof typeof FAN) => (k: Kit) =>
@@ -39,10 +39,9 @@ const peonies = (dir: keyof typeof FAN) => (k: Kit) =>
 /** Closed on the bare ribs over the rivet, out past the wide skirt. */
 const GRIP: ClosedPaw = {
   fur: PAW,
-  at: [143.6, 157.4],
+  at: [140.2, 146.6],
   lean: FAN.down.lean,
-  wrist: [137, 146],
-  size: 1.05,
+  wrist: [135.3, 137.7],
   behindCuff: true,
 };
 const fan = ({ dir, armsDir }: TailorView): TailoredLayer =>

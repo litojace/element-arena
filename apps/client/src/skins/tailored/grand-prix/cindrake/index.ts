@@ -234,11 +234,11 @@ const cup = (k: Kit) => {
 };
 const trophy = onPalm(
   "cup",
-  { fur: PAW.fur, size: 1.14 },
-  (k) => group(cup(k), "scale(1.06)"),
+  { fur: PAW.fur },
+  (k) => group(cup(k), "translate(-1.6 0) scale(.82)"),
   {
-    down: { palm: [45, 157], wrist: [66, 136] },
-    left: { palm: [49, 157], wrist: [70, 136] },
+    down: { palm: [57.5, 145.2], wrist: [66, 136] },
+    left: { palm: [63.2, 143.1], wrist: [70, 136] },
   },
 );
 

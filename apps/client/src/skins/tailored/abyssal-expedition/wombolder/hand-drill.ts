@@ -41,7 +41,7 @@ const drill = (k: Kit) => {
   );
 };
 export const heldDrill = hungFromPaw("hand-drill", PAW, drill, {
-  down: { at: [50, 142], wrist: [61, 131] },
-  left: { at: [54, 142], wrist: [68, 131] },
-  up: { at: [150, 142], wrist: [139, 131] },
+  down: { at: [51.3, 141.8], wrist: [61, 131] },
+  left: { at: [57.6, 141.4], wrist: [68, 131] },
+  up: { at: [148.7, 141.8], wrist: [139, 131] },
 });

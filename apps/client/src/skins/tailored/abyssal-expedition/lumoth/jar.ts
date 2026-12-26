@@ -47,9 +47,9 @@ const jar = (k: Kit) => {
   );
 };
 const HANGS: Parameters<typeof hungFromPaw>[3] = {
-  down: { at: [54, 143], wrist: [66, 130] },
-  left: { at: [57, 143], wrist: [71, 131] },
-  up: { at: [146, 143], wrist: [134, 130] },
+  down: { at: [56.4, 142], wrist: [66, 130] },
+  left: { at: [59.2, 142], wrist: [71, 131] },
+  up: { at: [143.6, 142], wrist: [134, 130] },
 } satisfies Record<
   RedesignView,
   { at: [number, number]; wrist: [number, number] }

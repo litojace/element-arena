@@ -21,7 +21,7 @@ const SLEEVE: SleeveCut = {
 const LONG = 0.7;
 const { front, hold, holdSide } = ARM_POSES.astrabun;
 const sleeves = pairOfSleeves(SLEEVE, {
-  front: endingAt(hold!, LONG),
+  front: endingAt(hold!, 0.59),
   left: endingAt(front, LONG),
   near: endingAt(holdSide!, LONG),
 });

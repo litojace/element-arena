@@ -41,7 +41,7 @@ const sleeves = pairOfSleeves(
     cuff: { fabric: WHITE, share: 0.18, line: ROSE.base },
   },
   {
-    front: endingAt(front, 0.52),
+    front: endingAt(front, 0.44),
     near: endingAt(side, 0.52),
     far: endingAt(far, 0.52),
   },
@@ -109,9 +109,24 @@ const flowers = (k: Kit) => [
 ];
 /** The boatman's pole of pine, a garland wound down it for the fiesta. */
 const POLE: Record<RedesignView, HeldStick> = {
-  down: { foot: [60, 166], top: [0, 62], at: [51, 150.4], wrist: [62, 139] },
-  left: { foot: [66, 164], top: [4, 64], at: [57, 149.5], wrist: [70, 139] },
-  up: { foot: [140, 166], top: [200, 62], at: [149, 150.4], wrist: [138, 139] },
+  down: {
+    foot: [64.6, 160],
+    top: [4.6, 56],
+    at: [55.6, 144.4],
+    wrist: [64.4, 135.2],
+  },
+  left: {
+    foot: [75.1, 158.6],
+    top: [-7.8, 75.1],
+    at: [63.1, 146.5],
+    wrist: [70, 139],
+  },
+  up: {
+    foot: [135.4, 160],
+    top: [195.4, 56],
+    at: [144.4, 144.4],
+    wrist: [135.6, 135.2],
+  },
 };
 /** Its own paw under this skin's tint. */
 const PAW = {

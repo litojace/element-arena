@@ -27,16 +27,16 @@ interface Held {
 }
 const HELD: Record<"down" | "left", Held> = {
   down: {
-    wheel: [37, 128],
-    foot: [60, 163],
-    paw: [54.4, 154],
-    wrist: [61, 140],
+    wheel: [43.9, 122.3],
+    foot: [66.9, 157.3],
+    paw: [61.3, 148.3],
+    wrist: [67.5, 134.9],
   },
   left: {
-    wheel: [40, 133],
-    foot: [60, 166],
-    paw: [55, 156],
-    wrist: [64, 140],
+    wheel: [49.7, 122.3],
+    foot: [69.7, 155.3],
+    paw: [64.7, 145.3],
+    wrist: [69.8, 135],
   },
 };
 const wheel = (view: TailorView): TailoredLayers => {
@@ -44,7 +44,7 @@ const wheel = (view: TailorView): TailoredLayers => {
   const dir = view.armsDir === "left" ? "left" : "down",
     { wheel: at, foot, paw, wrist } = HELD[dir],
     lean = (Math.atan2(at[0] - foot[0], foot[1] - at[1]) * 180) / Math.PI;
-  return inPawOut(view, { fur: PAW, at: paw, lean, wrist, size: 0.88 }, () =>
+  return inPawOut(view, { fur: PAW, at: paw, lean, wrist }, () =>
     slungProp("pinwheel", pinwheel({ at, foot, r: 15, ink: INK })),
   );
 };

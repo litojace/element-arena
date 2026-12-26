@@ -36,8 +36,23 @@ const torch = (k: Kit, long: number) =>
   ) +
   dot(0, -long - 4, 1.9, 3.6, "#ffffff");
 const HELD: Record<RedesignView, HeldStick> = {
-  down: { foot: [58, 166], top: [43, 128], at: [54, 154], wrist: [62, 143] },
-  left: { foot: [62, 166], top: [46, 128], at: [57.6, 154], wrist: [69, 142] },
-  up: { foot: [142, 166], top: [157, 128], at: [146, 154], wrist: [138, 143] },
+  down: {
+    foot: [62.5, 157],
+    top: [47.5, 119],
+    at: [58.5, 145],
+    wrist: [68.5, 134],
+  },
+  left: {
+    foot: [73.4, 150.6],
+    top: [45.1, 122.3],
+    at: [64.9, 142.1],
+    wrist: [71, 134],
+  },
+  up: {
+    foot: [137.5, 157],
+    top: [152.5, 119],
+    at: [141.5, 145],
+    wrist: [131.5, 134],
+  },
 };
 export const heldTorch = stickInPaw("welding-torch", PAW, torch, HELD);

@@ -35,8 +35,8 @@ const SHORT = 0.42,
   SHORT_RAISED = 0.44;
 const { front, left, side, far } = ARM_POSES.cindrake;
 export const sleeves = pairOfSleeves(SLEEVE, {
-  front: endingAt(front, SHORT),
-  left: endingAt(left, SHORT),
+  front: endingAt(front, 0.39),
+  left: endingAt(left, 0.39),
   near: endingAt(side, SHORT),
   far: endingAt(far, SHORT),
   raised: {

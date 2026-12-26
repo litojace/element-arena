@@ -12,7 +12,7 @@ import { softBow } from "../../bow";
 import { sewn, type Drape } from "../../drape";
 import { seam } from "../../folds";
 import { holding } from "../../holding";
-import { endingAt, pairOfSleeves } from "../../pair-of-sleeves";
+import { sleevesPawOut } from "../../paw-out";
 import { frontOf } from "../../stars-stripes/props/open-vest";
 import { seat } from "../../stars-stripes/props/seat";
 import { star } from "../../stars-stripes/props/star";
@@ -25,8 +25,8 @@ import { GOLD, GRAY, INK, NAVY, RED, SHIRT_WHITE } from "./cloth";
 import { heldGavel } from "./gavel";
 
 const LONG = 0.7;
-const { front, side, far } = ARM_POSES.auralynx;
-const sleeves = pairOfSleeves(
+const { front, side } = ARM_POSES.auralynx;
+const sleeves = sleevesPawOut(
   {
     fabric: NAVY,
     ink: INK,
@@ -34,11 +34,7 @@ const sleeves = pairOfSleeves(
     // The shirt's cuff shows past the blazer's.
     cuff: { fabric: SHIRT_WHITE, share: 0.12, line: GOLD.mid },
   },
-  {
-    front: endingAt(front, LONG),
-    near: endingAt(side, LONG),
-    far: endingAt(far, LONG),
-  },
+  { front, side, long: LONG },
 );
 const button =
   dot(0, 0, 2.7, 2.7, NAVY.deep) +
