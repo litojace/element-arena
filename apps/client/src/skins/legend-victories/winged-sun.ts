@@ -1,6 +1,6 @@
 import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
 import { smoothstep } from "../../animation/fade-curves";
-import { easeOut, mix, pop, span } from "../fx-timing";
+import { easeOut, leave, mix, pop, span } from "../fx-timing";
 import { faded } from "../signature/pens";
 import {
   curveAt,
@@ -26,9 +26,12 @@ import { drawSunCobra } from "./sun-cobra";
  *
  * Seconds: the sun is up by 0.4, the feathers open from it outward by 0.86;
  * the wings sweep from 0.86 to 1.12 and the cobras rear by 1.32, a gleam
- * running along the wings; it fades from 1.85.
+ * running along the wings. From 1.8 the feathers close and the cobras pour
+ * back up, the arms draw into the disc, and it shrinks to a spark.
  */
 const LENGTH = 2.25;
+/** When it all folds away again. */
+const FOLDS = 1.8;
 /** When the wings sweep wide, and how far they are out until then. */
 const SWEEP = 0.86,
   FOLDED = 0.64;
@@ -53,9 +56,9 @@ const ROWS = [
 ];
 
 function wing(g: G, s: Stage, way: number, t: number, plain: boolean) {
-  const reach = easeOut(span(t, 0.26, 0.62));
-  if (reach <= 0) return;
-  const sweep = pop(span(t, SWEEP, SWEEP + 0.26)),
+  const reach = easeOut(span(t, 0.26, 0.62)) * leave(t, 1.94, 2.12);
+  if (reach <= 0.02) return;
+  const sweep = pop(span(t, SWEEP, SWEEP + 0.26)) * leave(t, FOLDS, 2),
     open = mix(FOLDED, 1, sweep),
     beat = 0.03 * Math.sin((t - SWEEP) * 5) * span(t, 1.1, 1.3),
     // The arm runs out of the disc, and the feathers fall open along it.
@@ -66,7 +69,10 @@ function wing(g: G, s: Stage, way: number, t: number, plain: boolean) {
   for (const row of ROWS)
     for (let i = 0; i < row.n; i++) {
       const k = (i + 0.7) / row.n,
-        drop = pop(span(t, 0.34 + 0.3 * k, 0.56 + 0.3 * k));
+        // They open from the disc outward, and close from the tip in.
+        drop =
+          pop(span(t, 0.34 + 0.3 * k, 0.56 + 0.3 * k)) *
+          leave(t, FOLDS + 0.1 * (1 - k), FOLDS + 0.1 * (1 - k) + 0.2);
       if (drop <= 0) continue;
       const root = curveAt(arm, 0.08 + 0.92 * k),
         // They hang straight by the disc and turn out toward the tip.
@@ -134,14 +140,16 @@ function wing(g: G, s: Stage, way: number, t: number, plain: boolean) {
 function sun(g: G, s: Stage, t: number, plain: boolean) {
   const up = easeOut(span(t, 0, 0.4)),
     c = s.at({ x: 0, y: mix(-20, -91, up) }),
-    size = mix(0.5, 1, up),
+    left = leave(t, 2.06, LENGTH),
+    size = mix(0.5, 1, up) * left,
     glow = 0.85 + 0.15 * Math.sin(t * 5);
-  g.fillStyle(0xffd04a, 0.13 * up * glow);
+  g.fillStyle(0xffd04a, 0.13 * up * glow * left);
   for (const r of plain ? [30] : [42, 34, 27])
     g.fillEllipse(c.x, c.y, r * 2 * s.u, Math.min(r, 24) * 2 * s.u, 30);
+  if (left <= 0) return;
   const ball = (r: number, tone: number, dx = 0, dy = 0, a = 1) => {
     g.fillStyle(tone, a);
-    disc(g, c.x + dx * s.u, c.y + dy * s.u, r * size * s.u);
+    disc(g, c.x + dx * size * s.u, c.y + dy * size * s.u, r * size * s.u);
   };
   ball(22, GOLD.ink);
   ball(20.4, GOLD.base);
@@ -153,7 +161,7 @@ function sun(g: G, s: Stage, t: number, plain: boolean) {
         g,
         c.x + Math.cos(a) * 17.4 * size * s.u,
         c.y + Math.sin(a) * 17.4 * size * s.u,
-        1.9 * s.u,
+        1.9 * size * s.u,
       );
     }
   ball(14.6, GOLD.ink);
@@ -169,17 +177,19 @@ export const WINGED_SUN: DrawnVictory = {
   reach: { w: 292, h: 142, feet: 0.68 },
   draw(under, x, y, sc, t, flat = WORLD_ART.groundY, plain = false) {
     const s = stageAt(x, y, sc),
-      g = faded(under, span(t, 0, 0.12) * (1 - smoothstep(1.85, LENGTH, t)));
+      g = faded(under, span(t, 0, 0.12));
     softPool(
       g,
       s,
       { x: 0, y: 0, w: 74, flat },
       0xffc23a,
-      0.4 * span(t, 0.2, 0.6),
+      0.4 * span(t, 0.2, 0.6) * (1 - smoothstep(1.85, 2.2, t)),
       plain ? 4 : 8,
     );
     for (const way of [-1, 1]) wing(g, s, way, t, plain);
-    for (const way of [-1, 1]) drawSunCobra(g, s, way, t, SWEEP + 0.04, plain);
-    sun(g, s, t, plain);
+    for (const way of [-1, 1])
+      drawSunCobra(g, s, way, t, [SWEEP + 0.04, FOLDS], plain);
+    // Its last spark fades as it shrinks.
+    sun(faded(g, Math.min(1, 3 * leave(t, 2.06, LENGTH))), s, t, plain);
   },
 };

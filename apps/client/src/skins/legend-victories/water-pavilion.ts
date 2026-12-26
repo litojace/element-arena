@@ -1,5 +1,5 @@
 import { smoothstep } from "../../animation/fade-curves";
-import { easeOut, mix, pop, span } from "../fx-timing";
+import { easeOut, leave, mix, pop, span } from "../fx-timing";
 import { aboveFloor, faded } from "../signature/pens";
 import {
   disc,
@@ -25,9 +25,13 @@ import { drawTeu } from "./teu-puppet";
  * stay whole and the winner stands on dry floor before the water.
  *
  * Seconds: up by 0.5, lanterns lit by 0.75, the puppet out by 0.8; the carp
- * leap at 1 and are back in the water by 1.72; it fades from 1.85.
+ * leap at 1 and are back in the water by 1.72. From 1.8 the pavilion
+ * sinks where it came from, the lotus closes, and the pond draws in after it.
  */
 const LENGTH = 2.25;
+/** When the pavilion starts to sink, and when the pond starts to draw in. */
+const SINKS = 1.8,
+  DRAINS = 2.02;
 /** How far to each side the puppet and the lotus are: past the winner's ring,
  *  and short of a neighbour's own. */
 const SIDE = 64;
@@ -188,20 +192,35 @@ function lantern(g: G, s: Stage, hook: Pt, t: number, on: number) {
 
 /** The pond, a crescent behind the winner's ring and at its sides. */
 function pond(g: G, s: Stage, t: number, on: number, plain: boolean) {
+  const full = leave(t, DRAINS, LENGTH);
+  if (full <= 0) return;
   const bank = Array.from({ length: 25 }, (_, i) => {
       const a = mix(0.16, Math.PI - 0.16, i / 24);
       return { x: Math.cos(a) * 71, y: 3 - Math.sin(a) * 27 };
     }),
     at = bank.map(s.at),
     band = (wide: number) =>
-      limb(at, (k) => (0.8 + wide * Math.sin(Math.PI * k) ** 0.4) * s.u, 30);
+      limb(
+        at,
+        (k) => (0.8 + wide * Math.sin(Math.PI * k) ** 0.4) * full * s.u,
+        30,
+      );
   g.fillStyle(WATER.deep, 0.95).fillPoints(band(11.4), true);
   g.fillStyle(WATER.base).fillPoints(band(9.6), true);
   // It widens at its ends, round the puppet and the lotus.
   for (const x of [-SIDE, SIDE]) {
     const c = s.at({ x, y: -2 });
-    g.fillStyle(WATER.deep, 0.95).fillEllipse(c.x, c.y, 31 * s.u, 11 * s.u, 26);
-    g.fillStyle(WATER.base).fillEllipse(c.x, c.y, 28.6 * s.u, 9 * s.u, 26);
+    for (const [w, h, tone, alpha] of [
+      [31, 11, WATER.deep, 0.95],
+      [28.6, 9, WATER.base, 1],
+    ])
+      g.fillStyle(tone, alpha).fillEllipse(
+        c.x,
+        c.y,
+        w * full * s.u,
+        h * full * s.u,
+        26,
+      );
   }
   // The lanterns' light on it, broken by the ripples.
   if (!plain)
@@ -228,7 +247,11 @@ function pond(g: G, s: Stage, t: number, on: number, plain: boolean) {
   ]) {
     const k = (t * 0.9 + late) % 1,
       c = s.at({ x, y });
-    g.lineStyle(1.2 * s.u, WATER.lit, 0.8 * Math.sin(Math.PI * k)).strokePoints(
+    g.lineStyle(
+      1.2 * s.u,
+      WATER.lit,
+      0.8 * full * Math.sin(Math.PI * k),
+    ).strokePoints(
       Array.from({ length: 17 }, (_, i) => ({
         x:
           c.x + Math.cos((i / 16) * 2 * Math.PI) * wide * (0.4 + 0.6 * k) * s.u,
@@ -239,7 +262,7 @@ function pond(g: G, s: Stage, t: number, on: number, plain: boolean) {
 }
 /** The water's edge in front of the puppet: it stands in the pond. */
 function ripple(g: G, s: Stage, t: number) {
-  const on = span(t, 0.5, 0.7),
+  const on = span(t, 0.5, 0.7) * leave(t, 2.04, 2.14),
     c = s.at({ x: SIDE, y: -3 }),
     wide = (20 + 1.2 * Math.sin(t * 6)) * s.u,
     lip = Array.from({ length: 13 }, (_, i) => {
@@ -254,7 +277,7 @@ function ripple(g: G, s: Stage, t: number) {
 }
 /** A lotus on its leaf, at the pond's left. */
 function lotus(g: G, s: Stage, t: number) {
-  const up = pop(span(t, 0.4, 0.68));
+  const up = pop(span(t, 0.4, 0.68)) * leave(t, 1.84, 2.1);
   if (up <= 0) return;
   const c = s.at({ x: -SIDE, y: -4 });
   g.fillStyle(0x1d3a1c).fillEllipse(
@@ -296,19 +319,20 @@ export const WATER_PAVILION: DrawnVictory = {
   reach: { w: 292, h: 142, feet: 0.68 },
   draw(under, x, y, sc, t, _flat, plain = false) {
     const s = stageAt(x, y, sc),
-      g = faded(under, 1 - smoothstep(1.85, LENGTH, t)),
-      outOfWater = (level: number) => aboveFloor(g, s.at({ x: 0, y: level }).y),
+      outOfWater = (level: number) =>
+        aboveFloor(under, s.at({ x: 0, y: level }).y),
       house = outOfWater(WATERLINE),
-      dy = 96 * (1 - easeOut(span(t, 0.02, 0.5))),
-      on = smoothstep(0.55, 0.75, t);
-    pond(faded(g, span(t, 0, 0.14)), s, t, on, plain);
+      dy =
+        96 * (1 - easeOut(span(t, 0.02, 0.5)) * leave(t, SINKS, DRAINS + 0.1)),
+      on = smoothstep(0.55, 0.75, t) * leave(t, SINKS, DRAINS);
+    pond(faded(under, span(t, 0, 0.14)), s, t, on, plain);
     hall(house, s, dy, on, plain);
     for (const way of [-1, 1])
       lantern(house, s, { x: way * 43, y: -71 + dy }, t, on);
     for (const r of ROOFS) roof(house, s, r, dy, plain);
-    for (const way of [-1, 1]) drawCarp(g, s, way, t, 1, plain);
-    lotus(g, s, t);
-    drawTeu(outOfWater(-3), s, { x: SIDE, y: -3 }, t, 0.46);
-    ripple(g, s, t);
+    for (const way of [-1, 1]) drawCarp(under, s, way, t, 1, plain);
+    lotus(under, s, t);
+    drawTeu(outOfWater(-3), s, { x: SIDE, y: -3 }, t, [0.46, SINKS]);
+    ripple(under, s, t);
   },
 };

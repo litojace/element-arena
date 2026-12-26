@@ -1,4 +1,4 @@
-import { easeOut, mix, pop, span } from "../fx-timing";
+import { easeOut, leave, mix, pop, span } from "../fx-timing";
 import {
   contactShadow,
   curveAt,
@@ -43,18 +43,19 @@ const HOOD = [
 ];
 
 /** From `from` seconds: it runs down head first for 0.24 s, then rears and
- *  opens its hood. */
+ *  opens its hood. From `to` it shuts it and pours back up into the sun. */
 export function drawSunCobra(
   g: G,
   s: Stage,
   way: number,
   t: number,
-  from: number,
+  [from, to]: [number, number],
   plain: boolean,
 ) {
-  const run = easeOut(span(t, from, from + 0.24)),
-    rear = pop(span(t, from + 0.16, from + 0.42));
-  if (run <= 0) return;
+  const run =
+      easeOut(span(t, from, from + 0.24)) * leave(t, to + 0.06, to + 0.28),
+    rear = pop(span(t, from + 0.16, from + 0.42)) * leave(t, to, to + 0.14);
+  if (run <= 0.02) return;
   contactShadow(g, s, { x: way * 74, y: -1, w: 52 }, 0.6 * run * run);
   const body = Array.from({ length: 15 }, (_, i) => {
     const p = curveAt(BODY, (run * i) / 14);

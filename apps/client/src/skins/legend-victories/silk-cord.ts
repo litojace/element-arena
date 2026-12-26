@@ -1,4 +1,4 @@
-import { mix, pop, span } from "../fx-timing";
+import { leave, mix, pop, span } from "../fx-timing";
 import { faded } from "../signature/pens";
 import {
   solidShape,
@@ -78,14 +78,18 @@ export function cord(
     }
   }
 }
+/** It drops at `hung.at`, and is drawn up small from `to`. */
 export function tassel(
   g: G,
   s: Stage,
   { x, y, long: full, silk, at }: Tassel,
   t: number,
+  to: number,
 ) {
-  const k = pop(span(t, at, at + 0.26));
-  if (k <= 0) return;
+  const k = pop(span(t, at, at + 0.26)),
+    size = leave(t, to, to + 0.2);
+  if (k <= 0 || size <= 0.02) return;
+  s = { ...s, u: s.u * size };
   g = faded(g, Math.min(1, k * 2));
   const a = 0.13 * Math.sin(t * 4.6 + at * 21),
     p = turned(s.at({ x, y }), a, s.u),

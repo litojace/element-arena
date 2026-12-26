@@ -1,7 +1,7 @@
 import { smoothstep } from "../../animation/fade-curves";
-import { easeOut, hash, life, mix, span } from "../fx-timing";
+import { easeOut, hash, leave, life, mix, span } from "../fx-timing";
 import type { DrawnEntrance } from "../raid-entrance-fx";
-import { faded } from "../signature/pens";
+import { between, faded } from "../signature/pens";
 import {
   contactShadow,
   softPool,
@@ -9,23 +9,28 @@ import {
   TAU,
   turned,
   type G,
+  type Pt,
   type Stage,
 } from "../signature/shapes";
-import { drawSkirt, onSkirt, type Sweep } from "./dance-skirt";
+import { drawSkirt, drawSkirtBack, onSkirt, type Skirt } from "./dance-skirt";
 
 /**
  * Alma Mexicana's entrance: the fighter spins in, and the big skirt of a
- * folklórico dance whirls open round them with the turn, its folds running
- * round and dust curling at its hem. A turn one way swings one side up, a
- * turn back the other; then a full spin flings both high at once, with a
- * shower of marigold petals. It falls and is gone.
+ * folklórico dance whirls open round their waist with the turn, its folds
+ * running round and dust curling at its hem. They lift one side, then the
+ * other; then a full spin flings both high at once, with a shower of marigold
+ * petals. The last of the turn winds it back in.
  *
- * Seconds: it whirls open by 0.36, sweeps one way by 0.7 and the other by
- * 1.02, both sides up 1.12 to 1.62, down by 1.95; the petals land by 2.4.
+ * Seconds: it whirls open by 0.36, one side up by 0.7 and the other by 1.02,
+ * both up 1.12 to 1.62, wound in by 2.06; the petals land by 2.4.
  */
 const LENGTH = 2.4;
 const THROWN = 1.16;
-const FALLS = 1.64;
+/** When both sides come down, and when the skirt is wound in. */
+const FALLS = 1.64,
+  GONE = 2.06;
+/** Half how much of it is in front of the wearer. */
+const WORN = 50;
 const PETAL = { ink: 0x8a3a06, tones: [0xffa31f, 0xffc93d, 0xff7a26] };
 
 /** How far the fighter has turned, in skirts gone by: what moves the cloth. */
@@ -34,30 +39,33 @@ const turn = (t: number) =>
   0.16 * Math.sin((t - 0.2) * 9.6) * (1 - smoothstep(0.98, 1.14, t)) +
   2.2 * easeOut(span(t, 0.98, 1.95));
 
-/** How the skirt answers: -1 down to 1 up, for side `way`. */
+/** How the dancer lifts side `way`: -1 down to 1 up. */
 function hand(t: number, way: number): number {
   const sway =
       way * Math.sin((t - 0.2) * 9.6) * (1 - smoothstep(0.98, 1.14, t)),
     both = life(t, 1.02, 1.24, FALLS, FALLS + 0.34);
   return sway * smoothstep(0.1, 0.36, t) + both;
 }
-function sweepAt(t: number, way: number): Sweep {
+/** Where that hand holds the hem. */
+function held(t: number, way: number): Pt {
   const up = hand(t, way),
-    late = hand(Math.max(0, t - 0.09), way),
-    open = easeOut(span(t, 0.02, 0.36)),
-    down = smoothstep(FALLS, 2.02, t),
-    whirl = (1 - open) * 2.2;
+    high = Math.max(0, up),
+    low = Math.max(0, -up);
   return {
-    way,
-    top:
-      mix(mix(0.9, 1.16, Math.max(0, up)), 0.3, Math.max(0, -up)) *
-        (1 - 0.6 * down) +
-      whirl,
-    bottom: mix(-1.72, -0.45, Math.max(0, up)),
-    out: mix(0.1, 1, open) * (1 - 0.22 * down),
-    high: 76,
+    x: 106 + 8 * high - 10 * low,
+    y: -44 - 24 * high + 26 * low,
+  };
+}
+function skirtAt(t: number): Skirt {
+  return {
+    left: held(t, -1),
+    right: held(t, 1),
+    // The last of the turn winds it back in to the waist.
+    open: easeOut(span(t, 0.02, 0.36)) * leave(t, FALLS + 0.06, GONE),
+    lag:
+      1.4 * (1 - easeOut(span(t, 0.02, 0.4))) +
+      0.7 * (hand(Math.max(0, t - 0.09), 1) - hand(t, 1)),
     turned: turn(t),
-    lag: 0.5 * (up - late) + 0.5 * whirl,
   };
 }
 
@@ -70,7 +78,7 @@ function petals(g: G, s: Stage, t: number, plain: boolean) {
       k = span(t, from, from + 0.7 + 0.25 * hash(i + 1));
     if (k <= 0 || k >= 1) continue;
     const way = i % 2 ? 1 : -1,
-      o = onSkirt(sweepAt(from, way), 1, hash(i + 5) * 0.8, from),
+      o = onSkirt(skirtAt(from), 1, way * mix(0.3, 1, hash(i + 5)), from),
       far = easeOut(k),
       x = o.x + way * 26 * far * hash(i + 2) + 6 * Math.sin(k * 7 + i),
       y = o.y - 46 * far * hash(i + 3) + 96 * k * k,
@@ -132,10 +140,10 @@ export const SKIRT_DANCE: DrawnEntrance = {
   length: LENGTH,
   still: 1.36,
   reach: { w: 292, h: 142, feet: 0.68 },
-  draw(under, x, y, sc, t, _front, flat = 0.42, plain = false) {
+  draw(under, x, y, sc, t, front, flat = 0.42, plain = false) {
     if (t <= 0 || t >= LENGTH) return;
     const s = stageAt(x, y, sc),
-      stay = 1 - smoothstep(1.86, 2.1, t);
+      skirt = skirtAt(t);
     softPool(
       under,
       s,
@@ -147,13 +155,22 @@ export const SKIRT_DANCE: DrawnEntrance = {
     contactShadow(
       under,
       s,
-      { x: 0, y: 2, w: 150 * easeOut(span(t, 0, 0.36)) },
-      0.6 * stay,
+      { x: 0, y: 2, w: 150 * skirt.open },
+      0.6 * Math.min(1, 3 * skirt.open),
     );
-    if (stay > 0)
-      for (const way of [-1, 1])
-        drawSkirt(faded(under, stay), s, sweepAt(t, way), t, plain);
     swirl(under, s, t, flat, plain);
+    drawSkirtBack(under, s, skirt, t);
+    drawSkirt(under, s, skirt, t, plain);
+    // Worn: its front hangs before the belly and the feet. Only that part is
+    // drawn over the fighters, so its sides never cover the next one.
+    if (front && front !== under)
+      drawSkirt(
+        between(front, s.at({ x: -WORN, y: 0 }).x, s.at({ x: WORN, y: 0 }).x),
+        s,
+        skirt,
+        t,
+        plain,
+      );
     petals(under, s, t, plain);
   },
 };

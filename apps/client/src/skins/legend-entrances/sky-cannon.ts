@@ -1,13 +1,13 @@
 import { smoothstep } from "../../animation/fade-curves";
-import { easeOut, life, mix, pop, span } from "../fx-timing";
+import { easeOut, leave, life, mix, pop, span } from "../fx-timing";
 import type { DrawnEntrance } from "../raid-entrance-fx";
-import { faded } from "../signature/pens";
 import {
   arc,
   contactShadow,
   cutStar,
   disc,
   roundOff,
+  sized,
   softPool,
   solidShape,
   stageAt,
@@ -26,7 +26,8 @@ import { drawTreasure } from "./treasure-heap";
  * it. The cloud thins, and there is the treasure, their flag on top.
  *
  * Seconds: the cannon stands by 0.36, fires at 0.62, the gold is down by 1.2,
- * the flag up at 1.35, the cloud gone by 1.6; all of it fades from 2.1.
+ * the flag up at 1.35, the cloud gone by 1.6. From 2.02 the cannon
+ * rolls back where it came from, and the captain has the gold go with it.
  */
 const LENGTH = 2.5;
 const FIRES = 0.62;
@@ -42,6 +43,8 @@ const IRON = 0x3d3a4c;
 const PIVOT = { x: -92, y: -48 },
   /** Past the captain's head, not at it. */
   AIM = -0.78;
+/** Behind the captain, where the gold goes. */
+const POCKET = { x: 0, y: -18 };
 /** How far along the barrel its mouth is. */
 const BARREL = 66;
 
@@ -246,10 +249,9 @@ export const SKY_CANNON: DrawnEntrance = {
   draw(under, x, y, sc, t, _front, flat = 0.42, plain = false) {
     if (t <= 0 || t >= LENGTH) return;
     const s = stageAt(x, y, sc),
-      stay = 1 - smoothstep(2.1, LENGTH, t),
-      g = faded(under, stay),
+      stay = 1 - smoothstep(2.05, 2.4, t),
       // It rolls out, and the shot kicks it back, to creep forward again.
-      out = easeOut(span(t, 0, 0.36)),
+      out = easeOut(span(t, 0, 0.36)) * leave(t, 2.04, 2.44),
       roll = 74 * (1 - out),
       kick =
         -13 * life(t, FIRES, FIRES + 0.05, FIRES + 0.09, FIRES + 0.5) +
@@ -259,7 +261,7 @@ export const SKY_CANNON: DrawnEntrance = {
       since = t - FIRES,
       hop = 5 * pop(life(t, FIRES, FIRES + 0.05, FIRES + 0.07, FIRES + 0.2)),
       // Small and hidden by the captain at first: it comes from behind them.
-      size = mix(0.3, 1, out),
+      size = mix(0.3, 1, out) * leave(t, 2.36, LENGTH),
       lifted: Stage = {
         ...s,
         u: s.u * size,
@@ -267,32 +269,42 @@ export const SKY_CANNON: DrawnEntrance = {
           s.at({ x: p.x * size, y: mix(-30, 0, out) + p.y * size - hop }),
       };
     softPool(
-      g,
+      under,
       s,
       { x: 84, y: 4, w: 104, flat },
       0xffc53a,
-      0.55 * smoothstep(1, 1.4, t),
+      0.55 * smoothstep(1, 1.4, t) * stay,
       plain ? 4 : 9,
     );
     contactShadow(
-      g,
+      under,
       s,
       { x: (-90 + dx) * size, y: mix(-30, 2, out), w: 64 * size },
-      0.8 * smoothstep(0.04, 0.3, t),
+      0.8 * smoothstep(0.04, 0.3, t) * stay,
     );
-    drawTreasure(g, s, mouthAt(dx), since, 0.73, plain);
-    drawCloudShot(g, s, mouthAt(dx), since, 1.05, plain);
-    wheel(g, lifted, { x: -74 + dx, y: -24 }, 21, spin, true);
-    carriage(g, lifted, dx);
+    const kept = leave(t, 2.02, 2.36);
+    if (kept > 0)
+      drawTreasure(
+        under,
+        sized(s, POCKET, kept),
+        mouthAt(dx),
+        since,
+        0.73,
+        plain,
+      );
+    if (size <= 0) return;
+    drawCloudShot(under, s, mouthAt(dx), since, 1.05, plain);
+    wheel(under, lifted, { x: -74 + dx, y: -24 }, 21, spin, true);
+    carriage(under, lifted, dx);
     barrel(
-      g,
+      under,
       lifted,
       { x: PIVOT.x + dx, y: PIVOT.y },
       life(t, FIRES, FIRES + 0.03, FIRES + 0.2, FIRES + 0.7),
       plain,
     );
-    fuse(g, lifted, dx, t);
-    wheel(g, lifted, { x: -98 + dx, y: -21 }, 23, spin, false);
-    flash(g, s, mouthAt(dx), t);
+    fuse(under, lifted, dx, t);
+    wheel(under, lifted, { x: -98 + dx, y: -21 }, 23, spin, false);
+    flash(under, s, mouthAt(dx), t);
   },
 };

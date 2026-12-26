@@ -3,7 +3,8 @@ import { above, ribbon, TAU, type G, type Pt } from "./shapes";
 /**
  * Pens that change everything drawn with them, so a drawing needn't know it
  * is on its way out: one hides what is under the floor, one lets it fade.
- * Another keeps a line inside the thing it is painted on.
+ * Another keeps a line inside the thing it is painted on, and one draws only
+ * a strip, for the part of a thing its wearer stands behind.
  * They answer the calls the signature drawings make; any other call throws.
  */
 type Calls = Pick<
@@ -82,6 +83,73 @@ function levelCut(g: G, line: number, way: 1 | -1): G {
         return pen.fillPoints(rim as never);
       },
     };
+  return pen as unknown as G;
+}
+
+const swapped = (pts: Pt[]) => pts.map((p) => ({ x: p.y, y: p.x }));
+/** The part of a closed shape between two upright lines on the screen. */
+const strip = (pts: Pt[], left: number, right: number) => {
+  const short = above(swapped(pts), right).map((p) => ({ x: p.x, y: -p.y }));
+  return above(short, -left).map((p) => ({ x: -p.y, y: p.x }));
+};
+/** The stretches of a line between them, each cut where it crosses one. */
+function stretches(pts: Pt[], left: number, right: number): Pt[][] {
+  const found: Pt[][] = [];
+  let open: Pt[] | undefined;
+  for (let i = 1; i < pts.length; i++) {
+    const [a, b] = [pts[i - 1], pts[i]],
+      across = b.x - a.x,
+      [k0, k1] = across
+        ? [(left - a.x) / across, (right - a.x) / across].sort((p, q) => p - q)
+        : a.x >= left && a.x <= right
+          ? [0, 1]
+          : [1, 0],
+      from = Math.max(0, k0),
+      to = Math.min(1, k1),
+      on = (k: number) => ({ x: a.x + across * k, y: a.y + (b.y - a.y) * k });
+    if (from >= to) {
+      open = undefined;
+      continue;
+    }
+    if (!open || from > 0) found.push((open = [on(from)]));
+    open.push(on(to));
+    if (to < 1) open = undefined;
+  }
+  return found;
+}
+/**
+ * Draws only what is between two upright lines on the screen. No line is
+ * drawn along the cuts, so a strip laid over the same drawing has no seam.
+ */
+export function between(g: G, left: number, right: number): G {
+  const pen: Record<
+    Exclude<keyof Calls, "fillTriangle">,
+    (...args: never[]) => unknown
+  > = {
+    fillStyle: (tone: number, alpha?: number) => {
+      g.fillStyle(tone, alpha);
+      return pen;
+    },
+    lineStyle: (wide: number, tone: number, alpha?: number) => {
+      g.lineStyle(wide, tone, alpha);
+      return pen;
+    },
+    fillPoints: (pts: Pt[]) => {
+      const seen = strip(pts, left, right);
+      if (seen.length > 2) g.fillPoints(seen, true);
+      return pen;
+    },
+    strokePoints: (pts: Pt[], close = false) => {
+      const round = close ? [...pts, pts[0]] : pts;
+      for (const run of stretches(round, left, right)) g.strokePoints(run);
+      return pen;
+    },
+    /** Whole if its middle is between them: for dots. */
+    fillEllipse: (x: number, y: number, ...size: [number, number, number]) => {
+      if (x > left && x < right) g.fillEllipse(x, y, ...size);
+      return pen;
+    },
+  };
   return pen as unknown as G;
 }
 

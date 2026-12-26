@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { LEGEND_ENTRANCES } from "../../apps/client/src/skins/legend-entrances";
 import { LEGEND_VICTORIES } from "../../apps/client/src/skins/legend-victories";
 import {
   SIGNATURE_ENTRANCES,
@@ -10,8 +11,10 @@ import type { G, Pt } from "../../apps/client/src/skins/signature/shapes";
 
 /**
  * How a signature effect leaves (docs/signature-effects.md): a solid thing
- * sinks whole or fades. It never squashes, shrinks to specks or leaves a lone
- * sliver on the floor for its last frames.
+ * sinks whole, folds away, leaves for the distance or fades. It never squashes,
+ * shrinks to solid specks or leaves a lone sliver on the floor for its last
+ * frames. What a Legendary skin brings never turns see-through where it
+ * stands: the biggest solid shapes of a scene fade only once they are small.
  */
 const LAST = 0.7;
 /** Fainter than this it is fading, not standing there. */
@@ -56,6 +59,52 @@ function shapesOf(draw: (g: G) => void) {
   return shapes;
 }
 
+/** The closed outlines a drawing strokes: how big, in what ink, how strong. */
+function outlinesOf(draw: (g: G) => void) {
+  const found: { wide: number; high: number; ink: number; alpha: number }[] =
+    [];
+  let pen = { ink: 0, alpha: 1 };
+  const reach = (at: number[]) => Math.max(...at) - Math.min(...at),
+    g: G = new Proxy({} as never, {
+      get:
+        (_t, name: string) =>
+        (...a: never[]) => {
+          if (name === "lineStyle") pen = { ink: a[1], alpha: a[2] ?? 1 };
+          const pts = a[0] as Pt[];
+          if (name === "strokePoints" && a[1])
+            found.push({
+              wide: reach(pts.map((p) => p.x)),
+              high: reach(pts.map((p) => p.y)),
+              ...pen,
+            });
+          return g;
+        },
+    });
+  draw(g);
+  return found;
+}
+/** Inked as a solid thing is; clouds, dust and smoke have pale outlines. */
+const isDark = (ink: number) =>
+  0.3 * (ink >> 16) + 0.6 * ((ink >> 8) & 255) + 0.1 * (ink & 255) < 90;
+/** Its shells are light, not things: they fade as fireworks do. */
+const LIGHT = new Set(["stars-stripes's victory"]);
+/** Smaller than this both ways it may fade: a petal, a last spark. */
+const SMALL = 16;
+const BROUGHT = Object.entries({
+  ...Object.fromEntries(
+    Object.entries(LEGEND_ENTRANCES).map(([id, d]) => [
+      `${id}'s entrance`,
+      { length: d.length, draw: (g: G, t: number) => d.draw(g, 0, 0, 1, t) },
+    ]),
+  ),
+  ...Object.fromEntries(
+    Object.entries(LEGEND_VICTORIES).map(([id, d]) => [
+      `${id}'s victory`,
+      { length: d.length, draw: (g: G, t: number) => d.draw(g, 0, 0, 1, t) },
+    ]),
+  ),
+});
+
 const VICTORIES: Record<string, DrawnVictory> = {
   ...SIGNATURE_VICTORIES,
   ...LEGEND_VICTORIES,
@@ -85,6 +134,18 @@ describe("signature effects' last moments", () => {
           `${id} at ${t.toFixed(2)} s: what still stands is this high`,
         ).toBeGreaterThan(SLIVER);
       }
+    },
+  );
+
+  it.each(BROUGHT.filter(([id]) => !LIGHT.has(id)))(
+    "%s takes its solid things away, never see-through",
+    (id, { length, draw }) => {
+      const thin = [];
+      for (let t = length - LAST; t < length; t += 1 / 60)
+        for (const { wide, high, ink, alpha } of outlinesOf((g) => draw(g, t)))
+          if (Math.min(wide, high) > SMALL && isDark(ink) && alpha < 0.95)
+            thin.push(`${ink.toString(16)} at ${t.toFixed(2)} s`);
+      expect(thin.slice(0, 3), id).toEqual([]);
     },
   );
 

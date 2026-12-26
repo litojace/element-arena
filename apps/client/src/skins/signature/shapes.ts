@@ -1,6 +1,7 @@
 import type Phaser from "phaser";
 import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
 import { smoothstep } from "../../animation/fade-curves";
+import { mix } from "../fx-timing";
 
 /**
  * Tools the signature effects are drawn with (docs/signature-effects.md):
@@ -139,6 +140,14 @@ export function fewer(pts: Pt[], off: number): Pt[] {
   kept.push(pts[pts.length - 1]);
   return kept;
 }
+
+/** The same stage drawn `size` as big round `o`: how a thing leaves for the
+ *  distance, or into another. */
+export const sized = (s: Stage, o: Pt, size: number): Stage => ({
+  ...s,
+  u: s.u * size,
+  at: (p) => s.at({ x: mix(o.x, p.x, size), y: mix(o.y, p.y, size) }),
+});
 
 /** A solid shape with its ink outline round it, `line` wide outside it. */
 export function solidShape(

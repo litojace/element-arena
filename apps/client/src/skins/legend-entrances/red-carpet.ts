@@ -1,5 +1,5 @@
 import { smoothstep } from "../../animation/fade-curves";
-import { easeOut, hash, life, mix, pop, span } from "../fx-timing";
+import { easeOut, hash, leave, life, mix, pop, span } from "../fx-timing";
 import type { DrawnEntrance } from "../raid-entrance-fx";
 import { faded } from "../signature/pens";
 import {
@@ -8,6 +8,7 @@ import {
   curveAt,
   cutStar,
   disc,
+  sized,
   softPool,
   solidShape,
   stageAt,
@@ -355,7 +356,7 @@ export const RED_CARPET: DrawnEntrance = {
       down = easeOut(span(t, 0, DOWN)) ** 1.1,
       back = smoothstep(...UP, t),
       to = Math.min(1, down) * (1 - back),
-      stay = 1 - smoothstep(2.05, 2.2, t);
+      left = leave(t, 1.98, UP[1]);
     softPool(
       under,
       s,
@@ -366,7 +367,9 @@ export const RED_CARPET: DrawnEntrance = {
     );
     lamps(under, s, t, plain);
     for (const run of FAR_SIDE) ropes(under, s, run, FAR, t, plain);
-    cloth(faded(under, stay), s, to, -to * 16, plain);
+    // The roll goes off into the distance.
+    if (left > 0)
+      cloth(under, sized(s, onCarpet(0, 0), left), to, -to * 16, plain);
     fameStar(under, s, t, flat);
     for (const run of NEAR_SIDE) ropes(under, s, run, -FAR, t, plain);
     sparks(under, s, t, plain);

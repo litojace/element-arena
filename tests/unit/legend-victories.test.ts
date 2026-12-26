@@ -62,23 +62,23 @@ describe("Legendary skins' victories", () => {
     },
   );
 
-  it("take Alma Mexicana's poles, pots and line away together", () => {
-    // They sank until 24 Dec 2026, so the poles hung over the floor once
-    // their pots had gone under it.
-    const { draw, length } = LEGEND_VICTORIES["alma-mexicana"];
-    const at = (t: number) => {
-      const r = recorder();
-      draw(r.g as never, 0, 0, 1, t, WORLD_ART.groundY);
-      return r;
-    };
-    // Paper and sweets have gone by 2.4 s: what is left is what stands.
-    const lit = [2.4, 2.45, 2.5, 2.55].map((t) => at(t).strongest());
-    for (const [i, a] of lit.entries())
-      expect(a).toBeCloseTo((length - 2.4 - i * 0.05) / 0.35, 5);
-    const whole = at(2.4);
-    expect(whole.calls.length).toBeGreaterThan(100);
-    expect(at(2.55).calls).toEqual(whole.calls);
-    expect(at(2.55).bounds()).toEqual(whole.bounds());
+  it("keep Alma Mexicana's poles in their pots until they are down", () => {
+    // Until 24 Dec 2026 they sank together, so the poles hung over the floor
+    // once their pots had gone under it.
+    const { draw, length } = LEGEND_VICTORIES["alma-mexicana"],
+      floor = WORLD_ART.fighterFeet;
+    let poles = 0;
+    // The paper has rolled up by 2.3 s: what is left is what stands.
+    for (let t = 2.3; t < length; t += 1 / 60) {
+      const { g, reach } = outlineRecorder(FAINTEST);
+      draw(g as never, 0, 0, 1, t, WORLD_ART.groundY);
+      const standing = reach(floor - 200, floor - 50).right > 0,
+        pots = reach(floor - 8, floor).right;
+      if (!standing) continue;
+      poles++;
+      expect(pots, `the pots at ${t.toFixed(2)} s`).toBeGreaterThan(100);
+    }
+    expect(poles).toBeGreaterThan(4);
   });
 
   it("hold Stars & Stripes still where all four stars are open", () => {

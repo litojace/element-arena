@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   aboveFloor,
+  between,
   faded,
   heldOn,
 } from "../../apps/client/src/skins/signature/pens";
@@ -56,6 +57,26 @@ describe("the pens a signature effect comes and goes with", () => {
     aboveFloor(g, 50).fillPoints(whole, true).fillEllipse(5, 30, 10, 10, 12);
     expect(shapes[0]).toBe(whole);
     expect(ellipses).toEqual([[5, 30, 10, 10, 12]]);
+  });
+  it("draws only a strip of a thing, with no line along the cuts", () => {
+    const { g, shapes, ellipses } = recorder(),
+      pen = between(g, 2, 6);
+    pen.fillPoints(box(0, 4), true).strokePoints(box(0, 4), true);
+    const xs = shapes[0].map((p) => p.x);
+    expect([Math.min(...xs), Math.max(...xs)]).toEqual([2, 6]);
+    // Its two level edges, each from cut to cut; its upright ones are outside.
+    expect(shapes.slice(1)).toEqual([
+      [
+        { x: 2, y: 0 },
+        { x: 6, y: 0 },
+      ],
+      [
+        { x: 6, y: 4 },
+        { x: 2, y: 4 },
+      ],
+    ]);
+    pen.fillEllipse(1, 2, 3, 3, 8).fillEllipse(4, 2, 3, 3, 8);
+    expect(ellipses).toEqual([[4, 2, 3, 3, 8]]);
   });
   it("fades every fill and line by the same share", () => {
     const { g, alphas } = recorder();

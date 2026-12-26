@@ -1,5 +1,5 @@
 import { smoothstep } from "../../animation/fade-curves";
-import { easeOut, hash, life, mix, pop, span } from "../fx-timing";
+import { easeOut, hash, leave, life, mix, pop, span } from "../fx-timing";
 import type { DrawnEntrance } from "../raid-entrance-fx";
 import { faded } from "../signature/pens";
 import {
@@ -31,6 +31,8 @@ const OUT = 89,
   HIGH = 46;
 const SAKURA = { ink: 0x9a3460, base: 0xffb7ce, lit: 0xffe3ec };
 
+/** When they are out of sight. */
+const GONE = 2.18;
 /** Where parasol `way` (-1 the one that starts at the left) is at `t`. */
 function held(t: number, way: number): Held {
   const tossed = easeOut(span(t, 0, 0.3)),
@@ -50,7 +52,11 @@ function held(t: number, way: number): Held {
       x: t < ROLLS[0] ? way * mix(16, OUT, tossed) : x,
       y: air + (depth < 0 ? depth * 70 : 0) + 34 * leaves * leaves,
     },
-    size: (0.55 + 0.45 * tossed) * (1 + depth) * (1 - 0.45 * leaves),
+    size:
+      (0.55 + 0.45 * tossed) *
+      (1 + depth) *
+      (1 - 0.45 * leaves) *
+      leave(t, SHUTS + 0.1, GONE),
     lean:
       -Math.PI / 2 +
       way * mix(-2.4, 0.3, easeOut(span(t, 0, 0.36))) +
@@ -113,7 +119,7 @@ export const PARASOL_DANCE: DrawnEntrance = {
         { at: held(t, 1), paper: INDIGO },
         { at: held(t, -1), paper: VERMILION },
       ],
-      seen = 1 - smoothstep(2, 2.16, t);
+      seen = t < GONE;
     softPool(
       under,
       s,
@@ -131,9 +137,8 @@ export const PARASOL_DANCE: DrawnEntrance = {
           smoothstep(0.3, LANDS, t) *
           (1 - smoothstep(SHUTS, SHUTS + 0.2, t)),
       );
-    if (seen > 0)
-      for (const { at, paper } of pair)
-        drawParasol(faded(under, seen), s, at, paper, plain);
+    if (seen)
+      for (const { at, paper } of pair) drawParasol(under, s, at, paper, plain);
     petals(under, s, t, plain);
   },
 };

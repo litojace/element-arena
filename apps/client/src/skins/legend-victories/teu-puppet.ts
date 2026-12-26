@@ -1,4 +1,4 @@
-import { mix, pop, span } from "../fx-timing";
+import { leave, mix, pop, span } from "../fx-timing";
 import {
   disc,
   solidShape,
@@ -30,8 +30,14 @@ const SHINS = 9,
 
 /** He comes up out of the water at `home` from `from` seconds on, rocks and
  *  waves. `g` cuts him off at the water. */
-export function drawTeu(g: G, s: Stage, home: Pt, t: number, from: number) {
-  const up = pop(span(t, from, from + 0.26));
+export function drawTeu(
+  g: G,
+  s: Stage,
+  home: Pt,
+  t: number,
+  [from, to]: [number, number],
+) {
+  const up = pop(span(t, from, from + 0.26)) * leave(t, to, to + 0.26);
   if (up <= 0) return;
   const u = s.u * SIZE,
     lift = SHINS * SIZE - mix(58, 0, up) - 1.2 * Math.sin(t * 6),

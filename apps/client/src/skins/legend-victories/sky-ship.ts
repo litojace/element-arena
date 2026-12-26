@@ -50,7 +50,7 @@ const WATERLINE = BACK + 5;
 /** How far under the cloud the ship waits. */
 const DEEP = 104;
 const shipUp = (t: number) =>
-  easeOut(span(t, 0.05, 0.5)) * (1 - smoothstep(1.8, 2.27, t));
+  easeOut(span(t, 0.05, 0.5)) * (1 - smoothstep(1.76, 2.16, t));
 /** Its hull from the side, bow to the right: stern castle, waist, bow. */
 function hull(g: G, s: Stage, at: Place, plain: boolean) {
   const rail: Pt[] = [
@@ -200,8 +200,11 @@ export const SKY_SHIP: DrawnVictory = {
   reach: { w: 292, h: 142, feet: 0.68 },
   draw(under, x, y, sc, t, flat = 0.42, plain = false) {
     const s = stageAt(x, y, sc),
-      a = smoothstep(0, 0.16, t) * (1 - smoothstep(2.03, LENGTH, t)),
-      g = faded(under, a),
+      // The cloud alone thins, once the ship is down in it.
+      g = faded(
+        under,
+        smoothstep(0, 0.16, t) * (1 - smoothstep(2.12, LENGTH, t)),
+      ),
       up = shipUp(t),
       ship: Stage = {
         ...s,
@@ -217,12 +220,14 @@ export const SKY_SHIP: DrawnVictory = {
           x: dx - 5 + 7 * full(t),
           y: dy - dx * nose + (1 - up) * DEEP + bob,
         }),
-      pen = aboveFloor(g, s.at({ x: 0, y: WATERLINE }).y),
+      pen = aboveFloor(under, s.at({ x: 0, y: WATERLINE }).y),
       down = easeOut(span(t, 0.4, 0.82));
     bank(g, s, FAR, t, true);
-    drawSails(pen, ship, at, down, t, plain);
-    hull(pen, ship, at, plain);
-    if (!plain) drawPennants(pen, ship, at, t);
+    if (up > 0) {
+      drawSails(pen, ship, at, down, t, plain);
+      hull(pen, ship, at, plain);
+      if (!plain) drawPennants(pen, ship, at, t);
+    }
     wake(g, s, t);
     bank(g, s, NEAR, t, false);
     // The hull's shade on the cloud it floats in.

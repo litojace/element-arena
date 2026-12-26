@@ -1,4 +1,4 @@
-import { easeOut, hash, mix, pop, span } from "../fx-timing";
+import { easeOut, hash, leave, mix, pop, span } from "../fx-timing";
 import { aboveFloor, faded } from "../signature/pens";
 import {
   curveAt,
@@ -34,7 +34,8 @@ const LEAP: Pt[] = [
 /** How big it is. */
 const SIZE = 0.92;
 function pool(g: G, s: Stage, way: number, t: number, from: number) {
-  const grown = pop(span(t, from - 0.24, from));
+  const grown =
+    pop(span(t, from - 0.24, from)) * leave(t, from + 0.98, from + 1.24);
   if (grown <= 0) return;
   const c = s.at({ x: way * POOL.x, y: POOL.y });
   g.fillStyle(WATER.deep, 0.95).fillEllipse(

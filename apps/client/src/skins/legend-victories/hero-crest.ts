@@ -1,6 +1,6 @@
 import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
 import { smoothstep } from "../../animation/fade-curves";
-import { easeOut, hash, mix, pop, span } from "../fx-timing";
+import { easeOut, hash, leave, mix, pop, span } from "../fx-timing";
 import { faded } from "../signature/pens";
 import {
   curveAt,
@@ -21,7 +21,8 @@ import type { DrawnVictory } from "../signature/victory";
  *
  * Seconds: the plates lock from the middle out by 0.7, the core lights at
  * 0.75, its light runs out along the plates to 1.15 and the fan opens with
- * it from 0.82 to 1.24; it fades from 1.85.
+ * it from 0.82 to 1.24. From 1.76 the light draws back in, the plates fold
+ * up into the core from the lowest, and it winks out.
  */
 const LENGTH = 2.2;
 const STEEL = { ink: 0x14203c, lit: 0xf4f9ff, base: 0xb9c9e4, shade: 0x6f86b4 };
@@ -72,6 +73,10 @@ const BLADES: { root: [Pt, Pt]; tip: [Pt, Pt] }[] = [
     ],
   },
 ];
+/** Where the core is. */
+const CORE: Pt = { x: 0, y: -89 };
+/** When the light starts to draw in; the plates follow. */
+const CLOSES = 1.76;
 /** How far out each plate starts. */
 const FROM = 22;
 
@@ -87,11 +92,20 @@ function blade(
     k = pop(span(t, start, start + 0.26));
   if (k <= 0) return;
   const { root, tip } = BLADES[i],
-    // It slides in from outside and locks with a pop.
+    shuts = CLOSES + 0.1 + 0.03 * (BLADES.length - 1 - i),
+    out = leave(t, shuts, shuts + 0.2);
+  if (out <= 0.06) return;
+  const // It slides in from outside and locks with a pop.
     off = FROM * (1 - k),
-    at = (p: Pt) => s.at({ x: way * (p.x + off), y: p.y }),
-    on = (u: number, v: number): Pt => {
-      const a = {
+    // On the way out it shortens to its root and the root runs to the core.
+    at = (p: Pt) =>
+      s.at({
+        x: way * mix(CORE.x, p.x + off, out),
+        y: mix(CORE.y, p.y, out),
+      }),
+    on = (along: number, v: number): Pt => {
+      const u = along * out,
+        a = {
           x: mix(root[0].x, tip[0].x, u),
           y: mix(root[0].y, tip[0].y, u),
         },
@@ -146,16 +160,16 @@ function blade(
 }
 /** The core: a gold star on a six-sided shield. */
 function core(g: G, s: Stage, t: number) {
-  const k = pop(span(t, 0, 0.28));
-  if (k <= 0) return;
-  const c = { x: 0, y: -89 },
+  const k = pop(span(t, 0, 0.28)) * leave(t, 2.02, LENGTH);
+  if (k <= 0.02) return;
+  const c = CORE,
     ring = (r: number, n: number, turn = 0, dent = 1): Pt[] =>
       Array.from({ length: n }, (_, i) => {
         const a = (i / n) * TAU - Math.PI / 2 + turn,
           d = r * k * (i % 2 ? dent : 1);
         return s.at({ x: c.x + Math.cos(a) * d, y: c.y + Math.sin(a) * d });
       }),
-    on = smoothstep(0.68, 0.8, t),
+    on = smoothstep(0.68, 0.8, t) * Math.min(1, k),
     o = s.at(c);
   g.fillStyle(LIGHT.base, 0.2 * on);
   for (const r of [34, 28])
@@ -196,8 +210,9 @@ function ray(
   plain: boolean,
 ) {
   const start = 0.82 + i * 0.045,
-    out = easeOut(span(t, start, start + 0.22));
-  if (out <= 0) return;
+    shuts = CLOSES + 0.02 * i,
+    out = easeOut(span(t, start, start + 0.22)) * leave(t, shuts, shuts + 0.2);
+  if (out <= 0.02) return;
   const { root, tip } = RAYS[i],
     dx = tip.x - root.x,
     dy = tip.y - root.y,
@@ -260,13 +275,13 @@ export const HERO_CREST: DrawnVictory = {
   reach: { w: 292, h: 142, feet: 0.68 },
   draw(under, x, y, sc, t, flat = WORLD_ART.groundY, plain = false) {
     const s = stageAt(x, y, sc),
-      g = faded(under, 1 - smoothstep(1.85, LENGTH, t));
+      g = under;
     softPool(
       g,
       s,
       { x: 0, y: 0, w: 74, flat },
       LIGHT.base,
-      0.4 * smoothstep(0.65, 0.95, t),
+      0.4 * smoothstep(0.65, 0.95, t) * (1 - smoothstep(1.8, 2.15, t)),
       plain ? 4 : 8,
     );
     if (!plain) chips(g, s, t);
@@ -275,6 +290,6 @@ export const HERO_CREST: DrawnVictory = {
       for (const way of [-1, 1]) ray(g, s, way, i, t, plain);
     for (let i = BLADES.length - 1; i >= 0; i--)
       for (const way of [-1, 1]) blade(g, s, way, i, t, plain);
-    core(g, s, t);
+    core(faded(g, Math.min(1, 3 * leave(t, 2.02, LENGTH))), s, t);
   },
 };

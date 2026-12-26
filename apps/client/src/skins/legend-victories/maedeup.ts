@@ -1,5 +1,5 @@
 import { smoothstep } from "../../animation/fade-curves";
-import { easeOut, pop, span } from "../fx-timing";
+import { easeOut, leave, mix, pop, span } from "../fx-timing";
 import { faded } from "../signature/pens";
 import {
   contactShadow,
@@ -33,10 +33,14 @@ import {
  * and at each end a butterfly knot ties itself and opens its wings.
  *
  * Seconds: one pair of loops after the other, all run by 0.98, tight at 1.08;
- * the butterflies are tied from 1.02 to 1.4, the tassels down by 1.55; it
- * fades from 1.9.
+ * the butterflies are tied from 1.02 to 1.4, the tassels down by 1.55. From
+ * 1.82 the butterflies fold, the loops draw in one pair after the other, and
+ * the knot slips undone.
  */
 const LENGTH = 2.3;
+/** When it starts to come undone, and when its loops draw in. */
+const FOLDS = 1.82,
+  DRAWS = 1.94;
 const MID: Pt = { x: 0, y: -64 };
 const LOOPS: { far: Pt; wide: number; silk: Silk; at: number }[] = [
   { far: { x: 84, y: -4 }, wide: 17, silk: BLUE, at: 0.08 },
@@ -59,11 +63,12 @@ const TASSELS: Tassel[] = [
 
 /** The heart of the knot, where every cord goes over and under the next: a
  *  square on its point, three strands each way, drawn tight as they are
- *  pulled. */
-function heart(g: G, s: Stage, k: number) {
-  if (k <= 0) return;
+ *  pulled; at last it shrinks to `size`, and its last spark fades. */
+function heart(g: G, s: Stage, k: number, size: number) {
+  if (k <= 0 || size <= 0.02) return;
+  s = { ...s, u: s.u * size };
   const p = turned(s.at(MID), Math.PI / 4, s.u * (1.5 - 0.5 * k)),
-    fill = faded(g, Math.min(1, k * 2)),
+    fill = faded(g, Math.min(1, k * 2, size * 2.2)),
     CELL = 7.4;
   for (let i = -1; i <= 1; i++)
     for (let j = -1; j <= 1; j++) {
@@ -94,12 +99,16 @@ export const MAEDEUP: DrawnVictory = {
   reach: { w: 292, h: 142, feet: 0.68 },
   draw(under, x, y, sc, t, _flat, plain = false) {
     const s = stageAt(x, y, sc),
-      g = faded(under, 1 - smoothstep(1.9, LENGTH, t)),
       // Loose while it is tied, then pulled tight with a tug.
       tight = pop(span(t, 0.88, 1.08)),
       loose = 1.03 - 0.03 * tight,
       sway = 1.2 * Math.sin(t * 3.4) * span(t, 1.08, 1.25);
-    contactShadow(g, s, { x: 0, y: 0, w: 60 }, 0.5 * span(t, 0.1, 0.4));
+    contactShadow(
+      under,
+      s,
+      { x: 0, y: 0, w: 60 },
+      0.5 * span(t, 0.1, 0.4) * (1 - smoothstep(1.86, 2.1, t)),
+    );
     // The ends run up off the floor to the middle.
     for (const way of [-1, 1]) {
       const end: Pt[] = [
@@ -108,12 +117,16 @@ export const MAEDEUP: DrawnVictory = {
           { x: way * 12, y: -44 },
           { x: way * 3, y: -62 },
         ],
-        k = easeOut(span(t, 0, 0.16));
-      if (k > 0)
+        k = easeOut(span(t, 0, 0.16)),
+        // Pulled up off the floor again at the end.
+        foot = 1 - leave(t, 1.88, 2.14);
+      if (k > 0 && foot < 0.95)
         cord(
-          g,
+          under,
           s,
-          Array.from({ length: 12 }, (_, i) => curveAt(end, (k * i) / 11)),
+          Array.from({ length: 12 }, (_, i) =>
+            curveAt(end, mix(foot, k, i / 11)),
+          ),
           5,
           RED,
           plain,
@@ -121,10 +134,13 @@ export const MAEDEUP: DrawnVictory = {
     }
     for (const { far, wide, silk, at } of LOOPS) {
       const run = easeOut(span(t, at, at + 0.38));
-      if (run <= 0) continue;
+      // The last tied is the first undone.
+      const undone = DRAWS + 0.12 * (0.6 - at),
+        size = loose * leave(t, undone, undone + 0.24);
+      if (run <= 0 || size < 0.06) continue;
       const line = loop(
-          { x: far.x * loose, y: Math.max(far.y * loose, -46) },
-          wide * loose,
+          { x: far.x * size, y: Math.max(far.y * size, -46) },
+          wide * size,
         ),
         path = Array.from({ length: 25 }, (_, i) =>
           curveAt(line, (run * i) / 24),
@@ -132,10 +148,11 @@ export const MAEDEUP: DrawnVictory = {
           x: MID.x + p.x,
           y: MID.y + p.y + (sway * p.x) / 60,
         }));
-      cord(g, s, path, 6.4, silk, plain);
+      cord(under, s, path, 6.4, silk, plain);
     }
-    heart(g, s, tight);
-    for (const way of [-1, 1]) drawButterflyKnot(g, s, way, t, 1.02, plain);
-    for (const hung of TASSELS) tassel(g, s, hung, t);
+    heart(under, s, tight, leave(t, 2.1, LENGTH));
+    for (const way of [-1, 1])
+      drawButterflyKnot(under, s, way, t, [1.02, FOLDS], plain);
+    for (const hung of TASSELS) tassel(under, s, hung, t, FOLDS);
   },
 };

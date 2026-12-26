@@ -1,10 +1,11 @@
 import { smoothstep } from "../../animation/fade-curves";
-import { easeIn, mix, span } from "../fx-timing";
+import { easeIn, leave, mix, span } from "../fx-timing";
 import { faded } from "../signature/pens";
 import {
   curveAt,
   disc,
   limb,
+  sized,
   softPool,
   solidShape,
   stageAt,
@@ -27,7 +28,8 @@ import { dragonLegs } from "./dragon-legs";
  *
  * Seconds: the head runs over by 0.85, turns to the pearl by 0.95 and is in
  * its place by 1.2, its tail following all the while; it catches the pearl at
- * 1.5, the light is at its tail by 2.1, and it fades by 2.8.
+ * 1.5, the light is at its tail by 2.1; from 2.3
+ * the whole dragon streams into the pearl in its jaws, and is gone by 2.76.
  */
 const LENGTH = 2.8;
 /** How long the chase takes. */
@@ -312,17 +314,22 @@ export const SILK_DRAGON: DrawnVictory = {
   reach: { w: 306, h: 160, feet: 0.7 },
   draw(under, x, y, sc, t, flat = 0.42, plain = false) {
     const s = stageAt(x, y, sc),
-      a = smoothstep(0, 0.12, t) * (1 - smoothstep(2.4, LENGTH, t)),
-      g = faded(under, a),
+      a = smoothstep(0, 0.12, t) * (1 - smoothstep(2.35, 2.7, t)),
+      size = leave(t, 2.42, 2.76),
+      // Its last spark fades as it shrinks.
+      g = faded(under, Math.min(smoothstep(0, 0.12, t), 3 * size)),
+      into = 1 - leave(t, 2.3, 2.66),
       head = mix(0.14, 1, smoothstep(-0.15, CHASE, t)),
       run = (t - CAUGHT[1]) / RUNS,
       path = line(
-        0.045 * smoothstep(0.4, CHASE, t) + 0.05 * smoothstep(2.2, LENGTH, t),
+        mix(0.045 * smoothstep(0.4, CHASE, t), 0.72, into),
         head,
         t,
         smoothstep(0, 0.5, run),
       ),
-      tip = path[path.length - 1];
+      tip = path[path.length - 1],
+      left = sized(s, { x: tip.x + MOUTH.x, y: tip.y + MOUTH.y }, size);
+    if (size <= 0) return;
     softPool(
       under,
       s,
@@ -331,7 +338,7 @@ export const SILK_DRAGON: DrawnVictory = {
       0.26 * a,
       plain ? 3 : 6,
     );
-    body(g, s, path, t, lightAt(run), plain);
+    body(g, left, path, t, lightAt(run), plain);
     // Down into its open jaws, behind the teeth, and gone as they shut.
     const drop = easeIn(span(t, ...CAUGHT)),
       waits = curveAt(FLIGHT, smoothstep(-0.25, CHASE - 0.1, t)),
@@ -347,7 +354,7 @@ export const SILK_DRAGON: DrawnVictory = {
         t,
         plain,
       );
-    headOf(g, s, path, t, plain);
+    headOf(g, left, path, t, plain);
     catchFlare(g, s, { x: tip.x + MOUTH.x, y: tip.y + MOUTH.y }, run, plain);
   },
 };

@@ -138,6 +138,9 @@ const CORNERS = { high: 6000, low: 4000, rare: 3000 };
 /** Drops, sparks and soft edges may pass the room by this much. */
 const SPARE = 1.12;
 
+/** How far to each side of the fighter, and how high over the feet, the front
+ *  of something they wear (Alma Mexicana's skirt) may be drawn over them. */
+const WORN = { half: 53, high: 44 };
 /** Fainter than this is a glow or a shade: light in the air, not a shape. */
 const SHAPE = 0.2;
 type Cells = Set<string>;
@@ -183,8 +186,12 @@ describe("signature effects", () => {
         under.minX = Math.min(under.minX, b.minX);
         under.maxX = Math.max(under.maxX, b.maxX);
         under.minY = Math.min(under.minY, b.minY);
-        // Over a fighter (this one or the next) nothing rises past the feet.
-        if (f.minY < Infinity)
+        // Over a fighter (this one or the next) nothing rises past the feet,
+        // but for what this one wears, in front of them alone.
+        const worn =
+          Math.max(-f.minX, f.maxX) <= WORN.half &&
+          f.minY >= WORLD_ART.fighterFeet - WORN.high;
+        if (f.minY < Infinity && !worn)
           expect(f.minY, `${id} in front at ${t.toFixed(2)} s`).toBeGreaterThan(
             WORLD_ART.fighterFeet - 20,
           );

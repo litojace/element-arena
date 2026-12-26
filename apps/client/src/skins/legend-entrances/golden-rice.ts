@@ -1,4 +1,4 @@
-import { hash, mix, pop, span } from "../fx-timing";
+import { hash, leave, mix, pop, span } from "../fx-timing";
 import {
   curveAt,
   limb,
@@ -31,10 +31,19 @@ export const RICE: Stalk[] = [-1, 1].flatMap((way) =>
   })),
 );
 
-/** One stalk, up since `t` (s): it overshoots and sways to rest. */
-function stalk(g: G, s: Stage, r: Stalk, i: number, t: number, plain: boolean) {
-  const up = pop(span(t, 0, 0.26));
-  if (up <= 0) return;
+/** One stalk, up since `t` (s): it overshoots and sways to rest, and has sunk
+ *  back into the ground at `to`. */
+function stalk(
+  g: G,
+  s: Stage,
+  r: Stalk,
+  i: number,
+  t: number,
+  to: number,
+  plain: boolean,
+) {
+  const up = pop(span(t, 0, 0.26)) * leave(t, to - 0.3, to);
+  if (up <= 0.02) return;
   // It grows whole: as short a leaf as the stalk it is on.
   const grown = Math.min(1, up),
     way = r.way * grown,
@@ -93,17 +102,19 @@ function stalk(g: G, s: Stage, r: Stalk, i: number, t: number, plain: boolean) {
     }
 }
 
-/** The whole field, outward from `hoof`, `t` seconds after it came down. */
+/** The whole field, outward from `hoof`, `t` seconds after it came down;
+ *  gone at `to`. */
 export function drawRice(
   g: G,
   s: Stage,
   t: number,
+  to: number,
   hoof: number,
   plain: boolean,
 ) {
   for (const [i, r] of RICE.entries()) {
     if (plain && i % EACH_SIDE === 3) continue;
     const far = Math.abs(r.x - hoof) / 150;
-    stalk(g, s, r, i, t - 0.32 * far, plain);
+    stalk(g, s, r, i, t - 0.32 * far, to - 0.32 * far, plain);
   }
 }

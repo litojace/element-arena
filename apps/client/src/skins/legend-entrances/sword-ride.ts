@@ -53,7 +53,7 @@ function flightAt(t: number): Flight {
         4 * Math.sin(Math.PI * goes) -
         92 * away,
     },
-    size: mix(0.12, 1, came) * mix(1, 0.1, away ** 0.7),
+    size: mix(0.12, 1, came) * (1 - away ** 0.7),
     tilt: -0.55 * Math.sin(Math.PI * came) * left + 0.5 * away - 0.012,
   };
 }
@@ -174,7 +174,6 @@ export const SWORD_RIDE: DrawnEntrance = {
     if (t <= 0 || t >= LENGTH) return;
     const s = stageAt(x, y, sc),
       fly = flightAt(t),
-      seen = 1 - smoothstep(1.98, 2.12, t),
       here = life(t, 0.3, HERE, GOES, GOES + 0.25);
     softPool(
       under,
@@ -187,8 +186,8 @@ export const SWORD_RIDE: DrawnEntrance = {
     contactShadow(under, s, { x: 0, y: 6, w: 150 }, 0.6 * here);
     clouds(under, s, t, true, plain);
     crescents(under, s, t, plain);
-    if (seen > 0)
-      drawJadeSword(faded(under, seen), s, fly, t, 7 * span(t, ...LIT), plain);
+    if (fly.size > 0.02)
+      drawJadeSword(under, s, fly, t, 7 * span(t, ...LIT), plain);
     clouds(under, s, t, false, plain);
   },
 };

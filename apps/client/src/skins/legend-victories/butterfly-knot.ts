@@ -1,4 +1,4 @@
-import { easeOut, mix, pop, span } from "../fx-timing";
+import { easeOut, leave, mix, pop, span } from "../fx-timing";
 import {
   curveAt,
   solidShape,
@@ -12,7 +12,8 @@ import { BLUE, cord, GREEN, loop, RED, WHITE, YELLOW } from "./silk-cord";
 /**
  * The butterfly knot (nabi maedeup) at the end of a blue cord (maedeup.ts):
  * the cord runs out from the great knot, ties itself, and four loops open
- * like wings that beat once or twice.
+ * like wings that beat once or twice. From `to` they fold, and the cord runs
+ * back.
  */
 /** Where its body is, on the right. */
 const BODY: Pt = { x: 117, y: -66 };
@@ -34,11 +35,12 @@ export function drawButterflyKnot(
   s: Stage,
   way: number,
   t: number,
-  from: number,
+  [from, to]: [number, number],
   plain: boolean,
 ) {
-  const run = easeOut(span(t, from, from + 0.14));
-  if (run <= 0) return;
+  const run =
+    easeOut(span(t, from, from + 0.14)) * leave(t, to + 0.12, to + 0.24);
+  if (run <= 0.02) return;
   cord(
     g,
     s,
@@ -50,8 +52,8 @@ export function drawButterflyKnot(
     BLUE,
     plain,
   );
-  const open = pop(span(t, from + 0.12, from + 0.38));
-  if (open <= 0) return;
+  const open = pop(span(t, from + 0.12, from + 0.38)) * leave(t, to, to + 0.18);
+  if (open <= 0.03) return;
   // The wings beat: narrower, then full again.
   const beat = 1 - 0.16 * Math.max(0, Math.sin((t - from) * 9)) * run,
     bob = 1.2 * Math.sin(t * 4 + way);
