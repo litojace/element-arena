@@ -21,3 +21,17 @@ export const beatFrames = (song: Song) => (60 / SONGS[song].bpm) * FPS;
  */
 export const songFrom = (song: Song, beat: number, frame: number) =>
   SONGS[song].first + (beat * beatFrames(song) - frame) / FPS;
+
+/**
+ * How long each shot shows (s), one after the other and `beats` long each, so
+ * that every cut falls on the frame nearest its beat.
+ */
+export function onBeats(song: Song, beats: number[]): number[] {
+  let beat = 0;
+  const frame = () => Math.round(beat * beatFrames(song));
+  return beats.map((n) => {
+    const start = frame();
+    beat += n;
+    return (frame() - start) / FPS;
+  });
+}

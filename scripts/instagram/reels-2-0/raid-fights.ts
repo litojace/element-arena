@@ -101,7 +101,7 @@ const FIGHTS: Record<string, Fight> = {
         starts: [800, 600],
         acts: [
           { at: -0.24, run: [925, 690] },
-          { at: 0.95, cast: ULT_SLOT, aim: "boss" },
+          { at: 1.05, cast: ULT_SLOT, aim: "boss" },
         ],
       },
       {
@@ -161,7 +161,7 @@ const FIGHTS: Record<string, Fight> = {
         starts: [760, 560],
         acts: [
           { at: -0.5, run: [690, 710] },
-          { at: 0.3, cast: ULT_SLOT, aim: "boss" },
+          { at: 0.38, cast: ULT_SLOT, aim: "boss" },
           { at: 1.05, run: [705, 635] },
         ],
       },
@@ -324,13 +324,13 @@ const FIGHTS: Record<string, Fight> = {
         stagger: 96.5,
       },
     },
-    seconds: 2.75,
+    seconds: 2.6,
     blow: 0.86,
     path: [
       [0, 800, 540, 780],
       [0.9, 800, 540, 780],
       [1.5, 790, 540, 740],
-      [2.75, 785, 520, 690],
+      [2.6, 785, 520, 690],
     ],
     actors: [
       {
@@ -340,7 +340,7 @@ const FIGHTS: Record<string, Fight> = {
         acts: [
           { at: -0.1, run: [655, 650] },
           { at: 1.3, run: [650, 500] },
-          { at: 1.95, cast: ULT_SLOT, aim: [885, 420] },
+          { at: 1.82, cast: ULT_SLOT, aim: [885, 420] },
         ],
       },
       {
@@ -409,7 +409,7 @@ const FIGHTS: Record<string, Fight> = {
         acts: [
           { at: 0.2, run: [1390, 740] },
           { at: 1.75, jump: true },
-          { at: 2.45, cast: ULT_SLOT, aim: "boss" },
+          { at: 2.6, cast: ULT_SLOT, aim: "boss" },
         ],
       },
       {

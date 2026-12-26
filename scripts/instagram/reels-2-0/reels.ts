@@ -4,7 +4,7 @@
  * edit.ts and sound.spec.ts.
  */
 import { token } from "../../tiktok/tokens";
-import { beatFrames, songFrom } from "./beats";
+import { onBeats, songFrom } from "./beats";
 import { CHAMPION_REELS } from "./champion-reels";
 import { STOP_BEATS } from "./lineup-layout";
 import { FPS } from "./plan";
@@ -15,20 +15,31 @@ import { ELEMENTS } from "./words";
 const { until, beats } = cutsOn("pvp-alt");
 const PARADE = ELEMENTS.length * STOP_BEATS;
 
-/** Reel 2: each boss's blow falls on a bar, two beats after its cut. */
-const raid = cutsOn("raid");
-/** Every raid scene's first blow lands on this frame of its film (scenes.ts). */
-const RAID_BLOW = Math.round(2 * beatFrames("raid"));
-const BOSSES = [
-  "tidelotl",
-  "inkpurr",
-  "snoozaku",
-  "prismell",
-  "storm-twins",
-] as const;
-/** The beats the first boss stays, each one after, and the last. */
-const STAY = { first: 6, each: 4, last: 8 };
-const LAST = STAY.first + BOSSES.length * STAY.each;
+/**
+ * Reel 2: each boss's fight from this second of its film, for so many beats.
+ * Each blow falls on a beat of the song, or halfway between two.
+ */
+const BOSS_SHOTS: {
+  film: string;
+  from: number;
+  beats: number;
+  /** Its loudest moment against the song's level (dB), if not 0. */
+  sound?: number;
+}[] = [
+  // Its bonk opens the Reel, well under its last thunder: the shot is raised.
+  { film: "cragmuff-charge", from: 0.243, beats: 9, sound: 3 },
+  { film: "tidelotl-dive", from: 0, beats: 7 },
+  { film: "inkpurr-pulse", from: 0, beats: 7 },
+  { film: "snoozaku-stars", from: 0, beats: 7 },
+  // Out before the wraith swings again, hidden by the shell.
+  { film: "prismell-lance", from: 0.214, beats: 5 },
+  { film: "storm-twins-clap", from: 0, beats: 6 },
+  { film: "lumiwick-fire", from: 0.036, beats: 8 },
+];
+const bossSeconds = onBeats(
+  "raid",
+  BOSS_SHOTS.map((shot) => shot.beats),
+);
 
 export const REELS: Record<string, Reel> = {
   "1-roster": {
@@ -79,47 +90,35 @@ export const REELS: Record<string, Reel> = {
     end: { colour: token("--el-fire"), seconds: 2.2, cut: true },
   },
   "2-raid-bosses": {
-    // Bar 20 is where the song breaks loose: the ram lands on it.
-    song: { track: "raid", from: songFrom("raid", 20 * 4, BLOW) },
+    // Bar 20 is where the song breaks loose: the ram meets the stone on it,
+    // two beats in.
+    song: {
+      track: "raid",
+      from: songFrom("raid", 20 * 4 - 2, 0),
+    },
     hits: [PLAY_FREE],
-    shots: [
-      {
-        film: "raid-cragmuff",
-        from: (RAID_BLOW - BLOW) / FPS,
-        seconds: raid.until(STAY.first),
-        sound: 1,
-      },
-      ...BOSSES.map((boss, i) => ({
-        film: `raid-${boss}`,
-        from: 0,
-        seconds: raid.beats(
-          STAY.first + i * STAY.each,
-          STAY.first + (i + 1) * STAY.each,
-        ),
-        cut: true,
-        // The twins' warning calls louder than their cymbals.
-        sound: boss === "storm-twins" ? 4 : 0,
-      })),
-      {
-        film: "raid-lumiwick",
-        from: 0,
-        seconds: raid.beats(LAST, LAST + STAY.last),
-        cut: true,
-        sound: 1,
-      },
-    ],
+    shots: BOSS_SHOTS.map(({ film, from, sound = 0 }, i) => ({
+      film,
+      from,
+      seconds: bossSeconds[i],
+      cut: i > 0,
+      sound,
+    })),
     lines: [
       {
         text: "Tiny team. Big problem.",
         on: [0, 0],
+        stays: 1.15,
       },
       {
         text: "7 giant bosses. Bring snacks.",
-        on: [1, 5],
+        on: [1, 1],
+        stays: 1.6,
       },
       {
         text: "Go solo, or grab 3 friends.",
         on: [6, 6],
+        stays: 1.6,
       },
     ],
     end: { colour: token("--mode-raids"), seconds: 2.2, cut: true },

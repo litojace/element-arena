@@ -119,16 +119,19 @@ Any other Reel is the same without its line-up: `cast.ts`, `record.spec.ts`,
 
 ## Reel 2
 
-Four friends (Easy bots, basic attacks only) against each of the
-seven raid bosses, one attack each, two for the first and the last. The boss
-stands where `raid-scenes.ts` puts it and attacks only on cue, so each blow
-falls two beats after its cut. Prismell's is its light shield bursting: the
-script answers the relay at once, as if the party had carried the light over.
+Seven scripted fights (`raid-fights.ts`), one small story each: the boss's
+attack, the step out of it, then one answer at a time from four friends. All 18
+champions play, nobody more than twice, no move twice
+(`tests/unit/reels-2-0-raid-cast.test.ts`).
 
-The party strikes in volleys (`volleys`), with a rest between. Snoozaku's stars
-fall in a ring wider than the usual picture, so its shot stands further back, with three friends on the ring. Read
-that shot with the words over it: the front stars and the nightcap leave
-little room under the line.
+`BOSS_SHOTS` in `reels.ts` is the cut: how many beats of the song each fight
+stays, and where in its film it starts, so that its blow falls on a beat or
+halfway between two. The first ram meets its stone on bar 20, where the song
+breaks loose. The song steps back for each boss's blow, at the impact the game
+tells of (`blowsOf` in `boss.ts`), not when the attack sets off.
+
+A boss's wince lasts 0.3 s after a hit: a shot that ends on it is cut within
+that time (Lumiwick's, the last picture before the card).
 
 The cover is its own shot, `raid-cover`: the ram's stomp with the four friends
 standing between the slabs, which the game draws see-through over whoever is

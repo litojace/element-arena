@@ -11,13 +11,16 @@ import {
   framesOf,
 } from "../../scripts/instagram/reels-2-0/timing";
 
-describe.each(Object.entries(REELS))("Reel %s", (_, reel) => {
+/** The seconds a Reel may run, where not 18: seven bosses need more. */
+const LONGEST: Record<string, number> = { "2-raid-bosses": 25 };
+
+describe.each(Object.entries(REELS))("Reel %s", (name, reel) => {
   const cuts = cutsOf(reel);
 
-  it("runs 10 to 18 seconds and ends on its end card", () => {
+  it("runs 10 seconds to its longest and ends on its end card", () => {
     const seconds = framesOf(cuts) / FPS;
     expect(seconds).toBeGreaterThanOrEqual(10);
-    expect(seconds).toBeLessThanOrEqual(18);
+    expect(seconds).toBeLessThanOrEqual(LONGEST[name] ?? 18);
     expect(cuts.at(-1)!.film).toBe(END);
   });
 
