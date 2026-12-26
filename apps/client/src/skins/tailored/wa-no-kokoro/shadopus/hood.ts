@@ -213,7 +213,7 @@ const TAILS = {
   a: "M0 -2Q12 -9 25 -6Q32 -3 40 -8Q38 1 30 5Q18 5 0 5Z",
   b: "M0 0Q10 4 18 13Q22 20 31 22Q24 28 15 24Q6 16 -3 6Z",
 };
-const tails = (k: Kit, [x, y]: Pt, way: 1 | -1) =>
+const tails = (k: Kit, [x, y]: Pt, way: 1 | -1, size = 1) =>
   group(
     k.form(
       TAILS.b,
@@ -225,7 +225,7 @@ const tails = (k: Kit, [x, y]: Pt, way: 1 | -1) =>
         clothFill(k, "taila", DUSK, [0, -8, 30, 6]),
         line("M4 1Q16 -3 26 -1.4Q32 -1 36 -4", DUSK.deep, 1.3, 0.8),
       ),
-    `translate(${x} ${y}) scale(${way} 1)`,
+    `translate(${x} ${y}) scale(${way * size} ${size})`,
   );
 const knot = ([x, y]: Pt) =>
   group(
@@ -241,7 +241,8 @@ export const behind = (dir: RedesignView) => (k: Kit) =>
   dir === "down"
     ? tails(k, [138, 86], 1)
     : dir === "left"
-      ? tails(k, [140, 88], 1)
+      ? // Inside its picture's frame.
+        tails(k, [140, 88], 1, 0.92)
       : "";
 export const hood = (dir: RedesignView) => (k: Kit) => {
   const band = smooth(BAND[dir], false);
