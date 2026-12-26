@@ -187,6 +187,68 @@ async function bubbleFits(page: Page) {
   }, bubble);
 }
 
+test("on a slow phone the line waits for the end of the fighter's own scene", async ({
+  browser,
+}) => {
+  test.setTimeout(120_000);
+  const context = await browser.newContext({
+    viewport: { width: 568, height: 320 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  try {
+    const page = await context.newPage();
+    const errors = await openLobby(page);
+    await expect(page.locator(art)).toHaveClass(/is-ready/, {
+      timeout: 30_000,
+    });
+    // The Lobby's camera steps back while the scene plays, by the stage's
+    // clock, which counts 250 ms a frame at most (frame-time.ts): in frames of
+    // 380 ms it runs a third behind the wall's. The line came by the wall's,
+    // onto a stage still small, and lay over the rail once it had grown back.
+    const slow = await page.evaluate(
+      async ({ tap, bubble, victory }) => {
+        const figure = document.querySelector("#lobby-fighter")!,
+          line = document.querySelector<HTMLElement>(bubble)!,
+          real = Math.random,
+          picks = [0.99, victory];
+        let spinning = true;
+        const spin = () => {
+          const from = performance.now();
+          while (performance.now() - from < 380);
+          if (spinning) requestAnimationFrame(spin);
+        };
+        Math.random = () => picks.shift() ?? real();
+        document.querySelector<HTMLElement>(tap)!.click();
+        Math.random = real;
+        requestAnimationFrame(spin);
+        let steppedBack = false;
+        while (line.hidden) {
+          steppedBack ||= getComputedStyle(figure).scale !== "none";
+          await new Promise((done) => setTimeout(done));
+        }
+        spinning = false;
+        return { steppedBack, scale: getComputedStyle(figure).scale };
+      },
+      {
+        tap,
+        bubble,
+        victory:
+          (COMMON_QUIPS.findIndex((q) => q.key === "quips.common.thanks") +
+            0.5) /
+          COMMON_QUIPS.length,
+      },
+    );
+    expect(slow.steppedBack, "the camera stepped back").toBe(true);
+    expect(slow.scale, "as the line comes").toBe("none");
+    await settle(page);
+    expect((await bubbleFits(page)).hits).toEqual([]);
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
+
 for (const size of [
   { name: "1440x900", width: 1440, height: 900, phone: false },
   { name: "852x393-island", width: 852, height: 393, phone: true },
