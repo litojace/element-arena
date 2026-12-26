@@ -204,6 +204,17 @@ same heroes every time). For every Reel that shows a fight (a boss, a duel,
 - the heroes change from Reel to Reel: don't bring the same team to each
   boss. Check the last few fight Reels' casts before picking one.
 
+**What we see happen is heard** (owner, 25 Dec, of the New Year Reel:
+"reel new year ko có âm thanh pháo bông nổ ra à"). Under the song, every
+Reel carries the sounds of what happens on screen (a firework's boom and
+crackle, a fuse, a splash, a skill landing): the game's own sounds where it
+has them, else layered noise and body with a short outdoor echo, never a
+plain beep. The song still leads: duck it a few dB for half a second only
+under the one big moment, level the mix to -14 LUFS with its true peak
+under -1 dB, and list each sound's onset against the frames
+(`scripts/instagram/new-year-reel/sounds.py` does all of this from the
+film's own moments).
+
 **Reel 29, Goldmend** (Mon 28 Dec 5:40 PM PT, approved 21 Dec): `REEL=goldmend`
 (make-reel.py) over `REEL_SKINS=pyranda-goldmend:pyranda,glacelle-goldmend:glacelle,halcyra-goldmend:halcyra`
 (skins.spec.ts) and `MUSIC_SECONDS=38` (music.spec.ts, as long as the Reel or
