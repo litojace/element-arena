@@ -9,6 +9,7 @@ import { drawnMemory } from "./drawn-memory";
 import { standHidingNoOne } from "./fighter-spots";
 import { edgeLeft, floorEdge } from "./floor-edge";
 import { SQ, onRing, type Pt } from "./solids";
+import { comesIn, givesWay } from "./still-fade";
 import {
   bowing,
   hoodLight,
@@ -66,6 +67,8 @@ interface Hunt extends Taking {
   fly: Pt;
   face: number;
   time: number;
+  /** When it was first drawn (the engine's time, ms). */
+  since: number;
   /** Its scythe's side, following its face: -1 to 1. */
   turn: number;
   /** Its latest blow: when it began (seconds of its life), from which side. */
@@ -83,6 +86,7 @@ const hunts = drawnMemory(
     turn: 1,
     age: 0,
     time: fxFor(scene).time,
+    since: fxFor(scene).time,
   }),
   (scene, z, kept) => goDown(scene, z, kept),
 );
@@ -133,6 +137,20 @@ function slit(fx: Fx, x: number, y: number, wide: number, open: number) {
   );
 }
 
+/** Seconds its bob and its cloak run on. Reduce motion holds them. */
+const stillTime = (fx: Fx, time: number) => (fx.reduced ? 0 : time);
+/** How much of it is out of the floor as it is let go. */
+const HALF_OUT = 0.42;
+/** It comes up behind Duskveil, `up` 0 to 1 of the way to there. */
+const climbing = (fx: Fx, at: Pt, up: number, time: number, alpha: number) =>
+  wraithFigure(
+    fx.stand(at.y - 17),
+    pose(at, up * HALF_OUT, { x: 0, y: 0 }, 1, time, 0),
+    [at, at],
+    up,
+    alpha,
+  );
+
 function windup(
   g: G,
   _a: Ability,
@@ -154,16 +172,7 @@ function windup(
   fx.glow(x, floor, 24 + 34 * k, WRAITH.cold, 0.25 + 0.3 * k, true);
   const up = smoothstep(0.35, 1, k);
   if (up > 0)
-    wraithFigure(
-      fx.stand(y - 17),
-      pose({ x, y }, up * 0.42, { x: 0, y: 0 }, 1, now / 1000),
-      [
-        { x, y },
-        { x, y },
-      ],
-      up,
-      Math.min(1, up * 3),
-    );
+    climbing(fx, { x, y }, up, stillTime(fx, now / 1000), Math.min(1, up * 3));
   if (fx.lavish)
     fx.trail("wraith-call", 0.05, () =>
       fx.burst({
@@ -264,8 +273,11 @@ function zone(g: G, z: Zone, progress: number, now: number) {
     born = z.born ?? z.until - z.ability.duration,
     life = Math.max(0.1, z.until - born),
     t = lifeOf(z, progress) * life,
-    time = now / 1000,
-    up = fx.reduced ? 1 : 0.42 + 0.58 * ease(Math.min(1, t / CLIMB)),
+    time = stillTime(fx, now / 1000),
+    seen = (fx.time - kept.since) / 1000,
+    up = fx.reduced
+      ? 1
+      : HALF_OUT + (1 - HALF_OUT) * ease(Math.min(1, t / CLIMB)),
     shown = smoothstep(0, 0.12, t);
   follow(kept, z, fx.time);
   noticeReap(scene, kept, z, fx.time);
@@ -283,7 +295,12 @@ function zone(g: G, z: Zone, progress: number, now: number) {
     blow = fx.reduced ? undefined : blowNow(z, kept, born, t, bow.down),
     rear = standsAt(fx, z, p);
   if (blow) cutAir(fx, z, blow, rear);
-  armed(fx, { z, p, turn: kept.turn, ring: z, blow, rear, light: bow.light });
+  // Under the whole figure, which hides it as it comes.
+  if (fx.reduced) climbing(fx, kept.at, 1, time, givesWay(seen));
+  armed(fx, {
+    ...{ z, p, turn: kept.turn, ring: z, blow, rear, light: bow.light },
+    alpha: fx.reduced ? comesIn(seen) : 1,
+  });
   // Its light comes on once the hood has climbed clear of Duskveil's head.
   const clear = smoothstep(0.65, 1, up);
   hoodLight(fx, rear, p, { ...bow, light: bow.light * clear });
@@ -411,8 +428,9 @@ function goDown(scene: Phaser.Scene, z: Zone, kept: Hunt) {
       fly = fx.reduced
         ? { x: 0, y: 0 }
         : { x: kept.fly.x * calm, y: kept.fly.y * calm },
+      time = stillTime(fx, began + k * seconds),
       bow = bowing(kept, fx.time),
-      p = pose(z, 1, fly, kept.turn, began + k * seconds, bow.down),
+      p = pose(z, 1, fly, kept.turn, time, bow.down),
       rear = standsAt(fx, z, p),
       figure = { z, p, turn: kept.turn, rear, light: bow.light };
     reach(fx, z, edgeLeft(k * seconds));

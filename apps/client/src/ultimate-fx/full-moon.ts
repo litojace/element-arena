@@ -170,10 +170,16 @@ function warning(fx: Fx, at: Pt, r: number, color: number, k: number) {
   floorRing(g, at, r, 3, mixColour(color, 0xffffff, 0.3), 1);
 }
 
-/** The moon on its way down, `k` 0 to 1 of the fall. */
+/** How deep it lies where it landed: half in the floor. */
+const PRESSED = 0.5;
+/**
+ * The moon on its way down, `k` 0 to 1 of the fall. With Reduce motion
+ * nothing falls: it fades in where it will lie.
+ */
 function falling(fx: Fx, at: Pt, r: number, color: number, k: number) {
   if (k <= 0) return;
-  const up = HIGH * (1 - k * k),
+  const still = fx.reduced,
+    up = still ? 0 : HIGH * (1 - k * k),
     c = { x: at.x, y: at.y - up },
     ball = r * ROUND,
     // Before the rocks behind that ground, behind everyone on it, and never
@@ -188,7 +194,7 @@ function falling(fx: Fx, at: Pt, r: number, color: number, k: number) {
     );
   // The light it drags behind it, all of it caught up as it lands.
   const drags = smoothstep(0, 0.4, k) * (1 - smoothstep(0.72, 1, k));
-  if (!fx.reduced && drags > 0)
+  if (!still && drags > 0)
     for (const [w, long] of [
       [0.9, 1.5],
       [0.55, 2.1],
@@ -205,10 +211,10 @@ function falling(fx: Fx, at: Pt, r: number, color: number, k: number) {
     g,
     c,
     ball,
-    0,
+    still ? PRESSED : 0,
     color,
-    smoothstep(0, 0.3, k),
-    0.6 * smoothstep(0.6, 1, k),
+    still ? smoothstep(0.15, 1, k) : smoothstep(0, 0.3, k),
+    still ? 0.6 : 0.6 * smoothstep(0.6, 1, k),
   );
 }
 
@@ -267,7 +273,7 @@ export const moonLeaves: NonNullable<FxKit["cast"]>[string] = (
     drag: 2.6,
   });
 
-/** It lands, sits a beat, and sinks. */
+/** It lands, sits a beat, and sinks; with Reduce motion it fades instead. */
 const SITS = 1150;
 /** With no wind-up (Harvest Moon) it still comes down, this quickly (ms). */
 const DROP = 100;
@@ -327,17 +333,20 @@ export function moonLands(
     const ms = whole * (drop + sits);
     if (ms < drop) {
       fx.essential(() => floorRing(fx.floorSolid, at, r, 5, CREAM, 1));
-      return falling(fx, at, r, color, 0.7 + (0.3 * ms) / drop);
+      const k = ms / drop;
+      return falling(fx, at, r, color, fx.reduced ? k : 0.7 + 0.3 * k);
     }
     const k = (ms - drop) / sits,
       g = fx.ground,
       sink = smoothstep(0.34, 0.86, k),
+      stays = fx.reduced ? 1 - smoothstep(0.55, 1, k) : 1,
       // Pressed in by the blow, and back up a little.
-      press = 0.5 + 0.09 * Math.sin(Math.min(1, k / 0.16) * Math.PI),
+      press = PRESSED + 0.09 * Math.sin(Math.min(1, k / 0.16) * Math.PI),
       // Into the floor in the first 0.04 s: it never turns flat in one frame.
-      sunk =
-        (press + (1 - press) * sink) *
-        smoothstep(-0.02, 0.04, ((ms - drop) / 1000) * (fx.reduced ? 9 : 1));
+      sunk = fx.reduced
+        ? PRESSED
+        : (press + (1 - press) * sink) *
+          smoothstep(-0.02, 0.04, (ms - drop) / 1000);
     fx.essential(() => {
       // The ground it hit, at its real edge, as the blow lands.
       const lit = 1 - smoothstep(0.04, 0.3, k);
@@ -349,21 +358,20 @@ export function moonLands(
       [1.12, 0.16],
       [1.05, 0.24],
     ])
-      g.fillStyle(INK, share * (1 - smoothstep(0.8, 0.95, k))).fillEllipse(
-        x + 4,
-        y + 5,
-        s.w * 2 * wide,
-        s.w * 2 * SQ * wide,
-      );
+      g.fillStyle(
+        INK,
+        share * stays * (1 - smoothstep(0.8, 0.95, k)),
+      ).fillEllipse(x + 4, y + 5, s.w * 2 * wide, s.w * 2 * SQ * wide);
     moonBall(
       g,
       at,
       r * ROUND,
       sunk,
       color,
-      1,
+      stays,
       0.6 * (1 - smoothstep(0.06, 0.32, k)),
     );
+    if (fx.reduced) return;
     // Rings: one from the blow, two more as the floor closes over it.
     for (const [from, to] of [
       [0.42, 0.88],

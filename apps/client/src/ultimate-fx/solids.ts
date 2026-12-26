@@ -1,4 +1,4 @@
-import type { Ability } from "@arena/shared";
+import { blinkLanding, type Ability } from "@arena/shared";
 import { mixColour } from "../animation/colour-cycle";
 import type { Fx } from "../fx-engine";
 import type { G } from "../fx-kits";
@@ -190,6 +190,12 @@ export function floorBand(
   );
 }
 
+/** What the server stops short of a wall on its way; the rest goes over. */
+const STOPS_SHORT: ReadonlySet<Ability["kind"]> = new Set([
+  "blink",
+  "lure",
+  "garden",
+]);
 /** Where a leap or a throw comes down: toward the aim, up to its range. */
 export const landingOf = (
   a: Ability,
@@ -200,6 +206,7 @@ export const landingOf = (
   aimY: number,
 ): Pt => {
   const d = Math.min(a.range || 0, Math.hypot(aimX - x, aimY - y));
+  if (STOPS_SHORT.has(a.kind)) return blinkLanding({ x, y }, angle, d);
   return { x: x + Math.cos(angle) * d, y: y + Math.sin(angle) * d };
 };
 

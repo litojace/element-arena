@@ -12,6 +12,7 @@ import { TAU, ease, hash, type Follow, type G, type Shot } from "../fx-kits";
 import { clamp01, pop } from "../skins/fx-timing";
 import { standHidingNoOne } from "./fighter-spots";
 import { SQ, floorRing, footShade, onRing, type Pt } from "./solids";
+import { comesIn } from "./still-fade";
 
 /**
  * Wombolder · Landslide: "A long, unstoppable charge that erupts on impact."
@@ -45,6 +46,8 @@ const BREAKS = 1.25;
 /** How far the crest has rolled `t` seconds after it broke, 0 to 1. */
 const rolledBy = (fx: Fx, t: number) =>
   fx.reduced ? 1 : ease(clamp01(t / 0.42));
+/** Reduce motion: it doesn't roll, so it comes with a fade instead. */
+const shownAt = (fx: Fx, t: number) => (fx.reduced ? comesIn(t) : 1);
 /** How far out that is, over a blast of `r`. */
 const crestAt = (r: number, rolled: number) => r * (0.2 + 0.74 * rolled);
 
@@ -363,7 +366,9 @@ export function landslideRuns(
       buried =
         charge.metAt === undefined
           ? Infinity
-          : charge.metAt - crestAt(a.explosion ?? BLAST, rolledBy(fx, broken));
+          : charge.metAt -
+            crestAt(a.explosion ?? BLAST, rolledBy(fx, broken)) *
+              shownAt(fx, broken);
     furrow(
       fx,
       { x, y: y + FEET - 3 },
@@ -379,9 +384,10 @@ export function landslideRuns(
       angle,
       0.5 + 0.5 * smoothstep(0, 0.6, head / a.range),
       fx.reduced ? 0 : t * 1000,
-      brokeAt === undefined
-        ? 1 - smoothstep(0, SETTLES, since)
-        : 1 - smoothstep(0, BROKEN, broken),
+      shownAt(fx, t) *
+        (brokeAt === undefined
+          ? 1 - smoothstep(0, SETTLES, since)
+          : 1 - smoothstep(0, BROKEN, broken)),
     );
     if (since > 0 || fx.reduced) return;
     fx.trail(`ls${charge.born}`, 0.03, () => {
@@ -464,7 +470,8 @@ export function landslideBreaks(
   shot(lasts * 1000, (k) => {
     const t = k * lasts,
       rolled = rolledBy(fx, t),
-      left = 1 - smoothstep(0.55, 1, k),
+      shown = shownAt(fx, t),
+      left = shown * (1 - smoothstep(0.55, 1, k)),
       { rim, buried } = heals(k),
       spread = crestAt(r, rolled);
     // The floor it buries: dark and torn at its rim, and dry and pale in the
@@ -475,7 +482,7 @@ export function landslideBreaks(
       [0.76, mixColour(SOIL, DRY, 0.5), 0.85],
       [0.64, DRY, 0.85],
     ])
-      fx.ground.fillStyle(c, alpha * buried).fillPoints(
+      fx.ground.fillStyle(c, alpha * buried * shown).fillPoints(
         Array.from({ length: 36 }, (_, i) =>
           onRing(
             x,
@@ -487,7 +494,7 @@ export function landslideBreaks(
         true,
       );
     fx.essential(() => {
-      const edge = 1 - smoothstep(0.35, 0.65, t);
+      const edge = shown * (1 - smoothstep(0.35, 0.65, t));
       floorRing(fx.floorSolid, at, r, 7, INK, 0.55 * edge);
       floorRing(fx.floorSolid, at, r, 3.4, SAND, edge);
     });
@@ -512,7 +519,7 @@ export function landslideBreaks(
             high,
             Math.cos(h.a) * (4 + 14 * (1 - rolled)),
             h.seed,
-            rim,
+            rim * shown,
           ),
       });
     }
