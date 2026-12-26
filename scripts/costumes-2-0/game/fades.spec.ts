@@ -39,18 +39,22 @@ for (const id of COSTUMED)
       await page.goto("/faded-figures");
       await showAskedCast(page);
       await page.evaluate(
-        async ({ id, floor, strengths }) => {
+        async ({ id, skin, floor, strengths }) => {
           // Shows what the page was asked for.
           await import("/redesign.ts" as string);
           const { fadedFigures } = await import("/faded-figures.ts" as string);
-          const skin = { skin: costumeOf(id), stage: 3 };
           const stage = await fadedFigures(
             strengths.map((_, i) => ({ id, skin, x: 200 + i * 200, y: 260 })),
             { floor },
           );
           stage.pixels(strengths);
         },
-        { id, floor, strengths: STRENGTHS },
+        {
+          id,
+          skin: { skin: costumeOf(id), stage: 3 },
+          floor,
+          strengths: STRENGTHS,
+        },
       );
       await page.screenshot({ path: join(OUT, `fade-${id}-${name}.png`) });
     });

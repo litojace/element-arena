@@ -64,12 +64,12 @@ async function join3(page: Page) {
       const w = window as any;
       w.__plaza.setZoom(1.8);
       w.__plazaPosition(you.x, you.y);
-      trial.forEach((id, i) => {
+      trial.forEach(({ id, skin }, i) => {
         w.__plazaWorld.join(`trial-${id}`, `acct-trial-${id}`, {
           name: id,
           level: 7,
           character: id,
-          skin: { skin: costumeOf(id), stage: 3 },
+          skin: { skin, stage: 3 },
         });
         Object.assign(w.__plazaWorld.bodyOf(`trial-${id}`), {
           x: at.x + (i - 1) * apart,
@@ -77,7 +77,12 @@ async function join3(page: Page) {
         });
       });
     },
-    [[...COSTUMED], AT, APART, YOU] as const,
+    [
+      COSTUMED.map((id) => ({ id, skin: costumeOf(id) })),
+      AT,
+      APART,
+      YOU,
+    ] as const,
   );
   // Standing, each is one picture; its limbs are made the first time it moves.
   await all(page, "sprite");
