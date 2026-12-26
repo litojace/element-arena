@@ -1,4 +1,5 @@
 import type { CharacterId } from "@arena/shared";
+import { DRAWN_WIDE } from "../../champion-redesign/plush/closed-mitt";
 import type { Spine } from "../../champion-redesign/plush/materials";
 import type { ArmPose } from "../../champion-redesign/registry";
 import { SUNBARA_ARMS } from "./folded-arms";
@@ -40,8 +41,6 @@ export const fistOverPaw = (wide: number) => {
     t = Math.min(1, Math.max(0, (wide - FROM_WIDE) / (TO_WIDE - FROM_WIDE)));
   return ordinary + (large - ordinary) * t;
 };
-/** How wide every hand of this kit is drawn across, before it is sized. */
-export const DRAWN_WIDE = 16;
 /**
  * How large a costume draws a hand of its champion. It follows from the
  * champion alone (owner, 26 Dec 2026: the paw that holds looked small beside

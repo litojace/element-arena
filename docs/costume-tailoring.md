@@ -153,6 +153,11 @@ over it hid the arm that casts.
   fist on the line between the stick's `foot` and `top`, so move the stick to move the
   fist. Say `crossed: true` on the paw where a bracer, or the thing itself, lies over
   the wrist: there the mitt keeps its line.
+- **Astrabun's own bare paw holds its mallet the same way** (owner, 26 Dec 2026:
+  "giữ mẫu A"): the mitt from the front, arm and fist in one outline from the side
+  and behind (`plush/mallet-in-paw.ts`; where it closes, `plush/mallet-grip.ts`).
+  The default look and the skins with bare arms show it; one with sleeves draws its
+  own. The mitt itself is `plush/closed-mitt.ts`, one drawing for both.
 - **No paw has a thumb**, open or closed, from any side (owner, 26 Dec 2026: "Thôi bỏ
   ngón cái"). The kit draws none: never add one in a costume.
 - `lean` points to the first finger's end of the fist, where a blade, a brush or a fan
