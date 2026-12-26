@@ -12,7 +12,12 @@ export interface HurtCue {
   /** Its hurt face is on, held; a still picture leaves it to the flinch. */
   hurtFace?: boolean;
 }
-export const showsHurt = (c: HurtCue) => c.hurtFace ?? c.hurt > FACE_FROM;
+/**
+ * Whether a boss puts on its hurt face over the one it wears now. A stunned
+ * boss stays dizzy: a hit then only squashes and flashes it.
+ */
+export const showsHurt = (c: HurtCue, face: string) =>
+  face !== "dizzy" && (c.hurtFace ?? c.hurt > FACE_FROM);
 
 /**
  * A boss's answer to being hit, from its health alone: one for every boss. The

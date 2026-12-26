@@ -763,7 +763,7 @@ export function lumiwickPose(c: LumiCue): LumiPose {
     P.lean += Math.sin(clock * 2.1) * 0.05 * live;
   }
   // a hit: a flinch on top of whatever it is doing
-  if (showsHurt(c) && !c.dead && !c.reduced) {
+  if (showsHurt(c, P.expr) && !c.dead && !c.reduced) {
     P.expr = "hurt";
     P.mouth = "o";
   }
