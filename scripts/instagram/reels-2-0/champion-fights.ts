@@ -9,61 +9,59 @@ import type { Scene } from "./scene";
 import { scripted, type Fight } from "./scripted";
 
 const FIGHTS: Record<string, Fight> = {
-  // Three go for the shy one. It backs off, and lets the chestnuts talk: one
-  // each, one after the other.
+  // Three chase the shy one, from three sides. It turns round and lets the
+  // chestnuts talk: one each, one after the other, as they run in.
   "pyranda-rush": {
     on: { arena: "crystal-hollow" },
-    seconds: 3.4,
+    seconds: 2.45,
     blow: 1.43,
-    over: [615, 430],
-    high: [860, 830],
+    path: [
+      [0, 590, 490, 720],
+      [0.6, 590, 450, 720],
+      [1.35, 590, 450, 720],
+      [1.7, 600, 535, 720],
+      [2, 600, 535, 720],
+      [2.4, 590, 480, 710],
+    ],
     actors: [
       {
         name: "marron",
         champion: "pyranda",
-        starts: [615, 410],
+        starts: [500, 410],
         acts: [
-          { at: 0, run: [615, 320] },
-          { at: 0.45, cast: ULT_SLOT, aim: [615, 900] },
+          { at: 0, run: [465, 290] },
+          // Down past its side: what falls stays clear of its face.
+          { at: 0.45, cast: ULT_SLOT, aim: [685, 760] },
           // A shy little step towards us.
-          { at: 2.2, run: [627, 335] },
+          { at: 2.05, run: [485, 345] },
         ],
       },
-      // The first chestnut's: right behind it, it gets a blow in.
       {
         name: "inkling",
         champion: "shadopus",
         side: 1,
-        starts: [555, 600],
+        starts: [650, 760],
         acts: [
-          { at: -0.1, run: [565, 430] },
-          { at: 0.85, strike: "me" },
-          { at: 1.15, strike: null },
-          { at: 2, run: [470, 560] },
+          { at: 0, run: [495, 360] },
+          { at: 1.5, run: [445, 510] },
         ],
       },
-      // The third's: it throws from afar.
-      {
-        name: "skye",
-        champion: "halcyra",
-        side: 1,
-        starts: [570, 850],
-        acts: [
-          { at: 0, run: [532, 748] },
-          { at: 0.6, strike: "me" },
-          { at: 0.75, strike: null },
-          { at: 2.3, run: [440, 790] },
-        ],
-      },
-      // The second's, hurt already: it runs right into it.
+      // Hurt already: this one is knocked out.
       {
         name: "napsack",
         champion: "mossloth",
         side: 1,
         health: 0.1,
         falls: true,
-        starts: [800, 690],
-        acts: [{ at: 0.1, run: [715, 612] }],
+        starts: [825, 880],
+        acts: [{ at: 0, run: [555, 500] }],
+      },
+      {
+        name: "boomer",
+        champion: "wombolder",
+        side: 1,
+        starts: [200, 850],
+        acts: [{ at: 0, run: [700, 690] }],
       },
     ],
   },

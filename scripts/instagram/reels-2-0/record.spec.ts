@@ -21,9 +21,9 @@ import { SCENES } from "./scenes";
 
 const stills = Number(process.env.STILLS) || 0;
 /** The scene's camera (camera.ts), counted from the game's own zoom. */
-async function cameraFor(page: Page, { camera }: Scene, where: Spot[][]) {
-  const own = (await cameraView(page)).height / camera.widest;
-  return track(camera, where).map((s) => ({ ...s, z: s.z * own }));
+async function cameraFor(page: Page, scene: Scene, where: Spot[][]) {
+  const own = (await cameraView(page)).height / scene.camera.widest;
+  return track(scene, where).map((s) => ({ ...s, z: s.z * own }));
 }
 
 for (const name of process.env.SCENES?.split(",") ?? Object.keys(SCENES))

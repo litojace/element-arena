@@ -1,7 +1,7 @@
 /**
  * The 2.0 Reels' words (README.md here), as pages the size of the frame, in
- * the look of the launch Reel (../launch-reel/words.ts): Anton capitals in
- * ink on a cream plate, its edge in the colour of what is on screen.
+ * the launch Reel's type (../launch-reel/words.ts): bare Anton capitals with
+ * an ink outline, since nobody presses them (CLAUDE.md, "Drop the ink box").
  */
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { token } from "../../tiktok/tokens";
@@ -11,7 +11,6 @@ import {
   PAPER,
   WORDMARK,
   deep,
-  edgeFill,
   raysOn,
   shell,
 } from "../launch-reel/words";
@@ -36,22 +35,19 @@ export const championsOf = (e: Element) =>
   Object.values(CHARACTERS)
     .filter((c) => c.element.toLowerCase() === e)
     .map((c) => c.id as CharacterId);
-export const EVERY_ELEMENT = ELEMENTS.map(elementColour);
 
-/** A line on a plate: its words, its edge's colours, and how far down it sits. */
-export type Line = { text: string; edge: string[]; top?: number };
+/** A line: its words, and how far down it sits. */
+export type Line = { text: string; top?: number };
 
 /** As big as the safe zone's width takes, never past this. */
 const SIZE = { most: 96, perLetter: 0.47 };
-export function linePage({ text, edge, top = KEEP.top + 26 }: Line) {
+export function linePage({ text, top = KEEP.top + 20 }: Line) {
   const size = Math.min(
     SIZE.most,
-    Math.floor((KEEP.right - KEEP.left - 110) / (text.length * SIZE.perLetter)),
+    Math.floor((KEEP.right - KEEP.left - 60) / (text.length * SIZE.perLetter)),
   );
   return shell(
-    `<div style="position:absolute;left:${KEEP.left + 6}px;top:${top}px;transform:rotate(-1.6deg);transform-origin:left center" data-keep="line">
-       <div class="plate"><i style="background:${edgeFill(edge)}"></i><div class="words" style="font-size:${size}px;line-height:1.2;padding:${0.2 * size}px ${0.46 * size}px ${0.14 * size}px ${0.38 * size}px">${text}</div></div>
-     </div>`,
+    `<div style="position:absolute;left:0;width:1080px;top:${top}px;text-align:center"><span class="words" data-keep="line" style="display:inline-block;white-space:nowrap;padding:0 14px;font-size:${size}px;line-height:1.3;color:${PAPER};-webkit-text-stroke:${Math.round(size * 0.16)}px ${INK};paint-order:stroke fill;text-shadow:0 5px 0 ${INK}">${text}</span></div>`,
   );
 }
 

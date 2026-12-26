@@ -20,11 +20,13 @@ type Trial = {
   lead?: number;
   stays: number;
   line: Omit<Reel["lines"][number], "on">;
+  /** The end card's. */
+  colour: string;
 };
 
 const SCENES = { ...RAID_FIGHTS, ...CHAMPION_FIGHTS };
 
-function trial({ film, song, bar, lead, stays, line }: Trial): Reel {
+function trial({ film, song, bar, lead, stays, line, colour }: Trial): Reel {
   const { blow } = SCENES[film];
   if (blow === undefined) throw new Error(`${film}: its scene has no blow`);
   const beat = beatFrames(song);
@@ -41,7 +43,7 @@ function trial({ film, song, bar, lead, stays, line }: Trial): Reel {
       },
     ],
     lines: [{ ...line, on: [0, 0] }],
-    end: { colour: line.edge[0], seconds: 2.2, cut: true },
+    end: { colour, seconds: 2.2, cut: true },
   };
 }
 
@@ -51,20 +53,18 @@ export const TRIALS: Record<string, Reel> = {
     song: "raid",
     bar: 20,
     stays: 6,
-    line: { text: "Tiny team. Big problem.", edge: [token("--mode-raids")] },
+    line: { text: "Tiny team. Big problem.", stays: 1.6 },
+    colour: token("--mode-raids"),
   }),
   "trial-pyranda": trial({
     film: "pyranda-rush",
     song: "pvp",
     bar: 20,
     lead: 3,
-    stays: 4,
-    // Once the storm is down: till then the plate would lie over it.
-    line: {
-      text: "Still shy. Promise.",
-      edge: [token("--el-fire")],
-      after: 1.75,
-    },
+    stays: 2.3,
+    // Gone before the first big chestnut falls through where they stand.
+    line: { text: "Still shy. Promise.", stays: 1.15 },
+    colour: token("--el-fire"),
   }),
 };
 

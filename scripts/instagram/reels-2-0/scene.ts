@@ -9,6 +9,9 @@ import type { Script } from "./script";
  */
 export const WARM_UP = 40;
 
+/** Where the camera is at a second of the film, and the world height it shows. */
+export type Look = [seconds: number, x: number, y: number, high: number];
+
 export type Scene = {
   /** The bots' seed, once a take is chosen by eye; cast.ts tries many without. */
   seed?: number;
@@ -54,6 +57,8 @@ export type Scene = {
     /** Still over this spot of the court, slowly closing in; without one it
      * follows the whole party. */
     over?: [x: number, y: number];
+    /** Or it goes from place to place (camera.ts). */
+    path?: Look[];
   };
   /** Whether ultimates' names show: only where they stand clear of every face. */
   ultNames: boolean;

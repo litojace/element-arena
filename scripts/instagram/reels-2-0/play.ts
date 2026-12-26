@@ -186,7 +186,7 @@ export function play(name: string, seed: number): Play {
     );
     if (own && landed && s >= own.from && s <= own.to) lands ??= +s.toFixed(2);
   }
-  const shots = track(scene.camera, where);
+  const shots = track(scene, where);
   const out = shots
     .map((shot, i) => unseen(where[i], shot, scene.camera))
     .slice(scene.warm)

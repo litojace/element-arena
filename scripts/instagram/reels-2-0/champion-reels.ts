@@ -43,7 +43,6 @@ function championReel({ champion, song, bar, moves }: ChampionReel): Reel {
     shots,
     lines: moves.map(({ line }, i) => ({
       text: line,
-      edge: [colour],
       on: [i, i],
     })),
     end: { colour, seconds: 2.2, cut: true },

@@ -1,0 +1,34 @@
+import { expect, it } from "vitest";
+import { track } from "../../scripts/instagram/reels-2-0/camera";
+import { FPS } from "../../scripts/instagram/reels-2-0/plan";
+
+const WARM = 40;
+const camera = {
+  widest: 800,
+  closest: 700,
+  path: [
+    [0, 100, 500, 800],
+    [1, 100, 500, 800],
+    [2, 200, 600, 700],
+  ] as [number, number, number, number][],
+};
+const shots = track(
+  { camera, warm: WARM },
+  Array.from({ length: WARM + 3 * FPS }, () => []),
+);
+const at = (seconds: number) => shots[WARM + Math.round(seconds * FPS)];
+
+it("goes through its places at their seconds, counted from the film", () => {
+  expect(shots[0]).toEqual({ x: 100, y: 500, z: 1 });
+  expect(at(0.5).x).toBeCloseTo(100);
+  expect(at(1.5).x).toBeCloseTo(150);
+  expect(at(2.5).x).toBeCloseTo(200);
+  expect(at(2.5).z).toBeCloseTo(800 / 700);
+});
+
+it("sets off and stops softly", () => {
+  const speed = shots.slice(1).map((shot, i) => shot.x - shots[i].x);
+  const jolts = speed.slice(1).map((v, i) => Math.abs(v - speed[i]));
+  // A bare corner would take up its whole speed in one frame.
+  expect(Math.max(...jolts)).toBeLessThan((100 / FPS) * 0.2);
+});

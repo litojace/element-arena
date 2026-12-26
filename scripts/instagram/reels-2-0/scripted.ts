@@ -1,7 +1,7 @@
 /** Makes a scene (scene.ts) of a scripted fight's actors, court and camera. */
 import type { Battle } from "../../app-store/preview/battle-sim";
 import type { BossCue } from "./boss";
-import type { Scene } from "./scene";
+import type { Look, Scene } from "./scene";
 import type { Act, Place } from "./script";
 
 export type Actor = {
@@ -24,16 +24,16 @@ export type Fight = {
   seconds: number;
   /** When its big moment is in the picture (s). */
   blow: number;
-  over: Place;
-  /** World units the picture is high, as it opens and at the end. */
-  high: [first: number, last: number];
+  /** Where the camera goes: it follows the story. */
+  path: Look[];
 };
 
 /** Nobody else is knocked out: health never falls below this share. */
 const STANDS = 0.3;
 
 export function scripted(fight: Fight): Scene {
-  const { on, actors, seconds, blow, over, high } = fight;
+  const { on, actors, seconds, blow, path } = fight;
+  const high = path.map((look) => look[3]);
   const cast: Pick<Battle, "level" | "fighters" | "floors" | "starts"> = {
     level: "easy",
     fighters: actors.map((a) => [a.name, a.champion]),
@@ -60,7 +60,11 @@ export function scripted(fight: Fight): Scene {
     script: actors.map((a) => a.acts),
     health: actors.map((a) => a.health ?? 1),
     blow,
-    camera: { widest: high[0], closest: high[1], over },
+    camera: {
+      widest: Math.max(...high),
+      closest: Math.min(...high),
+      path,
+    },
     ultNames: false,
   };
 }
