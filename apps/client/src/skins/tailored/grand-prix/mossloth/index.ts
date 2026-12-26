@@ -130,6 +130,13 @@ const flag = (way: 1 | -1) =>
     {
       ...ASIDE,
       down: { ...ASIDE.down, top: [30, 72] },
+      // Held out ahead and low, so that the muzzle is clear.
+      left: {
+        foot: [69, 159],
+        top: [6, 112],
+        at: [59, 151.5],
+        wrist: [70, 138],
+      },
       up: { ...ASIDE.up, top: [170, 72] },
     },
   );
