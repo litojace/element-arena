@@ -39,6 +39,28 @@ export const HIP: { cut: Record<Side, string>; on: Record<Side, Drape> } = {
     ]),
   },
 };
+/** To the waist, over a skirt. */
+export const WAIST: typeof HIP = {
+  cut: {
+    front:
+      "M88 108Q79 112 75 120.6Q71.6 131 70.4 140L68.6 148Q84 154.8 100 154.8Q116 154.8 131.4 148L129.6 140Q128.4 131 125 120.6Q121 112 112 108Z",
+    side: "M90 108Q81 112 77.4 121.6Q74.6 131 73.6 140L71.6 148Q86 154.8 101 154.8Q116 154.8 130.6 148L128.8 140Q127.4 130 122.6 120.6Q118.6 112 112 108Z",
+  },
+  on: {
+    front: drape([
+      [108, 82, 118, 4],
+      [121, 74.8, 125.2, 5],
+      [140, 70.4, 129.6, 6],
+      [148, 68.6, 131.4, 6.6],
+    ]),
+    side: drape([
+      [108, 84, 116, 4],
+      [121.6, 77.4, 123, 5],
+      [140, 73.6, 128.8, 6],
+      [148, 71.6, 130.6, 6.6],
+    ]),
+  },
+};
 /** Where the two fronts meet: down the middle, which profile turns away. */
 export const MIDDLE: Record<Side, number> = { front: 0, side: -0.52 };
 
