@@ -14,6 +14,7 @@ import {
 import { stageKit } from "../../apps/client/src/skins/goldmend-kit";
 import { fashionCut } from "../../apps/client/src/skins/fashion-fits";
 import { cutPoints, inside } from "../../apps/client/src/skins/cut-outline";
+import { isRedrawn } from "./redrawn-mythicals";
 
 /**
  * The Goldmend cuirass's cloisonné (owner, 15 Dec: the plain garments made
@@ -52,6 +53,8 @@ describe("Goldmend cloisonné", () => {
 
   it("is worn front, side and back at every stage", () => {
     for (const [skin] of goldmends) {
+      // A vestment of its own (redrawn-mythicals.test.ts).
+      if (isRedrawn(skin)) continue;
       const id = skin.split("-")[0] as CharacterId;
       for (const dir of DIRS)
         for (const stage of STAGES) {

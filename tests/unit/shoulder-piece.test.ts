@@ -7,6 +7,7 @@ import { creatureLayers } from "../../apps/client/src/creature-design";
 import { profilePartOrder } from "../../apps/client/src/creature-profile";
 import { drawClassic } from "./classic-cast";
 import { fakeRig } from "./fake-rig";
+import { isRedrawn } from "./redrawn-mythicals";
 
 vi.mock("phaser", () => ({ default: {} }));
 drawClassic();
@@ -15,9 +16,10 @@ afterEach(() => useRedesign("terradon", null));
 
 const LOOKS = [
   undefined,
-  ...CHAMPION_SKINS.filter((s) => s.champion === "terradon").map((s) => ({
-    skin: s.id,
-  })),
+  // One drawn anew as a whole costume has shoulders of its own.
+  ...CHAMPION_SKINS.filter(
+    (s) => s.champion === "terradon" && !isRedrawn(s.id),
+  ).map((s) => ({ skin: s.id })),
 ];
 /** Looks with a plank or a shield in that paw, in front of the stone. */
 const HOLDING = ["terradon-nova-vanguard", "terradon-hero-squad"];

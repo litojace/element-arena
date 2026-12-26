@@ -1587,7 +1587,7 @@ export class FighterRig {
       );
     }
     this.syncWash(pose.wash);
-    this.syncGlow(now, pose.ambient !== false, reduced);
+    this.syncGlow(now, pose, reduced);
     this.effects.clear();
     this.under.clear();
     this.castLight?.clear();
@@ -1732,7 +1732,11 @@ export class FighterRig {
    * so without them the pieces simply hold still. Blinks stay at one flash a
    * second per light, far under the three-flashes-a-second safety line.
    */
-  private syncGlow(now: number, ambient: boolean, reduced: boolean) {
+  private syncGlow(
+    now: number,
+    { ambient = true, livingLights = true }: AnimationPose,
+    reduced: boolean,
+  ) {
     if (!this.glows && (!this.suffix || !ambient)) return;
     const shown = new Set<string>();
     if (ambient && this.suffix)
@@ -1740,13 +1744,14 @@ export class FighterRig {
         const layers = lumeLayers.get(image.texture.key);
         if (!layers) continue;
         for (const l of layers) {
+          if (l.living && !livingLights) continue;
           if (!this.scene.textures.exists(l.key)) continue;
           this.glows ??= new Map();
           let twin = this.glows.get(l.key);
           if (!twin) {
             twin = sizeByResolution(
               this.scene.add.image(0, 0, l.key),
-            ).setBlendMode("ADD");
+            ).setBlendMode(l.living ? "NORMAL" : "ADD");
             this.glows.set(l.key, twin);
             this.twins.add(twin);
           }

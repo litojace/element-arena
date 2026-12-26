@@ -23,8 +23,12 @@ import {
 import { creatureSvgRenderer } from "../../apps/client/src/creature-design";
 import { previewUntailored } from "../../apps/client/src/skins/tailored/preview";
 import "../../apps/client/src/skins/tailored/index";
+import { offerWaiting } from "../../apps/client/src/skins/tailored/waiting";
 import { withPage } from "./browser";
 import { candidates } from "./candidates";
+
+// What a costume will cost is asked before it is on (waiting.ts).
+offerWaiting();
 
 const [X, Y, W, H] = [-20, -40, 240, 250];
 const DIRS: Facing[] = ["down", "left", "right", "up"];

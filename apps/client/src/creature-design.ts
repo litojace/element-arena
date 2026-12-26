@@ -5,7 +5,7 @@ import { onRaisedArm } from "./skins/arm-seat";
 import { onRaisedShoulder } from "./skins/shoulder-seat";
 import { nearEarInFront } from "./skins/ear-and-hat";
 import { sleeveOf, sleevelessCloth } from "./skins/sleeves";
-import { takenOffBy } from "./skins/tailored/own-crest";
+import { olderLook, takenOffBy } from "./skins/tailored/older-look";
 import { tailoredFor } from "./skins/tailored/preview";
 import { wearTailored } from "./skins/tailored/wear";
 import { underMantle } from "./skins/under-mantle";
@@ -1193,6 +1193,7 @@ export function creatureLayers(
     Object.assign(layers, painted.layers);
     defs += painted.defs;
   }
+  const costume = tailoredFor(look?.skin);
   // The 2.0 body in place of version 1's (champion-redesign/in-use.ts).
   defs += layRedesign(layers, id, dir, {
     palette: p,
@@ -1213,11 +1214,11 @@ export function creatureLayers(
     crowned: !!art?.mythic,
     arms,
     // A tailored costume sews its own.
-    sleeve: tailoredFor(look?.skin) ? null : sleeveOf(id, art, p),
-    sleeveless: tailoredFor(look?.skin) ? null : sleevelessCloth(id, art, p),
-    nearEarInFront: nearEarInFront(id, art),
+    sleeve: costume ? null : sleeveOf(id, art, p),
+    sleeveless: costume ? null : sleevelessCloth(id, art, p),
+    nearEarInFront: nearEarInFront(id, art, look?.skin),
   });
-  if (layers.head) layers.head = settleMouths(layers.head, mood);
+  if (layers.head) layers.head = settleMouths(layers.head, mood, !!costume);
   for (const part of creatureParts)
     if (layers[part])
       layers[part] = `<g transform="${proportion(part)}">${layers[part]}</g>`;
@@ -1288,9 +1289,9 @@ function dressLayers(
   }
   // A skin that hands its champion something else takes the held piece off
   // (Tidefin's fin-blade, Pyranda's chestnut, Duskveil's lantern body).
-  const off = tailoredFor(look.skin)?.heldOff
-    ? "all"
-    : pieceTakenOff(art, !!redesignOf(id));
+  const tailored = tailoredFor(look.skin);
+  art = olderLook(art, tailored);
+  const off = tailored?.heldOff ? "all" : pieceTakenOff(art, !!redesignOf(id));
   if (off) takeOffHeld(layers, off);
   // A skin's re-forged weapon: Astrabun's mallet handle and head.
   if (art.weapon) reforge(layers, art.weapon);
@@ -1303,11 +1304,12 @@ function dressLayers(
       .filter((s) => stage >= s.stage)
       .map((s) => s.accessory),
   ];
-  const tailored = tailoredFor(look.skin);
   if (tailored)
     wearTailored(layers, tailored, {
+      id,
       dir,
       arms: raised ? "raised" : "rest",
+      stage,
       small,
       outfit: look.skin,
     });
