@@ -53,7 +53,7 @@ function question(g: G, at: Pt, h: number, tilt: number, alpha: number) {
   g.lineStyle(0.055 * h, PALE, alpha).strokePoints(shine, false, false);
 }
 
-/** `lit` 0 to 1: the marks pop up beside the head, and shrink away again. */
+/** `lit` 0 to 1: the marks come up beside the head, and fade away again. */
 export function drawQuestions(fx: Fx, m: Marked, lit: number) {
   for (const side of [-1, 1]) {
     const beat = m.still ? 0 : Math.sin(m.now / 230 + side * 1.4);
@@ -63,9 +63,9 @@ export function drawQuestions(fx: Fx, m: Marked, lit: number) {
         x: m.x + side * ASIDE * m.wide,
         y: m.y - UP * m.wide - beat * 3.5,
       },
-      HIGH * (0.35 + 0.65 * lit),
+      HIGH * (0.75 + 0.25 * lit),
       side * 0.2 + beat * 0.12,
-      Math.min(1, lit * 2.5),
+      lit,
     );
   }
 }

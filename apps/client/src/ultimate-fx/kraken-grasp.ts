@@ -38,8 +38,10 @@ const UP = 0.14,
   OPEN = 0.5,
   FLUNG = 0.64,
   UNDER = 1.02,
-  /** When the ink starts to drain. */
-  DRAINS = 0.92;
+  /** When the ink starts to drain, and how far its shore draws in by the time
+   * it has soaked away: pulled all the way in, it ends as a speck. */
+  DRAINS = 0.88,
+  DRAWS_IN = 0.3;
 
 const spreadOf = (a: Ability) => Math.min(Math.PI, Math.acos(a.arc ?? 0));
 /** How much ink an arm has round its root: its hole at its widest. */
@@ -322,10 +324,12 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
     if (t < FLUNG) origin = at?.() ?? origin;
     const { x, y } = origin,
       time = fx.reduced ? 0 : fx.time,
-      // The pool drains into its middle once the arms are all but under.
+      // The pool soaks into the floor once the arms are all but under.
       drain = fx.reduced ? 0 : smoothstep(DRAINS, UNDER + 0.1, t),
-      ink = spillOf(a, x, y, angle, 1 - drain),
-      stay = 1 - smoothstep(seconds - goes, seconds, t),
+      ink = spillOf(a, x, y, angle, 1 - DRAWS_IN * drain),
+      stay = fx.reduced
+        ? 1 - smoothstep(seconds - goes, seconds, t)
+        : 1 - drain,
       come = fx.reduced ? comesIn(t) : 1,
       tips = fx.reduced ? givesWay(t) : 0;
     // The dusk is the warning's and goes with the catch; its line stays longer.
@@ -589,7 +593,8 @@ function impact(
 
 /**
  * The ink stands up in a crown round the fall: tongues thrown outward, each
- * with a drop flung off its tip, that sink back into the pool.
+ * with a drop flung off its tip, that sink back into the pool. The drops fade
+ * at their size, and the tongues before they are slivers.
  */
 function crown(fx: Fx, x: number, y: number, r: number, t: number) {
   const up = Math.sin(Math.PI * smoothstep(0, 0.52, t));
@@ -617,10 +622,14 @@ function crown(fx: Fx, x: number, y: number, r: number, t: number) {
       p.out * 26 * up,
       // The drop leaves its tip as it stops rising.
       5 * up + 24 * smoothstep(0.1, 0.5, t),
-      (3 + 2 * hash(p.i * 11)) * (1 - smoothstep(0.36, 0.52, t)),
+      3 + 2 * hash(p.i * 11),
+      { tongue: sinking(up, t), drop: 1 - smoothstep(0.3, 0.46, t) },
     );
   }
 }
+/** How solid the crown is: whole as it rises, faded by the time it is low. */
+const sinking = (up: number, t: number) =>
+  t < 0.26 ? 1 : smoothstep(0.15, 0.6, up);
 /** A tongue of ink `h` high from `at`, bent by `lean`, its drop `off` its tip. */
 function tongue(
   g: G,
@@ -630,6 +639,7 @@ function tongue(
   lean: number,
   off: number,
   drop: number,
+  shown: { tongue: number; drop: number },
 ) {
   const spine = Array.from({ length: 8 }, (_, j) => {
       const k = j / 7;
@@ -651,21 +661,27 @@ function tongue(
     [ARM.belly, 0],
   ]) {
     // Its foot is round, as it swells out of the pool.
-    g.fillStyle(tone, 1)
+    g.fillStyle(tone, shown.tongue)
       .fillEllipse(at.x, at.y, (w + grow) * 2, (w + grow) * 0.8, 16)
       .fillPoints(shape(grow), true);
-    if (drop > 0.4)
-      g.fillEllipse(tip.x, tip.y, (drop + grow) * 2, (drop + grow) * 2.3, 12);
+    if (shown.drop > 0)
+      g.fillStyle(tone, shown.drop).fillEllipse(
+        tip.x,
+        tip.y,
+        (drop + grow) * 2,
+        (drop + grow) * 2.3,
+        12,
+      );
   }
-  if (drop > 0.4)
-    g.fillStyle(ARM.back, 1).fillEllipse(
+  if (shown.drop > 0)
+    g.fillStyle(ARM.back, shown.drop).fillEllipse(
       tip.x - drop * 0.3,
       tip.y - drop * 0.35,
       drop * 0.8,
       drop * 0.7,
       8,
     );
-  g.lineStyle(2, ARM.body, 0.9).lineBetween(
+  g.lineStyle(2, ARM.body, 0.9 * shown.tongue).lineBetween(
     at.x - w * 0.42,
     at.y - h * 0.08,
     at.x - w * 0.12 + lean * 0.36,

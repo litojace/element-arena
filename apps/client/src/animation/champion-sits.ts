@@ -1,6 +1,7 @@
 import type { CharacterId } from "@arena/shared";
 import { ease, type MoveStage } from "./champion-moves";
 import type { Facing } from "./controller";
+import { SEAT_LIFTS, type LiftedPart } from "./seat-lifts";
 
 /**
  * Each champion sitting on the ground (the rig's `sit`, held while
@@ -89,8 +90,14 @@ export const clothTucked = (depth: number) => depth >= CLOTH_UNDER;
 export const seatOf = (id: CharacterId, facing: Facing): Seat =>
   SEATS[id]?.[VIEW[facing]] ?? COMMON[VIEW[facing]];
 
-/** The seat's pose over whatever the champion does, `k` (0–1) of the way. */
-export function seatPose(id: CharacterId, s: MoveStage, k: number) {
+/** The seat's pose over whatever the champion does, `k` (0–1) of the way,
+ *  and what its costume (`skin`) has near the ground lifted clear of it. */
+export function seatPose(
+  id: CharacterId,
+  s: MoveStage,
+  k: number,
+  skin?: string,
+) {
   const seat = seatOf(id, s.facing);
   const to = (part: { rotation: number }, angle: number) => {
     part.rotation += (angle - part.rotation) * k;
@@ -114,6 +121,8 @@ export function seatPose(id: CharacterId, s: MoveStage, k: number) {
     armL.rotation += (seat.arms ?? 0) * k;
     armR.rotation -= (seat.arms ?? 0) * k;
   }
+  for (const [part, lift] of Object.entries(SEAT_LIFTS[skin ?? ""] ?? {}))
+    s.p[part as LiftedPart].y -= lift * k;
   // The tail lies still; the body breathes slowly.
   tail.rotation *= 1 - 0.6 * k;
   const breath = s.sway(1.6) * 0.008;
