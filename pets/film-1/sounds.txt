@@ -1,0 +1,27 @@
+   0.00  f  0  steps and patter (made here: new)  to the brake
+   0.42  f 13  skid (made here: new)  it brakes hard
+   0.72  f 22  bonk boing (made here: new)  it runs into the tail
+   0.80  f 24  quill rattle (made here: new)  it pops into its ball
+   0.85  f 26  roll + rock knocks (made here: new)  
+   2.38  f 71  shake-off rustle (made here: new)  
+   2.80  f 84  heart chime (made here: new)  a heart rises
+   4.00  f120  sparkle as the pet starts dancing (made here: new)  
+   4.50  f135  surprise hop: boop + landing thump (made here: new)  she stops short
+   5.05  f152  swish as she joins in (made here: new)  
+   6.00  f180  finish: ta-da chime + landing (made here: new)  
+   6.60  f198  pond water lapping (made here: new)  under the whole gag
+   7.15  f214  plod + three sniffs (made here: new)  
+   7.55  f226  duck quack-quack (made here: new)  listen: the most unusual one
+   7.65  f229  shell tuck: hollow knock (made here: new)  
+   7.95  f238  small splash as the duck turns (recorded, sound session)  
+   9.05  f272  peek-out boop (made here: new)  
+   9.25  f278  laugh chime (same as gag 1's heart chime)  
+  10.90  f327  camera shutter + flash (made here: new)  and again at 12.65
+  10.80  f324  pop-up boop (made here: new)  
+  11.60  f348  surprise hop landing (made here: new)  
+  11.65  f349  Sproutling giggle chirps (made here: new)  
+  13.40  f402  pad spring boing + whoosh up (made here: new)  
+  14.60  f438  whoosh down + landing thump (made here: new)  
+  14.65  f440  quill rattle (gag 1's)  it curls up
+  16.00  f480  pup's little boing + landing (made here: new)  
+  17.35  f520  end card chime as PLAY FREE comes in (made here: new)  
