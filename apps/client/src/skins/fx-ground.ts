@@ -118,3 +118,10 @@ export function groundRing(
   );
   sink.place(ring, ctx.x, cy, alpha);
 }
+
+/**
+ * A Mythical's ground ring at Stage I: Stage II's larger ring, thinner, and
+ * still, with nothing turning on it.
+ */
+export const quietRing = (ctx: FxContext, color: number) =>
+  groundRing(ctx, 56 * ctx.sc, color, 0.4, 1.4 * ctx.sc, true);

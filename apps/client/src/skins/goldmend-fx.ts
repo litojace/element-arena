@@ -1,7 +1,7 @@
 import type Phaser from "phaser";
 import type { CharacterId } from "@arena/shared";
 import { BLADE_LENGTH, crescentBlade } from "./crescent-blade";
-import { fxGroundY, groundFlat, groundRing } from "./fx-ground";
+import { fxGroundY, groundFlat, groundRing, quietRing } from "./fx-ground";
 import {
   GLAZE,
   GOLDMEND_LOOK,
@@ -11,7 +11,7 @@ import {
 import { ringSize, type RingSink } from "./ring-bake";
 import { sealAcross, SEAL_BELOW_HEAD_TOP } from "./seal-place";
 import type { FxContext } from "./skin-fx";
-import { span } from "./fx-timing";
+import { mix, span } from "./fx-timing";
 import { goldScene, goldTone } from "./mythic-moments";
 import type { GoldTone } from "./mythic-moments/porcelain";
 import { playScene } from "./mythic-moments/scene";
@@ -29,7 +29,7 @@ import { wearerKey } from "./fx-wearer";
  *
  *  - The halo behind the back (Stage III, the owner's "vầng hào quang xoay
  *    sau lưng như bộ kia nhưng kiểu sang chảnh hơn"): where the Void
- *    Knights' rune seal turns (skin-fx.ts `runeSeal`: the same place and
+ *    Knights' rune seal turns (rune-seal.ts: the same place and
  *    plane), a gilded halo of three rings turning at their own speeds, a
  *    filigree of gold lobes, porcelain beads and the element's light in its
  *    spokes. It lies in the plane of the back, so it turns with the
@@ -143,7 +143,7 @@ const haloReach = (sc: number, scale = 1) =>
   (40 * scale + TIP_REACH) * HALO_SCALE * sc;
 
 /**
- * The halo's centre: the Void Knights' seal's (skin-fx.ts `runeSeal`), 26
+ * The halo's centre: the Void Knights' seal's (rune-seal.ts), 26
  * behind the head across the screen in profile and 18 below the head top,
  * the head as drawn this frame, so the halo moves with the body as it bobs,
  * leans, attacks and jumps, as the seal does (owner, 16 Dec: the halo stayed
@@ -366,7 +366,7 @@ function haloTurning(f: HaloFrame, color: number, hot: number) {
  */
 function haloRing(
   sink: RingSink,
-  f: Pick<HaloFrame, "kx" | "view" | "sc">,
+  f: Pick<HaloFrame, "kx" | "view" | "sc" | "a">,
   color: number,
   hot: number,
 ) {
@@ -376,7 +376,7 @@ function haloRing(
   // edge (half its 5.6 width), whichever is further, and a unit more.
   const out = (kx: number) => Math.max(40 * HALO_LIGHT * kx, 40 * kx + 2.8) + 1;
   return sink.ring(
-    `goldmend-halo|${color}|${hot}|${f.view}|${f.kx}|${ringSize(k)}`,
+    `goldmend-halo|${color}|${hot}|${f.view}|${f.kx}|${f.a}|${ringSize(k)}`,
     out(f.kx) * k,
     out(1) * k,
     (under, front, cx, cy) => {
@@ -390,7 +390,7 @@ function haloRing(
         sc: k,
         r: 40 * k,
         t: 0,
-        a: 1,
+        a: f.a,
       };
       haloLight(painted, color);
       haloBands(painted, color, hot);
@@ -405,6 +405,17 @@ function haloRing(
  * and a picture would be painted for each: it draws live.
  */
 const haloStands = (kx: number) => kx === 1 || kx === HALO_KX_FLOOR;
+
+/**
+ * The halo's strength at rest: it is light round the costume, so it never
+ * outshines the back piece behind the fighter, nor hides it from behind.
+ */
+const HALO_AT_REST = 0.7,
+  HALO_OVER_BACK = 0.45;
+const atRest = (ctx: FxContext) =>
+  haloTurn(ctx.angle).view === "back" ? HALO_OVER_BACK : HALO_AT_REST;
+/** Its strength in a moment: `k` of the way from rest to full light. */
+const lit = (ctx: FxContext, k: number) => mix(atRest(ctx), 1, k);
 
 /**
  * The halo behind the back (Stage III; the owner's "vầng hào quang xoay sau
@@ -456,7 +467,13 @@ function backHalo(
   });
   const f = frame();
   const sink = ctx.rings;
-  if (sink && alpha === 1 && scale === 1 && spin === 1 && haloStands(kx)) {
+  if (
+    sink &&
+    alpha === atRest(ctx) &&
+    scale === 1 &&
+    spin === 1 &&
+    haloStands(kx)
+  ) {
     // Its light and its bands, one picture.
     sink.place(haloRing(sink, f, color, hot), cx, cy, 1, "halo");
     // The sink has moved the frame on to the layers over the bands.
@@ -481,11 +498,14 @@ function idle(ctx: FxContext, color: number, hot: number, stage: number) {
       size: (1.2 + Math.random() * 0.8) * sc,
       color: Math.random() < 0.7 ? color : hot,
       shape: "dot",
+      // Behind the fighter: never dots over a face.
+      behind: true,
       glow: true,
       fadeIn: 0.25,
       grow: 0.4,
     });
-  if (stage >= 2) {
+  if (stage < 2) quietRing(ctx, GILT);
+  else {
     // A ring of gold on the floor, the element's light in its studs.
     const w = 56 * sc;
     const k = 0.5 + Math.sin(now / 700) * 0.5;
@@ -509,7 +529,7 @@ function entrance(ctx: FxContext, k: number, tone: GoldTone, stage: number) {
       ctx,
       tone.light,
       tone.hot,
-      stage >= 3 ? 1 : 1 - span(k, 0.85, 1),
+      stage >= 3 ? lit(ctx, 1 - span(k, 0.85, 1)) : 1 - span(k, 0.85, 1),
       0.4 + 0.6 * ease(bloom) + 0.16 * bump(k, 0.5, 0.9),
       3 - 2 * bloom,
     );
@@ -524,7 +544,7 @@ function victory(ctx: FxContext, k: number, tone: GoldTone, stage: number) {
     ctx,
     tone.light,
     tone.hot,
-    stage >= 3 ? 1 : Math.min(1, flare * 3),
+    stage >= 3 ? lit(ctx, Math.min(1, flare * 3)) : Math.min(1, flare * 3),
     1 + 0.18 * flare,
     1 + 5 * flare,
   );
@@ -768,7 +788,8 @@ export function drawGoldmendFx(ctx: FxContext, id: CharacterId, stage: number) {
   idle(ctx, color, hot, stage);
   // The halo behind the back: always at Stage III, unless a moment is
   // drawing it its own way this frame.
-  if (stage >= 3 && !playing(e) && !playing(v)) backHalo(ctx, color, hot, 1);
+  if (stage >= 3 && !playing(e) && !playing(v))
+    backHalo(ctx, color, hot, atRest(ctx));
   if (playing(e)) entrance(ctx, e, tone, stage);
   if (playing(v)) victory(ctx, v, tone, stage);
   if (playing(u)) ultimate(ctx, u, STRIKE_OF[look.element], color, hot);
