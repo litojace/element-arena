@@ -2698,6 +2698,14 @@ runs of two laps, day and night, turn about, and two at the pitch; p95 is the
 places' own, averaged. The same code differs by about 10% from run to run,
 the pitch by more.)
 
+**On a real phone:** the owner's S26 Ultra, Chrome, `?perf=1`, 25 Dec 10:30 PM
+PT. While running a lap it stays around 58 fps, from about 44 before; both are
+what the owner read off the screen, not a capture, and the other Plaza changes
+since are in it too (Heat, Orb Ball). The one capture is standing still at the
+bottom bend, at night with a gem shower on: 61 fps, frames p95 16.7 ms, our
+code 3.7 ms a frame (p95 5.5), long frames 0% (1664×768, a pixel ratio of
+2.8125, level on Auto). Not measured: the Moto G, the ball pitch.
+
 Just arrived, while the Plaza's people are still being painted, the mean is
 the same as before (24.1 and 23.6 ms on e1f8c426: the painting takes what the
 culling gave back), but tasks over 50 ms fall from 42 to 11 in four laps.
