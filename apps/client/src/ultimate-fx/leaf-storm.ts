@@ -43,6 +43,12 @@ const FULL = slotsOf(15),
 
 /** How far out its blades hit. */
 const reachOf = (a: Ability) => a.radius + (a.cyclone?.blade ?? 26);
+/** How far out its burst hits: the server's own reach, well past the blades. */
+const burstOf = (a: Ability) => a.explosion ?? 300;
+/** Seconds before the burst its reach starts to show, and is all there. */
+const BURST_TOLD = { from: 0.5, by: 0.3 };
+/** How strong that ring stands: the burst's own edge takes over from there. */
+const TOLD = 0.7;
 
 /** Where each storm's blades were last, for its burst to break up. */
 interface Storm {
@@ -286,6 +292,7 @@ export function drawLeafStorm(
   const storm = { x, y, angles: blades.map((b) => b.angle) };
   remember(scene, id, storm);
   stormEdge(fx, x, y + FEET, reach, soon, 1);
+  burstEdge(fx, x, y + FEET, burstOf(a), left);
   if (fx.lavish) windOnFloor(fx, x, y + FEET, reach, spin, soon);
   for (const b of blades) blade(fx, x, y, b, reach, t, soon);
   if (!reduced) stormAir(fx, x, y, storm.angles, reach, t, 1);
@@ -318,6 +325,22 @@ function stormEdge(
       (0.6 + 0.4 * soon) * shown,
     );
   });
+}
+
+/** How far the burst will reach, told in the storm's last half second. */
+function burstEdge(fx: Fx, x: number, floor: number, r: number, left: number) {
+  const told = smoothstep(BURST_TOLD.from, BURST_TOLD.by, left);
+  if (told <= 0) return;
+  fx.essential(() =>
+    floorEdge(
+      fx,
+      x,
+      floor,
+      r,
+      { width: 2.5, color: LEAF.lit, ink: LEAF.ink },
+      TOLD * told,
+    ),
+  );
 }
 
 /** The air behind each blade, and loose leaves carried round in it. */
@@ -430,7 +453,7 @@ const impact: NonNullable<FxKit["impact"]>[string] = (
   shot,
 ) => {
   const fx = fxFor(scene),
-    R = a.explosion ?? 300,
+    R = burstOf(a),
     floor = y + FEET,
     angles = anglesAt(scene, x, y),
     reach = reachOf(a),
@@ -472,7 +495,8 @@ const impact: NonNullable<FxKit["impact"]>[string] = (
         floor,
         R,
         { width: 4, color: LEAF.lit, ink: LEAF.ink },
-        (0.4 + 0.6 * smoothstep(0, 0.05, t)) * (1 - smoothstep(0.2, 0.5, t)),
+        (TOLD + (1 - TOLD) * smoothstep(0, 0.05, t)) *
+          (1 - smoothstep(0.2, 0.5, t)),
       ),
     );
     const calm = 1 - smoothstep(0, CALMS, t);
