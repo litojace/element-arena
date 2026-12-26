@@ -200,7 +200,7 @@ import {
 } from "./plaza-pets";
 import { petBadge, petLine } from "../pets/pet-badge";
 import { petMoves } from "../pets/pet-rig";
-import { createFightView } from "./plaza-fight-view";
+import { createFightView, type FightFrame } from "./plaza-fight-view";
 import { plazaPath } from "./plaza-path";
 import { mapFrac, mapPinsHtml, paintPlazaMap } from "./plaza-map";
 import { PlazaPrediction } from "./plaza-predict";
@@ -222,6 +222,7 @@ import {
   fishingLineZone,
   FISH_SPOT,
   createFishing,
+  type FightView,
 } from "./plaza-fishing";
 import { createFishBook, fishTitlesHeld } from "./plaza-fish-book";
 import { createCatchCard } from "./plaza-catch-card";
@@ -2259,6 +2260,8 @@ export function openPlaza(options: PlazaScreenOptions) {
     },
   });
   const fightView = createFightView();
+  /** Pictures and tests only: the fight as if at this moment (holdFight). */
+  let heldFight: FightView | null = null;
   /** Where the fight's gauge stands: over the Leave button (measured once
    * as the fight starts, never per frame). */
   let fightRoom = { gx: 0, gy0: 0, gy1: 0 };
@@ -2266,6 +2269,18 @@ export function openPlaza(options: PlazaScreenOptions) {
     ...FISH_SPOT,
     label: spotLabel(FISH_SPOT),
     act: () => enterFishing(),
+  });
+  /** What the close-up is drawn with now, `k` (0..1) of the way in. */
+  const fightFrame = (k: number): FightFrame => ({
+    w: NW,
+    h: NH,
+    ratio: PS,
+    time: T,
+    night: night(),
+    low,
+    calm: reduced,
+    room: fightRoom,
+    k,
   });
   /** Walking out onto the dock for fishing: turn to the water on arrival. */
   let toDock = false;
@@ -2324,7 +2339,13 @@ export function openPlaza(options: PlazaScreenOptions) {
     layer.classList.toggle("fishing", on);
     layer.classList.toggle("fish-fight", on && fishing.phase === "fight");
     need("pz-fishhud").hidden = !on;
-    if (!on) return;
+    if (!on) {
+      fightView.release();
+      return;
+    }
+    // The close-up's scene, put together while the line is out, so a bite
+    // finds it ready.
+    if (fishing.phase === "wait") fightView.prepare(fightFrame(1));
     // A new cast puts the last catch's card away (it would hide the "!").
     if (fishing.phase === "cast") catchCard.putAway();
     const b = fishing.button(),
@@ -6217,9 +6238,10 @@ export function openPlaza(options: PlazaScreenOptions) {
     ctx.imageSmoothingQuality = "high";
     // A hooked fish's fight: its close-up comes in over the Plaza, then
     // stands in for it (one scene to paint, not two).
-    const fv = fishing.fightView();
+    const live = fishing.fightView(),
+      fv = live && (heldFight ?? live);
     if (fv && fv.t >= FIGHT_IN_SECONDS) {
-      fightView.draw(ctx, fv, NW, NH, T, low, fightRoom, 1, PS, night());
+      fightView.draw(ctx, fv, fightFrame(1));
       return;
     }
     ctx.fillStyle = "#24452a";
@@ -6231,19 +6253,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     drawWorld(ctx, T);
     ctx.restore();
     drawVignette(ctx, NW, NH);
-    if (fv)
-      fightView.draw(
-        ctx,
-        fv,
-        NW,
-        NH,
-        T,
-        low,
-        fightRoom,
-        fv.t / FIGHT_IN_SECONDS,
-        PS,
-        night(),
-      );
+    if (fv) fightView.draw(ctx, fv, fightFrame(fv.t / FIGHT_IN_SECONDS));
   }
 
   /* ---------- size, enter, leave ---------- */
@@ -6911,6 +6921,9 @@ export function openPlaza(options: PlazaScreenOptions) {
       /** A fight that is over waits to land while held (tests judge its
        * clock past the fish's escape: plaza-fishing.spec.ts). */
       holdFishLanding: (on: boolean) => fishing.holdLanding(on),
+      /** Draw the fight at this moment, whatever the real one does (null:
+       * the real one again). Drawing only: scripts/fishing-scene. */
+      holdFight: (v: FightView | null) => (heldFight = v),
       get fishingMode() {
         return {
           active: fishing.active,
