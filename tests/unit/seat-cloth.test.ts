@@ -15,7 +15,12 @@ import {
   seatedAssets,
   seatedKey,
 } from "../../apps/client/src/animation/seat-cloth";
-import { hasDrape } from "../../apps/client/src/skins/drape";
+import {
+  hasDrape,
+  liftedSeated,
+  seatedArt,
+  seatsApart,
+} from "../../apps/client/src/skins/drape";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { aoDaiPanels, svgOf } from "../helpers/ao-dai-panels";
 import { showCast } from "../visual/harness/casts";
@@ -51,6 +56,13 @@ describe("long cloth on a seated champion", () => {
     expect(keys).toContain(seatedKey(front));
     for (const l of lumeLayers.get(seatedKey(front)) ?? [])
       expect(keys).toContain(l.key);
+  });
+
+  it("lifts what hangs low on a body, and only while it sits", () => {
+    const standing = liftedSeated('<path d="M0 0"/>', 4);
+    expect(seatsApart(standing)).toBe(true);
+    expect(standing).not.toContain("transform");
+    expect(seatedArt(standing)).toContain('transform="translate(0 -4)"');
   });
 
   it("costs a look without long cloth nothing", () => {

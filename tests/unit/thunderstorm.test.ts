@@ -43,4 +43,29 @@ describe("Thunderstorm's cloud", () => {
     expect(play(800)).toBe(0);
     expect(play(600, stormZone(2))).toBe(one);
   });
+
+  it("stops raining before it has thinned out", () => {
+    const { scene, graphics, ellipses, paints, runFrame } = fakeScene({
+        held: true,
+      }),
+      fx = fxFor(scene),
+      g = graphics(),
+      rain = 0xb9d4ff;
+    /** One frame with the storm or without: is the cloud there, does it rain? */
+    const frame = (zone?: Zone) => {
+      fx.time += FRAME;
+      ellipses.length = paints.length = 0;
+      if (zone) THUNDERSTORM.zone(g, zone, 0);
+      runFrame(FRAME);
+      return { cloud: ellipses.length > 0, rains: paints.includes(rain) };
+    };
+    for (let i = 0; i < 40; i++) frame(stormZone(1));
+    expect(frame(stormZone(1))).toEqual({ cloud: true, rains: true });
+    const going = Array.from({ length: 60 }, () => frame()),
+      lastRain = going.findLastIndex((f) => f.rains),
+      lastCloud = going.findLastIndex((f) => f.cloud);
+    expect(lastCloud).toBeLessThan(59);
+    // At least a tenth of a second of cloud with no rain under it.
+    expect(lastCloud - lastRain).toBeGreaterThan(100 / FRAME);
+  });
 });

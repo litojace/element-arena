@@ -45,6 +45,9 @@ on the floor, a beam or burst, and drifting bits. Each now gets a scene.
    shows one still picture of it, the moment its `still` names, fading in and
    out; so does Low's Wardrobe (docs/network-performance.md, section 31).
    Nothing to add for a new piece: give it a good `still`.
+   Its tile in the Shop and the Wardrobe is that same moment, fitted to its
+   outline and larger the higher its tier (`art/tile-fill.ts`,
+   `tests/visual/shop-tile-ranks.spec.ts`): pick one that is full.
 7. **An ultimate's sizes are the server's:** the floor it warns of and hits is
    drawn at the ability's or the zone's own size, in `fx.essential`, at the
    same moments as before.
