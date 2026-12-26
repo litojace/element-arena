@@ -1,0 +1,12 @@
+1e080067e
+types: exit 0 17:43
+test-types: exit 1 17:43
+vitest: exit 0 (run by hand before the commit)
+build: exit 0 17:44
+fight: exit 0 17:47
+pace: exit 0 17:52
+raids: exit 0 17:52
+tidelotl: exit 0 17:55
+touched: exit 0 18:05
+match: exit 0 18:12
+stickers: exit 0 18:24
