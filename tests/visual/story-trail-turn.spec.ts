@@ -142,6 +142,9 @@ test.describe("the first look after Inkpurr is won", () => {
   });
 
   test("the lit garden fades in over the dark one, once", async ({ page }) => {
+    // Two trails in full motion: 19 s in the cloud container, up to three times
+    // that on a slow CI runner, too near the suite's 90 s.
+    test.setTimeout(150_000);
     await comicsRead(page);
     await lastSeenBeforeTheWin(page);
     // How much of the dark garden shows, frame by frame, from the page itself.
