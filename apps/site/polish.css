@@ -1,0 +1,202 @@
+/* The home page's finish (owner, 18 Dec: "t muốn website được trao chuốt
+   bóng bẩy và có thêm nhiều animation hiện đại nha"): the bar that fills
+   with ink as the page scrolls, the hero's embers and light, the chapters'
+   paintings drifting with the page, the select screen's colour wash, and
+   springy gold buttons. The count-ups are count-up.js.
+
+   The rules (CLAUDE.md, "Effects fade in and out, never blink"): every
+   effect ramps its opacity in and out, nothing flashes more than about 3
+   times a second, and only transform and opacity move, on the compositor,
+   from CSS timelines or a class the script sets once: nothing reads layout
+   per frame. The page's pause switch (html[data-motion="paused"], the
+   device's Reduce Motion at first, site.js) stills every one. */
+
+/* ---------- The bar: see-through over the hero, ink once you scroll ------
+   Its ink is a layer whose opacity follows the page's first 120 px. A
+   browser without scroll timelines, and a paused page, keep the bar ink. */
+.bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ink);
+  border-bottom: 3px solid var(--ink-3);
+  box-shadow: 0 10px 24px -14px rgb(0 0 0 / 0.9);
+}
+@supports (animation-timeline: view()) {
+  :root:not([data-motion="paused"]) .bar {
+    background: transparent;
+    border-bottom-color: transparent;
+  }
+  :root:not([data-motion="paused"]) .bar::before {
+    animation: bar-ink linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0px 120px;
+  }
+}
+@keyframes bar-ink {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- The hero: embers rising and a slow light ----------
+   A few embers drift up over the painting, each fading in and out over
+   its own 6 to 9 s; a soft band of light crosses it every 9 s. Both sit
+   under the controls and the stickers, sleep while the painting is off
+   screen (.in-view, site.js) and are gone when paused. */
+.hero-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+.hero-fx i {
+  position: absolute;
+  bottom: -6%;
+  left: var(--x);
+  width: var(--s, 6px);
+  height: var(--s, 6px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    var(--gold-top) 0%,
+    var(--el-fire) 55%,
+    transparent 72%
+  );
+  opacity: 0;
+}
+.hero-fx b {
+  position: absolute;
+  inset: -20% auto -20% -40%;
+  width: 30%;
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    rgb(255 241 200 / 0.18) 50%,
+    transparent 100%
+  );
+  opacity: 0;
+  transform: translateX(0) skewX(-12deg);
+}
+:root[data-motion="paused"] .hero-fx {
+  display: none;
+}
+:root:not([data-motion="paused"]) .hero-art.in-view .hero-fx i {
+  animation: ember var(--t, 7s) linear var(--d, 0s) infinite;
+}
+:root:not([data-motion="paused"]) .hero-art.in-view .hero-fx b {
+  animation: sweep 9s var(--ease-out) 1.2s infinite;
+}
+@keyframes ember {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6);
+  }
+  15% {
+    opacity: 0.9;
+  }
+  70% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx, 20px), -110cqh) scale(1);
+  }
+}
+.hero-art {
+  container-type: size;
+}
+@keyframes sweep {
+  0% {
+    opacity: 0;
+    transform: translateX(0) skewX(-12deg);
+  }
+  12% {
+    opacity: 1;
+  }
+  40% {
+    opacity: 1;
+  }
+  52%,
+  100% {
+    opacity: 0;
+    transform: translateX(560%) skewX(-12deg);
+  }
+}
+
+/* ---------- Chapters: the painting drifts with the page ----------
+   It fades in as the chapter arrives and slides a little slower than the
+   page (parallax), inside its own box. */
+@supports (animation-timeline: view()) {
+  @media (min-width: 900px) and (min-height: 501px) {
+    .chap-art {
+      overflow: hidden;
+    }
+    /* Its 24% of slack split evenly above and below the box. `top`, not
+       margin-top: a margin's percentage is of the box's width, which hid
+       90 px above a 749×340 box, cutting the painting's top (owner,
+       21 Dec), and left too little below it for the drift. */
+    .chap-art img {
+      position: relative;
+      top: -12%;
+      height: 124%;
+    }
+    :root:not([data-motion="paused"]) .chap-art {
+      animation: chap-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 40%;
+    }
+    :root:not([data-motion="paused"]) .chap-art img {
+      animation: chap-drift linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+  }
+}
+@keyframes chap-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes chap-drift {
+  from {
+    transform: translateY(-8%);
+  }
+  to {
+    transform: translateY(8%);
+  }
+}
+
+/* ---------- The select screen: a colour wash ----------
+   When a new champion arrives, site.js washes their element's colour
+   over the stage and fades it (0.7 s, the Web Animations API on this
+   ::after, so nothing is laid out again to restart it). (A slow bob of the
+   frame was tried and left out: the loop itself moves.) */
+.champ-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: radial-gradient(circle at 50% 45%, var(--el) 0%, transparent 70%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- Buttons and cards: a spring under the finger ---------- */
+:root:not([data-motion="paused"]) .btn,
+:root:not([data-motion="paused"]) .mon-btn {
+  transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition-duration: 0.26s;
+}
+:root:not([data-motion="paused"]) .btn:active,
+:root:not([data-motion="paused"]) .mon-btn:active {
+  transition-duration: 0.06s;
+}

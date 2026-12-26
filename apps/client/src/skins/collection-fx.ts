@@ -1,0 +1,247 @@
+import { WORLD_ART } from "../../../../packages/shared/src/world-art";
+import type Phaser from "phaser";
+import { clamp01, easeOut, pop } from "./fx-timing";
+import type { FxParticle } from "./skin-fx";
+import { sparkle } from "./skin-fx";
+import { RAID_DRAWN_ENTRANCES, type DrawnEntrance } from "./raid-entrance-fx";
+import { drawAura } from "./auras";
+import { SIGNATURE_ENTRANCES, SIGNATURE_VICTORIES } from "./signature";
+
+/**
+ * The Shop's all-fighter collection pieces in play: auras under the fighter,
+ * entrances at round start and victory finales. Frames and Colours are drawn
+ * elsewhere (CSS portraits and the rig's restyled textures).
+ */
+type G = Phaser.GameObjects.Graphics;
+
+/**
+ * How high above the ground the aura's items circle (aura units): just off
+ * the floor, around the shadow, so the near half passes in front of the feet
+ * and the far half behind them.
+ */
+export const AURA_LIFT = 3;
+/**
+ * An aura: on `g` behind the fighter, on `front` (a layer drawn over it) in
+ * front. Without `front` it all draws on `g`. `lavish`: draw its extra layers
+ * (the effects engine's switch, fx-engine.ts: High and Medium). Returns false
+ * if the id is unknown.
+ */
+export function drawCollectionAuraBase(g: G, id: string, x: number, y: number, now: number, reduced: boolean, front?: G, flat: number = WORLD_ART.groundY, lift = AURA_LIFT, lavish = true) {
+  const t = reduced ? 0 : now;
+  return drawAura(id, { back: g, front: front ?? g, x, y, t, reduced, flat, lavish });
+}
+
+type Emit = (p: FxParticle) => void;
+const rnd = (a: number, b: number) => a + Math.random() * (b - a);
+/** A rainbow's bands, outside in. */
+const RAINBOW = [0xff4f5a, 0xff9f43, 0xffe066, 0x5fdc7a, 0x4fb6ff, 0xa77bff];
+
+/** A one-off burst when the round greeting starts. Returns false if unknown. */
+function baseEntrance(emit: Emit, id: string, x: number, y: number, sc: number) {
+  switch (id) {
+    case "rainbow-entrance":
+      // The arch itself draws over the greeting (DRAWN_ENTRANCES): this is
+      // the fighter's arrival under it, stars in every band's colour
+      // fountaining up round the body.
+      for (let i = 0; i < 12; i++) {
+        const side = i % 2 ? 1 : -1,
+          a = -Math.PI / 2 + side * (0.35 + (i >> 1) * 0.13);
+        emit({ x: x + side * 14 * sc, y: y - 8 * sc, vx: Math.cos(a) * rnd(120, 170), vy: Math.sin(a) * rnd(150, 210), life: rnd(0.8, 1.05), size: (i % 3 ? 2.6 : 3.6) * sc, color: RAINBOW[i % 6], shape: "star", drag: 1.6, spin: side * 3 });
+      }
+      return true;
+  }
+  return false;
+}
+
+/**
+ * An aura as every screen draws it. Each carries its rarity's richness itself:
+ * nothing goes on top. Returns false if the id is unknown.
+ */
+export function drawCollectionAura(g: G, id: string, x: number, y: number, now: number, reduced: boolean, front?: G, flat: number = WORLD_ART.groundY, lift = AURA_LIFT, lavish = true) {
+  if (!drawCollectionAuraBase(g, id, x, y, now, reduced, front, flat, lift, lavish)) return false;
+  return true;
+}
+/**
+ * What an entrance throws from the body when the greeting starts, for the
+ * one that throws anything (Rainbow's stars). The rest are all drawn, and no
+ * entrance shares a burst with another. Returns false if the id is unknown.
+ */
+export function playCollectionEntrance(emit0: Emit, id: string, x: number, y: number, sc: number) {
+  if (id in SIGNATURE_ENTRANCES || id in RAID_DRAWN_ENTRANCES) return true;
+  // A soft halo under each particle, unless it says otherwise.
+  return baseEntrance((p) => emit0({ glow: true, ...p }), id, x, y, sc);
+}
+/** Rainbow entrance's arch, in seconds from the greeting. */
+const ARCH = {
+  /** It springs out of the left cloud and lands on the right one. */
+  grow: 0.34,
+  /** A sheen runs along it. */
+  sheen: [0.75, 1.35],
+  /** It rolls up into the right cloud, and the clouds puff away. */
+  roll: [1.45, 1.9],
+  clouds: [1.85, 2.15],
+};
+/** A cartoon cloud standing on the floor at (cx, cy), `s` its scale. */
+function cloud(g: G, cx: number, cy: number, s: number, alpha: number) {
+  g.fillStyle(0xbcc9ec, 0.85 * alpha).fillEllipse(cx, cy + 2 * s, 42 * s, 11 * s);
+  g.fillStyle(0xffffff, alpha)
+    .fillCircle(cx - 11 * s, cy - 4 * s, 8 * s)
+    .fillCircle(cx + 1 * s, cy - 10 * s, 11 * s)
+    .fillCircle(cx + 12 * s, cy - 4 * s, 7.5 * s)
+    .fillEllipse(cx, cy - 1 * s, 40 * s, 12 * s);
+}
+/**
+ * Rainbow (Epic entrance): a six-band rainbow springs out of a cloud beside
+ * the fighter, arcs over its head and lands on a cloud on the other side
+ * with a burst of sparkles; a sheen runs along it and stars twinkle on the
+ * bands, then it rolls up into the far cloud and the clouds puff away. All
+ * behind the fighter, which stands framed under the arch.
+ */
+function drawRainbowArch(g: G, x: number, y0: number, sc: number, t: number) {
+  // It stands on the floor, where the fighter's feet are.
+  const y = y0 + WORLD_ART.fighterFeet * sc;
+  const bw = 6 * sc,
+    rOut = 112 * sc,
+    rMid = rOut - 3 * bw;
+  const head = easeOut(clamp01(t / ARCH.grow)),
+    tail = clamp01((t - ARCH.roll[0]) / (ARCH.roll[1] - ARCH.roll[0])) ** 2;
+  const a0 = Math.PI * (1 + tail),
+    a1 = Math.PI * (1 + head);
+  const at = (a: number, r: number) => ({ x: x + Math.cos(a) * r, y: y + Math.sin(a) * r });
+  if (a1 - a0 > 0.01) {
+    // The bands, and a bright rim.
+    RAINBOW.forEach((c, i) => {
+      g.lineStyle(bw + 0.8 * sc, c, 0.92).beginPath();
+      g.arc(x, y, rOut - bw * (i + 0.5), a0, a1).strokePath();
+    });
+    g.lineStyle(1.6 * sc, 0xffffff, 0.6).beginPath();
+    g.arc(x, y, rOut, a0, a1).strokePath();
+    // The sheen: a band of light sweeping along the arch.
+    const k = (t - ARCH.sheen[0]) / (ARCH.sheen[1] - ARCH.sheen[0]);
+    if (k > 0 && k < 1) {
+      const a = Math.PI * (1.04 + k * 0.92);
+      g.lineStyle(bw * 6, 0xffffff, 0.42 * Math.sin(k * Math.PI)).beginPath();
+      g.arc(x, y, rMid, Math.max(a0, a - 0.13), Math.min(a1, a + 0.13)).strokePath();
+    }
+    // Stars twinkle on the bands while it stands.
+    if (t > ARCH.grow)
+      for (let i = 0; i < 5; i++) {
+        const a = Math.PI * (1.14 + i * 0.18);
+        const blink = Math.max(0, Math.sin(t * 7 + i * 2.1)) ** 3;
+        if (a > a0 && blink > 0.05) {
+          const p = at(a, rOut - bw * (1 + (i % 3) * 2));
+          sparkle(g, p.x, p.y, 4.5 * sc, 0xffffff, 0.95 * blink);
+        }
+      }
+  }
+  // A star rides the tip as it arcs over.
+  if (t < ARCH.grow + 0.08) {
+    const p = at(a1, rMid),
+      fade = 1 - clamp01((t - ARCH.grow) / 0.08);
+    g.fillStyle(0xffffff, 0.3 * fade).fillCircle(p.x, p.y, 13 * sc);
+    sparkle(g, p.x, p.y, 9 * sc, 0xffffff, fade);
+  }
+  // Where it lands: a ring over the floor and sparkles in every colour.
+  const landed = t - ARCH.grow * 0.92;
+  if (landed > 0 && landed < 0.6) {
+    const k = landed / 0.6,
+      lx = x + rMid;
+    g.lineStyle(2.2 * sc, 0xffffff, 0.7 * (1 - k)).strokeEllipse(lx, y, 40 * sc * (0.4 + k), 12 * sc * (0.4 + k));
+    for (let i = 0; i < 8; i++) {
+      const a = -Math.PI * (0.2 + (i / 7) * 0.6),
+        d = 36 * sc * easeOut(k);
+      sparkle(g, lx + Math.cos(a) * d, y - 8 * sc + Math.sin(a) * d * 0.9, (3.6 - k * 1.6) * sc, RAINBOW[i % 6], 1 - k * k);
+    }
+  }
+  // The clouds: the first pops up at once, the second as the arch lands;
+  // they puff away at the end.
+  const gone = clamp01((t - ARCH.clouds[0]) / (ARCH.clouds[1] - ARCH.clouds[0]));
+  const left = pop(clamp01(t / 0.18)),
+    right = pop(clamp01((t - ARCH.grow * 0.8) / 0.18));
+  if (left > 0) cloud(g, x - rMid, y, sc * left * (1 + gone * 0.3), 1 - gone);
+  if (t > ARCH.grow * 0.8) cloud(g, x + rMid, y, sc * right * (1 + gone * 0.3), 1 - gone);
+}
+/**
+ * Entrances that draw as well as burst (call each frame of the greeting with
+ * t seconds into it), behind the fighter. `reach` is the room the drawing
+ * takes in a thumbnail, in entrance units (its usual frame is 104 wide by 92
+ * tall, the effect's origin 0.82 of the way down), and `still` the moment a
+ * catalogue tile shows.
+ */
+export const DRAWN_ENTRANCES: Record<string, DrawnEntrance> = {
+  "rainbow-entrance": { length: ARCH.clouds[1], reach: { w: 256, h: 136, feet: 0.74 }, still: 0.55, draw: drawRainbowArch },
+  ...RAID_DRAWN_ENTRANCES,
+  ...SIGNATURE_ENTRANCES,
+};
+/** The room an entrance's burst takes in a thumbnail (DrawnEntrance.reach). */
+export type EntranceReach = DrawnEntrance["reach"];
+/** The usual thumbnail frame: a burst round the fighter's feet. */
+export const ENTRANCE_FRAME: EntranceReach = { w: 104, h: 92, feet: 0.82 };
+/**
+ * The room an entrance takes in a thumbnail: its scene's, or the usual.
+ * tests/unit/entrance-frame.test.ts checks every entrance against it.
+ */
+export const entranceReach = (id: string): EntranceReach =>
+  DRAWN_ENTRANCES[id]?.reach ?? ENTRANCE_FRAME;
+/** The room a finale takes in a thumbnail: its scene's, or the usual. */
+export const victoryReach = (id: string): EntranceReach =>
+  SIGNATURE_VICTORIES[id]?.reach ?? { w: 165, h: 118, feet: 0.82 };
+/** The moment a finale's catalogue tile shows, if it names its own. */
+export const victoryStill = (id: string): number | undefined => SIGNATURE_VICTORIES[id]?.still;
+/** How high a finale raises the winner's feet at `t`, in effect units. */
+export const victoryLift = (id: string, t: number): number => SIGNATURE_VICTORIES[id]?.lift?.(t) ?? 0;
+/**
+ * The room the scene a look plays as `action` takes round the fighter, in
+ * entrance units: `half` its width to either side, `top` over the rig's
+ * centre. A stage smaller than that zooms out. 0 for what fits the usual
+ * frame.
+ */
+export function sceneRoom(action: string, look: { entrance?: string | null; victory?: string | null }) {
+  const reach =
+    action === "entrance"
+      ? DRAWN_ENTRANCES[look.entrance ?? ""]?.reach
+      : action === "victory"
+        ? SIGNATURE_VICTORIES[look.victory ?? ""]?.reach
+        : undefined;
+  return { half: (reach?.w ?? 0) / 2, top: (reach?.h ?? 0) * (reach?.feet ?? 0) };
+}
+/** Whether a finale is a scene of its own, without the shared sparkles. */
+export const hasOwnFinale = (id: string | undefined | null) => !!id && id in SIGNATURE_VICTORIES;
+/** How long an entrance's or a victory's drawn scene takes (s); 0 for one of particles only. */
+export const sceneSeconds = (id: string | undefined | null) =>
+  (DRAWN_ENTRANCES[id ?? ""] ?? SIGNATURE_VICTORIES[id ?? ""])?.length ?? 0;
+/** Draw an entrance's drawn part. False when it has none or has played. */
+export function drawCollectionEntrance(under: G, id: string, x: number, y: number, sc: number, t: number, front?: G, flat?: number, plain = false) {
+  const drawn = DRAWN_ENTRANCES[id];
+  if (!drawn || t < 0 || t > drawn.length) return false;
+  drawn.draw(under, x, y, sc, t, front, flat, plain);
+  return true;
+}
+/**
+ * Victory finales (t seconds in): each a signature scene, all of it drawn on
+ * `under`, behind the champion, so it never covers its face. False if the id
+ * is unknown. `_front`, `_emit` and `_chance` are accepted for the call shape
+ * the other effects share, and never used. `flat`: how flat the ground is
+ * seen, where the caller knows it. `plain`: Low graphics (the scene without
+ * its extras).
+ */
+export function drawCollectionVictory(
+  _front: G,
+  under: G,
+  _emit: Emit,
+  _chance: (rate: number, dt: number) => boolean,
+  id: string,
+  x: number,
+  y: number,
+  sc: number,
+  t: number,
+  _dt: number,
+  _first: boolean,
+  flat?: number,
+  plain = false,
+) {
+  const scene = SIGNATURE_VICTORIES[id];
+  if (!scene) return false;
+  if (t >= 0 && t <= scene.length) scene.draw(under, x, y, sc, t, flat, plain);
+  return true;
+}

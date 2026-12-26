@@ -1,0 +1,321 @@
+/* Raids and the Spire, a screen of their own (owner, 10 Dec 2026: "t muốn
+   raid và spire đều vô toàn màn hình như mode mới"). Built as PLAY's mode
+   screen (play-modes.css): over the whole game, on the burst of colour
+   rays, with PLAY's masthead. The rays take the page's own colour (--rs,
+   set by screens/raid-hall.ts): the Raids' orange on the boss list
+   (--mode-raids, as on PLAY's tile), a boss's own colour on its page (the
+   roster's, packages/shared raid-roster.ts), the Spire's violet on the
+   Spire's (--mode-spire). One thing, one colour, on every screen.
+
+   The page itself is the hub panel it was (screens/raid-hall-view.ts,
+   spire-view.ts), mounted here instead of inside the Lobby: its own board
+   behind the list and tabs, the art on the stage beside it. */
+:root[data-ui="poster"] .raid-screen {
+  --rs: var(--mode-raids);
+  position: fixed;
+  inset: 0;
+  /* Over the top bar and the rail, as PLAY's mode screen; a confirm, a
+     reward's preview and toasts still open over it. */
+  z-index: var(--z-modal, 90);
+  background:
+    radial-gradient(circle, rgba(244, 234, 213, 0.08) 1.3px, transparent 1.8px)
+      0 0 / 9px 9px,
+    radial-gradient(
+      circle at 50% 55%,
+      transparent 0 30%,
+      rgba(13, 13, 15, 0.6) 85%
+    ),
+    repeating-conic-gradient(
+      from 0deg at 50% 55%,
+      color-mix(in srgb, var(--rs) 38%, #17131f) 0 9deg,
+      color-mix(in srgb, var(--rs) 18%, #111321) 9deg 18deg
+    );
+  animation: pm-fade 160ms ease-out both;
+}
+:root[data-ui="poster"] .raid-screen.is-instant {
+  animation: none;
+}
+:root[data-ui="poster"] .raid-screen.is-leaving {
+  animation: pm-fade 140ms ease-in reverse both;
+}
+:root[data-ui="poster"]:where([data-motion="reduced"]) .raid-screen {
+  animation: none;
+}
+/* The page fills the screen inside the safe area, as PLAY's sheet does. */
+:root[data-ui="poster"] .raid-screen-host {
+  position: absolute;
+  inset: 0;
+}
+:root[data-ui="poster"] .raid-screen .ui-panel.rh-room {
+  top: max(10px, var(--safe-top, 0px));
+  bottom: max(10px, var(--safe-bottom, 0px));
+  left: calc(var(--safe-left, 0px) + 12px);
+  right: calc(var(--safe-right, 0px) + 12px);
+  width: auto;
+  max-width: 1440px;
+  margin: 0 auto;
+  display: grid;
+  /* Whole pixels (a gap in vh put the page's words on half pixels). */
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 12px;
+  /* No board behind the whole page: the masthead stands on the rays, as
+     PLAY's does; the list and the tabs' contents have their own. */
+  background: none;
+  border: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+:root[data-ui="poster"] .raid-screen .ui-panel.is-split.rh-room {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+:root[data-ui="poster"] .raid-screen .rh-room > .rs-head {
+  grid-column: 1 / -1;
+}
+
+/* ── the masthead: Back, PLAY's kicker and the title, the page's switch ── */
+:root[data-ui="poster"] .rs-head {
+  display: grid;
+  /* The switch in the middle of the screen, as Solo | Party on PLAY. */
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  /* One finger tall, in whole pixels: what is under it starts on a whole
+     pixel (a title sized in vh made it 44.4 px, and the cards' words
+     blurred half a pixel). */
+  height: 44px;
+  /* Room for the switch's lean and shadow on the right: they stay inside
+     the page, which never scrolls sideways. */
+  padding-right: 10px;
+}
+:root[data-ui="poster"] .rs-lead {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+:root[data-ui="poster"] .rs-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
+:root[data-ui="poster"] .rs-back {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: 4px 4px 0 #000;
+  cursor: pointer;
+}
+:root[data-ui="poster"] .rs-back svg {
+  width: 22px;
+  height: 22px;
+}
+:root[data-ui="poster"] .rs-back:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+:root[data-ui="poster"] .rs-title {
+  /* The kicker stands on the title's baseline; marks over the capitals
+     (Vietnamese) keep room above (vietnamese.css). */
+  min-width: 0;
+}
+/* The list's totals (bosses, rewards, clears) beside the title, where a
+   desktop has room; a phone shows them on the cards. */
+:root[data-ui="poster"] .rs-sub {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--paper);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-shadow: var(--bare-word-edge);
+}
+@media (max-width: 1300px) {
+  :root[data-ui="poster"] .rs-sub {
+    display: none;
+  }
+}
+:root[data-ui="poster"] .rs-switch {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+:root[data-ui="poster"] .rs-switch:empty {
+  display: none;
+}
+
+/* The switch: PLAY's Solo | Party build (play-modes.css .pm-tabs), the
+   tabs of a boss's or the Spire's page and the list's filters alike. An
+   ink block slanted with the Lobby's buttons, Anton words, the chosen one
+   cream with ink words (cream is what is chosen), each a finger tall. */
+:root[data-ui="poster"] .rs-switch > :is(.ui-tabs, .ui-chips) {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  gap: 2px;
+  min-width: 0;
+  margin: 0;
+  padding: 4px;
+  border: 0;
+  background: var(--ink);
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.35);
+  transform: skewX(-10deg);
+  overflow: visible;
+}
+:root[data-ui="poster"]
+  .rs-switch
+  > :is(.ui-tabs, .ui-chips)
+  > :is(button, button.ui-chip) {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  /* A finger wide, the stars' filters too. */
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  box-shadow: none;
+  color: var(--paper);
+  font: 400 calc(17px * var(--text-scale, 1)) / 1 var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: none;
+  cursor: pointer;
+}
+:root[data-ui="poster"]:lang(zh) .rs-switch button,
+:root[data-ui="poster"]:lang(ja) .rs-switch button,
+:root[data-ui="poster"]:lang(ko) .rs-switch button {
+  letter-spacing: 0;
+}
+:root[data-ui="poster"]
+  .rs-switch
+  > :is(.ui-tabs, .ui-chips)
+  > :is(button, button.ui-chip):is(
+    [aria-selected="true"],
+    [aria-pressed="true"]
+  ) {
+  background: var(--paper);
+  color: var(--ink);
+}
+:root[data-ui="poster"]
+  .rs-switch
+  > :is(.ui-tabs, .ui-chips)
+  > :is(button, button.ui-chip):is(:hover, :focus-visible):not(
+    [aria-selected="true"],
+    [aria-pressed="true"]
+  ) {
+  background: var(--ink-3);
+}
+:root[data-ui="poster"] .rs-switch > :is(.ui-tabs, .ui-chips) > button::before,
+:root[data-ui="poster"] .rs-switch > :is(.ui-tabs, .ui-chips) > button::after {
+  content: none;
+}
+:root[data-ui="poster"]
+  .rs-switch
+  > :is(.ui-tabs, .ui-chips)
+  > button:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: -3px;
+}
+
+/* ── the list: each boss's card a poster of its own, framed in ink with a
+   hard shadow (PLAY's cards), its own colour along its top ── */
+:root[data-ui="poster"] .raid-screen .rh-hall-body {
+  padding: 0 6px 6px 0;
+  background: none;
+}
+:root[data-ui="poster"] .raid-screen .rh-card {
+  border: 3px solid var(--ink);
+  border-top: 6px solid var(--boss);
+  border-radius: 0;
+  box-shadow: 6px 6px 0 #000;
+}
+:root[data-ui="poster"] .raid-screen .rh-card:is(:hover, :focus-visible) {
+  border-color: var(--paper);
+  border-top-color: var(--boss);
+}
+/* The list's notes (loading, signed out) are read: bare words on the rays. */
+:root[data-ui="poster"] .raid-screen .rh-note {
+  color: var(--paper);
+  text-shadow: var(--bare-word-edge);
+}
+
+/* ── a boss's or the Spire's page: the art on its stage, the page's board
+   beside it, both framed as PLAY's cards ── */
+:root[data-ui="poster"] .raid-screen :is(.ui-split-stage, .ui-split-main) {
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  box-shadow: 6px 6px 0 #000;
+}
+:root[data-ui="poster"] .raid-screen .ui-split-stage {
+  border-top: 6px solid var(--rs);
+}
+/* No masthead band inside the board: the masthead is the screen's. */
+:root[data-ui="poster"] .raid-screen .ui-split-main {
+  background: var(--board-dots), var(--board);
+}
+
+/* ── phones held sideways ── */
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .raid-screen .ui-panel.rh-room {
+    gap: 8px;
+  }
+  :root[data-ui="poster"]
+    .rs-switch
+    > :is(.ui-tabs, .ui-chips)
+    > :is(button, button.ui-chip) {
+    padding: 0 11px;
+    font-size: calc(15px * var(--text-scale, 1));
+  }
+}
+/* Narrow phones: the title gives way to the switch (the page's art and the
+   cards name what you look at); PLAY's kicker stays, after Back. */
+@media (max-width: 900px) {
+  :root[data-ui="poster"] .rs-head {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  :root[data-ui="poster"] .rs-switch {
+    justify-content: flex-end;
+  }
+}
+/* A small phone (an iPhone SE sideways): PLAY's kicker gives the title and
+   the page's switch its room; the switch's words come down a size. */
+@media (max-width: 760px) {
+  :root[data-ui="poster"] .rs-heading .pm-kicker {
+    display: none;
+  }
+  :root[data-ui="poster"] .rs-lead {
+    gap: 12px;
+  }
+  :root[data-ui="poster"]
+    .rs-switch
+    > :is(.ui-tabs, .ui-chips)
+    > :is(button, button.ui-chip) {
+    padding: 0 8px;
+    font-size: calc(13px * var(--text-scale, 1));
+  }
+  /* The title keeps its whole width; the switch takes what is left. */
+  :root[data-ui="poster"] .rs-head {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 10px;
+  }
+  :root[data-ui="poster"] .rs-title {
+    font-size: calc(20px * var(--text-scale, 1));
+  }
+}

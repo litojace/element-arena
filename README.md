@@ -14,7 +14,7 @@ Clip, today above new: [1-full-moon.mp4](1-full-moon.mp4)
 
 ## Frost Breath, Glacelle (lily marsh, green): mend
 
-The frozen cone vanished in 0.14 s. Its bright edge still goes at once (the danger is over); a soft rime stays inside the cone, melts and dries by 2.8 s.
+The frozen cone vanished in 0.14 s. Its bright edge still goes at once (the danger is over); patches of frost stay inside the cone, thick near Glacelle and thinning out, no crack, and melt.
 
 ![Frost Breath, Glacelle (lily marsh, green): mend, whole screen](2-frost-breath-stills.webp)
 
@@ -34,7 +34,7 @@ Clip, today above new: [3-static-clamp.mp4](3-static-clamp.mp4)
 
 ## Overgrowth, Mossloth's ultimate (frozen lake, icy): add
 
-A whole garden left nothing. Now eight small holes where things grew, with crumbs of moss, gone by 3 s.
+A whole garden left nothing. Now a few fallen leaves and flower heads lie there and wither, about 2 s. No holes, no earth.
 
 ![Overgrowth, Mossloth's ultimate (frozen lake, icy): add, whole screen](4-overgrowth-stills.webp)
 
@@ -54,13 +54,45 @@ Clip, today above new: [5-hush.mp4](5-hush.mp4)
 
 ## Trunk Slam, Snoozaku (boss, its own arena): add
 
-The heaviest trunk in the game left the tiles as new. Now one thin split down the lane, gone by 1.5 s as every boss's marks are.
+The heaviest trunk in the game left the tiles as new. Now one thin split down the lane with three short side branches, in the tiles' own darker lilac, gone by 1.5 s as every boss's marks are.
 
 ![Trunk Slam, Snoozaku (boss, its own arena): add, whole screen](6-trunk-slam-stills.webp)
 
 ![Trunk Slam, Snoozaku (boss, its own arena): add, 3x](6-trunk-slam-3x.webp)
 
 Clip, today above new: [6-trunk-slam.mp4](6-trunk-slam.mp4)
+
+## The changed boss attacks, in the last phase (High)
+
+Each attack takes two rows, left to right in time. Inkpurr: Snuff, Curse, Nightmare Pulse; Tidelotl: High Tide draining away.
+
+![Inkpurr and Tidelotl, phase 3](7-bosses-phase-3-a.webp)
+
+Snoozaku: Falling Stars, Lullaby, Thunder Snore's Quiet Zone; Prismell: Fan Display.
+
+![Snoozaku and Prismell, phase 3](7-bosses-phase-3-b.webp)
+
+Ascendant Prismell: Eclipse; Storm Twins: Link Beam's band and Chain Lightning, Static Field.
+
+![Prismell and the Storm Twins, phase 3](7-bosses-phase-3-c.webp)
+
+## Low
+
+High Tide, Falling Stars, Snuff.
+
+![Low](8-bosses-low.webp)
+
+## Reduce motion
+
+Snuff, Curse, Nightmare Pulse: the danger line now goes when the hit is over.
+
+![Reduce motion](9-bosses-reduce-motion.webp)
+
+## Six fighters casting at once (left today, right new)
+
+Staged: matches hold four players. Every ultimate, then every move.
+
+![Six fighters](10-six-fighters-today-and-new.webp)
 
 # What every skill leaves on the floor: today, and the verdict
 

@@ -1,0 +1,36 @@
+/* "Check your email" (auth/email-sent.ts): the kit's modal, with the
+   address on a line of its own so a long one wraps instead of pushing the
+   popup wider than a phone. */
+:root[data-ui="poster"] .email-sent .ui-modal-body > p {
+  margin: 0;
+}
+:root[data-ui="poster"] .email-sent .email-sent-to {
+  color: var(--ui-dim);
+}
+:root[data-ui="poster"] .email-sent .email-sent-address {
+  color: var(--paper);
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+:root[data-ui="poster"] .email-sent .email-sent-status:empty {
+  display: none;
+}
+:root[data-ui="poster"] .email-sent .email-sent-status {
+  font-weight: 700;
+  color: var(--ui-dim);
+}
+:root[data-ui="poster"] .email-sent .email-sent-status[data-kind="ok"] {
+  color: var(--tx-ok);
+}
+:root[data-ui="poster"] .email-sent .email-sent-status[data-kind="error"] {
+  color: var(--tx-hot);
+}
+/* The countdown's figures keep one width, so the button doesn't twitch. */
+:root[data-ui="poster"] .email-sent [data-email-resend] {
+  font-variant-numeric: tabular-nums;
+}
+/* A finger tall on a phone held sideways too (CLAUDE.md, 44 px targets):
+   the kit's buttons step down to 36 px there (ui/tokens.css, --ctl-m). */
+:root[data-ui="poster"] .email-sent .ui-actions > .ui-btn {
+  --h: 44px;
+}

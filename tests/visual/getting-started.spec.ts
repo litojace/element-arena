@@ -1,0 +1,175 @@
+import { expect, test, type Page } from "@playwright/test";
+import { openHub, skipTour, snap, leaveRaids } from "./helpers";
+
+// Getting started (getting-started.ts): a new account's Lobby shows the
+// guide's card in the Journey star's place (in a party, the star itself
+// shows the guide); the sheet lists the steps; Go does a step; Hide puts
+// the Journey's star back; Settings → Help brings the guide back.
+// At level 2, as after a first win: the boss step is open (at level 1 it
+// wears its padlock: tests/visual/feature-unlocks.spec.ts).
+async function newPlayer(page: Page) {
+  await skipTour(page);
+  await page.addInitScript(() => {
+    const w = window as any;
+    w.__economyPatch = {
+      journey: {
+        xp: 100,
+        recent: [],
+        season: {
+          id: "2026-10",
+          xp: 0,
+          week: "2026-W43",
+          goals: {},
+          completed: [],
+        },
+        unlocked: [],
+      },
+    };
+    // Nothing worn yet (the harness account wears a title).
+    w.__accountPatch = { title: null, titleColor: null };
+  });
+}
+const card = (page: Page) => page.locator("#lobby-guide");
+const star = (page: Page) => page.locator("#lobby-journey");
+const overlaps = (
+  a: { x: number; y: number; width: number; height: number },
+  b: { x: number; y: number; width: number; height: number },
+) =>
+  a.x < b.x + b.width &&
+  b.x < a.x + a.width &&
+  a.y < b.y + b.height &&
+  b.y < a.y + a.height;
+
+for (const size of [
+  { width: 1440, height: 900, phone: false },
+  { width: 844, height: 390, phone: true },
+])
+  test(`a new player gets the Getting started guide (${size.width}x${size.height})`, async ({
+    browser,
+  }, info) => {
+    const context = await browser.newContext({
+      viewport: { width: size.width, height: size.height },
+      isMobile: size.phone,
+      hasTouch: size.phone,
+    });
+    try {
+      const page = await context.newPage();
+      await newPlayer(page);
+      const errors = await openHub(page);
+      await expect(card(page)).toHaveAttribute("data-lobby-action", "guide");
+      await expect(card(page)).toContainText("Getting started · 0 of 3");
+      await expect(card(page)).toContainText("Play your first match");
+      // The card stands in the star's place: on screen, clear of PLAY and of
+      // the fighter, and the star waits until the guide is done.
+      const play = (await page.locator(".lobby-play").boundingBox())!;
+      await expect(card(page)).toBeVisible();
+      await expect(star(page)).toBeHidden();
+      const r = (await card(page).boundingBox())!;
+      expect(r.y + r.height).toBeLessThanOrEqual(size.height);
+      expect(overlaps(r, play)).toBe(false);
+      expect(
+        overlaps(r, (await page.locator("#lobby-fighter").boundingBox())!),
+      ).toBe(false);
+      await snap(page, info, `guide-card-${size.width}x${size.height}`);
+
+      // The sheet: three steps, the first to act on.
+      await card(page).click();
+      const sheet = page.locator("[data-guide]");
+      await expect(sheet).toBeVisible();
+      await expect(sheet.locator(".guide-step")).toHaveCount(3);
+      await expect(sheet.locator(".guide-step.is-next")).toContainText(
+        "Play your first match",
+      );
+      // Every Go sits at its row's right edge (the phone hides the icons).
+      for (const row of await sheet.locator(".guide-step").all()) {
+        const r = (await row.boundingBox())!,
+          go = await row.locator(".guide-step-act").boundingBox();
+        if (go) expect(r.x + r.width - (go.x + go.width)).toBeLessThan(16);
+      }
+      const body = sheet.locator(".ui-panel-body");
+      expect(
+        await body.evaluate((el) => el.scrollWidth - el.clientWidth),
+      ).toBeLessThanOrEqual(1);
+      await snap(page, info, `guide-sheet-${size.width}x${size.height}`);
+
+      // Go on "Defeat Cragmuff" opens its raid page.
+      await sheet.locator('[data-guide-go="raid"]').click();
+      await expect(page.locator(".rh-room")).toHaveAttribute(
+        "data-raid-boss",
+        "grumblecrag",
+      );
+      await leaveRaids(page);
+
+      // Hide: the Journey's star is back.
+      await card(page).click();
+      await page.locator("[data-guide-hide]").click();
+      await expect(card(page)).toBeHidden();
+      await expect(star(page)).toHaveAttribute("data-lobby-action", "journey");
+      await page.locator("[data-guide] .ui-close").click();
+      await expect(page.locator("[data-guide]")).toHaveCount(0);
+
+      // It stays hidden after a reload...
+      await page.reload();
+      await page.waitForFunction(() => !!(window as any).__sock);
+      await page.evaluate(() => (window as any).__sock.fire("connect"));
+      await expect(star(page)).toHaveAttribute("data-lobby-action", "journey");
+      await expect(star(page)).toBeVisible();
+      // ...and Settings → Help brings it back, nothing done yet.
+      await page.click("#home-settings");
+      await page.click('[data-settings-tab="help"]');
+      await page.click("#settings-guide");
+      await expect(page.locator("[data-guide]")).toBeVisible();
+      await expect(page.locator(".guide-step.is-done")).toHaveCount(0);
+      await expect(card(page)).toBeVisible();
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+
+test("an older account keeps its Journey star", async ({ page }) => {
+  const errors = await openHub(page);
+  await expect(star(page)).toHaveAttribute("data-lobby-action", "journey");
+  await expect(star(page)).toBeVisible();
+  await expect(card(page)).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+// In a party the stage needs the room: the guide's card steps aside and the
+// corner's star shows the guide instead, its flag and steps, and opens it.
+test("in a party, a new player's guide is the corner's star", async ({
+  page,
+}) => {
+  await newPlayer(page);
+  const errors = await openHub(page);
+  await page.evaluate(() =>
+    (window as any).__sock.fire("party", {
+      code: "PARTY9",
+      leader: "11111111-1111-4111-8111-111111111111",
+      members: [
+        {
+          id: "11111111-1111-4111-8111-111111111111",
+          name: "tester",
+          character: "voltkit",
+        },
+        {
+          id: "33333333-3333-4333-8333-333333333333",
+          name: "Pal",
+          character: "tidefin",
+        },
+      ],
+    }),
+  );
+  await expect(page.locator(".lobby-layer")).toHaveClass(/is-folded/);
+  await expect(card(page)).toBeHidden();
+  await expect(star(page)).toBeVisible();
+  await expect(star(page)).toHaveAttribute("data-lobby-action", "guide");
+  await expect(star(page)).toHaveText("0/3");
+  await expect(star(page)).toHaveAttribute(
+    "aria-label",
+    "Getting started · 0 of 3 · Play your first match",
+  );
+  await star(page).click();
+  await expect(page.locator("[data-guide]")).toBeVisible();
+  expect(errors).toEqual([]);
+});
