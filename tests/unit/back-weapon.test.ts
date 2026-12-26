@@ -335,7 +335,6 @@ describe("a strike with it", () => {
 const SLUNG = [
   "auralynx-neon-campus",
   "cindrake-hero-squad",
-  "cindrake-hon-viet",
   "cindrake-hua-yun",
   "cindrake-nova-vanguard",
   "cindrake-wa-no-kokoro",
@@ -357,7 +356,6 @@ const SLUNG = [
   "shadopus-hua-yun",
   "shadopus-neon-campus",
   "voltkit-alma-mexicana",
-  "voltkit-hon-viet",
   "wombolder-hero-squad",
 ];
 // Poles, sticks and a hammer lay on the back with nothing holding them.

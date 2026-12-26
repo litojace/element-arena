@@ -1119,7 +1119,7 @@ export function maybeShowGift() {
     return;
   showGift();
 }
-/** What the result sheet says about the gift (result-rewards.ts). */
+/** What the results say about the gift (results/end/pvp-end.ts). */
 export function giftNote() {
   const account = accountsUI()?.account?.id;
   if (!account || gift?.account !== account) return undefined;

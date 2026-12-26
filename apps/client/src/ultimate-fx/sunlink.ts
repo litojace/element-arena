@@ -63,7 +63,8 @@ function drawRibbon(fx: Fx, { held: r, age, gone: rolled }: Moment<Ends>) {
   if (self) sunsRound(fx, at, open, now);
   else {
     const path = pathOf(r, len);
-    band(fx, r, path, ease(rolled), out, now);
+    // It lets go slowly: its roll grows as it comes away from the yuzu.
+    band(fx, r, path, smoothstep(0, 1, rolled), out, now);
   }
   if (rolled === 0 && open > 0.6) healing(fx, r, now);
 }
@@ -109,7 +110,7 @@ function band(
   b: number,
   now: number,
 ) {
-  if (b - a < 0.02) return;
+  if (b - a < 0.002) return;
   // Behind both of them, so it never covers a face.
   const g = fx.stand(Math.min(r.y, r.ty) + WORLD_ART.fighterFeet - 16),
     n = 26,
@@ -147,9 +148,20 @@ function band(
     x: r.x + (r.tx - r.x) * t + 4,
     y: r.y + (r.ty - r.y) * t + WORLD_ART.fighterFeet + 3,
   });
+  const shadeEdge = (side: number) =>
+    spots.map((s) => {
+      const p = ground(s.t),
+        long = Math.max(1, Math.hypot(r.tx - r.x, r.ty - r.y)),
+        // Thin where the ribbon is still rolled up, not cut off.
+        open =
+          (a > 0 ? smoothstep(a, a + 0.15, s.t) : 1) *
+          (b < 1 ? 1 - smoothstep(b - 0.15, b, s.t) : 1),
+        d = (side * 4 * s.wide * open) / long;
+      return { x: p.x - (r.ty - r.y) * d, y: p.y + (r.tx - r.x) * d };
+    });
   fx.floorSolid
-    .lineStyle(8, 0x3a2412, 0.13)
-    .lineBetween(ground(a).x, ground(a).y, ground(b).x, ground(b).y);
+    .fillStyle(0x3a2412, 0.13)
+    .fillPoints([...shadeEdge(-1), ...shadeEdge(1).reverse()], true);
   // Strip by strip, none over another, so what is behind shows evenly.
   const strip = (
     up: Pt[],
@@ -183,8 +195,10 @@ function band(
   strip(top, warm, (turn) => mixColour(0xffc02e, YELLOW, turn));
   strip(warm, shade, (turn) => mixColour(0xffe88a, CREAM, turn));
   strip(shade, low, (turn) => mixColour(0xff9420, 0xffb52e, turn));
-  if (b < 1) roll(g, at(b), 4.5 + 4 * (1 - b), now);
-  if (a > 0) roll(g, at(a), 4.5 + 3.5 * a, -now);
+  // The last of a roll goes as it runs out: small, then nothing.
+  const small = (left: number) => Math.min(1, left / 0.12);
+  if (b < 1) roll(g, at(b), (4.5 + 4 * (1 - b)) * small(1 - b), now);
+  if (a > 0) roll(g, at(a), (4.5 + 3.5 * a) * small(a) * small(1 - a), -now);
   // The suns ride its upper edge from Sunbara to the ally, rolling.
   const count = fx.lavish ? 4 : 2;
   for (let i = 0; i < count; i++) {
@@ -198,6 +212,7 @@ function band(
 
 /** The part still rolled up: the end of a roll of ribbon. */
 function roll(g: G, p: Pt, r: number, turn: number) {
+  if (r < 0.5) return;
   g.fillStyle(INK, 1).fillCircle(p.x, p.y, r + 1.4);
   g.fillStyle(YELLOW, 1).fillCircle(p.x, p.y, r);
   g.lineStyle(1.5, ORANGE, 1).strokePoints(

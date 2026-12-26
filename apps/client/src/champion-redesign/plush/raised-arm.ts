@@ -2,7 +2,7 @@ import { CHAMPION_OUTLINE } from "../../art-outline";
 import { dot, flat, group, line, swelling, type Pt } from "../kit";
 import type { Layers, Redesign, RedesignView, Sleeve } from "../registry";
 import { UNDER_SHOULDER } from "./joints";
-import { raisedSleeve } from "./sleeve";
+import { RAISED_ARMHOLE, raisedSleeve, stitched } from "./sleeve";
 import type { Fur, Kit } from "./soft";
 
 /**
@@ -72,6 +72,8 @@ interface RaisedArm {
   worn?: string;
   /** A costume's sleeve, under what is worn on it. */
   sleeve?: Sleeve | null;
+  /** Bare, out of a garment of this cloth (RedesignContext.sleeveless). */
+  sleeveless?: string | null;
   /** Behind the paw: claws. */
   under?: string;
   /** The shoulder from the front, on the viewer's right, and in profile. */
@@ -102,6 +104,7 @@ export function raisedArms(
     pad,
     worn = "",
     sleeve,
+    sleeveless,
     under = "",
     shoulder = { front: UNDER_SHOULDER, side: [105, 126] },
     size = 1,
@@ -110,10 +113,13 @@ export function raisedArms(
   }: RaisedArm,
 ): Layers {
   const isOpen = dir === "left" && !lined;
+  // Out of a garment it is whole up to the armhole: only on its own body does
+  // its root fade out.
+  const melts = isOpen && !sleeveless;
   const coat = k.linear(
     "raised",
     [0, -8, 0, 36],
-    isOpen
+    melts
       ? [
           [0.1, root, 0],
           [0.45, root, 1],
@@ -150,6 +156,7 @@ export function raisedArms(
           .join("")
       : "") +
     (sleeve ? raisedSleeve(k, sleeve) : "") +
+    (isOpen && sleeveless ? stitched(sleeveless, RAISED_ARMHOLE.bare) : "") +
     worn;
   const [x, y] = shoulder.front;
   if (dir === "left")

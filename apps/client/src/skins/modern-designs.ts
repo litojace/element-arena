@@ -551,7 +551,7 @@ export const DESIGNS: Partial<Record<ModernTheme, Partial<Record<CharacterId, De
         // The high collar rises behind the head's lower edge.
         k.put("body", k.path(`M${k.C - k.W - 6} ${k.T + 4}L${k.C - k.W - 12} ${k.T - 18}Q${k.C - k.W} ${k.T - 10} ${k.C - 8} ${k.T - 4}Z`, lining, k.ink, 0.9) +
           k.path(`M${k.C + k.W + 6} ${k.T + 4}L${k.C + k.W + 12} ${k.T - 18}Q${k.C + k.W} ${k.T - 10} ${k.C + 8} ${k.T - 4}Z`, lining, k.ink, 0.9) +
-          k.path(`M${k.C - k.W - 4} ${k.T + 2}L${k.C - k.W - 10} ${k.B + 10}L${k.C - k.W + 2} ${k.B}Z M${k.C + k.W + 4} ${k.T + 2}L${k.C + k.W + 10} ${k.B + 10}L${k.C + k.W - 2} ${k.B}Z`, lining, k.ink, 0.9), true);
+          k.path(capeInProfile(k) ?? `M${k.C - k.W - 4} ${k.T + 2}L${k.C - k.W - 10} ${k.B + 10}L${k.C - k.W + 2} ${k.B}Z M${k.C + k.W + 4} ${k.T + 2}L${k.C + k.W + 10} ${k.B + 10}L${k.C + k.W - 2} ${k.B}Z`, lining, k.ink, 0.9), true);
         // The amulet: a ring of runes round a gem, glowing.
         k.put("body", torso(k, robe, k.line(`M${c - 9} ${k.T - 1}L${c} ${k.T + 8}L${c + 9} ${k.T - 1}`, "#c9a24a", 1)) +
           k.circle(c, k.T + 15, 7, "#2b1c44", "#c9a24a", 1.2) +

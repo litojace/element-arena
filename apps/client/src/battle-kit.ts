@@ -10,6 +10,7 @@
  * (tests/unit/startup-bundle.test.ts, scripts/verify-pwa.mjs).
  */
 export { battleCurves } from "./battle-curves";
+export { ResultsStage } from "./results/stage/stage";
 export { generateGraphicsTexture } from "./graphics-bake";
 export { queueBossSkillSheet } from "./boss-skills/kit/sheets";
 export { prepareBossSkills } from "./boss-skills/draw";
@@ -66,6 +67,8 @@ export { holdRodLine } from "./skill-fx/voltkit/rod-line";
 export {
   MOUNTAIN_RING,
   drawMountain,
+  giantGrown,
+  giantStands,
   giantLasts,
 } from "./ultimate-fx/mountain-wake";
 export { drawLetGo } from "./ultimate-fx/held";

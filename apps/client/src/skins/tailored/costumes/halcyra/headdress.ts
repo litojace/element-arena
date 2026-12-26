@@ -1,0 +1,108 @@
+import type { Pt } from "../../../../champion-redesign/kit";
+import type { RedesignView } from "../../../../champion-redesign/registry";
+import {
+  bronzeBand,
+  lacBird,
+  plumes,
+  type BronzeBand,
+  type Plume,
+} from "../../props/drum-feathers";
+import type { TailoredLayers, TailorView } from "../../types";
+
+/** One tuft of plumes, tall and close, behind a Lạc bird of bronze. */
+const tuft = (x: number, y: number, lean: number): readonly Plume[] =>
+  (
+    [
+      [-9, 50],
+      [-4.4, 60],
+      [0, 66],
+      [4.4, 60],
+      [9, 50],
+    ] as const
+  ).map(([spread, long]) => ({
+    root: [+(x + spread * 0.5).toFixed(1), y],
+    lean: lean + spread,
+    bow: spread / 9,
+    long,
+  }));
+const PLUMES: Record<RedesignView, readonly Plume[]> = {
+  down: tuft(100, 62, 0),
+  left: tuft(97, 62, 9),
+  up: tuft(100, 62, 0),
+};
+/** Behind the head there is only the band. */
+const BIRD: Partial<Record<RedesignView, { at: Pt; size: number }>> = {
+  down: { at: [101, 57], size: 1.34 },
+  left: { at: [87, 55.6], size: 1.2 },
+};
+const BAND: Record<RedesignView, BronzeBand> = {
+  down: {
+    top: [
+      [60.6, 74.4],
+      [68, 67],
+      [82, 61.4],
+      [100, 59.6],
+      [118, 61.4],
+      [132, 67],
+      [139.4, 74.4],
+    ],
+    bottom: [
+      [57.8, 80.4],
+      [67, 75],
+      [82, 70.4],
+      [100, 69],
+      [118, 70.4],
+      [133, 75],
+      [142.2, 80.4],
+    ],
+  },
+  left: {
+    top: [
+      [68, 66],
+      [80, 60.4],
+      [97, 58.6],
+      [113, 61.4],
+      [126, 67.6],
+      [135, 75.4],
+    ],
+    bottom: [
+      [62.8, 73.4],
+      [78, 69.4],
+      [96, 68],
+      [112, 70.6],
+      [126, 77],
+      [138.2, 85.4],
+    ],
+  },
+  up: {
+    top: [
+      [60.6, 70.4],
+      [68, 68],
+      [82, 66.6],
+      [100, 66],
+      [118, 66.6],
+      [132, 68],
+      [139.4, 70.4],
+    ],
+    bottom: [
+      [57.4, 79],
+      [67, 78],
+      [82, 76.4],
+      [100, 75.8],
+      [118, 76.4],
+      [133, 78],
+      [142.6, 79],
+    ],
+  },
+};
+export const headdress = ({ dir }: TailorView): TailoredLayers => {
+  const bird = BIRD[dir];
+  return {
+    // With the crest, so the two sway as one.
+    earFar: { over: (k) => plumes(k, PLUMES[dir]) },
+    head: {
+      over: (k) =>
+        bronzeBand(k, BAND[dir]) + (bird ? lacBird(k, bird.at, bird.size) : ""),
+    },
+  };
+};

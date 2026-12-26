@@ -1,3 +1,4 @@
+import { smiling } from "../../art/mouths";
 import { backMark } from "../back-mark";
 import { mark } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
@@ -95,13 +96,16 @@ const SHELL: Record<RedesignView, ShellDrawing> = {
     moss: "M63 106Q58 98 68 95Q70 85 82 86Q90 78 100 81Q110 78 118 86Q130 85 132 95Q142 98 137 106Q130 111 124 105Q116 112 109 105Q100 113 91 105Q84 112 76 105Q70 111 63 106Z",
     mossLit: "M70 97Q75 89 83 91Q91 83 100 86Q109 83 116 90",
   },
+  // Shell Up tucks the body away in front of it, so its middle is drawn too.
   down: {
     edge: "M57 148Q50 116 68 100Q84 88 100 88Q116 88 132 100Q150 116 143 148Q136 162 100 162Q64 162 57 148Z",
-    plates: "M54 126L72 122M56 142L74 138M146 126L128 122M144 142L126 138",
-    lit: "M57 122L68 119M59 138L70 135M132 119L143 122",
-    rim: "M58 118Q52 134 60 150M142 118Q148 134 140 150",
-    moss: "M55 121Q49 113 57 108Q58 98 68 98H132Q142 98 143 108Q151 113 145 121Q139 126 134 119Q100 112 66 119Q61 126 55 121Z",
-    mossLit: "M58 112Q61 104 68 102M132 102Q139 104 142 111",
+    plates:
+      "M54 126L72 122L86 127M56 142L74 138L86 141M146 126L128 122L114 127M144 142L126 138L114 141M86 127L100 120L114 127L114 141L100 149L86 141ZM100 149L100 162",
+    lit: "M57 122L68 119M59 138L70 135M132 119L143 122M77 126.6L83 128.6M89 128.8L100 123.4L111 128.8M104 151L114 145",
+    rim: "M58 118Q52 134 60 150Q70 158.4 100 158.4Q130 158.4 140 150Q148 134 142 118",
+    moss: "M55 121Q49 113 57 108Q58 98 67 96Q70 86 82 88Q90 80 100 83Q110 80 118 88Q130 86 133 96Q142 98 143 108Q151 113 145 121Q139 126 134 119Q129.7 118.1 125.5 117.5Q117 126 108.5 117.5Q100 125 91.5 117.5Q83 126 74.5 117.5Q70.3 118.1 66 119Q61 126 55 121Z",
+    mossLit:
+      "M58 112Q61 104 68 102M132 102Q139 104 142 111M75 95Q79 91 85 93Q91 86 99 89",
   },
   left: {
     edge: "M106 120Q120 100 142 106Q166 115 168 138Q168 155 154 162Q130 168 108 160Z",
@@ -203,7 +207,11 @@ const brow = (t: Tones, x: number, tilt: number) =>
     0.5,
   );
 const smile = (t: Tones, x: number, half: number) =>
-  line(`M${x - half} 107.4Q${x} 113.6 ${x + half} 107.4`, t.p.dark, 2.3);
+  smiling(
+    line(`M${x - half} 107.4Q${x} 113.6 ${x + half} 107.4`, t.p.dark, 2.3),
+    [x, 109, half],
+    t.p.dark,
+  );
 const head = (k: Kit, t: Tones, dir: RedesignView) => {
   if (dir === "up")
     return headOf(
@@ -270,7 +278,17 @@ export const terradonPolished: Redesign = {
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   groundDrop: 4.2,
-  draw({ dir, eye, prefix, palette, replaced, skin, arms, sleeve }) {
+  draw({
+    dir,
+    eye,
+    prefix,
+    palette,
+    replaced,
+    skin,
+    arms,
+    sleeve,
+    sleeveless,
+  }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
@@ -289,6 +307,7 @@ export const terradonPolished: Redesign = {
           fur: t.fur,
           belly: t.belly,
           sleeve,
+          sleeveless,
           rest: ARM_POSES.terradon,
           marks: { down: plastron(100), left: plastron(80) },
           onShoulders: back
@@ -301,6 +320,7 @@ export const terradonPolished: Redesign = {
             fur: t.fur,
             pad: t.belly,
             sleeve,
+            sleeveless,
             under: roundClaws(RAISED_NAILS, t.fur, "horn"),
           })),
         shoulder: side

@@ -10,7 +10,7 @@
  *   and resolves with the server's reply.
  *
  * It asks through story-start.ts, as a stage's Play again does; the
- * result shows on the stage's own results (story-results.ts). Its own
+ * result shows on the stage's own results (results/end/story-end.ts). Its own
  * toasts are English: no player sees this tool.
  */
 import type { Reply } from "../../../../packages/shared/src/index";

@@ -21,7 +21,7 @@ import {
   type Pt,
 } from "./crystal";
 import { drawnMemory } from "./drawn-memory";
-import { floorEdge } from "./floor-edge";
+import { floorEdge, warnedAt } from "./floor-edge";
 import { StillDrawings } from "../graphics-list/still-drawings";
 import { SQ, footShade, onRing } from "./solids";
 
@@ -98,18 +98,38 @@ function crackRound(
 ) {
   if (k <= 0 || alpha <= 0) return;
   const n = 26,
-    show = Math.ceil(n * Math.min(1, k));
+    // How many bends it is past, and how far on its way to the next.
+    run = n * Math.min(1, k),
+    past = Math.ceil(run) - 1,
+    on = run - past;
   for (const way of [1, -1]) {
-    const pts = Array.from({ length: show + 1 }, (_, i) => {
-      const a = BACK + way * (i / n) * Math.PI;
-      return onRing(x, y, r * (0.985 - 0.045 * hash(i * 1.7 + way)), a);
-    });
-    if (pts.length < 2) continue;
-    fx.floorSolid.lineStyle(9, INK, 0.75 * alpha).strokePoints(pts, false);
-    fx.floorSolid
-      .lineStyle(4.5, mixColour(color, WHITE, 0.45), alpha)
-      .strokePoints(pts, false);
-    fx.floorSolid.lineStyle(1.6, WHITE, alpha).strokePoints(pts, false);
+    const bend = (i: number) => {
+        const a = BACK + way * (i / n) * Math.PI,
+          // Its two halves begin in one place and meet in one.
+          jag = hash(i * 1.7 + (i % n ? way : 0));
+        return onRing(x, y, r * (0.985 - 0.045 * jag), a);
+      },
+      from = bend(past),
+      to = bend(past + 1),
+      end = {
+        x: from.x + (to.x - from.x) * on,
+        y: from.y + (to.y - from.y) * on,
+      },
+      pts = [...Array.from({ length: past + 1 }, (_, i) => bend(i)), end];
+    for (const [wide, tone, shown] of [
+      [9, INK, 0.75],
+      [4.5, mixColour(color, WHITE, 0.45), 1],
+      [1.6, WHITE, 1],
+    ]) {
+      fx.floorSolid
+        .lineStyle(wide, tone, shown * alpha)
+        .strokePoints(pts, false);
+      // Round where it runs on, till its halves meet.
+      if (k < 1)
+        fx.floorSolid
+          .fillStyle(tone, shown * alpha)
+          .fillCircle(end.x, end.y, wide / 2);
+    }
   }
 }
 
@@ -140,9 +160,10 @@ function windup(
   k: number,
 ) {
   const fx = fxFor(g.scene),
-    z = { x, y, color };
-  ringEdge(fx, z, a.radius, 0.07 + 0.1 * k, 0.5 + 0.5 * k);
-  crackRound(fx, x, y, a.radius, color, ease(k), 1);
+    z = { x, y, color },
+    begun = warnedAt(k);
+  ringEdge(fx, z, a.radius, 0.07 + 0.1 * k, (0.5 + 0.5 * k) * begun);
+  crackRound(fx, x, y, a.radius, color, ease(k), begun);
   // Buds push up through the crack behind the light.
   for (const p of RING) {
     const up = smoothstep(p.way * 0.6, p.way * 0.6 + 0.4, k) * 0.2;
@@ -154,7 +175,14 @@ function windup(
 
 /** One cluster with its shade on the floor. */
 function grow(fx: Fx, s: Standing, alpha: number) {
-  footShade(fx, s.x + 3, s.y + 2, s.wide * 3.4, alpha);
+  // No shade before there is something to cast it.
+  footShade(
+    fx,
+    s.x + 3,
+    s.y + 2,
+    s.wide * 3.4,
+    alpha * Math.min(1, s.high / 10),
+  );
   const g = fx.stand(s.y);
   if (!fx.lavish) return stretched(g, s, alpha);
   cluster(g, s, s, s.wide, s.high, s.lean, alpha);
@@ -244,13 +272,18 @@ function furrows(
           t = { x: -Math.sin(p.a), y: Math.cos(p.a) * SQ };
         return { x: c.x + t.x * w, y: c.y + t.y * w };
       },
+      // Round where its point stood, for when the point is gone.
+      near = (w: number) =>
+        [1, 0.7, 0, -0.7, -1].map((s) =>
+          side(r - w * Math.sqrt(1 - s * s), w * s),
+        ),
       w = 7 + 3 * hash(p.i * 2.7);
     g.fillStyle(INK, 0.3 * alpha).fillPoints(
-      [side(from, 1.5), side(r, w), side(r, -w), side(from, -1.5)],
+      [side(from, 1.5), ...near(w), side(from, -1.5)],
       true,
     );
     g.fillStyle(0x0e0b22, 0.35 * alpha).fillPoints(
-      [side(from * 0.4 + r * 0.6, 0), side(r, w * 0.55), side(r, -w * 0.55)],
+      [side(from * 0.4 + r * 0.6, 0), ...near(w * 0.55)],
       true,
     );
     // A roll of broken floor pushed along in front of it.
@@ -531,12 +564,20 @@ function burst(scene: Phaser.Scene, z: Zone) {
       fx.floorSolid
         .fillStyle(INK, 0.3 * low * fade)
         .fillEllipse(at.x + 2, q.floor + 2, q.size * 2.4, q.size * 1.1, 10);
-      const g = fx.stand(q.floor),
-        middle = q.floor - at.high - q.size * 0.4;
+      const middle = q.floor - at.high - q.size * 0.4;
       if (t < at.lies)
-        crystalShard(g, at.x, middle, q.size, at.turn, q.s.tones, fade);
+        crystalShard(
+          fx.stand(q.floor),
+          at.x,
+          middle,
+          q.size,
+          at.turn,
+          q.s.tones,
+          fade,
+        );
+      // Down, it is floor: under whoever stands on it.
       else
-        lying.put(g, q.name, at.x, middle, fade, (g, alpha) =>
+        lying.put(fx.floorSolid, q.name, at.x, middle, fade, (g, alpha) =>
           crystalShard(g, 0, 0, q.size, q.rest, q.s.tones, alpha),
         );
     }

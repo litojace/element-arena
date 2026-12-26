@@ -18,7 +18,7 @@ export const MIRROR_OF: Partial<Record<Facing, Facing>> = {
 };
 
 /**
- * The layers that may be borrowed: those behind the body. The others change
+ * The layers any look may borrow: those behind the body. The others change
  * their texture in ways of their own (moods, raised arms, tucked cloth).
  */
 export const LENT_LAYERS: ReadonlySet<Part> = new Set<Part>([
@@ -28,31 +28,80 @@ export const LENT_LAYERS: ReadonlySet<Part> = new Set<Part>([
   "earFar",
 ]);
 
-/** How a drawing is mirrored (champion-redesign/kit.ts, creature-design.ts). */
-const MIRROR = '<g transform="translate(200 0) scale(-1 1)">';
-/** Up to the first thing drawn: the picture's head, and groups opened. */
-const NOTHING_YET = /^<svg\b[^>]*>(?:<defs>.*?<\/defs>)?(?:<g\b[^>]*>)*$/s;
+/**
+ * Whether a view may show a part as another's picture. In a tailored costume
+ * (skins/tailored/), whose right view is the left one mirrored throughout,
+ * that goes for all but the eyes, whose pictures change with the mood: half
+ * of its profile is neither painted nor kept in memory.
+ */
+export const mayBorrow = (dir: Facing, part: Part, tailored: boolean) =>
+  LENT_LAYERS.has(part) || (tailored && dir === "right" && part !== "eyes");
 
+/** How a drawing is mirrored (champion-redesign/kit.ts, creature-design.ts). */
+const TURN = "translate(200 0) scale(-1 1)";
+const MIRROR = `<g transform="${TURN}">`;
+/** The end of a clip's own transform, turned (skins/tailored/wear.ts). */
+const TURNED = ` ${TURN}"`;
+const TAG = /<(\/?)([A-Za-z]+)\b[^>]*?(\/?)>/g;
+/** None of these is seen by itself. */
+const UNSEEN = new Set(["svg", "g", "defs"]);
+
+/**
+ * `own` with the groups that mirror it opened, or null when something in it is
+ * drawn outside one. The groups round them (a part's proportions) are all
+ * centered on the middle of the art, so mirroring piece by piece is mirroring
+ * the whole.
+ */
+function unmirrored(own: string): string | null {
+  let out = "",
+    from = 0;
+  /** How many tags are open; how deep the mirror and the definitions began. */
+  let depth = 0,
+    mirror = 0,
+    defs = 0;
+  for (const tag of own.matchAll(TAG)) {
+    const [text, closing, name, alone] = tag;
+    if (closing) {
+      if (depth === mirror) {
+        out += own.slice(from, tag.index);
+        from = tag.index + text.length;
+        mirror = 0;
+      }
+      if (depth === defs) defs = 0;
+      depth--;
+      continue;
+    }
+    if (!alone) depth++;
+    if (mirror || defs) continue;
+    if (text === MIRROR) {
+      out += own.slice(from, tag.index);
+      from = tag.index + text.length;
+      mirror = depth;
+    } else if (name === "defs" && !alone) defs = depth;
+    else if (name === "clipPath") {
+      const end = own.indexOf("</clipPath>", tag.index);
+      if (!own.slice(tag.index, end).includes(TURNED)) return null;
+      defs = depth;
+    } else if (!UNSEEN.has(name)) return null;
+  }
+  return (out + own.slice(from)).replaceAll(TURNED, '"');
+}
+
+/** Whether anything of a drawing is mirrored: nothing drawn, nothing is. */
+export const holdsMirror = (own: string) => own.includes(MIRROR);
 /**
  * Whether `own`, a part drawn for the view `dir`, is `plain`, the same part in
  * the view `other`, with all of it mirrored. A costume's pattern can be laid
- * on afresh in each view: then it isn't.
+ * on afresh in each view: then it isn't. (Nothing at all is its own mirror.)
  */
-export function isMirrorOf(
+export const isMirrorOf = (
   own: string,
   plain: string,
   dir: Facing,
   other: Facing,
-) {
-  const at = own.indexOf(MIRROR);
-  if (at < 0 || !NOTHING_YET.test(own.slice(0, at))) return false;
-  const inside = own.slice(at + MIRROR.length),
-    end = inside.lastIndexOf("</g>");
-  const unmirrored =
-    own.slice(0, at) + inside.slice(0, end) + inside.slice(end + "</g>".length);
+) =>
   // (Each view names its gradients after itself.)
-  return unmirrored.replaceAll(`-${dir}-`, `-${other}-`) === plain;
-}
+  unmirrored(own)?.replaceAll(`-${dir}-`, `-${other}-`) === plain;
 
 /** The borrowed picture, by the key the view's own would have had. */
 export const mirroredArt = new Map<string, MirroredArt>();

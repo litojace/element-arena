@@ -1,3 +1,4 @@
+import { smiling } from "../../art/mouths";
 import { mixHex } from "../../champion-markings";
 import { definitions, dot, group, line, mirrored, oval, path } from "../kit";
 import type { Redesign, RedesignView } from "../registry";
@@ -267,7 +268,11 @@ const tail = (k: Kit, t: Tones) => {
   );
 };
 const smile = (t: Tones, x: number, half: number) =>
-  line(`M${x - half} 106Q${x} 115.6 ${x + half} 106`, t.p.dark, 2.3);
+  smiling(
+    line(`M${x - half} 106Q${x} 115.6 ${x + half} 106`, t.p.dark, 2.3),
+    [x, 108.6, half * 0.8],
+    t.p.dark,
+  );
 const freckles = (t: Tones, x: number, out: number) =>
   [
     [0, 0, 2.4],
@@ -370,7 +375,7 @@ export const tidefinPolished: Redesign = {
   crestStretch: 1.06,
   lowLid: 3,
   groundDrop: 5.2,
-  draw({ dir, eye, prefix, palette, replaced, arms, sleeve }) {
+  draw({ dir, eye, prefix, palette, replaced, arms, sleeve, sleeveless }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
@@ -385,6 +390,7 @@ export const tidefinPolished: Redesign = {
             fur: t.fur,
             belly: t.belly,
             sleeve,
+            sleeveless,
             rest: ARM_POSES.tidefin,
             slung: strap(k, t, dir),
             marks: {
@@ -402,7 +408,7 @@ export const tidefinPolished: Redesign = {
           { dir, replaced, armsHang: true },
         ),
         ...(arms === "raised" &&
-          raisedArms(k, dir, { fur: t.fur, pad: t.belly, sleeve })),
+          raisedArms(k, dir, { fur: t.fur, pad: t.belly, sleeve, sleeveless })),
         backpiece: wornBlade(k, t, dir),
         tail: group(tail(k, t), "translate(9.6 15.6) scale(.9)"),
         earFar: side ? topGill(k, t, 128, "n") : pair(allGills),

@@ -1,3 +1,4 @@
+import { smiling } from "../art/mouths";
 import { mixHex } from "../champion-markings";
 import {
   airLight,
@@ -232,10 +233,14 @@ function headFront(k: Kit, t: Tones) {
     ) +
     ticks(t, "M80 70l1 5M91 67l.5 5M109 67l-.5 5M120 70l-1 5") +
     line("M88.5 96q3.4 .5 4 4M111.5 96q-3.4 .5 -4 4", t.p.dark, 2.7) +
-    line(
-      "M100 105.5V113M88 112.5Q94 118.6 100 113.4Q106 118.6 112 112.5",
+    smiling(
+      line(
+        "M100 105.5V113M88 112.5Q94 118.6 100 113.4Q106 118.6 112 112.5",
+        t.p.dark,
+        2.1,
+      ),
+      [100, 113, 9],
       t.p.dark,
-      2.1,
     )
   );
 }
@@ -321,12 +326,25 @@ function pawFront(k: Kit, t: Tones, out: number) {
     )
   );
 }
-const pawSide = (k: Kit, t: Tones, x: number, tip: number) => {
-  // The shoulder melts into the barrel: no line across the top of the arm.
-  const arm = `M${x + 10} 124Q${x + 11} 146 ${tip + 8} 154Q${tip - 2} 159 ${tip - 8} 153Q${tip - 9} 146 ${x - 9} 138`;
+const pawSide = (
+  k: Kit,
+  t: Tones,
+  x: number,
+  tip: number,
+  sleeveless = false,
+) => {
+  // The shoulder melts into the barrel: no line across the top of the arm. Over
+  // a garment it comes down from under the chin, with a line on both sides.
+  const [from, to] = sleeveless
+    ? [
+        `M${x + 7} 112Q${x + 10} 117 ${x + 10} 124`,
+        `Q${x - 6} 129 ${x - 6} 112`,
+      ]
+    : [`M${x + 10} 124`, ""];
+  const arm = `${from}Q${x + 11} 146 ${tip + 8} 154Q${tip - 2} 159 ${tip - 8} 153Q${tip - 9} 146 ${x - 9} 138${to}`;
   return (
     k.form(
-      `${arm}L${x - 8} 126Z`,
+      sleeveless ? `${arm}Z` : `${arm}L${x - 8} 126Z`,
       coatFur(k, t),
       ticks(t, `M${x + 1} 132l-2 5M${x - 2} 142l-3 4`),
       { outline: arm },
@@ -409,7 +427,7 @@ export const sunbaraRedesign: Redesign = {
                 "M124 130l-2 5M136 140l-2 5M122 148l-2 5M134 156l-3 4M114 160l-2 4",
               ),
           ),
-        armR: pawSide(k, t, 110, 92),
+        armR: pawSide(k, t, 110, 92, !!ctx.sleeveless),
         scarf:
           towelLoop(
             "M74 113Q100 125 130 110L132 124Q100 142 73 127Z",

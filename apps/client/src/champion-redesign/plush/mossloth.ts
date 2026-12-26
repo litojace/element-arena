@@ -1,3 +1,4 @@
+import { smiling } from "../../art/mouths";
 import { backMark, markShift } from "../back-mark";
 import { markGroup } from "../../art/marks";
 import { mixHex } from "../../champion-markings";
@@ -231,10 +232,14 @@ const head = (k: Kit, t: Tones, dir: RedesignView) => {
       side ? [57, 101, 6.6, 5.2] : [100, 104, 7.6, 5.2],
       mixHex(t.p.dark, "#3a2430", 0.4),
     ) +
-    line(
-      side ? "M59 111.6Q65 116.6 72 111" : "M91 112Q100 119 109 112",
+    smiling(
+      line(
+        side ? "M59 111.6Q65 116.6 72 111" : "M91 112Q100 119 109 112",
+        t.p.dark,
+        2.4,
+      ),
+      [side ? 65 : 100, 113, 7.6],
       t.p.dark,
-      2.4,
     )
   );
 };
@@ -279,7 +284,7 @@ export const mosslothPolished: Redesign = {
     up: { part: "armR", at: [135, 168], out: 19 },
   },
   groundDrop: 5.6,
-  draw({ dir, eye, prefix, palette, replaced, skin, sleeve }) {
+  draw({ dir, eye, prefix, palette, replaced, skin, sleeve, sleeveless }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       side = dir === "left",
@@ -294,6 +299,7 @@ export const mosslothPolished: Redesign = {
           belly: t.belly,
           rest: ARM_POSES.mossloth,
           sleeve,
+          sleeveless,
           underArm: {
             left: hooks(mirroredStrokes(HOOKS.front)),
             right: hooks(HOOKS.front),

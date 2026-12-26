@@ -1,5 +1,5 @@
 /**
- * Back to the world map from a stage's results (story-results.ts, Leave):
+ * Back to the world map from a stage's results (story-result-actions.ts, Leave):
  * a stage started on the map remembers how that map was opened, so Leave
  * opens it again the same way (its Back still goes to PLAY or the Lobby),
  * on the chapter of the stage just played (world-model.ts returnView).

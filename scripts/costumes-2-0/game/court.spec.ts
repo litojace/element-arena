@@ -1,0 +1,96 @@
+/** The three side by side on a pale court and a dark one, facing the player,
+ * to the left and away; and what a frame costs with six of them fighting. */
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { test } from "@playwright/test";
+import { withFight } from "../../champion-redesign/court/arena-page";
+import type { Fight } from "../../champion-redesign/court/fights";
+import { frameCost } from "../../champion-redesign/court/frame-cost";
+import { COSTUMED } from "../champions";
+import { onFixedClock } from "./fixed-clock";
+import { ask, cropsOf, VERSIONS } from "./versions";
+
+const OUT = resolve(process.env.OUT ?? "costumes-2-0");
+mkdirSync(OUT, { recursive: true });
+/** Each view's picture, well inside its second (VIEWS, arena-page.ts). */
+const SHOTS = { front: 24, side: 54, back: 84 };
+/** The player's own fighter keeps its aim; the three turn, to the right of it. */
+const STANDING: Fight["cast"] = ["voltkit", ...COSTUMED];
+const worn = (cast: Fight["cast"]) => ({
+  name: "hon-viet",
+  ids: cast.map((id) => `${id}-hon-viet`),
+});
+
+/** What a player can set: how much is drawn, and how much moves. */
+const SETTINGS = {
+  high: { graphics: "high", still: false },
+  medium: { graphics: "medium", still: false },
+  low: { graphics: "low", still: false },
+  "reduced-motion": { graphics: "high", still: true },
+} as const;
+
+for (const court of ["frostbite-lake", "lantern-yard"])
+  for (const version of VERSIONS)
+    for (const [setting, { graphics, still }] of Object.entries(SETTINGS))
+      test(`court ${court} ${version} ${setting}`, async ({ browser }) => {
+        await withFight(
+          browser,
+          {
+            mode: "ffa",
+            court,
+            cast: STANDING,
+            skins: worn(STANDING),
+            standing: { x: 700, y: 640 },
+          },
+          "polished",
+          async (page) => {
+            const step = await onFixedClock(page);
+            for (let f = 1; f <= SHOTS.back; f++) {
+              await step();
+              for (const [view, at] of Object.entries(SHOTS))
+                if (at === f)
+                  await page.screenshot({
+                    path: join(
+                      OUT,
+                      `${court}-${version}-${setting}-${view}.png`,
+                    ),
+                  });
+            }
+          },
+          {
+            graphics,
+            crops: await cropsOf(browser, version),
+            prepare: async (page) => {
+              await ask(page, version);
+              if (still) await page.emulateMedia({ reducedMotion: "reduce" });
+              await page.clock.install();
+            },
+          },
+        );
+      });
+
+test("cost", async ({ browser }) => {
+  const cast = [...COSTUMED, ...COSTUMED],
+    rows: object[] = [];
+  const crops = Object.fromEntries(
+    await Promise.all(
+      VERSIONS.map(async (v) => [v, await cropsOf(browser, v)] as const),
+    ),
+  );
+  for (let round = 0; round < (Number(process.env.ROUNDS) || 3); round++)
+    // Each goes first in turn: a machine that warms up favors none.
+    for (const version of VERSIONS.map(
+      (_, i) => VERSIONS[(i + round) % VERSIONS.length]!,
+    ))
+      await withFight(
+        browser,
+        { mode: "ffa", court: "lantern-yard", cast, skins: worn(cast) },
+        "polished",
+        async (page) => {
+          rows.push({ version, round, ...(await frameCost(page)) });
+          console.log(JSON.stringify(rows.at(-1)));
+          writeFileSync(join(OUT, "cost.json"), JSON.stringify(rows, null, 2));
+        },
+        { crops: crops[version], prepare: (page) => ask(page, version) },
+      );
+});

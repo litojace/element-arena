@@ -23,8 +23,9 @@ import {
   raisedDrawingsOf,
   redesignOf,
 } from "../../apps/client/src/champion-redesign/registry";
+import { dressesShoulders } from "../../apps/client/src/skins/tailored/preview";
 import { drawClassic, drawInUse } from "./classic-cast";
-import { borrowedParts } from "./shown-parts";
+import { borrowedParts, emptyParts } from "./shown-parts";
 describe("cute proportions", () => {
   it("grows the face and shrinks the body while keeping the feet planted", () => {
     expect(PROPORTIONS.head.s).toBeGreaterThan(1);
@@ -87,7 +88,8 @@ describe("cute proportions", () => {
       // and arms with a raised drawing have it beside the resting one. An arm
       // that holds a mallet is there again without it (held-mallet.test.ts),
       // and a layer that is another view's mirrored has no texture of its own
-      // (mirrored-art.test.ts).
+      // (mirrored-art.test.ts), nor has one with nothing on it
+      // (empty-layers.test.ts).
       const raised = (["down", "up", "left", "right"] as const).flatMap((dir) =>
         raisedDrawingsOf(id, dir),
       );
@@ -98,7 +100,8 @@ describe("cute proportions", () => {
       );
       expect(assets).toHaveLength(
         partsFor(id).length * 4 -
-          borrowedParts(id).length +
+          borrowedParts(id).length -
+          emptyParts(id).length +
           12 +
           raised.length +
           mallets.length,
@@ -111,7 +114,7 @@ describe("cute proportions", () => {
             !!redesignOf(id)?.backWeapon ||
             carriedLayer(id) === "backpiece"
           ) +
-          +!!redesignOf(id)?.shoulderPiece,
+          +(!!redesignOf(id)?.shoulderPiece || dressesShoulders(id)),
       );
       for (const a of assets) {
         expect(a.width, a.key).toBeGreaterThan(0);

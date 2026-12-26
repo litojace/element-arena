@@ -1,3 +1,4 @@
+import { smiling } from "../../art/mouths";
 import { backMark } from "../back-mark";
 import { CHAMPION_LINE_MAX } from "../../art-outline";
 import { mixHex } from "../../champion-markings";
@@ -56,7 +57,12 @@ const CREST = {
     core: "M86 60Q85 54 91 57Q97 57 98 50Q100 43 106 39Q107 47 114 50Q117 55 112 59Q105 65 98 59Q91 65 86 60Z",
   },
 };
-const crest = (k: Kit, t: Tones, dir: RedesignView) => {
+/** What its two flames are painted from. */
+interface FireTones {
+  p: Pick<Tones["p"], "glow">;
+  ember: string;
+}
+const crest = (k: Kit, t: FireTones, dir: RedesignView) => {
   const { edge, heart, core } = CREST[dir === "left" ? "left" : "front"];
   const art =
     path(edge, fire(k, "fire", [70, 8], t.p.glow, t.ember)) +
@@ -76,8 +82,7 @@ const crest = (k: Kit, t: Tones, dir: RedesignView) => {
   return dir === "up" ? mirrored(art) : art;
 };
 /** The small flame at the end of the tail. */
-const wick = (k: Kit, t: Tones, x: number, y: number) =>
-  lampLight(k, "wick", t.p.glow, [x, y - 12, 14], 0.6) +
+const wick = (k: Kit, t: FireTones, x: number, y: number) =>
   path(
     `M${x - 6} ${y + 2}Q${x - 13} ${y - 8} ${x - 6} ${y - 19}Q${x - 3} ${y - 14} ${x - 1} ${y - 13}Q${x} ${y - 22} ${x + 7} ${y - 28}Q${x + 14} ${y - 13} ${x + 8} ${y - 2}Q${x + 3} ${y + 5} ${x - 6} ${y + 2}Z`,
     fire(k, "wickfire", [y + 4, y - 27], t.p.glow, t.ember),
@@ -302,6 +307,7 @@ export const tailFlame = (): [number, number][] => {
   ).map(([dx, dy]) => [x + dx, y + dy]);
 };
 const tail = (k: Kit, t: Tones, back: boolean) => {
+  const { x, y } = wickAt();
   return (
     k.form(
       ribbon(TAIL),
@@ -316,16 +322,30 @@ const tail = (k: Kit, t: Tones, back: boolean) => {
       ),
       rounded(TAIL, 11, t.p.dark),
       { outline: back ? ribbon(TAIL) : ribbonEdge(TAIL, [0, 0]) },
-    ) + wick(k, t, wickAt().x, wickAt().y)
+    ) +
+    lampLight(k, "wick", t.p.glow, [x, y - 12, 14], 0.6) +
+    wick(k, t, x, y)
   );
+};
+/** Both flames in a costume's own colors, laid over the ones it was born with. */
+export const flamesIn = (glow: string, ember: string) => {
+  const t: FireTones = { p: { glow }, ember };
+  return {
+    crest: (dir: RedesignView) => (k: Kit) => crest(k, t, dir),
+    wick: (k: Kit) => wick(k, t, wickAt().x, wickAt().y),
+  };
 };
 /** A crooked little smile with one fang. */
 const smirk = (t: Tones, x: number) =>
-  path(
-    `M${x - 4.4} 109.4L${x - 2.8} 114L${x - 0.6} 109.8Z`,
-    "#ffffff",
-    ' stroke-width="1.1"',
-  ) + line(`M${x - 8} 107.6Q${x} 112.8 ${x + 8} 106.4`, t.p.dark, 2.2);
+  smiling(
+    path(
+      `M${x - 4.4} 109.4L${x - 2.8} 114L${x - 0.6} 109.8Z`,
+      "#ffffff",
+      ' stroke-width="1.1"',
+    ) + line(`M${x - 8} 107.6Q${x} 112.8 ${x + 8} 106.4`, t.p.dark, 2.2),
+    [x, 109, 8],
+    t.p.dark,
+  );
 const nostril = (t: Tones, x: number) => dot(x, 102, 1.5, 1.2, t.p.dark, 0.7);
 const head = (k: Kit, t: Tones, dir: RedesignView) => {
   const firelight = lampLight(k, "firelight", t.p.glow, [100, 56, 34], 0.75);
@@ -387,7 +407,17 @@ export const cindrakePolished: Redesign = {
   garmentCut: PLUSH_CUT,
   longCut: PLUSH_ROBE,
   groundDrop: 4.2,
-  draw({ dir, eye, prefix, palette, replaced, arms, sleeve, skin }) {
+  draw({
+    dir,
+    eye,
+    prefix,
+    palette,
+    replaced,
+    arms,
+    sleeve,
+    sleeveless,
+    skin,
+  }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
       back = dir === "up",
@@ -406,6 +436,7 @@ export const cindrakePolished: Redesign = {
           fur: t.fur,
           belly: t.belly,
           sleeve,
+          sleeveless,
           rest: ARM_POSES.cindrake,
           torso: NECKED,
           marks: {
@@ -425,6 +456,7 @@ export const cindrakePolished: Redesign = {
             fur: t.fur,
             pad: t.belly,
             sleeve,
+            sleeveless,
             worn: back ? "" : bracer(k, t, 0, RAISED_WRIST, 0),
           })),
         tail: tail(k, t, back),

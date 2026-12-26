@@ -12,9 +12,10 @@ import {
   type Shot,
 } from "../fx-kits";
 import { fillQuad } from "../graphics-list/band-shape";
+import { clamp01 } from "../skins/fx-timing";
 import { drawnMemory } from "./drawn-memory";
-import { floorEdge } from "./floor-edge";
-import { inkPool, type InkSpill } from "./ink-pool";
+import { floorEdge, warnedAt } from "./floor-edge";
+import { inkPool, inkSpan, type InkSpill } from "./ink-pool";
 import { ARM, krakenArm, type ArmPose } from "./kraken-arm";
 import { SQ } from "./solids";
 
@@ -34,16 +35,27 @@ const UP = 0.14,
   SHUT = 0.32,
   OPEN = 0.5,
   FLUNG = 0.64,
-  UNDER = 1.02;
+  UNDER = 1.02,
+  /** When the ink starts to drain. */
+  DRAINS = 0.92;
 
 const spreadOf = (a: Ability) => Math.min(Math.PI, Math.acos(a.arc ?? 0));
-/** Where the arms come up: across the half circle, out by its shore. */
+/** How much ink an arm has round its root: its hole at its widest. */
+const IN_INK = 24;
+/** How far round the arms come up: the ink's tips are too thin for a hole. */
+const ACROSS = 0.84;
+/** Where the arms come up: out of the ink all across it, out by its shore. */
 function roots(a: Ability, x: number, y: number, angle: number) {
-  const half = spreadOf(a);
+  const half = spreadOf(a),
+    ink = spillOf(a, x, y, angle, 1);
   return Array.from({ length: ARMS }, (_, i) => {
-    const ang = angle - half + (2 * half * (i + 0.5)) / ARMS,
-      d = a.range * (0.7 + hash(i * 9) * 0.18);
-    return { i, ang, x: x + Math.cos(ang) * d, y: y + Math.sin(ang) * d };
+    const ang = angle + half * ACROSS * ((2 * i + 1) / ARMS - 1),
+      // Towards its tips the ink lies further out.
+      { from, to } = inkSpan(ink, ang) ?? { from: 0, to: a.range },
+      edge = Math.min(IN_INK, (to - from) / 2),
+      far = a.range * (0.7 + hash(i * 9) * 0.18),
+      d = Math.min(Math.max(far, from + edge), to - edge);
+    return { i, ang, d, x: x + Math.cos(ang) * d, y: y + Math.sin(ang) * d };
   });
 }
 
@@ -142,6 +154,16 @@ function surface(fx: Fx, x: number, y: number, w: number, alpha: number) {
     .fillEllipse(x, y + 2, w * 2.7, w * 1.2, 20);
 }
 
+/**
+ * How open (0 to 1) an arm's hole is in ink that has run out to `now`: it
+ * opens and closes with the ink round it, so none lies on the bare floor.
+ */
+function holeIn(now: InkSpill, root: { ang: number; d: number }) {
+  const span = inkSpan(now, root.ang);
+  if (!span) return 0;
+  return clamp01(Math.min(root.d - span.from, span.to - root.d) / IN_INK);
+}
+
 function windup(
   g: G,
   a: Ability,
@@ -155,14 +177,17 @@ function windup(
   now: number,
 ) {
   const fx = fxFor(g.scene),
-    time = fx.reduced ? 0 : now;
-  reachEdge(fx, a, x, y, angle, color, 0.2 + 0.2 * k, 0.55 + 0.45 * k);
-  inkPool(fx, spillOf(a, x, y, angle, ease(k)), 0.9);
+    time = fx.reduced ? 0 : now,
+    begun = warnedAt(k);
+  const shown = (0.55 + 0.45 * k) * begun;
+  reachEdge(fx, a, x, y, angle, color, 0.2 + 0.2 * k, shown);
+  const ink = spillOf(a, x, y, angle, ease(k));
+  inkPool(fx, ink, 0.9 * begun);
   // The ink heaves where each arm is coming, and its tip feels about.
   for (const r of roots(a, x, y, angle)) {
     const up = smoothstep(0.35 + 0.3 * hash(r.i), 1, k);
     if (up <= 0) continue;
-    surface(fx, r.x, r.y, 15 * up, 0.9);
+    surface(fx, r.x, r.y, 15 * up * holeIn(ink, r), 0.9);
     krakenArm(
       fx.stand(r.y),
       {
@@ -278,8 +303,9 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
     if (t < FLUNG) origin = at?.() ?? origin;
     const { x, y } = origin,
       time = fx.reduced ? 0 : fx.time,
-      // The pool drains into its middle as the arms go under.
-      drain = fx.reduced ? 0 : smoothstep(FLUNG + 0.18, UNDER + 0.1, t),
+      // The pool drains into its middle once the arms are all but under.
+      drain = fx.reduced ? 0 : smoothstep(DRAINS, UNDER + 0.1, t),
+      ink = spillOf(a, x, y, angle, 1 - drain),
       stay = 1 - smoothstep(seconds - 0.14, seconds, t);
     // The dusk is the warning's and goes with the catch; its line stays longer.
     reachEdge(
@@ -292,7 +318,7 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
       0.3 * (1 - smoothstep(0, 0.2, t)),
       1 - smoothstep(0.3, 0.55, t),
     );
-    inkPool(fx, spillOf(a, x, y, angle, 1 - drain), stay);
+    inkPool(fx, ink, stay);
     catching(fx, a, x, y, angle, color, t);
     for (const arm of arms) {
       const r = { ...arm, x: arm.x + x - begun.x, y: arm.y + y - begun.y };
@@ -302,7 +328,8 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
         ? { ...gripping(r, SHUT, a.range, 0, arm.down), sunk: 0 }
         : gripping(r, t, a.range, time, arm.down);
       const above = 1 - smoothstep(0.75, 0.97, pose.sunk / pose.long);
-      surface(fx, r.x, r.y, pose.wide * 0.9 * above, stay);
+      const open = above * holeIn(ink, r);
+      surface(fx, r.x, r.y, pose.wide * 0.9 * open, stay);
       krakenArm(fx.stand(r.y), pose, color, fx.reduced ? stay : 1, fx.lavish);
     }
   });

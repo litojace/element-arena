@@ -22,7 +22,7 @@
   --hot: #ff2e4d;
   --paper: #f4ead5;
   --gold: #ffd65b;
-  /* A story star won (story-results.css): the game's gold, the colour of
+  /* A story star won (results-story.css): the game's gold, the colour of
      a reward, given to stars on 20 Dec 2026, when they first had one. */
   --star: var(--gold);
   /* The chrome's accent. Not the fighter's colour: see above. */

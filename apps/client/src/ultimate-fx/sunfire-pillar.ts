@@ -17,11 +17,12 @@ import { fireColumn } from "./fire-column";
 import { fireDrake } from "./fire-drake";
 import { standHidingNoOne } from "./fighter-spots";
 import { FIRE, flameTongue } from "./flames";
-import { edgeLeft, floorEdge } from "./floor-edge";
+import { edgeLeft, floorEdge, warnedAt } from "./floor-edge";
 import { burntPath, walked, type BurntSpot } from "./burnt-path";
 import { lavaFloor } from "./lava-floor";
 import { SQ, onRing } from "./solids";
 import { drawnMemory } from "./drawn-memory";
+import { viewTop } from "./view-top";
 
 /**
  * Cindrake · Sunfire Pillar: "A pillar of fire that follows your aim." A sun
@@ -37,16 +38,26 @@ const GOLD = 0xffc65a,
   INK = 0x3a1408,
   LAVA = 0xff6a1c;
 const RAYS = 12;
-/** The pillar's half width, and how far behind the middle it stands, as
- * shares of the radius: whoever it burns is seen in front of it. */
+/**
+ * The pillar's half width, and how far in front of the middle its foot is
+ * drawn, as shares of the radius: its base is round, so the tongues round it
+ * lie about the very middle of the lava.
+ */
 const WIDE = 0.42,
-  BACK = 0.34;
+  FOOT = 0.1;
+const footOf = (z: Zone) => z.y + z.radius * FOOT;
 /**
  * The drake's climb after it lands, and the pillar's going (seconds): it
  * stands until its last burn, 0.27 s before it is over.
  */
 const CLIMB = 0.95,
   LEAVE = 0.26;
+/**
+ * The pillar comes down out of the sky in the last of its warning and lands
+ * with its first hit; then the floor melts, from the sun to lava (seconds).
+ */
+const FALLS = 0.08,
+  MELTS = 0.08;
 /**
  * Seconds the lava takes to go dark once it no longer burns, and to be gone:
  * floor that is over must not look as if it still hits.
@@ -76,11 +87,13 @@ function carvedSun(
       .fillEllipse(x, y, r * 2, r * 2 * SQ, 48);
     goldRim(fx, x, y, r, alpha);
     const ray = (i: number, grow: number) => {
-      const a = (i * TAU) / RAYS - Math.PI / 2;
+      const a = (i * TAU) / RAYS - Math.PI / 2,
+        // Its ink is as wide past its two sides as past its foot.
+        half = 0.17 + (grow * 1.3) / (r * 0.5);
       return [
-        onRing(x, y, r * 0.5 - grow, a - 0.17),
-        onRing(x, y, r * 0.9 + grow, a),
-        onRing(x, y, r * 0.5 - grow, a + 0.17),
+        onRing(x, y, r * 0.5 - grow, a - half),
+        onRing(x, y, r * 0.9 + grow * 2, a),
+        onRing(x, y, r * 0.5 - grow, a + half),
       ];
     };
     for (let i = 0; i < RAYS; i++) {
@@ -130,14 +143,6 @@ function flameLip(
   }
 }
 
-const viewTop = (scene: Phaser.Scene, y: number) => {
-  const top = scene.cameras?.main?.worldView?.y;
-  return Math.min(
-    y - 160,
-    Math.max(y - 640, Number.isFinite(top) ? (top as number) - 40 : -Infinity),
-  );
-};
-
 /** Landed: what it throws up, once. */
 function landing(fx: Fx, z: Zone) {
   const r = z.radius;
@@ -183,7 +188,7 @@ const pillars = drawnMemory(
       seconds = fx.reduced ? 0.5 : CRUSTED,
       { x, y, radius: r, id } = z;
     shotOn(scene)(seconds * 1000, (k) => {
-      burntPath(fx, kept.path, r, id);
+      burntPath(fx, kept.path, r, id, 1 - smoothstep(0.6, 1, k));
       lavaFloor(
         fx,
         x,
@@ -208,17 +213,11 @@ function zone(g: G, z: Zone, progress: number, now: number) {
     kept = pillars.of(scene, z);
   if (t < waits) {
     const k = t / waits;
-    carvedSun(
-      fx,
-      z.x,
-      z.y,
-      r,
-      z.color,
-      CARVED + (1 - CARVED) * k,
-      0.4 + 0.6 * Math.min(1, t / 0.06),
-    );
+    // As strong as the cast left it: a warning never dips.
+    carvedSun(fx, z.x, z.y, r, z.color, CARVED + (1 - CARVED) * k, 1);
     fx.glow(z.x, z.y, r * (0.5 + 0.5 * k), z.color, 0.2 + 0.3 * k, true);
     if (fx.lavish) sunbeam(fx, scene, z, k);
+    comingDown(fx, scene, z, 1 - (waits - t) / FALLS, now);
     return;
   }
   if (!kept.landed) {
@@ -231,7 +230,7 @@ function zone(g: G, z: Zone, progress: number, now: number) {
 }
 /** Where the pillar stands: whoever is behind it is seen in front of it. */
 const standsAt = (fx: Fx, z: Zone, top: number, half: number) => {
-  const foot = z.y - z.radius * BACK;
+  const foot = footOf(z);
   return standHidingNoOne(fx.fighters(), foot, {
     left: z.x - half,
     right: z.x + half,
@@ -239,10 +238,30 @@ const standsAt = (fx: Fx, z: Zone, top: number, half: number) => {
     bottom: foot,
   });
 };
+/** The pillar on its way down, `k` of the way to the floor. */
+function comingDown(
+  fx: Fx,
+  scene: Phaser.Scene,
+  z: Zone,
+  k: number,
+  now: number,
+) {
+  if (k <= 0 || fx.reduced) return;
+  const r = z.radius,
+    top = viewTop(scene, z.y);
+  fireColumn(fx.stand(standsAt(fx, z, top, r * 0.7)), {
+    x: z.x,
+    foot: top + (footOf(z) - top) * k * k,
+    top,
+    wide: r * WIDE * 0.4,
+    time: now,
+    rich: fx.lavish,
+  });
+}
 /** Sunlight narrows onto the carved sun before the fire comes down it. */
 function sunbeam(fx: Fx, scene: Phaser.Scene, z: Zone, k: number) {
   const top = viewTop(scene, z.y),
-    foot = z.y - z.radius * BACK,
+    foot = footOf(z),
     g = fx.stand(standsAt(fx, z, top, z.radius * 1.1));
   for (const [share, a] of [
     [1, 0.16],
@@ -274,13 +293,15 @@ function burning(
   const r = z.radius,
     time = fx.reduced ? 0 : now,
     top = viewTop(scene, z.y),
-    foot = z.y - r * BACK,
+    foot = footOf(z),
     grown = ease(Math.min(1, t / 0.16)),
     // It is drawn back up into the sky, from the foot.
     go = smoothstep(0, 1, 1 - left / LEAVE),
     // The floor burns to the last moment, so its flames stay.
     lip = smoothstep(0, 0.12, left);
-  lavaFloor(fx, z.x, z.y, r, 1, 1, z.id);
+  const melted = fx.reduced ? 1 : smoothstep(0, MELTS, t + 1 / 60);
+  if (melted < 1) carvedSun(fx, z.x, z.y, r, z.color, 1, 1);
+  lavaFloor(fx, z.x, z.y, r, 1, melted, z.id);
   fx.essential(() => goldRim(fx, z.x, z.y, r, 1));
   fx.glow(z.x, z.y, r * 1.25, z.color, 0.4 * (1 - go), true);
   flameLip(fx, z, r, "far", grown * lip, time);
@@ -298,7 +319,9 @@ function burning(
     },
     head = 0.04 + 1.5 * ease(Math.min(1, t / CLIMB)) ** 1.15,
     drake = fx.lavish && t < CLIMB,
-    seen = 1 - smoothstep(CLIMB * 0.72, CLIMB, t);
+    // Out of the lava with a fade, into the sky with one.
+    seen =
+      smoothstep(-0.02, 0.06, t) * (1 - smoothstep(CLIMB * 0.72, CLIMB, t));
   if (drake) fireDrake(g, path, head, "behind", size, seen);
   fireColumn(g, {
     x: z.x,
@@ -345,7 +368,7 @@ function windup(
   const fx = fxFor(g.scene),
     d = Math.min(a.range, Math.hypot(aimX - x, aimY - y)),
     at = { x: x + Math.cos(angle) * d, y: y + Math.sin(angle) * d };
-  carvedSun(fx, at.x, at.y, a.radius, color, CARVED * k, 0.35 + 0.65 * k);
+  carvedSun(fx, at.x, at.y, a.radius, color, CARVED * k, warnedAt(k));
   fx.glow(x, y - 26, 20 + 16 * k, color, 0.3 + 0.4 * k);
 }
 
@@ -381,8 +404,17 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
   shot(fx.reduced ? 180 : 340, (k) => {
     // A ball of fire on its way up, stretched by its speed.
     const mouth = y - 34,
-      up = mouth - (mouth - top) * ease(k) ** 1.6;
-    flameTongue(fx.stand(y - 4), x, up + 46, 13 * (1 - 0.4 * k), 74, k * 9);
+      up = mouth - (mouth - top) * ease(k) ** 1.6,
+      // Out of its mouth, not whole behind its back.
+      grown = Math.min(1, k * 5);
+    flameTongue(
+      fx.stand(y - 4),
+      x,
+      up + 46,
+      13 * (1 - 0.4 * k),
+      74 * grown,
+      k * 9,
+    );
     fx.glow(x, up + 10, 34, color, 0.6 * (1 - k));
   });
 };

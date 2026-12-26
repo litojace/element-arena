@@ -12,6 +12,7 @@ import { CHESTNUT_STORM } from "../../apps/client/src/ultimate-fx/chestnut-storm
 import { standHidingNoOne } from "../../apps/client/src/ultimate-fx/fighter-spots";
 import { moonWindup } from "../../apps/client/src/ultimate-fx/full-moon";
 import { mindMaze } from "../../apps/client/src/ultimate-fx/mind-maze";
+import { SQ } from "../../apps/client/src/ultimate-fx/solids";
 import { SUNFIRE_PILLAR } from "../../apps/client/src/ultimate-fx/sunfire-pillar";
 import { THUNDERSTORM } from "../../apps/client/src/ultimate-fx/thunderstorm";
 import { WRAITH_HUNT } from "../../apps/client/src/ultimate-fx/wraith-hunt";
@@ -80,6 +81,10 @@ function covers({ outlines, round }: Piece, x: number, y: number) {
     )
   );
 }
+
+/** How high a shape is, top to bottom. */
+const high = (outline: { y: number }[]) =>
+  Math.max(...outline.map((p) => p.y)) - Math.min(...outline.map((p) => p.y));
 
 describe("what goes behind a fighter does so wherever they stand", () => {
   it("each side of a fighter is that side at every height", () => {
@@ -163,7 +168,7 @@ describe("nothing tall hides whoever stands behind it", () => {
           CHESTNUT_STORM.zone(
             { scene } as any,
             zoneOf("pyranda", y),
-            0.64,
+            0.72,
             500,
           ),
       ],
@@ -211,6 +216,50 @@ describe("nothing tall hides whoever stands behind it", () => {
       expect(over(false).length).toBeGreaterThan(0);
       expect(over(true)).toEqual([]);
     }
+  });
+
+  it("Cindrake's pillar stands in the middle of its lava", () => {
+    for (const progress of [0.3, 0.5, 0.7]) {
+      const zone = zoneOf("cindrake", 400),
+        middle = 400 - zone.radius * SQ,
+        // The tongues round its base: the only small shapes on its own layer.
+        base = stoodPieces((scene) =>
+          SUNFIRE_PILLAR.zone({ scene } as any, zone, progress, 1500),
+        )
+          .filter(({ outlines }) => outlines.some((o) => high(o) > 300))
+          .flatMap(({ outlines }) => outlines.filter((o) => high(o) < 100))
+          .flat()
+          .filter((p) => p.y > middle);
+      expect(base.length).toBeGreaterThan(20);
+      const lowest = Math.max(...base.map((p) => p.y)),
+        sides = base.map((p) => p.x - X);
+      // Its base is round, about a quarter of the radius from back to front.
+      expect(Math.abs(lowest - zone.radius * 0.25 - 400)).toBeLessThan(6);
+      expect(Math.abs(Math.max(...sides) + Math.min(...sides))).toBeLessThan(6);
+    }
+  });
+
+  it("Cindrake's pillar changes places with a fighter it does not touch", () => {
+    const zone = zoneOf("cindrake", 400),
+      inFront: number[][] = [];
+    for (let dx = -120; dx <= 120; dx += 12)
+      for (let dy = -130; dy <= 90; dy += 10) {
+        const at = { x: X + dx, y: zone.y + dy },
+          body = [-20, 0, 20].flatMap((x) =>
+            [-44, -22, 0, 18].map((y) => [at.x + x, at.y + y] as const),
+          );
+        for (const piece of stoodPieces((scene) => {
+          fxFor(scene).setFighters(new Map([["foe", at]]));
+          SUNFIRE_PILLAR.zone({ scene } as any, zone, 0.25, 1500);
+        }))
+          if (
+            piece.depth > fighterDepth(at.y) &&
+            piece.outlines.some((o) => high(o) > 300) &&
+            body.some((p) => covers(piece, ...p))
+          )
+            inFront.push([dx, dy]);
+      }
+    expect(inFront).toEqual([]);
   });
 
   it("gives way only to those it would cover, and goes behind them all", () => {
