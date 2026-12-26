@@ -10,12 +10,15 @@ import { RIMEBANE } from "./void/glacelle";
 import { ABYSSAL_REAVER } from "./void/tidefin";
 import { STORM_REVENANT } from "./void/voltkit";
 import { ASTRABUN } from "./costumes/astrabun";
+import { AURALYNX } from "./costumes/auralynx";
 import { CINDRAKE } from "./costumes/cindrake";
 import { DUSKVEIL } from "./costumes/duskveil";
 import { GLACELLE } from "./costumes/glacelle";
 import { HALCYRA } from "./costumes/halcyra";
 import { LUMOTH } from "./costumes/lumoth";
 import { MYSTOWL } from "./costumes/mystowl";
+import { PANGROVE } from "./costumes/pangrove";
+import { PYRANDA } from "./costumes/pyranda";
 import { SHADOPUS } from "./costumes/shadopus";
 import { SUNBARA } from "./costumes/sunbara";
 import { TERRADON } from "./costumes/terradon";
@@ -35,6 +38,9 @@ offerTailored("astrabun-hon-viet", ASTRABUN);
 offerTailored("terradon-hon-viet", TERRADON);
 offerTailored("halcyra-hon-viet", HALCYRA);
 offerTailored("sunbara-hon-viet", SUNBARA);
+offerTailored("auralynx-hon-viet", AURALYNX);
+offerTailored("pyranda-hon-viet", PYRANDA);
+offerTailored("pangrove-hon-viet", PANGROVE);
 
 /** The Mythicals drawn anew for 2.0 (owner, 25 Dec 2026). Those
  * the owner has not seen yet are in waiting.ts. */

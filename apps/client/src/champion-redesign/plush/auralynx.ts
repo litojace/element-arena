@@ -4,6 +4,7 @@ import { HEAD_MARK } from "../../art/head-mark";
 import { definitions, dot, flat, group, line, mirrored, ribbon } from "../kit";
 import { earsInProfile } from "../near-ear";
 import type { Layers, Redesign, RedesignView } from "../registry";
+import { baresWrists } from "../../skins/tailored/older-look";
 import { bodyOf, collar, furOf, headOf, HEADS, napeTicks } from "./base";
 import { crystal, type Spine } from "./materials";
 import { blush, lampLight, type Kit } from "./soft";
@@ -265,6 +266,7 @@ export const auralynxPolished: Redesign = {
     sleeve,
     sleeveless,
     nearEarInFront,
+    skin,
   }) {
     const k = definitions(prefix),
       t = tonesOf(palette),
@@ -272,7 +274,10 @@ export const auralynxPolished: Redesign = {
       back = dir === "up";
     const look = (x: number) => eye(x, palette.glow, 9, 10.8);
     const wrist = wristOf(armIn(ARM_POSES.auralynx, dir));
-    const cuff = gauntlet(t, [wrist.x, wrist.y], wrist.angle);
+    // A costume's long sleeves go over bare wrists.
+    const worn = (at: readonly [number, number], turn: number) =>
+      baresWrists(skin) ? "" : gauntlet(t, at, turn);
+    const cuff = worn([wrist.x, wrist.y], wrist.angle);
     const build = bodyOf(k, dir, {
       fur: t.fur,
       belly: t.white,
@@ -303,7 +308,7 @@ export const auralynxPolished: Redesign = {
             pad: t.white,
             sleeve,
             sleeveless,
-            worn: gauntlet(t, [0, 13], 0),
+            worn: worn([0, 13], 0),
             tucked: true,
           })),
         // It starts under the body; from behind it lies over it, whole.

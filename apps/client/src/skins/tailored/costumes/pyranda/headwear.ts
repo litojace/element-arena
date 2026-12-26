@@ -1,23 +1,43 @@
 import { group, line, path, type Pt } from "../../../../champion-redesign/kit";
+import type { RedesignView } from "../../../../champion-redesign/registry";
 import { headscarf } from "../../props/crow-beak-scarf";
 import type { TailoredLayers, TailorView } from "../../types";
 
 /** The seller's khăn mỏ quạ; its ears come up through it. */
-/** In profile its corners hang close, clear of the flame on its tail. */
-const CLOSE = [
-  [
-    [137, 108],
-    [143, 115],
-    [140, 124],
-    [144, 132],
+/**
+ * How its corners hang: in profile close, clear of the flame on its tail, and
+ * from behind short, over the pole and between the arms.
+ */
+const CORNERS: Partial<Record<RedesignView, readonly (readonly Pt[])[]>> = {
+  left: [
+    [
+      [137, 108],
+      [143, 115],
+      [140, 124],
+      [144, 132],
+    ],
+    [
+      [134, 108],
+      [133, 118],
+      [128, 126],
+      [130, 136],
+    ],
   ],
-  [
-    [134, 108],
-    [133, 118],
-    [128, 126],
-    [130, 136],
+  up: [
+    [
+      [98, 116],
+      [92.6, 122],
+      [94, 129],
+      [88, 136],
+    ],
+    [
+      [102, 116],
+      [108, 122.6],
+      [106.4, 130],
+      [113, 137.6],
+    ],
   ],
-] as const;
+};
 /**
  * The lotus petal its bead of worry is in this skin (pyranda-sweat.ts), once
  * more on the scarf, which would cut it.
@@ -38,7 +58,7 @@ const petal = (at: Pt) =>
 export const headwear = ({ dir }: TailorView): TailoredLayers => ({
   head: {
     over: (k) =>
-      headscarf(k, dir, dir === "left" ? CLOSE : undefined) +
+      headscarf(k, dir, CORNERS[dir]) +
       (dir === "up" ? "" : petal(PETAL_AT[dir])),
   },
 });

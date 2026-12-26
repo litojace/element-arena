@@ -59,6 +59,8 @@ export interface TailoredCostume {
   candle?: (dir: "down" | "left") => Candle;
   /** Takes off what the champion itself holds (SkinArt.heldOff). */
   heldOff?: boolean;
+  /** Takes off what it wears on its wrists, under long sleeves (older-look.ts). */
+  bareWrists?: boolean;
   /**
    * The whole look is its own: the pattern and the stage pieces the skin had
    * before (a Mythical's: mythic-art.ts, goldmend-angel.ts) are left out.

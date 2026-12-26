@@ -670,7 +670,9 @@ describe("Legendary signature effects", () => {
   });
 
   it("glints at the collar only where Hồn Việt has a medallion there", () => {
-    for (const skin of tailoredSkins()) {
+    const honViet = tailoredSkins().filter((s) => s.endsWith("-hon-viet"));
+    expect(honViet).not.toEqual([]);
+    for (const skin of honViet) {
       expect(collarGlints(skin), skin).toBe(0);
       previewUntailored(skin, true);
       expect(collarGlints(skin), `${skin}, as it was`).toBe(1);
