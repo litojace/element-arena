@@ -12,6 +12,9 @@ import {
   POLE,
   slungCandle,
 } from "../../apps/client/src/skins/tailored/costumes/voltkit/lantern";
+import { definitions } from "../../apps/client/src/champion-redesign/kit";
+import { shapesOf } from "../../apps/client/src/skins/svg-points";
+import { lacBirdHeadOn } from "../../apps/client/src/skins/tailored/props/drum-feathers";
 import { tailoredFor } from "../../apps/client/src/skins/tailored/preview";
 import "../../apps/client/src/skins/tailored";
 
@@ -332,5 +335,34 @@ describe("the crucible's light on Hellforge's face", () => {
         expect(svg).not.toContain("under the mouth");
       }
     expect(head("up", "normal")).not.toContain("-f-fm");
+  });
+});
+
+describe("the Lạc bird on Halcyra's brow", () => {
+  // It once lay across the brow in profile, one wing on one side.
+  it("is the same on both sides of the middle, seen from the front", () => {
+    // Not its eyes: an ellipse is read as two opposite corners only.
+    const points = [
+      ...shapesOf(lacBirdHeadOn(definitions("t"), [100, 56], 1.2)),
+    ]
+      .filter((shape) => shape.length > 2)
+      .flat();
+    expect(points.length).toBeGreaterThan(40);
+    const lonely = points.filter(
+      ([x, y]) =>
+        !points.some(([px, py]) => Math.hypot(px - (200 - x), py - y) < 0.2),
+    );
+    expect(lonely).toEqual([]);
+  });
+  it("shows its wing tips past the crown from behind, and no head", () => {
+    const layer = (part: CreaturePart, dir: "down" | "up") =>
+      creatureSvgRenderer("halcyra", dir, "normal", {
+        skin: "halcyra-hon-viet",
+        stage: 1,
+      })(part, CANVAS);
+    const WING = 'd="M2 -3Q9 -14.6';
+    expect(layer("head", "down")).toContain(WING);
+    expect(layer("head", "up")).not.toContain(WING);
+    expect(layer("earFar", "up")).toContain(WING);
   });
 });
