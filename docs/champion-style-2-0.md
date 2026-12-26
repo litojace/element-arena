@@ -282,7 +282,9 @@ Every skin of all 18 is worn on the new body, so each part says where it goes:
   the costume's own cloth or metal that holds onto the body, never onto a wing, fin or arm
   (`carry-strap.ts`). The one exception is a thing tied onto a wing on purpose, Mystowl's star
   projector: `onTheWing` keeps it on the wing's own layer, so it lifts and beats with the wing,
-  and `studdedDown` straps it there. A number stays off what lives there (`aside-on-back.ts`: Wombolder's fossil, Mossloth's snail).
+  and `studdedDown` straps it there. A basket, an instrument or a jetpack takes one strap across
+  it (`strappedAcross`); what a strap would hide, like a bread tray, stands on small loops
+  (`backLoop`). A number stays off what lives there (`aside-on-back.ts`: Wombolder's fossil, Mossloth's snail).
 - **A skin that gilds the body itself** (Goldmend) needs the drawing's shapes marked:
   docs/champions-2-0-notes.md, "Goldmend on the new bodies".
 - **Bands and headcloths keep clear of the eyes**, which sit wider apart and at other
