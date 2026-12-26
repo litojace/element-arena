@@ -1,6 +1,7 @@
 import { ALMA_MEXICANA } from "./alma-mexicana";
 import { ARIRANG } from "./arirang";
 import { offerTailored } from "./preview";
+import { RAINY_DAY } from "./rainy-day";
 import { HUA_YUN } from "./hua-yun";
 import { KILNHEART } from "./goldmend/cindrake";
 import { FROSTGLAZE } from "./goldmend/glacelle";
@@ -115,5 +116,6 @@ for (const [skin, costume] of Object.entries({
   ...STARLIGHT_IDOL,
   ...NEON_CAMPUS,
   ...SKY_PIRATES,
+  ...RAINY_DAY,
 }))
   offerTailored(skin, costume);

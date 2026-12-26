@@ -553,7 +553,7 @@ export const BIRTHSTONE_SKINS: ChampionSkin[] = (
 
 /**
  * Rainy Day (Rare): a raincoat for every champion and its own way of keeping
- * dry (a sou'wester, a frog hat, an umbrella, a lotus leaf, a toadstool...).
+ * dry (a sou'wester, a frog hood, an umbrella, a lily pad, a toadstool...).
  */
 export const RAINY_DAY_NAMES = {
   voltkit: "Puddle Jumper",

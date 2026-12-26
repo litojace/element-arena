@@ -6,9 +6,6 @@ import { markArt, seenMarks } from "../../scripts/champion-redesign/back-marks";
 // half of one reads as a mistake: every skin shows the mark whole, hides all
 // of it, or leaves it out (apps/client/src/champion-redesign/back-mark.ts).
 
-/** Marks a costume may cross: falling rain. */
-const CROSSED = new Set(["wombolder-rainy-day fossil"]);
-
 test("no costume half hides a mark on a champion's back", async ({ page }) => {
   const seen = await seenMarks(page, markArt());
   expect(new Set(seen.map((s) => s.mark)).size).toBe(10);
@@ -18,6 +15,5 @@ test("no costume half hides a mark on a champion's back", async ({ page }) => {
       name: `${skin} ${mark}`,
       covered: `${Math.round(covered * 100)}%`,
     }));
-  expect(half.filter(({ name }) => !CROSSED.has(name))).toEqual([]);
-  expect(new Set(half.map(({ name }) => name))).toEqual(CROSSED);
+  expect(half).toEqual([]);
 });

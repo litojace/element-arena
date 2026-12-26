@@ -10,6 +10,7 @@ import {
   PLUSH_ROBE,
 } from "../../apps/client/src/champion-redesign/plush/garment-cut";
 import { creatureLayers } from "../../apps/client/src/creature-design";
+import { previewUntailored } from "../../apps/client/src/skins/tailored/preview";
 import {
   ARMPIT,
   openAtArmpits,
@@ -56,7 +57,10 @@ describe("a garment's line, its sleeves coming out from under it", () => {
     expect(worn("voltkit-grand-prix", "up")).toEqual([]);
   });
   it("one closes Shadopus's shoulders from behind: its arms leave them lower", () => {
+    // On the drawing its tailored coat replaced.
+    previewUntailored("shadopus-rainy-day", true);
     expect(worn("shadopus-rainy-day", "up").length).toBeGreaterThan(0);
+    previewUntailored("shadopus-rainy-day", false);
   });
   it("one goes all the way round a shirt in profile", () => {
     expect(worn("voltkit-grand-prix", "left").length).toBeGreaterThan(0);

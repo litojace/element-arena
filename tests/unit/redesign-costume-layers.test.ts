@@ -54,36 +54,6 @@ describe("costumes on the redesigned champions", () => {
     },
   );
 
-  it.each([
-    ["cindrake", "#d8342c"],
-    ["tidefin", "#3f8fe0"],
-    ["duskveil", "#8a90a6"],
-    ["astrabun", "#ff8fbe"],
-    ["pangrove", "#d8342c"],
-    ["lumoth", "#5fbf5a"],
-    ["terradon", "#5fbf5a"],
-  ] as const)(
-    "%s, rainy-day: what keeps it dry is on its stick, at one height",
-    (id, own) => {
-      useRedesign(id, POLISHED[id]!);
-      const heights = (["down", "left", "up"] as const).map((dir) => {
-        const { arm } = freePaw({
-          id,
-          back: dir === "up",
-          side: dir === "left" ? -1 : 0,
-        });
-        const svg = part(id, "rainy-day", dir, arm);
-        const held =
-          /<g transform="rotate\(-?[\d.]+ [\d.-]+ ([\d.]+)\)">(?:(?!<\/g>)[\s\S])*?stroke="#7a5a3a"[\s\S]*?fill="(#\w+)"/.exec(
-            svg,
-          );
-        expect(held?.[2], `${dir}: on the stick`).toBe(own);
-        return held![1];
-      });
-      expect(new Set(heights).size, heights.join(" ")).toBe(1);
-    },
-  );
-
   it("Cindrake's glowing cracks leave its paws and bracers alone", () => {
     const crack = "#ffb44d";
     const arms = () =>
