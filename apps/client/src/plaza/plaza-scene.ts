@@ -6260,6 +6260,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     ctx.restore();
     drawVignette(ctx, NW, NH);
     if (fv) fightView.draw(ctx, fv, fightFrame(fv.t / FIGHT_IN_SECONDS));
+    else fightView.fadeOut(ctx, fightFrame(1));
   }
 
   /* ---------- size, enter, leave ---------- */

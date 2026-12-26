@@ -44,7 +44,8 @@ drawn. Its parts are in `plaza/fight/`:
 | `pieces.ts`         | The near pieces and their sizes                            |
 | `fight-pictures.ts` | Loads the pictures, with the Plaza's own                   |
 | `backdrop.ts`       | Lays them out for a screen and an hour; clouds and shimmer |
-| `life.ts`           | Lamp light, ripples, glints, the duck, the insects         |
+| `life.ts`           | Lamp light, ripples, glints, fireflies                     |
+| `creatures.ts`      | The duck, in the hour's light, and the dragonflies         |
 | `fish.ts`           | The fish under the water and out of it                     |
 | `splash.ts`         | Wake, bubbles, the crown of water, foam, spray             |
 | `rod.ts`            | The rod, the reel and the line                             |
@@ -88,6 +89,14 @@ Low graphics keeps the painted scene, the fish, the line, the splash's
 crown, the rod, the lamps and the gauge; what stirs is still. Reduce motion
 is slower and calmer, never empty.
 
+## Nothing blinks
+
+The crown of water rises and sinks over a few frames, the fish comes about
+rather than flipping, and the close-up fades in at the bite and out over the
+Plaza at the end. What of a leaping fish is under the front wave shows only
+as a dim shape through the water (`clipAtWater`). `fishing-scene.test.ts`
+holds these.
+
 ## Pictures of it
 
 ```bash
@@ -97,3 +106,9 @@ OUT=/tmp/shots SIZES=667x375,844x390 TODS=day,night MOMENTS=mid,breach \
 
 hooks a fish in the real Plaza and holds its fight at chosen moments.
 `GFX=low` and `GFX=calm` show Low graphics and Reduce motion.
+
+A whole catch as a 30 fps clip, by day and by night, with each frame:
+
+```bash
+OUT=/tmp/film npx playwright test --config scripts/fishing-scene/film.config.ts
+```

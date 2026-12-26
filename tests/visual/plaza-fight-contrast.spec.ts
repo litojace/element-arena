@@ -50,6 +50,11 @@ for (const [name, night] of [
           mean = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length;
         /** The mean contrast of the fish, and of the line, over a sway. */
         const measure = (rarity: string, thrash: boolean, progress: number) => {
+          // Each is a fight of its own: no splash left from the last one, and
+          // the same spray every run.
+          view.reset();
+          let roll = 1;
+          Math.random = () => (roll = (roll * 16807) % 2147483647) / 2147483647;
           const fish: number[] = [],
             line: number[] = [];
           for (let i = 0; i < 8; i++) {

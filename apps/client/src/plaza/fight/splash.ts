@@ -58,7 +58,9 @@ export function createSplash() {
     rings: Ring[] = [],
     bubbles: Drop[] = [];
   let was = false,
-    bubbleIn = 0;
+    bubbleIn = 0,
+    /** How far the crown stands, 0 flat .. 1 whole: it rises and falls. */
+    up = 0;
 
   /** Step each and draw it, letting go of those whose life is over. */
   function each(list: Drop[], dt: number, draw: (d: Drop) => void) {
@@ -82,13 +84,13 @@ export function createSplash() {
     near: boolean,
   ) {
     const { s } = f,
-      a0 = g.globalAlpha,
+      a0 = g.globalAlpha * up,
       n = near ? 7 : 6,
       depth = near ? BOW : -7,
-      /** Round the crown at u (-1 left .. 1 right), `up` above the water. */
-      at = (u: number, up: number) => ({
-        x: f.x + (u * HALF + u * up * 0.55) * s,
-        y: f.y + (LEVEL + Math.sqrt(Math.max(0, 1 - u * u)) * depth - up) * s,
+      /** Round the crown at u (-1 left .. 1 right), `rise` above the water. */
+      at = (u: number, rise: number) => ({
+        x: f.x + (u * HALF + u * rise * 0.55) * s,
+        y: f.y + (LEVEL + Math.sqrt(Math.max(0, 1 - u * u)) * depth - rise) * s,
       }),
       // Valley, peak, valley ... from the left end to the right.
       rim: { x: number; y: number }[] = [],
@@ -97,15 +99,17 @@ export function createSplash() {
       const u = i / n - 1,
         jig = Math.sin(clock * (calm ? 4 : 13) + i * 2.4),
         edge = 1 - Math.abs(u) ** 3,
-        up =
+        high =
           i % 2
             ? (near ? 11 + Math.abs(u) * 8 : 34 - Math.abs(u) * 6) *
               (1 + jig * 0.16)
             : (near ? 3 : 11) * edge;
-      const p = at(u, up);
+      const p = at(u, high * up);
       rim.push(p);
       if (i % 2) peaks.push(p);
     }
+    g.save();
+    g.globalAlpha = a0;
     g.beginPath();
     g.moveTo(rim[0].x, rim[0].y);
     for (let i = 1; i < rim.length - 1; i++) {
@@ -132,7 +136,8 @@ export function createSplash() {
     );
     c.addColorStop(0, "rgba(250,254,255,.96)");
     c.addColorStop(0.55, "rgba(178,228,243,.82)");
-    c.addColorStop(1, "rgba(120,200,228,.5)");
+    // Water deep enough at its foot to hide where the fish goes under.
+    c.addColorStop(1, near ? "rgba(96,178,212,.9)" : "rgba(120,200,228,.5)");
     g.fillStyle = c;
     g.fill();
     g.strokeStyle = EDGE;
@@ -173,7 +178,7 @@ export function createSplash() {
       }
       g.fill();
     }
-    g.globalAlpha = a0;
+    g.restore();
   }
   /** A round drop with a thin edge and a glint. */
   function drop(g: G, x: number, y: number, r: number) {
@@ -257,13 +262,21 @@ export function createSplash() {
         g.fill();
       });
       g.globalAlpha = a0;
-      if (v.thrash) {
-        g.fillStyle = "rgba(6,52,78,.34)";
+      up = Math.max(0, Math.min(1, up + (v.thrash ? dt / 0.1 : -dt / 0.22)));
+      if (up > 0) {
+        g.fillStyle = `rgba(6,52,78,${0.34 * up})`;
         g.beginPath();
         g.ellipse(f.x, f.y + 13 * s, 66 * s, 12 * s, 0, 0, 7);
         g.fill();
         crown(g, f, clock, sc.calm, false);
       }
+      // Its spray flies up behind it, so no drop crosses the fish.
+      each(spray, dt, (p) => {
+        p.vy += 560 * dt;
+        g.globalAlpha = a0 * Math.min(1, p.life * 2.4);
+        drop(g, p.x, p.y, p.size);
+      });
+      g.globalAlpha = a0;
       if (v.thrash && !was) {
         rings.push({ x: f.x, y: f.y + 12 * s, age: 0, s });
         if (!sc.low) burst(f);
@@ -298,29 +311,15 @@ export function createSplash() {
       }
       g.globalAlpha = a0;
     },
-    /** In front of it: the crown's near lip, low round its belly, spray. */
-    before(
-      g: G,
-      v: FightView,
-      f: FishSpot,
-      sc: Scene,
-      clock: number,
-      dt: number,
-    ) {
-      const a0 = g.globalAlpha;
-      if (v.thrash) crown(g, f, clock, sc.calm, true);
-      each(spray, dt, (p) => {
-        p.vy += 560 * dt;
-        g.globalAlpha = a0 * Math.min(1, p.life * 2.4);
-        drop(g, p.x, p.y, p.size);
-      });
-      g.globalAlpha = a0;
+    /** In front of it: the crown's near lip, low round its belly. */
+    before(g: G, f: FishSpot, sc: Scene, clock: number) {
+      if (up > 0) crown(g, f, clock, sc.calm, true);
     },
     /** A new fight: nothing left of the last one's. */
     reset() {
       spray.length = rings.length = bubbles.length = 0;
       was = false;
-      bubbleIn = 0;
+      bubbleIn = up = 0;
     },
   };
 }

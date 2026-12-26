@@ -19,6 +19,13 @@ export interface FishSpot {
   /** How far its nose tips (radians, down is positive), out of the water. */
   tilt: number;
 }
+/** Which way it faces as it swings from side to side (`dx` its speed): it
+ * comes about over a few frames, never flips in one. */
+function turning(dx: number) {
+  const t = Math.max(-1, Math.min(1, dx * 4));
+  // Never edge-on, where it would thin to a line.
+  return (t < 0 ? -1 : 1) * Math.max(0.3, Math.abs(t));
+}
 /** The fish's place on the water for its progress (far to near). */
 export function fishAt(v: FightView, s: Scene, clock: number): FishSpot {
   const { w, h } = s,
@@ -33,7 +40,7 @@ export function fishAt(v: FightView, s: Scene, clock: number): FishSpot {
     y: hz + (h - hz) * (0.14 + 0.58 * k),
     s: (0.6 + k * 1.0) * tackleScale(s),
     // Breaking out it is hauled round by the line, to face the rod.
-    dir: v.thrash || dx >= 0 ? 1 : -1,
+    dir: v.thrash ? 1 : turning(dx),
     tilt: v.thrash
       ? Math.sin(clock * (s.calm ? 5 : 14)) * (s.calm ? 0.1 : 0.25) - 0.2
       : 0,
@@ -132,6 +139,17 @@ export function drawUnder(
   g.restore();
 }
 
+/** Its belly fin (start, then two curves), above the water and under it. */
+const BELLY_FIN = [2, 14, -4, 25, -15, 24, -14, 17, -14, 11];
+/** A fin's outline from its ten numbers. */
+function finPath(g: G, p: number[]) {
+  g.beginPath();
+  g.moveTo(p[0], p[1]);
+  g.quadraticCurveTo(p[2], p[3], p[4], p[5]);
+  g.quadraticCurveTo(p[6], p[7], p[8], p[9]);
+  g.closePath();
+}
+
 /** How far its tail is swung as it thrashes. */
 const thrashWag = (clock: number, calm: boolean) =>
   Math.sin(clock * (calm ? 8 : 30)) * 0.5;
@@ -152,6 +170,8 @@ export function drawSunk(
   g.rotate(f.tilt);
   g.globalAlpha *= 0.42;
   g.fillStyle = mix(mix(colour, "#0b4f78", 0.72), "#0a1c46", night * 0.6);
+  finPath(g, BELLY_FIN);
+  g.fill();
   fishPath(g, thrashWag(clock, calm));
   g.fill();
   g.restore();
@@ -175,11 +195,7 @@ export function drawOut(
   g.lineJoin = g.lineCap = "round";
   // The fins behind the body, their rays fanned.
   const fin = (pts: number[], rays: number[][]) => {
-    g.beginPath();
-    g.moveTo(pts[0], pts[1]);
-    g.quadraticCurveTo(pts[2], pts[3], pts[4], pts[5]);
-    g.quadraticCurveTo(pts[6], pts[7], pts[8], pts[9]);
-    g.closePath();
+    finPath(g, pts);
     g.fillStyle = mix(colour, "#33180c", 0.24);
     g.fill();
     g.strokeStyle = line;
@@ -203,13 +219,10 @@ export function drawOut(
       [-3, -14, -8, -23],
     ],
   );
-  fin(
-    [2, 14, -4, 25, -15, 24, -14, 17, -14, 11],
-    [
-      [-3, 15, -9, 22],
-      [-8, 14, -13, 21],
-    ],
-  );
+  fin(BELLY_FIN, [
+    [-3, 15, -9, 22],
+    [-8, 14, -13, 21],
+  ]);
   const body = g.createLinearGradient(0, -18, 0, 18);
   body.addColorStop(0, deep);
   body.addColorStop(0.3, mix(colour, "#33180c", 0.1));

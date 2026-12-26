@@ -25,6 +25,9 @@ import { clipAtWater, createSplash } from "./fight/splash";
 import { FISH_TIER_COLOR } from "./fish-tier-color";
 import type { FightView } from "./plaza-fishing";
 
+/** How long the close-up takes to clear once the fight is over (seconds). */
+const FIGHT_OUT_SECONDS = 0.22;
+
 /** A frame's scene, before how far in it has come. */
 export interface FightFrame extends Scene {
   /** The gauge's place, over Leave. */
@@ -36,66 +39,86 @@ export interface FightFrame extends Scene {
 export function createFightView() {
   const backdrop = createBackdrop(),
     splash = createSplash();
-  let last = 0;
+  let last = 0,
+    /** The fight as last drawn, for the way out. */
+    shown: FightView | null = null,
+    shownAt = 0;
+
+  function draw(g: CanvasRenderingContext2D, v: FightView, frame: FightFrame) {
+    const { w, h, ratio, time, low, calm, k, room } = frame,
+      dt = Math.min(0.05, Math.max(0, time - last)),
+      // The body's colour is the table's (art); the signals beside it
+      // take the tier's, as in the Shop.
+      body = PLAZA_FISH_RARITY[v.rarity].color,
+      tier = FISH_TIER_COLOR[v.rarity];
+    last = time;
+    g.save();
+    if (k < 1) {
+      g.globalAlpha = k;
+      const z = 1.15 - 0.15 * k;
+      g.translate(w / 2, h / 2);
+      g.scale(z, z);
+      g.translate(-w / 2, -h / 2);
+    }
+    if (!calm) {
+      // A slow sway (you stand on a jetty), a jolt while it thrashes.
+      // By whole pixels, so the painted scene is copied, not resampled.
+      const jolt = v.thrash && !low ? 1 : 0,
+        snap = (d: number) => Math.round(d * ratio) / ratio;
+      g.translate(
+        snap(Math.sin(time * 0.7) * 1.5 + Math.sin(time * 61) * 2 * jolt),
+        snap(Math.sin(time * 0.53) * 1.2 + Math.cos(time * 47) * 1.6 * jolt),
+      );
+    }
+    backdrop.draw(g, frame);
+    drawLife(g, frame);
+    backdrop.reeds(g, frame);
+    const f = fishAt(v, frame, time);
+    splash.behind(g, v, f, frame, time, dt);
+    if (v.thrash) {
+      // Under the surface its shape shows dim through the water.
+      g.save();
+      clipAtWater(g, f, frame, false);
+      drawSunk(g, f, body, time, calm, frame.night);
+      g.restore();
+      g.save();
+      clipAtWater(g, f, frame, true);
+      drawOut(g, f, body, time, calm);
+      g.restore();
+    } else drawUnder(g, f, body, time, frame.night);
+    splash.before(g, f, frame, time);
+    drawLine(g, v, f, frame, time);
+    drawRod(g, v, frame, time, tier);
+    g.restore();
+    // The gauge fades in as the fight opens, never pops.
+    if (k < 0.6) return;
+    g.save();
+    g.globalAlpha = smoothstep(0.6, 0.85, k);
+    drawGauge(g, v, room, time, tier);
+    g.restore();
+  }
+
   return {
     /** Put the scene together ahead of a fight (as fishing starts). */
     prepare: backdrop.prepare,
     draw(g: CanvasRenderingContext2D, v: FightView, frame: FightFrame) {
-      const { w, h, ratio, time, low, calm, k, room } = frame,
-        dt = Math.min(0.05, Math.max(0, time - last)),
-        // The body's colour is the table's (art); the signals beside it
-        // take the tier's, as in the Shop.
-        body = PLAZA_FISH_RARITY[v.rarity].color,
-        tier = FISH_TIER_COLOR[v.rarity];
-      last = time;
-      g.save();
-      if (k < 1) {
-        g.globalAlpha = k;
-        const z = 1.15 - 0.15 * k;
-        g.translate(w / 2, h / 2);
-        g.scale(z, z);
-        g.translate(-w / 2, -h / 2);
-      }
-      if (!calm) {
-        // A slow sway (you stand on a jetty), a jolt while it thrashes.
-        // By whole pixels, so the painted scene is copied, not resampled.
-        const jolt = v.thrash && !low ? 1 : 0,
-          snap = (d: number) => Math.round(d * ratio) / ratio;
-        g.translate(
-          snap(Math.sin(time * 0.7) * 1.5 + Math.sin(time * 61) * 2 * jolt),
-          snap(Math.sin(time * 0.53) * 1.2 + Math.cos(time * 47) * 1.6 * jolt),
-        );
-      }
-      backdrop.draw(g, frame);
-      drawLife(g, frame);
-      backdrop.reeds(g, frame);
-      const f = fishAt(v, frame, time);
-      splash.behind(g, v, f, frame, time, dt);
-      if (v.thrash) {
-        // Under the surface its shape shows dim through the water.
-        g.save();
-        clipAtWater(g, f, frame, false);
-        drawSunk(g, f, body, time, calm, frame.night);
-        g.restore();
-        g.save();
-        clipAtWater(g, f, frame, true);
-        drawOut(g, f, body, time, calm);
-        g.restore();
-      } else drawUnder(g, f, body, time, frame.night);
-      splash.before(g, v, f, frame, time, dt);
-      drawLine(g, v, f, frame, time);
-      drawRod(g, v, frame, time, tier);
-      g.restore();
-      // The gauge fades in as the fight opens, never pops.
-      if (k < 0.6) return;
-      g.save();
-      g.globalAlpha = smoothstep(0.6, 0.85, k);
-      drawGauge(g, v, room, time, tier);
-      g.restore();
+      shown = { ...v };
+      shownAt = frame.time;
+      draw(g, v, frame);
+    },
+    /** The fight is over: its last moment, clearing off the Plaza. */
+    fadeOut(g: CanvasRenderingContext2D, frame: Omit<FightFrame, "k">) {
+      if (!shown) return;
+      const k = 1 - (frame.time - shownAt) / FIGHT_OUT_SECONDS;
+      if (k > 0) draw(g, shown, { ...frame, k });
+      else shown = null;
     },
     /** Spray, rings and bubbles start fresh with the next fight. */
     reset: splash.reset,
     /** Fishing is over: let the scene's canvas go. */
-    release: backdrop.release,
+    release() {
+      shown = null;
+      backdrop.release();
+    },
   };
 }
