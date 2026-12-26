@@ -1,0 +1,613 @@
+From d7e0b0426f5b621c5853d6f73cc272dab497e318 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 02:42:36 +0000
+Subject: [PATCH 1/2] Ultimate clips show the warning grow, and never miss it
+ [skip ci]
+
+The clip's fight never answered the page's inputs, so the page drew 0.3 s
+ahead and every warning stood at its end from its first frame. It answers
+them now. About one clip in nine also missed the warning: the battle drew
+nothing until the clock had run on by as much as it jumped when stopped.
+That time now goes before the filming (32 clips of 32 whole).
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DkYiJte5r9cT6HXbg7CyQg
+---
+ scripts/ult-video/ult-video.spec.ts | 17 +++++++++++++++--
+ 1 file changed, 15 insertions(+), 2 deletions(-)
+
+diff --git a/scripts/ult-video/ult-video.spec.ts b/scripts/ult-video/ult-video.spec.ts
+index 7b6ac1ab..b9a3ed43 100644
+--- a/scripts/ult-video/ult-video.spec.ts
++++ b/scripts/ult-video/ult-video.spec.ts
+@@ -88,6 +88,8 @@ const VIEW = {
+   width: Number(process.env.WIDTH) || 844,
+   height: Number(process.env.HEIGHT) || 390,
+ };
++/** How far the clock jumps as it is stopped (ms): past what the page has run. */
++const CLOCK_JUMP = 1000;
+ const FFMPEG = process.env.FFMPEG ?? "ffmpeg";
+ 
+ test("ultimate clips", async ({ browser }) => {
+@@ -158,6 +160,12 @@ test("ultimate clips", async ({ browser }) => {
+         w.__walk = [0, 0];
+         w.__casts = [];
+         w.__frame = 0;
++        // Answer the inputs the page sends, as the server does: unanswered,
++        // it draws 0.3 s ahead, and a warning shows its end from its start.
++        let heard = 0;
++        w.__emit = (event: string, input: any) => {
++          if (event === "input") heard = Math.max(heard, input.seq);
++        };
+         w.__tick = () => {
+           if (w.__walk.some(Boolean)) {
+             dummy.x = me.x + w.__walk[0] * 260;
+@@ -173,7 +181,7 @@ test("ultimate clips", async ({ browser }) => {
+             if (cast === -1 || (ultReady && key === "me")) p.ult = 100;
+             a.submit(p, {
+               ...m.blankInput(),
+-              seq: p.ack + 1,
++              seq: Math.max(p.ack + 1, key === "me" ? heard : 0),
+               ...(key === "me" ? { dx: w.__walk[0], dy: w.__walk[1] } : {}),
+               aimX: other.x,
+               aimY: other.y,
+@@ -210,7 +218,12 @@ test("ultimate clips", async ({ browser }) => {
+     }
+     await page.waitForTimeout(1500);
+     // From here time moves only in frame steps.
+-    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
++    await page.clock.pauseAt(
++      (await page.evaluate(() => Date.now())) + CLOCK_JUMP,
++    );
++    // Now and then the battle draws nothing until the clock has run on by as
++    // much as it jumped, and the film misses the warning: that time goes first.
++    await page.clock.runFor(CLOCK_JUMP + 100);
+     const dir = join(OUT, `${name}-frames`);
+     rmSync(dir, { recursive: true, force: true });
+     mkdirSync(dir, { recursive: true });
+-- 
+2.43.0
+
+
+From ed2ca2b98ed7ca6c08fb974da2756c908306243d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 02:42:36 +0000
+Subject: [PATCH 2/2] Reduce motion: four ultimates fade where they blinked
+ [skip ci]
+
+Riptide Wave's walls, the wraith at its full height, Skyline Lance in the
+floor and Leaf Storm's blades came, or went, whole in one frame. Each still
+picture now comes in about 0.12 s, and what it takes the place of stays
+until it is there. Full motion draws what it drew before.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DkYiJte5r9cT6HXbg7CyQg
+---
+ apps/client/src/ultimate-fx/leaf-storm.ts    |  42 ++++--
+ apps/client/src/ultimate-fx/riptide-wave.ts  |  51 ++++---
+ apps/client/src/ultimate-fx/skyline-lance.ts |  16 ++-
+ apps/client/src/ultimate-fx/still-fade.ts    |  19 +++
+ apps/client/src/ultimate-fx/wraith-hunt.ts   |  46 ++++--
+ tests/unit/still-fade.test.ts                | 142 +++++++++++++++++++
+ 6 files changed, 273 insertions(+), 43 deletions(-)
+ create mode 100644 apps/client/src/ultimate-fx/still-fade.ts
+ create mode 100644 tests/unit/still-fade.test.ts
+
+diff --git a/apps/client/src/ultimate-fx/leaf-storm.ts b/apps/client/src/ultimate-fx/leaf-storm.ts
+index fe96d167..e957b2fa 100644
+--- a/apps/client/src/ultimate-fx/leaf-storm.ts
++++ b/apps/client/src/ultimate-fx/leaf-storm.ts
+@@ -7,6 +7,7 @@ import { fillBetween } from "../graphics-list/band-shape";
+ import { LEAF, broadLeaf } from "./broad-leaf";
+ import { floorEdge } from "./floor-edge";
+ import { SQ, onRing, type Pt } from "./solids";
++import { comesIn } from "./still-fade";
+ 
+ /**
+  * Pangrove · Leaf Storm: "Leaf blades circle you, then burst." Its scales
+@@ -192,6 +193,24 @@ function bladeRib(
+ const bladeStands = (fx: Fx, y: number, angle: number, reach: number) =>
+   fx.stand(y + Math.sin(angle) * reach * 0.6);
+ 
++/** One blade with every leaf in its place, held still (Reduce motion). */
++function stillBlade(
++  fx: Fx,
++  x: number,
++  y: number,
++  angle: number,
++  reach: number,
++  soon: number,
++  shown: number,
++) {
++  if (shown <= 0.01) return;
++  const g = bladeStands(fx, y, angle, reach);
++  bladeShade(fx, x, y, angle, reach, 1, shown);
++  for (const slot of fx.lavish ? FULL : SPARE)
++    drawLeaf(g, onBlade(x, y, angle, reach, slot, 1, 0, soon), shown);
++  bladeRib(g, x, y, angle, reach, 1, shown);
++}
++
+ /** One blade along its spoke, `t` seconds after the storm began. */
+ function blade(
+   fx: Fx,
+@@ -202,13 +221,12 @@ function blade(
+   t: number,
+   soon: number,
+ ) {
++  if (fx.reduced) return stillBlade(fx, x, y, b.angle, reach, soon, comesIn(t));
+   const g = bladeStands(fx, y, b.angle, reach),
+-    locked = fx.reduced ? 1 : smoothstep(0, LOCK, t);
++    locked = smoothstep(0, LOCK, t);
+   bladeShade(fx, x, y, b.angle, reach, locked, locked);
+   for (const slot of fx.lavish ? FULL : SPARE) {
+-    const k = fx.reduced
+-      ? 1
+-      : smoothstep(0, 1, (t - 0.1 * slot.t) / (LOCK - 0.1));
++    const k = smoothstep(0, 1, (t - 0.1 * slot.t) / (LOCK - 0.1));
+     drawLeaf(
+       g,
+       onBlade(x, y, b.angle, reach, slot, k, t, soon),
+@@ -457,9 +475,11 @@ const impact: NonNullable<FxKit["impact"]>[string] = (
+         (0.4 + 0.6 * smoothstep(0, 0.05, t)) * (1 - smoothstep(0.2, 0.5, t)),
+       ),
+     );
+-    const calm = fx.reduced ? 0 : 1 - smoothstep(0, CALMS, t);
+-    if (calm > 0) {
+-      stormEdge(fx, x, floor, reach, 1, calm);
++    const calm = 1 - smoothstep(0, CALMS, t);
++    if (calm > 0) stormEdge(fx, x, floor, reach, 1, calm);
++    if (calm > 0 && fx.reduced)
++      for (const from of angles) stillBlade(fx, x, y, from, reach, 1, calm);
++    else if (calm > 0) {
+       stormAir(fx, x, y, angles, reach, a.duration, calm);
+       for (const from of angles) {
+         bladeShade(fx, x, y, from, reach, 1, calm);
+@@ -469,9 +489,13 @@ const impact: NonNullable<FxKit["impact"]>[string] = (
+     if (!fx.reduced) gale(fx, x, floor, R, t, angles);
+     if (t < 0.16) fx.glow(x, y - 12, 28, color, 0.4 * (1 - t / 0.16));
+     for (const l of leaves) {
+-      const f = fx.reduced ? 1 : ease(Math.min(1, t / (FLY + l.late)));
++      if (fx.reduced) {
++        stuck(fx, l, 9, t, gone * comesIn(t));
++        continue;
++      }
++      const f = ease(Math.min(1, t / (FLY + l.late)));
+       if (f < 1) flying(fx, x, y, l, f);
+-      else stuck(fx, l, fx.reduced ? 9 : t - FLY - l.late, t, gone);
++      else stuck(fx, l, t - FLY - l.late, t, gone);
+     }
+   });
+ };
+diff --git a/apps/client/src/ultimate-fx/riptide-wave.ts b/apps/client/src/ultimate-fx/riptide-wave.ts
+index 53ff85a1..2eec68d3 100644
+--- a/apps/client/src/ultimate-fx/riptide-wave.ts
++++ b/apps/client/src/ultimate-fx/riptide-wave.ts
+@@ -11,6 +11,7 @@ import { drawnMemory } from "./drawn-memory";
+ import { foamLace, type Lace } from "./foam-lace";
+ import { fillLane, laneAt, laneInView, onLane, type Lane } from "./lane";
+ import { SQ } from "./solids";
++import { comesIn } from "./still-fade";
+ import { wetAt, wetHalf, wetSheet, wetSides } from "./wet-sheet";
+ 
+ /**
+@@ -101,8 +102,9 @@ function tideLine(
+ 
+ /** Foam arrowheads down the lane: the way the wall will go. */
+ function arrows(fx: Fx, l: Lane, long: number, now: number, shown: number) {
++  const run = fx.reduced ? 0 : now / 700;
+   for (let i = 0; i < 4; i++) {
+-    const t = ((now / 700 + i / 4) % 1) * long,
++    const t = ((run + i / 4) % 1) * long,
+       tip = onLane(l, t, 0),
+       show = shown * fadeInOut(t / long, 0.15, 0.7);
+     for (const side of [-1, 1]) {
+@@ -136,6 +138,23 @@ function swelled(scene: Phaser.Scene, z: Zone) {
+   );
+ }
+ 
++/** The swell under Tidefin, `up` of it out of the floor. */
++const swellUp = (
++  fx: Fx,
++  l: Lane,
++  color: number,
++  up: number,
++  time: number,
++  alpha: number,
++) =>
++  breakingWave(
++    fx,
++    l,
++    { front: 0, high: SWELL * up * lowered(l), curl: 0, time, seed: 1 },
++    color,
++    alpha,
++  );
++
+ function windup(
+   g: G,
+   a: Ability,
+@@ -162,19 +181,7 @@ function windup(
+   // From under the swell, whose foot bows back at its two ends.
+   laneMark(fx, l, -16, back, mixColour(color, WATER.deep, 0.4), 0.3 * k, 0);
+   tideLine(fx, l, back, 14, time, 0.4 + 0.6 * k);
+-  breakingWave(
+-    fx,
+-    l,
+-    {
+-      front: 0,
+-      high: SWELL * smoothstep(0.35, 1, k) * lowered(l),
+-      curl: 0,
+-      time,
+-      seed: 1,
+-    },
+-    color,
+-    1,
+-  );
++  swellUp(fx, l, color, smoothstep(0.35, 1, k), time, 1);
+   fx.glow(x, y - 12, 22 + k * 20, color, 0.3 + k * 0.3);
+ }
+ 
+@@ -284,8 +291,11 @@ function zone(g: G, z: Zone, progress: number, now: number) {
+     time = now / 1000,
+     // By how long it has been seen here: the network can bring it late.
+     seen = (fx.time - kept.since) / 1000,
+-    boils = fx.reduced ? 1 : smoothstep(-RISES / 6, RISES, seen),
+-    risen = kept.swell || fx.reduced ? 1 : boils,
++    boils = smoothstep(-RISES / 6, RISES, seen),
++    risen = kept.swell ? 1 : boils,
++    // Reduce motion: the wall stands at its full height, and fades in.
++    grown = fx.reduced ? 1 : risen,
++    shown = fx.reduced ? comesIn(seen) : 1,
+     rear = fx.reduced ? 1 : smoothstep(0, REAR, t),
+     swell = fx.reduced
+       ? 0
+@@ -307,13 +317,16 @@ function zone(g: G, z: Zone, progress: number, now: number) {
+     if (before > 0) arrows(fx, l, MARKED, now, 0.8 * before);
+     tideLine(fx, l, front, 0, time, risen);
+   });
+-  const high = (SWELL * risen + HIGH * (0.8 * rear + swell)) * lowered(l),
++  const high = (SWELL * grown + HIGH * (0.8 * rear + swell)) * lowered(l),
+     // Where the wall stands: it drops back behind the surge as it rears.
+     wall = front - SURGE * rear;
+   // It crosses the whole court: rolled off the screen, it is only its lane.
+   if (!laneInView(scene, l, wall - DEEP, front + high, high * 2)) return;
+   if (!fx.reduced) surge(fx, l, z, front, time, boils);
+-  shade(fx, l, wall, high, risen);
++  shade(fx, l, wall, high, Math.min(risen, shown));
++  // The swell goes as fast as the wall comes: kept longer, its slices stand
++  // in front of the wall's and show as dark wedges in it.
++  if (fx.reduced && kept.swell) swellUp(fx, l, z.color, 1, time, 1 - shown);
+   breakingWave(
+     fx,
+     l,
+@@ -325,7 +338,7 @@ function zone(g: G, z: Zone, progress: number, now: number) {
+       seed: z.id % 7,
+     },
+     z.color,
+-    1,
++    shown,
+   );
+   if (!fx.reduced) foot(fx, l, z, wall, high, boils);
+ }
+diff --git a/apps/client/src/ultimate-fx/skyline-lance.ts b/apps/client/src/ultimate-fx/skyline-lance.ts
+index ee650f76..9919cb91 100644
+--- a/apps/client/src/ultimate-fx/skyline-lance.ts
++++ b/apps/client/src/ultimate-fx/skyline-lance.ts
+@@ -9,6 +9,7 @@ import { PLUME, feather } from "../fx-bits/feather";
+ import { lane } from "../fx-bits/lane";
+ import { clamp01, easeIn, pop } from "../skins/fx-timing";
+ import { footShade, leaf, type Pt } from "./solids";
++import { comesIn, givesWay } from "./still-fade";
+ 
+ /**
+  * Halcyra · Skyline Lance: "A lance of aura across the whole court." While it
+@@ -419,13 +420,26 @@ export function skylineLance(
+       wake(g, from, tip, back, a.radius, t, color);
+       shed(fx, from, end, t, color);
+     }
++    // It doesn't fly: it goes from the hand as it comes in the floor.
++    if (fx.reduced)
++      lance(
++        g,
++        {
++          tip: { x: from.x + cos * DRAWN, y: from.y + sin * DRAWN },
++          back: { x: -cos, y: -sin },
++          ...{ size, alpha: givesWay(t), made: 1, loose: 0, sunk: 0 },
++        },
++        color,
++      );
+     lance(
+       g,
+       {
+         tip,
+         back,
+         size,
+-        alpha: 1 - smoothstep(lasts - 0.12, lasts, t),
++        alpha:
++          (fx.reduced ? comesIn(t) : 1) *
++          (1 - smoothstep(lasts - 0.12, lasts, t)),
+         made: 1,
+         loose: smoothstep(STANDS, lasts, t),
+         sunk,
+diff --git a/apps/client/src/ultimate-fx/still-fade.ts b/apps/client/src/ultimate-fx/still-fade.ts
+new file mode 100644
+index 00000000..db58681b
+--- /dev/null
++++ b/apps/client/src/ultimate-fx/still-fade.ts
+@@ -0,0 +1,19 @@
++import { smoothstep } from "../animation/fade-curves";
++
++/*
++ * Reduce motion: an ultimate's picture stands still where it would have grown,
++ * flown or climbed. It comes and gives way in a short fade, never in one frame.
++ */
++
++/** Seconds a still picture takes to come. */
++const COMES = 0.12;
++
++/** How strongly it shows `t` seconds after it began: a little at once. */
++export const comesIn = (t: number) => smoothstep(-COMES / 6, COMES, t);
++
++/**
++ * How strongly what it takes the place of still shows. That stays until most
++ * of the new one is there, so there is never a moment with neither.
++ */
++export const givesWay = (t: number) =>
++  1 - smoothstep(COMES / 2, COMES * 1.5, t);
+diff --git a/apps/client/src/ultimate-fx/wraith-hunt.ts b/apps/client/src/ultimate-fx/wraith-hunt.ts
+index 1c8e1ca6..29c75f41 100644
+--- a/apps/client/src/ultimate-fx/wraith-hunt.ts
++++ b/apps/client/src/ultimate-fx/wraith-hunt.ts
+@@ -8,6 +8,7 @@ import { drawnMemory } from "./drawn-memory";
+ import { standHidingNoOne } from "./fighter-spots";
+ import { edgeLeft, floorEdge } from "./floor-edge";
+ import { SQ, onRing, type Pt } from "./solids";
++import { comesIn, givesWay } from "./still-fade";
+ import {
+   bowing,
+   hoodLight,
+@@ -65,6 +66,8 @@ interface Hunt extends Taking {
+   fly: Pt;
+   face: number;
+   time: number;
++  /** When it was first drawn (the engine's time, ms). */
++  since: number;
+   /** Its scythe's side, following its face: -1 to 1. */
+   turn: number;
+   /** Its latest blow: when it began (seconds of its life), from which side. */
+@@ -82,6 +85,7 @@ const hunts = drawnMemory(
+     turn: 1,
+     age: 0,
+     time: fxFor(scene).time,
++    since: fxFor(scene).time,
+   }),
+   (scene, z, kept) => goDown(scene, z, kept),
+ );
+@@ -132,6 +136,20 @@ function slit(fx: Fx, x: number, y: number, wide: number, open: number) {
+   );
+ }
+ 
++/** Seconds its bob and its cloak run on. Reduce motion holds them. */
++const stillTime = (fx: Fx, time: number) => (fx.reduced ? 0 : time);
++/** How much of it is out of the floor as it is let go. */
++const HALF_OUT = 0.42;
++/** It comes up behind Duskveil, `up` 0 to 1 of the way to there. */
++const climbing = (fx: Fx, at: Pt, up: number, time: number, alpha: number) =>
++  wraithFigure(
++    fx.stand(at.y - 17),
++    pose(at, up * HALF_OUT, { x: 0, y: 0 }, 1, time, 0),
++    [at, at],
++    up,
++    alpha,
++  );
++
+ function windup(
+   g: G,
+   _a: Ability,
+@@ -153,16 +171,7 @@ function windup(
+   fx.glow(x, floor, 24 + 34 * k, WRAITH.cold, 0.25 + 0.3 * k, true);
+   const up = smoothstep(0.35, 1, k);
+   if (up > 0)
+-    wraithFigure(
+-      fx.stand(y - 17),
+-      pose({ x, y }, up * 0.42, { x: 0, y: 0 }, 1, now / 1000, 0),
+-      [
+-        { x, y },
+-        { x, y },
+-      ],
+-      up,
+-      Math.min(1, up * 3),
+-    );
++    climbing(fx, { x, y }, up, stillTime(fx, now / 1000), Math.min(1, up * 3));
+   if (fx.lavish)
+     fx.trail("wraith-call", 0.05, () =>
+       fx.burst({
+@@ -265,8 +274,11 @@ function zone(g: G, z: Zone, progress: number, now: number) {
+     born = z.born ?? z.until - z.ability.duration,
+     life = Math.max(0.1, z.until - born),
+     t = lifeOf(z, progress) * life,
+-    time = now / 1000,
+-    up = fx.reduced ? 1 : 0.42 + 0.58 * ease(Math.min(1, t / CLIMB)),
++    time = stillTime(fx, now / 1000),
++    seen = (fx.time - kept.since) / 1000,
++    up = fx.reduced
++      ? 1
++      : HALF_OUT + (1 - HALF_OUT) * ease(Math.min(1, t / CLIMB)),
+     shown = smoothstep(0, 0.12, t);
+   follow(kept, z, fx.time);
+   noticeReap(scene, kept, z, fx.time);
+@@ -284,7 +296,12 @@ function zone(g: G, z: Zone, progress: number, now: number) {
+     blow = fx.reduced ? undefined : blowNow(z, kept, born, t, bow.down),
+     rear = standsAt(fx, z, p);
+   if (blow) cutAir(fx, z, blow, rear);
+-  armed(fx, { z, p, turn: kept.turn, ring: z, blow, rear, light: bow.light });
++  // Under the whole figure, which hides it as it comes.
++  if (fx.reduced) climbing(fx, kept.at, 1, time, givesWay(seen));
++  armed(fx, {
++    ...{ z, p, turn: kept.turn, ring: z, blow, rear, light: bow.light },
++    alpha: fx.reduced ? comesIn(seen) : 1,
++  });
+   // Its light comes on once the hood has climbed clear of Duskveil's head.
+   const clear = smoothstep(0.65, 1, up);
+   hoodLight(fx, rear, p, { ...bow, light: bow.light * clear });
+@@ -393,8 +410,9 @@ function goDown(scene: Phaser.Scene, z: Zone, kept: Hunt) {
+       fly = fx.reduced
+         ? { x: 0, y: 0 }
+         : { x: kept.fly.x * calm, y: kept.fly.y * calm },
++      time = stillTime(fx, began + k * seconds),
+       bow = bowing(kept, fx.time),
+-      p = pose(z, 1, fly, kept.face, began + k * seconds, z.id % 9, bow.down),
++      p = pose(z, 1, fly, kept.face, time, z.id % 9, bow.down),
+       rear = standsAt(fx, z, p),
+       figure = { z, p, turn: kept.turn, rear, light: bow.light };
+     reach(fx, z, edgeLeft(k * seconds));
+diff --git a/tests/unit/still-fade.test.ts b/tests/unit/still-fade.test.ts
+new file mode 100644
+index 00000000..d4831cb8
+--- /dev/null
++++ b/tests/unit/still-fade.test.ts
+@@ -0,0 +1,142 @@
++import { describe, expect, it } from "vitest";
++import {
++  CHARACTERS,
++  ULT_SLOT,
++  type Ability,
++  type CharacterId,
++  type Zone,
++} from "@arena/shared";
++import { fxFor } from "../../apps/client/src/fx-engine";
++import {
++  drawWindup,
++  drawZone,
++  playBeam,
++  playImpact,
++} from "../../apps/client/src/skill-effects";
++import { drawLeafStorm } from "../../apps/client/src/ultimate-fx/leaf-storm";
++import {
++  comesIn,
++  givesWay,
++} from "../../apps/client/src/ultimate-fx/still-fade";
++import { fakeScene } from "./ultimate-scene";
++
++/*
++ * Reduce motion: what would grow, fly or climb stands still. It may not blink
++ * for that: it comes in a short fade, and what it replaces waits for it.
++ */
++type Outline = { x: number; y: number }[];
++const AT = { x: 400, y: 300 };
++const stillScene = (options: Parameters<typeof fakeScene>[0] = {}) => {
++  const made = fakeScene(options);
++  Object.assign(fxFor(made.scene), { reduced: true });
++  return made;
++};
++const ultimate = (id: CharacterId) => ({
++  move: CHARACTERS[id].skills[ULT_SLOT] as Ability,
++  color: CHARACTERS[id].color,
++});
++const zoneOf = (move: Ability, color: number) =>
++  ({
++    ...{ id: 7, owner: "me", ability: move, ...AT, angle: 0, color },
++    ...{ radius: move.radius, created: 0, until: move.duration },
++  }) as unknown as Zone;
++type Made = ReturnType<typeof stillScene>;
++/** What `draw` adds, and how strong each part of it is. */
++const drawnBy = ({ outlines, strengths }: Made, draw: () => void) => {
++  outlines.length = strengths.length = 0;
++  draw();
++  return { outlines: [...outlines], strengths: [...strengths] };
++};
++const windUp = (made: Made, id: CharacterId, k = 1) => {
++  const { move, color } = ultimate(id);
++  return drawnBy(made, () =>
++    drawWindup(made.graphics(), move, AT.x, AT.y, 0, 800, AT.y, color, k, 0),
++  );
++};
++const FRAME = 16;
++/** Its zone in its `frame`th frame, drawn in every one before it. */
++const zoneAt = (made: Made, id: CharacterId, frame: number) => {
++  const { move, color } = ultimate(id),
++    fx = fxFor(made.scene),
++    zone = zoneOf(move, color),
++    draw = () => drawZone(made.graphics(), zone, 0.02, 0, true);
++  for (let i = 0; i < frame; i++) {
++    draw();
++    made.runFrame(FRAME);
++    fx.time += FRAME;
++  }
++  return drawnBy(made, draw);
++};
++const middle = (o: Outline) => ({
++  x: o.reduce((sum, p) => sum + p.x, 0) / o.length,
++  y: o.reduce((sum, p) => sum + p.y, 0) / o.length,
++});
++/** The share of `before` that is still where it was in `now`. */
++const stays = (before: Outline[], now: Outline[]) => {
++  const spots = now.map(middle);
++  return (
++    before
++      .map(middle)
++      .filter((a) => spots.some((b) => Math.hypot(a.x - b.x, a.y - b.y) < 1))
++      .length / before.length
++  );
++};
++const solid = (strengths: number[]) =>
++  strengths.filter((strength) => strength > 0.9).length;
++
++describe("with Reduce motion", () => {
++  it("one picture gives way to the next with never a moment of neither", () => {
++    expect(comesIn(0)).toBeGreaterThan(0);
++    expect(comesIn(0)).toBeLessThan(0.15);
++    for (let t = 0; t < 0.3; t += 0.01)
++      expect(Math.max(comesIn(t), givesWay(t)), `${t} s`).toBeGreaterThan(0.6);
++    expect(comesIn(0.2)).toBe(1);
++    expect(givesWay(0.2)).toBe(0);
++  });
++
++  it("Riptide Wave's second wall fades in", () => {
++    const made = stillScene({ held: true });
++    expect(solid(zoneAt(made, "tidefin", 0).strengths)).toBe(0);
++    expect(solid(zoneAt(made, "tidefin", 12).strengths)).toBeGreaterThan(20);
++  });
++
++  it.each(["tidefin", "duskveil"] as const)(
++    "%s's wind-up stays until its ultimate is there",
++    (id) => {
++      const made = stillScene({ held: true }),
++        before = windUp(made, id);
++      // More than half of it stands; the rest is its marks on the floor.
++      const at = (frame: number) =>
++        stays(before.outlines, zoneAt(made, id, frame).outlines);
++      expect(at(0)).toBeGreaterThan(0.5);
++      expect(at(15)).toBeLessThan(0.5);
++    },
++  );
++
++  it("Skyline Lance goes from the hand as it comes in the floor", () => {
++    const { move, color } = ultimate("halcyra"),
++      made = stillScene({ moments: [0] }),
++      before = windUp(made, "halcyra"),
++      thrown = drawnBy(made, () =>
++        playBeam(made.scene, move, AT.x, AT.y, 800, AT.y, color, true),
++      );
++    expect(stays(before.outlines, thrown.outlines)).toBeGreaterThan(0.8);
++  });
++
++  it("Leaf Storm's blades fade in, and out as it bursts", () => {
++    const { move, color } = ultimate("pangrove"),
++      made = stillScene({ moments: [0] }),
++      blades = [0, 2, 4].map((angle) => ({ ...AT, angle })),
++      storm = (left: number) =>
++        drawnBy(made, () =>
++          drawLeafStorm(made.scene, "me", AT.x, AT.y, blades, move, left, true),
++        );
++    expect(solid(storm(move.duration).strengths)).toBe(0);
++    const last = storm(0),
++      burst = drawnBy(made, () =>
++        playImpact(made.scene, move, AT.x, AT.y, color, true),
++      );
++    expect(solid(last.strengths)).toBeGreaterThan(20);
++    expect(stays(last.outlines, burst.outlines)).toBeGreaterThan(0.9);
++  });
++});
+-- 
+2.43.0
+
