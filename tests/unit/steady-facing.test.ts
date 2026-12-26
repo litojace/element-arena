@@ -36,6 +36,7 @@ function views(ms: number, heading: (now: number) => Partial<FighterHeading>) {
           nextAttackIn: 0,
           dashing: false,
           charging: false,
+          pushed: false,
           mine: false,
           ...heading(now),
         }),
@@ -66,6 +67,22 @@ describe("the way a fighter is drawn", () => {
     expect(seen.slice(0, Math.floor(590 / FRAME))).not.toContain("right");
     expect(seen.at(-1)).toBe("right");
     expect(turns(seen)).toBe(1);
+  });
+
+  it("doesn't turn while a hit pushes it away, unless it attacks", () => {
+    for (const mine of [false, true])
+      for (const attacks of [false, true]) {
+        // It runs left; pushed from 0.3 s, it aims at whoever hit it.
+        const seen = views(480, (now) => ({
+          mine,
+          aim: now < 300 ? LEFT : RIGHT,
+          walk: now < 300 ? LEFT : undefined,
+          pushed: now >= 300,
+          attacking: attacks && now >= 400,
+        }));
+        expect(seen.at(-1)).toBe(attacks ? "right" : "left");
+        expect(turns(seen)).toBe(attacks ? 1 : 0);
+      }
   });
 
   it("doesn't turn back between two shots of a burst, for any champion at any pace", () => {

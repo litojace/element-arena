@@ -22,6 +22,7 @@ drawOlder(
   "terradon-nova-vanguard",
   // The Rare robe that rare-fashion.ts cuts, not the tailored one.
   ...Object.keys(POLISHED).map((id) => `${id}-moonlit-tea`),
+  "terradon-hero-squad",
 );
 
 type View = "down" | "left" | "right" | "up";

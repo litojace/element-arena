@@ -34,7 +34,12 @@ export const armor =
           : line(FACETS, BASALT.deep, 2.4) +
             line(FACETS, BASALT.edge, 0.8, 0.5) +
             heart(k, "translate(100 131) scale(.86)"),
-      back: () => rune(BASALT, "M100 122L96 130L104 138L99 146", 1.8),
+      back: () =>
+        rune(
+          BASALT,
+          "M101 121Q95 127 98 132Q104 138 99 147M98 132Q91 134 89 140M101 138Q107 140 108 145",
+          1.8,
+        ),
     }) + (view.dir === "up" && view.stage > 1 ? cape(k, "up") : "");
 
 /** From Stage II, columns of basalt on its shoulders, like steps of a cliff. */

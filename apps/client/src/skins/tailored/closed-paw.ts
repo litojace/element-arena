@@ -32,6 +32,8 @@ export interface ClosedPaw {
   forearm?: string;
   /** What it holds goes up behind the cuff, not over it: a mallet carried low. */
   behindCuff?: boolean;
+  /** A bracer, or what it holds, lies across the wrist: the mitt keeps its line there. */
+  crossed?: boolean;
 }
 /** Whose hand it is: the arm's layer, and the way the champion truly faces. */
 export interface HandOf {
@@ -150,27 +152,83 @@ const hand = (k: Kit, paw: SizedPaw, knuckles: Grip["knuckles"]) => {
     "",
   );
 };
+/** How far the mitt reaches toward the wrist, at size 1, and its line past that. */
+const MITT_HALF = 8,
+  PAST_LINE = 1.6;
+/**
+ * Where the arm goes into the mitt: fur over the mitt's line, or the hand looks
+ * like a ball stuck on (owner, 26 Dec 2026). None where the cuff comes down to
+ * the mitt, which needs its line there; behind the cuff it is always safe.
+ */
+const join = (k: Kit, paw: SizedPaw, { knuckles, tips }: Grip) => {
+  const { cx, cy, r } = middle(paw, knuckles),
+    [wx, wy] = paw.wrist,
+    long = Math.hypot(wx - cx, wy - cy) || 1,
+    [ux, uy] = [(wx - cx) / long, (wy - cy) / long];
+  const edge = MITT_HALF * paw.size,
+    cuff = k.cuffEnds;
+  // No further than the hand itself goes, nor past the cuff that lies over it.
+  const bare = Math.min(
+    long + r * 0.2,
+    tips === "hidden"
+      ? Infinity
+      : cuff
+        ? (cuff[0] - cx) * ux + (cuff[1] - cy) * uy
+        : 0,
+  );
+  if (paw.crossed || bare < edge + PAST_LINE + 0.6) return "";
+  // As far as the ring bows out on its long side, short of the cuff.
+  const out = Math.min(edge + 4.4, bare - 0.6),
+    half = r - 1.1;
+  const at = (on: number, side: number) =>
+    `${n(cx + ux * on - uy * side)} ${n(cy + uy * on + ux * side)}`;
+  // The arm's own two sides go on over the thing it holds.
+  const sides = [-r, r].map(
+    (side) => `M${at(edge * 0.8, side)}L${at(out, side)}`,
+  );
+  return (
+    path(
+      `M${at(0, -half)}L${at(edge * 0.6, -half)}Q${at(edge, -half - 0.4)} ${at(out, -half)}L${at(out, half)}Q${at(edge, half + 0.4)} ${at(edge * 0.6, half)}L${at(0, half)}Z`,
+      k.linear(
+        "join",
+        [n(cx - r), n(cy - r), n(cx + r), n(cy + r)],
+        coatOf(paw),
+      ),
+      ' stroke="none"',
+    ) +
+    path(
+      sides.join(""),
+      "none",
+      ` stroke="${paw.fur.ink}" stroke-width="2.1" stroke-linecap="butt"`,
+    )
+  );
+};
 /** The mitt over the haft; its fingertips show where it closes toward us. */
-const mitt = (k: Kit, paw: SizedPaw, { knuckles, tips }: Grip) => {
+const mitt = (k: Kit, paw: SizedPaw, grip: Grip) => {
   const { claws, fur } = paw,
-    shown = tips === "shown";
-  return group(
-    (claws && shown
-      ? FINGERS.map((y) =>
-          path(
-            `M-6.4 ${n(y - 1.6)}Q-10 ${n(y - 1)} -9.8 ${n(y + 0.8)}Q-8.4 ${n(y + 1.9)} -6.4 ${n(y + 1.6)}Z`,
-            claws,
-            ' stroke-width="1.5"',
-          ),
-        ).join("")
-      : "") +
-      path(
-        MITT,
-        lightOnFist(k, "mitt", paw, knuckles, coatOf(paw)),
-        ' stroke-width="2.1"',
-      ) +
-      (shown ? line(CREASES, fur.ink, 1.7, 0.55) : ""),
-    placed(paw, knuckles),
+    { knuckles, tips } = grip,
+    shown = tips === "shown",
+    place = placed(paw, knuckles);
+  return (
+    group(
+      (claws && shown
+        ? FINGERS.map((y) =>
+            path(
+              `M-6.4 ${n(y - 1.6)}Q-10 ${n(y - 1)} -9.8 ${n(y + 0.8)}Q-8.4 ${n(y + 1.9)} -6.4 ${n(y + 1.6)}Z`,
+              claws,
+              ' stroke-width="1.5"',
+            ),
+          ).join("")
+        : "") +
+        path(
+          MITT,
+          lightOnFist(k, "mitt", paw, knuckles, coatOf(paw)),
+          ' stroke-width="2.1"',
+        ),
+      place,
+    ) +
+    join(k, paw, grip) +
+    (shown ? group(line(CREASES, fur.ink, 1.7, 0.55), place) : "")
   );
 };
 

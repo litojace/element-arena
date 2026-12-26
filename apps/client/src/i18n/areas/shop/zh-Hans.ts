@@ -69,7 +69,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.hon-viet.skinText":
     "身着全套服饰的越南传统形象，带着故事道具、发光刺绣、铜鼓登场和水上木偶庆祝",
   "shop.collection.hero-squad.skinText":
-    "原创英雄战衣，展现专属能力，胸前徽章发光，装备闪闪亮",
+    "原创英雄战衣配专属能力装备，身上亮着一点小小的光，还拖着星光轨迹",
   "shop.collection.neon-campus.skinText":
     "专属学校社团，配齐社团装备，还有会发光的小亮点",
   "shop.collection.stars-stripes.skinText":

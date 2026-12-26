@@ -71,7 +71,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.hon-viet.skinText":
     "Una figura de la herencia vietnamita con traje completo y objetos de su historia, bordados que brillan, una entrada con tambor y una victoria con títeres de agua",
   "shop.collection.hero-squad.skinText":
-    "Un traje de héroe original que luce sus poderes, un emblema que brilla en el pecho y equipo iluminado",
+    "Un traje de héroe original con el equipo de su propio poder, una lucecita que brilla en él y una estela de estrellas",
   "shop.collection.neon-campus.skinText":
     "Un club escolar propio, con su equipo y algo que se ilumina",
   "shop.collection.stars-stripes.skinText":

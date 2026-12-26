@@ -1,6 +1,7 @@
 import { ALMA_MEXICANA } from "./alma-mexicana";
 import { ARIRANG } from "./arirang";
 import { offerTailored } from "./preview";
+import { HERO_SQUAD } from "./hero-squad";
 import { HUA_YUN } from "./hua-yun";
 import { KILNHEART } from "./goldmend/cindrake";
 import { FROSTGLAZE } from "./goldmend/glacelle";
@@ -31,6 +32,16 @@ import { ARCGLAZE } from "./goldmend/coilemur";
 import { HALO_HERALD } from "./goldmend/halcyra";
 import { EMBERKILN } from "./goldmend/pyranda";
 import { DAWNGLAZE } from "./goldmend/sunbara";
+import { RIFT_DUELIST } from "./void/astrabun";
+import { STARLIT_RELIC } from "./goldmend/astrabun";
+import { LOTUS_RELIC } from "./goldmend/mossloth";
+import { BLOOMGLAZE } from "./goldmend/pangrove";
+import { INKGLAZE } from "./goldmend/shadopus";
+import { BEDROCK_RELIC } from "./goldmend/wombolder";
+import { BLIGHT_SENTINEL } from "./void/mossloth";
+import { THORN_WARDEN } from "./void/pangrove";
+import { ABYSS_STALKER } from "./void/shadopus";
+import { IRON_JUGGERNAUT } from "./void/wombolder";
 import { VOLT_EXECUTIONER } from "./void/coilemur";
 import { NIGHTFEATHER } from "./void/halcyra";
 import { ASHEN_WARLORD } from "./void/pyranda";
@@ -97,6 +108,16 @@ offerTailored("terradon-world-shell", OBSIDIAN_BULWARK);
 offerTailored("terradon-goldmend", MENDED_MOUNTAIN);
 offerTailored("duskveil-eclipse", CRIMSON_SOVEREIGN);
 offerTailored("duskveil-goldmend", CRESCENT_VESSEL);
+offerTailored("astrabun-full-moon", RIFT_DUELIST);
+offerTailored("astrabun-goldmend", STARLIT_RELIC);
+offerTailored("mossloth-goldmend", LOTUS_RELIC);
+offerTailored("pangrove-goldmend", BLOOMGLAZE);
+offerTailored("shadopus-goldmend", INKGLAZE);
+offerTailored("wombolder-goldmend", BEDROCK_RELIC);
+offerTailored("mossloth-moonbloom", BLIGHT_SENTINEL);
+offerTailored("pangrove-evergrove", THORN_WARDEN);
+offerTailored("shadopus-nebula", ABYSS_STALKER);
+offerTailored("wombolder-saturnine", IRON_JUGGERNAUT);
 offerTailored("coilemur-cometcaller", VOLT_EXECUTIONER);
 offerTailored("coilemur-goldmend", ARCGLAZE);
 offerTailored("halcyra-goldmend", HALO_HERALD);
@@ -121,5 +142,6 @@ for (const [skin, costume] of Object.entries({
   ...MOONLIT_TEA,
   ...SKY_PIRATES,
   ...GRAND_PRIX,
+  ...HERO_SQUAD,
 }))
   offerTailored(skin, costume);

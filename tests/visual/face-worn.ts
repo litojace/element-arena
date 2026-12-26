@@ -22,7 +22,6 @@ export const WORN_ON_THE_FACE: Readonly<Record<string, string>> = {
   "glacelle-arirang": "a winter cap whose fur-edged flaps cover the ears",
   "glacelle-stars-stripes": "a parka's hood, its fur round the whole face",
   "halcyra-arirang": "the string of beads that holds its gat",
-  "halcyra-hero-squad": "a targeting eyepiece",
   "halcyra-starfletch": "the Star Scope, where its own lens is",
   "mossloth-hon-viet": "round glasses on a cord",
   "mossloth-starlight-idol": "headphones over the ears",
@@ -33,6 +32,7 @@ export const WORN_ON_THE_FACE: Readonly<Record<string, string>> = {
   "pangrove-hua-yun": "the cords of its bamboo hat, down the cheeks",
   "pyranda-arirang": "a fleece hat whose flaps cover the ears",
   "shadopus-grand-prix": "a headset mic",
+  "shadopus-hero-squad": "a hood, open round the face",
   "shadopus-hon-viet":
     "an opera general's face paint, and the helmet's guard round the cheek",
   "shadopus-masquerade": "a masquerade mask, its holes round the eyes",

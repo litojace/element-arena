@@ -85,6 +85,7 @@ const LESS: Record<string, number> = {
   "astrabun-hua-yun right mortar": 0.5,
   // Its wings hang over both paws from behind.
   "lumoth-hua-yun up tangyuan": 0,
+  "lumoth-hero-squad up hand-lantern": 0.1,
   // On a palm in front: from behind the champion's own membrane or wing
   // hangs between.
   "voltkit-stars-stripes up rocket": 0.25,
@@ -220,6 +221,15 @@ test("props carried over the shoulder stay in sight in every view", async ({
     "mossloth-grand-prix left flag",
     "halcyra-wa-no-kokoro left yumi",
     "lumoth-wa-no-kokoro left uchiwa",
+    // Hero Squad, a line a held thing.
+    "cindrake-hero-squad left molten-greatsword",
+    "tidefin-hero-squad left pearl-trident",
+    "lumoth-hero-squad left hand-lantern",
+    "terradon-hero-squad left stone-shield",
+    "coilemur-hero-squad left hand-magnet",
+    "wombolder-hero-squad left spanner",
+    "pangrove-hero-squad left leaf-boomerang",
+    "mossloth-hero-squad left pocket-watch",
     // Sun Dynasty, a line a held thing.
     "tidefin-sun-dynasty left sounding-pole",
     "cindrake-sun-dynasty left feather-fan",

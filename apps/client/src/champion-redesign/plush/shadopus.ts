@@ -106,21 +106,22 @@ export const FAR_REACH: Spine = [
   [61, 130, 5.8],
   [66, 123, 5],
 ];
-const OUTER: Spine = [
+/** A leg is two of them, on the viewer's right; in profile a little further back. */
+export const OUTER: Spine = [
   [109, 152, 8.6],
   [118, 167, 8],
   [130, 176, 7],
   [141, 173, 6],
   [142, 164, 5],
 ];
-const INNER: Spine = [
+export const INNER: Spine = [
   [104, 154, 8],
   [106, 168, 7.8],
   [111, 177.6, 7],
   [120, 177, 5.6],
 ];
 /** The one it holds behind itself, curled like a question mark. */
-const CURL: Spine = [
+export const CURL: Spine = [
   [114, 146, 8],
   [134, 154, 8.4],
   [154, 148, 8],
