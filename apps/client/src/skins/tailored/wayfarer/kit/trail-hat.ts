@@ -38,7 +38,9 @@ export const trailHat = (
     m = (a + b) / 2,
     half = (b - a) / 2 + 1.4,
     top = y - crown,
-    sag = SAG[dir];
+    sag = SAG[dir],
+    // From behind, what leans to one side leans to the other.
+    turn = dir === "up" ? -1 : 1;
   const on = drape([
     [top, m - half * 0.8, m + half * 0.8, 1],
     [top + crown * 0.4, m - half * 0.93, m + half * 0.93, 3.4],
@@ -48,14 +50,14 @@ export const trailHat = (
   const ring = (t: number): Pt[] =>
     Array.from({ length: 11 }, (_, i): Pt => {
       const u = -1 + i / 5,
-        turn = (u * Math.PI) / 2;
+        angle = (u * Math.PI) / 2;
       return [
-        n(m + (half + out * t) * Math.sin(turn)),
+        n(m + (half + out * t) * Math.sin(angle)),
         n(
           y +
             slope * t +
-            (sag + 2 * t) * Math.cos(turn) +
-            t * WAVES * Math.sin(4.4 * u + 0.8),
+            (sag + 2 * t) * Math.cos(angle) +
+            t * WAVES * Math.sin(4.4 * turn * u + 0.8),
         ),
       ];
     });
@@ -63,10 +65,12 @@ export const trailHat = (
   const left = [y, y - crown * 0.32, top + crown * 0.4, top + 1.6].map(
     (v): Pt => [on.spot(-1, v).x, v],
   );
+  /** Its slouched top, from left to right. */
   const dome: Pt[] = [
-    [n(m - half * 0.46), n(top - 2.6)],
-    [n(m + half * 0.34), n(top + 1.2)],
+    [n(m - turn * half * 0.46), n(top - 2.6)],
+    [n(m + turn * half * 0.34), n(top + 1.2)],
   ];
+  dome.sort(([a], [b]) => a - b);
   const right = [...left].reverse().map(([x, v]): Pt => [2 * m - x, v]);
   const level = (v: number) => smooth(on.along(v), false);
   const band = level(y - 2.6);
@@ -74,7 +78,7 @@ export const trailHat = (
     k.form(
       `${smooth([...left, ...dome, ...right], false)}${smooth(on.along(y + 3).reverse(), false).replace("M", "L")}Z`,
       clothFill(k, "hatcrown", cloth, [m - half, top, m + half, y]),
-      [-0.46, 0.4]
+      [-0.46 * turn, 0.4 * turn]
         .map((u) =>
           line(smooth(on.down(u, top - 3, y), false), cloth.deep, 1.3, 0.75),
         )
@@ -83,9 +87,9 @@ export const trailHat = (
           k,
           "slouch",
           [
-            [n(m - half * 0.1), n(top + 2)],
-            [n(m + half * 0.36), n(top + 5)],
-            [n(m + half * 0.8), n(top + 5)],
+            [n(m - turn * half * 0.1), n(top + 2)],
+            [n(m + turn * half * 0.36), n(top + 5)],
+            [n(m + turn * half * 0.8), n(top + 5)],
           ],
           5,
           cloth,

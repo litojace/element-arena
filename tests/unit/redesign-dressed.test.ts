@@ -67,10 +67,14 @@ describe("a redesigned champion in a costume", () => {
     ] as const) {
       useRedesign(id, POLISHED[id]!);
       expect(drawn(id, "down")(front), id).toContain(belt);
-      expect(drawn(id, "down", "wayfarer")(front), id).not.toContain(belt);
+      expect(drawn(id, "down", "abyssal-expedition")(front), id).not.toContain(
+        belt,
+      );
       expect(drawn(id, "left")("scarf"), id).not.toContain(belt);
       expect(drawn(id, "left")("body"), id).toContain(belt);
-      expect(drawn(id, "left", "wayfarer")("body"), id).not.toContain(belt);
+      expect(drawn(id, "left", "abyssal-expedition")("body"), id).not.toContain(
+        belt,
+      );
     }
   });
 

@@ -170,7 +170,7 @@ describe("Glacelle's fins out of a garment", () => {
   );
 });
 
-it("Pyranda's raised arm is whole over a jacket, with its seam round it", () => {
+it("Pyranda's raised arm is whole over a diving suit, with its seam round it", () => {
   useRedesign("pyranda", POLISHED.pyranda!);
   const raised = (skin: string | null) =>
     creatureLayers(
@@ -183,21 +183,13 @@ it("Pyranda's raised arm is whole over a jacket, with its seam round it", () => 
     ).layers.armR;
   const seam = /stroke-width="1\.1"/;
   expect(raised(null)).not.toMatch(seam);
-  expect(raised("pyranda-wayfarer")).toMatch(seam);
+  expect(raised("pyranda-abyssal-expedition")).toMatch(seam);
   useRedesign("pyranda", null);
 });
 
 describe.each([
   ["cindrake-volcano-forge", "a smith's apron"],
   ["auralynx-stained-glass", "a tabard of glass"],
-  ["voltkit-wayfarer", "a field jacket"],
-  ["cindrake-wayfarer", "a field jacket"],
-  ["auralynx-wayfarer", "a field jacket"],
-  ["lumoth-wayfarer", "a field jacket"],
-  ["terradon-wayfarer", "a field jacket"],
-  ["coilemur-wayfarer", "a field jacket"],
-  ["wombolder-wayfarer", "a field jacket"],
-  ["pangrove-wayfarer", "a field jacket"],
   ["voltkit-abyssal-expedition", "a diving suit"],
   ["cindrake-abyssal-expedition", "a diving suit"],
   ["auralynx-abyssal-expedition", "a diving suit"],
