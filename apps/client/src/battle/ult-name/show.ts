@@ -13,6 +13,8 @@ import { nameSpot, type Box } from "./spot";
 
 /** The caster's feet reach this far under its spot (world px). */
 const FEET_PX = 26;
+/** Half of a fighter's body across (world px). */
+const BODY_HALF_PX = 28;
 /** A plate not drawn yet: about its size, and how far above the spot it
  * stands (world px), by the fighter's kind of art. */
 const PLATE = { width: 90, height: 46 };
@@ -70,6 +72,13 @@ export function showUltimateName(
   const pos = scene.positions.get(owner.id) ?? owner,
     feet = toPage(pos.x, pos.y + FEET_PX, view, stage).y,
     foot = toPage(pos.x, pos.y - plateAbove(owner.character), view, stage);
+  const bodies = plates.flatMap((p) => {
+    const at = scene.positions.get(p.id);
+    if (!at) return [];
+    const from = toPage(at.x - BODY_HALF_PX, at.y, view, stage),
+      to = toPage(at.x + BODY_HALF_PX, at.y + FEET_PX, view, stage);
+    return { left: from.x, right: to.x, top: p.bottom, bottom: to.y };
+  });
   const spot = nameSpot({
     plate: plates.find((p) => p.id === owner.id) ?? {
       left: foot.x - PLATE.width / 2,
@@ -84,6 +93,7 @@ export function showUltimateName(
     hud: hudBoxes(stage.width * css, css),
     plates: plates.filter((p) => p.id !== owner.id),
     names: scene.callouts.boxes(owner.id),
+    bodies,
   });
   const at = toWorld(spot.x, spot.y, view, stage);
   scene.callouts.show(owner.id, {

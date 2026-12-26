@@ -1,6 +1,7 @@
 /**
  * Where an ultimate's name goes when it is cast: over its caster's name
- * plate, or the nearest place where it covers no score, health bar or name.
+ * plate, or the nearest place where it covers no score, health bar or name, nor a
+ * fighter where there is room.
  * Pure, in CSS px from the battle box's corner; boxes come from what the
  * last frame drew, never from the page's layout.
  */
@@ -25,6 +26,8 @@ export interface SpotScene {
   plates: readonly Box[];
   /** The other names on show. */
   names: readonly Box[];
+  /** Every fighter's body, the caster's too: covered only for want of room. */
+  bodies: readonly Box[];
 }
 
 /** Room left between the name and what is beside it. */
@@ -61,7 +64,8 @@ export function nameSpot(s: SpotScene): { x: number; y: number } {
     beside = (s.plate.top + s.plate.bottom) / 2,
     aside = (s.plate.right - s.plate.left + s.width) / 2 + SPOT_GAP;
   // Nearest first: a tie keeps the earlier one. Over the plate, slid along
-  // it, over a plate that is in the way, under the feet, beside the plate.
+  // it, over a plate that is in the way, under the feet and slid along them,
+  // beside the plate.
   const spots: { x: number; y: number }[] = [
     { x: middle, y: above },
     ...[-0.3, 0.3, -0.55, 0.55].map((by) => ({
@@ -71,7 +75,10 @@ export function nameSpot(s: SpotScene): { x: number; y: number } {
     ...[...s.plates, ...s.names]
       .filter((p) => p.top < s.plate.top)
       .map((p) => ({ x: middle, y: Math.min(above, p.top - half) })),
-    { x: middle, y: s.feet + half },
+    ...[0, -0.3, 0.3, -0.55, 0.55].map((by) => ({
+      x: middle + by * s.width,
+      y: s.feet + half,
+    })),
     { x: middle - aside, y: beside },
     { x: middle + aside, y: beside },
   ].map((spot) => ({ x: inView(spot.x), y: spot.y }));
@@ -85,6 +92,7 @@ export function nameSpot(s: SpotScene): { x: number; y: number } {
       6 * (sum(box, s.hud) + outside) +
       3 * (sum(box, s.plates) + overlap(box, s.plate)) +
       2 * sum(box, s.names) +
+      sum(box, s.bodies) +
       // Far only decides between spots that cover about as little.
       far
     );
