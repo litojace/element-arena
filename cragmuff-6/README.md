@@ -4,10 +4,12 @@ The staging and pace of the fifth version, filmed again on the newest 2.0 game,
 where the ram keeps its dizzy face when it is hit. 19.9 s: 17.7 s of fight, then
 the end card. For review only, nothing posted before 2.0. No slow motion.
 
-- **cragmuff.mp4**: the film, with song and game sounds. **caption.txt** and
-  **cover.jpg**: the first version's, unchanged.
+- **cragmuff.mp4**: the film, with song and game sounds. **caption.txt**:
+  the first version's, unchanged.
 - **all-moves-270px-each.png**: one still a move at 270 px wide; each also alone,
   and at full size (`-full.jpg`).
+- **cover.jpg**: filmed for the cover with the camera lower, so the wall and its
+  banner are out of the picture; same fight as the film.
 - **30s-1..6.jpg**: every frame, 10 in a row, 3 s a sheet.
 
 ## What is new since the fifth

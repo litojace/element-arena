@@ -7,6 +7,8 @@ nothing posted before 2.0. No slow motion.
 - **tidelotl.mp4**: the film, with song and game sounds. **caption.txt**: a draft.
 - **all-moves-270px-each.png**: one still a moment at 270 px wide; each also
   alone, and at full size (`-full.jpg`).
+- **cover.jpg**: filmed for the cover from a little further off; same fight as the
+  film. Its words are the first line, on plain floor.
 - **30s-1..6.jpg**: every frame, 10 in a row, 3 s a sheet.
 
 ## What is new since the first
