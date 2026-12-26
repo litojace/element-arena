@@ -4,7 +4,7 @@ import type { Pt } from "../../ultimate-fx/solids";
 import { broken, drawCracks } from "../cracks";
 import type { MarkLook, MarkView } from "../mark";
 import { patchesOn } from "../patches";
-import { WAYS, lay, outTo, softPatch, torn } from "../shapes";
+import { WAYS, frayedPatch, lay, outTo, softPatch } from "../shapes";
 
 /**
  * What fire leaves in the floor: soot, darkest where it burnt longest, with
@@ -27,20 +27,26 @@ const nameOf = (what: string, { r, seed }: MarkView) =>
 
 /** Its torn skins: how far out each reaches, how ragged and how dark it is. */
 const SKINS = [
-  { out: 0.98, rough: 0.34, dark: 0.14 },
-  { out: 0.84, rough: 0.5, dark: 0.17 },
-  { out: 0.62, rough: 0.58, dark: 0.18 },
+  { out: 1, rough: 0.4, dark: 0.24 },
+  { out: 0.74, rough: 0.56, dark: 0.27 },
 ];
 /**
  * Soot round (0, 0), licked outward in tongues: skins torn each its own way
- * over a soft heart, thin enough for the court's own floor to show through.
+ * over a soft heart, every one thinning out to nothing at a frayed edge, and
+ * thin enough for the court's own floor to show through.
  */
 function drawSoot(g: G, r: number, seed: number, dark: number, alpha: number) {
   softPatch(g, r, seed + 13, CHAR, 0.38 * dark, alpha);
   SKINS.forEach((skin, i) =>
-    g
-      .fillStyle(SOOT, skin.dark * dark * alpha)
-      .fillPoints(torn(r * skin.out, seed + i * 29, skin.rough, 56), true),
+    frayedPatch(
+      g,
+      r * skin.out,
+      seed + i * 29,
+      skin.rough,
+      SOOT,
+      skin.dark * dark,
+      alpha,
+    ),
   );
 }
 /** Flakes of ash in it, pale and thin: on a dark floor they are what one sees. */
@@ -174,13 +180,7 @@ function singe(
   ash: boolean,
 ) {
   softPatch(g, blot.r, seed, SOOT, dark, alpha, blot);
-  g.fillStyle(SOOT, 0.42 * dark * alpha).fillPoints(
-    torn(blot.r, seed + 7, 0.75, 32).map((p) => ({
-      x: blot.x + p.x,
-      y: blot.y + p.y,
-    })),
-    true,
-  );
+  frayedPatch(g, blot.r, seed + 7, 0.7, SOOT, 0.5 * dark, alpha, blot);
   if (ash) drawAsh(g, blot, seed + 3, 4, 0.8 * alpha, 1);
 }
 /** A light singe along a strip, over a cone or in one spot, `dark` at most in
