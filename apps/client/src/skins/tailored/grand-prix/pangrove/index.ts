@@ -48,8 +48,8 @@ const sleeves = sleevesPawOut(
         spine: [
           [112, 119.6, 6.2],
           [125, 121, 7.2],
-          [138, 124, 7],
-          [146, 131, 6.4],
+          [136.6, 124.4, 6.4],
+          [142.6, 131.4, 4.6],
         ],
         wrist: 1,
       },
@@ -57,8 +57,8 @@ const sleeves = sleevesPawOut(
         spine: [
           [88, 120, 6.2],
           [77, 121, 6.8],
-          [65, 124, 6.8],
-          [57, 131, 6.2],
+          [66.6, 124.4, 6.2],
+          [60.4, 131.4, 4.6],
         ],
         wrist: 1,
       },
@@ -159,9 +159,9 @@ const can = (k: Kit) => {
   );
 };
 const carried = hungFromPaw("can", PAW, can, {
-  down: { at: [55, 142], wrist: [57, 132] },
-  left: { at: [57, 142], wrist: [59, 132] },
-  up: { at: [145, 142], wrist: [143, 132] },
+  down: { at: [56, 142], wrist: [60.6, 130] },
+  left: { at: [58, 142], wrist: [62.6, 130] },
+  up: { at: [144, 142], wrist: [139.4, 130] },
 });
 
 /** A sweatband, and one big leaf tucked in it against the sun. */
