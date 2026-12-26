@@ -94,7 +94,9 @@ A boss pulls a hurt face for 0.17 s at each blow, so blows one by one make its
 face twitch. The party strikes in volleys instead (`volleys`), with a rest
 between, and `cast.ts` keeps no fight whose boss holds more than two faces for
 under 0.2 s (`faces.ts`). Snoozaku's stars fall in a ring wider than the usual
-picture, so its shot stands further back, with two friends on the ring.
+picture, so its shot stands further back, with three friends on the ring. Read
+that shot with the words over it: the front stars and the nightcap leave
+little room under the line.
 
 The cover is its own shot, `raid-cover`: the ram's stomp with the four friends
 standing between the slabs, which the game draws see-through over whoever is

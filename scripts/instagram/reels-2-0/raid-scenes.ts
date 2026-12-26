@@ -93,8 +93,8 @@ const RAIDS: Raid[] = [
     cue: { stands: [800, 400], facesUs: true },
     // Its stars fall in a ring round the first hero, two of them on friends
     // in front, who run; the last one sees it late.
-    high: 760,
-    middle: 125,
+    high: 840,
+    middle: 33,
     party: [
       [0, 150],
       [-88, 318],
