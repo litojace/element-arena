@@ -165,7 +165,9 @@ button. Now:
   seedling within 60° of the stick (none there: the enemy, as usual). With
   the stick at rest, toward or across the enemy, they keep the automatic
   aim, so engages still hit. The choice is made at the press and kept while
-  the cast can read it (the press buffer and the wind-up).
+  the cast can read it (the press buffer and the wind-up). Once it has landed
+  there (Moon Hop does at once), the aim lies a step back, on the enemy's
+  side: under its own feet it turned the caster up and round again.
 - Below a full meter the ultimate button still arms EX on the press.
 - The desktop's "Aim preview" setting (Settings → Controls, hold a key to
   see where it lands) is keys and controller only; it never applied to
