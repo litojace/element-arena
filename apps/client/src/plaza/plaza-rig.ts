@@ -45,21 +45,25 @@ import {
 } from "./plaza-cosmetics";
 import { PaintQueue, type Lane } from "./plaza-paint-queue";
 import { oneWayViews } from "./plaza-one-way";
+import { freeHands, paintHands, type Hands } from "./plaza-hands-paint";
+import { claspingArm, liftedArm } from "./plaza-paw";
 import { paintRig } from "./plaza-rig-paint";
 import type { PlazaView } from "./plaza-view";
 
-/** One of a rig's pictures and its joint. */
-export interface RigPart {
-  part: CreaturePart;
-  /** The arm it moves as: an arm, or a wing that is one (`wingArms`). */
-  arm?: Arm;
-  /** Painted, trimmed crop. */
+/** A painted picture, trimmed, and where it sits in its part's crop (art
+ *  units). */
+export interface RigArt {
   image: CanvasImageSource | null;
-  /** Where the trimmed picture sits in the crop (art units). */
   ix: number;
   iy: number;
   iw: number;
   ih: number;
+}
+/** One of a rig's pictures and its joint. */
+export interface RigPart extends RigArt {
+  part: CreaturePart;
+  /** The arm it moves as: an arm, or a wing that is one (`wingArms`). */
+  arm?: Arm;
   /** The crop's box in art units, and its joint (art units). */
   bx: number;
   by: number;
@@ -73,10 +77,10 @@ export interface RigPart {
   hy?: number;
   /** A redesigned champion's arm drawn raised (plaza-arms.ts), in the same
    *  crop. */
-  raised?: Pick<RigPart, "image" | "ix" | "iy" | "iw" | "ih">;
+  raised?: RigArt;
   /** Its own picture facing right, drawn facing left as they all are: a robe's
    *  front, which crosses otherwise there (plaza-one-way.ts). */
-  fromRight?: Pick<RigPart, "image" | "ix" | "iy" | "iw" | "ih">;
+  fromRight?: RigArt;
   /** The head's pictures painted together, one per mood (the eyes). */
   faces?: Map<Mood, CanvasImageSource>;
 }
@@ -101,6 +105,10 @@ export interface PlazaRig {
   raisedDrawn: Record<Arm, boolean>;
   /** Which paws hold a costume's thing up, once its parts are drawn. */
   low: Record<Arm, boolean>;
+  /** Its arms with their paws empty, once it fishes (plaza-hands-paint.ts), and
+   *  whether they are being painted. */
+  hands?: Hands;
+  handsAsked?: boolean;
   /** Let go, its bitmaps freed. */
   dropped?: boolean;
 }
@@ -113,6 +121,7 @@ const KEEP = 48;
 /** Every bitmap a rig holds, to free. */
 function free(r: PlazaRig) {
   r.dropped = true;
+  freeHands(r.hands);
   for (const p of r.parts) {
     (p.image as ImageBitmap | null)?.close?.();
     for (const other of [p.raised, p.fromRight])
@@ -137,7 +146,8 @@ export function plazaRigsWait(scene: () => boolean, views: () => boolean) {
 /** Every view a fighter is drawn in. */
 const VIEWS: readonly PlazaView[] = ["down", "left", "up"];
 
-const idOf = (character: string) =>
+/** The champion a body is drawn as (Voltkit for one we don't know). */
+export const idOf = (character: string) =>
   (Object.hasOwn(CHARACTERS, character) ? character : "voltkit") as CharacterId;
 const keyOf = (id: CharacterId, look: SkinLook | null, view: PlazaView) =>
   `${id}:${look?.skin ?? ""}:${look?.stage ?? 1}:${view}`;
@@ -220,6 +230,16 @@ function newRig(
   );
   return rig;
 }
+/** Paint its empty paws, if they aren't yet: it fishes, or is about to. */
+export function askHands(rig: PlazaRig, look: SkinLook | null) {
+  if (rig.handsAsked || !rig.ready || rig.dropped) return;
+  rig.handsAsked = true;
+  painting.add(
+    rig,
+    "now",
+    paintHands(rig, look, (hands) => (rig.hands = hands)),
+  );
+}
 /** The Plaza opened (true) or closed: closing stops painting (see below). */
 export function plazaRigsRunning(on: boolean) {
   if (on) return painting.run();
@@ -234,7 +254,7 @@ export function plazaRigsRunning(on: boolean) {
     if (!r.ready) {
       free(r);
       rigs.delete(key);
-    }
+    } else if (!r.hands) r.handsAsked = false;
 }
 
 /** `emotePose` as this rig's paws can play it, for a fighter facing `face`. */
@@ -257,8 +277,8 @@ export const rigEmote = (
   );
 
 /** Both arms of `pose` as this rig draws them. */
-export const rigArms = (rig: PlazaRig, pose: EmotePose) =>
-  plazaArms(
+export function rigArms(rig: PlazaRig, pose: EmotePose) {
+  const arms = plazaArms(
     {
       view: rig.view,
       redesign: rig.redesign,
@@ -269,6 +289,41 @@ export const rigArms = (rig: PlazaRig, pose: EmotePose) =>
     },
     pose,
   );
+  for (const arm of ["armL", "armR"] as const) {
+    if (!handOn(rig, pose, arm)) continue;
+    const { rod, lift, fish } = pose.angler!;
+    arms[arm] =
+      arm === rod
+        ? liftedArm(rig, arm, lift!)
+        : claspingArm(rig, arm, arms[arm], fish!);
+  }
+  return arms;
+}
+/** An arm's picture with its paw empty, while that has the rod or a fish. */
+function handOn(rig: PlazaRig, { angler }: EmotePose, arm: Arm) {
+  const busy = angler && (arm === angler.rod ? angler.lift : angler.fish);
+  return busy == null ? undefined : rig.hands?.[arm];
+}
+/** What a part is drawn as: the body without what both paws held, once one of
+ *  them has let go of it; an arm as it is held; else as painted. */
+function artOf(
+  rig: PlazaRig,
+  pose: EmotePose,
+  p: RigPart,
+  raised: boolean,
+  face: number,
+): RigArt {
+  if (p.arm) {
+    const hand = handOn(rig, pose, p.arm);
+    if (hand) return hand;
+  } else if (p.part === "body" && pose.angler?.fish != null && rig.hands?.body)
+    return rig.hands.body;
+  return (raised && p.raised) || (face > 0 && p.fromRight) || p;
+}
+/** Duskveil's lantern hangs from a pole, a part of its own: put away with the
+ *  paw that holds it. */
+const putAway = (rig: PlazaRig, pose: EmotePose, { part }: RigPart) =>
+  rig.id === "duskveil" && part === "tail" && !!handOn(rig, pose, "armR");
 
 /** Art units → px from the feet, unmirrored (`s` and `top` as in
  *  `drawPlazaRig`). */
@@ -306,7 +361,8 @@ export function poseOffGround(pose: EmotePose, face: number) {
  * Draw `rig` in `pose` with its feet at (x, feet): `s` Plaza px for the
  * art's 200-unit width, `top` the sprite frame's top above the feet in
  * sprite widths (PLAZA_SPRITE_TOP; its 202 units are PLAZA_SPRITE_TALL·s
- * high), mirrored to face right when `face` > 0, as the sprite is.
+ * high), mirrored to face right when `face` > 0, as the sprite is. `only`:
+ * that arm by itself, where it is on the whole fighter.
  */
 export function drawPlazaRig(
   g: CanvasRenderingContext2D,
@@ -317,6 +373,7 @@ export function drawPlazaRig(
   s: number,
   top: number,
   face: number,
+  only?: Arm,
 ) {
   const { A, Ay, tx, ty } = rigScale(s, top),
     R = 2 * A; // a rig unit is half an art unit
@@ -335,8 +392,10 @@ export function drawPlazaRig(
   }
   const arms = rigArms(rig, pose);
   for (const p of rig.parts) {
+    if (only && p.arm !== only) continue;
+    if (putAway(rig, pose, p)) continue;
     const arm = p.arm ? arms[p.arm] : null,
-      art = (arm?.raised && p.raised) || (face > 0 && p.fromRight) || p;
+      art = artOf(rig, pose, p, !!arm?.raised, face);
     const im = p.faces ? (p.faces.get(pose.mood) ?? p.image) : art.image;
     if (!im) continue;
     g.save();

@@ -5,7 +5,7 @@
  * reel, stop); this only shows it. Kept apart from plaza-scene.ts, which
  * wires it in: the spot (PLAZA_SPOTS "fish") enters the mode, the scene
  * zooms the camera in on the line while it lasts, and draws the water
- * (after the pond), the rod (over the bodies) and the catch (over all).
+ * (after the pond), the rod (with the angler), its line (over the bodies) and the catch (over all).
  *
  * As in the big games' fishing: the camera comes in close (Genshin Impact's
  * fishing mode, with its own buttons and a way out), the bobber nibbles
@@ -34,16 +34,30 @@ import {
   type PlazaFightRarity,
 } from "../../../../packages/shared/src/plaza-fight";
 import { leapPicture } from "./plaza-leap-picture";
-import { drawLeap, LEAP_GONE, leapPose, LEAP_SECONDS } from "./plaza-leap";
+import {
+  drawLeapFish,
+  drawSpray,
+  LEAP_GONE,
+  LEAP_SECONDS,
+  leapPose,
+  type Point,
+} from "./plaza-leap";
+import { cradleOf, drawClasp, holdCatch } from "./plaza-catch-hand";
 import { buzz } from "../game-feel";
 import { t, type MessageKey } from "../i18n";
 import { fishRarity } from "./plaza-words";
 import { canvasDisplay } from "../canvas-fonts";
+import { smoothstep } from "../animation/fade-curves";
 import { reducedMotion } from "../reduced-motion";
 import { GFX } from "../hub-art/gfx";
-import type { PlazaRig } from "./plaza-rig";
-import { rodHand, rodPaw } from "./plaza-rod-hand";
-import type { PlazaView } from "./plaza-view";
+import type { CharacterId } from "@arena/shared";
+import type { SkinLook } from "../creature-design";
+import type { EmotePose } from "./plaza-emote-moves";
+import type { FigureLook } from "./plaza-figure";
+import { askHands, type PlazaRig } from "./plaza-rig";
+import { ROD_SIDE as SIDE } from "./plaza-paw";
+import { drawRodArt } from "./plaza-rod-art";
+import { drawGrip, fistOf, gripBack, holdRod } from "./plaza-rod-hand";
 
 /** A line in the player's language (createFishing keeps its own `t`, the
  * phase's clock). */
@@ -52,16 +66,21 @@ const words = (key: MessageKey, params?: Record<string, string | number>) =>
 
 export const FISH_SPOT = PLAZA_SPOTS.find((s) => s.id === "fish")!;
 /**
- * The rod as held (world px, from the angler's feet): the paw a little
- * forward and low, the rod 84 long out over the water at rest, its grip
- * reaching back past the paw.
+ * The rod (world px): 84 long out over the water at rest, its grip reaching
+ * back past the paw that holds it (plaza-rod-hand.ts). `hand`: where most
+ * champions' paws hold it, from the feet.
  */
 export const ROD = {
-  hand: { x: 20, y: 24 },
+  hand: { x: 21, y: 12 },
   length: 84,
   butt: 12,
   rest: -0.62,
+  /** Lifted with a fish. */
+  up: -1.05,
 } as const;
+/** How much more it lifts as a fish leaps (radians): bent, it then stands
+ *  upright, clear of the wide head. */
+const LEAP_LIFT = 0.12;
 /**
  * Where the line runs when fishing from the dock: from the rod's tip (at
  * rest, held by an angler at PLAZA_DOCK.stand) down to the bobber. Ducks
@@ -195,8 +214,63 @@ export function createFishing(deps: FishingDeps) {
      * fish's escape. The clock runs as ever. */
     landingHeld = false;
   const B = PLAZA_FISHING.bobber;
+  /** The rod's tip as last drawn: the line starts there. */
+  let rodTip: Point | null = null;
+  /** Where the angler, as last drawn, holds a caught fish. */
+  let cradle: Point = FISH_SPOT;
+  /** The caught fish on its way in or in the paw, at this moment. */
+  const catchNow = () => {
+    const fish = active && phase === "leap" ? leapFish : leaving?.fish;
+    if (!fish) return null;
+    const at = fish === leapFish ? t : leaving!.t;
+    return { fish, t: at, p: leapPose(at, B, cradle, reducedMotion()) };
+  };
   /** Floats over the angler after a miss (worded once, drawn per frame). */
   const MISSED = words("plaza.fish.missed");
+
+  /** The rod's angle (0 = level toward the water, up is negative) and bend:
+   * held out, swung back on the cast, then whipped forward; bent by a fish. */
+  function rodPose(): { angle: number; bend: number } {
+    switch (phase) {
+      case "cast": {
+        const k = t / WIND_SECONDS;
+        return {
+          angle:
+            k < 1
+              ? ROD.rest - k * 0.75
+              : ROD.rest - 0.75 + Math.min(1, (k - 1) * 2.4) * 1.0,
+          bend: 0,
+        };
+      }
+      case "bite":
+        return { angle: -0.3 + Math.sin(t * 30) * 0.06, bend: 1 };
+      // Held against the fish, under the close-up as it comes in and goes.
+      case "fight":
+        return { angle: -0.42, bend: 1 };
+      case "miss":
+        return { angle: -0.35 - Math.min(1, t / MISS_SECONDS) * 0.3, bend: 0 };
+      case "leap":
+        return {
+          angle: ROD.up - Math.sin((t / LEAP_SECONDS) * Math.PI) * LEAP_LIFT,
+          bend: 1,
+        };
+      default: {
+        // Down again after a catch, as its fish fades (never in one frame).
+        const up = leaving
+          ? 1 - smoothstep(LEAP_SECONDS, LEAP_GONE, leaving.t)
+          : 0;
+        return { angle: ROD.rest + (ROD.up - ROD.rest) * up, bend: up };
+      }
+    }
+  }
+  /** The reel's crank: it winds the line in after a miss or with a fish. */
+  const crankTurn = () =>
+    0.9 +
+    (phase === "leap"
+      ? Math.min(t, LEAP_SECONDS) * 12
+      : phase === "miss"
+        ? Math.min(t, LINE_IN_SECONDS) * 14
+        : 0);
 
   const set = (p: FishingPhase) => {
     phase = p;
@@ -565,79 +639,56 @@ export function createFishing(deps: FishingDeps) {
       }
       drawBobber(g, B.x, y, dip);
     },
-    /** Over the bodies: the rod in the angler's hands, the line, and "!" over the head. */
-    drawRod(
-      g: CanvasRenderingContext2D,
-      me: {
-        x: number;
-        y: number;
-        z: number;
-        character: string;
-        view?: PlazaView;
-      },
-      rig?: PlazaRig,
-    ) {
+    /** The angler's paws to the rod and to a caught fish, in the pose they
+     * are drawn in. */
+    poseHands(rig: PlazaRig, pose: EmotePose, look: SkinLook | null) {
+      if (active) askHands(rig, look);
+      holdRod(rig, pose, active ? ROD.rest - rodPose().angle : null);
+      // (Its paw is empty before the close-up opens, so what it held isn't
+      // seen to go.)
+      const c = catchNow();
+      if (c || phase === "fight") holdCatch(rig, pose, c?.p.paw ?? 0);
+      else holdCatch(rig, pose, null);
+    },
+    /** With the angler's body, drawn as `look`: a caught fish in one paw,
+     * the rod in the other. */
+    drawHeld(g: CanvasRenderingContext2D, id: CharacterId, look: FigureLook) {
+      cradle = cradleOf(look);
+      const c = catchNow();
+      if (c?.p.held) drawLeapFish(g, c.fish, B, c.p);
+      if (look.rig?.pose.angler?.fish != null)
+        drawClasp(g, id, look, !!c?.p.held);
       if (!active) return;
-      // Held in the front paw, low at the body's side, so the rod leans out
-      // over the water and clear of the face (it used to start at the chest
-      // and run up across the cheek).
-      const d = B.x >= me.x ? 1 : -1,
-        paw =
-          (me.view ?? "down") === "down"
-            ? rodHand(me.character, rig?.low, rig && rodPaw(rig, d))
-            : null,
-        hand = paw ?? ROD.hand,
-        hx = me.x + d * hand.x,
-        hy = me.y - hand.y - me.z;
-      // The rod's angle (0 = level toward the water, up is negative): held
-      // out, swung back on the cast, then whipped forward; bent on a bite.
-      let ang: number = ROD.rest;
-      if (phase === "cast") {
-        const k = t / WIND_SECONDS;
-        ang =
-          k < 1
-            ? ROD.rest - k * 0.75
-            : ROD.rest - 0.75 + Math.min(1, (k - 1) * 2.4) * 1.0;
-      } else if (phase === "bite") ang = -0.3 + Math.sin(t * 30) * 0.06;
-      else if (phase === "miss")
-        ang = -0.35 - Math.min(1, t / MISS_SECONDS) * 0.3;
-      else if (phase === "leap")
-        ang = -1.05 - Math.sin((t / LEAP_SECONDS) * Math.PI) * 0.35;
-      const L = ROD.length,
-        cx = Math.cos(ang) * d,
-        cy = Math.sin(ang),
-        tx = hx + cx * L,
-        ty = hy + cy * L,
-        // The butt end, a little behind the paw: a grip to hold.
-        bx0 = hx - cx * ROD.butt,
-        by0 = hy - cy * ROD.butt;
-      g.lineCap = "round";
-      g.strokeStyle = "#6a4426";
-      g.lineWidth = 3;
-      g.beginPath();
-      g.moveTo(hx, hy);
-      // A bent rod on a bite or a leap: a curve, not a line.
-      if (phase === "bite" || phase === "leap")
-        g.quadraticCurveTo(
-          hx + Math.cos(ang - 0.4) * L * 0.6 * d,
-          hy + Math.sin(ang - 0.4) * L * 0.6,
-          tx,
-          ty,
-        );
-      else g.lineTo(tx, ty);
-      g.stroke();
-      // The grip (cork) from the butt to the paw, then the reel under it.
-      g.strokeStyle = "#c98a4e";
-      g.lineWidth = 4.5;
-      g.beginPath();
-      g.moveTo(bx0, by0);
-      g.lineTo(hx + cx * 3, hy + cy * 3);
-      g.stroke();
-      g.fillStyle = "#3a2a1a";
-      g.beginPath();
-      g.arc(hx + cx * 6 - cy * d * 4, hy + cy * 6 + Math.abs(cx) * 4, 3, 0, 7);
-      g.fill();
-      // The line: to the bobber in flight, on the water, or to the leaping fish.
+      const d = SIDE,
+        { angle, bend } = rodPose(),
+        fist = fistOf(id, look, d),
+        along = { x: Math.cos(angle) * d, y: Math.sin(angle) };
+      rodTip = {
+        x: fist.x + along.x * ROD.length,
+        y: fist.y + along.y * ROD.length,
+      };
+      g.save();
+      g.translate(fist.x, fist.y);
+      g.scale(d, 1);
+      g.rotate(angle);
+      drawRodArt(g, {
+        length: ROD.length,
+        butt: gripBack(id) ?? ROD.butt,
+        bend,
+        crank: crankTurn(),
+        line: phase !== "idle",
+      });
+      g.restore();
+      drawGrip(g, look, fist, along, d);
+    },
+    /** Over the bodies: the line from the rod's tip, and "Missed!". */
+    drawLine(
+      g: CanvasRenderingContext2D,
+      me: { x: number; y: number; z: number },
+    ) {
+      if (!active || !rodTip) return;
+      const { x: tx, y: ty } = rodTip;
+      // To the bobber in flight, on the water, or to the leaping fish.
       let bx = B.x,
         by = B.y,
         line = phase !== "idle",
@@ -648,7 +699,7 @@ export function createFishing(deps: FishingDeps) {
         by = ty + (B.y - ty) * k - Math.sin(k * Math.PI) * 70;
         if (k <= 0) line = false;
       } else if (phase === "leap") {
-        const p = leapPose(t, B, me, reducedMotion());
+        const p = leapPose(t, B, cradle, reducedMotion());
         bx = p.x;
         by = p.y;
         lineAlpha *= p.line;
@@ -685,6 +736,12 @@ export function createFishing(deps: FishingDeps) {
         g.fillText(MISSED, me.x, y);
         g.restore();
       }
+    },
+    /** The bite's signal, over the night too: never dimmed by it. */
+    drawSignal(
+      g: CanvasRenderingContext2D,
+      me: { x: number; y: number; z: number },
+    ) {
       // "!" over the angler's head while the bite lasts.
       if (phase === "bite" && t < PLAZA_FISHING.windowMs / 1000) {
         const s = 1 + Math.max(0, 0.35 - t) * 1.5,
@@ -722,15 +779,13 @@ export function createFishing(deps: FishingDeps) {
         g.restore();
       }
     },
-    /** Over everything: a caught fish, from the water into the paws. */
-    drawCatch(
-      g: CanvasRenderingContext2D,
-      me: { x: number; y: number; z: number },
-    ) {
-      const style = { low: deps.low(), still: reducedMotion() };
-      if (active && phase === "leap" && leapFish)
-        drawLeap(g, leapFish, t, B, me, style);
-      else if (leaving) drawLeap(g, leaving.fish, leaving.t, B, me, style);
+    /** Over everything: a caught fish from the water to the paw (then
+     * drawHeld has it), its splash and sparkles. */
+    drawCatch(g: CanvasRenderingContext2D) {
+      const c = catchNow();
+      if (!c) return;
+      if (!deps.low() && !reducedMotion()) drawSpray(g, c.fish, c.t, B, c.p);
+      if (!c.p.held) drawLeapFish(g, c.fish, B, c.p);
     },
   };
 }

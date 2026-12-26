@@ -1,0 +1,168 @@
+/**
+ * Paints an angler's two hands (plaza-paw.ts): each arm with its paw empty,
+ * where that paw is, and the paw closed, which goes over what it holds. Only
+ * for you, and only once you fish: nobody else's rig pays for them.
+ */
+import { raisedArmFits, risingArms } from "../animation/assets";
+import { creatureSvgRenderer, type SkinLook } from "../creature-design";
+import type { Arm } from "./plaza-arms";
+import { emptied, pawIn, pawSize, type PawColours } from "./plaza-empty-paw";
+import { paintMitt, type Mitt } from "./plaza-mitt";
+import type { PaintJob } from "./plaza-paint-queue";
+import type { PlazaRig, RigArt } from "./plaza-rig";
+import {
+  boxOf,
+  emptyParts,
+  paintPart,
+  placed,
+  svgUrl,
+  type Trimmed,
+} from "./plaza-rig-paint";
+import {
+  load,
+  mirroredSvg,
+  spriteScale,
+  spritesFlatOnly,
+} from "./plaza-sprite";
+
+/** An arm with its paw empty, in the box of the rig's own. */
+export interface Hand extends RigArt {
+  /** It is the raised drawing, which hangs straight down. */
+  raised: boolean;
+  /** The middle of its paw (art units, in that box). */
+  paw: { x: number; y: number };
+  /** The paw closed; none for a fin, a tentacle or a wing. */
+  mitt: Mitt | null;
+}
+export interface Hands extends Partial<Record<Arm, Hand>> {
+  /** The body without what both paws hold before it, where they do. */
+  body?: RigArt;
+}
+export const freeHands = (hands: Hands | undefined) => {
+  const { armL, armR, body } = hands ?? {};
+  for (const image of [
+    armL?.image,
+    armL?.mitt?.image,
+    armR?.image,
+    armR?.mitt?.image,
+    body?.image,
+  ])
+    (image as ImageBitmap | undefined)?.close?.();
+};
+
+const OTHER: Record<Arm, Arm> = { armL: "armR", armR: "armL" };
+/** One way to draw an arm empty: whose drawing, and as it is raised or rests. */
+interface Way {
+  from: Arm;
+  raised: boolean;
+}
+/** In the order they are tried: its own drawing first, else the other arm's
+ *  turned round (a mallet's or a lucky cat's paw is one with what it holds; a
+ *  cake's is bent round it). */
+const waysOf = (arm: Arm): Way[] => [
+  { from: arm, raised: true },
+  { from: OTHER[arm], raised: true },
+  { from: arm, raised: false },
+  { from: OTHER[arm], raised: false },
+];
+
+export async function* paintHands(
+  rig: PlazaRig,
+  look: SkinLook | null,
+  finished: (hands: Hands) => void,
+): PaintJob {
+  const { id, view } = rig,
+    flat = spritesFlatOnly(),
+    k = spriteScale(
+      typeof devicePixelRatio === "number" ? devicePixelRatio : 1,
+    ),
+    rising = risingArms(id, view),
+    render = {
+      rest: creatureSvgRenderer(id, view, "normal", look, flat),
+      raised: creatureSvgRenderer(id, view, "normal", look, flat, "raised"),
+    },
+    hands: Hands = {};
+  /** An arm's part, not painted: an arm, or a wing that is one. */
+  const boxed = (arm: Arm) => {
+    const { part } = rig.parts.find((p) => p.arm === arm)!;
+    return emptyParts(rig, part, look).find((p) => p.arm === arm)!;
+  };
+  /** An arm's drawing that way with its paw empty, and the box it is in; null
+   *  if there is none. */
+  function drawing(arm: Arm, { from, raised }: Way) {
+    // The paw a champion keeps a thing of its own in is drawn as one with it.
+    if (from === "armR" && rig.prop) return null;
+    if (raised && !rising.includes(from)) return null;
+    if (!rig.parts.some((p) => p.arm === from)) return null;
+    const box = boxed(from),
+      svg = emptied(render[raised ? "raised" : "rest"](box.part, boxOf(box)));
+    if (!svg || (raised && !raisedArmFits(id, view, from, svg))) return null;
+    if (from === arm) return { svg, box };
+    const bx = 200 - box.bx - box.bw;
+    return {
+      svg: mirroredSvg(svg).replace(
+        `viewBox="${boxOf(box)}"`,
+        `viewBox="${boxOf({ ...box, bx })}"`,
+      ),
+      box: { ...box, bx },
+    };
+  }
+
+  for (const arm of ["armL", "armR"] as const) {
+    const own = rig.parts.find((p) => p.arm === arm);
+    if (!own) continue;
+    for (const way of waysOf(arm)) {
+      const drawn = drawing(arm, way);
+      if (!drawn) continue;
+      const { svg, box } = drawn;
+      let paw: { x: number; y: number; colours: PawColours } | null = null;
+      const image: Trimmed | null = paintPart(
+        await load(svgUrl(svg)),
+        box.bw,
+        box.bh,
+        k,
+        (pixels) =>
+          (paw = pawIn(
+            pixels,
+            { x: (own.jx - box.bx) * k, y: (own.jy - box.by) * k },
+            k,
+            pawSize(id),
+          )),
+      );
+      if (rig.dropped) return freeHands(hands);
+      yield;
+      if (!image || !paw) continue;
+      // From here in the rig's own box.
+      const dx = box.bx - own.bx,
+        dy = box.by - own.by,
+        { x, y, colours } = paw as {
+          x: number;
+          y: number;
+          colours: PawColours;
+        },
+        mitt = await paintMitt(
+          { id, arms: way.raised ? "raised" : "rest" },
+          colours,
+          k,
+        );
+      hands[arm] = {
+        ...(await placed({ ...image, x: image.x + dx, y: image.y + dy })),
+        raised: way.raised,
+        paw: { x: x / k + dx, y: y / k + dy },
+        mitt,
+      };
+      if (rig.dropped) return freeHands(hands);
+      yield;
+      break;
+    }
+  }
+  const [body] = emptyParts(rig, "body", look),
+    holding = render.rest("body", boxOf(body)),
+    bare = emptied(holding);
+  if (bare && bare !== holding) {
+    const image = paintPart(await load(svgUrl(bare)), body.bw, body.bh, k);
+    if (image) hands.body = await placed(image);
+    if (rig.dropped) return freeHands(hands);
+  }
+  finished(hands);
+}

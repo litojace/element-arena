@@ -53,7 +53,7 @@ export const frontOrder = (id: CharacterId): readonly CreaturePart[] => [
 
 /** A picture trimmed to what it paints, and where that sits in its box
  *  (art units). */
-interface Trimmed {
+export interface Trimmed {
   image: HTMLCanvasElement;
   x: number;
   y: number;
@@ -76,20 +76,22 @@ interface PaintedPart {
  * One part's picture, `k` pixels per art unit, trimmed to what it paints:
  * a part's crop is mostly empty (an ear's box spans the whole head), and
  * every pixel drawn costs, painted or not (on a phone's GPU and on a CPU
- * renderer alike). Null for a part that paints nothing.
+ * renderer alike). Null for a part that paints nothing. `read` sees its pixels.
  */
-function paintPart(
+export function paintPart(
   im: HTMLImageElement,
   w: number,
   h: number,
   k: number,
+  read?: (pixels: ImageData) => void,
 ): Trimmed | null {
   const c = document.createElement("canvas");
   c.width = Math.max(1, Math.round(w * k));
   c.height = Math.max(1, Math.round(h * k));
   const g = c.getContext("2d", { willReadFrequently: true })!;
   g.drawImage(im, 0, 0, c.width, c.height);
-  const a = g.getImageData(0, 0, c.width, c.height).data;
+  const pixels = g.getImageData(0, 0, c.width, c.height),
+    a = pixels.data;
   let x0 = c.width,
     y0 = c.height,
     x1 = -1,
@@ -106,6 +108,7 @@ function paintPart(
     c.width = c.height = 0;
     return null;
   }
+  read?.(pixels);
   // A pixel's margin, so the edges' anti-aliasing isn't cut.
   x0 = Math.max(0, x0 - 1);
   y0 = Math.max(0, y0 - 1);
@@ -118,12 +121,12 @@ function paintPart(
   c.width = c.height = 0;
   return { image: t, x: x0 / k, y: y0 / k, w: t.width / k, h: t.height / k };
 }
-const svgUrl = (svg: string) =>
+export const svgUrl = (svg: string) =>
   "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
 
 /** A part's boxes and joints, not painted yet: one, or a wing that moves as
  *  an arm for each side (`wingArms`). */
-function emptyParts(
+export function emptyParts(
   rig: PlazaRig,
   part: CreaturePart,
   look: SkinLook | null,
@@ -156,9 +159,10 @@ function emptyParts(
   }));
 }
 /** A part's box, as an SVG's viewBox. */
-const boxOf = ({ bx, by, bw, bh }: RigPart) => [bx, by, bw, bh].join(" ");
+export const boxOf = ({ bx, by, bw, bh }: RigPart) =>
+  [bx, by, bw, bh].join(" ");
 /** A trimmed picture handed to the GPU, and where it sits in its part. */
-const placed = async ({ image, x, y, w, h }: Trimmed) => ({
+export const placed = async ({ image, x, y, w, h }: Trimmed) => ({
   image: await handOver(image),
   ix: x,
   iy: y,
