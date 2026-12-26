@@ -24,7 +24,10 @@ rule: a mark is there to say what struck, then to be gone.
    `Lingering` (`apps/client/src/lingering.ts`) or `kit/vanished.ts`.
 6. **Never a dark pile.** At most 14 marks (6 on Low or with Reduce motion);
    the oldest goes first, and one struck over gives way to the new one.
-7. **Low and Reduce motion** get one simple, still mark that fades.
+7. **Low and Reduce motion** get one simple, still mark that fades. A boss's
+   attack held still for Reduce motion names the age its edge has gone as
+   `over` (`kit/calm.ts`), or the danger line stays lit after the hit;
+   `boss-skills-calm.test.ts` checks every attack.
 
 ## The kit
 
@@ -162,7 +165,9 @@ by.
 ### Bosses
 
 Most of what bosses leave is whole to 1.08 and gone by 1.5, and sooner when
-the next warning needs the floor. That rule stays, for the new marks too.
+the next warning needs the floor. That rule stays, for the new marks too. With
+Reduce motion, Snuff, Curse, Pulse and Pounce kept their edge lit for up to a
+second after the hit; it now goes as it does without.
 
 | Boss        | Attack                                            | Before                                        | Now                                                                        |
 | ----------- | ------------------------------------------------- | --------------------------------------------- | -------------------------------------------------------------------------- |
