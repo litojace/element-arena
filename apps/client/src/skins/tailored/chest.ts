@@ -32,9 +32,9 @@ interface Chest {
    * so what is slung on the back lies over it, on one picture with the collar
    * and over that too. Its cloak goes on the garment. */
   ownWings?: boolean;
-  /** What is on its back is strapped or grown over the collar (Wombolder's boiler,
-   * Mossloth's garden):
-   * from behind, the collar and what is on its shoulders go on the garment, and
+  /** What is on its back lies over the collar: strapped on (Wombolder's
+   * boiler), grown there (Mossloth's garden), sweeping past (Astrabun's comet).
+   * From behind, the collar and what is on its shoulders go on the garment, and
    * the front's drawing turned round serves both views, as with backTurned. */
   strapped?: boolean;
   /** How far under the kit's place its collar and what is on its shoulders sit
