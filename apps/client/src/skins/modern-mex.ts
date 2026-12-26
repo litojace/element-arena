@@ -1,5 +1,7 @@
 import { redesignOf } from "../champion-redesign/registry";
 import { putInPaw } from "./arm-seat";
+import { strappedAcross } from "./carry-strap";
+import { backLoop } from "./pole-loop";
 import { capeInProfile } from "./hero-cape";
 import { pastNewHead } from "./head-stretch";
 import { turnedRound, turnOver } from "./one-side";
@@ -485,7 +487,8 @@ export const MEX: Record<CharacterId, Design> = {
           "#a85a2a",
           k.ink,
           0.7,
-        ) + k.line(`M${k.C} ${k.T - 14}V${k.T + 20}`, BLACK, 1.4),
+        ) + k.line(`M${k.C} ${k.T - 14}V${k.T + 20}`, BLACK, 1.4) +
+          strappedAcross(k, "violin", [k.C, k.T + 10], 12, RED),
       );
     } else {
       k.put(
@@ -1084,6 +1087,10 @@ export const MEX: Record<CharacterId, Design> = {
               (d, i) =>
                 `<ellipse cx="${k.C + d}" cy="${k.T + 4}" rx="5" ry="3.4" fill="${["#ffd0e0", "#f0d8a0", "#8a5a3a"][i]}" stroke="${k.ink}" stroke-width=".5"/>`,
             )
+            .join("") +
+          // Its foot is held on the jacket, a loop at each end.
+          [-11, 11]
+            .map((d) => backLoop(k, [k.C + d, k.T + 13], 0, "#f0e8d8", 0.8))
             .join(""),
       );
     } else
@@ -1403,7 +1410,8 @@ export const MEX: Record<CharacterId, Design> = {
             0.7,
           ) +
           marigold(k, k.C - 6, k.T - 2, 4) +
-          marigold(k, k.C + 6, k.T - 3, 4),
+          marigold(k, k.C + 6, k.T - 3, 4) +
+          strappedAcross(k, "basket", [k.C, k.T + 12], 17, GREEN),
       );
     } else {
       k.put(

@@ -17,22 +17,36 @@ export const strap = (k: Pen, thing: string, run: string, cloth: string) =>
 export const onTheWing = (svg: string) => `<g data-on-wing="1">${svg}</g>`;
 export const isOnTheWing = (svg: string) => svg.includes("data-on-wing");
 
-/** A strap over the foot of a thing at (x, y), studded down on a wing at both ends. */
+/** A strap over a thing at (x, y), studded down `half` its length to each side. */
 export const studdedDown = (
   k: Pen,
   thing: string,
   [x, y]: Point,
   cloth: string,
+  half = 8.5,
 ) =>
   strap(
     k,
     thing,
-    `M${x - 8.5} ${y - 0.5}Q${x} ${y + 2} ${x + 8.5} ${y - 0.5}`,
+    `M${x - half} ${y - 0.5}Q${x} ${y + 2} ${x + half} ${y - 0.5}`,
     cloth,
   ) +
-  [-8.5, 8.5]
+  [-half, half]
     .map((out) => k.circle(x + out, y - 0.5, 1.3, STUD, k.ink, 0.5))
     .join("");
+
+/**
+ * The same round what lies on a redesigned champion's back, only from behind:
+ * wide enough that its studs are on the costume (or the shell, moss or scales
+ * under it), clear of the thing and of the wings.
+ */
+export const strappedAcross = (
+  k: Pen & Pick<Kit, "id" | "back">,
+  thing: string,
+  at: Point,
+  half: number,
+  cloth: string,
+) => (k.back && redesignOf(k.id) ? studdedDown(k, thing, at, cloth, half) : "");
 
 /**
  * Two straps at the `ends` of a thing's rim that go `up` over the top of what
