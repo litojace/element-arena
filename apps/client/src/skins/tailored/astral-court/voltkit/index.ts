@@ -47,21 +47,18 @@ const EDGES: Record<RedesignView, string> = {
   left: "M74.4 142Q92 147 103 168.4Q120 172.4 137.6 166.4M85 143.6Q82 126 84 108",
   up: "M63 166.4Q79 172.6 95.6 170.4L100 146L104.4 170.4Q121 172.6 137 166.4",
 };
-/** A small storm cloud and the tail of rain under it. */
-const BOLT: Constellation = {
+/** A small head with two round ears, as its own. */
+const ROUND_EARS: Constellation = {
   dots: [
-    [-7.6, -0.6, 1.5],
-    [-3.4, -6.4, 1.9],
-    [3, -7.6, 1.3],
-    [7.6, -2.2, 2.1],
-    [0.4, 0.8, 1.4],
-    [-2.4, 5.4, 1.2],
-    [-1, 10, 1.6],
+    [-7.4, -7, 2.7],
+    [-3.4, -3.6, 1.2],
+    [3.2, -3.8, 1.2],
+    [7.6, -7.2, 2.4],
+    [6.2, 2.4, 1.4],
+    [0.4, 6.8, 1.9],
+    [-5.8, 2.8, 1.3],
   ],
-  runs: [
-    [0, 1, 2, 3, 4, 0],
-    [4, 5, 6],
-  ],
+  runs: [[0, 1, 2, 3, 4, 5, 6, 0]],
 };
 const DIADEM: Diadem = {
   head: "voltkit",
@@ -89,7 +86,7 @@ const sleeves = pairOfSleeves(
   },
 );
 
-/** Voltkit "Storm Astronomer": a cutaway tailcoat, a bent bolt on its breast. */
+/** Voltkit "Storm Astronomer": a cutaway tailcoat, a round-eared head on its breast. */
 export const VOLTKIT: TailoredCostume = {
   dress: (view) => {
     const { dir } = view;
@@ -100,7 +97,11 @@ export const VOLTKIT: TailoredCostume = {
           velvet(k, dir, {
             cut: dir === "up" ? BACK : FRONT,
             edges: EDGES[dir],
-            sign: { of: BOLT, at: [0.38, 129], size: 1 },
+            // In profile its arm hides it.
+            sign:
+              dir === "left"
+                ? undefined
+                : { of: ROUND_EARS, at: [0.4, 131.4], size: 0.95 },
           }) +
           standCollar(k, dir, {
             cloth: VELVET,

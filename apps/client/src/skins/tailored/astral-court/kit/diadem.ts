@@ -20,7 +20,7 @@ import { CRYSTAL, EDGE, INK } from "./cloth";
  * champion's measured head: a crystal is placed by how far round it is, and
  * every view shows it where that brings it. The nape has the plain band.
  */
-export type CrystalCut = "point" | "drop" | "block" | "leaf" | "round";
+export type CrystalCut = "point" | "drop" | "block" | "leaf" | "round" | "moon";
 export interface Crystal {
   /** Degrees round the head from the middle of the brow, to the viewer's right. */
   round: number;
@@ -85,6 +85,17 @@ const CUTS: Record<CrystalCut, (k: Kit, w: number, t: number) => string> = {
       `M${w * 0.86} ${-t * 0.4}Q${w * 0.8} -1 0 -1L${w * 0.24} ${-t * 0.4}Z`,
       `M${-w * 0.54} ${-t * 0.5}L${-w * 0.24} ${-t * 0.74}`,
     ),
+  // A young moon standing on its curve, open to the viewer's right.
+  moon: (_, w, t) => {
+    const r = t / 2,
+      [x, up, low] = [w * 0.5, -r - r * 0.866, -r + r * 0.866];
+    return faceted(
+      `M${x} ${up}A${w} ${r} 0 1 0 ${x} ${low}A${w * 0.88} ${r * 0.88} 0 0 1 ${x} ${up}Z`,
+      `M${w * 0.2} ${up + 0.6}A${w * 0.9} ${r * 0.9} 0 0 0 ${-w * 0.9} ${-r}L${-w * 0.4} ${-r}Q${-w * 0.3} ${-r * 1.5} ${w * 0.2} ${up + 0.6}Z`,
+      `M${x} ${low}A${w * 0.9} ${r * 0.9} 0 0 1 ${-w * 0.7} ${-r * 0.44}L${-w * 0.24} ${-r * 0.74}Q0 ${-r * 0.3} ${x} ${low}Z`,
+      `M${-w * 0.66} ${-r * 1.06}Q${-w * 0.6} ${-r * 1.46} ${-w * 0.3} ${-r * 1.66}`,
+    );
+  },
 };
 /** Drawn in to the skull, so no end of it stands out past the head. */
 const CLOSE: Record<RedesignView, number> = {

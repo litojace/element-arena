@@ -21,16 +21,15 @@ const CRESCENT: Constellation = {
   ],
   runs: [[0, 1, 2, 3, 4, 5, 0]],
 };
+/** The young moon of its name stands in the middle, where its brow wore one. */
 const DIADEM: Diadem = {
   head: "astrabun",
   brow: 68,
   nape: 76,
   crystals: [
-    { round: 0, tall: 14, wide: 10.4, cut: "drop" },
-    { round: -18, tall: 11, wide: 9, cut: "drop", lean: -6 },
-    { round: 18, tall: 11, wide: 9, cut: "drop", lean: 6 },
-    { round: -36, tall: 9, wide: 8, cut: "drop", lean: -12 },
-    { round: 36, tall: 9, wide: 8, cut: "drop", lean: 12 },
+    { round: 0, tall: 16, wide: 16, cut: "moon" },
+    { round: -27, tall: 11, wide: 9.4, cut: "drop", lean: -8 },
+    { round: 27, tall: 11, wide: 9.4, cut: "drop", lean: 8 },
   ],
 };
 const { front, hold, holdSide } = ARM_POSES.astrabun;
@@ -59,7 +58,7 @@ const overWholeArms = (worn: TailoredLayers): TailoredLayers =>
 const WAIST = 137,
   SKIRT = { waist: WAIST, hem: 165, flare: 17 };
 
-/** Astrabun "Moon Princess": a ball gown with puffed sleeves, a princess's tiara. */
+/** Astrabun "Moon Princess": a ball gown with puffed sleeves, a young moon on its diadem. */
 export const ASTRABUN: TailoredCostume = {
   dress: (view) => {
     const { dir } = view,

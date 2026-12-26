@@ -3,19 +3,17 @@ import { cape, clasp, overArms, type Cape } from "../kit/cape";
 import type { Constellation } from "../kit/constellation";
 import { diadem, type Diadem } from "../kit/diadem";
 
-/** A crag: one tall peak, and two ridges down its far side. */
+/** A crag: one tall peak, and a lower one on its shoulder. */
 const PEAK: Constellation = {
   dots: [
-    [-9, 5, 1.4],
+    [-8.6, 5, 1.4],
     [-2, -6.4, 2.4],
-    [2.4, -0.6, 1.4],
-    [8.6, 3.4, 1.8],
-    [2.6, 6.8, 1.2],
+    [2.4, -0.4, 1.2],
+    [6, -2.6, 1.6],
+    [9, 5.6, 1.3],
+    [0.6, 7, 1.2],
   ],
-  runs: [
-    [0, 1, 2, 3],
-    [2, 4],
-  ],
+  runs: [[0, 1, 2, 3, 4, 5, 0]],
 };
 const CAPE: Cape = {
   hem: 144,

@@ -11,7 +11,7 @@ Six collections add 108 champion skins: three Rare and three Epic for each of th
 | ------------------ | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Wayfarer           | Rare / 1,500        | A trail pack whose bedroll shows either side of the head, a short field jacket with cross strap and belt, a red neckerchief, a hip satchel; a short dash leaf trail                                                                                                                                      |
 | Moonlit Tea        | Rare / 1,500        | A wrapped kimono with long furisode sleeves, a wide obi whose butterfly bow fills the back, a kanzashi hairpin with dangling blossoms; a short petal dash trail                                                                                                                                          |
-| Astral Court       | Rare / 1,500        | A long gold-trimmed velvet robe, a starry scalloped shoulder mantle with gold epaulettes, a floating star circlet; a short star trail, no idle effect                                                                                                                                                    |
+| Astral Court       | Rare / 1,500        | One midnight velvet garment per champion in its own cut (tailcoat, short cape, wrapped tunic, surcoat, gown, jerkin...) with a small constellation of its own in pale thread, and a slim crystal diadem on the head; nothing lit; a short star dash trail                                                |
 | Abyssal Expedition | Epic / 3,500        | Independent pressure-suit construction, glass helmets, gauges, tanks and individual dive equipment; a small glass glint and bubble dash trail                                                                                                                                                            |
 | Nova Vanguard      | Legendary / 5,500   | Original hero suits, individual emblems and joint-mounted equipment; a signature effect, its own hero landing and victory, and a short movement trail                                                                                                                                                    |
 | Stars & Stripes    | Legendary / 5,500   | An American figure per champion in full costume with glowing pieces; a Walk-of-Fame landing, a star-fireworks victory, a motif per champion and a star trail                                                                                                                                             |
@@ -65,7 +65,7 @@ draw anatomy with them.
 | ------------------ | ------------------------------------------- | ------------------------------------------------- |
 | Wayfarer           | Honey and russet                            | Field green, cream                                |
 | Moonlit Tea        | Blossom pink                                | Indigo silk (matcha on bulky champions)           |
-| Astral Court       | Midnight indigo                             | Near-black velvet, gold trim, pale-blue glow      |
+| Astral Court       | Midnight indigo                             | Midnight-blue velvet, silver-gold edge            |
 | Abyssal Expedition | A deep-water hue per diver (`ABYSSAL_TEAM`) | Pressure suit, aqua glow, the diver's team colour |
 
 Rare coats replace the default scarf or towel, as Epic suits do.
@@ -629,6 +629,40 @@ fireworks open as five-pointed stars at the champion's sides, red, blue and
 white, and weep gold (`legend-victories/star-shells.ts`). Moving: a
 trail of red, white and blue star sparks. Migration
 `20261118190000_stars_stripes.sql` adds the skins and their set.
+
+## Rare: Astral Court
+
+One court at 1,500 coins, on the 2.0 bodies: each a tailored costume
+(`skins/tailored/astral-court/`, [costume-tailoring.md](costume-tailoring.md)).
+A garment and a diadem, as a Rare has. The family is midnight velvet, a
+silver-gold edge and clear crystal; the cut and the constellation are each
+champion's own. Shared pieces are in `kit/`: the velvet and its sheen, the
+diadem (cut from the measured head, low on the brow), the constellation.
+
+A constellation is a few plain dots of unequal size joined by a thread. Look at
+a new one at 3x: never a letter, a rune, a lone zigzag, a cross or a sign of the
+zodiac. The diadem sits on the head; nothing floats over it.
+
+| Champion  | Skin                | Garment                                                     | Constellation           |
+| --------- | ------------------- | ----------------------------------------------------------- | ----------------------- |
+| Voltkit   | Storm Astronomer    | A cutaway tailcoat                                          | A round-eared head      |
+| Cindrake  | Solar Regent        | A regent's short cape, one drop on its brow                 | A crag                  |
+| Tidefin   | Tidal Astrologer    | A wrapped tunic with a sash                                 | A wave                  |
+| Auralynx  | Lunar Paladin       | A sleeveless surcoat, split to ride                         | A shield                |
+| Lumoth    | Aurora Envoy        | A long bell of a gown                                       | A pair of wings         |
+| Mystowl   | Star Archivist      | A scalloped capelet over the wings                          | An open book            |
+| Terradon  | World Atlas         | A great drape from one shoulder                             | Two mountains           |
+| Duskveil  | Eclipse Magister    | A magister's wide-sleeved robe                              | A thin crescent         |
+| Coilemur  | Comet Acrobat       | A short-sleeved tunic with a fluted skirt                   | A comet                 |
+| Pyranda   | Ember Constellation | A full-sleeved coat                                         | An ember                |
+| Glacelle  | Polar Oracle        | A pointed mantle                                            | A small dipper          |
+| Halcyra   | Celestial Falconer  | A short waistcoat, caps over its wings                      | A bird on the wind      |
+| Sunbara   | Dawn Consul         | A floor-long mantle worn open                               | A low rise, on its back |
+| Astrabun  | Moon Princess       | A ball gown with puffed sleeves; a young moon on its diadem | A moon on its back      |
+| Wombolder | Meteor Sentinel     | A double-breasted guard's coat                              | A falling rock          |
+| Shadopus  | Nebula Illusionist  | A high-collared cape                                        | A spiral, on its back   |
+| Pangrove  | Verdant Zodiac      | A sleeveless jerkin cut in leaves                           | A bent twig             |
+| Mossloth  | Dreaming Equinox    | A loose wrapped robe                                        | Two even knots          |
 
 ## Epic: Neon Campus
 

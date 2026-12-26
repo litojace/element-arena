@@ -24,7 +24,7 @@ const JERKIN: Cut = {
   hem: 158,
 };
 /** A young twig, bent: three leaves off it, each at its own height. */
-const SPRIG: Constellation = {
+const TWIG: Constellation = {
   dots: [
     [-6.4, 8.6, 1.3],
     [-2.6, 3.4, 1.5],
@@ -51,7 +51,7 @@ const DIADEM: Diadem = {
   ],
 };
 
-/** Pangrove "Verdant Zodiac": a sleeveless jerkin cut in leaves, a sprig on it. */
+/** Pangrove "Verdant Zodiac": a sleeveless jerkin cut in leaves, a twig sewn on it. */
 export const PANGROVE: TailoredCostume = {
   ownCrest: true,
   dress: ({ dir }) => ({
@@ -61,7 +61,7 @@ export const PANGROVE: TailoredCostume = {
           cut: JERKIN,
           edges: HEM[dir === "left" ? "side" : "front"],
           armholes: true,
-          sign: { of: SPRIG, at: [0, 137], size: 1.05 },
+          sign: { of: TWIG, at: [0, 137], size: 1.05 },
         }) +
         standCollar(k, dir, {
           cloth: VELVET,

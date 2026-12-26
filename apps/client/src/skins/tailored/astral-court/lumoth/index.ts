@@ -11,21 +11,18 @@ import { velvet } from "../kit/velvet";
 
 /** A bell from the shoulders to the feet. */
 const GOWN = cutTo({ hem: 167, wide: [47, 43], sag: 4.4 });
-/** A ribbon of northern light, one end of it blown loose. */
-const RIBBON: Constellation = {
+/** A small pair of wings, open. */
+const WINGS: Constellation = {
   dots: [
-    [-13, 2.6, 1.4],
-    [-7.4, -2.4, 1.9],
-    [-2, 0, 1.3],
-    [3.6, 4.4, 1.6],
-    [8.4, 1, 1.3],
-    [13, -4.4, 2.1],
-    [-3.6, -7.6, 1.2],
+    [0, 3.4, 2.1],
+    [-6.4, -5.4, 1.4],
+    [-12.6, -4, 1.8],
+    [-9.4, 3.2, 1.2],
+    [6.6, -5.8, 1.8],
+    [12.4, -3.4, 1.3],
+    [8.8, 3.6, 1.4],
   ],
-  runs: [
-    [0, 1, 2, 3, 4, 5],
-    [1, 6],
-  ],
+  runs: [[0, 1, 2, 3, 0, 4, 5, 6, 0]],
 };
 const DIADEM: Diadem = {
   head: "lumoth",
@@ -53,7 +50,7 @@ const sleeves = pairOfSleeves(
   },
 );
 
-/** Lumoth "Aurora Envoy": a long bell of a gown, a ribbon of light sewn on it. */
+/** Lumoth "Aurora Envoy": a long bell of a gown, a pair of wings sewn on it. */
 export const LUMOTH: TailoredCostume = {
   dress: (view) => {
     const { dir } = view;
@@ -73,7 +70,7 @@ export const LUMOTH: TailoredCostume = {
               [0.26, 148, 6],
               [0.7, 132, 8],
             ],
-            sign: { of: RIBBON, at: [0, 144], size: 1.2 },
+            sign: { of: WINGS, at: [0, 144], size: 1.2 },
           }) +
           standCollar(k, dir, {
             cloth: VELVET,
