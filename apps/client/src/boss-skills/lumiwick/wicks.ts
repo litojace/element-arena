@@ -21,14 +21,15 @@ const SWELLS = 1.6;
 const BOWL = 34;
 /** How far the wick sags in its middle (px). */
 const SAG = 16;
-/** The backdraft: how far apart its flames rise, and how tall they are (px). */
+/** The backdraft: how far apart its flames rise, and how tall they are (px),
+ * and where three bowls share what two throw up. */
 const BACKDRAFT = {
-  grand: { apart: 50, tall: 82 },
-  light: { apart: 90, tall: 32 },
+  grand: { apart: 50, tall: 82, shared: 44 },
+  light: { apart: 90, tall: 32, shared: 21 },
 };
 /** And how many scraps of paper fly, out of all of them together. */
 const SCRAPS = { high: 28, low: 12 };
-/** Three bowls share what two throw up, and give no light of their own. */
+/** More bowls than this share their fire, and give no light of their own. */
 const PAIR = 2;
 interface Point {
   x: number;
@@ -141,14 +142,13 @@ function drawBackdraft(
   seed: number,
 ) {
   const high = smooth(age / 0.07) * (1 - smooth((age - 0.14) / 0.36)),
-    { apart, tall } = stage.grand ? BACKDRAFT.grand : BACKDRAFT.light,
-    share = Math.min(1, PAIR / bowls);
+    { apart, tall, shared } = stage.grand ? BACKDRAFT.grand : BACKDRAFT.light;
   if (high < 0.02) return;
   lanternRing(stage, {
     ...{ x, y, seed, apart, high },
     // Open as far as its fire goes at once, where nothing may move.
     r: radius * mix(0.2, 0.75, stage.calm ? 1 : easeOut(clamp(age / 0.3))),
-    tall: tall * share,
+    tall: bowls > PAIR ? shared : tall,
   });
   if (stage.grand && bowls <= PAIR)
     stage.glow(

@@ -30,7 +30,7 @@ export const GUTTERS = 0.4;
 const FLAMES = {
   grand: { apart: 60, tall: 104 },
   calm: { apart: 66, tall: 80 },
-  low: { apart: 100, tall: 66 },
+  low: { apart: 100, tall: 56 },
 };
 /** Its fire stands no further out than this past its middle (px). */
 const STANDS_OUT = 4;
