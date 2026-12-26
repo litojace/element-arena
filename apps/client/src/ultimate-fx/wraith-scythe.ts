@@ -2,7 +2,7 @@ import { smoothstep } from "../animation/fade-curves";
 import { TAU } from "../fx-kits";
 import { clamp01 } from "../skins/fx-timing";
 import type { Pen } from "./cut-at-floor";
-import { SQ, type Pt } from "./solids";
+import type { Pt } from "./solids";
 import { WRAITH, line, type WraithPose } from "./wraith-figure";
 
 /**
@@ -77,11 +77,11 @@ function inSweep(ring: Pt, r: number, side: number, go: number): Stance {
     mid = { x: c * 15, y: 62 },
     to = {
       x: ring.x + c * r * 0.86 - mid.x,
-      y: ring.y + s * r * 0.86 * SQ - 18 - mid.y,
+      y: ring.y + s * r * 0.86 - 18 - mid.y,
     },
     up = Math.hypot(to.x, to.y) || 1,
     // Along the circle, back from where it goes.
-    hook = { x: s * side * 46, y: -c * side * SQ * 46 };
+    hook = { x: s * side * 46, y: -c * side * 46 };
   return {
     mid,
     way: Math.atan2(to.y, to.x),

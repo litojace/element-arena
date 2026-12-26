@@ -154,7 +154,7 @@ function brokenFloor(
 ): Gap[] {
   const spot = (way: number, d: number): Pt => ({
       x: at.x + Math.cos(way) * d,
-      y: at.y + Math.sin(way) * d * SQ,
+      y: at.y + Math.sin(way) * d,
     }),
     ways = Array.from(
       { length: CRACKS },
