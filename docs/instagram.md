@@ -233,7 +233,7 @@ build 589 (`2e6ad54`), sent to Apple's review on 26 Dec.
 | 26 Jan | Roulette reveals                    | 1.2                                                                                                               |
 | 30 Jan | Spare                               |                                                                                                                   |
 
-**Reel 29, Goldmend** (Mon 28 Dec 5:40 PM PT, approved 21 Dec): `REEL=goldmend`
+**Reel 29, Goldmend** (held 25 Dec, off the plan until it is refilmed on the skins' new Lobby scenes and approved again; first approved 21 Dec for Mon 28 Dec 5:40 PM PT): `REEL=goldmend`
 (make-reel.py) over `REEL_SKINS=pyranda-goldmend:pyranda,glacelle-goldmend:glacelle,halcyra-goldmend:halcyra`
 (skins.spec.ts) and `MUSIC_SECONDS=38` (music.spec.ts, as long as the Reel or
 ffmpeg's `-shortest` cuts it): each play held its full recorded length, 35 s.
