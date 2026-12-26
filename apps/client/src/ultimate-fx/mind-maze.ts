@@ -4,6 +4,7 @@ import { smoothstep } from "../animation/fade-curves";
 import { fxFor, type Fx } from "../fx-engine";
 import { TAU, ease, skyOver, type G } from "../fx-kits";
 import { clamp01 } from "../skins/fx-timing";
+import { WORLD_ART } from "../../../../packages/shared/src/world-art";
 import { standHidingNoOne } from "./fighter-spots";
 import { warnedAt } from "./floor-edge";
 import { hold, type Moment } from "./held";
@@ -18,6 +19,7 @@ import {
   wallPiece,
   wallTones,
   footOf,
+  type Pt,
   type WallPiece,
   type WallTones,
 } from "./solids";
@@ -176,7 +178,20 @@ function closingLight(fx: Fx, x: number, y: number, r: number, k: number) {
   }
 }
 
-/** Every wall of a ring turned by `turn`, `high(angle)` px high there. */
+/** How far from someone's feet a wall lies flat, and stands whole (px). */
+const LETS_BY = { flat: 20, whole: 62 };
+/**
+ * How much of a wall stands at `p`: it sinks out of the way of whoever walks
+ * through it, or it would cut across them. 0 flat, to 1.
+ */
+function standsAt(feet: readonly Pt[], p: Pt) {
+  let near = Infinity;
+  for (const at of feet)
+    near = Math.min(near, Math.hypot(at.x - p.x, (at.y - p.y) / SQ));
+  return smoothstep(LETS_BY.flat, LETS_BY.whole, near);
+}
+
+/** Every wall of a ring turned by `turn`, `high(angle, at)` px high there. */
 function ringPieces(
   ring: Ring,
   x: number,
@@ -184,7 +199,7 @@ function ringPieces(
   r: number,
   turn: number,
   step: number,
-  high: (a: number) => number,
+  high: (a: number, at: Pt) => number,
 ): WallPiece[] {
   const out: WallPiece[] = [],
     ro = r * ring.r,
@@ -201,7 +216,7 @@ function ringPieces(
       out.push({
         near: [at(near, p), at(near, q)],
         far: [at(far, p), at(far, q)],
-        h: high((p + q) / 2),
+        h: [high(p, at(ro, p)), high(q, at(ro, q))],
         stops: [i === 0, i === n - 1],
         odd: i % 2 === 1,
       });
@@ -221,7 +236,7 @@ function ringPieces(
       out.push({
         near: [edge(d0, side), edge(d1, side)],
         far: [edge(d0, -side), edge(d1, -side)],
-        h: high(a) * 0.92,
+        h: [high(a, at(d0, a)) * 0.92, high(a, at(d1, a)) * 0.92],
         // Its inner end stands free where the next ring has a gate.
         stops: [i === 0, false],
       });
@@ -266,9 +281,13 @@ function maze(
     step = fx.lavish ? 15 : 26,
     // Faster as they go, so they shut with weight.
     down = Math.min(1, left / FLUSH) ** 1.5,
+    feet = [...fx.fighters()].map((at) => ({
+      x: at.x,
+      y: at.y + WORLD_ART.fighterFeet,
+    })),
     pieces: WallPiece[] = [];
   for (const ring of RINGS) {
-    const high = (a: number) => {
+    const high = (a: number, at: Pt) => {
       // Up in turn, the gate's posts first, with a little overshoot.
       const away =
           Math.abs(Math.atan2(Math.sin(a - GATE), Math.cos(a - GATE))) /
@@ -276,7 +295,10 @@ function maze(
         up = clamp01((age - 0.06 * away) / (RISES - 0.06));
       const stands = (ring.high * Math.sin(up * 1.9)) / Math.sin(1.9);
       // Flat, its top still lies on the floor for as long as it fades.
-      return Math.max(left > 0 ? 0.6 : 0, stands * (1 - down));
+      return Math.max(
+        up > 0 ? 0.6 : 0,
+        stands * (1 - down) * standsAt(feet, at),
+      );
     };
     pieces.push(...ringPieces(ring, x, y, r, ring.way * turn, step, high));
     // The shade along its foot, to the lower right.
@@ -314,11 +336,12 @@ function greatEye(
   const w = 84,
     h = 40 * open,
     // Over the court, but behind whoever it opens on.
+    // Its brow and its tufts reach past the lids.
     behind = standHidingNoOne(fx.fighters(), Infinity, {
-      left: x - w,
-      right: x + w,
-      top: y - h - 30,
-      bottom: y + h,
+      left: x - w - 30,
+      right: x + w + 30,
+      top: y - h - 34,
+      bottom: y + h + 13,
     }),
     g = behind < Infinity ? fx.stand(behind) : fx.solid,
     lid = (dir: number, grow = 0) =>

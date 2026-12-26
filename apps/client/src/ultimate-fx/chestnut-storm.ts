@@ -191,20 +191,68 @@ function zone(g: G, z: Zone, progress: number, now: number) {
   falling(fx, z, k, now / 1000, viewTop(scene, z.y));
 }
 
+/** Where a burr is, 0 to 1 of the way down from `high` over its mark. */
+const driftOf =
+  (z: Zone, high: number) =>
+  (k: number): Pt => ({
+    x: z.x + 58 * (1 - k),
+    y: z.y - 12 - high * (1 - k ** 2.1),
+  });
+const highOver = (z: Zone, sky: number) => Math.max(HIGH, z.y - sky);
+
+/** Seconds its smoke and the fire over it take to go once it is down. */
+const TRAIL_GOES = 0.22;
+/**
+ * The fire over a burr `k` of its way down, and round heads of smoke hanging
+ * where it has been; `left` 1 to 0 as they go.
+ */
+function fireTrail(
+  fx: Fx,
+  g: G,
+  z: Zone,
+  high: number,
+  k: number,
+  time: number,
+  left: number,
+) {
+  const drift = driftOf(z, high),
+    p = drift(k),
+    from = drift(Math.max(0, k - 0.1)),
+    fast = Math.min(1, k * 2.2),
+    heads = fx.lavish ? 6 : 3;
+  for (let i = heads; i >= 1; i--) {
+    const back = k - 0.042 * i - 0.05;
+    if (back <= 0) continue;
+    const q = drift(back),
+      size = (7 + 3.2 * i) * (0.8 + 0.4 * hash(i + z.id)),
+      fade = 0.62 * (1 - i / (heads + 1.5)) * left;
+    g.fillStyle(0x3a2c30, fade).fillCircle(q.x + 3, q.y - 14, size);
+    g.fillStyle(0x7b6766, fade).fillCircle(q.x, q.y - 17, size * 0.72);
+  }
+  for (const [off, wide, tall] of [
+    [-10, 9, 48],
+    [10, 9, 44],
+    [0, 15, 78],
+  ])
+    flameTongue(
+      g,
+      p.x + off + (from.x - p.x) * 0.2,
+      p.y - 8,
+      wide * left,
+      tall * fast * left,
+      time * 22 + off,
+    );
+}
+
 /**
  * The burr on its way down, fire and smoke drawn out above it. It falls
  * behind whoever it falls on or past, so it never hides them.
  */
 function falling(fx: Fx, z: Zone, k: number, time: number, sky: number) {
-  const high = Math.max(HIGH, z.y - sky),
+  const high = highOver(z, sky),
     // Where the picture reaches higher than that, it comes with a fade.
     shown = Math.min(1, k * 10),
-    drift = (kk: number): Pt => ({
-      x: z.x + 58 * (1 - kk),
-      y: z.y - 12 - high * (1 - kk ** 2.1),
-    }),
-    p = drift(k),
-    from = drift(Math.max(0, k - 0.1)),
+    p = driftOf(z, high)(k),
     g = fx.stand(
       standHidingNoOne(fx.fighters(), inBackOf(z.y), {
         left: p.x - RADIUS,
@@ -212,34 +260,8 @@ function falling(fx: Fx, z: Zone, k: number, time: number, sky: number) {
         top: p.y - FIRE_TAIL,
         bottom: p.y + RADIUS,
       }),
-    ),
-    fast = Math.min(1, k * 2.2);
-  if (!fx.reduced) {
-    // Smoke: round heads of it hanging where the burr has been.
-    const heads = fx.lavish ? 6 : 3;
-    for (let i = heads; i >= 1; i--) {
-      const back = k - 0.042 * i - 0.05;
-      if (back <= 0) continue;
-      const q = drift(back),
-        size = (7 + 3.2 * i) * (0.8 + 0.4 * hash(i + z.id)),
-        fade = 0.62 * (1 - i / (heads + 1.5));
-      g.fillStyle(0x3a2c30, fade).fillCircle(q.x + 3, q.y - 14, size);
-      g.fillStyle(0x7b6766, fade).fillCircle(q.x, q.y - 17, size * 0.72);
-    }
-    for (const [off, wide, tall] of [
-      [-10, 9, 48],
-      [10, 9, 44],
-      [0, 15, 78],
-    ])
-      flameTongue(
-        g,
-        p.x + off + (from.x - p.x) * 0.2,
-        p.y - 8,
-        wide,
-        tall * fast,
-        time * 22 + off,
-      );
-  }
+    );
+  if (!fx.reduced) fireTrail(fx, g, z, high, k, time, 1);
   fx.glow(p.x, p.y, 36, FIRE.body, 0.3 + 0.25 * k);
   burr(g, p.x, p.y, RADIUS, z.id + k * 7, k * k, shown);
 }
@@ -264,7 +286,8 @@ function land(scene: Phaser.Scene, z: Zone) {
         },
     seconds = fx.reduced ? 0.45 : ASHES,
     quarters = quartersOf(z.id),
-    lying: Lying = new StillDrawings(quarters.length * 2 + 1);
+    lying: Lying = new StillDrawings(quarters.length * 2 + 1),
+    high = highOver(z, viewTop(scene, y));
   fx.shake(150, 0.005);
   fx.decal({ kind: "scorch", x, y, r: r * 0.62, color, life: ASHES });
   fx.decal({ kind: "molten", x, y, r: r * 0.4, color, life: FLAMES });
@@ -301,6 +324,16 @@ function land(scene: Phaser.Scene, z: Zone) {
       );
     });
     if (t < 0.1) fx.glow(x, y - 8, 30, FIRE.pale, 0.9 * (1 - t / 0.1));
+    if (t < TRAIL_GOES && !fx.reduced)
+      fireTrail(
+        fx,
+        fx.stand(inBackOf(y)),
+        z,
+        high,
+        1,
+        fx.time / 1000,
+        1 - smoothstep(0, TRAIL_GOES, t),
+      );
     if (t < FLAMES) fireRing(fx, x, y, r, t, z.id);
     husks(fx, x, y, t, quarters, lying, gone);
     if (!fx.reduced) nut(fx, x, y, hop, last, t, seconds, lying);
@@ -525,7 +558,7 @@ function launched(fx: Fx, from: Pt, angle: number, nth: number, up: number) {
       back.x,
       back.y - short,
     );
-  burr(g, x, y, 9, rise * 12 + nth, 0.4);
+  burr(g, x, y, 9 * smoothstep(-0.02, 0.2, up), rise * 12 + nth, 0.4);
 }
 
 /** Called: five burrs shoot up off her tail in a fan along the aim. */

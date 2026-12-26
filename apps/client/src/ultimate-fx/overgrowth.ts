@@ -5,7 +5,7 @@ import { smoothstep } from "../animation/fade-curves";
 import { fxFor, type Fx } from "../fx-engine";
 import { TAU, ease, hash, lifeOf, type G, type Shot } from "../fx-kits";
 import { BandShape } from "../graphics-list/band-shape";
-import { clamp01, pop } from "../skins/fx-timing";
+import { clamp01, easeIn, pop } from "../skins/fx-timing";
 import { StillDrawings } from "../graphics-list/still-drawings";
 import { warnedAt } from "./floor-edge";
 import { bedOfTurf } from "./garden-bed";
@@ -246,7 +246,7 @@ export function garden(g: G, z: Zone, progress: number, now: number) {
   fx.essential(() => edge(fx, at, z.radius, z.color, sown, closing));
   // The vines are on their way before they snap.
   const late = (z.until - (z.born ?? z.until - z.ability.duration)) * (1 - k);
-  vines(fx, at, z.radius, () => PEEKS * smoothstep(PEEKING, 0, late), 1);
+  vines(fx, at, z.radius, () => PEEKS * easeIn(clamp01(1 - late / PEEKING)), 1);
   // Pollen off the open flowers.
   if (fx.lavish && k > 0.25)
     fx.trail(`pollen${z.id}`, 0.13, () => {
@@ -271,9 +271,12 @@ export function garden(g: G, z: Zone, progress: number, now: number) {
     });
 }
 
-/** How far out the vines are when they snap, and how long they take (s). */
-const PEEKS = 0.12,
-  PEEKING = 0.2;
+/**
+ * How far out the vines are as they strike, and how long they take to get
+ * there (s): whoever is hurt is hurt by vines they see, not by stubs.
+ */
+const PEEKS = 0.66,
+  PEEKING = 0.24;
 const stem = new BandShape();
 /** All the vines, each `up` out of the ground. */
 function vines(
@@ -431,8 +434,9 @@ export function gardenSnap(
       fx,
       at,
       r,
-      (v) => whipped(v) * (1 - smoothstep(0.55, 0.95, k)),
-      1 - smoothstep(0.85, 1, k),
+      // Under before the ground they came up through has gone.
+      (v) => whipped(v) * (1 - smoothstep(0.42, 0.74, k)),
+      1,
     );
   });
 }

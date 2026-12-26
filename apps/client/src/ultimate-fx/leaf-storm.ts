@@ -21,8 +21,8 @@ import { comesIn } from "./still-fade";
  */
 /** How far out a blade starts. */
 const ROOT = 24;
-/** Seconds for the scales to fly up and lock. */
-const LOCK = 0.26;
+/** Seconds for the scales to fly up and lock: they hit from the first. */
+const LOCK = 0.14;
 /** The floor under the fighter's feet, from its middle. */
 const FEET = 8;
 
@@ -55,12 +55,26 @@ interface Storm {
   x: number;
   y: number;
   angles: number[];
+  /** Seconds it had left as it was last drawn, and when (the engine's, ms). */
+  left: number;
+  at: number;
 }
 const storms = new WeakMap<Phaser.Scene, Map<string, Storm>>();
 function remember(scene: Phaser.Scene, id: string, storm: Storm) {
   let all = storms.get(scene);
   if (!all) storms.set(scene, (all = new Map()));
   all.set(id, storm);
+}
+/** The server speaks some 30 times a second: between two words the storm runs
+ * on by the engine's own clock, and drifts back to the server's. */
+const DRIFTS = 0.15,
+  /** Further apart than this (seconds) it is another storm, or a stall. */
+  APART = 0.12;
+function leftNow(before: Storm | undefined, server: number, now: number) {
+  if (!before) return server;
+  const runs = before.left - (now - before.at) / 1000,
+    off = server - runs;
+  return Math.abs(off) > APART ? server : Math.max(0, runs + off * DRIFTS);
 }
 /** The angles of the storm that ends here; it is forgotten. */
 function anglesAt(scene: Phaser.Scene, x: number, y: number) {
@@ -232,7 +246,7 @@ function blade(
     locked = smoothstep(0, LOCK, t);
   bladeShade(fx, x, y, b.angle, reach, locked, locked);
   for (const slot of fx.lavish ? FULL : SPARE) {
-    const k = smoothstep(0, 1, (t - 0.1 * slot.t) / (LOCK - 0.1));
+    const k = smoothstep(0, 1, (t - 0.04 * slot.t) / (LOCK - 0.04));
     drawLeaf(
       g,
       onBlade(x, y, b.angle, reach, slot, k, t, soon),
@@ -281,20 +295,30 @@ export function drawLeafStorm(
   y: number,
   blades: Blade[],
   a: Ability,
-  left: number,
+  serverLeft: number,
   reduced: boolean,
 ) {
   const fx = fxFor(scene),
+    left = leftNow(storms.get(scene)?.get(id), serverLeft, fx.time),
+    // How far its blades have turned since the server's last word.
+    since = (serverLeft - left) * a.speed,
+    turned = blades.map((b) => ({ ...b, angle: b.angle + since })),
     reach = reachOf(a),
     soon = smoothstep(0.6, 0, left),
     t = Math.max(0, a.duration - left),
-    spin = blades[0]?.angle ?? 0;
-  const storm = { x, y, angles: blades.map((b) => b.angle) };
+    spin = turned[0]?.angle ?? 0;
+  const storm = {
+    x,
+    y,
+    angles: turned.map((b) => b.angle),
+    left,
+    at: fx.time,
+  };
   remember(scene, id, storm);
   stormEdge(fx, x, y + FEET, reach, soon, 1);
   burstEdge(fx, x, y + FEET, burstOf(a), left);
   if (fx.lavish) windOnFloor(fx, x, y + FEET, reach, spin, soon);
-  for (const b of blades) blade(fx, x, y, b, reach, t, soon);
+  for (const b of turned) blade(fx, x, y, b, reach, t, soon);
   if (!reduced) stormAir(fx, x, y, storm.angles, reach, t, 1);
 }
 
@@ -506,8 +530,9 @@ const impact: NonNullable<FxKit["impact"]>[string] = (
     else if (calm > 0) {
       stormAir(fx, x, y, angles, reach, a.duration, calm);
       for (const from of angles) {
-        bladeShade(fx, x, y, from, reach, 1, calm);
-        bladeRib(bladeStands(fx, y, from, reach), x, y, from, reach, 1, calm);
+        // Bare as its leaves let go, the rib springs back.
+        bladeShade(fx, x, y, from, reach, calm, calm);
+        bladeRib(bladeStands(fx, y, from, reach), x, y, from, reach, calm, 1);
       }
     }
     if (!fx.reduced) gale(fx, x, floor, R, t, angles);
@@ -517,12 +542,16 @@ const impact: NonNullable<FxKit["impact"]>[string] = (
         stuck(fx, l, 9, t, gone * comesIn(t));
         continue;
       }
-      const f = ease(Math.min(1, t / (FLY + l.late)));
+      const f = letGo(t / (FLY + l.late));
       if (f < 1) flying(fx, x, y, l, f);
       else stuck(fx, l, t - FLY - l.late, t, gone);
     }
   });
 };
+
+/** How far each leaf has flown, `k` 0 to 1 of its time: off its blade in a
+ * few frames, not torn from it in one. */
+const letGo = (k: number) => ease(Math.min(1, k)) * smoothstep(0, 0.25, k);
 
 interface Flown {
   n: number;

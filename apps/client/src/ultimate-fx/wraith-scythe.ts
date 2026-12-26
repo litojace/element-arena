@@ -108,6 +108,7 @@ export function scytheHeld(
     ready = clamp01((p.long / 90 - 0.29) / 0.6),
     mix = (a: number, b: number, k: number) => a + (b - a) * k;
   let at = rest;
+
   if (blow && blow.t < RESTED) {
     const { t, side } = blow,
       // It never reaches less far down than from a hood that has climbed.
@@ -129,7 +130,13 @@ export function scytheHeld(
       foot: mix(rest.foot, swung.foot, k),
       blade: {
         x: mix(rest.blade.x, swung.blade.x, k),
-        y: mix(rest.blade.y, swung.blade.y, k),
+        // Back on its shoulder it turns over quickly: edge on, it would be
+        // a splinter lying on the cloak.
+        y: mix(
+          rest.blade.y,
+          swung.blade.y,
+          t < SWEEP / 2 ? k : smoothstep(0.55, 0.98, k),
+        ),
       },
       hand: mix(rest.hand, swung.hand, k),
     };
@@ -163,8 +170,9 @@ export function scythe(g: Pen, hold: Hold, alpha: number) {
     }),
     back = [at(-0.12, 5), at(0.3, 11), at(0.66, 6), at(1, -9)],
     edge = [at(0.62, -3), at(0.3, 0), at(-0.08, -5)];
+  // Its ink goes round the foot of the pole as well.
   g.lineStyle(6.6, WRAITH.ink, alpha);
-  line(g, foot, head);
+  line(g, { x: foot.x - up.x * 1.7, y: foot.y - up.y * 1.7 }, head);
   g.lineStyle(3.2, 0x8a6f9e, alpha);
   line(g, foot, head);
   g.lineStyle(3.8, WRAITH.ink, alpha).strokePoints(
@@ -173,6 +181,11 @@ export function scythe(g: Pen, hold: Hold, alpha: number) {
     true,
   );
   g.fillStyle(WRAITH.steelDark, alpha).fillPoints([...back, ...edge], true);
+  // Seen edge on it has no width to fill: a bar of steel, not only its ink.
+  g.lineStyle(1.8, WRAITH.steel, alpha).strokePoints(
+    [at(-0.02, 1), at(0.31, 4), at(0.64, 1), at(0.97, -8.4)],
+    false,
+  );
   g.fillStyle(WRAITH.steel, alpha).fillPoints(
     [at(0, 1), at(0.32, 5), at(0.66, 1), at(1, -9), ...edge],
     true,

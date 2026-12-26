@@ -12,6 +12,7 @@ import { fxFor, type Fx } from "../fx-engine";
 import { TAU, ease, hash, type Follow, type G, type Shot } from "../fx-kits";
 import { clamp01, pop } from "../skins/fx-timing";
 import { chargeArrows, chargeLane } from "./charge-lane";
+import { standHidingNoOne } from "./fighter-spots";
 import { SQ, floorRing, footShade, onRing, type Pt } from "./solids";
 import { comesIn } from "./still-fade";
 
@@ -438,7 +439,8 @@ export function landslideBreaks(
       floorRing(fx.floorSolid, at, r, 7, INK, 0.55 * edge);
       floorRing(fx.floorSolid, at, r, 3.4, SAND, edge);
     });
-    const things: { y: number; draw: (g: G) => void }[] = [];
+    const things: { y: number; draw: (g: G) => void }[] = [],
+      fighters = [...fx.fighters()];
     for (const h of heaps) {
       // Seen end on at the sides: narrow there, so none lies past the edge.
       const broad = 0.45 + 0.55 * Math.abs(Math.sin(h.a)),
@@ -473,9 +475,16 @@ export function landslideBreaks(
               ? Math.sin(((go - 0.55) / 0.3) * Math.PI) * s.high * 0.25
               : 0,
         foot = onRing(x, y, 14 + out, s.a),
+        middle = foot.y - s.r * 0.7 - hop,
         turn = (out / s.r) * (Math.cos(s.a) < 0 ? -1 : 1) + s.a;
       things.push({
-        y: foot.y,
+        // It rolls behind whoever it would pass before: over nobody's face.
+        y: standHidingNoOne(fighters, foot.y, {
+          left: foot.x - s.r,
+          right: foot.x + s.r,
+          top: middle - s.r,
+          bottom: middle + s.r,
+        }),
         draw: (g) => {
           footShade(
             fx,
@@ -486,7 +495,7 @@ export function landslideBreaks(
           );
           boulder(
             g,
-            { x: foot.x, y: foot.y - s.r * 0.7 - hop },
+            { x: foot.x, y: middle },
             s.r,
             turn,
             Math.min(1, left * 1.6),
