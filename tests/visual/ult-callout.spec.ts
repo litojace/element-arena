@@ -26,6 +26,7 @@ const SIZES = [
   { name: "desktop", width: 1440, height: 900, phone: false },
 ];
 type Size = (typeof SIZES)[number];
+const IPAD: Size = { name: "ipad", width: 1180, height: 820, phone: true };
 
 interface Seat {
   id: string;
@@ -36,8 +37,10 @@ interface Seat {
   skin?: string;
 }
 interface Scene {
-  mode: "duel" | "teams";
+  mode: "duel" | "teams" | "raid";
   arena?: string;
+  /** A raid's boss, in place of a mode's court. */
+  boss?: string;
   seats: Seat[];
   /** Who casts, one right after another. */
   cast: string[];
@@ -122,6 +125,22 @@ const SCENES: Record<string, Scene> = {
     cast: ["me", "p2", "p3", "p4"],
   },
 };
+/** Your cast against a raid court's top wall, where its name would run into
+ * the boss's bars. */
+const RAID = (boss: string, character: string): Scene => ({
+  mode: "raid",
+  boss,
+  seats: [
+    { id: "me", x: 700, y: 30, character },
+    { id: "p2", x: 480, y: 420 },
+  ],
+  cast: ["me"],
+});
+const RAIDS: Record<string, Scene> = {
+  raid: RAID("grumblecrag", "glacelle"),
+  // Two bosses: the tallest bars.
+  "raid-twins": RAID("storm-twins", "cindrake"),
+};
 interface Case {
   scene: string;
   size: Size;
@@ -134,6 +153,9 @@ interface Case {
 const CASES: Case[] = [
   ...SIZES.flatMap((size) =>
     Object.keys(SCENES).map((scene) => ({ scene, size })),
+  ),
+  ...[SIZES[0], SIZES[2], IPAD].flatMap((size) =>
+    Object.keys(RAIDS).map((scene) => ({ scene, size })),
   ),
   // The longest names of each script.
   { scene: "teams", size: SIZES[0], lang: "vi", me: "halcyra" },
@@ -246,7 +268,8 @@ function problems(page: Page, cast: string[]) {
     const z = (e: Element) => Number(getComputedStyle(e).zIndex);
     const game = document.getElementById("game")!.getBoundingClientRect();
     const pad = document.querySelector<HTMLElement>(".touch-pad"),
-      hud = document.getElementById("hud")!;
+      hud = document.getElementById("hud")!,
+      raidHud = document.getElementById("raid-hud");
     [...document.querySelectorAll(".ult-callout")].forEach((el, n) => {
       const name = el.querySelector<HTMLElement>(".ult-callout-name")!,
         words = name.getBoundingClientRect();
@@ -276,7 +299,11 @@ function problems(page: Page, cast: string[]) {
         head = place.f + game.top - (letters * scale) / 2,
         foot = head + letters * scale;
       let lowered = false;
-      for (const over of [hud, document.getElementById("phase-label")]) {
+      for (const over of [
+        hud,
+        document.getElementById("phase-label"),
+        raidHud,
+      ]) {
         const r = over?.getBoundingClientRect();
         if (!r?.height || r.left > right || r.right < left) continue;
         if (r.bottom > head + 1) say(`is behind the score (${at(r)})`);
@@ -303,6 +330,8 @@ function problems(page: Page, cast: string[]) {
       }
       if (hud.classList.contains("hud-badge") && z(el) >= z(hud))
         say(`is layered over the score (${z(hud)})`);
+      if (raidHud && z(el) >= z(raidHud))
+        say(`is layered over the raid's bars (${z(raidHud)})`);
       if (pad && getComputedStyle(pad).display !== "none" && z(el) >= z(pad))
         say("is over the touch controls");
     });
@@ -321,7 +350,7 @@ async function savePicture(page: Page, info: TestInfo, name: string) {
 
 for (const c of CASES) {
   const { size, lang = "en" } = c,
-    scene = SCENES[c.scene];
+    scene = SCENES[c.scene] ?? RAIDS[c.scene];
   const title = [
     c.scene,
     lang,
@@ -353,9 +382,15 @@ for (const c of CASES) {
       await exposeBattleGame(page, "__ultGame");
       const errors = await openHub(page);
       await page.evaluate(
-        ({ mode, arena }) =>
-          (window as any).__room("pvp", { mode, phase: "playing", arena }),
-        { mode: scene.mode, arena: scene.arena ?? "classic" },
+        ({ mode, arena, boss }) =>
+          boss
+            ? (window as any).__room("raid", { boss })
+            : (window as any).__room("pvp", { mode, phase: "playing", arena }),
+        {
+          mode: scene.mode,
+          arena: scene.arena ?? "classic",
+          boss: scene.boss,
+        },
       );
       await seat(page, scene, c.me);
       await openPlayPanel(page);
