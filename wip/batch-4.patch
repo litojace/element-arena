@@ -96,21 +96,22 @@ index c141b28a..a2e4ff29 100644
      : { free: right, holding: left };
  }
 diff --git a/apps/client/src/skins/tailored/chest.ts b/apps/client/src/skins/tailored/chest.ts
-index 8c43298e..a62e81cb 100644
+index 8c43298e..133dd762 100644
 --- a/apps/client/src/skins/tailored/chest.ts
 +++ b/apps/client/src/skins/tailored/chest.ts
-@@ -32,6 +32,10 @@ interface Chest {
+@@ -32,6 +32,11 @@ interface Chest {
     * so what is slung on the back lies over it, on one picture with the collar
     * and over that too. Its cloak goes on the garment. */
    ownWings?: boolean;
-+  /** What is on its back is strapped on over the collar (Wombolder's boiler):
++  /** What is on its back is strapped or grown over the collar (Wombolder's boiler,
++   * Mossloth's garden):
 +   * from behind, the collar and what is on its shoulders go on the garment, and
 +   * the front's drawing turned round serves both views, as with backTurned. */
 +  strapped?: boolean;
    /** How far under the kit's place its collar and what is on its shoulders sit
     * in profile, for a jaw that hangs low there. */
    lower?: number;
-@@ -55,6 +59,7 @@ export const dressedChest = (
+@@ -55,6 +60,7 @@ export const dressedChest = (
      backTurned,
      armsOver,
      ownWings,
@@ -118,7 +119,7 @@ index 8c43298e..a62e81cb 100644
      lower = 0,
    }: Chest,
  ): TailoredLayers => {
-@@ -74,6 +79,11 @@ export const dressedChest = (
+@@ -74,6 +80,11 @@ export const dressedChest = (
          : { body: { over: (k: Kit) => garment(k) + collared(k) } }),
        ...hung,
      };
@@ -131,25 +132,27 @@ index 8c43298e..a62e81cb 100644
      return {
        body: { over: garment },
 diff --git a/apps/client/src/skins/tailored/index.ts b/apps/client/src/skins/tailored/index.ts
-index 97d1f2c9..3a5a4332 100644
+index 97d1f2c9..3ea9b2f2 100644
 --- a/apps/client/src/skins/tailored/index.ts
 +++ b/apps/client/src/skins/tailored/index.ts
-@@ -21,6 +21,10 @@ import { ARCGLAZE } from "./goldmend/coilemur";
+@@ -21,6 +21,11 @@ import { ARCGLAZE } from "./goldmend/coilemur";
  import { HALO_HERALD } from "./goldmend/halcyra";
  import { EMBERKILN } from "./goldmend/pyranda";
  import { DAWNGLAZE } from "./goldmend/sunbara";
 +import { RIFT_DUELIST } from "./void/astrabun";
++import { BLIGHT_SENTINEL } from "./void/mossloth";
 +import { THORN_WARDEN } from "./void/pangrove";
 +import { ABYSS_STALKER } from "./void/shadopus";
 +import { IRON_JUGGERNAUT } from "./void/wombolder";
  import { VOLT_EXECUTIONER } from "./void/coilemur";
  import { NIGHTFEATHER } from "./void/halcyra";
  import { ASHEN_WARLORD } from "./void/pyranda";
-@@ -78,6 +82,10 @@ offerTailored("terradon-world-shell", OBSIDIAN_BULWARK);
+@@ -78,6 +83,11 @@ offerTailored("terradon-world-shell", OBSIDIAN_BULWARK);
  offerTailored("terradon-goldmend", MENDED_MOUNTAIN);
  offerTailored("duskveil-eclipse", CRIMSON_SOVEREIGN);
  offerTailored("duskveil-goldmend", CRESCENT_VESSEL);
 +offerTailored("astrabun-full-moon", RIFT_DUELIST);
++offerTailored("mossloth-moonbloom", BLIGHT_SENTINEL);
 +offerTailored("pangrove-evergrove", THORN_WARDEN);
 +offerTailored("shadopus-nebula", ABYSS_STALKER);
 +offerTailored("wombolder-saturnine", IRON_JUGGERNAUT);
@@ -904,6 +907,634 @@ index 00000000..134d0eb8
 +/** Its sign, a keyhole round (0, 0): every cut it makes is a door. */
 +export const KEYHOLE =
 +  "M0 -10Q7 -10 7 -3.4Q7 0.6 3.6 2.6L6 12H-6L-3.6 2.6Q-7 0.6 -7 -3.4Q-7 -10 0 -10Z";
+diff --git a/apps/client/src/skins/tailored/void/mossloth/armor.ts b/apps/client/src/skins/tailored/void/mossloth/armor.ts
+new file mode 100644
+index 00000000..6d2e893b
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/mossloth/armor.ts
+@@ -0,0 +1,99 @@
++import { group, mirrored, ribbon } from "../../../../champion-redesign/kit";
++import type { Spine } from "../../../../champion-redesign/plush/materials";
++import { harness, type BreastCut } from "../../armor/harness";
++import { opening, plate } from "../../armor/steel";
++import type { Kit, Piece, TailorView } from "../../types";
++import { BARK, bracket, FELT, grain, mushroom } from "./deadwood";
++
++/** A slab of bark for a breastplate, torn along its foot. */
++const BREAST: BreastCut = {
++  front:
++    "M78 111Q100 121 122 111Q131 121 131.6 133Q131 145 126 154L118 149L111 159L102 151L93 158L86 150L77 154Q69 145 68.4 133Q69 121 78 111Z",
++  side: "M80 112Q98 120 113 112Q116 124 115 137L113 153L106 149L98 158L90 151L82 156L75 149Q69 143 69.6 133Q71 121 80 112Z",
++  sideBack:
++    "M109 112Q121 114 126.4 127Q130.4 138 128.4 149L121 146L114 152Q107 132 109 112Z",
++};
++/** The rings of the tree, and in the middle a hollow with its light. */
++const knothole = (k: Kit) =>
++  grain("M-17 0Q-16 -13 0 -13Q17 -13 17 1Q16 13 1 13Q-11 13 -12 2") +
++  opening(
++    k,
++    "hole",
++    BARK,
++    "M-7 0Q-6 -8 0 -8Q7 -8 7.6 0Q7 8 0 8Q-7 8 -7 0Z",
++    [0, 0, 9],
++  );
++/** Roots that hang from its belt. */
++const HANGING: readonly Spine[] = [
++  [
++    [76, 150, 6],
++    [72, 160, 5],
++    [75, 170, 2.6],
++  ],
++  [
++    [124, 150, 6],
++    [128, 160, 5],
++    [125, 170, 2.6],
++  ],
++  [
++    [90, 152, 6],
++    [89, 164, 5],
++    [93, 174, 2.6],
++  ],
++  [
++    [110, 152, 6],
++    [112, 163, 5],
++    [108, 172, 2.6],
++  ],
++];
++const roots = (k: Kit, dir: TailorView["dir"]) =>
++  (dir === "left" ? HANGING.slice(1) : HANGING)
++    .map((spine, i) => {
++      const [x, y] = spine[0]!,
++        [, end] = spine[2]!;
++      return plate(k, `hang${i}`, ribbon(spine), BARK, {
++        span: [x - 5, y, x + 6, end],
++        rim: 1.1,
++      });
++    })
++    .join("");
++export const armor =
++  (view: TailorView): Piece =>
++  (k) =>
++    harness(k, { steel: BARK, quilt: FELT }, view, {
++      breast: BREAST,
++      emblem: (k, side) =>
++        group(
++          knothole(k),
++          side ? "translate(86 135) scale(.64 1)" : "translate(100 135)",
++        ),
++      hung: roots,
++    });
++
++/** Shelves of fungus for pauldrons, one more on top at each stage. */
++const SHELVES = [
++  { x: 131, y: 126, turn: 14, size: 1.12 },
++  { x: 136, y: 113, turn: 20, size: 0.9 },
++  { x: 140, y: 102, turn: 24, size: 0.7 },
++] as const;
++const pauldron = (k: Kit, name: string, stage: number) =>
++  SHELVES.slice(0, stage)
++    .map(({ x, y, turn, size }, i) =>
++      group(
++        bracket(k, `${name}${i}`),
++        `translate(${x} ${y}) rotate(${turn}) scale(${size})`,
++      ),
++    )
++    .join("");
++export const shoulders =
++  ({ dir, stage }: TailorView): Piece =>
++  (k) =>
++    dir === "left"
++      ? group(bracket(k, "pn"), "translate(108 126) scale(.98 1)") +
++        (stage < 2
++          ? ""
++          : group(
++              mushroom(k, "pm"),
++              "translate(122 116) rotate(24) scale(.62)",
++            ))
++      : pauldron(k, "pr", stage) + mirrored(pauldron(k, "pl", stage));
+diff --git a/apps/client/src/skins/tailored/void/mossloth/branches.ts b/apps/client/src/skins/tailored/void/mossloth/branches.ts
+new file mode 100644
+index 00000000..fe26bb17
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/mossloth/branches.ts
+@@ -0,0 +1,57 @@
++import {
++  group,
++  line,
++  mirrored,
++  ribbon,
++} from "../../../../champion-redesign/kit";
++import type { Spine } from "../../../../champion-redesign/plush/materials";
++import { plate } from "../../armor/steel";
++import { fromBehindToo } from "../../pair";
++import type { Kit, Piece, TailorView } from "../../types";
++import { BARK, bracket, grain, INK, mushroom } from "./deadwood";
++
++/**
++ * Stage III: what is left of the wood it watches grows from its back, two dead
++ * boughs, and on every twig a mushroom that lights the way.
++ */
++const BOUGH: Spine = [
++  [108, 142, 9],
++  [146, 126, 8.4],
++  [168, 92, 7.4],
++  [172, 52, 6],
++  [160, 16, 4],
++];
++const TWIGS =
++  "M160 107Q176 106 187 98M170 74Q184 68 191 54M172 48Q188 36 187 18M168 34Q156 22 142 22M160 16Q158 6 162 -2";
++const LIGHTS = [
++  { x: 188, y: 92, turn: 14, size: 0.9 },
++  { x: 193, y: 48, turn: 12, size: 1 },
++  { x: 188, y: 10, turn: 10, size: 1.06 },
++  { x: 137, y: 14, turn: -16, size: 0.9 },
++  { x: 162, y: -10, turn: 2, size: 1.2 },
++] as const;
++const bough = (k: Kit, name: string) =>
++  line(TWIGS, INK, 8) +
++  line(TWIGS, BARK.base, 4.8) +
++  line(TWIGS, BARK.light, 1.3, 0.7) +
++  LIGHTS.map(({ x, y, turn, size }, i) =>
++    group(
++      mushroom(k, `${name}m${i}`),
++      `translate(${x} ${y}) rotate(${turn}) scale(${size})`,
++    ),
++  ).join("") +
++  plate(k, name, ribbon(BOUGH), BARK, {
++    span: [134, 60, 178, 84],
++    rim: 1.4,
++    inner: grain("M130 132Q156 120 166 86M171 78Q171 54 164 32"),
++  }) +
++  group(bracket(k, `${name}s`), "translate(158 116) rotate(-8) scale(.66)");
++export const boughs =
++  ({ dir }: TailorView): Piece =>
++  (k) =>
++    dir === "left"
++      ? group(
++          bough(k, "bn"),
++          "translate(124 142) scale(.84 .94) translate(-112 -142)",
++        )
++      : fromBehindToo(dir, bough(k, "br") + mirrored(bough(k, "bl")));
+diff --git a/apps/client/src/skins/tailored/void/mossloth/deadwood.ts b/apps/client/src/skins/tailored/void/mossloth/deadwood.ts
+new file mode 100644
+index 00000000..78a4c3f3
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/mossloth/deadwood.ts
+@@ -0,0 +1,125 @@
++import {
++  dot,
++  flat,
++  group,
++  line,
++  path,
++} from "../../../../champion-redesign/kit";
++import { plate, type Steel } from "../../armor/steel";
++import { fabric } from "../../fabric";
++import type { Kit } from "../../types";
++
++/** The Blight Sentinel's armor: wood dead so long that it turned to iron. */
++export const BARK: Steel = {
++  deep: "#12110c",
++  base: "#4a4236",
++  light: "#a3967d",
++  edge: "#efe4ca",
++  rune: "#3affc0",
++  hot: "#e6fff6",
++};
++export const INK = "#0a0b08";
++/** The moss-gray coat under it. */
++export const FELT = fabric("hemp", "#3d4a3f", {
++  light: "#7f9280",
++  deep: "#161d17",
++});
++/** Bark's grain: long cracks, each with its lit lip. */
++export const grain = (d: string) =>
++  line(d, BARK.deep, 2.4, 0.9) +
++  group(line(d, BARK.light, 0.9, 0.7), "translate(1.3 .4)");
++
++export interface Crystal {
++  x: number;
++  y: number;
++  tall: number;
++  half: number;
++  turn: number;
++}
++/** A crystal from its foot at (x, y): two faces, a ridge, its light inside. */
++export const crystal = (
++  k: Kit,
++  name: string,
++  { x, y, tall, half, turn }: Crystal,
++) => {
++  const shoulder = -tall * 0.72;
++  return group(
++    k.form(
++      `M${-half * 0.7} 3L${-half} ${shoulder}L${-half * 0.1} ${-tall}L${half} ${shoulder + 3}L${half * 0.7} 3Z`,
++      k.linear(
++        name,
++        [0, 3, 0, -tall],
++        [
++          [0, "#0e6f58"],
++          [0.45, BARK.rune],
++          [1, BARK.hot],
++        ],
++      ),
++      flat(
++        `M${half * 0.1} 3L${half * 0.2} ${shoulder + 4}L${-half * 0.1} ${-tall}L${half} ${shoulder + 3}L${half * 0.7} 3Z`,
++        "#0b8f6e",
++        0.6,
++      ) +
++        line(
++          `M${-half * 0.62} ${-tall * 0.1}L${-half * 0.68} ${shoulder + 2}`,
++          "#ffffff",
++          1.8,
++          0.9,
++        ),
++    ),
++    `translate(${x} ${y}) rotate(${turn})`,
++  );
++};
++/** A shelf of bracket fungus, seen a little from above, its gills alight. */
++export const bracket = (k: Kit, name: string) => {
++  const cap = "M-17 0Q-18 -12 0 -13Q18 -12 17 0Q9 4.6 0 4.6Q-9 4.6 -17 0Z";
++  return (
++    path(
++      "M-15 0Q-9 10 0 10Q9 10 15 0Z",
++      k.linear(
++        `${name}g`,
++        [0, 2, 0, 10],
++        [
++          [0, BARK.hot],
++          [1, BARK.rune],
++        ],
++      ),
++      ' stroke-width="1.8"',
++    ) +
++    line("M-8 4L-5 8.6M0 5V9.6M8 4L5 8.6", "#0b7a5e", 1.4) +
++    plate(k, name, cap, BARK, {
++      span: [-14, -10, 14, 4],
++      rim: 1.2,
++      inner:
++        line(
++          "M-13 -1.6Q-12 -8.6 0 -9.4Q12 -8.6 13 -1.6",
++          "#d9c8a0",
++          2.4,
++          0.75,
++        ) + line("M-8 -0.4Q-7 -5 0 -5.4Q7 -5 8 -0.4", BARK.deep, 2, 0.8),
++    })
++  );
++};
++/** A little mushroom that glows, its cap's foot at (0, 0). */
++export const mushroom = (k: Kit, name: string) =>
++  path(
++    "M-3 1Q-2.4 8 -4.4 14H4.4Q2.4 8 3 1Z",
++    "#d8e8d6",
++    ' stroke-width="1.8"',
++  ) +
++  k.form(
++    "M-13 0Q-13.6 -13 0 -16Q13.6 -13 13 0Q7 4 0 4Q-7 4 -13 0Z",
++    k.radial(
++      name,
++      [-4, -9, 20],
++      [
++        [0, BARK.hot],
++        [0.45, BARK.rune],
++        [1, "#0c6f5a"],
++      ],
++    ),
++    dot(-5, -8, 2.4, 2, "#ffffff", 0.95) +
++      dot(4.6, -9.4, 1.8, 1.5, "#ffffff", 0.9) +
++      dot(1, -3.6, 1.9, 1.5, "#ffffff", 0.85) +
++      dot(9, -3.4, 1.4, 1.2, "#ffffff", 0.8),
++  );
+diff --git a/apps/client/src/skins/tailored/void/mossloth/index.ts b/apps/client/src/skins/tailored/void/mossloth/index.ts
+new file mode 100644
+index 00000000..762a6cfb
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/mossloth/index.ts
+@@ -0,0 +1,67 @@
++import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
++import type { ArmRest } from "../../../../champion-redesign/plush/arm-rest";
++import { armoredArms } from "../../armor/arms";
++import { gorget } from "../../armor/harness";
++import { sabaton } from "../../armor/limbs";
++import { dressedChest } from "../../chest";
++import type { TailoredCostume } from "../../types";
++import { armor, shoulders } from "./armor";
++import { boughs } from "./branches";
++import { BARK, FELT, INK } from "./deadwood";
++import { staff } from "./staff";
++import { headgear } from "./stump";
++
++/** In profile its own far arm is out of sight; this one has the staff. */
++const ARMS: ArmRest = {
++  ...ARM_POSES.mossloth,
++  far: {
++    spine: [
++      [88, 124, 8],
++      [80, 132, 8.2],
++      [74.4, 142, 8.2],
++      [71.4, 151.6, 8.6],
++      [70.4, 158.4, 7.8],
++    ],
++    wrist: 0.8,
++    smooth: true,
++  },
++};
++
++/**
++ * Mossloth "Blight Sentinel": the night watch of a wood that died. It hasn't
++ * been told. A hollow stump for a helm, bark for plate, shelves of fungus on
++ * its shoulders, its garden and the snail in it kept, and Long Watch, a staff.
++ *
++ * - Stage I: the helm and its crystals, the harness, the staff.
++ * - Stage II: more fungus, a mushroom on the helm, two crystals in the staff.
++ * - Stage III: two dead boughs behind it, a light on every twig.
++ */
++export const BLIGHT_SENTINEL: TailoredCostume = {
++  whole: true,
++  headdress: true,
++  dress(view) {
++    const side = view.dir === "left",
++      { armL, armR } = armoredArms(view, {
++        poses: ARMS,
++        sleeve: { fabric: FELT, ink: INK, ease: [1.4, 1.4, 1.2] },
++        steel: BARK,
++        weapon: staff(view),
++      });
++    return {
++      // Its long hooks would hang out under the gloves like bones.
++      armL: { ...armL, keep: "" },
++      armR: { ...armR, keep: "" },
++      ...headgear(view),
++      legL: { over: (k) => sabaton(k, "shoe", side ? 88 : 83, BARK) },
++      legR: { over: (k) => sabaton(k, "shoe", side ? 112 : 117, BARK) },
++      ...dressedChest(view, {
++        garment: armor(view),
++        shoulders: shoulders(view),
++        neck: gorget(view, BARK),
++        // The garden grows over the collar, or it would cut the snail in two.
++        strapped: true,
++        ...(view.stage > 2 && { back: boughs(view), backTurned: true }),
++      }),
++    };
++  },
++};
+diff --git a/apps/client/src/skins/tailored/void/mossloth/staff.ts b/apps/client/src/skins/tailored/void/mossloth/staff.ts
+new file mode 100644
+index 00000000..484104e0
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/mossloth/staff.ts
+@@ -0,0 +1,74 @@
++import { group, line, ribbon } from "../../../../champion-redesign/kit";
++import type { Spine } from "../../../../champion-redesign/plush/materials";
++import { heldUp } from "../../../free-paw";
++import type { Weapon } from "../../armor/gauntlet";
++import { plate } from "../../armor/steel";
++import { livingLight } from "../../glow";
++import type { Kit, TailorView } from "../../types";
++import { BARK, crystal, INK } from "./deadwood";
++
++/**
++ * Long Watch, its staff: a root pulled up whole, still closed round the crystal
++ * that it found. The top of the haft is at (0, 0).
++ */
++const FINGER: Spine = [
++  [0, 4, 5],
++  [11, -5, 5],
++  [14, -19, 4.4],
++  [8, -30, 3.2],
++  [2, -33, 2],
++];
++const turned = (spine: Spine): Spine =>
++  spine.map(([x, y, r]) => [-x, y * 0.86, r]);
++const head = (k: Kit, stage: number) =>
++  livingLight(
++    crystal(k, "gem", { x: 0, y: -4, tall: 30, half: 8, turn: 0 }) +
++      (stage < 2
++        ? ""
++        : crystal(k, "gem2", { x: 5, y: -4, tall: 21, half: 5, turn: 30 })) +
++      (stage < 3
++        ? ""
++        : crystal(k, "gem3", { x: -5, y: -4, tall: 22, half: 5, turn: -32 })),
++    BARK.rune,
++  ) +
++  plate(k, "fr", ribbon(FINGER), BARK, {
++    span: [-2, -20, 16, -14],
++    rim: 1.1,
++  }) +
++  plate(k, "fl", ribbon(turned(FINGER)), BARK, {
++    span: [-16, -18, 2, -12],
++    rim: 1.1,
++  });
++const haft = (up: number, down: number) => {
++  const d = `M0 ${down}Q-3 ${down * 0.5} 0 0Q2.6 ${-up * 0.5} 0 ${-up}`;
++  return (
++    line(`M-1 ${-up * 0.55}l-7 -5`, INK, 6) +
++    line(`M-1 ${-up * 0.55}l-7 -5`, BARK.base, 3) +
++    line(d, INK, 9.4) +
++    line(d, BARK.base, 6.2) +
++    line(d, BARK.light, 1.7, 0.75)
++  );
++};
++const HELD = {
++  down: { at: [66, 158], lean: -40, up: 40, down: 16, size: 1 },
++  up: { at: [134, 158], lean: 40, up: 40, down: 16, size: 1 },
++  left: { at: [70, 157], lean: -66, up: 28, down: 20, size: 0.9 },
++} as const;
++export const staff = ({ dir, stage }: TailorView): Weapon => {
++  const { at, lean, up, down, size } = HELD[dir],
++    grip = `translate(${at.join(" ")}) rotate(${lean})`;
++  return {
++    grip,
++    held: (k) =>
++      heldUp(
++        group(
++          haft(up, down) +
++            group(
++              head(k, stage),
++              `translate(0 ${-up}) scale(${size * (0.92 + stage * 0.08)})`,
++            ),
++          grip,
++        ),
++      ),
++  };
++};
+diff --git a/apps/client/src/skins/tailored/void/mossloth/stump.ts b/apps/client/src/skins/tailored/void/mossloth/stump.ts
+new file mode 100644
+index 00000000..0b4256e4
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/mossloth/stump.ts
+@@ -0,0 +1,170 @@
++import {
++  flat,
++  group,
++  line,
++  mirrored,
++  ribbon,
++} from "../../../../champion-redesign/kit";
++import type { Spine } from "../../../../champion-redesign/plush/materials";
++import { opening, plate, rivets } from "../../armor/steel";
++import type { Kit, TailoredLayers, TailorView } from "../../types";
++import { BARK, crystal, grain, mushroom, type Crystal } from "./deadwood";
++
++/**
++ * A hollow stump for a helm, broken off high up. Its light is still on inside,
++ * and crystals grow in it, its old crest; two of its roots curl at the sides
++ * like a ram's horns.
++ */
++const BROKEN =
++  "L55 39L65 47L71 31L83 44L93 29L104 43L115 28L124 44L136 32L138 47L147 41L143 60";
++const STUMP: Record<TailorView["dir"], string> = {
++  down: `M50 106Q46 78 58 60${BROKEN}Q154 78 150 106L140 100Q138 85 124 80Q100 75.6 76 80Q62 85 60 100Z`,
++  left: "M57 89Q55 68 63 57L59 38L70 46L78 30L90 43L101 28L112 43L124 30L131 46L144 38L142 57Q153 74 149 98Q149 111 154 118Q140 125 126 121Q120 108 114 97Q106 86 92 82.6Q74 79 57 89Z",
++  up: `M50 104Q46 78 58 60${BROKEN}Q154 78 150 104Q150 112 144 116Q122 123 100 123Q78 123 56 116Q50 112 50 104Z`,
++};
++/** The far side of the break, and the light that comes up out of it. */
++const HOLLOW = {
++  round: "M58 56L62 30L74 38L84 22L96 34L108 20L118 35L130 23L140 34L142 56Z",
++  left: "M62 54L66 30L78 38L88 22L100 34L112 21L122 35L134 26L142 54Z",
++};
++const GRAIN = {
++  down: "M64 62Q62 72 63 82M78 52Q76 64 77 74M100 48Q99 60 100 71M121 52Q123 64 122 74M136 62Q138 72 137 82",
++  left: "M70 52Q67 64 68 78M88 48Q86 62 87 76M106 48Q107 64 109 82M122 50Q126 72 128 96M135 54Q141 78 141 106",
++  up: "M64 60Q58 82 62 108M78 50Q74 78 77 114M100 48Q98 66 99 78M100 104V118M121 50Q126 78 123 114M136 60Q142 82 138 108",
++};
++const CROWNED: Record<"round" | "left", readonly Crystal[]> = {
++  round: [
++    { x: 84, y: 48, tall: 26, half: 5.6, turn: -22 },
++    { x: 117, y: 48, tall: 28, half: 6, turn: 20 },
++    { x: 100, y: 48, tall: 38, half: 7.6, turn: -2 },
++  ],
++  left: [
++    { x: 90, y: 48, tall: 26, half: 5.6, turn: -20 },
++    { x: 118, y: 48, tall: 28, half: 6, turn: 24 },
++    { x: 104, y: 48, tall: 38, half: 7.6, turn: 3 },
++  ],
++};
++const ROOT: Record<"round" | "left", Spine> = {
++  round: [
++    [138, 72, 9.4],
++    [155, 63, 9.2],
++    [169, 72, 8.4],
++    [172, 89, 7.2],
++    [162, 100, 5.8],
++    [152, 95, 4.4],
++    [155, 87, 3],
++  ],
++  left: [
++    [107, 86, 3.6],
++    [114, 72, 8.4],
++    [132, 64, 9.8],
++    [148, 76, 9],
++    [149, 94, 7.8],
++    [137, 104, 6.2],
++    [127, 98, 4.6],
++    [130, 90, 3.2],
++  ],
++};
++const TWIG = {
++  round: "M164 66Q172 58 170 48M170 58Q176 56 180 50",
++  left: "M143 69Q152 60 150 49M150 60Q156 58 160 52",
++};
++const root = (k: Kit, name: string, cut: keyof typeof ROOT) =>
++  line(TWIG[cut], "#0a0b08", 6) +
++  line(TWIG[cut], BARK.base, 3.2) +
++  plate(k, name, ribbon(ROOT[cut]), BARK, {
++    span: cut === "left" ? [120, 62, 146, 104] : [142, 62, 170, 102],
++    rim: 1.4,
++    inner: grain(
++      cut === "left"
++        ? "M113 78Q120 66 136 69Q147 76 145 90Q143 98 137 101"
++        : "M142 70Q157 62 165 74Q168 88 160 96M147 77Q157 72 161 80",
++    ),
++  });
++/** A knot in the back of it, for a window. */
++const knot = (k: Kit) =>
++  plate(
++    k,
++    "knot",
++    "M-13 0Q-12 -14 0 -14Q12 -14 13 0Q12 14 0 14Q-12 14 -13 0Z",
++    BARK,
++    {
++      span: [-10, -12, 10, 12],
++      rim: 1.6,
++    },
++  ) +
++  opening(
++    k,
++    "window",
++    BARK,
++    "M-8 0Q-7 -9 0 -9Q7 -9 8 0Q7 9 0 9Q-7 9 -8 0Z",
++    [0, 0, 10],
++  );
++const SHADE = {
++  down: "M61 98Q62 86 76 81Q100 76 124 81Q138 86 139 98Q134 88 122 86Q100 82 78 86Q66 88 61 98Z",
++  left: "M56 91Q76 79 94 84Q108 88 116 102L113 104Q102 91 88 88Q70 86 56 95Z",
++};
++export const headgear = ({ dir, stage }: TailorView): TailoredLayers => {
++  const cut = dir === "left" ? "left" : "round";
++  const hollow = (k: Kit) =>
++    plate(k, "hollow", HOLLOW[cut], BARK, {
++      span: [62, 24, 140, 54],
++      rim: 1.3,
++      inner: flat(
++        "M50 20H150V60H50Z",
++        k.linear(
++          "shine",
++          [0, 26, 0, 50],
++          [
++            [0, BARK.rune, 0],
++            [1, BARK.rune, 0.95],
++          ],
++        ),
++      ),
++    }) +
++    CROWNED[cut]
++      .map((one, i) =>
++        crystal(k, `cr${i}`, {
++          ...one,
++          tall: one.tall * (0.86 + stage * 0.08),
++        }),
++      )
++      .join("");
++  return {
++    head: {
++      ...(dir === "up" && { keep: "" }),
++      over: (k) =>
++        hollow(k) +
++        // Behind the stump from the front and the back; the near one side on.
++        (dir === "left"
++          ? ""
++          : root(k, "hr", "round") + mirrored(root(k, "hl", "round"))) +
++        (dir === "up" ? "" : flat(SHADE[dir], BARK.deep, 0.42)) +
++        plate(k, "stump", STUMP[dir], BARK, {
++          span: [58, 48, 144, 104],
++          rim: 1.8,
++          inner: grain(GRAIN[dir]),
++        }) +
++        (dir === "up" ? group(knot(k), "translate(100 91)") : "") +
++        (stage < 2
++          ? ""
++          : group(
++              mushroom(k, "cap"),
++              dir === "left"
++                ? "translate(74 52) rotate(-24) scale(.7)"
++                : dir === "up"
++                  ? "translate(131 52) rotate(20) scale(.7)"
++                  : "translate(69 53) rotate(-20) scale(.7)",
++            )) +
++        (dir === "left"
++          ? root(k, "hn", "left") +
++            rivets(BARK, [
++              [122, 113],
++              [138, 116],
++            ])
++          : ""),
++    },
++    ears: { keep: "" },
++    flame: { keep: "" },
++  };
++};
 diff --git a/apps/client/src/skins/tailored/void/pangrove/armor.ts b/apps/client/src/skins/tailored/void/pangrove/armor.ts
 new file mode 100644
 index 00000000..6cc3898c
