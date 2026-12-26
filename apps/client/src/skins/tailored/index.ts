@@ -1,4 +1,5 @@
 import { offerTailored } from "./preview";
+import { HUA_YUN } from "./hua-yun";
 import { KILNHEART } from "./goldmend/cindrake";
 import { FROSTGLAZE } from "./goldmend/glacelle";
 import { CELADON_TIDE } from "./goldmend/tidefin";
@@ -70,3 +71,7 @@ offerTailored("terradon-world-shell", OBSIDIAN_BULWARK);
 offerTailored("terradon-goldmend", MENDED_MOUNTAIN);
 offerTailored("duskveil-eclipse", CRIMSON_SOVEREIGN);
 offerTailored("duskveil-goldmend", CRESCENT_VESSEL);
+
+/** Whole collections drawn anew for 2.0, each listed in its own folder. */
+for (const [skin, costume] of Object.entries({ ...HUA_YUN }))
+  offerTailored(skin, costume);
