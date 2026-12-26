@@ -66,22 +66,24 @@ index c141b28a..a2e4ff29 100644
      : { free: right, holding: left };
  }
 diff --git a/apps/client/src/skins/tailored/index.ts b/apps/client/src/skins/tailored/index.ts
-index 97d1f2c9..cd65698b 100644
+index 97d1f2c9..b2efd455 100644
 --- a/apps/client/src/skins/tailored/index.ts
 +++ b/apps/client/src/skins/tailored/index.ts
-@@ -21,6 +21,7 @@ import { ARCGLAZE } from "./goldmend/coilemur";
+@@ -21,6 +21,8 @@ import { ARCGLAZE } from "./goldmend/coilemur";
  import { HALO_HERALD } from "./goldmend/halcyra";
  import { EMBERKILN } from "./goldmend/pyranda";
  import { DAWNGLAZE } from "./goldmend/sunbara";
 +import { RIFT_DUELIST } from "./void/astrabun";
++import { IRON_JUGGERNAUT } from "./void/wombolder";
  import { VOLT_EXECUTIONER } from "./void/coilemur";
  import { NIGHTFEATHER } from "./void/halcyra";
  import { ASHEN_WARLORD } from "./void/pyranda";
-@@ -78,6 +79,7 @@ offerTailored("terradon-world-shell", OBSIDIAN_BULWARK);
+@@ -78,6 +80,8 @@ offerTailored("terradon-world-shell", OBSIDIAN_BULWARK);
  offerTailored("terradon-goldmend", MENDED_MOUNTAIN);
  offerTailored("duskveil-eclipse", CRIMSON_SOVEREIGN);
  offerTailored("duskveil-goldmend", CRESCENT_VESSEL);
 +offerTailored("astrabun-full-moon", RIFT_DUELIST);
++offerTailored("wombolder-saturnine", IRON_JUGGERNAUT);
  offerTailored("coilemur-cometcaller", VOLT_EXECUTIONER);
  offerTailored("coilemur-goldmend", ARCGLAZE);
  offerTailored("halcyra-goldmend", HALO_HERALD);
@@ -828,3 +830,798 @@ index 00000000..134d0eb8
 +/** Its sign, a keyhole round (0, 0): every cut it makes is a door. */
 +export const KEYHOLE =
 +  "M0 -10Q7 -10 7 -3.4Q7 0.6 3.6 2.6L6 12H-6L-3.6 2.6Q-7 0.6 -7 -3.4Q-7 -10 0 -10Z";
+diff --git a/apps/client/src/skins/tailored/void/wombolder/armor.ts b/apps/client/src/skins/tailored/void/wombolder/armor.ts
+new file mode 100644
+index 00000000..5f5896f5
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/wombolder/armor.ts
+@@ -0,0 +1,116 @@
++import { group, line, mirrored } from "../../../../champion-redesign/kit";
++import { harness, type BreastCut } from "../../armor/harness";
++import { plate, rivets } from "../../armor/steel";
++import type { Kit, Piece, TailorView } from "../../types";
++import { BRASS, gauge, INK, IRON, OVERALLS } from "./iron";
++
++/** A breastplate round as a boiler, a gauge on it. */
++const BREAST: BreastCut = {
++  front:
++    "M78 111Q100 121 122 111Q131 121 131.6 134Q131 148 122 153Q111 157 100 157Q89 157 78 153Q69 148 68.4 134Q69 121 78 111Z",
++  side: "M80 112Q98 120 113 112Q116 124 115 137L114 152Q104 157 92 156Q76 154 71 145Q67 134 71.6 123Q75 116 80 112Z",
++  sideBack:
++    "M109 112Q121 114 126.4 127Q130.6 138 129 147.6Q121 151.6 111 151.4Q107 132 109 112Z",
++};
++/** What it clears the track with: slats that run together to a point. */
++const PLOW = {
++  front: "M73 149Q100 158 127 149L140 170L100 179L60 170Z",
++  side: "M72 150Q90 156 112 151L116 171L60 173Z",
++};
++const plow = (k: Kit, dir: TailorView["dir"]) => {
++  const side = dir === "left",
++    slats = side
++      ? "M80 154L69 172M89 155L82 172M98 155L95 172M106 154L107 171"
++      : "M82 153L70 172M91 155L85 175M100 156V178M109 155L115 175M118 153L130 172";
++  return (
++    plate(k, "plow", side ? PLOW.side : PLOW.front, IRON, {
++      span: [64, 150, 134, 176],
++      rim: 1.8,
++      inner: line(slats, INK, 5) + line(slats, IRON.light, 1.4, 0.85),
++    }) +
++    plate(
++      k,
++      "beam",
++      side
++        ? "M70 147Q90 154 114 149L114.6 155.6Q90 161 68.6 154Z"
++        : "M71 146.6Q100 156 129 146.6L131 153.6Q100 163.4 69 153.6Z",
++      BRASS,
++      { span: [70, 148, 130, 158], rim: 1.1 },
++    )
++  );
++};
++export const armor =
++  (view: TailorView): Piece =>
++  (k) =>
++    harness(k, { steel: IRON, quilt: OVERALLS }, view, {
++      breast: BREAST,
++      emblem: (k, side) =>
++        group(
++          gauge(k, "gauge", 9.6),
++          side ? "translate(84 134) scale(.62 1)" : "translate(100 134)",
++        ),
++      ...(view.dir !== "up" && { hung: plow }),
++    });
++
++/** On each shoulder a cap of plate; from Stage II a buffer stands out of it. */
++const DISC = "M0 -14A14 14 0 1 1 0 14A14 14 0 1 1 0 -14Z";
++const disc = (k: Kit, name: string, transform: string) =>
++  group(
++    plate(k, `${name}d`, DISC, IRON, { span: [-10, -11, 11, 11], rim: 1.8 }) +
++      plate(k, `${name}n`, "M0 -4A4 4 0 1 1 0 4A4 4 0 1 1 0 -4Z", BRASS, {
++        span: [-3, -3, 3, 3],
++        rim: 0.9,
++      }),
++    transform,
++  );
++const buffer = (k: Kit, name: string, stage: number) =>
++  line("M134 127L158 122", INK, 13) +
++  line("M134 127L158 122", BRASS.base, 9.2) +
++  line("M146 118L148 130M152 117L154 129", INK, 2.2) +
++  disc(
++    k,
++    name,
++    `translate(161 121) rotate(-12) scale(${stage < 3 ? ".5 1" : ".56 1.14"})`,
++  );
++const pauldron = (k: Kit, name: string, stage: number) =>
++  (stage < 2 ? "" : buffer(k, name, stage)) +
++  plate(
++    k,
++    `${name}b`,
++    "M115 125Q133 120 148 131Q149 140 144.6 147Q130 144 121 137Q116 132 115 125Z",
++    IRON,
++    { span: [116, 121, 147, 143], rim: 1.3 },
++  ) +
++  plate(
++    k,
++    `${name}a`,
++    "M110 121Q119 107 134 110.6Q148 115 150.6 131Q132 121.6 113 127Z",
++    IRON,
++    { span: [112, 109, 148, 129], rim: 1.6 },
++  ) +
++  rivets(
++    IRON,
++    [
++      [119, 119.4],
++      [132, 117],
++      [143, 124],
++    ],
++    1.5,
++  );
++export const shoulders =
++  ({ dir, stage }: TailorView): Piece =>
++  (k) =>
++    dir === "left"
++      ? group(
++          pauldron(k, "pn", 1),
++          "translate(108 126) scale(.8 .9) translate(-130 -121)",
++        ) +
++        // Its buffer points at the viewer.
++        (stage < 2
++          ? ""
++          : disc(
++              k,
++              "bn",
++              `translate(112 128) scale(${stage < 3 ? 0.76 : 0.86})`,
++            ))
++      : pauldron(k, "pr", stage) + mirrored(pauldron(k, "pl", stage));
+diff --git a/apps/client/src/skins/tailored/void/wombolder/boiler.ts b/apps/client/src/skins/tailored/void/wombolder/boiler.ts
+new file mode 100644
+index 00000000..01322a3f
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/wombolder/boiler.ts
+@@ -0,0 +1,185 @@
++import { dot, group, line, mirrored } from "../../../../champion-redesign/kit";
++import { opening, plate, rivets } from "../../armor/steel";
++import { fromBehindToo } from "../../pair";
++import type { Kit, Piece, TailorView } from "../../types";
++import { BRASS, INK, IRON } from "./iron";
++
++/**
++ * Its boulder is the boiler now: from behind the round smokebox door, strap
++ * hinges and all; side on the barrel, its bands and its dome. At Stage III two
++ * driving wheels stand at its sides, and the smoke goes up behind it.
++ */
++const circle = (r: number) =>
++  `M0 ${-r}A${r} ${r} 0 1 1 0 ${r}A${r} ${r} 0 1 1 0 ${-r}Z`;
++const around = (count: number, r: number, from = 0) =>
++  Array.from({ length: count }, (_, i) => {
++    const a = from + (i * 2 * Math.PI) / count;
++    return [
++      +(Math.sin(a) * r).toFixed(1),
++      +(-Math.cos(a) * r).toFixed(1),
++    ] as const;
++  });
++const STRAP = "M-25 -4.6H6Q11 0 6 4.6H-25Z";
++const door = (k: Kit) =>
++  group(
++    plate(k, "ring", circle(42), IRON, { span: [-34, -30, 34, 30], rim: 2 }) +
++      rivets(IRON, around(12, 36.4, 0.26), 2) +
++      opening(k, "seam", IRON, circle(31), [0, 0, 34]) +
++      plate(k, "door", circle(28), IRON, {
++        span: [-22, -20, 22, 20],
++        rim: 1.8,
++      }) +
++      [-12, 12]
++        .map((y, i) =>
++          group(
++            plate(k, `strap${i}`, STRAP, BRASS, {
++              span: [-24, -4, 8, 4],
++              rim: 1,
++            }) + rivets(IRON, [[-19, 0]], 1.6),
++            `translate(0 ${y})`,
++          ),
++        )
++        .join("") +
++      // The wheel that shuts it.
++      line(circle(8.6), INK, 6) +
++      line(circle(8.6), BRASS.light, 2.8) +
++      line("M0 0V-8M0 0L7 4M0 0L-7 4", INK, 4.4) +
++      line("M0 0V-8M0 0L7 4M0 0L-7 4", BRASS.light, 1.8) +
++      dot(0, 0, 3.4, 3.4, INK) +
++      dot(0, 0, 2, 2, IRON.rune),
++    "translate(100 134)",
++  );
++const BARREL =
++  "M102 98H150Q163 98 169 110Q174 121 174 132Q174 144 169 154Q163 166 150 166H104Q94 150 95 132Q95 112 102 98Z";
++const barrel = (k: Kit) =>
++  plate(k, "dome", "M118 101V92Q119 81 129 81Q139 81 140 92V101Z", BRASS, {
++    span: [118, 84, 140, 90],
++    rim: 1.4,
++  }) +
++  plate(k, "barrel", BARREL, IRON, { span: [112, 96, 136, 168], rim: 1.8 }) +
++  opening(k, "slot", IRON, "M112 134H120V152H112Z", [116, 143, 12]) +
++  [
++    ["b1", 127],
++    ["b2", 148],
++  ]
++    .map(([name, x]) =>
++      plate(
++        k,
++        name as string,
++        `M${+x! - 3.6} 97.4H${+x! + 3.6}Q${+x! + 6} 132 ${+x! + 3.6} 166.6H${+x! - 3.6}Q${+x! - 1.4} 132 ${+x! - 3.6} 97.4Z`,
++        BRASS,
++        { span: [0, 98, 0.1, 166], rim: 0.9 },
++      ),
++    )
++    .join("") +
++  rivets(
++    IRON,
++    [
++      [160, 109],
++      [165.6, 122],
++      [165.6, 142],
++      [160, 155],
++    ],
++    1.8,
++  );
++
++/** A driving wheel round (0, 0): nine spokes, a counterweight, the crank. */
++const SPOKES = around(9, 34)
++  .map(([x, y]) => `M${(x * 0.3).toFixed(1)} ${(y * 0.3).toFixed(1)}L${x} ${y}`)
++  .join("");
++const wheel = (k: Kit, name: string) => {
++  const rim = `${circle(46)}${circle(36)}`;
++  return (
++    line(SPOKES, INK, 8) +
++    line(SPOKES, IRON.base, 4.8) +
++    line(SPOKES, IRON.light, 1.5, 0.85) +
++    plate(k, `${name}c`, "M-29 21A36 36 0 0 0 29 21Q0 9 -29 21Z", IRON, {
++      span: [-26, 14, 26, 34],
++      rim: 1.4,
++    }) +
++    `<g fill-rule="evenodd">${plate(k, `${name}r`, rim, IRON, {
++      span: [-40, -36, 40, 36],
++      rim: 1.7,
++    })}</g>` +
++    line(circle(41), IRON.rune, 2.2) +
++    plate(k, `${name}h`, circle(11), BRASS, {
++      span: [-9, -9, 9, 9],
++      rim: 1.4,
++    }) +
++    dot(0, 0, 4.4, 4.4, INK) +
++    dot(0, 0, 2.6, 2.6, IRON.rune)
++  );
++};
++/** Its smoke, from the mouth of the funnel back, and lit from below. */
++const SMOKE: Record<
++  "round" | "left",
++  readonly (readonly [number, number, number])[]
++> = {
++  round: [
++    [134, 2, 14],
++    [66, 2, 14],
++    [156, -4, 17],
++    [44, -4, 17],
++    [100, 4, 14],
++    [130, -18, 19],
++    [70, -18, 19],
++    [100, -23, 16],
++  ],
++  left: [
++    [112, -14, 12],
++    [130, -22, 16],
++    [152, -16, 20],
++    [178, -6, 21],
++    [142, 0, 14],
++  ],
++};
++const smoke = (k: Kit, cut: keyof typeof SMOKE) => {
++  const blobs = (grow: number, fill: string) =>
++    SMOKE[cut]
++      .map(([x, y, r]) => dot(x, y, r + grow, r * 0.9 + grow, fill))
++      .join("");
++  return (
++    blobs(2.6, INK) +
++    blobs(
++      0,
++      k.linear(
++        "smoke",
++        [0, -36, 0, 22],
++        [
++          [0, "#59614f"],
++          [0.55, "#2b3122"],
++          [1, "#87a92f"],
++        ],
++      ),
++    ) +
++    line(
++      SMOKE[cut]
++        .map(
++          ([x, y, r]) =>
++            `M${(x - r * 0.6).toFixed(1)} ${(y - r * 0.2).toFixed(1)}Q${(x - r * 0.4).toFixed(1)} ${(y - r * 0.7).toFixed(1)} ${(x + r * 0.1).toFixed(1)} ${(y - r * 0.68).toFixed(1)}`,
++        )
++        .join(""),
++      "#a9b39a",
++      2.2,
++      0.6,
++    )
++  );
++};
++/** On its back in one view; at Stage III with the wheels and the smoke. */
++export const boiler =
++  ({ dir, stage }: TailorView): Piece =>
++  (k) => {
++    const grand = stage > 2;
++    if (dir === "left")
++      return (
++        (grand ? smoke(k, "left") : "") +
++        barrel(k) +
++        (grand ? group(wheel(k, "wn"), "translate(142 128) scale(.98)") : "")
++      );
++    const right = (name: string) => group(wheel(k, name), "translate(155 106)");
++    return fromBehindToo(
++      dir,
++      (grand ? smoke(k, "round") + right("wr") + mirrored(right("wl")) : "") +
++        door(k),
++    );
++  };
+diff --git a/apps/client/src/skins/tailored/void/wombolder/helm.ts b/apps/client/src/skins/tailored/void/wombolder/helm.ts
+new file mode 100644
+index 00000000..f52ba24e
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/wombolder/helm.ts
+@@ -0,0 +1,216 @@
++import {
++  dot,
++  flat,
++  group,
++  line,
++  mirrored,
++  ribbon,
++} from "../../../../champion-redesign/kit";
++import type { Spine } from "../../../../champion-redesign/plush/materials";
++import { nicks, plate, rivets } from "../../armor/steel";
++import type { Kit, TailoredLayers, TailorView } from "../../types";
++import { BRASS, INK, IRON, mouth } from "./iron";
++
++/**
++ * A boiler end for a helm: a riveted cap, a brass band round the brow, a
++ * funnel that flares at the top, and two exhaust pipes that bend up at the
++ * sides like a bull's horns, the fire showing in their mouths.
++ */
++const CAP = {
++  front:
++    "M55 99Q51 76 64 62Q79 48.6 100 48.6Q121 48.6 136 62Q149 76 145 99L144 107L134.6 102.6Q138 88 131 81Q117 75 100 75Q83 75 69 81Q62 88 65.4 102.6L56 107Z",
++  side: "M59 84Q62 64 75 56Q87 48.6 101 48.6Q125 49 136 65.6Q144 78 142.6 94Q142.6 106 147 113Q137 121.4 123 120.4L112 117Q117 106 112 96Q106 86 97 81Q79 75 59 84Z",
++  up: "M54.6 95Q52 74 65 61.6Q79 48.6 100 48.6Q121 48.6 135 61.6Q148 74 145.4 95Q145.4 106 140 111Q120 119 100 119Q80 119 60 111Q54.6 106 54.6 95Z",
++};
++const BAND = {
++  front:
++    "M54 84Q54 73 59 67.6Q78 57.6 100 57.6Q122 57.6 141 67.6Q146 73 146 84Q124 70.4 100 70.4Q76 70.4 54 84Z",
++  side: "M57.6 85.6Q57 76 61 70Q80 62 100 66Q122 71.6 143 84L142.6 96Q122 82 98 77.6Q76 74.6 57.6 85.6Z",
++  up: "M54 82Q76 92 100 92Q124 92 146 82L145.6 94Q124 104 100 104Q76 104 54.4 94Z",
++};
++const NECK = [
++  "M56 111Q100 130 144 111L148 119Q100 139 52 119Z",
++  "M57 104.6Q100 123 143 104.6L145.6 113Q100 132 54.4 113Z",
++];
++/** The funnel, standing on (0, 0), `tall` high. */
++const funnel = (k: Kit, tall: number) =>
++  plate(
++    k,
++    "stack",
++    `M-13 3L-9.6 ${-tall * 0.42}Q-19 ${-tall * 0.62} -18.6 ${-tall}H18.6Q19 ${-tall * 0.62} 9.6 ${-tall * 0.42}L13 3Q0 7 -13 3Z`,
++    IRON,
++    { span: [-15, -20, 15, -18], rim: 1.5 },
++  ) +
++  plate(
++    k,
++    "collar",
++    `M-10.6 ${-tall * 0.46}Q0 ${-tall * 0.4} 10.6 ${-tall * 0.46}L10.6 ${-tall * 0.3}Q0 ${-tall * 0.24} -10.6 ${-tall * 0.3}Z`,
++    BRASS,
++    { span: [-10, -14, 10, -13], rim: 1 },
++  ) +
++  group(mouth(k, "soot", 18, 5), `translate(0 ${-tall})`);
++const TALL = [30, 36, 42] as const;
++
++/** An exhaust pipe, from the temple out and up. */
++const PIPE: Record<"round" | "left", Spine> = {
++  round: [
++    [142, 87, 7.6],
++    [152, 88, 7.8],
++    [161, 80, 7.8],
++    [164.6, 65, 7.8],
++    [165, 47, 9],
++  ],
++  left: [
++    [112, 87, 7.6],
++    [126, 88, 7.8],
++    [138, 79, 7.8],
++    [142.6, 64, 7.8],
++    [144, 46, 9],
++  ],
++};
++const JOINT = {
++  round: "translate(163.6 70) rotate(-5)",
++  left: "translate(141.4 69) rotate(-6)",
++};
++const pipe = (k: Kit, name: string, cut: keyof typeof PIPE) => {
++  const spine = PIPE[cut],
++    [x, y] = spine[0]!,
++    [ex, ey] = spine[spine.length - 1]!;
++  return (
++    plate(k, name, ribbon(spine), IRON, {
++      span: [ex - 9, 60, ex + 9, 64],
++      rim: 1.5,
++    }) +
++    group(
++      plate(
++        k,
++        `${name}j`,
++        "M-10 -4.6Q0 -1.6 10 -4.6V4.6Q0 7.6 -10 4.6Z",
++        BRASS,
++        {
++          span: [-9, -3, 9, 3],
++          rim: 1,
++        },
++      ),
++      JOINT[cut],
++    ) +
++    group(
++      plate(
++        k,
++        `${name}f`,
++        "M0 -10.4A10.4 10.4 0 1 1 0 10.4A10.4 10.4 0 1 1 0 -10.4Z",
++        IRON,
++        {
++          span: [-8, -8, 8, 8],
++          rim: 1.3,
++        },
++      ) +
++        rivets(
++          IRON,
++          [
++            [-5, -5],
++            [5, -5],
++            [5, 5],
++            [-5, 5],
++          ],
++          1.3,
++        ),
++      `translate(${x} ${y})${cut === "round" ? " scale(.56 1)" : ""}`,
++    ) +
++    group(mouth(k, `${name}m`, 9.4, 3.8), `translate(${ex} ${ey - 1})`)
++  );
++};
++const STUDS = {
++  front: [
++    [62, 74.4],
++    [80, 65.4],
++    [100, 63.6],
++    [120, 65.4],
++    [138, 74.4],
++  ],
++  side: [
++    [66, 74.6],
++    [84, 70.6],
++    [103, 73.4],
++    [134, 86.6],
++  ],
++  up: [
++    [66, 92.4],
++    [83, 96.8],
++    [117, 96.8],
++    [134, 92.4],
++  ],
++} as const;
++const cap = (dir: TailorView["dir"]) => (k: Kit) => {
++  const cut = dir === "left" ? "side" : dir === "up" ? "up" : "front";
++  return (
++    (dir === "up"
++      ? NECK.map((d, i) =>
++          plate(k, `neck${i}`, d, IRON, {
++            span: [60, 106, 134, 128],
++            rim: 1.3,
++          }),
++        ).join("")
++      : "") +
++    plate(k, "cap", CAP[cut], IRON, {
++      span: [66, 54, 136, 108],
++      inner:
++        dir === "left"
++          ? line("M104 49Q113 62 116 74", IRON.deep, 2.4)
++          : line("M78 52Q72 60 70 68M122 52Q128 60 130 68", IRON.deep, 2.4) +
++            nicks(IRON, "M112 56l5 2M114 53l3 1"),
++    }) +
++    plate(k, "band", BAND[cut], BRASS, {
++      span: [58, 64, 144, 90],
++      rim: 1.4,
++    }) +
++    rivets(IRON, STUDS[cut], 1.7) +
++    (dir === "left"
++      ? rivets(IRON, [
++          [122, 113],
++          [136, 110],
++        ])
++      : "")
++  );
++};
++const shade = (dir: "down" | "left") =>
++  flat(
++    dir === "left"
++      ? "M58 86Q80 74 100 80Q108 84 112 94L109 100Q98 86 84 84Q70 83 58 90Z"
++      : "M63 92Q64 80 76 78Q100 73 124 78Q136 80 137 92Q126 82 100 82Q74 82 63 92Z",
++    IRON.deep,
++    0.34,
++  );
++/** Where the funnel stands on the cap, and which way it leans. */
++const STANDS = {
++  down: "translate(100 52)",
++  left: "translate(101 52) rotate(3)",
++  up: "translate(100 52)",
++};
++/** From Stage II on, two bolts of its horns' brass on the funnel's foot. */
++const foot = (k: Kit) =>
++  plate(k, "foot", "M-19 4Q0 12 19 4L17 -4Q0 2 -17 -4Z", BRASS, {
++    span: [-17, -2, 17, 6],
++    rim: 1.1,
++  }) +
++  dot(-11, 2, 1.6, 1.6, INK) +
++  dot(11, 2, 1.6, 1.6, INK);
++export const headgear = (view: TailorView): TailoredLayers => {
++  const { dir, stage } = view;
++  const stack = (k: Kit) => group(funnel(k, TALL[stage - 1]!), STANDS[dir]),
++    base = (k: Kit) => group(foot(k), STANDS[dir]);
++  return {
++    head: {
++      ...(dir === "up" && { keep: "" }),
++      under: stack,
++      over: (k) =>
++        (dir === "up" ? stack(k) : shade(dir)) +
++        cap(dir)(k) +
++        base(k) +
++        (dir === "left"
++          ? pipe(k, "pn", "left")
++          : pipe(k, "pr", "round") + mirrored(pipe(k, "pl", "round"))),
++    },
++    flame: { keep: "" },
++  };
++};
+diff --git a/apps/client/src/skins/tailored/void/wombolder/index.ts b/apps/client/src/skins/tailored/void/wombolder/index.ts
+new file mode 100644
+index 00000000..5db4b6d4
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/wombolder/index.ts
+@@ -0,0 +1,51 @@
++import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
++import { armoredArms } from "../../armor/arms";
++import { gorget } from "../../armor/harness";
++import { sabaton } from "../../armor/limbs";
++import { dressedChest } from "../../chest";
++import type { TailoredCostume } from "../../types";
++import { armor, shoulders } from "./armor";
++import { boiler } from "./boiler";
++import { headgear } from "./helm";
++import { INK, IRON, OVERALLS } from "./iron";
++import { shovel } from "./shovel";
++
++/**
++ * Wombolder "Iron Juggernaut": it was slow to start, and now it cannot stop. A
++ * steam engine in armor: a funnel and exhaust pipes on its helm, a gauge past
++ * the mark on its chest, a plow at its waist, the boiler for a boulder, and
++ * Second Helping, a coal shovel.
++ *
++ * - Stage I: the helm, the harness, the boiler, the shovel.
++ * - Stage II: a buffer on each shoulder, a taller funnel, more coal.
++ * - Stage III: two driving wheels at its sides, and its smoke behind it.
++ */
++export const IRON_JUGGERNAUT: TailoredCostume = {
++  whole: true,
++  headdress: true,
++  dress(view) {
++    const side = view.dir === "left",
++      chest = dressedChest(view, {
++        garment: armor(view),
++        shoulders: shoulders(view),
++        neck: gorget(view, IRON),
++        // From behind the boiler is strapped on over the collar.
++        ...(view.dir === "up" && { back: boiler(view), ownWings: true }),
++      });
++    return {
++      ...armoredArms(view, {
++        poses: ARM_POSES.wombolder,
++        sleeve: { fabric: OVERALLS, ink: INK, ease: [1.4, 1.4, 1.2] },
++        steel: IRON,
++        weapon: shovel(view),
++      }),
++      ...headgear(view),
++      legL: { over: (k) => sabaton(k, "shoe", side ? 88 : 83, IRON) },
++      legR: { over: (k) => sabaton(k, "shoe", side ? 112 : 117, IRON) },
++      wings: { keep: "", ...(view.dir !== "up" && { over: boiler(view) }) },
++      ...chest,
++      // Its belt and the pouch on it go with its own body.
++      body: { ...chest.body, keep: "" },
++    };
++  },
++};
+diff --git a/apps/client/src/skins/tailored/void/wombolder/iron.ts b/apps/client/src/skins/tailored/void/wombolder/iron.ts
+new file mode 100644
+index 00000000..99075328
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/wombolder/iron.ts
+@@ -0,0 +1,96 @@
++import {
++  dot,
++  flat,
++  group,
++  line,
++  oval,
++} from "../../../../champion-redesign/kit";
++import { opening, plate, blackSteel, type Steel } from "../../armor/steel";
++import { fabric } from "../../fabric";
++import type { Kit } from "../../types";
++
++/** The Iron Juggernaut's boiler plate, the green of its fire, its brass. */
++export const IRON = blackSteel("#c8ff3a", "#f8ffd6");
++export const INK = "#0a0b06";
++export const BRASS: Steel = {
++  ...IRON,
++  deep: "#2c2410",
++  base: "#83713a",
++  light: "#d2c07c",
++  edge: "#fff3c4",
++};
++export const OVERALLS = fabric("cotton", "#343a2c", {
++  light: "#7b8468",
++  deep: "#10130b",
++});
++/** How far out each corner of a coal is, going round it. */
++const LUMP = [1, 0.8, 1.06, 0.86, 1, 0.78, 0.98];
++const lump = ([x, y, r]: Coal, turn: number) => {
++  const at = (i: number) => {
++    const a = turn + (i * 2 * Math.PI) / LUMP.length,
++      out = r * LUMP[i]!;
++    return `${(x + Math.cos(a) * out).toFixed(1)} ${(y + Math.sin(a) * out * 0.9).toFixed(1)}`;
++  };
++  const corners = LUMP.map((_, i) => at(i));
++  return {
++    edge: `M${corners.join("L")}Z`,
++    // Two faces that meet: the edge between them has caught fire.
++    crack: `M${at(1)}L${x} ${y}L${at(4)}`,
++  };
++};
++/** One coal: where it lies, and half its width. */
++export type Coal = readonly [x: number, y: number, r: number];
++/** A heap of coals, black lumps with the fire between them and in their cracks. */
++export const coals = (heap: readonly Coal[]) => {
++  const lumps = heap.map((coal, i) => lump(coal, i * 1.3));
++  const edges = lumps.map(({ edge }) => edge).join("");
++  return (
++    line(edges, IRON.rune, 5.6) +
++    line(edges, IRON.hot, 2) +
++    flat(edges, "#1b1f10") +
++    line(lumps.map(({ crack }) => crack).join(""), IRON.rune, 1.3, 0.9)
++  );
++};
++/** The mouth of a pipe with the fire's light in it, lying round (0, 0). */
++export const mouth = (k: Kit, name: string, rx: number, ry: number) =>
++  oval(
++    0,
++    0,
++    rx + 1.6,
++    ry + 1.2,
++    BRASS.base,
++    ` stroke="${INK}" stroke-width="2"`,
++  ) +
++  oval(0, 0, rx, ry, "#0c0f05") +
++  flat(
++    `M${-rx} 0Q0 ${ry * 2.1} ${rx} 0Q0 ${ry * 0.5} ${-rx} 0Z`,
++    k.linear(
++      name,
++      [-rx, 0, rx, 0],
++      [
++        [0, IRON.rune],
++        [0.5, IRON.hot],
++        [1, IRON.rune],
++      ],
++    ),
++  );
++/** A pressure gauge round (0, 0): the needle is past where it should be. */
++export const gauge = (k: Kit, name: string, r: number) => {
++  const ring = (out: number) =>
++    `M0 ${-out}A${out} ${out} 0 1 1 0 ${out}A${out} ${out} 0 1 1 0 ${-out}Z`;
++  const ticks = [-120, -80, -40, 0, 40, 80, 120]
++    .map((turn) =>
++      group(line(`M0 ${-r * 0.86}V${-r * 0.62}`, INK, 1.5), `rotate(${turn})`),
++    )
++    .join("");
++  return (
++    plate(k, name, ring(r * 1.32), BRASS, {
++      span: [-r, -r, r, r],
++      rim: 1.4,
++    }) +
++    opening(k, `${name}d`, IRON, ring(r), [0, 0, r * 1.5]) +
++    ticks +
++    line(`M${-r * 0.2} ${r * 0.24}L${r * 0.5} ${-r * 0.56}`, INK, 2.4) +
++    dot(0, 0, r * 0.2, r * 0.2, INK)
++  );
++};
+diff --git a/apps/client/src/skins/tailored/void/wombolder/shovel.ts b/apps/client/src/skins/tailored/void/wombolder/shovel.ts
+new file mode 100644
+index 00000000..edd35cc2
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/wombolder/shovel.ts
+@@ -0,0 +1,95 @@
++import { group, line } from "../../../../champion-redesign/kit";
++import { heldUp } from "../../../free-paw";
++import type { Weapon } from "../../armor/gauntlet";
++import { plate, rivets } from "../../armor/steel";
++import { livingLight } from "../../glow";
++import type { Kit, TailorView } from "../../types";
++import { BRASS, coals, INK, IRON, type Coal } from "./iron";
++
++/**
++ * Second Helping, its coal shovel: a deep iron scoop and the fire heaped on
++ * it. `head` has the end of the haft at (0, 0).
++ */
++const SCOOP = {
++  /** Its face, as from the front. */
++  open: "M-7 2Q-17 -2 -17 -12L-15 -32Q0 -40 15 -32L17 -12Q17 -2 7 2Z",
++  /** From its edge, as it is held level in profile. */
++  edge: "M-6 2Q-11 -4 -10 -16Q-9 -30 -3 -39L2 -37Q-1 -26 -1 -14Q0 -4 5 -1Z",
++};
++const HEAP: Record<keyof typeof SCOOP, readonly (readonly Coal[])[]> = {
++  open: [
++    [
++      [-6, -13, 5.6],
++      [6, -12, 5.4],
++      [0, -20, 5.8],
++    ],
++    [
++      [-8, -24, 5],
++      [8, -23, 5.2],
++    ],
++    [
++      [0, -31, 5.6],
++      [-9, -33, 4.4],
++      [9, -32, 4.6],
++    ],
++  ],
++  edge: [
++    [
++      [3, -10, 5.4],
++      [3, -20, 5.6],
++      [3, -29, 4.8],
++    ],
++    [
++      [10, -15, 4.8],
++      [9.6, -24, 4.6],
++    ],
++    [[15, -20, 4.4]],
++  ],
++};
++const head = (k: Kit, cut: keyof typeof SCOOP, stage: number) => {
++  const heap = livingLight(coals(HEAP[cut].slice(0, stage).flat()), IRON.rune),
++    scoop = plate(k, "scoop", SCOOP[cut], IRON, {
++      span: cut === "open" ? [-15, -34, 15, -4] : [-10, -20, 2, -18],
++      rim: 1.7,
++    });
++  return (
++    (cut === "open" ? scoop + heap : heap + scoop) +
++    plate(k, "socket", "M-5 10L-6 -1Q0 -5 6 -1L5 10Z", BRASS, {
++      span: [-5, 0, 5, 1],
++      rim: 1,
++    }) +
++    rivets(IRON, [[0, 4]], 1.4)
++  );
++};
++const haft = (k: Kit, long: number) =>
++  line(`M0 15V${-long}`, INK, 7.6) +
++  line(`M0 15V${-long}`, "#5d5236", 4.4) +
++  line(`M-1 14V${-long}`, "#b5a878", 1.2, 0.8) +
++  plate(k, "butt", "M-4.6 12H4.6V17Q0 21 -4.6 17Z", BRASS, {
++    span: [-4, 12, 4, 13],
++    rim: 0.9,
++  });
++const HELD = {
++  down: { at: [63, 157], lean: -50, haft: 28, cut: "open" },
++  up: { at: [137, 157], lean: 50, haft: 28, cut: "open" },
++  left: { at: [70, 157], lean: -88, haft: 22, cut: "edge" },
++} as const;
++const SIZE = [0.86, 0.96, 1.06] as const;
++export const shovel = ({ dir, stage }: TailorView): Weapon => {
++  const { at, lean, haft: long, cut } = HELD[dir],
++    grip = `translate(${at.join(" ")}) rotate(${lean})`;
++  return {
++    grip,
++    held: (k) =>
++      heldUp(
++        group(
++          haft(k, long) +
++            group(
++              head(k, cut, stage),
++              `translate(0 ${-long}) scale(${SIZE[stage - 1]! * (cut === "edge" ? 0.92 : 1)})`,
++            ),
++          grip,
++        ),
++      ),
++  };
++};
