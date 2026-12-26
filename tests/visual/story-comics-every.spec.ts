@@ -57,10 +57,12 @@ const pagesAfter = (comic: Comic, reply?: string) => {
     .map((p) => p.id);
 };
 
-/** What one test reads at most. CI takes 4 to 6 s a page on a quick runner
- *  (a desktop's the longest) and half again on a slow one: 40 ran out of the
- *  test's time. */
+/** What one test reads at most: 40 ran out of the test's time. */
 const PAGES_A_TEST = 20;
+/** Its time, about twice the slowest: chapter 2's second part took 4.3 min on
+ *  a quick CI runner at 1440x900 and over 5 on a slow one (26 Dec), 13 s a
+ *  page, where the cloud container takes 2. */
+const TIME_A_TEST = 600_000;
 const readings = (comic: Comic) =>
   answers(comic).reduce((n, reply) => n + pagesAfter(comic, reply).length, 0);
 /** A chapter's comics in order, cut into tests of about that many pages. */
@@ -90,7 +92,7 @@ for (const { name, ids } of TESTS)
     test(`${name} read whole in ${lang} at ${label(size)}`, async ({
       browser,
     }, info) => {
-      test.setTimeout(300_000);
+      test.setTimeout(TIME_A_TEST);
       const { context, page, errors } = await openComic(
         browser,
         ids[0],
