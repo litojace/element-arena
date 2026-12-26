@@ -137,15 +137,16 @@ async function fightIt(page: Page, key = false) {
   const b = await box(page, "#pz-fish-act");
   if (!key) await page.mouse.move((b.l + b.r) / 2, (b.t + b.b) / 2);
   let down = false;
-  // A fight lasts seconds. On a page that answers slowly, 800 looks could
-  // take the whole test's time: it says so at a minute instead.
+  // The game ends a fight itself, after 25 s at most (PLAZA_FIGHT.maxTicks).
+  // By the clock, not by a number of looks: 800 quick ones ended before a
+  // long fight did. One still going at a minute says so.
   const until = Date.now() + 60_000;
-  for (let i = 0; i < 800; i++) {
+  for (let looks = 0; ; looks++) {
     const m = await mode(page);
     if (m.phase !== "fight") break;
     if (Date.now() > until)
       throw new Error(
-        `the fight was still going after 60 s (${i} looks): ${JSON.stringify(m.fight)} ${JSON.stringify(await plazaHealth(page))}`,
+        `the fight was still going after 60 s (${looks} looks): ${JSON.stringify(m.fight)} ${JSON.stringify(await plazaHealth(page))}`,
       );
     const f = m.fight;
     if (f?.result === "going") {

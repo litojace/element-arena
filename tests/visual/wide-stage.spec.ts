@@ -27,6 +27,15 @@ const look = (page: Page) =>
       focus: document.activeElement?.getAttribute("data-fit-play") ?? "",
     };
   });
+/** `before`, but for what a scene leaves changed. The fighter's size may be
+ *  half a percent off: a stage measured while its panel still opens (it grows
+ *  from 98.5%, hub-panel.ts) reads the room for its buttons as that much too
+ *  large, so the fighter is up to 0.2% too small until it is measured again,
+ *  as after a scene. */
+const asBefore = (
+  before: Awaited<ReturnType<typeof look>>,
+  changed: { focus: string },
+) => ({ ...before, ...changed, unit: expect.closeTo(before.unit, 2) });
 /** The Wardrobe with `skin` on your fighter, its rig ready and its list
  *  scrolled. */
 async function wardrobeIn(page: Page, skin: string, victory?: string) {
@@ -116,7 +125,9 @@ for (const [width, height] of [
       ]);
       await snap(page, info, `wide-stage-${name}-${width}`);
       await expect.poll(phase(page), { timeout: 20_000 }).toBe("");
-      await expect.poll(() => look(page)).toEqual({ ...before, focus: slot });
+      await expect
+        .poll(() => look(page))
+        .toEqual(asBefore(before, { focus: slot }));
       expect(await page.evaluate(() => [...(window as any).__cut])).toEqual([]);
     });
 
@@ -139,7 +150,7 @@ test.describe("at 667×375", () => {
     await expect.poll(phase(page)).toBe("");
     await expect
       .poll(() => look(page))
-      .toEqual({ ...before, focus: "entrance" });
+      .toEqual(asBefore(before, { focus: "entrance" }));
     // The next tap there is the list's again.
     await slot.tap();
     await expect(slot).toHaveAttribute("aria-selected", "true");
