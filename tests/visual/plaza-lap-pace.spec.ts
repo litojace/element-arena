@@ -55,6 +55,79 @@ const cameraThere = async (page: Page, at: { x: number; y: number }) => {
   }
 };
 
+/** A part of the Plaza, in Plaza px. */
+interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+/**
+ * The pictures the Plaza puts wholly outside `box` when it draws it, more
+ * than 400 px past it (the room things are given: shadows and swaying
+ * parts). Each by its size, its place from the box's corner, and the
+ * Plaza's functions that put it down, nearest first.
+ */
+const drawnOutOfSight = (page: Page, box: Box) =>
+  page.evaluate(({ x, y, w, h }) => {
+    const FAR = 400,
+      view = Object.assign(document.createElement("canvas"), {
+        width: w,
+        height: h,
+      }),
+      proto = CanvasRenderingContext2D.prototype,
+      put = proto.drawImage,
+      outside: string[] = [];
+    const drawnBy = () =>
+      (new Error().stack ?? "")
+        .split("\n")
+        .slice(3, 7)
+        .map((line) =>
+          line
+            .trim()
+            .replace(/^at /, "")
+            .replace(
+              /\(?https?:\/\/[^/]+\/(?:src\/)?([^?:)]+)[^)]*\)?/,
+              "($1)",
+            ),
+        )
+        .join(" < ");
+    proto.drawImage = function (this: any, ...args: any[]) {
+      if (this.canvas === view) {
+        const [dx, dy, dw, dh] =
+          args.length === 9
+            ? args.slice(5)
+            : [
+                args[1],
+                args[2],
+                args[3] ?? args[0].width,
+                args[4] ?? args[0].height,
+              ];
+        const m = this.getTransform(),
+          xs = [0, 1, 2, 3].map(
+            (i) => m.a * (dx + (i & 1) * dw) + m.c * (dy + (i >> 1) * dh) + m.e,
+          ),
+          ys = [0, 1, 2, 3].map(
+            (i) => m.b * (dx + (i & 1) * dw) + m.d * (dy + (i >> 1) * dh) + m.f,
+          ),
+          [left, right] = [Math.min(...xs), Math.max(...xs)],
+          [top, bottom] = [Math.min(...ys), Math.max(...ys)];
+        if (right < -FAR || left > w + FAR || bottom < -FAR || top > h + FAR)
+          outside.push(
+            `${Math.round(right - left)}x${Math.round(bottom - top)} at ` +
+              `${Math.round(left)},${Math.round(top)} of ${w}x${h}, by ${drawnBy()}`,
+          );
+      }
+      return (put as any).apply(this, args);
+    };
+    try {
+      (window as any).__plaza.drawInto(view, x, y);
+    } finally {
+      proto.drawImage = put;
+    }
+    return outside;
+  }, box);
+
 test("somebody new's moving parts are painted one picture a task", async ({
   page,
 }) => {
@@ -184,53 +257,47 @@ test("nothing far off the screen is drawn, and nothing seen is missing", async (
       // (An edge's anti-aliasing can come out up to 11 of 255 another way.)
       for (let i = 0; i < a.length; i++)
         if (Math.abs(a[i] - b[i]) > 16) different++;
-      // Pictures put wholly outside the view (past the room things are
-      // given: shadows and swaying parts).
-      const proto = CanvasRenderingContext2D.prototype,
-        put = proto.drawImage;
-      let outside = 0;
-      proto.drawImage = function (this: any, ...args: any[]) {
-        if (this.canvas === view) {
-          const [dx, dy, dw, dh] =
-            args.length === 9
-              ? args.slice(5)
-              : [
-                  args[1],
-                  args[2],
-                  args[3] ?? args[0].width,
-                  args[4] ?? args[0].height,
-                ];
-          const m = this.getTransform(),
-            xs = [0, 1, 2, 3].map(
-              (i) =>
-                m.a * (dx + (i & 1) * dw) + m.c * (dy + (i >> 1) * dh) + m.e,
-            ),
-            ys = [0, 1, 2, 3].map(
-              (i) =>
-                m.b * (dx + (i & 1) * dw) + m.d * (dy + (i >> 1) * dh) + m.f,
-            );
-          if (
-            Math.max(...xs) < -FAR ||
-            Math.min(...xs) > w + FAR ||
-            Math.max(...ys) < -FAR ||
-            Math.min(...ys) > h + FAR
-          )
-            outside++;
-        }
-        return (put as any).apply(this, args);
-      };
-      const FAR = 400;
-      p.drawInto(view, x, y);
-      proto.drawImage = put;
-      return { different, outside };
+      return { different, box: { x, y, w, h } };
     });
     const where = `at ${at.x},${at.y}`;
     expect.soft(seen.different, `pixels missing ${where}`).toBe(0);
     // (The fishing dock's one small picture is always put down.)
+    const outside = await drawnOutOfSight(page, seen.box);
     expect
-      .soft(seen.outside, `drawn out of sight ${where}`)
+      .soft(
+        outside.length,
+        `drawn out of sight ${where}:\n${outside.join("\n")}`,
+      )
       .toBeLessThanOrEqual(1);
   }
+});
+
+test("a clap's hearts are not drawn once you are far from them", async ({
+  page,
+}) => {
+  // The hearts fly for a second to where you stood on the runway. Their
+  // time runs by the frame, 0.05 s at most, so on a slow renderer they
+  // outlived the walk to the next place and were put down 1,000 px out of
+  // sight (the issue #1771: main's full run, at the corner after the runway).
+  await openPlaza(page);
+  const runway = { x: 1350, y: 560 };
+  await stand(page, runway);
+  await cameraThere(page, runway);
+  const hearts = () => page.evaluate(() => (window as any).__plaza.hearts());
+  await expect.poll(hearts, { timeout: 30_000 }).toBeGreaterThan(0);
+  // A view as far down the Plaza as the corner is across it. You stay on
+  // the runway, so the claps keep coming: hearts fly before the count and
+  // after it, and so during it.
+  const seen = await page.evaluate(() => (window as any).__plaza.view());
+  const far = await drawnOutOfSight(page, {
+    x: Math.round(seen.x0),
+    y: Math.round(seen.y0) + 1100,
+    w: Math.round(seen.x1 - seen.x0),
+    h: Math.round(seen.y1 - seen.y0),
+  });
+  expect(await hearts()).toBeGreaterThan(0);
+  // (The fishing dock's one small picture is always put down.)
+  expect(far.filter((picture) => !picture.includes("drawDock"))).toEqual([]);
 });
 
 test("a frame asks for the next one before it reads the clock", async ({
