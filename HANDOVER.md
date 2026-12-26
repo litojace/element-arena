@@ -10,10 +10,10 @@ The rules for drawing are in `docs/signature-effects.md` and
 Each with a merge commit. 2.0 pull requests skip CI, so the checks are by hand
 and written in each PR.
 
-| PR | Branch, head | What |
-| --- | --- | --- |
-| #1866 | `claude/shop-tile-ranks`, `695524635` | Shop and Wardrobe tiles show the scene, larger by tier |
-| #1871 | `claude/motif-once`, `cf4c12ac1` | a skin's motif, burst and ring once per ultimate; after #1868 |
+| PR    | Branch, head                          | What                                                          |
+| ----- | ------------------------------------- | ------------------------------------------------------------- |
+| #1866 | `claude/shop-tile-ranks`, `695524635` | Shop and Wardrobe tiles show the scene, larger by tier        |
+| #1871 | `claude/motif-once`, `cf4c12ac1`      | a skin's motif, burst and ring once per ultimate; after #1868 |
 
 Merged before them: #1859, the Legendary skins' entrances and grander victories.
 
@@ -22,10 +22,10 @@ Merged before them: #1859, the Legendary skins' entrances and grander victories.
 Both are pushed, FULL lane, and merge cleanly with main at `bc72cd212`. Their
 tests have not run on that main: merge it in, run them, then open each on its own.
 
-| Branch, head | What | When 2.0 then takes main |
-| --- | --- | --- |
-| `claude/pet-arrivals`, `fc9906e84` | a lower pet stage on phones, bigger Aurora Bloom and Nebula Shell, a light arrival at Low; pictures approved, in `pet-arrivals/` | conflicts in `screens/fitting-room.ts` |
-| `claude/victory-parameters`, `caf688057` | a victory's drawing takes only what it uses (302 lines out, 34 in), and the rarity rule in the guide | conflicts in `cosmetic-fx-preview.ts` (with #1866: keep #1866's, which no longer draws victories there) and `tests/unit/signature-effects.test.ts` |
+| Branch, head                             | What                                                                                                                             | When 2.0 then takes main                                                                                                                                                                                                                  |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `claude/pet-arrivals`, `fc9906e84`       | a lower pet stage on phones, bigger Aurora Bloom and Nebula Shell, a light arrival at Low; pictures approved, in `pet-arrivals/` | conflicts in `screens/fitting-room.ts`: keep `priceStart.watch`, then `petRig.sync()`, then `fidget.sync()` once                                                                                                                          |
+| `claude/victory-parameters`, `caf688057` | a victory's drawing takes only what it uses (302 lines out, 34 in), and the rarity rule in the guide                             | conflicts in `cosmetic-fx-preview.ts` (with #1866: keep #1866's loop over the particles, it has no `paint` any more) and in the imports of `tests/unit/signature-effects.test.ts` (keep `LEGEND_ENTRANCES`, drop `drawCollectionVictory`) |
 
 ## Left
 
@@ -47,12 +47,12 @@ For the "Skin Mythic" session (`claude/mythic-scenes`). Files:
 of the room it takes, `feet` how far down it the feet stand. For scale, two
 fighters side by side stand about 157 units apart.
 
-| Scene | Size now | Why | Held by |
-| --- | --- | --- | --- |
-| `void-gate.ts` | `reach` 140 x 124, drawn at `SIZE` 0.86, `BACK` -9 | shrunk so there is air under the health bar, and a step back so the knight's own ring stays seen | `mythic-moments.test.ts`: under the name and the bar; leaves the ring's front clear |
-| `void-sword.ts` | 246 x 136, `SIZE` 0.9, `AT` 78 to one side, `TOP` -107 | beside the winner, clear of their ring, its portal just under the bar | the same two |
-| `moon-jar.ts` | 168 x 132, 52 to each side, 102 tall | tall enough to hold every champion, inside their own ring; its pieces fade within 80 units so none reaches the next fighter | the two above, "pieces fade before they reach the next fighter", "hides the champion only while the jar is shut" |
-| `mended-plate.ts` | 252 x 136, plate of radius 54 | stands on its rim on the floor behind the winner, its top under the bar, whatever the champion's height | the first two |
+| Scene             | Size now                                               | Why                                                                                                                         | Held by                                                                                                          |
+| ----------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `void-gate.ts`    | `reach` 140 x 124, drawn at `SIZE` 0.86, `BACK` -9     | shrunk so there is air under the health bar, and a step back so the knight's own ring stays seen                            | `mythic-moments.test.ts`: under the name and the bar; leaves the ring's front clear                              |
+| `void-sword.ts`   | 246 x 136, `SIZE` 0.9, `AT` 78 to one side, `TOP` -107 | beside the winner, clear of their ring, its portal just under the bar                                                       | the same two                                                                                                     |
+| `moon-jar.ts`     | 168 x 132, 52 to each side, 102 tall                   | tall enough to hold every champion, inside their own ring; its pieces fade within 80 units so none reaches the next fighter | the two above, "pieces fade before they reach the next fighter", "hides the champion only while the jar is shut" |
+| `mended-plate.ts` | 252 x 136, plate of radius 54                          | stands on its rim on the floor behind the winner, its top under the bar, whatever the champion's height                     | the first two                                                                                                    |
 
 - **Height is the hard limit**, not width: `CEILING` in `legend-victories/index.ts`, 116 units above the floor
   (nothing over the name or the bar). To look grander, go wide, as the
