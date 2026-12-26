@@ -14,8 +14,8 @@ interface Clip {
 /** Under its left ear, the large one shining; out of sight from behind. */
 const CLIPS: Record<RedesignView, readonly [Clip, Clip] | null> = {
   down: [
-    { at: [128, 66], r: 9.4, turn: 14 },
-    { at: [138, 78], r: 6, turn: 26 },
+    { at: [129, 61], r: 9.2, turn: 14 },
+    { at: [142, 71], r: 5.8, turn: 26 },
   ],
   left: [
     { at: [112, 64], r: 9.4, turn: 10 },
@@ -37,7 +37,7 @@ export const starClips = (k: Kit, dir: RedesignView) => {
   return (
     softGlow(
       k,
-      { at: large.at, r: 19, color: CYAN },
+      { at: large.at, r: 17, color: CYAN },
       clip(large, CYAN, "#ffffff"),
     ) + clip(small, GOLD, "#fff6c8")
   );

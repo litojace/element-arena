@@ -68,6 +68,11 @@ const LESS: Record<string, number> = {
   "shadopus-stars-stripes right deck": 0.55,
   // On its strap in front: from behind its neck shows past the elbow.
   "mossloth-stars-stripes up guitar": 0.05,
+  // Played in front, across the belly: from behind only the end of the neck
+  // shows, in the paw.
+  "voltkit-starlight-idol up electric-guitar": 0.12,
+  "coilemur-starlight-idol up keytar": 0.07,
+  "pangrove-starlight-idol up ukulele": 0.12,
 };
 
 test("props carried over the shoulder stay in sight in every view", async ({

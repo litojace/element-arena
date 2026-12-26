@@ -112,7 +112,7 @@ const jacket = (k: Kit, dir: RedesignView) => {
 };
 
 /** Clear over the top of the head, whole from every side. */
-const RING = { x: 100, y: 15, wide: 27, deep: 7 };
+const RING = { x: 100, y: 22.6, wide: 27, deep: 6.2 };
 const neonRing = (dir: RedesignView) => {
   const { y, wide, deep } = RING,
     x = dir === "left" ? 98 : RING.x;
