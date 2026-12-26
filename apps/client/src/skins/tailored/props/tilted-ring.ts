@@ -30,7 +30,7 @@ const INSET = 1.2;
 const SAG = 2.4;
 
 /** The head's sides at height y in the art's units, before its proportions. */
-const sides = (head: CharacterId, dir: RedesignView, y: number) =>
+export const sides = (head: CharacterId, dir: RedesignView, y: number) =>
   outlineSpan(
     REDESIGN_HEAD_SHAPE[head][dir],
     FACE.cy + (y - FACE.cy) * FACE.s,
