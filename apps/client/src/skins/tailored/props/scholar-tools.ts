@@ -84,11 +84,30 @@ export interface HangingWord {
   seen?: number;
   /** Its blank side, the ink only showing through. */
   back?: boolean;
+  /** False: the paper alone, its word drawn apart (wordOn). */
+  written?: boolean;
   small: boolean;
 }
+/** The word and the red seal's square, within the paper, its middle at 0. */
+const word = ({ tall, back, small }: Omit<HangingWord, "from">) =>
+  `<g data-word="1">${group(
+    back
+      ? group(line(TAM, RED.deep, 2.2, 0.5), "translate(3 0) scale(-1 1)")
+      : line(TAM, INK, small ? 2.8 : 2.2),
+    `translate(-1.4 ${tall * 0.46}) scale(.9 1.1)`,
+  )}${small || back ? "" : flat(`M5 ${tall - 9.6}h3.6v3.6h-3.6Z`, GOLD)}</g>`;
+/**
+ * The word alone, for a paper hung with `written: false`: a mirrored view
+ * draws it `turned`, so that it still reads.
+ */
+export const wordOn = (paper: HangingWord, turned = false) =>
+  group(
+    word(paper),
+    `translate(${paper.from.join(" ")}) scale(${(turned ? -1 : 1) * (paper.seen ?? 1)} 1)`,
+  );
 export function hangingWord(
   k: Kit,
-  { from, tall, seen = 1, back, small }: HangingWord,
+  { from, tall, seen = 1, back, small, written = true }: HangingWord,
 ) {
   const half = 12;
   const rod = (y: number) =>
@@ -117,17 +136,7 @@ export function hangingWord(
           GOLD,
           1,
           0.9,
-        ) +
-          group(
-            back
-              ? group(
-                  line(TAM, RED.deep, 2.2, 0.5),
-                  "translate(3 0) scale(-1 1)",
-                )
-              : line(TAM, INK, small ? 2.8 : 2.2),
-            `translate(-1.4 ${tall * 0.46}) scale(.9 1.1)`,
-          ) +
-          (small || back ? "" : flat(`M5 ${tall - 9.6}h3.6v3.6h-3.6Z`, GOLD)),
+        ) + (written || back ? word({ tall, back, small }) : ""),
       ) +
       rod(0) +
       rod(tall),

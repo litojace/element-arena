@@ -3,6 +3,7 @@ import type { RedesignView } from "../../../../champion-redesign/registry";
 import { closedOn } from "../../closed-paw";
 import {
   hangingWord,
+  wordOn,
   writingBrush,
   type HangingWord,
 } from "../../props/scholar-tools";
@@ -48,11 +49,17 @@ const HELD: Record<RedesignView, Held> = {
 /** From the paper's upper rod up to where its cord is held. */
 const CORD = 9;
 const heldUp = ({ word, wrist, back }: Held, small: boolean): TailoredLayer => {
-  const [x, y] = word.from;
-  return closedOn(
+  const [x, y] = word.from,
+    paper = { ...word, small };
+  const paw = closedOn(
     { ...PAW, at: [x, y - CORD], lean: -90 * back, back, wrist, size: 0.94 },
-    (k) => hangingWord(k, { ...word, small }),
+    (k) => hangingWord(k, { ...paper, written: false }),
   );
+  return {
+    ...paw,
+    leftSide: () => (word.back ? "" : wordOn(paper)),
+    rightSide: () => wordOn(paper, true),
+  };
 };
 export const writing = ({ dir, small }: TailorView): TailoredLayers => {
   const held = HELD[dir],
