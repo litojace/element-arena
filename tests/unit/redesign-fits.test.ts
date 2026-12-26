@@ -54,7 +54,6 @@ const PAW_ITEMS = [
   "sun-dynasty",
   "wa-no-kokoro",
   "hua-yun",
-  "alma-mexicana",
   "goldmend",
 ].map((name) => `pyranda-${name}`);
 const FRONT = { side: 0, back: false };

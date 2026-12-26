@@ -148,6 +148,8 @@ const CONES = [
 ] as const;
 const BALL = { y: 45, r: 15 };
 const star = (k: Kit, dir: RedesignView) => {
+  // From behind, each cone is on the other side of the picture.
+  const way = dir === "up" ? -1 : 1;
   const x = dir === "left" ? 98 : 100,
     { y, r } = BALL;
   const d = `M${ringEdges(
@@ -170,7 +172,7 @@ const star = (k: Kit, dir: RedesignView) => {
       CONES.map(([turn, color, tip]) =>
         group(
           cone(color, tip),
-          `translate(${x} ${y}) rotate(${turn}) translate(0 ${-r + 2})`,
+          `translate(${x} ${y}) rotate(${turn * way}) translate(0 ${-r + 2})`,
         ),
       ).join("") +
         k.form(
@@ -194,7 +196,7 @@ const star = (k: Kit, dir: RedesignView) => {
             })
             .join("") + dot(x - 6, y - 8, 3, 2.2, "#ffffff", 0.7),
         ),
-      `translate(${x} 60) scale(.88) translate(${-x} -60)`,
+      `translate(${x} 60) scale(.82) translate(${-x} -60)`,
     )
   );
 };

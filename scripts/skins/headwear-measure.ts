@@ -86,16 +86,20 @@ export function headwearArt(
     head: HEAD_PARTS.includes(part),
     svg: worn(part, viewBox),
   }));
+  const marked = (kind: string) =>
+      over.some((o) => o.svg.includes(`data-hat="${kind}"`)),
+    // A head whose tip is folded away in the hat is judged as it is worn.
+    folded = marked("folded");
   return {
     key: `${look.skin}/${dir}`,
     wear,
-    full: over.some((o) => o.svg.includes('data-hat="full"')),
-    through: over.some((o) => o.svg.includes('data-hat="through"')),
+    full: marked("full"),
+    through: folded || marked("through"),
     viewBox,
     facing: dir === "left" ? -1 : dir === "right" ? 1 : 0,
     top: shape.top,
     brow: shape.brow,
-    skull: withoutMarks(base("head", viewBox)),
+    skull: withoutMarks((folded ? worn : base)("head", viewBox)),
     // The head's own layer too: a skin's pieces on it lie over the skull.
     over,
   };

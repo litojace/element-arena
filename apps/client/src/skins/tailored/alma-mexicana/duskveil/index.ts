@@ -245,6 +245,7 @@ const plume = (k: Kit, name: string, run: readonly Pt[], tone: typeof ROSA) => {
 };
 const HAT: StrawHat = {
   head: "duskveil",
+  tipInside: true,
   straw: PLUM,
   y: 61,
   brim: 20,
