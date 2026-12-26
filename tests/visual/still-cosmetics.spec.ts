@@ -120,7 +120,11 @@ async function wornAsCurtainLifts(page: Page) {
   });
   await skipTour(page);
   await openLobby(page);
-  return page.evaluate(() => (window as any).__uncovered);
+  // The Lobby can be open a frame or more before the curtain is off it.
+  const uncovered = await page.waitForFunction(
+    () => (window as any).__uncovered,
+  );
+  return uncovered.jsonValue();
 }
 
 test("what you wear is painted before the loading curtain lifts", async ({
