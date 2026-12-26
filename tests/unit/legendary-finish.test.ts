@@ -5,6 +5,7 @@ import { modernOutfit } from "../../apps/client/src/skins/modern-fashion";
 import { LEGEND_SECOND } from "../../apps/client/src/skins/legend-colours";
 import { creaturePalette } from "../../apps/client/src/creature-palette";
 import { creatureLayers } from "../../apps/client/src/creature-design";
+import { tailoredFor } from "../../apps/client/src/skins/tailored/preview";
 
 const ids = Object.keys(CHARACTERS) as CharacterId[];
 const LEGENDARY = ["nova-vanguard", "sky-pirates", "hon-viet", "stars-stripes", "sun-dynasty", "wa-no-kokoro", "arirang", "hua-yun", "alma-mexicana"] as const;
@@ -101,7 +102,9 @@ describe("the Legendary finish", () => {
         const worn = all(creatureLayers(id, "down", "normal", { skin: `${id}-${c}`, stage: 1 }).layers);
         // (The 2.0 surfer keeps its fin-blade beside the surfboard: back-weapon.test.ts.)
         const kept = SKIN_ART[`${id}-${c}`].heldOffRedesigned === false;
-        expect(worn.includes('data-held="1"'), `${id}-${c}`).toBe(!off || kept);
+        // A tailored costume says so itself (skins/tailored/types.ts).
+        const swapped = tailoredFor(`${id}-${c}`)?.heldOff === true;
+        expect(worn.includes('data-held="1"'), `${id}-${c}`).toBe(!(off || swapped) || kept);
       }
     }
     // Duskveil keeps its lantern's glow under whatever replaces the body.
