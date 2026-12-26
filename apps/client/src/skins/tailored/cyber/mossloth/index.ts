@@ -8,7 +8,7 @@ import type { Kit, TailoredCostume } from "../../types";
 import { helmet, type Helmet } from "../props/helmet";
 import { boots, jointed, robotSleeve } from "../props/limbs";
 import { INK } from "../props/paint";
-import { KHAKI, MOSS, PAW } from "./cloth";
+import { CREAM, KHAKI, MOSS, PAW } from "./cloth";
 import { gardenerBody, planter } from "./planter";
 import { leaf, sapling } from "./sapling";
 
@@ -22,14 +22,15 @@ const sleeves = jointed(
   KHAKI,
   side,
 );
-const kept = onPalm("sapling", { ...PAW, size: 1.1 }, sapling, {
+const kept = onPalm("sapling", PAW, sapling, {
   down: { palm: [51, 154], wrist: [62, 139] },
   left: { palm: [53, 154], wrist: [65, 139] },
 });
 const CAP: Helmet = {
   head: "mossloth",
-  paint: KHAKI,
-  pods: MOSS,
+  paint: MOSS,
+  pods: CREAM,
+  studs: CREAM,
   brow: 64,
   nape: 76,
   top: 43,

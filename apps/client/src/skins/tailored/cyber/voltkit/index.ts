@@ -15,7 +15,7 @@ const sleeves = jointed(
   GOLD,
   side,
 );
-const delivery = onPalm("battery", { ...PAW, size: 1.1 }, battery, {
+const delivery = onPalm("battery", PAW, battery, {
   down: { palm: [50, 156], wrist: [62, 140] },
   left: { palm: [52, 156], wrist: [64, 140] },
 });

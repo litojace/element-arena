@@ -19,7 +19,7 @@ const sleeves = jointed(
   PERIWINKLE,
   side,
 );
-const held = onPalm("prism", { ...PAW, size: 1.1 }, prism, {
+const held = onPalm("prism", PAW, prism, {
   down: { palm: [48, 157], wrist: [62, 140] },
   left: { palm: [51, 157], wrist: [64, 140] },
 });

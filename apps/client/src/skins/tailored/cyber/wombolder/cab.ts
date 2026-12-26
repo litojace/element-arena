@@ -5,7 +5,7 @@ import { softLight } from "../../neon-campus/props/soft-light";
 import type { Kit } from "../../types";
 import { helmet, type Helmet } from "../props/helmet";
 import { CHROME, INK } from "../props/paint";
-import { CLAY, CREAM, LIME } from "./cloth";
+import { CREAM, LIME, STEEL } from "./cloth";
 
 const GLASS = "#a9d8ec";
 /** Its windows, between the posts. */
@@ -23,7 +23,7 @@ const PANES = {
 } as const;
 const CAB: Helmet = {
   head: "wombolder",
-  paint: CLAY,
+  paint: STEEL,
   brow: 66,
   nape: 76,
   top: 40,

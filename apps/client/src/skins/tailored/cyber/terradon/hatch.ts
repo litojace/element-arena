@@ -1,6 +1,11 @@
-import { dot, group, line, path } from "../../../../champion-redesign/kit";
+import {
+  dot,
+  flat,
+  group,
+  line,
+  path,
+} from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
-import { rivets } from "../../armor/steel";
 import type { Kit } from "../../types";
 import { helmet, type Helmet } from "../props/helmet";
 import { CHROME, INK } from "../props/paint";
@@ -25,26 +30,28 @@ const dish = (k: Kit) =>
   );
 const TURRET: Helmet = {
   head: "terradon",
-  paint: OLIVE,
+  paint: SAND,
   brow: 64,
   nape: 82,
   top: 46,
-  worked: (_, { round }, dir) => {
-    const c = dir === "left" ? -0.2 : 0;
-    const lid = round.band(44, 54, c - 0.62, c + 0.62);
+  pods: OLIVE,
+  worked: (_, on, dir) => {
+    const c = dir === "left" ? -0.2 : 0,
+      // One painted stripe, from the brow over the top to the nape.
+      stripe = on.round.band(40, 74, c - 0.2, c + 0.2);
+    const lid = on.round.spot(c, 53);
     return (
-      line(lid, INK, 1.8) +
-      rivets(
-        SAND,
-        [-0.44, 0, 0.44].map((u) => {
-          const { x, y } = round.spot(c + u, 51);
-          return [x, y] as const;
-        }),
-        1.2,
-      )
+      flat(stripe, OLIVE.base) +
+      line(stripe, INK, 1.7) +
+      group(HANDLE, `translate(${lid.x.toFixed(1)} ${lid.y.toFixed(1)})`)
     );
   },
 };
+/** What the hatch is lifted by. */
+const HANDLE =
+  line("M-13 3V-1Q-13 -4 -10 -4H10Q13 -4 13 -1V3", INK, 6.4) +
+  line("M-13 3V-1Q-13 -4 -10 -4H10Q13 -4 13 -1V3", CHROME.base, 3.4) +
+  line("M-9 -4.6H8", "#ffffff", 1.1);
 /** A tank's round turret for a hat, its hatch shut. */
 export const hatch = (k: Kit, dir: RedesignView) => {
   const x = dir === "left" ? 104 : dir === "up" ? 88 : 112;

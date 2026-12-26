@@ -3,7 +3,7 @@ import type { RedesignView } from "../../../../champion-redesign/registry";
 import type { Kit } from "../../types";
 import { helmet, type Helmet } from "../props/helmet";
 import { CHROME, INK } from "../props/paint";
-import { CREAM, GREEN } from "./cloth";
+import { CREAM, GREEN, STEEL } from "./cloth";
 
 /** One pressed tin scale, hung from (0, 0). */
 export const scale = (wide: number, long: number, paint = GREEN) =>
@@ -20,7 +20,7 @@ export const scale = (wide: number, long: number, paint = GREEN) =>
   );
 const CAP: Helmet = {
   head: "pangrove",
-  paint: GREEN,
+  paint: CREAM,
   brow: 65,
   nape: 82,
   top: 44,
@@ -35,7 +35,7 @@ const CAP: Helmet = {
           .map((u) => {
             const { x, y } = round.spot(u, v);
             return group(
-              scale(12, 15, row ? CREAM : GREEN),
+              scale(12, 15, row ? STEEL : CREAM),
               `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(1 - Math.abs(u) * (dir === "left" ? 0.3 : 0.42)).toFixed(2)} 1)`,
             );
           })

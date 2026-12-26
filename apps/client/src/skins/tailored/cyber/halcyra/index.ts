@@ -13,8 +13,13 @@ import { plated } from "./wings";
 
 const TIN: Helmet = {
   head: "halcyra",
-  paint: COBALT,
-  pods: CLOUD,
+  paint: CLOUD,
+  pods: COBALT,
+  seams: [
+    [-0.42, 0.42],
+    [-0.3, 0.4],
+  ],
+  studs: COBALT,
   brow: 66,
   nape: 86,
   top: 48,

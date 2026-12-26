@@ -11,15 +11,20 @@ import type { Kit } from "../../types";
 import { helmet, type Helmet } from "../props/helmet";
 import { CHROME, INK } from "../props/paint";
 import { softLight } from "../../neon-campus/props/soft-light";
-import { BEAM, PINK, TEAL } from "./cloth";
+import { BEAM, FOAM, NAVY, PINK } from "./cloth";
 
 const CAP: Helmet = {
   head: "tidefin",
-  paint: TEAL,
+  paint: NAVY,
   brow: 66,
   nape: 84,
   top: 43,
   pods: PINK,
+  seams: [
+    [-0.42, 0.42],
+    [-0.3, 0.4],
+  ],
+  studs: FOAM,
 };
 /** The dorsal fin along the top, pink at its edge. */
 const fin = (k: Kit, dir: RedesignView) =>

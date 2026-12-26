@@ -42,8 +42,13 @@ const sleeves = jointed(
 );
 const CAP: Helmet = {
   head: "shadopus",
-  paint: INDIGO,
-  pods: LILAC,
+  paint: LILAC,
+  pods: INDIGO,
+  seams: [
+    [-0.42, 0.42],
+    [-0.3, 0.4],
+  ],
+  studs: INDIGO,
   brow: 60,
   nape: 70,
   top: 36,

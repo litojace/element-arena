@@ -17,7 +17,7 @@ const sleeves = jointed(
 );
 const lamp = stickInPaw(
   "signal-lamp",
-  { ...PAW, size: 0.96 },
+  PAW,
   {
     down: { foot: [60, 163], top: [39, 126], at: [55, 152], wrist: [61, 139] },
     left: {

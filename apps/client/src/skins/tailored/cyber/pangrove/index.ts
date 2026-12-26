@@ -17,7 +17,7 @@ const sleeves = jointed(
 );
 const waved = stickInPaw(
   "paddle",
-  { ...PAW, size: 1.1 },
+  PAW,
   {
     down: { foot: [57, 164], top: [33, 112], at: [51, 151], wrist: [62, 137] },
     left: {

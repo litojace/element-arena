@@ -26,6 +26,8 @@ export interface Helmet extends Pick<
   pods?: Steel;
   /** Where its panels meet, `u` round it, from the front and in profile. */
   seams?: readonly [front: readonly number[], side: readonly number[]];
+  /** The paint of the studs down each of those joins. */
+  studs?: Steel;
   worked?: (k: Kit, on: CapPlaces, dir: RedesignView) => string;
 }
 const PAST = 1.6;
@@ -64,7 +66,7 @@ export const earPod = ([x, y]: Pt, paint: Steel, wide: number) =>
 export const helmet = (
   k: Kit,
   dir: RedesignView,
-  { paint, pods, seams = [[], []], worked, ...cut }: Helmet,
+  { paint, pods, seams = [[], []], studs, worked, ...cut }: Helmet,
 ) => {
   const cloth = enamel(paint),
     on = capPlaces(dir, { ...cut, cloth, past: PAST }),
@@ -73,11 +75,21 @@ export const helmet = (
   const raised = edge.map(([x, y]): Pt => [x, y - 2.6]),
     rim = smooth(raised, false);
   const shape = `${smooth(domeOver(edge, cut.top), false)}${smooth([...edge].reverse(), false).replace("M", "L")}Z`;
+  const joins = seams[dir === "left" ? 1 : 0].map((u) => on.rib(u));
   const worn =
     `<g stroke="${INK}" stroke-width="1.9" stroke-linejoin="round">` +
-    seams[dir === "left" ? 1 : 0]
-      .map((u) => seam(on.rib(u), cloth, 1.6))
-      .join("") +
+    joins.map((join) => seam(join, cloth, 1.6)).join("") +
+    (studs
+      ? joins
+          .map((join) =>
+            rivets(
+              studs,
+              join.slice(2, -1).map(([x, y]) => [x + 3.4, y + 1] as const),
+              1.3,
+            ),
+          )
+          .join("")
+      : "") +
     (worked?.(k, on, dir) ?? "") +
     "</g>" +
     line(rim, INK, 9) +

@@ -1,20 +1,23 @@
-import { line, path, smooth, type Pt } from "../../../../champion-redesign/kit";
+import { line, path } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
-import { plate } from "../../armor/steel";
-import { ringEdges, type TiltedRing } from "../../props/tilted-ring";
 import type { Kit } from "../../types";
-import { earPod } from "../props/helmet";
+import { helmet, type Helmet } from "../props/helmet";
 import { CHROME, INK } from "../props/paint";
-import { PEARL, PERIWINKLE } from "./cloth";
+import { PEARL, PERIWINKLE, SILVER } from "./cloth";
 
-const BAND: TiltedRing = {
+const CAP: Helmet = {
   head: "auralynx",
-  brow: 68,
+  paint: SILVER,
+  pods: PEARL,
+  brow: 66,
   nape: 82,
-  tall: 9,
-  thick: 1.6,
+  top: 45,
+  seams: [
+    [-0.42, 0.42],
+    [0.3, 0.62],
+  ],
+  studs: PERIWINKLE,
 };
-const run = (points: readonly Pt[]) => smooth(points, false);
 /** The tinted glass, turned up off its eyes. */
 const GLASS = {
   down: "M63 66Q62 52 74 47Q100 38.6 126 47Q138 52 137 66Q119 56.6 100 56.6Q81 56.6 63 66Z",
@@ -25,19 +28,10 @@ const SHINE = {
   left: "M63.6 56.6Q68 50.4 77 48.4M82 47.8L87 48",
 } as const;
 export const visor = (k: Kit, dir: RedesignView) => {
-  const at = ringEdges(BAND, dir),
-    shape = `${run(at(0))}${run([...at(1)].reverse()).replace("M", "L")}Z`;
-  const band = plate(k, "band", shape, PERIWINKLE, {
-    span: [60, 60, 140, 78],
-    rim: 1.3,
-    inner: line(run(at(0.55)), CHROME.base, 1.8),
-  });
-  const pods =
-    dir === "left"
-      ? earPod([111, 74], PEARL, 1)
-      : earPod([60, 74], PEARL, 0.6) + earPod([140, 74], PEARL, 0.6);
-  if (dir === "up") return band + pods;
+  const cap = helmet(k, dir, CAP);
+  if (dir === "up") return cap;
   return (
+    cap +
     path(
       GLASS[dir],
       k.linear(
@@ -52,12 +46,10 @@ export const visor = (k: Kit, dir: RedesignView) => {
       ),
     ) +
     line(SHINE[dir], "#ffffff", 2.6, 0.95) +
-    band +
     // The sight in the middle of its brow: a round lens in a chrome ring.
     (dir === "down"
       ? `<g transform="translate(100 62)">${LENS}</g>`
-      : `<g transform="translate(66 62) scale(.6 1)">${LENS}</g>`) +
-    pods
+      : `<g transform="translate(66 62) scale(.6 1)">${LENS}</g>`)
   );
 };
 const LENS =

@@ -28,10 +28,10 @@ const lever = (_: Kit, long: number) =>
   dot(-1.8, -long - 2, 2, 1.7, "#ffffff");
 const inGear = stickInPaw(
   "gear-lever",
-  { ...PAW, size: 1.1 },
+  PAW,
   {
     down: { foot: [55, 164], top: [41, 124], at: [51, 152], wrist: [62, 137] },
-    left: { foot: [57, 165], top: [41, 126], at: [52, 153], wrist: [66, 138] },
+    left: { foot: [52, 165], top: [36, 126], at: [47, 153], wrist: [66, 138] },
   },
   lever,
 );
