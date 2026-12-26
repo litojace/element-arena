@@ -89,7 +89,7 @@ describe("status marks", () => {
         ]),
       ].flat();
       const tallest = shapes.reduce((a, b) => (b.y < a.y ? b : a));
-      return Math.sign(tallest.x - AT.x);
+      return Math.sign(tallest.x);
     };
     expect(reach("right")).toBe(-1);
     expect(reach("left")).toBe(1);
@@ -133,7 +133,8 @@ describe("status marks", () => {
       .filter(({ left, right }) => right - left > 8)
       .map(({ top }) => Math.round(top));
     expect(new Set(tops).size).toBeGreaterThan(5);
-    expect(Math.min(...tops)).toBeGreaterThan(AT.y);
+    // Drawn round its own ground, the middle of the body is this far up.
+    expect(Math.min(...tops)).toBeGreaterThan(AT.y - AT.feetY);
   });
 
   it("colour the roots as whoever cast them", () => {
@@ -157,12 +158,12 @@ describe("status marks", () => {
     }
   });
 
-  it("grow with a giant", () => {
-    const wide = (size: number) => {
-      const { scene, ellipses } = fakeScene();
-      drawIce(fxFor(scene), { ...AT, wide: size }, 1, 1);
-      return Math.max(...ellipses.map((e) => e[2]!));
-    };
-    expect(wide(1.6)).toBeCloseTo(wide(1) * 1.6);
+  it("grow with a giant, whole", () => {
+    const { scene, scales } = fakeScene(),
+      giant = { ...AT, wide: 1.6 };
+    drawIce(fxFor(scene), giant, 1, 1);
+    drawRoots(fxFor(scene), giant, 1);
+    expect(scales).toHaveLength(6);
+    for (const scale of scales) expect(scale).toEqual([1.6, 1.6]);
   });
 });

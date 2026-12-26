@@ -2,6 +2,7 @@ import { mixColour } from "../../animation/colour-cycle";
 import type { Fx } from "../../fx-engine";
 import { TAU, type G } from "../../fx-kits";
 import { BandShape } from "../../graphics-list/band-shape";
+import { StillDrawings } from "../../graphics-list/still-drawings";
 import { SQ, leaf, type Pt } from "../../ultimate-fx/solids";
 import { BEFORE, BEHIND, bend, type Marked } from "./marked";
 
@@ -56,7 +57,7 @@ const FRONT: readonly Root[] = [
 /** The thick root its leaves grow on, and how far along it. */
 const LEAFY = FRONT[2]!,
   LEAF_AT = 0.3;
-const STEPS = 14;
+const STEPS = 10;
 const shape = new BandShape();
 
 /** A layer of a root: how much wider than it, or a strip along its lit side. */
@@ -89,71 +90,63 @@ function strip(
   shape.fill(g);
 }
 
+/** Points round a crumb: it is a few pixels wide. */
+const CRUMB_POINTS = 8;
 /** Crumbs of earth where a root leaves or enters the ground: no cut end shows. */
 function crumbs(g: G, at: Pt, wide: number, alpha: number) {
-  g.fillStyle(SOIL, alpha)
-    .fillEllipse(at.x - 0.6 * wide, at.y + 0.1 * wide, wide, 0.6 * wide)
-    .fillEllipse(at.x + 0.6 * wide, at.y + 0.1 * wide, wide, 0.6 * wide)
-    .fillEllipse(at.x, at.y + 0.25 * wide, 1.3 * wide, 0.8 * wide);
-  g.fillStyle(CRUMB, alpha)
-    .fillEllipse(at.x - 0.7 * wide, at.y, 0.4 * wide, 0.25 * wide)
-    .fillEllipse(at.x + 0.2 * wide, at.y + 0.1 * wide, 0.5 * wide, 0.3 * wide);
+  const crumb = (x: number, y: number, w: number, h: number) =>
+    g.fillEllipse(
+      at.x + x * wide,
+      at.y + y * wide,
+      w * wide,
+      h * wide,
+      CRUMB_POINTS,
+    );
+  g.fillStyle(SOIL, alpha);
+  crumb(-0.55, 0.15, 1.2, 0.75);
+  crumb(0.5, 0.25, 1.3, 0.75);
+  g.fillStyle(CRUMB, alpha);
+  crumb(-0.5, 0.05, 0.6, 0.3);
 }
 
 /** The torn earth they grow in. */
-function earth(g: G, m: Marked, lit: number) {
+function earth(g: G, alpha: number) {
   const patch = (r: number, drop: number) =>
     Array.from({ length: 18 }, (_, i) => {
       const a = (i / 18) * TAU,
-        far = r * m.wide * (i % 2 ? 1 : 0.92);
+        far = r * (i % 2 ? 1 : 0.92);
       return {
-        x: m.x + Math.cos(a) * far,
-        y: m.feetY + drop + Math.sin(a) * far * SQ * 0.62,
+        x: Math.cos(a) * far,
+        y: drop + Math.sin(a) * far * SQ * 0.62,
       };
     });
-  g.fillStyle(INK, 0.35 * lit).fillPoints(patch(34, 1.5), true);
-  g.fillStyle(SOIL, 0.85 * lit).fillPoints(patch(31, 0), true);
+  g.fillStyle(INK, 0.35 * alpha).fillPoints(patch(34, 1.5), true);
+  g.fillStyle(SOIL, 0.85 * alpha).fillPoints(patch(31, 0), true);
 }
 
-/** `lit` 0 to 1: how far the roots have grown, and back again as they let go. */
-export function drawRoots(fx: Fx, m: Marked, lit: number, caster?: number) {
-  const tones = barkOf(caster),
-    w = m.wide,
-    // Whole long before they are grown: roots come up, they don't fade in.
-    alpha = Math.min(1, lit * 2);
-  const at = ([x, y]: Root["from"]): Pt => ({
-    x: m.x + x * w,
-    y: m.feetY + y * 0.8 * w,
-  });
-  const grow = (g: G, r: Root) => {
-    const from = at(r.from),
-      to = at(r.to),
-      top = {
-        x: from.x + (to.x - from.x) * 0.42,
-        y: Math.min(from.y, to.y) - r.pull * w,
-      },
-      line = bend(from, top, to, STEPS).slice(
-        0,
-        Math.max(3, Math.ceil((STEPS + 1) * lit)),
-      ),
-      thick = r.thick * w;
-    strip(g.fillStyle(INK, alpha), line, thick, 1.6, false);
-    strip(g.fillStyle(tones.bark, alpha), line, thick, 0, false);
-    strip(g.fillStyle(tones.lit, alpha), line, thick, 0, true);
-    crumbs(g, from, thick * 1.4, alpha);
-    if (lit > 0.95) crumbs(g, to, Math.max(2.4 * w, thick * 0.7), alpha);
-    if (r === LEAFY)
-      leaves(
-        g,
-        line[Math.min(line.length - 1, Math.round(STEPS * LEAF_AT))]!,
-        10 * w * lit,
-        tones.leaf,
-        alpha,
-      );
-  };
-  earth(fx.floorSolid, m, lit);
-  for (const r of BACK) grow(fx.stand(m.standsAt + BEHIND), r);
-  for (const r of FRONT) grow(fx.stand(m.standsAt + BEFORE), r);
+/** One root, its first `long` steps out of the ground. */
+function root(g: G, r: Root, long: number, tones: Bark, alpha: number) {
+  const at = ([x, y]: Root["from"]): Pt => ({ x, y: y * 0.8 }),
+    from = at(r.from),
+    to = at(r.to),
+    top = {
+      x: from.x + (to.x - from.x) * 0.42,
+      y: Math.min(from.y, to.y) - r.pull,
+    },
+    line = bend(from, top, to, STEPS).slice(0, long + 1);
+  strip(g.fillStyle(INK, alpha), line, r.thick, 1.6, false);
+  strip(g.fillStyle(tones.bark, alpha), line, r.thick, 0, false);
+  strip(g.fillStyle(tones.lit, alpha), line, r.thick, 0, true);
+  crumbs(g, from, r.thick * 1.4, alpha);
+  if (long === STEPS) crumbs(g, to, Math.max(2.4, r.thick * 0.7), alpha);
+  if (r === LEAFY)
+    leaves(
+      g,
+      line[Math.min(long, Math.round(STEPS * LEAF_AT))]!,
+      (10 * long) / STEPS,
+      tones.leaf,
+      alpha,
+    );
 }
 
 /** Two leaves on the root's back, `size` long. */
@@ -174,4 +167,31 @@ function leaves(g: G, at: Pt, size: number, color: number, alpha: number) {
         tone,
         alpha,
       );
+}
+
+/** Each step of their growth, before and behind, for a few casters. */
+const stills = new StillDrawings<string>(8 * STEPS);
+
+/** `lit` 0 to 1: how far the roots have grown, and back again as they let go. */
+export function drawRoots(fx: Fx, m: Marked, lit: number, caster?: number) {
+  const long = Math.max(2, Math.ceil(STEPS * lit)),
+    size = { wider: m.wide, higher: m.wide };
+  stills.put(fx.floorSolid, "earth", m.x, m.feetY, lit, earth, size);
+  for (const [name, roots, off] of [
+    ["behind", BACK, BEHIND],
+    ["before", FRONT, BEFORE],
+  ] as const)
+    stills.put(
+      fx.stand(m.standsAt + off),
+      `${name} ${long} ${caster}`,
+      m.x,
+      m.feetY,
+      // Whole long before they are grown: roots come up, they don't fade in.
+      Math.min(1, lit * 2),
+      (g, alpha) => {
+        const tones = barkOf(caster);
+        for (const r of roots) root(g, r, long, tones, alpha);
+      },
+      size,
+    );
 }

@@ -17,8 +17,8 @@ const HIGH = 29,
 
 /** The mark's hook, 1 high round its middle; its dot is under it. */
 const HOOK: readonly Pt[] = [
-  ...Array.from({ length: 11 }, (_, i) => {
-    const a = Math.PI * (1.08 + 0.132 * i);
+  ...Array.from({ length: 9 }, (_, i) => {
+    const a = Math.PI * (1.08 + 0.165 * i);
     return { x: Math.cos(a) * 0.21, y: -0.24 + Math.sin(a) * 0.21 };
   }),
   { x: 0, y: 0.08 },
@@ -47,7 +47,7 @@ function question(g: G, at: Pt, h: number, tilt: number, alpha: number) {
       .fillCircle(hook[hook.length - 1]!.x, hook[hook.length - 1]!.y, half)
       .fillCircle(dot.x, dot.y, half + 0.02 * h);
   }
-  const shine = HOOK.slice(2, 7).map(({ x, y }) =>
+  const shine = HOOK.slice(2, 6).map(({ x, y }) =>
     put({ x: x - 0.02, y: y - 0.03 }),
   );
   g.lineStyle(0.055 * h, PALE, alpha).strokePoints(shine, false, false);

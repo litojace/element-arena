@@ -1,5 +1,7 @@
 import { mixColour } from "../../animation/colour-cycle";
 import type { Fx } from "../../fx-engine";
+import type { G } from "../../fx-kits";
+import { StillDrawings } from "../../graphics-list/still-drawings";
 import { iceTones, spike } from "../../fx-bits/crystal";
 import { SQ } from "../../ultimate-fx/solids";
 import { BEFORE, BEHIND, type Marked } from "./marked";
@@ -34,24 +36,48 @@ const CRYSTALS: readonly Crystal[] = [
   { x: -19, y: 10, high: 8, half: 4.4, lean: -0.14 },
 ];
 
+/** The sheet, and each clump, before and behind, for either side. */
+const stills = new StillDrawings<string>(5);
+const FLAT = SQ * 0.62;
+
+function sheet(g: G, alpha: number) {
+  g.fillStyle(UNDER, 0.3 * alpha)
+    .fillEllipse(0, 1, 60, 60 * FLAT)
+    .fillStyle(SHEET, 0.62 * alpha)
+    .fillEllipse(0, 0, 52, 52 * FLAT);
+}
+
 /** `lit` 0 to 1: how far the ice has grown. */
 export function drawIce(fx: Fx, m: Marked, lit: number, tall: Side) {
-  const w = m.wide,
-    flat = SQ * 0.62;
-  fx.floorSolid
-    .fillStyle(UNDER, 0.3 * lit)
-    .fillEllipse(m.x, m.feetY + 1, 60 * w, 60 * w * flat)
-    .fillStyle(SHEET, 0.62 * lit)
-    .fillEllipse(m.x, m.feetY, 52 * w, 52 * w * flat);
-  for (const c of CRYSTALS)
-    spike(
-      fx.stand(m.standsAt + (c.y > 0 ? BEFORE : BEHIND)),
-      { x: m.x + c.x * tall * w, y: m.feetY + c.y * 0.62 * w },
-      c.high * w * lit,
-      c.half * w,
-      c.lean * tall,
-      TONES,
+  const w = m.wide;
+  stills.put(fx.floorSolid, "sheet", m.x, m.feetY, lit, sheet, {
+    wider: w,
+    higher: w,
+  });
+  for (const [name, off] of [
+    ["behind", BEHIND],
+    ["before", BEFORE],
+  ] as const)
+    stills.put(
+      fx.stand(m.standsAt + off),
+      `${name} ${tall}`,
+      m.x,
+      m.feetY,
       Math.min(1, lit * 2),
+      (g, alpha) => {
+        for (const c of CRYSTALS)
+          if (c.y > 0 === off > 0)
+            spike(
+              g,
+              { x: c.x * tall, y: c.y * 0.62 },
+              c.high,
+              c.half,
+              c.lean * tall,
+              TONES,
+              alpha,
+            );
+      },
+      { wider: w, higher: w * lit },
     );
 }
 
