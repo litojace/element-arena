@@ -1,4 +1,5 @@
 import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
+import { holding } from "../../holding";
 import { endingAt, pairOfSleeves } from "../../pair-of-sleeves";
 import type { SleeveCut } from "../../sleeve";
 import type { TailoredCostume } from "../../types";
@@ -33,13 +34,10 @@ export const ASTRABUN: TailoredCostume = {
   onShoulders: true,
   dress(view) {
     const { dir } = view,
-      worn = sleeves(view),
-      held = lantern(view);
+      worn = holding(sleeves(view), lantern(view));
     return {
       ...moonlit(view),
       ...worn,
-      // The rod stays in the paw, under the sleeve that holds it.
-      armR: { ...worn.armR, under: held.armR?.under },
       // From behind the collar goes with the robe, which lies over the arms.
       ...(dir === "up"
         ? { body: { over: (k) => robe[dir](k) + cloudCollar(dir)(k) } }
