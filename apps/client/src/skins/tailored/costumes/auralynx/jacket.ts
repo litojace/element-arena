@@ -14,12 +14,12 @@ import { hemClouds } from "./clouds";
  * laid over the other and tied in by a belt (belt.ts), an open neck edged with
  * a band sewn through in rows, slit at both hips.
  */
-const CUT: Record<"front" | "side", string> = {
+export const CUT: Record<"front" | "side", string> = {
   front:
     "M86 108Q79 112 74.6 120.6Q70.6 132 71 146Q69 155 65.6 164Q82 169.4 100 169.4Q118 169.4 134.4 164Q131 155 129 146Q129.4 132 125.4 120.6Q121 112 114 108Z",
   side: "M90 108Q81 112 77 121.6Q73.4 134 74 146Q71.8 155 68.4 164Q84 169.6 101 169.6Q118 169.4 133.6 163.6Q130 155 128 146Q128 130 122.6 120.6Q118.6 112 112 108Z",
 };
-const ROUND: Record<"front" | "side", Drape> = {
+export const ROUND: Record<"front" | "side", Drape> = {
   front: drape([
     [112, 80, 120, 4],
     [122, 74, 126, 5],
@@ -38,7 +38,7 @@ const SLIT_TOP = 154;
 
 type Folds = readonly (readonly [readonly Pt[], number, number])[];
 /** Pulled in by the belt: short folds out of it, above and below. */
-const FOLDS: Record<RedesignView, Folds> = {
+export const FOLDS: Record<RedesignView, Folds> = {
   down: [
     [
       [

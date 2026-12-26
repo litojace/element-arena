@@ -10,8 +10,8 @@ import { tidelotlPose } from "../../apps/client/src/boss-tidelotl";
 import { twinPose } from "../../apps/client/src/boss-vector-twins";
 
 const FRAME = 1 / 30;
-/** The boss's hurt and face, a frame at a time, hit at these frames. */
-const hitAt = (frames: number[], count = 120) => {
+/** The boss's hurt and face, a frame at a time, hit at these frames, stunned until `stun`. */
+const hitAt = (frames: number[], count = 120, stun = 0) => {
   const a = createRaidArena("ART", "somnara");
   a.add("hero", "Hero");
   a.start();
@@ -19,6 +19,7 @@ const hitAt = (frames: number[], count = 120) => {
   const state = a.snapshot(),
     boss = a.boss()!,
     life = new BossLife();
+  state.raid!.staggerUntil = stun * FRAME;
   return Array.from({ length: count }, (_, f) => {
     state.time = f * FRAME;
     if (frames.includes(f)) boss.hp -= 3;
@@ -50,6 +51,14 @@ describe("a boss's face under a crowd's hits", () => {
     expect(faces.indexOf(true)).toBe(20);
     expect(faces.lastIndexOf(true)).toBeGreaterThanOrEqual(28);
     expect(faces.lastIndexOf(true)).toBeLessThanOrEqual(30);
+  });
+  it("a hit in a stun leaves no wince to blink as the stun ends", () => {
+    for (let hit = 20; hit < 60; hit++) {
+      const faces = hitAt([hit], 90, 60).map((l) => l.hurtFace),
+        shown = faces.filter(Boolean).length;
+      if (shown) expect(shown * FRAME).toBeGreaterThan(0.29);
+      expect(faces.slice(0, 60)).not.toContain(true);
+    }
   });
   it("leaves the flinch itself as quick as the hits", () => {
     const hurts = hitAt(CROWD).map((l) => l.hurt);
@@ -86,7 +95,8 @@ describe("a boss's face under a crowd's hits", () => {
     deathSink: 0,
     twin: 0,
   };
-  type Pose = (cue: any) => { expr?: string; look?: string };
+  type Posed = { expr?: string; look?: string; mouth?: string };
+  type Pose = (cue: any) => Posed;
   it.each<[string, Pose, string]>([
     ["Cragmuff", cragmuffPose, "debris"],
     ["Tidelotl", tidelotlPose, "wave"],
@@ -104,5 +114,39 @@ describe("a boss's face under a crowd's hits", () => {
     expect(casting).not.toBe("hurt");
     expect(face(0, true)).toBe("hurt");
     expect(face(1, false)).toBe(casting);
+  });
+
+  const stagger = { stagger: true, windup: 0 };
+  it.each<[string, Pose, object]>([
+    ["Cragmuff", cragmuffPose, stagger],
+    ["Cragmuff dazed by a pillar", cragmuffPose, { dazed: true, windup: 0 }],
+    ["Tidelotl", tidelotlPose, stagger],
+    ["Tidelotl stranded", tidelotlPose, { stranded: true, windup: 0 }],
+    ["Inkpurr", inkPose, stagger],
+    ["Snoozaku", snoozakuPose, stagger],
+    ["Prismell", prismellPose, stagger],
+    ["Lumiwick", lumiwickPose, stagger],
+    ["Lumiwick grounded", lumiwickPose, { exposed: true, groundAge: 1.7 }],
+    ["Fizz", twinPose, stagger],
+    ["Crackle", twinPose, { ...stagger, twin: 1 }],
+  ])("%s stays dizzy through a hit, only rocked by it", (_, pose, stun) => {
+    const at = (hit: object) => pose({ ...still, hurt: 0, ...stun, ...hit }),
+      face = (p: Posed) => [p.expr ?? p.look, p.mouth],
+      dizzy = at({ hurtFace: false });
+    expect(face(dizzy)[0]).toBe("dizzy");
+    for (const hit of [
+      { hurt: 1, hurtFace: true },
+      { hurt: 0, hurtFace: true },
+      { hurt: 1 },
+    ])
+      expect(face(at(hit))).toEqual(face(dizzy));
+    // the flinch still moves its body
+    expect(at({ hurt: 1, hurtFace: true })).not.toEqual(dizzy);
+  });
+  it("a stranded Tidelotl still glares as its tail sweep winds up", () => {
+    const sweep = { stranded: true, windKind: "slam", windup: 0.9 };
+    expect(tidelotlPose({ ...still, hurt: 0, ...sweep } as any).expr).toBe(
+      "glare",
+    );
   });
 });

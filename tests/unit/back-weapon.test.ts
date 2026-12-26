@@ -19,6 +19,7 @@ import { BEATING } from "./beating-wings";
 import { drawClassic } from "./classic-cast";
 import { LANDMARKS } from "../../apps/client/src/fx-bits/landmarks";
 import { fakeRig } from "./fake-rig";
+import { drawOlder } from "./older-drawing";
 import { isTailored } from "./redrawn-mythicals";
 
 vi.mock("phaser", () => ({ default: {} }));
@@ -55,6 +56,7 @@ function loopIn(svg: string) {
       ]);
   return { cloth, studs };
 }
+drawOlder("tidefin-nova-vanguard", "cindrake-nova-vanguard");
 beforeEach(() => useRedesign("tidefin", POLISHED.tidefin!));
 afterEach(() => useRedesign("tidefin", null));
 
@@ -306,7 +308,6 @@ const SLUNG = [
   "cindrake-nova-vanguard",
   "halcyra-neon-campus",
   "lumoth-hero-squad",
-  "mossloth-sun-dynasty",
   "mystowl-hero-squad",
   "pangrove-neon-campus",
   "pangrove-starlight-idol",

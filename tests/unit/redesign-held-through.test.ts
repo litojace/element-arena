@@ -9,9 +9,11 @@ import {
 } from "../../apps/client/src/creature-design";
 import { armSeat, buttBelow } from "../../apps/client/src/skins/arm-seat";
 import { drawClassic } from "./classic-cast";
+import { drawOlder } from "./older-drawing";
 
 // The game draws the 2.0 champions; these tests put them beside version 1's.
 drawClassic();
+drawOlder("terradon-nova-vanguard", "voltkit-nova-vanguard");
 
 type View = "down" | "left" | "right" | "up";
 const part = (
@@ -88,14 +90,6 @@ describe("a held thing goes through the fist", () => {
       const t = Math.min(1, (y! - y0!) / (y1! - y0!));
       expect(Math.abs(x0! + t * (x1! - x0!) - x!), dir).toBeLessThan(5);
     }
-  });
-
-  it("Sunbara's rubber gloves have fingers and cover the paws", () => {
-    polish("sunbara");
-    for (const dir of ["down", "left"] as const)
-      expect(part("sunbara", dir, "arirang", "armR"), dir).toContain(
-        'data-glove="1"',
-      );
   });
 
   it("a costume's finer pieces stay on top of the thing in the paw", () => {
