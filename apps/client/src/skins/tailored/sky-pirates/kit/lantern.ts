@@ -7,11 +7,20 @@ import {
 } from "../../../../champion-redesign/kit";
 import { lit } from "../../glow";
 import type { Kit } from "../../types";
-import { GOLD } from "../kit/gold";
-import { FLAME, INK } from "./cloth";
+import { GOLD } from "./gold";
 
-/** A lookout's lantern, hung from (0, 0) by its bail: brass round warm glass. */
-export const lantern = (k: Kit) => {
+/** What burns in it: the light it throws, its glass from the middle, its flame. */
+export interface LampLight {
+  glow: string;
+  glass: readonly [core: string, mid: string, rim: string];
+  flame: string;
+}
+/** A ship's lantern, hung from (0, 0) by its bail: brass round lit glass. */
+export const lantern = (
+  k: Kit,
+  ink: string,
+  { glow, glass, flame }: LampLight,
+) => {
   const brass = k.linear(
     "brass",
     [-9, 0, 9, 0],
@@ -31,12 +40,12 @@ export const lantern = (k: Kit) => {
         "air",
         [0, 21, 24],
         [
-          [0.3, FLAME, 0.55],
-          [1, FLAME, 0],
+          [0.3, glow, 0.55],
+          [1, glow, 0],
         ],
       ),
     ) +
-    line(bail, INK, 5) +
+    line(bail, ink, 5) +
     line(bail, GOLD.mid, 2.4) +
     lit(
       path(
@@ -45,22 +54,22 @@ export const lantern = (k: Kit) => {
           "glass",
           [0, 23, 11],
           [
-            [0, "#fffdea"],
-            [0.5, "#ffe88f"],
-            [1, "#ffb83a"],
+            [0, glass[0]],
+            [0.5, glass[1]],
+            [1, glass[2]],
           ],
         ),
         "",
       ) +
         flat(
           "M0 16.6Q4.4 22 2.6 25.6Q0 28.4 -2.6 25.6Q-4.4 22 0 16.6Z",
-          "#ff9d2e",
+          flame,
         ) +
         flat(
           "M0 20.4Q2.2 23.4 1.2 25.4Q0 26.6 -1.2 25.4Q-2.2 23.4 0 20.4Z",
-          "#fffbe0",
+          glass[0],
         ),
-      FLAME,
+      glow,
     ) +
     line("M-4.4 14.6Q-7 21 -4.4 28.4M4.4 14.6Q7 21 4.4 28.4", GOLD.deep, 1.7) +
     line("M-7 18Q-7.8 21 -7 24", "#ffffff", 1.7, 0.9) +
@@ -69,7 +78,7 @@ export const lantern = (k: Kit) => {
       brass,
       line("M-6 12.4Q0 14.2 6 12.4", GOLD.lit, 1.2),
     ) +
-    dot(0, 6.6, 3, 2, INK) +
+    dot(0, 6.6, 3, 2, ink) +
     dot(0, 6.4, 1.8, 1, GOLD.lit) +
     k.form(
       "M-8.6 28Q0 30.4 8.6 28L9.8 33Q0 36 -9.8 33Z",

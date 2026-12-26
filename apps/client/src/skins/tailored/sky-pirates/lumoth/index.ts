@@ -4,11 +4,11 @@ import { sleevesPawOut } from "../../paw-out";
 import type { TailoredCostume } from "../../types";
 import { bootsOf } from "../kit/boots";
 import { hungInPaw } from "../kit/hung-in-paw";
+import { lantern } from "../kit/lantern";
 import { striped } from "../kit/striped-sleeve";
-import { CANVAS, INK, JERSEY, PAW, SHOE, STRIPE } from "./cloth";
+import { CANVAS, INK, JERSEY, LAMP, PAW, SHOE, STRIPE } from "./cloth";
 import { dungarees } from "./dungarees";
 import { knitCap } from "./knit-cap";
-import { lantern } from "./lantern";
 
 const { front, side } = ARM_POSES.lumoth;
 const sleeves = sleevesPawOut(
@@ -28,7 +28,7 @@ const held = hungInPaw(
     down: { at: [54, 143], wrist: [63, 136] },
     left: { at: [56, 143], wrist: [66, 136] },
   },
-  lantern,
+  (k) => lantern(k, INK, LAMP),
 );
 
 /**
