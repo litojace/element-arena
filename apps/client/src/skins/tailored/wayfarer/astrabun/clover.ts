@@ -8,11 +8,11 @@ const STALK = "M0 0Q1 6 -1 12",
 const onLeaves = (art: string) =>
   TURNS.map((turn) => group(art, `rotate(${turn}) translate(0 -.9)`)).join("");
 /** A four-leaf clover, picked on the way and tucked under the flap. */
-export const clover = (ink: string) =>
+export const clover = (ink: string, across: number) =>
   group(
     line(STALK, ink, 3.6) +
       line(STALK, LEAF.deep, 1.8) +
       onLeaves(line(HEART, ink, 3.2)) +
       onLeaves(flat(HEART, LEAF.base) + line("M0 -1.6V-5", LEAF.deep, 0.9)),
-    "translate(-6 -7.6) rotate(-10) scale(1.08)",
+    `translate(${across} -7.6) rotate(${across * 1.7}) scale(1.08)`,
   );

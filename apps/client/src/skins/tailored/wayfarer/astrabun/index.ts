@@ -56,7 +56,11 @@ export const ASTRABUN: TailoredCostume = {
         over: (k) =>
           jacket(k, dir, JACKET) +
           strap(SLUNG[dir].run, INK, 3.6) +
-          satchel(k, { ...SLUNG[dir], size: 0.98, inside: clover(INK) }) +
+          satchel(k, {
+            ...SLUNG[dir],
+            size: 0.98,
+            inside: clover(INK, dir === "left" ? 7.6 : -6),
+          }) +
           neckerchief(k, dir, INK),
       },
     };
