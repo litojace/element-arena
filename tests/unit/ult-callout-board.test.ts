@@ -14,17 +14,11 @@ import {
  */
 const LIFE = 1180;
 
-function callout(at = 1, mine = false) {
-  const log = { placed: 0, removed: 0, under: [] as number[] };
+function callout() {
+  const log = { placed: 0, removed: 0 };
   const shown: ShownCallout = {
-    mine,
     lifeMs: LIFE,
-    element: {} as Element,
-    place: (names) => {
-      log.placed++;
-      log.under = names.map((b) => b.right);
-    },
-    box: () => ({ left: 0, top: 0, right: at, bottom: 1 }),
+    place: () => log.placed++,
     remove: () => log.removed++,
   };
   return { shown, log };
@@ -43,7 +37,7 @@ describe("the ultimates' names on show", () => {
     // clock would have counted each as a few dozen ms.
     now = 900;
     board.frame();
-    expect(a.log).toMatchObject({ placed: 2, removed: 0 });
+    expect(a.log).toEqual({ placed: 2, removed: 0 });
     now = LIFE;
     board.frame();
     expect(a.log.removed).toBe(1);
@@ -96,22 +90,6 @@ describe("the ultimates' names on show", () => {
     vi.advanceTimersByTime(10 * LIFE);
     expect([a.log.removed, b.log.removed]).toEqual([1, 1]);
     expect(board.size).toBe(0);
-  });
-
-  it("place yours first, then the others as they were cast", () => {
-    vi.useFakeTimers();
-    const board = new CalloutBoard(() => 0);
-    const first = callout(10),
-      second = callout(20),
-      yours = callout(30, true);
-    board.show("p1", first.shown);
-    board.show("p2", second.shown);
-    board.show("me", yours.shown);
-    // Each is told of the names on the lines under it.
-    expect(yours.log.under).toEqual([]);
-    expect(first.log.under).toEqual([30]);
-    expect(second.log.under).toEqual([30, 10]);
-    board.clear();
   });
 
   it("the scene ends its names through the board, not its own clock", () => {

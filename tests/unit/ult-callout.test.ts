@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { toPage, toWorld } from "../../apps/client/src/battle/ult-callout";
+import {
+  calloutPlace,
+  PLATE_GAP,
+  toPage,
+  toWorld,
+} from "../../apps/client/src/battle/ult-callout";
 
 // The ultimate's name keeps its caster's place on the court while the plate
 // it follows is hidden: the plates' own world-to-page conversion, both ways.
@@ -23,5 +28,26 @@ describe("the court's points on the page", () => {
       y: ((470 - 500) * 2 + 225) * 1.5,
     });
     expect(toWorld(at.x, at.y, view, stage)).toEqual({ x: 1050, y: 470 });
+  });
+});
+
+describe("the ultimate's name over its caster's head", () => {
+  const size = { width: 160, height: 40 };
+
+  it("is centered right above the caster's plate, wherever that is", () => {
+    for (const over of [
+      { x: 300, y: 185 },
+      { x: 420, y: 240 },
+    ])
+      expect(calloutPlace(over, size, 667)).toEqual({
+        x: over.x,
+        y: over.y - PLATE_GAP - 20,
+      });
+  });
+
+  it("comes in only so far that all of it stays on the screen", () => {
+    expect(calloutPlace({ x: 20, y: 185 }, size, 667).x).toBe(80);
+    expect(calloutPlace({ x: 650, y: 185 }, size, 667).x).toBe(587);
+    expect(calloutPlace({ x: 300, y: 10 }, size, 667).y).toBe(20);
   });
 });

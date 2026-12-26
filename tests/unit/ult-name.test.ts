@@ -5,13 +5,6 @@ import {
 } from "../../apps/client/src/battle/ult-name/lettering";
 import { namePalette } from "../../apps/client/src/battle/ult-name/palette";
 import {
-  boxAt,
-  MIN_SHRINK,
-  nameSpot,
-  SPOT_GAP,
-  type SpotScene,
-} from "../../apps/client/src/battle/ult-name/spot";
-import {
   TOUCHES,
   ULT_TOUCH,
 } from "../../apps/client/src/battle/ult-name/touches";
@@ -83,83 +76,5 @@ describe("an ultimate's lettering", () => {
 
   it("leaves a grey skin's name grey", () => {
     expect(saturation(namePalette(0x808080).foot)).toBe(0);
-  });
-});
-
-describe("where an ultimate's name goes", () => {
-  const scene = (over: Partial<SpotScene> = {}): SpotScene => ({
-    anchor: { x: 300, top: 185 },
-    width: 160,
-    height: 40,
-    viewWidth: 667,
-    hud: [],
-    names: [],
-    lift: null,
-    ease: 1,
-    ...over,
-  });
-  const boxOf = (s: SpotScene) => {
-    const at = nameSpot(s);
-    return boxAt(at.x, at.y, s.width * at.shrink, s.height * at.shrink);
-  };
-  const score = { left: 200, right: 460, top: 0, bottom: 50 };
-
-  it("is centered right over its caster's plate, wherever the caster goes", () => {
-    for (const anchor of [
-      { x: 300, top: 185 },
-      { x: 420, top: 240 },
-    ]) {
-      const at = nameSpot(scene({ anchor }));
-      expect(at.x).toBe(anchor.x);
-      expect(boxOf(scene({ anchor })).bottom).toBe(anchor.top - SPOT_GAP);
-      expect(at.shrink).toBe(1);
-    }
-  });
-
-  it("slides in at the view's edge just enough to stay whole", () => {
-    expect(boxOf(scene({ anchor: { x: 20, top: 185 } })).left).toBe(0);
-    expect(boxOf(scene({ anchor: { x: 650, top: 185 } })).right).toBe(667);
-  });
-
-  it("steps up over the names already there, still over its caster", () => {
-    const first = boxOf(scene()),
-      second = boxOf(scene({ anchor: { x: 340, top: 190 }, names: [first] }));
-    expect(second.bottom).toBe(first.top - SPOT_GAP);
-    expect((second.left + second.right) / 2).toBe(340);
-    // And over the next, when that is where the step up leads.
-    const third = boxOf(
-      scene({ anchor: { x: 320, top: 188 }, names: [second, first] }),
-    );
-    expect(third.bottom).toBe(second.top - SPOT_GAP);
-  });
-
-  it("moves to a new line bit by bit, never at once", () => {
-    const names = [boxAt(300, 160, 160, 40)];
-    const at = nameSpot(scene({ names, lift: 0, ease: 0.25 }));
-    const whole = nameSpot(scene({ names })).lift;
-    expect(at.lift).toBeCloseTo(whole / 4);
-  });
-
-  it("shrinks where there is no room under the score, on the same foot", () => {
-    const s = scene({ anchor: { x: 300, top: 90 }, hud: [score] }),
-      box = boxOf(s);
-    expect(box.top).toBeCloseTo(score.bottom + SPOT_GAP);
-    expect(box.bottom).toBeCloseTo(90 - SPOT_GAP);
-  });
-
-  it("comes down over the plate only past its smallest size", () => {
-    const s = scene({ anchor: { x: 300, top: 60 }, hud: [score] }),
-      box = boxOf(s);
-    expect(nameSpot(s).shrink).toBe(MIN_SHRINK);
-    expect(box.top).toBeCloseTo(score.bottom + SPOT_GAP);
-  });
-
-  it("slides under the score as the caster walks there, and never jumps", () => {
-    let last: number | null = null;
-    for (let x = 60; x < 400; x++) {
-      const { y } = nameSpot(scene({ anchor: { x, top: 60 }, hud: [score] }));
-      if (last !== null) expect(Math.abs(y - last)).toBeLessThanOrEqual(2.01);
-      last = y;
-    }
   });
 });

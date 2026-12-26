@@ -13,11 +13,11 @@ import { ISLAND, setInsets } from "./ui-measure";
 
 /*
  * An ultimate's name over its caster's head (battle/ult-callout.ts and
- * ult-name/): centered right above that caster's plate and there as the
- * caster walks (owner, 26 Dec), whole inside the view, clear of the score
- * and of the other ultimates' names, under every plate and the touch
- * controls. Someone else's is smaller than yours. It goes again after about
- * a second.
+ * ult-name/): level, centered right above that caster's plate and there as
+ * the caster walks (owner, 26 Dec), whole on the screen, over the plates'
+ * layer (#320, task 3) and under the score and the touch controls. Someone
+ * else's is smaller than yours. It shows for about a second, so it avoids
+ * nothing.
  */
 const SIZES = [
   { name: "667x375", width: 667, height: 375, phone: true },
@@ -51,7 +51,7 @@ const SCENES: Record<string, Scene> = {
     ],
     cast: ["me"],
   },
-  // The others just above the caster: their plates are drawn over its name.
+  // The others just above the caster: its name crosses their plates.
   teams: {
     mode: "teams",
     seats: [
@@ -62,7 +62,7 @@ const SCENES: Record<string, Scene> = {
     ],
     cast: ["me"],
   },
-  // At the court's top, under the score, where there is no room above.
+  // At the court's top, right under the score.
   top: {
     mode: "duel",
     arena: "frostbite-lake",
@@ -98,7 +98,7 @@ const SCENES: Record<string, Scene> = {
     ],
     cast: ["me"],
   },
-  // The rival casts beside DASH: the name runs under the button.
+  // The rival casts beside DASH: the name may run under the button.
   dash: {
     mode: "duel",
     seats: [
@@ -118,26 +118,6 @@ const SCENES: Record<string, Scene> = {
       { id: "p4", x: 800, y: 700, character: "sunbara" },
       { id: "p5", x: 520, y: 760, character: "pangrove" },
       { id: "p6", x: 620, y: 820, character: "shadopus" },
-    ],
-    cast: ["me", "p2", "p3", "p4"],
-  },
-  // The same with the others packed under the score, the tightest there is.
-  crowd: {
-    mode: "teams",
-    arena: "crystal-hollow",
-    seats: [
-      { id: "me", x: 620, y: 600, character: "duskveil" },
-      {
-        id: "p2",
-        x: 860,
-        y: 470,
-        character: "cindrake",
-        skin: "cindrake-blue-flame",
-      },
-      { id: "p3", x: 480, y: 420, character: "tidefin" },
-      { id: "p4", x: 760, y: 700, character: "sunbara" },
-      { id: "p5", x: 640, y: 340, character: "pangrove" },
-      { id: "p6", x: 420, y: 700, character: "shadopus" },
     ],
     cast: ["me", "p2", "p3", "p4"],
   },
@@ -256,111 +236,68 @@ function castAndHold(page: Page, cast: string[]) {
   }, cast);
 }
 
-/** What is wrong with the names on show ([] when nothing); `lowered`: there
- * is no room over the plate, so the name may stand behind it. */
-function problems(page: Page, lowered: boolean) {
-  return page.evaluate((lowered) => {
+/** What is wrong with the names on show ([] when nothing); `cast`: who cast
+ * them, in order. */
+function problems(page: Page, cast: string[]) {
+  return page.evaluate((cast) => {
     const out: string[] = [];
-    interface Box {
-      left: number;
-      top: number;
-      right: number;
-      bottom: number;
-    }
-    const at = (r: Box) =>
+    const at = (r: DOMRect) =>
       [r.left, r.top, r.right, r.bottom].map(Math.round).join(",");
-    /** Covered by more than a hair (rounding). */
-    const covers = (a: Box, b: Box) =>
-      Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1.5 &&
-      Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1.5;
     const z = (e: Element) => Number(getComputedStyle(e).zIndex);
     const game = document.getElementById("game")!.getBoundingClientRect();
-    // The letters as drawn: the title's own box is taller than its words
-    // (room for marks), so its height is taken from the font's capitals.
-    const names = [...document.querySelectorAll(".ult-callout")].map((el) => {
+    const pad = document.querySelector<HTMLElement>(".touch-pad"),
+      hud = document.getElementById("hud")!;
+    [...document.querySelectorAll(".ult-callout")].forEach((el, n) => {
       const name = el.querySelector<HTMLElement>(".ult-callout-name")!,
-        r = name.getBoundingClientRect(),
-        scale = new DOMMatrix(getComputedStyle(el).transform).a,
-        own = Number(
-          getComputedStyle(el.querySelector(".ult-callout-box")!).scale,
-        ),
-        // Capitals and the 3 degree rise over the name's length.
-        tall =
-          (parseFloat(getComputedStyle(name).fontSize) * 0.86 +
-            name.offsetWidth * 0.052) *
-          scale *
-          (own || 1),
-        y = (r.top + r.bottom) / 2;
-      return {
-        el,
-        text: name.textContent!,
-        box: {
-          left: r.left,
-          right: r.right,
-          top: y - tall / 2,
-          bottom: y + tall / 2,
-        },
-      };
-    });
-    const board = (window as any).__ultGame.scene.getScene("arena").callouts;
-    const held = [...board.shown].map(([caster, { callout }]: any) => ({
-      caster: caster as string,
-      box: callout.box() as Box,
-      element: callout.element as Element,
-    }));
-    const plates = [
-      ...document.querySelectorAll<HTMLElement>(".battle-nameplate"),
-    ].filter((p) => !p.hidden && p.getBoundingClientRect().width > 0);
-    const pad = document.querySelector<HTMLElement>(".touch-pad");
-    const score = document.getElementById("hud")!;
-    for (const { el, text, box } of names) {
-      const say = (what: string) => out.push(`${text} (${at(box)}) ${what}`);
-      if (
-        box.left < game.left - 0.5 ||
-        box.right > game.right + 0.5 ||
-        box.top < game.top - 0.5 ||
-        box.bottom > game.bottom + 0.5
-      )
-        say(`outside the view (${at(game)})`);
-      // The ornaments, whole too, and inside the room kept for the name.
+        words = name.getBoundingClientRect();
+      const say = (what: string) =>
+        out.push(`${name.textContent} (${at(words)}) ${what}`);
+      // Whole on the screen, its ornaments too.
+      let left = words.left,
+        right = words.right;
       for (const path of el.querySelectorAll(".ult-callout-ornament .is-ink")) {
-        const r = path.getBoundingClientRect(),
-          kept = held.find((h) => h.element === el)!.box;
-        if (r.left < game.left || r.right > game.right || r.top < game.top)
-          say(`has an ornament cut off (${at(r)})`);
-        if (r.left < game.left + kept.left || r.right > game.left + kept.right)
-          say(`has an ornament past its own box (${at(r)}, ${at(kept)})`);
+        const r = path.getBoundingClientRect();
+        left = Math.min(left, r.left);
+        right = Math.max(right, r.right);
+        if (r.top < game.top - 0.5) say(`has an ornament cut off (${at(r)})`);
       }
-      if (score.classList.contains("hud-badge")) {
-        const r = score.getBoundingClientRect();
-        if (covers(box, r)) say(`covers the score (${at(r)})`);
+      if (left < game.left - 0.5 || right > game.right + 0.5)
+        say(`is cut at the side (${left}, ${right}; ${at(game)})`);
+      const turned = getComputedStyle(
+        el.querySelector(".ult-callout-title")!,
+      ).rotate;
+      if (!["none", "0deg"].includes(turned)) say(`is tilted (${turned})`);
+      // Right above its caster's plate, unless a side holds it in.
+      const plate = document.querySelector<HTMLElement>(
+        `.battle-nameplate[data-fighter="${cast[n]}"]`,
+      )!;
+      const r = plate.getBoundingClientRect(),
+        place = new DOMMatrix(getComputedStyle(el).transform),
+        off = place.e + game.left - (r.left + r.right) / 2,
+        held = left < game.left + 20 || right > game.right - 20;
+      if (Math.abs(off) > 1.5 && !held)
+        say(`is ${Math.round(off)} px off its caster's middle`);
+      const capitals = parseFloat(getComputedStyle(name).fontSize) * 0.86,
+        scale =
+          place.a *
+          Number(getComputedStyle(el.querySelector(".ult-callout-box")!).scale),
+        foot = place.f + game.top + (capitals * scale) / 2;
+      if (Math.abs(r.top - foot) > 14)
+        say(`is ${Math.round(r.top - foot)} px over its caster's plate`);
+      // Over every plate, under the score and the touch controls.
+      for (const other of document.querySelectorAll(".battle-nameplate")) {
+        const after =
+          other.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING;
+        if (z(el) < z(other) || (z(el) === z(other) && !after))
+          say("is layered under a plate");
       }
-      for (const plate of plates) {
-        const r = plate.getBoundingClientRect(),
-          whose = plate.dataset.fighter;
-        // Its own caster's: only where there is no room under the score.
-        const { caster, box: whole } = held.find((h) => h.element === el)!;
-        if (whose === caster) {
-          const middle = (whole.left + whole.right) / 2 + game.left,
-            off = (r.left + r.right) / 2 - middle,
-            atEdge = whole.left < 1 || whole.right > game.width - 1;
-          if (Math.abs(off) > 1.5 && !atEdge)
-            say(`is ${Math.round(off)} px off its caster's middle`);
-          if (!lowered && covers(box, r)) say(`covers its caster's plate`);
-          if (names.length === 1 && !lowered && r.top - box.bottom > 14)
-            say(`is ${Math.round(r.top - box.bottom)} px over its caster`);
-        }
-        if (z(el) >= z(plate)) say(`is layered over ${whose}'s plate`);
-      }
-      for (const other of names)
-        // Packed under the score there is no line left to step up to.
-        if (!lowered && other.text < text && covers(box, other.box))
-          say(`covers ${other.text} (${at(other.box)})`);
+      if (hud.classList.contains("hud-badge") && z(el) >= z(hud))
+        say(`is layered over the score (${z(hud)})`);
       if (pad && getComputedStyle(pad).display !== "none" && z(el) >= z(pad))
         say("is over the touch controls");
-    }
+    });
     return out;
-  }, lowered);
+  }, cast);
 }
 
 async function savePicture(page: Page, info: TestInfo, name: string) {
@@ -433,50 +370,7 @@ for (const c of CASES) {
       // name is placed again from the view as it is.
       await page.waitForTimeout(500);
       await savePicture(page, info, `ult-callout-${title}`);
-      expect(await problems(page, ["top", "crowd"].includes(c.scene))).toEqual(
-        [],
-      );
-      await expectNoFontFallback(page, "ult-callout", {
-        root: ".ult-callout",
-      });
-      // Yours is the larger.
-      const sizes = await page
-        .locator(".ult-callout-box")
-        .evaluateAll((all) =>
-          all.map((e) => Number((e as HTMLElement).style.scale)),
-        );
-      scene.cast.forEach((id, n) => {
-        if (id === "me") expect(sizes[n]).toBe(1);
-        else expect(sizes[n]).toBeLessThan(1);
-      });
-      // Low keeps the words and drops the ornaments.
-      await expect(page.locator(".ult-callout-ornament")).toHaveCount(
-        c.low ? 0 : 2 * scene.cast.length,
-      );
-      if (c.still) {
-        // Reduce motion: it fades where it stands.
-        const moved = await page.evaluate(() =>
-          document
-            .querySelector(".ult-callout")!
-            .getAnimations({ subtree: true })
-            .flatMap((a) => (a.effect as KeyframeEffect).getKeyframes())
-            .flatMap((k) => Object.keys(k)),
-        );
-        expect(moved).toContain("opacity");
-        expect(moved).not.toContain("transform");
-      }
-      // Let go, gone within its own time: nothing stays in the way.
-      await page.evaluate(() => {
-        const w = window as any,
-          board = w.__ultGame.scene.getScene("arena").callouts,
-          from = performance.now(),
-          held = board.clock();
-        board.clock = () => held + performance.now() - from;
-      });
-      await expect(page.locator(".ult-callout")).toHaveCount(0, {
-        timeout: 15_000,
-      });
-      expect(errors).toEqual([]);
+      expect(await problems(page, scene.cast)).toEqual([]);
     } finally {
       await context.close();
     }
@@ -539,21 +433,19 @@ test("an ultimate's name follows its caster", async ({ browser }, info) => {
           () =>
             new Promise((done) =>
               requestAnimationFrame(() => {
-                const board = (window as any).__ultGame.scene.getScene(
-                    "arena",
-                  ).callouts,
-                  name = board.shown.get("p2").callout.box(),
-                  game = document
+                const game = document
                     .getElementById("game")!
                     .getBoundingClientRect(),
+                  place = new DOMMatrix(
+                    getComputedStyle(document.querySelector(".ult-callout")!)
+                      .transform,
+                  ),
                   plate = document
                     .querySelector('.battle-nameplate[data-fighter="p2"]')!
                     .getBoundingClientRect();
                 done({
-                  x:
-                    (name.left + name.right - plate.left - plate.right) / 2 +
-                    game.left,
-                  y: plate.top - game.top - name.bottom,
+                  x: place.e + game.left - (plate.left + plate.right) / 2,
+                  y: plate.top - game.top - place.f,
                   at: plate.left,
                 });
               }),

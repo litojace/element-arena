@@ -1,18 +1,19 @@
 /**
- * An ultimate's name over its caster (ultimate-moment.ts,
- * docs/ultimate-moment.md): HTML one layer under the fighters' name plates
- * and their health bars, so it never hides one (owner, 26 Dec), and like
- * them under the touch controls (.touch-pad). It follows its caster.
+ * An ultimate's name over its caster's head (ultimate-moment.ts,
+ * docs/ultimate-moment.md): HTML after the fighters' name plates in their
+ * layer, so it is drawn over them (in the battle's canvas it went under any
+ * plate it crossed, #320), and under the score and the touch controls. It
+ * shows for a moment, so it avoids nothing (owner, 26 Dec).
  *
  * Its lettering is ult-name/lettering.ts, sized in world units and scaled by
- * the camera; its look and motion are themes/poster/ult-callout.css; where
- * it goes is ult-name/spot.ts. Its place is written through hud-dom.ts, and
+ * the camera; its look and motion are themes/poster/ult-callout.css. Its place is written through hud-dom.ts, and
  * its size comes from a canvas measure, never the page's layout (CLAUDE.md,
  * "Keeping battles smooth").
  */
 import type { CharacterId } from "../../../../packages/shared/src/index";
 import type { CameraView } from "../follow-camera";
 import { setHudStyle } from "../hud-dom";
+import { calloutX } from "../ultimate-moment";
 import {
   buildName,
   measureName,
@@ -20,7 +21,6 @@ import {
   type NameMetrics,
 } from "./ult-name/lettering";
 import { namePalette } from "./ult-name/palette";
-import { boxAt, type Box } from "./ult-name/spot";
 import { TOUCHES, ULT_TOUCH } from "./ult-name/touches";
 
 /** How long it shows: hits, holds, fades (ult-callout.css). */
@@ -76,14 +76,27 @@ export const toWorld = (
   y: (y / stage.zoom - stage.height / 2) / view.zoomY + view.y,
 });
 
+/** Room between the name and its caster's plate (CSS px). */
+export const PLATE_GAP = 3;
+
+/** The name's middle on the page: centered right above its caster's plate
+ * (its top at `over`), moved in only so far that all of it stays on the
+ * screen at the left, the right and the top. */
+export const calloutPlace = (
+  over: { x: number; y: number },
+  size: { width: number; height: number },
+  viewWidth: number,
+) => ({
+  x: calloutX(over.x, size.width / 2, { x: 0, width: viewWidth }),
+  y: Math.max(over.y - PLATE_GAP - size.height / 2, size.height / 2),
+});
+
 /** One ultimate's name on the page, from its cast until `remove`. */
 export class UltCallout {
   readonly element: HTMLDivElement;
   readonly lifeMs: number;
   /** Its whole size in world px, ornaments and all. */
   readonly size: { width: number; height: number };
-  /** Where it stood in the last frame, in CSS px. */
-  box: Box | null = null;
 
   constructor(host: HTMLElement, look: CalloutLook) {
     const metrics: NameMetrics = measureName(look.name),
@@ -102,6 +115,7 @@ export class UltCallout {
     box.style.scale = String(own);
     box.append(buildName(metrics, touch, namePalette(look.color), !look.plain));
     element.append(box);
+    // Last in the battle box: over every plate there (the same layer).
     host.append(element);
     this.element = element;
   }
@@ -109,7 +123,6 @@ export class UltCallout {
   /** With its middle at (x, y) on the page and drawn at `scale` (CSS px
    * per world px). */
   place(x: number, y: number, scale: number) {
-    this.box = boxAt(x, y, this.size.width * scale, this.size.height * scale);
     setHudStyle(
       this.element,
       "transform",

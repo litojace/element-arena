@@ -28,22 +28,20 @@ all the ultimates. Two decisions came with it:
 - **Name over the caster** (`showUltimateName` in `battle/ult-name/show.ts`,
   drawn by `battle/ult-callout.ts`): in its moves' colour (the champion's or
   its skin's), it lands hard, settles, holds and fades in about a second. Its
-  lettering is below. It is HTML one layer under the name plates, so it
-  never hides a name or a health bar; its place is written every frame
+  lettering is below. It is HTML in the name plates' layer, after them, so it is
+  drawn over a plate it crosses (in the canvas it went under them, #320), and
+  under the score and the touch controls; its place is written every frame
   through `hud-dom.ts`, and its size is measured on a canvas,
   never from the page's layout. It goes after its time on the real clock
   (`battle/ult-callout-board.ts`), never the scene's, which a slow renderer
   counts short (on CI about twenty names piled up in one fight), and a caster
   shows one name at a time: a new ultimate's replaces the last.
-- **Its place** (`battle/ult-name/spot.ts`): over its caster's head, centered
-  right above that caster's plate, and it follows the caster while it shows
-  (owner, 26 Dec 2026). Where two names would meet, the later one steps up a
-  line, easing there; yours keeps the lowest line. With no room under the
-  score it shrinks on the same foot (to `MIN_SHRINK`), and only then comes
-  down behind the plate. At the view's sides it slides in just enough to stay
-  whole. While its caster's plate is hidden (stealth, off screen) it stays
-  where it last was, so it gives nobody away. Someone else's name is 0.82 of
-  yours (`OTHERS_SCALE`).
+- **Its place** (`calloutPlace`): centered right above its caster's plate, and
+  it follows the caster while it shows (owner, 26 Dec 2026). It shows for a
+  moment, so it avoids nothing: it only stays whole on the screen, at the
+  left, the right and the top. While its caster's plate is hidden (stealth,
+  off screen) it stays where it last was, so it gives nobody away. Someone
+  else's name is 0.82 of yours (`OTHERS_SCALE`).
 - **Camera punch**: only your own, and not in raids or while watching. It is
   applied to the camera's view itself, so aim, name plates and the off-screen
   arrow follow what is drawn.
@@ -59,7 +57,7 @@ all the ultimates. Two decisions came with it:
 
 Tests: `tests/unit/ultimate-moment.test.ts`, `tests/unit/ult-callout.test.ts`,
 `tests/unit/ult-callout-board.test.ts`, `tests/unit/ult-name.test.ts` (the
-places, the cuts, the colours); `tests/visual/ult-callout.spec.ts` casts
+cuts, the colours); `tests/visual/ult-callout.spec.ts` casts
 alone, with others just above, at the court's top, in its corner, near
 either side, beside DASH and four at once in a 3v3, at 667×375, 844×390,
 852×393 and desktop, with the longest Vietnamese, Spanish and Japanese
@@ -80,6 +78,8 @@ system for all 18 (`battle/ult-name/`), with no strip behind it:
   `ULT_TOUCH` gives each champion its own: no two share an ornament. Two
   moves of one element may share its cut (`CUTS`). A new champion is a new
   touch and one line there.
+- **Level** (`TITLE_TILT_DEG`), over a level name and health bar, with the
+  letters slanted: it comes in tilted and settles as it lands.
 - **Its colours** (`palette.ts`): light, foot and side from the move's one
   colour. Dull and dark colours are lifted, pale ones held down.
 - **Dense scripts** (Chinese, Japanese, Korean) are never slanted, the cut is

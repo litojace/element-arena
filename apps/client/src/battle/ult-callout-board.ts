@@ -11,21 +11,12 @@
  * ultimate replaces the last one's name.
  */
 
-import type { Box } from "./ult-name/spot";
-
 /** What the board needs of a name on show. */
 export interface ShownCallout {
   /** How long it shows (ms, real time). */
   readonly lifeMs: number;
-  /** Cast by the player watching: it keeps the lowest line. */
-  readonly mine: boolean;
-  /** Put it over its caster in this frame's view, clear of the names
-   * already placed; `now` is the board's clock. */
-  place(names: readonly Box[], now: number): void;
-  /** Where it stands on the page (CSS px), once placed. */
-  box(): Box | null;
-  /** Its drawing on the page. */
-  readonly element: Element;
+  /** Put it over its caster in this frame's view. */
+  place(): void;
   /** Take it off the page. */
   remove(): void;
 }
@@ -62,7 +53,7 @@ export class CalloutBoard {
       endsAt: this.clock() + callout.lifeMs,
       timer,
     });
-    this.place();
+    callout.place();
   }
 
   /** A frame: end the names past their time, place the others. */
@@ -70,22 +61,7 @@ export class CalloutBoard {
     const now = this.clock();
     for (const [caster, entry] of [...this.shown])
       if (now >= entry.endsAt) this.end(caster);
-    this.place();
-  }
-
-  /** Place every name, the first in line lowest: yours, then as cast. */
-  private place() {
-    const now = this.clock(),
-      callouts = [...this.shown.values()].map((entry) => entry.callout),
-      placed: Box[] = [];
-    for (const callout of [
-      ...callouts.filter((c) => c.mine),
-      ...callouts.filter((c) => !c.mine),
-    ]) {
-      callout.place(placed, now);
-      const box = callout.box();
-      if (box) placed.push(box);
-    }
+      else entry.callout.place();
   }
 
   /** End every name (the scene is going). */

@@ -51,12 +51,6 @@ export function scheduleBattleLayout() {
         left: Math.min(panel.left, note.left) - frame.left,
         right: Math.max(panel.right, note.right) - frame.left,
         bottom: Math.max(panel.bottom, note.bottom) - frame.top + 4,
-        boxes: [panel, note].map((r) => ({
-          left: r.left - frame.left,
-          right: r.right - frame.left,
-          top: r.top - frame.top,
-          bottom: r.bottom - frame.top + 4,
-        })),
       });
     } else setBadgeClear(null);
     fitRenderer();
