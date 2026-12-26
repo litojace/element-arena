@@ -33,7 +33,7 @@ const FIGHTS: Record<string, Fight> = {
     on: {
       boss: "grumblecrag",
       cue: {
-        stands: [1380, 560],
+        stands: [1330, 560],
         attacks: [
           { kind: "charge", lands: FIRST, target: 0 },
           { kind: "charge", lands: SECOND, target: 2 },
@@ -46,9 +46,9 @@ const FIGHTS: Record<string, Fight> = {
     seconds: 11.2,
     blow: FIRST + 0.3,
     path: [
-      [0, 1172, 520, 900],
-      [1.5, 1165, 520, 860],
-      [4.2, 1165, 500, 860],
+      [0, 1185, 480, 930],
+      [1.5, 1165, 500, 880],
+      [4.2, 1165, 500, 880],
       // Up with it to the top wall where it turns, Astrabun behind the NE
       // pillar in the same picture.
       [5.2, 1160, 300, 820],
@@ -69,6 +69,7 @@ const FIGHTS: Record<string, Fight> = {
           { at: 3.4, cast: 1, aim: "boss" },
           { at: 7.3, cast: 1, aim: "boss" },
           { at: 7.6, run: [952, 330] },
+          { at: 10.4, jump: true },
         ],
       },
       {
@@ -77,8 +78,10 @@ const FIGHTS: Record<string, Fight> = {
         starts: [980, 470],
         acts: [
           { at: 1.6, cast: 2, aim: "boss" },
-          // Out of Halcyra's way up the left side.
-          { at: 6.0, run: [1030, 520] },
+          // Off to the right, clear of Astrabun's hiding place.
+          { at: 2.2, run: [1330, 450] },
+          { at: 8.2, run: [1205, 385] },
+          { at: 10.7, jump: true },
         ],
       },
       // The second bait: no pillar in line, so it runs up past her to the
@@ -92,10 +95,13 @@ const FIGHTS: Record<string, Fight> = {
         acts: [
           // One hop, out of the lane and in behind the NE pillar.
           { at: 4.4, dash: [990, 440] },
+          // Watching the ram from behind the pillar.
+          { at: 4.75, look: "boss" },
           { at: 7.2, run: [1040, 248] },
           { at: 9.0, cast: 1, aim: "boss" },
           { at: 9.35, cast: 1, aim: "boss" },
           { at: 9.7, cast: 1, aim: "boss" },
+          { at: 10.5, jump: true },
         ],
       },
       {
@@ -106,6 +112,7 @@ const FIGHTS: Record<string, Fight> = {
           { at: 2.5, cast: 1, aim: "boss" },
           { at: 6.8, run: [1268, 330] },
           { at: 7.8, cast: 1, aim: "boss" },
+          { at: 10.6, jump: true },
         ],
       },
     ],
@@ -118,10 +125,10 @@ const FIGHTS: Record<string, Fight> = {
 FIGHTS["cragmuff-cover"] = {
   ...FIGHTS["cragmuff-pillars"],
   path: [
-    [0, 1172, 520, 900],
+    [0, 1185, 480, 930],
     [6.3, 1160, 300, 820],
-    [6.62, 1130, 300, 600],
-    [7.2, 1130, 300, 600],
+    [6.62, 1120, 232, 640],
+    [7.2, 1120, 232, 640],
   ],
 };
 

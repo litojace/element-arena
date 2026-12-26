@@ -18,6 +18,8 @@ export type Act = { at: number } & (
   | { cast: number; aim: Target }
   /** Swings at it whenever it stands; `null`: it stops. */
   | { strike: Target | null }
+  /** Turns to it and keeps looking, without a swing. */
+  | { look: Target }
 );
 /** One list each, in the order of the battle's fighters. */
 export type Script = Act[][];
@@ -71,6 +73,7 @@ class Player {
       if (Math.round(act.at * FPS) !== frame) continue;
       if ("run" in act) this.goal = act.run;
       if ("strike" in act) this.foe = act.strike;
+      if ("look" in act) this.looks = act.look;
       if ("jump" in act) out.jump = true;
       if ("dash" in act) {
         this.goal = act.dash;
