@@ -1,0 +1,886 @@
+diff --git a/apps/client/src/plaza/plaza-emote-moves.ts b/apps/client/src/plaza/plaza-emote-moves.ts
+index b1935121..82daea34 100644
+--- a/apps/client/src/plaza/plaza-emote-moves.ts
++++ b/apps/client/src/plaza/plaza-emote-moves.ts
+@@ -414,6 +414,8 @@ export type EmotePose = Record<Channel, number> & {
+   mood: Mood;
+   /** Which arms show their raised drawing, kept between frames (plaza-arms.ts). */
+   raised?: RaisedArms;
++  /** The arm that holds the fishing rod (plaza-rod-hand.ts). */
++  rod?: "armL" | "armR";
+ };
+ 
+ /** Under Reduce motion: this much of each gesture, at this speed, no hops. */
+diff --git a/apps/client/src/plaza/plaza-fishing.ts b/apps/client/src/plaza/plaza-fishing.ts
+index d8e89ab6..bf33792d 100644
+--- a/apps/client/src/plaza/plaza-fishing.ts
++++ b/apps/client/src/plaza/plaza-fishing.ts
+@@ -47,6 +47,7 @@ import type { FigureLook } from "./plaza-figure";
+ import type { PlazaRig } from "./plaza-rig";
+ import { drawRodArt } from "./plaza-rod-art";
+ import { drawGrip, fistOf, holdRod } from "./plaza-rod-hand";
++import { ROD_SIDE as SIDE } from "./plaza-rod-paw";
+ 
+ /** A line in the player's language (createFishing keeps its own `t`, the
+  * phase's clock). */
+@@ -85,8 +86,6 @@ export function fishingLineZone() {
+     by: B.y,
+   };
+ }
+-/** The side of the dock's angler the water is on: 1 right, -1 left. */
+-const SIDE = PLAZA_FISHING.bobber.x >= PLAZA_DOCK.stand.x ? 1 : -1;
+ /** The cast: the rod swings back, then the bobber flies (s). */
+ const WIND_SECONDS = 0.28;
+ const FLY_SECONDS = 0.42;
+@@ -614,6 +613,7 @@ export function createFishing(deps: FishingDeps) {
+     /** Lift the angler's paw to the rod, in the pose they are drawn in. */
+     holdRod(rig: PlazaRig, pose: EmotePose) {
+       if (active) holdRod(rig, pose, SIDE, ROD.rest - rodPose().angle);
++      else pose.rod = undefined;
+     },
+     /** With the angler's body, drawn as `look`: the rod in their paw. */
+     drawRod(g: CanvasRenderingContext2D, id: CharacterId, look: FigureLook) {
+diff --git a/apps/client/src/plaza/plaza-rig-paint.ts b/apps/client/src/plaza/plaza-rig-paint.ts
+index 733296e4..631320da 100644
+--- a/apps/client/src/plaza/plaza-rig-paint.ts
++++ b/apps/client/src/plaza/plaza-rig-paint.ts
+@@ -21,12 +21,22 @@ import {
+   type SkinLook,
+ } from "../creature-design";
+ import { profilePartOrder } from "../creature-profile";
+-import { isHeldUp } from "../skins/free-paw";
++import { isHeldUp, isOpenPalm } from "../skins/free-paw";
+ import { isArm, wingArms } from "./plaza-arms";
+ import { EMOTE_MOODS } from "./plaza-emote-moves";
+ import { crossesOver } from "./plaza-one-way";
+ import type { PaintJob } from "./plaza-paint-queue";
+ import type { PlazaRig, RigPart } from "./plaza-rig";
++import {
++  emptied,
++  holdsThing,
++  isLittle,
++  pawIn,
++  pawSize,
++  ROD_SIDE,
++  rodPaw,
++  type Paw,
++} from "./plaza-rod-paw";
+ import {
+   handOver,
+   load,
+@@ -59,6 +69,8 @@ interface Trimmed {
+   y: number;
+   w: number;
+   h: number;
++  /** An arm's: the middle of its paw (art units in its box). */
++  paw?: Paw;
+ }
+ /** A part painted, with its own drawing (the head's faces are painted from
+  *  the drawings, not from painted pictures). */
+@@ -70,6 +82,8 @@ interface PaintedPart {
+   raised?: Trimmed;
+   /** Its own drawing facing right, in the same box. */
+   fromRight?: Trimmed;
++  /** The rod's arm with what it holds put away, in the same box. */
++  emptied?: Trimmed;
+ }
+ 
+ /**
+@@ -83,13 +97,17 @@ function paintPart(
+   w: number,
+   h: number,
+   k: number,
++  /** An arm's joint, to find its paw from (art units in the box). */
++  joint?: { x: number; y: number },
++  size?: ReturnType<typeof pawSize>,
+ ): Trimmed | null {
+   const c = document.createElement("canvas");
+   c.width = Math.max(1, Math.round(w * k));
+   c.height = Math.max(1, Math.round(h * k));
+   const g = c.getContext("2d", { willReadFrequently: true })!;
+   g.drawImage(im, 0, 0, c.width, c.height);
+-  const a = g.getImageData(0, 0, c.width, c.height).data;
++  const pixels = g.getImageData(0, 0, c.width, c.height),
++    a = pixels.data;
+   let x0 = c.width,
+     y0 = c.height,
+     x1 = -1,
+@@ -106,6 +124,8 @@ function paintPart(
+     c.width = c.height = 0;
+     return null;
+   }
++  const paw =
++    joint && size && pawIn(pixels, { x: joint.x * k, y: joint.y * k }, k, size);
+   // A pixel's margin, so the edges' anti-aliasing isn't cut.
+   x0 = Math.max(0, x0 - 1);
+   y0 = Math.max(0, y0 - 1);
+@@ -116,7 +136,14 @@ function paintPart(
+   t.height = y1 - y0 + 1;
+   t.getContext("2d")!.drawImage(c, -x0, -y0);
+   c.width = c.height = 0;
+-  return { image: t, x: x0 / k, y: y0 / k, w: t.width / k, h: t.height / k };
++  return {
++    image: t,
++    x: x0 / k,
++    y: y0 / k,
++    w: t.width / k,
++    h: t.height / k,
++    ...(paw && { paw: { ...paw, x: paw.x / k, y: paw.y / k } }),
++  };
+ }
+ const svgUrl = (svg: string) =>
+   "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+@@ -158,12 +185,13 @@ function emptyParts(
+ /** A part's box, as an SVG's viewBox. */
+ const boxOf = ({ bx, by, bw, bh }: RigPart) => [bx, by, bw, bh].join(" ");
+ /** A trimmed picture handed to the GPU, and where it sits in its part. */
+-const placed = async ({ image, x, y, w, h }: Trimmed) => ({
++const placed = async ({ image, x, y, w, h, paw }: Trimmed) => ({
+   image: await handOver(image),
+   ix: x,
+   iy: y,
+   iw: w,
+   ih: h,
++  paw,
+ });
+ 
+ /**
+@@ -188,6 +216,8 @@ export async function* paintRig(
+     painted: PaintedPart[] = [],
+     eyes = new Map<Mood, PaintedPart>(),
+     rising = risingArms(id, view),
++    // Fishing is seen from the front only.
++    rodArm = view === "down" ? rodPaw(rig, ROD_SIDE) : undefined,
+     raisedSvg = rising.length
+       ? creatureSvgRenderer(id, view, "normal", look, flat, "raised")
+       : null,
+@@ -204,6 +234,30 @@ export async function* paintRig(
+       );
+     return render(part.part, boxOf(part));
+   };
++  /** Whether an arm's own paw is the one its champion keeps a prop in. */
++  const ownProp = (part: RigPart) => part.arm === "armR" && !!rig.prop;
++  /** The rod's arm with its paw empty, if it holds something: its drawing, and
++   *  the box that is in. */
++  const emptyPaw = (part: RigPart, svg: string) => {
++    if (!ownProp(part) && !holdsThing(svg)) return null;
++    const own = ownProp(part) ? null : emptied(svg);
++    if (own) return { svg: own, box: part };
++    if (!isArm(part.part)) return null;
++    // Drawn as one with what it holds: the other arm, turned round, instead.
++    const other = part.part === "armL" ? "armR" : "armL",
++      [box] = emptyParts(rig, other, look),
++      turned = emptied(svgOf(box, "normal")),
++      bx = 200 - box.bx - box.bw;
++    return (
++      turned && {
++        svg: mirroredSvg(turned).replace(
++          `viewBox="${boxOf(box)}"`,
++          `viewBox="${boxOf({ ...box, bx })}"`,
++        ),
++        box: { ...part, bx, by: box.by, bw: box.bw, bh: box.bh },
++      }
++    );
++  };
+   /** One part's drawing loaded and painted; null if it paints nothing, or if
+    *  the drawing fails to load (the rest still go). */
+   const paint = async (part: RigPart, svg: string) => {
+@@ -213,7 +267,16 @@ export async function* paintRig(
+     } catch {
+       return null;
+     }
+-    const trimmed = paintPart(drawing, part.bw, part.bh, k);
++    const trimmed = paintPart(
++      drawing,
++      part.bw,
++      part.bh,
++      k,
++      part.arm === rodArm
++        ? { x: part.jx - part.bx, y: part.jy - part.by }
++        : undefined,
++      pawSize(id),
++    );
+     return trimmed && { part, drawing, trimmed };
+   };
+ 
+@@ -242,6 +305,7 @@ export async function* paintRig(
+       // Parts that paint nothing (no tail, no wings) are left out.
+       if (!one) continue;
+       painted.push(one);
++      if (one.trimmed.paw) one.trimmed.paw.open = isLittle(id);
+       // A robe's front seen from its right, turned round to lie in this box.
+       // (The head is one picture with all it carries, the same both ways.)
+       if (rightSvg && !FACE.includes(name)) {
+@@ -254,10 +318,37 @@ export async function* paintRig(
+           yield;
+         }
+       }
+-      if (!raisedSvg || !isArm(name) || !rising.includes(name)) continue;
+-      const up = raisedSvg(name, boxOf(part));
+-      if (!raisedArmFits(id, view, name, up)) continue;
+-      one.raised = (await paint(part, up))?.trimmed;
++      let empty = part.arm === rodArm ? emptyPaw(part, svg) : null;
++      if (raisedSvg && isArm(name) && rising.includes(name)) {
++        const up = raisedSvg(name, boxOf(part));
++        if (raisedArmFits(id, view, name, up)) {
++          one.raised = (await paint(part, up))?.trimmed;
++          if (one.raised?.paw) one.raised.paw.open = !holdsThing(up);
++          if (rig.dropped) return;
++          yield;
++          // (Raised, a costume may show that paw empty itself.)
++          if (!holdsThing(up) && !ownProp(part)) empty = null;
++        }
++      }
++      if (!empty) continue;
++      const clear = (await paint(empty.box, empty.svg))?.trimmed;
++      if (clear) {
++        // Where it lies in the arm's own box.
++        const x = empty.box.bx - part.bx,
++          y = empty.box.by - part.by,
++          { paw } = clear;
++        one.emptied = {
++          ...clear,
++          x: clear.x + x,
++          y: clear.y + y,
++          paw: paw && {
++            ...paw,
++            x: paw.x + x,
++            y: paw.y + y,
++            open: isOpenPalm(empty.svg) || isLittle(id),
++          },
++        };
++      }
+       if (rig.dropped) return;
+       yield;
+     }
+@@ -291,6 +382,7 @@ export async function* paintRig(
+       Object.assign(p.part, await placed(p.trimmed));
+       if (p.raised) p.part.raised = await placed(p.raised);
+       if (p.fromRight) p.part.fromRight = await placed(p.fromRight);
++      if (p.emptied) p.part.emptied = await placed(p.emptied);
+       parts.push(p.part);
+       yield;
+     }
+diff --git a/apps/client/src/plaza/plaza-rig.ts b/apps/client/src/plaza/plaza-rig.ts
+index 418244fc..8049207a 100644
+--- a/apps/client/src/plaza/plaza-rig.ts
++++ b/apps/client/src/plaza/plaza-rig.ts
+@@ -32,11 +32,13 @@ import {
+ import {
+   gestureWithOtherPaw,
+   isArm,
++  mirroredArm,
+   plazaArms,
+   plazaDesign,
+   plazaProp,
+   standsTurned,
+   type Arm,
++  type ArmPose,
+ } from "./plaza-arms";
+ import {
+   PLAZA_SPRITE_PX,
+@@ -46,6 +48,7 @@ import {
+ import { PaintQueue, type Lane } from "./plaza-paint-queue";
+ import { oneWayViews } from "./plaza-one-way";
+ import { paintRig } from "./plaza-rig-paint";
++import type { Paw } from "./plaza-rod-paw";
+ import type { PlazaView } from "./plaza-view";
+ 
+ /** One of a rig's pictures and its joint. */
+@@ -60,6 +63,8 @@ export interface RigPart {
+   iy: number;
+   iw: number;
+   ih: number;
++  /** The rod's arm: the middle of its paw (art units in the crop). */
++  paw?: Paw;
+   /** The crop's box in art units, and its joint (art units). */
+   bx: number;
+   by: number;
+@@ -73,10 +78,13 @@ export interface RigPart {
+   hy?: number;
+   /** A redesigned champion's arm drawn raised (plaza-arms.ts), in the same
+    *  crop. */
+-  raised?: Pick<RigPart, "image" | "ix" | "iy" | "iw" | "ih">;
++  raised?: Pick<RigPart, "image" | "ix" | "iy" | "iw" | "ih" | "paw">;
+   /** Its own picture facing right, drawn facing left as they all are: a robe's
+    *  front, which crosses otherwise there (plaza-one-way.ts). */
+   fromRight?: Pick<RigPart, "image" | "ix" | "iy" | "iw" | "ih">;
++  /** The arm that takes the fishing rod, with what it holds put away
++   *  (plaza-rod-paw.ts). */
++  emptied?: Pick<RigPart, "image" | "ix" | "iy" | "iw" | "ih" | "paw">;
+   /** The head's pictures painted together, one per mood (the eyes). */
+   faces?: Map<Mood, CanvasImageSource>;
+ }
+@@ -115,7 +123,7 @@ function free(r: PlazaRig) {
+   r.dropped = true;
+   for (const p of r.parts) {
+     (p.image as ImageBitmap | null)?.close?.();
+-    for (const other of [p.raised, p.fromRight])
++    for (const other of [p.raised, p.fromRight, p.emptied])
+       (other?.image as ImageBitmap | null | undefined)?.close?.();
+     for (const f of p.faces?.values() ?? []) (f as ImageBitmap).close?.();
+   }
+@@ -258,8 +266,8 @@ export const rigEmote = (
+   );
+ 
+ /** Both arms of `pose` as this rig draws them. */
+-export const rigArms = (rig: PlazaRig, pose: EmotePose) =>
+-  plazaArms(
++export function rigArms(rig: PlazaRig, pose: EmotePose) {
++  const arms = plazaArms(
+     {
+       view: rig.view,
+       redesign: rig.redesign,
+@@ -270,6 +278,36 @@ export const rigArms = (rig: PlazaRig, pose: EmotePose) =>
+     },
+     pose,
+   );
++  if (pose.rod) arms[pose.rod] = rodArm(rig, pose, pose.rod);
++  return arms;
++}
++/** The arm that holds the fishing rod: it has put down whatever it held, and
++ *  either one lifts as the free one does. */
++function rodArm(rig: PlazaRig, pose: EmotePose, arm: Arm) {
++  const right = arm === "armR",
++    part = rig.parts.find((p) => p.arm === arm);
++  const { armL } = plazaArms(
++    {
++      view: rig.view,
++      redesign: rig.redesign,
++      drawn: { armL: !!part?.raised && !part.emptied, armR: false },
++      holds: false,
++      mirrored: rig.mirrorArms,
++    },
++    {
++      ...pose,
++      armL: right ? -pose.armR : pose.armL,
++      armR: 0,
++      raised: undefined,
++    },
++  );
++  return right ? mirroredArm(armL) : armL;
++}
++/** The picture an arm shows: as it rests, raised, or on the rod. */
++export const armArt = (part: RigPart, arm: ArmPose, pose: EmotePose) =>
++  (pose.rod === part.arm && part.emptied) ||
++  (arm.raised && part.raised) ||
++  part;
+ 
+ /** Art units → px from the feet, unmirrored (`s` and `top` as in
+  *  `drawPlazaRig`). */
+@@ -339,8 +377,12 @@ export function drawPlazaRig(
+   const arms = rigArms(rig, pose);
+   for (const p of rig.parts) {
+     if (only && p.arm !== only) continue;
++    // (Duskveil's lantern, on its pole: put away with the paw that holds it.)
++    if (pose.rod === "armR" && rig.id === "duskveil" && p.part === "tail")
++      continue;
+     const arm = p.arm ? arms[p.arm] : null,
+-      art = (arm?.raised && p.raised) || (face > 0 && p.fromRight) || p;
++      own = arm ? armArt(p, arm, pose) : p,
++      art = (own === p && face > 0 && p.fromRight) || own;
+     const im = p.faces ? (p.faces.get(pose.mood) ?? p.image) : art.image;
+     if (!im) continue;
+     g.save();
+diff --git a/apps/client/src/plaza/plaza-rod-hand.ts b/apps/client/src/plaza/plaza-rod-hand.ts
+index 86ee8140..70090848 100644
+--- a/apps/client/src/plaza/plaza-rod-hand.ts
++++ b/apps/client/src/plaza/plaza-rod-hand.ts
+@@ -1,78 +1,40 @@
+ /**
+  * The paw that holds the fishing rod: the one nearer the water, lifted out
+- * from the body so the rod clears the face, and closed round the grip. The
+- * body is drawn, then the rod from its fist (`fistOf`), then the paw again
+- * over the grip (`drawGrip`), so the rod goes through the paw.
++ * from the body so the rod clears the face, and closed round the grip. What
++ * it held is put away (plaza-rod-paw.ts). The body is drawn, then the rod
++ * from its fist (`fistOf`), then the paw again over the grip (`drawGrip`), so
++ * the rod goes through the paw.
+  */
+ import type { CharacterId } from "@arena/shared";
+ import { PLAZA_SPRITE_PX, PLAZA_SPRITE_TOP } from "./plaza-cosmetics";
+ import type { EmotePose } from "./plaza-emote-moves";
+ import type { FigureLook } from "./plaza-figure";
++import { freePaw, plazaDesign, rodRaise, type ArmPose } from "./plaza-arms";
+ import {
+-  freePaw,
+-  mirroredArm,
+-  otherPawHolds,
+-  plazaDesign,
+-  rodRaise,
+-  type Arm,
+-  type ArmPose,
+-} from "./plaza-arms";
+-import { drawPlazaRig, rigArms, rigScale, type PlazaRig } from "./plaza-rig";
++  armArt,
++  drawPlazaRig,
++  rigArms,
++  rigScale,
++  type PlazaRig,
++} from "./plaza-rig";
++import { rodPaw, type Paw } from "./plaza-rod-paw";
+ 
+-interface RodPaw {
+-  /** The middle of the fist with the arm at rest (art units). */
+-  fist: readonly [x: number, y: number];
+-  /** How far the arm lifts to hold the rod (radians). */
+-  raise: number;
+-  /** A round paw: its fingers show, closed over the grip. */
+-  fingers?: boolean;
+-}
+-/** Today's champions. An arm that hangs at the side, as most do. */
+-const ARM: RodPaw = {
+-  fist: [71.5, 152.5],
+-  raise: 1.2,
+-  fingers: true,
+-};
+-/** Paws of another shape: a wing, a tentacle, claws, a sleeve's small hand. */
+-const PLAIN = {};
+-const OTHERS: Partial<Record<CharacterId, RodPaw>> = {
+-  terradon: { ...ARM, fist: [74, 152] },
+-  duskveil: { ...PLAIN, fist: [64, 156], raise: 0.95 },
+-  wombolder: { ...PLAIN, fist: [65, 155], raise: 1.1 },
+-  pangrove: { ...PLAIN, fist: [70, 156], raise: 1.2 },
+-  mossloth: { ...PLAIN, fist: [67.5, 160], raise: 1.1 },
+-  halcyra: { ...PLAIN, fist: [66, 157], raise: 1.1 },
+-  glacelle: { ...PLAIN, fist: [50, 138], raise: 0.25 },
+-  shadopus: { ...PLAIN, fist: [52, 137], raise: 0.2 },
+-  // Its wings are its arms and don't turn: one closes round the rod as it is.
+-  mystowl: { fist: [57, 150], raise: 0 },
+-};
+-const pawOf = (id: CharacterId) => OTHERS[id] ?? ARM;
+-/** Round the fist, all of the paw (art units): what closes over the grip. */
+-const PAW_REACH = 11;
+ /** The arm goes along with the rod's swing, by this much of it. */
+ const ARM_SWING = 0.5;
+ 
+-/** Which paw is nearer the water for a fighter facing `face`: the free one, or
+- *  the other for a robe that is never mirrored (plaza-one-way.ts). */
+-export const rodPaw = (rig: { oneWay: boolean }, face: number): Arm =>
+-  rig.oneWay && face > 0 ? "armR" : "armL";
+-
+-type Holder = Pick<PlazaRig, "id" | "oneWay" | "redesign" | "prop">;
+-/** Lift the rod's paw in `pose`, for an angler facing `face`; `swing`: the
+- *  rod's angle up from its rest. A right paw that holds something of its own
+- *  stays down with it. */
++/** Give the rod to its paw in `pose`, for an angler facing `face`; `swing`:
++ *  the rod's angle up from its rest. */
+ export function holdRod(
+-  rig: Holder,
++  rig: Pick<PlazaRig, "id" | "oneWay">,
+   pose: EmotePose,
+   face: number,
+   swing: number,
+ ) {
+-  const paw = rodPaw(rig, face),
+-    raise = rig.redesign ? rodRaise(rig.id) : pawOf(rig.id).raise,
++  const raise = rodRaise(rig.id),
+     lift = raise + (raise ? swing * ARM_SWING : 0);
+-  if (paw === "armL") pose.armL = lift;
+-  else if (!otherPawHolds(rig)) pose.armR = -lift;
++  pose.rod = rodPaw(rig, face);
++  if (pose.rod === "armL") pose.armL = lift;
++  else pose.armR = -lift;
+ }
+ 
+ /** The rod's paw on `look`, for an angler facing `face`. (Drawn facing the
+@@ -80,36 +42,41 @@ export function holdRod(
+ const pawOn = (look: FigureLook, face: number) =>
+   rodPaw({ oneWay: look.face !== face }, face);
+ 
++/** The rod's arm on the rig `look` is drawn from, as it is this frame. */
++function armOn(look: FigureLook, face: number) {
++  if (look.rig?.rig.view !== "down") return null;
++  const { rig, pose } = look.rig,
++    name = pawOn(look, face),
++    part = rig.parts.find((p) => p.arm === name);
++  if (!part) return null;
++  const arm = rigArms(rig, pose)[name];
++  return { part, arm, art: armArt(part, arm, pose) };
++}
++
++/** A paw at rest, for a look not painted in parts yet. */
++const RESTING: ArmPose = { x: 0, rotation: 0, scaleY: 1, raised: false },
++  USUAL = { x: 71.5, y: 152.5 };
+ /** The middle of the fist on the art (art units), for an angler facing `face`
+  *  drawn as `look`. */
+ function fistOnArt(id: CharacterId, look: FigureLook, face: number) {
+-  const paw = pawOn(look, face),
+-    right = paw === "armR",
+-    // The art is the same either side of its middle.
+-    side = (x: number) => (right ? 200 - x : x),
+-    redesign = plazaDesign(id),
+-    { fist } = pawOf(id),
+-    rested = redesign && freePaw(id, redesign, RESTING),
+-    rest = rested ?? { x: fist[0], y: fist[1] },
+-    still = { x: side(rest.x), y: rest.y };
+-  if (look.rig?.rig.view !== "down") return still;
+-  const { rig, pose } = look.rig,
+-    arm = rigArms(rig, pose)[paw];
+-  if (redesign) {
+-    const at = freePaw(id, redesign, right ? mirroredArm(arm) : arm);
+-    return at ? { x: side(at.x), y: at.y } : still;
++  const on = armOn(look, face);
++  if (on?.art.paw) {
++    // As drawPlazaRig turns that arm.
++    const { part, arm, art } = on,
++      cos = Math.cos(arm.rotation),
++      sin = Math.sin(arm.rotation),
++      x = part.bx + art.paw!.x - part.jx,
++      y = (part.by + art.paw!.y - part.jy) * arm.scaleY;
++    return {
++      x: part.jx + 2 * arm.x + x * cos - y * sin,
++      y: part.jy + x * sin + y * cos,
++    };
+   }
+-  const part = rig.parts.find((p) => p.part === paw);
+-  if (!part) return still;
+-  // As drawPlazaRig turns that part.
+-  const cos = Math.cos(arm.rotation),
+-    sin = Math.sin(arm.rotation);
+-  return {
+-    x: part.jx + (still.x - part.jx) * cos - (still.y - part.jy) * sin,
+-    y: part.jy + (still.x - part.jx) * sin + (still.y - part.jy) * cos,
+-  };
++  const design = plazaDesign(id),
++    rest = (design && freePaw(id, design, RESTING)) || USUAL;
++  // The art is the same either side of its middle.
++  return pawOn(look, face) === "armR" ? { ...rest, x: 200 - rest.x } : rest;
+ }
+-const RESTING: ArmPose = { x: 0, rotation: 0, scaleY: 1, raised: false };
+ 
+ /** The middle of the fist of `id`, drawn as `look` (Plaza px): on its rig from
+  *  the front, else where that paw rests on its picture. */
+@@ -124,7 +91,11 @@ export function fistOf(id: CharacterId, look: FigureLook, face: number) {
+   };
+ }
+ 
+-/** The paw over the grip at `fist`, and its fingers; `along`: the rod's way
++/** The handle, which the arm and its paw lie over: its reach along the rod to
++ *  either side of the fist, and half as wide as it is drawn (Plaza px). */
++const HANDLE = { back: 14, out: 7, half: 4 };
++
++/** The arm over the grip at `fist`, and its fingers; `along`: the rod's way
+  *  out of it (a unit vector). */
+ export function drawGrip(
+   g: CanvasRenderingContext2D,
+@@ -134,13 +105,24 @@ export function drawGrip(
+   face: number,
+ ) {
+   // (A picture, until its parts are painted: the rod lies on the paw.)
+-  if (look.rig?.rig.view !== "down") return;
+-  const { rig, pose } = look.rig,
+-    paw = pawOf(rig.id),
+-    { A } = rigScale(PLAZA_SPRITE_PX, PLAZA_SPRITE_TOP);
++  const on = armOn(look, face);
++  if (!on) return;
++  const { rig, pose } = look.rig!;
+   g.save();
+   g.beginPath();
+-  g.arc(fist.x, fist.y, PAW_REACH * A, 0, 7);
++  // Only over the rod: past it the arm is as it was drawn, under what covers it.
++  const { back, out, half } = HANDLE;
++  for (const [x, y] of [
++    [-back, -half],
++    [out, -half],
++    [out, half],
++    [-back, half],
++  ])
++    g.lineTo(
++      fist.x + along.x * x - along.y * y,
++      fist.y + along.y * x + along.x * y,
++    );
++  g.closePath();
+   g.clip();
+   drawPlazaRig(
+     g,
+@@ -153,20 +135,36 @@ export function drawGrip(
+     look.face,
+     pawOn(look, face),
+   );
+-  if (paw.fingers) {
+-    // Between three fingers, from the paw's lower edge up over the grip.
+-    const down = { x: -along.y * Math.sign(along.x), y: Math.abs(along.x) };
+-    g.strokeStyle = "rgba(40,18,24,.5)";
+-    g.lineWidth = 0.55;
+-    g.lineCap = "round";
++  g.restore();
++  // (Raised, a paw is drawn with its palm to us.)
++  if (on.art.paw?.open) drawFingers(g, fist, along, on.art.paw);
++}
++
++/** Three fingers side by side along the grip, each across it (Plaza px). */
++const FINGERS = { apart: 2.9, wide: 3, long: 6.4, edge: 0.65 };
++function drawFingers(
++  g: CanvasRenderingContext2D,
++  fist: { x: number; y: number },
++  along: { x: number; y: number },
++  { fur, ink }: Paw,
++) {
++  const { apart, wide, long, edge } = FINGERS;
++  g.save();
++  g.translate(fist.x, fist.y);
++  g.rotate(Math.atan2(along.y, along.x));
++  g.lineCap = "round";
++  const finger = (x: number, width: number, color: string) => {
++    g.strokeStyle = color;
++    g.lineWidth = width;
+     g.beginPath();
+-    for (const at of [-1.1, 1.1]) {
+-      const x = fist.x + along.x * at,
+-        y = fist.y + along.y * at;
+-      g.moveTo(x + down.x * 0.2, y + down.y * 0.2);
+-      g.lineTo(x + down.x * 2.7, y + down.y * 2.7);
+-    }
++    g.moveTo(x, (wide - long) / 2);
++    g.lineTo(x, (long - wide) / 2);
+     g.stroke();
+-  }
++  };
++  for (const n of [-1, 0, 1]) finger(n * apart, wide + 2 * edge, ink);
++  for (const n of [-1, 0, 1]) finger(n * apart, wide - edge, fur);
++  // Lit along each, or black claws would be one blot.
++  for (const n of [-1, 0, 1])
++    finger(n * apart - wide / 4, edge, "rgba(255,255,255,.32)");
+   g.restore();
+ }
+diff --git a/apps/client/src/plaza/plaza-rod-paw.ts b/apps/client/src/plaza/plaza-rod-paw.ts
+new file mode 100644
+index 00000000..37388c36
+--- /dev/null
++++ b/apps/client/src/plaza/plaza-rod-paw.ts
+@@ -0,0 +1,131 @@
++/**
++ * The paw that takes the fishing rod, as it is painted (plaza-rig-paint.ts):
++ * which one it is, its picture without what it held before, and where on a
++ * picture the paw is.
++ */
++import {
++  PLAZA_DOCK,
++  PLAZA_FISHING,
++} from "../../../../packages/shared/src/plaza";
++import type { CharacterId } from "@arena/shared";
++import type { Arm } from "./plaza-arms";
++
++/** The way an angler faces: toward the bobber. */
++export const ROD_SIDE = PLAZA_FISHING.bobber.x >= PLAZA_DOCK.stand.x ? 1 : -1;
++
++/** Which paw is nearer the water for a fighter facing `face`: the free one, or
++ *  the other for a robe that is never mirrored (plaza-one-way.ts). */
++export const rodPaw = (rig: { oneWay: boolean }, face: number): Arm =>
++  rig.oneWay && face > 0 ? "armR" : "armL";
++
++/** What a costume puts in a paw: a thing by its name (modern-designs.ts,
++ *  `slungProp`), and what the paw holds up (free-paw.ts, `heldUp`). */
++const THINGS = [/<g data-prop="[^"]*">/, /<g data-held-up="1">/];
++/** Whether an arm's drawing has a thing in its paw. */
++export const holdsThing = (svg: string) => THINGS.some((t) => t.test(svg));
++/** That drawing with the thing put away: the arm, its sleeve and the paw. Null
++ *  for an arm drawn as one with what it holds up (a lucky cat's). */
++export function emptied(svg: string) {
++  const left = THINGS.reduce(without, svg);
++  return SHAPES.test(left) ? left : null;
++}
++const SHAPES = /<(path|ellipse|circle|rect)\b(?![\s\S]*<\/defs>)/;
++
++/** `svg` without the groups `mark` opens, and all in them. */
++function without(svg: string, mark: RegExp) {
++  for (let open; (open = mark.exec(svg));) {
++    const tag = /<(\/?)g\b[^>]*?(\/?)>/g;
++    tag.lastIndex = open.index;
++    let depth = 0,
++      found;
++    do {
++      found = tag.exec(svg);
++      if (!found) throw new Error(`${open[0]} is never closed in a drawing`);
++      depth += found[1] ? -1 : found[2] ? 0 : 1;
++    } while (depth);
++    svg = svg.slice(0, open.index) + svg.slice(tag.lastIndex);
++  }
++  return svg;
++}
++
++/** A paw on an arm's picture: its middle, and what its fingers are painted in. */
++export interface Paw {
++  x: number;
++  y: number;
++  fur: string;
++  ink: string;
++  /** Drawn with its palm open: it closes on the grip. */
++  open?: boolean;
++}
++/** How much of an arm is its paw, from its far end in, and how much of that is
++ *  claws (art units). */
++interface PawSize {
++  long: number;
++  claws: number;
++  /** Its fingers, before any claws: as much. */
++  fingers: number;
++  /** It is the lowest of the arm, not the farthest: a wide cuff is that. */
++  hangs?: true;
++}
++const USUAL: PawSize = { long: 17, claws: 0, fingers: 7 },
++  CLAWED: PawSize = { ...USUAL, claws: 5 };
++/** Duskveil's: only a little hand past its sleeve. */
++const LITTLE: PawSize = { long: 6, claws: 0, fingers: 4, hangs: true };
++const SIZES: Partial<Record<CharacterId, PawSize>> = {
++  duskveil: LITTLE,
++  pangrove: CLAWED,
++  terradon: CLAWED,
++  wombolder: CLAWED,
++};
++export const pawSize = (id: CharacterId) => SIZES[id] ?? USUAL;
++/** A little hand always shows its fingers, or it reads as the sleeve's end. */
++export const isLittle = (id: CharacterId) => pawSize(id) === LITTLE;
++/** As solid as the art is: a glow or a shadow round it isn't the paw. */
++const SOLID = 200;
++/**
++ * The middle of the paw on an arm's picture (pixels): of what is farthest from
++ * the arm's joint. `k`: pixels an art unit.
++ */
++export function pawIn(
++  { data, width, height }: Pick<ImageData, "data" | "width" | "height">,
++  joint: { x: number; y: number },
++  k: number,
++  size: PawSize,
++): Paw | null {
++  const { long, claws, hangs } = size;
++  const eachSolid = (
++    at: (x: number, y: number, far: number, i: number) => void,
++  ) => {
++    for (let y = 0, i = 3; y < height; y++)
++      for (let x = 0; x < width; x++, i += 4)
++        if (data[i] > SOLID)
++          at(x, y, hangs ? y : Math.hypot(x - joint.x, y - joint.y), i - 3);
++  };
++  let end = 0;
++  eachSolid((_x, _y, far) => (end = Math.max(end, far)));
++  let n = 0,
++    sx = 0,
++    sy = 0;
++  const fingers: number[] = [];
++  eachSolid((x, y, far, i) => {
++    const inward = (end - far) / k;
++    if (inward >= claws && inward <= claws + size.fingers) fingers.push(i);
++    if (far < end - long * k) return;
++    n++;
++    sx += x;
++    sy += y;
++  });
++  if (!n) return null;
++  // Sorted from its outline to where the light falls.
++  const light = (i: number) =>
++    data[i] * 0.3 + data[i + 1] * 0.59 + data[i + 2] * 0.11;
++  fingers.sort((a, b) => light(a) - light(b));
++  const at = (share: number) => {
++    const i = fingers[Math.floor((fingers.length - 1) * share)];
++    return `rgb(${data[i]},${data[i + 1]},${data[i + 2]})`;
++  };
++  return { x: sx / n, y: sy / n, fur: at(FUR_AT), ink: at(INK_AT) };
++}
++/** Where in that order the outline's colour is, and the fur's (or a glove's). */
++const INK_AT = 0.05,
++  FUR_AT = 0.85;
+diff --git a/apps/client/src/plaza/plaza-scene.ts b/apps/client/src/plaza/plaza-scene.ts
+index d92895f5..34ab34ac 100644
+--- a/apps/client/src/plaza/plaza-scene.ts
++++ b/apps/client/src/plaza/plaza-scene.ts
+@@ -4544,7 +4544,7 @@ export function openPlaza(options: PlazaScreenOptions) {
+       },
+       b.gaitPose ?? restPose(),
+     );
+-    if (b === P && view === "down") fishing.holdRod(rig, b.gaitPose);
++    if (b === P) fishing.holdRod(rig, b.gaitPose);
+     return { rig, pose: b.gaitPose };
+   }
+   function drawBall(g: CanvasRenderingContext2D) {
+diff --git a/apps/client/src/skins/free-paw.ts b/apps/client/src/skins/free-paw.ts
+index 6faaa5aa..fbca62d8 100644
+--- a/apps/client/src/skins/free-paw.ts
++++ b/apps/client/src/skins/free-paw.ts
+@@ -50,3 +50,9 @@ const HELD_UP = 'data-held-up="1"';
+  */
+ export const heldUp = (svg: string) => `<g ${HELD_UP}>${svg}</g>`;
+ export const isHeldUp = (svg: string) => svg.includes(HELD_UP);
++
++const OPEN_PALM = 'data-open-palm="1"';
++/** A hand held out flat: it closes on what it takes instead (the Plaza's
++ *  fishing rod, plaza-rod-hand.ts). */
++export const openPalm = (svg: string) => `<g ${OPEN_PALM}>${svg}</g>`;
++export const isOpenPalm = (svg: string) => svg.includes(OPEN_PALM);
+diff --git a/apps/client/src/skins/tailored/alma-mexicana/mystowl/index.ts b/apps/client/src/skins/tailored/alma-mexicana/mystowl/index.ts
+index 7b066e3a..89de014d 100644
+--- a/apps/client/src/skins/tailored/alma-mexicana/mystowl/index.ts
++++ b/apps/client/src/skins/tailored/alma-mexicana/mystowl/index.ts
+@@ -7,6 +7,7 @@ import {
+ } from "../../../../champion-redesign/kit";
+ import type { RedesignView } from "../../../../champion-redesign/registry";
+ import { onTheWing } from "../../../carry-strap";
++import { slungProp } from "../../../modern-designs";
+ import { sewn, type Drape } from "../../drape";
+ import { fabric } from "../../fabric";
+ import { seam } from "../../folds";
+@@ -81,7 +82,7 @@ const feather =
+ const cards = (dir: RedesignView) =>
+   onTheWing(
+     group(
+-      fan() + feather,
++      slungProp("cards", fan()) + feather,
+       dir === "down"
+         ? "translate(54 158) rotate(-10)"
+         : dir === "up"
+diff --git a/apps/client/src/skins/tailored/open-palm.ts b/apps/client/src/skins/tailored/open-palm.ts
+index 270da224..5fc1a42b 100644
+--- a/apps/client/src/skins/tailored/open-palm.ts
++++ b/apps/client/src/skins/tailored/open-palm.ts
+@@ -1,6 +1,6 @@
+ import { line, type Pt } from "../../champion-redesign/kit";
+ import type { RedesignView } from "../../champion-redesign/registry";
+-import { heldUp } from "../free-paw";
++import { heldUp, openPalm } from "../free-paw";
+ import type { ClosedPaw } from "./closed-paw";
+ import type { Kit, TailoredLayers, TailorView } from "./types";
+ 
+@@ -84,7 +84,7 @@ export const onOpenPalm = (
+   return {
+     [behind ? "armR" : "armL"]: {
+       keep: "",
+-      under: (k: Kit) => hand(k, place, paw, inward),
++      under: (k: Kit) => openPalm(hand(k, place, paw, inward)),
+       over: (k: Kit) =>
+         heldUp(held(k, place.palm)) +
+         (dir === "up" ? thumb(k, place, paw, inward) : ""),
+diff --git a/apps/client/src/skins/tailored/stars-stripes/mystowl/index.ts b/apps/client/src/skins/tailored/stars-stripes/mystowl/index.ts
+index f08e3263..aaec8f60 100644
+--- a/apps/client/src/skins/tailored/stars-stripes/mystowl/index.ts
++++ b/apps/client/src/skins/tailored/stars-stripes/mystowl/index.ts
+@@ -9,6 +9,7 @@ import {
+ } from "../../../../champion-redesign/kit";
+ import type { RedesignView } from "../../../../champion-redesign/registry";
+ import { onTheWing } from "../../../carry-strap";
++import { slungProp } from "../../../modern-designs";
+ import { garment, GOWN, sideOf } from "../../alma-mexicana/garment";
+ import { standingRound } from "../../alma-mexicana/props/round-crown";
+ import { clothFill, fabric } from "../../fabric";
+@@ -220,7 +221,7 @@ const feather =
+ const held = (k: Kit, dir: RedesignView) =>
+   onTheWing(
+     group(
+-      torch(k) + feather,
++      slungProp("torch", torch(k)) + feather,
+       dir === "down"
+         ? "translate(44 152) rotate(-14) scale(1.18)"
+         : dir === "up"
+diff --git a/apps/client/src/skins/tailored/wa-no-kokoro/cindrake/drum.ts b/apps/client/src/skins/tailored/wa-no-kokoro/cindrake/drum.ts
+index e1199f9e..1da7c071 100644
+--- a/apps/client/src/skins/tailored/wa-no-kokoro/cindrake/drum.ts
++++ b/apps/client/src/skins/tailored/wa-no-kokoro/cindrake/drum.ts
+@@ -77,7 +77,7 @@ const inPaw = (whose: HandOf, { butt, tip, wrist }: Stick, size = 0.95) => {
+     wrist,
+     size,
+   };
+-  return closedOn(whose, paw, () => bachi(butt, tip));
++  return closedOn(whose, paw, () => slungProp("bachi", bachi(butt, tip)));
+ };
+ export const sticks = ({ dir, arms }: TailorView): TailoredLayers => {
+   const up = arms === "raised",
