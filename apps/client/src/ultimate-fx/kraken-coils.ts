@@ -95,8 +95,8 @@ export function coils(
         g.fillStyle(ARM.sucker, shown).fillEllipse(
           p.x,
           p.y + p.half * 0.36,
-          4.4,
-          4,
+          Math.min(4.4, p.half),
+          Math.min(4, p.half),
           8,
         );
     });

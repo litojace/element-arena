@@ -143,6 +143,7 @@ function smallMoth(
 /**
  * The lantern at (x, y): ribbed paper lit from inside, dark wood caps, a
  * tassel and feelers, a moth's wings behind it. `size` 1 is 44 px across.
+ * The wings and feelers are as strong as `wings`, the rest as `alpha`.
  */
 function lantern(
   fx: Fx,
@@ -153,20 +154,21 @@ function lantern(
   light: number,
   look: WingLook,
   alpha: number,
+  wings = alpha,
 ) {
   const g = fx.solid,
     w = 22 * size,
     h = 25 * size;
-  mothWings(g, x, y - 2 * size, 58 * size, open, look, alpha);
+  mothWings(g, x, y - 2 * size, 58 * size, open, look, wings);
   // Feelers, feathered and curling out over the cap.
   for (const side of [-1, 1]) {
     const curl = [0, 0.35, 0.7, 1].map((k) => ({
       x: x + side * (3 + 17 * k) * size,
       y: y - h - (1 + 23 * Math.sin(k * 2.2)) * size,
     }));
-    g.lineStyle(3.6 * size, INK, alpha).strokePoints(curl);
-    g.lineStyle(1.5 * size, GOLD, alpha).strokePoints(curl);
-    g.fillStyle(GOLD, alpha).fillCircle(curl[3].x, curl[3].y, 2.6 * size);
+    g.lineStyle(3.6 * size, INK, wings).strokePoints(curl);
+    g.lineStyle(1.5 * size, GOLD, wings).strokePoints(curl);
+    g.fillStyle(GOLD, wings).fillCircle(curl[3].x, curl[3].y, 2.6 * size);
   }
   // The tassel under it.
   g.lineStyle(3 * size, INK, alpha).lineBetween(x, y + h, x, y + h + 8 * size);
@@ -494,7 +496,9 @@ function hungLantern(
   fx.essential(() =>
     fx.glow(x + sway, y, 46 + k * 30, GOLD, (0.35 + k * 0.3) * come * stays),
   );
-  lantern(fx, x + sway, y, size, flap, 0.1 + (k - 0.1) * come, look, whole);
+  // Its wings go more slowly than its paper: no light covers them.
+  const lit = 0.1 + (k - 0.1) * come;
+  lantern(fx, x + sway, y, size, flap, lit, look, whole, stays);
 }
 /** The light that fills it at the burst: it goes under that, not see-through. */
 function lanternFills(fx: Fx, x: number, y: number, t: number) {

@@ -25,6 +25,7 @@ import * as coiled from "../../apps/client/src/ultimate-fx/kraken-coils";
 import { krakenHold } from "../../apps/client/src/ultimate-fx/kraken-grasp";
 import { landslideBreaks } from "../../apps/client/src/ultimate-fx/landslide";
 import { drawLeafStorm } from "../../apps/client/src/ultimate-fx/leaf-storm";
+import * as moths from "../../apps/client/src/ultimate-fx/moth-wings";
 import { drawMountain } from "../../apps/client/src/ultimate-fx/mountain-wake";
 import { gardenSnap } from "../../apps/client/src/ultimate-fx/overgrowth";
 import {
@@ -37,6 +38,7 @@ vi.mock("../../apps/client/src/fx-bits/soil", { spy: true });
 vi.mock("../../apps/client/src/ultimate-fx/breaking-wave", { spy: true });
 vi.mock("../../apps/client/src/ultimate-fx/garden-pictures", { spy: true });
 vi.mock("../../apps/client/src/ultimate-fx/kraken-coils", { spy: true });
+vi.mock("../../apps/client/src/ultimate-fx/moth-wings", { spy: true });
 
 /*
  * Found by fresh eyes on the films of 26 Dec, frame by frame: as an ultimate
@@ -202,6 +204,25 @@ describe("as an ultimate lands, breaks and goes", () => {
     expect(light).toBeLessThanOrEqual(60);
     runFrame(120);
     expect(Math.max(...torn)).toBeGreaterThan(0.5);
+  });
+
+  it("fade the wings of Lumoth's lantern, which no light covers", () => {
+    const { scene, graphics, runFrame } = fakeScene({ held: true }),
+      wings = vi.mocked(moths.mothWings);
+    drawZone(graphics(), zoneOf("lumoth"), 0.95, 5000, false);
+    playImpact(scene, ultimate("lumoth"), 500, 400, colorOf("lumoth"), false);
+    let last = 1;
+    for (let frame = 1; frame < 15; frame++) {
+      wings.mockClear();
+      runFrame(FRAME);
+      // The lantern's are over the floor, and no small moth's.
+      const hung =
+        wings.mock.calls.find(([, , y, wide]) => y < 380 && wide > 40)?.[6] ??
+        0;
+      expect(last - hung, `frame ${frame}`).toBeLessThan(0.25);
+      last = hung;
+    }
+    expect(last).toBe(0);
   });
 
   it("put Halcyra's lance in whoever stopped it, not short of them", () => {
