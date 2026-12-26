@@ -4,14 +4,10 @@ import { mixColour } from "../../animation/colour-cycle";
 import { smoothstep } from "../../animation/fade-curves";
 import { fxFor, type Fx } from "../../fx-engine";
 import { TAU, ease, hash, type Follow, type Shot } from "../../fx-kits";
-import {
-  fireTones,
-  flameTail,
-  type FireTones,
-  type FlameShape,
-} from "../../ultimate-fx/flames";
+import { fireTones, type FireTones } from "../../fire/tones";
+import { flameTail, type FlameShape } from "../../ultimate-fx/flames";
 import { floorEdge } from "../../ultimate-fx/floor-edge";
-import { SQ, footShade, onRing } from "../../ultimate-fx/solids";
+import { SQ, footShade, onDisc, onRing } from "../../ultimate-fx/solids";
 import { lavaFloor } from "../../ultimate-fx/lava-floor";
 import { landmark } from "../../fx-bits/landmarks";
 import type { MoveFx } from "../move";
@@ -52,7 +48,7 @@ function takeOff(
   at?: Follow,
 ) {
   const fx = fxFor(scene),
-    tones = fireTones(color);
+    tones = fireTones(color, "molten");
   let was = { ...(at?.() ?? { x, y }) },
     streams = 0,
     back = angle + Math.PI;
@@ -177,7 +173,7 @@ function erupts(
   shot: Shot,
 ) {
   const fx = fxFor(scene),
-    tones = fireTones(color),
+    tones = fireTones(color, "molten"),
     r = a.explosion ?? 110,
     seed = Math.round(x * 3 + y * 7);
   fx.shake(170, 0.005);
@@ -214,7 +210,10 @@ function erupts(
         shows,
       );
     });
-    lavaFloor(fx, x, y, r * PIT, hot, left, seed, opens);
+    lavaFloor(fx, x, y, r * PIT, hot, left, seed, {
+      grown: opens,
+      round: onDisc,
+    });
     fx.glow(x, y, r * 0.75, tones.body, 0.6 * hot, true);
     if (!fx.reduced) blobs(fx, x, y, r, t, seed, tones);
     // Bent up as it breaks, then they fall back outward and lie.
@@ -222,7 +221,7 @@ function erupts(
     for (let i = 0; i < SLABS; i++) {
       const s = seed + i * 17,
         way = ((i + 0.35 * hash(s)) / SLABS) * TAU,
-        foot = onRing(x, y, r * PIT * 0.94 * opens, way);
+        foot = onDisc(x, y, r * PIT * 0.94 * opens, way);
       crustSlab(
         // Flat on the floor it is floor: whoever stands there stands on it.
         falls < 1 ? fx.stand(foot.y) : fx.ground,
@@ -245,5 +244,5 @@ function erupts(
 export const magmaLeap: MoveFx = {
   cast: takeOff,
   impact: erupts,
-  hit: scorched(3),
+  hit: scorched(3, "molten"),
 };

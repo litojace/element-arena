@@ -6,7 +6,7 @@ import type { Follow, G, Shot } from "../../fx-kits";
 import { floorCone } from "../../fx-bits/floor-cone";
 import { fillBetween } from "../../graphics-list/band-shape";
 import { SmoothLine } from "../../graphics-list/smooth-line";
-import { fireTones, type FireTones } from "../../ultimate-fx/flames";
+import { fireTones, type FireTones } from "../../fire/tones";
 import type { Pt } from "../../ultimate-fx/lightning";
 import type { MoveFx } from "../move";
 import { scorched } from "../scorched";
@@ -183,7 +183,7 @@ function snap(
   at?: Follow,
 ) {
   const fx = fxFor(scene),
-    tones = fireTones(color),
+    tones = fireTones(color, "molten"),
     meet = a.range * 0.66,
     spread = Math.acos(a.arc ?? 0.35);
   for (const off of [-0.5, 0, 0.5])
@@ -240,4 +240,4 @@ function snap(
   });
 }
 
-export const cinderSnap: MoveFx = { cast: snap, hit: scorched(2) };
+export const cinderSnap: MoveFx = { cast: snap, hit: scorched(2, "molten") };

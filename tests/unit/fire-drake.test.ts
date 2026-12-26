@@ -4,7 +4,7 @@ import {
   fireDrake,
   type DrakePath,
 } from "../../apps/client/src/ultimate-fx/fire-drake";
-import { FIRE } from "../../apps/client/src/ultimate-fx/flames";
+import { FIRE } from "../../apps/client/src/fire/tones";
 
 type Pt = { x: number; y: number };
 const PATH: DrakePath = {

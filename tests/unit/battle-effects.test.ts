@@ -11,6 +11,7 @@ import {
   playHit,
   playImpact,
 } from "../../apps/client/src/skill-effects";
+import { fakeImage } from "./fake-image";
 import { deep, runThrough, type Counter } from "./ultimate-scene";
 
 /** A fake scene that runs tweens to completion and lets us step frames. */
@@ -23,16 +24,20 @@ function fakeScene() {
     once: () => undefined,
     off: () => undefined,
   };
-  const graphics = () =>
-    deep({
+  const graphics = () => {
+    const self: any = deep({
       scene,
+      depth: 0,
+      setDepth: () => self,
       lineStyle: (...a: unknown[]) => (calls++, check(a), graphicsProxy),
       fillStyle: (...a: unknown[]) => (calls++, check(a), graphicsProxy),
     });
-  const graphicsProxy: any = deep();
+    return self;
+  };
+  const graphicsProxy: any = deep({ depth: 0 });
   const scene: any = deep({
     events,
-    add: deep({ graphics, image: () => deep() }),
+    add: deep({ graphics, image: () => fakeImage(() => {}) }),
     cameras: {
       main: { width: 1280, height: 720, zoom: 1.2, shake: () => undefined },
     },
@@ -176,6 +181,7 @@ describe("battle effects", () => {
             y: 300,
             vx: 600,
             vy: 40,
+            remaining: ability.range * (1 - k),
             ability,
             color: c.color,
           } as never,

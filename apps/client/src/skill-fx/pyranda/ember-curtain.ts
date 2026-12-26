@@ -5,12 +5,8 @@ import { fxFor, type Fx } from "../../fx-engine";
 import { ease, shotOn, type Follow, type G, type Shot } from "../../fx-kits";
 import { floorLane } from "../../fx-bits/floor-lane";
 import { drawnMemory } from "../../ultimate-fx/drawn-memory";
-import {
-  fireTones,
-  flameTongue,
-  flare,
-  type FireTones,
-} from "../../ultimate-fx/flames";
+import { fireTones, type FireTones } from "../../fire/tones";
+import { flameTongue, flare } from "../../ultimate-fx/flames";
 import { edgeLeft } from "../../ultimate-fx/floor-edge";
 import { footShade, type Pt } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
@@ -140,7 +136,7 @@ const curtains = drawnMemory<Zone, null>(
   (scene, z) =>
     shotOn(scene)(GOES, (k) => {
       const fx = fxFor(scene),
-        tones = fireTones(z.color);
+        tones = fireTones(z.color, "coals");
       strip(fx, z, tones, edgeLeft((k * GOES) / 1000));
       curtain(
         fx,
@@ -157,7 +153,7 @@ const curtains = drawnMemory<Zone, null>(
 
 function hanging(g: G, z: Zone, progress: number) {
   const fx = fxFor(g.scene),
-    tones = fireTones(z.color),
+    tones = fireTones(z.color, "coals"),
     age = progress * (z.ability.duration || 3);
   curtains.of(g.scene, z);
   fx.essential(() => {
@@ -206,7 +202,7 @@ function unrolls(
   _at?: Follow,
 ) {
   const fx = fxFor(scene),
-    tones = fireTones(color),
+    tones = fireTones(color, "coals"),
     ahead = a.screen?.distance ?? 90,
     half = (a.screen?.length ?? 240) / 2,
     mid = {
@@ -230,7 +226,7 @@ function unrolls(
           (44 - 8 * i) * tall,
           fx.reduced ? i : k * 9 + i,
           alpha,
-          { tones },
+          { tones, seed: i },
         );
       }
   });
@@ -239,5 +235,5 @@ function unrolls(
 export const emberCurtain: MoveFx = {
   cast: unrolls,
   zone: hanging,
-  hit: scorched(3),
+  hit: scorched(3, "coals"),
 };
