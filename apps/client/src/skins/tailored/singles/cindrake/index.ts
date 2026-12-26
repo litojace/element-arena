@@ -1,16 +1,10 @@
-import {
-  dot,
-  line,
-  path,
-  smooth,
-  type Pt,
-} from "../../../../champion-redesign/kit";
+import { line, path, smooth } from "../../../../champion-redesign/kit";
 import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { garment, GOWN, sideOf } from "../../alma-mexicana/garment";
 import { stickInPaw } from "../../alma-mexicana/held";
 import type { Drape } from "../../drape";
-import { clothFill, fabric } from "../../fabric";
+import { fabric } from "../../fabric";
 import { stitches } from "../../folds";
 import { strip } from "../../grand-prix/props/panel";
 import { standCollar } from "../../grand-prix/props/race-suit";
@@ -20,9 +14,9 @@ import { belt } from "../../stars-stripes/props/belt";
 import { openVest } from "../../stars-stripes/props/open-vest";
 import type { SleeveCut } from "../../sleeve";
 import type { Kit, TailoredCostume, TailorView } from "../../types";
-import { onSkull } from "../props/on-skull";
 import { pawFur } from "../props/paw-fur";
 import { blowpipe } from "./blowpipe";
+import { flameCap } from "./cap";
 
 const INK = "#2a140c";
 const BASALT = fabric("cotton", "#4b4856", {
@@ -95,47 +89,6 @@ const coat = (k: Kit, dir: RedesignView) => {
     standCollar(k, dir, LINING, false)
   );
 };
-/** A close leather cap, its top left open for the flame, laced in four seams. */
-const CAP = {
-  head: "cindrake",
-  brow: 68,
-  nape: 82,
-  tall: 13,
-  thick: 1.8,
-} as const;
-const cap = (k: Kit, dir: RedesignView) => {
-  const edges = onSkull(CAP, dir),
-    [top, foot] = [edges(0), edges(1)];
-  const seams = [1.2, 3, 5, 6.8]
-    .map((at) => {
-      const i = Math.floor(at),
-        t = at - i;
-      const on = (run: Pt[]) =>
-        [0, 1].map((a) => run[i]![a]! + (run[i + 1]![a]! - run[i]![a]!) * t);
-      return `M${on(top)
-        .map((v) => v.toFixed(1))
-        .join(" ")}L${on(foot)
-        .map((v) => v.toFixed(1))
-        .join(" ")}`;
-    })
-    .join("");
-  return `<g data-hat="worn">${k.form(
-    `${smooth(top, false)}${smooth([...foot].reverse(), false).replace("M", "L")}Z`,
-    clothFill(k, "cap", APRON, [56, 56, 144, 76]),
-    line(seams, APRON.deep, 1.6) +
-      line(smooth(edges(0.1), false), GLOVE.base, 3.4) +
-      line(smooth(edges(0.92), false), APRON.deep, 4, 0.7) +
-      stitches(smooth(edges(0.74), false), APRON.light, 1),
-  )}${[2, 4, 6]
-    .map((i) => {
-      const x = (top[i]![0] + foot[i]![0]) / 2,
-        y = (top[i]![1] + foot[i]![1]) / 2 + 0.6;
-      return dir === "up"
-        ? ""
-        : dot(x, y, 2.3, 2.3, INK) + dot(x, y, 1.4, 1.4, "#ffd27a");
-    })
-    .join("")}</g>`;
-};
 const pipe = stickInPaw(
   "blowpipe",
   { fur: pawFur(GLOVE.light, GLOVE.base, INK) },
@@ -167,7 +120,9 @@ export const VOLCANO_FORGE: TailoredCostume = {
     return {
       ...holding(sleeves(view), pipe(view)),
       body: { over: (k) => coat(k, dir) },
-      head: { over: (k) => cap(k, dir) },
+      head: {
+        over: (k) => flameCap(k, dir, { cloth: APRON, hem: GLOVE, ink: INK }),
+      },
     };
   },
 };
