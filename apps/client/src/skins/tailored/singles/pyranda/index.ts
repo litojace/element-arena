@@ -14,7 +14,6 @@ import { garment, SHIRT, sideOf } from "../../alma-mexicana/garment";
 import type { Drape } from "../../drape";
 import { fabric } from "../../fabric";
 import { foldedSleeves } from "../../folded-sleeves";
-import { softGlow } from "../../grand-prix/props/soft-glow";
 import { closeCap, type CloseCap } from "../../stars-stripes/props/close-cap";
 import { frontOf } from "../../stars-stripes/props/open-vest";
 import { seatOf, trousersOf } from "../../trousers";
@@ -147,6 +146,8 @@ const hat = (k: Kit, dir: RedesignView) =>
   closeCap(k, dir, HAT) + bobble(dir === "left" ? 97 : 100);
 
 /** A stout enamel mug, its cocoa to the brim and two marshmallows in it; its middle at (0, 0). Its handle is turned to us, between the paws. */
+/** Two curls off the cocoa, short of its chin. */
+const STEAM = "M5 -14Q2.6 -16.4 5 -18.6T5 -23M10 -13Q8 -15 10 -17T10 -20.6";
 const EAR = "M1 -3.4Q2 2.6 1 8.4";
 const mug = (k: Kit) =>
   k.form(
@@ -172,7 +173,8 @@ const mug = (k: Kit) =>
   dot(0, -10, 15.8, 5.4, INK) +
   dot(0, -10.2, 14.2, 4.2, "#fff0dc") +
   dot(0, -9.8, 12.2, 3.2, "#7a3b1e") +
-  softGlow(k, "cocoa", "#ffd29a", [0, -13, 21], 1, 0.7) +
+  // Steam, and no light: the flame on its tail is the one it has.
+  line(STEAM, "#ffffff", 2.2, 0.75) +
   path(
     "M-6.4 -13Q-6 -14.6 -4 -14.6L1.4 -14Q3 -13.6 2.8 -12L2.4 -9.6Q2 -8.4 .4 -8.6L-5 -9.4Q-6.6 -9.8 -6.4 -11.4Z",
     "#fffaf0",

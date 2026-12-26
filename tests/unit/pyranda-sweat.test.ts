@@ -76,14 +76,14 @@ describe.each([
       }
   });
 
-  it("finishes the glyph by rarity: a halo from Epic, a sparkle from Legendary", () => {
+  it("finishes the glyph by rarity: a halo from Epic, but for the one lit by its tail", () => {
     const halo = 'opacity=".28"';
     const head = (skin: string) =>
       creatureLayers("pyranda", "down", "normal", look(skin)).layers.head;
     for (const s of SKINS) {
       const has = head(s.id).includes(halo);
       expect(has, s.id).toBe(
-        s.rarity === "epic" ||
+        (s.rarity === "epic" && s.id !== "pyranda-fireside-knit") ||
           s.rarity === "legendary" ||
           s.rarity === "mythical",
       );

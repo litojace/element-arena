@@ -487,7 +487,7 @@ const lines: Lines<typeof shop> = {
     "Rayas de papalote y un listón al viento; el impulso deja confeti",
   "shop.skin.voltkit-neon-arcade": "Arcade Neón",
   "shop.skin.voltkit-neon-arcade.text":
-    "Pelaje de cuadrícula synthwave, habilidades magenta, chispas pixeladas al golpear",
+    "Bómber con borde neón, gafas rosas y joystick que brilla; chispas pixeladas",
   "shop.skin.voltkit-arc-unit": "Unidad Arco",
   "shop.skin.voltkit-arc-unit.text":
     "Pintura dorada sobre cromo, diadema con aleta en V, collar de núcleo de arco y jetpack",
@@ -508,7 +508,7 @@ const lines: Lines<typeof shop> = {
     "Cresta azul fresca y habilidades al rojo blanco",
   "shop.skin.cindrake-volcano-forge": "Forja Volcánica",
   "shop.skin.cindrake-volcano-forge.text":
-    "Goggles de herrero y metal fundido; golpes con chispas de yunque",
+    "Abrigo largo de soplador y caña con vidrio fundido que brilla; golpes con chispas",
   "shop.skin.cindrake-reactor": "Reactor",
   "shop.skin.cindrake-reactor.text":
     "Placas rojas, aleta de cromo para su llama y un núcleo de reactor",
@@ -529,7 +529,7 @@ const lines: Lines<typeof shop> = {
     "Un tricornio; salpicaduras de monedas de oro",
   "shop.skin.tidefin-glacier": "Glaciar",
   "shop.skin.tidefin-glacier.text":
-    "Cuerpo de hielo cristalino; las habilidades se vuelven hielo y nieve",
+    "Parka con borde de peluche, corona de hielo y botón de hielo que brilla; habilidades de hielo y nieve",
   "shop.skin.tidefin-hydro-frame": "Hidro Armazón",
   "shop.skin.tidefin-hydro-frame.text":
     "Placas de casco turquesa, diadema con aleta y propulsores magenta",
@@ -549,7 +549,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.auralynx-jade-temple.text": "Puños de jade y borlas rojas",
   "shop.skin.auralynx-stained-glass": "Vitral",
   "shop.skin.auralynx-stained-glass.text":
-    "Puños y túnica de vitral; golpes con astillas de vidrio",
+    "Túnica de vidriera con borde de vitral y una ventanita encendida; golpes con astillas de vidrio",
   "shop.skin.auralynx-prism-mech": "Mecha Prisma",
   "shop.skin.auralynx-prism-mech.text":
     "Armadura vincapervinca, diadema con aleta en V y núcleo prisma cian",
@@ -570,7 +570,7 @@ const lines: Lines<typeof shop> = {
     "Alas como cálidos farolillos de papel",
   "shop.skin.lumoth-aurora": "Aurora",
   "shop.skin.lumoth-aurora.text":
-    "Alas que ondulan en colores de aurora boreal",
+    "Chal de cielo nocturno tejido con auroras, una estrella que brilla y alas de aurora",
   "shop.skin.lumoth-photon": "Fotón",
   "shop.skin.lumoth-photon.text":
     "Placas menta, antenas gemelas con luces amarillas y jetpack",
@@ -591,7 +591,7 @@ const lines: Lines<typeof shop> = {
     "Sombrero puntiagudo y burbujas de poción",
   "shop.skin.mystowl-clockwork": "Relojería",
   "shop.skin.mystowl-clockwork.text":
-    "Engranes de latón y un Rayo del Tercer Ojo de manecilla dorada",
+    "Chaleco de relojero, chistera y reloj de bolsillo que brilla; Rayo del Tercer Ojo de manecilla",
   "shop.skin.mystowl-psi-core": "Núcleo Psi",
   "shop.skin.mystowl-psi-core.text":
     "Placas rosas, antenas sensoras y núcleo psi cian",
@@ -611,7 +611,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.terradon-snowball.text": "Caparazón nevado y bufanda tejida",
   "shop.skin.terradon-geode": "Geoda",
   "shop.skin.terradon-geode.text":
-    "Grietas de amatista brillante; pilares de cristal y sismos",
+    "Chaqueta de espeleólogo y caparazón abierto con amatista brillante; pilares de cristal",
   "shop.skin.terradon-tank-mk2": "Tanque Mk II",
   "shop.skin.terradon-tank-mk2.text":
     "Blindaje oliva, una antena radar en lugar del brote y luces naranjas",
@@ -631,7 +631,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.duskveil-paper-lantern.text": "Brillo de farolillo rojo y borlas",
   "shop.skin.duskveil-candlelight": "Luz de Vela",
   "shop.skin.duskveil-candlelight.text":
-    "Capucha de vela derretida; Fuego Fantasma de llama de vela",
+    "Túnica de cera en un platillo de latón y una llama en la capucha; Fuego Fantasma de vela",
   "shop.skin.duskveil-phantom-os": "Phantom OS",
   "shop.skin.duskveil-phantom-os.text":
     "Placas violeta, antenas en la capucha y núcleo verde",
@@ -652,7 +652,7 @@ const lines: Lines<typeof shop> = {
     "Pelaje helado y gorro con pompón; el impulso deja copos de nieve",
   "shop.skin.coilemur-tesla-coil": "Bobina Tesla",
   "shop.skin.coilemur-tesla-coil.text":
-    "Pelaje gris metal con circuitos brillantes, habilidades turquesa y un pulso que chisporrotea",
+    "Delantal de goma de inventor, gafas arriba y bobina de cobre que brilla; pulso que chisporrotea",
   "shop.skin.coilemur-tesla-frame": "Armazón Tesla",
   "shop.skin.coilemur-tesla-frame.text":
     "Acero cepillado, antenas de bobina y luces tesla amarillas",
@@ -673,7 +673,7 @@ const lines: Lines<typeof shop> = {
     "Gorro de papel doblado y saco a rayas; el impulso suelta especias",
   "shop.skin.pyranda-fireside-knit": "Suéter de Chimenea",
   "shop.skin.pyranda-fireside-knit.text":
-    "Suéter de trenzas, habilidades cacao y oro, y una brasa titilante",
+    "Suéter grueso de trenzas, gorro con pompón y taza de cacao humeante; habilidades cacao y oro",
   "shop.skin.pyranda-afterburner": "Poscombustión",
   "shop.skin.pyranda-afterburner.text":
     "Placas naranja óxido, aleta en V y posquemadores cian",
@@ -694,7 +694,7 @@ const lines: Lines<typeof shop> = {
     "Nieve que flota en un cuerpo de cristal; el impulso deja copos de nieve",
   "shop.skin.glacelle-deep-glow": "Brillo Abisal",
   "shop.skin.glacelle-deep-glow.text":
-    "Cuerpo abisal con manchas neón y habilidades magenta",
+    "Vestido de bailarina abisal, mangas de alga y una perla que brilla; habilidades magenta",
   "shop.skin.glacelle-cryo-unit": "Unidad Crio",
   "shop.skin.glacelle-cryo-unit.text":
     "Placas blanco hielo, aleta en V y luces crio rosas",
@@ -715,7 +715,7 @@ const lines: Lines<typeof shop> = {
     "Plumas blanco escarcha y orejeras; el impulso deja copos de nieve",
   "shop.skin.halcyra-paper-crane": "Grulla de Papel",
   "shop.skin.halcyra-paper-crane.text":
-    "Plumas de papel doblado, habilidades carmesí y una cresta que destella",
+    "Abrigo de papel doblado y una grullita que brilla en la frente; habilidades carmesí",
   "shop.skin.halcyra-sniper-drone": "Dron Francotirador",
   "shop.skin.halcyra-sniper-drone.text":
     "Placas cobalto, antena radar y propulsores naranjas",
@@ -736,7 +736,7 @@ const lines: Lines<typeof shop> = {
     "Pelaje nevado y bufanda tejida; el impulso deja copos de nieve",
   "shop.skin.sunbara-sunflower": "Girasol",
   "shop.skin.sunbara-sunflower.text":
-    "Un girasol, habilidades doradas y un destello",
+    "Sombrero de paja con un girasol enorme que brilla, delantal verde y saquito de semillas",
   "shop.skin.sunbara-solar-mech": "Mecha Solar",
   "shop.skin.sunbara-solar-mech.text":
     "Placas canela, antena radar en lugar del yuzu y núcleo solar turquesa",
@@ -757,7 +757,7 @@ const lines: Lines<typeof shop> = {
     "Manchas verde trébol y corona de flores; caen hojas con el impulso",
   "shop.skin.astrabun-space-cadet": "Cadete Espacial",
   "shop.skin.astrabun-space-cadet.text":
-    "Traje estrellado con antena, habilidades cian y un destello",
+    "Traje espacial acolchado, parche de luna y gorro con antena que brilla; habilidades cian",
   "shop.skin.astrabun-warp-unit": "Unidad Warp",
   "shop.skin.astrabun-warp-unit.text":
     "Placas lila, aleta en V entre las orejas y propulsores warp rosas",
@@ -778,7 +778,7 @@ const lines: Lines<typeof shop> = {
     "Pelaje escarchado y gorro con pompón; el impulso levanta nieve",
   "shop.skin.wombolder-gold-rush": "Fiebre del Oro",
   "shop.skin.wombolder-gold-rush.text":
-    "Casco de minero con lámpara, pelaje con vetas de oro y habilidades doradas",
+    "Sombrero de fieltro arrugado, tirantes y una batea con pepitas que brillan; habilidades doradas",
   "shop.skin.wombolder-bulldozer": "Aplanadora",
   "shop.skin.wombolder-bulldozer.text":
     "Placas de obra cafés, aleta para su piedra y luces lima",
@@ -799,7 +799,7 @@ const lines: Lines<typeof shop> = {
     "Motas de charco rocoso y broche de estrella de mar; el impulso hace burbujas",
   "shop.skin.shadopus-anglerlight": "Luz de Rape",
   "shop.skin.shadopus-anglerlight.text":
-    "Señuelo brillante en un tallo, habilidades turquesa abisal y un parpadeo",
+    "Impermeable de pescador nocturno, red a la cadera y señuelo que brilla; habilidades turquesa abisal",
   "shop.skin.shadopus-stealth-mk": "Sigilo Mk",
   "shop.skin.shadopus-stealth-mk.text":
     "Placas sigilo índigo, antenas y luces sensoras rojas",
@@ -820,7 +820,7 @@ const lines: Lines<typeof shop> = {
     "Escamas rojo festival y borlas de farolillo; el impulso lanza confeti",
   "shop.skin.pangrove-golden-sap": "Savia Dorada",
   "shop.skin.pangrove-golden-sap.text":
-    "Escamas ámbar con vetas de savia, tallo dorado, habilidades doradas y un destello",
+    "Gorro de hojas, pañuelo ámbar y un cubito de savia que brilla; habilidades doradas",
   "shop.skin.pangrove-scaleroller": "Rodaescamas",
   "shop.skin.pangrove-scaleroller.text":
     "Escamas verdes blindadas, diadema con aleta en V y propulsores lima",
@@ -841,7 +841,7 @@ const lines: Lines<typeof shop> = {
     "Bufanda tejida sobre pelaje escarchado; el impulso deja copos de nieve",
   "shop.skin.mossloth-bonsai-keeper": "Guardián Bonsái",
   "shop.skin.mossloth-bonsai-keeper.text":
-    "Un bonsái chiquito en la cabeza, habilidades de flor y un brillito",
+    "Delantal de jardinero, tijeras al cinto y un bonsái en flor en la cabeza; habilidades de flor",
   "shop.skin.mossloth-treehugger": "Abrazaárboles Mk",
   "shop.skin.mossloth-treehugger.text":
     "Armadura caqui, diadema con audífonos y núcleo menta",

@@ -6,6 +6,7 @@ import { fold } from "../../folds";
 import { softGlow } from "../../grand-prix/props/soft-glow";
 import type { Kit, Piece, TailoredCostume } from "../../types";
 import { WRAITH_SLEEVE, wraithRobe, wraithSleeves } from "../../wraith";
+import { lampTurnedLow } from "./lamp";
 
 const INK = "#5a4a3a";
 const LINEN = fabric("cotton", "#eadbc4", {
@@ -207,6 +208,7 @@ export const CANDLELIGHT: TailoredCostume = {
             body: { over: (k: Kit) => robe(k, dir) },
             shoulder: { over: (k: Kit) => dish(k, dir) },
           }),
+      tail: lampTurnedLow(dir),
       flame: { over: (k) => onHood(k, dir) + group(flame(k), TIP[dir]) },
     };
   },

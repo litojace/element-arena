@@ -24,6 +24,7 @@ import type {
   TailorView,
 } from "../../types";
 import { pawFur } from "../props/paw-fur";
+import { shadedBrow } from "./brow";
 
 const INK = "#141438";
 const PERI = fabric("cotton", "#8f9cf2", { light: "#d8deff", deep: "#5058b4" }),
@@ -186,34 +187,6 @@ const antenna = (k: Kit) => {
 const cap = (k: Kit, dir: RedesignView) =>
   fullCap(k, dir, CAP) +
   group(antenna(k), `translate(${dir === "left" ? 95 : 100} 48)`);
-
-/** Where the moon lands on its brow (plush/astrabun.ts), and the fur's own color there. */
-const MOONLIT = {
-  down: { at: [100, 70], fur: "#a3a4d2" },
-  left: { at: [84, 67], fur: "#b2b3da" },
-} as const;
-/** Under the cap no moon lands: fur over its light, so that the antenna's is the only one. */
-const shadedBrow = (dir: "down" | "left") => (k: Kit) => {
-  const {
-    at: [x, y],
-    fur,
-  } = MOONLIT[dir];
-  return dot(
-    x,
-    y,
-    19,
-    19,
-    k.radial(
-      "brow",
-      [x, y, 19],
-      [
-        [0, fur, 1],
-        [0.55, fur, 0.9],
-        [1, fur, 0],
-      ],
-    ),
-  );
-};
 
 /** Astrabun "Space Cadet": first day of moon school, and it brought its own mallet. */
 export const SPACE_CADET: TailoredCostume = {

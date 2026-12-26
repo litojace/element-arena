@@ -154,7 +154,7 @@ const held = onPalm(
   (k) => group(joystick(k), "scale(.86)"),
   {
     down: { palm: [56, 147], wrist: [70, 132] },
-    left: { palm: [57, 147.6], wrist: [73, 132] },
+    left: { palm: [57.6, 147], wrist: [73, 132] },
   },
 );
 
