@@ -87,6 +87,9 @@ Muốn chỉnh thì đổi `arena_mythic_shard_rule` bằng migration mới **v�
   cấp mảnh cho raid và trận PvP; server gửi thêm `boss` trong biên nhận raid để
   tính số sao (server cũ không gửi thì tính như 2★).
 - Spire: trigger trên `arena_spire_claims` (mỗi tầng một lần).
+- **Câu cá ở Plaza** (26/12/2026): cá câu được có thể kèm 1 mảnh, tối đa 2 mảnh
+  một ngày, trung bình 0,3 mảnh cho 30 con (`PLAZA_FISH_PRIZE`;
+  [plaza-economy.md](plaza-economy.md), "A prize with a catch").
 - `arena_buy_item`: Mythical trừ 300 mảnh, không trừ xu; tài khoản admin mở miễn
   phí và ghi vào nhật ký admin như trước.
 - `arena_economy` thêm `shards` và `shardsToday`.

@@ -3123,7 +3123,9 @@ export function shardsGained(
       t(
         x.have >= MYTHIC_SHARDS.need
           ? "welcome.shards.ready"
-          : "welcome.shards.gained",
+          : x.got === 1
+            ? "welcome.shards.gainedOne"
+            : "welcome.shards.gained",
         {
           got: x.got,
           fighter: CHARACTERS[x.c].name,

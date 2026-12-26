@@ -47,19 +47,30 @@ function cardMarkup(f: PlazaFish, first: boolean) {
 export function createCatchCard(
   /** Where it pops up (plaza-markup.ts, #pz-catch). */
   box: HTMLElement,
-  /** A prize whose card is gone already (or never came): said here. */
-  late: (words: string) => void,
+  /** Says a line (the Plaza's toast): a prize whose card is gone already. */
+  say: (words: string) => void,
 ) {
   let timer = 0,
+    /** A catch is on show (its fade not begun). */
+    open = false,
     /** The catch the card shows, by its receipt. */
     shown: string | undefined,
     /** A prize that came while its fish was still leaping. */
-    early: PlazaFishPaid | null = null;
+    early: PlazaFishPaid | null = null,
+    /** What waits for the card to be gone (`after`). */
+    waiting: (() => void)[] = [];
+  const gone = () => {
+    shown = undefined;
+    open = false;
+    const next = waiting;
+    waiting = [];
+    for (const run of next) run();
+  };
   const stay = (ms: number) => {
     clearTimeout(timer);
     box.classList.remove("going");
     timer = window.setTimeout(() => {
-      shown = undefined;
+      gone();
       box.classList.add("going");
       timer = window.setTimeout(() => (box.hidden = true), FADES);
     }, ms);
@@ -75,6 +86,7 @@ export function createCatchCard(
       box.innerHTML = cardMarkup(f, first);
       box.hidden = false;
       shown = receipt;
+      open = true;
       stay(STAYS.catch);
       if (early && early.receipt === receipt) put(early);
       early = null;
@@ -83,14 +95,25 @@ export function createCatchCard(
     prize(p: PlazaFishPaid, leaping: boolean) {
       if (p.receipt === shown) put(p);
       else if (leaping) early = p;
-      else late(fishPrizeWords(p));
+      else say(fishPrizeWords(p));
     },
-    /** Leaving the Plaza. */
-    clear() {
+    /** Other news of this catch (a title, the new shard count): once its
+     * card is gone, so nothing covers the fish or its prize. */
+    after(run: () => void, leaping: boolean) {
+      if (open || leaping) waiting.push(run);
+      else run();
+    },
+    /** The next cast is out: the card makes room for it. */
+    putAway() {
       clearTimeout(timer);
       box.hidden = true;
-      shown = undefined;
+      gone();
+    },
+    /** Leaving the Plaza: what was waiting is dropped. */
+    clear() {
+      waiting = [];
       early = null;
+      this.putAway();
     },
   };
 }

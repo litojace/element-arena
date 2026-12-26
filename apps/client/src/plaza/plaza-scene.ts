@@ -1091,12 +1091,20 @@ export function openPlaza(options: PlazaScreenOptions) {
           .map(titleName);
       for (const title of titles)
         feed(null, t("plaza.feed.title", { title: `<b>${esc(title)}</b>` }));
-      if (titles.length)
-        pzToast(t("plaza.toast.fishTitle", { title: titles.join(" · ") }));
+      const leaping = fishing.phase === "leap";
       if (p.fishPrize) {
-        catchCard.prize(p.fishPrize, fishing.phase === "leap");
-        paid = true;
+        catchCard.prize(p.fishPrize, leaping);
+        // A shard's new count is said after its card, coins count at once.
+        if (p.fishPrize.kind === "shard")
+          catchCard.after(() => options.onCoins?.(), leaping);
+        else paid = true;
       }
+      if (titles.length)
+        catchCard.after(
+          () =>
+            pzToast(t("plaza.toast.fishTitle", { title: titles.join(" · ") })),
+          leaping,
+        );
     }
     // Quests pay coins on the server: the top bar's balance follows.
     if (paid) options.onCoins?.();
@@ -2318,7 +2326,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     need("pz-fishhud").hidden = !on;
     if (!on) return;
     // A new cast puts the last catch's card away (it would hide the "!").
-    if (fishing.phase === "cast") catchCard.clear();
+    if (fishing.phase === "cast") catchCard.putAway();
     const b = fishing.button(),
       act = need<HTMLButtonElement>("pz-fish-act");
     need("pz-fishhud").dataset.phase = fishing.phase;

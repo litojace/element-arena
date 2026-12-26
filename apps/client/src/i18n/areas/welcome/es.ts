@@ -171,6 +171,8 @@ const lines: Lines<typeof welcome> = {
   "welcome.report.failed": "No se pudo enviar el reporte.",
   "welcome.shards.gained":
     "+{got} Fragmentos del Vacío · {fighter} {have}/{need}",
+  "welcome.shards.gainedOne":
+    "+1 Fragmento del Vacío · {fighter} {have}/{need}",
   "welcome.shards.ready":
     "+{got} Fragmentos del Vacío · {fighter} {have}/{need}: Mítico listo para desbloquear",
   "welcome.rival.beat": "¡Venciste a un rival! +{coins} monedas",
