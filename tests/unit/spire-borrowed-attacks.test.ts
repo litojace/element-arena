@@ -53,8 +53,18 @@ const { spireEliteFloor, SPIRE_FLOORS, SPIRE_ELITE_MECHANICS, SPIRE_ZONES } =
 
 const ZONES = [1, 2, 3, 4, 5, 6, 7];
 const STEP = 1 / 15;
+/**
+ * The climb's seed, which the arena draws through Web Crypto: with this one
+ * every zone's captain casts. Drawn at random, about one climb in 2,000 on
+ * zone 6 has no Dive Bomb in its 40 seconds (3380774700 is one): the captain
+ * pins the two heroes, who never move, in a corner.
+ */
+const CLIMB_SEED = 12345;
 /** Zone `zone`'s elite floor, every frame until its captain's attack is over. */
 function fight(zone: number): Snapshot[] {
+  vi.spyOn(crypto, "getRandomValues").mockImplementation(((
+    buffer: Uint32Array,
+  ) => buffer.fill(CLIMB_SEED)) as never);
   const floor = spireEliteFloor(zone)!,
     { attack } = SPIRE_ELITE_MECHANICS[SPIRE_FLOORS[floor].elite!.mechanic],
     a = createSpireArena("ELITE" + zone, zone);
