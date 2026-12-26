@@ -1543,6 +1543,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
   }
   preload() {
     battleLoadMarks.preload ||= performance.now();
+    kit.queueFireSheet(this);
     if (state?.raid) {
       kit.queueBossArt(this, state.raid.boss);
       kit.queueBossPage(this, state.raid.boss, kit.bossLookOf(state.raid));
@@ -1634,6 +1635,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     // (the first hit, the first skill, the first pillar to crumble).
     const effects = kit.fxFor(this);
     if (state?.raid) kit.prepareBossSkills(effects, state.raid.boss);
+    if (state) kit.prepareFightFire(effects, state, battleQuality.current());
     kit.prepareSurfaceTextures(this);
     // The floor picture: showArena has the room's court painted across
     // frames (once per arena, at floorBake's density, court-paint/) and

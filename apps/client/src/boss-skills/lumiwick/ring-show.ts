@@ -5,7 +5,9 @@ import { EMBERWING as E } from "../../../../../packages/shared/src/raid";
 import { clamp, easeOut, hash, mix, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import { thrownRound } from "../kit/thrown";
-import { drawFlame, drawScraps, FOOT } from "./lantern";
+import { flamesTogether } from "../../fire/burning";
+import { LANTERN_FIRE } from "../../fire/fight-fire";
+import { drawScraps, FOOT } from "./lantern";
 import { LANTERN } from "./palette";
 
 interface Round {
@@ -80,20 +82,25 @@ export function drawCrown(
       smooth(age / 0.08) * (1 - smooth((age - 0.16) / (STANDS - 0.16))),
     r = 46 + 95 * easeOut(age / STANDS);
   if (high > 0.02) {
-    for (let i = 0; i < CROWN; i++) {
-      const a = ((i + 0.4 * hash(id + i)) / CROWN) * TAU;
-      drawFlame(
-        stage,
-        x + Math.cos(a) * r,
-        y + FOOT + Math.sin(a) * r * 0.7,
-        0,
-        {
-          size: TALL * (0.7 + 0.4 * hash(id + i * 3)) * high,
-          lean: Math.cos(a) * 0.5,
-          seed: i,
-        },
-      );
-    }
+    flamesTogether(
+      stage.fx,
+      Array.from({ length: CROWN }, (_, i) => {
+        const a = ((i + 0.4 * hash(id + i)) / CROWN) * TAU,
+          foot = y + FOOT + Math.sin(a) * r * 0.7;
+        return {
+          x: x + Math.cos(a) * r,
+          y: foot,
+          wide: 120 * (0.8 + 0.4 * hash(id + i * 7)),
+          tall: 58 * TALL * (0.55 + 0.5 * hash(id + i * 3)) * high,
+          seed: id + i,
+          time: stage.sway * 1000,
+          tones: LANTERN_FIRE,
+          turn: Math.cos(a) * 0.45,
+          depth: stage.fx.standDepth(foot),
+        };
+      }).sort((p, q) => p.y - q.y),
+      stage.fx.standDepth(32) - stage.fx.standDepth(0),
+    );
     stage.glow(x, y + FOOT, 165, LANTERN.flame[1], 0.78 * high, true);
   }
   drawScraps(

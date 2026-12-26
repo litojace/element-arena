@@ -27,7 +27,8 @@ export interface PicturePlace {
  */
 export class FxPictures {
   private readonly pool: Phaser.GameObjects.Image[] = [];
-  private used = 0;
+  /** How many have been placed this frame. */
+  used = 0;
   /** How many were shown last frame: the rest are hidden already. */
   private shown = 0;
   /** What has been placed this frame, in world px². */

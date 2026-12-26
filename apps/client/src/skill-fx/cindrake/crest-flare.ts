@@ -2,15 +2,14 @@ import type { Ability } from "@arena/shared";
 import { smoothstep } from "../../animation/fade-curves";
 import type { Fx } from "../../fx-engine";
 import { hash, type Follow, type G } from "../../fx-kits";
+import { flamesTogether, type Flame } from "../../fire/burning";
 import { casterKey } from "../../fx-bits/caster-key";
 import { floorCone } from "../../fx-bits/floor-cone";
 import { landmark } from "../../fx-bits/landmarks";
 import {
   fireTones,
-  flameTail,
   flare,
   type FireTones,
-  type FlameShape,
 } from "../../ultimate-fx/flames";
 import { edgeLeft } from "../../ultimate-fx/floor-edge";
 import { hold } from "../../ultimate-fx/held";
@@ -29,7 +28,6 @@ const ROLLS = 0.3,
   GOES = 0.22,
   /** By this share of its way it is on the floor. */
   LANDS = 0.32;
-const SHAPES: readonly FlameShape[] = ["lick", "fork", "curl"];
 
 interface Breath extends Pt {
   a: Ability;
@@ -48,8 +46,8 @@ function behindWhoItBurns(fx: Fx, p: Pt, from?: Pt) {
   return row;
 }
 
-/** One tongue, `u` of its way out: 0 on the crest, 1 at the end. */
-function tongue(
+/** One billow of it, `u` of its way out: 0 on the crest, 1 at the end. */
+function billow(
   fx: Fx,
   b: Breath,
   crest: Pt,
@@ -57,32 +55,34 @@ function tongue(
   u: number,
   tones: FireTones,
   alpha: number,
-) {
+): Flame {
   // Spread over the whole opening, no two running in one line.
   const side = ((n * 0.618) % 1) * 2 - 1,
-    way = b.angle + side * Math.acos(b.a.arc ?? 0.7) * 0.88,
-    { tall, alpha: burns } = flare(u, 0.2, 0.7),
-    long = (36 + 46 * u) * (0.7 + 0.6 * hash(n * 3.1)) * tall,
+    way = b.angle + side * Math.acos(b.a.arc ?? 0.7) * 0.8,
+    { tall, alpha: burns } = flare(u, 0.25, 0.72),
+    long = (46 + 62 * u) * (0.75 + 0.5 * hash(n * 3.1)) * (0.3 + 0.7 * tall),
     // Its tip never past the reach.
-    out = 22 + (b.a.range - 22 - long * 1.2) * u,
+    out = 18 + (b.a.range - 18 - long * 1.1) * u,
     air = (1 - Math.min(1, u / LANDS)) ** 2,
     p = {
       x: b.x + Math.cos(way) * out + (crest.x - b.x) * air,
       y: b.y + Math.sin(way) * out + (crest.y - b.y) * air,
     };
-  flameTail(
-    fx.stand(behindWhoItBurns(fx, p, u < LANDS ? b : undefined)),
-    p.x,
-    p.y,
-    (8 + 11 * u) * (0.75 + 0.5 * hash(n * 7.7)) * tall,
-    long,
-    // Outward over the floor, its tip lifting a little as fire does.
-    Math.atan2(Math.sin(way) * SQ - 0.22, Math.cos(way)),
-    fx.reduced ? n : u * 5 + n * 1.9,
-    alpha * burns,
+  return {
+    ...p,
+    wide: (34 + 62 * u) * (0.8 + 0.4 * hash(n * 7.7)),
+    tall: long,
+    seed: n,
+    time: fx.reduced ? 0 : fx.time,
     tones,
-    SHAPES[n % SHAPES.length],
-  );
+    alpha: alpha * burns,
+    // Outward over the floor, its tip lifting a little as fire does.
+    turn:
+      Math.atan2(Math.sin(way) * SQ - 0.22, Math.cos(way)) + Math.PI / 2,
+    depth: fx.standDepth(
+      behindWhoItBurns(fx, p, u < LANDS ? b : undefined),
+    ),
+  };
 }
 
 function breath(fx: Fx, b: Breath, age: number, gone: number) {
@@ -118,14 +118,21 @@ function breath(fx: Fx, b: Breath, age: number, gone: number) {
     0.3 * shows,
     true,
   );
-  if (fx.reduced) {
+  const billows: Flame[] = [];
+  if (fx.reduced)
     // The same fire standing still.
     for (let n = 0; n < 9; n++)
-      tongue(fx, b, crest, n, 0.35 + 0.4 * hash(n * 5.3), tones, shows);
-    return;
-  }
-  for (let n = Math.max(0, Math.ceil((age - ROLLS) / apart)); n <= last; n++)
-    tongue(fx, b, crest, n, (age - n * apart) / ROLLS, tones, alpha);
+      billows.push(
+        billow(fx, b, crest, n, 0.35 + 0.4 * hash(n * 5.3), tones, shows),
+      );
+  else
+    for (let n = Math.max(0, Math.ceil((age - ROLLS) / apart)); n <= last; n++)
+      billows.push(
+        billow(fx, b, crest, n, (age - n * apart) / ROLLS, tones, alpha),
+      );
+  // The furthest out first: what follows runs up over its foot.
+  flamesTogether(fx, billows, fx.standDepth(32) - fx.standDepth(0));
+  if (fx.reduced) return;
   if (fx.lavish && !gone)
     fx.trail(`crest-embers${casterKey(b.at)}`, 0.07, () => {
       const way = b.angle + (Math.random() - 0.5) * 1.2,

@@ -10,6 +10,8 @@ import type { Landing } from "../kit/landings";
 import { clamp, hash, mix, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import type { Gone, Thing } from "../kit/vanished";
+import { flamesTogether, type Flame } from "../../fire/burning";
+import { LANTERN_FIRE } from "../../fire/fight-fire";
 import { drawFlame, FOOT } from "./lantern";
 import { LANTERN } from "./palette";
 import {
@@ -79,19 +81,37 @@ function drawWreath(
     spread = spreadOf(r.radius),
     tall = stage.grand ? mix(1, THINNED, spread) : 1;
   if (stage.grand) lightWreath(stage, flames, high, spread);
+  const burning: Flame[] = [];
   for (const f of flames) {
     const far = mix(1, FAR_SIDE, clamp(-Math.sin(f.a))),
       // Never up behind the words that say when to jump.
-      room = Math.max(0, (f.y + 6 - stage.underNotice) / FLAME);
-    drawFlame(stage, f.x, f.y + 6, 0, {
-      size: Math.min(
+      room = Math.max(0, (f.y + 6 - stage.underNotice) / FLAME),
+      size = Math.min(
         room,
         (least + more * hash(f.seed)) * f.size * high * tall * far,
       ),
-      lean: Math.cos(f.a) * 0.3,
-      seed: f.seed,
+      at = {
+        x: f.x,
+        y: f.y + 6,
+        seed: f.seed,
+        time: stage.sway * 1000,
+        tones: LANTERN_FIRE,
+        depth: stage.fx.standDepth(f.y + 6),
+      };
+    // The wax burns all along; here and there a candle stands up out of it.
+    burning.push({
+      ...at,
+      wide: (stage.low ? 96 : 76) * (0.85 + 0.4 * hash(f.seed * 3)) * Math.min(1, size),
+      tall: FLAME * size * 0.72,
+      turn: Math.cos(f.a) * 0.2,
     });
   }
+  burning.sort((p, q) => p.y - q.y);
+  flamesTogether(
+    stage.fx,
+    burning,
+    stage.fx.standDepth(32) - stage.fx.standDepth(0),
+  );
 }
 /** Before it goes, flames are lit one by one round its foot. */
 export function ringWarning(stage: Stage, w: RaidWarning) {

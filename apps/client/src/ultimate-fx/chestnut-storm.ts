@@ -13,6 +13,7 @@ import {
   type FxKit,
   type G,
 } from "../fx-kits";
+import { fireBed, fireRing, flamesTogether } from "../fire/burning";
 import { burr, huskQuarter, roastedNut } from "./burr";
 import { drawnMemory } from "./drawn-memory";
 import { standHidingNoOne } from "./fighter-spots";
@@ -229,19 +230,24 @@ function fireTrail(
     g.fillStyle(0x3a2c30, fade).fillCircle(q.x + 3, q.y - 14, size);
     g.fillStyle(0x7b6766, fade).fillCircle(q.x, q.y - 17, size * 0.72);
   }
-  for (const [off, wide, tall] of [
-    [-10, 9, 48],
-    [10, 9, 44],
-    [0, 15, 78],
-  ])
-    flameTongue(
-      g,
-      p.x + off + (from.x - p.x) * 0.2,
-      p.y - 8,
-      wide * left,
-      tall * fast * left,
-      time * 22 + off,
-    );
+  const burns = (off: number, wide: number, tall: number, seed: number) => ({
+    x: p.x + off + (from.x - p.x) * 0.2,
+    y: p.y + 12,
+    wide,
+    tall: tall * fast * left,
+    seed: z.id + seed,
+    time: time * 1000,
+    tones: FIRE,
+    alpha: left,
+    turn: Math.atan2(from.x - p.x, p.y - from.y),
+    depth: g.depth - 1e-8,
+  });
+  // One fire, streaming up off it: it wraps the burr and is torn away above.
+  flamesTogether(fx, [
+    burns(-9, 52, 70, 1),
+    burns(10, 48, 62, 2),
+    burns(0, 62, 118, 3),
+  ]);
 }
 
 /**
@@ -334,14 +340,14 @@ function land(scene: Phaser.Scene, z: Zone) {
         fx.time / 1000,
         1 - smoothstep(0, TRAIL_GOES, t),
       );
-    if (t < FLAMES) fireRing(fx, x, y, r, t, z.id);
+    if (t < FLAMES) firesOut(fx, x, y, r, t, z.id);
     husks(fx, x, y, t, quarters, lying, gone);
     if (!fx.reduced) nut(fx, x, y, hop, last, t, seconds, lying);
   });
 }
 
 /** Fire running out over the floor and standing up at the true edge. */
-function fireRing(
+function firesOut(
   fx: Fx,
   x: number,
   y: number,
@@ -354,32 +360,33 @@ function fireRing(
     stands = fx.reduced ? 1 : smoothstep(SPLITS, 0.12, t),
     fade = 1 - smoothstep(0.12, FLAMES, t);
   if (out <= 0) return;
-  for (const [share, tone, alpha] of [
-    [1, FIRE.deep, 0.4],
-    [0.86, FIRE.body, 0.5],
-    [0.62, FIRE.gold, 0.5],
+  fireBed(fx, {
+    x,
+    y,
+    r: r * out,
+    seed,
+    time: fx.reduced ? 0 : t * 1000,
+    tones: FIRE,
+    alpha: 0.95 * fade,
+  });
+  // The front of it, and what still burns behind: low, so whoever is in it shows.
+  for (const [share, tall, apart] of [
+    [0.93, 58, 34],
+    [0.5, 34, 40],
   ])
-    fx.floorSolid
-      .fillStyle(tone, alpha * fade)
-      .fillEllipse(x, y, r * 2 * out * share, r * 2 * SQ * out * share, 40);
-  const n = fx.lavish ? 18 : 10,
-    tongues = Array.from({ length: n }, (_, i) => {
-      const ang = (i / n) * TAU + seed;
-      return { i, ...onRing(x, y, r * out * 0.95, ang) };
-    }).sort((p, q) => p.y - q.y);
-  for (const p of tongues) {
-    // Those in front of whoever is in it stay low.
-    const near = p.y > y ? 0.6 : 1,
-      tall = (30 + 18 * hash(p.i * 3 + seed)) * near * fade * stands;
-    flameTongue(
-      fx.stand(p.y),
-      p.x,
-      p.y + 3,
-      8 * Math.sqrt(fade * stands),
+    fireRing(fx, {
+      x,
+      y,
+      r: r * out * share,
+      squash: SQ,
       tall,
-      t * 26 + p.i * 2.3,
-    );
-  }
+      high: stands * (0.35 + 0.65 * fade),
+      apart,
+      seed: seed + share,
+      time: fx.reduced ? 0 : t * 1000,
+      tones: FIRE,
+      alpha: smoothstep(0, 0.35, fade),
+    });
 }
 
 /** One quarter of a husk: which, and the way it falls. */
