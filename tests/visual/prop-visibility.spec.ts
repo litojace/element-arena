@@ -252,6 +252,13 @@ test("props carried over the shoulder stay in sight in every view", async ({
     "voltkit-nova-vanguard left parcel",
     "voltkit-nova-vanguard left satchel",
     "wombolder-nova-vanguard left marshal-wand",
+    // The champions' own Epics (skins/tailored/singles).
+    "voltkit-neon-arcade left joystick",
+    "wombolder-gold-rush left pan",
+    "cindrake-volcano-forge left blowpipe",
+    "pyranda-fireside-knit down mug",
+    "sunbara-sunflower down sack",
+    "pangrove-golden-sap left pail",
   ])
     expect(keys).toContain(key);
   const bad = seen

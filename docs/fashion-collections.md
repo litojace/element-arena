@@ -590,6 +590,41 @@ rest). Every name and mark is original; nothing borrows a published hero's.
 A short star trail on a dash. Migration `20261118160000_hero_squad.sql` adds
 the skins and their set.
 
+## Epic: the champions' own
+
+One Epic per champion outside the big sets, at 3,500 coins, in the Arcade,
+Festival, Winter and Garden collections (`skins/tailored/singles/`, one folder
+each). An Epic: a full outfit with headwear or a held thing, two materials and
+one ornament, plainer than a Legendary. One soft glow each, painted and steady
+(`softGlow`), on what the last column names. Names, skill colors, trails and
+hit effects stay as they were.
+
+| Champion  | Epic          | Figure                                                             | Glows                   |
+| --------- | ------------- | ------------------------------------------------------------------ | ----------------------- |
+| Voltkit   | Neon Arcade   | 80s arcade kid: satin bomber, pink shades on the brow, a joystick  | the joystick            |
+| Auralynx  | Stained Glass | Glazier in a robe with leaded panes at hem and cuffs, a circlet    | the round window clasp  |
+| Mystowl   | Clockwork     | Clockmaker: wine waistcoat, small top hat with one gear            | the open pocket watch   |
+| Terradon  | Geode         | Cave explorer in canvas, its shell a split geode                   | the amethyst inside     |
+| Coilemur  | Tesla Coil    | Inventor: rubber apron, long gloves, goggles up                    | the coil on its belt    |
+| Glacelle  | Deep Glow     | Deep-sea dancer with ribbon sleeves like kelp, a scallop shell     | the pearl at the throat |
+| Astrabun  | Space Cadet   | Puffy suit, soft cap, a plain moon patch, its mallet               | the cap's antenna       |
+| Wombolder | Gold Rush     | River panner: crumpled felt hat, braces, neckerchief, a pan        | the nuggets             |
+| Cindrake  | Volcano Forge | Volcano glassblower in a long coat, one long glove, a close cap    | the glass on the pipe   |
+| Halcyra   | Paper Crane   | Coat of folded paper in white and crimson                          | the crane on the brow   |
+| Tidefin   | Glacier       | Ice explorer: parka with a fur edge, a crown of ice                | the ice toggle          |
+| Lumoth    | Aurora        | Night-sky shawl with ribbons of northern light, a headband         | the star on it          |
+| Pyranda   | Fireside Knit | Cable sweater, bobble hat, a steaming mug in both paws             | its own tail flame      |
+| Duskveil  | Candlelight   | Robe of running wax, a brass candle dish as its collar             | the flame on the hood   |
+| Sunbara   | Sunflower     | Gardener: straw hat, green apron, a sack of seeds                  | the sunflower           |
+| Shadopus  | Anglerlight   | Night fisher: oilskin cape and hood, a net on the hip              | the lure on its stalk   |
+| Pangrove  | Golden Sap    | Sap collector: leaf cap, amber scarf, a wooden pail                | the drop of sap         |
+| Mossloth  | Bonsai Keeper | Gardener's jacket and apron, shears, a bonsai in a pot on the head | one blossom             |
+
+Kept apart from what the same champion wears elsewhere: Voltkit's grid is only
+the jacket's lining; Mystowl's gears under glass and Coilemur's coil on the
+helmet belong to Cyber; Wombolder's lamp helmet and pick to its Mythical;
+Mossloth's Hua Yun holds its pine on the palm.
+
 ## Legendary: Stars & Stripes
 
 American popular culture at 5,500 coins (`STARS_STRIPES_SKINS` in
@@ -681,24 +716,10 @@ the gold rim and clasp, a two-tone body, a summoned motif).
   red, abyssal violet...) and a team colour on its suit's stripes, tank
   bands, gauge pips and helmet trim (`ABYSSAL_TEAM` in
   `collection-colours.ts`), which its bubble trail also carries.
-- **No Epic is a recolour alone.** The eleven champions' own Epics that were
-  a palette and a pattern now wear a costume of their theme (`modern-kit.ts`,
-  accessory `modern-kit`), keeping their colours, pattern, trail and detail:
-
-| Champion | Epic          | Costume, and what lights up                                                                                                                         |
-| -------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Voltkit  | Neon Arcade   | A synthwave bomber jacket with a ribbed neon collar; cyan piping and a pixel heart; a striped sunset over a neon grid on the back; its goggles kept |
-| Tidefin  | Glacier       | A faceted ice breastplate and crystal pauldrons; a tiara of three ice spikes whose points glint                                                     |
-| Auralynx | Stained Glass | A tabard of leaded glass round a rose window lit from behind; a pointed-arch window on the back; a rose medallion between the ears                  |
-| Lumoth   | Aurora        | A night-blue robe with curtains of northern light rippling across it, a shawl collar; a crescent hairpin with a twinkling star                      |
-| Mystowl  | Clockwork     | A burgundy waistcoat with gear buttons, shirt and cravat, a pocket watch whose face is lit; a little top hat with a brass gear                      |
-| Terradon | Geode         | A stone breastplate split open on glowing amethyst, amethyst on the shoulders, a geode bursting from the shell; its sprout kept                     |
-| Duskveil | Candlelight   | A sealing-wax capelet dripping cream wax, a brass brooch and a candle burning on the shoulder                                                       |
-| Coilemur | Tesla Coil    | A gunmetal harness with circuit traces lit in a run and a coil node; a copper-wound tesla coil on the back whose crown glows and sparks             |
-| Pyranda  | Fireside Knit | A chunky cream and cocoa scarf with fringed tails, a knitted beanie with a pompom                                                                   |
-| Glacelle | Deep Glow     | A frilled jelly collar and a bell cape trailing tendrils, dotted with twinkling lights; a jellyfish hairpin                                         |
-| Halcyra  | Paper Crane   | A crimson origami tabard with a paper obi and a crane folded on its back; a paper crane at the side of the head                                     |
-
+- **No Epic is a recolour alone.** The champions' own Epics are tailored
+  costumes since 2.0 ("Epic: the champions' own", below). The pieces eleven of
+  them wore before (`modern-kit.ts`, accessory `modern-kit`) are drawn only on
+  a version 1 champion.
 - **A signature prop per Hero Squad and Neon Campus skin** (`epic-props.ts`),
   big enough to read at battle size and changing the outline, its lit part
   in lume. The chibi head hides the shoulders from the front, so pieces sit
@@ -742,8 +763,7 @@ head in every view (`headStrap`): in profile they stop at the head's edge,
 and from behind they cross the back of the head.
 
 Pieces sit on the body, scarf (back) and head-top parts in all four views and
-stay clear of the eyes (`costume-fit.spec.ts`). Cyber Mecha and the other
-seven champions' Epics, which already wore a costume piece, are unchanged.
+stay clear of the eyes (`costume-fit.spec.ts`).
 
 ## The Legendary finish
 
