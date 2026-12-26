@@ -28,8 +28,10 @@ const skinOf = (id: string, rank: Rank) => {
   const own = CHAMPION_SKINS.filter(
     (s) => s.rarity === rank && s.id.startsWith(`${id}-`),
   );
+  // The first asked for wins, also over a mark of the same rarity.
   const skin =
-    own.find((s) => asked.some((name) => s.id === `${id}-${name}`)) ?? own[0];
+    asked.flatMap((name) => own.filter((s) => s.id === `${id}-${name}`))[0] ??
+    own[0];
   if (!skin) throw new Error(`tier-lineup: ${id} has no ${rank} skin`);
   return skin.id;
 };
