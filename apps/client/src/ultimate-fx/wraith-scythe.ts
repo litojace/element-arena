@@ -135,7 +135,7 @@ export function scytheHeld(
         y: mix(
           rest.blade.y,
           swung.blade.y,
-          t < SWEEP / 2 ? k : smoothstep(0.3, 0.7, k),
+          t < SWEEP / 2 ? k : smoothstep(0.55, 0.98, k),
         ),
       },
       hand: mix(rest.hand, swung.hand, k),

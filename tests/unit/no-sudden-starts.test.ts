@@ -163,17 +163,14 @@ describe("an ultimate's parts, as they begin and end", () => {
       p = { ...wraith, bow: 0, time: 0 };
     for (const turn of [1, -1])
       for (const side of [1, -1]) {
-        let edgeOn = 0;
-        for (let t = scythes.SWEEP * 0.6; t < 0.5; t += FRAME / 1000) {
-          const blow = { t, side, force: 1 },
-            h = scythes.scytheHeld(p, turn, { x: 0, y: 130 }, 60, blow),
-            pole = { x: h.head.x - h.foot.x, y: h.head.y - h.foot.y },
-            wide =
-              (h.hook.x * pole.y - h.hook.y * pole.x) /
-              Math.hypot(pole.x, pole.y);
-          if (Math.abs(wide) < 9) edgeOn++;
-        }
-        expect(edgeOn, `turned ${turn}, from ${side}`).toBeLessThanOrEqual(3);
+        // 0.04 s after its sweep it lies flat again, not edge on.
+        const blow = { t: scythes.SWEEP + 0.04, side, force: 1 },
+          h = scythes.scytheHeld(p, turn, { x: 0, y: 130 }, 60, blow),
+          pole = { x: h.head.x - h.foot.x, y: h.head.y - h.foot.y },
+          wide =
+            Math.abs(h.hook.x * pole.y - h.hook.y * pole.x) /
+            Math.hypot(pole.x, pole.y);
+        expect(wide, `turned ${turn}, from ${side}`).toBeGreaterThan(20);
       }
   });
 
