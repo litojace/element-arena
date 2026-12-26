@@ -1,4 +1,4 @@
-import { dot, flat, group, line } from "../../../../champion-redesign/kit";
+import { flat, group, line } from "../../../../champion-redesign/kit";
 import { leaf } from "../../../../champion-redesign/plants";
 import { crystal } from "../../crystal";
 import { livingLight } from "../../glow";
@@ -38,17 +38,17 @@ const DISC = (r: number) =>
 const glass = (k: Kit, r: number) =>
   livingLight(
     flat(
-        DISC(r),
-        k.radial(
-          "lit",
-          [-r * 0.2, -r * 0.2, r * 1.2],
-          [
-            [0, "#ffffff"],
-            [0.5, "#fff3c4"],
-            [1, "#ffb84d"],
-          ],
-        ),
+      DISC(r),
+      k.radial(
+        "lit",
+        [-r * 0.2, -r * 0.2, r * 1.2],
+        [
+          [0, "#ffffff"],
+          [0.5, "#fff3c4"],
+          [1, "#ffb84d"],
+        ],
       ),
+    ),
     "#ffd98a",
   );
 /** The lamp: a gold drum with a reflector, full on or from the side. */
