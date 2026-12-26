@@ -1,7 +1,8 @@
 import type { CreaturePart } from "../../creature-design";
 import type { Facing } from "../../animation/controller";
 import type { ArmPose, RedesignView } from "../../champion-redesign/registry";
-import type { Kit } from "../../champion-redesign/plush/soft";
+import type { Kit as SoftKit } from "../../champion-redesign/plush/soft";
+import type { Wearer } from "./hand-size";
 
 /**
  * A tailored costume: a garment drawn on the 2.0 body itself, in the body's
@@ -9,7 +10,10 @@ import type { Kit } from "../../champion-redesign/plush/soft";
  * its scale are the champion's own. The kit beside this file holds what every
  * garment is made of; a costume (costumes/) only says how it is cut.
  */
-export type { Kit };
+export interface Kit extends SoftKit {
+  /** Who wears it: what is drawn of its hands takes its size (hand-size.ts). */
+  wearer: Wearer;
+}
 export interface TailorView {
   /** Right views are the left drawing mirrored. */
   dir: RedesignView;

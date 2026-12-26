@@ -23,7 +23,9 @@ const PINK = fabric("cotton", "#ff6fae", { light: "#ffd0e6", deep: "#b83a86" }),
 const PAW = { lit: "#fffdff", mid: "#d2aeff", deep: "#ba92ff", ink: INK };
 
 const { front, hold, holdSide } = ARM_POSES.astrabun;
-const LONG = 0.66;
+const LONG = 0.66,
+  /** On the arm with the mallet: the paw closes on it below the cuff. */
+  HOLDING = 0.54;
 const sleeves = pairOfSleeves(
   {
     fabric: PINK,
@@ -32,7 +34,7 @@ const sleeves = pairOfSleeves(
     cuff: { fabric: WHITE, share: 0.18, line: PINK.deep },
   },
   {
-    front: endingAt(hold!, LONG),
+    front: endingAt(hold!, HOLDING),
     left: endingAt(front, LONG),
     near: endingAt(holdSide!, LONG),
   },
@@ -50,12 +52,12 @@ const arms = (view: TailorView): TailoredLayers => {
     fur: PAW,
     ink: INK,
     wood: { base: "#a8682f", ink: "#3b2412" },
-    at: [136.2, 158],
+    at: [139, 147.8],
     lean: 22,
-    wrist: [136, 144],
+    wrist: [137, 137.4],
     handle: [
-      [147.6, 130.6],
-      [133.4, 165.2],
+      [147, 132],
+      [133.7, 164.6],
     ],
   });
   return {

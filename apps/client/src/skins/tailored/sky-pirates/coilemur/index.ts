@@ -26,8 +26,8 @@ const held = hungInPaw(
   "rope-coil",
   PAW,
   {
-    down: { at: [54, 143], wrist: [63, 135] },
-    left: { at: [56, 143], wrist: [66, 135] },
+    down: { at: [60.5, 137.9], wrist: [69.5, 129.9] },
+    left: { at: [61.8, 138], wrist: [71.8, 130] },
   },
   ropeCoil,
 );

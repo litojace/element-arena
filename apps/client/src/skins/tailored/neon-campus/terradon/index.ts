@@ -63,9 +63,9 @@ const basketball = (k: Kit) =>
       1.7,
     ) + dot(-5.4, -7.4, 3.2, 2, "#fff0d8", 0.85),
   )}</g>`;
-const ball = onPalm("basketball", { fur: PAW.fur, size: 1.2 }, basketball, {
-  down: { palm: [43, 157], wrist: [66, 137] },
-  left: { palm: [47, 157], wrist: [70, 137] },
+const ball = onPalm("basketball", { fur: PAW.fur }, basketball, {
+  down: { palm: [55.2, 146.8], wrist: [72.5, 131.9] },
+  left: { palm: [60.3, 145], wrist: [75.8, 132] },
 });
 /** White down its sides, a big star where a number would be. */
 const panels = (on: Drape, dir: RedesignView) =>

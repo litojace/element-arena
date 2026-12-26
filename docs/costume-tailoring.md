@@ -127,31 +127,58 @@ over it hid the arm that casts.
 ### Held things
 
 - Choose the paw the champion does not cast or draw its weapon with.
-- **Held, not stuck on**: draw the fingers closed over the grip (`closed-paw.ts`),
-  with the guard and the grip in front of the cuff. Nothing that hangs from it
+- **Held, not stuck on**: close the paw over the grip (`closed-paw.ts`), with the guard and the grip in front of the cuff. Nothing that hangs from it
   comes lower than the shoes.
+- **The closed paw is one soft round mitt** (owner, 26 Dec 2026), like the free paw:
+  one smooth shape and fill over the grip, with two short soft creases at the
+  fingertips' end. No separate toes and no knuckles. Claws only where the free paw
+  shows them (`claws`), small, at the fingertips' end.
 - **The hand is the right way round** (owner, 26 Dec 2026: "cẩn thận bàn tay tướng
   cầm đồ bị ngược với thực tế nha"). An arm hangs with its palm toward the body, so:
-  - from the front the back of the hand is outside, the fingers cross before the
-    grip and their tips end on the belly's side; the two hands mirror each other;
-  - in profile the near paw shows its back, knuckles ahead and no fingertips; the
-    far one its inside, its tips over the grip toward the body;
-  - from behind the thing is beyond the hand: its back shows, no fingertips.
+  - from the front the back of the hand is outside, the paw crosses before the
+    grip and its creases are on the belly's side; the two hands mirror each other;
+  - in profile the near paw shows its back, knuckles ahead and no creases; the
+    far one its inside, its creases toward the body;
+  - from behind the thing is beyond the hand: its back shows, no creases.
 
   `closedOn` works this out from the arm and the view (`gripOf`): give it `view.dir`,
   not `armsDir`, and the arm's own layer. Never draw a hand of your own, and never
   turn one over with its `lean` (`tests/unit/tailored-hands.test.ts` looks at every
   costume, at rest and raised).
 
-- `lean` points to the thumb's end of the fist, where a blade, a brush or a fan comes
-  out. What hangs down from the fist keeps the paw's lean upright and is drawn
-  hanging. A cord is held with the knuckles up: `lean: -90 * gripOf(…).knuckles`.
+- **No paw has a thumb**, open or closed, from any side (owner, 26 Dec 2026: "Thôi bỏ
+  ngón cái"). The kit draws none: never add one in a costume.
+- `lean` points to the first finger's end of the fist, where a blade, a brush or a fan
+  comes out. What hangs down from the fist keeps the paw's lean upright and is drawn
+  hanging. A cord or a basket's handle is held with the knuckles up:
+  `lean: hangingFrom({ dir, arm })`.
+- **The hand is as large as the other one** (owner, 26 Dec 2026: "Bàn tay cầm nắm vật
+  còn hơi nhỏ so với bàn tay bên tay còn lại"). The kit draws every fist, hooked paw
+  and open palm a little wider than the champion's own free paw (`fistOverPaw` in
+  `hand-size.ts`): 1.12 times for an ordinary paw, falling to 1.0 for a paw that is
+  large already (Terradon, Wombolder, Mossloth), which would read as a boxing glove.
+  A costume gives no size. If the hand then hides a guard, a knot or a tassel, move
+  the grip along the thing; the thing keeps its size.
+- **The hand carries on from the forearm** (`hand-shape.ts`): `wrist` is where the
+  sleeve or the arm ends, under the cuff, and the hand goes from there to the grip.
+  Keep the turn between forearm and hand under about 35°. On a raised arm use
+  `raisedWrist(whose, at)`. `tests/unit/tailored-hand-size.test.ts` measures the size
+  and the turn in every costume; a wrist that bends more where nobody sees it is
+  listed there with its reason.
+- **An arm that holds is as long as the champion's own** (owner, 26 Dec 2026): along its
+  bend, from the shoulder to the middle of the paw, 1.1 times at most, in every view; in
+  profile against the free arm as drawn in that same profile, which is shorter than
+  from the front (`own-arm.ts`). To bring a hand
+  in, bend the elbow and move the paw up and toward the body, the thing with it: hold
+  it out on `sleevesPawOut` (its `HELD_OUT` arm), or end that sleeve earlier. Never
+  stretch the arm to clear a cheek: lean the thing out or make it a little smaller. An
+  open palm is at about the middle of the belly, never by the feet. The same test
+  prints every arm that is over.
 - On something straight (`gripOn(foot, tip, part)`) the paw gets its place and its
   lean from the thing itself, a part of the way up from its foot. A short sleeve
   leaves a bare `forearm` of the champion's own; a handle that goes up behind the
   cuff is `behindCuff`.
 - A bowl, a doll or a tray stands on the open palm (`onOpenPalm`), not beside a fist.
-  With the palm up the thumb is on the far side: it shows only from behind.
 - A lamp or a bowl on a palm stays level in every pose: wrap it in `heldUp`
   (`skins/free-paw.ts`), which keeps that paw low.
 - Name it with `slungProp`: `prop-visibility.spec.ts` then checks that the
@@ -208,6 +235,8 @@ picture, and the review sheet needs the same list in the same order.
 | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
 | Whole and close up, while drawing                                        | `scripts/costumes-2-0/look.sh <folder> <champion>`                                                |
 | Paws, cuffs and held things in a strike                                  | `npx tsx scripts/costumes-2-0/raised-arms.ts <out.png> <champion>`                                |
+| Both hands close up, front, side and back; `ARMS=raised`, `STAGE=2`      | `npx tsx scripts/costumes-2-0/hands.ts <out.png> <skin,…>`                                        |
+| Hands on the rig: running, a basic attack, the ultimate                  | `npx tsx scripts/costumes-2-0/hand-moves.ts <out-prefix> <skin,…>`                                |
 | The same on the rig: at rest, walking, waving, casting, hit, celebrating | `NEW_ONLY=1 npx tsx scripts/champion-redesign/skin-moves.ts <out.png> <champion> $COLLECTION`     |
 | Texture area (at most 194,036, less if lower)                            | `COST_SKIN=$COLLECTION npx tsx scripts/champion-redesign/cost.ts <champion>`                      |
 | Its place in the ranks                                                   | `SKINS=$COLLECTION npx tsx scripts/costumes-2-0/tier-lineup.ts <out.png> <champion>…`             |

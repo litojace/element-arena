@@ -22,7 +22,7 @@ import type {
 export interface Played {
   name: string;
   cut: SleeveCut;
-  paw: Pick<ClosedPaw, "fur" | "claws" | "size">;
+  paw: Pick<ClosedPaw, "fur" | "claws">;
   /** The instrument where each view has it; from behind, what shows past the arm. */
   art: (k: Kit, dir: TailorView["dir"]) => string;
   /** The strap and what else lies under the instrument. */
@@ -30,7 +30,8 @@ export interface Played {
   /** How much thicker than the shared build its arms are. */
   build?: number;
 }
-const LONG = 0.8;
+const LONG = 0.8,
+  NEAR_LONG = 0.66;
 const arm = (spine: Spine, build: number): SleevedArm => ({
   spine: spine.map(([x, y, half]) => [x, y, half * build] as const),
   wrist: LONG,
@@ -46,10 +47,10 @@ const AT_NECK: Record<"front" | "near", Spine> = {
   ],
   near: [
     [104.6, 115, 7],
-    [105, 126, 7.4],
-    [96, 136, 7],
-    [80, 138, 6.4],
-    [66, 137, 6],
+    [103.4, 122.4, 7.4],
+    [97.6, 129, 7],
+    [89.6, 133.4, 6.4],
+    [81, 135.6, 6],
   ],
 };
 /** The playing arm, over the torso and the instrument. */
@@ -76,10 +77,10 @@ interface Fist {
 }
 const FISTS: Record<"strum" | "neck" | "nearNeck" | "rearNeck", Fist> = {
   strum: { at: [90, 148], wrist: [79, 146], lean: 24 },
-  neck: { at: [146, 126], wrist: [142.4, 134], lean: 68 },
-  nearNeck: { at: [63, 138], wrist: [75, 138], lean: -72 },
+  neck: { at: [144.4, 128.4], wrist: [140.6, 135.8], lean: 68 },
+  nearNeck: { at: [82, 135.6], wrist: [90.8, 132.8], lean: -72 },
   // As if its arm came from above (fromBelow).
-  rearNeck: { at: [54, 126], wrist: [57.6, 118], lean: 68 },
+  rearNeck: { at: [55.6, 128.4], wrist: [59, 121], lean: 68 },
 };
 
 /** A fist is drawn with its arm above it; this one's arm comes from below. */
@@ -99,7 +100,7 @@ export const played = ({
   body: (clothes: Piece) => TailoredLayer;
 }) => {
   const front = arm(AT_NECK.front, build),
-    near = arm(AT_NECK.near, build),
+    near = { ...arm(AT_NECK.near, build), wrist: NEAR_LONG },
     playing = arm(PLAYING.front, build);
   const sleeves = pairOfSleeves(cut, { front, near });
   const thing = (k: Kit, dir: TailorView["dir"]) =>

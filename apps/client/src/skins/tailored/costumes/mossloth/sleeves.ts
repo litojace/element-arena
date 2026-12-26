@@ -22,10 +22,9 @@ const SLEEVE: SleeveCut = {
   bow: 3.4,
   crush: 0.6,
 };
-const LONG = 0.78;
 const { front, side } = ARM_POSES.mossloth;
 /** The arm with the brush, as it rests, and the one bent to hold the word up. */
-const WRITES = endingAt(front, LONG);
+const WRITES = endingAt(front, 0.56);
 export const HOLDS_UP: Record<"front" | "side", SleevedArm> = {
   front: {
     spine: [
@@ -49,14 +48,14 @@ export const HOLDS_UP: Record<"front" | "side", SleevedArm> = {
 const facing = pairOfSleeves(SLEEVE, {
     front: WRITES,
     left: HOLDS_UP.front,
-    near: endingAt(side, LONG),
+    near: endingAt(side, 0.6),
     far: HOLDS_UP.side,
   }),
   /** From behind, the word is on the viewer's right. */
   away = pairOfSleeves(SLEEVE, {
     front: HOLDS_UP.front,
     left: WRITES,
-    near: endingAt(side, LONG),
+    near: endingAt(side, 0.6),
   });
 export const sleeves = (view: TailorView) =>
   (view.dir === "up" ? away : facing)(view);

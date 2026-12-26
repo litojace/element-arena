@@ -47,6 +47,12 @@ const RAYS = 12;
  */
 const WIDE = 0.42,
   FOOT = 0.1;
+/**
+ * How far from the middle the drake winds (share of the radius): clear of the
+ * flames at the column's sides, so where it turns in behind them it is the fire
+ * that covers it, bit by bit.
+ */
+const WINDS = 0.8;
 const footOf = (z: Zone) => z.y + z.radius * FOOT;
 /**
  * The drake's climb after it lands, and the pillar's going (seconds): it
@@ -206,9 +212,8 @@ const pillars = drawnMemory(
         1 - smoothstep(0, COOLS, k * seconds),
         1 - smoothstep(0.55, 1, k),
         id,
-        // Its crust lies plate over plate: in a fade they would show through
-        // one another, so it crumbles away first.
-        { crust: 1 - smoothstep(0.32, 0.58, k) },
+        // Once it is dark its crust melts into it, before all of it fades.
+        { crust: 1 - smoothstep(0.25, 0.55, k) },
       );
       fx.essential(() => goldRim(fx, x, y, r, edgeLeft(k * seconds)));
     });
@@ -267,6 +272,7 @@ function comingDown(
     half: r * WIDE * 0.5,
     time: now,
     tones: FIRE,
+    loose: true,
     depth: fx.standDepth(standsAt(fx, z, top, r * 0.7)),
   });
 }
@@ -317,7 +323,7 @@ function burning(
   fx.essential(() => goldRim(fx, z.x, z.y, r, 1));
   fx.glow(z.x, z.y, r * 1.25, z.color, 0.4 * (1 - go), true);
   flameLip(fx, z, grown * lip, time);
-  const round = r * 0.62,
+  const round = r * WINDS,
     size = (1.12 * r) / 90,
     // As wide as the drake's coils.
     stands = standsAt(fx, z, top, round + 14 * size),
@@ -344,7 +350,10 @@ function burning(
     half: r * WIDE * (0.5 + 0.62 * grown) * (1 - 0.6 * go),
     time,
     tones: FIRE,
-    alpha: 1 - go * go,
+    loose: go > 0,
+    // Whole until it is nearly out of the picture: seen through, its lengths
+    // would show where they lie over each other.
+    alpha: 1 - smoothstep(0.8, 1, go),
     // Between the drake's coils behind it and those in front.
     depth: fx.standDepth(stands) - 1e-8,
   });
