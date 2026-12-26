@@ -89,7 +89,7 @@ function cutAt(x: number, sunk: number, ink = 0) {
     wide = from > 0 ? (to - from) / 2 : to,
     share = wide > 0 ? (Math.abs(x) - middle) / (wide + ink) : 1;
   return (
-    (Math.min(CUT_DEEP, wide * CUT_ROUND) + ink) *
+    (Math.min(CUT_DEEP, wide * CUT_ROUND) * closing(sunk) + ink) *
     Math.sqrt(Math.max(0, 1 - share ** 2))
   );
 }
@@ -104,6 +104,9 @@ function sunkSpot(sunk: number, u: number, off: number, ink: number) {
     y = p.y + out.y * off + sunk - past;
   return { x, y: Math.min(floor, y), under: y - floor };
 }
+/** How much its ink and the floor's cut across it still show, 0 to 1: the last
+ * of the tips closes with its cut, it doesn't lie there as a slice. */
+const closing = (sunk: number) => clamp01((TALL - sunk) / 16);
 /** Where a spot on it shows, cut off at the floor. */
 const spot = (at: Pt, sunk: number, u: number, off: number): Pt => {
   const { x, y } = sunkSpot(sunk, u, off, 0);
@@ -181,11 +184,12 @@ function strip(
 
 export function horseshoe(g: G, at: Pt, sunk: number, accent: number) {
   const half = THICK / 2,
-    back = { x: at.x + 7, y: at.y };
+    back = { x: at.x + 7, y: at.y },
+    rim = RIM * closing(sunk);
   if (sunk >= TALL) return;
   // Its far side, turned from the light, then its own ink.
-  strip(g, back, sunk, [0, 1], [-half - RIM, half + RIM], INK, RIM);
-  strip(g, at, sunk, [0, 1], [-half - RIM, half + RIM], INK, RIM);
+  strip(g, back, sunk, [0, 1], [-half - rim, half + rim], INK, rim);
+  strip(g, at, sunk, [0, 1], [-half - rim, half + rim], INK, rim);
   for (const [span, color] of [
     [[0, 0.5], mixColour(RED, accent, 0.04)],
     [[0.5, 1], mixColour(BLUE, accent, 0.04)],
@@ -222,8 +226,19 @@ export function horseshoe(g: G, at: Pt, sunk: number, accent: number) {
     strip(g, at, sunk, [u - 0.004, u + 0.004], [-half, half], INK);
 }
 
+/** Under this size a bit's ink thins with it: the last of it is no black dot. */
+const INKED = 5;
 /** A bit of scrap: a nut, a bolt, a cog or a plate, turned by `turn`. */
-function scrap(g: G, p: Pt, kind: number, size: number, turn: number, a = 1) {
+export function scrap(
+  g: G,
+  p: Pt,
+  kind: number,
+  size: number,
+  turn: number,
+  a = 1,
+) {
+  if (size < 0.4) return;
+  const ink = Math.min(1, size / INKED);
   const round = (n: number, r: (i: number) => number) =>
       Array.from({ length: n }, (_, i) => ({
         x: p.x + Math.cos(turn + (i * TAU) / n) * r(i),
@@ -247,7 +262,7 @@ function scrap(g: G, p: Pt, kind: number, size: number, turn: number, a = 1) {
       teeth
         ? round(16, (i) => (i % 4 < 2 ? 1.12 : 0.82) * size + grow)
         : round(6, () => size + grow);
-    g.fillStyle(INK, a).fillPoints(shape(2), true);
+    g.fillStyle(INK, a).fillPoints(shape(2 * ink), true);
     g.fillStyle(teeth ? 0xc99a4e : STEEL, a).fillPoints(shape(0), true);
     g.fillStyle(teeth ? 0xe9c57f : pale, a).fillCircle(
       p.x - size * 0.12,
@@ -264,7 +279,7 @@ function scrap(g: G, p: Pt, kind: number, size: number, turn: number, a = 1) {
   for (const part of parts)
     g.fillStyle(INK, a)
       .fillPoints(part, true)
-      .lineStyle(3.4, INK, a)
+      .lineStyle(3.4 * ink, INK, a)
       .strokePoints([...part, part[0]]);
   for (const part of parts) g.fillStyle(STEEL, a).fillPoints(part, true);
   g.fillStyle(kind === 1 ? dark : pale, a).fillPoints(
@@ -328,7 +343,8 @@ function drawBits(
     if (k >= 1 && m.gone > 0) {
       // Let go: down it drops, one small hop, and it is gone.
       const t = clamp01((m.gone * GOES - 0.02 - hash(b.turn) * 0.08) / 0.55),
-        fall = spot(at, 0, b.u, b.off),
+        // From where it stuck.
+        fall = spot(at, BEDDED, b.u, b.off),
         floor = at.y + 6 + hash(b.from) * 22,
         hop = t < 0.5 ? 0 : 14 * Math.sin(((t - 0.5) / 0.5) * Math.PI);
       scrap(
@@ -338,9 +354,9 @@ function drawBits(
           y: fall.y + (floor - fall.y) * easeIn(clamp01(t / 0.5)) - hop,
         },
         b.kind,
-        b.size,
+        // Heaped up, they would be seen through one another in a fade.
+        b.size * (1 - smoothstep(0.7, 1, t)),
         b.turn + t * 5,
-        1 - smoothstep(0.72, 1, t),
       );
       continue;
     }
@@ -430,7 +446,8 @@ function drawMagnet(fx: Fx, m: Moment<Zone>) {
     since = m.age - tickDelay,
     // Each pull: 0 to 1, over in a third of a second.
     beat = since < 0 || m.gone ? 1 : clamp01((since % tickInterval) / 0.33),
-    up = fx.reduced ? 1 : pop(clamp01(m.age / RISE)),
+    // Slow out of the floor, tips first.
+    up = fx.reduced ? 1 : pop(smoothstep(0, RISE, m.age)),
     under = smoothstep(0.42, 0.85, m.gone),
     jolt = (1 - beat) * 3 * (fx.reduced ? 0 : Math.sin(beat * 20)),
     foot = { x: at.x + jolt, y: at.y },
@@ -457,7 +474,7 @@ function drawMagnet(fx: Fx, m: Moment<Zone>) {
           z.radius * (1 - 0.72 * beat),
           4,
           mixColour(z.color, WHITE, 0.4),
-          0.75 * (1 - beat) * shown,
+          0.75 * smoothstep(0, 0.2, beat) * (1 - beat) * shown,
         );
     });
     field(fx, z, z.radius, now, shown, z.color);
@@ -466,7 +483,9 @@ function drawMagnet(fx: Fx, m: Moment<Zone>) {
   footShade(fx, at.x, at.y, 120, 1.3 * (1 - under) * come * Math.min(1, up));
   horseshoe(g, foot, sunk, z.color);
   drawBits(fx, g, z, foot, sunk, m);
-  if (!m.gone && up > 0.8) sparks(fx, foot, sunk, z, now, beat);
+  // The arc is out before the tips it hangs between go down.
+  if (up > 0.8)
+    sparks(fx, foot, sunk, z, now, beat, 1 - smoothstep(0, 0.25, m.gone));
 }
 
 /** Small arcs running round the edge. */
@@ -494,14 +513,16 @@ function sparks(
   z: Zone,
   now: number,
   beat: number,
+  shown: number,
 ) {
+  if (shown <= 0) return;
   const a = spot(at, sunk, 0, 0),
     b = spot(at, sunk, 1, 0);
   fx.bolt(a.x, a.y - 3, b.x, b.y - 3, z.color, {
     width: 2 + 2 * (1 - beat),
     jag: 0.22,
     seed: Math.floor(now / 90) + z.id,
-    alpha: 0.65 + 0.35 * (1 - beat),
+    alpha: (0.65 + 0.35 * (1 - beat)) * shown,
     depth: 2,
   });
 }

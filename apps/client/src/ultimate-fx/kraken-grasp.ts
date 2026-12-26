@@ -16,7 +16,9 @@ import { clamp01 } from "../skins/fx-timing";
 import { drawnMemory } from "./drawn-memory";
 import { floorEdge, warnedAt } from "./floor-edge";
 import { inkPool, inkSpan, type InkSpill } from "./ink-pool";
-import { ARM, krakenArm, type ArmPose } from "./kraken-arm";
+import { clearOfFighters } from "./fighter-spots";
+import { ARM, betweenPoses, krakenArm, type ArmPose } from "./kraken-arm";
+import { coils } from "./kraken-coils";
 import { SQ } from "./solids";
 import { comesIn, givesWay } from "./still-fade";
 
@@ -165,34 +167,35 @@ function holeIn(now: InkSpill, root: { ang: number; d: number }) {
   return clamp01(Math.min(root.d - span.from, span.to - root.d) / IN_INK);
 }
 
-/** The tip of an arm on its way, `up` 0 to 1, feeling about in its hole. */
+type Root = ReturnType<typeof roots>[number];
+/** How wide its hole is while an arm only feels about. */
+const FEELS_IN = 15;
+/** Charging: the tip of an arm, `up` 0 to 1 out of the ink, feels about. */
+const feeling = (r: Root, up: number, time: number): ArmPose => ({
+  x: r.x,
+  y: r.y,
+  toward: r.ang + Math.PI,
+  long: 60,
+  wide: 11,
+  rise: Math.PI / 2,
+  bend: 1.5 + 0.5 * Math.sin(time / 130 + r.i),
+  sway: 9 * Math.sin(time / 170 + r.i * 2),
+  sunk: 44 * (1 - up) + 12,
+});
+/** 0 to 1: from there it shoots up into the grasp, `t` seconds into it. */
+const shoots = (t: number) => smoothstep(0, 0.1, t);
+/** That tip and the water round it; `hole` 0 to 1 is how far it is in ink. */
 function armTip(
   fx: Fx,
-  r: ReturnType<typeof roots>[number],
+  r: Root,
   up: number,
   hole: number,
   time: number,
   color: number,
   alpha: number,
 ) {
-  surface(fx, r.x, r.y, 15 * up * hole, 0.9 * alpha);
-  krakenArm(
-    fx.stand(r.y),
-    {
-      x: r.x,
-      y: r.y,
-      toward: r.ang + Math.PI,
-      long: 60,
-      wide: 11,
-      rise: Math.PI / 2,
-      bend: 1.5 + 0.5 * Math.sin(time / 130 + r.i),
-      sway: 9 * Math.sin(time / 170 + r.i * 2),
-      sunk: 44 * (1 - up) + 12,
-    },
-    color,
-    alpha,
-    fx.lavish,
-  );
+  surface(fx, r.x, r.y, FEELS_IN * up * hole, 0.9 * alpha);
+  krakenArm(fx.stand(r.y), feeling(r, up, time), color, alpha, fx.lavish);
 }
 
 function windup(
@@ -252,8 +255,8 @@ export function keepsDown(
 }
 
 /** One arm at `t` seconds into the grasp. */
-function gripping(
-  r: ReturnType<typeof roots>[number],
+export function gripping(
+  r: Root,
   t: number,
   range: number,
   time: number,
@@ -273,7 +276,7 @@ function gripping(
       (1 - 0.62 * down),
     // It rears back, comes over like a finger, and is thrown open again.
     fist = shut * (1 - flung);
-  return {
+  const grips: ArmPose = {
     x: r.x,
     y: r.y,
     toward: r.ang + Math.PI,
@@ -287,6 +290,7 @@ function gripping(
     // The tips that felt about in the wind-up are where they shoot from.
     sunk: 158 * size * (0.74 * (1 - up) + 1.02 * under),
   };
+  return betweenPoses(feeling(r, 1, time), grips, shoots(t));
 }
 
 const cast: NonNullable<FxKit["cast"]>[string] = (
@@ -348,7 +352,9 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
       const above = 1 - smoothstep(0.75, 0.97, pose.sunk / pose.long);
       const open = above * holeIn(ink, r);
       if (tips > 0) armTip(fx, r, 1, holeIn(ink, r), 0, color, tips);
-      surface(fx, r.x, r.y, pose.wide * 0.9 * open, stay * come);
+      const hole = fx.reduced ? 1 : shoots(t),
+        wide = FEELS_IN + (pose.wide * 0.9 - FEELS_IN) * hole;
+      surface(fx, r.x, r.y, wide * open, stay * come);
       krakenArm(
         fx.stand(r.y),
         pose,
@@ -409,55 +415,26 @@ export interface KrakenHold {
   to: { x: number; y: number };
   color: number;
 }
-/** How high its coils lie on the held one, from the floor up. */
-const COILS = [6, 19];
-const ROUND = 25;
+/** Seconds for the arm that threw to whip over, and to be gone. */
+const WHIPS = 0.18,
+  THREW = 0.5;
+/** Seconds its coils take to whip off whoever they held. */
+const UNWINDS = 0.16;
+/** How wide its hole is round its root. */
+const ROOTED = 15;
 /** Seconds the arm that held fades for, with Reduce motion. */
 const LETS_GO = 0.18;
-
-/** The part of the coils before them, or behind them. */
-function coils(
-  g: G,
-  to: { x: number; y: number },
-  side: "behind" | "before",
-  grip: number,
-) {
-  const foot = to.y + 16,
-    sign = side === "before" ? 1 : -1;
-  COILS.forEach((high, i) => {
-    const wide = 7.5 - i,
-      r = ROUND + 7 * (1 - grip),
-      arc = (dy: number) =>
-        Array.from({ length: 11 }, (_, j) => {
-          const a = (j / 10) * Math.PI,
-            // Each turn climbs to the next.
-            climb = side === "before" ? 0 : (j / 10) * 13;
-          return {
-            x: to.x + Math.cos(a) * r,
-            y:
-              foot -
-              high -
-              (side === "before" ? 0 : 13 - climb) +
-              sign * Math.sin(a) * r * 0.36 +
-              dy,
-          };
-        });
-    const line = (w: number, tone: number, dy: number) =>
-      g.lineStyle(w, tone, grip).strokePoints(arc(dy), false);
-    line(wide * 2 + 5, ARM.ink, 0);
-    line(wide * 2, side === "before" ? ARM.body : ARM.belly, 0);
-    if (side === "behind") return;
-    line(wide * 0.7, ARM.back, -wide * 0.5);
-    arc(wide * 0.45).forEach((p, j) => {
-      if (j % 2 && j > 0 && j < 10)
-        g.fillStyle(ARM.sucker, grip).fillEllipse(p.x, p.y, 4.4, 4, 8);
-    });
-  });
+interface Holding {
+  since: number;
+  /** Where they were held: `to` is live, and by the end they are in the air. */
+  at: { x: number; y: number };
+  /** The arm that holds, as it was last drawn. */
+  arm?: ArmPose;
 }
 
 /**
  * The arm that holds somebody at `to`, and its coils: `grip` 0 under the
- * floor to 1 round them; `shown` 0 to 1 as it fades.
+ * floor to 1 round them; `shown` 0 to 1 as it fades. Returns the arm's pose.
  */
 function holding(
   fx: Fx,
@@ -465,69 +442,70 @@ function holding(
   to: { x: number; y: number },
   grip: number,
   shown: number,
-) {
+): ArmPose {
   surface(fx, to.x, to.y + 14, 22 * grip, shown);
   // The arm itself comes up behind them and bows over toward its master.
-  const back = to.y - 4,
-    right = to.x >= h.from.x;
-  krakenArm(
-    fx.stand(back - 18),
-    {
-      x: to.x + (right ? 24 : -24),
-      y: back,
-      toward: right ? Math.PI : 0,
+  const aside = to.x >= h.from.x ? 1 : -1,
+    arm: ArmPose = {
+      x: to.x + 24 * aside,
+      y: to.y - 4,
+      toward: aside > 0 ? Math.PI : 0,
       long: 118,
       wide: 14,
       rise: Math.PI / 2 + 0.35,
       bend: 2.5 + (fx.reduced ? 0 : 0.12 * Math.sin(fx.time / 70)),
       sway: 0,
       sunk: 110 * (1 - grip),
-    },
-    h.color,
-    shown,
-    fx.lavish,
-  );
-  coils(fx.stand(to.y - 18), to, "behind", grip * shown);
-  coils(fx.stand(to.y + 38), to, "before", grip * shown);
+    };
+  surface(fx, arm.x, arm.y, ROOTED * grip, shown);
+  krakenArm(armStand(fx, arm), arm, h.color, shown, fx.lavish);
+  wound(fx, to, grip, shown);
+  return arm;
 }
 
 /** The arm that holds, thrown over the way its prey went, then under. */
 const holds = drawnMemory(
   (h: KrakenHold) => h.id,
-  // Where they were held: `to` is live, and by the end they are in the air.
-  (h, scene) => ({ since: fxFor(scene).time, at: { ...h.to } }),
-  (scene, h, kept) => {
+  (h, scene): Holding => ({ since: fxFor(scene).time, at: { ...h.to } }),
+  (scene, h, { at, arm }) => {
     const fx = fxFor(scene);
     if (fx.reduced)
-      return shotOn(scene)(LETS_GO * 1000, (k) =>
-        holding(fx, h, kept.at, 1, givesWay(k * LETS_GO)),
-      );
-    const root = kept.at,
-      way = Math.atan2(root.y - h.from.y, root.x - h.from.x);
-    splash(fx, root.x, root.y, 6);
-    shotOn(scene)(420, (k) => {
-      const over = ease(Math.min(1, k / 0.42)),
-        under = smoothstep(0.5, 1, k);
-      surface(fx, root.x, root.y, 15 * (1 - under), 1);
-      krakenArm(
-        fx.stand(root.y),
-        {
-          ...root,
-          toward: way,
-          long: 150,
-          wide: 16,
-          rise: Math.PI / 2 + 0.7 - 1.1 * over,
-          bend: -0.9 + 1.5 * over,
-          sway: 0,
-          sunk: 150 * under,
-        },
-        h.color,
-        1,
-        fx.lavish,
-      );
+      return shotOn(scene)(LETS_GO * 1000, (k) => {
+        holding(fx, h, at, 1, givesWay(k * LETS_GO));
+      });
+    if (!arm) return;
+    const thrown: ArmPose = {
+      ...arm,
+      toward: Math.atan2(at.y - h.from.y, at.x - h.from.x),
+      long: 150,
+      wide: 16,
+      rise: Math.PI / 2 - 0.4,
+      bend: 0.6,
+      sway: 0,
+    };
+    splash(fx, at.x, at.y, 6);
+    shotOn(scene)(THREW * 1000, (k) => {
+      const t = k * THREW,
+        over = smoothstep(0, WHIPS, t),
+        under = smoothstep(0.4, 1, k),
+        pose = betweenPoses(arm, thrown, over);
+      // The hole it held them over closes; its own stays until it is under.
+      surface(fx, at.x, at.y + 14, 22 * (1 - over), 1);
+      surface(fx, pose.x, pose.y, ROOTED * (1 - under), 1);
+      pose.sunk += 150 * under;
+      krakenArm(armStand(fx, pose), pose, h.color, 1, fx.lavish);
+      // Open at once: whoever it held is already on their way.
+      wound(fx, at, 1 - ease(Math.min(1, t / UNWINDS)));
     });
   },
 );
+/** It stands behind whoever it holds. */
+const armStand = (fx: Fx, arm: ArmPose) => fx.stand(arm.y - 18);
+/** Its coils round somebody at `at`, behind them and before them. */
+function wound(fx: Fx, at: { x: number; y: number }, grip: number, shown = 1) {
+  coils(fx.stand(at.y - 18), at, "behind", grip, shown);
+  coils(fx.stand(at.y + 38), at, "before", grip, shown);
+}
 
 /** Called each frame while Shadopus holds somebody. */
 export function krakenHold(scene: Phaser.Scene, h: KrakenHold) {
@@ -537,7 +515,7 @@ export function krakenHold(scene: Phaser.Scene, h: KrakenHold) {
     still = fx.reduced,
     grip = still ? 1 : ease(Math.min(1, age / 130));
   kept.at = { ...h.to };
-  holding(fx, h, h.to, grip, still ? comesIn(age / 1000) : 1);
+  kept.arm = holding(fx, h, h.to, grip, still ? comesIn(age / 1000) : 1);
   if (fx.lavish)
     fx.trail(`kraken-drip:${h.id}`, 0.09, () =>
       fx.burst({
@@ -610,11 +588,15 @@ function impact(
   });
 }
 
-/** The ink stands up in a crown round the fall, and drops back. */
+/**
+ * The ink stands up in a crown round the fall: tongues thrown outward, each
+ * with a drop flung off its tip, that sink back into the pool.
+ */
 function crown(fx: Fx, x: number, y: number, r: number, t: number) {
   const up = Math.sin(Math.PI * smoothstep(0, 0.52, t));
   if (up <= 0.02) return;
   const n = fx.lavish ? 11 : 6,
+    fighters = [...fx.fighters()],
     round = r * (0.42 + 0.3 * ease(Math.min(1, t / 0.4))),
     lobes = Array.from({ length: n }, (_, i) => {
       const ang = ((i + 0.3 * hash(i)) / n) * TAU;
@@ -626,44 +608,70 @@ function crown(fx: Fx, x: number, y: number, r: number, t: number) {
       };
     }).sort((p, q) => p.y - q.y);
   for (const p of lobes) {
-    const h = (30 + 26 * hash(p.i * 5)) * up,
-      w = 11 + 5 * hash(p.i * 7),
-      lean = p.out * 15 * up,
-      g = fx.stand(p.y),
-      // A drop drawn upward: fat foot, thin neck, a round bead on its end.
-      drop = (grow: number, share: number) => {
-        const left: { x: number; y: number }[] = [],
-          right: { x: number; y: number }[] = [];
-        for (let j = 0; j <= 8; j++) {
-          const k = j / 8,
-            half = w * ((1 - k) ** 1.7 + 0.2 * k) * share + grow,
-            x = p.x + lean * k * k;
-          left.push({ x: x - half, y: p.y - h * k });
-          right.push({ x: x + half, y: p.y - h * k });
-        }
-        return [...left, ...right.reverse()];
-      },
-      bead = 4.5 + 2.5 * hash(p.i * 11);
-    g.fillStyle(ARM.ink, 1)
-      .fillPoints(drop(2.5, 1), true)
-      .fillEllipse(p.x + lean, p.y - h, bead * 2 + 5, bead * 2 + 5, 14);
-    g.fillStyle(ARM.belly, 1)
-      .fillPoints(drop(0, 1), true)
-      .fillEllipse(p.x + lean, p.y - h, bead * 2, bead * 2, 14);
-    g.fillStyle(ARM.back, 0.95).fillEllipse(
-      p.x + lean - bead * 0.3,
-      p.y - h - bead * 0.3,
-      bead * 0.9,
-      bead * 0.8,
-      10,
-    );
-    g.lineStyle(2, ARM.body, 0.9).lineBetween(
-      p.x - w * 0.5,
-      p.y - h * 0.08,
-      p.x - w * 0.16 + lean * 0.4,
-      p.y - h * 0.6,
+    // Low where it would stand before somebody.
+    const clear = 0.35 + 0.65 * clearOfFighters(fighters, p.x, p.y - 20);
+    tongue(
+      fx.stand(p.y),
+      p,
+      (26 + 24 * hash(p.i * 5)) * up * clear,
+      (9 + 4 * hash(p.i * 7)) * Math.sqrt(up),
+      p.out * 26 * up,
+      // The drop leaves its tip as it stops rising.
+      5 * up + 24 * smoothstep(0.1, 0.5, t),
+      (3 + 2 * hash(p.i * 11)) * (1 - smoothstep(0.36, 0.52, t)),
     );
   }
+}
+/** A tongue of ink `h` high from `at`, bent by `lean`, its drop `off` its tip. */
+function tongue(
+  g: G,
+  at: { x: number; y: number },
+  h: number,
+  w: number,
+  lean: number,
+  off: number,
+  drop: number,
+) {
+  const spine = Array.from({ length: 8 }, (_, j) => {
+      const k = j / 7;
+      return {
+        x: at.x + lean * k * k,
+        y: at.y - h * k,
+        // Broad where it leaves the pool, drawn out to a point.
+        half: w * (1 - k) ** 1.35,
+      };
+    }),
+    shape = (grow: number) => [
+      ...spine.map((p) => ({ x: p.x - p.half - grow, y: p.y })),
+      { x: at.x + lean * 1.06, y: at.y - h - 3 - grow },
+      ...spine.map((p) => ({ x: p.x + p.half + grow, y: p.y })).reverse(),
+    ],
+    tip = { x: at.x + lean * (1.1 + off / 60), y: at.y - h - 3 - off };
+  for (const [tone, grow] of [
+    [ARM.ink, 2.2],
+    [ARM.belly, 0],
+  ]) {
+    // Its foot is round, as it swells out of the pool.
+    g.fillStyle(tone, 1)
+      .fillEllipse(at.x, at.y, (w + grow) * 2, (w + grow) * 0.8, 16)
+      .fillPoints(shape(grow), true);
+    if (drop > 0.4)
+      g.fillEllipse(tip.x, tip.y, (drop + grow) * 2, (drop + grow) * 2.3, 12);
+  }
+  if (drop > 0.4)
+    g.fillStyle(ARM.back, 1).fillEllipse(
+      tip.x - drop * 0.3,
+      tip.y - drop * 0.35,
+      drop * 0.8,
+      drop * 0.7,
+      8,
+    );
+  g.lineStyle(2, ARM.body, 0.9).lineBetween(
+    at.x - w * 0.42,
+    at.y - h * 0.08,
+    at.x - w * 0.12 + lean * 0.36,
+    at.y - h * 0.6,
+  );
 }
 
 export const KRAKEN_GRASP = { windup, cast, impact };

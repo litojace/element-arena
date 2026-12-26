@@ -3120,6 +3120,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         kit.drawMountain(this, {
           id: p.id,
           x,
+          middle: y,
           feetY: feetY - jump,
           size: (giant / STATUS_RULES.giantSize) * view.fighterX,
           age: wake ? kit.giantLasts(p) - wakeLeft : Infinity,

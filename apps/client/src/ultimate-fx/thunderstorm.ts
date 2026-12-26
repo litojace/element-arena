@@ -19,10 +19,12 @@ import { faded } from "../boss-skills/kit/calm";
 import { floorEdge } from "./floor-edge";
 import { laidOver } from "./laid-over";
 import { SQ } from "./solids";
+import { standHidingNoOne } from "./fighter-spots";
 import { comesIn, givesWay } from "./still-fade";
 import {
   SOLID,
   burnFigure,
+  feeler,
   forkedBolt,
   strokePieces,
   type Piece,
@@ -58,9 +60,20 @@ const CLOUD = 108,
 const BESIDE = { x: 74, y: 84 };
 /** One layer behind the cloud over the same spot. */
 const BEHIND = 17;
-/** The bolt called up lights the cloud before the cloud runs (ms). */
-const CALLED = 110;
-/** Where a fighter struck at `y` has its feet, and the bolt its foot. */
+/**
+ * How long the cloud stays over a bolt, the one called up and each that falls
+ * (ms): until the bolt has gone out at its top, so none hangs from no cloud.
+ */
+const CALLED = 200,
+  FALLEN = 300;
+/** How long it then takes to get up to speed (ms): it never darts off. */
+const SETS_OFF = 140;
+/** Seconds a bolt stands whole, and until it has thinned to nothing. */
+const STANDS = 0.1,
+  OUT = 0.3;
+/** Thinner than this (px) it fades too: a hairline breaks up into dots. */
+const HAIR = 3;
+/** How far below its spot a fighter has its feet. */
 const FOOT = 12;
 /**
  * Seconds a burn glows, and stays. Out before the next bolt falls on it, then
@@ -80,6 +93,8 @@ interface Storm {
   fallen: Map<number, boolean>;
   /** Lightning inside it, 0..1. */
   charge: number;
+  /** It stays where it is until then (`fx.time`): a bolt stands under it. */
+  stays: number;
   /** When a zone of this storm was last drawn: it goes once none is. */
   seen: number;
 }
@@ -101,7 +116,9 @@ function stormOf(scene: Phaser.Scene, z: Zone): Storm {
       y: z.y,
       to: { x: z.x, y: z.y },
       fallen: new Map(),
-      charge: 0,
+      // The bolt called up into it lights it.
+      charge: 1,
+      stays: fx.time + CALLED,
       seen: fx.time,
     };
     mine.set(z.owner, storm);
@@ -130,7 +147,9 @@ function float(scene: Phaser.Scene, storm: Storm) {
     if (left <= 0) return;
     // It runs after its mark and is over it well before the bolt falls.
     const age = fx.time - born,
-      pull = age < CALLED ? 0 : 1 - Math.exp(-dt / 85);
+      pull =
+        smoothstep(0, SETS_OFF, fx.time - storm.stays) *
+        (1 - Math.exp(-dt / 75));
     storm.x += (storm.to.x - storm.x) * pull;
     storm.y += (storm.to.y - storm.y) * pull;
     storm.charge *= Math.exp(-dt / 260);
@@ -228,10 +247,14 @@ function warning(fx: Fx, z: Zone, k: number) {
   });
 }
 
-/** Feelers climb from the floor to meet the bolt just before it falls. */
-function feelers(fx: Fx, z: Zone, sky: number, k: number) {
+/**
+ * Feelers climb from the floor to meet the bolt just before it falls, `show`
+ * 0 to 1 how strongly: behind whoever stands there, never across a face.
+ */
+function feelers(fx: Fx, z: Zone, sky: number, k: number, show = 1) {
   const up = smoothstep(0.55, 1, k);
   if (up <= 0) return;
+  const fighters = [...fx.fighters()];
   for (let i = 0; i < 5; i++) {
     const a = (i / 5) * TAU + hash(z.id + i) * 0.8,
       d = i ? z.radius * (0.3 + 0.45 * hash(z.id * 3 + i)) : 0,
@@ -239,15 +262,17 @@ function feelers(fx: Fx, z: Zone, sky: number, k: number) {
       y = z.y + Math.sin(a) * d * SQ,
       tall = (y - sky) * (i ? 0.3 : 0.45) * up,
       lean = (i % 2 ? 1 : -1) * tall * 0.16,
-      line = forkedBolt(
-        { x: x + lean, y: y - tall },
-        { x, y },
-        1,
-        z.id * 7 + i,
-      ),
-      lay = fx.stand(y);
-    strokePieces(lay, line, 8, INK, 0.5 * up);
-    strokePieces(lay, line, 4, mixColour(z.color, WHITE, 0.45), up);
+      line = feeler({ x, y }, { x: x + lean, y: y - tall }, z.id * 7 + i),
+      lay = fx.stand(
+        standHidingNoOne(fighters, y, {
+          left: Math.min(x, x + lean) - 6,
+          right: Math.max(x, x + lean) + 6,
+          top: y - tall,
+          bottom: y,
+        }),
+      );
+    strokePieces(lay, line, 9, INK, 0.5 * up * show);
+    strokePieces(lay, line, 5, mixColour(z.color, WHITE, 0.45), up * show);
   }
 }
 
@@ -298,57 +323,79 @@ function strike(scene: Phaser.Scene, z: Zone, storm: Storm) {
     side = nth % 2 ? 1 : -1,
     bolt = forkedBolt(
       { x: storm.x + side * CLOUD * 0.36, y: sky },
-      { x, y: y + FOOT },
+      { x, y },
       fx.lavish ? (last ? 5 : 3) : 1,
       id,
       { x: x + side * BESIDE.x, y: y - BESIDE.y },
     ),
     figure = burnFigure(id, fx.lavish ? 7 : 5),
+    // Behind everyone it comes down past, for as long as it stands.
+    rear = standHidingNoOne(fx.fighters(), y - BEHIND, reachOf(bolt)),
     burn: Burn = {
       here: laidAt(figure, x, y, r),
       still: laidAt(figure, 0, 0, r),
       cut: new StillDrawings(6),
     };
   storm.charge = 1;
+  storm.stays = fx.time + FALLEN;
   fx.shake(last ? 190 : 120, last ? 0.006 : 0.004);
   chips(fx, x, y, c, last);
   const seconds = fx.reduced ? 0.7 : STAYS;
   shotOn(scene)(seconds * 1000, (k) => {
     const t = k * seconds;
-    // Reduce motion: the mark gives way to the strike, neither in one frame.
+    // The mark gives way to the strike, never in one frame: Reduce motion
+    // fades the strike in over it.
     const come = fx.reduced ? comesIn(t) : 1,
-      mark = fx.reduced ? givesWay(t) : 0;
-    if (mark > 0) warning(faded(fx, mark), z, 1);
+      mark = givesWay(fx.reduced ? t : t * 2);
+    if (mark > 0) {
+      warning(faded(fx, mark), z, 1);
+      if (fx.lavish) feelers(fx, z, sky, 1, mark);
+    }
     lightningFlower(fx, z, burn, t, seconds, come);
-    boltStands(fx, bolt, y, c, size, t, come);
+    boltStands(fx, bolt, rear, c, size, t, come);
     if (t < 0.1) fx.glow(x, y, 15, PALE, 0.6 * come * (1 - t / 0.1));
     if (t < 0.45)
       fx.glow(x, y, r * 0.75, c, 0.45 * come * (1 - t / 0.45), true);
   });
 }
 
-/** The bolt: ink round it, gold, pale, a white core; thinner as it cools. */
+/** What of the court a bolt is drawn over. */
+const reachOf = (bolt: Piece[]) => {
+  const xs = bolt.flatMap(({ a, b }) => [a.x, b.x]),
+    ys = bolt.flatMap(({ a, b }) => [a.y, b.y]);
+  return {
+    left: Math.min(...xs),
+    right: Math.max(...xs),
+    top: Math.min(...ys),
+    bottom: Math.max(...ys),
+  };
+};
+
+/**
+ * The bolt: ink round it, gold, pale, a white core. It cools and thins to
+ * nothing all along at once, its two ends in the cloud and in its burn.
+ */
 function boltStands(
   fx: Fx,
   bolt: Piece[],
-  y: number,
+  /** Where on the court it stands. */
+  rear: number,
   c: number,
   size: number,
   t: number,
   /** How strongly it shows, 0 to 1. */
   come: number,
 ) {
-  if (t > 0.42) return;
-  const g = fx.stand(y - BEHIND),
-    cool = smoothstep(0.08, 0.34, t),
-    wide = 15 * size * (1 - 0.62 * cool),
-    // It goes out from the cloud down.
-    show = (p: Piece) =>
-      come * (1 - smoothstep(0.16 + p.far * 0.12, 0.28 + p.far * 0.14, t));
-  strokePieces(g, bolt, wide + 6, INK, 0.75, show);
-  strokePieces(g, bolt, wide, mixColour(c, EMBER, 0.35 * cool), 1, show);
-  strokePieces(g, bolt, wide * 0.62, PALE, 1, show);
-  strokePieces(g, bolt, wide * 0.3, WHITE, 1, show);
+  if (t >= OUT) return;
+  const g = fx.stand(rear),
+    cool = smoothstep(STANDS, OUT, t),
+    left = 1 - cool,
+    wide = 15 * size * left,
+    alpha = come * Math.min(1, wide / HAIR);
+  strokePieces(g, bolt, wide + 6 * left, INK, alpha);
+  strokePieces(g, bolt, wide, mixColour(c, EMBER, 0.35 * cool), alpha);
+  strokePieces(g, bolt, wide * 0.62, PALE, alpha);
+  strokePieces(g, bolt, wide * 0.3, WHITE, alpha);
 }
 
 /** The burn: it runs out to the true edge, glows, cools and stays a while. */
@@ -477,6 +524,7 @@ function windup(
 ) {
   const fx = fxFor(g.scene),
     sky = skyAt(g.scene, y);
+  statics(fx, { x, y }, color, k);
   thundercloud(fx.stand(y), x, sky, {
     wide: CLOUD,
     heap: GATHERED * ease(k),
@@ -486,10 +534,15 @@ function windup(
     time: fx.reduced ? 0 : now,
   });
   fx.glow(x, y - 30, 22 + k * 24, color, 0.3 + k * 0.4);
-  // Static runs up round it: each thread its own beat, there and gone softly.
+}
+/**
+ * Static that runs up round Voltkit, `k` 0 to 1 charged: each thread its own
+ * beat, there and gone softly. `left` 1 to 0: letting go once it is cast.
+ */
+function statics(fx: Fx, { x, y }: Pt, color: number, k: number, left = 1) {
   const threads = fx.lavish ? 6 : 2;
   for (let i = 0; i < threads; i++) {
-    const t = now / 260 + i / threads,
+    const t = fx.time / 260 + i / threads,
       n = Math.floor(t) * threads + i,
       kk = t % 1,
       a = hash(n) * TAU,
@@ -497,17 +550,16 @@ function windup(
       px = x + Math.cos(a) * d,
       py = y + FOOT + Math.sin(a) * d * 0.5,
       tall = (24 + 46 * k) * (0.6 + 0.4 * hash(n + 0.7)),
-      show = fadeInOut(kk, 0.3, 0.4) * (0.4 + 0.6 * k),
-      line = forkedBolt(
-        { x: px + (x - px) * 0.35, y: py - tall },
+      show = fadeInOut(kk, 0.3, 0.4) * (0.4 + 0.6 * k) * left,
+      line = feeler(
         { x: px, y: py },
-        0,
+        { x: px + (x - px) * 0.35, y: py - tall },
         n,
       ),
       // Behind Voltkit, all of them: never across its face.
       lay = fx.stand(Math.min(py, inBackOf(y)));
     strokePieces(lay, line, 5, INK, 0.4 * show);
-    strokePieces(lay, line, 2.4, mixColour(color, WHITE, 0.35), show);
+    strokePieces(lay, line, 3, mixColour(color, WHITE, 0.35), show);
   }
 }
 
@@ -534,21 +586,23 @@ const cast: NonNullable<FxKit["cast"]>[string] = (
     x,
     y: y - 30,
     z: 20,
-    count: 18,
+    count: 14,
     kind: "spark",
-    color: [color, WHITE, PALE],
+    color: [color, PALE, GOLD],
     angle: -Math.PI / 2,
     spread: 0.9,
     speed: [60, 200],
     up: [260, 520],
     life: [0.35, 0.7],
-    size: [1, 1.8],
+    size: [0.7, 1.2],
     grav: 700,
   });
   const lasts = fx.reduced ? 220 : 300;
   shot(lasts, (k) => {
     const come = fx.reduced ? comesIn((k * lasts) / 1000) : 1;
-    boltStands(fx, up, y, color, 0.75, 0.06 + k * 0.38, come);
+    boltStands(fx, up, y - BEHIND, color, 0.75, 0.06 + k * 0.38, come);
+    const left = 1 - smoothstep(0, 0.4, k);
+    if (left > 0) statics(fx, { x, y }, color, 1, left);
     fx.glow(x, y - 30, 44, PALE, 0.6 * come * (1 - k) ** 2);
   });
 };

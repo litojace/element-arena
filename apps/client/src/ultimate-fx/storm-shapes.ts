@@ -116,17 +116,19 @@ export function iceFlower(
   size: number,
   seed: number,
   color?: number,
+  alpha = 1,
 ) {
   if (size < 2) return;
   for (const { edge, body, vein, lit } of bladesOf(foot, size, seed)) {
     const own = lit ? WHITE : SHADE;
-    fillLeaf(g, edge, DEEP);
+    fillLeaf(g, edge, DEEP, alpha);
     fillLeaf(
       g,
       body,
       color === undefined ? own : mixColour(own, color, TINTED),
+      alpha,
     );
-    fillLeaf(g, vein, WHITE, VEIN);
+    fillLeaf(g, vein, WHITE, VEIN * alpha);
   }
 }
 /** The caster's share of a flower's colour alone, in white: put over the

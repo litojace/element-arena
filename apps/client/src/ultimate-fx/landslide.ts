@@ -10,6 +10,7 @@ import { SOIL_TONES, heap } from "../fx-bits/soil";
 import { fxFor, type Fx } from "../fx-engine";
 import { TAU, ease, hash, type Follow, type G, type Shot } from "../fx-kits";
 import { clamp01, pop } from "../skins/fx-timing";
+import { standHidingNoOne } from "./fighter-spots";
 import { SQ, floorRing, footShade, onRing, type Pt } from "./solids";
 import { comesIn } from "./still-fade";
 
@@ -49,6 +50,10 @@ const rolledBy = (fx: Fx, t: number) =>
 const shownAt = (fx: Fx, t: number) => (fx.reduced ? comesIn(t) : 1);
 /** How far out that is, over a blast of `r`. */
 const crestAt = (r: number, rolled: number) => r * (0.2 + 0.74 * rolled);
+
+/** The width of a heap, `up` 0 to 1 of its height: as it rises out of the
+ * ground or sinks into it, it is narrow too, and nothing at the last. */
+const narrowed = (up: number) => clamp01(up * 1.8);
 
 /** A boulder, turned by `turn` as it rolls; the light stays where it is. */
 function boulder(g: G, p: Pt, r: number, turn: number, alpha = 1) {
@@ -133,6 +138,24 @@ function laneMark(
   });
 }
 
+/** Arrows running down the lane: the way it will go. */
+function laneArrows(
+  fx: Fx,
+  from: Pt,
+  angle: number,
+  range: number,
+  shown: number,
+) {
+  const at = laneFrom(from, angle);
+  for (let i = 0; i < 5; i++) {
+    const t = ((fx.reduced ? 0 : fx.time / 900) + i / 5) % 1,
+      d = (0.08 + 0.9 * t) * range;
+    fx.floorSolid
+      .lineStyle(5, PALE, 0.75 * shown * Math.sin(t * Math.PI) ** 0.5)
+      .strokePoints([at(d - 14, -14), at(d, 0), at(d - 14, 14)]);
+  }
+}
+
 export function landslideWindup(
   g: G,
   a: Ability,
@@ -148,18 +171,9 @@ export function landslideWindup(
   const fx = fxFor(g.scene),
     cos = Math.cos(angle),
     sin = Math.sin(angle),
-    floor = fx.floorSolid,
-    at = laneFrom({ x, y }, angle),
     shown = Math.min(1, k * 8);
   laneMark(fx, { x, y }, angle, a.range, k, shown);
-  // Arrows running down the lane: the way it will go.
-  for (let i = 0; i < 5; i++) {
-    const t = ((fx.reduced ? 0 : now / 900) + i / 5) % 1,
-      d = (0.08 + 0.9 * t) * a.range;
-    floor
-      .lineStyle(5, PALE, 0.75 * k * Math.sin(t * Math.PI) ** 0.5)
-      .strokePoints([at(d - 14, -14), at(d, 0), at(d - 14, 14)]);
-  }
+  laneArrows(fx, { x, y }, angle, a.range, k);
   if (fx.reduced) return;
   // Wombolder scrapes a foot: earth heaps up ahead, clods fly out behind.
   wave(
@@ -212,7 +226,8 @@ function wave(
       h = 46 * size * (1 - 0.45 * t * t) * swell * up;
     things.push({
       y: foot.y,
-      draw: (g) => heap(g, foot, 60 * size, h, cos * 14 * size, i * 5),
+      draw: (g) =>
+        heap(g, foot, 60 * size * narrowed(up), h, cos * 14 * size, i * 5),
     });
   }
   const stones = fx.lavish ? 5 : 3;
@@ -255,10 +270,14 @@ function furrow(
   if (alpha <= 0.01) return;
   const cos = Math.cos(angle),
     sin = Math.sin(angle),
-    step = 18,
-    n = Math.max(1, Math.round(long / step)),
+    // Always in the same places on the floor: it grows, it doesn't stir.
+    step = 12,
+    n = Math.max(2, Math.ceil(long / step)),
+    along = (i: number) => Math.min(long, i * step),
+    /** How far it is from the nearer of its two ends. */
+    inside = (i: number) => Math.min(along(i), long - along(i)),
     at = (i: number, o: number, up = 0): Pt => {
-      const d = (i / n) * long;
+      const d = along(i);
       return {
         x: from.x + cos * d - sin * o,
         y: from.y + sin * d + cos * o * SQ - up,
@@ -267,10 +286,10 @@ function furrow(
     spots = Array.from({ length: n + 1 }, (_, i) => i),
     // Banks and all, it comes to a point where it dug in and where it stops:
     // no end is cut off square.
-    taper = (i: number) => Math.min(1, i / 2, (n - i) / 2),
+    taper = (i: number) => smoothstep(0, 40, inside(i)),
     // Ragged all along.
     half = (i: number, s: number) =>
-      FURROW * Math.min(1, i * 0.3, (n - i) * 0.3) +
+      FURROW * Math.sin((Math.PI / 2) * Math.min(1, inside(i) / 60)) +
       4 * hash(i * 3 + s) * taper(i),
     floor = fx.floorSolid;
   for (const [k, c] of [
@@ -346,15 +365,20 @@ export function landslideRuns(
       at = { x: x + cos * head, y: y + sin * head + FEET };
     if (charge.hit) brokeAt ??= t;
     // Its warning goes with a fade once it runs.
-    if (t < UNMARKS)
-      laneMark(fx, { x, y }, angle, a.range, 1, 1 - smoothstep(0, UNMARKS, t));
+    if (t < UNMARKS) {
+      const left = 1 - smoothstep(0, UNMARKS, t);
+      laneMark(fx, { x, y }, angle, a.range, 1, left);
+      laneArrows(fx, { x, y }, angle, a.range, left);
+    }
     const broken = brokeAt === undefined ? 0 : t - brokeAt,
       // The crest rolls back over the end of the furrow.
       buried =
         charge.metAt === undefined
           ? Infinity
           : charge.metAt -
-            crestAt(a.explosion ?? BLAST, rolledBy(fx, broken)) *
+            // On under its rim: no gap between them as that sinks.
+            0.85 *
+              crestAt(a.explosion ?? BLAST, rolledBy(fx, broken)) *
               shownAt(fx, broken);
     furrow(
       fx,
@@ -394,12 +418,12 @@ export function landslideRuns(
 }
 
 /**
- * What is left of the break at `k` of its time: the crest round it goes
- * first, then the floor it buried, so the court never shows through inside a
- * rim that still stands.
+ * What is left of the break at `k` of its time: the crest round it sinks
+ * first, solid to the last, then the floor it buried goes, so the court never
+ * shows through inside a rim that still stands.
  */
 export const heals = (k: number) => ({
-  rim: 1 - smoothstep(0.66, 0.84, k),
+  rim: 1 - smoothstep(0.55, 0.84, k),
   buried: 1 - smoothstep(0.8, 1, k),
 });
 
@@ -485,27 +509,26 @@ export function landslideBreaks(
       floorRing(fx.floorSolid, at, r, 7, INK, 0.55 * edge);
       floorRing(fx.floorSolid, at, r, 3.4, SAND, edge);
     });
-    const things: { y: number; draw: (g: G) => void }[] = [];
+    const things: { y: number; draw: (g: G) => void }[] = [],
+      fighters = [...fx.fighters()];
     for (const h of heaps) {
       // Seen end on at the sides: narrow there, so none lies past the edge.
       const broad = 0.45 + 0.55 * Math.abs(Math.sin(h.a)),
         foot = onRing(x, y, spread * (0.85 + 0.15 * broad), h.a),
         // Rears as it starts, breaks lower as it widens, then sinks.
-        high =
-          (15 + 30 * (1 - rolled) * (0.7 + 0.6 * ahead(h.a))) *
-          pop(clamp01(t / 0.08 + (fx.reduced ? 1 : 0))) *
-          left;
+        up = (fx.reduced ? 1 : pop(smoothstep(-0.01, 0.1, t))) * rim,
+        high = (15 + 30 * (1 - rolled) * (0.7 + 0.6 * ahead(h.a))) * up;
       things.push({
         y: foot.y,
         draw: (g) =>
           heap(
             g,
             foot,
-            h.w * broad * (0.35 + 0.65 * (spread / r)),
+            h.w * broad * (0.35 + 0.65 * (spread / r)) * narrowed(up),
             high,
             Math.cos(h.a) * (4 + 14 * (1 - rolled)),
             h.seed,
-            rim * shown,
+            shown,
           ),
       });
     }
@@ -519,22 +542,31 @@ export function landslideBreaks(
             : go < 0.85
               ? Math.sin(((go - 0.55) / 0.3) * Math.PI) * s.high * 0.25
               : 0,
+        // Small until they are out of each other's way.
+        size = s.r * smoothstep(-6, 40, out),
         foot = onRing(x, y, 14 + out, s.a),
+        middle = foot.y - size * 0.7 - hop,
         turn = (out / s.r) * (Math.cos(s.a) < 0 ? -1 : 1) + s.a;
       things.push({
-        y: foot.y,
+        // It rolls behind whoever it would pass before: over nobody's face.
+        y: standHidingNoOne(fighters, foot.y, {
+          left: foot.x - size,
+          right: foot.x + size,
+          top: middle - size,
+          bottom: middle + size,
+        }),
         draw: (g) => {
           footShade(
             fx,
             foot.x,
             foot.y,
-            s.r * 1.8,
+            size * 1.8,
             (0.7 * left) / (1 + hop / 30),
           );
           boulder(
             g,
-            { x: foot.x, y: foot.y - s.r * 0.7 - hop },
-            s.r,
+            { x: foot.x, y: middle },
+            size,
             turn,
             Math.min(1, left * 1.6),
           );

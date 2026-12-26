@@ -102,6 +102,7 @@ import { closeLids } from "./closed-lids";
 import { headBack } from "../skins/head-seat";
 import {
   settleTail,
+  standAlone,
   foldWings,
   holdInHat,
   keepLow,
@@ -1605,9 +1606,11 @@ export class FighterRig {
     for (const [part, image] of this.images)
       image.setVisible(!this.empty.has(part));
     // Shell Up: head, limbs and sprout tuck away; only the mossy shell shows.
-    if (pose.shell)
+    if (pose.shell) {
       for (const [part, image] of this.images)
         if (part !== "wings") image.setVisible(false);
+      if (redesign) standAlone(redesign, wings, this.layer(dir, "wings")!, dir);
+    }
     // Underground (Tunnel): only its mound of dirt shows.
     if (pose.mound)
       for (const image of this.images.values()) image.setVisible(false);
