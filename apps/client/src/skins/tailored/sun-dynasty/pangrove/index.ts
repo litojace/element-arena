@@ -31,8 +31,8 @@ const reaching = courtArms({
   long: 0.4,
 });
 const HELD = {
-  down: { hoop: [51, 153], wrist: [59, 142] },
-  left: { hoop: [52, 154], wrist: [61.6, 142] },
+  down: { hoop: [57.6, 147.3], wrist: [65.7, 136.3] },
+  left: { hoop: [59.6, 147.2], wrist: [68, 136.4] },
 } as const;
 const arms = (view: TailorView) =>
   holding(

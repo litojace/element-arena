@@ -28,28 +28,28 @@ interface Held {
 }
 const HELD: Record<RedesignView, Held> = {
   down: {
-    drum: [43, 129],
-    foot: [60, 160],
-    paw: [54.6, 151],
-    wrist: [61, 140],
+    drum: [49.5, 123.9],
+    foot: [66.5, 154.9],
+    paw: [61.1, 145.9],
+    wrist: [67.5, 134.9],
   },
   left: {
-    drum: [44, 132],
-    foot: [60, 162],
-    paw: [55, 153],
-    wrist: [64, 140],
+    drum: [46.4, 128.3],
+    foot: [73.2, 149.2],
+    paw: [65, 143],
+    wrist: [69.8, 135],
   },
   up: {
-    drum: [157, 129],
-    foot: [140, 160],
-    paw: [145.4, 151],
-    wrist: [139, 140],
+    drum: [150.5, 123.9],
+    foot: [133.5, 154.9],
+    paw: [138.9, 145.9],
+    wrist: [132.5, 134.9],
   },
 };
 const drum = (view: TailorView): TailoredLayers => {
   const { drum: at, foot, paw, wrist } = HELD[view.armsDir],
     lean = (Math.atan2(at[0] - foot[0], foot[1] - at[1]) * 180) / Math.PI;
-  return inPawOut(view, { fur: PAW, at: paw, lean, wrist, size: 0.9 }, (k) =>
+  return inPawOut(view, { fur: PAW, at: paw, lean, wrist }, (k) =>
     slungProp("sogo", sogo(k, { at, foot, r: 15, ink: INK })),
   );
 };

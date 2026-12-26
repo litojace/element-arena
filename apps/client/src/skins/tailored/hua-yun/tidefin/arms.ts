@@ -22,16 +22,16 @@ const bareArm = sleevesPawOut(
 );
 const HELD = {
   down: {
-    top: [27, 116],
-    foot: [64, 164],
-    paw: [54, 151],
-    wrist: [61, 139],
+    top: [33.5, 110.9],
+    foot: [70.5, 158.9],
+    paw: [60.5, 145.9],
+    wrist: [67.5, 133.9],
   },
   left: {
-    top: [28, 122],
-    foot: [64, 166],
-    paw: [54.4, 154],
-    wrist: [64, 140],
+    top: [37.4, 112.6],
+    foot: [73.4, 156.6],
+    paw: [63.8, 144.6],
+    wrist: [69.8, 135],
   },
 } as const;
 export const arms = (view: TailorView): TailoredLayers => {

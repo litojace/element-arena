@@ -55,8 +55,8 @@ interface Stick {
 }
 /** From the front clear of the coat, which lies over the arms; in profile over the skin. */
 const REST: Record<"front" | "near" | "far", Stick> = {
-  front: { butt: [133, 162], tip: [153, 129], wrist: [134.6, 137] },
-  near: { butt: [109, 157], tip: [73, 137], wrist: [104.4, 135] },
+  front: { butt: [130.6, 155.8], tip: [150.6, 122.8], wrist: [132.8, 132.9] },
+  near: { butt: [111.2, 152.2], tip: [75.2, 132.2], wrist: [105, 133] },
   far: { butt: [81, 158], tip: [50, 137], wrist: [76.4, 139] },
 };
 /** A raised arm is drawn hanging: the rig turns it out, and the stick up. */
@@ -70,26 +70,24 @@ const other = ({ butt, tip, wrist }: Stick): Stick => ({
   wrist: [200 - wrist[0], wrist[1]],
 });
 const GRIP = 0.27;
-const inPaw = (whose: HandOf, { butt, tip, wrist }: Stick, size = 0.95) => {
+const inPaw = (whose: HandOf, { butt, tip, wrist }: Stick) => {
   const paw: ClosedPaw = {
     fur: COAT,
     ...gripOn(butt, tip, GRIP),
     wrist,
-    size,
   };
   return closedOn(whose, paw, () => bachi(butt, tip));
 };
 export const sticks = ({ dir, arms }: TailorView): TailoredLayers => {
-  const up = arms === "raised",
-    size = up ? 1.2 : 0.95;
+  const up = arms === "raised";
   if (dir === "left")
     return {
-      armR: inPaw({ dir, arm: "armR" }, up ? RAISED.near : REST.near, size),
-      ...(!up && { armL: inPaw({ dir, arm: "armL" }, REST.far, size) }),
+      armR: inPaw({ dir, arm: "armR" }, up ? RAISED.near : REST.near),
+      ...(!up && { armL: inPaw({ dir, arm: "armL" }, REST.far) }),
     };
   const stick = up ? RAISED.front : REST.front;
   return {
-    armR: inPaw({ dir, arm: "armR" }, stick, size),
-    armL: inPaw({ dir, arm: "armL" }, other(stick), size),
+    armR: inPaw({ dir, arm: "armR" }, stick),
+    armL: inPaw({ dir, arm: "armL" }, other(stick)),
   };
 };

@@ -22,11 +22,21 @@ interface ArmoredArms {
   /** In the paw that holds (arms-in.ts). */
   weapon: Weapon;
 }
+/** Half as wide as the glove is drawn (gauntlet.ts), and its steel past the paw. */
+const GLOVE_HALF = 9.6,
+  STEEL_PAST = 2;
+const handOf = (spine: Spine) => {
+  const [paw] = alongSpine(spine, 1, [0.84, 0.84]);
+  return {
+    ...paw,
+    size: ((paw.half + STEEL_PAST) / GLOVE_HALF).toFixed(2),
+  };
+};
 /** Where an empty fist closes: over the paw, across the arm. */
 const fistAt = (spine: Spine) => {
-  const [{ x, y, half, dx, dy }] = alongSpine(spine, 1, [0.84, 0.84]),
+  const { x, y, dx, dy, size } = handOf(spine),
     turn = (Math.atan2(dy, dx) * 180) / Math.PI - 90;
-  return `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${turn.toFixed(1)}) scale(${((half + 2) / 9.6).toFixed(2)})`;
+  return `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${turn.toFixed(1)}) scale(${size})`;
 };
 /** Which side of its fist an arm shows in a view. */
 const fistSeen = ({ dir }: TailorView, name: PlacedArm["name"]): FistSeen => ({
@@ -59,7 +69,11 @@ export const armoredArms = (
     [free.part]: armored(free, fistAt(free.arm.spine)),
     ...(holding && {
       [holding.part]: {
-        ...armored(holding, weapon.grip),
+        // Both gloves are one size: the arm's own.
+        ...armored(
+          holding,
+          `${weapon.grip} scale(${handOf(holding.arm.spine).size})`,
+        ),
         under: weapon.held,
       },
     }),

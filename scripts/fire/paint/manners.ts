@@ -18,6 +18,7 @@ import {
   streaming,
   stretch,
   together,
+  torn,
 } from "./forms";
 import type { Sculpture } from "../../boss-skills/paint/sculptor";
 
@@ -214,6 +215,19 @@ const column: Sculpture[] = [
  float low=heap(s,68.,66.,.07,2.4),up=gUp,c=column(s,${COLUMN.half}.+16.*exp(-max(s.y,0.)/26.));gUp=up;
  if(s.y+5.*(1.-s.x*s.x/3400.)<0.)c=-1.;
  return max(low,c);}`,
+  }),
+  // Where it is hottest it hangs the longest, so its core runs out in the tips.
+  torn({
+    name: "torn",
+    width: 156,
+    height: LAP,
+    seed: 3,
+    heat: `${HEAP}${CLIMBS}float heat(vec2 s){
+ float c=column(s,${COLUMN.half}.);if(c<=0.)return -1.;
+ float hang=(loops(vec2(s.x*.07+70.,s.y*.012+uT*2.),vec2(64.,2.))-.5)*95.,
+  gone=1.-smoothstep(0.,118.,s.y+hang*(1.-smoothstep(60.,150.,s.y))),
+  v=c*(1.-.25*gone)-1.15*gone*gone-.5*(1.-smoothstep(0.,16.,s.y));
+ return v>0.?v:-1.;}`,
   }),
 ];
 interface Tail {

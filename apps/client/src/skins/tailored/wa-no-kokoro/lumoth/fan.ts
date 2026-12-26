@@ -30,22 +30,22 @@ interface Held {
 }
 const HELD: Record<RedesignView, Held> = {
   down: {
-    fan: [36, 124],
-    foot: [61, 163],
-    paw: [54.6, 153],
-    wrist: [61, 141],
+    fan: [44.4, 115.9],
+    foot: [69.4, 154.9],
+    paw: [63, 144.9],
+    wrist: [67.5, 135.9],
   },
   left: {
-    fan: [41, 130],
-    foot: [62, 166],
-    paw: [55.4, 154.6],
-    wrist: [64, 141],
+    fan: [49.8, 120.7],
+    foot: [70.8, 156.7],
+    paw: [64.2, 145.3],
+    wrist: [69.8, 136],
   },
   up: {
-    fan: [164, 124],
-    foot: [139, 163],
-    paw: [145.4, 153],
-    wrist: [139, 141],
+    fan: [155.6, 115.9],
+    foot: [130.6, 154.9],
+    paw: [137, 144.9],
+    wrist: [132.5, 135.9],
   },
 };
 /** Reeds by a stream at dusk, one firefly over them. */
@@ -61,7 +61,7 @@ const printed = (k: Kit) =>
 const fan = (view: TailorView): TailoredLayers => {
   const { fan: at, foot, paw, wrist } = HELD[view.dir],
     lean = (Math.atan2(at[0] - foot[0], foot[1] - at[1]) * 180) / Math.PI;
-  return inPawOut(view, { fur: PAW, at: paw, lean, wrist, size: 0.88 }, (k) =>
+  return inPawOut(view, { fur: PAW, at: paw, lean, wrist }, (k) =>
     slungProp(
       "uchiwa",
       roundFan(k, {

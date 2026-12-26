@@ -18,4 +18,4 @@ export const LAMP: LampLight = {
   glass: ["#fffdea", "#ffe88f", "#ffb83a"],
   flame: "#ff9d2e",
 };
-export const PAW = { fur: FURS.lumoth, size: 0.94 };
+export const PAW = { fur: FURS.lumoth };

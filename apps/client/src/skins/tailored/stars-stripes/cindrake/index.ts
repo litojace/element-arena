@@ -3,7 +3,7 @@ import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
 import { ASIDE, leanOf, stickInPaw } from "../../alma-mexicana/held";
 import { clothFill } from "../../fabric";
 import { holding } from "../../holding";
-import { endingAt, pairOfSleeves } from "../../pair-of-sleeves";
+import { sleevesPawOut } from "../../paw-out";
 import { trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume, TailorView } from "../../types";
 import { checks } from "../props/checks";
@@ -12,20 +12,15 @@ import { lenses, strap } from "./goggles";
 import { jacket } from "./jacket";
 
 const LONG = 0.72;
-const { front, left, side, far } = ARM_POSES.cindrake;
-const sleeves = pairOfSleeves(
+const { front, side } = ARM_POSES.cindrake;
+const sleeves = sleevesPawOut(
   {
     fabric: LEATHER,
     ink: INK,
     ease: [3, 3.4, 3.4],
     cuff: { fabric: { ...LEATHER, base: "#4a4358" }, share: 0.16 },
   },
-  {
-    front: endingAt(front, LONG),
-    left: endingAt(left, LONG),
-    near: endingAt(side, LONG),
-    far: endingAt(far, LONG),
-  },
+  { front, side, long: LONG },
 );
 /**
  * The race flag, hanging limp: its hoist along the stick, the rest falling

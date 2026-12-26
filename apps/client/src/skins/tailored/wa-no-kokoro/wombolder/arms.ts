@@ -27,18 +27,18 @@ const SLEEVE: SleeveCut = {
 };
 const sleeves = pairOfSleeves(SLEEVE, {
   front: HELD_OUT.front,
-  near: endingAt(ARM_POSES.wombolder.side, 0.6),
+  near: endingAt(ARM_POSES.wombolder.side, 0.58),
   far: HELD_OUT.side,
 });
 /** The doll stands on the open palm. */
 const DOLL: Record<"down" | "left", OnPalm> = {
-  down: { palm: [50, 153], wrist: [61, 139] },
-  left: { palm: [51, 153], wrist: [63, 139] },
+  down: { palm: [53.2, 143.6], wrist: [67.5, 133.9] },
+  left: { palm: [59.3, 141.7], wrist: [68.8, 134] },
 };
 /** From the middle of the doll down to where it stands. */
 const DOLL_TALL = 13;
 const doll = (view: TailorView): TailoredLayers =>
-  onOpenPalm(view, DOLL, { ...PAW, size: 1.1 }, (k, [x, y]) =>
+  onOpenPalm(view, DOLL, PAW, (k, [x, y]) =>
     slungProp(
       "daruma",
       darumaDoll(k, {
@@ -68,12 +68,12 @@ interface Brush {
 }
 /** From the front, on the viewer's right. A raised arm is drawn hanging. */
 const BRUSH: Record<TailorView["arms"], Brush> = {
-  rest: { at: [147, 153], lean: 18, wrist: [139, 140] },
+  rest: { at: [141, 146.4], lean: 18, wrist: [132, 134] },
   raised: { at: [118, 152], lean: 96, wrist: [118, 137] },
 };
 /** In profile it points at the eye it has painted, and ahead in a strike. */
 const NEAR_BRUSH: Record<TailorView["arms"], Brush> = {
-  rest: { at: [96, 156], lean: -46, wrist: [101, 138] },
+  rest: { at: [99.8, 148.7], lean: -46, wrist: [104, 137] },
   raised: { at: [94, 156], lean: -140, wrist: [97, 141] },
 };
 const brush = ({ dir, arms }: TailorView): TailoredLayers => {
@@ -89,7 +89,6 @@ const brush = ({ dir, arms }: TailorView): TailoredLayers => {
         at: side(at),
         lean: lean * way,
         wrist: side(wrist),
-        size: arms === "raised" ? 1.35 : 1.05,
       },
       brushIn(side(at), lean * way),
     ),

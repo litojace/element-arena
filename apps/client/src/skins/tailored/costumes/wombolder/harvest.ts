@@ -2,7 +2,7 @@ import type { Pt } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { heldUp } from "../../../free-paw";
 import { slungProp } from "../../../modern-designs";
-import { closedOn, gripOf, type HandOf } from "../../closed-paw";
+import { closedOn, gripOf, raisedWrist, type HandOf } from "../../closed-paw";
 import { sheaf, sickle } from "../../props/harvest";
 import type {
   Kit,
@@ -28,8 +28,8 @@ const DRAWN = { sickle, sheaf };
  */
 const FRONT: Record<TailorView["arms"], Record<Tool, Held>> = {
   rest: {
-    sickle: { at: [140.6, 155], size: 1.06, turn: 32 },
-    sheaf: { at: [58, 153], size: 1.02, turn: -14 },
+    sickle: { at: [138, 149.3], size: 1.06, turn: 32 },
+    sheaf: { at: [60.1, 148.8], size: 1.02, turn: -14 },
   },
   raised: {
     sickle: { at: [118, 152], size: 1.12, turn: 96 },
@@ -42,10 +42,10 @@ const FRONT: Record<TailorView["arms"], Record<Tool, Held>> = {
  * it reaches ahead and hooks down, as it reaps, clear of the snout.
  */
 const NEAR: Record<TailorView["arms"], Held & { over: boolean }> = {
-  rest: { at: [95, 159], size: 1, turn: -104, over: false },
-  raised: { at: [92, 159], size: 1.06, turn: -152, over: true },
+  rest: { at: [99, 148.6], size: 1, turn: -104, over: false },
+  raised: { at: [92.6, 154.6], size: 1.06, turn: -152, over: true },
 };
-const FAR: Held = { at: [62, 151], size: 0.94, turn: -12 };
+const FAR: Held = { at: [64, 149.2], size: 0.94, turn: -12 };
 
 const mirrored = ({ at: [x, y], turn, size }: Held): Held => ({
   at: [200 - x, y],
@@ -78,9 +78,8 @@ const closed = (
       at: held.at,
       lean: held.turn,
       wrist: raised
-        ? [x, y - 15]
+        ? raisedWrist(whose, held.at)
         : [x - gripOf(whose).knuckles * 5, y - WRIST_UP[whose.dir]],
-      size: raised ? 1.35 : 1.22,
     },
     tool === "sheaf" && whose.dir === "left"
       ? low(drawn(tool, held, over))

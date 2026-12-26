@@ -68,7 +68,8 @@ const FINE: Record<string, [why: string, ...paints: string[]]> = {
   "mossloth-stars-stripes": [ROUND, "#4f2390", "#9a55dc", "#d9b3ff", "#ffffff"],
   "sunbara-goldmend": [GLINTS, "#fbfaf6"],
   "sunbara-hon-viet": ["one blossom of a full tray", "#ffd84a"],
-  "auralynx-abyssal-expedition": ["a pair, one gauge on each wrist", "#c4e4df"],
+  "glacelle-abyssal-expedition": ["the light on the bell", "#ffffff"],
+  "shadopus-abyssal-expedition": ["the light on the glass", "#ffffff"],
   "tidefin-hon-viet": [
     "petals of a collar right round the neck",
     "#a72458",
