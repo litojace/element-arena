@@ -253,7 +253,9 @@ export async function makeFilm() {
     // The sky, the fireworks in it, then the street in front: a burst that
     // falls low sinks behind the roofs and pines, with no edge anywhere.
     putStill(g, backdrop.sky);
-    for (const b of BURSTS) drawBurst(g, b, t);
+    // (In the story still the closing two sit 40 px lower, clear of the words.)
+    for (const b of BURSTS)
+      drawBurst(g, drop && b.t > LENGTH - 1 ? { ...b, y: b.y + 40 } : b, t);
     putStill(g, backdrop.front);
     // Each burst lights the roofs, the snow and the water under it, softly.
     for (const b of BURSTS) {

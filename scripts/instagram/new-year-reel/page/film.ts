@@ -20,7 +20,7 @@ const jpeg = async (c: HTMLCanvasElement, quality = 0.95) => {
 };
 export const frame = async (t: number) => jpeg((await ready()).frame(t));
 /** The 9:16 story still: the last frame, its words lowered under the story's top bar. */
-export const story = async (t: number) => jpeg((await ready()).frame(t, 150));
+export const story = async (t: number) => jpeg((await ready()).frame(t, 60));
 /** Moments side by side: `box` (x, y, w, h) of each frame at `scale`. */
 export async function strip(o: {
   times: number[];
