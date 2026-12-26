@@ -2,8 +2,9 @@
  * How a filmed fighter fights on (README.md here, "A real fight"), for
  * script.ts: it is never a statue. It fires at its foe as fast as the game
  * lets it while it steps in on a slant, then runs back or across to fresh
- * ground, and comes in again. The game's own bots do the same, but turn five
- * to seven times a second; here nobody turns but to run, or to face the foe.
+ * ground, and comes in again. With its foe in reach all the way it fires on as
+ * it runs, facing it (the game's back-step, steady-facing.ts). The game's own
+ * bots do the same, but turn and double back too often to film.
  */
 import {
   facing,
@@ -99,6 +100,8 @@ export class Skirmisher {
   private since = 0;
   /** Where it runs to. */
   private goal?: At;
+  /** On this run it fires on, facing its foe; undefined until it sets off. */
+  private guns?: boolean;
   private patience = 0;
   /** The way it last walked, and when. */
   private walked?: { way: number; tick: number };
@@ -124,10 +127,10 @@ export class Skirmisher {
   }
 
   /** Sends it off to a spot, now. */
-  send(goal: At, me: At, tick: number) {
+  send(goal: At, tick: number) {
     this.goal = goal;
+    this.guns = undefined;
     this.since = tick;
-    this.look(facing(wayTo(me, goal)), tick);
   }
 
   /** One tick of it. `others`: where its friends are and head for. */
@@ -162,27 +165,15 @@ export class Skirmisher {
     tick: number,
     ready: Ready,
   ): Steps {
-    const run = this.run(me, tick, ready);
+    const run = this.run(me, foe, reach, tick, ready);
     if (run) return run;
-    const wants = wayTo(me, foe);
-    const facesFoe =
-      this.side !== undefined &&
-      Math.abs(off(wants, this.side)) < QUARTER + EDGE.past;
-    const held = tick - this.turned >= TICKS.held;
-    if (this.side === undefined || (!facesFoe && held))
-      this.look(facing(wants), tick);
+    const stands = this.stand(me, foe, reach, tick, ready);
     const side = this.side!;
-    const aim = within(wants, side);
     const planted = tick - this.turned >= TICKS.plant;
+    if (ready === "holds" || !planted) return stands;
+    const held = tick - this.turned >= TICKS.held;
     const near = far(me, foe) <= reach;
     const apart = reach > FLIES ? APART.archer : APART.foe;
-    const stands: Steps = {
-      dx: 0,
-      dy: 0,
-      aim,
-      fires: planted && near && ready !== "holds" && facesFoe,
-    };
-    if (ready === "holds" || !planted) return stands;
     const pressed = tick - this.since;
     // Off its ground, or with nothing in reach there: it does not wait.
     const strayed =
@@ -190,21 +181,53 @@ export class Skirmisher {
     if (ready === "free" && held && (pressed >= this.patience || strayed)) {
       const goal = this.pick(me, foe, at, roam, apart, others);
       if (goal) {
-        this.send(goal, me, tick);
-        return this.run(me, tick, ready)!;
+        this.send(goal, tick);
+        return this.run(me, foe, reach, tick, ready) ?? stands;
       }
       // Nowhere to go: it presses on, and looks again in a moment.
       this.patience = pressed + TICKS.again;
     }
     // Too far for its blows: straight in, but never off its ground.
-    if (!near && far(me, at) <= roam) return { ...stands, ...ahead(aim, 1) };
+    if (!near && far(me, at) <= roam)
+      return { ...stands, ...ahead(stands.aim, 1) };
     if (!near) return stands;
     const slant = this.slant(me, foe, side, others, at, apart);
     return slant === undefined ? stands : { ...stands, ...ahead(slant, PACE) };
   }
 
+  /** On its spot, facing its foe, and firing if it is in reach. */
+  private stand(
+    me: At,
+    foe: At,
+    reach: number,
+    tick: number,
+    ready: Ready,
+  ): Steps {
+    const wants = wayTo(me, foe);
+    const facesFoe =
+      this.side !== undefined &&
+      Math.abs(off(wants, this.side)) < QUARTER + EDGE.past;
+    const held = tick - this.turned >= TICKS.held;
+    if (this.side === undefined || (!facesFoe && held))
+      this.look(facing(wants), tick);
+    const planted = tick - this.turned >= TICKS.plant;
+    const near = far(me, foe) <= reach;
+    return {
+      dx: 0,
+      dy: 0,
+      aim: within(wants, this.side!),
+      fires: planted && near && ready !== "holds" && facesFoe,
+    };
+  }
+
   /** On its way to fresh ground, till it is there. */
-  private run(me: At, tick: number, ready: Ready): Steps | undefined {
+  private run(
+    me: At,
+    foe: At,
+    reach: number,
+    tick: number,
+    ready: Ready,
+  ): Steps | undefined {
     if (!this.goal) return undefined;
     const ran = tick - this.since;
     const longest = ready === "free" ? TICKS.run : TICKS.held;
@@ -215,6 +238,12 @@ export class Skirmisher {
       return undefined;
     }
     const way = wayTo(me, this.goal);
+    if (this.guns === undefined) {
+      this.guns = far(me, foe) <= reach && far(this.goal, foe) <= reach;
+      if (!this.guns) this.look(facing(way), tick);
+    }
+    if (this.guns)
+      return { ...this.stand(me, foe, reach, tick, ready), ...ahead(way, 1) };
     const planted = tick - this.turned >= TICKS.plant;
     return { ...ahead(way, planted ? 1 : 0), aim: way, fires: false };
   }

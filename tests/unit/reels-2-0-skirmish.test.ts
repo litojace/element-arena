@@ -16,11 +16,16 @@ const dice = () => {
 };
 
 /** Plays it for `ticks`, walking eight world units a tick at full pace. */
-function fight(ticks: number, ready: Ready = "free", others: At[] = []) {
+function fight(
+  ticks: number,
+  ready: Ready = "free",
+  others: At[] = [],
+  reach = GROUND.reach,
+) {
   const one = new Skirmisher(dice());
   const me = { ...START };
   return Array.from({ length: ticks }, (_, tick) => {
-    const steps = one.move(me, FOE, GROUND, others, tick, ready);
+    const steps = one.move(me, FOE, { ...GROUND, reach }, others, tick, ready);
     me.x += steps.dx * 8;
     me.y += steps.dy * 8;
     return { ...steps, ...me };
@@ -28,12 +33,20 @@ function fight(ticks: number, ready: Ready = "free", others: At[] = []) {
 }
 
 describe("a skirmisher", () => {
-  it("fires as it steps, and never as it runs", () => {
-    const seen = fight(300);
-    const pace = ({ dx, dy }: { dx: number; dy: number }) => Math.hypot(dx, dy);
-    expect(seen.some((s) => s.fires && pace(s) > 0)).toBe(true);
+  const pace = ({ dx, dy }: { dx: number; dy: number }) => Math.hypot(dx, dy);
+
+  it("fires as it steps and as it runs, its foe in reach", () => {
+    const seen = fight(300).filter(({ fires }) => fires);
+    expect(seen.some((s) => pace(s) > 0 && pace(s) < 0.99)).toBe(true);
     expect(seen.some((s) => pace(s) > 0.99)).toBe(true);
-    expect(seen.filter((s) => s.fires && pace(s) > 0.99)).toEqual([]);
+  });
+
+  it("looks where it runs, and holds its fire, once its foe is out of reach", () => {
+    const seen = fight(300, "free", [], 150);
+    expect(seen.some((s) => pace(s) > 0.99)).toBe(true);
+    expect(seen.filter((s) => s.fires)).toEqual([]);
+    for (const s of seen.filter((s) => pace(s) > 0.99))
+      expect(Math.cos(s.aim - Math.atan2(s.dy, s.dx))).toBeCloseTo(1);
   });
 
   it("faces its foe with every blow", () => {

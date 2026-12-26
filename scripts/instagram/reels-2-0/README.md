@@ -102,13 +102,15 @@ The owner, on friends who stood and waited for their turn to cast: "trong trận
 bình thường thì mấy tướng vẫn phải đánh chứ đâu đứng yên như vậy rồi xài chiêu
 cuối". So a boss fight is `live`: all four run, strafe, dodge and fire basics at
 the game's own rate from the first frame to the last, and an ultimate is a peak
-inside that. The game's bots do so too, but turn 2.5 to 7 times a second, so
-`skirmish.ts` plays the thumbs between the script's acts:
+inside that. The game's bots do so too, but even with 2.0's back-step (#1810)
+they turn up to 3.7 times a second and keep doubling back, so `skirmish.ts` plays
+the thumbs between the script's acts:
 
 - `{ at, fight: [x, y], roam }` gives a fighter its ground from then on. It
-  steps in on a slant as it fires, runs back or across, and comes in again.
-- It turns only to run or to face the boss, plants its feet first, starts no run
-  shortly before its next act, and keeps clear of the others and the pillars.
+  steps in on a slant as it fires, runs back or across, and comes in again. With
+  the boss in reach all the way it fires on as it runs, facing it.
+- It plants its feet before it turns, starts no run shortly before its next act,
+  and keeps clear of the others and the pillars.
 - The script still says when it dodges, and when and where each skill is cast.
   A melee friend with a big swing runs off while another's ultimate lands.
 

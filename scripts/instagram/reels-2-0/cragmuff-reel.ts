@@ -44,7 +44,7 @@ const STORY: Omit<Fight, "path"> = {
   // When it meets the stone.
   blow: FIRST + 0.17,
   live: true,
-  seed: 569,
+  seed: 148,
   actors: [
     // The first bait.
     {
@@ -119,8 +119,8 @@ const STORY: Omit<Fight, "path"> = {
  */
 const PATHS: Record<string, Look[]> = {
   "cragmuff-pillars": [
-    [0, 1190, 480, 930],
-    [1.45, 1165, 500, 880],
+    [0, 1178, 480, 930],
+    [1.45, 1155, 500, 880],
     [1.95, 1090, 610, 620],
     [3.25, 1090, 610, 620],
     [3.65, 1228, 595, 590],

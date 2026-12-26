@@ -7,6 +7,8 @@ import {
   AnimationController,
   facing,
 } from "../../../apps/client/src/animation/controller";
+import { SteadyFacing } from "../../../apps/client/src/battle/steady-facing";
+import { SEATS } from "../../app-store/preview/battle-sim";
 import {
   CHARACTERS,
   unpackSnapshot,
@@ -36,12 +38,18 @@ export type Turns = {
 const wishes = ({ lastInput }: Fighter) =>
   Math.hypot(lastInput?.dx ?? 0, lastInput?.dy ?? 0) > 0;
 
+/** Whether an attack's pose, a wind-up or a breath shows. */
+const attacks = ({ state }: AnimationController, p: Fighter) =>
+  state === "basic" || state.startsWith("skill") || !!p.charge || !!p.channel;
+
 /**
- * Each fighter's facing in every snapshot, as the game's rig picks it. One
- * that a hit throws keeps the facing it had: that turn is the hit's.
+ * Each fighter's facing in every snapshot, as the game draws it (arena-scene.ts:
+ * it watches its aim, and steps back when it walks away from it). One that a
+ * hit throws keeps the facing it had: that turn is the hit's.
  */
 export function facings(snaps: WireSnapshot[]): Map<string, string[]> {
   const rigs = new Map<string, AnimationController>();
+  const steady = new SteadyFacing();
   const seen = new Map<string, string[]>();
   const hp = new Map<string, number>();
   let last = -1;
@@ -69,22 +77,30 @@ export function facings(snaps: WireSnapshot[]): Map<string, string[]> {
           rig.trigger("basic", now, CAST.basic, cast.id);
       }
       const speed = Math.hypot(p.vx, p.vy);
-      const casting =
-        rig.state === "basic" || rig.state.startsWith("skill") || !!p.charge;
+      const dashing = p.dashUntil > time;
+      const drawn = facing(
+        steady.angleOf(p.id, now, {
+          aim: p.angle,
+          walk: speed > STANDS ? Math.atan2(p.vy, p.vx) : undefined,
+          attacking: attacks(rig, p),
+          nextAttackIn: (p.basicAt - time) * 1000,
+          dashing,
+          charging: dashing && rig.state.startsWith("skill"),
+          mine: p.id === SEATS[0],
+        }),
+      );
       const before = seen.get(p.id) ?? [];
       const looks =
-        before.length && speed > STANDS && !casting && !wishes(p)
+        before.length && speed > STANDS && !attacks(rig, p) && !wishes(p)
           ? before[before.length - 1]
-          : facing(
-              speed > STANDS && !casting ? Math.atan2(p.vy, p.vx) : p.angle,
-            );
+          : drawn;
       seen.set(p.id, [...before, looks]);
       rig.update(
         {
           hp: p.hp,
           speed,
           angle: p.angle,
-          dash: p.dashUntil > time,
+          dash: dashing,
           jump: p.jumpUntil > time,
           charging: !!p.charge,
         },

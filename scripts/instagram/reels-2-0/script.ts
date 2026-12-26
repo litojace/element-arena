@@ -108,7 +108,7 @@ class Player {
       if (Math.round(act.at * FPS) !== frame) continue;
       if ("fight" in act)
         this.ground = { at: at(act.fight), roam: act.roam ?? ROAM };
-      if ("run" in act) this.send(act.run, me, frame);
+      if ("run" in act) this.send(act.run, frame);
       if ("strike" in act) this.foe = act.strike;
       if ("look" in act) this.looks = act.look;
       if ("jump" in act) out.jump = true;
@@ -152,11 +152,11 @@ class Player {
   }
 
   /** Off to a spot; a skirmisher fights on from there. */
-  private send(place: Place, me: At, frame: number) {
+  private send(place: Place, frame: number) {
     if (!this.ground) this.goal = place;
     else {
       this.ground.at = at(place);
-      this.skirmisher.send(at(place), me, frame);
+      this.skirmisher.send(at(place), frame);
     }
   }
 
