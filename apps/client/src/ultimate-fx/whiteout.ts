@@ -459,9 +459,11 @@ function layOut({ id, radius: r, color }: Zone, lavish: boolean): Thing[] {
 /** Frost running out over the floor from the middle as it freezes. */
 function frost(fx: Fx, z: Zone, k: number, alpha: number) {
   if (k <= 0 || alpha <= 0) return;
-  const g = fx.floorSolid;
-  for (let i = 0; i < 7; i++) {
-    const a = ((i + 0.4 * hash(z.id + i)) / 7) * TAU,
+  const g = fx.floorSolid,
+    turned = hash(z.id);
+  // Six arms, evenly apart: it is a snowflake.
+  for (let i = 0; i < 6; i++) {
+    const a = ((i + turned) / 6) * TAU,
       // From nothing: how far out it has run, and how far it will.
       out = ease(k),
       // Short of the snow piled up along the edge.

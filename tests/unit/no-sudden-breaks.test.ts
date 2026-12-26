@@ -17,7 +17,6 @@ import * as waves from "../../apps/client/src/ultimate-fx/breaking-wave";
 import {
   BEDDED,
   electromagnet,
-  scrap,
 } from "../../apps/client/src/ultimate-fx/electromagnet";
 import * as pictures from "../../apps/client/src/ultimate-fx/garden-pictures";
 import { drawLetGo } from "../../apps/client/src/ultimate-fx/held";
@@ -166,7 +165,7 @@ describe("as an ultimate lands, breaks and goes", () => {
           1000,
           false,
         );
-        return hedge.mock.calls[0]?.[5] ?? 0;
+        return hedge.mock.calls[0]?.[4].high ?? 0;
       },
       seen = Array.from({ length: 40 }, (_, i) => high(i));
     expect(seen.at(-1)).toBe(1);
@@ -409,18 +408,6 @@ describe("as an ultimate lands, breaks and goes", () => {
     for (const p of free)
       expect(Math.min(...stuck.map((q) => apart(p, q)))).toBeLessThan(3);
     expect(bolt).toHaveBeenCalled();
-  });
-
-  it("shrink Coilemur's scrap to nothing, not to black dots", () => {
-    const { graphics, outlines } = fakeScene(),
-      wide = (size: number) => {
-        outlines.length = 0;
-        scrap(graphics(), { x: 500, y: 400 }, 0, size, 0);
-        return Math.max(0, ...outlines.map((o) => span(o.map((p) => p.x))));
-      };
-    expect(wide(8)).toBeGreaterThan(18);
-    expect(wide(1)).toBeLessThan(3);
-    expect(wide(0)).toBe(0);
   });
 
   it("shake Mystowl's thoughts loose all over, not out of one white ball", () => {

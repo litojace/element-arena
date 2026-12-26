@@ -20,5 +20,6 @@ export function cosmeticPicture(id: string, stars = 0) {
     RAID_COSMETICS[id as keyof typeof RAID_COSMETICS] ??
     JOURNEY_ITEM_BY_ID[id];
   if (!item) return "";
-  return `<span class="raid-cosmetic-preview shop-look-preview is-effect-only" data-cosmetic="${id}"${item.slot === "frame" ? ` data-frame-stars="${stars}"` : ""} data-tier="${cosmeticTier(id, stars)}" aria-hidden="true"></span>`;
+  const scene = item.slot === "entrance" || item.slot === "victory";
+  return `<span class="raid-cosmetic-preview shop-look-preview is-effect-only${scene ? " is-scene" : ""}" data-cosmetic="${id}"${item.slot === "frame" ? ` data-frame-stars="${stars}"` : ""} data-tier="${cosmeticTier(id, stars)}" aria-hidden="true"></span>`;
 }

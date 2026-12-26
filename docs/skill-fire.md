@@ -61,6 +61,18 @@ ways to them for a skill. Lumiwick's rings go through `lanternRing`
 - Low draws fewer flames, lower ones, and no dark edge. Reduce motion stands
   still on one picture and fades. Neither is ever without its fire.
 
+## Its smoke
+
+Smoke is soft puffs (`fx.soft`) in the two grays of `SMOKE` (`fire/smoke.ts`),
+never `fillCircle`: a flat disc shows its hard edge, and a row of them reads as a
+string of beads. Give `fx.soft` a `depth` to put it behind a fighter or a flame.
+
+Behind something that falls burning, call `smokeTrail(fx, …)` every frame, and on
+for `HANGS` seconds after it lands. A puff hangs where it was left, swells and
+thins out, and each is as long as what was fallen since the one before, so they
+join into one trail however fast it falls. Low leaves fewer and longer puffs. It
+thins out over a face.
+
 ## What it leaves in the floor
 
 Once a fire is out, its burn stays a moment, drawn by the shared floor marks

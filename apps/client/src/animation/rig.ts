@@ -1340,7 +1340,8 @@ export class FighterRig {
       };
       const neck = head.y;
       ownMove?.(stage);
-      if (seated) seatPose(this.character, stage, seated);
+      if (seated)
+        seatPose(this.character, stage, seated, skinOfSuffix(this.suffix));
       // Nothing leaves the body: the head stays on its neck (it may sink,
       // never lift) and barely tilts; a headpiece drawn across the head
       // (gills, ears) never widens off it.
@@ -2265,7 +2266,14 @@ export class FighterRig {
         sceneSize: this.sceneSize,
         fighting: this.fightingFor,
         knockedOut: state === "defeat" && this.fxState !== "defeat",
-        ultimate: skill === 3 && this.lastProgress < 0.3 && progress >= 0.3,
+        // A wind-up holds the same pose, but nothing has gone off yet.
+        ultimate:
+          skill === 3 &&
+          !this.controller.windingUp &&
+          this.lastProgress < 0.3 &&
+          progress >= 0.3,
+        ultimateWindingUp: this.controller.ultimateWindsUp(pose, now),
+        ultimateAt: this.controller.ultimateAt,
         ambient: pose.ambient !== false,
         plain: pose.plain,
         held,

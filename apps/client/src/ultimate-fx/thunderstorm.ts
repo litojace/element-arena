@@ -102,7 +102,7 @@ const storms = new WeakMap<Phaser.Scene, Map<string, Storm>>();
 /** A storm none of whose zones was drawn for this long is over. */
 const GONE = 180;
 /** How long its cloud then takes to thin out (ms). */
-const THINS = 420;
+const THINS = 560;
 
 function stormOf(scene: Phaser.Scene, z: Zone): Storm {
   const fx = fxFor(scene);
@@ -162,7 +162,13 @@ function float(scene: Phaser.Scene, storm: Storm) {
       time: fx.reduced ? 0 : fx.time,
     });
     if (fx.lavish)
-      rain(fx, storm, skyAt(scene, storm.y), left * Math.min(1, age / 300));
+      // Out before the cloud is: no rain falls from an empty sky.
+      rain(
+        fx,
+        storm,
+        skyAt(scene, storm.y),
+        smoothstep(0.6, 1, left) * Math.min(1, age / 300),
+      );
   });
 }
 
@@ -170,6 +176,7 @@ function float(scene: Phaser.Scene, storm: Storm) {
 const BELLY = 18;
 /** Slanting rain under the cloud, each drop ending in a small splash. */
 function rain(fx: Fx, storm: Storm, sky: number, alpha: number) {
+  if (alpha <= 0) return;
   for (let i = 0; i < 22; i++) {
     const t = fx.time / (300 + 120 * hash(i)) + hash(i * 5),
       k = t % 1,
