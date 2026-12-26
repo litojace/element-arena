@@ -189,5 +189,23 @@ export const PYRANDA_FIGHTS: Record<string, Fight> = {
   },
   "pyranda-storm": STORM,
   // The same storm for the Reel's cover, with room for a line over its head.
-  "pyranda-cover": { ...STORM, path: [[0, 315, 508, 610]] },
+  // The first one gets away to the side: nobody lies in the picture's middle.
+  "pyranda-cover": {
+    ...STORM,
+    path: [[0, 315, 508, 610]],
+    actors: STORM.actors.map((actor) =>
+      actor.name === "coily"
+        ? {
+            ...actor,
+            health: undefined,
+            falls: undefined,
+            acts: [
+              { at: 0.4, run: [385, 590] },
+              { at: 2.15, run: [452, 625] },
+              { at: 2.65, look: [452, 900] },
+            ],
+          }
+        : actor,
+    ),
+  },
 };

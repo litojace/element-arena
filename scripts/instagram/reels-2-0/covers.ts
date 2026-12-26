@@ -15,7 +15,7 @@ type Cover = {
 
 /** By Reel, chosen by eye. */
 export const COVERS: Record<string, Cover> = {
-  "3-pyranda": { film: "pyranda-cover", frame: 87 },
+  "3-pyranda": { film: "pyranda-cover", frame: 86 },
   "5-terradon": {
     film: "terradon-wake",
     frame: 129,
