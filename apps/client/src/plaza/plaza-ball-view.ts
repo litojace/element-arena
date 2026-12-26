@@ -31,10 +31,13 @@ import {
   type Way,
 } from "../../../../packages/shared/src/plaza-ball";
 import {
+  PITCH_HOLD,
+  PITCH_JOB,
   WalkLog,
   botAim,
   pitchMatch,
   stepPitch,
+  type PitchJob,
   type PitchKick,
   type PitchMatch,
   type PitchPerson,
@@ -45,6 +48,8 @@ export const BALL_VIEW = {
   replay: 1000,
   /** What the news moved glides in with this time constant (s). */
   ease: 0.09,
+  /** … and a pitch bot with this one, its speed changing as smoothly. */
+  botEase: 0.09,
   /** … and past this it is another place altogether: go there (px). */
   jump: 420,
   /** Your own steps kept (ms), and how often the older ones go. */
@@ -67,6 +72,23 @@ interface Glide {
   x: number;
   y: number;
 }
+/** A bot's: it goes on at the speed it was drawn at and takes up the news's
+ * from there. (Gliding as the ball does, it jerked on with each news.) */
+interface BotGlide extends Glide {
+  vx: number;
+  vy: number;
+}
+/** That glide `dt` seconds on: a spring that doesn't swing. */
+function glideOn(g: BotGlide, dt: number) {
+  const w = 1 / BALL_VIEW.botEase,
+    k = Math.exp(-w * dt),
+    ax = g.vx + w * g.x,
+    ay = g.vy + w * g.y;
+  g.x = (g.x + ax * dt) * k;
+  g.y = (g.y + ay * dt) * k;
+  g.vx = ax * k - w * g.x;
+  g.vy = ay * k - w * g.y;
+}
 
 export class PlazaBallView {
   /** The match at your own moment (ms on your step clock). */
@@ -77,7 +99,7 @@ export class PlazaBallView {
   private offered = false;
   /** Drawn less where it is: what the last news moved, on its way in. */
   private vis: Glide = { x: 0, y: 0 };
-  private botVis = new Map<number, Glide>();
+  private botVis = new Map<number, BotGlide>();
   private others: PitchPerson[] = [];
   /** You as the match asks for you, and all of you (set by the news). */
   private readonly mine: PitchPerson = {
@@ -148,7 +170,7 @@ export class PlazaBallView {
       bots: (p?.bots ?? [])
         // (A server not yet replaced still benches some: they don't play.)
         .filter(([, , benched]) => !benched)
-        .map(([id, side, , bx, by, sx, sy, rest, keeper]) => ({
+        .map(([id, side, , bx, by, sx, sy, rest, keeper, job, kept]) => ({
           id,
           side,
           keeper: !!keeper,
@@ -156,10 +178,15 @@ export class PlazaBallView {
           stick: { x: sx, y: sy },
           aim: { x: 0, y: 0 },
           rest,
+          job: (job ?? PITCH_JOB.goes) as PitchJob,
+          kept: kept ?? 0,
         })),
       last: p?.last || null,
       shy: p?.shy ? { id: p.shy[0], left: p.shy[1] } : null,
-      think: p?.think ?? 0,
+      // (An older server's bots, who have no jobs, think another way.)
+      think: p?.bots.some((b) => b[9] === undefined)
+        ? PITCH_HOLD
+        : (p?.think ?? 0),
       shots: p?.shots ?? 0,
     };
     this.others = (p?.players ?? []).map(([id, , rules]) =>
@@ -198,7 +225,12 @@ export class PlazaBallView {
       const gx = w.x - bot.body.x,
         gy = w.y - bot.body.y;
       if (Math.hypot(gx, gy) < BALL_VIEW.jump)
-        this.botVis.set(bot.id, { x: gx, y: gy });
+        this.botVis.set(bot.id, {
+          x: gx,
+          y: gy,
+          vx: w.vx - bot.body.vx,
+          vy: w.vy - bot.body.vy,
+        });
     }
     this.started = true;
   }
@@ -216,10 +248,7 @@ export class PlazaBallView {
     const k = Math.exp(-dt / BALL_VIEW.ease);
     this.vis.x *= k;
     this.vis.y *= k;
-    for (const g of this.botVis.values()) {
-      g.x *= k;
-      g.y *= k;
-    }
+    for (const g of this.botVis.values()) glideOn(g, dt);
   }
 
   /** The ball as drawn, `rest` seconds past your last whole step. */
@@ -241,6 +270,8 @@ export class PlazaBallView {
         id,
         x: body.x + (g?.x ?? 0) + body.vx * rest,
         y: body.y + (g?.y ?? 0) + body.vy * rest,
+        vx: body.vx + (g?.vx ?? 0),
+        vy: body.vy + (g?.vy ?? 0),
       };
     });
   }

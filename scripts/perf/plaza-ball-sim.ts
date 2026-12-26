@@ -96,6 +96,9 @@ export interface BallOptions {
   /** The person's game (`play`): shoot or boot it at once; take care, walk
    * it into the open and shoot only from near; or only keep the ball. */
   style?: "shoots" | "careful" | "keeps";
+  /** Who is at the pitch (`play`): 0, you stand beside it and watch; 1, you
+   * play (the default); 2, and so does a friend, on a link of their own. */
+  people?: 0 | 1 | 2;
 }
 export interface BallResult extends PitchCrowd {
   kicks: number;
@@ -159,6 +162,42 @@ const GOAL = {
   FAR_GOAL = { x: PLAZA_PITCH.x0, y: GOAL.y, behind: -20 },
   MID_X = (GOAL.x + FAR_GOAL.x) / 2;
 
+/** A second person: runs at the ball and shoots at the nearer goal, give or
+ * take a person's hand. */
+function joinFriend(world: PlazaWorld, random: () => number) {
+  const profile = { title: null, titleColor: null, level: null, skin: null };
+  world.join(
+    "friend",
+    "acc-friend",
+    { ...profile, name: "Friend", character: "voltkit" },
+    T0,
+    2,
+  );
+  Object.assign(world.bodyOf("friend")!, {
+    x: PLAZA_PITCH.x1 - 150,
+    y: PLAZA_PITCH.y0 + 60 + random() * 300,
+  });
+}
+function friendPlays(
+  world: PlazaWorld,
+  ball: PlazaBall,
+  t: number,
+  random: () => number,
+) {
+  const me = world.bodyOf("friend")!,
+    x = ball.x - me.x,
+    y = ball.y - me.y,
+    d = Math.hypot(x, y) || 1;
+  world.input("friend", d < 30 ? 0 : x / d, d < 30 ? 0 : y / d);
+  // They look at it, and shoot, about once a second.
+  if (d > 60 || t % 1000 > 1000 / PLAZA.tick) return;
+  const goal = ball.x > MID_X ? GOAL : FAR_GOAL,
+    a =
+      Math.atan2(goal.y - ball.y, goal.x + goal.behind - ball.x) +
+      (random() - 0.5) * 0.5;
+  world.kick("friend", Math.cos(a), Math.sin(a));
+}
+
 export function playBall(o: BallOptions): BallResult {
   const oneWay = o.oneWay ?? 40,
     jitter = o.jitter ?? 10,
@@ -192,8 +231,10 @@ export function playBall(o: BallOptions): BallResult {
     match = pitch.match;
   if (o.drill === "shots") match.bots = [];
   const body = world.bodyOf("me")!;
-  body.x = PLAZA_PITCH.x0 + 150;
+  const watches = o.people === 0;
+  body.x = PLAZA_PITCH.x0 + (watches ? -45 : 150);
   body.y = GOAL.y;
+  if (o.people === 2) joinFriend(world, random);
 
   /** The server's ball at each of its ticks, on its own clock (ms). */
   const truth: { t: number; x: number; y: number; lock: number }[] = [];
@@ -219,6 +260,7 @@ export function playBall(o: BallOptions): BallResult {
         for (const play of up.take(next)) play();
         continue;
       }
+      if (o.people === 2) friendPlays(world, match.ball, nextTick, random);
       for (const e of world.step(1 / PLAZA.tick, T0 + nextTick))
         if (e.type === "goal" && e.key === "me" && meant()) {
           goals++;
@@ -326,6 +368,8 @@ export function playBall(o: BallOptions): BallResult {
   const decide = (t: number) => {
     const still = { x: 0, y: 0, dash: false };
     if (t < waitTo) return still;
+    // (Somebody looking on has walked there: the server knows their clock.)
+    if (watches) return t < waitTo + 100 ? { ...still, x: -1 } : still;
     // On the way in: a person holds the stick through the ball.
     if (run && t < run.until) return { ...run.stick, dash: false };
     run = null;
