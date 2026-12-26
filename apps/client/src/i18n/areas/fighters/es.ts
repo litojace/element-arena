@@ -201,7 +201,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.stars.unlockAt": "Se abre con {wins} victorias",
   "fighters.stars.max": "Nivel máximo ganado.",
   "fighters.stars.clears": "{have}/{need} victorias",
-  "fighters.play.ultimateTitle": "Definitiva (Etapa III)",
+  "fighters.play.own": "{slot}: esta skin trae la suya. Pulsa para verla.",
   "fighters.yourLook": "Tu estilo",
   "fighters.yourLook.title": "Volver al estilo que llevas",
   "fighters.state.equipped": "Equipado",

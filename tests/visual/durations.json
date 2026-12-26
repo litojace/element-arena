@@ -966,7 +966,7 @@
   "lobby-ready.spec.ts › every Raids picture and every font load after the lift": 6.2,
   "lobby-ready.spec.ts › the screens' code is in before the curtain lifts": 7.9,
   "lobby-rig-edges.spec.ts › no fighter is cut at its canvas's edge while greeting: bubble-entrance, portal-entrance, smoke-entrance": 12.4,
-  "lobby-rig-edges.spec.ts › no fighter is cut at its canvas's edge while greeting: candy-entrance, galaxy-entrance, retro-entrance": 21.4,
+  "lobby-rig-edges.spec.ts › no fighter is cut at its canvas's edge while greeting: candy-entrance, galaxy-entrance, retro-entrance": 26.2,
   "lobby-rig-edges.spec.ts › no fighter is cut at its canvas's edge while greeting: festival-entrance, garden-entrance, winter-entrance": 13.4,
   "lobby-rig-edges.spec.ts › no fighter is cut at its canvas's edge while greeting: nova-entrance, trails-end-entrance, season-tide-entrance": 11.9,
   "lobby-rig-edges.spec.ts › no fighter is cut at its canvas's edge while greeting: rainbow-entrance, lightning-strike, firefall": 15.1,

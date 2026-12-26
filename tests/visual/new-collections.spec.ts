@@ -275,7 +275,17 @@ for (const size of SIZES.filter(
           // picture, 0.25 of the whole tile), and most of
           // the stage the player sees, both feet on it: a phone's stage
           // shows less of the canvas than it holds, and until 4 Dec 2026
-          // it cut the arch's feet and clouds off (stageSideZoom).
+          // it cut the arch's feet and clouds off (stageSideZoom). Since 25
+          // Dec 2026 the arch is wider than a phone's stage, so it plays over
+          // the list there (screens/wide-stage.ts): the tile shows again, and
+          // can be tapped, once it is over.
+          const room = page.locator(".fit-room"),
+            listBack = () =>
+              expect(room).not.toHaveAttribute("data-wide-stage", /./, {
+                timeout: 20_000,
+              });
+          await listBack();
+          const own = (await page.locator(".fit-stage").boundingBox())!;
           expect(
             await greenSpan(
               page,
@@ -289,19 +299,24 @@ for (const size of SIZES.filter(
           // tile again restarts the stage at 0) and looks a second in,
           // when the arch has grown and not yet rolled up (ARCH in
           // collection-fx.ts: grown by 0.34 s, rolls up from 1.45 s).
-          const shown = (await page.locator(".fit-stage").boundingBox())!;
+          // On a phone it is wider than its whole stage was (there it had to
+          // fit in it, 0.7 of its width).
           let picture = Buffer.alloc(0);
           await expect
             .poll(
               async () => {
+                await listBack();
                 await tile.click();
                 await page.waitForTimeout(1000);
+                const shown = (await page.locator(".fit-stage").boundingBox())!;
                 picture = await page.screenshot({ clip: shown });
-                return greenSpan(page, picture);
+                return (
+                  ((await greenSpan(page, picture)) * shown.width) / own.width
+                );
               },
-              { timeout: 30_000, intervals: [0] },
+              { timeout: 60_000, intervals: [0] },
             )
-            .toBeGreaterThan(0.6);
+            .toBeGreaterThan(size.phone ? 1 : 0.6);
           // The outer band comes down inside the stage on both sides, with
           // room to spare: about 0.07 of the stage's width each side (cut
           // off, it ran to the edge's last pixel, 0.004). Its landing

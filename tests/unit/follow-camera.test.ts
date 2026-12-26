@@ -275,6 +275,8 @@ it("widens the phone PvP view while preserving projection and court boundaries",
     "old",
     16,
     false,
+    0,
+    1.65,
   );
   const wide = new FollowCamera().update(
     844,
@@ -468,6 +470,8 @@ it("stands a focus at its first spot the court lets the view reach (a round's br
     "k",
     16,
     true,
+    0,
+    1.65,
   );
   const screenY = (v: typeof view) => (450 - v.y) * v.zoomY + 780 / 2;
   expect(screenY(view) / 780).toBeCloseTo(0.8, 2);

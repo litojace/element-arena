@@ -145,11 +145,19 @@ const notesOut = (page: Page) =>
   );
 
 /**
- * The pixels both a star and a note paint: each drawn alone over the bare
- * stamps, then compared, so a mark's real shape counts, not its line box.
+ * The pixels both a star and a note paint: each drawn alone on a plain sheet,
+ * then compared, so a mark's real shape counts, not its line box. On the sheet
+ * and not on the stamps: Chromium may smooth a turned stamp's round edge
+ * otherwise when it paints it again, and in 3 of 40 runs two pixels of an edge
+ * passed for a star over a note.
  */
 async function starsOnNotes(page: Page) {
   const list = page.locator(".pf-stamps");
+  const sheet = await page.addStyleTag({
+    content: `.pf-stamps { background: #fff !important }
+      .pf-stamps .story-stamp { border-color: transparent !important;
+        background: none !important; box-shadow: none !important }`,
+  });
   const shot = async (note: boolean, star: boolean) => {
     await list.evaluate(
       (el, on) => {
@@ -170,6 +178,7 @@ async function starsOnNotes(page: Page) {
     await shot(false, true),
   ];
   await shot(true, true);
+  await sheet.evaluate((style) => (style as HTMLStyleElement).remove());
   return page.evaluate(async (shots) => {
     const [bare, note, star] = await Promise.all(
       shots.map(async (png) => {

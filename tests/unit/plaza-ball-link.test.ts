@@ -46,7 +46,9 @@ describe("a shot in Orb Ball, seen over a real link", () => {
         client: oldBallClient,
         ...link,
         seed: 7,
-        count: 60,
+        // As many as BEFORE: over 60, chance alone moves the goals by a
+        // quarter from one seed to the next.
+        count: 200,
       });
       expect(r.gapMean).toBeLessThan(BEFORE[name].gapMean);
       expect(r.gapP95).toBeLessThan(BEFORE[name].gapP95);
