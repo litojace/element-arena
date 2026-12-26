@@ -14,6 +14,7 @@ import {
   type Kit,
   onBackX,
 } from "./modern-designs";
+import { strap, strappedAcross } from "./carry-strap";
 import { threadedLamp } from "./hung-lights";
 import { bladeLine, lanternSpot, poleInHand } from "./legend-details";
 import { backLoop } from "./pole-loop";
@@ -1269,10 +1270,20 @@ export const HUA: Record<CharacterId, Design> = {
           ),
         )
         .join("");
-    if (k.side && redesignOf(k.id)) k.put("wings", basket(onBackX(k, 9), 8));
+    const ribbon = "#3a8a4a";
+    if (k.side && redesignOf(k.id)) {
+      // Its strap runs round the outside and in behind the body.
+      const x = onBackX(k, 9),
+        round = `M${x - k.side * 6.5} ${k.T + 12}L${x + k.side * 14} ${k.T + 11}`;
+      k.put("wings", basket(x, 8) + strap(k, "basket", round, ribbon));
+    }
     if (k.back) {
       backUnder(k, coat);
-      k.put("scarf", basket(k.C, 14));
+      k.put(
+        "scarf",
+        basket(k.C, 14) +
+          strappedAcross(k, "basket", [k.C, k.T + 12], 17, ribbon),
+      );
     } else {
       k.put(
         "body",
