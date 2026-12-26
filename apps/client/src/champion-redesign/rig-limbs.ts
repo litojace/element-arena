@@ -227,8 +227,9 @@ export function settleTail(
   tail: Pick<Limb, "rotation">,
   dir: Facing,
 ) {
-  // From behind the tail lies on the other side: down is the other way.
-  const down = dir === "up" ? -1 : 1;
+  // Facing right and from behind the tail is on the other side: down is the
+  // other way.
+  const down = dir === "right" || dir === "up" ? -1 : 1;
   const turn = tail.rotation * down,
     most = turn > 0 ? tailDrop : tailLift;
   if (most) tail.rotation = most * Math.tanh(tail.rotation / most);

@@ -2,6 +2,9 @@
 whichever were taken.
 
     python3 scripts/costumes-2-0/game/sheets.py <pictures folder> <out folder>
+
+The skins are the ones the Lobby pictures were taken of; a court setting with
+no pictures is left out.
 """
 
 import sys
@@ -11,9 +14,10 @@ from PIL import Image, ImageDraw, ImageFont
 
 VERSIONS = {"today": "Before", "pick": "New"}
 VIEWS = ["front", "side", "back"]
-CHAMPIONS = ["voltkit", "tidefin", "glacelle"]
-# Where the three stand in each court's screenshot, right of the player.
-COURTS = {"lantern-yard": (873, 375, 1233, 515), "frostbite-lake": (873, 300, 1233, 440)}
+# Where the first skin stands in each court's screenshot, right of the player,
+# and the room each one takes.
+COURTS = {"lantern-yard": (873, 375), "frostbite-lake": (873, 300)}
+ROOM = (116, 140)
 SETTINGS = {
     "high": "High",
     "medium": "Medium",
@@ -49,8 +53,15 @@ def taken(source):
     return found
 
 
-def court_sheet(source, court, setting, zoom, versions):
-    box = COURTS[court]
+def worn(source):
+    """The skins the folder holds Lobby pictures of."""
+    names = (p.stem.removeprefix("lobby-").rsplit("-", 1)[0] for p in source.glob("lobby-*.png"))
+    return sorted(set(names), reverse=True)
+
+
+def court_sheet(source, court, setting, zoom, versions, skins):
+    left, top = COURTS[court]
+    box = (left, top, left + ROOM[0] * len(skins), top + ROOM[1])
     size = ((box[2] - box[0]) * zoom, (box[3] - box[1]) * zoom)
     rows = [
         [
@@ -68,30 +79,36 @@ def court_sheet(source, court, setting, zoom, versions):
     return grid(rows, size, len(VIEWS))
 
 
-def lobby_sheet(source, versions):
+def lobby_sheet(source, versions, skins):
     size = (LOBBY_STAGE[2] - LOBBY_STAGE[0], LOBBY_STAGE[3] - LOBBY_STAGE[1])
     rows = [
         [
             (
-                f"{champion.capitalize()}: {name}",
-                Image.open(source / f"lobby-{champion}-{version}.png")
+                f"{skin}: {name}",
+                Image.open(source / f"lobby-{skin}-{version}.png")
                 .convert("RGB")
                 .crop(LOBBY_STAGE),
             )
             for version, name in versions
         ]
-        for champion in CHAMPIONS
+        for skin in skins
     ]
     return grid(rows, size, len(versions))
 
 
 def main(source, out):
     out.mkdir(parents=True, exist_ok=True)
-    versions = taken(source)
+    versions, skins = taken(source), worn(source)
     for court in COURTS:
         for setting in SETTINGS:
-            court_sheet(source, court, setting, 2, versions).save(out / f"court-{court}-{setting}.png")
-    lobby_sheet(source, versions).save(out / "lobby.png")
+            shown = [
+                v for v in versions if (source / f"{court}-{v[0]}-{setting}-front.png").exists()
+            ]
+            if shown:
+                court_sheet(source, court, setting, 2, shown, skins).save(
+                    out / f"court-{court}-{setting}.png"
+                )
+    lobby_sheet(source, versions, skins).save(out / "lobby.png")
 
 
 if __name__ == "__main__":

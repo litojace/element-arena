@@ -1,4 +1,5 @@
 import { turnedRound } from "./one-side";
+import { strappedAcross } from "./carry-strap";
 import { backLoop } from "./pole-loop";
 import { redesignOf } from "../champion-redesign/registry";
 import { inPawOr, putInPaw, type PropSpot } from "./arm-seat";
@@ -869,7 +870,8 @@ const DETAILS: Details = {
           k.circle(k.C, k.T + 6, 1.4, "#5aff7a", "none", 0),
           0,
           "#5aff7a",
-        ),
+        ) +
+        strappedAcross(k, "jetpack", [k.C, k.T + 18], 15.5, "#5a6078"),
     );
   },
   // Hot-Rod Racer: chrome-rimmed goggles with amber lenses, rivets and a

@@ -18,6 +18,7 @@ import {
   poleInHand,
   putInMalletPaw,
 } from "./legend-details";
+import { backLoop } from "./pole-loop";
 import { hatOn, skullTop, wrapBand, wrapBandLine } from "./head-fit";
 
 /**
@@ -1119,7 +1120,9 @@ export const HAN: Record<CharacterId, Design> = {
         k.circle(k.C, k.T + 16, 13, "#c8402e", k.ink, 0.8) +
           k.circle(k.C, k.T + 16, 9.4, "#f0e0c0", k.ink, 0.6) +
           cloudScroll(k, k.C + 2, k.T + 16, 3, "#3a6ad0") +
-          k.line(`M${k.C - 13} ${k.T + 16}H${k.C + 13}`, GOLD_D, 0.6),
+          k.line(`M${k.C - 13} ${k.T + 16}H${k.C + 13}`, GOLD_D, 0.6) +
+          // Its rim's foot is held on the robe, between the wings.
+          backLoop(k, [k.C, k.T + 28], 0, "#2a4a7a"),
       );
     } else {
       k.put("body", torso(k, robe, git(k, "#2a4a7a", "#5a7ad0", 16)));

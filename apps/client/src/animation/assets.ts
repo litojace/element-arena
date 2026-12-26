@@ -308,11 +308,14 @@ export interface LumeLayer {
   key: string;
   kind: LumeKind;
   phase: number;
+  /** A Mythical's (`livingLight`, skins/tailored/glow.ts): only where the
+   * graphics level has room for it. */
+  living?: true;
 }
 /** Light layers by the part texture they sit on. */
 export const lumeLayers = new Map<string, LumeLayer[]>();
 const LUME =
-  /<g class="lume" data-lume="(pulse|blink|chase|twinkle)" data-i="(\d+)"/g;
+  /<g class="lume" data-lume="(pulse|blink|chase|twinkle)" data-i="(\d+)"( data-living)?/g;
 /**
  * The glow's region is the whole picture (userSpaceOnUse), never a share of
  * the glowing piece's own box: a flat piece (a halo's ellipse, a few units
@@ -443,7 +446,7 @@ export function lumeDrawings(
     const kind = m[1] as LumeKind;
     const phase = kind === "pulse" ? 0 : +m[2] % 2;
     const key = `~lume-${kind}${phase}`;
-    found.set(key, { key, kind, phase });
+    found.set(key, { key, kind, phase, ...(m[3] && { living: true }) });
   }
   const viewBox = VIEW_BOX.exec(svg)?.[1];
   if (!viewBox)
@@ -624,7 +627,7 @@ function borrows(
   if (!plain || !isMirrorOf(own, plain, dir, other)) return false;
   if (!tailored && (worn || !holdsMirror(own))) return false;
   const suffix = skinSuffix(id, look),
-    { box: b, originY } = partLayout(id, part, other, look),
+    { box: b } = partLayout(id, part, other, look),
     { x, y } = partLayout(id, part, dir, look),
     ownKey = rigKey(id, dir, part, suffix);
   if (worn) wornLayers.add(ownKey);
@@ -632,8 +635,9 @@ function borrows(
     key: rigKey(id, other, part, suffix),
     width: b[2],
     height: b[3],
+    // Both about this view's own joint: from behind a wing's is lower.
     originX: mirroredOrigin(b, x * 2 + 100),
-    originY,
+    originY: (y * 2 + 130 - b[1]) / b[3],
     x,
     y,
     flipX: true,

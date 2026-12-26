@@ -7,8 +7,8 @@ export interface Fight {
   mode: "duel" | "teams" | "ffa";
   court: string;
   cast: CharacterId[];
-  /** What they wear, in the cast's order (the first wins), at its last stage. */
-  skins?: { name: string; ids: string[] };
+  /** What they wear, in the cast's order (the first wins), at its last stage or this one. */
+  skins?: { name: string; ids: string[]; stage?: number };
   /**
    * They stand in a row from here on, clear of the court's props and the
    * controls, and look at the player, to the left and away: no fight.
@@ -49,7 +49,7 @@ export const GOLDMEND: Fight[] = FIGHTS.map((fight) => ({
 export const looksOf = ({ cast, skins }: Fight): RigLook[] =>
   cast.map((id, i) => {
     const skin = skins?.ids[i],
-      look = skin ? { skin, stage: 3 } : null;
+      look = skin ? { skin, stage: skins?.stage ?? 3 } : null;
     return { key: id + skinSuffix(id, look), id, look };
   });
 export const nameOf = ({ mode, court, skins }: Fight) =>
