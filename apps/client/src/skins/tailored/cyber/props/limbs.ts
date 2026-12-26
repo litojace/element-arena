@@ -13,9 +13,12 @@ import type { Kit, TailoredLayers, TailorView } from "../../types";
 import { CHROME, enamel, INK, RUBBER } from "./paint";
 
 const n = (v: number) => +v.toFixed(1);
-/** The hose of an arm between its joints. */
-const ribs = (spots: readonly SpinePoint[]) => {
-  const rounds = bars(spots.filter((_, i) => i > 1 && i % 2 === 0));
+/** The hose of an arm between its joints, as far down as its cuff begins. */
+const ribsTo = (share: number) => (spots: readonly SpinePoint[]) => {
+  const cuffFrom = (spots.length - 1) * (1 - share);
+  const rounds = bars(
+    spots.filter((_, i) => i > 1 && i % 2 === 0 && i < cuffFrom - 1),
+  );
   return line(rounds, RUBBER.deep, 2.2) + line(rounds, RUBBER.light, 0.7, 0.7);
 };
 /** The chrome ring its paw turns in. */
@@ -35,7 +38,7 @@ export const robotSleeve = (
   ink: INK,
   ease: [2.4, 2.4, 4],
   crush: 0,
-  worn: ribs,
+  worn: ribsTo(share),
   cuff: { fabric: enamel(paint), share, line: trim, worn: wristRing },
 });
 /** Where the near arm turns in profile: at rest, and raised to strike. */

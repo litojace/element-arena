@@ -7,6 +7,15 @@ import { MYSTOWL } from "./mystowl";
 import { TERRADON } from "./terradon";
 import { DUSKVEIL } from "./duskveil";
 import { COILEMUR } from "./coilemur";
+import { PYRANDA } from "./pyranda";
+import { GLACELLE } from "./glacelle";
+import { HALCYRA } from "./halcyra";
+import { SUNBARA } from "./sunbara";
+import { ASTRABUN } from "./astrabun";
+import { WOMBOLDER } from "./wombolder";
+import { SHADOPUS } from "./shadopus";
+import { PANGROVE } from "./pangrove";
+import { MOSSLOTH } from "./mossloth";
 import { VOLTKIT } from "./voltkit";
 
 /** Cyber Mecha, drawn anew for 2.0: a toy robot each, and every one has a job. */
@@ -20,4 +29,13 @@ export const CYBER: Readonly<Record<string, TailoredCostume>> = {
   "terradon-tank-mk2": TERRADON,
   "duskveil-phantom-os": DUSKVEIL,
   "coilemur-tesla-frame": COILEMUR,
+  "pyranda-afterburner": PYRANDA,
+  "glacelle-cryo-unit": GLACELLE,
+  "halcyra-sniper-drone": HALCYRA,
+  "sunbara-solar-mech": SUNBARA,
+  "astrabun-warp-unit": ASTRABUN,
+  "wombolder-bulldozer": WOMBOLDER,
+  "shadopus-stealth-mk": SHADOPUS,
+  "pangrove-scaleroller": PANGROVE,
+  "mossloth-treehugger": MOSSLOTH,
 };
