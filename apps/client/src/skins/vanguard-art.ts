@@ -180,15 +180,15 @@ export const VANGUARD_DESIGNS = {
 export const VANGUARD_KEEP_CREST: readonly CharacterId[] = [
   "cindrake",
   "lumoth",
-  "halcyra",
   "glacelle",
   "pangrove",
 ];
 /**
  * What the redesigned suits (modern-vanguard.ts) draw in place of: the
  * scarf, and the head-top piece except for the crests that are part of the
- * champion (Cindrake's flame, Lumoth's and Halcyra's crests, Glacelle's ice,
- * Pangrove's sprout). The champions keep their own weapons.
+ * champion (Cindrake's flame, Lumoth's crest, Glacelle's ice, Pangrove's
+ * sprout). Halcyra's sights come off: its crest is a layer of its own. The
+ * champions keep their own weapons.
  */
 export const vanguardReplaces = (
   id: CharacterId,
@@ -203,7 +203,11 @@ export const VANGUARD_ART: Record<string, SkinArt> = Object.fromEntries(
     return [
       `${id}-nova-vanguard`,
       {
-        palette: legendPalette(id, VANGUARD_TINTS[id], LEGEND_SECOND["nova-vanguard"][id]),
+        palette: legendPalette(
+          id,
+          VANGUARD_TINTS[id],
+          LEGEND_SECOND["nova-vanguard"][id],
+        ),
         accessories: ["modern-vanguard"],
         replaces: vanguardReplaces(id),
         trail: {
@@ -224,9 +228,13 @@ export const VANGUARD_ART: Record<string, SkinArt> = Object.fromEntries(
         vanguard: id,
         signature: `${id}-nova-vanguard`,
         // Takes off the held piece its design re-forges (legend-details).
-        ...(id === "tidefin" || id === "pyranda" || id === "duskveil" ? { heldOff: true } : {}),
+        ...(id === "tidefin" || id === "pyranda" || id === "duskveil"
+          ? { heldOff: true }
+          : {}),
         // Astrabun's mallet becomes a comet staff (legend-details-vanguard.ts).
-        ...(id === "astrabun" ? { weapon: { handle: "#9fb4d0", head: "#1c2850", covered: "head" } } : {}),
+        ...(id === "astrabun"
+          ? { weapon: { handle: "#9fb4d0", head: "#1c2850", covered: "head" } }
+          : {}),
       } satisfies SkinArt,
     ];
   }),

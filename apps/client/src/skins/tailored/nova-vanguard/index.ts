@@ -2,6 +2,12 @@ import type { TailoredCostume } from "../types";
 import { AURALYNX } from "./auralynx";
 import { CINDRAKE } from "./cindrake";
 import { LUMOTH } from "./lumoth";
+import { TERRADON } from "./terradon";
+import { DUSKVEIL } from "./duskveil";
+import { COILEMUR } from "./coilemur";
+import { PYRANDA } from "./pyranda";
+import { GLACELLE } from "./glacelle";
+import { HALCYRA } from "./halcyra";
 import { MYSTOWL } from "./mystowl";
 import { TIDEFIN } from "./tidefin";
 import { VOLTKIT } from "./voltkit";
@@ -14,4 +20,10 @@ export const NOVA_VANGUARD: Readonly<Record<string, TailoredCostume>> = {
   "auralynx-nova-vanguard": AURALYNX,
   "lumoth-nova-vanguard": LUMOTH,
   "mystowl-nova-vanguard": MYSTOWL,
+  "terradon-nova-vanguard": TERRADON,
+  "duskveil-nova-vanguard": DUSKVEIL,
+  "coilemur-nova-vanguard": COILEMUR,
+  "pyranda-nova-vanguard": PYRANDA,
+  "glacelle-nova-vanguard": GLACELLE,
+  "halcyra-nova-vanguard": HALCYRA,
 };

@@ -20,6 +20,7 @@ export const FURS = {
     deep: "#8a4e22",
     ink: "#160c05",
   },
+  pyranda: { lit: "#c0b89d", mid: "#d4664e", deep: "#b21809", ink: "#3a0803" },
   pangrove: { lit: "#a9c9b4", mid: "#45c187", deep: "#369769", ink: "#0a1e15" },
   mossloth: { lit: "#dcdad6", mid: "#94bccb", deep: "#789dab", ink: "#274550" },
 } as const satisfies Partial<Record<CharacterId, ClosedPaw["fur"]>>;
