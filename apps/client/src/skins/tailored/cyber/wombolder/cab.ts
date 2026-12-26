@@ -64,7 +64,7 @@ const roof = (k: Kit) =>
 const lamp = (k: Kit, wide: number) =>
   line("M0 9V3", INK, 7) +
   line("M0 9V3", CHROME.base, 3.8) +
-  softLight(k, [0, -4, 15], LIME) +
+  softLight(k, [0, -4, 11], LIME) +
   group(
     dot(0, 0, 7.6, 7.6, INK) +
       dot(0, 0, 6, 6, CHROME.base) +
@@ -81,8 +81,8 @@ const AT: Record<RedesignView, string> = {
 export const cab = (k: Kit, dir: RedesignView) => {
   const lit =
     dir === "left"
-      ? group(lamp(k, 0.7), "translate(-26 -16)")
-      : group(lamp(k, 1), "translate(0 -18)");
+      ? group(lamp(k, 0.7), "translate(-26 -13) scale(.9)")
+      : group(lamp(k, 1), "translate(0 -14) scale(.9)");
   return (
     helmet(k, dir, CAB) + group((dir === "up" ? "" : lit) + roof(k), AT[dir])
   );

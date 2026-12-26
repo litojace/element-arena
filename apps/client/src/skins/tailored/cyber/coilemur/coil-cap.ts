@@ -13,7 +13,7 @@ const TURNS = [
   { y: -15.6, r: 6.2 },
 ];
 const coil = (k: Kit) =>
-  softLight(k, [0, -23, 19], ARC) +
+  softLight(k, [0, -23, 16], ARC) +
   line("M0 2V-22", INK, 7.6) +
   line("M0 2V-22", CHROME.base, 4.4) +
   TURNS.map(({ y, r }) => {
@@ -36,5 +36,5 @@ const CAP: Helmet = {
   ],
 };
 export const coilCap = (k: Kit, dir: RedesignView) =>
-  group(coil(k), `translate(${dir === "left" ? 103 : 100} 44)`) +
+  group(coil(k), `translate(${dir === "left" ? 103 : 100} 46)`) +
   helmet(k, dir, CAP);

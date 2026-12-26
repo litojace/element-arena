@@ -20,7 +20,7 @@ const dish = (k: Kit) =>
     path("M-14 -5Q-12 6.4 0 7Q12 6.4 14 -5Q0 1.6 -14 -5Z", OLIVE.light, "") +
       `<ellipse cx="0" cy="-5" rx="14" ry="5" fill="${SAND.base}"/>` +
       `<ellipse cx="0" cy="-4.4" rx="9.6" ry="2.9" fill="${SAND.deep}" opacity=".4" stroke="none"/>` +
-      softLight(k, [0, -15, 12], AMBER) +
+      softLight(k, [0, -15, 10], AMBER) +
       line("M0 -5V-13", INK, 3.8) +
       line("M0 -5V-13", CHROME.base, 1.7) +
       dot(0, -15, 4.2, 4.2, INK) +

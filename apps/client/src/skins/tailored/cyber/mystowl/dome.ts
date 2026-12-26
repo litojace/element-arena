@@ -37,17 +37,16 @@ export const thinkingCap = (k: Kit, dir: RedesignView) => {
     { head: "mystowl", brow: 62, nape: 68, tall: 0, thick: 0 },
     dir,
   )(1);
-  const [a, b] = [edge[1], edge[edge.length - 2]],
+  const [a, b] = [edge[0], edge[edge.length - 1]],
     mid = (a[0] + b[0]) / 2,
     half = (b[0] - a[0]) / 2,
     low = (a[1] + b[1]) / 2,
     top = 31;
   // Clear glass: from behind, its works are seen the other way round.
   const side = dir === "up" ? -1 : 1;
-  const run = edge.slice(1, -1),
-    foot = smooth([...run].reverse(), false).replace("M", "L");
-  const glass = `M${a[0]} ${a[1]}C${a[0] - 1} ${low - 24} ${mid - half * 0.62} ${top} ${mid} ${top}C${mid + half * 0.62} ${top} ${b[0] + 1} ${low - 24} ${b[0]} ${b[1]}${foot}Z`;
-  const rim = smooth(run, false);
+  const foot = smooth([...edge].reverse(), false).replace("M", "L");
+  const glass = `M${a[0]} ${a[1]}C${a[0] - 2} ${low - 24} ${mid - half * 0.62} ${top} ${mid} ${top}C${mid + half * 0.62} ${top} ${b[0] + 2} ${low - 24} ${b[0]} ${b[1]}${foot}Z`;
+  const rim = smooth(edge, false);
   return `<g data-hat="worn">${
     path(glass, "#dff8ff", ' fill-opacity=".62" stroke="none"') +
     group(cog(9, BRASS.base), `translate(${mid - 8.4 * side} 48) rotate(12)`) +
@@ -79,7 +78,7 @@ export const thinkingCap = (k: Kit, dir: RedesignView) => {
     line(rim, BRASS.base, 3.8) +
     rivets(
       BRASS,
-      run.filter((_: Pt, i) => i % 2 === 0),
+      edge.filter((_: Pt, i) => i % 2 === 0),
       1.2,
     )
   }</g>`;
