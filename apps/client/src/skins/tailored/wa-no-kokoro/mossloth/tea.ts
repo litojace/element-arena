@@ -29,42 +29,48 @@ export const OUT: Record<"front" | "side", SleevedArm> = {
   front: {
     spine: [
       [112, 119.6, 6.4],
-      [123, 122, 7.6],
-      [133, 129, 7.2],
-      [139, 139, 6],
+      [120.2, 121.4, 7.6],
+      [127.8, 126.7, 7.2],
+      [132.2, 134.2, 6],
     ],
     wrist: 1,
   },
   side: {
     spine: [
       [88, 119, 6.4],
-      [79, 122, 7],
-      [70, 128, 6.8],
-      [65, 137, 5.6],
+      [81.2, 121.2, 7],
+      [74.5, 125.8, 6.8],
+      [70.8, 132.5, 5.6],
     ],
     wrist: 1,
   },
 };
-const sleeves = sleevesPawOut(SLEEVE, { front, side, long: 0.76, out: OUT });
+const sleeves = sleevesPawOut(SLEEVE, {
+  front,
+  side,
+  long: 0.54,
+  longNear: 0.61,
+  out: OUT,
+});
 
 interface Held {
   whisk: { foot: Pt; tip: Pt; wrist: Pt };
 }
 const HELD: Record<RedesignView, Held> = {
   down: {
-    whisk: { foot: [137, 171], tip: [161, 133], wrist: [135, 145] },
+    whisk: { foot: [132.2, 154.8], tip: [156.2, 116.8], wrist: [133.1, 133.4] },
   },
   left: {
-    whisk: { foot: [101, 170], tip: [66, 133], wrist: [98, 148] },
+    whisk: { foot: [105.4, 160.4], tip: [70.4, 123.4], wrist: [101.8, 141] },
   },
   up: {
-    whisk: { foot: [63, 171], tip: [39, 133], wrist: [65, 145] },
+    whisk: { foot: [67.8, 154.8], tip: [43.8, 116.8], wrist: [66.9, 133.4] },
   },
 };
 /** The bowl stands on the open palm of the other. */
 const OFFERED: Record<"down" | "left", OnPalm> = {
-  down: { palm: [48, 154], wrist: [59.6, 138] },
-  left: { palm: [47, 155], wrist: [62, 137] },
+  down: { palm: [58.7, 144.6], wrist: [66.3, 133.2] },
+  left: { palm: [58.6, 144.7], wrist: [67.8, 132.5] },
 };
 /** From the middle of the bowl's mouth down to its foot. */
 const BOWL_TALL = 13.4;
@@ -77,14 +83,11 @@ const inPaws = (view: TailorView): TailoredLayers => {
   const stirs = (arm: HandOf["arm"]) =>
     closedOn(
       { dir, arm },
-      { ...PAW, ...gripOn(foot, tip, WHISK_GRIP), wrist, size: 1.05 },
+      { ...PAW, ...gripOn(foot, tip, WHISK_GRIP), wrist },
       (k) => slungProp("whisk", teaWhisk(k, foot, tip)),
     );
-  const offers = onOpenPalm(
-    view,
-    OFFERED,
-    { ...PAW, size: 0.95 },
-    (k, [x, y]) => slungProp("bowl", teaBowl(k, [x, y - BOWL_TALL])),
+  const offers = onOpenPalm(view, OFFERED, PAW, (k, [x, y]) =>
+    slungProp("bowl", teaBowl(k, [x, y - BOWL_TALL])),
   );
   return {
     ...offers,

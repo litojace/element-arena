@@ -10,11 +10,11 @@ import type { RedesignView } from "../../../../champion-redesign/registry";
 import { clothFill, fabric } from "../../fabric";
 import { fold, headShade } from "../../folds";
 import { holding } from "../../holding";
-import { endingAt, pairOfSleeves } from "../../pair-of-sleeves";
+import { sleevesPawOut } from "../../paw-out";
 import { trousersOf } from "../../trousers";
 import type { Kit, TailoredCostume } from "../../types";
 import { garment, GOWN, sideOf, type Side } from "../garment";
-import { stickInPaw } from "../held";
+import { ASIDE, stickInPaw } from "../held";
 import { garland } from "../props/embroidery";
 import { dahlia, marigold, SCARLET, VIOLET } from "../props/flowers";
 import { AMBER, monarch, NIGHT, ORANGE, RUST, SPOT } from "../props/monarch";
@@ -29,19 +29,15 @@ const BLACK = fabric("cotton", "#33242e", {
   CREAM = fabric("cotton", "#fff1d8", { light: "#ffffff", deep: "#c29a90" }),
   FLAME = fabric("cotton", ORANGE, { light: "#ffd08a", deep: RUST });
 
-const { front, side, far } = ARM_POSES.lumoth;
-const sleeves = pairOfSleeves(
+const { front, side } = ARM_POSES.lumoth;
+const sleeves = sleevesPawOut(
   {
     fabric: CREAM,
     ink: INK,
     ease: [2.6, 3, 3.6],
     cuff: { fabric: FLAME, share: 0.16, line: NIGHT },
   },
-  {
-    front: endingAt(front, 0.74),
-    near: endingAt(side, 0.74),
-    far: endingAt(far, 0.72),
-  },
+  { front, side, long: 0.74 },
 );
 /** The quechquémitl: a cape of two cloths joined, one point before and one behind. */
 const CAPE: Record<Side, { shape: string; edge: readonly Pt[] }> = {
@@ -137,23 +133,33 @@ const cape = (k: Kit, dir: RedesignView) => {
 const PAW = {
   fur: { lit: "#f2d6b4", mid: "#dfac90", deep: "#ce8c7e", ink: INK },
 };
-const sprig = stickInPaw("sprig", PAW, (_, long) => {
-  const needles = Array.from({ length: 11 }, (__, i) => {
-    const y = -long * 0.42 - i * ((long * 0.6) / 11),
-      wide = 13 - i * 0.8;
-    return `M0 ${y.toFixed(1)}L${-wide} ${(y - 7).toFixed(1)}M0 ${y.toFixed(1)}L${wide} ${(y - 7).toFixed(1)}`;
-  }).join("");
-  const stem = `M0 0V${-long}`;
-  return (
-    line(stem + needles, INK, 6) +
-    line(needles, "#1f7a4d", 3.4) +
-    line(needles, "#7fd08a", 1, 0.8) +
-    line(stem, "#8a5230", 3) +
-    line(`M-.8 0V${-long}`, "#d29a66", 0.9) +
-    group(monarch(0.92), `translate(-1 ${-long * 0.72}) rotate(-14)`) +
-    group(monarch(0.72), `translate(2 ${-long - 2}) rotate(16)`)
-  );
-});
+/** In profile it leans further ahead: its needles are wide, and stay off the mouth. */
+const SPRIG = {
+  ...ASIDE,
+  left: { ...ASIDE.left, foot: [75.3, 149.2], top: [5.4, 102.1] },
+} satisfies typeof ASIDE;
+const sprig = stickInPaw(
+  "sprig",
+  PAW,
+  (_, long) => {
+    const needles = Array.from({ length: 11 }, (__, i) => {
+      const y = -long * 0.42 - i * ((long * 0.6) / 11),
+        wide = 13 - i * 0.8;
+      return `M0 ${y.toFixed(1)}L${-wide} ${(y - 7).toFixed(1)}M0 ${y.toFixed(1)}L${wide} ${(y - 7).toFixed(1)}`;
+    }).join("");
+    const stem = `M0 0V${-long}`;
+    return (
+      line(stem + needles, INK, 6) +
+      line(needles, "#1f7a4d", 3.4) +
+      line(needles, "#7fd08a", 1, 0.8) +
+      line(stem, "#8a5230", 3) +
+      line(`M-.8 0V${-long}`, "#d29a66", 0.9) +
+      group(monarch(0.92), `translate(-1 ${-long * 0.72}) rotate(-14)`) +
+      group(monarch(0.72), `translate(2 ${-long - 2}) rotate(16)`)
+    );
+  },
+  SPRIG,
+);
 
 /**
  * Lumoth "Monarca": one of the monarchs that winter in the firs of Michoacán,

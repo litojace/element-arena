@@ -24,8 +24,18 @@ const relay = stickInPaw(
   "relay-baton",
   PAW,
   {
-    down: { foot: [62, 163], top: [36, 119], at: [55, 151], wrist: [63, 137] },
-    left: { foot: [64, 163], top: [30, 126], at: [56, 151], wrist: [66, 137] },
+    down: {
+      foot: [68.5, 157.9],
+      top: [42.5, 113.9],
+      at: [61.5, 145.9],
+      wrist: [69.5, 131.9],
+    },
+    left: {
+      foot: [69.8, 158],
+      top: [35.8, 121],
+      at: [61.8, 146],
+      wrist: [71.8, 132],
+    },
   },
   baton,
 );

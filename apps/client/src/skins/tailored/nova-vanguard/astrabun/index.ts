@@ -17,7 +17,7 @@ const sleeves = pairOfSleeves(
     crush: 0.8,
   },
   {
-    front: endingAt(hold!, 0.7),
+    front: endingAt(hold!, 0.63),
     left: endingAt(front, 0.7),
     near: endingAt(holdSide!, 0.7),
   },

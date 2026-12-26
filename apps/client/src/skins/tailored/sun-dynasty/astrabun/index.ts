@@ -24,7 +24,7 @@ const sleeves = pairOfSleeves(
     cuff: { fabric: GILT, share: 0.2, line: TURQUOISE },
   },
   {
-    front: endingAt(hold!, LENGTH),
+    front: endingAt(hold!, 0.62),
     left: endingAt(front, LENGTH),
     near: endingAt(holdSide!, LENGTH),
   },

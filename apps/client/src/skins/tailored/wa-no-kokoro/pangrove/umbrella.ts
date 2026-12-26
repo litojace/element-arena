@@ -45,30 +45,30 @@ interface Held {
 }
 const HELD: Record<RedesignView, Held> = {
   down: {
-    foot: [61, 163],
-    up: [66, 84],
-    paw: [62, 151],
+    foot: [67.5, 157.9],
+    up: [72.5, 78.9],
+    paw: [68.5, 145.9],
     lean: 4,
-    wrist: [62, 140],
+    wrist: [68.5, 134.9],
   },
   left: {
-    foot: [56, 155],
-    up: [112, 89],
-    paw: [63, 148],
+    foot: [61.8, 150],
+    up: [117.8, 84],
+    paw: [68.8, 143],
     lean: 38,
-    wrist: [65, 139],
+    wrist: [70.8, 134],
   },
   up: {
-    foot: [139, 163],
-    up: [134, 84],
-    paw: [138, 151],
+    foot: [132.5, 157.9],
+    up: [127.5, 78.9],
+    paw: [131.5, 145.9],
     lean: -4,
-    wrist: [138, 140],
+    wrist: [131.5, 134.9],
   },
 };
 const handle = (view: TailorView): TailoredLayers => {
   const { foot, up, paw, lean, wrist } = HELD[view.dir];
-  return inPawOut(view, { ...PAW, at: paw, lean, wrist, size: 0.95 }, () =>
+  return inPawOut(view, { ...PAW, at: paw, lean, wrist }, () =>
     slungProp("wagasa-handle", shaft(foot, up, INK)),
   );
 };

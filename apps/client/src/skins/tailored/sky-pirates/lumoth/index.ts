@@ -25,8 +25,8 @@ const held = hungInPaw(
   "lantern",
   PAW,
   {
-    down: { at: [54, 143], wrist: [63, 136] },
-    left: { at: [56, 143], wrist: [66, 136] },
+    down: { at: [60.5, 137.9], wrist: [69.5, 130.9] },
+    left: { at: [61.8, 138], wrist: [71.8, 131] },
   },
   (k) => lantern(k, INK, LAMP),
 );
