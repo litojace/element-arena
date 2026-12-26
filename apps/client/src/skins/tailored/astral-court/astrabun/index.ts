@@ -9,25 +9,26 @@ import { diadem, type Diadem } from "../kit/diadem";
 import { bound, corded } from "../kit/trim";
 import { velvet } from "../kit/velvet";
 
-/** A new moon, lying on its back. */
+/** A new moon lying on its back, both its edges. */
 const CRESCENT: Constellation = {
   dots: [
-    [-8.6, -5, 1.5],
-    [-6, 2.4, 1.6],
-    [0, 5.6, 2.1],
-    [6, 2.4, 1.6],
-    [8.6, -5, 1.5],
+    [-8.4, -5.4, 1.3],
+    [-6.6, 2.8, 1.7],
+    [0, 6.8, 2.2],
+    [6.4, 2.2, 1.4],
+    [8.6, -5, 1.6],
+    [0.6, 0.6, 1.2],
   ],
-  runs: [[0, 1, 2, 3, 4]],
+  runs: [[0, 1, 2, 3, 4, 5, 0]],
 };
 const DIADEM: Diadem = {
   head: "astrabun",
   brow: 68,
   nape: 76,
   crystals: [
-    { round: 0, tall: 17, wide: 10.6, cut: "drop" },
-    { round: -18, tall: 12.6, wide: 9, cut: "drop", lean: -6 },
-    { round: 18, tall: 12.6, wide: 9, cut: "drop", lean: 6 },
+    { round: 0, tall: 14, wide: 10.4, cut: "drop" },
+    { round: -18, tall: 11, wide: 9, cut: "drop", lean: -6 },
+    { round: 18, tall: 11, wide: 9, cut: "drop", lean: 6 },
     { round: -36, tall: 9, wide: 8, cut: "drop", lean: -12 },
     { round: 36, tall: 9, wide: 8, cut: "drop", lean: 12 },
   ],

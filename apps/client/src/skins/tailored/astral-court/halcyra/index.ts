@@ -13,16 +13,21 @@ import { bound } from "../kit/trim";
 import { velvet } from "../kit/velvet";
 
 const WAISTCOAT = cutTo({ hem: 150, wide: [33, 32], sag: 7 });
-/** A bird on the wind, wings wide. */
+/** A bird on the wind, banking: two wings, its head and its tail. */
 const GLIDER: Constellation = {
   dots: [
-    [-12, -4.6, 1.5],
-    [-5.4, -2.6, 1.6],
-    [0, 3.6, 2.1],
-    [5.4, -2.6, 1.6],
-    [12, -4.6, 1.5],
+    [-12, -1.6, 1.3],
+    [-5.6, -4.6, 1.7],
+    [0, 0, 2.2],
+    [5, -5.8, 1.4],
+    [11, -7, 1.2],
+    [-3, 5, 1.3],
+    [5.4, 2.8, 1.6],
   ],
-  runs: [[0, 1, 2, 3, 4]],
+  runs: [
+    [0, 1, 2, 3, 4],
+    [5, 2, 6],
+  ],
 };
 const DIADEM: Diadem = {
   head: "halcyra",

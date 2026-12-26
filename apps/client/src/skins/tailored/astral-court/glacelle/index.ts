@@ -32,9 +32,9 @@ const DIADEM: Diadem = {
   brow: 68,
   nape: 76,
   crystals: [
-    { round: 0, tall: 23, wide: 8.6 },
-    { round: -15, tall: 14, wide: 7, lean: -6 },
-    { round: 15, tall: 14, wide: 7, lean: 6 },
+    { round: 0, tall: 17, wide: 8 },
+    { round: -15, tall: 11, wide: 7, lean: -6 },
+    { round: 15, tall: 11, wide: 7, lean: 6 },
   ],
 };
 

@@ -11,16 +11,21 @@ import { velvet } from "../kit/velvet";
 
 /** A bell from the shoulders to the feet. */
 const GOWN = cutTo({ hem: 167, wide: [47, 43], sag: 4.4 });
-/** A ribbon of northern light, up and down once. */
+/** A ribbon of northern light, one end of it blown loose. */
 const RIBBON: Constellation = {
   dots: [
-    [-12, 3, 1.5],
-    [-6.6, -3.4, 1.8],
-    [-0.4, 0.6, 1.4],
-    [5.4, 4, 1.5],
-    [11.6, -3.6, 2],
+    [-13, 2.6, 1.4],
+    [-7.4, -2.4, 1.9],
+    [-2, 0, 1.3],
+    [3.6, 4.4, 1.6],
+    [8.4, 1, 1.3],
+    [13, -4.4, 2.1],
+    [-3.6, -7.6, 1.2],
   ],
-  runs: [[0, 1, 2, 3, 4]],
+  runs: [
+    [0, 1, 2, 3, 4, 5],
+    [1, 6],
+  ],
 };
 const DIADEM: Diadem = {
   head: "lumoth",

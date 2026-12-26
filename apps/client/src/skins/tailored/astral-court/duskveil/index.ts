@@ -19,13 +19,14 @@ const ROUND = drape([
 /** The bright edge that is left when one thing passes before another. */
 const ECLIPSE: Constellation = {
   dots: [
-    [3.4, -8.4, 1.5],
-    [-3.6, -5.2, 1.7],
-    [-6.4, 0.6, 2.1],
-    [-3.6, 6.4, 1.7],
-    [3.4, 9.4, 1.5],
+    [4, -8.8, 1.3],
+    [-3.6, -5.6, 1.8],
+    [-7, 0.6, 2.2],
+    [-3.8, 6.6, 1.4],
+    [4.2, 9.4, 1.6],
+    [-1.2, 0.8, 1.2],
   ],
-  runs: [[0, 1, 2, 3, 4]],
+  runs: [[0, 1, 2, 3, 4, 5, 0]],
 };
 const DIADEM: Diadem = {
   head: "duskveil",

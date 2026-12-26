@@ -25,7 +25,7 @@ const DIADEM: Diadem = {
   brow: 68,
   nape: 77,
   dip: 2,
-  crystals: [{ round: 4, tall: 23, wide: 13, cut: "leaf", lean: 34 }],
+  crystals: [{ round: 4, tall: 18, wide: 12, cut: "leaf", lean: 34 }],
 };
 const { front, side, far } = ARM_POSES.coilemur;
 const sleeves = pairOfSleeves(

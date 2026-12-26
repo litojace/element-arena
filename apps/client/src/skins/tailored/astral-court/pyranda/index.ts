@@ -24,9 +24,9 @@ const DIADEM: Diadem = {
   brow: 68,
   nape: 76,
   crystals: [
-    { round: 0, tall: 16, wide: 10 },
-    { round: -20, tall: 12, wide: 8.6, lean: -8 },
-    { round: 20, tall: 12, wide: 8.6, lean: 8 },
+    { round: 0, tall: 13.6, wide: 9.6 },
+    { round: -20, tall: 10.6, wide: 8.4, lean: -8 },
+    { round: 20, tall: 10.6, wide: 8.4, lean: 8 },
   ],
 };
 const sleeves = foldedSleeves({

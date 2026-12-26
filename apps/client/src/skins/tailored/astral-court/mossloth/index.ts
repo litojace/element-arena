@@ -9,16 +9,21 @@ import { velvet } from "../kit/velvet";
 import { sash, wrapped } from "../kit/wrap";
 
 const ROBE = cutTo({ hem: 163, wide: [42, 39] });
-/** Night and day in even measure: a beam, and the same on each side. */
+/** Night and day in even measure: two little knots on one thread. */
 const BALANCE: Constellation = {
   dots: [
-    [0, -6.4, 1.9],
-    [-9, -3.4, 1.5],
-    [9, -3.4, 1.5],
-    [-9, 5, 2],
-    [9, 5, 2],
+    [-10, -3.4, 1.3],
+    [-9, 4.6, 2.1],
+    [-3.4, 0.8, 1.4],
+    [3.6, -0.6, 1.4],
+    [9, -5, 2],
+    [10, 3.4, 1.3],
   ],
-  runs: [[3, 1, 0, 2, 4]],
+  runs: [
+    [0, 1, 2, 0],
+    [2, 3],
+    [3, 4, 5, 3],
+  ],
 };
 const DIADEM: Diadem = {
   head: "mossloth",

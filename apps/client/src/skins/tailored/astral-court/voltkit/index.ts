@@ -47,15 +47,21 @@ const EDGES: Record<RedesignView, string> = {
   left: "M74.4 142Q92 147 103 168.4Q120 172.4 137.6 166.4M85 143.6Q82 126 84 108",
   up: "M63 166.4Q79 172.6 95.6 170.4L100 146L104.4 170.4Q121 172.6 137 166.4",
 };
-/** A bolt, bent twice. */
+/** A small storm cloud and the tail of rain under it. */
 const BOLT: Constellation = {
   dots: [
-    [2.6, -9, 1.7],
-    [-4.4, -1.6, 1.5],
-    [3.4, 0.6, 2.1],
-    [-2, 8.8, 1.6],
+    [-7.6, -0.6, 1.5],
+    [-3.4, -6.4, 1.9],
+    [3, -7.6, 1.3],
+    [7.6, -2.2, 2.1],
+    [0.4, 0.8, 1.4],
+    [-2.4, 5.4, 1.2],
+    [-1, 10, 1.6],
   ],
-  runs: [[0, 1, 2, 3]],
+  runs: [
+    [0, 1, 2, 3, 4, 0],
+    [4, 5, 6],
+  ],
 };
 const DIADEM: Diadem = {
   head: "voltkit",
@@ -63,9 +69,9 @@ const DIADEM: Diadem = {
   nape: 77,
   dip: 1.6,
   crystals: [
-    { round: 0, tall: 22, wide: 11.6 },
-    { round: -24, tall: 13, wide: 9, lean: -14 },
-    { round: 24, tall: 13, wide: 9, lean: 14 },
+    { round: 0, tall: 15, wide: 10 },
+    { round: -24, tall: 11.4, wide: 8.6, lean: -10 },
+    { round: 24, tall: 11.4, wide: 8.6, lean: 10 },
   ],
 };
 const { front, side, far } = ARM_POSES.voltkit;

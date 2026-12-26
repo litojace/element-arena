@@ -41,9 +41,9 @@ const DIADEM: Diadem = {
   nape: 78,
   dip: 3,
   crystals: [
-    { round: -27, tall: 14, wide: 8.4, lean: -20, cut: "leaf" },
-    { round: 27, tall: 14, wide: 8.4, lean: 20, cut: "leaf" },
-    { round: 0, tall: 19, wide: 11 },
+    { round: -27, tall: 11.4, wide: 8, lean: -20, cut: "leaf" },
+    { round: 27, tall: 11.4, wide: 8, lean: 20, cut: "leaf" },
+    { round: 0, tall: 15, wide: 10 },
   ],
 };
 

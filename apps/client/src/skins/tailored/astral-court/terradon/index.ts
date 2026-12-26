@@ -42,16 +42,20 @@ const FALLS: readonly (readonly Pt[])[] = [
     [126, 168],
   ],
 ];
-/** A range: a high peak, a pass, a lower one. */
+/** A range: a high peak, a lower one, and a river from the pass. */
 const RANGE: Constellation = {
   dots: [
-    [-13, 5, 1.6],
-    [-5, -6, 2.1],
-    [0.6, 1.4, 1.5],
-    [6, -3.4, 1.8],
-    [13, 5, 1.6],
+    [-14, 5, 1.4],
+    [-6.4, -6.4, 2.3],
+    [-1, 0.4, 1.3],
+    [4.4, -2.2, 1.7],
+    [12.4, 4, 1.4],
+    [0.8, 7, 1.2],
   ],
-  runs: [[0, 1, 2, 3, 4]],
+  runs: [
+    [0, 1, 2, 3, 4],
+    [2, 5],
+  ],
 };
 const DIADEM: Diadem = {
   head: "terradon",
