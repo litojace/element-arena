@@ -191,7 +191,7 @@ import {
 } from "../spire-art";
 import type { SpireCourtRig, SpireCourtView } from "../spire-court-rig";
 import { stormTarget } from "../storm-twins-controls";
-import { escapeAim } from "../touch-escape-aim";
+import { escapeAim, heldEscapeAim, type HeldEscape } from "../touch-escape-aim";
 import { drawTargetReticle, type Targetable } from "../target-lock";
 import { skillInSlot, skillOfKind } from "./owned-moves";
 import { hiddenFrom, linkedPair } from "./stealth";
@@ -1052,7 +1052,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
     return who && who.hp > 0 ? { x: who.x, y: who.y } : undefined;
   }
   /** An escape pressed on a phone: where, and until when (ms). */
-  private escapeHold?: { at: { x: number; y: number }; until: number };
+  private escapeHold?: HeldEscape & { until: number };
   /**
    * The aim of a skill pressed on a phone with the stick pushed away from
    * the enemy (touch-escape-aim.ts): picked at the press, kept while the
@@ -1083,11 +1083,16 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         seedlings,
       );
       this.escapeHold =
-        at && a ? { at, until: aimReadUntil(a, now) } : undefined;
+        at && a
+          ? { from: { x: me.x, y: me.y }, at, until: aimReadUntil(a, now) }
+          : undefined;
     }
-    if (this.escapeHold && now > this.escapeHold.until)
+    const hold = this.escapeHold;
+    if (!hold || now > hold.until) {
       this.escapeHold = undefined;
-    return this.escapeHold?.at;
+      return undefined;
+    }
+    return heldEscapeAim(hold, me);
   }
   /** Reused each frame for the enemies' places on the screen (setCovered). */
   private coverXs: number[] = [];
