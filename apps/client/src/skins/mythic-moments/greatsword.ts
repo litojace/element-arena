@@ -6,7 +6,7 @@ import {
   type Pt,
   type Stage,
 } from "../signature/shapes";
-import { STEEL } from "./void-stone";
+import { dot, STEEL, upright } from "./void-stone";
 import type { VoidTone } from "./void-tone";
 
 /** How long the sword is, tip to pommel. */
@@ -208,12 +208,9 @@ export function sword(
       for (const [i, v] of [21, 31, 41, 51].entries())
         if (up > v)
           for (const k of [-1, 1])
-            g.lineStyle(1.5 * s.u, tone.hot, 0.95).strokePoints(
-              pts([
-                [k * 1.5, v],
-                [k * 6, v + (i % 2 ? 4 : 0)],
-                [k * 6, v + (i % 2 ? 0 : 5)],
-              ]),
+            // A bar and a dot by turns, clear of the channel between them.
+            g.lineStyle(1.6 * s.u, tone.hot, 0.95).strokePoints(
+              pts(i % 2 ? dot(k * 5.6, v + 2.5) : upright(k * 5.6, v + 2.5, 3)),
             );
   }
   // Guard, grip, pommel.
