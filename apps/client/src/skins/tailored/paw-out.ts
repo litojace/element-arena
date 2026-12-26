@@ -15,6 +15,8 @@ interface Arms {
   front: SleevedArm;
   side: SleevedArm;
   long: number;
+  /** The near one's in profile, if it ends elsewhere. */
+  longNear?: number;
   /** The one held out, on the viewer's right; and the far one in profile. */
   out: Record<"front" | "side", SleevedArm>;
 }
@@ -24,18 +26,18 @@ export const HELD_OUT: Arms["out"] = {
   front: {
     spine: [
       [112, 119.6, 6.2],
-      [123, 122.4, 7.2],
-      [132, 130, 6.8],
-      [138, 140, 5.8],
+      [120.2, 121.7, 7.2],
+      [127, 127.4, 6.8],
+      [131.5, 134.9, 5.8],
     ],
     wrist: 1,
   },
   side: {
     spine: [
       [88, 120, 6.2],
-      [79, 124, 6.8],
-      [70, 131, 6.6],
-      [65, 140, 5.4],
+      [81, 124.4, 6.8],
+      [75.4, 129.6, 6.6],
+      [72, 134.4, 5.6],
     ],
     wrist: 1,
   },
@@ -43,10 +45,10 @@ export const HELD_OUT: Arms["out"] = {
 /** A garment's sleeves with that arm held out. */
 export const sleevesPawOut = (
   cut: SleeveCut,
-  { front, side, long, out = HELD_OUT }: ArmsOut,
+  { front, side, long, longNear = long, out = HELD_OUT }: ArmsOut,
 ) => {
   const resting = endingAt(front, long),
-    near = endingAt(side, long);
+    near = endingAt(side, longNear);
   const facing = pairOfSleeves(cut, {
       front: resting,
       left: out.front,
@@ -66,5 +68,7 @@ export const inPawOut = (
   held: (k: Kit) => string,
 ): TailoredLayers => {
   const arm = armsDir === "up" ? "armR" : "armL";
-  return { [arm]: closedOn({ dir, arm }, paw, (k) => heldUp(held(k))) };
+  return {
+    [arm]: closedOn({ dir, arm }, paw, (k) => heldUp(held(k))),
+  };
 };

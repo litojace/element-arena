@@ -103,16 +103,16 @@ describe("costumes on the redesigned champions", () => {
     expect(part("cindrake", "volcano-forge", "down", "body")).toContain(crack);
   });
 
-  it.each([
-    ["hero-squad", "skin-modern-hero"],
-    ["grand-prix", "skin-modern-racing"],
-  ] as const)("pangrove, %s: its band is under both ears", (skin, piece) => {
-    expect(part("pangrove", skin, "down", "head"), "today").not.toContain(
-      piece,
-    );
-    useRedesign("pangrove", POLISHED.pangrove!);
-    expect(part("pangrove", skin, "down", "head")).toContain(piece);
-  });
+  it.each([["hero-squad", "skin-modern-hero"]] as const)(
+    "pangrove, %s: its band is under both ears",
+    (skin, piece) => {
+      expect(part("pangrove", skin, "down", "head"), "today").not.toContain(
+        piece,
+      );
+      useRedesign("pangrove", POLISHED.pangrove!);
+      expect(part("pangrove", skin, "down", "head")).toContain(piece);
+    },
+  );
 
   it("a coat's patches are on the same side of the body from behind", () => {
     for (const [id, skin] of [

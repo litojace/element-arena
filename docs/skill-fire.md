@@ -61,6 +61,27 @@ ways to them for a skill. Lumiwick's rings go through `lanternRing`
 - Low draws fewer flames, lower ones, and no dark edge. Reduce motion stands
   still on one picture and fades. Neither is ever without its fire.
 
+## A column, and its two ends
+
+`fireColumn` stands on the floor with a painted foot. Whenever it is off the
+floor (coming down, drawn back up) pass `loose: true`: its end is then torn into
+tongues, where a foot in the air shows a flat cut. Keep it whole until it is
+nearly out of the picture: it is laid in lengths that lie over each other, and
+seen through, each overlap is a pale line. What falls out of the sky starts at
+`viewTop` (`ultimate-fx/view-top.ts`), over the picture on any screen.
+
+## Its smoke
+
+Smoke is soft puffs (`fx.soft`) in the two grays of `SMOKE` (`fire/smoke.ts`),
+never `fillCircle`: a flat disc shows its hard edge, and a row of them reads as a
+string of beads. Give `fx.soft` a `depth` to put it behind a fighter or a flame.
+
+Behind something that falls burning, call `smokeTrail(fx, …)` every frame, and on
+for `HANGS` seconds after it lands. A puff hangs where it was left, swells and
+thins out, and each is as long as what was fallen since the one before, so they
+join into one trail however fast it falls. Low leaves fewer and longer puffs. It
+thins out over a face.
+
 ## What it leaves in the floor
 
 Once a fire is out, its burn stays a moment, drawn by the shared floor marks

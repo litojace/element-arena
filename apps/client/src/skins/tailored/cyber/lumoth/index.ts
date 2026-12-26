@@ -19,12 +19,17 @@ const lamp = stickInPaw(
   "signal-lamp",
   PAW,
   {
-    down: { foot: [60, 163], top: [39, 126], at: [55, 152], wrist: [61, 139] },
+    down: {
+      foot: [66.5, 157.5],
+      top: [45.5, 120.5],
+      at: [61.5, 146.5],
+      wrist: [68.5, 133.9],
+    },
     left: {
-      foot: [65, 164],
-      top: [33, 137],
-      at: [55.6, 152],
-      wrist: [64, 139],
+      foot: [73, 156.5],
+      top: [41, 129.5],
+      at: [63.6, 144.5],
+      wrist: [70.8, 134],
     },
   },
   signalLamp,

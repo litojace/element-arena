@@ -22,10 +22,16 @@ const sleeves = jointed(
   KHAKI,
   side,
 );
-const kept = onPalm("sapling", PAW, sapling, {
-  down: { palm: [51, 154], wrist: [62, 139] },
-  left: { palm: [53, 154], wrist: [65, 139] },
-});
+const kept = onPalm(
+  "sapling",
+  PAW,
+  sapling,
+  {
+    down: { palm: [59.4, 145.6], wrist: [68.5, 133.9] },
+    left: { palm: [59.5, 147.1], wrist: [70.8, 134] },
+  },
+  { size: 0.86 },
+);
 const CAP: Helmet = {
   head: "mossloth",
   paint: MOSS,

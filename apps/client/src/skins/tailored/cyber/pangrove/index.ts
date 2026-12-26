@@ -19,12 +19,17 @@ const waved = stickInPaw(
   "paddle",
   PAW,
   {
-    down: { foot: [57, 164], top: [33, 112], at: [51, 151], wrist: [62, 137] },
+    down: {
+      foot: [66.3, 158],
+      top: [35.2, 109.9],
+      at: [58.5, 146],
+      wrist: [68.5, 133.9],
+    },
     left: {
-      foot: [61, 164],
-      top: [25, 123],
-      at: [51.6, 152],
-      wrist: [66, 138],
+      foot: [74.4, 154.1],
+      top: [26.6, 127.8],
+      at: [61.5, 146],
+      wrist: [70.8, 134],
     },
   },
   paddle,

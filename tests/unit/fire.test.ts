@@ -61,7 +61,7 @@ describe("the four painted fires", () => {
   });
   it("has a column of molten fire and a bed of coals", () => {
     for (let i = 0; i < BEATS; i++)
-      for (const name of ["column", "footing", "breath"])
+      for (const name of ["column", "footing", "torn", "breath"])
         expect(FIRE_SHEETS.molten[`${name}-${i}`]).toBeDefined();
     for (let i = 0; i < BED_BEATS; i++)
       expect(FIRE_SHEETS.coals[`bed-${i}`]).toBeDefined();

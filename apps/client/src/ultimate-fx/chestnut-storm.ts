@@ -17,6 +17,7 @@ import {
 } from "../fx-kits";
 import { fireBed, flamesTogether, type Flame } from "../fire/burning";
 import { fireRing } from "../fire/ring";
+import { smokeTrail } from "../fire/smoke";
 import { burr, huskQuarter, roastedNut } from "./burr";
 import { drawnMemory } from "./drawn-memory";
 import { standHidingNoOne } from "./fighter-spots";
@@ -62,6 +63,8 @@ export const ROLLS = 1.34;
 const CRUMBLED = 0.45,
   CUTS = 8;
 
+/** Seconds from a mark to the burr that lands on it. */
+const fallOf = (z: Zone) => z.ability.tickDelay ?? 0.6;
 const creepOf = (a: Ability) => a.creep ?? { start: 160, step: 150, gap: 0.2 };
 
 /** Which way each storm was called, for its nuts to bounce along. */
@@ -173,8 +176,7 @@ function zone(g: G, z: Zone, progress: number, now: number) {
     kept = blasts.of(scene, z),
     born = z.born ?? z.until - z.ability.duration,
     life = Math.max(0.1, z.until - born),
-    delay = z.ability.tickDelay ?? 0.6,
-    k = Math.min(1, (lifeOf(z, progress) * life) / delay);
+    k = Math.min(1, (lifeOf(z, progress) * life) / fallOf(z));
   if (kept.landed) return;
   if (k >= 1) {
     // The burr is still whole in the frame it lands in.
@@ -207,15 +209,15 @@ const driftOf =
     x: z.x + 58 * (1 - k),
     y: z.y - 12 - high * (1 - k ** 2.1),
   });
+/** A step behind the burr, on the layer it stands on. */
+const FIRE_BEHIND = 1e-8;
+/** From over the top of the picture: it falls into view, never fades in. */
 const highOver = (z: Zone, sky: number) => Math.max(HIGH, z.y - sky);
 
-/** Seconds its smoke and the fire over it take to go once it is down. */
-const TRAIL_GOES = 0.22;
-/**
- * The fire over a burr `k` of its way down, and round heads of smoke hanging
- * where it has been; `left` 1 to 0 as they go.
- */
-function fireTrail(
+/** Seconds the fire over it takes to go once it is down. */
+const FIRE_GOES = 0.22;
+/** The fire over a burr `k` of its way down; `left` 1 to 0 as it goes. */
+function fireOver(
   fx: Fx,
   g: G,
   z: Zone,
@@ -227,17 +229,7 @@ function fireTrail(
   const drift = driftOf(z, high),
     p = drift(k),
     from = drift(Math.max(0, k - 0.1)),
-    fast = Math.min(1, k * 2.2),
-    heads = fx.lavish ? 6 : 3;
-  for (let i = heads; i >= 1; i--) {
-    const back = k - 0.042 * i - 0.05;
-    if (back <= 0) continue;
-    const q = drift(back),
-      size = (7 + 3.2 * i) * (0.8 + 0.4 * hash(i + z.id)),
-      fade = 0.62 * (1 - i / (heads + 1.5)) * left;
-    g.fillStyle(0x3a2c30, fade).fillCircle(q.x + 3, q.y - 14, size);
-    g.fillStyle(0x7b6766, fade).fillCircle(q.x, q.y - 17, size * 0.72);
-  }
+    fast = Math.min(1, k * 2.2);
   const burns = (off: number, wide: number, tall: number, seed: number) => ({
     x: p.x + off + (from.x - p.x) * 0.2,
     y: p.y + 12,
@@ -248,7 +240,7 @@ function fireTrail(
     tones: COALS,
     alpha: left,
     turn: Math.atan2(from.x - p.x, p.y - from.y),
-    depth: g.depth - 1e-8,
+    depth: g.depth - FIRE_BEHIND,
   });
   // One fire, streaming up off it: it wraps the burr and is torn away above.
   flamesTogether(fx, [
@@ -258,14 +250,22 @@ function fireTrail(
   ]);
 }
 
+/** The smoke it leaves on its way, `since` seconds after it was called down. */
+const smokeBehind = (fx: Fx, g: G, z: Zone, high: number, since: number) =>
+  smokeTrail(fx, {
+    at: (seconds) => driftOf(z, high)(seconds / fallOf(z)),
+    since,
+    falls: fallOf(z),
+    seed: z.id,
+    depth: g.depth - 2 * FIRE_BEHIND,
+  });
+
 /**
  * The burr on its way down, fire and smoke drawn out above it. It falls
  * behind whoever it falls on or past, so it never hides them.
  */
 function falling(fx: Fx, z: Zone, k: number, time: number, sky: number) {
   const high = highOver(z, sky),
-    // Where the picture reaches higher than that, it comes with a fade.
-    shown = Math.min(1, k * 10),
     p = driftOf(z, high)(k),
     g = fx.stand(
       standHidingNoOne(fx.fighters(), inBackOf(z.y), {
@@ -275,9 +275,12 @@ function falling(fx: Fx, z: Zone, k: number, time: number, sky: number) {
         bottom: p.y + RADIUS,
       }),
     );
-  if (!fx.reduced) fireTrail(fx, g, z, high, k, time, 1);
+  if (!fx.reduced) {
+    smokeBehind(fx, g, z, high, k * fallOf(z));
+    fireOver(fx, g, z, high, k, time, 1);
+  }
   fx.glow(p.x, p.y, 36, COALS.body, 0.3 + 0.25 * k);
-  burr(g, p.x, p.y, RADIUS, z.id + k * 7, k * k, shown);
+  burr(g, p.x, p.y, RADIUS, z.id + k * 7, k * k);
 }
 
 /** It lands: the husk splits, fire runs out to the true edge. */
@@ -338,16 +341,20 @@ function land(scene: Phaser.Scene, z: Zone) {
       );
     });
     if (t < 0.1) fx.glow(x, y - 8, 30, COALS.pale, 0.9 * (1 - t / 0.1));
-    if (t < TRAIL_GOES && !fx.reduced)
-      fireTrail(
-        fx,
-        fx.stand(inBackOf(y)),
-        z,
-        high,
-        1,
-        fx.time / 1000,
-        1 - smoothstep(0, TRAIL_GOES, t),
-      );
+    if (!fx.reduced) {
+      const behind = fx.stand(inBackOf(y));
+      smokeBehind(fx, behind, z, high, fallOf(z) + t);
+      if (t < FIRE_GOES)
+        fireOver(
+          fx,
+          behind,
+          z,
+          high,
+          1,
+          fx.time / 1000,
+          1 - smoothstep(0, FIRE_GOES, t),
+        );
+    }
     firesOut(fx, fire, r, t, z.id);
     husks(fx, x, y, t, quarters, lying, gone);
     if (!fx.reduced) nut(fx, x, y, hop, last, t, seconds, lying);

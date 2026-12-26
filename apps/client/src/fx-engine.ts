@@ -706,7 +706,10 @@ export class Fx {
       this.decor.push({ img, size: (radius * 2) / 128, sy: stretch });
   }
 
-  /** A soft normal-blend puff (solid flame body, smoke, dust) this frame. */
+  /**
+   * A soft normal-blend puff (solid flame body, smoke, dust) this frame: over
+   * the fighters of its band, or at a `depth` of its own (`stand`'s layers).
+   */
   soft(
     x: number,
     y: number,
@@ -714,6 +717,7 @@ export class Fx {
     color: number,
     alpha = 1,
     stretchY = 1,
+    depth = this.current.softDepth,
   ) {
     if (radius <= 0 || alpha <= 0) return;
     this.work.softs++;
@@ -724,7 +728,7 @@ export class Fx {
       this.softs.push(img);
     }
     img
-      .setDepth(this.current.softDepth)
+      .setDepth(depth)
       .setVisible(true)
       .setPosition(x, y)
       .setScale((radius * 2) / 128, ((radius * 2) / 128) * stretchY)

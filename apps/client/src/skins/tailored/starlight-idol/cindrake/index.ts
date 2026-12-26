@@ -6,7 +6,7 @@ import { stickInPaw, type HeldStick } from "../../alma-mexicana/held";
 import { clothFill, fabric } from "../../fabric";
 import { seam } from "../../folds";
 import { holding } from "../../holding";
-import { endingAt, pairOfSleeves } from "../../pair-of-sleeves";
+import { sleevesPawOut } from "../../paw-out";
 import { frontOf, openVest } from "../../stars-stripes/props/open-vest";
 import { seat } from "../../stars-stripes/props/seat";
 import { trousersOf } from "../../trousers";
@@ -27,20 +27,15 @@ const PAW = {
   fur: { lit: "#dbb2ed", mid: "#c17de0", deep: "#924cb2", ink: INK },
 };
 const LONG = 0.72;
-const { front, left, side, far } = ARM_POSES.cindrake;
-const sleeves = pairOfSleeves(
+const { front, side } = ARM_POSES.cindrake;
+const sleeves = sleevesPawOut(
   {
     fabric: CRIMSON,
     ink: INK,
     ease: [2.8, 3, 3.6],
     cuff: { fabric: GILT, share: 0.18, line: GILT.light },
   },
-  {
-    front: endingAt(front, LONG),
-    left: endingAt(left, LONG),
-    near: endingAt(side, LONG),
-    far: endingAt(far, LONG),
-  },
+  { front, side, long: LONG },
 );
 /** A stage microphone, its grille at the top. */
 const microphone = (k: Kit, long: number) => {
@@ -78,9 +73,24 @@ const microphone = (k: Kit, long: number) => {
   );
 };
 const MIC: Record<RedesignView, HeldStick> = {
-  down: { foot: [59, 165], top: [42, 121], at: [54, 152], wrist: [63, 141] },
-  left: { foot: [66, 162], top: [42, 124], at: [58.6, 150], wrist: [70, 140] },
-  up: { foot: [141, 165], top: [158, 121], at: [146, 152], wrist: [137, 141] },
+  down: {
+    foot: [64.5, 159],
+    top: [47.5, 115],
+    at: [59.5, 146],
+    wrist: [68.5, 135],
+  },
+  left: {
+    foot: [71.2, 154.5],
+    top: [47.2, 116.5],
+    at: [63.8, 142.5],
+    wrist: [70.8, 135],
+  },
+  up: {
+    foot: [135.5, 159],
+    top: [152.5, 115],
+    at: [140.5, 146],
+    wrist: [131.5, 135],
+  },
 };
 const mic = stickInPaw("microphone", PAW, microphone, MIC);
 

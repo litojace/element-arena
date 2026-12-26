@@ -15,10 +15,16 @@ const sleeves = jointed(
   GOLD,
   side,
 );
-const delivery = onPalm("battery", PAW, battery, {
-  down: { palm: [50, 156], wrist: [62, 140] },
-  left: { palm: [52, 156], wrist: [64, 140] },
-});
+const delivery = onPalm(
+  "battery",
+  PAW,
+  battery,
+  {
+    down: { palm: [58.9, 146.1], wrist: [68.5, 133.9] },
+    left: { palm: [63.5, 142.6], wrist: [70.8, 134] },
+  },
+  { size: 0.88 },
+);
 
 /**
  * Voltkit "Arc Unit": a courier robot with a letterbox in its chest and doors

@@ -18,8 +18,8 @@ const sleeves = pairOfSleeves(
     cuff: { fabric: RED, share: 0.16, line: "#ffe6d8" },
   },
   {
-    front: endingAt(front, 0.56),
-    left: endingAt(left, 0.56),
+    front: endingAt(front, 0.47),
+    left: endingAt(left, 0.47),
     near: endingAt(side, 0.56),
     far: endingAt(far, 0.56),
   },

@@ -20,7 +20,7 @@ export function ownSceneIn(slot: WornSlot | "champion", skin?: string | null) {
     /** The skin's: it is as rare as what brings it. */
     rarity: CHAMPION_SKIN_BY_ID[skin].rarity,
     /** Its still moment (cosmetic-fx-preview.ts draws it). */
-    picture: `<span class="raid-cosmetic-preview shop-look-preview is-effect-only" data-cosmetic="${ownSceneKey(slot, skin)}" aria-hidden="true"></span>`,
+    picture: `<span class="raid-cosmetic-preview shop-look-preview is-effect-only is-scene" data-cosmetic="${ownSceneKey(slot, skin)}" aria-hidden="true"></span>`,
   };
 }
 export type OwnSceneIn = NonNullable<ReturnType<typeof ownSceneIn>>;

@@ -19,10 +19,16 @@ const sleeves = jointed(
   PERIWINKLE,
   side,
 );
-const held = onPalm("prism", PAW, prism, {
-  down: { palm: [48, 157], wrist: [62, 140] },
-  left: { palm: [51, 157], wrist: [64, 140] },
-});
+const held = onPalm(
+  "prism",
+  PAW,
+  prism,
+  {
+    down: { palm: [57.5, 146.5], wrist: [68.5, 133.9] },
+    left: { palm: [61.4, 147], wrist: [70.8, 134] },
+  },
+  { size: 0.86 },
+);
 
 /**
  * Auralynx "Prism Mech": a surveyor robot, a level across its chest, its visor

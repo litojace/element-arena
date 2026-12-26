@@ -30,8 +30,18 @@ const inGear = stickInPaw(
   "gear-lever",
   PAW,
   {
-    down: { foot: [55, 164], top: [41, 124], at: [51, 152], wrist: [62, 137] },
-    left: { foot: [52, 165], top: [36, 126], at: [47, 153], wrist: [66, 138] },
+    down: {
+      foot: [62.5, 158],
+      top: [48.5, 118],
+      at: [58.5, 146],
+      wrist: [68.5, 133.9],
+    },
+    left: {
+      foot: [71.1, 154.8],
+      top: [45, 121.7],
+      at: [63, 144.6],
+      wrist: [70.8, 134],
+    },
   },
   lever,
 );
