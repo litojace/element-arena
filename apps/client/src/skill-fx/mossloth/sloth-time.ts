@@ -161,7 +161,7 @@ function bubble(
     seen = alpha * smoothstep(0, 0.06, age);
   fx.floorSolid
     .fillStyle(tones.sap, 0.08 * seen)
-    .fillEllipse(z.x, z.y, r * 2, r * 2 * SQ, 56);
+    .fillEllipse(z.x, z.y, r * 2, r * 2, 56);
   rim(fx, z, r, tones, seen);
   clock(fx, z, r, age, seen);
   // The bubble over it: a round skin and its shines, nothing across its middle.

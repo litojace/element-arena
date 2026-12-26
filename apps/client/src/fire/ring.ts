@@ -12,10 +12,8 @@ import type { FireTones } from "./tones";
 export interface Ring {
   x: number;
   y: number;
-  /** Its true edge: nothing stands on it or past it, but tips behind it. */
+  /** Its true edge, a circle: nothing stands on it or past it, but tips behind it. */
   r: number;
-  /** The floor's own squash: 1 where the court is seen from straight above. */
-  squash: number;
   /** How tall its flames are (px), and how much of that now (0 to 1). */
   tall: number;
   high?: number;
@@ -124,7 +122,7 @@ export function fireRing(fx: Fx, o: Ring) {
       out = Math.max(0, o.r - inside),
       x = o.x + Math.cos(a) * out,
       // The low fire lies before the flames it feeds.
-      y = o.y + Math.sin(a) * out * o.squash + (low ? 2 : 0),
+      y = o.y + Math.sin(a) * out + (low ? 2 : 0),
       under = o.ceiling === undefined ? tall : y - o.ceiling,
       asked = room ? room(x, y) : 1,
       // One with little room sinks and fades; one under a ceiling stays under.

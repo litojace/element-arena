@@ -18,7 +18,7 @@ import { fireRing } from "../../fire/ring";
 import { fireTones, type FireTones } from "../../fire/tones";
 import { flameTongue, flare } from "../../ultimate-fx/flames";
 import { floorEdge } from "../../ultimate-fx/floor-edge";
-import { SQ, footShade, onRing } from "../../ultimate-fx/solids";
+import { footShade, onRing } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
 import { scorched } from "../scorched";
 import { flicked, tailKindles, tailTip } from "./launch";
@@ -77,14 +77,14 @@ function mark(fx: Fx, z: Zone, k: number, tones: FireTones, alpha: number) {
       z.x,
       z.y,
       r * 2,
-      r * 2 * SQ,
+      r * 2,
       48,
     );
     g.fillStyle(tones.body, 0.2 * alpha).fillEllipse(
       z.x,
       z.y,
       r * 2 * k,
-      r * 2 * k * SQ,
+      r * 2 * k,
       48,
     );
     floorEdge(
@@ -130,7 +130,6 @@ function ringRunsOut(fx: Fx, z: Zone, burn: number, tones: FireTones) {
     y: z.y,
     // Reduce motion: it stands at the edge and fades.
     r: z.radius * (fx.reduced ? 0.92 : 0.3 + 0.62 * ease(burn)),
-    squash: SQ,
     tall: 46,
     high: tall,
     apart: fx.lavish ? 40 : 60,

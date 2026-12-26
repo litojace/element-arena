@@ -109,7 +109,7 @@ describe("a flame that moves and swells", () => {
 
 describe("a ring of fire", () => {
   const ring = (more: Partial<Ring> = {}): Ring => ({
-    ...{ x: 800, y: 450, r: 220, squash: 1, tall: 80, apart: 60 },
+    ...{ x: 800, y: 450, r: 220, tall: 80, apart: 60 },
     ...{ seed: 5, time: 1000, tones: FIRE, people: [], ...more },
   });
   const isLow = (p: PicturePlace) => p.frame.startsWith("run");

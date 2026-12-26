@@ -5,7 +5,7 @@ import { flutter } from "../../fx-bits/feather";
 import { fxFor, type Fx } from "../../fx-engine";
 import { TAU, ease, hash } from "../../fx-kits";
 import { MIND } from "../../ultimate-fx/mind-maze";
-import { SQ, floorRing, onRing, type Pt } from "../../ultimate-fx/solids";
+import { floorRing, onRing, type Pt } from "../../ultimate-fx/solids";
 import type { MoveFx } from "../move";
 
 /**
@@ -66,7 +66,7 @@ const cast: MoveFx["cast"] = (scene, a, x, y, _angle, color, shot) => {
     fx.essential(() => {
       fx.ground
         .fillStyle(mixColour(color, MIND.violet, 0.4), 0.18 * edge)
-        .fillEllipse(x, y, a.radius * 2 * out, a.radius * 2 * SQ * out, 56);
+        .fillEllipse(x, y, a.radius * 2 * out, a.radius * 2 * out, 56);
       floorRing(fx.floorSolid, at, a.radius, 4.5, MIND.ink, 0.55 * edge);
       floorRing(fx.floorSolid, at, a.radius, 2.2, MIND.pale, edge);
     });

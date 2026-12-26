@@ -38,7 +38,7 @@ function stare(
     at.x,
     at.y,
     reach * 2,
-    reach * 2 * 0.82,
+    reach * 2,
     56,
   );
   for (let i = 0; i < RAYS; i++) {

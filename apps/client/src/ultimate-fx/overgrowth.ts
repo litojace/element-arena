@@ -13,7 +13,7 @@ import { bedOfTurf } from "./garden-bed";
 import { fern, flowerHead, flowerWidth, tuft } from "./garden-plants";
 import { GARDEN } from "./garden-tones";
 import { BLOOMS, HEDGE, putBed, putFlower, putHedge } from "./garden-pictures";
-import { SQ, floorRing, landingOf, onRing, type Pt } from "./solids";
+import { floorRing, landingOf, onRing, type Pt } from "./solids";
 
 /**
  * Mossloth · Overgrowth: "Grow a whole garden." Turf spreads from the middle
@@ -217,7 +217,7 @@ function edge(
 ) {
   const g = fx.floorSolid;
   if (fill > 0)
-    g.fillStyle(SOIL, fill).fillEllipse(at.x, at.y, r * 2, r * 2 * SQ, 64);
+    g.fillStyle(SOIL, fill).fillEllipse(at.x, at.y, r * 2, r * 2, 64);
   floorRing(g, at, r, 7, INK, 0.55 * shown);
   floorRing(
     g,

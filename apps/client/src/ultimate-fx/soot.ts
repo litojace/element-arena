@@ -1,6 +1,6 @@
 import { TAU, type G } from "../fx-kits";
 import { BandShape } from "../graphics-list/band-shape";
-import { onRing, type Pt } from "./solids";
+import { onDisc, type Pt } from "./solids";
 
 /**
  * Soot in the floor: a torn patch, thin at its edge and darker toward its
@@ -24,7 +24,7 @@ export type Soot = Ring[];
 
 /** How far `edge` (star-shaped, round the origin) reaches at angle `a`. */
 function reach(edge: Pt[], a: number) {
-  const { x: dx, y: dy } = onRing(0, 0, 1, a);
+  const { x: dx, y: dy } = onDisc(0, 0, 1, a);
   let far = 0;
   edge.forEach((p, i) => {
     const q = edge[(i + 1) % edge.length],
@@ -56,7 +56,7 @@ export function sootOf(layers: Pt[][], alphas: number[]): Soot {
       1 - alphas.slice(0, count).reduce((clear, a) => clear * (1 - a), 1),
     half = (layers.length - 1) >> 1,
     ring = (n: number, alpha: number): Ring => ({
-      points: ways.map((a, i) => onRing(0, 0, ends[i][n], a)),
+      points: ways.map((a, i) => onDisc(0, 0, ends[i][n], a)),
       alpha,
     });
   return [

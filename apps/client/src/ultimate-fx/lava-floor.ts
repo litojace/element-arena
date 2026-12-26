@@ -6,8 +6,9 @@ import { TAU, hash, type G } from "../fx-kits";
 import { FIRE } from "../fire/tones";
 import { SQ, onRing } from "./solids";
 
-/** Floor melted to lava, with crust adrift on it: under Sunfire Pillar, and
- * in the pit of Magma Leap. */
+/** Floor melted to lava, with crust adrift on it: under Sunfire Pillar, where
+ * it fills what burns to its true edge, and in the pit of Magma Leap, a hole
+ * lying flat. */
 const INK = 0x3a1408,
   CRUST = 0x4a2016,
   LAVA = 0xff6a1c;
@@ -30,25 +31,30 @@ export function lavaFloor(
     grown = 1,
     /** How much of its crust is left: 0 once it has crumbled away. */
     crust = 1,
-  }: { grown?: number; crust?: number } = {},
+    /** Where its points lie: `onDisc` for a hole, which tells of no reach. */
+    round = onRing,
+  }: { grown?: number; crust?: number; round?: typeof onRing } = {},
 ) {
   const g = fx.floorSolid,
     plates = fx.lavish ? 9 : 5;
   if ((hot > 0 && hot < 1) || (crust > 0 && crust < 1))
     meltedFloor(
       ...([g, x, y, r * grown, hot, plates, alpha, seed] as const),
-      ...([alpha === 1, crust] as const),
+      ...([alpha === 1, crust, round] as const),
     );
   else
     lava.put(
       g,
       // Seen through, its pools lie on each other; solid, side by side.
-      `${seed} ${r} ${hot} ${plates} ${alpha === 1} ${crust}`,
+      `${seed} ${r} ${hot} ${plates} ${alpha === 1} ${crust} ${round === onRing}`,
       x,
       y,
       alpha,
       (g, own) =>
-        meltedFloor(g, 0, 0, r, hot, plates, own, seed, alpha === 1, crust),
+        meltedFloor(
+          ...([g, 0, 0, r, hot, plates, own, seed] as const),
+          ...([alpha === 1, crust, round] as const),
+        ),
       { wider: grown, higher: grown },
     );
 }
@@ -76,6 +82,7 @@ function meltedFloor(
   /** It is drawn solid: what a pool hides need not be painted. */
   solid: boolean,
   crust: number,
+  round: typeof onRing,
 ) {
   // Never out past the edge that burns, and each inside the one under it.
   const pools: Pool[] = [
@@ -94,7 +101,7 @@ function meltedFloor(
       },
     ],
     shore = ({ share, bay }: Pool, i: number, inward = 1) =>
-      onRing(
+      round(
         x,
         y,
         r * share * inward * (1 - bay * hash(seed + (i % SHORE) * 3.1)),
@@ -128,7 +135,7 @@ function meltedFloor(
   for (let i = 0; i < plates; i++) {
     const a = (i / 9) * TAU + hash(seed + i) * 0.8,
       d = r * (0.46 + 0.36 * hash(seed + i * 5)),
-      p = onRing(x, y, d, a),
+      p = round(x, y, d, a),
       s = r * (0.1 + 0.07 * hash(seed + i * 7)) * (1 + 0.9 * (1 - hot)) * crust;
     const plate = (grow: number, down: number) =>
       Array.from({ length: 6 }, (_, c) => {

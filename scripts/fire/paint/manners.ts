@@ -273,15 +273,16 @@ float heat(vec2 s){
  float v=.2+min(f,1.1)*.74-.16*h;
  return mix(v,tones(v,5.,.5),.7);}`,
 });
-/** Coals on the floor, the glow running in the seams between them. */
+/** Coals on the floor, as round as what they burn, the glow running in the
+ * seams between them. */
 const bed = floor({
   name: "bed",
   width: 216,
-  height: 180,
+  height: 216,
   seed: 5,
   heat: /* glsl */ `
 float heat(vec2 s){
- vec2 p=s*vec2(1.,1.22);float r=length(p)/${BED}.,a=atan(p.y,p.x);
+ vec2 p=s;float r=length(p)/${BED}.,a=atan(p.y,p.x);
  vec2 q=p*.05+20.;q+=(vec2(loops(q*.7+vec2(0.,uT*4.),vec2(64.,4.)),loops(q*.7+vec2(9.,-uT*4.),vec2(64.,4.)))-.5)*1.7;
  float n=loops(q,vec2(64.))*.6+loops(q*2.3+7.,vec2(64.))*.4,f=min((1.-r)*4.,.5)+(n-.5)*1.9-.12;
  if(f<=0.||r>.99)return -1.;

@@ -13,7 +13,6 @@ type LanternRing = Pick<
 export const lanternRing = (stage: Stage, ring: LanternRing) =>
   fireRing(stage.fx, {
     ...ring,
-    squash: 1,
     time: stage.sway * 1000,
     tones: LANTERN_FIRE,
     room: (x, y) => (stage.sees(x, y, 60, 110) ? 1 : 0),

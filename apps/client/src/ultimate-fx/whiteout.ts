@@ -131,13 +131,7 @@ export function snowfield(g: G, at: Pt, z: Zone, cover: number) {
       p.y += lower;
       return p;
     };
-  g.fillStyle(DEEP, 0.34 * cover).fillEllipse(
-    at.x,
-    at.y,
-    r * 2,
-    r * 2 * SQ,
-    64,
-  );
+  g.fillStyle(DEEP, 0.34 * cover).fillEllipse(at.x, at.y, r * 2, r * 2, 64);
   snow.begin();
   rimShade.begin();
   for (let i = 0; i <= RIM; i++) {
@@ -179,7 +173,7 @@ function ribbon(
       heading = slant + 0.3 * Math.sin(u * 4.4 + seed) - curl * over ** 1.4,
       // Shorter steps as it curls: a tight hook, not a wide loop.
       step = (long / n) * (1 - 0.45 * over),
-      off = Math.hypot(x - z.x, (y - z.y) / SQ) / z.radius,
+      off = Math.hypot(x - z.x, y - z.y) / z.radius,
       half =
         (thick / 2) *
         Math.sin(Math.PI * Math.min(1, 0.03 + u * 0.97)) ** 0.7 *
@@ -227,7 +221,7 @@ function gusts(fx: Fx, z: Zone, since: number, tick: number, force: number) {
         fx,
         fighters,
         z,
-        { x: z.x + front * z.radius - long, y: z.y + v * z.radius * SQ },
+        { x: z.x + front * z.radius - long, y: z.y + v * z.radius },
         long,
         4.5 + 10 * hash(s + 6) ** 1.6,
         s,
@@ -265,10 +259,10 @@ function driven(
       k = (now / (620 + 460 * far) + hash(seed + i * 7.3)) % 1,
       x = at.x + (k * 2 - 1) * wide * r,
       // Each on its own wavering way, as light things fly.
-      y = at.y + v * r * SQ - (6 + 50 * far) + k * 22 + 5 * Math.sin(k * 9 + i),
+      y = at.y + v * r - (6 + 50 * far) + k * 22 + 5 * Math.sin(k * 9 + i),
       long = i % 4 ? 0 : 14 + 20 * far,
       // Only over the storm's own ground, the whole length of it.
-      off = Math.hypot(x - long - at.x, (y - at.y) / SQ) / r,
+      off = Math.hypot(x - long - at.x, y - at.y) / r,
       shown =
         Math.sin(k * Math.PI) ** 0.7 *
         clamp01((1 - off) / 0.12) *
@@ -306,7 +300,7 @@ function powder(fx: Fx, z: Zone, k: number, strength: number) {
       wide = Math.sqrt(1 - v * v),
       // Its front bows out where nothing slows it.
       x = z.x + (k * 2 - 1 - 0.18 * v * v) * wide * z.radius,
-      y = z.y + v * z.radius * SQ - 8;
+      y = z.y + v * z.radius - 8;
     fx.soft(
       x,
       y,
@@ -323,7 +317,7 @@ function edge(fx: Fx, at: Pt, r: number, color: number, shown: number) {
   fx.essential(() => {
     fx.floorSolid
       .fillStyle(color, 0.12 * shown)
-      .fillEllipse(at.x, at.y, r * 2, r * 2 * SQ, 64);
+      .fillEllipse(at.x, at.y, r * 2, r * 2, 64);
     floorRing(fx.floorSolid, at, r, 7, DEEP, 0.6 * shown);
     floorRing(fx.floorSolid, at, r, 3, mixColour(color, WHITE, 0.6), shown);
   });
@@ -482,7 +476,7 @@ function frost(fx: Fx, z: Zone, k: number, alpha: number) {
       for (const side of [-1, 1]) {
         const to = {
           x: from.x + Math.cos(a + side * 0.8) * 24 * (1.1 - share) * k,
-          y: from.y + Math.sin(a + side * 0.8) * 24 * (1.1 - share) * k * SQ,
+          y: from.y + Math.sin(a + side * 0.8) * 24 * (1.1 - share) * k,
         };
         leaf(g, from, to, 1.6, WHITE, 0.8 * alpha);
       }
