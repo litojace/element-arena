@@ -484,6 +484,34 @@
       "at": "2026-12-29T11:40:00-08:00",
       "kind": "story",
       "image": "29-goldmend-reel-cover.jpg"
+    },
+    {
+      "id": "33-pets-reel",
+      "at": "2026-12-30T17:40:00-08:00",
+      "kind": "reel",
+      "video": "33-pets-reel.mp4",
+      "cover": "33-pets-reel-cover.jpg",
+      "caption": "Your pet copies you. Mostly. 🐾\n\nFive tiny moments in the Plaza: a Quillpup that can't brake, a Shellkin vs one very loud duck, a Sproutling photobomb, a dance-off that goes dizzy, and a bounce pad.\n\nPets follow your champion around the Plaza. Tap yours for a trick, or dance and it dances with you. Three kinds to meet: Sproutling, Quillpup and Shellkin.\n\nFree on the App Store and in your browser, link in bio.\n\n#TussleTails #indiegame #mobilegame #cozygames #gameart"
+    },
+    {
+      "id": "33-pets-reel-story",
+      "at": "2026-12-31T11:40:00-08:00",
+      "kind": "story",
+      "image": "33-pets-reel-story.jpg"
+    },
+    {
+      "id": "34-new-year-reel",
+      "at": "2026-12-31T17:40:00-08:00",
+      "kind": "reel",
+      "video": "34-new-year-reel.mp4",
+      "cover": "34-new-year-reel-cover.jpg",
+      "caption": "Happy New Year from the Plaza! 🎆 Auralynx holds the sparkler, Cindrake lights the fuse, Lumoth chases the rocket, and Mystowl, Tidefin and Coilemur cheer it on. Thanks for every tussle this year, see you in the arena! 🐾\nPlay free: link in bio.\n#TussleTails #HappyNewYear #NewYear #IndieGame #MobileGames"
+    },
+    {
+      "id": "34-new-year-reel-story",
+      "at": "2027-01-01T11:40:00-08:00",
+      "kind": "story",
+      "image": "34-new-year-reel-story.jpg"
     }
   ]
 }
