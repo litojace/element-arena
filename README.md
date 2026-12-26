@@ -10,7 +10,7 @@ before 2.0 is out and the owner has approved each Reel.
 | 2, the raid bosses  | Turned down by the owner on 25 Dec, PT (`2-raid-bosses/`); the films of one boss each replace it |
 | 3, Pyranda          | Remade, ready to review: `3-pyranda-2/`                                                          |
 | 4, the Plaza        | Fourth version, without the pond yet: `4-plaza-4/`                                               |
-| 5, Terradon         | Edit approved; throws under discussion: `5-terradon-3/`                                          |
+| 5, Terradon         | Refilmed with the drawn throws, ready to review: `5-terradon-4/`                                 |
 | 6, Sunbara          | Edit approved; throw under discussion: `6-sunbara-3/`                                            |
 | Cragmuff alone      | Final take, ready to review: `cragmuff-6/`                                                       |
 | Tidelotl alone      | Final take, ready to review: `tidelotl-2/`                                                       |
