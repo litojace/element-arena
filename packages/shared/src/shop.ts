@@ -480,9 +480,9 @@ export const STARS_STRIPES_SKINS: ChampionSkin[] = (
 
 /**
  * Starlight Idol (Epic): one show, a stage act for every champion (a rock
- * frontman, a disco dancer, a crystal soprano, a DJ...), in sequins,
- * rhinestones and stage lights that glow on the costume. Every name and
- * act is original.
+ * frontman, a disco dancer, a crystal soprano, a street beatmaker...), in
+ * an outfit of its own with one small light on it. Every name and act is
+ * original.
  */
 export const STARLIGHT_IDOL_NAMES = {
   voltkit: "Thunder Riff",
@@ -513,7 +513,7 @@ export const STARLIGHT_IDOL_SKINS: ChampionSkin[] = (
   rarity: "epic",
   collection: "starlight-idol",
   description:
-    "Its own stage act in sequins and rhinestones, stage lights glowing on the costume and a star trail",
+    "Its own stage act and the outfit to match, one small light shining on it, and a star trail",
 }));
 
 /**

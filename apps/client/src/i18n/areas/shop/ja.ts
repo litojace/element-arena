@@ -77,7 +77,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.stars-stripes.skinText":
     "アメリカらしい衣装に光るパーツ、ウォーク・オブ・フェームの登場と星の花火の勝利演出",
   "shop.collection.starlight-idol.skinText":
-    "自分だけのステージ、スパンコールとラインストーン、衣装に映えるステージライトと星の軌跡",
+    "自分だけのステージと衣装、そこに灯る小さな光がひとつ、そして星の軌跡",
   "shop.collection.rainy-day.skinText":
     "レインコートと自分流の雨よけ。ダッシュすると雨粒の跡",
   "shop.collection.grand-prix.skinText":

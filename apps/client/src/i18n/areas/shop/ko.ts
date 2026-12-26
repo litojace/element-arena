@@ -76,7 +76,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.stars-stripes.skinText":
     "미국 감성 의상에 빛나는 디테일, 명예의 거리 등장과 별 불꽃놀이 피날레",
   "shop.collection.starlight-idol.skinText":
-    "캐릭터마다 다른 무대, 시퀸과 큐빅, 의상에 어울리는 무대 조명과 별 궤적",
+    "캐릭터마다 다른 무대와 의상, 그 위에 빛나는 작은 불빛 하나와 별 궤적",
   "shop.collection.rainy-day.skinText":
     "우비와 캐릭터마다 다른 비 가리개, 대시하면 빗방울 자국",
   "shop.collection.grand-prix.skinText":
