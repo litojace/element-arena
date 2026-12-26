@@ -21,9 +21,19 @@ export interface WoundBand {
   /** Which point of the edges is over the brow; none in profile or behind. */
   crossed?: number;
 }
+/**
+ * A band that also follows the head between its edges: its line at every
+ * height, from the outer edge (0) to the inner one (1).
+ */
+export type FollowedBand = Omit<WoundBand, "outer" | "inner"> & {
+  across: (t: number) => Pt[];
+};
 /** The crossing over the brow: how high it stands, and how wide it is. */
 const PEAK = 2.6,
   STRAND = 8;
+
+/** Where a band that follows the head is looked at down its ends. */
+const ENDS = [0, 0.2, 0.4, 0.6, 0.8, 1];
 
 const between = (a: Pt, b: Pt, t: number): Pt => [
   a[0] + (b[0] - a[0]) * t,
@@ -33,9 +43,15 @@ const between = (a: Pt, b: Pt, t: number): Pt => [
 export function woundCloth(
   k: Kit,
   name: string,
-  { outer, inner, turns, tones, crossed }: WoundBand,
+  band: WoundBand | FollowedBand,
 ) {
-  const across = (t: number) => outer.map((p, i) => between(p, inner[i], t));
+  const { turns, tones, crossed } = band,
+    follows = "across" in band,
+    across = follows
+      ? band.across
+      : (t: number) => band.outer.map((p, i) => between(p, band.inner[i], t));
+  const outer = across(0),
+    inner = across(1);
   /** The edge of a turn, `t` from the outer edge (0) to the inner one (1). */
   const run = (t: number) => {
     const points = across(t);
@@ -51,7 +67,15 @@ export function woundCloth(
       ).replace(/^M\S+ \S+?(?=C)/, "")
     );
   };
-  const shape = `${smooth(outer, false)}${smooth([...inner].reverse(), false).replace("M", "L")}Z`;
+  const down = ENDS.map((t) => across(t).at(-1)!),
+    up = ENDS.map((t) => across(1 - t)[0]!);
+  const joined = (d: string) => d.replace("M", "L");
+  const shape =
+    smooth(outer, false) +
+    (follows ? joined(smooth(down, false)) : "") +
+    joined(smooth([...inner].reverse(), false)) +
+    (follows ? joined(smooth(up, false)) : "") +
+    "Z";
   const ys = [...outer, ...inner].map(([, y]) => y),
     middle = outer[Math.floor(outer.length / 2)];
   const seams = Array.from({ length: turns - 1 }, (_, i) => (i + 1) / turns);
