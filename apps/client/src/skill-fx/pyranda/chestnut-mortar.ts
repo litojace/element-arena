@@ -14,6 +14,7 @@ import {
 } from "../../fx-kits";
 import { burr, huskQuarter } from "../../ultimate-fx/burr";
 import { drawnMemory } from "../../ultimate-fx/drawn-memory";
+import { fireRing } from "../../fire/ring";
 import { fireTones, type FireTones } from "../../fire/tones";
 import { flameTongue, flare } from "../../ultimate-fx/flames";
 import { floorEdge } from "../../ultimate-fx/floor-edge";
@@ -121,12 +122,30 @@ function falling(fx: Fx, z: Zone, k: number, tones: FireTones) {
   burr(g, x, y, SIZE, z.id + (fx.reduced ? 0 : k * 7), 0.25 + 0.5 * k);
 }
 
+/** One ring of fire, out to the edge and gone (`burn`: 0 to 1). */
+function ringRunsOut(fx: Fx, z: Zone, burn: number, tones: FireTones) {
+  const { tall, alpha } = flare(burn, 0.12, 0.45);
+  fireRing(fx, {
+    x: z.x,
+    y: z.y,
+    // Reduce motion: it stands at the edge and fades.
+    r: z.radius * (fx.reduced ? 0.92 : 0.3 + 0.62 * ease(burn)),
+    squash: SQ,
+    tall: 46,
+    high: tall,
+    apart: fx.lavish ? 40 : 60,
+    seed: z.id,
+    time: fx.reduced ? 0 : burn * BURNS * 1000,
+    tones,
+    alpha,
+  });
+}
+
 function land(scene: Phaser.Scene, z: Zone) {
   const fx = fxFor(scene),
     tones = fireTones(z.color, "coals"),
     r = z.radius,
-    split = (hash(z.id) - 0.5) * 0.7,
-    runs = fx.lavish ? 11 : 7;
+    split = (hash(z.id) - 0.5) * 0.7;
   fx.shake(150, 0.004);
   fx.burst({
     x: z.x,
@@ -147,23 +166,7 @@ function land(scene: Phaser.Scene, z: Zone) {
       left = 1 - smoothstep(0.62, 1, k);
     mark(fx, z, 1, tones, 1 - smoothstep(0.35, 0.9, burn));
     fx.glow(z.x, z.y - 6, r * 0.6, tones.gold, 0.6 * (1 - burn), true);
-    // The ring of fire runs out to the edge and is gone.
-    if (burn < 1)
-      for (let i = 0; i < runs; i++) {
-        const way = ((i + 0.6 * hash(z.id + i)) / runs) * TAU,
-          p = onRing(z.x, z.y, r * (0.24 + 0.62 * ease(burn)), way),
-          { tall, alpha } = flare(burn, 0.12, 0.45);
-        flameTongue(
-          fx.stand(p.y),
-          p.x,
-          p.y + 4,
-          11 * tall + 1,
-          (34 + 18 * hash(z.id + i * 3)) * tall,
-          fx.reduced ? i : burn * 6 + i * 1.7,
-          alpha,
-          { tones, blown: Math.cos(way) * 14 * tall, seed: i },
-        );
-      }
+    if (burn < 1) ringRunsOut(fx, z, burn, tones);
     // The burr in two, falling open to either side.
     const opens = fx.reduced ? 1 : smoothstep(0, 0.24, t),
       ash = smoothstep(0.35, 0.8, t);

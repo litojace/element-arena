@@ -129,6 +129,8 @@ async function instrument(page: Page) {
 type Peak = {
   glowCover: number;
   softCover: number;
+  /** Painted pictures' area (fire, rock, water), in screens. */
+  pictureCover: number;
   particles: number;
   glows: number;
   /** Points of the shapes drawn (graphics-list/drawn-points.ts). */
@@ -152,7 +154,7 @@ const unseen = (peaks: Record<string, Peak>, prefix = "") =>
   );
 /** One line of the printout. */
 const peakRow = (label: string, p: Peak) =>
-  `${label.padEnd(22)} glow ${p.glowCover.toFixed(2).padStart(6)} scr (${String(p.glows).padStart(3)})  smoke ${p.softCover.toFixed(2).padStart(6)} scr  particles ${String(p.particles).padStart(4)}  points ${String(p.points).padStart(5)}`;
+  `${label.padEnd(22)} glow ${p.glowCover.toFixed(2).padStart(6)} scr (${String(p.glows).padStart(3)})  smoke ${p.softCover.toFixed(2).padStart(6)} scr  pictures ${p.pictureCover.toFixed(2).padStart(6)} scr  particles ${String(p.particles).padStart(4)}  points ${String(p.points).padStart(5)}`;
 
 for (const [g, group] of GROUPS.entries())
   test(`every skill stays within the effect budget (group ${g + 1})`, async ({
@@ -207,12 +209,14 @@ for (const [g, group] of GROUPS.entries())
             const p = (w.__peaks[key] ??= {
               glowCover: 0,
               softCover: 0,
+              pictureCover: 0,
               particles: 0,
               glows: 0,
               points: 0,
             });
             p.glowCover = Math.max(p.glowCover, s.glowCover);
             p.softCover = Math.max(p.softCover, s.softCover);
+            p.pictureCover = Math.max(p.pictureCover, s.pictureCover);
             p.particles = Math.max(p.particles, s.particles);
             p.glows = Math.max(p.glows, s.glows);
             p.points = Math.max(p.points, points);
@@ -424,6 +428,7 @@ for (const [name, squad] of Object.entries(SQUADS))
         w.__peak = {
           glowCover: 0,
           softCover: 0,
+          pictureCover: 0,
           particles: 0,
           glows: 0,
           points: 0,
@@ -446,6 +451,7 @@ for (const [name, squad] of Object.entries(SQUADS))
             (w.__peaks[w.__cast] ??= {
               glowCover: 0,
               softCover: 0,
+              pictureCover: 0,
               particles: 0,
               glows: 0,
               points: 0,
@@ -453,6 +459,7 @@ for (const [name, squad] of Object.entries(SQUADS))
           ]) {
             p.glowCover = Math.max(p.glowCover, s.glowCover);
             p.softCover = Math.max(p.softCover, s.softCover);
+            p.pictureCover = Math.max(p.pictureCover, s.pictureCover);
             p.particles = Math.max(p.particles, s.particles);
             p.glows = Math.max(p.glows, s.glows);
             p.points = Math.max(p.points, points);
