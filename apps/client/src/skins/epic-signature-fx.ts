@@ -1469,22 +1469,22 @@ const sun: Record<CharacterId, Signature> = {
     h: SUN_GOLD,
     burst: "spark",
     draw: (f) => {
-      // A plain sun stands above the head, gold and lapis rays by turns.
+      // A plain sun stands clear above the crest, gold and lapis rays by turns.
       const s = f.s * f.boost,
         x = f.x,
-        y = f.headY - 12 * f.s,
+        y = f.headY - 23 * f.s,
         n = 12,
         rot = (f.t / 6000) * TAU,
         breath = Math.sin(f.t / 500) * 1.2 * s;
       for (let i = 0; i < n; i++) {
         const a = rot + (i / n) * TAU,
           gold = i % 2 === 0,
-          root = 7.5 * s,
-          tip = (gold ? 20 : 14) * s + breath;
+          root = 9.5 * s,
+          tip = (gold ? 24 : 17) * s + breath;
         f.under.fillStyle(gold ? f.h : SUN_LAPIS, 1);
         f.under.fillTriangle(x + Math.cos(a - 0.24) * root, y + Math.sin(a - 0.24) * root, x + Math.cos(a + 0.24) * root, y + Math.sin(a + 0.24) * root, x + Math.cos(a) * tip, y + Math.sin(a) * tip);
       }
-      glowDot(f.under, x, y, 5 * s, f.c);
+      glowDot(f.under, x, y, 7 * s, f.c);
     },
   },
   sunbara: {

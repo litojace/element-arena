@@ -9,7 +9,9 @@ What we leave out on purpose: gods and their signs, worship, burial things and
 writing. The papyrus carries plain strokes, the obelisk is blank, and no crown,
 cobra, ankh or eye is drawn. Some of the objects below reached the museums from
 tombs; we draw the thing as it was used in life. The collection's effects are
-older than this drawing and are not covered here.
+older than this drawing and are not covered here. One changed with it: what
+shows over Halcyra after its ultimate is a plain sun with rays, no longer a
+winged one.
 
 ## Shared pieces
 
