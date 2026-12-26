@@ -1,0 +1,2550 @@
+diff --git a/apps/client/src/champion-redesign/plush/pyranda.ts b/apps/client/src/champion-redesign/plush/pyranda.ts
+index 014d805d..88f75182 100644
+--- a/apps/client/src/champion-redesign/plush/pyranda.ts
++++ b/apps/client/src/champion-redesign/plush/pyranda.ts
+@@ -534,3 +534,5 @@ const pyrandaIn = (b: Build): Redesign => ({
+   },
+ });
+ export const pyrandaPolished = pyrandaIn(BUILD);
++/** Its tail, for what a costume wears on it. */
++export const PYRANDA_TAIL = BUILD.tail;
+diff --git a/apps/client/src/skins/tailored/arms-in.ts b/apps/client/src/skins/tailored/arms-in.ts
+index 6ddcca1c..e641617f 100644
+--- a/apps/client/src/skins/tailored/arms-in.ts
++++ b/apps/client/src/skins/tailored/arms-in.ts
+@@ -4,6 +4,7 @@ import {
+   type RestingArm,
+ } from "../../champion-redesign/plush/arm-rest";
+ import { UNDER_SHOULDER } from "../../champion-redesign/plush/joints";
++import type { FoldedArms } from "./folded-arms";
+ import type { Sewn } from "./armhole";
+ import { raisedArm } from "./sleeve";
+ import type { TailorView } from "./types";
+@@ -17,18 +18,23 @@ export interface PlacedArm {
+   sewn: Sewn;
+ }
+ /**
+- * The arms of a champion whose arms hang under its body, at rest and raised.
++ * The arms of a champion, at rest and raised: hanging under its body, or
++ * folded over it (folded-arms.ts).
+  * `holding` is the one it casts less with (skins/free-paw.ts): the viewer's
+  * left from the front, the far one in profile, where a raised near arm is
+  * drawn alone.
+  */
+ export function armsIn(
+   { armsDir: dir, arms }: TailorView,
+-  poses: ArmRest,
++  poses: ArmRest | FoldedArms,
+ ): { free: PlacedArm; holding?: PlacedArm } {
+-  const isRaised = arms === "raised";
++  const isRaised = arms === "raised",
++    { front, side, reach } =
++      "raised" in poses
++        ? { ...poses.raised, reach: 0 }
++        : { front: UNDER_SHOULDER, side: [105, 126] as const, reach: 4 };
+   if (dir === "left") {
+-    const near = isRaised ? raisedArm([105, 126], 38) : armIn(poses, dir);
++    const near = isRaised ? raisedArm(side, 38) : armIn(poses, dir);
+     return {
+       free: { part: "armR", name: "near", arm: near, sewn: "across" },
+       ...(!isRaised &&
+@@ -38,12 +44,7 @@ export function armsIn(
+     };
+   }
+   const raised = (way: 1 | -1) =>
+-    raisedArm(
+-      [100 + way * (UNDER_SHOULDER[0] - 100), UNDER_SHOULDER[1]],
+-      0,
+-      way,
+-      4,
+-    );
++    raisedArm([100 + way * (front[0] - 100), front[1]], 0, way, reach);
+   const right: PlacedArm = {
+       part: "armR",
+       name: "r",
+diff --git a/apps/client/src/skins/tailored/chest.ts b/apps/client/src/skins/tailored/chest.ts
+index 30d008db..4fdf81a9 100644
+--- a/apps/client/src/skins/tailored/chest.ts
++++ b/apps/client/src/skins/tailored/chest.ts
+@@ -24,6 +24,9 @@ interface Chest {
+   /** The front's drawing turned round from behind (pair.ts): one texture for
+    * both, so the collar is not drawn on it. */
+   backTurned?: boolean;
++  /** Its arms lie over the torso (folded-arms.ts), so from the front what is on
++   * its shoulders needs a layer over them (TailoredCostume.onShoulders). */
++  armsOver?: boolean;
+ }
+ /**
+  * What the torso wears, in as few pictures as the view allows: each is one
+@@ -42,6 +45,7 @@ export const dressedChest = (
+     backOn = "backpiece",
+     wingless,
+     backTurned,
++    armsOver,
+   }: Chest,
+ ): TailoredLayers => {
+   const hung: TailoredLayers = !back
+@@ -49,12 +53,14 @@ export const dressedChest = (
+     : backOn === "wings"
+       ? { wings: { under: back } }
+       : { backpiece: { over: back } };
++  const collared: Piece = (k) => shoulders(k) + neck(k);
+   if (dir === "down")
+     return {
+-      body: { over: (k) => garment(k) + shoulders(k) + neck(k) },
++      ...(armsOver
++        ? { body: { over: garment }, shoulder: { over: collared } }
++        : { body: { over: (k: Kit) => garment(k) + collared(k) } }),
+       ...hung,
+     };
+-  const collared: Piece = (k) => shoulders(k) + neck(k);
+   const alone = backOn === "backpiece" || wingless;
+   if (dir === "up" && back && alone && !backTurned)
+     return {
+diff --git a/apps/client/src/skins/tailored/folded-arms.ts b/apps/client/src/skins/tailored/folded-arms.ts
+new file mode 100644
+index 00000000..253d6c3b
+--- /dev/null
++++ b/apps/client/src/skins/tailored/folded-arms.ts
+@@ -0,0 +1,45 @@
++import type { ArmRest } from "../../champion-redesign/plush/arm-rest";
++import type { Pt } from "../../champion-redesign/kit";
++
++/**
++ * The two who fold their paws on the belly (ARM_POSES has none for them): the
++ * line their own drawn arms follow, so that a sleeve or a plate can be cut to
++ * it as to any arm. They lie over the torso, not under it.
++ */
++export interface FoldedArms extends ArmRest {
++  /** Where the body draws them from when they are raised, and how large. */
++  raised: { front: Pt; side: Pt; size?: number };
++}
++export const PYRANDA_ARMS: FoldedArms = {
++  front: {
++    spine: [
++      [115, 119, 6.6],
++      [126.4, 126, 7.6],
++      [129, 137.4, 7],
++      [121, 146.4, 6.8],
++      [109, 148, 6.2],
++    ],
++    wrist: 0.7,
++  },
++  side: {
++    spine: [
++      [105, 119, 7],
++      [103.6, 128, 7.4],
++      [98.4, 138.6, 7.2],
++      [89, 145.8, 6.8],
++      [79.6, 148, 6],
++    ],
++    wrist: 0.68,
++  },
++  far: {
++    spine: [
++      [86, 126, 6.4],
++      [80, 133, 6.6],
++      [75, 140, 6.6],
++      [70, 146, 6.6],
++      [65, 150, 6.2],
++    ],
++    wrist: 0.6,
++  },
++  raised: { front: [116, 126], side: [105, 126] },
++};
+diff --git a/apps/client/src/skins/tailored/goldmend/coilemur/cloud-wings.ts b/apps/client/src/skins/tailored/goldmend/coilemur/cloud-wings.ts
+new file mode 100644
+index 00000000..54021fc2
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/coilemur/cloud-wings.ts
+@@ -0,0 +1,31 @@
++import { line, mirrored } from "../../../../champion-redesign/kit";
++import { goldwork, tile } from "../../vestment/porcelain";
++import type { Kit } from "../../types";
++import { WARE } from "./ware";
++
++/**
++ * Stage III: its wings are two banks of cloud that the wind rose rises out of,
++ * white above, dark with rain below, a gold bolt hanging from each.
++ */
++const BANK =
++  "M112 122Q108 106 122 101Q121 86 137 84Q142 66 160 70Q172 54 187 63Q203 66 202 81Q213 92 204 103Q205 117 190 116Q182 128 168 121Q156 131 144 124Q128 134 112 122Z";
++const RAIN =
++  "M124 118Q120 130 134 132Q144 141 155 133Q167 141 177 131Q191 133 195 121Q206 116 201 104Q160 96 124 118Z";
++const CURLS =
++  "M146 100Q140 90 149 86Q159 86 156 95M180 92Q174 80 184 76Q195 77 191 87M170 113Q163 106 171 101Q180 101 177 109";
++const BOLT = "M180 124L170 140H177L172 155L189 135H181L187 124Z";
++const wing = (k: Kit, name: string) =>
++  goldwork(k, `${name}b`, BOLT, [172, 126, 188, 150]) +
++  tile(k, `${name}r`, RAIN, WARE, {
++    span: [130, 104, 196, 138],
++    colored: true,
++    rim: 1.4,
++  }) +
++  tile(k, `${name}w`, BANK, WARE, {
++    span: [118, 66, 200, 126],
++    rim: 1.6,
++    inner:
++      line("M116 121Q160 124 203 104", WARE.glaze, 12, 0.6) +
++      line(CURLS, WARE.pool, 2, 0.8),
++  });
++export const cloudWings = (k: Kit) => wing(k, "wr") + mirrored(wing(k, "wl"));
+diff --git a/apps/client/src/skins/tailored/goldmend/coilemur/coat.ts b/apps/client/src/skins/tailored/goldmend/coilemur/coat.ts
+new file mode 100644
+index 00000000..b8b13c1f
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/coilemur/coat.ts
+@@ -0,0 +1,178 @@
++import { flat, group, line } from "../../../../champion-redesign/kit";
++import { backCloth, type BackCloth } from "../../back-cloth";
++import { hem } from "../../folds";
++import { fromBehindToo } from "../../pair";
++import type { Kit, Piece, TailorView } from "../../types";
++import { goldCollar, heartOf } from "../../vestment/mantle";
++import {
++  beads,
++  gloss,
++  goldLine,
++  goldwork,
++  tile,
++} from "../../vestment/porcelain";
++import { pleatedRobe } from "../../vestment/robe";
++import { stone } from "../../vestment/stone";
++import { cloudWings } from "./cloud-wings";
++import { windRose } from "./rose";
++import { CLOUD, INK, STORM, WARE } from "./ware";
++
++/**
++ * A weather coat of glazed ware, open over a pleated robe of storm-gray silk;
++ * two rows of gold buttons in front, a barometer behind.
++ */
++const COAT = {
++  round:
++    "M80 111Q100 118 120 111Q128 118 130 132L136 158Q119 165 100 165Q81 165 64 158L70 132Q72 118 80 111Z",
++  left: "M84 111Q100 117 116 111Q123 118 126 131L133 158Q117 165 100 165Q84 165 68 158Q70 144 73 131Q77 118 84 111Z",
++};
++const OPENING = {
++  round: "M96 112H104L112 168H88Z",
++  left: "M78 112H85L88 168H70Z",
++};
++const HEM = {
++  round: "M64 158Q81 165 100 165Q119 165 136 158",
++  left: "M68 158Q84 165 100 165Q117 165 133 158",
++};
++const BUTTONS = {
++  round: [
++    [86, 146],
++    [84.4, 154],
++    [114, 146],
++    [115.6, 154],
++  ],
++  left: [
++    [94, 146],
++    [94.6, 154],
++  ],
++} as const;
++/** The barometer on its back: fair weather, of course. */
++const dial = (k: Kit) =>
++  goldwork(
++    k,
++    "dial",
++    "M86 146A14 14 0 1 1 114 146A14 14 0 1 1 86 146Z",
++    [88, 134, 112, 158],
++  ) +
++  flat("M89.4 146A10.6 10.6 0 1 1 110.6 146A10.6 10.6 0 1 1 89.4 146Z", INK) +
++  flat("M90.8 146A9.2 9.2 0 1 1 109.2 146A9.2 9.2 0 1 1 90.8 146Z", "#ffffff") +
++  line(
++    "M93 143L95 143.8M95.4 139.4L96.8 141M100 138V140M104.6 139.4L103.2 141M107 143L105 143.8",
++    INK,
++    1.2,
++  ) +
++  line("M100 147L105.4 141.6", "#d8433c", 2) +
++  flat("M98 147A2 2 0 1 1 102 147A2 2 0 1 1 98 147Z", INK);
++export const weatherCoat =
++  ({ dir, stage }: TailorView): Piece =>
++  (k) => {
++    const cut = dir === "left" ? "left" : "round";
++    return (
++      pleatedRobe(k, dir, STORM, WARE.light) +
++      tile(k, "coat", COAT[cut], WARE, {
++        span: [70, 116, 132, 160],
++        rim: 1.4,
++        inner:
++          line(HEM[cut], WARE.glaze, 15, 0.85) +
++          (dir === "up"
++            ? goldLine("M100 116V166", 1.6)
++            : flat(OPENING[cut], STORM.base) +
++              flat(OPENING[cut], STORM.deep, 0.35) +
++              goldLine(
++                cut === "left"
++                  ? "M78 112L70 168M85 112L88 168"
++                  : "M96 112L88 168M104 112L112 168",
++                2,
++              )),
++      }) +
++      (dir === "up"
++        ? (stage > 1 ? backCloth(k, "train", "up", TRAIN) : "") + dial(k)
++        : beads(BUTTONS[cut], 2.2))
++    );
++  };
++
++/** Its cape is a cloud: lobes of white ware, a second bank from Stage II. */
++const CAPE = {
++  round:
++    "M70 114Q100 125 130 114Q142 117 147 128Q147 138 137.6 138.6Q133 146 124.6 141.6Q119 149 111 143.6Q105.4 150 100 144.6Q94.6 150 89 143.6Q81 149 75.4 141.6Q67 146 62.4 138.6Q53 138 53 128Q58 117 70 114Z",
++  left: "M76 115Q100 125 122 114Q131 117 135 127Q136 136 127.6 138Q123 146 114.6 141.6Q108 149 100.4 143.6Q93 149 87 142.6Q78 145 74 137Q66 133 69 124Q71 118 76 115Z",
++};
++const BANK = {
++  round:
++    "M66 120H134Q149 124 153 136Q153 146 143 146Q138 154 129 149.6Q123 157 114 151.6Q107 158 100 152.6Q93 158 86 151.6Q77 157 71 149.6Q62 154 57 146Q47 146 47 136Q51 124 66 120Z",
++  left: "M73 120H124Q135 123 139 134Q140 144 131 145.6Q126 154 117 149.6Q109 157 101 151.6Q93 157 86 150Q76 152 72 144Q63 140 66 130Q68 122 73 120Z",
++};
++/** The curls a painter gives a cloud. */
++const CURLS = {
++  round:
++    "M62 131Q58 126 64 123.6Q70 124 68 129M138 131Q142 126 136 123.6Q130 124 132 129M83 137Q78 132 84 129Q91 129.4 88.6 135M117 137Q122 132 116 129Q109 129.4 111.4 135",
++  left: "M80 133Q75 128 81 125Q88 125.4 85.6 131M112 135Q107 130 113 127Q120 127.4 117.6 133",
++};
++export const cloudCape =
++  ({ dir, stage }: TailorView): Piece =>
++  (k) => {
++    const cut = dir === "left" ? "left" : "round";
++    return (
++      (stage < 2
++        ? ""
++        : tile(k, "bank", BANK[cut], WARE, {
++            span: [56, 122, 144, 154],
++            colored: true,
++            rim: 1.4,
++          })) +
++      tile(k, "cape", CAPE[cut], WARE, {
++        span: [60, 116, 142, 146],
++        rim: 1.5,
++        inner:
++          line(CURLS[cut], WARE.pool, 1.7, 0.75) +
++          gloss(
++            cut === "left"
++              ? "M72 128Q72 122 77 120"
++              : "M57 129Q59 121.6 67 119",
++          ),
++      })
++    );
++  };
++export const collar =
++  ({ dir, stage }: TailorView): Piece =>
++  (k) =>
++    goldCollar(k, dir, WARE) +
++    (dir === "up"
++      ? ""
++      : stone(k, "heart", WARE, heartOf(dir), 4.4 + stage * 0.5));
++
++/** Its train, from Stage II: storm silk with rain down it in gold. */
++const HEMLINE = {
++  up: "M137 162Q128 171 118 165Q109 174 100 167Q91 174 82 165Q72 171 63 162",
++  left: "M155 162Q147 170 138 164Q130 173 120 166L113 168",
++};
++const TRAIN: BackCloth = {
++  cloth: STORM,
++  cut: {
++    up: "M77 117Q100 126 123 117Q131 138 137 162Q128 171 118 165Q109 174 100 167Q91 174 82 165Q72 171 63 162Q69 138 77 117Z",
++    left: "M112 118Q124 116 130 122Q146 140 155 162Q147 170 138 164Q130 173 120 166L113 168Q116 140 112 118Z",
++  },
++  worked: (dir) =>
++    line(
++      dir === "up"
++        ? "M78 146L76 152M122 146L124 152M84 156L82.6 161M116 156L117.4 161M71 156L69 161M129 156L131 161"
++        : "M128 136L130 142M137 150L139.6 156M126 152L128 158M144 158L146 163",
++      WARE.light,
++      2,
++      0.95,
++    ) + hem(HEMLINE[dir], STORM, WARE.glaze, CLOUD.light, 4),
++};
++/**
++ * What is on its back: at Stage III the wind rose rising out of its wings of
++ * cloud, in profile the train.
++ */
++const sky = (k: Kit) => group(windRose(k), "translate(100 82)") + cloudWings(k);
++export const back =
++  ({ dir, stage }: TailorView): Piece =>
++  (k) =>
++    (stage < 3
++      ? ""
++      : dir === "left"
++        ? group(sky(k), "translate(126 0) scale(.4 1) translate(-100 0)")
++        : fromBehindToo(dir, sky(k))) +
++    (dir === "left" ? backCloth(k, "train", "left", TRAIN) : "");
+diff --git a/apps/client/src/skins/tailored/goldmend/coilemur/hat.ts b/apps/client/src/skins/tailored/goldmend/coilemur/hat.ts
+new file mode 100644
+index 00000000..a37b7db9
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/coilemur/hat.ts
+@@ -0,0 +1,156 @@
++import { group, line } from "../../../../champion-redesign/kit";
++import type { Kit, TailoredLayers, TailorView } from "../../types";
++import { halo, onHalo, type Halo } from "../../vestment/halo";
++import {
++  gloss,
++  goldLine,
++  goldRod,
++  goldwork,
++  tile,
++} from "../../vestment/porcelain";
++import { stone } from "../../vestment/stone";
++import { INK, WARE } from "./ware";
++
++/**
++ * A rain hat of glazed ware, its brim long over the nape so that the rain runs
++ * off behind; on the crown, three gold cups that turn with the wind.
++ */
++const CROWN = {
++  round: "M59 82Q58 50 100 47Q142 50 141 82Q121 73 100 73Q79 73 59 82Z",
++  left: "M60 80Q59 56 82 49.6Q106 44 126 56Q142 68 143 94Q124 78 104 75Q82 71 60 80Z",
++};
++const RIBS = {
++  round: "M100 47V74M83 49Q74 60 74 77M117 49Q126 60 126 77",
++  left: "M99 47Q92 58 91 73M113 49Q112 62 118 79M84 49Q73 60 72 76M124 55Q132 68 136 88",
++};
++const BRIM = {
++  down: "M48 86Q50 70 72 66Q86 62.6 100 62.6Q114 62.6 128 66Q150 70 152 86Q151 92.6 143 90Q123 78.6 100 78.6Q77 78.6 57 90Q49 92.6 48 86Z",
++  left: "M48.6 82Q49 73 65 69.6Q96 63 121 73Q146 85 161 113Q160 122 150.6 120Q134 101 112 89Q89 79 62 86.4Q50 90 48.6 82Z",
++  up: "M47 95Q54 70 100 69Q146 70 153 95Q157 117 137 126Q119 133 100 133Q81 133 63 126Q43 117 47 95Z",
++};
++/** Where the glaze has run down the long brim. */
++const RUN = {
++  down: "",
++  left: "M126 78Q146 92 156 114",
++  up: "M56 113Q74 124 100 124Q126 124 144 113",
++};
++const SEAMS = "M100 72V131M76 74Q68 98 70 126M124 74Q132 98 130 126";
++
++/** One cup of the wind gauge, round (0, 0), its mouth to the viewer's right. */
++const cup = (k: Kit, name: string, transform: string) =>
++  group(
++    tile(k, name, "M2 -7.4A7.6 7.4 0 1 0 2 7.4Z", WARE, {
++      span: [-6, -7, 3, 7],
++      colored: true,
++      rim: 0.8,
++      inner: gloss("M-3.4 -3Q-2.4 -4.8 -.4 -5.2", 1.6),
++    }) +
++      goldwork(
++        k,
++        `${name}m`,
++        "M2 -7.6A3 7.6 0 1 1 2 7.6A3 7.6 0 1 1 2 -7.6Z",
++        [0, -7, 4, 7],
++      ),
++    transform,
++  );
++/** Three of them, a third of a turn apart as the eye sees it: no cross. */
++const windGauge = (k: Kit, x: number, y: number, narrow = 1) =>
++  group(
++    goldRod("M0 12V0", INK, 4.6) +
++      goldRod("M0 0L-20 -4M0 0L21 -2", INK, 3.6) +
++      cup(k, "cl", "translate(-23 -4.6) rotate(100) scale(.9)") +
++      cup(k, "cr", "translate(24 -2.4) rotate(-80) scale(.9)") +
++      goldRod("M0 0L4 5", INK, 3.6) +
++      cup(k, "cn", "translate(5 6.6) rotate(12) scale(1.02)") +
++      goldwork(
++        k,
++        "hub",
++        "M-4.4 0A4.4 4.4 0 1 1 4.4 0A4.4 4.4 0 1 1 -4.4 0Z",
++        [-4, -4, 4, 4],
++      ),
++    `translate(${x} ${y}) scale(${narrow} 1)`,
++  );
++const hat = (k: Kit, dir: TailorView["dir"]) => {
++  const cut = dir === "left" ? "left" : "round";
++  return (
++    tile(k, "crown", CROWN[cut], WARE, {
++      span: [64, 52, 138, 82],
++      colored: true,
++      inner:
++        gloss(
++          dir === "left" ? "M68 68Q72 58 82 54.6" : "M66 70Q69 59 80 54.6",
++          3,
++        ) + goldLine(RIBS[cut], 1.6),
++    }) +
++    windGauge(k, dir === "left" ? 98 : 100, 38, dir === "left" ? 0.86 : 1) +
++    tile(k, "brim", BRIM[dir], WARE, {
++      span: dir === "up" ? [56, 74, 142, 128] : [56, 66, 146, 96],
++      rim: 1.8,
++      inner:
++        (RUN[dir] && line(RUN[dir], WARE.glaze, 9, 0.7)) +
++        (dir === "up" ? goldLine(SEAMS, 1.5) : "") +
++        gloss(
++          dir === "left"
++            ? "M55 80Q62 74.6 76 73.6"
++            : dir === "up"
++              ? "M56 94Q60 82 74 78"
++              : "M55 83Q60 75.4 74 72.4",
++        ),
++    }) +
++    (dir === "up"
++      ? weatherEye(k)
++      : stone(
++          k,
++          "brow",
++          WARE,
++          dir === "left" ? [70, 75.6] : [100, 70.4],
++          dir === "left" ? 3.6 : 4.6,
++        ))
++  );
++};
++/** On the back of the brim: a sun coming out from behind a cloud. */
++const weatherEye = (k: Kit) =>
++  goldwork(
++    k,
++    "sun",
++    "M89 100A12 12 0 0 1 113 100L113 104H89Z",
++    [90, 88, 112, 104],
++  ) +
++  goldLine(
++    "M85 96L80 93.4M88.6 87.4L85 83.4M113.4 87.4L117 83.4M117 96L122 93.4",
++    1.8,
++  ) +
++  tile(
++    k,
++    "puff",
++    "M80 114Q72 113 73.6 106Q76 100 83 101.6Q86 93 95 95Q101 96 103 100Q110 96.6 115 102Q124 101 125.6 107.6Q126 114 118 114Z",
++    WARE,
++    { span: [76, 96, 122, 114], rim: 1.2 },
++  );
++
++/** Its halo, from Stage II: over the wind cups, between the ears. */
++const ROUND: Halo = {
++  x: 100,
++  y: 16,
++  rx: 15,
++  ry: 3.8,
++  light: WARE.light,
++  ink: INK,
++};
++const HALO = { down: ROUND, up: ROUND, left: { ...ROUND, x: 97, rx: 13 } };
++const glory = (k: Kit, { dir, stage }: TailorView) =>
++  halo(HALO[dir], 2.6) +
++  (stage < 3 ? [0] : [-0.8, 0, 0.8])
++    .map((t, i) => stone(k, `hs${i}`, WARE, onHalo(HALO[dir], t), 1.9))
++    .join("");
++export const headgear = (view: TailorView): TailoredLayers => ({
++  head: {
++    ...(view.dir === "up" && { keep: "" }),
++    over: (k) => hat(k, view.dir),
++  },
++  // Its magnet is off: the halo has its layer.
++  flame: {
++    keep: "",
++    ...(view.stage > 1 && { over: (k) => glory(k, view) }),
++  },
++});
+diff --git a/apps/client/src/skins/tailored/goldmend/coilemur/index.ts b/apps/client/src/skins/tailored/goldmend/coilemur/index.ts
+new file mode 100644
+index 00000000..bca70d63
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/coilemur/index.ts
+@@ -0,0 +1,51 @@
++import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
++import { dressedChest } from "../../chest";
++import type { SleeveCut } from "../../sleeve";
++import type { TailoredCostume } from "../../types";
++import { vestedArms } from "../../vestment/arms";
++import { slipper } from "../../vestment/slipper";
++import { back, cloudCape, collar, weatherCoat } from "./coat";
++import { headgear } from "./hat";
++import { stormGlass } from "./storm-glass";
++import { CLOUD, INK, STORM, WARE } from "./ware";
++
++/** Wide sleeves white as a cloud, the storm showing at the hem. */
++const SLEEVE: SleeveCut = {
++  fabric: CLOUD,
++  ink: INK,
++  ease: [1.8, 2.6, 6],
++  cuff: { fabric: STORM, share: 0.34, line: "#ffdf7e" },
++};
++/**
++ * Coilemur "Arcglaze": it keeps watch over the weather. A rain hat of glazed
++ * ware with three wind cups turning on it, a cape that is a cloud, a barometer
++ * on its back, and the Storm Glass with a small storm of its own inside.
++ *
++ * - Stage I: the hat, the coat and cloud, the storm glass.
++ * - Stage II: its halo, a second bank of cloud, a train with rain on it.
++ * - Stage III: the great wind rose stands behind it.
++ */
++export const ARCGLAZE: TailoredCostume = {
++  whole: true,
++  headdress: true,
++  earThrough: true,
++  dress(view) {
++    const side = view.dir === "left";
++    return {
++      ...vestedArms(view, {
++        poses: ARM_POSES.coilemur,
++        sleeve: SLEEVE,
++        thing: stormGlass(view),
++      }),
++      ...headgear(view),
++      legL: { over: (k) => slipper(k, "shoe", side ? 88 : 83, WARE) },
++      legR: { over: (k) => slipper(k, "shoe", side ? 112 : 117, WARE) },
++      ...dressedChest(view, {
++        garment: weatherCoat(view),
++        shoulders: cloudCape(view),
++        neck: collar(view),
++        ...(view.stage > 1 && { back: back(view), backTurned: true }),
++      }),
++    };
++  },
++};
+diff --git a/apps/client/src/skins/tailored/goldmend/coilemur/rose.ts b/apps/client/src/skins/tailored/goldmend/coilemur/rose.ts
+new file mode 100644
+index 00000000..0155910f
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/coilemur/rose.ts
+@@ -0,0 +1,60 @@
++import { flat, group, line } from "../../../../champion-redesign/kit";
++import type { Kit } from "../../types";
++import { goldFill, goldLine, goldwork, tile } from "../../vestment/porcelain";
++import { INK, WARE } from "./ware";
++
++/**
++ * Stage III: the great wind rose, round (0, 0). Eight winds, all nearly as
++ * long as each other, each half white and half glazed as on an old chart, on
++ * a ring of ware marked off in gold.
++ */
++const at = (angle: number, r: number) => {
++  const a = (angle * Math.PI) / 180;
++  return `${(Math.sin(a) * r).toFixed(1)} ${(-Math.cos(a) * r).toFixed(1)}`;
++};
++const RING = 47;
++const ring = (r: number) =>
++  `M${-r} 0A${r} ${r} 0 1 1 ${r} 0A${r} ${r} 0 1 1 ${-r} 0Z`;
++const wind = (k: Kit, i: number) => {
++  const long = i % 2 ? 62 : 68,
++    half = 12;
++  return group(
++    tile(k, `w${i}`, `M0 ${-long}L${half} -30L0 -12L${-half} -30Z`, WARE, {
++      span: [-half, -long, half, -20],
++      rim: 1.3,
++      inner: flat(`M0 ${-long}L${half} -30L0 -12Z`, WARE.glaze),
++    }) + line(`M0 ${-long + 6}V-16`, WARE.pool, 1.4, 0.7),
++    `rotate(${i * 45})`,
++  );
++};
++/** Below, the body hides the winds: they are not drawn. */
++const SEEN = [5, 3, 6, 2, 7, 1, 0];
++export const windRose = (k: Kit) =>
++  line(ring(RING), INK, 15) +
++  line(ring(RING), WARE.white, 11) +
++  line(ring(RING + 4.4), goldFill(k, "rim", [-50, -50, 50, 50]), 2.6) +
++  goldLine(ring(RING - 4.4), 1.4) +
++  line(
++    Array.from({ length: 24 }, (_, i) =>
++      i % 3 ? `M${at(i * 15, RING - 2)}L${at(i * 15, RING + 3)}` : "",
++    ).join(""),
++    WARE.pool,
++    1.8,
++  ) +
++  SEEN.map((i) => wind(k, i)).join("") +
++  tile(k, "hub", ring(17), WARE, {
++    span: [-12, -12, 12, 12],
++    rim: 2.4,
++    inner: flat(ring(8), WARE.glaze),
++  }) +
++  SEEN.map((i) =>
++    group(
++      goldwork(
++        k,
++        `b${i}`,
++        "M-4 0A4 4 0 1 1 4 0A4 4 0 1 1 -4 0Z",
++        [-3, -3, 3, 3],
++      ),
++      `translate(${at(i * 45, i % 2 ? 64 : 70)})`,
++    ),
++  ).join("");
+diff --git a/apps/client/src/skins/tailored/goldmend/coilemur/storm-glass.ts b/apps/client/src/skins/tailored/goldmend/coilemur/storm-glass.ts
+new file mode 100644
+index 00000000..cf807783
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/coilemur/storm-glass.ts
+@@ -0,0 +1,89 @@
++import { flat, group, line } from "../../../../champion-redesign/kit";
++import { heldUp } from "../../../free-paw";
++import { livingLight } from "../../glow";
++import type { Kit, TailorView } from "../../types";
++import { gloss, goldRod, goldwork, tile } from "../../vestment/porcelain";
++import { stone } from "../../vestment/stone";
++import { INK, STORM, WARE } from "./ware";
++
++/**
++ * What it carries: the Storm Glass, a bell jar on a staff with a small storm
++ * of its own inside. It feeds it, and lets it out for thunderclaps.
++ */
++const DOME = "M-15 0V-19Q-15 -36 0 -36Q15 -36 15 -19V0Z",
++  PUFF =
++    "M-9.6 -14Q-14 -15 -12.6 -20Q-10.6 -23.6 -7 -22.6Q-5 -28.6 1 -27.6Q5 -27 6.4 -23.4Q12 -24 12.6 -18.6Q12.4 -14 8.6 -14Z",
++  BOLT = "M1.6 -15L-4.6 -7H-.6L-2.6 -.6L5 -9.4H.8L3.6 -15Z";
++const jar = (k: Kit, stage: number) =>
++  k.form(
++    DOME,
++    k.linear(
++      "glass",
++      [-14, -34, 14, 0],
++      [
++        [0, "#ffffff"],
++        [0.4, "#e4e6fb"],
++        [1, "#8f90c4"],
++      ],
++    ),
++    flat("M-16 -6Q0 -2 16 -6V2H-16Z", WARE.glaze, 0.55) +
++      (stage < 2 ? "" : line("M-8 -12L-9.4 -8M9 -12L7.6 -8", STORM.deep, 1.7)),
++  ) +
++  line(PUFF, INK, 2.4) +
++  flat(
++    PUFF,
++    k.linear(
++      "puff",
++      [-8, -27, 8, -14],
++      [
++        [0, "#ffffff"],
++        [0.45, STORM.light],
++        [1, STORM.base],
++      ],
++    ),
++  ) +
++  livingLight(
++    line(BOLT, INK, 2.2) +
++      flat(BOLT, WARE.glaze) +
++      line("M.6 -13L-1.8 -8H1L0 -4", "#ffffff", 1.1),
++    WARE.light,
++  ) +
++  gloss("M-10.6 -12V-20Q-10.4 -28 -4.6 -31", 2.4) +
++  goldwork(
++    k,
++    "knob",
++    "M-6 -35Q-5 -40 0 -40Q5 -40 6 -35Q0 -33 -6 -35Z",
++    [-5, -40, 5, -34],
++  ) +
++  stone(k, "tip", WARE, [0, -43], 2.6 + stage * 0.5) +
++  tile(k, "base", "M-18 -2H18L14 6.4H-14Z", WARE, {
++    span: [-16, -2, 16, 6],
++    colored: true,
++    rim: 1.3,
++  }) +
++  goldwork(k, "socket", "M-6 5H6L4 13H-4Z", [-5, 5, 5, 13]);
++const HELD = {
++  down: { at: "translate(64 155)", lean: -64, staff: 30 },
++  up: { at: "translate(136 155)", lean: 64, staff: 30 },
++  left: { at: "translate(71 156)", lean: -84, staff: 30 },
++} as const;
++/** How much of the lean the jar keeps: a storm must stand level. */
++const UPRIGHT = 0.1;
++const SIZE = [0.84, 0.92, 1] as const;
++export const stormGlass =
++  ({ dir, stage }: TailorView) =>
++  (k: Kit) => {
++    const { at, lean, staff } = HELD[dir],
++      size = SIZE[stage - 1]!;
++    return heldUp(
++      group(
++        goldRod(`M0 15V${-staff}`, INK, 5) +
++          line("M-3 -9L3 -12M-3 -4L3 -7M-3 1L3 -2M-3 6L3 3", WARE.pool, 1.6) +
++          group(
++            jar(k, stage),
++            `translate(0 ${-staff}) rotate(${-lean * (1 - UPRIGHT)}) scale(${size}) translate(0 -12)`,
++          ),
++        `${at} rotate(${lean})`,
++      ),
++    );
++  };
+diff --git a/apps/client/src/skins/tailored/goldmend/coilemur/ware.ts b/apps/client/src/skins/tailored/goldmend/coilemur/ware.ts
+new file mode 100644
+index 00000000..88d3d69c
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/coilemur/ware.ts
+@@ -0,0 +1,17 @@
++import { fabric } from "../../fabric";
++import type { Porcelain } from "../../vestment/porcelain";
++
++/** Arcglaze: white ware under a butter-yellow glaze, and storm-gray silk. */
++export const WARE: Porcelain = {
++  white: "#fffdf4",
++  shade: "#dcd8dc",
++  glaze: "#ffd34a",
++  pool: "#b87a1c",
++  light: "#fff3b0",
++};
++export const INK = "#3c3558";
++export const CLOUD = fabric("silk", "#f7f4fa", {
++    light: "#ffffff",
++    deep: "#a49fbd",
++  }),
++  STORM = fabric("silk", "#8785ac", { light: "#cfcdea", deep: "#433f69" });
+diff --git a/apps/client/src/skins/tailored/goldmend/pyranda/index.ts b/apps/client/src/skins/tailored/goldmend/pyranda/index.ts
+new file mode 100644
+index 00000000..337a015c
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/pyranda/index.ts
+@@ -0,0 +1,70 @@
++import { PYRANDA_TAIL } from "../../../../champion-redesign/plush/pyranda";
++import { dressedChest } from "../../chest";
++import { PYRANDA_ARMS } from "../../folded-arms";
++import type { SleeveCut } from "../../sleeve";
++import type { TailoredCostume } from "../../types";
++import { vestedArms } from "../../vestment/arms";
++import { rings } from "../../vestment/rings";
++import { slipper } from "../../vestment/slipper";
++import { headgear } from "./lid";
++import { plates } from "./plates";
++import { cape, collar, hostRobe } from "./robe";
++import { everwarm } from "./teapot";
++import { CREAM, INK, PERSIMMON, WARE } from "./ware";
++
++const SLEEVE: SleeveCut = {
++  fabric: CREAM,
++  ink: INK,
++  ease: [1.6, 2, 3.4],
++  cuff: { fabric: PERSIMMON, share: 0.36, line: "#ffdf7e" },
++};
++/**
++ * Pyranda "Emberkiln": the host of the hearth. It wears a teapot's lid with a
++ * quilted cozy under it, the glaze has run down over its shoulders, and it
++ * goes from guest to guest with Everwarm, a pot with a small fire inside.
++ *
++ * - Stage I: the lid, the robe with its bow, the pot.
++ * - Stage II: its halo, a saucer on each shoulder, a cup at each side of the
++ *   lid, long ends on the bow.
++ * - Stage III: the good plates, fanned out behind it.
++ */
++export const EMBERKILN: TailoredCostume = {
++  whole: true,
++  headdress: true,
++  earThrough: true,
++  heldOff: true,
++  onShoulders: true,
++  dress(view) {
++    const side = view.dir === "left";
++    return {
++      ...vestedArms(view, {
++        poses: PYRANDA_ARMS,
++        sleeve: SLEEVE,
++        thing: everwarm(view),
++      }),
++      ...headgear(view),
++      legL: { over: (k) => slipper(k, "shoe", side ? 88 : 83, WARE) },
++      legR: { over: (k) => slipper(k, "shoe", side ? 112 : 117, WARE) },
++      tail: {
++        over: () =>
++          rings(
++            PYRANDA_TAIL[side ? "side" : "front"],
++            1 + view.stage,
++            INK,
++            WARE,
++          ),
++      },
++      ...dressedChest(view, {
++        garment: hostRobe(view),
++        shoulders: cape(view),
++        neck: collar(view),
++        armsOver: true,
++        ...(view.stage > 2 && {
++          back: plates(view),
++          backOn: "wings",
++          backTurned: true,
++        }),
++      }),
++    };
++  },
++};
+diff --git a/apps/client/src/skins/tailored/goldmend/pyranda/lid.ts b/apps/client/src/skins/tailored/goldmend/pyranda/lid.ts
+new file mode 100644
+index 00000000..ef9a1804
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/pyranda/lid.ts
+@@ -0,0 +1,153 @@
++import { flat, group, line, mirrored } from "../../../../champion-redesign/kit";
++import { clothFill } from "../../fabric";
++import type { Kit, TailoredLayers, TailorView } from "../../types";
++import { halo, onHalo, type Halo } from "../../vestment/halo";
++import {
++  gloss,
++  goldFill,
++  goldLine,
++  goldRod,
++  tile,
++} from "../../vestment/porcelain";
++import { stone } from "../../vestment/stone";
++import { HEARTH_FIRE, INK, PERSIMMON, WARE } from "./ware";
++
++/**
++ * A teapot's lid for a hat, the glaze run down it, a gold chestnut for a knob;
++ * under it a quilted cozy keeps the nape and the cheeks warm.
++ */
++const CROWN = {
++  round: "M56 81Q56 49 100 46Q144 49 144 81Q122 72 100 72Q78 72 56 81Z",
++  left: "M60 79Q59 55 82 49Q106 43.6 126 55Q143 66 145 90Q125 77 104 74Q82 70 60 79Z",
++};
++/** The glaze, poured over the top and stopped where it cooled. */
++const POURED = {
++  round:
++    "M58 57Q70 40 100 40Q130 40 142 57Q140 64 135 62Q131 55 127 59Q125 67 119 64.6Q115 54 110 57Q107 65 100 64.4Q94 54.6 89 58Q86 66 80 63.6Q76 54.6 72 58.6Q67 65 62 62Z",
++  left: "M61 57Q72 40 104 40Q134 46 145 69Q141 75 136 69Q132 59.6 127 62Q124 69.6 118 66Q113 55.6 108 58Q104 65.6 98 63.4Q93 54 88 57Q84 64.6 79 62.4Q75 54.6 71 58.6Q66 63.6 61 57Z",
++};
++const RIM = {
++  round:
++    "M47 84Q48 72 70 66.6Q86 62.6 100 62.6Q114 62.6 130 66.6Q152 72 153 84Q150 90.6 142 87.4Q122 77.6 100 77.6Q78 77.6 58 87.4Q50 90.6 47 84Z",
++  left: "M49 81Q49 72.6 65 69Q94 62 120 71Q145 80 156 97Q155 104.6 146 103Q128 88 108 84Q86 79.6 62 86Q50 89 49 81Z",
++};
++/** The cozy: a cheek of it from the front, the nape in profile, all behind. */
++const COZY = {
++  down: "M51 82L61 81Q58 97 64 110Q59 114 55 111Q47 98 51 82Z",
++  left: "M111 82Q140 90 150 102Q153 116 144 121Q130 125.6 118 121.4Q119 100 111 82Z",
++  up: "M52 82Q100 62 148 82Q153 106 142 119Q121 126.6 100 126.6Q79 126.6 58 119Q47 106 52 82Z",
++};
++const QUILTING = {
++  down: "M48 92L66 104M48 104L66 92",
++  left: "M108 96L136 126M118 88L152 120M156 96L122 126M140 84L108 114",
++  up: "M44 98L76 130M50 80L100 130M74 72L128 130M102 70L154 122M128 70L158 100M156 98L124 130M150 80L100 130M126 72L72 130M98 70L46 122M72 70L42 100",
++};
++const cozy = (k: Kit, dir: TailorView["dir"], name = "cozy") =>
++  k.form(
++    COZY[dir],
++    clothFill(k, name, PERSIMMON, [58, 84, 142, 122]),
++    line(QUILTING[dir], PERSIMMON.deep, 1.8, 0.7) +
++      line(QUILTING[dir], PERSIMMON.light, 0.7, 0.6) +
++      goldLine(COZY[dir], 3),
++  );
++/** Behind, a round painted tile: the hearth's fire. */
++const sign = (k: Kit) =>
++  tile(k, "sign", "M83 104A17 17 0 1 1 117 104A17 17 0 1 1 83 104Z", WARE, {
++    span: [87, 90, 113, 118],
++    rim: 1.5,
++    inner: group(
++      flat(HEARTH_FIRE, WARE.glaze) +
++        line(HEARTH_FIRE, WARE.pool, 1.6) +
++        flat("M0 8Q-5 7 -4 2Q-3 -1 0 -4Q0 0 3 2Q5 7 0 8Z", WARE.light),
++      "translate(100 106) scale(.86)",
++    ),
++  });
++const CHESTNUT = "M0 -11Q12 -5 12 3Q9 9 0 9Q-9 9 -12 3Q-12 -5 0 -11Z";
++const knob = (k: Kit, x: number) =>
++  group(
++    goldRod("M0 14V6", INK, 7) +
++      k.form(
++        CHESTNUT,
++        goldFill(k, "nut", [-10, -8, 10, 8]),
++        flat("M-14 3Q0 -3 14 3V12H-14Z", WARE.white, 0.8) +
++          gloss("M-6.6 -1Q-5.4 -4.8 -1.6 -6.4", 2),
++      ),
++    `translate(${x} 37)`,
++  );
++/** From Stage II, a cup hung from the rim: there is always a guest. */
++const CUP = "M-8.4 0H8.4Q8 9 3.6 10.6V13H-3.6V10.6Q-8 9 -8.4 0Z";
++const cup = (k: Kit, name: string, [x, y]: readonly [number, number]) =>
++  group(
++    goldRod("M0 -17V-6M-6.6 1Q0 -13 6.6 1", INK, 2.2) +
++      tile(k, name, CUP, WARE, {
++        span: [-7, 0, 7, 12],
++        rim: 1,
++        inner:
++          flat("M-10 -1H10V4Q6 8 3 4Q0 8 -3 4.6Q-6 7 -10 4Z", WARE.glaze) +
++          gloss("M-5 5Q-4.6 7.6 -3 9", 1.2),
++      }),
++    `translate(${x} ${y})`,
++  );
++/** On the side away from the pot, so the two never knock. */
++const HOOK = { down: [151.4, 104], up: [48.6, 104], left: [152, 118] } as const;
++const lid = (k: Kit, { dir, stage }: TailorView) => {
++  const cut = dir === "left" ? "left" : "round";
++  return (
++    cozy(k, dir) +
++    (dir === "down" ? mirrored(cozy(k, dir, "cozy2")) : "") +
++    (dir === "up" ? sign(k) : "") +
++    (stage < 2 ? "" : cup(k, "cup", HOOK[dir])) +
++    knob(k, dir === "left" ? 99 : 100) +
++    tile(k, "crown", CROWN[cut], WARE, {
++      span: [62, 50, 140, 84],
++      inner:
++        flat(POURED[cut], WARE.glaze) +
++        line(POURED[cut], WARE.pool, 1.6, 0.7) +
++        gloss(
++          dir === "left" ? "M69 62Q74 54.6 84 52.4" : "M65 65Q70 55.4 82 52",
++          3,
++        ),
++    }) +
++    tile(k, "rim", RIM[cut], WARE, {
++      span: [54, 66, 148, 92],
++      rim: 1.7,
++      inner: gloss(
++        dir === "left" ? "M56 78Q62 73.6 76 72" : "M55 80Q60 74 74 71.4",
++      ),
++    }) +
++    (dir === "up"
++      ? ""
++      : stone(
++          k,
++          "brow",
++          WARE,
++          dir === "left" ? [72, 74.6] : [100, 70],
++          dir === "left" ? 3.4 : 4.2,
++        ))
++  );
++};
++
++/** Its halo, from Stage II: over the chestnut, between the ears. */
++const ROUND: Halo = {
++  x: 100,
++  y: 15,
++  rx: 17,
++  ry: 4,
++  light: WARE.light,
++  ink: INK,
++};
++const HALO = { down: ROUND, up: ROUND, left: { ...ROUND, x: 98, rx: 14 } };
++const glory = (k: Kit, { dir, stage }: TailorView) =>
++  halo(HALO[dir], 2.6) +
++  (stage < 3 ? [0] : [-0.8, 0, 0.8])
++    .map((t, i) => stone(k, `hs${i}`, WARE, onHalo(HALO[dir], t), 2))
++    .join("");
++/** Its face, without the bead of worry: that is under the lid. */
++const FACE = "M40 134V92Q100 62 160 92V134Z";
++export const headgear = (view: TailorView): TailoredLayers => ({
++  head: {
++    ...(view.dir !== "left" && { keep: view.dir === "up" ? "" : FACE }),
++    over: (k) => lid(k, view),
++  },
++  ...(view.stage > 1 && { flame: { over: (k) => glory(k, view) } }),
++});
+diff --git a/apps/client/src/skins/tailored/goldmend/pyranda/plates.ts b/apps/client/src/skins/tailored/goldmend/pyranda/plates.ts
+new file mode 100644
+index 00000000..19ec4cc3
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/pyranda/plates.ts
+@@ -0,0 +1,83 @@
++import { flat, group, line, mirrored } from "../../../../champion-redesign/kit";
++import { fromBehindToo } from "../../pair";
++import type { Kit, Piece, TailorView } from "../../types";
++import {
++  beads,
++  gloss,
++  goldLine,
++  goldRod,
++  tile,
++} from "../../vestment/porcelain";
++import { HEARTH_FIRE, INK, WARE } from "./ware";
++
++/**
++ * Stage III: the good plates, fanned out behind it on gold ribs as on a
++ * dresser, each painted with something of autumn.
++ */
++const ring = (r: number) =>
++  `M${-r} 0A${r} ${r} 0 1 1 ${r} 0A${r} ${r} 0 1 1 ${-r} 0Z`;
++const LEAF =
++    "M0 12L-1 5L-8 7L-6 3L-12 -1L-7 -3L-8 -9L-3 -6L0 -13L3 -6L8 -9L7 -3L12 -1L6 3L8 7L1 5Z",
++  NUT = "M0 -11Q12 -5 12 3Q9 9 0 9Q-9 9 -12 3Q-12 -5 0 -11Z";
++const PAINTED = [
++  flat(LEAF, WARE.glaze) +
++    line(LEAF, WARE.pool, 1.4) +
++    line("M0 9V-8", WARE.pool, 1.2),
++  flat(HEARTH_FIRE, WARE.glaze) + line(HEARTH_FIRE, WARE.pool, 1.4),
++  flat(NUT, WARE.glaze) +
++    flat("M-11 4Q0 -2 11 4Q8 8.4 0 8.4Q-8 8.4 -11 4Z", WARE.light) +
++    line(NUT, WARE.pool, 1.4),
++];
++const plate = (
++  k: Kit,
++  name: string,
++  [x, y]: readonly [number, number],
++  r: number,
++  motif: string,
++) =>
++  group(
++    tile(k, name, ring(r), WARE, {
++      span: [-r * 0.7, -r * 0.8, r * 0.7, r * 0.8],
++      rim: 1.7,
++      inner:
++        line(ring(r * 0.86), WARE.glaze, r * 0.26) +
++        goldLine(ring(r * 0.68), 1.1) +
++        group(motif, `scale(${(r / 26).toFixed(2)})`) +
++        gloss(
++          `M${(-r * 0.74).toFixed(1)} ${(-r * 0.3).toFixed(1)}Q${(-r * 0.6).toFixed(1)} ${(-r * 0.66).toFixed(1)} ${(-r * 0.22).toFixed(1)} ${(-r * 0.8).toFixed(1)}`,
++          2.4,
++        ),
++    }),
++    `translate(${x} ${y})`,
++  );
++const HUB = [100, 92] as const;
++/** One side of the fan, the lowest plate in front. */
++const FAN = [
++  { at: [150, 26], r: 21 },
++  { at: [179, 63], r: 22 },
++  { at: [180, 107], r: 21 },
++] as const;
++const side = (k: Kit, way: string) =>
++  FAN.map(({ at }) =>
++    goldRod(`M${HUB.join(" ")}L${at.join(" ")}`, INK, 4.4),
++  ).join("") +
++  FAN.map(({ at, r }, i) => plate(k, `${way}${i}`, at, r, PAINTED[i])).join("");
++const fan = (k: Kit) =>
++  side(k, "pr") +
++  mirrored(side(k, "pl")) +
++  plate(k, "hub", HUB, 27, PAINTED[1]) +
++  beads(
++    [
++      [165, 43],
++      [184, 85],
++      [35, 43],
++      [16, 85],
++    ],
++    2.4,
++  );
++export const plates =
++  ({ dir }: TailorView): Piece =>
++  (k) =>
++    dir === "left"
++      ? group(fan(k), "translate(122 0) scale(.42 1) translate(-100 0)")
++      : fromBehindToo(dir, fan(k));
+diff --git a/apps/client/src/skins/tailored/goldmend/pyranda/robe.ts b/apps/client/src/skins/tailored/goldmend/pyranda/robe.ts
+new file mode 100644
+index 00000000..c4bf1260
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/pyranda/robe.ts
+@@ -0,0 +1,136 @@
++import { flat, group, line, mirrored } from "../../../../champion-redesign/kit";
++import { clothFill } from "../../fabric";
++import { fold } from "../../folds";
++import type { Kit, Piece, TailorView } from "../../types";
++import { goldCollar, heartOf } from "../../vestment/mantle";
++import { gloss, goldLine, goldwork, tile } from "../../vestment/porcelain";
++import { pleatedRobe } from "../../vestment/robe";
++import { stone } from "../../vestment/stone";
++import { CREAM, PERSIMMON, WARE } from "./ware";
++
++/** A host's sash, wide and tied behind in a great bow. */
++const SASH = {
++  round: "M69 139Q100 148 131 139L133 154Q100 163 67 154Z",
++  left: "M71 139Q100 148 129 139L131.6 153.6Q100 163 69.4 153.6Z",
++};
++const CORD = {
++  round: "M66 147Q100 156 134 147",
++  left: "M68 147Q100 156 133 147",
++};
++const LOOP =
++    "M100 143Q110 126 128 126Q140 128 139 141Q138 155 126 156Q111 155 100 146Z",
++  ENDS =
++    "M102 146Q112 154 116 171L107 167L99 173Q99 158 98 148ZM98 146Q88 154 84 171L93 167L101 173Q101 158 102 148Z",
++  LONG =
++    "M103 146Q124 154 134 172L122 170L116 178Q108 162 99 149ZM97 146Q76 154 66 172L78 170L84 178Q92 162 101 149Z";
++const loop = (k: Kit, name: string) =>
++  k.form(
++    LOOP,
++    clothFill(k, name, PERSIMMON, [102, 128, 136, 154]),
++    fold(
++      k,
++      `${name}f`,
++      [
++        [104, 144],
++        [118, 138],
++        [132, 134],
++      ],
++      7,
++      PERSIMMON,
++      {
++        depth: 0.9,
++      },
++    ) + goldLine(LOOP, 2.4),
++  );
++const bow = (k: Kit, stage: number) => {
++  const ends = stage > 1 ? LONG : ENDS;
++  return (
++    k.form(
++      ends,
++      clothFill(k, "ends", PERSIMMON, [76, 148, 124, 172]),
++      goldLine(ends, 2.4),
++    ) +
++    loop(k, "br") +
++    mirrored(loop(k, "bl")) +
++    goldwork(
++      k,
++      "knot",
++      "M92 137Q100 134 108 137V152Q100 155 92 152Z",
++      [93, 136, 107, 152],
++    )
++  );
++};
++export const hostRobe =
++  ({ dir, stage }: TailorView): Piece =>
++  (k) => {
++    const cut = dir === "left" ? "left" : "round";
++    return (
++      pleatedRobe(k, dir, CREAM, WARE.glaze) +
++      k.form(
++        SASH[cut],
++        clothFill(k, "sash", PERSIMMON, [72, 140, 128, 156]),
++        goldLine(CORD[cut], 2.6),
++      ) +
++      (dir === "up"
++        ? bow(k, stage)
++        : dir === "left"
++          ? group(
++              loop(k, "bn"),
++              "translate(127 144) scale(.62 .92) translate(-100 -144)",
++            )
++          : "")
++    );
++  };
++
++/** Its cape: the glaze run over the shoulders and stopped in drops. */
++const CAPE = {
++  round:
++    "M70 114Q100 125 130 114Q143 119 148 131Q148 139 142 139Q138 136 136 140Q134 148 128 147Q123 145 122 140Q119 138 117 142Q114 149 108 148Q103 146 102 141Q100 138 97 141Q96 146 91 146Q86 145 85 140Q82 137 79 142Q76 149 71 147Q66 145 65 139Q62 136 59 139Q53 140 52 131Q57 119 70 114Z",
++  left: "M76 115Q100 125 122 114Q133 118 137 130Q137 138 131 138Q127 135 125 140Q123 147 117 146Q112 144 111 139Q108 137 106 141Q103 148 97 147Q92 145 91 140Q88 137 85 141Q82 145 77 143Q71 140 70 131Q71 120 76 115Z",
++};
++/** From Stage II, a saucer on each shoulder, painted like the lid. */
++const SAUCER = "M-21 0A21 13 0 1 1 21 0A21 13 0 1 1 -21 0Z",
++  WELL = "M-11 1A11 6.4 0 1 1 11 1A11 6.4 0 1 1 -11 1Z";
++const saucer = (k: Kit, name: string, at: string) =>
++  group(
++    tile(k, name, SAUCER, WARE, {
++      span: [-16, -10, 16, 11],
++      rim: 1.7,
++      inner:
++        flat(WELL, WARE.glaze) +
++        line(WELL, WARE.pool, 1.4, 0.8) +
++        gloss("M-15 -3Q-11 -8.6 -3 -9.4", 2),
++    }),
++    at,
++  );
++export const cape =
++  ({ dir, stage }: TailorView): Piece =>
++  (k) => {
++    const cut = dir === "left" ? "left" : "round";
++    return (
++      tile(k, "cape", CAPE[cut], WARE, {
++        span: [58, 116, 142, 148],
++        colored: true,
++        rim: 1.4,
++        inner: gloss(
++          cut === "left"
++            ? "M73 129Q73 122.6 78 120"
++            : "M57 131Q59 123 67 119.6",
++          2.6,
++        ),
++      }) +
++      (stage < 2
++        ? ""
++        : dir === "left"
++          ? saucer(k, "sn", "translate(108 124) rotate(4) scale(.9)")
++          : saucer(k, "sr", "translate(136 121) rotate(30)") +
++            mirrored(saucer(k, "sl", "translate(136 121) rotate(30)")))
++    );
++  };
++export const collar =
++  ({ dir, stage }: TailorView): Piece =>
++  (k) =>
++    goldCollar(k, dir, WARE) +
++    (dir === "up"
++      ? ""
++      : stone(k, "heart", WARE, heartOf(dir), 4.2 + stage * 0.5));
+diff --git a/apps/client/src/skins/tailored/goldmend/pyranda/teapot.ts b/apps/client/src/skins/tailored/goldmend/pyranda/teapot.ts
+new file mode 100644
+index 00000000..caee35e7
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/pyranda/teapot.ts
+@@ -0,0 +1,87 @@
++import { flat, group, line } from "../../../../champion-redesign/kit";
++import { heldUp } from "../../../free-paw";
++import { livingLight } from "../../glow";
++import type { Kit, TailorView } from "../../types";
++import {
++  gloss,
++  goldLine,
++  goldRod,
++  goldwork,
++  tile,
++} from "../../vestment/porcelain";
++import { HEARTH_FIRE, INK, WARE } from "./ware";
++
++/**
++ * What it carries: Everwarm, a round teapot with one long handle. There is a
++ * small fire inside instead of tea leaves, and it has never once gone cold.
++ */
++const BELLY = "M-20 0Q-20 -15 -9 -18H9Q20 -15 20 0Q19 13 9 16H-9Q-19 13 -20 0Z",
++  POURED =
++    "M-24 -22H24V-4Q20 1 16.6 -4Q12 -11 9 -5Q6 2 2 -3Q-2 -11 -6 -6Q-9 1 -13 -3Q-17 -9 -24 -2Z",
++  SPOUT =
++    "M-15 7Q-27 6 -30 -6Q-31 -13 -36 -17L-28 -21Q-22 -14 -21 -7Q-19 -4 -14 -5Z",
++  LID = "M-11 -17Q-9 -25 0 -25Q9 -25 11 -17Q0 -14 -11 -17Z";
++const STEAM = [
++  "M-33 -24Q-39 -31 -33 -37Q-28 -43 -33 -50",
++  "M-26 -27Q-31 -34 -26 -40Q-21 -46 -25 -53",
++];
++const steam = (stage: number) =>
++  STEAM.slice(0, stage < 3 ? 1 : 2)
++    .map((d) => line(d, INK, 6.4) + line(d, "#ffffff", 3.4))
++    .join("");
++const pot = (k: Kit, stage: number) =>
++  steam(stage) +
++  tile(k, "spout", SPOUT, WARE, { span: [-34, -16, -14, 6], rim: 1.1 }) +
++  tile(k, "belly", BELLY, WARE, {
++    span: [-16, -15, 17, 14],
++    rim: 1.4,
++    inner:
++      flat(POURED, WARE.glaze) +
++      line(POURED, WARE.pool, 1.4, 0.7) +
++      gloss("M-15.6 -4Q-14.6 -11.6 -8 -14", 2.4) +
++      (stage < 2 ? "" : goldLine("M-22 11Q0 16 22 11", 1.8)),
++  }) +
++  livingLight(
++    group(
++      line(HEARTH_FIRE, INK, 4) +
++        flat(HEARTH_FIRE, WARE.glaze) +
++        flat("M0 8Q-6 7 -5 1Q-3 -3 0 -7Q0 -2 4 1Q6 7 0 8Z", "#fff2c4"),
++      "translate(0 3) scale(.86)",
++    ),
++    WARE.light,
++  ) +
++  tile(k, "lid", LID, WARE, {
++    span: [-8, -24, 8, -16],
++    colored: true,
++    rim: 1.1,
++  }) +
++  goldwork(
++    k,
++    "ball",
++    "M-4.4 -28.4A4.4 4.4 0 1 1 4.4 -28.4A4.4 4.4 0 1 1 -4.4 -28.4Z",
++    [-4, -32, 4, -25],
++  );
++/** Where the paw has the handle, how it leans, and how long it is. */
++const HELD = {
++  down: { at: [88, 149], lean: -74, handle: 34 },
++  up: { at: [112, 149], lean: 74, handle: 34 },
++  left: { at: [69, 147], lean: -76, handle: 25 },
++} as const;
++const SIZE = [0.82, 0.92, 1] as const;
++export const everwarm =
++  ({ dir, stage }: TailorView) =>
++  (k: Kit) => {
++    const { at, lean, handle } = HELD[dir],
++      turn = dir === "up" ? -1 : 1;
++    return heldUp(
++      group(
++        goldRod(`M0 13V${-handle}`, INK, 5.4) +
++          line("M-3 -9L3 -12M-3 -4L3 -7M-3 1L3 -2M-3 6L3 3", WARE.pool, 1.6) +
++          group(
++            pot(k, stage),
++            `translate(0 ${-handle}) rotate(${-lean}) scale(${SIZE[stage - 1]! * turn} ${SIZE[stage - 1]}) translate(-12 -5)`,
++          ),
++        `translate(${at.join(" ")}) rotate(${lean})`,
++      ),
++    );
++  };
+diff --git a/apps/client/src/skins/tailored/goldmend/pyranda/ware.ts b/apps/client/src/skins/tailored/goldmend/pyranda/ware.ts
+new file mode 100644
+index 00000000..4c003131
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/pyranda/ware.ts
+@@ -0,0 +1,23 @@
++import { fabric } from "../../fabric";
++import type { Porcelain } from "../../vestment/porcelain";
++
++/** Emberkiln: white ware under a persimmon glaze, and silk of the same. */
++export const WARE: Porcelain = {
++  white: "#fffaf2",
++  shade: "#e2d2cc",
++  glaze: "#ff8f5a",
++  pool: "#b8401c",
++  light: "#ffe0b0",
++};
++export const INK = "#40241f";
++export const CREAM = fabric("silk", "#fdf3e6", {
++    light: "#ffffff",
++    deep: "#bfa294",
++  }),
++  PERSIMMON = fabric("silk", "#dc5a2c", {
++    light: "#ffb48a",
++    deep: "#7a2611",
++  });
++/** The hearth's own sign: a small flame. */
++export const HEARTH_FIRE =
++  "M0 10Q-9 9 -9 1Q-9 -5 -4 -9Q-4 -4 -1.4 -4Q-2 -11 4 -16Q4 -10 7.4 -6Q10 -2 9 3Q7.6 9 0 10Z";
+diff --git a/apps/client/src/skins/tailored/void/coilemur/armor.ts b/apps/client/src/skins/tailored/void/coilemur/armor.ts
+new file mode 100644
+index 00000000..13e2d514
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/coilemur/armor.ts
+@@ -0,0 +1,120 @@
++import { flat, group, line, mirrored } from "../../../../champion-redesign/kit";
++import { harness, type BreastCut } from "../../armor/harness";
++import { opening, plate, rivets } from "../../armor/steel";
++import type { Kit, Piece, TailorView } from "../../types";
++import { GUNMETAL, INK, insulator, RUBBER } from "./iron";
++
++/** A breastplate like the door of a fuse box, two big switches on it. */
++const BOX: BreastCut = {
++  front:
++    "M78 112Q100 121 122 112Q130 120 130.6 134Q131 146 126 150.6Q113 156 100 156Q87 156 74 150.6Q69 146 69.4 134Q70 120 78 112Z",
++  side: "M80 113Q98 121 113 113Q115 124 114 134Q113 144 116 152Q104 156 92 155Q78 153.6 72 147Q68.6 137 72 126Q75 118 80 113Z",
++  sideBack:
++    "M109 112Q121 114 126.4 127Q130.6 138 129 147.6Q121 151.6 111 151.4Q107 132 109 112Z",
++};
++/** A switch in its slot, thrown up or down, round (0, 0). */
++const lever = (k: Kit, name: string, x: number, up: boolean) =>
++  group(
++    opening(k, name, GUNMETAL, "M-2.6 -7.4H2.6V7.4H-2.6Z", [
++      0,
++      up ? -3 : 3,
++      9,
++    ]) +
++      group(
++        line("M0 0V-7", INK, 5.4) +
++          line("M0 0V-7", GUNMETAL.edge, 2.6) +
++          plate(k, `${name}h`, "M-4.4 -5.4H4.4V-11H-4.4Z", GUNMETAL, {
++            span: [-4, -11, 4, -6],
++            rim: 0.9,
++          }),
++        up ? "scale(1)" : "scale(1 -1)",
++      ),
++    `translate(${x} 0)`,
++  );
++const switches = (k: Kit) =>
++  plate(
++    k,
++    "panel",
++    "M-15 -11Q-15 -14 -12 -14H12Q15 -14 15 -11V11Q15 14 12 14H-12Q-15 14 -15 11Z",
++    GUNMETAL,
++    { span: [-14, -13, 14, 13], rim: 1.3 },
++  ) +
++  lever(k, "s1", -6.6, true) +
++  lever(k, "s2", 6.6, false);
++/** On its back: a transformer, its cooling fins and its two coils. */
++export const transformer: Piece = (k) =>
++  plate(
++    k,
++    "tank",
++    "M80 124Q80 120 84 120H116Q120 120 120 124V152Q120 156 116 156H84Q80 156 80 152Z",
++    GUNMETAL,
++    {
++      span: [82, 122, 118, 154],
++      rim: 1.5,
++      inner: [88, 94, 100, 106, 112]
++        .map(
++          (x) =>
++            line(`M${x} 128V149`, GUNMETAL.deep, 4) +
++            line(`M${x - 0.8} 128V149`, GUNMETAL.light, 1.2, 0.8),
++        )
++        .join(""),
++    },
++  ) +
++  flat("M97.4 131H102.6V146H97.4Z", INK) +
++  opening(k, "core", GUNMETAL, "M98.6 132.4H101.4V144.6H98.6Z", [100, 138, 9]);
++export const armor =
++  (view: TailorView): Piece =>
++  (k) =>
++    harness(k, { steel: GUNMETAL, quilt: RUBBER }, view, {
++      breast: BOX,
++      emblem: (k, side) =>
++        side
++          ? group(switches(k), "translate(84 136) skewY(4) scale(.62 .92)")
++          : group(switches(k), "translate(100 138) scale(1.02)") +
++            rivets(GUNMETAL, [
++              [78, 122],
++              [122, 122],
++            ]),
++    });
++
++/** Pauldrons, from Stage II: a round cap with an insulator standing on it. */
++const pauldron = (k: Kit, name: string, stage: number) =>
++  insulator(
++    k,
++    `${name}i`,
++    `translate(134 114) rotate(24) scale(${stage < 3 ? 0.92 : 1.1})`,
++    stage < 3 ? 1 : 2,
++  ) +
++  plate(
++    k,
++    `${name}b`,
++    "M113 122Q130 116 145 128Q147 137 142.6 144Q128 142 119.6 135Q113.6 129 113 122Z",
++    GUNMETAL,
++    { span: [114, 118, 144, 140], rim: 1.3 },
++  ) +
++  plate(
++    k,
++    `${name}a`,
++    "M109 119Q119 105.6 135 109.6Q149 114 150 129Q132 119.6 112 125Z",
++    GUNMETAL,
++    { span: [112, 107, 147, 128], rim: 1.5 },
++  ) +
++  rivets(
++    GUNMETAL,
++    [
++      [118, 118],
++      [143, 122.6],
++    ],
++    1.4,
++  );
++export const pauldrons =
++  ({ dir, stage }: TailorView): Piece =>
++  (k) =>
++    stage < 2
++      ? ""
++      : dir === "left"
++        ? group(
++            pauldron(k, "pn", stage),
++            "translate(108 125) scale(.76 .94) translate(-130 -121)",
++          )
++        : pauldron(k, "pr", stage) + mirrored(pauldron(k, "pl", stage));
+diff --git a/apps/client/src/skins/tailored/void/coilemur/cowl.ts b/apps/client/src/skins/tailored/void/coilemur/cowl.ts
+new file mode 100644
+index 00000000..aaac587d
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/coilemur/cowl.ts
+@@ -0,0 +1,202 @@
++import {
++  flat,
++  group,
++  line,
++  mirrored,
++  type Pt,
++} from "../../../../champion-redesign/kit";
++import { nicks, opening, plate, rivets, rune } from "../../armor/steel";
++import type { Kit, TailoredLayers, TailorView } from "../../types";
++import { GUNMETAL, INK, insulator } from "./iron";
++
++/**
++ * The cowl of someone who works where it sparks: a welder's mask pushed up
++ * over the brow, its window still bright, hinged on a round steel cap. On
++ * the crown stands a glass insulator, and a crown of bolts grows round it.
++ * The ears come out of it.
++ */
++const CAP = {
++  front:
++    "M55 97Q52 76 64 64Q79 50.6 100 50.6Q121 50.6 136 64Q148 76 145 97L144.4 108L137.6 99Q138 86 130 79.6Q116 73 100 73Q84 73 70 79.6Q62 86 62.4 99L55.6 108Z",
++  side: "M61 82Q64 65 76 57Q88 50.4 102 50.4Q125 50.8 136 67Q143.4 78 142 94Q142.4 106 149 114Q138 121.4 124 120.4L112.6 117.4Q116 106 111 97Q103 90 99 80.6Q86 73.6 72 76.6Q65 78.4 61 82Z",
++  up: "M55 95Q53 75 65 63.6Q79 50.4 100 50.4Q121 50.4 135 63.6Q147 75 145 95Q145 106 140 111Q120 119 100 119Q80 119 60 111Q55 106 55 95Z",
++};
++/** The mask, up: from below one sees a little of its hollow. */
++const MASK = {
++  front:
++    "M65 71Q59 52 71 43Q84 36.4 100 36.4Q116 36.4 129 43Q141 52 135 71Q118 79.4 100 79.4Q82 79.4 65 71Z",
++  side: "M57 74.6Q46.6 60 54 46.6Q68 35.6 88 40Q104 45 109 62L101.6 80Q87 70 71 71.4Q62 72.4 57 74.6Z",
++};
++const WINDOW = {
++  front:
++    "M76 48.6Q100 43.4 124 48.6Q126.6 54.6 125 60.6Q100 55.4 75 60.6Q73.4 54.6 76 48.6Z",
++  side: "M57.4 49.6Q63 46 70.6 44.6Q67.4 52 70 60.4Q63.4 61.6 57 64.4Q53.4 57 57.4 49.6Z",
++};
++const NECK = [
++  "M57 111Q100 130 143 111L147 118.6Q100 138 53 118.6Z",
++  "M58 104.6Q100 123 142 104.6L144.6 113Q100 132 55.4 113Z",
++];
++/** A bolt of steel standing on (0, 0), `tall` high. */
++const bolt = (tall: number) =>
++  `M-5 2L${-6.4} ${-tall * 0.42}L-1.4 ${-tall * 0.36}L-2.4 ${-tall}L6 ${-tall * 0.5}L1.6 ${-tall * 0.52}L5 2Z`;
++/** Where the bolts stand and how they lean: two at Stage II, four at III. */
++const CROWN: readonly (readonly [...Pt, tall: number, lean: number])[] = [
++  [83, 45, 27, -13],
++  [70, 53, 21, -26],
++];
++const CROWN_SIDE: typeof CROWN = [
++  [97, 45, 27, 4],
++  [73, 43, 21, -22],
++];
++const crown = (k: Kit, name: string, side: boolean, stage: number) =>
++  (side ? CROWN_SIDE : CROWN)
++    .slice(0, stage - 1)
++    .map(([x, y, tall, lean], i) =>
++      group(
++        plate(k, `${name}${i}`, bolt(tall), GUNMETAL, {
++          span: [-6, -tall * 0.8, 6, 0],
++          rim: 1.1,
++        }) + rune(GUNMETAL, `M-1 -2L-2 ${-tall * 0.3}`, 0.9),
++        `translate(${x} ${y}) rotate(${lean})`,
++      ),
++    )
++    .join("");
++/** What stands behind the mask: the insulator and the bolts. */
++const mast = (k: Kit, dir: TailorView["dir"], stage: number) => {
++  const side = dir === "left",
++    skirts = stage < 2 ? 2 : 3;
++  const bolts =
++    crown(k, "cl", side, stage) +
++    (side ? "" : mirrored(crown(k, "cr", side, stage)));
++  return (
++    // From behind they stand on the cap, not on the mask in front of it.
++    (dir === "up" ? group(bolts, "translate(0 10)") : bolts) +
++    insulator(
++      k,
++      "mast",
++      side
++        ? "translate(84 42) rotate(-6)"
++        : `translate(100 ${dir === "up" ? 52 : 40})`,
++      skirts,
++    )
++  );
++};
++const mask = (k: Kit, cut: "front" | "side") =>
++  plate(k, "mask", MASK[cut], GUNMETAL, {
++    span: cut === "side" ? [54, 42, 106, 76] : [66, 40, 134, 76],
++    rim: 1.6,
++    inner:
++      line(
++        cut === "side" ? "M80 41Q94 52 95 72" : "M72 66Q100 60 128 66",
++        GUNMETAL.deep,
++        2.4,
++      ) +
++      nicks(
++        GUNMETAL,
++        cut === "side" ? "M84 48l4 3M88 47l3 2" : "M114 67l5 2M118 65l3 1",
++      ),
++  }) +
++  opening(k, "window", GUNMETAL, WINDOW[cut], [
++    cut === "side" ? 60 : 100,
++    54,
++    cut === "side" ? 14 : 30,
++  ]) +
++  line(
++    cut === "side" ? "M60.6 51Q59 56 60.6 60" : "M82 51.4Q79.6 54.4 81 57.4",
++    "#ffffff",
++    1.8,
++    0.95,
++  );
++/** The round hinge it is pushed up on. */
++const hinge = (k: Kit, x: number, y: number, narrow = 1) =>
++  group(
++    plate(k, "hinge", "M0 -8A8 8 0 1 1 0 8A8 8 0 1 1 0 -8Z", GUNMETAL, {
++      span: [-6, -7, 6, 7],
++      rim: 1.2,
++    }) + line("M-3 -3L3 3", INK, 2),
++    `translate(${x} ${y}) scale(${narrow} 1)`,
++  );
++/** The sign on the back of its head: mind the current. */
++const sign = (k: Kit) =>
++  plate(
++    k,
++    "sign",
++    "M100 66Q103.4 66 105.4 69.4L124 100Q126 105.6 120 106H80Q74 105.6 76 100L94.6 69.4Q96.6 66 100 66Z",
++    GUNMETAL,
++    { span: [82, 70, 118, 106], rim: 1.7 },
++  ) +
++  opening(
++    k,
++    "volt",
++    GUNMETAL,
++    "M103 73.4L91.4 90.6H98.4L95.6 102L108.6 85.6H101.4Z",
++    [100, 88, 16],
++  );
++const cowl =
++  ({ dir }: TailorView) =>
++  (k: Kit) => {
++    if (dir === "left")
++      return (
++        plate(k, "cap", CAP.side, GUNMETAL, {
++          span: [76, 52, 134, 116],
++          inner:
++            line("M104 52Q112 74 112 98", GUNMETAL.deep, 2.4) +
++            line("M105.4 52Q113.4 74 113.4 98", GUNMETAL.light, 1, 0.7),
++        }) +
++        rivets(GUNMETAL, [
++          [122, 113],
++          [135, 111],
++          [134, 90],
++          [130, 74],
++        ]) +
++        mask(k, "side") +
++        hinge(k, 104, 74)
++      );
++    if (dir === "up")
++      return (
++        NECK.map((d, i) =>
++          plate(k, `neck${i}`, d, GUNMETAL, {
++            span: [60, 106, 134, 128],
++            rim: 1.3,
++          }),
++        ).join("") +
++        plate(k, "cap", CAP.up, GUNMETAL, {
++          span: [66, 54, 134, 118],
++          inner: nicks(GUNMETAL, "M68 82l4 -4M71 86l3 -3M128 98l5 -2"),
++        }) +
++        rivets(GUNMETAL, [
++          [64, 100],
++          [68, 72],
++          [132, 72],
++          [136, 100],
++        ]) +
++        sign(k)
++      );
++    return (
++      plate(k, "cap", CAP.front, GUNMETAL, { span: [66, 54, 134, 104] }) +
++      hinge(k, 61.6, 76, 0.62) +
++      mirrored(hinge(k, 61.6, 76, 0.62)) +
++      mask(k, "front")
++    );
++  };
++/** The shade the mask throws on the face under it. */
++const shade = (dir: "down" | "left") =>
++  flat(
++    dir === "left"
++      ? "M58 78Q80 70 100 78L106 92Q92 80 60 86Z"
++      : "M60 92Q62 78 74 75Q100 69 126 75Q138 78 140 92Q130 80 100 80Q70 80 60 92Z",
++    GUNMETAL.deep,
++    0.36,
++  );
++export const headgear = (view: TailorView): TailoredLayers => {
++  const { dir, stage } = view;
++  return {
++    earFar: { over: (k) => (dir === "up" ? "" : mast(k, dir, stage)) },
++    head:
++      dir === "up"
++        ? { keep: "", over: (k) => mast(k, dir, stage) + cowl(view)(k) }
++        : { over: (k) => shade(dir) + cowl(view)(k) },
++    // The toy magnet on its ear is off: its tail is the coil now.
++    flame: { keep: "" },
++  };
++};
+diff --git a/apps/client/src/skins/tailored/void/coilemur/fork.ts b/apps/client/src/skins/tailored/void/coilemur/fork.ts
+new file mode 100644
+index 00000000..f2a46e04
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/coilemur/fork.ts
+@@ -0,0 +1,68 @@
++import { group, line, mirrored } from "../../../../champion-redesign/kit";
++import { heldUp } from "../../../free-paw";
++import type { Weapon } from "../../armor/gauntlet";
++import { plate, rivets } from "../../armor/steel";
++import { livingLight } from "../../glow";
++import type { Kit, TailorView } from "../../types";
++import { arcing, GUNMETAL, INK, insulator } from "./iron";
++
++/**
++ * Last Volt, its fork: two steel horns apart on one haft, and between them the
++ * lightning, climbing from the bottom to the top as on a spark gap.
++ */
++const HORN =
++  "M3 -2Q12 -6 13 -18Q13.6 -31 20 -43L23 -41Q20.6 -29 19.6 -17Q18 1 5 6Z";
++/** Where the lightning jumps, the widest last: one more at each stage. */
++const LEAPS = [
++  "M-11 -15L-4 -12L1 -18L11 -14",
++  "M-13.4 -26L-6 -23L0 -29.6L5 -24.6L13 -27",
++  "M-17.6 -38L-9 -34L-3 -41L4 -35.4L10 -40L17.6 -36.6",
++] as const;
++const head = (k: Kit, stage: number) =>
++  livingLight(
++    arcing(LEAPS.slice(0, stage).join(""), 2 + stage * 0.2),
++    GUNMETAL.rune,
++  ) +
++  plate(k, "hr", HORN, GUNMETAL, { span: [6, -34, 22, -8], rim: 1.2 }) +
++  turnedOver(
++    plate(k, "hl", HORN, GUNMETAL, { span: [22, -34, 6, -8], rim: 1.2 }),
++  ) +
++  plate(k, "yoke", "M-8 -5H8L6 9H-6Z", GUNMETAL, {
++    span: [-7, -5, 7, 8],
++    rim: 1.1,
++  }) +
++  rivets(GUNMETAL, [[0, 1.6]], 1.7);
++/** Turned over about its own haft. */
++const turnedOver = (art: string) => group(mirrored(art), "translate(-200 0)");
++const haft = (k: Kit, top: number) =>
++  line(`M0 22V${top}`, INK, 7.6) +
++  line(`M0 21V${top}`, "#2e4354", 4.4) +
++  line(`M-1 20V${top}`, "#8fb8cc", 1.2, 0.8) +
++  line("M-3 -9L3 -12M-3 -4L3 -7M-3 1L3 -2M-3 6L3 3", INK, 1.5) +
++  insulator(k, "grip", `translate(0 ${top + 14}) scale(.8 .7)`, 1) +
++  plate(k, "butt", "M-4 20H4L0 28Z", GUNMETAL, {
++    span: [-4, 20, 4, 28],
++    rim: 0.8,
++  });
++const HELD = {
++  down: { at: [64, 155], lean: -34, haft: 40 },
++  up: { at: [136, 155], lean: 34, haft: 40 },
++  left: { at: [71, 156], lean: -57, haft: 32 },
++} as const;
++const SIZE = [0.8, 0.9, 1] as const;
++export const fork = ({ dir, stage }: TailorView): Weapon => {
++  const { at, lean, haft: long } = HELD[dir],
++    grip = `translate(${at.join(" ")}) rotate(${lean})`,
++    size = SIZE[stage - 1]!;
++  return {
++    grip,
++    held: (k) =>
++      heldUp(
++        group(
++          haft(k, -long) +
++            group(head(k, stage), `translate(0 ${-long}) scale(${size})`),
++          grip,
++        ),
++      ),
++  };
++};
+diff --git a/apps/client/src/skins/tailored/void/coilemur/index.ts b/apps/client/src/skins/tailored/void/coilemur/index.ts
+new file mode 100644
+index 00000000..eda9dd9e
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/coilemur/index.ts
+@@ -0,0 +1,51 @@
++import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
++import { armoredArms } from "../../armor/arms";
++import { gorget } from "../../armor/harness";
++import { sabaton } from "../../armor/limbs";
++import { dressedChest } from "../../chest";
++import type { TailoredCostume } from "../../types";
++import { armor, pauldrons, transformer } from "./armor";
++import { headgear } from "./cowl";
++import { fork } from "./fork";
++import { GUNMETAL, INK, RUBBER } from "./iron";
++import { back, cape } from "./pylon";
++
++/**
++ * Coilemur "Volt Executioner": it throws the great switch, and the lights go
++ * out. A welder's mask pushed up on its brow, a fuse box for a breastplate, a
++ * transformer on its back, glass insulators where others wear spikes, and
++ * Last Volt, a fork with lightning caught between its horns.
++ *
++ * - Stage I: the mask, the harness, the transformer, the fork.
++ * - Stage II: a crown of bolts, pauldrons with glass on them, a cape.
++ * - Stage III: the pylon on its back, the current leaping over its head.
++ */
++export const VOLT_EXECUTIONER: TailoredCostume = {
++  whole: true,
++  headdress: true,
++  earThrough: true,
++  dress(view) {
++    const side = view.dir === "left";
++    return {
++      ...armoredArms(view, {
++        poses: ARM_POSES.coilemur,
++        sleeve: { fabric: RUBBER, ink: INK, ease: [1.6, 1.6, 1.4] },
++        steel: GUNMETAL,
++        weapon: fork(view),
++      }),
++      ...headgear(view),
++      legL: { over: (k) => sabaton(k, "shoe", side ? 88 : 83, GUNMETAL) },
++      legR: { over: (k) => sabaton(k, "shoe", side ? 112 : 117, GUNMETAL) },
++      ...dressedChest(view, {
++        garment: (k) =>
++          armor(view)(k) +
++          (view.dir === "up"
++            ? (view.stage > 1 ? cape(k, "up") : "") + transformer(k)
++            : ""),
++        shoulders: pauldrons(view),
++        neck: gorget(view, GUNMETAL),
++        ...(view.stage > 1 && { back: back(view), backTurned: true }),
++      }),
++    };
++  },
++};
+diff --git a/apps/client/src/skins/tailored/void/coilemur/iron.ts b/apps/client/src/skins/tailored/void/coilemur/iron.ts
+new file mode 100644
+index 00000000..aa8cf27a
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/coilemur/iron.ts
+@@ -0,0 +1,71 @@
++import { group, line } from "../../../../champion-redesign/kit";
++import { fabric } from "../../fabric";
++import { blackSteel, plate } from "../../armor/steel";
++import type { Kit } from "../../types";
++
++/** The Volt Executioner's gunmetal, its live light, its rubber coat. */
++export const GUNMETAL = blackSteel("#4ff0ff", "#e0ffff");
++export const INK = "#060d16";
++export const RUBBER = fabric("cotton", "#233746", {
++  light: "#6590a4",
++  deep: "#08141d",
++});
++
++/** One skirt of a glass insulator, `y` its lower edge. */
++const skirt = (y: number) =>
++  `M-10.4 ${y}Q-10 ${y - 4} -4 ${y - 5.4}L-3.4 ${y - 8}H3.4L4 ${y - 5.4}Q10 ${y - 4} 10.4 ${y}Q0 ${y + 3.6} -10.4 ${y}Z`;
++/**
++ * A glass insulator, as on an old power line: sea-glass skirts one over the
++ * other between two steel caps, standing on (0, 0). It keeps the current
++ * where it is.
++ */
++export const insulator = (
++  k: Kit,
++  name: string,
++  transform: string,
++  skirts = 2,
++) => {
++  const glass = k.linear(
++    `${name}g`,
++    [-9, -8, 10, -3],
++    [
++      [0, "#d8fffb"],
++      [0.3, "#7fe9ea"],
++      [0.7, "#2c98ab"],
++      [1, "#155062"],
++    ],
++  );
++  const top = -2 - skirts * 7;
++  return group(
++    plate(k, `${name}p`, "M-5.4 1H5.4L4 -5H-4Z", GUNMETAL, {
++      span: [-5, -4, 5, 1],
++      rim: 0.8,
++    }) +
++      Array.from({ length: skirts }, (_, i) =>
++        k.form(
++          skirt(-3 - i * 7),
++          glass,
++          line(
++            `M-7.4 ${-4.4 - i * 7}Q-6 ${-6.6 - i * 7} -2.4 ${-7.4 - i * 7}`,
++            "#ffffff",
++            1.7,
++            0.9,
++          ),
++        ),
++      ).join("") +
++      plate(
++        k,
++        `${name}t`,
++        `M-5 ${top + 1}L-4.4 ${top - 4}Q0 ${top - 6.6} 4.4 ${top - 4}L5 ${top + 1}Q0 ${top + 2.6} -5 ${top + 1}Z`,
++        GUNMETAL,
++        { span: [-4, top - 5, 5, top + 1], rim: 0.9 },
++      ),
++    transform,
++  );
++};
++/** Lightning that has jumped a gap: its halo, its light, its core. */
++export const arcing = (d: string, width = 2.6) =>
++  line(d, GUNMETAL.rune, width + 5, 0.3) +
++  line(d, INK, width + 2.4) +
++  line(d, GUNMETAL.rune, width) +
++  line(d, "#ffffff", width * 0.4);
+diff --git a/apps/client/src/skins/tailored/void/coilemur/pylon.ts b/apps/client/src/skins/tailored/void/coilemur/pylon.ts
+new file mode 100644
+index 00000000..6ae62800
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/coilemur/pylon.ts
+@@ -0,0 +1,57 @@
++import { group, line, mirrored } from "../../../../champion-redesign/kit";
++import { plate, rivets } from "../../armor/steel";
++import { backCloth, type BackCloth } from "../../back-cloth";
++import { fromBehindToo } from "../../pair";
++import type { Kit, Piece, TailorView } from "../../types";
++import { arcing, GUNMETAL, INK, insulator, RUBBER } from "./iron";
++
++/** From Stage II, a lineman's cape, its hem cut to bolts. */
++const CAPE: BackCloth = {
++  cloth: RUBBER,
++  cut: {
++    up: "M78 116Q100 126 122 116Q130 138 136 158L128 157L130 168L118 161L116 172L104 162L100 173L94 163L84 171L82 160L70 167L72 156L64 158Q70 138 78 116Z",
++    left: "M100 114Q120 112 128 121Q142 138 154 158L146 156L147 168L137 162L133 171L124 163L117 171L110 165Q101 142 100 114Z",
++  },
++};
++export const cape = (k: Kit, dir: "up" | "left") =>
++  backCloth(k, "cape", dir, CAPE);
++
++/**
++ * Stage III: the pylon it ran the line from, borne on its back. Two arms of
++ * latticed steel reach up and out like horns, glass hung from a bracket on
++ * each, and the current leaps from tip to tip over its head.
++ */
++const beam = (d: string, width: number) =>
++  line(d, INK, width + 3.2) +
++  line(d, GUNMETAL.base, width) +
++  line(d, GUNMETAL.light, width * 0.34, 0.85);
++const LATTICE =
++  "M120 116L140 116L133 100L153 99L146 82L164 80L156 63L171 60L163 45L174 42L167 27";
++const RAILS = "M114 124Q142 92 170 6M128 128Q170 100 172 6";
++const arm = (k: Kit, name: string) =>
++  // The bracket, and the glass that hangs from it.
++  beam("M166 46L190 52M169 26L190 50", 3) +
++  insulator(k, `${name}g`, "translate(189 53) scale(.92 -.92)", 2) +
++  beam(LATTICE, 2.6) +
++  beam(RAILS, 4.4) +
++  plate(k, `${name}t`, "M164 22L170 -14L178 22Q171 26 164 22Z", GUNMETAL, {
++    span: [165, -4, 177, 22],
++    rim: 1.3,
++  }) +
++  rivets(GUNMETAL, [[171, 17]], 1.7);
++const LEAP =
++  "M168 -8L152 -18L145 -9L130 -22L121 -12L108 -24L97 -13L84 -23L74 -11L60 -21L52 -10L32 -8";
++/** In profile one arm hides the other. */
++const NEAR = "translate(122 0) scale(.6 1) translate(-114 0)";
++/** What is on its back: the pylon, and in profile the cape. */
++export const back =
++  ({ dir, stage }: TailorView): Piece =>
++  (k) =>
++    (stage < 3
++      ? ""
++      : dir === "left"
++        ? group(arm(k, "an"), NEAR)
++        : fromBehindToo(
++            dir,
++            arcing(LEAP, 3) + arm(k, "ar") + mirrored(arm(k, "al")),
++          )) + (dir === "left" ? cape(k, "left") : "");
+diff --git a/apps/client/src/skins/tailored/void/pyranda/armor.ts b/apps/client/src/skins/tailored/void/pyranda/armor.ts
+new file mode 100644
+index 00000000..9a16232b
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/pyranda/armor.ts
+@@ -0,0 +1,76 @@
++import { dot, group, line, mirrored } from "../../../../champion-redesign/kit";
++import { harness, type BreastCut } from "../../armor/harness";
++import { opening, rune } from "../../armor/steel";
++import { backCloth, type BackCloth } from "../../back-cloth";
++import type { Kit, Piece, TailorView } from "../../types";
++import { ASHCLOTH, BASALT, column, INK } from "./basalt";
++
++/** A breastplate split off a cliff, the fire showing where it cracked. */
++const CLIFF: BreastCut = {
++  front:
++    "M78 112L88 116L100 118L112 116L122 112L129 122L131 135L126 149L113 153L100 157L87 153L74 149L69 135L71 122Z",
++  side: "M80 113L96 118L113 113L115 124L113 135L116 152L103 155L88 153L73 146L69 136L72 124Z",
++  sideBack:
++    "M109 112L120 114L127 126L130 138L128 149L111 151.4Q107 132 109 112Z",
++};
++const FACETS =
++  "M88 116L84 130L92 142L87 153M112 116L117 128L109 140L113 153M84 130L71 134M117 128L130 133";
++/** The heart of the fire: a crack in the shape of a flame. */
++const HEART = "M1 -13L6 -5L12 -7L9 3L4 12L-2 14L-8 8L-11 -1L-6 -3L-5 -9L-1 -6Z";
++const heart = (k: Kit, at: string) =>
++  group(
++    dot(0, 1, 14, 16, INK, 0.7) +
++      opening(k, "heart", BASALT, HEART, [0, 3, 14]),
++    at,
++  );
++export const armor =
++  (view: TailorView): Piece =>
++  (k) =>
++    harness(k, { steel: BASALT, quilt: ASHCLOTH }, view, {
++      breast: CLIFF,
++      emblem: (k, side) =>
++        side
++          ? heart(k, "translate(82 131) scale(.58 .8)")
++          : line(FACETS, BASALT.deep, 2.4) +
++            line(FACETS, BASALT.edge, 0.8, 0.5) +
++            heart(k, "translate(100 131) scale(.86)"),
++      back: () => rune(BASALT, "M100 122L96 130L104 138L99 146", 1.8),
++    }) + (view.dir === "up" && view.stage > 1 ? cape(k, "up") : "");
++
++/** From Stage II, columns of basalt on its shoulders, like steps of a cliff. */
++const steps = (k: Kit, name: string, stage: number) =>
++  (stage < 3 ? "" : column(k, `${name}d`, [150, 101], 6.8, 28)) +
++  column(k, `${name}c`, [139, 106], 8, 30) +
++  column(k, `${name}b`, [122, 112], 7.6, 22) +
++  column(k, `${name}a`, [132, 119], 8.4, 22) +
++  (stage < 3 ? "" : column(k, `${name}e`, [147.6, 120], 7, 19));
++export const pauldrons =
++  ({ dir, stage }: TailorView): Piece =>
++  (k) =>
++    stage < 2
++      ? ""
++      : dir === "left"
++        ? group(
++            steps(k, "pn", 2),
++            "translate(108 126) scale(.86 .9) translate(-130 -123)",
++          )
++        : steps(k, "pr", stage) + mirrored(steps(k, "pl", stage));
++
++/** From Stage II, a cape gray with ash, its hem still burning. */
++const HEM = {
++  up: "M137 160L131 156L127 168L119 161L113 173L106 164L99 174L92 164L85 171L80 160L72 167L70 156L63 160",
++  left: "M156 158L148 155L147 168L138 161L132 172L125 163L116 171L110 165",
++};
++const CAPE: BackCloth = {
++  cloth: ASHCLOTH,
++  cut: {
++    up: "M78 116Q100 126 122 116Q131 138 137 160L131 156L127 168L119 161L113 173L106 164L99 174L92 164L85 171L80 160L72 167L70 156L63 160Q69 138 78 116Z",
++    left: "M100 114Q120 112 128 121Q143 138 156 158L148 155L147 168L138 161L132 172L125 163L116 171L110 165Q101 142 100 114Z",
++  },
++  worked: (dir) =>
++    line(HEM[dir], INK, 9, 0.6) +
++    line(HEM[dir], BASALT.rune, 4.4, 0.95) +
++    line(HEM[dir], BASALT.hot, 1.5),
++};
++export const cape = (k: Kit, dir: "up" | "left") =>
++  backCloth(k, "cape", dir, CAPE);
+diff --git a/apps/client/src/skins/tailored/void/pyranda/banners.ts b/apps/client/src/skins/tailored/void/pyranda/banners.ts
+new file mode 100644
+index 00000000..bd9eff2f
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/pyranda/banners.ts
+@@ -0,0 +1,92 @@
++import { flat, group, line } from "../../../../champion-redesign/kit";
++import { mirrored } from "../../../../champion-redesign/kit";
++import { plate, rune } from "../../armor/steel";
++import { clothFill } from "../../fabric";
++import { fold } from "../../folds";
++import { fromBehindToo } from "../../pair";
++import type { Kit, Piece, TailorView } from "../../types";
++import { cape } from "./armor";
++import { BANNER, BASALT, embers, INK } from "./basalt";
++
++/**
++ * Stage III: the war banners of an army long gone, flown from two spears on
++ * its back. The wind has had their ends, and the fire still has the edge.
++ */
++const CLOTH =
++  "M158 -8Q174 -16 188 -8Q202 0 216 -8L211 6L219 16L206 21L214 33L200 33L203 46L188 42Q172 34 150 42Z";
++const TORN = "M216 -8L211 6L219 16L206 21L214 33L200 33L203 46L188 42";
++const FLAME =
++  "M187 29Q175 25 177 15Q178 9 183 5Q183 10 186 11Q186 2 194 -3Q194 4 198 8Q202 14 199 21Q196 28 187 29Z";
++const banner = (k: Kit, name: string) =>
++  k.form(
++    CLOTH,
++    clothFill(k, name, BANNER, [152, 0, 214, 26]),
++    fold(
++      k,
++      `${name}a`,
++      [
++        [170, -14],
++        [166, 14],
++        [168, 40],
++      ],
++      9,
++      BANNER,
++      {
++        depth: 0.8,
++      },
++    ) +
++      fold(
++        k,
++        `${name}b`,
++        [
++          [200, -4],
++          [196, 18],
++          [198, 46],
++        ],
++        8,
++        BANNER,
++        {
++          depth: 0.8,
++        },
++      ) +
++      flat(FLAME, INK, 0.85) +
++      line(TORN, INK, 9, 0.6) +
++      line(TORN, BASALT.rune, 4.6) +
++      line(TORN, BASALT.hot, 1.6),
++  );
++const spear = (k: Kit, name: string) =>
++  banner(k, name) +
++  line("M116 136L160 -14", INK, 8) +
++  line("M116 136L160 -14", BASALT.base, 4.8) +
++  line("M115 136L159 -14", BASALT.light, 1.3, 0.85) +
++  plate(k, `${name}s`, "M153 -12L161 -36L168 -8L160 -12Z", BASALT, {
++    span: [154, -30, 167, -10],
++    rim: 1.2,
++  }) +
++  rune(BASALT, "M161 -26L160 -17", 1.1) +
++  line("M152 13L157 14.6M148 27L153 28.6M155 1L161 2.6", INK, 4.6) +
++  line("M152 13L157 14.6M148 27L153 28.6M155 1L161 2.6", BASALT.light, 2);
++const flown = (k: Kit) =>
++  spear(k, "br") +
++  mirrored(spear(k, "bl")) +
++  embers(
++    [
++      [205, 56],
++      [-3, 58],
++      [188, 58],
++    ],
++    2,
++  );
++/** What is on its back: the banners, and in profile the cape. */
++export const back =
++  ({ dir, stage }: TailorView): Piece =>
++  (k) =>
++    (stage < 3
++      ? ""
++      : dir === "left"
++        ? group(
++            spear(k, "bn"),
++            "translate(114 0) scale(.66 1) translate(-116 0)",
++          )
++        : fromBehindToo(dir, flown(k))) +
++    (dir === "left" ? cape(k, "left") : "");
+diff --git a/apps/client/src/skins/tailored/void/pyranda/basalt.ts b/apps/client/src/skins/tailored/void/pyranda/basalt.ts
+new file mode 100644
+index 00000000..cbbe9081
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/pyranda/basalt.ts
+@@ -0,0 +1,92 @@
++import { mixHex } from "../../../../champion-markings";
++import {
++  dot,
++  flat,
++  group,
++  line,
++  type Pt,
++} from "../../../../champion-redesign/kit";
++import { plate, type Steel } from "../../armor/steel";
++import { fabric } from "../../fabric";
++import type { Kit } from "../../types";
++
++/** The Ashen Warlord's basalt, gray with ash, the last of the fire in it. */
++export const BASALT: Steel = {
++  deep: "#1b1412",
++  base: "#514642",
++  light: "#aa9c93",
++  edge: "#e9ddd2",
++  rune: "#ff8a1e",
++  hot: "#ffe2a8",
++};
++export const INK = "#140a07";
++export const ASHCLOTH = fabric("cotton", "#5a4238", {
++    light: "#a98d7e",
++    deep: "#21130e",
++  }),
++  BANNER = fabric("cotton", "#8a3318", { light: "#d97a3e", deep: "#3a100a" });
++/** Fire long burnt black, alive only along its edge. */
++const TONGUE =
++  "M0 2Q-11 0 -12 -10Q-12 -18 -6 -23Q-7 -17 -3 -16Q-4 -27 5 -36Q4 -27 9 -22Q14 -16 12 -9Q10 1 0 2Z";
++export const blackFlame = (k: Kit, name: string, transform: string) =>
++  group(
++    k.form(
++      TONGUE,
++      k.radial(
++        name,
++        [0, -6, 24],
++        [
++          [0, BASALT.hot],
++          [0.22, BASALT.rune],
++          [0.5, "#7a2408"],
++          [0.8, "#1e0d08"],
++          [1, "#140a07"],
++        ],
++      ),
++      line(TONGUE, BASALT.rune, 3) + line(TONGUE, BASALT.hot, 1),
++    ),
++    transform,
++  );
++/** Sparks and flakes of ash that rise from a fire. */
++export const embers = (at: readonly Pt[], r = 1.6) =>
++  at
++    .map(
++      ([x, y]) =>
++        dot(x, y, r + 1, r + 1, INK) +
++        dot(x, y, r, r, BASALT.rune) +
++        dot(x, y, r * 0.45, r * 0.45, BASALT.hot),
++    )
++    .join("");
++/**
++ * A basalt column, six-sided, seen a little from above: its flat top at
++ * (x, y), `half` wide and `tall` down to where it stands.
++ */
++export const column = (
++  k: Kit,
++  name: string,
++  [x, y]: Pt,
++  half: number,
++  tall: number,
++) => {
++  const h = half * 0.42,
++    top = `M${x - half} ${y}L${x - half * 0.5} ${y - h}H${x + half * 0.5}L${x + half} ${y}L${x + half * 0.5} ${y + h}H${x - half * 0.5}Z`;
++  return (
++    plate(
++      k,
++      name,
++      `M${x - half} ${y}L${x - half * 0.5} ${y - h}H${x + half * 0.5}L${x + half} ${y}V${y + tall - h}L${x + half * 0.5} ${y + tall}H${x - half * 0.5}L${x - half} ${y + tall - h}Z`,
++      BASALT,
++      {
++        span: [x - half, y, x + half, y + tall * 0.5],
++        rim: 0,
++        inner: line(
++          `M${x - half * 0.5} ${y + h}V${y + tall}M${x + half * 0.5} ${y + h}V${y + tall}`,
++          BASALT.deep,
++          1.8,
++        ),
++      },
++    ) +
++    flat(top, mixHex(BASALT.base, BASALT.light, 0.7)) +
++    line(top, BASALT.light, 1)
++  );
++};
+diff --git a/apps/client/src/skins/tailored/void/pyranda/helm.ts b/apps/client/src/skins/tailored/void/pyranda/helm.ts
+new file mode 100644
+index 00000000..1770c2b8
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/pyranda/helm.ts
+@@ -0,0 +1,89 @@
++import { flat, line, mirrored } from "../../../../champion-redesign/kit";
++import { nicks, plate, rune } from "../../armor/steel";
++import type { Kit, TailoredLayers, TailorView } from "../../types";
++import { BASALT, blackFlame, embers } from "./basalt";
++
++/**
++ * The volcano it held to the last, worn as a helm: broken slopes of basalt up
++ * to a jagged crater, the lava still running in the cracks, and in the crater
++ * a flame long burnt black. Its ears come out of the slopes.
++ */
++const CONE = {
++  down: "M53 85Q57 74 66 67L68 62Q77 54 80 43L84 46L89 38L94 43L100 37L106 43L112 38L117 45L121 41Q124 54 133 62L134 67Q143 74 147 85Q146 91 141 89Q122 76.6 100 76.6Q78 76.6 59 89Q54 91 53 85Z",
++  left: "M54 85Q58 74 66 68L67 62Q77 54 79 43L84 47L89 39L95 44L101 38L107 45L113 39L119 45Q121 55 131 62L133 67Q144 78 145 94Q145 107 149 116Q137 122.4 124.4 120.6L113 118Q117 104 111.6 95Q101 83.6 84 80.6Q69 79 61 89Q55 91 54 85Z",
++  up: "M54 96Q54 78 66 67L68 62Q77 54 79 41L84 46L89 38L94 43L100 37L106 43L112 38L117 45L121 43Q124 54 133 62L134 67Q146 78 146 96Q146 108 141 114Q121 122.6 100 122.6Q79 122.6 59 114Q54 108 54 96Z",
++};
++/** Ledges, where one flow of stone set over another. */
++const LEDGES = {
++  down: "M67 66Q80 61 88 64L96 60M133 66Q121 61 113 64L104 61M78 53L88 54M122 52L112 53",
++  left: "M66 67Q80 61 90 64L98 60M133 68Q121 62 113 66M78 53L88 55M121 53L111 55M116 92L142 90M117 106L145 104",
++  up: "M66 67Q80 62 90 66L98 62M134 67Q121 62 111 66M79 53L88 55M122 52L112 54M56 92L78 95L88 91M144 92L124 96L113 92M60 108L84 111M140 108L118 111",
++};
++/** The lava's way down from the crater. */
++const LAVA = {
++  down: "M100 45L97 52L103 58L99 65L101 70",
++  left: "M88 47L85 54L89 60L84 67L85 72",
++  up: "M100 45L96 54L104 62L99 72L105 82L100 92M99 72L88 79L86 88M104 62L115 70L116 80L124 87",
++};
++/** A plate down each cheek, off the slope. */
++const CHEEK = "M53 82L61 80Q59 98 65 112L58 118Q49 100 53 82Z";
++const smoke = {
++  down: [
++    [84, 27],
++    [118, 22],
++    [90, 14],
++  ],
++  left: [
++    [84, 28],
++    [117, 24],
++    [90, 15],
++  ],
++} as const;
++const helm =
++  ({ dir, stage }: TailorView) =>
++  (k: Kit) => {
++    const x = dir === "left" ? 99 : 100,
++      size = [0.76, 0.94, 1.02][stage - 1];
++    return (
++      blackFlame(k, "fire", `translate(${x} 47) scale(${size})`) +
++      (stage < 2
++        ? ""
++        : embers(smoke[dir === "left" ? "left" : "down"].slice(0, stage))) +
++      (dir === "down"
++        ? plate(k, "cl", CHEEK, BASALT, { span: [50, 84, 62, 116], rim: 1.2 }) +
++          mirrored(
++            plate(k, "cr", CHEEK, BASALT, {
++              span: [62, 84, 50, 116],
++              rim: 1.2,
++            }),
++          )
++        : "") +
++      plate(k, "cone", CONE[dir], BASALT, {
++        span: [64, 46, 138, dir === "down" ? 92 : 118],
++        rim: 1.5,
++        inner:
++          line(LEDGES[dir], BASALT.deep, 2.8) +
++          line(LEDGES[dir], BASALT.edge, 0.9, 0.6) +
++          nicks(BASALT, "M72 74l5 -2M74 77l3 -1M124 72l4 2"),
++      }) +
++      rune(BASALT, LAVA[dir], 1.3 + stage * 0.35)
++    );
++  };
++/** Its face, without the bead of worry on the temple: that is under the stone. */
++const FACE = "M40 134V92Q100 62 160 92V134Z";
++/** The shade its brow throws on the face. */
++const shade = (side: boolean) =>
++  flat(
++    side
++      ? "M58 84Q74 74 98 80Q110 86 114 98L108 100Q102 88 84 86Q68 85 60 94Z"
++      : "M58 86Q78 72 100 72Q122 72 142 86L142 95Q122 82 100 82Q78 82 58 95Z",
++    BASALT.deep,
++    0.36,
++  );
++export const headgear = (view: TailorView): TailoredLayers => ({
++  head: {
++    ...(view.dir !== "left" && { keep: view.dir === "up" ? "" : FACE }),
++    over: (k) =>
++      (view.dir === "up" ? "" : shade(view.dir === "left")) + helm(view)(k),
++  },
++});
+diff --git a/apps/client/src/skins/tailored/void/pyranda/index.ts b/apps/client/src/skins/tailored/void/pyranda/index.ts
+new file mode 100644
+index 00000000..764212a2
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/pyranda/index.ts
+@@ -0,0 +1,65 @@
++import { PYRANDA_TAIL } from "../../../../champion-redesign/plush/pyranda";
++import { armoredArms } from "../../armor/arms";
++import { gorget } from "../../armor/harness";
++import { lames, sabaton } from "../../armor/limbs";
++import { dressedChest } from "../../chest";
++import { PYRANDA_ARMS } from "../../folded-arms";
++import type { TailoredCostume } from "../../types";
++import { armor, pauldrons } from "./armor";
++import { back } from "./banners";
++import { ASHCLOTH, BASALT, INK } from "./basalt";
++import { headgear } from "./helm";
++import { torch } from "./torch";
++
++/** Lames of stone from the root of its tail to the bend, the brush free. */
++const GUARD = [
++  { from: 0, to: 0.15, ease: [1.6, 1.8] },
++  { from: 0.12, to: 0.27, ease: [1.6, 1.8] },
++  { from: 0.24, to: 0.4, ease: [1.6, 2] },
++  { from: 0.37, to: 0.52, ease: [1.6, 2], seam: true },
++] as const;
++/**
++ * Pyranda "Ashen Warlord": the last to leave a mountain that burned out. It
++ * wears the crater for a helm, a cliff for a breastplate, and hugs the Last
++ * Watchfire so that the coals stay warm.
++ *
++ * - Stage I: the crater and its black flame, the harness, the mace.
++ * - Stage II: columns of basalt on the shoulders, a cape with a burning hem.
++ * - Stage III: two war banners on its back, their ends still on fire.
++ */
++export const ASHEN_WARLORD: TailoredCostume = {
++  whole: true,
++  headdress: true,
++  earThrough: true,
++  heldOff: true,
++  onShoulders: true,
++  dress(view) {
++    const side = view.dir === "left";
++    return {
++      ...armoredArms(view, {
++        poses: PYRANDA_ARMS,
++        sleeve: { fabric: ASHCLOTH, ink: INK, ease: [1.4, 1.4, 1.2] },
++        steel: BASALT,
++        weapon: torch(view),
++      }),
++      ...headgear(view),
++      legL: { over: (k) => sabaton(k, "shoe", side ? 88 : 83, BASALT) },
++      legR: { over: (k) => sabaton(k, "shoe", side ? 112 : 117, BASALT) },
++      tail: {
++        over: (k) =>
++          lames(k, "tg", PYRANDA_TAIL[side ? "side" : "front"], GUARD, BASALT),
++      },
++      ...dressedChest(view, {
++        garment: armor(view),
++        shoulders: pauldrons(view),
++        neck: gorget(view, BASALT),
++        armsOver: true,
++        ...(view.stage > 1 && {
++          back: back(view),
++          backOn: "wings",
++          backTurned: true,
++        }),
++      }),
++    };
++  },
++};
+diff --git a/apps/client/src/skins/tailored/void/pyranda/torch.ts b/apps/client/src/skins/tailored/void/pyranda/torch.ts
+new file mode 100644
+index 00000000..68d2ff74
+--- /dev/null
++++ b/apps/client/src/skins/tailored/void/pyranda/torch.ts
+@@ -0,0 +1,76 @@
++import { group, line } from "../../../../champion-redesign/kit";
++import { heldUp } from "../../../free-paw";
++import type { Weapon } from "../../armor/gauntlet";
++import { opening, plate } from "../../armor/steel";
++import { livingLight } from "../../glow";
++import type { Kit, TailorView } from "../../types";
++import { BASALT, blackFlame, INK } from "./basalt";
++
++/**
++ * The Last Watchfire, its mace: a brazier of charred iron on a burnt haft,
++ * spiked round the rim. It has carried the same coals since the mountain went
++ * out.
++ */
++const BOWL = "M-15 -20L15 -20L12 -8Q10 2 0 4Q-10 2 -12 -8Z",
++  HOLES = "M-9 -15L-3 -15L-3 -4L-6 -5ZM3 -15L9 -15L6 -5L3 -4Z",
++  RIM = "M-18 -25H18L16 -18H-16Z";
++const SPIKE = "M-3.4 0L0 -11L3.4 0Z";
++const SPIKES = [
++  [-17, -21, -78],
++  [17, -21, 78],
++  [-12, -4, -118],
++  [12, -4, 118],
++] as const;
++const head = (k: Kit, stage: number) =>
++  blackFlame(k, "torch", `translate(0 -20) scale(${0.62 + stage * 0.12})`) +
++  SPIKES.slice(0, stage < 2 ? 2 : 4)
++    .map(([x, y, turn], i) =>
++      group(
++        plate(k, `sp${i}`, SPIKE, BASALT, { span: [-3, -9, 3, 0], rim: 0.8 }),
++        `translate(${x} ${y}) rotate(${turn})`,
++      ),
++    )
++    .join("") +
++  plate(k, "bowl", BOWL, BASALT, { span: [-13, -18, 12, 2], rim: 1.2 }) +
++  livingLight(opening(k, "coals", BASALT, HOLES, [0, -11, 11]), BASALT.rune) +
++  plate(k, "rim", RIM, BASALT, { span: [-16, -25, 16, -18], rim: 1.1 }) +
++  plate(k, "neck", "M-5 2H5L4 12H-4Z", BASALT, {
++    span: [-5, 2, 5, 12],
++    rim: 0.9,
++  });
++/** The haft, burnt to charcoal: cracked across, a glow left in one crack. */
++const haft = (k: Kit, top: number) =>
++  line(`M0 20V${top}`, INK, 8) +
++  line(`M0 19V${top}`, "#4a3a34", 4.8) +
++  line(`M-1.2 18V${top}`, "#a08a7e", 1.2, 0.8) +
++  line("M-3 -10L3 -13M-3 -4L3 -7M-3 2L3 -1M-3 8L3 5", INK, 1.5) +
++  plate(k, "butt", "M-4.4 18H4.4L3 26H-3Z", BASALT, {
++    span: [-4, 18, 4, 26],
++    rim: 0.8,
++  });
++const HELD = {
++  down: { at: [86, 149], lean: -60, haft: 36 },
++  up: { at: [114, 149], lean: 60, haft: 36 },
++  left: { at: [69, 147], lean: -58, haft: 26 },
++} as const;
++/** How much of the lean the bowl keeps: coals must not fall out. */
++const UPRIGHT = 0.45;
++const SIZE = [0.74, 0.82, 0.9] as const;
++export const torch = ({ dir, stage }: TailorView): Weapon => {
++  const { at, lean, haft: long } = HELD[dir],
++    grip = `translate(${at.join(" ")}) rotate(${lean})`;
++  return {
++    grip,
++    held: (k) =>
++      heldUp(
++        group(
++          haft(k, -long) +
++            group(
++              head(k, stage),
++              `translate(0 ${-long}) rotate(${-lean * (1 - UPRIGHT)}) scale(${SIZE[stage - 1]}) translate(0 -8)`,
++            ),
++          grip,
++        ),
++      ),
++  };
++};
+diff --git a/apps/client/src/skins/tailored/waiting.ts b/apps/client/src/skins/tailored/waiting.ts
+index ff559700..54f9dfdb 100644
+--- a/apps/client/src/skins/tailored/waiting.ts
++++ b/apps/client/src/skins/tailored/waiting.ts
+@@ -1,12 +1,21 @@
+ import { offerTailored } from "./preview";
+ import type { TailoredCostume } from "./types";
++import { ARCGLAZE } from "./goldmend/coilemur/index";
++import { EMBERKILN } from "./goldmend/pyranda/index";
++import { VOLT_EXECUTIONER } from "./void/coilemur/index";
++import { ASHEN_WARLORD } from "./void/pyranda/index";
+ 
+ /**
+  * Drawn, and waiting for the owner's yes: in the game these skins look as they
+  * did before. One moves to index.ts when it is approved. Nothing in the game
+  * imports this file.
+  */
+-export const WAITING: Readonly<Record<string, TailoredCostume>> = {};
++export const WAITING: Readonly<Record<string, TailoredCostume>> = {
++  "coilemur-cometcaller": VOLT_EXECUTIONER,
++  "coilemur-goldmend": ARCGLAZE,
++  "pyranda-harvest-moon": ASHEN_WARLORD,
++  "pyranda-goldmend": EMBERKILN,
++};
+ 
+ /** For a review and the tests: puts them on, as the game will. */
+ export const offerWaiting = () => {
+diff --git a/scripts/champion-redesign/harness.ts b/scripts/champion-redesign/harness.ts
+index 1611329b..b47af72f 100644
+--- a/scripts/champion-redesign/harness.ts
++++ b/scripts/champion-redesign/harness.ts
+@@ -48,6 +48,8 @@ export const withRigPage = <T>(
+     await page.goto(`${ORIGIN}/blank`);
+     await page.evaluate(async (cast) => {
+       (window as any).__redesign = cast;
++      // The costumes that wait for a yes too (tests/visual/harness/tailored.ts).
++      (window as any).__tailored = "pick";
+       await import("/redesign.ts" as string);
+     }, cast);
+     return work(page);
+diff --git a/scripts/costumes-2-0/groups.ts b/scripts/costumes-2-0/groups.ts
+index 89277b92..77bd5b3b 100644
+--- a/scripts/costumes-2-0/groups.ts
++++ b/scripts/costumes-2-0/groups.ts
+@@ -25,6 +25,8 @@ export const GROUPS = {
+     "terradon-goldmend",
+     "duskveil-goldmend",
+   ],
++  "void-knights-3": ["coilemur-cometcaller", "pyranda-harvest-moon"],
++  "goldmend-3": ["coilemur-goldmend", "pyranda-goldmend"],
+ } as const satisfies Record<string, readonly string[]>;
+ export type Group = keyof typeof GROUPS;
+ 
