@@ -145,7 +145,7 @@ test(`clip: ${KIND} ${ID} ${MOVE ?? ""} on ${COURT}`, async ({ browser }) => {
       const place = await onPage(page, "me");
       places.push(place);
       const clip = process.env.CLOSE
-        ? { x: Math.max(0, place!.x - 105.5), y: Math.max(0, place!.y - 71), width: 211, height: 97.5 }
+        ? { x: Math.max(0, place!.x - 105.5 * +process.env.CLOSE), y: Math.max(0, place!.y - 71 * +process.env.CLOSE), width: 211 * +process.env.CLOSE, height: 97.5 * +process.env.CLOSE }
         : undefined;
       await page.screenshot({
         path: join(frames, `${String(f * SLOW + part).padStart(4, "0")}.png`),

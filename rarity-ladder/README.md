@@ -31,3 +31,11 @@ There is no Common entrance or victory and no Rare victory.
 Entrances climb, but for Star-tunnel. Victories don't: Epic and Legendary are level.
 
 Tools: `tools/rarity-ladder/` (the specs go to `scripts/ladder/`).
+
+- `six-entrances-five-victories.mp4` (41 s, 30 frames a second): in a match, on 2.0 bodies: the entrances of
+  Wa no Kokoro, Arirang, Alma Mexicana, Hua Yun, Stars & Stripes and Nova Vanguard, then the victories of
+  Sun Dynasty, Nova Vanguard, Arirang, Hồn Việt and Sky Pirates (seen from a little further off: the game's
+  camera comes closer as a round ends).
+- `arrive-and-leave.webp`: frames of that film as each thing arrives and leaves, with their seconds.
+- `legendary-beside-mythical.webp`: all nine Legendary skins' entrances and victories beside Void Knights and
+  Goldmend, one scale, in a match, on today's bodies.
