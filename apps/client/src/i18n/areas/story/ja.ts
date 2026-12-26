@@ -119,5 +119,19 @@ const lines: Lines<typeof story> = {
   "story.goal.escortAbove.mortar": "臼のHPをずっと{pct}%超に保つ",
   "story.goal.escortAbove.fawnfare": "その子のHPをずっと{pct}%超に保つ",
   "story.goal.championOf": "{names}で勝つ",
+
+  // Knockout finishes.
+  "shop.preview.kind.knockout": "KO演出",
+  "shop.reward.woolly-boulder-finish": "もふもふ岩",
+  "shop.reward.woolly-boulder-finish.text":
+    "KOすると、もふもふの岩が降ってくる。ほとんど毛なのに、Cragmuffは山だと言い張る",
+  "shop.reward.royal-bubble-finish": "ロイヤルバブル",
+  "shop.reward.royal-bubble-finish.text":
+    "KOすると、王の命令で泡が相手を持ち上げて、ぽんっと割れる。Tidelotlいわくパレード",
+  "fighters.slot.knockout": "KO",
+  "fighters.slot.none.knockout": "KO演出なし",
+  "fighters.wardrobe.emptyStory":
+    "ストーリーモードで手に入る。章の星を全部集めると、その章のキーパーのKO演出がもらえる。",
+  "results.slot.knockout": "KO演出",
 };
 export default lines;

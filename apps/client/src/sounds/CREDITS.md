@@ -2,7 +2,7 @@
 
 Every file here is cut from a recording released under **CC0 1.0** (public domain dedication: <https://creativecommons.org/publicdomain/zero/1.0/>). Nothing here needs attribution in the game or is limited to non-commercial use. Where an author asks for credit as a courtesy, it is noted and given here.
 
-Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapter 1's opening and the stars) or 22 Dec 2026 (chapter 1's panels 4 to 17, and the shared notes). Pages offering several licences, or CC0 together with another licence, were left out.
+Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapter 1's opening and the stars) or 22 Dec 2026 (chapter 1's panels 4 to 17, the shared notes and the `story-finish-` files). Pages offering several licences, or CC0 together with another licence, were left out.
 
 | File | Plays | Cut from | Author | Source | Licence |
 | --- | --- | --- | --- | --- | --- |
@@ -26,6 +26,9 @@ Each licence was read on the file's own OpenGameArt page, on 21 Dec 2026 (chapte
 | `star-1.m4a`, `star-2.m4a`, `star-3.m4a` | A story star landing, C6, E6 and G6 | `ding.1.ogg` (from `ding_-_starninjas.zip`), 0.12 s on, sped up from its own C4 (266 Hz, measured) to each note; within 1 cent | StarNinjas (credit "appreciated") | <https://opengameart.org/content/4-metal-dingsrings> | CC0 |
 | `stars-all.m4a` | All three stars: the tings' bell running C, E, G and the octave | The same `ding.1.ogg`, as the three tings 70 ms apart, the octave (C7) shifted up from the C6 ting so it rings as long | StarNinjas | <https://opengameart.org/content/4-metal-dingsrings> | CC0 |
 | `star-fly.m4a` | A star flying into its slot | `swishes/swish-9.wav` (from `swishes.zip`) | artisticdude | <https://opengameart.org/content/swishes-sound-pack> | CC0 |
+| `story-finish-boulder.m4a` | Cragmuff's knockout finish: the woolly boulder landing | `bfh1_hit_02.ogg` (from `sfx_breaking_and_falling.zip`), 0.02–0.55 s (the thump), with `OGG/dropLeather.ogg` (the flop) and `OGG/cloth4.ogg` (the settling), both from `RPGsounds_Kenney.zip`, over it | rubberduck (thump); Kenney (flop, cloth) | <https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx>, <https://opengameart.org/content/50-rpg-sound-effects> | CC0 |
+| `story-finish-bubble.m4a` | Tidelotl's knockout finish: the bubble closing | `bubble_01.ogg` (from `water-splash-slime-sfx.zip`), 0.03–0.6 s | rubberduck | <https://opengameart.org/content/40-cc0-water-splash-slime-sfx> | CC0 |
+| `story-finish-pop.m4a` | It pops | `pop1.ogg`, with `splash_10.ogg` (from `water-splash-slime-sfx.zip`) after it, quieter | cogitollc (pop); rubberduck (drop) | <https://opengameart.org/content/pop-sounds>, <https://opengameart.org/content/40-cc0-water-splash-slime-sfx> | CC0 |
 | `story-mm.m4a` | The small hum hidden in a panel's corner, chapter 1 to the finale | `ghostly_humming.ogg`, 1.1–2.9 s, run 2.2 times as fast | Nocturnal_Vanguard | <https://opengameart.org/content/ghostly-humming> | CC0 |
 | `story-keeper-note.m4a` | The clean note a Keeper gives back (DO; each chapter tunes it) | `ding.1.ogg` (from `ding_-_starninjas.zip`), sped up to C5, over `ghostly_humming.ogg`, 5.85–7.03 s, stretched and held at C4 | StarNinjas (bell); Nocturnal_Vanguard (voice) | <https://opengameart.org/content/4-metal-dingsrings>, <https://opengameart.org/content/ghostly-humming> | CC0 |
 
@@ -46,6 +49,8 @@ Two exceptions:
 
 PR #1505 has the numbers.
 
-The cutting scripts are `scripts/sounds/cut-story-sounds.py` (chapter 1's opening and the stars), `cut-chapter-1-sounds.py` (its panels 4 to 17) and `cut-shared-notes.py` (the notes every chapter tunes); they share their tools in `sound_cut.py`. `scripts/sounds/measure.spec.ts` measures a set and prints each recording's gain.
+The knockout finishes are fitted the same way, to the recipes in `knockout-sounds.ts`, before the bus; `tests/visual/finish-sounds.spec.ts` measures them and keeps them under the knockout's own hit.
+
+The cutting scripts are `scripts/sounds/cut-story-sounds.py` (chapter 1's opening and the stars), `cut-chapter-1-sounds.py` (its panels 4 to 17), `cut-shared-notes.py` (the notes every chapter tunes) and `cut-finish-sounds.py` (the knockout finishes); they share their tools in `sound_cut.py`. `scripts/sounds/measure.spec.ts` measures a set and prints each recording's gain.
 
 The downloads were the files on each page above, unchanged, on 21 and 22 Dec 2026.

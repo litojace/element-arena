@@ -490,7 +490,35 @@ export const STORY_ENTRANCE = rewardItem(
   "#f6eedb",
   "#ffb43a",
 );
-export const STORY_ITEMS = [...Object.values(STORY_FRAMES), STORY_ENTRANCE];
+/**
+ * Knockout finishes (docs/knockout-finishes.md): about a second played over
+ * an opponent you knock out, in a Keeper's style. Won with every star of
+ * that Keeper's chapter, never sold; looks only.
+ */
+export const KEEPER_KNOCKOUT = {
+  cragmuff: rewardItem(
+    "woolly-boulder-finish",
+    "Woolly Boulder",
+    "knockout",
+    "Knock someone out and a woolly boulder drops in. It's mostly fluff. Cragmuff insists it's a mountain",
+    "#d9a35b",
+    "#f6eedb",
+  ),
+  tidelotl: rewardItem(
+    "royal-bubble-finish",
+    "Royal Bubble",
+    "knockout",
+    "Knock someone out and a bubble lifts them up by royal order, then pops. Tidelotl calls it a parade",
+    "#4fc3e8",
+    "#ffd65b",
+  ),
+};
+export const STORY_KNOCKOUTS = Object.values(KEEPER_KNOCKOUT);
+export const STORY_ITEMS = [
+  ...Object.values(STORY_FRAMES),
+  STORY_ENTRANCE,
+  ...STORY_KNOCKOUTS,
+];
 /**
  * What only winning with friends gives (docs/party-wins.md): the frame for
  * wins on 7 different days, the finale for 15. Never sold, Epic

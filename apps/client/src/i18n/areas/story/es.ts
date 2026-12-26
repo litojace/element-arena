@@ -128,5 +128,19 @@ const lines: Lines<typeof story> = {
   "story.goal.escortAbove.mortar": "Que el mortero no baje del {pct}% de vida",
   "story.goal.escortAbove.fawnfare": "Que no baje del {pct}% de vida",
   "story.goal.championOf": "Gana con {names}",
+
+  // Knockout finishes.
+  "shop.preview.kind.knockout": "Remate KO",
+  "shop.reward.woolly-boulder-finish": "Roca Lanuda",
+  "shop.reward.woolly-boulder-finish.text":
+    "Deja KO a alguien y le cae una roca lanuda. Es casi todo pelusa, pero Cragmuff jura que es una montaña",
+  "shop.reward.royal-bubble-finish": "Burbuja Real",
+  "shop.reward.royal-bubble-finish.text":
+    "Deja KO a alguien y una burbuja lo eleva por orden real, y luego hace pop. Tidelotl lo llama desfile",
+  "fighters.slot.knockout": "Remate",
+  "fighters.slot.none.knockout": "Sin remate",
+  "fighters.wardrobe.emptyStory":
+    "Gánalo en el modo Historia: con todas las estrellas de un capítulo llega el remate de su Guardián.",
+  "results.slot.knockout": "Remate KO",
 };
 export default lines;

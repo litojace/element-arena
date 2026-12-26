@@ -139,4 +139,20 @@ export const story = {
   "story.goal.escortAbove.mortar": "Keep the mortar above {pct}% health",
   "story.goal.escortAbove.fawnfare": "Keep it above {pct}% health",
   "story.goal.championOf": "Win as {names}",
+
+  // Knockout finishes (docs/knockout-finishes.md): only the story gives them,
+  // so the words other screens say about them live here too, and leave the
+  // iPhone app with the story's while it is off.
+  "shop.preview.kind.knockout": "Knockout finish",
+  "shop.reward.woolly-boulder-finish": "Woolly Boulder",
+  "shop.reward.woolly-boulder-finish.text":
+    "Knock someone out and a woolly boulder drops in. It's mostly fluff. Cragmuff insists it's a mountain",
+  "shop.reward.royal-bubble-finish": "Royal Bubble",
+  "shop.reward.royal-bubble-finish.text":
+    "Knock someone out and a bubble lifts them up by royal order, then pops. Tidelotl calls it a parade",
+  "fighters.slot.knockout": "Knockout",
+  "fighters.slot.none.knockout": "No finish",
+  "fighters.wardrobe.emptyStory":
+    "Win one in Story mode: every star of a chapter brings its Keeper's finish.",
+  "results.slot.knockout": "Knockout finish",
 };

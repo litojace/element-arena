@@ -685,11 +685,11 @@
 .fit-collections .ui-chip .ui-tag {
   height: 16px;
 }
-/* Wardrobe: what each of the five slots holds, as tabs (six until Colors
-   were removed, owner 16 Dec 2026). */
+/* Wardrobe: what each slot holds, as tabs on one row (--fit-slot-count:
+   five, six for a player with a knockout finish). */
 .fit-slots {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--fit-slot-count, 5), minmax(0, 1fr));
   gap: 8px;
 }
 .fit-slot {

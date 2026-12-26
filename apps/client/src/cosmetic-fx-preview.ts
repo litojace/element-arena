@@ -15,6 +15,7 @@ import {
 import { AURAS, auraFrame, CARD_FLAT } from "./skins/auras";
 import { canvasGraphics } from "./skins/fx-canvas";
 import { MENU_GROUND_FLAT } from "./ground";
+import { KNOCKOUT_FINISHES, finishLoop } from "./skins/knockout-fx";
 import { reducedMotionQuery } from "./reduced-motion";
 import "./cosmetic-fx.css";
 import {
@@ -41,7 +42,7 @@ import { ownSceneOfKey, type OwnScene } from "./skins/own-scene";
  * (item-preview.ts; owner, 2 Dec 2026: a big window, not the chosen tile
  * playing in its small cell). The reward reveal keeps its card still too.
  */
-type Kind = "aura" | "entrance" | "victory";
+type Kind = "aura" | "entrance" | "victory" | "knockout";
 /** What a thumbnail shows, beside its canvases. */
 interface Shows {
   kind: Kind;
@@ -81,7 +82,15 @@ const FROZEN_AT: Record<Kind, number> = {
   aura: 1.2,
   entrance: 0.2,
   victory: 1.2,
+  // Each finish names its own (KnockoutFinish.still).
+  knockout: 0.4,
 };
+/** The moment a tile of this item shows: its own, else its kind's. */
+const stillAt = (live: Pick<Live, "id" | "kind">) =>
+  (live.kind === "entrance" && DRAWN_ENTRANCES[live.id]?.still) ||
+  (live.kind === "victory" && victoryStill(live.id)) ||
+  (live.kind === "knockout" && KNOCKOUT_FINISHES[live.id]?.still) ||
+  FROZEN_AT[live.kind];
 /** Steps the frozen moment is simulated in (the live loop's longest step). */
 const FROZEN_STEP = 0.05;
 /** Graphics that draw nothing: the steps before a frozen moment. */
@@ -97,6 +106,7 @@ const slotOf = (id: string) =>
 function showsOf(id: string, slot = slotOf(id)): Shows | undefined {
   if (slot === "aura" || slot === "entrance" || slot === "victory")
     return { kind: slot };
+  if (slot === "knockout" && KNOCKOUT_FINISHES[id]) return { kind: slot };
   return ownSceneOfKey(id);
 }
 
@@ -136,7 +146,9 @@ const reachOf = ({ kind, id }: Live) =>
     ? entranceReach(id)
     : kind === "victory"
       ? victoryReach(id)
-      : auraFrame(id);
+      : kind === "knockout"
+        ? KNOCKOUT_FINISHES[id].reach
+        : auraFrame(id);
 
 /** A skin's own scene, still, as large as its thumbnail holds. */
 function drawOwn(own: OwnScene, ...sides: CanvasRenderingContext2D[]) {
@@ -228,6 +240,15 @@ function draw(live: Live, now: number, paint = true) {
         1,
         still ? drawn.still : ((now - live.start) / 1000) % period,
       );
+  } else if (live.kind === "knockout") {
+    const finish = KNOCKOUT_FINISHES[live.id];
+    // A tile's still is stepped up to its moment (drawFrozen).
+    const t = still
+      ? stillAt(live)
+      : live.frozen
+        ? (now - live.start) / 1000
+        : finishLoop(finish, (now - live.start) / 1000);
+    finish.full(gb, gf, t, true);
   } else {
     const period = 3.6;
     const t = still
@@ -258,10 +279,7 @@ function drawFrozen(live: Live) {
   live.cycle = -1;
   live.start = live.last = 0;
   if (!reduced.matches && !live.own) {
-    const end =
-      (live.kind === "entrance" && DRAWN_ENTRANCES[live.id]?.still) ||
-      (live.kind === "victory" && victoryStill(live.id)) ||
-      FROZEN_AT[live.kind];
+    const end = stillAt(live);
     for (let t = 0; t < end - 1e-6; t += FROZEN_STEP)
       draw(live, t * 1000, false);
     draw(live, end * 1000);

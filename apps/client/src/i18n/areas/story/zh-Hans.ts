@@ -114,5 +114,19 @@ const lines: Lines<typeof story> = {
   "story.goal.escortAbove.mortar": "让石臼的血量始终高于 {pct}%",
   "story.goal.escortAbove.fawnfare": "让它的血量始终高于 {pct}%",
   "story.goal.championOf": "用{names}获胜",
+
+  // Knockout finishes.
+  "shop.preview.kind.knockout": "击倒特效",
+  "shop.reward.woolly-boulder-finish": "毛绒巨石",
+  "shop.reward.woolly-boulder-finish.text":
+    "击倒对手，就有一块毛绒巨石掉下来。其实全是绒毛，但 Cragmuff 坚称那是一座山",
+  "shop.reward.royal-bubble-finish": "皇家泡泡",
+  "shop.reward.royal-bubble-finish.text":
+    "击倒对手，泡泡就奉旨把 TA 托起来，然后啵地破掉。Tidelotl 管这叫游行",
+  "fighters.slot.knockout": "击倒",
+  "fighters.slot.none.knockout": "无击倒特效",
+  "fighters.wardrobe.emptyStory":
+    "在故事模式里赢取：集齐一章的全部星星，就能拿到那位守护者的击倒特效。",
+  "results.slot.knockout": "击倒特效",
 };
 export default lines;

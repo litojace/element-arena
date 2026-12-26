@@ -119,5 +119,19 @@ const lines: Lines<typeof story> = {
   "story.goal.escortAbove.mortar": "Giữ cái cối luôn trên {pct}% máu",
   "story.goal.escortAbove.fawnfare": "Giữ bạn ấy luôn trên {pct}% máu",
   "story.goal.championOf": "Thắng bằng {names}",
+
+  // Knockout finishes.
+  "shop.preview.kind.knockout": "Chiêu tiễn KO",
+  "shop.reward.woolly-boulder-finish": "Tảng Đá Len Xù",
+  "shop.reward.woolly-boulder-finish.text":
+    "Hạ gục ai là có tảng đá len xù rơi xuống người đó. Toàn bông thôi, mà Cragmuff cứ khăng khăng là núi",
+  "shop.reward.royal-bubble-finish": "Bong Bóng Hoàng Gia",
+  "shop.reward.royal-bubble-finish.text":
+    "Hạ gục ai là bong bóng nhấc bổng người đó lên theo lệnh vua, rồi nổ cái bóc. Tidelotl gọi đó là diễu hành",
+  "fighters.slot.knockout": "Hạ gục",
+  "fighters.slot.none.knockout": "Không chiêu tiễn",
+  "fighters.wardrobe.emptyStory":
+    "Kiếm trong chế độ Cốt truyện: đủ sao một chương là có chiêu tiễn của Người Giữ chương đó.",
+  "results.slot.knockout": "Chiêu tiễn KO",
 };
 export default lines;

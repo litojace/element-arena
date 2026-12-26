@@ -118,5 +118,19 @@ const lines: Lines<typeof story> = {
   "story.goal.escortAbove.mortar": "절구 체력을 끝까지 {pct}% 넘게 지키기",
   "story.goal.escortAbove.fawnfare": "그 아이 체력을 끝까지 {pct}% 넘게 지키기",
   "story.goal.championOf": "{names}(으)로 승리",
+
+  // Knockout finishes.
+  "shop.preview.kind.knockout": "KO 연출",
+  "shop.reward.woolly-boulder-finish": "복슬 바위",
+  "shop.reward.woolly-boulder-finish.text":
+    "KO시키면 복슬복슬한 바위가 떨어져요. 거의 다 털인데 Cragmuff는 산이라고 우겨요",
+  "shop.reward.royal-bubble-finish": "로열 버블",
+  "shop.reward.royal-bubble-finish.text":
+    "KO시키면 왕명에 따라 거품이 상대를 들어 올리고 퐁 터져요. Tidelotl은 퍼레이드래요",
+  "fighters.slot.knockout": "KO",
+  "fighters.slot.none.knockout": "KO 연출 없음",
+  "fighters.wardrobe.emptyStory":
+    "스토리 모드에서 얻어요. 챕터의 별을 전부 모으면 그 키퍼의 KO 연출이 와요.",
+  "results.slot.knockout": "KO 연출",
 };
 export default lines;

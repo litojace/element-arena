@@ -1,0 +1,61 @@
+import { smooth, span } from "./fx-timing";
+import type { KnockoutFinish } from "./knockout/finish";
+import { royalBubble } from "./knockout/royal-bubble";
+import { woollyBoulder } from "./knockout/woolly-boulder";
+
+/** Each finish by its item's id (packages/shared journey.ts STORY_KNOCKOUTS). */
+export const KNOCKOUT_FINISHES: Readonly<Record<string, KnockoutFinish>> = {
+  "woolly-boulder-finish": woollyBoulder,
+  "royal-bubble-finish": royalBubble,
+};
+
+/** The pictures Reduce motion holds `share` (0..1) of the way through a
+ * finish: one, or a soft fade from it to the one it rests on. */
+export function heldPictures(
+  finish: KnockoutFinish,
+  share: number,
+): readonly { at: number; alpha: number }[] {
+  if (finish.rest === undefined) return [{ at: finish.still, alpha: 1 }];
+  const k = smooth(span(share, 0.28, 0.48));
+  return [
+    { at: finish.still, alpha: 1 - k },
+    { at: finish.rest, alpha: k },
+  ].filter((p) => p.alpha > 0);
+}
+
+/** A thumbnail's loop: it opens on the held picture, which says what the
+ * finish is, and stays on it most of the time; then it plays on from there
+ * and again from the start (s). */
+const HOLD = 2.4;
+/** The moment a thumbnail shows `seconds` after it opened. */
+export function finishLoop({ still, length }: KnockoutFinish, seconds: number) {
+  const t = seconds % (HOLD + length);
+  if (t < HOLD) return still;
+  return (still + t - HOLD) % length;
+}
+
+/** The Wardrobe stage's loop: down, the show over them, up again. */
+const FALL = 0.35,
+  SHOW = 0.5,
+  UP = 2.5;
+/**
+ * `t` seconds into the stage's loop, whether your fighter is down and how
+ * far the finish is in (null: not playing). Paused (Reduce motion): the
+ * held picture.
+ */
+export function knockoutPreview(id: string, t: number, paused: boolean) {
+  const finish = KNOCKOUT_FINISHES[id];
+  if (!finish) return null;
+  if (paused)
+    return {
+      finish,
+      down: true,
+      at: (finish.rest ?? finish.still) as number | null,
+    };
+  const at = t - SHOW;
+  return {
+    finish,
+    down: t >= FALL && t < UP,
+    at: at >= 0 && at < finish.length ? at : null,
+  };
+}

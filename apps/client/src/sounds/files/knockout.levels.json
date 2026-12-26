@@ -1,0 +1,20 @@
+{
+  "story-finish-boulder": {
+    "phone": -16.1,
+    "full": -9.9,
+    "recipePhone": -19.3,
+    "recipeFull": -7.8
+  },
+  "story-finish-bubble": {
+    "phone": -9.4,
+    "full": -11.2,
+    "recipePhone": -21.5,
+    "recipeFull": -25.3
+  },
+  "story-finish-pop": {
+    "phone": -9.3,
+    "full": -10.9,
+    "recipePhone": -19.9,
+    "recipeFull": -21.2
+  }
+}

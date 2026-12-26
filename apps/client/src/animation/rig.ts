@@ -58,6 +58,7 @@ import { rigGroundDrop } from "../ground";
 import { ownScene } from "../skins/own-scene";
 import { hexToNumber, wornArt } from "../skins/skin-art";
 import { RIG_TIER } from "./rig-depth";
+import { circleRound, type InkCircle, type RotatedBox } from "./ink-circle";
 import { TwinOrder } from "./twin-order";
 import {
   drawAnyParticle,
@@ -418,7 +419,26 @@ export class FighterRig {
     this.blinkAt = nextBlink(scene.time.now);
     this.tiltAt = firstTilt(scene.time.now);
   }
-  /** The layer of a part in a facing, from the set the rig was given. */
+  /**
+   * The circle round everything the fighter draws in this frame's pose, in
+   * rig units from the root (its costume included, a ring or halo that is
+   * only light left out): what a bubble must hold (skins/knockout-fx.ts).
+   */
+  inkCircle(): InkCircle {
+    const boxes: RotatedBox[] = [];
+    for (const image of this.images.values())
+      if (image.visible && image.width > 1)
+        boxes.push({
+          x: image.x,
+          y: image.y,
+          left: -image.originX * image.width * image.scaleX,
+          top: -image.originY * image.height * image.scaleY,
+          width: image.width * image.scaleX,
+          height: image.height * image.scaleY,
+          turn: image.rotation,
+        });
+    return circleRound(boxes);
+  }
   /**
    * The screen height of a point on the head (art height `art`) at rest: the
    * head on its anchor, without the frame's bob, tilt, squash or offsets,

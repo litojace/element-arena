@@ -60,9 +60,11 @@ import {
   FOUNDER_ITEMS,
   PARTY_ITEMS,
   STORY_ITEMS,
+  STORY_KNOCKOUTS,
   JOURNEY_ITEM_BY_ID,
   REWARD_ITEMS,
 } from "../../../../packages/shared/src/journey";
+import { STORY_MODE_ON } from "../story/story-flag";
 import {
   bundleName,
   collectionName,
@@ -157,7 +159,19 @@ export const FIT_SLOTS: [FitSlot, string][] = [
   ["entrance", t("fighters.slot.entrance")],
   ["victory", t("fighters.slot.victory")],
   ["frame", t("fighters.slot.frame")],
+  ["knockout", t("fighters.slot.knockout")],
 ];
+/**
+ * The slots the Wardrobe lists. Knockout finishes are only won in Story
+ * mode: until the mode is out, only a player who has one sees their slot.
+ */
+const wardrobeSlots = (e: Economy) =>
+  FIT_SLOTS.filter(
+    ([slot]) =>
+      slot !== "knockout" ||
+      STORY_MODE_ON ||
+      STORY_KNOCKOUTS.some((i) => e.owned.includes(i.id)),
+  );
 const SLOT_NAME = Object.fromEntries(FIT_SLOTS) as Record<FitSlot, string>;
 const FIGHTERS = Object.keys(CHARACTERS) as CharacterId[];
 
@@ -188,7 +202,7 @@ export interface FitView extends PetsView {
   /** Boss frame stars shown on the stage (a preview only, never saved). */
   frameStars?: number;
   /** The animation the stage plays ("ultimate": a Mythical's, at Stage III). */
-  action: "idle" | "entrance" | "victory" | "ultimate";
+  action: "idle" | "entrance" | "victory" | "ultimate" | "knockout";
   ownership: "all" | "owned" | "unowned";
   /** The Skins grid's order: rarest first (the default), or cheapest. */
   sort: "rarity" | "price";
@@ -1738,16 +1752,17 @@ function collectionsBody(view: FitView, d: FitData) {
 function wardrobeBody(view: FitView, d: FitData) {
   const e = d.economy!;
   const skin = shownIn("champion", view, d);
-  const slots = `<div class="fit-slots" role="tablist" aria-label="${t("fighters.wardrobe.slots")}">${FIT_SLOTS.map(
-    ([slot, label]) => {
+  const slotList = wardrobeSlots(e);
+  const slots = `<div class="fit-slots" style="--fit-slot-count:${slotList.length}" role="tablist" aria-label="${t("fighters.wardrobe.slots")}">${slotList
+    .map(([slot, label]) => {
       const id = shownIn(slot, view, d);
       const on = slot === view.slot;
       // Empty, a slot plays what the skin brings of its own.
       const own = id ? undefined : ownSceneIn(slot, skin);
       const rarity = id ? rarityOf(id, starsOf(id, d)) : own?.rarity;
       return `<button type="button" class="fit-slot" role="tab" aria-selected="${on}" tabindex="${on ? 0 : -1}" data-fit-slot="${slot}"${slot in view.tryOn && id !== wornIn(slot, view, d) ? ' data-changed="true"' : ""}><span class="fit-slot-art">${id ? pictureOf(id, view, d, `fit-slot-${slot}`) : slot === "champion" ? originalThumbnail(view.champion) : (own?.picture ?? "<i>—</i>")}</span><small>${esc(label)}</small><b class="${rarity ? "" : "is-none"}"${rarity ? ` data-rarity="${rarity}"` : ""}>${esc(id ? nameOf(id) : slot === "champion" ? t("fighters.wardrobe.original") : (own?.name ?? t("fighters.wardrobe.none")))}</b></button>`;
-    },
-  ).join("")}</div>`;
+    })
+    .join("")}</div>`;
   const items = ownedFor(view.slot, view.champion, e, d.progress);
   const worn = wornIn(view.slot, view, d);
   // The tile for what is tried on in this slot is pressed (undefined: none).
@@ -1808,16 +1823,22 @@ function wardrobeBody(view: FitView, d: FitData) {
   const more =
     view.slot === "champion"
       ? t("fighters.slot.more.champion", { n: missing, fighter })
-      : t(`fighters.slot.more.${view.slot}`, { n: missing });
+      : view.slot === "knockout"
+        ? ""
+        : t(`fighters.slot.more.${view.slot}`, { n: missing });
   const noSkins =
     view.slot === "champion" &&
     !CHAMPION_SKINS.some((s) => s.champion === view.champion);
-  const moreTile = `<button type="button" class="ui-tile fit-more" data-fit-more="${noSkins ? "skin" : view.slot}"><span class="ui-tile-art">${menuIcon("shop")}</span><span class="ui-rarity is-none"></span><b class="ui-tile-name">${t("fighters.wardrobe.more")}</b><small class="ui-tile-sub">${esc(noSkins ? t("fighters.wardrobe.noSkinsYet", { fighter }) : missing ? more : t("fighters.wardrobe.seeNew"))}</small><span class="ui-tile-foot is-dim">${t("fighters.wardrobe.openShop")}</span></button>`;
+  // Finishes are never sold: no tile sends you to the Shop for them.
+  const moreTile =
+    view.slot === "knockout"
+      ? ""
+      : `<button type="button" class="ui-tile fit-more" data-fit-more="${noSkins ? "skin" : view.slot}"><span class="ui-tile-art">${menuIcon("shop")}</span><span class="ui-rarity is-none"></span><b class="ui-tile-name">${t("fighters.wardrobe.more")}</b><small class="ui-tile-sub">${esc(noSkins ? t("fighters.wardrobe.noSkinsYet", { fighter }) : missing ? more : t("fighters.wardrobe.seeNew"))}</small><span class="ui-tile-foot is-dim">${t("fighters.wardrobe.openShop")}</span></button>`;
   const heading =
     view.slot === "champion"
       ? t("fighters.wardrobe.skins", { fighter })
       : SLOT_NAME[view.slot];
-  return `${fighterRow(view, d, t("fighters.fighter"))}${slots}${section(heading, `<small class="ui-note">${t("fighters.wardrobe.owned", { n: items.length + (view.slot === "champion" || ownsOwn ? 1 : 0) })}</small>`)}${own ? ownSceneNote(own, !!shownIn(view.slot, view, d)) : ""}${grid(plain + tiles + moreTile)}${!items.length ? `<p class="ui-note fit-empty-note">${view.slot === "frame" || view.slot === "aura" ? t("fighters.wardrobe.emptyRaid") : t("fighters.wardrobe.empty")}</p>` : ""}`;
+  return `${fighterRow(view, d, t("fighters.fighter"))}${slots}${section(heading, `<small class="ui-note">${t("fighters.wardrobe.owned", { n: items.length + (view.slot === "champion" || ownsOwn ? 1 : 0) })}</small>`)}${own ? ownSceneNote(own, !!shownIn(view.slot, view, d)) : ""}${grid(plain + tiles + moreTile)}${!items.length ? `<p class="ui-note fit-empty-note">${view.slot === "knockout" ? t("fighters.wardrobe.emptyStory") : view.slot === "frame" || view.slot === "aura" ? t("fighters.wardrobe.emptyRaid") : t("fighters.wardrobe.empty")}</p>` : ""}`;
 }
 
 /* -------------------------------------------------------- action bar */
