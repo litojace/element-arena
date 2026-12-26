@@ -3,6 +3,7 @@ import { CHARACTERS } from "../../packages/shared/src/index";
 import {
   escapeAim,
   followsStick,
+  heldEscapeAim,
   movesCaster,
 } from "../../apps/client/src/touch-escape-aim";
 
@@ -91,5 +92,33 @@ describe("escapes on phones: where they go", () => {
     expect(
       escapeAim(swap, me, stickRight, enemyRight, [{ x: me.x + 200, y: me.y }]),
     ).toBeUndefined();
+  });
+});
+
+describe("escapes on phones: the aim while the cast can still read it", () => {
+  const at = escapeAim(byName("Moon Hop"), me, stickLeft, enemyRight)!,
+    hop = { from: me, at },
+    /** The way it aims, standing at `x`, `y` (degrees). */
+    way = (x: number, y = me.y) => {
+      const aim = heldEscapeAim(hop, { x, y });
+      return Math.abs(
+        Math.round((Math.atan2(aim.y - y, aim.x - x) * 180) / Math.PI),
+      );
+    };
+  it("its spot, all the way there", () => {
+    for (const x of [me.x, me.x - 100, at.x + 30])
+      expect(heldEscapeAim(hop, { x, y: me.y })).toBe(at);
+  });
+  it("back to the enemy's side once it stands there, never at its own feet", () => {
+    // A little short of the spot, on it, beside it and past it.
+    for (const x of [at.x + 6, at.x, at.x - 6, at.x - 40])
+      expect(way(x), `${x}`).toBe(0);
+    expect(way(at.x, at.y + 5)).toBe(0);
+  });
+  it("a cast the server does late still goes that way, a step short at most", () => {
+    const late = heldEscapeAim(hop, at);
+    expect(late.y).toBeCloseTo(me.y);
+    expect(late.x).toBeLessThan(me.x);
+    expect(late.x - at.x).toBeLessThanOrEqual(24);
   });
 });
