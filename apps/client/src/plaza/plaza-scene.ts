@@ -4335,7 +4335,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     };
     if (b.look.seen < 1) partWay.stamp(g, b.look, 1);
     else drawFigure(g, b.look);
-    if (b === P && !photo) fishing.drawRod(g, idOf(b.character), b.look);
+    if (b === P && !photo) fishing.drawHeld(g, idOf(b.character), b.look);
     drawWornFront(g, b, worn);
     // Bots (the pitch bots and the townsfolk) wear a quieter, italic name
     // tag, so nobody mistakes them for players.
@@ -4478,7 +4478,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       }
     }
     b.rigStep = step; // (tests)
-    if (b === P) fishing.holdRod(rig.id, b.pose);
+    if (b === P) fishing.poseHands(rig.id, b.pose);
     return { pose: b.pose, step };
   }
   /**
@@ -4506,7 +4506,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       },
       b.gaitPose ?? restPose(),
     );
-    if (b === P && view === "down") fishing.holdRod(rig.id, b.gaitPose);
+    if (b === P && view === "down") fishing.poseHands(rig.id, b.gaitPose);
     return { rig, pose: b.gaitPose };
   }
   function drawBall(g: CanvasRenderingContext2D) {
@@ -5695,7 +5695,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         g.globalAlpha = 1;
       }
     }
-    if (!photo) fishing.drawCatch(g, P);
+    if (!photo) fishing.drawCatch(g);
     // day / night grading and lights
     const n = night();
     // Golden hour: the late sun warms the whole square.
