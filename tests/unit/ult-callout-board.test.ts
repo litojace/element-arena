@@ -18,6 +18,7 @@ function callout(at = 1) {
   const log = { placed: 0, removed: 0 };
   const shown: ShownCallout = {
     lifeMs: LIFE,
+    element: {} as Element,
     place: () => log.placed++,
     box: () => ({ left: 0, top: 0, right: at, bottom: 1 }),
     remove: () => log.removed++,

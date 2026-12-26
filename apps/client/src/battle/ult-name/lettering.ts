@@ -24,7 +24,7 @@ const LETTER_SPACING_PX = 1;
 const WORD_SPACING_PX = -5;
 const RISE = Math.sin((3 * Math.PI) / 180);
 /** How far an ornament reaches past the name, each side. */
-export const ORNAMENT_REACH_PX = 40;
+export const reachOf = (touch: Touch) => 54 + (touch.air ?? 0);
 
 /** Chinese, Japanese or Korean words: dense strokes, set upright. */
 const DENSE = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
@@ -155,7 +155,7 @@ export function buildName(
       ? ornament(
           touch,
           "start",
-          -13 * k,
+          -(13 + (touch.air ?? 0)) * k,
           letterFoot - capHeight * 0.3,
           0.72 * k,
           -20,
@@ -163,7 +163,7 @@ export function buildName(
         ornament(
           touch,
           "end",
-          m.width + 18 * k,
+          m.width + (18 + (touch.air ?? 0)) * k,
           letterFoot - capHeight * 0.38,
           0.92 * k,
           14,

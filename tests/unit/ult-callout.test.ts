@@ -43,4 +43,15 @@ describe("the ultimate's name on the page", () => {
       ((400 - 500) * 2 + 225) * 1.5,
     );
   });
+
+  it("slides under the score as the camera moves, and never jumps", () => {
+    const score = { left: 500, right: 700, top: 0, bottom: 80 };
+    let last: number | null = null;
+    for (let x = 1000; x > 800; x--) {
+      const { top } = calloutPlace(x, 400, size, view, stage, [score]);
+      // 1 world px is 3 CSS px across here; twice that down at most.
+      if (last !== null) expect(Math.abs(top - last)).toBeLessThanOrEqual(6.01);
+      last = top;
+    }
+  });
 });

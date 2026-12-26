@@ -1,4 +1,4 @@
-import { badgeClear, setBadgeClear } from "./battle-state";
+import { badgeClear, setBadgeClear, setTouchBoxes } from "./battle-state";
 import { fitRenderer, placeArenaFrame } from "./battle-renderer";
 import { type PlateBox } from "./arena-scene";
 import type { BattleLayoutDeps as Deps } from "../main";
@@ -51,8 +51,25 @@ export function scheduleBattleLayout() {
         left: Math.min(panel.left, note.left) - frame.left,
         right: Math.max(panel.right, note.right) - frame.left,
         bottom: Math.max(panel.bottom, note.bottom) - frame.top + 4,
+        boxes: [panel, note].map((r) => ({
+          left: r.left - frame.left,
+          right: r.right - frame.left,
+          top: r.top - frame.top,
+          bottom: r.bottom - frame.top + 4,
+        })),
       });
     } else setBadgeClear(null);
+    setTouchBoxes(
+      Array.from(document.querySelectorAll(".touch-buttons button"))
+        .map((button) => button.getBoundingClientRect())
+        .filter((r) => frame && r.width > 0)
+        .map((r) => ({
+          left: r.left - frame!.left,
+          right: r.right - frame!.left,
+          top: r.top - frame!.top,
+          bottom: r.bottom - frame!.top,
+        })),
+    );
     fitRenderer();
   });
 }

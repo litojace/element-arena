@@ -18,7 +18,7 @@ import { calloutX } from "../ultimate-moment";
 import {
   buildName,
   measureName,
-  ORNAMENT_REACH_PX,
+  reachOf,
   type NameMetrics,
 } from "./ult-name/lettering";
 import { namePalette } from "./ult-name/palette";
@@ -103,8 +103,12 @@ export function calloutPlace(
   let top = at.y;
   for (const box of hud) {
     const name = boxAt(at.x, top, w, h);
-    if (name.right > box.left && name.left < box.right && name.top < box.bottom)
-      top = Math.max(top, box.bottom + SPOT_GAP + h / 2);
+    // Down no more than twice as far as it reaches in from the side: a name
+    // the camera carries along under the score slides, never jumps.
+    const inside =
+      Math.min(name.right, box.right) - Math.max(name.left, box.left);
+    const down = box.bottom + SPOT_GAP - name.top;
+    if (inside > 0 && down > 0) top += Math.min(down, 2 * inside);
   }
   return { left: at.x, top, scale };
 }
@@ -120,9 +124,10 @@ export class UltCallout {
 
   constructor(host: HTMLElement, look: CalloutLook) {
     const metrics: NameMetrics = measureName(look.name),
+      touch = TOUCHES[ULT_TOUCH[look.champion]],
       own = look.mine ? 1 : OTHERS_SCALE;
     this.size = {
-      width: (metrics.width + 2 * ORNAMENT_REACH_PX) * own,
+      width: (metrics.width + 2 * reachOf(touch)) * own,
       height: metrics.height * own,
     };
     this.lifeMs = look.still ? CALLOUT_STILL_MS : CALLOUT_MS;
@@ -132,14 +137,7 @@ export class UltCallout {
     const box = document.createElement("div");
     box.className = "ult-callout-box";
     box.style.scale = String(own);
-    box.append(
-      buildName(
-        metrics,
-        TOUCHES[ULT_TOUCH[look.champion]],
-        namePalette(look.color),
-        !look.plain,
-      ),
-    );
+    box.append(buildName(metrics, touch, namePalette(look.color), !look.plain));
     element.append(box);
     // Last in the battle box: over every plate there (the same layer).
     host.append(element);

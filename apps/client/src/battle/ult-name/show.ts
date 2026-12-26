@@ -5,7 +5,7 @@ import type {
 import { fighterPack } from "../../animation/pack-config";
 import { myId, reducedMotion, state } from "../../app/app-state";
 import type { ArenaScene } from "../arena-scene";
-import { badgeClear, raidCameraHudBottom } from "../battle-state";
+import { badgeClear, raidCameraHudBottom, touchBoxes } from "../battle-state";
 import { calloutBox } from "../callout-cover";
 import { $, battleQuality } from "../scene-deps";
 import { toPage, toWorld, UltCallout } from "../ult-callout";
@@ -24,7 +24,7 @@ const plateAbove = (character: CharacterId) =>
 /** The score badge, and in a raid the boss's bars and the line under them. */
 function hudBoxes(width: number, css: number): Box[] {
   const boxes: Box[] = [];
-  if (badgeClear) boxes.push({ top: 0, ...badgeClear });
+  if (badgeClear) boxes.push(...badgeClear.boxes);
   if (state?.raid)
     boxes.push({
       left: width * 0.22,
@@ -72,32 +72,38 @@ export function showUltimateName(
   const pos = scene.positions.get(owner.id) ?? owner,
     feet = toPage(pos.x, pos.y + FEET_PX, view, stage).y,
     foot = toPage(pos.x, pos.y - plateAbove(owner.character), view, stage);
-  const bodies = plates.flatMap((p) => {
-    const at = scene.positions.get(p.id);
-    if (!at) return [];
+  const bodyOf = (at: { x: number; y: number }, top: number): Box => {
     const from = toPage(at.x - BODY_HALF_PX, at.y, view, stage),
       to = toPage(at.x + BODY_HALF_PX, at.y + FEET_PX, view, stage);
-    return { left: from.x, right: to.x, top: p.bottom, bottom: to.y };
-  });
-  const spot = nameSpot({
-    plate: plates.find((p) => p.id === owner.id) ?? {
+    return { left: from.x, right: to.x, top, bottom: to.y };
+  };
+  const plate = plates.find((p) => p.id === owner.id) ?? {
       left: foot.x - PLATE.width / 2,
       right: foot.x + PLATE.width / 2,
       top: foot.y - PLATE.height,
       bottom: foot.y,
     },
+    others = plates.filter((p) => p.id !== owner.id);
+  const spot = nameSpot({
+    plate,
     feet,
     width: callout.size.width * view.zoomY * css,
     height: callout.size.height * view.zoomY * css,
     view: { width: stage.width * css, height: stage.height * css },
     hud: hudBoxes(stage.width * css, css),
-    plates: plates.filter((p) => p.id !== owner.id),
+    controls: touchBoxes,
+    plates: others,
     names: scene.callouts.boxes(owner.id),
-    bodies,
+    body: bodyOf(pos, plate.bottom),
+    bodies: others.flatMap((p) => {
+      const at = scene.positions.get(p.id);
+      return at ? [bodyOf(at, p.bottom)] : [];
+    }),
   });
   const at = toWorld(spot.x, spot.y, view, stage);
   scene.callouts.show(owner.id, {
     lifeMs: callout.lifeMs,
+    element: callout.element,
     box: () => callout.box,
     place: () => {
       if (scene.aimView)

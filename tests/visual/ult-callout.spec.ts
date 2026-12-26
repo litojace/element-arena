@@ -80,6 +80,23 @@ const SCENES: Record<string, Scene> = {
     ],
     cast: ["me"],
   },
+  // Near either side, where a long name has to come in to stay whole.
+  left: {
+    mode: "duel",
+    seats: [
+      { id: "me", x: 60, y: 500 },
+      { id: "p2", x: 420, y: 420 },
+    ],
+    cast: ["me"],
+  },
+  right: {
+    mode: "duel",
+    seats: [
+      { id: "me", x: 1340, y: 500 },
+      { id: "p2", x: 1000, y: 420 },
+    ],
+    cast: ["me"],
+  },
   // 3v3, four ultimates in the same second.
   crowd: {
     mode: "teams",
@@ -118,6 +135,12 @@ const CASES: Case[] = [
   { scene: "teams", size: SIZES[0], lang: "vi", me: "halcyra" },
   { scene: "teams", size: SIZES[0], lang: "es", me: "pyranda" },
   { scene: "teams", size: SIZES[0], lang: "ja", me: "voltkit" },
+  ...["left", "right"].flatMap((scene) => [
+    { scene, size: SIZES[0], lang: "vi", me: "halcyra" },
+    { scene, size: SIZES[0], lang: "vi", me: "glacelle" },
+    { scene, size: SIZES[0], lang: "ja", me: "voltkit" },
+    { scene, size: SIZES[0], lang: "ja", me: "shadopus" },
+  ]),
   { scene: "duel", size: SIZES[0], low: true },
   { scene: "duel", size: SIZES[0], still: true },
 ];
@@ -254,6 +277,12 @@ function problems(page: Page) {
         },
       };
     });
+    const board = (window as any).__ultGame.scene.getScene("arena").callouts;
+    const held = [...board.shown].map(([caster, { callout }]: any) => ({
+      caster: caster as string,
+      box: callout.box() as Box,
+      element: callout.element as Element,
+    }));
     const plates = [
       ...document.querySelectorAll<HTMLElement>(".battle-nameplate"),
     ].filter((p) => !p.hidden && p.getBoundingClientRect().width > 0);
@@ -268,6 +297,15 @@ function problems(page: Page) {
         box.bottom > game.bottom + 0.5
       )
         say(`outside the view (${at(game)})`);
+      // The ornaments, whole too, and inside the room kept for the name.
+      for (const path of el.querySelectorAll(".ult-callout-ornament .is-ink")) {
+        const r = path.getBoundingClientRect(),
+          kept = held.find((h) => h.element === el)!.box;
+        if (r.left < game.left || r.right > game.right || r.top < game.top)
+          say(`has an ornament cut off (${at(r)})`);
+        if (r.left < game.left + kept.left || r.right > game.left + kept.right)
+          say(`has an ornament past its own box (${at(r)}, ${at(kept)})`);
+      }
       if (score.classList.contains("hud-badge")) {
         const r = score.getBoundingClientRect();
         if (covers(box, r)) say(`covers the score (${at(r)})`);
@@ -287,11 +325,43 @@ function problems(page: Page) {
               )));
         if (!over) say(`is layered under ${whose}'s plate`);
       }
+      // By its caster: nobody else's plate is nearer than its own caster's
+      // plate or body (the body reaches about 3 plates under the plate).
+      // Measured from the whole title, ornaments and all, as it is seen.
+      const { caster, box: whole } = held.find((h) => h.element === el)!;
+      const away = (r: Box, under = 0) =>
+        Math.hypot(
+          Math.max(
+            0,
+            r.left - game.left - whole.right,
+            whole.left + game.left - r.right,
+          ),
+          Math.max(
+            0,
+            r.top - game.top - whole.bottom,
+            whole.top + game.top - r.bottom - under,
+          ),
+        );
+      const mine = plates.find((p) => p.dataset.fighter === caster);
+      if (mine) {
+        const r = mine.getBoundingClientRect(),
+          own = away(r, 3 * r.height);
+        if (own > 40) say(`is ${Math.round(own)} px from its caster`);
+        for (const p of plates)
+          if (p !== mine && away(p.getBoundingClientRect()) < own - 1)
+            say(`is nearer ${p.dataset.fighter} than its caster`);
+      }
       for (const other of names)
         if (other.text < text && covers(box, other.box))
           say(`covers ${other.text} (${at(other.box)})`);
       if (pad && getComputedStyle(pad).display !== "none" && z(el) >= z(pad))
         say("is over the touch controls");
+      // Which are drawn over it: none may hide a letter.
+      for (const button of document.querySelectorAll(".touch-buttons button")) {
+        const r = button.getBoundingClientRect();
+        if (r.width > 0 && covers(box, r))
+          say(`is behind the button ${button.className} (${at(r)})`);
+      }
     }
     return out;
   });
@@ -312,6 +382,7 @@ for (const c of CASES) {
   const title = [
     c.scene,
     lang,
+    ...(c.me ? [c.me] : []),
     size.name,
     ...(c.low ? ["low"] : []),
     ...(c.still ? ["still"] : []),
@@ -347,7 +418,12 @@ for (const c of CASES) {
       await openPlayPanel(page);
       await createRoom(page);
       await pushUntilBattle(page);
-      if (size.island) await setInsets(page, ISLAND);
+      if (size.island) {
+        await setInsets(page, ISLAND);
+        // A phone has its insets before the fight; here the HUD is laid out
+        // again for them.
+        await page.evaluate(() => window.dispatchEvent(new Event("resize")));
+      }
       await page.evaluate(() => {
         const s = (window as any).__snap;
         s.phase = "playing";

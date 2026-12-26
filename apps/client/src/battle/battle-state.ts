@@ -40,11 +40,19 @@ export let usingPad: boolean = false;
 export const setUsingPad = (value: boolean) => (usingPad = value);
 
 /** The arena area under the PvP badge (scheduleBattleLayout keeps it). */
-export let badgeClear: { left: number; right: number; bottom: number } | null =
-  null;
-export const setBadgeClear = (
-  value: { left: number; right: number; bottom: number } | null,
-) => (badgeClear = value);
+export interface BadgeClear {
+  left: number;
+  right: number;
+  bottom: number;
+  /** The badge and its note, each by itself: the note is narrower. */
+  boxes: { left: number; right: number; top: number; bottom: number }[];
+}
+/** The touch buttons, in the arena's pixels ([] without touch controls). */
+export let touchBoxes: BadgeClear["boxes"] = [];
+export const setTouchBoxes = (value: BadgeClear["boxes"]) =>
+  (touchBoxes = value);
+export let badgeClear: BadgeClear | null = null;
+export const setBadgeClear = (value: BadgeClear | null) => (badgeClear = value);
 
 /** Phones in a raid: where the raid HUD ends, for the camera (game px). */
 export let raidCameraHudBottom: number = 0;

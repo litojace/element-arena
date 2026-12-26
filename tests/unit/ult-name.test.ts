@@ -20,7 +20,10 @@ const lightness = (hsl: string) => Number(hsl.match(/(\d+)%\)$/)![1]);
 const saturation = (hsl: string) => Number(hsl.match(/ (\d+)% /)![1]);
 
 describe("an ultimate's lettering", () => {
-  it("has a touch for every champion, and every touch is somebody's", () => {
+  it("has a touch for every champion, each its own", () => {
+    expect(new Set(Object.values(ULT_TOUCH)).size).toBe(
+      Object.keys(CHARACTERS).length,
+    );
     expect(Object.keys(ULT_TOUCH).sort()).toEqual(
       Object.keys(CHARACTERS).sort(),
     );
@@ -91,9 +94,11 @@ describe("where an ultimate's name goes", () => {
     height: 40,
     view: { width: 667, height: 375 },
     hud: [],
+    controls: [],
     plates: [],
     names: [],
-    bodies: [boxAt(300, 247, 50, 65)],
+    body: boxAt(300, 247, 50, 65),
+    bodies: [],
     ...over,
   });
   const boxOf = (s: SpotScene) => {
@@ -105,8 +110,10 @@ describe("where an ultimate's name goes", () => {
     for (const other of [
       s.plate,
       ...s.hud,
+      ...s.controls,
       ...s.plates,
       ...s.names,
+      s.body,
       ...s.bodies,
     ])
       expect(overlap(box, other)).toBe(0);
@@ -125,22 +132,33 @@ describe("where an ultimate's name goes", () => {
 
   it("finds a clear place past another plate, the score, or another name", () => {
     clearOf(scene({ plates: [boxAt(300, 165, 80, 30)] }));
+    clearOf(scene({ controls: [boxAt(400, 165, 60, 60)] }));
     clearOf(scene({ names: [boxAt(300, 160, 160, 40)] }));
     const high = boxAt(300, 70, 80, 30);
     clearOf(
       scene({
         plate: high,
         feet: 150,
-        bodies: [boxAt(300, 117, 50, 65)],
+        body: boxAt(300, 117, 50, 65),
         hud: [{ left: 200, right: 460, top: 0, bottom: 50 }],
       }),
     );
   });
 
   it("does not stand on another fighter where there is room beside it", () => {
-    clearOf(
-      scene({ bodies: [boxAt(300, 247, 50, 65), boxAt(300, 150, 50, 65)] }),
-    );
+    clearOf(scene({ bodies: [boxAt(300, 150, 50, 65)] }));
+  });
+
+  it("stays by its caster: no other fighter is nearer to it", () => {
+    // Another fighter's plate right above: past it, the name would be theirs.
+    const s = scene({
+      plates: [boxAt(300, 100, 80, 30)],
+      bodies: [boxAt(300, 147, 50, 65)],
+    });
+    const box = clearOf(s);
+    const away = (b: { top: number; bottom: number }) =>
+      Math.max(0, b.top - box.bottom, box.top - b.bottom);
+    expect(Math.min(away(s.plate), away(s.body))).toBeLessThan(10);
   });
 
   it("stays in the view for a caster in the corner", () => {
@@ -148,7 +166,7 @@ describe("where an ultimate's name goes", () => {
       scene({
         plate: boxAt(45, 20, 80, 30),
         feet: 100,
-        bodies: [boxAt(45, 67, 50, 65)],
+        body: boxAt(45, 67, 50, 65),
       }),
     );
   });

@@ -38,9 +38,12 @@ all the ultimates. Two decisions came with it:
   shows one name at a time: a new ultimate's replaces the last.
 - **Its place** (`battle/ult-name/spot.ts`): right over the caster's plate,
   or the nearest spot (slid along it, under the feet, beside it) that covers
-  no score, plate, health bar, other ultimate's name or fighter. It is picked
+  no score, plate, health bar, other ultimate's name, touch button or
+  fighter. Near counts: no other fighter stands closer to it than its caster,
+  so it shows who cast it. It is picked
   once, at the cast, and stays there on the court; the score is kept clear
-  every frame, since the camera moves. Someone else's name is 0.82 of yours
+  every frame, since the camera moves (the name slides under it, never
+  jumps). Someone else's name is 0.82 of yours
   (`OTHERS_SCALE`).
 - **Camera punch**: only your own, and not in raids or while watching. It is
   applied to the camera's view itself, so aim, name plates and the off-screen
@@ -58,8 +61,8 @@ all the ultimates. Two decisions came with it:
 Tests: `tests/unit/ultimate-moment.test.ts`, `tests/unit/ult-callout.test.ts`,
 `tests/unit/ult-callout-board.test.ts`, `tests/unit/ult-name.test.ts` (the
 places, the cuts, the colours); `tests/visual/ult-callout.spec.ts` casts
-alone, with others just above, at the court's top, in its corner and four at
-once in a 3v3, at 667×375, 844×390, 852×393 and desktop, with the longest
+alone, with others just above, at the court's top, in its corner, near
+either side and four at once in a 3v3, at 667×375, 844×390, 852×393 and desktop, with the longest
 Vietnamese, Spanish and Japanese names, at Low and with Reduce motion;
 `tests/visual/pet-battle.spec.ts` sees it over a caster.
 
@@ -73,9 +76,10 @@ system for all 18 (`battle/ult-name/`), with no strip behind it:
   the champion's element. In the theme's own display fonts (Anton; Oswald in
   Vietnamese; the phone's font for Chinese, Japanese and Korean).
 - **Its touch** (`touches.ts`): `TOUCHES` holds each cut and its ornament
-  (bolt, flame, wave, frost, prism, sunray, spiral, moon, rock, torn shreds,
-  tentacle, leaf); `ULT_TOUCH` gives each champion one. A new champion is one
-  line there, or a new touch if none fits its move.
+  (a bolt, a flame, a split chestnut, a horseshoe magnet, a kraken's arm...);
+  `ULT_TOUCH` gives each champion its own: no two share an ornament. Two
+  moves of one element may share its cut (`CUTS`). A new champion is a new
+  touch and one line there.
 - **Its colours** (`palette.ts`): light, foot and side from the move's one
   colour. Dull and dark colours are lifted, pale ones held down.
 - **Dense scripts** (Chinese, Japanese, Korean) are never slanted, the cut is

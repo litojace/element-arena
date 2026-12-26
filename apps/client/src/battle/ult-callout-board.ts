@@ -21,6 +21,8 @@ export interface ShownCallout {
   place(): void;
   /** Where it stands on the page (CSS px), once placed. */
   box(): Box | null;
+  /** Its drawing on the page. */
+  readonly element: Element;
   /** Take it off the page. */
   remove(): void;
 }

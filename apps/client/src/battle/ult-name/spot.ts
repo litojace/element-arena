@@ -22,11 +22,15 @@ export interface SpotScene {
   view: { width: number; height: number };
   /** The score, a raid's bars: nothing may ever cover these. */
   hud: readonly Box[];
+  /** The touch buttons, which are drawn over the name. */
+  controls: readonly Box[];
   /** The other fighters' plates. */
   plates: readonly Box[];
   /** The other names on show. */
   names: readonly Box[];
-  /** Every fighter's body, the caster's too: covered only for want of room. */
+  /** The caster's body, and the other fighters': covered only for want of
+   * room. */
+  body: Box;
   bodies: readonly Box[];
 }
 
@@ -50,6 +54,13 @@ export const boxAt = (
   top: y - height / 2,
   bottom: y + height / 2,
 });
+
+/** How far apart two boxes are (0 when they touch). */
+const gap = (a: Box, b: Box) =>
+  Math.hypot(
+    Math.max(0, a.left - b.right, b.left - a.right),
+    Math.max(0, a.top - b.bottom, b.top - a.bottom),
+  );
 
 const sum = (box: Box, others: readonly Box[]) =>
   others.reduce((total, other) => total + overlap(box, other), 0);
@@ -90,13 +101,20 @@ export function nameSpot(s: SpotScene): { x: number; y: number } {
       s.width *
       (Math.max(0, -box.top) + Math.max(0, box.bottom - s.view.height));
     const far = Math.hypot(spot.x - middle, spot.y - above);
+    // Whose it is shows by whom it stands next to: nobody else is nearer.
+    const own = Math.min(gap(box, s.plate), gap(box, s.body));
+    const other = Math.min(
+      ...[...s.plates, ...s.bodies].map((b) => gap(box, b)),
+    );
     return (
       6 * (sum(box, s.hud) + outside) +
-      3 * (sum(box, s.plates) + overlap(box, s.plate)) +
+      3 * (sum(box, s.plates) + overlap(box, s.plate) + sum(box, s.controls)) +
       2 * sum(box, s.names) +
       sum(box, s.bodies) +
-      // Far only decides between spots that cover about as little.
-      far
+      overlap(box, s.body) +
+      s.width * Math.max(0, own - other) +
+      // Near its caster is worth a little of a fighter covered.
+      8 * far
     );
   };
   return spots.reduce((best, spot) => (cost(spot) < cost(best) ? spot : best));

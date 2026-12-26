@@ -101,6 +101,9 @@
 :root[data-ui="poster"] .ult-callout-ornament .is-light {
   fill: var(--ult-light);
 }
+:root[data-ui="poster"] .ult-callout-ornament .is-cream {
+  fill: var(--bare-ink);
+}
 /* Its holes stay open (a torn cloth). */
 :root[data-ui="poster"] .ult-callout-ornament path {
   fill-rule: evenodd;
