@@ -31,6 +31,13 @@ const lines: Lines<typeof front> = {
   "front.error":
     "プロフィールを読み込めませんでした。接続を確認してもう一度試してね。",
   "front.retry": "もう一度",
+  "front.terms.name": "利用規約",
+  "front.terms.title": "ひとつだけ確認",
+  "front.terms.accept":
+    "「同意する」を押すと、利用規約に同意したことになります。フェアプレイ、アカウント、コインについての決まりです。",
+  "front.terms.minors":
+    "18歳未満の方は、保護者の許可を得てからプレイや購入をしてください。いっしょに読んでね。",
+  "front.terms.agree": "同意する",
   "front.unavailable": "今はログインできません。しばらくしてからまた試してね。",
   "front.invite":
     "部屋{room}に招待されたよ。ログインかアカウント作成で参加しよう。",

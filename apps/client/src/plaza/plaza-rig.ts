@@ -35,6 +35,7 @@ import {
   plazaArms,
   plazaDesign,
   plazaProp,
+  standsTurned,
   type Arm,
 } from "./plaza-arms";
 import {
@@ -43,6 +44,7 @@ import {
   PLAZA_SPRITE_TOP,
 } from "./plaza-cosmetics";
 import { PaintQueue, type Lane } from "./plaza-paint-queue";
+import { oneWayViews } from "./plaza-one-way";
 import { paintRig } from "./plaza-rig-paint";
 import type { PlazaView } from "./plaza-view";
 
@@ -72,6 +74,9 @@ export interface RigPart {
   /** A redesigned champion's arm drawn raised (plaza-arms.ts), in the same
    *  crop. */
   raised?: Pick<RigPart, "image" | "ix" | "iy" | "iw" | "ih">;
+  /** Its own picture facing right, drawn facing left as they all are: a robe's
+   *  front, which crosses otherwise there (plaza-one-way.ts). */
+  fromRight?: Pick<RigPart, "image" | "ix" | "iy" | "iw" | "ih">;
   /** The head's pictures painted together, one per mood (the eyes). */
   faces?: Map<Mood, CanvasImageSource>;
 }
@@ -90,6 +95,8 @@ export interface PlazaRig {
   /** Seen from behind with its arms drawn mirrored (REAR_ARMS_MIRRORED):
    *  their turns mirror too, as the battle rig's do. */
   mirrorArms: boolean;
+  /** Never drawn mirrored in this view (plaza-one-way.ts). */
+  oneWay: boolean;
   /** Which arms have a raised drawing, once painted. */
   raisedDrawn: Record<Arm, boolean>;
   /** Which paws hold a costume's thing up, once its parts are drawn. */
@@ -108,7 +115,8 @@ function free(r: PlazaRig) {
   r.dropped = true;
   for (const p of r.parts) {
     (p.image as ImageBitmap | null)?.close?.();
-    (p.raised?.image as ImageBitmap | null | undefined)?.close?.();
+    for (const other of [p.raised, p.fromRight])
+      (other?.image as ImageBitmap | null | undefined)?.close?.();
     for (const f of p.faces?.values() ?? []) (f as ImageBitmap).close?.();
   }
 }
@@ -190,6 +198,7 @@ function newRig(
     raisedDrawn: { armL: false, armR: false },
     low: { armL: false, armR: false },
     mirrorArms: view === "up" && REAR_ARMS_MIRRORED.has(id),
+    oneWay: oneWayViews(look).includes(view),
   };
   rigs.set(keyOf(id, look, view), rig);
   while (rigs.size > KEEP) {
@@ -228,19 +237,23 @@ export function plazaRigsRunning(on: boolean) {
     }
 }
 
-/** `emotePose` as this rig's paws can play it. */
+/** `emotePose` as this rig's paws can play it, for a fighter facing `face`. */
 export const rigEmote = (
   rig: PlazaRig,
   move: EmoteMove,
   age: number,
   left: number,
-  calm?: boolean,
-  out?: EmotePose,
+  {
+    calm,
+    out,
+    face = -1,
+  }: { calm?: boolean; out?: EmotePose; face?: number } = {},
 ) =>
   gestureWithOtherPaw(
     move,
     emotePose(move, age, left, calm, rig.prop, out),
     rig,
+    standsTurned(move, rig, face),
   );
 
 /** Both arms of `pose` as this rig draws them. */
@@ -323,7 +336,7 @@ export function drawPlazaRig(
   const arms = rigArms(rig, pose);
   for (const p of rig.parts) {
     const arm = p.arm ? arms[p.arm] : null,
-      art = (arm?.raised && p.raised) || p;
+      art = (arm?.raised && p.raised) || (face > 0 && p.fromRight) || p;
     const im = p.faces ? (p.faces.get(pose.mood) ?? p.image) : art.image;
     if (!im) continue;
     g.save();

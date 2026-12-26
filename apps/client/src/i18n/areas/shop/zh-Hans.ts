@@ -1191,15 +1191,29 @@ const lines: Lines<typeof shop> = {
   "shop.founder.restore": "恢复购买",
   "shop.founder.owned": "已拥有！感谢你支持游戏。",
   "shop.founder.guest": "先保存你的账号，礼包就永远不会丢。",
-  "shop.founder.busy": "正在联系商店…",
+  "shop.store.busy": "正在联系商店…",
   "shop.founder.pending": "等待批准中。批准后会自动到账。",
   "shop.founder.done": "创始礼包已解锁！{coins} 金币已到账。",
   "shop.founder.restored": "你的创始礼包已恢复。",
   "shop.founder.nothing": "此商店账号中没有创始礼包。",
-  "shop.founder.failed": "无法连接商店，请稍后再试。",
+  "shop.store.failed": "无法连接商店，请稍后再试。",
   "shop.founder.already": "已经买过创始礼包？在这里找回。",
   // The thank-you once the pack lands (iap/founder-celebration.ts).
   "shop.founder.welcome": "欢迎你，创始元老！",
   "shop.founder.thanks": "谢谢你这么早就来支持游戏。奖励请收好！",
+  // Coin packs (iap/coin-purchase.ts, docs/coin-packs.md).
+  "shop.coins.tab": "金币",
+  "shop.license": "购买后，你获得的是在游戏内使用的许可，而不是所有权。",
+  "shop.coins.what":
+    "金币可以购买皮肤、特效和宠物。用玩游戏赚到的金币，也都能买到。",
+  "shop.coins.sum": "{base} 金币，另赠 {bonus}，共 {total} 金币",
+  "shop.coins.back": "返回",
+  "shop.coins.get": "购买金币",
+  "shop.coins.landed": "{coins} 金币已到账，叮！",
+  "shop.coins.guest": "先保存你的账号，金币就永远不会丢。",
+  "shop.coins.pending": "等待批准中。批准后金币会自动到账。",
+  "shop.coins.kept": "你的购买是安全的。下次打开游戏时会再试一次。",
+  "shop.coins.other": "这些金币已进入当时购买的游戏账号。",
+  "shop.coins.refunded": "商店已退还这笔购买的款项，所以没有金币到账。",
 };
 export default lines;
