@@ -6,6 +6,12 @@ import { DUSKVEIL } from "./duskveil";
 import { GLACELLE } from "./glacelle";
 import { MYSTOWL } from "./mystowl";
 import { PYRANDA } from "./pyranda";
+import { ASTRABUN } from "./astrabun";
+import { HALCYRA } from "./halcyra";
+import { MOSSLOTH } from "./mossloth";
+import { PANGROVE } from "./pangrove";
+import { SHADOPUS } from "./shadopus";
+import { WOMBOLDER } from "./wombolder";
 import { LUMOTH } from "./lumoth";
 import { SUNBARA } from "./sunbara";
 import { TERRADON } from "./terradon";
@@ -21,6 +27,12 @@ export const ALMA_MEXICANA: Readonly<Record<string, TailoredCostume>> = {
   "glacelle-alma-mexicana": GLACELLE,
   "mystowl-alma-mexicana": MYSTOWL,
   "pyranda-alma-mexicana": PYRANDA,
+  "astrabun-alma-mexicana": ASTRABUN,
+  "halcyra-alma-mexicana": HALCYRA,
+  "mossloth-alma-mexicana": MOSSLOTH,
+  "pangrove-alma-mexicana": PANGROVE,
+  "shadopus-alma-mexicana": SHADOPUS,
+  "wombolder-alma-mexicana": WOMBOLDER,
   "lumoth-alma-mexicana": LUMOTH,
   "sunbara-alma-mexicana": SUNBARA,
   "terradon-alma-mexicana": TERRADON,
