@@ -6,7 +6,7 @@ import {
   type CosmeticTier,
 } from "./cosmetic-tier.js";
 import { LEVEL_MILESTONES } from "./journey.js";
-import { PLAZA_FISH_TITLE } from "./plaza.js";
+import { PLAZA_FISH_TITLES } from "./plaza-fish-titles.js";
 import { RAID_REWARDS, type RaidRule } from "./raid.js";
 import { RAID_BOSSES } from "./raid-roster.js";
 import { TWICE_MYTHIC_TITLE } from "./shop.js";
@@ -165,9 +165,6 @@ export const NAMED_TITLE_TIERS: readonly [
   ["Elemental Botanist", "epic", "legacy", "All 25 crops in the crop book"],
 ];
 
-/** The Fish book's title: every fish, the Legendary ones too. */
-export const PLAZA_FISH_TITLE_TIER: TitleTier = "legendary";
-
 /** Every title the game grants, with its tier: the one table. */
 export const TITLE_TIER_ROWS: readonly TitleTierRow[] = [
   ...RAID_REWARDS.filter((r) => r.slot === "title").map((r): TitleTierRow => ({
@@ -194,12 +191,13 @@ export const TITLE_TIER_ROWS: readonly TitleTierRow[] = [
     source: "rank",
     goal: t.floors[0] ? `Rank road: ${t.floors[0]} rating` : "Rank road",
   })),
-  {
-    name: PLAZA_FISH_TITLE.name,
-    tier: PLAZA_FISH_TITLE_TIER,
+  // The Fish book's milestones and feats, each with its own tier.
+  ...PLAZA_FISH_TITLES.map((t): TitleTierRow => ({
+    name: t.name,
+    tier: t.tier,
     source: "plaza",
-    goal: "Every fish in the Fish book",
-  },
+    goal: t.description,
+  })),
   // Both Mythicals of one champion (migration 20261214120000): time earns
   // it, not skill or the hardest fights, so Legendary.
   {

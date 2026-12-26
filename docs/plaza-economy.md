@@ -73,15 +73,116 @@ mission (40 for 2 matches, 6–10 minutes).
 Other Plaza coins, outside the 115:
 
 - **First catch of each fish:** 5 / 10 / 25 / 50 by rarity, once per fish
-  (22 fish since 22 Nov: 8 common, 7 uncommon, 5 rare, 2 legendary, so
-  40 + 70 + 125 + 100 = **335** in all, once ever; before, 11 fish paid
-  175, not the 220 this note used to say).
+  (52 fish since 26 Dec: 14 common, 18 uncommon, 14 rare, 6 legendary, so
+  70 + 180 + 350 + 300 = **900** in all, once ever; the first 22 paid 335
+  of it, and the 11 before those 175).
+- **A prize with a catch:** at most 60 coins a day, about 20 on a day of 30
+  catches ("A prize with a catch" below).
 
 The wishing fountain (15 a fill, at most 2 fills a day) was taken out on
-23 Nov 2026, so a Plaza day pays at most 115, and the Fish book 335 once, spread over
-weeks: a given rare fish bites about once in 70 casts and each legendary
-about once in 370, by day or by night only, and rarer fish are harder to
+23 Nov 2026, so the Plaza's quests pay at most 115 a day, and the Fish book 900 once, spread over
+weeks: a given Rare fish is about one bite in 80 at its hour and a given
+Legendary one in 200, some by day or by night only, and rarer fish are harder to
 land (`PLAZA_FIGHT` in `packages/shared/src/plaza-fight.ts`).
+
+## Fifty-two fish (26 Dec 2026)
+
+Thirty more fish joined the first 22 (`PLAZA_FISH` in
+`packages/shared/src/plaza-fish.ts`; the new ones carry `since: 2`). What
+bites is rolled by **rarity first** (`PLAZA_PONDS.full`), then shared equally
+by that rarity's fish that bite at that hour, so adding a fish never makes its
+rarity bite more:
+
+| Rarity    | Fish | Bites | Each one, by day | Each one, by night |
+| --------- | ---: | ----: | ---------------: | -----------------: |
+| Common    |   14 |  55 % |           4.58 % |             4.23 % |
+| Uncommon  |   18 |  30 % |           2.14 % |             2.00 % |
+| Rare      |   14 |  13 % |           1.30 % |             1.08 % |
+| Legendary |    6 |   2 % |           0.50 % |             0.50 % |
+
+- **The book stays a goal of the same length.** A simulated middle player
+  needs about 1,330 casts for all 52, against about 1,250 for the 22 at the
+  first pond's odds; 25 kinds take about 46 casts. It assumes that 97, 90, 75
+  and 55 % of the bites are landed, by rarity: a guess, not measured.
+- **Nothing can be missed for ever.** Day and night fish come round with the
+  Plaza's clock, and no fish belongs to a season or an event.
+- **Apps 1.0, 1.1 and 1.2 keep the first pond.** The client says which batch
+  it knows (`fish` in `plaza-join`, `PLAZA_FISH_KNOWN`). One that says nothing
+  gets the first 22 fish at their own odds (`PLAZA_PONDS.first`), no prize with
+  a catch, and the same Master Angler goal (`tests/unit/plaza-fish-batches.test.ts`).
+- **A next batch** takes a new `since`, a drawing (`plaza/fish-art/`), names
+  in six languages and the database's list of fish.
+
+## A prize with a catch (26 Dec 2026)
+
+Some catches bring XP, coins or a Void Shard (`PLAZA_FISH_PRIZE` in
+`packages/shared/src/plaza-fish-prizes.ts`): one at most a catch, and only for
+the 30 catches a day that count.
+
+| Rarity    | Void Shard | Coins       | XP          |
+| --------- | ---------- | ----------- | ----------- |
+| Common    | 4 %        | 10 % for 3  | 24 % for 10 |
+| Uncommon  | 5 %        | 14 % for 5  | 26 % for 15 |
+| Rare      | 8 %        | 18 % for 10 | 30 % for 25 |
+| Legendary | 25 %       | 30 % for 25 | 40 % for 60 |
+
+Caps a Pacific day: 4 shards, 60 coins, 300 XP. On average (the same landing
+guesses as above): a shard about 1 catch in 20, coins 1 in 8, XP 1 in 4. The
+owner raised the shards the same day, from 2 a day at a fifth of the chance
+("tăng lên 3-4 mảnh cho có động lực"); the difference came out of the catches
+that bring nothing, not out of coins or XP.
+
+| A day of        | Coins |  XP | Shards |
+| --------------- | ----: | --: | -----: |
+| 10 catches      |     7 |  36 |   0.50 |
+| 30 catches      |    20 | 109 |   1.47 |
+| The most it can |    60 | 300 |      4 |
+
+How often a day ends with each number of shards (60,000 simulated days):
+
+| A day of   |    0 |    1 |    2 |    3 |    4 |
+| ---------- | ---: | ---: | ---: | ---: | ---: |
+| 10 catches | 60 % | 32 % |  7 % |  1 % | 0.1% |
+| 30 catches | 22 % | 34 % | 26 % | 13 % |  6 % |
+
+The Fish book says how many came today ("Shards today 1/4").
+
+- **Against the rest:** 110 XP is about two matches against people (50 each,
+  75 for a win). A shard is one of the 750 a Mythical takes; a raid clear
+  gives 6 to 12. Thirty catches every day are about 44 shards a month, so
+  fishing never becomes the way to a Mythical, only a nice surprise on it.
+- **Farming:** the 30 a day and the caps hold per account, and nothing here
+  can be passed to another one.
+- **Who pays:** the server rolls, the database caps and records
+  (`arena_plaza_catch`), and a player can't call it. A catch has a receipt:
+  the same one sent again pays nothing and answers what was paid.
+- **Whose shard:** the champion being played, by `arena_grant_shards`'
+  rules. If that one can't take it, the fullest bar that can; if none can,
+  20 coins, outside the 60.
+
+## The Fish book's titles (26 Dec 2026)
+
+Twelve titles (`PLAZA_FISH_TITLES` in
+`packages/shared/src/plaza-fish-titles.ts`), granted by the database from the
+book itself, so catches from before count:
+
+| Title              | Tier      | For                                   |
+| ------------------ | --------- | ------------------------------------- |
+| First Nibble       | Common    | the first fish                        |
+| Pond Pal           | Common    | 10 kinds                              |
+| Steady Paws        | Rare      | a landing that never leaves the green |
+| Hooked             | Rare      | 100 catches                           |
+| Big Fish Energy    | Rare      | a Legendary fish                      |
+| Fish Whisperer     | Rare      | 25 kinds                              |
+| Night Shift        | Epic      | all 12 night fish                     |
+| Rare Breed         | Epic      | all 14 Rare fish                      |
+| Gone Fishing       | Epic      | 500 catches                           |
+| Master Angler      | Legendary | the first 22 fish, as before          |
+| Old Salt           | Legendary | 1,000 catches                         |
+| Legend of the Pond | Legendary | all 52                                |
+
+Clean landings were not stored before this, so Steady Paws counts from its
+release. The book's Titles tab shows each goal's progress and wears a title.
 
 ## Gift boxes (23 Nov 2026)
 

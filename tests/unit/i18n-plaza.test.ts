@@ -3,17 +3,19 @@ import { MESSAGES } from "../../apps/client/src/i18n/all";
 import {
   PLAZA_FISH,
   PLAZA_FISH_RARITY,
-  PLAZA_FISH_TITLE,
+  PLAZA_FISH_TITLES,
   PLAZA_PAIR_EMOTES,
   PLAZA_PLACES,
   PLAZA_QUESTS,
   PLAZA_SPOTS,
+  plazaFishGoalProgress,
 } from "../../packages/shared/src/plaza";
 import {
   playOfDayHeading,
   playOfDayMode,
 } from "../../packages/shared/src/play-of-day";
 import { PITCH_BOTS, TOWNSFOLK } from "../../packages/shared/src/plaza-cast";
+import { titleKey } from "../../apps/client/src/cosmetic-names";
 import { FOLK_KEYS } from "../../apps/client/src/plaza/plaza-words";
 
 // The Plaza in six languages (i18n/areas/plaza/). Its quests, spots,
@@ -55,7 +57,7 @@ describe("plaza lines follow the shared data", () => {
     }
   });
 
-  it("names every fish, rarity and the Fish book's title", () => {
+  it("names every fish, rarity and the Fish book's titles", () => {
     expect(keys("plaza.fish.name.").sort()).toEqual(
       PLAZA_FISH.map((f) => `plaza.fish.name.${f.id}`).sort(),
     );
@@ -66,7 +68,16 @@ describe("plaza lines follow the shared data", () => {
     expect(keys("plaza.fish.rarity.")).toHaveLength(
       Object.keys(PLAZA_FISH_RARITY).length,
     );
-    expect(en["plaza.fish.title"]).toBe(PLAZA_FISH_TITLE.name);
+    // Each of its titles says what earns it, with its number.
+    expect(keys("plaza.fish.goal.").sort()).toEqual(
+      PLAZA_FISH_TITLES.map((x) => `plaza.fish.goal.${x.id}`).sort(),
+    );
+    for (const x of PLAZA_FISH_TITLES) {
+      const { max } = plazaFishGoalProgress(x.goal, {});
+      expect(en[`plaza.fish.goal.${x.id}`].includes("{n}"), x.id).toBe(max > 1);
+      // A title's own name is the Shop's (cosmetic-names.ts titleName).
+      expect(en[titleKey(x.name)], x.id).toBe(x.name);
+    }
     // A fish's element is worded as the fighters' elements are.
     for (const f of PLAZA_FISH)
       expect(en[`fighters.element.${f.element.toLowerCase()}`], f.id).toBe(
