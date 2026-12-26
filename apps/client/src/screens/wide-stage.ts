@@ -152,6 +152,9 @@ export function mountWideStage(host: WideStageHost): WideStage {
   const finish = () => {
     if (phase === "closed") return;
     const live = find(".shop-live-stage");
+    // Gone all the way back first: on a slow phone the timer can come before
+    // the move's last frames, and the picture was left beside the fighter.
+    if (phase === "closing") for (const move of moves) move.finish();
     if (phase === "closing" && live && !host.calm())
       leavePicture(live, own, document.body);
     stop();

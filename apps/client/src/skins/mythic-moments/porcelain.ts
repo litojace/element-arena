@@ -1,14 +1,15 @@
 import { easeOut, hash, lerpColor, mix, span } from "../fx-timing";
 import { TAU, type G, type Pt, type Stage } from "../signature/shapes";
 
-/** Goldmend's stuff: glazed porcelain, and the gold that mends it. */
+/** Goldmend's stuff: glazed porcelain, and the gold that mends it, the gold
+ *  of their vestments (skins/tailored/vestment/porcelain.ts). */
 export const PORCELAIN = {
   ink: 0x29324a,
   white: 0xfbfaf6,
   shade: 0xc9d0e0,
-  gilt: 0xf0c85a,
-  giltDark: 0x94691c,
-  spark: 0xfff6c8,
+  gilt: 0xeab03a,
+  giltDark: 0x8f5516,
+  spark: 0xfff6cc,
 };
 /** The element's light in the seams. */
 export interface GoldTone {

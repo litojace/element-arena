@@ -1,3 +1,4 @@
+import { ALMA_MEXICANA } from "./alma-mexicana";
 import { offerTailored } from "./preview";
 import { KILNHEART } from "./goldmend/cindrake";
 import { FROSTGLAZE } from "./goldmend/glacelle";
@@ -88,6 +89,9 @@ offerTailored("pyranda-harvest-moon", ASHEN_WARLORD);
 offerTailored("sunbara-daybreak", ECLIPSE_TEMPLAR);
 offerTailored("sunbara-goldmend", DAWNGLAZE);
 
-/** Whole collections, a costume for each champion. */
+/** Alma Mexicana, all eighteen (26 Dec 2026). */
+for (const [skin, costume] of Object.entries(ALMA_MEXICANA))
+  offerTailored(skin, costume);
+/** Nova Vanguard, all eighteen. */
 for (const [skin, costume] of Object.entries(NOVA_VANGUARD))
   offerTailored(skin, costume);
