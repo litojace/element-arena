@@ -35,6 +35,11 @@ export interface TailoredLayer {
   /** Behind the champion's own part. */
   under?: Piece;
   over?: Piece;
+  /**
+   * Over all that, what the champion wears on its left side alone (Pyranda's
+   * bead of worry): the right view, else the left one mirrored, leaves it out.
+   */
+  leftSide?: Piece;
   /** On the head: light falling on the champion's own face, under its mouth. */
   faceLight?: Piece;
   /**

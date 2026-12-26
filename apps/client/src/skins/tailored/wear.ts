@@ -21,6 +21,7 @@ interface Wearing {
 interface Worn {
   under: string;
   over: string;
+  leftSide: string;
   faceLight: string;
   keep?: string;
 }
@@ -45,9 +46,8 @@ function drawWorn(
     stage,
     small,
   });
-  for (const [part, { under, over, faceLight, keep }] of Object.entries(
-    dressed,
-  )) {
+  for (const [part, piece] of Object.entries(dressed)) {
+    const { under, over, leftSide, faceLight, keep } = piece;
     // A raised arm changes its own drawing and nothing else.
     if (arms === "raised" && !isArm(part)) continue;
     const drawn = (piece: Piece | undefined, place: string) => {
@@ -59,6 +59,7 @@ function drawWorn(
     worn[part as CreaturePart] = {
       under: drawn(under, "u"),
       over: drawn(over, "o"),
+      leftSide: drawn(leftSide, "l"),
       faceLight: drawn(faceLight, "f"),
       keep,
     };
@@ -109,7 +110,7 @@ export function wearTailored(
   const worn = wornIn(costume, { ...wearing, stage });
   // Drawn inside the head's own group, which has its proportions already.
   layers.head = underMouth(layers.head, worn.head?.faceLight ?? "");
-  for (const [name, { under, over, keep }] of Object.entries(worn)) {
+  for (const [name, { under, over, leftSide, keep }] of Object.entries(worn)) {
     const part = name as CreaturePart;
     const matrix = proportion(part);
     const marks =
@@ -124,6 +125,7 @@ export function wearTailored(
         turn = turned ? " translate(200 0) scale(-1 1)" : "";
       return `<clipPath id="${id}"><path d="${keep}" transform="${matrix}${turn}"/></clipPath><g clip-path="url(#${id})">${layers[part]}</g>`;
     };
-    layers[part] = placed(under) + kept() + placed(over);
+    layers[part] =
+      placed(under) + kept() + placed(over + (turned ? "" : leftSide));
   }
 }

@@ -57,8 +57,7 @@ const petal = (at: Pt) =>
   );
 export const headwear = ({ dir }: TailorView): TailoredLayers => ({
   head: {
-    over: (k) =>
-      headscarf(k, dir, CORNERS[dir]) +
-      (dir === "up" ? "" : petal(PETAL_AT[dir])),
+    over: (k) => headscarf(k, dir, CORNERS[dir]),
+    leftSide: () => (dir === "up" ? "" : petal(PETAL_AT[dir])),
   },
 });
