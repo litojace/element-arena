@@ -1,6 +1,6 @@
 import type { LegendMoments } from "./moment";
 import { easeOutBack, starPts } from "../legend-shapes";
-import { collectionScene } from "./scene";
+import { collectionArrival, collectionScene } from "./scene";
 
 /**
  * Stars & Stripes' landing and victory. Landing: a pink terrazzo star with a
@@ -35,5 +35,6 @@ export const STARS_STRIPES: LegendMoments = {
       }
     },
   },
+  arrive: collectionArrival("stars-stripes"),
   win: collectionScene("stars-stripes"),
 };

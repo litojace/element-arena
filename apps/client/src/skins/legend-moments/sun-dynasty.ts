@@ -1,4 +1,4 @@
-import { collectionScene } from "./scene";
+import { collectionArrival, collectionScene } from "./scene";
 import type { LegendMoments } from "./moment";
 import { TAU, easeOutBack, SAND, SUN_GOLD, SUN_LAPIS } from "../legend-shapes";
 import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
@@ -6,8 +6,8 @@ import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
 /**
  * Sun Dynasty's landing and victory. Landing: a mosaic sun of twelve gold
  * and lapis rays opens on the ground under the feet, a lapis heart in a gold
- * rim. Victory: a winged sun opens its inlaid feathers behind the champion
- * (legend-victories/winged-sun.ts).
+ * rim. Victory: a sun of gold opens its inlaid rays behind the champion
+ * (legend-victories/palace-sun.ts).
  */
 export const SUN_DYNASTY: LegendMoments = {
   land: {
@@ -67,5 +67,6 @@ export const SUN_DYNASTY: LegendMoments = {
         .strokeEllipse(f.x, f.ground, r * 1.2, r * 1.2 * flat);
     },
   },
+  arrive: collectionArrival("sun-dynasty"),
   win: collectionScene("sun-dynasty"),
 };

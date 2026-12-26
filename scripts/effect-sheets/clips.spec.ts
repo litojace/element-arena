@@ -16,6 +16,7 @@ import {
   cast,
   castSeats,
   clearLane,
+  drawnFacings,
   FPS,
   onPage,
   openMatch,
@@ -27,6 +28,7 @@ import {
   type Seat,
   type Slot,
 } from "./stage";
+import { expectSteadyFacing } from "./facing-check";
 import { ULT_SLOT, type CharacterId } from "@arena/shared";
 
 const OUT = resolve(process.env.OUT ?? "effect-clip");
@@ -97,7 +99,8 @@ function seats(): Seat[] {
     if (process.env.TWO) Object.assign(pair[1], { champion: ID, casts: true });
     return [...pair, ...MORE];
   }
-  const look = { [KIND]: ID };
+  // A skin's own scene plays where its wearer wears none.
+  const look: Record<string, string> = ID === "own" ? {} : { [KIND]: ID };
   if (KIND === "aura")
     return [
       { id: "me", champion: CHAMPION, dx: 0, dy: 0, facing: "front", look },
@@ -112,6 +115,7 @@ function seats(): Seat[] {
       dy,
       facing: "front",
       look,
+      skin: process.env.SKIN,
     };
   });
 }
@@ -131,6 +135,7 @@ test(`clip: ${KIND} ${ID} ${MOVE ?? ""} on ${COURT}`, async ({ browser }) => {
   mkdirSync(frames, { recursive: true });
   const places: unknown[] = [];
   const snaps: unknown[] = [];
+  const facings: Record<string, (string | undefined)[]> = {};
   const start = Math.round(LEAD_IN * FPS);
   for (let f = 0; f < SECONDS * FPS; f++) {
     // An aura is there all along: nothing starts it.
@@ -142,6 +147,8 @@ test(`clip: ${KIND} ${ID} ${MOVE ?? ""} on ${COURT}`, async ({ browser }) => {
       if (f % EVERY) return;
       snaps.push(await page.evaluate(wireSnapshot));
       places.push(await onPage(page, "me"));
+      for (const [id, way] of Object.entries(await drawnFacings(page)))
+        (facings[id] ??= []).push(way);
       await page.screenshot({
         path: join(frames, `${String(f * SLOW + part).padStart(4, "0")}.png`),
         animations: "allow",
@@ -153,5 +160,8 @@ test(`clip: ${KIND} ${ID} ${MOVE ?? ""} on ${COURT}`, async ({ browser }) => {
     join(OUT, "round.json"),
     JSON.stringify({ tick: FPS * SLOW, snaps }),
   );
+  writeFileSync(join(OUT, "facings.json"), JSON.stringify(facings));
   await page.context().close();
+  // Who casts may turn to its target and back; anyone else stands steady.
+  if (SLOT === undefined) expectSteadyFacing(facings, (FPS * SLOW) / EVERY);
 });
