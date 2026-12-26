@@ -215,6 +215,8 @@ export const SUNFLOWER: TailoredCostume = {
         over: (k) => shirt(k, dir) + (dir === "left" ? bag(dir)(k) : ""),
       },
       flame: { keep: "", over: (k) => hat(k, dir) },
+      // Its own towel stays at home.
+      scarf: { keep: "" },
     };
   },
 };

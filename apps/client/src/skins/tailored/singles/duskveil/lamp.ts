@@ -33,9 +33,13 @@ const outline = (spine: Spine) => {
     ]);
   return `${smooth(side(1), false)}${smooth(side(-1).reverse(), false).replace("M", "L")}Z`;
 };
-/** The lamp's ring, roof, glass and foot, without the light in the air. */
+/**
+ * The lamp's ring, roof, glass and foot, without the light in the air. It runs
+ * the same way round as the crook: the other way, the two would cut each other
+ * out where they cross.
+ */
 const LAMP =
-  "M173 95.5H185V100.5L190 108.6V111H187.6L189 123.8H191V131.6H167V123.8H169L170.4 111H168V108.6L173 100.5Z";
+  "M174 95.5V100.8L169.2 108.4V110H171.4L170.2 124.9H168.2V130.4H189.8V124.9H187.8L186.6 110H188.8V108.4L184 100.8V95.5Z";
 const WOOD_AND_IRON = {
   front: outline([...ROOT.front, ...BEND]) + LAMP,
   side: outline([...ROOT.side, ...BEND]) + LAMP,

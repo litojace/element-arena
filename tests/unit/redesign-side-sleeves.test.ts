@@ -19,6 +19,8 @@ import {
 } from "../../apps/client/src/champion-redesign/registry";
 import { sunbaraSleeves } from "../../apps/client/src/champion-redesign/sunbara-dress";
 import { creatureLayers } from "../../apps/client/src/creature-design";
+import { drawOlder } from "./older-drawing";
+import { isTailored } from "./redrawn-mythicals";
 
 const SLEEVE: Sleeve = {
   front: "#884422",
@@ -208,6 +210,8 @@ describe.each([
   ["pangrove-abyssal-expedition", "a diving suit"],
 ] as const)("a bare arm out of %s, %s", (skin) => {
   const id = skin.split("-")[0] as CharacterId;
+  // As before a tailored costume of its own, whose sleeves the kit cuts.
+  if (isTailored(skin)) drawOlder(skin);
   afterEach(() => useRedesign(id, null));
   /** The near arm in profile, over the garment's front. */
   const near = (skinWorn: string | null, arms: ArmPose) => {

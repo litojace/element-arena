@@ -36,6 +36,9 @@ afterEach(() => {
 });
 
 describe("costumes on the redesigned champions", () => {
+  // Their tailored costumes have none of these pieces.
+  drawOlder("cindrake-volcano-forge", "pangrove-golden-sap");
+
   it.each([
     ["cindrake", "volcano-forge", "hat", "skin-goggles"],
     ["pangrove", "hero-squad", "flame", "skin-modern-hero"],
