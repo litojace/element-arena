@@ -7,7 +7,7 @@ import { veil } from "../../vestment/veil";
 import { INK, IVORY, WARE } from "./ware";
 
 /**
- * Its hat is the temple on the mountain: a roof of glazed tiles with its
+ * Its hat is the pavilion on the mountain: a roof of glazed tiles with its
  * corners turned up and a gold bell on each. It has one roof more at every
  * stage. A silk veil hangs behind.
  */
@@ -19,7 +19,7 @@ interface Roof {
   top: number;
   neck: number;
 }
-const TEMPLE: Record<1 | 2 | 3, readonly Roof[]> = {
+const ROOFS: Record<1 | 2 | 3, readonly Roof[]> = {
   1: [{ half: 57, y: 76, top: 45, neck: 17 }],
   2: [
     { half: 58, y: 79, top: 60, neck: 26 },
@@ -69,6 +69,7 @@ const roof = (k: Kit, name: string, { half, y, top, neck }: Roof) => {
             4.6,
           ) +
           goldLine(`M${way * half} ${tip}q${way * 3.4} -1 ${way * 4} -5`, 1.8) +
+          line(`M${way * half} ${tip}v5`, INK, 1.8) +
           beads([[way * half, tip + 6]], 2.4),
       )
       .join("")
@@ -93,8 +94,8 @@ const story = (k: Kit, name: string, low: Roof, high: Roof) => {
     },
   );
 };
-const temple = (k: Kit, stage: 1 | 2 | 3) => {
-  const roofs = TEMPLE[stage],
+const pavilion = (k: Kit, stage: 1 | 2 | 3) => {
+  const roofs = ROOFS[stage],
     { top } = roofs[roofs.length - 1]!;
   return (
     goldwork(
@@ -155,7 +156,7 @@ export const headgear = ({ dir, stage }: TailorView): TailoredLayers => ({
             worked: SCROLL,
           })) +
       goldwork(k, "band", BAND[dir], [62, 72, 138, 84]) +
-      group(temple(k, stage as 1 | 2 | 3), "translate(100 0)"),
+      group(pavilion(k, stage as 1 | 2 | 3), "translate(100 0)"),
   },
   // Its sprout is planted in the staff.
   flame: {

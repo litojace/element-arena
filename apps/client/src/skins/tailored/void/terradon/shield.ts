@@ -24,7 +24,7 @@ const boss = (k: Kit) =>
   }) +
   livingLight(
     opening(k, "eye", STEEL, "M0 -11L7 -4.6V6L0 13L-7 6V-4.6Z", [0, 0, 13]) +
-      line("M0 -11V13M-7 -4.6L0 0L7 -4.6", "#ffffff", 1.2, 0.8),
+      line("M-7 -4.6L0 -1L7 -4.6M-7 6L0 2.4L7 6", "#ffffff", 1.2, 0.8),
     STEEL.rune,
   );
 const front = (k: Kit) =>
@@ -37,7 +37,7 @@ const front = (k: Kit) =>
     span: [-14, -26, 16, 28],
     rim: 1.2,
   }) +
-  rune(STEEL, "M0 -23V-18M-6 -23H6M0 21V29M-10 14L-6 20M10 14L6 20", 1.4) +
+  rune(STEEL, "M-7 -21L0 -24L7 -21M0 21V29M-10 14L-6 20M10 14L6 20", 1.4) +
   rivets(
     STEEL,
     [
