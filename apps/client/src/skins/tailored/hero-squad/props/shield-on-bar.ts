@@ -14,9 +14,9 @@ const PLACE: Record<
   RedesignView,
   { at: [number, number]; wrist: [number, number]; wide: number }
 > = {
-  down: { at: [57, 143.5], wrist: [68.5, 135], wide: 0.96 },
+  down: { at: [53, 143.5], wrist: [68.5, 135], wide: 0.96 },
   left: { at: [61, 143.5], wrist: [72, 134.4], wide: 0.72 },
-  up: { at: [143, 143.5], wrist: [131.5, 135], wide: 0.96 },
+  up: { at: [147, 143.5], wrist: [131.5, 135], wide: 0.96 },
 };
 /**
  * On the free paw, which is closed on the bar inside: from the front and in

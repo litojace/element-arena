@@ -92,7 +92,7 @@ const mortar = (k: Kit, stage: number) =>
   ).join("");
 /** Out at its side from the front; before the belly in profile. */
 const HELD = {
-  down: { at: [135, 154], lean: 8, out: 23, size: 0.94 },
+  down: { at: [135, 149.5], lean: 8, out: 23, size: 0.94 },
   left: { at: [96, 150], lean: -8, out: -24, size: 0.9 },
 } as const;
 const SIZE = [0.94, 1, 1.08] as const;

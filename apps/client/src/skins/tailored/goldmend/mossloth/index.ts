@@ -19,6 +19,8 @@ const LONG = 0.93,
     front: endingAt(SLOTH_ARMS.front, LONG),
     side: endingAt(SLOTH_ARMS.side!, LONG),
   };
+/** Its sleeves are the longest, so the one that holds is drawn up the most. */
+const DRAWN_UP = 0.66;
 const SLEEVE: SleeveCut = {
   fabric: LINEN,
   ink: INK,
@@ -46,6 +48,7 @@ export const LOTUS_RELIC: TailoredCostume = {
         sleeve: SLEEVE,
         thing: fiveMoreMinutes(view),
         mitt: MITT,
+        drawnUp: DRAWN_UP,
       }),
       ...headgear(view),
       legL: { over: (k) => slipper(k, "shoe", side ? 88 : 83, WARE) },

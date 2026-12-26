@@ -31,9 +31,9 @@ const head = (k: Kit) =>
   }) +
   stone(k, "gem", WARE, [0, 0], 3.8);
 const HELD = {
-  down: { at: [62, 156], lean: -46, above: 31, size: 1 },
-  up: { at: [138, 156], lean: 46, above: 31, size: 1 },
-  left: { at: [69, 156], lean: -82, above: 26, size: 0.78 },
+  down: { at: [63.5, 150.5], lean: -46, above: 31, size: 1 },
+  up: { at: [136.5, 150.5], lean: 46, above: 31, size: 1 },
+  left: { at: [71, 153], lean: -82, above: 26, size: 0.78 },
 } as const;
 const SIZE = [0.9, 0.98, 1.06] as const;
 export const knockKnock = ({ dir, stage }: TailorView): Held => {

@@ -64,8 +64,8 @@ const can = (k: Kit, stage: number, handle: string) =>
   goldLine("M-23 -14.6V-12.6", 2.4) +
   drops(stage);
 const HELD = {
-  down: { at: [63, 156], lean: -30, size: 0.96, tip: -8 },
-  up: { at: [137, 156], lean: 30, size: 0.96, tip: 8 },
+  down: { at: [63.5, 151.5], lean: -30, size: 0.96, tip: -8 },
+  up: { at: [136.5, 151.5], lean: 30, size: 0.96, tip: 8 },
   left: { at: [69, 156], lean: -80, size: 0.9, tip: -6 },
 } as const;
 const SIZE = [0.92, 1, 1.08] as const;

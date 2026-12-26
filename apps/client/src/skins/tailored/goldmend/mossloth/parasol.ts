@@ -47,8 +47,8 @@ const bud = (k: Kit, stage: number) =>
 /** A crook to hang it up by. */
 const CROOK = "M0 8V12Q0 18 5.4 18Q10 18 10 13.6";
 const HELD = {
-  down: { at: [64, 160], lean: -40, above: 40, size: 0.96 },
-  up: { at: [136, 160], lean: 40, above: 40, size: 0.96 },
+  down: { at: [65.5, 149], lean: -40, above: 40, size: 0.96 },
+  up: { at: [134.5, 149], lean: 40, above: 40, size: 0.96 },
   left: { at: [70, 158], lean: -80, above: 26, size: 0.8 },
 } as const;
 export const fiveMoreMinutes = ({ dir, stage }: TailorView): Held => {
