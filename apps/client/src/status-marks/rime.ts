@@ -15,7 +15,7 @@ const LEFT = 1.4,
 const JUST_BEHIND = 1e-5;
 /** Made with the scene: enough for a match, more only if a crowd freezes. */
 const FIGHTERS = 4,
-  PARTS = 20;
+  PARTS = 28;
 const NORMAL = 0;
 
 interface Coat {
