@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import {
   createRoom,
   exposeBattleGame,
@@ -11,11 +12,11 @@ import { expectNoFontFallback } from "./font-fallback";
 import { ISLAND, setInsets } from "./ui-measure";
 
 /*
- * An ultimate's name over its caster (battle/ult-callout.ts) is drawn over
- * the name plates and health bars it crosses, never under them (#320,
- * task 3: the name was drawn in the canvas, under the plates' HTML). It
- * stays under the touch controls, inside the view, clear of its caster's
- * own plate, and goes again after about a second.
+ * An ultimate's name by its caster (battle/ult-callout.ts and ult-name/): it
+ * covers no score, health bar or name (its own caster's, the others', other
+ * ultimates'), is whole inside the view and under the touch controls, is
+ * drawn over the plates' layer (#320, task 3), shows someone else's smaller
+ * than yours, and goes again after about a second.
  */
 const SIZES = [
   { name: "667x375", width: 667, height: 375, phone: true },
@@ -23,12 +24,102 @@ const SIZES = [
   { name: "852x393", width: 852, height: 393, phone: true, island: true },
   { name: "desktop", width: 1440, height: 900, phone: false },
 ];
-const CASES = [
+type Size = (typeof SIZES)[number];
+
+interface Seat {
+  id: string;
+  x: number;
+  y: number;
+  character?: string;
+  /** A worn skin that colours its moves. */
+  skin?: string;
+}
+interface Scene {
+  mode: "duel" | "teams";
+  arena?: string;
+  seats: Seat[];
+  /** Who casts, one right after another. */
+  cast: string[];
+}
+const SCENES: Record<string, Scene> = {
+  duel: {
+    mode: "duel",
+    seats: [
+      { id: "me", x: 700, y: 560 },
+      { id: "p2", x: 700, y: 500 },
+    ],
+    cast: ["me"],
+  },
+  // The others just above the caster: their plates are where its name goes.
+  teams: {
+    mode: "teams",
+    seats: [
+      { id: "me", x: 700, y: 560 },
+      { id: "p2", x: 700, y: 500 },
+      { id: "p3", x: 790, y: 490 },
+      { id: "p4", x: 880, y: 480 },
+    ],
+    cast: ["me"],
+  },
+  // At the court's top, under the score, where there is no room above.
+  top: {
+    mode: "duel",
+    arena: "frostbite-lake",
+    seats: [
+      { id: "me", x: 700, y: 70, character: "glacelle" },
+      { id: "p2", x: 900, y: 420 },
+    ],
+    cast: ["me"],
+  },
+  corner: {
+    mode: "duel",
+    arena: "ember-forge",
+    seats: [
+      { id: "me", x: 60, y: 90, character: "wombolder" },
+      { id: "p2", x: 400, y: 420 },
+    ],
+    cast: ["me"],
+  },
+  // 3v3, four ultimates in the same second.
+  crowd: {
+    mode: "teams",
+    arena: "crystal-hollow",
+    seats: [
+      { id: "me", x: 620, y: 600, character: "duskveil" },
+      {
+        id: "p2",
+        x: 860,
+        y: 470,
+        character: "cindrake",
+        skin: "cindrake-blue-flame",
+      },
+      { id: "p3", x: 480, y: 420, character: "tidefin" },
+      { id: "p4", x: 760, y: 700, character: "sunbara" },
+      { id: "p5", x: 640, y: 340, character: "pangrove" },
+      { id: "p6", x: 420, y: 700, character: "shadopus" },
+    ],
+    cast: ["me", "p2", "p3", "p4"],
+  },
+};
+interface Case {
+  scene: string;
+  size: Size;
+  lang?: string;
+  /** Your champion, in place of the scene's. */
+  me?: string;
+  low?: boolean;
+  still?: boolean;
+}
+const CASES: Case[] = [
   ...SIZES.flatMap((size) =>
-    (["duel", "teams"] as const).map((mode) => ({ size, mode, lang: "en" })),
+    Object.keys(SCENES).map((scene) => ({ scene, size })),
   ),
-  { size: SIZES[0], mode: "teams" as const, lang: "vi" },
-  { size: SIZES[0], mode: "teams" as const, lang: "es" },
+  // The longest names of each script.
+  { scene: "teams", size: SIZES[0], lang: "vi", me: "halcyra" },
+  { scene: "teams", size: SIZES[0], lang: "es", me: "pyranda" },
+  { scene: "teams", size: SIZES[0], lang: "ja", me: "voltkit" },
+  { scene: "duel", size: SIZES[0], low: true },
+  { scene: "duel", size: SIZES[0], still: true },
 ];
 
 /** Push the fake server's snapshot `n` times, a beat apart. */
@@ -43,216 +134,275 @@ async function beats(page: Page, n: number) {
   }
 }
 
-/** What is wrong with the callout's layer and place ("" when nothing). */
+/** The scene's fighters in the snapshot, before the fight's art loads. */
+function seat(page: Page, scene: Scene, me?: string) {
+  return page.evaluate(
+    ({ scene, me }) => {
+      const s = (window as any).__snap;
+      for (const at of scene.seats) {
+        let p = s.players.find((p: any) => p.id === at.id);
+        if (!p) {
+          // The harness's teams are 2v2: the third pair, one to each side.
+          const like = s.players[s.players.length % 2];
+          p = { ...structuredClone(like), id: at.id, name: at.id };
+          s.players.push(p);
+        }
+        const character = (at.id === "me" && me) || at.character;
+        if (character) p.character = character;
+        if (at.skin) p.championLooks = { [p.character]: { skin: at.skin } };
+        Object.assign(p, { x: at.x, y: at.y, vx: 0, vy: 0, hp: 100 });
+      }
+    },
+    { scene, me },
+  );
+}
+
+/** Every fighter drawn at its spot and the camera at rest: both move there
+ * on the game's clock, which on CI's slow renderer runs behind the wall's,
+ * and the names and plates are placed from what is drawn. */
+async function atRest(page: Page) {
+  let lastView = "";
+  await expect
+    .poll(
+      async () => {
+        await beats(page, 1);
+        const now = await page.evaluate(() => {
+          const w = window as any,
+            scene = w.__ultGame.scene.getScene("arena"),
+            at = scene.positions,
+            v = scene.aimView;
+          const placed = w.__snap.players.every((p: any) => {
+            const d = at.get(p.id);
+            return !!d && Math.hypot(d.x - p.x, d.y - p.y) < 2;
+          });
+          return placed && v
+            ? [v.x, v.y, v.zoomX, v.zoomY].map((n) => n.toFixed(1)).join()
+            : "";
+        });
+        const still = !!now && now === lastView;
+        lastView = now;
+        return still;
+      },
+      { timeout: 30_000, message: "fighters at their spots, camera still" },
+    )
+    .toBe(true);
+}
+
+/** Cast, then stop the names 400 ms in (landed at 260 ms, going from
+ * 920 ms) and keep them: the measure and the picture see the same frame on
+ * any renderer. */
+function castAndHold(page: Page, cast: string[]) {
+  return page.evaluate((cast) => {
+    const w = window as any,
+      scene = w.__ultGame.scene.getScene("arena");
+    // Their time on show stops too, until the test lets go.
+    const now = performance.now();
+    scene.callouts.clock = () => now;
+    for (const id of cast)
+      scene.ultimateMoment(w.__snap.players.find((p: any) => p.id === id));
+    for (const { timer } of scene.callouts.shown.values()) clearTimeout(timer);
+    for (const el of document.querySelectorAll(".ult-callout"))
+      for (const a of el.getAnimations({ subtree: true })) {
+        a.pause();
+        a.currentTime = 400;
+      }
+  }, cast);
+}
+
+/** What is wrong with the names on show ([] when nothing). */
 function problems(page: Page) {
   return page.evaluate(() => {
-    const callout = document.querySelector<HTMLElement>(".ult-callout");
-    if (!callout) return { out: "no callout", crossed: 0, boxes: "" };
-    const name = callout.querySelector(".ult-callout-name")!;
-    const box = name.getBoundingClientRect();
-    const game = document.getElementById("game")!.getBoundingClientRect();
-    const z = (e: Element) => Number(getComputedStyle(e).zIndex);
     const out: string[] = [];
-    let crossed = 0;
-    // Where each box was, for a failure's message.
-    const at = (r: DOMRect) =>
-      [r.left, r.top, r.right, r.bottom].map(Math.round).join(",");
-    const boxes = [`name ${at(box)}`];
-    for (const plate of document.querySelectorAll<HTMLElement>(
-      ".battle-nameplate",
-    )) {
-      if (plate.hidden) continue;
-      const r = plate.getBoundingClientRect();
-      if (r.width === 0) continue;
-      boxes.push(`${plate.dataset.fighter} ${at(r)}`);
-      if (plate.dataset.fighter === "me" && box.bottom > r.top + 0.5)
-        out.push("on its caster's plate");
-      const meets =
-        r.left < box.right &&
-        box.left < r.right &&
-        r.top < box.bottom &&
-        box.top < r.bottom;
-      if (!meets) continue;
-      crossed++;
-      // Over it: the same stacking context, a layer at least as high, and
-      // after it where the layers are equal.
-      const over =
-        plate.parentElement === callout.parentElement &&
-        (z(callout) > z(plate) ||
-          (z(callout) === z(plate) &&
-            !!(
-              plate.compareDocumentPosition(callout) &
-              Node.DOCUMENT_POSITION_FOLLOWING
-            )));
-      if (!over) out.push(`under ${plate.dataset.fighter}'s plate`);
+    interface Box {
+      left: number;
+      top: number;
+      right: number;
+      bottom: number;
     }
+    const at = (r: Box) =>
+      [r.left, r.top, r.right, r.bottom].map(Math.round).join(",");
+    /** Covered by more than a hair (rounding). */
+    const covers = (a: Box, b: Box) =>
+      Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1.5 &&
+      Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1.5;
+    const z = (e: Element) => Number(getComputedStyle(e).zIndex);
+    const game = document.getElementById("game")!.getBoundingClientRect();
+    // The letters as drawn: the title's own box is taller than its words
+    // (room for marks), so its height is taken from the font's capitals.
+    const names = [...document.querySelectorAll(".ult-callout")].map((el) => {
+      const name = el.querySelector<HTMLElement>(".ult-callout-name")!,
+        r = name.getBoundingClientRect(),
+        scale = new DOMMatrix(getComputedStyle(el).transform).a,
+        own = Number(
+          getComputedStyle(el.querySelector(".ult-callout-box")!).scale,
+        ),
+        // Capitals and the 3 degree rise over the name's length.
+        tall =
+          (parseFloat(getComputedStyle(name).fontSize) * 0.86 +
+            name.offsetWidth * 0.052) *
+          scale *
+          (own || 1),
+        y = (r.top + r.bottom) / 2;
+      return {
+        el,
+        text: name.textContent!,
+        box: {
+          left: r.left,
+          right: r.right,
+          top: y - tall / 2,
+          bottom: y + tall / 2,
+        },
+      };
+    });
+    const plates = [
+      ...document.querySelectorAll<HTMLElement>(".battle-nameplate"),
+    ].filter((p) => !p.hidden && p.getBoundingClientRect().width > 0);
     const pad = document.querySelector<HTMLElement>(".touch-pad");
-    if (pad && getComputedStyle(pad).display !== "none" && z(callout) >= z(pad))
-      out.push("over the touch controls");
-    if (box.left < game.left - 0.5 || box.right > game.right + 0.5)
-      out.push("off the side");
-    return { out: out.join(", "), crossed, boxes: boxes.join("; ") };
+    const score = document.getElementById("hud")!;
+    for (const { el, text, box } of names) {
+      const say = (what: string) => out.push(`${text} (${at(box)}) ${what}`);
+      if (
+        box.left < game.left - 0.5 ||
+        box.right > game.right + 0.5 ||
+        box.top < game.top - 0.5 ||
+        box.bottom > game.bottom + 0.5
+      )
+        say(`outside the view (${at(game)})`);
+      if (score.classList.contains("hud-badge")) {
+        const r = score.getBoundingClientRect();
+        if (covers(box, r)) say(`covers the score (${at(r)})`);
+      }
+      for (const plate of plates) {
+        const r = plate.getBoundingClientRect(),
+          whose = plate.dataset.fighter;
+        if (covers(box, r)) say(`covers ${whose}'s plate (${at(r)})`);
+        // Drawn over it all the same, for a fighter that walks under it.
+        const over =
+          plate.parentElement === el.parentElement &&
+          (z(el) > z(plate) ||
+            (z(el) === z(plate) &&
+              !!(
+                plate.compareDocumentPosition(el) &
+                Node.DOCUMENT_POSITION_FOLLOWING
+              )));
+        if (!over) say(`is layered under ${whose}'s plate`);
+      }
+      for (const other of names)
+        if (other.text < text && covers(box, other.box))
+          say(`covers ${other.text} (${at(other.box)})`);
+      if (pad && getComputedStyle(pad).display !== "none" && z(el) >= z(pad))
+        say("is over the touch controls");
+    }
+    return out;
   });
 }
 
-for (const { size, mode, lang } of CASES)
-  test(`an ultimate's name is drawn over the name plates (${mode}, ${lang}, ${size.name})`, async ({
+async function savePicture(page: Page, info: TestInfo, name: string) {
+  // snap() would finish the animations, which end with the name gone.
+  const body = await page.screenshot();
+  await info.attach(name, { body, contentType: "image/png" });
+  if (!process.env.VISUAL_SHOTS) return;
+  mkdirSync(process.env.VISUAL_SHOTS, { recursive: true });
+  writeFileSync(`${process.env.VISUAL_SHOTS}/${name}.png`, body);
+}
+
+for (const c of CASES) {
+  const { size, lang = "en" } = c,
+    scene = SCENES[c.scene];
+  const title = [
+    c.scene,
+    lang,
+    size.name,
+    ...(c.low ? ["low"] : []),
+    ...(c.still ? ["still"] : []),
+  ].join("-");
+  test(`an ultimate's name covers no score, bar or name (${title})`, async ({
     browser,
   }, info) => {
     const context = await browser.newContext({
       viewport: { width: size.width, height: size.height },
       isMobile: size.phone,
       hasTouch: size.phone,
+      deviceScaleFactor: Number(process.env.VISUAL_DPR ?? 1),
+      reducedMotion: c.still ? "reduce" : "no-preference",
     });
     try {
       const page = await context.newPage();
       await skipTour(page);
-      if (lang !== "en")
-        await page.addInitScript(
-          (id) => localStorage.setItem("ea-locale", id),
-          lang,
-        );
+      await page.addInitScript(
+        ({ lang, graphics }) => {
+          localStorage.setItem("ea-locale", lang);
+          localStorage.setItem("ea-graphics", graphics);
+        },
+        { lang, graphics: c.low ? "low" : "high" },
+      );
       await exposeBattleGame(page, "__ultGame");
       const errors = await openHub(page);
       await page.evaluate(
-        (mode) =>
-          (window as any).__room("pvp", {
-            mode,
-            phase: "playing",
-            arena: "classic",
-          }),
-        mode,
+        ({ mode, arena }) =>
+          (window as any).__room("pvp", { mode, phase: "playing", arena }),
+        { mode: scene.mode, arena: scene.arena ?? "classic" },
       );
+      await seat(page, scene, c.me);
       await openPlayPanel(page);
       await createRoom(page);
       await pushUntilBattle(page);
       if (size.island) await setInsets(page, ISLAND);
-      // The others just above the caster: their plates sit where its name
-      // goes.
       await page.evaluate(() => {
-        const w = window as any,
-          s = w.__snap;
+        const s = (window as any).__snap;
         s.phase = "playing";
         s.remaining = 60;
-        Object.assign(
-          s.players.find((p: any) => p.id === "me"),
-          { x: 700, y: 560, vx: 0, vy: 0, hp: 100 },
-        );
-        s.players
-          .filter((p: any) => p.id !== "me")
-          .forEach((p: any, i: number) =>
-            Object.assign(p, {
-              x: 700 + i * 90,
-              y: 500 - i * 10,
-              vx: 0,
-              vy: 0,
-              hp: 100,
-            }),
-          );
-        w.__push();
       });
       await beats(page, 6);
-      // Every fighter drawn at its spot and the camera at rest before the
-      // cast: both move there on the game's clock, which on CI's slow
-      // renderer runs behind the wall's, and the name and the plates are
-      // placed from what is drawn (a plate near the top is also pushed
-      // below the HUD, so where it sits depends on the camera).
-      let lastView = "";
-      await expect
-        .poll(
-          async () => {
-            await beats(page, 1);
-            const now = await page.evaluate(() => {
-              const w = window as any,
-                scene = w.__ultGame.scene.getScene("arena"),
-                at = scene.positions,
-                v = scene.aimView;
-              const placed = w.__snap.players.every((p: any) => {
-                const d = at.get(p.id);
-                return !!d && Math.hypot(d.x - p.x, d.y - p.y) < 2;
-              });
-              return placed && v
-                ? [v.x, v.y, v.zoomX, v.zoomY].map((n) => n.toFixed(1)).join()
-                : "";
-            });
-            const still = !!now && now === lastView;
-            lastView = now;
-            return still;
-          },
-          { timeout: 30_000, message: "fighters at their spots, camera still" },
-        )
-        .toBe(true);
-      await page.evaluate(() => {
-        const w = window as any;
-        w.__ultGame.scene
-          .getScene("arena")
-          .ultimateMoment(w.__snap.players.find((p: any) => p.id === "me"));
+      await atRest(page);
+      await castAndHold(page, scene.cast);
+      await expect(page.locator(".ult-callout")).toHaveCount(scene.cast.length);
+      // A frame or two later: your own ultimate's punch is over, and each
+      // name is placed again from the view as it is.
+      await page.waitForTimeout(500);
+      await savePicture(page, info, `ult-callout-${title}`);
+      expect(await problems(page)).toEqual([]);
+      await expectNoFontFallback(page, "ult-callout", {
+        root: ".ult-callout",
       });
-      await expect(page.locator(".ult-callout")).toHaveCount(1);
-      // Kept on the page while it is measured and checked (a slow renderer
-      // can take longer than it shows), then let go.
-      await page.evaluate(() => {
-        (window as any).__ultGame.scene.getScene("arena").time.paused = true;
-      });
-      // Its motion stopped at 400 ms: swept in (240 ms), holding until
-      // 820 ms. The motion runs on the wall's clock, so the measure and the
-      // picture see the same frame on any renderer.
-      await page.evaluate(() => {
-        for (const a of document
-          .querySelector(".ult-callout")!
-          .getAnimations({ subtree: true })) {
-          a.pause();
-          a.currentTime = 400;
-        }
-      });
-      const found = await problems(page);
-      // A picture of the moment (snap() would finish its animations, which
-      // end with it faded away).
-      const body = await page.screenshot();
-      await info.attach(`ult-callout-${mode}-${lang}-${size.name}`, {
-        body,
-        contentType: "image/png",
-      });
-      if (process.env.VISUAL_SHOTS) {
-        const { mkdirSync, writeFileSync } = await import("node:fs");
-        mkdirSync(process.env.VISUAL_SHOTS, { recursive: true });
-        writeFileSync(
-          `${process.env.VISUAL_SHOTS}/ult-callout-${mode}-${lang}-${size.name}.png`,
-          body,
+      // Yours comes first in the cast, and is the larger.
+      const sizes = await page
+        .locator(".ult-callout-box")
+        .evaluateAll((all) =>
+          all.map((e) => Number((e as HTMLElement).style.scale)),
         );
+      expect(sizes[0]).toBe(1);
+      for (const other of sizes.slice(1)) expect(other).toBeLessThan(1);
+      // Low keeps the words and drops the ornaments.
+      await expect(page.locator(".ult-callout-ornament")).toHaveCount(
+        c.low ? 0 : 2 * scene.cast.length,
+      );
+      if (c.still) {
+        // Reduce motion: it fades where it stands.
+        const moved = await page.evaluate(() =>
+          document
+            .querySelector(".ult-callout")!
+            .getAnimations({ subtree: true })
+            .flatMap((a) => (a.effect as KeyframeEffect).getKeyframes())
+            .flatMap((k) => Object.keys(k)),
+        );
+        expect(moved).toContain("opacity");
+        expect(moved).not.toContain("transform");
       }
-      expect(found.out).toBe("");
-      // The case is real: its name crosses another fighter's plate.
-      if (mode === "teams")
-        expect(
-          found.crossed,
-          `plates crossed (${found.boxes})`,
-        ).toBeGreaterThan(0);
-      if (lang !== "en") {
-        await expectNoFontFallback(page, "ult-callout", {
-          root: ".ult-callout",
-        });
-      }
-      // Gone again after about a second (1.18 s) of the game's clock, which
-      // lives it: nothing stays in the way. Measured on that clock, not the
-      // wall's: Phaser smooths and caps each frame's step, so on CI's slow
-      // desktop renderer a game second takes several real ones.
+      // Let go, gone within its own time: nothing stays in the way.
       await page.evaluate(() => {
         const w = window as any,
-          scene = w.__ultGame.scene.getScene("arena");
-        w.__ultDue = false;
-        scene.time.paused = false;
-        scene.time.delayedCall(1300, () => (w.__ultDue = true));
+          board = w.__ultGame.scene.getScene("arena").callouts,
+          from = performance.now(),
+          held = board.clock();
+        board.clock = () => held + performance.now() - from;
       });
-      await expect
-        .poll(() => page.evaluate(() => (window as any).__ultDue), {
-          timeout: 30_000,
-        })
-        .toBe(true);
-      // Checked once, now (a locator's timeout of 0 would wait forever).
-      expect(await page.locator(".ult-callout").count()).toBe(0);
+      await expect(page.locator(".ult-callout")).toHaveCount(0, {
+        timeout: 15_000,
+      });
       expect(errors).toEqual([]);
     } finally {
       await context.close();
     }
   });
+}
