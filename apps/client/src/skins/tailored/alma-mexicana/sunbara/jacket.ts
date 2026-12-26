@@ -1,10 +1,4 @@
-import {
-  dot,
-  flat,
-  line,
-  smooth,
-  type Pt,
-} from "../../../../champion-redesign/kit";
+import { dot, flat, line, smooth } from "../../../../champion-redesign/kit";
 import type { RedesignView } from "../../../../champion-redesign/registry";
 import { loafShoulders } from "../../bag-sleeves";
 import { openShoulders } from "../../bodice";
@@ -12,6 +6,7 @@ import { drape, sewn, type Drape } from "../../drape";
 import { clothFill } from "../../fabric";
 import { fading, fold, headShade, hem, seam, stitches } from "../../folds";
 import type { Kit } from "../../types";
+import { neckKerchief } from "../props/paliacate";
 import { APRON, GOLD, INK, PINK, RED, SHADE, TEAL, WHITE } from "./cloth";
 
 /**
@@ -100,65 +95,6 @@ const closing = (on: Drape, view: Side) => {
       .join("")
   );
 };
-/** The kerchief: a roll round the neck, knotted, dotted in white. */
-const dots = (at: readonly Pt[]) =>
-  at.map(([x, y]) => dot(x, y, 0.9, 0.9, "#fff", 0.95)).join("");
-const kerchief = (k: Kit, dir: RedesignView) => {
-  const roll = (d: string, spots: readonly Pt[]) =>
-    k.form(
-      d,
-      clothFill(k, "roll", RED, [74, 112, 128, 126]),
-      dots(spots) + headShade(k, RED, [108, 122]),
-    );
-  if (dir === "up")
-    return (
-      roll("M70 111Q100 121 130 111L131 119Q100 130 69 119Z", [
-        [80, 119],
-        [90, 122],
-        [100, 123],
-        [110, 122],
-        [120, 119],
-      ]) +
-      k.form(
-        "M84 121Q100 126 116 121Q110 134 100 139Q90 134 84 121Z",
-        clothFill(k, "point", RED, [86, 122, 114, 134]),
-        dots([
-          [94, 127],
-          [106, 127],
-          [100, 132],
-        ]),
-      )
-    );
-  const x = dir === "left" ? 82 : 100;
-  return (
-    k.form(
-      `M${x - 1} 124Q${x - 9} 130 ${x - 10} 137Q${x - 5} 138 ${x} 131Z`,
-      clothFill(k, "endl", RED, [x - 9, 126, x, 136]),
-      dots([[x - 6, 133]]),
-    ) +
-    k.form(
-      `M${x + 1} 124Q${x + 9} 130 ${x + 10} 137Q${x + 5} 138 ${x} 131Z`,
-      clothFill(k, "endr", RED, [x, 126, x + 10, 136]),
-      dots([[x + 6, 133]]),
-    ) +
-    roll(
-      dir === "left"
-        ? "M74 110Q100 122 126 110L127 117Q100 130 73 118Z"
-        : "M70 110Q100 121 130 110L131 118Q100 130 69 118Z",
-      [
-        [80, 117.6],
-        [90, 121],
-        [110, 121],
-        [120, 117.6],
-      ],
-    ) +
-    k.form(
-      `M${x - 4.4} 119Q${x} 116.6 ${x + 4.4} 119Q${x + 5} 125 ${x + 3} 127.6Q${x} 129 ${x - 3} 127.6Q${x - 5} 125 ${x - 4.4} 119Z`,
-      clothFill(k, "knot", RED, [x - 4, 118, x + 5, 127]),
-      "",
-    )
-  );
-};
 const FOLDS: Record<Side, readonly number[]> = {
   front: [-0.8, 0.8],
   side: [0.42, 0.72],
@@ -206,6 +142,6 @@ export const jacket = (k: Kit, dir: RedesignView) => {
     ) +
     ends +
     bow +
-    kerchief(k, dir)
+    neckKerchief(k, dir, RED)
   );
 };
