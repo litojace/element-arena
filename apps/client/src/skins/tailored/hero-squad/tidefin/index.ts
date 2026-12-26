@@ -23,11 +23,17 @@ const sleeves = sleevesOf("tidefin", {
   ease: [1.8, 2, 2.2],
   cuff: { fabric: CORAL, share: 0.16, line: CORAL.light },
 });
+/** Its fork clear of the gills at its cheeks. */
+const PAST_GILLS: typeof FAR_OUT = {
+  ...FAR_OUT,
+  down: { ...FAR_OUT.down, top: [-3, 106] },
+  up: { ...FAR_OUT.up, top: [203, 106] },
+};
 const held = stickInPaw(
   "pearl-trident",
   { fur: FURS.tidefin },
   trident,
-  FAR_OUT,
+  PAST_GILLS,
 );
 /** Four rows of scales over the chest and shoulders, each row half a scale on. */
 const scales = (on: Drape) =>
