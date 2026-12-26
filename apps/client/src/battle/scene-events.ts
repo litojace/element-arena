@@ -45,7 +45,7 @@ import { kit } from "../phaser-runtime";
 import { legendCast, legendHit } from "./legend-fx";
 import { eventMove } from "./owned-moves";
 import { pushCamera } from "./camera-push";
-import { rideSlide } from "./ride-slide";
+import { rideSlide, slideOf } from "./ride-slide";
 import { myId, reducedMotion, state } from "../app/app-state";
 import { hiddenFrom, showsHidden, whereSeen } from "./stealth";
 import { thisScreen } from "./this-screen";
@@ -330,6 +330,7 @@ export function effect(this: ArenaScene, event: Snapshot["events"][number]) {
       event.y,
       skinColor ?? (ability && abilityColor.get(ability.id)) ?? event.color,
       reducedMotion,
+      slideOf(this, event.target),
     );
   // A Legendary's own pieces (skins/legend-touch.ts).
   if (event.kind === "hit" && !reducedMotion)

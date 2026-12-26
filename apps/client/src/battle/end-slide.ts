@@ -27,6 +27,9 @@ export class EndSlides {
   slid(id: string): Vec | undefined {
     return this.slides.get(id)?.slid;
   }
+  sliding(id: string) {
+    return this.slides.get(id)?.sliding ?? false;
+  }
   clear() {
     this.slides.clear();
   }

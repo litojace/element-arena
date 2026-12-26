@@ -187,6 +187,8 @@ export function followRoomSnapshots(
           )
         : undefined;
     if (previous?.phase !== state.phase) scene()?.endPushes(state, pushes);
+    // Your own is drawn from its prediction (shoveSelf, below).
+    pushes?.delete(myId);
     remoteFrames.add(state, receivedAt, pushes);
     netMeter.snapshot(
       receivedAt,

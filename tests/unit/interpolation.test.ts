@@ -227,11 +227,17 @@ function pushed(options: {
         ),
     });
   }
-  const drawn: { x: number; y: number; slid: number }[] = [];
+  const drawn: { x: number; y: number; slid: number; sliding: boolean }[] = [];
   for (let now = 1000; now < last; now += 1000 / hz) {
     while (queue.length && queue[0].at <= now) queue.shift()!.send();
     const at = b.sample("remote", now);
-    if (at) drawn.push({ x: at.x, y: at.y, slid: b.slid("remote")?.x ?? 0 });
+    if (at)
+      drawn.push({
+        x: at.x,
+        y: at.y,
+        slid: b.slid("remote")?.x ?? 0,
+        sliding: b.sliding("remote"),
+      });
   }
   const steps = drawn.slice(1).map((d, i) => d.x - drawn[i].x);
   return { drawn, steps, start: drawn[0].x, end: p.x };
@@ -255,6 +261,16 @@ describe("another fighter's push", () => {
             expect(moving[i]).toBeLessThanOrEqual(moving[i - 1] + 1e-6);
         }
       });
+  it("says how far it has slid, and that it is sliding, for what rides on it", () => {
+    const { drawn, start } = pushed({ push: 80, hz: 60 });
+    for (const [i, d] of drawn.entries()) {
+      expect(d.slid).toBeCloseTo(d.x - start, 6);
+      const moved = i > 0 && d.x - drawn[i - 1].x > 0.01;
+      if (moved && d.x < start + 79.9) expect(d.sliding).toBe(true);
+    }
+    expect(drawn[0].sliding).toBe(false);
+    expect(drawn.at(-1)!.sliding).toBe(false);
+  });
   it("leaves its own running as it was", () => {
     const run = pushed({ push: 80, hz: 60, vy: 240 }),
       still = pushed({ push: 0, hz: 60, vy: 240 });

@@ -1180,6 +1180,14 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       ? remoteFrames.slid(id)
       : this.endSlides.slid(id);
   }
+  /** Is a push of this fighter being drawn now? */
+  beingPushed(id: string) {
+    return state?.phase === "playing"
+      ? remoteFrames.sliding(id)
+      : this.endSlides.sliding(id);
+  }
+  /** The way each fighter was last drawn: a pushed one keeps it. */
+  private drawnAngle = new Map<string, number>();
   private raidCamera = new RaidCamera();
   private cameraSubject = new CameraSubject();
   private roundEndShot = new RoundEndShot();
@@ -1423,6 +1431,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
       if (!alive.has(id)) {
         rig.destroy();
         this.rigs.delete(id);
+        this.drawnAngle.delete(id);
       }
     this.syncPets(next);
     for (const p of next.players) {
@@ -2700,6 +2709,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
               : state.phase === "intermission"
                 ? state.roundWinner
                 : null) === p.id;
+      const pushed = this.beingPushed(p.id),
+        speed = live ? Math.hypot(p.vx, p.vy) : 0;
       const pose = {
         hp: p.hp,
         // Spire Echoes: the champion in a dark violet shade (pale on
@@ -2709,7 +2720,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         skin: p.championLooks?.[p.character] ?? null,
         ambient: ambient.has(p.id),
         plain: !kit.fxFor(this).lavish,
-        speed: live ? Math.hypot(p.vx, p.vy) : 0,
+        // Pushed, it slides on still feet, whatever its thumb says.
+        speed: pushed ? 0 : speed,
         angle: p.angle,
         // A glide spreads the glider membranes (the dash pose).
         dash: (live && serverPlayer.dashUntil > state.time) || isGliding,
@@ -2905,12 +2917,13 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           rig.controller.state === "basic" ||
           rig.controller.state.startsWith("skill") ||
           pose.charging;
+        const angle = casting
+          ? p.angle
+          : ((pushed ? this.drawnAngle.get(p.id) : undefined) ??
+            (speed > 12 ? Math.atan2(p.vy, p.vx) : p.angle));
+        this.drawnAngle.set(p.id, angle);
         rig.render(
-          {
-            ...pose,
-            angle:
-              pose.speed > 12 && !casting ? Math.atan2(p.vy, p.vx) : p.angle,
-          },
+          { ...pose, angle },
           x,
           y - jump,
           this.feelClock,
@@ -2994,8 +3007,8 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         pet.update({
           x,
           feetY,
-          angle: pose.speed > 12 ? Math.atan2(p.vy, p.vx) : p.angle,
-          speed: pose.speed,
+          angle: speed > 12 ? Math.atan2(p.vy, p.vx) : p.angle,
+          speed,
           now: this.feelClock,
           delta,
           // Sorted with the fighters and blocks by where it stands itself

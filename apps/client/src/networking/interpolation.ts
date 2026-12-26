@@ -151,6 +151,10 @@ export class InterpolationBuffer {
   slid(id: string): Vec | undefined {
     return this.shoves.get(id)?.slid;
   }
+  /** Is a push of this fighter being drawn now (Shoves.sliding)? */
+  sliding(id: string) {
+    return this.shoves.get(id)?.sliding ?? false;
+  }
   /** Advance the playhead once per distinct clock reading. */
   private advance(now: number, delay: number) {
     const last = this.frames.at(-1)!;

@@ -8,6 +8,7 @@ import {
   shotOn,
   type FxKit,
   type G,
+  type HitShot,
   type Shot,
   type Follow,
 } from "./fx-kits";
@@ -607,7 +608,7 @@ function fireHit(
   x: number,
   y: number,
   color: number,
-  shot: Shot,
+  shot: HitShot,
 ) {
   const fx = fxFor(scene);
   fx.burst({
@@ -626,7 +627,7 @@ function fireHit(
   });
   embers(fx, x, y, 6, color, 70);
   smoke(fx, x, y, 2, [8, 12]);
-  shot(fx.reduced ? 140 : 300, (k) => {
+  shot(fx.reduced ? 140 : 300, (k, x, y) => {
     fx.glow(x, y - 18, 46 * (1 - k * 0.4), color, 0.75 * (1 - k));
     fx.glow(x, y - 18, 16, HOT, Math.max(0, 1 - k * 2.5));
   });

@@ -103,6 +103,10 @@ export class Shoves {
     this.slid.y = dy;
     return { x: x + dx, y: y + dy };
   }
+  /** A push is being drawn now: it neither walks its feet nor turns round. */
+  get sliding() {
+    return this.going.some((s) => s.start !== undefined);
+  }
   clear() {
     this.going.length = 0;
     this.taken = { x: 0, y: 0 };

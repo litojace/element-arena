@@ -693,10 +693,17 @@ export function playHit(
   y: number,
   color: number,
   reduced: boolean,
+  /** How far a push has slid the struck body since the hit (ride-slide.ts). */
+  slid?: () => { x: number; y: number },
 ) {
   const kit = KIT.hit[element.toLowerCase()];
   if (kit) {
-    kit(scene, x, y, color, shotIn(scene));
+    kit(scene, x, y, color, (ms, draw) =>
+      shotIn(scene)(ms, (k) => {
+        const by = slid?.();
+        draw(k, x + (by?.x ?? 0), y + (by?.y ?? 0));
+      }),
+    );
     if (!reduced) physicalHit(scene, element, x, y);
     return;
   }
