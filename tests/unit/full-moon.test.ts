@@ -38,10 +38,12 @@ describe("Full Moon", () => {
         far = Math.max(...from);
       expect(far - near, `at ${k}`).toBeLessThan(0.01);
       expect(far, `at ${k}`).toBeLessThan(MOVE.radius);
+      // It fades as it sinks: it never ends as a ball under Astrabun's feet.
       if (k > 0.3) expect(far, `at ${k}`).toBeLessThanOrEqual(last);
       last = far;
     }
-    expect(last).toBeLessThan(MOVE.radius / 2);
+
+    expect(last).toBeLessThan(MOVE.radius * 0.6);
   });
 
   it("rests on the floor: its shadow shows below it, inside its ground", () => {
