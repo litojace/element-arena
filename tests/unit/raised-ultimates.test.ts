@@ -1,7 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished } from "vitest";
 import {
   CHARACTERS,
+  OBSTACLES,
   ULT_SLOT,
+  useObstacles,
   type Ability,
   type CharacterId,
   type Zone,
@@ -398,6 +400,9 @@ describe("the raised ultimates draw the true edge", () => {
         const ys = there.map((p) => p.y);
         return Math.max(...ys) - Math.min(...ys);
       };
+    // Nothing in its way.
+    useObstacles([]);
+    onTestFinished(() => useObstacles(OBSTACLES));
     let furrows = 0;
     // While it runs, once it has stopped, and while the earth heals.
     for (const at of [0.2, 0.3, 0.45, 0.6]) {
