@@ -9561,3 +9561,276 @@ index ff559700..b8707fc9 100644
  
  /** For a review and the tests: puts them on, as the game will. */
  export const offerWaiting = () => {
+diff --git a/docs/arirang-references.md b/docs/arirang-references.md
+new file mode 100644
+index 00000000..9d83f33d
+--- /dev/null
++++ b/docs/arirang-references.md
+@@ -0,0 +1,210 @@
++# Arirang: the real garments behind the costumes
++
++What each tailored Arirang costume is cut from: the names of its pieces, how
++they are worn, and where we read it. Look here before changing a cut. How to
++draw them: [costume-tailoring.md](costume-tailoring.md). The photos stay on
++their sites; we keep only links.
++
++"Our choice" marks what no source settles, or what we have not found one for,
++so nobody takes it for a fact.
++
++## For all of them
++
++- **Jeogori**: the short jacket. The wearer's left front lies on top and is tied
++  on the chest with two long ribbons, the **goreum**, in one loop
++  (`arirang/jeogori.ts`). Facing right it is drawn for that side (`ownRight`).
++- **Saekdong**: sleeves in stripes of many colors, a child's at a feast.
++- No taegeuk, no hibiscus, no royal phoenix or dragon, nothing from a shrine,
++  no writing: every pattern is a plain cloth pattern.
++
++Sources: [Jeogori](https://en.wikipedia.org/wiki/Jeogori),
++[Saekdongot](https://en.wikipedia.org/wiki/Saekdongot).
++
++## Voltkit: a sangmo dancer
++
++- The **sangmo** is the hat of the farmers' band (nongak), a long white streamer
++  of paper on its top. The dancer plays a small hand drum, the **sogo**, and
++  turns the streamer in circles by bending the knees.
++- Our choice: how the sashes in three colors cross and tie; the loop stays inside
++  the picture and clear of the face.
++
++Sources: [Sangmo](https://en.wikipedia.org/wiki/Sangmo),
++[Nongak](https://en.wikipedia.com/wiki/Nongak),
++[the art of yeonhui](https://artsandculture.google.com/story/-wUxEi5vwCtqEg).
++
++## Cindrake: a hwarang of Silla
++
++- The **hwarang**, "flower youths", were bands of young men of Silla. No source we
++  found describes their clothes, so the coat is our choice.
++- The **belt** is Silla's: gold plaques in a row with pendants hanging from it, as
++  in the royal tombs.
++- Our choice: peony and azaleas on a gold cord, and a sword of wood, for practice.
++
++Sources: [Hwarang](https://en.wikipedia.org/wiki/Hwarang),
++[World History](https://www.worldhistory.org/Hwarang/),
++[gold girdle](https://en.wikipedia.com/wiki/Gold_girdle_of_Korea).
++
++## Tidefin: a haenyeo
++
++- The sea women of Jeju dive in a cotton suit, with a cloth round the hair and
++  goggles, and rest on a float, the **tewak**, with a net hung under it for the
++  catch.
++
++Source: [haenyeo](https://artsandculture.google.com/exhibit/QQj-M39D).
++
++## Auralynx: a black belt in taekwondo
++
++- **Dobok**: white, a pullover with a V neck, so nothing crosses. The neck is
++  **black** for a dan, black and red for a young poom.
++- Our choice: the half of a pine board just broken in each paw, torn along the
++  grain; the headband; the gold grades on the belt.
++
++Sources: [World Taekwondo's guidelines](https://www.worldtaekwondo.org/att_file_up/partners_suppliers/2022/2022_WT_Guidelines_of_Identifications.pdf),
++[USA Taekwondo's standards](https://assets.contentstack.io/v3/assets/blteb7d012fc7ebef7f/blt7d76acf6ac4a5543/695fb74773606bb1cdc2be7c/USATKD_Equipment_and_Hygiene_Standards.pdf).
++
++## Lumoth: cheongsa chorong
++
++- The **lantern** of red and blue silk on a wooden frame, the two colors divided
++  across its body, is carried at weddings.
++- Our choice: one on each antenna, a jade jeogori over a blue skirt, the braid's
++  ribbon and the jade pendant.
++
++Sources: [Cheongsachorong](https://en.wikipedia.org/wiki/Cheongsachorong),
++[KOCIS](https://www.kocis.go.kr/eng/webzine/201910/sub07.html).
++
++## Mystowl: a seonbi
++
++- A scholar's **dopo**: a wide-sleeved overcoat, tied high on the chest with a thin
++  cord with tassels, the **sejodae**.
++- The **gat**: a black hat of horsehair and split bamboo one can see through, held
++  by a string of beads. It has a ground of its own, so it reads on any court.
++- Our choice: jade for the coat, a closed fan.
++
++Sources: [Ewha Womans University Museum](https://artsandculture.google.com/exhibit/qAISPzNAM0_OJQ),
++[Gat](https://asiasociety.org/node/29349).
++
++## Terradon: a dol hareubang
++
++- Jeju's stone grandfathers are carved of porous basalt: a round hat, hands on the
++  belly. Their large eyes and stern look are left out: Terradon keeps its own
++  eyes, cute first.
++- Our choice: which hand is higher, the moss and the tangerine.
++
++Sources: [Dol hareubang](https://en.wikipedia.org/wiki/Dol_hareubang),
++[Culture Trip](https://theculturetrip.com/asia/south-korea/articles/what-are-jeju-islands-dol-hareubang).
++
++## Duskveil: a dokkaebi
++
++- The mischievous goblin of folk tales, that likes people's company. Its picture
++  took on the horned Japanese oni's in the colonial era, so ours has **no horn**:
++  a straw cap stands in its place.
++- Our choice, not checked at a source: the club that makes things appear, the
++  blue fire, the patches, the lantern made of a gourd.
++
++Sources: [Dokkaebi](https://en.wikipedia.org/wiki/Dokkaebi),
++[La Seoulite](https://laseoulite.substack.com/p/dokkaebi-a-korean-mythical-creature).
++
++## Coilemur: talchum
++
++- The mask dance: a wooden mask, and **hansam**, long white cloths over the hands
++  that draw the movement out.
++- Our choice: a smiling mask pushed up on the head, and no likeness of a named
++  character.
++
++Source: [Talchum](https://artsandculture.google.com/story/RwUxCjYG_BurDA).
++
++## Pyranda: a gunbam seller
++
++- **Gunbam**, roast chestnuts, are sold from late autumn through winter. The hat
++  with ear flaps is so often the seller's that it is called "the chestnut
++  vendor's hat".
++- Our choice: the quilted coat, the checked scarf, the striped paper bag, the slit
++  that shows the golden meat.
++
++Source: [Roasted chestnut](https://en.wikipedia.org/wiki/Roasted_chestnut).
++
++## Glacelle: Seollal
++
++- **Jobawi**: a silk winter cap that covers the ears, for women and girls, some
++  with gold leaf or beads. **Gulle**: a small child's, embroidered with lucky
++  signs; a girl's has long ribbons down the back. Hers takes from both.
++- **Bokjumeoni**: a pouch for good fortune.
++
++Sources: [Jobawi](https://en.wikipedia.org/wiki/Jobawi),
++[Gulle](https://en.wikipedia.org/wiki/Gulle),
++[a girl's gulle](https://artsandculture.google.com/asset/official-hat-for-girls-unknown/DQG713jSUQezGA),
++[Korea Herald](https://www.koreaherald.com/article/10958483).
++
++## Halcyra: pansori
++
++- One singer and one drummer tell a long story. The singer has a **folding fan**;
++  the drummer plays a barrel drum, the **buk**.
++- Our choice: Halcyra wears the drum on its back, to have both; the pale blue
++  overcoat (durumagi); plum blossom on the fan.
++
++Source: [Pansori](https://en.wikipedia.org/wiki/Pansori).
++
++## Sunbara: kimjang
++
++- **Kimjang**: late in autumn families and neighbors make the winter's kimchi
++  together. Red rubber gloves and an apron keep the chili seasoning off.
++- Our choice, no source found yet: the flowered scarf, the quilted waistcoat and
++  the flowered trousers.
++
++Sources: [UNESCO](https://ich.unesco.org/en/RL/kimjang-making-and-sharing-kimchi-in-the-korean-republic-00881),
++[korea.net](https://www.korea.net/NewsFocus/FoodTravel/view?articleId=241753),
++[a family's day](https://nyunews.com/culture/dining/2023/12/12/kimjang-kimchi-homage-to-my-halmeoni/).
++
++## Astrabun: buchaechum
++
++- The fan dance: large folding fans painted with peonies. The **hwagwan** is a
++  small ceremonial crown set with jade, amber and pearls.
++- Dancers' dress often has a phoenix on it; ours has none, by the rule above.
++- Our choice: the crown with this dress, the feathers along the fan, and one fan,
++  not two, for the other paw is the hammer's.
++
++Sources: [Buchaechum](https://en.wikipedia.org/wiki/Buchaechum),
++[Hwagwan](https://en.wikipedia.org/wiki/Hwagwan).
++
++## Wombolder: ssireum
++
++- The wrestlers hold each other by the **satba**, a cloth band round the waist and
++  one thigh, red or blue. The prize was a bull.
++- Our choice: a white jacket, the towel, the headband, and the bull as a small
++  gold charm.
++
++Sources: [Ssireum](https://en.wikipedia.org/wiki/Ssireum),
++[UNESCO](https://ich.unesco.org/en/RL/traditional-korean-wrestling-ssireum-ssirum-01533).
++
++## Shadopus: an amhaengeosa
++
++- The king's secret inspector traveled unknown and showed himself with a bronze
++  **mapae**: as many horses as stand on it could be taken at a post station,
++  usually three for an inspector. Ours has no writing.
++- Our choice: the poor traveler's dress, with a frayed hat, patches and a bundle
++  on a rope.
++
++Sources: [korea.net](https://www.korea.net/NewsFocus/Culture/view?articleId=284757),
++[horse warrants](https://koreanmedals.com/horse-warrants-ma-pae/).
++
++## Pangrove: a hanok
++
++- **Giwa**: a roof of fired clay tiles, the feature that marks the house, with
++  wide eaves that turn up at the corners. Doors of wooden lattice are papered with
++  **hanji**, so the light inside shows.
++- Our choice, no source found yet: the wind chime with its fish at a corner of the
++  eaves, and the gable from the side.
++
++Sources: [Seoul Hanok Portal](https://hanok.seoul.go.kr/front/eng/info/infoHanok.do?tab=2),
++[Hanok](https://www.wikiwand.com/en/articles/Hanok).
++
++## Mossloth: onggi
++
++- **Onggi**: brown glazed earthenware that breathes, for sauces and kimchi. The
++  potter draws waves through the wet glaze with the fingers.
++- Our choice: the clay apron with a paw's print, the jar carried on straw ropes,
++  and the snail on its lid.
++
++Sources: [Onggi](https://www.wikipedia.com/wiki/Onggi),
++[Ceramic Arts Network](https://ceramicartsnetwork.org/ceramics-monthly/ceramics-monthly-article/onggi-through-the-ages),
++[Smithsonian](https://festival.si.edu/storied-objects/korean-onggi).
+diff --git a/docs/fashion-collections.md b/docs/fashion-collections.md
+index 1a53b69e..379a0923 100644
+--- a/docs/fashion-collections.md
++++ b/docs/fashion-collections.md
+@@ -418,26 +418,32 @@ figure of its own in `modern-han.ts`, with a body colour of its own
+ are in Revised Romanization, which has no diacritics, so Poster's own faces
+ draw them in every language; hangul would fall back to the phone's font.
+ 
+-| Champion  | Skin             | Figure and what glows                                                                                                                                      |
+-| --------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+-| Voltkit   | Sangmo           | A farmers' band dancer: white hanbok with crossed sashes in red, blue and yellow, a gong at the hip, the sangmo hat whose ribbon whirls in a loop of light |
+-| Cindrake  | Hwarang          | A flower youth of Silla: crimson durumagi over jade, a gold belt with leaf dangles that flicker, a flower in the hair; its flame crest kept                |
+-| Tidefin   | Haenyeo          | A Jeju sea diver: black diving suit with white trim, goggles pushed up, an orange float (tewak) and net on a pole, a shell that glows                      |
+-| Auralynx  | Taekwondo        | White dobok with a black V collar, a black belt whose knot glows, a red headband with flying tails                                                         |
+-| Lumoth    | Cheongsa Chorong | Blue-and-red silk lanterns lit on its antennae, a jade jeogori over a blue chima, gold cloud scrolls                                                       |
+-| Mystowl   | Seonbi           | A Joseon scholar: jade dopo, a black gat with its bead string, a scroll whose ink line glows                                                               |
+-| Terradon  | Dol Hareubang    | Jeju's stone grandfather: a robe of porous stone, a domed stone hat, moss that glows faintly                                                               |
+-| Duskveil  | Dokkaebi         | The playful goblin: a horn on the hood, a striped vest, a studded club, its lantern turned to blue dokkaebi fire                                           |
+-| Coilemur  | Talchum          | A mask dancer: a smiling wooden mask pushed up on the head, long white dancing sleeves, a fringed red sash, wrist bells                                    |
+-| Pyranda   | Gunbam           | A winter roasted-chestnut seller: quilted vest, fluffy earmuffs, a paper bag of chestnuts glowing warm, its own chestnut kept                              |
+-| Glacelle  | Seollal          | New year: saekdong rainbow sleeves, a pink chima, a jobawi cap, a lucky pouch that glows                                                                   |
+-| Halcyra   | Pansori          | The storytelling singer: pale-blue durumagi, a black gat, a plum-painted fan, the buk drum on the back                                                     |
+-| Sunbara   | Kimjang          | The kimchi-making day: a headscarf, an apron, red rubber gloves, a napa cabbage whose leaves glow                                                          |
+-| Astrabun  | Buchaechum       | The fan dancer: jade-and-red dangui, a floral crown with trembling jewels, its mallet a great peony fan                                                    |
+-| Wombolder | Ssireum          | The sand wrestler: shorts, red and blue satba sashes, a towel round the neck, a golden trophy charm                                                        |
+-| Shadopus  | Amhaengeosa      | The secret royal inspector: a shabby scholar's robe, a battered gat, the brass horse token (mapae) flashing at the belt                                    |
+-| Pangrove  | Hanok            | The traditional house: a roof of tiles with upturned eaves as a hat, a robe with a paper lattice window glowing                                            |
+-| Mossloth  | Onggi            | The potter of fermenting jars: a clay-stained apron, a headband, an onggi jar on the back whose lid glows                                                  |
++| Champion  | Skin             | Figure and what glows                                                                                                                |
++| --------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
++| Voltkit   | Sangmo           | A farmers' band dancer: white hanbok, sashes in red, blue and yellow, the sangmo hat with its long white streamer, a sogo in one paw |
++| Cindrake  | Hwarang          | A flower youth of Silla: a crimson coat over jade, a gold belt with pendants, peony and azaleas on a gold cord, a wooden sword       |
++| Tidefin   | Haenyeo          | A Jeju sea diver: a dark cotton suit, a white head cloth, goggles pushed up, an orange float with its net and the catch              |
++| Auralynx  | Taekwondo        | White dobok with a black V neck, a black belt with three gold grades, a red headband, half of a broken pine board in each paw        |
++| Lumoth    | Cheongsa Chorong | A red-and-blue silk lantern on each antenna, a jade jeogori over a blue chima, a flower and a braid ribbon                           |
++| Mystowl   | Seonbi           | A Joseon scholar: a jade dopo with a thin tasseled cord, a see-through black gat on a string of beads, a closed fan                  |
++| Terradon  | Dol Hareubang    | Jeju's stone grandfather: a robe and a round hat of porous basalt with moss and a tangerine                                          |
++| Duskveil  | Dokkaebi         | The playful goblin: a cap of thatch, a patched ramie coat, a club, its blue fire in a gourd lantern                                  |
++| Coilemur  | Talchum          | A mask dancer: a smiling wooden mask pushed up on the head, long white dancing sleeves, a red sash                                   |
++| Pyranda   | Gunbam           | A winter chestnut seller: a quilted coat, a fleece hat with ear flaps, a checked scarf, a warm paper bag of split chestnuts          |
++| Glacelle  | Seollal          | New Year: sleeves in stripes of many colors, a pink chima with gold leaf, an embroidered winter cap with fur, a lucky pouch          |
++| Halcyra   | Pansori          | The storytelling singer: a pale-blue durumagi, a black gat, a fan of plum blossom, the buk on the back                               |
++| Sunbara   | Kimjang          | The kimchi-making day: a flowered scarf, a quilted waistcoat, an apron, long red rubber gloves, a cabbage with its seasoning         |
++| Astrabun  | Buchaechum       | The fan dancer: a green jeogori over a red chima, a small jeweled crown, a great peony fan                                           |
++| Wombolder | Ssireum          | The sand wrestler: a white jacket, shorts, red and blue satba, a towel, a red headband, a small golden bull                          |
++| Shadopus  | Amhaengeosa      | The king's secret inspector: a patched coat, a battered hat, a bundle, the brass horse token at its side                             |
++| Pangrove  | Hanok            | A roof of tiles with upturned eaves worn as a hat, a wind chime at its corner, a coat with a lit paper lattice window                |
++| Mossloth  | Onggi            | The potter: a clay apron with a paw's print, an indigo headband, a brown onggi jar on straw ropes, its snail on the lid              |
++
++All eighteen wear tailored costumes on the 2.0 bodies
++([costume-tailoring.md](costume-tailoring.md); where each garment comes from:
++[arirang-references.md](arirang-references.md)). A champion brought back in
++version 1's body still wears the drawing from before (`modern-han.ts`;
++`skins/tailored/preview.ts`).
+ 
+ No flags, national emblems, national flower or written words, and nothing
+ from shamanist shrines: every mark is a pattern (saekdong, cloud scrolls,
