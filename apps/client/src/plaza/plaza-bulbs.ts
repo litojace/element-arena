@@ -3,12 +3,7 @@
  * arches, the stage's front and the runway's sides. Lit at night, each with a
  * halo painted once (one image draw a bulb; Low graphics drops the halos).
  */
-import {
-  bulbCover,
-  coversOf,
-  type Cover,
-  type HiddenBulb,
-} from "./plaza-bulb-cover";
+import { bulbShown, type Cover } from "./plaza-bulb-cover";
 import { canvas2d } from "../app/canvas2d";
 
 const COLORS = [
@@ -61,10 +56,9 @@ function dot(
   g.fill();
 }
 
-/** The bulbs' painter; `drawnBy` as for a scratch picture. */
-export function bulbPainter(drawnBy: (q: CanvasRenderingContext2D) => void) {
-  const HALO = COLORS.map(paintHalo),
-    drawHidden = bulbCover(drawnBy);
+/** The bulbs' painter. */
+export function bulbPainter() {
+  const HALO = COLORS.map(paintHalo);
   /** Draw `bulbs` at night `n` (0 by day: unlit). `covers`: who may stand in
    *  front of those set into the ground. */
   return function drawBulbs(
@@ -74,45 +68,31 @@ export function bulbPainter(drawnBy: (q: CanvasRenderingContext2D) => void) {
     halos: boolean,
     covers: readonly Cover[],
   ) {
-    const halo = (to: CanvasRenderingContext2D, b: LitBulb) => {
-        to.globalAlpha = Math.min(1, 0.62 * n * b.k);
-        to.drawImage(HALO[b.c], b.x - b.r, b.y - b.r, b.r * 2, b.r * 2);
-      },
-      glass = (to: CanvasRenderingContext2D, b: LitBulb) =>
-        dot(
-          to,
-          b,
-          b.chase != null ? 2.8 : 3.2,
-          COLORS[b.c],
-          n > 0 ? (0.4 + 0.6 * n) * (0.75 + 0.25 * b.k) : 0.45,
-        ),
-      // A white-hot centre makes them read as lit LEDs.
-      heart = (to: CanvasRenderingContext2D, b: LitBulb) =>
-        dot(to, b, 1.3, "#fff", 0.85 * n * b.k);
-    const hidden: HiddenBulb<LitBulb>[] = [],
-      free = bulbs.filter((bulb) => {
-        const by = bulb.chase != null ? coversOf(bulb, covers) : [];
-        if (by.length) hidden.push({ bulb, covers: by });
-        return !by.length;
-      });
     const lit = n > 0,
-      glowing = lit && halos;
-    if (glowing) {
+      showing: { b: LitBulb; shown: number }[] = [];
+    for (const b of bulbs) {
+      const shown = b.chase != null ? bulbShown(b, covers) : 1;
+      if (shown > 0) showing.push({ b, shown });
+    }
+    if (lit && halos) {
       g.globalCompositeOperation = "lighter";
-      for (const b of free) halo(g, b);
+      for (const { b, shown } of showing) {
+        g.globalAlpha = Math.min(1, 0.62 * n * b.k) * shown;
+        g.drawImage(HALO[b.c], b.x - b.r, b.y - b.r, b.r * 2, b.r * 2);
+      }
       g.globalCompositeOperation = "source-over";
     }
-    for (const b of free) glass(g, b);
-    if (lit) for (const b of free) heart(g, b);
-    drawHidden(g, hidden, [
-      ...(glowing ? [{ blend: "lighter" as const, paint: halo }] : []),
-      {
-        blend: "source-over",
-        paint: (to, b) => {
-          glass(to, b);
-          if (lit) heart(to, b);
-        },
-      },
-    ]);
+    for (const { b, shown } of showing)
+      dot(
+        g,
+        b,
+        b.chase != null ? 2.8 : 3.2,
+        COLORS[b.c],
+        shown * (lit ? (0.4 + 0.6 * n) * (0.75 + 0.25 * b.k) : 0.45),
+      );
+    // A white-hot centre makes them read as lit LEDs.
+    if (lit)
+      for (const { b, shown } of showing)
+        dot(g, b, 1.3, "#fff", 0.85 * n * b.k * shown);
   };
 }

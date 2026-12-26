@@ -5047,7 +5047,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       SPARKS.push({ x, y, c: 1, chase: (i >> 1) + 4, r: 9 }),
     );
   }
-  const drawBulbs = bulbPainter(kept.drawnBy);
+  const drawBulbs = bulbPainter();
   /** The strings, wires and bulbs; at night (n > 0) lit, with halos.
    *  `covers`: who may stand in front of the stage's and runway's bulbs. */
   function drawStringLights(
@@ -5750,9 +5750,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         ...BODIES().flatMap((b) =>
           b.look?.time === time ? [bodyCover(b.y, b.look)] : [],
         ),
-        ...[...pets.values()].map((b) =>
-          petCover(b.pet, (to) => drawPet(b, to)),
-        ),
+        ...[...pets.values()].map((b) => petCover(b.pet)),
       ]);
     } else {
       // daytime: string lights unlit, butterflies
