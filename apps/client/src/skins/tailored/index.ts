@@ -21,6 +21,7 @@ import { FALLEN_LIGHTBRINGER } from "./void/lumoth";
 import { OBSIDIAN_BULWARK } from "./void/terradon";
 import { SPECTRAL_WARDEN } from "./void/auralynx";
 import { STARLIGHT_IDOL } from "./starlight-idol";
+import { NEON_CAMPUS } from "./neon-campus";
 import { STARS_STRIPES } from "./stars-stripes";
 import { ARCGLAZE } from "./goldmend/coilemur";
 import { HALO_HERALD } from "./goldmend/halcyra";
@@ -111,5 +112,6 @@ for (const [skin, costume] of Object.entries({
   ...NOVA_VANGUARD,
   ...ARIRANG,
   ...STARLIGHT_IDOL,
+  ...NEON_CAMPUS,
 }))
   offerTailored(skin, costume);

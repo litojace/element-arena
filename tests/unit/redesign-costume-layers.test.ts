@@ -12,6 +12,7 @@ import { REAR_ARMS_MIRRORED } from "../../apps/client/src/creature-profile";
 import { freePaw } from "../../apps/client/src/skins/free-paw";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import { drawClassic } from "./classic-cast";
+import { drawOlder } from "./older-drawing";
 
 // The game draws the 2.0 champions; these tests put them beside version 1's.
 drawClassic();
@@ -37,7 +38,6 @@ afterEach(() => {
 describe("costumes on the redesigned champions", () => {
   it.each([
     ["cindrake", "volcano-forge", "hat", "skin-goggles"],
-    ["cindrake", "neon-campus", "hat", "skin-modern-campus"],
     ["pangrove", "hero-squad", "flame", "skin-modern-hero"],
   ] as const)(
     "%s, %s: its band goes behind the near horn or ear in profile",
@@ -176,6 +176,10 @@ describe("costumes on the redesigned champions", () => {
       }
     }
   });
+});
+
+describe("a costume from before the tailored ones", () => {
+  drawOlder("cindrake-neon-campus");
 
   it("white cloth is shaded lightly from behind", () => {
     const [id, skin] = ["cindrake", "neon-campus"] as const;
@@ -188,15 +192,5 @@ describe("costumes on the redesigned champions", () => {
       stage: 1,
     });
     expect(dark).toContain("url(#epic-cloth-h)");
-  });
-
-  it("the peak of Pangrove's shako grows from the hat in profile", () => {
-    useRedesign("pangrove", POLISHED.pangrove!);
-    const top = part("pangrove", "neon-campus", "left", "flame");
-    // The crown's foot, then the peak's inner end.
-    const [, foot] = /A[\d.]+ [\d.]+ 0 0 1 [\d.]+ ([\d.]+)Z/.exec(top)!;
-    const [, inner] =
-      /<path d="M[^"]* ([\d.]+)Z" fill="#2a2a36"(?![^]*#2a2a36)/.exec(top)!;
-    expect(Number(inner)).toBeLessThan(Number(foot) + 2.5);
   });
 });

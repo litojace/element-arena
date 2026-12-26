@@ -68,18 +68,7 @@ const FINE: Record<string, [why: string, ...paints: string[]]> = {
   "mossloth-stars-stripes": [ROUND, "#4f2390", "#9a55dc", "#d9b3ff", "#ffffff"],
   "sunbara-goldmend": [GLINTS, "#fbfaf6"],
   "sunbara-hon-viet": ["one blossom of a full tray", "#ffd84a"],
-  "sunbara-neon-campus": [
-    "splashes of paint, others on the back than in front",
-    "#ff4fd8",
-    "#59f0ff",
-    "#ffd84a",
-  ],
   "auralynx-abyssal-expedition": ["a pair, one gauge on each wrist", "#c4e4df"],
-  "voltkit-neon-campus": [
-    "the ends of a row of running lights",
-    "#ff4fd8",
-    "#ffd84a",
-  ],
   "tidefin-hon-viet": [
     "petals of a collar right round the neck",
     "#a72458",
@@ -165,6 +154,9 @@ const FINE: Record<string, [why: string, ...paints: string[]]> = {
     "#94603a",
     "#5fae94",
   ],
+  "cindrake-neon-campus": [FOLDS, "#93a6b8"],
+  "lumoth-neon-campus": [FOLDS, "#17473a"],
+  "astrabun-neon-campus": [FOLDS, "#151a48"],
   "mossloth-sky-pirates": [MOSS, "#ffffff"],
   "mossloth-sun-dynasty": [MOSS, "#ffffff"],
 };

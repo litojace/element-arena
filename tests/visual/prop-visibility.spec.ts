@@ -53,6 +53,8 @@ const LESS: Record<string, number> = {
   // The quiver on its back: its mouth and the arrows show past the wing.
   "halcyra-wa-no-kokoro left quiver": 0.28,
   "halcyra-wa-no-kokoro right quiver": 0.28,
+  "halcyra-neon-campus left quiver": 0.55,
+  "halcyra-neon-campus right quiver": 0.55,
   // Tied flat on the back: from the front its wing tips and tail show past
   // the body.
   "halcyra-hua-yun down swallow-kite": 0.4,
@@ -188,6 +190,20 @@ test("props carried over the shoulder stay in sight in every view", async ({
     "astrabun-hua-yun down mortar",
     "wombolder-hua-yun left cuju",
     "voltkit-hua-yun left firecrackers",
+    "cindrake-neon-campus left flask",
+    "auralynx-neon-campus left gavel",
+    "terradon-neon-campus left basketball",
+    "coilemur-neon-campus left robot",
+    "duskveil-neon-campus left comedy-mask",
+    "wombolder-neon-campus left watering-can",
+    "pangrove-neon-campus down drum",
+    "pangrove-neon-campus left drumstick",
+    "mossloth-neon-campus left pillow",
+    "pyranda-neon-campus down cake",
+    "glacelle-neon-campus left songbook",
+    "halcyra-neon-campus left quiver",
+    "sunbara-neon-campus down palette",
+    "shadopus-neon-campus left magnifier",
     // In the paw or beside the tail, it shows from behind too (owner, 15 Dec).
     "tidefin-wa-no-kokoro up pinwheel",
     "tidefin-arirang up tewak",

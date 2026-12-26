@@ -37,13 +37,7 @@ const part = (
   )(name);
 
 /** What only the prop's drawing has in it. */
-const PROPS = [
-  ["terradon", "hero-squad", "#8a8694"],
-  ["terradon", "neon-campus", "#f07a24"],
-  ["cindrake", "neon-campus", "#c8956a"],
-  ["lumoth", "neon-campus", "#8ab4d8"],
-  ["wombolder", "neon-campus", "#9fd8a8"],
-] as const;
+const PROPS = [["terradon", "hero-squad", "#8a8694"]] as const;
 
 afterEach(() => {
   for (const [id] of PROPS) useRedesign(id, null);
@@ -142,7 +136,6 @@ describe("a big prop on arms that hang", () => {
   const IN_HAND = [
     ["lumoth", "sky-pirates", "#7a5a3a", "the lantern's pole"],
     ["lumoth", "sky-pirates", "#5a3a1a", "the moth on the lantern"],
-    ["coilemur", "neon-campus", "#7dff8a", "the robot"],
     ["terradon", "nova-vanguard", "#4a4a3a", "the shield"],
   ] as const;
   it.each(IN_HAND)("%s, %s (%s): %s is in the paw", (id, skin, own) => {
@@ -183,24 +176,6 @@ describe("a big prop on arms that hang", () => {
       expect(part("lumoth", "up", "nova-vanguard", "scarf")).toContain(lamp);
     } finally {
       useRedesign("lumoth", null);
-    }
-  });
-
-  it("a flag or tool on the back is at one height from front and behind", () => {
-    // Auralynx's banner staff: where its line ends.
-    const top = (dir: View, name: CreaturePart) =>
-      /M[\d.]+ [\d.]+L([\d.]+) ([\d.]+)" fill="none" stroke="#8a6a4a"/
-        .exec(part("auralynx", dir, "neon-campus", name))!
-        .slice(1)
-        .map(Number);
-    useRedesign("auralynx", POLISHED.auralynx!);
-    try {
-      const [x, y] = top("down", carriedLayer("auralynx"));
-      const [bx, by] = top("up", "scarf");
-      expect(Math.abs(by! - y!)).toBeLessThan(3);
-      expect(bx).toBeCloseTo(200 - x!, 0);
-    } finally {
-      useRedesign("auralynx", null);
     }
   });
 

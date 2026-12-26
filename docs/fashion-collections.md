@@ -633,31 +633,33 @@ trail of red, white and blue star sparks. Migration
 
 ## Epic: Neon Campus
 
-One school at 3,500 coins (`NEON_CAMPUS_SKINS` in `shop.ts`,
-`campus-art.ts`), and a club of its own for every champion, its kit carrying
-something that lights up (`modern-designs.ts` for five of them,
-`modern-campus.ts` for the rest).
+One school at 3,500 coins (`NEON_CAMPUS_SKINS` in `shop.ts`), and a club of
+its own for every champion. On the 2.0 bodies each is a tailored costume
+(`skins/tailored/neon-campus/`, [costume-tailoring.md](costume-tailoring.md))
+with one small, soft, still light on its one ornament (`props/soft-light.ts`).
+Version 1's drawings are still in `campus-art.ts`, `modern-designs.ts` and
+`modern-campus.ts`.
 
-| Champion  | Skin                | Club, and what glows                                                          |
-| --------- | ------------------- | ----------------------------------------------------------------------------- |
-| Voltkit   | Game Club Ace       | A hoodie with circuit traces lit in a run, a cat-ear LED headset              |
-| Cindrake  | Lab Prodigy         | A lab coat, safety goggles, a bubbling flask; its flame crest kept            |
-| Tidefin   | Swim Team Star      | A swim cap with goggles whose lenses glow, a track jacket and towel           |
-| Auralynx  | Council President   | A blazer, an armband and a glowing council badge, a ribbon                    |
-| Lumoth    | Photo Club Snap     | A cardigan, a camera whose flash blinks                                       |
-| Mystowl   | Library Prefect     | Round glasses that catch the light, an argyle vest, a prefect pin             |
-| Terradon  | Team Captain        | A jersey with a lit number, a sweatband with a glowing stripe, a whistle      |
-| Duskveil  | Drama Club Lead     | A velvet cape, a lit brooch of the two theatre masks, a beret                 |
-| Coilemur  | Robotics Whiz       | Overalls with a tool belt, a robot badge with blinking eyes, an antenna light |
-| Pyranda   | Bake Club Chef      | An apron and toque, a cupcake with a lit candle                               |
-| Glacelle  | Choir Soloist       | A choir robe and stole with music notes that twinkle                          |
-| Halcyra   | Archery Ace         | A chest guard, a quiver whose arrow tips glow, a sweatband                    |
-| Sunbara   | Art Club Painter    | A beret in place of the yuzu, a smock with glow-in-the-dark paint             |
-| Astrabun  | Stargazer           | A navy pinafore with constellation pins lit in turn, a telescope              |
-| Wombolder | Garden Club Keeper  | Overalls, a straw hat, a seedling whose first leaves glow                     |
-| Shadopus  | Mystery Club Sleuth | A deerstalker, a magnifying glass whose lens glints                           |
-| Pangrove  | Band Drummer        | A shako with a plume, a drum whose rim lights run round                       |
-| Mossloth  | Nap Club Captain    | Pyjamas, a nightcap with a glowing star pom, a sleep mask                     |
+| Champion  | Skin                | Club kit; and what is lit                                                          |
+| --------- | ------------------- | ---------------------------------------------------------------------------------- |
+| Voltkit   | Game Club Ace       | A zipped team jacket with a pixel heart on its back; the cups of a cat-ear headset |
+| Cindrake  | Lab Prodigy         | A white lab coat and tie, goggles pushed up on the brow; the brew in its flask     |
+| Tidefin   | Swim Team Star      | A team shirt, a swim cap and goggles; the winner's medal                           |
+| Auralynx  | Council President   | A crested navy blazer and a big red bow; the head of its gavel                     |
+| Lumoth    | Photo Club Snap     | A cardigan over a pleated skirt, a green bow; the camera on its strap              |
+| Mystowl   | Library Prefect     | An argyle vest, round glasses, books strapped at its wing; their star bookmark     |
+| Terradon  | Team Captain        | A green jersey, a striped sweatband, a basketball; the star on its chest           |
+| Duskveil  | Drama Club Lead     | A velvet stage cape; the comedy mask on its stick                                  |
+| Coilemur  | Robotics Whiz       | Denim dungarees, a toy robot on its palm; the lamp on its headband's spring        |
+| Pyranda   | Bake Club Chef      | A scalloped apron, a tall pleated toque; a strawberry cake                         |
+| Glacelle  | Choir Soloist       | A pleated choir robe and gold stole; the note on its open songbook                 |
+| Halcyra   | Archery Ace         | A shooting shirt with a leather guard, a quiver; the target on its sweatband       |
+| Sunbara   | Art Club Painter    | A gathered smock with dabs of paint, a red beret, a palette; the tip of its brush  |
+| Astrabun  | Stargazer           | A duffle coat with a constellation on its hem; the lens of its telescope           |
+| Wombolder | Garden Club Keeper  | Dungarees and a straw hat; the leaf on its watering can                            |
+| Shadopus  | Mystery Club Sleuth | A caped tweed coat, a deerstalker; the lens of its magnifying glass                |
+| Pangrove  | Band Drummer        | A band tunic, a snare drum and stick; the star on its plumed shako                 |
+| Mossloth  | Nap Club Captain    | Dotted flannel pajamas and a nightcap; the moon on its pillow                      |
 
 A short confetti trail on a dash. Migration `20261118180000_neon_campus.sql`
 adds the skins and their set.

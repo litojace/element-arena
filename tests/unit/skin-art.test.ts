@@ -118,9 +118,9 @@ describe("champion skin art", () => {
         ]);
       if (s.rarity === "epic")
         expect(
-          // An animated detail, the new collections' own signature, or
-          // costume pieces that light up in play (lume layers) or shine
-          // steadily (starlight-idol.test.ts).
+          // An animated detail, the new collections' own signature, costume
+          // pieces that light up in play (lume layers), or a light a tailored
+          // one carries that stays on.
           [
             extras,
             !!art.trail,
@@ -132,7 +132,11 @@ describe("champion skin art", () => {
                 (a) =>
                   a.key.includes("~lume-") ||
                   atob(a.url.split(",")[1]).includes("data-glow"),
-              )
+              ) ||
+              creatureSvg(s.champion, "down", undefined, undefined, "normal", {
+                skin: s.id,
+                stage: 1,
+              }).includes('data-light="1"')
             ),
             art.mythic,
           ],
