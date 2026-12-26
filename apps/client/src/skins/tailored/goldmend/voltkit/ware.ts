@@ -2,6 +2,7 @@ import { group, line } from "../../../../champion-redesign/kit";
 import { fabric } from "../../fabric";
 import type { Kit } from "../../types";
 import { goldwork, type Porcelain } from "../../vestment/porcelain";
+import type { Mitt } from "../../vestment/held";
 
 /** Thunderglaze: white ware under a storm-blue glaze, and its silks. */
 export const WARE: Porcelain = {
@@ -12,6 +13,10 @@ export const WARE: Porcelain = {
   light: "#7ff0ff",
 };
 export const INK = "#4a3015";
+/** Its paw in this skin (goldmend-art.ts), for the one that holds. */
+export const MITT: Mitt = {
+  fur: { lit: "#fffbec", mid: "#fff3ce", deep: "#d8c7a1", ink: "#6a4a1f" },
+};
 export const IVORY = fabric("silk", "#f6ecd2", {
     light: "#ffffff",
     deep: "#a98d62",

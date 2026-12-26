@@ -50,7 +50,7 @@ const string = (
   );
 };
 const diadem = (k: Kit, { dir, stage }: TailorView) => {
-  const grown = 0.86 + stage * 0.07;
+  const grown = 1.02 + stage * 0.05;
   if (dir === "up")
     return (
       string(k, "s1", [60, 82], [140, 82], 27, 15) +

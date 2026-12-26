@@ -70,7 +70,8 @@ export interface RedesignContext {
   crowned: boolean;
   /** In profile the near ear is drawn over the hat too (skins/ear-and-hat.ts). */
   nearEarInFront: boolean;
-  /** False only in a right view, which shows the champion's right side. */
+  /** False in a right view, which shows the champion's right side, and in a
+   * costume that hides what tells the two apart (TailoredCostume.sidesAlike). */
   leftNear: boolean;
   arms: ArmPose;
   /** What the costume worn puts on the arms (skins/sleeves.ts). */
