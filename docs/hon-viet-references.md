@@ -173,8 +173,13 @@ session that drew them. Compare the drawings with photos before they ship.
 ## Auralynx: võ sư Vovinam
 
 - **Võ phục**: blue all over the world by the federation's decision. The
-  emblem sits on the left of the chest, the name badge on the right. For the
-  body, later.
+  emblem sits on the left of the chest, the name badge on the right.
+- **The cut** is that of Vietnamese practice clothes: a jacket whose left front
+  crosses over the right, straight trousers, and a cloth belt tied in front.
+- Our choice: no emblem, nor anything like it: it belongs to the federation. The
+  blue, the crossing and the belt say what it is; the stitched collar band, the
+  slits at the hips and the white stitching are how we draw the cloth. The belt is
+  yellow; short, wide cuffs leave the wrists bare for the staff.
 - **The belt and the name badge go by rank**: yellow letters on blue, red on
   yellow, white on red.
 - **The staff (côn)** is one of the weapons Vovinam trains with, beside the sword
@@ -185,7 +190,8 @@ session that drew them. Compare the drawings with photos before they ship.
 
 Sources: [the ranks and their colors](https://files01.duytan.edu.vn/svruploads/gdtcqp-duytan/638067833020762909C%C3%A1c%20c%E1%BA%A5p%20%C4%91%E1%BB%99%20v%C3%A0%20m%C3%A0u%20%C4%91ai%20c%E1%BB%A7a%20Vovinam.pdf),
 [the rules of a bout](https://files01.duytan.edu.vn/svruploads/gdtcqp-duytan/638237319174708833Lu%E1%BA%ADt%20thi%20%C4%91%E1%BA%A5u%20%C4%91%E1%BB%91i%20kh%C3%A1ng%20Vovinam%20Vi%E1%BB%87t%20V%C3%B5%20%C3%90%E1%BA%A1o%20%20.pdf),
-[Vovinam](https://en.wikipedia.org/wiki/Vovinam).
+[Vovinam](https://en.wikipedia.org/wiki/Vovinam),
+[võ phục](https://en.wikipedia.org/wiki/V%C3%B5_ph%E1%BB%A5c).
 
 ## Coilemur: nghệ nhân đàn bầu
 
@@ -208,12 +214,19 @@ Sources: [the State Committee for Overseas Vietnamese](https://scov.gov.vn/ban-s
   pot on one end and the bowls on the other; ours carries the stove on one end
   and the chestnuts on the other.
 - **Khăn mỏ quạ**, as for Mystowl: the same drawing, its corners hung close.
+- **Áo tứ thân**, the four-panel gown of the North: two panels sewn together down
+  the back, two in front left open over a yếm and tied at the waist, over a dark
+  skirt with a soft sash.
+- Our choice: a cream gown, since brown sinks into Pyranda's fur; the brown is in
+  the skirt and the sash. The yếm is peach. The front panels are tied in one knot
+  with two short ends, and the tail stays free behind.
 - Our choice: the clay stove and its pan. No source we read describes the
   chestnut sellers of the Old Quarter.
 
 Sources: [VnExpress, quang gánh](https://vnexpress.net/doi-quang-ganh-cua-me-3261174.html),
 [Dân Việt, old Hà Nội's street sellers](https://danviet.vn/ky-uc-ha-noi-ganh-hang-rong-vat-qua-ba-the-ky-d1430566.html),
-[SGGP, the 1920s](https://www.sggp.org.vn/tai-hien-hang-rong-ha-noi-nhung-nam-20-cua-the-ky-truoc-post529870.html).
+[SGGP, the 1920s](https://www.sggp.org.vn/tai-hien-hang-rong-ha-noi-nhung-nam-20-cua-the-ky-truoc-post529870.html),
+[Hà Nội Museum, the áo tứ thân](https://baotanghanoi.com.vn/en/?p=1318).
 
 ## Mossloth: ông đồ
 
@@ -304,12 +317,20 @@ Sources: [SGGP, the khăn lương](https://www.sggp.org.vn/cai-khan-luong-34406.
 
 - **A lotus leaf for a hat**: country children pick a young leaf against the
   sun. In Đồng Tháp the pickers go through the lotus by three-plank boat (xuồng
-  ba lá), in áo bà ba and khăn rằn. For the body, later.
+  ba lá), in áo bà ba and khăn rằn.
+- **Áo bà ba**: a shirt of the delta with a round neck and no collar, buttoned
+  down the middle, long sleeves, and a short slit at each hip, over black
+  trousers.
+- **Khăn rằn**: a cotton scarf in small checks, black and white here (Voltkit's is
+  the red one: `props/checked-scarf.ts`), tied round the neck.
+- Our choice: the shirt is lotus pink, as the skin was, with one small lotus sewn
+  at the hem.
 - Our choice: the leaf is worn turned over, ribs outside, the stub of its stem on
   top, where the skin had a bud; the flower is in its paw.
 
 Sources: [VnExpress, "Mẹ và sen"](https://vnexpress.net/me-va-sen-3252844.html),
 [Nhân Dân, the lotus season](https://nhandan.vn/mua-sen-o-dong-thap-muoi-post734466.html),
-[SGGP](https://www.sggp.org.vn/ve-dong-thap-muoi-thu-nho-107321.html).
+[SGGP](https://www.sggp.org.vn/ve-dong-thap-muoi-thu-nho-107321.html),
+[Nhân Dân, the áo bà ba](https://nhandan.vn/anh-ao-ba-ba-net-dep-cua-nu-du-kich-trong-khang-chien-post909781.html).
 
 These five, too, were read through search excerpts only.

@@ -23,6 +23,26 @@ Six collections add 108 champion skins: three Rare and three Epic for each of th
 | Grand Prix         | Epic / 3,500        | A driver per champion in its team's racing suit (a stripe, a checkered shoulder band) with a number board whose digits light up, and its own headwear (open-face helmet with the visor up, aviator goggles, a team cap, a pit-wall headset); the champion keeps its own colours; a tyre-smoke dash trail |
 | Starlight Idol     | Epic / 3,500        | A stage act per champion (rock frontman, disco dancer, crystal soprano, DJ...) in sequins and rhinestones; brooches, marquee bulbs, a mirror ball and stage lights glow, a pink and gold star dash trail                                                                                                 |
 
+## The rarity ladder
+
+A skin's rank has to be readable at a glance, in the Shop and in a match: a
+prettier skin still fits its place (owner, 25 Dec 2026: "dù đẹp hơn nhưng nhớ
+design phù hợp theo ranking nha"). Mythical > Legendary > Epic > Rare > Common,
+and a lower one never outshines a higher one beside it.
+
+| Rarity    | What it wears                                                                                                                                                                        |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Common    | The champion in other colors; nothing worn                                                                                                                                           |
+| Rare      | One well-cut garment and one accessory, in good cloth with real folds. No light, and no effects beyond the dash trail it has                                                         |
+| Epic      | A full outfit with headwear or a held thing, two materials, and one ornament that catches the eye; at most a small, still shine                                                      |
+| Legendary | A full tailored costume with headwear and a held or back piece, rich materials and pattern, and a motif of its own for the ultimate. The 2.0 Hồn Việt costumes are the mark to match |
+| Mythical  | A whole transformation in three stages, with living light, a halo or a back piece, and scenes of its own. Only here                                                                  |
+
+Drawing work, layers and texture area climb the same ladder, so a Rare stays the
+lightest. Before a wave of new costumes is drawn, put one champion in a skin of
+each rank side by side, at Shop size and at battle size
+(`scripts/costumes-2-0/tier-lineup.ts`), and judge the wave against that.
+
 ## Line weight
 
 Skins are drawn at the usual stroke widths. The game draws every line at
@@ -750,8 +770,7 @@ marks an Epic never has, so its price shows on the fighter itself:
 
 A tailored costume is drawn on the 2.0 body itself, in the body's own art
 units, so its lines, light and scale are the champion's. The first ones are
-Hồn Việt's Voltkit, Tidefin, Glacelle, Cindrake, Mystowl and Shadopus (25 Dec
-2026; `tailoredSkins()` lists them all). Start the next one
+Hồn Việt's (25 Dec 2026; `tailoredSkins()` lists every one). Start the next one
 from this kit (`apps/client/src/skins/tailored/`), not from zero:
 
 | File                                 | Its job                                                             |
@@ -762,6 +781,7 @@ from this kit (`apps/client/src/skins/tailored/`), not from zero:
 | `pair-of-sleeves.ts`                 | Both sleeves in every view, at rest and raised                      |
 | `five-panel.ts`, `trousers.ts`       | A five-panel gown's collar, front edge and buttons; trousers        |
 | `holding.ts`                         | Putting what a paw holds under its sleeve                           |
+| `closed-paw.ts`                      | A paw closed round a grip: the back of the hand, then three toes    |
 | `fabric.ts`, `folds.ts`, `pleats.ts` | Silk, cotton and hemp; folds, hems, seams, the head's shade; pleats |
 | `drape.ts`                           | Where a print or a stitch lands on cloth that goes round a body     |
 | `glow.ts`, `ribbon.ts`, `props/`     | What gives light; flying ribbons; hats, lamps, masks, iron, silver  |
@@ -795,11 +815,14 @@ from this kit (`apps/client/src/skins/tailored/`), not from zero:
   so that it stands up once the arm is out.
 - **A sleeve leaves only the paw** of the champion's own arm (`keep`), or fur
   shows at the armhole.
+- What the champion wears on its wrists sticks out under a long sleeve:
+  `bareWrists` takes it off (Auralynx's crystals).
 - **A hem is an edge with a thickness** (`hem`): a turned band, lit along its
   fold, with a thin shade under it. It goes round the body, so it bows down in
   front, and prints follow it (`drape`).
 - **Front, side and back are one garment.** Draw the three together. The right
-  view is the left one mirrored, so write nothing for it.
+  view is the left one mirrored, so write nothing for it. What the champion has on
+  its left side alone goes in `leftSide`, which the right view leaves out.
 - **What is see-through needs its own ground.** Glacelle's fin melts into the
   body at its root; over dark cloth the jacket and the far sleeve showed
   through. A patch of the same ice lies behind it (`nearRoot`).
@@ -819,6 +842,9 @@ over it hid the arm that casts.
 **Held things**
 
 - Choose the paw the champion does not cast or draw its weapon with.
+- **Held, not stuck on**: draw the fingers closed over the grip (`closed-paw.ts`),
+  with the guard and the grip in front of the cuff. Nothing that hangs from it
+  comes lower than the shoes.
 - A lamp or a bowl on a palm stays level in every pose: wrap it in `heldUp`
   (`skins/free-paw.ts`), which keeps that paw low.
 - Name it with `slungProp`: `prop-visibility.spec.ts` then checks that the
