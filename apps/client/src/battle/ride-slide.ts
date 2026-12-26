@@ -2,6 +2,8 @@ import type Phaser from "phaser";
 import type { GameEvent, Vec } from "../../../../packages/shared/src/index";
 import { abilityNamed } from "../networking/abilities";
 import type { ArenaScene } from "./arena-scene";
+import { whereSeen } from "./stealth";
+import { hiddenHere } from "./this-screen";
 
 /** A thrown body is never waited for longer: the longest slide, begun late. */
 const FLIGHT_MS = 500;
@@ -19,7 +21,7 @@ export function struckBody(
   let slid = scene.slidBy(target),
     at = scene.slidAt(target, { x, y }) ?? { x: 0, y: 0 };
   const off = { x: 0, y: 0 };
-  return () => {
+  const body = () => {
     const now = scene.slidBy(target);
     if (now && now !== slid) {
       // Its first push, or the one that ends the round: counted from zero.
@@ -32,6 +34,9 @@ export function struckBody(
     }
     return { x: x + off.x, y: y + off.y };
   };
+  // One that slips into stealth on the way leaves them where it was last seen.
+  const seen = whereSeen(() => hiddenHere(target), body);
+  return () => seen() ?? { x, y };
 }
 /** Who knows how far each fighter's pushes have slid it (ArenaScene). */
 type Slides = Pick<ArenaScene, "slidBy" | "slidAt">;

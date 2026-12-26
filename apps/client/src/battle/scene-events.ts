@@ -53,8 +53,8 @@ import {
   struckBody,
 } from "./ride-slide";
 import { myId, reducedMotion, state } from "../app/app-state";
-import { hiddenFrom, showsHidden, whereSeen } from "./stealth";
-import { thisScreen } from "./this-screen";
+import { showsHidden, whereSeen } from "./stealth";
+import { hiddenHere, thisScreen } from "./this-screen";
 import { skillName } from "../skill-words";
 import { t, translated } from "../i18n";
 import { ultimateFeel, ultimateRole } from "../ultimate-moment";
@@ -319,10 +319,7 @@ export function effect(
       // Where the caster is drawn now (smoothed, and predicted for you).
       caster
         ? whereSeen(
-            () => {
-              const p = state?.players.find((q) => q.id === caster);
-              return !!p && hiddenFrom(thisScreen(), p);
-            },
+            () => hiddenHere(caster),
             () => this.positions.get(caster),
           )
         : undefined,
