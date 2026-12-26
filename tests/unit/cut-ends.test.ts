@@ -89,7 +89,7 @@ describe("cut ends", () => {
           { x: 92, y: 196 },
           { x: 102, y: 176 },
         ],
-        h: 25,
+        h: [25, 25],
       },
       drawn = (stops?: [boolean, boolean]) => {
         const { graphics, outlines } = fakeScene();

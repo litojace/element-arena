@@ -22,13 +22,25 @@ const cast = (id: CharacterId, at?: Follow) => (scene: any) =>
 
 describe("the first piece of an ultimate leaves the part it is meant to", () => {
   // Both flew out of the chest, over the face (25 Dec).
-  for (const id of ["terradon", "wombolder"] as const)
-    it(`${id}: rocks and dust come up from the floor it stands on`, () => {
-      // What the wave throws off its sides as it runs comes after these two.
-      const [rocks, dust] = burstsOf(cast(id));
-      expect(rocks!.y).toBeCloseTo(FLOOR, 5);
-      expect(dust!.y).toBeCloseTo(FLOOR, 5);
-    });
+  it("wombolder: rocks and dust come up from the floor it stands on", () => {
+    // What the wave throws off its sides as it runs comes after these two.
+    const [rocks, dust] = burstsOf(cast("wombolder"));
+    expect(rocks!.y).toBeCloseTo(FLOOR, 5);
+    expect(dust!.y).toBeCloseTo(FLOOR, 5);
+  });
+
+  it("terradon: rocks leave the slabs round it, dust the floor under it", () => {
+    const thrown = burstsOf(cast("terradon")),
+      dust = thrown.pop()!;
+    expect(dust).toEqual({ x: HERE.x, y: FLOOR });
+    // From one ring lying on its floor, never out of its middle (26 Dec).
+    expect(thrown.length).toBeGreaterThan(5);
+    for (const { x, y } of thrown) {
+      const out = Math.hypot(x - HERE.x, (y - FLOOR) / 0.5);
+      expect(out).toBeGreaterThan(46);
+      expect(out).toBeLessThan(57);
+    }
+  });
 
   it("wombolder: the clods it scrapes up leave its foot", () => {
     const { x, y } = HERE;
