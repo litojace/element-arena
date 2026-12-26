@@ -3,7 +3,9 @@ import { clamp01, ellipse, glow, hash, type G } from "../christmas-reel/kit";
 
 const INK = "#3a2a24";
 
-/** A sparkler held at (x, y): its wire, the bright burning tip, its sparks. */
+/** A sparkler held at (x, y): its wire, a small bright core where it burns,
+ *  thin golden sparks that shoot out and fade, and embers falling. Its light
+ *  is warm, never a white disc. */
 export function sparkler(g: G, x: number, y: number, t: number, angle = -0.5) {
   const len = 90;
   const tx = x + Math.sin(angle) * len,
@@ -16,41 +18,63 @@ export function sparkler(g: G, x: number, y: number, t: number, angle = -0.5) {
   g.moveTo(x, y + 10);
   g.lineTo(tx, ty);
   g.stroke();
-  // The coated part still to burn, grey, down from the tip.
+  // The coated part still to burn, down from the tip.
   g.strokeStyle = "#5b5f6b";
   g.lineWidth = 6;
   g.beginPath();
-  g.moveTo(x + Math.sin(angle) * len * 0.45, y - Math.cos(angle) * len * 0.45);
+  g.moveTo(x + Math.sin(angle) * len * 0.5, y - Math.cos(angle) * len * 0.5);
   g.lineTo(tx, ty);
   g.stroke();
   g.restore();
-  // Its light breathes a little, never blinks.
-  glow(g, tx, ty, 90, "255,214,140", 0.55 + 0.08 * Math.sin(t * 5));
-  glow(g, tx, ty, 26, "255,248,220", 0.9);
+  // A warm glow, breathing a little.
+  glow(g, tx, ty, 74, "255,176,80", 0.32 + 0.05 * Math.sin(t * 5));
   g.save();
   g.globalCompositeOperation = "lighter";
   g.lineCap = "round";
-  for (let i = 0; i < 26; i++) {
-    // Each spark lives a quarter of a second, flung out and fading.
-    const life = 0.28;
+  // Sparks: each lives about a fifth of a second, flung out straight, with a
+  // little fork at its end, golden going to orange as it fades.
+  for (let i = 0; i < 34; i++) {
+    const life = 0.18 + 0.1 * hash(i, 6);
+    const n = Math.floor((t + hash(i, 3) * life) / life);
     const age = ((t + hash(i, 3) * life) % life) / life;
-    const a = hash(i, 4) * Math.PI * 2 + Math.floor((t + hash(i, 3) * life) / life) * 1.7;
-    const r = 8 + age * (26 + 22 * hash(i, 5));
-    const sx = tx + Math.cos(a) * r,
-      sy = ty + Math.sin(a) * r + age * age * 10;
-    g.strokeStyle = `rgba(255,236,170,${0.9 * (1 - age)})`;
-    g.lineWidth = 1.6;
+    const a = (hash(i * 31 + n, 4) - 0.5) * Math.PI * 2;
+    const r0 = 4 + 10 * age,
+      r1 = 10 + age * (24 + 30 * hash(i * 7 + n, 5));
+    const fade = 1 - age;
+    g.strokeStyle = `rgba(255,${Math.round(220 - 70 * age)},${Math.round(120 - 80 * age)},${0.95 * fade})`;
+    g.lineWidth = 1.3;
     g.beginPath();
-    g.moveTo(tx + Math.cos(a) * (r - 9), ty + Math.sin(a) * (r - 9));
-    g.lineTo(sx, sy);
+    g.moveTo(tx + Math.cos(a) * r0, ty + Math.sin(a) * r0);
+    const ex = tx + Math.cos(a) * r1,
+      ey = ty + Math.sin(a) * r1;
+    g.lineTo(ex, ey);
+    g.lineTo(ex + Math.cos(a + 0.6) * 5, ey + Math.sin(a + 0.6) * 5);
+    g.moveTo(ex, ey);
+    g.lineTo(ex + Math.cos(a - 0.6) * 5, ey + Math.sin(a - 0.6) * 5);
     g.stroke();
   }
+  // Embers dropping from it.
+  for (let i = 0; i < 6; i++) {
+    const life = 0.7;
+    const age = ((t + hash(i, 12) * life) % life) / life;
+    const ex = tx + (hash(i, 13) - 0.5) * 20 + 6 * age,
+      ey = ty + 8 + 90 * age * age;
+    ellipse(g, ex, ey, 1.6, 1.6, `rgba(255,150,60,${0.85 * (1 - age)})`);
+  }
+  // The small bright core.
+  ellipse(g, tx, ty, 6, 6, "rgba(255,244,200,.95)");
   g.restore();
   return { x: tx, y: ty };
 }
 
 /** The rocket: a red and gold tube with a cone, on its stick. */
-export function rocket(g: G, x: number, foot: number, t: number, flying: boolean) {
+export function rocket(
+  g: G,
+  x: number,
+  foot: number,
+  t: number,
+  flying: boolean,
+) {
   const h = 62,
     w = 20;
   g.save();
@@ -119,55 +143,72 @@ export function fuse(
     for (let i = 0; i < 10; i++) {
       const a = hash(i, 9) * Math.PI * 2 + t * 7;
       const r = 5 + 9 * ((t * 6 + hash(i, 8)) % 1);
-      ellipse(g, sx + Math.cos(a) * r, sy + Math.sin(a) * r, 1.6, 1.6, "rgba(255,236,170,.9)");
+      ellipse(
+        g,
+        sx + Math.cos(a) * r,
+        sy + Math.sin(a) * r,
+        1.6,
+        1.6,
+        "rgba(255,236,170,.9)",
+      );
     }
     g.restore();
   }
 }
 
-/** A party horn at a beak, unrolled `k` (0 rolled, 1 out), pointing `dir`. */
-export function partyHorn(g: G, x: number, y: number, k: number, dir = 1) {
+/** A party horn blown from a beak's tip at (x, y), out `k` (0 rolled up and
+ *  hidden, 1 out straight), toward `dir`. The paper is striped; it curls at
+ *  its end until it is fully out, and curls back as it rolls in. */
+export function partyHorn(
+  g: G,
+  x: number,
+  y: number,
+  k: number,
+  dir = 1,
+  tilt = 0,
+) {
+  if (k <= 0.03) return;
   g.save();
   g.translate(x, y);
   g.scale(dir, 1);
+  g.rotate(tilt);
   g.lineJoin = "round";
-  g.strokeStyle = INK;
-  g.lineWidth = 2;
-  // The mouthpiece.
+  g.lineCap = "round";
+  const len = 82 * clamp01(k);
+  const curl = 1 - clamp01((k - 0.55) / 0.45);
+  // The tube: from the mouthpiece at the beak, widening a little.
+  const tube = (fill: string, w: number) => {
+    g.strokeStyle = fill;
+    g.lineWidth = w;
+    g.beginPath();
+    g.moveTo(0, 0);
+    const straight = len * (1 - 0.35 * curl);
+    g.lineTo(straight, 0);
+    if (curl > 0.02) {
+      const r = 6 + 9 * curl;
+      g.arc(straight, r, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 1.6 * curl);
+    }
+    g.stroke();
+  };
+  tube(INK, 13);
+  tube("#ff7fb3", 9);
+  // Its stripes.
+  g.strokeStyle = "#fff3c4";
+  g.lineWidth = 2.4;
+  for (let i = 1; i <= 4; i++) {
+    const sx = (len * (1 - 0.35 * curl) * i) / 5;
+    g.beginPath();
+    g.moveTo(sx, -4);
+    g.lineTo(sx, 4);
+    g.stroke();
+  }
+  // The mouthpiece at the beak.
   g.fillStyle = "#ffd65b";
-  g.fillRect(0, -5, 14, 10);
-  g.strokeRect(0, -5, 14, 10);
-  const len = 16 + 70 * clamp01(k);
-  if (k < 0.98) {
-    // Still curled: a spiral at the end.
-    const r = 14 * (1 - k) + 4;
-    g.fillStyle = "#ff7fb3";
-    g.beginPath();
-    g.moveTo(14, -5);
-    g.lineTo(14 + len - r, -5);
-    g.arc(14 + len - r, -5 + r, r, -Math.PI / 2, Math.PI * 1.2, false);
-    g.lineTo(14, 5);
-    g.closePath();
-    g.fill();
-    g.stroke();
-  } else {
-    g.fillStyle = "#ff7fb3";
-    g.beginPath();
-    g.moveTo(14, -5);
-    g.lineTo(14 + len, -8);
-    g.lineTo(14 + len, 8);
-    g.lineTo(14, 5);
-    g.closePath();
-    g.fill();
-    g.stroke();
-  }
-  g.strokeStyle = "#ffffff";
-  g.lineWidth = 2;
+  g.strokeStyle = INK;
+  g.lineWidth = 1.6;
   g.beginPath();
-  for (let i = 1; i < 4; i++) {
-    g.moveTo(14 + (len * i) / 4, -4);
-    g.lineTo(14 + (len * i) / 4, 4);
-  }
+  g.roundRect(-4, -4.5, 12, 9, 3);
+  g.fill();
   g.stroke();
   g.restore();
 }
@@ -182,6 +223,13 @@ export function splash(g: G, x: number, y: number, k: number) {
       py = y + Math.sin(a) * v * k + 260 * k * k;
     const r = 3 + 3 * hash(i, 23);
     ellipse(g, px, py, r, r * 1.25, `rgba(190,230,255,${0.85 * (1 - k)})`);
-    ellipse(g, px - r * 0.3, py - r * 0.4, r * 0.35, r * 0.35, `rgba(255,255,255,${0.9 * (1 - k)})`);
+    ellipse(
+      g,
+      px - r * 0.3,
+      py - r * 0.4,
+      r * 0.35,
+      r * 0.35,
+      `rgba(255,255,255,${0.9 * (1 - k)})`,
+    );
   }
 }

@@ -54,7 +54,11 @@ mkdirSync(OUT, { recursive: true });
 try {
   if (process.env.AT) {
     const call = await open();
-    writeFileSync(join(OUT, "at.jpg"), await call("frame", +process.env.AT));
+    const what = process.env.STORY ? "story" : "frame";
+    writeFileSync(
+      join(OUT, process.env.STORY ? "new-year-story.jpg" : "at.jpg"),
+      await call(what, +process.env.AT),
+    );
   } else if (process.env.STRIP) {
     const call = await open();
     writeFileSync(
