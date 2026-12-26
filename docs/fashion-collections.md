@@ -514,7 +514,7 @@ Signature effects (`epic-signature-fx.ts`, table `hua`, and its entry in
 feet; a victory of a silk dance dragon that chases its pearl round the
 winner and rears up to face it (`legend-victories/silk-dragon.ts`); a red-and-gold spark trail; aura marks as eight-point
 stars in red and gold; and a motif per champion on the ultimate (a string
-of firecrackers, a golden dragon, a dragon boat, the taiji, lanterns, water
+of firecrackers, a golden dragon, a dragon boat, a carved jade disc, lanterns, water
 sleeves, a clay army, a shadow screen, an embroidered ball, tanghulu, ice
 lanterns, a swallow kite, red envelopes, mooncakes, a juggled cuju ball,
 sword light, tea leaves, a bonsai pine).

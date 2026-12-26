@@ -24,6 +24,7 @@ import { palmHatMotif } from "./ultimate-motifs/palm-hat";
 import { returnedSwordMotif } from "./ultimate-motifs/returned-sword";
 import { lightBehind } from "./light-behind";
 import { cueMotif, motifOut } from "./motif-cue";
+import { JADE, jadeDiscAt, palaceSunAt } from "./court-motifs";
 
 /**
  * Signature effects for the Legendary skins: each Nova Vanguard suit and
@@ -1465,28 +1466,13 @@ const sun: Record<CharacterId, Signature> = {
     },
   },
   halcyra: {
-    name: "Herald's sun",
+    name: "Palace sun",
     c: 0xff6a3a,
     h: SUN_GOLD,
     burst: "spark",
-    draw: (f) => {
-      // A plain sun stands clear above the crest, gold and lapis rays by turns.
-      const s = f.s * f.boost,
-        x = f.x,
-        y = f.headY - 23 * f.s,
-        n = 12,
-        rot = (f.t / 6000) * TAU,
-        breath = Math.sin(f.t / 500) * 1.2 * s;
-      for (let i = 0; i < n; i++) {
-        const a = rot + (i / n) * TAU,
-          gold = i % 2 === 0,
-          root = 9.5 * s,
-          tip = (gold ? 24 : 17) * s + breath;
-        f.under.fillStyle(gold ? f.h : SUN_LAPIS, 1);
-        f.under.fillTriangle(x + Math.cos(a - 0.24) * root, y + Math.sin(a - 0.24) * root, x + Math.cos(a + 0.24) * root, y + Math.sin(a + 0.24) * root, x + Math.cos(a) * tip, y + Math.sin(a) * tip);
-      }
-      glowDot(f.under, x, y, 7 * s, f.c);
-    },
+    draw: (f) =>
+      // A small sun over the head, its inlaid rays opening and closing a little.
+      palaceSunAt(f.under, f.x, f.headY - 12 * f.s, f.s * f.boost, f.c, 1 + 0.06 * Math.sin(f.t / 500)),
   },
   sunbara: {
     name: "Sun of the throne",
@@ -1541,7 +1527,7 @@ const sun: Record<CharacterId, Signature> = {
     h: SUN_LAPIS,
     burst: "pebble",
     draw: (f) => {
-      // The guardian stands in a temple gate: two pillars and a lintel.
+      // The guardian stands in a palace gate: two pillars and a lintel.
       const s = f.s * f.boost,
         w = 30 * s,
         top = f.headY - 6 * f.s;
@@ -2333,23 +2319,14 @@ const hua: Record<CharacterId, Signature> = {
     },
   },
   auralynx: {
-    name: "Jade ring",
-    c: 0xffffff,
-    h: 0x24222c,
+    name: "Jade disc",
+    c: JADE,
+    h: HUA_RED,
     burst: "star",
     draw: (f) => {
-      // A ring of white jade turns behind, dark veins in the stone.
-      const s = f.s * f.boost,
-        x = f.x,
-        y = f.headY - 2 * f.s,
-        r = 14 * s,
-        rot = f.t / 900;
-      const arc = (at: number, from: number, long: number) =>
-        curve(10, (u) => ({ x: x + Math.cos(from + u * long) * at, y: y + Math.sin(from + u * long) * at }));
-      f.under.lineStyle(9.4 * s, f.h, 0.95).strokeCircle(x, y, r);
-      f.under.lineStyle(7 * s, f.c, 0.95).strokeCircle(x, y, r);
-      for (const [turn, at] of [[0, 1.5], [2.2, -1.2], [4.1, 0.6]])
-        f.under.lineStyle(1.3 * s, f.h, 0.4).strokePoints(arc(r + at * s, rot + turn, 1), false);
+      // A carved jade ring sways behind the head, a red tassel at each side.
+      const s = f.s * f.boost;
+      jadeDiscAt(f.under, f.x, f.headY - 2 * f.s, 18 * s, f.t / 900, s);
     },
   },
   lumoth: {

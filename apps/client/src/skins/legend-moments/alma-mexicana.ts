@@ -9,7 +9,7 @@ import {
   marigoldAt,
 } from "../legend-shapes";
 import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
-import { collectionScene } from "./scene";
+import { collectionArrival, collectionScene } from "./scene";
 
 /**
  * Alma Mexicana's landing and victory. Landing: a ring of marigolds blooms
@@ -62,6 +62,7 @@ export const ALMA_MEXICANA: LegendMoments = {
       }
     },
   },
+  arrive: collectionArrival("alma-mexicana"),
   win: {
     ms: WIN.ms,
     draw: (f, k) => {

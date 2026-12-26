@@ -1,5 +1,5 @@
 import type { LegendMoments } from "./moment";
-import { collectionScene } from "./scene";
+import { collectionArrival, collectionScene } from "./scene";
 
 /**
  * The Sky Pirates' landing and victory. Landing: an anchor falls (faster as
@@ -72,5 +72,6 @@ export const SKY_PIRATES: LegendMoments = {
       }
     },
   },
+  arrive: collectionArrival("sky-pirates"),
   win: collectionScene("sky-pirates"),
 };

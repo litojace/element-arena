@@ -2,6 +2,7 @@ import { BATTLE_GROUND_FLAT } from "../../ground";
 import { mixColour } from "../../animation/colour-cycle";
 import { clamp01, easeIn, easeOut, hash, life, mix, span } from "../fx-timing";
 import type { DrawnEntrance } from "../raid-entrance-fx";
+import { warpWake } from "./warp-wake";
 import {
   disc,
   cutStar,
@@ -15,11 +16,13 @@ import {
 
 /**
  * Star tunnel (Galaxy, Mythical): "Warp in through a tunnel of stars". A
- * far star opens into a tunnel that grows out of the sky down to a gold gate
- * standing behind the fighter; stars rush up it, run on over the floor past
- * the feet, and the tunnel shuts back into its star.
+ * far star opens into a tunnel that sweeps in from the far left down to a
+ * gold gate standing behind the fighter; its stars rush out of the gate and
+ * fly on to the right in three long trails (warp-wake.ts), and the tunnel
+ * shuts back into its star.
  *
- * Seconds: grows 0.06–0.42, open to 1.45, shut by 1.98, its star gone 2.2.
+ * Seconds: grows 0.06–0.42, the wake 0.36–1.9, open to 1.45, shut by 1.98,
+ * its star gone 2.2.
  */
 const LENGTH = 2.2;
 
@@ -34,14 +37,14 @@ const RINGS = [0xc3abff, 0x7fdcff, 0xff9fe8];
 const STAR = { ink: 0x4a2a86, lit: 0xfffbe6, shade: 0xffd36e };
 
 /**
- * The tunnel's line, from the gate (0) to its far star (1): out to the left,
- * then up beside the name plate, never under it. In the countdown a phone's
+ * The tunnel's line, from the gate (0) to its far star (1): far out to the
+ * left, then up beside the name plate, never under it. In the countdown a phone's
  * camera stands far off, and the plate then covers what is within 90 of the
  * fighter and more than 115 over the floor.
  */
 const GATE: Pt = { x: -8, y: -55 },
-  BEND: Pt = { x: -84, y: -66 },
-  FAR: Pt = { x: -109, y: -138 };
+  BEND: Pt = { x: -112, y: -50 },
+  FAR: Pt = { x: -164, y: -132 };
 const GATE_R = 53,
   /** It runs out to a point in its star, like a comet's tail. */
   FAR_R = 0.3;
@@ -55,7 +58,7 @@ const centre = (u: number): Pt => ({
   x: (1 - u) ** 2 * GATE.x + 2 * u * (1 - u) * BEND.x + u * u * FAR.x,
   y: (1 - u) ** 2 * GATE.y + 2 * u * (1 - u) * BEND.y + u * u * FAR.y,
 });
-const radiusAt = (u: number) => mix(FAR_R, GATE_R, (1 - u) ** 1.45);
+const radiusAt = (u: number) => mix(FAR_R, GATE_R, (1 - u) ** 1.15);
 /** A point on the gate's oval of radius `r` round `c`, at angle `a`. */
 const onOval = (c: Pt, r: number, a: number): Pt => {
   const px = Math.cos(a) * r * SQUEEZE,
@@ -268,7 +271,7 @@ function farStar(g: G, s: Stage, t: number) {
 
 export const STAR_TUNNEL: DrawnEntrance = {
   length: LENGTH,
-  reach: { w: 256, h: 212, feet: 0.71 },
+  reach: { w: 384, h: 216, feet: 0.71 },
   still: 0.8,
   draw(
     under,
@@ -288,6 +291,7 @@ export const STAR_TUNNEL: DrawnEntrance = {
       inside(under, s, near, t, plain);
       gate(under, s, near, t);
     }
+    warpWake(under, s, t, GATE, plain);
     if (!plain) letOut(front, s, t, flat);
     farStar(under, s, t);
   },

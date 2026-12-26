@@ -1,4 +1,4 @@
-import { collectionScene } from "./scene";
+import { collectionArrival, collectionScene } from "./scene";
 import type { LegendMoments } from "./moment";
 import { easeOutBack, OBANG } from "../legend-shapes";
 import { WORLD_ART } from "../../../../../packages/shared/src/world-art";
@@ -68,5 +68,6 @@ export const ARIRANG: LegendMoments = {
         .strokePoints([P(0, 0), P(1, 0), P(1, 1), P(0, 1)], true);
     },
   },
+  arrive: collectionArrival("arirang"),
   win: collectionScene("arirang"),
 };
