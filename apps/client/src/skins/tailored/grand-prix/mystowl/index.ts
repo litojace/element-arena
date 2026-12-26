@@ -115,7 +115,7 @@ const CAPS = {
   edged: (hem: string) => line(hem, PLUM.deep, 5.4) + line(hem, GOLD.base, 3),
 } as const;
 
-/** Mystowl "Navigator": it knows every road, and the way is drawn on the map in its wing. */
+/** Mystowl "Rally Navigator": it knows every road, and the way is drawn on the map in its wing. */
 export const MYSTOWL: TailoredCostume = {
   heldOff: true,
   dress: ({ dir }) => {

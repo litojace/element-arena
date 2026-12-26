@@ -157,7 +157,7 @@ const carried = hungFromPaw("wheel", PAW, wheel, {
   up: { at: [143, 143], wrist: [140, 133] },
 });
 
-/** Coilemur "Drift King": sideways through every bend, its own wheel in hand. */
+/** Coilemur "Drift Spark": sideways through every bend, its own wheel in hand. */
 export const COILEMUR: TailoredCostume = {
   dress: (view) => {
     const { dir } = view;

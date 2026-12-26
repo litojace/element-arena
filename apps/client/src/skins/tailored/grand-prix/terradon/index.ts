@@ -116,7 +116,7 @@ const helmet = (k: Kit, dir: RedesignView) =>
   }) +
   peak(k, dir);
 
-/** Terradon "Off-Road King": no road, no trouble; mud guard on its chest, peak over its brow. */
+/** Terradon "Off-Road Tank": no road, no trouble; mud guard on its chest, peak over its brow. */
 export const TERRADON: TailoredCostume = {
   dress: (view) => {
     const { dir } = view;

@@ -245,7 +245,7 @@ const goggles = (k: Kit, dir: RedesignView) => {
   );
 };
 
-/** Duskveil "Ghost Driver": nobody saw who drove the old car; only a scarf in the wind. */
+/** Duskveil "Ghost Lap": nobody saw who drove the old car; only a scarf in the wind. */
 export const DUSKVEIL: TailoredCostume = {
   dress: (view) => {
     const { dir } = view;
