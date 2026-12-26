@@ -1,7 +1,7 @@
 From 8e888d939b8a4f0549e62cde03f502ad16a570be Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 23:42:04 +0000
-Subject: [PATCH 1/3] Fighters keep facing their aim between two shots [skip
+Subject: [PATCH 1/5] Fighters keep facing their aim between two shots [skip
  ci]
 
 A walking fighter turned to its aim for each basic attack and back to its walk after it, several times a second. It now watches its aim until 0.55 s after the last attack, and turns only for a clear change of direction. Drawing only: shots, hits and rules never read this angle. For the owner to judge the feel; not for 1.2.
@@ -663,7 +663,7 @@ index 00000000..be108a1d
 From a48b339244a6a34d97b92a1d63eca61c377f2fd8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 00:47:07 +0000
-Subject: [PATCH 2/3] A trail lies behind the walk, not behind the face [skip
+Subject: [PATCH 2/5] A trail lies behind the walk, not behind the face [skip
  ci]
 
 Fighters now keep their eyes on a foe while they walk backwards, and their skins' trails went ahead of them. The pose says which way it goes.
@@ -970,7 +970,7 @@ index 00000000..54a5ba46
 From e2cc6f8d0ba423d498f36d69f9bde8a631ea9e83 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 00:47:07 +0000
-Subject: [PATCH 3/3] Facing clip: runaway, raid, parade and close-ups; inputs
+Subject: [PATCH 3/5] Facing clip: runaway, raid, parade and close-ups; inputs
  through the queue [skip ci]
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -1751,6 +1751,360 @@ index 00000000..0245ae12
 +    if (frame % every === 8) await attack(false);
 +  };
 +}
+-- 
+2.43.0
+
+
+From 23cbe4398a5955702df777f40d985efebace3bed Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 01:36:29 +0000
+Subject: [PATCH 4/5] Fighters watch their aim until their own next basic can
+ come [skip ci]
+
+One hold for everyone was too long for quick attacks and too short for slow ones. The server's basicAt already counts in the mode, Kindle and a partner's gift.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DkYiJte5r9cT6HXbg7CyQg
+---
+ apps/client/src/battle/arena-scene.ts   |  1 +
+ apps/client/src/battle/steady-facing.ts | 40 ++++++++----
+ tests/unit/steady-facing.test.ts        | 83 +++++++++++++++++++++----
+ 3 files changed, 100 insertions(+), 24 deletions(-)
+
+diff --git a/apps/client/src/battle/arena-scene.ts b/apps/client/src/battle/arena-scene.ts
+index 0f6be4ea..21149be0 100644
+--- a/apps/client/src/battle/arena-scene.ts
++++ b/apps/client/src/battle/arena-scene.ts
+@@ -2893,6 +2893,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
+               aim: p.angle,
+               walk,
+               attacking: casting,
++              nextAttackIn: (serverPlayer.basicAt - serverTime) * 1000,
+               dashing: pose.dash,
+               mine: p.id === myId,
+             }),
+diff --git a/apps/client/src/battle/steady-facing.ts b/apps/client/src/battle/steady-facing.ts
+index f1f26afc..21e1b48e 100644
+--- a/apps/client/src/battle/steady-facing.ts
++++ b/apps/client/src/battle/steady-facing.ts
+@@ -10,11 +10,12 @@ import { facing, type Facing } from "../animation/controller";
+  */
+ 
+ /**
+- * How long after its last attack a walking fighter still faces its aim (ms).
+- * Longer than the gap in the slowest basic (0.6 s, whose pose holds 0.14 s),
+- * so a held attack button is one burst.
++ * After an attack a walking fighter faces its aim until its next basic could
++ * come, so a held attack button is one burst at any champion's pace. `late`
++ * is for a next shot a frame or a snapshot behind; the whole wait since the
++ * attack's pose stays between `least` and `most` (ms).
+  */
+-export const WATCHES_AIM = 550;
++export const WATCHES_AIM = { late: 90, least: 350, most: 600 };
+ /** How far past a diagonal a new way has to be to turn to it (radians). */
+ export const CLEAR_TURN = (12 * Math.PI) / 180;
+ /** And for how long it has been so (ms). Your own fighter doesn't wait: it
+@@ -28,6 +29,9 @@ export interface FighterHeading {
+   walk?: number;
+   /** An attack's or a wind-up's pose shows. */
+   attacking: boolean;
++  /** Until the server lets it attack again (ms), 0 when it may now. The server
++   * counts in all that changes its pace: the mode, Kindle, a partner's gift. */
++  nextAttackIn: number;
+   /** Dashing: it goes head first. */
+   dashing: boolean;
+   /** You play it. */
+@@ -49,33 +53,43 @@ function offMiddle(view: Facing, angle: number) {
+ 
+ interface Drawn {
+   angle: number;
+-  /** Faces its aim until then, walking or not. */
+-  watchesUntil: number;
++  /** When its last attack's pose showed, and when its next basic could come. */
++  attackedAt: number;
++  nextAttackAt: number;
+   /** The view it is about to turn to, and since when. */
+   next?: { view: Facing; since: number };
+ }
+ 
+-export class SteadyFacing {
+-  /** `watchesAim` (ms): scripts/facing-clip compares others. */
+-  constructor(private readonly watchesAim = WATCHES_AIM) {}
++/** Until when it faces its aim, walking or not. */
++function watchesUntil({ attackedAt, nextAttackAt }: Drawn) {
++  const { late, least, most } = WATCHES_AIM,
++    wait = nextAttackAt + late - attackedAt;
++  return attackedAt + Math.min(most, Math.max(least, wait));
++}
+ 
++export class SteadyFacing {
+   private readonly drawn = new Map<string, Drawn>();
+ 
+   /** The angle to draw fighter `id` at, `now` on the clock its rig runs on. */
+   angleOf(id: string, now: number, heading: FighterHeading) {
+-    const { aim, walk, attacking, dashing, mine } = heading,
+-      last = this.drawn.get(id);
++    const { aim, walk, attacking, nextAttackIn, dashing, mine } = heading,
++      last = this.drawn.get(id),
++      // Your own attack shows before the server's word on the next one comes.
++      nextAttackAt =
++        nextAttackIn > 0 ? now + nextAttackIn : (last?.nextAttackAt ?? 0);
+     // An attack is drawn at its very aim, at once.
+     if (attacking || !last) {
+       const angle = attacking ? aim : (walk ?? aim);
+       this.drawn.set(id, {
+         angle,
+-        watchesUntil: attacking ? now + this.watchesAim : -Infinity,
++        attackedAt: attacking ? now : -Infinity,
++        nextAttackAt,
+       });
+       return angle;
+     }
++    last.nextAttackAt = nextAttackAt;
+     const goesItsWay =
+-      walk !== undefined && (dashing || now >= last.watchesUntil);
++      walk !== undefined && (dashing || now >= watchesUntil(last));
+     if (goesItsWay && dashing) {
+       last.angle = walk;
+       last.next = undefined;
+diff --git a/tests/unit/steady-facing.test.ts b/tests/unit/steady-facing.test.ts
+index be108a1d..1319396b 100644
+--- a/tests/unit/steady-facing.test.ts
++++ b/tests/unit/steady-facing.test.ts
+@@ -10,7 +10,13 @@ import {
+   WATCHES_AIM,
+   type FighterHeading,
+ } from "../../apps/client/src/battle/steady-facing";
+-import { CHARACTERS } from "../../packages/shared/src/index";
++import {
++  CHARACTERS,
++  ELEMENT_GIFTS,
++  STATUS_RULES,
++  basicInterval,
++  type MatchMode,
++} from "../../packages/shared/src/index";
+ 
+ const RIGHT = 0,
+   DOWN = Math.PI / 2,
+@@ -27,6 +33,7 @@ function views(ms: number, heading: (now: number) => Partial<FighterHeading>) {
+         steady.angleOf("a", now, {
+           aim: RIGHT,
+           attacking: false,
++          nextAttackIn: 0,
+           dashing: false,
+           mine: false,
+           ...heading(now),
+@@ -35,27 +42,79 @@ function views(ms: number, heading: (now: number) => Partial<FighterHeading>) {
+     );
+   return seen;
+ }
++/** The attack held, one every `interval` ms, walking the other way. */
++const held = (now: number, interval: number) => ({
++  walk: LEFT,
++  attacking: now % interval < RUN_THROUGH_AFTER.basic!,
++  nextAttackIn: interval - (now % interval),
++});
++const gift = ELEMENT_GIFTS.Electric!.value;
+ const turns = (seen: string[]) =>
+   seen.filter((view, i) => i && view !== seen[i - 1]).length;
+ 
+ describe("the way a fighter is drawn", () => {
+-  it("doesn't turn back between two shots of a burst, for any champion", () => {
+-    for (const { id, basic } of Object.values(CHARACTERS)) {
+-      const seen = views(6000, (now) => ({
+-        walk: LEFT,
+-        attacking: now % (basic.interval! * 1000) < RUN_THROUGH_AFTER.basic!,
++  it("doesn't turn back between two shots of a burst, for any champion at any pace", () => {
++    const modes: [MatchMode, number][] = [
++      ["duel", 2],
++      ["teams", 4],
++      ["ffa", 3],
++      ["ffa", 4],
++      ["ffa", 6],
++    ];
++    for (const champion of Object.values(CHARACTERS))
++      for (const [mode, players] of modes)
++        for (const pace of [1, STATUS_RULES.empowerInterval, gift])
++          for (const mine of [true, false]) {
++            const interval =
++                basicInterval(champion, false, mode, players) * 1000 * pace,
++              seen = views(6000, (now) => ({ ...held(now, interval), mine })),
++              who = `${champion.id}, ${mode} of ${players}, ${interval} ms`;
++            expect(turns(seen), who).toBe(0);
++            expect(seen[0], who).toBe("right");
++          }
++  });
++
++  it("holds your burst together though the server's word on it comes late", () => {
++    const interval = CHARACTERS.terradon.basic.interval! * 1000,
++      seen = views(6000, (now) => ({
++        ...held(now, interval),
++        // It hears of each attack 200 ms after it showed: its pose is over.
++        nextAttackIn:
++          now % interval < 200 ? 0 : interval - (now % interval) + 200,
++        mine: true,
+       }));
+-      expect(turns(seen), id).toBe(0);
+-      expect(seen[0], id).toBe("right");
+-    }
++    expect(turns(seen)).toBe(0);
++  });
++
++  it("goes its way sooner after a quick attack than after a slow one", () => {
++    const back = (id: "pyranda" | "terradon") => {
++      const interval = CHARACTERS[id].basic.interval! * 1000,
++        seen = views(1500, (now) => ({
++          walk: LEFT,
++          attacking: now < RUN_THROUGH_AFTER.basic!,
++          nextAttackIn: Math.max(0, interval - now),
++          mine: true,
++        }));
++      expect(turns(seen), id).toBe(1);
++      return seen.indexOf("left") * FRAME;
++    };
++    expect(back("pyranda")).toBeLessThan(540);
++    expect(back("terradon")).toBeGreaterThan(600);
++  });
++
++  it("goes its way if it never attacked, whatever the server says", () => {
++    for (const nextAttackIn of [-5000, 0, 400])
++      expect(new Set(views(500, () => ({ walk: LEFT, nextAttackIn })))).toEqual(
++        new Set(["left"]),
++      );
+   });
+ 
+   it("goes its way again once the burst is over", () => {
+     const seen = views(1500, (now) => ({ walk: LEFT, attacking: now < 100 }));
+     expect(turns(seen)).toBe(1);
+     const at = seen.indexOf("left") * FRAME;
+-    expect(at).toBeGreaterThan(WATCHES_AIM);
+-    expect(at).toBeLessThan(100 + WATCHES_AIM + MEANT_AFTER + 3 * FRAME);
++    expect(at).toBeGreaterThan(WATCHES_AIM.least);
++    expect(at).toBeLessThan(100 + WATCHES_AIM.least + MEANT_AFTER + 3 * FRAME);
+   });
+ 
+   it("faces an attack's aim and a dash's way in the same frame", () => {
+@@ -65,6 +124,7 @@ describe("the way a fighter is drawn", () => {
+           aim: RIGHT,
+           walk: LEFT,
+           attacking: false,
++          nextAttackIn: 0,
+           dashing: false,
+           mine: false,
+           ...heading,
+@@ -110,6 +170,7 @@ describe("the way a fighter is drawn", () => {
+       walkingLeft = {
+         aim: RIGHT,
+         attacking: false,
++        nextAttackIn: 0,
+         dashing: false,
+         mine: false,
+       };
+-- 
+2.43.0
+
+
+From 4a347e5315fa1ce17498a65eda795c675b0eec26 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 01:36:29 +0000
+Subject: [PATCH 5/5] Facing clip: the foe stands clear of your line, close-ups
+ keep names and leave the HUD out [skip ci]
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DkYiJte5r9cT6HXbg7CyQg
+---
+ scripts/facing-clip/README.md   | 1 -
+ scripts/facing-clip/close-up.py | 9 +++++----
+ scripts/facing-clip/fight.ts    | 6 +++---
+ scripts/facing-clip/options.ts  | 1 -
+ 4 files changed, 8 insertions(+), 9 deletions(-)
+
+diff --git a/scripts/facing-clip/README.md b/scripts/facing-clip/README.md
+index ffd71f72..02ac43fe 100644
+--- a/scripts/facing-clip/README.md
++++ b/scripts/facing-clip/README.md
+@@ -29,7 +29,6 @@ pose, walk and aim to `<NAME>.json`.
+ | `FILM=1`     | also `<NAME>.mp4` (needs ffmpeg), and its frames for `close-up.py`                                                                                                                                                                                                         |
+ | `LABEL`      | words for the close-up's corner                                                                                                                                                                                                                                            |
+ | `BEFORE=1`   | draws the angle as before `battle/steady-facing.ts`: the walking direction between two shots                                                                                                                                                                               |
+-| `HOLD`       | how long a fighter watches its aim after an attack, in ms, to compare                                                                                                                                                                                                      |
+ | `TRAIL=face` | draws trails behind the face, as before `skins/trail-back.ts`                                                                                                                                                                                                              |
+ 
+ `close-up.py` puts two filmed fights into one close-up, the first above the
+diff --git a/scripts/facing-clip/close-up.py b/scripts/facing-clip/close-up.py
+index fef21387..774be773 100644
+--- a/scripts/facing-clip/close-up.py
++++ b/scripts/facing-clip/close-up.py
+@@ -18,6 +18,7 @@ from PIL import Image
+ SCREEN, HALF = (844, 390), (844, 390)
+ FPS = 30
+ SCOREBOARD = 43  # how far down the screen it reaches
++BUTTONS = 572  # where they start, when you play
+ CALM = 0.12  # how much of the way to the fighters the view goes in a frame
+ 
+ 
+@@ -31,13 +32,13 @@ def view_centres(drawn, only):
+         yield at
+ 
+ 
+-def crop(path, centre, width):
++def crop(path, centre, width, right_edge):
+     picture = Image.open(path).convert("RGB")
+     scale = picture.width / SCREEN[0]
+     w, h = width * scale, width * HALF[1] / HALF[0] * scale
+-    x = min(max(centre[0] * picture.width - w / 2, 0), picture.width - w)
++    x = min(max(centre[0] * picture.width - w / 2, 0), right_edge * scale - w)
+     # A fighter's feet are its place; its name stands above. The scoreboard stays out.
+-    y = min(max(centre[1] * picture.height - h * 0.62, SCOREBOARD * scale), picture.height - h)
++    y = min(max(centre[1] * picture.height - h * 0.68, SCOREBOARD * scale), picture.height - h)
+     return picture.resize(HALF, Image.LANCZOS, box=(x, y, x + w, y + h))
+ 
+ 
+@@ -57,7 +58,7 @@ def main(out, top, bottom, file, width, first=0, last=None):
+     for n in range(int(first), int(last or len(centres))):
+         sheet = Image.new("RGB", (HALF[0], HALF[1] * 2))
+         for i, name in enumerate((top, bottom)):
+-            sheet.paste(crop(out / f"{name}-frames" / f"{n:04d}.jpg", centres[n], float(width)), (0, i * HALF[1]))
++            sheet.paste(crop(out / f"{name}-frames" / f"{n:04d}.jpg", centres[n], float(width), BUTTONS if mine else SCREEN[0]), (0, i * HALF[1]))
+             words = out / f"{name}.png"
+             if words.exists():
+                 mark = Image.open(words).convert("RGBA")
+diff --git a/scripts/facing-clip/fight.ts b/scripts/facing-clip/fight.ts
+index 9732e7e1..7665111c 100644
+--- a/scripts/facing-clip/fight.ts
++++ b/scripts/facing-clip/fight.ts
+@@ -75,9 +75,10 @@ export async function openFight(page: Page, o: Options) {
+       const people = a.players.filter((p: any) => !p.raidBoss);
+       // On the classic court, where nothing stands between them.
+       const spots: Record<string, number[][]> = {
++        // The foe stands below your line, clear of your name and the scoreboard.
+         person: [
+-          [200, 440],
+-          [450, 290],
++          [200, 330],
++          [410, 480],
+         ],
+         flee: [
+           [830, 350],
+@@ -145,7 +146,6 @@ export async function openFight(page: Page, o: Options) {
+       w.__begin = () => setInterval(play, 1000 / 30);
+       send();
+       const steady = scene.steadyFacing;
+-      if (o.drawn.hold !== undefined) steady.watchesAim = o.drawn.hold;
+       if (o.drawn.before && steady)
+         steady.angleOf = (_: string, _now: number, h: any) =>
+           h.attacking ? h.aim : (h.walk ?? h.aim);
+diff --git a/scripts/facing-clip/options.ts b/scripts/facing-clip/options.ts
+index 08658ef4..ea8a1d8b 100644
+--- a/scripts/facing-clip/options.ts
++++ b/scripts/facing-clip/options.ts
+@@ -34,6 +34,5 @@ export const OPTIONS = {
+   drawn: {
+     before: env.BEFORE === "1",
+     trailByFace: env.TRAIL === "face",
+-    hold: env.HOLD ? Number(env.HOLD) : undefined,
+   },
+ };
 -- 
 2.43.0
 
