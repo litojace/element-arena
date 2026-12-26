@@ -285,8 +285,8 @@ and all four must be none, in a duel, a 2v2, a free-for-all, a raid
 
 It also holds the recorded sounds to being there in time
 (`tests/visual/sheets-heard.ts`): when the loading screen lets go, the
-menus', the fight's, the courts' and the match's sheets, the raid boss's and
-every champion's skills (a climb's Echoes too) are decoded, and in the fight
+menus', the Plaza pitch's, the fight's, the courts' and the match's sheets, the
+raid boss's and every champion's skills (a climb's Echoes too) are decoded, and in the fight
 none is reached for that isn't. A sheet that is late says nothing by itself:
 the old synthesized sound plays in its place.
 On `main` before the change it failed in each PvP mode with the 36
