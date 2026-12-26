@@ -1,4 +1,5 @@
 import {
+  dot,
   flat,
   group,
   inTheAir,
@@ -88,11 +89,12 @@ export const back =
   };
 
 /**
- * In place of its crystals, on the layer the rig turns: ghost blades that
- * chase each other round it, more at each stage.
+ * In place of its crystals, on the layer the rig turns: little ghosts
+ * that chase each other round it, more at each stage.
  */
-const BLADE = "M-15 -1.6L8 -4.4L19 0L8 3.4L-15 1.6Z";
-export const ghostBlades = ({ dir, stage }: TailorView): TailoredLayer => ({
+const WISP =
+  "M-19 3Q-9 -8 5 -8Q16 -7 16 0Q16 7.6 5 7.6Q-1 7.6 -5 4Q-8 7 -12 3.4Q-15 4.6 -19 3Z";
+export const wisps = ({ dir, stage }: TailorView): TailoredLayer => ({
   keep: "",
   over: (k) => {
     const count = 2 + stage * 2,
@@ -116,9 +118,9 @@ export const ghostBlades = ({ dir, stage }: TailorView): TailoredLayer => ({
         ) +
           Array.from({ length: count }, (_, i) =>
             group(
-              k.form(BLADE, fill, line("M-13 0H15", "#ffffff", 1, 0.9)) +
-                line("M-15 -5V5M-15 0H-21", INK, 4.4) +
-                line("M-15 -4.4V4.4M-15 0H-20", IRON.light, 2),
+              k.form(WISP, fill, "") +
+                dot(6, -1.4, 1.5, 2, INK) +
+                dot(11.4, -1.4, 1.5, 2, INK),
               `translate(100 115) rotate(${(i * 360) / count + 20}) translate(0 -46)`,
             ),
           ).join(""),

@@ -6,7 +6,7 @@ import { lames, sabaton } from "../../armor/limbs";
 import { dressedChest } from "../../chest";
 import type { TailoredCostume } from "../../types";
 import { armor, pauldrons } from "./armor";
-import { back, ghostBlades } from "./gate";
+import { back, wisps } from "./gate";
 import { halberd } from "./halberd";
 import { headgear } from "./helm";
 import { INK, IRON, QUILT } from "./iron";
@@ -22,8 +22,8 @@ const GUARD = [
  * inside, a cell's door for a breastplate, keys at its belt, and the halberd
  * it walks its rounds with.
  *
- * - Stage I: the helm, the harness, the halberd, four ghost blades round it.
- * - Stage II: spikes on the eaves, pauldrons, a shroud, six blades.
+ * - Stage I: the helm, the harness, the halberd, four ghost wisps round it.
+ * - Stage II: spikes on the eaves, pauldrons, a shroud, six wisps.
  * - Stage III: the gate itself stands behind it; a flame in the helm's ring.
  */
 export const SPECTRAL_WARDEN: TailoredCostume = {
@@ -43,7 +43,7 @@ export const SPECTRAL_WARDEN: TailoredCostume = {
       legL: { over: (k) => sabaton(k, "shoe", side ? 88 : 83, IRON) },
       legR: { over: (k) => sabaton(k, "shoe", side ? 112 : 117, IRON) },
       tail: { over: (k) => lames(k, "tg", AURALYNX_TAIL, GUARD, IRON) },
-      wings: ghostBlades(view),
+      wings: wisps(view),
       ...dressedChest(view, {
         garment: armor(view),
         shoulders: pauldrons(view),

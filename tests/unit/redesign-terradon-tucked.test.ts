@@ -5,9 +5,15 @@ import { POLISHED } from "../../apps/client/src/champion-redesign/plush/index";
 import { framed } from "../../apps/client/src/champion-redesign/frame";
 import { useRedesign } from "../../apps/client/src/champion-redesign/registry";
 import { creatureLayers } from "../../apps/client/src/creature-design";
+import { measuredBox } from "../../apps/client/src/animation/rig-bounds";
+import { previewUntailored } from "../../apps/client/src/skins/tailored/preview";
+import "../../apps/client/src/skins/tailored/index";
 import { fakeRig } from "./fake-rig";
 
-afterEach(() => useRedesign("terradon", null));
+afterEach(() => {
+  previewUntailored("terradon-goldmend", false);
+  useRedesign("terradon", null);
+});
 
 /** The points a path goes through and bends toward, in its own order. */
 const pointsOf = (d: string) =>
@@ -108,9 +114,32 @@ describe("Terradon 2.0 tucked in its shell, side on", () => {
   );
 });
 
+// The redrawn Mythicals wear a shell of their own: the wall and the mountain
+// were a cut half too, all behind where Terradon had stood.
+it.each(
+  ["world-shell", "goldmend"].flatMap((skin) =>
+    [1, 2, 3].map((stage) => [skin, stage] as const),
+  ),
+)(
+  "reaches as far in front of the middle as a shell does (%s, %i)",
+  (skin, stage) => {
+    useRedesign("terradon", POLISHED.terradon!);
+    const own = measuredBox("terradon", "left", "wings")!,
+      [x, , width] = measuredBox(
+        `terradon~terradon-${skin}~${stage}`,
+        "left",
+        "wings",
+      )!,
+      [middle] = POLISHED.terradon!.tuckedShell!.foot;
+    expect(middle - x).toBeGreaterThan((middle - own[0]) * 0.9);
+    expect(x + width - middle).toBeGreaterThan((middle - own[0]) * 0.9);
+  },
+);
+
 // Its porcelain window is set in the middle of the shell. Once the shell went
 // on under the body, that middle was half hidden behind the arm.
-it("keeps the Goldmend's window on what shows of the shell side on", () => {
+it("keeps the older Goldmend's window on what shows of the shell side on", () => {
+  previewUntailored("terradon-goldmend", true);
   useRedesign("terradon", POLISHED.terradon!);
   const { wings } = creatureLayers("terradon", "left", "normal", {
       skin: "terradon-goldmend",

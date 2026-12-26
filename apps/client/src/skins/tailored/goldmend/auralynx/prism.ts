@@ -26,7 +26,7 @@ const fan = (stage: number) => {
   }).join("");
 };
 /** `ray`: the white light going in; in profile the chin is there. */
-const reliquary = (k: Kit, stage: number, ray: boolean) =>
+const prism = (k: Kit, stage: number, ray: boolean) =>
   group(fan(stage), "scale(-1 1)") +
   (ray
     ? line("M34 -13L7 -2", INK, 5.4) + line("M34 -13L7 -2", "#ffffff", 3)
@@ -75,7 +75,7 @@ export const firstPrism =
         goldRod(`M0 15V${-staff}`, INK, 5) +
           line("M-3 -9L3 -12M-3 -4L3 -7M-3 1L3 -2M-3 6L3 3", WARE.pool, 1.6) +
           group(
-            reliquary(k, stage, dir !== "left"),
+            prism(k, stage, dir !== "left"),
             `translate(0 ${-staff}) rotate(${-lean * (1 - UPRIGHT)}) scale(${size * out} ${size}) translate(0 -17)`,
           ),
         `${at} rotate(${lean})`,

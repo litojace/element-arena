@@ -43,7 +43,7 @@ export const armor = (view: TailorView) => (k: Kit) =>
       keys(
         view.stage,
         dir === "left"
-          ? "translate(116 158)"
+          ? "translate(121 158)"
           : dir === "up"
             ? "translate(72 158)"
             : "translate(128 158)",
