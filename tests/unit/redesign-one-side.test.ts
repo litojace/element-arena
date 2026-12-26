@@ -116,7 +116,6 @@ const FINE: Record<string, [why: string, ...paints: string[]]> = {
   ],
   "halcyra-nova-vanguard": ["a fold of the coat's hem", "#132349"],
   "terradon-arirang": ["a fleck of moss on speckled stone", "#9ae07a"],
-  "duskveil-astral-court": [GLINTS, "#e6c46a"],
   "duskveil-goldmend": [GLINTS, "#f0d68a"],
   "astrabun-wa-no-kokoro": ["ears of wheat printed on the robe", "#e8d08a"],
   "mystowl-wa-no-kokoro": [
@@ -216,6 +215,19 @@ const FINE: Record<string, [why: string, ...paints: string[]]> = {
   "astrabun-neon-campus": [FOLDS, "#151a48"],
   "mossloth-sky-pirates": [MOSS, "#ffffff"],
   "mossloth-sun-dynasty": [MOSS, "#ffffff"],
+  "voltkit-astral-court": [FOLDS, "#0b1236"],
+  "cindrake-astral-court": [FOLDS, "#0b1236"],
+  "tidefin-astral-court": [FOLDS, "#0b1236"],
+  "auralynx-astral-court": [FOLDS, "#0b1236"],
+  "mystowl-astral-court": [FOLDS, "#0b1236"],
+  "coilemur-astral-court": [FOLDS, "#0b1236"],
+  "pyranda-astral-court": [FOLDS, "#0b1236"],
+  "glacelle-astral-court": [FOLDS, "#0b1236"],
+  "astrabun-astral-court": [FOLDS, "#0b1236"],
+  "wombolder-astral-court": [FOLDS, "#0b1236"],
+  "shadopus-astral-court": [FOLDS, "#0b1236"],
+  "pangrove-astral-court": [FOLDS, "#0b1236"],
+  "mossloth-astral-court": [FOLDS, "#0b1236"],
 };
 
 /** The same for the bodies themselves: marks and lights, not parts. */

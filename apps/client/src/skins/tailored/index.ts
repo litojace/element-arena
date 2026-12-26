@@ -1,5 +1,6 @@
 import { ALMA_MEXICANA } from "./alma-mexicana";
 import { ARIRANG } from "./arirang";
+import { ASTRAL_COURT } from "./astral-court";
 import { offerTailored } from "./preview";
 import { HERO_SQUAD } from "./hero-squad";
 import { RAINY_DAY } from "./rainy-day";
@@ -144,6 +145,7 @@ for (const [skin, costume] of Object.entries({
   ...SKY_PIRATES,
   ...RAINY_DAY,
   ...WAYFARER,
+  ...ASTRAL_COURT,
   ...GRAND_PRIX,
   ...HERO_SQUAD,
   ...SINGLES,
