@@ -906,10 +906,10 @@ index 00000000..134d0eb8
 +  "M0 -10Q7 -10 7 -3.4Q7 0.6 3.6 2.6L6 12H-6L-3.6 2.6Q-7 0.6 -7 -3.4Q-7 -10 0 -10Z";
 diff --git a/apps/client/src/skins/tailored/void/pangrove/armor.ts b/apps/client/src/skins/tailored/void/pangrove/armor.ts
 new file mode 100644
-index 00000000..06b8f9a4
+index 00000000..6cc3898c
 --- /dev/null
 +++ b/apps/client/src/skins/tailored/void/pangrove/armor.ts
-@@ -0,0 +1,79 @@
+@@ -0,0 +1,84 @@
 +import { group, mirrored } from "../../../../champion-redesign/kit";
 +import { harness, type BreastCut } from "../../armor/harness";
 +import { plate, rivets, rune } from "../../armor/steel";
@@ -933,7 +933,8 @@ index 00000000..06b8f9a4
 +    );
 +  return dir === "left"
 +    ? one("lb", 111, 14, false) + one("la", 80, -8, true)
-+    : one("la", 76, -18, false) + one("lc", 124, 18, false) +
++    : one("la", 76, -18, false) +
++        one("lc", 124, 18, false) +
 +        one("lb", 100, 0, true);
 +};
 +export const armor =
@@ -955,7 +956,8 @@ index 00000000..06b8f9a4
 +            ? "translate(87 148) scale(.42 .6)"
 +            : "translate(100 149) scale(.6)",
 +        ),
-+      back: (k) => rune(THORN, "M100 150Q92 141 90 128M100 150Q108 141 110 128", 1.2),
++      back: (k) =>
++        rune(THORN, "M100 150Q92 141 90 128M100 150Q108 141 110 128", 1.2),
 +      hung: skirt,
 +    });
 +
@@ -971,7 +973,10 @@ index 00000000..06b8f9a4
 +        leafPlate(k, `${name}v`),
 +        "translate(126 124) rotate(72) scale(.84 .94)",
 +      )) +
-+  group(leafPlate(k, `${name}l`), "translate(113 119) rotate(112) scale(1 .96)") +
++  group(
++    leafPlate(k, `${name}l`),
++    "translate(113 119) rotate(112) scale(1 .96)",
++  ) +
 +  plate(
 +    k,
 +    `${name}k`,
@@ -991,14 +996,14 @@ index 00000000..06b8f9a4
 +      : pauldron(k, "pr", stage) + mirrored(pauldron(k, "pl", stage));
 diff --git a/apps/client/src/skins/tailored/void/pangrove/burr.ts b/apps/client/src/skins/tailored/void/pangrove/burr.ts
 new file mode 100644
-index 00000000..4a58b3f1
+index 00000000..da6e7d18
 --- /dev/null
 +++ b/apps/client/src/skins/tailored/void/pangrove/burr.ts
-@@ -0,0 +1,113 @@
+@@ -0,0 +1,115 @@
 +import { flat, group } from "../../../../champion-redesign/kit";
 +import { plate, rivets } from "../../armor/steel";
 +import type { Kit, TailoredLayers, TailorView } from "../../types";
-+import { bract, THORN, tuft } from "./thorn";
++import { bract, brush, THORN } from "./thorn";
 +
 +/**
 + * A thistle for a helm: a cap of scales, each with its thorn, the ones by the
@@ -1052,7 +1057,12 @@ index 00000000..4a58b3f1
 +  left: "translate(102 53) rotate(6)",
 +  up: "translate(100 53)",
 +};
-+const TALL = [31, 35, 39] as const;
++/** Fuller at each stage. */
++const BRUSH = [
++  { root: 15, half: 23, tall: 32, count: 12 },
++  { root: 17, half: 28, tall: 36, count: 14 },
++  { root: 19, half: 34, tall: 40, count: 16 },
++] as const;
 +const STUDS = {
 +  down: [
 +    [66, 78.6],
@@ -1080,10 +1090,7 @@ index 00000000..4a58b3f1
 +};
 +export const headgear = ({ dir, stage }: TailorView): TailoredLayers => {
 +  const plume = (k: Kit) =>
-+    group(
-+      tuft(k, "plume", TALL[stage - 1]!, { spread: 40 + stage * 10 }),
-+      PLUME[dir],
-+    );
++    group(brush(k, "plume", BRUSH[stage - 1]!), PLUME[dir]);
 +  return {
 +    head: {
 +      ...(dir === "up" && { keep: "" }),
@@ -1186,10 +1193,10 @@ index 00000000..5ce4face
 +      : fromBehindToo(dir, group(fan(k, ROUND), "translate(100 138)"));
 diff --git a/apps/client/src/skins/tailored/void/pangrove/index.ts b/apps/client/src/skins/tailored/void/pangrove/index.ts
 new file mode 100644
-index 00000000..02c782a6
+index 00000000..2cb29d4a
 --- /dev/null
 +++ b/apps/client/src/skins/tailored/void/pangrove/index.ts
-@@ -0,0 +1,45 @@
+@@ -0,0 +1,48 @@
 +import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
 +import { armoredArms } from "../../armor/arms";
 +import { gorget } from "../../armor/harness";
@@ -1215,14 +1222,17 @@ index 00000000..02c782a6
 +  whole: true,
 +  headdress: true,
 +  dress(view) {
-+    const side = view.dir === "left";
-+    return {
-+      ...armoredArms(view, {
++    const side = view.dir === "left",
++      arms = armoredArms(view, {
 +        poses: ARM_POSES.pangrove,
 +        sleeve: { fabric: COAT, ink: INK, ease: [1.6, 1.6, 1.4] },
 +        steel: THORN,
 +        weapon: shears(view),
-+      }),
++      });
++    return {
++      ...arms,
++      // Its long claws would come out under the near glove.
++      ...(side && { armR: { ...arms.armR, keep: "" } }),
 +      ...headgear(view),
 +      legL: { over: (k) => sabaton(k, "shoe", side ? 88 : 83, THORN) },
 +      legR: { over: (k) => sabaton(k, "shoe", side ? 112 : 117, THORN) },
@@ -1309,10 +1319,10 @@ index 00000000..4eeee62e
 +};
 diff --git a/apps/client/src/skins/tailored/void/pangrove/thorn.ts b/apps/client/src/skins/tailored/void/pangrove/thorn.ts
 new file mode 100644
-index 00000000..8f7a7505
+index 00000000..8a7a90b9
 --- /dev/null
 +++ b/apps/client/src/skins/tailored/void/pangrove/thorn.ts
-@@ -0,0 +1,102 @@
+@@ -0,0 +1,120 @@
 +import { flat, group, line } from "../../../../champion-redesign/kit";
 +import { plate, type Steel } from "../../armor/steel";
 +import { fabric } from "../../fabric";
@@ -1334,43 +1344,61 @@ index 00000000..8f7a7505
 +  deep: "#1c170e",
 +});
 +const n = (v: number) => +v.toFixed(1);
++interface Brush {
++  /** Half as wide at its root, and at its ends. */
++  root: number;
++  half: number;
++  tall: number;
++  /** How many bristles across. */
++  count: number;
++}
 +/**
-+ * The brush of a thistle, growing up from (0, 0): fine bristles, `spread`
-+ * degrees to each side, dark at the root and glowing at their ends.
++ * The brush of a thistle, growing up from (0, 0): fine straight bristles packed
++ * close, like a shaving brush, dark at the root and glowing at their ends.
 + */
-+export const tuft = (
++export const brush = (
 +  k: Kit,
 +  name: string,
-+  r: number,
-+  { spread = 62, count = 9 } = {},
++  { root, half, tall, count }: Brush,
 +) => {
-+  const points = Array.from({ length: count * 2 - 1 }, (_, i) => {
-+    const a = ((-spread + (i * spread) / (count - 1)) * Math.PI) / 180,
-+      out = i % 2 ? r * 0.72 : r * (i % 4 ? 0.93 : 1);
-+    return [n(Math.sin(a) * out), n(-Math.cos(a) * out)] as const;
-+  });
-+  const bristles = points
-+    .filter((_, i) => i % 2 === 0)
-+    .map(([x, y]) => `M${n(x * 0.3)} ${n(y * 0.3)}L${n(x * 0.8)} ${n(y * 0.8)}`)
-+    .join("");
++  const tip = (i: number, share = 1): readonly [number, number] => {
++    const u = (2 * i) / (count - 1) - 1;
++    return [
++      n(u * half * share),
++      n(-tall * (1 - 0.34 * u * u) * share * (i % 2 ? 0.92 : 1)),
++    ];
++  };
++  const ends = Array.from({ length: count }, (_, i) => {
++    const [x, y] = tip(i),
++      [nx, ny] = tip(Math.min(i + 0.5, count - 1));
++    return i === count - 1 ? `${x} ${y}` : `${x} ${y}L${n(nx)} ${n(ny * 0.84)}`;
++  }).join("L");
++  const bristles = Array.from({ length: count - 1 }, (_, i) => {
++    const u = (2 * (i + 0.5)) / (count - 1) - 1,
++      [x, y] = tip(i + 0.5, 0.8);
++    return `M${n(u * root * 0.9)} ${n(-tall * 0.1)}Q${n(u * root * 1.2)} ${n(-tall * 0.45)} ${x} ${y}`;
++  }).join("");
 +  return k.form(
-+    `M${n(-r * 0.24)} 0L${points.map((p) => p.join(" ")).join("L")}L${n(r * 0.24)} 0Z`,
-+    k.radial(
++    `M${-root} 2Q${n(-root * 1.15)} ${n(-tall * 0.36)} ${ends}Q${n(root * 1.15)} ${n(-tall * 0.36)} ${root} 2Z`,
++    k.linear(
 +      name,
-+      [0, 0, r],
++      [0, 0, 0, -tall],
 +      [
 +        [0, "#1c3a14"],
-+        [0.42, "#3f9a22"],
-+        [0.76, THORN.rune],
++        [0.3, "#3f9a22"],
++        [0.72, THORN.rune],
 +        [1, THORN.hot],
 +      ],
 +    ),
-+    line(bristles, "#173a10", 1.5, 0.7),
++    line(bristles, "#1b4a10", 1.3, 0.75),
 +  );
 +};
 +/** A thistle on its neck at (0, 0): the scaly bulb and the brush. */
 +export const thistle = (k: Kit, name: string) =>
-+  group(tuft(k, `${name}t`, 25, { spread: 54, count: 7 }), "translate(0 -15)") +
++  group(
++    brush(k, `${name}t`, { root: 8.4, half: 16, tall: 24, count: 8 }),
++    "translate(0 -17)",
++  ) +
 +  plate(
 +    k,
 +    `${name}b`,
