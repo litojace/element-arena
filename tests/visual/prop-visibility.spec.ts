@@ -24,6 +24,17 @@ const LESS: Record<string, number> = {
   // A longbow as tall as the body, slung along its side: from the front
   // its limbs show above and below the arm (37%).
   "halcyra-wa-no-kokoro down": 0.3,
+  // Tied flat on the back: from the front its wing tips and tail show past
+  // the body.
+  "halcyra-hua-yun down": 0.4,
+  // Slung across the back: the hilt shows over one shoulder, the foot under
+  // the other arm.
+  "shadopus-hua-yun down": 0.4,
+  // In the far paw in profile, behind the head of its own mallet.
+  "astrabun-hua-yun left": 0.5,
+  "astrabun-hua-yun right": 0.5,
+  // Its wings hang over both paws from behind.
+  "lumoth-hua-yun up": 0,
 };
 
 test("props carried over the shoulder stay in sight in every view", async ({

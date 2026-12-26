@@ -35,7 +35,7 @@ const skewer = (dir: "down" | "left") => (k: Kit) =>
   );
 /** On its back, the pole under the scarf: past the head, over it from behind. */
 const STAND: Record<RedesignView, { foot: Pt; lean: number; pole: number }> = {
-  down: { foot: [100, 150], lean: -42, pole: 66 },
+  down: { foot: [100, 150], lean: -42, pole: 74 },
   left: { foot: [112, 148], lean: 30, pole: 82 },
   up: { foot: [98, 152], lean: 42, pole: 68 },
 };

@@ -38,7 +38,7 @@ export const HALCYRA: TailoredCostume = {
       },
     }),
     ...(view.dir === "left" && {
-      wings: { over: kite({ at: [140, 112], turn: 14, wide: 0.5 }) },
+      wings: { over: kite({ at: [142, 112], turn: 14, wide: 0.5 }) },
     }),
   }),
 };

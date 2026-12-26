@@ -15,14 +15,17 @@ export const WORN_ON_THE_FACE: Readonly<Record<string, string>> = {
   ),
   "auralynx-celestial-sage":
     "the pauldrons' spikes pass before the tips of the cheek fur",
+  "auralynx-hua-yun": "the ends of its headband hang on the cheek fur",
   "cindrake-starlight-idol": "a headset mic",
   "coilemur-alma-mexicana": "the scarf that hangs from its crown",
+  "duskveil-hua-yun": "the bound rim of its hood, round the face",
   "glacelle-stars-stripes": "the shawl that hangs from its head",
   "halcyra-hero-squad": "a targeting eyepiece",
   "mossloth-hon-viet": "round glasses on a cord",
   "mossloth-starlight-idol": "headphones over the ears",
   "mystowl-hon-viet": "the tassel of its hat",
   "mystowl-neon-campus": "round glasses",
+  "pangrove-hua-yun": "the cords of its bamboo hat, down the cheeks",
   "shadopus-grand-prix": "a headset mic",
   "shadopus-hon-viet":
     "an opera general's face paint, and the helmet's guard round the cheek",
