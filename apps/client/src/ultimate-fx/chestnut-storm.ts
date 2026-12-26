@@ -244,9 +244,9 @@ function fireTrail(
   });
   // One fire, streaming up off it: it wraps the burr and is torn away above.
   flamesTogether(fx, [
-    burns(-9, 52, 70, 1),
-    burns(10, 48, 62, 2),
-    burns(0, 62, 118, 3),
+    burns(-9, 58, 66, 1),
+    burns(10, 54, 58, 2),
+    burns(0, 72, 100, 3),
   ]);
 }
 
@@ -369,24 +369,43 @@ function firesOut(
     tones: FIRE,
     alpha: 0.95 * fade,
   });
-  // The front of it, and what still burns behind: low, so whoever is in it shows.
-  for (const [share, tall, apart] of [
-    [0.93, 58, 34],
-    [0.5, 34, 40],
-  ])
-    fireRing(fx, {
-      x,
-      y,
-      r: r * out * share,
-      squash: SQ,
-      tall,
-      high: stands * (0.35 + 0.65 * fade),
-      apart,
-      seed: seed + share,
-      time: fx.reduced ? 0 : t * 1000,
-      tones: FIRE,
-      alpha: smoothstep(0, 0.35, fade),
-    });
+  const time = fx.reduced ? 0 : t * 1000,
+    alpha = smoothstep(0, 0.35, fade),
+    high = stands * (0.35 + 0.65 * fade);
+  fireRing(fx, {
+    x,
+    y,
+    r: r * out * 0.92,
+    squash: SQ,
+    tall: 62,
+    high,
+    apart: 30,
+    seed,
+    time,
+    tones: FIRE,
+    alpha,
+  });
+  // Inside, flames stand here and there: whoever is in it shows between them.
+  const spots = fx.lavish ? 6 : 3;
+  flamesTogether(
+    fx,
+    Array.from({ length: spots }, (_, i) => {
+      const a = ((i + 0.6 * hash(seed + i)) / spots) * TAU,
+        away = r * out * (0.34 + 0.24 * hash(seed + i * 3)),
+        foot = y + Math.sin(a) * away * SQ;
+      return {
+        x: x + Math.cos(a) * away,
+        y: foot,
+        wide: 44 + 18 * hash(seed + i * 5),
+        tall: (34 + 26 * hash(seed + i * 7)) * high,
+        seed: seed + i * 2.1,
+        time,
+        tones: FIRE,
+        alpha,
+        depth: fx.standDepth(foot),
+      };
+    }).sort((p, q) => p.y - q.y),
+  );
 }
 
 /** One quarter of a husk: which, and the way it falls. */

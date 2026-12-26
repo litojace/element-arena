@@ -95,7 +95,8 @@ export function drawCrown(
           seed: id + i,
           time: stage.sway * 1000,
           tones: LANTERN_FIRE,
-          turn: Math.cos(a) * 0.45,
+          turn: Math.cos(a) * 0.3,
+          alpha: smooth(high / 0.4),
           depth: stage.fx.standDepth(foot),
         };
       }).sort((p, q) => p.y - q.y),

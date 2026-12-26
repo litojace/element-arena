@@ -54,7 +54,9 @@ export const living = [
 float heat(vec2 s){
  vec2 p=s*vec2(1.,1.22);float r=length(p)/106.,a=atan(p.y,p.x);
  vec2 q=p*.05+20.;q+=(vec2(loops(q*.7+vec2(0.,uT*4.),vec2(64.,4.)),loops(q*.7+vec2(9.,-uT*4.),vec2(64.,4.)))-.5)*1.7;
- float n=loops(q,vec2(64.))*.6+loops(q*2.3+7.,vec2(64.))*.4,f=min((1.-r)*5.,.62)+(n-.5)*1.7-.1;
+ float n=loops(q,vec2(64.))*.6+loops(q*2.3+7.,vec2(64.))*.4,f=min((1.-r)*4.,.5)+(n-.5)*1.9-.12;
  if(f<=0.||r>.99)return -1.;
- float v=.2+f*.85;return mix(v,tones(v,5.,.5),.7);}` }),
+ // Deep red coals, and the glow that runs in the seams between them.
+ float seam=1.-smoothstep(0.,.075,abs(n-.52)),v=.1+min(f,.8)*.32+seam*.42*smoothstep(.0,.3,f);
+ return mix(v,tones(v,6.,.5),.6);}` }),
 ];

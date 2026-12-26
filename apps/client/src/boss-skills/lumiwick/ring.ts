@@ -10,7 +10,7 @@ import type { Landing } from "../kit/landings";
 import { clamp, hash, mix, smooth, TAU } from "../kit/motion";
 import type { Stage } from "../kit/stage";
 import type { Gone, Thing } from "../kit/vanished";
-import { flamesTogether, type Flame } from "../../fire/burning";
+import { flamesTogether, onWall, type Flame } from "../../fire/burning";
 import { LANTERN_FIRE } from "../../fire/fight-fire";
 import { drawFlame, FOOT } from "./lantern";
 import { LANTERN } from "./palette";
@@ -98,12 +98,17 @@ function drawWreath(
         tones: LANTERN_FIRE,
         depth: stage.fx.standDepth(f.y + 6),
       };
+    const wall = onWall(f.a);
     // The wax burns all along; here and there a candle stands up out of it.
     burning.push({
       ...at,
-      wide: (stage.low ? 96 : 76) * (0.85 + 0.4 * hash(f.seed * 3)) * Math.min(1, size),
-      tall: FLAME * size * 0.72,
-      turn: Math.cos(f.a) * 0.2,
+      wide:
+        (stage.low ? 96 : 76) *
+        (0.85 + 0.4 * hash(f.seed * 3)) *
+        Math.min(1, size) *
+        wall.wide,
+      tall: FLAME * size * 0.72 * wall.tall,
+      turn: Math.cos(f.a) * 0.1,
     });
   }
   burning.sort((p, q) => p.y - q.y);

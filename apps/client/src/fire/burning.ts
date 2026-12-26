@@ -13,6 +13,9 @@ const BEATS = 10,
 const TUFT = { wide: 88, tall: 78 },
   TONGUE = { wide: 42, tall: 88 },
   COLUMN = { half: 40, lap: 200 };
+/** A flame is never flatter than this (width by height): one that sinks also
+ * narrows, as a dying fire does, and is not squashed on the floor. */
+const FLATTEST = 1.25;
 /** One picture over the one before it at the same depth. */
 const LATER = 1e-12;
 /** Clearly under or over a layer, and still inside of its step. */
@@ -85,7 +88,7 @@ export function flamesTogether(fx: Fx, flames: readonly Flame[], under = 0) {
       fx,
       `tuft-${hash(f.seed * 2.3) < 0.5 ? "a" : "b"}${ink}-${beat(f.time, f.seed)}`,
       { ...f, depth },
-      (way(f.seed) * f.wide) / TUFT.wide,
+      (way(f.seed) * Math.min(f.wide, f.tall * FLATTEST)) / TUFT.wide,
       f.tall / TUFT.tall,
     );
   };
@@ -110,6 +113,15 @@ export interface Ring {
   tones: FireTones;
   alpha?: number;
 }
+/**
+ * How a flame of a wall stands at `a` round a ring, by its share of width and
+ * height: on the ring's sides the wall runs away from the eye, so its flames
+ * are slim there and each covers the foot of the one behind.
+ */
+export const onWall = (a: number) => {
+  const side = Math.abs(Math.cos(a)) ** 1.5;
+  return { wide: 1 - 0.42 * side, tall: 1 + 0.3 * side };
+};
 /** A ring of fire: one low wall, its crest never level. */
 export function fireRing(fx: Fx, o: Ring) {
   const { high = 1, alpha = 1 } = o,
@@ -124,17 +136,18 @@ export function fireRing(fx: Fx, o: Ring) {
         0.8 +
         0.3 * Math.sin(a * 3 + o.time / 310 + o.seed) +
         0.2 * Math.sin(a * 7 - o.time / 190),
-      own = 0.62 + 0.75 * hash(o.seed + i * 5.7);
+      own = 0.7 + 0.65 * hash(o.seed + i * 5.7),
+      wall = onWall(a);
     flames.push({
       x: o.x + Math.cos(a) * o.r,
       y: y + 3,
-      wide: apart * (1.9 + 0.6 * hash(i * 2.9 + o.seed)),
-      tall: o.tall * high * swell * own,
+      wide: apart * (1.9 + 0.6 * hash(i * 2.9 + o.seed)) * wall.wide,
+      tall: o.tall * high * swell * own * wall.tall,
       seed: o.seed + i * 1.37,
       time: o.time,
       tones: o.tones,
       alpha,
-      turn: Math.cos(a) * 0.16,
+      turn: Math.cos(a) * 0.1,
       depth: fx.standDepth(y + 3),
     });
   }
