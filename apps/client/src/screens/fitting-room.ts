@@ -44,6 +44,7 @@ import {
   type ShopSection,
 } from "./fitting-room-view";
 import type { FitPlace } from "./fit-places";
+import { loadWatched, markWatched, pressPlaysOwn } from "./own-scene-mark";
 import { mountFitStage } from "./fit-stage";
 import {
   PETS,
@@ -276,7 +277,8 @@ export function openFittingRoom(
   // Over the Plaza no rail stands beside it: its own Shop | Wardrobe tabs.
   view.places = !!options.host;
   const low = lowGraphics();
-  let seen = seenDay();
+  let seen = seenDay(),
+    watched: ReadonlySet<string> = loadWatched();
   // A phone held sideways gets the one-fighter Mythic Hall; turning a
   // tablet or resizing a window across the line redraws it.
   const compactQuery = matchMedia("(max-height: 500px)");
@@ -284,6 +286,7 @@ export function openFittingRoom(
     ...hooks.data(),
     low,
     seenDay: seen,
+    watched,
     compact: compactQuery.matches,
   });
   const onCompact = () => render();
@@ -1156,12 +1159,13 @@ export function openFittingRoom(
     } else if (d.fitPlay) {
       view.action =
         view.action === d.fitPlay ? "idle" : (d.fitPlay as FitView["action"]);
-      // A Mythical's ultimate is its Stage III effect: show that stage, as
-      // the stage buttons do (Equip saves it if reached; Revert undoes it).
-      if (view.action === "ultimate") {
-        const shown = stageOutfit(view, data()).skin?.skin;
-        if (shown) view.tryOn.champion = shown;
-        view.stage = 3;
+      if (view.action !== "idle") {
+        const { skin, look } = stageOutfit(view, data()),
+          own = pressPlaysOwn(view.action, {
+            skin: skin?.skin,
+            worn: look[view.action],
+          });
+        if (own) watched = markWatched(watched, own);
       }
       render();
       playAction();

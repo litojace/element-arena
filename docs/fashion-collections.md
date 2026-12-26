@@ -196,8 +196,9 @@ below a Mythical (Awakening, rune circle and seal, gate, signature strike):
   flickers in its star lantern (with the ambient budget). A held prop that
   moves (the Moonsail Bosun's flag) needs its own rig part: an overlay
   drifted off the sail and crossed the face, so it was left out.
-- **The Shop** plays a Legendary's ultimate too (the fitting room's
-  Ultimate button, as a Mythical has), so a buyer sees the motif.
+- **The Shop** doesn't play ultimates (owner, 26 Dec: "shop cũng ko có bán
+  cái này nên ko cần xem"): its stage has Entrance and Victory, marked where
+  the skin brings its own (`screens/own-scene-mark.ts`).
 
 Measured (alone, on the cloud container): four Legendaries casting and
 ulting together in free-for-all at High (`battle-performance` pvp4,
