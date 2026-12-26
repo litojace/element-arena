@@ -54,8 +54,10 @@ export const broadHat = (k: Kit, dir: RedesignView, hat: BroadHat) => {
     [y - crown * 0.45, m - half * 0.95, m + half * 0.95, 4],
     [y, m - half, m + half, 6],
   ]);
+  // Low enough that the side runs on into the top without a corner.
+  const shoulder = n(peak + Math.max(crown * 0.3, 12.5));
   const x = (share: number) => n(m + half * share);
-  const crownShape = `M${x(-1)} ${y + 2}C${x(-1)} ${n(y - crown * 0.4)} ${x(-top - 0.06)} ${n(peak + crown * 0.3)} ${x(-top * 0.94)} ${n(peak + 6)}Q${x(-top * 0.8)} ${peak} ${m} ${n(peak - 1)}Q${x(top * 0.8)} ${peak} ${x(top * 0.94)} ${n(peak + 6)}C${x(top + 0.06)} ${n(peak + crown * 0.3)} ${x(1)} ${n(y - crown * 0.4)} ${x(1)} ${y + 2}Q${m} ${n(y + 13)} ${x(-1)} ${y + 2}Z`;
+  const crownShape = `M${x(-1)} ${y + 2}C${x(-1)} ${n(y - crown * 0.4)} ${x(-top - 0.06)} ${shoulder} ${x(-top * 0.94)} ${n(peak + 6)}Q${x(-top * 0.8)} ${peak} ${m} ${n(peak - 1)}Q${x(top * 0.8)} ${peak} ${x(top * 0.94)} ${n(peak + 6)}C${x(top + 0.06)} ${shoulder} ${x(1)} ${n(y - crown * 0.4)} ${x(1)} ${y + 2}Q${m} ${n(y + 13)} ${x(-1)} ${y + 2}Z`;
   const lip = `M${n(m - reach)} ${n(y + left)}C${n(m - reach + 7)} ${n(y + left + 6)} ${n(m - half * 0.7)} ${n(y + LIP)} ${m} ${n(y + LIP)}C${n(m + half * 0.7)} ${n(y + LIP)} ${n(m + reach - 7)} ${n(y + right + 6)} ${n(m + reach)} ${n(y + right)}`;
   const brimShape = `${lip}C${n(m + reach - 8)} ${n(y + right - 5)} ${n(m + half * 0.8)} ${n(y - FAR)} ${m} ${n(y - FAR)}C${n(m - half * 0.8)} ${n(y - FAR)} ${n(m - reach + 8)} ${n(y + left - 5)} ${n(m - reach)} ${n(y + left)}Z`;
   const bandAt = y - band.wide / 2 - 2;

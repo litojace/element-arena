@@ -20,7 +20,14 @@ if (!out || champions.some((id) => !CHARACTERS[id]))
 
 const WHOLE = "-14 -26 228 222",
   /** The paws, in units of the art; from behind the held one is on the right. */
-  PAWS = { down: "20 96 88 88", left: "20 96 88 88", up: "92 96 88 88" };
+  PAWS = { down: "20 96 88 88", left: "20 96 88 88", up: "92 96 88 88" },
+  /** Astrabun's mallet paw is its right one, whose arm is mirrored behind. */
+  MALLET_PAWS: typeof PAWS = {
+    down: "100 96 88 88",
+    left: "44 96 88 88",
+    up: "12 96 88 88",
+  };
+const pawsOf = (id: CharacterId) => (id === "astrabun" ? MALLET_PAWS : PAWS);
 const views = (
   id: CharacterId,
   px: number,
@@ -45,7 +52,7 @@ const today = (id: CharacterId) => {
 const nameOf = (skin: string) =>
   CHAMPION_SKINS.find(({ id }) => id === skin)?.name ?? skin;
 const row = (id: CharacterId) =>
-  `<h2>${CHARACTERS[id].name}, ${nameOf(costumeOf(id))}: today, new, battle size, paws 4x</h2><div class="row">${today(id)}<s></s>${views(id, 330, () => WHOLE)}<s></s>${views(id, 78, () => WHOLE)}<s></s>${views(id, 250, (dir) => PAWS[dir])}</div>`;
+  `<h2>${CHARACTERS[id].name}, ${nameOf(costumeOf(id))}: today, new, battle size, paws 4x</h2><div class="row">${today(id)}<s></s>${views(id, 330, () => WHOLE)}<s></s>${views(id, 78, () => WHOLE)}<s></s>${views(id, 250, (dir) => pawsOf(id)[dir])}</div>`;
 await saveSheet(
   out,
   champions.map(row).join(""),
