@@ -4,7 +4,7 @@ import { plate, rivets, rune } from "../../armor/steel";
 import { backCloth, type BackCloth } from "../../back-cloth";
 import { clothFill } from "../../fabric";
 import type { Kit, Piece, TailorView } from "../../types";
-import { blackSun, DARK, flameBlade, QUILT, UMBRA } from "./eclipse";
+import { eclipsedSun, DARK, flameBlade, QUILT, UMBRA } from "./eclipse";
 
 /**
  * Armor for a barrel: the kit's harness is cut for a narrow chest
@@ -82,9 +82,9 @@ const girdle = (k: Kit, side: boolean) => {
     fauld(k, "g1", UMBRA, 147, half - 1, x)
   );
 };
-/** The black sun as an emblem, small enough to keep its shape in a fight. */
+/** The eclipse as an emblem, small enough to keep its shape in a fight. */
 const emblem = (k: Kit, r: number, at: string) =>
-  group(blackSun(k, "emblem", r, { flames: 12 }), at);
+  group(eclipsedSun(k, "emblem", r, { flames: 12 }), at);
 
 /** From Stage II, a cape the color of noon gone dark. */
 const HEM = {

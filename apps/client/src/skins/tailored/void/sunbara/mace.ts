@@ -4,7 +4,7 @@ import type { Weapon } from "../../armor/gauntlet";
 import { plate } from "../../armor/steel";
 import { livingLight } from "../../glow";
 import type { Kit, TailorView } from "../../types";
-import { blackSun, flameBlade, INK, UMBRA } from "./eclipse";
+import { eclipsedSun, flameBlade, INK, UMBRA } from "./eclipse";
 
 /**
  * Totality, its mace: an eclipse caught in a cage of steel flames. What it
@@ -24,7 +24,7 @@ const head = (k: Kit, stage: number) =>
     }),
   ).join("") +
   livingLight(
-    blackSun(k, "mace", 12, { flames: 12, long: 17.4, short: 15.4 }),
+    eclipsedSun(k, "mace", 12, { flames: 12, long: 17.4, short: 15.4 }),
     UMBRA.rune,
   );
 const haft = (k: Kit, top: number) =>

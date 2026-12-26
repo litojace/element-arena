@@ -28,7 +28,8 @@ interface Chest {
    * its shoulders needs a layer over them (TailoredCostume.onShoulders). */
   armsOver?: boolean;
   /** Its wings are its arms (Halcyra): from behind the wings' layer is theirs,
-   * so what is on the back lies over it, on one picture with the collar. */
+   * so what is slung on the back lies over it, on one picture with the collar
+   * and over that too. Its cloak goes on the garment. */
   ownWings?: boolean;
 }
 /**
@@ -68,7 +69,7 @@ export const dressedChest = (
   if (dir === "up" && back && ownWings)
     return {
       body: { over: garment },
-      scarf: { over: (k: Kit) => back(k) + collared(k) },
+      scarf: { over: (k: Kit) => collared(k) + back(k) },
     };
   const alone = backOn === "backpiece" || wingless;
   if (dir === "up" && back && alone && !backTurned)

@@ -167,7 +167,7 @@ for (const canvas of [false, true])
               );
             }
             expect(r.finite, `${r.id} ${state}`).toBe(true);
-            expect(r.visible).toBe(true);
+            expect(r.misdrawn, `${r.id} ${r.dir}`).toEqual([]);
             expect(r.whole).toBe(false);
             expect(
               r.headwearAttached,
@@ -244,7 +244,7 @@ for (const canvas of [false, true])
           (window as any).review.pose("idle", true);
         }, kind);
         for (const r of await audit()) {
-          expect(r.visible).toBe(true);
+          expect(r.misdrawn, `${r.id} ${r.dir}`).toEqual([]);
           expect(r.finite).toBe(true);
           // Every champion with a skin of this rarity wears it.
           expect(r.key.includes("~")).toBe(

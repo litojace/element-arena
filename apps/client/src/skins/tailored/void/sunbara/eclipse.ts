@@ -38,7 +38,7 @@ const disc = (r: number) =>
  * The sun with the moon before it, on (0, 0): a black disc of radius `r`, its
  * light standing out all round, and one bead of day at its edge.
  */
-export const blackSun = (
+export const eclipsedSun = (
   k: Kit,
   name: string,
   r: number,

@@ -1,7 +1,7 @@
 import { group, line, mirrored } from "../../../../champion-redesign/kit";
 import { nicks, plate, rivets, rune } from "../../armor/steel";
 import type { Kit, TailoredLayers, TailorView } from "../../types";
-import { blackSun, flameBlade, UMBRA } from "./eclipse";
+import { eclipsedSun, flameBlade, UMBRA } from "./eclipse";
 
 /**
  * A round helm, open over a sleepy face, with a cup of steel for each ear.
@@ -46,7 +46,7 @@ const crown = (k: Kit, { dir, stage }: TailorView) => {
           )
           .join("")) +
     group(
-      blackSun(k, "crown", 15, { flames: 14, long: 25, short: 21 }),
+      eclipsedSun(k, "crown", 15, { flames: 14, long: 25, short: 21 }),
       `translate(${x} ${y})`,
     )
   );
@@ -95,7 +95,8 @@ export const headgear = (view: TailorView): TailoredLayers => {
             )
           : dir === "left"
             ? rune(UMBRA, "M132 90Q134 101 132 113", 1 + stage * 0.2)
-            : rune(UMBRA, "M100 76V120", 1 + stage * 0.2)) +
+            : // A low arc between the seams: upright, it would cross them.
+              rune(UMBRA, "M70 100Q100 111 130 100", 1 + stage * 0.2)) +
         rivets(
           UMBRA,
           dir === "left"

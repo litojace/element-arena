@@ -15,7 +15,7 @@ import { mace } from "./mace";
  * that it is gone, and is in no hurry about it. The eclipse stands on its helm
  * where the yuzu was; Totality, its mace, has caught another.
  *
- * - Stage I: the helm and its black sun, barrel plate, the mace.
+ * - Stage I: the helm and its eclipsed sun, barrel plate, the mace.
  * - Stage II: blades round the sun and on the shoulders, a cape.
  * - Stage III: the corona, forged, behind it.
  */
