@@ -116,6 +116,8 @@ import {
   swingLimbs,
 } from "../champion-redesign/rig-limbs";
 import { hexToNumber, moveColor, wornArt } from "../skins/skin-art";
+import { trailBack } from "../skins/trail-back";
+import { Footwork } from "./footwork";
 import { RIG_TIER } from "./rig-depth";
 import { TwinOrder } from "./twin-order";
 import {
@@ -312,6 +314,8 @@ export class FighterRig {
   private lastRender = 0;
   private blinkAt = 0;
   private blinkUntil = 0;
+  /** Its feet when it backs away or goes round a foe (footwork.ts). */
+  private readonly footwork = new Footwork();
   /** Spring state (angle, angular velocity) per follow-through part. */
   private springs = new Map<Part, { a: number; v: number }>();
   private particles: Particle[] = [];
@@ -803,12 +807,9 @@ export class FighterRig {
       this.character === "terradon" || this.character === "wombolder";
     // Floating champions keep their feet tucked and glide instead of stepping.
     const floats = HOVERING.includes(this.character);
-    const step = Math.sin(
-      t *
-        Math.PI *
-        2 *
-        (heavy ? (state === "run" ? 4 : 3) : state === "run" ? 7 : 5),
-    );
+    // Steps a second.
+    const stepsAt = (runs: boolean) => (heavy ? (runs ? 4 : 3) : runs ? 7 : 5);
+    const step = Math.sin(t * Math.PI * 2 * stepsAt(state === "run"));
     const idle = Math.sin(now / 430);
     const progress = Math.min(
       1,
@@ -954,7 +955,8 @@ export class FighterRig {
       }
       body.rotation = aimX * 0.055;
       wings.rotation = -step * 0.045;
-      scarf.rotation = aimX * 0.16;
+      // Cloth streams behind the walk, whichever way the face looks.
+      scarf.rotation = Math.cos(pose.moveAngle ?? pose.angle) * 0.16;
       // A little bounce on every step (not for hoverers).
       if (!floats) offsetY -= Math.abs(step) * (heavy ? 1 : 1.6);
     }
@@ -1075,6 +1077,40 @@ export class FighterRig {
         flame.setScale(0.5 + windup * 0.15 + strike * 0.08);
       } else if (this.character === "terradon" && strike > 0.6) {
         offsetX += (Math.random() - 0.5) * 2;
+      }
+    }
+    // ---- Backing away or going round a foe: its feet go their own way.
+    const feet = reduced
+      ? undefined
+      : this.footwork.step(dt, {
+          angle: pose.angle,
+          moveAngle: pose.moveAngle,
+          walks: (moving || attack) && pose.speed > 12,
+          pace: stepsAt(pose.speed > speed * 0.65),
+          heavy,
+          lateral: isLateral(dir),
+        });
+    if (feet) {
+      const mix = (own: number, theirs: number) =>
+        own + (theirs - own) * feet.share;
+      if (!floats) {
+        for (const [part, leg, foot] of [
+          ["legL", legL, feet.legL],
+          ["legR", legR, feet.legR],
+        ] as const) {
+          leg.rotation = mix(leg.rotation, foot.turn);
+          leg.y = mix(leg.y, this.layer(dir, part)!.y - foot.lift);
+        }
+        const run = moving ? Math.abs(step) * (heavy ? 1 : 1.6) : 0;
+        offsetY += run * feet.share - feet.rise * feet.share;
+      }
+      if (attack) body.rotation += aimX * feet.lean * feet.share;
+      else {
+        body.rotation = mix(body.rotation, aimX * feet.lean);
+        if (!floats) {
+          armL.rotation = mix(armL.rotation, feet.arms * 0.3);
+          armR.rotation = mix(armR.rotation, -feet.arms * 0.3);
+        }
       }
     }
     // ---- Signature idles.
@@ -2067,7 +2103,10 @@ export class FighterRig {
     }
     if (this.character === "tidefin" && moving && this.chance(7, dt)) {
       this.emit({
-        x: x - Math.cos(pose.angle) * 14 * sc + (Math.random() - 0.5) * 10 * sc,
+        x:
+          x +
+          Math.cos(trailBack(pose)) * 14 * sc +
+          (Math.random() - 0.5) * 10 * sc,
         y: y + 16 * sc,
         vx: (Math.random() - 0.5) * 10,
         vy: -14 - Math.random() * 10,
@@ -2168,6 +2207,7 @@ export class FighterRig {
         now,
         dt,
         angle: pose.angle,
+        moveAngle: pose.moveAngle,
         moving,
         dashing: state === "dash",
         hurt: state === "hurt",

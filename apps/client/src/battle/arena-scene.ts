@@ -139,6 +139,7 @@ import { BATTLE_GROUND_FLAT, footprintScale, groundDrop } from "../ground";
 import { BATTLE_SHADOW_FLAT, SHADOW_HALF } from "./fighter-shadow";
 import { FighterShadows } from "./fighter-shadow-layer";
 import { MossRing } from "./moss-ring";
+import { SteadyFacing } from "./steady-facing";
 import { drawPassiveCount } from "./passive-marks";
 import { setHudHidden, setHudStyle, setHudText } from "../hud-dom";
 import { lowHealthNow } from "../low-health";
@@ -1151,6 +1152,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
    *  over a head) ease in and out by fighter and kind: blinks fade. */
   private statusFades = new PresenceFades(100, 150);
   private mossRing = new MossRing();
+  private steadyFacing = new SteadyFacing();
   /** Orbs grow in when they appear and fade where they were when taken. */
   private orbFades = new PresenceFades(150, 150);
   private orbsShown = new Map<number, Orb>();
@@ -2306,6 +2308,7 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         this.labels.delete(id);
         this.positions.delete(id);
         this.unseen.delete(id);
+        this.steadyFacing.forget(id);
         this.plates.delete(id);
       }
     pollPad();
@@ -3017,12 +3020,22 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         const casting =
           rig.controller.state === "basic" ||
           rig.controller.state.startsWith("skill") ||
-          pose.charging;
-        const turned =
-          pose.speed > 12 && !casting ? Math.atan2(p.vy, p.vx) : p.angle;
+          pose.charging ||
+          // A breath goes on after its pose has let the legs run.
+          !!serverPlayer.channel;
+        const walk = pose.speed > 12 ? Math.atan2(p.vy, p.vx) : undefined;
+        const turned = this.steadyFacing.angleOf(p.id, this.feelClock, {
+          aim: p.angle,
+          walk,
+          attacking: casting,
+          nextAttackIn: (serverPlayer.basicAt - serverTime) * 1000,
+          dashing: pose.dash,
+          charging: pose.dash && rig.controller.state.startsWith("skill"),
+          mine: p.id === myId,
+        });
         pos.looks = facing(turned);
         rig.render(
-          { ...pose, angle: turned },
+          { ...pose, angle: turned, moveAngle: walk },
           x,
           y - jump,
           this.feelClock,
