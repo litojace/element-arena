@@ -64,10 +64,6 @@ const shownAt = (fx: Fx, t: number) => (fx.reduced ? comesIn(t) : 1);
 /** How far out that is, over a blast of `r`. */
 const crestAt = (r: number, rolled: number) => r * (0.2 + 0.74 * rolled);
 
-/** The width of a heap, `risen` 0 to 1 of its height out of the ground: narrow
- * at first. It leaves another way (settling.ts). */
-const narrowed = (risen: number) => clamp01(risen * 1.8);
-
 /** A boulder, turned by `turn` as it rolls; the light stays where it is. */
 function boulder(g: G, p: Pt, r: number, turn: number, alpha = 1) {
   if (r < 1 || alpha <= 0) return;
@@ -166,9 +162,8 @@ function wave(
   risen: number,
   left = 1,
 ) {
-  const { height, alpha } = settling(left),
-    up = risen * height;
-  if (grown <= 0.02 || risen <= 0.02 || alpha <= 0) return;
+  const { height, alpha } = settling(Math.min(risen, left));
+  if (grown <= 0.02 || alpha <= 0) return;
   const cos = Math.cos(angle),
     n = fx.lavish ? 7 : 5,
     size = 0.45 + 0.55 * grown,
@@ -179,19 +174,10 @@ function wave(
       foot = onRing(at.x, at.y, 24 + 22 * size, a),
       // It churns: each heap swells and sinks out of step with the next.
       swell = 1 + 0.16 * Math.sin(now / 55 + i * 2.1),
-      h = 46 * size * (1 - 0.45 * t * t) * swell * up;
+      h = 46 * size * (1 - 0.45 * t * t) * swell * height;
     things.push({
       y: foot.y,
-      draw: (g) =>
-        heap(
-          g,
-          foot,
-          60 * size * narrowed(risen),
-          h,
-          cos * 14 * size,
-          i * 5,
-          alpha,
-        ),
+      draw: (g) => heap(g, foot, 60 * size, h, cos * 14 * size, i * 5, alpha),
     });
   }
   const stones = fx.lavish ? 5 : 3;
@@ -202,13 +188,13 @@ function wave(
       t = hash(i * 7 + 2) * 1.4 - 0.7,
       over = Math.sin(run * Math.PI),
       foot = onRing(at.x, at.y, 38 + 22 * run * size, angle + t),
-      r = (6 + 5 * hash(i * 3)) * size * (0.4 + 0.6 * over) * risen;
+      r = (6 + 5 * hash(i * 3)) * size * (0.4 + 0.6 * over);
     things.push({
       y: foot.y + 4,
       draw: (g) =>
         boulder(
           g,
-          { x: foot.x, y: foot.y - over * 44 * size * up },
+          { x: foot.x, y: foot.y - over * 44 * size * height },
           r,
           (now / 130 + i) * (cos < 0 ? -1 : 1),
           Math.min(1, over * 3) * alpha,
@@ -216,7 +202,7 @@ function wave(
     });
   }
   things.sort((p, q) => p.y - q.y);
-  footShade(fx, at.x + cos * 26, at.y + 2, 84 * size, 0.8 * risen * alpha);
+  footShade(fx, at.x + cos * 26, at.y + 2, 84 * size, 0.8 * alpha);
   for (const { y, draw } of things) draw(fx.stand(y));
 }
 
@@ -403,7 +389,8 @@ export function landslideBreaks(
     // It keeps going the way it came: higher and further ahead.
     ahead = (angle: number) =>
       way === undefined ? 0.5 : 0.5 + 0.5 * Math.cos(angle - way);
-  fx.mark({ look: CRACKED, x, y, r: r * 0.9, life: 4 });
+  // From under the feet of whoever stands there, not from behind its head.
+  fx.mark({ look: CRACKED, x, y: y + FEET, r: r * 0.9, life: 4 });
   fx.shake(300, 0.009);
   rocks(fx, x, y, fx.lavish ? 20 : 10, [r * 0.8, r * 2.6], [220, 520], {
     size: [2.5, 5.5],
@@ -444,6 +431,9 @@ export function landslideBreaks(
       shown = shownAt(fx, t),
       left = shown * (1 - smoothstep(0.55, 1, k)),
       { rim, height, buried } = heals(k),
+      // It rears as it starts, out of the wave that was there.
+      rears = fx.reduced ? 1 : smoothstep(-0.01, 0.1, t),
+      up = shown * settling(rears).alpha,
       spread = crestAt(r, rolled);
     // The floor it buries: dark and torn at its rim, and dry and pale in the
     // middle, where it is spread thin, so Wombolder stands out on it.
@@ -453,7 +443,7 @@ export function landslideBreaks(
       [0.76, mixColour(SOIL, DRY, 0.5), 0.85],
       [0.64, DRY, 0.85],
     ])
-      fx.ground.fillStyle(c, alpha * buried * shown).fillPoints(
+      fx.ground.fillStyle(c, alpha * buried * up).fillPoints(
         Array.from({ length: 36 }, (_, i) =>
           onRing(
             x,
@@ -475,21 +465,22 @@ export function landslideBreaks(
       // Seen end on at the sides: narrow there, so none lies past the edge.
       const broad = 0.45 + 0.55 * Math.abs(Math.sin(h.a)),
         foot = onRing(x, y, spread * (0.85 + 0.15 * broad), h.a),
-        // Rears as it starts, breaks lower as it widens, then settles.
-        risen = fx.reduced ? 1 : pop(smoothstep(-0.01, 0.1, t)),
+        // Breaks lower as it widens, then settles.
         high =
-          (15 + 30 * (1 - rolled) * (0.7 + 0.6 * ahead(h.a))) * risen * height;
+          (15 + 30 * (1 - rolled) * (0.7 + 0.6 * ahead(h.a))) *
+          pop(rears) *
+          height;
       things.push({
         y: foot.y,
         draw: (g) =>
           heap(
             g,
             foot,
-            h.w * broad * (0.35 + 0.65 * (spread / r)) * narrowed(risen),
+            h.w * broad * (0.35 + 0.65 * (spread / r)),
             high,
             Math.cos(h.a) * (4 + 14 * (1 - rolled)),
             h.seed,
-            shown * rim,
+            up * rim,
           ),
       });
     }

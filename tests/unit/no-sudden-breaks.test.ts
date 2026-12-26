@@ -296,8 +296,8 @@ describe("as an ultimate lands, breaks and goes", () => {
     }
     // And none is left to go in one frame.
     for (const h of crest(0.98)) expect(h.alpha).toBeLessThan(0.05);
-    // Nor do they start as wide flat ones.
-    for (const h of crest(0)) expect(h.wide).toBeLessThan(10);
+    // Nor do they start in one frame.
+    for (const h of crest(0)) expect(h.alpha).toBeLessThan(0.05);
   });
 
   it("roll Wombolder's stones out small, not heaped in one black lump", () => {
