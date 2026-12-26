@@ -11,6 +11,7 @@ import { isLong } from "../../apps/client/src/skins/long-garments";
 import { outfitCloth } from "../../apps/client/src/skins/modern-fashion";
 import { sleeveOf } from "../../apps/client/src/skins/sleeves";
 import { drawClassic } from "./classic-cast";
+import { drawOlder } from "./older-drawing";
 
 // The game draws the 2.0 champions; these tests put them beside version 1's.
 drawClassic();
@@ -26,6 +27,8 @@ afterEach(() => {
 });
 
 describe("a costume's sleeves", () => {
+  drawOlder("lumoth-sun-dynasty");
+
   it("are worn on a redesigned body only", () => {
     expect(worn("lumoth", "hon-viet")).toBeNull();
     useRedesign("lumoth", POLISHED.lumoth!);

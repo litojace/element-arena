@@ -314,10 +314,9 @@ test("a full helmet covers the back of a redesigned skull", async ({
     .filter((a) => fit[a.key].rear < 0.65)
     .map((a) => `${a.key}: covers ${fit[a.key].rear} of the skull's back`);
   expect(bad).toEqual([]);
-  const helmets = Object.entries(RACERS)
+  const deep = Object.entries(RACERS)
     .filter(([, racer]) => racer.head === "helmet")
     .map(([id]) => `${id}-grand-prix`);
-  const deep = [...helmets, "coilemur-sun-dynasty", "lumoth-sun-dynasty"];
   const drawn = new Set(full.map((a) => a.key.split("/")[0]));
   expect(deep.filter((skin) => !drawn.has(skin))).toEqual([]);
 });

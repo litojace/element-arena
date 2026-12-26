@@ -30,12 +30,31 @@ const VIEWS: Facing[] = ["down", "left", "right", "up"];
 const TAILORED = tailoredSkins().map(
   (skin) => [skin, skin.slice(0, skin.indexOf("-")) as CharacterId] as const,
 );
+/** What a costume wears on the champion's left side alone (`leftSide`). */
+const wornOnTheLeft = (skin: string) =>
+  Object.entries(
+    tailoredFor(skin)!.dress({
+      dir: "left",
+      facing: "left",
+      armsDir: "left",
+      arms: "rest",
+      stage: 1,
+      small: false,
+    }),
+  ).flatMap(([part, layer]) => (layer?.leftSide ? [part] : []));
 /**
  * What a champion itself has on one side only, so its right view keeps a
  * picture of its own: the bead of worry on Pyranda's left temple.
  */
 const ONE_SIDED: Partial<Record<CharacterId, readonly string[]>> = {
   pyranda: ["head"],
+};
+/** The same for a costume. */
+const WORN_ONE_SIDED: Readonly<Record<string, readonly string[]>> = {
+  // The wind chime hangs from one corner of the roof only.
+  "pangrove-arirang": ["flame"],
+  // The satba goes round one thigh only.
+  "wombolder-arirang": ["legL", "legR"],
 };
 beforeEach(() => TAILORED.forEach(([, id]) => useRedesign(id, POLISHED[id]!)));
 afterEach(() => TAILORED.forEach(([, id]) => useRedesign(id, null)));
@@ -44,12 +63,15 @@ describe.each(TAILORED)("%s from the right", (skin, id) => {
   const look = { skin, stage: 1 },
     // A Mythical's names its stage too.
     suffix = skinSuffix(id, look);
-  const oneSided = [
+  const sided = [
     // Unless its headgear hides that (TailoredCostume.sidesAlike).
     ...(tailoredFor(skin)?.sidesAlike ? [] : (ONE_SIDED[id] ?? [])),
+    ...wornOnTheLeft(skin),
+    ...(WORN_ONE_SIDED[skin] ?? []),
     // Its front closes on one side (TailoredCostume.ownRight).
     ...(tailoredFor(skin)?.ownRight ? ["body"] : []),
   ];
+  const oneSided = partsFor(id).filter((part) => sided.includes(part));
   const make = () =>
     rigAssets(id, look, [...VIEWS], true).map(({ key }) => key);
   it("paints nothing of its own but the eyes, whose moods change", () => {

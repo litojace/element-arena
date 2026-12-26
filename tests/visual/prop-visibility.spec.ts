@@ -21,6 +21,11 @@ import { measurePieces } from "../../scripts/skins/prop-visibility-measure";
 const SHOWN = 0.6;
 /** Props that show less in a view on purpose, at least this share, and why. */
 const LESS: Record<string, number> = {
+  // Held in front: from behind the champion's own membrane, tail or wing
+  // hangs between.
+  "voltkit-sun-dynasty up chariot-wheel": 0.5,
+  "tidefin-sun-dynasty up sounding-pole": 0.5,
+  "lumoth-sun-dynasty up hand-lamp": 0,
   // Played in front: from behind only its neck shows past the jacket.
   "auralynx-alma-mexicana up vihuela": 0.1,
   // A harvest basket on the back: from the front only its rim shows.
@@ -68,6 +73,21 @@ const LESS: Record<string, number> = {
   "shadopus-stars-stripes right deck": 0.55,
   // On its strap in front: from behind its neck shows past the elbow.
   "mossloth-stars-stripes up guitar": 0.05,
+  // In the far paw from behind: its own wings are before most of it.
+  "lumoth-nova-vanguard up lamp-staff": 0.3,
+  // On its palm: from behind, the skin it glides on hangs before it.
+  "voltkit-nova-vanguard up parcel": 0.1,
+  // Flat across its back, whole from behind: one end over the shoulder.
+  "mystowl-nova-vanguard down chart-tube": 0.25,
+  "mystowl-nova-vanguard left chart-tube": 0.25,
+  "mystowl-nova-vanguard right chart-tube": 0.25,
+  // On its back, whole from behind: past the body in profile.
+  "pyranda-nova-vanguard left first-aid": 0.5,
+  "pyranda-nova-vanguard right first-aid": 0.5,
+  // Over the garden on its shell, whole from behind.
+  "terradon-nova-vanguard down greenhouse": 0.08,
+  "terradon-nova-vanguard left greenhouse": 0.5,
+  "terradon-nova-vanguard right greenhouse": 0.5,
 };
 
 test("props carried over the shoulder stay in sight in every view", async ({
@@ -131,8 +151,26 @@ test("props carried over the shoulder stay in sight in every view", async ({
     "mossloth-stars-stripes down guitar",
     "halcyra-wa-no-kokoro left yumi",
     "lumoth-wa-no-kokoro left uchiwa",
+    // Sun Dynasty, a line a held thing.
+    "tidefin-sun-dynasty left sounding-pole",
+    "cindrake-sun-dynasty left feather-fan",
+    "auralynx-sun-dynasty left toy-mouse",
+    "lumoth-sun-dynasty left hand-lamp",
+    "terradon-sun-dynasty left mallet",
+    "terradon-sun-dynasty left obelisk",
+    "duskveil-sun-dynasty left moon-lamp",
+    "coilemur-sun-dynasty left water-jar",
+    "pyranda-sun-dynasty left pomegranate",
+    "halcyra-sun-dynasty left trumpet",
+    "sunbara-sun-dynasty left hand-mirror",
+    "astrabun-sun-dynasty left lotus-sceptre",
+    "shadopus-sun-dynasty left papyrus-roll",
+    "shadopus-sun-dynasty left scribe-kit",
+    "pangrove-sun-dynasty left date-cluster",
+    "mossloth-sun-dynasty left shade-fan",
+    "voltkit-sun-dynasty left chariot-wheel",
     "tidefin-wa-no-kokoro down pinwheel",
-    "tidefin-arirang down float",
+    "tidefin-arirang down tewak",
     "shadopus-hua-yun left jian",
     "halcyra-hua-yun left swallow-kite",
     "pyranda-hua-yun left straw-stand",
@@ -143,7 +181,27 @@ test("props carried over the shoulder stay in sight in every view", async ({
     "voltkit-hua-yun left firecrackers",
     // In the paw or beside the tail, it shows from behind too (owner, 15 Dec).
     "tidefin-wa-no-kokoro up pinwheel",
-    "tidefin-arirang up float",
+    "tidefin-arirang up tewak",
+    // Nova Vanguard.
+    "auralynx-nova-vanguard left shield",
+    "cindrake-nova-vanguard left hammer",
+    "coilemur-nova-vanguard left relay-baton",
+    "glacelle-nova-vanguard left spindle",
+    "halcyra-nova-vanguard left wind-vane",
+    "lumoth-nova-vanguard left lamp-staff",
+    "mossloth-nova-vanguard left cloud-jar",
+    "mystowl-nova-vanguard left chart-tube",
+    "mystowl-nova-vanguard left sky-globe",
+    "pangrove-nova-vanguard left buckler",
+    "pyranda-nova-vanguard left ember-flask",
+    "pyranda-nova-vanguard left first-aid",
+    "shadopus-nova-vanguard left sonar-globe",
+    "sunbara-nova-vanguard left small-sun",
+    "terradon-nova-vanguard left greenhouse",
+    "terradon-nova-vanguard left seedling",
+    "voltkit-nova-vanguard left parcel",
+    "voltkit-nova-vanguard left satchel",
+    "wombolder-nova-vanguard left marshal-wand",
   ])
     expect(keys).toContain(key);
   const bad = seen
