@@ -1,3 +1,4 @@
+import { flameHeartFx } from "./flame-heart-fx";
 import type Phaser from "phaser";
 import type { CharacterId } from "@arena/shared";
 import type { FxContext, FxShape } from "./skin-fx";
@@ -23,6 +24,7 @@ import { palmHatMotif } from "./ultimate-motifs/palm-hat";
 import { returnedSwordMotif } from "./ultimate-motifs/returned-sword";
 import { lightBehind } from "./light-behind";
 import { wearerKey } from "./fx-wearer";
+import { JADE, jadeDiscAt, palaceSunAt } from "./court-motifs";
 
 /**
  * Signature effects for the Legendary skins: each Nova Vanguard suit and
@@ -231,17 +233,17 @@ const vanguard: Record<CharacterId, Signature> = {
     },
   },
   pyranda: {
-    name: "Medic cross",
+    name: "Flame heart",
     c: 0xffffff,
     h: 0xff6a7a,
     burst: "dot",
     draw: (f) => {
-      // A medic's cross hovers overhead, beating like a heart.
+      // The medics' flame-heart hovers overhead, beating.
       const k = wave(f.t / 1000);
       const s = (4 + k * 1.2) * f.s * f.boost;
       const cy = f.headY - 16 * f.s;
       f.g.fillStyle(f.h, 0.3).fillCircle(f.headX, cy, s * 2.2);
-      f.g.fillStyle(f.c, 0.95).fillRect(f.headX - s * 0.4, cy - s * 1.2, s * 0.8, s * 2.4).fillRect(f.headX - s * 1.2, cy - s * 0.4, s * 2.4, s * 0.8);
+      flameHeartFx(f.g, f.headX, cy, s * 1.2, f.h, f.c);
       if (f.full && f.ctx.chance(2, f.ctx.dt))
         f.ctx.emit({ x: f.x + (Math.random() - 0.5) * 40 * f.s, y: f.body, vx: 0, vy: -24, life: 0.9, size: 1.8 * f.s, color: f.h, shape: "dot" });
     },
@@ -1464,22 +1466,13 @@ const sun: Record<CharacterId, Signature> = {
     },
   },
   halcyra: {
-    name: "Winged sun",
+    name: "Palace sun",
     c: 0xff6a3a,
     h: SUN_GOLD,
     burst: "spark",
-    draw: (f) => {
-      // A sun disc spreads gold falcon wings above the head.
-      const s = f.s * f.boost,
-        x = f.x,
-        y = f.headY - 12 * f.s,
-        flap = Math.sin(f.t / 500) * 2 * s;
-      for (const side of [-1, 1]) {
-        f.under.fillStyle(f.h, 1).fillTriangle(x + side * 5 * s, y - 3 * s, x + side * 30 * s, y - 8 * s - flap, x + side * 24 * s, y + 2 * s);
-        f.under.fillStyle(SUN_LAPIS, 1).fillTriangle(x + side * 5 * s, y + s, x + side * 20 * s, y - s - flap * 0.5, x + side * 14 * s, y + 5 * s);
-      }
-      glowDot(f.under, x, y, 5 * s, f.c);
-    },
+    draw: (f) =>
+      // A small sun over the head, its inlaid rays opening and closing a little.
+      palaceSunAt(f.under, f.x, f.headY - 12 * f.s, f.s * f.boost, f.c, 1 + 0.06 * Math.sin(f.t / 500)),
   },
   sunbara: {
     name: "Sun of the throne",
@@ -1534,7 +1527,7 @@ const sun: Record<CharacterId, Signature> = {
     h: SUN_LAPIS,
     burst: "pebble",
     draw: (f) => {
-      // The guardian stands in a temple gate: two pillars and a lintel.
+      // The guardian stands in a palace gate: two pillars and a lintel.
       const s = f.s * f.boost,
         w = 30 * s,
         top = f.headY - 6 * f.s;
@@ -2326,23 +2319,14 @@ const hua: Record<CharacterId, Signature> = {
     },
   },
   auralynx: {
-    name: "Jade ring",
-    c: 0xffffff,
-    h: 0x24222c,
+    name: "Jade disc",
+    c: JADE,
+    h: HUA_RED,
     burst: "star",
     draw: (f) => {
-      // A ring of white jade turns behind, dark veins in the stone.
-      const s = f.s * f.boost,
-        x = f.x,
-        y = f.headY - 2 * f.s,
-        r = 14 * s,
-        rot = f.t / 900;
-      const arc = (at: number, from: number, long: number) =>
-        curve(10, (u) => ({ x: x + Math.cos(from + u * long) * at, y: y + Math.sin(from + u * long) * at }));
-      f.under.lineStyle(9.4 * s, f.h, 0.95).strokeCircle(x, y, r);
-      f.under.lineStyle(7 * s, f.c, 0.95).strokeCircle(x, y, r);
-      for (const [turn, at] of [[0, 1.5], [2.2, -1.2], [4.1, 0.6]])
-        f.under.lineStyle(1.3 * s, f.h, 0.4).strokePoints(arc(r + at * s, rot + turn, 1), false);
+      // A carved jade ring sways behind the head, a red tassel at each side.
+      const s = f.s * f.boost;
+      jadeDiscAt(f.under, f.x, f.headY - 2 * f.s, 18 * s, f.t / 900, s);
     },
   },
   lumoth: {

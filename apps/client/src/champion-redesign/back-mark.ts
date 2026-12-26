@@ -32,6 +32,8 @@ const UNDER: Partial<Record<MarkName, Readonly<Record<string, Shift>>>> = {
     "rainy-day": [2, -10],
     "sun-dynasty": [13, 2],
     "alma-mexicana": [-2, 21],
+    // On the lid of the jar it carries.
+    arirang: [-6, -19],
     "cozy-knit": [0, 17],
     goldmend: [-9, -1],
   },

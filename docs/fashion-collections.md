@@ -156,7 +156,7 @@ The Abyssal Expedition Epics keep the small glint every Epic has.
 | Terradon  | Hex bulwark ring              |
 | Duskveil  | Echo waves                    |
 | Coilemur  | Flux rings                    |
-| Pyranda   | Medic cross                   |
+| Pyranda   | Flame heart                   |
 | Glacelle  | Frost lattice                 |
 | Halcyra   | Gale vortex                   |
 | Sunbara   | Rising dawn                   |
@@ -194,8 +194,10 @@ below a Mythical (Awakening, rune circle and seal, gate, signature strike):
   collection; `battle/fx-tokens.ts` draws them, `battle/legend-fx.ts` throws
   them): a skill (1–3) throws an arc of them out of the caster, mostly
   sideways, about 60 px out and 40 up at most, under its nameplate, out in
-  about 300 ms: 7 at High and Medium, 3 on Low, none with Reduce motion. A
-  hit throws 5 where it lands (High and Medium only). Doubloons (Sky
+  about 300 ms: 7 at High and Medium, 3 on Low. A hit throws 5 where it
+  lands, 2 on Low. With Reduce motion nothing flies: a skill and a hit each
+  lay 3 still pieces where they would land, which fade in and out over 0.7 s
+  (`Fx.lay`), a wearer's hits one such moment at a time. Doubloons (Sky
   Pirates), mai and đào blossoms (Hồn Việt), sakura petals (Wa no
   Kokoro), stars (Stars & Stripes), sand glints (Sun Dynasty), obang
   ribbons (Arirang), firecracker paper (Hua Yun), papel picado (Alma
@@ -423,26 +425,32 @@ figure of its own in `modern-han.ts`, with a body colour of its own
 are in Revised Romanization, which has no diacritics, so Poster's own faces
 draw them in every language; hangul would fall back to the phone's font.
 
-| Champion  | Skin             | Figure and what glows                                                                                                                                      |
-| --------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Voltkit   | Sangmo           | A farmers' band dancer: white hanbok with crossed sashes in red, blue and yellow, a gong at the hip, the sangmo hat whose ribbon whirls in a loop of light |
-| Cindrake  | Hwarang          | A flower youth of Silla: crimson durumagi over jade, a gold belt with leaf dangles that flicker, a flower in the hair; its flame crest kept                |
-| Tidefin   | Haenyeo          | A Jeju sea diver: black diving suit with white trim, goggles pushed up, an orange float (tewak) and net on a pole, a shell that glows                      |
-| Auralynx  | Taekwondo        | White dobok with a black V collar, a black belt whose knot glows, a red headband with flying tails                                                         |
-| Lumoth    | Cheongsa Chorong | Blue-and-red silk lanterns lit on its antennae, a jade jeogori over a blue chima, gold cloud scrolls                                                       |
-| Mystowl   | Seonbi           | A Joseon scholar: jade dopo, a black gat with its bead string, a scroll whose ink line glows                                                               |
-| Terradon  | Dol Hareubang    | Jeju's stone grandfather: a robe of porous stone, a domed stone hat, moss that glows faintly                                                               |
-| Duskveil  | Dokkaebi         | The playful goblin: a horn on the hood, a striped vest, a studded club, its lantern turned to blue dokkaebi fire                                           |
-| Coilemur  | Talchum          | A mask dancer: a smiling wooden mask pushed up on the head, long white dancing sleeves, a fringed red sash, wrist bells                                    |
-| Pyranda   | Gunbam           | A winter roasted-chestnut seller: quilted vest, fluffy earmuffs, a paper bag of chestnuts glowing warm, its own chestnut kept                              |
-| Glacelle  | Seollal          | New year: saekdong rainbow sleeves, a pink chima, a jobawi cap, a lucky pouch that glows                                                                   |
-| Halcyra   | Pansori          | The storytelling singer: pale-blue durumagi, a black gat, a plum-painted fan, the buk drum on the back                                                     |
-| Sunbara   | Kimjang          | The kimchi-making day: a headscarf, an apron, red rubber gloves, a napa cabbage whose leaves glow                                                          |
-| Astrabun  | Buchaechum       | The fan dancer: jade-and-red dangui, a floral crown with trembling jewels, its mallet a great peony fan                                                    |
-| Wombolder | Ssireum          | The sand wrestler: shorts, red and blue satba sashes, a towel round the neck, a golden trophy charm                                                        |
-| Shadopus  | Amhaengeosa      | The secret royal inspector: a shabby scholar's robe, a battered gat, the brass horse token (mapae) flashing at the belt                                    |
-| Pangrove  | Hanok            | The traditional house: a roof of tiles with upturned eaves as a hat, a robe with a paper lattice window glowing                                            |
-| Mossloth  | Onggi            | The potter of fermenting jars: a clay-stained apron, a headband, an onggi jar on the back whose lid glows                                                  |
+| Champion  | Skin             | Figure and what glows                                                                                                                |
+| --------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Voltkit   | Sangmo           | A farmers' band dancer: white hanbok, sashes in red, blue and yellow, the sangmo hat with its long white streamer, a sogo in one paw |
+| Cindrake  | Hwarang          | A flower youth of Silla: a crimson coat over jade, a gold belt with pendants, peony and azaleas on a gold cord, a wooden sword       |
+| Tidefin   | Haenyeo          | A Jeju sea diver: a dark cotton suit, a white head cloth, goggles pushed up, an orange float with its net and the catch              |
+| Auralynx  | Taekwondo        | White dobok with a black V neck, a black belt with three gold grades, a red headband, half of a broken pine board in each paw        |
+| Lumoth    | Cheongsa Chorong | A red-and-blue silk lantern on each antenna, a jade jeogori over a blue chima, a flower and a braid ribbon                           |
+| Mystowl   | Seonbi           | A Joseon scholar: a jade dopo with a thin tasseled cord, a see-through black gat on a string of beads, a closed fan                  |
+| Terradon  | Dol Hareubang    | Jeju's stone grandfather: a robe and a round hat of porous basalt with moss and a tangerine                                          |
+| Duskveil  | Dokkaebi         | The playful goblin: a cap of thatch, a patched ramie coat, a club, its blue fire in a gourd lantern                                  |
+| Coilemur  | Talchum          | A mask dancer: a smiling wooden mask pushed up on the head, long white dancing sleeves, a red sash                                   |
+| Pyranda   | Gunbam           | A winter chestnut seller: a quilted coat, a fleece hat with ear flaps, a checked scarf, a warm paper bag of split chestnuts          |
+| Glacelle  | Seollal          | New Year: sleeves in stripes of many colors, a pink chima with gold leaf, an embroidered winter cap with fur, a lucky pouch          |
+| Halcyra   | Pansori          | The storytelling singer: a pale-blue durumagi, a black gat, a fan of plum blossom, the buk on the back                               |
+| Sunbara   | Kimjang          | The kimchi-making day: a flowered scarf, a quilted waistcoat, an apron, long red rubber gloves, a cabbage with its seasoning         |
+| Astrabun  | Buchaechum       | The fan dancer: a green jeogori over a red chima, a small jeweled crown, a great peony fan                                           |
+| Wombolder | Ssireum          | The sand wrestler: a white jacket, shorts, red and blue satba, a towel, a red headband, a small golden bull                          |
+| Shadopus  | Amhaengeosa      | The king's secret inspector: a patched coat, a battered hat, a bundle, the brass horse token at its side                             |
+| Pangrove  | Hanok            | A roof of tiles with upturned eaves worn as a hat, a wind chime at its corner, a coat with a lit paper lattice window                |
+| Mossloth  | Onggi            | The potter: a clay apron with a paw's print, an indigo headband, a brown onggi jar on straw ropes, its snail on the lid              |
+
+All eighteen wear tailored costumes on the 2.0 bodies
+([costume-tailoring.md](costume-tailoring.md); where each garment comes from:
+[arirang-references.md](arirang-references.md)). A champion brought back in
+version 1's body still wears the drawing from before (`modern-han.ts`;
+`skins/tailored/preview.ts`).
 
 No flags, national emblems, national flower or written words, and nothing
 from shamanist shrines: every mark is a pattern (saekdong, cloud scrolls,
@@ -502,7 +510,7 @@ Signature effects (`epic-signature-fx.ts`, table `hua`, and its entry in
 feet; a victory of a silk dance dragon that chases its pearl round the
 winner and rears up to face it (`legend-victories/silk-dragon.ts`); a red-and-gold spark trail; aura marks as eight-point
 stars in red and gold; and a motif per champion on the ultimate (a string
-of firecrackers, a golden dragon, a dragon boat, the taiji, lanterns, water
+of firecrackers, a golden dragon, a dragon boat, a carved jade disc, lanterns, water
 sleeves, a clay army, a shadow screen, an embroidered ball, tanghulu, ice
 lanterns, a swallow kite, red envelopes, mooncakes, a juggled cuju ball,
 sword light, tea leaves, a bonsai pine).

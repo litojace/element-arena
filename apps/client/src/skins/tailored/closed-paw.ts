@@ -62,6 +62,8 @@ const TOES = [
 ];
 const HALF = 2.5;
 const n = (v: number) => +v.toFixed(1);
+/** The knuckles, from the toes back into the hand. */
+const KNUCKLES = "M4.6 -6Q8 -6 8.6 0Q8 6 4.6 6Z";
 /** From a haft that stands upright at (0, 0), its knuckles on the right. */
 const placed = (
   { at, lean, size = 1 }: ClosedPaw,
@@ -121,10 +123,21 @@ const toes = (k: Kit, paw: ClosedPaw, knuckles: Grip["knuckles"]) => {
         ),
     ).join("") +
       // The knuckles run back into the hand: no line across them.
-      flat("M4.6 -6Q8 -6 8.6 0Q8 6 4.6 6Z", fur.mid),
+      flat(KNUCKLES, fur.mid),
     placed(paw, knuckles),
   );
 };
+
+/**
+ * The knuckles' own edge, under the hand: it shows only where they stand out
+ * past the hand, as over a handle with the wrist far to the side. Twice the
+ * pen's width, since the toes drawn over it hide its inner half.
+ */
+const knuckleEdge = (paw: ClosedPaw, knuckles: Grip["knuckles"]) =>
+  group(
+    path(KNUCKLES, paw.fur.mid, ' stroke-width="3.4"'),
+    placed(paw, knuckles),
+  );
 
 /** The same paw from its back: its fingers go round the haft, out of sight. */
 const fingerLines = (paw: ClosedPaw, knuckles: Grip["knuckles"]) =>
@@ -162,7 +175,10 @@ export const closedOn = (
   return tips === "shown"
     ? {
         keep: paw.forearm ?? "",
-        under: (k) => hand(k, paw, knuckles) + (paw.behindCuff ? held(k) : ""),
+        under: (k) =>
+          knuckleEdge(paw, knuckles) +
+          hand(k, paw, knuckles) +
+          (paw.behindCuff ? held(k) : ""),
         over: (k) => (paw.behindCuff ? "" : held(k)) + toes(k, paw, knuckles),
       }
     : {

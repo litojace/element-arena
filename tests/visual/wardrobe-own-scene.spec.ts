@@ -170,7 +170,8 @@ for (const lang of ["en", "vi", "es", "zh-Hans", "ja", "ko"] as const)
     const names = Object.entries(MESSAGES[lang]).flatMap(([key, name]) =>
       key.startsWith("fighters.scene.") ? [name as string] : [],
     );
-    expect(names).toHaveLength(13);
+    // Two Mythicals and nine Legendary collections, two each.
+    expect(names).toHaveLength(22);
     const cut = await page.evaluate(
       (all) =>
         all.flatMap((name) =>

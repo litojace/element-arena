@@ -10,6 +10,7 @@ import {
 } from "../../apps/client/src/creature-design";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import { drawClassic } from "./classic-cast";
+import { drawOlder } from "./older-drawing";
 
 // The game draws the 2.0 champions; these tests put them beside version 1's.
 drawClassic();
@@ -63,6 +64,8 @@ describe("Mythic runes on a redesigned body", () => {
 });
 
 describe("Nova Vanguard's shoulder pads", () => {
+  drawOlder(...PADDED.map((id) => `${id}-nova-vanguard`));
+
   it.each(PADDED)("%s: lie on the arms, behind the head", (id) => {
     expect(holds(layers(id, "down", "nova-vanguard"), PAD)).toEqual([]);
     redesign(id);
