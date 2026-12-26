@@ -42,9 +42,11 @@ Tools: `tools/rarity-ladder/` (the specs go to `scripts/ladder/`).
 
 After LEAD's read (26 Dec), all in a match on 2.0 bodies:
 
-- `legendary-again.mp4` (60 s): ten entrances (Wa no Kokoro, Arirang, Hua Yun, Stars & Stripes, Nova Vanguard, Hồn Việt,
-  Sky Pirates, then Alma Mexicana on Lumoth, Astrabun and Terradon) and seven victories (Sun Dynasty, Nova Vanguard,
-  Arirang, Hồn Việt, Sky Pirates, Hua Yun, Alma Mexicana).
+- `legendary-again.mp4` (64 s): the nine Legendary skins' entrances (Sun Dynasty, Hồn Việt, Sky Pirates, Wa no Kokoro,
+  Arirang, Hua Yun, Stars & Stripes, Nova Vanguard, and Alma Mexicana on Lumoth, Astrabun and Terradon), then seven
+  victories (Sun Dynasty, Nova Vanguard, Arirang, Hồn Việt, Sky Pirates, Hua Yun, Alma Mexicana).
+- `sun-dynasty.webp`: Sun Dynasty's new victory, the palace sun (no wings, no cobras), and its entrance with date palms
+  where the jackals stood.
 - `alma-skirt-4x.webp`: Alma's skirt, worn at the waist, at 4x on three bodies.
 - `how-they-leave.webp`: nine scenes as they leave: nothing solid turns see-through.
 - `cheaper-same-look.webp`: five drawings before and after they were cut with fewer corners (`claude/legendary-scenes`,

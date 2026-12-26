@@ -3,6 +3,7 @@ curl -s -o /dev/null localhost:4207 || { VISUAL_PORT=4207 nohup npx vite --confi
 f() { env CLOSE=$([ "${2%%:*}" = victory ] && echo 1.32 || echo ${NEAR:-1}) FILM_SECONDS=$4 OUT=$S/clips/$1 PIECE=$2 CHAMPION=${3%%-*} SKIN=$3 COURT=frostbite-lake PW_CHROMIUM=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome VISUAL_PORT=4207 npx playwright test --config scripts/effect-sheets/playwright.config.ts clips --trace off --reporter=line --output $S/pwout/$1 </dev/null 2>&1 | grep -E "passed|failed|Error" | sed "s/^/$1 /"; }
 export -f f; export S
 grep "${ONLY:-.}" <<L | xargs -P 2 -L 1 bash -c 'f "$@"' _
+e-sd entrance:festival-entrance terradon-sun-dynasty 3.5
 e-hv entrance:winter-entrance voltkit-hon-viet 3.4
 e-sp entrance:garden-entrance lumoth-sky-pirates 3.5
 e-wa entrance:retro-entrance lumoth-wa-no-kokoro 3.4
