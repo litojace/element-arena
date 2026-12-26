@@ -650,7 +650,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.pyranda-plum.text": "자두색 털, 피치 얼굴",
   "shop.skin.pyranda-chestnut-grove": "밤나무 숲",
   "shop.skin.pyranda-chestnut-grove.text":
-    "도토리 모자의 밤색, 대시하면 나뭇잎이 떨어져요",
+    "말랑 밤송이 모자의 밤색, 대시하면 나뭇잎이 떨어져요",
   "shop.skin.pyranda-street-vendor": "노점상",
   "shop.skin.pyranda-street-vendor.text":
     "종이접기 모자와 줄무늬 코트, 대시하면 향신료가 폴폴",

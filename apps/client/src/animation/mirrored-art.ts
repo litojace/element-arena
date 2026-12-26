@@ -87,8 +87,8 @@ export function unmirrored(own: string): string | null {
   return (out + own.slice(from)).replaceAll(TURNED, '"');
 }
 
-/** Art drawn for the view a part is mirrored from, mirrored with it. */
-export const inMirror = (art: string) => (art ? `${MIRROR}${art}</g>` : "");
+/** A drawing turned over, as `unmirrored` opens it again. */
+export const mirroredWhole = (plain: string) => `${MIRROR}${plain}</g>`;
 
 /** Whether anything of a drawing is mirrored: nothing drawn, nothing is. */
 export const holdsMirror = (own: string) => own.includes(MIRROR);

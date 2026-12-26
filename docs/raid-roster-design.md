@@ -1269,7 +1269,7 @@ colours.
 | Common                     | Snowy              | White fur, smoky markings                                                                                                                                        |
 | Common                     | Cinnamon           | Cinnamon brown and cream                                                                                                                                         |
 | Common                     | Plum               | Plum fur, peach face                                                                                                                                             |
-| Rare · Garden              | **Chestnut Grove** | Chestnut brown with an acorn cap; dashing drops leaves                                                                                                           |
+| Rare · Garden              | **Chestnut Grove** | Chestnut brown under a soft, spiky husk; dashing drops leaves                                                                                                    |
 | Rare · Festival            | **Street Vendor**  | A folded paper hat and a striped market coat; dashing puffs spice                                                                                                |
 | Epic · Winter              | **Fireside Knit**  | A cable-knit sweater, cocoa-gold skills and a flickering ember. Hit sparks take its colour, KO is a puff in its colours, and a flickering flame plays on the rig |
 | **Mythical · Void Knight** | **Ashen Warlord**  | Black steel, ash-grey markings and ember runes; a crown of black flame. Stages as in “The Void Knights” above                                                    |

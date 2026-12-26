@@ -1430,7 +1430,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "chestnut-grove",
     "Chestnut Grove",
     "rare",
-    "Chestnut brown with an acorn cap; dashing drops leaves",
+    "Chestnut brown under a soft, spiky husk; dashing drops leaves",
     "garden",
   ),
   skin(

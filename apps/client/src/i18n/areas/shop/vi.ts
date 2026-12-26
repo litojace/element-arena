@@ -659,7 +659,7 @@ const lines: Lines<typeof shop> = {
   "shop.skin.pyranda-plum.text": "Lông màu mận, mặt màu đào",
   "shop.skin.pyranda-chestnut-grove": "Rừng Hạt Dẻ",
   "shop.skin.pyranda-chestnut-grove.text":
-    "Nâu hạt dẻ đội mũ quả sồi; lướt là lá rơi",
+    "Nâu hạt dẻ đội vỏ gai mềm; lướt là lá rơi",
   "shop.skin.pyranda-street-vendor": "Hàng Rong",
   "shop.skin.pyranda-street-vendor.text":
     "Mũ giấy gấp và áo sọc; lướt là phun gia vị",
