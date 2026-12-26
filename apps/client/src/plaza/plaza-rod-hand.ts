@@ -7,26 +7,31 @@
 import type { CharacterId } from "@arena/shared";
 import type { EmotePose } from "./plaza-emote-moves";
 import type { FigureLook } from "./plaza-figure";
-import { drawFingers, drawPawOver, pointOn, type Paw } from "./plaza-paw";
+import { drawPawOver, pointOn, type Paw } from "./plaza-paw";
 
 interface RodPaw extends Paw {
   /** How far the arm lifts to hold the rod (radians). */
   raise: number;
-  /** A round paw: its fingers show, closed over the grip. */
-  fingers?: boolean;
 }
 /** An arm that hangs at the side, as most do. */
 const ARM: RodPaw = {
   part: "armL",
   fist: [71.5, 152.5],
   raise: 1.2,
-  fingers: true,
+  fingers: 2.7,
 };
 /** Paws of another shape: a wing, a tentacle, claws, a sleeve's small hand. */
 const PLAIN = { part: "armL" } as const;
 const OTHERS: Partial<Record<CharacterId, RodPaw>> = {
   terradon: { ...ARM, fist: [74, 152] },
-  duskveil: { ...PLAIN, fist: [64, 156], raise: 0.95 },
+  // As it is, its little hand on the cork reads as the sleeve's cut end.
+  duskveil: {
+    ...PLAIN,
+    fist: [65.6, 156.5],
+    raise: 0.95,
+    fingers: 2.4,
+    small: { rx: 5.7, ry: 5, grow: 1.5 },
+  },
   wombolder: { ...PLAIN, fist: [65, 155], raise: 1.1 },
   pangrove: { ...PLAIN, fist: [70, 156], raise: 1.2 },
   mossloth: { ...PLAIN, fist: [67.5, 160], raise: 1.1 },
@@ -62,14 +67,8 @@ export function drawGrip(
   fist: { x: number; y: number },
   along: { x: number; y: number },
 ) {
-  // (A picture, until its parts are painted: the rod lies on the paw.)
-  if (look.rig?.rig.view !== "down") return;
-  const paw = rodPawOf(look.rig.rig.id);
-  drawPawOver(g, look, paw.part, fist, PAW_REACH);
-  if (!paw.fingers) return;
-  // From the paw's lower edge up over the grip.
-  drawFingers(g, fist, along, {
-    x: -along.y * Math.sign(along.x),
-    y: Math.abs(along.x),
-  });
+  if (!look.rig) return;
+  // Its fingers from the paw's lower edge up over the grip.
+  const over = { x: -along.y * Math.sign(along.x), y: Math.abs(along.x) };
+  drawPawOver(g, look, rodPawOf(look.rig.rig.id), fist, PAW_REACH, along, over);
 }

@@ -1,5 +1,6 @@
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { describe, expect, it } from "vitest";
+import { PLAZA_SPRITE_PX } from "../../apps/client/src/plaza/plaza-cosmetics";
 import { ROD } from "../../apps/client/src/plaza/plaza-fishing";
 import { drawRodArt } from "../../apps/client/src/plaza/plaza-rod-art";
 import {
@@ -44,6 +45,28 @@ describe("the paw on the fishing rod", () => {
       expect(at.x).toBeCloseTo(fist.x);
       expect(at.y).toBeCloseTo(fist.y);
     }
+  });
+
+  it("shows fingers on Duskveil's small hand, inside it", () => {
+    // Without them the pale oval read as a sleeve's cut end.
+    const look = lookOf("duskveil", 1),
+      fist = fistOf("duskveil", look),
+      lines: [x: number, y: number][] = [],
+      g = new Proxy(
+        {
+          lineTo: (x: number, y: number) => lines.push([x, y]),
+        } as Record<string, unknown>,
+        {
+          get: (t, key: string) => t[key] ?? (() => undefined),
+          set: () => true,
+        },
+      ) as unknown as CanvasRenderingContext2D;
+    drawGrip(g, look, fist, ALONG);
+    expect(lines).toHaveLength(2);
+    // The hand is 5 art units to its nearest edge, drawn 1.5 times as large.
+    const reach = ((5 * PLAZA_SPRITE_PX) / 200) * 1.5;
+    for (const [x, y] of lines)
+      expect(Math.hypot(x - fist.x, y - fist.y)).toBeLessThan(reach);
   });
 
   it("lifts with the rod's swing", () => {

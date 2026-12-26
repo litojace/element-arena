@@ -5,6 +5,7 @@
  */
 import type { CreaturePart } from "../creature-design";
 import { PLAZA_SPRITE_PX, PLAZA_SPRITE_TOP } from "./plaza-cosmetics";
+import type { EmotePose } from "./plaza-emote-moves";
 import type { FigureLook } from "./plaza-figure";
 import { drawPlazaRig, rigScale } from "./plaza-rig";
 
@@ -13,7 +14,16 @@ import { drawPlazaRig, rigScale } from "./plaza-rig";
 export interface Paw {
   part: CreaturePart;
   fist: readonly [x: number, y: number];
+  /** A round paw: its fingers show, closed over what it holds, this long
+   *  (Plaza px, from the fist's middle to the paw's edge). */
+  fingers?: number;
+  /** A hand too small to close round it, an ellipse about the fist (art
+   *  units, its outline too): how much larger it is drawn there. */
+  small?: { rx: number; ry: number; grow: number };
 }
+/** How far `part` is turned in `pose` (radians). */
+const turnOf = (part: CreaturePart, pose: EmotePose) =>
+  part === "armL" || part === "armR" || part === "wings" ? pose[part] : 0;
 /** Art units → Plaza px, at the size a body is drawn. */
 const ART_PX = rigScale(PLAZA_SPRITE_PX, PLAZA_SPRITE_TOP).A;
 
@@ -27,8 +37,7 @@ export function pointOn(look: FigureLook, { part, fist }: Paw) {
     y = ty(fist[1]);
   if (pose && limb) {
     // As drawPlazaRig turns that part.
-    const turn =
-        part === "armL" || part === "armR" || part === "wings" ? pose[part] : 0,
+    const turn = turnOf(part, pose),
       dx = (fist[0] - limb.jx) * A,
       dy = (fist[1] - limb.jy) * Ay,
       cos = Math.cos(turn),
@@ -39,53 +48,72 @@ export function pointOn(look: FigureLook, { part, fist }: Paw) {
   return { x: look.x + (look.face > 0 ? -x : x), y: look.feet + y };
 }
 
-/** `part` again over what is drawn on it: only what is within `reach` (art
- *  units) of `at`. */
+/** The paw again over what it holds, its middle at `at`: all of its part
+ * within `reach` (art units), and its fingers, side by side `along` what it
+ * holds, running `over` it (unit vectors). */
 export function drawPawOver(
   g: CanvasRenderingContext2D,
   look: FigureLook,
-  part: CreaturePart,
+  paw: Paw,
   at: { x: number; y: number },
   reach: number,
+  along: { x: number; y: number },
+  over: { x: number; y: number },
 ) {
-  if (!look.rig) return;
+  // (A picture, until its parts are painted: what it holds lies on it.)
+  if (look.rig?.rig.view !== "down") return;
+  const { rig, pose } = look.rig,
+    drawArm = () =>
+      drawPlazaRig(
+        g,
+        rig,
+        pose,
+        look.x,
+        look.feet,
+        PLAZA_SPRITE_PX,
+        PLAZA_SPRITE_TOP,
+        look.face,
+        paw.part,
+      );
   g.save();
   g.beginPath();
   g.arc(at.x, at.y, reach * ART_PX, 0, 7);
   g.clip();
-  drawPlazaRig(
-    g,
-    look.rig.rig,
-    look.rig.pose,
-    look.x,
-    look.feet,
-    PLAZA_SPRITE_PX,
-    PLAZA_SPRITE_TOP,
-    look.face,
-    part,
-  );
-  g.restore();
-}
-
-/** The two lines between three fingers, closed over an edge at `at`: side by
- * side `along` it, running `over` it (unit vectors). */
-export function drawFingers(
-  g: CanvasRenderingContext2D,
-  at: { x: number; y: number },
-  along: { x: number; y: number },
-  over: { x: number; y: number },
-) {
-  g.save();
-  g.strokeStyle = "rgba(40,18,24,.5)";
-  g.lineWidth = 0.55;
-  g.lineCap = "round";
-  g.beginPath();
-  for (const d of [-1.1, 1.1]) {
-    const x = at.x + along.x * d,
-      y = at.y + along.y * d;
-    g.moveTo(x + over.x * 0.2, y + over.y * 0.2);
-    g.lineTo(x + over.x * 2.7, y + over.y * 2.7);
+  drawArm();
+  if (paw.small) {
+    const { rx, ry, grow } = paw.small,
+      turn = turnOf(paw.part, pose);
+    g.save();
+    g.translate(at.x, at.y);
+    g.scale(grow, grow);
+    g.translate(-at.x, -at.y);
+    g.beginPath();
+    g.ellipse(
+      at.x,
+      at.y,
+      rx * ART_PX,
+      ry * ART_PX,
+      look.face > 0 ? -turn : turn,
+      0,
+      7,
+    );
+    g.clip();
+    drawArm();
+    g.restore();
   }
-  g.stroke();
+  if (paw.fingers) {
+    // The two lines between three fingers.
+    g.strokeStyle = "rgba(40,18,24,.5)";
+    g.lineWidth = 0.55;
+    g.lineCap = "round";
+    g.beginPath();
+    for (const d of [-1.1, 1.1]) {
+      const x = at.x + along.x * d,
+        y = at.y + along.y * d;
+      g.moveTo(x + over.x * 0.2, y + over.y * 0.2);
+      g.lineTo(x + over.x * paw.fingers, y + over.y * paw.fingers);
+    }
+    g.stroke();
+  }
   g.restore();
 }

@@ -100,7 +100,8 @@ describe("the paw that holds a caught fish", () => {
         { g, calls } = recorder();
       holdCatch(id, look.rig!.pose, 1);
       drawClasp(g, id, look);
-      expect(calls.filter((c) => c.what === "image").length).toBe(1);
+      // (Duskveil's little hand is drawn twice: larger over itself.)
+      expect(calls.some((c) => c.what === "image")).toBe(true);
       // Its middle is over the fish, on the side away from the rod.
       const paw = calls.find((c) => c.what === "arc")!.args[0];
       expect(paw).toBeLessThan(cradleOf(look).x);

@@ -6,7 +6,7 @@
 import type { CharacterId } from "@arena/shared";
 import type { EmotePose } from "./plaza-emote-moves";
 import type { FigureLook } from "./plaza-figure";
-import { drawFingers, drawPawOver, pointOn, type Paw } from "./plaza-paw";
+import { drawPawOver, pointOn, type Paw } from "./plaza-paw";
 import { rodPawOf } from "./plaza-rod-hand";
 
 /** How far its arm turns in across the belly (radians). */
@@ -21,10 +21,12 @@ const TURNS: Partial<Record<CharacterId, number>> = {
 const REACH = 40;
 /** The rod paw's mirror. */
 function pawOf(id: CharacterId): Paw {
-  const { part, fist } = rodPawOf(id);
+  const { part, fist, fingers, small } = rodPawOf(id);
   return {
     part: part === "armL" ? "armR" : part,
     fist: [200 - fist[0], fist[1]],
+    fingers,
+    small,
   };
 }
 /** Where the fish lies: the belly, toward the paw that holds it, below the
@@ -48,11 +50,15 @@ export function drawClasp(
   id: CharacterId,
   look: FigureLook,
 ) {
-  if (look.rig?.rig.view !== "down") return;
-  const paw = pawOf(id),
-    at = pointOn(look, paw);
-  drawPawOver(g, look, paw.part, at, REACH);
+  const paw = pawOf(id);
   // Its fingers lie in over the fish, one above the other.
-  if (rodPawOf(id).fingers)
-    drawFingers(g, at, { x: 0, y: 1 }, { x: look.face > 0 ? 1 : -1, y: 0 });
+  drawPawOver(
+    g,
+    look,
+    paw,
+    pointOn(look, paw),
+    REACH,
+    { x: 0, y: 1 },
+    { x: look.face > 0 ? 1 : -1, y: 0 },
+  );
 }
