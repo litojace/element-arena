@@ -1,5 +1,20 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CHARACTERS, type Ability, type CharacterId } from "@arena/shared";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+import {
+  CHARACTERS,
+  OBSTACLES,
+  useObstacles,
+  type Ability,
+  type CharacterId,
+} from "@arena/shared";
 import { RUN_LATE, followRun } from "../../apps/client/src/fx-bits/run";
 import { fxFor } from "../../apps/client/src/fx-engine";
 import type { FxKit } from "../../apps/client/src/fx-kits";
@@ -19,9 +34,15 @@ const every = (step: number, until = 1.6) =>
   Array.from({ length: Math.ceil(until / step) }, (_, i) => i * step);
 const { min, max } = INTERPOLATION;
 
+/** Where the casters below start, clear of the court's edge. */
+const START = { x: 100, y: 300 };
 /** One by one: a run's points are too many to hand over in one call. */
 const furthestRight = (outlines: { x: number }[][]) =>
-  outlines.flat().reduce((far, p) => Math.max(far, p.x), -Infinity);
+  outlines.flat().reduce((far, p) => Math.max(far, p.x), -Infinity) - START.x;
+
+// An open court: they run straight.
+beforeAll(() => useObstacles([]));
+afterAll(() => useObstacles(OBSTACLES));
 
 describe("following a run", () => {
   const dash = skill("tidefin", "river-dash"),
@@ -97,18 +118,18 @@ describe("an opponent drawn behind their cast", () => {
   ) => {
     const { scene, outlines } = fakeScene(),
       fx = fxFor(scene),
-      me = { x: 0, y: 300 };
+      me = { ...START };
     fx.setFighters(new Map([["me", me]]));
     cast(
       scene,
       a,
-      0,
-      300,
+      START.x,
+      START.y,
       0,
       0x9a7b5a,
       (ms, draw) => {
         for (const t of every(1 / fps, ms / 1000)) {
-          me.x = Math.min(a.range, Math.max(0, t - late) * a.speed);
+          me.x = START.x + Math.min(a.range, Math.max(0, t - late) * a.speed);
           draw((t * 1000) / ms);
         }
       },
@@ -144,15 +165,15 @@ describe("an opponent drawn behind their cast who runs into someone", () => {
   ) => {
     const { scene, outlines } = fakeScene(),
       fx = fxFor(scene),
-      me = { x: 0, y: 300 },
+      me = { ...START },
       drawn: { ms: number; frame: (k: number) => void }[] = [],
       began = Date.now();
     fx.setFighters(new Map([["me", me]]));
     cast(
       scene,
       a,
-      0,
-      300,
+      START.x,
+      START.y,
       0,
       0x9a7b5a,
       (ms, frame) => void drawn.push({ ms, frame }),
@@ -161,11 +182,11 @@ describe("an opponent drawn behind their cast who runs into someone", () => {
     let hit = false;
     for (const t of every(1 / fps, RAN / a.speed + late + 0.3)) {
       vi.setSystemTime(began + t * 1000);
-      me.x = Math.min(RAN, Math.max(0, t - late) * a.speed);
+      me.x = START.x + Math.min(RAN, Math.max(0, t - late) * a.speed);
       if (!hit && t >= RAN / a.speed) {
         hit = true;
         // The blow's own drawing is left out.
-        blow(scene, a, MET, 300, 0x9a7b5a, () => undefined);
+        blow(scene, a, START.x + MET, START.y, 0x9a7b5a, () => undefined);
       }
       outlines.length = 0;
       drawn[0].frame((t * 1000) / drawn[0].ms);
