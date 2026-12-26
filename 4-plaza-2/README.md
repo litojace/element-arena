@@ -1,4 +1,4 @@
-# Reel 4, the Plaza: second version
+# Reel 4, the Plaza: second version (replaced by `../4-plaza-3/`)
 
 What fighters do on their day off. 15.1 s: 12.9 s of the Plaza, then the end
 card. With the pond it comes to about 18.5 s. For review only, nothing posted
