@@ -17,6 +17,7 @@
  * for every person on screen, sixty times a second.
  */
 
+import type { Facing } from "../animation/controller";
 import { CREATURE_VIEWBOX, type Flat } from "../creature-design";
 import { fighterFrame, frameViewBox } from "../animation/fighter-frame";
 import { PLAZA_SPRITE_TOP } from "./plaza-cosmetics";
@@ -34,21 +35,36 @@ export const SPRITE_W = FRAME[2];
 export const SPRITE_H = FRAME[3];
 /** The shadow a fighter's picture carries (creature-design.ts). */
 const ART_SHADOW = /<ellipse class="fighter-shadow"[^>]*\/>/;
+/** An art picture's SVG, out of its URL, and back. */
+function svgOf(url: string) {
+  const comma = url.indexOf(","),
+    body = url.slice(comma + 1);
+  return url.slice(0, comma).includes(";base64")
+    ? atob(body)
+    : decodeURIComponent(body);
+}
+const urlOf = (svg: string) =>
+  "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+/** A drawing (an SVG in art units) turned round about the art's middle. */
+export const mirroredSvg = (svg: string) =>
+  svg.replace(
+    /^(<svg\b[^>]*>)([\s\S]*)(<\/svg>\s*)$/,
+    '$1<g transform="translate(200 0) scale(-1 1)">$2</g>$3',
+  );
+/** A side's art picture (its URL) facing left, as every sprite is painted: the
+ *  Plaza turns it as it draws. */
+export const facingLeft = (url: string, side: Facing) =>
+  side === "right" ? urlOf(mirroredSvg(svgOf(url))) : url;
 /** An art picture's URL (its SVG in CARD) redrawn in the sprite's FRAME,
  *  without the shadow: the Plaza casts it (plaza-ground-marks.ts), and a
  *  second one rose with each jump and left its spot in a pair emote. */
 export function inSpriteFrame(url: string) {
-  const comma = url.indexOf(",");
-  const head = url.slice(0, comma + 1),
-    body = url.slice(comma + 1);
-  const svg = (
-    head.includes(";base64,") ? atob(body) : decodeURIComponent(body)
-  ).replace(ART_SHADOW, "");
+  const svg = svgOf(url).replace(ART_SHADOW, "");
   const card = `viewBox="${CREATURE_VIEWBOX}"`;
   const framed = svg.includes(card)
     ? svg.replace(card, `viewBox="${frameViewBox(FRAME)}"`)
     : cardInFrame(url, svg);
-  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(framed);
+  return urlOf(framed);
 }
 let warnedFrame = false;
 /**
