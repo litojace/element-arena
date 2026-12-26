@@ -20,6 +20,7 @@ import { CRIMSON_SOVEREIGN } from "./void/duskveil";
 import { FALLEN_LIGHTBRINGER } from "./void/lumoth";
 import { OBSIDIAN_BULWARK } from "./void/terradon";
 import { SPECTRAL_WARDEN } from "./void/auralynx";
+import { CYBER } from "./cyber";
 import { STARLIGHT_IDOL } from "./starlight-idol";
 import { NEON_CAMPUS } from "./neon-campus";
 import { SKY_PIRATES } from "./sky-pirates";
@@ -115,5 +116,6 @@ for (const [skin, costume] of Object.entries({
   ...STARLIGHT_IDOL,
   ...NEON_CAMPUS,
   ...SKY_PIRATES,
+  ...CYBER,
 }))
   offerTailored(skin, costume);

@@ -42,15 +42,20 @@ export const thinkingCap = (k: Kit, dir: RedesignView) => {
     half = (b[0] - a[0]) / 2,
     low = (a[1] + b[1]) / 2,
     top = 31;
+  // Clear glass: from behind, its works are seen the other way round.
+  const side = dir === "up" ? -1 : 1;
   const run = edge.slice(1, -1),
     foot = smooth([...run].reverse(), false).replace("M", "L");
   const glass = `M${a[0]} ${a[1]}C${a[0] - 1} ${low - 24} ${mid - half * 0.62} ${top} ${mid} ${top}C${mid + half * 0.62} ${top} ${b[0] + 1} ${low - 24} ${b[0]} ${b[1]}${foot}Z`;
   const rim = smooth(run, false);
   return `<g data-hat="worn">${
     path(glass, "#dff8ff", ' fill-opacity=".62" stroke="none"') +
-    group(cog(9, BRASS.base), `translate(${mid - 8.4} 48) rotate(12)`) +
-    group(cog(6.4, BLUSH.base), `translate(${mid + 7.6} 53.4) rotate(6)`) +
-    group(cog(4.8, BRASS.light), `translate(${mid + 8.6} 41.4)`) +
+    group(cog(9, BRASS.base), `translate(${mid - 8.4 * side} 48) rotate(12)`) +
+    group(
+      cog(6.4, BLUSH.base),
+      `translate(${mid + 7.6 * side} 53.4) rotate(6)`,
+    ) +
+    group(cog(4.8, BRASS.light), `translate(${mid + 8.6 * side} 41.4)`) +
     path(
       glass,
       k.linear(

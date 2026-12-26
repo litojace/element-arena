@@ -7,9 +7,9 @@ import {
 import "../../apps/client/src/skins/tailored/index";
 
 /**
- * The Mythicals drawn anew for 2.0 as a whole costume (skins/tailored/): none
- * of the pieces from before is left on them, so the tests of those pieces pass
- * them by and redrawn-mythicals.test.ts holds them to the same rules.
+ * Whether a skin was drawn anew for 2.0 as a whole costume (skins/tailored/):
+ * none of the pieces from before is left on it, so the tests of those pieces
+ * pass it by; redrawn-mythicals.test.ts holds the Mythicals to the same rules.
  */
 export const isRedrawn = (skin: string) => WHOLE.has(skin);
 
@@ -22,8 +22,8 @@ export const isMythical = (skin: string) =>
 /** Read once, on the cast the game draws: a file that draws version 1's
  * (classic-cast.ts) finds no costume afterwards. */
 export const REDRAWN = MYTHICALS.filter(({ id }) => tailoredFor(id)?.whole);
-const WHOLE = new Set(REDRAWN.map(({ id }) => id));
 const TAILORED = new Set(tailoredSkins());
+const WHOLE = new Set(tailoredSkins().filter((id) => tailoredFor(id)?.whole));
 /** Whether a skin of any rarity wears a tailored costume, which draws all it
  * carries itself: none of the props of the drawing before it is left. */
 export const isTailored = (skin: string) => TAILORED.has(skin);

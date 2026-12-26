@@ -153,6 +153,12 @@ const FINE: Record<string, [why: string, ...paints: string[]]> = {
     "#94603a",
     "#5fae94",
   ],
+  "duskveil-phantom-os": ["a pair of aerials", "#161c2a", "#d9ccff"],
+  "halcyra-sniper-drone": ["a pair, the light on each wing's guard", "#eaf0ff"],
+  "mystowl-psi-core": [
+    "the rims of the chick's light and of a wheel in its dome, one size",
+    "#161c2a",
+  ],
   "cindrake-neon-campus": [FOLDS, "#93a6b8"],
   "lumoth-neon-campus": [FOLDS, "#17473a"],
   "astrabun-neon-campus": [FOLDS, "#151a48"],

@@ -35,6 +35,9 @@ const PLAYED_IN_FRONT = [
   "coilemur-starlight-idol: keytar",
   "pangrove-starlight-idol: ukulele",
   "pangrove-neon-campus: drum",
+  // The front of the machine it is: a bulldozer's blade, a road roller's drum.
+  "wombolder-bulldozer: blade",
+  "pangrove-scaleroller: drum",
 ];
 const VIEWS = ["down", "left", "up"] as const;
 afterEach(() => FIGHTER_IDS.forEach((id) => useRedesign(id, null)));
