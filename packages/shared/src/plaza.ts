@@ -1413,11 +1413,10 @@ export function orbHeight(ms: number) {
 }
 
 /* ---------- Plaza today: daily quests paid in shop coins (the database's
-   arena_plaza_quests(), migration 20261120120000_raise_plaza_quest_coins) ---------- */
+   arena_plaza_quests(), migration 20261225120000_plaza_goal_thirty) ---------- */
 export const PLAZA_QUESTS = [
-  // An even 100 coins a day, weighted by effort (migration
-  // 20261121180000_plaza_quests_hundred, docs/plaza-economy.md).
-  { id: "goal", text: "Score a goal on the pitch", max: 1, coins: 15 },
+  // 115 coins a day in all, weighted by effort (docs/plaza-economy.md).
+  { id: "goal", text: "Score a goal on the pitch", max: 1, coins: 30 },
   { id: "lap", text: "Run 3 laps in a row in 30 s", max: 1, coins: 20 },
   { id: "cheers", text: "15 cheers on the runway", max: 15, coins: 10 },
   { id: "orbs", text: "Catch 10 falling orbs", max: 10, coins: 20 },
