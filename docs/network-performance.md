@@ -3010,7 +3010,11 @@ on the court at that alpha (`animation/whole-fade.ts`).
   halfway. With nobody fading it isn't touched.
 - **A stage's canvas** draws its figure on a sheet of its own size, let go once
   the figure is whole again.
-- **Effects keep their own strength:** Duskveil's wisps, a skin's floor rings.
+- **Duskveil's wisps**, drawn round it as an effect, take the figure's strength
+  themselves. A skin's floor rings and a team's ring keep their own.
+- **Nothing is made in the fight:** `match-nothing-loads.spec.ts` has everyone
+  in the teams fight go in and out of stealth all the time. A figure that
+  doesn't fit on the sheet (a close-up) makes it as tall as the screen, once.
 
 Measured in a 2v2 with two in stealth and one down (844×390 at 2×, the cloud
 container's Chromium, CPU 4× slower, ten rounds each way in turn, medians):
