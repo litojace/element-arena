@@ -1,21 +1,20 @@
 import { line, mirrored, path } from "../../../../champion-redesign/kit";
 import { DRESS_SLEEVES } from "../../../../champion-redesign/duskveil-dress";
 import type { RedesignView } from "../../../../champion-redesign/registry";
-import { garment, GOWN, sideOf, type Side } from "../../alma-mexicana/garment";
+import { garment, GOWN } from "../../alma-mexicana/garment";
 import { fadedOut } from "../../armhole";
 import { shoulderCloth } from "../../bodice";
-import { drape, sewn, type Drape } from "../../drape";
 import { clothFill, fabric } from "../../fabric";
-import { fold, headShade } from "../../folds";
+import { headShade } from "../../folds";
 import { softGlow } from "../../starlight-idol/props/soft-glow";
 import { belt } from "../../stars-stripes/props/belt";
-import { frontOf } from "../../stars-stripes/props/open-vest";
 import type {
   Kit,
   TailoredCostume,
   TailoredLayers,
   TailorView,
 } from "../../types";
+import { cape } from "../props/cape";
 import { FURS } from "../props/furs";
 import { stripe } from "../props/suit";
 
@@ -32,39 +31,6 @@ const buckle =
     SILVER.base,
     ` stroke="${INK}" stroke-width="1.6"`,
   ) + path("M-2.6 -2.2H2.6V2.2H-2.6Z", NIGHT.deep, ' stroke="none"');
-/** The cape's own drape: over both arms to the elbow. */
-const ROUND: Record<Side, Drape> = {
-  front: drape([
-    [104, 82, 118, 4],
-    [116, 68, 132, 5],
-    [135, 56.6, 143.4, 5.4],
-  ]),
-  side: drape([
-    [104, 84, 114, 4],
-    [116, 74, 123, 5],
-    [135, 65.6, 134, 5.4],
-  ]),
-};
-const HEM = 134;
-/** A short cape, its hem cut straight. */
-const cape = (k: Kit, dir: RedesignView) => {
-  const on = ROUND[sideOf(dir)];
-  return (
-    k.form(
-      on.band(104, HEM),
-      clothFill(k, "cape", NIGHT, [66, 110, 134, 132]),
-      [-0.74, -0.4, 0.4, 0.74]
-        .map((u, i) =>
-          fold(k, `cape${i}`, on.down(u, 112, HEM + 5), 6, NIGHT, {
-            depth: 0.7,
-          }),
-        )
-        .join("") +
-        headShade(k, NIGHT, [108, 122]) +
-        stripe(on.level(HEM - 3), SILVER, 2.2),
-    ) + (dir === "up" ? "" : sewn(clasp(k), on.spot(frontOf(dir), 123.4), 0.9))
-  );
-};
 /** A crescent of moonstone holding the cape shut. */
 const clasp = (k: Kit) =>
   softGlow(
@@ -76,6 +42,13 @@ const clasp = (k: Kit) =>
       ` stroke="${INK}" stroke-width="2" stroke-linejoin="round"`,
     ),
   );
+const nightCape = (k: Kit, dir: RedesignView) =>
+  cape(k, dir, {
+    cloth: NIGHT,
+    trim: SILVER,
+    hem: 134,
+    clasp: { art: clasp(k), v: 123.4, size: 0.9 },
+  });
 const robe = (k: Kit, dir: RedesignView) =>
   garment(k, dir, {
     cut: GOWN,
@@ -90,7 +63,7 @@ const robe = (k: Kit, dir: RedesignView) =>
     sewnOn: (_, on) =>
       stripe(on.level(162), NIGHT, 4) +
       belt(on, dir, { v: 143, wide: 5.6, leather: NIGHT, ink: INK, buckle }),
-  }) + (dir === "up" ? cape(k, dir) : "");
+  }) + (dir === "up" ? nightCape(k, dir) : "");
 /** The wraith's own wide sleeves, the cape's night at their ends. */
 const sleeve = (
   k: Kit,
@@ -129,7 +102,7 @@ export const DUSKVEIL: TailoredCostume = {
     ...sleeves(view),
     body: { over: (k) => robe(k, view.dir) },
     ...(view.dir !== "up" && {
-      shoulder: { over: (k) => cape(k, view.dir) },
+      shoulder: { over: (k) => nightCape(k, view.dir) },
     }),
     flame: { keep: "" },
   }),
