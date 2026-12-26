@@ -69,7 +69,7 @@ export const shop = {
   "shop.collection.borealis": "Borealis",
   "shop.collection.singles": "Singles",
   "shop.collection.wayfarer.skinText":
-    "Trail capes, leather satchels and enamel compass pins",
+    "Trail capes and jackets, a compass pin, and a satchel, bedroll or soft hat",
   "shop.collection.moonlit-tea.skinText":
     "Crossed silk robes, blossom hairpins and tied obi bows",
   "shop.collection.astral-court.skinText":

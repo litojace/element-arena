@@ -57,7 +57,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.borealis": "Boreal",
   "shop.collection.singles": "Sueltos",
   "shop.collection.wayfarer.skinText":
-    "Capas de viaje, morrales de cuero y pines de brújula esmaltados",
+    "Capas y chaquetas de viaje, un pin de brújula y un morral, una manta enrollada o un sombrero blando",
   "shop.collection.moonlit-tea.skinText":
     "Batas de seda cruzadas, pasadores de flores y moños obi",
   "shop.collection.astral-court.skinText":

@@ -93,7 +93,8 @@ export const FASHION_COLLECTIONS = {
   wayfarer: {
     name: "Wayfarer",
     rarity: "rare",
-    description: "Trail capes, leather satchels and enamel compass pins",
+    description:
+      "Trail capes and jackets, a compass pin, and a satchel, bedroll or soft hat",
   },
   "moonlit-tea": {
     name: "Moonlit Tea",
