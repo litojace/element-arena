@@ -292,13 +292,18 @@ level 4, `feature-unlocks.ts`), and the description's skins line. Last, the two
 sentences on Orb Ball's bots: they always play and people join in, which is
 right with the build's four bots (#1761).
 
+On 26 Dec the owner approved five changes for the newer build: the 30 coins for
+the day's first goal (#1780), the iPad line now covers fights (#1777), Practice's
+camera and court (#1776), three ultimates' warnings (#1796), and the reviewer's
+note on the controls and Practice.
+
 **Paste for 1.2:** What's New and the notes from this section, and the
 [description](#description-2259--4000) from section 3, which is whole and up to date.
 A change of meaning in any of them goes back to the owner first.
 
 They say what iPhone and iPad players get since 1.1's build (`cfb6c90`),
-checked against `main` at `cbaf9b8` and again at 1.2's commit, `3b6a3e2`
-(build 587). **If another build goes out, read both against it** before you
+checked against `main` at `cbaf9b8` and again at 1.2's commit, `2e6ad54`
+(build 587, `3b6a3e2`, is not to be submitted). **If another build goes out, read both against it** before you
 paste them.
 
 ### What's New, 1.2
@@ -307,16 +312,18 @@ paste them.
 Bring a friend! Winning together finally pays.
 
 New:
-- Orb Ball leveled up: the ball goes where you see it go, and Dash turns into Kick when it's at your feet. Bots in soccer uniforms keep the match going, so jump in anytime.
+- Orb Ball leveled up: the ball goes where you see it go, and Dash turns into Kick when it's at your feet. Bots in soccer uniforms keep the match going, so jump in anytime. Your first goal of the day now pays 30 coins.
 - Better together: win a raid or clear a Spire floor with a friend, and your first win together each day pays 60 coins. Keep going for titles, the Besties frame and the High Five victory finale. Only friends can earn those.
 - Bigger finishes: nine Legendary sets now win with a scene of their own. Yes, one is a whole sky ship. Void Knight and Goldmend get new entrances too. Wearing your own pick? Yours gets the stage to itself.
 - Main character moment: tap your fighter in the Lobby, and the menu steps aside when a big entrance or victory needs the room.
 - Playing on Low graphics or with Reduce motion? The Lobby now shows a picture of your entrance or victory instead of nothing.
 - The Ember Festival aura has a new look: its paper dragon is asleep, curled around your feet. Shh.
-- Comfier Plaza on iPad: the stick and buttons now fit your iPad's size.
+- Comfier on iPad: in fights and in the Plaza, the stick and buttons now fit your iPad's size.
+- Practice feels like a real match now: same camera, calmer court.
 
 Fixed:
 - After a match, entrances, victories and auras could look very wrong in the Lobby, the Wardrobe and on a fighter's page. That giant pink block? Gone.
+- Full Moon, Radiant Flare and Overgrowth now warn exactly where they land, even next to a wall.
 - A friend's big entrance no longer hides the fighters next to them.
 - On the Fighters screen, fancy skins no longer call themselves Common.
 - Fewer false "Connection lost" messages when you open the game.
@@ -355,14 +362,14 @@ Left out on purpose:
   raid (#1724); a pinch in the Plaza that starts on somebody (#1711); the
   Galaxy entrance's tail (#1713); marks in the Shop (#1661, #1668).
 
-### Notes for the reviewer, 1.2 (3,481 / 4,000)
+### Notes for the reviewer, 1.2 (3,546 / 4,000)
 
 The whole field, ready to paste: what is new in 1.2, then section 6's notes
 word for word, from "TussleTails is a real-time online battle game". They hold
 no login: the demo account's goes in its own fields in App Store Connect.
 
 ```notes
-What changed in version 1.2: a more responsive ball game in the Plaza, small rewards for winning with a friend, new entrance and victory animations for some skins, a Lobby menu that makes room when a fighter's entrance or victory animation plays, still pictures of entrances and victories at the Low graphics setting and with Reduce motion, Plaza controls sized for each iPad, and bug fixes. Accounts, chat, moderation and the in-app purchase work as in version 1.1, and the app collects the same types of data.
+What changed in version 1.2: a more responsive ball game in the Plaza, small rewards for winning with a friend, new entrance and victory animations for some skins, a Lobby menu that makes room when a fighter's entrance or victory animation plays, still pictures of entrances and victories at the Low graphics setting and with Reduce motion, controls sized for each iPad in fights and in the Plaza, a practice mode that uses a match's camera, and bug fixes. Accounts, chat, moderation and the in-app purchase work as in version 1.1, and the app collects the same types of data.
 
 To try the ball game (Orb Ball): log in with the demo account (the Plaza opens at level 4), then in the Lobby tap PLAZA at the top and walk onto the pitch. Bots are always playing, so one person can join in. Beside the ball, the Dash button becomes Kick.
 
@@ -407,7 +414,7 @@ and its files read.
   is built. A reward's name shows only to a player who owns it, and only
   story stages give them.
 
-Checked again on 1.2's commit, `3b6a3e2` (build 587), with `STORY_MODE_ON` off: the same.
+`STORY_MODE_ON` is off on 1.2's commit, `2e6ad54`, and nothing in it since `3b6a3e2` touches the mode.
 If another commit goes out, check it there.
 
 ## 4. Age rating
