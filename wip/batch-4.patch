@@ -995,6 +995,581 @@ index 652bd481..97ad7a1b 100644
  
  /**
   * Its own wings in enamel: the outline of each kept, the sky on it a chart in
+diff --git a/apps/client/src/skins/tailored/goldmend/pangrove/can.ts b/apps/client/src/skins/tailored/goldmend/pangrove/can.ts
+new file mode 100644
+index 00000000..6473e085
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/pangrove/can.ts
+@@ -0,0 +1,90 @@
++import { flat, group, line } from "../../../../champion-redesign/kit";
++import type { Kit, TailorView } from "../../types";
++import type { Held } from "../../vestment/held";
++import {
++  gloss,
++  goldLine,
++  goldRod,
++  goldwork,
++  tile,
++} from "../../vestment/porcelain";
++import { INK, WARE } from "./ware";
++
++/**
++ * First Rain, a watering can: a small one, as it goes back often to talk. It
++ * stands upright, the middle of its own handle at (0, 0), its spout to the
++ * viewer's left.
++ */
++const DROP = "M0 -4Q3.4 1 0 3.4Q-3.4 1 0 -4Z";
++const drops = (count: number) =>
++  [
++    [-50, 4],
++    [-55, -1],
++    [-47, 11],
++  ]
++    .slice(0, count)
++    .map(([x, y]) =>
++      group(
++        flat(DROP, INK) +
++          group(flat(DROP, "#bfeaff"), "translate(0 .2) scale(.66)"),
++        `translate(${x} ${y})`,
++      ),
++    )
++    .join("");
++const can = (k: Kit, stage: number, handle: string) =>
++  goldRod(handle, INK, 5) +
++  // The spout, its rose at the end.
++  tile(k, "spout", "M-32 9L-44 -9L-40.6 -11.6L-30 -1Z", WARE, {
++    span: [-44, -8, -32, 6],
++    colored: true,
++    rim: 1,
++  }) +
++  goldwork(
++    k,
++    "rose",
++    "M-49.6 -7.4L-39.6 -15L-37.8 -11.6L-46.6 -4.6Z",
++    [-49, -8, -39, -12],
++  ) +
++  tile(k, "body", "M-32 -8H-14L-11.6 14Q-23 19 -34.4 14Z", WARE, {
++    span: [-33, -8, -13, 14],
++    rim: 1.3,
++    inner:
++      line("M-36 13Q-23 18 -10 13", WARE.glaze, 7) +
++      flat(
++        "M-23 1Q-29 -4 -28 1Q-31 5 -25.6 5.4Q-23 10 -20.4 5.4Q-15 5 -18 1Q-17 -4 -23 1Z",
++        WARE.glaze,
++      ) +
++      gloss("M-29.6 -4L-31 7", 1.8),
++  }) +
++  tile(k, "lid", "M-33 -10Q-23 -15 -13 -10V-6Q-23 -2.6 -33 -6Z", WARE, {
++    span: [-33, -12, -13, -5],
++    colored: true,
++    rim: 1.1,
++  }) +
++  goldLine("M-23 -14.6V-12.6", 2.4) +
++  drops(stage);
++const HELD = {
++  down: { at: [63, 156], lean: -30, size: 0.96, tip: -8 },
++  up: { at: [137, 156], lean: 30, size: 0.96, tip: 8 },
++  left: { at: [69, 156], lean: -80, size: 0.9, tip: -6 },
++} as const;
++const SIZE = [0.92, 1, 1.08] as const;
++/** The handle, held behind the can, or from above side on. */
++const LOOP = {
++  round: "M-20 -9Q-14 -19 -5 -10Q3 0 0 5Q-4 12 -13 10",
++  left: "M-19 -10Q-13 -5 -7 -1.6Q0 0 7 0Q10 8 -13 11",
++};
++export const firstRain = ({ dir, stage }: TailorView): Held => {
++  const { at, lean, size, tip } = HELD[dir],
++    far = +(size * SIZE[stage - 1]!).toFixed(2);
++  return {
++    at,
++    lean,
++    // It hangs level whatever the paw does, tipped a little to pour.
++    draw: (k) =>
++      group(
++        can(k, stage, LOOP[dir === "left" ? "left" : "round"]),
++        `rotate(${-lean + tip}) scale(${dir === "up" ? -far : far} ${far})`,
++      ),
++  };
++};
+diff --git a/apps/client/src/skins/tailored/goldmend/pangrove/index.ts b/apps/client/src/skins/tailored/goldmend/pangrove/index.ts
+new file mode 100644
+index 00000000..09f98d3d
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/pangrove/index.ts
+@@ -0,0 +1,69 @@
++import { group } from "../../../../champion-redesign/kit";
++import { ARM_POSES } from "../../../../champion-redesign/plush/arm-poses";
++import { dressedChest } from "../../chest";
++import { fromBehindToo } from "../../pair";
++import type { SleeveCut } from "../../sleeve";
++import type { Piece, TailoredCostume, TailorView } from "../../types";
++import { vestedArms } from "../../vestment/arms";
++import { slipper } from "../../vestment/slipper";
++import { firstRain } from "./can";
++import { heart, peony } from "./peony";
++import { headgear } from "./pot";
++import { leafCollar, ribbon, smock } from "./smock";
++import { INK, LINEN, MITT, PEONY, WARE } from "./ware";
++
++const SLEEVE: SleeveCut = {
++  fabric: LINEN,
++  ink: INK,
++  ease: [3.4, 3.2, 2],
++  cuff: { fabric: PEONY, share: 0.26, line: "#ffdf7e" },
++};
++/** The one it has been watering all this time, open at last. */
++const great =
++  ({ dir }: TailorView): Piece =>
++  (k) => {
++    const flower =
++      peony(k, "great", [
++        { petals: 9, size: 1.9 },
++        { petals: 8, size: 1.38, from: 20 },
++        { petals: 6, size: 0.88 },
++      ]) + heart(14);
++    return dir === "left"
++      ? group(flower, "translate(140 82) scale(.42 1)")
++      : fromBehindToo(dir, group(flower, "translate(100 82)"));
++  };
++/**
++ * Pangrove "Bloomglaze": the gardener of one flower. A pot on its head with
++ * the flower come through it, an apron over a skirt of petals, its own leaves
++ * on its back, and First Rain, a porcelain watering can.
++ *
++ * - Stage I: the pot in bloom, the apron, the can.
++ * - Stage II: its halo, two buds more, a second row of leaves at its collar.
++ * - Stage III: the great peony, open behind it.
++ */
++export const BLOOMGLAZE: TailoredCostume = {
++  whole: true,
++  headdress: true,
++  dress(view) {
++    const side = view.dir === "left";
++    return {
++      ...vestedArms(view, {
++        poses: ARM_POSES.pangrove,
++        sleeve: SLEEVE,
++        thing: firstRain(view),
++        mitt: MITT,
++      }),
++      ...headgear(view),
++      legL: { over: (k) => slipper(k, "shoe", side ? 88 : 83, WARE) },
++      legR: { over: (k) => slipper(k, "shoe", side ? 112 : 117, WARE) },
++      // Its leaves lie under the great peony from behind.
++      ...(view.dir === "up" && view.stage > 2 && { wings: { keep: "" } }),
++      ...dressedChest(view, {
++        garment: smock(view),
++        shoulders: leafCollar(view),
++        neck: ribbon(view),
++        ...(view.stage > 2 && { back: great(view), strapped: true }),
++      }),
++    };
++  },
++};
+diff --git a/apps/client/src/skins/tailored/goldmend/pangrove/peony.ts b/apps/client/src/skins/tailored/goldmend/pangrove/peony.ts
+new file mode 100644
+index 00000000..5495d822
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/pangrove/peony.ts
+@@ -0,0 +1,67 @@
++import { dot, flat, group, line } from "../../../../champion-redesign/kit";
++import type { Kit } from "../../types";
++import { beads, gloss, tile } from "../../vestment/porcelain";
++import { WARE } from "./ware";
++
++/**
++ * A peony in porcelain, from the outside in: broad petals with a torn edge,
++ * closer and deeper pink toward the gold at its heart, which is at (0, 0).
++ */
++const PETAL =
++  "M0 0Q-17 -12 -20 -30Q-22 -43 -13 -45Q-10 -51 -4 -47Q1 -53 6 -47Q12 -51 14 -45Q22 -43 20 -30Q17 -12 0 0Z";
++const BLUSH =
++  "M0 0Q-13 -11 -14 -27Q-12 -35 -7 -29Q-4 -39 0 -31Q5 -39 8 -29Q13 -35 14 -27Q13 -11 0 0Z";
++/** Under the blush, paler toward the outside. */
++const TINT = ["#ffd9e6", "#ffbdd3"];
++const VEINS = "M-3 -8Q-8 -20 -8 -34M0 -8V-37M3 -8Q8 -20 8 -34";
++/** Drawn at its size, not scaled to it: its pen and its gold stay as wide. */
++const sized = (d: string, size: number) =>
++  d.replace(/-?\d+(\.\d+)?/g, (v) => (Number(v) * size).toFixed(1));
++/** `deep`: which ring from the outside it is in, 0 to 2. */
++export const petal = (k: Kit, name: string, deep: number, size: number) => {
++  const at = (d: string) => sized(d, size),
++    pen = Math.sqrt(size);
++  return tile(k, name, at(PETAL), WARE, {
++    span: [0, +(-50 * size).toFixed(1), 0, 0],
++    rim: +(0.95 * pen).toFixed(2),
++    colored: deep > 1,
++    inner:
++      (deep > 1 ? "" : flat(sized(PETAL, size * 0.92), TINT[deep]!)) +
++      flat(at(BLUSH), deep > 1 ? WARE.pool : WARE.glaze, deep ? 0.85 : 0.75) +
++      line(at(VEINS), deep > 1 ? WARE.pool : "#e0648f", pen * 0.9, 0.55) +
++      gloss(at("M-14 -36Q-13 -41 -8 -41"), 2 * pen),
++  });
++};
++/** Rings of petals: how many, how large, and how far round they start. */
++export interface Ring {
++  petals: number;
++  size: number;
++  from?: number;
++}
++export const peony = (k: Kit, name: string, rings: readonly Ring[]) =>
++  rings
++    .map(({ petals, size, from = 0 }, r) =>
++      Array.from({ length: petals }, (_, i) =>
++        group(
++          petal(k, `${name}${r}-${i}`, r, size),
++          `rotate(${(from + (i * 360) / petals).toFixed(1)})`,
++        ),
++      ).join(""),
++    )
++    .join("");
++/** The gold in the middle of it. */
++export const heart = (r: number) => {
++  const round = (count: number, at: number) =>
++    Array.from({ length: count }, (_, i) => {
++      const a = (i / count) * 2 * Math.PI;
++      return [
++        +(Math.cos(a) * at).toFixed(1),
++        +(Math.sin(a) * at).toFixed(1),
++      ] as const;
++    });
++  return (
++    dot(0, 0, r, r, WARE.pool) +
++    beads(round(8, r * 0.78), r * 0.24) +
++    beads(round(4, r * 0.34), r * 0.26)
++  );
++};
+diff --git a/apps/client/src/skins/tailored/goldmend/pangrove/pot.ts b/apps/client/src/skins/tailored/goldmend/pangrove/pot.ts
+new file mode 100644
+index 00000000..ecaceccc
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/pangrove/pot.ts
+@@ -0,0 +1,138 @@
++import { flat, group, line } from "../../../../champion-redesign/kit";
++import { leaf } from "../../../../champion-redesign/plants";
++import { livingLight } from "../../glow";
++import type { Kit, TailoredLayers, TailorView } from "../../types";
++import { halo, onHalo, type Halo } from "../../vestment/halo";
++import { gloss, goldLine, tile } from "../../vestment/porcelain";
++import { stone } from "../../vestment/stone";
++import { heart, peony, petal } from "./peony";
++import { INK, LEAF, WARE, YOUNG } from "./ware";
++
++/**
++ * A flower pot, upside down, the way pots are worn. What was planted in it
++ * found the hole in the bottom, and has come out in bloom.
++ */
++const POT = {
++  down: "M64 72L75 46Q100 40 125 46L136 72Q100 62 64 72Z",
++  left: "M68 70L82 45Q106 39 128 49L143 92Q116 70 68 70Z",
++  up: "M60 86L75 46Q100 40 125 46L140 86Q100 98 60 86Z",
++};
++const RIM = {
++  down: "M61 67Q100 53 139 67Q141.6 74 139 81Q100 66.6 61 81Q58.4 74 61 67Z",
++  left: "M54 72Q54 62 62 61Q104 60 132 79Q148 91 151 103Q149 113 141 111Q128 96 112 87Q90 76 60 80Q54 80 54 72Z",
++  up: "M52 80Q100 95 148 80Q151 88 148 97Q100 112 52 97Q49 88 52 80Z",
++};
++/** A vine painted round it, under the glaze. */
++const VINE = {
++  down: "M70 62Q80 52 90 57T110 55T131 60",
++  left: "M77 62Q88 51 98 57T118 60T138 78",
++  up: "M68 74Q80 60 92 68T112 66T134 72",
++};
++const SPRIGS = {
++  down: [
++    [80, 55, -30],
++    [100, 57, 20],
++    [120, 55, -20],
++  ],
++  left: [
++    [88, 55, -30],
++    [108, 58, 20],
++    [126, 66, 20],
++  ],
++  up: [
++    [80, 65, -30],
++    [100, 68, 20],
++    [120, 65, -20],
++  ],
++} as const;
++const vine = (dir: TailorView["dir"]) =>
++  line(VINE[dir], WARE.pool, 1.6, 0.9) +
++  SPRIGS[dir]
++    .map(([x, y, turn]) =>
++      group(
++        flat("M0 0Q-6 -3 -6 -8Q1 -7 0 0Q6 -4 9 -1Q5 4 0 0Z", WARE.glaze),
++        `translate(${x} ${y}) rotate(${turn})`,
++      ),
++    )
++    .join("");
++/** Out of the hole at (0, 0): one bloom, then buds on both sides of it. */
++const bud = (k: Kit, name: string, x: number, y: number, turn: number) =>
++  line(`M0 2Q${x * 0.4} ${y * 0.9} ${x} ${y}`, LEAF.vein, 3.4) +
++  group(
++    [-34, 34, 0]
++      .map((way, i) =>
++        group(petal(k, `${name}${i}`, i, 0.42), `rotate(${way}) scale(.56)`),
++      )
++      .join("") +
++      leaf([0, 1], [-6, -6], 2.4, LEAF) +
++      leaf([0, 1], [6, -6], 2.4, LEAF),
++    `translate(${x} ${y}) rotate(${turn})`,
++  );
++const bloom = (k: Kit, stage: number) =>
++  leaf([0, 2], [-24, -4], 6, LEAF) +
++  leaf([0, 2], [25, -7], 6, LEAF) +
++  (stage < 2
++    ? ""
++    : bud(k, "bl", -19, -9, -34) +
++      bud(k, "br", 20, -11, 34) +
++      leaf([0, 2], [-15, 6], 4.4, YOUNG) +
++      leaf([0, 2], [16, 5], 4.4, YOUNG)) +
++  group(
++    peony(k, "bloom", [
++      { petals: 7, size: 0.55 },
++      { petals: 5, size: 0.37, from: 20 },
++    ]),
++    "translate(0 -6) scale(.6 .5)",
++  ) +
++  group(livingLight(heart(5), WARE.light), "translate(0 -6)");
++const HALO: Halo = {
++  x: 100,
++  y: 10.6,
++  rx: 20,
++  ry: 3.8,
++  light: WARE.light,
++  ink: INK,
++};
++const glory = (k: Kit, stage: number) =>
++  halo(HALO, 2.6) +
++  (stage < 3 ? [0] : [-0.8, 0, 0.8])
++    .map((t, i) => stone(k, `hs${i}`, WARE, onHalo(HALO, t), 1.9))
++    .join("");
++const SHADE = {
++  down: "M59 86Q100 69 141 86L140 92Q100 75 60 92Z",
++  left: "M60 82Q92 77 112 88Q128 97 140 111L136 114Q124 101 108 93Q88 84 62 87Z",
++};
++export const headgear = ({ dir, stage }: TailorView): TailoredLayers => ({
++  head: {
++    // The bloom is rooted in the pot, so it goes behind its edge.
++    over: (k) =>
++      (dir === "up" ? "" : flat(SHADE[dir], INK, 0.16)) +
++      tile(k, "pot", POT[dir], WARE, {
++        span: [66, 44, 138, 80],
++        rim: 1.4,
++        inner:
++          vine(dir) +
++          gloss(dir === "up" ? "M72 72L80 52" : "M75 64L82 51", 2.6),
++      }) +
++      tile(k, "rim", RIM[dir], WARE, {
++        span: [54, 62, 148, dir === "left" ? 110 : 92],
++        colored: true,
++        rim: 1.5,
++        inner: gloss(
++          {
++            down: "M65 72Q76 67 88 65",
++            left: "M59 72Q74 66 92 68",
++            up: "M57 87Q72 93 88 95",
++          }[dir],
++        ),
++      }) +
++      group(
++        goldLine("M-9 0Q0 -3 9 0", 2) + bloom(k, stage),
++        dir === "left" ? "translate(105 43)" : "translate(100 43)",
++      ),
++  },
++  flame: {
++    keep: "",
++    ...(stage > 1 && { over: (k) => glory(k, stage) }),
++  },
++});
+diff --git a/apps/client/src/skins/tailored/goldmend/pangrove/smock.ts b/apps/client/src/skins/tailored/goldmend/pangrove/smock.ts
+new file mode 100644
+index 00000000..34963b00
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/pangrove/smock.ts
+@@ -0,0 +1,149 @@
++import { flat, group, line } from "../../../../champion-redesign/kit";
++import { leaf } from "../../../../champion-redesign/plants";
++import { clothFill } from "../../fabric";
++import { headShade, stitches } from "../../folds";
++import type { Kit, Piece, TailorView } from "../../types";
++import { beads, goldLine, goldRod, goldwork } from "../../vestment/porcelain";
++import { pleatedRobe } from "../../vestment/robe";
++import { INK, LEAF, LINEN, PEONY, WARE, YOUNG } from "./ware";
++
++/** A gardener's apron over a skirt like a flower turned over. */
++const APRON = {
++  down: "M86 116H114L118 138Q124 152 121 160Q111 167 100 164Q89 167 79 160Q76 152 82 138Z",
++  left: "M78 117L95 116L97 138Q102 152 99 161Q91 167 84 164Q76 166 70 160Q69 150 74 138Z",
++};
++const HEM = {
++  down: "M78 158Q88 165 100 161.6Q112 165 122 158",
++  left: "M69 158Q77 164 84 161.4Q92 165 100 158",
++};
++const WAIST = {
++  round: "M71 139Q100 148 129 139",
++  left: "M74 139Q100 147 128 139",
++};
++/** What is in the pocket: a fork and a trowel, and from Stage II a rose cane. */
++const pocket = (k: Kit, stage: number) =>
++  goldRod("M-5 0V-9", INK, 2.6) +
++  goldRod("M4 0V-7", INK, 2.6) +
++  line("M4 -7V-10", INK, 5.4) +
++  line("M4 -7V-10", WARE.glaze, 2.6) +
++  goldwork(
++    k,
++    "fork",
++    "M-9 -8V-15H-7V-11H-6V-15H-4V-11H-3V-15H-1V-8Z",
++    [-9, -15, -1, -8],
++  ) +
++  (stage < 2
++    ? ""
++    : leaf([0, 0], [-1, -12], 3, YOUNG) + leaf([8, 0], [14, -9], 3, LEAF)) +
++  k.form(
++    "M-12 -2H12L10.6 10Q0 14 -10.6 10Z",
++    clothFill(k, "pocket", PEONY, [-10, -2, 10, 11]),
++    stitches("M-10 1H10", WARE.light, 1.2),
++  );
++/** The bow it is tied in behind. */
++const bow = (k: Kit) => {
++  const fill = clothFill(k, "bow", LINEN, [-16, -6, 16, 14]);
++  const one = (way: 1 | -1) =>
++    group(
++      k.form("M0 2Q8 10 7 22L13 18L18 21Q15 8 3 0Z", fill, "") +
++        k.form("M0 0Q8 -11 18 -8Q22 1 16 7Q8 8 0 0Z", fill, ""),
++      `scale(${way} 1)`,
++    );
++  return (
++    one(1) + one(-1) + goldwork(k, "tie", "M-4 -4H4V5H-4Z", [-4, -4, 4, 5])
++  );
++};
++export const smock =
++  ({ dir, stage }: TailorView): Piece =>
++  (k) =>
++    pleatedRobe(k, dir, PEONY, WARE.pool) +
++    (dir === "up"
++      ? line(WAIST.round, INK, 8.6) +
++        line(WAIST.round, LINEN.base, 5.6) +
++        group(bow(k), "translate(100 143)")
++      : k.form(
++          APRON[dir],
++          clothFill(k, "apron", LINEN, [80, 120, 120, 160]),
++          line(HEM[dir], WARE.glaze, 5, 0.85) +
++            goldLine(HEM[dir], 1.2) +
++            headShade(k, LINEN),
++        ) +
++        line(WAIST[dir === "left" ? "left" : "round"], INK, 7.4) +
++        line(WAIST[dir === "left" ? "left" : "round"], LINEN.base, 4.6) +
++        group(
++          pocket(k, stage),
++          dir === "left"
++            ? "translate(84 150) scale(.68 .9)"
++            : "translate(100 150)",
++        ));
++
++/** A collar of leaves, as under any flower: a second row from Stage II. */
++type Blade = readonly [x: number, y: number, tx: number, ty: number];
++const COLLAR: Record<TailorView["dir"], readonly (readonly Blade[])[]> = {
++  down: [
++    [
++      [76, 117, 52, 133],
++      [124, 117, 148, 133],
++      [84, 121, 66, 144],
++      [116, 121, 134, 144],
++    ],
++    [
++      [80, 118, 60, 126],
++      [120, 118, 140, 126],
++      [89, 121, 78, 141],
++      [111, 121, 122, 141],
++      [100, 121, 100, 144],
++    ],
++  ],
++  left: [
++    [
++      [118, 118, 136, 136],
++      [104, 122, 112, 145],
++      [82, 120, 70, 138],
++    ],
++    [
++      [112, 119, 128, 130],
++      [96, 122, 99, 142],
++      [80, 119, 68, 130],
++      [88, 121, 82, 141],
++    ],
++  ],
++  up: [],
++};
++export const leafCollar =
++  ({ dir, stage }: TailorView): Piece =>
++  () => {
++    const [under = [], over = []] = COLLAR[dir];
++    const row = (blades: readonly Blade[], tones: typeof LEAF) =>
++      blades
++        .map(([x, y, tx, ty]) => leaf([x, y], [tx, ty], 6.4, tones))
++        .join("");
++    return (stage < 2 ? "" : row(under, LEAF)) + row(over, YOUNG);
++  };
++const NECK = {
++  down: "M72 114Q100 126 128 114",
++  left: "M76 117Q99 128 124 115",
++  up: "M72 112Q100 121 128 112",
++};
++export const ribbon =
++  ({ dir }: TailorView): Piece =>
++  (k) =>
++    line(NECK[dir], INK, 9.4) +
++    line(NECK[dir], PEONY.base, 6.4) +
++    line(NECK[dir], PEONY.light, 1.6, 0.8) +
++    (dir === "up"
++      ? ""
++      : group(
++          flat("M0 0Q-9 -8 -14 -3Q-14 5 0 3Q14 5 14 -3Q9 -8 0 0Z", INK) +
++            group(
++              flat(
++                "M0 0Q-9 -8 -14 -3Q-14 5 0 3Q14 5 14 -3Q9 -8 0 0Z",
++                clothFill(k, "rib", PEONY, [-12, -5, 12, 4]),
++              ),
++              "translate(0 -.2) scale(.8 .7)",
++            ) +
++            beads([[0, 0.4]], 2.6),
++          dir === "left"
++            ? "translate(86 124) scale(.72 .9)"
++            : "translate(100 121)",
++        ));
+diff --git a/apps/client/src/skins/tailored/goldmend/pangrove/ware.ts b/apps/client/src/skins/tailored/goldmend/pangrove/ware.ts
+new file mode 100644
+index 00000000..d4afe25b
+--- /dev/null
++++ b/apps/client/src/skins/tailored/goldmend/pangrove/ware.ts
+@@ -0,0 +1,26 @@
++import type { LeafTones } from "../../../../champion-redesign/plants";
++import { fabric } from "../../fabric";
++import type { Mitt } from "../../vestment/held";
++import type { Porcelain } from "../../vestment/porcelain";
++
++/** Bloomglaze: white ware under a peony-pink glaze, and leaves off its back. */
++export const WARE: Porcelain = {
++  white: "#fffaf8",
++  shade: "#ecc9d3",
++  glaze: "#ff8db4",
++  pool: "#b8396c",
++  light: "#fff2a8",
++};
++export const INK = "#4f1f36";
++export const LEAF: LeafTones = { blade: "#79bf5b", vein: "#2c6236" },
++  YOUNG: LeafTones = { blade: "#b2dc74", vein: "#4c8a3c" };
++/** Its paw in this skin (goldmend-art.ts), for the one that holds. */
++export const MITT: Mitt = {
++  fur: { lit: "#fafdf2", mid: "#dcf1d4", deep: "#9cc59a", ink: "#21492a" },
++  claws: "#d9c48e",
++};
++export const LINEN = fabric("cotton", "#fff6f0", {
++    light: "#ffffff",
++    deep: "#c99aa8",
++  }),
++  PEONY = fabric("silk", "#f77fa8", { light: "#ffd0de", deep: "#a83264" });
 diff --git a/apps/client/src/skins/tailored/goldmend/shadopus/brush.ts b/apps/client/src/skins/tailored/goldmend/shadopus/brush.ts
 new file mode 100644
 index 00000000..be64f1be
@@ -2446,15 +3021,16 @@ index 00000000..4edb5e6a
 +  DENIM = fabric("cotton", "#c9743f", { light: "#f0a876", deep: "#7a3818" }),
 +  KERCHIEF = fabric("cotton", "#4a9aa0", { light: "#9fd9d6", deep: "#1f5058" });
 diff --git a/apps/client/src/skins/tailored/index.ts b/apps/client/src/skins/tailored/index.ts
-index 97d1f2c9..75e88eaf 100644
+index 97d1f2c9..59720eed 100644
 --- a/apps/client/src/skins/tailored/index.ts
 +++ b/apps/client/src/skins/tailored/index.ts
-@@ -21,6 +21,14 @@ import { ARCGLAZE } from "./goldmend/coilemur";
+@@ -21,6 +21,15 @@ import { ARCGLAZE } from "./goldmend/coilemur";
  import { HALO_HERALD } from "./goldmend/halcyra";
  import { EMBERKILN } from "./goldmend/pyranda";
  import { DAWNGLAZE } from "./goldmend/sunbara";
 +import { RIFT_DUELIST } from "./void/astrabun";
 +import { STARLIT_RELIC } from "./goldmend/astrabun";
++import { BLOOMGLAZE } from "./goldmend/pangrove";
 +import { INKGLAZE } from "./goldmend/shadopus";
 +import { BEDROCK_RELIC } from "./goldmend/wombolder";
 +import { BLIGHT_SENTINEL } from "./void/mossloth";
@@ -2464,12 +3040,13 @@ index 97d1f2c9..75e88eaf 100644
  import { VOLT_EXECUTIONER } from "./void/coilemur";
  import { NIGHTFEATHER } from "./void/halcyra";
  import { ASHEN_WARLORD } from "./void/pyranda";
-@@ -78,6 +86,14 @@ offerTailored("terradon-world-shell", OBSIDIAN_BULWARK);
+@@ -78,6 +87,15 @@ offerTailored("terradon-world-shell", OBSIDIAN_BULWARK);
  offerTailored("terradon-goldmend", MENDED_MOUNTAIN);
  offerTailored("duskveil-eclipse", CRIMSON_SOVEREIGN);
  offerTailored("duskveil-goldmend", CRESCENT_VESSEL);
 +offerTailored("astrabun-full-moon", RIFT_DUELIST);
 +offerTailored("astrabun-goldmend", STARLIT_RELIC);
++offerTailored("pangrove-goldmend", BLOOMGLAZE);
 +offerTailored("shadopus-goldmend", INKGLAZE);
 +offerTailored("wombolder-goldmend", BEDROCK_RELIC);
 +offerTailored("mossloth-moonbloom", BLIGHT_SENTINEL);
