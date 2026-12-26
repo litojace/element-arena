@@ -117,6 +117,9 @@ import {
   moveColorOf,
   skillColorOf,
 } from "./scene-draw";
+import { coilRoots, gripRoots } from "./status-marks/rooted";
+import { besideHead, turnedAbout } from "./status-marks/confused";
+import { frostOver, iceAtFeet } from "./status-marks/frozen";
 import {
   canBasic,
   canCastSkill,
@@ -2809,11 +2812,13 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
               : state.phase === "intermission"
                 ? state.roundWinner
                 : null) === p.id;
+      const frozenLit = this.statusFades.step(`${p.id}:ice`, serverPlayer.statuses.some((s) => s.kind === "freeze" && s.until > state!.time), _time);
       const pose = {
         hp: p.hp,
         // Spire Echoes: the champion in a dark violet shade (pale on
         // zone 3's dark court).
         ...(serverPlayer.echo ? spireEchoTint(this.spireView?.zone) : {}),
+        ...(frozenLit > 0 ? { wash: frostOver(frozenLit) } : {}),
         look: p.raidLook,
         skin: p.championLooks?.[p.character] ?? null,
         ambient: ambient.has(p.id),
@@ -3203,33 +3208,16 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
           (s) => s.kind === "root" && s.until > state!.time,
         ),
       );
+      const marked = (lit: number) => ({ x, y: y - jump, feetY, wide: wide * giant, lit, now: _time, still: reducedMotion });
+      const look = Number((window as any).__foot ?? 0);
+      const rooter = state.players.find((q) => q.id === serverPlayer.statuses.find((s) => s.kind === "root")?.by);
       if (rootLit > 0) {
-        g.lineStyle(3, 0x7fcf6a, 0.7 * rootLit).strokeEllipse(
-          x,
-          feetY,
-          70,
-          groundHeight(70),
-        );
-        for (let i = 0; i < 5; i++) {
-          const a = (i / 5) * Math.PI * 2 + 0.3,
-            bx = x + Math.cos(a) * 30,
-            by = feetY + Math.sin(a) * groundHeight(30),
-            lean = -Math.cos(a) * 8;
-          g.lineStyle(5, 0x2a1a0e, 0.85 * rootLit).lineBetween(
-            bx,
-            by,
-            bx + lean,
-            by - 20,
-          );
-          g.lineStyle(3, 0x8a5a30, rootLit).lineBetween(
-            bx,
-            by,
-            bx + lean,
-            by - 20,
-          );
-          g.fillStyle(0x7fcf6a, rootLit).fillCircle(bx + lean, by - 21, 2.6);
-        }
+        const tint = look >= 2 && rooter ? moveColorOf(rooter) : undefined;
+        (look % 2 ? coilRoots : gripRoots)(kit.fxFor(this), marked(rootLit), tint);
       }
+      if (frozenLit > 0) iceAtFeet(kit.fxFor(this), marked(frozenLit));
+      const confusedLit = statusLit("confuse:head", serverPlayer.statuses.some((s) => s.kind === "confuse" && s.until > state!.time));
+      if (confusedLit > 0) (look % 2 ? turnedAbout : besideHead)(kit.fxFor(this), marked(confusedLit));
       // Kindle: the veins of its wings burn for as long as it is stronger.
       const empower = serverPlayer.statuses.find(
         (s) => s.kind === "empower" && s.until > serverTime,
@@ -3420,25 +3408,6 @@ export class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Sc
         at: { x, y },
         lift: jump,
       });
-      // Mind Maze: little question marks circling its head while confused.
-      if (
-        serverPlayer.statuses.some(
-          (s) => s.kind === "confuse" && s.until > serverTime,
-        )
-      ) {
-        const spin = reducedMotion ? 0 : _time / 260;
-        for (let k = 0; k < 3; k++) {
-          const a0 = spin + (k * Math.PI * 2) / 3,
-            qx = x + Math.cos(a0) * 20,
-            qy = y - 66 - jump + Math.sin(a0) * 6;
-          g.lineStyle(3, 0xff9de2, 0.95);
-          g.beginPath();
-          g.arc(qx, qy - 4, 4, Math.PI, Math.PI * 0.4, false);
-          g.lineTo(qx, qy + 2);
-          g.strokePath();
-          g.fillStyle(0xff9de2, 0.95).fillCircle(qx, qy + 6, 1.6);
-        }
-      }
       // Black Ice: a sliding fighter skids on a glint of ice.
       if (
         serverPlayer.statuses.some(
