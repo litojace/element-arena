@@ -23,8 +23,6 @@ const HEM = { idle: 6, sit: 2.5 } as const;
  *  champion's own toes (too thin to count in its plain look). */
 const NOT_CLOTH: Record<string, string> = {
   "sunbara-hero-squad": "flames round its paws",
-  "pangrove-sky-pirates": "a cutlass",
-  "halcyra-sky-pirates": "its toes",
 };
 /** The edges of the cell a pose is painted in, rig units from its anchor. */
 const TOP = -ROOM.top,
