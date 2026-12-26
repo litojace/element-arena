@@ -2290,8 +2290,6 @@ export function openPlaza(options: PlazaScreenOptions) {
     room: fightRoom,
     k,
   });
-  /** Walking out onto the dock for fishing: turn to the water on arrival. */
-  let toDock = false;
   function enterFishing() {
     if (fishing.active) return;
     standStill();
@@ -2304,7 +2302,6 @@ export function openPlaza(options: PlazaScreenOptions) {
     // pressed Fish.
     const S = PLAZA_DOCK.stand;
     if (Math.hypot(P.x - S.x, P.y - S.y) > 6) walkTo({ x: S.x, y: S.y });
-    toDock = true;
     screen.focus({ preventScroll: true });
   }
   function exitFishing() {
@@ -4338,7 +4335,7 @@ export function openPlaza(options: PlazaScreenOptions) {
     };
     if (b.look.seen < 1) partWay.stamp(g, b.look, 1);
     else drawFigure(g, b.look);
-    if (b === P && !photo) fishing.drawRod(g, idOf(b.character), b.look);
+    if (b === P && !photo) fishing.drawHeld(g, idOf(b.character), b.look);
     drawWornFront(g, b, worn);
     // Bots (the pitch bots and the townsfolk) wear a quieter, italic name
     // tag, so nobody mistakes them for players.
@@ -4481,7 +4478,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       }
     }
     b.rigStep = step; // (tests)
-    if (b === P) fishing.holdRod(rig.id, b.pose);
+    if (b === P) fishing.poseHands(rig.id, b.pose);
     return { pose: b.pose, step };
   }
   /**
@@ -4509,7 +4506,7 @@ export function openPlaza(options: PlazaScreenOptions) {
       },
       b.gaitPose ?? restPose(),
     );
-    if (b === P && view === "down") fishing.holdRod(rig.id, b.gaitPose);
+    if (b === P && view === "down") fishing.poseHands(rig.id, b.gaitPose);
     return { rig, pose: b.gaitPose };
   }
   function drawBall(g: CanvasRenderingContext2D) {
@@ -5698,7 +5695,7 @@ export function openPlaza(options: PlazaScreenOptions) {
         g.globalAlpha = 1;
       }
     }
-    if (!photo) fishing.drawCatch(g, P);
+    if (!photo) fishing.drawCatch(g);
     // day / night grading and lights
     const n = night();
     // Golden hour: the late sun warms the whole square.
@@ -6179,11 +6176,11 @@ export function openPlaza(options: PlazaScreenOptions) {
       // server lets a hooked fish go after maxTicks of real time: with the
       // capped dt, a fight under 20 fps ran slow and a long one timed out.
       fishing.update(moveDt);
-      if (toDock && (!fishing.active || !target)) {
-        // On the dock: face the water, where the line goes.
-        if (fishing.active) P.face = PLAZA_FISHING.bobber.x >= P.x ? 1 : -1;
-        toDock = false;
-      }
+      // On the dock: face the water, where the line goes. Every frame: you
+      // are drawn from the body as stepped (showBody), which still faces the
+      // way it last walked.
+      if (fishing.active && !target)
+        P.face = PLAZA_FISHING.bobber.x >= P.x ? 1 : -1;
       if (near) {
         if (ib.dataset.id !== near.id) {
           ib.dataset.id = near.id;

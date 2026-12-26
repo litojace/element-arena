@@ -115,3 +115,23 @@ A whole catch as a 30 fps clip, by day and by night, with each frame:
 ```bash
 OUT=/tmp/film npx playwright test --config scripts/fishing-scene/film.config.ts
 ```
+
+The landing alone, close up, as strips of frames 0.1 s apart for the
+champions and fish you name:
+
+```bash
+OUT=/tmp/landing WHO=voltkit,mystowl FISH=static-urchin,geode-lobster \
+  SIZE=1366x900 npx playwright test --config scripts/fishing-scene/landing.config.ts
+```
+
+## Landed: held in the other paw
+
+One paw holds the rod (`plaza-rod-hand.ts`), so the other takes the fish
+(`plaza-catch-hand.ts`; `plaza-paw.ts` has what both share). The fish comes
+in on the water's side, below the eyes, turns over so its face stays in
+sight, and lands at the belly: body, fish, then the whole arm over its near
+edge. A belly is narrow, so it is held at 0.62 of its size in the air: clear
+of the rod's paw and the face. The rod comes down as the fish fades. A new
+champion whose arm rests held out (a fin, a tentacle) gets its turn in
+`TURNS`; look at it with the small and the large fish above.
+`plaza-catch-hand.test.ts` holds the order and the room for every champion.

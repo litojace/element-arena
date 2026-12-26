@@ -137,15 +137,16 @@ async function fightIt(page: Page, key = false) {
   const b = await box(page, "#pz-fish-act");
   if (!key) await page.mouse.move((b.l + b.r) / 2, (b.t + b.b) / 2);
   let down = false;
-  // A fight lasts seconds. On a page that answers slowly, 800 looks could
-  // take the whole test's time: it says so at a minute instead.
+  // The game ends a fight itself, after 25 s at most (PLAZA_FIGHT.maxTicks).
+  // By the clock, not by a number of looks: 800 quick ones ended before a
+  // long fight did. One still going at a minute says so.
   const until = Date.now() + 60_000;
-  for (let i = 0; i < 800; i++) {
+  for (let looks = 0; ; looks++) {
     const m = await mode(page);
     if (m.phase !== "fight") break;
     if (Date.now() > until)
       throw new Error(
-        `the fight was still going after 60 s (${i} looks): ${JSON.stringify(m.fight)} ${JSON.stringify(await plazaHealth(page))}`,
+        `the fight was still going after 60 s (${looks} looks): ${JSON.stringify(m.fight)} ${JSON.stringify(await plazaHealth(page))}`,
       );
     const f = m.fight;
     if (f?.result === "going") {
@@ -685,6 +686,37 @@ async function dockWalk(page: Page, info: TestInfo, longFrames: boolean) {
 test("Fish walks you out onto the dock, facing the water, and the line goes out near the pond's middle", async ({
   page,
 }, info) => dockWalk(page, info, false));
+
+// The rod is in the angler's paw, so it points where they face. Whoever came
+// to the spot walking left was turned to the water for one frame only, then
+// fished with the rod over the bank (26 Dec).
+test("an angler who came walking left still faces the water", async ({
+  page,
+}) => {
+  await openPlaza(page);
+  const { stand, walk } = PLAZA_DOCK;
+  await page.evaluate(({ x, y }) => (window as any).__plazaPosition(x, y), {
+    x: walk.x1,
+    y: stand.y,
+  });
+  const fish = page.locator("#pz-interact");
+  await expect(fish).toHaveAttribute("data-id", "fish");
+  // Pressed in the page, so no frame of the short walk goes unseen.
+  const faces = await fish.evaluate(async (button: HTMLElement, { x }) => {
+    const { P } = (window as any).__plaza,
+      seen: number[] = [],
+      until = performance.now() + 15_000;
+    button.click();
+    let still = 0;
+    while (still < 20 && performance.now() < until) {
+      await new Promise(requestAnimationFrame);
+      seen.push(P.look.face);
+      still = Math.abs(P.x - x) < 8 && Math.abs(P.vx) < 1 ? still + 1 : 0;
+    }
+    return { walked: seen.includes(-1), still, end: seen.at(-1) };
+  }, stand);
+  expect(faces).toEqual({ walked: true, still: 20, end: 1 });
+});
 
 test("the dock walk stops on the dock through a long frame as it arrives", async ({
   page,

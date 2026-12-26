@@ -34,11 +34,20 @@ import {
   type PlazaFightRarity,
 } from "../../../../packages/shared/src/plaza-fight";
 import { leapPicture } from "./plaza-leap-picture";
-import { drawLeap, LEAP_GONE, leapPose, LEAP_SECONDS } from "./plaza-leap";
+import {
+  drawLeapFish,
+  drawSpray,
+  LEAP_GONE,
+  LEAP_SECONDS,
+  leapPose,
+  type Point,
+} from "./plaza-leap";
+import { cradleOf, drawClasp, holdCatch } from "./plaza-catch-hand";
 import { buzz } from "../game-feel";
 import { t, type MessageKey } from "../i18n";
 import { fishRarity } from "./plaza-words";
 import { canvasDisplay } from "../canvas-fonts";
+import { smoothstep } from "../animation/fade-curves";
 import { reducedMotion } from "../reduced-motion";
 import { GFX } from "../hub-art/gfx";
 import type { CharacterId } from "@arena/shared";
@@ -63,6 +72,8 @@ export const ROD = {
   length: 84,
   butt: 12,
   rest: -0.62,
+  /** Lifted with a fish. */
+  up: -1.05,
 } as const;
 /**
  * Where the line runs when fishing from the dock: from the rod's tip (at
@@ -198,7 +209,16 @@ export function createFishing(deps: FishingDeps) {
     landingHeld = false;
   const B = PLAZA_FISHING.bobber;
   /** The rod's tip as last drawn: the line starts there. */
-  let rodTip: { x: number; y: number } | null = null;
+  let rodTip: Point | null = null;
+  /** Where the angler, as last drawn, holds a caught fish. */
+  let cradle: Point = FISH_SPOT;
+  /** The caught fish on its way in or in the paw, at this moment. */
+  const catchNow = () => {
+    const fish = active && phase === "leap" ? leapFish : leaving?.fish;
+    if (!fish) return null;
+    const at = fish === leapFish ? t : leaving!.t;
+    return { fish, t: at, p: leapPose(at, B, cradle, reducedMotion()) };
+  };
   /** Floats over the angler after a miss (worded once, drawn per frame). */
   const MISSED = words("plaza.fish.missed");
 
@@ -225,11 +245,16 @@ export function createFishing(deps: FishingDeps) {
         return { angle: -0.35 - Math.min(1, t / MISS_SECONDS) * 0.3, bend: 0 };
       case "leap":
         return {
-          angle: -1.05 - Math.sin((t / LEAP_SECONDS) * Math.PI) * 0.35,
+          angle: ROD.up - Math.sin((t / LEAP_SECONDS) * Math.PI) * 0.35,
           bend: 1,
         };
-      default:
-        return { angle: ROD.rest, bend: 0 };
+      default: {
+        // Down again after a catch, as its fish fades (never in one frame).
+        const up = leaving
+          ? 1 - smoothstep(LEAP_SECONDS, LEAP_GONE, leaving.t)
+          : 0;
+        return { angle: ROD.rest + (ROD.up - ROD.rest) * up, bend: up };
+      }
     }
   }
   /** The reel's crank: it winds the line in after a miss or with a fish. */
@@ -608,12 +633,22 @@ export function createFishing(deps: FishingDeps) {
       }
       drawBobber(g, B.x, y, dip);
     },
-    /** Lift the angler's paw to the rod, in the pose they are drawn in. */
-    holdRod(id: CharacterId, pose: EmotePose) {
+    /** The angler's paws to the rod and to a caught fish, in the pose they
+     * are drawn in. */
+    poseHands(id: CharacterId, pose: EmotePose) {
       if (active) holdRod(id, pose, ROD.rest - rodPose().angle);
+      const c = catchNow();
+      if (c) holdCatch(id, pose, c.p.paw);
     },
-    /** With the angler's body, drawn as `look`: the rod in their paw. */
-    drawRod(g: CanvasRenderingContext2D, id: CharacterId, look: FigureLook) {
+    /** With the angler's body, drawn as `look`: a caught fish in one paw,
+     * the rod in the other. */
+    drawHeld(g: CanvasRenderingContext2D, id: CharacterId, look: FigureLook) {
+      cradle = cradleOf(look);
+      const c = catchNow();
+      if (c?.p.held) {
+        drawLeapFish(g, c.fish, B, c.p);
+        drawClasp(g, id, look);
+      }
       if (!active) return;
       const d = B.x >= look.x ? 1 : -1,
         { angle, bend } = rodPose(),
@@ -655,7 +690,7 @@ export function createFishing(deps: FishingDeps) {
         by = ty + (B.y - ty) * k - Math.sin(k * Math.PI) * 70;
         if (k <= 0) line = false;
       } else if (phase === "leap") {
-        const p = leapPose(t, B, me, reducedMotion());
+        const p = leapPose(t, B, cradle, reducedMotion());
         bx = p.x;
         by = p.y;
         lineAlpha *= p.line;
@@ -735,15 +770,13 @@ export function createFishing(deps: FishingDeps) {
         g.restore();
       }
     },
-    /** Over everything: a caught fish, from the water into the paws. */
-    drawCatch(
-      g: CanvasRenderingContext2D,
-      me: { x: number; y: number; z: number },
-    ) {
-      const style = { low: deps.low(), still: reducedMotion() };
-      if (active && phase === "leap" && leapFish)
-        drawLeap(g, leapFish, t, B, me, style);
-      else if (leaving) drawLeap(g, leaving.fish, leaving.t, B, me, style);
+    /** Over everything: a caught fish from the water to the paw (then
+     * drawHeld has it), its splash and sparkles. */
+    drawCatch(g: CanvasRenderingContext2D) {
+      const c = catchNow();
+      if (!c) return;
+      if (!deps.low() && !reducedMotion()) drawSpray(g, c.fish, c.t, B, c.p);
+      if (!c.p.held) drawLeapFish(g, c.fish, B, c.p);
     },
   };
 }
