@@ -144,6 +144,11 @@ const WINDS: Record<RedesignView, readonly Wind[]> = {
 };
 const edged = (d: string) =>
   line(d, INK, 7.2) + line(d, DUSK.base, 4.8) + line(d, DUSK.light, 1.5, 0.75);
+/** In profile the edge goes round the head at the brow and under the chin. */
+const TURNS = "M44 75.6H62V82.6H44ZM70.2 118H81V130H71Z";
+const edgeInProfile = (k: Kit) =>
+  k.cut(edged(EDGE.left), SHELL.left) +
+  k.cut(line(SHELL.left, INK, 2.1), TURNS);
 
 /** The plate: bent to the brow, riveted to a band of the sash's cloth. */
 const BAND: Record<RedesignView, readonly Pt[]> = {
@@ -251,11 +256,10 @@ export const hood = (dir: RedesignView) => (k: Kit) => {
       line(band, VIOLET.light, 1.4, 0.8),
   );
   if (dir === "up") return shell + tails(k, [96, 95], -1) + knot([100, 94]);
-  const [at, half, turn] = PLATE[dir],
-    edge = edged(EDGE[dir]);
+  const [at, half, turn] = PLATE[dir];
   return (
     k.cut(shell, COVERED[dir]) +
-    (dir === "left" ? k.cut(edge, wider(MANTLE.side, 1.035)) : edge) +
+    (dir === "left" ? edgeInProfile(k) : edged(EDGE.down)) +
     plate(k, at, half, turn) +
     (dir === "left" ? knot([143, 88]) : "")
   );

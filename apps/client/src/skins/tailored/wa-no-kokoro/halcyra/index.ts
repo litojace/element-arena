@@ -19,7 +19,7 @@ export const HALCYRA: TailoredCostume = {
   dress: (view) => ({
     ...wings(view.dir),
     body: { over: practiceClothes(view) },
-    ...(view.dir === "up" && { scarf: { over: quiver([113, 117], 20) } }),
+    ...(view.dir === "up" && { scarf: { over: quiver([125, 113], 52) } }),
     ...(view.dir === "left" && { wings: { over: quiver([128, 118], 16) } }),
   }),
 };
