@@ -40,6 +40,7 @@ const BLOSSOMS = [
 ];
 const ROUND =
   "flowers in a row right round it, others on its back than in front";
+const FOLDS = "folds and slits of a hem, the same all the way round";
 const FINE: Record<string, [why: string, ...paints: string[]]> = {
   "tidefin-alma-mexicana": [ROUND, ...BLOSSOMS],
   "lumoth-alma-mexicana": [ROUND, ...BLOSSOMS, "#c29a90"],
@@ -58,6 +59,13 @@ const FINE: Record<string, [why: string, ...paints: string[]]> = {
   "terradon-alma-mexicana": ["the light on the bowl", "#ffffff", "#a99a9f"],
   "astrabun-alma-mexicana": ["the light on the ball", "#ffffff"],
   "wombolder-alma-mexicana": ["the light on the dome", "#ffffff"],
+  "tidefin-stars-stripes": [
+    "flowers and leaves printed on the shirt",
+    "#25c4cf",
+    "#fff6dc",
+  ],
+  "lumoth-stars-stripes": ["a fold of the skirt", "#1c7c96"],
+  "mossloth-stars-stripes": [ROUND, "#4f2390", "#9a55dc", "#d9b3ff", "#ffffff"],
   "sunbara-goldmend": [GLINTS, "#fbfaf6"],
   "sunbara-hon-viet": ["one blossom of a full tray", "#ffd84a"],
   "sunbara-neon-campus": [
@@ -94,9 +102,18 @@ const FINE: Record<string, [why: string, ...paints: string[]]> = {
   "terradon-arirang": ["a fleck of moss on speckled stone", "#9ae07a"],
   "duskveil-astral-court": [GLINTS, "#e6c46a"],
   "duskveil-goldmend": [GLINTS, "#f0d68a"],
-  "duskveil-stars-stripes": ["a glint", "#ffffff"],
-  "astrabun-stars-stripes": ["the light on the hat", "#5a5a7a"],
   "astrabun-wa-no-kokoro": ["ears of wheat printed on the robe", "#e8d08a"],
+  "mystowl-wa-no-kokoro": [
+    "the river of stars dyed right round the kimono",
+    "#6d80e2",
+    "#b9b4ff",
+    "#f1edff",
+  ],
+  "sunbara-wa-no-kokoro": ["the light on the orange", "#ffffff"],
+  "tidefin-wa-no-kokoro": ["clouds dyed all over the jacket", "#ffffff"],
+  "coilemur-hon-viet": [FOLDS, "#3a1a12"],
+  "mossloth-hon-viet": [FOLDS, "#121017"],
+  "wombolder-hon-viet": [FOLDS, "#472013"],
   "wombolder-rainy-day": ["one of the raindrops", "#bfe8ff"],
   "shadopus-starlight-idol": [GLINTS, "#ffffff", "#ff4fd8"],
   "pangrove-sky-pirates": [
@@ -108,6 +125,29 @@ const FINE: Record<string, [why: string, ...paints: string[]]> = {
     "#37753f",
     "#dff8ff",
     "#ffffff",
+  ],
+  "voltkit-hua-yun": [FOLDS, "#7a1020"],
+  "cindrake-hua-yun": [FOLDS, "#8c3a0c"],
+  "tidefin-hua-yun": [FOLDS, "#0d2a66"],
+  "auralynx-hua-yun": [FOLDS, "#8f94ac"],
+  "lumoth-hua-yun": [FOLDS, "#7c1610"],
+  "coilemur-hua-yun": [FOLDS, "#98500c"],
+  "pyranda-hua-yun": [FOLDS, "#521833"],
+  "glacelle-hua-yun": [FOLDS, "#4a8fe6"],
+  "astrabun-hua-yun": [FOLDS, "#75121b"],
+  "wombolder-hua-yun": [FOLDS, "#6b1348"],
+  "shadopus-hua-yun": [FOLDS, "#121b3c"],
+  "pangrove-hua-yun": [FOLDS, "#a1692a"],
+  "mystowl-hua-yun": [
+    "pompoms, a set right round the headdress, and a fold of the hem",
+    "#650a22",
+    "#3f8fd0",
+    "#5b3fa8",
+  ],
+  "terradon-hua-yun": [
+    "flecks of old paint on the clay, and a fold of the hem",
+    "#94603a",
+    "#5fae94",
   ],
   "mossloth-sky-pirates": [MOSS, "#ffffff"],
   "mossloth-sun-dynasty": [MOSS, "#ffffff"],

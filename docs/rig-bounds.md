@@ -45,6 +45,16 @@ and commit both files. `CHAMPIONS=halcyra,voltkit` measures only those
 champions and keeps the rest (about 2 minutes for all with 4 pages;
 `RIG_PAGES` sets how many).
 
+## When two branches measured
+
+Both files conflict whenever two branches changed any art. Settle the other
+files first; then, with the merge still open, run
+`npx tsx scripts/rig-bounds/merge.ts`. It fingerprints every look as the joined
+code draws it, and takes the look whole, boxes and fingerprint, from the branch
+that measured that very drawing. What neither branch measured it names, with
+the command that measures it. `tests/unit/rig-bounds-fresh.test.ts` confirms the
+result.
+
 ## The checks
 
 - **`tests/unit/rig-bounds-fresh.test.ts`** recomputes every look's
