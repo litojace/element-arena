@@ -26,14 +26,17 @@ const ORANGE = 0xf08a24;
 const BROWN = 0x6b3a1a;
 const LEAF = 0x7ccf5a;
 
-/** Seconds to roll out, and to roll up again. */
-const OUT = 0.32;
+/** Seconds to roll out (its ally heals from the first moment), and to roll up
+ * again. */
+const OUT = 0.1;
 const UP = 0.4;
 /** Half the ribbon's width. */
 const HALF = 5;
 /** How far its light spreads past its edge, and its ink line's width. */
 const SOFT = 4;
 const LINE = 1.2;
+/** How near the middle of the flower it ends: at its dark heart. */
+const HEART = 22;
 /** The yuzu on Sunbara's head, over the point it sorts by. */
 const YUZU = 38;
 
@@ -42,6 +45,8 @@ interface Ends {
   y: number;
   tx: number;
   ty: number;
+  /** Who the ally is: what is left once it lets go stays with them. */
+  ally?: string;
 }
 
 /** `id`'s sun is linked this frame, from (x, y) to the ally at (tx, ty). */
@@ -49,13 +54,16 @@ export function holdSunlink(scene: Phaser.Scene, id: string, ends: Ends) {
   hold(scene, `sunlink:${id}`, ends, UP, drawRibbon);
 }
 
-function drawRibbon(fx: Fx, { held: r, age, gone: rolled }: Moment<Ends>) {
-  const feet = WORLD_ART.fighterFeet,
+function drawRibbon(fx: Fx, { held, age, gone: rolled }: Moment<Ends>) {
+  // Where the ally is by now, if this screen still shows them.
+  const here = rolled > 0 && held.ally ? fx.follow(held.ally)() : undefined,
+    r = here ? { ...held, tx: here.x, ty: here.y } : held,
+    feet = WORLD_ART.fighterFeet,
     at = { x: r.tx, y: r.ty + feet },
     len = Math.hypot(r.tx - r.x, r.ty - r.y),
     now = fx.reduced ? 0 : fx.time,
     out = fx.reduced ? 1 : ease(clamp01(age / OUT)),
-    self = len < 4,
+    self = Math.hypot(held.tx - held.x, held.ty - held.y) < 4,
     open =
       pop(clamp01(self ? age / 0.3 : (age - OUT * 0.8) / 0.3)) *
       (1 - smoothstep(0.5, 1, rolled));
@@ -75,8 +83,8 @@ function pathOf(r: Ends, len: number): (t: number) => Pt {
     uy = (r.ty - r.y) / len,
     from = { x: r.x, y: r.y - YUZU },
     to = {
-      x: r.tx - ux * 38,
-      y: r.ty + WORLD_ART.fighterFeet - uy * 38 * SQ - 2,
+      x: r.tx - ux * HEART,
+      y: r.ty + WORLD_ART.fighterFeet - uy * HEART * SQ - 2,
     },
     lift = Math.min(64, 22 + len * 0.13),
     c1 = { x: from.x + (to.x - from.x) * 0.3, y: from.y - lift },
@@ -114,6 +122,8 @@ function band(
   // Behind both of them, so it never covers a face.
   const g = fx.stand(Math.min(r.y, r.ty) + WORLD_ART.fighterFeet - 16),
     n = 26,
+    // The last of it as it rolls up goes thin, not as a splinter.
+    last = Math.min(1, (b - a) / 0.3),
     // A slow wave runs along it from Sunbara to the ally, still at its ends.
     wave = (t: number) => t * 9 - now / 300,
     at = (t: number): Pt => {
@@ -132,7 +142,7 @@ function band(
       return {
         t,
         p,
-        wide: widthAt(t),
+        wide: widthAt(t) * last,
         nx: -(q.y - o.y) / long,
         ny: (q.x - o.x) / long,
       };
@@ -203,11 +213,21 @@ function band(
   const count = fx.lavish ? 4 : 2;
   for (let i = 0; i < count; i++) {
     const t = (now / 1300 + (i + 0.5) / count) % 1,
-      shown = smoothstep(0, 0.12, t) * (1 - smoothstep(0.9, 1, t));
-    if (t < a + 0.03 || t > b - 0.03) continue;
+      // Small where it comes and goes, also at an end that rolls up or out.
+      shown =
+        last * smoothstep(0, 0.2, t - a) * (1 - smoothstep(-0.1, 0, t - b));
+    if (shown <= 0) continue;
     const p = at(t);
-    littleSun(g, { x: p.x, y: p.y - HALF - 4 * shown }, 5.5 * shown, t * 14);
+    littleSun(
+      g,
+      { x: p.x, y: p.y - HALF * widthAt(t) - 4 * shown },
+      5.5 * shown,
+      t * 14,
+    );
   }
+  // One is its clasp: what it holds on to the flower with.
+  const clasp = smoothstep(0.9, 1, b) * last;
+  littleSun(g, at(b), 5 * clasp, now / 900);
 }
 
 /** The part still rolled up: the end of a roll of ribbon. */

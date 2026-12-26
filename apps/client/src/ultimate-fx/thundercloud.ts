@@ -33,6 +33,12 @@ const PUFFS = [
   { x: 0.02, y: -0.13, r: 0.25 },
 ];
 
+/**
+ * Half how high its flat base is: under every billow's belly, however little
+ * is heaped up yet or however far it has thinned.
+ */
+const LOW = 0.13;
+
 export interface CloudLook {
   /** Half its width. */
   wide: number;
@@ -64,7 +70,11 @@ export function thundercloud(g: G, x: number, y: number, look: CloudLook) {
       r: p.r * wide * spread * (1 - 0.3 * gone),
       // It draws out into a flat wisp: small round ones would be beads.
       tall: 0.93 * (1 - 0.72 * gone),
-      show: alpha * (1 - smoothstep(0.2, 0.95, gone)),
+      // The last of them go together: one alone would hang there like a plate.
+      show:
+        alpha *
+        (1 - smoothstep(0.2, 0.95, gone)) *
+        (1 - smoothstep(0.45, 0.85, apart)),
       // Low billows are in the shade of the ones above, high ones in light.
       high: Math.min(1, -p.y / 0.42),
       // How near the lightning it stands: it shines out from the middle.
@@ -95,7 +105,7 @@ export function thundercloud(g: G, x: number, y: number, look: CloudLook) {
         x,
         y + 0.03 * wide,
         (wide * 0.86 * spread * (0.6 + 0.4 * base) + grow) * 2,
-        (wide * 0.13 * heap * base + grow) * 2,
+        (wide * LOW + grow) * 2,
         30,
       );
   slab(TONE.ink, 3);

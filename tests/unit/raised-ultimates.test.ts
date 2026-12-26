@@ -174,7 +174,8 @@ describe("the raised ultimates draw the true edge", () => {
     expect(figure.length).toBeGreaterThan(20);
     for (const line of figure)
       expect(Math.max(...line.map((p) => p.y))).toBeLessThanOrEqual(
-        slit + 1e-6,
+        // Behind the near lip of the tear, 6.5 in front of its middle.
+        slit + 6.5 + 1e-6,
       );
     // Half way down its hood is lower than it stood.
     const tops = figure.map((line) => Math.min(...line.map((p) => p.y)));
